@@ -17,7 +17,7 @@
 if {[file exists /work/config.mk]} {
   set fh [open /work/config.mk]
   foreach ln [split [read $fh] "\n"] {
-    if {[regexp {^export\s+(OT_VCLK_TT|LAYER_PARASITICS_FILE|OT_TT_SETUP_MARGIN|OT_TT_SETUP_CSCALE|OT_TT_SETUP_CLAYERS|OT_TT_SETUP_DESIGN|OT_RC_SIGNAL|OT_RC_SIGNAL_SCALE)\s*\??=\s*(\S+)} $ln -> k v] && ![info exists ::env($k)]} { set ::env($k) $v }
+    if {[regexp {^export\s+(OT_VCLK_TT|LAYER_PARASITICS_FILE|OT_TT_SETUP_MARGIN|OT_TT_SETUP_CSCALE|OT_TT_SETUP_CLAYERS|OT_TT_SETUP_DESIGN|OT_RC_SIGNAL|OT_RC_SIGNAL_SCALE|OT_MULTIVT|OT_MULTIVT_LEAKAGE_LIMIT)\s*\??=\s*(\S+)} $ln -> k v] && ![info exists ::env($k)]} { set ::env($k) $v }
   }
   close $fh
 }
@@ -34,6 +34,12 @@ foreach f [ot_tt_libs] {
   read_liberty $f
 }
 read_db $::env(ODB)
+# TOOL-MULTIVT 11-29 (opt-in OT_MULTIVT kit, tools/die_plan/multivt.py): the LVT / SLVT libraries come in through TC_LIB_FILES;
+# without a raised leakage ratio limit this OpenROAD never sizes to them (measured t12: 0 VT moves, bit-identical WNS).
+if {[info exists ::env(OT_MULTIVT_LEAKAGE_LIMIT)] && $::env(OT_MULTIVT_LEAKAGE_LIMIT) ne ""} {
+  set_opt_config -sizing_leakage_limit $::env(OT_MULTIVT_LEAKAGE_LIMIT)
+  puts "OT_TT_SETUP_REPAIR multivt [expr {[info exists ::env(OT_MULTIVT)] ? $::env(OT_MULTIVT) : {?}}] sizing_leakage_limit $::env(OT_MULTIVT_LEAKAGE_LIMIT)"
+}
 set ot_postplace [expr {[info exists ::env(OT_POSTPLACE_WORST)] && $::env(OT_POSTPLACE_WORST) eq "1"}]
 set ot_tt_sdc /work/constraint.sdc
 if {$ot_postplace} {

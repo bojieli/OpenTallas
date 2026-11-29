@@ -54,7 +54,9 @@ class NomCap(unittest.TestCase):
         self.assertEqual(nomcap.check(), [])
         man = nomcap.manifest()
         self.assertEqual(man["ruling"], "r708")
-        self.assertEqual(len(man["libraries"]), 6)
+        self.assertEqual(len(man["libraries"]), 18)       # TOOL-MULTIVT 11-29: RVT + LVT + SLVT
+        self.assertEqual(sorted(nomcap.entry_vt(r) for r in man["libraries"]).count("RVT"), 6)
+        self.assertEqual({nomcap.entry_vt(r) for r in man["libraries"]}, set(nomcap.VTS))
         for r in man["libraries"]:
             for pin in r["pins"]:
                 cell, p = pin.split("/")

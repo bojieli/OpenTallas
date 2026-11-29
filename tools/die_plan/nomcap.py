@@ -44,8 +44,13 @@ HERE = Path(__file__).resolve().parent
 LIB_DIR = HERE / "nomcap_libs"
 CONTAINER_DIR = "/nomcap"
 CORNERS = ("TT", "FF", "SS")
-SOURCES = {"INVBUF": "asap7sc7p5t_INVBUF_RVT_{c}_nldm_220122.lib.gz",
-           "SEQ": "asap7sc7p5t_SEQ_RVT_{c}_nldm_220123.lib"}
+# TOOL-MULTIVT 11-29 (OWNER ruling via COORD: LVT + SLVT for types that have not closed): the same r708 copies exist for the
+# LVT and SLVT INVBUF / SEQ libraries, so an OT_MULTIVT kit (tools/die_plan/multivt.py) that lets the resizer and CTS use
+# _L / _SL clock buffers and flops still reads the nominal clock-pin load.  stage() copies only the VTs a kit asks for (RVT
+# by default), so RVT kits stay byte-identical; the RVT copies themselves are unchanged.
+VTS = ("RVT", "LVT", "SLVT")
+SOURCES = {"INVBUF": "asap7sc7p5t_INVBUF_{vt}_{c}_nldm_220122.lib.gz",
+           "SEQ": "asap7sc7p5t_SEQ_{vt}_{c}_nldm_220123.lib"}
 
 # Clock buffer / inverter masters (RVT suffix _R): the BUF family TritonCTS / repair_clock_nets choose from (no CTS_BUF_LIST
 # is set, so every BUFx* is a CTS candidate), the CKINVDC clock inverters of the plan-owned clock tools (die_clock, clk_inv_cal,
@@ -60,6 +65,7 @@ CLOCK_CELLS = (
     "INVx4",
 )
 SEQ_CLOCK_PIN = "CLK"
+MASTER_VT_RE = re.compile(r"_ASAP7_75t_(?:R|L|SL)$")
 RANGE_RE = re.compile(r"^\s*(rise|fall)_capacitance_range\b")
 CELL_RE = re.compile(r"^\s*cell\s*\(\s*\"?([\w]+)\"?\s*\)\s*\{")
 PIN_RE = re.compile(r"^\s*pin\s*\(\s*\"?([\w\[\]]+)\"?\s*\)\s*\{")
@@ -98,7 +104,7 @@ def strip_lib(text, kind):
                 break
         pin = mp.group(1)
         direction = next((m.group(1) for m in (DIR_RE.match(b) for b in block) if m), "")
-        base = re.sub(r"_ASAP7_75t_[RLS]$", "", cell or "")
+        base = MASTER_VT_RE.sub("", cell or "")
         hit = direction == "input" and ((kind == "INVBUF" and base in CLOCK_CELLS) or (kind == "SEQ" and pin == SEQ_CLOCK_PIN))
         if hit:
             keep = [b for b in block if not RANGE_RE.match(b)]
@@ -121,7 +127,12 @@ def _read(p):
     return gzip.open(p, "rt").read() if str(p).endswith(".gz") else Path(p).read_text()
 
 
-def build(src, out):
+def entry_vt(r):
+    """VT of a MANIFEST library row (rows written before TOOL-MULTIVT carry no vt key: RVT)."""
+    return r.get("vt", "RVT")
+
+
+def build(src, out, vts=VTS):
     out.mkdir(parents=True, exist_ok=True)
     man = {"ruling": "r708", "switch": "OT_NOMCAP (default 1)", "clock_cells": list(CLOCK_CELLS),
            "seq_clock_pin": SEQ_CLOCK_PIN, "removed_attributes": ["rise_capacitance_range", "fall_capacitance_range"],
@@ -129,19 +140,20 @@ def build(src, out):
     census = out / "census.json"
     if census.is_file():
         man["census"] = json.loads(census.read_text())
-    for kind, pat in SOURCES.items():
+    for vt in vts:
+      for kind, pat in SOURCES.items():
         for c in CORNERS:
-            sp = Path(src) / pat.format(c=c)
+            sp = Path(src) / pat.format(vt=vt, c=c)
             raw = sp.read_bytes()
             text, stripped = strip_lib(_read(sp), kind)
             data = _gz_bytes(text, out_name(sp.name))
             (out / out_name(sp.name)).write_bytes(data)
             cells = sorted({s[0] for s in stripped})
             if kind == "INVBUF":
-                missing = sorted(set(CLOCK_CELLS) - {re.sub(r"_ASAP7_75t_[RLS]$", "", x) for x in cells})
+                missing = sorted(set(CLOCK_CELLS) - {MASTER_VT_RE.sub("", x) for x in cells})
                 if missing:
                     raise SystemExit(f"nomcap: {sp.name}: clock cells without a range on an input pin: {missing}")
-            man["libraries"].append(dict(kind=kind, corner=c, source=sp.name, source_sha256=hashlib.sha256(raw).hexdigest(),
+            man["libraries"].append(dict(kind=kind, corner=c, vt=vt, source=sp.name, source_sha256=hashlib.sha256(raw).hexdigest(),
                                          file=out_name(sp.name), sha256=hashlib.sha256(data).hexdigest(),
                                          removed_lines=sum(s[2] for s in stripped),
                                          pins=[f"{s[0]}/{s[1]}" for s in stripped]))
@@ -165,10 +177,11 @@ def check(d=LIB_DIR):
 
 def replacement(name):
     """native ORFS base name -> nomcap file name (None if not replaced)."""
-    for kind, pat in SOURCES.items():
-        for c in CORNERS:
-            if name == pat.format(c=c):
-                return out_name(name)
+    for vt in VTS:
+        for kind, pat in SOURCES.items():
+            for c in CORNERS:
+                if name == pat.format(vt=vt, c=c):
+                    return out_name(name)
     return None
 
 
@@ -184,10 +197,17 @@ def map_paths(paths, libdir=None):
     return res
 
 
-def stage(dest):
+def stage(dest, vts=("RVT",)):
+    """copy the r708 libraries of VTS (default RVT only: kits without OT_MULTIVT are unchanged) + MANIFEST.json into DEST."""
     dest = Path(dest)
     dest.mkdir(parents=True, exist_ok=True)
-    for r in manifest()["libraries"]:
+    want = set(vts)
+    if want - set(VTS):
+        raise ValueError(f"nomcap stage: unknown VT {sorted(want - set(VTS))}")
+    rows = [r for r in manifest()["libraries"] if entry_vt(r) in want]
+    if {entry_vt(r) for r in rows} != want:
+        raise ValueError(f"nomcap stage: MANIFEST has no r708 copies for {sorted(want - {entry_vt(r) for r in rows})}")
+    for r in rows:
         shutil.copyfile(LIB_DIR / r["file"], dest / r["file"])
     shutil.copyfile(LIB_DIR / "MANIFEST.json", dest / "MANIFEST.json")
     return dest
@@ -199,10 +219,10 @@ def config_mk_lines(kit_dir="/work/nomcap"):
     L = ["# NOMCAP-1118 r708: nominal input-pin load on clock cells + sequential CLK pins (tools/die_plan/nomcap.py)"]
     for corner, key in (("FF", "BC"), ("SS", "WC"), ("TT", "TC")):
         files = [f"$(PLATFORM_DIR)/lib/NLDM/asap7sc7p5t_AO_RVT_{corner}_nldm_211120.lib.gz",
-                 f"{kit_dir}/{out_name(SOURCES['INVBUF'].format(c=corner))}",
+                 f"{kit_dir}/{out_name(SOURCES['INVBUF'].format(vt='RVT', c=corner))}",
                  f"$(PLATFORM_DIR)/lib/NLDM/asap7sc7p5t_OA_RVT_{corner}_nldm_211120.lib.gz",
                  f"$(PLATFORM_DIR)/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_{corner}_nldm_211120.lib.gz",
-                 f"{kit_dir}/{out_name(SOURCES['SEQ'].format(c=corner))}"]
+                 f"{kit_dir}/{out_name(SOURCES['SEQ'].format(vt='RVT', c=corner))}"]
         L.append(f"export {key}_NLDM_LIB_FILES = " + " ".join(files))
     return L
 
@@ -213,12 +233,13 @@ def main(argv=None):
     b = sp.add_parser("build")
     b.add_argument("--src", required=True)
     b.add_argument("--out", default=str(LIB_DIR))
+    b.add_argument("--vts", default=",".join(VTS), help="comma list of RVT,LVT,SLVT (default all)")
     sp.add_parser("check")
     s = sp.add_parser("stage")
     s.add_argument("dest")
     a = ap.parse_args(argv)
     if a.cmd == "build":
-        build(a.src, Path(a.out))
+        build(a.src, Path(a.out), tuple(v.strip().upper() for v in a.vts.split(",") if v.strip()))
     elif a.cmd == "check":
         bad = check()
         print("nomcap check", "FAIL " + " ".join(bad) if bad else "PASS")

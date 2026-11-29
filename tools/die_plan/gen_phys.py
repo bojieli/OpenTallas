@@ -6901,6 +6901,15 @@ def _nomcap_cfg(kd):
     return nomcap.config_mk_lines("/work/nomcap")
 
 
+def _multivt_cfg(kd, env=None):
+    """TOOL-MULTIVT 11-29 (OWNER ruling 11-29 via COORD: ASAP7 LVT + SLVT for types that have not closed, leakage accepted):
+    gen env OT_MULTIVT = lvt | lvt+slvt -> stage KIT/multivt_platform.tcl (+ the LVT/SLVT r708 nomcap copies) and return the
+    config.mk lines (tools/die_plan/multivt.py).  Unset -> [] and no writes: the kit is byte-identical to an RVT kit."""
+    import multivt
+    vts = multivt.vts_from_env(env)
+    return multivt.stage(kd, vts, env) if vts else []
+
+
 def _corner_libs(mlib, kd, corner):
     """kit macro timing views of CORNER (tt/ff) for the gate/sign-off lib lists; FAIL when a macro lacks that view."""
     out = []
@@ -9051,6 +9060,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     cfg += rst_tree_cfg(P.types[tn])[0]   # TOOL-RESET T2 11-28, opt-in (clock.rst_tree / OT_RST_TREE=1)
     cfg += toolplace_lines()   # PILOT-TOOLPLACE 11-28, opt-in OT_TOOLPLACE=1 (last: overrides)
     cfg += orpatch_lines()     # TOOL-ORPATCH 11-28, opt-in patched-image knobs (OT_GRT_NET_LAYERS, OT_GPL_TD_OVERFLOW)
+    cfg += _multivt_cfg(kd)    # TOOL-MULTIVT 11-29, opt-in OT_MULTIVT=lvt|lvt+slvt (LVT/SLVT for STA + resizer; synth stays RVT)
     (kd / "config.mk").write_text("\n".join(cfg) + "\n")
     if macros and hold_ff_margin is not None:
         macro_ff_repair_stage(kd, macros, mlib)
@@ -10593,7 +10603,9 @@ docker run --rm --name "$NAME" --cpus="$CPUS" --memory="${MEM}g" --memory-swap="
   if [ \$rc = 0 ]; then python3 -I /work/rtl_lint.py /work; rc=\$?; if [ \$rc = 75 ]; then echo 'FAIL_PREFLOOR rtl_lint KILLED (yosys signal, host memory; not a design result)' | tee -a /work/FAIL_PREFLOOR; rc=8; elif [ \$rc != 0 ]; then echo 'FAIL_PREFLOOR rtl_lint (FAIL or NOT RUN)' | tee -a /work/FAIL_PREFLOOR; rc=8; fi; fi; \\\
   SRP=; if [ \$rc = 0 ]; then (python3 -I /work/selrange_gate.py /work > /work/selrange.log 2>&1; echo \$? > /work/selrange.rc) & SRP=\$!; fi; \
   if [ \$rc = 0 ] && [ -f /work/adder_map_dontuse.py ]; then python3 -I /work/adder_map_dontuse.py gen --platform-dir /OpenROAD-flow-scripts/flow/platforms/asap7 --out /work/adder_map_dontuse.v --report /work/adder_map_dontuse.json; rc=\$?; if [ \$rc != 0 ]; then echo 'FAIL_PREFLOOR adder_map_dontuse' | tee -a /work/FAIL_PREFLOOR; fi; fi; \
-  if [ \$rc = 0 ]; then \$M synth; rc=\$?; fi; \
+  MVS=; grep -q '^export OT_MULTIVT ' /work/config.mk && MVS=OT_MULTIVT_SYNTH=1; \
+  if [ \$rc = 0 ]; then \$M synth \$MVS; rc=\$?; fi; \
+  if [ \$rc = 0 ] && [ -n \"\$MVS\" ] && grep -qE '_ASAP7_75t_(L|SL)\\b' \$(ls /work/run/results/asap7/*/base/1_2_yosys.v | tail -1); then echo 'FAIL_PREFLOOR multivt_synth (synthesis mapped _L/_SL cells; OT_MULTIVT kits synthesise RVT only)' | tee -a /work/FAIL_PREFLOOR; rc=3; fi; \
   if [ \$rc = 0 ] && [ -f /work/adder_map_dontuse.py ]; then python3 -I /work/adder_map_dontuse.py check --platform-dir /OpenROAD-flow-scripts/flow/platforms/asap7 --netlist \$(ls /work/run/results/asap7/*/base/1_2_yosys.v | tail -1) --report /work/dont_use_check.json; rc=\$?; if [ \$rc != 0 ]; then echo 'FAIL_PREFLOOR dont_use_check' | tee -a /work/FAIL_PREFLOOR; fi; fi; \
   if [ -n \"\$SRP\" ]; then wait \$SRP; S=\$(cat /work/selrange.rc 2>/dev/null || echo 2); tail -3 /work/selrange.log; if [ \"\$S\" = 75 ]; then echo 'FAIL_PREFLOOR selrange KILLED (yosys signal, host memory; not a design result)' | tee -a /work/FAIL_PREFLOOR; rc=3; elif [ \"\$S\" != 0 ]; then echo 'FAIL_PREFLOOR selrange (FAIL or NOT RUN)' | tee -a /work/FAIL_PREFLOOR; rc=3; fi; fi; \
   N=\$(ls /work/run/results/asap7/*/base/1_2_yosys.v 2>/dev/null | tail -1); LN=\$N; [ -f /work/zl_netlist.txt ] && LN=/work/1_synth_odb.v; \
