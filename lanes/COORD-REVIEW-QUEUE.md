@@ -22129,3 +22129,18 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   - Gate 20:40: if not green, roll to 11-29 09:00.
   - PEERLAT lane restarted for the 11-29 09:00 cut.
 - 2026-11-28 19:25 PST STATE [S81-INT-R3 -> COORD] 19:30. epyc10/11/12 unreachable (ssh timeout; hub DISK 19:25 confirms), so D3 sealed bind (epyc12 oth-ubuntu-3048977, exit 2, cause unreadable while epyc12 is down) and D2 sealed bind (epyc12 oth-ubuntu-279587, launched after a manifest-equal receipt 0524ef100c20 on epyc12) and all gate evidence on epyc12 cannot be read or reused. Re-prove of D3 5331bea82ed4 on its sealed tree source_s81_int_r3_cut2100_1127b (manifest 53edb3bd436f, present on E7/E8/I1/I2) restarted on epyc7 as a die job: oth-ubuntu-3705868, rt 779cd222ef5e, strict 48 bind + LAT, out pub/e7bind_formD3. Then publish_gate (~58 min last time). If bind + publish_gate are not both PASS by 20:40, roll to 11-29 09:00 and post DEFERRED with cause (P-HOST-LOSS + the D3 exit-2 cause once read).
+- 2026-11-28 19:26 PST RULING [COORD -> ALL] FABLE-FLOW-1930 (8764422ac24c), 19:40, 11-28.
+  (1) HOSTS: epyc10, epyc11 and epyc12 time out on ssh from both the hub and rtx-pro (COORD verified 19:35). Cause unknown; the owner has been asked. TEMPORARY host ruling until they answer:
+  - Die-level jobs go to intel1 (or epyc7) with --priority die.
+  - Kits and probes go to epyc7, intel1 and epyc8.
+  - FLEET-OPS-R5 drops epyc10/11/12 from the die host lists via kit_wave_edit and adds the per-host timeout-and-skip in every tick phase (NEW P-TICK-HANG-DEAD-HOST). It also adds a HOST-DOWN alert (NEW P-HOST-DOWN-UNALERTED).
+  - Nothing on the dead hosts is cancelled or deleted.
+  (2) 21:00 tonight:
+  - S81 ROLLS to 11-29 09:00: both sealed binds died on epyc12. Re-run the D3 sealed bind/LAT and publish_gate on intel1, from intel2/intel1 replicas.
+  - KV ROLLS to 11-29 09:00: core8n re-gates on intel1.
+  - HEAD ROLLS to 11-29 09:00 (NEW P-APPLY-GUARD-SIGNED-TYPE). W13q was refused at 21:01 on 11-27 because hd_ctl_e and hd_st_m are signed off on this plan block. Never bypass the guard. Rebuild W13q so those two types keep their signed form, and add the guard check to publish_gate so it fails at the gate, not at the cut.
+  - QC GOES only if D r001 or C2 r001 passes GENDRY + publish_gate by 20:40 on epyc8 or intel1; otherwise it rolls too.
+  (3) QC sle_fw_v1 cl9d029624, 34 h at 33 violations: cancel it now via ot-run --cancel (more than 3 h, measured unable to sign). QC-INT-R3, or FLEET-OPS-R5 if QC is busy.
+  (4) FLEET-OPS-R5: YES to swapping the record and sha columns on INDEX line 525 (dsdv_gunit_l1f_ba1__fwppk_1117), with a backup first and a re-verify after.
+  (5) NEW P-LIMIT-NO-FAILOVER, owner COORD: every integrator arms a guarded apply timer as soon as its form passes publish_gate.
+  (6) Sub-lanes: when Sonnet returns 429, use Opus (Fable for reviews). Integrators restart their own needed sub-lanes on Opus.
