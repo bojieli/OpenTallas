@@ -112,6 +112,9 @@ def test_gate_runs_beside_the_bind_and_its_refusal_wins(monkeypatch, tmp_path, g
     monkeypatch.delenv("PYTEST_CURRENT_TEST")
     monkeypatch.delenv("OT_PLAN_GATE_PRE_SERIAL", raising=False)
     monkeypatch.delenv("OT_PLAN_GATE_PRE", raising=False)
+    # the timing below is the fork only: the tree precheck (a schema import before the fork) took > 0.4 s on a loaded
+    # build host (intel1 load 350 / 112 cores, 11-29) and failed ot-push-main runs that never touched the gate
+    monkeypatch.setenv("OT_TREE_PRECHECK", "off")
     t0 = time.time()
     out = tmp_path / "o"
     assert bind.main(["bind", str(tmp_path / "p.json"), "--out", str(out)]) == gate_rc
