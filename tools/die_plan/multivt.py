@@ -10,8 +10,8 @@ two inert lines (the multi-VT synth check, active only when config.mk exports OT
 
 Fable review 11-29 (fixed): the leakage limit is applied after a design is loaded (trace on read_db / link_design;
 set_opt_config before a chip exists is RSZ-0201 and aborted synth_odb); the RVT lists are kept when OT_NOMCAP=0; the yosys
-sub-makes (do-yosys, do-yosys-canonicalize) never see the fast-VT libraries whatever goal re-triggers them; a multi-VT kit
-always runs the FF hold repair after the GRT TT setup repair (OT_HOLD_AFTER_TT); SEQ (flip-flop) cells stay RVT, so tools
+sub-makes (do-yosys, do-yosys-canonicalize) never see the fast-VT libraries whatever goal re-triggers them; every kit (multi-VT
+included; default ON since HEAD-HOLDFLIP-R1 11-29) runs the FF hold repair after the GRT TT setup repair (OT_HOLD_AFTER_TT); SEQ (flip-flop) cells stay RVT, so tools
 that match _R flops are untouched and CLK-pin loads do not move after CTS.
 
 What a multi-VT kit gets (config.mk lines written last, after the generator's own lines):
@@ -33,7 +33,7 @@ What a multi-VT kit gets (config.mk lines written last, after the generator's ow
     read_db).  Measured 11-29 (t12 4_cts.odb): this OpenROAD (26Q3-1510) leaves most _L / _SL equivalents out of sizing by
     default (leakage ratio limit; report_equiv_cells marks them), so loading the libraries alone changed nothing (0 VT moves,
     bit-identical WNS).  tt_setup_repair.tcl applies OT_MULTIVT_LEAKAGE_LIMIT from config.mk itself after read_db.
-  * Hold: gen_phys turns OT_HOLD_AFTER_TT on for a multi-VT kit (the GRT TT setup repair sees no FF view and VT swaps are
+  * Hold: OT_HOLD_AFTER_TT is on by default (HEAD-HOLDFLIP-R1 11-29), which a multi-VT kit needs (the GRT TT setup repair sees no FF view and VT swaps are
     its cheapest move, so an FF hold repair must follow it; OT_HOLD_AFTER_TT=0 in the gen env opts out); hold repair runs at
     FF on the BC lists (which include the fast-VT FF views) and the hold gates measure the final DB; hold buffers and tap
     cells stay RVT.  FILL_CELLS gains the LVT / SLVT fillers + decaps (filler_placement fills each VT implant region with its

@@ -124,8 +124,8 @@ def test_hold_after_tt_is_wired_after_the_grt_tt_repair_and_before_the_gate():
     assert a < b < c
     assert "grep -q '^export OT_HOLD_AFTER_TT = 1' /work/config.mk" in g and 'env.get("OT_HOLD_AFTER_TT", "1")' in g
     s = (HERE / "hold_after_tt.sh").read_text()
-    assert s.index('measure "$G" before') < s.index("OT_VCLK_CORNER=ff $MF grt CORNER=BC CORNERS=bc HOLD_SLACK_MARGIN=$HM") < s.index("python3 -I /work/hold_after_tt_keep.py")
-    assert s.count("restore restore") >= 3 and s.rstrip().endswith("exit 0")
+    assert s.index('measure "$G" before') < s.index("OT_VCLK_CORNER=ff $MF grt CORNER=BC CORNERS=bc HOLD_SLACK_MARGIN=$HM") < s.index('python3 -I "$W/hold_after_tt_keep.py"')
+    assert s.count("done_restore \"") >= 4 and s.rstrip().endswith("exit 0")
 
 
 def test_item_env_hold_margin_is_max_not_replace():
@@ -252,3 +252,67 @@ def test_hold_after_tt_config_export_by_default(tmp_path, monkeypatch, hat, tt, 
     gen_phys.write_type_kit(schema.Plan(copy.deepcopy(PAIR)), "fa", str(tmp_path), [], hold_ff_margin=40.0)
     lines = (tmp_path / "fa/config.mk").read_text().splitlines()
     assert ("export OT_HOLD_AFTER_TT = 1" in lines) is want
+
+
+# HEAD-HOLDFLIP-R1 11-29 (Fable review B1/B2/N2): EXECUTE hold_after_tt.sh with stub openroad / make: the keep script's own exit
+# status decides (a RESTORE verdict restores), and restore puts back 5_1_grt.odb, 4_cts.odb and the GRT sidecars (route.guide, segs)
+# and removes sidecars the re-run added; a failed backup skips the step with the DB untouched.
+def _hat_kit(tmp_path, after, grt_rc=0):
+    import os
+    import shutil
+    import stat
+    w = tmp_path / "work"
+    r = w / "run/results/asap7/dp_x/base"
+    r.mkdir(parents=True)
+    (r / "4_cts.odb").write_text("cts\n")
+    (r / "5_1_grt.odb").write_text("4.55 96.12\n")            # stub odb = "<FF hold> <TT setup>"
+    (r / "route.guide").write_text("guide-before\n")
+    (r / "5_1_grt.clock_first.seg").write_text("seg-before\n")
+    (r / "5_1_grt-failed.odb").write_text("history\n")
+    shutil.copy(HERE / "hold_after_tt_keep.py", w / "hold_after_tt_keep.py")
+    (w / "postcts_gate.tcl").write_text("# stub\n")
+    b = tmp_path / "bin"
+    b.mkdir()
+    (b / "openroad").write_text('#!/bin/bash\nread h s < "$ODB"\nif [ "$OT_CORNER" = TT ]; then echo "{\\"setup_wns_est_ps\\": $s}" > "$OT_HAT_WORK/postcts_gate_tt.json"; '
+                                'else echo "{\\"hold_wns_est_ps\\": $h}" > "$OT_HAT_WORK/postcts_gate_ff.json"; fi\n')
+    (b / "fake_make.sh").write_text(f'#!/bin/bash\nR={r}\necho "{after}" > $R/5_1_grt.odb\necho guide-after > $R/route.guide\n'
+                                    f'echo seg-after > $R/5_1_grt.clock_first.seg\necho new > $R/5_1_grt.added.seg\nexit {grt_rc}\n')
+    for p in b.iterdir():
+        p.chmod(p.stat().st_mode | stat.S_IEXEC)
+    env = dict(os.environ, PATH=f"{b}:{os.environ['PATH']}", OT_HAT_WORK=str(w), MF=f"bash {b / 'fake_make.sh'}", HM="40")
+    return w, r, env
+
+
+def _hat_run(env):
+    import subprocess
+    p = subprocess.run(["bash", str(HERE / "hold_after_tt.sh")], env=env, capture_output=True, text=True, timeout=60)
+    assert p.returncode == 0, p.stderr
+    return p.stdout
+
+
+@pytest.mark.parametrize("after, grt_rc, keep", [("29.17 95.99", 0, True),        # pilot numbers: KEEP
+                                                 ("29.17 90.00", 0, False),       # TT setup fell 6 ps: RESTORE
+                                                 ("4.55 96.12", 0, False),        # no hold gain: RESTORE
+                                                 ("29.17 95.99", 2, False)])      # grt step failed: RESTORE
+def test_hold_after_tt_sh_keep_or_restore_executes(tmp_path, after, grt_rc, keep):
+    w, r, env = _hat_kit(tmp_path, after, grt_rc)
+    out = _hat_run(env)
+    assert (r / "4_cts.odb").read_text() == "cts\n"                     # always the pre-step CTS DB
+    assert (r / "5_1_grt-failed.odb").read_text() == "history\n"
+    if keep:
+        assert "KEEP re-repaired" in out
+        assert (r / "5_1_grt.odb").read_text() == after + "\n" and (r / "route.guide").read_text() == "guide-after\n"
+    else:
+        assert "OT_HOLD_AFTER_TT RESTORE" in out and "RESTORE-FAILED" not in out, out
+        assert (r / "5_1_grt.odb").read_text() == "4.55 96.12\n"
+        assert (r / "route.guide").read_text() == "guide-before\n"
+        assert (r / "5_1_grt.clock_first.seg").read_text() == "seg-before\n"
+        assert not (r / "5_1_grt.added.seg").exists()
+
+
+def test_hold_after_tt_sh_failed_backup_skips(tmp_path):
+    w, r, env = _hat_kit(tmp_path, "29.17 95.99")
+    (w / "5_1_grt_pre_hat.odb").mkdir()                                     # cp onto a directory: the backup check fails
+    out = _hat_run(env)
+    assert "SKIP backup copy failed" in out
+    assert (r / "5_1_grt.odb").read_text() == "4.55 96.12\n" and (r / "route.guide").read_text() == "guide-before\n"
