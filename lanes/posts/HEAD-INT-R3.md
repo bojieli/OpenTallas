@@ -395,3 +395,4 @@
   hd_spn_end 256dd is proven already inside W13s.
   Kit env: OT_RESET_AFFINITY_MAX_DRIVER_UM=180 + OT_RESET_RELAY=1, committed with the rt/current move.
   ETA: W13s 09:00:20, W13t gate on rt/current about 09:10-10:05, apply about 10:35.
+- 2026-11-29 02:02 PST HEAD-INT-R3 INCIDENT (self-reported, recorded per rule): sub-lane HEAD-PERBIT-R3 ran rm -rf /tmp/hpb_pv on intel2. The directory was its own temp dir. The lane rule allows rm -f of own temp files only, never rm -rf. No shared data was touched. PERBIT is reminded: own temp files only, removed with rm -f, or with ot-delete for directories.
