@@ -79,10 +79,19 @@ module ot_dsdv_walk_issue #(
   assign ra[gs]=hh[gs]?cw[gs][151:76]:cw[gs][75:0];
   assign rb[gs]=hh[gs]?nwr[gs][75:0]:cw[gs][151:76];
   assign heng[gs]=ra[gs][27:24];assign beng[gs]=rb[gs][27:24];
-  assign hit[gs]=active[gs]&&age[gs]==ra[gs][51:28];
-  assign hitb[gs]=hit[gs]&&heng[gs]!=4'd15&&rb[gs][51:28]==ra[gs][51:28];
+  // TOOL-RETIME 3.18 (S81-INT-R3-SEQHOST 11-29, late select, 0 cycles): the walker is a one-cycle recurrence (hh -> ra/rb
+  // mux -> 24-b age compare -> hit/hitb -> adv -> cw/nwr/hh and the SRAM read address), so no pipeline stage can enter it
+  // without halving the issue rate.  Both hh alternatives are compared in parallel straight from cw / nwr and hh selects
+  // the 1-bit results last; the 76-b ra/rb mux leaves the compare path.  Same function as
+  //   hit=active&&age==ra[51:28]; hitb=hit&&ra[27:24]!=15&&rb[51:28]==ra[51:28]; adv=hh?hit:hitb  (ra/rb as above).
+  wire h0=active[gs]&&age[gs]==cw[gs][51:28];         // hh=0: ra=cw[75:0],   rb=cw[151:76]
+  wire h1=active[gs]&&age[gs]==cw[gs][127:104];       // hh=1: ra=cw[151:76], rb=nwr[75:0]
+  wire b0=h0&&cw[gs][27:24]!=4'd15&&cw[gs][127:104]==cw[gs][51:28];
+  wire b1=h1&&cw[gs][103:100]!=4'd15&&nwr[gs][51:28]==cw[gs][127:104];
+  assign hit[gs]=hh[gs]?h1:h0;
+  assign hitb[gs]=hh[gs]?b1:b0;
   assign opa[gs]={ck[gs],hh[gs]};assign opb[gs]={ck[gs],hh[gs]}+7'd1;
-  assign adv[gs]=hh[gs]?hit[gs]:hitb[gs];            // both halves of CW used -> CW <= N
+  assign adv[gs]=hh[gs]?h1:b0;                        // both halves of CW used -> CW <= N
  end endgenerate
  wire[15:0]ue[0:1];wire[1:0]dup_in;
  generate for(gs=0;gs<2;gs=gs+1)begin:g_ue
