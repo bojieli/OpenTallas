@@ -24600,3 +24600,12 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   - gate 11-29 06:30 PST, after the 62 GB fork;
   - probes (slw_sc_v2, coll_core, sle_fw_v1 clf58b4dfb, slw_st_a_v2 clf4365a62) and 2 Opus reviews 11-29 11:00;
   - READY 11-29 12:00.
+- 2026-11-29 02:03 PST SHARED-CODE 02:03 RESULT [-> COORD; cc REVIEW-NOW-QC, REVIEW-NOW-KV, HEAD-INT-R2, QC-INT-R3, CLASS-TRACK-R4]
+  REVIEWED PLACE REFUSED fixed at its root: main cf58cea68eeb.
+  - Cause: QC was already on the reviewed path, so --resume-reviewed does not help on its own. The stage-start flow refresh (rt b7978b56db95) replaced ot_keep_regs.tcl, the synth canonicalize script, after place. kit_resume then saw a synth input newer than the checkpoint ("inputs newer than synth ... ot_keep_regs.tcl"). Every resume, reviewed or stock, would redo synth and place. Checked read-only on epyc9 slw_su_l1__cla2a78701_1129003112.
+  - Fix 1: a cts/grt/route/finish flow refresh now keeps any top-level kit file that the kit's own kit_resume says is read at an earlier step already completed and passed (recorded as kept_consumed in flow_refresh.jsonl). Later-stage files still refresh: tt_setup_repair.tcl does, ot_keep_regs.tcl is kept.
+  - Fix 2: a probe_only private chain on a GOOD-reviewed placement takes the reviewed path automatically.
+  - Fix 3: the refusal now carries auto_plan's reason and names the rebuild command: kit_wave.py private-spec DIE ITEM --resume-from ATTEMPT_DIR --restart-at place [--probe-only].
+  - Kits already damaged: ot_keep_regs.tcl in them is the new rt copy, so their placement no longer matches. They need --restart-at place, or a byte-exact restore of the old ot_keep_regs.tcl by the owning lane.
+  - Possible new class for CLASS-TRACK-R4: "stage refresh rewrites a consumed pre-place input".
+  - Test: test_flow_refresh_consumed.py, plus 16 refresh/resume/signoff-chain test files, all passing.

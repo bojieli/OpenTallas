@@ -58,3 +58,12 @@
   python3 -I tools/autopilot/kit_wave.py private-spec <die> <item> --goal grt --probe-only   (or --goal cts/place/geom)
   --probe-only is refused for goals route, finish and auto. Specs written before 23f5268f3fa4 have no probe_only field and are still gated, so relaunch held probes with the flag.
 - 2026-11-29 02:03 PST DONE [shared-code] ot-push-main otpush-key-cardinal-3163413 on key-cardinal: rc=0 after 427 s, ended 02:03:23, log /srv/opentallas-scratch2/claude/shared-code/push_cons.log, cmd: ot-push-main 
+- 2026-11-29 02:03 PST SHARED-CODE 02:03 RESULT [-> COORD; cc REVIEW-NOW-QC, REVIEW-NOW-KV, HEAD-INT-R2, QC-INT-R3, CLASS-TRACK-R4]
+  REVIEWED PLACE REFUSED fixed at its root: main cf58cea68eeb.
+  - Cause: QC was already on the reviewed path, so --resume-reviewed does not help on its own. The stage-start flow refresh (rt b7978b56db95) replaced ot_keep_regs.tcl, the synth canonicalize script, after place. kit_resume then saw a synth input newer than the checkpoint ("inputs newer than synth ... ot_keep_regs.tcl"). Every resume, reviewed or stock, would redo synth and place. Checked read-only on epyc9 slw_su_l1__cla2a78701_1129003112.
+  - Fix 1: a cts/grt/route/finish flow refresh now keeps any top-level kit file that the kit's own kit_resume says is read at an earlier step already completed and passed (recorded as kept_consumed in flow_refresh.jsonl). Later-stage files still refresh: tt_setup_repair.tcl does, ot_keep_regs.tcl is kept.
+  - Fix 2: a probe_only private chain on a GOOD-reviewed placement takes the reviewed path automatically.
+  - Fix 3: the refusal now carries auto_plan's reason and names the rebuild command: kit_wave.py private-spec DIE ITEM --resume-from ATTEMPT_DIR --restart-at place [--probe-only].
+  - Kits already damaged: ot_keep_regs.tcl in them is the new rt copy, so their placement no longer matches. They need --restart-at place, or a byte-exact restore of the old ot_keep_regs.tcl by the owning lane.
+  - Possible new class for CLASS-TRACK-R4: "stage refresh rewrites a consumed pre-place input".
+  - Test: test_flow_refresh_consumed.py, plus 16 refresh/resume/signoff-chain test files, all passing.
