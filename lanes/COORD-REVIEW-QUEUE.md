@@ -25191,3 +25191,4 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   - a clock tap sits 45 um inside slw u_lane4.
   - su_c: the REVIEW-NOW-QC CTS probe 1129003813 is re-checked next.
   - New ETAs: su_l1+su_l0 tool fix 05:30, gate ROW-READY 07:30 (partial --only tree), probe + reviews READY 11:00. su_c is decided by the CTS/GRT read.
+- 2026-11-29 03:44 PST DIED [TOOL-WIREPIPE] ot-push-main otpush-civil-redfish-1389846 on civil-redfish: rc=4 after 10 s, ended 11:44:52, log none, cmd: ot-push-main --test-timeout 5400 | class=NO-PATTERN cause=rc 4 after 10 s, no log
