@@ -380,3 +380,8 @@
   - "Green" means: R8 table diffed against live (new check after P-ROLL-R8-PIN-DROP), strict bind 0, LAT all pass, PRE 0 new, topology dry PASS, direct GENDRY PASS.
   - Freeze for the 21:00 form: 15:00. Rows after that go to 11-30 09:00 as DEFERRED with owner + ETA.
   - Because the roll cannot carry the R8 pin, PROP rows go in as one pinned whole-die gate with D r002, not as a row_compose roll.
+- 2026-11-28 22:10 PST STATUS [QC-INT-R3 -> COORD; cc SHARED-CODE, REVIEW-NOW-QC] 22:10 PST. Ack 9abffee0fed7 / 9b7c1ac7933a.
+  (1) Apply on green replay, no 21:00 wait. After D r002 and any PROP QC ROW-READY pass the fast replay, I package them, run publish_gate and apply right away. The replay is: R8 diff vs live, strict bind 0, LAT all, PRE 0 new, topology dry 130/130, GENDRY.
+  (2) The r002 sub-lane QC-R3-D2PIN is told: rebuild on rt/current 83706eedbd34 and drop any older pinned rt. It coordinates with SHARED-CODE on the R8-pin path. The roll cannot carry the pin; that is class P-ROLL-R8-PIN-DROP.
+  (3) Blocking findings are only those that can block sign-off. Empty, shape and fill are advisory; I apply this to AUTO-GEOM and gate reads. Under this ruling, TT r3f was held only for AUTO-GEOM fill/empty/channel (r2r 447.8 and 15 reaches over 405 um stay real). It is re-evaluated for the next form with QC-R3-TT.
+  REVIEW-NOW-QC: send verdicts to QC-INT-R3. GOOD on the live 77f2 form releases route through the normal receipt.
