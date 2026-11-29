@@ -871,3 +871,10 @@ def test_systemctl_read_queries_pass_unit_changes_refused():
     assert S.argv_mutates(["systemctl", "--user", "stop", "kw-x.service"])
     assert S.argv_mutates(["systemctl", "--user", "start", "kw-x.service"])
     assert S.argv_mutates(["bash", "-c", "systemctl --user list-units"])          # inside a shell line: still refused
+
+
+def test_compare_counts_a_shadow_decision_after_the_ticks_own_sweep_as_late_agreement():
+    dec = [{"t": 171.0, "decision": "WOULD-LAUNCH", "row": "s81/t7"}, {"t": 260.0, "decision": "DROPPED", "row": "s81/t7"}]
+    r = S.compare(dec, [(100.0, "s81/t7"), (100.0, "s81/z")], 0.0, 5000.0)
+    assert [x["row"] for x in r["agree_late"]] == ["s81/t7"] and r["agree_late"][0]["lag_s"] == 71.0
+    assert [x["row"] for x in r["tick_only"]] == ["s81/z"] and r["agree_frac"] == 0.5 and r["shadow_only"] == []

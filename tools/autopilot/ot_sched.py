@@ -1868,7 +1868,7 @@ def tick_launches(log_path, since, tail_bytes=80 << 20):
     return out, ticks
 
 
-def compare(decisions, launches, since, until, grace_s=1800, slack_s=60):
+def compare(decisions, launches, since, until, grace_s=1800, slack_s=60, late_s=600):
     """join shadow decisions with tick launches, by eligibility INTERVALS (a row is WOULD-LAUNCH from its WOULD record to the next
     REFUSED / DROPPED record of the row).
        agree       the tick launched the row while the shadow had it eligible (interval covers the launch, +-slack_s):
@@ -1891,14 +1891,20 @@ def compare(decisions, launches, since, until, grace_s=1800, slack_s=60):
                 ivs[-1][1] = t
             if d.get("decision") == "REFUSED":
                 last_ref.setdefault(row, []).append((t, str(d.get("why") or "")))
-    agree, tick_only, tainted, used = [], [], [], {}
+    agree, agree_late, tick_only, tainted, used = [], [], [], [], {}
     for t, row in launches:
         hit = None
         for a, b in iv.get(row, []):
             if a <= t + slack_s and (b is None or b >= t - slack_s):
                 hit = (a, b)
+        late = next(((a, b) for a, b in iv.get(row, []) if t + slack_s < a <= t + late_s), None)
         if hit:
             agree.append({"row": row, "tick_t": t, "shadow_t": hit[0], "delay_s": round(t - hit[0], 1)})
+            used.setdefault(row, []).append(t)
+        elif late:
+            # the same decision, reached after the tick launched: the row became eligible inside the tick's own pass (collect / RETRY-HOST
+            # reclassify, which the shadow never runs) and the shadow saw it only on its next evaluation of the saved state
+            agree_late.append({"row": row, "tick_t": t, "shadow_t": late[0], "lag_s": round(late[0] - t, 1)})
             used.setdefault(row, []).append(t)
         else:
             why = next((w for x, w in reversed(last_ref.get(row, [])) if x <= t + slack_s), "")
@@ -1915,9 +1921,10 @@ def compare(decisions, launches, since, until, grace_s=1800, slack_s=60):
     flaps = sorted(r for r, ivs in iv.items() if sum(1 for a, _ in ivs if a >= since) > 1)
     delays = sorted(a["delay_s"] for a in agree)
     med = delays[len(delays) // 2] if delays else None
-    n = len(agree) + len(tick_only) + len(shadow_only)
-    return {"since": since, "until": until, "agree": agree, "tick_only": tick_only, "shadow_only": shadow_only, "tainted": tainted,
-            "flaps": flaps, "n_tick_launches": len(launches), "agree_frac": round(len(agree) / n, 4) if n else None,
+    n = len(agree) + len(agree_late) + len(tick_only) + len(shadow_only)
+    return {"since": since, "until": until, "agree": agree, "agree_late": agree_late, "tick_only": tick_only, "shadow_only": shadow_only,
+            "tainted": tainted, "flaps": flaps, "n_tick_launches": len(launches),
+            "agree_frac": round((len(agree) + len(agree_late)) / n, 4) if n else None,
             "tick_delay_median_s": med, "tick_delay_p90_s": delays[int(len(delays) * 0.9)] if delays else None}
 
 
@@ -1947,13 +1954,14 @@ def cmd_compare(a):
         print(json.dumps(res, indent=1, default=str))
         return 0
     print(f"# ot-sched compare {now_s(since)} .. {now_s(now)}: tick launches {res['n_tick_launches']}, agree {len(res['agree'])} "
-          f"({res['agree_frac']}), tick-only {len(res['tick_only'])}, shadow-only {len(res['shadow_only'])}, tainted {len(res['tainted'])}, "
+          f"({res['agree_frac']}; {len(res['agree_late'])} of them decided after the tick's own sweep made the row eligible), "
+          f"tick-only {len(res['tick_only'])}, shadow-only {len(res['shadow_only'])}, tainted {len(res['tainted'])}, "
           f"flapping rows {len(res['flaps'])}; plan-phase taints {res['plan_tainted'] or 'none'}")
     print(f"# tick: eligible->launch median {res['tick_delay_median_s']} s p90 {res['tick_delay_p90_s']} s; passes {res['ticks']}")
     print(f"# shadow: event->decision median {res['event_to_decision_median_s']} s p90 {res['event_to_decision_p90_s']} s over {len(lat)} die evaluations; "
           f"WOULD-LAUNCH rows {res['would_launch_n']} with event->decision median {res['would_launch_event_to_decision_median_s']} s; "
           f"eval errors {res['eval_errors']}; missed-event rows {res['missed_event']}; violations {res['violations'] or 'none'}")
-    for k in ("tick_only", "shadow_only", "tainted"):
+    for k in ("tick_only", "shadow_only", "tainted", "agree_late"):
         for r in res[k][:40]:
             print(f"{k}\t{r}")
     return 0
