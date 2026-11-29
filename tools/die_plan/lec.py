@@ -9182,11 +9182,16 @@ def guidance_renames(L, g, rec):
 
 def _synth_key(L, k):
     """a synthesis record names registers as the synthesis frontend did ('u.genblk1.g.q[0]'); lec.py keys drop unnamed
-    generate scopes (key_points GENBLK) -> the key as lec.py has it"""
-    if k in L.gp or k in L.tp:
-        return k
-    nk = GENBLK.sub("", k)
-    return nk if (nk in L.gp or nk in L.tp) else k
+    generate scopes (key_points GENBLK) and re-key a gold register to the alias the gate flop was named after
+    (Lec.aliased) -> the key as lec.py has it"""
+    am = getattr(L, "_synth_alias", None)
+    if am is None:                    # Lec re-keyed a gold register to the alias name the gate flop carries
+        am = L._synth_alias = dict(x.split("->", 1) for x in getattr(L, "aliased", ()))
+    for c in (k, GENBLK.sub("", k)):
+        c = am.get(c, c)
+        if c in L.gp or c in L.tp:
+            return c
+    return k
 
 
 def _synth_stat(g, rec):

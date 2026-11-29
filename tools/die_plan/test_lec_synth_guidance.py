@@ -321,3 +321,16 @@ def test_synth_names_with_unnamed_generate_scopes_resolve(tmp_path, monkeypatch)
     g, rec = _stage_g(tmp_path, monkeypatch, L, recs)
     assert not rec["guidance"]["errors"] and rec["guidance"]["synth"]["applied"] == 2
     assert L.hyp[("gold", "ff:u_dut.b")] == ("eq", "gold", "ff:u_dut.a", 0)
+
+
+def test_synth_names_follow_the_gold_alias_rekey(tmp_path, monkeypatch):
+    """Lec re-keys a gold register to the alias name the gate flop carries; a synth record naming the RTL register
+    resolves through that re-key"""
+    L = _design(tmp_path)
+    L.gp["ff:u_dut.b2"] = L.gp.pop("ff:u_dut.b")
+    L.gc["ff:u_dut.b2"] = L.gc.pop("ff:u_dut.b")
+    L.aliased = ["ff:u_dut.b->ff:u_dut.b2"]
+    L.gonly = sorted(set(L.gp) - set(L.tp))
+    g, rec = _stage_g(tmp_path, monkeypatch, L, [_srec("merge", keep="a", merged=["b"])])
+    assert not rec["guidance"]["errors"] and rec["guidance"]["synth"]["applied"] == 1
+    assert L.hyp[("gold", "ff:u_dut.b2")] == ("eq", "gold", "ff:u_dut.a", 0)
