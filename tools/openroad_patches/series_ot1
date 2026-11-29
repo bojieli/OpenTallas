@@ -1,4 +1,5 @@
 # tools/openroad_patches series for openroad/orfs:asap7lock-ot1 (applied in order with patch -p1 at the OpenROAD source root)
+# NOTE: openroad/orfs:asap7lock-ot1 (sha256:568cd04d2033) was built from main 9d0b25a07f8 (10-grt-net-layer-range.patch sha12 87a5f5d5ed9b); patch 10 has since grown the ot2 soft/budget code, so a rebuild from this tree is ot1 with the ot2 P3.
 00-grt-transition-mode-v3.patch
 10-grt-net-layer-range.patch
 20-gpl-td-top-overflow.patch

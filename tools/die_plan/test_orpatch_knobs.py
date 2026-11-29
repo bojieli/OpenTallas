@@ -20,9 +20,9 @@ def test_unset_is_stock():
 
 def test_lines():
     out = GP.orpatch_lines({**IMG, "OT_GRT_NET_LAYERS": "150 M6-M8", "OT_GPL_TD_OVERFLOW": "top"})
-    assert "override export OT_GRT_NET_LAYERS = 150 M6-M8" in out
-    assert "override export OT_GPL_TD_OVERFLOW = top" in out
-    assert "override export OT_GRT_NET_LAYERS = 100 M6-M7 5000" in GP.orpatch_lines({**IMG, "OT_GRT_NET_LAYERS": " 100  M6-M7 5000 "})
+    assert "export OT_GRT_NET_LAYERS = 150 M6-M8" in out
+    assert "export OT_GPL_TD_OVERFLOW = top" in out
+    assert "export OT_GRT_NET_LAYERS = 100 M6-M7 5000" in GP.orpatch_lines({**IMG, "OT_GRT_NET_LAYERS": " 100  M6-M7 5000 "})
 
 
 @pytest.mark.parametrize("env", [
@@ -62,3 +62,36 @@ def test_grt_pre_hook():
     k = t.index("OT_GRT_NET_LAYERS")
     assert "info commands set_net_routing_layers" in t[k:k + 900]
     assert t.index("vclk_corner.tcl") < k
+
+
+IMG2 = {"OT_KIT_ORFS_IMAGE": "openroad/orfs:asap7lock-ot2", "OT_GRT_NET_LAYERS": "100 M6-M8"}
+
+
+def test_ot2_lines():
+    out = GP.orpatch_lines({**IMG2, "OT_GRT_NET_LAYERS_SOFT": "1", "OT_GRT_NET_LAYERS_BUDGET": "0.3", "OT_EST_NET_LAYERS": "1",
+                            "OT_RSZ_DNT_SKIP": "1", "OT_RSZ_BLOCKAGE_AWARE": "1", "OT_RSZ_BLOCKAGE_HALO_UM": "2"})
+    for v in ("OT_GRT_NET_LAYERS_SOFT = 1", "OT_GRT_NET_LAYERS_BUDGET = 0.3", "OT_EST_NET_LAYERS = 1", "OT_RSZ_DNT_SKIP = 1",
+              "OT_RSZ_BLOCKAGE_AWARE = 1", "OT_RSZ_BLOCKAGE_HALO_UM = 2"):
+        assert f"export {v}" in out
+    # rsz knobs stand alone (no layer promotion needed)
+    assert "export OT_RSZ_DNT_SKIP = 1" in GP.orpatch_lines({"OT_KIT_ORFS_IMAGE": "openroad/orfs:asap7lock-ot2", "OT_RSZ_DNT_SKIP": "1"})
+
+
+@pytest.mark.parametrize("env", [
+    {"OT_RSZ_DNT_SKIP": "1"},                                            # no image
+    {**IMG2, "OT_GRT_NET_LAYERS_BUDGET": "1.5"},                         # over 1
+    {**IMG2, "OT_GRT_NET_LAYERS_BUDGET": "0"},                           # zero
+    {**IMG2, "OT_GRT_NET_LAYERS_SOFT": "yes"},
+    {**IMG2, "OT_RSZ_DNT_SKIP": "2"},
+    {"OT_KIT_ORFS_IMAGE": "openroad/orfs:asap7lock-ot2", "OT_GRT_NET_LAYERS_SOFT": "1"},   # soft without a promotion
+    {"OT_KIT_ORFS_IMAGE": "openroad/orfs:asap7lock-ot2", "OT_EST_NET_LAYERS": "1"},
+])
+def test_ot2_bad_values_refused(env):
+    with pytest.raises(SystemExit):
+        GP.orpatch_lines(env)
+
+
+def test_grt_pre_budget_hook():
+    t = (HERE / "grt_pre.tcl").read_text()
+    k = t.index("OT_GRT_NET_LAYERS_BUDGET")
+    assert "-budget" in t[k:k + 300] and t.index("set ot_p3_args") < k < t.index("promoted [set_net_routing_layers")

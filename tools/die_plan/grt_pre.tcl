@@ -15,6 +15,8 @@ if {[info exists ::env(OT_GRT_NET_LAYERS)] && $::env(OT_GRT_NET_LAYERS) ne ""} {
   lassign $::env(OT_GRT_NET_LAYERS) ot_p3_um ot_p3_ly ot_p3_max
   set ot_p3_args [list -min_hpwl_um $ot_p3_um -layers $ot_p3_ly]
   if {$ot_p3_max ne ""} { lappend ot_p3_args -max_nets $ot_p3_max }
+  # O1b: OT_GRT_NET_LAYERS_BUDGET = fraction of the promoted layers' tracks per 20 um bin (soft mode: OT_GRT_NET_LAYERS_SOFT=1)
+  if {[info exists ::env(OT_GRT_NET_LAYERS_BUDGET)] && $::env(OT_GRT_NET_LAYERS_BUDGET) ne ""} { lappend ot_p3_args -budget $::env(OT_GRT_NET_LAYERS_BUDGET) }
   puts "OT_GRT_NET_LAYERS promoted [set_net_routing_layers {*}$ot_p3_args] nets (HPWL >= $ot_p3_um um -> $ot_p3_ly)"
 }
 if {[info exists ::env(OT_MAXWIRE_UM)] && $::env(OT_MAXWIRE_UM) ne ""} { source [file join $gp_dir grt_maxwire.tcl] }

@@ -118,6 +118,15 @@ def rst_tree_cfg(t, env=None):
 
 ORPATCH_IMAGE_RE = re.compile(r"[a-z0-9][a-z0-9./_-]*:[A-Za-z0-9][A-Za-z0-9._-]*")
 ORPATCH_GPL_TD_MODES = ("mean", "top", "max")
+# TOOL-ORPATCH ot2 knobs (FABLE-TOOLING-R2 O1b / O2 / O5, P2): (env var, value regex, meaning)
+ORPATCH_FLAG_KNOBS = (
+    ("OT_GRT_NET_LAYERS_SOFT", r"1", "soft lower bound: layer assignment uses the promoted range only where it has free capacity (O1b)"),
+    ("OT_GRT_NET_LAYERS_BUDGET", r"0?\.[0-9]+|1(\.0+)?", "promote only while each 20 um bin stays under this fraction of the promoted layers' tracks (O1b)"),
+    ("OT_EST_NET_LAYERS", r"1", "placement-stage estimate of promoted nets with their layer RC (O2)"),
+    ("OT_RSZ_DNT_SKIP", r"1", "repair skips dont_touch loads / nets instead of RSZ-3006 (O5)"),
+    ("OT_RSZ_BLOCKAGE_AWARE", r"1", "repeater / clone sites snapped out of macros and hard blockages (P2)"),
+    ("OT_RSZ_BLOCKAGE_HALO_UM", r"[0-9]+(\.[0-9]+)?", "extra macro halo for P2 sites, um"),
+)
 
 
 def orpatch_lines(env=None):
@@ -148,8 +157,19 @@ def orpatch_lines(env=None):
             raise SystemExit(f"OT_GPL_TD_OVERFLOW={td!r}: one of {ORPATCH_GPL_TD_MODES}")
         out += ["# TOOL-ORPATCH P1 (gen env OT_GPL_TD_OVERFLOW): timing-driven GPL trigger overflow (patched image)",
                 f"export OT_GPL_TD_OVERFLOW = {td}"]
+    for var, rx, what in ORPATCH_FLAG_KNOBS:
+        v = (env.get(var, "") or "").strip()
+        if not v:
+            continue
+        if not re.fullmatch(rx, v):
+            raise SystemExit(f"{var}={v!r}: {what}")
+        if var == "OT_GRT_NET_LAYERS_BUDGET" and not (0 < float(v) <= 1):
+            raise SystemExit(f"{var}={v!r}: a fraction in (0, 1]")
+        if var in ("OT_GRT_NET_LAYERS_SOFT", "OT_GRT_NET_LAYERS_BUDGET", "OT_EST_NET_LAYERS") and not nl:
+            raise SystemExit(f"{var} needs OT_GRT_NET_LAYERS (it shapes the per-net layer range)")
+        out += [f"# TOOL-ORPATCH (gen env {var}): {what} (patched image)", f"export {var} = {v}"]
     if out and not (env.get("OT_KIT_ORFS_IMAGE", "") or "").strip():
-        raise SystemExit("OT_GRT_NET_LAYERS / OT_GPL_TD_OVERFLOW need the patched image: set OT_KIT_ORFS_IMAGE (e.g. openroad/orfs:asap7lock-ot1)")
+        raise SystemExit("TOOL-ORPATCH knobs need the patched image: set OT_KIT_ORFS_IMAGE (e.g. openroad/orfs:asap7lock-ot2)")
     return out
 
 

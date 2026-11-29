@@ -55,7 +55,7 @@ def test_sources_mutation_caught():
 
 
 def test_series_files_exist_and_are_diffs():
-    for s in ("series_ot1", "series_grtv3", "series_base0"):
+    for s in ("series_ot1", "series_ot2", "series_grtv3", "series_base0"):
         for p in series(s):
             files, hunks = patch_files(HERE / p)
             assert hunks > 0 and all(f.startswith("src/") for f in files), (s, p, files)
@@ -67,8 +67,9 @@ def test_series_files_exist_and_are_diffs():
 def test_patches_are_opt_in():
     """every patch keys its behaviour on an env var or a new command; the stock path stays when unset"""
     keys = {"10-grt-net-layer-range.patch": "ot_grt_min_layer", "20-gpl-td-top-overflow.patch": "OT_GPL_TD_OVERFLOW",
-            "30-rsz-blockage-aware-sites.patch": "OT_RSZ_BLOCKAGE_AWARE", "00-grt-transition-mode-v3.patch": "OT_GRT_TRANSITION_MODE"}
-    for p in series("series_ot1"):
+            "30-rsz-blockage-aware-sites.patch": "OT_RSZ_BLOCKAGE_AWARE", "00-grt-transition-mode-v3.patch": "OT_GRT_TRANSITION_MODE",
+            "40-rsz-dont-touch-skip.patch": "OT_RSZ_DNT_SKIP", "50-est-net-layer-rc.patch": "OT_EST_NET_LAYERS"}
+    for p in series("series_ot2"):
         assert keys[p] in (HERE / p).read_text(), p
 
 
@@ -96,3 +97,10 @@ def test_build_refuses_base_tag():
         r = subprocess.run(["bash", str(HERE / "build_image.sh"), "/nonexistent", str(HERE / "series_base0"), tag],
                            capture_output=True, text=True, env={**os.environ, "OT_DOCKER": "false"})
         assert r.returncode == 2 and "refused" in r.stderr, (tag, r.returncode, r.stderr)
+
+
+def test_ot2_extends_ot1():
+    assert series("series_ot2")[:4] == series("series_ot1")
+    t = (HERE / "10-grt-net-layer-range.patch").read_text()
+    for k in ("OT_GRT_NET_LAYERS_SOFT", "setOtPrefMinLayer", "-budget", "report_net_routing_layers", "ot_hard_range"):
+        assert k in t, k

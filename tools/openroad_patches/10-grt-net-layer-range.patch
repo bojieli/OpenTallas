@@ -1,6 +1,6 @@
 --- a/src/grt/include/grt/GlobalRouter.h
 +++ b/src/grt/include/grt/GlobalRouter.h
-@@ -140,6 +140,20 @@
+@@ -140,6 +140,23 @@
    int getMinLayerForClock();
    int getMaxLayerForClock();
    void setCriticalNetsPercentage(float critical_nets_percentage);
@@ -16,8 +16,11 @@
 +                      int min_layer,
 +                      int max_layer,
 +                      bool include_clock,
-+                      int max_nets);
++                      int max_nets,
++                      double budget = 0.0);
 +  int countNetLayerRangeOverrides();
++  double reportNetLayerRangeUsage(double good_frac);
++  bool otNetLayersSoft() const;
    void addLayerAdjustment(int layer, float reduction_percentage);
    void addRegionAdjustment(int min_x,
                             int min_y,
@@ -41,28 +44,31 @@
  
      int min_layer, max_layer;
      getMinMaxLayer(min_layer, max_layer);
-@@ -1979,6 +1990,14 @@
+@@ -1979,6 +1990,17 @@
                                       net->getSlack(),
                                       edge_cost_per_layer,
                                       net->areSegmentsRestored());
 +  {
 +    // OpenTallas TOOL-ORPATCH P3 (OT_GRT_NET_LAYERS_SOFT=1: stock widening)
++    // O1b: soft mode keeps the class range everywhere (2D, maze) and sets
++    // a preferred lower bound used only by layer assignment.
 +    int ov_min, ov_max;
-+    const char* soft = std::getenv("OT_GRT_NET_LAYERS_SOFT");
-+    fr_net->setHardLayerRange(
-+        netLayerRangeOverride(net->getDbNet(), ov_min, ov_max)
-+        && !(soft != nullptr && std::string(soft) == "1"));
++    const bool has_ov = netLayerRangeOverride(net->getDbNet(), ov_min, ov_max);
++    fr_net->setHardLayerRange(has_ov && !otNetLayersSoft());
++    if (has_ov && otNetLayersSoft() && ov_min - 1 > fr_net->getMinLayer()) {
++      fr_net->setOtPrefMinLayer(std::min(ov_min, max_layer) - 1);
++    }
 +  }
    // TODO: improve net layer range with more dynamic layer restrictions
    // when there's no room in the specified range
    // See https://github.com/The-OpenROAD-Project/OpenROAD/pull/2893 and
-@@ -2028,6 +2047,157 @@
+@@ -2028,6 +2050,292 @@
    max_layer = (is_non_leaf_clock && getMaxLayerForClock() > 0)
                    ? getMaxLayerForClock()
                    : getMaxRoutingLayer();
 +  // OpenTallas TOOL-ORPATCH P3: a per-net range replaces the class range.
 +  int ov_min, ov_max;
-+  if (netLayerRangeOverride(db_net, ov_min, ov_max)) {
++  if (!otNetLayersSoft() && netLayerRangeOverride(db_net, ov_min, ov_max)) {
 +    min_layer = std::max(ov_min, pin_min_layer);
 +    max_layer = ov_max;
 +    if (min_layer > max_layer) {
@@ -73,6 +79,13 @@
 +}
 +
 +static const char* const kOtMinLayerProp = "ot_grt_min_layer";
++
++// O1b: OT_GRT_NET_LAYERS_SOFT=1 turns a per-net range into a soft lower bound.
++bool GlobalRouter::otNetLayersSoft() const
++{
++  const char* soft = std::getenv("OT_GRT_NET_LAYERS_SOFT");
++  return soft != nullptr && std::string(soft) == "1";
++}
 +static const char* const kOtMaxLayerProp = "ot_grt_max_layer";
 +
 +bool GlobalRouter::netLayerRangeOverride(odb::dbNet* db_net,
@@ -140,7 +153,8 @@
 +                                  int min_layer,
 +                                  int max_layer,
 +                                  bool include_clock,
-+                                  int max_nets)
++                                  int max_nets,
++                                  double budget)
 +{
 +  odb::dbBlock* block = db_->getChip()->getBlock();
 +  std::vector<std::pair<int64_t, odb::dbNet*>> picked;
@@ -184,7 +198,82 @@
 +  std::stable_sort(picked.begin(), picked.end(), [](const auto& a, const auto& b) {
 +    return a.first > b.first;
 +  });
-+  if (max_nets > 0 && static_cast<int>(picked.size()) > max_nets) {
++  int budget_skipped = 0;
++  if (budget > 0.0) {
++    // O1b capacity budget: an L-shaped demand estimate per 20 um bin against
++    // budget x the tracks of the promoted layers (H and V apart); a net that
++    // would push any bin over the budget is not promoted.
++    odb::dbTech* tech = db_->getTech();
++    const odb::Rect die = block->getDieArea();
++    const int bin = std::max(1, block->micronsToDbu(20.0));
++    double cap_h = 0.0, cap_v = 0.0;
++    for (int l = min_layer; l <= max_layer; l++) {
++      odb::dbTechLayer* layer = tech->findRoutingLayer(l);
++      if (layer == nullptr || layer->getPitch() <= 0) {
++        continue;
++      }
++      const double tracks = static_cast<double>(bin) / layer->getPitch();
++      if (layer->getDirection() == odb::dbTechLayerDir::HORIZONTAL) {
++        cap_h += tracks;
++      } else {
++        cap_v += tracks;
++      }
++    }
++    const int nx = std::max(1, die.dx() / bin + 1);
++    const int ny = std::max(1, die.dy() / bin + 1);
++    std::vector<int> dem_h(static_cast<size_t>(nx) * ny, 0);
++    std::vector<int> dem_v(static_cast<size_t>(nx) * ny, 0);
++    const double lim_h = budget * cap_h, lim_v = budget * cap_v;
++    auto bx = [&](int x) { return std::clamp((x - die.xMin()) / bin, 0, nx - 1); };
++    auto by = [&](int y) { return std::clamp((y - die.yMin()) / bin, 0, ny - 1); };
++    std::vector<std::pair<int64_t, odb::dbNet*>> kept;
++    for (const auto& pn : picked) {
++      if (max_nets > 0 && static_cast<int>(kept.size()) >= max_nets) {
++        break;
++      }
++      const odb::Rect b = pn.second->getTermBBox();
++      const int row = by((b.yMin() + b.yMax()) / 2);
++      const int col = bx((b.xMin() + b.xMax()) / 2);
++      bool ok = true;
++      if (b.dx() > 0) {
++        for (int i = bx(b.xMin()); ok && i <= bx(b.xMax()); i++) {
++          ok = dem_h[row * nx + i] + 1 <= lim_h;
++        }
++      }
++      if (b.dy() > 0) {
++        for (int j = by(b.yMin()); ok && j <= by(b.yMax()); j++) {
++          ok = dem_v[j * nx + col] + 1 <= lim_v;
++        }
++      }
++      if (!ok) {
++        budget_skipped++;
++        continue;
++      }
++      if (b.dx() > 0) {
++        for (int i = bx(b.xMin()); i <= bx(b.xMax()); i++) {
++          dem_h[row * nx + i]++;
++        }
++      }
++      if (b.dy() > 0) {
++        for (int j = by(b.yMin()); j <= by(b.yMax()); j++) {
++          dem_v[j * nx + col]++;
++        }
++      }
++      kept.push_back(pn);
++    }
++    picked.swap(kept);
++    logger_->info(GRT,
++                  9121,
++                  "OT per-net layer budget {:.2f} of layers {}-{} tracks "
++                  "(H {:.1f} / V {:.1f} per 20 um bin): {} nets over budget "
++                  "not promoted.",
++                  budget,
++                  min_layer,
++                  max_layer,
++                  cap_h,
++                  cap_v,
++                  budget_skipped);
++  } else if (max_nets > 0 && static_cast<int>(picked.size()) > max_nets) {
 +    picked.resize(max_nets);
 +  }
 +  for (const auto& [hpwl, net] : picked) {
@@ -202,6 +291,58 @@
 +  return static_cast<int>(picked.size());
 +}
 +
++double GlobalRouter::reportNetLayerRangeUsage(double good_frac)
++{
++  // O1b acceptance read: for every net with a per-net range, the routed
++  // (global route) wire length on layers >= its min layer.
++  int nets = 0, good = 0;
++  int64_t len_up = 0, len_all = 0;
++  for (auto& [db_net, route] : routes_) {
++    int ov_min, ov_max;
++    if (!netLayerRangeOverride(db_net, ov_min, ov_max)) {
++      continue;
++    }
++    int64_t up = 0, all = 0;
++    for (const GSegment& seg : route) {
++      if (seg.isVia() || seg.init_layer != seg.final_layer) {
++        continue;
++      }
++      const int64_t l = std::abs(seg.final_x - seg.init_x)
++                        + std::abs(seg.final_y - seg.init_y);
++      all += l;
++      if (seg.init_layer >= ov_min) {
++        up += l;
++      }
++    }
++    if (all == 0) {
++      continue;
++    }
++    nets++;
++    len_up += up;
++    len_all += all;
++    if (static_cast<double>(up) >= good_frac * all) {
++      good++;
++    }
++  }
++  const double frac = nets > 0 ? static_cast<double>(good) / nets : 0.0;
++  logger_->info(GRT,
++                9120,
++                "OT per-net layer usage: {} ranged nets, {} ({:.1f}%) with >= "
++                "{:.0f}% of length on their min layer or above; length on "
++                "range {:.1f}% ({:.0f} of {:.0f} um); soft segments upper {} "
++                "lower {}.",
++                nets,
++                good,
++                100.0 * frac,
++                100.0 * good_frac,
++                len_all > 0 ? 100.0 * len_up / len_all : 0.0,
++                db_->getChip()->getBlock()->dbuToMicrons(len_up),
++                db_->getChip()->getBlock()->dbuToMicrons(len_all),
++                fastroute_->otSoftUpperSegs(),
++                fastroute_->otSoftLowerSegs());
++  return frac;
++}
++
 +int GlobalRouter::countNetLayerRangeOverrides()
 +{
 +  int n = 0;
@@ -214,7 +355,7 @@
  }
  
  void GlobalRouter::getGridSize(int& x_grids, int& y_grids)
-@@ -4145,8 +4315,12 @@
+@@ -4145,8 +4453,12 @@
        odb::dbNet* db_net = net->getDbNet();
        GRoute& route = routes[db_net];
        if (route.empty()) {
@@ -231,7 +372,7 @@
        }
 --- a/src/grt/src/GlobalRouter.i
 +++ b/src/grt/src/GlobalRouter.i
-@@ -141,6 +141,30 @@
+@@ -141,6 +141,36 @@
  }
  
  void
@@ -247,9 +388,9 @@
 +}
 +
 +int
-+ot_promote_long_nets(int min_hpwl_dbu, int min_layer, int max_layer, bool include_clock, int max_nets)
++ot_promote_long_nets(int min_hpwl_dbu, int min_layer, int max_layer, bool include_clock, int max_nets, double budget)
 +{
-+  return getGlobalRouter()->promoteLongNets(min_hpwl_dbu, min_layer, max_layer, include_clock, max_nets);
++  return getGlobalRouter()->promoteLongNets(min_hpwl_dbu, min_layer, max_layer, include_clock, max_nets, budget);
 +}
 +
 +int
@@ -258,13 +399,19 @@
 +  return getGlobalRouter()->countNetLayerRangeOverrides();
 +}
 +
++double
++ot_report_net_layer_range_usage(double good_frac)
++{
++  return getGlobalRouter()->reportNetLayerRangeUsage(good_frac);
++}
++
 +void
  set_macro_extension(int macroExtension)
  {
    getGlobalRouter()->setMacroExtension(macroExtension);
 --- a/src/grt/src/GlobalRouter.tcl
 +++ b/src/grt/src/GlobalRouter.tcl
-@@ -375,6 +375,64 @@
+@@ -375,6 +375,83 @@
    }
  }
  
@@ -272,13 +419,14 @@
 +sta::define_cmd_args "set_net_routing_layers" { [-nets net_names] \
 +                                                 [-layers min-max] \
 +                                                 [-min_hpwl_um um] \
++                                                 [-budget fraction] \
 +                                                 [-max_nets n] \
 +                                                 [-include_clock] \
 +                                                 [-clear] }
 +
 +proc set_net_routing_layers { args } {
 +  sta::parse_key_args "set_net_routing_layers" args \
-+    keys {-nets -layers -min_hpwl_um -max_nets} \
++    keys {-nets -layers -min_hpwl_um -max_nets -budget} \
 +    flags {-include_clock -clear}
 +  sta::check_argc_eq0 "set_net_routing_layers" $args
 +  set block [ord::get_db_block]
@@ -321,9 +469,27 @@
 +    set max_nets $keys(-max_nets)
 +    sta::check_positive_integer "-max_nets" $max_nets
 +  }
++  set budget 0.0
++  if { [info exists keys(-budget)] } {
++    set budget $keys(-budget)
++    sta::check_positive_float "-budget" $budget
++    if { $budget > 1.0 } {
++      utl::error GRT 9122 "-budget is a fraction of the promoted layers' tracks (0-1]."
++    }
++  }
 +  set dbu [expr { int(round($um * [$block getDbUnitsPerMicron])) }]
 +  return [grt::ot_promote_long_nets $dbu $min_layer $max_layer \
-+            [info exists flags(-include_clock)] $max_nets]
++            [info exists flags(-include_clock)] $max_nets $budget]
++}
++
++sta::define_cmd_args "report_net_routing_layers" {[-good_frac f]}
++
++proc report_net_routing_layers { args } {
++  sta::parse_key_args "report_net_routing_layers" args keys {-good_frac} flags {}
++  sta::check_argc_eq0 "report_net_routing_layers" $args
++  set f 0.8
++  if { [info exists keys(-good_frac)] } { set f $keys(-good_frac) }
++  return [grt::ot_report_net_layer_range_usage $f]
 +}
 +
  sta::define_cmd_args "read_guides" { file_name }
@@ -331,7 +497,7 @@
  proc read_guides { args } {
 --- a/src/grt/src/fastroute/include/DataType.h
 +++ b/src/grt/src/fastroute/include/DataType.h
-@@ -105,6 +105,10 @@
+@@ -105,6 +105,14 @@
    void setIsSoftNDR(bool is_soft) { is_soft_ndr_ = is_soft; }
    bool isSoftNDR() { return is_soft_ndr_; }
    void setIsResAware(bool res_aware) { is_res_aware_ = res_aware; }
@@ -339,20 +505,126 @@
 +  // assignment never widens it under congestion; overflow is reported).
 +  void setHardLayerRange(bool hard) { hard_layer_range_ = hard; }
 +  bool isHardLayerRange() const { return hard_layer_range_; }
++  // O1b soft lower bound (fastroute layer index, -1 = none): layer
++  // assignment uses layers >= it wherever one has free capacity.
++  void setOtPrefMinLayer(int l) { ot_pref_min_layer_ = l; }
++  int otPrefMinLayer() const { return ot_pref_min_layer_; }
    bool isResAware() { return is_res_aware_; }
    float getResistance() { return resistance_; }
    void setResistance(float resistance) { resistance_ = resistance; }
-@@ -125,6 +129,7 @@
+@@ -125,6 +133,8 @@
    float slack_;
    bool is_soft_ndr_ = false;
    bool is_res_aware_ = false;
 +  bool hard_layer_range_ = false;
++  int ot_pref_min_layer_ = -1;
    float resistance_;
    int net_length_;
    // Non-null when an NDR has been applied to the net.
+--- a/src/grt/src/fastroute/include/FastRoute.h
++++ b/src/grt/src/fastroute/include/FastRoute.h
+@@ -753,6 +753,14 @@
+   bool enable_resistance_aware_ = false;
+   // Dump the res-aware priority list (debug GRT resAware) only once per run.
+   bool res_aware_logged_ = false;
++  int64_t ot_soft_upper_segs_ = 0;  // O1b segment counts
++  int64_t ot_soft_lower_segs_ = 0;
++
++ public:
++  int64_t otSoftUpperSegs() const { return ot_soft_upper_segs_; }
++  int64_t otSoftLowerSegs() const { return ot_soft_lower_segs_; }
++
++ private:
+   bool is_3d_step_ = false;
+   bool is_incremental_grt_ = false;
+   float worst_slack_ = std::numeric_limits<float>::max();
+--- a/src/grt/src/fastroute/src/maze3D.cpp
++++ b/src/grt/src/fastroute/src/maze3D.cpp
+@@ -874,6 +874,10 @@
+           // If the net has more than 1 cost, use its cost as extra cost when
+           // trying to find a new route
+           edge_cost = net->getLayerEdgeCost(curL);
++          // OpenTallas TOOL-ORPATCH P3: a net held to a hard per-net layer
++          // range may overflow an in-range edge rather than be boxed in
++          // (GRT-0183); the congestion cost still steers it to free edges.
++          const bool ot_hard_range = net->isHardLayerRange();
+ 
+           const bool Horizontal
+               = layer_directions_[curL] == odb::dbTechLayerDir::HORIZONTAL;
+@@ -890,8 +894,9 @@
+                         ? detour_penalty_
+                         : 0;
+               const float tmp = d1_3D_[curL][curY][curX] + cost + penalty;
+-              if (h_edges_3D_[curL][curY][curX - 1].usage + edge_cost
+-                      <= h_edges_3D_[curL][curY][curX - 1].cap
++              if ((ot_hard_range
++                   || h_edges_3D_[curL][curY][curX - 1].usage + edge_cost
++                          <= h_edges_3D_[curL][curY][curX - 1].cap)
+                   && net->getMinLayer() <= curL && curL <= net->getMaxLayer()) {
+                 const int tmpX = curX - 1;  // the left neighbor
+ 
+@@ -945,8 +950,9 @@
+               const float tmp = d1_3D_[curL][curY][curX] + cost + penalty;
+               const int tmpX = curX + 1;  // the right neighbor
+ 
+-              if (h_edges_3D_[curL][curY][curX].usage + edge_cost
+-                      <= h_edges_3D_[curL][curY][curX].cap
++              if ((ot_hard_range
++                   || h_edges_3D_[curL][curY][curX].usage + edge_cost
++                          <= h_edges_3D_[curL][curY][curX].cap)
+                   && net->getMinLayer() <= curL && curL <= net->getMaxLayer()) {
+                 if (d1_3D_[curL][curY][tmpX]
+                     >= BIG_INT)  // right neighbor not been put into
+@@ -998,8 +1004,9 @@
+                         : 0;
+               const float tmp = d1_3D_[curL][curY][curX] + cost + penalty;
+               const int tmpY = curY - 1;  // the bottom neighbor
+-              if (v_edges_3D_[curL][curY - 1][curX].usage + edge_cost
+-                      <= v_edges_3D_[curL][curY - 1][curX].cap
++              if ((ot_hard_range
++                   || v_edges_3D_[curL][curY - 1][curX].usage + edge_cost
++                          <= v_edges_3D_[curL][curY - 1][curX].cap)
+                   && net->getMinLayer() <= curL && curL <= net->getMaxLayer()) {
+                 if (d1_3D_[curL][tmpY][curX]
+                     >= BIG_INT)  // bottom neighbor not been put into
+@@ -1050,8 +1057,9 @@
+                         : 0;
+               const float tmp = d1_3D_[curL][curY][curX] + cost + penalty;
+               const int tmpY = curY + 1;  // the top neighbor
+-              if (v_edges_3D_[curL][curY][curX].usage + edge_cost
+-                      <= v_edges_3D_[curL][curY][curX].cap
++              if ((ot_hard_range
++                   || v_edges_3D_[curL][curY][curX].usage + edge_cost
++                          <= v_edges_3D_[curL][curY][curX].cap)
+                   && net->getMinLayer() <= curL && curL <= net->getMaxLayer()) {
+                 if (d1_3D_[curL][tmpY][curX]
+                     >= BIG_INT)  // top neighbor not been put into src_heap_3D
 --- a/src/grt/src/fastroute/src/utility.cpp
 +++ b/src/grt/src/fastroute/src/utility.cpp
-@@ -888,7 +888,8 @@
+@@ -884,11 +884,31 @@
+           layer_grid[l][k] = std::numeric_limits<int>::min();
+         }
+       }
++      // OpenTallas TOOL-ORPATCH O1b: soft lower bound - when a layer at
++      // or above the preferred min has room, drop the lower layers here.
++      if (net->otPrefMinLayer() > net->getMinLayer()) {
++        bool ot_upper_free = false;
++        for (int l = net->otPrefMinLayer(); l <= net->getMaxLayer(); l++) {
++          if (layer_grid[l][k] != std::numeric_limits<int>::min()
++              && layer_grid[l][k] >= net->getLayerEdgeCost(l)) {
++            ot_upper_free = true;
++          }
++        }
++        if (ot_upper_free) {
++          ot_soft_upper_segs_++;
++          for (int l = net->getMinLayer(); l < net->otPrefMinLayer(); l++) {
++            layer_grid[l][k] = std::numeric_limits<int>::min();
++          }
++        } else {
++          ot_soft_lower_segs_++;
++        }
++      }
+ 
        // if no layer has sufficient resources in the range of layers try to
        // assign the edge to the closest layer below the min routing layer.
        // if design has 2D overflow, accept the congestion in layer assignment
@@ -362,7 +634,30 @@
          int min_layer = net->getMinLayer();
          for (int l = net->getMinLayer() - 1; l >= 0; l--) {
            fixEdgeAssignment(min_layer,
-@@ -950,7 +951,8 @@
+@@ -946,11 +966,31 @@
+           layer_grid[l][k] = std::numeric_limits<int>::min();
+         }
+       }
++      // OpenTallas TOOL-ORPATCH O1b: soft lower bound - when a layer at
++      // or above the preferred min has room, drop the lower layers here.
++      if (net->otPrefMinLayer() > net->getMinLayer()) {
++        bool ot_upper_free = false;
++        for (int l = net->otPrefMinLayer(); l <= net->getMaxLayer(); l++) {
++          if (layer_grid[l][k] != std::numeric_limits<int>::min()
++              && layer_grid[l][k] >= net->getLayerEdgeCost(l)) {
++            ot_upper_free = true;
++          }
++        }
++        if (ot_upper_free) {
++          ot_soft_upper_segs_++;
++          for (int l = net->getMinLayer(); l < net->otPrefMinLayer(); l++) {
++            layer_grid[l][k] = std::numeric_limits<int>::min();
++          }
++        } else {
++          ot_soft_lower_segs_++;
++        }
++      }
+ 
        // if no layer has sufficient resources in the range of layers try to
        // assign the edge to the closest layer below the min routing layer.
        // if design has 2D overflow, accept the congestion in layer assignment
