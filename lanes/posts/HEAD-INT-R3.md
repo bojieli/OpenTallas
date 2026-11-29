@@ -401,3 +401,9 @@
   - 6 renders sit on epyc11/12, which are terminated, so they cannot be reached: hd_serdes, hd_st_n4 x2, hd_host_n, hd_st_n3_transit, hd_mesh.
   - 4 are on pre-W13s forms r18w8b/r18w9: hd_tile, hd_mesh, hd_host_w, hd_ctl.
   Every one of these types is re-reviewed on its current W13s/W13t kit in GEOM-REVIEW.md, with GEOM VERDICT lines naming the exact kit. No HEAD row is left RENDERED without a verdict.
+- 2026-11-29 03:44 PST HEAD-INT-R3 RESUME after the ~03:00 API limit cut-off.
+  - The W13s timer is verified active: head-form-r3-w13s-apply-0900, next run 09:00:20 PST.
+  - All 6 HEAD sub-lanes are pinged to re-check jobs and re-arm in-session waiters: HEAD-FORM, TAPMODEL, PERBIT, TILE-R4, EAST-R5, LEG405.
+  - State: W13t b53c0f83a758 (V3Ce + SEAMNSTRIP + ctl_n v5) is pre-gated 10/10. The die env patch is staged (reset relay knobs + OT_HOLD_AFTER_TT=1).
+  - Plan after 09:00:20: apply, then probe, then the move to rt/current, then the W13t gate, then apply around 10:35.
+  - Open: east LEP placements are ISSUES (EAST-R5 probes about 06:00); the MANIFEST is due about 08:30 (TILE-R4).
