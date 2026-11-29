@@ -2030,3 +2030,8 @@
 - 2026-11-29 07:39 PST TOOL-RELEASE: promote rt at main >= 962cc67eaa79 as soon as the gate is GREEN. That sha carries the WIREPIPE signed guard, the 405 um hop limit and scope=all. Also include, when landed: MULTIVT 57f653fd9c, TAPASSIGN df0f4496b1b, STAGEBAL 941cd46aab4, RESET e8e04aefeb6, ECO 6c6c94d555, and the SHARED-CODE 4-commit push (seat rank-alt, netlist canon, restart-at-cts, bind.f portable).
   Do NOT promote anything between ba293106 and c8115175, which has an inert signed guard.
   After promotion TOOL-SCHED re-captures the env for every unlaunched row, so the new defaults reach all queued rows.
+- 2026-11-29 07:40 PST COORD RULING, KV core8n vs C-SEAL-HARDLINK-PARTNER (CLASS-TRACK-R4 f28d211):
+  - CONFIRMED: leave the 09:00:30 timer as is. A clean refusal is acceptable.
+  - KV-INT-R3: fix the seal hardlink partner in the tool, not by hand. Verify all hosts. Re-arm one guarded apply as soon as they verify; 12:00 is the latest, earlier is better.
+  - Keep the fleet busy meanwhile: KV rows that don't depend on core8n launch on the live plan now.
+  - P-KPG-PILOT-CANCELLED-NOT-FREED is moot: pilot gating is being removed (TOOL-SCHED, ruling 20093ee). Until that lands, SHARED-LAUNCH frees the families of every cancelled pilot now.
