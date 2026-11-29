@@ -152,3 +152,11 @@
 - 2026-11-29 05:30 PST DIED [TOOL-TAPASSIGN] ot-run oth-ubuntu-2076061-1795958647 on loved-redfish: rc=1 after 388 s, ended 13:30:26, log /srv/opentallas-scratch2/claude/TOOL-TAPASSIGN/kv/pre/pre.out, cmd: --mem 24 --threads 4 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/TOOL-TAPASSIGN/kv/pre -- env OT_PLAN_GATE_BASELINE=/srv/opentallas- | class=DESIGN-FAIL cause=WARN ADV-BOUNDARY-REG-50 summary 4 type(s), 24 ft slot(s), 725 out bit(s) without a station within 50 um (bus 
 - 2026-11-29 05:31 PST DONE [TOOL-TAPASSIGN] ot-run oth-ubuntu-3656113-1795958230 on civil-redfish: rc=0 after 883 s, ended 13:31:51, log /srv/opentallas-scratch2/claude/TOOL-TAPASSIGN/specs/B2_t27/gen.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/TOOL-TAPASSIGN/ot_s81sl_
 - 2026-11-29 05:31 PST DONE [TOOL-TAPASSIGN] ot-run oth-ubuntu-3654757-1795958229 on civil-redfish: rc=0 after 889 s, ended 13:31:55, log /srv/opentallas-scratch2/claude/TOOL-TAPASSIGN/specs/B2_kvt3/gen.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/TOOL-TAPASSIGN/ot_s81sl_
+- 2026-11-29 05:33 PST [QC] 05:33 PST tt_ctlm A/B on live 77f2:
+  - Arm A (private_specs/TOOL-TAPASSIGN/qwen_compute_tt_ctlm_1129043048, epyc9, live plan, OT_PROBE_THROUGH=1, goal route): placement self-review GOOD published; resumed with --resume-reviewed; in CTS since 05:28.
+  - Its in-flow render timed out (rc 124 at 300 s, 92k cells). Its 3_place.odb is byte-identical (sha 20839c282f5b) to TOOL-ORPATCH tt_ctlm_1129041733, so I viewed those renders plus this kit own auto_geom.
+  - 7 taps at the 1000 cap: clk_t2, t7, t16, t26, t34, t36, t59.
+  - Arm B (qwen_compute_tt_ctlm_1129053001, epyc10, --priority plan, no rt pin): private plan cc6b79c75935 = 77f2 + 3 T3 added taps.
+  - PRE --base: new=0, inherited=1 (land_reach schema key).
+  - Scoped strict bind of tt_ctlm with rt/current: errors 0, unbound 0, undriven 0, rc 0, run with OT_PLAN_GATE_PRE=warn. Receipt in trees/qc_77f2_tap_bind; the inherited findings are land_reach and coll_s tap_sites_um.
+  - Plan render GOOD; run-item started.
