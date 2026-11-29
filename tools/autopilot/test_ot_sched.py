@@ -614,3 +614,25 @@ def test_seed_caches_merge_digests_copy_health(tmp_path):
     assert json.loads(Path(got["digests"]).read_text()) == {"abc|stage|-": "d1", "new|stage|-": "d2", "tick|x|-": "d3"}
     assert json.loads(Path(got["host_health"]).read_text()) == {"down": {}}
     assert json.loads((st / "kw-tools-digests.json").read_text()) == {"abc|stage|-": "d1", "tick|x|-": "d3"}   # the tick's file is never written
+
+
+def test_row_workers_fan_out_keep_priority_order(fake_wave):
+    many = [("s81", f"good{i:02d}") for i in range(14)] + [("s81", "held_y"), ("s81", "lbl_bad")]
+    (fake_wave["ap"] / "OWNERS.tsv").write_text("\n".join(f"{d}\t{i}" for d, i in many))
+    res = S.evaluate_forked(["s81"], "status", str(fake_wave["rt"]), str(fake_wave["sched"]), ap_dir=str(fake_wave["ap"]))
+    assert res.get("row_workers", 0) >= 2
+    assert [w["item"] for w in res["would"]] == ["infra_row"] + [f"good{i:02d}" for i in range(14)]
+    assert set(res["refused"]) == {"s81/held_y", "s81/lbl_bad"}
+
+
+def test_kill_children_on_term(fake_wave, tmp_path):
+    slow = tmp_path / "slow2" / "tools" / "autopilot"
+    slow.mkdir(parents=True)
+    (slow / "autopilot.py").write_text(FAKE_AP)
+    (slow / "kit_wave.py").write_text("import time\ntime.sleep(60)\n")
+    kid = S._fork_eval(None, "", str(slow), str(fake_wave["sched"]), ap_dir=str(fake_wave["ap"]))
+    assert kid[0] in S.CHILDREN
+    t0 = time.time()
+    S.kill_children()
+    got = S._collect([kid], 30)
+    assert time.time() - t0 < 10 and got[0].get("error") and kid[0] not in S.CHILDREN

@@ -21,7 +21,7 @@ MUTANTS = [
     ("global cap not applied", "            if n < max(0, cap):", "            if True:"),
     ("reconcile not flagged", 'r["missed_event"] = True', 'r["missed_event"] = False'),
     ("host admit threshold off by one", 'if n.get("admit", 0) - o.get("admit", 0) >= free_gb:', 'if n.get("admit", 0) - o.get("admit", 0) > free_gb:'),
-    ("refusal site not named", 'hit.append(f"{frame.f_code.co_name}:{ln} {cond[:220]}")', "pass"),
+    ("refusal site not named", 'return f"{name}:{ln} {cond[:220]}"', 'return ""'),
     ("compare uses first eligibility", "e = max(x for x in cands)", "e = min(x for x in cands)"),
     ("notify raises", "    except Exception:                    # noqa: BLE001  a producer never fails on the scheduler\n        return None",
      "    except ZeroDivisionError:\n        return None"),

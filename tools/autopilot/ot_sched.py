@@ -720,6 +720,8 @@ def _import_wave(rt_tools):
 
 
 LAUNCH_FUNCS = ("launch", "_launch_safe_run", "launch_safe")
+ROW_WORKERS = int(os.environ.get("OT_SCHED_ROW_WORKERS", "8"))
+ROW_PER_WORKER_MIN = 3
 RESOURCE_REFUSAL = re.compile(r"load_hold|LOAD-HOLD|DRAIN|disk_cap|DISK-CAP|admit|capacity|global-cap", re.I)
 
 
@@ -738,18 +740,58 @@ def refusal_site(K):
         elif event == "return":
             ln = last.pop(id(frame), frame.f_lineno)
             if arg is None and not hit:
-                text = linecache.getline(fname, ln).strip()
-                cond = text
-                if not text.startswith(("if ", "elif ")):
-                    for k in range(1, 4):                # the `if ...:` a bare `return None` belongs to
-                        prev = linecache.getline(fname, ln - k).strip()
-                        if prev.startswith(("if ", "elif ")):
-                            cond = prev + " -> " + text
-                            break
-                hit.append(f"{frame.f_code.co_name}:{ln} {cond[:220]}")
+                hit.append(site(frame.f_code.co_name, ln))
         return local
 
-    def glob(frame, event, arg):
+    def site(name, ln):
+        text = linecache.getline(fname, ln).strip()
+        cond = text
+        if not text.startswith(("if ", "elif ")):
+            for k in range(1, 4):                        # the `if ...:` a bare `return None` belongs to
+                prev = linecache.getline(fname, ln - k).strip()
+                if prev.startswith(("if ", "elif ")):
+                    cond = prev + " -> " + text
+                    break
+        return f"{name}:{ln} {cond[:220]}"
+
+    M = getattr(sys, "monitoring", None)
+    codes = {}
+    for n in LAUNCH_FUNCS:
+        c = getattr(getattr(K, n, None), "__code__", None)
+        if c is not None and c.co_filename == fname:
+            codes[c] = n
+    tid = None
+    if M is not None and codes:                          # PEP 669: events on these three code objects only, no cost anywhere else
+        for t in range(6):
+            if M.get_tool(t) is None:
+                tid = t
+                break
+    if tid is not None:
+        M.use_tool_id(tid, "ot_sched")
+        lastc = {}
+
+        def on_line(code, line):
+            lastc[code] = line
+
+        def on_ret(code, offset, val):
+            if val is None and not hit and code in codes:
+                hit.append(site(codes[code], lastc.get(code, code.co_firstlineno)))
+        M.register_callback(tid, M.events.LINE, on_line)
+        M.register_callback(tid, M.events.PY_RETURN, on_ret)
+
+        def start():
+            hit.clear()
+            lastc.clear()
+            for c in codes:
+                M.set_local_events(tid, c, M.events.LINE | M.events.PY_RETURN)
+
+        def stop():
+            for c in codes:
+                M.set_local_events(tid, c, 0)
+            return hit[0] if hit else ""
+        return start, stop
+
+    def glob(frame, event, arg):                         # < 3.12: a tracer limited to the launch frames (slower, same answer)
         if event == "call" and frame.f_code.co_name in LAUNCH_FUNCS and frame.f_code.co_filename == fname:
             return local
         return None
@@ -889,43 +931,89 @@ def evaluate(dies, status_raw, rt_tools, sched_dir, ap_dir=None, coord=None, hub
         out["dies"][die] = {"ok": bool(ok), "why": str(why)[:300], "picks": [p.get("item") for p in picks],
                             "skip": {w: list(its) for w, its in (skip or {}).items()}}
     rows = out["infra"] + [dict(r, die=die) for die, r in todo]
-    for r in rows:
+    out["todo"] = [{k: r.get(k) for k in ("die", "item", "kind", "replicas", "block_sha", "parent_item", "infra")} for r in rows]
+
+    def one_row(r, part):
         die = r["die"]
-        out["todo"].append({k: r.get(k) for k in ("die", "item", "kind", "replicas", "block_sha", "parent_item", "infra")})
+        tkey = {k: r.get(k) for k in ("die", "item", "kind", "replicas", "block_sha", "parent_item", "infra")}
         if not r.get("infra"):
             if K.load_hold(cfg, die, r["item"], r.get("parent_item"), K.core_module(r["item"])):
-                out["refused"][f"{die}/{r['item']}"] = "load_hold"
-                continue
+                part["refused"][f"{die}/{r['item']}"] = "load_hold"
+                return
             why = K.retry_probe_defer(cfg, st, die, r)
             if why:
-                out["refused"][f"{die}/{r['item']}"] = f"retry_probe_defer: {str(why)[:200]}"
-                continue
+                part["refused"][f"{die}/{r['item']}"] = f"retry_probe_defer: {str(why)[:200]}"
+                return
         n0 = len(logs)
         site_start()
         try:
             K.launch_safe(AP, cfg, st, die, {k: v for k, v in r.items() if k not in ("die", "infra")}, hub)
         except ShadowViolation as e:
             site_stop()
-            out["refused"][f"{die}/{r['item']}"] = f"shadow-violation: {e}"
-            continue
+            part["refused"][f"{die}/{r['item']}"] = f"shadow-violation: {e}"
+            return
         except Exception as e:                          # noqa: BLE001
             site_stop()
-            out["refused"][f"{die}/{r['item']}"] = f"error: {type(e).__name__}: {e}"[:300]
-            continue
+            part["refused"][f"{die}/{r['item']}"] = f"error: {type(e).__name__}: {e}"[:300]
+            return
         site = site_stop()
         new = logs[n0:]
         would = [ln for ln in new if ln.startswith(f"KIT-WAVE would launch {die}/{r['item']} ")]
         if would:
-            w_ = dict(out["todo"][-1], line=would[0][:400])
+            w_ = dict(tkey, line=would[0][:400])
             try:
                 w_["mem_gb"] = float(K.opt(cfg, die, "place_mem_gb"))
                 w_["hosts"] = [("localhost" if h == hub else h) for h in K.opt(cfg, die, "hosts")]
             except Exception:                           # noqa: BLE001
                 pass
-            out["would"].append(w_)
+            part["would"].append(w_)
         else:
             hint = next((ln for ln in new if r["item"] in ln), "")
-            out["refused"][f"{die}/{r['item']}"] = (site or "unknown-return") + (f" | {hint[:240]}" if hint else "")
+            part["refused"][f"{die}/{r['item']}"] = (site or "unknown-return") + (f" | {hint[:240]}" if hint else "")
+
+    def run_rows(rs):
+        part = {"would": [], "refused": {}}
+        for r in rs:
+            one_row(r, part)
+        return part
+    # the first row warms the per-process memos (tool digests, bind pins, plan views) in THIS process; the rest are independent read-only
+    # evaluations of the same in-memory state, so they fan out to forked row workers that inherit the warm memos and the sandbox
+    parts = [run_rows(rows[:1])]
+    rest = rows[1:]
+    nw = min(ROW_WORKERS, len(rest) // ROW_PER_WORKER_MIN) if len(rest) >= 2 * ROW_PER_WORKER_MIN else 0
+    if nw >= 2:
+        kids = []
+        for w in range(nw):
+            rr, ww = os.pipe()
+            pid = os.fork()
+            if pid == 0:
+                os.close(rr)
+                try:
+                    res_ = run_rows(rest[w::nw])
+                    res_["violations"] = list(violations)
+                except BaseException as e:              # noqa: BLE001
+                    res_ = {"error": f"{type(e).__name__}: {e}"}
+                with os.fdopen(ww, "wb") as f:
+                    f.write(json.dumps(res_, default=str).encode())
+                os._exit(0)
+            os.close(ww)
+            kids.append((pid, rr))
+        for w, got in enumerate(_collect(kids, EVAL_TIMEOUT_S)):
+            if got.get("error"):
+                for r in rest[w::nw]:
+                    got.setdefault("refused", {})[f"{r['die']}/{r['item']}"] = f"error: row worker: {got['error']}"[:300]
+            for v in got.pop("violations", None) or []:
+                if v not in violations:
+                    violations.append(v)
+            parts.append(got)
+        out["row_workers"] = nw
+    else:
+        parts.append(run_rows(rest))
+    for part in parts:
+        out["would"] += part.get("would") or []
+        out["refused"].update(part.get("refused") or {})
+    order = {(t["die"], t["item"]): i for i, t in enumerate(out["todo"])}
+    out["would"].sort(key=lambda w: order.get((w["die"], w["item"]), 1 << 30))     # the wave's priority order, whatever worker decided it
     for die, v in out["dies"].items():                  # does a host freeing up change this die's decision?  (host events re-evaluate only these)
         n_todo = sum(1 for t in out["todo"] if t["die"] == die)
         res_ref = [k for k, why in out["refused"].items() if k.startswith(die + "/") and RESOURCE_REFUSAL.search(why)]
@@ -970,7 +1058,20 @@ def _fork_eval(dies, status_raw, rt_tools, sched_dir, **kw):
             f.write(data)
         os._exit(code)
     os.close(w)
+    CHILDREN.add(pid)
     return pid, r
+
+
+CHILDREN = set()                                         # pids of evaluation children this process forked and has not reaped
+
+
+def kill_children():
+    """SIGTERM path: stop our own evaluation children (exact pids we forked; never a name or pattern)"""
+    for pid in list(CHILDREN):
+        try:
+            os.kill(pid, signal.SIGKILL)
+        except OSError:
+            CHILDREN.discard(pid)
 
 
 def _collect(children, timeout):
@@ -997,13 +1098,18 @@ def _collect(children, timeout):
             except OSError:
                 pass
             os.waitpid(pid, 0)
+            CHILDREN.discard(pid)
             os.close(fd)
             out.append({"error": f"evaluation timed out after {timeout:.0f} s"})
             continue
         os.waitpid(pid, 0)
+        CHILDREN.discard(pid)
         os.close(fd)
+        if not bufs[fd]:
+            out.append({"error": "evaluation child ended without a result (killed)"})
+            continue
         try:
-            out.append(json.loads(bufs[fd].decode() or "{}"))
+            out.append(json.loads(bufs[fd].decode()))
         except ValueError:
             out.append({"error": "evaluation returned no JSON"})
     return out
@@ -1303,7 +1409,10 @@ class Daemon:
         self.add_event({"kind": "start", "die": "*", "src": "daemon", "detail": {"rt": self.rt_target, "pid": os.getpid()}})
         self.last_reconcile = time.time()                # the start event already dirties every die
         self.sd_notify("READY=1")
-        signal.signal(signal.SIGTERM, lambda *_: setattr(self, "stop", True))
+        def _term(*_):
+            self.stop = True
+            kill_children()                              # an evaluation in flight ends now (its pipe closes), the loop exits
+        signal.signal(signal.SIGTERM, _term)
         n = 0
         while not self.stop and (max_loops is None or n < max_loops):
             n += 1
