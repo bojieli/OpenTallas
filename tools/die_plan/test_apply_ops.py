@@ -38,6 +38,32 @@ class T(unittest.TestCase):
                         {"op": "add", "path": "/partition_types/a/y", "value": 1}], skip="^a$")
         self.assertEqual(r[1], 2)
 
+    def test_testop_len_and_value_tap_split_guards(self):
+        # C-TESTOP-KEYERR 11-29: tap_split.explicit_type_ops emits {"op":"test","len":N}; apply raised KeyError 'value'
+        import tap_split
+        P = {"partition_types": {"T": {"clock": {"tap_mode": "explicit", "taps": [{"name": "clk_t1", "xy": [1, 1]}, {"name": "clk_t4", "xy": [2, 2]}]}}}}
+        ops = tap_split.explicit_type_ops("T", P["partition_types"]["T"]["clock"], [(5.0, 6.0)], 800)
+        assert any(o["op"] == "test" and "len" in o for o in ops)
+        ap, sk, st, stale = A.apply(P, ops)
+        self.assertEqual((st, stale), (0, []))
+        taps = P["partition_types"]["T"]["clock"]["taps"]
+        self.assertEqual([t["name"] for t in taps], ["clk_t1", "clk_t4", "clk_t5"])
+        self.assertEqual(P["partition_types"]["T"]["clock"]["tap_max_sinks"], 800)
+        # a guard that no longer holds is reported stale, not silently applied
+        ap, sk, st, stale = A.apply(P, [dict(op="test", path="/partition_types/T/clock/taps", len=2),
+                                                dict(op="test", path="/partition_types/T/clock/tap_mode", value="grid"),
+                                                dict(op="test", path="/partition_types/T/clock/nope", value=1)])
+        self.assertEqual(st, 3)
+
+    def test_plan_patch_accepts_len_test(self):
+        import plan_patch, tap_split
+        P = {"partition_types": {"T": {"clock": {"tap_mode": "explicit", "taps": [{"name": "clk_t2", "xy": [1, 1]}]}}}}
+        ops = tap_split.explicit_type_ops("T", P["partition_types"]["T"]["clock"], [(5.0, 6.0)], 800)
+        out = plan_patch.apply_row(P, {"row": "r", "ops": ops})
+        self.assertEqual(len(out["partition_types"]["T"]["clock"]["taps"]), 2)
+        with self.assertRaises(plan_patch.PatchError):
+            plan_patch.apply_row(out, {"row": "r", "ops": ops[:1]})
+
 
 if __name__ == "__main__":
     unittest.main()

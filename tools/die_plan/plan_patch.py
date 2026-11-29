@@ -4,6 +4,7 @@
     python3 -I tools/die_plan/plan_patch.py PLAN.json ROW.json [-o OUT.json]
 
 ROW.json = {"row": id, "ops": [{"op": "test"|"replace"|"add"|"remove", "path": "/a/b", "value": v}, ...]}.
+A "test" may carry "len": n instead of "value" (the tap_split length guard): the path must hold a list of length n.
 Every replace/remove must be preceded by a "test" of the same path with the old value (or carry "old": v, which is
 checked the same way); a missing path, a differing old value or an unguarded replace/remove raises PatchError and
 nothing is written.  "test" ops alone are a pure precondition row (a tool-side fix whose plan inputs must be as expected).
@@ -50,7 +51,14 @@ def apply_row(plan, row):
         kind, path = op["op"], op["path"]
         parent, key, cur = _walk(doc, path)
         if kind == "test":
-            if cur is _MISSING or cur != op["value"]:
+            if "len" in op and "value" not in op:
+                # tap_split length guard (C-TESTOP-KEYERR 11-29): the path must be a list / str / dict of length N
+                if cur is _MISSING or not hasattr(cur, "__len__") or len(cur) != op["len"]:
+                    have = None if cur is _MISSING else (len(cur) if hasattr(cur, "__len__") else cur)
+                    raise PatchError(f"op {i} test {path}: have length {have!r}, want {op['len']!r}")
+            elif "value" not in op:
+                raise PatchError(f"op {i} test {path}: needs value or len")
+            elif cur is _MISSING or cur != op["value"]:
                 raise PatchError(f"op {i} test {path}: have {None if cur is _MISSING else cur!r}, want {op['value']!r}")
             tested[path] = True
             continue
