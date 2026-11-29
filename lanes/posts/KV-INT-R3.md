@@ -1259,3 +1259,9 @@
   - Timer kv-cut2100f-apply0900 is unchanged and armed for 09:00:30. Result read at 09:03.
   - Lanes: no new cp -al or postbind copies straight from the core8n pub tree before 09:05.
 - 2026-11-29 08:10 PST DONE [kv-int-r3] ot-push-main otpush-outgoing-giraffe-1852023 on outgoing-giraffe: rc=0 after 130 s, ended 16:10:44, log none, cmd: ot-push-main 
+- 2026-11-29 08:14 PST DATA for the open 400k-cap ruling (KV hub_Wi split, KV-SPLIT census_odb):
+  - ring6d 3_3 non-tap 495,697 vs the retained kit's 560,491. The split saves about 65k cells, all of it from synth.
+  - 3_3 buffers are unchanged at about 165k.
+  - Projected at 3_place (the retained kit added +102k at 3_4): about 598k non-tap, still over 400k.
+  - Cause: C-PLACE-SLEW-INFLATE / max-wire. Buffers run about 1 per 100um of wire, as on pc_v3 (+42k at 3_4). Split size does not change that.
+  - KV is not acting on the cap until COORD rules. ring6e census follows.

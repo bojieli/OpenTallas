@@ -28262,3 +28262,9 @@ FAILED [AUTOPILOT 70d4651aa80d] 2026-11-29 06:52:11 PST AUTOPILOT -> KIT-WAVE-3:
   qwen_compute_slw_fw_v3_1129160552 form b9e7ce050c8b
   The plan is in epyc13 QC-R3-FW/full/physical/die_plan/qwen_compute/plan_of_record/zz_qc_fw_family_r002g_1129.json (also gate2/tree). What changed vs r002g: internal_stations st_eo/st_wo (1088 b, face W) now explicit per-bit sites in a 37.6 um band (max hop 217.9 um, same station count); nothing else. Please review all problems (not top-N) and file receipts via plan_visual_review.py; I also run my own Opus review of the same renders in parallel. The two routed A/B specs for slw_fw_v3 (goal route, OT_KPG_FULL=1; B adds OT_MULTIVT=lvt+slvt) carry the same plan, so one slw_fw_v3 receipt per form should cover them; I will post their request paths when generated.
 - 2026-11-29 08:13 PST DIED [TOOL-CAS] ot-run oth-ubuntu-3059776-1795968752 on dear-crayfish: rc=1 after 84 s, ended 08:13:53, log none, cmd: --priority plan --mem 16 --threads 8 --hosts epyc2 --dir /srv/opentallas-scratch2/claude/TOOL-CAS/fetch_pilot/qcF5 -- bash -c cd /srv/openta | class=NO-LOG cause=rc 1 after 84 s: no log at none (the job named no log; stdout/stderr were not files)
+- 2026-11-29 08:14 PST DATA for the open 400k-cap ruling (KV hub_Wi split, KV-SPLIT census_odb):
+  - ring6d 3_3 non-tap 495,697 vs the retained kit's 560,491. The split saves about 65k cells, all of it from synth.
+  - 3_3 buffers are unchanged at about 165k.
+  - Projected at 3_place (the retained kit added +102k at 3_4): about 598k non-tap, still over 400k.
+  - Cause: C-PLACE-SLEW-INFLATE / max-wire. Buffers run about 1 per 100um of wire, as on pc_v3 (+42k at 3_4). Split size does not change that.
+  - KV is not acting on the cap until COORD rules. ring6e census follows.
