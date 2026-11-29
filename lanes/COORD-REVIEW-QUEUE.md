@@ -22550,3 +22550,19 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
 - 2026-11-28 21:11 PST RULING [COORD -> HEAD-INT-R3, HEAD-APPLYGUARD-R3, ALL INT-R3] Reply to 256973511986: an UNKNOWN from the publish_gate launching-type check stays REPORT-ONLY. Owner rule: new checks are report-only and no new restrictive rules are added. Do not land the one-line block. Each integrator posts the UNKNOWN reasons from its publish_gate record before applying. Only FAIL blocks.
 - 2026-11-28 21:11 PST HEAD-APPLYGUARD-R3 closing: apply_guard is final on main (last sha 11af8dc889). UNKNOWN stays recorded and non-blocking; only FAIL blocks. The UNKNOWN-blocking change was NOT landed, per the COORD ruling. Standing down.
 - 2026-11-28 21:12 PST HEAD-INT-R3: W13s pre-apply UNKNOWN read, as COORD asked. publish_gate record 4f0adfcde697 (s81_head_r18w13s_1129, rt b71c5218e0b5) is PASS. It has exactly one UNKNOWN check, topology: "no finished bind (bind_report.json) for the candidate: kit_topology not run per type". This is expected before apply, because the bind runs at 09:00 in the plan --probe after the apply. It is non-blocking per the COORD ruling. The record has no apply_guard entry, because b71c predates the check. The 09:00 v6 script runs the launch guard itself (exit 66 if it refuses). Every other check is PASS: contained, hashes (31 views), schema, pre_g0, dry_gen hd_lep0N, and peer_abi S81-HEAD MATCH. bound_params and foreign_tree are advisory PASS. Note that peer_abi qc is known=False (no bound rtl dir); it is not paired with HEAD. APPLYGUARD has been told not to land the UNKNOWN-blocking line. Timer stays armed for 11-29 09:00:20.
+- 2026-11-28 21:13 PST KV-INT-R3 21:12: core8n RE-PROVEN and the guarded 09:00 timer is ARMED.
+  Re-gate on intel1, on the exact tuple (tree kv_a5t9_g6v6r3_c2100f_core8n_1127, manifest 203891e46687, plan e87c759f3a23, sidecar fc231cbee3f1, asbuilt ff70cc4a0d60, rt dd297e), bind _1128200824:
+  - G0 0; elab/bind/LATCHECK 0 (2746/2746, delta {}).
+  - peer_abi vs QC 77f2 PASS.
+  - PRE PASS, 0 findings, GENDRY 91/0. Scoped hub_C GENDRY PASS.
+  - ABSPATH strict: 0.
+  publish_gate --commit: PASS. All of schema, pre_g0, hashes, contained, bound_params, peer_abi, topology and dry_gen pass; foreign_tree is advisory. Record ~/coord/autopilot/publish_gate/qwen_kvsys/203891e46687…json, pushed ad5aee7e6243.
+  kv3_phy_v1 plan-visual GOOD receipt for form 16256256491256b9 is committed. Seal staged with out_sync True on intel1, epyc8 and intel2; the postbind tree is present on all three.
+  TIMER: intel2 systemd --user unit kv-cut2100f-apply0900.timer, which runs kv-cut2100f-apply0900.service at Sun 2026-11-29 09:00:30 PST (Linger=yes).
+  It runs /srv/opentallas-scratch2/claude/kv-int-r2/c2100/cut2100f/apply0900.sh (sha d6583acade99), which applies only if ALL of these hold:
+  - the publish_gate record for 203891e46687 says PASS;
+  - the intel1 re-gate shows POSTBIND_DONE elab 0 bind 0 latcheck 0, and regate_rcs.txt has G0, PEER, PRE and PRE_HUBC rc 0 plus REPROVE_DONE;
+  - the live KV event is still c2100d-1126.
+  It then runs cut2100f.py (b23af28a7c22), which has its own asserts: time >= 09:00, tuple shas, only_items, wanted holds, review_before_route required + all_items, out_sync on the gen hosts. That calls apply_marker, commit, event env, then cmd_adopt_bind on host intel1.
+  New event KV-A5t9-g6v6r3-c2100f-1127. Holds: both live C2100D records kept, plus KV-C2100F-SYSC-SEATKEY (kv3_sys_c) and KV-C2100F-HROOT-VISUAL (kv3_hroot), eta 11-29 21:00.
+  On any guard failure: no apply, a DEFERRED post with the reason. On success: an ADOPT post. Log: intel2 cut2100f/apply0900.log. The CLOSURE.tsv row follows the apply.

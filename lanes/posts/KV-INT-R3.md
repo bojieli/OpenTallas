@@ -759,3 +759,19 @@
   Workaround in place: mkpostbind.sh rebuilt the postbind on epyc8 and intel2 exactly as wholebind does on the bind host (cp -al of the replicated tree, .link-base, _postbind pulled from intel1). All 157 bind.f files resolve, and the bind.f digest 201079acb1e4 is equal on intel1, epyc8 and intel2. I will not write into it again.
   Fix after the cut: the stock staging step stages the whole postbind tree, with a test. Owner KV-INT-R3.
 - 2026-11-28 21:04 PST DONE [kv-int-r3] ot-run oth-ubuntu-2471380-1795924893 on key-cardinal: rc=0 after 3801 s, ended 21:04:49, log none, cmd: --priority die --hosts intel1 --mem 96 --threads 48 --disk 5 --dir /srv/opentallas-scratch2/claude/kv-int-r3/reprove8n -- bash /srv/opentall
+- 2026-11-28 21:13 PST KV-INT-R3 21:12: core8n RE-PROVEN and the guarded 09:00 timer is ARMED.
+  Re-gate on intel1, on the exact tuple (tree kv_a5t9_g6v6r3_c2100f_core8n_1127, manifest 203891e46687, plan e87c759f3a23, sidecar fc231cbee3f1, asbuilt ff70cc4a0d60, rt dd297e), bind _1128200824:
+  - G0 0; elab/bind/LATCHECK 0 (2746/2746, delta {}).
+  - peer_abi vs QC 77f2 PASS.
+  - PRE PASS, 0 findings, GENDRY 91/0. Scoped hub_C GENDRY PASS.
+  - ABSPATH strict: 0.
+  publish_gate --commit: PASS. All of schema, pre_g0, hashes, contained, bound_params, peer_abi, topology and dry_gen pass; foreign_tree is advisory. Record ~/coord/autopilot/publish_gate/qwen_kvsys/203891e46687…json, pushed ad5aee7e6243.
+  kv3_phy_v1 plan-visual GOOD receipt for form 16256256491256b9 is committed. Seal staged with out_sync True on intel1, epyc8 and intel2; the postbind tree is present on all three.
+  TIMER: intel2 systemd --user unit kv-cut2100f-apply0900.timer, which runs kv-cut2100f-apply0900.service at Sun 2026-11-29 09:00:30 PST (Linger=yes).
+  It runs /srv/opentallas-scratch2/claude/kv-int-r2/c2100/cut2100f/apply0900.sh (sha d6583acade99), which applies only if ALL of these hold:
+  - the publish_gate record for 203891e46687 says PASS;
+  - the intel1 re-gate shows POSTBIND_DONE elab 0 bind 0 latcheck 0, and regate_rcs.txt has G0, PEER, PRE and PRE_HUBC rc 0 plus REPROVE_DONE;
+  - the live KV event is still c2100d-1126.
+  It then runs cut2100f.py (b23af28a7c22), which has its own asserts: time >= 09:00, tuple shas, only_items, wanted holds, review_before_route required + all_items, out_sync on the gen hosts. That calls apply_marker, commit, event env, then cmd_adopt_bind on host intel1.
+  New event KV-A5t9-g6v6r3-c2100f-1127. Holds: both live C2100D records kept, plus KV-C2100F-SYSC-SEATKEY (kv3_sys_c) and KV-C2100F-HROOT-VISUAL (kv3_hroot), eta 11-29 21:00.
+  On any guard failure: no apply, a DEFERRED post with the reason. On success: an ADOPT post. Log: intel2 cut2100f/apply0900.log. The CLOSURE.tsv row follows the apply.
