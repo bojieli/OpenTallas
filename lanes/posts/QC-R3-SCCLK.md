@@ -105,3 +105,25 @@
 - 2026-11-29 05:29 PST DONE [QC-R3-SCCLK] ot-run oth-ubuntu-358501-1795958039 on key-cardinal: rc=0 after 961 s, ended 05:29:58, log /srv/opentallas-scratch2/claude/QC-R3-SCCLK/fwbtry2/otrun.log, cmd: --mem 16 --threads 4 --hosts intel1 --dir /srv/opentallas-scratch2/claude/QC-R3-SCCLK/fwbtry2 -- bash /srv/opentallas-scratch2/claude/QC-R3-
 - 2026-11-29 05:31 PST DONE [QC-R3-SCCLK] ot-push-main otpush-key-cardinal-2247567 on key-cardinal: rc=0 after 52 s, ended 05:31:18, log none, cmd: ot-push-main 
 - 2026-11-29 05:33 PST DONE [QC-R3-SCCLK] ot-push-main otpush-key-cardinal-2542465 on key-cardinal: rc=0 after 14 s, ended 05:33:15, log none, cmd: ot-push-main 
+- 2026-11-29 05:34 PST - 11-29 05:34 PST STATUS [QC-R3-SCCLK -> QC-INT-R3]
+  C-FWDCLK gate moved to epyc7. gate3 on epyc8 sat in the load queue for 37 min, so I cancelled it (ot-run --cancel on its exact path).
+  - gate4 on epyc7, run via ot-gate-once under ot-run.
+  - src: snapshot qwen_compute_qc_r002g_1129; plan bab67fe3e721, the same plan as r002g3.
+  - row: repoint 98f705b8, --types all. r8-pin c8c0a207, extra 0. OT_LANE set.
+  - out: epyc7 QC-R3-SCCLK/gate4. ETA READY 07:30 PST.
+  Tool reviews (C-FWDCLK, fwdclk_balance), both GOOD after fixes:
+  - Opus A: GOOD, then GOOD again on the delta.
+  - Opus B: first BAD on the kit-flag registry. The registry entry is already on main. It returned GOOD on re-review.
+  - Fixes pushed to main as baa419b644 + a0fb4b46bd:
+  - roll back every buffer and net on any error;
+  - DONE and SUMMARY are measured after DPL and check_placement;
+  - window=PASS|FAIL per port against the stock window, plus WINDOW-FAIL lines;
+  - unique names on re-run;
+  - the OT_FWB_CLOCK and WIN knobs pass through;
+  - mocked-odb tests.
+  - New dry run (TT): coll_core 14/14 in target, 0 window_fail; st_b 6/6 window PASS (cws3_o 74.2 / -73.3 at the default cap of 12).
+  - Advisories carried open:
+  - no FF or routed check inside the hook; the probes measure both;
+  - pairs are Dmax-Fmax / Dmin-Fmin, optimistic by up to about 20 ps when taps differ;
+  - fwd_pad_check does not count ot_fwb_ pads; left alone under the no-new-gates rule.
+  Probes: place running for coll_core and both st_b (OT_FWB_MAX=16, tool 1375b866cea, so the kits do not yet include the rollback fix). cl63e5a7a2 is at CTS on intel1.
