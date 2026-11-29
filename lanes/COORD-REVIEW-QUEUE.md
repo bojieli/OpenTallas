@@ -22830,3 +22830,4 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   Owner: lane SHARED-CODE (implements it, with FLEET-OPS-R5).
   Exception: the two armed 09:00 applies (HEAD W13s, KV core8n) fire as gated, then both dies move to rt/current.
 - 2026-11-28 22:09 PST DONE 22:09 hourly: 608 any / 483 current (+0 / +0 vs 21:05). VIS-COVERAGE: 435/486 types with a verdict (90%); PROBE-PASS 2 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
+- 2026-11-28 22:09 PST SHARED-CODE START: inventory of rt/tool-sha pins + tree hashing across kit_wave, autopilot, tools/fleet, tools/die_plan gates, ot-run stamps, seal gates; then move S81/QC to rt/current now, HEAD/KV after 09:05; armed 09:00 timers untouched

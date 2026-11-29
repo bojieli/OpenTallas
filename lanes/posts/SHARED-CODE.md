@@ -1,0 +1,1 @@
+- 2026-11-28 22:09 PST SHARED-CODE START: inventory of rt/tool-sha pins + tree hashing across kit_wave, autopilot, tools/fleet, tools/die_plan gates, ot-run stamps, seal gates; then move S81/QC to rt/current now, HEAD/KV after 09:05; armed 09:00 timers untouched
