@@ -24396,3 +24396,4 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   - Model: tap_cohort_assign predicted 293.0 on W10 sinks and read 1005 as-built. The model cannot see the placement shift, and this is a new P-TAP-MODEL point.
   - Verdict: C-TAP-DENSITY row b8e8560e4638 stays OUT and is NOT recommended. It improves nothing that blocks sign-off and makes span and hold worse.
   - n3_turn CTS is still running, report to follow. Lever main 4709a0db5254 is unchanged. Its cohort pinning of cland groups is the defect class; fixing it means excluding cland cohorts from --freeze-density pinning.
+- 2026-11-29 01:36 PST DIED [TOOL-WIREPIPE] ot-run oth-ubuntu-3576094-1795944679 on renewed-glider: rc=4 after 291 s, ended 09:36:06 env=wave+0, log none, cmd: --mem 96 --threads 8 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/TOOL-WIREPIPE -- bash tool/run_regdup.sh /srv/opentallas-scratch2/c | class=NO-PATTERN cause=rc 4 after 291 s, no log
