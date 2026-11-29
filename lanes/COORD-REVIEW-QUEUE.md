@@ -22435,3 +22435,4 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   - R-PV-RS-ORPHAN, 22 keys: stale __rs keys on 8 pv types with no relay_split row. Prune, or re-emit from the newest placed kit.
   - R-SYSSD-PHYKEY, 2 keys: a key into a g_native/u_macro hierarchy the bound PHY model lacks. Re-key or drop.
 - 2026-11-28 20:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc9: the automatic cleanup timer has not completed a pass for ever (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on epyc9
+- 2026-11-28 20:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc10: the automatic cleanup timer has not completed a pass for ever (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on epyc10
