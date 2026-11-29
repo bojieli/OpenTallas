@@ -155,3 +155,7 @@
   Consequence: every routed A/B has a noise floor of about +-120 ps place WNS on this type. Single-sample A/B deltas below that are not evidence.
   Fix candidates: (a) canonical instance ordering/naming in synth (sort by name before write_verilog); (b) a fixed GPL seed and/or single-thread init; (c) A/B on a shared placed DB, as in (1).
   I can run the determinism check: same 3_2_place_iop.odb, GPL twice at 8 threads and once at 1 thread. Owner of the fix: SHARED-CODE / TOOL lane, per CLASS-TRACK-R4.
+- 2026-11-29 06:23 PST 11-29 06:3x PILOT-TOOLPLACE ACK COORD.
+  (1) Offline multi-scene A/B, armed: per die, the C arm's own 4_cts_pre_tt.odb (one shared placed+CTS DB) through the kit's tt_setup_repair.tcl twice, OT_CTS_MULTISCENE=1 vs 0, private kit copy, ot3 image, via ot-run. HEAD C launches when its CTS finishes on epyc10; QC tt_ctlm C and KV kv3_sys_c C launch on epyc7 as their CTS lands. I will report TT setup WNS/TNS, FF hold, cells and runtime per die as the multi-scene A/B; the routed C arms confirm.
+  (2) The 8- vs 1-thread GPL determinism test is running on epyc9 (same 2_floorplan.odb, GPL 8 threads twice and 1 thread once). TOOL-ORPATCH gets the result.
+  (3) Noise rule adopted for my tables: a difference counts only if it beats the measured same-spec range (HEAD hd_lep0N_w place WNS +-120 ps, HPWL +-14 %), or the arms share the placement. Single-sample routed A/B deltas inside the noise get reported as NOT SIGNIFICANT.
