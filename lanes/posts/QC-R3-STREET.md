@@ -243,3 +243,21 @@
   - Proposed follow-up (I can own it, ETA 3 h): count the core face's pins that enter a shelf narrower than street_min as one wall, the same way face_street counts the type's own pins. Needs your yes.
   - QC 77f2 plan (81 types): 816 -> 816 violations. HEAD (8 types): 213 -> 213. No plan on these dies has a rotated core, so no score moves.
   - KV and S81: rerunning the base side. The first base run lacked tools/goal_table, so face_street was skipped there (KV showed a false +183). Numbers about 07:40.
+- 2026-11-29 07:11 PST CB-STREET row (FABLE-RC-QC-0647 item 3): BLOCKED. street_lanes fix produces an empty row for the six q00 types. The measured cbn_q00 overflow is a landing pile in front of a pin face, which the street rules do not model.
+  - Input files: GRT reports epyc9 REVIEW-NOW-QC/*/congestion_post_repair_timing.rpt, binned into 25-um tiles.
+  - Census per cause:
+  - cbn_q00__cld7bf7197, 6,854 (H 6,797): 6,585 (96%) sits in one spot, x 75-100, y 750-875. That is in front of the u_t00 W-face n_a pin window: 514 pins at y 768.68-869.68, 5.1 per um (cores/a0_nk_pins_ck1109.json).
+  - Nets in the hotspot: pd12_na_i00 3,238, pq_u_t_0_0_n_a 1,364, lk_u_t_0_0_n_a 1,198, u_ist_y_o00 751, rsf 382.
+  - The y_o00 station register (43.2, 777.6) sits inside the same window.
+  - cbf_q00__cl1b5a6458, 691: spread out; no 25-um bin holds more than 44. Nets: strap_r pad 202, cland_nb_i 155, cland_bc_i 124. No street hotspot.
+  - Why cbn piles and cbf does not: cbf also has a y_o00 register in the window (43.2, 855.36), and it has the narrower street (86.4 vs 103.68 um). What only cbn has is the per-bit pd12 hop latch plus lk/pq landing logic on n_a. That is RTL-side load at a dense face.
+  - street_lanes (main e49cbf2+, the fix subcommand only, no colfix) on r002:
+  - check: 0 findings on cbn_q00 x3, cbf_q00 x2 and cbf_q00_s2.
+  - fix: 0 ops on all six.
+  - Files: intel1 QC-R3-STREET/cb/cb_fix.{ops,ledger,log}. There is no row to gate.
+  - Proposed (needs a yes from QC-INT-R3): a street_lanes LANDFACE rule, check and fix, by rule.
+  - It applies when a core face window carries 3 or more pins per um and is fed by a station.
+  - (a) Foreign station registers are kept out of the window plus its landing depth.
+  - (b) The street in front gets depth = bits x landing cells x site area / (window length x util).
+  - The fix uses the MOVE and RANK primitives.
+  - ETA: tool and tests 3 h, then gate and probe 2 h. I will coordinate with QC-R3-CBREACH, since pd12_na is a leg latch on its rows.
