@@ -180,3 +180,23 @@ def test_residual_probe_route_in_hooks():
         r = t.index("OT_GRT_NET_LAYERS_RESIDUAL)]")
         p = t.index("global_route -allow_congestion -congestion_iterations 10")
         assert c < r < p < t.index(promo), name
+
+
+def test_ot5_res_profile():
+    """COORD ruling 506f8ff: OT_ORPATCH_PROFILE=ot5-res = ot5 image + residual layer budget; explicit knobs win whole; off/unset = none."""
+    P = {"OT_ORPATCH_PROFILE": "ot5-res"}
+    out = GP.orpatch_lines(P)
+    for l in ("export OT_GRT_NET_LAYERS = 100 M6-M8", "export OT_GRT_NET_LAYERS_SOFT = 1", "export OT_GRT_NET_LAYERS_BUDGET = 0.3",
+              "export OT_GRT_NET_LAYERS_RESIDUAL = 1", "export OT_EST_NET_LAYERS = 1"):
+        assert l in out
+    assert GP.orpatch_post_gpl_lines([], None, P)[-1] == "export POST_GLOBAL_PLACE_TCL = /work/orpatch_post_gpl.tcl"
+    with tempfile.TemporaryDirectory() as d:
+        assert GP.write_orfs_image(d, P) == "openroad/orfs:asap7lock-ot5"
+        assert GP.write_orfs_image(d, {**P, "OT_KIT_ORFS_IMAGE": "asap7lock-ot4"}) == "openroad/orfs:asap7lock-ot4"   # explicit wins
+    ex = GP.orpatch_lines({**P, "OT_KIT_ORFS_IMAGE": "asap7lock-ot4", "OT_RSZ_DNT_SKIP": "1"})
+    assert ex == ["# TOOL-ORPATCH (gen env OT_RSZ_DNT_SKIP): repair skips dont_touch loads / nets instead of RSZ-3006 (O5) (patched image)",
+                  "export OT_RSZ_DNT_SKIP = 1"]                         # an explicit arm is never mixed with the profile
+    for off in ({}, {"OT_ORPATCH_PROFILE": "off"}, {"OT_ORPATCH_PROFILE": ""}):
+        assert GP.orpatch_lines(off) == [] and GP.orpatch_post_gpl_lines([], None, off) == []
+    with pytest.raises(SystemExit):
+        GP.orpatch_lines({"OT_ORPATCH_PROFILE": "ot9"})

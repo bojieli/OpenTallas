@@ -156,6 +156,30 @@ ORPATCH_FLAG_KNOBS = (
 )
 
 
+# TOOL-ORPATCH 11-29 (COORD ruling 506f8ff): named knob sets.  Gen env OT_ORPATCH_PROFILE=<name> fills the image + knobs below, but
+# only when the env sets NONE of them itself (an explicit arm / item env wins whole, never mixed with a profile); "off" or unset = none.
+ORPATCH_PROFILES = {
+    # ot5 (patches 71+72): long nets (HPWL >= 100 um) promoted to M6-M8 against 0.3 of the RESIDUAL capacity of a stock probe route,
+    # soft lower bound, placement estimate on the same range (O2).  Default for unclosed types (dies.<die>.die_gen_env).
+    "ot5-res": {"OT_KIT_ORFS_IMAGE": "openroad/orfs:asap7lock-ot5", "OT_GRT_NET_LAYERS": "100 M6-M8", "OT_GRT_NET_LAYERS_SOFT": "1",
+                "OT_GRT_NET_LAYERS_BUDGET": "0.3", "OT_GRT_NET_LAYERS_RESIDUAL": "1", "OT_EST_NET_LAYERS": "1"},
+}
+
+
+def orpatch_env(env=None):
+    """the gen env with OT_ORPATCH_PROFILE expanded (see ORPATCH_PROFILES).  An unknown profile raises."""
+    env = os.environ if env is None else env
+    name = (env.get("OT_ORPATCH_PROFILE", "") or "").strip()
+    if not name or name == "off":
+        return env
+    if name not in ORPATCH_PROFILES:
+        raise SystemExit(f"OT_ORPATCH_PROFILE={name!r}: one of {sorted(ORPATCH_PROFILES)} or off")
+    own = {"OT_KIT_ORFS_IMAGE", "OT_GRT_NET_LAYERS", "OT_GPL_TD_OVERFLOW", *(k for k, _, _ in ORPATCH_FLAG_KNOBS)}
+    if any((env.get(k, "") or "").strip() for k in own):
+        return env
+    return {**env, **ORPATCH_PROFILES[name]}
+
+
 def orpatch_lines(env=None):
     """TOOL-ORPATCH 11-28 (owner "do all the tooling", COORD brief TOOL-BRIEF-1128): opt-in knobs of the patched OpenROAD image
     (tools/openroad_patches, image tag chosen by gen env OT_KIT_ORFS_IMAGE -> K/orfs_image, see write_orfs_image).  Unset -> [] (kit
@@ -165,7 +189,7 @@ def orpatch_lines(env=None):
                                        LAYERS (e.g. M6-M8); the range is a dbNet property, so it persists into DRT (guides) and later stages.
       OT_GPL_TD_OVERFLOW = mean|top|max  patch 20 (P1): the timing-driven GPL trigger reads the top-level (or worst) region overflow
                                        instead of the mean over all regions (C-TDREPAIR-REGION-MEAN)."""
-    env = os.environ if env is None else env
+    env = orpatch_env(env)
     out = []
     nl = (env.get("OT_GRT_NET_LAYERS", "") or "").strip()
     if nl:
@@ -208,7 +232,7 @@ def orpatch_post_gpl_lines(cfg, kd=None, env=None):
     POST_GLOBAL_PLACE_TCL), so placement / resize / CTS estimates use the RC of the layers the router is asked for; grt_pre.tcl
     clears and re-decides the ranges on the final placement.  The kit's effective POST_GLOBAL_PLACE_TCL (last assignment; an
     override export wins) keeps running first via OT_ORPATCH_PREV_POST_GPL.  Knob off -> [] (kit unchanged)."""
-    env = os.environ if env is None else env
+    env = orpatch_env(env)
     if (env.get("OT_EST_NET_LAYERS", "") or "").strip() != "1":
         return []
     if not (env.get("OT_GRT_NET_LAYERS", "") or "").strip():
@@ -229,7 +253,7 @@ def orpatch_post_gpl_lines(cfg, kd=None, env=None):
 def write_orfs_image(out, env=None):
     """TOOL-ORPATCH 11-28: gen env OT_KIT_ORFS_IMAGE -> K/orfs_image; run_kit.sh runs the ORFS main run (not LEC, not sign-off) in that
     image.  Unset/empty = no file (stock image).  A malformed tag raises."""
-    m = ((os.environ if env is None else env).get("OT_KIT_ORFS_IMAGE", "") or "").strip()
+    m = (orpatch_env(env).get("OT_KIT_ORFS_IMAGE", "") or "").strip()
     if not m:
         return None
     if re.fullmatch(r"asap7lock-ot[0-9a-z]+", m):
