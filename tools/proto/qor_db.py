@@ -200,7 +200,8 @@ def ingest_proto(dbpath, pj, die=None, typ=None):
     put(db, run, "proto", {"verdict": rec.get("overall"), "setup_wns": tt.get("setup_wns"), "setup_tns": tt.get("setup_tns"),
                            "setup_nviol": tt.get("setup_nviol"), "setup_r2r_wns": tt.get("setup_r2r_wns"),
                            "hold_wns": ff.get("hold_wns"), "hold_tns": ff.get("hold_tns"), "hold_internal_wns": ff.get("hold_internal_wns"),
-                           "hold_internal_nviol": ff.get("hold_internal_nviol"), "overflow": (grt.get("overflow") or {}).get("total"),
+                           "hold_internal_nviol": ff.get("hold_internal_nviol"),
+                           "hold_rep_wns": (ms.get("ffh") or {}).get("hold_internal_wns"), "hold_rep_cells": (ms.get("ffh") or {}).get("hold_repair_cells"), "overflow": (grt.get("overflow") or {}).get("total"),
                            "stdcells": tt.get("stdcells"), "runtime_s": rec.get("wall_s"), "from": m.get("from"),
                            "rc_extra": m.get("rc_extra"), "v_setup": (ch.get("setup") or {}).get("verdict"),
                            "v_hold": (ch.get("hold") or {}).get("verdict"), "v_overflow": (ch.get("overflow") or {}).get("verdict"),
@@ -254,7 +255,7 @@ def corr_rows(prs):
              "agree": agree(p.get("verdict"), s.get("verdict")),
              "p_setup": p.get("setup_wns"), "s_setup": s.get("setup_wns"),
              "d_setup": (s["setup_wns"] - p["setup_wns"]) if isinstance(s.get("setup_wns"), float) and isinstance(p.get("setup_wns"), float) else None,
-             "p_hold_int": p.get("hold_internal_wns"), "s_hold_int": s.get("hold_internal_wns"),
+             "p_hold_int": p.get("hold_internal_wns"), "p_hold_rep": p.get("hold_rep_wns"), "s_hold_int": s.get("hold_internal_wns"),
              "p_overflow": p.get("overflow"), "s_drc": s.get("drc"), "gates": "%s/%s/%s" % (s.get("gate_drc"), s.get("gate_setup"), s.get("gate_hold")),
              "v": "%s/%s/%s" % (p.get("v_setup"), p.get("v_hold"), p.get("v_overflow")), "kit": x["kit"]}
         rows.append(r)
@@ -278,40 +279,85 @@ def summary(rows):
     return out
 
 
+SETUP_MARGIN_PS = 10.0     # GOOD starts this far below the lowest proto setup of a setup-passing type
+SETUP_BAD_MARGIN_PS = 25.0
+HOLD_GOOD_MARGIN_PS = 5.0
+HOLD_BAD_MARGIN_PS = 25.0
+
+
+def _f(x):
+    return x if isinstance(x, (int, float)) and not isinstance(x, bool) else None
+
+
 def calibrate(rows, base):
-    """per-die setup bias = median(sign-off - proto); good band = p80 |residual| (>= 15 ps), bad band = p95 |residual| (>= 25 ps).
-    hold / overflow: absolute thresholds from the pairs that failed only that gate vs the signed ones (kept from base when too few)."""
+    """separation calibration on the labelled pairs (one global block: too few pairs per die for per-die blocks; no bias, since
+    the proto reads the sign-off RC and its residual is mostly one-sided, see summary setup_delta_ps):
+      setup  GOOD at proto >= min(proto | sign-off setup PASS) - 10 ps; BAD below the gate, or below that minimum - 25 ps when a
+             setup-passing type sits below the gate (no signed type can be called BAD by setup)
+      hold   (pre-repair FF internal) GOOD at >= min(proto | sign-off hold PASS) - 5 ps, BAD below that minimum - 25 ps
+      overflow GOOD at <= max(proto | DRC PASS), BAD above twice that (kept from base when larger)"""
     th = json.loads(json.dumps(base))
-    th["rev"] = "cal-" + time.strftime("%Y%m%d-%H%M")
-    th.setdefault("die", {})
-    bydie = {}
-    for r in rows:
-        bydie.setdefault(r["die"], []).append(r)
-    allr = [r for r in rows if r["d_setup"] is not None]
-    def band(rs):
-        d = [r["d_setup"] for r in rs]
-        b = statistics.median(d)
-        res = sorted(abs(x - b) for x in d)
-        return b, max(15.0, res[int(0.8 * (len(res) - 1))]), max(25.0, res[int(0.95 * (len(res) - 1))])
-    if len(allr) >= 3:
-        b, g, bd = band(allr)
-        th["default"].update(setup_bias_ps=round(b, 1), setup_good_ps=round(g, 1), setup_bad_ps=round(bd, 1))
-    for die, rs in bydie.items():
-        rs = [r for r in rs if r["d_setup"] is not None]
-        if len(rs) >= 4:
-            b, g, bd = band(rs)
-            th["die"].setdefault(die, {}).update(setup_bias_ps=round(b, 1), setup_good_ps=round(g, 1), setup_bad_ps=round(bd, 1), n_pairs=len(rs))
-    # hold: proto internal hold of types whose sign-off hold gate passed bounds the BAD side
-    hp = [r["p_hold_int"] for r in rows if isinstance(r["p_hold_int"], float) and r["gates"].split("/")[2] == "PASS"]
-    hf = [r["p_hold_int"] for r in rows if isinstance(r["p_hold_int"], float) and r["gates"].split("/")[2] == "FAIL"]
+    th["rev"] = "cal-" + time.strftime("%Y%m%d-%H%M") + "-n%d" % len(rows)
+    th["die"] = {}
+    d = th["default"]
+    gate = th["setup_gate_ps"]
+    g = lambda r, i: (r.get("gates") or "//").split("/")[i]
+    sp = [_f(r["p_setup"]) for r in rows if _f(r["p_setup"]) is not None and g(r, 1) == "PASS"]
+    if sp:
+        lo = min(sp)
+        d["setup_bias_ps"] = 0.0
+        d["setup_good_ps"] = round(lo - SETUP_MARGIN_PS - gate, 1)
+        d["setup_bad_ps"] = round(max(0.0, gate - (lo - SETUP_BAD_MARGIN_PS)), 1)
+    rp = [_f(r.get("p_hold_rep")) for r in rows if _f(r.get("p_hold_rep")) is not None and g(r, 2) == "PASS"]
+    if rp:   # residual after the proto hold repair: GOOD at or above the lowest residual of a hold-passing type
+        d["hold_rep_good_above"] = round(min(min(rp), 0.0) - HOLD_GOOD_MARGIN_PS, 1)
+        d["hold_rep_bad_below"] = round(min(min(rp), 0.0) - HOLD_BAD_MARGIN_PS, 1)
+    hp = [_f(r["p_hold_int"]) for r in rows if _f(r["p_hold_int"]) is not None and g(r, 2) == "PASS"]
     if hp:
-        th["default"]["hold_bad_below"] = round(min(hp) - 25.0, 1)
-        th["default"]["hold_good_above"] = round(max(hf) + 10.0, 1) if hf else th["default"]["hold_bad_below"]
-    op = [r["p_overflow"] for r in rows if isinstance(r["p_overflow"], float) and r["gates"].split("/")[0] == "PASS"]
+        d["hold_good_above"] = round(min(hp) - HOLD_GOOD_MARGIN_PS, 1)
+        d["hold_bad_below"] = round(min(hp) - HOLD_BAD_MARGIN_PS, 1)
+    op = [_f(r["p_overflow"]) for r in rows if _f(r["p_overflow"]) is not None and g(r, 0) == "PASS"]
     if op:
-        th["default"]["overflow_good"] = int(max(op))
-        th["default"]["overflow_bad"] = int(max(th["default"]["overflow_good"] * 2, th["default"].get("overflow_bad", 0)))
+        d["overflow_good"] = int(max(op))
+        d["overflow_bad"] = int(max(d["overflow_good"] * 2, base["default"].get("overflow_bad", 0)))
     return th
+
+
+def row_verdict(r, th):
+    """the ot_proto blocking verdict (setup, hold, overflow) recomputed from a corr row under thresholds th"""
+    here = os.path.dirname(os.path.abspath(__file__))
+    if here not in sys.path:
+        sys.path.insert(0, here)   # python3 -I leaves the script dir off sys.path
+    import ot_proto
+    p = ot_proto.die_params(th, r.get("die"))
+    vs = ot_proto.band_verdict(_f(r["p_setup"]), th["setup_gate_ps"], p["setup_bias_ps"], p["setup_good_ps"], p["setup_bad_ps"])[0]
+    h, hg, hb = _f(r["p_hold_int"]), p["hold_good_above"], p["hold_bad_below"]
+    if _f(r.get("p_hold_rep")) is not None:
+        h, hg, hb = _f(r["p_hold_rep"]), p.get("hold_rep_good_above", -5.0), p.get("hold_rep_bad_below", -25.0)
+    vh = "UNSURE" if h is None else "GOOD" if h >= hg else "BAD" if h < hb else "UNSURE"
+    o = _f(r["p_overflow"])
+    vo = "UNSURE" if o is None else "GOOD" if o <= p["overflow_good"] else "BAD" if o > p["overflow_bad"] else "UNSURE"
+    v = (vs, vh, vo)
+    return ("BAD" if "BAD" in v else "GOOD" if all(x == "GOOD" for x in v) else "UNSURE"), "/".join(v)
+
+
+def rejudge(rows, th):
+    out = []
+    for r in rows:
+        r = dict(r)
+        r["proto"], r["v"] = row_verdict(r, th)
+        r["agree"] = agree(r["proto"], r["signoff"])
+        out.append(r)
+    return out
+
+
+def loo(rows, base):
+    """leave-one-out: each pair judged by thresholds calibrated on all the other pairs (the honest agreement number)"""
+    out = []
+    for i, r in enumerate(rows):
+        th = calibrate(rows[:i] + rows[i + 1:], base)
+        out.append(rejudge([r], th)[0])
+    return out
 
 
 def merge(dbpath, srcs):
@@ -343,6 +389,7 @@ def main(argv=None):
     p = sp.add_parser("ingest-proto"); p.add_argument("--db", required=True); p.add_argument("protos", nargs="+")
     p.add_argument("--die"); p.add_argument("--type")
     c = sp.add_parser("corr"); c.add_argument("--db", required=True); c.add_argument("--die"); c.add_argument("--tsv"); c.add_argument("--json")
+    c.add_argument("--base", help="thresholds base: also report in-sample and leave-one-out agreement of the separation calibration")
     cb = sp.add_parser("calibrate"); cb.add_argument("--db", required=True); cb.add_argument("--base", required=True); cb.add_argument("--out", required=True)
     s = sp.add_parser("stages"); s.add_argument("--db", required=True); s.add_argument("--die"); s.add_argument("--stage"); s.add_argument("--tsv")
     mg = sp.add_parser("merge"); mg.add_argument("--db", required=True); mg.add_argument("srcs", nargs="+")
@@ -365,9 +412,18 @@ def main(argv=None):
             for r in rows:
                 bd.setdefault(r["die"], []).append(r)
             sm["by_die"] = {d: summary(rs) for d, rs in sorted(bd.items())}
+            lo = None
+            if a.base:
+                with open(a.base) as fh:
+                    base = json.load(fh)
+                lo = loo(rows, base)
+                sm["in_sample"] = summary(rejudge(rows, calibrate(rows, base)))
+                sm["leave_one_out"] = summary(lo)
+                sm["leave_one_out"]["disagree"] = ["%s/%s %s vs %s (%s)" % (r["die"], r["type"], r["proto"], r["signoff"], r["v"])
+                                                   for r in lo if not r["agree"]]
             if a.json:
                 with open(a.json, "w") as fh:
-                    json.dump({"summary": sm, "rows": rows}, fh, indent=1)
+                    json.dump({"summary": sm, "rows": rows, "loo_rows": lo}, fh, indent=1)
             print(json.dumps(sm, indent=1))
         else:
             with open(a.base) as fh:

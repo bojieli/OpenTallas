@@ -10,8 +10,9 @@
 #      OT_PROTO_GRT_ITER (default 30), OT_PROTO_NEND (worst endpoints listed, default 40)
 set ot_p_mode $::env(OT_PROTO_MODE)
 set ot_p_out $::env(OT_PROTO_OUT)
-if {$ot_p_mode ni {grt tt ff}} { error "ot_proto: OT_PROTO_MODE must be grt, tt or ff" }
-set ot_p_corner [expr {$ot_p_mode eq "ff" ? "FF" : "TT"}]
+if {$ot_p_mode ni {grt tt ff ffh}} { error "ot_proto: OT_PROTO_MODE must be grt, tt, ff or ffh" }
+# ffh = ff after a bounded FF hold repair (repair_timing -hold on the GRT routes): the residual is the hold the route flow cannot fix
+set ot_p_corner [expr {$ot_p_mode in {ff ffh} ? "FF" : "TT"}]
 set ot_p_t0 [clock milliseconds]
 proc ot_p_ms {} { return [expr {[clock milliseconds] - $::ot_p_t0}] }
 # kit exports outside make (the postcts_gate.tcl / tt_setup_repair.tcl frame)
@@ -82,7 +83,25 @@ if {$ot_p_mode eq "grt"} {
 }
 # r222 signal-net table, as the kit's own GRT gates (postcts_gate.tcl, tt_setup_repair.tcl) apply it
 set ot_p_rcsig 0
-if {[info exists ::env(OT_RC_SIGNAL)] && $::env(OT_RC_SIGNAL) eq "1" && [file exists /work/rc_signal_adjust.tcl]} { source /work/rc_signal_adjust.tcl; ot_rc_signal_table; set ot_p_rcsig 1 }
+set ot_p_rcsig_wanted [expr {[info exists ::env(OT_RC_SIGNAL)] && $::env(OT_RC_SIGNAL) eq "1" && [file exists /work/rc_signal_adjust.tcl]}]
+if {$ot_p_rcsig_wanted} { source /work/rc_signal_adjust.tcl; ot_rc_signal_table; set ot_p_rcsig 1 }
+# ---- ffh: bounded FF hold repair, then measure what is left (OT_PROTO_HOLD_MARGIN ps, default 0 = the sign-off gate)
+set ot_p_hold_added null
+set ot_p_hold_err ""
+if {$ot_p_mode eq "ffh"} {
+  set hm 0.0; if {[info exists ::env(OT_PROTO_HOLD_MARGIN)]} { set hm $::env(OT_PROTO_HOLD_MARGIN) }
+  set bp 10; if {[info exists ::env(OT_PROTO_HOLD_BUF_PCT)]} { set bp $::env(OT_PROTO_HOLD_BUF_PCT) }
+  set n0 [llength [get_cells *]]
+  if {[catch {
+    global_route -start_incremental
+    repair_timing -hold -hold_margin [expr {$hm * 1e-12}] -max_buffer_percent $bp -skip_pin_swap -skip_gate_cloning
+    detailed_placement
+    global_route -end_incremental -allow_congestion
+    estimate_parasitics -global_routing
+    if {$ot_p_rcsig_wanted} { ot_rc_signal_table }
+  } e]} { set ot_p_hold_err $e; puts "OT_PROTO hold repair stopped: $e" }
+  set ot_p_hold_added [expr {[llength [get_cells *]] - $n0}]
+}
 # ---- measure
 proc ot_p_num {x} { if {$x eq "" || ![string is double -strict $x] || $x > 1e29 || $x < -1e29} { return null }; return [format %.3f $x] }
 proc ot_p_str {s} { return "\"[string map [list \\ \\\\ \" \\\" \n { } \t { }] $s]\"" }
@@ -90,6 +109,8 @@ set J [dict create]
 dict set J schema [ot_p_str opentallas.proto_session.v1]
 dict set J mode [ot_p_str $ot_p_mode]
 dict set J corner [ot_p_str $ot_p_corner]
+dict set J hold_repair_cells $ot_p_hold_added
+dict set J hold_repair_error [ot_p_str $ot_p_hold_err]
 dict set J odb [ot_p_str $::env(ODB)]
 dict set J rc [ot_p_str [expr {[info exists ::env(LAYER_PARASITICS_FILE)] ? $::env(LAYER_PARASITICS_FILE) : "platform"}]]
 dict set J rc_extra [ot_p_str $ot_p_rc_extra]

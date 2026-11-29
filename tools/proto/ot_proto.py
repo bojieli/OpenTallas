@@ -138,7 +138,7 @@ def default_mem_gb(odb_bytes):
 
 
 # ---------------------------------------------------------------- container script
-def container_script(nick, start, cpus, repair_s, rc, grt_iter, tapbal):
+def container_script(nick, start, cpus, repair_s, rc, grt_iter, tapbal, hold_s=900):
     """bash run inside the container (cwd /OpenROAD-flow-scripts/flow); /work = kit overlay, /out = O, /otdp = tools/die_plan"""
     B = "/work/run/results/asap7/%s/base" % nick
     rce = "OT_PROTO_RC=%s " % shlex.quote(rc) if rc else ""
@@ -163,6 +163,7 @@ def container_script(nick, start, cpus, repair_s, rc, grt_iter, tapbal):
     s.append("[ -s /out/s_rep.odb ] || mv -f /out/s_rep.odb.in /out/s_rep.odb; rm -f /out/s_rep.odb.in")
     s.append("step tt env ODB=/out/s_rep.odb OT_PROTO_MODE=tt OT_PROTO_OUT=/out/s_tt %sopenroad -no_splash -exit /otproto/ot_proto.tcl > /out/tt.log 2>&1 &" % rce)
     s.append("step ff env ODB=/out/s_rep.odb OT_PROTO_MODE=ff OT_PROTO_OUT=/out/s_ff %sopenroad -no_splash -exit /otproto/ot_proto.tcl > /out/ff.log 2>&1 &" % rce)
+    s.append("step ffh env ODB=/out/s_rep.odb OT_PROTO_MODE=ffh OT_PROTO_OUT=/out/s_ffh %stimeout %d openroad -no_splash -exit /otproto/ot_proto.tcl > /out/ffh.log 2>&1 &" % (rce, hold_s))
     s.append("wait")
     s.append("cp -p %s/ot_clock_taps.json /out/ot_clock_taps.json 2>/dev/null; true" % B)
     return "\n".join(s) + "\n"
@@ -301,19 +302,26 @@ def verdict(rec, th, die):
                        "nviol": tt.get("setup_nviol"), "r2r_wns_ps": tt.get("setup_r2r_wns"), "gate_ps": th["setup_gate_ps"],
                        "bias_ps": p["setup_bias_ps"], "band_ps": [-p["setup_bad_ps"], p["setup_good_ps"]]}
     hw = ff.get("hold_internal_wns")
-    # hold is measured BEFORE the route flow's hold repair, so it is not a slack prediction: the thresholds are the measured
-    # pre-repair internal hold below which no signed type was seen (BAD) and above which no hold-failed type was seen (GOOD)
-    if hw is None:
+    fh = rec.get("ffh") or {}
+    hr = fh.get("hold_internal_wns")
+    # two hold numbers: the pre-repair FF internal hold (ff), and the residual after a bounded FF hold repair on the GRT routes
+    # (ffh: what the route flow's repair cannot fix).  The residual decides when present; thresholds are calibrated (qor_db).
+    if hr is not None:
+        basis, val, good, bad = "FF internal after a bounded hold repair (ffh)", hr, p.get("hold_rep_good_above", -5.0), p.get("hold_rep_bad_below", -25.0)
+    else:
+        basis, val, good, bad = "FF internal (register start), before the route flow's hold repair", hw, p["hold_good_above"], p["hold_bad_below"]
+    if val is None:
         v = "UNSURE"
-    elif hw >= p["hold_good_above"]:
+    elif val >= good:
         v = "GOOD"
-    elif hw < p["hold_bad_below"]:
+    elif val < bad:
         v = "BAD"
     else:
         v = "UNSURE"
     checks["hold"] = {"verdict": v, "measured_internal_ps": hw, "internal_nviol": ff.get("hold_internal_nviol"),
-                      "all_wns_ps": ff.get("hold_wns"), "gate_ps": th["hold_gate_ps"], "good_above_ps": p["hold_good_above"],
-                      "bad_below_ps": p["hold_bad_below"], "basis": "FF internal (register start), before the route flow's hold repair"}
+                      "repaired_internal_ps": hr, "repaired_nviol": fh.get("hold_internal_nviol"), "repair_cells": fh.get("hold_repair_cells"),
+                      "all_wns_ps": ff.get("hold_wns"), "gate_ps": th["hold_gate_ps"], "good_above_ps": good,
+                      "bad_below_ps": bad, "basis": basis}
     ov = (grt.get("overflow") or {}).get("total")
     if ov is None:
         ovv = "UNSURE"
@@ -385,6 +393,12 @@ def assemble(out, meta, th):
         ff["hold_internal_wns"] = iw["wns"]
         ff["hold_internal_nviol"] = iv["nviol"]
         ff["removal_wns"] = iw["async_wns"]
+    ffh = _json(os.path.join(out, "s_ffh.json"))
+    if ffh is not None:
+        iw = end_summary(parse_end(_read(os.path.join(out, "s_ffh.internal_worst.rpt"))))
+        iv = end_summary(parse_end(_read(os.path.join(out, "s_ffh.internal.rpt"))))
+        ffh["hold_internal_wns"] = iw["wns"]
+        ffh["hold_internal_nviol"] = iv["nviol"]
     if tt is not None:
         tt["setup_r2r_wns"] = end_summary(parse_end(_read(os.path.join(out, "s_tt.r2r.rpt"))))["wns"]
     if tt is not None:
@@ -399,11 +413,11 @@ def assemble(out, meta, th):
             street = street_model.street_metrics(G.Design(gt), G, meta.get("max_layer") or "M5", "M2")
         except Exception as e:  # advisory input: a failure is recorded, never fatal
             street = {"error": str(e)[:300]}
-    measured = {"street": street, "grt": grt, "tt": tt, "ff": ff, "repair": parse_repair(_read(os.path.join(out, "repair.log"))),
+    measured = {"street": street, "grt": grt, "tt": tt, "ff": ff, "ffh": ffh, "repair": parse_repair(_read(os.path.join(out, "repair.log"))),
                 "taps": _json(os.path.join(out, "ot_clock_taps.json")), "cell_waiver": meta.get("cell_waiver")}
     steps = parse_steps(_read(os.path.join(out, "steps.log")))
     rec = {"schema": SCHEMA, "meta": meta, "steps": steps, "measured": measured,
-           "wall_s": sum(v["s"] for k, v in steps.items() if k not in ("tt", "ff")) + max([steps[k]["s"] for k in ("tt", "ff") if k in steps] or [0])}
+           "wall_s": sum(v["s"] for k, v in steps.items() if k not in ("tt", "ff", "ffh")) + max([steps[k]["s"] for k in ("tt", "ff", "ffh") if k in steps] or [0])}
     complete = tt is not None and ff is not None
     rec["complete"] = complete
     if complete:

@@ -13,7 +13,9 @@
   "hold_good_above": -1000000.0,
   "hold_bad_below": -1000000.0,
   "overflow_good": 0,
-  "overflow_bad": 5000
+  "overflow_bad": 5000,
+  "hold_rep_good_above": -5.0,
+  "hold_rep_bad_below": -25.0
  },
  "die": {},
  "street": {

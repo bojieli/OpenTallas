@@ -195,15 +195,33 @@ def test_qor_roundtrip_and_agreement(tmp_path):
     assert st["4_1_cts"] == 30.0
 
 
-def test_calibrate_bias_and_hold(tmp_path):
-    rows = [{"die": "s81", "type": str(i), "d_setup": -20.0 + i, "p_hold_int": -50.0 - i, "gates": "PASS/PASS/PASS", "p_overflow": 0.0}
-            for i in range(5)]
-    rows.append({"die": "s81", "type": "hf", "d_setup": None, "p_hold_int": -400.0, "gates": "PASS/PASS/FAIL", "p_overflow": 3.0})
+def _row(t, ps, ph, gates, sv, ov=0.0, die="s81"):
+    return {"die": die, "type": t, "p_setup": ps, "p_hold_int": ph, "p_overflow": ov, "gates": gates, "signoff": sv, "d_setup": None}
+
+
+def test_calibrate_separation_never_calls_signed_bad():
+    rows = [_row("a", 33.0, -57.0, "PASS/PASS/PASS", "SIGNED"), _row("b", 150.0, 10.0, "PASS/PASS/PASS", "SIGNED"),
+            _row("c", -60.0, -20.0, "PASS/FAIL/PASS", "NOT SIGNED"), _row("d", 100.0, -140.0, "PASS/PASS/FAIL", "NOT SIGNED", ov=3.0)]
     th = qor_db.calibrate(rows, TH)
-    assert th["die"]["s81"]["setup_bias_ps"] == -18.0 and th["die"]["s81"]["n_pairs"] == 5
-    assert th["default"]["hold_bad_below"] == -54.0 - 25.0
-    assert th["default"]["hold_good_above"] == -390.0
-    assert th["default"]["overflow_good"] == 3 and th["default"]["overflow_bad"] == 5000
+    d = th["default"]
+    assert d["setup_good_ps"] == 33.0 - 10.0 + 42.0 and d["setup_bad_ps"] == 0.0 and d["setup_bias_ps"] == 0.0
+    assert d["hold_good_above"] == -62.0 and d["hold_bad_below"] == -82.0 and d["overflow_good"] == 3
+    j = qor_db.rejudge(rows, th)
+    assert [r["proto"] for r in j] == ["GOOD", "GOOD", "BAD", "BAD"] and all(r["agree"] for r in j)
+
+
+def test_calibrate_signed_below_gate_widens_bad_band():
+    rows = [_row("a", -50.0, 0.0, "PASS/PASS/PASS", "SIGNED"), _row("c", -90.0, 0.0, "PASS/FAIL/PASS", "NOT SIGNED")]
+    th = qor_db.calibrate(rows, TH)
+    assert th["default"]["setup_bad_ps"] == 33.0          # BAD only below -75 = lowest signed -50 - 25
+    assert qor_db.rejudge(rows, th)[0]["proto"] != "BAD"
+
+
+def test_loo_is_out_of_sample():
+    rows = [_row("a", 33.0, -57.0, "PASS/PASS/PASS", "SIGNED"), _row("b", 150.0, 10.0, "PASS/PASS/PASS", "SIGNED")]
+    j = qor_db.loo(rows, TH)
+    # without "a", the GOOD line sits at 140 ps and the hold line at 5 ps: "a" is no longer GOOD out of sample
+    assert j[0]["proto"] != "GOOD" and not j[0]["agree"] and j[1]["proto"] == "GOOD"
 
 
 def test_mutation_agree_unsure_is_not_agreement():
@@ -283,3 +301,18 @@ def test_cut_profile_street_vs_peak():
     prof = street_model.cut_profile(bx, [], {}, [("M3", 1.0)], (0.0, 0.0, 100.0, 100.0), "V", G)
     r = [p for p in prof if p["cut"] == 52.5][0]
     assert r["street_avg"] == 1.0 and r["peak"] == 10.0 and r["narrow"] == 1.0
+
+
+def test_repaired_hold_decides_when_present():
+    m = meas()
+    m["ff"]["hold_internal_wns"] = -150.0           # pre-repair: deep, not predictive alone
+    m["ffh"] = {"hold_internal_wns": 0.0, "hold_internal_nviol": 0, "hold_repair_cells": 120}
+    v = ot_proto.verdict(m, TH, "s81")["checks"]["hold"]
+    assert v["verdict"] == "GOOD" and v["repaired_internal_ps"] == 0.0 and v["basis"].startswith("FF internal after")
+    m["ffh"]["hold_internal_wns"] = -40.0
+    assert ot_proto.verdict(m, TH, "s81")["checks"]["hold"]["verdict"] == "BAD"
+
+
+def test_container_runs_ffh_bounded():
+    s = ot_proto.container_script("dp_x", "cts", 4, 900, None, 30, False, hold_s=600)
+    assert "OT_PROTO_MODE=ffh" in s and "timeout 600 openroad" in s and s.index("OT_PROTO_MODE=ffh") < s.index("\nwait")
