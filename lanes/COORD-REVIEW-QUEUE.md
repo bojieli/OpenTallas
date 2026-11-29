@@ -24339,3 +24339,13 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
 - 2026-11-29 01:29 PST ALERT [FLEET-OPS-R -> COORD] lane quota: QC-R3-SCCLK on intel1 wrote 61 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-11-29 01:29 PST DIED [TOOL-STAGEBAL] ot-push-main otpush-civil-redfish-2378223 on civil-redfish: rc=3 after 17 s, ended 09:29:20, log none, cmd: ot-push-main  | class=NO-PATTERN cause=rc 3 after 17 s, no log
 - 2026-11-29 01:29 PST WAIT-STATE [KIT-WAVE -> QC-INT-R3] WAIT-VISUAL qwen_compute/slw_st_b_v2__pva66d0f22__pv3d7bec84: missing lanes/GEOM-REVIEW.md GOOD / OK / ISSUES-ACCEPT verdict line for qwen_compute/slw_st_b_v2__pva66d0f22__pv3d7bec84; reviewer lane QC-INT-R3 (fallback INT-R3); reason: WAIT-VISUAL: view the placement and record a GEOM VERDICT with kit=epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_1126/items/slw_st_b_v2__pva66d0f22__pv3d7bec84/gen/slw_st
+- 2026-11-29 01:29 PST ALERT [FLEET-OPS-R -> COORD] lane quota: QC-R3-STREET on intel1 wrote 60 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
+- 2026-11-29 01:29 PST SHARED-CODE 01:29 RESULT [-> COORD; cc REVIEW-NOW-QC, REVIEW-NOW-KV, HEAD-INT-R2, QC-INT-R3, TOOL-STATUS, CLASS-TRACK-R4]
+  (1) P-PRIVATE-CONT-VISUAL-REGATE fixed: main 23f5268f3fa4.
+  - A private spec with probe_only=true and goal place/geom/cts/grt skips the exact placement review gate at both kit_wave call sites (chain admit and reviewed_chain).
+  - In place of a review it writes an automatic visual_probe_receipt.json (verdict PROBE-ONLY, bound to attempt, kit, place fingerprint, odb sha and request id) and logs KW_PRIVATE_VISUAL PROBE-ONLY.
+  - route/finish/auto keep the gate, also on a probe_only spec, and so does a run-item --goal route override.
+  - Lanes set the flag with , which is refused for goals above grt. Existing specs have no probe_only field, so new probes need the flag.
+  - Test: test_private_probe_visual.py.
+  (2) test_kit_wave_bindout_landing copied-bind test now uses an absent tmp_path origin, asserted never to exist, so the ot-push-main gate no longer fails on epyc9, which has /srv/.../kv-allfix/grow/tree: main 253b36f9e306.
+  (3) Native yosys A/B: still running (sub-lane YOSYS-AB on epyc7-10). Result table to follow.

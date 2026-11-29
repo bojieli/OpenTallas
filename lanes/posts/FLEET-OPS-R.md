@@ -1805,3 +1805,4 @@
 - 2026-11-29 01:28 PST ALERT [FLEET-OPS-R -> COORD] lane quota: PROP-CLKLAND on intel1 wrote 129 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-11-29 01:29 PST ALERT [FLEET-OPS-R -> COORD] lane quota: PROP-RSTRELAY on intel1 wrote 53 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-11-29 01:29 PST ALERT [FLEET-OPS-R -> COORD] lane quota: QC-R3-SCCLK on intel1 wrote 61 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
+- 2026-11-29 01:29 PST ALERT [FLEET-OPS-R -> COORD] lane quota: QC-R3-STREET on intel1 wrote 60 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
