@@ -516,6 +516,13 @@ if {[llength $ct_taps] >= 2 && ($ct_gre ne "" || $ct_ingress || $ct_reset_family
   lassign [ct_follow] ct_fn ct_fmoved
   puts "OT_CLOCK_TAPS GROUPS [dict size $ct_grp] groups (re '$ct_gre'): $ct_gsplit were split over taps by the nearest-flop pass, $ct_gmoved sinks moved, 0 split now; followers $ct_fn ('$ct_fre'), $ct_fmoved re-hung on their sinks' tap"
 }
+# TOOL-TAPASSIGN 11-28 (FABLE-TOOLING T3; opt-in OT_TAP_ASSIGN=report|apply, gen env -> gen_phys.install_tap_assign; unset = unchanged):
+# placement-driven tap assignment on THIS placement over the plan ports (a dense grid = clock.added_taps): load target / cap, sink box
+# W+H span, short launch->capture pairs kept on one tap, cohorts whole, plan-pinned cohorts kept; the cap pass below then moves nothing.
+if {[info exists ::env(OT_TAP_ASSIGN)] && $::env(OT_TAP_ASSIGN) in {report apply} && [llength $ct_taps] >= 2} {
+  source [file join [file dirname [info script]] tap_assign_apply.tcl]
+  ::ot_tap_assign::run $ct_taps $ct_port
+}
 # COORD 10-23: size taps by SINK COUNT.  No tap keeps more than OT_TAP_MAX_SINKS (~3k): the sinks of an over-full
 # tap that cost the least extra distance move to their next-nearest tap with room (capacity-constrained nearest
 # assignment), so dense regions spread over the neighbouring taps instead of one deep tree (CP1 r6: 3.6-4.8k-sink

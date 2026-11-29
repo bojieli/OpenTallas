@@ -9246,6 +9246,7 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
         reset_relay_full(kd / "rtl")
     install_reset_chain_spread(kd, t)
     install_stage_balance(kd)   # TOOL-STAGEBAL 11-28, opt-in gen env OT_STAGEBAL=report|move
+    install_tap_assign(kd)      # TOOL-TAPASSIGN 11-28, opt-in gen env OT_TAP_ASSIGN=report|apply
     if "frame_data_reseat" in t:
         import frame_reseat
         frame_reseat.install(kd, tn, t)
@@ -9742,6 +9743,37 @@ def install_stage_balance(kd, env=None):
                 raise SystemExit(f"{k_}: refused value {v_!r}")
             lines.append(f"export {k_} = {v_}")
     (kd / "config.mk").write_text(mk + "\n".join(lines) + "\n")
+    return True
+
+
+TAP_ASSIGN_KNOBS = ("OT_TAP_ASSIGN_TARGET", "OT_TAP_ASSIGN_CAP", "OT_TAP_ASSIGN_SPAN_UM", "OT_TAP_ASSIGN_REACH_UM", "OT_TAP_ASSIGN_PAIR_UM",
+                    "OT_TAP_ASSIGN_MIN_SINKS")
+
+
+def install_tap_assign(kd, env=None):
+    """TOOL-TAPASSIGN 11-28 (FABLE-TOOLING T3, owner via COORD "do all the tooling"): placement-driven clock tap assignment in the
+    kit's PRE_CTS clock_taps.tcl (tap_assign_apply.tcl + tap_assign.py), after the nearest split and the cohort pass, before the cap
+    pass.  The candidates are the plan's own tap ports (a dense grid is authored as clock.added_taps); unused ports stay unloaded.
+    Opt-in: gen env OT_TAP_ASSIGN=report (solve + log, DB unchanged) or apply; unset = kit byte-identical.  The OT_TAP_ASSIGN_*
+    knobs of the gen env (numbers only) are copied into config.mk.  Returns True when installed."""
+    env = os.environ if env is None else env
+    mode = env.get("OT_TAP_ASSIGN", "").strip()
+    if mode in ("", "0", "off"):
+        return False
+    if mode not in ("report", "apply"):
+        raise SystemExit(f"OT_TAP_ASSIGN must be report or apply, got {mode!r}")
+    kd = Path(kd)
+    for f_ in ("tap_assign.py", "tap_assign_apply.tcl"):
+        shutil.copyfile(Path(__file__).with_name(f_), kd / f_)
+    lines = ["# TOOL-TAPASSIGN 11-28: placement-driven tap assignment in clock_taps.tcl (report = DB unchanged)", f"export OT_TAP_ASSIGN = {mode}"]
+    for k_ in TAP_ASSIGN_KNOBS:
+        v_ = env.get(k_, "").strip()
+        if v_:
+            if not re.fullmatch(r"[0-9]+(\.[0-9]+)?", v_):
+                raise SystemExit(f"{k_}: refused value {v_!r} (a number)")
+            lines.append(f"export {k_} = {v_}")
+    mk = (kd / "config.mk").read_text()
+    (kd / "config.mk").write_text(mk.rstrip("\n") + "\n" + "\n".join(lines) + "\n")
     return True
 
 
