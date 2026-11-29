@@ -322,6 +322,27 @@ def main(argv=None):
             key = f"u_ist_{bus}_{k}.eq"
             if key in rs or bus in stn:
                 rs[key] = [round(float(z), 3) for z in seat_one(eqa, meds[k])]
+        # (review su_c r4 B adv 1) the eq (epoch) chain keeps every hop within reach: eq_k -> eq_k+1 -> the epoch pin
+        bp = {int(kk): v for kk, v in (allp.get(bus) or {}).items()}
+        if bp and all(f"u_ist_{bus}_{k}.eq" in rs for k in range(n)):
+            ep = tuple(bp[max(bp)][:2])
+            for k in range(n - 1, -1, -1):
+                key = f"u_ist_{bus}_{k}.eq"
+                nxt = ep if k == n - 1 else tuple(rs[f"u_ist_{bus}_{k + 1}.eq"])
+                cur = rs[key]
+                d = man(cur, nxt)
+                if d <= a.reach - 1.0:
+                    continue
+                need = d - (a.reach - 3.0)
+                dx = max(-abs(nxt[0] - cur[0]), min(abs(nxt[0] - cur[0]), need)) * (1 if nxt[0] >= cur[0] else -1)
+                rest = need - abs(dx)
+                dy = min(abs(nxt[1] - cur[1]), max(0.0, rest)) * (1 if nxt[1] >= cur[1] else -1)
+                q = seat_one(eqa, (cur[0] + dx, cur[1] + dy))
+                prv = tuple(rs[f"u_ist_{bus}_{k - 1}.eq"]) if k else None
+                if man(q, nxt) > a.reach or (prv and man(prv, q) > a.reach):
+                    raise SystemExit(f"{bus} eq_{k}: no legal eq site within {a.reach} of both neighbours; nothing written")
+                rs[key] = [round(float(q[0]), 3), round(float(q[1]), 3)]
+                print(f"eq hop fix {bus} eq_{k}: {d:.1f} -> {man(q, nxt):.1f} um")
         for i, e in enumerate(ist):
             if e.get("conn") == f"bus:{bus}":
                 old = list(e.get("regs_um") or [])
