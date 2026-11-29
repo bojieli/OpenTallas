@@ -678,8 +678,9 @@
     "epyc7"
    ],
    "place_prefer": [
-    "intel2",
     "epyc10",
+    "epyc9",
+    "intel2",
     "epyc7",
     "intel1"
    ],
@@ -7791,9 +7792,10 @@
     ]
    },
    "place_prefer": [
+    "epyc10",
+    "epyc9",
     "intel2",
     "epyc2",
-    "epyc10",
     "epyc7",
     "epyc8",
     "intel1"
@@ -41581,6 +41583,7 @@
    "live_claim_h": 0,
    "place_prefer": [
     "epyc10",
+    "epyc9",
     "epyc7",
     "epyc8",
     "intel1"
@@ -44645,8 +44648,9 @@
    ],
    "take_states_note": "KW-FIX-5 23:3x: NEEDS-KIT only silently skipped released relay_bay retries (OWNERS state FIX) and 23 of the 28 core-wait types (DIE-QC-67: launch on KW-PROV-1). hold_items unchanged.",
    "place_prefer": [
-    "intel2",
     "epyc10",
+    "epyc9",
+    "intel2",
     "epyc8",
     "intel1"
    ],
@@ -55272,6 +55276,8 @@
     "ot_hbm_sm_kv_line"
    ],
    "place_prefer": [
+    "epyc10",
+    "epyc9",
     "intel2",
     "epyc2",
     "epyc7",
@@ -73125,10 +73131,10 @@
   }
  },
  "host_share": {
-  "intel1": 2.0,
+  "intel1": 1.0,
   "epyc8": 2.0,
-  "epyc10": 2.0,
-  "epyc9": 1.0
+  "epyc10": 3.0,
+  "epyc9": 3.0
  },
  "host_share_note": "KW-FIX-46 11-12 COORD: S81/HBM waiters on epyc7/epyc8 drain to epyc9 first (1.9 TB, 26/96); remove when epyc9 fills",
  "src_retired": [
@@ -73698,6 +73704,47 @@
   "host_share_epyc10": 2.0,
   "host_share_epyc9": 1.0,
   "note_terminated": "epyc11 and epyc12 TERMINATED (owner, hub ruling ce7430c98577): do NOT restore them; restore only epyc9/epyc10",
-  "readmitted": "epyc9 and epyc10 re-admitted 2026-11-28 22:15 PST by FLEET-OPS-R5 after rt/current e99d13c832a6 matched the hub on both (COORD 21:46); epyc11/epyc12 terminated, never restore"
+  "readmitted": "epyc9 and epyc10 re-admitted 2026-11-28 22:15 PST by FLEET-OPS-R5 after rt/current e99d13c832a6 matched the hub on both (COORD 21:46); epyc11/epyc12 terminated, never restore",
+  "intel1_load_steer_1128": {
+   "intel1_share_before": 2.0,
+   "epyc9_before": 1.0,
+   "epyc10_before": 2.0,
+   "place_prefer_before": {
+    "qwen_kvsys": [
+     "intel2",
+     "epyc10",
+     "epyc7",
+     "intel1"
+    ],
+    "s81": [
+     "intel2",
+     "epyc2",
+     "epyc10",
+     "epyc7",
+     "epyc8",
+     "intel1"
+    ],
+    "s81_head": [
+     "epyc10",
+     "epyc7",
+     "epyc8",
+     "intel1"
+    ],
+    "qwen_compute": [
+     "intel2",
+     "epyc10",
+     "epyc8",
+     "intel1"
+    ],
+    "hbm": [
+     "intel2",
+     "epyc2",
+     "epyc7",
+     "epyc8",
+     "intel1"
+    ]
+   },
+   "why": "intel1 load 150-1245 on 112 cores (PROP-RSTRELAY 23:15, FLEET-OPS-R5): steer new kits and probes to epyc9/epyc10; restore the old values when intel1 load is under 60"
+  }
  }
 }
