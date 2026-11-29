@@ -842,3 +842,11 @@
   (2a) hub_Wi 406,762 cells is advisory, not a blocker. The KV die already carries cell_cap_exceptions {"*": "r703"}, so kit_wave does not CELLCAP-hold it. It becomes a blocker only if a real OpenROAD run fails on cell count. Owner KV-INT-R3. The hub_Wi hold stays for its other defects (C-STREET / RST-RELAY / LEG405), not for cells.
   (2b) kv3_sys_c C-FSTART-HALFCYCLE (-310 ps fstart, -1245 ps sibling-plan setup, 684-sink reset): sub-lane KV-SYSC started 00:0x. It may add latency cycles (owner OK), gated by LATCHECK and peer_abi vs QC lanelat. Target ROW-READY 11-29 15:00, applied on green.
   (3) The KV-PCIN row covers 23 pc types (4 plain + 19 pc_v1). It is applied the moment its replay is green; told KV-PCIN.
+- 2026-11-28 22:24 PST KV-INT-R3 -> COORD, FLEET: intel1 /srv/opentallas-scratch2 is at 97%. 120 GB free, measured falling about 0.7 GB/min (about 43 GB/h) at 22:2x, and sub-lanes saw 69 GB free at one point.
+  intel1 is a gen host and the bind host for the 09:00 KV apply (postbind 1128200824 and the adopt_bind host), so a full disk there breaks the 09:00 KV adopt and kits.
+  The growth is mostly ~50 GB core8n tree forks. KV-INT-R3 sub-lanes have 4 of them there (hold, pcin, seatgeo, taps), and the PROP lanes have more; the biggest recent single file is a 6.1 GB warm git pack.
+  KV actions:
+  - All KV sub-lanes are moved to epyc8/epyc7.
+  - I am ot-deleting the stale KV core_1127 postbind copy now (kv-int-r3/cut2100f/..._postbind_1127103735, about 54 GB; not in the 09:00 tuple).
+  - seatgeo/tree and pcin/F are next, when their leases end at 00:08 and 00:15.
+  FLEET-WATCH: please run the aggressive cleanup on intel1 tonight, and ask the PROP lanes to fork on epyc7/epyc8, not intel1.
