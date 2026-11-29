@@ -678,8 +678,7 @@
     "intel2",
     "epyc10",
     "epyc7",
-    "intel1",
-    "epyc11"
+    "intel1"
    ],
    "item_env": {
     "kv3_phy": {
@@ -7791,8 +7790,7 @@
     "epyc10",
     "epyc7",
     "epyc8",
-    "intel1",
-    "epyc11"
+    "intel1"
    ],
    "note_hosts_1104b": "KW-FIX-7 07:1x COORD 06:51 (6): epyc2 scratch 161 GB > 150, S81 PLACE steered to epyc2 first (admit-gated, falls back to epyc4); gen stays epyc4.",
    "item_env": {
@@ -41389,8 +41387,7 @@
     "epyc10",
     "epyc7",
     "epyc8",
-    "intel1",
-    "epyc11"
+    "intel1"
    ],
    "only_items_l48rc": [
     "hd_ctl_e",
@@ -44453,8 +44450,7 @@
     "intel2",
     "epyc10",
     "epyc8",
-    "intel1",
-    "epyc11"
+    "intel1"
    ],
    "cancel_superseded": false,
    "note_i38": "KW-FIX-8 I38 p-qc: only_items = 22 + 7 movers + failed; stm/coll_ftm wait for fall delta tag; slw_hc3, sle_sc_v3 with DIE-QC-70 forms; running old-plan rows kept by cancel_superseded false (COORD 10:11)",
@@ -73386,6 +73382,7 @@
    ]
   },
   "host_share_epyc10": 2.0,
-  "host_share_epyc9": 1.0
+  "host_share_epyc9": 1.0,
+  "note_terminated": "epyc11 and epyc12 TERMINATED (owner, hub ruling ce7430c98577): do NOT restore them; restore only epyc9/epyc10"
  }
 }
