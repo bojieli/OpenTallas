@@ -23,6 +23,7 @@ LISTS = [
     ("autopilot/orphan_scan.py", r"^HOSTS = ", ("epyc9", "epyc10")),
     ("autopilot/wave_jobs.py", r"^FLEET = ", ("epyc9", "epyc10")),
     ("class_track/cut_pipeline.sh", r"^HOSTS=", ("epyc10",)),
+    ("vis_reown/agg.py", r"^LIVE_HOSTS = ", ("epyc9", "epyc10", "epyc13")),
     ("die_plan/bind_fast.py", r"^DEFAULT_HOSTS = ", ("epyc9", "epyc10")),
     ("die_plan/long_leg_census.py", r"^GEN_HOSTS = ", ("epyc9", "epyc10")),
     ("explorer/server.py", r"^PROBE_HOSTS = ", ("epyc9", "epyc10")),
@@ -74,6 +75,28 @@ def test_no_live_host_list_names_a_terminated_host():
             for h in must:
                 assert re.search(rf"\b{h}\b", l), f"{rel}: {h} missing from {l.strip()}"
     assert seen >= len(LISTS)
+
+
+def test_no_host_list_assignment_anywhere_names_a_terminated_host():
+    """FLEET-OPS-R5 11-29: the LISTS table above covers the known lists; this scan catches the next one (a module-level *HOSTS / *FLEET / *POOL / LIVE* assignment naming epyc11 / epyc12).
+    Guard definitions (TERMINATED / RETIRED / NO_SSH / NO_AVX512 / name maps) are not live lists."""
+    guard = re.compile(r"TERMINATED|RETIRED|NO_SSH|NO_AVX|EXCLUDE|BANNED|viable-ram|open-snipe|^\s*#")
+    name = re.compile(r"^[A-Z_]*(HOSTS|FLEET|POOL|LIVE|PEERS)[A-Z_]*\s*[:=]")
+    bad = []
+    for p in sorted(T.rglob("*.py")):
+        if p.name.startswith("test_") or "fixtures" in p.parts or "__pycache__" in p.parts:
+            continue
+        try:
+            text = p.read_text(errors="replace")
+        except OSError:
+            continue
+        if "epyc1" not in text:
+            continue
+        for n, l in enumerate(text.splitlines(), 1):
+            c = code(l)
+            if name.match(c) and GONE.search(c) and not guard.search(c):
+                bad.append(f"{p.relative_to(T)}:{n}: {c.strip()[:120]}")
+    assert not bad, "terminated host in a live host list: " + "; ".join(bad)
 
 
 def test_terminated_constant():

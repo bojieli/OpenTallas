@@ -27,7 +27,7 @@ def best(a, b):
     return a if ORDER.index(a) >= ORDER.index(b) else b
 
 DBSTAGE = "/srv/opentallas-scratch2/claude/vis-reown/census/dbstage.json"
-LIVE_HOSTS = ["intel1", "intel2", "epyc2", "epyc7", "epyc8", "epyc9", "epyc10", "epyc11", "epyc12"]   # read-only ls; epyc3-6 terminated
+LIVE_HOSTS = ["intel1", "intel2", "epyc2", "epyc7", "epyc8", "epyc9", "epyc10", "epyc13"]   # read-only ls; epyc3-6, epyc11, epyc12 terminated (P-TERMINATED-HOST-STILL-PROBED)
 RUNDIE = {"qwen_compute": "QC", "qwen_kvsys": "KV", "s81": "S81", "s81_head": "HEAD"}
 DISCOVER_PY = r"""
 import glob, re, json
