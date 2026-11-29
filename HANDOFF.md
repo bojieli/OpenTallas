@@ -4078,3 +4078,4 @@ OPS-WRITEUP: 2026-11-29 04:08 PST 04:08 hourly: 608 any / 483 current (+0 / +0 v
 OPS-WRITEUP: 2026-11-29 05:08 PST 05:08 hourly: 610 any / 483 current (+2 / +0 vs 04:05). VIS-COVERAGE: 413/514 types with a verdict (80%); PROBE-PASS 12
 OPS-WRITEUP: 2026-11-29 06:09 PST 06:09 hourly: 610 any / 485 current (+0 / +2 vs 05:05). VIS-COVERAGE: 413/515 types with a verdict (80%); PROBE-PASS 12
 OPS-WRITEUP: 2026-11-29 07:08 PST 07:08 hourly: 610 any / 486 current (+0 / +1 vs 06:05). VIS-COVERAGE: 413/515 types with a verdict (80%); PROBE-PASS 12
+OPS-WRITEUP: 2026-11-29 08:09 PST 08:09 hourly: 610 any / 485 current (+0 / -1 vs 07:05). VIS-COVERAGE: 413/515 types with a verdict (80%); PROBE-PASS 12
