@@ -1528,6 +1528,10 @@ SCHEMA = {
             # ALL hard cores / macro leaves of the type, not only outside the walls (G2 kv3_pc: rrl_13 -> rrl_14
             # through kvpc0 gave 1272 M3 overflow)
             "relay_avoid_cores": {"type": "boolean"},
+            # PAD-SPREAD-TYPES 11-29 (HEAD-EAST-R5; reset_tree.pad_spread): latency-neutral pad sites on the root -> tap path
+            # instead of at the tap.  true = every type; {"types": regex} = only the matching types (re.search); absent = off
+            "relay_pad_spread": {"type": ["boolean", "object"], "additionalProperties": False, "required": ["types"],
+                                 "properties": {"types": {"type": "string", "minLength": 1}}},
             # RAW-TAP-HOLD (QC-GEOM-UNITS C1o 11-25, opt-in; reset_tree.raw_tap_hold): N kept HB4xp67 after each raw START
             # tap relay (rr_t<i> -> ot_dp_landing_relay rst_raw_n sync reset); types absent = every type; absent = unchanged
             "raw_tap_hold": {"type": "object", "additionalProperties": False, "required": ["n"],

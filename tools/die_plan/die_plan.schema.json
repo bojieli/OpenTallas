@@ -10806,6 +10806,22 @@
     "relay_avoid_cores": {
      "type": "boolean"
     },
+    "relay_pad_spread": {
+     "type": [
+      "boolean",
+      "object"
+     ],
+     "additionalProperties": false,
+     "required": [
+      "types"
+     ],
+     "properties": {
+      "types": {
+       "type": "string",
+       "minLength": 1
+      }
+     }
+    },
     "raw_tap_hold": {
      "type": "object",
      "additionalProperties": false,
