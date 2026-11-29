@@ -613,6 +613,28 @@ class RemapBaseAndNativeReceipt(unittest.TestCase):
         self.assertEqual(seen.get("pre_baseline"), "/p0")
         self.assertEqual(rec["pre_baseline"], "/p0")
 
+    def test_source_or_event_mismatch_yields_no_pre_baseline(self):
+        """P-GEOM-INHERITED-MASK (COORD 11-27): the live plan is the PRE baseline (GEOM-INHERITED downgrade of cl_* overlaps the
+        live plan already has) only when the candidate names the live source AND event; any mismatch gives no baseline and no
+        topology baseline, so nothing is inherited; a candidate-supplied pre_baseline never counts"""
+        orig = PG.static_remote
+        try:
+            for src, ev in (("/x/other", "E0"), ("/x/old", "E9"), ("/x/other", "E9")):
+                c = mk_coord(Path(tempfile.mkdtemp(prefix="pgmm-", dir=str(self.td))))
+                seen = {}
+
+                def fake(host, work_dir, t, p, ab, ps, **kw):
+                    seen.update(kw)
+                    return {k: {"verdict": "FAIL", "why": "stub"} for k in ("schema", "pre_g0", "hashes", "contained")}
+                PG.static_remote = fake
+                obj = dict(cand(self.tree, self.plan), pre_baseline="/candidate.json")
+                rec = PG.run_gate(c, obj, src, ev, dry_fn=dry_must_not_run, TC=TC)
+                self.assertIsNone(seen.get("pre_baseline"), (src, ev, rec.get("error")))
+                self.assertIsNone(rec.get("pre_baseline"), (src, ev))
+                self.assertIsNone(seen.get("topology_base"), (src, ev))
+        finally:
+            PG.static_remote = orig
+
 
 class ForeignTree(unittest.TestCase):
     """FOREIGN-TREE (QC N1B 11-17, KV D22 11-18): kit_rtl.bind_out, asbuilt base / land_r8 or a named path outside the tree
