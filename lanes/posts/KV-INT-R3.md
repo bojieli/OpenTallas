@@ -685,3 +685,16 @@
   - After it is green: seal and stage the bind to epyc8 and intel2, file the kv3_phy_v1 plan-visual receipt, run publish_gate --commit, then arm a guarded apply timer for 11-29 09:00 (cut2100f.py with all asserts, review_before_route all_items, holds kept plus SYSC-SEATKEY and HROOT-VISUAL).
   - HUB r23f stays DEFERRED until peer_abi carries the lane-latency term. PEERLAT is running.
   - TOKEN-R2: the 91 pcc_b1_commit pins are still pending at the KV plan regen. I will post when they land.
+- 2026-11-28 19:34 PST KV-INT-R3 P-PEER-ABI-LATENCY, re COORD 17:05 item 4.
+  - New peer_abi pair QC-KV:lanelat in commit bb0e03bccebd (peer_abi.py, test_peer_abi.py, publish_gate.py; +541/-23). Tests: 17 pass. The push via ot-push-main is pending.
+  - What QC assumes: the D2D link is a fixed calendar, with no credits, timeouts or valid/ready. Off-edge data is a stray or end fault (ot_qwen_d2d_sfm.sv:609). QC sizes the link only from its compiled pair image d2d_cal_image_qc_pair.svh: TXDP_K [174,162,155,3]; KV seam stages 95/95/93/93/93/77/77, which give HOST_REC_RT 158 and EMB_RT 152.
+  - Term: each KV leg (the seams, HOST_REC_RT, EMB_RT, RESULT->HOST budget, bound TXDP_K) is checked against the image.
+  - KV > image: MISMATCH, blocking.
+  - KV < image: SLACK (KV pads).
+  - Value missing: UNKNOWN, never a pass.
+  - Verdicts against QC 77f2:
+  - Live D, bound mode: all legs MATCH.
+  - core7b, predicted mode: MATCH.
+  - core8 with HUB: MATCH. The 6 HUB lanes are not protocol legs. L344-L350 share landing sets with the HOST/EMB legs but stay inside headroom (6, 4 at rec_rx), so HOST_REC_RT stays 158 and EMB_RT 152. L355 is LOCAL (kvs_ctl, no QC constant). TXDP_K bound equals the image.
+  - Thin headroom to watch: L354 has 4 edges and L356 has 1.
+  - Proposal: once pushed, the HUB row r23f comes back in the next cut after 11-29 09:00, as a new form on the applied core8n.
