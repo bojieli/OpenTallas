@@ -321,6 +321,18 @@ def test_portbind_strict(tmp_path):
     assert (out / "port_bind_strict.json").exists()
 
 
+def test_portbind_missing_tool_lib_names_path(tmp_path, monkeypatch, capsys):
+    """BIND-TEST-RED-1129: portbind without the tool's rtl/lib/ot_reset_sync.sv (a sparse clone) fails closed naming that
+    path, not as the design defect "child ot_reset_sync (no RTL)" (ot-push-main widens its sparse cone from named paths)"""
+    out = tmp_path / "o"
+    assert run(EX / "die_plan_lanes.json", out, "elab", "bind") == 0
+    monkeypatch.setattr(bind.E, "REPO", tmp_path / "norepo")
+    assert bind.main(["portbind", str(EX / "die_plan_lanes.json"), "--out", str(out), "--mem", "4"]) != 0
+    cap = capsys.readouterr()
+    assert "rtl/lib/ot_reset_sync.sv not found" in cap.out + cap.err
+    assert not (out / "port_bind_strict.txt").exists()
+
+
 def test_bus_groups(tmp_path):
     """bus_groups.json (COORD R8): the split snk.d0 bus is one landing group, misaligned by the lanes (2 vs 5 cycles)
     and aligned after the land_align pads; A0's y goes to A1 and S at the same as-built depth = a replica set"""

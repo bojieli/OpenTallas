@@ -7517,8 +7517,13 @@ def cmd_portbind(a):
     cmd = [sys.executable, str(root / "tools" / "die_port_bind.py"), str(top), "--top", top.stem]
     for r in ab.get("rtl_roots", ["rtl"]):
         cmd += ["--rtl-root", r]
+    # BIND-TEST-RED-1129: the tool's own library RTL fails closed when absent (a sparse clone without rtl/lib); it used to
+    # reach die_port_bind as a missing file and come back as the design defect "child ot_reset_sync (no RTL)", no path named
+    rs = E.REPO / "rtl/lib/ot_reset_sync.sv"
+    if not rs.is_file():
+        raise BindError(f"portbind: tool library {rs} not found (sparse clone? git sparse-checkout add rtl/lib)")
     for f in [f for f in ab.get("files", []) if Path(absf(f)).is_file()] + rep.get("extra_lib", []) + \
-            [f for f in rep["files"] if f != str(top)] + [str(E.REPO / "rtl/lib/ot_reset_sync.sv")]:
+            [f for f in rep["files"] if f != str(top)] + [str(rs)]:
         cmd += ["--rtl-file", absf(f)]
     # KV-PLAN-2 11-09 (KV bind9c2: qkd_kvs_pcc/pcf(+_h_head_p) "no RTL"): source the strict check needs but the
     # elaboration must not see, e.g. the real RTL of hard cores the binder splits (core_splits leaves have no elab
