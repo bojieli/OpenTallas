@@ -99,3 +99,4 @@
   (3) Yosys A/B: the sub-lane died at the limit; I resumed it. Elab and emit are done on both arms for kv, qc and s81; compare, LEC and place are next. Docker stays the default until it reports.
   (4) Next in my queue: P-RTROOT-RELPATH (taps.py input_path, QC st_a/st_b x8), then 1.8 (PRE tool-copy lag WARN) and 2.2 (ISSUES-ACCEPT AUTO-VISUAL-REVIEW counts as viewed on advisory dies).
 - 2026-11-29 03:52 PST DIED [shared-code] ot-push-main otpush-key-cardinal-799091 on key-cardinal: rc=4 after 29 s, ended 03:52:50, log /srv/opentallas-scratch2/claude/shared-code/push_yq.log, cmd: ot-push-main  | class=TEST-FAIL cause=ot-push-main: rc 4: TESTS FAILED rc=2; nothing pushed
+- 2026-11-29 03:55 PST DONE [shared-code] ot-push-main otpush-key-cardinal-1093991 on key-cardinal: rc=0 after 44 s, ended 03:55:59, log /srv/opentallas-scratch2/claude/shared-code/push_yq.log, cmd: ot-push-main 
