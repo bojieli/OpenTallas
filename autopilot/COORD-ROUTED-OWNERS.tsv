@@ -6,31 +6,44 @@ qwen_compute	slw_hc2__cla3497502__cl16607c7a	DIE-QC-97	COORD 11-10 22:31 lineage
 qwen_compute	slw_hc2__cla3497502__cldc737267	DIE-QC-97	COORD 11-10 22:31 lineage batch
 qwen_compute	slw_stm_v1__cl05fc43f7__cl2086fa2c	DIE-QC-97	COORD 11-10 22:31 lineage batch
 qwen_compute	slw_stm_v1__cl05fc43f7__cl389df4e9	DIE-QC-97	COORD 11-10 22:31 lineage batch
-s81	dsdv_gunit_l1f_bf	CORE-ROWS-1115	COORD 11-10 22:31 | KIT-OPS-2 2026-11-13 18:2x COORD (EXPERT-REVIEW-4): dead lane DIE-S81-85 -> DIE-S81-90 | CORE-ROWS-1115 11-15 COORD order: g3f built by CORE-GUNIT-1115, late hold ECO re-run (margin 1 and 2) owned here; DIE-S81-90 is dead
-s81	s81p_slice_station__t51_ot_s81_station_t51_native_w	DIE-S81-90	COORD 11-10 22:31 | KIT-OPS-2 2026-11-13 18:2x COORD (EXPERT-REVIEW-4): dead lane DIE-S81-85 -> DIE-S81-90
-s81	dsdv_bksel_q	DIE-S81-90	COORD 11-10 23:2x | KIT-OPS-2 2026-11-13 18:2x COORD (EXPERT-REVIEW-4): dead lane DIE-S81-85 -> DIE-S81-90
+s81	dsdv_gunit_l4r	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 re-own (S81-INT-R3-SETTLE): C-CORE-NO-WAVE-ROW
+s81	dsdv_svc_sx_hrow	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 re-own (S81-INT-R3-SETTLE): C-CORE-NO-WAVE-ROW
+s81	dsfd_node_NNfd	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 re-own (S81-INT-R3-SETTLE): C-CORE-NO-WAVE-ROW
+s81	dsfd_su_t_rxsb	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 re-own (S81-INT-R3-SETTLE): C-CORE-NO-WAVE-ROW
+s81	s81sl_leaf__t45	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 re-own (S81-INT-R3-SETTLE): HELD-C8S-STREAM no owner
+s81	svc_hi_dsdv_svc_pvso_entry__t1_rs	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 re-own (S81-INT-R3-SETTLE): C-PLAN-PHYS-INST-STALE / no kit-wave row
+s81	svc_hi_dsdv_svc_pvso_entry__t2_rs	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 re-own (S81-INT-R3-SETTLE): C-PLAN-PHYS-INST-STALE / no kit-wave row
+s81	svc_hi_dsdv_svc_rs__t1_rs	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 re-own (S81-INT-R3-SETTLE): C-PLAN-PHYS-INST-STALE / no kit-wave row
+s81	svc_hi_dsdv_svc_rs__t2_att	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 re-own (S81-INT-R3-SETTLE): C-PLAN-PHYS-INST-STALE / no kit-wave row
+s81	svc_hi_dsdv_svc_rs__t4_att	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 re-own (S81-INT-R3-SETTLE): no kit-wave row
+s81	slice_station__t26	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 re-own (S81-INT-R3-SETTLE): GEOM-STUCK dead S81-REACH
+s81	slice_station__t17	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 re-own (S81-INT-R3-SETTLE): GEOM-STUCK dead S81-REACH
+s81	slice_station__t29	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 re-own (S81-INT-R3-SETTLE): RETRY-KEY-LAUNCH (0247 3.16)
+s81	dsdv_gunit_l1f_bf	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 3.8/3.9/3.16 re-own (S81-INT-R3-SETTLE): dead owner CORE-ROWS-1115 -> S81-INT-R3 | was: COORD 11-10 22:31 | KIT-OPS-2 2026-11-13 18:2x COORD (EXPERT-REVIEW-4): dead lane DIE-S81-85 -> DIE-S81-90 | CORE-ROWS-1115 11-15 COORD order: g3f built by CORE-GUNIT-1115, late hold ECO re-run (margin 1 and 2) owned here; DIE-S81-90 is dead
+s81	s81p_slice_station__t51_ot_s81_station_t51_native_w	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 3.8/3.9/3.16 re-own (S81-INT-R3-SETTLE): dead owner DIE-S81-90 -> S81-INT-R3 | was: COORD 11-10 22:31 | KIT-OPS-2 2026-11-13 18:2x COORD (EXPERT-REVIEW-4): dead lane DIE-S81-85 -> DIE-S81-90
+s81	dsdv_bksel_q	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 3.8/3.9/3.16 re-own (S81-INT-R3-SETTLE): dead owner DIE-S81-90 -> S81-INT-R3 | was: COORD 11-10 23:2x | KIT-OPS-2 2026-11-13 18:2x COORD (EXPERT-REVIEW-4): dead lane DIE-S81-85 -> DIE-S81-90
 hbm	PHY_NC	DIE-HBM-98	COORD 11-10 23:2x
 hbm	PHY_NE	DIE-HBM-98	COORD 11-10 23:2x
 hbm	PHY_NW	DIE-HBM-98	COORD 11-10 23:2x
 hbm	q_mcb	DIE-HBM-98	COORD 11-10 23:2x
-s81	iqf__t1	FAIL-S81-1	COORD 11-13 (EXPERT-REVIEW-5) re-owned dead DIE-S81-90/KIT-WAVE-1
-s81	dsdv_slice_lepw_mus_LP__t2	FAIL-S81-1	COORD 11-13 (EXPERT-REVIEW-5) re-owned dead DIE-S81-90/KIT-WAVE-1
-s81	dsdv_slice_lepw_mu_LP__t2	FAIL-S81-1	COORD 11-13 (EXPERT-REVIEW-5) re-owned dead DIE-S81-90/KIT-WAVE-1
-s81	dsdv_slice_lepe_nh_mus_LP__t1	FAIL-S81-1	COORD 11-13 (EXPERT-REVIEW-5) re-owned dead DIE-S81-90/KIT-WAVE-1
-s81	dsdv_slice_lepe_mu_LP__t2	FAIL-S81-1	COORD 11-13 (EXPERT-REVIEW-5) re-owned dead DIE-S81-90/KIT-WAVE-1
-s81	dsdv_slice_lepw_mu_C__t1	FAIL-S81-1	COORD 11-13 (EXPERT-REVIEW-5) re-owned dead DIE-S81-90/KIT-WAVE-1
-s81	svc_hi_dsdv_svc_*	OPUS-FIX-S81-SVC-R9	COORD 11-22 OWNERS-SWEEP: explicit svc prefix rows (catch-all svc_* not picked up by generator)
-s81	svc_lo_dsdv_svc_*	OPUS-FIX-S81-SVC-R9	COORD 11-22 OWNERS-SWEEP: explicit svc prefix rows (catch-all svc_* not picked up by generator)
-s81	svc_hi_dsdv_svc_rs__t1	OPUS-FIX-S81-SVC-R9	COORD 11-21 21:50 ownership sweep: svc family owner adopts all svc rows (was dead FAIL-S81-1)
-s81	svc_hi_dsdv_svc_rs__t3	OPUS-FIX-S81-SVC-R9	COORD 11-21 21:50 ownership sweep: svc family owner adopts all svc rows (was dead FAIL-S81-1)
-s81	svc_lo_dsdv_svc_rs__t1	OPUS-FIX-S81-SVC-R9	COORD 11-21 21:50 ownership sweep: svc family owner adopts all svc rows (was dead FAIL-S81-1)
-s81	svc_lo_dsdv_svc_rs__t3	OPUS-FIX-S81-SVC-R9	COORD 11-21 21:50 ownership sweep: svc family owner adopts all svc rows (was dead FAIL-S81-1)
-s81	svc_lo_dsdv_svc_rs__t4	OPUS-FIX-S81-SVC-R9	COORD 11-21 21:50 ownership sweep: svc family owner adopts all svc rows (was dead FAIL-S81-1)
-s81	svc_lo_dsdv_svc_rs__t5	OPUS-FIX-S81-SVC-R9	COORD 11-21 21:50 ownership sweep: svc family owner adopts all svc rows (was dead FAIL-S81-1)
-s81	svc_lo_dsdv_svc_rs__t6	OPUS-FIX-S81-SVC-R9	COORD 11-21 21:50 ownership sweep: svc family owner adopts all svc rows (was dead FAIL-S81-1)
-s81	svc_lo_dsdv_svc_rs__t7	OPUS-FIX-S81-SVC-R9	COORD 11-21 21:50 ownership sweep: svc family owner adopts all svc rows (was dead FAIL-S81-1)
-s81	svc_lo_dsdv_svc_rs_w__t1	OPUS-FIX-S81-SVC-R9	COORD 11-21 21:50 ownership sweep: svc family owner adopts all svc rows (was dead FAIL-S81-1)
-s81	svc_*	OPUS-FIX-S81-SVC-R9	COORD 11-21 21:50 ownership sweep: all svc rows (hi/lo/rs_w/pvso_entry/split pieces)
+s81	iqf__t1	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 3.8/3.9/3.16 re-own (S81-INT-R3-SETTLE): dead owner FAIL-S81-1 -> S81-INT-R3 | was: COORD 11-13 (EXPERT-REVIEW-5) re-owned dead DIE-S81-90/KIT-WAVE-1
+s81	dsdv_slice_lepw_mus_LP__t2	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 3.8/3.9/3.16 re-own (S81-INT-R3-SETTLE): dead owner FAIL-S81-1 -> S81-INT-R3 | was: COORD 11-13 (EXPERT-REVIEW-5) re-owned dead DIE-S81-90/KIT-WAVE-1
+s81	dsdv_slice_lepw_mu_LP__t2	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 3.8/3.9/3.16 re-own (S81-INT-R3-SETTLE): dead owner FAIL-S81-1 -> S81-INT-R3 | was: COORD 11-13 (EXPERT-REVIEW-5) re-owned dead DIE-S81-90/KIT-WAVE-1
+s81	dsdv_slice_lepe_nh_mus_LP__t1	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 3.8/3.9/3.16 re-own (S81-INT-R3-SETTLE): dead owner FAIL-S81-1 -> S81-INT-R3 | was: COORD 11-13 (EXPERT-REVIEW-5) re-owned dead DIE-S81-90/KIT-WAVE-1
+s81	dsdv_slice_lepe_mu_LP__t2	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 3.8/3.9/3.16 re-own (S81-INT-R3-SETTLE): dead owner FAIL-S81-1 -> S81-INT-R3 | was: COORD 11-13 (EXPERT-REVIEW-5) re-owned dead DIE-S81-90/KIT-WAVE-1
+s81	dsdv_slice_lepw_mu_C__t1	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 3.8/3.9/3.16 re-own (S81-INT-R3-SETTLE): dead owner FAIL-S81-1 -> S81-INT-R3 | was: COORD 11-13 (EXPERT-REVIEW-5) re-owned dead DIE-S81-90/KIT-WAVE-1
+s81	svc_hi_dsdv_svc_*	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 3.8/3.9/3.16 re-own (S81-INT-R3-SETTLE): dead owner OPUS-FIX-S81-SVC-R9 -> S81-INT-R3 | was: COORD 11-22 OWNERS-SWEEP: explicit svc prefix rows (catch-all svc_* not picked up by generator)
+s81	svc_lo_dsdv_svc_*	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 3.8/3.9/3.16 re-own (S81-INT-R3-SETTLE): dead owner OPUS-FIX-S81-SVC-R9 -> S81-INT-R3 | was: COORD 11-22 OWNERS-SWEEP: explicit svc prefix rows (catch-all svc_* not picked up by generator)
+s81	svc_hi_dsdv_svc_rs__t1	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 3.8/3.9/3.16 re-own (S81-INT-R3-SETTLE): dead owner OPUS-FIX-S81-SVC-R9 -> S81-INT-R3 | was: COORD 11-21 21:50 ownership sweep: svc family owner adopts all svc rows (was dead FAIL-S81-1)
+s81	svc_hi_dsdv_svc_rs__t3	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 3.8/3.9/3.16 re-own (S81-INT-R3-SETTLE): dead owner OPUS-FIX-S81-SVC-R9 -> S81-INT-R3 | was: COORD 11-21 21:50 ownership sweep: svc family owner adopts all svc rows (was dead FAIL-S81-1)
+s81	svc_lo_dsdv_svc_rs__t1	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 3.8/3.9/3.16 re-own (S81-INT-R3-SETTLE): dead owner OPUS-FIX-S81-SVC-R9 -> S81-INT-R3 | was: COORD 11-21 21:50 ownership sweep: svc family owner adopts all svc rows (was dead FAIL-S81-1)
+s81	svc_lo_dsdv_svc_rs__t3	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 3.8/3.9/3.16 re-own (S81-INT-R3-SETTLE): dead owner OPUS-FIX-S81-SVC-R9 -> S81-INT-R3 | was: COORD 11-21 21:50 ownership sweep: svc family owner adopts all svc rows (was dead FAIL-S81-1)
+s81	svc_lo_dsdv_svc_rs__t4	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 3.8/3.9/3.16 re-own (S81-INT-R3-SETTLE): dead owner OPUS-FIX-S81-SVC-R9 -> S81-INT-R3 | was: COORD 11-21 21:50 ownership sweep: svc family owner adopts all svc rows (was dead FAIL-S81-1)
+s81	svc_lo_dsdv_svc_rs__t5	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 3.8/3.9/3.16 re-own (S81-INT-R3-SETTLE): dead owner OPUS-FIX-S81-SVC-R9 -> S81-INT-R3 | was: COORD 11-21 21:50 ownership sweep: svc family owner adopts all svc rows (was dead FAIL-S81-1)
+s81	svc_lo_dsdv_svc_rs__t6	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 3.8/3.9/3.16 re-own (S81-INT-R3-SETTLE): dead owner OPUS-FIX-S81-SVC-R9 -> S81-INT-R3 | was: COORD 11-21 21:50 ownership sweep: svc family owner adopts all svc rows (was dead FAIL-S81-1)
+s81	svc_lo_dsdv_svc_rs__t7	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 3.8/3.9/3.16 re-own (S81-INT-R3-SETTLE): dead owner OPUS-FIX-S81-SVC-R9 -> S81-INT-R3 | was: COORD 11-21 21:50 ownership sweep: svc family owner adopts all svc rows (was dead FAIL-S81-1)
+s81	svc_lo_dsdv_svc_rs_w__t1	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 3.8/3.9/3.16 re-own (S81-INT-R3-SETTLE): dead owner OPUS-FIX-S81-SVC-R9 -> S81-INT-R3 | was: COORD 11-21 21:50 ownership sweep: svc family owner adopts all svc rows (was dead FAIL-S81-1)
+s81	svc_*	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 3.8/3.9/3.16 re-own (S81-INT-R3-SETTLE): dead owner OPUS-FIX-S81-SVC-R9 -> S81-INT-R3 | was: COORD 11-21 21:50 ownership sweep: all svc rows (hi/lo/rs_w/pvso_entry/split pieces)
 qwen_compute	sle_st_b_v1__pv0e7b1dcc	QC-STALE-GEOM	COORD 11-16 20:xx QC-STALE-GEOM brief (re-owned: no live owner, 38-41 h stale; class in post)
 qwen_compute	sle_hc0__cl929603c0__cl4baa7c9c	QC-STALE-GEOM	COORD 11-16 20:xx QC-STALE-GEOM brief (re-owned: no live owner, 38-41 h stale; class in post)
 qwen_compute	sle_st_b_v2__cl14c98df5__pv41c959f3	QC-STALE-GEOM	COORD 11-16 20:xx QC-STALE-GEOM brief (re-owned: no live owner, 38-41 h stale; class in post)
@@ -38,44 +51,44 @@ qwen_compute	sle_st_b_v2__cl14c98df5__pvcd986c42	QC-STALE-GEOM	COORD 11-16 20:xx
 qwen_compute	slw_sc_v1__cl64543eaf__cl4590432d	QC-STALE-GEOM	COORD 11-16 20:xx QC-STALE-GEOM brief (re-owned: no live owner, 38-41 h stale; class in post)
 qwen_compute	slw_sc_v1__cl64543eaf__cl5e017c6f	QC-STALE-GEOM	COORD 11-16 20:xx QC-STALE-GEOM brief (re-owned: no live owner, 38-41 h stale; class in post)
 qwen_compute	slw_fe_v1__clfe325744__cl08d14f0d	QC-STALE-GEOM	COORD 11-16 20:xx QC-STALE-GEOM brief (re-owned: no live owner, 38-41 h stale; class in post)
-s81	gunit__t1	S81-ALLFIX-INT	COORD 11-27 precise active 9a46 private source owner; pair Seqhost writer separate, no obsolete KIT-WAVE launch.
+s81	gunit__t1	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 3.8/3.9/3.16 re-own (S81-INT-R3-SETTLE): dead owner S81-ALLFIX-INT -> S81-INT-R3 | was: COORD 11-27 precise active 9a46 private source owner; pair Seqhost writer separate, no obsolete KIT-WAVE launch.
 qwen_kvsys	kv3_pc__cl254f2e73	KV-PLAN-R6	COORD 11-21 KV-WAITBIND-R1: rebind on D27d3 (plan 48b92c30c8f6, sealed 19:42, apply ETA ~21:30); kit_wave hold lifts at apply (KV-PLAN-R6 after-apply list); not D28
 qwen_kvsys	kv3_hroot	FAM-KV-HROOT-R1	COORD 11-21 KV-WAITBIND-R1: FAM-KV-HROOT-R1 chain (D27d3+variant A relay rows plan 30004fa0b2df) bind running epyc8 unit oth-ubuntu-3836537-1795316483; then private-spec kit
 qwen_compute	cbn_q11__cl49ae4555	FAM-QC-CB-R4	COORD 11-21 20:50 (OWNERS-SWEEP)
 qwen_compute	cbn_q11__cl5cc92dfe	FAM-QC-CB-R4	COORD 11-21 20:50 (OWNERS-SWEEP)
 qwen_compute	cbf_q01	FAM-QC-CB-R4	COORD 11-21 20:50 (DEAD-OWNER FABLE-FIX-QC-CBGLUE)
-s81	eng__t1	FAM-S81-COL-R6	COORD 11-21 20:5x: J6 row cancelled-superseded; eng__t1 is on J7 (a6771d121e95), launches after apply
-s81	gunit__t1	FAM-S81-COL-R6	COORD 11-21 20:5x: dead owner TAP-GRID-R4; held J6 prelint row, on J7, launches after apply
+s81	eng__t1	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 3.8/3.9/3.16 re-own (S81-INT-R3-SETTLE): dead owner FAM-S81-COL-R6 -> S81-INT-R3 | was: COORD 11-21 20:5x: J6 row cancelled-superseded; eng__t1 is on J7 (a6771d121e95), launches after apply
+s81	gunit__t1	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 3.8/3.9/3.16 re-own (S81-INT-R3-SETTLE): dead owner FAM-S81-COL-R6 -> S81-INT-R3 | was: COORD 11-21 20:5x: dead owner TAP-GRID-R4; held J6 prelint row, on J7, launches after apply
 qwen_compute	slw_stm_v2__cl9beb65e6	QC-RELAUNCH-R1	COORD 11-21 20:5x: DEAD-OWNER QC-SLE-R5; V2 kit placed, ISSUES-ACCEPT verdict posted, route
 qwen_compute	cbx_q10__cl89936551_h	FAM-QC-CB-R4	COORD 11-21 21:50 (ownership sweep)
 qwen_compute	cbf_q00_s2	FAM-QC-CB-R4	COORD 11-21 21:50 (ownership sweep)
 qwen_compute	cbn_q01*	FAM-QC-CB-R4	COORD 11-21 21:50 (ownership sweep)
 qwen_compute	sle_hc2__cl9c4c4509__clf60c5152__pv*	FAM-QC-HCST-R3	COORD 11-21 21:50 (ownership sweep): both signed, count pending, no rebuild
 qwen_compute	slw_hc3__*	FAM-QC-HCST-R3	COORD 11-21 21:50 (ownership sweep): all 4 pv signed
-s81	dsdv_slice_iq_C__*	FAM-S81-DSDV-R1	COORD 11-21 23:xx: family owner of the unowned dsdv slice types; held until J8 (11-23 04:15); J8 rows tools_min_sha 20a713e74d (LEPE-4 shared xg/xf form)
-s81	dsdv_slice_lepw_mu_C__*	FAM-S81-DSDV-R1	COORD 11-21 23:xx: family owner of the unowned dsdv slice types; held until J8 (11-23 04:15); J8 rows tools_min_sha 20a713e74d (LEPE-4 shared xg/xf form)
-s81	dsdv_slice_lepw_mus_C__*	FAM-S81-DSDV-R1	COORD 11-21 23:xx: family owner of the unowned dsdv slice types; held until J8 (11-23 04:15); J8 rows tools_min_sha 20a713e74d (LEPE-4 shared xg/xf form)
-s81	dsdv_slice_lepw_mu_LP__*	FAM-S81-DSDV-R1	COORD 11-21 23:xx: family owner of the unowned dsdv slice types; held until J8 (11-23 04:15); J8 rows tools_min_sha 20a713e74d (LEPE-4 shared xg/xf form)
-s81	dsdv_slice_lepw_mus_LP__*	FAM-S81-DSDV-R1	COORD 11-21 23:xx: family owner of the unowned dsdv slice types; held until J8 (11-23 04:15); J8 rows tools_min_sha 20a713e74d (LEPE-4 shared xg/xf form)
+s81	dsdv_slice_iq_C__*	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 3.8/3.9/3.16 re-own (S81-INT-R3-SETTLE): dead owner FAM-S81-DSDV-R1 -> S81-INT-R3 | was: COORD 11-21 23:xx: family owner of the unowned dsdv slice types; held until J8 (11-23 04:15); J8 rows tools_min_sha 20a713e74d (LEPE-4 shared xg/xf form)
+s81	dsdv_slice_lepw_mu_C__*	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 3.8/3.9/3.16 re-own (S81-INT-R3-SETTLE): dead owner FAM-S81-DSDV-R1 -> S81-INT-R3 | was: COORD 11-21 23:xx: family owner of the unowned dsdv slice types; held until J8 (11-23 04:15); J8 rows tools_min_sha 20a713e74d (LEPE-4 shared xg/xf form)
+s81	dsdv_slice_lepw_mus_C__*	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 3.8/3.9/3.16 re-own (S81-INT-R3-SETTLE): dead owner FAM-S81-DSDV-R1 -> S81-INT-R3 | was: COORD 11-21 23:xx: family owner of the unowned dsdv slice types; held until J8 (11-23 04:15); J8 rows tools_min_sha 20a713e74d (LEPE-4 shared xg/xf form)
+s81	dsdv_slice_lepw_mu_LP__*	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 3.8/3.9/3.16 re-own (S81-INT-R3-SETTLE): dead owner FAM-S81-DSDV-R1 -> S81-INT-R3 | was: COORD 11-21 23:xx: family owner of the unowned dsdv slice types; held until J8 (11-23 04:15); J8 rows tools_min_sha 20a713e74d (LEPE-4 shared xg/xf form)
+s81	dsdv_slice_lepw_mus_LP__*	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 3.8/3.9/3.16 re-own (S81-INT-R3-SETTLE): dead owner FAM-S81-DSDV-R1 -> S81-INT-R3 | was: COORD 11-21 23:xx: family owner of the unowned dsdv slice types; held until J8 (11-23 04:15); J8 rows tools_min_sha 20a713e74d (LEPE-4 shared xg/xf form)
 qwen_compute	cbx_q10__*	FAM-QC-CB-R4	COORD 11-21 23:xx (OWNERS-SWEEP; was dead GEOM-UNHOLD-2200)
-s81	s81sl_kv_leaf__*	OPUS-FIX-S81-LEAF-R10	COORD 11-21 23:5x OWNERS-SWEEP: kv_leaf t3/t4 (plan c leaf re-grid, J8 rows) + t2 split (J9); successor of FABLE-FIX-S81-LEAF-R9; exact t1/t5 rows (FAM-S81-MISC-R4) above win
-s81	ot_s81sl_kv_leaf__*	OPUS-FIX-S81-LEAF-R10	COORD 11-21 23:5x OWNERS-SWEEP: same prefix, ot_ name form
-s81	dsdv_slice_lepe_mu_C__t1	FAM-S81-SLICE-R6	COORD 11-21 21:50 ownership sweep: unowned/stale -> SLICE-R6; relaunch on J7 after 04:14 apply if signable there, else J8 rows
-s81	bk_sel__*	S81-BKSEL-R7	COORD 11-22 OWNERS-ROUTE-FIX: sweep flagged DEAD-OWNER/STALE; routed to live family/fix lane
-s81	serdes__*	FAM-S81-SERDES-R7	COORD 11-22 OWNERS-ROUTE-FIX: sweep flagged DEAD-OWNER/STALE; routed to live family/fix lane
-s81	slice_station__*	FAM-S81-SLICE-R6	COORD 11-22 OWNERS-ROUTE-FIX: sweep flagged DEAD-OWNER/STALE; routed to live family/fix lane
-s81	dsdv_slice_c1x_C*	FAM-S81-SLICE-R6	COORD 11-22 OWNERS-ROUTE-FIX: sweep flagged DEAD-OWNER/STALE; routed to live family/fix lane
-s81	dsdv_slice_c3x_C*	FAM-S81-SLICE-R6	COORD 11-22 OWNERS-ROUTE-FIX: sweep flagged DEAD-OWNER/STALE; routed to live family/fix lane
-s81	col_h9_r0_*	FAM-S81-COL-H9R0-R4	COORD 11-22 OWNERS-ROUTE-FIX: sweep flagged DEAD-OWNER/STALE; routed to live family/fix lane
-s81	col_h10_*	FAM-S81-COL-H10-R4	COORD 11-22 OWNERS-ROUTE-FIX: sweep flagged DEAD-OWNER/STALE; routed to live family/fix lane
-s81	col_h9_r1*	OPUS-FIX-S81-COLROM-R6	COORD 11-22 OWNERS-ROUTE-FIX: sweep flagged DEAD-OWNER/STALE; routed to live family/fix lane
-s81	col_h9_r2*	OPUS-FIX-S81-COLROM-R6	COORD 11-22 OWNERS-ROUTE-FIX: sweep flagged DEAD-OWNER/STALE; routed to live family/fix lane
-s81	ot_s81sl_leaf__*	OPUS-FIX-S81-LEAF-R10	COORD 11-22 OWNERS-ROUTE-FIX: sweep flagged DEAD-OWNER/STALE; routed to live family/fix lane
-s81	ot_s81sl_kv_leaf__t3	OPUS-FIX-S81-LEAF-R10	COORD 11-22 OWNERS-ROUTE-FIX: sweep flagged DEAD-OWNER/STALE; routed to live family/fix lane
-s81	ot_s81sl_kv_leaf__t4	OPUS-FIX-S81-LEAF-R10	COORD 11-22 OWNERS-ROUTE-FIX: sweep flagged DEAD-OWNER/STALE; routed to live family/fix lane
-s81	ot_s81sl_kv_leaf__t2	OPUS-FIX-S81-LEAF-R10	COORD 11-22 OWNERS-ROUTE-FIX: sweep flagged DEAD-OWNER/STALE; routed to live family/fix lane
-s81	ot_s81sl_kv_leaf__t1	FAM-S81-MISC-R4	COORD 11-22 OWNERS-ROUTE-FIX: sweep flagged DEAD-OWNER/STALE; routed to live family/fix lane
-s81	ot_s81sl_kv_leaf__t5	FAM-S81-MISC-R4	COORD 11-22 OWNERS-ROUTE-FIX: sweep flagged DEAD-OWNER/STALE; routed to live family/fix lane
+s81	s81sl_kv_leaf__*	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 3.8/3.9/3.16 re-own (S81-INT-R3-SETTLE): dead owner OPUS-FIX-S81-LEAF-R10 -> S81-INT-R3 | was: COORD 11-21 23:5x OWNERS-SWEEP: kv_leaf t3/t4 (plan c leaf re-grid, J8 rows) + t2 split (J9); successor of FABLE-FIX-S81-LEAF-R9; exact t1/t5 rows (FAM-S81-MISC-R4) above win
+s81	ot_s81sl_kv_leaf__*	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 3.8/3.9/3.16 re-own (S81-INT-R3-SETTLE): dead owner OPUS-FIX-S81-LEAF-R10 -> S81-INT-R3 | was: COORD 11-21 23:5x OWNERS-SWEEP: same prefix, ot_ name form
+s81	dsdv_slice_lepe_mu_C__t1	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 3.8/3.9/3.16 re-own (S81-INT-R3-SETTLE): dead owner FAM-S81-SLICE-R6 -> S81-INT-R3 | was: COORD 11-21 21:50 ownership sweep: unowned/stale -> SLICE-R6; relaunch on J7 after 04:14 apply if signable there, else J8 rows
+s81	bk_sel__*	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 3.8/3.9/3.16 re-own (S81-INT-R3-SETTLE): dead owner S81-BKSEL-R7 -> S81-INT-R3 | was: COORD 11-22 OWNERS-ROUTE-FIX: sweep flagged DEAD-OWNER/STALE; routed to live family/fix lane
+s81	serdes__*	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 3.8/3.9/3.16 re-own (S81-INT-R3-SETTLE): dead owner FAM-S81-SERDES-R7 -> S81-INT-R3 | was: COORD 11-22 OWNERS-ROUTE-FIX: sweep flagged DEAD-OWNER/STALE; routed to live family/fix lane
+s81	slice_station__*	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 3.8/3.9/3.16 re-own (S81-INT-R3-SETTLE): dead owner FAM-S81-SLICE-R6 -> S81-INT-R3 | was: COORD 11-22 OWNERS-ROUTE-FIX: sweep flagged DEAD-OWNER/STALE; routed to live family/fix lane
+s81	dsdv_slice_c1x_C*	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 3.8/3.9/3.16 re-own (S81-INT-R3-SETTLE): dead owner FAM-S81-SLICE-R6 -> S81-INT-R3 | was: COORD 11-22 OWNERS-ROUTE-FIX: sweep flagged DEAD-OWNER/STALE; routed to live family/fix lane
+s81	dsdv_slice_c3x_C*	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 3.8/3.9/3.16 re-own (S81-INT-R3-SETTLE): dead owner FAM-S81-SLICE-R6 -> S81-INT-R3 | was: COORD 11-22 OWNERS-ROUTE-FIX: sweep flagged DEAD-OWNER/STALE; routed to live family/fix lane
+s81	col_h9_r0_*	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 3.8/3.9/3.16 re-own (S81-INT-R3-SETTLE): dead owner FAM-S81-COL-H9R0-R4 -> S81-INT-R3 | was: COORD 11-22 OWNERS-ROUTE-FIX: sweep flagged DEAD-OWNER/STALE; routed to live family/fix lane
+s81	col_h10_*	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 3.8/3.9/3.16 re-own (S81-INT-R3-SETTLE): dead owner FAM-S81-COL-H10-R4 -> S81-INT-R3 | was: COORD 11-22 OWNERS-ROUTE-FIX: sweep flagged DEAD-OWNER/STALE; routed to live family/fix lane
+s81	col_h9_r1*	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 3.8/3.9/3.16 re-own (S81-INT-R3-SETTLE): dead owner OPUS-FIX-S81-COLROM-R6 -> S81-INT-R3 | was: COORD 11-22 OWNERS-ROUTE-FIX: sweep flagged DEAD-OWNER/STALE; routed to live family/fix lane
+s81	col_h9_r2*	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 3.8/3.9/3.16 re-own (S81-INT-R3-SETTLE): dead owner OPUS-FIX-S81-COLROM-R6 -> S81-INT-R3 | was: COORD 11-22 OWNERS-ROUTE-FIX: sweep flagged DEAD-OWNER/STALE; routed to live family/fix lane
+s81	ot_s81sl_leaf__*	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 3.8/3.9/3.16 re-own (S81-INT-R3-SETTLE): dead owner OPUS-FIX-S81-LEAF-R10 -> S81-INT-R3 | was: COORD 11-22 OWNERS-ROUTE-FIX: sweep flagged DEAD-OWNER/STALE; routed to live family/fix lane
+s81	ot_s81sl_kv_leaf__t3	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 3.8/3.9/3.16 re-own (S81-INT-R3-SETTLE): dead owner OPUS-FIX-S81-LEAF-R10 -> S81-INT-R3 | was: COORD 11-22 OWNERS-ROUTE-FIX: sweep flagged DEAD-OWNER/STALE; routed to live family/fix lane
+s81	ot_s81sl_kv_leaf__t4	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 3.8/3.9/3.16 re-own (S81-INT-R3-SETTLE): dead owner OPUS-FIX-S81-LEAF-R10 -> S81-INT-R3 | was: COORD 11-22 OWNERS-ROUTE-FIX: sweep flagged DEAD-OWNER/STALE; routed to live family/fix lane
+s81	ot_s81sl_kv_leaf__t2	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 3.8/3.9/3.16 re-own (S81-INT-R3-SETTLE): dead owner OPUS-FIX-S81-LEAF-R10 -> S81-INT-R3 | was: COORD 11-22 OWNERS-ROUTE-FIX: sweep flagged DEAD-OWNER/STALE; routed to live family/fix lane
+s81	ot_s81sl_kv_leaf__t1	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 3.8/3.9/3.16 re-own (S81-INT-R3-SETTLE): dead owner FAM-S81-MISC-R4 -> S81-INT-R3 | was: COORD 11-22 OWNERS-ROUTE-FIX: sweep flagged DEAD-OWNER/STALE; routed to live family/fix lane
+s81	ot_s81sl_kv_leaf__t5	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 3.8/3.9/3.16 re-own (S81-INT-R3-SETTLE): dead owner FAM-S81-MISC-R4 -> S81-INT-R3 | was: COORD 11-22 OWNERS-ROUTE-FIX: sweep flagged DEAD-OWNER/STALE; routed to live family/fix lane
 qwen_kvsys	kv3_hg*	OPUS-FIX-KV-HGI-R6	COORD 11-22 OWNERS-ROUTE-FIX: sweep flagged DEAD-OWNER/STALE; routed to live family/fix lane
 qwen_kvsys	kv3_hub_Eo	OPUS-FIX-KV-HUB-R6	COORD 11-22 OWNERS-ROUTE-FIX: sweep flagged DEAD-OWNER/STALE; routed to live family/fix lane
 qwen_kvsys	kv3_hub_Wo	OPUS-FIX-KV-HUB-R6	COORD 11-22 OWNERS-ROUTE-FIX: sweep flagged DEAD-OWNER/STALE; routed to live family/fix lane
@@ -94,25 +107,25 @@ qwen_compute	slw_fe_v2__clf110fab2	FAM-QC-FEFW-R3	COORD 11-22 orphan: R4A4 geom 
 qwen_compute	slw_st_a_v2__cl9f076a5c	FAM-QC-SLWSLE-R1	COORD 11-22 02:4x: sweep FAILED-NO-RELAUNCH was an earlier place PLAN fail (01:06); V2 attempt b490ddfd3c751 is already ENQUEUED at geom on epyc10 (no relaunch needed, kit untouched); STRAP-R2/R13 rows for st_a stay with them
 qwen_kvsys	kv3_pc__cl254f2e73	FAM-KV-IOPC-R4	COORD 11-22 03:xx: PLACE-SETUP-STOP x2 = pc_v3 input-bus distance class (not a flow error); held in kit_wave owner=FAM-KV-IOPC-R4 eta=2026-11-23 12:00; pcreg rows carry it into D29
 qwen_kvsys	kv3_pc__cl5a95b461	FAM-KV-IOPC-R4	COORD 11-22 03:xx: same class as cl254f2e73; held, pcreg D29
-s81	dsdv_slice_kv512_C__t1	FAM-S81-SLICE-R6	COORD owners-sweep 04:1x: sealed J7 kit 1122035445 (unit oth-ubuntu-379079), J8 rows in plan_j8_slice_v9
+s81	dsdv_slice_kv512_C__t1	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 3.8/3.9/3.16 re-own (S81-INT-R3-SETTLE): dead owner FAM-S81-SLICE-R6 -> S81-INT-R3 | was: COORD owners-sweep 04:1x: sealed J7 kit 1122035445 (unit oth-ubuntu-379079), J8 rows in plan_j8_slice_v9
 qwen_compute	cbf_q01_s2	FAM-QC-CB-R4	COORD Codex takeover 11-22 10:56; typed reset, ring, and latch source candidate passed strict; private changed geometry
 qwen_compute	cbf_q11	FAM-QC-CB-R4	COORD Codex takeover 11-22 10:56; rev5 private placement proves remaining bc_i22/i32 local reach; changed-form owner
-s81	dsdv_slice_lepe_nh_mus_C__t1	FAM-S81-SLICE-R6	COORD 01:xx sweep: slice C type in J9 row 1b SLICEC-XGARRAY-1 (plan_f65f_xga1 9e1b6b0a563f, 10 cols x 77.8-1347 um); VIS-COVERAGE held (LOOK-BEFORE-LAUNCH)
-s81	dsdv_slice_iq_C__t1	FAM-S81-SLICE-R6	OWNERS-SWEEP a6ef39fb757: current-plan row J9 1b (8d45ed26eb63, 16 C types) + J9 rc31 reset relay row (iq_C u_rrl->xg.u_r recovery -6998); relaunch on J9 bind
+s81	dsdv_slice_lepe_nh_mus_C__t1	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 3.8/3.9/3.16 re-own (S81-INT-R3-SETTLE): dead owner FAM-S81-SLICE-R6 -> S81-INT-R3 | was: COORD 01:xx sweep: slice C type in J9 row 1b SLICEC-XGARRAY-1 (plan_f65f_xga1 9e1b6b0a563f, 10 cols x 77.8-1347 um); VIS-COVERAGE held (LOOK-BEFORE-LAUNCH)
+s81	dsdv_slice_iq_C__t1	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 3.8/3.9/3.16 re-own (S81-INT-R3-SETTLE): dead owner FAM-S81-SLICE-R6 -> S81-INT-R3 | was: OWNERS-SWEEP a6ef39fb757: current-plan row J9 1b (8d45ed26eb63, 16 C types) + J9 rc31 reset relay row (iq_C u_rrl->xg.u_r recovery -6998); relaunch on J9 bind
 qwen_compute	sle_su_l0__cl086d85ba	QC-ALLFIX	COORD 11-24 09:4x: V4 wave row fails gen ContractError (core taps budget_owner SIGNED pin-register mean, but view qfd_qc_su_lane_w_l0 has no signoff.json/clock_contract.json); C1j 7fbc73d3f7cf moves the taps to parent_budget estimates, launch from C1j after its bind
 qwen_compute	slw_su_l0__cl76fb247e	QC-ALLFIX	COORD 11-24 09:4x: V4 wave row fails gen ContractError (core taps budget_owner SIGNED pin-register mean, but view qfd_qc_su_lane_w_l0 has no signoff.json/clock_contract.json); C1j 7fbc73d3f7cf moves the taps to parent_budget estimates, launch from C1j after its bind
 qwen_compute	slw_su_l0__cl1e5219ea	QC-ALLFIX	COORD 11-24 09:4x: V4 wave row fails gen ContractError (core taps budget_owner SIGNED pin-register mean, but view qfd_qc_su_lane_w_l0 has no signoff.json/clock_contract.json); C1j 7fbc73d3f7cf moves the taps to parent_budget estimates, launch from C1j after its bind
 qwen_kvsys	kv3_hub_C	KV-ALLFIX	COORD 11-24 13:5x OWNERSHIP SWEEP: KIT-WAVE(auto) only; KV-OWN-HUB-R2 busy with PINS; KV-ALLFIX owns the A5t5 wave row to sign-off
 qwen_kvsys	kv3_pve	KV-ALLFIX	COORD 11-24 13:5x OWNERSHIP SWEEP: KIT-WAVE(auto) only; KV-OWN-PV-R2 busy with PVLEGS; KV-ALLFIX owns the A5t5 wave row to sign-off
 qwen_kvsys	kv3_pv_pair	KV-ALLFIX	COORD 11-24 13:5x: hard core, counted signed (pvview_1103/views/kv3_pv_pair signoff, counter signed_cores); stale failed core row, no relaunch, no row needed
-s81	dsfd_node_LLd	S81-INT-R2	COORD 11-26 09:23 C-RST-PINREG-DROPPED; LEC-R2 owns census
-s81	dsfd_node_LLfd	S81-INT-R2	COORD 11-26 09:23 C-RST-PINREG-DROPPED; LEC-R2 owns census
-s81	dsfd_node_LLfu	S81-INT-R2	COORD 11-26 09:23 C-RST-PINREG-DROPPED; LEC-R2 owns census
-s81	dsdv_gunit_l5f	S81-INT-R2	COORD 11-26 10:14 C-SYNTH-REG-DROP; LEC-R2 owns census
-s81	ot_s81sl_leaf__t42	S81-OWN-LEAF	COORD 11-26 19:35 exact c085 leaf lane-bank junction; native proof open
-s81	bk_sel__t2	S81-BKSEL-R7	COORD 11-27 c085 exact owner Codex qc_sitefix; BIND PASS and LAT 947/947; count-source repair staged E7; current placement/route held.
-s81	seqhost__t1	CODEX-SEQHOST	COORD 11-27 active c085 direct; measured internal timing, matched sender ranks in private; hold new physical.
-s81	phy__t1	CODEX-S81-PHY	COORD 11-27 active c085 phy_hbm; fixed PHY digital source staged; external package authority held.
+s81	dsfd_node_LLd	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 3.8/3.9/3.16 re-own (S81-INT-R3-SETTLE): dead owner S81-INT-R2 -> S81-INT-R3 | was: COORD 11-26 09:23 C-RST-PINREG-DROPPED; LEC-R2 owns census
+s81	dsfd_node_LLfd	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 3.8/3.9/3.16 re-own (S81-INT-R3-SETTLE): dead owner S81-INT-R2 -> S81-INT-R3 | was: COORD 11-26 09:23 C-RST-PINREG-DROPPED; LEC-R2 owns census
+s81	dsfd_node_LLfu	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 3.8/3.9/3.16 re-own (S81-INT-R3-SETTLE): dead owner S81-INT-R2 -> S81-INT-R3 | was: COORD 11-26 09:23 C-RST-PINREG-DROPPED; LEC-R2 owns census
+s81	dsdv_gunit_l5f	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 3.8/3.9/3.16 re-own (S81-INT-R3-SETTLE): dead owner S81-INT-R2 -> S81-INT-R3 | was: COORD 11-26 10:14 C-SYNTH-REG-DROP; LEC-R2 owns census
+s81	ot_s81sl_leaf__t42	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 3.8/3.9/3.16 re-own (S81-INT-R3-SETTLE): dead owner S81-OWN-LEAF -> S81-INT-R3 | was: COORD 11-26 19:35 exact c085 leaf lane-bank junction; native proof open
+s81	bk_sel__t2	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 3.8/3.9/3.16 re-own (S81-INT-R3-SETTLE): dead owner S81-BKSEL-R7 -> S81-INT-R3 | was: COORD 11-27 c085 exact owner Codex qc_sitefix; BIND PASS and LAT 947/947; count-source repair staged E7; current placement/route held.
+s81	seqhost__t1	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 3.8/3.9/3.16 re-own (S81-INT-R3-SETTLE): dead owner CODEX-SEQHOST -> S81-INT-R3 | was: COORD 11-27 active c085 direct; measured internal timing, matched sender ranks in private; hold new physical.
+s81	phy__t1	S81-INT-R3	COORD 11-29 03:50 FABLE-FLOW-0247 3.8/3.9/3.16 re-own (S81-INT-R3-SETTLE): dead owner CODEX-S81-PHY -> S81-INT-R3 | was: COORD 11-27 active c085 phy_hbm; fixed PHY digital source staged; external package authority held.
 s81	col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97	S81-INT-R3	COORD 11-29 00:56 (FABLE-FLOW-0050, FABLE-RC-S81) FAIL-CLASS e1f54f214f KIT_PREFLIGHT (C-POROUS-VIEW-EOL-STALL, worker S81-INT-R3-T31); dead owner DIE-S81-92/FABLE-FIX-S81-COL
 s81	col_h10_r0_p4__t1__pv07945c1e	S81-INT-R3	COORD 11-29 00:56 (FABLE-FLOW-0050, FABLE-RC-S81) FAIL-CLASS e1f54f214f KIT_PREFLIGHT (C-POROUS-VIEW-EOL-STALL, worker S81-INT-R3-T31); dead owner DIE-S81-92/FABLE-FIX-S81-COL
 s81	col_h10_r0_p4__t1__pvc9270d09	S81-INT-R3	COORD 11-29 00:56 (FABLE-FLOW-0050, FABLE-RC-S81) FAIL-CLASS e1f54f214f KIT_PREFLIGHT (C-POROUS-VIEW-EOL-STALL, worker S81-INT-R3-T31); dead owner DIE-S81-92/FABLE-FIX-S81-COL
