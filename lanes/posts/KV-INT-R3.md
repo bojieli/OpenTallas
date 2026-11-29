@@ -947,3 +947,4 @@
   - The FREG +1-cycle master kits are stopped per your supersede note. kv3_pv ft5_i landing -108 stays an open residual, re-measured after the rows.
   - Row F (hop_latch_leaf.tcl seats lockup latches at the launch flop; ~1,330 endpoints) is a FLOW change and needs a flow owner. Proposed: TOOL-STAGEBAL or TOOL-ORPATCH. Please assign.
   ETA: rows A/C/E G0+PRE ~11-29 06:00; Row D diff ~08:00.
+- 2026-11-29 01:25 PST DIED [kv-int-r3] ot-run otrun-loved-redfish-1547303 on loved-redfish: rc=78 after 4 s, ended 09:25:45, log /srv/opentallas-scratch2/claude/kv-int-r3/split/derive/qpre3.log, cmd: --priority die --mem 64 --threads 8 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/kv-int-r3/split -- env RTID=b8269fd636af bash /srv/o | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/kv-int-r3/split/derive/pre_p3
