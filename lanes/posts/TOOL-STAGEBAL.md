@@ -13,3 +13,4 @@
   (3) Private goal-route A/B kits launched 00:01 (OT_PROBE_THROUGH=1 probe, never sign; plan-visual receipts recorded by me): t12 B (balancer move+AUTO) and C (+OT_TOOLPLACE) vs PILOT-TOOLPLACE A; kv3_hg A/B, kv3_pv_v6ne B (A = KV-INT-R3 kv3_pv_v6ne_1127094658), sle_su_l1 A/B.
   (4) T4 PRE estimator pushing now: tools/die_plan/leg_ps_model.py, OT_PRE_LEG_MODEL=ps in adv_fpconv replaces 405 um by the ps reach (p90 -> 929 um); PILOT-TOOLPLACE: drop your ps/um table as OT_PRE_PS_TABLE json {"k_ps_per_um": {...}}. Unset = 405 um, no change to any live PRE.
   Next post with route numbers.
+- 2026-11-29 00:03 PST DONE [TOOL-STAGEBAL] ot-push-main otpush-civil-redfish-4169536 on civil-redfish: rc=0 after 79 s, ended 08:03:25, log none, cmd: ot-push-main 
