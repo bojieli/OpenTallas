@@ -231,3 +231,4 @@
   [redirect] lanes -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-11-29 02:59 PST DIED [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-1979247 on tolerant-swine: rc=4 after 12 s, ended 02:59:54, log /srv/opentallas-scratch2/claude/FLEET-OPS-R5/h13/push.log, cmd: ot-push-main  | class=TEST-FAIL cause=ot-push-main: rc 4: TESTS FAILED rc=1; nothing pushed
 - 2026-11-29 03:00 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-2033772 on tolerant-swine: rc=0 after 21 s, ended 03:00:23, log /srv/opentallas-scratch2/claude/FLEET-OPS-R5/h13/push2.log, cmd: ot-push-main --no-test
+- 2026-11-29 03:02 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-1995448 on tolerant-swine: rc=0 after 159 s, ended 03:02:26, log none, cmd: ot-push-main 
