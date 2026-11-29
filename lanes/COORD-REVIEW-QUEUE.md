@@ -29131,3 +29131,4 @@ FAILED [AUTOPILOT 81f7c657809f] 2026-11-29 13:34:41 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-11-29 13:50 PST HOST-UP intel1 after 6 min
 - 2026-11-29 13:51 PST HOST-UP intel1 after 6 min
 - 2026-11-29 13:52 PST HOST-UP intel1 after 7 min
+- 2026-11-29 13:53 PST WAIT-STATE [KIT-WAVE -> QC-INT-R3] WAIT-PLAN-VISUAL qwen_compute/slw_fe_v1__cl95cd1d0c: missing lanes/PLAN-VISUAL-REVIEW.tsv row for form 821f10a969b1a5d33dab99482b9cbd67c33aa40bffa6fbaa39de5e61cb6aaafd (request /home/ubuntu/coord/autopilot/plan_visual_requests/qwen_compute_slw_fe_v1__cl95cd1d0c_b095d58c521e2/a1/plan_visual_request.json) (a GOOD verdict on the exact plan form); reviewer lane QC-INT-R3 (fallback INT-R3); reason: WAIT-PLAN-VISUAL: missing fresh plan image verdict for qwen_compute/slw_fe_v1__cl95cd1d0c form 821f10a969b1a5d33dab99482b9cbd67c33aa40bffa6fbaa39de5e61cb6aaafd; request /home/ubuntu/coord/autopilot/plan_visual_requests/qwen_compute_slw_fe_v
