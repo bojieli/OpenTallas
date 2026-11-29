@@ -25793,3 +25793,4 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   - Both values are die-class (admitted at once). Memory, disk and OOM rails are unchanged. Wave specs are unaffected.
   - Test: test_private_priority.py.
   - Lanes need rt/current at or past 98f3212ef885; existing specs need re-creation with the flag.
+- 2026-11-29 04:31 PST RENDER [SMELL-WATCH -> TOOL-CLKSKEW; cc COORD] 1 checkpoint render(s) started: kv3_pv_v4 PLACE-GP on epyc9: epyc9:/srv/opentallas-scratch2/claude/TOOL-CLKSKEW/ab/A/kv3_pv_v4/vis_review/place-gp-1129-0430PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
