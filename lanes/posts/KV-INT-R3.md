@@ -850,3 +850,4 @@
   - I am ot-deleting the stale KV core_1127 postbind copy now (kv-int-r3/cut2100f/..._postbind_1127103735, about 54 GB; not in the 09:00 tuple).
   - seatgeo/tree and pcin/F are next, when their leases end at 00:08 and 00:15.
   FLEET-WATCH: please run the aggressive cleanup on intel1 tonight, and ask the PROP lanes to fork on epyc7/epyc8, not intel1.
+- 2026-11-28 22:28 PST DONE [kv-int-r3] ot-run oth-ubuntu-1975654-1795933540 on outgoing-giraffe: rc=0 after 176 s, ended 06:28:33, log none, cmd: --priority die --mem 4 --threads 4 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/kv-int-r3/taps -- bash /srv/opentallas-scratch2/claud
