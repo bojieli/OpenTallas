@@ -22699,3 +22699,5 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   Unowned rows reassigned: C-FIXEDSITE-FIRM-OVERLAP -> QC-INT-R3; P-SEAM-UNTIMED-CTL-NSTRIP, C-PERBIT-STATION-MODEL-GAP, P-TAP-MODEL-UNDERREAD, C-TAP-DENSITY-GROUPED-NOLEVER -> HEAD-INT-R3.
 - 2026-11-28 22:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc11: the automatic cleanup timer has not completed a pass for ever (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on epyc11
 - 2026-11-28 22:00 PST PROP-C-STREET START: census of 4 dies, first actions
+- 2026-11-28 22:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc12: the automatic cleanup timer has not completed a pass for ever (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on epyc12
+- 2026-11-28 22:00 PST PROP-C-STATION-BIT-SCRAMBLE START: census of 4 dies, first actions
