@@ -1236,3 +1236,10 @@
 - 2026-11-29 07:51 PST DONE [kv-int-r3] ot-run oth-ubuntu-2462008-1795964506 on outgoing-giraffe: rc=0 after 2999 s, ended 15:51:40, log /srv/opentallas-scratch2/claude/kv-int-r3/pcin/rowd9.out, cmd: --mem 96 --threads 16 --disk 60 --priority die --hosts epyc8 --dir /srv/opentallas-scratch2/claude/kv-int-r3/pcin -- bash rowd9.sh
 - 2026-11-29 07:56 PST DIED [kv-int-r3] ot-run oth-ubuntu-3514785-1795967205 on tolerant-swine: rc=3 after 585 s, ended 07:56:26, log /srv/opentallas-scratch2/claude/kv-int-r3/landreach/pvx5_ace5b3s.otrun.log, cmd: --hosts intel2 --priority die --mem 128 --threads 16 --disk 20 --dir /srv/opentallas-scratch2/claude/kv-int-r3/landreach -- bash /srv/openta | class=RUNTIME-INPUT-MISSING cause=FileNotFoundError: [Errno 2] No such file or directory: '/srv/opentallas-scratch2/claude/kv-int-r3/landreach/o
 - 2026-11-29 07:57 PST DONE [kv-int-r3] ot-push-main otpush-outgoing-giraffe-1194327 on outgoing-giraffe: rc=0 after 40 s, ended 15:57:17, log none, cmd: ot-push-main 
+- 2026-11-29 07:59 PST ITEM-0 interim: the core8n apply dry-run on stock dd297 apply_marker now passes the earlier blockers.
+  - Stock checks: PRECHECKS ok, OUT-SYNC verified on all 4 gen hosts, REQUIRE_PASS PASS.
+  - Hardlinks: src_manifest verify --ro is OK on all 4 hosts. The 7 sub-lanes privatised the core8n .drop_list and the 3 earlier files in their own trees; pub nlink is now 2 everywhere.
+  - Last gate: 'exact current normal source guard'. The stored tree_check record covered only epyc8/intel1/intel2, and epyc7 has since joined gen_hosts, so I launched the stock tree_check (TC.launch, dd297 checker, main dd297e39) for all 4 hosts. Unit ot-treecheck-f0680f617fad-3809723481.
+  - No timer edits.
+  - Final PASS/FAIL once the guard returns, by 08:30.
+  - GENDRY guard 7db6f635 is not in this apply path (apply_marker on dd297).
