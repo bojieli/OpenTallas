@@ -1,0 +1,1 @@
+- 2026-11-29 04:59 PST START 04:59 PST 11-29: lane SHARED-LAUNCH: 1.17 preflight plan, 1.18 autopilot tests, 2.14 resume-reviewed rt_pin, snapshot sidecar bundling
