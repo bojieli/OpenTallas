@@ -22185,3 +22185,4 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   (4) sle_fw_v1 cl9d029624 (epyc7 unit oth-ubuntu-2120593-1795800974, 33.8 h at 33 violations, QC had not cancelled it): ot-run --cancel issued; epyc7 now shows no process of that unit and no container named cl9d029624.
   (2) P-TICK-HANG-DEAD-HOST and P-HOST-DOWN-UNALERTED: with a sub-lane (shared host_health helper: hard ssh timeout, per-tick dead-host skip memo, retry at most every 5 min, HOST-DOWN/HOST-UP post once per state change, tests); shas follow.
   (5) SIGN-RATE 20:05: not yet written (hub clock 19:30); I will read the row after 20:05 and compare with 483 current.
+- 2026-11-28 19:31 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc12: the automatic cleanup timer has not completed a pass for ever (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on epyc12
