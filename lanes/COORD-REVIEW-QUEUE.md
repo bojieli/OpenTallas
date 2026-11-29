@@ -26815,3 +26815,14 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
 - 2026-11-29 06:22 PST ALERT STUCK-STATE qwen_compute: 1 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304, 2026-11-25 19:34)
 - 2026-11-29 06:22 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-11-29 06:22 PST: 151 running jobs, PROGRESSING 150, PLATEAU 0, SLOW 1, NO-PROGRESS 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
 - 2026-11-29 06:22 PST START: two LEC holds sle_hc0 cl05696ed1 (find routed DB / RSTREACH x18 vs C-TXRAW-REACH) and slw_hc3 pvcca9ff41 (re-judge 51 diffs). ETA first verdict 11-29 09:30 PST.
+- 2026-11-29 06:22 PST QC-INT-R3 LANES: started 6 QC lanes for the 11 types that had no live owner (per QC-R3-HOLDS RESULT 2):
+  - QC-R3-FW: sle_fw_v1 cl9d029624, slw_fw_v1 cl592e3d37, slw_fw_v3, sle_fw_v2 cl69f5e854, and holds fw-rx and fw-seats.
+  - QC-R3-COLL: coll_s, coll_ftn, coll_ftm.
+  - QC-R3-GLUE: glue.
+  - QC-R3-N59: native59.
+  - QC-R3-HCLEC: sle_hc0 cl05696ed1 LEC, and hc3 pvcca9ff41 (51 LEC differs).
+  - QC-R3-PHYSB: phy_serdes_b (4.8 mm nets, plan/LAT decision).
+  QC-R3-HOLDS is re-owning their holds. Other updates:
+  - QC-R3-HOLDS released 2 more hc0 holds (pvd0aa3ddc and pvde134a90, routed LEC EQUIVALENT) and 6 old-plan hold_records (c55ccf72118a).
+  - STA-BTRESP (QC-R3-STAV1) is gate READY on r002d: 734 relay_sites values on 11 st_a types, LAT 1922/1922, generator on main 16cb99a33dfe. Probe and reviews are running.
+  - RC97-BT2 is SUPERSEDED (1db77ac5ca4e).

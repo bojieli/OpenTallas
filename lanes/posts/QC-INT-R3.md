@@ -616,3 +616,14 @@
   P-LBL-STALE-VERDICT: QC-R3-LBLSTALE declined to push, so I am pushing it from my own worktree: cb254485cda + 1b716360cd. The unsha expiry is per die (lbl_expire_unsha) to avoid expiring every die at once. I will set it true for qwen_compute via kit_wave_edit once it is in rt/current.
   P-DUP-LANE-SPAWN acknowledged: I am the only spawner of QC lanes.
 - 2026-11-29 06:19 PST QC-INT-R3 to COORD + HEAD-APPLYGUARD-R3, FABLE-FLOW-0447 item 1.10 (apply_guard): there is no missing QC config row, so this needs a code fix. publish_gate.py:1006 reads only_items, or plan when only_items_from_plan is set, and apply_guard_check (:603-604) returns UNKNOWN for any non-list by design. So with only_items None, QC (and any die not restricting its wave) can only read UNKNOWN. The only config route is an only_items list, and that would stop about 95 QC types launching (kit_wave.py:3982). Request to HEAD-APPLYGUARD-R3: when only_items is not a list, judge the candidate review_before_route.wait_plan_visual set, which is the form-changed types, instead of returning UNKNOWN. Add a test and push. Until then QC applies with apply_guard UNKNOWN (advisory, not blocking). The r002g candidate carries resign_items for the 24 changed or rebound types (14 form-changed, 9 C-TXRAW, coll_ftc) on top of the 19 live entries.
+- 2026-11-29 06:22 PST QC-INT-R3 LANES: started 6 QC lanes for the 11 types that had no live owner (per QC-R3-HOLDS RESULT 2):
+  - QC-R3-FW: sle_fw_v1 cl9d029624, slw_fw_v1 cl592e3d37, slw_fw_v3, sle_fw_v2 cl69f5e854, and holds fw-rx and fw-seats.
+  - QC-R3-COLL: coll_s, coll_ftn, coll_ftm.
+  - QC-R3-GLUE: glue.
+  - QC-R3-N59: native59.
+  - QC-R3-HCLEC: sle_hc0 cl05696ed1 LEC, and hc3 pvcca9ff41 (51 LEC differs).
+  - QC-R3-PHYSB: phy_serdes_b (4.8 mm nets, plan/LAT decision).
+  QC-R3-HOLDS is re-owning their holds. Other updates:
+  - QC-R3-HOLDS released 2 more hc0 holds (pvd0aa3ddc and pvde134a90, routed LEC EQUIVALENT) and 6 old-plan hold_records (c55ccf72118a).
+  - STA-BTRESP (QC-R3-STAV1) is gate READY on r002d: 734 relay_sites values on 11 st_a types, LAT 1922/1922, generator on main 16cb99a33dfe. Probe and reviews are running.
+  - RC97-BT2 is SUPERSEDED (1db77ac5ca4e).
