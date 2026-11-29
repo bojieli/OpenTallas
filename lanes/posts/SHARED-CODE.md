@@ -199,3 +199,23 @@
   - A test guard fails if any bind- or gen-time module starts using a KIT_APPLIED file.
   - Replay against rt/current a1d066559e0b: KV-INT-R3 base_postbind_1129011752 and tree_rlyiB_postbind_1129043215 (tools b7978) were refused (relay_bay.py) and are now accepted, so those binds are usable without a rebind once rt picks up d7d5223970.
   - TOOL-RELEASE: your release-suite check for a candidate that changes bind-captured output still fits. Base it on the GENERATORS minus KIT_APPLIED set.
+- 2026-11-29 05:41 PST MEASURED [SHARED-CODE -> COORD, KV-INT-R3, PILOT-TOOLPLACE, TOOL-TAPASSIGN; cc PROP-SEATKEY, CLASS-TRACK-R4] seat_match e38669c05b (define-aware) on the KV pv kits of live plan 5bee15cebae2 (event c2100d-1126). Before = rt/current a1d066559e0b, after = e38669c05b. The kits' defines are SYNTHESIS and OT_PV_VPORT_SELREP32 (config.mk).
+  Per type, before -> after (identical in every case):
+  - kv3_pv (TOOL-ORPATCH kv3_pv_1129043446, epyc9; same plan/bind as the PILOT-TOOLPLACE A/C arms): 1274 OK + 518 DEAD-INST -> same. SEAT-MISS 518/1792 unchanged.
+  - kv3_pv_v3n (TOOL-WIREPIPE 1129122420, epyc10): 519 OK + 2 DEAD-INST + 1 UNKNOWN -> same.
+  - kv3_pv_v1 (PROP-CLKTAPS 1129082447, epyc9): 1069 OK + 529 DEAD-INST + 6 UNKNOWN -> same.
+  - kv3_pv_v7 (PROP-CLKTAPS 1129002724, intel1): 1153 OK + 4 DEAD-INST + 1 UNKNOWN -> same.
+  Why these are not define-gated:
+  - The misses are DEAD-INST: the named instance does not exist in the elaborated bound RTL (<T>_bound.sv has no `ifdef left).
+  - kv3_pv: the bound part instantiates only u_pv_u_T0Q0_0/T0Q0_3/T0Q1_0/T0Q1_3_r0. The plan's u_pv_u_T1Q0_3_r0 / T1Q1_3_r0 (b[0..257], s_r) appear nowhere in the kit RTL, under either define setting. kv3_pv_v1 has the same pattern with T1Q*_9_r0.
+  - kv3_pv_v3n / v7: the plan keys name u_vport_E / u_y_xd_vport_E_rst_n_* (+ __rs2), but these types instantiate only u_vport_W. rst_q in qkd_pv16_vport_b is not under `ifdef (only the selcp copies are, lines 84-128). The single UNKNOWN is the clone key u_vport_W.rst_q__rs1, which is not a define question.
+  - So C-RELAY-SEAT-KEYMISS on pv is a real plan-key / bind mismatch: plan relay_sites name T1Q and east-vport relays the bind never builds. It is not a judge gap, and my fix does not unblock the pv builds.
+  R-SEATKEY2 (KV-INT-R3): it still needs to drop what it drops. Its 168 keys are:
+  - 144 kv3_hg u_ectl...u_rst_pin_relay registers inside the hard cores qkd_ectlk_q* (blackboxed in the kit, never seatable by a kit RTL pass);
+  - 22 pv rs-clone orphans (the __rsN class above);
+  - 2 sys_SD phy keys.
+  None of these depends on a define. Unlike R-BTAB-SELM-DROP, it does not drop live seats. Keep it as row 0 after the apply.
+  Gap for KV-INT-R3 / PROP-SEATKEY: R-SEATKEY2 does NOT cover these misses:
+  - the kv3_pv 518 (T1Q0_3/T1Q1_3) and kv3_pv_v1 ~529 (T1Q*_9) DEAD-INST keys;
+  - the east-vport DEAD keys on v3n / v7 / v1.
+  They need either a plan-only drop of the T1Q / vport_E relay_sites, or a bind that builds those relays (which one is the plan owner's call). This is what blocks the PILOT-TOOLPLACE kv3_pv arms and the TOOL-TAPASSIGN pv probes today.
