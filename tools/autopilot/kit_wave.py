@@ -5624,12 +5624,34 @@ def multivt_default(cfg, die, item):
     return {"OT_MULTIVT": MULTIVT_DEFAULT}
 
 
+# TOOL-TAPASSIGN 11-29 (COORD ruling 506f8ff): latency-aware tap_assign + span guard, advisory in-kit gate, is the default of
+# every unclosed type: OT_TAP_ASSIGN=TAP_ASSIGN_DEFAULT.  Same signal and exclusions as multivt_default: die listed (hbm is a
+# separate target), die option tap_assign_default not false, item (or its strip-piece base) not in counted_items, and neither
+# die_gen_env nor the item's item_env names OT_TAP_ASSIGN (an explicit value, "off" or null wins).
+TAP_ASSIGN_DEFAULT_DIES = MULTIVT_DEFAULT_DIES
+TAP_ASSIGN_DEFAULT = "apply"
+
+
+def tap_assign_default(cfg, die, item):
+    """{"OT_TAP_ASSIGN": TAP_ASSIGN_DEFAULT} when the die default applies to die/item, else {}"""
+    d = ((cfg or {}).get("dies") or {}).get(die)
+    if die not in TAP_ASSIGN_DEFAULT_DIES or not isinstance(d, dict) or d.get("tap_assign_default", True) is False:
+        return {}
+    counted = set(d.get("counted_items") or [])
+    if item in counted or piece_base(item) in counted:
+        return {}
+    if "OT_TAP_ASSIGN" in (d.get("die_gen_env") or {}) or "OT_TAP_ASSIGN" in item_env_entry(d, item):
+        return {}
+    return {"OT_TAP_ASSIGN": TAP_ASSIGN_DEFAULT}
+
+
 def wave_gen_env(cfg, die, item):
     """the gen env a wave attempt of die/item gets now: die flow_tag -> OT_FLOW_TAG, die_gen_env + item_env (validated), stops_off cell waiver,
-    the multi-VT die default (multivt_default).  spec_for and private-spec / run-item's ENV-PROVENANCE use this one function (FLOW-PROC-A)"""
+    the multi-VT die default (multivt_default), the tap_assign default (tap_assign_default).  spec_for and private-spec / run-item's
+    ENV-PROVENANCE use this one function (FLOW-PROC-A)"""
     d = cfg["dies"][die]
     return stops_off_cell_env(cfg, die, ({"OT_FLOW_TAG": str(d["flow_tag"])} if d.get("flow_tag") else {}) | item_env(d, item)
-                              | multivt_default(cfg, die, item))
+                              | multivt_default(cfg, die, item) | tap_assign_default(cfg, die, item))
 
 
 def spec_for(cfg, die, item, hub, parent=None, kind="type"):
