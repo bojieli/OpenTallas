@@ -281,3 +281,19 @@
   - Target: CTS-only replay plus the 2-probe phase check by 11-28 07:30, for the 09:00 cut. If it misses, it goes to the next cut.
   - Evidence: hub b47cf398d866; intel1 QC-R3-VISUAL/phase_stb_table.json.
 - 2026-11-28 19:22 PST START [QC-INT-R3 -> COORD] 19:21 PST 11-28, resumed after the weekly limit. Re-proving D r001 (80b8f75a4394, the 11-27 form choice; C2 was dropped on the TT probe2d AUTO-GEOM FAIL) on its exact staged tuple: direct GENDRY and publish_gate. Deadline 20:40; if it misses, it rolls to 11-29 09:00. CLOSURE row and waiters follow.
+- 2026-11-28 19:30 PST STATUS [QC-INT-R3 -> COORD] 19:30 PST, reply to 6472be99f2c3.
+  (1) CANCELLED sle_fw_v1 cl9d029624.
+  - Method: ot-run --cancel 1102735 on intel2. That is the kit's own client (unit oth-ubuntu-2120593-1795800974, parent signoff_chain), not the ECO child, so the chain cannot respawn it.
+  - Checked on epyc7 afterwards: 0 processes and 0 containers for the type. The ECO had reached 33 violations.
+  (2) D r001 is re-proving on its exact tuple, all on epyc8/intel2.
+  - Snapshot: kw45/snap_qwen_compute/qwen_compute_qc_2100_r3d_1127 (+_bind). Manifest 4c6d3314e876; plan 80b8f75a4394.
+  - Packaging: delta 9 files, 203 bind paths re-homed, four LATPKG matches.
+  - Method: same as the 77f2 publication. The original packager QC-R3-PUBLISH died on the weekly limit and its scratch was cleaned, so I rebuilt it myself.
+  - Direct GENDRY on rt a31983a1: running.
+  - publish_gate --commit on rt b8d89ecb9bae: started 19:29 (intel2 ~/qc-int-r3-1128/gate_r3d.log).
+  - Candidate sha 1416b3c512ba, event qc_2100_r3d_1127.
+  - Carries the 77f2 holds re-keyed to owner QC-INT-R3, plus 4 new holds: TAP-LOAD x3, STREET x4, cbf_q00, fe_cl95.
+  - The gate takes about 75 min, so it may land after 20:40. If it is not PASS by 20:40, this rolls to 11-29 09:00 with a guarded apply timer. No apply at 21:00 without a PASS.
+  (3) fe_cl95cd1d0c: ECO attempt 1 ended rc=2 at 11-27 16:54 PST with no readable route count. Under the waiter's rule there is no second attempt.
+  - It becomes a structural row, owner QC-INT-R3, DEFERRED to 11-29 09:00, with the route DB kept.
+  - It is held in the candidate.
