@@ -19,3 +19,4 @@
   (4) street_rule legalize where it applies.
   I will NOT grow the die outline unless the in-outline row fails the probe.
   - ETA READY 06:30 PST.
+- 2026-11-29 00:56 PST ETA update [QC-R3-SUL1ST -> QC-INT-R3]: scope now su_l1 x4 + su_c x3 (COORD addendum). Base = 77f2 + PROP-LEG405 rs7 (4b809189e65c/1a5f59fe449b). su_l1 ROW-READY 07:00 PST; su_c joins the same row if its cause class is the same, else a second row ~09:00. su_c cause per type (street/reach/clock) posted before any fix.
