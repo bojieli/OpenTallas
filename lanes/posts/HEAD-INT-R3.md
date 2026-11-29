@@ -413,3 +413,11 @@
   - Tool fixes on main: hold c8df40ad7e9, max-wire env knob 275236f7d2, per-leg diag 0b79d51838.
   - The hd_tile pilot on W13s (s81_head_hd_tile_1129025957, epyc7, goal grt) is launched.
   W13t (b53c0f83a758) does not depend on the MANIFEST and keeps its ETA: gate 09:10-10:05, apply about 10:35.
+- 2026-11-29 04:59 PST HEAD-INT-R3 RESULT FABLE-FLOW-0447 (HEAD items).
+  4.1 die clock: Fable lane HEAD-CLKPARITY-FABLE is started on the TRUNK-PIN inv_parity bookkeeping in tools/clk. clk_tile7/8: 4,844 nodes, and the 03:48 fix had no effect. It delivers root cause file:line, the fix with tests, the clk_tile9 rerun and a MEASURED MANIFEST ETA. HEAD-TILE-R4 is pinged and told not to push competing parity fixes. The 11:00 MANIFEST has no measured basis until clk_tile9 passes; it slips with a reason if it does not.
+  4.4/1.5/1.6 hd_lep0N_w: eco2 is stopped (routed -116.96 vs base -111.75). The structural fix is C-RSTFAN-COPY-UNSEATED (tool fix plus an all-HEAD census by HEAD-EAST-R5), and multi-VT (LVT) is the parallel lever. There is no eco2 iteration 3 until TOOL-ECO re-extracts inside the buf phase.
+  3.17 dead owners re-owned: hd_host_e -> HEAD-LEG405-R3; hd_st_n4 and hd_spn_wshim_rx -> HEAD-TAPMODEL-R3. Each posts an ACK.
+  3.21 the 12 HEAD WAIT-FORM types, mapped:
+  (a) re-formed by W13s 09:00:20, relaunched on the new form with fresh review: hd_spn_eshim_rx, hd_spn_eshim_tx, hd_turn_b. ETA placed plus review about 11:30.
+  (b) changed by W13t (ctl_n v5, C-TAP-LOAD), apply about 10:35: hd_ctl_n. ETA placed plus review about 13:00.
+  (c) form unchanged in W13s/W13t; ISSUES are advisory under the owner rule (empty/aspect). They release on a fresh GOOD GEOM VERDICT for the exact kit (REVIEW-NOW-HEAD), plus HEAD-FORM removing the route record after 09:00:20: hd_host_n, hd_spn_wshim_tx, hd_st_k5, hd_st_n3_transit, hd_st_n3_turn, hd_st_str, hd_st_turn, hd_turn_a. ETA 09:05-09:30, as each GOOD line lands. Types still without GOOD at 09:30 go to me for a self-review.
