@@ -63,9 +63,12 @@ def touched_types(raw, braw):
 
 
 # ------------------------------------------------------------------ 1 REPRICE
-def step_reprice(raw, braw):
+def step_reprice(raw, braw, tree=None, plan_path=None):
+    """ISTCYC-KIT-1129: the kit_source_station_pricing scope comes from the as-built PRE resolves for this plan (plan asbuilt
+    section, plan_of_record / plan_inputs asbuilt_run*.json next to the plan or under --tree); none found = assumed on"""
     import stn_reprice as SR
-    return {k: list(v) for k, v in SR.reprice_raw(raw, braw).items()}
+    ab, _how = SR.G.resolve_asbuilt(plan_path or ".", raw, tree)
+    return {k: list(v) for k, v in SR.reprice_raw(raw, braw, ab if isinstance(ab, dict) else None).items()}
 
 
 # ------------------------------------------------------------------ 2 LEGAL
@@ -481,7 +484,7 @@ def normalize_plan(braw, raw, tree=None, base_path=None, plan_path=None, skip=()
                 rep["steps"][name] = "skipped"
                 continue
             if name == "reprice":
-                r = step_reprice(raw, braw)
+                r = step_reprice(raw, braw, tree, plan_path)
             elif name == "legal":
                 r = step_legal(raw, braw, types, resite=hooks.get("resite"))
             elif name == "tapname":

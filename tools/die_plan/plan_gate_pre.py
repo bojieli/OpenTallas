@@ -108,6 +108,13 @@ ISTCYC-1122 (FLOW-OPS-R2, COORD): with --baseline-plan, every lane whose end-bus
   lane, the depths and the required cycles (the bind refuses it later: native_istations "fixed_cycles must equal source +
   destination").  Only lanes on types whose stations changed are read.  Fix: `plan_gate_pre.py reprice --plan P
   --baseline-plan B --out P2` sets exactly those lanes (fixed_cycles and latency fixed / cycles / natural by the same delta).
+  ISTCYC-KIT-1129 (S81 formE up_s_3N_L1, LANE_ASBUILT 6 != table 4): a lane whose source KIT station depth moved
+  (native_istations.kit_source_depth: a regroup such as leaf_reach_ops 4 one-stage rows -> one 2-stage row) and that the bind
+  prices as kit source stations (asbuilt kit_source_station_pricing selects the source type, the type is not native, BASE
+  fixed_cycles >= BASE source depth: native_istations.annotate_kit) keeps its receiver delay D = fixed + pad - source only when
+  fixed_cycles moves by the source delta; else D shrinks, and at D 0 the receiver IN stations fall back to the kit (delivered >
+  table).  Lanes whose new D is < 1 (receiver IN stations) / < 0 (none) are required BASE fixed + the source delta (rule "kit");
+  a D that shrinks but stays there delivers the table and is left alone.  No as-built known: the rule is assumed on.
 
 DEADIN-1122 (FLOW-OPS-R2, COORD): with an as-built that names dead_input_proofs, the bind's own dead_inputs.ProvenDead
   validation (repository-relative paths, PASS verdict, defines / re-proofs, dependency module hashes, selected source) runs here,
@@ -1245,6 +1252,91 @@ def istcyc_lanes(raw, braw):
     return out
 
 
+def _kit_priced(ab, tn, t):
+    """ISTCYC-KIT-1129: does the bind price type tn's OUT kit stations as lane cycles (native_istations.annotate_kit)?
+    No as-built (None) -> assumed yes; a native type (internal_stations_types) -> no (its lanes follow the native rule)."""
+    if ab is None:
+        return True
+    names = {tn, (t or {}).get("split_of", tn)}
+    if names & set(ab.get("internal_stations_types") or []):
+        return False
+    sel = ab.get("kit_source_station_pricing")
+    if not sel:
+        return False
+    return sel is True or bool(names & set(sel))
+
+
+def istcyc_required(raw, braw, ab=None):
+    """ISTCYC-1122 + ISTCYC-KIT-1129: every lane whose fixed_cycles must move after a station change vs BASE ->
+    [dict(lane, rule, src, dst, base, new, base_fixed, fixed, required)].
+    rule "native": BASE fixed_cycles == BASE source + destination depth -> required = new source + destination (istcyc_lanes).
+    rule "kit": any other lane whose source KIT depth (native_istations.kit_source_depth, + declared core out cycles) moved,
+    on a kit-priced source type (_kit_priced) with BASE fixed_cycles >= BASE source depth, whose receiver delay
+    D = fixed + pad - source fell below 1 (receiver IN stations present: they fall back to the kit, delivered > table) or
+    below 0 (none) -> required = BASE fixed + the source delta (BASE D restored).  Native lanes already at required are listed."""
+    import native_istations as NI
+    out, seen = [], set()
+    for lid, s, d, db, dn, bfx, nfx in istcyc_lanes(raw, braw):
+        seen.add(lid)
+        out.append(dict(lane=lid, rule="native", src=s, dst=d, base=db, new=dn, base_fixed=bfx, fixed=nfx, required=dn))
+    bt, nt = braw.get("partition_types") or {}, raw.get("partition_types") or {}
+    changed = {tn for tn, t in nt.items() if isinstance(t, dict) and tn in bt
+               and (t.get("internal_stations") or []) != ((bt.get(tn) or {}).get("internal_stations") or [])}
+    if not changed:
+        return out
+    ports = {p.get("id"): p for p in raw.get("ports") or []}
+    parts = {p.get("name"): p for p in raw.get("partitions") or []}
+    blanes = {L.get("id"): L for L in braw.get("lanes") or []}
+    for L in raw.get("lanes") or []:
+        lid = L.get("id")
+        if lid in seen:
+            continue
+        ps = [ports.get(x) for x in L.get("ports") or []]
+        if not ps or not ps[0] or not ps[-1]:
+            continue
+        try:
+            src = (parts[ps[0]["src"]["part"]]["type"], ps[0]["src"]["bus"])
+            dst = (parts[ps[-1]["dst"]["part"]]["type"], ps[-1]["dst"]["bus"])
+        except (KeyError, TypeError):
+            continue
+        b = blanes.get(lid)
+        if src[0] not in changed or b is None or not _kit_priced(ab, src[0], nt.get(src[0])):
+            continue
+        sb, sn = NI.kit_source_depth(bt.get(src[0]) or {}, src[1]), NI.kit_source_depth(nt.get(src[0]) or {}, src[1])
+        bfx, nfx = int(b.get("fixed_cycles", 0) or 0), int(L.get("fixed_cycles", 0) or 0)
+        if sb == sn or bfx < sb:
+            continue                                   # depth unchanged, or the source stations are not priced in fixed_cycles
+        # receiver delay D = fixed + pad - source: >= 1 while the receiver has IN stations to pack, >= 0 otherwise; a D that
+        # only shrinks but stays there delivers the table (S81 c085: up_s_3N_L2 / up_s_6N_L3 D 2 -> 1, no bind finding)
+        pad = int((((raw.get("latency") or {}).get("lanes") or {}).get(lid) or {}).get("pad", 0) or 0)
+        need = 1 if _bus_depth(raw, *dst) else 0
+        if nfx + pad - sn >= need:
+            continue
+        out.append(dict(lane=lid, rule="kit", src=src, dst=dst, base=sb, new=sn, base_fixed=bfx, fixed=nfx,
+                        required=max(bfx + sn - sb, sn - pad + need)))
+    return out
+
+
+def apply_reprice(raw, req):
+    """set fixed_cycles = required on the given istcyc_required rows; the latency row (fixed / cycles / natural) moves by the
+    same delta.  -> {lane: (old, new)} (rows already at required are left alone)"""
+    lat = (raw.get("latency") or {}).get("lanes") or {}
+    byid = {L.get("id"): L for L in raw.get("lanes") or []}
+    done = {}
+    for x in req:
+        lid, nfx, want = x["lane"], x["fixed"], x["required"]
+        if nfx == want:
+            continue
+        byid[lid]["fixed_cycles"] = want
+        r = lat.get(lid)
+        if r is not None:
+            for f in ("fixed", "cycles", "natural"):
+                if f in r:
+                    r[f] = int(r[f]) + (want - nfx)
+        done[lid] = (nfx, want)
+    return done
+
+
 def depth_changed_lanes(raw, braw):
     """{lane id: (base depth, new depth)} for lanes on types whose internal_stations changed, whose source OUT + destination IN
     station depth differs from the base (no fixed_cycles rule: every bound depth that moves)"""
@@ -1723,44 +1815,64 @@ def check_cabind(plan, sidecar, raw=None):
     return out
 
 
-def check_istcyc(plan, baseline, max_list=8):
-    """FAIL ISTCYC per touched lane whose fixed_cycles was not re-priced (see ISTCYC-1122 in the doc)"""
+def _istcyc_line(x):
+    s, d = x["src"], x["dst"]
+    if x["rule"] == "native":
+        return (f"FAIL ISTCYC lane {x['lane']}: stations {s[0]}.{s[1]} -> {d[0]}.{d[1]} source+destination {x['base']} -> "
+                f"{x['new']}, fixed_cycles {x['fixed']} (base {x['base_fixed']}), required {x['required']}")
+    return (f"FAIL ISTCYC lane {x['lane']}: kit source stations {s[0]}.{s[1]} {x['base']} -> {x['new']} (-> {d[0]}.{d[1]}; "
+            f"kit_source_station_pricing keeps the receiver delay only with the source delta), fixed_cycles {x['fixed']} "
+            f"(base {x['base_fixed']}), required {x['required']}")
+
+
+def check_istcyc(plan, baseline, max_list=8, asbuilt=None, tree=None):
+    """FAIL ISTCYC per touched lane whose fixed_cycles was not re-priced (see ISTCYC-1122 / ISTCYC-KIT-1129 in the doc)"""
     if not baseline:
         return []
     raw, braw = _load(plan), _load(baseline)
     if not raw or not braw:
         return []
-    bad = [x for x in istcyc_lanes(raw, braw) if x[6] != x[4]]
+    ab, _how = resolve_asbuilt(plan, raw, tree, asbuilt)
+    bad = [x for x in istcyc_required(raw, braw, ab if isinstance(ab, dict) else None) if x["fixed"] != x["required"]]
     if not bad:
         return []
-    out = [f"FAIL ISTCYC lane {lid}: stations {s[0]}.{s[1]} -> {d[0]}.{d[1]} source+destination {db} -> {dn}, fixed_cycles "
-           f"{nfx} (base {bfx}), required {dn}" for lid, s, d, db, dn, bfx, nfx in bad[:max_list]]
+    out = [_istcyc_line(x) for x in bad[:max_list]]
     if len(bad) > max_list:
         out.append(f"FAIL ISTCYC ... {len(bad) - max_list} more lane(s)")
     out.append(f"FAIL ISTCYC fix: python3 -I tools/die_plan/plan_gate_pre.py reprice --plan {plan} --baseline-plan {baseline} "
-               f"--out PLAN2.json   ({len(bad)} lane(s): " + ",".join(str(x[0]) for x in bad[:20]) + ")")
+               f"[--asbuilt AB.json] --out PLAN2.json   ({len(bad)} lane(s): " + ",".join(str(x["lane"]) for x in bad[:20]) + ")")
     return out
 
 
-def reprice(plan, baseline, out):
-    """set fixed_cycles = new source + destination on exactly the ISTCYC lanes; the latency row (fixed / cycles / natural)
-    moves by the same delta.  -> {lane: (old, new)}"""
+def reprice(plan, baseline, out, asbuilt=None, tree=None):
+    """set fixed_cycles = required on exactly the ISTCYC lanes (native rule: new source + destination; kit rule: base fixed +
+    the source kit delta); the latency row (fixed / cycles / natural) moves by the same delta.  -> {lane: (old, new)}"""
     raw, braw = json.loads(Path(plan).read_text()), json.loads(Path(baseline).read_text())
-    lat = (raw.get("latency") or {}).get("lanes") or {}
-    byid = {L.get("id"): L for L in raw.get("lanes") or []}
-    done = {}
-    for lid, _s, _d, _db, dn, _bfx, nfx in istcyc_lanes(raw, braw):
-        if nfx == dn:
-            continue
-        byid[lid]["fixed_cycles"] = dn
-        r = lat.get(lid)
-        if r is not None:
-            for f in ("fixed", "cycles", "natural"):
-                if f in r:
-                    r[f] = int(r[f]) + (dn - nfx)
-        done[lid] = (nfx, dn)
+    ab, _how = resolve_asbuilt(plan, raw, tree, asbuilt)
+    done = apply_reprice(raw, istcyc_required(raw, braw, ab if isinstance(ab, dict) else None))
     Path(out).write_text(json.dumps(raw, indent=1, ensure_ascii=False) + "\n")
     return done
+
+
+def resolve_asbuilt(plan, raw, tree=None, asbuilt=None):
+    """-> (as-built dict or None, how): --asbuilt, else the plan's own asbuilt section, else <plan dir>/{plan_of_record/native_bind,
+    plan_inputs/run,native_bind,.}/asbuilt_run*.json (newest), else the same under <tree>/physical/die_plan/*/"""
+    if isinstance(asbuilt, dict):
+        return asbuilt, "given"
+    if asbuilt:
+        return _load(asbuilt), f"--asbuilt {asbuilt}"
+    if isinstance((raw or {}).get("asbuilt"), dict):
+        return raw["asbuilt"], "the plan's own asbuilt section"
+    pd = Path(plan).resolve().parent
+    cands = []
+    for rel in ("plan_of_record/native_bind", "plan_inputs/run", "native_bind", "."):
+        cands += sorted((pd / rel).glob("asbuilt_run*.json"), key=lambda q: q.stat().st_mtime, reverse=True)
+    if not cands and tree:      # a composed plan outside the tree (c8/..json): the tree's own plan_of_record asbuilt_run
+        for g in ("physical/die_plan/*/plan_of_record/native_bind/asbuilt_run*.json", "physical/die_plan/*/plan_inputs/run/asbuilt_run*.json"):
+            cands += sorted(Path(tree).glob(g), key=lambda q: q.stat().st_mtime, reverse=True)
+    if cands:
+        return _load(cands[0]), str(cands[0])
+    return None, ""
 
 
 def check_istprice(tree, plan, asbuilt=None, max_list=10):
@@ -1771,21 +1883,7 @@ def check_istprice(tree, plan, asbuilt=None, max_list=10):
     except ImportError as e:
         return [f"FAIL ISTPRICE cannot run: {e}"]
     raw = _load(plan) or {}
-    ab, how = None, ""
-    if asbuilt:
-        ab, how = _load(asbuilt), f"--asbuilt {asbuilt}"
-    elif isinstance(raw.get("asbuilt"), dict):
-        ab, how = raw["asbuilt"], "the plan's own asbuilt section"
-    else:
-        pd = Path(plan).resolve().parent
-        cands = []
-        for rel in ("plan_of_record/native_bind", "plan_inputs/run", "native_bind", "."):
-            cands += sorted((pd / rel).glob("asbuilt_run*.json"), key=lambda q: q.stat().st_mtime, reverse=True)
-        if not cands and tree:      # a composed plan outside the tree (c8/..json): the tree's own plan_of_record asbuilt_run
-            for g in ("physical/die_plan/*/plan_of_record/native_bind/asbuilt_run*.json", "physical/die_plan/*/plan_inputs/run/asbuilt_run*.json"):
-                cands += sorted(Path(tree).glob(g), key=lambda q: q.stat().st_mtime, reverse=True)
-        if cands:
-            ab, how = _load(cands[0]), str(cands[0])
+    ab, how = resolve_asbuilt(plan, raw, tree, asbuilt)
     if not raw.get("lanes") or not raw.get("partition_types"):
         return []                                         # nothing to price (fixtures, type-only plans)
     types = raw.get("partition_types") or {}
@@ -3046,7 +3144,7 @@ def _check_unscoped(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, b
         findings += check_deadin(tree, plan, asbuilt)
     _pt.mark("ISTCYC")
     if "ISTCYC" not in skip:                             # ISTCYC-1122: touched lanes only, seconds
-        findings += check_istcyc(plan, rb)
+        findings += check_istcyc(plan, rb, asbuilt=asbuilt, tree=tree)
     _pt.mark("ISTPRICE")
     if "ISTPRICE" in skip:
         findings.append("WARN ISTPRICE --skip ignored: ISTPRICE is not skippable (FABLE FLOW REVIEW 11-23 22:50)")
@@ -3988,6 +4086,8 @@ def main(argv=None):
     rp.add_argument("--plan", required=True)
     rp.add_argument("--baseline-plan", required=True)
     rp.add_argument("--out", required=True)
+    rp.add_argument("--asbuilt", help="ISTCYC-KIT-1129: the bind as-built (kit_source_station_pricing scope); default: as PRE resolves it")
+    rp.add_argument("--tree")
     m = sub.add_parser("mkproof")
     m.add_argument("--plan", required=True)
     m.add_argument("--baseline-plan")
@@ -3997,7 +4097,7 @@ def main(argv=None):
     m.add_argument("--result", default="pass", choices=("pass", "fail", "withdrawn"))
     a = ap.parse_args(argv)
     if a.cmd == "reprice":
-        d = reprice(a.plan, a.baseline_plan, a.out)
+        d = reprice(a.plan, a.baseline_plan, a.out, asbuilt=a.asbuilt, tree=a.tree)
         print(f"reprice: {len(d)} lane(s) re-priced; wrote {a.out}" + "".join(f"\n  {k}: fixed_cycles {o} -> {n}" for k, (o, n) in sorted(d.items())))
         return 0
     if a.cmd == "localize":

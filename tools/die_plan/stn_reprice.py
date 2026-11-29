@@ -93,22 +93,10 @@ def check_stnprice(plan, max_list=5, baseline=None):
     return lines
 
 
-def reprice_raw(raw, braw):
-    """(a) in memory: the plan_gate_pre.reprice edit.  -> {lane: (old, new)}"""
-    lat = (raw.get("latency") or {}).get("lanes") or {}
-    byid = {L.get("id"): L for L in raw.get("lanes") or []}
-    done = {}
-    for lid, _s, _d, _db, dn, _bfx, nfx in G.istcyc_lanes(raw, braw):
-        if nfx == dn:
-            continue
-        byid[lid]["fixed_cycles"] = dn
-        r = lat.get(lid)
-        if r is not None:
-            for f in ("fixed", "cycles", "natural"):
-                if f in r:
-                    r[f] = int(r[f]) + (dn - nfx)
-        done[lid] = (nfx, dn)
-    return done
+def reprice_raw(raw, braw, ab=None):
+    """(a) in memory: the plan_gate_pre.reprice edit (native + ISTCYC-KIT-1129 kit rule; ab = the bind as-built, None =
+    kit pricing assumed).  -> {lane: (old, new)}"""
+    return G.apply_reprice(raw, G.istcyc_required(raw, braw, ab))
 
 
 def _upstream(raw, seeds, members, hops):
@@ -186,7 +174,8 @@ def wrap(argv, a):
         return rc or 2
     text = plan_out.read_text()
     raw, braw = json.loads(text), json.loads(plan_in.read_text())
-    done = reprice_raw(raw, braw)
+    _ab, _how = G.resolve_asbuilt(plan_out, raw, a.tree, a.asbuilt)      # ISTCYC-KIT-1129: kit_source_station_pricing scope
+    done = reprice_raw(raw, braw, _ab if isinstance(_ab, dict) else None)
     if done:
         try:
             import param_class_split as PCS
