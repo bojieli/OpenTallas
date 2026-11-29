@@ -269,6 +269,15 @@ def journal_ops(ap_dir, ops, src=""):
     with open(Path(ap_dir) / "journal_ops.jsonl", "a") as f:
         f.write(json.dumps(ops) + "\\n")
     return "id1"
+def drive_launch(AP, cfg, st, die, r, hub, delay_s=0.0, infra=False):
+    before = {k: json.loads(json.dumps(v)) for k, v in st.items() if k != "items"}
+    rec = launch_safe(AP, cfg, st, die, r, hub)
+    ops = book_ops(before, {k: v for k, v in st.items() if k != "items"})
+    if ops:
+        journal_ops(AP.AP_DIR, ops)
+    if infra:
+        AP.log(f"FAKE-DRIVE infra {die}/{r['item']}")
+    return rec, ops
 '''
 
 
@@ -824,6 +833,7 @@ def test_drive_launches_driven_die_for_real_and_journals_book_ops(fake_wave, tmp
     assert (fake_wave["ap"] / "launched_good1").exists() and "KIT-WAVE LAUNCH s81/good1" in real_log.read_text()
     ops = [json.loads(ln) for ln in (fake_wave["ap"] / "journal_ops.jsonl").read_text().splitlines()]
     assert ["set", "struct_stops", "good1", {"forced_n": 1}] in [o for line in ops for o in line]
+    assert "FAKE-DRIVE infra s81/infra_row" in real_log.read_text()            # the INFRA flag reaches drive_launch (no cap re-check there)
     assert res["refused"]["qwen_compute/writes"].startswith("TAINTED")          # a shadow die stays sandboxed after the real launches
     assert [w["item"] for w in res["would"] if w["die"] == "qwen_compute"] == ["good2"]
 
@@ -907,3 +917,37 @@ def test_host_inputs_cache_applies_fresh_and_probes_when_stale(tmp_path):
     assert cfg2["_spill_marked"] == {"epyc7": ["s81"]} and cfg2["_otrun_status"] == {"new": 1}       # status is never taken from the cache
     assert st2["src_incomplete_last"] == {"t": 1, "dies": {}} and K.GEN_DISK_MIN_GB == 90
     assert S.host_inputs_cached(K, AP, {"dies": {}}, {}, {}, tmp_path, max_age=0) == "probed" and len(calls) == 2
+
+
+def test_daemon_heartbeat_and_release_after_failed_evaluations(tmp_path, monkeypatch):
+    d, src, calls = _daemon(tmp_path, {"would": [], "refused": {}})
+    d.drive_enabled, d.cfg_drive = True, {"s81"}
+    d.evaluator = lambda dies, *a, **kw: {"would": [], "refused": {}}
+    d.run_eval(now=1.0, reconcile=True)
+    hb = S.drive_hb_path(tmp_path, "s81")
+    assert "s81" in d.drive_locks and hb.exists()
+    os.utime(hb, (1.0, 1.0))
+    d.run_eval(now=2.0, reconcile=True)
+    assert hb.stat().st_mtime > 1000                                             # a deciding evaluation touches the heartbeat
+    d.evaluator = lambda dies, *a, **kw: {"would": [], "refused": {}, "errors": {"s81": "boom"}}
+    os.utime(hb, (1.0, 1.0))
+    for i in range(S.DRIVE_FAIL_RELEASE):
+        d.run_eval(now=3.0 + i, reconcile=True)
+    assert "s81" not in d.drive_locks and hb.stat().st_mtime < 1000             # released, heartbeat left to age
+    d.run_eval(now=10.0, reconcile=True)
+    assert "s81" not in d.drive_locks                                            # not retaken before DRIVE_FAIL_RETRY_S
+    d.drive_fail_t["s81"] = time.time() - S.DRIVE_FAIL_RETRY_S - 1
+    d.evaluator = lambda dies, *a, **kw: {"would": [], "refused": {}}
+    d.run_eval(now=11.0, reconcile=True)
+    d.run_eval(now=12.0, reconcile=True)
+    assert "s81" in d.drive_locks
+
+
+def test_probe_books_carry_the_shadows_newer_verdicts_only(tmp_path):
+    (tmp_path / "cache").mkdir()
+    st = {"bind_preflight": {"g1": {"t": 100, "sig_t": 500, "stale": {}}, "g2": {"t": 900}}}
+    S.probe_books_save({"bind_preflight": {"g1": {"t": 100, "sig_t": 800, "stale": {"x": 1}}, "g2": {"t": 50}, "g3": {"t": 10}},
+                        "bind_probe_host": {"s81": {"host": "epyc8"}}}, tmp_path)
+    assert S.probe_books_load(st, tmp_path) == 3
+    assert st["bind_preflight"]["g1"]["sig_t"] == 800 and st["bind_preflight"]["g2"] == {"t": 900} and "g3" in st["bind_preflight"]
+    assert st["bind_probe_host"] == {"s81": {"host": "epyc8"}}
