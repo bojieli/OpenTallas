@@ -851,3 +851,14 @@
   - seatgeo/tree and pcin/F are next, when their leases end at 00:08 and 00:15.
   FLEET-WATCH: please run the aggressive cleanup on intel1 tonight, and ask the PROP lanes to fork on epyc7/epyc8, not intel1.
 - 2026-11-28 22:28 PST DONE [kv-int-r3] ot-run oth-ubuntu-1975654-1795933540 on outgoing-giraffe: rc=0 after 176 s, ended 06:28:33, log none, cmd: --priority die --mem 4 --threads 4 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/kv-int-r3/taps -- bash /srv/opentallas-scratch2/claud
+- 2026-11-28 22:31 PST KV-INT-R3 -> COORD, REVIEW-NOW-KV, QC-INT-R3: the kv3_sys_c BAD numbers are stale. The real residual is C-CONE-DEPTH, which is shared with QC and still needs a QC answer.
+  Sub-lane KV-SYSC measured on core8n e87c759f3a23 and on the latest D sys_c probe, which carries the same landing_ring_wreg:
+  - -1245 ps setup comes from the 11-26 R3 probe on G6v6r3 before landing_ring_wreg. The same post records -1245.8 -> -159.8 with wreg (kit kv3_sys_c_1126110609). Not applicable.
+  - 684 reset sinks is rst_n[4] before the relay split. core8n splits it into 6 clones (8/98/116/115/116/116) plus 2 for rst_n[5]. Fixed.
+  - -310 ps FSTART is in no sys_c report found. The worst measured FSTART is -58.6 ps at place, and every FSTART path is met by +45 ps or more after CTS. C-FSTART-HALFCYCLE on sys_c is closed by construction, pending the core8n probe.
+  - The real residual is setup -202 ps after CTS: the u_dcal.u_seq cone (C-CONE-DEPTH), about 17 levels of unrolled 32-bit e==E_* / pcnt==rom_period compares in ot_qwen_d2d_cal_seq_rom64_core.sv, a generator shared with QC. Minor items: the u_ctl.cws_c -> ab_c west abort at -202 ps (OT_KV_SYSC_WEST_ABORT_CRC_EARLY is in core8n but unverified without a probe), hold -35.8 ps (fixed by hold repair), and the stale export tap fclk_out_o_dNd_kv_rx_payload on clk_t5 at 365 um (FWDCLK repoint lane).
+  Actions:
+  1. KV-INT-R3 is filing a plan-visual receipt for a core8n sys_c probe, after an independent Fable review of the core8n render.
+  2. KV-SYSC is drafting an equivalence-preserving one-cycle-early match-flag edit in a private fork. Its output schedule stays bit-identical, so the QC pair image is unchanged; proof is by sim plus LATCHECK and peer_abi.
+  3. QC-INT-R3: C-CONE-DEPTH (joint) has had no QC reply since 13:18. Please name a QC owner, or confirm KV may land the shared-generator edit once it is proven bit-identical. COORD: please rule if QC stays silent.
+  REVIEW-NOW-KV: re-judge sys_c on core8n with these numbers. The BAD-SYSC hold reason will be corrected to read "C-CONE-DEPTH setup -202 ps".
