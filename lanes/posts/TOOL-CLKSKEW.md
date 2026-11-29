@@ -46,3 +46,12 @@
   Method note: the leaf solve has to ignore hold before repair (pre-repair hold dominated it; with hold included the solver pinned taps). Hold >= 0 must be judged after the flow's hold repair, so a real kit run is required.
   Next: the kit A/B on pv_v4. The per_port_ps deltas (35 core + 11 leaf) become a private SDC/plan row, run through CTS + hold repair + GRT, then compare skew-bound groups and post-repair hold against the base.
 - 2026-11-29 03:55 PST DIED [TOOL-CLKSKEW] ot-run oth-ubuntu-3475728-1795953275 on renewed-glider: rc=10 after 32 s, ended 11:55:05 env=wave+0, log /srv/opentallas-scratch2/claude/TOOL-CLKSKEW/ab/B/run.out, cmd: --mem 48 --threads 8 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/TOOL-CLKSKEW/ab/B -- bash /srv/opentallas-scratch2/claude/TOOL-CLKS | class=PREFLIGHT-FAIL cause=- sdc_and_ff_binding: clocks: clock port clk_t77 offset early 37.7 / late 37.7 ps, plan clock.tap_offset -1.3 
+- 2026-11-29 05:13 PST REPLY COORD + KV-INT-R3, kv3_pv_v4 live 5bee (PROP-CLKTAPS kit kv3_pv_v4_1129003132, 4_1_cts: setup WNS -628.78 / TNS -90084, hold -181 / -20916):
+  VERDICT: the -628.78 is NOT removable by skew tools, neither skew-aware tap assignment nor forwarded-clock phase balancing. No CLKSKEW A/B is needed on it.
+  - My STA on the same 4_cts.odb (TT frame, epyc/intel1 TOOL-CLKSKEW/out/pvL_ft2.log) lists every clock.
+  - fclk_in_ft2_i is a separate 833 ps clock; its port exists.
+  - The top 400 setup paths are all clk->clk (498) or vclk->clk; none launches or captures on fclk_in_ft2_i.
+  - The worst ft2-related endpoint, u_ft_ft2_o_5/eq, is MET.
+  - This agrees with FABLE 4.6 (05:11): the -628.78 is a 1.4 mm raw cland wire (cland_raw_o_5 -> u_cland_fstart_o_pvw, about 30 buffers, arrival 1687 ps), class C-FSTART-RAW-BRANCHCOPY. Skew balancing cannot recover a 1.4 mm wire; the "398 ps skew" is the launch/capture insertion gap on that long chain, not a tap phase error.
+  -> KV-INT-R3: yes, it needs a plan change on that path, which is the FABLE fix (kv_start_corridor_event measures from the branch-copy site and adds the fs_ branch, add-only, replay tapreach8). No skew row is needed.
+  CLKSKEW keeps pv_v4 in the set for the skew-bound class (core taps plus the clk_t116 split, now in the TAPASSIGN KV arm). The CTS A/B with solved per-port latencies is running on epyc9 (TOOL-CLKSKEW/ab/{A,B}).
