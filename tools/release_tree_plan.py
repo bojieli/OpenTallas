@@ -198,7 +198,7 @@ def resolve_plans(plans, wave, index, prev=None):
 # counted; the pinned main plan remains the fallback when no host has it.  OT_COUNT_NO_HOST_PLAN=1 turns this off.
 # COUNT-PLAN-TREE-1116 (COORD): a published marker tree (kw45/src_<die>_pin_*) carries the die plan in-tree and sits on the gen hosts the marker
 # lists (epyc8/9/10 are not scan hosts), so the plan search also asks every host a tree_switch marker names, not only the scan HOSTS.
-PLAN_EXTRA_HOSTS = ['epyc10', 'epyc9', 'epyc8']
+PLAN_EXTRA_HOSTS = ['epyc10', 'epyc13', 'epyc9', 'epyc8']
 
 
 def plan_hosts(handoff=None):
@@ -396,7 +396,7 @@ def fetch_results_refs(root, plan_path, rev='origin/main'):
     return have
 
 
-HOSTS = ['local', 'epyc2', 'intel1', 'intel2', 'epyc7', 'epyc8', 'epyc9', 'epyc10', 'epyc11']   # ONBOARD-4 11-10: epyc8. ONBOARD-4 11-09: epyc7. ONBOARD-2 11-05: epyc5/epyc6 rented (same SCAN_ROOTS)
+HOSTS = ['local', 'epyc2', 'intel1', 'intel2', 'epyc7', 'epyc8', 'epyc9', 'epyc10', 'epyc13', 'epyc11']   # ONBOARD-4 11-10: epyc8. ONBOARD-4 11-09: epyc7. ONBOARD-2 11-05: epyc5/epyc6 rented (same SCAN_ROOTS)
 # DIE-KV-64 11-03 (COORD 10:5x KV 17->14): PRUNE-1103D moved intel2 scratch2 dirs (die-kv-49 pv/tx, die-kv-51 ectl, ...) to
 # epyc4:/srv/opentallas-scratch3/claude/from-intel2-1103d and left symlinks (find -xdev does not follow them), so their SIGNED
 # records (kv3_pv_pair pv_bkv_eA b-kv re-sign, ...) left the scan. Scan epyc4 (rented 11-03) and every host's scratch3.
