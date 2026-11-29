@@ -214,3 +214,11 @@ def test_build_picks_the_shared_point_with_the_best_worst_kit_score(tmp_path):
     e = cal["dies"]["qc"]
     assert e["pick"] == "joint" and e["scales"] == dict(zip(rc_wire_cal.KEYS, b))   # never the untested median (0.85, 1.8)
     assert e["kits"][0]["at_pick"]["median"] == -24 and e["kits"][1]["at_pick"]["p90"] == 10
+
+
+def test_checked_in_defaults_are_on_for_the_four_calibrated_dies():
+    cal = rc_wire_cal.load_cal(rc_wire_cal.CAL_FILE)
+    on = {d for d, e in cal["dies"].items() if e.get("default")}
+    assert on == {"qwen_compute", "s81", "s81_head", "qwen_kvsys"} and cal["version"] >= 6
+    for d in on:
+        assert rc_wire_cal.die_entry(cal, d)["kits"], d

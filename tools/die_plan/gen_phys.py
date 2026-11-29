@@ -3666,7 +3666,10 @@ def rc_signal_cfg(P_name, flow="type"):
 def rc_wire_cal_cfg(P_name):
     """TOOL-RCCAL 11-29 (C-CTS-TT-OPTIMISTIC-VS-GRT): config.mk line of the calibrated placement-basis set_wire_rc overlay
     (rc_wire_cal.json, rc_wire_cal.py): on for a die whose entry is "default": true, or for any die with an entry when gen env
-    OT_RC_WIRE_CAL=1; OT_RC_WIRE_CAL=0 = off.  Asked for (=1) without a die entry = refused (fail closed).  Off = byte-equal kit."""
+    OT_RC_WIRE_CAL=1; OT_RC_WIRE_CAL=0 = off.  Asked for (=1) without a die entry = refused (fail closed).  Off = byte-equal kit.
+    DEFAULT ON for qwen_compute / s81 / s81_head / qwen_kvsys from rc_wire_cal.json v6 (COORD ruling 506f8ff 11-29 TOOL DEFAULTS:
+    tests pass + rt gate GREEN -> default for every unclosed type; signed types untouched because the wave never rebuilds a
+    counted design, kit_wave.counted_now)."""
     v = os.environ.get("OT_RC_WIRE_CAL", "").strip()
     if v == "0":
         return []

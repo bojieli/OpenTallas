@@ -2,7 +2,8 @@
  "basis": "placement set_wire_rc fitted to the GRT TT gate (estimate_parasitics -global_routing on the kit layer table with OT_RC_SIGNAL x die scale) on the same 5_1_grt DB; scales are relative to the kit setRC_rcx.tcl set_wire_rc",
  "dies": {
   "qwen_compute": {
-   "default": false,
+   "default": true,
+   "default_why": "COORD ruling 506f8ff 11-29 TOOL DEFAULTS (tests pass + rt gate GREEN): default for every unclosed type; signed types untouched (the wave never rebuilds a counted design); off per kit: gen env OT_RC_WIRE_CAL=0",
    "kits": [
     {
      "at_pick": {
@@ -59,47 +60,49 @@
     "r_clock": 1.0,
     "r_signal": 1.0
    },
-   "version": 1
+   "version": 6
   },
   "qwen_kvsys": {
-   "default": false,
+   "default": true,
+   "default_why": "COORD ruling 506f8ff 11-29 TOOL DEFAULTS (tests pass + rt gate GREEN): default for every unclosed type; signed types untouched (the wave never rebuilds a counted design); off per kit: gen env OT_RC_WIRE_CAL=0",
    "kits": [
     {
      "at_pick": {
-      "median": -5.84,
-      "p90": 64.82,
-      "rms": 43.02,
-      "wns_gap": -18.87
+      "median": -38.22,
+      "p90": 13.61,
+      "rms": 50.85,
+      "wns_gap": -91.93
      },
-     "best": "g4",
-     "fit": "/srv/opentallas-scratch2/claude/TOOL-RCCAL/out/fits/kv_sys_c.json",
-     "mean": 8.87,
-     "median": -5.84,
-     "n": 498,
-     "p90": 64.82,
+     "best": "m4",
+     "fit": "out/fits/kv_sys_c_S.json",
+     "mean": -32.86,
+     "median": -38.22,
+     "n": 500,
+     "p90": 13.61,
      "ref": "grt_gate.tsv",
-     "rms": 43.02,
+     "rms": 50.85,
      "scales": {
       "c_clock": 1.0,
-      "c_signal": 1.6,
+      "c_signal": 1.75,
       "r_clock": 1.0,
-      "r_signal": 0.6
+      "r_signal": 0.7
      },
-     "wns_gap": -18.87
+     "wns_gap": -91.93
     }
    ],
-   "note": "KV kv3_sys_c GRT DB (TOOL-RCCAL 11-29); A/B pending",
+   "note": "KV kv3_sys_c GRT DB, grid3+grid5 (TOOL-RCCAL 11-29); A/B pending",
    "pick": "joint",
    "scales": {
     "c_clock": 1.0,
-    "c_signal": 1.6,
+    "c_signal": 1.75,
     "r_clock": 1.0,
-    "r_signal": 0.6
+    "r_signal": 0.7
    },
-   "version": 3
+   "version": 6
   },
   "s81": {
-   "default": false,
+   "default": true,
+   "default_why": "COORD ruling 506f8ff 11-29 TOOL DEFAULTS (tests pass + rt gate GREEN): default for every unclosed type; signed types untouched (the wave never rebuilds a counted design); off per kit: gen env OT_RC_WIRE_CAL=0",
    "kits": [
     {
      "at_pick": {
@@ -133,10 +136,11 @@
     "r_clock": 1.0,
     "r_signal": 0.6
    },
-   "version": 2
+   "version": 6
   },
   "s81_head": {
-   "default": false,
+   "default": true,
+   "default_why": "COORD ruling 506f8ff 11-29 TOOL DEFAULTS (tests pass + rt gate GREEN): default for every unclosed type; signed types untouched (the wave never rebuilds a counted design); off per kit: gen env OT_RC_WIRE_CAL=0",
    "kits": [
     {
      "at_pick": {
@@ -170,9 +174,9 @@
     "r_clock": 1.0,
     "r_signal": 0.6
    },
-   "version": 4
+   "version": 6
   }
  },
  "schema": "opentallas.rc_wire_cal.v1",
- "version": 4
+ "version": 6
 }
