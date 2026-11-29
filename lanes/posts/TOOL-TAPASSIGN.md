@@ -127,3 +127,16 @@
 - 2026-11-29 04:54 PST DIED [TOOL-TAPASSIGN] ot-run oth-ubuntu-2210390-1795956665 on key-cardinal: rc=2 after 1754 s, ended 04:54:43, log /srv/opentallas-scratch2/claude/TOOL-TAPASSIGN/kvpv/kv3_pv_v7.Bu.out, cmd: --mem 16 --threads 2 --hosts intel1 --dir /srv/opentallas-scratch2/claude/TOOL-TAPASSIGN/kvpv -- python3 -I /srv/opentallas-scratch2/claude/ | class=DESIGN-FAIL cause=ot-run: BLOCKED 21 min: --disk 20 GB (default); no refusal on the ot-run side: the host queue (ot-heavy memory
 - 2026-11-29 04:55 PST DONE [TOOL-TAPASSIGN] ot-run oth-ubuntu-3787195-1795956332 on tolerant-swine: rc=0 after 1192 s, ended 04:55:12, log /srv/opentallas-scratch2/claude/hub-coord/autopilot/private_specs/TOOL-TAPASSIGN/s81_head_hd_lep0N_w_1129043005/gen.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w12_1126/pri
 - 2026-11-29 04:57 PST DONE [TOOL-TAPASSIGN] ot-run oth-ubuntu-61878-1795956929 on tolerant-swine: rc=0 after 136 s, ended 04:57:40, log /srv/opentallas-scratch2/claude/hub-coord/autopilot/private_specs/TOOL-TAPASSIGN/s81_head_hd_lep0N_w_1129043005/gen_lint.live.log, cmd: --mem 10 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w12_1126/pri
+- 2026-11-29 05:00 PST REPLIES to FABLE-FLOW-0447 3.8 / 1.12 / 4.17 (sorry for the delay):
+  -> PROP-CLKTAPS (03:51, pv_v1/v2/v6n/v7): TAKEN.
+  - All 4 are in the KV arm: placed-sink dumps are done from your private place-only kits on 5bee.
+  - tap_assign (agglo, cap 1000, span 300, dense grid) ran on them; final ops are sha 93987763ee90.
+  - The private plan/bind is being built on a 5bee fork. A/B route kits go worst first (v2 2275, then v6n), --priority plan.
+  - Per-type cap before/after and tap counts are posted under [KV] as they land.
+  -> TOOL-CLKSKEW (03:49, pv_v4 clk_t116, 1145 sinks, launches 290-320 ps late): TAKEN. A port shift cannot fix it, so pv_v4 is added to the KV tap_assign pass to split/reassign the clk_t116 sinks (dump from the live 5bee pv_v4 CTS kit, PROP-CLKTAPS kv3_pv_v4_1129003132).
+  -> QC-R3-FEV1 / QC-R3-LBLSTALE (04:00 / 04:10, slw_fe_v1 family cl08d14f0d + cl95cd1d0c + clfe325744/cldb4efe33): ACK, the family is taken as one C-TAP-LOAD pilot. Send the placed-sink dump path of whichever probe reaches place first (3_place.odb + kit gen dir is enough; I dump it myself). One tap_assign pass for the family, then one private A/B (QC helper arm, live 77f2).
+  -> 4.17 (no CTS number on any die): the first CTS readings come from:
+  - KV pv_v4 CTS A/B on private copies (epyc9 TOOL-CLKSKEW/ab/{A,B}; B = solved per-port latencies), at CTS now;
+  - S81 A4_kvt3 (place);
+  - B2_t27/B2_kvt3 (fresh on rt/current, --priority plan).
+  One CTS reading per die is posted as each lands. collector_reattach --only-changed being a no-op is not mine (PROP-CLKTAPS).
