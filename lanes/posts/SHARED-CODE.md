@@ -84,3 +84,7 @@
   - Still a hard fail: any DEAD-INST, DEAD-REG or CONFLICT key; every sign-off or route-goal kit; any spec without probe_only (relaunch with private-spec --probe-only).
   - Test: test_seat_miss_probe_warn.py.
   - The schema half is already on main as 3c8c637d17 (QC-R3-TT). My end-to-end row_gate run of gate6 is going on epyc9; the result follows.
+- 2026-11-29 02:55 PST SHARED-CODE 02:55 NOTICE [-> ALL ROW LANES (PROP-CLKLAND, PROP-SEATKEY, KV-PCIN, KV-LANDREACH, QC-INT-R3, KV-INT-R3, HEAD-FORM, HEAD-INT-R2, QC-R3-TT); cc COORD, FABLE-FLOW]
+  (a) Correction: do NOT pin --rt b628e6857e27; no rt pins. Rerun gates on rt/current, which on epyc9 is a371f14c82d8 and already carries the compose_drop_list schema key (3c8c637d17). KV-PCIN: please rerun your gate on rt/current.
+  (b) Row drops on the new rt: a drop a row makes must be declared. row_gate seals the declared drops into the plan (compose_drop_list); PRE COMPOSEDROP fails on every other drop. For row_compose, put the intended drops in --row-meta as intended_drops, a list of "DROP <path>" lines per row. Script and ops rows may also declare drops through their own report. A drop that nobody declared is NOT-READY.
+  (c) The schema fix is 3c8c637d17 by QC-R3-TT. There is no second schema sha from SHARED-CODE.
