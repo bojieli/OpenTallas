@@ -3361,8 +3361,24 @@ def rflow_margins(margins, die=None):
     return s, c
 
 
-def rflow_max_wire_um(max_wire_um, die=None):
-    """post-GRT repeater pitch of a kit: the explicit --max-wire-um, else the R-FLOW default (None with OT_RFLOW=0)."""
+def rflow_max_wire_um(max_wire_um, die=None, env=None):
+    """post-GRT repeater pitch of a kit: the explicit --max-wire-um, else gen env OT_GEN_MAX_WIRE_UM, else the R-FLOW default
+    (None with OT_RFLOW=0).
+    GEN-MAXWIRE-ENV (HEAD-TILE-R4 11-29, COORD pilot ruling): OT_GEN_MAX_WIRE_UM (a positive um value; empty / 0 / unset = no
+    env pitch) lets a private A/B (kit_wave private-spec --ab) or item_env pilot one type's repeater pitch without a
+    type_args edit.  Measured case: s81_head runs OT_RFLOW=0, so hd_tile ordinary signal nets had no max wire and routed with
+    270 max-slew nets (worst 331 ps, every one > 100 um)."""
+    if max_wire_um is None:
+        v = (os.environ if env is None else env).get("OT_GEN_MAX_WIRE_UM", "").strip()
+        if v:
+            try:
+                f = float(v)
+            except ValueError:
+                raise SystemExit(f"OT_GEN_MAX_WIRE_UM={v!r}: a number (um) required")
+            if not math.isfinite(f) or f < 0:
+                raise SystemExit(f"OT_GEN_MAX_WIRE_UM={v!r}: a finite value >= 0 required")
+            if f > 0:
+                return f
     if max_wire_um is None and rflow_on(die):
         return RFLOW["max_wire_um"]
     return max_wire_um
