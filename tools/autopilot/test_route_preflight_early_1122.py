@@ -46,11 +46,14 @@ def test_route_preflight_cmd_uses_the_admission_bundle():
 
 def test_gen_stage_runs_route_preflight_before_place():
     src = (HERE / "kit_wave.py").read_text()
-    i_pf = src.index('rc, txt = run("preflight", otrun(8, 2, W, pf, gh, stage_disk_gb=2))')
-    i_rp = src.index('run("preflight_route", otrun(8, 2, W, _rpc, gh))')
+    # P-MAIN-TESTS-RED 11-29: the run() calls gained action= / tokens= arguments and route_preflight is a nested function defined before the gen stage; the rule is
+    # that its CALL sits after the source-tree preflight run and before the advisory read
+    i_pf = src.index('rc, txt = run("preflight", otrun(8, 2, W, pf, gh, stage_disk_gb=2, action="preflight"')
+    i_rp = src.index('run("preflight_route", otrun(8, 2, W, _rpc, gh, action="preflight_route"))')
     assert src.index("_rpc = route_preflight_cmd(AP, K, _rpr, hosts=(G,))") < i_rp
+    i_call = src.index("refused = route_preflight(runner, core)", i_pf)
     i_adv = src.index('_, rtxt = run("preflight_adv"')
-    assert i_pf < i_rp < i_adv
+    assert i_pf < i_call < i_adv
 
 
 def test_route_preflight_switch():

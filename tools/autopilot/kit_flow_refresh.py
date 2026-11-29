@@ -425,9 +425,11 @@ LATE_STAGES = {"cts": "cts", "grt": "grt", "route": "route", "finish": "route"}
 
 
 def _kit_resume(kit):
-    """the kit's own kit_resume.py (the wave ships it into every kit), else the copy beside this script; None when neither loads"""
+    """the copy beside this script (the launching tool), else the kit's own kit_resume.py; None when neither loads"""
     import importlib.util
-    for p in (os.path.join(kit, "kit_resume.py"), os.path.join(os.path.dirname(os.path.abspath(__file__)), "kit_resume.py")):
+    # P-RESUME-GATE-FROM-LAUNCHER 11-29: the launching tool's copy first (a kit on an old rt carries that rt's check; see signoff_chain.prepare_reviewed_place)
+    mine, own = os.path.join(os.path.dirname(os.path.abspath(__file__)), "kit_resume.py"), os.path.join(kit, "kit_resume.py")
+    for p in ((own, mine) if os.environ.get("OT_KIT_RESUME_FROM_KIT") == "1" else (mine, own)):
         try:
             if os.path.isfile(p):
                 spec = importlib.util.spec_from_file_location("_kfr_kit_resume", p)

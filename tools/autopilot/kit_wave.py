@@ -8623,6 +8623,14 @@ def priority_args(sp):
     return ["--priority", p] if p in PRIVATE_PRIORITIES else []
 
 
+def plan_priority_env(sp):
+    """P-PLAN-PRIORITY-PLACE-RC1 11-29 (COORD urgent; TOOL-TAPASSIGN B2_t27 / B2_kvt3 died KW_PLACE_RC=1): a private spec with --priority plan reaches ot-run as `--priority plan`,
+    which ot-run refuses for a type build unless the plan marker OT_RUN_PLAN_OK=1 is in ITS environment.  _run_item sets it in its own process (every in-process stage
+    and the chain keep it, CHAIN_ENV_KEEP), but the PLACE stage runs ot-run in a detached systemd-run unit, which starts with a clean environment.  -> the --setenv
+    flags that give that unit the same admission class as the spec ([] for every other spec)"""
+    return ["--setenv=OT_RUN_PLAN_OK=1"] if priority_args(sp) == ["--priority", "plan"] else []
+
+
 def crit_args(sp):
     """ot-run admission flags of a NEAR-COUNT item, or of a private spec with a declared priority (empty otherwise)"""
     if sp.get("crit"):
@@ -12580,7 +12588,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
         event_path = Path(event_env).expanduser().absolute() if event_env else None
         cmd = ["systemd-run", "--user", "--quiet", "--collect", f"--unit={unit}",
                f"--setenv=PATH={HOME}/.local/bin:/usr/local/bin:/usr/bin:/bin", f"--setenv=HOME={HOME}",
-               "--setenv=OT_RUN_SPILL_HANDOFF=place", "--property=TimeoutStopSec=120",
+               "--setenv=OT_RUN_SPILL_HANDOFF=place", "--property=TimeoutStopSec=120", *plan_priority_env(sp),
                *([f"--setenv=OT_RUN_EVENT_ENV={event_path}"] if event_path else []), "/bin/bash", "-c",
                f"exec >> {shlex.quote(svc['log'])} 2>&1; echo KW_PLACE_START $(date +%s) {unit}; "
                + place_retry_sh(inner, svc["log"]) + "; echo KW_PLACE_RC=$rc"]

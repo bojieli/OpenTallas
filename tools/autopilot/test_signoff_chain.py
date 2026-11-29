@@ -350,7 +350,8 @@ def test_reviewed_chain_never_runs_a_changed_placement(tmp_path):
     assert result == 3 and calls == []
 
 
-def test_reviewed_chain_uses_only_stock_resume_after_place(tmp_path):
+def test_reviewed_chain_uses_only_stock_resume_after_place(tmp_path, monkeypatch):
+    monkeypatch.setenv("OT_KIT_RESUME_FROM_KIT", "1")          # this test drives the KIT's copy (the old behaviour, kept as an opt-out)
     import hashlib
     import json
     import signoff_chain as SC
@@ -389,3 +390,47 @@ def test_worker_requires_current_canonical_approval(monkeypatch):
         return SC.current_review_allows(review)
     assert check("GOOD")
     assert not check("BAD")
+
+
+def test_reviewed_resume_gate_runs_from_the_launching_tool_not_the_kits_old_rt(tmp_path, monkeypatch):
+    """P-RESUME-GATE-FROM-LAUNCHER 11-29 (COORD, TOOL-STAGEBAL): a kit placed on an old rt carries that rt's kit_resume.py (here: refuses, as the stamp bug did);
+    the gate is the launching tool's copy beside signoff_chain.py, so the fix reaches runs already in flight"""
+    import hashlib
+    import json
+    import signoff_chain as SC
+    monkeypatch.delenv("OT_KIT_RESUME_FROM_KIT", raising=False)
+    odb = tmp_path / "kit/run/results/asap7/t/base/3_place.odb"
+    odb.parent.mkdir(parents=True)
+    odb.write_bytes(b"reviewed")
+    kit = tmp_path / "kit"
+    runner = kit / "runner.sh"
+    runner.write_text("# OT_STAGE_RESUME_V1")
+    review = {"odb": str(odb.relative_to(kit)), "odb_sha256": hashlib.sha256(b"reviewed").hexdigest()}
+    (kit / "kit_resume.py").write_text("def auto_plan(*a, why_out=None, **kw):\n    why_out['why'] = 'inputs newer than synth: .rt_pin_run.json'\n    return None\n")
+    launcher = tmp_path / "launcher_tools"
+    launcher.mkdir()
+    (launcher / "kit_resume.py").write_text("def auto_plan(*a, **kw): return {'start': 'cts', 'reused_steps': ['place']}\n")
+    (launcher / "signoff_chain.py").write_text("")
+    monkeypatch.setattr(SC, "__file__", str(launcher / "signoff_chain.py"))
+    calls = []
+    opts = dict(run=lambda a: calls.append(a) or 0, refresh=None, so_tool=None, reviewed_place=review)
+    assert SC.continue_kit(kit, str(runner), "grt", 10, 2, **opts) == 0                       # the launcher's gate allows it
+    assert json.loads((kit / "resume.json").read_text())["start"] == "cts" and calls
+    monkeypatch.setenv("OT_KIT_RESUME_FROM_KIT", "1")
+    calls.clear()
+    assert SC.continue_kit(kit, str(runner), "grt", 10, 2, **opts) == 3 and not calls         # opt-out: the kit's own (old) check refuses
+    monkeypatch.delenv("OT_KIT_RESUME_FROM_KIT")
+    (launcher / "kit_resume.py").unlink()                                                      # no launcher copy: the kit's copy is the fallback
+    assert SC.continue_kit(kit, str(runner), "grt", 10, 2, **opts) == 3
+
+
+def test_flow_refresh_prefers_the_launching_tools_kit_resume(tmp_path, monkeypatch):
+    import kit_flow_refresh as KFR
+    monkeypatch.delenv("OT_KIT_RESUME_FROM_KIT", raising=False)
+    kit = tmp_path / "kit"
+    kit.mkdir()
+    (kit / "kit_resume.py").write_text("WHO = 'kit'\n")
+    mod = KFR._kit_resume(str(kit))
+    assert mod is not None and getattr(mod, "WHO", "") != "kit"                                # the copy beside kit_flow_refresh.py
+    monkeypatch.setenv("OT_KIT_RESUME_FROM_KIT", "1")
+    assert KFR._kit_resume(str(kit)).WHO == "kit"

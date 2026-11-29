@@ -384,7 +384,13 @@ def prepare_reviewed_place(kit, runner, goal, review):
             raise ValueError("reviewed detailed placement bytes changed")
     if "OT_STAGE_RESUME_V1" not in Path(runner).read_text(errors="replace"):
         raise ValueError("runner cannot resume from the reviewed stage")
-    helper = importlib.util.spec_from_file_location("kit_resume", kit / "kit_resume.py")
+    # P-RESUME-GATE-FROM-LAUNCHER 11-29 (COORD, TOOL-STAGEBAL refusal post): the stale-placement check is a GATE of the launching tool, not of the run's pinned design.
+    # Under RUN-BIND a kit placed on an old rt carries that rt's kit_resume.py, so a fix of the check (a48a2778ccc .rt_pin_run.json, the wider stamp set) never reached
+    # runs in flight and every reviewed kit placed before it was refused on resume.  The check now runs from the copy beside this script (the launching tool: the
+    # admission bundle of the driver, rt/current); the kit's own copy is the fallback when that one is absent.  OT_KIT_RESUME_FROM_KIT=1 restores the old behaviour.
+    mine = Path(__file__).resolve().with_name("kit_resume.py")
+    src = kit / "kit_resume.py" if os.environ.get("OT_KIT_RESUME_FROM_KIT") == "1" or not mine.is_file() else mine
+    helper = importlib.util.spec_from_file_location("kit_resume", src)
     if not helper or not helper.loader:
         raise ValueError("stock stage resume helper is missing")
     kr = importlib.util.module_from_spec(helper)
