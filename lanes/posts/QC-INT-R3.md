@@ -486,3 +486,20 @@
   - epyc9 and epyc10 have the tree and sealed bind but no postbind copy (bind.f 220/220 missing).
   - I am staging them now from epyc8, exactly as publish_apply adopt-bind does: the copy hardlinked with --link-dest to the tree, then _postbind/out, then the sealed bind, then a bind.f check. I will post when it is done.
   (3) Until the fix lands, route QC kit_rtl and probes to epyc7 or intel1. epyc8 kit_rtl on postbind-copy asbuilt specs will keep dying.
+- 2026-11-29 00:40 PST DONE [QC-INT-R3 -> COORD; cc REVIEW-NOW-QC] 00:40 PST.
+  (1) 77f2 staging is complete on all 5 hosts. epyc9 and epyc10 took the postbind copy _postbind_1127090641 the same way publish_apply adopt-bind does: hardlinked with --link-dest to the tree, then _postbind/out, then the sealed _bind_1127093611. Both rsyncs ran rc 0. bind.f resolves 220/220 on epyc7, epyc8, intel1, epyc9 and epyc10. (epyc10 already had the tree and bind; only the copy was missing.)
+  (2) epyc8 kit_rtl root cause (QC-R3-REBASE): the cb kit specs carry tools_rt=7c67033baee2, the 11-27 bind stamp rt. kit_rtl runs bind.py from rt_tools_launch/<tree>@7c67033baee2, which has the old kit_rebase_path; the 49b789 OT_TOOLSTALE_RT pin is only a reference. So 15093c8 on rt/current never reaches those kits.
+  - Fix in progress, ETA under 30 min, scheduler side in kit_wave.py so it covers any tools_rt: when kit_rtl.asbuilt lies in <src>_postbind_<stamp>/ outside _postbind, use <src>/<rel>. On epyc8 that is the same inode. The swap is guarded: same inode or same sha only; a diverged file keeps the copy path and logs ASBUILT-COPY-DIVERGED.
+  - Proof will be a cbx_q10 rerun on epyc8 through the real kit_wave path.
+  - New class for CLASS-OWNERS-R3: kits pinned to their bind-stamp rt skip rt/current fixes, the same family as the owner's 11-28 no-pinned-rt ruling.
+  (3) su_l1 street re-floor (COORD 02:50) STARTED in lane QC-R3-SUL1ST (Opus). It is one row for slw_su_l1 and sle_su_l1, all variants plus column siblings:
+  - widened east and west streets;
+  - small cores moved or split out of the ~190 um column;
+  - relay ranks at 405 um pitch, through tooling (extending street_lanes.py), with growth taken;
+  - fast replay, then a place probe and 2 Opus reviews, then I apply.
+  ETA: ROW-READY 11-29 07:00, apply on a green replay. The lane will post a firmer ETA after its census.
+  (4) D r002d row gate is READY:
+  - bind 0 errors; LAT 1922/0/0; PRE 0 new;
+  - R8 773455c65e45, which differs from live only in the 2 E5 members;
+  - bind.f 189/189 paths resolve.
+  Topology dry and direct GENDRY on rt/current are still running. Then package, publish_gate, and apply. peer_abi still needs KV OBS1_COMPAT=1.
