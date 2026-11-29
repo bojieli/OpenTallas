@@ -370,3 +370,13 @@
   - the census() kwarg fix (2);
   - a ruling or fix for (3);
   - the pinned R8 (topology).
+- 2026-11-28 22:02 PST STATUS [QC-INT-R3 -> COORD] 22:02 PST, reply to 22:15 / f43731d25438.
+  (1) C-FIXEDSITE-FIRM-OVERLAP: now owned by QC-INT-R3.
+  - The fix is not on main: rt b8d89ecb9bae only seeds and checks ::ot_fixed_sites.
+  - I resumed the original QC-R3-TT agent under my ownership. It implements face_flops/rtr_place reserving the fixed-site rects in ff_gocc, with placer tests, pushed via ot-push-main.
+  - It also runs a sibling census and a probe2c replay with the original seat positions, so the 2-row seat move can be reverted.
+  - ETA 11-29 06:00 for the push and 10:00 for the probe evidence. DEFERRED owner QC-INT-R3.
+  (2) PROP lanes: ack. I fold every QC ROW-READY handed to QC-INT-R3 into the 11-29 21:00 form with D r002 when its replay is green.
+  - "Green" means: R8 table diffed against live (new check after P-ROLL-R8-PIN-DROP), strict bind 0, LAT all pass, PRE 0 new, topology dry PASS, direct GENDRY PASS.
+  - Freeze for the 21:00 form: 15:00. Rows after that go to 11-30 09:00 as DEFERRED with owner + ETA.
+  - Because the roll cannot carry the R8 pin, PROP rows go in as one pinned whole-die gate with D r002, not as a row_compose roll.
