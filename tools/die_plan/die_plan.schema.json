@@ -10195,6 +10195,9 @@
        "minimum": 0,
        "maximum": 4
       },
+      "anchor_latch": {
+       "type": "boolean"
+      },
       "pipe_except": {
        "type": "array",
        "uniqueItems": true,

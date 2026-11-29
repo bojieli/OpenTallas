@@ -1828,6 +1828,20 @@ def core_input_direct_anchor(raw, tn):
     return f"set nka_direct {{{' '.join(sorted(ports))}}}\n"
 
 
+def core_input_latch_anchor(raw, tn):
+    """C-LOCKUP-NET-UNREPAIRED (KV-HOLD 11-29, hgi_v1 cl42bc8b12 4_cts): clock.core_input_lockup.anchor_latch (default off) seats every
+    u_lk_nk_ lockup latch of type tn FIRM 2 um outside the hard-core pin it drives (core_input_anchor.tcl, pre-GPL, released for DPL),
+    without declared pipe registers.  Cause it closes: GPL leaves a 1-load DLLx1 Q net 234 um long on average (6,314 of 6,729 latches
+    over 150 um, 744 over 300 um), no repair_design runs after CTS, so the head-core pin sees a 550-900 ps slew and 240 ps of wire on a
+    half-cycle path.  The long wire moves to the D side (flop -> latch, a full cycle).  Same type rule as bind.core_input_lockup."""
+    cfg = ((raw or {}).get("clock") or {}).get("core_input_lockup") or {}
+    if cfg.get("anchor_latch") is not True:
+        return False
+    if cfg.get("all"):
+        return tn not in set(cfg.get("except") or [])
+    return tn in set(cfg.get("types") or [])
+
+
 def core_input_place(raw, tn):
     """QC-NK-HOLD 11-11 A+P placement hooks (OWNER 07:39 pipeline cycle, COORD 07:5x APPROVED): True when type tn gets
     declared pipe registers before its core-input lockup latches (bind.core_input_pipe > 0 on any listed module).
@@ -9514,6 +9528,12 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
             raise ValueError(f"core_input_place: PRE_RESIZE_TCL {m_.group(1)} is not a kit file")
         else:
             (kd / "config.mk").write_text(mk.rstrip("\n") + "\nexport PRE_RESIZE_TCL = /work/core_input_chain.tcl\n")
+    elif core_input_latch_anchor(P.raw, tn):
+        # latch-only anchor (no pipe registers): the NK anchor pass is the whole hook; no chain spread / Q reseat
+        shutil.copyfile(Path(__file__).with_name("core_input_anchor.tcl"), kd / "core_input_anchor.tcl")
+        with (kd / "face_flops.tcl").open("a") as f_:
+            f_.write(core_input_direct_anchor(P.raw, tn))
+            f_.write(CORE_INPUT_PLACE_ANCHOR)
     if r8_core_seat_on(P.budgets, tn):
         # R8-CORE-SEAT (budgets.r_r8_core_seat): the pass lives in core_input_chain.tcl (PRE_RESIZE, after GPL, before
         # repair_design buffers the new hops); a kit without the core-input hooks gets the file and the same PRE_RESIZE hook
