@@ -37,3 +37,56 @@ def test_each_gate_run_gets_its_own_pytest_basetemp_and_tmpdir(monkeypatch, tmp_
     assert all(str(tmp_path) in bt and bt.startswith(tmpd) for bt, tmpd in seen)
     assert not [p for p in tmp_path.iterdir()]            # each run removed its own temp dir
     assert os.environ.get("TMPDIR") == old                  # and restored TMPDIR
+
+
+def _rt_env(m, monkeypatch, tmp_path):
+    monkeypatch.setattr(m, "xdist_workers", lambda *_a, **_k: 0)
+    monkeypatch.setattr(m, "test_sources", lambda t: [])
+    monkeypatch.setattr(m.S, "run", lambda *a, **k: type("R", (), {"returncode": 0})())
+    monkeypatch.setenv("OT_PUSH_TMPROOT", str(tmp_path))
+
+
+def test_retry_rounds_use_different_basetemp(monkeypatch, tmp_path):
+    m = _load()
+    _rt_env(m, monkeypatch, tmp_path)
+    monkeypatch.setattr(m, "widen_for", lambda *_a, **_k: ["x"])
+    seen = []
+
+    def fake_once(cmd, timeout):
+        seen.append(cmd[cmd.index("--basetemp") + 1])
+        return (1, "boom") if len(seen) == 1 else (0, "")
+
+    monkeypatch.setattr(m, "run_tests_once", fake_once)
+    assert m.run_tests(["tools/x/test_a.py"], 60) == 0
+    assert len(seen) == 2 and seen[0] != seen[1]
+
+
+def test_remove_tree_docker_cleanup_when_rmtree_leaves_path(monkeypatch):
+    m = _load()
+    calls = []
+    left = {"n": 1}
+    monkeypatch.setattr(m.shutil, "rmtree", lambda p, **k: None)
+
+    def fake_run(cmd, **k):
+        calls.append(cmd)
+        left["n"] = 0
+        return type("R", (), {"returncode": 0})()
+
+    monkeypatch.setattr(m.S, "run", fake_run)
+    monkeypatch.setattr(m.os.path, "exists", lambda p: bool(left["n"]))
+    m.remove_tree("/x/leftover")
+    assert len(calls) == 1 and calls[0][0] == "docker" and "alpine:3" in calls[0] and "/x/leftover:/w" in calls[0]
+    assert not any("sudo" in c for c in calls[0])
+
+
+def test_remove_tree_docker_failure_does_not_raise(monkeypatch, capsys):
+    m = _load()
+    monkeypatch.setattr(m.shutil, "rmtree", lambda p, **k: None)
+    monkeypatch.setattr(m.os.path, "exists", lambda p: True)
+
+    def boom(cmd, **k):
+        raise FileNotFoundError("docker")
+
+    monkeypatch.setattr(m.S, "run", boom)
+    m.remove_tree("/x/leftover")
+    assert "temp leftovers at /x/leftover" in capsys.readouterr().out

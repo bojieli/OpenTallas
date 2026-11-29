@@ -277,6 +277,25 @@ def xdist_workers(py, ntests, ncpu=None, env=None):
     return n
 
 
+def remove_tree(path):
+    """remove a temp tree; root-owned leftovers (docker-run tests) are removed docker-side, never with sudo.  Never raises."""
+    try:
+        shutil.rmtree(path, ignore_errors=True)
+        if not os.path.exists(path):
+            return
+        try:
+            S.run(["docker", "run", "--rm", "--network", "none", "-v", f"{path}:/w", "alpine:3", "sh", "-c",
+                   "rm -rf /w/* /w/.[!.]* /w/..?* 2>/dev/null; true"],
+                  stdin=S.DEVNULL, stdout=S.DEVNULL, stderr=S.DEVNULL, timeout=120)
+        except Exception:
+            pass
+        shutil.rmtree(path, ignore_errors=True)
+        if os.path.exists(path):
+            print(f"ot-push-main: temp leftovers at {path} (root-owned), left for ot-delete")
+    except Exception:
+        print(f"ot-push-main: temp leftovers at {path} (root-owned), left for ot-delete")
+
+
 def run_tests(tests, timeout, rounds=4):
     py = VENV_PY if os.access(VENV_PY, os.X_OK) else sys.executable
     if S.run([py, "-c", "import pytest"], capture_output=True).returncode:
@@ -291,15 +310,17 @@ def run_tests(tests, timeout, rounds=4):
     bt = tempfile.mkdtemp(prefix="ot-push-pytest-", dir=os.environ.get("OT_PUSH_TMPROOT") or None)
     old_tmp = os.environ.get("TMPDIR")
     os.environ["TMPDIR"] = bt
-    cmd = [py, "-m", "pytest", "-q", "-x", "-p", "no:cacheprovider", "--basetemp", os.path.join(bt, "pt"), *par, *tests]
     try:
         for n in range(1, rounds + 1):
+            # every round gets a fresh basetemp: pytest's startup rm_rf of a reused one dies on root-owned docker leftovers
+            cmd = [py, "-m", "pytest", "-q", "-x", "-p", "no:cacheprovider", "--basetemp", os.path.join(bt, f"pt{n}"), *par, *tests]
             print("ot-push-main: " + shlex.join(cmd[2:]))
             rc, o = run_tests_once(cmd, timeout)
             if rc == 0 or rc == 124 or n == rounds:
                 return rc
             if not widen_for(o):
                 return rc
+            remove_tree(os.path.join(bt, f"pt{n}"))
             print(f"ot-push-main: cone widened after failure; re-running (round {n + 1}/{rounds})")
         return rc
     finally:
@@ -307,7 +328,7 @@ def run_tests(tests, timeout, rounds=4):
             os.environ.pop("TMPDIR", None)
         else:
             os.environ["TMPDIR"] = old_tmp
-        shutil.rmtree(bt, ignore_errors=True)       # this run's own temp dir
+        remove_tree(bt)       # this run's own temp dir
 
 
 def affected_tests(tests, files, moved):
