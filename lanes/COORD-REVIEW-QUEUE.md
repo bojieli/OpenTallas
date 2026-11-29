@@ -26311,3 +26311,4 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   - No bind needed: kit_rtl is script mode.
   - Plan render GOOD: 83 taps, all in std-cell strips, REACH 0.
   - At kit_rtl.
+- 2026-11-29 05:33 PST DIED [HEAD-LEPW-R1] ot-run otrun-outgoing-giraffe-2120655 on outgoing-giraffe: rc=78 after 3 s, ended 13:33:55 env=wave+0, log /srv/opentallas-scratch2/claude/HEAD-LEPW-R1/sb_lep0N/run.out, cmd: --priority die --mem 64 --threads 8 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/HEAD-LEPW-R1/sb_lep0N -- bash /srv/opentallas-scratc | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/HEAD-LEPW-R1/sb_lep0N/r
