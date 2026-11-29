@@ -54540,6 +54540,19 @@
      "owner": "QC-INT-R3",
      "cause": "Class C-STREET. Place-only probe slw_su_l1__cla2a78701 on 77f2 (epyc7 private/REVIEW-NOW-QC/slw_su_l1__cla2a78701_1128222218): channel_h 1.316, channel_v 1.46, col_v 1.485 (hard 1.0) at the x470-483 east column beside the stacked cores, clock_on_macro 3, pin_reg_max 225 um; reach is clean (r2r 394 um). STRUCTURAL FIX (per class, siblings together, in source): widen the east street so the su_l1 W signal column is not squeezed into about 190 um (move or split the small cores out of it), slw_su_l1 types together.",
      "release": []
+    },
+    {
+     "id": "rnq-77f2-sul1-sle-street",
+     "plan_sha": "77f2cc98f6622fc1b719174e674ae63be97d8ca85f64cd643250527f3cb96f6c",
+     "route": true,
+     "cancel_running": false,
+     "reason": "REVIEW-NOW-QC 11-28 BAD on 77f2 place probe: hard-limit congestion and long legs; no route until the fix is in a bound plan",
+     "items": [
+      "sle_su_l1__cl5ea486db"
+     ],
+     "owner": "QC-INT-R3",
+     "cause": "Class C-STREET (+C-LEG405). Place-only probe on 77f2 (epyc7 private/REVIEW-NOW-QC/sle_su_l1__cl5ea486db_1128221858): channel_v 2.22, col_v 2.59, channel_h 1.23 (hard 1.0), r2r 659 um on 86 captures, relay_collapse 19, clock_on_macro 3, pin_reg_max 284 um. STRUCTURAL FIX (per class, siblings together, in source): same su_l1 street re-floor as slw_su_l1 (both W and E), plus relay ranks so no su_l1 leg exceeds 405 um.",
+     "release": []
     }
    ],
    "planned_events": [
