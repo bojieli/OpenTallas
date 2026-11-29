@@ -2044,3 +2044,11 @@
   - In parallel, fix the cause as a tool: C-PLACE-SLEW-INFLATE, where buffers grow with wire length. Levers that are now default: WIREPIPE stations at 405 um (scope=all, 962cc67eaa79), stagebal, multi-VT.
   - Owner TOOL-STAGEBAL, with TOOL-WIREPIPE. Add a max-wire/slew-driven buffering-budget check to the census, advisory.
   - Same rule on every die: no type is held for cell count alone.
+- 2026-11-29 08:26 PST 08:26 PST RELEASE-GATE: rt has been stuck at 59deba30ed38 since 06:47; 738d68b6f496 and 2797a86203fc were both RED.
+  Causes:
+  (1) DEFAULT-FLIP: OT_LAYOUT_RENDER_TOTAL_S has no ab record, and the ref suite still runs the pre-99bb21e036f rule.
+  (2) PRE RSTREACH tightened with no migration note: KV live 2->12, core8n 2->9.
+  (3) SELF-SUITE: LEC:s81:slice_station__t12 is RED in the candidate suite and PASS in the ref.
+  Dispatched to SHARED-GATES: ab record, MIG-RSTREACH-1129, DEFAULT-FLIP judge uses the candidate's looser rule, LEC diagnosis.
+  e5f7a1b14fe8 will likely be RED on the same causes.
+  Disk: rtx-pro signed export zstd 789G->107G, 2188 files, 0 fail, 660G free.
