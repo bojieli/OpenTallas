@@ -889,9 +889,11 @@ proc ff_lane_xy {slot bt ob xy t} {
 # every core along its chain and the bank stays in bit order; the spiral then legalises around the chosen point as before.
 # QC-R3-STA 11-27: the plan owns the choice per slot (ft_slots.lane_mono -> OT_FT_LANE_MONO_SLOTS, gen_phys.ft_lane_mono_exports), so the bind and
 # every kit see the same default; OT_FT_LANE_MONO=1 still forces every slot.  Slots with explicit per-bit sites stay bypassed.
+# N2 (Fable 11-29): OT_FT_LANE_MONO=0 is the one kill switch for BOTH forms (the env/budgets form and the plan ft_slots.lane_mono list).
+proc ff_mono_off {} { return [expr {[info exists ::env(OT_FT_LANE_MONO)] && $::env(OT_FT_LANE_MONO) eq "0"}] }
 proc ff_mono_all {} { return [expr {[info exists ::env(OT_FT_LANE_MONO)] && $::env(OT_FT_LANE_MONO) eq "1"}] }
-proc ff_mono_listed {slot} { return [expr {[info exists ::env(OT_FT_LANE_MONO_SLOTS)] && $slot in $::env(OT_FT_LANE_MONO_SLOTS)}] }
-proc ff_mono_on {} { return [expr {[ff_mono_all] || ([info exists ::env(OT_FT_LANE_MONO_SLOTS)] && [llength $::env(OT_FT_LANE_MONO_SLOTS)] > 0)}] }
+proc ff_mono_listed {slot} { return [expr {![ff_mono_off] && [info exists ::env(OT_FT_LANE_MONO_SLOTS)] && $slot in $::env(OT_FT_LANE_MONO_SLOTS)}] }
+proc ff_mono_on {} { return [expr {[ff_mono_all] || (![ff_mono_off] && [info exists ::env(OT_FT_LANE_MONO_SLOTS)] && [llength $::env(OT_FT_LANE_MONO_SLOTS)] > 0)}] }
 proc ff_mono_slot_on {slot} {
   global ff_bit_site_cells
   return [expr {([ff_mono_all] || [ff_mono_listed $slot]) && !([info exists ff_bit_site_cells] && [dict exists $ff_bit_site_cells $slot])}]
@@ -1042,7 +1044,7 @@ proc ff_lane_hop {prev got} {
   if {$h > 405.0} { incr ff_lane_n405 }
 }
 set ff_st 0; set ff_st_miss 0; set ff_lst 0; set ff_landed_line {}
-set ff_mono_n 0; set ff_mono_bits 0; set ff_mono_over {}; set ff_mono_worst {}; set ff_mono_ch {}; set ff_ring_max 0.0; set ff_ring_n405 0
+set ff_mono_skipped {}; set ff_mono_n 0; set ff_mono_bits 0; set ff_mono_over {}; set ff_mono_worst {}; set ff_mono_ch {}; set ff_ring_max 0.0; set ff_ring_n405 0
 set ff_lane_c [ff_lane_centroids $ff_blk]; set ff_lane_max 0.0; set ff_lane_n405 0; set ff_lane_bits 0
 foreach bt [$ff_blk getBTerms] {
   if {[$bt getSigType] ne "SIGNAL" || [$bt getIoType] ne "INPUT"} continue
@@ -1061,6 +1063,12 @@ foreach bt [$ff_blk getBTerms] {
     set fs [ff_landed_stations [$ob getNet] $k]
     if {$fs ne "" && [llength $regs] < 2 * $k && !([info exists ff_bit_site_cells] && [dict exists $ff_bit_site_cells $slot])} {
       lappend ff_landed_line [list $nm $ob $k $fs]
+    }
+    # N3 (Fable 11-29): a landed slot without plan sites (fewer than 2k regs) has stations 0..k-2 re-placed on the ring -> out-pin
+    # line by ff_landed_line_place, after this pass, with no mono logic.  The chain plan would describe seats that no longer exist,
+    # so such a slot is bypassed here and reported as not applied.
+    if {$ff_mono && $fs ne "" && [llength $regs] < 2 * $k} {
+      set ff_mono 0; lappend ff_mono_skipped $slot
     }
     set clash 0
     foreach f $fs { if {[dict exists $ff_done [$f getName]]} { set clash 1 } }
@@ -1189,6 +1197,9 @@ if {[ff_mono_on]} {
   dict for {slot count} $ff_mono_over {
     set worst [format %.1f [dict get $ff_mono_worst $slot]]
     puts "OT_FT_LANE_MONO WARNING slot $slot: $count planned hops exceed 405 um after escape selection (max $worst um)"
+  }
+  foreach ff_sk [lsort -unique $ff_mono_skipped] {
+    puts "OT_FT_LANE_MONO slot $ff_sk: landed slot without plan sites is re-placed by ff_landed_line_place; chain plan not applied"
   }
   set ff_cap [ff_mono_capacity]
   puts "OT_FT_LANE_MONO on: $ff_mono_n successful station seats used adjusted targets on $ff_mono_bits slot bits; ring->s0 leg max [format %.1f $ff_ring_max] um, $ff_ring_n405 > 405 um; worst channel fill [format %.3f $ff_cap] (C-STATION-BIT-SCRAMBLE)"

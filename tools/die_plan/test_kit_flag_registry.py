@@ -86,6 +86,15 @@ def test_lane_mono_tuning_knobs_travel_only_with_the_flag(monkeypatch):
         gen_phys._ft_lane_mono_exports({"ft_lane_mono": True}, "t3")
 
 
+def test_plan_slot_form_and_the_kill_switch(monkeypatch):
+    monkeypatch.delenv("OT_FT_LANE_MONO", raising=False)
+    t = {"ft_slots": [{"name": "ft3", "lane_mono": True}, {"name": "ft1"}]}
+    assert gen_phys.ft_lane_mono_exports(t) == ["export OT_FT_LANE_MONO_SLOTS = ft3"]
+    monkeypatch.setenv("OT_FT_LANE_MONO", "0")
+    assert gen_phys.ft_lane_mono_exports(t) == []
+    assert gen_phys._ft_lane_mono_exports({"ft_lane_mono": True}, "t3") == []
+
+
 def test_plan_keys_pass_the_schema():
     props = {"ft_lane_mono": True, "ft_lane_mono_types": ["a"], "ft_polarity_local": True, "relay_mid_fit_types": ["a"],
              "relay_fallback_max_frac": None}

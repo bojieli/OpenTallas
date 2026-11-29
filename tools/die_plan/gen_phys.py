@@ -7747,6 +7747,8 @@ def ft_keep_firm_exports(t):
 def ft_lane_mono_exports(t):
     """QC-R3-STA 11-27 (C-STATION-BIT-SCRAMBLE): ft_slots.lane_mono true -> OT_FT_LANE_MONO_SLOTS (face_flops.tcl ff_mono_slot_on).
     The plan, not a per-run env flag, selects the monotone lane exit assignment, so the bound plan reproduces it on every kit."""
+    if os.environ.get("OT_FT_LANE_MONO", "").strip() == "0":      # the one kill switch for both forms (N2, Fable 11-29)
+        return []
     names = []
     for slot in t.get("ft_slots", []):
         enabled = slot.get("lane_mono", False)

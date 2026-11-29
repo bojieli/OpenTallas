@@ -15,6 +15,9 @@ KIT_FLAGS = {
         "set": "plan budgets.ft_lane_mono / budgets.ft_lane_mono_types, or kit-wave item_env OT_FT_LANE_MONO=1 (=0 forces off)",
         "budgets": ("ft_lane_mono", "ft_lane_mono_types"), "config": "OT_FT_LANE_MONO",
         "consumer": "face_flops.tcl", "default": "off (byte-identical placement)"},
+    "OT_FT_LANE_MONO_SLOTS": {
+        "set": "plan ft_slots[].lane_mono true (gen_phys.ft_lane_mono_exports); OT_FT_LANE_MONO=0 in the gen env suppresses it",
+        "budgets": (), "config": "OT_FT_LANE_MONO_SLOTS", "consumer": "face_flops.tcl", "default": "unset (no slot listed)"},
     "OT_FT_LANE_MONO_RING_UM": {
         "set": "kit-wave item_env, only with OT_FT_LANE_MONO on", "budgets": (), "config": "OT_FT_LANE_MONO_RING_UM",
         "consumer": "face_flops.tcl", "default": "20 um"},
