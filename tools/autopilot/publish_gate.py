@@ -596,11 +596,34 @@ def apply_guard_verdict(plan, die, only_items):
     return out
 
 
+def apply_guard_derived_items(plan, die, cfg_text):
+    """only_items None / absent / "plan": kit_wave.select has no allowlist, so the dry plan's own picks ARE the types the cut would launch (changed-form
+    types, re-signs included; select applies resign_items itself).  The set judged = picks + picks the plan would park at the plan visual + the die's
+    resign_items that the plan lists (picked or skipped; a stale entry naming no plan item cannot launch or re-sign and is only recorded).  Reuses the
+    kit_wave plan output, no second derivation.  -> (sorted items, {"resign_unlisted": [...]})"""
+    d = ((plan or {}).get("dies") or {}).get(die)
+    if not isinstance(d, dict):
+        return [], {}
+    listed = set(d.get("picks") or []) | {t for its in (d.get("skip") or {}).values() for t in its}
+    items = set(d.get("picks") or []) | set(d.get("visual_waits") or {})
+    try:
+        resign = ((((json.loads(cfg_text) or {}).get("dies") or {}).get(die) or {}).get("resign_items") or {})
+    except (ValueError, AttributeError):
+        resign = {}
+    unlisted = []
+    for t in sorted(resign):
+        if t in listed or any(n.startswith(t + "__") for n in listed):
+            items.add(t)
+        else:
+            unlisted.append(t)
+    return sorted(items), ({"resign_unlisted": unlisted} if unlisted else {})
+
+
 def apply_guard_check(cfg_text, die, only_items, coord, kit_wave=None, run=subprocess.run, timeout=APPLY_GUARD_TIMEOUT_S, hub=None):
     """P-APPLY-GUARD-SIGNED-TYPE: run the dry `kit_wave.py plan --probe --json` on the projected config (cfg_text, read-only: a temp file; the coord
-    autopilot dir is read as AP_DIR / AP_COORD; a dry plan prints its log lines and writes nothing there) and judge the candidate's only_items with apply_guard_verdict.  only_items that is not a list
-    (the 'plan' derivation) is UNKNOWN, recorded and never blocking.  -> check dict"""
-    if not isinstance(only_items, (list, tuple)):
+    autopilot dir is read as AP_DIR / AP_COORD; a dry plan prints its log lines and writes nothing there) and judge the candidate's only_items with apply_guard_verdict.  only_items None / a str ('plan') is derived from the plan (apply_guard_derived_items); any other non-list is UNKNOWN, recorded and never blocking.  -> check dict"""
+    derive = only_items is None or isinstance(only_items, str)     # kit_wave.select: a str / absent only_items = the whole plan, no allowlist
+    if not derive and not isinstance(only_items, (list, tuple)):
         return {"verdict": "UNKNOWN", "why": f"only_items is {only_items!r}, not a list: nothing to enumerate"}
     kit_wave = kit_wave or str(HERE / "kit_wave.py")
     try:
@@ -617,7 +640,15 @@ def apply_guard_check(cfg_text, die, only_items, coord, kit_wave=None, run=subpr
         line = next((ln for ln in out.splitlines() if ln.startswith("PLAN_JSON ")), None)
         if p.returncode or line is None:
             return {"verdict": "FAIL", "why": f"APPLY-GUARD: kit_wave plan --probe did not produce a plan (rc {p.returncode}): {out[-400:]}"}
-        return apply_guard_verdict(json.loads(line[len("PLAN_JSON "):]), die, list(only_items))
+        pj = json.loads(line[len("PLAN_JSON "):])
+        if derive:
+            items, extra = apply_guard_derived_items(pj, die, cfg_text)
+            r = apply_guard_verdict(pj, die, items)
+            if r.get("verdict") in ("PASS", "FAIL"):
+                r["derived"] = True
+                r.update(extra)
+            return r
+        return apply_guard_verdict(pj, die, list(only_items))
     except Exception as e:                        # a guard that cannot run is a FAIL, never a pass
         if isinstance(e, subprocess.TimeoutExpired):          # a probe too slow to finish is the fleet's load, not a defect of the candidate: recorded, never blocks
             return {"verdict": "UNKNOWN", "why": f"APPLY-GUARD: probe timed out after {timeout} s: only_items not judged"}

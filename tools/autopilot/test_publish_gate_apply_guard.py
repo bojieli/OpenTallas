@@ -153,8 +153,57 @@ def test_check_fails_closed_when_the_probe_cannot_run(tmp_path):
     assert PG.apply_guard_check("{}", "d", ["a"], tmp_path, run=boom)["verdict"] == "FAIL"
 
 
-def test_derived_only_items_is_unknown_not_blocking(tmp_path):
-    assert PG.apply_guard_check("{}", "d", "plan", tmp_path, run=Run(""))["verdict"] == "UNKNOWN"
+def _derived(only, p, cfg=None, pg=PG, tmp=None):
+    return pg.apply_guard_check(json.dumps(cfg or {}), "d", only, tmp, run=Run("PLAN_JSON " + json.dumps(p)))
+
+
+def test_derived_only_items_none_passes_on_a_clean_fixture(tmp_path):
+    for only in (None, "plan"):
+        r = _derived(only, plan(["a", "b"], {SIGNED: ["done"], "die-owned hold: x": ["h"]}), tmp=tmp_path)
+        assert r["verdict"] == "PASS" and r["eligible"] == ["a", "b"] and r["derived"] is True      # signed / held types are not launched: not judged
+
+
+def test_derived_only_items_fails_when_a_derived_type_lacks_a_good_receipt(tmp_path):
+    r = _derived(None, plan(["a", "b"], waits={"b": PV}), tmp=tmp_path)
+    assert r["verdict"] == "FAIL" and r["findings"] == [{"type": "b", "reason": PV}] and r["eligible"] == ["a"]
+
+
+def test_derived_only_items_judges_resign_items_and_records_stale_ones(tmp_path):
+    cfg = {"dies": {"d": {"resign_items": {"a": {"since": 1, "why": "x"}, "stale": {"since": 1, "why": "y"}}}}}
+    assert _derived(None, plan(["b"], {STATE: ["a"]}), cfg, tmp=tmp_path)["verdict"] == "FAIL"        # a resign item the wave cannot take blocks
+    r = _derived(None, plan(["a", "b"]), cfg, tmp=tmp_path)
+    assert r["verdict"] == "PASS" and r["resign_unlisted"] == ["stale"]
+    assert _derived(None, plan(["a__c1"]), cfg, tmp=tmp_path)["verdict"] == "PASS"                      # class split under the resign item
+
+
+def test_derived_only_items_keeps_unreadable_ledger_unknown_and_empty_state_fail(tmp_path):
+    p = plan(["a"])
+    p["visual_error"] = "plan-visual receipt ledger unreadable on hub: OSError"
+    assert _derived(None, p, tmp=tmp_path)["verdict"] == "UNKNOWN"
+    assert _derived(None, plan(["a"], state_items=0), tmp=tmp_path)["verdict"] == "FAIL"
+
+
+def test_non_list_non_plan_only_items_stays_unknown(tmp_path):
+    assert PG.apply_guard_check("{}", "d", {"x": 1}, tmp_path, run=Run(""))["verdict"] == "UNKNOWN"
+
+
+def test_list_only_items_is_unchanged_by_the_derived_path(tmp_path):
+    r = PG.apply_guard_check('{"dies": {"d": {"resign_items": {"z": {}}}}}', "d", ["a"], tmp_path, run=Run("PLAN_JSON " + json.dumps(plan(["a", "q"]))))
+    assert r["verdict"] == "PASS" and r["eligible"] == ["a"] and "derived" not in r and "resign_unlisted" not in r      # picks / resign_items are not added to a list
+
+
+def test_mutant_that_falls_back_to_unknown_is_caught(tmp_path):
+    import importlib.util
+    src = Path(PG.__file__).read_text()
+    old = "derive = only_items is None or isinstance(only_items, str)"
+    assert old in src
+    spec = importlib.util.spec_from_loader("pg_mutant", loader=None)
+    mut = importlib.util.module_from_spec(spec)
+    mut.__file__ = PG.__file__
+    exec(compile(src.replace(old, "derive = False"), PG.__file__, "exec"), mut.__dict__)
+    assert _derived(None, plan(["a"]), pg=mut, tmp=tmp_path)["verdict"] == "UNKNOWN"          # the mutant is UNKNOWN ...
+    assert _derived(None, plan(["a"]), tmp=tmp_path)["verdict"] == "PASS"                      # ... the real code is not
+    assert _derived(None, plan(["a"], waits={"a": PV}), pg=mut, tmp=tmp_path)["verdict"] != "FAIL"      # and the mutant would let a bad receipt through
 
 
 def test_only_items_from_plan_die_is_not_judged_on_a_stale_list():
