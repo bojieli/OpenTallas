@@ -228,3 +228,18 @@
   Then: a place probe on coll_core for east-edge density, legalisation displacement and PG. If the east edge goes over 1.0, the next tool step is to spread swept relays across the street instead of translating them with the column.
 - 2026-11-29 06:37 PST DONE [QC-R3-STREET] ot-run oth-ubuntu-754795-1795962497 on outgoing-giraffe: rc=0 after 539 s, ended 14:37:11, log /home/ubuntu/coord/autopilot/private_specs/QC-R3-STREET/qwen_compute_slw_st_a_v2__clf4365a62_1129130901/place_auto_geom.live.log, cmd: --strict-host --mem 24 --threads 4 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_com
 - 2026-11-29 07:05 PST DONE [QC-R3-STREET] ot-push-main otpush-key-cardinal-2961916 on key-cardinal: rc=0 after 117 s, ended 07:05:57, log none, cmd: ot-push-main 
+- 2026-11-29 07:10 PST STREET-MX-PINS: pushed main ea62351d1b93. On hd_lep0N_w it changes nothing (213 -> 213 violations), because MX pins were already mirrored. The missed street comes from the sparse tier, below.
+  - What the fix does:
+  - route_supply.orient_pt, check._orient_pt: all 8 orientations plus the DEF aliases. Before, R90, R270, MXR90 and MYR90 were silently read as R0 (route_supply) or a KeyError (check). An unknown orientation now raises.
+  - street_rule.attach_pins / core_models: faces and the box use the placed dims, and a cluster flip moves the pins.
+  - core_place.comp: a fixed rotated core no longer raises KeyError.
+  - 21 new tests: one per orientation for orient_pt and for attach_pins, the DEF aliases, the MX-pair-vs-bank case, and cluster flips. The route_supply, street_rule, core_place, check and street_lanes suites pass.
+  - hd_lep0N_w (HEAD prep_r18w12 source_plan) before -> after: {street 1, sliver 9, outline_sliver 1} -> identical.
+  - The MX pins were already mirrored before the fix: route_supply.py:510 applied MX as y -> h-y. u_rg2.u_pair (MX) has its 1,115 K pins on N, x 69.1-468.5.
+  - The row Fable read as pinless is u_rg2 vs g_tx[2].bank[0]: a 12.97 gap over x 474.73-644.10. That span starts after the last K pin, so 0 pins is correct.
+  - The K pins DO face g_tx[1].bank[0] across the same 12.97 gap: 479 pins over 169.37 um, kind=street.
+  - Real under-call: the sparse tier. 479 / 169.37 = 2.83 pins/um, just under dense_per_um 3, so the need is 17.28 instead of 43.2.
+  - The 1,115-pin face has no wall rule for a core face: wall_pins is 1500, and face_street covers only the type's own pins.
+  - Proposed follow-up (I can own it, ETA 3 h): count the core face's pins that enter a shelf narrower than street_min as one wall, the same way face_street counts the type's own pins. Needs your yes.
+  - QC 77f2 plan (81 types): 816 -> 816 violations. HEAD (8 types): 213 -> 213. No plan on these dies has a rotated core, so no score moves.
+  - KV and S81: rerunning the base side. The first base run lacked tools/goal_table, so face_street was skipped there (KV showed a false +183). Numbers about 07:40.
