@@ -1793,3 +1793,4 @@
 - 2026-11-28 23:08 PST STATE tools sync recovered after 216 min (rt/current d5e2f8fc0f77)
 - 2026-11-28 23:28 PST ALERT [FLEET-OPS-R -> COORD] lane quota: PROP-BITORDER on intel1 wrote 78 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-11-28 23:28 PST ALERT [FLEET-OPS-R -> COORD] lane quota: PROP-RSTRELAY on intel1 wrote 54 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
+- 2026-11-29 00:03 PST ALERT [FLEET-OPS-R -> COORD] lane quota: TOOL-WIREPIPE on epyc10 wrote 41 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
