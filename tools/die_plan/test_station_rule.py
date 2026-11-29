@@ -416,3 +416,13 @@ def test_capture_tap_key_zl_lockup(tmp_path):
     assert gen_phys._hop_latch_tap_cfg(Q, "T") is None
     ct = (Path(__file__).resolve().parent / "clock_taps.tcl").read_text()
     assert "proc ct_hl_capmatch" in ct and "![ct_hl_capmatch [$ct_i getName]]" in ct
+
+
+def test_hop_latch_leaf_repairs_moved_latch_nets_after_the_last_pass():
+    # C-LOCKUP-NET-UNREPAIRED (KV-SYSC 11-29): the move stretches latch Q nets after the flow's only signal repair_design
+    src = (Path(__file__).resolve().parent / "hop_latch_leaf.tcl").read_text()
+    i = src.index('$tag eq "after_leaf_affinity"')
+    tail = src[i:]
+    assert "OT_HOP_LATCH_LEAF_REPAIR" in tail and 'ne "0"' in tail          # default on, =0 opts out
+    assert tail.index("repair_design") < tail.index("detailed_placement")    # repair, then legalise
+    assert "$moved" in src[i - 200:i + 50]                                    # only when latches moved

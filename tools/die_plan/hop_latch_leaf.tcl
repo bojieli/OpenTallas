@@ -64,4 +64,18 @@ proc hop_latch_leaf {tag} {
   close $h
   puts "OT_HOP_LATCH_LEAF $tag: $n latch(es) hung on their launch flop's leaf, $same already there, $moved moved next to the launch flop, $miss not found"
   if {$moved && [info exists ::env(OT_HOP_LATCH_LEAF_DPL)] && $::env(OT_HOP_LATCH_LEAF_DPL) eq "1"} { catch {detailed_placement} }
+  # C-LOCKUP-NET-UNREPAIRED (KV-SYSC 11-29): moving a latch next to its launch flop stretches its Q net to the capture pin (cl42
+  # 4_cts: mean Q-net HPWL 194 -> 297 um, 2,917 of 7,450 over 300 um, 1,240 over 320 ps slew, DLLx1/x2 driver, 1 load), AFTER the
+  # only signal repair_design of the flow (3_4_place_resized); CTS repairs clock nets only, so those nets keep a 0.5-2.4 ns slew.
+  # Re-run the place-stage repair_design once, after the LAST latch pass (not the first: tap/leaf passes still move cells),
+  # then legalise (the moved latches and the new buffers).  OT_HOP_LATCH_LEAF_REPAIR=0 restores the old kit.
+  if {$moved && $tag eq "after_leaf_affinity" && (![info exists ::env(OT_HOP_LATCH_LEAF_REPAIR)] || $::env(OT_HOP_LATCH_LEAF_REPAIR) ne "0")} {
+    set ot_mt [expr {[info exists ::env(OT_PLACE_MAX_TRANSITION)] ? $::env(OT_PLACE_MAX_TRANSITION) : 320}]
+    set_max_transition $ot_mt [current_design]
+    estimate_parasitics -placement
+    repair_design -verbose -cap_margin 20 -slew_margin 50
+    detailed_placement
+    estimate_parasitics -placement
+    puts "OT_HOP_LATCH_LEAF $tag: repair_design after $moved moved latch(es), max_transition $ot_mt, legalised"
+  }
 }
