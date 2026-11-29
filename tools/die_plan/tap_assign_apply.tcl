@@ -167,6 +167,17 @@ namespace eval ::ot_tap_assign {
  # OT_TAP_ASSIGN: this file is not even sourced), or OT_TAP_ASSIGN_GUARD=0.
  variable applied 0
  variable snap {}
+ # LOAD-SCALED SPAN (COORD 11-29): per-tap limits the tool wrote (--span-limits: tap load limit_um); a tap not in it uses span_um
+ variable spanlim {}
+ proc read_span_limits {path} {
+  variable spanlim
+  set spanlim {}
+  if {![file exists $path]} { return 0 }
+  set f [open $path]
+  foreach ln [split [read $f] "\n"] { if {[llength $ln] == 3 && [string is double -strict [lindex $ln 2]]} { dict set spanlim [lindex $ln 0] [lindex $ln 2] } }
+  close $f
+  return [dict size $spanlim]
+ }
  proc span_um {} {
   foreach k {OT_TAP_ASSIGN_SPAN_UM OT_TAP_SPAN_UM} {
    if {[info exists ::env($k)] && [string is double -strict $::env($k)] && $::env($k) > 0} { return [expr {double($::env($k))}] }
@@ -201,7 +212,7 @@ namespace eval ::ot_tap_assign {
  proc box_wh {b} { if {![llength $b]} { return 0.0 }; lassign $b x0 y0 x1 y1; return [expr {($x1 - $x0) + ($y1 - $y0)}] }
  # after a pass: undo the moves that grow a tap's register sink box past the span (see SPAN GUARD above) -> {moved kept reverted new}
  proc checkpoint {label taps} {
-  variable applied; variable snap
+  variable applied; variable snap; variable spanlim
   if {!$applied || ([info exists ::env(OT_TAP_ASSIGN_GUARD)] && $::env(OT_TAP_ASSIGN_GUARD) eq "0")} { return {} }
   set span [span_um]
   set bynm {}; foreach tp $taps { dict set bynm [lindex $tp 0] [lindex $tp 1] }
@@ -226,7 +237,8 @@ namespace eval ::ot_tap_assign {
   }
   dict for {tap ms} $movers {
    set box [expr {[dict exists $pre $tap] ? [dict get $pre $tap] : {}}]
-   set limit [expr {max($span, [box_wh $box])}]
+   set tspan [expr {[dict exists $spanlim $tap] ? [dict get $spanlim $tap] : $span}]
+   set limit [expr {max($tspan, [box_wh $box])}]
    # nearest the box first, so one far pin never spends the room the near ones need
    set order {}
    foreach m $ms { lassign $m it old x y; lappend order [list [expr {[box_wh [box_join $box $x $y]] - [box_wh $box]}] $m] }
@@ -243,7 +255,7 @@ namespace eval ::ot_tap_assign {
   }
   set worst {}
   foreach t [lrange [lsort -stride 2 -index 1 -integer -decreasing $rtaps] 0 11] { lappend worst $t }
-  puts "OT_TAP_ASSIGN_GUARD $label: $nm register clock pins changed tap, $kept kept, $rev put back on their assigned tap (the receiving tap's sink box would pass [format %g $span] um W+H), new sinks $nnew[expr {$capkept ? "; $capkept left where the pass put them (their assigned tap is at the cap $cap)" : ""}][expr {$rev ? "; receiving taps: $worst" : ""}]"
+  puts "OT_TAP_ASSIGN_GUARD $label: $nm register clock pins changed tap, $kept kept, $rev put back on their assigned tap (the receiving tap's sink box would pass [expr {[dict size $spanlim] ? "its load-scaled span" : "[format %g $span] um"}] W+H), new sinks $nnew[expr {$capkept ? "; $capkept left where the pass put them (their assigned tap is at the cap $cap)" : ""}][expr {$rev ? "; receiving taps: $worst" : ""}]"
   snapshot $taps
   return [list $nm $kept $rev $nnew]
  }
@@ -269,7 +281,7 @@ namespace eval ::ot_tap_assign {
   if {![file exists $py]} { set py /work/tap_assign.py }
   set d $dir/tap_assign_dump.tsv; set a $dir/tap_assign.assign.tsv; set j $dir/tap_assign.json
   dump $d $port hook
-  set args [list python3 -I $py report $d --kit --json $j --assign $a --lat-targets $dir/tap_assign.lat.tsv]
+  set args [list python3 -I $py report $d --kit --json $j --assign $a --lat-targets $dir/tap_assign.lat.tsv --span-limits $dir/tap_assign.span.tsv]
   if {[info exists ::env(OT_TAP_TARGET_PS)] && [string is double -strict $::env(OT_TAP_TARGET_PS)]} { lappend args --lat-target-ps $::env(OT_TAP_TARGET_PS) }
   if {[info exists ::env(OT_TAP_ASSIGN_WAIVE)]} {
    foreach w [split $::env(OT_TAP_ASSIGN_WAIVE) ";"] { if {[string trim $w] ne ""} { lappend args --waive [string trim $w] } }
@@ -284,7 +296,7 @@ namespace eval ::ot_tap_assign {
   }
   foreach {k o} {OT_TAP_ASSIGN_TARGET --target OT_TAP_ASSIGN_CAP --cap OT_TAP_ASSIGN_SPAN_UM --span OT_TAP_ASSIGN_REACH_UM --reach
                  OT_TAP_ASSIGN_PAIR_UM --pair-um OT_TAP_ASSIGN_MIN_SINKS --min-sinks OT_TAP_ASSIGN_LAT_ROUNDS --lat-rounds
-                 OT_TAP_ASSIGN_LAT_WINDOW_PS --lat-window-ps OT_TAP_ASSIGN_LAT_XPAIR_PS --lat-xpair-ps} {
+                 OT_TAP_ASSIGN_LAT_WINDOW_PS --lat-window-ps OT_TAP_ASSIGN_LAT_XPAIR_PS --lat-xpair-ps OT_TAP_ASSIGN_SPAN_HEAVY_UM --span-heavy} {
    if {[info exists ::env($k)] && $::env($k) ne ""} { lappend args $o $::env($k) }
   }
   # exit 3 = ACCEPT FAIL: a complete assignment that failed the tool's own acceptance gate (see the header)
@@ -303,6 +315,7 @@ namespace eval ::ot_tap_assign {
   lassign [apply $a $taps] moved missing unknown
   if {$unknown} { error "OT_TAP_ASSIGN assignment names $unknown taps that are not ports of this kit" }
   variable applied 1
+  read_span_limits $dir/tap_assign.span.tsv
   snapshot $taps
   set fm 0
   if {[llength [info commands ::ct_follow]]} { lassign [::ct_follow] fn fm }

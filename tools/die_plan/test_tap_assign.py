@@ -497,7 +497,8 @@ def test_gate_names_the_config_it_judged(tmp_path):
 
 
 def test_gate_pass_line_and_exit_0(tmp_path):
-    rc, out = _main(["report", str(write(tmp_path, dump(sinks=blob(600, 500, 500, 40)))), "--pitch", "0", "--json", str(tmp_path / "r.json")])
+    # 600 sinks in a 60 x 60 um field: inside the load-scaled span of a 600-sink tap (143.6 um at --target 1000, --span-heavy 120)
+    rc, out = _main(["report", str(write(tmp_path, dump(sinks=blob(600, 500, 500, 30)))), "--pitch", "0", "--json", str(tmp_path / "r.json")])
     r = json.loads((tmp_path / "r.json").read_text())
     assert rc == 0 and "TAP_ASSIGN ACCEPT PASS" in out and r["accept"] == dict(status="PASS", fails={}, waived={}, open={})
 
@@ -535,7 +536,7 @@ def test_lat_targets_and_sdc_files(tmp_path):
                     "set_clock_latency -source -early -clock fclk -7.0000 [get_ports {clk}]\n")
     assert ta.sdc_bases(base.read_text()) == {"clk": dict(early=-43.0, late=0.0), "clk_t1": dict(early=-43.0, late=0.0), "clk_t9": dict(early=-43.0)}
     t, s_, j = tmp_path / "t.tsv", tmp_path / "o.sdc", tmp_path / "r.json"
-    rc, out = _main(["report", str(write(tmp_path, d)), "--pitch", "0", "--lat-targets", str(t),
+    rc, out = _main(["report", str(write(tmp_path, d)), "--pitch", "0", "--span-heavy", "0", "--lat-targets", str(t),
                      "--lat-sdc", str(s_), "--lat-sdc-base", str(base), "--json", str(j)])
     assert rc == 0
     r = json.loads(j.read_text())
@@ -554,7 +555,7 @@ def test_lat_targets_and_sdc_files(tmp_path):
     for tap, x in by.items():
         assert abs(lint[tap][0] - (-43.0 + float(x[5]))) < 1e-6 and abs(lint[tap][1] - float(x[5])) < 1e-6
     # an explicit common target below a prediction marks that tap LATE (no pad can meet it) and lists it
-    rc, _ = _main(["report", str(write(tmp_path, d)), "--pitch", "0", "--lat-targets", str(t), "--lat-target-ps", "100", "--json", str(j)])
+    rc, _ = _main(["report", str(write(tmp_path, d)), "--pitch", "0", "--span-heavy", "0", "--lat-targets", str(t), "--lat-target-ps", "100", "--json", str(j)])
     r = json.loads(j.read_text())
     assert rc == 0 and len(r["lat"]["late_taps"]) == 2 and "LATE" in t.read_text()
     assert _main(["report", str(write(tmp_path, d)), "--pitch", "0", "--lat-sdc", str(s_)])[0] == 4       # no base file named
@@ -732,7 +733,7 @@ puts "ROOM [::ot_tap_assign::checkpoint capfix $taps] c1=$::NET(c1_ck)"
 
 # ---- TOOL-TAPASSIGN 11-29: one sink set (hook dump, offline replay), rescue before fallback ----
 def test_kit_check_takes_a_hook_dump_only(tmp_path):
-    d = dump(sinks=blob(600, 500, 500, 40))
+    d = dump(sinks=blob(600, 500, 500, 30))
     rc, out = _main(["report", str(write(tmp_path, d)), "--kit", "--json", str(tmp_path / "r.json")])
     assert rc == 0 and "[dump stage hook]" in out and json.loads((tmp_path / "r.json").read_text())["dump_stage"] == "hook"
     for stage in ("final", "nosplit", None):
@@ -898,6 +899,84 @@ def load_tests(loader, tests, pattern):
         if name.startswith("test_") and callable(fn):
             suite.addTest(case(fn))
     return suite
+
+
+# ---- TOOL-TAPASSIGN 11-29 (COORD): load-scaled span, equal predicted insertion, tightest on the heaviest tap ----
+def test_load_scaled_span_equalises_predicted_insertion():
+    sp = ta.Span(300, 120, 850)
+    assert abs(sp.at(850) - 120) < 1e-6                                         # a tap at --target gets --span-heavy
+    loads = [100, 200, 400, 600, 850]
+    lims = [sp.at(n) for n in loads]
+    assert lims == sorted(lims, reverse=True) and lims[0] > 200                  # tightest on the heaviest, light taps get more room
+    preds = [ta.lat_ps(n, sp.at(n)) for n in loads if sp.floor < sp.at(n) < 300]
+    assert preds and max(preds) - min(preds) < 1e-6                             # unclamped: the same predicted insertion everywhere
+    assert sp.at(1) == 300 and sp.at(10 ** 6) == sp.floor == 90                  # clamped to [0.75 * heavy, span]
+    flat = ta.Span(300)
+    assert flat.at(5000) == 300 and float(flat) == 300 and ta.as_span(300).at(1) == 300   # heavy 0: the flat span
+    assert ta.SPAN_HEAVY_UM == 0                                                  # opt-in: plan ports only cannot hold it yet
+
+
+def test_run_load_scaled_span_shrinks_heavy_taps():
+    # 1,600 sinks spread over a 260 x 260 um field, a port every 65 um: the flat 300 um span merges taps to ~280 um boxes
+    taps = {f"t{i}{j}": (32.5 + 65 * i, 32.5 + 65 * j) for i in range(4) for j in range(4)}
+    d = dump(die=(0, 0, 400, 400), taps=taps, sinks=blob(1600, 130, 130, 130))
+    flat, _, _, per_f = ta.run(d, pitch=0, target=300, cap=600, span=300, lat_rounds=0)
+    sc, _, _, per_s = ta.run(d, pitch=0, target=300, cap=600, span=300, lat_rounds=0, span_heavy=120)
+    assert sc["params"]["span_heavy"] == 120 and sc["params"]["span_at_target"] == 120 and flat["params"]["span_heavy"] == 0
+    assert sc["B"]["fallback_sinks"] == 0 and not sc["B"]["over_span"]
+    sp = ta.Span(300, 120, 300)
+    for t, r in per_s["B"].items():                                              # every loaded tap inside its own load-scaled bound
+        assert r["span_um"] == round(sp.at(r["load"]), 1)
+        assert t in sc["B"]["over_span"] or r["box_wh"] <= r["span_um"] + 0.05
+    widest = lambda per: max(r["box_wh"] for r in per["B"].values())
+    assert widest(per_s) < 200 < 250 < widest(per_f)                            # measured: ~161 vs ~299 um
+
+
+def test_cli_writes_span_limits_and_defaults_load_scaled(tmp_path):
+    d = dump(taps={"clk": (500.0, 500.0), "clk_t1": (520.0, 500.0)}, sinks=blob(400, 500, 500, 40))
+    dp = write(tmp_path, d)
+    out = tmp_path / "span.tsv"; j = tmp_path / "r.json"
+    rc = ta.main(["report", str(dp), "--kit", "--target", "300", "--span-heavy", "120", "--span-limits", str(out), "--json", str(j)])
+    assert rc in (0, 3)
+    rows = [ln.split("\t") for ln in out.read_text().splitlines()]
+    assert rows and all(len(r) == 3 for r in rows)
+    sp = ta.Span(300, 120, 300)
+    assert all(abs(float(lim) - round(sp.at(int(n)), 1)) < 1e-6 for _, n, lim in rows)
+    assert json.loads(j.read_text())["params"]["span_heavy"] == 120
+    rc = ta.main(["report", str(dp), "--kit", "--target", "300", "--span-limits", str(out)])                # default: flat
+    assert all(float(r.split("\t")[2]) == 300 for r in out.read_text().splitlines())
+
+
+def test_span_guard_uses_the_per_tap_load_scaled_limit(tmp_path):
+    import shutil
+    import subprocess
+    import unittest
+    if not shutil.which("tclsh"):
+        raise unittest.SkipTest("no tclsh")
+    lim = tmp_path / "span.tsv"
+    lim.write_text("clk\t3\t250\nclk_t1\t3\t300\n")
+    body = GUARD_TCL.split("# 1. no assignment applied")[0] + r"""
+set ::ot_tap_assign::applied 1
+mk ok n_t1 180 50                 ;# onto clk: box 0..180 x 0..100 = 280: inside the flat 300, over clk's load-scaled 250
+::ot_tap_assign::snapshot $taps
+set ::NET(ok_ck) n_clk
+puts "FLAT [::ot_tap_assign::checkpoint p $taps] ok=$::NET(ok_ck)"
+puts "READ [::ot_tap_assign::read_span_limits @LIM@]"
+set ::NET(ok_ck) n_t1
+::ot_tap_assign::snapshot $taps
+set ::NET(ok_ck) n_clk
+puts "SCALED [::ot_tap_assign::checkpoint p $taps] ok=$::NET(ok_ck)"
+"""
+    t = tmp_path / "s.tcl"
+    t.write_text(body.replace("@APPLY@", str(APPLY)).replace("@LIM@", str(lim)))
+    r = subprocess.run(["tclsh", str(t)], capture_output=True, text=True)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "FLAT 1 1 0 0 ok=n_clk" in r.stdout, r.stdout
+    assert "READ 2" in r.stdout and "SCALED 1 0 1 0 ok=n_t1" in r.stdout, r.stdout
+    assert "its load-scaled span" in r.stdout
+    a = APPLY.read_text()
+    assert "--span-limits $dir/tap_assign.span.tsv" in a and "OT_TAP_ASSIGN_SPAN_HEAVY_UM --span-heavy" in a
+    assert a.index("variable applied 1") < a.index("read_span_limits $dir/tap_assign.span.tsv") < a.index("checkpoint followers $taps")
 
 
 if __name__ == "__main__":

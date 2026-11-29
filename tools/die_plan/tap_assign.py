@@ -54,11 +54,20 @@ ONE SINK SET (COORD 11-29): --kit takes only a dump written at the clock_taps ho
 RESULTS_DIR/tap_assign_dump.tsv, or tap_assign_dump.sh, which replays clock_taps.tcl on the placed ODB up to the hook), so the
 offline verdict and the kit's come from the same sinks.  Any other dump is refused (exit 4); --assume-hook REASON accepts a kit
 dump written before the stage line existed.  Without --kit the ACCEPT line names the dump stage.
+LOAD-SCALED SPAN (COORD 11-29, default): the span bound of a tap shrinks with its load, so every tap's PREDICTED insertion is
+the same: span(n) = (L* - c0 - ln_n * ln n) / wh  with  L* = lat_ps(--target, --span-heavy), clamped to [0.75 * --span-heavy,
+--span].  A tap at --target sinks gets --span-heavy um W+H (default 120), lighter taps more, up to the flat --span.  QC tt_ctlm B5
+showed why: with a flat 300 um span the assignment merged heavy taps to about 190 um W+H (A: about 105) and they launched 35-60 ps
+late (0.45 ps/um).  Every cap/span check, the over_span count and the span guard (--span-limits OUT.tsv: tap, limit um at its
+assigned load) use span(n).  --span-heavy 0 = the flat span (the 11-29 assignment), the DEFAULT: measured on the QC tt_ctlm hook
+dump (39,051 sinks, 70 plan ports, cap 1000, target 850) the plan ports cannot hold load-scaled boxes once pair chains are kept:
+fallback 56 flat / 12,694 at 120 um / 7,576 at 160 um (nearest method 6,621 / 2,006), and the fallback ignores the span, so the
+heavy boxes end no tighter than flat.  Opt in per kit with OT_TAP_ASSIGN_SPAN_HEAVY_UM; the default needs denser plan ports.
 RESCUE: an atom whose cluster got no tap goes, before the fallback, to a tap within --reach that keeps --cap and --span (pair
 partners first, then nearest); only what is left falls back.  QC tt_ctlm in-kit: every one of its 402 fallback sinks had a plan
 port within reach (median 25 um): whole clusters had been left over because the ports were taken, never tried atom by atom.
 
-  tap_assign.py report DUMP.tsv [--pitch 150] [--target 1000] [--cap 1500] [--span 300] [--reach 200] [--pair-um 60] [--atom-max 64]
+  tap_assign.py report DUMP.tsv [--pitch 150] [--target 1000] [--cap 1500] [--span 300] [--span-heavy 120] [--span-limits OUT.tsv] [--reach 200] [--pair-um 60] [--atom-max 64]
                 [--clear 8.64] [--min-sinks 100] [--fill-holes] [--fill-rounds 4] [--atom-span-frac 0.67] [--json OUT] [--assign OUT.tsv] [--grid OUT.json]
                 [--lat-rounds 400] [--lat-window-ps 40] [--lat-xpair-ps 60] [--lat-model M.json] [--lat-targets OUT.tsv] [--lat-target-ps T]
                 [--lat-sdc OUT.sdc --lat-sdc-base constraint.sdc] [--waive CHECK=REASON ...]
@@ -76,6 +85,7 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
+SPAN_HEAVY_UM = 0.0    # load-scaled span: OFF by default (QC tt_ctlm plan ports only: 120 um -> fallback 12,694 sinks, module text)
 STEP_UM = 2.16          # tap lattice (schema.TAP_STEP_UM)
 CLEAR_UM = 8.64         # schema.TAP_CLEAR_UM
 # per-tap insertion model (see the module text, item 5): ps = c0 + ln_n * ln(sinks) + wh * (sink box W+H um)
@@ -117,6 +127,33 @@ def box_wh(pts):
         return 0.0
     xs = [p[0] for p in pts]; ys = [p[1] for p in pts]
     return (max(xs) - min(xs)) + (max(ys) - min(ys))
+
+
+class Span(float):
+    """the tap span bound.  float value = the flat --span (the largest box any tap may have; atom bounds, geometric merge radius);
+    .at(n) = the bound of a tap holding n sinks.  heavy > 0: LOAD-SCALED, equal predicted insertion across loads (module text)"""
+    def __new__(cls, span, heavy=0.0, ref_n=1000, model=None, floor_frac=0.75):
+        o = super().__new__(cls, float(span))
+        o.heavy = float(heavy or 0.0)
+        o.ref_n = max(1, int(ref_n))
+        o.model = model or LAT_MODEL
+        o.floor = min(float(span), floor_frac * o.heavy) if o.heavy > 0 else float(span)
+        o.lstar = lat_ps(o.ref_n, min(o.heavy, float(span)), o.model) if o.heavy > 0 else None
+        return o
+
+    def at(self, n):
+        if not self.heavy or n <= 0:
+            return float(self)
+        m = self.model
+        w = (self.lstar - m["c0"] - m["ln_n"] * math.log(max(1, n))) / m["wh"]
+        return max(self.floor, min(float(self), w))
+
+    def ok(self, n, wh):
+        return wh <= self.at(n) + 1e-9
+
+
+def as_span(span):
+    return span if isinstance(span, Span) else Span(span)
 
 
 def blocked(x, y, die, boxes, clear):
@@ -255,7 +292,8 @@ def agglomerate(atoms, pts, pairs, sidx, hi, span, fixed=None, geo_um=None, roun
     Regions are contiguous by construction (a merge never takes a sink across a box bound) and long pairs stay inside one tree wherever
     the bounds allow, which is what cuts cross-tap ENDPOINTS (every cross-tap path pays the tap window).  fixed {atom: tap}: a cluster
     holding a fixed atom keeps that tap; two clusters with different fixed taps never merge."""
-    geo_um = span if geo_um is None else geo_um
+    span = as_span(span)
+    geo_um = float(span) if geo_um is None else geo_um
     n = len(atoms)
     par = list(range(n))
     size = [len(a) for a in atoms]
@@ -282,7 +320,7 @@ def agglomerate(atoms, pts, pairs, sidx, hi, span, fixed=None, geo_um=None, roun
         if a in pin and b in pin and pin[a] != pin[b]:
             return False
         m = ubox(a, b)
-        return (m[1] - m[0]) + (m[3] - m[2]) <= span
+        return span.ok(size[a] + size[b], (m[1] - m[0]) + (m[3] - m[2]))
 
     def merge(a, b):
         if size[a] < size[b]:
@@ -385,7 +423,8 @@ def absorb_small(clusters, atoms, pts, w0, cap, span, min_keep, reach_um, pinned
                 if dist > reach_um:
                     continue
                 m = (min(b[0], ax0), max(b[1], ax1), min(b[2], ay0), max(b[3], ay1))
-                if tmp_size.get(cj, size[cj]) + len(atoms[k]) > cap or (m[1] - m[0]) + (m[3] - m[2]) > span:
+                nn = tmp_size.get(cj, size[cj]) + len(atoms[k])
+                if nn > cap or not as_span(span).ok(nn, (m[1] - m[0]) + (m[3] - m[2])):
                     continue
                 votes = sum(v for j, v in nb[k].items() if owner.get(j) == cj)
                 key = (-votes, dist, cj)
@@ -439,7 +478,7 @@ def site_clusters(clusters, atoms, pts, cands, cap, span, reach, die, macros, cl
             if pick is None:
                 for _, _, n in near:
                     u = ubx[n]; m = (min(u[0], b[0]), max(u[1], b[1]), min(u[2], b[2]), max(u[3], b[3]))
-                    if used[n] + len(mem) <= cap and (m[1] - m[0]) + (m[3] - m[2]) <= span:
+                    if used[n] + len(mem) <= cap and as_span(span).ok(used[n] + len(mem), (m[1] - m[0]) + (m[3] - m[2])):
                         pick = n
                         break
             if pick is None and allow_new:
@@ -490,7 +529,7 @@ def capacitated(atoms, pts, cands, target, cap, span, reach, min_sinks=0, fixed=
         b = box.get(n)
         if b is not None:
             xs += [b[0], b[1]]; ys += [b[2], b[3]]
-        return (max(xs) - min(xs)) + (max(ys) - min(ys)) <= span
+        return as_span(span).ok(load[n] + len(atoms[k]), (max(xs) - min(xs)) + (max(ys) - min(ys)))
 
     def put(n, k):
         xs = [pts[i][0] for i in atoms[k]]; ys = [pts[i][1] for i in atoms[k]]
@@ -578,7 +617,7 @@ def refine_pairs(atoms, pts, pairs, sidx, tap_of, cxy, cap, span, reach, rounds=
                 continue
             b = box[best]
             nbx = (min(b[0], *xs), max(b[1], *xs), min(b[2], *ys), max(b[3], *ys))
-            if (nbx[1] - nbx[0]) + (nbx[3] - nbx[2]) > span:
+            if not as_span(span).ok(load[best] + len(atoms[k]), (nbx[1] - nbx[0]) + (nbx[3] - nbx[2])):
                 continue
             box[best] = nbx; load[best] += len(atoms[k]); load[cur] -= len(atoms[k]); tap_of[k] = best
             moved += 1
@@ -619,7 +658,7 @@ def rescue(atoms, pts, pairs, sidx, unassigned, tap_of, cxy, cap, span, reach):
             if dd > reach or load[n] + len(atoms[k]) > cap:
                 continue
             m = (min(b[0], *xs), max(b[1], *xs), min(b[2], *ys), max(b[3], *ys))
-            if (m[1] - m[0]) + (m[3] - m[2]) > span:
+            if not as_span(span).ok(load[n] + len(atoms[k]), (m[1] - m[0]) + (m[3] - m[2])):
                 continue
             key = (-sum(w for j, w in nb[k].items() if tap_of.get(j) == n), dd, tap_order(n))
             if best is None or key < best[0]:
@@ -798,7 +837,7 @@ def lat_balance(atoms, pts, pairs, sidx, tap_of, cxy, cap, span, reach, model=No
                 b = join(b, abox[k])
             if n > cap and t in into:
                 return None
-            if t in into and wh(b) > span and wh(b) > wh(box.get(t)) + 1e-9:
+            if t in into and not as_span(span).ok(n, wh(b)) and wh(b) > wh(box.get(t)) + 1e-9:
                 return None
             if t in out and 0 < n < min_sinks <= size[t]:
                 return None
@@ -834,7 +873,7 @@ def lat_balance(atoms, pts, pairs, sidx, tap_of, cxy, cap, span, reach, model=No
             dd = abs(cxy[u][0] - x) + abs(cxy[u][1] - y)
             if dd > reach or tsize.get(u, size[u]) + asz[k] > cap:
                 continue
-            if wh(join(tbox.get(u, box[u]), abox[k])) > span:
+            if not as_span(span).ok(tsize.get(u, size[u]) + asz[k], wh(join(tbox.get(u, box[u]), abox[k]))):
                 continue
             res.append((-sum(w for j, w in nb[k].items() if tap_of.get(j) == u), dd, tap_order(u), u))
         return [r[3] for r in sorted(res)]
@@ -886,7 +925,7 @@ def lat_balance(atoms, pts, pairs, sidx, tap_of, cxy, cap, span, reach, model=No
                 for _, _, k in near:
                     if n >= goal:
                         break
-                    if n + asz[k] > cap or wh(join(tb, abox[k])) > span:
+                    if n + asz[k] > cap or not as_span(span).ok(n + asz[k], wh(join(tb, abox[k]))):
                         continue
                     plan[k] = t; n += asz[k]; tb = join(tb, abox[k])
                 if plan:
@@ -936,7 +975,7 @@ def arm_stats(tap_of_sink, sinks, cxy, pairs, cap, span, short_um, min_sinks=100
         tx, ty = cxy.get(t, (None, None))
         reach = max(abs(x - tx) + abs(y - ty) for x, y in p) if tx is not None else None
         rows[t] = dict(load=len(mem), box_wh=round(box_wh(p), 1), reach=None if reach is None else round(reach, 1),
-                       lat_ps=round(lat_ps(len(mem), box_wh(p), lat_model), 1))
+                       lat_ps=round(lat_ps(len(mem), box_wh(p), lat_model), 1), span_um=round(as_span(span).at(len(mem)), 1))
     lat, _ = lat_spread({t: (len(mem), box_wh([(sinks[i][1], sinks[i][2]) for i in mem])) for t, mem in per.items()}, lat_model, lat_centre,
                         lat_window, min_sinks)
     idx = {s[0]: i for i, s in enumerate(sinks)}
@@ -955,12 +994,12 @@ def arm_stats(tap_of_sink, sinks, cxy, pairs, cap, span, short_um, min_sinks=100
     loads = [r["load"] for r in rows.values()]
     return dict(taps_loaded=len(rows), max_load=max(loads, default=0), over_cap=sorted(t for t, r in rows.items() if r["load"] > cap),
                 max_box_wh=max((r["box_wh"] for r in rows.values()), default=0.0),
-                over_span=sorted(t for t, r in rows.items() if r["box_wh"] > span),
+                over_span=sorted(t for t, r in rows.items() if r["box_wh"] > r["span_um"] + 0.05),
                 max_reach=max((r["reach"] for r in rows.values() if r["reach"] is not None), default=0.0),
                 pairs=tot, cross_tap_pairs=xt, cross_tap_short_pairs=xt_short, cross_tap_endpoints=len(xt_cap),
                 min_load=min(loads, default=0), under_min=sum(1 for v in loads if v < min_sinks),
                 # under-minimum taps whose sink box already fills 2/3 of the span: a sparse region, no neighbour can be merged in
-                under_min_sparse=sum(1 for r in rows.values() if r["load"] < min_sinks and r["box_wh"] >= 0.67 * span),
+                under_min_sparse=sum(1 for r in rows.values() if r["load"] < min_sinks and r["box_wh"] >= 0.67 * r["span_um"]),
                 unassigned_sinks=sum(1 for t in tap_of_sink if t is None), lat=lat,
                 top=sorted(([t, r["load"], r["box_wh"]] for t, r in rows.items()), key=lambda r: -r[1])[:8], per_tap=rows)
 
@@ -976,15 +1015,17 @@ def arm_a(d):
 
 
 def run(d, pitch=150.0, target=1000, cap=1500, span=300.0, reach=200.0, pair_um=60.0, atom_max=64, clear=CLEAR_UM, short_um=60.0, fill_holes=False, min_sinks=100, fill_rounds=4, atom_span_frac=0.67, new_penalty=30.0, pair_rounds=2, method="agglo", hi=None, min_keep_frac=0.3,
-        lat_rounds=400, lat_window=40.0, lat_xpair_ps=60.0, lat_model=None, waive=None, lat_under_pairs=50.0):
+        lat_rounds=400, lat_window=40.0, lat_xpair_ps=60.0, lat_model=None, waive=None, lat_under_pairs=50.0, span_heavy=0.0):
     """short_um: the report threshold of a SHORT cross-tap pair (hold-risk proxy), independent of the atom radius pair_um.
     lat_rounds > 0 runs lat_balance (latency cost term) after the fallback; waive {check: reason} waives acceptance checks."""
     sinks = d["sinks"]
     pts = [(s[1], s[2]) for s in sinks]
+    span = Span(span, span_heavy, target, lat_model or LAT_MODEL)       # load-scaled when span_heavy > 0 (module text)
     cands = candidate_grid(d["die"], d["macros"], d["taps"], pitch, clear)
     cxy = {n: (x, y) for n, x, y, _ in cands}
     a_tap, a_basis = arm_a(d)
-    atoms = atoms_of(sinks, d["pairs"], pair_um, atom_max, span * atom_span_frac, d.get("groups"))
+    # load-scaled: an atom must fit the tightest tap it may join (a 200 um pair chain cannot sit in a 120 um heavy tap)
+    atoms = atoms_of(sinks, d["pairs"], pair_um, atom_max, (span.at(target) if span.heavy else float(span)) * atom_span_frac, d.get("groups"))
     sidx = {s[0]: i for i, s in enumerate(sinks)}
     atom_of = {i: k for k, a in enumerate(atoms) for i in a}
     fixed = {atom_of[sidx[inst]]: d["fixed"][key] for inst, key in d.get("groups", {}).items()
@@ -1065,8 +1106,10 @@ def run(d, pitch=150.0, target=1000, cap=1500, span=300.0, reach=200.0, pair_um=
                before_cross_tap_endpoints=pre["cross_tap_endpoints"], before_cross_tap_pairs=pre["cross_tap_pairs"],
                before_under_min=pre["under_min"], before_max_load=pre["max_load"], before_over_span=len(pre["over_span"]))
     rep = dict(sinks=len(sinks), pairs=len(d["pairs"]), atoms=len(atoms), macros=len(d["macros"]), groups=len(set(d.get("groups", {}).values())), fixed_groups=len(d.get("fixed", {})),
-               params=dict(pitch=pitch, target=target, cap=cap, span=span, reach=reach, pair_um=pair_um, atom_max=atom_max, clear=clear, short_um=short_um, min_sinks=min_sinks, fill_rounds=fill_rounds, atom_span_frac=atom_span_frac, new_penalty=new_penalty, pair_rounds=pair_rounds, method=method, hi=hi, min_keep_frac=min_keep_frac,
-                           lat_rounds=lat_rounds, lat_window=lat_window, lat_xpair_ps=lat_xpair_ps, lat_under_pairs=lat_under_pairs),
+               params=dict(pitch=pitch, target=target, cap=cap, span=float(span), reach=reach, pair_um=pair_um, atom_max=atom_max, clear=clear, short_um=short_um, min_sinks=min_sinks, fill_rounds=fill_rounds, atom_span_frac=atom_span_frac, new_penalty=new_penalty, pair_rounds=pair_rounds, method=method, hi=hi, min_keep_frac=min_keep_frac,
+                           lat_rounds=lat_rounds, lat_window=lat_window, lat_xpair_ps=lat_xpair_ps, lat_under_pairs=lat_under_pairs,
+                           span_heavy=span.heavy, span_floor=round(span.floor, 1), span_at_target=round(span.at(target), 1),
+                           span_at_min_sinks=round(span.at(min_sinks), 1)),
                arm_a_basis=a_basis, A={k: v for k, v in A.items() if k != "per_tap"}, B={k: v for k, v in B.items() if k != "per_tap"},
                grid=grid, holes=holes, verdict="PASS" if ok else "FAIL", accept=accept, lat=lat,
                config="in-kit" if pitch <= 0 else "offline", dump_stage=(d.get("meta") or {}).get("stage", "unknown"))
@@ -1171,6 +1214,9 @@ def main(argv=None):
     r.add_argument("--target", type=int, default=1000)
     r.add_argument("--cap", type=int, default=1500)
     r.add_argument("--span", type=float, default=300.0)
+    r.add_argument("--span-heavy", type=float, default=SPAN_HEAVY_UM,
+                   help="load-scaled span: box W+H um of a tap at --target sinks; lighter taps get more, up to --span (0 = flat --span)")
+    r.add_argument("--span-limits", help="write tap / load / span limit um (the span guard of tap_assign_apply.tcl reads it)")
     r.add_argument("--reach", type=float, default=200.0)
     r.add_argument("--pair-um", type=float, default=60.0)
     r.add_argument("--atom-max", type=int, default=64)
@@ -1227,7 +1273,7 @@ def main(argv=None):
         print(f"TAP_ASSIGN REFUSED: {e}", file=sys.stderr)
         return 4
     rep, cands, b_tap, per = run(d, a.pitch, a.target, a.cap, a.span, a.reach, a.pair_um, a.atom_max, a.clear, fill_holes=a.fill_holes, min_sinks=a.min_sinks, fill_rounds=a.fill_rounds, atom_span_frac=a.atom_span_frac, new_penalty=a.new_penalty, pair_rounds=a.pair_rounds, method=a.method, hi=a.hi, min_keep_frac=a.min_keep_frac,
-                                 lat_rounds=a.lat_rounds, lat_window=a.lat_window_ps, lat_xpair_ps=a.lat_xpair_ps, lat_model=model, waive=waive, lat_under_pairs=a.lat_under_pairs)
+                                 lat_rounds=a.lat_rounds, lat_window=a.lat_window_ps, lat_xpair_ps=a.lat_xpair_ps, lat_model=model, waive=waive, lat_under_pairs=a.lat_under_pairs, span_heavy=a.span_heavy)
     target, rows = lat_targets(per["B"], model, a.lat_target_ps)
     rep["lat"]["target_ps"] = round(target, 1)
     rep["lat"]["late_taps"] = [r[0] for r in rows if r[5] == "LATE"]
@@ -1243,6 +1289,8 @@ def main(argv=None):
         Path(a.lat_sdc + ".lint.json").write_text(json.dumps(dict(tap_offset_ps=lint), indent=1, sort_keys=True))
     if a.json:
         Path(a.json).write_text(json.dumps(dict(rep, per_tap=per), indent=1, sort_keys=True))
+    if a.span_limits:
+        Path(a.span_limits).write_text("".join(f"{t}\t{r['load']}\t{r['span_um']}\n" for t, r in sorted(per["B"].items())))
     if a.assign:
         Path(a.assign).write_text("".join(f"{s[0]}\t{t}\n" for s, t in zip(d["sinks"], b_tap) if t))
     if a.grid:
