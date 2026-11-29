@@ -26897,3 +26897,4 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   [redirect] kw43-wave-1109n -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
   [redirect] FP-CONVERGE-S81 -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-11-29 06:30 PST DIED [TOOL-CAS] ot-run oth-ubuntu-1760156-1795962624 on tolerant-swine: rc=3 after 6 s, ended 06:30:28, log /srv/opentallas-scratch2/claude/hub-coord/autopilot/private_specs/TOOL-CAS/ab_kv_pcv1_plain_1129062617/preflight_route.live.log, cmd: --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100d-1126/priv | class=INFRA-FAIL cause=ADMISSION_TOOLS FAIL: bundle not staged: ValueError
+- 2026-11-29 06:30 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: QC tt_ctlm PLACE-GP owner TOOL-ORPATCH (60 min since queued, epyc9). 
