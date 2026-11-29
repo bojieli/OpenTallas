@@ -1128,18 +1128,33 @@ def replay_gate(d, name, runner=None, poster=None, state_file=None, lock_file=No
 FLOW_BLOB_DIRS = ("tools/die_plan", "physical/common_flow")
 FLOW_BLOB_DAYS = int(os.environ.get("OT_RT_FLOW_BLOB_DAYS", "30"))
 FLOW_BLOB_REL = "tools/.flow_blobs.json"
+# TOOLLAG-1129 (FABLE-FLOW-0247 1.8, kv_pv_v_pads.py): die-tree scripts are not in the rt; PRE compares a sealed tree's copies with main via this index
+TREE_TOOL_DIRS = ("physical/die_plan",)
+TREE_TOOL_DAYS = int(os.environ.get("OT_RT_TREE_TOOL_DAYS", "14"))
+TREE_TOOL_REL = "tools/.tree_tool_blobs.json"
 
 
-def flow_blobs(full, days=FLOW_BLOB_DAYS):
+def tree_tool_blobs(full, days=TREE_TOOL_DAYS):
+    """{"current": {rel: blob}, "older": {rel: [blobs main had in the last DAYS, not current]}} of the .py/.tcl/.sh under TREE_TOOL_DIRS"""
+    allb = flow_blobs(full, days, dirs=TREE_TOOL_DIRS)
+    cur = {}
+    for ln in git("ls-tree", "-r", full, "--", *TREE_TOOL_DIRS).splitlines():
+        meta, _, rel = ln.partition("\t")
+        if rel.endswith((".tcl", ".py", ".sh")) and meta.split()[1] == "blob":
+            cur[rel] = meta.split()[2]
+    return {"current": cur, "older": {r: [b for b in v if b != cur.get(r)] for r, v in allb.items() if r in cur and len(v) > 1}}
+
+
+def flow_blobs(full, days=FLOW_BLOB_DAYS, dirs=FLOW_BLOB_DIRS):
     """{rel: [git blob ids]} of every .tcl/.py/.sh under FLOW_BLOB_DIRS at `full` plus every version main had in the last `days`:
     kit_flow_refresh.py replaces a kit's verbatim copy of an older version by the current one (COORD 11-18 flow-script class fix)"""
     ext = (".tcl", ".py", ".sh")
     out = {}
-    for ln in git("ls-tree", "-r", full, "--", *FLOW_BLOB_DIRS).splitlines():
+    for ln in git("ls-tree", "-r", full, "--", *dirs).splitlines():
         meta, _, rel = ln.partition("\t")
         if rel.endswith(ext) and meta.split()[1] == "blob":
             out.setdefault(rel, set()).add(meta.split()[2])
-    for ln in git("log", f"--since={days}.days", "--format=", "--raw", "--no-abbrev", "--no-renames", full, "--", *FLOW_BLOB_DIRS,
+    for ln in git("log", f"--since={days}.days", "--format=", "--raw", "--no-abbrev", "--no-renames", full, "--", *dirs,
                   timeout=1200).splitlines():
         if not ln.startswith(":"):
             continue
@@ -1168,6 +1183,15 @@ def write_flow_blobs(d, full):
     except Exception as e:                                 # noqa: BLE001
         log(f"flow blob exclude: {type(e).__name__}: {e}")
     (d / FLOW_BLOB_REL).write_text(json.dumps({"sha": full, "days": FLOW_BLOB_DAYS, "blobs": blobs}, sort_keys=True))
+    try:                                                   # TOOLLAG-1129: never blocks the rt version either
+        tt = tree_tool_blobs(full)
+        (d / TREE_TOOL_REL).write_text(json.dumps({"sha": full, "days": TREE_TOOL_DAYS, **tt}, sort_keys=True))
+        with open(ex, "a+") as f:
+            f.seek(0)
+            if "/" + TREE_TOOL_REL not in f.read():
+                f.write("/" + TREE_TOOL_REL + "\n")
+    except Exception as e:                                 # noqa: BLE001
+        log(f"tree tool blob index skipped: {type(e).__name__}: {e}")
 
 
 def set_aside_partial(d, in_use_fn=None, rt=None):

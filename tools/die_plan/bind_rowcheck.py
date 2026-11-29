@@ -128,6 +128,45 @@ def find_ref_tools(explicit=None, rt_roots=None):
     return None
 
 
+def _blob(p):
+    import hashlib
+    data = Path(p).read_bytes()
+    return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+
+
+def tool_lag(tree, ref):
+    """TOOLLAG-1129 (FABLE-FLOW-0247 1.8: a sealed tree's kv_pv_v_pads.py copy lagged main and no check said so; the mtime rule below misses
+    a fork copied after the rt): a tree script whose bytes are an OLDER main version (git blob in the rt's index of the last weeks) than the
+    rt's main sha -> one WARN line per index.  A file matching no main version is a lane edit and is not listed; a missing index lists nothing."""
+    out = []
+    for rel_idx, label in (("tools/.tree_tool_blobs.json", "die-tree"), ("tools/.flow_blobs.json", "flow")):
+        try:
+            idx = json.loads((Path(ref) / rel_idx).read_text())
+        except (OSError, ValueError):
+            continue
+        if "current" in idx:
+            cur, older = idx.get("current") or {}, idx.get("older") or {}
+        else:                                            # flow index: {rel: [blobs]}, the current one is the rt file itself
+            cur, older = {}, idx.get("blobs") or {}
+        lag = []
+        for rel, olds in sorted(older.items()):
+            mine = Path(tree) / rel
+            if not olds or not mine.is_file():
+                continue
+            try:
+                now = cur.get(rel) or (_blob(Path(ref) / rel) if (Path(ref) / rel).is_file() else None)
+                b = _blob(mine)
+            except OSError:
+                continue
+            if now and b != now and b in olds:
+                lag.append(rel)
+        if lag:
+            out.append(f"WARN TOOLSTALE TOOLLAG {len(lag)} {label} script(s) of {tree} are an older main version than rt "
+                       f"{str(idx.get('sha', ''))[:12]}: {', '.join(lag[:8])}" + (" ..." if len(lag) > 8 else "")
+                       + " (sealed tree copy lags main: refresh the tree or take the script from main)")
+    return out
+
+
 def check_toolstale(tree, ref=None, level="FAIL"):
     ref = find_ref_tools(ref)
     if ref is None:
@@ -155,6 +194,10 @@ def check_toolstale(tree, ref=None, level="FAIL"):
                    + (" ..." if len(stale) > 8 else "") + f" (ref rt {ref.name}, {src}; take tools from the live tree, or --skip TOOLSTALE)")
     if missing:
         out.append(f"WARN TOOLSTALE {len(missing)} tools/die_plan file(s) of {ref} absent in the tree: {', '.join(missing[:6])}")
+    try:
+        out += tool_lag(tree, ref)
+    except Exception as e:                               # noqa: BLE001 - report-only, never a crash of PRE
+        out.append(f"WARN TOOLSTALE TOOLLAG not checked: {type(e).__name__}: {e}")
     return out
 
 
