@@ -127,3 +127,4 @@
   - pairs are Dmax-Fmax / Dmin-Fmin, optimistic by up to about 20 ps when taps differ;
   - fwd_pad_check does not count ot_fwb_ pads; left alone under the no-new-gates rule.
   Probes: place running for coll_core and both st_b (OT_FWB_MAX=16, tool 1375b866cea, so the kits do not yet include the rollback fix). cl63e5a7a2 is at CTS on intel1.
+- 2026-11-29 06:15 PST DONE [QC-R3-SCCLK] ot-push-main otpush-key-cardinal-3161715 on key-cardinal: rc=0 after 34 s, ended 06:15:54, log none, cmd: ot-push-main 
