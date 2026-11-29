@@ -4,7 +4,8 @@
 2. the bit-map reader on a synthetic bound RTL (relays, other cores, constants, lane pad);
 3. the kit row model against the kit's own code (kit_istations.ordered_station_row, native_istations.source_entries) when importable;
 4. the fast worst_leg_um against the per-bit row() on random inputs;
-5. the validation against the independent reviewer's bit-true c085 numbers (dsdv_slice_c1x_C__t3 leafdn rows) when the live files are reachable.
+5. the validation against the independent reviewer's bit-true c085 numbers (dsdv_slice_c1x_C__t3 leafdn rows) when the live files are reachable;
+6. generic hard cores (no u_xr): a synthetic leaf type, the dedicated errors / CLI exit codes, and c085 leaf t12 / kv_leaf t3 (lanes, ft slots, ring -> st0).
 Runs under pytest and standalone: python3 -I test_leaf_leg_exact.py
 """
 import json
@@ -345,18 +346,20 @@ def test_import_safe_and_cli_on_synthetic_files():
 
 
 # ------------------------------------------------------------------------------------------------ validation on live c085
-C085_SCOPE = os.environ.get("LEG_C085_SCOPE", "/srv/opentallas-scratch2/claude/s81-int-r3-xr2/c085-scope.json")      # scoped copy of c085.plan.json c085ccb76d2e
+LEG_DATA = os.environ.get("LEG_DATA", "/srv/opentallas-scratch2/claude/PROP-LEG-EXACT/data")    # type dicts cut from c085.plan.json c085ccb76d2e, bound RTL, core pins
+PINS_ROOT = os.environ.get("LEG_PINS_ROOT", os.path.join(LEG_DATA, "pins_root"))                # <root>/inputs/core_pins/<core>.json (the sealed c085 tree layout)
+C085_SCOPE = os.environ.get("LEG_C085_SCOPE", os.path.join(LEG_DATA, "c085_dsdv_slice_c1x_C__t3.json"))      # {type: dict} cut from c085.plan.json c085ccb76d2e
 C085_TYPE = "dsdv_slice_c1x_C__t3"
-C085_PINS = os.environ.get("LEG_XR_PINS", "/srv/opentallas-scratch2/claude/S81-INT-R3-SETTLE/fork_c085/physical/die_plan/s81/inputs/core_pins/ot_s81sl_xrt1_rf1.json")
-C085_RTL = os.environ.get("LEG_C085_RTL", "/srv/opentallas-scratch2/claude/s81-allfix-int/compose/c10b_r7_lpad_1125/r11_pineol_die_bind_1125/cut2100/int-r2-cut2100/bind21v6")
+C085_PINS = os.environ.get("LEG_XR_PINS", os.path.join(PINS_ROOT, "inputs", "core_pins", "ot_s81sl_xrt1_rf1.json"))
+C085_RTL = os.environ.get("LEG_C085_RTL", os.path.join(LEG_DATA, "rtl"))              # bound RTL (bind21v6 of c085ccb76d2e)
 REVIEWER = {"bus:leafdn_o0": 356.0, "bus:leafdn_o1": 264.0, "bus:leafdn_o2": 587.0, "bus:leafdn_o3": 490.0, "bus:leafdn_o4": 383.0}   # um, kit order, bit-true
 
 
 def _c085():
-    for p in (C085_SCOPE, C085_PINS, C085_RTL):
+    for p in (C085_SCOPE, C085_PINS, os.path.join(C085_RTL, "s81p_dsdv_slice_c1x_C__t3.sv")):
         if not os.path.exists(p):
             skip("live c085 file not reachable: %s" % p)
-    t = json.load(open(C085_SCOPE))["types"][C085_TYPE]
+    t = json.load(open(C085_SCOPE))[C085_TYPE]
     pins = L.XrPins.load(C085_PINS)
     return t, pins, L.bit_map_for_type(t, C085_RTL, pins)
 
@@ -374,7 +377,7 @@ def test_c085_t3_matches_reviewer_leafdn():
     lane = bm["lanes"]["leafdn_o0"]
     assert lane["bits"][0] == [["g_d", 0, 0]] and lane["bits"][158] == [["sw_d", 1024, 0]] and lane["bits"][433] == [["c_d", 0, 0]]
     assert lane["bits"][35] == [["rb_d", 0, 1]]                                                    # rb_d behind its own D1 relay
-    assert lane["kinds"][68].startswith("other:") and lane["pad"] is None
+    assert lane["kinds"][68] == "core" and lane["bits"][68][0][2:] == [3, "u_c.u_cap"] and lane["pad"] is None      # cap core pins, behind a D3 relay
 
 
 def test_c085_t3_fast_path_equals_row():
@@ -388,6 +391,269 @@ def test_c085_t3_fast_path_equals_row():
         regs = [[x + rnd.uniform(-60, 60), y + rnd.uniform(-60, 60)] for x, y in e["regs_um"]]
         org = [440.64 + rnd.uniform(-90, 90), 69.12 + rnd.uniform(-40, 40)]
         assert abs(m.worst_leg_um("bus:" + bus, regs, org) - m.row("bus:" + bus, regs, org)["worst_um"]) < 2e-3, bus
+
+
+# ------------------------------------------------------------------------------------------------ generic cores (no u_xr): synthetic
+def leaf_pins_raw():
+    return [{"name": "a_d[0]", "x": 0.0, "y": 10.0}, {"name": "a_d[1]", "x": 0.0, "y": 20.0}, {"name": "y_d[0]", "x": 50.0, "y": 0.0},
+            {"name": "rst_n", "x": 1.0, "y": 1.0}]
+
+
+def leaf_type():
+    """a leaf-style type: ONE hard core that is not a u_xr (R180), an IN lane through a hold pad + lane pad, an OUT lane with a soft register"""
+    bus = lambda n, d: {"name": n, "dir": d, "face": "N", "width": 300, "order": "lsb_low", "window_um": [450.0, 550.0], "layers": ["M7", "M5"]}
+    return {"module": "s81p_leafsyn", "outline_um": [1000.0, 800.0],
+            "hard_cores": [{"inst": "u_lf.u_core", "module": "coresyn", "origin_um": [600.0, 300.0], "outline_um": [100.0, 80.0], "orient": "R180",
+                            "pins_file": "core.json"}],
+            "buses": [bus("leafdn_i0", "in"), bus("leafup_o0", "out")],
+            "internal_stations": [
+                {"conn": "bus:leafdn_i0", "capture": "u_lf.u_core.a_d", "launch": "face bus leafdn_i0", "from_um": [500.0, 800.0], "to_um": [700.0, 365.0],
+                 "bits": 2, "regs_um": [[500.0, 700.0], [500.0, 400.0]]},
+                {"conn": "bus:leafup_o0", "capture": "u_lf.u_core.y_d", "launch": "face bus leafup_o0", "from_um": [500.0, 800.0], "to_um": [650.0, 380.0],
+                 "bits": 1, "regs_um": [[500.0, 700.0], [500.0, 500.0]]}]}
+
+
+def leaf_rtl():
+    return """
+module s81p_leafsyn (
+    input wire clk,
+    input wire rst_n,
+    input wire [300:0] leafdn_i0,
+    output wire [300:0] leafup_o0
+);
+    wire [300:0] leafdn_i0_hd;
+    wire [299:0] leafdn_i0_b, leafdn_i0_q;
+    wire leafdn_i0_eb, leafdn_i0_eq;
+    wire [1:0] w_a;
+    wire [0:0] w_y;
+    wire [299:0] w_Y;
+    reg [3:0] g_soft_q;
+    ot_dp_hd #(.W(301), .N(3)) u_hdly_leafdn_i0 (.a(leafdn_i0[300:0]), .y(leafdn_i0_hd));
+    ot_dp_st #(.W(300)) u_bin_leafdn_i0 (.clk(clk), .rst_n(rst_n), .d(leafdn_i0_hd[299:0]), .ea(leafdn_i0_hd[300]), .q(leafdn_i0_b), .eq(leafdn_i0_eb));
+    ot_dp_dly #(.W(301), .D(1)) u_lpad_leafdn_i0 (.clk(clk), .d({leafdn_i0_eb, leafdn_i0_b}), .q({leafdn_i0_eq, leafdn_i0_q}));
+    assign w_a = {leafdn_i0_q[9], leafdn_i0_q[5]};
+    always @(posedge clk) g_soft_q <= leafdn_i0_q[13:10];
+    assign w_Y = {{298{1'b0}}, g_soft_q[0], w_y[0]};
+    ot_dp_st #(.W(300)) u_bout_leafup_o0 (.clk(clk), .rst_n(rst_n), .d(w_Y), .ea(rst_n), .q(leafup_o0[299:0]), .eq(leafup_o0[300]));
+    coresyn u_u_core (
+        .a_d(w_a),
+        .y_d(w_y),
+        .rst_n(leafdn_i0_q[0]),
+        .clk(clk)
+    );
+endmodule
+"""
+
+
+def leaf_setup():
+    t = leaf_type()
+    pins = {"u_lf.u_core": L.XrPins(leaf_pins_raw())}
+    cores = [{"inst": "u_lf.u_core", "module": "coresyn"}]
+    bm = L.read_bit_map(leaf_rtl(), {"leafdn_i0": "in", "leafup_o0": "out"}, cores=cores, default_core=None)
+    return t, pins, bm
+
+
+def test_generic_core_bit_map_hold_pad_soft_reads_and_control_pins():
+    t, pins, bm = leaf_setup()
+    assert bm["cores"] == {"u_u_core": "u_lf.u_core"} and bm["xr_inst"] is None
+    up, dn = bm["lanes"]["leafup_o0"], bm["lanes"]["leafdn_i0"]
+    assert up["bits"][0] == [["y_d", 0, 0, "u_lf.u_core"]] and up["kinds"][0] == "core"                 # 4th element: the plan core
+    assert up["kinds"][1] == "soft" and up["bits"][1] == [] and up["kinds"][5] == "const"               # soft register, constants
+    assert dn["bits"][5] == [["a_d", 0, 0, "u_lf.u_core"]] and dn["bits"][9] == [["a_d", 1, 0, "u_lf.u_core"]]   # through ot_dp_hd, u_bin, u_lpad
+    assert [dn["kinds"][b] for b in (10, 11, 12, 13)] == ["soft"] * 4 and dn["kinds"][14] == "none"     # read by a soft register / unread
+    assert dn["kinds"][0] == "core" and dn["bits"][0] == [["rst_n", 0, 0, "u_lf.u_core"]]               # reset bit: a control pin
+    assert dn["pad"] == {"W": 301, "D": 1}
+
+
+def test_generic_core_legs_hand_values():
+    t, pins, bm = leaf_setup()
+    r = L.legs(t, bm, pins)["rows"]
+    dn, up = r["bus:leafdn_i0"], r["bus:leafup_o0"]
+    # IN lane, plan model: stations as written (500,700) (500,400); a_d[0] (R180: (100, 70) -> abs (700, 370)) of bit 5, a_d[1] (700, 360) of bit 9
+    assert dn["stations"] == [[500.0, 700.0], [500.0, 400.0]] and not dn["reversed"] and dn["mode"] == "ordered-row"
+    assert abs(dn["hops"][-1]["worst_um"] - 330.0) < TOL and dn["hops"][-1]["worst_bit"] == 9          # |410 - 700| + |400 - 360|
+    assert dn["bits_hard_pin"] == 2 and dn["bits_soft_endpoint"] == 4                                  # bits 10..13 -> the row's core end (700, 365)
+    soft = abs(410 + 180 / 29.0 - 700.0) + abs(400 - 365.0)                                            # group 1
+    assert soft < 330.0 and dn["bits_no_endpoint"] == 300 - 2 - 4                                      # reset bit 0 and unread bits: no endpoint
+    b = L.legs(t, bm, pins, in_model="bound")["rows"]["bus:leafdn_i0"]                                 # pad D=1 of 2 stations: one point at planned site 1
+    assert b["mode"] == "point" and b["stations"] == [[500.0, 400.0]] and abs(b["hops"][-1]["worst_um"] - (200.0 + 40.0)) < TOL
+    # OUT lane (kit-built: no u_ist_ in the RTL; launch 'face bus' -> kit_istations reverses: stage 0 at the leaf side)
+    assert up["reversed"] is True and up["stations"] == [[500.0, 500.0], [500.0, 700.0]]
+    assert abs(up["hops"][0]["worst_um"] - (abs(410 - 650) + abs(500 - 380))) < TOL                    # y_d[0] (50,0) R180 -> (50,80) -> abs (650,380); soft bit 1 the same
+    assert up["bits_hard_pin"] == 1 and up["bits_soft_endpoint"] == 1
+
+
+def test_generic_core_fast_path_and_core_poses():
+    t, pins, bm = leaf_setup()
+    m = L.LegModel(t, bm, pins)
+    rnd = random.Random(11)
+    for _ in range(60):
+        conn = rnd.choice(["bus:leafdn_i0", "bus:leafup_o0"])
+        regs = [[rnd.uniform(5, 995), rnd.uniform(5, 795)] for _ in range(rnd.choice([1, 2, 3]))]
+        poses = {"u_lf.u_core": ([rnd.uniform(300, 800), rnd.uniform(50, 500)], rnd.choice(["R0", "MX", "MY", "R180"]))}
+        row = m.row(conn, regs, core_poses=poses)
+        for which, ref in (("all", row["worst_um"]), ("pin", row["worst_by_kind"]["pin"]["um"]), ("inner", row["worst_by_kind"]["inner"]["um"]),
+                           ("face", row["worst_by_kind"]["face"]["um"])):
+            assert abs(m.worst_leg_um(conn, regs, core_poses=poses, which=which) - ref) < 2e-3, (conn, which)
+
+
+def test_no_u_xr_never_raises_stopiteration_and_errors_are_dedicated():
+    t, pins, bm = leaf_setup()
+    # xr_origin on a type without u_xr: a dedicated error naming type and reason, not StopIteration
+    try:
+        L.legs(t, bm, pins, xr_origin=[1.0, 2.0])
+        raise AssertionError("expected LeafLegError")
+    except L.LeafLegError as e:
+        assert e.type_name == "s81p_leafsyn" and "u_xr" in e.reason and e.exit_code == 2 and not isinstance(e, StopIteration)
+    # a single XrPins table for a type without u_xr
+    try:
+        L.LegModel(t, bm, L.XrPins(leaf_pins_raw()))
+        raise AssertionError("expected LeafLegError")
+    except L.LeafLegError as e:
+        assert "u_xr" in e.reason
+    # no leaf lane at all -> NoLeafLanes (a LeafLegError with exit code 3); the same type without hard cores
+    for hard in (t["hard_cores"], []):
+        none = dict(t, buses=[{"name": "x_i0", "dir": "in", "face": "N", "width": 4, "window_um": [1.0, 2.0]}], hard_cores=hard)
+        try:
+            L.LegModel(none, {}, {})
+            raise AssertionError("expected NoLeafLanes")
+        except L.NoLeafLanes as e:
+            assert isinstance(e, L.LeafLegError) and e.exit_code == 3 and e.type_name == "s81p_leafsyn"
+    # leaf buses but no bit map and no fallback (no RTL): LeafLegError listing the lanes, not NoLeafLanes
+    nohard = dict(t, hard_cores=[])
+    try:
+        L.bit_map_for_type(nohard, None, {})
+        L.LegModel(nohard, {"lanes": {}}, {})
+        raise AssertionError("expected LeafLegError")
+    except L.NoLeafLanes:
+        raise AssertionError("must be a failure, not 'no leaf lanes'")
+    except L.LeafLegError as e:
+        assert "leafdn_i0" in e.reason and "leafup_o0" in e.reason
+    # an unknown lane / conn
+    try:
+        L.LegModel(t, bm, pins).row("bus:nope")
+        raise AssertionError("expected LeafLegError")
+    except L.LeafLegError as e:
+        assert e.conn == "bus:nope"
+
+
+def test_cli_exit_codes_no_leaf_lanes_vs_failure():
+    t = leaf_type()
+    other = dict(t, buses=[{"name": "x_i0", "dir": "in", "face": "N", "width": 4, "window_um": [1.0, 2.0]}], internal_stations=[])
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        (tmp / "plan.json").write_text(json.dumps({"partition_types": {"leaf": t, "other": other}}))
+        (tmp / "core.json").write_text(json.dumps({"module": "coresyn", "pins": leaf_pins_raw()}))
+        (tmp / "inputs").mkdir()
+        (tmp / "rtl").mkdir()
+        (tmp / "rtl" / "s81p_leafsyn.sv").write_text(leaf_rtl())
+        (tmp / "inputs" / "core.json").write_text((tmp / "core.json").read_text())
+        plan = str(tmp / "plan.json")
+        common = ["--pins-root", str(tmp)]
+        assert L.main(["check", plan, "--type", "leaf", "--rtl", str(tmp), "--json", str(tmp / "o.json")] + common) == 0
+        res = json.loads((tmp / "o.json").read_text())
+        assert set(res["rows"]) == {"bus:leafdn_i0", "bus:leafup_o0"} and res["xr"] is None
+        assert L.main(["check", plan, "--type", "other", "--rtl", str(tmp)] + common) == 3                    # no leaf lanes here
+        assert L.main(["check", plan, "--type", "missing", "--rtl", str(tmp)] + common) == 2                  # failure: type not found
+        assert L.main(["check", plan, "--type", "leaf"] + common) == 2                                         # failure: lanes unresolved without RTL
+        assert L.main(["check", plan, "--type", "leaf", "--rtl", str(tmp / "nowhere")] + common) == 2         # failure: RTL missing
+        assert L.main(["check", plan, "--type", "leaf", "--rtl", str(tmp), "--limit", "10", "--strict"] + common) == 1
+
+
+# ------------------------------------------------------------------------------------------------ live c085: leaf t12, kv_leaf t3, dsdv regression
+
+
+def _leaf(tn):
+    f, rtl = os.path.join(LEG_DATA, "c085_%s.json" % tn), os.path.join(LEG_DATA, "rtl")
+    for p in (f, os.path.join(rtl, "s81p_%s.sv" % tn), PINS_ROOT):
+        if not os.path.exists(p):
+            skip("live c085 file not reachable: %s" % p)
+    t = json.load(open(f))[tn]
+    pins = L.resolve_core_pins(t, f, pins_root=PINS_ROOT)
+    return t, pins, L.bit_map_for_type(t, rtl, pins)
+
+
+def test_c085_leaf_t12_lanes_and_numbers():
+    t, pins, bm = _leaf("ot_s81sl_leaf__t12")
+    assert len(bm["cores"]) == len(t["hard_cores"]) == 27                                    # every hard core matched to its RTL instance
+    dn, up = bm["lanes"]["leafdn_i0"], bm["lanes"]["leafup_o0"]
+    assert dn["source"] == up["source"] == "rtl" and dn["width"] == 595 and up["width"] == 668 and dn["pad"] == {"W": 596, "D": 2}
+    assert dn["bits"][1] == [["g_d", 0, 0, "u_lf.u_vs"]] and dn["bits"][36][0][:3] == ["rb_d", 0, 0]           # through the ot_dp_hd hold pad
+    assert up["bits"][0] == [["xf_s", 0, 0, "u_lf.u_vq"]] and up["bits"][660] == [["p_d", 26, 0, "u_lf.u_vn.u_b"]]
+    res = L.legs(t, bm, pins, include_ft=True)
+    rows = res["rows"]
+    assert rows["bus:leafdn_i0"]["mode"] == "per-core-bit-groups" and rows["bus:leafup_o0"]["reversed"] is True
+    # regression lock of the model (the kit's own bit-group planner + the true pins; no independent reference exists for leaf types)
+    assert abs(rows["bus:leafdn_i0"]["worst_um"] - 561.0) < 0.1 and abs(rows["bus:leafup_o0"]["worst_um"] - 625.4) < 0.1
+    b = L.legs(t, bm, pins, in_model="bound")["rows"]["bus:leafdn_i0"]
+    assert b["mode"] == "point" and abs(b["worst_um"] - 561.0) < 0.1 and abs(b["worst_by_kind"]["pin"]["um"] - 530.1) < 0.1
+    # the pin leg of a hard-pin bit, by hand: vs core g_d[0] (bit 1) is checked against the model's own station sites
+    m = L.LegModel(t, bm, pins)
+    ln = m.lanes["leafdn_i0"]
+    geo = m._geometry(ln, None, None, None, False, None, None, None)
+    c = m.cores["u_lf.u_vs"]
+    gx, gy = L.orient_point(pins["u_lf.u_vs"].get("g_d", 0), c["orient"], *c["wh"])
+    px, py = c["origin"][0] + gx, c["origin"][1] + gy
+    sx, sy = m._site(geo, geo["n"] - 1, 1)
+    d = m.row("bus:leafdn_i0", detail=True)["leg_um"][1]
+    assert d >= abs(sx - px) + abs(sy - py) - TOL
+    # ft slots: every slot with a plan site list is judged, the ring bound is reported for slots with a landing band
+    assert rows["ft:ft5"]["ring_to_st0_far_um"] >= rows["ft:ft5"]["ring_to_st0_near_um"] > 0
+    assert res["summary"]["rows"] == len(rows) == 2 + len(t["ft_slots"])
+
+
+def test_c085_kv_leaf_t3_ring_to_st0_and_lanes():
+    t, pins, bm = _leaf("ot_s81sl_kv_leaf__t3")
+    assert "u_lf.u_vq" not in t["hard_cores"] and bm["lanes"]["leafup_o0"]["kinds"].count("other:ot_s81sl_vq") == 278      # vq is soft here
+    res = L.legs(t, bm, pins, include_ft=True)
+    rows = res["rows"]
+    assert rows["bus:leafdn_i0"]["mode"] == "per-core-bit-groups" and abs(rows["bus:leafdn_i0"]["worst_um"] - 524.8) < 0.1
+    assert abs(rows["bus:leafup_o0"]["worst_um"] - 316.1) < 0.1 and rows["bus:leafup_o0"]["n_over"] == 0
+    assert "ft:ft5" in res["skipped"] and "ft:ft5" not in rows                                  # no regs_um in the plan: reported, not silently dropped
+    # ft0 (N -> S, 4 stations, landing band ft0_i): hops and the ring -> st0 bound by hand
+    s = t["ft_slots"][0]
+    r = rows["ft:ft0"]
+    regs = s["regs_um"]
+    inner = max(abs(a[0] - b[0]) + abs(a[1] - b[1]) for a, b in zip(regs, regs[1:]))
+    assert abs(r["worst_by_kind"]["inner"]["um"] - inner) < TOL
+    a, z = s["in_window_um"]
+    pitch = (z - a) / (s["width"] + 1)
+    face_in = max(abs(a + pitch * (b + 1.0) - regs[0][0]) + abs(t["outline_um"][1] - regs[0][1]) for b in range(s["width"]))
+    face_out = max(abs(a + pitch * (b + 1.0) - regs[-1][0]) + abs(regs[-1][1] - 0.0) for b in range(s["width"]))
+    assert abs(r["worst_by_kind"]["face"]["um"] - max(face_in, face_out)) < TOL
+    rect = t["clock"]["landing_contract"]["bands"]["ft0_i"]["rect_um"]
+    near, far = L.rect_dist(regs[0], rect)
+    assert abs(r["ring_to_st0_near_um"] - near) < TOL and abs(r["ring_to_st0_far_um"] - far) < TOL
+    assert near <= far and r["ring_band_rects"] == [rect]
+    # the kv_leaf lane rows used by the leaf pass: worst_leg_um == row on random candidates
+    m = L.LegModel(t, bm, pins)
+    rnd = random.Random(5)
+    for bus in ("leafdn_i0", "leafup_o0"):
+        es = L.core_rows(t, "bus:" + bus)
+        ent = [dict(e, regs_um=[[x + rnd.uniform(-40, 40), y + rnd.uniform(-40, 40)] for x, y in e["regs_um"]]) for e in es]
+        assert abs(m.worst_leg_um("bus:" + bus, entries=ent) - m.row("bus:" + bus, entries=ent)["worst_um"]) < 2e-3
+
+
+def test_c085_kv_leaf_t2_without_cores_or_rows_is_reported_not_measured():
+    t, pins, bm = _leaf("ot_s81sl_kv_leaf__t2")
+    assert not t.get("hard_cores") and pins == {}
+    res = L.legs(t, bm, pins)
+    for conn in ("bus:leafdn_i0", "bus:leafup_o0"):
+        r = res["rows"][conn]
+        assert r["n_stations"] == 0 and r["bits_hard_pin"] == 0 and r["bits_soft_endpoint"] == 0 and r["worst_um"] == 0.0
+        assert any("nothing was judged" in w for w in r["warnings"])                           # 0.0 um is not presented as a measurement
+
+
+def test_c085_dsdv_numbers_unchanged_by_the_generalisation():
+    t, pins, bm = _c085()
+    res = L.legs(t, bm, pins, lanes=[b for b in bm["lanes"] if b.startswith("leafdn")])
+    want = {"bus:leafdn_o0": 355.9, "bus:leafdn_o1": 263.9, "bus:leafdn_o2": 586.5, "bus:leafdn_o3": 490.0, "bus:leafdn_o4": 383.4}
+    for conn, v in want.items():
+        assert abs(res["rows"][conn]["worst_um"] - v) < 0.06, (conn, res["rows"][conn]["worst_um"], v)
+    # with every hard core an endpoint the cap-core bits are judged too (their D3 relay splits those legs)
+    every = L.resolve_core_pins(t, C085_SCOPE, pins_root=PINS_ROOT)
+    allc = L.legs(t, bm, every, lanes=["leafdn_o2"], endpoint_cores="all")["rows"]["bus:leafdn_o2"]
+    assert allc["worst_um"] >= 586.4 and len(every) > 1
 
 
 if __name__ == "__main__":

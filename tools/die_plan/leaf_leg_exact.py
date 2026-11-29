@@ -1,79 +1,91 @@
 #!/usr/bin/env python3
-"""leaf_leg_exact.py -- EXACT per-bit leg checker for the S81 xr leaf lanes (PROP-LEG-EXACT 11-28).
+"""leaf_leg_exact.py -- EXACT per-bit leg checker for the S81 leaf lanes (PROP-LEG-EXACT 11-28, generalised 11-29).
 
-WHY.  A leaf-lane station row (leafdn_o*, leafup_i* of the dsdv_slice_*_C types) is 595 / 668 bits wide.  The kit seats it as ONE
-horizontal row: kit_istations.ordered_station_row puts ten consecutive bits per site, 60 / 67 sites spread over x +- 90 um around
-the plan centre (clamped to 2 um inside the outline), LSB at the WEST end.  Every bit of a lane meets ONE specific pin of the xr
-hard core (u_c.u_xr: sw_d, c_d, g_d, rb_d on leafdn; e_c, e_d, lo_d, p_d on leafup).  Judging a row by "centre + half a row" is up
-to 200 um coarser than the bit-true leg.  This module computes the Manhattan leg of EVERY hop of EVERY bit.
+WHY.  A leaf-lane station row (dsdv_slice leafdn_o* / leafup_i*, leaf and kv_leaf leafdn_i0 / leafup_o0) is 595 / 668 bits wide.  The kit
+seats it as ONE horizontal row (kit_istations.ordered_station_row: ten consecutive bits per site, 60 / 67 sites over x +- 90 um around the
+plan centre, clamped 2 um inside the outline, LSB WEST), as per-core bit groups (kit_bus_bitgroups) or as packed pad points.  Every bit of a
+lane meets ONE specific pin of ONE hard core.  Judging a row by "centre + half a row" is up to 200 um coarser than the bit-true leg.  This
+module computes the Manhattan leg of EVERY hop of EVERY bit.
 
-MODEL (what is parsed / assumed -- see LIMITATIONS)
-  chain (OUT lane, leafdn):  xr pin(bit) -> s0 -> s1 -> ... -> s{n-1} -> face(bit)         s0 is the station next to the launching core
-  chain (IN  lane, leafup):  face(bit) -> s0 -> s1 -> ... -> s{n-1} -> xr pin(bit)         s0 is the station next to the face
-  * stage order = KIT order: an OUT row is reversed (regs_um read backwards) exactly as native_istations.source_entries does, i.e.
-    when capture == 'face flop', launch != 'face flop' and face_first() holds (to_um NOT within 2 um of the outline while from_um
-    is); an IN row is used as written.  `kit_order_given=True` skips the rule (regs_um already in kit order).
-  * bit b sits in group g = b // 10 of every row wider than 256 bits on an N/S face: x = lo + (hi - lo) * g / (G - 1), G = ceil(W/10),
-    [lo, hi] = [max(2, cx - 90), min(outline_w - 2, cx + 90)], y = row y; narrower rows / E-W faces: one point (cx, cy) for all bits.
-    W is the BOUND lane width (RTL: output [W:0], epoch at W), not the plan bus width.
-  * face(bit): the bus window_um spread uniformly over width + 1 pins (epoch), lsb_low ascending, on the outline edge of the face
-    (schema.pin_positions snaps to tracks: error < 1 um).
-  * pin(bit): the true pin coordinate of the xr pin the bit meets (bit map from the BOUND RTL, below), xr-local table of the pins
-    json, placed with the xr origin_um and orient (R0 / MX / MY / R180) on the xr outline.
-  * hops reported separately: 'pin' (xr pin <-> its station), 'inner' (station -> station), 'face' (station <-> face pin).
-    A relay between the stage chain and the pin (u_d1_*, u_y_xd_*, u_d3_*: bit map `relay` = flops in series) splits that leg: with
-    relay_credit=True (DEFAULT; relay_mid.tcl seats relays at equal arcs, and it reproduces the independent reviewer's bit-true c085
-    numbers to the um) the pin leg is divided by relay + 1; relay_credit=False reports the direct pin <-> station Manhattan leg
-    (`pin_direct_um` in a row reports it either way).
-  * bits whose source is not the xr (cap core, constants, rst) have no pin hop; their inner / face hops are still checked.
+MODEL
+  chain (OUT lane):  endpoint(bit) -> s0 -> s1 -> ... -> s{n-1} -> face(bit)         s0 is the station next to the launching core
+  chain (IN  lane):  face(bit) -> s0 -> s1 -> ... -> s{n-1} -> endpoint(bit)         s0 is the station next to the face
+  * endpoint(bit): (a) a HARD-CORE pin: the bit map (below) names the core (plan hard_cores[].inst), the port and the index; the coordinate is
+    the pin of that core's pins json (hard_cores[].pins_file, core-local) placed with the core's origin_um and orient (R0 / MX / MY / R180)
+    on its outline.  Reset / clock pins (rst_n, rst, arst_n, clk) are NOT endpoints: the reset / clock trees serve them, not the lane's stations.
+    (b) a SOFT endpoint (soft_endpoint="plan"): a bit whose source / sink is not a hard-core pin (a register of soft logic read / driven by the
+    lane, a core without a pins file) is taken at the plan's core-side end of its station row (internal_stations from_um / to_um as the plan
+    states it): for a lane with several per-core rows the mean end of the rows of the bit's OWNER core (kit_bus_bitgroups owners), a bit with no
+    owner has no endpoint; for a single-row lane every such bit takes the row's end -- an ASSUMPTION, counted per row in `bits_soft_endpoint`.
+    (c) none (constants, unread bits, reset / clock bits, owner-less bits of a per-core lane): counted in `bits_no_endpoint`.
+    Default soft_endpoint=None = "plan" for types with NO u_xr (leaf, kv_leaf), "none" for dsdv types (their cap-core bits were never part of
+    the xr leg; keeps the c085 numbers byte-identical).  Default endpoint cores: u_xr when the type has one, else every hard core with a pins file.
+  * stage order = KIT order: an OUT row whose bound RTL already carries u_ist_<bus>_<j> (native stations, dsdv types) is read as
+    native_istations.source_entries does (reversed when to_um is NOT within 2 um of the outline while from_um is); kit-built OUT stations
+    (leaf types: no u_ist_ in the bind) as kit_istations does (reversed when launch starts with "face bus", KW-FIX-27, no u_bout pads); IN rows as
+    written; per-core bit-group rows by kit_bus_bitgroups.chain_order.  Hold pads (ot_dp_hd, a -> y) are transparent.
+  * bit b of a lane wider than 256 bits on an N/S face sits in group g = b // 10 of an ordered row x = lo + (hi - lo) * g / (G - 1),
+    G = ceil(W/10), [lo, hi] = [max(2, cx - 90), min(outline_w - 2, cx + 90)]; narrower rows / E-W faces: one point.  W = BOUND lane width.
+  * lanes with several per-core rows (leaf types): when the kit would use per-core bit groups (type.bus_bit_groups or
+    kit_bus_bitgroups.merged_violates) every bit sits at its OWNER core's stage site (kit_bus_bitgroups.plan_groups, owners traced from the
+    bound RTL), else at the bits-weighted merged centroid (ordered row).  in_model="bound" additionally seats an IN lane that has a bound lane
+    pad (u_lpad_<bus>, ot_dp_dly D) as D point registers at kit_istations.packed_sites() -- what kit_istations does; in_model="plan" (default)
+    judges the plan's stations.
+  * face(bit): the bus window_um spread uniformly over width + 1 pins (epoch), lsb_low ascending, on the outline edge (error < 1 um).
+  * hops: 'pin' (endpoint <-> its station), 'inner' (station -> station), 'face' (station <-> face pin).  A relay between the chain and the
+    pin (u_d1_*, u_y_xd_*, u_d3_*: bit map `relay` = flops in series) splits that leg: relay_credit=True (DEFAULT; reproduces the independent
+    reviewer's bit-true c085 numbers to the um) divides it by relay + 1; `pin_direct_um` always reports the direct leg.
+  * FEED-THROUGH SLOTS (include_ft=True / --ft): per bit in-face pin -> st0 (regs_um[0], or the bit's own bit_sites_um) -> ... -> out-face pin,
+    and the landing RING -> st0 hop of every slot with a landing band as the band's NEAREST / FARTHEST point to st0 (the ring flop site is chosen
+    by landing_placement at place time, it is not in the plan: only these bounds exist; `ring_to_st0_far_um` is the conservative leg).
 
 BIT MAP (read_bit_map): parsed from the bound RTL text (comments stripped, statements split on ';').  Understood: `assign LHS = {concat}`
-(identifiers, [i], [h:l], N'b..., {N{..}} replication; any other operator makes the LHS bits opaque), registers = any instance with
-.d() and .q() ports (ot_dp_st / ot_dp_dly / ...; relay depth = .D(), chain registers u_bin_ u_bout_ u_lpad_ u_ist_ are NOT relays),
-instance port connections (.port(expr)), declarations (input/output/wire/reg).  OUT lane bit b: traced backwards from <bus>[b] through
-registers and assigns to the first undriven net bit that is a port connection of the xr instance (module in xr_modules or instance
-name ending _u_xr) -> (port, index).  IN lane bit b: every xr input port bit whose net is driven is traced backwards to a module input
-bit <bus>[b] (one lane bit may feed several pins).  When the RTL has no per-bit assign for a lane (bus undeclared / nothing reaches
-the xr), name_ordered_map() takes the pins json: lane ports in a fixed order (leafdn: g_d rb_d sw_d c_d; leafup: e_c e_d lo_d p_d),
-sw_d / lo_d / e_d / p_d split evenly over the lanes of that prefix by lane index; the lane record then says
-`"source": "name-order(fallback)"` and every output prints it.  The fallback is a rough placeholder, never a sign-off number.
+(identifiers, [i], [h:l], N'b..., {N{..}} replication; any other operator makes the LHS bits opaque), registers = any instance with .d() and .q()
+ports (relay depth = .D(); chain elements u_bin_ u_bout_ u_lpad_ u_ist_ u_cland_ (the landing cascade) are NOT relays), instance port connections, declarations (also
+`wire [h:l] a, b;`).  Hard-core instances are matched to plan cores by module name and the longest unique tail of the plan instance path
+(u_lf.u_vn.u_a -> u_vn_u_a, g_ln[0] -> g_ln_0).  OUT lane bit: traced backwards to the first undriven net bit that is a port connection of
+a hard-core instance -> (core, port, index); other instances give kind "other:<module>", soft registers "soft".  IN lane bit: every hard-core
+input port bit whose net is driven is traced backwards to a module input bit <bus>[b] (one bit may feed several pins).  When the RTL has no
+per-bit assign for a lane, name_ordered_map() takes the xr pins json (dsdv lanes only: leafdn: g_d rb_d sw_d c_d; leafup: e_c e_d lo_d p_d,
+sw_d / lo_d / e_d / p_d split over the lanes by index); the lane then says "source": "name-order(fallback)" and every output prints it.  A lane
+the bit map cannot resolve at all is reported in `skipped`, never silently dropped.
 
-API (stdlib only, import-safe; coordinates are the TYPE frame of the plan: die y up, face N = y = H)
-  XrPins.load(pins_json)                       xr pin table, xr-local (x, y) per (port, idx)
-  read_bit_map(rtl_text, buses, xr_modules=None) -> {"module", "xr_inst", "xr_module", "lanes": {bus: lane}}
-        buses = {bus: "in" | "out"}; lane = {"dir", "width", "source", "bits": [[[port, idx, relay], ...] per bit], "kinds": [...],
-        "pad": {"W", "D"} | None, "ist_stages": n}
-  bit_map_for_type(type_dict, rtl_dir_or_file, xr_pins) -> bit map for the leaf buses of a type (RTL, else fallback per lane)
-  legs(type_dict, bit_map, xr_pins, limit=405.0, lanes=None, relay_credit=True, in_model="plan", xr_origin=None, xr_orient=None,
-       overrides=None, detail=False) -> {"type", "limit_um", "xr", "rows": {conn: row}, "summary"}
-        row = {worst_um, worst_bit, worst_hop, worst_by_kind{pin,inner,face}, hops[{name, worst_um, worst_bit}], n_over, over[{bit, leg_um,
-        hop}], stations (kit order), reversed, map_source, mode, warnings, ...}; detail=True adds "leg_um" per bit.
-  LegModel(type_dict, bit_map, xr_pins, ...)   precomputed model; .row(conn, ...) per-bit result, .worst_leg_um(conn, ...) fast path
-  worst_leg_um(type_dict, conn_name, regs_um=None, xr_origin=None, xr_orient=None, *, bit_map=None, xr_pins=None, which="all",
-               detail=False, from_um=None, to_um=None, kit_order_given=False, frame_flip=False) -> um
-        The generator adapter: exact worst bit leg of the row `conn_name` (e.g. "bus:leafdn_o0" or "leafdn_o0") for candidate station
-        sites regs_um (plan form, kit rule applied) and the xr origin / orient (defaults: the type's own).  which = "all" | "pin" |
-        "inner" | "face".  Call configure(bit_map, xr_pins) once (or pass them on the first call); the model of a type dict object is
-        cached, bit map / pin offsets / group extremes are precomputed, one call costs O(groups x stations), no RTL parsing.
-        frame_flip=True: regs_um / xr_origin are in xr_lib.Frame's canonical frame (y' = H - y for an MX xr).
-  configure(bit_map, xr_pins, **model_kw)      defaults for worst_leg_um
-  generator use:
-        import leaf_leg_exact as LLE
-        pins = LLE.XrPins.load(pins_json); bm = LLE.bit_map_for_type(type_dict, bound_rtl_dir, pins); LLE.configure(bm, pins)
-        um = LLE.worst_leg_um(type_dict, "bus:leafdn_o0", regs_um=cand_regs, xr_origin=(x, y), xr_orient="R0")   # every call: ~0.3 ms
-        # the station entry (capture / launch / from_um / to_um, hence the kit reversal rule) is read live from type_dict; only regs_um,
-        # from_um / to_um and the xr origin / orient are overridden per call, so a generator may edit the type dict in place between calls.
+ERRORS  LeafLegError(type, conn, reason) (exit code 2) for every failure -- never StopIteration; NoLeafLanes (exit code 3, a LeafLegError
+subclass) when the type has no selected lane / ft slot.
 
-CLI   python3 -I leaf_leg_exact.py check PLAN --type T --rtl DIR [--pins FILE | --pins-root DIR] [--json OUT] [--limit 405]
-          [--lanes leafdn,leafup] [--no-relay-credit] [--in-model plan|bound] [--detail] [--strict]
+API (stdlib only, import-safe; coordinates are the TYPE frame of the plan: y up, face N = y = H)
+  XrPins.load(pins_json) | XrPins(list)         core pin table, core-local (x, y) per (port, idx)
+  read_bit_map(rtl_text, buses, xr_modules=None, xr_inst=None, cores=None, default_core=None) -> {"module", "xr_inst", "xr_module", "cores",
+        "lanes": {bus: lane}}; lane = {"dir", "width", "source", "bits": [[[port, idx, relay(, core)], ...] per bit], "kinds": [...],
+        "pad": {"W", "D"} | None, "ist_stages": n}; an entry has a 4th element (plan core inst) only when it is not the default core
+  bit_map_for_type(type_dict, rtl_dir_or_file, pins, prefixes=("leafdn", "leafup")) -> bit map of the type's lanes (+ per-core bit owners)
+  legs(type_dict, bit_map, pins, limit=405.0, lanes=None, relay_credit=True, in_model="plan", xr_origin=None, xr_orient=None, overrides=None,
+       detail=False, endpoint_cores=None, soft_endpoint=None, include_ft=False, core_poses=None) -> {"type", "limit_um", "xr", "rows": {conn: row},
+        "summary", "skipped"}; pins = XrPins (the u_xr table) or {core inst: XrPins}
+        row = {worst_um, worst_bit, worst_hop, worst_by_kind{pin,inner,face}, hops[{name, worst_um, worst_bit}], n_over, over[{bit, leg_um, hop}],
+        stations (kit order), reversed, map_source, mode, endpoint counts, warnings, ...}; detail=True adds "leg_um" per bit.
+  LegModel(type_dict, bit_map, pins, ...)       precomputed model; .row(conn, ...) per-bit result, .worst_leg_um(conn, ...) exact fast path
+  worst_leg_um(type_dict, conn_name, regs_um=None, xr_origin=None, xr_orient=None, *, bit_map=None, xr_pins=None, which="all", detail=False,
+               from_um=None, to_um=None, kit_order_given=False, frame_flip=False, entries=None, core_poses=None) -> um
+        Generator adapter (unchanged API): exact worst bit leg of row `conn_name` ("bus:leafdn_o0" or "leafdn_o0") for candidate station sites
+        regs_um and the xr origin / orient (defaults: the type's own; core_poses={core inst: (origin, orient)} moves other cores).
+        which = "all" | "pin" | "inner" | "face".  configure(bit_map, pins) once; the model of a type dict object is cached; one call costs
+        O(groups x stations) (~0.3 ms) for ordered / point rows, O(bits x stations) for per-core bit-group rows.  Rows with several per-core
+        entries take candidates as entries=[row dicts] (regs_um then only moves a single-entry row).
+  configure(bit_map, pins, **model_kw)          defaults for worst_leg_um
+
+CLI   python3 -I leaf_leg_exact.py check PLAN --type T [--rtl DIR] [--pins FILE | --pins-root DIR] [--json OUT] [--limit 405]
+          [--lanes leafdn,leafup] [--ft] [--no-relay-credit] [--in-model plan|bound] [--soft-endpoint plan|none] [--detail] [--strict]
       PLAN = plan json (partition_types), scope json (types) or {type: dict}; DIR = bind output dir (rtl/<module>.sv) or the .sv file.
-      Prints per row the worst leg (bit, hop), the worst of each hop kind and the number of bits over the limit.
+      exit codes: 0 ok | 1 --strict and bits over the limit | 2 failure (message on stderr) | 3 nothing to check ("no leaf lanes here").
 
-LIMITATIONS  (1) IN lanes: in_model="plan" (default) seats the plan's stations as ordered rows; the kit instead realises a bound lane pad
-(u_lpad_<bus>, ot_dp_dly D) as D POINT registers at packed_sites() -- in_model="bound" models that (lane["pad"] from the RTL) and warns
-when D < the planned station count (longer real hops).  (2) A relay's own seat is not modelled (see relay_credit).  (3) Non-plain rows
-(bit_route / bit_sites_um / sites=float) are computed on the plain model and warned.  (4) The face flop is taken on the edge at its pin.
-(5) Bit-map tracing needs the BOUND RTL; a re-floored plan keeps lane widths, so the RTL of the plan it was derived from is a proxy.
+LIMITATIONS  (1) A relay's own seat is not modelled (see relay_credit).  (2) Non-plain rows (bit_route / bit_sites_um / sites=float) are computed
+on the plain ordered-row model and warned.  (3) The face flop is taken on the edge at its pin.  (4) Bit-map tracing needs the BOUND RTL; a
+re-floored plan keeps lane widths, so the RTL of the plan it was derived from is a proxy.  (5) A net driven by two hard cores' ports (core to core
+nets) takes the first core in plan order.  (6) The landing ring is a bound, not a site (see FEED-THROUGH SLOTS).  (7) R90 core orients unsupported.  (8) face(bit) is the pin on the outline edge; the
+plan's face-side end of the leaf rows (from_um of t12 leafdn_i0 / leafup_o0) lies ~190 um inside the face, so a face flop seated there would shorten the
+face hop.  (9) Bits read by soft logic that no per-core row names (t12 / kv_leaf vp driver registers) have no plan endpoint: they are counted in
+bits_no_endpoint, their chain hops (face / inner) are still judged.
 """
 import json
 import os
@@ -87,9 +99,26 @@ HALF_SPAN_UM = 90.0           # row x +- 90 um
 EDGE_MARGIN_UM = 2.0          # row clamped 2 um inside the outline
 ORDERED_MIN_WIDTH = 256       # width <= 256 (or E/W face): one point
 LANE_PREFIXES = ("leafdn", "leafup")
-CHAIN_PREFIXES = ("u_bin_", "u_bout_", "u_lpad_", "u_ist_")      # lane chain registers, not relays
+CHAIN_PREFIXES = ("u_bin_", "u_bout_", "u_lpad_", "u_ist_", "u_cland_")      # lane chain registers / the lane's clock-landing cascade: not relays
 FALLBACK_PORTS = {"leafdn": ("g_d", "rb_d", "sw_d", "c_d"), "leafup": ("e_c", "e_d", "lo_d", "p_d")}
 SPLIT_PORTS = ("sw_d", "lo_d", "e_d", "p_d")
+LEGACY_CORE = "@xr"           # core key of a read_bit_map call without plan cores (xr_modules / xr_inst form)
+CONTROL_PORTS = ("rst_n", "rst", "arst_n", "clk")      # served by the reset / clock trees, never by a lane's station chain: not an endpoint
+
+
+# ------------------------------------------------------------------------------------------------ errors
+class LeafLegError(Exception):
+    """a failure with its type, conn and reason; CLI exit code 2"""
+    exit_code = 2
+
+    def __init__(self, type_name, conn, reason):
+        self.type_name, self.conn, self.reason = type_name, conn, reason
+        super().__init__("%s %s: %s" % (type_name or "?", conn or "-", reason))
+
+
+class NoLeafLanes(LeafLegError):
+    """the type has no lane / ft slot this check covers (not a failure of the check); CLI exit code 3"""
+    exit_code = 3
 
 
 # ------------------------------------------------------------------------------------------------ geometry helpers
@@ -98,7 +127,7 @@ def md(a, b):
 
 
 def orient_point(pt, orient, w, h):
-    """xr-local point -> offset from the placed lower-left of the xr box (box w x h after orient; R90 family unsupported)"""
+    """core-local point -> offset from the placed lower-left of the core box (box w x h after orient; R90 family unsupported)"""
     o = orient or "R0"
     x, y = pt
     if o == "R0":
@@ -109,7 +138,7 @@ def orient_point(pt, orient, w, h):
         return (w - x, y)
     if o == "R180":
         return (w - x, h - y)
-    raise ValueError("unsupported xr orient %r (R0 / MX / MY / R180)" % (orient,))
+    raise ValueError("unsupported core orient %r (R0 / MX / MY / R180)" % (orient,))
 
 
 def face_first(e, typ, tol=2.0):
@@ -130,9 +159,22 @@ def kit_order(entry, typ, direction):
     return regs, False
 
 
-def merged_entry(typ, conn):
+def core_end_of(e, direction, reversed_=False):
+    """the CORE-side end of a station row as the plan states it (kit_bus_bitgroups: to_um when the row is written face first)"""
+    ff = direction == "in" or str(e.get("launch", "")).startswith("face bus")
+    if reversed_:
+        ff = not ff
+    p = e.get("to_um") if ff else e.get("from_um")
+    return tuple(map(float, p)) if p else None
+
+
+def core_rows(typ, conn):
+    """the plan's station rows of one bus conn, in plan order"""
+    return [e for e in typ.get("internal_stations") or [] if e.get("conn") == conn and not e.get("core") and e.get("regs_um")]
+
+
+def merge_rows(es):
     """the ONE row the kit seats for a bus (kit_istations.bus_entries: per-core rows merge to the deepest chain, bits-weighted centroid)"""
-    es = [e for e in typ.get("internal_stations") or [] if e.get("conn") == conn and not e.get("core") and e.get("regs_um")]
     if not es:
         return None
     if len(es) == 1 or any(e.get("bit_route") or "bit_sites_um" in e or "face_bit_sites_um" in e for e in es):
@@ -142,6 +184,10 @@ def merged_entry(typ, conn):
     w = sum(int(e.get("bits", 1)) for e in deep)
     regs = [[round(sum(e["regs_um"][j][k] * int(e.get("bits", 1)) for e in deep) / w, 3) for k in (0, 1)] for j in range(n)]
     return dict(deep[0], regs_um=regs)
+
+
+def merged_entry(typ, conn):
+    return merge_rows(core_rows(typ, conn))
 
 
 def row_x_sites(width, cx, outline_w):
@@ -181,12 +227,64 @@ def face_edge(face, outline):
     return {"N": h, "S": 0.0, "E": w, "W": 0.0}[face]
 
 
-# ------------------------------------------------------------------------------------------------ xr pins
+def rect_dist(p, r):
+    """(nearest, farthest) Manhattan distance from point p to the rect [x0, y0, x1, y1]"""
+    dx = max(r[0] - p[0], 0.0, p[0] - r[2])
+    dy = max(r[1] - p[1], 0.0, p[1] - r[3])
+    far = max(abs(p[0] - r[0]), abs(p[0] - r[2])) + max(abs(p[1] - r[1]), abs(p[1] - r[3]))
+    return dx + dy, far
+
+
+def flat_name(s):
+    return re.sub(r"[^A-Za-z0-9_]+", "_", s).strip("_")
+
+
+def core_table(t):
+    """{plan hard-core inst: {inst, module, origin, orient, wh, pins_file}}"""
+    out = {}
+    for h in t.get("hard_cores") or []:
+        if h.get("origin_um") and h.get("outline_um") and h.get("inst"):
+            out[h["inst"]] = dict(inst=h["inst"], module=h.get("module"), origin=tuple(map(float, h["origin_um"])), orient=h.get("orient", "R0"),
+                                  wh=tuple(map(float, h["outline_um"])), pins_file=h.get("pins_file"))
+    return out
+
+
+def default_core_of(t):
+    """the u_xr hard core of a dsdv type (legacy 3-element bit-map entries mean this core), else None"""
+    for inst in core_table(t):
+        if inst.endswith("u_xr"):
+            return inst
+    return None
+
+
+def map_cores(insts, cores):
+    """{RTL instance: plan core inst}: same module, longest unique tail of the plan path (u_lf.u_vn.u_a -> u_vn_u_a, g_ln[0] -> g_ln_0)"""
+    out = {}
+    for core in cores:
+        cands = [i for i, (mod, _) in insts.items() if mod == core["module"]]
+        comps = core["inst"].split(".")
+        pick = None
+        for k in range(len(comps)):
+            tail = flat_name(".".join(comps[k:]))
+            m = [i for i in cands if i == "u_" + tail or i.endswith("_" + tail)]
+            if len(m) == 1:
+                pick = m[0]
+                break
+            if len(m) > 1:
+                break
+        if pick is None and len(cands) == 1:
+            pick = cands[0]
+        if pick is not None and pick not in out:
+            out[pick] = core["inst"]
+    return out
+
+
+# ------------------------------------------------------------------------------------------------ core pins
 _PIN_RE = re.compile(r"^(.*?)(?:\[(\d+)\])?$")
 
 
 class XrPins:
-    """xr pin table, xr-LOCAL coordinates: {(port, idx): (x, y)}"""
+    """core pin table, core-LOCAL coordinates: {(port, idx): (x, y)} (any hard core's pins json)"""
 
     def __init__(self, pins):
         self.xy = {}
@@ -214,6 +312,7 @@ _KW = {"module", "endmodule", "assign", "always", "initial", "generate", "endgen
        "defparam", "specify", "timescale", "default_nettype"}
 _INST = re.compile(r"^\s*([A-Za-z_]\w*)\s*(#\s*\(.*?\))?\s*([A-Za-z_]\w*)\s*\((.*)\)\s*$", re.S)
 _DECL1 = re.compile(r"\s*(input|output|inout|wire|reg|logic)\b(?:\s+(?:wire|reg|logic))?\s*(?:\[\s*(\d+)\s*:\s*(\d+)\s*\])?\s*(.*)$", re.S)
+_REFSCAN = re.compile(r"([A-Za-z_][\w$]*)\s*(?:\[\s*(\d+)\s*(?::\s*(\d+)\s*)?\])?")
 _DECL = re.compile(r"\b(input|output|inout|wire|reg|logic)\b(?:\s+(?:wire|reg|logic))?\s*(?:\[\s*(\d+)\s*:\s*(\d+)\s*\])?\s*([A-Za-z_]\w*)")
 
 
@@ -249,7 +348,7 @@ def _split_top(s):
 class Netlist:
     """bit-level view of one bound module: driver[(net, idx)], portconn[(net, idx)], regs, declarations"""
 
-    def __init__(self, text, xr_modules=None, xr_inst=None):
+    def __init__(self, text, xr_modules=None, xr_inst=None, cores=None):
         self.decl = {}                        # name -> (hi, lo)
         self.inputs = set()
         self.driver = {}                      # (net, idx) -> ("net", ref) | ("reg", inst, depth, ref|None) | ("const",) | ("opaque",)
@@ -258,6 +357,9 @@ class Netlist:
         self.module = None
         self.xr_modules = set(xr_modules or ())
         self.xr_inst_name = xr_inst
+        self.cores = cores                    # None = legacy xr form; else [{inst, module}] plan hard cores
+        self.core_of = {}                     # RTL instance -> plan core inst
+        self.soft_reads = set()               # net bits read by soft logic (non-blocking assigns, logic assigns, non-core instances)
         code = _COMMENT.sub(" ", text)
         m = re.search(r"\bmodule\s+(\w+)", code)
         self.module = m.group(1) if m else None
@@ -277,6 +379,28 @@ class Netlist:
                     self.inputs.add(name)
         for s in stmts:
             self._stmt(s)
+        if cores is not None:
+            self.core_of = map_cores(self.insts, cores)
+        for inst, (mod, bits) in self.insts.items():                  # non-core, non-register instances read their port nets
+            if inst in self.core_of or mod.startswith("ot_dp_hd") or self.plan_core(inst, mod) or ("d" in bits and "q" in bits):
+                continue
+            for bl in bits.values():
+                for bref in bl or []:
+                    if bref is not None and (bref in self.driver or bref[0] in self.inputs):
+                        self.soft_reads.add(bref)
+
+    def _scan_reads(self, text):
+        for m in _REFSCAN.finditer(text):
+            name = m.group(1)
+            if name not in self.decl:
+                continue
+            hi, lo = self.decl[name]
+            if m.group(2) is None:
+                self.soft_reads.update((name, k) for k in range(min(hi, lo), max(hi, lo) + 1))
+            else:
+                a = int(m.group(2))
+                b = int(m.group(3)) if m.group(3) is not None else a
+                self.soft_reads.update((name, k) for k in range(min(a, b), max(a, b) + 1))
 
     # -- expressions -> bit refs, MSB first; None = unparsable
     def expr(self, s):
@@ -341,6 +465,9 @@ class Netlist:
         if not w:
             return
         head = w.group(1)
+        if head in ("always", "if", "else", "initial", "case") and "<=" in s:        # soft registers: the right-hand sides are soft reads
+            for m in re.finditer(r"<=\s*(.*)$", s, re.S):
+                self._scan_reads(m.group(1))
         if head == "assign":
             m = re.match(r"\s*assign\s+(.*?)\s*=\s*(.*)$", s, re.S)
             if m:
@@ -367,6 +494,11 @@ class Netlist:
             b = self.expr(e) if e.strip() else []
             bits[p] = list(reversed(b)) if b is not None else None
         self.insts[inst] = (mod, bits)
+        if mod.startswith("ot_dp_hd") and bits.get("a") is not None and bits.get("y") is not None:      # hold pad: transparent a -> y
+            for k, yb in enumerate(bits["y"]):
+                if yb is not None:
+                    self.driver[yb] = ("net", bits["a"][k]) if k < len(bits["a"]) and bits["a"][k] is not None else ("const",)
+            return
         if "d" in bits and "q" in bits and bits["d"] is not None and bits["q"] is not None:
             dm = re.search(r"\.D\(\s*(\d+)\s*\)", params)
             depth = int(dm.group(1)) if dm else 1
@@ -387,6 +519,7 @@ class Netlist:
             return
         L = list(reversed(L))
         if R is None:
+            self._scan_reads(rhs)                              # logic on the right: its operands are soft reads
             for lb in L:
                 if lb is not None:
                     self.driver[lb] = ("opaque",)
@@ -399,11 +532,21 @@ class Netlist:
             self.driver[lb] = ("net", rb) if rb is not None else ("const",)
 
     # -- tracing
-    def is_xr(self, inst, mod):
-        return mod in self.xr_modules or inst == self.xr_inst_name or (not self.xr_modules and inst.endswith("_u_xr"))
+    def plan_core(self, inst, mod):
+        """plan core key of an RTL instance (LEGACY_CORE for the xr_modules / xr_inst form), else None"""
+        if self.cores is not None:
+            return self.core_of.get(inst)
+        if mod in self.xr_modules or inst == self.xr_inst_name or (not self.xr_modules and inst.endswith("_u_xr")):
+            return LEGACY_CORE
+        return None
+
+    def core_insts(self):
+        if self.cores is not None:
+            return dict(self.core_of)
+        return {i: LEGACY_CORE for i, (mod, _) in self.insts.items() if self.plan_core(i, mod)}
 
     def trace_back(self, bit):
-        """-> (kind, info, relay): kind 'xr' info (inst, port, j) | 'other' (inst, module, port, j) | 'input' (net, idx) | 'const' | 'opaque' | 'undriven'"""
+        """-> (kind, info, relay): 'core' (plan core, port, j) | 'other' (inst, module, port, j) | 'input' (net, idx) | 'const' | 'opaque' | 'soft'"""
         relay = 0
         for _ in range(100000):
             d = self.driver.get(bit)
@@ -412,12 +555,13 @@ class Netlist:
                     return "input", bit, relay
                 pcs = self.portconn.get(bit) or []
                 for inst, mod, port, j in pcs:
-                    if self.is_xr(inst, mod):
-                        return "xr", (inst, port, j), relay
+                    pc = self.plan_core(inst, mod)
+                    if pc:
+                        return "core", (pc, port, j), relay
                 if pcs:
                     inst, mod, port, j = pcs[0]
                     return "other", (inst, mod, port, j), relay
-                return "undriven", bit, relay
+                return "soft", bit, relay
             if d[0] == "net":
                 bit = d[1]
             elif d[0] == "reg":
@@ -441,23 +585,32 @@ def _lane_kind(name):
     return None
 
 
-def read_bit_map(rtl_text, buses, xr_modules=None, xr_inst=None):
-    """bit map of the lanes `buses` ({bus: "in"|"out"}) from the bound RTL text; lanes the RTL does not resolve are absent from the result"""
-    nl = Netlist(rtl_text, xr_modules=xr_modules, xr_inst=xr_inst)
-    xr = [i for i, (mod, _) in nl.insts.items() if nl.is_xr(i, mod)]
-    res = {"module": nl.module, "xr_inst": xr[0] if xr else None, "xr_module": nl.insts[xr[0]][0] if xr else None, "lanes": {}}
-    if not xr:
-        return res
-    in_src = defaultdict(list)                # (bus, bit) -> [[port, idx, relay]]
+def read_bit_map(rtl_text, buses, xr_modules=None, xr_inst=None, cores=None, default_core=None):
+    """bit map of the lanes `buses` ({bus: "in"|"out"}) from the bound RTL text; lanes the RTL does not resolve are absent from the result.
+    cores = [{inst, module}] plan hard cores (every hard core is an endpoint; entries of a core other than default_core carry the core as a
+    4th element); without cores the legacy xr form (xr_modules / xr_inst / instance name ending _u_xr) with 3-element entries."""
+    nl = Netlist(rtl_text, xr_modules=xr_modules, xr_inst=xr_inst, cores=cores)
+    dflt = LEGACY_CORE if cores is None else default_core
+    cinst = nl.core_insts()
+    xr_rtl = next((i for i, c in cinst.items() if c == dflt), None) if dflt else None
+    res = {"module": nl.module, "xr_inst": xr_rtl, "xr_module": nl.insts[xr_rtl][0] if xr_rtl else None, "cores": cinst, "lanes": {}}
+    in_src = defaultdict(list)                # (bus, bit) -> [[port, idx, relay(, core)]]
     if any(d == "in" for d in buses.values()):
-        for inst in xr:
+        for inst, pc in cinst.items():
             for port, bl in nl.insts[inst][1].items():
                 for j, bref in enumerate(bl or []):
                     if bref is None or (bref not in nl.driver and bref[0] not in nl.inputs):
-                        continue              # undriven net = an xr OUTPUT port
+                        continue              # undriven net = a core OUTPUT port
                     kind, info, relay = nl.trace_back(bref)
                     if kind == "input" and info[0] in buses:
-                        in_src[info].append([port, j, relay])
+                        in_src[info].append([port, j, relay] + ([] if pc == dflt else [pc]))
+    soft_in = set()                           # (bus, bit) read by soft logic
+    if any(d == "in" for d in buses.values()):
+        for r in nl.soft_reads:
+            kind, info, _ = nl.trace_back(r)
+            if kind == "input" and info[0] in buses:
+                soft_in.add(info)
+    code = _COMMENT.sub(" ", rtl_text)
     for bus, direction in buses.items():
         if bus not in nl.decl:
             continue
@@ -467,30 +620,33 @@ def read_bit_map(rtl_text, buses, xr_modules=None, xr_inst=None):
         for b in range(width):
             if direction == "out":
                 kind, info, relay = nl.trace_back((bus, b))
-                if kind == "xr":
-                    bits.append([[info[1], info[2], relay]])
-                    kinds.append("xr")
+                if kind == "core":
+                    bits.append([[info[1], info[2], relay] + ([] if info[0] == dflt else [info[0]])])
+                    kinds.append("xr" if info[0] == dflt else "core")
                 else:
                     bits.append([])
-                    kinds.append(kind if kind != "other" else "other:" + info[1])
+                    kinds.append("other:" + info[1] if kind == "other" else kind)
             else:
                 lst = in_src.get((bus, b), [])
                 bits.append(lst)
-                kinds.append("xr" if lst else "none")
-        if not any(bits):
+                kinds.append(("xr" if all(len(e) == 3 for e in lst) else "core") if lst else ("soft" if (bus, b) in soft_in else "none"))
+        if direction == "in" and not any(bits) and "soft" not in kinds:
             continue
-        pad = re.search(r"\bot_dp_dly\s*#\(\s*\.W\((\d+)\)\s*,\s*\.D\((\d+)\)\s*\)\s+u_lpad_" + re.escape(bus) + r"\b", _COMMENT.sub(" ", rtl_text))
+        if direction == "out" and not any(k not in ("const", "input") for k in kinds):
+            continue
+        pad = re.search(r"\bot_dp_dly\s*#\(\s*\.W\((\d+)\)\s*,\s*\.D\((\d+)\)\s*\)\s+u_lpad_" + re.escape(bus) + r"\b", code)
         res["lanes"][bus] = {
             "dir": direction, "width": width, "source": "rtl", "bits": bits, "kinds": kinds,
             "pad": {"W": int(pad.group(1)), "D": int(pad.group(2))} if pad else None,
-            "ist_stages": len(set(re.findall(r"\bu_ist_" + re.escape(bus) + r"_(\d+)\b", rtl_text)))}
+            "ist_stages": len(set(re.findall(r"\bu_ist_" + re.escape(bus) + r"_(\d+)\b", code))),
+            "bout_pads": len(set(re.findall(r"\bu_bout_" + re.escape(bus) + r"_pad(\d+)\b", code)))}
     return res
 
 
 def name_ordered_map(bus, direction, width, xr_pins, n_lanes=5):
-    """FALLBACK bit map when the RTL has no per-bit assign: lane ports in a fixed order, bits assigned to pins in index order"""
+    """FALLBACK bit map when the RTL has no per-bit assign (dsdv lanes with an xr pins table only): lane ports in a fixed order"""
     kind = _lane_kind(bus)
-    if kind is None:
+    if kind is None or xr_pins is None:
         return None
     k = int(re.search(r"(\d+)$", bus).group(1)) if re.search(r"(\d+)$", bus) else 0
     order = []
@@ -504,7 +660,7 @@ def name_ordered_map(bus, direction, width, xr_pins, n_lanes=5):
     bits = [[[p, i, 0]] if t < len(order) and xr_pins.get(*order[t]) else [] for t, (p, i) in enumerate(order[:width])]
     bits += [[] for _ in range(width - len(bits))]
     return {"dir": direction, "width": width, "source": "name-order(fallback)", "bits": bits, "kinds": ["xr" if b else "none" for b in bits],
-            "pad": None, "ist_stages": 0}
+            "pad": None, "ist_stages": 0, "bout_pads": 0}
 
 
 def find_rtl(rtl, module):
@@ -521,83 +677,182 @@ def leaf_buses(type_dict, prefixes=LANE_PREFIXES):
     return {b["name"]: b["dir"] for b in type_dict.get("buses", []) if b["name"].startswith(tuple(prefixes))}
 
 
-def bit_map_for_type(type_dict, rtl, xr_pins, prefixes=LANE_PREFIXES):
-    """bit map of the leaf buses of a type: RTL where it resolves, else the name-ordered fallback (lane source says which)"""
+def _bg():
+    """kit_bus_bitgroups (the kit's own per-core bit-group planner), imported lazily from this directory"""
+    try:
+        import kit_bus_bitgroups as BG
+    except ImportError:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        try:
+            import kit_bus_bitgroups as BG
+        except ImportError as e:
+            raise LeafLegError(None, None, "kit_bus_bitgroups is not importable (per-core bit groups need tools/die_plan): %s" % e)
+    return BG
+
+
+def lane_owners(typ, bus, direction, width, rtl_text):
+    """{bit: [plan core]} of a bus with several per-core rows (kit_bus_bitgroups owners from the bound RTL), else None"""
+    rows = core_rows(typ, "bus:" + bus)
+    if len(rows) < 2:
+        return None
+    BG = _bg()
+    hard = [h["inst"] for h in typ.get("hard_cores", [])]
+    cores = sorted({BG.core_of_entry(r, hard) for r in rows} - {None})
+    n = re.sub(r"\W", "_", bus)
+    ow = BG.in_bit_owners(rtl_text, n, cores) if direction == "in" else BG.out_bit_owners(rtl_text, n, width, cores)
+    return {str(b): sorted(cs) for b, cs in ow.items()} if ow else None
+
+
+def bit_map_for_type(type_dict, rtl, pins, prefixes=LANE_PREFIXES):
+    """bit map of the leaf buses of a type: RTL where it resolves (hard cores of the plan as endpoints, per-core bit owners), else the
+    name-ordered fallback (dsdv lanes with an xr pins table); lane["source"] says which.  Raises NoLeafLanes when the type has no such bus."""
+    tn = type_dict.get("module")
     buses = leaf_buses(type_dict, prefixes)
-    xr = next(h for h in type_dict["hard_cores"] if h["inst"].endswith("u_xr"))
-    bm = {"module": type_dict.get("module"), "xr_inst": None, "xr_module": xr.get("module"), "lanes": {}}
+    if not buses:
+        raise NoLeafLanes(tn, None, "no bus with a name starting %s" % (", ".join(prefixes),))
+    cores = [dict(inst=h["inst"], module=h.get("module")) for h in type_dict.get("hard_cores", []) if h.get("inst")]
+    dc = default_core_of(type_dict)
+    bm = {"module": tn, "xr_inst": None, "xr_module": (core_table(type_dict).get(dc) or {}).get("module"), "cores": {}, "lanes": {}}
     if rtl:
-        path = find_rtl(rtl, type_dict.get("module") or "")
-        got = read_bit_map(open(path).read(), buses, xr_modules=[xr.get("module")] if xr.get("module") else None)
-        bm.update(module=got["module"], xr_inst=got["xr_inst"], lanes=got["lanes"])
+        try:
+            path = find_rtl(rtl, tn or "")
+        except FileNotFoundError as e:
+            raise LeafLegError(tn, None, str(e))
+        text = open(path).read()
+        got = read_bit_map(text, buses, cores=cores, default_core=dc)
+        bm.update(module=got["module"], xr_inst=got["xr_inst"], cores=got["cores"], lanes=got["lanes"])
+        for bus, lane in bm["lanes"].items():
+            try:
+                ow = lane_owners(type_dict, bus, lane["dir"], lane["width"], text)
+            except (ValueError, KeyError) as e:
+                ow = None
+                lane["owners_error"] = "%s: %s" % (type(e).__name__, e)
+            if ow:
+                lane["owners"] = ow
+    xp = pins if isinstance(pins, XrPins) else ((pins or {}).get(dc) if dc else None)
     plan_bus = {b["name"]: b for b in type_dict["buses"]}
     for bus, d in buses.items():
-        if bus not in bm["lanes"]:
-            fb = name_ordered_map(bus, d, int(plan_bus[bus]["width"]), xr_pins)
-            if fb:
+        if bus not in bm["lanes"] or not any(bm["lanes"][bus]["bits"]):
+            fb = name_ordered_map(bus, d, int(plan_bus[bus]["width"]), xp)
+            if fb:                            # a dsdv lane with no xr hit in the RTL: the name-ordered placeholder, marked
                 bm["lanes"][bus] = fb
     return bm
 
 
 # ------------------------------------------------------------------------------------------------ the model
-class LegModel:
-    """per-type model: bit map + pins + bus geometry precomputed once; .row() = per-bit result, .worst_leg_um() = fast exact worst"""
+def _norm_pins(tn, t, pins):
+    """{core inst: XrPins}: a single XrPins is the u_xr table"""
+    if pins is None:
+        return {}
+    if isinstance(pins, XrPins):
+        dc = default_core_of(t)
+        if dc is None:
+            raise LeafLegError(tn, None, "a single XrPins table needs a type with a u_xr core; pass {core inst: XrPins}")
+        return {dc: pins}
+    return dict(pins)
 
-    def __init__(self, type_dict, bit_map, xr_pins, limit=LIMIT_UM, lanes=None, relay_credit=True, in_model="plan"):
-        self.t = type_dict
-        self.W, self.H = map(float, type_dict["outline_um"])
-        xr = next(h for h in type_dict["hard_cores"] if h["inst"].endswith("u_xr"))
-        self.xr_origin = tuple(map(float, xr["origin_um"]))
-        self.xr_orient = xr.get("orient", "R0")
-        self.xr_wh = tuple(map(float, xr["outline_um"]))
-        self.pins, self.limit, self.relay_credit, self.in_model = xr_pins, float(limit), bool(relay_credit), in_model
-        self.lanes = {}
-        buses = {b["name"]: b for b in type_dict["buses"]}
-        for bus, b in buses.items():
-            if lanes is not None and bus not in lanes:
-                continue
-            if lanes is None and _lane_kind(bus) is None:
+
+class LegModel:
+    """per-type model: bit map + pins + bus geometry precomputed once; .row() = per-bit result, .worst_leg_um() = exact worst"""
+
+    def __init__(self, type_dict, bit_map, xr_pins, limit=LIMIT_UM, lanes=None, relay_credit=True, in_model="plan", endpoint_cores=None,
+                 soft_endpoint=None, include_ft=False, type_name=None):
+        t = self.t = type_dict
+        self.tn = type_name or t.get("module")
+        try:
+            self.W, self.H = map(float, t["outline_um"])
+        except (KeyError, TypeError, ValueError):
+            raise LeafLegError(self.tn, None, "type has no outline_um")
+        self.cores, self.dcore = core_table(t), default_core_of(t)
+        self.core_pins = _norm_pins(self.tn, t, xr_pins)
+        if endpoint_cores is None:
+            ec = [self.dcore] if self.dcore else [c for c in self.cores if c in self.core_pins]
+        elif endpoint_cores == "all":
+            ec = [c for c in self.cores if c in self.core_pins]
+        else:
+            ec = list(endpoint_cores)
+        self.endpoint = {c for c in ec if c in self.core_pins and c in self.cores}
+        if soft_endpoint is None:
+            soft_endpoint = "plan" if self.dcore is None else "none"
+        if soft_endpoint not in ("plan", "none"):
+            raise LeafLegError(self.tn, None, "soft_endpoint must be 'plan' or 'none', not %r" % (soft_endpoint,))
+        self.soft_mode = soft_endpoint
+        self.limit, self.relay_credit, self.in_model = float(limit), bool(relay_credit), in_model
+        self.hard = [h["inst"] for h in t.get("hard_cores", []) if h.get("inst")]
+        self.lanes, self.skipped, self.ft = {}, {}, {}
+        buses = {b["name"]: b for b in t.get("buses", [])}
+        want = [n for n in buses if (_lane_kind(n) if lanes is None else n in lanes)]
+        for n in (lanes or []):
+            if n not in buses:
+                self.skipped[n] = "no such bus in the type"
+        for bus in want:
+            b = buses[bus]
+            if "face" not in b or "window_um" not in b:
+                self.skipped[bus] = "bus has no face / window_um"
                 continue
             lm = (bit_map or {}).get("lanes", {}).get(bus)
             if lm is None:
-                lm = name_ordered_map(bus, b["dir"], int(b["width"]), xr_pins)
+                lm = name_ordered_map(bus, b["dir"], int(b["width"]), self.core_pins.get(self.dcore) if self.dcore else None)
             if lm is None:
+                self.skipped[bus] = "no bit map: the bound RTL does not resolve this lane and there is no name-order fallback for this type"
                 continue
             width = int(lm["width"])
-            self.lanes[bus] = dict(bus=bus, dir=b["dir"], face=b["face"], width=width, bits=lm["bits"], map_source=lm["source"],
-                                   pad=lm.get("pad"), fc=face_coords(b, width), kinds=lm.get("kinds"), plan_width=int(b["width"]))
-        self._off, self._ext, self._fext = {}, {}, {}
+            bitpins, ctl = [], []
+            for pl in lm["bits"]:
+                one, is_ctl = [], False
+                for e in pl:
+                    core = e[3] if len(e) > 3 else self.dcore
+                    if core is None:
+                        raise LeafLegError(self.tn, "bus:" + bus, "3-element bit-map entry %r but the type has no u_xr core" % (e,))
+                    if e[0] in CONTROL_PORTS:
+                        is_ctl = True
+                    elif core in self.endpoint and self.core_pins[core].get(e[0], e[1]) is not None:
+                        one.append((core, e[0], int(e[1]), int(e[2])))
+                bitpins.append(one)
+                ctl.append(is_ctl)
+            kinds = lm.get("kinds") or ["none"] * width
+            soft_ok = [(self.soft_mode == "plan" and not bitpins[i] and not ctl[i] and (kinds[i] in ("soft", "opaque", "core", "xr") or kinds[i].startswith("other:")))
+                       for i in range(width)]
+            self.lanes[bus] = dict(bus=bus, dir=b["dir"], face=b["face"], width=width, map_source=lm["source"], pad=lm.get("pad"),
+                                   ist=int(lm.get("ist_stages", 0)), bout_pads=int(lm.get("bout_pads", 0)), fc=face_coords(b, width), kinds=kinds, bitpins=bitpins, soft_ok=soft_ok,
+                                   owners=lm.get("owners"), owners_error=lm.get("owners_error"), cores_used=sorted({p[0] for pl in bitpins for p in pl}), busd=b)
+        if include_ft:
+            for s in t.get("ft_slots") or []:
+                if not s.get("regs_um") and not (s.get("bit_sites_um") and s.get("explicit_stage0")):
+                    self.skipped["ft:" + s["name"]] = "the plan carries no regs_um / bit_sites_um for this slot (the kit sites its %s stations): nothing to judge" % s.get("stations")
+                else:
+                    self.ft[s["name"]] = s
+        if not self.lanes and not self.ft:
+            if not want and not self.skipped:
+                raise NoLeafLanes(self.tn, None, "no bus named %s* and no ft slot selected" % "*/".join(LANE_PREFIXES))
+            raise LeafLegError(self.tn, None, "no lane could be resolved: " + "; ".join("%s: %s" % kv for kv in sorted(self.skipped.items())))
+        self._off, self._ext, self._fext, self._sg = {}, {}, {}, {}
 
     # -- cached per-orient pin offsets / group extremes
-    def _offsets(self, orient):
-        if orient not in self._off:
-            w, h = self.xr_wh
-            per = {}
-            for bus, ln in self.lanes.items():
-                rows = []
-                for pl in ln["bits"]:
-                    one = []
-                    for port, idx, relay in pl:
-                        xy = self.pins.get(port, idx)
-                        if xy is not None:
-                            dx, dy = orient_point(xy, orient, w, h)
-                            one.append((dx, dy, int(relay)))
-                    rows.append(one)
-                per[bus] = rows
-            self._off[orient] = per
-        return self._off[orient]
+    def _offsets(self, bus, core, orient):
+        key = (bus, core, orient)
+        if key not in self._off:
+            w, h = self.cores[core]["wh"]
+            pins = self.core_pins[core]
+            rows = []
+            for pl in self.lanes[bus]["bitpins"]:
+                one = []
+                for c, port, idx, relay in pl:
+                    if c == core:
+                        dx, dy = orient_point(pins.get(port, idx), orient, w, h)
+                        one.append((dx, dy, relay))
+                rows.append(one)
+            self._off[key] = rows
+        return self._off[key]
 
-    def _group_of(self, ln, ordered):
-        return (lambda b: b // GROUP) if ordered else (lambda b: 0)
-
-    def _pin_ext(self, bus, orient, ordered):
-        key = (bus, orient, ordered, self.relay_credit)
+    def _pin_ext(self, bus, core, orient, ordered):
+        key = (bus, core, orient, ordered, self.relay_credit)
         if key not in self._ext:
-            ln, gb = self.lanes[bus], self._group_of(self.lanes[bus], ordered)
             acc = {}
-            for b, one in enumerate(self._offsets(orient)[bus]):
+            for b, one in enumerate(self._offsets(bus, core, orient)):
+                g = b // GROUP if ordered else 0
                 for dx, dy, relay in one:
-                    k = (gb(b), relay + 1 if self.relay_credit else 1)
+                    k = (g, relay + 1 if self.relay_credit else 1)
                     s, d = dx + dy, dx - dy
                     e = acc.get(k)
                     acc[k] = [s, s, d, d] if e is None else [min(e[0], s), max(e[1], s), min(e[2], d), max(e[3], d)]
@@ -607,105 +862,196 @@ class LegModel:
     def _face_ext(self, bus, ordered):
         key = (bus, ordered)
         if key not in self._fext:
-            ln, gb = self.lanes[bus], self._group_of(self.lanes[bus], ordered)
             acc = {}
-            for b, c in enumerate(ln["fc"]):
-                g = gb(b)
+            for b, c in enumerate(self.lanes[bus]["fc"]):
+                g = b // GROUP if ordered else 0
                 e = acc.get(g)
                 acc[g] = [c, c] if e is None else [min(e[0], c), max(e[1], c)]
             self._fext[key] = acc
         return self._fext[key]
 
-    # -- row geometry
-    def _geometry(self, bus, regs_um=None, from_um=None, to_um=None, kit_order_given=False, entry=None, in_model=None):
-        ln = self.lanes[bus]
-        e = dict(entry or merged_entry(self.t, "bus:" + bus) or {})
-        warnings = []
-        if regs_um is not None:
-            e["regs_um"] = [list(p) for p in regs_um]
-        if from_um is not None:
-            e["from_um"] = list(from_um)
-        if to_um is not None:
-            e["to_um"] = list(to_um)
-        if any(k in e for k in ("bit_route", "bit_sites_um", "face_bit_sites_um")) or e.get("sites") == "float":
-            warnings.append("row form is not plain (bit_route / bit_sites_um / sites=float): computed on the plain ordered-row model")
-        if kit_order_given:
-            regs, rev = [tuple(map(float, p)) for p in e.get("regs_um") or []], False
-        else:
-            regs, rev = kit_order(e, self.t, ln["dir"])
-        ordered = ln["width"] > ORDERED_MIN_WIDTH and ln["face"] in ("N", "S")
-        if (in_model or self.in_model) == "bound" and ln["dir"] == "in" and ln.get("pad"):
-            D = ln["pad"]["D"]
-            sites = packed_sites(regs, D)
-            if D < len(regs):
-                warnings.append("bound lane pad D=%d < %d planned stations: the kit seats %d point register(s) at planned sites %s" %
-                                (D, len(regs), D, [k for _, k in sites]))
-            regs, ordered = [regs[k] for _, k in sites], False
-        xs = [row_x_sites(ln["width"], x, self.W) for x, _ in regs] if ordered else None
-        return dict(regs=regs, reversed=rev, ordered=ordered, xs=xs, ys=[y for _, y in regs], warnings=warnings)
+    def _soft_groups(self, bus, ordered):
+        key = (bus, ordered)
+        if key not in self._sg:
+            ln = self.lanes[bus]
+            self._sg[key] = {(b // GROUP if ordered else 0) for b in range(ln["width"]) if ln["soft_ok"][b] and not ln["bitpins"][b]}
+        return self._sg[key]
 
-    def _site(self, geo, j, g):
-        return (geo["xs"][j][g], geo["ys"][j]) if geo["ordered"] else geo["regs"][j]
+    # -- poses
+    def _poses(self, xr_origin, xr_orient, frame_flip, core_poses):
+        poses = {c: (v["origin"], v["orient"]) for c, v in self.cores.items()}
+        if xr_origin is not None or xr_orient is not None:
+            if self.dcore is None:
+                raise LeafLegError(self.tn, None, "xr_origin / xr_orient given but the type has no u_xr core: use core_poses={core inst: (origin, orient)}")
+            o, ori = poses[self.dcore]
+            ori = xr_orient or ori
+            if xr_origin is not None:
+                o = tuple(map(float, xr_origin))
+                if frame_flip and ori == "MX":
+                    o = (o[0], self.H - (o[1] + self.cores[self.dcore]["wh"][1]))
+            poses[self.dcore] = (o, ori)
+        for c, (o, ori) in (core_poses or {}).items():
+            if c not in self.cores:
+                raise LeafLegError(self.tn, None, "core_poses names unknown core %r" % (c,))
+            poses[c] = (tuple(map(float, o)), ori)
+        return poses
 
-    def _origin(self, xr_origin, xr_orient, frame_flip):
-        o, ori = self.xr_origin, self.xr_orient
-        if xr_origin is not None:
-            o = tuple(map(float, xr_origin))
-            if frame_flip and (xr_orient or ori) == "MX":
-                o = (o[0], self.H - (o[1] + self.xr_wh[1]))
-        return o, (xr_orient or ori)
-
-    def _unflip(self, regs, frame_flip, orient):
-        if frame_flip and orient == "MX" and regs is not None:
+    def _unflip(self, regs, frame_flip, poses):
+        if frame_flip and self.dcore and poses[self.dcore][1] == "MX" and regs is not None:
             return [[p[0], self.H - p[1]] for p in regs]
         return regs
 
-    # -- per-bit exact result
-    def row(self, conn, regs_um=None, xr_origin=None, xr_orient=None, from_um=None, to_um=None, kit_order_given=False, frame_flip=False,
-            detail=False, entry=None, in_model=None):
-        bus = conn[4:] if conn.startswith("bus:") else conn
-        ln = self.lanes[bus]
-        (ox, oy), orient = self._origin(xr_origin, xr_orient, frame_flip)
-        regs_um = self._unflip(regs_um, frame_flip, orient)
-        geo = self._geometry(bus, regs_um, from_um, to_um, kit_order_given, entry, in_model)
-        n = len(geo["regs"])
-        offs = self._offsets(orient)[bus]
-        edge, axis = face_edge(ln["face"], (self.W, self.H)), "x" if ln["face"] in ("N", "S") else "y"
-        out = ln["dir"] == "out"
-        names = ["pin->face" if out else "face->pin"] if n == 0 else \
-            (["pin->s0"] if out else ["face->s0"]) + ["s%d->s%d" % (j, j + 1) for j in range(n - 1)] + (["s%d->face" % (n - 1)] if out else ["s%d->pin" % (n - 1)])
-        kind_of = ([("pin" if out else "face")] + ["inner"] * (n - 1) + [("face" if out else "pin")]) if n else ["pin"]
+    # -- row geometry (what the kit seats)
+    def _geometry(self, ln, regs_um, from_um, to_um, kit_order_given, entry, entries, in_model):
+        bus, d, conn = ln["bus"], ln["dir"], "bus:" + ln["bus"]
+        es = [dict(e) for e in entries] if entries is not None else ([dict(entry)] if entry is not None else core_rows(self.t, conn))
+        warnings = []
+        if ln.get("owners_error"):
+            warnings.append("per-core bit owners not resolved (%s): per-core rows merge at their centroid" % ln["owners_error"])
+        if regs_um is not None or from_um is not None or to_um is not None:
+            if len(es) > 1:
+                raise LeafLegError(self.tn, conn, "regs_um / from_um / to_um override on a row with %d per-core entries: pass entries=[...]" % len(es))
+            e0 = dict(es[0]) if es else {}
+            if regs_um is not None:
+                e0["regs_um"] = [list(p) for p in regs_um]
+            if from_um is not None:
+                e0["from_um"] = list(from_um)
+            if to_um is not None:
+                e0["to_um"] = list(to_um)
+            es = [e0]
+        es = [e for e in es if e.get("regs_um")]
+        geo = dict(mode="point", regs=[], xs=None, bg=None, reversed=False, ce=None, ce_bits=None, warnings=warnings, n=0, ys=[])
+        if not es:
+            return geo
+        merged = merge_rows(es)
+        if any(e.get("bit_route") or "bit_sites_um" in e or "face_bit_sites_um" in e or e.get("sites") == "float" for e in es):
+            warnings.append("row form is not plain (bit_route / bit_sites_um / sites=float): computed on the plain ordered-row model")
+        wide = ln["width"] > ORDERED_MIN_WIDTH and ln["face"] in ("N", "S")
+        merged_regs = [tuple(map(float, p)) for p in merged["regs_um"]]
+        pad = ln["pad"] if ((in_model or self.in_model) == "bound" and d == "in") else None
+        special = any(e.get("bit_route") or "bit_sites_um" in e or "face_bit_sites_um" in e for e in es)
+        if pad:
+            sites = packed_sites(merged_regs, pad["D"])
+            if pad["D"] < len(merged_regs):
+                warnings.append("bound lane pad D=%d < %d planned stations: the kit seats %d point register(s) at planned sites %s" %
+                                (pad["D"], len(merged_regs), pad["D"], [k for _, k in sites]))
+            geo.update(mode="point", regs=[merged_regs[k] for _, k in sites], ce=core_end_of(merged, d))
+            self._owner_ends(ln, es, d, geo)
+        else:
+            use_bg = False
+            if len(es) > 1 and not special and ln.get("owners"):
+                BG = _bg()
+                use_bg = bool(self.t.get("bus_bit_groups")) or BG.merged_violates(es, merged_regs, d == "in")
+            plan = None
+            if use_bg:
+                owners = {int(b): set(cs) for b, cs in ln["owners"].items()}
+                plan = BG.plan_groups(es, d == "in", len(merged_regs), ln["width"], owners, self.hard)
+            native = ln["ist"] > 0 or ln["map_source"] != "rtl"
+            regs_k, rev, ce_rev = merged_regs, False, False
+            if d == "out" and not kit_order_given:
+                if native:                                           # native_istations.source_entries
+                    regs_k, rev = kit_order(merged, self.t, d)
+                    ce_rev = rev
+                elif not ln["bout_pads"] and str(merged.get("launch", "")).startswith("face bus"):       # kit_istations KW-FIX-27: stage 0 at the leaf side
+                    regs_k, rev = merged_regs[::-1], True
+            if plan is not None:
+                per = []
+                for j in range(len(merged_regs)):
+                    row = [regs_k[j]] * ln["width"]
+                    for lo, hi, x, y in plan["stages"][j]:
+                        for b in range(lo, min(hi, ln["width"] - 1) + 1):
+                            row[b] = (x, y)
+                    per.append(row)
+                geo.update(mode="bg", regs=regs_k, reversed=rev, bg=per, ce=core_end_of(merged, d))
+                self._owner_ends(ln, es, d, geo)
+                if plan["unresolved_bits"]:
+                    warnings.append("%d bits have no resolvable owner core: they sit at the merged site" % plan["unresolved_bits"])
+                warnings.append("per-core bit groups (kit_bus_bitgroups): %s" % ", ".join("%s %d bits" % (c, g["bits"]) for c, g in sorted(plan["groups"].items())))
+            else:
+                if len(es) > 1 and ln["map_source"] == "rtl" and not ln.get("owners"):
+                    warnings.append("%d per-core rows merged at their bits-weighted centroid (no bit owners resolved from the RTL)" % len(es))
+                geo.update(mode="ordered" if wide else "point", regs=regs_k, reversed=rev, ce=core_end_of(merged, d, ce_rev))
+                self._owner_ends(ln, es, d, geo)
+        geo["n"], geo["ys"] = len(geo["regs"]), [p[1] for p in geo["regs"]]
+        if geo["mode"] == "ordered":
+            geo["xs"] = [row_x_sites(ln["width"], x, self.W) for x, _ in geo["regs"]]
+        return geo
+
+    def _owner_ends(self, ln, es, d, geo):
+        """lanes with several per-core rows and RTL bit owners: a soft bit's endpoint is the core-side end of its OWNER core's rows (the plan states
+        one per core); a bit with no owner has no endpoint.  Single-row lanes: every soft bit takes the row's end (geo["ce"])."""
+        if len(es) < 2 or not ln.get("owners"):
+            return
+        BG = _bg()
+        ce_core = {}
+        for c in sorted({BG.core_of_entry(e, self.hard) for e in es} - {None}):
+            rr = [e for e in es if BG.core_of_entry(e, self.hard) == c and core_end_of(e, d)]
+            w = sum(int(e.get("bits", 1)) for e in rr)
+            if rr and w:
+                ce_core[c] = (sum(core_end_of(e, d)[0] * int(e.get("bits", 1)) for e in rr) / w, sum(core_end_of(e, d)[1] * int(e.get("bits", 1)) for e in rr) / w)
+        ceb = []
+        for b in range(ln["width"]):
+            pts = [ce_core[c] for c in (ln["owners"].get(str(b)) or []) if c in ce_core]
+            ceb.append((sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)) if pts else None)
+        geo["ce_bits"] = ceb
+
+    @staticmethod
+    def _site(geo, j, b):
+        if geo["mode"] == "ordered":
+            return geo["xs"][j][b // GROUP], geo["ys"][j]
+        if geo["mode"] == "bg":
+            return geo["bg"][j][b]
+        return geo["regs"][j]
+
+    def _hops(self, out, n):
+        if n == 0:
+            return ["pin->face" if out else "face->pin"], ["pin"]
+        names = (["pin->s0"] if out else ["face->s0"]) + ["s%d->s%d" % (j, j + 1) for j in range(n - 1)] + (["s%d->face" % (n - 1)] if out else ["s%d->pin" % (n - 1)])
+        return names, [("pin" if out else "face")] + ["inner"] * (n - 1) + [("face" if out else "pin")]
+
+    def _eval(self, ln, geo, poses, detail=False):
+        """per-bit evaluation of one row geometry"""
+        n, out, W = geo["n"], ln["dir"] == "out", ln["width"]
+        edge, xaxis = face_edge(ln["face"], (self.W, self.H)), ln["face"] in ("N", "S")
+        names, kind_of = self._hops(out, n)
         hop_w = [[0.0, -1] for _ in names]
         by_kind = {"pin": [0.0, -1], "inner": [0.0, -1], "face": [0.0, -1]}
-        legs_bit, over, no_pin, direct = [], [], 0, 0.0
-        for b in range(ln["width"]):
-            g = b // GROUP if geo["ordered"] else 0
+        legs_bit, over = [], []
+        n_hard = n_soft = n_none = 0
+        direct = 0.0
+        offs = [(poses[c][0], self._offsets(ln["bus"], c, poses[c][1])) for c in ln["cores_used"] if c in poses]
+        div = (lambda r: r + 1) if self.relay_credit else (lambda r: 1)
+        for b in range(W):
+            pts = [self._site(geo, j, b) for j in range(n)]
             c = ln["fc"][b]
-            fpt = (c, edge) if axis == "x" else (edge, c)
-            pts = [self._site(geo, j, g) for j in range(n)]
-            vals = []                                       # (hop index, value)
-            pins = [(ox + dx, oy + dy, r) for dx, dy, r in offs[b]]
-            if not pins:
-                no_pin += 1
+            fpt = (c, edge) if xaxis else (edge, c)
+            pins = [(o[0] + dx, o[1] + dy, r) for o, ol in offs for dx, dy, r in ol[b]]
+            if pins:
+                n_hard += 1
+            else:
+                ce = geo["ce_bits"][b] if geo["ce_bits"] is not None else geo["ce"]
+                if ln["soft_ok"][b] and ce is not None:
+                    pins = [(ce[0], ce[1], 0)]
+                    n_soft += 1
+                else:
+                    n_none += 1
+            vals = []
             if n == 0:
                 for px, py, r in pins:
                     direct = max(direct, md((px, py), fpt))
-                    vals.append((0, md((px, py), fpt) / (r + 1 if self.relay_credit else 1)))
+                    vals.append((0, md((px, py), fpt) / div(r)))
             else:
                 for j in range(n - 1):
                     vals.append((1 + j, md(pts[j], pts[j + 1])))
+                end, hi_ = (pts[0], 0) if out else (pts[-1], len(names) - 1)
                 if out:
                     vals.append((len(names) - 1, md(pts[-1], fpt)))
-                    for px, py, r in pins:
-                        direct = max(direct, md((px, py), pts[0]))
-                        vals.append((0, md((px, py), pts[0]) / (r + 1 if self.relay_credit else 1)))
                 else:
                     vals.append((0, md(fpt, pts[0])))
-                    for px, py, r in pins:
-                        direct = max(direct, md((px, py), pts[-1]))
-                        vals.append((len(names) - 1, md((px, py), pts[-1]) / (r + 1 if self.relay_credit else 1)))
-            mx = 0.0
-            mh = 0
+                for px, py, r in pins:
+                    direct = max(direct, md((px, py), end))
+                    vals.append((hi_, md((px, py), end) / div(r)))
+            mx, mh = 0.0, 0
             for hi_, v in vals:
                 if v > hop_w[hi_][0]:
                     hop_w[hi_] = [v, b]
@@ -717,79 +1063,206 @@ class LegModel:
             legs_bit.append(mx)
             if mx > self.limit:
                 over.append({"bit": b, "leg_um": round(mx, 3), "hop": names[mh]})
-        wi = max(range(len(names)), key=lambda i: hop_w[i][0])
+        return dict(names=names, hop_w=hop_w, by_kind=by_kind, legs=legs_bit, over=over, direct=direct, n_hard=n_hard, n_soft=n_soft, n_none=n_none)
+
+    # -- per-bit exact result
+    def row(self, conn, regs_um=None, xr_origin=None, xr_orient=None, from_um=None, to_um=None, kit_order_given=False, frame_flip=False,
+            detail=False, entry=None, in_model=None, entries=None, core_poses=None):
+        if conn.startswith("ft:"):
+            return self._ft_row(conn[3:], regs_um, detail, core_poses)
+        bus = conn[4:] if conn.startswith("bus:") else conn
+        ln = self._lane(bus)
+        poses = self._poses(xr_origin, xr_orient, frame_flip, core_poses)
+        regs_um = self._unflip(regs_um, frame_flip, poses)
+        geo = self._geometry(ln, regs_um, from_um, to_um, kit_order_given, entry, entries, in_model)
+        r = self._eval(ln, geo, poses, detail)
+        hw = r["hop_w"]
+        wi = max(range(len(hw)), key=lambda i: hw[i][0])
         res = {
-            "conn": "bus:" + bus, "bus": bus, "dir": ln["dir"], "face": ln["face"], "width": ln["width"],
-            "mode": "no-row" if n == 0 else ("ordered-row" if geo["ordered"] else "point"), "map_source": ln["map_source"], "n_stations": n,
-            "stations": [list(p) for p in geo["regs"]], "reversed": geo["reversed"], "bits_without_pin": no_pin,
-            "worst_um": round(hop_w[wi][0], 3), "worst_bit": hop_w[wi][1], "worst_hop": names[wi],
-            "worst_by_kind": {k: {"um": round(v[0], 3), "bit": v[1]} for k, v in by_kind.items()},
-            "hops": [{"name": nm, "worst_um": round(w[0], 3), "worst_bit": w[1]} for nm, w in zip(names, hop_w)],
-            "limit_um": self.limit, "n_over": len(over), "over": over, "warnings": list(geo["warnings"]),
-            "relay_credit": self.relay_credit, "pin_direct_um": round(direct, 3)}
+            "conn": "bus:" + bus, "bus": bus, "dir": ln["dir"], "face": ln["face"], "width": ln["width"], "mode": "no-row" if geo["n"] == 0 else
+            {"ordered": "ordered-row", "point": "point", "bg": "per-core-bit-groups"}[geo["mode"]],
+            "map_source": ln["map_source"], "n_stations": geo["n"], "stations": [list(p) for p in geo["regs"]], "reversed": geo["reversed"],
+            "bits_without_pin": r["n_soft"] + r["n_none"], "bits_hard_pin": r["n_hard"], "bits_soft_endpoint": r["n_soft"], "bits_no_endpoint": r["n_none"],
+            "endpoint_cores": sorted(self.endpoint), "soft_endpoint": self.soft_mode,
+            "worst_um": round(hw[wi][0], 3), "worst_bit": hw[wi][1], "worst_hop": r["names"][wi],
+            "worst_by_kind": {k: {"um": round(v[0], 3), "bit": v[1]} for k, v in r["by_kind"].items()},
+            "hops": [{"name": nm, "worst_um": round(w[0], 3), "worst_bit": w[1]} for nm, w in zip(r["names"], hw)],
+            "limit_um": self.limit, "n_over": len(r["over"]), "over": r["over"], "warnings": list(geo["warnings"]),
+            "relay_credit": self.relay_credit, "pin_direct_um": round(r["direct"], 3)}
         if ln["pad"] and ln["dir"] == "in":
             res["lane_pad"] = ln["pad"]
-            if (in_model or self.in_model) == "plan" and ln["pad"]["D"] < n:
+            if (in_model or self.in_model) == "plan" and ln["pad"]["D"] < geo["n"]:
                 res["warnings"].append("bound lane pad D=%d < %d planned stations (in_model=plan judges the planned stations; "
-                                       "in_model=bound judges what the kit seats)" % (ln["pad"]["D"], n))
+                                       "in_model=bound judges what the kit seats)" % (ln["pad"]["D"], geo["n"]))
+        if r["n_soft"]:
+            res["warnings"].append("%d bits use the plan's core-side row end as endpoint (soft endpoint assumption)" % r["n_soft"])
+        if geo["n"] == 0 and not r["n_hard"] and not r["n_soft"]:
+            res["warnings"].append("no station row and no endpoint for any bit: nothing was judged (0.0 um is not a measurement)")
+        rects = self._band_rects(bus) if ln["dir"] == "in" and geo["n"] else []
+        if rects:                                              # the landing ring of this lane: a bound, not a site
+            near = far = 0.0
+            for b in range(ln["width"]):
+                p0 = self._site(geo, 0, b)
+                near, far = max(near, min(rect_dist(p0, q)[0] for q in rects)), max(far, max(rect_dist(p0, q)[1] for q in rects))
+            res.update(ring_to_st0_near_um=round(near, 3), ring_to_st0_far_um=round(far, 3), ring_band_rects=rects)
+            res["warnings"].append("ring -> st0: the landing-ring flop site is chosen at place time: ring_to_st0_near_um / _far_um bound it")
+        if detail:
+            res["leg_um"] = [round(v, 3) for v in r["legs"]]
+        return res
+
+    def _band_rects(self, name):
+        band = ((self.t.get("clock") or {}).get("landing_contract") or {}).get("bands", {}).get(name)
+        if not band:
+            return []
+        return [r for r in (band.get("rects_um") or ([band["rect_um"]] if band.get("rect_um") else [])) if len(r) == 4]
+
+    def _lane(self, bus):
+        if bus not in self.lanes:
+            raise LeafLegError(self.tn, "bus:" + bus, self.skipped.get(bus) or "not a selected lane of this type (lanes: %s)" % ", ".join(sorted(self.lanes)))
+        return self.lanes[bus]
+
+    # -- fast exact worst
+    def worst_leg_um(self, conn, regs_um=None, xr_origin=None, xr_orient=None, which="all", detail=False, from_um=None, to_um=None,
+                     kit_order_given=False, frame_flip=False, entry=None, in_model=None, entries=None, core_poses=None):
+        if which not in ("all", "pin", "inner", "face"):
+            raise LeafLegError(self.tn, conn, "which must be all | pin | inner | face, not %r" % (which,))
+        if conn.startswith("ft:"):
+            r = self._ft_row(conn[3:], regs_um, False, core_poses)
+            v = r["worst_um"] if which == "all" else r["worst_by_kind"].get(which, {"um": 0.0})["um"]
+            return dict(r["worst_by_kind"], worst_um=v) if detail else v
+        bus = conn[4:] if conn.startswith("bus:") else conn
+        ln = self._lane(bus)
+        poses = self._poses(xr_origin, xr_orient, frame_flip, core_poses)
+        regs_um = self._unflip(regs_um, frame_flip, poses)
+        geo = self._geometry(ln, regs_um, from_um, to_um, kit_order_given, entry, entries, in_model)
+        n = geo["n"]
+        if n == 0 or geo["mode"] == "bg" or geo["ce_bits"] is not None:
+            r = self._eval(ln, geo, poses)
+            worst = {k: v[0] for k, v in r["by_kind"].items()}
+        else:
+            ordered, out = geo["mode"] == "ordered", ln["dir"] == "out"
+            edge, xaxis = face_edge(ln["face"], (self.W, self.H)), ln["face"] in ("N", "S")
+            worst = {"pin": 0.0, "inner": 0.0, "face": 0.0}
+            gl = range(len(geo["xs"][0])) if ordered else (0,)
+            site = lambda j, g: (geo["xs"][j][g], geo["ys"][j]) if ordered else geo["regs"][j]
+            if which in ("all", "inner"):
+                for g in gl:
+                    for j in range(n - 1):
+                        a, c = site(j, g), site(j + 1, g)
+                        worst["inner"] = max(worst["inner"], abs(a[0] - c[0]) + abs(a[1] - c[1]))
+            if which in ("all", "face"):
+                end = n - 1 if out else 0
+                for g, (cmin, cmax) in self._face_ext(bus, ordered).items():
+                    x, y = site(end, g)
+                    v = (max(abs(x - cmin), abs(x - cmax)) + abs(y - edge)) if xaxis else (max(abs(y - cmin), abs(y - cmax)) + abs(x - edge))
+                    worst["face"] = max(worst["face"], v)
+            if which in ("all", "pin"):
+                pend = 0 if out else n - 1
+                for core in ln["cores_used"]:
+                    if core not in poses:
+                        continue
+                    (ox, oy), orient = poses[core]
+                    for (g, dv), (mnS, mxS, mnD, mxD) in self._pin_ext(bus, core, orient, ordered).items():
+                        x, y = site(pend, g)
+                        X, Y = x - ox, y - oy
+                        v = max((X + Y) - mnS, mxS - (X + Y), (X - Y) - mnD, mxD - (X - Y)) / dv
+                        worst["pin"] = max(worst["pin"], v)
+                ce = geo["ce"]
+                if ce is not None:
+                    for g in self._soft_groups(bus, ordered):
+                        x, y = site(pend, g)
+                        worst["pin"] = max(worst["pin"], abs(x - ce[0]) + abs(y - ce[1]))
+        v = max(worst.values()) if which == "all" else worst[which]
+        return dict(worst, worst_um=v) if detail else v
+
+    # -- feed-through slots
+    def _ft_row(self, name, regs_um=None, detail=False, core_poses=None):
+        conn = "ft:" + name
+        s = self.ft.get(name)
+        if s is None:
+            raise LeafLegError(self.tn, conn, "not a selected ft slot (include_ft=True; slots: %s)" % ", ".join(sorted(self.ft)))
+        W = int(s["width"])
+        regs = [tuple(map(float, p)) for p in (regs_um if regs_um is not None else s.get("regs_um") or [])]
+        sites = s.get("bit_sites_um")
+        if not regs and not (sites and s.get("explicit_stage0")):
+            raise LeafLegError(self.tn, conn, "ft slot has no regs_um (stage 0 site)")
+        n = int(s.get("stations", len(regs) or (len(sites) if sites else 0)))
+        if regs_um is None and len(regs) not in (0, n) and not sites:
+            raise LeafLegError(self.tn, conn, "ft slot regs_um has %d stations, the slot says %d" % (len(regs), n))
+
+        def st(j, b):
+            if sites is not None:
+                if s.get("explicit_stage0") and len(sites) == n:
+                    return tuple(sites[j][b])
+                if j >= 1 and j - 1 < len(sites):
+                    return tuple(sites[j - 1][b])
+            return regs[min(j, len(regs) - 1)]
+        pin = lambda side: face_coords({"window_um": s[side + "_window_um"], "width": W, "layers": s.get("layers"),
+                                        "order": s.get(side + "_order", s.get("order", "lsb_low"))}, W)
+        fin, fout = pin("in"), pin("out")
+        ein, eout = face_edge(s["in_face"], (self.W, self.H)), face_edge(s["out_face"], (self.W, self.H))
+        pt_in = lambda b: (fin[b], ein) if s["in_face"] in ("N", "S") else (ein, fin[b])
+        pt_out = lambda b: (fout[b], eout) if s["out_face"] in ("N", "S") else (eout, fout[b])
+        rects = self._band_rects(name + "_i")
+        names = ["in->s0"] + ["s%d->s%d" % (j, j + 1) for j in range(n - 1)] + ["s%d->out" % (n - 1)]
+        hop_w = [[0.0, -1] for _ in names]
+        near_w = far_w = 0.0
+        legs_bit, over = [], []
+        for b in range(W):
+            pts = [st(j, b) for j in range(n)]
+            vals = [md(pt_in(b), pts[0])] + [md(pts[j], pts[j + 1]) for j in range(n - 1)] + [md(pts[-1], pt_out(b))]
+            for i, v in enumerate(vals):
+                if v > hop_w[i][0]:
+                    hop_w[i] = [v, b]
+            mx = max(vals)
+            if rects:
+                nr = min(rect_dist(pts[0], r)[0] for r in rects)
+                fr = max(rect_dist(pts[0], r)[1] for r in rects)
+                near_w, far_w = max(near_w, nr), max(far_w, fr)
+            legs_bit.append(mx)
+            if mx > self.limit:
+                over.append({"bit": b, "leg_um": round(mx, 3), "hop": names[vals.index(mx)]})
+        wi = max(range(len(names)), key=lambda i: hop_w[i][0])
+        kind = lambda i: "inner" if 0 < i < len(names) - 1 else "face"
+        bk = {"pin": {"um": 0.0, "bit": -1}, "inner": {"um": 0.0, "bit": -1}, "face": {"um": 0.0, "bit": -1}, "ring": {"um": round(far_w, 3), "bit": -1}}
+        for i, (v, b) in enumerate(hop_w):
+            if v > bk[kind(i)]["um"]:
+                bk[kind(i)] = {"um": round(v, 3), "bit": b}
+        res = {"conn": conn, "bus": name, "dir": "ft", "face": s["in_face"] + ">" + s["out_face"], "width": W, "mode": "ft-slot", "map_source": "plan",
+               "n_stations": n, "stations": [list(p) for p in regs], "reversed": False, "bits_without_pin": 0, "bits_hard_pin": 0, "bits_soft_endpoint": 0,
+               "bits_no_endpoint": 0, "worst_um": round(hop_w[wi][0], 3), "worst_bit": hop_w[wi][1], "worst_hop": names[wi], "worst_by_kind": bk,
+               "hops": [{"name": nm, "worst_um": round(w[0], 3), "worst_bit": w[1]} for nm, w in zip(names, hop_w)],
+               "limit_um": self.limit, "n_over": len(over), "over": over, "warnings": [], "relay_credit": False, "pin_direct_um": 0.0,
+               "ring_to_st0_far_um": round(far_w, 3) if rects else None, "ring_to_st0_near_um": round(near_w, 3) if rects else None,
+               "ring_band_rects": rects}
+        if rects:
+            res["warnings"].append("ring -> st0: the ring flop site is chosen at place time, not in the plan: ring_to_st0_far_um / _near_um bound it "
+                                   "(band rect corner farthest / nearest to the st0 site)")
+            if far_w > self.limit:
+                res["warnings"].append("ring_to_st0_far_um %.1f > %.0f: over the limit only if the ring flop sits at the far end of its band" % (far_w, self.limit))
         if detail:
             res["leg_um"] = [round(v, 3) for v in legs_bit]
         return res
 
-    # -- fast exact worst
-    def worst_leg_um(self, conn, regs_um=None, xr_origin=None, xr_orient=None, which="all", detail=False, from_um=None, to_um=None,
-                     kit_order_given=False, frame_flip=False, entry=None, in_model=None):
-        bus = conn[4:] if conn.startswith("bus:") else conn
-        ln = self.lanes[bus]
-        (ox, oy), orient = self._origin(xr_origin, xr_orient, frame_flip)
-        regs_um = self._unflip(regs_um, frame_flip, orient)
-        geo = self._geometry(bus, regs_um, from_um, to_um, kit_order_given, entry, in_model)
-        n = len(geo["regs"])
-        if n == 0:
-            r = self.row(conn, regs_um, (ox, oy), orient, from_um, to_um, kit_order_given, False, False, entry, in_model)
-            return r["worst_by_kind"]["pin"]["um"] if which == "pin" else r["worst_um"]
-        ordered, out = geo["ordered"], ln["dir"] == "out"
-        edge, axis = face_edge(ln["face"], (self.W, self.H)), ln["face"] in ("N", "S")
-        worst = {"pin": 0.0, "inner": 0.0, "face": 0.0}
-        gl = range(len(geo["xs"][0])) if ordered else (0,)
-        if which in ("all", "inner"):
-            for g in gl:
-                for j in range(n - 1):
-                    a, c = self._site(geo, j, g), self._site(geo, j + 1, g)
-                    worst["inner"] = max(worst["inner"], abs(a[0] - c[0]) + abs(a[1] - c[1]))
-        if which in ("all", "face"):
-            end = n - 1 if out else 0
-            for g, (cmin, cmax) in self._face_ext(bus, ordered).items():
-                x, y = self._site(geo, end, g)
-                v = (max(abs(x - cmin), abs(x - cmax)) + abs(y - edge)) if axis else (max(abs(y - cmin), abs(y - cmax)) + abs(x - edge))
-                worst["face"] = max(worst["face"], v)
-        if which in ("all", "pin"):
-            pend = 0 if out else n - 1
-            for (g, div), (mnS, mxS, mnD, mxD) in self._pin_ext(bus, orient, ordered).items():
-                x, y = self._site(geo, pend, g)
-                X, Y = x - ox, y - oy
-                v = max((X + Y) - mnS, mxS - (X + Y), (X - Y) - mnD, mxD - (X - Y)) / div
-                worst["pin"] = max(worst["pin"], v)
-        v = max(worst.values()) if which == "all" else worst[which]
-        return dict(worst, worst_um=v) if detail else v
-
 
 def legs(type_dict, bit_map, xr_pins, limit=LIMIT_UM, lanes=None, relay_credit=True, in_model="plan", xr_origin=None, xr_orient=None,
-         overrides=None, detail=False, type_name=None):
-    """every leaf lane row of the type, per bit; overrides = {conn: {"regs_um": ..., "from_um": ..., "to_um": ...}} candidate rows"""
-    m = LegModel(type_dict, bit_map, xr_pins, limit=limit, lanes=lanes, relay_credit=relay_credit, in_model=in_model)
-    (ox, oy), orient = m._origin(xr_origin, xr_orient, False)
+         overrides=None, detail=False, type_name=None, endpoint_cores=None, soft_endpoint=None, include_ft=False, core_poses=None):
+    """every selected lane row (and ft slot) of the type, per bit; overrides = {conn: {"regs_um": ..., "from_um": ..., "to_um": ...}} candidate rows"""
+    m = LegModel(type_dict, bit_map, xr_pins, limit=limit, lanes=lanes, relay_credit=relay_credit, in_model=in_model,
+                 endpoint_cores=endpoint_cores, soft_endpoint=soft_endpoint, include_ft=include_ft, type_name=type_name)
+    poses = m._poses(xr_origin, xr_orient, False, core_poses)
     rows = {}
-    for bus in m.lanes:
-        conn = "bus:" + bus
+    for conn in ["bus:" + b for b in m.lanes] + ["ft:" + n for n in m.ft]:
         ov = (overrides or {}).get(conn, {})
-        rows[conn] = m.row(conn, xr_origin=xr_origin, xr_orient=xr_orient, detail=detail, **ov)
+        rows[conn] = m.row(conn, xr_origin=xr_origin, xr_orient=xr_orient, detail=detail, core_poses=core_poses, **ov)
     worst = max(rows.values(), key=lambda r: r["worst_um"], default=None)
-    return {"type": type_name or type_dict.get("module"), "limit_um": float(limit), "xr": {"origin_um": [ox, oy], "orient": orient},
-            "rows": rows,
+    xr = poses.get(m.dcore) if m.dcore else None
+    return {"type": type_name or type_dict.get("module"), "limit_um": float(limit),
+            "xr": {"origin_um": list(xr[0]), "orient": xr[1]} if xr else None, "rows": rows, "skipped": dict(m.skipped),
             "summary": {"rows": len(rows), "n_over_total": sum(r["n_over"] for r in rows.values()),
                         "worst_um": worst["worst_um"] if worst else 0.0, "worst_row": worst["conn"] if worst else None,
-                        "fallback_rows": [c for c, r in rows.items() if r["map_source"] != "rtl"]}}
+                        "fallback_rows": [c for c, r in rows.items() if r["map_source"] not in ("rtl", "plan")],
+                        "soft_endpoint_bits": sum(r["bits_soft_endpoint"] for r in rows.values())}}
 
 
 # ------------------------------------------------------------------------------------------------ generator adapter
@@ -809,84 +1282,136 @@ def model_for(type_dict, bit_map=None, xr_pins=None, **kw):
     bm = bit_map or _DEFAULTS["bit_map"]
     pins = xr_pins or _DEFAULTS["pins"]
     if pins is None:
-        raise ValueError("leaf_leg_exact.worst_leg_um: no xr pins (configure(bit_map, xr_pins) or pass xr_pins=)")
-    mk = dict(_DEFAULTS["kw"], **kw)
-    m = LegModel(type_dict, bm, pins, **mk)
+        raise LeafLegError(type_dict.get("module"), None, "leaf_leg_exact.worst_leg_um: no core pins (configure(bit_map, pins) or pass xr_pins=)")
+    m = LegModel(type_dict, bm, pins, **dict(_DEFAULTS["kw"], **kw))
     _MODELS[id(type_dict)] = (type_dict, m)
     return m
 
 
 def worst_leg_um(type_dict, conn_name, regs_um=None, xr_origin=None, xr_orient=None, *, bit_map=None, xr_pins=None, model=None, **kw):
-    """exact worst bit leg (um) of row `conn_name` -- see the module doc.  kw: which, detail, from_um, to_um, kit_order_given, frame_flip, in_model"""
+    """exact worst bit leg (um) of row `conn_name` -- see the module doc.  kw: which, detail, from_um, to_um, kit_order_given, frame_flip,
+    in_model, entries, core_poses"""
     m = model or model_for(type_dict, bit_map, xr_pins)
     return m.worst_leg_um(conn_name, regs_um=regs_um, xr_origin=xr_origin, xr_orient=xr_orient, **kw)
 
 
 # ------------------------------------------------------------------------------------------------ CLI
 def load_type(plan_path, type_name):
-    d = json.load(open(plan_path))
+    try:
+        d = json.load(open(plan_path))
+    except (OSError, ValueError) as e:
+        raise LeafLegError(type_name, None, "cannot read plan %s: %s" % (plan_path, e))
     for key in ("partition_types", "types"):
         if isinstance(d.get(key), dict) and type_name in d[key]:
             return d[key][type_name]
-    if type_name in d:
+    if type_name in d and isinstance(d[type_name], dict):
         return d[type_name]
-    raise SystemExit("type %s not found in %s" % (type_name, plan_path))
+    raise LeafLegError(type_name, None, "type not found in %s" % plan_path)
+
+
+def resolve_core_pins(type_dict, plan_path, pins=None, pins_root=None, only=None):
+    """{core inst: XrPins} from each hard core's pins_file (roots, tree-relative only: --pins-root, then the plan's directory;
+    each as <root>/<pins_file> or <root>/inputs/core_pins/<basename>); --pins FILE = the u_xr table"""
+    tn, out, cache = type_dict.get("module"), {}, {}
+    ct = core_table(type_dict)
+    if pins:
+        dc = default_core_of(type_dict)
+        if dc is None:
+            raise LeafLegError(tn, None, "--pins FILE is the u_xr table but the type has no u_xr core (use --pins-root)")
+        out[dc] = XrPins.load(pins)
+    roots = [pins_root, os.path.dirname(os.path.abspath(plan_path))]
+    for inst, c in ct.items():
+        if inst in out or (only is not None and inst not in only) or not c.get("pins_file"):
+            continue
+        rel = c["pins_file"]
+        for r in roots:
+            if not r:
+                continue
+            for p in (os.path.join(r, rel), os.path.join(r, "inputs", "core_pins", os.path.basename(rel))):
+                if os.path.isfile(p):
+                    if p not in cache:
+                        cache[p] = XrPins.load(p)
+                    out[inst] = cache[p]
+                    break
+            if inst in out:
+                break
+    return out
 
 
 def resolve_pins(type_dict, plan_path, pins=None, pins_root=None):
+    """path of the u_xr pins json (kept for callers of the 11-28 CLI)"""
+    xr = next((h for h in type_dict["hard_cores"] if h["inst"].endswith("u_xr")), None)
     if pins:
         return pins
-    xr = next(h for h in type_dict["hard_cores"] if h["inst"].endswith("u_xr"))
-    rel = xr.get("pins_file", "")
-    roots = [pins_root, os.environ.get("OT_S81_PINS_ROOT"), os.path.dirname(os.path.abspath(plan_path)),
-             "/srv/opentallas-scratch2/claude/S81-INT-R3-SETTLE/fork_c085/physical/die_plan/s81"]
-    for r in roots:
-        if r and os.path.isfile(os.path.join(r, rel)):
-            return os.path.join(r, rel)
-        if r and os.path.isfile(os.path.join(r, "inputs", "core_pins", os.path.basename(rel))):
-            return os.path.join(r, "inputs", "core_pins", os.path.basename(rel))
-    raise SystemExit("xr pins json %s not found (use --pins FILE or --pins-root DIR)" % rel)
+    if xr is None:
+        raise LeafLegError(type_dict.get("module"), None, "the type has no u_xr core")
+    for r in (pins_root, os.path.dirname(os.path.abspath(plan_path))):
+        for p in (os.path.join(r or "", xr.get("pins_file", "")), os.path.join(r or "", "inputs", "core_pins", os.path.basename(xr.get("pins_file", "")))):
+            if r and os.path.isfile(p):
+                return p
+    raise LeafLegError(type_dict.get("module"), None, "xr pins json %s not found (use --pins FILE or --pins-root DIR)" % xr.get("pins_file"))
 
 
 def format_report(res):
-    lines = ["type %s  xr %s %s  limit %.0f um" % (res["type"], res["xr"]["origin_um"], res["xr"]["orient"], res["limit_um"])]
+    xr = res["xr"]
+    lines = ["type %s  %slimit %.0f um" % (res["type"], ("xr %s %s  " % (xr["origin_um"], xr["orient"])) if xr else "", res["limit_um"])]
     for conn, r in res["rows"].items():
         k = r["worst_by_kind"]
-        lines.append("%-16s %-3s %s W%-4d n=%d%s %-12s worst %6.1f um (bit %d, %s)  pin %6.1f (direct %6.1f) inner %6.1f face %6.1f  over%.0f: %d bits  map=%s%s" % (
+        extra = ("  ring->st0 %.0f..%.0f" % (r["ring_to_st0_near_um"], r["ring_to_st0_far_um"])) if r.get("ring_to_st0_far_um") is not None else ""
+        lines.append("%-16s %-3s %s W%-4d n=%d%s %-19s worst %6.1f um (bit %d, %s)  pin %6.1f (direct %6.1f) inner %6.1f face %6.1f  over%.0f: %d bits  map=%s%s%s" % (
             conn, r["dir"], r["face"], r["width"], r["n_stations"], " REV" if r["reversed"] else "    ", r["mode"], r["worst_um"], r["worst_bit"],
-            r["worst_hop"], k["pin"]["um"], r["pin_direct_um"], k["inner"]["um"], k["face"]["um"], res["limit_um"], r["n_over"], r["map_source"],
+            r["worst_hop"], k["pin"]["um"], r["pin_direct_um"], k["inner"]["um"], k["face"]["um"], res["limit_um"], r["n_over"], r["map_source"], extra,
             "".join("\n    WARN " + w for w in r["warnings"])))
+    for bus, why in sorted(res.get("skipped", {}).items()):
+        lines.append("SKIPPED %s: %s" % (bus, why))
     s = res["summary"]
-    lines.append("summary: %d rows, %d bits over %.0f um, worst %.1f um (%s)%s" % (
+    lines.append("summary: %d rows, %d bits over %.0f um, worst %.1f um (%s)%s%s" % (
         s["rows"], s["n_over_total"], res["limit_um"], s["worst_um"], s["worst_row"],
-        ("; FALLBACK bit map (name-order) for " + ", ".join(s["fallback_rows"])) if s["fallback_rows"] else ""))
+        ("; FALLBACK bit map (name-order) for " + ", ".join(s["fallback_rows"])) if s["fallback_rows"] else "",
+        ("; %d bits use the soft (plan row end) endpoint" % s["soft_endpoint_bits"]) if s["soft_endpoint_bits"] else ""))
     return "\n".join(lines)
 
 
 def main(argv):
     import argparse
-    ap = argparse.ArgumentParser(prog="leaf_leg_exact.py", description=__doc__.split("\n")[0])
+    ap = argparse.ArgumentParser(prog="leaf_leg_exact.py", description=__doc__.split("\n")[0],
+                                 epilog="exit codes: 0 ok | 1 --strict and bits over the limit | 2 failure | 3 no leaf lanes / ft slots to check")
     sub = ap.add_subparsers(dest="cmd", required=True)
-    c = sub.add_parser("check", help="exact per-bit leg of every leaf lane row of one type")
+    c = sub.add_parser("check", help="exact per-bit leg of every selected lane row of one type")
     c.add_argument("plan")
     c.add_argument("--type", required=True)
     c.add_argument("--rtl", help="bound RTL: bind output dir (rtl/<module>.sv) or the .sv file; without it every lane uses the fallback map")
-    c.add_argument("--pins", help="xr pins json (default: derived from the plan's pins_file)")
+    c.add_argument("--pins", help="u_xr pins json (default: each hard core's pins_file under --pins-root / the plan dir)")
     c.add_argument("--pins-root")
     c.add_argument("--json", dest="json_out")
     c.add_argument("--limit", type=float, default=LIMIT_UM)
     c.add_argument("--lanes", default=",".join(LANE_PREFIXES), help="comma list of bus-name prefixes")
+    c.add_argument("--ft", action="store_true", help="also the feed-through slots (in pin -> st0 -> ... -> out pin, ring -> st0 bounds)")
     c.add_argument("--no-relay-credit", action="store_true", help="direct pin <-> station legs (default: a relay on the pin leg splits it)")
     c.add_argument("--in-model", choices=("plan", "bound"), default="plan")
+    c.add_argument("--soft-endpoint", choices=("plan", "none"), default=None, help="default: plan for types without u_xr, none otherwise")
     c.add_argument("--detail", action="store_true", help="per-bit legs in the json")
     c.add_argument("--strict", action="store_true", help="exit 1 when any bit is over the limit")
     a = ap.parse_args(argv)
-    t = load_type(a.plan, a.type)
-    pins = XrPins.load(resolve_pins(t, a.plan, a.pins, a.pins_root))
-    prefixes = tuple(x for x in a.lanes.split(",") if x)
-    bm = bit_map_for_type(t, a.rtl, pins, prefixes)
-    lanes = [b for b in leaf_buses(t, prefixes) if b in bm["lanes"]]
-    res = legs(t, bm, pins, limit=a.limit, lanes=lanes, relay_credit=not a.no_relay_credit, in_model=a.in_model, detail=a.detail, type_name=a.type)
+    try:
+        t = load_type(a.plan, a.type)
+        prefixes = tuple(x for x in a.lanes.split(",") if x)
+        dc = default_core_of(t)
+        pins = resolve_core_pins(t, a.plan, a.pins, a.pins_root, only=None if dc is None else {dc})
+        if not a.ft and not leaf_buses(t, prefixes):
+            raise NoLeafLanes(a.type, None, "no bus named %s* (no leaf lanes here)" % "*/".join(prefixes))
+        bm = bit_map_for_type(t, a.rtl, pins, prefixes) if leaf_buses(t, prefixes) else {"lanes": {}}
+        lanes = list(leaf_buses(t, prefixes))
+        if not bm["lanes"] and not a.ft:
+            raise LeafLegError(a.type, None, "no lane resolved: pass --rtl DIR (bound RTL) -- fallback maps exist for dsdv u_xr types only")
+        res = legs(t, bm, pins, limit=a.limit, lanes=lanes, relay_credit=not a.no_relay_credit, in_model=a.in_model, detail=a.detail,
+                   type_name=a.type, soft_endpoint=a.soft_endpoint, include_ft=a.ft)
+    except LeafLegError as e:
+        sys.stderr.write("leaf_leg_exact: %s%s\n" % ("NO-LEAF-LANES " if isinstance(e, NoLeafLanes) else "ERROR ", e))
+        return e.exit_code
+    except (OSError, ValueError, KeyError) as e:
+        sys.stderr.write("leaf_leg_exact: ERROR %s: %s: %s\n" % (a.type, type(e).__name__, e))
+        return 2
     print(format_report(res))
     if a.json_out:
         json.dump(res, open(a.json_out, "w"), indent=1)
