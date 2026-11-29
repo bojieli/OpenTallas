@@ -36,3 +36,8 @@
   - Replay on rt/current f09638b1e12e (HEAD-FORM-R3 form_gate.v8 retargeted to W13s, ot-run --priority plan --plan-job bind epyc7): republish 0 (27 types); PRE vs W13s PASS 0 NEW; strict bind 48 thr HEAD_DIE_PORTBIND PASS 8342 inst 0 unbound; cohort 27/27; LATCHECK 334/334 (0 lane-cycle delta: row adds no lanes); native QUALIFIED_CONDITIONAL 12 (= W13s); G0 PASS 0 err; LEG405 0 STAGED; lean PASS. Evidence .../head/gate_wshim_start_f096/ (also green on 122e9a702443 in gate_wshim_start/).
   - ADV-LEG405-EST hd_spn_wshim_rx: W13s 1 flag (cland_fstart_in_link_i 364.6 um, no reader START chain) -> row 0. Placed W12f probe read 277.4 um, 0 >405.
   - Unblocks: hd_spn_wshim_rx. Still open on HEAD (placed census, no row from me): hd_spn_eshim_rx 763 um, hd_mesh 659 (V2 deferred), hd_ctl 722, hd_host_e 525-544, lep0N(_w), serdes, tile, spn_end; W13s plan flags hd_host_w + hd_lep0N. Those need per-type place-only probes on W13s after 09:00.
+- 2026-11-28 23:13 PST 2026-11-28 23:13 PST HANDOFF [PROP-LEG405 -> S81-INT-R3; cc S81-INT-R3-BITORDER (PROP-BITORDER), COORD] class C-LEG405, S81 live c085ccb76d2e: NOT 0 from placed hops.
+  - Per-bit plan census: 46 types over (D3 5331bea82ed4 identical).
+  - Placed (c085 kits, auto_geom r2r): kv_leaf t3 534 um, t4 433 um = bit-scramble (owner PROP-BITORDER; arm OT_FT_LANE_MONO=1 place-only on t3/t4); leaf t33 412 um.
+  - 15 older-plan over types have NO c085 kit, so they are unmeasured placed.
+  - Cheapest close: place-only probes on c085 for leaf t43, t56, t58, t44__clf6cf8492, t23, t67, t70, t60, t53 x2, t54 x2, t59, t1, t6 (plus the t3/t4 MONO arms). Per-bit restage (ft_restage380b + fixup2, as on KV PV) is the row form for any that read >405 placed; I can build it on request, S81 owns the probes.
