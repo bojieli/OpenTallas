@@ -459,7 +459,10 @@ def peer_abi_check(tree, plan, bind_out, peers, tool_root=None, die=None):
             import peer_abi as PA
         finally:
             sys.path.remove(mod)
-        rec = PA.gate(die, str(tree), bind_out, {d: tuple(v) for d, v in (peers or {}).items()})
+        kw = {}
+        if "plan" in inspect.signature(PA.gate).parameters:     # P-PEER-LAT: the KV lanelat legs need the candidate plan
+            kw["plan"] = str(plan) if plan else None
+        rec = PA.gate(die, str(tree), bind_out, {d: tuple(v) for d, v in (peers or {}).items()}, **kw)
     except Exception as e:                        # a guard that cannot run is a FAIL, never a pass
         return {"verdict": "FAIL", "why": f"peer_abi did not run: {type(e).__name__}: {e}"[:600]}
     rec["die"] = die
