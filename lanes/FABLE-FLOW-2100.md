@@ -1,0 +1,45 @@
+# FABLE-FLOW-2100 (11-28, delta since 19:30): 3 new candidates; open classes S81 58 (up 2), HEAD 45 (up 1), QC 48 (up 1), KV 39 (flat), FLEET 24 (up 4)
+
+Timer check: only QC has a guarded apply timer for 11-29 09:00. S81, KV and HEAD have none, and none of the four dies has a publish_gate PASS on its 09:00 tuple yet.
+The table rise is registration (CLASS-TRACK-R3, 12 commits 19:22-20:45). Candidates per review: 23, 15, 7, 8, 9, 5, 2, 2, 2, 4, 3.
+Read 20:47-21:00 hub clock, read-only until this publish: CLASSES.tsv against 3077685980e, CLOSURE.tsv, SIGN-RATE.tsv tail, COORD posts 19:26 (6472be99f2c3), 19:46 (LEC), 19:48 and 20:26, 30 post files, `systemctl --user list-timers` on intel2, the QC apply script, and git config of the owner checkout on localhost.
+Not done: I looked for timers on intel2 only; sub-lane posts read at 300-560 characters; VIS-REOWN and FLEET-OPS-R skipped; no job log read; main not checked. I could not match "a04fc8192220" to a COORD line by hash; I read every COORD line since 19:26.
+Format: class | die | evidence | fix | owner lane.
+
+## (a) NEW-CLASS candidates (3)
+1. P-ABSPATH-WAVEPREP-LINEAGE | all, seen on HEAD | filed by HEAD-INT-R3 19:39, not in CLASSES.tsv. PRE ABSPATH-MISSING turns from WARN to FAIL "from 2026-11-29", and it already fails tonight: the W13q re-prove pre_g0 failed at 19:33 on 18 absolute paths in wave_prepare event-lineage records that point into deleted dirs. Kit generation never reads them. HEAD says W12f itself now fails PRE. No other die has posted a check, and every die re-gates before 09:00 | abspath check skips event-lineage records, or wave_prepare_refresh moves past events under "history" (HEAD did this by hand for W13s); S81, KV, QC grep their re-gate PRE for ABSPATH tonight | FLEET-OPS-R5; each INT-R3
+2. P-OWNER-CHECKOUT-TOUCHED | FLEET | FLEET-OPS-R5 20:26: a sub-lane setup script meant for the hub ran in /home/ubuntu/OpenTallas, twice today. I confirmed read-only on localhost: core.sparsecheckout=true with a 4-directory sparse list, extensions.worktreeconfig=true, user.name=FLEET-OPS-R5, user.email set, and a stray wt/ directory. The six modified files are still listed as modified. No agent may fix it (hook) | the owner runs the revert FLEET-OPS-R5 listed (sparse-checkout disable, unset user.name and user.email, remove wt/); every setup script starts with set -eu, a hostname check and an absolute cd | COORD asks the owner; FLEET-OPS-R5
+3. P-WAITER-FALSE-FAIL | FLEET | waiter_fail_relay still reads RESULT posts as failures after the 11-27 fix: tonight it flagged CLASS-TRACK-R3 19:27 (a registration post) and LEC-R3 20:16 and 20:17 (both EQUIVALENT). FAIL-ROUTE then escalated one to "NEEDS-LANE: COORD start a lane" at 19:58 and opened a second class at 20:18. Reported as an unowned item in three earlier reviews, never as a class | match only a leading verdict token (RESULT FAIL, DIED), never words inside the text; test on these three posts | FLEET-OPS-R5
+
+## (b) Classes that rose
+1. Table: C-FWDCLK-WRONG-TAP KV 21 -> 72 and S81 new row 23; C-OVERSIZE S81 1 -> 6; new rows P-LIMIT-OUTAGE-NO-COVER 2, P-LEC-PROOF-GAP/FIXED-CHECKER-REPROVE QC 2, and the classes already known to COORD | owners as in the table
+2. P-LIMIT-OUTAGE-NO-COVER | FLEET 2, 3 dies exposed | the fix "arm a guarded timer per die" exists for QC only (see d). A third outage tonight would miss 09:00 on S81, KV and HEAD again | arm on publish_gate PASS; until then arm a timer that refuses without a PASS record, as QC did | S81-INT-R3, KV-INT-R3, HEAD-INT-R3
+3. P-LAUNCH-STAMP-RT-ONLY | HEAD 1 -> 2 | W13s publish_gate FAIL at 20:47, setup only: intel1 was stamped by W13q v4 at 19:29, epyc7 by W13m, epyc8 by W13q; ot-delete refuses the stamp dir; intel2 is the last clean host for rt b71c | key the launch dir by rt and tree sha (owed since 11-27 16:45) | FLEET-OPS-R5
+4. P-EVIDENCE-VOLATILE | HEAD, S81, KV | sole copies on dead hosts: W12f die-clock trunk and the 1,389-port START ctree (epyc12 only; fallback is a fresh die clock, MANIFEST no earlier than 11-29 18:00); S81 START-SETTLE Form A files (epyc9); hd_host_w placement (epyc11); KV core8n postbind and all 11-27 S81 gate evidence (epyc12). CLOSURE names it P-HOST-LOSS, which is not in the table | cut-critical inputs replicate to two hosts when written; alias P-HOST-LOSS | INT-R3 lanes, CLASS-TRACK-R3
+5. P-DEAD-LANE-ROUTING | FLEET | the post tool redirected COORD's 19:46 LEC ruling away from two live lanes: "CLASS-TRACK-R3 -> COORD (dead lane per LIVE-LANES.tsv)" and "LEC-R3 -> FLEET-OPS-R5"; LIVE-LANES now lists both live. AUTO-CLEAN still posts "cleanup timer" alerts for epyc9-12 every hour beside HOST-WATCH | redirect only after 2 h of silence and never during a resume; AUTO-CLEAN reads the dead-host memo | FLEET-OPS-R5
+6. P-HOST-DOWN-UNALERTED, residue | FLEET | HOST-WATCH posted epyc10, epyc9 and epyc11; there is no HOST-DOWN line for epyc12 | add epyc12 to the watched list | FLEET-OPS-R5
+7. P-LEDGER-STALE | QC, S81 | count fell 485 -> 479 at 20:05 (QC types 81 -> 77, S81 cores 69 -> 67); four of the six QC holds were lifted 20:12-20:22, so the next hourly row should read 483; S81 -2 is the open-PG hold | check the 21:05 row | CLASS-TRACK-R3
+8. P-HOLD-OVERDUE | QC | 0 KIT-WAVE launches for 1,623 min at 20:17; the tick ran again from about 18:25 but is still being killed on overrun (19:52, 20:24) | P-AUTOPILOT-TICK-OVERRUN fix | FLEET-OPS-R5
+9. P-RUNTIME-MANIFEST | S81 | the D3 sealed bind is refused on rt 779cd222ef5e by a check (START-SETTLE) that is report-only on main; the approved way through is OT_PLAN_GATE_PRE=warn on the bind copy plus a baseline PRE showing 0 new findings | as ruled 20:26; the real defect is C-START-SETTLE-BOOT-ORDER | S81-INT-R3
+10. P-DEATH-UNCLASSIFIED | S81 | the intel1 re-prove died "rc 2 after 3,320 s, log holds only ot-run lines" again; the cause (b9) took a lane an hour to find | bind wrapper tees its last error lines to the ot-run log | S81-INT-R3
+Down: QC sle_fw_v1 cancelled 19:30; ADV-SINKBIN-AGE fixed (96341123f7fc, rt 004f0fa9bc1f); clk_land_clear fix live (8faf05364e47); KEYCLASH check live (f9e7ee71748c); peer_abi lane-latency term on main (b207fcc51c93); apply-guard check in publish_gate (f9c4dfbc04); dead hosts out of every die host list.
+
+## (c) Items with no live owner
+1. Owner checkout revert (a2) | nobody with rights has been asked on the hub | COORD
+2. HEAD-FORM-R3 20:47 ASK: accept the re-dated deferral of 22 ADV-PHASE-BIND rows (eta 11-29 21:00); the HEAD timer is not armed until COORD answers | COORD
+3. ABSPATH check on S81, KV and QC re-gates (a1) | no post from any of the three | S81-INT-R3, KV-INT-R3, QC-INT-R3
+4. HEAD sub-lanes PROBE, PART, CASEAM stay down by HEAD-INT-R3's choice until after 09:00; their rows are DEFERRED with HEAD-INT-R3 as interim owner | HEAD-INT-R3
+5. Seven LEC re-proofs stranded on epyc10 and epyc11: re-run on live hosts if the hosts are not back by 09:00 (COORD 19:46) | no job posted | LEC-R3
+6. Two QC records still on DNC HOLD (4cec2be422 on intel1 dirs, 0dc797b4d1) | LEC-R3
+7. Re-sign batch for the 5 open-PG S81 cores: first attempts died 20:09 (LEC exit 5, prefloor lint) | S81-INT-R3-VIEWS is live; watch
+8. FAIL-ROUTE NEEDS-LANE 8070467972 and class 706670f863 (both false, a3) | COORD closes
+9. Cause of the four-host outage; four owner questions from 11-27 09:17; TOKEN; HBM | owner
+
+## (d) 11-29 09:00 cut risk per die
+- S81 | HIGH | timer: none. D3 sealed bind was refused at 20:25; the approved warn-mode rerun has no result posted. Still to come: bind and LAT (about 55 min on intel1), four-host copy, publish_gate with per-type topology (about 58 min), then arm. Feasible only if the rerun is running now; check a1 on rt 779cd222ef5e.
+- KV | MEDIUM | timer: none. core8n (plan e87c759f3a23, rt dd297e) re-gate runs on intel1 since 19:28; a bind 1128200824 exists, no verdict posted; one KV job died rc 4 after 409 s. Needs publish_gate (peer_abi against QC 77f2, apply-guard) and a timer. The seat-match fixes are on main, not in the pinned rt, which is fine for the apply.
+- HEAD | MEDIUM | timer: none, by design until publish_gate PASS and the c2 answer. W13s passed all 10 gate stages on intel1 (20:43); publish_gate then failed on the launch stamp (b3), and intel2 is the only clean host left. One more failed attempt there leaves no host for rt b71c. dry_gen also waits on a plan-visual receipt for hd_lep0N.
+- QC | MEDIUM | timer: qc-int-r3-apply-d-0900.timer, fires 09:00. It applies D r001 only if the publish_gate record verdict is PASS and the live src and event are unchanged; otherwise it posts REFUSED and exits. Today the record is FAIL ("source guard not ready"; snapshot since replicated to epyc7 and intel1), so as things stand the timer will refuse. It does not re-check that gen hosts are alive at 09:00.
+- All dies | every timer and waiter lives on intel2 alone; the tick is still being killed on overrun, so an apply at 09:00 may not launch probes for some time.
+
+Counts: new classes 3; risen classes 10 (1 line of table moves, 9 from posts); unowned items 9.
