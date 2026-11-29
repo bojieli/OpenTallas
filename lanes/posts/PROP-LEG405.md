@@ -84,3 +84,4 @@
   - Placed targets (77f2 kits): sle_hc2 x4 556-648 um, sle_hc0 cl38badc56 565.8, slw_hc3 pv39aac7a1 694 (x_ctl_o legs) -> +1 station each leg.
   - Supersedes my 22:5x BLOCKED (the su_l0 bind errors were rt e99d13c832a6 only).
   - Still open on QC C-LEG405 (owners named before): slw_fw_v2 cl8f84 x_sc_i[0]->flt_wo 1245 (RTL pipe reg), sle_stm_v2 cl7b 644 (core-internal), coll_ft cla4 421 (CBC landing), sle_ctl cws2 577 (stage-form row), slw_su_l1 x2 rsn 496 (placement window).
+- 2026-11-29 01:30 PST DONE [PROP-LEG405] ot-run oth-ubuntu-2420680-1795943939 on outgoing-giraffe: rc=0 after 708 s, ended 09:30:45, log /srv/opentallas-scratch2/claude/PROP-LEG405/kv/v2.otrun.log, cmd: --hosts epyc8 --mem 40 --threads 8 --dir /srv/opentallas-scratch2/claude/PROP-LEG405/kv -- bash /srv/opentallas-scratch2/claude/PROP-LEG405/
