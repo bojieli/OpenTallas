@@ -23,10 +23,10 @@ def test_off_by_default_writes_nothing():
 def test_on_writes_the_override_block():
     out = GP.toolplace_lines({"OT_TOOLPLACE": "1", "OT_CTS_NO_NDR": "1"})
     t = "\n".join(out)
-    for line in ("override export OT_TOOLPLACE = 1", "override export OT_TOOLPLACE_UNSEAT = 1",
-                 "override export OT_TAP_CAP_CASCADE = 1", "override export OT_TAP_REASSIGN_UM = 400",
-                 "override export ENABLE_RESISTANCE_AWARE = 1", "override export OT_TOOLPLACE_CTS_REPAIR = 1",
-                 "override export CTS_ARGS = -sink_clustering_enable -repair_clock_nets -apply_ndr none "
+    for line in ("export OT_TOOLPLACE = 1", "export OT_TOOLPLACE_UNSEAT = 1",
+                 "export OT_TAP_CAP_CASCADE = 1", "export OT_TAP_REASSIGN_UM = 400",
+                 "export ENABLE_RESISTANCE_AWARE = 1", "export OT_TOOLPLACE_CTS_REPAIR = 1",
+                 "export CTS_ARGS = -sink_clustering_enable -repair_clock_nets -apply_ndr none "
                  "-sink_clustering_size 30 -sink_clustering_max_diameter 60"):
         assert line in out, t
 
@@ -34,7 +34,7 @@ def test_on_writes_the_override_block():
 def test_knobs_and_cts_repair_off():
     out = GP.toolplace_lines({"OT_TOOLPLACE": "1", "OT_TOOLPLACE_CTS_CLUSTER": "20 45", "OT_TOOLPLACE_TAP_REASSIGN_UM": "300",
                               "OT_TOOLPLACE_CTS_REPAIR": "0"})
-    assert "override export OT_TAP_REASSIGN_UM = 300" in out
+    assert "export OT_TAP_REASSIGN_UM = 300" in out
     assert any(l.endswith("-sink_clustering_size 20 -sink_clustering_max_diameter 45") and "apply_ndr" not in l for l in out)
     assert not any("OT_TOOLPLACE_CTS_REPAIR" in l for l in out)
     with pytest.raises(SystemExit):
@@ -44,7 +44,7 @@ def test_knobs_and_cts_repair_off():
 def test_block_is_written_last_and_run_kit_reads_it():
     i = GPS.index("cfg += toolplace_lines()")
     assert i < GPS.index('(kd / "config.mk").write_text("\\n".join(cfg) + "\\n")', i)
-    assert ("\\$M cts SKIP_CTS_REPAIR_TIMING=\\$(grep -q '^override export OT_TOOLPLACE_CTS_REPAIR = 1' /work/config.mk "
+    assert ("\\$M cts SKIP_CTS_REPAIR_TIMING=\\$(grep -q '^export OT_TOOLPLACE_CTS_REPAIR = 1' /work/config.mk "
             "&& echo 0 || echo 1)") in GPS
     assert "\\$M cts SKIP_CTS_REPAIR_TIMING=1;" not in GPS
 
@@ -115,3 +115,11 @@ def test_unseat_regex_override(tmp_path):
 def test_hook_order_after_relay_mid_before_gpl_guard():
     i = FF.index("\nff_toolplace_unseat\n")
     assert FF.index("ot_ff_tick hook_relay_mid") < i < FF.index("# OT_GPL_GUARD begin")
+
+
+def test_lines_are_plain_exports_env_effect_reads():
+    import re as _re
+    a = _re.compile(r"^\s*(?:export\s+)?(OT_[A-Z0-9_]+)\s*([:?+]?=)\s*(.*?)\s*$")
+    out = GP.toolplace_lines({"OT_TOOLPLACE": "1"})
+    assert not any(l.startswith("override") for l in out)
+    assert any(a.match(l) and a.match(l).group(1) == "OT_TOOLPLACE" for l in out)
