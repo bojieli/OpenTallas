@@ -246,3 +246,4 @@
 - 2026-11-29 03:53 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-2155705 on tolerant-swine: rc=0 after 165 s, ended 03:53:39, log none, cmd: ot-push-main 
 - 2026-11-29 03:54 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-2361762 on tolerant-swine: rc=0 after 19 s, ended 03:54:08, log none, cmd: ot-push-main --no-test
 - 2026-11-29 03:54 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-2392953 on tolerant-swine: rc=0 after 20 s, ended 03:54:38, log none, cmd: ot-push-main --max 8
+- 2026-11-29 03:54 PST RESUME FLEET-OPS-R5 replication sub-lane: no copies or waiters in flight (all ot-tree-replicate runs on epyc9/epyc10 finished); inventory re-run done. Only S81 rollback (source_c10b_r11_int_r2_su_1126, 80 GB) is MISSING on epyc9 (NO-ROOM at 342 GB free, floor 300).
