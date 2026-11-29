@@ -1019,6 +1019,138 @@ def cmd_paths(a):
     return 0
 
 
+# ---------------------------------------------------------------- core-pin ingress (C-PC-INGRESS, KV-INT-R3 / FABLE-FLOW-0447 1.11)
+
+def ingress_equalise(items):
+    """one D per connected {bus, core.port} component (all or none, like the sibling sets): a bus keeps ONE latency to every
+    core it feeds, and a core port fed by several buses keeps its bits aligned.  items: [dict(bus, core, port, D, ...)];
+    sets it["D"] to the component max in place and it["D_own"] to the leg's own need.  -> {component id: D}"""
+    par = {}
+
+    def f(x):
+        par.setdefault(x, x)
+        while par[x] != x:
+            par[x] = par[par[x]]
+            x = par[x]
+        return x
+    for it in items:
+        a, b = f(("bus", it["bus"])), f(("port", it["core"], it["port"]))
+        if a != b:
+            par[a] = b
+    best = defaultdict(int)
+    for it in items:
+        best[f(("bus", it["bus"]))] = max(best[f(("bus", it["bus"]))], int(it["D"]))
+    comp = {}
+    for it in items:
+        r = f(("bus", it["bus"]))
+        it["D_own"], it["D"] = int(it["D"]), best[r]
+        it["group"] = comp.setdefault(r, len(comp))
+    return {comp[r]: d for r, d in best.items()}
+
+
+def ingress_type(P, plan, tn, text, plan_dir, limit=None, pin_w=None, repo=None):
+    """core-pin ingress legs of one type: every bound path face bus -> (u_bin face flop, wiring) -> hard-core input pin
+    (core_conns_from_bind.trace 'bus' paths, the ones relay_depth skips).  Measured like relay_depth's direct wires: the
+    flight between the bus face-pin centroid and the sink core-pin centroid of the path's bits (round-the-halo length kept
+    as padded_um); stations = relay_depth.pin_stations (face flop = full-cycle launch, the core input's HALF weight, the
+    type's core-pin seat weight); extra = stations - stages_existing.  Rows are relay_depth sink rows (bind puts D stages
+    in front of those core input bits, relay_mid.tcl seats them between the pins).  -> (rows, report)"""
+    import core_conns_from_bind as CC
+    import relay_depth as RD
+    import street_lanes as SL
+    limit = RD.LIMIT if limit is None else float(limit)
+    t = plan["partition_types"][tn]
+    if pin_w is None:
+        pin_w = RD.pin_weight(plan, tn)
+    res = CC.trace(plan, tn, text, repo)
+    hcs = {h["inst"]: h for h in t.get("hard_cores", [])}
+    bpins = SL.pins_by_bus(P, tn)
+    router = RD.Router(t)
+    tabs, items, skipped = {}, [], []
+    for p in res["paths"]:
+        if p.get("dir") != "in" or "bus" not in p or p["core"] not in hcs:
+            continue
+        if p["core"] not in tabs:
+            tabs[p["core"]] = RD._pin_table(hcs[p["core"]], plan_dir)
+        tab = tabs[p["core"]]
+        sp = [(v[0], v[1]) for v in (bpins.get(p["bus"]) or {}).values()]
+        kp = [tab[p["port"]][str(b)] for lo, hi in p["bit_ranges"] for b in range(lo, hi + 1)
+              if tab and p["port"] in tab and str(b) in tab[p["port"]]]
+        if not sp or not kp:
+            skipped.append(dict(core=p["core"], port=p["port"], bus=p["bus"],
+                                why="no bus face pins" if not sp else "no core pin table"))
+            continue
+        a = (sum(x for x, _ in sp) / len(sp), sum(y for _, y in sp) / len(sp))
+        b = (sum(x for x, _ in kp) / len(kp), sum(y for _, y in kp) / len(kp))
+        far = max(abs(x - bx) + abs(y - by) for x, y in sp for bx, by in kp[:: max(1, len(kp) // 16)])
+        L = abs(a[0] - b[0]) + abs(a[1] - b[1])
+        pad = router.length(a, b)
+        need = RD.pin_stations(L, limit, 1.0, RD._half_w(hcs[p["core"]].get("module", ""), p["port"], "in"), pin_w)
+        items.append(dict(core=p["core"], port=p["port"], bus=p["bus"], bits=[p["bit_ranges"][0][0], p["bit_ranges"][-1][1]],
+                          bit_ranges=p["bit_ranges"], path_um=round(L, 1), worst_bit_um=round(far, 1),
+                          padded_um=None if pad == float("inf") else round(pad, 1),
+                          stages_existing=int(p["stages_existing"]), need=need,
+                          D=max(0, need - int(p["stages_existing"]))))
+    ingress_equalise(items)
+
+    def rel(core):
+        n_ = re.sub(r"_+", "_", re.sub(r"[^A-Za-z0-9_]", "_", core)).strip("_")
+        return n_ if re.search(r"\n\s*\w+\s*(?:#\([^;]*?\))?\s*u_" + re.escape(n_) + r"\s*\(", text) else None
+    rows, unfixed = [], []
+    for it in items:
+        if it["D"] <= 0:
+            continue
+        r = rel(it["core"])
+        if r is None:
+            unfixed.append(dict(it, why="sink core is not a leaf instance of the bound module"))
+            continue
+        for lo, hi in it["bit_ranges"]:
+            rows.append(dict(inst=r, port=it["port"], side="sink", bits=[lo, hi], D=it["D"], path_um=it["path_um"],
+                             stages_existing=it["stages_existing"], ingress_bus=it["bus"]))
+    rep = dict(type=tn, kind="core_ingress", limit=limit, pin_w=pin_w, paths_measured=len(items), skipped=skipped,
+               legs=items, unfixed=unfixed, rows=len(rows), extra_cycles=max([r["D"] for r in rows] or [0]),
+               bus_cycles={it["bus"]: it["D"] for it in items if it["D"]})
+    return rows, rep
+
+
+def ingress_reports(plan_path, type_re, bound_dir, limit=None, pin_w=None, repo=None, plan_dir=None, with_relay=True):
+    """per matching type: the core-pin ingress rows UNION relay_depth.type_rows (core-to-core) rows, as one relay_depth report
+    (relay_depth.py merge replaces a type's whole relay_depth set, so ingress rows must travel with the core-to-core ones).
+    A sink bit run claimed by both is an error row in `overlap`.  -> [report]"""
+    import schema as S
+    import relay_depth as RD
+    raw = json.loads(Path(plan_path).read_text())
+    P = S.Plan(raw, Path(plan_path))
+    pdir = Path(plan_dir or Path(plan_path).resolve().parent)
+    out = []
+    for tn in sorted(raw["partition_types"]):
+        if not re.search(type_re, tn):
+            continue
+        f = next((q for q in (Path(bound_dir) / f"{tn}_bound.sv", Path(bound_dir) / f"{tn}.sv") if q.is_file()), None)
+        if f is None:
+            out.append(dict(type=tn, error=f"no bound module in {bound_dir}"))
+            continue
+        text = f.read_text()
+        rows, rep = ingress_type(P, raw, tn, text, pdir, limit, pin_w, repo)
+        rrows = []
+        if with_relay:
+            rrows, rrep = RD.type_rows(raw, tn, text, repo, pdir, RD.LIMIT if limit is None else float(limit),
+                                       pin_w=RD.pin_weight(raw, tn, pin_w))
+            rep["relay_rows"] = len(rrows)
+            rep["relay_extra_cycles"] = rrep.get("extra_cycles")
+        overlap = []
+        for r in rows:
+            for q in rrows:
+                if q.get("side") == "sink" and q["inst"] == r["inst"] and q.get("port") == r["port"]:
+                    lo, hi = q.get("bits") or [0, 10 ** 9]
+                    if lo <= r["bits"][1] and r["bits"][0] <= hi:
+                        overlap.append(dict(inst=r["inst"], port=r["port"], ingress=r["bits"], relay=[lo, hi]))
+        rep["overlap"] = overlap
+        rep["rows_data"] = [dict(q) for q in rrows] + [dict(r) for r in rows]
+        out.append(rep)
+    return out
+
+
 # ---------------------------------------------------------------- station order (C-IST-ORDER)
 
 def _man(a, b):
@@ -1110,6 +1242,19 @@ def cmd_solve(a):
                        "column_groups": len(colrep),
                        "column_unequal": sorted(g for g, r in colrep.items() if r["status"] != "EQUAL")},
            "columns": colrep}
+    if a.bound:                                  # C-PC-INGRESS: core-pin ingress legs (bound module needed)
+        ing = ingress_reports(a.plan, a.types or ".", a.bound, a.ingress_limit, a.pin_w, a.repo, a.plan_dir,
+                              not a.ingress_only)
+        led["ingress"] = [{k: v for k, v in r.items() if k != "rows_data"} for r in ing]
+        s0 = led["summary"]
+        s0["ingress_types"] = len(ing)
+        s0["ingress_legs"] = sum(r.get("paths_measured", 0) for r in ing)
+        s0["ingress_rows"] = sum(r.get("rows", 0) for r in ing)
+        s0["ingress_max_D"] = max([r.get("extra_cycles", 0) for r in ing] or [0])
+        s0["ingress_overlap"] = sum(len(r.get("overlap", [])) for r in ing)
+        s0["ingress_errors"] = [r["type"] for r in ing if "error" in r]
+        if a.ingress_report:
+            Path(a.ingress_report).write_text(json.dumps(ing, indent=1) + "\n")
     if a.ledger:
         Path(a.ledger).write_text(json.dumps(led, indent=1) + "\n")
     if a.ops:
@@ -1125,6 +1270,9 @@ def cmd_solve(a):
     print(f"WIREPIPE budget {budget_ps(c):.0f} ps reach {led['reach_um']['default']} um (M6/M7 {led['reach_um']['M6M7']}) "
           f"legs {s['legs']} add {s['legs_add']} (max +{s['stations_added_max']}) logic {s['logic_bound']} surplus "
           f"{s['surplus_legs']} ({s['surplus_stages']} stages) placed_need {s['placed_need']} unmapped {s['placed_unmapped']} ops {len(ops)}")
+    if a.bound:
+        print(f"WIREPIPE ingress types {s['ingress_types']} legs {s['ingress_legs']} rows {s['ingress_rows']} "
+              f"max +{s['ingress_max_D']} overlap {s['ingress_overlap']} errors {len(s['ingress_errors'])}")
     if colrep:
         print(f"WIREPIPE columns {len(colrep)} unequal {len(s['column_unequal'])} padded legs "
               f"{sum(1 for r in rows if r.get('column_pad'))} {s['column_unequal'][:8]}")
@@ -1168,6 +1316,14 @@ def main(argv=None):
     s.add_argument("--ops")
     s.add_argument("--ledger")
     s.add_argument("--apply")
+    s.add_argument("--bound", help="C-PC-INGRESS: bind out/rtl dir (<type>.sv): also measure core-pin ingress legs (face bus "
+                                   "-> hard-core input) and emit relay_depth sink rows (with the core-to-core rows) to --ingress-report")
+    s.add_argument("--ingress-report", help="relay_depth-format report (relay_depth.py merge PLAN OUT REPORT applies it)")
+    s.add_argument("--ingress-limit", type=float, help="hop limit for ingress legs (default relay_depth.LIMIT)")
+    s.add_argument("--ingress-only", action="store_true", help="omit relay_depth's core-to-core rows from the report")
+    s.add_argument("--pin-w", type=float, help="core-pin seat weight (default plan budgets.core_pin_relay)")
+    s.add_argument("--repo")
+    s.add_argument("--plan-dir")
     s.add_argument("--hop-limit", type=float, help="ft legs also need ceil(L / UM) - 1 stages (geometric hop rule, e.g. 380 / 405)")
     s.add_argument("--equal-lanes", help="JSON {group: [lane ids]}: every group adds one cycle count (PV column law, "
                                          "e.g. PROP-LEG405 pv_flag_groups.json); short lanes are padded on their longest leg")

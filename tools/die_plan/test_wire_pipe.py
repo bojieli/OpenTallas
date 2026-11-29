@@ -489,3 +489,19 @@ def test_hop_limit_floor_on_ft_need():
     c["hop_limit_um"] = 405.0
     import math
     assert max(W.stages_needed(1000.0, c), math.ceil(1000.0 / 405.0) - 1) == 2
+
+
+# ---------------------------------------------------------------- core-pin ingress (C-PC-INGRESS, 11-29)
+
+def test_ingress_equalise_one_latency_per_bus_and_aligned_port_bits():
+    it = lambda bus, core, port, D: dict(bus=bus, core=core, port=port, D=D)
+    items = [it("piN", "kvpc0", "pc__pi", 2), it("piN", "kvpc1", "pc__pi", 0),      # one bus -> two cores: one D
+             it("piN_d1", "kvpc1", "pc__pi", 1),                                   # kvpc1.pc__pi also fed by piN_d1
+             it("idhr", "kvpc0", "pc__cfg_stack", 1), it("idhr", "kvpc3", "pc__cfg_stack", 0),
+             it("fhN", "kvpc9", "x", 0)]
+    W.ingress_equalise(items)
+    assert [x["D"] for x in items[:3]] == [2, 2, 2]                                # bus + port component
+    assert items[1]["D_own"] == 0 and items[2]["D_own"] == 1
+    assert [x["D"] for x in items[3:5]] == [1, 1]
+    assert items[5]["D"] == 0
+    assert items[0]["group"] == items[2]["group"] != items[3]["group"]
