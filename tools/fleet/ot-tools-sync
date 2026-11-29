@@ -259,6 +259,141 @@ def pins_live_log(from_hub=False):
     log("PRUNE pins_live " + ("from hub text" if from_hub else PINS_LIVE_NOTE[0]))
 
 
+# P-RUNTIME-MANIFEST SAFETY FIX (COORD 11-29 00:35; HEAD-TAPMODEL's gate failed HELPER_MISSING: rt/180574c46c04 was pruned while a W13s-lineage bind and
+# HEAD's form script still named it).  Prune now also keeps every rt named by (a) ARMED units, (b) coord scripts / plans, (d) LEASES.  (c) running kits stay
+# covered by live_reference_text.  Every new source fails safe: unreadable -> RT_PINS_UNREADABLE -> that prune run is skipped (log `PRUNE refs unreadable: ...`).
+#   (a) armed: every file under /run/user/<uid>/systemd/transient and ~/.config/systemd/user, every unit `systemctl --user list-units --all` lists (via
+#       `systemctl --user cat`), every `at` job: the unit text, plus the text (<= 1 MB, one level) of each script its ExecStart/Exec* line names.
+#   (b) coord: ~/coord/autopilot/**/*.sh|*.py|*.json|*.tsv and lanes/handoff/** modified in the last OT_RT_REFS_DAYS (7) days, newest 5000 files, first
+#       1 MB of each, never *.log / tick_stack/log.txt / *.gz.
+#   (d) lease: ~/coord/autopilot/rt_leases.tsv, one line per hold: `rt12<TAB>owner<TAB>until_epoch<TAB>why` ('#' lines ignored).  The rt stays until
+#       `until_epoch` has passed (a line with an unparsable until holds for ever).  A lane holds an rt by appending a line.
+# Only rt-ish contexts count (rt/<hex>, /rt/<hex>, tools_sha, tools_rt, gen_tools_pin, OT_*RT*=, REBIND(_RT)?[=:]), so an ordinary commit sha in text pins nothing.
+RT_CTX = re.compile(r"(?:rt/|tools_sha\W{1,6}|tools_rt\W{1,6}|gen_tools_pin\W{1,6}|OT_\w*RT\w*\W{1,3}(?:\S*/)?|REBIND(?:_RT)?\W{1,3}(?:\S*/)?)([0-9a-f]{8,40})(?![0-9a-f])")
+REFS_DAYS = float(os.environ.get("OT_RT_REFS_DAYS", "7"))
+REFS_MAX_FILES = int(os.environ.get("OT_RT_REFS_MAX_FILES", "5000"))
+REFS_MAX_BYTES = 1_000_000
+LEASES_REL = "autopilot/rt_leases.tsv"
+EXEC_SCRIPT_RE = re.compile(r"(/[^\s'\"=;]+\.(?:sh|py|tcl|json|cfg))")
+
+
+def rt_names_in(text):
+    """the rt-ish 8..40-hex tokens of text, as a set (only the contexts of RT_CTX)"""
+    return set(RT_CTX.findall(text))
+
+
+def _read_cap(path, cap=REFS_MAX_BYTES):
+    """text of a file (first cap bytes); a vanished file -> ""; strict: a file larger than cap or unreadable raises (prune must keep more, never less)"""
+    try:
+        with open(path, "rb") as fh:
+            b = fh.read(cap + 1)
+    except FileNotFoundError:
+        return ""
+    return b[:cap].decode(errors="replace")
+
+
+def _unit_and_scripts(text):
+    """a unit's text plus the text of every script its lines name (one level)"""
+    out = [text]
+    for m in dict.fromkeys(EXEC_SCRIPT_RE.findall(text)):
+        if os.path.isfile(m):
+            out.append(_read_cap(m))
+    return "\n".join(out)
+
+
+def armed_names(unit_dirs=None, systemctl=True, at=True):
+    """(a): rt names of armed units: transient / user unit files, loaded units, `at` jobs, plus the scripts they run"""
+    uid = os.getuid()
+    dirs = unit_dirs if unit_dirs is not None else [f"/run/user/{uid}/systemd/transient", str(HOME / ".config/systemd/user")]
+    names = set()
+    for d in dirs:
+        if not os.path.isdir(d):
+            continue
+        for dp, _dn, fn in os.walk(d):
+            for f in fn:
+                names |= rt_names_in(_unit_and_scripts(_read_cap(os.path.join(dp, f))))
+    if systemctl:
+        try:
+            r = S.run(["systemctl", "--user", "list-units", "--all", "--no-legend", "--plain"], capture_output=True, text=True, timeout=60)
+            units = [l.split()[0] for l in r.stdout.splitlines() if l.split() and re.search(r"\.(service|timer|path|socket)$", l.split()[0])] if r.returncode == 0 else []
+            if units:
+                cat = S.run(["systemctl", "--user", "cat", *units], capture_output=True, text=True, timeout=120).stdout
+                names |= rt_names_in(_unit_and_scripts(cat))
+        except (OSError, S.SubprocessError):
+            pass                    # no user bus on this host: the unit files above are the primary source
+    if at:
+        try:
+            q = S.run(["atq"], capture_output=True, text=True, timeout=30).stdout
+            for l in q.splitlines():
+                if l.split() and l.split()[0].isdigit():
+                    names |= rt_names_in(_unit_and_scripts(S.run(["at", "-c", l.split()[0]], capture_output=True, text=True, timeout=30).stdout))
+        except (OSError, S.SubprocessError):
+            pass
+    return names
+
+
+def coord_names(roots=None, now=None, days=None, max_files=None):
+    """(b): rt names in coord scripts / plans of the last REFS_DAYS days"""
+    now = time.time() if now is None else now
+    days = REFS_DAYS if days is None else days
+    max_files = REFS_MAX_FILES if max_files is None else max_files
+    files = {}
+    for r in dict.fromkeys(os.path.realpath(x) for x in (roots if roots is not None else (COORD, HUB_COORD))):
+        for sub, exts in (("autopilot", (".sh", ".py", ".json", ".tsv")), ("lanes/handoff", None)):
+            for dp, _dn, fn in os.walk(os.path.join(r, sub)):
+                for f in fn:
+                    if f.endswith((".log", ".gz")) or (exts and not f.endswith(exts)):
+                        continue
+                    p = os.path.join(dp, f)
+                    if p.endswith("tick_stack/log.txt"):
+                        continue
+                    try:
+                        mt = os.stat(p).st_mtime
+                    except FileNotFoundError:
+                        continue
+                    if now - mt <= days * 86400:
+                        files[p] = mt
+    newest = sorted(files, key=files.get, reverse=True)[:max_files]
+    names = set()
+    for p in newest:
+        names |= rt_names_in(_read_cap(p))
+    return names
+
+
+def lease_names(roots=None, now=None):
+    """(d): rts held by ~/coord/autopilot/rt_leases.tsv lines whose until_epoch has not passed"""
+    now = time.time() if now is None else now
+    names = set()
+    for r in (roots if roots is not None else (COORD, HUB_COORD)):
+        f = Path(r) / LEASES_REL
+        if not f.exists():
+            continue
+        for line in _read_cap(f, cap=4_000_000).splitlines():
+            c = line.split("\t")
+            if not line.strip() or line.lstrip().startswith("#") or not re.fullmatch(r"[0-9a-f]{12}", c[0].strip()):
+                continue
+            try:
+                until = float(c[2])
+            except (IndexError, ValueError):
+                until = float("inf")
+            if until > now:
+                names.add(c[0].strip())
+    return names
+
+
+def refs_text(sources=("armed", "coord", "leases"), **kw):
+    """-> text of `rt/<name>` lines for the armed / coord / lease sources; any failure -> RT_PINS_UNREADABLE (prune skips the run) and a log line"""
+    try:
+        a = armed_names(**kw.get("armed", {})) if "armed" in sources else set()
+        c = coord_names(**kw.get("coord", {})) if "coord" in sources else set()
+        l = lease_names(**kw.get("leases", {})) if "leases" in sources else set()
+    except Exception as e:
+        log(f"PRUNE refs unreadable: {type(e).__name__}: {e}")
+        return RT_PINS_UNREADABLE
+    log(f"PRUNE refs: {len(a | c | l)} names (armed {len(a)}, coord {len(c)}, leases {len(l)})")
+    return "\n".join("rt/" + n for n in sorted(a | c | l))
+
+
 def names_in_use_text():
     """text in which a snapshot sha may be named: coord autopilot / handoff json, the crontab, user units (read-only, best effort)"""
     t = ""
@@ -275,6 +410,7 @@ def names_in_use_text():
     except Exception: pass
     try: t += "\n" + pins_live_text()
     except Exception: t += "\n" + RT_PINS_UNREADABLE
+    t += "\n" + refs_text()                      # armed units / coord scripts / leases (fail safe: unreadable -> RT_PINS_UNREADABLE)
     try: t += "\n" + live_reference_text()       # the hub's own queued / armed ot-run clients name the rt/<sha> a build host will run: sent to the hosts with the pins
     except Exception: pass
     return t
@@ -391,6 +527,8 @@ def _prune_snapshots_locked(root, keep, protect, text, rm):
     from_hub = text is not None
     text = names_in_use_text() if text is None else text
     pins_live_log(from_hub)
+    if from_hub:                                                            # this host's own armed units (the hub text cannot see them)
+        text = text + "\n" + refs_text(sources=("armed",))
     if RT_PINS_UNREADABLE in text:
         log(f"{root} prune skipped: {PINS_LIVE_REL} exists but cannot be read")
         return []
