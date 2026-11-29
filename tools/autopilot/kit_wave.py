@@ -16442,6 +16442,89 @@ def bind_rt_cmd(bind, rt_root):
     q = shlex.quote
     return f"python3 -I - {q(str(bind))} {q(str(rt_root))} <<'KWBINDRT'\n{BIND_RT_PY}\nKWBINDRT"
 
+# RT-PINS-LIVE (SHARED-CODE 11-28): ot-tools-sync prune keeps only the rt snapshots the CURRENT cut names, so an older rt that a live kit's launch
+# composes its tools from (the bind of record's stamp rt, a spec's tools_rt / gen_pins rt) could be pruned from the stage host and the launch fails.
+# Each tick the wave writes <AP_DIR>/rt_pins_live.json = {"t", "written", "rts": [12-hex...], "reasons": {rt: [why...]}, "errors": n}; prune reads "rts".
+RT_PINS_LIVE_FILE = "rt_pins_live.json"
+RT_PINS_LIVE_STATUS = ("RUNNING", "LAUNCHING", "ENQUEUED", "ROUTE-HELD", "RETRY-INFRA")
+RT_PINS_BIND_CACHE = {}        # (bind_out, scheduler rt) -> [rt names]; bind dirs are read-only and rt snapshots immutable, so computed once per process
+
+
+def _rt_pin_name(v):
+    n = os.path.basename(str(v or "").rstrip("/"))
+    return n if RT_NAME_RE.fullmatch(n) else None
+
+
+def rt_pins_live_doc(cfg, st, now=None, root=None):
+    """the rt names live work needs: (a) per enabled bind die the rt its bind stamp resolves to (bind_rt_follow, load_bind_stamp: their caches),
+    (b) tools_rt / tools_sha / gen_pins rt of the spec.json of every row in RT_PINS_LIVE_STATUS.  One unreadable item never stops the rest."""
+    now = time.time() if now is None else now
+    pins, errors = {}, 0
+
+    def add(n, why):
+        if n and RT_NAME_RE.fullmatch(n):
+            w = pins.setdefault(n, [])
+            if why not in w and len(w) < 12:
+                w.append(why)
+
+    cur, full = scheduler_rt(root)
+    for die, d in sorted(((cfg or {}).get("dies") or {}).items()):
+        try:
+            if not isinstance(d, dict) or not d.get("enabled") or die_parked(d):
+                continue
+            kr = d.get("kit_rtl") or {}
+            bo = kr.get("bind_out") if isinstance(kr, dict) and kr.get("mode") == "bind" else None
+            if not bo:
+                continue
+            key = (str(bo), cur)
+            if key not in RT_PINS_BIND_CACHE:
+                stamp = load_bind_stamp(cfg, die, str(bo))
+                if not stamp:
+                    continue                                    # unreadable now: retried next tick (load_bind_stamp has its own negative cache)
+                names = [str(stamp.get("tools_sha") or "")[:12]]
+                if cur:
+                    f = bind_rt_follow(cfg, die, {"tools_rt": cur, "tools_sha": full})
+                    names += [_rt_pin_name(f.get("tools_rt")), _rt_pin_name((f.get("gen_pins") or {}).get("rt"))]
+                RT_PINS_BIND_CACHE[key] = [n for n in names if n]
+            for n in RT_PINS_BIND_CACHE[key]:
+                add(n, f"bind:{die}")
+        except Exception:
+            errors += 1
+    for r in ((st or {}).get("items") or {}).values():
+        try:
+            if r.get("status") not in RT_PINS_LIVE_STATUS or not r.get("dir"):
+                continue
+            sp = json.loads((Path(r["dir"]) / "spec.json").read_text())
+            why = f"spec:{r.get('die')}/{r.get('item')}:{r.get('status')}"
+            add(_rt_pin_name(sp.get("tools_rt")), why)
+            add(str(sp.get("tools_sha") or "")[:12], why)
+            gp = sp.get("gen_pins")
+            if isinstance(gp, dict):
+                add(_rt_pin_name(gp.get("rt")), why + ":gen_pins")
+                add(str(gp.get("sha") or "")[:12], why + ":gen_pins")
+        except Exception:
+            errors += 1
+    return {"t": int(now), "written": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(now)), "rts": sorted(pins), "reasons": pins, "errors": errors}
+
+
+def rt_pins_live_step(AP, cfg, st, ap_dir):
+    """write rt_pins_live.json atomically; never raises (a failed write keeps the old file, which prune ignores after 2 h)"""
+    try:
+        doc = rt_pins_live_doc(cfg, st)
+        if getattr(AP, "DRY", False):
+            return doc
+        p = Path(ap_dir) / RT_PINS_LIVE_FILE
+        tmp = p.with_name(f".{p.name}.{os.getpid()}.tmp")
+        tmp.write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
+        os.replace(tmp, p)
+        return doc
+    except Exception as e:
+        try:
+            AP.log(f"KIT-WAVE RT-PINS-LIVE skipped: {type(e).__name__}: {e}")
+        except Exception:
+            pass
+        return None
+
 
 def rt_tree_cmd(sp, *, local_runtime=False):
     """shell prefix that makes sure the launch tree exists on the host running the command ('' when the spec has no tools_rt).  The tree is
@@ -22357,7 +22440,7 @@ STEP_TIMED = ("load_config", "merge_auto_views", "merge_src_overlay", "load_stat
               # WAVE-PILOT-FIX 11-18 (COORD class F: ~200 s of the step untimed): the setup and per-tick sweeps that had no timer
               "tree_gate", "plan_drift_step", "compile_hold_records", "hub_disk_gate", "auto_commit_config", "config_drift", "tool_skew_measure_all", "tool_skew_measure_gated",
               "repeat_queue_outcomes", "dedup_step", "name_stuck_retry_infra", "retire_superseded_rows", "adopt_rows_tick", "config_key_check",
-              "rejudge_place_nodb", "cancel_held_running", "orphan_sweep", "fleet_probe",
+              "rejudge_place_nodb", "cancel_held_running", "orphan_sweep", "fleet_probe", "rt_pins_live_step",
               # FABLE-FLOW-1000 (3): the rest of the untimed 37-665 s
               "tools_refresh_tick", "tools_lag_rows", "hold_audit_step", "supersede_on_switch", "rekey_adopted", "backfill_norm_blocks", "host_disk_fall", "reclaim_terminal_sweep", "verified_source_probes",
               # WAVE-TICK-1119: what plan_dies spends its 190-200 s on
@@ -23036,6 +23119,7 @@ def _step(AP, ap_dir):
         write_blocked(cfg, st, ap_dir, owners)
     except Exception as e:
         AP.log(f"KIT-WAVE blocked list skipped: {type(e).__name__}: {e}")
+    rt_pins_live_step(AP, cfg, st, ap_dir)             # RT-PINS-LIVE: the rt snapshots live work needs, for ot-tools-sync prune (never raises)
     for die, ok, why, picks, skip in res:
         n = sum(len(its) for w, its in skip.items() if w.startswith("LOAD-HOLD"))
         if n:
