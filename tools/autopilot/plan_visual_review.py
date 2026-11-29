@@ -143,7 +143,7 @@ if __name__ == "__main__":
 """
 _V3_CACHE = {}                 # (producer, plan path) -> {plan_sha256, types, die}: one parse per plan content per process
 _V3_FILES = {}                 # (producer, path) -> (digest, time): sidecar digests, kept V3_FILE_TTL_S
-V3_FILE_TTL_S = 300.0
+V3_FILE_TTL_S = 0.0           # TOOL-CAS-REVIEW B8: sidecar digests are re-read every request (a 300 s window kept an edited sidecar on its old key)
 
 
 def v3_probe(plan, paths, producer=None, plan_sha=None, now=None):
@@ -205,8 +205,26 @@ def _digest_paths(value, digests, plan_sha):
     return value
 
 
+V3_TOOLS = ("die_plan/plan_lean_render.py", "precheck/precheck.py", "die_plan/adv_ft_outside.py", "die_plan/adv_slot_gap.py", "die_plan/schema.py")
+
+
+def v3_tool_digest():
+    """B8: what draws the picture and computes its title (renderer + checkers) is part of the key;  when one is missing here"""
+    root = Path(__file__).resolve().parents[1]
+    h = hashlib.sha256()
+    for rel in V3_TOOLS:
+        try:
+            h.update(rel.encode() + b"\0" + (root / rel).read_bytes())
+        except OSError:
+            return ""
+    return h.hexdigest()
+
+
 def form_v3(spec, plan, plan_sha, producer, overlay_sha, raw_recipe, normalize, station=None, floorplan_sha256=""):
     """-> hex digest, or None when the type is not in the plan or the producer cannot be read."""
+    tools = v3_tool_digest()
+    if not tools:
+        return None
     paths = set()
     _path_candidates(raw_recipe, paths)
     try:
@@ -218,6 +236,8 @@ def form_v3(spec, plan, plan_sha, producer, overlay_sha, raw_recipe, normalize, 
     type_digest = (probed.get("types") or {}).get(spec["item"])
     if not type_digest:
         return None
+    if any(not (probed.get("files") or {}).get(p) for p in paths):   # B8: a directory / unreadable recipe path has no content digest: no v3
+        return None
     recipe = normalize(_digest_paths(raw_recipe, probed.get("files") or {}, plan_sha))
     if station:
         recipe["reviewed_station_prepare_sha256"] = station["sha256"]
@@ -225,7 +245,7 @@ def form_v3(spec, plan, plan_sha, producer, overlay_sha, raw_recipe, normalize, 
             recipe["reviewed_station_stop"] = spec["reviewed_station_stop"]
     if floorplan_sha256:
         recipe["place_after_floorplan_sha256"] = floorplan_sha256
-    form = {"v": 3, "type": type_digest, "die": probed.get("die"), "overlay_sha256": overlay_sha, "recipe": recipe}
+    form = {"v": 3, "tools": tools, "type": type_digest, "die": probed.get("die"), "overlay_sha256": overlay_sha, "recipe": recipe}
     return hashlib.sha256(json.dumps(form, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
@@ -383,9 +403,10 @@ def main():
         candidate = json.loads(args.request.read_text())
         if candidate["die"] not in DIES or not SHA.fullmatch(candidate["form_sha256"]):
             raise ValueError("invalid plan review request")
-        form = candidate.get("form_v3_sha256") or candidate["form_sha256"]      # G11: new receipts are hermetic when the request carries v3
-        if not SHA.fullmatch(form):
-            raise ValueError("invalid plan review request")
+        forms = [f for f in dict.fromkeys((candidate.get("form_v3_sha256"), candidate["form_sha256"], candidate.get("legacy_form_sha256"))) if f]
+        if not all(SHA.fullmatch(f) for f in forms):     # B8: a receipt is written under EVERY key of the request, so a later BAD is seen
+            raise ValueError("invalid plan review request")  # whichever key a later request can compute
+        form = forms[0]
         producer = candidate.get("gen_host")
         if file_sha(candidate["plan"], producer) != candidate["plan_sha256"]:
             raise ValueError("plan changed since the request was made")
@@ -403,7 +424,8 @@ def main():
             fcntl.flock(ledger, fcntl.LOCK_EX)
             if ledger.tell() == 0:
                 ledger.write(HEADER)
-            ledger.write("\t".join(fields) + "\n")
+            for f in forms:                                # one line per key (B8), same verdict, image and reviewer
+                ledger.write("\t".join((fields[0], fields[1], fields[2], f) + fields[4:]) + "\n")
         committed = commit_receipt(target, f"{candidate['die']}/{candidate['item']}/{form[:12]}")
         print(f"{args.verdict} {candidate['die']}/{candidate['item']} {form}: {target}" + (" committed" if committed else ""))
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:

@@ -111,3 +111,17 @@ def test_plan_path_in_args_is_not_part_of_v3(spec, tmp_path):
     other = replan(a, tmp_path, lambda p: p["partition_types"]["t2"].update(x=1))
     other["gen_args"] = spec["gen_args"] + ["--plan", other["plan"]]
     assert v3(other) == v3(a)
+
+
+def test_b8_renderer_or_checker_change_changes_v3(spec, monkeypatch):
+    a = v3(spec)
+    monkeypatch.setattr(PVR, "v3_tool_digest", lambda: "c" * 64)
+    assert v3(spec) != a
+    monkeypatch.setattr(PVR, "v3_tool_digest", lambda: "")
+    assert "form_v3_sha256" not in req(spec)                     # no renderer here: no hermetic key, the strict keys decide
+
+
+def test_b8_directory_recipe_path_gives_no_v3(spec, tmp_path):
+    d = tmp_path / "tree" / "sidecars"
+    d.mkdir(parents=True)
+    assert "form_v3_sha256" not in req(dict(spec, gen_args=["--clock-landing", str(d)]))

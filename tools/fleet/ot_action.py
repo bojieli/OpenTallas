@@ -52,7 +52,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ot_cas as CAS  # noqa: E402
 import ot_store as OS  # noqa: E402
 
-SCHEMA = "opentallas.ot_action.v1"
+SCHEMA = "opentallas.ot_action.v2"      # v2 (TOOL-CAS-REVIEW B1-B7): v1 entries are never served
 MISS_RC = 10
 TOKEN_FMT = "@@OTA:{}@@"
 SYSTEM_PREFIX = ("/usr/", "/lib/", "/lib32/", "/lib64/", "/libx32/", "/bin/", "/sbin/", "/etc/", "/proc/", "/sys/", "/dev/", "/run/",
@@ -64,9 +64,10 @@ USER_SYSTEM = (HOME + "/.local/lib/", HOME + "/.local/bin/", HOME + "/.local/sha
 # or an impurity.  /var/tmp/ot-*: the bind-gate memo; claude/.cache: the PRE base-findings cache (pre_diff context_key); /tmp/ot-pre-slots: the
 # host-wide PRE admission slots.  OT_ACTION_MEMO adds ':'-separated dirs.
 MEMO_DIRS = ("/srv/opentallas-scratch2/claude/.cache", "/tmp/ot-pre-slots") + tuple(d.rstrip("/") for d in os.environ.get("OT_ACTION_MEMO", "").split(":") if d.startswith("/"))
-IGNORE_GLOBS = ("*/__pycache__/*", "*.pyc", "/var/tmp/ot-*") + tuple(g for d in MEMO_DIRS for g in (d, d + "/*"))
+IGNORE_GLOBS = ("*/__pycache__", "*/__pycache__/*", "*.pyc", "/var/tmp/ot-*") + tuple(g for d in MEMO_DIRS for g in (d, d + "/*"))
 WRITE_OK_PREFIX = ("/dev/", HOME + "/.cache/", "/var/tmp/ot-")    # + the action's private tmp (all of /tmp inside the sandbox)
-NET_TOOLS = ("ssh", "scp", "sftp", "rsync", "curl", "wget", "docker", "podman", "nc", "git-remote-http", "git-remote-https")
+NET_TOOLS = ("ssh", "scp", "sftp", "rsync", "curl", "wget", "docker", "podman", "nc", "git-remote-http", "git-remote-https",
+             "systemd-run", "systemctl", "ot-run", "ot-run-wave", "ot-job", "ot-heavy")
 EXCLUDE = ("logs", "logs/*", ".ot-action", ".ot-action/*")
 # The key's AMBIENT environment: what the scheduler passes through (kit_wave exports a stage's flow env inside its command, which is argv).
 # PATH and HOME are not in it: every binary a stage executes is a traced, hashed read.  Dropped: ot-run / ot-heavy job bookkeeping, the
@@ -89,7 +90,7 @@ class Roots:
     A value is replaced only as a whole name: a root path not followed by a name character (so /x/w never matches inside /x/w2), a token
     string (an rt sha, an attempt file name) not touching a letter or digit on either side (so a sha12 never matches the head of a sha40)."""
 
-    PATH_TAIL = r"(?![A-Za-z0-9_.@+-])"
+    PATH_TAIL = r"(?![A-Za-z0-9])"
     TOK_HEAD, TOK_TAIL = r"(?<![A-Za-z0-9])", r"(?![A-Za-z0-9])"      # a root path may follow a flag letter (-I/srv/..): no head rule for paths
 
     def __init__(self, roots=(), tokens=()):
@@ -159,12 +160,39 @@ def sysfp():
     return {"machine": platform.machine(), "os": osr.strip(), "python3": py}
 
 
+ENV_FIXED = ("PATH", "HOME")                     # keyed and passed
+# passed to the stage but not keyed: scheduler bookkeeping, resource caps, the store, terminal identity (none changes what a stage writes)
+ENV_PASS = re.compile(r"^(OT_HEAVY_|OT_RUN_|OT_LANE$|OT_JOB|OT_TICKET|OT_ACTION_|OT_CAS_|OT_STORE$|OT_BUILD_HASH_CACHE$|OT_VL_JCAP_|OT_SCRATCH$|"
+                      r"PYTHONDONTWRITEBYTECODE$|PYTHONUNBUFFERED$|USER$|LOGNAME$|TERM$|SHELL$|XDG_RUNTIME_DIR$|DBUS_SESSION_BUS_ADDRESS$)")
+SCRUB = set()                                    # --env-scrub NAME: removed from the stage env and the key (a label the stage never reads)
+FORCE_KEY = set()                                # --env-key NAME: keyed and passed although the default rules drop it (OT_TOOLSTALE_RT for a gate)
+
+
 def kept_env(environ, roots):
-    return {k: roots.norm(v) for k, v in sorted(environ.items()) if ENV_KEEP.match(k) and not ENV_DROP.match(k)}
+    return {k: roots.norm(v) for k, v in sorted(environ.items())
+            if k not in SCRUB and (k in ENV_FIXED or k in FORCE_KEY or ENV_KEEP.match(k) and not ENV_DROP.match(k))}
+
+
+def stage_env(environ):
+    """exactly what the stage sees: the keyed variables plus the unkeyed pass list"""
+    return {k: v for k, v in environ.items()
+            if k not in SCRUB and (k in ENV_FIXED or k in FORCE_KEY or ENV_KEEP.match(k) and not ENV_DROP.match(k) or ENV_PASS.match(k))}
+
+
+def tool_digest():
+    """the action runner's own code: a fix to how reads are keyed must not serve entries recorded by the old code"""
+    h = hashlib.sha256()
+    d = os.path.dirname(os.path.abspath(__file__))
+    for n in ("ot_action.py", "ot_cas.py", "ot_store.py"):
+        try:
+            h.update(n.encode() + b"\0" + open(os.path.join(d, n), "rb").read())
+        except OSError:
+            h.update(n.encode() + b"\0-")
+    return h.hexdigest()[:16]
 
 
 def description(stage, argv, cwd, environ, roots, system=None):
-    return {"schema": SCHEMA, "stage": stage, "argv": [roots.norm(a) for a in argv], "cwd": roots.norm(cwd),
+    return {"schema": SCHEMA, "tool": tool_digest(), "stage": stage, "argv": [roots.norm(a) for a in argv], "cwd": roots.norm(cwd),
             "env": kept_env(environ, roots), "roots": sorted(roots.paths), "sys": system if system is not None else sysfp(),
             "salt": os.environ.get("OT_ACTION_SALT", "")}
 
@@ -190,7 +218,7 @@ def file_digest(path, roots, hc, st=None):
 
 
 def names_digest(names, roots=None):
-    return CAS.sha_bytes("\n".join(sorted(roots.norm(n) if roots else n for n in names)).encode())
+    return CAS.sha_bytes("\n".join(sorted(roots.norm(n) if roots else n for n in names if n != "__pycache__")).encode())
 
 
 def listing(path, W=None, excl=(), roots=None):
@@ -212,7 +240,7 @@ def fingerprint(path, kind, roots, hc, W=None):
     try:
         if kind == "L":
             return "L:" + roots.norm(os.readlink(path))
-        st = os.stat(path) if kind != "S" else os.lstat(path)
+        st = os.stat(path)
     except FileNotFoundError:
         return "M"
     except NotADirectoryError:
@@ -227,6 +255,8 @@ def fingerprint(path, kind, roots, hc, W=None):
         if not stat.S_ISDIR(st.st_mode):
             return "S:" + ftype(st)
         return "D:" + listing(path, W if W and under(path, W) else None, EXCLUDE, roots)
+    if stat.S_ISREG(st.st_mode):                       # B1: stat / access of a file = its content and exec bit
+        return "F:" + file_digest(path, roots, hc, st) + (":x" if st.st_mode & 0o111 else "")
     return "S:" + ftype(st)
 
 
@@ -319,6 +349,7 @@ class Trace:
         self.unresolved_samples = []
         self.erofs = []            # writes refused inside the sandbox
         self.cwd = {}              # pid -> cwd (chdir / fork inheritance), for the non-*at calls
+        self.resolved = {}         # opened path -> the real path the kernel opened (strace -y), when they differ
 
     RANK = {"F": 5, "D": 4, "L": 3, "S": 2, "M": 1}
 
@@ -424,10 +455,12 @@ def parse_trace(path, cwd0=None):
                     if err in ("ENOENT", "ENOTDIR"):
                         T.read(p, "M")
                     continue
-                if "O_DIRECTORY" in flags or "O_PATH" in flags:
-                    T.read(p, "S")
-                else:
-                    T.read(p, "F")
+                kind = "S" if ("O_DIRECTORY" in flags or "O_PATH" in flags) else "F"
+                T.read(p, kind)
+                m = re.search(r"^\d+<([^>]*)>", ret)
+                if m and m.group(1).startswith("/") and os.path.normpath(m.group(1)) != os.path.normpath(p):
+                    T.read(m.group(1), kind)
+                    T.resolved[os.path.normpath(p)] = os.path.normpath(m.group(1))
             elif name in ("stat", "lstat", "newfstatat", "statx", "access", "faccessat", "faccessat2"):
                 p = _path_arg(args, 0, at=at, cwd=cwd)
                 if p is None:
@@ -481,8 +514,8 @@ def parse_trace(path, cwd0=None):
             elif name == "connect":
                 if "AF_INET" in args:
                     T.impure.append("network connect")
-                elif "docker.sock" in args:
-                    T.impure.append("docker socket")
+                elif "docker.sock" in args or "containerd" in args or "/systemd/" in args or "/bus" in args:
+                    T.impure.append("daemon socket " + (re.search(r'"([^"]+)"', args) or re.search(r"(.*)", args)).group(1)[:80])
     return T
 
 
@@ -547,7 +580,7 @@ def run_traced(cmd, cwd, W, tmpdir, sandbox, environ):
         def write(self, c):
             self.b.extend(c)
     environ = dict(environ, TMPDIR=tmpdir)            # temp files go to the private tmp (TMPDIR is not part of the key)
-    p = subprocess.Popen(argv, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=environ)
+    p = subprocess.Popen(argv, cwd=cwd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=environ)
     t1 = threading.Thread(target=_pump, args=(p.stdout, [sys.stdout, Buf(out)]))
     t2 = threading.Thread(target=_pump, args=(p.stderr, [sys.stderr, Buf(err)]))
     t1.start()
@@ -559,7 +592,17 @@ def run_traced(cmd, cwd, W, tmpdir, sandbox, environ):
 
 
 # ---- recording ----------------------------------------------------------------------------------------------------------------------------------
-def build_entry(pk, desc, W, pre, pre_dig, post, T, roots, hc, store, stdout, stderr, rc, wall, private=()):
+def _link_prefix(rel, links):
+    """the longest pre-state symlink that is rel or a parent of rel"""
+    parts = rel.split("/")
+    for i in range(len(parts), 0, -1):
+        q = "/".join(parts[:i])
+        if q in links:
+            return q
+    return None
+
+
+def build_entry(pk, desc, W, pre, pre_dig, post, T, roots, hc, store, stdout, stderr, rc, wall, private=(), t_start=None):
     """-> (entry, why_impure list).  private: the action's own tmp prefixes (its reads are self-made, its writes are free)"""
     why = list(T.impure)
     Wr = os.path.realpath(W)
@@ -582,12 +625,17 @@ def build_entry(pk, desc, W, pre, pre_dig, post, T, roots, hc, store, stdout, st
         if rel is not None:
             if excluded(rel, EXCLUDE):
                 continue
+            lp = _link_prefix(rel, pre["links"]) if rel else None
+            if lp is not None:                        # read through a W symlink: the link text is keyed here, its target by its real path
+                reads[tok("W") + "/" + roots.norm(lp)] = "L:" + roots.norm(pre["links"][lp])
+                rp = T.resolved.get(p) or os.path.realpath(p)
+                if not (under(rp, W) or under(rp, Wr)) and not ignored(rp, private):
+                    reads[roots.norm(rp)] = fingerprint(rp, kind, roots, hc)
+                continue
             np = tok("W") + ("/" + roots.norm(rel) if rel else "")
             # the W state BEFORE the stage
             if rel in pre["files"]:
-                reads[np] = ("F:" + pre_dig[rel]) if kind == "F" else ("S:f" if kind in ("S", "D") else "S:f")
-            elif rel in pre["links"]:
-                reads[np] = "L:" + roots.norm(pre["links"][rel]) if kind == "L" else "S:l"
+                reads[np] = "F:" + pre_dig[rel]          # B1: any read of a W file, a stat included, is keyed on its content
             elif rel in pre["dirs"]:
                 reads[np] = ("D:" + names_digest(pre["dirs"][rel], roots)) if kind == "D" else "S:d"
             else:
@@ -595,6 +643,25 @@ def build_entry(pk, desc, W, pre, pre_dig, post, T, roots, hc, store, stdout, st
             continue
         np = roots.norm(p)
         reads[np] = fingerprint(p, kind, roots, hc)
+        if t_start is not None and reads[np][0] == "F":   # B3 (files; a dir listing is compared as it is after the stage): an input that changed while the stage ran is not what the stage read
+            try:
+                st = os.stat(p)
+                if max(st.st_mtime_ns, st.st_ctime_ns) >= int((t_start - 0.02) * 1e9):
+                    why.append(f"input changed during the stage: {p}")
+            except OSError:
+                pass
+    # B5: every W path the stage wrote, renamed, linked or removed is keyed on its state before the stage (append, mv, rm of a stale file)
+    for p in sorted(T.writes):
+        for base in (W, Wr):
+            if under(p, base) and p != base:
+                rel = os.path.relpath(p, base)
+                if excluded(rel, EXCLUDE) or any(fnmatch.fnmatch(p, g) for g in IGNORE_GLOBS) or _link_prefix(rel, pre["links"]) is not None:
+                    break
+                np = tok("W") + "/" + roots.norm(rel)
+                if np not in reads:
+                    reads[np] = ("F:" + pre_dig[rel]) if rel in pre["files"] else ("D:" + names_digest(pre["dirs"][rel], roots)) \
+                        if rel in pre["dirs"] else "M"
+                break
     # outputs: the W delta
     files, links, dirs, reloc, pinned = {}, {}, [], [], {}
     for rel, meta in sorted(post["files"].items()):
@@ -665,7 +732,13 @@ def check_entry(e, roots, hc, W):
 
 def materialise(e, W, roots, store, read_obj):
     tree = json.loads(read_obj(e["outputs"]))
+    std = json.loads(read_obj(e["stdout"]))
     D = roots.denorm
+    for rel in list(tree.get("files") or {}) + list(tree.get("links") or {}) + list(e.get("deleted") or []) + list(tree.get("dirs") or []):
+        q = os.path.normpath(os.path.join(W, D(rel)))
+        if not under(q, W) or q == W:
+            raise CAS.CasError(f"entry path {rel!r} leaves the work dir")
+    blobs = {sha: read_obj(sha) for sha, _size, _exe in tree["files"].values()}
     for rel in e.get("deleted") or []:
         p = os.path.join(W, D(rel))
         if os.path.islink(p) or os.path.isfile(p):
@@ -680,7 +753,7 @@ def materialise(e, W, roots, store, read_obj):
     reloc = set(e.get("reloc") or [])
     modes = e.get("modes") or {}
     for rel, (sha, _size, exe) in sorted(tree["files"].items()):
-        data = read_obj(sha)
+        data = blobs[sha]
         if rel in reloc:
             data = roots.denorm_b(data)
         p = os.path.join(W, D(rel))
@@ -701,19 +774,7 @@ def materialise(e, W, roots, store, read_obj):
                 os.unlink(p)
         os.makedirs(os.path.dirname(p), exist_ok=True)
         os.symlink(roots.denorm(t), p)
-    for d, names in (e.get("listings") or {}).items():          # a directory the stage made or changed ends with exactly its listing
-        p = os.path.join(W, D(d))
-        keep = {D(n) for n in names}
-        for n in os.listdir(p) if os.path.isdir(p) else []:
-            rel = os.path.join(D(d), n) if d else n
-            if n in keep or excluded(rel, EXCLUDE) or n.startswith(".ota."):
-                continue
-            q = os.path.join(p, n)
-            if os.path.isdir(q) and not os.path.islink(q):
-                shutil.rmtree(q)
-            else:
-                os.unlink(q)
-    return json.loads(read_obj(e["stdout"]))
+    return std
 
 
 def receipt(W, stage, rec):
@@ -785,6 +846,9 @@ def main(argv=None):
     ap.add_argument("--no-store", action="store_true")
     ap.add_argument("--peers", action="store_true")
     ap.add_argument("--exclude", action="append", default=[])
+    ap.add_argument("--env-scrub", action="append", default=[], help="a variable removed from the stage env and the key (a label the stage never reads)")
+    ap.add_argument("--env-key", action="append", default=[], help="a variable keyed and passed although the default rules drop it")
+    ap.add_argument("--cache-rc", default="0", help="comma list of exit codes that are a deterministic result and are cached (a gate: 0,1 = READY / NOT READY)")
     a = ap.parse_args(head)
     if not cmd or not re.fullmatch(r"[A-Za-z0-9_.-]+", a.stage):
         ap.error("need a stage name and a command")
@@ -794,6 +858,12 @@ def main(argv=None):
         return 2
     global EXCLUDE
     EXCLUDE = tuple(EXCLUDE) + tuple(a.exclude)
+    SCRUB.update(a.env_scrub)
+    FORCE_KEY.update(a.env_key)
+    try:
+        cache_rc = {int(x) for x in a.cache_rc.split(",") if x.strip()}
+    except ValueError:
+        ap.error("--cache-rc takes exit codes")
     roots = Roots([("W", W)] + parse_kv(a.root, "--root"), parse_kv(a.token, "--token"))
     cwd = os.getcwd()
     desc = description(a.stage, cmd, cwd, os.environ, roots)
@@ -810,7 +880,12 @@ def main(argv=None):
             e, read_obj, why = lookup(store, pk, roots, hc, W, peers=a.peers, log=lambda m: print(m, file=sys.stderr))
             lk = time.time() - t0
             if e:
-                std = materialise(e, W, roots, store, read_obj)
+                try:
+                    std = materialise(e, W, roots, store, read_obj)
+                except (CAS.CasError, OSError, ValueError, KeyError) as x:
+                    print(f"OT-ACTION BROKEN-ENTRY {a.stage} {e.get('eid', '')[:12]}: {x}; running the stage", file=sys.stderr, flush=True)
+                    e, why = None, f"stored entry unusable: {x}"
+            if e:
                 CAS.touch_used(e)
                 sys.stdout.write(roots.denorm(std.get("stdout") or ""))
                 sys.stdout.flush()
@@ -821,13 +896,16 @@ def main(argv=None):
                 rec.update(event="hit", eid=e["eid"], lookup_s=round(time.time() - t0, 2), saved_s=saved, reads=len(e.get("reads") or {}))
                 CAS.log(store, rec)
                 receipt(W, a.stage, rec)
-                return 0
+                return int(e.get("rc") or 0)
             print(f"OT-ACTION MISS {a.stage} pk {pk[:12]}: {why} (lookup {lk:.1f} s)", file=sys.stderr, flush=True)
             rec.update(event="miss", why=why[:300], lookup_s=round(lk, 2))
             CAS.log(store, dict(rec))
             if a.lookup_only:
                 receipt(W, a.stage, rec)
                 return MISS_RC
+        if not shutil.which("strace"):                      # M8: no tracer = no cache, never a failed stage
+            print(f"OT-ACTION NOTRACE {a.stage}: strace not installed here; running the stage plain, not cached", file=sys.stderr, flush=True)
+            return subprocess.run(cmd, cwd=cwd, env=stage_env(os.environ), stdin=subprocess.DEVNULL).returncode
         tmpdir = tempfile.mkdtemp(prefix="ota-", dir=OS._tmp(store))
         try:
             pre = snapshot(W, EXCLUDE)
@@ -837,21 +915,23 @@ def main(argv=None):
                 print("OT-ACTION SANDBOX-UNAVAILABLE: bwrap cannot run here (--sandbox on)", file=sys.stderr)
                 return 2
             t1 = time.time()
-            rc, out, err, trp = run_traced(cmd, cwd, W, tmpdir, sandbox, dict(os.environ))
+            env = stage_env(os.environ)
+            rc, out, err, trp = run_traced(cmd, cwd, W, tmpdir, sandbox, env)
             wall = time.time() - t1
             t2 = time.time()
             T = parse_trace(trp, cwd0=cwd)
             t_parse = time.time() - t2
             Wr = os.path.realpath(W)
-            escaped = sorted({p for p in T.erofs if not (under(p, W) or under(p, Wr) or under(p, tmpdir))})
+            escaped = sorted({p for p in T.erofs if not (under(p, W) or under(p, Wr) or under(p, tmpdir))   # M4: a refused pycache / memo
+                              and not any(fnmatch.fnmatch(p, g) for g in IGNORE_GLOBS)})                   # write is not an escape
             if rc != 0 and sandbox and a.sandbox == "auto" and escaped:
                 print(f"OT-ACTION SANDBOX-ESCAPE {a.stage}: writes refused outside W ({', '.join(escaped[:4])}); "
                       "re-running without the sandbox, result not cached", file=sys.stderr, flush=True)
                 rec.update(event="impure", why="sandbox escape: " + ", ".join(escaped[:4]))
                 CAS.log(store, dict(rec))
                 receipt(W, a.stage, rec)
-                return subprocess.run(cmd, cwd=cwd).returncode
-            if rc != 0 or a.no_store:
+                return subprocess.run(cmd, cwd=cwd, env=env).returncode
+            if rc not in cache_rc or a.no_store:
                 rec.update(event="failed" if rc else "nostore", rc=rc, wall_s=round(wall, 1))
                 CAS.log(store, dict(rec))
                 receipt(W, a.stage, rec)
@@ -860,7 +940,7 @@ def main(argv=None):
             t3 = time.time()
             with OS.lock(store):
                 entry, why = build_entry(pk, desc, W, pre, pre_dig, post, T, roots, hc, store, out, err, rc, wall,
-                                         private=(tmpdir, os.path.realpath(tmpdir)))
+                                         private=(tmpdir, os.path.realpath(tmpdir)), t_start=t1)
                 if why:
                     print(f"OT-ACTION IMPURE {a.stage}: {'; '.join(why)[:600]} (ran, not cached)", file=sys.stderr, flush=True)
                     rec.update(event="impure", why="; ".join(why)[:600], wall_s=round(wall, 1))

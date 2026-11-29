@@ -157,6 +157,11 @@ def prepare(src, tree, rt, base, asbuilt, lane, table_paths):
     for path in (tree / base, tree / asbuilt):
         owned(path)
     allow_write((tree / base).parent)
+    # TOOL-CAS 11-29 (PROP-CLKTAPS gate on a sealed 0555 snap): a row script writes beside the plan (plan_of_record/sink_bins/tap_derive/...),
+    # not only the plan itself.  Every directory under the plan dir gets owner write (overlay metadata copy-up only, no file data).
+    for d in sorted((tree / base).parent.rglob("*")):
+        if d.is_dir() and not d.is_symlink():
+            allow_write(d)
     main, extra = table_paths(tree, asbuilt)
     for path in ([main] + extra if main is not None else ()):
         allow_write(owned(path).parent)

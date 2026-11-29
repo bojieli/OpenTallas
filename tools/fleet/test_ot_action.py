@@ -3,6 +3,7 @@ Mutation tests: every input class the key claims to cover (a file read indirectl
 pre-state of W, a tool file under an rt root) is changed and must turn a hit into a miss; an unchanged rt under a new path must still hit."""
 import json
 import os
+import shlex
 import shutil
 import subprocess
 import sys
@@ -297,3 +298,114 @@ def test_token_renames_attempt_files(env):
     p = go(w2, 222)
     assert "HIT pf" in p.stderr, p.stderr
     assert (w2 / "preflight.222.json").read_text() == "ok\n" and not (w2 / "preflight.111.json").exists()
+
+
+# ---- TOOL-CAS-REVIEW 11-29 blockers: each was a confirmed false hit; each test turns it into a miss (or a kept file) -----------------------------
+def sh(env, w, script, stage="sh", extra=(), envx=None):
+    cmd = [sys.executable, "-I", str(TOOL), "run", "--stage", stage, "--work", str(w), "--sandbox", "off", *extra, "--", "bash", "-c", script]
+    return subprocess.run(cmd, capture_output=True, text=True, cwd=str(env["tmp"]), env=dict(os.environ, **(envx or {})))
+
+
+def bare(env, name):
+    w = env["tmp"] / "runs" / name
+    w.mkdir(parents=True)
+    return w
+
+
+@need_strace
+def test_b1_stat_only_read_is_keyed_on_content(env):
+    f = mk(env["tmp"] / "in" / "flag", "")
+    scr = lambda w: f"if [ -s {f} ]; then echo yes > {w}/o; else echo no > {w}/o; fi"  # noqa: E731
+    w1 = bare(env, "s1")
+    assert "STORED" in sh(env, w1, scr(w1)).stderr
+    f.write_text("now non-empty")
+    w2 = bare(env, "s2")
+    p = sh(env, w2, scr(w2))
+    assert "OT-ACTION MISS" in p.stderr and (w2 / "o").read_text() == "yes\n"
+
+
+@need_strace
+def test_b1_python_module_behind_pycache_is_keyed(env):
+    lib = env["tmp"] / "pylib"
+    mk(lib / "helper.py", "V = 'old'\n")
+    code = f"import sys; sys.path.insert(0, {str(lib)!r}); import helper; open(sys.argv[1], 'w').write(helper.V)"
+    subprocess.run([sys.executable, "-c", code, str(env["tmp"] / "warm.txt")], check=True)       # writes helper's .pyc
+    scr = lambda w: f"{sys.executable} -c {shlex.quote(code)} {w}/o"  # noqa: E731
+    w1 = bare(env, "p1")
+    assert "STORED" in sh(env, w1, scr(w1)).stderr
+    mk(lib / "helper.py", "V = 'newer'\n")            # other size: python's own pyc check is mtime+size
+    subprocess.run([sys.executable, "-c", code, str(env["tmp"] / "warm.txt")], check=True)
+    w2 = bare(env, "p2")
+    p = sh(env, w2, scr(w2))
+    assert "OT-ACTION MISS" in p.stderr and (w2 / "o").read_text() == "newer"
+
+
+@need_strace
+@pytest.mark.parametrize("pre_link", [False, True])
+def test_b2_read_through_a_w_symlink_is_keyed_on_the_target(env, pre_link):
+    plan = mk(env["tmp"] / "plans" / "p.json", "plan-old")
+    def mkw(n):
+        w = bare(env, n + str(pre_link))
+        if pre_link:
+            os.symlink(plan, w / "plan.json")
+        return w
+    scr = lambda w: (f"cat {w}/plan.json > {w}/o" if pre_link else f"ln -sfn {plan} {w}/plan.json && cat {w}/plan.json > {w}/o")  # noqa: E731
+    w1 = mkw("l1")
+    assert "STORED" in sh(env, w1, scr(w1)).stderr, sh
+    plan.write_text("plan-new")
+    w2 = mkw("l2")
+    p = sh(env, w2, scr(w2))
+    assert "OT-ACTION MISS" in p.stderr and (w2 / "o").read_text() == "plan-new"
+
+
+@need_strace
+def test_b3_input_changed_during_the_stage_is_not_stored(env):
+    f = mk(env["tmp"] / "in" / "live.txt", "v1")
+    w1 = bare(env, "c1")
+    p = sh(env, w1, f"cat {f} > {w1}/o; echo v2 > {f}")
+    assert "OT-ACTION IMPURE" in p.stderr and "changed during the stage" in p.stderr
+
+
+@need_strace
+def test_b4_hit_keeps_unrelated_files_in_w(env):
+    w1 = bare(env, "k1")
+    assert "STORED" in sh(env, w1, f"echo a > {w1}/out.txt").stderr
+    w2 = bare(env, "k2")
+    (w2 / "keepdir").mkdir()
+    (w2 / "keepdir" / "x").write_text("x")
+    p = sh(env, w2, f"echo a > {w2}/out.txt")
+    # keepdir is in W's listing before the stage: a different listing -> miss is acceptable; a hit must never remove it
+    assert (w2 / "keepdir" / "x").read_text() == "x" and (w2 / "out.txt").read_text() == "a\n", p.stderr
+
+
+@need_strace
+def test_b5_append_is_keyed_on_the_pre_state(env):
+    w1 = bare(env, "ap1")
+    assert "STORED" in sh(env, w1, f"echo line >> {w1}/notes.txt").stderr
+    w2 = bare(env, "ap2")
+    (w2 / "notes.txt").write_text("earlier\n")
+    p = sh(env, w2, f"echo line >> {w2}/notes.txt")
+    assert "OT-ACTION MISS" in p.stderr and (w2 / "notes.txt").read_text() == "earlier\nline\n"
+
+
+@need_strace
+def test_b6_unkeyed_env_never_reaches_the_stage(env):
+    w1 = bare(env, "e1")
+    p = sh(env, w1, f"echo \"[$NOT_KEYED_KNOB]\" > {w1}/o", envx={"NOT_KEYED_KNOB": "a"})
+    assert (w1 / "o").read_text() == "[]\n" and "STORED" in p.stderr
+
+
+@need_strace
+def test_b7_tool_digest_is_in_the_key(env):
+    d = A.description("s", ["x"], "/", {}, A.Roots(), system={})
+    assert d["schema"].endswith("v2") and len(d["tool"]) == 16
+
+
+@need_strace
+def test_cache_rc_caches_a_deterministic_not_ready(env):
+    w1 = bare(env, "r1")
+    p = sh(env, w1, f"echo NOT-READY > {w1}/v; exit 1", extra=["--cache-rc", "0,1"])
+    assert p.returncode == 1 and "STORED" in p.stderr
+    w2 = bare(env, "r2")
+    p = sh(env, w2, f"echo NOT-READY > {w2}/v; exit 1", extra=["--cache-rc", "0,1"])
+    assert p.returncode == 1 and "OT-ACTION HIT" in p.stderr and (w2 / "v").read_text() == "NOT-READY\n"

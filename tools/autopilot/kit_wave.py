@@ -12152,7 +12152,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
         if not hosts:
             raise RuntimeError("heavy stage refused: every target host is the hub (KW-FIX-45 hub guard)")
         inner = cmd
-        if action and _ota.get("bundle") and d == W and ota_ready(hosts):
+        if action in OTA_STAGES and _ota.get("bundle") and d == W and ota_ready(hosts):
             inner = ota_wrap(sp, action, W, cmd, tsrc, _ota["bundle"], tokens)   # TOOL-CAS: cached + sandboxed (OT-ACTION HIT / STORED)
             roam = False                                  # the action's store is on the gen host; a roamed stage would miss it
         command = rt_tree_cmd(sp, local_runtime=hosts == [local_runtime_host]) + inner
@@ -16640,7 +16640,8 @@ def rt_pins_live_step(AP, cfg, st, ap_dir):
 # tree, the rt dir and the rt sha as relocatable roots; a later attempt whose stage would read the same content gets the stored result
 # (OT-ACTION HIT) instead of a re-run.  On by spec field action_cache (private-spec --action-cache) or OT_ACTION_CACHE=1 in run-item's env.
 OTA_TOOLS = ("ot_action.py", "ot_cas.py", "ot_store.py", "signed_store.py")
-OTA_STAGES = frozenset(("kit_rtl", "type_overlay", "kit_topology", "gen", "gen_lint", "preflight", "preflight_route"))
+OTA_STAGES = frozenset(("kit_rtl", "type_overlay", "kit_topology", "gen", "gen_lint", "preflight"))   # not preflight_route: its bundle is
+# base64 JSON in argv (roots cannot be normalised) and it may move multi-GB DBs (TOOL-CAS-REVIEW M7/M12)
 OTA_TOOL_ROOT = "/srv/opentallas-scratch2/ot-store/tools"
 
 
