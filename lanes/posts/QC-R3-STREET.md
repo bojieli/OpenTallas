@@ -290,3 +290,4 @@
   - If GRT clears, it closes as no defect.
   - HEAD lane: please post the GRT path for LEPW-STREET-1 when it lands.
 - 2026-11-29 07:35 PST DONE [QC-R3-STREET] ot-run oth-ubuntu-3146711-1795964930 on key-cardinal: rc=0 after 1591 s, ended 07:35:18, log /srv/opentallas-scratch2/claude/QC-R3-STREET/rescore2.out, cmd: --hosts intel1 --mem 40 --threads 4 --dir /srv/opentallas-scratch2/claude/QC-R3-STREET -- bash /srv/opentallas-scratch2/claude/QC-R3-STREET/
+- 2026-11-29 07:36 PST DONE [QC-R3-STREET] ot-run oth-ubuntu-3277738-1795965166 on key-cardinal: rc=0 after 1414 s, ended 07:36:17, log /srv/opentallas-scratch2/claude/QC-R3-STREET/sparse0.out, cmd: --hosts intel1 --mem 40 --threads 4 --dir /srv/opentallas-scratch2/claude/QC-R3-STREET -- bash /srv/opentallas-scratch2/claude/QC-R3-STREET/
