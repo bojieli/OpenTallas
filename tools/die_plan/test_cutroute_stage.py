@@ -109,3 +109,35 @@ def test_core8n_kv3_pv_replay(tmp_path):
     assert rep["refused"] == []
     assert rep["lanes"]["L2607"] == {"before": 2, "after": 4}
     assert rep["lanes"]["L2609"] == {"before": 2, "after": 5}
+
+
+@pytest.mark.skipif(not (os.environ.get("OT_CUTROUTE_CORE8N") and os.environ.get("OT_CUTROUTE_RT")),
+                    reason="core8n replay needs OT_CUTROUTE_CORE8N=<pub tree> OT_CUTROUTE_RT=<rt>")
+def test_core8n_fwd_and_rcv_in_one_run_add(tmp_path):
+    """LANE-SIDE-SUM 11-29 (ACE5B PRE ISTCYC/ISTPRICE on L2610 / L2659 / L2690 / L2825): a lane priced with a forward row on its
+    source piece and a receiver row on its destination piece IN ONE RUN gets fixed_cycles += source + destination stations,
+    whatever order the types are walked in (kv3_pv sorts before kv3_pve)"""
+    pub = Path(os.environ["OT_CUTROUTE_CORE8N"])
+    plan = pub / "physical/die_plan/qwen_kvsys/plan_of_record/plan_a5t9_g6v6r3_c2100f_core8n_1127.json"
+    rtl = Path(str(pub) + "_postbind_1128200824") / "_postbind/out/rtl"
+    r = subprocess.run([sys.executable, str(HERE / "cutroute_stage.py"), str(plan), "--rt", os.environ["OT_CUTROUTE_RT"],
+                        "--bound-dir", str(rtl), "--types", "^kv3_pve?$", "--cell-launch", "--rcv-legs", "--out-dir", str(tmp_path), "--tag", "s"],
+                       cwd=pub, env=dict(os.environ, OT_REPO_ROOT=str(pub)), capture_output=True, text=True, timeout=3000)
+    assert r.returncode == 0, r.stdout + r.stderr
+    old, new = json.loads(plan.read_text()), json.loads((tmp_path / "plan_s.json").read_text())
+    parts = {p["name"]: p["type"] for p in new["partitions"]}
+    ol = {l["id"]: int(l.get("fixed_cycles", 0)) for l in old["lanes"]}
+    both = 0
+    for l in new["lanes"]:
+        d = int(l.get("fixed_cycles", 0)) - ol[l["id"]]
+        if not d:
+            continue
+        port = next(p for p in new["ports"] if p["id"] in l["ports"])
+        side = []
+        for end in ("src", "dst"):
+            T = new["partition_types"][parts[port[end]["part"]]]
+            side.append(sum(len(e.get("regs_um") or []) for e in T.get("internal_stations") or []
+                            if e.get("conn") == "bus:" + port[end]["bus"] and str(e.get("note", "")).startswith("KV-LANDREACH")))
+        both += all(side)
+        assert d == sum(side), (l["id"], d, side)
+    assert both >= 1                          # the pair has lanes with stations on both pieces (L2610 on core8n)

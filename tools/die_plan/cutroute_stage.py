@@ -183,7 +183,8 @@ def main(argv=None):
         lane_of.setdefault((p0["src"]["part"], p0["src"]["bus"]), []).append(l["id"])
         lane_in.setdefault((p1["dst"]["part"], p1["dst"]["bus"]), []).append(l["id"])
     ops, rep, bad = [], dict(plan=a.plan, types={}), []
-    add_fixed = {}
+    side_add = dict(fwd={}, rcv={}, inleg={})   # LANE-SIDE-SUM 11-29: source-side (fwd, max over rows) and destination-side (rcv, in-leg)
+    #   stations of one lane are in SERIES: they add, independent of the type order (ACE5B: kv3_pv rcv +1 then kv3_pve fwd max(1,1) lost a cycle)
     rx = re.compile(a.types)
     for tn in sorted(t for t in raw["partition_types"] if rx.search(t) and t in used):
         T = new["partition_types"][tn]
@@ -271,7 +272,7 @@ def main(argv=None):
             ops.append(dict(op="add", path=ptr("partition_types", tn, "internal_stations", "-"), value=row))
             T.setdefault("internal_stations", []).append(row)
             for lid in cut:
-                add_fixed[lid] = max(add_fixed.get(lid, 0), n)
+                side_add["fwd"][lid] = max(side_add["fwd"].get(lid, 0), n)
         if a.rcv_legs:
             import rowb_measure as RB          # noqa: E402  (same tools dir)
             rd = RB.netlist(txt)
@@ -326,7 +327,7 @@ def main(argv=None):
                 ops.append(dict(op="add", path=ptr("partition_types", tn, "internal_stations", "-"), value=row))
                 T.setdefault("internal_stations", []).append(row)
                 for lid in cut:
-                    add_fixed[lid] = add_fixed.get(lid, 0) + n          # same lane as the forward row: receiver stations add
+                    side_add["rcv"][lid] = side_add["rcv"].get(lid, 0) + n
         for spec in a.in_leg:
             ib, eb = spec.split(":")
             if ib not in tgt or eb not in tgt:
@@ -363,7 +364,11 @@ def main(argv=None):
             ops.append(dict(op="add", path=ptr("partition_types", tn, "internal_stations", "-"), value=row))
             T.setdefault("internal_stations", []).append(row)
             for lid in cut:
-                add_fixed[lid] = max(add_fixed.get(lid, 0), n)
+                side_add["inleg"][lid] = max(side_add["inleg"].get(lid, 0), n)
+    add_fixed = {}
+    for side in side_add.values():
+        for lid, n in side.items():
+            add_fixed[lid] = add_fixed.get(lid, 0) + n
     for lid, n in sorted(add_fixed.items()):
         i = lidx[lid]
         f0 = int(new["lanes"][i].get("fixed_cycles", 0))
