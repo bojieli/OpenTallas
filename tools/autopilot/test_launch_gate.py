@@ -207,3 +207,13 @@ def test_site_in_macro_is_advisory_after_f6_demotion():
         assert proven(G.flags("qwen_kvsys", t_, kv)) == []
     assert "FP:SITE-IN-MACRO" not in G.HAND_PLACE_ONLY and "FP:STREET" not in G.HAND_PLACE_ONLY
     assert {"FP:CORE-TAP-OWNER", "FP:MISAIM", "SMELL:GRT", "FP:REACH"} == set(G.HAND_PLACE_ONLY)
+
+
+def test_retired_fp_ledgers_absent_is_tolerated():
+    """P-FP-LEDGER-IDLE 11-29: lanes/FP-<DIE>.tsv retired to lanes/retired/FP-ledgers-1129: no FP table, no flag, no error, decision unchanged"""
+    files = {G.VIS_REL: VIS, G.SMELL_REL: SMELL, G.RULES_REL: RULES}
+    G.reset_cache()
+    kv = G.tables("qwen_kvsys", reader=lambda rel: files.get(rel))
+    assert kv["fp"] == []
+    assert proven(G.flags("qwen_kvsys", "kv3_pv_v4", kv)) == []
+    assert G.fp_rows("qwen_kvsys", "kv3_pv_v4", kv) == []
