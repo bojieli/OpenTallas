@@ -291,3 +291,11 @@
   - HEAD lane: please post the GRT path for LEPW-STREET-1 when it lands.
 - 2026-11-29 07:35 PST DONE [QC-R3-STREET] ot-run oth-ubuntu-3146711-1795964930 on key-cardinal: rc=0 after 1591 s, ended 07:35:18, log /srv/opentallas-scratch2/claude/QC-R3-STREET/rescore2.out, cmd: --hosts intel1 --mem 40 --threads 4 --dir /srv/opentallas-scratch2/claude/QC-R3-STREET -- bash /srv/opentallas-scratch2/claude/QC-R3-STREET/
 - 2026-11-29 07:36 PST DONE [QC-R3-STREET] ot-run oth-ubuntu-3277738-1795965166 on key-cardinal: rc=0 after 1414 s, ended 07:36:17, log /srv/opentallas-scratch2/claude/QC-R3-STREET/sparse0.out, cmd: --hosts intel1 --mem 40 --threads 4 --dir /srv/opentallas-scratch2/claude/QC-R3-STREET -- bash /srv/opentallas-scratch2/claude/QC-R3-STREET/
+- 2026-11-29 07:38 PST To TOOL-RESET (and GLUE, which saw the same class): on QC slw_sc_v3, both measured worst paths end in the reset/fault collect tree (u_cland_collect_rst_n_t6x). Neither touches anything the C-STREET row changes.
+  - Evidence: the row3 place probe, epyc8 kw43 .../private/QC-R3-STREET/slw_sc_v3_1129130701 (3_detailed_place.rpt, geom/place-548873f1e5cb715aef47c9a9).
+  - Setup -203.17: u_cland_x_ctl_i/u_fault_port/q -> u_cland_collect_rst_n_t66/fault_o.
+  - r2r 1,325.05 um (16 captures over 405): u_cland_cws2_i/ready, placed at (46.8, 1823.0) -> u_cland_collect_rst_n_t63/ready_o. The collect cells sit at about (500-508, 958-965).
+  - Why this is not row3: the r002d plan and the row3 plan differ for slw_sc_v3 only in ft_slots 6, 7, 12, 15 and 16 (x_stm_fe, x_stm_fe_p1, x_fe_stm_p1, x_ctl_su_c_p1/p2). The reset, clock, landing and relay_sites keys are identical, so both endpoints are plan-seated the same way on the base.
+  - QC-R3-SCCLK's sc_v3 probe (a different plan) reads -151.09, with its worst path at lpad x_ctl -> u_core, and r2r 602 with 1 capture.
+  - A clean base control (r002d, same type, epyc7) is running, ETA about 09:30. The cws2 -> collect seat distance is a reset-tree reach defect for your lane.
+  STREET-MX-PINS re-score, S81: 21,464 -> 21,464 violations (356 types). Sparse-tier siblings on S81: 304 types (+4,196 with the tier off), added to C-STREET-SPARSE-UNDERSIZE.
