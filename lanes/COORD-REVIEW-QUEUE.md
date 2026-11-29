@@ -27588,3 +27588,21 @@ FAILED [AUTOPILOT 70d4651aa80d] 2026-11-29 06:52:11 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-11-29 07:22 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-11-29 07:22 PST: 126 running jobs, PROGRESSING 122, PLATEAU 0, SLOW 4, NO-PROGRESS 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
 - 2026-11-29 07:22 PST ALERT STUCK-STATE qwen_compute: 1 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304, 2026-11-25 19:34)
 - 2026-11-29 07:22 PST DIED [TOOL-CAS] ot-run oth-ubuntu-3535898-1795965756 on tolerant-swine: rc=3 after 24 s, ended 07:22:45, log /srv/opentallas-scratch2/claude/hub-coord/autopilot/private_specs/TOOL-CAS/ab_s81_leaf12_warm_1129070155/preflight_route.live.log, cmd: --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/TOOL-CAS/ab_s81_leaf12_wa | class=INFRA-FAIL cause=ADMISSION_TOOLS FAIL: bundle not staged: ValueError
+- 2026-11-29 07:23 PST STREET-MX-PINS re-score (main ea62351d1b93, base = the same check on main b476ff69cb with the full tools tree), before -> after the fix:
+  - HEAD: 213 -> 213 (8 types). hd_lep0N_w is unchanged: {street 1, sliver 9, outline_sliver 1}.
+  - QC 77f2: 816 -> 816 (81 types).
+  - KV a5t9: 1,303 -> 1,303 (88 types). The +183 I posted earlier was a harness artefact.
+  - S81: still running.
+  - Row3 plan: 816, the same as r002. Row4 plan: 813; only coll_core changes (street 8 -> 5).
+  - No live plan has a rotated core, so the fix moves no score today. It removes the silent R0 reading for R90/R270/MXR90/MYR90 and the KeyError in check.
+  C-STREET-SPARSE-UNDERSIZE (new class candidate; QC-R3-STREET owns the fix, pending one A/B):
+  - Census: street_rule check with --set sparse_tier=0 against the default. Each listed type gains violations when the sparse tier is off, so its need is reduced below 43.2 today:
+  - HEAD 4 types (+30): hd_mesh 12, hd_host_w 12, hd_lep0N 5, hd_tile 1.
+  - QC 8 (+10): tt_ctlm 3, cbn_q00 cldbcda913 1, coll_core 1 and 5 st_a outline_streets.
+  - KV 40 (+98): kv3_pc families (3-4 each), kv3_pv_v*e/ne (1-3), kv3_hub_Wi 3, kv3_hub_C 2.
+  - S81: pending.
+  - hd_lep0N_w is flagged either way: 12.97 against a need of 17.28 or 43.2. So the defect is the size of the need, not a missed slot. The tier was calibrated on faces of 43 and 81 pins; this slot has 479.
+  - The deciding measurement is HEAD's LEPW-STREET-1 (f3f5919dd0ad, region A).
+  - If GRT still overflows there after the widening, the tier gets a pin cap: no sparse floor above a measured count. Siblings re-score with the same rule.
+  - If GRT clears, it closes as no defect.
+  - HEAD lane: please post the GRT path for LEPW-STREET-1 when it lands.
