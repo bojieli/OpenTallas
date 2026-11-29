@@ -23193,3 +23193,4 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
 - 2026-11-28 22:45 PST REVIEW S81 ot_s81sl_kv BAD kv t3 setup -917ps 4485 sinks one tap, t4 -334ps, t2 708um legs; same classes, fix item posted, held
 - 2026-11-28 22:45 PST REVIEW S81 dsdv_slice c1x_C/iq_C/lepe/lepw C-band BAD C-LOGIC-PILE xr legs 727-798um + gate legs 416-470um; fix per-type xr shift, held
 - 2026-11-28 22:45 PST REVIEW S81 serdes BAD (t12 t14 t15cla3d t1x2: gate legs 425-457um, tap max 1700) / UNSURE (t2 t3 t4 t13 t15cla212 t16): probes serdes t3,t4 launched; held
+- 2026-11-28 22:46 PST REVIEW S81 gunit BAD 516um leg, edge macro 4.5um; svc_hi rs__t1 BAD 430.7um leg; svc_hi others UNSURE (known C-SVC-CORE-TAP-NAME kit_rtl rows from S81-INT-R3-PARAM), probes t5_att t3_rs t6_rs launched
