@@ -202,17 +202,20 @@ def primary_key(desc):
 
 
 # ---- fingerprints -------------------------------------------------------------------------------------------------------------------------------
-def file_digest(path, roots, hc, st=None):
+def file_digest(path, roots, hc, st=None, raw=False):
+    """content digest with root paths written as tokens (salt = the root values); raw: the bytes as they are (salt ''), cacheable across
+    attempts -- used for declared input trees outside W, where a root path inside a file is content (a stricter key, never a looser one)"""
     st = st or os.stat(path)
-    d = hc.get(st, roots.salt) if hc else None
+    salt = "" if raw else roots.salt
+    d = hc.get(st, salt) if hc else None
     if d:
         hc.n_hit += 1
         return d
     with open(path, "rb") as fh:
         data = fh.read()
-    d = CAS.sha_bytes(roots.norm_b(data))
+    d = CAS.sha_bytes(data if raw else roots.norm_b(data))
     if hc:
-        hc.put(st, roots.salt, d)
+        hc.put(st, salt, d)
         hc.n_hash += 1
     return d
 
@@ -255,9 +258,88 @@ def tree_digest(path, roots, hc, W=None):
             if stat.S_ISLNK(st.st_mode):
                 h.update(b"L\0" + roots.norm(rel).encode() + b"\0" + roots.norm(os.readlink(q)).encode() + b"\0")
             elif stat.S_ISREG(st.st_mode):
-                h.update(b"F\0" + roots.norm(rel).encode() + b"\0" + file_digest(q, roots, hc, st).encode()
+                h.update(b"F\0" + roots.norm(rel).encode() + b"\0" + file_digest(q, roots, hc, st, raw=W is None).encode()
                          + (b"x" if st.st_mode & 0o111 else b"-") + b"\0")
     return h.hexdigest()
+
+
+def name_tree_digest(W, roots):
+    """the work dir's NAME tree (every kept path, its type and exec bit; no contents): with the contents of the files a stage opened
+    (inotify, ReadWatch) this keys a DECLARED stage on what it read in W, so a bookkeeping receipt it never opens does not split the key"""
+    return name_tree_of(snapshot(W, EXCLUDE), roots)
+
+
+def name_tree_of(snap, roots):
+    h = hashlib.sha256()
+    for rel, m in sorted(snap["files"].items()):
+        if not os.path.basename(rel).startswith(".ota."):
+            h.update(b"F\0" + roots.norm(rel).encode() + (b"x" if m[3] & 0o111 else b"-") + b"\0")
+    for rel, t in sorted(snap["links"].items()):
+        h.update(b"L\0" + roots.norm(rel).encode() + b"\0" + roots.norm(t).encode() + b"\0")
+    for rel in sorted(snap["dirs"]):
+        h.update(b"D\0" + roots.norm(rel).encode() + b"\0")
+    return h.hexdigest()
+
+
+class ReadWatch:
+    """inotify IN_OPEN on every directory of the work dir that exists before the stage: the files any process opens there (the stage, its
+    children, a container with the dir bind-mounted -- inotify is per inode, not per path).  No ptrace, so no per-syscall stop.  A stat()
+    is not an event: existence is covered by the name tree, contents by the opened set.  On a queue overflow or a watch failure the
+    caller keys the whole work dir by content instead (.complete is False)."""
+    IN_OPEN, IN_Q_OVERFLOW, IN_ISDIR = 0x20, 0x4000, 0x40000000
+
+    def __init__(self, W, dirs):
+        import ctypes
+        import struct
+        self._struct = struct
+        self.opened, self.complete, self.wd = set(), True, {}
+        self._libc = ctypes.CDLL(None, use_errno=True)
+        self.fd = self._libc.inotify_init1(os.O_NONBLOCK | os.O_CLOEXEC)
+        if self.fd < 0:
+            self.complete = False
+            return
+        for rel in dirs:
+            w = self._libc.inotify_add_watch(self.fd, os.path.join(W, rel).encode(), self.IN_OPEN)
+            if w < 0:
+                self.complete = False
+                break
+            self.wd[w] = rel
+        self._stop = threading.Event()
+        self._t = threading.Thread(target=self._loop, daemon=True)
+        self._t.start()
+
+    def _drain(self):
+        import select
+        while True:
+            r, _, _ = select.select([self.fd], [], [], 0.2)
+            if not r:
+                return False
+            try:
+                buf = os.read(self.fd, 1 << 16)
+            except BlockingIOError:
+                return False
+            i = 0
+            while i + 16 <= len(buf):
+                wd, mask, _cookie, ln = self._struct.unpack_from("iIII", buf, i)
+                name = buf[i + 16:i + 16 + ln].split(b"\0", 1)[0].decode("utf-8", "surrogateescape")
+                i += 16 + ln
+                if mask & self.IN_Q_OVERFLOW:
+                    self.complete = False
+                elif mask & self.IN_OPEN and not mask & self.IN_ISDIR and name and wd in self.wd:
+                    self.opened.add(os.path.join(self.wd[wd], name))
+
+    def _loop(self):
+        while not self._stop.is_set():
+            self._drain()
+
+    def stop(self):
+        if self.fd < 0:
+            return
+        if self.wd:
+            self._stop.set()
+            self._t.join()
+            self._drain()
+        os.close(self.fd)
 
 
 def fingerprint(path, kind, roots, hc, W=None):
@@ -265,6 +347,8 @@ def fingerprint(path, kind, roots, hc, W=None):
     try:
         if kind == "I":
             return ("I:" + roots.norm(path)) if os.path.isdir(path) else "M"
+        if kind == "N":
+            return ("N:" + name_tree_digest(path, roots)) if os.path.isdir(path) else "M"
         if kind == "T":
             if os.path.isdir(path):
                 return "T:" + tree_digest(path, roots, hc, W if W and os.path.abspath(path) == os.path.abspath(W) else None)
@@ -579,7 +663,15 @@ def changed_files(W, pre):
     return any(pre["files"].get(r) != m for r, m in post["files"].items())
 
 
-def declared_argv(W, tmpdir, cwd, inputs, sealed):
+def docker_image_id(name):
+    try:
+        r = subprocess.run(["docker", "image", "inspect", "--format", "{{.Id}}", name], capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return r.stdout.strip() if r.returncode == 0 and r.stdout.strip() else None
+
+
+def declared_argv(W, tmpdir, cwd, inputs, sealed, docker=False):
     """DECLARED mode (Bazel-style): an empty root with the system read-only, the declared inputs read-only, W and the private tmp writable,
     no network.  A read of anything else fails inside the stage instead of going unkeyed."""
     b = shutil.which("bwrap")
@@ -593,6 +685,10 @@ def declared_argv(W, tmpdir, cwd, inputs, sealed):
             a += ["--bind", d, d]
     for d in list(inputs) + list(sealed):
         a += ["--ro-bind-try", d, d]                  # a missing input is keyed as missing ("M") and stays missing inside
+    if docker:
+        for sk in ("/run/docker.sock", "/var/run/docker.sock"):
+            if os.path.exists(sk):
+                a += ["--bind", sk, sk]
     a += ["--bind", tmpdir, tmpdir, "--bind", W, W, "--chdir", cwd, "--"]
     return a
 
@@ -805,8 +901,13 @@ def check_entry(e, roots, hc, W):
     order = sorted(reads, key=lambda k: (not k.startswith(tok("W")), k))
     for np in order:
         want = reads[np]
+        if np.startswith("docker-image:"):
+            got = "IMG:" + (docker_image_id(np[len("docker-image:"):]) or "M")
+            if got != want or want == "IMG:M":
+                return f"{np}: was {want[:24]}, now {got[:24]}"
+            continue
         p = roots.path_of(np)
-        kind = want[0] if want[0] in "FDLSTI" else ("S" if want == "M" else "S")
+        kind = want[0] if want[0] in "FDLSTIN" else ("S" if want == "M" else "S")
         if want == "M":
             got = "M" if not os.path.lexists(p) else "exists"
         elif want.startswith("E:"):
@@ -939,6 +1040,10 @@ def main(argv=None):
                                                             "--sealed paths (read-only), W and its tmp; key = their digests + the W state")
     ap.add_argument("--inner-sandbox", action="store_true", help="DECLARED: the stage builds the visibility sandbox itself from "
                                                                  "OT_DECLARED_INPUTS (row_gate --cow); no outer bwrap")
+    ap.add_argument("--docker-image", action="append", default=[], help="DECLARED: the stage runs this container image through the host docker "
+                                                                        "daemon (socket bound in); keyed by the image id. The container must "
+                                                                        "mount only paths under W")
+    ap.add_argument("--whole-w", action="store_true", help="DECLARED: key the whole work dir by content (no inotify read set)")
     ap.add_argument("--input", action="append", default=[], help="DECLARED: an input file or tree (keyed by content)")
     ap.add_argument("--immutable", action="append", default=[], help="DECLARED: an immutable named snapshot dir (rt/<sha>): keyed by its path")
     ap.add_argument("--sealed", action="append", default=[], help="a sealed read-only source tree: its reads are keyed by its manifest digest")
@@ -968,6 +1073,11 @@ def main(argv=None):
     roots = Roots([("W", W)] + parse_kv(a.root, "--root"), parse_kv(a.token, "--token"))
     cwd = os.getcwd()
     desc = description(a.stage, cmd, cwd, os.environ, roots)
+    if a.declared:                                    # the declared set is part of the action: an entry made with fewer declared inputs
+        desc["declared"] = {"input": sorted(roots.norm(os.path.abspath(x).rstrip("/")) for x in a.input),   # (a tolerant reader saw
+                            "immutable": sorted(roots.norm(os.path.abspath(x).rstrip("/")) for x in a.immutable),  # them missing) never
+                            "sealed": sorted(roots.norm(os.path.abspath(x).rstrip("/")) for x in a.sealed),         # serves this one
+                            "inner": bool(a.inner_sandbox)}
     pk = primary_key(desc)
     if a.op == "key":
         print(json.dumps({"pk": pk, "desc": desc}, indent=1, sort_keys=True))
@@ -1021,7 +1131,8 @@ def main(argv=None):
                 vis = decl_inputs + [r for r, _rr in SEALED]
                 # --inner-sandbox: the stage enforces visibility itself (row_gate --cow builds ONE namespace from OT_DECLARED_INPUTS;
                 # user namespaces do not nest under the hosts' apparmor policy)
-                decl = declared_argv(W, tmpdir, cwd, decl_inputs, [r for r, _rr in SEALED]) if not a.inner_sandbox else []
+                decl = declared_argv(W, tmpdir, cwd, decl_inputs, [r for r, _rr in SEALED], docker=bool(a.docker_image)) \
+                    if not a.inner_sandbox else []
                 decl_reads = {tok("W"): fingerprint(W, "T", roots, hc, W)}
                 for x in a.input:
                     x = os.path.abspath(x).rstrip("/")
@@ -1029,6 +1140,8 @@ def main(argv=None):
                 for x in a.immutable:
                     x = os.path.abspath(x).rstrip("/")
                     decl_reads[roots.norm(x)] = fingerprint(x, "I", roots, hc)
+                for x in a.docker_image:
+                    decl_reads["docker-image:" + x] = "IMG:" + (docker_image_id(x) or "M")
                 sandbox = bool(decl)
                 if decl:
                     try:
@@ -1045,7 +1158,12 @@ def main(argv=None):
             env = stage_env(os.environ)
             if a.declared:
                 env["OT_DECLARED_INPUTS"] = json.dumps(vis + [W, tmpdir])
-            rc, out, err, trp = run_traced(cmd, cwd, W, tmpdir, sandbox, env, declared=decl)
+            rw = ReadWatch(W, [d for d in pre["dirs"]]) if a.declared and not a.whole_w and len(pre["dirs"]) < 20000 else None
+            try:
+                rc, out, err, trp = run_traced(cmd, cwd, W, tmpdir, sandbox, env, declared=decl)
+            finally:
+                if rw is not None:
+                    rw.stop()
             wall = time.time() - t1
             t2 = time.time()
             T = parse_trace(trp, cwd0=cwd)
@@ -1080,6 +1198,12 @@ def main(argv=None):
                 if rc != 0 and not entry["n_outputs"]:      # a non-zero code is a verdict only when the stage wrote one
                     why.append(f"rc {rc} with no output (a setup failure, not a verdict)")
                 if a.declared:
+                    if rw is not None and rw.complete:     # W keyed by its name tree + the pre-existing files the stage opened
+                        decl_reads[tok("W")] = "N:" + name_tree_of(pre, roots)
+                        for rel in sorted(rw.opened):
+                            if rel in pre_dig and not excluded(rel, EXCLUDE) and rel.split("/")[-1] != "__pycache__":
+                                decl_reads[tok("W") + "/" + roots.norm(rel)] = "F:" + pre_dig[rel]
+                        entry["w_opened"] = len(rw.opened)
                     entry["reads"].update(decl_reads)
                     entry["declared"] = True
                     for x in a.input:                     # B3 for declared files

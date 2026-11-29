@@ -505,3 +505,69 @@ def test_bytecode_written_in_w_is_not_an_output(env):
     w2 = bare(env, "pc2")
     p = sh(env, w2, scr(w2))
     assert "OT-ACTION HIT" in p.stderr and (w2 / "lib" / "m.py").is_file() and not (w2 / "lib" / "__pycache__").exists()
+
+
+@need_bwrap
+def test_declared_set_is_part_of_the_key(env):
+    a_ = mk(env["tmp"] / "ds" / "a" / "x.txt", "a")
+    b_ = mk(env["tmp"] / "ds" / "b" / "y.txt", "b")
+    scr = lambda w: f"cat {a_} > {w}/o; cat {b_} >> {w}/o 2>/dev/null; true"  # noqa: E731  a tolerant reader
+    w1 = bare(env, "ds1")
+    p = sh(env, w1, scr(w1), extra=["--declared", "--input", str(a_.parent)])
+    assert "STORED" in p.stderr and (w1 / "o").read_text() == "a", p.stderr
+    w2 = bare(env, "ds2")                                  # b now declared: must not be served the entry that never saw b
+    p = sh(env, w2, scr(w2), extra=["--declared", "--input", str(a_.parent), "--input", str(b_.parent)])
+    assert "OT-ACTION MISS" in p.stderr and (w2 / "o").read_text() == "ab"
+
+
+def test_docker_image_read_is_checked_by_image_id(env, monkeypatch):
+    OA = A
+    ids = {"img:a": "sha256:1"}
+    monkeypatch.setattr(OA, "docker_image_id", lambda n: ids.get(n))
+    e = {"reads": {"docker-image:img:a": "IMG:sha256:1"}}
+    roots = OA.Roots([("W", str(env["tmp"]))], [])
+    assert OA.check_entry(e, roots, None, str(env["tmp"])) is None
+    ids["img:a"] = "sha256:2"                                  # the tag moved to another image
+    assert "docker-image:img:a" in OA.check_entry(e, roots, None, str(env["tmp"]))
+    ids.pop("img:a")                                           # no such image here: never a hit
+    assert OA.check_entry(e, roots, None, str(env["tmp"]))
+
+
+def test_declared_input_tree_digest_is_cached_across_attempts(env):
+    t = env["tmp"] / "tc" / "tree"
+    for i in range(5):
+        mk(t / f"f{i}.txt", f"x{i} {env['tmp']}/w-a")          # a path-looking text: raw digest, not root-normalized
+    import time
+    time.sleep(2.2)                                        # the hash cache never stores a file changed in the last 2 s
+    hc = CAS.HashCache(str(env["tmp"] / "tcstore"))
+    d1 = A.tree_digest(str(t), A.Roots([("W", str(env["tmp"] / "w-a"))], []), hc)
+    hc.n_hash = hc.n_hit = 0
+    d2 = A.tree_digest(str(t), A.Roots([("W", str(env["tmp"] / "w-b"))], []), hc)   # another attempt dir
+    assert d1 == d2 and hc.n_hit == 5 and hc.n_hash == 0
+    hc.close()
+
+
+@need_bwrap
+def test_declared_w_key_is_name_tree_plus_opened_files(env):
+    inp = mk(env["tmp"] / "rw" / "in" / "a.txt", "a")
+    d = ["--declared", "--input", str(inp.parent)]
+    def prep(w, stamp, data="d1"):
+        (w / "sub").mkdir()
+        (w / "sub" / "data.txt").write_text(data)
+        (w / "sub" / "stamp.json").write_text(stamp)          # a bookkeeping receipt the stage never opens
+    scr = lambda w: f"cat {w}/sub/data.txt {inp} > {w}/o"  # noqa: E731
+    w1 = bare(env, "rw1")
+    prep(w1, "t1")
+    p = sh(env, w1, scr(w1), extra=d)
+    assert "STORED" in p.stderr, p.stderr
+    w2 = bare(env, "rw2")
+    prep(w2, "t2")                                             # receipt differs, opened data equal: hit
+    p = sh(env, w2, scr(w2), extra=d)
+    assert "OT-ACTION HIT" in p.stderr and (w2 / "o").read_text() == "d1a", p.stderr
+    w3 = bare(env, "rw3")
+    prep(w3, "t1", data="d2")                                  # an opened file differs: miss
+    assert "OT-ACTION MISS" in sh(env, w3, scr(w3), extra=d).stderr
+    w4 = bare(env, "rw4")
+    prep(w4, "t1")
+    (w4 / "sub" / "extra").write_text("")                      # a new name in W (an existence check could see it): miss
+    assert "OT-ACTION MISS" in sh(env, w4, scr(w4), extra=d).stderr

@@ -77,3 +77,20 @@ def test_wrap_declared_mode_lists_inputs():
     assert "--declared" in a and a[a.index("/srv/x/pub/L") - 1] == "--input"
     assert a[a.index("/srv/x/claude/rt/dd297e399df5") - 1] == "--immutable" and a[a.index("/srv/x/yosys") - 1] == "--input"
     assert "--declared" not in shlex.split(KW.ota_wrap({"src": "/srv/x/pub/tree"}, "gen", "/srv/x/w", "true", "/srv/x/pub/tree", "b" * 16))
+
+
+def test_wrap_declared_mode_declares_bind_trees_and_snaps():
+    sp = {"src": "/srv/x/pub/tree", "tools_rt": "/srv/x/claude/rt/dd297e399df5", "action_mode": "declared",
+          "kit_rtl": {"bind_out": "/srv/x/pub/tree_postbind_1/_postbind/out"}}
+    a = shlex.split(KW.ota_wrap(sp, "gen_lint", "/srv/opentallas-scratch2/w", "true", "/srv/x/pub/L", "b" * 16))
+    for p in ("/srv/x/pub/tree_postbind_1/_postbind/out", "/srv/x/pub/tree_postbind_1/rtl"):
+        assert a[a.index(p) - 1] == "--input"
+    assert a[a.index("/srv/opentallas-scratch2/kit-store/snaps") - 1] == "--immutable"
+
+
+def test_wrap_declared_staged_bind_declares_original_too():
+    st = "/srv/opentallas-scratch2/kit-store/snaps/d19d/root/srv/x/pub/t_postbind_1/_postbind/out"
+    sp = {"src": "/srv/x/pub/tree", "action_mode": "declared", "kit_rtl": {"bind_out": st}}
+    a = shlex.split(KW.ota_wrap(sp, "kit_rtl", "/srv/opentallas-scratch2/w", "true", "/srv/x/pub/L", "b" * 16))
+    for p in (st, "/srv/x/pub/t_postbind_1/_postbind/out", "/srv/x/pub/t_postbind_1/rtl"):
+        assert a[a.index(p) - 1] == "--input"

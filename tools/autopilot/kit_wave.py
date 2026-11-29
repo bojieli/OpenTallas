@@ -16785,9 +16785,21 @@ def ota_wrap(sp, stage, W, cmd, tsrc, bundle, tokens=()):
         args += " --declared"                          # spec action_inputs are keyed by content; an undeclared read fails, then reruns plain
         for k, v in roots:
             args += f" --{'input' if k == 'T' else 'immutable'} {q(v)}"
-        for v in sp.get("action_inputs") or ():
+        bo = (sp.get("kit_rtl") or {}).get("bind_out") if isinstance(sp.get("kit_rtl"), dict) else None
+        bt = [bo] if bo else []                       # the bind out tree (gen_lint checks the kit closure against it) and the bind tree's rtl/
+        if bo and str(bo).rstrip("/").endswith("/_postbind/out"):   # (kit_rtl compares rebased sources with it; a missing one is tolerated
+            bt.append(str(bo).rstrip("/")[:-len("/_postbind/out")] + "/rtl")  # as same_bytes null, so it must be declared, not discovered)
+        for v in list(bt):                             # a kit-store staged copy also stands for its original path, which kit_rtl records
+            m = re.match(r".*/kit-store/snaps/[0-9a-f]+/root(/.+)$", str(v))  # and compares against (bind.kit_staged_original)
+            if m:
+                bt.append(m.group(1))
+        for v in list(sp.get("action_inputs") or ()) + bt:
             args += f" --input {q(str(v))}"
         args += f" --immutable {q(snap_root_of(W))}"   # kit-store snaps/<id> are content-addressed: a snap's name is its content
+        if stage == "gen_lint":                        # kit_gen_lint elaborates in the flow image, mounting only the kit dir (under W)
+            img = ((sp.get("gen_env") or {}) if isinstance(sp.get("gen_env"), dict) else {}).get("OT_ORFS_IMAGE") \
+                or os.environ.get("OT_ORFS_IMAGE") or "openroad/orfs:asap7lock"
+            args += f" --docker-image {q(img)}"
     return (f"cd {q(W)} && python3 -I {q(ota_tool_dir(bundle) + '/ot_action.py')} run --stage {q(stage)} --work {q(W)}{args} "
             f"-- bash -c {q(cmd)}")
 

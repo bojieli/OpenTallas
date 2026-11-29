@@ -177,3 +177,17 @@ def test_die_wide_sinks_file_is_not_copied_into_the_attempt(tmp_path):
     assert note['original']==str(bind/'bind_sinks.json') and note['size']==8
     assert 'closure/bind/bind_sinks.json' not in json.loads((kd/'kit_rtl.json').read_text())['input_closure']['files']
     assert L.kit_rtl_paths(kd)==([],True)
+
+
+def test_canonical_preparation_digest_does_not_depend_on_the_attempt_path(tmp_path):
+    """TOOL-CAS 11-29: the same kit in two attempt dirs records the same preparation digests (kit_topology.json names attempt paths)."""
+    got = []
+    for n in ("a1", "a2"):
+        kd = tmp_path / n / "rtl"
+        kd.mkdir(parents=True)
+        (kd / "kit_topology.json").write_text(json.dumps(dict(file=str(kd / "m.sv"), problems=[])))
+        (kd / "kit_topology_prepared.json").write_text(json.dumps(dict(dir=str(kd))))
+        got.append((C.loc_digest(kd / "kit_topology.json", kd), C.loc_digest(kd / "kit_topology_prepared.json", kd)))
+    assert got[0] == got[1]
+    (tmp_path / "a2" / "rtl" / "kit_topology.json").write_text(json.dumps(dict(file="other", problems=[])))
+    assert C.loc_digest(tmp_path / "a2" / "rtl" / "kit_topology.json", tmp_path / "a2" / "rtl") != got[0][0]
