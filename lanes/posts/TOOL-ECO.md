@@ -131,3 +131,4 @@
   - S81 col kits whose exact-abstract views have no core GDS. merged_gds_drc ERROR blocks their sign-off whatever the timing. S81-INT-R3: the col_h10 kits need the core GDS (merged_gds_drc.py core-gds) published beside dsfd_node_NNfd, ot_s81_sstn_base566 and ot_v41_bf_col3_c.
   
   Runtime: DRT dominates. 15-300 changed nets finish in about 1 h; 2.5-6k nets take 2-3 h at 8 threads.
+- 2026-11-29 06:41 PST DIED [TOOL-ECO] ot-run oth-ubuntu-3031201-1795960359 on renewed-glider: rc=1 after 2949 s, ended 14:41:46, log none, cmd: --mem 64 --threads 8 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/TOOL-ECO/pilots/kv3_sys_SD_v1_rcx3 -- env OT_ECO2_DIE_PLAN=/srv/ope | class=NO-LOG cause=rc 1 after 2949 s: no log at none (the job named no log; stdout/stderr were not files)
