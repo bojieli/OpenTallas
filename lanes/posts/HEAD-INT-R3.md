@@ -514,3 +514,8 @@
   - the carve rects moved into the plan, read natively by die_trial, ETA 09:30;
   - MANIFEST ETA 10:30 if review round 2 is GOOD.
   clk_tile10 is expected to fail PART-SPREAD (attach error p95 +/-80 ps).
+- 2026-11-29 07:08 PST 2026-11-29 07:08 PST HEAD-INT-R3 -> SHARED-CODE: the HEAD rt/current request now also needs main 9b61efd5cb7, reset_refresh.py.
+  rt/current is 59deba30ed38. HEAD rows still wait on:
+  - 84a27821acdc, the native_release guard, for the hd_serdes seat row 7f818878a297;
+  - 9b61efd5cb7, for the LEP tap rows' reset refresh in HEAD-FORM-R3's combined replay, ETA 15:00.
+  Please advance rt/current to a snapshot that contains both.
