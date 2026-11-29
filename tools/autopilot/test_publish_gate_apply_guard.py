@@ -202,3 +202,14 @@ def test_record_written_before_the_check_existed_still_passes_require_pass():
     r["checks"].pop("apply_guard")
     p.write_text(json.dumps(r))
     assert PG.require_pass(tg.c, "kv", str(tree), TG.MANIFEST, TG.cand(tree, plan_f)["plan_sha256"]) == ""
+
+
+def test_unreadable_plan_visual_ledger_is_unknown_never_pass():
+    p = plan(["a"])
+    p["visual_error"] = "plan-visual receipt ledger unreadable on hub: OSError: ssh hub: connection refused"
+    r = PG.apply_guard_verdict(p, "d", ["a"])
+    assert r["verdict"] == "UNKNOWN" and "connection refused" in r["why"]
+    p["dies"]["d"]["skip"] = {SIGNED: ["a"]}
+    p["dies"]["d"]["picks"] = []
+    assert PG.apply_guard_verdict(p, "d", ["a"])["verdict"] == "FAIL"        # a proven failure still blocks
+    assert PG.apply_guard_verdict(plan(["a"]), "d", ["a"])["verdict"] == "PASS"

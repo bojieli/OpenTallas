@@ -11537,26 +11537,35 @@ def _plan_visual_refusal(sp, out, hub, *, plan_shas=None, ledger=None, record=Tr
             f"form {candidate['form_sha256']}; request {request_path}")
 
 
+def plan_json_line(res, waits, visual_error, state_items, hub):
+    """the `plan --json` line publish_gate.apply_guard_verdict reads: {visual_error, state_items, hub, dies: {die: {ok, why, picks, skip, visual_waits}}}"""
+    return "PLAN_JSON " + json.dumps({"visual_error": visual_error, "state_items": state_items, "hub": hub, "dies": {
+        die: {"ok": bool(ok), "why": str(why), "picks": [p["item"] for p in picks], "skip": {w: list(its) for w, its in skip.items()},
+              "visual_waits": waits.get(die, {})} for die, ok, why, picks, skip in res}}, sort_keys=True)
+
+
 def plan_visual_waits(cfg, res, hub):
     """P-APPLY-GUARD: {die: {item: 'WAIT-PLAN-VISUAL: ...'}} for the picked rows of every ON die that launch() would park at the plan visual review
-    (the same _plan_visual_refusal on the same spec, the ledger read once, nothing written).  A row whose spec cannot be built is left out."""
+    (the same _plan_visual_refusal on the same spec, the ledger read once, nothing written).  A row whose spec cannot be built is left out.
+    -> (waits, error): error is '' or why the ledger could not be read (nothing judged)."""
     out = {}
     try:
         ledger = PVR.read_ledger(hub)
-    except (OSError, ValueError, subprocess.SubprocessError):
-        return out                              # no ledger = nothing judged (a per-pick re-read would wait 45 s each); the gate records no waits
-    plan_shas = {}
+    except (OSError, ValueError, subprocess.SubprocessError) as e:
+        return out, f"plan-visual receipt ledger unreadable on {hub}: {type(e).__name__}: {e}"[:300]    # P-FALSE-GREEN: nothing was judged; the gate must say UNKNOWN, never 'no waits'
+    plan_shas, unjudged = {}, []
     for die, ok, why, picks, skip in res:
         if not ok:
             continue
         for p in picks:
             try:
                 r = _plan_visual_refusal(spec_for(cfg, die, p["item"], hub, kind=p.get("kind") or "type"), "/nonexistent", hub, plan_shas=plan_shas, ledger=ledger, record=False)
-            except Exception:                  # a spec that cannot be built is not a plan-visual wait
+            except Exception as e:             # P-FALSE-GREEN: a pick whose spec / refusal cannot be computed is unjudged, never 'no wait'
+                unjudged.append(f"{die}/{p['item']}: {type(e).__name__}: {e}")
                 continue
             if r:
                 out.setdefault(die, {})[p["item"]] = r[:300].replace("/nonexistent/plan_visual_request.json", "(request not written by the dry plan)")
-    return out
+    return out, (f"plan-visual wait not judged for {len(unjudged)} pick(s): " + " | ".join(unjudged[:3]))[:300] if unjudged else ""
 
 
 def private_lbl_refusal(sp, chain_goal, hub=None, record=True):
@@ -23820,7 +23829,7 @@ def main(argv=None):
     p.add_argument("--config")
     p.add_argument("--owners")
     p.add_argument("--probe", action="store_true", help="read the plan of record on gen_host (ssh) to filter items")
-    p.add_argument("--json", action="store_true", help="also print one PLAN_JSON line: per die {ok, why, picks, skip} with every item (the text lists truncate at 12 / 40); publish_gate apply_guard reads it")
+    p.add_argument("--json", action="store_true", help="also print one PLAN_JSON line: per die {ok, why, picks, skip, visual_waits} with every item (the text lists truncate at 12 / 40), plus visual_error (plan-visual ledger unreadable / picks unjudged) and state_items; publish_gate apply_guard reads it")
     sub.add_parser("status")
     un = sub.add_parser("unchanged", help="dry run of hold_unchanged: FAIL rows a relaunch would build on the same inputs")
     un.add_argument("--config")
@@ -24131,10 +24140,8 @@ def main(argv=None):
     for line in bind_advisories(AP, cfg, res):
         print(line)
     if getattr(a, "json", False):
-        waits = plan_visual_waits(cfg, res, AP.HUB_NAME)
-        print("PLAN_JSON " + json.dumps({"state_items": len(st.get("items") or {}), "hub": AP.HUB_NAME, "dies": {
-            die: {"ok": bool(ok), "why": str(why), "picks": [p["item"] for p in picks], "skip": {w: list(its) for w, its in skip.items()},
-                  "visual_waits": waits.get(die, {})} for die, ok, why, picks, skip in res}}, sort_keys=True))
+        waits, visual_error = plan_visual_waits(cfg, res, AP.HUB_NAME)
+        print(plan_json_line(res, waits, visual_error, len(st.get("items") or {}), AP.HUB_NAME))
     print(f"would launch now ({len(todo)}): " + " ".join(f"{d}/{r['item']}" for d, r in todo))
     if not a.probe:
         print("NOTE: this plan ran WITHOUT --probe: the plan-of-record read, struct stops, bind / sidecar / flow-guard gates are not evaluated, so the list above can name rows the pass will hold; use `plan --probe` for the pass's own list")

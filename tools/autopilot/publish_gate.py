@@ -33,7 +33,8 @@ PRE/G0 accept them.  This gate runs, on the gen host that holds the tree and bef
            type and reason when an only_item is skipped as terminal / signed off ('signed off on ...', 'counted by the sign-off counter'),
            skipped for a state outside take_states ('SKIP state X not in take_states'), or shows WAIT-PLAN-VISUAL, or when the die is OFF or
            the probe cannot run (a guard that cannot run is a FAIL).  Eligible and in-flight rows are OK; any other skip reason (a hold, a
-           retry cap ...) is recorded as other_skips, never blocking.  Evidence for BLOCKING: the HEAD W13q candidate passed this gate on
+           retry cap ...) is recorded as other_skips, never blocking.  When the plan-visual receipt ledger cannot be read (or a pick's wait cannot be
+           computed) and nothing else FAILs, the result is UNKNOWN with the error (P-FALSE-GREEN), never PASS; UNKNOWN is recorded and does not block.  Evidence for BLOCKING: the HEAD W13q candidate passed this gate on
            11-27 and the 21:00 guarded apply was then refused for hd_ctl_e / hd_st_m (signed off on the plan block, terminal), so the only
            place left to catch it was the cut.  A record without an apply_guard result (written before this check) still passes.
 
@@ -586,6 +587,10 @@ def apply_guard_verdict(plan, die, only_items):
             other[t] = ws[0][:200]
     out = {"verdict": "FAIL" if bad else "PASS", "die": die, "n_only_items": len(only_items), "eligible": eligible, "in_flight": flight,
            "other_skips": other, "findings": bad}
+    if not bad and plan.get("visual_error"):      # P-FALSE-GREEN: the plan-visual ledger could not be read, so no wait was judged: not a PASS
+        out["verdict"], out["why"] = "UNKNOWN", "APPLY-GUARD: " + str(plan["visual_error"])[:300]
+    if plan.get("visual_error"):
+        out["visual_error"] = str(plan["visual_error"])[:300]            # recorded on FAIL too: the plan-visual waits of the other items were not judged
     if bad:
         out["why"] = ("APPLY-GUARD: only_items that cannot launch: " + "; ".join(f"{b['type']} [{b['reason']}]" for b in bad))[:900]
     return out
