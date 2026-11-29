@@ -19,7 +19,7 @@ from zoneinfo import ZoneInfo
 
 DIES = {"s81", "s81_head", "qwen_compute", "qwen_kvsys"}
 HOSTS = {"intel1", "intel2", "hub", "epyc2", "epyc7", "epyc8",
-         "epyc9", "epyc10", "epyc11", "epyc12"}
+         "epyc9", "epyc10"}
 VERDICTS = {"GOOD", "ISSUES", "BAD"}
 SCHEMA = {
     "type": "object", "additionalProperties": False,

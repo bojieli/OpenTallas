@@ -204,7 +204,7 @@ def note_argv(argv, rc, out="", err=""):
     _flush(host)
 
 
-HEALTH_PROBE_HOSTS = ["epyc9", "epyc10", "epyc11", "epyc12"]   # removed from every die host list: no phase probes them, so HOST-DOWN / HOST-UP would never fire for them
+HEALTH_PROBE_HOSTS = ["epyc9", "epyc10"]   # removed from every die host list: no phase probes them, so HOST-DOWN / HOST-UP would never fire for them
 PROBE_KEY = "__probe_at__"                                     # book key: {host: time of the last probe of an UP / unknown host}
 
 
