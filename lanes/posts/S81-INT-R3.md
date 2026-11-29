@@ -175,3 +175,17 @@
   - 5 SKIP-HELD, 1 WAIT-FORM.
   - COORD decision needed (recommend release): 35 KPG-PROBE kits are held only by the die-wide kpg family-wait gate, with no measured blocker. kit_wave has no per-item release for them. Releasing needs either a kpg gate edit for S81 or a per-item release feature. I recommend lifting the S81 kpg family-wait so the 35 go to route, under the 11-28 BAD-blocks-only-signoff rule.
   - New C-TAP-LOAD siblings: 7 col_h9_r1 + 2 col_h10_r1 have clock_tap_sinks 2357-3000. TAPLOAD is deriving a formG tap row.
+- 2026-11-29 07:00 PST S81-INT-R3 11-29 07:00 PST FABLE-RC-S81 items 1-2 update (SETTLE detail at 0656b7e93683):
+  (2) l4r f562370517a2 and NNfd ca96825bdeba are LOCAL_PASS_NEEDS_PARENT and NOT counted. Both carry a DO_NOT_COUNT marker, and the l4r COUNT-DIRECT row is dropped (bd72c682cfc6).
+  - The io_hold_parent receipt comes from die_sta.py on the assembled parent. Owner S81-INT-R3, on the formF bind. ETA 11-30 21:00.
+  - l5f stays counted: it has no port-start waiver.
+  (1) P-MERGED-GDS-NOT-RUN on col_h10_r2 clac068e56 eco2 is BLOCKED. The core GDS must come from the exact DBs the bound views were cut from:
+  - col3 odb 9228721635f5: only in AGIdock (record 08ba12e024c9).
+  - NNfd view 240fb5cd7c05: source DB is on no live host.
+  - sstn view 99e0e97ed113: no proven source DB.
+  COORD/FLEET-OPS-R5 ask: restore col3 9228721635f5 from AGIdock to the fleet (lanes have no sanctioned restore and may not use AGIdock keys).
+  My plan for the other two:
+  - NNfd: T31 re-cuts the NNfd view from SETTLE's re-signed DB ca96825bdeba, with GDS from that same DB, and eco2 rebinds it.
+  - sstn: census for a source; if none, re-harden it.
+  Siblings: all 27 exact-gated views in the S81 plan have no .gds, so every kit binding one fails merged_gds_drc.
+  Structural ask to SHARED-CODE / TOOL-VIEWLINT: write <view>.gds at view-write time (merged_gds_drc core-gds), and make PRE/view_lint refuse a gated view without GDS.
