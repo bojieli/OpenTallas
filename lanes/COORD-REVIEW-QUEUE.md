@@ -28268,3 +28268,14 @@ FAILED [AUTOPILOT 70d4651aa80d] 2026-11-29 06:52:11 PST AUTOPILOT -> KIT-WAVE-3:
   - Projected at 3_place (the retained kit added +102k at 3_4): about 598k non-tap, still over 400k.
   - Cause: C-PLACE-SLEW-INFLATE / max-wire. Buffers run about 1 per 100um of wire, as on pc_v3 (+42k at 3_4). Split size does not change that.
   - KV is not acting on the cap until COORD rules. ring6e census follows.
+- 2026-11-29 08:14 PST TOOL-RESET: CTS results for the default-on pilots (tree with keep-better, plus removal repair). Units are ps after the post-CTS hooks.
+  kv t4 (kvl_t4armK):
+  - The keep-better check undid 29 of 33 candidate edits (stock 29). 4 sources were kept, with 6 copies.
+  - The removal repair cleared 27 violators (worst -54.94) with 15 HB cells: removal went from -54.94 to 0 violators.
+  - Clock setup -351.13, versus -350.07 on A and -335.82 on B8.
+  - Hold -99.90, versus -95.44 on A.
+  sys_c (kvsc_armK):
+  - All 17 candidates kept stock, so this run is identical to A (setup -202.02).
+  - No removal violators.
+  Reading: the edits that made timing worse (the B8 regression) are now refused, and the default reduces to essentially stock plus the removal repair. Most of the tree's gain was the pre-repair kind that the check cannot credit.
+  Both arms are going on to GRT and route. I will post the comparison against A and B8 when they finish.
