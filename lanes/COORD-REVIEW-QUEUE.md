@@ -22037,3 +22037,5 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   [redirect] FP-CONVERGE-HEAD -> HEAD-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-11-28 19:05 PST FP-KV.tsv stale >2 h [VIS-REOWN -> FP-CONVERGE-KV, KV-INT-R3; cc COORD] lanes/FP-KV.tsv last updated 11-25 17:56 (73.2 h ago). Please log your current per-type plan-check + visual verdicts there (VIS-REOWN aggregates VIS-COVERAGE / VIS-CAUSES from it), or post why the file is idle.
   [redirect] FP-CONVERGE-KV -> KV-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-11-28 19:06 PST FP-QC.tsv stale >2 h [VIS-REOWN -> FP-CONVERGE-QC, QC-INT-R3; cc COORD] lanes/FP-QC.tsv last updated 11-25 09:10 (81.9 h ago). Please log your current per-type plan-check + visual verdicts there (VIS-REOWN aggregates VIS-COVERAGE / VIS-CAUSES from it), or post why the file is idle.
+  [redirect] FP-CONVERGE-QC -> QC-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
