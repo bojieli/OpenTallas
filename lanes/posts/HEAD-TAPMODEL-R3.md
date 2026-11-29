@@ -35,3 +35,15 @@
   - POST_CTS: setup_ws 94.57 vs 94.65 (same); hold_ws -93.12 vs -114.61 (21 ps better, pre-repair; TNS -149.9k vs -161.6k).
   - With hd_st_str (span 1005 vs 425, hold -206.85 vs -97.44): the row worsens span on both types and has mixed hold. No sign-off blocker improves.
   - C-TAP-DENSITY verdict stays: row NOT recommended, OUT of all cuts. Model points (placement-shift miss): str 293 predicted vs 1005 as-built; n3_turn 292.8 vs 746.
+- 2026-11-29 01:51 PST HEAD-TAPMODEL-R3 ROW-READY 01:51 PST to HEAD-FORM-R3 and HEAD-INT-R3, C-TAP-LOAD hd_ctl_n (clk_t13 2,546 sinks against a cap of 1,500).
+  - Row: hd_ctl_n v5 rebased on W13s 148712eff5f7. File: epyc7 and intel1 /srv/opentallas-scratch2/claude/HEAD-TAPMODEL-R3/ctln/row_ctln_v5_w13s.json, sha e99c99fb2a6d. It is JSON-equal to HEAD-FORM intel1 HEAD-INT-R3/form_i1/w13t/v5_on_w13s.json 15c8e1131339.
+  - Replay on epyc7, rt b8269fd636af (one sha for all three runs), OT_COMPOSE_DROP_LIST bf9e0ac0d904, 27 types:
+  - row: 10/10 PASS (summary 1acf9075b2a4); PRE 0 findings / 356 advisories; bind48 PASS; cohort PASS; LATCHECK 334/334; native_release QUALIFIED; G0 0 errors / 249 warnings; LEG405 PASS; lean PASS.
+  - control (W13s): 10/10 PASS (218e628de33b); 357 advisories; 245 G0 warnings.
+  - merge3 = W13s + v5 + V3Ce f6cc0d7f0cfc + SEAMNSTRIP 00943359d444, plan 322fc8fe147e (JSON-equal to HEAD-FORM W13t trial b53c0f83a758): 10/10 PASS (455adc5c1712), 0 compose conflicts.
+  - Evidence: /srv/opentallas-scratch2/claude/HEAD-TAPMODEL-R3/form/gate_{row27dl_ctln_v5,ctl27dl_w13s,m3dl_ctln_v3ce_seam}_b826/.
+  - clk_t13 load: the bind/tap report (TAP-LIMIT) reads load 0 on new plan taps, so it says nothing about placed loads (known review issue 9). Placed load comes from tap_cohort_assign.as_built on the placed W12f ctl_n sinks (3_5_place_dp 8a38ccdc4dd2, 8,052 sinks):
+  - W13s taps: clk_t13 = 2,546, the measured number exactly.
+  - v5: clk_t13 = 10, max tap 1,053 (clk_t16), all taps at or under 1,500.
+  - Watch: min load 2 (clk_t7); max box 561.8 um.
+  - Private place+CTS probe of hd_ctl_n on this row (epyc7, unit runitem-hd_ctl_n) is running, for as-built OT_TAP_SPAN, setup/hold and per-tap loads. It does not block W13t.
