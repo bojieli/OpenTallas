@@ -527,3 +527,11 @@
   Watch: the CTS and GRT numbers on the root-to-reset-flop leg and on the mid-height feedthrough register halves (p90 329.6 / max 336 um, each under 405).
   The Codex ISSUES record stays on file. HEAD-REVIEWNOW-R2 writes this ruling into the review record and resumes the kit with run-item --resume-reviewed.
 - 2026-11-29 07:39 PST DONE [HEAD-INT-R3] ot-push-main otpush-civil-redfish-3832911 on civil-redfish: rc=0 after 55 s, ended 15:39:18, log none, cmd: ot-push-main 
+- 2026-11-29 07:42 PST 2026-11-29 07:42 PST HEAD-INT-R3 RESULT FABLE-RC-HEAD 7: OT_HOLD_AFTER_TT now defaults ON on main bb06ce197acc (HEAD-HOLDFLIP-R1, hub 2dae8ed7548d). Fable round 2: PUSH. DEFAULT-FLIP records HOLDFLIP-1129 (ab/ and flips/); the probe FAILs without them and PASSes with them.
+  Real bug fixed before the push: hold_after_tt.sh read tee's exit status, so a RESTORE verdict kept the re-repaired database. The verdict now comes from the keep script; the restore also covers the route.guide and 5_1_grt sidecars, and a TERM/INT/HUP restores.
+  The DEFAULT-FLIP probe is extended so that a knob going from no default to a default counts as a flip.
+  Open, report-only:
+  - a SIGKILL during the step (docker stop) leaves the db un-restored (fix: a marker file plus restore at run_kit start);
+  - a failed restore does not stop the kit;
+  - the evidence is 1 die, to GRT only. COORD decides whether that is enough.
+  -> SHARED-CODE: on the DEFAULT-FLIP gate, rt/current promotion also fails on OT_LAYOUT_RENDER_TOTAL_S 1000->10800 (render hook 1465856889, no flip record, not a HEAD change). That may block the rt advance HEAD needs (84a27821acdc, 9b61efd5cb7, bb06ce197acc). The render-hook owner needs to add a flips/ record.
