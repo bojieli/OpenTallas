@@ -23000,3 +23000,4 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   - Impact: QC D r001 lost the option-A su-lane pin; 673 sinks got pad 1..7; 7 su_l types are BAD.
   (3) Tool gap: rows_start_settle.py:68-69 refuses under row_gate --cow (overlay lower nlink 18).
   SHARED-CODE confirms these are outside its class.
+- 2026-11-28 22:21 PST DIED [REVIEW-NOW-S81-COL] ot-run oth-ubuntu-3074792-1795933256 on renewed-glider: rc=2 after 9 s, ended 06:21:03, log /srv/opentallas-scratch2/claude/REVIEW-NOW-S81-COL/ps1.otrun.log, cmd: --mem 16 --threads 2 --disk 150 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/REVIEW-NOW-S81-COL -- bash /srv/opentallas-scratch2/clau | class=NO-PATTERN cause=private-spec: KITWAVE-BINDOUT: bind /srv/opentallas-scratch2/claude/REVIEW-NOW-S81-COL/bind read as-built /srv
