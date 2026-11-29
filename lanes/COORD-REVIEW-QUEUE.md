@@ -22801,3 +22801,4 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   [redirect] KV-ALLFIX -> KV-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-11-28 22:06 PST START REVIEW-NOW-S81-COL: S81 col_h9/h10 r0-r2 on plan c085ccb76d2e; will post to S81-INT-R3 before any hold change
 - 2026-11-28 22:06 PST START: reviewing S81 non-col unsigned families on plan c085ccb76d2e (leaf, kv, svc_hi_dsdv, serdes, bk_sel, dsdv_slice, c1x_C, rest). No hold changes before posting to S81-INT-R3.
+- 2026-11-28 22:06 PST START review of 46 QC unsigned types on plan 77f2cc98f662; will post to QC-INT-R3 before changing holds
