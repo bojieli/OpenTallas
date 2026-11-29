@@ -38,6 +38,13 @@ What a fork is:
     use requires --bind-refsha from relocate_bind.py refsha on the source. Generated bound RTL and reset records are copied verbatim.
 A failed fork leaves DST.forking-<pid> (printed); delete it with ot-delete.  Exit: 0 ok, 2 usage, 3 refused (event link / bad DST),
 4 check failed, 5 no room.  Stdlib only.
+  * DEST-HOST SERIAL + DISK GUARD (P-FORK-SERIAL 11-28, epyc8: 6 concurrent forks from 5 rt shas at 95 % disk): on top of the copy slots, ONE
+    fork runs per destination host across all lanes (flock destfork.lock in the copy lock dir; a waiter prints its queue position and waits
+    up to $OT_TREE_FORK_WAIT_S, default 3600, then exits 6 "TREE-FORK NOT-RUN ... retry").  Before a copy or fetch the free space of the
+    destination disk minus the tree size (0 for a reflink fork) must stay >= max($OT_TREE_FORK_GUARD_GB default 150, $OT_TREE_FORK_GUARD_PCT
+    default 10 percent of the disk), else NOT-RUN exit 5 (retry after ot-delete of old trees).
+  * SHARED BASE (same file): a local fork whose SRC is a read-only, unedited manifest tree on another disk is taken from a same-manifest tree
+    already on DST's disk (trees.jsonl index) by reflink, no second copy ($OT_TREE_FORK_SHARE_BASE=0 off).  Never hardlinks: nlink 1 stays.
 """
 import argparse
 import concurrent.futures as CF
@@ -182,6 +189,118 @@ def src_identity(src):
 
 class Busy(Exception):
     code = 6
+
+
+def disk_info(path):
+    """-> (free_bytes, total_bytes) of the filesystem holding PATH (tests inject another function)"""
+    s = os.statvfs(path)
+    return s.f_bavail * s.f_frsize, s.f_blocks * s.f_frsize
+
+
+def guard_floor_gb(total_bytes):
+    try:
+        gb = float(os.environ.get("OT_TREE_FORK_GUARD_GB", "150"))
+        pct = float(os.environ.get("OT_TREE_FORK_GUARD_PCT", "10"))
+    except ValueError:
+        gb, pct = 150.0, 10.0
+    return max(gb, total_bytes / 2**30 * pct / 100)
+
+
+def disk_guard(path, need_bytes=0):
+    """P-FORK-SERIAL (a): refuse when free space on PATH's disk minus need_bytes would drop below max(150 GB, 10 % of the disk)"""
+    free, total = disk_info(path)
+    floor = guard_floor_gb(total)
+    left = (free - need_bytes) / 2**30
+    if left < floor:
+        raise NoRoom(f"TREE-FORK NOT-RUN on {socket.gethostname()}: {path} has {free / 2**30:.1f} GB free of "
+                     f"{total / 2**30:.0f}; a {need_bytes / 2**30:.1f} GB tree would leave {left:.1f} GB, below the guard {floor:.1f} GB "
+                     f"(max(OT_TREE_FORK_GUARD_GB, OT_TREE_FORK_GUARD_PCT of the disk)).  Retry after ot-delete of old trees frees space")
+
+
+class DestForkLock:
+    """P-FORK-SERIAL (b): one fork at a time per destination host (this host), all lanes and rt shas: flock destfork.lock in the copy lock dir.
+    Waiters write queue tickets destfork-q/<ns>-<pid> and print their position; wait is bounded by $OT_TREE_FORK_WAIT_S (default 3600)."""
+    def __init__(self, lock_dir=None, wait_s=None, poll_s=5, out=print):
+        self.dir = lock_dir or COPY_LOCK_DIR
+        try:
+            self.wait_s = float(os.environ.get("OT_TREE_FORK_WAIT_S", "3600")) if wait_s is None else wait_s
+        except ValueError:
+            self.wait_s = 3600.0
+        self.poll_s, self.out, self.fd, self.ticket = poll_s, out, None, None
+
+    def _queue(self):
+        qd = os.path.join(self.dir, "destfork-q")
+        names = []
+        for n in sorted(os.listdir(qd)) if os.path.isdir(qd) else []:
+            try:
+                os.kill(int(n.rsplit("-", 1)[1]), 0)
+            except (ValueError, IndexError, ProcessLookupError):
+                try:
+                    os.unlink(os.path.join(qd, n))      # a dead waiter's ticket
+                except OSError:
+                    pass
+                continue
+            except PermissionError:
+                pass
+            names.append(n)
+        return names
+
+    def __enter__(self):
+        os.makedirs(self.dir, exist_ok=True)
+        try:
+            os.chmod(self.dir, 0o1777)
+        except OSError:
+            pass
+        fd = os.open(os.path.join(self.dir, "destfork.lock"), os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o666)
+        t0, last = time.time(), None
+        try:
+            while True:
+                try:
+                    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    self.fd = fd
+                    self._drop_ticket()
+                    return self
+                except OSError:
+                    pass
+                if time.time() - t0 > self.wait_s:
+                    raise Busy(f"TREE-FORK NOT-RUN on {socket.gethostname()}: another fork held the destination host for {self.wait_s:.0f} s "
+                               f"(one fork per host; OT_TREE_FORK_WAIT_S); retry later")
+                if self.ticket is None:
+                    qd = os.path.join(self.dir, "destfork-q")
+                    os.makedirs(qd, exist_ok=True)
+                    try:
+                        os.chmod(qd, 0o1777)
+                    except OSError:
+                        pass
+                    self.ticket = os.path.join(qd, f"{time.time_ns()}-{os.getpid()}")
+                    open(self.ticket, "w").close()
+                names = self._queue()
+                mine = os.path.basename(self.ticket)
+                pos = names.index(mine) + 1 if mine in names else 1
+                if pos != last:
+                    self.out(f"TREE-FORK QUEUE position {pos} of {len(names)} waiting for {socket.gethostname()}: one fork per destination host, "
+                             f"waits up to {self.wait_s:.0f} s")
+                    last = pos
+                time.sleep(self.poll_s)
+        except BaseException:
+            os.close(fd)
+            self._drop_ticket()
+            raise
+
+    def _drop_ticket(self):
+        if self.ticket:
+            try:
+                os.unlink(self.ticket)
+            except OSError:
+                pass
+            self.ticket = None
+
+    def __exit__(self, *exc):
+        if self.fd is not None:
+            os.close(self.fd)
+            self.fd = None
+        self._drop_ticket()
+        return False
 
 
 def host_slots(lock_dir=None):
@@ -615,6 +734,7 @@ def fork_remote(src_host, src, dst, jobs=0, materialize=False, dry=False, out=pr
                 else:
                     tmp = f"{local}.fetch-{os.getpid()}"
                     os.makedirs(os.path.dirname(local), exist_ok=True)
+                    disk_guard(os.path.dirname(local), 0)           # P-FORK-SERIAL (a): tree size unknown before the fetch; the floor must hold
                     hold = find_holder(h, skip=(src_host,))             # a host that already holds this manifest tree: fetch from it first
                     fsrc = (hold[0], hold[1]) if hold else (src_host, src)
                     if hold:
@@ -820,6 +940,30 @@ def verify(dst, src=""):
     return errs
 
 
+def dev_of(p):
+    return os.stat(p).st_dev
+
+
+def shared_base(src, tmp):
+    """P-FORK-SERIAL (c): a verified same-manifest read-only tree (trees.jsonl index) on the same disk as TMP, for a SRC that is itself a read-only,
+    unedited manifest tree on another disk; '' otherwise.  An edited fork (.fork.json, writable files) carries its parent's hash: never substituted."""
+    if os.environ.get("OT_TREE_FORK_SHARE_BASE", "1") == "0":
+        return ""
+    try:
+        h = open(os.path.join(src, HASHFILE)).read().strip()
+    except OSError:
+        return ""
+    if len(h) != 64 or os.path.exists(os.path.join(src, FORK_JSON)) or same_manifest(src, h):
+        return ""
+    base = same_tree(h)
+    try:
+        if not base or os.path.realpath(base) == os.path.realpath(src) or dev_of(base) != dev_of(tmp) or dev_of(src) == dev_of(tmp):
+            return ""
+    except OSError:
+        return ""
+    return base
+
+
 def free_gb(path):
     s = os.statvfs(path)
     return s.f_bavail * s.f_frsize / 2**30
@@ -869,11 +1013,24 @@ def fork(src, dst, jobs=0, materialize=False, dry=False, out=print, remote_src="
     tmp = f"{dst}.forking-{os.getpid()}"
     os.mkdir(tmp, 0o755)
     use_reflink = bool(P["files"]) and reflink_ok(P["files"][0][0], tmp)
+    if P["files"] and not use_reflink:                              # P-FORK-SERIAL (c): a same-manifest tree on DST's disk is a free reflink base
+        base = shared_base(src, tmp)
+        if base:
+            P2 = plan(base, dst, materialize)
+            if not P2["refused"] and P2["files"] and reflink_ok(P2["files"][0][0], tmp):
+                out(f"TREE-FORK BASE {base} (same manifest as {src}) is on the destination disk: reflink fork from it, no second copy")
+                src, P, use_reflink = base, P2, True
+                n, gb = len(P["files"]), P["bytes"] / 2**30
     floor = float(os.environ.get("OT_TREE_FORK_FLOOR_GB", "50"))
     have = free_gb(tmp)
     if not use_reflink and have < gb + floor:
         os.rmdir(tmp)
         raise NoRoom(f"plain copy of {gb:.1f} GB needs {gb + floor:.1f} GB free on {os.path.dirname(dst)} (floor {floor:g}), have {have:.1f}")
+    try:
+        disk_guard(tmp, 0 if use_reflink else P["bytes"])         # P-FORK-SERIAL (a)
+    except NoRoom:
+        os.rmdir(tmp)
+        raise
     for rel, mode in P["dirs"]:
         if rel:
             os.makedirs(os.path.join(tmp, rel), exist_ok=True)
@@ -1002,12 +1159,19 @@ def main(argv=None):
             if fetch_remote and not a.bind_refsha:
                 raise Refused("--bind-tree with --src-host requires --bind-refsha from the source")
             bind = {"bind_args": (*a.bind_tree, os.path.abspath(a.dst), a.bind_refsha)}
-        if fetch_remote:
-            fork_remote(a.src_host, a.src, a.dst, a.jobs, a.materialize, a.dry, no_manifest=a.no_manifest or bool(bind), **bind)
-        else:
-            fork(a.src, a.dst, a.jobs, a.materialize, a.dry, **bind)
+        dl = None if a.dry else DestForkLock()                       # P-FORK-SERIAL (b): one fork per destination host
+        if dl:
+            dl.__enter__()
+        try:
+            if fetch_remote:
+                fork_remote(a.src_host, a.src, a.dst, a.jobs, a.materialize, a.dry, no_manifest=a.no_manifest or bool(bind), **bind)
+            else:
+                fork(a.src, a.dst, a.jobs, a.materialize, a.dry, **bind)
+        finally:
+            if dl:
+                dl.__exit__()
     except (Refused, NoRoom, Busy) as e:
-        print(f"TREE-FORK REFUSED: {e}", file=sys.stderr)
+        print(str(e) if str(e).startswith("TREE-FORK NOT-RUN") else f"TREE-FORK REFUSED: {e}", file=sys.stderr)
         return e.code
     except SystemExit as e:
         print(str(e), file=sys.stderr)

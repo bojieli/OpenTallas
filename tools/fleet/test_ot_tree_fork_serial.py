@@ -1,0 +1,130 @@
+"""P-FORK-SERIAL (COORD 11-28 22:50): per-destination-host disk guard, one fork per destination host (bounded queue), shared same-manifest base."""
+import json
+import os
+import threading
+import time
+from importlib.machinery import SourceFileLoader
+from pathlib import Path
+
+import pytest
+
+HERE = Path(__file__).resolve().parent
+TF = SourceFileLoader("ot_tree_fork_serial", str(HERE / "ot-tree-fork")).load_module()
+GB = 2**30
+
+
+def mk(p, text="x"):
+    p = Path(p)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(text)
+    return p
+
+
+@pytest.fixture(autouse=True)
+def _iso(tmp_path, monkeypatch):
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+    monkeypatch.setattr(TF, "LOG", str(tmp_path / "home/.local/state/ot-tree-fork/forks.jsonl"))
+    monkeypatch.setattr(TF, "COPY_LOCK_DIR", str(tmp_path / "locks"))
+    monkeypatch.setenv("OT_TREE_FORK_FLOOR_GB", "0")
+    monkeypatch.setenv("OT_TREE_FORK_GUARD_GB", "150")
+    monkeypatch.setenv("OT_TREE_FORK_GUARD_PCT", "10")
+    monkeypatch.delenv("OT_EVENT_TREE_ROOTS", raising=False)
+
+
+def test_guard_refuses_when_free_minus_tree_below_floor(tmp_path, monkeypatch):
+    src = tmp_path / "s"
+    mk(src / "a.txt", "hello")
+    monkeypatch.setattr(TF, "disk_info", lambda p: (160 * GB, 1000 * GB))        # floor = max(150, 100) = 150; free 160, tree 0 -> ok
+    TF.fork(str(src), str(tmp_path / "ok"), out=lambda *_: None)
+    monkeypatch.setattr(TF, "disk_info", lambda p: (149 * GB, 1000 * GB))
+    with pytest.raises(TF.NoRoom) as e:
+        TF.fork(str(src), str(tmp_path / "bad"), out=lambda *_: None)
+    assert "NOT-RUN" in str(e.value) and "Retry" in str(e.value)
+    assert not (tmp_path / "bad").exists() and not list(tmp_path.glob("bad.forking-*"))
+
+
+def test_guard_pct_of_disk_wins_and_main_exit_code(tmp_path, monkeypatch, capsys):
+    src = tmp_path / "s"
+    mk(src / "a.txt", "hello")
+    monkeypatch.setattr(TF, "disk_info", lambda p: (300 * GB, 4000 * GB))        # 10 % of 4 TB = 400 GB > free
+    assert TF.main([str(src), str(tmp_path / "d")]) == 5
+    assert "TREE-FORK NOT-RUN" in capsys.readouterr().err and not (tmp_path / "d").exists()
+    monkeypatch.setattr(TF, "disk_info", lambda p: (500 * GB, 4000 * GB))
+    assert TF.main([str(src), str(tmp_path / "d")]) == 0
+
+
+def test_tree_size_counts_for_a_plain_copy(tmp_path, monkeypatch):
+    src = tmp_path / "s"
+    f = mk(src / "big.bin", "x")
+    monkeypatch.setattr(TF, "reflink_ok", lambda *a: False)
+    monkeypatch.setattr(TF, "plan", lambda *a, **k: {"files": [(str(f), "big.bin", 0o644, 1)], "dirs": [("", 0o755)], "links": [], "external": [],
+                                                    "materialized": [], "specials": [], "refused": [], "bytes": 20 * GB})
+    monkeypatch.setattr(TF, "disk_info", lambda p: (165 * GB, 1000 * GB))        # 165 - 20 = 145 < 150
+    with pytest.raises(TF.NoRoom):
+        TF.fork(str(src), str(tmp_path / "bad"), out=lambda *_: None)
+
+
+def test_two_forks_serialise_second_waits_and_prints_position(tmp_path, monkeypatch):
+    msgs, order = [], []
+    first = TF.DestForkLock(out=msgs.append, poll_s=0.05)
+    first.__enter__()
+    done = threading.Event()
+
+    def second():
+        with TF.DestForkLock(out=msgs.append, poll_s=0.05):
+            order.append("second-in")
+        done.set()
+
+    t = threading.Thread(target=second)
+    t.start()
+    time.sleep(0.4)
+    assert order == [] and not done.is_set()                   # waits while the first holds the host
+    assert any("QUEUE position 1 of 1" in m for m in msgs)
+    order.append("first-out")
+    first.__exit__()
+    t.join(5)
+    assert order == ["first-out", "second-in"]
+    assert not list((tmp_path / "locks" / "destfork-q").glob("*"))      # tickets removed
+
+
+def test_wait_is_bounded_and_not_run(tmp_path):
+    first = TF.DestForkLock(out=lambda *_: None)
+    first.__enter__()
+    try:
+        with pytest.raises(TF.Busy) as e:
+            TF.DestForkLock(wait_s=0.3, poll_s=0.05, out=lambda *_: None).__enter__()
+        assert "NOT-RUN" in str(e.value) and e.value.code == 6
+    finally:
+        first.__exit__()
+
+
+def test_single_fork_default_unchanged(tmp_path, monkeypatch):
+    src = tmp_path / "s"
+    mk(src / "a.txt", "hello")
+    monkeypatch.setattr(TF, "disk_info", lambda p: (900 * GB, 1000 * GB))
+    assert TF.host_slots() == 2 and TF.max_jobs() == 2
+    assert TF.main([str(src), str(tmp_path / "d")]) == 0
+    assert (tmp_path / "d/a.txt").read_text() == "hello"
+
+
+def test_shared_base_on_destination_disk(tmp_path, monkeypatch):
+    h = "e" * 64
+    src = tmp_path / "src"
+    base = tmp_path / "base"
+    for r in (src, base):
+        mk(r / "a.py", "A=1\n")
+        mk(r / TF.MANIFEST, json.dumps({"manifest_hash": h, "files": {}}))
+        mk(r / TF.HASHFILE, h + "\n")
+    monkeypatch.setattr(TF, "same_manifest", lambda p, hh, full=False: "")
+    monkeypatch.setattr(TF, "same_tree", lambda hh, index=None: str(base))
+    tmp = tmp_path / "dst.forking-1"
+    tmp.mkdir()
+    # same disk everywhere in tmp_path: src already on the destination disk -> no shared base needed
+    assert TF.shared_base(str(src), str(tmp)) == ""
+    monkeypatch.setattr(TF, "dev_of", lambda p: 11 if os.path.realpath(p) == os.path.realpath(src) else 22)
+    assert TF.shared_base(str(src), str(tmp)) == str(base)       # src elsewhere, base on the destination disk
+    mk(src / TF.FORK_JSON, "{}")                                  # an edited/forked tree is never substituted
+    assert TF.shared_base(str(src), str(tmp)) == ""
+    monkeypatch.setenv("OT_TREE_FORK_SHARE_BASE", "0")
+    (src / TF.FORK_JSON).unlink()
+    assert TF.shared_base(str(src), str(tmp)) == ""
