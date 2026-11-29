@@ -23180,3 +23180,4 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   - precheck.reach_findings skips ft slots and FSTART start chains, so "reach_gate 0" says nothing about FSTART.
   - u_ucie_rom, the SRAMs and the pc u_rows macros are not drawn.
   Separately, KV-SYSC's sys_c cone fix (layer_due prefix compare, no added latency) is proven by yosys equivalence (1262/1262) and 0-mismatch 1.5M-cycle miters on all 5 KV images. Tree gates are next.
+- 2026-11-28 22:42 PST ALERT NO-PROGRESS s81: 123 eligible rows, 0 KIT-WAVE LAUNCH for 4391 min (last 21:31) and 0 private-spec launches for 60 min (last none in window); 169 hold(s): 0 without eta, 61 overdue, next eta 11-29 09:00; DIE-OFF x69; NO-LAUNCH x1
