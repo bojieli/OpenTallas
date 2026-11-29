@@ -118,6 +118,8 @@ def findings(raw, plan_path=None, cache=None, types=None, max_lines=MAX_LINES, b
 
 
 def _findings(raw, plan_path, cache, types, max_lines, budget_ps):
+    if cache is None:     # KV-TAPS 11-29: default feed (plan_advisory passes none): $OT_XTAP_PAIRS, else <plan dir>/xtap_pairs.json
+        cache = os.environ.get("OT_XTAP_PAIRS") or (os.path.join(os.path.dirname(os.path.abspath(plan_path)), "xtap_pairs.json") if plan_path else None)
     pairs = (load_cache(cache) or {}).get("xtap_pairs") or {}
     rows, skipped = [], {}
     for tn in sorted(types or raw["partition_types"]):
@@ -138,7 +140,11 @@ def _findings(raw, plan_path, cache, types, max_lines, budget_ps):
                    f"{budget_ps:.0f} ps ({r['cross']:,} cross-tap); worst {a} vs {b} {e:.1f} ps; top {top}{miss} "
                    f"-> seat launch and capture on one tap (tap_group / place_region); report-only")
     nbad = sum(1 for r in rows if r["over"])
-    out.append(f"WARN {CHECK} summary: {len(rows)} types judged, {nbad} with cross-tap pairs over {budget_ps:.0f} ps, {len(skipped)} not judged; report-only")
+    if not rows:     # KV-TAPS 11-29: "0 types judged" read like a pass on core8n; no pair census = NOT JUDGED (names the cause)
+        why = "no cache[\"xtap_pairs\"] pair census (adv_xtap_pair.py build-pairs from a placed netlist)" if not pairs else "no census type matches a plan type"
+        out.append(f"WARN {CHECK} NOT JUDGED: 0 types judged ({why}); {len(skipped)} not judged; this is NOT a pass")
+    else:
+        out.append(f"WARN {CHECK} summary: {len(rows)} types judged, {nbad} with cross-tap pairs over {budget_ps:.0f} ps, {len(skipped)} not judged; report-only")
     return out, rows, skipped
 
 

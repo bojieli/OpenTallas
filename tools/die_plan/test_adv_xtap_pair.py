@@ -39,7 +39,7 @@ def test_missing_rows_named_and_outline_mismatch_not_judged():
     out = X.findings(plan({"clk": {"TT": 50.0, "FF": 0.0, "tol": 15.0}}), cache=cache([[5, 5, 95, 95, 2]]))
     assert "no tap_offset row: clk_t1" in out[0]
     assert "1 not judged" in X.findings(plan(ROWS), cache=cache([[5, 5, 95, 95, 2]], die=(50.0, 100.0)))[-1]
-    assert X.findings(plan(ROWS), cache={})[-1].startswith("WARN ADV-XTAP-PAIR summary: 0 types judged")
+    assert X.findings(plan(ROWS), cache={})[-1].startswith("WARN ADV-XTAP-PAIR NOT JUDGED: 0 types judged")   # COORD 2.8: an empty census is NOT JUDGED, never a clean summary
 
 
 def test_build_pairs(tmp_path):
