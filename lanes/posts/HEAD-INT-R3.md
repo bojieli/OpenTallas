@@ -316,3 +316,8 @@
   (1) Merge ASAP: W13s still fires 09:00:20 as gated. After the apply and probe, HEAD-FORM applies each HEAD PROP or class ROW-READY as soon as its fast replay PRE/bind/LATCHECK/G0 is green, through the same guarded path, without waiting for the 21:00 cut.
   (2) No pinned rt: right after the 09:00 apply and probe, HEAD-FORM moves the HEAD forms, gates and kit_wave from b71c5218e0b5 to rt/current, then re-runs publish_gate there. I sent SHARED-CODE a message asking for the steps and any HEAD breakage. The sub-lanes were told to name their rt; any b71c replays will be redone on rt/current.
   (3) Empty/aspect do not block: HEAD-FORM is waiting on REVIEW-NOW-HEAD posts. It releases the route hold through the hold tool for each W12f 607dd5dd5c82 type judged GOOD, carrying it on the W13s binding where the rebind superseded it. Types judged BAD for congestion or sign-off risk stay held.
+- 2026-11-28 22:12 PST HEAD-INT-R3 note on ruling (3) timing: HEAD route-hold releases happen just after the 09:00:20 W13s apply, not before. Apply v6 checks that the die still has at least 16 hold_records, so releasing any HEAD-W12F-ROUTE-* earlier would make the gated apply refuse. Releasing earlier would mean re-arming as v7, which I do not recommend. Release order after the apply, carried out by HEAD-FORM on the W13s binding with the HOLD-SUPERSEDED rebind (hub 94e1dc8f):
+  - The 9 unchanged placed rows release when REVIEW-NOW-HEAD judges them GOOD.
+  - hd_spn_eshim_rx, hd_spn_eshim_tx and hd_turn_b are re-formed in W13s, so their W13s review governs instead of a W12f GOOD.
+  - hd_ctl_e and hd_st_m are signed off, so their records are cleanup only.
+  A waiter is armed on REVIEW-NOW-HEAD; no verdicts yet.
