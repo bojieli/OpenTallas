@@ -3268,7 +3268,7 @@ def cmd_legalize(a):
                             types_with_cycles_added=sorted(r["type"] for r in rows if r.get("applied")
                                                            and (r.get("cycles_added") or {}).get("total"))), rows=rows)
     if a.event:
-        Path(a.event).write_text(json.dumps(rec, indent=1) + "\n")
+        Path(a.event).write_text(json.dumps(rec, indent=1, default=lambda o: o.item() if hasattr(o, "item") else str(o)) + "\n")
     hdr = ["type", "applied", "W0", "H0", "W1", "H1", "growth_area_pct", "moved", "viol_before", "viol_after",
            "rs_p99_before", "rs_p99_after", "reason"]
     lines = ["\t".join(hdr)]
