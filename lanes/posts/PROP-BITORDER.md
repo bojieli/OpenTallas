@@ -1,1 +1,2 @@
 - 2026-11-28 22:00 PST PROP-C-STATION-BIT-SCRAMBLE START: census of 4 dies, first actions
+- 2026-11-28 22:05 PST DIED [PROP-BITORDER] ot-run otrun-key-cardinal-3976055 on key-cardinal: rc=78 after 88 s, ended 22:05:53, log /srv/opentallas-scratch2/claude/PROP-BITORDER/gate1.log, cmd: --die --mem 96 --dir /srv/opentallas-scratch2/claude/s81-allfix-int/compose/c10b_r7_lpad_1125/r11_pineol_die_bind_1125/cut2100/source_c10b_r | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/PROP-BITORDER/ledger
