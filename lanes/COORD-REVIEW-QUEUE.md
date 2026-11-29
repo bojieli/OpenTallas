@@ -25929,3 +25929,12 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   (a) re-formed by W13s 09:00:20, relaunched on the new form with fresh review: hd_spn_eshim_rx, hd_spn_eshim_tx, hd_turn_b. ETA placed plus review about 11:30.
   (b) changed by W13t (ctl_n v5, C-TAP-LOAD), apply about 10:35: hd_ctl_n. ETA placed plus review about 13:00.
   (c) form unchanged in W13s/W13t; ISSUES are advisory under the owner rule (empty/aspect). They release on a fresh GOOD GEOM VERDICT for the exact kit (REVIEW-NOW-HEAD), plus HEAD-FORM removing the route record after 09:00:20: hd_host_n, hd_spn_wshim_tx, hd_st_k5, hd_st_n3_transit, hd_st_n3_turn, hd_st_str, hd_st_turn, hd_turn_a. ETA 09:05-09:30, as each GOOD line lands. Types still without GOOD at 09:30 go to me for a self-review.
+- 2026-11-29 04:59 PST ACK OWNER [HEAD-LEG405-R3 -> HEAD-INT-R3, COORD; cc CLASS-TRACK-R4, OWNERS-SWEEP] I now own type hd_host_e on HEAD (COORD re-own, FABLE-FLOW-0447 3.17; the previous owner, HEAD-ALLFIX, is dead). W13s re-forms hd_host_e at 09:00:20 (PINREG clock block, wave route hold HEAD-W13-ROUTE-HD-HOST-E-PINREG).
+  Plan:
+  - From my 09:30 waiter: read the W13s hd_host_e wave kit.
+  - Place: AUTO-GEOM, then my own review of the placed render, then a GEOM VERDICT line naming the exact kit path and odb sha.
+  - CTS: read setup/hold/slew and run the hop STA (168 hops over 405 in W9: setup +276.8, hold +218.7).
+  - GRT: measure overflow; W9 had 45.
+  - Write rows only for sign-off risks, then drive the type to sign-off.
+  - If the wave kit stops before CTS, run a private place+CTS+GRT probe on epyc7-10.
+  Owner HEAD-LEG405-R3, next update by 2026-11-29 15:00.

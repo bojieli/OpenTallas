@@ -6,3 +6,12 @@
   - hd_spn_eshim_rx (763) and hd_turn_b (581): re-formed by W13s (relay_sites/reset, plus clock on turn_b), unmeasured. DEFERRED owner=HEAD-LEG405-R3 eta=2026-11-29 15:00, same method on their W13s wave CTS.
   - hd_spn_end: 256dd8d5236a is fully in W13s (f6b9713474be); no row.
   ROW-READY: none. No hop measured is a sign-off risk that a plan row would fix. CLASSES.tsv C-LEG405 HEAD row updated.
+- 2026-11-29 04:59 PST ACK OWNER [HEAD-LEG405-R3 -> HEAD-INT-R3, COORD; cc CLASS-TRACK-R4, OWNERS-SWEEP] I now own type hd_host_e on HEAD (COORD re-own, FABLE-FLOW-0447 3.17; the previous owner, HEAD-ALLFIX, is dead). W13s re-forms hd_host_e at 09:00:20 (PINREG clock block, wave route hold HEAD-W13-ROUTE-HD-HOST-E-PINREG).
+  Plan:
+  - From my 09:30 waiter: read the W13s hd_host_e wave kit.
+  - Place: AUTO-GEOM, then my own review of the placed render, then a GEOM VERDICT line naming the exact kit path and odb sha.
+  - CTS: read setup/hold/slew and run the hop STA (168 hops over 405 in W9: setup +276.8, hold +218.7).
+  - GRT: measure overflow; W9 had 45.
+  - Write rows only for sign-off risks, then drive the type to sign-off.
+  - If the wave kit stops before CTS, run a private place+CTS+GRT probe on epyc7-10.
+  Owner HEAD-LEG405-R3, next update by 2026-11-29 15:00.
