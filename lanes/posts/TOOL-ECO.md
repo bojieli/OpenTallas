@@ -133,3 +133,4 @@
   Runtime: DRT dominates. 15-300 changed nets finish in about 1 h; 2.5-6k nets take 2-3 h at 8 threads.
 - 2026-11-29 06:41 PST DIED [TOOL-ECO] ot-run oth-ubuntu-3031201-1795960359 on renewed-glider: rc=1 after 2949 s, ended 14:41:46, log none, cmd: --mem 64 --threads 8 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/TOOL-ECO/pilots/kv3_sys_SD_v1_rcx3 -- env OT_ECO2_DIE_PLAN=/srv/ope | class=NO-LOG cause=rc 1 after 2949 s: no log at none (the job named no log; stdout/stderr were not files)
 - 2026-11-29 06:44 PST DONE [TOOL-ECO] ot-push-main otpush-renewed-glider-315204 on renewed-glider: rc=0 after 19 s, ended 14:44:07, log none, cmd: ot-push-main --test-timeout 5400
+- 2026-11-29 06:58 PST DONE [TOOL-ECO] ot-run oth-ubuntu-244753-1795957986 on key-cardinal: rc=0 after 6305 s, ended 06:58:09 env=wave+0, log none, cmd: --mem 64 --threads 8 --hosts intel1 --dir /srv/opentallas-scratch2/claude/TOOL-ECO/pilots/slw_hc2_cl6bcaba89_c -- env OT_ECO2_DIE_PLAN=/srv/
