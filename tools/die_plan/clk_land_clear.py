@@ -61,16 +61,16 @@ def _inside(g, b):
     return b[0] < g[0] < b[2] and b[1] < g[1] < b[3]
 
 
-def _legal(c, boxes, outline, occupied, margin_out):
+def _legal(c, boxes, outline, occupied, margin_out, sep=SEP_UM):
     w, h = outline
     if not (margin_out <= c[0] <= w - margin_out and margin_out <= c[1] <= h - margin_out):
         return False
     if any(_inside(c, b) for b in boxes):
         return False
-    return not any(abs(c[0] - o[0]) < SEP_UM and abs(c[1] - o[1]) < SEP_UM for o in occupied)
+    return not any(abs(c[0] - o[0]) < sep and abs(c[1] - o[1]) < sep for o in occupied)
 
 
-def clear_point(p, boxes, outline, occupied=(), max_move=MAX_MOVE_UM, margin_out=0.5):
+def clear_point(p, boxes, outline, occupied=(), max_move=MAX_MOVE_UM, margin_out=0.5, sep=SEP_UM):
     """nearest legal point (axis-aligned exit of a containing box, then slides along the edge) or None.  boxes: grown rects"""
     x, y = p
     cands = []
@@ -96,7 +96,7 @@ def clear_point(p, boxes, outline, occupied=(), max_move=MAX_MOVE_UM, margin_out
     best = None
     for c in cands:
         d = abs(c[0] - x) + abs(c[1] - y)
-        if d > max_move + EPS or not _legal(c, boxes, outline, occupied, margin_out):
+        if d > max_move + EPS or not _legal(c, boxes, outline, occupied, margin_out, sep):
             continue
         k = (round(d, 6), c)
         if best is None or k < best:
@@ -113,13 +113,18 @@ def _tap_ledger(tn, t, top, roots, o, led):
     obsm = [m for m in ms if m[6]]
     if not obsm:
         return
-    boxes = _grown_all(obsm, o["clear"])
+    # PROP-CLKLAND: a moved tap must meet the bind's explicit-tap rule (taps.explicit_tap_sites): >= tap_clear from the outline,
+    # from every placement box (all macros) and keepout, and a >= tap_clear box from every other tap
+    import schema
+    tclr = max(float(schema.type_tap_clear(t)), o["clear"])
+    boxes = _grown_all(ms, tclr)
+    boxes += [(a - tclr, b - tclr, c + tclr, d + tclr) for a, b, c, d in (t.get("clock") or {}).get("keepouts_um", [])]
     occ = [g for c, _l, g, _s in A.landings(t) if c == "tap"]
     for cls, lab, g, setter in A.landings(t):
         if cls != "tap" or A.hit("tap", g, ms, lab) is None:
             continue
         occ.remove(g)
-        n = clear_point(g, boxes, t["outline_um"], occ, o["max_move"])
+        n = clear_point(g, boxes, t["outline_um"], occ, o["max_move"], tclr, tclr)
         macro = A.hit("tap", g, ms, lab)[0]
         if n is None:
             occ.append(g)

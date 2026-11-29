@@ -184,5 +184,22 @@ class TreeRoot(unittest.TestCase):
             A.classify = orig
         self.assertEqual(seen["roots"], [self.tree])
 
+class TapSpacing(unittest.TestCase):
+    def test_moved_taps_keep_tap_clear_box_spacing(self):
+        # PROP-CLKLAND: a moved tap meets the bind explicit-tap rule: >= tap_clear (8.64) from the outline, macros and other taps
+        raw = plan(tap=(100.0, 200.0))
+        t = raw["partition_types"]["t"]
+        t["clock"]["added_taps"] = [dict(name="clk_t2", xy=[100.0, 205.0]), dict(name="clk_t3", xy=[100.0, 210.0])]
+        types = copy.deepcopy(raw["partition_types"])
+        C.apply(types, dict(raw, clk_land_clear={"enable": 1}))
+        ck = types["t"]["clock"]
+        pts = [tuple(p["xy"]) for p in ck["taps"] + ck["added_taps"]]
+        for a in range(len(pts)):
+            for b in range(a + 1, len(pts)):
+                self.assertFalse(abs(pts[a][0] - pts[b][0]) < 8.64 - 1e-6 and abs(pts[a][1] - pts[b][1]) < 8.64 - 1e-6, (pts[a], pts[b]))
+        for x, y in pts:
+            self.assertTrue(8.64 - 1e-6 <= x <= 600 - 8.64 + 1e-6 and 8.64 - 1e-6 <= y <= 600 - 8.64 + 1e-6, (x, y))
+
+
 if __name__ == "__main__":
     unittest.main()
