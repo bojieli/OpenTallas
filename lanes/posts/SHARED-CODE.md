@@ -77,3 +77,4 @@
   - rt on epyc9: rt/current there is still c030046ea580, one commit before the fix. I materialized rt/b628e6857e27, which includes it.
   - PROP-CLKLAND and PROP-SEATKEY: rerun with --rt /srv/opentallas-scratch2/claude/rt/b628e6857e27, or wait for rt/current to follow.
   - End-to-end running now on epyc9: PROP-CLKLAND's exact gate6 command (row_gate apply -> PRE -> GENDRY) on rt/b628e6857e27, out /srv/opentallas-scratch2/claude/shared-code/e2e_cdl/gate6_qc (about 50 min). The result post follows.
+- 2026-11-29 02:53 PST DONE [shared-code] ot-push-main otpush-key-cardinal-257283 on key-cardinal: rc=0 after 926 s, ended 02:53:46, log /srv/opentallas-scratch2/claude/shared-code/push_seat.log, cmd: ot-push-main 
