@@ -71,7 +71,10 @@ ABSPATH-1122 (FLOW-OPS-R2, COORD): an absolute path in the plan json (or its --s
   is an input that dies with its snapshot (HEAD r16/r17: sink censuses into the deleted s81_head_r4_s0 -> kit_rtl /
   abs_inputs).  ABSPATH-MISSING (target gone) and ABSPATH-OUTSIDE (target present): WARN before ABSPATH_STRICT_FROM (live
   plans keep cutting), FAIL from it; $OT_PLAN_ABSPATH=fail (composers / new plans) or =warn overrides; a bind always warns.
-  Keys provenance / source* / note* / comment* / receipt* / evidence* / proof* / report* / history / *_log are records.  Fix: `plan_gate_pre.py localize --plan P --out P2` copies each present outside
+  Keys provenance / source* / note* / comment* / receipt* / evidence* / proof* / report* / history / *_log are records.
+  P-ABSPATH-WAVEPREP-LINEAGE 11-28 (COORD 21:10): in <plan dir>/wave_prepare.json a top-level record carrying an "event" string
+  (l48h0 / l48rc ... : base_prepared, rf_plan, switch_receipt, lec_hints of past events) is event lineage, provenance only;
+  kit gen never reads it, so its paths are not inputs (HEAD W13q: 18 such paths into deleted dirs).  Plan and sidecar unchanged.  Fix: `plan_gate_pre.py localize --plan P --out P2` copies each present outside
   file into <plan dir>/inputs/ and rewrites the reference tree-relative (composers run it before G0).
 
 PIN-REACH-1124 (S81-RSTSOLVE, FABLE-RC-ALL): WARN RSTPIN (report only) per reset.parent_pins entry whose pinned parent is farther than the
@@ -1087,6 +1090,13 @@ def abs_refs(obj, path=""):
     return out
 
 
+def lineage_records(doc):
+    """P-ABSPATH-WAVEPREP-LINEAGE: top-level keys of a wave_prepare doc whose record carries an "event" string (event lineage, provenance only)"""
+    if not isinstance(doc, dict):
+        return set()
+    return {k for k, v in doc.items() if isinstance(v, dict) and isinstance(v.get("event"), str) and v.get("event")}
+
+
 def _inside(p, roots):
     cands = {Path(p).absolute()}
     try:
@@ -1123,8 +1133,9 @@ def abspath_findings(plan, tree=None, sidecar=None, level=None, today=None, max_
             doc = json.loads(f.read_text())
         except (OSError, ValueError):
             continue
+        lin = tuple(f"/{k}/" for k in lineage_records(doc)) if f.name == "wave_prepare.json" else ()
         for jp, v in abs_refs(doc):
-            if _inside(v, roots) or v in already:
+            if _inside(v, roots) or v in already or (lin and jp.startswith(lin)):
                 continue
             (outside if Path(v).exists() else miss).append(f"{f.name}:{jp} = {v}")
     out = []
