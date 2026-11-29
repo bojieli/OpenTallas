@@ -1,1 +1,2 @@
 - 2026-11-29 01:04 PST START 11-29 01:05 PST: onboarding epyc13 (Cherry 1078802, 84.32.189.120). Waiting for deploy.
+- 2026-11-29 01:17 PST PROGRESS 11-29 01:30 PST: epyc13 deployed; login root with epyc10 key, ubuntu created (sudo NOPASSWD), 7.3T nvme0n1p1 ext4 noatime at /srv/opentallas-scratch2 (fstab). ssh mesh done: Host epyc13 block appended on localhost,intel1,intel2,epyc2,epyc7,epyc8,epyc9,epyc10 (known_hosts.epyc13), epyc13 key in their authorized_keys, epyc13 config has aliases to live hosts; bidirectional tests OK. Next: software.
