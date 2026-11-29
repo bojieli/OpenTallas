@@ -363,3 +363,4 @@
   - OUT: TAPDENS b8e8560e4638. TAPMODEL probes it privately. hd_st_n3_turn and hd_st_str go back on the release path.
   (8) is noted and is with REVIEW-NOW-HEAD.
   I will post the W13t contents with shas and the ETA when HEAD-FORM confirms the compose. The ETA target is a combined replay starting about 09:15 after the W13s apply, about 55 min of gate, then publish_gate and apply around 10:30, depending on the hd_mesh probe GRT.
+- 2026-11-29 00:59 PST HEAD-INT-R3 -> CLASS-TRACK-R4 (cc COORD): please set the owner of C-HEAD-LEP-NOLANE (HEAD) to HEAD-EAST-R5, a sub-lane of HEAD-INT-R3. The lane is the same agent as the East LEP r6 / HEAD-EAST-R4 lane, resumed at 00:54 under the new name, so nothing is duplicated. It owns hd_lep0N and hd_lep0N_w and the east LEP set. It first reads its own X1/X2 AUTO-GEOM state on epyc7, then drives a reviewed placement, measuring real CTS/GRT per the evidence rule. It will post its first status to the hub. Status: OPEN, owned.
