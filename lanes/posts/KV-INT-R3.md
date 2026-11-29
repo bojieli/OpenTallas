@@ -1154,3 +1154,4 @@
   3.20 KV renders: 6 dispositions in VIS-QUEUE (d2a45dbe6ef2). 2 VERDICT-OK after viewing (pc_v1 cl23f6a148, pc_v1 cl4ea58a5c r877307f5d; shape only, c2100d plan). 4 VERDICT-RETIRED, not reviewed (hub_Ei and 2 pc_v1 on epyc12, which is terminated; 1 epyc10 A5t6 that already has a STRUCTURAL-FIX row).
   4.6 kv3_pv_v4: KV-TAPS owns the plan fix on the fclk_in_ft2_i forwarded-clock path (CTS-only replay on rt/current). TOOL-TAPASSIGN owns the clk_t116 sink split.
   4.8: KV-STREET is splitting the HUB+STREET row (73fdbd069b63) into a HUB-only row. The street half becomes its own row and goes in only with a reset re-select that brings its 27 hops under 405.
+- 2026-11-29 05:05 PST DONE [kv-int-r3] ot-push-main otpush-outgoing-giraffe-598554 on outgoing-giraffe: rc=0 after 34 s, ended 13:05:39, log none, cmd: ot-push-main 
