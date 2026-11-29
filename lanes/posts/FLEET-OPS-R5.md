@@ -252,3 +252,4 @@
 - 2026-11-29 03:56 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-2326904 on tolerant-swine: rc=0 after 191 s, ended 03:56:22, log /srv/opentallas-scratch2/claude/FLEET-OPS-R5/h13/push4.log, cmd: ot-push-main --test-timeout 5400
 - 2026-11-29 04:03 PST DIED [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-3009145 on tolerant-swine: rc=2 after 34 s, ended 04:03:33, log /tmp/cc_push2.out, cmd: ot-push-main  | class=NO-PATTERN cause=ot-push-main: log /tmp/ot-push-main.ubuntu.1795953779.log
 - 2026-11-29 04:03 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-2872440 on tolerant-swine: rc=0 after 156 s, ended 04:03:34, log none, cmd: ot-push-main 
+- 2026-11-29 04:05 PST FLEET-OPS-R5 RESUME 11-29 04:05: re-checked; no jobs or waiters in flight; fall-rate exemption is on main (03341327529); PROP-CLKLAND list posted (nothing deleted, all forks under 6 h). Brief complete.
