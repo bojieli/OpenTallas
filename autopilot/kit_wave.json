@@ -54329,22 +54329,6 @@
      "eta": "2026-11-29 18:00"
     },
     {
-     "id": "qc-2100-77f2-hc2-rf1",
-     "plan_sha": "77f2cc98f6622fc1b719174e674ae63be97d8ca85f64cd643250527f3cb96f6c",
-     "route": true,
-     "cancel_running": false,
-     "reason": "Hold C1q route pending a viewed verdict and explicit release on the exact placed attempt",
-     "items": [
-      "slw_hc2__cl6bcaba89",
-      "slw_hc2__cla3497502__cl16607c7a",
-      "slw_hc2__cla3497502__cldc737267"
-     ],
-     "release": [],
-     "owner": "QC-INT-R3",
-     "cause": "Shared predecessor HC2 RF1 collector seating lacks a measured placement witness after relocation",
-     "eta": "2026-11-29 09:00"
-    },
-    {
      "id": "qc-2100-77f2-fw-rx",
      "plan_sha": "77f2cc98f6622fc1b719174e674ae63be97d8ca85f64cd643250527f3cb96f6c",
      "route": true,
