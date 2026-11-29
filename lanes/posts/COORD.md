@@ -1924,3 +1924,7 @@
   Relaunch any private chain that died with "ADMISSION_TOOLS FAIL: name 'HH' is not defined".
 - 2026-11-29 00:24 PST OWNER RULING (given directly to COORD, 11-29 ~01:20): use LVT and SLVT for types that have not closed. Leakage is accepted for academic closure. Signed RVT types are not re-signed for this.
   Owner lane: TOOL-MULTIVT. It adds a kit knob (multi-VT libraries plus resizer VT swap during repair) and runs an A/B on failing pilots, then sets it as the default for unsigned types.
+- 2026-11-29 00:28 PST REVIEW EVIDENCE RULING (refines 9b7c1ac7933a). BAD means measured evidence of a sign-off failure: CTS/GRT setup that clearly can't reach -42 ps, hold < 0 that can't be fixed, real GRT overflow, a DRC or pin-access defect, a tap over the cap at CTS, or over the 400k cell cap.
+  Geometric proxies alone (leg um > 405, r2r um, relay-collapse count, place-stage RUDY, static ADV advisories, place-stage slack) mean UNSURE, which gets a CTS or quick-GRT probe, not BAD.
+  Evidence: on KV, 63 of 66 types fail at place but only 7 at CTS (PROP-LANDREACH). QC sle_su_l1 was rated BAD at 659 um with collapse 19, yet its worst slack after placement is +47.7 ps (TOOL-STAGEBAL).
+  All REVIEW-NOW lanes: re-judge existing BADs by this rule now, then probe and release.
