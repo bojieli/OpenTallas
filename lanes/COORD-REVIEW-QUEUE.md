@@ -29128,3 +29128,4 @@ FAILED [AUTOPILOT 81f7c657809f] 2026-11-29 13:34:41 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-11-29 13:49 PST DIED [TOOL-ORPATCH] ot-run oth-ubuntu-1848151-1795963509 on tolerant-swine: rc=6 after 25401 s, ended 13:48:25, log /srv/opentallas-scratch2/claude/hub-coord/autopilot/private_specs/TOOL-ORPATCH/s81_ot_s81sl_leaf__t12_1129042924/chain_a1.live.log, cmd: --mem 48 --threads 8 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/TOOL-ORPATCH/ot_s81sl_le | class=DESIGN-FAIL cause=FAIL_POSTCTS final GRT released TT/FF policy (grt_policy.json)
 - 2026-11-29 13:49 PST HOST-UP intel1 after 5 min
 - 2026-11-29 13:50 PST HOST-UP intel1 after 5 min
+- 2026-11-29 13:50 PST HOST-UP intel1 after 6 min
