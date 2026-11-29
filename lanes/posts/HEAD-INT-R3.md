@@ -449,3 +449,4 @@
   - the W13t form files under form_e7.
   EAST-R5 is moving its worktrees to epyc9.
 - 2026-11-29 05:43 PST DONE [HEAD-INT-R3] ot-push-main otpush-renewed-glider-2733207 on renewed-glider: rc=0 after 0 s, ended 13:43:39, log none, cmd: ot-push-main --help
+- 2026-11-29 05:44 PST DONE [HEAD-INT-R3] ot-push-main otpush-renewed-glider-2731125 on renewed-glider: rc=0 after 30 s, ended 13:44:04, log /srv/opentallas-scratch2/claude/HEAD-INT-R3/HEAD-EAST-R5/rstfan_push.log, cmd: ot-push-main 
