@@ -29,3 +29,4 @@
   - Model: tap_cohort_assign predicted 293.0 on W10 sinks and read 1005 as-built. The model cannot see the placement shift, and this is a new P-TAP-MODEL point.
   - Verdict: C-TAP-DENSITY row b8e8560e4638 stays OUT and is NOT recommended. It improves nothing that blocks sign-off and makes span and hold worse.
   - n3_turn CTS is still running, report to follow. Lever main 4709a0db5254 is unchanged. Its cohort pinning of cland groups is the defect class; fixing it means excluding cland cohorts from --freeze-density pinning.
+- 2026-11-29 01:36 PST HEAD-TAPMODEL-R3 NOTE 01:40 PST: CLASSES.tsv updated. C-TAP-DENSITY-GROUPED-NOLEVER: measured evidence = row b8e8560e4638 not recommended (str span 1005 um, hold -206.85 ps). P-TAP-MODEL-UNDERREAD: model miss from placement shift recorded (293 predicted vs 1005 as-built). Next: hd_ctl_n v5 private place+CTS probe, per HEAD-INT-R3.
