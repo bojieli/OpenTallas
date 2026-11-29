@@ -103,3 +103,4 @@
   - probes (slw_sc_v2, coll_core, sle_fw_v1 clf58b4dfb, slw_st_a_v2 clf4365a62) and 2 Opus reviews 11-29 11:00;
   - READY 11-29 12:00.
 - 2026-11-29 02:17 PST DIED [QC-R3-STREET] ot-run oth-ubuntu-179942-1795946182 on outgoing-giraffe: rc=1 after 1269 s, ended 10:17:20, log /srv/opentallas-scratch2/claude/QC-R3-STREET/gate2_b.out, cmd: --priority die --hosts epyc8 --mem 168 --disk 25 --dir /srv/opentallas-scratch2/claude/QC-R3-D2PIN/r002d/tree -- env OT_BIND_YOSYS=/srv/open | class=STATE-NOT-DEATH cause=ROW-GATE NOT-READY lane=QC-R3-STREET die=qwen_compute plan=- seconds=1253.9 why=COMPOSEDROP 1 undeclared drop(
+- 2026-11-29 02:24 PST DONE [QC-R3-STREET] ot-push-main otpush-key-cardinal-4040121 on key-cardinal: rc=0 after 29 s, ended 02:24:30, log none, cmd: ot-push-main 
