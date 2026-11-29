@@ -22,7 +22,8 @@ def _hosts(env):
 def test_default_excludes_epyc9_and_epyc2():
     h = _hosts({})
     assert "epyc9" not in h and "epyc2" not in h
-    assert {"intel1", "intel2", "epyc7", "epyc8", "epyc10", "epyc11", "epyc12"} <= set(h)
+    assert {"intel1", "intel2", "epyc7", "epyc8", "epyc10"} <= set(h)
+    assert not {"epyc11", "epyc12"} & set(h)
 
 
 def test_exclude_override():
