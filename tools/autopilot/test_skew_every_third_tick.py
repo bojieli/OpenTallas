@@ -35,7 +35,8 @@ def test_runs_on_ticks_0_and_3_only(monkeypatch, tmp_path):
     ap = FakeAP(tmp_path)
     got = []
     for tick in range(6):
-        got.append((len(runs), KW.tool_skew_measure_gated(ap, {}, {}, tmp_path)))
+        rows = KW.tool_skew_measure_gated(ap, {}, {}, tmp_path)
+        got.append((len(runs), rows))
     assert [g[0] for g in got] == [1, 1, 1, 2, 2, 2]                  # measured on tick 0 and 3
     assert got[1][1] == got[0][1] == {"s81": {"n_differ": 1, "tools_lag": "TOOLS-LAG s81 1 commits"}}   # consumers get the last value
     assert got[4][1]["s81"]["n_differ"] == 2

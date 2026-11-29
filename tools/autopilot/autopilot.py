@@ -4878,6 +4878,11 @@ def _tick_body(args, st, _t0, _ph, _mark):
         mark_bad_hosts()
     except Exception as _e:                            # a host-status read never stops the tick
         log(f"BAD-HOSTS skipped: {type(_e).__name__}: {_e}")
+    try:                                               # P-HOST-WATCH-EPYC12: HOST-DOWN / HOST-UP for hosts no die phase probes
+        if not DRY:
+            HH.probe_hosts()
+    except Exception as _e:
+        log(f"HEALTH-PROBE skipped: {type(_e).__name__}: {_e}")
     rows = parse_queue(read_queue_text())
     geom_text = read_coord("lanes/GEOM-REVIEW.md")
     _mark("load")

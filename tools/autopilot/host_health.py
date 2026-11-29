@@ -204,6 +204,33 @@ def note_argv(argv, rc, out="", err=""):
     _flush(host)
 
 
+HEALTH_PROBE_HOSTS = ["epyc9", "epyc10", "epyc11", "epyc12"]   # removed from every die host list: no phase probes them, so HOST-DOWN / HOST-UP would never fire for them
+PROBE_KEY = "__probe_at__"                                     # book key: {host: time of the last probe of an UP / unknown host}
+
+
+def probe_hosts(hosts=None, runner=None):
+    """P-HOST-WATCH-EPYC12 (FLEET-OPS-R5): one `ssh true` per host of HEALTH_PROBE_HOSTS, through the same gate (guard + clamp + note), so the tick posts HOST-DOWN on a failure and
+    HOST-UP on the first success.  A host that is DOWN is retried by the guard's own RETRY_S memo (a still-down host stays quiet: a skipped call posts nothing new); a host that is UP
+    or unknown is probed at most once per RETRY_S (book[__probe_at__]).  -> the hosts actually probed this call"""
+    hosts = list(HEALTH_PROBE_HOSTS if hosts is None else hosts)
+    runner = runner or run
+    done = []
+    for h in hosts:
+        now = CLOCK()
+        with _LOCK:
+            with _Book() as book:
+                pa = book.setdefault(PROBE_KEY, {})
+                if (book.get(h) or {}).get("state") != "DOWN" and now - float(pa.get(h) or 0) < RETRY_S:
+                    continue                                # a DOWN host is paced by the guard's own memo
+                pa[h] = now
+        try:
+            runner(["ssh", "-o", "ConnectTimeout=8", "-o", "BatchMode=yes", "-o", "ControlPath=none", h, "true"], capture_output=True, text=True, timeout=30)
+        except Exception:
+            pass                                            # a timeout was noted by run(); a probe never stops the tick
+        done.append(h)
+    return done
+
+
 def run(argv, **kw):
     """subprocess.run for an ssh argv with the host gate; the skipped result is rc 255 and looks like an unreachable host"""
     if ssh_host(argv) is None:
