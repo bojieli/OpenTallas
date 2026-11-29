@@ -405,6 +405,23 @@ def test_cts_multiscene_frame_and_single_call():
     assert "set ::ot_ms_hold_args [expr {$ot_ms ? [list -hold -hold_margin $ot_ms_hm] : {}}]" in t
 
 
+def test_cts_multiscene_r1_options_only_in_the_two_scene_session():
+    """CTS-MULTISCENE-R1 (COORD 11-29): the TT+FF call keeps last gasp on (-max_buffer_percent 100), a 20 ps setup margin by default and the
+    r1 repair_design slew/cap margins; the TT-only call keeps -skip_last_gasp, margin 0 and plain repair_design.  t12: -343.64 ps / hold +2.25."""
+    t = (HERE / "tt_setup_repair.tcl").read_text()
+    chunk = t.split("proc ::ot_tt_chunk", 1)[1].split("proc ::ot_tt_measure", 1)[0]
+    line = [l for l in chunk.splitlines() if l.lstrip().startswith("set ot_opts ")][0].strip()
+    if shutil.which("tclsh") is None:
+        pytest.skip("no tclsh")
+    def opts(ms):
+        hold = "set ::ot_ms_hold_args [list -hold -hold_margin 5]" if ms else "set ::ot_ms_hold_args {}"
+        r = subprocess.run(["tclsh"], input=f"{hold}\n{line}\nputs $ot_opts\n", capture_output=True, text=True, check=True)
+        return r.stdout.strip()
+    assert opts(True) == "-max_buffer_percent 100" and opts(False) == "-skip_last_gasp"
+    assert "{*}$ot_opts" in chunk and "-skip_last_gasp -verbose" not in chunk
+    assert "set mg [expr {$ot_ms ? 20 : 0}]; if {[info exists ::env(OT_TT_SETUP_MARGIN)]" in t
+    assert "if {$ot_ms} { repair_design -slew_margin 50 -cap_margin 20 -verbose } else { repair_design -verbose }" in t
+
 def test_cts_multiscene_off_switch_reaches_config_mk(monkeypatch):
     monkeypatch.setenv("OT_TT_SETUP_REPAIR", "both")
     monkeypatch.delenv("OT_CTS_MULTISCENE", raising=False)

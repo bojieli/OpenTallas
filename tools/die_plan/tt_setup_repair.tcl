@@ -373,7 +373,10 @@ proc ::ot_bounded_repair {label run_chunk measure total} {
 # the next chunk, or stops (OT_REPAIR_ABORT, ::ot_repair_abort) when the route cannot be repaired.  The DB is written either way, so an improved chunk is never thrown away.  Any other error still propagates.
 proc ::ot_tt_chunk {mg extra n} {
   if {![catch {
-  repair_timing -setup -setup_margin $mg -repair_tns 100 -skip_last_gasp -verbose {*}$extra {*}[expr {[info exists ::ot_ms_hold_args] ? $::ot_ms_hold_args : {}}] -max_iterations $n
+  # CTS-MULTISCENE-R1 (COORD 11-29): the two-scene call uses the r1 options (last gasp on, buffer cap 100 %) so it does not give up TT setup
+  # to repair FF hold; the TT-only call keeps its options
+  set ot_opts [expr {[info exists ::ot_ms_hold_args] && [llength $::ot_ms_hold_args] ? {-max_buffer_percent 100} : {-skip_last_gasp}}]
+  repair_timing -setup -setup_margin $mg -repair_tns 100 {*}$ot_opts -verbose {*}$extra {*}[expr {[info exists ::ot_ms_hold_args] ? $::ot_ms_hold_args : {}}] -max_iterations $n
   } err]} { return }
   if {![string match "*RSZ-0074*" $err]} { error $err }
   puts "OT_TT_SETUP_REPAIR WARNING RSZ-0074 inside repair_timing ($err): keeping the DB reached so far, repairing the route / estimate"
@@ -450,7 +453,8 @@ proc ::ot_firm_grown_refirm {cells} {
   if {[llength $cells]} { puts "OT_FIRM_GROWN re-FIRMed [llength $cells] cells after DPL" }
 }
 lassign [ot_tt_wns before] w0 t0
-set mg 0; if {[info exists ::env(OT_TT_SETUP_MARGIN)] && $::env(OT_TT_SETUP_MARGIN) ne ""} { set mg $::env(OT_TT_SETUP_MARGIN) }
+# CTS-MULTISCENE-R1: the two-scene session defaults to the r1 setup margin (20 ps) unless OT_TT_SETUP_MARGIN is set
+set mg [expr {$ot_ms ? 20 : 0}]; if {[info exists ::env(OT_TT_SETUP_MARGIN)] && $::env(OT_TT_SETUP_MARGIN) ne ""} { set mg $::env(OT_TT_SETUP_MARGIN) }
 set extra {}; if {[info exists ::env(OT_TT_SETUP_ARGS)]} { set extra $::env(OT_TT_SETUP_ARGS) }
 set n0 [llength [get_cells *]]
 set ot_ms_h0 ""
@@ -464,7 +468,8 @@ if {$w0 < $mg || $ot_tt_design || ($ot_ms && $ot_ms_h0 < $ot_ms_hm)} {
     global_route -start_incremental -allow_congestion
   }
   if {$ot_tt_design} {
-    repair_design -verbose
+    # CTS-MULTISCENE-R1: TT slew / cap margins of the r1 recipe in the two-scene session
+    if {$ot_ms} { repair_design -slew_margin 50 -cap_margin 20 -verbose } else { repair_design -verbose }
     # TT-DESIGN-REEST-1123 (rc45, S81 serdes__t2): repair_design with 0 changes left the parasitics stale (WNS -305 -> -430 placement,
     # -284 -> -460 GRT) and the repair_timing after it died in sta::PathExpanded::expand (SIGSEGV, rc 139, both steps unrepaired).
     # A re-estimate restores the true timing (-305 exactly) and repair_timing then runs (-305 -> -232, rc 0).
