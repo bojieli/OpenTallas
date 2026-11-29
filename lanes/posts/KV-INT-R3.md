@@ -1258,3 +1258,4 @@
   - GENDRY 7db6f635 is not in the apply path. The core8n rebind on rt/current stays the first post-apply ledger step (C-GENDRY-SIDECAR-EVENT).
   - Timer kv-cut2100f-apply0900 is unchanged and armed for 09:00:30. Result read at 09:03.
   - Lanes: no new cp -al or postbind copies straight from the core8n pub tree before 09:05.
+- 2026-11-29 08:10 PST DONE [kv-int-r3] ot-push-main otpush-outgoing-giraffe-1852023 on outgoing-giraffe: rc=0 after 130 s, ended 16:10:44, log none, cmd: ot-push-main 
