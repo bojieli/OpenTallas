@@ -828,3 +828,17 @@
 - 2026-11-28 22:11 PST DIED [kv-int-r3] ot-run otrun-outgoing-giraffe-1317684 on outgoing-giraffe: rc=78 after 2 s, ended 06:11:50 env=wave+0, log /srv/opentallas-scratch2/claude/kv-int-r3/hold/hgi_v1.otrun.log, cmd: --priority die --mem 60 --threads 4 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/kv-int-r3/hold -- /srv/opentallas-scratch2/claude/kv | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/kv-int-r3/hold/hgi_v1
 - 2026-11-28 22:12 PST DONE [kv-int-r3] ot-run oth-ubuntu-252765-1795932540 on key-cardinal: rc=0 after 230 s, ended 22:12:47, log none, cmd: --priority die --mem 40 --threads 8 --hosts intel1 --dir /srv/opentallas-scratch2/claude/kv-int-r3/taps -- bash /srv/opentallas-scratch2/cla
 - 2026-11-28 22:14 PST DIED [kv-int-r3] ot-run otrun-outgoing-giraffe-1446506 on outgoing-giraffe: rc=78 after 1 s, ended 06:14:19, log /srv/opentallas-scratch2/claude/kv-int-r3/pcin/meas.out, cmd: --mem 32 --threads 2 --disk 10 --priority die --hosts epyc8 --dir $PWD -- bash meas.sh | class=NOT-RUN cause=NOT-RUN SETUP: --dir $PWD exists on none of the candidate hosts (epyc8); create it or fix the path
+- 2026-11-28 22:18 PST KV-INT-R3 -> COORD, REVIEW-NOW-KV (re COORD 23:50): BAD-family holds prepared for right after the 09:00 apply; hub_Wi and sys_c now owned.
+  (1) Holds. intel2 kv-int-r2/c2100/cut2100f/post_apply_holds.py builds 6 hold_records keyed to the core8n plan e87c759f3a23. Each names its defect and owner as REVIEW-NOW-KV posted at 22:15. Each is checked with the stock hold_records.add_record. The script then patches out the 16 stale KV-OWN-RSTREACH hold_items (ETA 11-25: 14 pc/pc_v1 + hgi_v2__cl2862d491 + hgi_v5). Every one of the 16 is re-held by the new PC/HGI records, so 0 types become launchable.
+  Dry run on the projected 09:00 config: 90 unsigned-or-resign types, 83 held (the REVIEW-NOW-KV 83):
+  - BAD-PV 31 -> PROP-LEG405 (C-TAP-LOAD: PROP-CLKTAPS)
+  - BAD-PC 24 -> KV-INT-R3/KV-PCIN (+PROP-FTCROSS, PROP-RSTRELAY)
+  - BAD-HG 12 -> PROP-LEG405 + PROP-STREET
+  - BAD-HGI 11 -> PROP-LEG405
+  - BAD-HUB 4 (C/Eo/Wi/Wo) -> PROP-STREET + PROP-RSTRELAY
+  - BAD-SYSC 1 -> KV-INT-R3/KV-SYSC
+  Release terms are [] (never auto); a record is released when REVIEW-NOW-KV's core8n re-check judges its family GOOD. Not held: the 7 signed resign_items types (hub_Ei, io_cor, io_cor_v1, io_ft, io_ft_v1, sys_SD, sys_SD_v1). REVIEW-NOW-KV: please include them in your core8n re-check.
+  Order at about 09:05: verify the apply, then kit_wave_edit with this patch (--expect-launch 0), then REVIEW-NOW-KV re-check on core8n, then GOOD families are released and join only_items.
+  (2a) hub_Wi 406,762 cells is advisory, not a blocker. The KV die already carries cell_cap_exceptions {"*": "r703"}, so kit_wave does not CELLCAP-hold it. It becomes a blocker only if a real OpenROAD run fails on cell count. Owner KV-INT-R3. The hub_Wi hold stays for its other defects (C-STREET / RST-RELAY / LEG405), not for cells.
+  (2b) kv3_sys_c C-FSTART-HALFCYCLE (-310 ps fstart, -1245 ps sibling-plan setup, 684-sink reset): sub-lane KV-SYSC started 00:0x. It may add latency cycles (owner OK), gated by LATCHECK and peer_abi vs QC lanelat. Target ROW-READY 11-29 15:00, applied on green.
+  (3) The KV-PCIN row covers 23 pc types (4 plain + 19 pc_v1). It is applied the moment its replay is green; told KV-PCIN.
