@@ -270,9 +270,32 @@ for {set ::round 1} {$::round <= $rounds} {incr ::round} {
     ot_clk_freeze_assert eco2_grt
     set noguide {}
     foreach n $rip { if {[llength [$n getITerms]] + [llength [$n getBTerms]] >= 2 && ![llength [$n getGuides]]} { lappend noguide [$n getName] } }
-    # a net without a guide (e.g. all pins in one gcell) is left to DRT's own guide patching; the post-DRT open check
-    # below is the gate (hd_lep0N_w iteration 2, 11-29: 9 such nets of 293)
-    if {[llength $noguide]} { say "GRT gave [llength $noguide] ripped nets no guide (first [lindex $noguide 0]): DRT patches them; open check after DRT" }
+    # FABLE-FLOW-0447 1.6 C-ECO2-GRT-NOGUIDE: incremental GRT keeps no route for some nets the repairs CREATED (hd_lep0N_w
+    # iteration 2: 9 new buffer nets, none in the seed DB); DRT routes only nets with guides, so they stayed open.  Such a
+    # net gets the guide GRT would give a local net: the gcell box around its pins, on the two lowest signal layers.
+    if {[llength $noguide]} {
+      set b [ord::get_db_block]
+      set gx [[$b getGCellGrid] getGridX]; set gy [[$b getGCellGrid] getGridY]
+      set px [expr {[lindex $gx 1] - [lindex $gx 0]}]; set py [expr {[lindex $gy 1] - [lindex $gy 0]}]
+      set ox [lindex $gx 0]; set oy [lindex $gy 0]
+      set tech [[ord::get_db] getTech]
+      set lmin [expr {[env_or OT_ECO2_MIN_LAYER ""] ne "" ? $::env(OT_ECO2_MIN_LAYER) : "M2"}]
+      set l0 [$tech findLayer $lmin]
+      set l1 [$tech findRoutingLayer [expr {[$l0 getRoutingLevel] + 1}]]
+      foreach nm $noguide {
+        set n [$b findNet $nm]
+        set xs {}; set ys {}
+        foreach it [$n getITerms] { set bb [[$it getInst] getBBox]; lappend xs [$bb xMin] [$bb xMax]; lappend ys [$bb yMin] [$bb yMax] }
+        foreach bt [$n getBTerms] { set bb [$bt getBBox]; lappend xs [$bb xMin] [$bb xMax]; lappend ys [$bb yMin] [$bb yMax] }
+        set x0 [expr {$ox + $px * int(floor(([tcl::mathfunc::min {*}$xs] - $ox) / double($px)))}]
+        set y0 [expr {$oy + $py * int(floor(([tcl::mathfunc::min {*}$ys] - $oy) / double($py)))}]
+        set x1 [expr {$ox + $px * int(ceil(([tcl::mathfunc::max {*}$xs] - $ox) / double($px)))}]
+        set y1 [expr {$oy + $py * int(ceil(([tcl::mathfunc::max {*}$ys] - $oy) / double($py)))}]
+        if {$x1 <= $x0} { set x1 [expr {$x0 + $px}] }; if {$y1 <= $y0} { set y1 [expr {$y0 + $py}] }
+        foreach l [list $l0 $l1] { odb::dbGuide_create $n $l $l [odb::new_Rect $x0 $y0 $x1 $y1] 0 }
+      }
+      say "GRT gave [llength $noguide] ripped nets no guide (first [lindex $noguide 0]): gcell-box guides on [$l0 getName]/[$l1 getName] added; open check after DRT"
+    }
     detailed_route -droute_end_iter [env_or OT_ECO2_DRT_END_ITER 64] -verbose 1 -output_drc $out/eco2_drc.rpt {*}[env_or OT_ECO2_DRT_ARGS ""]
     ot_clk_freeze_assert eco2_drt
     set drvs [drt::detailed_route_num_drvs]

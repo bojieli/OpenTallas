@@ -337,3 +337,9 @@ def test_session_runs_from_the_iteration_copy_of_the_runner(tmp_path, so_tools):
     cmd = [c for c, _ in fake.calls if str(c[1]).endswith("eco2_run.sh")][0]
     assert str(cmd[1]) == str(tmp_path / "root" / "x1" / "eco2_tools" / "eco2_run.sh")
     assert (tmp_path / "root" / "x1" / "eco2_tools" / "eco2_session.tcl").is_file()
+
+
+def test_grt_noguide_nets_get_gcell_guides_before_drt():
+    t = (HERE / "eco2_session.tcl").read_text()
+    i = t.index("odb::dbGuide_create")
+    assert t.index("global_route -allow_congestion") < i < t.index("detailed_route -droute_end_iter")
