@@ -137,6 +137,17 @@ def core_tap_row(m, inst, org, orient, bases, event="HARD-RING-SEAT"):
                 xy=[round(org[0] + px, 4), round(org[1] + py, 4)]), None
 
 
+def resite_covered_taps(raw_before, out, tn, plan_path, step=0.054):
+    """--resite-taps: every ADDED clock tap that the seated cores made illegal is moved by added_tap_recentre.resite_covered
+    (COVERED-TAP-1129: the sinks it served on the plan BEFORE the seat, their minimax box candidates nearest the old site,
+    the first site legal by the taps.grid_explicit_sites rule); grid taps never move; the type must then pass the kit tap
+    rule (added_tap_recentre.check).  Edits out in place.  -> list of moves."""
+    import added_tap_recentre as ATR
+    import schema as S
+    P0 = S.Plan(json.loads(json.dumps(raw_before)), plan_path)
+    return ATR.resite_covered(P0, S.Plan(out, plan_path), out, tn, step)
+
+
 def pin_face(pxy, W, H):
     x, y = pxy
     d = {"W": x, "E": W - x, "S": y, "N": H - y}
@@ -178,7 +189,7 @@ def seat(band, cw, ch, W, H, obs, pxy, grid=GRID, halo=HALO, margin=MARGIN, reac
 
 
 def run(raw, tn, rtl_text, buses=None, auto=False, drop=("NARROW",), grid=GRID, halo=HALO, reach=REACH, event="HARD-RING-SEAT",
-        bases=(".",)):
+        bases=(".",), resite_collector=False, resite_taps=False, plan_path=None):
     import cland_band_fit as F
     out = copy.deepcopy(raw)
     t = out["partition_types"][tn]
@@ -214,6 +225,15 @@ def run(raw, tn, rtl_text, buses=None, auto=False, drop=("NARROW",), grid=GRID, 
     sel = {p[1] for p in picks}
     lc_obs = dict(lc)
     lc_obs["bands"] = {k: v for k, v in bands.items() if k not in sel and not v.get("hard_core")}
+    if resite_collector and lc.get("collector_tree"):
+        # --resite-collector: the movable relays of the published collector_tree (kind pad / wire / cland_copy) are not
+        # obstacles; the caller re-solves the reset tree on the new plan (the seated core is a wall for reset_tree) and
+        # republishes it (type_split._reset_trees rule).  Fixed points stay obstacles: the clock-tap reset terminals (kind
+        # tap, the tap sites), the tree root and the plan's reset.local_taps_um (reset_tree refuses a blocked local tap).
+        ct = lc["collector_tree"]
+        fixed = [] if resite_taps else [r for r in ct.get("relays", []) if r.get("kind") == "tap"]
+        fixed += [dict(xy=list(map(float, xy)), kind="local_tap") for xy in (t.get("reset") or {}).get("local_taps_um", [])]
+        lc_obs["collector_tree"] = dict(ct, relays=fixed)
     seated_boxes = []
     for _w, bus, m, pxy, face in picks:
         obs = F.obstacles(t, tn, None, None, lc_obs, bus) + seated_boxes
@@ -265,6 +285,8 @@ def run(raw, tn, rtl_text, buses=None, auto=False, drop=("NARROW",), grid=GRID, 
                                   band_rect_um=bands[bus]["rect_um"], pin_um=pxy, face=face, far_corner_hop_um=far,
                                   reset_net=bound[bus]["rst_n"], master_cells=m["cells"], core_tap=tap))
         rep["soft_cells_removed_est"] += int(m["cells"] or 0)
+    if rep["seated"] and resite_taps:
+        rep["tap_moves"] = resite_covered_taps(raw, out, tn, plan_path)
     if rep["seated"]:
         t["note"] = (t.get("note") or "") + (f" | {event}: {len(rep['seated'])} landing rings as signed hard ring cores "
                                              f"({', '.join(s['bus'] for s in rep['seated'])}; hard_ring_seat.py, 0 cycles)")
@@ -290,13 +312,19 @@ def main(argv=None):
     ap.add_argument("--drop-param", default="NARROW"); ap.add_argument("--grid", type=float, default=GRID)
     ap.add_argument("--halo", type=float, default=HALO); ap.add_argument("--reach", type=float, default=REACH)
     ap.add_argument("--event", default="HARD-RING-SEAT")
+    ap.add_argument("--resite-collector", action="store_true",
+                    help="do not treat published collector_tree relay sites as obstacles (republish the tree afterwards)")
+    ap.add_argument("--resite-taps", action="store_true",
+                    help="with --resite-collector: clock-tap reset terminals are not obstacles either (the caller re-sites the "
+                         "covered ADDED taps with added_tap_recentre.py; reset.local_taps_um stay fixed)")
     ap.add_argument("--root", action="append", default=[],
                     help="base dirs for master lef (repo-relative) / pins_file (plan-dir relative); default: plan dir + its tree")
     a = ap.parse_args(argv)
     raw = json.loads(Path(a.plan).read_text())
     out, rep = run(raw, a.type, Path(a.rtl).read_text(errors="replace"), buses=a.buses.split(",") if a.buses else None,
                    auto=a.auto, drop=tuple(x for x in a.drop_param.split(",") if x), grid=a.grid, halo=a.halo,
-                   reach=a.reach, event=a.event, bases=tuple(a.root) or _default_bases(a.plan))
+                   reach=a.reach, event=a.event, bases=tuple(a.root) or _default_bases(a.plan),
+                   resite_collector=a.resite_collector, resite_taps=a.resite_taps, plan_path=a.plan)
     Path(a.out).write_text(json.dumps(out, indent=1) + "\n")
     Path(a.report).write_text(json.dumps(rep, indent=1) + "\n")
     print(f"HARD-RING-SEAT {a.type}: seated {len(rep['seated'])}, no_master {len(rep['no_master'])}, no_site "

@@ -21,8 +21,15 @@ into the plan and into the landed sidecar's collector.types[<type>].tree, only w
 re-solved one before the fix (stale snapshots are refused, never refreshed).  Grid taps, tap names/order and every other type are
 untouched; the delta is a list of (type, tap, old_xy, new_xy).
 
+Covered taps (COVERED-TAP-1129, KV-SPLIT 11-29): a plan edit that adds a placement box (a hard core seated over a band,
+a macro move) can cover an ADDED tap; taps.grid_explicit_sites then raises "violates outline/halo/tap spacing" for the
+whole type, before any radius check, so the radius path above never runs.  --covered-from BEFORE.json (resite_covered)
+moves every editable tap whose site is no longer legal, by the same rule: the sinks it served on BEFORE (the plan the
+edit started from, where the tap rule still held), their minimax box candidates nearest the old site first, the first
+site legal() accepts; then check() must pass.  A covered grid tap is never moved (ValueError).
+
     added_tap_recentre.py PLAN --out PLAN2 [--report R.json] [--types a,b] [--step 0.054] [--max-iter 4] [--add]
-                          [--sidecar SIDECAR.json --sidecar-out SIDECAR2.json]
+                          [--sidecar SIDECAR.json --sidecar-out SIDECAR2.json] [--covered-from BEFORE.json]
 """
 import argparse
 import json
@@ -126,14 +133,28 @@ def tap_sinks(P, tn):
     return out, sinks, asg, load, far, radius
 
 
+def _site_rows(P, tn):
+    """(name, x, y) of every tap of tn as the plan rows give them (grid then added / the explicit table), WITHOUT the
+    legality check of _sites (a covered tap makes taps.grid_explicit_sites raise for the whole type)"""
+    ck = P.types[tn].get("clock", {})
+    if _mode(P, tn) == "explicit":
+        return [(e["name"], float(e["xy"][0]), float(e["xy"][1])) for e in ck.get("taps") or []]
+    return ([(n, float(x), float(y)) for n, x, y in S._grid_taps(P, tn)]
+            + [(e["name"], float(e["xy"][0]), float(e["xy"][1])) for e in ck.get("added_taps") or []])
+
+
 def legal(P, tn, x, y, name):
     t = P.types[tn]
     w, h = t["outline_um"]
-    clear = S.TAP_CLEAR_UM
+    clear = S.type_tap_clear(t)             # the clear taps.grid_explicit_sites / explicit_tap_sites apply (clock.tap_clear_um)
     eps = 1e-8
     from placement_obstacles import placement_boxes
     boxes = list(placement_boxes(t, halo=clear).values())
-    others = [(a, b) for n, a, b in _sites(P, tn) if n != name]
+    try:
+        rows = _sites(P, tn)
+    except ValueError:                      # a covered tap elsewhere in the type: the plan rows, unchecked
+        rows = _site_rows(P, tn)
+    others = [(a, b) for n, a, b in rows if n != name]
     if _mode(P, tn) == "explicit":          # explicit_tap_sites also keeps clear of keepouts and core taps
         boxes += [(a - clear, b - clear, c + clear, d + clear) for a, b, c, d in t.get("clock", {}).get("keepouts_um", [])]
         others += [(x, y) for _, x, y, _ in S.core_taps(P, tn)]
@@ -165,6 +186,50 @@ def candidates(pts, x0, y0, radius, step, margin=1.0):
     x, y = (uu + vv) / 2, (uu - vv) / 2
     out.append((abs(x - x0) + abs(y - y0), round(round(x / step) * step, 4), round(round(y / step) * step, 4)))
     return sorted(set(out))
+
+
+def covered(P, tn):
+    """names of the editable taps (past _n_fixed) whose current site legal() refuses"""
+    return [n for n, x, y in _site_rows(P, tn)[_n_fixed(P, tn):] if not legal(P, tn, x, y, n)]
+
+
+def resite_covered(P_before, P, raw, tn, step=0.054):
+    """COVERED-TAP-1129: move every editable tap of tn that the plan made illegal (P / raw: the edited plan, P built on raw)
+    to the first legal() candidate of the minimax box of the sinks it served on P_before (tap_sinks there), nearest the
+    old site first.  Grid taps never move: a covered grid tap raises ValueError, as does a covered tap with no legal
+    candidate, or a type that fails check() afterwards.  -> list of moves (tap, old_xy, new_xy, move_um, sinks)."""
+    if _mode(P, tn) not in MODES:
+        return []
+    rows = _site_rows(P, tn)
+    ng = _n_fixed(P, tn)
+    hit = [n for n, x, y in rows[:ng] if not legal(P, tn, x, y, n)]
+    if hit:
+        raise ValueError(f"{tn}: grid tap(s) {hit} covered (grid taps never move)")
+    bad = covered(P, tn)
+    if not bad:
+        return []
+    out, sinks, asg, _load, _far, radius = tap_sinks(P_before, tn)
+    idx = {n: i for i, (n, _x, _y) in enumerate(out)}
+    table = _table(raw, P, tn)
+    maxc = int(__import__("os").environ.get("ATR_MAXC", "400"))
+    moves = []
+    for name in bad:
+        ent = next(e for e in table if e["name"] == name)
+        x0, y0 = map(float, ent["xy"])
+        pts = [(sk[0], sk[1]) for sk, j in zip(sinks, asg) if j == idx.get(name)] or [(x0, y0)]
+        for _d, x, y in candidates(pts, x0, y0, radius, step)[:maxc]:
+            if legal(P, tn, x, y, name):
+                ent["xy"] = [x, y]
+                S_reset_cache(P)
+                moves.append(dict(tap=name, old_xy=[x0, y0], new_xy=[x, y], move_um=round(abs(x - x0) + abs(y - y0), 3),
+                                  sinks=len(pts), covered=True))
+                break
+        else:
+            raise ValueError(f"{tn}: covered tap {name} has no legal site within radius {radius:g} of its {len(pts)} sinks")
+    err = check(P, tn)
+    if err is not None:
+        raise ValueError(f"{tn}: after re-siting covered taps the tap rule fails: {err}")
+    return moves
 
 
 def fix_type(P, raw, tn, step, max_iter, add=False):
@@ -235,6 +300,13 @@ def fix_type(P, raw, tn, step, max_iter, add=False):
     return rec
 
 
+def _matches_or_false(P, raw, tn):
+    try:
+        return tree_matches(P, raw, tn)
+    except ValueError:                      # the reset tree cannot be solved while a tap is covered
+        return False
+
+
 def S_reset_cache(P):
     """drop the per-plan reset-tree memo and the taps per-type memo (both key on the plan object / type name)"""
     P.__dict__.pop("_reset_tree_cache", None)
@@ -265,6 +337,7 @@ def main():
     ap.add_argument("--add", action="store_true", help="opt-in: when no single move closes a tap, append one light added tap")
     ap.add_argument("--sidecar", help="landed sidecar (clock_landing_table) whose collector trees are republished too")
     ap.add_argument("--sidecar-out", help="where the republished sidecar is written (required with --sidecar)")
+    ap.add_argument("--covered-from", help="BEFORE plan (tap rule held there): re-site the taps the edit in PLAN covered (COVERED-TAP-1129)")
     a = ap.parse_args()
     if bool(a.sidecar) != bool(a.sidecar_out):
         ap.error("--sidecar and --sidecar-out go together")
@@ -272,8 +345,22 @@ def main():
     P = S.Plan(raw, a.plan)
     want = a.types.split(",") if a.types else sorted(P.types)
     recs = []
+    P0 = S.Plan(S.load(a.covered_from), a.covered_from) if a.covered_from else None
     for tn in want:
         if _mode(P, tn) not in MODES:
+            continue
+        if P0 is not None and tn in P0.types and covered(P, tn):
+            rec = dict(type=tn, covered=True, before="covered: " + ",".join(covered(P, tn)), published_tree=published_tree(raw, tn) is not None,
+                       tree_matched_before=_matches_or_false(P, raw, tn))
+            try:
+                rec["moves"] = resite_covered(P0, P, raw, tn, a.step)
+            except ValueError as e:
+                rec.update(moves=[], unfixable=str(e))
+            S_reset_cache(P)
+            rec["after"] = check(P, tn)
+            if rec["after"] is None and rec["published_tree"]:
+                rec["reset_guard"] = reset_guard(P, raw, tn)
+            recs.append(rec)
             continue
         if check(P, tn) is None:
             continue
@@ -282,11 +369,14 @@ def main():
     S_reset_cache(P)
     for r in recs:
         if r["after"] is None and r["moves"] and r["published_tree"]:
+            # a covered-tap type is fixed once check() passes: the edit that covered the tap already changed the type, so
+            # its collector_tree is the editor's to republish (hard_ring_seat / type_split rule); only noted here
+            note = "tree" if r.get("covered") else "after"
             if not r["tree_matched_before"]:
-                r["after"] = "published collector_tree was stale before the fix: not republished"
+                r[note] = "published collector_tree was stale before the fix: not republished"
                 continue
             if side is None:
-                r["after"] = "reset relays re-sited: rerun with --sidecar to republish the collector_tree"
+                r[note] = "reset relays re-sited: rerun with --sidecar to republish the collector_tree"
                 continue
             r["republished"] = dict(zip(("relays_before", "relays_after", "relays_changed"), republish(P, raw, r["type"], side)))
     rep = dict(plan=a.plan, out=a.out, failing=len(recs), fixed=sum(1 for r in recs if r["after"] is None), types=recs)
@@ -298,7 +388,8 @@ def main():
     print(json.dumps(dict(failing=rep["failing"], fixed=rep["fixed"],
                           moves=[(r["type"], m["tap"], m["old_xy"], m["new_xy"], m.get("move_um", "added")) for r in recs for m in r["moves"]],
                           republished={r["type"]: r["republished"] for r in recs if r.get("republished")},
-                          unfixable=[(r["type"], r.get("unfixable") or r["after"]) for r in recs if r["after"] is not None])))
+                          unfixable=[(r["type"], r.get("unfixable") or r["after"]) for r in recs if r["after"] is not None],
+                          tree_notes={r["type"]: r["tree"] for r in recs if r.get("tree")})))
     return 0 if rep["fixed"] == rep["failing"] else 1
 
 

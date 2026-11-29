@@ -99,3 +99,72 @@ def test_cache_reset_clears_reset_tree_tap_memo():
     RT._TAPS[("k", "ty")] = (p, [])
     A.S_reset_cache(p)
     assert ("k", "ty") not in RT._TAPS and "_reset_tree_cache" not in p.__dict__
+
+
+def _cov_plan(added, boxes, grid=()):
+    class P:
+        pass
+    p = P()
+    p.types = dict(ty=dict(outline_um=[200.0, 200.0], clock=dict(tap_mode="grid+explicit",
+                                                                   added_taps=[dict(name=n, xy=list(xy)) for n, xy in added])))
+    p._boxes, p._grid = dict(boxes), list(grid)
+    return p
+
+
+def _cov_env(monkeypatch, p_after, sinks_of):
+    """COVERED-TAP-1129 harness: real legal()/covered()/resite_covered()/candidates(); the plan geometry stubs are the
+    grid (S._grid_taps), the placement boxes (placement_obstacles.placement_boxes, halo applied like the real one), the
+    before-plan sink assignment (tap_sinks) and check() = every tap legal and every sink within the radius"""
+    import placement_obstacles as PO
+    import schema as S
+    monkeypatch.setattr(S, "_grid_taps", lambda P, tn: list(P._grid))
+    monkeypatch.setattr(PO, "placement_boxes", lambda t, halo=0.0: {k: (a - halo, b - halo, c + halo, d + halo)
+                                                                     for k, (a, b, c, d) in p_after._boxes.items()})
+    monkeypatch.setattr(A, "_sites", lambda P, tn: A._site_rows(P, tn))
+    monkeypatch.setattr(A, "S_reset_cache", lambda P: None)
+    names = [n for n, _x, _y in A._site_rows(p_after, "ty")]
+    sinks = [s for n in names for s in sinks_of.get(n, [])]
+    asg = [i for i, n in enumerate(names) for _s in sinks_of.get(n, [])]
+    monkeypatch.setattr(A, "tap_sinks", lambda P, tn: ([(n, 0.0, 0.0) for n in names], sinks, asg, None, None, 50.0))
+
+    def check(P, tn):
+        rows = A._site_rows(P, tn)
+        if A.covered(P, tn):
+            return "violates outline/halo/tap spacing"
+        far = [s for s, j in zip(sinks, asg) if abs(s[0] - rows[j][1]) + abs(s[1] - rows[j][2]) > 50.0]
+        return f"{len(far)} sinks beyond radius" if far else None
+    monkeypatch.setattr(A, "check", check)
+
+
+def test_covered_tap_moves_to_legal_candidate_and_check_passes(monkeypatch):
+    # a core seated over [80,120]x[80,120] covers clk_t1 at (100,100); its sinks sit east of the core
+    p = _cov_plan([("clk_t1", (100.0, 100.0)), ("clk_t2", (30.0, 30.0))], {"u_core": (80.0, 80.0, 120.0, 120.0)})
+    _cov_env(monkeypatch, p, {"clk_t1": [(135.0, 100.0), (140.0, 110.0)], "clk_t2": [(30.0, 35.0)]})
+    raw = dict(partition_types=p.types)
+    assert A.covered(p, "ty") == ["clk_t1"]
+    assert A.check(p, "ty") is not None
+    moves = A.resite_covered(p, p, raw, "ty", step=0.054)
+    assert [m["tap"] for m in moves] == ["clk_t1"] and moves[0]["old_xy"] == [100.0, 100.0]
+    x, y = moves[0]["new_xy"]
+    assert A.legal(p, "ty", x, y, "clk_t1") and not (80 - 8.64 < x < 120 + 8.64 and 80 - 8.64 < y < 120 + 8.64)
+    assert raw["partition_types"]["ty"]["clock"]["added_taps"][0]["xy"] == [x, y]
+    assert raw["partition_types"]["ty"]["clock"]["added_taps"][1]["xy"] == [30.0, 30.0]       # uncovered tap untouched
+    assert A.check(p, "ty") is None and A.covered(p, "ty") == []
+
+
+def test_covered_grid_tap_or_no_candidate_raises(monkeypatch):
+    p = _cov_plan([("clk_t1", (40.0, 40.0))], {"u_core": (80.0, 80.0, 120.0, 120.0)}, grid=[("clk", 100.0, 100.0)])
+    _cov_env(monkeypatch, p, {"clk_t1": [(40.0, 45.0)]})
+    with pytest.raises(ValueError, match="grid tap"):
+        A.resite_covered(p, p, dict(partition_types=p.types), "ty")
+    # sinks deep inside a core that fills the radius box: no legal site
+    q = _cov_plan([("clk_t1", (100.0, 100.0))], {"u_core": (20.0, 20.0, 180.0, 180.0)})
+    _cov_env(monkeypatch, q, {"clk_t1": [(100.0, 100.0)]})
+    with pytest.raises(ValueError, match="no legal site"):
+        A.resite_covered(q, q, dict(partition_types=q.types), "ty")
+
+
+def test_uncovered_type_is_untouched(monkeypatch):
+    p = _cov_plan([("clk_t1", (30.0, 30.0))], {"u_core": (80.0, 80.0, 120.0, 120.0)})
+    _cov_env(monkeypatch, p, {"clk_t1": [(30.0, 35.0)]})
+    assert A.resite_covered(p, p, dict(partition_types=p.types), "ty") == []
