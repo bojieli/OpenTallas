@@ -22709,3 +22709,4 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
 - 2026-11-28 22:01 PST PROP-GPLTD START: census of 4 dies, first actions
 - 2026-11-28 22:01 PST PROP-CLKLAND START: census of 4 dies, first actions
 - 2026-11-28 22:01 PST PROP-FTCROSS START: census of 4 dies, first actions
+- 2026-11-28 22:01 PST PROP-LAND-REACH START: census of 4 dies (C-LAND-REACH), first actions: locate QC Form E source fix + applicability to KV 58 landing types; re-screen S81/HEAD current plans. Will coordinate with KV-INT-R3/QC-INT-R3 before building.
