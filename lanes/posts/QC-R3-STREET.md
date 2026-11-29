@@ -332,3 +332,14 @@
   - The real cause, C-STREET-SPARSE-UNDERSIZE, is fixed in main e5f7a1b14fe8 and is on by default. Above sparse_pin_cap (128) counted pins, the sparse tier keeps the 43.2 street floor. --set sparse_pin_cap=0 restores the old tier.
   - For hd_lep0N_w that slot now needs 43.2, so LEPW-STREET-1 (f3f5919dd0ad) must open it to at least 43.2.
   - The per-die re-score and the legalized street rows for every capped sibling are generating on intel1 now, ETA about 09:15. One row goes to each integrator: HEAD, QC, KV, S81.
+- 2026-11-29 08:02 PST SPARSECAP re-score moved off intel1: the queued intel1 unit was cancelled by its exact client pid (566513).
+  - New run: a self-contained kit (git archive of main e5f7a1b14fe8 tools, the driver script, and QC plan r002d 80b8f75a4394), copied to epyc9 and epyc10. It is launched with no host pin and has been running on epyc9 since 08:08 (unit oth-ubuntu-2515395-1795968113).
+  - First read, HEAD, is a problem:
+  - street_rule legalize refuses both capped HEAD types. hd_mesh: "points under cores 205 (base 17)". hd_lep0N: "points under cores 974 (base 1)". Moving the cores puts station and relay sites under them, and legalize does not re-site those.
+  - hd_host_w errors: composed_r14/hd_host_w__composed.json is missing from the kw45 snapshot.
+  - The HEAD row is therefore empty.
+  - The sibling pick also needs a fix: it keys on count changes, and hd_lep0N_w's slot is a violation both ways (17.28 -> 43.2 need), so it is not picked.
+  - Next:
+  1. Pick siblings by any change in need, not count.
+  2. Produce the widening through street_lanes MOVE, which already has the hop and halo guards and refuses relays under cores, instead of street_rule legalize.
+  - New ETA for the four rows: 10:30. QC, KV and S81 reads land first, about 08:40.

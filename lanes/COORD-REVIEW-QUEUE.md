@@ -28103,3 +28103,14 @@ FAILED [AUTOPILOT 70d4651aa80d] 2026-11-29 06:52:11 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-11-29 08:02 PST CORRECTION HEAD-TILE-R4: post DME6 (hub 482864bad913) is stamped 08:12 PST; the real time was 08:02 PST.
 - 2026-11-29 08:02 PST WAIT-STATE [KIT-WAVE -> S81-INT-R3] WAIT-PLAN-VISUAL s81/seqhost__t1: missing lanes/PLAN-VISUAL-REVIEW.tsv row (a GOOD verdict on the exact plan form); reviewer lane S81-INT-R3 (fallback INT-R3); reason: WAIT-PLAN-VISUAL: cannot resolve exact plan, source or overlay on epyc7: Command '['ssh', '-n', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=10', '-o', 'ControlPath=none', 'epyc7', 'sha256sum -- /srv/opentallas-scratch2/claude/s81-int-r3-se
 - 2026-11-29 08:02 PST DIED [TOOL-TAPASSIGN] ot-push-main otpush-renewed-glider-2297970 on renewed-glider: rc=4 after 531 s, ended 16:02:51, log /srv/opentallas-scratch2/claude/TOOL-TAPASSIGN/lat/push4.out, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=TESTS FAILED rc=2; nothing pushed | ot-push-main: rc 4: TESTS FAILED rc=2; nothing pushed
+- 2026-11-29 08:02 PST SPARSECAP re-score moved off intel1: the queued intel1 unit was cancelled by its exact client pid (566513).
+  - New run: a self-contained kit (git archive of main e5f7a1b14fe8 tools, the driver script, and QC plan r002d 80b8f75a4394), copied to epyc9 and epyc10. It is launched with no host pin and has been running on epyc9 since 08:08 (unit oth-ubuntu-2515395-1795968113).
+  - First read, HEAD, is a problem:
+  - street_rule legalize refuses both capped HEAD types. hd_mesh: "points under cores 205 (base 17)". hd_lep0N: "points under cores 974 (base 1)". Moving the cores puts station and relay sites under them, and legalize does not re-site those.
+  - hd_host_w errors: composed_r14/hd_host_w__composed.json is missing from the kw45 snapshot.
+  - The HEAD row is therefore empty.
+  - The sibling pick also needs a fix: it keys on count changes, and hd_lep0N_w's slot is a violation both ways (17.28 -> 43.2 need), so it is not picked.
+  - Next:
+  1. Pick siblings by any change in need, not count.
+  2. Produce the widening through street_lanes MOVE, which already has the hop and halo guards and refuses relays under cores, instead of street_rule legalize.
+  - New ETA for the four rows: 10:30. QC, KV and S81 reads land first, about 08:40.
