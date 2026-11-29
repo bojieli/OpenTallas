@@ -91,6 +91,42 @@ def dist(p, q):
     return abs(p[0] - q[0]) + abs(p[1] - q[1])
 
 
+GUIDANCE_SCHEMA = "opentallas.lec_guidance.v1"     # TOOL-LECGUIDE: tools/die_plan/lec_guidance.py (self-contained here:
+                                                   # kit_wave stages this tool alone into the item work dir)
+
+
+def guidance_prefix(K, bf, rtl):
+    """the hierarchy prefix of the bound module's registers under the kit top ('' when it is the top, 'u_bound.' when
+    the top instantiates it once), None when it cannot be named"""
+    m = re.search(r"\bmodule\s+(\w+)", rtl)
+    top = None
+    if os.path.exists(f"{K}/config.mk"):
+        t = re.search(r"^\s*(?:export\s+)?DESIGN_NAME\s*[:?]?=\s*(\S+)", open(f"{K}/config.mk").read(), re.M)
+        top = t.group(1) if t else None
+    if not m or not top:
+        return None
+    if m.group(1) == top:
+        return ""
+    hits = []
+    for p in sorted(os.listdir(f"{K}/rtl")):
+        if p.endswith((".sv", ".v")) and f"{K}/rtl/{p}" != bf:
+            hits += re.findall(rf"\b{re.escape(m.group(1))}\s+(?:#\s*\([^;]*?\)\s*)?(\w+)\s*\(", open(f"{K}/rtl/{p}").read())
+    return hits[0] + "." if len(hits) == 1 else None
+
+
+def guidance_records(s, k, k2, W, pfx):
+    """pipeline_stage_added records of the k2 - k stations appended to lane s (data bits: a pure delay; epoch bit: the
+    station's asynchronous reset clears it, ref = the last original station's rst_n net)"""
+    st = lambda j: f"{pfx}u_ft_{s}_o_{j}"
+    data = dict(schema=GUIDANCE_SCHEMA, kind="pipeline_stage_added", step="relay_bay", tool="tools/die_plan/relay_bay.py",
+                bus=f"{s}.q", n=k2 - k, src=[f"{st(k - 1)}.q[{i}]" for i in range(W)],
+                stages=[[f"{st(j)}.q[{i}]" for i in range(W)] for j in range(k, k2)])
+    ep = dict(schema=GUIDANCE_SCHEMA, kind="pipeline_stage_added", step="relay_bay", tool="tools/die_plan/relay_bay.py",
+              bus=f"{s}.eq", n=k2 - k, src=[f"{st(k - 1)}.eq"], stages=[[f"{st(j)}.eq"] for j in range(k, k2)],
+              reset=dict(ref=f"net:{st(k - 1)}.rst_n", active=0, value=0))
+    return [data, ep]
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("kit")
@@ -136,6 +172,7 @@ def main(argv=None):
         print(f"FAIL_PREBUILD relay_bay: {T}: {len(bfs)} bound RTL files with ft stations (need exactly 1): {bfs}"); return 2
     bf = f"{K}/rtl/{bfs[0]}"; rtl = open(bf).read()
     out, decl, table, bad, pitch = [], {}, [], 0, None
+    glines, gpfx = [], guidance_prefix(K, bf, rtl)
     for ln in open(f"{K}/ft_stations.txt"):
         f = ln.split()
         if ln.startswith("#") or not f:
@@ -195,6 +232,8 @@ def main(argv=None):
                 new.append(f"    ot_dp_st #(.W({W})) u_ft_{s}_o_{j} (.clk(clk), .rst_n(rst_n), .d({s}_o_s{j-1}[{W-1}:0]), "
                            f".ea({s}_o_s{j-1}[{W}]), .q({q}[{W-1}:0]), .eq({q}[{W}]));")
             rtl = rtl.replace(m.group(0), "\n".join(new))
+            if gpfx is not None:
+                glines += guidance_records(s, k, k2, W, gpfx)
             ins = "".join(f"    wire [{W}:0] {s}_o_s{j};\n" for j in range(k - 1, k2 - 1))
             wl = re.search(rf"\n[ \t]*wire \[{W}:0\] {s}_o_s{k-2};\n", rtl) if k >= 2 else None
             if wl:
@@ -254,6 +293,11 @@ def main(argv=None):
         shutil.copyfile(tcl, f"{K}/grt_maxwire.tcl")
     json.dump(dict(schema="opentallas.declared_cycles.v1", form=FORM, owner_rule="TWO-STRIKES 11-03", kit=T,
                    max_hop_um=a.max_hop, repeater_pitch_um=pitch, lanes=decl), open(f"{K}/declared_cycles.json", "w"), indent=1)
+    if glines:            # TOOL-LECGUIDE: the stations this form added, as LEC guidance (lag-labelled stages)
+        with open(f"{K}/lec_guidance.jsonl", "a") as fh:
+            fh.write("".join(json.dumps(r, sort_keys=True) + "\n" for r in glines))
+    elif any(d["extra_cycles"] for d in decl.values()) and gpfx is None:
+        print(f"WARN relay_bay: {T}: added stations not recorded as LEC guidance (bound module instance not found)")
     print(f"RELAY_BAY PASS {T}: {nh} hops >= +10%, pitch {pitch}, stations {st}")
     return 0
 

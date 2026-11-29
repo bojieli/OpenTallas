@@ -1813,6 +1813,12 @@ def write_partition_freeze(P, tn, kd, recs, *, private_clock_mesh=None):
     if gray is not None:
         fz["lec_hints"] = dict(file="lec_hints.json", count=gray["count"], sha256=gray["sha256"],
                                gray_msb_twin=gray["added"])
+    # TOOL-LECGUIDE (OWNER 11-29): the kit_rtl LEC guidance records (one insert_relay per reset / start relay cell of the
+    # top), written as a side effect of the kit, before freeze/hash; lec.py maps the relay classes from them
+    import lec_guidance
+    lg = lec_guidance.stage_kit(kd)
+    if lg is not None:
+        fz["lec_guidance"] = lg
     if (kd / "signed_parent_source.json").is_file():
         fz["signed_parent_source"] = json.loads((kd / "signed_parent_source.json").read_text())
     (kd / "freeze.json").write_text(json.dumps(fz, indent=1) + "\n")
