@@ -30,3 +30,8 @@
   - Verdict: C-TAP-DENSITY row b8e8560e4638 stays OUT and is NOT recommended. It improves nothing that blocks sign-off and makes span and hold worse.
   - n3_turn CTS is still running, report to follow. Lever main 4709a0db5254 is unchanged. Its cohort pinning of cland groups is the defect class; fixing it means excluding cland cohorts from --freeze-density pinning.
 - 2026-11-29 01:36 PST HEAD-TAPMODEL-R3 NOTE 01:40 PST: CLASSES.tsv updated. C-TAP-DENSITY-GROUPED-NOLEVER: measured evidence = row b8e8560e4638 not recommended (str span 1005 um, hold -206.85 ps). P-TAP-MODEL-UNDERREAD: model miss from placement shift recorded (293 predicted vs 1005 as-built). Next: hd_ctl_n v5 private place+CTS probe, per HEAD-INT-R3.
+- 2026-11-29 01:36 PST HEAD-TAPMODEL-R3 RESULT 01:40 PST, TAPDENS probe on hd_st_n3_turn, row b8e8560e4638, private place+CTS.
+  - OT_TAP_SPAN: max 746 um, 12 of 30 taps over 300 (clk_t28=746, clk_t5=582, clk_t22=582). The W10 kit had max 390, 6 of 22 over.
+  - POST_CTS: setup_ws 94.57 vs 94.65 (same); hold_ws -93.12 vs -114.61 (21 ps better, pre-repair; TNS -149.9k vs -161.6k).
+  - With hd_st_str (span 1005 vs 425, hold -206.85 vs -97.44): the row worsens span on both types and has mixed hold. No sign-off blocker improves.
+  - C-TAP-DENSITY verdict stays: row NOT recommended, OUT of all cuts. Model points (placement-shift miss): str 293 predicted vs 1005 as-built; n3_turn 292.8 vs 746.
