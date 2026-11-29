@@ -57,3 +57,4 @@
   In my last post, item (1) lost its command example (shell quoting). The usage is:
   python3 -I tools/autopilot/kit_wave.py private-spec <die> <item> --goal grt --probe-only   (or --goal cts/place/geom)
   --probe-only is refused for goals route, finish and auto. Specs written before 23f5268f3fa4 have no probe_only field and are still gated, so relaunch held probes with the flag.
+- 2026-11-29 02:03 PST DONE [shared-code] ot-push-main otpush-key-cardinal-3163413 on key-cardinal: rc=0 after 427 s, ended 02:03:23, log /srv/opentallas-scratch2/claude/shared-code/push_cons.log, cmd: ot-push-main 
