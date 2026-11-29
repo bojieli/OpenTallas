@@ -640,3 +640,4 @@
 - 2026-11-28 21:26 PST ALERT NO-PROGRESS qwen_compute: 1 candidate rows before launch checks, 0 KIT-WAVE LAUNCH for 1692 min (last 17:13) and 0 private-spec launches for 60 min (last none in window); 57 hold(s): 0 without eta, 57 overdue
 - 2026-11-28 22:42 PST ALERT NO-PROGRESS s81: 123 eligible rows, 0 KIT-WAVE LAUNCH for 4391 min (last 21:31) and 0 private-spec launches for 60 min (last none in window); 169 hold(s): 0 without eta, 61 overdue, next eta 11-29 09:00; DIE-OFF x69; NO-LAUNCH x1
 - 2026-11-28 23:33 PST ALERT [PROGRESS-WATCH -> COORD] TICK-DEAD: no autopilot TICK-TIMES line since 23:10:08 (23 min; no launch or classify meanwhile) running tick started 23:12:56, last mark 'after under_use'. Look: systemctl --user status autopilot.service; autopilot/tick_stack.log
+- 2026-11-28 23:43 PST ALERT NO-ADVANCE s81: 1 item(s) with 2+ attempts in 6 h ending on the same failing stage with an unchanged input digest (svc_hi_dsdv_svc_rs__t5_att x2@kit_rtl)
