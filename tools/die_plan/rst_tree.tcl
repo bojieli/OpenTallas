@@ -40,7 +40,9 @@
 #   KEEP-BETTER (COORD 506f8ff, OT_RST_TREE_KEEP_BETTER default 1): every source edit runs inside an OpenDB ECO; the worst
 #   setup (slack_max) and the worst hold / removal (slack_min) over the edit's scope pins (S's pins, its leaves, every driver the
 #   edit made) are measured on placement parasitics before and after.  An edit that makes either worse by more than
-#   OT_RST_TREE_KEEP_EPS_PS (1 ps) is undone (OT_RST_TREE keep_stock line): that net keeps the stock netlist and the stock repair.
+#   OT_RST_TREE_KEEP_EPS_PS (1 ps) is undone.  The "after" side is judged REPAIRED (OT_RST_TREE_LOCAL_REPAIR, default 1):
+#   rsz::repair_net_cmd on the edit's own nets inside the ECO, so a copy net is not judged as an unbuffered wire.  An undone
+#   edit prints an OT_RST_TREE keep_stock line: that net keeps the stock netlist and the stock repair.
 #   (KV t4 B8: the tree without this rule took the u_rrl half-cycle relay paths from GRT clk -9.37 to -79.73.)
 # OT_RST_TREE_REPORT_ONLY=1: steps 1-2 only (level 0, one round), report what would change.  Report: one OT_RST_TREE line per source, one summary
 # line, and JSON at OT_RST_TREE_JSON (default $::env(REPORTS_DIR)/rst_tree.json when REPORTS_DIR exists).
@@ -561,6 +563,16 @@ namespace eval ::ot_rst_tree {
   }
   return $w
  }
+ # repair_design on single nets (rsz::repair_net_cmd: buffer + resize the driver for slew / cap / fanout); the instances it
+ # adds are inside the edit's ECO, so an undo removes them too.  -> {repaired failed}
+ proc local_repair {names} {
+  set ok 0; set bad 0
+  foreach nm $names {
+   if {[catch {set n [sta::find_net $nm]}] || $n eq "" || $n eq "NULL"} continue
+   if {[catch {rsz::repair_net_cmd $n 0 0 0} e]} {incr bad; puts "OT_RST_TREE local_repair $nm failed: $e"} else {incr ok}
+  }
+  return [list $ok $bad]
+ }
  proc worse {b a eps} { return [expr {$b ne "" && $a ne "" && $a < $b - $eps}] }
  proc run {} {
   variable taken; variable sw; variable drivers {}; variable newnets {}
@@ -587,7 +599,7 @@ namespace eval ::ot_rst_tree {
   set treed {}
   set keepb [expr {[env OT_RST_TREE_KEEP_BETTER 1] eq "1" && !$ronly}]
   set keps [env OT_RST_TREE_KEEP_EPS_PS 1]
-  set stock {}; set nstock 0
+  set stock {}; set nstock 0; set nlrep 0; set nlfail 0
   if {$keepb} {estimate_parasitics -placement}
   # ROUNDS: the census is re-taken on the edited netlist, so a source that only became wide through this pass's own copies
   # (an upstream reset driver now feeding N copies, a launcher re-seated after its driver clustered it) is treed as well
@@ -647,9 +659,19 @@ namespace eval ::ot_rst_tree {
      }
      set res [build $blk $db $S $a $taps $lv]
      if {$keepb} {
-      odb::dbDatabase_endEco $blk
       foreach d [lrange $drivers [llength [lindex $st 1]] end] {lappend sn {*}[inst_names [lindex $d 1]]}
       estimate_parasitics -placement
+      # LOCAL REPAIR (COORD: judge an edit after incremental repair, as commercial tools do): buffer / resize the edit's own
+      # nets (nets it created or gave a copy load, and S's outputs) inside the ECO, so the comparison is repaired tree vs stock
+      if {[env OT_RST_TREE_LOCAL_REPAIR 1] eq "1"} {
+       set en {}
+       foreach k [dict keys $newnets] { if {![dict exists [lindex $st 2] $k]} {dict set en $k 1} }
+       foreach it [$S getITerms] { if {[$it isOutputSignal] && [$it getNet] ne "NULL"} {dict set en [[$it getNet] getName] 1} }
+       lassign [local_repair [dict keys $en]] lr_ok lr_fail
+       incr nlrep $lr_ok; incr nlfail $lr_fail
+       estimate_parasitics -placement
+      }
+      odb::dbDatabase_endEco $blk
       set a_max [worst $sn max]; set a_min [worst $sn min]
       if {[worse $b_max $a_max $keps] || [worse $b_min $a_min $keps]} {
        odb::dbDatabase_undoEco $blk
@@ -716,7 +738,7 @@ namespace eval ::ot_rst_tree {
    }
    lappend djs [format {{"src":"%s","max_d_leg_um":%.1f,"depth_need":%d}} [string map {\\ \\\\ \" \\\"} $src] [expr {$len/double($dbu)}] [expr {$len > $reach}]]
   }
-  puts "OT_RST_TREE_KEEP_BETTER enabled $keepb stock $nstock eps_ps $keps"
+  puts "OT_RST_TREE_KEEP_BETTER enabled $keepb stock $nstock eps_ps $keps local_repair_nets $nlrep local_repair_failed $nlfail"
   puts [format "OT_RST_TREE_SUMMARY candidates %d sources %d launch %d copies %d invs %d bufs_removed %d skipped %d depth_need %d depth_need_d %d xtap_d %d rounds %d order_fallback %d fanout %d radius_um %s report_only %d" \
     $ncand [dict get $tot sources] [dict get $tot launch] [dict get $tot copies] [dict get $tot invs] [dict get $tot removed] [expr {[dict get $tot skipped] + $nineligible}] [dict get $tot depth_need] $ndn $xtap [dict get $tot rounds] [dict get $tot order_fallback] $fan [env OT_RST_TREE_RADIUS_UM 150] $ronly]
   set jp [env OT_RST_TREE_JSON [expr {[info exists ::env(REPORTS_DIR)] ? "$::env(REPORTS_DIR)/rst_tree.json" : ""}]]

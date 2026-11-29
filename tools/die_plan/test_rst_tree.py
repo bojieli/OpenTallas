@@ -49,9 +49,19 @@ proc sta::find_pin {nm} {
   if {![info exists ::IBYN($i)]} {return NULL}
   return [$::IBYN($i) findITerm $m]
 }
+proc sta::find_net {nm} {if {[info exists ::NBYN($nm)]} {return $::NBYN($nm)}; return NULL}
+namespace eval rsz {}
+set ::REPAIRED {}
+proc rsz::repair_net_cmd {n ml sm cm} {lappend ::REPAIRED $::NNAME($n)}
+# with ::SLACKPEN_UNREP a copy pin is that much worse until one of the copy's nets has been locally repaired
+proc unrep_pen {i} {
+  foreach t $::II($i) {set n $::ITN($t); if {$n ne "NULL" && [lsearch -exact $::REPAIRED $::NNAME($n)] >= 0} {return 0}}
+  return $::SLACKPEN_UNREP
+}
 # slack model: 0 everywhere; with ::SLACKPEN a pin of a copy (<src>_rtap_* / *_rt<k>) is ::SLACKPEN ps worse
 proc get_property {p prop} {
   if {[info exists ::SLACKPEN] && [string match *_rt* [$::ITI($p) getName]]} {return [expr {-$::SLACKPEN}]}
+  if {[info exists ::SLACKPEN_UNREP] && [string match *_rt* [$::ITI($p) getName]]} {return [expr {-[unrep_pen $::ITI($p)]}]}
   return 0
 }
 proc repair_design {args} {
@@ -496,6 +506,24 @@ def test_tree_never_makes_a_net_worse(tmp_path):
     assert ok, out
 
 
+def local_ok(tmp_path, hook=None):
+    """LOCAL REPAIR (COORD: judge after incremental repair): copies are 100 ps worse only while unrepaired -> with the per-edit
+    repair every edit is kept (nothing undone), and only the edits' own nets were repaired (never an unrelated net)"""
+    body = (f"set ::env(OT_RST_TREE) 1\nset ::env(OT_RST_TREE_REPAIR) 0\nset ::SLACKPEN_UNREP 100\n"
+            "set ::PRE [array names ::NBYN]\nproc wrap {} {uplevel #0 {source @HOOK@}}\nwrap\n"
+            "set own $::ot_rst_tree::newnets; foreach i $::INSTS {if {[string match *_rt* [$i getName]] || [string match *lpad* [$i getName]] || [string match *u_rr* [$i getName]]} {foreach t $::II($i) {if {$::ITD($t) eq \"out\" && $::ITN($t) ne \"NULL\"} {dict set own $::NNAME($::ITN($t)) 1}}}}\n"
+            "set foreign 0; foreach n [lsort -unique $::REPAIRED] {if {![dict exists $own $n]} {incr foreign; puts \"FOREIGN $n\"}}\n"
+            "puts \"UNDOS $::UNDOS REPAIRED [llength $::REPAIRED] FOREIGN $foreign\"\n")
+    rc, out = run_tcl(body, tmp_path, hook or HOOK)
+    ok = rc == 0 and "UNDOS 0 " in out and "keep_stock" not in out and "REPAIRED 0 " not in out and "FOREIGN 0" in out
+    return ok, out
+
+
+def test_edits_are_judged_after_local_repair(tmp_path):
+    ok, out = local_ok(tmp_path)
+    assert ok, out
+
+
 def test_keep_better_off_keeps_old_behaviour(tmp_path):
     rc, out = full(tmp_path, extra="set ::env(OT_RST_TREE_KEEP_BETTER) 0\nset ::SLACKPEN 100\n")
     assert rc == 0 and "BAD 0" in out and "keep_stock" not in out, out
@@ -811,12 +839,16 @@ SPECIAL = {
     "no_xtap_trigger": xtap_ok,
     "no_restore": scope_ok,
     "no_keep": keep_ok,
+    "no_local_repair": local_ok,
+    "repair_after_eco": local_ok,
     "no_undo": keep_ok,
     "keep_no_new_pins": keep_ok,
 }
 
 
 MUTANTS = {
+    "no_local_repair": ('if {[env OT_RST_TREE_LOCAL_REPAIR 1] eq "1"} {', "if {0} {"),
+    "repair_after_eco": ("   if {[catch {rsz::repair_net_cmd $n 0 0 0} e]}", "   if {[catch {expr 0} e]}"),
     "no_keep": (' proc worse {b a eps} { return [expr {$b ne "" && $a ne "" && $a < $b - $eps}] }', ' proc worse {b a eps} { return 0 }'),
     "no_undo": ("       odb::dbDatabase_undoEco $blk\n", ""),
     "keep_no_new_pins": ("foreach d [lrange $drivers [llength [lindex $st 1]] end] {lappend sn {*}[inst_names [lindex $d 1]]}", ""),
