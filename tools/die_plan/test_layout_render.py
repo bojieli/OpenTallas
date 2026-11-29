@@ -539,7 +539,7 @@ def test_hook_failed_render_still_stamped_once(tmp_path):
     assert [c.split()[0] for c in or_calls(tmp_path)] == ["grt"]
 
 
-@pytest.mark.parametrize("cells,t", [(100000, 300), (150001, 900), (300000, 1800), (900000, 3600)])
+@pytest.mark.parametrize("cells,t", [(10000, 300), (91226, 1642), (100000, 1800), (150001, 2700), (300000, 3600), (900000, 3600)])
 def test_hook_timeout_scales_with_cells(tmp_path, cells, t):
     k, r = hook_kit(tmp_path)
     (r / "3_5_place_dp.odb").unlink()
@@ -555,3 +555,28 @@ def test_hook_runtime_dir_is_private(tmp_path):
     (r / "3_5_place_dp.odb").unlink()
     run_hook(k, tmp_path, "5_1_grt", env={"TMPDIR": str(tmp_path)}, or_body=f"stat -c %a \"$XDG_RUNTIME_DIR\" > {tmp_path}/xdg_mode; exit 0")
     assert (tmp_path / "xdg_mode").read_text().strip() == "700"
+
+
+def test_hook_timeout_writes_render_timeout_verdict_and_retry_gets_double_budget(tmp_path):
+    """SHARED-GATES 11-29: a timed-out render is an explicit RENDER-TIMEOUT verdict (file + summary line), never a silent absence; the retry
+    gets twice the budget and a success removes the verdict."""
+    k, r = hook_kit(tmp_path)
+    (r / "3_5_place_dp.odb").unlink()
+    rep = k / "run/reports/asap7/t/base"
+    rep.mkdir(parents=True)
+    (rep / "synth_stat.txt").write_text("   Number of cells:    91226\n")
+    p = run_hook(k, tmp_path, "5_1_grt", env={"OT_LAYOUT_RENDER_TIMEOUT": "2"}, or_body="exec sleep 100")
+    v = (k / "run/layout_review/grt/RENDER-TIMEOUT").read_text()
+    assert v.startswith("RENDER-TIMEOUT") and "label=grt" in v and "cells=91226" in v and "timeout_s=2" in v and "rc=124" in v
+    assert "RENDER-TIMEOUT" in p.stdout and "RENDER-TIMEOUT" in (k / "run/layout_review/summary.txt").read_text()
+    assert not (k / "run/layout_review/grt/.stamp").exists()
+    p2 = run_hook(k, tmp_path, "5_1_grt", or_body="exit 0")             # the next stage hook: budget max(1642, 2 * 2)
+    assert not (k / "run/layout_review/grt/RENDER-TIMEOUT").exists() and (k / "run/layout_review/grt/.stamp").exists()
+    (k / "run/layout_review/grt/.stamp").unlink()
+    (k / "run/layout_review/grt/RENDER-TIMEOUT").write_text("RENDER-TIMEOUT\ntimeout_s=1642\n")
+    p3 = run_hook(k, tmp_path, "5_1_grt", or_body="exit 3")
+    assert "timeout 3284 s, 91226 cells" in p3.stdout                    # retry after a 1642 s timeout: doubled
+
+
+def test_wrapper_total_hook_bound_covers_three_scaled_renders():
+    assert "OT_LAYOUT_RENDER_TOTAL_S:-10800" in (CF / "grt183_make.sh").read_text()
