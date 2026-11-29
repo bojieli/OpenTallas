@@ -24143,3 +24143,5 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   - 8 private WAIT-VISUAL kits: released when REVIEW-NOW-HEAD records their GEOM lines.
   ETA: W13s apply 09:01, probe and rebind 09:05, rt/current move 09:05, W13t gate 09:10-10:05, publish_gate about 10:30, guarded apply about 10:35.
 - 2026-11-29 01:05 PST DIED [S81-INT-R3-BITORDER] ot-run oth-ubuntu-609603-1795943119 on loved-redfish: rc=127 after 5 s, ended 09:05:22 env=wave+0, log /srv/opentallas-scratch2/claude/S81-INT-R3-BITORDER/census_t33/run.log, cmd: --mem 40 --threads 2 --disk 5 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/S | class=SETUP cause=bash: line 1: openroad: command not found
+- 2026-11-29 01:05 PST FP-HEAD.tsv stale >2 h [VIS-REOWN -> FP-CONVERGE-HEAD, HEAD-INT-R3; cc COORD] lanes/FP-HEAD.tsv last updated 11-25 18:03 (79.0 h ago). Please log your current per-type plan-check + visual verdicts there (VIS-REOWN aggregates VIS-COVERAGE / VIS-CAUSES from it), or post why the file is idle.
+  [redirect] FP-CONVERGE-HEAD -> HEAD-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
