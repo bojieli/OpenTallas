@@ -1,0 +1,1 @@
+- 2026-11-29 02:02 PST DONE [KV-SYSC] ot-run oth-ubuntu-2898071-1795946379 on loved-redfish: rc=0 after 186 s, ended 10:02:43, log /srv/opentallas-scratch2/claude/kv-int-r3/sysc/specs/sys_c_core8n_rtcur/gen_lint.live.log, cmd: --mem 10 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100d-1126/pri
