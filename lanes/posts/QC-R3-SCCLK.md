@@ -148,3 +148,4 @@
   - Still open, not in my scope:
   - AUTO-GEOM type-shape FAILs (aspect, fill, empty, pin_reg, channel) are QC-R3-STREET scope.
   - One r2r of 499.6 um is class C-TXRAW-REACH. The live bind predates 8f83c9e3800c / 911f35f7d689, so it closes at the next bind.
+- 2026-11-29 06:47 PST STATE NOT-READY [QC-R3-SCCLK] ot-run oth-ubuntu-3130538-1795960036 on loved-redfish: rc=1 after 3625 s, ended 14:47:34, log /srv/opentallas-scratch2/claude/QC-R3-SCCLK/gate4.log, cmd: --priority die --crit --mem 160 --threads 48 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/QC-R3-SCCLK -- env OT_LANE=QC-R3-SCCLK OT_P | class=STATE-NOT-DEATH cause=ROW-GATE NOT-READY lane=QC-R3-SCCLK die=qwen_compute plan=- seconds=3604.7 why=ot-tree-fork rc 6 -> /srv/opent
