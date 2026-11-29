@@ -182,3 +182,16 @@ def test_ot_clk_argv_maps_top_point_keepouts():
     O = importlib.import_module('ot_clk')
     src = open(O.__file__).read()
     assert 'point_keepouts_um' in src and '--clock-point-keepouts' in src
+
+
+class _PD(_P):
+    types = {"phy": {"outline_um": [200.0, 200.0], "clock": {"die_clock_keepouts_um": [[0.0, 0.0, 150.0, 190.0]]}},
+             "soft": {"outline_um": [200.0, 200.0]}}
+
+
+def test_die_clock_keepouts_always_on_and_mirrored():
+    # DIE-CLOCK-KEEPOUT: the plan key works without --clock-type-keepouts (the carve lives in the plan, not in an env)
+    s = D.SiteMap(_PD())
+    assert len(s.forb) == 2 and {r[4] for r in s.forb} == {"keepout"}
+    assert s.why((151.0, 95.0)) == "keepout" and s.legal((153.0, 95.0))
+    assert s.why((275.0, 100.0)) == "keepout" and s.legal((275.0, 5.0))

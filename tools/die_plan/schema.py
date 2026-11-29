@@ -652,6 +652,8 @@ SCHEMA = {
                         # output changes earlier = contract guarantee + worst output-hold slack; absent = contract
                         "out_hold_guarantee_ps": {"type": "number"},
                         "keepouts_um": {"type": "array", "items": _rect},
+                        # DIE-CLOCK-KEEPOUT 11-29: type-frame rects no die clock cell may take (die_trial SiteMap only)
+                        "die_clock_keepouts_um": {"type": "array", "items": _rect},
                         # Die clock driver islands are uniform physical reservations, not extra tile IO.
                         "die_islands_um": {"type": "array", "items": _rect},
                         # FALLBACK-HEAD-2 (opt-in): reserved site rectangles in the type frame (gen_phys

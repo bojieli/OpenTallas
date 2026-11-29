@@ -641,6 +641,15 @@ class SiteMap:
                     a, b = P.to_die(n, (x0, y0)), P.to_die(n, (x1, y1))
                     self.forb.append((min(a[0], b[0]) - halo, min(a[1], b[1]) - halo,
                                       max(a[0], b[0]) + halo, max(a[1], b[1]) + halo, "keepout"))
+        # DIE-CLOCK-KEEPOUT (11-29, review-1 F7): a type's clock.die_clock_keepouts_um are type-frame rects no die
+        # clock cell may take (+ the hard-core halo), always on.  Unlike clock.keepouts_um (opt-in, and read by the
+        # type's own tap / reset derivation) this key is die-clock-only, so the plan carries the carve instead of a
+        # private wrapper's environment.  Types without the key: unchanged.
+        for n, p in P.parts.items():
+            for x0, y0, x1, y1 in (P.types[p["type"]].get("clock", {}) or {}).get("die_clock_keepouts_um", []) or []:
+                a, b = P.to_die(n, (x0, y0)), P.to_die(n, (x1, y1))
+                self.forb.append((min(a[0], b[0]) - halo, min(a[1], b[1]) - halo,
+                                  max(a[0], b[0]) + halo, max(a[1], b[1]) + halo, "keepout"))
         if CLOCK_TYPE_KEEPOUTS:                 # FABLE-DIE-S81: landing band rects of every
             bh = 0.54                           # type are no die clock-cell site (ring-ff fills them); 2-row halo
             for n, p in P.parts.items():
