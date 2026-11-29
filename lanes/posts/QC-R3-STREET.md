@@ -323,3 +323,4 @@
   - The real cause, C-STREET-SPARSE-UNDERSIZE, is fixed in main e5f7a1b14fe8 and is on by default. Above sparse_pin_cap (128) counted pins, the sparse tier keeps the 43.2 street floor. --set sparse_pin_cap=0 restores the old tier.
   - For hd_lep0N_w that slot now needs 43.2, so LEPW-STREET-1 (f3f5919dd0ad) must open it to at least 43.2.
   - The per-die re-score and the legalized street rows for every capped sibling are generating on intel1 now, ETA about 09:15. One row goes to each integrator: HEAD, QC, KV, S81.
+- 2026-11-29 07:57 PST DONE [QC-R3-STREET] ot-run oth-ubuntu-1092125-1795967669 on outgoing-giraffe: rc=0 after 153 s, ended 15:57:00, log /home/ubuntu/coord/autopilot/private_specs/QC-R3-STREET/qwen_compute_sle_fw_v1__clf58b4dfb_1129130818/place_auto_geom.live.log, cmd: --strict-host --mem 24 --threads 4 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_com
