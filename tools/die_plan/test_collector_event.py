@@ -149,3 +149,19 @@ def test_status_without_an_exact_current_alias_fails_at_gen():
     c["collector_local_sources"][0]["fault"] = "other_fault"
     with pytest.raises(ValueError, match=r"CLAND-STATUS-SITE T\.b:.*outside"):
         LP.tcl(plan(c), "T")
+
+
+def test_soft_status_alias_follows_a_band_whose_rect_moved():
+    """C-CLAND-STATUS-SITE-OUTLINE: published row band differs from clock.bands only in rect_um; status point inside the row's own band"""
+    c = compact_status_plan()
+    moved = dict(c["bands"]["b"], rect_um=[70, 21, 99, 41])
+    c["collector_local_sources"][0]["band"] = moved
+    text = LP.tcl(plan(c), "T")
+    assert "{landing_ready_b 100.00000 25.00000}" in text
+
+
+def test_soft_status_alias_with_another_band_field_still_fails():
+    c = compact_status_plan()
+    c["collector_local_sources"][0]["band"] = dict(c["bands"]["b"], rect_um=[70, 211, 99, 231], width=2)
+    with pytest.raises(ValueError, match=r"CLAND-STATUS-SITE T\.b:.*outside"):
+        LP.tcl(plan(c), "T")

@@ -958,6 +958,25 @@ def collector_event(c):
                 local_sources=c.get('collector_local_sources',[]),children=c.get('collector_children',[]))
 
 
+def _same_band(row_band, band, xy):
+    """C-CLAND-STATUS-SITE-OUTLINE (S81-INT-R3-T31 11-29): the published collector_local_sources row and clock.bands[name] describe the
+    same landing band; after a band re-site the two rect_um differ (slice_station t46/t47/t48 and svc rs t5/t7/rs_w t1: published row
+    on the current pin, bands[] rect from the earlier seat) while every other field is equal.  The alias still has to be the SAME band
+    (all fields but rect_um equal) and its status point has to lie in the published row's own band rect + the 17.28 um status reach."""
+    if row_band == band:
+        return True
+    if not isinstance(row_band, dict) or not isinstance(band, dict) or not xy:
+        return False
+    if {k: v for k, v in row_band.items() if k != 'rect_um'} != {k: v for k, v in band.items() if k != 'rect_um'}:
+        return False
+    r = row_band.get('rect_um')
+    if not r or len(r) != 4:
+        return False
+    reach = 17.28
+    e = reach + 1e-6
+    return r[0] - e <= xy[0] <= r[2] + e and r[1] - e <= xy[1] <= r[3] + e
+
+
 def _soft_status_site(tn, type_row, source, published, band):
     """Recover an impossible stale sidecar seat from its exact current physical alias.
 
@@ -976,7 +995,7 @@ def _soft_status_site(tn, type_row, source, published, band):
     name = source['name']
     matches = [
         row for row in published
-        if row['name'] == name and row.get('band') == band
+        if row['name'] == name and _same_band(row.get('band'), band, row.get('xy_um'))
         and all(row.get(role) == source.get(role) == f'landing_{role}_{name}'
                 for role in ('ready', 'fault'))
         and row.get('xy_um') is not None and row['xy_um'] == row.get('pin_xy_um')
