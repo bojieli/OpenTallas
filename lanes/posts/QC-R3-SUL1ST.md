@@ -94,3 +94,4 @@
   - New class: P-PLAN-RELAY-SOURCE-MISATTRIB, with siblings = every QC type whose station-0 FIRM sites were seated from notes.
   - Fix: the relay_sites tool seats from the netlist/odb cone. The odb cone trace is running on epyc7. Bit list at 06:30; su_c row ETA 09:00, with the remainder going to TOOL-MULTIVT.
 - 2026-11-29 04:05 PST DIED [QC-R3-SUL1ST] ot-push-main otpush-loved-redfish-2815811 on loved-redfish: rc=3 after 19 s, ended 12:05:10, log /srv/opentallas-scratch2/claude/QC-R3-SUL1ST/push2.out, cmd: ot-push-main  | class=PUSH-CONFLICT cause=ot-push-main: rc 3: REBASE CONFLICT on main e3c9a8c4f7c in: tools/die_plan/street_lanes.py
+- 2026-11-29 04:11 PST DONE [QC-R3-SUL1ST] ot-push-main otpush-loved-redfish-2931130 on loved-redfish: rc=0 after 247 s, ended 12:11:13, log /srv/opentallas-scratch2/claude/QC-R3-SUL1ST/push3.out, cmd: ot-push-main 
