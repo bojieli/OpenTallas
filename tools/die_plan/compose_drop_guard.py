@@ -188,6 +188,13 @@ def group(path):
     return ".".join(parts[:3] if parts[0] in ("partition_types", "sidecar:collector") else parts[:2])
 
 
+SEALED_KEY = "compose_drop_list"     # P-COMPOSE-DROP-FORM: the plan's own sealed drop list; compose rewrites it, so it is never a finding itself
+
+
+def _sealed(path):
+    return path == SEALED_KEY or path.startswith(SEALED_KEY + ".") or path.startswith(SEALED_KEY + "[")
+
+
 def guard(prev, new, history=(), rows=(), drop_pats=()):
     """[(kind, path, extra)] of every finding; history = [(name, plan)], rows = [(name, base, row)]"""
     found = [("DROP", show(p), "") for p in drops(prev, new)]
@@ -196,7 +203,33 @@ def guard(prev, new, history=(), rows=(), drop_pats=()):
         found += [("REVERT", show(p), "to " + n) for p, n in reverts(pf, nf, [(n, flatten(h)) for n, h in history])]
     for name, base, row in rows:
         found += [(k, show(p), "row " + name) for k, p in row_check(base, row, new)]
-    return [(k, p, x, intended(k, p, drop_pats)) for k, p, x in found]
+    return [(k, p, x, intended(k, p, drop_pats)) for k, p, x in found if not _sealed(p)]
+
+
+def declared_pats(paths):
+    """drop-list patterns naming exactly these dotted paths and everything under them (a later row may re-add part of a container)"""
+    out = []
+    for p in paths:
+        lp = literal_pat(p)
+        out += [("DROP", lp), ("DROP", lp + ".*"), ("DROP", lp + "[[]*")]
+    return out
+
+
+def step_drops(before, after):
+    """dotted paths one compose step (a row) removed, at the highest missing level"""
+    return [show(p) for p in drops(before, after) if not _sealed(show(p))]
+
+
+def seal(prev, new, pats):
+    """P-COMPOSE-DROP-FORM: write NEW[compose_drop_list] = the declared drops of NEW vs PREV (drop-list lines, so the list is part of the
+    plan and its sha and travels with the sealed form) -> (named, unnamed).  Undeclared drops are never sealed: PRE COMPOSEDROP keeps
+    failing on them.  No declared drop -> the key is removed (a base plan's list never carries into the next compose)."""
+    new.pop(SEALED_KEY, None)
+    text, named, unnamed = emit_drop_list(prev, new, pats)
+    lines = [ln for ln in text.splitlines() if ln.startswith("DROP ")]
+    if lines:
+        new[SEALED_KEY] = lines
+    return named, unnamed
 
 
 SC_GROUPS = (("collector_local_sources", "local_sources", "name"), ("collector_children", "children", "index"))
@@ -311,7 +344,7 @@ def plan_drop_pats(new, plan_path=None):
     """P-COMPOSE-DROP (QC-R3-TREERTL 11-27): intended drops a plan carries itself: plan key compose_drop_list (drop-list lines) and
     the file <plan>.drop_list that compose emits next to the plan"""
     pats = []
-    v = (new or {}).get("compose_drop_list")
+    v = new.get("compose_drop_list") if isinstance(new, dict) else None
     if isinstance(v, (list, tuple)):
         pats += load_drop_list_lines([str(x) for x in v])
     if plan_path:

@@ -65,6 +65,7 @@ sys.path.insert(0, str(HERE))
 import row_normalize as RN  # noqa: E402
 import row_gate_cow as COW  # noqa: E402
 import row_keyclash as KC  # noqa: E402
+import compose_drop_guard as CDG  # noqa: E402
 
 SCHEMA = "row-ready.v1"
 MISSING = object()
@@ -215,14 +216,47 @@ def apply_row(s, plan_in, plan_out, report, cwd, env, log):
     return dict(rc=3 if conf else 0, applied=n, conflicts=conf[:50], n_conflicts=len(conf))
 
 
-def apply_rows(specs, plan_in, plan_out, work, cwd, env, drop_failed=False, writes_out=None):
+def script_declared(plan_out, report):
+    """drop-list lines a script row declares: <out>.drop_list, compose_drop_list.txt beside <out> (rows_compose_drop_list.py) and the
+    report's intended_drops.  The beside-file is renamed after reading so the next row never inherits it."""
+    lines = []
+    for fp in (plan_out + ".drop_list", os.path.join(os.path.dirname(plan_out), "compose_drop_list.txt")):
+        try:
+            lines += Path(fp).read_text().splitlines()
+            if fp.endswith("compose_drop_list.txt"):
+                os.replace(fp, plan_out + ".compose_drop_list.txt")
+        except OSError:
+            pass
+    try:
+        lines += [str(x) for x in (json.loads(Path(report).read_text()) or {}).get("intended_drops") or []]
+    except (OSError, ValueError, AttributeError):
+        pass
+    return lines
+
+
+def row_declared(s, before, after, plan_out, report, intend=()):
+    """P-COMPOSE-DROP-FORM -> (declared paths, step paths): the drops this row's step made that the row declares.  An ops row (explicit
+    replace values) and a merge row (merge3 removes only what the row deleted against its own base) declare every drop by construction;
+    a script row declares through script_declared() files; the ledger row's intended_drops (intend) name drops of any kind of row."""
+    step = CDG.step_drops(before, after)
+    if not step:
+        return [], []
+    if s["kind"] in ("ops", "merge"):
+        return step, step
+    pats = CDG.load_drop_list_lines(list(intend) + script_declared(plan_out, report))
+    return [p for p in step if CDG.intended("DROP", p, pats)], step
+
+
+def apply_rows(specs, plan_in, plan_out, work, cwd, env, drop_failed=False, writes_out=None, declared_out=None, intend=None):
     """apply every row in order -> (rc, [per-row record]); rc != 0 at the first row that fails or conflicts, or, with drop_failed
     (rolling compose), that row is recorded dropped=True, the running plan stays as before it, and rc != 0 only when no row applied.
-    writes_out (a list) gets one {plan path tuple: add|del|set} per spec, {} for a dropped one (P-ROW-SILENT-OVERWRITE, row_keyclash)"""
+    writes_out (a list) gets one {plan path tuple: add|del|set} per spec, {} for a dropped one (P-ROW-SILENT-OVERWRITE, row_keyclash).
+    declared_out (a list) gets the dotted paths every applied row declares it drops (row_declared; intend[i] = ledger drop-list lines)"""
     cur, recs = plan_in, []
     for i, s in enumerate(specs):
         nxt = str(Path(work) / f"apply_{i}.json")
-        r = apply_row(s, cur, nxt, str(Path(work) / f"row_{i}_report.json"), cwd, env, str(Path(work) / "apply.log"))
+        rpt = str(Path(work) / f"row_{i}_report.json")
+        r = apply_row(s, cur, nxt, rpt, cwd, env, str(Path(work) / "apply.log"))
         recs.append(dict(spec_record(s), **r))
         if r["rc"]:
             if not drop_failed:
@@ -231,8 +265,14 @@ def apply_rows(specs, plan_in, plan_out, work, cwd, env, drop_failed=False, writ
             if writes_out is not None:
                 writes_out.append({})
             continue
-        if writes_out is not None:
-            writes_out.append(KC.writes(json.loads(Path(cur).read_text()), json.loads(Path(nxt).read_text())))
+        if writes_out is not None or declared_out is not None:
+            before, after = json.loads(Path(cur).read_text()), json.loads(Path(nxt).read_text())
+            if writes_out is not None:
+                writes_out.append(KC.writes(before, after))
+            if declared_out is not None:
+                dec, step = row_declared(s, before, after, nxt, rpt, (intend or {}).get(i) or ())
+                declared_out += dec
+                recs[-1]["drops"] = dict(step=len(step), declared=len(dec), undeclared=[p for p in step if p not in set(dec)][:20])
         cur = nxt
     if cur == plan_in:
         return (recs[-1]["rc"] if recs else 2), recs
@@ -470,9 +510,13 @@ def gate(a):
     t0 = time.time()
     pdir = (tree / a.base).parent
     plan = pdir / (a.plan_name or f"plan_row_{re.sub(r'[^A-Za-z0-9_.-]', '_', lane)}.json")
-    wr = []
+    wr, declared = [], []
+    try:                                                  # P-COMPOSE-DROP-FORM: ledger rows' intended_drops ride in the row meta
+        intend = {i: list(m.get("intended_drops") or []) for i, m in enumerate(json.loads(Path(a.row_meta).read_text()) if a.row_meta else [])}
+    except (OSError, ValueError, AttributeError):
+        intend = {}
     rc, recs = apply_rows(specs, str(tree / a.base), str(plan), str(work), str(L), dict(base_env, OT_DIE_PLAN_TOOLS=str(L / "tools/die_plan")),
-                          drop_failed=a.drop_failed_rows, writes_out=wr)
+                          drop_failed=a.drop_failed_rows, writes_out=wr, declared_out=declared, intend=intend)
     R["rows"] = recs
     R["row_id"], R["overrides"] = a.row_id or lane, sorted(set(a.overrides))
     sec["apply"] = round(time.time() - t0, 1)
@@ -547,8 +591,19 @@ def gate(a):
     if nrep.get("error"):
         done("NOT", f"normalize crashed: {nrep['error']}")
         return finish()
-    if nrep["changed"] or tap_types or reach_types:
-        RN.dump(raw, plan)
+    # P-COMPOSE-DROP-FORM (COORD 11-29): the declared drops are sealed INTO the plan (compose_drop_list, part of its sha and of the form);
+    # PRE COMPOSEDROP then fails only on undeclared ones, and an undeclared drop stops the gate here, before a multi-hour bind
+    named, unnamed = CDG.seal(braw, raw, CDG.declared_pats(declared) + CDG.load_drop_list_lines([x for v in intend.values() for x in v]))
+    R["compose_drops"] = dict(declared=len(named), undeclared=len(unnamed), first_undeclared=unnamed[:20])
+    RN.dump(raw, plan)
+    try:
+        Path(str(plan) + ".drop_list").write_text("".join(ln + "\n" for ln in raw.get(CDG.SEALED_KEY) or [])
+                                                   + "".join(f"#UNNAMED DROP {p}\n" for p in unnamed))
+    except OSError:
+        pass
+    if unnamed and os.environ.get("OT_COMPOSE_DROP") != "warn":
+        done("NOT", f"COMPOSEDROP {len(unnamed)} undeclared drop(s) (no row op, script drop list or intended_drops names them): {unnamed[:5]}")
+        return finish()
     nfail = {k: [tn for tn, x in v.items() if isinstance(x, dict) and (x.get("failed") or x.get("bank_failed"))]
              for k, v in nrep["steps"].items() if isinstance(v, dict)}
     nfail = {k: v for k, v in nfail.items() if v}

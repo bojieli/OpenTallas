@@ -119,7 +119,8 @@ def gate_cmd(a, st, batch, out, plan_name):
         cmd += ["--tap-manifest", str(Path(a.tap_manifest).resolve())]
     if getattr(a, "r8_pin_pre", None) is not None:      # P-ROLL-R8-PIN-DROP 11-28: the roll gates on the pinned R8 table, never an unpinned re-derive
         cmd += ["--r8-pin-pre", str(a.r8_pin_pre), "--r8-pin-pre-sha256", a.r8_pin_pre_sha256, "--r8-pin-extra", str(a.r8_pin_extra)]
-    meta = [dict(group=gi, ids=row_ids(r, x), overrides=list(r.get("overrides") or [])) for gi, r in enumerate(batch) for x in r["rows"]]
+    meta = [dict(group=gi, ids=row_ids(r, x), overrides=list(r.get("overrides") or []), intended_drops=list(r.get("intended_drops") or []))
+            for gi, r in enumerate(batch) for x in r["rows"]]
     mp = Path(str(out) + ".rowmeta.json")
     mp.parent.mkdir(parents=True, exist_ok=True)
     mp.write_text(json.dumps(meta) + "\n")
@@ -145,7 +146,8 @@ def compose_drops(prev, tree, rel, applied):
     except (OSError, ValueError, KeyError):
         return dict(intended=[], unnamed=[])
     lines = [str(x) for r in applied for x in (r.get("intended_drops") or [])]
-    text, named, unnamed = CDG.emit_drop_list(pl, nw, CDG.load_drop_list_lines(lines))
+    # P-COMPOSE-DROP-FORM: row_gate sealed the rows' declared drops into the plan (compose_drop_list)
+    text, named, unnamed = CDG.emit_drop_list(pl, nw, CDG.load_drop_list_lines(lines) + CDG.plan_drop_pats(nw))
     try:
         (Path(str(Path(tree) / rel) + ".drop_list")).write_text(text)
     except OSError:
