@@ -55276,8 +55276,6 @@
     "ot_hbm_sm_kv_line"
    ],
    "place_prefer": [
-    "epyc10",
-    "epyc9",
     "intel2",
     "epyc2",
     "epyc7",
