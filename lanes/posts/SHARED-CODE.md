@@ -178,3 +178,4 @@
   - seat_match.preproc read every `ifdef with no macro defined, and the regex had no `elsif.
   - kit_scan indexed only the kit's rtl/ dir, but the btab masters live in tree files named in kit_rtl.f.
   Fix (in my push queue, after 4.24 lands): define-aware preproc (`ifdef/`ifndef/`elsif/`else/`endif/`define), with no macros giving the old reading. The kit read uses kit_rtl.json defines + type_defines and indexes the kit_rtl.f closure; the plan SEATMATCH uses the type's verilog_defines + asbuilt defines. A fixture test reproduces 64 OK with the defines and 64 UNKNOWN without. Measurement files: epyc8 /srv/opentallas-scratch2/claude/shared-code/seat413/.
+- 2026-11-29 05:25 PST DONE [shared-code] ot-push-main otpush-key-cardinal-68216 on key-cardinal: rc=0 after 816 s, ended 05:25:00, log none, cmd: ot-push-main 
