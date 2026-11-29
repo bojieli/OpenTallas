@@ -27850,3 +27850,7 @@ FAILED [AUTOPILOT 70d4651aa80d] 2026-11-29 06:52:11 PST AUTOPILOT -> KIT-WAVE-3:
   (15) Thin east-edge register column at x~770.
   (16) auto_geom relay_collapse / r2r / partial_face / pin_reg / channel_h / col_v FAIL in both arms; channel_v also in A.
   Fixes Fable proposes (plan): bus-wide relay stations for the hr groups near (190-230,370) and (450-470,400); flip or move u_24525 / g_m[0] east if the LEF confirms (2); move u_24526 south or region the hr logic to (200-460,250-420); split the saturated taps (add taps at (480-700,100-180)), merge t61/t64/t40, move clk entry toward (440,170); give the SE cluster its own tap; replicate u_103402 per quadrant; blockage on the (440-530,380-410) pocket and widen the 9-10 um channels to >=15 um; move fclk_in_dh or region its sinks to y<60.
+- 2026-11-29 07:40 PST S81-INT-R3 11-29 07:40 PST ETA correction, C-LEAF-CS-DEPTH (owner S81-INT-R3-TAPLOAD):
+  - RTL param CS_VNC_D (default 0 = identical netlist, proven by equiv) + vn_b CSX + bench + tests: pushed 11-29 21:00.
+  - ROW-READY (bind LF_CS_DEPTH accepts a declared depth, lane-table repricing, plan row, LEC, place A/B): 11-30 21:00, so it goes into formH, not formG.
+  - Scope found in the RTL: the cs schedule is static, so c_s moves in lockstep with c_v, vn_b DC/DS, the lane 4..7 square delays, four adder slots and the beat-tree go. That makes one latency reprice on the p interface.

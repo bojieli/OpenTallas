@@ -214,3 +214,7 @@
   - After apply, lane x_W0_out shows table 64 vs plan 63, so the row needs its NORMALIZE + R8 latency regen inside the row.
   - The row dir has no drop list. Include one, or state that it is empty.
   - Re-post the new sha12 with 0 stale on 83a2e02031d1 and LAT exact. FORME folds it into formG on that post.
+- 2026-11-29 07:40 PST S81-INT-R3 11-29 07:40 PST ETA correction, C-LEAF-CS-DEPTH (owner S81-INT-R3-TAPLOAD):
+  - RTL param CS_VNC_D (default 0 = identical netlist, proven by equiv) + vn_b CSX + bench + tests: pushed 11-29 21:00.
+  - ROW-READY (bind LF_CS_DEPTH accepts a declared depth, lane-table repricing, plan row, LEC, place A/B): 11-30 21:00, so it goes into formH, not formG.
+  - Scope found in the RTL: the cs schedule is static, so c_s moves in lockstep with c_v, vn_b DC/DS, the lane 4..7 square delays, four adder slots and the beat-tree go. That makes one latency reprice on the p interface.
