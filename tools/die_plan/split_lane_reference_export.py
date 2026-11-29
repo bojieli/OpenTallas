@@ -2,6 +2,8 @@
 """split_lane_reference_export: freeze the lane payloads of a BASE bind for a type split (FABLE-FIX-KV-PV-CUT 11-16).
 
     python3 tools/die_plan/split_lane_reference_export.py REF_OUT.json GROUPS.json -- bind PLAN --out DIR --asbuilt AB ...
+    python3 tools/die_plan/split_lane_reference_export.py --rereceipt REF.json --old-tree OLD --new-tree NEW --out REF_NEW.json
+                                                         [--modules M,M] [--define-set A,B]...
 
 Runs the ordinary bind of the UNSPLIT plan up to build_buses (same arguments as bind.py after "--"), then writes the
 opentallas.split_lane_reference.v1 file that split_bind_routes.prefill / split_source_guard.validate_guard read
@@ -65,8 +67,117 @@ def build(b, all_lanes, groups):
                 source_graph_sha256=SSG.logical_graph_fingerprint(b), rtl_sources=receipts)
 
 
+class ReceiptRefused(ValueError):
+    """the re-receipt could not be proven; run the full exporter (bind of the unsplit plan) instead"""
+
+
+def _yosys():
+    import os
+    import shutil
+    return os.environ.get("OT_YOSYS") or shutil.which("yosys") or str(Path.home() / ".local/opentallas-tools/bin/yosys")
+
+
+def _equiv_script(old_file, new_file, module, defines, incdirs):
+    d = " ".join(f"-D{x}" for x in defines)
+    i = " ".join(f"-I{x}" for x in incdirs)
+    def one(f, tag):
+        return (f"read_verilog -sv {d} {i} {f}\nhierarchy -check -top {module}\nproc\nflatten\nasync2sync\nopt_clean\n"
+                f"rename {module} {tag}\ndesign -stash {tag}_d\n")
+    return (one(old_file, "gold") + one(new_file, "gate") +
+            "design -reset\ndesign -copy-from gold_d -as gold gold\ndesign -copy-from gate_d -as gate gate\n"
+            "miter -equiv -flatten -make_outputs gold gate m\nhierarchy -top m\nopt_clean\n"
+            "sat -tempinduct -prove trigger 0 -set-init-zero -seq 4 -verify m\n")
+
+
+def prove_module_equivalent(old_file, new_file, module, defines=(), yosys=None, timeout=1800):
+    """Sequential equivalence of one module between two RTL files (yosys miter + temporal induction, same ports required).
+    Returns the proof tag; raises ReceiptRefused for a parse failure, a port / logic difference or an unproven induction
+    (a refusal is never a verdict that the lanes changed: it only means this cheap proof does not apply)."""
+    import subprocess
+    import tempfile
+    old_file, new_file = Path(old_file).resolve(), Path(new_file).resolve()
+    with tempfile.TemporaryDirectory(prefix="rereceipt_") as td:
+        script = Path(td) / "eq.ys"
+        script.write_text(_equiv_script(old_file, new_file, module, defines, {str(old_file.parent), str(new_file.parent)}))
+        try:
+            r = subprocess.run([yosys or _yosys(), "-q", "-s", str(script)], capture_output=True, text=True, timeout=timeout)
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            raise ReceiptRefused(f"module {module}: equivalence run failed to start/finish: {exc}") from exc
+    if r.returncode != 0:
+        tail = (r.stderr or r.stdout).strip().splitlines()[-3:]
+        raise ReceiptRefused(f"module {module}: not proven equivalent (defines {list(defines)}): {' | '.join(tail)[:300]}")
+    return "yosys-miter-tempinduct"
+
+
+def rereceipt(ref_path, old_tree, new_tree, out_path, modules=None, define_sets=None, yosys=None):
+    """New split-lane-reference file whose module receipts follow RTL edits that are PROVEN not to change the module.
+
+    A receipt (kind module) whose body in NEW_TREE differs from the receipt is rewritten only when (1) the body in OLD_TREE
+    still has exactly the receipt sha (OLD_TREE is the tree the reference was frozen from), and (2) old and new bodies are
+    sequentially equivalent for every define set (no define set given = no defines).  Anything else raises ReceiptRefused and
+    nothing is written.  payload_sha256 / lanes / cells are copied untouched; the output is a NEW file (never in place) and the
+    proof record goes beside it as OUT.rereceipt.json.  include receipts are never rewritten."""
+    import bind_elab as E
+    ref_path, out_path = Path(ref_path), Path(out_path)
+    if out_path.exists() or out_path.resolve() == ref_path.resolve():
+        raise ReceiptRefused(f"{out_path} exists / is the input: the re-receipt writes a NEW file")
+    ref = json.loads(ref_path.read_text())
+    want = None if not modules else set(modules)
+    sets = [tuple(s) for s in (define_sets or [()])]
+    proof, changed, same = {}, 0, 0
+    for e in ref.get("rtl_sources", []):
+        if e.get("kind") != "module" or (want is not None and e.get("module") not in want):
+            continue
+        rel = e["file"]
+        if Path(rel).is_absolute():
+            raise ReceiptRefused(f"{e['module']}: receipt file {rel} is absolute (outside the tree)")
+        op, np_ = Path(old_tree) / rel, Path(new_tree) / rel
+        if not op.is_file() or not np_.is_file():
+            raise ReceiptRefused(f"{e['module']}: {rel} missing in the old or new tree")
+        ob, nb = E.module_body(op, e["module"]), E.module_body(np_, e["module"])
+        if not ob or not nb:
+            raise ReceiptRefused(f"{e['module']}: module absent from {rel}")
+        osha, nsha = hashlib.sha256(ob.encode()).hexdigest(), hashlib.sha256(nb.encode()).hexdigest()
+        if osha != e["sha256"]:
+            raise ReceiptRefused(f"{e['module']}: OLD_TREE body sha {osha[:12]} != receipt {e['sha256'][:12]}: not the tree this reference was frozen from")
+        if nsha == osha:
+            same += 1
+            continue
+        tags = [prove_module_equivalent(op, np_, e["module"], ds, yosys) for ds in sets]
+        proof[e["module"]] = dict(file=rel, old_sha256=osha, new_sha256=nsha, proof=tags[0], define_sets=[list(s) for s in sets])
+        e["sha256"] = nsha
+        changed += 1
+    out_path.write_text(json.dumps(ref, separators=(",", ":")) + "\n")
+    Path(str(out_path) + ".rereceipt.json").write_text(json.dumps(dict(
+        from_reference=str(ref_path), payload_sha256=ref.get("payload_sha256"), unchanged=same, rewritten=changed,
+        modules=proof), indent=1) + "\n")
+    return dict(rewritten=changed, unchanged=same, modules=sorted(proof), payload_sha256=ref.get("payload_sha256"))
+
+
+def _rereceipt_main(argv):
+    import argparse
+    ap = argparse.ArgumentParser(prog="split_lane_reference_export.py --rereceipt")
+    ap.add_argument("--rereceipt", required=True, metavar="REF")
+    ap.add_argument("--old-tree", required=True)
+    ap.add_argument("--new-tree", required=True)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--modules", default="")
+    ap.add_argument("--define-set", action="append", default=[], help="comma list of defines; repeat for several sets")
+    a = ap.parse_args(argv)
+    sets = [[d for d in s.split(",") if d] for s in a.define_set] or None
+    try:
+        rep = rereceipt(a.rereceipt, a.old_tree, a.new_tree, a.out, [m for m in a.modules.split(",") if m] or None, sets)
+    except ReceiptRefused as exc:
+        print(f"SPLIT_LANE_REFERENCE_REReceipt REFUSED {exc}; use the full exporter (bind of the unsplit plan)")
+        return 3
+    print("SPLIT_LANE_REFERENCE_REReceipt " + json.dumps(rep, sort_keys=True))
+    return 0
+
+
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
+    if argv and argv[0] == "--rereceipt":
+        return _rereceipt_main(argv)
     if "--" not in argv or argv.index("--") != 2:
         print(__doc__)
         return 2
