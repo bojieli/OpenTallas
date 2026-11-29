@@ -59,7 +59,7 @@ def git(*a, cwd=REPO):
 
 
 def ssh(host, cmd, check=True, inp=None):
-    p = subprocess.run(["ssh", "-o", "BatchMode=yes", host, cmd], capture_output=True, text=True, input=inp)
+    p = subprocess.run(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", host, cmd], capture_output=True, text=True, input=inp)
     if check and p.returncode:
         raise RuntimeError(f"ssh {host} failed: {p.stderr[-500:]}")
     return p.stdout
@@ -107,7 +107,7 @@ def stage(commit, host):
     arch = subprocess.Popen(["git", "archive", commit, "--", *paths], cwd=REPO, stdout=subprocess.PIPE)
     gz = subprocess.Popen(["gzip", "-1"], stdin=arch.stdout, stdout=subprocess.PIPE)
     arch.stdout.close()
-    subprocess.run(["ssh", host, f"rm -rf {tmp} && mkdir -p {tmp} && tar -xz -C {tmp}"], stdin=gz.stdout, check=True)
+    subprocess.run(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", host, f"rm -rf {tmp} && mkdir -p {tmp} && tar -xz -C {tmp}"], stdin=gz.stdout, check=True)
     if arch.wait() or gz.wait():
         raise RuntimeError(f"git archive {commit} failed")
     overlay = False
@@ -118,12 +118,12 @@ def stage(commit, host):
     # TOOL fixes it depends on (backward-compatible; never RTL), recorded in HARNESS_OVERLAY.
     tar = subprocess.Popen(["tar", "-c", "-C", str(HERE.parent.parent), "tools/exactness", *TOOL_OVERLAY],
                            stdout=subprocess.PIPE)
-    subprocess.run(["ssh", host, f"tar -x -C {tmp}"], stdin=tar.stdout, check=True)
+    subprocess.run(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", host, f"tar -x -C {tmp}"], stdin=tar.stdout, check=True)
     fix = f"{REMOTE}/fixtures/build"
     if ssh(host, f"test -d {fix}/models && echo yes", check=False).strip() != "yes":
         t = subprocess.Popen(["tar", "-c", "-C", str(BUILD_MODELS.parent), "models/qwen3-reduced-v1",
                               "models/deepseek-v4.1-flash-reduced-v2"], stdout=subprocess.PIPE)
-        subprocess.run(["ssh", host, f"mkdir -p {fix} && tar -x -C {fix}"], stdin=t.stdout, check=True)
+        subprocess.run(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", host, f"mkdir -p {fix} && tar -x -C {fix}"], stdin=t.stdout, check=True)
     ssh(host, f"ln -s {fix} {tmp}/build && echo {commit} > {tmp}/SOURCE_COMMIT && "
               f"echo {int(overlay)} > {tmp}/HARNESS_OVERLAY && mv {tmp} {d}")
     return d

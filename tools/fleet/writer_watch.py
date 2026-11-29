@@ -88,7 +88,7 @@ def post(msg, host, run=subprocess.run):
     if host.startswith("intel2"):
         cmd = ["bash", os.path.expanduser("~/coord/bin/post.sh"), "FLEET-WATCH-WRITER", msg]
     else:
-        cmd = ["ssh", "-o", "BatchMode=yes", "intel2", "bash", "~/coord/bin/post.sh", "FLEET-WATCH-WRITER", msg]
+        cmd = ["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "intel2", "bash", "~/coord/bin/post.sh", "FLEET-WATCH-WRITER", msg]
     try:
         return run(cmd, capture_output=True, text=True, timeout=60).returncode == 0
     except Exception:

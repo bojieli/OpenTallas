@@ -355,7 +355,7 @@ def cmd_harvest(a):
         fh.write("die\ttype\thost\tkit\ttt_setup_ps\tdump_dir\tcommand\n")
         for r in jobs:
             dd = f"{a.lane_dir}/sts/{r['die']}/{r['type']}"
-            cmd = (f"timeout 600 ssh -n -o ControlPath=none {r['host']} 'python3 -I {a.tool} dump-cmd {shlex.quote(r['kit'])} {dd}' && "
+            cmd = (f"timeout 600 ssh -o ConnectTimeout=20 -o BatchMode=yes -n -o ControlPath=none {r['host']} 'python3 -I {a.tool} dump-cmd {shlex.quote(r['kit'])} {dd}' && "
                    f"ot-run --mem 24 --threads 8 --hosts {r['host']} --dir {dd} -- bash {dd}/sts_dump.sh")
             fh.write("\t".join([r["die"], r["type"], r["host"], r["kit"], r["tt_setup_ps"], dd, cmd]) + "\n")
     print(f"SETUP-TO-STAGE harvest: {len(jobs)} setup-miss kits -> {out / 'jobs.tsv'}")

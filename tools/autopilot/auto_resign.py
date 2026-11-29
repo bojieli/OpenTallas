@@ -677,37 +677,37 @@ def stage_tools(AP, host, root, tag, shas):
     d = "%s/claude/auto-resign/tools/%s" % (root, tag)
     h = AP.ssh_host(host)
     # a READY export is never rewritten: a running sign-off may be reading it
-    if AP.sh(["ssh", "-o", "BatchMode=yes", "-o", "ControlPath=none", h, "test -f %s/READY" % shlex.quote(d)], timeout=60)[0] == 0:
+    if AP.sh(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ControlPath=none", h, "test -f %s/READY" % shlex.quote(d)], timeout=60)[0] == 0:
         return d, ""
     rels = ["tools/die_plan"] + [r for r in CLOCK_FAMILY_RELS if r in shas and not r.startswith("tools/die_plan")]
     key = content_key(AP, tag, rels)
     c = "%s/claude/auto-resign/tools/by-content/%s" % (root, key) if key else d
     q = shlex.quote
     # one ssh: extract into the content dir unless it is complete, then hardlink-copy it into the tag dir
-    extract = ("git -C %s archive %s -- %s | ssh -o BatchMode=yes -o ControlPath=none %s %s"
+    extract = ("git -C %s archive %s -- %s | ssh -o ConnectTimeout=20 -o BatchMode=yes -o ControlPath=none %s %s"
                % (q(str(AP.REPO)), q(tag), " ".join(q(r) for r in rels), q(h),
                   q("mkdir -p %s && tar -C %s -xf - && touch %s/.content-ready && find %s -type f -exec chmod a-w {} +" % (c, c, c, c))))
-    have = AP.sh(["ssh", "-o", "BatchMode=yes", "-o", "ControlPath=none", h, "test -f %s/.content-ready" % q(c)], timeout=60)[0] == 0 if key else False
+    have = AP.sh(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ControlPath=none", h, "test -f %s/.content-ready" % q(c)], timeout=60)[0] == 0 if key else False
     if not have:
         rc, _, err = AP.sh(["bash", "-c", "set -o pipefail; " + extract], timeout=600)
         if rc:
             return None, "tools export to %s: %s" % (host, err.strip()[-200:])
     if key:
-        rc, _, err = AP.sh(["ssh", "-o", "BatchMode=yes", "-o", "ControlPath=none", h, "mkdir -p %s && cp -al %s/. %s/ && touch %s/.extracted" % (q(d), q(c), q(d), q(d))], timeout=300)
+        rc, _, err = AP.sh(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ControlPath=none", h, "mkdir -p %s && cp -al %s/. %s/ && touch %s/.extracted" % (q(d), q(c), q(d), q(d))], timeout=300)
         if rc:
             return None, "hardlink tools %s -> %s on %s: %s" % (c, d, host, err.strip()[-200:])
     else:
-        rc, _, err = AP.sh(["ssh", "-o", "BatchMode=yes", "-o", "ControlPath=none", h, "touch %s/.extracted" % q(d)], timeout=60)
+        rc, _, err = AP.sh(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ControlPath=none", h, "touch %s/.extracted" % q(d)], timeout=60)
     commit = hub_git(AP, "rev-parse", tag + "^{commit}")[1].strip()
     man = dict(schema="opentallas.resign_tag_manifest.v1", tag=tag, commit=commit, files=shas)
     payload = json.dumps(man, indent=1) + "\n"
     drv = DRIVER.read_text()
     for name, text in (("tag_manifest.json", payload), ("resign_driver.py", drv)):
-        rc, _, err = AP.sh(["ssh", "-o", "BatchMode=yes", "-o", "ControlPath=none", h, "cat > %s/.%s.new && mv -f %s/.%s.new %s/%s" % (q(d), name, q(d), name, q(d), name)],
+        rc, _, err = AP.sh(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ControlPath=none", h, "cat > %s/.%s.new && mv -f %s/.%s.new %s/%s" % (q(d), name, q(d), name, q(d), name)],
                            timeout=120, input=text)       # a NEW file renamed over the name: never a write through a hardlink shared with another tag dir
         if rc:
             return None, "%s to %s: %s" % (name, host, err.strip()[-200:])
-    rc, _, err = AP.sh(["ssh", "-o", "BatchMode=yes", "-o", "ControlPath=none", h, "touch %s/READY" % q(d)], timeout=60)
+    rc, _, err = AP.sh(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ControlPath=none", h, "touch %s/READY" % q(d)], timeout=60)
     return (d, "") if rc == 0 else (None, "READY on %s: %s" % (host, err.strip()[-200:]))
 
 
@@ -766,7 +766,7 @@ def retire_tools(AP, host, root, keep_tags, age_h=RETIRE_AGE_H):
     r = AP.rpy(host, RETIRE_SCAN, dict(base=base, age_h=age_h, keep=sorted(keep_tags)), timeout=300)
     out = []
     for p in list(r.get("tags") or []) + list(r.get("content") or []):
-        rc, so, se = AP.sh(["ssh", "-o", "BatchMode=yes", "-o", "ControlPath=none", AP.ssh_host(host), "ot-delete %s" % shlex.quote(p)], timeout=900)
+        rc, so, se = AP.sh(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ControlPath=none", AP.ssh_host(host), "ot-delete %s" % shlex.quote(p)], timeout=900)
         out.append((p, ((so or se or "").strip().splitlines() or [""])[-1][:160]))
     return out
 
@@ -1250,7 +1250,7 @@ def launch(AP, c, p, ctx, it, plan, cid, ap_dir):
     anyhost = bool(it.get("anyhost")) or host_draining(getattr(AP, "_otrun_status_cache", None) or otrun_status(AP), c["host"])   # FLOW-OPS-0900 fix 4 (ar-fc71b26d7642 on intel1)
     if anyhost:                                        # ARHOST_1111: the output dir exists so ot-run can stage it
         h = AP.ssh_host(c["host"])
-        if AP.sh(["ssh", "-o", "BatchMode=yes", "-o", "ControlPath=none", h, "mkdir -p %s" % shlex.quote(out)], timeout=60)[0]:
+        if AP.sh(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ControlPath=none", h, "mkdir -p %s" % shlex.quote(out)], timeout=60)[0]:
             it.update(status="WAIT", why="ARHOST: mkdir %s on %s failed" % (out, c["host"]))
             return False
     argv = job_argv(AP, c, p, d, out, tag, bc, mem, anyhost=anyhost)

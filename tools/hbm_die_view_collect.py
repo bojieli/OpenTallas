@@ -37,7 +37,7 @@ def main():
     files = [f'{r}/view/{m}.lef', f'{r}/view/{m}_ss.lib', f'{r}/view/{m}_ff.lib', f'{r}/corner_sta.json',
              f'{r}/check.json', f'{r}/SOURCE_COMMIT', f'{r}/args']
     subprocess.run(['scp', '-q'] + [f'{a.host}:{f}' for f in files] + [str(out)], check=True)
-    met = subprocess.run(['ssh', a.host, f"python3 -c \"import json;d=json.load(open('{r}/physical.json'));"
+    met = subprocess.run(['ssh', '-o', 'ConnectTimeout=20', '-o', 'BatchMode=yes', a.host, f"python3 -c \"import json;d=json.load(open('{r}/physical.json'));"
                           f"m=d['place_and_route']['metrics'];g=d['design'];print(json.dumps(dict(status=d.get('status'),"
                           f"drc=g.get('drc'),antenna=g.get('antenna'),cell_um2=m.get('standard_cell_area_um2'),"
                           f"seq_um2=m.get('sequential_area_um2'),core_um2=m.get('core_area_um2'),"

@@ -123,7 +123,7 @@ print(json.dumps(result))
 
 def remote(args,code):
     command='source ~/.opentallas-env && cd '+shlex.quote(str(args.remote_source))+' && python3 - '+shlex.quote(str(args.remote_root))
-    return subprocess.run(['ssh',args.host,command],input=code,text=True,capture_output=True,check=True).stdout
+    return subprocess.run(['ssh', '-o', 'ConnectTimeout=20', '-o', 'BatchMode=yes',args.host,command],input=code,text=True,capture_output=True,check=True).stdout
 
 
 def run(args):

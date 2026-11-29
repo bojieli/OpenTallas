@@ -853,7 +853,7 @@ def static_remote(host, work_dir, tree, plan, asbuilt, plan_sha256, runner=subpr
            + (f" --tool-root {q(str(tool_root))}" if tool_root else "")
            + (f" --die {q(str(die))}" if die else "")
            + "".join(f" --peer {q(d + '=' + str(t) + (':' + str(b) if b else ''))}" for d, (t, b) in sorted((peers or {}).items())))
-    argv = ["bash", "-c", cmd] if host in hub_names else ["ssh", "-n", "-o", "BatchMode=yes", "-o", "ControlPath=none", host, "bash -c " + q(cmd)]
+    argv = ["bash", "-c", cmd] if host in hub_names else ["ssh", "-o", "ConnectTimeout=20", "-n", "-o", "BatchMode=yes", "-o", "ControlPath=none", host, "bash -c " + q(cmd)]
     p = runner(argv, capture_output=True, text=True, timeout=4 * STEP_TIMEOUT_S + 600)
     txt = (p.stdout or "") + (p.stderr or "")
     got = [ln[len("PG_STATIC "):] for ln in txt.splitlines() if ln.startswith("PG_STATIC ")]

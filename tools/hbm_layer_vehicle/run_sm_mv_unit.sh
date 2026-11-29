@@ -10,11 +10,11 @@ set -uo pipefail
 REV=$1; SMW=$2; BUNDLE=$3; OUT=$4; LAYERS=${5:-smoke}; HOST=${HOST:-ot-epyc5}; FIX=$OUT/src/results/rtl/hbm_ds_layer_tput_1018/fixtures
 WT=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
 SHA=$(git -C "$WT" rev-parse "$REV")
-ssh "$HOST" "mkdir -p $OUT/src $OUT/out $OUT/work && rm -rf $OUT/src/*" || exit 2
+ssh -o ConnectTimeout=20 -o BatchMode=yes "$HOST" "mkdir -p $OUT/src $OUT/out $OUT/work && rm -rf $OUT/src/*" || exit 2
 git -C "$WT" archive "$SHA" tools/hbm_layer_vehicle tools/hdc_golden_v41.py tools/hdc_golden.py tools/rtl_gpu_sm_exact.py \
   tools/rtl_hdc_v41_blockdot_campaign.py rtl/test/hbm_accel/sm_attn/tb_hbm_smh_attn.sv results/rtl/hbm_ds_layer_tput_1018/fixtures/L00 \
   results/rtl/hbm_ds_layer_tput_1018/fixtures/L02 results/rtl/hbm_ds_layer_tput_1018/fixtures/L14 \
-  results/rtl/hbm_ds_layer_tput_1018/fixtures/head | ssh "$HOST" "tar -x -C $OUT/src" || exit 2
+  results/rtl/hbm_ds_layer_tput_1018/fixtures/head | ssh -o ConnectTimeout=20 -o BatchMode=yes "$HOST" "tar -x -C $OUT/src" || exit 2
 echo "$SHA" | ssh "$HOST" "cat > $OUT/src/REV"
 VL='VERILATOR=$HOME/.local/opentallas-tools/verilator-5.050/bin/verilator'
 T="cd $OUT/src && $VL HDC_V41_ARITH=chunk8 python3 tools/hbm_layer_vehicle/sm_mv_unit.py run --bundle $BUNDLE --work $OUT/work"

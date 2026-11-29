@@ -1413,7 +1413,7 @@ def _host_sync_unlocked(host, name, prev, do_flip=True, smoke_here=False, *, onl
     if "HAVE" not in r.stdout:
         link = ["--link-dest", f"{D}/{prev}/"] if prev else []          # a prev that is not on D: rsync warns and copies (first cut on a new D)
         args = ["rsync", "-a", "--relative", "--exclude=__pycache__", *link,
-                "-e", "ssh -o ControlPath=none -o BatchMode=yes", *[f"{RT}/{name}/./{p}" for p in HOST_PATHS],
+                "-e", "ssh -o ConnectTimeout=20 -o ControlPath=none -o BatchMode=yes", *[f"{RT}/{name}/./{p}" for p in HOST_PATHS],
                 f"{host}:{D}/.{name}.partial/"]
         r = run(args, timeout=1800)
         if r.returncode:

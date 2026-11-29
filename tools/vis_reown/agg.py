@@ -68,7 +68,7 @@ def db_discover(write=True):
     import ast
     res = {}
     for h in LIVE_HOSTS:
-        p = subprocess.run(["timeout", "180", "ssh", "-o", "ControlPath=none", "-o", "BatchMode=yes", h, "python3 -I -"], input=DISCOVER_PY,
+        p = subprocess.run(["timeout", "180", "ssh", "-o", "ConnectTimeout=20", "-o", "ControlPath=none", "-o", "BatchMode=yes", h, "python3 -I -"], input=DISCOVER_PY,
                            capture_output=True, text=True)
         try:
             paths = json.loads(p.stdout or "[]")

@@ -43,7 +43,7 @@ def main():
            stimulus_sha256=sha(a.stimulus),full_resident_admitted=False,full_token=False,adoption=False,
            model_headlines='UNCHANGED',timing_scope='833ps bench clock; original finiteHBM CLK_PS833 REQ/RSP15ns and3.9us refresh. Preloads and6000-cycle refresh warmup excluded from diagnostic operation timing; no500ns loaded/shared-service or token-rate claim.',
            claim_boundary='Three actual rank0 resident routed descriptor fragments at L13/L26/L33 and full K. Real checkpoint weights/fresh golden; retained L0 input activation stimulus. Existing finite fetch and padded512-tag bench join into historical W13 SM. No compact adapter, runtime router, connected activations, all32SM/96rank arithmetic, collectives, attention/KV/SU/SFU or current hardware/SSFF qualification.')
-    ssh=['ssh','-i',str(a.ssh_key),a.host];scp=['scp','-q','-i',str(a.ssh_key)]
+    ssh=['ssh', '-o', 'ConnectTimeout=20', '-o', 'BatchMode=yes','-i',str(a.ssh_key),a.host];scp=['scp','-q','-i',str(a.ssh_key)]
     def remote(cmd):return subprocess.run(ssh+[cmd],capture_output=True,text=True,timeout=180)
     def checked(cmd):
         p=remote(cmd)

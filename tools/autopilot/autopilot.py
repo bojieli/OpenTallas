@@ -2387,7 +2387,7 @@ def push_admission_to_hub(dest, hub=None, run=None):
         if run(ssh + ["test -f " + shlex.quote(dest + "/BUNDLE.json")], stdin=subprocess.DEVNULL, timeout=60).returncode == 0:
             return True
         part = f"{dest}.part.{os.getpid()}"
-        if run(["rsync", "-a", "-e", "ssh -o BatchMode=yes -o ControlPath=none", dest + "/", f"{hub}:{part}/"], stdin=subprocess.DEVNULL, timeout=600).returncode:
+        if run(["rsync", "-a", "-e", "ssh -o ConnectTimeout=20 -o BatchMode=yes -o ControlPath=none", dest + "/", f"{hub}:{part}/"], stdin=subprocess.DEVNULL, timeout=600).returncode:
             return False
         r = run(ssh + [f"test -f {shlex.quote(dest + '/BUNDLE.json')} && rm -rf {shlex.quote(part)} || mv -T {shlex.quote(part)} {shlex.quote(dest)}"],
                 stdin=subprocess.DEVNULL, timeout=60)

@@ -24,7 +24,7 @@ m=json.loads((b/'selected_vehicle_build_manifest.json').read_text());m['files'].
 m['scope']='Corrected126-source private frontend input manifest; missing real return-tree RF dependency added; no build receipt'
 (out/'selected_vehicle_build_manifest.json').write_text(json.dumps(m,indent=2)+'\n')
 (out/'dependency_repair.json').write_text(json.dumps(dict(scope='Actual dependency omission repair only; frontend01 frozen failure retained',dependency=dependency,source_count_before=125,source_count_after=126,unchanged=['All125 original source bytes','Fullsix TB, clocks/reset,72 tracepoint bindings, actual43 selected statements','Weights/all1012frameROM+7XSROMs/CTL/gold/15epochs','Verilator settings, capacityreservation256GB/1thread/disk80GB, no process/wall limit','CAP reset CFG with faults retained; no numericPASS, nativeNULL, original deadlines'],changed=['One existing CEA source file added','source_files.f appends that existing module','Fresh fullsix_frontend_02 directory and source hash manifest']),indent=2)+'\n')
-subprocess.run(['ssh','ot-epyc4','mkdir -p /srv/opentallas-scratch/claude/s81-qf-producer-source-1019/fullsix_repair_inputs'],check=True)
+subprocess.run(['ssh', '-o', 'ConnectTimeout=20', '-o', 'BatchMode=yes','ot-epyc4','mkdir -p /srv/opentallas-scratch/claude/s81-qf-producer-source-1019/fullsix_repair_inputs'],check=True)
 subprocess.run(['scp',str(dst),str(out/'source_files.f'),str(out/'selected_vehicle_build_manifest.json'),'ot-epyc4:/srv/opentallas-scratch/claude/s81-qf-producer-source-1019/fullsix_repair_inputs/'],check=True)
 script=r'''
 from pathlib import Path
@@ -49,6 +49,6 @@ for r in json.load(open(out/'selected_vehicle_build_manifest.json'))['files']:as
 (out/'frozen_inputs.json').write_text(json.dumps(dict(scope='Corrected actual126-source immutable stage only; no frontend/build',files=files,files_count=len(files),bytes=sum(r['bytes'] for r in files),diff_from_frontend01=dict(added=['src/'+path],changed=changed),nativephase=None,numeric_PASS=None),indent=2)+'\n')
 print('STAGED_NO_BUILD',len(files),sum(r['bytes'] for r in files),changed)
 '''
-subprocess.run(['ssh','ot-epyc4','python3 -'],input=script.encode(),check=True)
+subprocess.run(['ssh', '-o', 'ConnectTimeout=20', '-o', 'BatchMode=yes','ot-epyc4','python3 -'],input=script.encode(),check=True)
 subprocess.run(['scp','ot-epyc4:/srv/opentallas-scratch/claude/s81-qf-producer-source-1019/fullsix_frontend_02/frozen_inputs.json',str(out/'frozen_inputs.json')],check=True)
 print('Corrected source126 stage only',sha)

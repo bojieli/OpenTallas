@@ -3179,7 +3179,7 @@ def run(host, mem, cmd, d=None, max_wait=None, env="", quiet=False, quiet_notrun
     remote = scratch_env(host) + workdir_guard + scratch_place_sh(d, cmd, tag=tag, host=host) \
         + (f"cd {shlex.quote(d)} || {{ echo OT_RUN_NOCD {tag} >&2; exit 96; }}; " if d else "") \
         + ((EVENT and EVM.rt_pin_sh(tag, EVENT[0])) or rt_pin_sh(tag)) + inner + f'; rc=$?; echo "OT_RUN_EXIT {tag} $rc" >&2; exit $rc'
-    p = subprocess.Popen(["ssh", "-o", "ServerAliveInterval=30", "-o", "ServerAliveCountMax=6", host, remote], stderr=subprocess.PIPE)
+    p = subprocess.Popen(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ServerAliveInterval=30", "-o", "ServerAliveCountMax=6", host, remote], stderr=subprocess.PIPE)
     state = dict(started=False, rc=None, nocd=False, unit="?", refused=None, connfail=False)
     LAST_RUN["connfail"] = False
     unblock = lambda: signal.pthread_sigmask(signal.SIG_UNBLOCK, SIGS)
@@ -3299,7 +3299,7 @@ def selftest(hosts):
         # report ran=True on every host.  A request above physical RAM is refused by the front end itself (pick_hosts: "exceeds physical RAM after mandatory headroom").
         rc2, ran2 = unadmittable_case(h, f"{m}.b")
         rc3, ran3 = run(h, 1, ["true"], d="/nonexistent-ot-run-selftest", quiet=True)
-        ls = subprocess.run(["ssh", "-o", "ControlPath=none", h, f"ls {m}.a {m}.b 2>/dev/null; rm -f {m}.a {m}.b"],
+        ls = subprocess.run(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ControlPath=none", h, f"ls {m}.a {m}.b 2>/dev/null; rm -f {m}.a {m}.b"],
                             capture_output=True, text=True, timeout=60).stdout.split()
         ok = (rc1, ran1) == (7, True) and ls == [f"{m}.a"] and rc2 in (75, 78) and ran2 is False and (rc3, ran3) == (96, False)
         bad += not ok
@@ -4978,14 +4978,14 @@ def spill_fwd_cmd(src, dst, roots, stamp, listed=False, metadata_scope=None):
             f"find {rels} ! -name {SPILL_MARK} \\( -type f -o -type l \\) -print0 > {shlex.quote(stamp + '.inputs')} "
             f"&& printf %s {scope_json} > {shlex.quote(stamp + '.scope')} && touch {stamp}")
     stc = "cd / && tar --null --no-recursion -T - -cf - | zstd -q -1 -T8" if listed else f"tar -C / -cf - {rels} | zstd -q -1 -T8"
-    return (f"ssh -o ControlPath=none -o BatchMode=yes {src} {shlex.quote(stc)}" + (f" < {shlex.quote(listed)}" if listed else "") + " | "
-            f"ssh -o ControlPath=none -o BatchMode=yes {dst} {shlex.quote(dcmd)}")
+    return (f"ssh -o ConnectTimeout=20 -o ControlPath=none -o BatchMode=yes {src} {shlex.quote(stc)}" + (f" < {shlex.quote(listed)}" if listed else "") + " | "
+            f"ssh -o ConnectTimeout=20 -o ControlPath=none -o BatchMode=yes {dst} {shlex.quote(dcmd)}")
 
 
 def spill_manifest(host, roots):
     """{relpath: (type, size, mtime)} of the roots on host (missing roots: nothing)"""
     rels = " ".join(shlex.quote(r.lstrip("/")) for r in roots)
-    r = subprocess.run(["ssh", "-o", "ControlPath=none", "-o", "BatchMode=yes", host,
+    r = subprocess.run(["ssh", "-o", "ConnectTimeout=20", "-o", "ControlPath=none", "-o", "BatchMode=yes", host,
                         f"cd / && for r in {rels}; do test -e $r && find $r -printf '%y %s %T@ %p\\0'; done; true"],
                        capture_output=True, timeout=3600)
     if r.returncode:
@@ -5044,8 +5044,8 @@ def spill_back_cmd(src, dst, roots, stamp, only=None):
                spill_written_listing(roots, stamp))
     dcmd = (f"test -e {stamp} || {{ echo OT_SPILL_NOSTAMP >&2; exit 5; }}; cd / && {listing} | tar --null -T - -cf - | zstd -q -1 -T8")
     scmd = tar_x(roots)
-    return (f"ssh -o ControlPath=none -o BatchMode=yes {dst} {shlex.quote(dcmd)} | "
-            f"ssh -o ControlPath=none -o BatchMode=yes {src} {shlex.quote(scmd)}")
+    return (f"ssh -o ConnectTimeout=20 -o ControlPath=none -o BatchMode=yes {dst} {shlex.quote(dcmd)} | "
+            f"ssh -o ConnectTimeout=20 -o ControlPath=none -o BatchMode=yes {src} {shlex.quote(scmd)}")
 
 
 def pending_write(rec):
@@ -5092,8 +5092,8 @@ def spill_find_partials(src, dst, roots, stamp, only=None):
     dcmd = f"cd / && {listing} | python3 -I -c {shlex.quote(SPILL_STAT_PY)}"
     scmd = f"cd / && python3 -I -c {shlex.quote(SPILL_SHORTER_PY)}"
     r = subprocess.run(["bash", "-o", "pipefail", "-c",
-                        f"ssh -o ControlPath=none -o BatchMode=yes {dst} {shlex.quote(dcmd)} | "
-                        f"ssh -o ControlPath=none -o BatchMode=yes {src} {shlex.quote(scmd)}"], capture_output=True, text=True)
+                        f"ssh -o ConnectTimeout=20 -o ControlPath=none -o BatchMode=yes {dst} {shlex.quote(dcmd)} | "
+                        f"ssh -o ConnectTimeout=20 -o ControlPath=none -o BatchMode=yes {src} {shlex.quote(scmd)}"], capture_output=True, text=True)
     if r.returncode:
         raise RuntimeError(f"partial check: {r.stderr.strip()[-160:]}")
     out = []
@@ -5117,8 +5117,8 @@ def spill_repair_partials(src, dst, roots, stamp, only=None, say=lambda m: None)
         files = " ".join(shlex.quote(x) for x in bad)
         scmd = tar_x(roots).replace("--keep-newer-files ", "")
         c = subprocess.run(["bash", "-o", "pipefail", "-c",
-                            f"ssh -o ControlPath=none -o BatchMode=yes {dst} {shlex.quote(f'cd / && tar -cf - {files} | zstd -q -1 -T8')} | "
-                            f"ssh -o ControlPath=none -o BatchMode=yes {src} {shlex.quote(scmd)}"], capture_output=True, text=True)
+                            f"ssh -o ConnectTimeout=20 -o ControlPath=none -o BatchMode=yes {dst} {shlex.quote(f'cd / && tar -cf - {files} | zstd -q -1 -T8')} | "
+                            f"ssh -o ConnectTimeout=20 -o ControlPath=none -o BatchMode=yes {src} {shlex.quote(scmd)}"], capture_output=True, text=True)
         if c.returncode:
             return f"{SPILL_PARTIAL} {c.stderr.strip()[-160:]}"
         left = spill_find_partials(src, dst, roots, stamp, only)
@@ -5256,8 +5256,8 @@ def handoff_files_cmd(src, dst, roots, listing):
     """dst -> src under the per-lane flock; listing prints NUL-separated paths relative to /.  pipefail on dst too: a file that
     cannot be read fails this step instead of being left out silently."""
     dcmd = f"set -o pipefail; cd / && {{ {listing}; }} | {PAX_TAR} | zstd -q -1 -T8"
-    return (f"ssh -o ControlPath=none -o BatchMode=yes {dst} {shlex.quote('bash -c ' + shlex.quote(dcmd))} | "
-            f"ssh -o ControlPath=none -o BatchMode=yes {src} {shlex.quote(tar_x(roots))}")
+    return (f"ssh -o ConnectTimeout=20 -o ControlPath=none -o BatchMode=yes {dst} {shlex.quote('bash -c ' + shlex.quote(dcmd))} | "
+            f"ssh -o ConnectTimeout=20 -o ControlPath=none -o BatchMode=yes {src} {shlex.quote(tar_x(roots))}")
 
 
 def handoff_physical_listing(roots, kit, stamp):
@@ -5721,7 +5721,7 @@ def replicate_dirs(dirs, hosts, probe=None, run=None):
         for h in hosts:
             if h not in has:
                 src = has[0]
-                rc = run(["bash", "-c", f"ssh -o BatchMode=yes {shlex.quote(src)} 'tar -C / -cf - {shlex.quote(dr.lstrip('/'))}' | ssh -o BatchMode=yes {shlex.quote(h)} 'tar -C / -xf - --keep-old-files'"])
+                rc = run(["bash", "-c", f"ssh -o ConnectTimeout=20 -o BatchMode=yes {shlex.quote(src)} 'tar -C / -cf - {shlex.quote(dr.lstrip('/'))}' | ssh -o ConnectTimeout=20 -o BatchMode=yes {shlex.quote(h)} 'tar -C / -xf - --keep-old-files'"])
                 out.append((src, h, rc))
     return out
 

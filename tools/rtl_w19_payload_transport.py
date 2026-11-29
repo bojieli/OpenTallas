@@ -51,7 +51,7 @@ def main():
         raise SystemExit('Bounded campaign requires 1..4 simulation slots')
     executions = []
     if args.simulation_host:
-        ssh = ['ssh'] + (['-i', str(args.ssh_key)] if args.ssh_key else [])
+        ssh = ['ssh', '-o', 'ConnectTimeout=20', '-o', 'BatchMode=yes'] + (['-i', str(args.ssh_key)] if args.ssh_key else [])
         scp = ['scp', '-q'] + (['-i', str(args.ssh_key)] if args.ssh_key else [])
         def remote_run(exe, directory, gap):
             remote = args.remote_work + '/' + directory.name

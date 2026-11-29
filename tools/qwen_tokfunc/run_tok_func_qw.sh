@@ -49,12 +49,12 @@ if [ $COLLECT = 0 ]; then
   T=$OUT/src_$ASM.tar
   [ -s "$T" ] || git -C "$REPO" archive -o "$T" "$ASM" rtl tools configs physical/asap7_memory_macros || exit 3
   for h in $HOSTS; do
-    ssh "$h" "test -f $RUNROOT/src_$ASM/ASM_COMMIT" || {
-      ssh "$h" "mkdir -p $RUNROOT/src_$ASM" && ssh "$h" "tar -x -C $RUNROOT/src_$ASM" < "$T" &&
-      ssh "$h" "echo $ASM > $RUNROOT/src_$ASM/ASM_COMMIT" || { echo "staging on $h failed"; exit 3; }; }
-    ssh "$h" "ln -sfn src_$ASM $RUNROOT/src && mkdir -p $RUNROOT/tokfunc_tools" &&
-      tar -C "$HERE" -c . | ssh "$h" "tar -x -C $RUNROOT/tokfunc_tools" || exit 3
-    [ -n "$DIE" ] && ssh "$h" "echo '$DIE' > $RUNROOT/DIE_NETLIST"
+    ssh -o ConnectTimeout=20 -o BatchMode=yes "$h" "test -f $RUNROOT/src_$ASM/ASM_COMMIT" || {
+      ssh -o ConnectTimeout=20 "$h" "mkdir -p $RUNROOT/src_$ASM" && ssh -o ConnectTimeout=20 "$h" "tar -x -C $RUNROOT/src_$ASM" < "$T" &&
+      ssh -o ConnectTimeout=20 -o BatchMode=yes "$h" "echo $ASM > $RUNROOT/src_$ASM/ASM_COMMIT" || { echo "staging on $h failed"; exit 3; }; }
+    ssh -o ConnectTimeout=20 "$h" "ln -sfn src_$ASM $RUNROOT/src && mkdir -p $RUNROOT/tokfunc_tools" &&
+      tar -C "$HERE" -c . | ssh -o ConnectTimeout=20 -o BatchMode=yes "$h" "tar -x -C $RUNROOT/tokfunc_tools" || exit 3
+    [ -n "$DIE" ] && ssh -o ConnectTimeout=20 "$h" "echo '$DIE' > $RUNROOT/DIE_NETLIST"
   done
   # 2. launch every stage on the fleet (unpinned; RUNROOT exists only on the staged hosts)
   for s in ${STAGES//,/ }; do
@@ -66,15 +66,15 @@ if [ $COLLECT = 0 ]; then
     if [ "$s" = chain ]; then
       # inputs: the stg fixtures (values the compute-die RTL produced bit-exact) + P8191 windows, relayed from the stg host
       SROOT=$KVROOT; fxh=""
-      for h in $HOSTS; do ssh "$h" "test -f $RUNROOT/stg/fx/L35_fixture.json" && { fxh=$h; break; }; done
+      for h in $HOSTS; do ssh -o ConnectTimeout=20 -o BatchMode=yes "$h" "test -f $RUNROOT/stg/fx/L35_fixture.json" && { fxh=$h; break; }; done
       [ -n "$fxh" ] || { echo "chain: no host with $RUNROOT/stg/fx"; exit 3; }
       for h in $KVHOSTS; do
-        ssh "$h" "test -f $KVROOT/chain/in/.complete" || {
-          ssh "$h" "mkdir -p $KVROOT/chain/in/fx $KVROOT/chain/in/p8191" &&
-          ssh "$fxh" "cd $RUNROOT/stg/fx && tar -ch L*_fixture.json L*.npz" | ssh "$h" "tar -x -C $KVROOT/chain/in/fx" &&
-          ssh "$fxh" "cd $RUNROOT/stg/fx_in/P8191 && tar -ch x_preload.hex embedding_row.json L*_die0_x.hex kv_pre/L*_die0.npy" |
-            ssh "$h" "tar -x -C $KVROOT/chain/in/p8191" && ssh "$h" "touch $KVROOT/chain/in/.complete" || { echo "chain relay to $h failed"; exit 3; }; }
-        ssh "$h" "mkdir -p $KVROOT/tokfunc_tools" && tar -C "$HERE" -c . | ssh "$h" "tar -x -C $KVROOT/tokfunc_tools" || exit 3
+        ssh -o ConnectTimeout=20 -o BatchMode=yes "$h" "test -f $KVROOT/chain/in/.complete" || {
+          ssh -o ConnectTimeout=20 "$h" "mkdir -p $KVROOT/chain/in/fx $KVROOT/chain/in/p8191" &&
+          ssh -o ConnectTimeout=20 -o BatchMode=yes "$fxh" "cd $RUNROOT/stg/fx && tar -ch L*_fixture.json L*.npz" | ssh -o ConnectTimeout=20 -o BatchMode=yes "$h" "tar -x -C $KVROOT/chain/in/fx" &&
+          ssh -o ConnectTimeout=20 "$fxh" "cd $RUNROOT/stg/fx_in/P8191 && tar -ch x_preload.hex embedding_row.json L*_die0_x.hex kv_pre/L*_die0.npy" |
+            ssh -o ConnectTimeout=20 "$h" "tar -x -C $KVROOT/chain/in/p8191" && ssh -o ConnectTimeout=20 "$h" "touch $KVROOT/chain/in/.complete" || { echo "chain relay to $h failed"; exit 3; }; }
+        ssh -o ConnectTimeout=20 -o BatchMode=yes "$h" "mkdir -p $KVROOT/tokfunc_tools" && tar -C "$HERE" -c . | ssh -o ConnectTimeout=20 -o BatchMode=yes "$h" "tar -x -C $KVROOT/tokfunc_tools" || exit 3
       done
     fi
     nohup /home/ubuntu/bin/ot-run --mem "$mem" --threads 48 --dir "$SROOT" -- \
@@ -105,15 +105,15 @@ for s in ${STAGES//,/ }; do
   # --stage-dir S=/ABS/DIR: collect from an absolute run dir (e.g. the preserved KV-MU7 job4b out dir on the KV host)
   case $sd in /*) CH="$HOSTS $KVHOSTS"; RR=$(dirname "$sd"); sd=$(basename "$sd");; esac
   for h in $CH; do
-    t=$(ssh "$h" "stat -c %Y $RR/$sd/result.json 2>/dev/null") || true
+    t=$(ssh -o ConnectTimeout=20 -o BatchMode=yes "$h" "stat -c %Y $RR/$sd/result.json 2>/dev/null") || true
     [ -n "$t" ] && [ "$t" -gt "$bt" ] && { bt=$t; best=$h; }
   done
   if [ -n "$best" ]; then
     incoming=$(mktemp -d "$OUT/results/.collect_${s}.XXXXXX")
     files="$OUT/logs/$s.files"
-    if ssh "$best" "cat '$RR/$sd/result.json'" > "$incoming/remote_result.raw.json" &&
-      ssh "$best" "python3 - '$RR/$sd'" < "$HERE/collect_files.py" > "$files" &&
-      ssh "$best" "cd '$RR/$sd' && tar -h --null -c -T -" < "$files" | tar -x -C "$incoming"; then
+    if ssh -o ConnectTimeout=20 -o BatchMode=yes "$best" "cat '$RR/$sd/result.json'" > "$incoming/remote_result.raw.json" &&
+      ssh -o ConnectTimeout=20 "$best" "python3 - '$RR/$sd'" < "$HERE/collect_files.py" > "$files" &&
+      ssh -o ConnectTimeout=20 -o BatchMode=yes "$best" "cd '$RR/$sd' && tar -h --null -c -T -" < "$files" | tar -x -C "$incoming"; then
       # Never fill missing evidence from an earlier collection. Preserve the
       # previous folder and install this fetch as one fresh local snapshot.
       install_collection "$incoming" "$s" || exit 4

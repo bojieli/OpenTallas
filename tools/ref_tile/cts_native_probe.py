@@ -46,7 +46,7 @@ def main():
  script=remote+'/native_probe.tcl'
  cmd=['ot-run','--mem',str(a.mem),'--threads','1','--hosts',host,'--dir',remote,'--','docker','run','--rm','-e','OT_GATE_SIGNOFF_SDC=/src/'+kit+'/signoff.sdc','-v',remote+'/src:/src:ro','-v',remote+'/routes/gate/work/orfs:/work','-v',script+':/probe.tcl:ro','openroad/orfs:latest','/OpenROAD-flow-scripts/tools/install/OpenROAD/bin/openroad','-no_init','-exit','/probe.tcl']
  if not a.from_dir:
-  run(['ssh',host,'cat > '+shlex.quote(script)],input=tcl,text=True)
+  run(['ssh', '-o', 'ConnectTimeout=20', '-o', 'BatchMode=yes',host,'cat > '+shlex.quote(script)],input=tcl,text=True)
   p=subprocess.run(cmd,capture_output=True,text=True);(out/'probe.log').write_text(p.stdout+p.stderr)
   if p.returncode or 'ot-run: RAN on ' not in p.stderr:raise RuntimeError('STA did not complete; see probe.log')
   for name,path in [('probe_tt.lib',remote+'/routes/gate/work/orfs/native_probe_tt.lib'),('insertion.json',remote+'/ck.json')]:run(['rsync','-a',host+':'+path,str(out/name)])

@@ -17,7 +17,7 @@ TOOL = Path(__file__).resolve().parent / "vt_swap_sta.py"
 
 
 def sh(host, cmd, **kw):
-    return subprocess.run(["ssh", "-o", "BatchMode=yes", host, cmd], capture_output=True, text=True, **kw)
+    return subprocess.run(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", host, cmd], capture_output=True, text=True, **kw)
 
 
 def resolve(name):
@@ -48,7 +48,7 @@ def launch(names, extra=""):
             extra_ = extra + f" --extra-setup-sdc {r['bin']}/link_budget_consistent.sdc"
         else:
             extra_ = extra
-        subprocess.run(["ssh", "-f", "-n", r["host"], f"cd /tmp && setsid nohup python3 {r['bin']}/vt_swap_sta.py --orfs-dir {r['orfs']} --src {r['src']} "
+        subprocess.run(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-f", "-n", r["host"], f"cd /tmp && setsid nohup python3 {r['bin']}/vt_swap_sta.py --orfs-dir {r['orfs']} --src {r['src']} "
                       f"--out {r['out']} {extra_} > {r['out']}/driver.log 2>&1 < /dev/null &"], check=False)
         print(json.dumps(r))
 

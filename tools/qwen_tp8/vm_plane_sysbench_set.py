@@ -269,7 +269,7 @@ def main():
                 cmd = f"./vm_plane_sysbench_prod.sh {r['name']} {r['prod']} {shlex.quote(r['args'])}"
             lines.append(f"( ot-heavy --mem {r['mem']} -- {cmd} > b/{r['name']}.line 2>b/{r['name']}.err ) &")
         lines.append("wait")
-        p = subprocess.run(["ssh", a.host, "bash", "-s"], input="\n".join(lines) + "\n", text=True)
+        p = subprocess.run(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", a.host, "bash", "-s"], input="\n".join(lines) + "\n", text=True)
         if p.returncode:
             print("remote launch rc", p.returncode, file=sys.stderr)
     # the remote tree must be byte-identical to the hashed sources

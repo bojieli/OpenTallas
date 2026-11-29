@@ -307,7 +307,7 @@ def launch(ap, st, r, a, t, odb, sig):
     ap.rbash(host, f"cat > {shlex.quote(out)}/check.json <<'EOF'\n{json.dumps(meta)}\nEOF\n", timeout=60)
     unit = f"ap-{rid}-ageom"
     logf = ap.AP_DIR / "jobs" / rid / "auto_geom.log"
-    argv = ["ssh", "-o", "BatchMode=yes", "-o", "ControlPath=none", host, "bash", f"{out}/tools/geom_check.sh", out]
+    argv = ["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ControlPath=none", host, "bash", f"{out}/tools/geom_check.sh", out]
     if not ap.launch_unit(unit, logf, argv):
         a.update(state="NOT-REPLICA", why="AUTO-GEOM: could not launch the check unit", t=time.time())
         return a["why"]

@@ -23,7 +23,7 @@ def push(host, src, dst):
         return
     if subprocess.run(ssh + [f"mkdir -p {shlex.quote(os.path.dirname(dst))}"], capture_output=True).returncode:
         raise OSError("mkdir failed")
-    r = subprocess.run(["rsync", "-a", "--ignore-existing", "-e", "ssh -o BatchMode=yes -o ControlPath=none", src, f"{host}:{dst}"], capture_output=True)
+    r = subprocess.run(["rsync", "-a", "--ignore-existing", "-e", "ssh -o ConnectTimeout=20 -o BatchMode=yes -o ControlPath=none", src, f"{host}:{dst}"], capture_output=True)
     if r.returncode:
         raise OSError("rsync failed")
     h = subprocess.run(ssh + [f"sha256sum {shlex.quote(dst)}"], capture_output=True, text=True).stdout.split()
@@ -43,7 +43,7 @@ def main(argv=None):
     done = E.work(q, d, E.load_index(a.export), a.export, push)
     if done:
         text = "".join(json.dumps(r, sort_keys=True) + "\n" for r in done)
-        subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ControlPath=none", a.hub, f"mkdir -p ~/.local/state && cat >> ~/{DONE}"], input=text, text=True, timeout=120)
+        subprocess.run(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ControlPath=none", a.hub, f"mkdir -p ~/.local/state && cat >> ~/{DONE}"], input=text, text=True, timeout=120)
     for r in done:
         print(r["status"], r["host"], r["path"][-70:], r.get("why", ""))
     return 0

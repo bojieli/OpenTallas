@@ -267,7 +267,7 @@ def _fetch(spec, out, fetch):
         return dst
     dst.parent.mkdir(parents=True, exist_ok=True)
     try:
-        r = subprocess.run(["timeout", "20", "ssh", "-n", "-o", "ControlPath=none", "-o", "BatchMode=yes", host,
+        r = subprocess.run(["timeout", "20", "ssh", "-o", "ConnectTimeout=20", "-n", "-o", "ControlPath=none", "-o", "BatchMode=yes", host,
                             f"cat {path}"], capture_output=True, timeout=30)
     except (OSError, subprocess.TimeoutExpired):
         return None

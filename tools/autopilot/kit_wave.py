@@ -6020,7 +6020,7 @@ def prov_stage(sp, run, remote, fail, out, rtl="", jobdir=None):
     if rc:
         return None, fail("prov_views", txt)
     tool = Path(__file__).resolve().with_name("prov_view.py")
-    SSH = "ssh -o BatchMode=yes -o ControlPath=none"
+    SSH = "ssh -o ConnectTimeout=20 -o BatchMode=yes -o ControlPath=none"
     rc, txt = run("prov_tool", ["rsync", "-a", "-e", SSH, str(tool), (P + "/") if on_hub else f"{G}:{P}/"],
                   idempotent=True)
     if rc:
@@ -6222,7 +6222,7 @@ def prov_resign_run(spec_path):
     sp = json.loads(Path(spec_path).read_text())
     jd = Path(spec_path).parent
     hub, H, K = sp["hub"], sp["kit_host"], sp["kit"]
-    SSH = "ssh -o BatchMode=yes -o ControlPath=none"
+    SSH = "ssh -o ConnectTimeout=20 -o BatchMode=yes -o ControlPath=none"
     q = shlex.quote
     res = {"status": "FAIL", "t0": time.time()}
 
@@ -8837,7 +8837,7 @@ def heavy_args(sp, *, stage_disk_gb=None):
 
 
 def _ssh(host, hub):
-    return [] if host in ("localhost", hub) else ["ssh", "-o", "BatchMode=yes", "-o", "ControlPath=none", host]
+    return [] if host in ("localhost", hub) else ["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ControlPath=none", host]
 
 
 def hub_copy_removable(G, hub, K, run=subprocess.run, local_id=None):
@@ -9493,7 +9493,7 @@ def stage_geom_tools(out, geom_dir, host, hub, run, tool_root=None, control=None
     if rc:
         raise OSError(f"KW_GEOM_TOOLS {host}: mkdir failed: {txt[-500:]}")
     dest = f"{host}:{target}/" if _ssh(host, hub) else target + "/"
-    rc, txt = run("geom_tools_copy", ["rsync", "-a", "-e", "ssh -o BatchMode=yes -o ControlPath=none", str(local) + "/", dest], idempotent=True)
+    rc, txt = run("geom_tools_copy", ["rsync", "-a", "-e", "ssh -o ConnectTimeout=20 -o BatchMode=yes -o ControlPath=none", str(local) + "/", dest], idempotent=True)
     if rc:
         raise OSError(f"KW_GEOM_TOOLS {host}: copy failed: {txt[-500:]}")
     check = ("import hashlib,json,pathlib; r=pathlib.Path(" + repr(target) + "); "
@@ -13068,7 +13068,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
             # a resumed kit's run/ holds hardlinks into the previous attempt on G: it PLACEs on G only (a relay would copy GBs)
             pinned = sp.get("place_spill_hosts") in ([], [G]) and pinned_place_producer(sp, G)
             for h in ([] if rs or pinned else [h for h in sp["hosts"] if h not in (G, hub, "localhost") and h not in stage_drain()]):     # FLOW-OPS-0900 fix 4: no relay copy onto a draining host
-                cp = (f"ssh -o BatchMode=yes -o ControlPath=none {h} mkdir -p {q(W)}/gen && "
+                cp = (f"ssh -o ConnectTimeout=20 -o BatchMode=yes -o ControlPath=none {h} mkdir -p {q(W)}/gen && "
                       f"rsync -a --delete {SSHE} {q(W)}/gen/ {h}:{q(W)}/gen/")
                 rc, txt = run(f"sync_{h}", ["bash", "-c", cp], idempotent=True)
                 if rc:
@@ -13105,7 +13105,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
                     # PLACE-host and hub relay copies (~2.5 GB per station kit) so scratch floors are not eaten by duplicates
                     for x in sorted({h, hub} - {G}):
                         run(f"clean_{x}", (["bash", "-c", f"rm -rf {q(W)}/gen"] if x == hub else
-                                           ["ssh", "-o", "BatchMode=yes", "-o", "ControlPath=none", x, f"rm -rf {q(W)}/gen"]))
+                                           ["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ControlPath=none", x, f"rm -rf {q(W)}/gen"]))
             return after_place(K, *resume_verify(rs, rc, txt))
 
         def resume_verify(rs, rc, txt):
@@ -13575,7 +13575,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
             if rc:
                 return fail("kit_rtl", txt)
             dest = f"{kt}/main_dp/" if G in ("localhost", hub) else f"{G}:{kt}/main_dp/"
-            rc, txt = run("kit_tools_copy", ["rsync", "-a", "--delete", "-e", "ssh -o BatchMode=yes -o ControlPath=none",
+            rc, txt = run("kit_tools_copy", ["rsync", "-a", "--delete", "-e", "ssh -o ConnectTimeout=20 -o BatchMode=yes -o ControlPath=none",
                                              str(Path(__file__).resolve().parents[1] / "die_plan") + "/", dest], idempotent=True)
             if rc:
                 return fail("kit_rtl", txt)
@@ -13755,7 +13755,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
         if rc:
             return fail("relay_bay", txt)
         dest = staged + "/" if G in ("localhost", hub) else f"{G}:{staged}/"
-        rc, txt = run("relay_bay_copy", ["rsync", "-a", "-e", "ssh -o BatchMode=yes -o ControlPath=none",
+        rc, txt = run("relay_bay_copy", ["rsync", "-a", "-e", "ssh -o ConnectTimeout=20 -o BatchMode=yes -o ControlPath=none",
             str(rbd / "relay_bay.py"), str(rbd / "relay_bay_hop_rows.json"), str(rbd / "grt_maxwire.tcl"), dest], idempotent=True)
         if rc:
             return fail("relay_bay", txt)
@@ -13770,7 +13770,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
     if lsf:
         src_tcl = Path(__file__).resolve().parents[2] / "physical" / "common_flow" / LEAFSLEW_TCL
         dest = K + "/" if G in ("localhost", hub) else f"{G}:{K}/"
-        rc, txt = run("leafslew_copy", ["rsync", "-a", "--ignore-existing", "-e", "ssh -o BatchMode=yes -o ControlPath=none",
+        rc, txt = run("leafslew_copy", ["rsync", "-a", "--ignore-existing", "-e", "ssh -o ConnectTimeout=20 -o BatchMode=yes -o ControlPath=none",
                                         str(src_tcl), dest], idempotent=True)
         if rc:
             return fail("leafslew", txt)
@@ -13787,7 +13787,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
         if rc:
             return fail("lec_tools", txt)
         dest = staged + "/" if G in ("localhost", hub) else f"{G}:{staged}/"
-        rc, txt = run("lec_tools_copy", ["rsync", "-a", "-e", "ssh -o BatchMode=yes -o ControlPath=none",
+        rc, txt = run("lec_tools_copy", ["rsync", "-a", "-e", "ssh -o ConnectTimeout=20 -o BatchMode=yes -o ControlPath=none",
             str(out / "future_lec") + "/", dest], idempotent=True)
         if rc:
             return fail("lec_tools", txt)
@@ -14128,7 +14128,7 @@ def signed_export_restore(cfg, vmiss, run, remote, G, ER):
     import tempfile, subprocess, shutil
     root, host = cfg.get("root"), cfg.get("ssh") or ""
     def fetch(src, dst):
-        cmd = ["ssh", "-o", "BatchMode=yes", "-o", "ControlPath=none", host, f"cat {shlex.quote(src)}"] if host else ["cat", src]
+        cmd = ["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ControlPath=none", host, f"cat {shlex.quote(src)}"] if host else ["cat", src]
         with open(dst, "wb") as f:
             r = subprocess.run(cmd, stdout=f, stderr=subprocess.PIPE, timeout=1200)
         if r.returncode:
@@ -14151,10 +14151,10 @@ def signed_export_restore(cfg, vmiss, run, remote, G, ER):
             os.makedirs(os.path.dirname(dst) if os.path.isfile(d) else dst, exist_ok=True)
             if os.path.isfile(d): shutil.copyfile(d, dst)
             placed.append(dst); continue
-        ssh = ["ssh", "-o", "BatchMode=yes", "-o", "ControlPath=none", G]
+        ssh = ["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ControlPath=none", G]
         if os.path.isfile(d):
             r1 = subprocess.run(ssh + [f"mkdir -p {shlex.quote(os.path.dirname(dst))}"], capture_output=True)
-            r2 = subprocess.run(["rsync", "-a", "--ignore-existing", "-e", "ssh -o BatchMode=yes -o ControlPath=none", d, f"{G}:{dst}"], capture_output=True)
+            r2 = subprocess.run(["rsync", "-a", "--ignore-existing", "-e", "ssh -o ConnectTimeout=20 -o BatchMode=yes -o ControlPath=none", d, f"{G}:{dst}"], capture_output=True)
             if not (r1.returncode or r2.returncode): placed.append(dst)
         elif not subprocess.run(ssh + [f"mkdir -p {shlex.quote(dst)}"], capture_output=True).returncode:
             placed.append(dst)
@@ -17192,7 +17192,7 @@ def ota_install_argv(host, hub, bundle, d):
     if not a:
         return ["bash", "-c", f"mkdir -p {shlex.quote(dest)} && cp -p " + " ".join(shlex.quote(f) for f in files) + f" {shlex.quote(dest)}/"]
     return ["bash", "-c", " ".join(shlex.quote(x) for x in a) + " " + shlex.quote(f"mkdir -p {shlex.quote(dest)}") + " && rsync -a -e "
-            + shlex.quote("ssh -o BatchMode=yes -o ControlPath=none") + " " + " ".join(shlex.quote(f) for f in files) + " "
+            + shlex.quote("ssh -o ConnectTimeout=20 -o BatchMode=yes -o ControlPath=none") + " " + " ".join(shlex.quote(f) for f in files) + " "
             + shlex.quote(f"{host}:{dest}/")]
 
 
@@ -17369,7 +17369,7 @@ def rt_mirror_cmds(sp, host, hub, tag=""):
 
     def rs(prev):
         return (["rsync", "-aR", "--delete"] + ([f"--link-dest={prev}"] if prev else [])
-                + ["-e", "ssh -o BatchMode=yes -o ControlPath=none", f"{rt}/./tools", f"{rt}/./physical/common_flow", dest])
+                + ["-e", "ssh -o ConnectTimeout=20 -o BatchMode=yes -o ControlPath=none", f"{rt}/./tools", f"{rt}/./physical/common_flow", dest])
     fin = (f"if [ -f {done} ]; then chmod -R u+w {q(part)} 2>/dev/null; rm -rf {q(part)}; else mv -T {q(part)} {q(M)} 2>/dev/null; fi; "
            f"if [ -d {q(part)} ]; then chmod -R u+w {q(part)}; rm -rf {q(part)}; fi; "
            # RT-PRUNE-REFS-1124: keep the 12 newest mirrors AND every mirror younger than RT_MIRROR_KEEP_H.  A kit at rest between stages still names its
@@ -17447,7 +17447,7 @@ def porous_sync_argv(root, host, hub, src=None):
     s = str(src or porous_driver_dir()).rstrip("/") + "/"
     d = f"{str(root).rstrip('/')}/{POROUS_REL}/"
     dest = d if host in ("localhost", hub, None) else f"{host}:{d}"
-    return ["rsync", "-rltc", "--chmod=u+w", "-e", "ssh -o BatchMode=yes -o ControlPath=none", s, dest]
+    return ["rsync", "-rltc", "--chmod=u+w", "-e", "ssh -o ConnectTimeout=20 -o BatchMode=yes -o ControlPath=none", s, dest]
 
 
 TOOLS_LAG_CACHE = {"t": 0.0, "rows": {}}
@@ -24335,11 +24335,11 @@ def bind_advisories(AP, cfg, res):
             continue
         txt = ""
         if kr.get("script"):
-            _, txt, _ = AP.sh(["ssh", "-o", "ControlPath=none", gh, "cat " + shlex.quote(kr["script"])], timeout=30)
+            _, txt, _ = AP.sh(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ControlPath=none", gh, "cat " + shlex.quote(kr["script"])], timeout=30)
         bind = bind_out_of(kr, txt)
         if not bind:
             continue
-        _, o, _ = AP.sh(["ssh", "-o", "ControlPath=none", gh, bind_advisory_cmd(src, plan, bind)], timeout=60)
+        _, o, _ = AP.sh(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ControlPath=none", gh, bind_advisory_cmd(src, plan, bind)], timeout=60)
         line = bind_advisory_line(die, bind, src, o)
         if line:
             out.append(line)

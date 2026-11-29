@@ -23,7 +23,7 @@ from pathlib import Path
 
 AP = Path(__file__).resolve().parent.parent / "autopilot"
 TOOLS = ["geom_check.sh", "geom_dump.tcl", "geom_grt.tcl", "geom_rules.py", "geom_png.py"]
-SSH = ["ssh", "-o", "BatchMode=yes", "-o", "ControlPath=none"]
+SSH = ["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ControlPath=none"]
 
 
 def sampled(rid, mod=5):

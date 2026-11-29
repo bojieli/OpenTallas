@@ -432,7 +432,7 @@ def fan_out(hosts, since, roots, timeout, fast=False):
                 return h, [r for r in collect(roots or (fast_roots(since) if fast else default_roots())) if any(v >= since for v in list(r["t"].values()) + list(r["log_t"].values()))], None
             except Exception as e:
                 return h, [], "local: %s" % str(e)[:80]
-        cmd = ["ssh", "-o", "ControlPath=none", "-o", "BatchMode=yes", h, "python3", "-I", "-", "--collect", "--since-epoch", str(since)]
+        cmd = ["ssh", "-o", "ConnectTimeout=20", "-o", "ControlPath=none", "-o", "BatchMode=yes", h, "python3", "-I", "-", "--collect", "--since-epoch", str(since)]
         if roots:
             cmd += ["--roots", ",".join(roots)]
         if fast:

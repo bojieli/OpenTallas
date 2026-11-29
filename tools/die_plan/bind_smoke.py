@@ -795,7 +795,7 @@ def run_qc(a):
     if not m:
         raise SystemExit(f'ot-run --pick: no host\n{pick.stdout[-800:]}{pick.stderr[-800:]}')
     host = m.group(1)
-    r = sh(f'ssh -o ControlPath=none {host} mkdir -p {remote} && '
+    r = sh(f'ssh -o ConnectTimeout=20 -o BatchMode=yes -o ControlPath=none {host} mkdir -p {remote} && '
            f'rsync -a --delete --exclude "obj_*" -e "ssh -o ControlPath=none" {work}/ {host}:{remote}/')
     if r.returncode:
         raise SystemExit(f'stage to {host}: {r.stderr[:400]}')

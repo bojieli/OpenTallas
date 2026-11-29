@@ -220,7 +220,7 @@ def view_detail(die, rid, p, mod, vdir, on_hub, log):
     if not on_hub:
         rc, so, se = run(SSH + [p["host"], f"rm -rf {q(stage)} && mkdir -p {q(stage)}"])
         if not rc:
-            rc, so, se = run(["rsync", "-a", "-e", "ssh -o ControlPath=none -o BatchMode=yes", helper,
+            rc, so, se = run(["rsync", "-a", "-e", "ssh -o ConnectTimeout=20 -o ControlPath=none -o BatchMode=yes", helper,
                               f"{p['host']}:{tool}"])
         if rc:
             log(f"DETAIL-PLAN-FAIL {die} {mod} {p['host']} helper copy rc {rc}: {(se or so)[-200:]}")
@@ -305,7 +305,7 @@ def export_one(die, name, p, log):
     if on_hub:
         dst = f"{VIEWS_ROOT}/{die}/{rid}/{mod}"
         rc1, _, e1 = run(SSH + [HUB_RELAY_HOST, f"mkdir -p {shlex.quote(dst)}"])
-        rc2, _, e2 = run(["rsync", "-a", "-e", "ssh -o ControlPath=none -o BatchMode=yes", vdir + "/",
+        rc2, _, e2 = run(["rsync", "-a", "-e", "ssh -o ConnectTimeout=20 -o ControlPath=none -o BatchMode=yes", vdir + "/",
                           f"{HUB_RELAY_HOST}:{dst}/"])
         if rc1 or rc2:
             log(f"RELAY-FAIL {die} {name}: {e1 or e2}")

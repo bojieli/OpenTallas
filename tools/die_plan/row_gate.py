@@ -353,7 +353,7 @@ def die_env(die, extra=()):
         if pinned:
             raise ValueError(f"OT_ROW_GATE_KW_JSON {pinned} unreadable")
         try:
-            r = subprocess.run(["timeout", "40", "ssh", "-n", "-o", "ControlPath=none", "-o", "BatchMode=yes", HUB,
+            r = subprocess.run(["timeout", "40", "ssh", "-o", "ConnectTimeout=20", "-n", "-o", "ControlPath=none", "-o", "BatchMode=yes", HUB,
                                 "cat ~/coord/autopilot/kit_wave.json"], capture_output=True, text=True, timeout=60)
             if r.returncode == 0:
                 txt, how = r.stdout, f"{HUB}:~/coord/autopilot/kit_wave.json"

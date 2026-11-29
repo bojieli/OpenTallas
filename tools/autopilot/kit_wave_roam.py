@@ -42,11 +42,11 @@ class Ops:
 
     def copy(self, src, dst, path, delete=True):
         flag = "--delete " if delete else ""
-        return self.sh(src, f"ssh -o BatchMode=yes -o ControlPath=none {dst} mkdir -p {path} && "
+        return self.sh(src, f"ssh -o ConnectTimeout=20 -o BatchMode=yes -o ControlPath=none {dst} mkdir -p {path} && "
                             f"rsync -a {flag}-e 'ssh -o BatchMode=yes -o ControlPath=none' {path}/ {dst}:{path}/")
 
 
-    SSH = "ssh -o BatchMode=yes -o ControlPath=none"
+    SSH = "ssh -o ConnectTimeout=20 -o BatchMode=yes -o ControlPath=none"
 
     def ensure_snap(self, src, dst, sd, verify_cmd):
         """KIT-OPS-5 11-15 (COORD r241): the verified kit snapshot directory sd is present on dst, replicated from src first when it is

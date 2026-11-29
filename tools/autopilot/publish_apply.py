@@ -155,7 +155,7 @@ def precheck_argv(obj, res, lane, now=None, prev=None, tools_sha=""):
     plan = plan if os.path.isabs(plan) else str(Path(tree) / plan)
     die = m.get("die") or res.get("applied")
     unit = "precheck-%s-%d" % (die, int(now or time.time()))
-    return ["timeout", "60", "ssh", "-n", "-o", "ControlPath=none", hosts[0], "systemd-run", "--user", "--unit", unit, "--collect", "--quiet",
+    return ["timeout", "60", "ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-n", "-o", "ControlPath=none", hosts[0], "systemd-run", "--user", "--unit", unit, "--collect", "--quiet",
             "--nice=15", "python3", "-I", PRECHECK_RT + "/tools/precheck/precheck_hook.py", "--die", str(die), "--plan", plan,
             "--tools", str(Path(tree) / "tools/die_plan"), "--event", str(res.get("event")), "--owner", lane,
             "--kit-hosts", ",".join(hosts)] + census_args(prev, plan, tools_sha)
@@ -558,7 +558,7 @@ def start_postbind(C, obj, lane, die, run=subprocess.run, host="", stamp=None, l
     fail = (f"publish_apply.py bind-fail --die {die} --lane {lane} --id {unit} --log {log}")
     # the prep script goes over ssh STDIN: never `ssh -n` here (D8f 11-19: -n fed bash -s /dev/null, no copy, ot-run NOT RUN); the copy
     # counts as made only when the script's last line POSTBIND_COPY arrived
-    body = (f"cd /; {{ ssh -o BatchMode=yes -o ControlPath=none {q(s['host'])} 'bash -s' < {q(str(prep))} > {q(str(log))} 2>&1 && "
+    body = (f"cd /; {{ ssh -o ConnectTimeout=20 -o BatchMode=yes -o ControlPath=none {q(s['host'])} 'bash -s' < {q(str(prep))} > {q(str(log))} 2>&1 && "
             f"grep -q '^POSTBIND_COPY ' {q(str(log))}; }} || "
             f"{{ reason=$(grep -m1 '^POSTBIND_PARALLEL_REQUIRED ' {q(str(log))}) || reason='the bind copy could not be made'; "
             f"bash {q(str(Path(C) / 'bin/post.sh'))} {q(lane)} \"POST-APPLY-BIND [{lane} -> COORD] {die} on {s['host']}: $reason (log {log})\"; exit 3; }}\n"
@@ -644,7 +644,7 @@ def cmd_adopt_bind(a, run=subprocess.run, check_fn=None):
     if not plan_:
         print(f"ADOPT-BIND {a.die}: no bind-mode kit_rtl; nothing to adopt")
         return 2
-    sh = lambda host, script: run(["ssh", "-o", "BatchMode=yes", "-o", "ControlPath=none", host, "bash -s"], input=script, capture_output=True, text=True, timeout=1800)
+    sh = lambda host, script: run(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ControlPath=none", host, "bash -s"], input=script, capture_output=True, text=True, timeout=1800)
     r = sh(a.host, adopt_bind_seal_sh(plan_))
     if r.returncode or "ADOPT_SEAL" not in (r.stdout or ""):
         print(f"ADOPT-BIND {a.die}: sealing the bind output on {a.host} failed rc {r.returncode}: {(r.stderr or r.stdout)[-200:]}; nothing switched")
@@ -658,8 +658,8 @@ def cmd_adopt_bind(a, run=subprocess.run, check_fn=None):
         # P-POSTBIND-STAGING-PARTIAL: bind.f also names <copy>/rtl/... and <copy>/physical/... (the tree files the post-bind rewrote), so the WHOLE copy travels: everything outside
         # _postbind hardlinked against the tree already on that host (--link-dest; unchanged files cost nothing), then _postbind/out, then the seal
         cp_ = shlex.quote(plan_["copy"] + "/")
-        r = run(["ssh", "-o", "BatchMode=yes", "-o", "ControlPath=none", a.host,
-                 f"ssh -n -o BatchMode=yes -o ControlPath=none {h} {shlex.quote('mkdir -p ' + shlex.quote(plan_['out']))} && "
+        r = run(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ControlPath=none", a.host,
+                 f"ssh -o ConnectTimeout=20 -n -o BatchMode=yes -o ControlPath=none {h} {shlex.quote('mkdir -p ' + shlex.quote(plan_['out']))} && "
                  f"rsync -a --exclude=/{POSTBIND_DIR}/ --link-dest={shlex.quote(plan_['tree'])} -e {shlex.quote(e)} {cp_} {h}:{cp_} && "
                  f"rsync -a -e {shlex.quote(e)} {out_} {h}:{out_} && "
                  f"rsync -a -e {shlex.quote(e)} {shlex.quote(plan_['dest'] + '/')} {h}:{shlex.quote(plan_['dest'] + '/')}"], capture_output=True, text=True, timeout=3600)
@@ -785,7 +785,7 @@ def bind_first(C, obj, lane, die, run=subprocess.run, host="", stamp=None, log_d
     prep.write_text(postbind_prep_sh(s))
     q = shlex.quote
     otrun = HERE.parent / "fleet" / "ot-run"
-    body = (f"cd /; {{ ssh -o BatchMode=yes -o ControlPath=none {q(s['host'])} 'bash -s' < {q(str(prep))} > {q(str(log))} 2>&1 && grep -q '^POSTBIND_COPY ' {q(str(log))}; }} || exit 3\n"
+    body = (f"cd /; {{ ssh -o ConnectTimeout=20 -o BatchMode=yes -o ControlPath=none {q(s['host'])} 'bash -s' < {q(str(prep))} > {q(str(log))} 2>&1 && grep -q '^POSTBIND_COPY ' {q(str(log))}; }} || exit 3\n"
             f"{q(str(otrun))} --mem {POSTBIND_MEM} --threads 48 --hosts {q(s['host'])} --priority plan --plan-job bind --dir {q(s['copy'])} --stage {q(s['copy'])} "
             f"--stage {q(s['tree'])} -- bash {q(s['copy'] + '/' + POSTBIND_DIR + '/run.sh')} >> {q(str(log))} 2>&1 &\n"
             + postbind_wait_sh(s, log))
@@ -800,17 +800,17 @@ def bind_first(C, obj, lane, die, run=subprocess.run, host="", stamp=None, log_d
     fails = types_from_log(txt, set(item_names((json.loads((Path(C) / "autopilot/kit_wave.json").read_text()).get("dies") or {}).get(die) or {})))
     plan_ = dict(out=f"{s['copy']}/{POSTBIND_DIR}/out", dest=f"{s['tree'].rstrip('/')}{BIND_DEST_SUFFIX}{stamp}", hosts=list(((obj.get("marker") or obj).get("config") or {}).get("gen_hosts") or [])[:])
     plan_["hosts"] = [h for h in plan_["hosts"] if h != s["host"]]
-    sh = lambda host, script: run(["ssh", "-o", "BatchMode=yes", "-o", "ControlPath=none", host, "bash -s"], input=script, capture_output=True, text=True, timeout=1800)
+    sh = lambda host, script: run(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ControlPath=none", host, "bash -s"], input=script, capture_output=True, text=True, timeout=1800)
     seal = sh(s["host"], adopt_bind_seal_sh(plan_))
     if seal.returncode or "ADOPT_SEAL" not in (seal.stdout or ""):
         return "", f"bind-first: no bind output ({'bind rc ' + str(r.returncode)}; seal on {s['host']} failed): {(seal.stderr or seal.stdout)[-160:]}", fails
     e = "ssh -o BatchMode=yes -o ControlPath=none -o ConnectTimeout=15"
     for h in plan_["hosts"]:
-        rr = run(["ssh", "-o", "BatchMode=yes", "-o", "ControlPath=none", s["host"], f"rsync -a -e {q(e)} {q(plan_['dest'] + '/')} {h}:{q(plan_['dest'] + '/')}"], capture_output=True, text=True, timeout=1800)
+        rr = run(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ControlPath=none", s["host"], f"rsync -a -e {q(e)} {q(plan_['dest'] + '/')} {h}:{q(plan_['dest'] + '/')}"], capture_output=True, text=True, timeout=1800)
         if rr.returncode:
             return "", f"bind-first: replicating the bind to {h} failed rc {rr.returncode}", fails
     for h in [s["host"]] + plan_["hosts"]:                # FABLE-FLOW-0555 A: a tree never becomes the die's tree without a bind report on every gen host
-        rr = run(["ssh", "-o", "BatchMode=yes", "-o", "ControlPath=none", h, f"test -f {q(plan_['dest'] + '/bind_report.json')}"], capture_output=True, text=True, timeout=300)
+        rr = run(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ControlPath=none", h, f"test -f {q(plan_['dest'] + '/bind_report.json')}"], capture_output=True, text=True, timeout=300)
         if rr.returncode:
             return "", f"bind-first: no bind_report.json in {plan_['dest']} on {h}; the die keeps its tree", fails
     return plan_["dest"], f"bind-first: strict bind + LATCHECK rc {r.returncode}; output sealed as {plan_['dest']} on {s['host']},{','.join(plan_['hosts'])}", fails

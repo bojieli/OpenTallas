@@ -46,7 +46,7 @@ print(json.dumps(dict(status=v['status'],terminal=(r/'terminal.exit').is_file())
 
 
 def ssh_python(code):
-    return ['ssh', HOST, "python3 - <<'PY'\n" + code + '\nPY']
+    return ['ssh', '-o', 'ConnectTimeout=20', '-o', 'BatchMode=yes', HOST, "python3 - <<'PY'\n" + code + '\nPY']
 
 
 def review(out, route):

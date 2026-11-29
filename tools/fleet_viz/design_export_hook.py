@@ -164,7 +164,7 @@ def drain(a):
         if not local:   # copy the DB to the store host (our own copy, removed after the cut)
             dbp = '%s/db/%s/%s' % (a.work, nid, os.path.basename(path))
             sh(cut_host, 'mkdir -p %s' % shlex.quote(os.path.dirname(dbp)))
-            r = subprocess.run(['timeout', '7200', 'ssh', '-o', 'BatchMode=yes', host, 'nice -n 19 scp -q -o BatchMode=yes %s %s:%s' %
+            r = subprocess.run(['timeout', '7200', 'ssh', '-o', 'ConnectTimeout=20', '-o', 'BatchMode=yes', host, 'nice -n 19 scp -q -o BatchMode=yes %s %s:%s' %
                                 (shlex.quote(path), cut_host, shlex.quote(dbp))], stdin=subprocess.DEVNULL)
             if r.returncode: print('drain: %s: copy failed' % label); continue
         code = (a.repo_tools + '/fleet_viz/design_export.py') if cut_host == a.store_host else (a.work + '/code/tools/fleet_viz/design_export.py')

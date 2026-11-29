@@ -11,7 +11,7 @@ D=$W/results/rtl/xdie_s81_1019; mkdir -p $D/gate $D/tmp
 for j in c a m w m2; do
   h=$(grep -oE "RAN on [a-z0-9-]+" $LD/otrun_$j.log | awk '{print $3}' | tail -1)
   [ -n "$h" ] || { echo "job $j has not RUN yet ($LD/otrun_$j.log)"; exit 2; }
-  ssh -o BatchMode=yes $h "cd $R/out_$j && for n in */run.log; do gzip -c \$n > \${n%/run.log}.run.log.gz; done; ls" > /dev/null
+  ssh -o ConnectTimeout=20 -o BatchMode=yes $h "cd $R/out_$j && for n in */run.log; do gzip -c \$n > \${n%/run.log}.run.log.gz; done; ls" > /dev/null
   rsync -a --include='*.txt' --include='*.run.log.gz' --include='*/' --include='verilator_version.txt' --exclude='obj/' \
     --exclude='*' $h:$R/out_$j/ $D/tmp/out_$j/
   # job m = the first MU runs on the fmt0 goldens (random TP payload in the lep tag field [1077:1045]: FINDING, kept as

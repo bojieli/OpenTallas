@@ -45,7 +45,7 @@ def main():
                 'recovered=recover_verified_snapshot(binding,Path(' + repr(a.run + '/src') + '),'
                 + repr(log) + ',Path(' + repr(a.script) + ').read_bytes())\n'
                 'print(json.dumps(recovered))\n')
-    remote = subprocess.run(['ssh', a.host, 'python3 -'], input=code, capture_output=True, text=True)
+    remote = subprocess.run(['ssh', '-o', 'ConnectTimeout=20', '-o', 'BatchMode=yes', a.host, 'python3 -'], input=code, capture_output=True, text=True)
     if remote.returncode:
         ap.exit(1, 'Original snapshot verification failed: ' + remote.stderr[-1500:] + '\n')
     binding = json.loads(remote.stdout)
@@ -58,7 +58,7 @@ def main():
             code = ('exec(' + repr(Path(HO.__file__).read_text()) + ')\n'
                     'print(json.dumps(verify_staged_helpers(' + repr(a.run + '/src') + ','
                     + repr(frozen) + ',' + repr(paths) + ')))\n')
-            check = subprocess.run(['ssh', a.host, 'python3 -'], input=code, capture_output=True, text=True)
+            check = subprocess.run(['ssh', '-o', 'ConnectTimeout=20', '-o', 'BatchMode=yes', a.host, 'python3 -'], input=code, capture_output=True, text=True)
             if check.returncode:
                 raise ValueError(check.stderr[-1500:])
             receipt = json.loads(check.stdout)

@@ -44,7 +44,7 @@ MEASURE = ("import hashlib,json,os,stat,sys\nk=sys.argv[1]\nn=b=0\nsha={}\n"
 
 
 def agidock(cmd, **kw):
-    return subprocess.run(["ssh", "-i", KEY, "-o", "ControlPath=none", "-o", "BatchMode=yes", AGIDOCK, cmd], **kw)
+    return subprocess.run(["ssh", "-o", "ConnectTimeout=20", "-i", KEY, "-o", "ControlPath=none", "-o", "BatchMode=yes", AGIDOCK, cmd], **kw)
 
 
 def measure_host(host, k):
@@ -64,7 +64,7 @@ def measure_archive(path):
 def stream(host, k):
     dst = f"{ROOT}/{host}"
     src = subprocess.Popen(ac.ssh(host) + ["cd / && tar -cf - " + shlex.quote(k.lstrip("/")) + " | zstd -3 -T4 -q"], stdout=subprocess.PIPE)
-    snk = subprocess.Popen(["ssh", "-i", KEY, "-o", "ControlPath=none", "-o", "BatchMode=yes", AGIDOCK,
+    snk = subprocess.Popen(["ssh", "-o", "ConnectTimeout=20", "-i", KEY, "-o", "ControlPath=none", "-o", "BatchMode=yes", AGIDOCK,
                             f"mkdir -p {shlex.quote(dst)} && unzstd -q | tar -C {shlex.quote(dst)} -xf -"], stdin=src.stdout)
     src.stdout.close()
     rs, ri = snk.wait(timeout=6 * 3600), src.wait(timeout=60)

@@ -23,7 +23,7 @@ def one(p):
     row={'original':str(p),'bytes':s.st_size,'original_sha256':original_hash,'compressed_home':HOST+':'+gz,'ordinary_tar_home':HOST+':'+tar,'remote_decompressed_verified':True,'local_deletion_owner':'preserve_h1v.py (existing unchanged verifier/remover)','restore_command':'ssh '+HOST+' '+shlex.quote('gzip -dc -- '+shlex.quote(gz))+' > '+shlex.quote(str(p))}
     (HERE/('compressed-'+p.name+'.json')).write_text(json.dumps(row,indent=2)+'\n')
     receipt=DEST+'/compressed-'+p.name+'.json'
-    subprocess.run(['ssh','-o','BatchMode=yes',HOST,'cat > '+shlex.quote(receipt)],input=json.dumps(row,indent=2)+'\n',text=True,check=True)
+    subprocess.run(['ssh', '-o', 'ConnectTimeout=20','-o','BatchMode=yes',HOST,'cat > '+shlex.quote(receipt)],input=json.dumps(row,indent=2)+'\n',text=True,check=True)
     print('COMPRESSED_PRESTAGED '+p.name,flush=True)
     return row
 with concurrent.futures.ThreadPoolExecutor(max_workers=len(files)) as pool:

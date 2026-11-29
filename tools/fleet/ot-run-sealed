@@ -222,7 +222,7 @@ def on(host, sh, n=True, timeout_flag=True):
     """argv that runs shell `sh` on host; the hub runs it itself (it cannot ssh to its own name)"""
     if host in HUB_LOCAL:
         return ["bash", "-c", sh]
-    return (["ssh"] + (["-n"] if n else []) + ["-o", "ControlPath=none", "-o", "BatchMode=yes"]
+    return (["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes"] + (["-n"] if n else []) + ["-o", "ControlPath=none", "-o", "BatchMode=yes"]
             + (["-o", "ConnectTimeout=20"] if timeout_flag else []) + [host, sh])
 
 

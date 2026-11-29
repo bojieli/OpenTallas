@@ -535,7 +535,7 @@ def copy_roots(roots, final):
                f"-e 'ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30' "
                f"{shlex.quote(root)}/ {AGI}:{shlex.quote(dst)}/")
         for attempt in range(3):
-            r = run_copy_poll(["ssh", "-A", "-o", "ControlPath=none", "-o", "BatchMode=yes", "-o", "ServerAliveInterval=30",
+            r = run_copy_poll(["ssh", "-o", "ConnectTimeout=20", "-A", "-o", "ControlPath=none", "-o", "BatchMode=yes", "-o", "ServerAliveInterval=30",
                                HOST, cmd], env=env, timeout=12 * 3600)
             if r.returncode in (0, 24):     # 24 = files vanished during transfer (live job): next pass recopies
                 return root, None

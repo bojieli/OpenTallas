@@ -70,7 +70,7 @@ def hub(hosts, coord, run=subprocess.run, state=None, now=None):
     posted = []
     for h in hosts:
         try:                      # one slow or dead host must not abort the other hosts (epyc7 timed out and no alert was ever posted)
-            r = run(["ssh", "-n", "-o", "BatchMode=yes", "-o", "ControlPath=none", h, "ionice -c3 nice -n 19 timeout 600 python3 -I /srv/opentallas-scratch2/claude/rt/current/tools/fleet/lane_quota.py scan"],
+            r = run(["ssh", "-o", "ConnectTimeout=20", "-n", "-o", "BatchMode=yes", "-o", "ControlPath=none", h, "ionice -c3 nice -n 19 timeout 600 python3 -I /srv/opentallas-scratch2/claude/rt/current/tools/fleet/lane_quota.py scan"],
                     capture_output=True, text=True, timeout=900)
             over = json.loads(r.stdout.strip().splitlines()[-1])
         except Exception:

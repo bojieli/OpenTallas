@@ -603,7 +603,7 @@ def cmd_fleet(a):
     roots = ",".join(f"/srv/opentallas-scratch{s}/claude/ot-jobs" for s in ("", "2", "3"))
 
     def host(h):
-        sh = lambda c: subprocess.run(["timeout", "900", "ssh", "-n", "-o", "ControlPath=none", h, c], capture_output=True, text=True)  # noqa: E731
+        sh = lambda c: subprocess.run(["timeout", "900", "ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-n", "-o", "ControlPath=none", h, c], capture_output=True, text=True)  # noqa: E731
         sh(f"mkdir -p {stage}/out")
         for f in (HERE / "long_leg_census.py", OR_SCRIPT):
             subprocess.run(["timeout", "300", "scp", "-o", "ControlPath=none", str(f), f"{h}:{stage}/{f.name}"], capture_output=True)

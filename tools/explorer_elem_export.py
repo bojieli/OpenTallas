@@ -243,7 +243,7 @@ def _auto(job, element, dest, reg, log, redo):
                 if paths:
                     ar = subprocess.run(['git', '-C', str(REPO), 'archive', '--format=tar', commit, '--'] + paths, capture_output=True)
                     rr = subprocess.run((['bash', '-c', 'tar -x -C %s' % src] if host in ('localhost', None) else
-                                         ['ssh', '-o', 'BatchMode=yes', host, 'tar -x -C %s' % src]), input=ar.stdout, capture_output=True, timeout=600)
+                                         ['ssh', '-o', 'ConnectTimeout=20', '-o', 'BatchMode=yes', host, 'tar -x -C %s' % src]), input=ar.stdout, capture_output=True, timeout=600)
                     if rr.returncode: raise RuntimeError('src rebuild: %s' % rr.stderr[-200:])
                 ssh(host, 'echo %s > %s/SOURCE_COMMIT' % (commit, src))
                 # files the loop GENERATES into a job's src (io_ref_routed.sdc, per-view io_place.tcl, ...) are not in git;

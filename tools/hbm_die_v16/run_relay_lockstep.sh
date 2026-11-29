@@ -39,8 +39,8 @@ else
   # remote dir keyed by OUT so concurrent chains never collide
   R=/srv/opentallas-scratch/claude/relay_lockstep/$(basename "$OUT")_$(echo -n "$OUT" | sha1sum | cut -c1-10)
   for h in ${HOSTS//,/ }; do
-    { tar -cf - "${src[@]}"; } | ssh -o BatchMode=yes $h "rm -rf $R && mkdir -p $R && tar -x -C $R" || echo "LOCKSTEP_SYNC_FAIL $h"
-    tar -C "$OUT" -cf - $(printf '%s/tb_relay_lockstep.sv ' "${MUTS[@]}") | ssh -o BatchMode=yes $h "tar -x -C $R" || echo "LOCKSTEP_SYNC_FAIL $h"
+    { tar -cf - "${src[@]}"; } | ssh -o ConnectTimeout=20 -o BatchMode=yes $h "rm -rf $R && mkdir -p $R && tar -x -C $R" || echo "LOCKSTEP_SYNC_FAIL $h"
+    tar -C "$OUT" -cf - $(printf '%s/tb_relay_lockstep.sv ' "${MUTS[@]}") | ssh -o ConnectTimeout=20 -o BatchMode=yes $h "tar -x -C $R" || echo "LOCKSTEP_SYNC_FAIL $h"
   done
   pids=()
   for m in "${MUTS[@]}"; do

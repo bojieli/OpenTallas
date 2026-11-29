@@ -126,7 +126,7 @@ class Slot:
             for i in range(self.n):
                 lock = hp(self.host, f"{SLOT_DIR}/slot-{i}.lock")
                 cmd = f"mkdir -p {os.path.dirname(lock)}; exec 9>>{lock}; flock -n 9 || exit 75; echo HELD; read x"
-                argv = ["bash", "-c", cmd] if is_local(self.host) else ["ssh", "-o", "BatchMode=yes", self.host, cmd]
+                argv = ["bash", "-c", cmd] if is_local(self.host) else ["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", self.host, cmd]
                 p = subprocess.Popen(argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
                 line = p.stdout.readline()
                 if line.strip() == "HELD":

@@ -157,7 +157,7 @@ def put(kit, name=None, die=None, replica=None, keep=2, run=subprocess.run):
     if replica:
         try:
             S.push(store, sha, replica)
-            r = run(["ssh", "-n", "-o", "ControlPath=none", replica, f"python3 -I {REMOTE_OT_STORE} ref {ref_name(name, sha)} {sha}"])
+            r = run(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-n", "-o", "ControlPath=none", replica, f"python3 -I {REMOTE_OT_STORE} ref {ref_name(name, sha)} {sha}"])
             if r.returncode == 0:
                 reps.append(replica)
         except Exception as e:   # the local copy stands; the row records no replica
@@ -167,7 +167,7 @@ def put(kit, name=None, die=None, replica=None, keep=2, run=subprocess.run):
     append_index(store, row)
     for h in reps:   # the replica host's index names the tree too, so `get NAME` works there without --from
         import shlex
-        run(["ssh", "-n", "-o", "ControlPath=none", h,
+        run(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-n", "-o", "ControlPath=none", h,
              f"python3 -I {REMOTE_SELF} index-add {shlex.quote(json.dumps(dict(row, replica_of=row['host'])))}"])
     # retention: newest KEEP trees per name stay pinned
     rows = [x for x in read_index(store) if x.get("name") == name]
@@ -188,7 +188,7 @@ def get(key, dest, src_host=None, run=subprocess.run):
         if rows:
             sha = max(rows, key=lambda x: x["t"])["tree"]
         else:
-            out = run(["ssh", "-n", "-o", "ControlPath=none", src_host, f"python3 -I {REMOTE_SELF} list --name {key}"],
+            out = run(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-n", "-o", "ControlPath=none", src_host, f"python3 -I {REMOTE_SELF} list --name {key}"],
                       capture_output=True, text=True)
             rr = [json.loads(ln) for ln in out.stdout.splitlines() if ln.startswith("{")]
             if not rr:
@@ -239,7 +239,7 @@ def main(argv=None):
         return 0
     if a.op == "find":
         for h in a.hosts.split(","):
-            out = subprocess.run(["timeout", "60", "ssh", "-n", "-o", "ControlPath=none", h,
+            out = subprocess.run(["timeout", "60", "ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-n", "-o", "ControlPath=none", h,
                                   f"python3 -I {REMOTE_SELF} list" + (f" --name {a.args[0]}" if a.args else "")],
                                  capture_output=True, text=True)
             for ln in out.stdout.splitlines():

@@ -26,7 +26,7 @@ def main():
         tmp=a.out/'aggregate.tmp';tmp.write_text(json.dumps(x,indent=2)+'\n');tmp.replace(a.out/'aggregate.json')
     def run(rank):
         host=hosts[rank];base=a.remote_root+'/table_lower_tools'
-        check=['ssh','-n','-o','ControlPath=none',host,'cd '+base+' && python3 tools/qwen_code_rom/lower_recovered_rank.py --inventory-only --banks ../banks_native --rank '+str(rank)]
+        check=['ssh', '-o', 'ConnectTimeout=20', '-o', 'BatchMode=yes','-n','-o','ControlPath=none',host,'cd '+base+' && python3 tools/qwen_code_rom/lower_recovered_rank.py --inventory-only --banks ../banks_native --rank '+str(rank)]
         while True:
             p=subprocess.run(check,text=True,capture_output=True)
             if p.returncode==0:break
@@ -42,7 +42,7 @@ def main():
             p=subprocess.run(command,stdout=log,stderr=subprocess.STDOUT)
         if p.returncode:return rank,dict(status='LOWERING_FAILED',host=host,exit=p.returncode,log=str(a.out/f'rank{rank}.log'))
         receipt=a.remote_root+'/tables_candidate1116/rank'+str(rank)+'/receipt.json'
-        p=subprocess.run(['ssh','-n','-o','ControlPath=none',host,'cat '+receipt],text=True,capture_output=True)
+        p=subprocess.run(['ssh', '-o', 'ConnectTimeout=20', '-o', 'BatchMode=yes','-n','-o','ControlPath=none',host,'cat '+receipt],text=True,capture_output=True)
         if p.returncode:return rank,dict(status='COLLECTION_FAILED',host=host,stderr=p.stderr)
         r=json.loads(p.stdout)
         if r['rank']!=rank or r['actual_stages']!=37 or len(r['images'])!=48:raise ValueError('completed actual rank inventory differs')

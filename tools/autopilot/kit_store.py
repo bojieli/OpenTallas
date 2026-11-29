@@ -884,7 +884,7 @@ def fetch(snap_dir, from_host, copy=None):
         try:
             if copy is None:
                 subprocess.run(["rsync", "-a", "--exclude", ".verified", "--exclude", ".used",
-                                "-e", "ssh -o BatchMode=yes -o ControlPath=none",
+                                "-e", "ssh -o ConnectTimeout=20 -o BatchMode=yes -o ControlPath=none",
                                 from_host + ":" + shlex.quote(d + "/"), partial + "/"], check=True)
             else:
                 copy(from_host, d, partial)

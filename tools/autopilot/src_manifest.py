@@ -1233,7 +1233,7 @@ def retire(new_tree, refs=(), keep=0, dry=False, guard=None):
 
 # ---- hosts ----------------------------------------------------------------------------------------------------------
 
-RSYNC_SSH = "ssh -o BatchMode=yes -o ControlPath=none"   # rsync -e (tests swap in a local stand-in)
+RSYNC_SSH = "ssh -o ConnectTimeout=20 -o BatchMode=yes -o ControlPath=none"   # rsync -e (tests swap in a local stand-in)
 SSH = ["timeout", "900", "ssh", "-n", "-o", "BatchMode=yes", "-o", "ControlPath=none", "-o", "ConnectTimeout=20"]
 
 

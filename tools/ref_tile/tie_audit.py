@@ -136,7 +136,7 @@ def run_remote(host: str, odb: str, tile: str, outdir: Path, mem_gb: int = 24,
         + shlex.quote("source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; openroad -no_init -exit /out/tie_dump.tcl"
                       " > /out/tie_dump.log 2>&1")
         + f"; gzip -f {rdir}/tie_sinks.tsv; ls -la {rdir}")
-    subprocess.run(["ssh", host, script], input=TCL, text=True, check=True)
+    subprocess.run(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", host, script], input=TCL, text=True, check=True)
     outdir.mkdir(parents=True, exist_ok=True)
     for name in ("tie_sinks.tsv.gz", "ports.tsv"):
         subprocess.run(["scp", "-q", f"{host}:{rdir}/{name}", str(outdir / name)], check=True)

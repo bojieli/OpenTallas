@@ -3,10 +3,10 @@
 #   publish_view.sh HOST:KIT MODULE REPO_VIEWS_DIR
 set -euo pipefail
 HK=$1; M=$2; V=$3/$M; H=${HK%%:*}; K=${HK#*:}
-ssh -o ControlPath=none $H "python3 -c \"import json,sys;d=json.load(open('$K/signoff/signoff.json'));sys.exit(d['verdict']!='SIGNED')\" && grep -q '\"verdict\": \"EQUIVALENT\"' $K/lec_routed/lec.json" \
+ssh -o ConnectTimeout=20 -o BatchMode=yes -o ControlPath=none $H "python3 -c \"import json,sys;d=json.load(open('$K/signoff/signoff.json'));sys.exit(d['verdict']!='SIGNED')\" && grep -q '\"verdict\": \"EQUIVALENT\"' $K/lec_routed/lec.json" \
   || { echo "publish_view: $M not SIGNED or routed LEC not EQUIVALENT"; exit 2; }
 mkdir -p $V
-B=$(ssh -o ControlPath=none $H "ls -d $K/run/results/asap7/*/base")
+B=$(ssh -o ConnectTimeout=20 -o BatchMode=yes -o ControlPath=none $H "ls -d $K/run/results/asap7/*/base")
 scp -o ControlPath=none -q $H:$B/$M.lef $V/$M.lef
 scp -o ControlPath=none -q $H:$B/${M}_tc.lib $V/${M}_tt.lib
 scp -o ControlPath=none -q $H:$B/${M}_bc.lib $V/${M}_ff.lib

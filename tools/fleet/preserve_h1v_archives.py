@@ -52,13 +52,13 @@ dependencies()
 required=sum(p.stat().st_size for p in FILES)
 capacity=invoke(['ssh','-o','BatchMode=yes','-o','ConnectTimeout=8',HOST,'python3 -'],input="import shutil,json\nprint(json.dumps(shutil.disk_usage('/srv/opentallas-scratch')._asdict()))\n")
 assert json.loads(capacity)['free']>required
-invoke(['ssh','-o','BatchMode=yes',HOST,'mkdir -p '+shlex.quote(DEST)+' && touch '+shlex.quote(DEST+'/.keep')])
+invoke(['ssh', '-o', 'ConnectTimeout=20','-o','BatchMode=yes',HOST,'mkdir -p '+shlex.quote(DEST)+' && touch '+shlex.quote(DEST+'/.keep')])
 receipt={'schema':'opentallas.source_archive_preserve.v1','host':HOST,'destination':DEST,'measured_capacity_before':json.loads(capacity),'files':[]}
 receipt_path=HERE/'h1v_archive_preservation.json'
 local_manifest=Path('/tmp/h1v/PRESERVED_ARCHIVES_20261010.json')
 def record():
     text=json.dumps(receipt,indent=2)+'\n';receipt_path.write_text(text);local_manifest.write_text(text)
-    invoke(['ssh','-o','BatchMode=yes',HOST,'cat > '+shlex.quote(DEST+'/PRESERVED_ARCHIVES_20261010.json')],input=text)
+    invoke(['ssh', '-o', 'ConnectTimeout=20','-o','BatchMode=yes',HOST,'cat > '+shlex.quote(DEST+'/PRESERVED_ARCHIVES_20261010.json')],input=text)
 for p in FILES:
     sig=signature(p);digest=sha(p)
     row={'original':str(p),'bytes':sig[1],'sha256':digest,'new_home':HOST+':'+DEST+'/'+p.name,'verified':False,'local_removed':False,'restore_command':'rsync -a -- '+HOST+':'+DEST+'/'+p.name+' '+str(p)}
@@ -66,7 +66,7 @@ for p in FILES:
     print('COPY '+p.name+' '+str(sig[1])+' bytes',flush=True)
     invoke(['rsync','-a','--partial','--',str(p),HOST+':'+DEST+'/'])
     remote_code='import hashlib\nh=hashlib.sha256()\nwith open('+repr(DEST+'/'+p.name)+",'rb') as f:\n while b:=f.read(8*2**20): h.update(b)\nprint(h.hexdigest())\n"
-    remote_hash=invoke(['ssh','-o','BatchMode=yes',HOST,'python3 -'],input=remote_code).strip()
+    remote_hash=invoke(['ssh', '-o', 'ConnectTimeout=20','-o','BatchMode=yes',HOST,'python3 -'],input=remote_code).strip()
     assert remote_hash==digest and signature(p)==sig,'archive copy changed'
     row['verified']=True;record()
     dependencies()
