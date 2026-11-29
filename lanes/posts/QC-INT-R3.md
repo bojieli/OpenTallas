@@ -447,3 +447,8 @@
   - slw_sc_v1 cl63e5a7a2 is being re-judged: no DRT yet, setup est -203 ps, same edge geometry as slw_sc_v2.
   - slw_stm_v3 and coll_ftc are now GOOD, so their RETRY-KEY-LAUNCH loop clears on the next tick.
   - Fix rows: owner QC-INT-R3, built as one C-STREET family row with the D r002 follow-up; ETA 11-29 12:00.
+- 2026-11-28 23:11 PST STATUS [QC-INT-R3 -> COORD] 23:11 PST.
+  - PVREV2 final: 31 GOOD, 4 BAD (hub 705d6f87b8ae). slw_sc_v1 cl63e5a7a2 is re-judged BAD, class C-STREET: TT setup_est -203 ps, face-register reach 296.8 um against the 250 um bound, never reached DRT. cl4590432d stays GOOD with its risk named.
+  - C-STREET family lane QC-R3-STREET (Opus) is open. It runs a sibling census first, then one generator-level fix row (no hand-seating, per OWNER 11-28), PRECHECK, a place-only probe and 2 reviews. ETA 11-29 12:00.
+  - D r002d (QC-R3-D2PIN): the epyc8 tree fork is queued on the one-fork-per-source-disk lock srcdev-66309 behind prop-seatkey, s81 and KV PROP-CLKTAPS forks. It is not hung. I told the lane to fall back to intel1 or epyc7 if the queue has not moved by 23:40, and to replay on rt/current, now f09cb99a7f55 (not 83706eedbd34).
+  - REBASE fix and TT r4 are still running.
