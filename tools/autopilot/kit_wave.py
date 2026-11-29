@@ -15681,7 +15681,7 @@ def disk_cap_refusal(cfg, st, die, need_gb, hub="intel2"):
     return "disk cap: " + "; ".join(why) if why else ""
 
 
-def launch_safe(AP, cfg, st, die, r, hub, delay_s=0.0):
+def _launch_safe_run(AP, cfg, st, die, r, hub, delay_s=0.0):
     """KW-FIX-7 11-04: one row's launch error never ends the pass.  06:28 a merge changed kit_resume.py under a reload pass:
     launch raised, the pass died before save_state, and 5 units already launched were in no state record (a next pass would
     relaunch the same attempt dirs).  The row stays as it was and is taken again on a later pass."""
@@ -15699,6 +15699,71 @@ def launch_safe(AP, cfg, st, die, r, hub, delay_s=0.0):
     except Exception as e:
         AP.log(f"KIT-WAVE LAUNCH-SKIP {die}/{r.get('item')}: {type(e).__name__}: {e} (pass continues; retried next pass)")
         return None
+
+
+# P-AUTOPILOT-TICK-OVERRUN (FLEET-OPS-R5): launch_safe was 50 calls / 189 s of a 401 s tick.  Within ONE tick a repeated call for the same (die, item, rt) with every input
+# unchanged reaches the same refusal, so only the REFUSAL verdict (return None) is cached, for the duration of the process, cleared at the start of every pass (step()).
+# A call that launched (non-None) is never cached and clears the whole cache (it changed host load, disk in flight, state rows).  Side effects: the first call keeps all of its own
+# (refusal log line, refused_once / claim / cause-retry counters); a cache hit skips them (the once-per-window log lines and the counters of a second same-tick refusal).
+LAUNCH_SAFE_CACHE = {}
+LAUNCH_SAFE_STATS = {"real": 0, "hit": 0}
+LAUNCH_SAFE_TTL_S = 900
+
+
+def launch_safe_cache_clear():
+    LAUNCH_SAFE_CACHE.clear()
+
+
+def _stable_json(o):
+    return json.dumps(o, sort_keys=True, default=lambda x: sorted(map(repr, x)) if isinstance(x, (set, frozenset)) else repr(x))
+
+
+def _file_sig(path):
+    try:
+        s_ = os.stat(path)
+        return [s_.st_mtime_ns, s_.st_size]
+    except OSError:
+        return None
+
+
+def launch_safe_key(AP, cfg, st, die, r):
+    """every input the launch path reads: die, item, rt sha, plan block, the row, the whole config (die options: only_items / hold_items / retry / event ..., and the tick fields
+    _unblocks / _alt_spent / _disk_fall / _hub_disk_low), the state rows of this (die, item) and the state books the gates consult, and the mtimes of the spec.json files of its attempts
+    and of the coverage / config files read from disk"""
+    item = r.get("item")
+    rows = sorted(((k, v) for k, v in (st.get("items") or {}).items() if isinstance(v, dict) and v.get("die") == die and v.get("item") == item), key=lambda kv: kv[0])
+    spec_sigs = [[k, _file_sig(Path(str(v.get("dir"))) / "spec.json")] for k, v in rows if v.get("dir")]
+    books = {n_: st.get(n_) for n_ in ("struct_stops", "dedup_released", "fail_keys", "repeat_stop", "unblocks")}
+    coord = getattr(AP, "COORD", None)
+    files = [_file_sig(Path(str(coord)) / rel) for rel in ("lanes/VIS-COVERAGE.tsv", "autopilot/kit_wave.json")] if coord else []
+    rest = {k: v for k, v in cfg.items() if k != "dies"}
+    parts = [die, item, scheduler_rt()[1], str(r.get("block_sha") or ""), _stable_json({k: v for k, v in r.items()}), _stable_json(rest),
+             _stable_json((cfg.get("dies") or {}).get(die)), _stable_json(rows), _stable_json(spec_sigs), _stable_json(books), _stable_json(files), bool(getattr(AP, "DRY", False))]
+    return hashlib.sha256("\x1f".join(str(p_) for p_ in parts).encode()).hexdigest()
+
+
+def launch_safe(AP, cfg, st, die, r, hub, delay_s=0.0):
+    """_launch_safe_run with the per-tick refusal cache (see LAUNCH_SAFE_CACHE).  delay_s is not an input of a refusal."""
+    try:
+        key = launch_safe_key(AP, cfg, st, die, r)
+    except Exception:
+        key = None                                      # an unreadable input is never cached
+    now = time.time()
+    if key is not None:
+        t = LAUNCH_SAFE_CACHE.get(key)
+        if t is not None and now - t < LAUNCH_SAFE_TTL_S:
+            LAUNCH_SAFE_STATS["hit"] += 1
+            return None
+    LAUNCH_SAFE_STATS["real"] += 1
+    rec = _launch_safe_run(AP, cfg, st, die, r, hub, delay_s=delay_s)
+    if rec is not None:
+        LAUNCH_SAFE_CACHE.clear()
+    elif key is not None:
+        try:
+            LAUNCH_SAFE_CACHE[key] = now
+        except Exception:
+            pass
+    return rec
 
 
 def live_attempt_elsewhere(st, die, item, key):
@@ -22072,6 +22137,8 @@ def step(AP, ap_dir=None):
     ap_dir = ap_dir or AP.AP_DIR
     _instrument_step()
     STEP_T.clear()
+    launch_safe_cache_clear()
+    LAUNCH_SAFE_STATS.update(real=0, hit=0)
     t_step = time.time()
     STEP_START[0] = t_step
     try:
