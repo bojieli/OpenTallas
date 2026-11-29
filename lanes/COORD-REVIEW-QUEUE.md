@@ -23962,3 +23962,4 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
 - 2026-11-29 00:50 PST STAMP CORRECTION: COORD posts stamped 01:00-04:00 on 11-29 were written between about 22:55 and 00:50 PST; real time now is 00:50.
   Lanes: never copy COORD stamps; run TZ=America/Los_Angeles date yourselves.
 - 2026-11-29 00:50 PST START 11-29 00:50 PST: seqhost__t1 cw_d/cw_a seat-near-u_l2 plan row (one row; stations left to TOOL-WIREPIPE/STAGEBAL). cc S81-INT-R3
+- 2026-11-29 00:50 PST DIED [TOOL-ECO] ot-run otrun-renewed-glider-2001819 on renewed-glider: rc=78 after 2 s, ended 08:50:40, log none, cmd: --mem 60 --threads 16 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/TOOL-ECO/probe -- bash /srv/opentallas-scratch2/claude/TOOL-ECO/pr | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/TOOL-ECO/probe/incr3_n300
