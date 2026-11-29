@@ -36,7 +36,7 @@ SCHEMA = "opentallas.routed_ckpt.v1"
 SMALL_MB = 32
 REMOTE_OT_STORE = "/srv/opentallas-scratch2/claude/rt/current/tools/fleet/ot_store.py"
 REMOTE_SELF = "/srv/opentallas-scratch2/claude/rt/current/tools/die_plan/eco2/routed_ckpt.py"
-LIVE_HOSTS = ("intel1", "intel2", "epyc2", "epyc7", "epyc8", "epyc9", "epyc10")
+LIVE_HOSTS = ("intel1", "intel2", "epyc2", "epyc7", "epyc8", "epyc9", "epyc10", "epyc13")
 BASE_FILES = ("6_final.odb", "6_final.spef", "5_2_route.odb", "6_final.sdc", "6_1_fill.sdc", "5_route.sdc", "4_cts.sdc",
               "5_1_grt.sdc", "6_final.v", "6_final.def.gz")
 SKIP_TOP = ("run", "__pycache__")

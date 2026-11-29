@@ -27,7 +27,7 @@ OT_CAS_AC_TTL_H (default 96 h) and their refs, after which tools/fleet/ot_store.
 HASH CACHE.  <store>/index/hash.sqlite maps (dev, ino, size, mtime_ns, normalization salt) -> sha256 so a lookup over thousands of reads of an
 immutable sealed tree costs stats, not re-hashing.
 
-PEERS (G10).  A local miss asks the live peers (OT_CAS_PEERS, default intel1 intel2 epyc2 epyc7 epyc8 epyc9 epyc10; never a retired host) for
+PEERS (G10).  A local miss asks the live peers (OT_CAS_PEERS, default intel1 intel2 epyc2 epyc7 epyc8 epyc9 epyc10 epyc13; never a retired host) for
 entries of the same pk (`ac-list`), and fetch_many() pulls the objects of the chosen entry in ONE tar stream per host, every object re-hashed
 here before it is installed.  So a host that never ran the stage can be served from another host's cache: no pre-staging by hand.
 
@@ -56,7 +56,7 @@ import ot_store as OS  # noqa: E402
 AC = "ac"
 ENTRY_SCHEMA = "opentallas.ot_cas.ac_entry.v1"
 LOG = "log.jsonl"
-PEERS = tuple(h for h in os.environ.get("OT_CAS_PEERS", "intel1 intel2 epyc2 epyc7 epyc8 epyc9 epyc10").split() if h)
+PEERS = tuple(h for h in os.environ.get("OT_CAS_PEERS", "intel1 intel2 epyc2 epyc7 epyc8 epyc9 epyc10 epyc13").split() if h)
 RETIRED = frozenset(("epyc3", "epyc4", "epyc5", "epyc6", "epyc11", "epyc12"))
 AC_TTL_H = float(os.environ.get("OT_CAS_AC_TTL_H", "96"))
 BUF = 1 << 20

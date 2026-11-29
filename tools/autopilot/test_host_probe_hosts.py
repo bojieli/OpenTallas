@@ -25,21 +25,21 @@ def _fake(down, calls):
     return f
 
 
-def test_list_is_epyc9_epyc10_only():
-    assert HH.HEALTH_PROBE_HOSTS == ["epyc9", "epyc10"]
+def test_list_is_epyc9_epyc10_epyc13():
+    assert HH.HEALTH_PROBE_HOSTS == ["epyc9", "epyc10", "epyc13"]
 
 
 def test_down_posts_once_quiet_while_down_up_on_recovery(tmp_path, monkeypatch):
     posts, now = _setup(tmp_path, monkeypatch)
     calls, down = [], [{"epyc10"}]
     monkeypatch.setattr(subprocess, "run", _fake(down, calls))
-    assert HH.probe_hosts() == ["epyc9", "epyc10"]
-    assert len(calls) == 2 and all("ConnectTimeout=8" in c and c[-1] == "true" for c in calls)
+    assert HH.probe_hosts() == ["epyc9", "epyc10", "epyc13"]
+    assert len(calls) == 3 and all("ConnectTimeout=8" in c and c[-1] == "true" for c in calls)
     assert [t for _, t in posts if t.startswith("HOST-DOWN epyc10")] and len(posts) == 1
     # same tick again / a minute later: nothing probed (UP hosts memo), down host guarded -> quiet
     now[0] += 60; HH.MEM_DOWN.clear()
     HH.probe_hosts()
-    assert len(calls) == 2 and len(posts) == 1
+    assert len(calls) == 3 and len(posts) == 1
     # 301 s later: UP hosts probed again; the down host retried once, still down, no new post
     now[0] += 300; HH.MEM_DOWN.clear()
     HH.probe_hosts()
