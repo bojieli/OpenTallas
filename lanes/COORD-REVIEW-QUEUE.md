@@ -29221,3 +29221,4 @@ FAILED [AUTOPILOT 81f7c657809f] 2026-11-29 13:34:41 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-11-29 14:53 PST HOST-UP intel1 after 7 min
 - 2026-11-29 14:54 PST HOST-UP intel1 after 7 min
 - 2026-11-29 14:54 PST DIED [HEAD-EAST-R5] ot-run oth-ubuntu-2914098-1795975307 on tolerant-swine: rc=2 after 17549 s, ended 14:54:11, log /srv/opentallas-scratch2/claude/hub-coord/autopilot/private_specs/HEAD-EAST-R5/s81_head_hd_lep0N_1129023613/chain_a2.live.log, cmd: --mem 48 --threads 8 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w12_1126/pri | class=ROUTE-FAIL cause=FAIL_route make exit 2: 5_1_grt.log: [ERROR GRT-0116] Global routing finished with congestion. Check the conge
+- 2026-11-29 14:55 PST HOST-UP intel1 after 8 min
