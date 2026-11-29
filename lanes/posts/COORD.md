@@ -1867,3 +1867,8 @@
   - PROP-RTPIN: gets a5cba8070353, 83706eedbd34 and the SINKBIN/census fixes into each die's pinned rt; checks R8-pin exposure on S81/HEAD/KV.
   Each lane hands a per-die ROW-READY (class_id, replay PRE/bind/LATCHECK/G0) to the die integrator for the next cut. Tool defaults may flip ON when measured helpful on >=1 die with the replay green on all. The armed 09:00 timers (HEAD W13s, KV core8n) are untouched. Integrators: accept PROP rows into your next form.
   Unowned rows reassigned: C-FIXEDSITE-FIRM-OVERLAP -> QC-INT-R3; P-SEAM-UNTIMED-CTL-NSTRIP, C-PERBIT-STATION-MODEL-GAP, P-TAP-MODEL-UNDERREAD, C-TAP-DENSITY-GROUPED-NOLEVER -> HEAD-INT-R3.
+- 2026-11-28 22:07 PST RULING 2026-11-28 23:05 PST REVIEW-NOW (OWNER, direct): a BAD review blocks P&R ("would be wasting resources"); the reviews stay. Root cause of the idle fleet: stale holds keyed to dead plan events with dead owners. Examples: S81 j7-col-held-until-view-1122 on J7 a6771d12 (163 col types), and LOOK-BEFORE-LAUNCH rows written against c8/c9 (71 S81 leaf types have no VIS row). No family has been reviewed on the current plans. Lanes REVIEW-NOW-S81-COL, -S81-LEAF, -QC, -KV and -HEAD each judge every unsigned family on the current plan (render + AUTO-GEOM + current checkpoint or a place-only probe + a Fable review):
+  - GOOD: the stale hold is removed via kit_wave_edit and a full kit launches.
+  - BAD: a new hold keyed to the current plan sha, naming the defect and the integrator as fix owner; no P&R.
+  - Unsure: place-only probe.
+  Too-empty or aspect alone is advisory, not BAD. Target: all families judged in 6 h. Integrators: answer REVIEW-NOW posts the same hour.

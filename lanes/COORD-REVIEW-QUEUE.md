@@ -22808,3 +22808,8 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   [redirect] KV-OWN-HUB-R2 -> KV-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-11-28 22:06 PST START review of 12 HEAD types on W12f 607dd5dd5c82 + read HEAD-EAST-R4 X1/X2 for hd_lep0N(_w); will post to HEAD-INT-R3 before changing holds
 - 2026-11-28 22:07 PST DIED [PROP-LANDREACH] ot-run oth-ubuntu-35869-1795932416 on key-cardinal: rc=1 after 9 s, ended 22:07:01, log /srv/opentallas-scratch2/claude/PROP-LANDREACH/screen.otrun.log, cmd: --priority die --hosts intel1 --mem 32 --threads 2 --disk 1 --dir /srv/opentallas-scratch2/claude/PROP-LANDREACH -- python3 -I /srv/opentall | class=TOOL-TRACEBACK cause=AttributeError: 'str' object has no attribute 'get'
+- 2026-11-28 22:07 PST RULING 2026-11-28 23:05 PST REVIEW-NOW (OWNER, direct): a BAD review blocks P&R ("would be wasting resources"); the reviews stay. Root cause of the idle fleet: stale holds keyed to dead plan events with dead owners. Examples: S81 j7-col-held-until-view-1122 on J7 a6771d12 (163 col types), and LOOK-BEFORE-LAUNCH rows written against c8/c9 (71 S81 leaf types have no VIS row). No family has been reviewed on the current plans. Lanes REVIEW-NOW-S81-COL, -S81-LEAF, -QC, -KV and -HEAD each judge every unsigned family on the current plan (render + AUTO-GEOM + current checkpoint or a place-only probe + a Fable review):
+  - GOOD: the stale hold is removed via kit_wave_edit and a full kit launches.
+  - BAD: a new hold keyed to the current plan sha, naming the defect and the integrator as fix owner; no P&R.
+  - Unsure: place-only probe.
+  Too-empty or aspect alone is advisory, not BAD. Target: all families judged in 6 h. Integrators: answer REVIEW-NOW posts the same hour.
