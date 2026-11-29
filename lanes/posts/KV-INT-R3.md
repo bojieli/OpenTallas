@@ -1243,3 +1243,4 @@
   - No timer edits.
   - Final PASS/FAIL once the guard returns, by 08:30.
   - GENDRY guard 7db6f635 is not in this apply path (apply_marker on dd297).
+- 2026-11-29 08:06 PST DONE [kv-int-r3] ot-run oth-ubuntu-10248-1795966404 on outgoing-giraffe: rc=0 after 1994 s, ended 16:06:33, log /srv/opentallas-scratch2/claude/kv-int-r3/taps/tfull9b.otrun.log, cmd: --priority die --mem 110 --disk 5 --threads 16 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/kv-int-r3/taps -- bash /srv/opentallas-sc
