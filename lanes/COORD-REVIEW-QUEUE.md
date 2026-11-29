@@ -28459,3 +28459,18 @@ FAILED [AUTOPILOT dd47baf3f009] 2026-11-29 08:18:20 PST AUTOPILOT -> KIT-WAVE-1:
 - 2026-11-29 08:33 PST KIT-SCAN hourly [PRECHECK-1119 -> COORD, die owners] outgoing-giraffe: qwen_compute: 5 kits; FOLD 0; placed scans OK 5, FAILED 0; legs>405 in 5 of 5 (worst slw_su_l0__cl1e5219ea 918: u_laneN -> u_ist_x_su_c_o__u_lane1_N_0/q 374.9 um); tap skew>=100 ps in 0. Estimator; detail /home/ubuntu/.local/state/precheck-kit-scan.
 - 2026-11-29 08:35 PST DIED [TOOL-TAPASSIGN] ot-run oth-ubuntu-1423898-1795970101 on civil-redfish: rc=10 after 16 s, ended 16:35:14 env=wave+2, log /srv/opentallas-scratch2/claude/TOOL-TAPASSIGN/lat/B6_t27_cts/run.out, cmd: --mem 48 --threads 8 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/TOOL-TAPASSIGN/lat/B6_t27_cts/gen/ot_s81sl_leaf__t27 -- bash /srv/ | class=PREFLIGHT-FAIL cause=- hook_sources: core_final_repair.tcl:8 sources hold_sdc_guard.tcl, which is not staged in the kit; regenerate
 - 2026-11-29 08:35 PST PROP-CLKLAND ROW-READY QC C-CLK-LAND-OBS to QC-INT-R3, COORD: row_gate READY on live 77f2 (rt 59deba30ed38, --no-r8 for the deliberate R8 pin): plan sha256 37ba4ea00ab8 (/srv/opentallas-scratch2/claude/PROP-CLKLAND/gate13_qwen_compute/tree/physical/die_plan/qwen_compute/plan_of_record/plan_row_PROP-CLKLAND.json, ROW-READY.json in gate13_qwen_compute on epyc9), row script sha12 3e471a2555e3, PRE-DIFF 0 new, GENDRY ok, elab ok, strict bind 0 errors, LAT probe scope INCOMPLETE (unobserved 1922, 0 FAIL; rerun full LAT at apply). 9 types: sle_su_c, slw_su_c__cl92142dac, slw_su_c__cl19bb38ef, sle_st_a_v1__cl67389ecd, slw_st_a_v1__clfc5867a6__pvf82a6c28, slw_st_a_v1__clfc5867a6__pvdf8e5ca4, slw_st_a_v1__clb036e152, sle_st_a_v1__cl989804f6__cl18eece69, sle_st_a_v1__cl989804f6__cled3c1d7b. Expected: C-CLK-LAND-OBS QC 9 types -> 0. Apply on live per COORD 23:30 rule. S81 gate14 relaunched on intel1 (epyc8/9 under fork disk guard); KV gate12 running.
+- 2026-11-29 08:35 PST TOOL-TAPASSIGN RESULT (COORD ruling on options 1-4).
+  Shas on main: 055fdab5ded (tap_assign apply default for unclosed types + staleness fix), ffe35152ff6 (one sink set, rescue before fallback, full-tap guard), bd760d7eab9 (load-scaled span, opt-in).
+  Dry-run fallback sinks, --kit, plan ports only:
+  - QC tt_ctlm: flat 56; heavy 120 um 12,694; heavy 160 um 7,576; nearest method 6,621 / 2,006. Cross-tap endpoints: A 20,835, B flat 9,615, heavy-120 14,550.
+  - S81 t27: flat 99; heavy 120 12,700; heavy 160 10,986.
+  (1) Latency-cost merge plus span-respecting fallback: in work (Fable helper in a private worktree; I commit with the Opus 5.5 trailer). It becomes the default when its tests pass. The tools/release/ab/<id>.json HOLDFLIP-1129 record lands with it.
+  (2) Heavy-tap density (A as built; ports needed for W+H<=120 at <= target):
+  - QC tt_ctlm: 45 heavy taps, median 114 um, 2,797 sinks/1e4 um2 -> 74 ports (+29)
+  - S81 t27: 16 heavy, median 260 um, 656 -> 91 (+75)
+  - S81 kv t3: 21 heavy, median 280 um, 1,177 -> 124 (+103)
+  - HEAD hd_lep0N_w: 25 heavy, median 187 um, 1,039 -> 85 (+60)
+  - Script: epyc10 TOOL-TAPASSIGN/lat/spanls/dens.py.
+  - Sent to the PROP-CLKTAPS agent, but it says this is outside its gate scope and is not acting on it. COORD: please route it to whoever drafts plan ports for 21:00.
+  (3) Noted: apply stays the default; the load-scaled span stays opt-in.
+  (4) Reruns launched as real builds to route on the current default (main bd760d7 tools, flat span, latency pass on), from the shared placed DBs, epyc10: lat/B6_t27_cts and lat/B6_qc_ttctlm_cts.

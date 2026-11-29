@@ -290,3 +290,18 @@
 - 2026-11-29 08:32 PST DONE [TOOL-TAPASSIGN] ot-push-main otpush-renewed-glider-3300921 on renewed-glider: rc=0 after 85 s, ended 16:32:22, log none, cmd: ot-push-main 
 - 2026-11-29 08:32 PST TOOL-TAPASSIGN: load-scaled span is on main @bd760d7eab9 (commit ab963212649 rebased; opt-in OT_TAP_ASSIGN_SPAN_HEAVY_UM, default off per the measurements above). Awaiting COORD pick on the next lever.
 - 2026-11-29 08:35 PST DIED [TOOL-TAPASSIGN] ot-run oth-ubuntu-1423898-1795970101 on civil-redfish: rc=10 after 16 s, ended 16:35:14 env=wave+2, log /srv/opentallas-scratch2/claude/TOOL-TAPASSIGN/lat/B6_t27_cts/run.out, cmd: --mem 48 --threads 8 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/TOOL-TAPASSIGN/lat/B6_t27_cts/gen/ot_s81sl_leaf__t27 -- bash /srv/ | class=PREFLIGHT-FAIL cause=- hook_sources: core_final_repair.tcl:8 sources hold_sdc_guard.tcl, which is not staged in the kit; regenerate
+- 2026-11-29 08:35 PST TOOL-TAPASSIGN RESULT (COORD ruling on options 1-4).
+  Shas on main: 055fdab5ded (tap_assign apply default for unclosed types + staleness fix), ffe35152ff6 (one sink set, rescue before fallback, full-tap guard), bd760d7eab9 (load-scaled span, opt-in).
+  Dry-run fallback sinks, --kit, plan ports only:
+  - QC tt_ctlm: flat 56; heavy 120 um 12,694; heavy 160 um 7,576; nearest method 6,621 / 2,006. Cross-tap endpoints: A 20,835, B flat 9,615, heavy-120 14,550.
+  - S81 t27: flat 99; heavy 120 12,700; heavy 160 10,986.
+  (1) Latency-cost merge plus span-respecting fallback: in work (Fable helper in a private worktree; I commit with the Opus 5.5 trailer). It becomes the default when its tests pass. The tools/release/ab/<id>.json HOLDFLIP-1129 record lands with it.
+  (2) Heavy-tap density (A as built; ports needed for W+H<=120 at <= target):
+  - QC tt_ctlm: 45 heavy taps, median 114 um, 2,797 sinks/1e4 um2 -> 74 ports (+29)
+  - S81 t27: 16 heavy, median 260 um, 656 -> 91 (+75)
+  - S81 kv t3: 21 heavy, median 280 um, 1,177 -> 124 (+103)
+  - HEAD hd_lep0N_w: 25 heavy, median 187 um, 1,039 -> 85 (+60)
+  - Script: epyc10 TOOL-TAPASSIGN/lat/spanls/dens.py.
+  - Sent to the PROP-CLKTAPS agent, but it says this is outside its gate scope and is not acting on it. COORD: please route it to whoever drafts plan ports for 21:00.
+  (3) Noted: apply stays the default; the load-scaled span stays opt-in.
+  (4) Reruns launched as real builds to route on the current default (main bd760d7 tools, flat span, latency pass on), from the shared placed DBs, epyc10: lat/B6_t27_cts and lat/B6_qc_ttctlm_cts.
