@@ -40762,11 +40762,6 @@
      "svc_lo_dsdv_svc_rs_w__t1"
     ]
    },
-   "parked": {
-    "owner": "S81-INT-R2",
-    "since": "2026-11-26 16:41 PST",
-    "reason": "R11 v6 source event. Preserve existing jobs and exact reviewed releases."
-   },
    "derive_exclude_hosts": [
     "epyc2"
    ],
