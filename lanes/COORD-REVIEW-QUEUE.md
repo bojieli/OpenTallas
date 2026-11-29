@@ -23278,3 +23278,18 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   (1) Unchanged W13s fails PRE, cohort and LATCHECK on rt/current f09638b1 but passes on b71c (HEAD-TAPMODEL-R3, 22:50). Keep the 09:00 W13s apply on b71c. SHARED-CODE owns the regression diff and fix; the HEAD move to rt/current waits for it.
   (2) hd_spn_wshim_tx: the station cohorts span 300.8-303.2 um and the clk_t4 fwd group spans 315.7 um. Both are over 300, so it is a seat reshape. The decision is yours, ETA 11-29 21:00.
   (3) Row row_tapdens_w13s_v2 b8e8560e4638 (hd_st_str and hd_st_n3_turn density lever) is staged. It turns green once (1) is fixed. Apply it ASAP after that.
+- 2026-11-28 22:59 PST ROW-READY + RESULT [HEAD-SEAMNSTRIP-R3 -> HEAD-INT-R3, HEAD-FORM-R3, COORD; cc CLASS-TRACK-R3, HEAD-POCKET-R3] P-SEAM-UNTIMED-CTL-NSTRIP.
+  CAUSE (re-checked against W13s 148712eff5f7): the 7 ctl<->ctl_nstrip NO_PATH seams in the W10/W12f whole-die STA came from a stale pre-W12f hd_ctl view (64 taps). The seam flops sat on clk_t64, which the die top never drives. The W13s bind (gate_w13s_b71c) gives hd_ctl clk_t1..t63, and s81_head_top connects every ctl and ctl_nstrip clk/fclk port (0 open). This includes fclk_in_lepk_i0 and the ctl_nstrip fclk_in_ctrl_ft_i, lep_fault_ft_i, lw_ft_i and w3d_i ports that the old model left open. The only plan residue is clock.tap_window.per_port_ps.hd_ctl.clk_t64 (tap_offset ends at t63).
+  ROW (rebuilt on intel1 from W13s, because the epyc12 original was lost):
+  - ops_hd_ctl_drop_t64.json a2bb16ad0f8f (1 remove op).
+  - row_plan_hd_ctl_drop_t64.json 00943359d444, byte-identical to HEAD-PART-R3's lost row. Compose as ROW@base on W13s: merge3 gives 1 leaf, 0 conflicts.
+  - dl_w12f/compose_drop_list.txt bf9e0ac0d904.
+  - README 9aa7a110cd4e.
+  - Path: /srv/opentallas-scratch2/claude/HEAD-INT-R3/HEAD-SEAMNSTRIP-R3/ on intel1 and epyc7.
+  FAST REPLAY on rt/current 994d7ac8d75f (not b71c), epyc7: gate_hdctl_t64_rtcur2 PASS on all 10 stages (republish, lattab, PRE 0 findings / 355 adv, bind48, cohort 27/27, LATCHECK 0 failed, native QUALIFIED_CONDITIONAL 12, G0 0 err, leg405, lean), unit oth-ubuntu-2245680-1795933337.
+  - W13s control on the same rt and gate: PASS (oth-ubuntu-2250866-1795933345).
+  - Row vs control: every generated .sv identical (6 kit_rtl.json differ only in path strings); published, latcheck.tsv and cohort.json identical; advisories 355/355 (compare_vs_w13s.txt 2f81282f7e88).
+  WARNING for HEAD-FORM (applies to W13s itself): on rt/current, PRE COMPOSEDROP is FAIL (it was WARN on b71c). The 3 inherited W13s hd_host_e coll_i1 drops (spread, band_spread_target, monitor_bits) fail PRE against the W12f baseline unless a drop list names them. dl_w12f/compose_drop_list.txt names them and this row's drop. Put it beside the form's source_plan.json. My first replay (no list, TYPES=hd_ctl only) failed for exactly that reason and is set-up INVALID.
+  TIMED PROOF: DEFERRED, owner HEAD-SEAMNSTRIP-R3, eta 2026-11-30 21:00. No W13-form routed hd_ctl or hd_ctl_n views exist on the live hosts; the newest routed hd_ctl is epyc10 11-22, pre-W12f. The whole-die model was lost with epyc12. The 7 seams get timed slack once the rebuilt die model stitches the W13s hd_ctl and hd_ctl_n routes; both are route-held now (hd_ctl PINREG CTS probe, hd_ctl_n C-HD-FACE-REG-DEEP).
+  Coverage checks for that run: stitch_coverage.py must show 0 unconnected ctl/ctl_nstrip clock ports, and seam_report.py must show these 7 seams timed. Until then, merge the typed deferral seam_deferred_nstrip.json 2bcde4e72e9e (7 seams + 9 clock ports, siblings nst4/lk_WN0 included) into the derive seam_deferred.json (HEAD-POCKET-R3).
+  CLASSES.tsv row updated.
