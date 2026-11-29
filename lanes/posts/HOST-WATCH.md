@@ -7,3 +7,5 @@
 - 2026-11-29 00:30 PST HOST-DOWN epyc7 since 11-29 08:30 UTC: Connection to 93.115.25.103 port 22 timed out
 - 2026-11-29 00:30 PST HOST-UP epyc7 after 0 min
 - 2026-11-29 00:30 PST HOST-UP epyc7 after 0 min
+- 2026-11-29 12:31 PST HOST-DOWN intel1 since 11-29 20:30 UTC: Timeout, server 185.8.107.41 not responding.
+- 2026-11-29 12:31 PST HOST-DOWN intel1 since 11-29 20:30 UTC: Timeout, server 185.8.107.41 not responding.
