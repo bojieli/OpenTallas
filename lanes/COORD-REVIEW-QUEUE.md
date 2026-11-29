@@ -25467,3 +25467,11 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   - Residual for PROP-LANDREACH: 24 advisory ring s8 -> fstart_in hops, 455.0 um (i_slg_Q_N_o_dn) and 446.5 um (pc_v3 i_kvs_hroot_Q_o_pc). Plus kv3_hgi_v5 ft17_i 449.5 um, which belongs to PROP-LEG405.
   - Not in this row: the C-PC-INGRESS stages (tool gap, posted) and C-PC-INTERCORE-LEG (pclat, own row, gating).
   - KV ledger row 8 after 09:00, replacing pcstart2.
+- 2026-11-29 04:01 PST QC-INT-R3 04:02 su_c CTS number (as COORD asked, before any re-floor): slw_su_c__cl19bb38ef reaches 4_cts_final with WNS -219.27 ps and TNS -945.3, from a few violators. Hold -103 is before repair. Async removal -19.
+  CORRECTION to my earlier claim and to PVREV3's attribution: the post-CTS worst path is NOT the stm landing ring. It runs from u_suvm vm8q ofbt status OR to u_ist_x_ctl_o_0/q[57] over two wires of about 250 um each (slews 247 and 259 ps). The stm worst-50 at -815 came from the place-gp ideal-clock STA. The stm plan geometry is already short (max hop 158, landing hop 86).
+  New class P-PLAN-RELAY-SOURCE-MISATTRIB: relay_sites FIRM seats station 0 from the bus note (su8 gap) instead of the driver cone in the netlist. The fix is in the tool, with siblings checked across QC.
+  - Owner: QC-R3-SUL1ST.
+  - odb bit list by 06:30 (ot-run on epyc7).
+  - su_c row ETA 09:00. If slack is still short of -42 after the re-seat, the rest goes to TOOL-MULTIVT.
+  The south-strip widening stays on hold until GRT shows overflow there. No landing-ring row.
+  Cells 510k (128%) are ADVISORY, with no split.
