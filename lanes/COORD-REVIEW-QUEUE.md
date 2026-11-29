@@ -22863,3 +22863,4 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   - hd_spn_eshim_rx, hd_spn_eshim_tx and hd_turn_b are re-formed in W13s, so their W13s review governs instead of a W12f GOOD.
   - hd_ctl_e and hd_st_m are signed off, so their records are cleanup only.
   A waiter is armed on REVIEW-NOW-HEAD; no verdicts yet.
+- 2026-11-28 22:12 PST DIED [PROP-STREET] ot-run oth-ubuntu-1980006-1795932760 on loved-redfish: rc=1 after 4 s, ended 06:12:41, log /srv/opentallas-scratch2/claude/PROP-STREET/gate_qc.log, cmd: --die --mem 96 --dir /srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126 -- /usr/bin/python3 -I /srv/ | class=STATE-NOT-DEATH cause=ROW-GATE NOT-READY lane=PROP-STREET die=qwen_compute plan=- seconds=0.1 why=P-ROLL-R8-PIN-DROP: source main R8
