@@ -735,3 +735,4 @@
   - Fix (tool only): seat_match.source_modules resolves children the way kit_closure does. It refuses macro views, the type's own hard cores, ambiguous picks and missing sources. Only UNKNOWN can become OK; DEAD and CONFLICT verdicts are unchanged; it stays a warning.
   - Result on core8n: 104,411 -> 176 UNKNOWN. Tests: 85 pass. Commit 8b4e4cef386, push via ot-push-main pending.
   - Follow-up rows, 11-29: sys_c u_bound. prefix normalisation in plan_clones; this also gates release of the KV-C2100F-SYSC-SEATKEY hold. Then hg 144, pv 22, sys_SD 2.
+- 2026-11-28 20:44 PST DONE [kv-int-r3] ot-push-main otpush-outgoing-giraffe-2780223 on outgoing-giraffe: rc=0 after 20 s, ended 04:44:21, log none, cmd: ot-push-main 
