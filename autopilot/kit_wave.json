@@ -54529,7 +54529,7 @@
      "plan_sha": "77f2cc98f6622fc1b719174e674ae63be97d8ca85f64cd643250527f3cb96f6c",
      "route": true,
      "cancel_running": false,
-     "reason": "REVIEW-NOW-QC 11-28 BAD on live 77f2 (Fable review of plan render + metrics): no place-and-route until the structural fix is in a bound plan",
+     "reason": "REVIEW-NOW-QC 11-29 UNSURE pending CTS probe (COORD evidence ruling: estimated congestion and reach are proxies, not blockers); route stays held until the CTS/GRT read of the 77f2 probe is in",
      "items": [
       "slw_st_a_v2__clf4365a62",
       "slw_st_a_v2__cl9f076a5c"
@@ -54543,7 +54543,7 @@
      "plan_sha": "77f2cc98f6622fc1b719174e674ae63be97d8ca85f64cd643250527f3cb96f6c",
      "route": true,
      "cancel_running": false,
-     "reason": "REVIEW-NOW-QC 11-28 BAD on 77f2 place probe: hard-limit congestion estimate; no route until the street fix is in a bound plan",
+     "reason": "REVIEW-NOW-QC 11-29 UNSURE pending CTS probe (COORD evidence ruling: estimated congestion and reach are proxies, not blockers); route stays held until the CTS/GRT read of the 77f2 probe is in",
      "items": [
       "slw_su_l1__cla2a78701",
       "slw_su_l1__clcc9d0155"
