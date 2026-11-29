@@ -44,6 +44,46 @@ try:
 except ImportError:
     _OTS = None
 
+# P-PUSH-GATE-RESTART-STARVE (FLEET-OPS-R5, COORD 11-28): every lane whose push lost the race to a moving main re-fetched, rebased and re-ran its gate at the
+# same time as the other losers, so each restart was beaten again (the tick-fix push restarted 3 times and hit its 3000 s timeout).  From the second attempt
+# on a pusher takes ONE hub-wide push lease (an flock beside the origin repo; FIFO is not guaranteed but only one loser at a time re-gates and pushes), held
+# until the process ends, so its retest and push cannot be beaten by another loser.  A first-attempt push never waits for it.
+PUSH_LEASE_WAIT_S = int(os.environ.get("OT_PUSH_LEASE_WAIT_S", "1500"))
+_LEASE_FD = []
+
+
+def push_lease_path(origin_url):
+    d = origin_url if origin_url.startswith("/") and os.path.isdir(origin_url) else ""
+    if d and os.access(d, os.W_OK):
+        return os.path.join(d, "ot-push-main.lease")
+    return os.path.join(os.path.expanduser("~/.local/state"), "ot-push-main.lease")
+
+
+def take_push_lease(origin_url, wait_s=None, now=time.time, sleep=time.sleep):
+    """-> True when this process holds the lease (or leasing is unavailable: never blocks a push for longer than wait_s)"""
+    import fcntl
+    wait_s = PUSH_LEASE_WAIT_S if wait_s is None else wait_s
+    if _LEASE_FD:
+        return True
+    path = push_lease_path(origin_url)
+    try:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        fd = os.open(path, os.O_CREAT | os.O_RDWR, 0o666)
+    except OSError:
+        return False
+    t0 = now()
+    while True:
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            _LEASE_FD.append(fd)
+            return True
+        except OSError:
+            if now() - t0 >= wait_s:
+                os.close(fd)
+                return False
+            sleep(5)
+
+
 REPUSH_RETEST = 3        # PUSH-TRAIN-0100: re-run only the affected tests up to 3 times when main moves under the test
 VENV_PY = "/srv/opentallas-scratch2/claude/mq-gate/venv/bin/python"
 
@@ -327,6 +367,9 @@ def _main():
     tested_files = None
     retests = 0
     for attempt in range(1, a.max + 1):
+        if attempt == 2 and not _LEASE_FD:
+            got = take_push_lease(out("config", "--get", "remote.origin.url") or "")
+            print("ot-push-main: main moved under the gate; " + ("holding the push lease for the retest and push" if got else "push lease busy after %d s; continuing without it" % PUSH_LEASE_WAIT_S))
         f = git("fetch", "-q", "origin", "+refs/heads/main:refs/remotes/origin/main", timeout=900)
         if f.returncode:
             print("ot-push-main: fetch failed: " + (f.stderr or f.stdout).strip()[-300:]); return 1
