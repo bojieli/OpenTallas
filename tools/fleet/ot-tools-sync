@@ -753,6 +753,14 @@ def _prune_snapshots_locked(root, keep, protect, text, rm):
                    key=lambda d: d.stat().st_mtime, reverse=True)
     cur = current(root)
     stay = {d.name for d in snaps[:keep]} | {cur, *protect} | {d.name for d in snaps if materialized_fresh(root, d.name)}
+    try:                                                                    # TOOL-RELEASE: the candidate and the snapshot it is judged against
+        stay.add(os.readlink(root / "candidate"))
+    except OSError:
+        pass
+    try:
+        stay.update(v for k, v in json.loads((root / ".qualify.json").read_text()).items() if k in ("cand", "ref"))
+    except (OSError, ValueError, AttributeError):
+        pass
     from_hub = text is not None
     text = names_in_use_text() if text is None else text
     pins_live_log(from_hub)
@@ -1701,6 +1709,16 @@ def prepare_rollout(full, hosts, tests, coalesce):
         if blocked:                                           # before any copy or lock: one log line per tick
             log(blocked)
             return 6
+    if release_mode() == "gated" and RELEASE_ACTIVE.get() and prev and prev != name:
+        q = load_qual(name)
+        if q is not None or qualify_running():             # TOOL-RELEASE: once a qualification exists or runs, the gate decides first (FABLE review M4)
+            if release_gate(full, name, prev) != "go":
+                return None
+            if (RT / name).is_dir():                       # qualified snapshot: smoke, replay and spec smoke passed before it was qualified
+                flip(RT, name)
+                with open(RT / "history.log", "a") as f:
+                    f.write(f"{now().isoformat(timespec='seconds')} hub current {prev or '-'} -> {name} ({full}) qualified {q.get('verdict')} release gated\n")
+                return prev
     mark_rollout_attempt()
     (RT / ".rollout-complete.json").unlink(missing_ok=True)
     d = materialize(full)
@@ -1744,9 +1762,12 @@ def prepare_rollout(full, hosts, tests, coalesce):
                 print(f"SPEC-SMOKE-RED rt {name}: {snote[:300]}")
                 return 3
             log(f"{name}: spec smoke {sv}: {snote[:300]}")
+        if release_gate(full, name, prev) != "go":            # TOOL-RELEASE: gated -> qualification started / pending / red: no flip
+            return None
         flip(RT, name)
         with open(RT / "history.log", "a") as f:
-            f.write(f"{now().isoformat(timespec='seconds')} hub current {prev or '-'} -> {name} ({full})\n")
+            f.write(f"{now().isoformat(timespec='seconds')} hub current {prev or '-'} -> {name} ({full})"
+                    f"{' release ' + release_mode() if RELEASE_ACTIVE.get() else ''}\n")
     return prev
 
 
@@ -1997,6 +2018,14 @@ def post_drift(lines):
 
 def status():
     print(f"hub {RT}/current -> {current() or '-'}")
+    try:                                                   # TOOL-RELEASE: the candidate pointer and its qualification
+        cand = os.readlink(RT / "candidate")
+    except OSError:
+        cand = ""
+    if cand:
+        q = load_qual(cand)
+        print(f"hub {RT}/candidate -> {cand} (release {release_mode()}): "
+              + (f"{q.get('verdict')} in {int(q.get('wall_s', 0))} s vs {q.get('ref')}" if q else f"qualifying ({qualify_running() or 'not running'})"))
     for h in HOSTS:
         r = run(SSH + [h, f"readlink {RT}/current || echo -"], input="")
         print(f"{h} -> {r.stdout.strip() or r.stderr.strip()[:80]}")
@@ -2160,6 +2189,291 @@ def catchup_locked(hosts=None, state=None, now_fn=time.time, host_cur=None, fn=N
     return res
 
 
+
+# ---------------------------------------------------------------- release gate (TOOL-RELEASE 11-29, FABLE-INFRA-GAPS G3, OWNER: one shared code base, no pins)
+# Two pointers on one history: every main sha the follower (or the merge hook) would activate first becomes RT/candidate; RT/current moves
+# only to a candidate whose flow regression suite (tools/release/rt_qualify.py + flow_suite.json of the RUNNING snapshot, i.e. the last
+# promoted rt) is GREEN.  One qualification at a time (RT/.qualify.lock, a transient systemd unit so it outlives the oneshot follow / hook
+# unit that starts it); a newer main waits and is qualified next.  The mode is ONE fleet setting in RT/.release-mode (off | shadow | gated;
+# OT_RT_RELEASE only when the file is absent) so the follower and the merge hook can never disagree.  shadow = qualify beside the old direct
+# flip (measurement); gated = flip only a promotable verdict.  A manual `sync --sha` stays ungated (operator action, logged in history.log).
+RELEASE_ENV = os.environ.get("OT_RT_RELEASE", "shadow")
+RELEASE_ACTIVE = ContextVar("release_active", default=False)     # set by follow and the merge hook
+QUALIFIER = Path(os.environ.get("OT_RT_QUALIFIER", Path(__file__).resolve().parents[1] / "release" / "rt_qualify.py"))
+QUALIFY_TIER = "full"
+QUALIFY_INFRA_RETRIES = int(os.environ.get("OT_RT_QUALIFY_INFRA_RETRIES", "2"))
+QUALIFY_MAX_S = int(os.environ.get("OT_RT_QUALIFY_MAX_S", "2700"))          # the whole qualification, copy included
+QUALIFY_STALE_S = int(os.environ.get("OT_RT_QUALIFY_STALE_S", "3000"))
+RELEASE_LANES = os.environ.get("OT_RT_RELEASE_INTEGRATORS", "S81-INT-R3 HEAD-INT-R3 QC-INT-R3 KV-INT-R3").split()
+RELEASE_MODES = ("off", "shadow", "gated")
+
+
+def release_mode(root=None):
+    try:
+        m = ((root or RT) / ".release-mode").read_text().strip()
+        if m in RELEASE_MODES:
+            return m
+    except OSError:
+        pass
+    return RELEASE_ENV if RELEASE_ENV in RELEASE_MODES else "shadow"
+
+
+def qual_file(name, root=None):
+    return (root or RT) / f"{name}.qual.json"
+
+
+def load_qual(name, root=None):
+    try:
+        return json.loads(qual_file(name, root).read_text())
+    except (OSError, ValueError):
+        return None
+
+
+def qual_green(q, name=None):
+    """a verdict promotes only when it is a full, unfiltered, non-empty run of this qualifier version for this very snapshot"""
+    return (isinstance(q, dict) and q.get("verdict") in ("GREEN", "GREEN-MIGRATION") and q.get("version") == 1 and q.get("tier") == "full"
+            and not q.get("only") and len(q.get("checks") or []) > 0 and (name is None or q.get("cand") == name))
+
+
+def write_json_atomic(path, obj):
+    path = Path(path)
+    tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
+    tmp.write_text(json.dumps(obj) + "\n")
+    os.replace(tmp, path)                                  # replaces a symlink itself, never writes through it
+
+
+def qualify_running(root=None):
+    """-> the candidate name a live qualification holds RT/.qualify.lock for, else ''"""
+    import fcntl
+    root = root or RT
+    try:
+        f = open(root / ".qualify.lock", "a+")
+    except OSError:
+        return ""
+    with f:
+        try:
+            fcntl.flock(f, fcntl.LOCK_SH | fcntl.LOCK_NB)  # shared probe: never makes the wrapper's exclusive flock lose for long
+        except OSError:
+            try:
+                return json.loads((root / ".qualify.json").read_text()).get("cand", "?")
+            except (OSError, ValueError):
+                return "?"
+        fcntl.flock(f, fcntl.LOCK_UN)
+    return ""
+
+
+def set_candidate(name, root=None):
+    """RT/candidate -> name with one rename"""
+    root = root or RT
+    tmp = root / f".candidate.{os.getpid()}"
+    if tmp.is_symlink() or tmp.exists():
+        tmp.unlink()
+    os.symlink(name, tmp)
+    os.replace(tmp, root / "candidate")
+
+
+def suite_hosts():
+    """the build hosts the running suite uses (the candidate is copied there before it is qualified; the rest get it on promotion)"""
+    try:
+        sj = json.loads((QUALIFIER.parent / "flow_suite.json").read_text())
+    except (OSError, ValueError):
+        return list(HOSTS)
+    hs = set()
+    for c in sj.get("checks", []):
+        hs.add(c.get("host") or "")
+        hs.update((c.get("args") or {}).get("hosts") or [])
+    return [h for h in HOSTS if h in hs] or list(HOSTS)
+
+
+def qualify_argv(full, name, prev, root=None):
+    """the detached qualification, in its own transient systemd unit (FABLE review B1: the follow / hook units are oneshot with
+    KillMode=control-group and would kill a child): copy the candidate to the suite's hosts (non-flipping materialize), then run the suite
+    of the running snapshot against it under an exclusive RT/.qualify.lock and an overall timeout; a failed copy or a dead qualifier
+    still leaves an INFRA verdict, never a commit's fault."""
+    root = root or RT
+    me = os.path.realpath(__file__)
+    py, ql = shlex.quote(sys.executable), shlex.quote(str(QUALIFIER))
+    out, cand, ref = shlex.quote(str(qual_file(name, root))), shlex.quote(str(root / name)), shlex.quote(str(root / prev))
+    hs = ",".join(suite_hosts())
+    q = (f"set -o pipefail; cd /; "
+         f"if ! timeout 1200 {py} -I {shlex.quote(me)} materialize {full} --hosts {hs}; then "
+         f"{py} -I {ql} infra --cand {cand} --ref {ref} --out {out} --reason 'candidate copy to {hs} failed'; exit 0; fi; "
+         f"timeout -k 60 {QUALIFY_MAX_S} {py} -I {ql} run --cand {cand} --ref {ref} --tier {QUALIFY_TIER} --out {out} || "
+         f"[ -s {out} ] || {py} -I {ql} infra --cand {cand} --ref {ref} --out {out} --reason 'qualifier exited without a verdict (timeout {QUALIFY_MAX_S}s?)'")
+    inner = ["flock", "-w", "5", "-o", str(root / ".qualify.lock"), "bash", "-c", q]
+    env = [f"--setenv={k}={v}" for k, v in sorted(os.environ.items()) if k.startswith(("OT_", "MQ_"))]   # a transient unit inherits nothing
+    return ["systemd-run", "--user", "--collect", "--quiet", f"--unit=ot-rt-qualify-{name}", "--property=Nice=5", *env, *inner]
+
+
+def start_qualify(full, name, prev, root=None, spawn=None):
+    root = root or RT
+    write_json_atomic(root / ".qualify.json", {"cand": name, "ref": prev, "full": full, "started": now().isoformat(timespec="seconds"),
+                                               "tier": QUALIFY_TIER})
+    argv = qualify_argv(full, name, prev, root)
+    if spawn:
+        return spawn(argv)
+    p = run(argv, timeout=60)
+    if p.returncode:                                       # a unit of that name still exists (a run in flight): nothing to do
+        log(f"release: qualification unit for {name} not started: {(p.stderr or p.stdout).strip()[-200:]}")
+        return False
+    return True
+
+
+def infra_tries(name, root=None):
+    try:
+        return int(((root or RT) / f"{name}.qual.tries").read_text().strip() or 0)
+    except (OSError, ValueError):
+        return 0
+
+
+def release_post_once(name, kind, line, root=None, poster=None):
+    """one post per (candidate, kind, failing set); the state is saved only after the post went out (FABLE review m6)"""
+    root = root or RT
+    sf = root / ".release-posted.json"
+    try:
+        st = json.loads(sf.read_text())
+    except (OSError, ValueError):
+        st = {}
+    key = f"{name}:{kind}"
+    if key in st:
+        return ""
+    rc = (poster or (lambda l: run(["bash", POST, ALERT_LANE, l], timeout=120).returncode))(line)
+    if rc not in (None, 0):
+        return ""
+    st[key] = now().isoformat(timespec="seconds")
+    if len(st) > 400:
+        st = dict(list(st.items())[-300:])
+    write_json_atomic(sf, st)
+    return line
+
+
+def failing(q):
+    return sorted(c["id"] for c in q.get("checks", []) if c.get("state") not in ("PASS", "TIGHTEN-COVERED", "WAIVED"))
+
+
+def red_line(q, prev, name, lanes):
+    bad = [f"{c['id']} {c['state']}: {c.get('note', '')[:160]}" for c in q.get("checks", []) if c.get("state") not in ("PASS", "TIGHTEN-COVERED", "WAIVED")]
+    return (f"NEEDS-ACTION [RT-RELEASE -> {', '.join(lanes) or ALERT_LANE}; cc COORD] candidate rt {name} NOT promoted, rt/current stays {prev}: "
+            f"flow regression {q.get('verdict')} ({len(bad)} of {len(q.get('checks', []))} checks, {int(q.get('wall_s', 0))} s): " + " | ".join(bad[:6])
+            + f". Fix on main (the next candidate is qualified at once); details RT/{name}.qual.json on the hub. A check that only TIGHTENS needs a "
+              "migration note tools/release/migrations/<id>.json {id, classes, action, owner, expires}.")
+
+
+def migration_line(q, name):
+    rows = [f"{c['die'] or c['id']}: {c['note'][:140]}" for c in q.get("checks", []) if c.get("state") == "TIGHTEN-COVERED"]
+    notes = "; ".join(f"{k}: {v.get('action', '')[:200]}" for k, v in (q.get("migrations") or {}).items())
+    return (f"MIGRATION [RT-RELEASE -> {', '.join(RELEASE_LANES)}; cc COORD] rt/current -> {name} tightens a check on live plans; per-die compat run: "
+            + " | ".join(rows[:8]) + f". Notes: {notes}")
+
+
+def authors(prev_full, full):
+    try:
+        cs = git("rev-list", "--first-parent", f"{prev_full}..{full}").split() if prev_full else [full]
+    except Exception:                                      # noqa: BLE001
+        return []
+    out = []
+    for c in cs[:40]:
+        try:
+            ln = commit_lane(c)
+        except Exception:                                  # noqa: BLE001
+            continue
+        if ln not in out:
+            out.append(ln)
+    return out
+
+
+def release_gate(full, name, prev, root=None, spawn=None, poster=None):
+    """-> 'go' (flip now), 'hold' (no flip this time; nothing failed), 'red' (the candidate failed its qualification)"""
+    root = root or RT
+    mode = release_mode(root)
+    if mode == "off" or not RELEASE_ACTIVE.get() or not prev or prev == name:
+        return "go"
+    q = load_qual(name, root)
+    running = qualify_running(root)
+    if mode == "shadow":
+        if q is None and not running:
+            set_candidate(name, root)
+            start_qualify(full, name, prev, root, spawn)
+            log(f"release shadow: qualifying {name} against {prev}; flipping as before")
+        return "go"
+    if qual_green(q, name):
+        log(f"release: {name} qualified {q['verdict']} against {q.get('ref')} in {int(q.get('wall_s', 0))} s; promoting")
+        if q["verdict"] == "GREEN-MIGRATION":
+            release_post_once(name, "migration", migration_line(q, name), root, poster)
+        return "go"
+    if running:
+        if running != name:
+            log(f"release: {name} waits; qualification of {running} running")
+        try:
+            st = json.loads((root / ".qualify.json").read_text())
+            age = (now() - datetime.datetime.fromisoformat(st["started"])).total_seconds()
+        except (OSError, ValueError, KeyError, TypeError):
+            age = 0
+        if age > QUALIFY_STALE_S:
+            release_post_once(running, "stale", f"ALERT [RT-RELEASE -> {ALERT_LANE}; cc COORD] qualification of rt {running} running "
+                              f"{int(age / 60)} min (limit {QUALIFY_STALE_S // 60}); rt/current stays {prev}. Unit ot-rt-qualify-{running}.", root, poster)
+        return "hold"
+    if q is not None and q.get("verdict") == "INFRA":
+        tries = infra_tries(name, root)
+        if tries < QUALIFY_INFRA_RETRIES:
+            (root / f"{name}.qual.tries").write_text(f"{tries + 1}\n")
+            set_candidate(name, root)
+            start_qualify(full, name, prev, root, spawn)
+            log(f"release: {name} qualification INFRA ({q.get('reason') or failing(q)}), retry {tries + 1}/{QUALIFY_INFRA_RETRIES}")
+        else:
+            release_post_once(name, "infra", f"ALERT [RT-RELEASE -> {ALERT_LANE}; cc COORD] qualification of rt {name} could not run "
+                              f"{tries + 1} times (INFRA, not a commit's fault: {(q.get('reason') or ' '.join(failing(q)))[:200]}); rt/current stays {prev}. "
+                              f"RT/{name}.qual.json; `ot-tools-sync requalify {name}` after the fix.", root, poster)
+        return "hold"
+    if q is not None and q.get("verdict") == "RED":
+        try:
+            pf = git("rev-parse", f"{prev}^{{commit}}").strip()
+        except Exception:                                  # noqa: BLE001
+            pf = ""
+        release_post_once(name, "red:" + ",".join(failing(q)), red_line(q, prev, name, authors(pf, full)), root, poster)
+        return "red"
+    set_candidate(name, root)
+    start_qualify(full, name, prev, root, spawn)
+    log(f"release: candidate {name} -> qualification against {prev} started ({QUALIFY_TIER})")
+    return "hold"
+
+
+def requalify(name, root=None):
+    """an operator re-run after an environment fix: the old verdict is kept beside (never deleted), the next tick qualifies again"""
+    root = root or RT
+    f = qual_file(name, root)
+    if f.exists():
+        os.replace(f, root / f"{name}.qual.json.{int(time.time())}")
+    t = root / f"{name}.qual.tries"
+    if t.exists():
+        os.replace(t, root / f"{name}.qual.tries.{int(time.time())}")
+    return 0
+
+
+def newest_green(cur, full, root=None):
+    """the newest qualified-green candidate strictly after rt/current and on main (fast-forward), else ''"""
+    root = root or RT
+    best, best_n = "", -1
+    try:
+        cur_full = git("rev-parse", f"{cur}^{{commit}}").strip()
+    except Exception:                                      # noqa: BLE001
+        return ""
+    for f in root.glob("*.qual.json"):
+        q = load_qual(f.name[:-len(".qual.json")], root)
+        if not qual_green(q, f.name[:-len(".qual.json")]) or q.get("cand") == cur:
+            continue
+        try:
+            g = git("rev-parse", f"{q['cand']}^{{commit}}").strip()
+        except Exception:                                  # noqa: BLE001
+            continue
+        if not (runtime_ancestor(cur_full, g) and runtime_ancestor(g, full)):
+            continue
+        n = int(git("rev-list", "--count", f"{cur_full}..{g}").strip() or 0)
+        if n > best_n:
+            best, best_n = g, n
+    return best
+
+
 def follow(hosts=True):
     """rt/current follows origin/main, fast-forward only; one follower at a time, nothing to do when already there"""
     import fcntl
@@ -2176,9 +2490,11 @@ def follow(hosts=True):
             return 0
         with rollout:
             tok = REPLAY_ACTIVE.set(True)
+            rtok = RELEASE_ACTIVE.set(True)
             try:
                 return follow_locked(hosts)
             finally:
+                RELEASE_ACTIVE.reset(rtok)
                 REPLAY_ACTIVE.reset(tok)
 
 
@@ -2196,6 +2512,13 @@ def follow_locked(hosts):
         if not cur_full or S.run(["git", "-C", str(REPO), "merge-base", "--is-ancestor", cur_full, full]).returncode != 0:
             log(f"follow: origin/main {sha12(full)} does not contain rt/current {cur}; not fast-forward, skipped")
             return 0
+    if release_mode() == "gated":                           # TOOL-RELEASE: an older candidate qualified green while main moved on: promote it first
+        g = newest_green(cur, full) if cur else ""
+        if g and sha12(g) != sha12(full):
+            rc = sync_guarded(g, hosts, False, operation=sync_locked)
+            log(f"release: promoted qualified {sha12(g)} (main is {sha12(full)}) rc={rc}")
+            if current() == sha12(g):
+                cur_full = g
     rc = sync_guarded(full, hosts, False, operation=sync_locked)
     if rc == 3 and not (RT / f".reverted-{sha12(full)}").exists():
         if fetch_runtime_main() != full:
@@ -2271,7 +2594,7 @@ def auto_revert(cur_full, full, hosts=True):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["sync", "drift", "status", "prune", "follow", "catchup", "dedupe", "materialize"])
+    ap.add_argument("cmd", choices=["sync", "drift", "status", "prune", "follow", "catchup", "dedupe", "materialize", "requalify", "release-mode"])
     ap.add_argument("shas", nargs="*", help="materialize: commits to build as RT/<sha12> without flipping current")
     ap.add_argument("--hosts", default="", help="materialize: comma-separated hosts to copy to")
     ap.add_argument("--sha", default="")
@@ -2284,6 +2607,7 @@ def main():
     if a.cmd == "sync":
         if a.coalesce_latest:
             from functools import partial
+            RELEASE_ACTIVE.set(True)                       # TOOL-RELEASE: the merge hook offers main like the follower does
             return sync_guarded(a.sha, not a.no_hosts, not a.no_tests, operation=partial(sync, latest=True))
         return sync_guarded(a.sha, not a.no_hosts, not a.no_tests)
     if a.cmd == "materialize":
@@ -2299,6 +2623,23 @@ def main():
             log("MATERIALIZE " + l)
             print(l)
         return 1 if failed else 0
+    if a.cmd == "requalify":                   # TOOL-RELEASE: re-run a candidate's qualification after an environment fix
+        for n in a.shas:
+            requalify(sha12(n) if len(n) > 12 else n)
+            print(f"requalify {n}: verdict set aside; the next follow tick qualifies it again")
+        return 0
+    if a.cmd == "release-mode":                # TOOL-RELEASE: `release-mode` prints, `release-mode gated|shadow|off` sets the ONE fleet mode
+        if a.shas:
+            if a.shas[0] not in RELEASE_MODES:
+                print(f"release-mode: one of {' '.join(RELEASE_MODES)}", file=sys.stderr)
+                return 2
+            write_text_atomic = RT / f".release-mode.{os.getpid()}"
+            write_text_atomic.write_text(a.shas[0] + "\n")
+            os.replace(write_text_atomic, RT / ".release-mode")
+            with open(RT / "history.log", "a") as f:
+                f.write(f"{now().isoformat(timespec='seconds')} release-mode -> {a.shas[0]}\n")
+        print(release_mode())
+        return 0
     if a.cmd == "catchup":
         for h, ok, note in catchup():
             print(f"{h}: {'ok' if ok else note[:160]}")

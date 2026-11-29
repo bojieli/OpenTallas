@@ -1,0 +1,275 @@
+"""TOOL-RELEASE: the qualified-release judge, the suite runner and the three flow probes, each with a mutant of the bug it exists for.
+
+Mutants are made from THIS checkout's own modules (autopilot.py, bind.py, plan_visual_review.py) with the regression re-inserted:
+  HH (df06818343d)            the bootstrap probes the source hosts through HH.run, a name the standalone script never binds
+  P-KIT-REBASE-POSTBIND       kit_rebase_path checks old_base before keep and rebases generated <copy>/_postbind/out sources
+  form-sha refresh / respell  the plan-visual form key changes for an unchanged form (re-keyed, or keyed on a path spelling)
+"""
+import json
+import os
+import shutil
+import stat
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+HERE = Path(__file__).resolve().parent
+TOOLS = HERE.parent
+sys.path.insert(0, str(HERE))
+import rt_qualify as Q  # noqa: E402
+
+PY = sys.executable
+
+
+# ---------------------------------------------------------------- judge
+
+def die(fails=None, warns=None, status=None, rc=None):
+    fails = fails or {}
+    return {"status": status or ("FAIL" if fails else "PASS"), "rc": 1 if fails else 0 if rc is None else rc, "fails": fails, "warns": warns or {}}
+
+
+def test_probe_states():
+    c = {"id": "p", "kind": "probe"}
+    assert Q.judge_check(c, {"status": "PASS"}, {"status": "FAIL"}, {}, None)[0] == "PASS"
+    assert Q.judge_check(c, {"status": "FAIL", "detail": "x"}, {"status": "PASS"}, {}, None) == ("RED", "x")
+    assert Q.judge_check(c, {"status": "FAIL"}, {"status": "FAIL"}, {}, None)[0] == "KNOWN-RED"        # a shared failure still blocks
+    assert Q.judge_check(c, {"status": "FAIL"}, {"status": "FAIL"}, {}, {"owner": "L", "expires": "x", "reason": "r"})[0] == "WAIVED"
+    assert Q.judge_check(c, {"status": "INFRA", "detail": "ssh"}, None, {}, None)[0] == "INFRA"
+
+
+def test_die_tightening_needs_a_note():
+    c = {"id": "PRE:s81_head:w13s", "kind": "die"}
+    ref = die(warns={"COMPOSEDROP": 3})
+    cand = die(fails={"COMPOSEDROP": 3})
+    st, note = Q.judge_check(c, cand, ref, {}, None)
+    assert st == "TIGHTEN-NO-NOTE" and "COMPOSEDROP 0->3 (was WARN)" in note
+    st, note = Q.judge_check(c, cand, ref, {"COMPOSEDROP": ["MIG-1"]}, None)
+    assert st == "TIGHTEN-COVERED" and "MIG-1" in note
+    assert Q.judge_check(c, die(fails={"A": 2}), die(fails={"A": 1}), {}, None)[0] == "TIGHTEN-NO-NOTE"   # more FAILs of a class
+    assert Q.judge_check(c, die(fails={"A": 1}), die(fails={"A": 1}), {}, None)[0] == "PASS"            # inherited findings
+    st, note = Q.judge_check(c, die(), die(fails={"B": 1}), {}, None)
+    assert st == "PASS" and "loosened: B" in note
+    assert Q.judge_check(c, die(status="CRASH", rc=2), die(), {}, None)[0] == "RED"
+    assert Q.judge_check(c, die(), {"status": "INFRA"}, {}, None)[0] == "INFRA"
+    # FABLE review B2: an uncaught exception exits 1 with no FAIL line; a traceback only the candidate shows is RED
+    tb = {"status": "FAIL-UNCLASSIFIED", "rc": 1, "fails": {}, "warns": {}, "traceback": True, "detail": "NameError: name 'HH' is not defined"}
+    assert Q.judge_check(c, tb, die(), {}, None)[0] == "RED"
+    assert Q.judge_check(c, dict(die(fails={"A": 1}), traceback=True), die(fails={"A": 1}), {}, None)[0] == "RED"
+    assert Q.judge_check(c, {"status": "TIMEOUT", "rc": 124}, die(), {}, None)[0] == "RED"            # only the candidate hangs
+    assert Q.judge_check(c, {"status": "CRASH", "rc": 2}, {"status": "CRASH", "rc": 2}, {}, None, ref_passed=True)[0] == "INFRA"
+    # a note with a dies list covers only those dies
+    notes = {"MIG-1": {"id": "MIG-1", "classes": ["COMPOSEDROP"], "dies": ["s81"]}}
+    assert Q.judge_check(dict(c, die="s81_head"), cand, ref, {"COMPOSEDROP": ["MIG-1"]}, None, notes)[0] == "TIGHTEN-NO-NOTE"
+    assert Q.judge_check(dict(c, die="s81"), cand, ref, {"COMPOSEDROP": ["MIG-1"]}, None, notes)[0] == "TIGHTEN-COVERED"
+
+
+def test_shared_failure_is_infra_when_the_reference_passed_it_before():
+    c = {"id": "p", "kind": "command"}
+    assert Q.judge_check(c, {"status": "FAIL"}, {"status": "FAIL"}, {}, None, ref_passed=True)[0] == "INFRA"
+    assert Q.judge_check(c, {"status": "TIMEOUT"}, None, {}, None)[0] == "INFRA"
+
+
+def test_verdict_order():
+    assert Q.verdict([{"state": "PASS"}, {"state": "TIGHTEN-COVERED"}]) == "GREEN-MIGRATION"
+    assert Q.verdict([{"state": "PASS"}, {"state": "INFRA"}]) == "INFRA"
+    assert Q.verdict([{"state": "INFRA"}, {"state": "KNOWN-RED"}]) == "RED"
+    assert Q.verdict([{"state": "PASS"}, {"state": "WAIVED"}]) == "GREEN"
+    assert Q.verdict([]) == "INFRA"
+    ok = {"version": Q.VERSION, "verdict": "GREEN-MIGRATION", "tier": "full", "only": [], "checks": [{"state": "PASS"}], "cand": "x"}
+    assert Q.promotable(ok, "x") and not Q.promotable(ok, "y") and not Q.promotable(dict(ok, verdict="INFRA"))
+    assert not Q.promotable(dict(ok, tier="fast")) and not Q.promotable(dict(ok, only=["A"])) and not Q.promotable(dict(ok, checks=[]))
+
+
+def test_parse_findings_and_migrations(tmp_path):
+    f, w, lines = Q.parse_findings("x\nFAIL COMPOSEDROP hd_host_e a\nWARN ADVISORY y\n  FAIL GENDRY-SKIPPED 91\nFAIL COMPOSEDROP b\n")
+    assert f == {"COMPOSEDROP": 2, "GENDRY-SKIPPED": 1} and w == {"ADVISORY": 1} and len(lines) == 3
+    m = tmp_path / "tools/release/migrations"
+    m.mkdir(parents=True)
+    (m / "a.json").write_text(json.dumps({"id": "MIG-A", "classes": ["COMPOSEDROP"], "action": "add drop list", "owner": "L",
+                                          "expires": "2999-01-01T00:00:00+00:00"}))
+    (m / "b.json").write_text(json.dumps({"id": "MIG-B", "classes": ["X"], "expires": "2999-01-01T00:00:00+00:00"}))   # no action: not a note
+    (m / "c.json").write_text(json.dumps({"id": "MIG-C", "classes": ["Y"], "action": "a"}))                         # no expiry: not a note
+    (m / "d.json").write_text(json.dumps({"id": "MIG-D", "classes": ["Z"], "action": "a", "expires": "2001-01-01T00:00:00+00:00"}))
+    cover, notes = Q.migrations(tmp_path)
+    assert cover == {"COMPOSEDROP": ["MIG-A"]} and list(notes) == ["MIG-A"]
+
+
+def test_waivers_need_owner_reason_and_an_expiry_within_48h(tmp_path):
+    import datetime as dt
+    soon = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=3)).isoformat()
+    w = tmp_path / "w.json"
+    w.write_text(json.dumps({"waivers": [{"check": "A", "owner": "L", "reason": "r", "expires": soon},
+                                         {"check": "B", "owner": "L", "reason": "r", "expires": "2000-01-01T00:00:00+00:00"},
+                                         {"check": "C", "reason": "r", "expires": soon},
+                                         {"check": "D", "owner": "L", "reason": "r", "expires": "2999-01-01T00:00:00+00:00"}]}))
+    assert list(Q.waivers(w)) == ["A"]
+
+
+def test_suite_file_is_valid():
+    s = Q.load_suite()
+    kinds = {c["kind"] for c in s["checks"]}
+    assert {"probe", "command", "die"} <= kinds
+    assert {c["die"] for c in s["checks"] if c["kind"] == "die"} == {"s81", "s81_head", "qwen_compute", "qwen_kvsys"}
+    ids = {c["id"] for c in s["checks"]}
+    assert {"BOOT-MULTISRC", "KIT-REBASE-POSTBIND", "PVR-RECEIPT"} <= ids
+    for c in s["checks"]:
+        if c["kind"] == "probe":
+            assert (HERE / "probes" / f"{c['probe']}.py").is_file()
+
+
+# ---------------------------------------------------------------- end to end on fake rts
+
+def fake_rt(root, name, files):
+    d = root / name
+    for rel, text in files.items():
+        p = d / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(text)
+    return d
+
+
+def test_qualify_end_to_end(tmp_path, monkeypatch):
+    probes = tmp_path / "probes"
+    probes.mkdir()
+    (probes / "flag.py").write_text(
+        "import argparse,json\nfrom pathlib import Path\nap=argparse.ArgumentParser();ap.add_argument('--rt');ap.add_argument('--work');"
+        "ap.add_argument('--args')\na=ap.parse_args()\nok=(Path(a.rt)/'ok').exists()\n"
+        "print(json.dumps({'status':'PASS' if ok else 'FAIL','detail':'flag'}))\n")
+    monkeypatch.setattr(Q, "PROBES", probes)
+    suite = tmp_path / "suite.json"
+    suite.write_text(json.dumps({"id": "t", "checks": [
+        {"id": "P1", "kind": "probe", "probe": "flag"},
+        {"id": "PRE:d", "kind": "die", "die": "d", "cmd": "cat {rt}/pre.out; exit $(cat {rt}/pre.rc)"},
+        {"id": "HEAVY", "kind": "command", "tier": "full", "cmd": "echo DONE-MARK", "pass_marker": "^DONE-MARK$"}]}))
+    rt = tmp_path / "rt"
+    ref = fake_rt(rt, "aaaaaaaaaaaa", {"ok": "", "pre.out": "WARN COMPOSEDROP x\n", "pre.rc": "0"})
+    good = fake_rt(rt, "bbbbbbbbbbbb", {"ok": "", "pre.out": "WARN COMPOSEDROP x\n", "pre.rc": "0"})
+    tight = fake_rt(rt, "cccccccccccc", {"ok": "", "pre.out": "FAIL COMPOSEDROP x\n", "pre.rc": "1"})
+    noted = fake_rt(rt, "dddddddddddd", {"ok": "", "pre.out": "FAIL COMPOSEDROP x\n", "pre.rc": "1",
+                                         "tools/release/migrations/m.json": json.dumps({"id": "MIG-CD", "classes": ["COMPOSEDROP"], "action": "a", "expires": "2999-01-01T00:00:00+00:00"})})
+    broken = fake_rt(rt, "eeeeeeeeeeee", {"pre.out": "Traceback (most recent call last):\nTypeError: x\n", "pre.rc": "2"})
+    hh = fake_rt(rt, "ffffffffffff", {"ok": "", "pre.out": "Traceback (most recent call last):\nNameError: name 'HH' is not defined\n", "pre.rc": "1"})
+    q = Q.qualify(good, ref, suite, work=tmp_path / "w")
+    assert q["verdict"] == "GREEN" and [c["state"] for c in q["checks"]] == ["PASS", "PASS", "PASS"]
+    assert Q.qualify(tight, ref, suite, work=tmp_path / "w")["verdict"] == "RED"
+    q = Q.qualify(noted, ref, suite, work=tmp_path / "w")
+    assert q["verdict"] == "GREEN-MIGRATION" and "MIG-CD" in q["migrations"]
+    q = Q.qualify(broken, ref, suite, work=tmp_path / "w")
+    assert q["verdict"] == "RED" and {c["id"]: c["state"] for c in q["checks"]} == {"P1": "RED", "PRE:d": "RED", "HEAVY": "PASS"}
+    q = Q.qualify(hh, ref, suite, work=tmp_path / "w")
+    assert q["verdict"] == "RED" and {c["id"]: c["state"] for c in q["checks"]}["PRE:d"] == "RED"
+    assert len(Q.qualify(good, ref, suite, tier="fast", work=tmp_path / "w")["checks"]) == 2
+    out = tmp_path / "q.json"
+    assert Q.main(["run", "--cand", str(good), "--ref", str(ref), "--suite", str(suite), "--out", str(out), "--work", str(tmp_path / "w")]) == 0
+    assert Q.main(["judge", str(out)]) == 0
+
+
+# ---------------------------------------------------------------- probes against this checkout and its mutants
+
+def rt_copy(tmp_path, name, rels, mutate=None):
+    """an rt-shaped dir holding this checkout's files (rels), with an optional text mutation of one of them"""
+    d = tmp_path / name
+    for rel in rels:
+        (d / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(TOOLS.parent / rel, d / rel)
+    if mutate:
+        rel, old, new = mutate
+        t = (d / rel).read_text()
+        assert old in t, f"mutation anchor missing in {rel}"
+        (d / rel).write_text(t.replace(old, new, 1))
+    return d
+
+
+def probe(name, rt, work, args):
+    p = subprocess.run([PY, "-I", str(HERE / "probes" / f"{name}.py"), "--rt", str(rt), "--work", str(work), "--args", json.dumps(args)],
+                       capture_output=True, text=True, timeout=600, env=dict(os.environ))
+    return Q.last_json(p.stdout) or {"status": "NONE", "detail": p.stdout + p.stderr}
+
+
+FAKE_SSH = r'''#!/usr/bin/env python3
+import os, subprocess, sys
+a = sys.argv[1:]; i = 0; host = None
+while i < len(a):
+    if a[i] in ("-o",): i += 2; continue
+    if a[i].startswith("-"): i += 1; continue
+    host = a[i]; break
+cmd = a[i + 1] if i + 1 < len(a) else ""
+if host == "missing":
+    sys.exit(1)
+cmd = cmd.replace(os.environ["FAKE_DEST"], os.environ["FAKE_HOLDER"] + os.environ["FAKE_DEST"])
+sys.exit(subprocess.run(["sh", "-c", cmd]).returncode)
+'''
+
+BOOT_FILES = ["tools/autopilot/autopilot.py", "tools/autopilot/signoff_chain.py", "tools/die_plan/kit_preflight.py", "tools/die_plan/lec.py"]
+
+
+@pytest.fixture
+def fake_ssh(tmp_path, monkeypatch):
+    b = tmp_path / "bin"
+    b.mkdir()
+    (b / "ssh").write_text(FAKE_SSH)
+    (b / "ssh").chmod((b / "ssh").stat().st_mode | stat.S_IEXEC)
+    dest, holder = tmp_path / "dest", tmp_path / "holder"
+    monkeypatch.setenv("PATH", f"{b}:{os.environ['PATH']}")
+    monkeypatch.setenv("FAKE_DEST", str(dest))
+    monkeypatch.setenv("FAKE_HOLDER", str(holder))
+    monkeypatch.setenv("OT_RELEASE_PROBE_TEST", "1")
+    return {"hosts": ["missing", "holder"], "dest_root": str(dest), "test_scratch_prefix": str(tmp_path)}
+
+
+def test_bootstrap_probe_passes_here_and_catches_hh(tmp_path, fake_ssh):
+    rt = rt_copy(tmp_path, "rt_ok", BOOT_FILES)
+    r = probe("bootstrap_multisource", rt, tmp_path / "w1", fake_ssh)
+    assert r["status"] == "PASS", r
+    hh = rt_copy(tmp_path, "rt_hh", BOOT_FILES, ("tools/autopilot/autopilot.py", "probe=subprocess.run([\"ssh\"", "probe=HH.run([\"ssh\""))
+    r = probe("bootstrap_multisource", hh, tmp_path / "w2", fake_ssh)
+    assert r["status"] == "FAIL" and "name 'HH' is not defined" in r["detail"], r
+    one = dict(fake_ssh, hosts=["holder"])
+    assert probe("bootstrap_multisource", rt, tmp_path / "w3", one)["status"] == "INFRA"
+
+
+KEEP_FIRST = '''    for k in keep:
+        if _rel_under(q, k) is not None or _rel_under(orig, kit_staged_original(k)) is not None:
+            return str(p)
+    for cand in (q, orig):'''
+
+
+
+def test_kit_rebase_probe_passes_here_and_catches_postbind(tmp_path):
+    fx = {"fixture": str(HERE / "fixtures/kit_rebase.json")}
+    rt = tmp_path / "rt_ok"
+    (rt / "tools").mkdir(parents=True)
+    os.symlink(TOOLS / "die_plan", rt / "tools/die_plan")
+    assert probe("kit_rebase", rt, tmp_path / "w1", fx)["status"] == "PASS"
+    src = (TOOLS / "die_plan/bind.py").read_text()
+    assert KEEP_FIRST in src
+    old = src.replace(KEEP_FIRST, "    for cand in (q, orig):", 1).replace(
+        "            if r.parts and KIT_GENERATED_TOP(r.parts[0]):\n                return str(p)\n", "", 1)
+    bad = tmp_path / "rt_bad/tools/die_plan"
+    bad.mkdir(parents=True)
+    for p in (TOOLS / "die_plan").glob("*.py"):
+        if p.name != "bind.py":
+            os.symlink(p, bad / p.name)
+    (bad / "bind.py").write_text(old)
+    r = probe("kit_rebase", tmp_path / "rt_bad", tmp_path / "w2", fx)
+    assert r["status"] == "FAIL" and "_postbind/out/rtl/bind_cells.sv" in r["detail"], r
+
+
+PVR = "tools/autopilot/plan_visual_review.py"
+
+
+def test_pvr_probe_passes_here_and_catches_respell_and_rekey(tmp_path):
+    fx = str(HERE / "fixtures/pvr_receipts.json")
+    rt = rt_copy(tmp_path, "rt_ok", [PVR])
+    assert probe("pvr_receipt", rt, tmp_path / "w1", {"fixture": fx, "ref": str(rt)})["status"] == "PASS"
+    # the pre-90f7d7faab12 key: the post-bind copy spelling re-keys the form
+    respell = rt_copy(tmp_path, "rt_respell", [PVR], (PVR, "if stable and postbind is not None:", "if False:"))
+    r = probe("pvr_receipt", respell, tmp_path / "w2", {"fixture": fx, "ref": str(rt)})
+    assert r["status"] == "FAIL" and "RESPELL" in r["detail"], r
+    # a form-sha refresh: a new key with no legacy match loses every receipt the reference honours
+    rekey = rt_copy(tmp_path, "rt_rekey", [PVR], (PVR, '"source": source_manifest or spec.get("src_sha") or ""}',
+                                                  '"source": source_manifest or spec.get("src_sha") or "", "v": 2}'))
+    r = probe("pvr_receipt", rekey, tmp_path / "w3", {"fixture": fx, "ref": str(rt)})
+    assert r["status"] == "FAIL" and "EXACT" in r["detail"], r

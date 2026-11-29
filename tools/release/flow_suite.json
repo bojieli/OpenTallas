@@ -1,0 +1,184 @@
+{
+ "id": "flow-suite-1129b",
+ "note": "TOOL-RELEASE frozen flow regression suite: one representative per die x stage class. Edit only through main; the copy inside the last promoted rt judges the next candidate.",
+ "checks": [
+  {
+   "id": "BOOT-MULTISRC",
+   "kind": "probe",
+   "probe": "bootstrap_multisource",
+   "tier": "fast",
+   "timeout_s": 300,
+   "args": {
+    "hosts": [
+     "epyc10",
+     "epyc7"
+    ],
+    "dest_root": "/srv/opentallas-scratch2/claude/TOOL-RELEASE/qual/boot"
+   },
+   "class": "private chain admission, multiple bundle source hosts (P-DEATH-UNCLASSIFIED, df06818343d)"
+  },
+  {
+   "id": "KIT-REBASE-POSTBIND",
+   "kind": "probe",
+   "probe": "kit_rebase",
+   "tier": "fast",
+   "timeout_s": 300,
+   "args": {
+    "fixture": "{fixtures}/kit_rebase.json"
+   },
+   "class": "kit_rtl source rebase (P-KIT-REBASE-POSTBIND)"
+  },
+  {
+   "id": "PVR-RECEIPT",
+   "kind": "probe",
+   "probe": "pvr_receipt",
+   "tier": "fast",
+   "timeout_s": 300,
+   "args": {
+    "fixture": "{fixtures}/pvr_receipts.json",
+    "ref": "{ref}"
+   },
+   "class": "plan-visual receipts survive a release (form-sha refresh / respell)"
+  },
+  {
+   "id": "KITRTL:qwen_compute:glue",
+   "kind": "command",
+   "tier": "full",
+   "host": "epyc8",
+   "timeout_s": 1500,
+   "cmd": "cd / && test -d /srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126 -a -d /srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126_postbind_1127090641 -a -d /srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126_bind_1127093611 || { echo INFRA-INPUT-MISSING; exit 255; }; mkdir -p {work}/rtl && python3 -I {rt}/tools/fleet/ot-run --priority plan --mem 8 --threads 4 --hosts epyc8 --dir {work} -- python3 -I {rt}/tools/die_plan/bind.py kit-rtl /srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126/physical/die_plan/qwen_compute/plan_of_record/zz_qc_forms_e_next_1126.json --out /srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126_bind_1127093611 --asbuilt /srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126_postbind_1127090641/physical/die_plan/qwen_compute/qc_start_1106/runtime/asbuilt_c1p_1125.json --type glue --src-tree /srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126 --kit {work}/rtl && test -s {work}/rtl/bind.f -o -n \"$(ls {work}/rtl)\" && echo KIT-RTL-OK",
+   "pass_marker": "^KIT-RTL-OK$",
+   "class": "kit_rtl of a 77f2 type whose as-built lives in the publish_apply post-bind copy, on the bind host (P-KIT-REBASE-POSTBIND, real stage)"
+  },
+  {
+   "id": "LEC:s81:slice_station__t12",
+   "kind": "command",
+   "tier": "full",
+   "host": "epyc8",
+   "timeout_s": 1800,
+   "cmd": "cd / && test -s /srv/opentallas-scratch2/claude/rt-qualify/inputs/lec_t12/kit2/run/results/asap7/dp_slice_station__t12/base/6_final.v || { echo INFRA-INPUT-MISSING; exit 255; }; mkdir -p {work} && python3 -I {rt}/tools/fleet/ot-run --mem 8 --threads 4 --hosts epyc8 --dir {work} --stage /srv/opentallas-scratch2/claude/rt-qualify/inputs/lec_t12/kit2 -- env OT_LEC_SUPERSET_VEC=1 python3 -I {rt}/tools/die_plan/lec.py /srv/opentallas-scratch2/claude/rt-qualify/inputs/lec_t12/kit2 --netlist /srv/opentallas-scratch2/claude/rt-qualify/inputs/lec_t12/kit2/run/results/asap7/dp_slice_station__t12/base/6_final.v --out {work} --mem 8 --jobs 4",
+   "pass_marker": "LEC EQUIVALENT",
+   "class": "routed LEC of a signed-off S81 type (6950 compare points), frozen lean kit"
+  },
+  {
+   "id": "PRE:s81_head:live-w12",
+   "kind": "die",
+   "die": "s81_head",
+   "host": "epyc8",
+   "tier": "full",
+   "timeout_s": 900,
+   "cmd": "mkdir -p {work} && {qual}/../fleet/ot-run --priority plan --plan-job g0 --mem 8 --threads 4 --hosts epyc8 --dir {work} -- bash {qual}/probes/die_compat.sh pre {rt} /srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w12_1126 physical/die_plan/s81_head/prep/NF15f/prep_r18w12_int_1126/source_plan.json physical/die_plan/s81_head/prep/NF15f/prep_r18w12_int_1126/source_sidecar.json - - - {work} -",
+   "class": "PRE on the live HEAD plan W12"
+  },
+  {
+   "id": "PRE:s81_head:w13s-vs-w12",
+   "kind": "die",
+   "die": "s81_head",
+   "host": "epyc8",
+   "tier": "full",
+   "timeout_s": 900,
+   "cmd": "mkdir -p {work} && {qual}/../fleet/ot-run --priority plan --plan-job g0 --mem 8 --threads 4 --hosts epyc8 --dir {work} -- bash {qual}/probes/die_compat.sh pre {rt} /srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w13s_1129 physical/die_plan/s81_head/prep/NF15f/prep_r18w13s_int_1129/source_plan.json physical/die_plan/s81_head/prep/NF15f/prep_r18w13s_int_1129/source_sidecar.json - physical/die_plan/s81_head/prep/NF15f/prep_r18w12_int_1126/source_plan.json - {work} -",
+   "class": "PRE of the pending HEAD form W13s against the live W12 base (COMPOSEDROP: WARN before 68194089ef, FAIL after)"
+  },
+  {
+   "id": "G0:s81_head:w13s",
+   "kind": "die",
+   "die": "s81_head",
+   "host": "epyc8",
+   "tier": "full",
+   "timeout_s": 600,
+   "cmd": "mkdir -p {work} && {qual}/../fleet/ot-run --priority plan --plan-job g0 --mem 8 --threads 4 --hosts epyc8 --dir {work} -- bash {qual}/probes/die_compat.sh g0 {rt} /srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w13s_1129 physical/die_plan/s81_head/prep/NF15f/prep_r18w13s_int_1129/source_plan.json - - physical/die_plan/s81_head/prep/NF15f/prep_r18w12_int_1126/source_plan.json results/head_native_release_nf15f_r18w13s_1129/native_release_receipt.json {work} -",
+   "class": "G0 of the pending HEAD form W13s"
+  },
+  {
+   "id": "PRE:qwen_kvsys:live-c2100d",
+   "kind": "die",
+   "die": "qwen_kvsys",
+   "host": "epyc8",
+   "tier": "full",
+   "timeout_s": 1800,
+   "cmd": "mkdir -p {work} && {qual}/../fleet/ot-run --priority plan --plan-job g0 --mem 8 --threads 4 --hosts epyc8 --dir {work} -- bash {qual}/probes/die_compat.sh pre {rt} /srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100d_1126 physical/die_plan/qwen_kvsys/plan_of_record/plan_a5t9_g6v6r3_c2100d_1126.json physical/die_plan/qwen_kvsys/plan_of_record/sidecar_a5t9_g6_static_io_pc_pv_1126.json physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126.json - - {work} -",
+   "class": "PRE on the live KV plan"
+  },
+  {
+   "id": "PRE:qwen_kvsys:core8n-vs-live",
+   "kind": "die",
+   "die": "qwen_kvsys",
+   "host": "epyc8",
+   "tier": "full",
+   "timeout_s": 1800,
+   "cmd": "mkdir -p {work} && {qual}/../fleet/ot-run --priority plan --plan-job g0 --mem 8 --threads 4 --hosts epyc8 --dir {work} -- bash {qual}/probes/die_compat.sh pre {rt} /srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100f_core8n_1127 physical/die_plan/qwen_kvsys/plan_of_record/plan_a5t9_g6v6r3_c2100f_core8n_1127.json physical/die_plan/qwen_kvsys/plan_of_record/sidecar_a5t9_g6_static_io_pc_pv_1126.json physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126.json physical/die_plan/qwen_kvsys/plan_of_record/plan_a5t9_g6v6r3_c2100d_1126.json - {work} -",
+   "class": "PRE of the pending KV core8n candidate against the live base"
+  },
+  {
+   "id": "G0:qwen_kvsys:live-c2100d",
+   "kind": "die",
+   "die": "qwen_kvsys",
+   "host": "epyc8",
+   "tier": "full",
+   "timeout_s": 1200,
+   "cmd": "mkdir -p {work} && {qual}/../fleet/ot-run --priority plan --plan-job g0 --mem 8 --threads 4 --hosts epyc8 --dir {work} -- bash {qual}/probes/die_compat.sh g0 {rt} /srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100d_1126 physical/die_plan/qwen_kvsys/plan_of_record/plan_a5t9_g6v6r3_c2100d_1126.json - - - - {work} -",
+   "class": "G0 on the live KV plan"
+  },
+  {
+   "id": "LAT:qwen_kvsys:live-c2100d",
+   "kind": "die",
+   "die": "qwen_kvsys",
+   "host": "epyc8",
+   "tier": "full",
+   "timeout_s": 600,
+   "cmd": "mkdir -p {work} && {qual}/../fleet/ot-run --priority plan --plan-job latcheck --mem 8 --threads 4 --hosts epyc8 --dir {work} -- bash {qual}/probes/die_compat.sh lat {rt} /srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100d_1126 physical/die_plan/qwen_kvsys/plan_of_record/plan_a5t9_g6v6r3_c2100d_1126.json - physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126.json - /srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100d_1126_bind_1126152300 {work} -",
+   "class": "LATCHECK (lane as-built latency) on the KV bind of record"
+  },
+  {
+   "id": "PRE:qwen_compute:live-77f2",
+   "kind": "die",
+   "die": "qwen_compute",
+   "host": "intel1",
+   "tier": "full",
+   "timeout_s": 2400,
+   "cmd": "mkdir -p {work} && {qual}/../fleet/ot-run --priority plan --plan-job g0 --mem 8 --threads 4 --hosts intel1 --dir {work} -- bash {qual}/probes/die_compat.sh pre {rt} /srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126 physical/die_plan/qwen_compute/plan_of_record/zz_qc_forms_e_next_1126.json physical/die_plan/qwen_compute/qc_start_1106/runtime/zz_sidecar_n46r4_final_preview.json physical/die_plan/qwen_compute/qc_start_1106/runtime/asbuilt_c1p_1125.json - - {work} -",
+   "class": "PRE on the live QC plan"
+  },
+  {
+   "id": "G0:qwen_compute:live-77f2",
+   "kind": "die",
+   "die": "qwen_compute",
+   "host": "intel1",
+   "tier": "full",
+   "timeout_s": 2400,
+   "cmd": "mkdir -p {work} && {qual}/../fleet/ot-run --priority plan --plan-job g0 --mem 8 --threads 4 --hosts intel1 --dir {work} -- bash {qual}/probes/die_compat.sh g0 {rt} /srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126 physical/die_plan/qwen_compute/plan_of_record/zz_qc_forms_e_next_1126.json - - - - {work} -",
+   "class": "G0 on the live QC plan"
+  },
+  {
+   "id": "LAT:qwen_compute:live-77f2",
+   "kind": "die",
+   "die": "qwen_compute",
+   "host": "intel1",
+   "tier": "full",
+   "timeout_s": 600,
+   "cmd": "mkdir -p {work} && {qual}/../fleet/ot-run --priority plan --plan-job latcheck --mem 8 --threads 4 --hosts intel1 --dir {work} -- bash {qual}/probes/die_compat.sh lat {rt} /srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126 physical/die_plan/qwen_compute/plan_of_record/zz_qc_forms_e_next_1126.json - physical/die_plan/qwen_compute/qc_start_1106/runtime/asbuilt_c1p_1125.json - /srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126_bind_1127093611 {work} -",
+   "class": "LATCHECK on the QC bind of record"
+  },
+  {
+   "id": "PRE:s81:live-c085-scoped",
+   "kind": "die",
+   "die": "s81",
+   "host": "epyc8",
+   "tier": "full",
+   "timeout_s": 2400,
+   "cmd": "mkdir -p {work} && {qual}/../fleet/ot-run --priority plan --plan-job g0 --mem 8 --threads 4 --hosts epyc8 --dir {work} -- bash {qual}/probes/die_compat.sh pre {rt} /srv/opentallas-scratch2/claude/s81-allfix-int/compose/c10b_r7_lpad_1125/r11_pineol_die_bind_1125/cut2100/source_c10b_r11_int_r2_cut2100_v6_1126_sixbins physical/die_plan/s81/plan_c10b_r11_int_r2_cut2100v6_ack_1126.json physical/die_plan/s81/plan_of_record/native_bind/c10b_r11_rstreach2_landing_1126.json physical/die_plan/s81/plan_of_record/native_bind/asbuilt_c10b_r11_rstreach2_1126.json - - {work} *leaf__t42*,*slice_station__t12*",
+   "class": "PRE on the live S81 plan, scoped to two representative types (the full die PRE runs > 1 h)"
+  },
+  {
+   "id": "LAT:s81:live-c085",
+   "kind": "die",
+   "die": "s81",
+   "host": "epyc8",
+   "tier": "full",
+   "timeout_s": 600,
+   "cmd": "mkdir -p {work} && {qual}/../fleet/ot-run --priority plan --plan-job latcheck --mem 8 --threads 4 --hosts epyc8 --dir {work} -- bash {qual}/probes/die_compat.sh lat {rt} /srv/opentallas-scratch2/claude/s81-allfix-int/compose/c10b_r7_lpad_1125/r11_pineol_die_bind_1125/cut2100/source_c10b_r11_int_r2_cut2100_v6_1126_sixbins physical/die_plan/s81/plan_c10b_r11_int_r2_cut2100v6_ack_1126.json - physical/die_plan/s81/plan_of_record/native_bind/asbuilt_c10b_r11_rstreach2_1126.json - /srv/opentallas-scratch2/claude/s81-allfix-int/compose/c10b_r7_lpad_1125/r11_pineol_die_bind_1125/cut2100/source_c10b_r11_int_r2_cut2100_v6_1126_sixbins_bind_11261825sixbins {work} -",
+   "class": "LATCHECK on the S81 bind of record"
+  }
+ ]
+}
