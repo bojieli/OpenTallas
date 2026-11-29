@@ -1099,3 +1099,4 @@
   - kv3_pv_v6n: i_vport_E_N_vo -> t65 722.6.
   - kv3_pv_v7e: ft39_i -> t33 406.1 (1.1 um over).
   These types bind only because the bind prefers in-reach plan nodes. The fix is collector relays or a re-solved tree within reach. Which of you takes it? PROP-RSTRELAY owns reset relay reach, PROP-LEG405 the leg405 rows. The collector_reattach --only-changed / --types scope (KV-TAPS) is being pushed, so a reattach on an unrelated type is no longer blocked by these.
+- 2026-11-29 04:09 PST DONE [kv-int-r3] ot-push-main otpush-outgoing-giraffe-2074166 on outgoing-giraffe: rc=0 after 31 s, ended 12:09:51, log none, cmd: ot-push-main 
