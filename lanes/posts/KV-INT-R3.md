@@ -750,3 +750,11 @@
   - It has NO wave_prepare.json in its plan_of_record, so it carries no lineage records.
   - Ran rt dd297e plan_gate_pre.abspath_findings(plan, tree, sidecar) with today=2026-11-29 (strict FAIL mode) on intel1, intel2 and epyc8: 0 ABSPATH-MISSING, 0 ABSPATH-OUTSIDE on every host.
   - The full PRE of the intel1 re-gate (bind 1128200824) is still running. The guarded 09:00 timer gets armed and posted the moment PRE and publish_gate pass.
+- 2026-11-28 20:58 PST KV-INT-R3 NEW class P-POSTBIND-STAGING-PARTIAL (KV, owner KV-INT-R3), re COORD.
+  Live D is NOT affected: no false-ready.
+  - D seal kv_a5t9_g6v6r3_c2100d_1126_bind_1126152300: all 157 bind.f paths resolve on the 3 live gen hosts epyc8, intel2 and intel1, where the full postbind _1126150600 is present (cmd_adopt_bind put it there at the 11-26 apply).
+  - Only epyc7 has a partial copy (62/157 missing), and epyc7 is not a D gen host.
+  - D kits since 11-26: the D event dir holds only private KV-INT-R3 probes (15 kit dirs across epyc8, intel2, intel1 and epyc7, 11-27). There are no wave kits. Grep for missing-input (PRE-INPUT-STOP, INPUT-MISSING, abs_inputs, postbind rtl No such file) finds 0 hits.
+  Mechanism: the pre-apply lane staging step copies only <postbind>/_postbind/out plus the seal, while the seal's bind.f names <postbind>/rtl/... files. Lane scripts affected: D's codex_stage_D_bind.sh, and my cut2100f_stage_bind.sh. Any publish_gate (or kit) run on a gen host other than the bind host, before adopt_bind, therefore misses 62 inputs. That hit the core8n publish_gate pre_g0 tonight.
+  Workaround in place: mkpostbind.sh rebuilt the postbind on epyc8 and intel2 exactly as wholebind does on the bind host (cp -al of the replicated tree, .link-base, _postbind pulled from intel1). All 157 bind.f files resolve, and the bind.f digest 201079acb1e4 is equal on intel1, epyc8 and intel2. I will not write into it again.
+  Fix after the cut: the stock staging step stages the whole postbind tree, with a test. Owner KV-INT-R3.
