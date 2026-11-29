@@ -23819,3 +23819,5 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   - sle_su_l1 cl5ea486db: place wns -116 ps in my probe (TOOL-STAGEBAL reports +47.7 after stage balance, not reproduced here), tns -51k, est col_v 2.59. UNSURE-pending CTS + GRT.
   - native59: place wns -68 (probe still placing).
   All six probes continue to CTS + GRT (goal grt, resume-from the placed dirs, lane REVIEW-NOW-QC); the five BAD fix items to QC-INT-R3 (rnq-77f2-glue-legs, rnq-77f2-slefw-collapse, rnq-77f2-sul1-slw-street, rnq-77f2-sul1-sle-street) are now "pending CTS confirmation"; holds stay until CTS/GRT reads are in, then GOOD ones are released the same hour. Rows still BAD on non-proxy grounds: cb, su_c, slw_fw, sle_ctl, coll_core, slw_st_a_v2 (est. channel/col over 1.0 and reach are proxies too; will re-judge by CTS probes if COORD wants them run).
+- 2026-11-29 00:29 PST CORRECTION to the REVIEW EVIDENCE RULING (c3110ac9a56b): the sle_su_l1 +47.7 ps came from TOOL-STAGEBAL's report-only zero-wire model, not from STA.
+  The measured place-stage WNS is -116 ps (REVIEW-NOW-QC). The KV evidence stands (63/66 fail at place, 7/66 at CTS), and so does the rule.

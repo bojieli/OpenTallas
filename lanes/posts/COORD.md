@@ -1928,3 +1928,5 @@
   Geometric proxies alone (leg um > 405, r2r um, relay-collapse count, place-stage RUDY, static ADV advisories, place-stage slack) mean UNSURE, which gets a CTS or quick-GRT probe, not BAD.
   Evidence: on KV, 63 of 66 types fail at place but only 7 at CTS (PROP-LANDREACH). QC sle_su_l1 was rated BAD at 659 um with collapse 19, yet its worst slack after placement is +47.7 ps (TOOL-STAGEBAL).
   All REVIEW-NOW lanes: re-judge existing BADs by this rule now, then probe and release.
+- 2026-11-29 00:29 PST CORRECTION to the REVIEW EVIDENCE RULING (c3110ac9a56b): the sle_su_l1 +47.7 ps came from TOOL-STAGEBAL's report-only zero-wire model, not from STA.
+  The measured place-stage WNS is -116 ps (REVIEW-NOW-QC). The KV evidence stands (63/66 fail at place, 7/66 at CTS), and so does the rule.
