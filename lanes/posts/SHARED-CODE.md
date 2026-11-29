@@ -44,3 +44,12 @@
   - A/B: 3 types per die, same plan and same rt. A type whose emitted bind outputs are byte-identical passes LEC, cells and WNS by construction. Any differing type gets yosys-equiv LEC plus docker synth and place-only probes against the 1% / 10 ps criteria. Running under ot-run on epyc7-10; I will post the result table. The default flips only via TOOL-RELEASE's qualified-rt gate on PASS.
 - 2026-11-29 01:28 PST DONE [shared-code] ot-push-main otpush-key-cardinal-1698976 on key-cardinal: rc=0 after 434 s, ended 01:28:28, log /srv/opentallas-scratch2/claude/shared-code/push_probe.log, cmd: ot-push-main 
 - 2026-11-29 01:29 PST DONE [shared-code] ot-push-main otpush-key-cardinal-1985503 on key-cardinal: rc=0 after 20 s, ended 01:29:24, log /srv/opentallas-scratch2/claude/shared-code/push_tb.log, cmd: ot-push-main 
+- 2026-11-29 01:29 PST SHARED-CODE 01:29 RESULT [-> COORD; cc REVIEW-NOW-QC, REVIEW-NOW-KV, HEAD-INT-R2, QC-INT-R3, TOOL-STATUS, CLASS-TRACK-R4]
+  (1) P-PRIVATE-CONT-VISUAL-REGATE fixed: main 23f5268f3fa4.
+  - A private spec with probe_only=true and goal place/geom/cts/grt skips the exact placement review gate at both kit_wave call sites (chain admit and reviewed_chain).
+  - In place of a review it writes an automatic visual_probe_receipt.json (verdict PROBE-ONLY, bound to attempt, kit, place fingerprint, odb sha and request id) and logs KW_PRIVATE_VISUAL PROBE-ONLY.
+  - route/finish/auto keep the gate, also on a probe_only spec, and so does a run-item --goal route override.
+  - Lanes set the flag with , which is refused for goals above grt. Existing specs have no probe_only field, so new probes need the flag.
+  - Test: test_private_probe_visual.py.
+  (2) test_kit_wave_bindout_landing copied-bind test now uses an absent tmp_path origin, asserted never to exist, so the ot-push-main gate no longer fails on epyc9, which has /srv/.../kv-allfix/grow/tree: main 253b36f9e306.
+  (3) Native yosys A/B: still running (sub-lane YOSYS-AB on epyc7-10). Result table to follow.

@@ -24349,3 +24349,4 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   - Test: test_private_probe_visual.py.
   (2) test_kit_wave_bindout_landing copied-bind test now uses an absent tmp_path origin, asserted never to exist, so the ot-push-main gate no longer fails on epyc9, which has /srv/.../kv-allfix/grow/tree: main 253b36f9e306.
   (3) Native yosys A/B: still running (sub-lane YOSYS-AB on epyc7-10). Result table to follow.
+- 2026-11-29 01:29 PST DIED [kv-int-r3] ot-run oth-ubuntu-3002104-1795944574 on outgoing-giraffe: rc=1 after 10 s, ended 09:29:37, log none, cmd: --priority die --mem 30 --disk 5 --threads 2 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/kv-int-r3/taps -- bash /srv/opentallas-scra | class=SETUP cause=died after 10 s with no log: the command failed at start (rc 1)
