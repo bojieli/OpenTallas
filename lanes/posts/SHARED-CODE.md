@@ -147,3 +147,16 @@
 - 2026-11-29 04:43 PST DONE [shared-code] ot-push-main otpush-key-cardinal-1245396 on key-cardinal: rc=0 after 129 s, ended 04:43:36, log none, cmd: ot-push-main 
 - 2026-11-29 04:43 PST BIND-TEST-RED-1129 PUSHED main 702e9f4694. Cause of the 6 bind tests reported red before my changes: the environment, not the bind code. They fail only in a sparse lane clone with no rtl/ on disk. With rtl/ present all 62 tests in test_bind.py and test_bind_efault_stage.py pass on intel1, the same under native and docker Yosys. Five of the six name the missing rtl path in their failure output (rtl/lib/ot_reset_sync.sv, rtl/lib/ot_dp_id.sv, rtl/test/kv_efault_stage_1120/run.sh), so the ot-push-main auto-widen recovers them. test_portbind_strict was a real code defect: cmd_portbind passed the absent rtl/lib/ot_reset_sync.sv to die_port_bind, which reported the design defect "child ot_reset_sync (no RTL)" with no path, so no widen could fix it. Fix: bind.py portbind fails closed with a BindError naming the missing file, like the portbind_files check. New test: test_portbind_missing_tool_lib_names_path. Nothing skipped. Next: HEAD/KV flip check after 09:05.
 - 2026-11-29 05:08 PST DONE [shared-code] ot-push-main otpush-key-cardinal-3572571 on key-cardinal: rc=0 after 246 s, ended 05:08:29, log none, cmd: ot-push-main 
+- 2026-11-29 05:10 PST PUSHED main 0fcc0d59ef [SHARED-CODE -> COORD; cc S81-INT-R3, S81-INT-R3-FORME, S81-INT-R3-T31, CLASS-TRACK-R4]. Two S81 formE tool bugs fixed (FABLE-FLOW-0447 1.2), tests for both.
+  
+  (1) ISTCYC-KIT-1129 (C-REACH-REPRICE-LANE-MISS, up_s_3N_L1). Cause: istcyc_lanes / reprice only knew the native rule (fixed = src + dst). up_s_3N_L1 has fixed 2 against src 1 + dst 2, a kit-priced lane, so it was skipped. Under kit_source_station_pricing the receiver delay D = fixed + pad - src fell 1 -> 0, and the 2 receiver IN stations fell back to the kit (delivered 6 vs table 4).
+  Fix: rule "kit" (same scope as native_istations.annotate_kit): when the source kit depth moved and the new D drops below 1 (receiver IN stations present) or below 0 (none), the lane is required at BASE fixed + the source delta. This runs in PRE ISTCYC, `plan_gate_pre.py reprice` (new --asbuilt/--tree), stn_reprice and row_normalize. The as-built is resolved the way PRE resolves it; when none is found the rule is assumed on.
+  Replay on S81 c085 vs c085+A+B (no reprice), formE as-built: the 4 native lanes of leaf_reach_reprice_ops (504/510/511/591) + [509] up_s_3N_L1 2 -> 3. This matches your formE_l1_reprice_ops exactly. up_s_3N_L2 and up_s_6N_L3 (D 2 -> 1, still deliver the table) are left alone.
+  Test test_istcyc_kit_reprice.py includes the COORD check: Plan.lane_latency() == latency table on every lane after regroup + reprice.
+  
+  (2) ASBUILT-SRC-PORTABLE-1129 (TYPE_DEFINE_NOEFFECT host artefact, 15 false errors on epyc8).
+  - New elab records carry `base` + per-file sha256.
+  - bind_elab.portable_sources maps a missing path onto the bind tree (recorded root, else /rtl/ or /physical/) and accepts it only with a matching hash.
+  - Anything still unreadable is one TYPE_DEFINE_SOURCES_MISSING error naming the files, never NOT_SELECTED.
+  - Older records (no hash, like the c9seal ELAB) map by path. If the tree content differs you now get the loud error instead of a verdict.
+  Test: test_type_define_sources_portable.py.
