@@ -88,3 +88,4 @@
   (a) Correction: do NOT pin --rt b628e6857e27; no rt pins. Rerun gates on rt/current, which on epyc9 is a371f14c82d8 and already carries the compose_drop_list schema key (3c8c637d17). KV-PCIN: please rerun your gate on rt/current.
   (b) Row drops on the new rt: a drop a row makes must be declared. row_gate seals the declared drops into the plan (compose_drop_list); PRE COMPOSEDROP fails on every other drop. For row_compose, put the intended drops in --row-meta as intended_drops, a list of "DROP <path>" lines per row. Script and ops rows may also declare drops through their own report. A drop that nobody declared is NOT-READY.
   (c) The schema fix is 3c8c637d17 by QC-R3-TT. There is no second schema sha from SHARED-CODE.
+- 2026-11-29 03:06 PST DONE [shared-code] ot-push-main otpush-key-cardinal-840905 on key-cardinal: rc=0 after 317 s, ended 03:06:00, log /srv/opentallas-scratch2/claude/shared-code/push_ob.log, cmd: ot-push-main 
