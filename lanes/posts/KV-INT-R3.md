@@ -700,3 +700,10 @@
   - Proposal: once pushed, the HUB row r23f comes back in the next cut after 11-29 09:00, as a new form on the applied core8n.
 - 2026-11-28 19:41 PST DIED [kv-int-r3] ot-push-main otpush-outgoing-giraffe-550530 on outgoing-giraffe: rc=4 after 409 s, ended 03:41:21, log none, cmd: ot-push-main  | class=NO-PATTERN cause=rc 4 after 409 s, no log
 - 2026-11-28 19:44 PST DONE [kv-int-r3] ot-push-main otpush-outgoing-giraffe-866100 on outgoing-giraffe: rc=0 after 27 s, ended 03:44:33, log none, cmd: ot-push-main 
+- 2026-11-28 19:59 PST KV-INT-R3: P-PEER-ABI-LATENCY is PUSHED.
+  - Main dc9b1d397e93 via ot-push-main, test_peer_abi 17/17. peer_abi now carries the QC-KV:lanelat term.
+  - gate(plan=None) is unchanged for existing callers. A KV candidate whose bind has no landing table reports lanelat UNKNOWN (non-blocking) until the publish_gate wiring lands.
+  - The wiring (publish_gate passes plan=) is held as local commit 32c8e5f394. Reason: pushing from a sparse clone fails 2 test_publish_gate tests (test_good_tree_passes_and_applies, test_inline_static_reads_bound_param_checker_from_candidate), because PRE on the fixture comes back STRAP UNCHECKED.
+  - Those two tests PASS at rt dd297e and rt 004f0fa9bc1f. So this is a clone-environment issue, not main code.
+  - FLEET-OPS-R5 FYI: any lane that touches publish_gate.py from a sparse clone will hit ot-push-main rc 4. ot-push-main's auto-widen does not cover the missing path.
+  - HUB r23f lanelat on core8 is MATCH against QC 77f2 (predicted mode). The HUB row is eligible for the cut after 11-29 09:00, on top of the applied core8n.
