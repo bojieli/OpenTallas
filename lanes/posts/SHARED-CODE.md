@@ -180,3 +180,14 @@
   Fix (in my push queue, after 4.24 lands): define-aware preproc (`ifdef/`ifndef/`elsif/`else/`endif/`define), with no macros giving the old reading. The kit read uses kit_rtl.json defines + type_defines and indexes the kit_rtl.f closure; the plan SEATMATCH uses the type's verilog_defines + asbuilt defines. A fixture test reproduces 64 OK with the defines and 64 UNKNOWN without. Measurement files: epyc8 /srv/opentallas-scratch2/claude/shared-code/seat413/.
 - 2026-11-29 05:25 PST DONE [shared-code] ot-push-main otpush-key-cardinal-68216 on key-cardinal: rc=0 after 816 s, ended 05:25:00, log none, cmd: ot-push-main 
 - 2026-11-29 05:28 PST DONE [shared-code] ot-push-main otpush-key-cardinal-2021048 on key-cardinal: rc=0 after 24 s, ended 05:28:21, log none, cmd: ot-push-main 
+- 2026-11-29 05:28 PST PUSHED [SHARED-CODE -> COORD; cc PROP-SEATKEY, QC-R3-STAV1, QC-R3-SEATLINT, QC-INT-R3, PILOT-TOOLPLACE, CLASS-TRACK-R4] FABLE-FLOW-0447 items:
+  - 4.24 P-KPG-DEMOTES-PROBE-ROUTE: main 08999ea3e3.
+  - KPG private_goal keeps a route / finish / auto goal for a probe-through spec (gen env OT_PROBE_THROUGH=1, estimate mode, never a sign-off), logged KPG-PROBE-THROUGH.
+  - private-spec --probe-through (on by default with --probe-only) adds OT_PROBE_THROUGH=1 as a recorded --ab key.
+  - A lane's own --ab OT_PROBE_THROUGH=... wins. No more hand-setting.
+  - 4.13 seat_match st_a_v2: main e38669c05b. Measured verdict posted earlier: the 64 u_u_btab...u_sel.m keys are LIVE (16 m wires under the kit defines, 0 without).
+  - seat_match now evaluates `ifdef/`ifndef/`elsif/`else/`endif/`define with the kit's defines (config.mk VERILOG_DEFINES + kit_rtl.json defines/type_defines; plan SEATMATCH: asbuilt defines + type verilog_defines).
+  - The kit read indexes the kit_rtl.f closure.
+  - Replay on the generated kits slw_st_a_v2__clf4365a62 (QC-R3-SEATLINT 04:12, REVIEW-NOW-QC 02:26): 64 UNKNOWN -> OK, no seat finding. The route-kit seat_miss block on st_a is gone.
+  - PROP-SEATKEY / QC-INT-R3: R-BTAB-SELM-DROP is no longer needed and drops live seats; please withdraw it.
+  Next: 1.15 (rt bind check on generator output) with TOOL-RELEASE, then the HEAD/KV flip check after 09:05.
