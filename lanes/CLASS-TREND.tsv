@@ -651,3 +651,8 @@ cut_local	die	class_id	count	basis	source	prev_count	prev_basis	move
 2026-11-28 20:45 PST	QC	OPEN-CLASSES	48	1128-seatmatch-reg	CLASS-TRACK-R3 recompute; items 501	48	1128-2000-owners	FLAT
 2026-11-28 20:45 PST	KV	OPEN-CLASSES	39	1128-seatmatch-reg	CLASS-TRACK-R3 recompute; items 555	39	1128-2000-owners	FLAT
 2026-11-28 20:45 PST	FLEET	OPEN-CLASSES	24	1128-seatmatch-reg	CLASS-TRACK-R3 recompute; items 164	23	1128-2000-owners	RISE
+2026-11-28 20:50 PST	S81	OPEN-CLASSES	58	2110-reg	CLASS-TRACK-R3 recompute; items 1094	58	1128-seatmatch-reg	FLAT
+2026-11-28 20:50 PST	HEAD	OPEN-CLASSES	46	2110-reg	CLASS-TRACK-R3 recompute; items 245	45	1128-seatmatch-reg	RISE
+2026-11-28 20:50 PST	QC	OPEN-CLASSES	48	2110-reg	CLASS-TRACK-R3 recompute; items 501	48	1128-seatmatch-reg	FLAT
+2026-11-28 20:50 PST	KV	OPEN-CLASSES	39	2110-reg	CLASS-TRACK-R3 recompute; items 555	39	1128-seatmatch-reg	FLAT
+2026-11-28 20:50 PST	FLEET	OPEN-CLASSES	26	2110-reg	CLASS-TRACK-R3 recompute; items 169	24	1128-seatmatch-reg	RISE
