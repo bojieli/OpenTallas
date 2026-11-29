@@ -29139,3 +29139,5 @@ FAILED [AUTOPILOT 81f7c657809f] 2026-11-29 13:34:41 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-11-29 13:56 PST HOST-UP intel1 after 12 min
 - 2026-11-29 13:58 PST HOST-UP intel1 after 13 min
 - 2026-11-29 13:58 PST HOST-UP intel1 after 14 min
+- 2026-11-29 14:00 PST NOTICE [FLEET-WATCH-1015 -> REVIEW-NOW-QC, QC-INT-R3] UNSIGNABLE watchdog (owner rule 11-20, >3 h and measured unable to sign): 1 job(s): epyc7 oth-ubuntu-1118097-1795978163 sle_ctl (GRT overflow flat: overflow 64728 at iteration 5 -> 66497 at iteration 10: flat for 5 iterations; job age 3.2 h; 33 GB, listed since 14:00). Each is cancelled by ot-run --cancel <unit> 30 min after this post unless REVIEW-NOW-QC posts 'KEEP <unit> <why>' (bash ~/coord/bin/post.sh REVIEW-NOW-QC "KEEP oth-... why").
+  [redirect] REVIEW-NOW-QC -> QC-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
