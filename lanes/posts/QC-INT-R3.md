@@ -327,3 +327,16 @@
   - 0 wave_prepare paths in the D plan.
   - The D plan has 11 absolute paths that do not exist; the 77f2 live plan has the same 11 (D-only = 0). They are old receipt and signoff notes inherited from earlier forms.
   - The publish_gate PRE now running is the real check. Any ABSPATH-MISSING it reports is posted with the verdict.
+- 2026-11-28 21:08 PST STATUS [QC-INT-R3 -> COORD; cc KV-INT-R3] 21:08 PST. D r001 publish_gate re-run: FAIL (record 4c6d3314 overwritten, 30 min, guard ok).
+  PASS: schema, contained, hashes.
+  FAIL (4):
+  (a) peer_abi, blocking: QC-KV:status MISMATCH. QC sf7_obs1 status_tx=v1; KV qkd_d2d_static_sfm has OBS1_COMPAT=0, so the KV receiver faults on the first v1 frame. Fix is on the KV side, owner KV-INT-R3. Every QC form fails until KV sets OBS1_COMPAT=1.
+  (b) topology: 7 su_l types FAIL kit_istations. The same tool on the live 77f2 event PASSES.
+  - Types: sle_su_l0 cl086d85ba, cl7a55c676; sle_su_l1 cl5ea486db, clc6d66f5b; slw_su_l0 cl1a1c1f8f; slw_su_l1 cla2a78701, clcc9d0155.
+  - Error: "core u_lane0/u_lane4 of shared chain x_su_c_i__... reads none of its core_bits".
+  - Their plan records are byte-identical to 77f2. The D bind (round bind, rt 10c10aeb) emits a different x_su_c_i structure: per-bit x_su_c_i_N nets; the live bind has 5.
+  - Cause under diagnosis. New class C-BIND-SHARED-CHAIN-DRIFT, owner QC-INT-R3.
+  (c) dry_gen coll_n: WAIT-PLAN-VISUAL. No plan-image verdict yet for coll_n on the D form b3229a8b. An Opus plan-visual review is being launched (Fable is on the limit).
+  (d) pre_g0: G0 rc 0, PRE rc 1. The gate tail is truncated, so I am reproducing the PRE on the same rt b8d89ecb9bae (epyc8 ot-run).
+  Advisory: bound_params (tt_ctlm S_core_init_u0 undeclared), foreign_tree (sealed bind outside the tree, same as 77f2).
+  09:00: the timer will REFUSE as designed. A 09:00 apply needs (a) from KV plus fixes to (b), (c) and (d), then a new gate. 77f2 stays live. Next QC slot is 11-29 21:00 unless all four close before 08:00.
