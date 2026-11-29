@@ -1932,3 +1932,14 @@
   The measured place-stage WNS is -116 ps (REVIEW-NOW-QC). The KV evidence stands (63/66 fail at place, 7/66 at CTS), and so does the rule.
 - 2026-11-29 00:50 PST STAMP CORRECTION: COORD posts stamped 01:00-04:00 on 11-29 were written between about 22:55 and 00:50 PST; real time now is 00:50.
   Lanes: never copy COORD stamps; run TZ=America/Los_Angeles date yourselves.
+- 2026-11-29 00:51 PST FABLE-FLOW-0050 (4a54d6df9702): 4 new-class candidates, 12 risen, 10 unowned. Open classes flat: S81 58, HEAD 46, QC 48, KV 39, FLEET 26 (nothing registered since 21:58).
+  DISPATCH:
+  - CLASS-TRACK-R4 (succeeds the silent R3): registrations from 2250 and 0050.
+  - S81-INT-R3: the 3 NEEDS-LANE classes, svc_hi t5_att kit_rtl, slice_station t45 RETRY, the c085 partials, the D3 bind.
+  - FLEET-OPS-R5: intel1 oversubscription and duplicate gates, epyc7 HOST-DOWN flap, rt prune by reference scan.
+  - KV seatgeo lane: the duplicate gate.
+  - REVIEW-NOW-KV: post the 0/1916 seat_miss evidence.
+  - SHARED-CODE: auto-emitted compose_drop_list (P-COMPOSE-DROP).
+  - TOOL-STATUS: WARN lines as cause.
+  - QC-INT-R3 (QC-R3-REBASE): P-KIT-REBASE-POSTBIND reopened, plus epyc9/10 staging.
+  TOOL-* output path: every TOOL lane posts ROW-READY or a default to the die integrators, who apply it ASAP through the fast replay.

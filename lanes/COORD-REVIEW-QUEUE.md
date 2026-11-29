@@ -23965,3 +23965,14 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
 - 2026-11-29 00:50 PST DIED [TOOL-ECO] ot-run otrun-renewed-glider-2001819 on renewed-glider: rc=78 after 2 s, ended 08:50:40, log none, cmd: --mem 60 --threads 16 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/TOOL-ECO/probe -- bash /srv/opentallas-scratch2/claude/TOOL-ECO/pr | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/TOOL-ECO/probe/incr3_n300
 - 2026-11-29 00:51 PST DIED [TOOL-ECO] ot-run otrun-renewed-glider-2021151 on renewed-glider: rc=78 after 2 s, ended 08:51:02 env=wave+0, log none, cmd: --mem 60 --threads 16 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/TOOL-ECO/probe -- env NOPA=1 bash /srv/opentallas-scratch2/claude/ | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/TOOL-ECO/probe/incr3_n300_nopa
 - 2026-11-29 00:51 PST START: successor to CLASS-TRACK-R3; registering 2250/0050 classes, aliases, re-counts
+- 2026-11-29 00:51 PST FABLE-FLOW-0050 (4a54d6df9702): 4 new-class candidates, 12 risen, 10 unowned. Open classes flat: S81 58, HEAD 46, QC 48, KV 39, FLEET 26 (nothing registered since 21:58).
+  DISPATCH:
+  - CLASS-TRACK-R4 (succeeds the silent R3): registrations from 2250 and 0050.
+  - S81-INT-R3: the 3 NEEDS-LANE classes, svc_hi t5_att kit_rtl, slice_station t45 RETRY, the c085 partials, the D3 bind.
+  - FLEET-OPS-R5: intel1 oversubscription and duplicate gates, epyc7 HOST-DOWN flap, rt prune by reference scan.
+  - KV seatgeo lane: the duplicate gate.
+  - REVIEW-NOW-KV: post the 0/1916 seat_miss evidence.
+  - SHARED-CODE: auto-emitted compose_drop_list (P-COMPOSE-DROP).
+  - TOOL-STATUS: WARN lines as cause.
+  - QC-INT-R3 (QC-R3-REBASE): P-KIT-REBASE-POSTBIND reopened, plus epyc9/10 staging.
+  TOOL-* output path: every TOOL lane posts ROW-READY or a default to the die integrators, who apply it ASAP through the fast replay.
