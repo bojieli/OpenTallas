@@ -18,6 +18,9 @@ The generator (no hand seats; routing, count and seeds are cutroute_stage.route 
     RESPREAD (row exists, k stations):  need <= k -> the k stations re-seeded along the route (0 cycles);
                                         need >  k -> need stations along the route, +(need - k) cycles on B's outbound lanes
     NEWROW: row {capture 'face bus B', conn 'bus:B', launch 'cell u_<inst>.<pin>', from_um site, regs_um seeds, to_um}, +need
+  native   with --asbuilt, a NEWROW on a native-source bus (bind native_istations) takes n = max(count, old fixed_cycles - destination
+           stations - receiver soft) stations and sets fixed_cycles = n + destination + receiver soft (adv_ist_price FIXED-SPLIT):
+           the old receiver pad becomes source stations, usually 0 added cycles
   lanes    fixed_cycles += added count (fwd side: max over rows of a lane), latency.lanes refreshed (cutroute_stage form)
   every row edited carries a note naming this tool, the cell, the site, the route and the count.
 
@@ -59,6 +62,8 @@ def main(argv=None):
     ap.add_argument("--types", required=True); ap.add_argument("--out-dir", required=True); ap.add_argument("--tag", required=True)
     ap.add_argument("--hop", type=float, default=405.0); ap.add_argument("--halo", type=float, default=4.32)
     ap.add_argument("--grid", type=float, default=8.64)
+    ap.add_argument("--asbuilt", help="the bind as-built (asbuilt_*.json): native-source buses are priced as the strict bind prices "
+                    "them (fixed_cycles == source stations + destination stations + receiver soft, adv_ist_price FIXED-SPLIT)")
     a = ap.parse_args(argv)
     sys.path.insert(0, str(Path(a.rt) / "tools" / "die_plan"))
     import schema as S          # noqa: E402
@@ -69,6 +74,24 @@ def main(argv=None):
     new = copy.deepcopy(raw)
     P = S.Plan(copy.deepcopy(raw))
     cal = WP.load_calib()
+    ab = json.loads(Path(a.asbuilt).read_text()) if a.asbuilt else None
+    native = (lambda tn, B: False)
+    if ab is not None:
+        import adv_stn_conflict as SN   # noqa: E402
+
+        def native(tn, B):
+            sc = SN.native_scope(ab, tn)
+            return sc is not None and (not sc or B in sc)
+    parts_t = {r["name"]: r["type"] for r in raw["partitions"]}
+
+    def dst_soft(lid):
+        """(destination row stations, receiver soft cycles) of lane lid's last port (the bind's native fixed split)"""
+        b = P.ports[raw["lanes"][lidx[lid]]["ports"][-1]].get("dst") or {}
+        dt = raw["partition_types"].get(parts_t.get(b.get("part"))) or {}
+        d = max((len(e.get("regs_um") or []) for e in dt.get("internal_stations") or [] if e.get("conn") == "bus:" + str(b.get("bus"))), default=0)
+        s = int((((dt.get("soft_latency") or {}).get("in") or {}).get(b.get("bus"), 0)) or 0)
+        return d, s
+    fset = {}
     used = {}
     for r in raw["partitions"]:
         used.setdefault(r["type"], []).append(r["name"])
@@ -123,13 +146,20 @@ def main(argv=None):
             need = max(need, math.ceil(L / (a.hop * HOP_MARGIN)) - 1)   # 5 %: the census measures from the unsnapped median
             k = len(rows[0][1].get("regs_um") or []) if rows else 0
             n = max(need, k)
+            lanes = sorted({lid for pn in used[tn] for lid in lane_of.get((pn, B), [])})
+            nat = not rows and native(tn, B) and lanes
+            if nat:   # NEWROW on a native-source bus: the old fixed_cycles (receiver pad) becomes source stations, 0 added cycles
+                ds = {lid: dst_soft(lid) for lid in lanes}
+                n = max([n] + [int(raw["lanes"][lidx[lid]].get("fixed_cycles", 0)) - sum(ds[lid]) for lid in lanes])
             add = n - k
             seeds = WP.seed_sites(pts, n) if n else []
             form = "RESPREAD" if rows else "NEWROW"
             note = (f"KV-LANDREACH softreach_stage (C-SOFTCELL-FANOUT-REACH): {form} soft-cell leg {'+'.join(sorted(sites))} -> {B}; "
                     f"chain from {cell} best single site {st} (L1 median of its destinations), routed {L:.0f} um round the hard cores; "
                     f"count {need} = max(wire_pipe {wp_need} (budget {WP.budget_ps(cal):.0f} ps), ceil(route/{a.hop:.0f})-1), {k} station(s) before"
-                    + (f", +{add} cycle(s) on the outbound lanes of {B} (OWNER pre-approved)" if add else ", 0 cycles (re-seeded)"))
+                    + (f"; native-source bus: {n} station(s) = max(count, old fixed_cycles - destination - receiver soft), lane fixed_cycles = "
+                       f"stations + destination + receiver soft (bind native split)" if nat else
+                       f", +{add} cycle(s) on the outbound lanes of {B} (OWNER pre-approved)" if add else ", 0 cycles (re-seeded)"))
             info = dict(bus=B, form=form, cells=sorted(sites), chain_cell=cell, site=st, route_um=round(L, 1), wp_need=wp_need, need=need, before=k,
                         after=n, add=add)
             if rows:
@@ -144,9 +174,13 @@ def main(argv=None):
                            regs_um=seeds, to_um=to)
                 ops.append(dict(op="add", path=CR.ptr("partition_types", tn, "internal_stations", "-"), value=row))
                 T.setdefault("internal_stations", []).append(row)
-            lanes = sorted({lid for pn in used[tn] for lid in lane_of.get((pn, B), [])})
             info["lanes"] = lanes
-            if add:
+            if nat:
+                info["native"] = True
+                for lid in lanes:
+                    fset[lid] = max(fset.get(lid, 0), n + sum(ds[lid]))
+                    fwd[lid] = max(fwd.get(lid, 0), fset[lid] - int(raw["lanes"][lidx[lid]].get("fixed_cycles", 0)))
+            elif add:
                 if not lanes:
                     bad.append(f"{tn}.{B}: +{add} cycles but no outbound lane")
                 for lid in lanes:
@@ -155,8 +189,9 @@ def main(argv=None):
     for lid, n in sorted(fwd.items()):
         i = lidx[lid]
         f0 = int(new["lanes"][i].get("fixed_cycles", 0))
-        ops.append(dict(op="replace" if "fixed_cycles" in new["lanes"][i] else "add", path=CR.ptr("lanes", i, "fixed_cycles"), value=f0 + n))
-        new["lanes"][i]["fixed_cycles"] = f0 + n
+        v = fset.get(lid, f0 + n)
+        ops.append(dict(op="replace" if "fixed_cycles" in new["lanes"][i] else "add", path=CR.ptr("lanes", i, "fixed_cycles"), value=v))
+        new["lanes"][i]["fixed_cycles"] = v
     P1 = S.Plan(copy.deepcopy(new))
     lat = new.setdefault("latency", {}).setdefault("lanes", {})
     rep["lanes"] = {}

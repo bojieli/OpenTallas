@@ -21,16 +21,16 @@ import pytest   # noqa: E402
 
 @pytest.fixture(autouse=True)
 def _no_stub_leak(monkeypatch):
-    """main() puts the stub rt on sys.path and imports stub schema / check / wire_pipe: restore both after each test so the
+    """main() puts the stub rt on sys.path and imports stub schema / check / wire_pipe / adv_stn_conflict: restore both after each test so the
     stubs never leak into later test files (test_hard_ring_seat needs the real schema.tap_grid)"""
     monkeypatch.setattr(sys, "path", list(sys.path))
-    for m in ("schema", "check", "wire_pipe"):
+    for m in ("schema", "check", "wire_pipe", "adv_stn_conflict"):
         if m in sys.modules:
             monkeypatch.setitem(sys.modules, m, sys.modules[m])
         else:
             monkeypatch.delitem(sys.modules, m, raising=False)
     yield
-    for m in ("schema", "check", "wire_pipe"):
+    for m in ("schema", "check", "wire_pipe", "adv_stn_conflict"):
         mod = sys.modules.get(m)
         if mod is not None and "/rt/tools/die_plan/" in str(getattr(mod, "__file__", "")):
             del sys.modules[m]      # a stub imported during the test that monkeypatch did not record
@@ -125,3 +125,26 @@ def test_untouched_lane_latency_change_is_refused(tmp_path):
     rep = json.loads((out / "rep_x.json").read_text())
     assert any("untouched lanes change latency" in b for b in rep["refused"])
     assert not (out / "plan_x.json").exists()
+
+
+def test_native_newrow_turns_the_receiver_pad_into_stations(tmp_path):
+    """--asbuilt: a NEWROW on a native-source bus is priced as the strict bind prices it (fixed == source + destination + soft):
+    the old fixed_cycles pad becomes stations (row S on ACE5B3: kv3_pc_v1 o_slg_Q_N_o_ctl fixed 4, no row -> 4 stations, fixed 4)"""
+    pf, rtl, rt = _setup(tmp_path)
+    (rt / "tools" / "die_plan" / "adv_stn_conflict.py").write_text("def native_scope(ab, tn):\n    return ab.get(tn)\n")
+    sys.modules.pop("adv_stn_conflict", None)
+    plan = json.loads(pf.read_text())
+    plan["lanes"][1]["fixed_cycles"] = 9
+    pf.write_text(json.dumps(plan))
+    ab = tmp_path / "ab.json"; ab.write_text(json.dumps({"t": ["o_g"]}))
+    out = tmp_path / "o"
+    assert SR.main([str(pf), "--rt", str(rt), "--bound-dir", str(rtl), "--types", "^t$", "--out-dir", str(out), "--tag", "x",
+                    "--asbuilt", str(ab)]) == 0
+    rep = json.loads((out / "rep_x.json").read_text())
+    rows = {r["bus"]: r for r in rep["types"]["t"]["rows"]}
+    assert rows["o_g"].get("native") and rows["o_g"]["after"] == 9 and not rows["o_f"].get("native")
+    new = json.loads((out / "plan_x.json").read_text())
+    st = {r["conn"]: r for r in new["partition_types"]["t"]["internal_stations"]}
+    lanes = {l["id"]: l for l in new["lanes"]}
+    assert len(st["bus:o_g"]["regs_um"]) == 9 and lanes["L2"]["fixed_cycles"] == 9      # 0 added cycles, FIXED-SPLIT holds
+    assert lanes["L1"]["fixed_cycles"] == 2 + rows["o_f"]["add"]                          # non-native RESPREAD unchanged rule
