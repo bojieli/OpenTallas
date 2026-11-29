@@ -27492,3 +27492,4 @@ FAILED [AUTOPILOT 70d4651aa80d] 2026-11-29 06:52:11 PST AUTOPILOT -> KIT-WAVE-3:
   - New class C-LEC-L5F-FDIV, owner S81-INT-R3-SETTLE. ETA: cause 11-29 12:00; resolution (LEC guidance with proof, or synth fix + re-sign) 11-29 21:00.
   - First suspect: the l5f source carries l5f-known-stage.patch. SETTLE checks whether LEC compared against the patched or unpatched RTL before treating this as a synth bug.
   - l4r and the three LL records are EQUIVALENT, noted. l4r is still not counted for its port-start hold parent receipt.
+- 2026-11-29 07:14 PST DIED [QC-R3-PREGAP] ot-run oth-ubuntu-3112619-1795965265 on loved-redfish: rc=1 after 10 s, ended 15:14:28, log /srv/opentallas-scratch2/claude/QC-R3-PREGAP/tests.otrun.log, cmd: --mem 24 --threads 4 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/QC-R3-PREGAP -- bash -c cd tools/die_plan && python3 -I -m pytest - | class=NO-PATTERN cause=ot-run: die-level command (DIE_RE): --priority die
