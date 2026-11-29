@@ -33,8 +33,13 @@ MODEL
     judges the plan's stations.
   * face(bit): the bus window_um spread uniformly over width + 1 pins (epoch), lsb_low ascending, on the outline edge (error < 1 um).
   * hops: 'pin' (endpoint <-> its station), 'inner' (station -> station), 'face' (station <-> face pin).  A relay between the chain and the
-    pin (u_d1_*, u_y_xd_*, u_d3_*: bit map `relay` = flops in series) splits that leg: relay_credit=True (DEFAULT; reproduces the independent
-    reviewer's bit-true c085 numbers to the um) divides it by relay + 1; `pin_direct_um` always reports the direct leg.
+    pin (u_d1_*, u_y_xd_*, u_d3_*: bit map `relay` = r flops in series) splits that leg (relay_credit=True, default).  Relay seat weights
+    (relay_mid.tcl HALF, plan budgets.relay_mid_half_types[type or base name] = {src: "RE=W;..", sink: "RE=W;.."}, RE on the core instance name, W
+    default 0.5, smallest match wins, no match 1.0; dsdv_slice_c1x_C: xr source 0.1, xr sink 0.5): the core-adjacent hop of the chain is W x a
+    full hop, so the full hop is L / (r + W) (source: first hop W, sink: last hop W) -- pass budgets= (the CLI reads them from the plan,
+    --budgets FILE for a scoped file).  Without budgets (or relay_half=False / --no-relay-half) W = 1: the equal split L / (r + 1) that
+    reproduces the independent reviewer's older bit-true c085 numbers.  `pin_direct_um` is the direct leg; row["by_port"] lists, per core port,
+    the worst direct leg, the leg after the relay split, its relay depth and divisor.
   * FEED-THROUGH SLOTS (include_ft=True / --ft): per bit in-face pin -> st0 (regs_um[0], or the bit's own bit_sites_um) -> ... -> out-face pin,
     and the landing RING -> st0 hop of every slot with a landing band as the band's NEAREST / FARTHEST point to st0 (the ring flop site is chosen
     by landing_placement at place time, it is not in the plan: only these bounds exist; `ring_to_st0_far_um` is the conservative leg).
@@ -60,13 +65,17 @@ API (stdlib only, import-safe; coordinates are the TYPE frame of the plan: y up,
         "pad": {"W", "D"} | None, "ist_stages": n}; an entry has a 4th element (plan core inst) only when it is not the default core
   bit_map_for_type(type_dict, rtl_dir_or_file, pins, prefixes=("leafdn", "leafup")) -> bit map of the type's lanes (+ per-core bit owners)
   legs(type_dict, bit_map, pins, limit=405.0, lanes=None, relay_credit=True, in_model="plan", xr_origin=None, xr_orient=None, overrides=None,
-       detail=False, endpoint_cores=None, soft_endpoint=None, include_ft=False, core_poses=None) -> {"type", "limit_um", "xr", "rows": {conn: row},
-        "summary", "skipped"}; pins = XrPins (the u_xr table) or {core inst: XrPins}
+       detail=False, endpoint_cores=None, soft_endpoint=None, include_ft=False, core_poses=None, budgets=None, relay_half=True, plan_type=None)
+       -> {"type", "limit_um", "relay_model", "in_model", "xr", "rows": {conn: row}, "summary", "skipped"}; pins = XrPins (the u_xr table) or
+        {core inst: XrPins}; in_model = "plan" (the plan's stations) | "bound" (what the kit seats: IN lanes with a bound lane pad = D point
+        registers, the pessimistic check); budgets = the plan's top-level budgets (relay seat weights)
         row = {worst_um, worst_bit, worst_hop, worst_by_kind{pin,inner,face}, hops[{name, worst_um, worst_bit}], n_over, over[{bit, leg_um, hop}],
         stations (kit order), reversed, map_source, mode, endpoint counts, warnings, ...}; detail=True adds "leg_um" per bit.
   LegModel(type_dict, bit_map, pins, ...)       precomputed model; .row(conn, ...) per-bit result, .worst_leg_um(conn, ...) exact fast path
   worst_leg_um(type_dict, conn_name, regs_um=None, xr_origin=None, xr_orient=None, *, bit_map=None, xr_pins=None, which="all", detail=False,
-               from_um=None, to_um=None, kit_order_given=False, frame_flip=False, entries=None, core_poses=None) -> um
+               from_um=None, to_um=None, kit_order_given=False, frame_flip=False, entries=None, core_poses=None, in_model=None) -> um
+        in_model = None (the model's, default "plan") | "plan" | "bound" per call: the pessimistic bound-pad check of a candidate row is
+        worst_leg_um(t, conn, regs, ..., in_model="bound"); LegModel(..., in_model=..., budgets=..., relay_half=...) sets the defaults.
         Generator adapter (unchanged API): exact worst bit leg of row `conn_name` ("bus:leafdn_o0" or "leafdn_o0") for candidate station sites
         regs_um and the xr origin / orient (defaults: the type's own; core_poses={core inst: (origin, orient)} moves other cores).
         which = "all" | "pin" | "inner" | "face".  configure(bit_map, pins) once; the model of a type dict object is cached; one call costs
@@ -237,6 +246,38 @@ def rect_dist(p, r):
 
 def flat_name(s):
     return re.sub(r"[^A-Za-z0-9_]+", "_", s).strip("_")
+
+
+def parse_half_list(spec):
+    """relay_mid.tcl rm_half_list: `RE[=W];RE[=W]..` -> [(compiled RE, W)], W default 0.5, W in (0, 1]"""
+    out = []
+    for e in filter(None, (spec or "").split(";")):
+        m = re.match(r"^(.*)=([0-9.]+)$", e)
+        rx, w = (m.group(1), float(m.group(2))) if m else (e, 0.5)
+        if not 0 < w <= 1:
+            raise ValueError("relay_mid_half weight must be in (0, 1]: %r" % (e,))
+        out.append((re.compile(rx), w))
+    return out
+
+
+def half_config(budgets, type_name):
+    """gen_phys._relay_mid_half without env: plan budgets.relay_mid_half, overridden by relay_mid_half_types[type or unsplit base name]
+    -> {"src": [(RE, W)], "sink": [(RE, W)], "from": where it came from}"""
+    b = budgets or {}
+    v, where = b.get("relay_mid_half") or {}, "budgets.relay_mid_half"
+    per = b.get("relay_mid_half_types") or {}
+    if type_name:
+        for k in (type_name, type_name.split("__")[0]):
+            if k in per:
+                v, where = per[k], "budgets.relay_mid_half_types[%s]" % k
+                break
+    return {"src": parse_half_list(v.get("src")), "sink": parse_half_list(v.get("sink")), "from": where if v else None,
+            "spec": {"src": v.get("src"), "sink": v.get("sink")}}
+
+
+def half_w(lst, name):
+    """relay_mid.tcl rm_half_w: the smallest weight of a matching regex, 1.0 when none matches"""
+    return min([w for rx, w in lst if rx.search(name)] + [1.0])
 
 
 def core_table(t):
@@ -740,6 +781,11 @@ def bit_map_for_type(type_dict, rtl, pins, prefixes=LANE_PREFIXES):
 
 
 # ------------------------------------------------------------------------------------------------ the model
+def _check_in_model(tn, v):
+    if v not in (None, "plan", "bound"):
+        raise LeafLegError(tn, None, "in_model must be 'plan' or 'bound', not %r" % (v,))
+
+
 def _norm_pins(tn, t, pins):
     """{core inst: XrPins}: a single XrPins is the u_xr table"""
     if pins is None:
@@ -756,9 +802,11 @@ class LegModel:
     """per-type model: bit map + pins + bus geometry precomputed once; .row() = per-bit result, .worst_leg_um() = exact worst"""
 
     def __init__(self, type_dict, bit_map, xr_pins, limit=LIMIT_UM, lanes=None, relay_credit=True, in_model="plan", endpoint_cores=None,
-                 soft_endpoint=None, include_ft=False, type_name=None):
+                 soft_endpoint=None, include_ft=False, type_name=None, budgets=None, relay_half=True, plan_type=None):
         t = self.t = type_dict
         self.tn = type_name or t.get("module")
+        self.plan_type = plan_type or type_name or re.sub(r"^s81p_", "", t.get("module") or "")
+        _check_in_model(self.tn, in_model)
         try:
             self.W, self.H = map(float, t["outline_um"])
         except (KeyError, TypeError, ValueError):
@@ -778,6 +826,13 @@ class LegModel:
             raise LeafLegError(self.tn, None, "soft_endpoint must be 'plan' or 'none', not %r" % (soft_endpoint,))
         self.soft_mode = soft_endpoint
         self.limit, self.relay_credit, self.in_model = float(limit), bool(relay_credit), in_model
+        # relay seat weights (relay_mid.tcl HALF): with plan budgets the core-adjacent hop of a relay chain is f x a full hop, f from
+        # relay_mid_half_types (xr source 0.1, sink 0.5); the full hop of r relays is L / (r + f).  Without budgets / relay_half=False: f = 1.
+        self.half = half_config(budgets, self.plan_type) if (budgets and relay_half and relay_credit) else {"src": [], "sink": [], "from": None, "spec": {}}
+        self._rtl_name = {pc: rtl for rtl, pc in ((bit_map or {}).get("cores") or {}).items()}
+        self.relay_model = ("direct (no relay credit)" if not relay_credit else
+                            ("half weights src %s sink %s (%s)" % (self.half["spec"].get("src"), self.half["spec"].get("sink"), self.half["from"]) if self.half["from"]
+                             else "equal split 1/(relay+1)"))
         self.hard = [h["inst"] for h in t.get("hard_cores", []) if h.get("inst")]
         self.lanes, self.skipped, self.ft = {}, {}, {}
         buses = {b["name"]: b for b in t.get("buses", [])}
@@ -807,7 +862,7 @@ class LegModel:
                     if e[0] in CONTROL_PORTS:
                         is_ctl = True
                     elif core in self.endpoint and self.core_pins[core].get(e[0], e[1]) is not None:
-                        one.append((core, e[0], int(e[1]), int(e[2])))
+                        one.append((core, e[0], int(e[1]), int(e[2]), self._div(core, b["dir"], int(e[2])), e[0] if core == self.dcore else "%s:%s" % (core, e[0])))
                 bitpins.append(one)
                 ctl.append(is_ctl)
             kinds = lm.get("kinds") or ["none"] * width
@@ -828,6 +883,13 @@ class LegModel:
             raise LeafLegError(self.tn, None, "no lane could be resolved: " + "; ".join("%s: %s" % kv for kv in sorted(self.skipped.items())))
         self._off, self._ext, self._fext, self._sg = {}, {}, {}, {}
 
+    def _div(self, core, direction, relay):
+        """the pin leg's divisor: full hop = L / (relay + f), f the core-adjacent hop weight (relay_mid HALF); 1.0 = no relay / no credit"""
+        if not self.relay_credit or relay <= 0:
+            return 1.0
+        name = self._rtl_name.get(core) or flat_name(core)
+        return relay + half_w(self.half["src" if direction == "out" else "sink"], name)
+
     # -- cached per-orient pin offsets / group extremes
     def _offsets(self, bus, core, orient):
         key = (bus, core, orient)
@@ -837,10 +899,10 @@ class LegModel:
             rows = []
             for pl in self.lanes[bus]["bitpins"]:
                 one = []
-                for c, port, idx, relay in pl:
+                for c, port, idx, relay, dv, pk in pl:
                     if c == core:
                         dx, dy = orient_point(pins.get(port, idx), orient, w, h)
-                        one.append((dx, dy, relay))
+                        one.append((dx, dy, relay, dv, pk))
                 rows.append(one)
             self._off[key] = rows
         return self._off[key]
@@ -851,8 +913,8 @@ class LegModel:
             acc = {}
             for b, one in enumerate(self._offsets(bus, core, orient)):
                 g = b // GROUP if ordered else 0
-                for dx, dy, relay in one:
-                    k = (g, relay + 1 if self.relay_credit else 1)
+                for dx, dy, relay, dv, pk in one:
+                    k = (g, dv)
                     s, d = dx + dy, dx - dy
                     e = acc.get(k)
                     acc[k] = [s, s, d, d] if e is None else [min(e[0], s), max(e[1], s), min(e[2], d), max(e[3], d)]
@@ -1019,27 +1081,28 @@ class LegModel:
         legs_bit, over = [], []
         n_hard = n_soft = n_none = 0
         direct = 0.0
+        by_port = {}
         offs = [(poses[c][0], self._offsets(ln["bus"], c, poses[c][1])) for c in ln["cores_used"] if c in poses]
-        div = (lambda r: r + 1) if self.relay_credit else (lambda r: 1)
         for b in range(W):
             pts = [self._site(geo, j, b) for j in range(n)]
             c = ln["fc"][b]
             fpt = (c, edge) if xaxis else (edge, c)
-            pins = [(o[0] + dx, o[1] + dy, r) for o, ol in offs for dx, dy, r in ol[b]]
+            pins = [(o[0] + dx, o[1] + dy, dv, r, pk) for o, ol in offs for dx, dy, r, dv, pk in ol[b]]
             if pins:
                 n_hard += 1
             else:
                 ce = geo["ce_bits"][b] if geo["ce_bits"] is not None else geo["ce"]
                 if ln["soft_ok"][b] and ce is not None:
-                    pins = [(ce[0], ce[1], 0)]
+                    pins = [(ce[0], ce[1], 1.0, 0, "(soft)")]
                     n_soft += 1
                 else:
                     n_none += 1
             vals = []
             if n == 0:
-                for px, py, r in pins:
+                for px, py, dv, r, pk in pins:
                     direct = max(direct, md((px, py), fpt))
-                    vals.append((0, md((px, py), fpt) / div(r)))
+                    vals.append((0, md((px, py), fpt) / dv))
+                    self._by_port(by_port, pk, md((px, py), fpt), dv, r, b)
             else:
                 for j in range(n - 1):
                     vals.append((1 + j, md(pts[j], pts[j + 1])))
@@ -1048,9 +1111,10 @@ class LegModel:
                     vals.append((len(names) - 1, md(pts[-1], fpt)))
                 else:
                     vals.append((0, md(fpt, pts[0])))
-                for px, py, r in pins:
+                for px, py, dv, r, pk in pins:
                     direct = max(direct, md((px, py), end))
-                    vals.append((hi_, md((px, py), end) / div(r)))
+                    vals.append((hi_, md((px, py), end) / dv))
+                    self._by_port(by_port, pk, md((px, py), end), dv, r, b)
             mx, mh = 0.0, 0
             for hi_, v in vals:
                 if v > hop_w[hi_][0]:
@@ -1063,7 +1127,18 @@ class LegModel:
             legs_bit.append(mx)
             if mx > self.limit:
                 over.append({"bit": b, "leg_um": round(mx, 3), "hop": names[mh]})
-        return dict(names=names, hop_w=hop_w, by_kind=by_kind, legs=legs_bit, over=over, direct=direct, n_hard=n_hard, n_soft=n_soft, n_none=n_none)
+        return dict(names=names, hop_w=hop_w, by_kind=by_kind, legs=legs_bit, over=over, direct=direct, n_hard=n_hard, n_soft=n_soft, n_none=n_none,
+                    by_port=by_port)
+
+    @staticmethod
+    def _by_port(acc, key, direct, dv, relay, bit):
+        """per (core) port: the worst direct pin <-> station leg and the leg after the relay split, with the bit of the worst direct leg"""
+        e = acc.get(key)
+        if e is None:
+            e = acc[key] = {"direct_um": 0.0, "leg_um": 0.0, "bit": -1, "relay": relay, "divisor": dv}
+        if direct > e["direct_um"]:
+            e.update(direct_um=direct, bit=bit, relay=relay, divisor=dv)
+        e["leg_um"] = max(e["leg_um"], direct / dv)
 
     # -- per-bit exact result
     def row(self, conn, regs_um=None, xr_origin=None, xr_orient=None, from_um=None, to_um=None, kit_order_given=False, frame_flip=False,
@@ -1071,6 +1146,7 @@ class LegModel:
         if conn.startswith("ft:"):
             return self._ft_row(conn[3:], regs_um, detail, core_poses)
         bus = conn[4:] if conn.startswith("bus:") else conn
+        _check_in_model(self.tn, in_model)
         ln = self._lane(bus)
         poses = self._poses(xr_origin, xr_orient, frame_flip, core_poses)
         regs_um = self._unflip(regs_um, frame_flip, poses)
@@ -1088,7 +1164,9 @@ class LegModel:
             "worst_by_kind": {k: {"um": round(v[0], 3), "bit": v[1]} for k, v in r["by_kind"].items()},
             "hops": [{"name": nm, "worst_um": round(w[0], 3), "worst_bit": w[1]} for nm, w in zip(r["names"], hw)],
             "limit_um": self.limit, "n_over": len(r["over"]), "over": r["over"], "warnings": list(geo["warnings"]),
-            "relay_credit": self.relay_credit, "pin_direct_um": round(r["direct"], 3)}
+            "relay_credit": self.relay_credit, "relay_model": self.relay_model, "pin_direct_um": round(r["direct"], 3),
+            "by_port": {k: {"direct_um": round(v["direct_um"], 3), "leg_um": round(v["leg_um"], 3), "bit": v["bit"], "relay": v["relay"],
+                            "divisor": round(v["divisor"], 4)} for k, v in sorted(r["by_port"].items())}}
         if ln["pad"] and ln["dir"] == "in":
             res["lane_pad"] = ln["pad"]
             if (in_model or self.in_model) == "plan" and ln["pad"]["D"] < geo["n"]:
@@ -1131,6 +1209,7 @@ class LegModel:
             v = r["worst_um"] if which == "all" else r["worst_by_kind"].get(which, {"um": 0.0})["um"]
             return dict(r["worst_by_kind"], worst_um=v) if detail else v
         bus = conn[4:] if conn.startswith("bus:") else conn
+        _check_in_model(self.tn, in_model)
         ln = self._lane(bus)
         poses = self._poses(xr_origin, xr_orient, frame_flip, core_poses)
         regs_um = self._unflip(regs_um, frame_flip, poses)
@@ -1246,10 +1325,12 @@ class LegModel:
 
 
 def legs(type_dict, bit_map, xr_pins, limit=LIMIT_UM, lanes=None, relay_credit=True, in_model="plan", xr_origin=None, xr_orient=None,
-         overrides=None, detail=False, type_name=None, endpoint_cores=None, soft_endpoint=None, include_ft=False, core_poses=None):
+         overrides=None, detail=False, type_name=None, endpoint_cores=None, soft_endpoint=None, include_ft=False, core_poses=None,
+         budgets=None, relay_half=True, plan_type=None):
     """every selected lane row (and ft slot) of the type, per bit; overrides = {conn: {"regs_um": ..., "from_um": ..., "to_um": ...}} candidate rows"""
     m = LegModel(type_dict, bit_map, xr_pins, limit=limit, lanes=lanes, relay_credit=relay_credit, in_model=in_model,
-                 endpoint_cores=endpoint_cores, soft_endpoint=soft_endpoint, include_ft=include_ft, type_name=type_name)
+                 endpoint_cores=endpoint_cores, soft_endpoint=soft_endpoint, include_ft=include_ft, type_name=type_name,
+                 budgets=budgets, relay_half=relay_half, plan_type=plan_type)
     poses = m._poses(xr_origin, xr_orient, False, core_poses)
     rows = {}
     for conn in ["bus:" + b for b in m.lanes] + ["ft:" + n for n in m.ft]:
@@ -1257,7 +1338,7 @@ def legs(type_dict, bit_map, xr_pins, limit=LIMIT_UM, lanes=None, relay_credit=T
         rows[conn] = m.row(conn, xr_origin=xr_origin, xr_orient=xr_orient, detail=detail, core_poses=core_poses, **ov)
     worst = max(rows.values(), key=lambda r: r["worst_um"], default=None)
     xr = poses.get(m.dcore) if m.dcore else None
-    return {"type": type_name or type_dict.get("module"), "limit_um": float(limit),
+    return {"type": type_name or type_dict.get("module"), "limit_um": float(limit), "relay_model": m.relay_model, "in_model": m.in_model,
             "xr": {"origin_um": list(xr[0]), "orient": xr[1]} if xr else None, "rows": rows, "skipped": dict(m.skipped),
             "summary": {"rows": len(rows), "n_over_total": sum(r["n_over"] for r in rows.values()),
                         "worst_um": worst["worst_um"] if worst else 0.0, "worst_row": worst["conn"] if worst else None,
@@ -1296,17 +1377,23 @@ def worst_leg_um(type_dict, conn_name, regs_um=None, xr_origin=None, xr_orient=N
 
 
 # ------------------------------------------------------------------------------------------------ CLI
-def load_type(plan_path, type_name):
+def load_plan_type(plan_path, type_name):
+    """(type dict, plan top-level budgets or {}) of a plan json (partition_types), a scope json (types) or {type: dict}"""
     try:
         d = json.load(open(plan_path))
     except (OSError, ValueError) as e:
         raise LeafLegError(type_name, None, "cannot read plan %s: %s" % (plan_path, e))
+    bud = d.get("budgets") if isinstance(d.get("budgets"), dict) else {}
     for key in ("partition_types", "types"):
         if isinstance(d.get(key), dict) and type_name in d[key]:
-            return d[key][type_name]
+            return d[key][type_name], bud
     if type_name in d and isinstance(d[type_name], dict):
-        return d[type_name]
+        return d[type_name], bud
     raise LeafLegError(type_name, None, "type not found in %s" % plan_path)
+
+
+def load_type(plan_path, type_name):
+    return load_plan_type(plan_path, type_name)[0]
 
 
 def resolve_core_pins(type_dict, plan_path, pins=None, pins_root=None, only=None):
@@ -1354,10 +1441,13 @@ def resolve_pins(type_dict, plan_path, pins=None, pins_root=None):
 
 def format_report(res):
     xr = res["xr"]
-    lines = ["type %s  %slimit %.0f um" % (res["type"], ("xr %s %s  " % (xr["origin_um"], xr["orient"])) if xr else "", res["limit_um"])]
+    lines = ["type %s  %slimit %.0f um  in_model %s  relay model: %s" % (res["type"], ("xr %s %s  " % (xr["origin_um"], xr["orient"])) if xr else "", res["limit_um"],
+                                                                      res.get("in_model", "plan"), res.get("relay_model", "?"))]
     for conn, r in res["rows"].items():
         k = r["worst_by_kind"]
         extra = ("  ring->st0 %.0f..%.0f" % (r["ring_to_st0_near_um"], r["ring_to_st0_far_um"])) if r.get("ring_to_st0_far_um") is not None else ""
+        rel = ["%s %.1f->%.1f (/%.2f)" % (pk, v["direct_um"], v["leg_um"], v["divisor"]) for pk, v in sorted(r.get("by_port", {}).items()) if v["divisor"] != 1.0]
+        extra += ("  relayed pin legs: " + ", ".join(rel)) if rel else ""
         lines.append("%-16s %-3s %s W%-4d n=%d%s %-19s worst %6.1f um (bit %d, %s)  pin %6.1f (direct %6.1f) inner %6.1f face %6.1f  over%.0f: %d bits  map=%s%s%s" % (
             conn, r["dir"], r["face"], r["width"], r["n_stations"], " REV" if r["reversed"] else "    ", r["mode"], r["worst_um"], r["worst_bit"],
             r["worst_hop"], k["pin"]["um"], r["pin_direct_um"], k["inner"]["um"], k["face"]["um"], res["limit_um"], r["n_over"], r["map_source"], extra,
@@ -1389,12 +1479,19 @@ def main(argv):
     c.add_argument("--ft", action="store_true", help="also the feed-through slots (in pin -> st0 -> ... -> out pin, ring -> st0 bounds)")
     c.add_argument("--no-relay-credit", action="store_true", help="direct pin <-> station legs (default: a relay on the pin leg splits it)")
     c.add_argument("--in-model", choices=("plan", "bound"), default="plan")
+    c.add_argument("--budgets", help="json with the plan's budgets (relay_mid_half_types) when PLAN is a scoped file without them")
+    c.add_argument("--no-relay-half", action="store_true", help="split a relayed pin leg equally 1/(relay+1) instead of the plan's relay_mid_half weights")
     c.add_argument("--soft-endpoint", choices=("plan", "none"), default=None, help="default: plan for types without u_xr, none otherwise")
     c.add_argument("--detail", action="store_true", help="per-bit legs in the json")
     c.add_argument("--strict", action="store_true", help="exit 1 when any bit is over the limit")
     a = ap.parse_args(argv)
     try:
-        t = load_type(a.plan, a.type)
+        t, budgets = load_plan_type(a.plan, a.type)
+        if a.budgets:
+            try:
+                budgets = json.load(open(a.budgets))
+            except (OSError, ValueError) as e:
+                raise LeafLegError(a.type, None, "cannot read --budgets %s: %s" % (a.budgets, e))
         prefixes = tuple(x for x in a.lanes.split(",") if x)
         dc = default_core_of(t)
         pins = resolve_core_pins(t, a.plan, a.pins, a.pins_root, only=None if dc is None else {dc})
@@ -1405,7 +1502,7 @@ def main(argv):
         if not bm["lanes"] and not a.ft:
             raise LeafLegError(a.type, None, "no lane resolved: pass --rtl DIR (bound RTL) -- fallback maps exist for dsdv u_xr types only")
         res = legs(t, bm, pins, limit=a.limit, lanes=lanes, relay_credit=not a.no_relay_credit, in_model=a.in_model, detail=a.detail,
-                   type_name=a.type, soft_endpoint=a.soft_endpoint, include_ft=a.ft)
+                   type_name=a.type, soft_endpoint=a.soft_endpoint, include_ft=a.ft, budgets=budgets, relay_half=not a.no_relay_half)
     except LeafLegError as e:
         sys.stderr.write("leaf_leg_exact: %s%s\n" % ("NO-LEAF-LANES " if isinstance(e, NoLeafLanes) else "ERROR ", e))
         return e.exit_code

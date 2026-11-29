@@ -656,6 +656,147 @@ def test_c085_dsdv_numbers_unchanged_by_the_generalisation():
     assert allc["worst_um"] >= 586.4 and len(every) > 1
 
 
+# ------------------------------------------------------------------------------------------------ relay seat weights (relay_mid HALF) and in_model
+HALF_BUDGETS = {"relay_mid_half_types": {"dsdv_slice_c1x_C": {"src": "_u_xr$=0.1;_u_eg_u_(gg|nh|nk)$=0.5", "sink": "_u_xr$=0.5"}}}
+
+
+def test_half_weight_config_parsing_and_precedence():
+    lst = L.parse_half_list("_u_xr$=0.1;_u_eg_u_(gg|nh|nk)$=0.5;_u_q$")
+    assert [w for _, w in lst] == [0.1, 0.5, 0.5]                                                  # a missing =W defaults to 0.5 (rm_half_list)
+    assert L.half_w(lst, "u_u_s_2S_u_lp_u_xr") == 0.1 and L.half_w(lst, "u_x_u_eg_u_nh") == 0.5 and L.half_w(lst, "u_u_cap") == 1.0
+    assert L.half_w(L.parse_half_list("_u_xr$=0.5;_u_xr$=0.1"), "a_u_xr") == 0.1                       # the smallest matching weight wins
+    for bad in ("_u_xr$=0", "_u_xr$=1.5"):
+        try:
+            L.parse_half_list(bad)
+            raise AssertionError("accepted " + bad)
+        except ValueError:
+            pass
+    cfg = L.half_config(HALF_BUDGETS, "dsdv_slice_c1x_C__t3")                                         # type or unsplit base name
+    assert cfg["from"] == "budgets.relay_mid_half_types[dsdv_slice_c1x_C]" and [w for _, w in cfg["src"]] == [0.1, 0.5] and [w for _, w in cfg["sink"]] == [0.5]
+    assert L.half_config(HALF_BUDGETS, "dsdv_slice_iq_C__t1")["from"] is None                         # no entry: weights 1.0 (equal split)
+    wide = {"relay_mid_half": {"src": "_u_zz$"}, "relay_mid_half_types": {"t": {"sink": "_u_k$=0.2"}}}
+    assert L.half_config(wide, "x")["spec"] == {"src": "_u_zz$", "sink": None} and L.half_config(wide, "t")["spec"] == {"src": None, "sink": "_u_k$=0.2"}
+
+
+def test_relay_half_weights_hand_values_synthetic():
+    t, pins, bm = synth_type(), synth_pins(), synth_bit_map()
+    half = L.legs(t, bm, pins, budgets=HALF_BUDGETS, plan_type="dsdv_slice_c1x_C__t3")["rows"]
+    eq = L.legs(t, bm, pins)["rows"]
+    # OUT lane: rb_d[1] (451, 100) is a SOURCE pin behind one D1 relay: direct 241 to (410, 300); full hop = 241 / (1 + 0.1), the pin hop 0.1 x that
+    bp = half["bus:leafdn_o0"]["by_port"]["rb_d"]
+    assert abs(bp["direct_um"] - 241.0) < TOL and abs(bp["leg_um"] - 241.0 / 1.1) < TOL and bp["relay"] == 1 and abs(bp["divisor"] - 1.1) < 1e-3
+    assert abs(eq["bus:leafdn_o0"]["by_port"]["rb_d"]["leg_um"] - 120.5) < TOL                         # without budgets: the equal split
+    assert abs(half["bus:leafdn_o0"]["by_port"]["sw_d"]["leg_um"] - 200.0) < TOL                       # no relay: the direct leg
+    # IN lane: e_d[0] (400, 140) is a SINK pin behind the u_d1 relay: direct 270 from (410, 400); full hop = 270 / (1 + 0.5), the pin hop half of it
+    bp = half["bus:leafup_i0"]["by_port"]["e_d"]
+    assert abs(bp["direct_um"] - 270.0) < TOL and abs(bp["leg_um"] - 180.0) < TOL and abs(bp["divisor"] - 1.5) < 1e-3
+    assert abs(bp["direct_um"] / bp["divisor"] * 0.5 - 90.0) < TOL                                       # the half hop next to the pin
+    assert abs(half["bus:leafup_i0"]["by_port"]["lo_d"]["leg_um"] - (410 + 1800 / 29.0 - 407.0 + 300.0)) < TOL
+    # switches: relay_half=False / budgets of another type / relay_credit=False
+    for kw, want in (({"budgets": HALF_BUDGETS, "plan_type": "dsdv_slice_c1x_C__t3", "relay_half": False}, 120.5), ({"budgets": HALF_BUDGETS, "plan_type": "other"}, 120.5),
+                     ({"budgets": HALF_BUDGETS, "plan_type": "dsdv_slice_c1x_C__t3", "relay_credit": False}, 241.0)):
+        assert abs(L.legs(t, bm, pins, **kw)["rows"]["bus:leafdn_o0"]["by_port"]["rb_d"]["leg_um"] - want) < TOL, kw
+    res = L.legs(t, bm, pins, budgets=HALF_BUDGETS, plan_type="dsdv_slice_c1x_C__t3")
+    assert res["relay_model"].startswith("half weights src") and L.legs(t, bm, pins)["relay_model"] == "equal split 1/(relay+1)"
+    assert "relayed pin legs: rb_d" in L.format_report(res)
+
+
+def test_relay_half_fast_path_equals_row_and_cli_reads_plan_budgets():
+    t, pins, bm = synth_type(), synth_pins(), synth_bit_map()
+    m = L.LegModel(t, bm, pins, budgets=HALF_BUDGETS, plan_type="dsdv_slice_c1x_C__t3")
+    rnd = random.Random(21)
+    for _ in range(80):
+        conn = rnd.choice(["bus:leafdn_o0", "bus:leafup_i0"])
+        regs = [[rnd.uniform(5, 995), rnd.uniform(5, 795)] for _ in range(rnd.choice([1, 2, 3]))]
+        org, ori = [rnd.uniform(300, 600), rnd.uniform(50, 300)], rnd.choice(["R0", "MX", "MY", "R180"])
+        row = m.row(conn, regs, org, ori)
+        assert abs(m.worst_leg_um(conn, regs, org, ori) - row["worst_um"]) < 2e-3
+        assert abs(m.worst_leg_um(conn, regs, org, ori, which="pin") - row["worst_by_kind"]["pin"]["um"]) < 2e-3
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        (tmp / "plan.json").write_text(json.dumps({"budgets": HALF_BUDGETS, "partition_types": {"dsdv_slice_c1x_C__t3": dict(t, module="s81p_syn")}}))
+        (tmp / "pins.json").write_text(json.dumps({"module": "xrsyn", "pins": synth_pins_raw()}))
+        (tmp / "rtl").mkdir()
+        (tmp / "rtl" / "s81p_syn.sv").write_text(synth_rtl())
+        base = ["check", str(tmp / "plan.json"), "--type", "dsdv_slice_c1x_C__t3", "--rtl", str(tmp), "--pins", str(tmp / "pins.json")]
+        assert L.main(base + ["--json", str(tmp / "a.json")]) == 0
+        assert L.main(base + ["--json", str(tmp / "b.json"), "--no-relay-half"]) == 0
+        a, b = json.loads((tmp / "a.json").read_text()), json.loads((tmp / "b.json").read_text())
+        assert a["relay_model"].startswith("half weights") and b["relay_model"] == "equal split 1/(relay+1)"
+        assert abs(a["rows"]["bus:leafdn_o0"]["by_port"]["rb_d"]["leg_um"] - 241.0 / 1.1) < TOL and abs(b["rows"]["bus:leafdn_o0"]["by_port"]["rb_d"]["leg_um"] - 120.5) < TOL
+
+
+def test_in_model_keyword_on_model_and_adapter():
+    t, pins, bm = synth_type(), synth_pins(), synth_bit_map()
+    conn, regs = "bus:leafup_i0", [[500.0, 700.0], [500.0, 400.0]]
+    plan = L.LegModel(t, bm, pins).worst_leg_um(conn, regs)
+    bound = L.LegModel(t, bm, pins).worst_leg_um(conn, regs, in_model="bound")                         # per call
+    default_bound = L.LegModel(t, bm, pins, in_model="bound").worst_leg_um(conn, regs)                 # model default
+    assert abs(bound - default_bound) < 1e-9 and abs(plan - 365.069) < TOL and abs(bound - 449.668) < TOL    # pad D=1 of 2: one point register at (500, 400), face leg 400 + x
+    row = L.legs(t, bm, pins, in_model="bound", lanes=["leafup_i0"])["rows"][conn]
+    assert abs(row["worst_um"] - bound) < TOL and row["mode"] == "point" and row["n_stations"] == 1
+    assert abs(L.legs(t, bm, pins, lanes=["leafup_i0"])["rows"][conn]["worst_um"] - plan) < TOL
+    L.configure(bm, pins)                                                                              # the generator adapter
+    try:
+        assert abs(L.worst_leg_um(t, conn, regs) - plan) < 2e-3
+        assert abs(L.worst_leg_um(t, conn, regs, in_model="bound") - bound) < 2e-3
+        assert abs(L.worst_leg_um(t, conn, regs, in_model="plan") - plan) < 2e-3
+        assert L.model_for(t, in_model="bound").in_model == "bound"                                    # model_for forwards it too
+        L.configure(bm, pins, in_model="bound")
+        assert abs(L.worst_leg_um(t, conn, regs) - bound) < 2e-3
+    finally:
+        L.configure()
+    for call in (lambda: L.LegModel(t, bm, pins, in_model="pessimistic"), lambda: L.LegModel(t, bm, pins).worst_leg_um(conn, regs, in_model="x"),
+                 lambda: L.LegModel(t, bm, pins).row(conn, in_model="x")):
+        try:
+            call()
+            raise AssertionError("bad in_model accepted")
+        except L.LeafLegError as e:
+            assert "in_model" in e.reason and e.exit_code == 2
+
+
+def _v19a():
+    f, b = os.path.join(LEG_DATA, "v19a_dsdv_slice_c1x_C__t3.json"), os.path.join(LEG_DATA, "v19a_budgets_relay.json")
+    for p in (f, b, os.path.join(LEG_DATA, "c085_budgets_relay.json")):
+        if not os.path.exists(p):
+            skip("live file not reachable: %s" % p)
+    t = json.load(open(f))[C085_TYPE]
+    pins = L.resolve_core_pins(t, f, pins_root=PINS_ROOT, only={L.default_core_of(t)})
+    return t, json.load(open(b)), pins, L.bit_map_for_type(t, C085_RTL, pins)      # the c085 bound RTL: a re-floor keeps the lane widths and the bit map
+
+
+def test_c085_v19a_relay_half_numbers_match_the_reviewer():
+    t, bud, pins, bm = _v19a()
+    rows = L.legs(t, bm, pins, type_name=C085_TYPE, budgets=bud)["rows"]
+    rb = lambda conn: (max(rows[conn]["by_port"][k]["direct_um"] for k in ("rb_d", "rb_v")), max(rows[conn]["by_port"][k]["leg_um"] for k in ("rb_d", "rb_v")))
+    for conn, direct, full in (("bus:leafdn_o0", 481.0, 437.0), ("bus:leafdn_o2", 453.6, 412.0)):             # reviewer, plan v19a t3: rb_d / rb_v behind u_y_xd_*
+        d, f = rb(conn)
+        assert abs(d - direct) < 0.1 and abs(f - full) < 0.5, (conn, d, f)
+        assert abs(f - d / 1.1) < TOL                                                                         # source weight 0.1: full hop = L / (1 + 0.1)
+    p = rows["bus:leafup_i1"]["by_port"]["p_d"]                                                               # reviewer: 604.0 direct -> 402.7 full + 201.3 half
+    assert abs(p["direct_um"] - 604.0) < 0.1 and abs(p["leg_um"] - 402.7) < 0.1 and abs(p["leg_um"] * 0.5 - 201.3) < 0.1 and abs(p["divisor"] - 1.5) < 1e-3
+    assert abs(rows["bus:leafup_i1"]["worst_um"] - 402.7) < 0.1                                               # and it is the row's worst leg: just under 405
+    eq = L.legs(t, bm, pins, type_name=C085_TYPE)["rows"]                                                     # equal split on the same plan: the old, smaller numbers
+    assert abs(eq["bus:leafdn_o0"]["by_port"]["rb_d"]["leg_um"] - 481.0 / 2) < 0.1
+
+
+def test_c085_relay_half_shift_vs_equal_split_is_explained():
+    t, pins, bm = _c085()
+    bud = json.load(open(os.path.join(LEG_DATA, "c085_budgets_relay.json"))) if os.path.exists(os.path.join(LEG_DATA, "c085_budgets_relay.json")) else skip("no c085 budgets")
+    lanes = [b for b in bm["lanes"] if b.startswith("leafdn")]
+    eq = L.legs(t, bm, pins, lanes=lanes)["rows"]                                                              # the regression numbers
+    hf = L.legs(t, bm, pins, lanes=lanes, budgets=bud, type_name=C085_TYPE)["rows"]
+    want_eq = {"bus:leafdn_o0": 355.9, "bus:leafdn_o1": 263.9, "bus:leafdn_o2": 586.5, "bus:leafdn_o3": 490.0, "bus:leafdn_o4": 383.4}
+    want_hf = {"bus:leafdn_o0": 355.9, "bus:leafdn_o1": 404.3, "bus:leafdn_o2": 681.2, "bus:leafdn_o3": 490.0, "bus:leafdn_o4": 383.4}
+    for conn in want_eq:
+        assert abs(eq[conn]["worst_um"] - want_eq[conn]) < 0.06, conn
+        assert abs(hf[conn]["worst_um"] - want_hf[conn]) < 0.06, conn
+    # o0 / o3 / o4 do not move (their worst leg is a non-relayed pin or the face hop); o1 / o2 move because the rb_d relay now sits 0.1 hop from the xr pin
+    for conn in ("bus:leafdn_o1", "bus:leafdn_o2"):
+        assert abs(hf[conn]["worst_um"] - hf[conn]["by_port"]["rb_d"]["leg_um"]) < TOL and abs(hf[conn]["by_port"]["rb_d"]["divisor"] - 1.1) < 1e-3
+        assert abs(eq[conn]["by_port"]["rb_d"]["divisor"] - 2.0) < 1e-3                                       # the equal split had halved the same leg
+
+
 if __name__ == "__main__":
     import traceback
     ran = failed = skipped = 0
