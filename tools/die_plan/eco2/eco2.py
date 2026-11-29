@@ -1,0 +1,349 @@
+#!/usr/bin/env python3
+"""eco2.py -- incremental post-route timing ECO engine (TOOL-ECO 2026-11-29; FABLE-INFRA-GAPS G5 / TOOL-ECO2).
+
+OWNER via COORD 11-29: "build tooling the way commercial tools work" (PrimeTime/Tempus ECO): start from the ROUTED
+checkpoint, fix timing in one STA-driven session on the sign-off's own corners, route only what changed, re-extract,
+re-sign, loop.  This is a second ENGINE of eco_loop.py (KW-ECO-1), not a second loop: eligibility, near-miss rule,
+stage_so (sign-off bundle), metrics / better / improved / no_gain, the kit's own GOAL=post or abstract + signoff.py
+sign-off and the record schema are eco_loop's.  What differs is one iteration:
+
+  eco_loop iterate():  t<N> pass (TT setup: GRT session + route-keep rip + full-die DRT + finish + sign-off) then
+                       b<N> pass (FF hold: the same again) -> two DRT runs, measured 1.2 .. 27 h per type
+  eco2 iterate():      ONE OpenROAD session on the routed DB, BOTH corners (TT setup + FF hold, routed RCX SPEF, golden
+                       SDC, uncertainty setup 0 / hold 25) with moves in rising order of disturbance
+                       vt -> size -> hold (setup-guarded) -> buf, stopping at the first phase that meets the target;
+                       VT-only = no reroute; otherwise only the ECO's dirty nets are ripped and re-routed (GRT
+                       set_nets_to_route + DRT with every other net kept); clock network frozen (clk_freeze.tcl);
+                       every change written to eco_changes.jsonl (opentallas.eco_change.v1, LEC guidance)
+                       -> ORFS do-5_3_fillcell / do-5_route / do-finish (fill + RCX) -> clk_freeze_check.sh (blocking)
+                       -> the kit's unchanged sign-off.
+
+  eco2.py run KIT [--max-iter N] [--vt lvt|lvt+slvt] [--mem GB] [--cpus N] [--root DIR]   (heavy: through ot-run)
+  eco2.py plan KIT                                                      eligibility + near miss, no run
+Opt-in from eco_loop / signoff_chain late ECO: OT_ECO_ENGINE=eco2.  Gates unchanged (R-MINIMAL: DRC 0, TT setup
+>= -42 ps, FF hold >= 0 on the kit's own sign-off).
+"""
+import argparse
+import json
+import os
+import shlex
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+# OT_ECO2_DIE_PLAN: the tools/die_plan whose eco_loop.py (rules, sign-off bundle) this engine uses; default its own tree
+DIE_PLAN = Path(os.environ.get("OT_ECO2_DIE_PLAN") or HERE.parent)
+sys.path.insert(0, str(DIE_PLAN))
+import eco_loop as EL  # noqa: E402
+
+SCHEMA = "opentallas.eco2.v1"
+RUN_SH = HERE / "eco2_run.sh"
+PHASES = ("vt", "size", "hold", "buf")
+FINISH_TARGETS = "do-5_3_fillcell do-5_route do-5_route.sdc do-finish"
+CLK_FILES = ("clk_freeze.tcl", "clk_dump_db.tcl", "clk_geom_diff.py", "clk_freeze_check.sh")
+# run/ is copied without the big stage DBs: the session reads the seed read-only from the source dir
+RUN_EXCLUDE = ("*.odb", "*.spef", "*.gds", "*.gds.gz", "*.def", "*.def.gz", "*.v.gz", "*.rcx*.spef", "6_final.*", "6_1_fill.*")
+
+
+def base_of(d):
+    bs = sorted((Path(d) / "run" / "results" / "asap7").glob("*/base"))
+    if len(bs) != 1:
+        raise ValueError(f"{d}: want exactly one run/results/asap7/*/base, found {len(bs)}")
+    return bs[0]
+
+
+def golden_sdc(d):
+    p = Path(d) / "signoff" / "tt" / "sdcdir" / "golden.sdc"
+    return p if p.is_file() else None
+
+
+def stage(src, d, so, run=subprocess.call):
+    """the iteration dir: src kit / previous iteration minus big DBs and earlier ECO roots, + clock-check tools.
+    -> list of commands run"""
+    d = Path(d)
+    if d.exists():
+        raise ValueError(f"{d} exists (never relaunch into an ECO dir)")
+    d.mkdir(parents=True)
+    ex = ["--exclude", "/eco_[0-9]*", "--exclude", "/eco2_*", "--exclude", "/signoff_eco_*", "--exclude", "/lec_routed_*",
+          "--exclude", "/lec_async.*", "--exclude", ".ot-run-spill-copy", "--exclude", "/x[0-9]*"]
+    for e in RUN_EXCLUDE:
+        ex += ["--exclude", "/run/**/" + e]
+    cmd = ["rsync", "-a"] + ex + [str(Path(src)) + "/", str(d) + "/"]
+    rc = run(cmd)
+    if rc:
+        raise RuntimeError(f"stage rsync rc {rc}")
+    subprocess.call(["chmod", "-R", "u+w", str(d)])
+    for f in CLK_FILES:
+        s = Path(so) / "tools" / "die_plan" / f
+        if s.is_file():
+            dst = d / f
+            if dst.exists() or dst.is_symlink():
+                dst.unlink()
+            shutil.copy2(s, dst)
+    return [" ".join(map(shlex.quote, cmd))]
+
+
+def finish_sh(d, cpus, mem, image, dk):
+    """ORFS fill + 5_route + finish (RCX, 6_final.*) in the iteration dir, with the kit's own config.mk"""
+    return ["bash", "-c",
+            f'{dk} run --rm --name eco2-fin-$$ --cpus={cpus} --memory={mem}g --memory-swap={mem}g -v {shlex.quote(str(d))}:/work '
+            f'-w /OpenROAD-flow-scripts/flow {image} bash -lc "source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; '
+            f'make DESIGN_CONFIG=/work/config.mk WORK_HOME=/work/run FLOW_VARIANT=base NUM_CORES={cpus} {FINISH_TARGETS}; rc=\\$?; '
+            f'chown -R {os.getuid()}:{os.getgid()} /work; exit \\$rc" > {shlex.quote(str(d))}/run_eco2_finish.log 2>&1']
+
+
+def refresh_route_record(d):
+    """the sign-off reads DRC / antenna from ORFS run/logs/.../5_2_route.json (else reports/.../5_route_drc.rpt); the staged
+    copies describe the SEED route.  After an eco2 re-route they are replaced by this route's own DRT report and counts
+    (the old ones kept as *.seed beside them)."""
+    b = base_of(d)
+    nick = b.parent.name
+    r = read_result(d)
+    lg = Path(d) / "run" / "logs" / "asap7" / nick / "base" / "5_2_route.json"
+    rp = Path(d) / "run" / "reports" / "asap7" / nick / "base" / "5_route_drc.rpt"
+    lg.parent.mkdir(parents=True, exist_ok=True)
+    rp.parent.mkdir(parents=True, exist_ok=True)
+    m = {}
+    if lg.is_file():
+        m = json.loads(lg.read_text())
+        os.replace(lg, lg.with_name(lg.name + ".seed"))
+    m.update({"detailedroute__route__drc_errors": int(r["drvs"]), "detailedroute__antenna__violating__nets": int(r["antenna_nets"]),
+              "eco2__rerouted_nets": int(r.get("rerouted_nets") or 0)})
+    lg.write_text(json.dumps(m, indent=2) + "\n")
+    if rp.is_file():
+        os.replace(rp, rp.with_name(rp.name + ".seed"))
+    src = b / "eco2_drc.rpt"
+    rp.write_text(src.read_text() if src.is_file() else "")
+    return dict(json=str(lg), drc_rpt=str(rp), drc=int(r["drvs"]), antenna_nets=int(r["antenna_nets"]))
+
+
+def read_result(d):
+    p = base_of(d) / "eco2_result.json"
+    try:
+        return json.loads(p.read_text())
+    except (OSError, ValueError):
+        return None
+
+
+def iterate(n, src, root, kit, runner, so, mem, cpus, run=subprocess.call, image=EL.IMAGE, prev=None, vt="",
+            phases=PHASES, env_extra=None):
+    """one eco2 iteration from routed dir src into root/x<n> -> iteration record (eco_loop iteration shape)"""
+    d = Path(root) / f"x{n}"
+    t0 = time.time()
+    it = dict(n=n, dir=str(d), source=str(src), mode="eco2", engine="eco2", variant="+".join(phases), started=t0,
+              commands=[], rc={}, pass_dirs=[str(d)], vt=vt or None)
+
+    def end(status, reason=""):
+        it.update(status=status, reason=reason, finished=time.time(), wall_s=round(time.time() - t0, 1))
+        return it
+
+    def step(name, cmd, **kw):
+        it["commands"].append(" ".join(shlex.quote(str(c)) for c in cmd))
+        ts = time.time()
+        rc = run([str(c) for c in cmd], **kw)
+        it["rc"][name] = rc
+        it.setdefault("step_s", {})[name] = round(time.time() - ts, 1)
+        return rc
+
+    try:
+        it["commands"] += stage(src, d, so)
+    except (ValueError, RuntimeError) as e:
+        return end("ERROR", f"stage: {e}")
+    sb = base_of(src)
+    if not golden_sdc(src):
+        return end("ERROR", f"{src}: no signoff/tt/sdcdir/golden.sdc (the session times the sign-off's own SDC)")
+    db = base_of(d)
+    env = dict(os.environ, OT_ECO2_PHASES=" ".join(phases), OT_ECO2_TOOLDIR=str(d / "eco2_tools"),
+               OT_ECO2_LOG=str(d / "eco2.log"), OT_ECO2_CLK_FREEZE=str(Path(so) / "tools" / "die_plan" / "clk_freeze.tcl"))
+    if vt:
+        env["OT_ECO2_VT"] = vt
+    if prev and int(prev.get("drc") or 0) > 0:
+        # DRC near miss: the seed's DRT markers name the nets to rip (path inside the session container: KIT = /work)
+        rpt = sorted((Path(src) / "run" / "reports" / "asap7").glob("*/base/5_route_drc.rpt"))
+        if rpt:
+            env["OT_ECO2_DRC_RPT"] = "/work/" + str(rpt[0].relative_to(Path(src)))
+    # correlation reference: the source's own sign-off (TT setup / FF hold WNS) -- eco2_session.tcl refuses to optimise
+    # timing that differs from it by more than OT_ECO2_CORR_PS
+    if prev and prev.get("tt") is not None:
+        env["OT_ECO2_REF_TT"] = str(prev["tt"])
+    if prev and prev.get("ff") is not None:
+        env["OT_ECO2_REF_FF"] = str(prev["ff"])
+    env.update(env_extra or {})
+    if not (sb / "6_final.odb").is_file():
+        return end("ERROR", f"{sb}: no 6_final.odb")
+    if not (db / "5_1_grt.sdc").is_file():
+        return end("ERROR", f"{sb}: no 5_1_grt.sdc (ORFS fillcell / do-5_route.sdc read it)")
+    rc = step("session", ["bash", RUN_SH, src, db, cpus, mem], env=env)
+    if rc:
+        hit = EL.oom_evidence(rc, d / "eco2.log")
+        if hit:
+            return end("ECO_OOM", f"eco2 session OOM-killed at {mem} GB (rc {rc})")
+        if rc in EL.STOP_RCS:
+            return end("ABORTED", f"eco2 session stopped from outside (rc {rc})")
+        return end("ERROR", f"eco2 session rc {rc} (eco2.log)")
+    r = read_result(d)
+    it["eco2"] = r
+    if not r:
+        return end("ERROR", "eco2 session wrote no eco2_result.json")
+    if not any((r.get("changes") or {}).values()) and not r.get("routed"):
+        return end("NO_CHANGE", "the session found no legal move (no change list): structural fix, no route")
+    if r.get("routed"):
+        if int(r.get("drvs") or 0) or int(r.get("antenna_nets") or 0):
+            return end("NOT_ROUTED_CLEAN", f"incremental route left {r.get('drvs')} DRC / {r.get('antenna_nets')} antenna nets "
+                                           "(eco2_drc.rpt): no finish / sign-off on a dirty route")
+        try:
+            it["route_record"] = refresh_route_record(d)
+        except (OSError, ValueError) as e:
+            return end("ERROR", f"route record refresh: {e}")
+    rc = step("finish", finish_sh(d, cpus, mem, image, EL.docker()))
+    if rc:
+        if EL.oom_evidence(rc, d / "run_eco2_finish.log"):
+            return end("ECO_OOM", f"eco2 finish OOM-killed at {mem} GB")
+        return end("ERROR", f"eco2 fill/finish rc {rc} (run_eco2_finish.log)")
+    rc = step("clk_check", ["bash", d / "clk_freeze_check.sh", d, image],
+              stdout=open(d / "clk_freeze_check.log", "w"), stderr=subprocess.STDOUT)
+    if rc:
+        return end("ERROR", f"clk_freeze_check.sh rc {rc}: the ECO changed the clock network (clk_geom_diff.json)")
+    ts = time.time()
+    pr = EL.post_runner(d, runner)
+    if pr:
+        aside = EL.set_aside_stage_resume(d)
+        step("signoff", ["bash", pr, d, "post", mem, cpus], **({"env": dict(os.environ, OT_ALLOW_RESYNTH="1")} if aside else {}))
+    else:
+        rc = step("abstract", ["bash", "-c", EL.ABSTRACT_SH, "eco_abstract", d, cpus, mem, image, EL.docker(),
+                               "1" if EL.hold_mm(kit) else "0"])
+        if rc:
+            return end("ERROR", "do-generate_abstract failed (run_eco_abstract.log)")
+        step("signoff", [sys.executable, "-I", d / "signoff.py", "run", "--run-dir", d / "run", "--kit", d,
+                         "--out", d / "signoff", "--image", image, "--corners", "tt,ff"],
+             env=dict(os.environ, SIGNOFF_DOCKER=os.environ.get("SIGNOFF_DOCKER", "docker")))
+    so_rec = EL.newest_signoff(d, ts - 1)
+    if not so_rec:
+        return end("ERROR", "sign-off wrote no record")
+    it["signoff"] = str(so_rec)
+    rec = EL.load(so_rec)
+    it["base"] = (rec.get("inputs") or {}).get("base")
+    it["metrics"] = EL.metrics(rec, so_rec)
+    lec_emit(d, kit, it)
+    return end("SIGNED" if it["metrics"]["signed"] else "NOT_SIGNED")
+
+
+def lec_emit(d, kit, it):
+    """TOOL-LECGUIDE: hand the change list to tools/die_plan/lec_guidance.py when it is present (emit API), else keep
+    eco_changes.jsonl beside the DB (the LEC lane reads it there)."""
+    ch = base_of(d) / "eco_changes.jsonl"
+    it["eco_changes"] = str(ch) if ch.is_file() else None
+    try:
+        sys.path.insert(0, str(DIE_PLAN))
+        import lec_guidance  # noqa: F401
+    except ImportError:
+        return
+    try:
+        rows = [json.loads(x) for x in ch.read_text().splitlines()[1:]] if ch.is_file() else []
+        out = Path(d) / "lec_guidance.jsonl"
+        lec_guidance.emit(out, source="eco2", kit=str(kit), changes=rows)
+        it["lec_guidance"] = str(out)
+    except Exception as e:   # guidance is advisory input to LEC, never a gate here
+        it["lec_guidance_error"] = repr(e)
+
+
+def run_loop(kit, base_signoff, root=None, runner=None, max_iter=None, mem=48, cpus=8, run=subprocess.call,
+             tools=EL.HERE, image=EL.IMAGE, vt="", owner_override=False, phases=PHASES):
+    max_iter = EL.MAX_ITER if max_iter is None else max_iter
+    if max_iter > EL.MAX_ITER:
+        raise ValueError(EL.max_iter_refusal(max_iter))
+    kit = Path(kit).resolve()
+    base_signoff = Path(base_signoff).resolve()
+    base_rec = EL.load(base_signoff)
+    t0 = time.time()
+    root = Path(root or kit / ("eco2_" + time.strftime("%Y%m%d_%H%M%S") + "_" + str(os.getpid()))).resolve()
+    res = dict(schema=SCHEMA, kind="eco", engine="eco2", tool="tools/die_plan/eco2/eco2.py", kit=str(kit), root=str(root),
+               base_signoff=str(base_signoff), base_metrics=EL.metrics(base_rec, base_signoff) if base_rec else None,
+               max_iter=max_iter, vt=vt or None, phases=list(phases), started=t0, iterations=[], host=os.uname().nodename)
+
+    def done(verdict, reason):
+        res.update(verdict=verdict, reason=reason, finished=time.time(), wall_s=round(time.time() - t0, 1))
+        if root.is_dir():
+            (root / "eco_loop.json").write_text(json.dumps(res, indent=1) + "\n")
+        return res
+
+    ok, why = EL.eligible(base_rec, base_signoff)
+    res["eligibility"] = why
+    if not ok:
+        return done("NOT_ELIGIBLE", why)
+    near, far, warn = EL.near_miss(base_rec, base_signoff)
+    res["near_miss"] = dict(near=near, beyond=far, advisory=warn, owner_override=bool(owner_override))
+    if not near and not owner_override:
+        return done("NOT_NEAR_MISS", "; ".join(far))
+    root.mkdir(parents=True, exist_ok=False)
+    so = EL.stage_so(kit, root, tools)
+    src, prev, best = kit, res["base_metrics"], None
+    verdict, stop = "EXHAUSTED", f"{max_iter} iteration(s), still not signed"
+    for n in range(1, max_iter + 1):
+        it = iterate(n, src, root, kit, runner, so, mem, cpus, run, image, prev=prev, vt=vt, phases=phases)
+        res["iterations"].append(it)
+        m = it.get("metrics")
+        if not m:
+            stop = f"iteration {n}: {it.get('status')} {it.get('reason')}"
+            if it.get("status") in ("ECO_OOM", "ABORTED"):
+                verdict = it["status"]
+            break
+        if best is None or EL.better(m, best["metrics"]):
+            best = it
+        if m["signed"]:
+            best, verdict, stop = it, "PASS", f"signed off after {n} eco2 iteration(s)"
+            break
+        if EL.no_gain(res.get("base_metrics"), m, prev):
+            res["eco_verdict"] = "ECO-NO-GAIN"
+            stop = f"ECO-NO-GAIN at attempt {n}"
+            break
+        if not EL.improved(prev, m):
+            stop = f"no improvement at iteration {n}"
+            break
+        src, prev = Path(it["dir"]), m
+    if best is None:
+        if verdict not in ("ECO_OOM", "ABORTED"):
+            verdict = "ERROR"
+    else:
+        res["best"] = dict(n=best["n"], dir=best["dir"], signoff=best["signoff"], base=best["base"], metrics=best["metrics"])
+    return done(verdict, stop)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="eco2.py", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("op", choices=("run", "plan"))
+    ap.add_argument("kit")
+    ap.add_argument("--signoff", help="base sign-off record (default KIT/signoff/signoff.json)")
+    ap.add_argument("--root")
+    ap.add_argument("--max-iter", type=int)
+    ap.add_argument("--vt", default=os.environ.get("OT_ECO2_VT", ""), choices=("", "lvt", "lvt+slvt"))
+    ap.add_argument("--phases", default=" ".join(PHASES))
+    ap.add_argument("--mem", type=int, default=48)
+    ap.add_argument("--cpus", type=int, default=8)
+    ap.add_argument("--runner")
+    ap.add_argument("--owner-override", action="store_true")
+    a = ap.parse_args(argv)
+    kit = Path(a.kit).resolve()
+    so = Path(a.signoff) if a.signoff else kit / "signoff" / "signoff.json"
+    phases = tuple(a.phases.split())
+    bad = [p for p in phases if p not in PHASES]
+    if bad:
+        ap.error(f"unknown phase(s) {bad}: want {PHASES}")
+    if a.op == "plan":
+        rec = EL.load(so)
+        ok, why = EL.eligible(rec, so)
+        near, far, warn = EL.near_miss(rec, so) if ok else (False, [why], [])
+        print(json.dumps(dict(kit=str(kit), eligible=ok, why=why, near=near, beyond=far, advisory=warn,
+                              metrics=EL.metrics(rec, so) if rec else None), indent=1))
+        return 0
+    res = run_loop(kit, so, root=a.root, runner=a.runner, max_iter=a.max_iter, mem=a.mem, cpus=a.cpus, vt=a.vt,
+                   owner_override=a.owner_override, phases=phases)
+    print(EL.summary(res) if hasattr(EL, "summary") else json.dumps(res)[:2000])
+    return 0 if res["verdict"] == "PASS" else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1234,11 +1234,32 @@ def residual_pass(best, kit, runner, so, root, hold_margin, mem, cpus, run, imag
         _BASE_SIGNOFF.reset(t1)
 
 
+def engine(env=None):
+    """OT_ECO_ENGINE = prd (default: t<N>/b<N> passes through post_route_drv) | eco2 (TOOL-ECO incremental engine)"""
+    v = (env if env is not None else os.environ).get("OT_ECO_ENGINE", "prd").strip().lower() or "prd"
+    if v not in ("prd", "eco2"):
+        raise ValueError(f"OT_ECO_ENGINE={v!r}: want prd | eco2")
+    return v
+
+
+def eco2_engine():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("ot_eco2", HERE / "eco2" / "eco2.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
 def run_loop(kit, base_signoff, root=None, runner=None, max_iter=None, hold_margin=HOLD_MARGIN_PS, mem=48,
              cpus=8, run=subprocess.call, tools=HERE, image=IMAGE, keep=False, repair_rc="", from_mode="",
              owner_override=False, strict_one_pass=False, route_hold_form=False):
     """Apply the core-owned repair/scoring default only for this late-ECO call."""
     options = dict(locals())
+    if engine() == "eco2" and not (route_hold_form or strict_one_pass or from_mode or repair_rc):
+        # TOOL-ECO 11-29 (OWNER via COORD): the incremental two-corner engine, tools/die_plan/eco2/eco2.py; same
+        # eligibility / near-miss / stop rules / sign-off / record; the declared one-pass forms stay on this engine
+        return eco2_engine().run_loop(kit, base_signoff, root=root, runner=runner, max_iter=max_iter, mem=mem,
+                                      cpus=cpus, run=run, tools=tools, image=image, owner_override=owner_override)
     if route_hold_form:
         return _run_loop(**options)
     token = _LATE_HOLD_SCOPE.set(late_hold_scope(kit))
