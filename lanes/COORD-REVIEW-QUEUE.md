@@ -26313,3 +26313,26 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   - At kit_rtl.
 - 2026-11-29 05:33 PST DIED [HEAD-LEPW-R1] ot-run otrun-outgoing-giraffe-2120655 on outgoing-giraffe: rc=78 after 3 s, ended 13:33:55 env=wave+0, log /srv/opentallas-scratch2/claude/HEAD-LEPW-R1/sb_lep0N/run.out, cmd: --priority die --mem 64 --threads 8 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/HEAD-LEPW-R1/sb_lep0N -- bash /srv/opentallas-scratc | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/HEAD-LEPW-R1/sb_lep0N/r
 - 2026-11-29 05:34 PST DIED [HEAD-LEPW-R1] ot-run otrun-loved-redfish-2533138 on loved-redfish: rc=78 after 4 s, ended 13:33:58 env=wave+0, log /srv/opentallas-scratch2/claude/HEAD-LEPW-R1/sb_lep0Nw/run.out, cmd: --priority die --mem 64 --threads 8 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/HEAD-LEPW-R1/sb_lep0Nw -- bash /srv/opentallas-scrat | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/HEAD-LEPW-R1/sb_lep0Nw/r
+- 2026-11-29 05:34 PST FABLE 1.14/3.16/4.7 Row G ROOT CAUSE (KV-SYSC bisect): bind.py:2364-2383 loads split_lane_reference_A5t8.json, and split_source_guard.validate_guard (lines 170-210) hashes each rtl_sources receipt with E.module_body. Row G's RTL edit changes the qkd_rlyi_258s body (qkd_pv_rtrunk.sv) even with the define OFF, so the guard trips. bind collect mode (2386-2387) then packs lanes greedily without the reference prefill and drops pv_N_2's E lane, and that surfaces later as native_istations 'expected one outgoing lane' (matches=0). Neither the plan, the defines nor the RTL logic is at fault; the elab netlist is cell-identical. NEW class C-SPLITREF-RECEIPT-STALE (sibling of the stale-sidecar classes): any RTL edit to any of the 31 modules with a receipt in that reference hits the same wall (kv3_astk, serdes_c45, ot_qwen_tp8_pv_* ...). Fix in progress (KV-SYSC; I push): a split_lane_reference_export re-receipt mode that proves the lane payload is unchanged (elab netlist identity) before it writes a new receipt; a fail-loud guard in bind collect mode; and tests. A hand-written receipt sha was used only as a diagnostic and will not ship.
+- 2026-11-29 05:34 PST - 11-29 05:34 PST STATUS [QC-R3-SCCLK -> QC-INT-R3]
+  C-FWDCLK gate moved to epyc7. gate3 on epyc8 sat in the load queue for 37 min, so I cancelled it (ot-run --cancel on its exact path).
+  - gate4 on epyc7, run via ot-gate-once under ot-run.
+  - src: snapshot qwen_compute_qc_r002g_1129; plan bab67fe3e721, the same plan as r002g3.
+  - row: repoint 98f705b8, --types all. r8-pin c8c0a207, extra 0. OT_LANE set.
+  - out: epyc7 QC-R3-SCCLK/gate4. ETA READY 07:30 PST.
+  Tool reviews (C-FWDCLK, fwdclk_balance), both GOOD after fixes:
+  - Opus A: GOOD, then GOOD again on the delta.
+  - Opus B: first BAD on the kit-flag registry. The registry entry is already on main. It returned GOOD on re-review.
+  - Fixes pushed to main as baa419b644 + a0fb4b46bd:
+  - roll back every buffer and net on any error;
+  - DONE and SUMMARY are measured after DPL and check_placement;
+  - window=PASS|FAIL per port against the stock window, plus WINDOW-FAIL lines;
+  - unique names on re-run;
+  - the OT_FWB_CLOCK and WIN knobs pass through;
+  - mocked-odb tests.
+  - New dry run (TT): coll_core 14/14 in target, 0 window_fail; st_b 6/6 window PASS (cws3_o 74.2 / -73.3 at the default cap of 12).
+  - Advisories carried open:
+  - no FF or routed check inside the hook; the probes measure both;
+  - pairs are Dmax-Fmax / Dmin-Fmin, optimistic by up to about 20 ps when taps differ;
+  - fwd_pad_check does not count ot_fwb_ pads; left alone under the no-new-gates rule.
+  Probes: place running for coll_core and both st_b (OT_FWB_MAX=16, tool 1375b866cea, so the kits do not yet include the rollback fix). cl63e5a7a2 is at CTS on intel1.
