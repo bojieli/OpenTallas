@@ -116,6 +116,16 @@ HARD = ("street", "wall", "outline_street", "face_street", "station_alley")
 # so check counts it as an error and legalize widens it to need_um (>= street_min_um).  Default 0 keeps the WARN class.
 
 
+
+def _jdefault(o):
+    """P-STREET-NUMPY-JSON (PROP-LEG405 11-28; COORD 11-29): the ONE json default of every street_rule output (event, plan, bins, --out,
+    sidecar): numpy scalars (bool_ / int64 / float64 ...) and 0-d arrays become their Python value.  Python-typed data is untouched, so
+    the bytes (and the bins file hash) do not change; anything else still raises TypeError (a real bug, never stringified)."""
+    item = getattr(o, "item", None)
+    if callable(item) and type(o).__module__ == "numpy" and getattr(o, "ndim", 0) == 0:
+        return item()
+    raise TypeError(f"Object of type {type(o).__name__} is not JSON serializable")
+
 def need_um(pins, cfg):
     w = pins * cfg["pin_pitch_um"] / (cfg["street_layers"] * cfg["street_fill"])
     return round(max(cfg["street_min_um"], math.ceil(w / G - 1e-9) * G), 4)
@@ -2642,7 +2652,7 @@ def cmd_check(a):
                cfg={k: v for k, v in cfg.items() if k not in ("_planwins", "_xnames")}, rows=rows,
                types_with_violations=sum(1 for r in rows if any(k in HARD for k in r["counts"])))
     if a.out:
-        Path(a.out).write_text(json.dumps(rec, indent=1) + "\n")
+        Path(a.out).write_text(json.dumps(rec, indent=1, default=_jdefault) + "\n")
     print("types %d, with street-rule violations %d" % (len(rows), rec["types_with_violations"]))
     return 0
 
@@ -2764,7 +2774,7 @@ def cmd_legalize(a):
                 r["applied"] = False
                 r["reason"] = "reset contract: %s" % reverted[n][:160]
     def write_plan():
-        txt = json.dumps(Q, indent=1) + "\n"
+        txt = json.dumps(Q, indent=1, default=_jdefault) + "\n"
         if a.out_plan.endswith(".gz"):
             Path(a.out_plan).write_bytes(gzip.compress(txt.encode()))
         else:
@@ -2810,7 +2820,7 @@ def cmd_legalize(a):
                             types_with_cycles_added=sorted(r["type"] for r in rows if r.get("applied")
                                                            and (r.get("cycles_added") or {}).get("total"))), rows=rows)
     if a.event:
-        Path(a.event).write_text(json.dumps(rec, indent=1) + "\n")
+        Path(a.event).write_text(json.dumps(rec, indent=1, default=_jdefault) + "\n")
     hdr = ["type", "applied", "W0", "H0", "W1", "H1", "growth_area_pct", "moved", "viol_before", "viol_after",
            "rs_p99_before", "rs_p99_after", "reason"]
     lines = ["\t".join(hdr)]
@@ -2934,7 +2944,7 @@ def cmd_resetfix(a):
     moved = [n for n, t in Q["partition_types"].items()
              if n in P["partition_types"] and norm(t) != norm(P["partition_types"][n])]
     rr, rep, reverted = reset_contract(P, Q, moved, Path(a.base_plan))
-    txt = json.dumps(Q, indent=1) + "\n"
+    txt = json.dumps(Q, indent=1, default=_jdefault) + "\n"
     Path(a.out_plan).write_bytes(gzip.compress(txt.encode()) if a.out_plan.endswith(".gz") else txt.encode())
     print(json.dumps(dict(changed_types=len(moved), reverted=reverted,
                           sha256=hashlib.sha256(Path(a.out_plan).read_bytes()).hexdigest())))

@@ -129,6 +129,16 @@ HARD = ("street", "wall", "outline_street", "face_street", "station_alley")
 # so check counts it as an error and legalize widens it to need_um (>= street_min_um).  Default 0 keeps the WARN class.
 
 
+
+def _jdefault(o):
+    """P-STREET-NUMPY-JSON (PROP-LEG405 11-28; COORD 11-29): the ONE json default of every street_rule output (event, plan, bins, --out,
+    sidecar): numpy scalars (bool_ / int64 / float64 ...) and 0-d arrays become their Python value.  Python-typed data is untouched, so
+    the bytes (and the bins file hash) do not change; anything else still raises TypeError (a real bug, never stringified)."""
+    item = getattr(o, "item", None)
+    if callable(item) and type(o).__module__ == "numpy" and getattr(o, "ndim", 0) == 0:
+        return item()
+    raise TypeError(f"Object of type {type(o).__name__} is not JSON serializable")
+
 def pg_loss(cfg):
     """fraction of street tracks lost to PG stripe bands (0 unless cfg street_pg).  pg_track_loss >= 0 overrides the derived
     value: the mean blocked share (2 x half exclusion / pitch, schema.PART_PG_BANDS) of the street layers M3/M5/M7."""
@@ -2025,7 +2035,7 @@ def free_remap(t0, tnew, M, WH0, WH1, cfg, repo):
         rows = remap_bins(js.get("bins") or [], CP.follow_fn(M), f, R0, R1, float(js.get("bin_um") or SINK_BIN_UM))
         if rows != js.get("bins"):
             nj = dict(js, bins=rows, source=bf, note="STREET-RULE-1 legalize: bins follow moved cores / stretched bands")
-            txt = json.dumps(nj, separators=(",", ":")) + "\n"
+            txt = json.dumps(nj, separators=(",", ":"), default=_jdefault) + "\n"
             h = hashlib.sha256(txt.encode()).hexdigest()[:10]
             rel = Path(cfg["_bins_dir"]) / ("%s__%s.json" % (Path(bf).stem, h))
             (Path(repo) / rel).parent.mkdir(parents=True, exist_ok=True)
@@ -3100,7 +3110,7 @@ def cmd_check(a):
                cfg=public_cfg(cfg), rows=rows,
                types_with_violations=sum(1 for r in rows if any(k in HARD for k in r["counts"])))
     if a.out:
-        Path(a.out).write_text(json.dumps(rec, indent=1) + "\n")
+        Path(a.out).write_text(json.dumps(rec, indent=1, default=_jdefault) + "\n")
     print("types %d, with street-rule violations %d" % (len(rows), rec["types_with_violations"]))
     return 0
 
@@ -3222,7 +3232,7 @@ def cmd_legalize(a):
                 r["applied"] = False
                 r["reason"] = "reset contract: %s" % reverted[n][:160]
     def write_plan():
-        txt = json.dumps(Q, indent=1) + "\n"
+        txt = json.dumps(Q, indent=1, default=_jdefault) + "\n"
         if a.out_plan.endswith(".gz"):
             Path(a.out_plan).write_bytes(gzip.compress(txt.encode()))
         else:
@@ -3268,7 +3278,7 @@ def cmd_legalize(a):
                             types_with_cycles_added=sorted(r["type"] for r in rows if r.get("applied")
                                                            and (r.get("cycles_added") or {}).get("total"))), rows=rows)
     if a.event:
-        Path(a.event).write_text(json.dumps(rec, indent=1, default=lambda o: o.item() if hasattr(o, "item") else str(o)) + "\n")
+        Path(a.event).write_text(json.dumps(rec, indent=1, default=_jdefault) + "\n")
     hdr = ["type", "applied", "W0", "H0", "W1", "H1", "growth_area_pct", "moved", "viol_before", "viol_after",
            "rs_p99_before", "rs_p99_after", "reason"]
     lines = ["\t".join(hdr)]
@@ -3392,7 +3402,7 @@ def cmd_resetfix(a):
     moved = [n for n, t in Q["partition_types"].items()
              if n in P["partition_types"] and norm(t) != norm(P["partition_types"][n])]
     rr, rep, reverted = reset_contract(P, Q, moved, Path(a.base_plan))
-    txt = json.dumps(Q, indent=1) + "\n"
+    txt = json.dumps(Q, indent=1, default=_jdefault) + "\n"
     Path(a.out_plan).write_bytes(gzip.compress(txt.encode()) if a.out_plan.endswith(".gz") else txt.encode())
     print(json.dumps(dict(changed_types=len(moved), reverted=reverted,
                           sha256=hashlib.sha256(Path(a.out_plan).read_bytes()).hexdigest())))
@@ -3424,7 +3434,7 @@ def cmd_sidecar(a):
         st[tn]["tree"] = json.loads(json.dumps(lc["collector_tree"]))
         changed.append(tn)
     n = CRA.sync_sidecar(N, side, changed) if changed else {}
-    txt = json.dumps(side, separators=(",", ":"))
+    txt = json.dumps(side, separators=(",", ":"), default=_jdefault)
     Path(a.sidecar_out).write_bytes(gzip.compress(txt.encode()) if a.sidecar_out.endswith(".gz") else txt.encode())
     print(json.dumps(dict(trees_replaced=changed, sources_synced=n, refused_stale_sidecar=refused)))
     return 1 if refused else 0
