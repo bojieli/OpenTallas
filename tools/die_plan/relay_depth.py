@@ -444,6 +444,19 @@ def apply_reports(plan, reports, equalise=False):
     return n
 
 
+def bound_file(bound_dir, tn, t):
+    """C-RELAYDEPTH-MODNAME: the bound module file of plan type `tn` in a bind out/rtl.  bind emits one file per MODULE
+    (the plan type's `module`, e.g. kv3_pc_v3 -> kv3_pc_v3_part.sv), so try <type>_bound.sv, <type>.sv, <module>.sv and
+    <type>_part.sv in that order; no hit returns <type>.sv (the caller reports it as missing)."""
+    d = Path(bound_dir)
+    names = [f"{tn}_bound.sv", f"{tn}.sv"]
+    mod = (t or {}).get("module")
+    if mod:
+        names += [f"{mod}_bound.sv", f"{mod}.sv"]
+    names.append(f"{tn}_part.sv")
+    return next((d / n for n in names if (d / n).is_file()), d / f"{tn}.sv")
+
+
 def main(argv):
     if len(argv) > 1 and argv[1] == "merge":          # relay_depth.py merge PLAN.json OUT.json REPORT.json [REPORT.json ...]
         plan = json.loads(Path(argv[2]).read_text())
@@ -473,8 +486,7 @@ def main(argv):
     for tn in sorted(plan["partition_types"]):
         if not re.search(a.type_re, tn):
             continue
-        f = next((q for q in (Path(a.bound_dir) / f"{tn}_bound.sv", Path(a.bound_dir) / f"{tn}.sv") if q.is_file()),
-                 Path(a.bound_dir) / f"{tn}.sv")
+        f = bound_file(a.bound_dir, tn, plan["partition_types"][tn])
         if not f.is_file():
             reports.append(dict(type=tn, error="no bound module " + str(f)))
             continue
