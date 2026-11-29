@@ -15,6 +15,12 @@ import flow_health
 
 ACTIVE_DIES = {"s81", "s81_head", "qwen_compute", "qwen_kvsys"}
 ROUTING_GOALS = {"auto", "grt", "route", "finish"}
+# P-PRIVATE-CONT-VISUAL-REGATE (COORD 11-29; QC 9abeb76 / 61b49f4, HEAD): a private spec with probe_only=true and a goal at or below grt is a
+# measurement, not P&R toward sign-off: it skips the exact placement review and records an automatic probe-only receipt bound to the attempt.
+# route / finish / auto (sign-off goals) keep the gate, also on a probe_only spec.
+PROBE_GOALS = {"place", "geom", "cts", "grt"}
+PROBE_RECEIPT = "visual_probe_receipt.json"
+PROBE_SCHEMA = "placement-visual-probe-receipt.v1"
 REQUEST_SCHEMA = "placement-visual-request.v1"
 REVIEW_SCHEMA = "placement-visual-review.v1"
 IDENTITY = ("die", "item", "attempt", "kit", "stage_fingerprint", "odb_sha256")
@@ -86,6 +92,39 @@ with (directory/'.place-geometry.lock').open('a') as lock:
 
 def applies(spec):
     return bool(spec.get("private") and (spec.get("kind") or "type") == "type" and spec.get("die") in ACTIVE_DIES)
+
+
+def probe_exempt(spec, goal):
+    return spec.get("probe_only") is True and str(goal or "").strip().lower() in PROBE_GOALS
+
+
+def probe_receipt(out, res, goal):
+    """the automatic probe-only receipt (in place of a viewed review), bound to the attempt / kit / place fingerprint / request"""
+    req = res.get("visual_request") or {}
+    doc = {"schema": PROBE_SCHEMA, "die": res.get("die"), "item": res.get("item"), "attempt": Path(out).name, "kit": res.get("kit"),
+           "goal": goal, "stage_fingerprint": (res.get("stage_fp") or {}).get("place") or req.get("stage_fingerprint"),
+           "odb_sha256": req.get("odb_sha256"), "request_id": req.get("request_id"), "verdict": "PROBE-ONLY",
+           "why": "probe_only spec, goal at or below grt: measurement, not P&R toward sign-off (P-PRIVATE-CONT-VISUAL-REGATE)"}
+    old = load(Path(out) / PROBE_RECEIPT)
+    if {k: v for k, v in old.items() if k != "at"} != doc:
+        doc["at"] = time.time()
+        write(Path(out) / PROBE_RECEIPT, doc)
+        print(f"KW_PRIVATE_VISUAL PROBE-ONLY {doc['die']}/{doc['item']} goal {goal}: automatic probe receipt, no placement review", flush=True)
+    else:
+        doc = old
+    res["visual_review"] = "PROBE-ONLY (automatic receipt " + PROBE_RECEIPT + ")"
+    return doc
+
+
+def gated(spec, goal, out=None, res=None):
+    """True when this private run must wait for the exact viewed placement review before it continues to GOAL"""
+    if not (applies(spec) and goal in ROUTING_GOALS):
+        return False
+    if probe_exempt(spec, goal):
+        if out is not None and res is not None:
+            probe_receipt(out, res, goal)
+        return False
+    return True
 
 
 def load(path):

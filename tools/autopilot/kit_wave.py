@@ -10728,6 +10728,10 @@ def private_spec_cmd(a):
                           work=a.work, kind=a.kind, src_sha=a.src_sha, host=a.host, bind_out=a.bind_out, src_manifest=a.src_manifest,
                           rt=None if getattr(a, "reviewed_station_prepare", None) else a.rt,
                           goal=a.goal, fork_of=fork_src)
+        if getattr(a, "probe_only", False):
+            if sp.get("goal") not in PPV.PROBE_GOALS:
+                raise ValueError(f"--probe-only needs a goal at or below grt ({', '.join(sorted(PPV.PROBE_GOALS))}), not {sp.get('goal')}")
+            sp["probe_only"] = True
         station_stop = getattr(a, "reviewed_station_stop", None)
         if station_stop and not getattr(a, "reviewed_station_prepare", None):
             raise ValueError("--reviewed-station-stop requires --reviewed-station-prepare")
@@ -11047,8 +11051,9 @@ def private_chain(sp, res, out, goal, run, fail, completed, popen=subprocess.Pop
     if why:
         return fail("chain_admit", "KW_CHAIN refused (autopilot admission rules): " + why, f"{kh}:{K}")
     runner = p["runner"]
-    review = res.get("visual_request") if PPV.applies(sp) and g in PPV.ROUTING_GOALS else None
-    if PPV.applies(sp) and g in PPV.ROUTING_GOALS and not review:
+    gate = PPV.gated(sp, g, out, res)                   # P-PRIVATE-CONT-VISUAL-REGATE: a probe_only spec at or below grt is not gated
+    review = res.get("visual_request") if gate else None
+    if gate and not review:
         return PPV.wait(out, res, goal, "no exact placement review request")
     mem, thr = int(sp.get("route_mem_gb") or sp.get("place_mem_gb") or 32), int(sp.get("route_threads") or 8)
     lane = (sp.get("private") or {}).get("lane") or ""
@@ -12138,7 +12143,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
         res["stage"] = st
 
     def reviewed_chain():
-        if PPV.applies(sp) and chain_goal in PPV.ROUTING_GOALS:
+        if PPV.gated(sp, chain_goal, out, res):
             decision = PPV.verdict(out, res.get("visual_request") or {})
             if decision != "GOOD":
                 return PPV.wait(out, res, chain_goal, f"exact placement review is {decision or 'pending'}", decision)
@@ -24372,6 +24377,8 @@ def main(argv=None):
     ps_.add_argument("--resume-from", metavar="ATTEMPT_DIR", help="reuse valid synth/floorplan checkpoints from this completed attempt of the same type")
     ps_.add_argument("--restart-at", choices=PRIVATE_RESTART_STAGES, help="restart no later than this stage (default place when --resume-from is set)")
     ps_.add_argument("--kind", default="type")
+    ps_.add_argument("--probe-only", action="store_true", help="P-PRIVATE-CONT-VISUAL-REGATE: a measurement probe (goal place / geom / cts / grt): "
+                                                              "no exact placement review gate, an automatic probe-only receipt instead (spec probe_only)")
     ps_.add_argument("--host", help="gen / place host of the private kit (default: the die gen host with the most headroom now; with --tree the wave pick)")
     ps_.add_argument("--wave-host", action="store_true", help="FLOW-FLEET-R2: keep the wave pick as the home host (no headroom default)")
     ps_.add_argument("--bind-out", help="private strict bind dir (kit_rtl bind_out; default: the wave bind, moved with --tree)")
