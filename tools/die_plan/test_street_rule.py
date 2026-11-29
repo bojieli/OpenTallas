@@ -1351,3 +1351,73 @@ def test_dense_flags_are_plain_bools_so_residual_rows_serialise():
     import re as _re
     src = (Path(__file__).resolve().parent / "street_rule.py").read_text()
     assert len(_re.findall(r"dense = bool\(", src)) >= 2
+
+
+# STREET-MX-PINS (FABLE-RC-HEAD 06:47, hd_lep0N_w u_rg2.u_pair MX): face pins follow the placed orientation.
+import pytest  # noqa: E402
+import core_place as CP  # noqa: E402
+import route_supply as RS  # noqa: E402
+
+_FACE = {"R0": "S", "MX": "N", "MY": "S", "R180": "N", "R90": "E", "R270": "W", "MXR90": "W", "MYR90": "E"}
+
+
+class _M:
+    def __init__(self, o, w=40.0, h=20.0, org=(100.0, 50.0)):
+        self.C = [dict(inst="u_c", origin_um=list(org), outline_um=[w, h], orient=o, pins_file="p.json")]
+        self.n = 1
+        self.inst = ["u_c"]
+        self.ori0 = [o]
+        self.org0 = [org]
+        self.dim = [(w, h)]
+        self.flip = "R0"
+
+    def core_origin(self, i):
+        return self.org0[i]
+
+    def core_orient(self, i):
+        return CP.comp(self.ori0[i], self.flip)
+
+
+def _base_pins(monkeypatch, pts):
+    monkeypatch.setattr(RS, "core_pins", lambda h, d, r: [("k_d",) + RS.orient_pt(h, x, y) for x, y in pts])
+
+
+@pytest.mark.parametrize("o", sorted(_FACE))
+def test_attach_pins_face_every_orientation(monkeypatch, o):
+    # 30 pins on the unrotated S face at x 5..34
+    _base_pins(monkeypatch, [(5.0 + k, 0.0) for k in range(30)])
+    M = _M(o)
+    SR.attach_pins(M, Path("."), Path("."))
+    assert {f: len(v) for f, v in M._sr_pins[0].items()} == {_FACE[o]: 30}
+    c = SR.core_models(M, {})[0]
+    pw, ph = RS.placed_dims(o, 40.0, 20.0)
+    assert (c["w"], c["h"]) == (pw, ph)
+    L = pw if _FACE[o] in "NS" else ph
+    assert all(0 <= p <= L for p, _ in c["pins"][_FACE[o]])
+
+
+def test_mx_pair_counts_facing_pins(monkeypatch):
+    """the HEAD case: an MX pair whose (base S) K pins sit on N, a bank 12.97 above them -> a street, not a pinless
+    sliver."""
+    _base_pins(monkeypatch, [(5.0 + k * 0.05, 0.0) for k in range(600)])
+    M = _M("MX", w=40.0, h=20.0, org=(0.0, 0.0))
+    SR.attach_pins(M, Path("."), Path("."))
+    a = SR.core_models(M, {})[0]
+    b = core("u_bank", 0.0, 20.0 + 12.97, 40.0, 10.0)
+    r = SR.pair_rule(a, b, CFG)
+    assert r["faces"] == ["N", "S"] and r["pins"][0] == 600 and r["kind"] == "street"
+    M0 = _M("R0", w=40.0, h=20.0, org=(0.0, 0.0))          # the same pins un-mirrored face away (S): a sliver
+    SR.attach_pins(M0, Path("."), Path("."))
+    r0 = SR.pair_rule(SR.core_models(M0, {})[0], b, CFG)
+    assert r0["pins"] == [0, 0] and r0["kind"] == "sliver"
+
+
+@pytest.mark.parametrize("rel", ["MX", "MY", "R180"])
+def test_core_models_follows_cluster_flip(monkeypatch, rel):
+    _base_pins(monkeypatch, [(5.0, 0.0), (0.0, 3.0)])        # one S pin at x 5, one W pin at y 3
+    M = _M("R0")
+    SR.attach_pins(M, Path("."), Path("."))
+    M.flip = rel
+    pins = SR.core_models(M, {})[0]["pins"]
+    exp = {"MX": {"N": [5.0], "W": [17.0]}, "MY": {"S": [35.0], "E": [3.0]}, "R180": {"N": [35.0], "E": [17.0]}}[rel]
+    assert {f: [round(p, 6) for p, _ in v] for f, v in pins.items()} == exp

@@ -629,3 +629,35 @@ def test_macro_hotspot_region_opt_in(tmp_path):
     d3 = json.loads((tmp_path / "out" / "route_supply_tst.json").read_text())
     assert d3["cfg"]["macro_hotspot"] == "local" and d3["cfg"]["hotspot_fail"] == rs.CALIB_HOTSPOT_FAIL
     assert "mhot_H" in r3["regions"] and r3["verdict"] in ("FAIL", "ok", "UNCHECKED")
+
+
+# STREET-MX-PINS (FABLE-RC-HEAD 06:47): orient_pt for every orientation.  A pin on the unrotated S face near the
+# W end (x=1, y=0.5) of a 10 x 4 macro placed at (100, 200) lands on the expected face of the PLACED box.
+import pytest  # noqa: E402
+
+_ORIENT_CASES = {  # orient: (placed w, placed h, expected placed point offset, face)
+    "R0": (10, 4, (1, 0.5), "S"), "MX": (10, 4, (1, 3.5), "N"), "MY": (10, 4, (9, 0.5), "S"),
+    "R180": (10, 4, (9, 3.5), "N"), "R90": (4, 10, (3.5, 1), "E"), "R270": (4, 10, (0.5, 9), "W"),
+    "MXR90": (4, 10, (0.5, 1), "W"), "MYR90": (4, 10, (3.5, 9), "E")}
+
+
+@pytest.mark.parametrize("o", sorted(_ORIENT_CASES))
+def test_orient_pt_every_orientation(o):
+    pw, ph, (ex, ey), face = _ORIENT_CASES[o]
+    h = dict(origin_um=[100.0, 200.0], outline_um=[10.0, 4.0], orient=o)
+    X, Y = rs.orient_pt(h, 1.0, 0.5)
+    assert (round(X - 100, 6), round(Y - 200, 6)) == (ex, ey)
+    assert rs.placed_dims(o, 10.0, 4.0) == (pw, ph)
+    u, v = X - 100, Y - 200
+    assert 0 <= u <= pw and 0 <= v <= ph                 # inside the placed box
+    assert min([(u, "W"), (pw - u, "E"), (v, "S"), (ph - v, "N")])[1] == face
+    # the 4 corners of the unrotated frame map onto the 4 corners of the placed box (a bijection, no scaling)
+    cs = {tuple(round(c, 6) for c in rs.orient_xy(o, 10, 4, x, y)) for x, y in ((0, 0), (10, 0), (0, 4), (10, 4))}
+    assert cs == {(0, 0), (pw, 0), (0, ph), (pw, ph)}
+
+
+def test_orient_def_aliases_and_unknown():
+    for d, o in rs.ORIENT_ALIAS.items():
+        assert rs.orient_xy(d, 10, 4, 1, 0.5) == rs.orient_xy(o, 10, 4, 1, 0.5)
+    with pytest.raises(ValueError):
+        rs.orient_xy("R45", 10, 4, 1, 0.5)

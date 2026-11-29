@@ -1816,7 +1816,11 @@ def check_reset(P, R):
 
 # ------------------------------------------------------------------------------------------- taps, hard cores
 def _orient_pt(o, w, h, x, y):
-    return {"R0": (x, y), "MX": (x, h - y), "MY": (w - x, y), "R180": (w - x, h - y)}[o]
+    """pin (x, y) of the unrotated w x h macro frame -> offset from the placed lower-left corner, all 8 orientations
+    (STREET-MX-PINS; same table as route_supply.ORIENT_XY, DEF aliases accepted)."""
+    o = {"N": "R0", "S": "R180", "W": "R90", "E": "R270", "FN": "MY", "FS": "MX", "FW": "MXR90", "FE": "MYR90"}.get(o, o)
+    return {"R0": (x, y), "MX": (x, h - y), "MY": (w - x, y), "R180": (w - x, h - y),
+            "R90": (h - y, x), "R270": (y, w - x), "MXR90": (y, x), "MYR90": (h - y, w - x)}[o]
 
 
 CORE_CELLS_MAX = 400_000      # COORD 10-23 (CORE-KS): above this a partition type must be built from hard cores

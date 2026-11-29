@@ -74,6 +74,8 @@ DIRECT_REACH = 405.0                 # 12.1e plan reach per registered hop
 
 
 def comp(a, b):
+    if b == "R0":
+        return a          # a fixed rotated core (R90 / R270 / MXR90 / MYR90) keeps its orient
     fa, fb = FLIP[a], FLIP[b]
     return INV[(fa[0] ^ fb[0], fa[1] ^ fb[1])]
 

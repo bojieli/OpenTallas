@@ -1164,24 +1164,51 @@ def face_anchor(tnew, M, WH0, WH1, fa, t0=None):
     return rec, errs
 
 
+def flip_face_pins(pins, rel, w, h):
+    """face pins {face: [(offset, bus)]} of a placed w x h core, after a further mirror rel (MX / MY / R180) of it."""
+    if rel in (None, "R0"):
+        return pins
+    out = {}
+    for f, lst in pins.items():
+        g, fl = f, False
+        if rel in ("MX", "R180"):
+            g = {"N": "S", "S": "N"}.get(g, g)
+            fl |= f in "EW"
+        if rel in ("MY", "R180"):
+            g = {"E": "W", "W": "E"}.get(g, g)
+            fl |= f in "NS"
+        L = (h if f in "EW" else w)
+        out[g] = sorted(((L - p if fl else p), b) for p, b in lst)
+    return out
+
+
 def core_models(M, partners):
-    """core dicts for analyze() from a core_place.TypeModel at its current state."""
+    """core dicts for analyze() from a core_place.TypeModel at its current state.  Pins and the box follow the
+    core's placed orientation (STREET-MX-PINS): a rotated core is h x w, a core mirrored since attach_pins (a
+    cluster flip) carries its pins to the mirrored faces."""
     cores = []
     for i in range(M.n):
         x0, y0 = M.core_origin(i)
-        w, h = M.dim[i]
-        cores.append(dict(inst=M.inst[i], x=float(x0), y=float(y0), w=float(w), h=float(h), pins=M._sr_pins[i],
+        o0 = M.ori0[i]
+        w, h = RS.placed_dims(o0, *M.dim[i])
+        pins = M._sr_pins[i]
+        o1 = M.core_orient(i) if o0 in CP.FLIP else o0      # rotated cores are fixed in core_place (no flips)
+        if o1 != o0:
+            pins = flip_face_pins(pins, CP.comp(o0, o1), w, h)
+        cores.append(dict(inst=M.inst[i], x=float(x0), y=float(y0), w=float(w), h=float(h), pins=pins,
                           partners=partners.get(M.inst[i], {}), has_conns=bool(partners.get("__conns__"))))
     return cores
 
 
 def attach_pins(M, die_dir, repo):
-    """per core: face -> [(offset along the face from the core origin, bus)] in the type frame (base orient)."""
+    """per core: face -> [(offset along the face from the core origin, bus)] in the type frame (base orient).
+    RS.core_pins already places every pin through the core's orient (all 8, route_supply.orient_xy); the faces are
+    those of the PLACED box (h x w for a rotated core)."""
     M._sr_pins = []
     for i, h in enumerate(M.C):
         pl = RS.core_pins(h, die_dir, repo)
         x0, y0 = M.org0[i]
-        w, hh = M.dim[i]
+        w, hh = RS.placed_dims(M.ori0[i], *M.dim[i])
         d = collections.defaultdict(list)
         for bus, x, y in pl:
             if "clk" in bus or bus.startswith("strap_"):
