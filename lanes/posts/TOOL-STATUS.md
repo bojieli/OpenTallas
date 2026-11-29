@@ -1,1 +1,2 @@
 - 2026-11-29 00:46 PST START 11-29 00:50 PST: G7 status.json + typed error ids (ot_deathclass reads first), G8 hold/waiver db (kit_wave_edit migration, expiry alerts in sweep), G13 sign-off checklist in signoff.py. Worktree epyc9 TOOL-STATUS/wt.
+- 2026-11-29 01:23 PST DIED [TOOL-STATUS] ot-push-main otpush-renewed-glider-2244918 on renewed-glider: rc=4 after 1544 s, ended 09:23:00, log /srv/opentallas-scratch2/claude/TOOL-STATUS/push2.log, cmd: ot-push-main  | class=TEST-FAIL cause=ot-push-main: rc 4: TESTS FAILED rc=2; nothing pushed
