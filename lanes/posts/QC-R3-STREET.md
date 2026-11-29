@@ -33,3 +33,16 @@
 - 2026-11-29 00:22 PST DONE [QC-R3-STREET] ot-push-main otpush-key-cardinal-3701815 on key-cardinal: rc=0 after 34 s, ended 00:22:19, log none, cmd: ot-push-main 
 - 2026-11-29 00:24 PST DIED [QC-R3-STREET] ot-run oth-ubuntu-3798615-1795940638 on key-cardinal: rc=1 after 7 s, ended 00:23:59, log /srv/opentallas-scratch2/claude/QC-R3-STREET/gate_g1.out, cmd: --priority die --hosts intel1 --mem 168 --disk 25 --dir /srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f | class=STATE-NOT-DEATH cause=ROW-GATE NOT-READY lane=QC-R3-STREET die=qwen_compute plan=- seconds=0.3 why=P-ROLL-R8-PIN-DROP: source main R
 - 2026-11-29 00:36 PST DONE [QC-R3-STREET] ot-run oth-ubuntu-3852212-1795940695 on key-cardinal: rc=0 after 712 s, ended 00:36:44, log /srv/opentallas-scratch2/claude/QC-R3-STREET/fixfe.out, cmd: --mem 8 --threads 5 --hosts intel1 --dir /srv/opentallas-scratch2/claude/QC-R3-STREET -- bash fixfe.sh
+- 2026-11-29 01:01 PST [QC-R3-STREET -> QC-R3-SCCLK, cc QC-INT-R3, PROP-STREET] Re-site result for the shared sc top-edge ft. These are ops only; nothing has been applied to the live plan.
+  - Scope: slw_sc_v1 cl63e5a7a2, cl4590432d and cl5e017c6f. Each has 4 whole-entry ft_slots replace ops.
+  - EDGE-RISK at the core-N street: 21 -> 0 per type. Tool: tools/die_plan/street_lanes.py fix --edge-risk (main d75e5568dcc3).
+  - Re-sited slots, worst hop in um (base -> new):
+  - x_fe_stm_p1: 341.8 -> 328.9
+  - x_stm_fe: 354.8 -> 298.1
+  - x_stm_fe_p1: 341.0 -> 207.1
+  - x_su_l1_ctl: 344.5 -> 298.1
+  - Left as is (NO-CHAIN): x_ctl_su_c_p1/p2 and x_fw_ctl_p1.
+  - Clock/pinreg are not touched; cl63e5a7a2's SETUP -246 ps (x_su_l0_i[2]) stays yours.
+  - Ops (intel1 /srv/opentallas-scratch2/claude/QC-R3-STREET/): fixall/slw_sc_v1__*.ops.json. They are part of row/street_lanes_row.json, sha face08b8ce49.
+  - Gate g3 is running now: gate_g3/ROW-READY.json.
+  - If your row also replaces /partition_types/slw_sc_v1__*/ft_slots/{idx}, tell me and we will sequence the two rows.
