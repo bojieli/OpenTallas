@@ -8681,6 +8681,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     # COORD 11-04 06:00 (2): opt-in kit-level cap; without the option the file is byte-identical to before
     (kd / "pre_floorplan_type.tcl").write_text((f"set ::ot_native_cell_limit {int(native_cell_cap)}\n" if native_cell_cap else "")
                                                + "source /work/native_cell_cap.tcl\nsource /work/prects_estimate.tcl\n"
+                                               + "source /work/fp_recovery_off.tcl\n"   # C-RST-RECOVERY-FP (kit_common_files)
                                                + hold_pad_dont_touch_tcl(P, tn, kd)
                                                + _XS.keep_tcl(xs_spec))
     import reset_tree as RT

@@ -274,7 +274,8 @@ def apply(kd, b, design, time_unit_ps=1.0, rc_cal=True, hold_ff_margin=HOLD_FF_M
         'source /work/native_cell_cap.tcl\n'
         'if {[info exists ::env(OT_CORE_PRE_FLOORPLAN_TCL)]} {\n'
         '  foreach hook $::env(OT_CORE_PRE_FLOORPLAN_TCL) { source $hook }\n'
-        '}\nsource /work/unplaced_setup_guard.tcl\n')
+        '}\nsource /work/unplaced_setup_guard.tcl\n'
+        'source /work/fp_recovery_off.tcl\n')                  # C-RST-RECOVERY-FP (staged by kit_common_files)
     cfg = [f"export OT_VCLK_TT = {b['tt'] / time_unit_ps:.4f}",
            f"export OT_VCLK_FF = {b['ff'] / time_unit_ps:.4f}",
            f"export OT_HOLD_FF_MARGIN = {hold_ff_margin:g}",

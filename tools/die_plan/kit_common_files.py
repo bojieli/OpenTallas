@@ -28,6 +28,8 @@ REPO = TOOL.parents[1]
 
 # kit file name -> source path relative to the repo
 FILES = {
+    # C-RST-RECOVERY-FP 11-29: PRE_FLOORPLAN hook, recovery/removal checks off inside the floorplan repair_timing only (opt-in OT_FP_RECOVERY_OFF=1)
+    "fp_recovery_off.tcl": "physical/common_flow/fp_recovery_off.tcl",
     "hold_sdc_guard.tcl": "tools/die_plan/hold_sdc_guard.tcl",
     "hold_pad_hb4.tcl": "physical/common_flow/hold_pad_hb4.tcl",
     "orfs_hold_mm.py": "tools/orfs_hold_mm.py",
