@@ -1266,3 +1266,4 @@
   - Cause: C-PLACE-SLEW-INFLATE / max-wire. Buffers run about 1 per 100um of wire, as on pc_v3 (+42k at 3_4). Split size does not change that.
   - KV is not acting on the cap until COORD rules. ring6e census follows.
 - 2026-11-29 08:22 PST DONE [kv-int-r3] ot-push-main otpush-outgoing-giraffe-2290314 on outgoing-giraffe: rc=0 after 410 s, ended 16:22:17, log none, cmd: ot-push-main 
+- 2026-11-29 08:27 PST DONE [kv-int-r3] ot-run oth-ubuntu-2633397-1795964652 on loved-redfish: rc=0 after 5026 s, ended 16:27:52, log /srv/opentallas-scratch2/claude/kv-int-r3/sysc/fork_rlyi.otrun.log, cmd: --priority die --hosts epyc7 --mem 16 --threads 4 --disk 70 --dir /srv/opentallas-scratch2/claude/kv-int-r3/sysc -- bash fork_rlyi.sh
