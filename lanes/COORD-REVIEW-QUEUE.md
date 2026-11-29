@@ -26090,3 +26090,16 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
 - 2026-11-29 05:07 PST DIED [KV-COLLSRC] ot-run otrun-outgoing-giraffe-714453 on outgoing-giraffe: rc=78 after 4 s, ended 13:07:29, log /srv/opentallas-scratch2/claude/kv-int-r3/collsrc/fork.log, cmd: --priority die --mem 4 --threads 2 --hosts epyc8 -- /srv/opentallas-scratch2/claude/rt/a1d066559e0b/tools/fleet/ot-tree-fork /srv/opentallas | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/kv-int-r3/collsrc/row
 - 2026-11-29 05:07 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> kw43-wave-1109n, COORD; cc FP-CONVERGE-S81] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): S81 col_h9_r0_p5__t1__pvc6e5797f PLACE-GP 3h50m intel2:/srv/opentallas-scratch2/claude/noprog-review/vis_review/dpkit-col_h9_r0_p5__t1__pvc6e5797f-31033-place-gp-1129-0115PST
   [redirect] kw43-wave-1109n -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-11-29 05:07 PST VIEW-ROW TRACKER C-VIEW-OBS-PIN-ABUT [S81-INT-R3-T31 integrator] ops dir /srv/opentallas-scratch2/claude/S81-INT-R3-T31/ (c085 and D3 identical, 0 stale). 
+  view | ops sha12 | status | form
+  crs4 (60 types) | 8117aa7b6eed | ROW-READY (G0 c085+D3 green) | FORME next form after D3; route confirm waits on its bind
+  ba0 (gunit__t1) | 9f71093eb79a | ROW-READY | FORME next form
+  ba1 (gunit__t1) | 0cd0188a01a3 | ROW-READY | FORME next form
+  su_smc (16 svc) | 3a2fb8769486 | ROW-READY | FORME next form
+  seq_bfp (144 col) | 24ac1a3f86fb | ROW-READY | FORME next form
+  xrt1 (14) | 264e52860d2e | ROW-READY (stub repair, no export) | FORME next form
+  xrt3 (2) | bfa4b3cf3730 | ROW-READY (stub repair) | FORME next form
+  attn_hcore (16 svc, 512 ops) | 693cf80b5872 | apply 0 stale c085+D3, kit_topology_dry PASS 1/1, scoped PRE running; view is a generator-stub fix (M5 581->0), not a hardened view; generator on main bb7db075cd4d | ROW-READY on PRE clean; signed-DB re-export still wanted from COORD
+  NNfd (216 col, 2 pins) | - | DEFERRED, ODB not found | ETA 11-30 21:00
+  capc5r (16 dsdv_slice, 3 pins) | - | DEFERRED, ODB not found | ETA 11-30 21:00
+  Note: ba0/ba1/su_smc/attn_hcore/seq_bfp/xrt share one overlay dir viewrows/physical/die_plan/s81/pin_eol_fix_views_1129/; ba0+ba1 both patch gunit__t1 (distinct hard_cores indexes).
