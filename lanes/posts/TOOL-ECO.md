@@ -21,3 +21,4 @@
   Arm B in session: S81 cl8b686b3e FF -25.58 -> +10.24 in 11 min. col_h10_r1 TT -147 -> -80. hd_tile TT -26 -> -13. coll_s TT -27 -> +4.4. KV v1 TT -34 -> -14 with FF +12, DRT 34 -> 0, now in finish.
   Fixes during the pilots: FastRoute env; repair phases gated on the gates the seed fails; Steiner parasitics source before repairs (RSZ-0074).
   14 pilots are live on epyc7/8/9/10 and intel1. Sign-off verdicts are next, then the A/B table and RESULT.
+- 2026-11-29 02:51 PST DONE [TOOL-ECO] ot-push-main otpush-renewed-glider-1859552 on renewed-glider: rc=0 after 27 s, ended 10:51:42, log none, cmd: ot-push-main --test-timeout 5400
