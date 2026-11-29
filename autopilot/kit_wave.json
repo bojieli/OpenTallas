@@ -7999,7 +7999,6 @@
      "OT_S81_VPW_BANK": "1"
     },
     "ot_s81sl_leaf__t17": {
-     "OT_MACRO_MOVES": "u_lf.u_vn.u_b:725.76:881.28,u_lf.u_vs:216.0:604.8,u_lf.u_vn.u_a:734.4:699.84,u_lf.u_vq:397.44:622.08,u_lf.u_vsw:190.08:371.52",
      "OT_NATIVE_RESET_SCOPE": "selected",
      "OT_GEN_M8_GRANT": "1",
      "OT_CONS_KIT": "1",
@@ -8158,8 +8157,7 @@
      "OT_CONS_UTIL": "0.25",
      "OT_CONS_MAX_LAYER": "M9",
      "OT_CONS_STRIP_ROWS": "1",
-     "OT_S81_VPW_BANK": "1",
-     "OT_MACRO_MOVES": "u_lf.u_vp.u_b0:302.4:920.16,u_lf.u_vp.u_b1:302.4:868.32"
+     "OT_S81_VPW_BANK": "1"
     },
     "ot_s81sl_leaf__t51": {
      "OT_NATIVE_RESET_SCOPE": "selected",
@@ -8295,7 +8293,6 @@
      "OT_S81_VPW_BANK": "1"
     },
     "ot_s81sl_leaf__t7": {
-     "OT_MACRO_MOVES": "u_lf.u_ve.u_s:1028.16:803.52:MY,u_lf.u_vn.u_a:475.2:665.28:R0,u_lf.u_vp.u_b0:216:717.12:R0,u_lf.u_vq:1105.92:656.64:R0,u_lf.u_vs:846.72:648:MY,u_lf.u_vsw:1149.12:406.08:R0",
      "OT_NATIVE_RESET_SCOPE": "selected",
      "OT_GEN_M8_GRANT": "1",
      "OT_PLACE_MAX_FANOUT": "32",
@@ -41258,7 +41255,15 @@
    },
    "retry_removed_intr3_t29": [
     "slice_station__t29__clc7772371@7:fix=4f638b4e9f8d"
-   ]
+   ],
+   "retry_removed_macromoves_t31": {
+    "why": "S81-INT-R3-T31 C-MACRO-MOVES-OVERLAP hub f99a9a041e0c: stale OT_MACRO_MOVES item_env keys (overlap on c085/D3) unset; revert = set /dies/s81/item_env/ot_s81sl_leaf__<t>/OT_MACRO_MOVES to the value here",
+    "removed": {
+     "ot_s81sl_leaf__t7": "u_lf.u_ve.u_s:1028.16:803.52:MY,u_lf.u_vn.u_a:475.2:665.28:R0,u_lf.u_vp.u_b0:216:717.12:R0,u_lf.u_vq:1105.92:656.64:R0,u_lf.u_vs:846.72:648:MY,u_lf.u_vsw:1149.12:406.08:R0",
+     "ot_s81sl_leaf__t17": "u_lf.u_vn.u_b:725.76:881.28,u_lf.u_vs:216.0:604.8,u_lf.u_vn.u_a:734.4:699.84,u_lf.u_vq:397.44:622.08,u_lf.u_vsw:190.08:371.52",
+     "ot_s81sl_leaf__t50": "u_lf.u_vp.u_b0:302.4:920.16,u_lf.u_vp.u_b1:302.4:868.32"
+    }
+   }
   },
   "s81_head": {
    "enabled": true,
