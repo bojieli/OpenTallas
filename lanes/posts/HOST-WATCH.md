@@ -2,3 +2,4 @@
 - 2026-11-28 20:10 PST HOST-DOWN epyc9 since 11-29 04:10 UTC: ssh: connect to host 185.8.106.92 port 22: Connection timed out
 - 2026-11-28 20:11 PST HOST-DOWN epyc11 since 11-29 04:00 UTC: ssh: connect to host 84.32.189.120 port 22: Connection timed out
 - 2026-11-28 21:49 PST HOST-UP epyc10 after 109 min
+- 2026-11-28 21:50 PST HOST-UP epyc9 after 99 min
