@@ -571,3 +571,60 @@ def test_declared_w_key_is_name_tree_plus_opened_files(env):
     prep(w4, "t1")
     (w4 / "sub" / "extra").write_text("")                      # a new name in W (an existence check could see it): miss
     assert "OT-ACTION MISS" in sh(env, w4, scr(w4), extra=d).stderr
+
+
+@need_bwrap
+def test_declared_input_keyed_on_opened_files_only(env):
+    tools = env["tmp"] / "it" / "tools"
+    mk(tools / "used.py", "U = 1\n")
+    mk(tools / "other.py", "O = 1\n")
+    mk(tools / "sub" / "deep.py", "D = 1\n")
+    d = ["--declared", "--input", str(tools)]
+    scr = lambda w: f"cat {tools}/used.py > {w}/o"  # noqa: E731
+    w1 = bare(env, "it1")
+    assert "STORED" in sh(env, w1, scr(w1), extra=d).stderr
+    (tools / "sub" / "deep.py").write_text("D = 2\n")              # a tool the stage never opened changed: still a hit
+    w2 = bare(env, "it2")
+    p = sh(env, w2, scr(w2), extra=d)
+    assert "OT-ACTION HIT" in p.stderr, p.stderr
+    (tools / "used.py").write_text("U = 2\n")                      # the opened tool changed: miss
+    w3 = bare(env, "it3")
+    p = sh(env, w3, scr(w3), extra=d)
+    assert "OT-ACTION MISS" in p.stderr and (w3 / "o").read_text() == "U = 2\n"
+    w4 = bare(env, "it4")                                          # --whole-inputs: any change in the tree splits the key
+    sh(env, w4, scr(w4), extra=d + ["--whole-inputs", "--no-lookup"])
+    (tools / "other.py").write_text("O = 2\n")
+    w5 = bare(env, "it5")
+    p = sh(env, w5, f"ls {tools} > /dev/null; " + scr(w5), extra=d)   # listing a dir keys its names, not the other files' bytes
+    assert "OT-ACTION" in p.stderr
+
+
+def test_volatile_receipts_do_not_split_the_key(env):
+    w = env["tmp"] / "vol"
+    w.mkdir()
+    roots = A.Roots([("W", str(w))], [])
+    (w / ".kw_inputs.json").write_text(json.dumps({"written": 1.0, "files": {"a.v": "x", ".rt_pin_run.json": "s1"}}))
+    d1 = A.file_digest(str(w / ".kw_inputs.json"), roots, None)
+    (w / ".kw_inputs.json").write_text(json.dumps({"written": 2.0, "files": {"a.v": "x", ".rt_pin_run.json": "s2"}}))
+    assert A.file_digest(str(w / ".kw_inputs.json"), roots, None) == d1
+    (w / ".kw_inputs.json").write_text(json.dumps({"written": 2.0, "files": {"a.v": "y"}}))
+    assert A.file_digest(str(w / ".kw_inputs.json"), roots, None) != d1
+    (w / ".rt_pin_run.json").write_text("{}")
+    assert A.file_digest(str(w / ".rt_pin_run.json"), roots, None) == "volatile"
+
+
+@need_bwrap
+def test_copy_of_immutable_file_is_restored_as_a_hardlink(env):
+    import time
+    rt = env["tmp"] / "hl" / "rt"
+    mk(rt / "tools" / "t.py", "T = 1\n")
+    os.chmod(rt / "tools" / "t.py", 0o444)
+    d = ["--declared", "--immutable", str(rt)]
+    scr = lambda w: f"mkdir -p {w}/launch/tools && cp -p {rt}/tools/t.py {w}/launch/tools/t.py && echo ok > {w}/o"  # noqa: E731
+    time.sleep(2.2)                                               # hash cache: files older than 2 s only
+    w1 = bare(env, "hl1")
+    assert "STORED" in sh(env, w1, scr(w1), extra=d).stderr
+    w2 = bare(env, "hl2")
+    p = sh(env, w2, scr(w2), extra=d)
+    assert "OT-ACTION HIT" in p.stderr, p.stderr
+    assert os.stat(w2 / "launch" / "tools" / "t.py").st_ino == os.stat(rt / "tools" / "t.py").st_ino

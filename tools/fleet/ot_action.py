@@ -202,10 +202,43 @@ def primary_key(desc):
 
 
 # ---- fingerprints -------------------------------------------------------------------------------------------------------------------------------
+# Bookkeeping receipts that carry wall-clock stamps and are rewritten by uncached stages (kit_resume.RUN_BIND_FILE: "rewritten at every
+# stage, never a kit input").  In a content key: None = the file's content is not keyed (its name still is); a set = those JSON keys
+# (any depth) and any entry named after a None file are dropped before hashing.  TOOL-CAS 11-29 (COORD item 2): preflight missed on them.
+VOLATILE = {".rt_pin_run.json": None, ".kw_inputs.json": {"written"}, "tools_rev.json": {"t"}}
+
+
+def _drop_volatile(x, keys):
+    if isinstance(x, dict):
+        return {k: _drop_volatile(v, keys) for k, v in x.items() if k not in keys and VOLATILE.get(k, 0) is not None}
+    if isinstance(x, list):
+        return [_drop_volatile(v, keys) for v in x]
+    return x
+
+
+def volatile_digest(path, roots):
+    """-> the key digest of a VOLATILE receipt, or None when the file is not one (or is not JSON: then it is keyed as it is)"""
+    keys = VOLATILE.get(os.path.basename(path), 0)
+    if keys == 0:
+        return None
+    if keys is None:
+        return "volatile"
+    try:
+        with open(path, "rb") as fh:
+            doc = json.loads(roots.norm_b(fh.read()))
+    except (OSError, ValueError):
+        return None
+    return CAS.sha_bytes(json.dumps(_drop_volatile(doc, keys), sort_keys=True).encode())
+
+
 def file_digest(path, roots, hc, st=None, raw=False):
     """content digest with root paths written as tokens (salt = the root values); raw: the bytes as they are (salt ''), cacheable across
     attempts -- used for declared input trees outside W, where a root path inside a file is content (a stricter key, never a looser one)"""
     st = st or os.stat(path)
+    if not raw:
+        v = volatile_digest(path, roots)
+        if v is not None:
+            return v
     salt = "" if raw else roots.salt
     d = hc.get(st, salt) if hc else None
     if d:
@@ -281,6 +314,14 @@ def name_tree_of(snap, roots):
     return h.hexdigest()
 
 
+def walk_dirs(top):
+    out = []
+    for d, dn, _fn in os.walk(top):
+        dn[:] = [n for n in dn if n != "__pycache__" and not os.path.islink(os.path.join(d, n))]
+        out.append(d)
+    return out
+
+
 class ReadWatch:
     """inotify IN_OPEN on every directory of the work dir that exists before the stage: the files any process opens there (the stage, its
     children, a container with the dir bind-mounted -- inotify is per inode, not per path).  No ptrace, so no per-syscall stop.  A stat()
@@ -288,22 +329,23 @@ class ReadWatch:
     caller keys the whole work dir by content instead (.complete is False)."""
     IN_OPEN, IN_Q_OVERFLOW, IN_ISDIR = 0x20, 0x4000, 0x40000000
 
-    def __init__(self, W, dirs):
+    def __init__(self, dirs):
+        """dirs: absolute directories to watch; .opened = absolute files opened, .listed = watched dirs opened (listed)"""
         import ctypes
         import struct
         self._struct = struct
-        self.opened, self.complete, self.wd = set(), True, {}
+        self.opened, self.listed, self.complete, self.wd = set(), set(), True, {}
         self._libc = ctypes.CDLL(None, use_errno=True)
         self.fd = self._libc.inotify_init1(os.O_NONBLOCK | os.O_CLOEXEC)
         if self.fd < 0:
             self.complete = False
             return
-        for rel in dirs:
-            w = self._libc.inotify_add_watch(self.fd, os.path.join(W, rel).encode(), self.IN_OPEN)
+        for d in dirs:
+            w = self._libc.inotify_add_watch(self.fd, d.encode(), self.IN_OPEN)
             if w < 0:
                 self.complete = False
                 break
-            self.wd[w] = rel
+            self.wd[w] = d
         self._stop = threading.Event()
         self._t = threading.Thread(target=self._loop, daemon=True)
         self._t.start()
@@ -325,8 +367,11 @@ class ReadWatch:
                 i += 16 + ln
                 if mask & self.IN_Q_OVERFLOW:
                     self.complete = False
-                elif mask & self.IN_OPEN and not mask & self.IN_ISDIR and name and wd in self.wd:
-                    self.opened.add(os.path.join(self.wd[wd], name))
+                elif mask & self.IN_OPEN and wd in self.wd:
+                    if not name:
+                        self.listed.add(self.wd[wd])
+                    elif not mask & self.IN_ISDIR:
+                        self.opened.add(os.path.join(self.wd[wd], name))
 
     def _loop(self):
         while not self._stop.is_set():
@@ -847,7 +892,7 @@ def build_entry(pk, desc, W, pre, pre_dig, post, T, roots, hc, store, stdout, st
                         if rel in pre["dirs"] else "M"
                 break
     # outputs: the W delta
-    files, links, dirs, reloc, pinned = {}, {}, [], [], {}
+    files, links, dirs, reloc, pinned, hardlinks = {}, {}, [], [], {}, {}
     for rel, meta in sorted(post["files"].items()):
         old = pre["files"].get(rel)
         if old and old[:3] == meta[:3] and old[3] == meta[3]:
@@ -866,6 +911,10 @@ def build_entry(pk, desc, W, pre, pre_dig, post, T, roots, hc, store, stdout, st
             for n in roots.tokens_in(data):
                 pinned[n] = roots.paths[n]
         files[roots.norm(rel)] = [OS.put_bytes(store, nd), len(nd), bool(meta[3] & 0o111)]
+        if LINK_ROOTS and nd == data and not meta[3] & 0o222:   # a read-only copy of a read-only file under an immutable root (a launch
+            src = link_source(p, rel, files[roots.norm(rel)][0], hc)   # tree composed from rt/<sha>): restored as a hardlink of it
+            if src:
+                hardlinks[roots.norm(rel)] = roots.norm(src)
         if old:                                           # rewritten in place: keyed on its content before the stage
             reads.setdefault(tok("W") + "/" + roots.norm(rel), "F:" + pre_dig[rel])
     for rel, t in sorted(post["links"].items()):
@@ -884,7 +933,7 @@ def build_entry(pk, desc, W, pre, pre_dig, post, T, roots, hc, store, stdout, st
     std = {"stdout": roots.norm_b(stdout).decode("utf-8", "replace"), "stderr": roots.norm_b(stderr).decode("utf-8", "replace")}
     std_sha = OS.put_bytes(store, CAS.canon(std))
     modes = {roots.norm(rel): meta[3] for rel, meta in post["files"].items() if roots.norm(rel) in files}
-    entry = {"pk": pk, "stage": desc["stage"], "desc": desc, "reads": reads, "outputs": tree_sha, "modes": modes, "reloc": reloc,
+    entry = {"pk": pk, "stage": desc["stage"], "desc": desc, "reads": reads, "outputs": tree_sha, "modes": modes, "reloc": reloc, "hardlinks": hardlinks,
              "pinned_roots": pinned, "deleted": deleted, "listings": listings, "stdout": std_sha, "rc": rc, "wall_s": round(wall, 1),
              "host": os.uname().nodename, "recorded_at": time.time(), "n_outputs": len(files), "out_bytes": sum(v[1] for v in files.values())}
     return entry, why
@@ -919,7 +968,31 @@ def check_entry(e, roots, hc, W):
     return None
 
 
-def materialise(e, W, roots, store, read_obj):
+LINK_ROOTS = []      # immutable roots (--immutable): an output that is a hardlink of a file under one is recorded as such (COORD item 3)
+
+
+def link_source(p, rel, sha, hc):
+    """-> a read-only file under an immutable root with the same bytes as output p (sha, raw), matched on a trailing part of rel, or None.
+    Read-only on both sides, so a later in-place write fails instead of reaching the root (same device: a hardlink cannot cross one)."""
+    try:
+        st = os.stat(p)
+    except OSError:
+        return None
+    parts = rel.split("/")
+    for R in LINK_ROOTS:
+        for i in range(len(parts)):
+            c = os.path.join(R, *parts[i:])
+            try:
+                cs = os.stat(c)
+            except OSError:
+                continue
+            if cs.st_dev == st.st_dev and cs.st_size == st.st_size and stat.S_ISREG(cs.st_mode) and not cs.st_mode & 0o222 \
+                    and file_digest(c, None, hc, cs, raw=True) == sha:
+                return c
+    return None
+
+
+def materialise(e, W, roots, store, read_obj, hc=None):
     tree = json.loads(read_obj(e["outputs"]))
     std = json.loads(read_obj(e["stdout"]))
     D = roots.denorm
@@ -927,7 +1000,16 @@ def materialise(e, W, roots, store, read_obj):
         q = os.path.normpath(os.path.join(W, D(rel)))
         if not under(q, W) or q == W:
             raise CAS.CasError(f"entry path {rel!r} leaves the work dir")
-    blobs = {sha: read_obj(sha) for sha, _size, _exe in tree["files"].values()}
+    hl = e.get("hardlinks") or {}
+    linked = {}
+    for rel, src in hl.items():                       # link only when the source still holds the recorded bytes (rt moved = other bytes)
+        sp_ = roots.denorm(src)
+        try:
+            if rel in tree["files"] and os.path.isfile(sp_) and file_digest(sp_, roots, hc, raw=True) == tree["files"][rel][0]:
+                linked[rel] = sp_
+        except OSError:
+            pass
+    blobs = {sha: read_obj(sha) for r_, (sha, _size, _exe) in tree["files"].items() if r_ not in linked}
     for rel in e.get("deleted") or []:
         p = os.path.join(W, D(rel))
         if os.path.islink(p) or os.path.isfile(p):
@@ -942,6 +1024,17 @@ def materialise(e, W, roots, store, read_obj):
     reloc = set(e.get("reloc") or [])
     modes = e.get("modes") or {}
     for rel, (sha, _size, exe) in sorted(tree["files"].items()):
+        if rel in linked:
+            p = os.path.join(W, D(rel))
+            os.makedirs(os.path.dirname(p), exist_ok=True)
+            if os.path.isdir(p) and not os.path.islink(p):
+                shutil.rmtree(p)
+            tmp = os.path.join(os.path.dirname(p), ".ota.ln." + os.path.basename(p))
+            if os.path.lexists(tmp):
+                os.unlink(tmp)
+            os.link(linked[rel], tmp)
+            os.replace(tmp, p)
+            continue
         data = blobs[sha]
         if rel in reloc:
             data = roots.denorm_b(data)
@@ -1043,6 +1136,7 @@ def main(argv=None):
     ap.add_argument("--docker-image", action="append", default=[], help="DECLARED: the stage runs this container image through the host docker "
                                                                         "daemon (socket bound in); keyed by the image id. The container must "
                                                                         "mount only paths under W")
+    ap.add_argument("--whole-inputs", action="store_true", help="DECLARED: key each --input tree by its whole content (no inotify read set)")
     ap.add_argument("--whole-w", action="store_true", help="DECLARED: key the whole work dir by content (no inotify read set)")
     ap.add_argument("--input", action="append", default=[], help="DECLARED: an input file or tree (keyed by content)")
     ap.add_argument("--immutable", action="append", default=[], help="DECLARED: an immutable named snapshot dir (rt/<sha>): keyed by its path")
@@ -1079,6 +1173,7 @@ def main(argv=None):
                             "sealed": sorted(roots.norm(os.path.abspath(x).rstrip("/")) for x in a.sealed),         # serves this one
                             "inner": bool(a.inner_sandbox)}
     pk = primary_key(desc)
+    LINK_ROOTS[:] = [os.path.abspath(x).rstrip("/") for x in a.immutable]
     if a.op == "key":
         print(json.dumps({"pk": pk, "desc": desc}, indent=1, sort_keys=True))
         return 0
@@ -1092,7 +1187,7 @@ def main(argv=None):
             lk = time.time() - t0
             if e:
                 try:
-                    std = materialise(e, W, roots, store, read_obj)
+                    std = materialise(e, W, roots, store, read_obj, hc)
                 except (CAS.CasError, OSError, ValueError, KeyError) as x:
                     print(f"OT-ACTION BROKEN-ENTRY {a.stage} {e.get('eid', '')[:12]}: {x}; running the stage", file=sys.stderr, flush=True)
                     e, why = None, f"stored entry unusable: {x}"
@@ -1158,7 +1253,12 @@ def main(argv=None):
             env = stage_env(os.environ)
             if a.declared:
                 env["OT_DECLARED_INPUTS"] = json.dumps(vis + [W, tmpdir])
-            rw = ReadWatch(W, [d for d in pre["dirs"]]) if a.declared and not a.whole_w and len(pre["dirs"]) < 20000 else None
+            rw = None
+            if a.declared and not a.whole_w:               # W dirs, and the dirs of each declared input tree unless --whole-inputs
+                wdirs = [os.path.join(W, d) if d else W for d in pre["dirs"]]
+                idirs = [] if a.whole_inputs else [d for x in a.input if os.path.isdir(x) for d in walk_dirs(os.path.abspath(x).rstrip("/"))]
+                if len(wdirs) + len(idirs) < 200000:
+                    rw = ReadWatch(wdirs + idirs)
             try:
                 rc, out, err, trp = run_traced(cmd, cwd, W, tmpdir, sandbox, env, declared=decl)
             finally:
@@ -1200,10 +1300,22 @@ def main(argv=None):
                 if a.declared:
                     if rw is not None and rw.complete:     # W keyed by its name tree + the pre-existing files the stage opened
                         decl_reads[tok("W")] = "N:" + name_tree_of(pre, roots)
-                        for rel in sorted(rw.opened):
-                            if rel in pre_dig and not excluded(rel, EXCLUDE) and rel.split("/")[-1] != "__pycache__":
+                        for ap_ in sorted(rw.opened):
+                            rel = os.path.relpath(ap_, W) if under(ap_, W) else None
+                            if rel and rel in pre_dig and not excluded(rel, EXCLUDE) and rel.split("/")[-1] != "__pycache__":
                                 decl_reads[tok("W") + "/" + roots.norm(rel)] = "F:" + pre_dig[rel]
-                        entry["w_opened"] = len(rw.opened)
+                        entry["w_opened"] = sum(1 for x in rw.opened if under(x, W))
+                        if not a.whole_inputs:            # an input tree keyed on what the stage opened: its files' content and the
+                            for x in a.input:             # listings of the dirs it listed (Python's import finder lists every dir it
+                                x = os.path.abspath(x).rstrip("/")   # searches), not the whole tree -- a tool change outside that
+                                if not os.path.isdir(x):             # closure still hits (COORD item 4, Bazel action inputs)
+                                    continue
+                                decl_reads[roots.norm(x)] = fingerprint(x, "S", roots, hc)
+                                for f in sorted(p_ for p_ in rw.opened if under(p_, x) and "/__pycache__/" not in p_ and not p_.endswith(".pyc")):
+                                    decl_reads[roots.norm(f)] = fingerprint(f, "F", roots, hc)
+                                for d in sorted(p_ for p_ in rw.listed if under(p_, x) or p_ == x):
+                                    decl_reads[roots.norm(d)] = fingerprint(d, "D", roots, hc)
+                            entry["inputs_opened"] = sum(1 for p_ in rw.opened if not under(p_, W))
                     entry["reads"].update(decl_reads)
                     entry["declared"] = True
                     for x in a.input:                     # B3 for declared files
