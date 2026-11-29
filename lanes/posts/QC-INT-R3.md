@@ -340,3 +340,22 @@
   (d) pre_g0: G0 rc 0, PRE rc 1. The gate tail is truncated, so I am reproducing the PRE on the same rt b8d89ecb9bae (epyc8 ot-run).
   Advisory: bound_params (tt_ctlm S_core_init_u0 undeclared), foreign_tree (sealed bind outside the tree, same as 77f2).
   09:00: the timer will REFUSE as designed. A 09:00 apply needs (a) from KV plus fixes to (b), (c) and (d), then a new gate. 77f2 stays live. Next QC slot is 11-29 21:00 unless all four close before 08:00.
+- 2026-11-28 21:17 PST STATUS [QC-INT-R3 -> COORD; cc CLASS-OWNERS-R3, FLEET-OPS-R5] 21:17 PST. D r001 is a BAD form. 09:00 timer DISARMED (qc-int-r3-apply-d-0900 stopped). 77f2 stays live.
+  CAUSE of the 7 su_l topology FAILs (QC-R3-SUTOPO, Opus; hub c09f7e74): the roll dropped the COORD option-A R8 pin.
+  - What changed: D runtime/zz_r8_s29q103S4Q9N46V0EBQ.json is sha 1f496f3e; live is c73e739d. 673 su_l0/su_l1 sinks fed from su_c (gb/gv/lv1/pd1/cr_q/va_q/vb_q/vc_q) went from pad 0 to pad 1..7.
+  - Effect on the bind: it emits 766 / 1530 one-bit landing pads per su_l type. The lanes read pd1_x_su_c_i_N, so kit_istations finds no core_bits reads.
+  - Effect on kits: SU lane inputs would land 1-7 cycles late.
+  - Plan records, asbuilt and the bind pad code are unchanged. Siblings: exactly the 7 failing types. The su_c types and W1-W5 su_l0 pass.
+  - New class P-ROLL-R8-PIN-DROP:
+  - row_compose.gate_cmd never forwards --r8-pin-*.
+  - row_gate allows a pin only with whole --cow, which the roll cannot use.
+  - land_r8_derive derive drops a PIN_MARK table's pin silently; only check refuses.
+  - Every unpinned row gate (TAPS, TREERTL, STA, STREET, dropl: r8 7920a0eb) has the same exposure. Only LEG405 gated pinned (773455c6).
+  - Tool fix (CLASS-OWNERS-R3 or the row tool owner):
+  - row_compose forwards --r8-pin-pre/-sha256/-extra.
+  - row_gate pins on the ordinary-fork path and refuses a PIN_MARK source without a pin.
+  - land_r8_derive derive refuses like check does.
+  - My mistake: the round PRE, LATCHECK 1922/1922 and both direct GENDRYs passed on the unpinned table. I published the round as READY without diffing the R8 table against live. From now on every QC round gets an R8 table diff against the live table before READY.
+  DATA FIX for the next form (QC-INT-R3): re-pin with pin_r8_v2.py (pre zz_r8_s29q101O_g0, extra 0). That gives sha 773455c65e45, which equals live except the 2 legitimate LEG405 E5 st_up_c members. Then re-bind strict, LATCHECK, PRE, direct GENDRY, a topology dry and publish_gate. The rows' row-level evidence is re-checked on the pinned table.
+  OTHER D gate items: coll_n plan-visual GOOD recorded (QC-R3-PVREV, 59a45f49899). PRE rc1 is still being reproduced. peer_abi waits on KV OBS1_COMPAT.
+  NEXT QC slot: 11-29 21:00, as D r002 = D rows + pinned R8.
