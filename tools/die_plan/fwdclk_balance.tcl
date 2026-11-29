@@ -28,7 +28,7 @@
 # Knobs: OT_FWB_HI (60), OT_FWB_LO (-285), OT_FWB_GAIN (2), OT_FWB_MAX (12), OT_FWB_BUFS, OT_FWB_CLOCK (clk),
 #   OT_FWB_WIN_HI (171.6) / OT_FWB_WIN_LO (-385): the stock receiver window; a port left outside it prints OT_FWB WINDOW-FAIL.
 # Safety (Opus reviews 11-29): any error rolls back every buffer and net this run made (ports back on their own nets), so
-# 4_1_cts.odb is either fully balanced and legalized or untouched; names are unique on a re-run; the final DONE / SUMMARY
+# 4_1_cts.odb is either fully balanced and legalized or carries none of its buffers (cells DPL already moved stay legal); names are unique on a re-run; the final DONE / SUMMARY
 # numbers are measured after detailed_placement.
 
 # ---- pure decision helpers (tclsh-testable) -----------------------------------------------------------------------
@@ -117,7 +117,7 @@ proc ot_fwb_insert {block bm ain aout r} {
     while {[$block findInst "ot_fwb_${tag}_$k"] ne "NULL" || [$block findNet "ot_fwb_n_${tag}_$k"] ne "NULL"} { incr k }
     set b [odb::dbInst_create $block $bm "ot_fwb_${tag}_$k"]
     if {$b eq "NULL"} { error "OT_FWB: cannot create buffer on $port" }
-    if {![dict exists $::ot_fwb_orig $port]} { dict set ::ot_fwb_orig $port [list $bt $old] }
+    if {![dict exists $::ot_fwb_orig $port]} { dict set ::ot_fwb_orig $port [list $bt $old [$old isDoNotTouch]] }
     lappend ::ot_fwb_objs $b
     $b setLocation [expr {int($px)}] [expr {int($py)}]
     $b setPlacementStatus PLACED
@@ -158,12 +158,11 @@ proc ot_fwb_rollback {block} {
   # undo every edit of this run: each touched port back on its original net, every inserted buffer and net destroyed
   set nb 0
   dict for {port pair} $::ot_fwb_orig {
-    lassign $pair bt old
-    set dt [$old isDoNotTouch]
-    if {$dt} { $old setDoNotTouch 0 }
+    lassign $pair bt old dt
+    $old setDoNotTouch 0
     $bt disconnect
     $bt connect $old
-    if {$dt} { $old setDoNotTouch 1 }
+    $old setDoNotTouch $dt
   }
   foreach o $::ot_fwb_objs {
     if {[string match *dbInst* $o]} { $o setDoNotTouch 0; odb::dbInst_destroy $o; incr nb }
@@ -298,7 +297,7 @@ proc ot_fwb_run {} {
 if {![info exists ::ot_fwb_lib_only]} {
   if {[catch { ot_fwb_run } e]} {
     set nb 0
-    if {[info exists ::ot_fwb_objs] && [llength $::ot_fwb_objs]} {
+    if {([info exists ::ot_fwb_objs] && [llength $::ot_fwb_objs]) || ([info exists ::ot_fwb_orig] && [dict size $::ot_fwb_orig])} {
       if {[catch { set nb [ot_fwb_rollback [ord::get_db_block]] } e2]} { error "OT_FWB: error $e and rollback failed: $e2" }
       estimate_parasitics -placement
     }
