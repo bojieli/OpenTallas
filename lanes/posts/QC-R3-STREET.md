@@ -27,3 +27,4 @@
   - EDGE = ft_corridor.place_slot re-site, with hot street bands + heavy spines as obstacles. Same stations, zero cycles.
   Trial: fw cl6740 FORM->0; fe_v2 SPINE+HUBLEG->0 (16 chains channelized, 10 unfit, residual spine 5.2k ~ clf110fab2 GOOD level). sc running.
 - 2026-11-29 00:04 PST DONE [QC-R3-STREET] ot-push-main otpush-key-cardinal-2975536 on key-cardinal: rc=0 after 38 s, ended 00:04:45, log none, cmd: ot-push-main 
+- 2026-11-29 00:18 PST DONE [QC-R3-STREET] ot-run oth-ubuntu-2959270-1795939435 on key-cardinal: rc=0 after 895 s, ended 00:18:47, log none, cmd: --mem 24 --threads 16 --hosts intel1 --dir /srv/opentallas-scratch2/claude/QC-R3-STREET -- bash fixall.sh
