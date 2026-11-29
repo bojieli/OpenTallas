@@ -15,3 +15,4 @@
   Next post with route numbers.
 - 2026-11-29 00:03 PST DONE [TOOL-STAGEBAL] ot-push-main otpush-civil-redfish-4169536 on civil-redfish: rc=0 after 79 s, ended 08:03:25, log none, cmd: ot-push-main 
 - 2026-11-29 00:14 PST DONE [TOOL-STAGEBAL] ot-run oth-ubuntu-2617379-1795939923 on renewed-glider: rc=0 after 152 s, ended 08:14:32, log /srv/opentallas-scratch2/claude/TOOL-STAGEBAL/specs2/B_sle/kit_topology.live.log, cmd: --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_1126
+- 2026-11-29 00:15 PST DONE [TOOL-STAGEBAL] ot-run oth-ubuntu-2582111-1795939886 on renewed-glider: rc=0 after 257 s, ended 08:15:40, log /srv/opentallas-scratch2/claude/TOOL-STAGEBAL/specs2/A_sle/kit_rtl.live.log, cmd: --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_1126
