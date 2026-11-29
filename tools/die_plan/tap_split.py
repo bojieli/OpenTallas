@@ -152,6 +152,67 @@ def split_type(taps, n_grid, pts, legalize, cap=CAP, target=TARGET, far_added=FA
     return new, dict(history=hist, load=load.tolist(), far=far.tolist(), asg=asg, stuck=sorted(int(j) for j in stuck))
 
 
+# ---------------------------------------------------------------------------------------------------- blocked-site refine
+def refine_blocked(cur, pts, legalize, cap=CAP, max_add=800, lattice=8.64, pad=210.0, max_cands=9000):
+    """C-TAP-LOAD 11-29 (tap-site legalizer).  split_type stops on a tap whose sinks sit in a macro slot: every k-medians
+    centre is halo-blocked and legalises onto (or beside) an EXISTING tap, so the load never falls (S81 leaf t15 / t37 / kv_leaf t5:
+    one grid tap, 4-6 k sinks, 108 um from the nearest free site).  Here the hot tap's sinks pick the site: every point of an
+    8.64 um lattice over the sinks' bounding box is costed first (the best split of the hot tap's load between the tap and the
+    candidate, nearest-tap rule, Manhattan), then legalised in cost order; the first candidate that is ALREADY legal (legalize
+    returns it unchanged: outside every macro halo and the tap spacing) becomes a new tap.  A candidate that has to be moved is
+    skipped, never moved, so the new tap really takes the sinks it was costed for.  A tap with no legal improving site is left
+    (stuck).  cur [(name, x, y)] (existing + split_type's new taps), pts (m,3).  -> (extra [(x, y)], info like split_type)."""
+    cur = list(cur)
+    extra = []
+    stuck = set()
+    for _ in range(max_add):
+        asg, load, far = nearest(cur, pts)
+        over = [int(j) for j in np.argsort(-load, kind="stable") if load[j] > cap and int(j) not in stuck]
+        if not over:
+            break
+        j = over[0]
+        sel = pts[asg == j]
+        tx, ty = cur[j][1], cur[j][2]
+        step = lattice
+        def axis(lo, hi, st):       # sites on the same 2.16 um lattice the legalizers use (multiples of the step)
+            return np.arange(math.floor((lo - pad) / st) * st, hi + pad + 1e-9, st)
+        xs = axis(sel[:, 0].min(), sel[:, 0].max(), step)
+        ys = axis(sel[:, 1].min(), sel[:, 1].max(), step)
+        while len(xs) * len(ys) > max_cands:
+            step *= 1.5
+            step = round(step / 2.16) * 2.16
+            xs = axis(sel[:, 0].min(), sel[:, 0].max(), step)
+            ys = axis(sel[:, 1].min(), sel[:, 1].max(), step)
+        cx, cy = np.meshgrid(xs, ys)
+        cand = np.column_stack([cx.ravel(), cy.ravel()])
+        d_old = np.abs(sel[:, 0] - tx) + np.abs(sel[:, 1] - ty)
+        w = sel[:, 2]
+        tot = float(w.sum())
+        cost = np.empty(len(cand))
+        for s0 in range(0, len(cand), 256):
+            c = cand[s0:s0 + 256]
+            d_new = np.abs(sel[None, :, 0] - c[:, None, 0]) + np.abs(sel[None, :, 1] - c[:, None, 1])
+            take = (d_new < d_old[None, :]) * w[None, :]
+            lc = take.sum(axis=1)
+            cost[s0:s0 + 256] = np.maximum(lc, tot - lc)
+        taken = [(a[1], a[2]) for a in cur]
+        placed = False
+        for idx in np.argsort(cost, kind="stable")[:400]:
+            if cost[idx] >= load[j] - 1e-9:
+                break
+            x, y = float(cand[idx, 0]), float(cand[idx, 1])
+            lx, ly = legalize(x, y, taken)
+            if abs(lx - x) + abs(ly - y) < 1e-6:
+                cur.append((f"@r{len(extra)}", x, y))
+                extra.append((x, y))
+                placed = True
+                break
+        if not placed:
+            stuck.add(j)
+    asg, load, far = nearest(cur, pts)
+    return extra, dict(load=load.tolist(), far=far.tolist(), asg=asg, stuck=sorted(stuck))
+
+
 # ------------------------------------------------------------------------------------------------------------- jsonpatch
 def _walk(doc, path):
     cur = doc

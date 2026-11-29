@@ -73,8 +73,13 @@ def _split(plan, tn, points, cap, target, span):
             return tap_split.explicit_legalize(tile, x, y, taken + core)
         return schema.tap_clear(tile, x, y, taken, strict=True)[:2]
 
-    return tap_split.split_type(sites, fixed, points, legalize, cap=cap, target=target,
-                                far_added=span, far_grid=span, split_above=cap)
+    new, info = tap_split.split_type(sites, fixed, points, legalize, cap=cap, target=target,
+                                     far_added=span, far_grid=span, split_above=cap)
+    if max(info["load"]) > cap:         # C-TAP-LOAD: hot taps in a macro slot: seat taps on legal sites the sinks choose
+        cur = list(sites) + [(f"@{i}", a, b) for i, (a, b) in enumerate(new)]
+        extra, info = tap_split.refine_blocked(cur, points, legalize, cap=cap)
+        new = list(new) + extra
+    return new, info
 
 
 def _plan_type(raw, plan, tn, manifest, entry, bins_dir, tree, cap, target, span):
