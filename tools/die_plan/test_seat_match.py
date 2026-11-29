@@ -230,3 +230,27 @@ def test_relay_split_clone_names_drop_the_bound_prefix(tmp_path):
                                             "rs_place_all [dict create {u_rr.rst_n[4]__rs0} {1 2} {u_rr.rst_n[4]__rs1} {3 4}]\n")
     assert SM.kit_clones(tmp_path) == {"u_rr.rst_n[4]__rs0", "u_rr.rst_n[4]__rs1"}
     assert SM.kit_lines(tmp_path) == []                                       # the kit seat_miss read passes
+
+
+# C-RELAY-SEAT-KEYMISS lint false positive (S81 serdes t3 / t15, 11-29): a key that ends at the output port of an ot_pl_pad instance
+# (u_core.u_dec.u_face_q_d.q, rs_rank_line seat) is a register of the kit RTL, not an unjudgeable key.
+def test_pad_primitive_port_key_is_ok():
+    top = "module top (input wire ck);\n  ot_s81_kp4_dec_x u_dec (.ck(ck));\nendmodule\n"
+    dec = ("module ot_s81_kp4_dec_x (input wire ck);\n"
+           "    ot_pl_pad #(.W(((511) - (0) + 1)), .N(1)) u_face_q_d (.ck(ck_out), .d(face_q_d), .q(q_d));   // region out, t = 6\n"
+           "    ot_pl_pad #(.W(1), .N(1)) u_face_q_v (.ck(ck_out), .d(face_q_v), .q(q_v));\nendmodule\n")
+    mods = {"ot_s81_kp4_dec_x": dec, "top": top}
+    keys = {"u_dec.u_face_q_d.q": [1.0, 2.0], "u_dec.u_face_q_d.q[7]": [1.0, 2.0], "u_dec.u_face_q_v.q": [1.0, 2.0],
+            "u_dec.u_face_q_d.nonport": [1.0, 2.0], "u_dec.u_no_such_pad.q": [1.0, 2.0]}
+    got = SM.judge(keys, top, modules=mods)
+    assert got["u_dec.u_face_q_d.q"] == "OK" and got["u_dec.u_face_q_d.q[7]"] == "OK" and got["u_dec.u_face_q_v.q"] == "OK", got
+    assert got["u_dec.u_face_q_d.nonport"] == "UNKNOWN", got        # a name that is not a pad port still fails (not judged)
+    assert got["u_dec.u_no_such_pad.q"] == "UNKNOWN", got           # a missing instance is never OK
+
+
+def test_instance_with_a_ternary_parameter_is_found():
+    # ot_s81_rck_dec #(.MUT((MUT >= 1 && MUT <= 4) ? MUT : 0)) u_dec: parentheses nested two deep in the parameter list
+    text = ("module m (input wire clk);\n"
+            "  ot_s81_rck_dec #(.MUT((MUT >= 1 && MUT <= 4) ? MUT : 0)) u_dec (.clk(clk));\n"
+            "endmodule\n")
+    assert SM.bound_instances(text).get("u_dec") == ("ot_s81_rck_dec", {"MUT": None}) or "u_dec" in SM.bound_instances(text)
