@@ -228,7 +228,23 @@ def volatile_digest(path, roots):
             doc = json.loads(roots.norm_b(fh.read()))
     except (OSError, ValueError):
         return None
+    if os.path.basename(path) == ".kw_inputs.json" and isinstance(doc.get("files") if isinstance(doc, dict) else None, dict):
+        doc["files"] = {k: _receipt_entry(os.path.dirname(path), k, v) for k, v in doc["files"].items()}
     return CAS.sha_bytes(json.dumps(_drop_volatile(doc, keys), sort_keys=True).encode())
+
+
+def _receipt_entry(base, rel, sha):
+    """a .kw_inputs.json entry is the raw sha256 of base/rel when that stage ran.  Some of those files hold the attempt path or a stamp, so the
+    sha differs per attempt although the files are keyed equal (normalised); what the reader can act on is whether the receipt still
+    matches the file next to it -> "=" when it does (exact for that question), else the sha itself"""
+    try:
+        h = hashlib.sha256()
+        with open(os.path.join(base, rel), "rb") as fh:
+            for blk in iter(lambda: fh.read(1 << 20), b""):
+                h.update(blk)
+        return "=" if h.hexdigest() == sha else sha
+    except OSError:
+        return sha
 
 
 def file_digest(path, roots, hc, st=None, raw=False):
@@ -708,6 +724,36 @@ def changed_files(W, pre):
     return any(pre["files"].get(r) != m for r, m in post["files"].items())
 
 
+SYSTEM_RO = ("/usr", "/bin", "/sbin", "/lib", "/lib32", "/lib64", "/libx32", "/etc", "/opt", "/sys", "/snap", "/var/lib", "/proc", "/dev",
+             "/var/tmp")                                   # /tmp inside is a private tmpfs, not the host /tmp
+
+
+def undeclared_links(W, pre, visible):
+    """DECLARED: symlinks the stage made in W whose target exists on the host but was not visible inside the sandbox.  A tolerant
+    reader that globbed or linked an undeclared tree (a glob left as a literal '*', a link to a file it could not see) exits 0 with
+    wrong bytes; such a link is the trace it leaves.  -> list of (rel, target)"""
+    vis = tuple(os.path.abspath(v).rstrip("/") for v in visible) + SYSTEM_RO + (HOME + "/.local", HOME + "/.cache")
+    out = []
+    for d, dn, fn in os.walk(W):
+        for n in dn + fn:
+            p = os.path.join(d, n)
+            if not os.path.islink(p):
+                continue
+            rel = os.path.relpath(p, W)
+            t = os.readlink(p)
+            if pre["links"].get(rel) == t:
+                continue
+            ta = os.path.normpath(t if t.startswith("/") else os.path.join(d, t))
+            if under(ta, W) or any(under(ta, v) for v in vis):
+                continue
+            q = ta                                    # the target, or (a literal glob) its nearest existing parent dir
+            while "*" in os.path.basename(q) or "?" in os.path.basename(q):
+                q = os.path.dirname(q)
+            if os.path.lexists(q) and q not in ("/", ""):
+                out.append((rel, ta))
+    return out
+
+
 def docker_image_id(name):
     try:
         r = subprocess.run(["docker", "image", "inspect", "--format", "{{.Id}}", name], capture_output=True, text=True, timeout=60)
@@ -809,6 +855,27 @@ def sealed_ok(root):
     except OSError:
         return None
     return m
+
+
+_REF_PATH = re.compile(r"(?<![\w.~-])/[\w.@+=-]+(?:/[\w.@+=-]+)+")
+
+
+def ref_trees(f):
+    """-> the snap roots named by the absolute paths in file f: for each path, the nearest ancestor holding .src-manifest.sha256"""
+    try:
+        with open(f, encoding="utf-8", errors="replace") as fh:
+            text = fh.read(64 << 20)
+    except OSError:
+        return []
+    out = set()
+    for m in set(_REF_PATH.findall(text)):
+        d = os.path.normpath(m)
+        while d not in ("/", "") and d.count("/") >= 3:
+            if os.path.isfile(os.path.join(d, ".src-manifest.sha256")):
+                out.add(d)
+                break
+            d = os.path.dirname(d)
+    return sorted(out)
 
 
 def _sealed_root(p):
@@ -1140,6 +1207,9 @@ def main(argv=None):
     ap.add_argument("--whole-w", action="store_true", help="DECLARED: key the whole work dir by content (no inotify read set)")
     ap.add_argument("--input", action="append", default=[], help="DECLARED: an input file or tree (keyed by content)")
     ap.add_argument("--immutable", action="append", default=[], help="DECLARED: an immutable named snapshot dir (rt/<sha>): keyed by its path")
+    ap.add_argument("--refs", action="append", default=[], help="a file (JSON or text; a missing one names nothing) whose absolute paths name "
+                                                                "source trees the stage reads through it (a bind's provenance): each "
+                                                                "named path's snap root (the dir holding .src-manifest.sha256) is --sealed")
     ap.add_argument("--sealed", action="append", default=[], help="a sealed read-only source tree: its reads are keyed by its manifest digest")
     ap.add_argument("--env-key", action="append", default=[], help="a variable keyed and passed although the default rules drop it")
     ap.add_argument("--cache-rc", default="0", help="comma list of exit codes that are a deterministic result and are cached (a gate: 0,1 = READY / NOT READY)")
@@ -1154,12 +1224,15 @@ def main(argv=None):
     EXCLUDE = tuple(EXCLUDE) + tuple(a.exclude)
     SCRUB.update(a.env_scrub)
     FORCE_KEY.update(a.env_key)
-    for r in a.sealed:
+    refs = sorted({t for f in a.refs for t in ref_trees(f)})
+    for r in a.sealed + refs:
         r = os.path.abspath(r).rstrip("/")
         if sealed_ok(r):
             SEALED.append((r, os.path.realpath(r)))
         else:
             print(f"OT-ACTION NOTE: {r} is not a sealed read-only tree; its reads are keyed file by file", file=sys.stderr)
+            if a.declared and os.path.exists(r) and r not in a.input:
+                a.input.append(r)                     # DECLARED: still visible (read-only) and keyed by content
     try:
         cache_rc = {int(x) for x in a.cache_rc.split(",") if x.strip()}
     except ValueError:
@@ -1171,7 +1244,7 @@ def main(argv=None):
         desc["declared"] = {"input": sorted(roots.norm(os.path.abspath(x).rstrip("/")) for x in a.input),   # (a tolerant reader saw
                             "immutable": sorted(roots.norm(os.path.abspath(x).rstrip("/")) for x in a.immutable),  # them missing) never
                             "sealed": sorted(roots.norm(os.path.abspath(x).rstrip("/")) for x in a.sealed),         # serves this one
-                            "inner": bool(a.inner_sandbox)}
+                            "inner": bool(a.inner_sandbox), "refs": [roots.norm(x) for x in refs]}
     pk = primary_key(desc)
     LINK_ROOTS[:] = [os.path.abspath(x).rstrip("/") for x in a.immutable]
     if a.op == "key":
@@ -1229,9 +1302,10 @@ def main(argv=None):
                 decl = declared_argv(W, tmpdir, cwd, decl_inputs, [r for r, _rr in SEALED], docker=bool(a.docker_image)) \
                     if not a.inner_sandbox else []
                 decl_reads = {tok("W"): fingerprint(W, "T", roots, hc, W)}
-                for x in a.input:
-                    x = os.path.abspath(x).rstrip("/")
-                    decl_reads[roots.norm(x)] = fingerprint(x, "T", roots, hc)
+                for x in a.input:                         # an input tree is keyed whole only with --whole-inputs or when the read watch
+                    x = os.path.abspath(x).rstrip("/")    # fails (then at record time: it is mounted read-only); a file input is keyed here
+                    if a.whole_inputs or not os.path.isdir(x):
+                        decl_reads[roots.norm(x)] = fingerprint(x, "T", roots, hc)
                 for x in a.immutable:
                     x = os.path.abspath(x).rstrip("/")
                     decl_reads[roots.norm(x)] = fingerprint(x, "I", roots, hc)
@@ -1278,6 +1352,19 @@ def main(argv=None):
                 CAS.log(store, dict(rec))
                 receipt(W, a.stage, rec)
                 return subprocess.run(cmd, cwd=cwd, env=env).returncode
+            hidden = undeclared_links(W, pre, vis + [tmpdir]) if a.declared and (sandbox or a.inner_sandbox) else []
+            if hidden:
+                print(f"OT-ACTION DECLARED-FAIL {a.stage}: links to paths not visible in the sandbox (an undeclared input): "
+                      + ", ".join(f"{r} -> {t}" for r, t in hidden[:3]) + "; re-running plain, result not cached", file=sys.stderr, flush=True)
+                for r, _t in hidden:                      # those links are the blind run's wrong outputs: the plain run makes them again
+                    try:
+                        os.unlink(os.path.join(W, r))
+                    except OSError:
+                        pass
+                rec.update(event="impure", why="declared run linked undeclared paths: " + ", ".join(t for _r, t in hidden[:3]))
+                CAS.log(store, dict(rec))
+                receipt(W, a.stage, rec)
+                return subprocess.run(cmd, cwd=cwd, env=stage_env(os.environ), stdin=subprocess.DEVNULL).returncode
             if a.declared and a.sandbox != "on" and (rc not in cache_rc or (rc != 0 and not changed_files(W, pre))):
                 print(f"OT-ACTION DECLARED-FAIL {a.stage}: rc {rc} inside the declared sandbox (possibly an undeclared input); "
                       "re-running plain, result not cached", file=sys.stderr, flush=True)
@@ -1316,6 +1403,11 @@ def main(argv=None):
                                 for d in sorted(p_ for p_ in rw.listed if under(p_, x) or p_ == x):
                                     decl_reads[roots.norm(d)] = fingerprint(d, "D", roots, hc)
                             entry["inputs_opened"] = sum(1 for p_ in rw.opened if not under(p_, W))
+                    if not (rw is not None and rw.complete) and not a.whole_inputs:
+                        for x in a.input:                 # no complete read set: each input tree keyed by its whole content
+                            x = os.path.abspath(x).rstrip("/")
+                            if os.path.isdir(x):
+                                decl_reads[roots.norm(x)] = fingerprint(x, "T", roots, hc)
                     entry["reads"].update(decl_reads)
                     entry["declared"] = True
                     for x in a.input:                     # B3 for declared files

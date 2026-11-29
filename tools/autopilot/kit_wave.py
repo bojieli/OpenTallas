@@ -16796,6 +16796,8 @@ def ota_wrap(sp, stage, W, cmd, tsrc, bundle, tokens=()):
                 bt.append(m.group(1))
         for v in list(sp.get("action_inputs") or ()) + bt:
             args += f" --input {q(str(v))}"
+        if bo:                                         # the bind's source tree (a postbind snap) is named only inside the bind's provenance;
+            args += f" --refs {q(str(bo).rstrip('/') + '/provenance_bind.json')}"  # ot_action resolves it on the run host
         args += f" --immutable {q(snap_root_of(W))}"   # kit-store snaps/<id> are content-addressed: a snap's name is its content
         if stage == "gen_lint":                        # kit_gen_lint elaborates in the flow image, mounting only the kit dir (under W)
             img = ((sp.get("gen_env") or {}) if isinstance(sp.get("gen_env"), dict) else {}).get("OT_ORFS_IMAGE") \

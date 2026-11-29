@@ -628,3 +628,56 @@ def test_copy_of_immutable_file_is_restored_as_a_hardlink(env):
     p = sh(env, w2, scr(w2), extra=d)
     assert "OT-ACTION HIT" in p.stderr, p.stderr
     assert os.stat(w2 / "launch" / "tools" / "t.py").st_ino == os.stat(rt / "tools" / "t.py").st_ino
+
+
+def test_input_receipt_entries_matching_their_files_are_keyed_as_matching(env):
+    import hashlib
+    roots = []
+    digs = []
+    for i, body in enumerate(("@W1 path", "@W2 path")):
+        w = env["tmp"] / f"rcpt{i}"
+        w.mkdir()
+        (w / "k.json").write_text(body)
+        sha = hashlib.sha256(body.encode()).hexdigest()
+        (w / ".kw_inputs.json").write_text(json.dumps({"written": i, "files": {"k.json": sha}}))
+        r = A.Roots([("W", str(w))], [])
+        digs.append(A.file_digest(str(w / ".kw_inputs.json"), r, None))
+    assert digs[0] == digs[1]                                     # each receipt matches the file beside it
+    w = env["tmp"] / "rcpt0"
+    (w / "k.json").write_text("changed after the receipt")
+    assert A.file_digest(str(w / ".kw_inputs.json"), A.Roots([("W", str(w))], []), None) != digs[0]
+
+
+@need_bwrap
+def test_refs_file_names_a_tree_that_is_mounted_and_keyed(env):
+    snap = env["tmp"] / "refs" / "snapB"
+    mk(snap / ".src-manifest.sha256", "x\n")
+    mk(snap / ".src-manifest.json", "{}")
+    mk(snap / "physical" / "p.json", "P1")                     # writable: not sealed -> a content-keyed input
+    bind = env["tmp"] / "refs" / "bind"
+    mk(bind / "prov.json", json.dumps({"provenance": "{'plan': '%s/physical/p.json'}" % snap}))
+    d = ["--declared", "--input", str(bind), "--refs", str(bind / "prov.json")]
+    scr = lambda w: f"cat {snap}/physical/p.json > {w}/o"  # noqa: E731
+    w1 = bare(env, "rf1")
+    p = sh(env, w1, scr(w1), extra=d)
+    assert "STORED" in p.stderr and (w1 / "o").read_text() == "P1", p.stderr
+    w2 = bare(env, "rf2")
+    assert "OT-ACTION HIT" in sh(env, w2, scr(w2), extra=d).stderr
+    (snap / "physical" / "p.json").write_text("P2")
+    w3 = bare(env, "rf3")
+    p = sh(env, w3, scr(w3), extra=d)
+    assert "OT-ACTION MISS" in p.stderr and (w3 / "o").read_text() == "P2", p.stderr
+
+
+@need_bwrap
+def test_link_to_an_undeclared_tree_reruns_plain(env):
+    hid = env["tmp"] / "undecl" / "tree"
+    mk(hid / "a.json", "A")
+    scr = lambda w: f"ln -s {hid}/* {w}/l; ln -s {hid}/a.json {w}/m; echo ok > {w}/o"  # noqa: E731  (a glob over an unseen tree)
+    w1 = bare(env, "ud1")
+    p = sh(env, w1, scr(w1), extra=["--declared"])
+    assert "DECLARED-FAIL" in p.stderr and "STORED" not in p.stderr, p.stderr
+    assert os.readlink(w1 / "l") == str(hid / "a.json")              # the plain rerun saw the tree
+    w2 = bare(env, "ud2")
+    p = sh(env, w2, f"ln -s {hid}/a.json {w2}/m; echo ok > {w2}/o", extra=["--declared", "--input", str(hid)])
+    assert "STORED" in p.stderr, p.stderr

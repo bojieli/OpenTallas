@@ -86,6 +86,7 @@ def test_wrap_declared_mode_declares_bind_trees_and_snaps():
     for p in ("/srv/x/pub/tree_postbind_1/_postbind/out", "/srv/x/pub/tree_postbind_1/rtl"):
         assert a[a.index(p) - 1] == "--input"
     assert a[a.index("/srv/opentallas-scratch2/kit-store/snaps") - 1] == "--immutable"
+    assert a[a.index("/srv/x/pub/tree_postbind_1/_postbind/out/provenance_bind.json") - 1] == "--refs"
 
 
 def test_wrap_declared_staged_bind_declares_original_too():
