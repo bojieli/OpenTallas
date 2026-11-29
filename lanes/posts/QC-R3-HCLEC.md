@@ -1,0 +1,1 @@
+- 2026-11-29 06:22 PST START: two LEC holds sle_hc0 cl05696ed1 (find routed DB / RSTREACH x18 vs C-TXRAW-REACH) and slw_hc3 pvcca9ff41 (re-judge 51 diffs). ETA first verdict 11-29 09:30 PST.
