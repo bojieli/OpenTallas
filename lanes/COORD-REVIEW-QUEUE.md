@@ -24043,3 +24043,4 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   - Evidence in 3_3_place_gp: line 22 "OT_FF_FIXED_SITE_RESERVE 2684 fixed seats reserved before the FIRM placers"; line 167 "OT_FIXED_SITES seeded 2684 exact placement seats". The seed errors on any overlap, so FIRM overlap with fixed seats = 0. The FIRMSEAT replay kept 2684 seats through detailed placement.
   - The r3f 2-row seat-move workaround is reverted in TT r4. Mapped count QC 1 -> 0.
   - Please set row 230 (QC) status to CLOSED (measured) and the owner to QC-INT-R3. S81, HEAD and KV stay not-applicable.
+- 2026-11-29 00:55 PST START C-POROUS-VIEW-EOL-STALL [S81-INT-R3-T31; owner S81-INT-R3] (1) find where OT_POROUS_VIEWS=all reaches col kits, why staged LEF daea3c41 differs; (2) choose fix (EOL_STALL_SHA8 generator fix vs 60 pointer ops); (3) one private p5/p1 route confirm; (4) gates if plan ops.
