@@ -31,3 +31,4 @@
   - serdes_t13: the correlation guard refused it (session -148.09 vs sign-off -132.71, delta 15 ps), so nothing was optimised. TNS -50k, so it is not a near miss anyway.
   - kv3_sys_SD_v1: the session was clean (DRT 0, ant 0), but the ORFS finish stopped on PSM-0069. My finish ran PDNSim and the kit flows don't. Fix: skip kit IR as the kit flows do, plus OT_ECO2_REUSE_SESSION to resume without re-running the session (commit 6bf49804ea, pushing now). KV v1 is resumed as kv3_sys_SD_v1_c.
   Pilots still running: coll_s, hd_lep0N_w_b, hd_tile, kv3_sys_SD_b (finish), cl8b686b3e, clac068e56, cl1f5d6c2a, col_h10_r1, fe_cl95cd1d0c, slw_hc2, su_l0.
+- 2026-11-29 03:49 PST DONE [TOOL-ECO] ot-push-main otpush-renewed-glider-3337509 on renewed-glider: rc=0 after 29 s, ended 11:49:30, log none, cmd: ot-push-main --test-timeout 5400
