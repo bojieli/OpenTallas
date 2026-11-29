@@ -39,6 +39,18 @@ a report row; nothing is silently dropped.  --skip STEP leaves one out (reprice,
 
   row_normalize.py plan --base BASE --in PLAN --out OUT --tree TREE [--report R.json] [--skip STEP ...]
   row_normalize.py tables --plan PLAN --tree TREE --asbuilt AB --bus-groups OUT/bus_groups.json [--report R.json]
+
+  ONE ENTRY POINT (APPLY-ROW 11-29, COORD): the integrators' order is fixed in code, so it cannot be run out of order --
+  row_normalize.py apply-row --base BASE --ops ROW.ops.json [--ops ...] --out PLAN --tree TREE --asbuilt AB --bind-out B
+                             [--in PLAN0] [--mem 48] [--no-bind] [--skip STEP ...] [--report R.json]
+    1 ops        apply_ops.apply of every --ops file, in the order given, onto --in (default BASE)
+    2 plan       NORMALIZE plan phase (steps 0-5 above) -> --out
+    3 elab       bind.py elab --out PLAN on B (the bind head reads the elab of THIS plan)
+    4 r8-prepass bind.py r8-prepass -> B/bus_groups.json
+    5 tables     NORMALIZE tables phase (step 6, R8 refresh from B/bus_groups.json)
+    6 bind       bind.py bind --strict --all-gaps (skipped with --no-bind)
+  The first stage with a nonzero rc stops the row; that rc is the exit code.  bind.py r8-prepass on a plan whose lanes were not
+  repriced (native stations: fixed_cycles must equal ... / exceed priced lane depth) fails rc 2 naming this command.
 TREE = the tree the plan's repository-relative inputs resolve in (the gate's launch tree)."""
 import argparse
 import contextlib
@@ -47,6 +59,7 @@ import hashlib
 import io
 import re
 import json
+import subprocess
 import math
 import os
 import sys
@@ -630,6 +643,71 @@ def normalize_tables(plan, tree, asbuilt, bus_groups, *, pin_pre=None, pin_extra
                 if rc == 0 else f"R8 refresh FAILED rc {rc}")
 
 
+APPLY_ROW = "row_normalize.py apply-row"
+ROW_STAGES = ("ops", "plan", "elab", "r8-prepass", "tables", "bind")
+
+
+def plan_rc(rep):
+    """3 when a plan-phase step reports a failed / bank_failed row, else 0."""
+    return 3 if any(isinstance(v, dict) and any(isinstance(x, dict) and (x.get("failed") or x.get("bank_failed")) for x in v.values())
+                    for v in rep["steps"].values()) else 0
+
+
+def run_bind(tree, cmd, plan, bind_out, mem, asbuilt=None, extra=()):
+    """bind.py CMD (this tool's own copy) on PLAN with the repository root = TREE, cwd TREE; -> rc.  OT_APPLY_ROW=1 tells the
+    r8-prepass guard the plan WAS normalized (a mis-price left after NORMALIZE is the row's, not a skipped step)."""
+    argv = [sys.executable, "-I", "-B", str(Path(__file__).resolve().parent / "bind.py"), cmd, str(plan), "--out", str(bind_out),
+            "--mem", str(mem)] + (["--asbuilt", str(asbuilt)] if asbuilt else []) + list(extra)
+    env = dict(os.environ, OT_REPO_ROOT=str(Path(tree).resolve()), OT_APPLY_ROW="1")
+    print(f"APPLY-ROW {cmd}: bind.py {' '.join(argv[4:])}", flush=True)
+    return subprocess.run(argv, cwd=str(tree), env=env).returncode
+
+
+def apply_row(a):
+    """ops -> normalize plan -> elab -> r8-prepass -> tables -> bind, in that order; stops at the first nonzero rc.
+    -> (rc, report).  The order is the code's, not the caller's (APPLY-ROW 11-29)."""
+    import apply_ops as AO
+    t0 = time.time()
+    rep = dict(stages=[], plan=str(a.out), bind_out=str(a.bind_out))
+    out = Path(a.out).absolute()
+    if a.tree and os.path.commonpath([str(out), str(Path(a.tree).resolve())]) != str(Path(a.tree).resolve()):
+        print(f"APPLY-ROW WARNING --out {out} is outside --tree {a.tree}: plan-relative inputs resolve beside the plan")
+
+    def done(stage, rc, **kw):
+        rep["stages"].append(dict(stage=stage, rc=rc, **kw))
+        print(f"APPLY-ROW {stage}: rc {rc}" + "".join(f"; {k} {v}" for k, v in kw.items() if k != "log"), flush=True)
+        return rc
+
+    braw = json.loads(Path(a.base).read_text())
+    raw = json.loads(Path(a.inp or a.base).read_text())
+    stale_all = []
+    applied = 0
+    for f in a.ops:
+        R = json.loads(Path(f).read_text())
+        ap, _sk, _st, stale = AO.apply(raw, R["ops"] if isinstance(R, dict) else R)
+        applied += ap
+        stale_all += stale
+    done("ops", 0, files=len(a.ops), applied=applied, stale=len(stale_all), stale_paths=stale_all[:10])
+    nrep = normalize_plan(braw, raw, a.tree, Path(a.base).absolute(), out, a.skip)
+    dump(raw, out)
+    rep["normalize"] = nrep
+    if done("plan", plan_rc(nrep), touched=len(nrep["touched_types"]), changed=nrep["changed"] or "nothing"):
+        return rep["stages"][-1]["rc"], rep
+    Path(a.bind_out).mkdir(parents=True, exist_ok=True)
+    if done("elab", run_bind(a.tree, "elab", out, a.bind_out, a.mem, a.asbuilt)):
+        return rep["stages"][-1]["rc"], rep
+    if done("r8-prepass", run_bind(a.tree, "r8-prepass", out, a.bind_out, a.mem, a.asbuilt)):
+        return rep["stages"][-1]["rc"], rep
+    trep = normalize_tables(out, a.tree, a.asbuilt, Path(a.bind_out) / "bus_groups.json")
+    if done("tables", trep["rc"], r8=trep["r8"], fixed=trep["fixed"]):
+        return trep["rc"], rep
+    if not a.no_bind:
+        if done("bind", run_bind(a.tree, "bind", out, a.bind_out, a.mem, a.asbuilt, ("--strict", "--all-gaps"))):
+            return rep["stages"][-1]["rc"], rep
+    rep["seconds"] = round(time.time() - t0, 1)
+    return 0, rep
+
+
 def dump(raw, path):
     tmp = Path(str(path) + ".norm.tmp")
     tmp.write_text(json.dumps(raw, indent=1, ensure_ascii=False) + "\n")
@@ -652,7 +730,25 @@ def main(argv=None):
     t.add_argument("--asbuilt", required=True)
     t.add_argument("--bus-groups", required=True)
     t.add_argument("--report")
+    r = sub.add_parser("apply-row", help="ops -> normalize plan -> elab -> r8-prepass -> tables -> bind, in that order")
+    r.add_argument("--base", required=True)
+    r.add_argument("--in", dest="inp", help="plan the ops apply to (default --base)")
+    r.add_argument("--ops", action="append", required=True, help="row ops file (apply_ops form); repeat, applied in order")
+    r.add_argument("--out", required=True, help="the normalized plan (inside --tree: plan-relative inputs resolve beside it)")
+    r.add_argument("--tree", required=True)
+    r.add_argument("--asbuilt", required=True)
+    r.add_argument("--bind-out", required=True)
+    r.add_argument("--mem", type=int, default=48)
+    r.add_argument("--no-bind", action="store_true", help="stop after tables (the R8-fresh plan, no strict bind)")
+    r.add_argument("--skip", action="append", default=[], choices=STEPS + PRE_STEPS)
+    r.add_argument("--report")
     a = ap.parse_args(argv)
+    if a.cmd == "apply-row":
+        rc, rep = apply_row(a)
+        print(f"APPLY-ROW {'OK' if rc == 0 else 'FAIL'} rc {rc}: " + " -> ".join(f"{x['stage']} {x['rc']}" for x in rep["stages"]))
+        if a.report:
+            Path(a.report).write_text(json.dumps(rep, indent=1, default=str) + "\n")
+        return rc
     if a.cmd == "plan":
         braw = json.loads(Path(a.base).read_text())
         text = Path(a.inp).read_text()
@@ -664,8 +760,7 @@ def main(argv=None):
             Path(a.out).write_text(text)
         print(f"NORMALIZE plan: {len(rep['touched_types'])} touched type(s); changed {rep['changed'] or 'nothing'}; "
               f"seconds {rep['seconds']}")
-        rc = 3 if any(isinstance(v, dict) and any(isinstance(x, dict) and (x.get("failed") or x.get("bank_failed")) for x in v.values())
-                      for v in rep["steps"].values()) else 0
+        rc = plan_rc(rep)
     else:
         rep = normalize_tables(a.plan, a.tree, a.asbuilt, a.bus_groups)
         print(f"NORMALIZE tables: {rep['r8']}" + "".join(f"\n  {k}: {v[0]} -> {v[1]}" for k, v in rep["fixed"].items()))

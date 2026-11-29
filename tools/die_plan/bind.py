@@ -7436,6 +7436,25 @@ def cmd_bind(a):
     return 1 if (B.errors and a.strict) else 0
 
 
+UNNORMALIZED_MARKS = ("fixed_cycles must equal", "native stations exceed priced lane depth")
+APPLY_ROW_CMD = ("python3 -I tools/die_plan/row_normalize.py apply-row --base BASE --ops ROW.ops.json --out PLAN --tree TREE "
+                 "--asbuilt AB --bind-out OUT")
+
+
+def unnormalized_error(e):
+    """APPLY-ROW 11-29: the native-station price errors NORMALIZE's REPRICE derives away (station depth moved, lane not repriced)."""
+    return any(m in str(e) for m in UNNORMALIZED_MARKS)
+
+
+def unnormalized_message(e):
+    if os.environ.get("OT_APPLY_ROW") == "1":
+        return (f"r8-prepass: FAIL {e}\n  the plan WAS normalized (row_normalize.py apply-row) and the lane still mis-prices: the row "
+                f"sets this lane's fixed_cycles / stations itself; fix the row (fixed_cycles = source + destination stations)")
+    return (f"r8-prepass: FAIL plan not normalized: {e}\n  the row's consequences (REPRICE: station depth -> lane fixed_cycles, "
+            f"R8 tables) were not derived.  Never run r8-prepass by hand on a row plan; run the whole row in order with\n    "
+            f"{APPLY_ROW_CMD}\n  (ops -> normalize plan -> elab -> r8-prepass -> tables -> bind)")
+
+
 def cmd_r8_prepass(a):
     """BIND-SPEED-1118: the R8 table is a function of the bind (land_r8_derive.py), and the R8 table is read right after the
     bus build; everything after it (param_regen, check_types, emit of every type, reports) never changes a bound depth.  So
@@ -7447,7 +7466,13 @@ def cmd_r8_prepass(a):
     import land_r8_derive as DR
     # The following strict bind writes the presence-only leaf-body report.
     # Keep the driver and input audits that determine the bus table and exit status.
-    raw, out, B, _yjs, _topology = _bind_through_landings(a, report_open_inputs=False)
+    try:
+        raw, out, B, _yjs, _topology = _bind_through_landings(a, report_open_inputs=False)
+    except ValueError as e:
+        if not unnormalized_error(e):
+            raise
+        print(unnormalized_message(e))
+        return 2
     st = getattr(B, "pad_stats", {}) or {}
     bg = B.bus_groups()
     _fresh_write_text(out / "bus_groups.json", json.dumps(bg, indent=0))

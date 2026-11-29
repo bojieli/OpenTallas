@@ -339,3 +339,78 @@ def test_signed_names_reads_counter_cache_for_the_die(tmp_path):
     assert RN.signed_names({"die": {"name": "kv", "outline_um": [1, 1]}}, p) == {"t1"}   # the plan form: die object
     assert RN.signed_names({}, p) == {"t1", "t2"}
     assert RN.signed_names({}, tmp_path / "missing.json") == set()
+
+
+# ------------------------------------------------------------------ APPLY-ROW 11-29: one entry point, the order is the code's
+def _apply_row_env(tmp_path, monkeypatch, fail=None):
+    calls = []
+    base = tmp_path / "base.json"
+    base.write_text(json.dumps({"partition_types": {"T": {"x": 1}}}))
+    ops = tmp_path / "row.ops.json"
+    ops.write_text(json.dumps({"ops": [{"op": "replace", "path": "/partition_types/T/x", "old": 1, "value": 2}]}))
+
+    def fake_norm(braw, raw, tree, base_path, plan_path, skip=()):
+        calls.append(("plan", raw["partition_types"]["T"]["x"]))
+        return dict(touched_types=["T"], changed=["reprice"], steps={}, seconds=0)
+
+    def fake_bind(tree, cmd, plan, bind_out, mem, asbuilt=None, extra=()):
+        calls.append((cmd, json.loads(Path(plan).read_text())["partition_types"]["T"]["x"], tuple(extra)))
+        return 3 if cmd == fail else 0
+
+    def fake_tables(plan, tree, asbuilt, bus_groups, **kw):
+        calls.append(("tables", Path(bus_groups).name))
+        return dict(rc=0, r8="R8 tables current (1)", fixed={})
+
+    monkeypatch.setattr(RN, "normalize_plan", fake_norm)
+    monkeypatch.setattr(RN, "run_bind", fake_bind)
+    monkeypatch.setattr(RN, "normalize_tables", fake_tables)
+    argv = ["apply-row", "--base", str(base), "--ops", str(ops), "--out", str(tmp_path / "plan.json"), "--tree", str(tmp_path),
+            "--asbuilt", "ab.json", "--bind-out", str(tmp_path / "b"), "--report", str(tmp_path / "rep.json")]
+    return calls, argv
+
+
+def test_apply_row_runs_every_stage_in_order(tmp_path, monkeypatch):
+    calls, argv = _apply_row_env(tmp_path, monkeypatch)
+    assert RN.main(argv) == 0
+    assert [c[0] for c in calls] == ["plan", "elab", "r8-prepass", "tables", "bind"]
+    assert calls[0][1] == 2                                                   # the row ops landed before NORMALIZE
+    assert calls[1][1] == calls[2][1] == 2                                    # the bind head reads the normalized plan
+    assert calls[3][1] == "bus_groups.json" and calls[4][2] == ("--strict", "--all-gaps")
+    rep = json.loads((tmp_path / "rep.json").read_text())
+    assert [s["stage"] for s in rep["stages"]] == list(RN.ROW_STAGES)
+
+
+def test_apply_row_stops_at_the_first_failed_stage(tmp_path, monkeypatch):
+    calls, argv = _apply_row_env(tmp_path, monkeypatch, fail="r8-prepass")
+    assert RN.main(argv) == 3
+    assert [c[0] for c in calls] == ["plan", "elab", "r8-prepass"]            # no tables / bind on a failed head
+
+
+def test_apply_row_no_bind_stops_after_tables(tmp_path, monkeypatch):
+    calls, argv = _apply_row_env(tmp_path, monkeypatch)
+    assert RN.main(argv + ["--no-bind"]) == 0
+    assert [c[0] for c in calls] == ["plan", "elab", "r8-prepass", "tables"]
+
+
+def test_r8_prepass_on_unnormalized_plan_names_apply_row(monkeypatch, capsys):
+    import argparse
+    import bind
+
+    def head(a, report_open_inputs=True):
+        raise ValueError("native stations sl_W5_hc0__cwn0: fixed_cycles must equal source 3 + destination 2 + receiver soft 0")
+
+    monkeypatch.setattr(bind, "_bind_through_landings", head)
+    monkeypatch.delenv("OT_APPLY_ROW", raising=False)
+    assert bind.cmd_r8_prepass(argparse.Namespace()) == 2
+    out = capsys.readouterr().out
+    assert "plan not normalized" in out and "row_normalize.py apply-row" in out
+    monkeypatch.setenv("OT_APPLY_ROW", "1")
+    assert bind.cmd_r8_prepass(argparse.Namespace()) == 2
+    assert "WAS normalized" in capsys.readouterr().out
+
+    def other(a, report_open_inputs=True):
+        raise ValueError("internal station references unknown bus x")
+
+    monkeypatch.setattr(bind, "_bind_through_landings", other)
+    with pytest.raises(ValueError):                                           # other head errors are not relabelled
+        bind.cmd_r8_prepass(argparse.Namespace())
