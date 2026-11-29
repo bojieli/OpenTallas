@@ -118,8 +118,9 @@ def bus_pins(P, tn, bus):
     return SL.pins_by_bus(P, tn).get(bus, {})
 
 
-def reseat(t, pins, cone, buses, reach, src_reach=None):
-    """-> (new relay_sites, ledger rows); t is not modified"""
+def reseat(t, pins, cone, buses, reach, src_reach=None, stations=None):
+    """-> (new relay_sites, ledger rows); t is not modified.  stations: {bus: N} re-seats EVERY bit of bus with N stations
+    (N > the planned count adds stations: new keys u_ist_<bus>_<k>.q[b]; the caller updates regs_um and latency)"""
     W, H = t["outline_um"]
     rs = copy.deepcopy(t.get("relay_sites") or {})
     chains = collections.defaultdict(dict)
@@ -146,8 +147,12 @@ def reseat(t, pins, cone, buses, reach, src_reach=None):
             continue
         site0 = rs[ks[0]]
         far0 = max(man(site0, s) for s in srcs)
-        if far0 <= reach:
+        want = (stations or {}).get(bus, n)
+        if far0 <= reach and want == n:
             continue
+        if want != n:
+            ks = {k: f"u_ist_{bus}_{k}.q[{b}]" for k in range(want)}
+            n = want
         S = minimax_centre(srcs)
         S = alloc.project(S, 0.5)
         pin = tuple(pins[b][:2])
@@ -188,6 +193,10 @@ def main(argv=None):
     ap.add_argument("--reach", type=float, default=405.0, help="station-to-station / last-station-to-pin hop limit")
     ap.add_argument("--src-reach", type=float, help="cone-source -> station 0 limit (default --reach); soft flop sources are "
                     "placed by the tool and move toward their single load, so a cone of soft flag flops may take a margin")
+    ap.add_argument("--stations", action="append", default=[], help="BUS=N: re-seat every bit of BUS with N stations "
+                    "(adds stations: regs_um re-derived, one eq site per new station; pair with --lat-lane)")
+    ap.add_argument("--lat-lane", action="append", default=[], help="LANE=+D: latency.lanes[LANE] cycles / natural / fixed += D "
+                    "(the die latency table entry of the bus whose station count changed)")
     ap.add_argument("--ops", required=True)
     ap.add_argument("--out-plan")
     ap.add_argument("--ledger")
@@ -198,18 +207,48 @@ def main(argv=None):
     cone = json.loads(Path(a.cone).read_text())
     buses = set(a.bus or {r["bus"] for r in cone})
     allp = SL.pins_by_bus(P, a.type)
+    stn = {k: int(v) for k, v in (x.split("=", 1) for x in a.stations)}
     rows, rs = [], copy.deepcopy(t.get("relay_sites") or {})
     for bus in sorted(buses):
         pins = {int(k): v for k, v in (allp.get(bus) or {}).items()}
         tt = dict(t, relay_sites=rs)
-        rs, r = reseat(tt, pins, cone, {bus}, a.reach, a.src_reach)
+        rs, r = reseat(tt, pins, cone, {bus}, a.reach, a.src_reach, stn)
         rows += r
     ops = []
+    ist = copy.deepcopy(t.get("internal_stations") or [])
+    for bus, n in stn.items():
+        bad = [r for r in rows if r["bus"] == bus and r["result"] != "RESEATED"]
+        if bad:
+            raise SystemExit(f"--stations {bus}={n}: {len(bad)} bit(s) not re-seated ({bad[0]}); nothing written")
+        for k in range(n):
+            pts = [v for kk, v in rs.items() if kk.startswith(f"u_ist_{bus}_{k}.q[")]
+            c = [round(float(np.mean([p[0] for p in pts])), 3), round(float(np.mean([p[1] for p in pts])), 3)]
+            rs.setdefault(f"u_ist_{bus}_{k}.eq", c)          # the station's enable / eq relay at its centroid (new stations)
+        for i, e in enumerate(ist):
+            if e.get("conn") == f"bus:{bus}":
+                old = list(e.get("regs_um") or [])
+                e["regs_um"] = [[round(float(np.mean([v[0] for kk, v in rs.items() if kk.startswith(f"u_ist_{bus}_{k}.q[")])), 3),
+                                 round(float(np.mean([v[1] for kk, v in rs.items() if kk.startswith(f"u_ist_{bus}_{k}.q[")])), 3)] for k in range(n)]
+                e["note"] = (e.get("note") or "") + (f" | P-PLAN-RELAY-SOURCE-MISATTRIB firm_src_seat 11-29: {len(old)} -> {n} stations "
+                                                     f"(+{n - len(old)} cycles, count-aligned with the sibling types), per-bit sites from the netlist cone")
+                ops.append(dict(op="replace", path=f"/partition_types/{a.type}/internal_stations/{i}", old=t["internal_stations"][i], value=e))
     if rs != (t.get("relay_sites") or {}):
         ops.append(dict(op="replace", path=f"/partition_types/{a.type}/relay_sites", old=t.get("relay_sites"), value=rs))
+    for x in a.lat_lane:
+        lane, d = x.split("=", 1)
+        old = raw["latency"]["lanes"][lane]
+        new = dict(old, **{k: old[k] + int(d) for k in ("cycles", "natural", "fixed")})
+        ops.append(dict(op="replace", path=f"/latency/lanes/{lane}", old=old, value=new))
+        raw["latency"]["lanes"][lane] = new
+        for i, ln in enumerate(raw.get("lanes") or []):      # ADV-DEPTH-VS-RTL: lanes[].fixed_cycles == latency.fixed
+            if isinstance(ln, dict) and ln.get("id") == lane and ln.get("fixed_cycles") is not None:
+                ops.append(dict(op="replace", path=f"/lanes/{i}/fixed_cycles", old=ln["fixed_cycles"], value=ln["fixed_cycles"] + int(d)))
+                ln["fixed_cycles"] += int(d)
+        print(f"latency {lane} ({old['param']}): cycles {old['cycles']} -> {new['cycles']}")
     Path(a.ops).write_text(json.dumps(dict(schema="plan_ops.v1", tool="firm_src_seat.py", ops=ops)) + "\n")
     if a.out_plan:
         raw["partition_types"][a.type]["relay_sites"] = rs
+        raw["partition_types"][a.type]["internal_stations"] = ist
         Path(a.out_plan).write_text(json.dumps(raw) + "\n")
     if a.ledger:
         Path(a.ledger).write_text(json.dumps(rows, indent=1) + "\n")

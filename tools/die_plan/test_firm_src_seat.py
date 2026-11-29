@@ -73,3 +73,17 @@ def test_reseated_sites_are_unique():
     assert sum(r["result"] == "RESEATED" for r in rows) == 40
     pts = [tuple(v) for v in rs.values()]
     assert len(set(pts)) == len(pts)
+
+
+def test_stations_option_adds_a_station_to_every_bit():
+    sites = {}
+    cone = []
+    for b in range(3):
+        sites.update({f"u_ist_x_o_{k}.q[{b}]": [306.0, 300.0 + 300 * k] for k in range(3)})
+        cone.append(dict(bus="x_o", bit=b, srcs=[["s", 306.0, 290.0]]))
+    t = _type(sites)
+    pins = {b: (305.0 + b, 1399.68) for b in range(3)}
+    rs, rows = F.reseat(t, pins, cone, {"x_o"}, 405.0, stations={"x_o": 4})
+    assert [r["result"] for r in rows] == ["RESEATED"] * 3
+    for b in range(3):
+        assert all(f"u_ist_x_o_{k}.q[{b}]" in rs for k in range(4))
