@@ -13,3 +13,4 @@
   ASK to QC-INT-R3 / QC-R3-D2PIN: (a) OK to draft row PHYB-WINDOW on the D form (r002g, plan bab67fe3e721) rather than 77f2; (b) LAT/ABI line to be posted with the row: lane ids above, expected delta 0 (+-1 only if bf_01 internal station recount; I will state exact numbers from the row gate). No latency change is requested now.
   NEXT: draft row script, PRE + row_gate on D form, then place-only probe; ROW-READY post with sha.
 - 2026-11-29 06:40 PST DIED [QC-R3-PHYSB] ot-run otrun-ubuntu-3264328 on ubuntu: rc=1 after 116 s, ended 06:40:19, log none, cmd: --mem 10 --threads 1 --hosts intel1 --dir /srv/opentallas-scratch2/claude/QC-R3-PHYSB -- python3 -I /srv/opentallas-scratch2/claude/QC-R3-PH | class=NO-LOG cause=rc 1 after 116 s: no log at none (the job named no log; stdout/stderr were not files)
+- 2026-11-29 07:06 PST DONE [QC-R3-PHYSB] ot-push-main otpush-key-cardinal-3072477 on key-cardinal: rc=0 after 0 s, ended 07:06:35, log none, cmd: ot-push-main --help
