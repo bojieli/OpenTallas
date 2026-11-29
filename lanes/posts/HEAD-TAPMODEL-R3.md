@@ -66,3 +66,4 @@
   - W13s blocks equal the W12f blocks, so W13s did not touch these types.
   - Kits stay (epyc7, goal grt, in kit_rtl). hd_st_n4 fill/empty is treated as advisory. Correction: my ACK was stamped 05:05; the real time was 05:00.
 - 2026-11-29 05:08 PST HEAD-TAPMODEL-R3 NOTE: stamp correction. The BLOCK-DIFF post stamped 05:25 was posted at 05:08 PST.
+- 2026-11-29 05:11 PST DONE [HEAD-TAPMODEL-R3] ot-run oth-ubuntu-1280038-1795957559 on loved-redfish: rc=0 after 303 s, ended 13:10:59, log /srv/opentallas-scratch2/claude/HEAD-TAPMODEL-R3/probe/w13s_hd_spn_wshim_tx/kit_rtl.live.log, cmd: --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w12_1126/priv
