@@ -264,9 +264,20 @@ def child_ok(mod, rest, modules, depth=0):
 CLONE = re.compile(r"(.+)__rs\d+")
 
 
+BOUND_PREFIX = re.compile(r"^u_bound[./]")
+
+
+def clone_key(name):
+    """C-SEATMATCH-CLONE-UBOUND (SEATUNK 11-28): a relay_split clone is named after the KIT flop (u_bound.<path>__rs<n>, kit_istations
+    _split_call); its relay_sites key drops the wrapper prefix like every plan key (rs_place_all strips the first component when the
+    name as written matches nothing).  KV core8n kv3_sys_c: 8 u_d2d_kv.u_core.u_reset_regions.rst_n[k]__rs<n> keys stayed UNKNOWN."""
+    return BOUND_PREFIX.sub("", name)
+
+
 def plan_clones(t):
-    """names of the register copies a plan type's relay_split rows make: {flop key + '__rs<n>'}"""
-    return {c["name"] for r in (t.get("relay_split") or []) if isinstance(r, dict) for c in (r.get("clones") or []) if isinstance(c, dict) and c.get("name")}
+    """names of the register copies a plan type's relay_split rows make: {flop key + '__rs<n>'}, in relay_sites key form (no u_bound.)"""
+    return {clone_key(c["name"]) for r in (t.get("relay_split") or []) if isinstance(r, dict) for c in (r.get("clones") or [])
+            if isinstance(c, dict) and c.get("name")}
 
 
 def kit_clones(kit):
@@ -277,7 +288,7 @@ def kit_clones(kit):
         if f.is_file():
             for ln in f.read_text(errors="replace").splitlines():
                 if ln.startswith("rs_split_all "):
-                    out.update(re.findall(r"\{\{([^{}\s]+__rs\d+)\} \{\{", ln))
+                    out.update(clone_key(n) for n in re.findall(r"\{\{([^{}\s]+__rs\d+)\} \{\{", ln))
     return out
 
 

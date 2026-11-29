@@ -213,3 +213,20 @@ def test_bare_rtl_dir_keeps_own_modules_only(tmp_path):
     (out / "bind.f").unlink()
     assert SM.source_modules(out) is None
     assert SM.scan(plan, out / "rtl")["t"]["keys"]["u_c.b[0]"] == "UNKNOWN"     # nothing to resolve the child with: stays UNKNOWN
+
+
+def test_relay_split_clone_names_drop_the_bound_prefix(tmp_path):
+    """C-SEATMATCH-CLONE-UBOUND: relay_split clones are named u_bound.<flop>__rs<n> (kit flop names); relay_sites keys are not"""
+    text = "module t_part (input clk);\n  ot_rst_pipe u_rr (.clk(clk));\nendmodule\nmodule ot_rst_pipe (input clk);\n  reg [5:0] rst_n;\nendmodule\n"
+    row = {"flop": "u_bound.u_rr.rst_n[4]", "clones": [{"name": "u_bound.u_rr.rst_n[4]__rs0", "sinks": ["a"]}, {"name": "u_bound.u_rr.rst_n[4]__rs1", "sinks": ["b"]}]}
+    t = {"relay_sites": {"u_rr.rst_n[4]__rs0": [1, 2], "u_rr.rst_n[4]__rs1": [3, 4], "u_rr.rst_n[4]__rs2": [5, 6]}, "relay_split": [row]}
+    assert SM.plan_clones(t) == {"u_rr.rst_n[4]__rs0", "u_rr.rst_n[4]__rs1"}
+    v = SM.judge(t["relay_sites"], text, modules={m.group(1): m.group(2) for m in SM.MODULE.finditer(text)}, clones=SM.plan_clones(t))
+    assert v == {"u_rr.rst_n[4]__rs0": "OK-CLONE", "u_rr.rst_n[4]__rs1": "OK-CLONE", "u_rr.rst_n[4]__rs2": "UNKNOWN"}     # no row makes __rs2: never a pass
+    assert SM.clone_key("u_bound/x.q__rs0") == "x.q__rs0" and SM.clone_key("u_boundx.q__rs0") == "u_boundx.q__rs0"
+    (tmp_path / "rtl").mkdir()
+    (tmp_path / "rtl" / "t_bound.sv").write_text(text)
+    (tmp_path / "istations.tcl").write_text("rs_split_all [list {{u_bound.u_rr.rst_n[4]} {{{u_bound.u_rr.rst_n[4]__rs0} {{a}}} {{u_bound.u_rr.rst_n[4]__rs1} {{b}}}}}]\n"
+                                            "rs_place_all [dict create {u_rr.rst_n[4]__rs0} {1 2} {u_rr.rst_n[4]__rs1} {3 4}]\n")
+    assert SM.kit_clones(tmp_path) == {"u_rr.rst_n[4]__rs0", "u_rr.rst_n[4]__rs1"}
+    assert SM.kit_lines(tmp_path) == []                                       # the kit seat_miss read passes
