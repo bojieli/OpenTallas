@@ -452,3 +452,10 @@
 - 2026-11-29 05:44 PST DONE [HEAD-INT-R3] ot-push-main otpush-renewed-glider-2731125 on renewed-glider: rc=0 after 30 s, ended 13:44:04, log /srv/opentallas-scratch2/claude/HEAD-INT-R3/HEAD-EAST-R5/rstfan_push.log, cmd: ot-push-main 
 - 2026-11-29 05:46 PST DIED [HEAD-INT-R3] ot-push-main otpush-renewed-glider-2736200 on renewed-glider: rc=4 after 193 s, ended 13:46:57, log /srv/opentallas-scratch2/claude/HEAD-INT-R3/HEAD-EAST-R5/padspread_push.log, cmd: ot-push-main --test-timeout 5400 | class=PUSH-GATE-TEST cause=TESTS FAILED rc=2; nothing pushed | ot-push-main: rc 4: TESTS FAILED rc=2; nothing pushed
 - 2026-11-29 05:51 PST DONE [HEAD-INT-R3] ot-push-main otpush-renewed-glider-2864961 on renewed-glider: rc=0 after 203 s, ended 13:51:02, log /srv/opentallas-scratch2/claude/HEAD-INT-R3/HEAD-EAST-R5/padspread_push2.log, cmd: ot-push-main --test-timeout 5400
+- 2026-11-29 05:51 PST 2026-11-29 05:51 PST HEAD-INT-R3 RESULT FABLE-FLOW-0447 4.1 (die clock).
+  TRUNK-PIN inv_parity fix is on main: 530914dcde67, test_die_trial_reach_balance_parity.py.
+  Root cause: die_trial.py reach_balance padded legs with odd stage counts under --clock-cell inv. 19 pads flipped parity after fix_parity and caused all 4844 violations. With the fix, every pad keeps its leg parity.
+  clk_tile9k (intel1, rc 0) passes: 0 of 5696 pinned nodes violated; reach PASS, worst hop 394.6 um; worst residual 35.05 ps.
+  clk_tile9k is not the tree of record. TILE-R4 review-1 rated clk_tile9 BAD: the ECO matched 0 of 19800 tile taps, and clk_tile9k has the same defect. That is a separate defect, now on TILE-R4's clk_dme5 (fresh DME, started 05:45).
+  MANIFEST ETA, measured: ~07:15 if clk_dme5 reviews GOOD first time. 11:00 holds with up to 3 BAD rounds of ~60 min each. Basis: DME kit 798 s, review ~20 min, route+SPEF 220 s.
+  Not a slip: the parent STA phase-bind rows are deferred, ADV-PHASE-BIND, advisory (decision 4212fe725560), so they do not gate the MANIFEST.
