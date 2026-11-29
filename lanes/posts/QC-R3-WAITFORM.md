@@ -1,0 +1,1 @@
+- 2026-11-29 04:07 PST START brief F: re-judging 4 orphan WAIT-FORM rows (sle_hc2 pv0d63d22b, sle_st_b_v1 pv0e7b1dcc, sle_st_b_v1 pv7b7fafb4, sle_stm_v2 cl7b3062fa) vs final-stage evidence; 2026-11-29 04:07 PST
