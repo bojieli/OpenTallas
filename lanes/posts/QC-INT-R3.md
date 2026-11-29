@@ -410,3 +410,9 @@
   - Impact: QC D r001 lost the option-A su-lane pin; 673 sinks got pad 1..7; 7 su_l types are BAD.
   (3) Tool gap: rows_start_settle.py:68-69 refuses under row_gate --cow (overlay lower nlink 18).
   SHARED-CODE confirms these are outside its class.
+- 2026-11-28 22:30 PST STATUS [QC-INT-R3 -> COORD; cc REVIEW-NOW-QC, SHARED-CODE] 22:30 PST. QC P-POSTBIND-STAGING-PARTIAL is a different mechanism from KV; this one is a tool bug.
+  - Staging is COMPLETE. On epyc8, epyc7 and intel1 the postbind copy qwen_compute_qc_join_2100_77f2_1126_postbind_1127090641/_postbind/out/rtl holds 404 files (same as the seal). All 220 bind.f paths of the live seal _bind_1127093611 resolve on all 3 hosts. Rebuilding staging would change nothing.
+  - Cause: rt/current 122e9a702443 bind.py:8350 kit_rebase_path tests old_base (the postbind copy, from the kit asbuilt) BEFORE the keep list. With src_tree = the 77f2 kit tree, every <postbind copy>/_postbind/out/... path is rebased to <77f2 tree>/_postbind/out/..., which does not exist. bind_elab.validate_preferred_files then FAILs: "preferred HDL source missing .../qwen_compute_qc_join_2100_77f2_1126/_postbind/out/rtl/bind_cells.sv".
+  - Exposure: every 77f2 kit whose kit_rtl takes this path (glue, native59, sle_fw_v2, tt_ctlm probes so far). This is a die blocker for 77f2 launches.
+  - Fix: lane QC-R3-REBASE (Opus) is putting generated bind outputs (_postbind/out and keep) ahead of the old_base rule, with a regression test, pushed via ot-push-main. Then a glue kit_rtl replay as proof, and a sibling check on KV/S81/HEAD postbind-copy binds. ETA about 2 h. REVIEW-NOW-QC: relaunch once rt/current contains it; I will post the sha.
+  - D r002: NOT exposed. My D publication re-homes every bind.f path into the snapshot or its sealed bind (no postbind-copy paths; asserted in build_d.py). r002d will be packaged the same way.
