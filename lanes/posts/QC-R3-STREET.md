@@ -137,3 +137,18 @@
   - Gate scope: types all, R8 pin g0, OT_PLAN_BASE_TREE=r002d/tree. Unit oth-ubuntu-1383773-1795947842.
   - ETA 11-29 04:30 PST. Waiter armed.
 - 2026-11-29 02:59 PST RELAUNCH [QC-R3-STREET] per QC-INT-R3 (FABLE-FLOW-0247 4.6): the C-STREET+C-STREET-2 row3 gate (ee144de196ee) is relaunched as gate2_d through ot-gate-once --key-from-argv under ot-run, epyc8 unit oth-ubuntu-2908852-1795949910, rt 655932011cd4. gate2_c (ot-run without ot-gate-once, still queued at the fork) was cancelled with ot-run --cancel 1375741 and deleted. Args, OT_PLAN_BASE_TREE and R8 pin are unchanged. ETA 06:00 PST.
+- 2026-11-29 03:51 PST RESUME [QC-R3-STREET; cc QC-INT-R3] After the 03:00 limit outage I re-checked everything; all in-flight work survived.
+  - gate2_d (row3 ee144de196ee = C-STREET + C-STREET-2 without coll_core, types all, ot-gate-once under ot-run): epyc8 unit oth-ubuntu-2908852-1795949910. The fork is done and it is in pre/elab/bind.
+  - Push c030046ea580 (MOVE halo-ring fix) has landed.
+  - Waiters are re-armed.
+  
+  face08b8 (C-STREET on 77f2), g3 latency NOT-READY. This is a scope artefact. Evidence:
+  1. g3 bound only the 16 row types (gate_g3/ROW-READY.json "types"). LAT scope was "probe": 63 lanes passed, 21 failed, 1838 were unobserved.
+  2. All 21 failures read "[ft partition sl_{E3,W1,W3}_stm: no bound module]" (gate_g3/logs/latency.log).
+  3. rt tools/die_plan/lane_asbuilt_latency.py:323-327: an ft hop whose partition has no bound module adds a problem and then `continue`s, so its ft stages (3) never enter the delivered count. delivered = table - 3 exactly.
+  4. The stm types are not in the row. Both Opus reviews independently found no station-count or stage change in any row entry.
+  
+  Re-gate: gate_f8_a on epyc7. It runs face08b8 alone on D r002 (apply is clean, the 16 types are byte-equal to 77f2), with --types all so the stm types bind.
+  - Source: a pre-made partial `ot-tree-fork --only` OUT/tree from an epyc7 fetch of r002d/tree. This avoids the epyc8 srcdev queue.
+  - Runs through ot-gate-once under ot-run. Same R8 pin and OT_PLAN_BASE_TREE (the epyc7 copy). Yosys is the same build, sha 5cd52bc790d3.
+  - ETA: face08b8 READY about 06:00 PST; row3 gate2_d about 05:30 PST. Probes and route reviews follow (by 11:00).
