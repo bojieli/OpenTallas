@@ -224,6 +224,14 @@ def lec_type(Ls, Lp, tn, mod, base, libs, common, out, seq=1, image="openroad/or
             (w / "tied.sv").write_text(tie_module(master, mod, vv, f"{mod}__tied"))
             (w / "cells.sv").write_text(GR.CELLS)
             (w / "leaf_stubs.sv").write_text(stubs)
+            # TOOL-LECGUIDE: the variant's parent ties as LEC guidance (tie records, step 'straps'): the same
+            # assumption this check makes, in the form lec.py reads (lec.py MASTER_KIT --guidance this file proves
+            # the master under the variant's ties; the tie-value audit stays straps.py at the parent)
+            import lec_guidance
+            lec_guidance.replace_step(w / "lec_guidance.jsonl", "straps",
+                                      [lec_guidance.record("tie", "straps", tool="tools/die_plan/strap_lec.py",
+                                                           port=sp, value=int(v), note=f"variant v{i} {kind}: {qs[0]}")
+                                       for sp, v in sorted(vv.items())])
             jobs_in.append((i, kind, vv, qs, w))
 
     if not run:

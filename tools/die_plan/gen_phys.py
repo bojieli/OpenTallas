@@ -9503,6 +9503,13 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
         # DIE-KV-60 11-01: plan relay_sites on a bound kit without a native station sidecar (KV hard PHY wrappers)
         import kit_istations
         (kd / "istations.tcl").write_text(kit_istations.relay_sites_only_tcl(tn, relay_type))
+    # TOOL-LECGUIDE: the kit-rtl steps' LEC guidance (kit_istations station chains, scope = bound module) rides into the
+    # kit next to istations.tcl; each step's records replace that step's earlier ones (never duplicated)
+    for f in rtl_files[:1]:
+        src_g = Path(f).parent / "lec_guidance.jsonl"
+        if src_g.is_file() and src_g.resolve() != (kd / "lec_guidance.jsonl").resolve():
+            import lec_guidance
+            lec_guidance.import_steps(src_g, kd / "lec_guidance.jsonl")
     if rls_rec is not None:
         _RLS.install(kd, rls_rec)     # REG-LEAF-SPLIT: copy sites into istations.tcl + kd/reg_leaf_split.json
     # OWNER RESET RULE 10-24 (tools/die_plan/reset_tree.py): FIRM sites of the reset entry stage + synchronous relay

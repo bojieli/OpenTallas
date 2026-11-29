@@ -405,3 +405,164 @@ def test_ghost_consumer_contract_and_and_renumbering(tmp_path, monkeypatch):
     r = dict(_stage_rec(1), consumers=["c"])
     L, rec, st = _ghost_run(tmp_path, monkeypatch, (g, part), [r])
     assert not rec["guidance"]["errors"] and set(st.values()) == {"proved"}
+
+
+def test_chained_stage_records_splice_in_dependency_order(tmp_path, monkeypatch):
+    """two producers each add one stage: record 2's source is record 1's stage.  gold a'=d, c'=a; gate a'=d,
+    s'=a, t'=s, c'=t.  Records listed in reverse order still splice (level by level) and prove lag 2."""
+    g = _aig(tmp_path, "gold", [2, 4], ["a", "c"])
+    t = _aig(tmp_path, "gate", [2, 4, 6, 8], ["a", "u_ist_b_0.q[0]", "u_ist_c_0.q[0]", "c"])
+    r1 = _rec("pipeline_stage_added", bus="b", n=1, stages=[["u_ist_b_0.q[0]"]], src=["a"])
+    r2 = _rec("pipeline_stage_added", bus="c", n=1, stages=[["u_ist_c_0.q[0]"]], src=["u_ist_b_0.q[0]"])
+    L, rec, st = _ghost_run(tmp_path, monkeypatch, (g, t), [r2, r1])
+    assert not rec["guidance"]["errors"] and set(st.values()) == {"proved"}
+    assert sorted(x["bus"] for x in rec["guidance"]["ghosts"]) == ["b", "c"]
+    # MUTANT: the second record claims the wrong source (a instead of the first stage) -> caught
+    r2bad = dict(r2, src=["a"])
+    g = _aig(tmp_path, "gold2", [2, 4], ["a", "c"])
+    t = _aig(tmp_path, "gate2", [2, 4, 6, 8], ["a", "u_ist_b_0.q[0]", "u_ist_c_0.q[0]", "c"])
+    L, rec, st = _ghost_run(tmp_path, monkeypatch, (g, t), [r1, r2bad])
+    assert rec["guidance"]["errors"] or "differs" in set(st.values())
+    # a cycle of records is a tool error
+    rc1 = _rec("pipeline_stage_added", bus="x", n=1, stages=[["p"]], src=["q"])
+    rc2 = _rec("pipeline_stage_added", bus="y", n=1, stages=[["q"]], src=["p"])
+    with pytest.raises(lec.LecError):
+        _ghost_run(tmp_path, monkeypatch, (g, t), [rc1, rc2])
+
+
+def test_rename_is_register_to_register_only(tmp_path):
+    with pytest.raises(lec.LecError):
+        _g(tmp_path, [_rec("rename", **{"from": "a", "to": "port:p[0]"})])
+
+
+def test_autopart_guidance_aggregates_children():
+    """cone partitions: a refuted record in one child fails the merged run; a record that is a compare point of the
+    design but was cut out of every child is unjudged (an error), never silently not applicable"""
+    def child(outcomes, keys, errors=()):
+        return dict(_rec=dict(guidance=dict(schema="s", errors=list(errors), record_outcomes=outcomes,
+                                            record_keys=keys)))
+    pts = {"ff:u_dut.a", "ff:u_dut.b"}
+    rec = dict(verdict="EQUIVALENT")
+    lec.autopart_guidance(rec, [child({"r1": "held", "r2": "not_applicable"}, {"r1": "ff:u_dut.a", "r2": "ff:u_dut.b"}),
+                                child({"r1": "not_applicable", "r2": "held"}, {"r1": "ff:u_dut.a", "r2": "ff:u_dut.b"})],
+                          pts)
+    assert rec["verdict"] == "EQUIVALENT" and rec["guidance"]["record_outcomes_merged"] == {"held": 2}
+    rec = dict(verdict="EQUIVALENT")
+    lec.autopart_guidance(rec, [child({"r2": "not_applicable"}, {"r2": "ff:u_dut.b"}),
+                                child({"r2": "not_applicable"}, {"r2": "ff:u_dut.b"})], pts)
+    assert rec["verdict"] == "GUIDANCE FAIL" and rec["guidance"]["record_outcomes_merged"] == {"unjudged": 1}
+    rec = dict(verdict="EQUIVALENT")
+    lec.autopart_guidance(rec, [child({"r1": "held"}, {"r1": "ff:u_dut.a"}),
+                                child({"r1": "held"}, {"r1": "ff:u_dut.a"},
+                                      [dict(record="r3", why="ghost: wrong consumer set")])], pts)
+    assert rec["verdict"] == "GUIDANCE FAIL" and len(rec["guidance"]["errors"]) == 1
+
+
+def test_reuse_is_refused_when_the_wrappers_changed():
+    """--reuse must not prove with AIGs built from another tie set: the AIG input stamp gates the reuse"""
+    src = Path(lec.__file__).read_text()
+    i = src.index('sf = out / "aig_inputs.sha256"')
+    blk = src[i - 300:i + 1400]
+    assert "wrap_gold.v" in blk and "wrap_gate.v" in blk and "sf.read_text().strip() != stamp" in blk
+    assert "sf.write_text(stamp" in blk
+
+
+def test_duplicate_records_from_regdup(tmp_path, monkeypatch):
+    """TOOL-REGDUP: gold a'=d, c'=a; gate a'=d, a__rd0'=d (the clone), c'=a__rd0 (the clone drives the load).
+    The clone is checked structurally (same next state as the original) and proved equal to a's gold partner."""
+    monkeypatch.setattr(lec, "prove", _sim_prove)
+    clone = "a$_DFF_P___rd0"
+    gold = _aig(tmp_path, "gold", [2, 4], ["a", "c"])
+    gate = _aig(tmp_path, "gate", [2, 2, 6], ["a", clone, "c"])
+    L = lec.Lec(*gold, *gate)
+    g = _g(tmp_path, [_rec("duplicate", orig="a$_DFF_P_", clones=[clone])])
+    rec = _grec()
+    lec.guidance_duplicates(L, g, rec)
+    assert not rec["guidance"]["errors"] and rec["guidance"]["duplicates"]["clones_checked"] == 1
+    assert g["hints"] == [["gate", "ff:u_dut." + clone, ["eq", "gold", "ff:u_dut.a", 0]]]
+    lec.apply_hints(L, g["hints"], tmp_path, 100, [])
+    lec.guidance_outcomes(L, g, rec)
+    assert rec["guidance"]["hint_outcomes"] == {"held": 1}
+    # MUTANT: a "clone" that loads another net (c) is not a duplicate -> error before any proof
+    gate = _aig(tmp_path, "gate2", [2, 6, 6], ["a", clone, "c"])
+    L = lec.Lec(*gold, *gate)
+    rec = _grec()
+    g = _g(tmp_path, [_rec("duplicate", orig="a", clones=[clone])])
+    lec.guidance_duplicates(L, g, rec)
+    assert any("does not load" in e["why"] for e in rec["guidance"]["errors"]) and not g["hints"]
+    # MUTANT: a clone name that is not in the netlist
+    rec = _grec()
+    g = _g(tmp_path, [_rec("duplicate", orig="a", clones=["nosuch__rd9"])])
+    lec.guidance_duplicates(L, g, rec)
+    assert rec["guidance"]["errors"]
+
+
+def test_regdup_merge_json_converts(tmp_path):
+    import lec_guidance as LG
+    mj = tmp_path / "m.json"
+    mj.write_text(json.dumps(dict(schema="regdup.merge.v1", merges=[
+        dict(orig="u_b.x_q$_DFF_P_", orig_inv="", loads=512, clusters=2, clones=["u_b.x_q$_DFF_P___rd0"],
+             inv_clones=[]), dict(orig="u_b.y", clones=[], inv_clones=[])])))
+    recs = LG.regdup_records(mj)
+    assert len(recs) == 1 and recs[0]["kind"] == "duplicate" and recs[0]["step"] == "regdup"
+    assert LG.main(["regdup", str(tmp_path), str(mj)]) == 0
+    assert lec.compile_guidance(lec.load_guidance([tmp_path / "lec_guidance.jsonl"]))["dups"][0]["clones"] == \
+        ["u_b.x_q$_DFF_P___rd0"]
+    mj.write_text(json.dumps(dict(schema="other")))
+    with pytest.raises(ValueError):
+        LG.regdup_records(mj)
+
+
+BOUND_BEFORE = """module m_bound(input clk, input rst_n, input [1:0] a_i, output [1:0] y);
+    ot_dp_st #(.W(2)) u_bin_a (.clk(clk), .rst_n(rst_n), .d(a_i[1:0]), .ea(1'b1), .q(a_q[1:0]), .eq(a_eq));
+    assign y = a_q;
+endmodule
+"""
+BOUND_AFTER = """module m_bound(input clk, input rst_n, input [1:0] a_i, output [1:0] y);
+    ot_dp_st #(.W(2)) u_bin_a (.clk(clk), .rst_n(rst_n), .d(a_i[1:0]), .ea(1'b1), .q(a_q[1:0]), .eq(a_eq));
+    ot_dp_st #(.W(2)) u_ist_a_0 (.clk(clk), .rst_n(rst_n), .d(a_q[1:0]), .ea(a_eq), .q(a_s0[1:0]), .eq(a_s0e));
+    ot_dp_st #(.W(2)) u_ist_a_1 (.clk(clk), .rst_n(rst_n), .d(a_s0[1:0]), .ea(a_s0e), .q(a_s1[1:0]), .eq(a_s1e));
+    ot_dp_st #(.W(2)) u_ist_z_0 (.clk(clk), .rst_n(rst_n), .d(foo ^ bar), .ea(a_eq), .q(z0), .eq(z0e));
+    assign y = a_s1;
+endmodule
+"""
+
+
+def test_kit_istations_station_chains_become_stage_records(tmp_path):
+    import lec_guidance as LG
+    recs, loose = LG.station_chain_records(BOUND_BEFORE, BOUND_AFTER, "kit_istations", "t", scope="m_bound")
+    assert loose == ["u_ist_z_0"]                    # its source is logic: nothing to state as a delay
+    data, ep = recs
+    assert data["n"] == 2 and data["src"] == ["u_bin_a.q[0]", "u_bin_a.q[1]"]
+    assert data["stages"] == [["u_ist_a_0.q[0]", "u_ist_a_0.q[1]"], ["u_ist_a_1.q[0]", "u_ist_a_1.q[1]"]]
+    assert ep["reset"] == dict(ref="net:u_ist_a_0.rst_n", active=0, value=0) and data["scope"] == "m_bound"
+    # scope resolution: the top instantiates m_bound once as u_bound -> refs gain 'u_bound.'
+    top = tmp_path / "top.sv"
+    top.write_text("module t_top(input clk);\n  m_bound u_bound (.clk(clk));\nendmodule\n")
+    for r in recs:
+        r["_id"] = "x"
+    out = lec.guidance_scopes(recs, {"VERILOG_FILES": str(top)}, tmp_path, "t_top")
+    assert out[0]["src"][0] == "u_bound.u_bin_a.q[0]" and out[1]["reset"]["ref"] == "net:u_bound.u_ist_a_0.rst_n"
+    assert "scope" not in out[0]
+    g = lec.compile_guidance(out)
+    assert g["stages"][0]["src"][0] == "ff:u_dut.u_bound.u_bin_a.q[0]"
+    # an ambiguous scope (two instances) is an error, never guessed
+    top.write_text("module t_top(input clk);\n  m_bound u_b0 (.clk(clk));\n  m_bound u_b1 (.clk(clk));\nendmodule\n")
+    with pytest.raises(lec.LecError):
+        lec.guidance_scopes(recs, {"VERILOG_FILES": str(top)}, tmp_path, "t_top")
+    # the kit-rtl file rides into the phys kit by step (re-import replaces, never duplicates)
+    src = tmp_path / "krtl" / "lec_guidance.jsonl"
+    LG.replace_step(src, "kit_istations", recs)
+    dst = tmp_path / "kit" / "lec_guidance.jsonl"
+    LG.replace_step(dst, "kit_rtl", [LG.record("tie", "kit_rtl", port="id_i", value=1)])
+    assert LG.import_steps(src, dst) == ["kit_istations"] and LG.import_steps(src, dst) == ["kit_istations"]
+    kinds = [json.loads(x)["step"] for x in dst.read_text().splitlines()]
+    assert sorted(kinds) == ["kit_istations", "kit_istations", "kit_rtl"]
+
+
+def test_producers_wired_kit_istations_and_straps():
+    here = Path(lec.__file__).parent
+    ki = (here / "kit_istations.py").read_text()
+    assert "lec_guidance.station_chain_records(txt0, txt" in ki and "kit_istations_lec_guidance" in ki
+    assert 'lec_guidance.record("tie", "straps"' in (here / "strap_lec.py").read_text()
+    assert "lec_guidance.import_steps(src_g" in (here / "gen_phys.py").read_text()

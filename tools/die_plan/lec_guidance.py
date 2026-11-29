@@ -19,6 +19,8 @@ Record kinds (fields; references: 'reg:<name>' or a bare name = RTL register bit
   pipeline_stage_added  bus, n, stages [[bit refs] x n], src [bit refs] [, reset {ref, active, value}]
                         [, consumers 'all' | [points]]: n added delay stages (lag n) on bus (TOOL-WIREPIPE,
                         relay_bay); 'all' (default) = every reader of src now reads the last stage
+  duplicate             orig, clones [...]: netlist flop instances copied from orig (same master, every input net
+                        shared: TOOL-REGDUP post-place duplication; Formality guide_reg_duplication)
   retime                regs [...]: a retimed region (needs a sequential equivalence engine: UNPROVEN until built)
 Every record also carries step (the producer step name) and may carry tool, id, rtl_sha256, note.
 
@@ -33,7 +35,8 @@ API (producers):
 CLI:
     python3 -I lec_guidance.py derive KIT [--top MODULE] [--out FILE]   # kit_rtl records for a kit (backfill)
     python3 -I lec_guidance.py validate FILE...                         # schema check (exit 1 on a bad record)
-    python3 -I lec_guidance.py census FILE...                           # counts by kind and step"""
+    python3 -I lec_guidance.py census FILE...                           # counts by kind and step
+    python3 -I lec_guidance.py regdup KIT MERGE.json [--out FILE]       # TOOL-REGDUP regdup.merge.v1 -> duplicate"""
 import argparse
 import collections
 import fcntl
@@ -125,6 +128,9 @@ class Writer:
         return self.emit("pipeline_stage_added", bus=bus, n=n, stages=[list(s) for s in stages], src=list(src),
                          reset=reset, consumers=consumers)
 
+    def duplicate(self, orig, clones):
+        return self.emit("duplicate", orig=orig, clones=list(clones))
+
     def retime(self, regs):
         return self.emit("retime", regs=list(regs))
 
@@ -199,6 +205,15 @@ def replace_step(path, step, recs):
             fcntl.flock(lk, fcntl.LOCK_UN)
 
 
+def import_steps(src, dst):
+    """copy every step's records of guidance file src into dst (each step replaces its own records there) -> steps"""
+    recs = [json.loads(x) for x in Path(src).read_text().splitlines() if x.strip() and not x.startswith("#")]
+    steps = sorted({r.get("step") for r in recs})
+    for st in steps:
+        replace_step(dst, st, [r for r in recs if r.get("step") == st])
+    return steps
+
+
 def relay_bay_records(kit):
     """relay_bay producer backfill for kits the form changed before it wrote guidance: the stations declared_cycles.json
     records as added (stations_plan -> stations_new per lane), named exactly as relay_bay names them"""
@@ -227,12 +242,82 @@ def relay_bay_records(kit):
         k, k2 = ln["stations_plan"], ln["stations_new"]
         if k2 <= k:
             continue
-        m = re.search(rf"ot_dp_st #\(\.W\((\d+)\)\) u_ft_{re.escape(s)}_o_{k} \(", rtl)
+        # the lane width from the last original station (present in the RTL before and after relay_bay: a stale
+        # pre-relay_bay RTL has no station k, the regenerated one has both)
+        m = re.search(rf"ot_dp_st #\(\.W\((\d+)\)\) u_ft_{re.escape(s)}_o_{k - 1} \(", rtl) if k >= 1 else None
         if not m:
-            raise ValueError(f"relay_bay backfill: lane {s}: station u_ft_{s}_o_{k} not in the bound RTL")
+            raise ValueError(f"relay_bay backfill: lane {s}: station u_ft_{s}_o_{k - 1} not in the bound RTL")
         out += rb.guidance_records(s, k, k2, int(m.group(1)), pfx)
     for r in out:
         r["note"] = "backfill from declared_cycles.json"
+    return out
+
+
+ST_INST = None
+
+
+def _stations(txt):
+    """ot_dp_st / ot_dp_ste instances of a module text -> {name: dict(W, d, ea, q, eq, rst_n)} (connection text with
+    blanks removed)"""
+    import re
+    global ST_INST
+    ST_INST = ST_INST or re.compile(r"\bot_dp_ste?\s*#\(\s*\.W\((\d+)\)\s*\)\s+(\w+)\s*\((.*?)\);", re.S)
+    out = {}
+    for m in ST_INST.finditer(txt):
+        c = {p: re.sub(r"\s+", "", v) for p, v in re.findall(r"\.(\w+)\s*\(((?:[^()]|\([^()]*\))*)\)", m.group(3))}
+        out[m.group(2)] = dict(W=int(m.group(1)), **{p: c.get(p) for p in ("d", "ea", "q", "eq", "rst_n")})
+    return out
+
+
+def station_chain_records(before, after, step, tool, scope=None):
+    """a step that inserts ot_dp_st station chains into a module (kit_istations): every chain of NEW stations whose
+    head loads an existing station's / face register's q (d == its q, ea == its eq) -> two pipeline_stage_added
+    records (data bits: a pure delay; epoch bit: cleared by the station reset).  -> (records, unrecorded chain heads:
+    new stations whose source is logic, not a station register: nothing to state as a delay)"""
+    old, new = _stations(before), _stations(after)
+    added = {n: v for n, v in new.items() if n not in old}
+    byq = {v["q"]: n for n, v in new.items() if v["q"]}
+    nxt = {}
+    for n, v in added.items():
+        p = byq.get(v["d"])
+        if p is not None:
+            nxt.setdefault(p, []).append(n)
+    recs, loose = [], []
+    for n, v in sorted(added.items()):
+        src = byq.get(v["d"])
+        if src is not None and src in added:
+            continue                                  # inside a chain: reached from its head
+        if src is None or new[src]["eq"] != v["ea"]:
+            loose.append(n)
+            continue
+        chain = [n]
+        while len(nxt.get(chain[-1], ())) == 1 and nxt[chain[-1]][0] not in chain:
+            chain.append(nxt[chain[-1]][0])
+        W = v["W"]
+        if any(added[c]["W"] != W for c in chain) or new[src]["W"] != W:
+            loose.append(n)
+            continue
+        extra = dict(scope=scope) if scope else {}
+        recs.append(record("pipeline_stage_added", step, tool=tool, bus=f"{n}.q", n=len(chain),
+                           src=[f"{src}.q[{i}]" for i in range(W)],
+                           stages=[[f"{c}.q[{i}]" for i in range(W)] for c in chain], **extra))
+        recs.append(record("pipeline_stage_added", step, tool=tool, bus=f"{n}.eq", n=len(chain), src=[f"{src}.eq"],
+                           stages=[[f"{c}.eq"] for c in chain],
+                           reset=dict(ref=f"net:{chain[0]}.rst_n", active=0, value=0), **extra))
+    return recs, loose
+
+
+def regdup_records(merge_json):
+    """TOOL-REGDUP's merge record (schema regdup.merge.v1: merges[{orig, orig_inv, clones[], inv_clones[]}]) -> one
+    duplicate record per original.  The QN inverter clones are combinational cells (no register, nothing to map)."""
+    d = json.loads(Path(merge_json).read_text())
+    if d.get("schema") != "regdup.merge.v1":
+        raise ValueError(f"{merge_json}: schema {d.get('schema')!r}, expected regdup.merge.v1")
+    out = []
+    for m in d.get("merges", []):
+        if m.get("clones"):
+            out.append(record("duplicate", "regdup", tool="tools/die_plan/regdup.tcl", orig=m["orig"],
+                              clones=list(m["clones"]), loads=m.get("loads"), clusters=m.get("clusters")))
     return out
 
 
@@ -248,7 +333,16 @@ def main(argv=None):
     v.add_argument("files", nargs="+")
     c = sub.add_parser("census")
     c.add_argument("files", nargs="+")
+    rd = sub.add_parser("regdup")
+    rd.add_argument("kit")
+    rd.add_argument("merge_json")
+    rd.add_argument("--out")
     a = ap.parse_args(argv)
+    if a.cmd == "regdup":
+        recs = regdup_records(a.merge_json)
+        n = replace_step(Path(a.out) if a.out else guidance_file(a.kit), "regdup", recs)
+        print(json.dumps(dict(regdup=len(recs), clones=sum(len(r["clones"]) for r in recs), records=n)))
+        return 0
     if a.cmd == "derive":
         r = stage_kit(a.kit, a.top, a.out)
         if a.relay_bay:

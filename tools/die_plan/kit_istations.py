@@ -2598,6 +2598,7 @@ def main(argv):
     if bfile.resolve().parent != kd:      # kd is resolved; a moved kit dir leaves a symlink in the recorded path (DIE-HBM-94 11-08, q_spt0)
         raise SystemExit(f"kit_istations: bound module {bfile} is not a kit-local copy (run kit_rsync.py first)")
     txt = bfile.read_text()
+    txt0 = txt                       # TOOL-LECGUIDE: the pre-station body (the guidance records state what was added)
     source_sha = None
     if t.get("clock", {}).get("soft_reg_banks"):
         import hashlib
@@ -2917,8 +2918,16 @@ def main(argv):
             scalars=sum(b['live_referenced_scalar_count'] for b in native_manifest['banks']),
             physical_realization_proven=False)
     bfile.write_text(txt)
+    # TOOL-LECGUIDE (OWNER 11-29): LEC guidance as a side effect -- every station chain this run added is a
+    # pipeline_stage_added record (scope = the bound module; lec.py prefixes its instance path under the kit top)
+    import lec_guidance
+    grecs, gloose = lec_guidance.station_chain_records(txt0, txt, "kit_istations", "tools/die_plan/kit_istations.py",
+                                                       scope=man["bound_module"])
+    lec_guidance.replace_step(lec_guidance.guidance_file(kd), "kit_istations", grecs)
+    rep_g = dict(records=len(grecs), chains=len(grecs) // 2, unrecorded_heads=gloose[:40], n_unrecorded=len(gloose))
     (kd / "istations.tcl").write_text(_genbug_gate("\n".join(tcl) + "\n"))
     man["kit_istations"] = rep
+    man["kit_istations_lec_guidance"] = rep_g
     (kd / "kit_rtl.json").write_text(json.dumps(man, indent=1))
     print(json.dumps(dict(type=tn, entries=rep)))
     return 0
