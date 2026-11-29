@@ -44,6 +44,7 @@ State dir: $OT_SCHED_DIR (default ~/.local/state/ot-sched; never inside the ~/co
 import argparse
 import ctypes
 import ctypes.util
+import copy
 import hashlib
 import json
 import os
@@ -725,6 +726,24 @@ class ShadowViolation(PermissionError):
     exactly as an unwritable file would; every refusal is still recorded in the evaluation's violations"""
 
 
+SANDBOX_ON = [True]
+DRIVE_ENABLED = os.environ.get("OT_SCHED_DRIVE") == "1"   # drive mode needs BOTH this and kit_wave.json sched.drive_dies
+
+
+def drive_lock_path(ap_dir, die):
+    """the same file as kit_wave._die_lock_path(ap_dir, die, "drive")"""
+    return Path(ap_dir) / f"kit_wave.drive.{re.sub(r'[^A-Za-z0-9_.-]', '_', str(die))}.lock"
+
+
+def _die_with_parent():
+    """a forked child that could hold an inherited drive lock dies with the daemon (the lock must not outlive the driver)"""
+    try:
+        libc = ctypes.CDLL(ctypes.util.find_library("c") or "libc.so.6", use_errno=True)
+        libc.prctl(1, signal.SIGKILL, 0, 0, 0)          # PR_SET_PDEATHSIG
+    except (OSError, AttributeError):
+        pass
+
+
 def install_sandbox(allowed_roots, record):
     """CPython audit hook: file opens for writing outside allowed_roots and mutating subprocesses raise ShadowViolation (recorded).
     Irreversible for the process: only ever called in the forked evaluation child."""
@@ -738,6 +757,8 @@ def install_sandbox(allowed_roots, record):
             record.append(v)
 
     def hook(event, args):
+        if not SANDBOX_ON[0]:                            # drive mode: lifted around a real launch of a driven die only
+            return
         if event == "open":
             path, mode, flags = (list(args) + [None, None, None])[:3]
             if path is None or isinstance(path, int):
@@ -791,7 +812,7 @@ def _import_wave(rt_tools):
     return AP, K
 
 
-LAUNCH_FUNCS = ("launch", "_launch_safe_run", "launch_safe")
+LAUNCH_FUNCS = ("launch", "_launch_body", "_launch_safe_run", "launch_safe")
 ROW_WORKERS = int(os.environ.get("OT_SCHED_ROW_WORKERS", "8"))     # row-gate workers per die (1: all rows sequential in this process)
 ROWS_PER_CHUNK = int(os.environ.get("OT_SCHED_ROWS_PER_CHUNK", "6"))
 BENIGN_VIOLATION = re.compile(r"kit_wave_phase_split\.log")       # a diagnostic append wrapped in its own try (KW plan_dies), no verdict
@@ -919,6 +940,26 @@ def seed_caches(sched_dir, state_root=None):
     return out
 
 
+def redirect_caches(K, AP, sched_dir):
+    """point the wave's AP_DIR cache files at private copies in <sched>/cache: the host-tree receipt cache (copied fresh each pass, the
+    shadow's own probe results added to the copy) and the phase-split diagnostic log.  Without this the sandbox refuses those writes and
+    the wave recomputes / drops them (no verdict depends on them, but the refusals are noise and cost)."""
+    cdir = Path(sched_dir) / "cache"
+    cdir.mkdir(parents=True, exist_ok=True)
+    rc = cdir / "host_tree_receipts.json"
+    if hasattr(K, "_receipt_cache_path"):
+        try:
+            src = Path(AP.AP_DIR) / "host_tree_receipts.json"
+            if src.exists():
+                rc.write_bytes(src.read_bytes())
+        except OSError:
+            pass
+        K._receipt_cache_path = lambda _AP: rc
+    if hasattr(K, "PHASE_SPLIT_LOG"):
+        K.PHASE_SPLIT_LOG = str(cdir / "kit_wave_phase_split.log")
+    return {"receipts": str(rc)}
+
+
 def _infra_rows_compat(K, AP, cfg, st, held):
     """an rt before kit_wave.infra_relaunch_rows: the same scan, as it was inline in _step"""
     for key, rec in K.rotate_dies(list(st["items"].items()), lambda kv: kv[1]["die"], st.get("pass_n")):
@@ -944,7 +985,7 @@ def _infra_rows_compat(K, AP, cfg, st, held):
                     "block_sha": rec.get("block_sha"), "replicas": rec.get("replicas"), "arm": rec.get("arm")}
 
 
-def evaluate(dies, status_raw, rt_tools, sched_dir, ap_dir=None, coord=None, hub=HUB_NAME, owners_path=None, probe=True):
+def evaluate(dies, status_raw, rt_tools, sched_dir, ap_dir=None, coord=None, hub=HUB_NAME, owners_path=None, probe=True, drive=None):
     """one decision pass over `dies` (None = all) with the wave's own code, read-only.  Runs IN THE CALLER's process: call it in a fork.
     -> {"t", "wall_s", "dies": {die: {ok, why, picks, skip}}, "todo": [...], "would": [...], "refused": {die/item: gate}, "violations": [...]}"""
     t0 = time.time()
@@ -968,6 +1009,10 @@ def evaluate(dies, status_raw, rt_tools, sched_dir, ap_dir=None, coord=None, hub
     if coord:
         AP.COORD = Path(coord)
     AP.HUB_NAME = hub
+    real_log, real_coord_append = AP.log, AP.coord_append
+    drive = set(drive or ()) if hasattr(K, "DRIVER_DIES") and hasattr(K, "journal_ops") else set()
+    K.DRIVER_DIES.update(drive) if drive else None      # this process holds their drive lock (inherited from the daemon)
+    redirect_caches(K, AP, sched_dir)                   # the wave's own cache/log writes go to private copies (they are refused elsewhere)
     AP.log = lambda m: logs.append(str(m))
     AP.coord_append = lambda rel, line: logs.append(f"[coord_append {rel}] {line}")
     K._launch_safe_save = lambda *a, **k: None          # the tick's refusal cache file is never written by the shadow
@@ -1061,6 +1106,8 @@ def evaluate(dies, status_raw, rt_tools, sched_dir, ap_dir=None, coord=None, hub
             if why:
                 part["refused"][rk] = f"retry_probe_defer: {str(why)[:200]}"
                 return
+        if die in drive:
+            return drive_row(r, part)
         n0, v0 = len(logs), len(violations)
         site_start()
         try:
@@ -1098,6 +1145,41 @@ def evaluate(dies, status_raw, rt_tools, sched_dir, ap_dir=None, coord=None, hub
             part["would"].append(w_)
         else:
             hint = next((ln for ln in new if r["item"] in ln), "")
+            part["refused"][rk] = (site or "unknown-return") + (f" | {hint[:240]}" if hint else "")
+
+    def drive_row(r, part):
+        """DRIVE MODE: the real launch of a driven die's row, on this pass's fresh state (every gate re-runs inside launch_safe).  The
+        sandbox is lifted for this call only; the row goes to the journal (launch()); every other state book the launch changed goes to the
+        journal as field-level ops; this process never writes the state file."""
+        die, rk = r["die"], f"{r['die']}/{r['item']}"
+        before = {k: copy.deepcopy(v) for k, v in st.items() if k not in ("items", "journal_applied")}
+        n0 = len(logs)
+
+        def both(m):
+            logs.append(str(m))
+            real_log(m)
+        AP.log, AP.coord_append = both, real_coord_append
+        SANDBOX_ON[0], AP.DRY = False, False
+        site_start()
+        ops = []
+        try:
+            try:
+                rec = K.launch_safe(AP, cfg, st, die, {k: v for k, v in r.items() if k not in ("die", "infra")}, hub)
+            except Exception as e:                      # noqa: BLE001
+                rec = None
+                part["refused"][rk] = f"drive error: {type(e).__name__}: {e}"[:300]
+            ops = K.book_ops(before, {k: v for k, v in st.items() if k not in ("items", "journal_applied")})
+            if ops and not K.journal_ops(Path(AP.AP_DIR), ops, src="ot-sched"):     # still outside the sandbox: the journal is the wave's
+                logs.append(f"OT-SCHED DRIVE op log write failed for {rk}: {len(ops)} op(s) lost")
+        finally:
+            site = site_stop()
+            SANDBOX_ON[0], AP.DRY = True, True
+            AP.log, AP.coord_append = (lambda m: logs.append(str(m))), (lambda rel, line: logs.append(f"[coord_append {rel}] {line}"))
+        if rec:
+            part["would"].append(dict({k: r.get(k) for k in keys}, line=f"LAUNCHED unit {rec.get('unit')}", launched=True,
+                                      unit=rec.get("unit"), attempt=rec.get("attempt"), ops=len(ops)))
+        elif rk not in part["refused"]:
+            hint = next((ln for ln in logs[n0:] if r["item"] in ln), "")
             part["refused"][rk] = (site or "unknown-return") + (f" | {hint[:240]}" if hint else "")
 
     def new_part():
@@ -1226,6 +1308,10 @@ def evaluate(dies, status_raw, rt_tools, sched_dir, ap_dir=None, coord=None, hub
         merged["workers"] = n_workers
         return merged
 
+    for die in sorted(set(by_die) & drive):             # driven dies: real launches, sequential, in this process (never in a worker)
+        results_d = run_rows(by_die.pop(die))
+        done_t[die] = time.time()
+        absorb(results_d)
     groups = sorted(by_die.items())
     results = []
     if len(groups) >= 2 and ROW_WORKERS > 1:
@@ -1243,6 +1329,7 @@ def evaluate(dies, status_raw, rt_tools, sched_dir, ap_dir=None, coord=None, hub
     out["row_workers"] = sum(int(g.get("workers") or 1) for g in results)
     for g in results:
         absorb(g)
+    out["launched"] = [w for w in out["would"] if w.get("launched")]     # drive mode: real launches (INFRA relaunches included)
     for die in out["dies"]:                             # a die without rows to gate is decided when the plan is
         out.setdefault("die_done_t", {})[die] = done_t.get(die) or (t_plan if die not in by_die else time.time())
     order = {(t["die"], t["item"]): i for i, t in enumerate(out["todo"])}
@@ -1266,6 +1353,7 @@ def _fork_eval(dies, status_raw, rt_tools, sched_dir, **kw):
     pid = os.fork()
     if pid == 0:                                         # child
         os.close(r)
+        _die_with_parent()
         code = 0
         try:
             try:
@@ -1462,6 +1550,9 @@ class Daemon:
         self.rt = Path(rt or RT_CURRENT)
         self.only = set(dies) if dies else None
         self.evaluator = evaluator or evaluate_one
+        self.drive_enabled = DRIVE_ENABLED
+        self.drive_locks = {}
+        self.cfg_drive = set()
         self.hosts = hosts if hosts is not None else Hosts()
         self.log = log
         self.dir.mkdir(parents=True, exist_ok=True)
@@ -1491,10 +1582,36 @@ class Daemon:
         """the dies of the committed kit_wave.json (what the wave reads); a die the config does not name is OFF in the wave too"""
         rc, text = git(["show", f"HEAD:{CFG_REL}"], self.coord)
         try:
-            dies = sorted((json.loads(text).get("dies") or {}) if rc == 0 else {})
+            c = json.loads(text) if rc == 0 else {}
+            dies = sorted(c.get("dies") or {})
+            self.cfg_drive = set(((c.get("sched") or {}).get("drive_dies")) or [])
         except ValueError:
             dies = []
         return [d for d in dies if self.only is None or d in self.only] or sorted(self.only or [])
+
+    def sync_drive_locks(self):
+        """hold the drive lock of every die kit_wave.json sched.drive_dies names (when OT_SCHED_DRIVE=1), release the others -> held set.
+        A die another driver holds stays shadow-only here."""
+        import fcntl
+        want = set(getattr(self, "cfg_drive", set())) if self.drive_enabled else set()
+        if self.only is not None:
+            want &= self.only
+        for die in sorted(set(self.drive_locks) - want):
+            self.drive_locks.pop(die).close()
+            self.log(f"OT-SCHED DRIVE released {die}")
+        for die in sorted(want - set(self.drive_locks)):
+            try:
+                f = open(drive_lock_path(self.ap_dir, die), "a")
+                fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                f.close()
+                continue
+            except OSError as e:
+                self.log(f"OT-SCHED DRIVE lock {die} unavailable: {e}")
+                continue
+            self.drive_locks[die] = f
+            self.log(f"OT-SCHED DRIVE took {die}: real launches for this die; the tick skips it while this daemon lives")
+        return set(self.drive_locks)
 
     def _rt_target(self):
         try:
@@ -1587,8 +1704,10 @@ class Daemon:
         status_raw = getattr(self.hosts, "raw", "")
         if die_set is None:
             die_set = set(self.config_dies())
+        held = self.sync_drive_locks() & set(die_set)
+        kw = {"drive": sorted(held)} if held else {}
         t0 = time.time()
-        res = self.evaluator(sorted(die_set), status_raw, self.rt_tools(), str(self.dir), ap_dir=str(self.ap_dir), coord=str(self.coord))
+        res = self.evaluator(sorted(die_set), status_raw, self.rt_tools(), str(self.dir), ap_dir=str(self.ap_dir), coord=str(self.coord), **kw)
         t1 = now + (time.time() - t0)                    # decision time = the loop clock + the evaluation wall
         if res.get("error"):
             self.log(f"OT-SCHED eval error ({sorted(die_set) if die_set else 'all'}): {res['error']}")
@@ -1613,6 +1732,11 @@ class Daemon:
             for r in recs:
                 if r["decision"] == "WOULD-LAUNCH":
                     r["missed_event"] = True             # eligible without any event: the event model missed an input
+        for w in res.get("launched") or []:             # drive mode: the launch itself, with its event -> launch delay
+            t_l = die_t.get(w["die"], t1)
+            recs.append({"t": t_l, "decision": "LAUNCHED", "row": f"{w['die']}/{w['item']}", "unit": w.get("unit"), "attempt": w.get("attempt"),
+                         "ops": w.get("ops"), "trigger": trigger,
+                         "event_to_launch_s": round(t_l - float(trigger.get("first_t") or t_l), 1)})
         for r in recs:
             append_jsonl(self.dir / "decisions.jsonl", r)
         summary = {"t": t1, "dies": sorted(die_set) if die_set else "all", "reconcile": reconcile, "wall_s": round(t1 - t0, 2),

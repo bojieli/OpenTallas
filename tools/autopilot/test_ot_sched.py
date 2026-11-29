@@ -185,6 +185,9 @@ DRY = False
 KW_DETACH_PROBES = True
 NEAR_COUNT_FILE = "lanes/NEAR-COUNT.tsv"
 def log(m):
+    if not DRY and os.environ.get("FAKE_AP_REAL_LOG"):
+        open(os.environ["FAKE_AP_REAL_LOG"], "a").write(m + "\\n")
+        return
     raise SystemExit("real AP.log must be replaced by the shadow")
 def coord_append(rel, line):
     raise SystemExit("real coord_append must be replaced")
@@ -252,7 +255,20 @@ def launch_safe(AP, cfg, st, die, r, hub, delay_s=0.0):
     if AP.DRY:
         AP.log(f"KIT-WAVE would launch {die}/{item} unit kw-x: gen epyc7:/w plan p")
         return None
-    raise SystemExit("not dry")
+    if die not in DRIVER_DIES:
+        raise SystemExit("not dry")
+    (Path(AP.AP_DIR) / f"launched_{item}").write_text("1")              # a real launch writes (the sandbox is lifted for it)
+    st.setdefault("struct_stops", {})[item] = {"forced_n": 1}
+    st["items"][f"{die}|{item}"] = {"die": die, "item": item, "status": "RUNNING", "unit": f"u-{item}", "attempt": 1}
+    AP.log(f"KIT-WAVE LAUNCH {die}/{item} unit u-{item}")
+    return {"unit": f"u-{item}", "attempt": 1}
+DRIVER_DIES = set()
+def book_ops(before, after, skip=()):
+    return [["set", b, k, v] for b in after if isinstance(after[b], dict) for k, v in after[b].items() if (before.get(b) or {}).get(k) != v]
+def journal_ops(ap_dir, ops, src=""):
+    with open(Path(ap_dir) / "journal_ops.jsonl", "a") as f:
+        f.write(json.dumps(ops) + "\\n")
+    return "id1"
 '''
 
 
@@ -779,3 +795,71 @@ def test_cgroup_probe_never_contacts_terminated_hosts():
     h.hub, h.cg, h.run = "intel2", {}, lambda cmd, **k: seen.append(cmd) or P()
     h.poll_cgroups(["epyc7", "epyc12", "epyc3"])
     assert [c[-2] for c in seen if c[0] == "ssh"] == ["epyc7"]
+
+
+def test_redirect_caches_points_wave_writes_at_private_copies(tmp_path):
+    class K:
+        PHASE_SPLIT_LOG = "/real/coord/autopilot/kit_wave_phase_split.log"
+
+        @staticmethod
+        def _receipt_cache_path(AP):
+            return Path(AP.AP_DIR) / "host_tree_receipts.json"
+
+    class AP:
+        AP_DIR = tmp_path / "ap"
+    AP.AP_DIR.mkdir()
+    (AP.AP_DIR / "host_tree_receipts.json").write_text('{"h|t|x": 1}')
+    S.redirect_caches(K, AP, tmp_path / "sched")
+    assert K._receipt_cache_path(AP) == tmp_path / "sched" / "cache" / "host_tree_receipts.json"
+    assert json.loads(K._receipt_cache_path(AP).read_text()) == {"h|t|x": 1}
+    assert K.PHASE_SPLIT_LOG.startswith(str(tmp_path / "sched" / "cache"))
+
+
+def test_drive_launches_driven_die_for_real_and_journals_book_ops(fake_wave, tmp_path, monkeypatch):
+    real_log = tmp_path / "real_log.txt"
+    monkeypatch.setenv("FAKE_AP_REAL_LOG", str(real_log))
+    res = S.evaluate_forked(["s81", "qwen_compute"], "s", str(fake_wave["rt"]), str(fake_wave["sched"]), ap_dir=str(fake_wave["ap"]), drive=["s81"])
+    assert not res.get("error"), res
+    assert sorted(w["item"] for w in res["launched"]) == ["good1", "infra_row"]
+    assert (fake_wave["ap"] / "launched_good1").exists() and "KIT-WAVE LAUNCH s81/good1" in real_log.read_text()
+    ops = [json.loads(ln) for ln in (fake_wave["ap"] / "journal_ops.jsonl").read_text().splitlines()]
+    assert ["set", "struct_stops", "good1", {"forced_n": 1}] in [o for line in ops for o in line]
+    assert res["refused"]["qwen_compute/writes"].startswith("TAINTED")          # a shadow die stays sandboxed after the real launches
+    assert [w["item"] for w in res["would"] if w["die"] == "qwen_compute"] == ["good2"]
+
+
+def test_daemon_holds_drive_locks_only_when_enabled(tmp_path, monkeypatch):
+    import fcntl
+    got = []
+    d, src, calls = _daemon(tmp_path, {"would": [], "refused": {}})
+    d.evaluator = lambda dies, *a, **kw: got.append(kw.get("drive")) or {"would": [], "refused": {}}
+    d.cfg_drive = {"qwen_compute"}
+    d.run_eval(now=1.0, reconcile=True)
+    assert got[-1] is None and d.drive_locks == {}                             # OT_SCHED_DRIVE off: shadow only
+    d.drive_enabled = True
+    d.run_eval(now=2.0, reconcile=True)
+    assert got[-1] == ["qwen_compute"]
+    f = open(S.drive_lock_path(tmp_path, "qwen_compute"), "a")
+    try:
+        try:
+            fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            held_elsewhere = False
+        except BlockingIOError:
+            held_elsewhere = True
+    finally:
+        f.close()
+    assert held_elsewhere
+    d.cfg_drive = set()
+    d.run_eval(now=3.0, reconcile=True)
+    assert d.drive_locks == {} and got[-1] is None
+
+
+def test_daemon_records_launched_decision_with_delay(tmp_path, monkeypatch):
+    monkeypatch.setattr(S, "RECONCILE_S", 1e9)
+    d, src, calls = _daemon(tmp_path, {"would": [], "refused": {}, "launched": [{"die": "s81", "item": "t1", "unit": "u1", "attempt": 2}]})
+    d.last_reconcile = 1e12
+    src.evs = [{"kind": "hold", "die": "s81", "t": 100.0}]
+    d.step(now=100.0)
+    d.step(now=100.0 + S.DEBOUNCE_S + 1)
+    rec = [x for x in S.read_jsonl(d.dir / "decisions.jsonl") if x["decision"] == "LAUNCHED"]
+    assert rec and rec[0]["row"] == "s81/t1" and rec[0]["unit"] == "u1" and rec[0]["event_to_launch_s"] >= 0

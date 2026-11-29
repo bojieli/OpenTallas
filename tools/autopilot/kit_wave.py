@@ -15421,7 +15421,7 @@ def plan_dies(AP, cfg, st, owners, status, hub, probe=True, log=print):
         print(f"KIT-WAVE PHASE-SPLIT {_ps_note}", flush=True)
     if (cfg.get("phase_split") or {}).get("enabled"):              # visible in a file: a tick's stdout is not in log.txt
         try:
-            with open(os.path.expanduser("~/coord/autopilot/kit_wave_phase_split.log"), "a") as _f:
+            with open(PHASE_SPLIT_LOG, "a") as _f:
                 _f.write(time.strftime("%Y-%m-%d %H:%M:%S ") + (_ps_note or "no hold") + " | picks " + " ".join(
                     f"{(q[0][0] if q else '-')}={len(q)}" for q in per_die) + "\n")
         except OSError:
@@ -15651,6 +15651,9 @@ def tree_on_host(AP, cfg, host, tree):
 
 HOST_RECEIPT_TTL_S = 21600        # a PASS receipt of (host, tree, manifest hash) is trusted this long between probes (the probe stats the whole tree); the tree is published, so its hash never changes
 HOST_RECEIPT_MISS_TTL_S = 120     # a MISS is re-probed after this long (its own verification runs meanwhile), not on every tick: the tick grew 315 -> 716 s on 8 repeated misses
+
+
+PHASE_SPLIT_LOG = os.path.expanduser("~/coord/autopilot/kit_wave_phase_split.log")   # module-level so ot_sched points its shadow copy elsewhere
 
 
 def _receipt_cache_path(AP):
