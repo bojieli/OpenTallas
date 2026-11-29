@@ -1,6 +1,7 @@
 # STRAP-EVIDENCE-COUNT: <scan_host>:<kit dir> verification kit_plan_sha256 bind_plan_sha256 date (signed_store_ingest strap_sweep)
 epyc10:/srv/opentallas-scratch2/claude/abstract-exact/probe_qc4/gen/slw_st_a_v2__clf4365a62	VERIFIED	64729ba8d8bb1542f6e4823cf3f47a9a59c89581b5f3adce5433bb716ef2154a		2026-11-29
 epyc10:/srv/opentallas-scratch2/claude/autopilot/closed/s81_head/hd_spn_wshim_rx__2dd0d8c9fd/kit	NO-VERDICT			2026-11-29
+epyc10:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_1126/private/TOOL-MULTIVT/glue_1129141626/gen/glue	VERIFIED	77f2cc98f6622fc1b719174e674ae63be97d8ca85f64cd643250527f3cb96f6c		2026-11-29
 epyc10:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S3R/items/sle_fw_v3/attempt_3/gen/sle_fw_v3/eco_20261115_182805_1534982/i1	NO-VERDICT			2026-11-29
 epyc10:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S4Q6D/items/sle_hc1__cl22c1ff36/attempt_2/gen/sle_hc1__cl22c1ff36/eco_20261117_093531_3436277/i1	NO-VERDICT			2026-11-29
 epyc10:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S4Q6D/items/sle_hc1__cl22c1ff36/gen/sle_hc1__cl22c1ff36/eco_20261117_082037_4180472/i1	NO-VERDICT			2026-11-29
@@ -365,6 +366,7 @@ intel1:/srv/opentallas-scratch2/claude/TOOL-ECO/pilots/slw_hc2_cl6bcaba89_c/eco2
 intel1:/srv/opentallas-scratch2/claude/TOOL-ECO/pilots/su_l0_cl086d85ba/eco2/x1	VERIFIED	7fbc73d3f7cfbb5e1fed34b5276e3bdacbac518fcfb518332b92d7734b6429ca		2026-11-29
 intel1:/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-r6-publish-1125/private/KV-ALLFIX/kv3_phy_1125182612/gen/kv3_phy	VERIFIED	1cca73462c2778ac2d11cf6d97409632ecad11a5b4f95089c10d59611fd57762		2026-11-29
 intel1:/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-r6-publish-1125/private/KV-ALLFIX/kv3_sys_SD_v1_1125182742/gen/kv3_sys_SD_v1	VERIFIED	1cca73462c2778ac2d11cf6d97409632ecad11a5b4f95089c10d59611fd57762		2026-11-29
+intel1:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_1126/items/sle_su_l0__cl086d85ba/attempt_2/gen/sle_su_l0__cl086d85ba	VERIFIED	77f2cc98f6622fc1b719174e674ae63be97d8ca85f64cd643250527f3cb96f6c		2026-11-29
 intel1:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S4Q9N46C/items/sle_st_b_v1__pv0e7b1dcc/gen/sle_st_b_v1__pv0e7b1dcc/eco_20261120_103658_2442812/i1	NO-VERDICT			2026-11-29
 intel1:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S4Q9N46R6V2/private/FAM-QC-HCST-R3/slw_st_b_v1__cl6357f1cc__pv6ace3e48_1121205410/gen/slw_st_b_v1__cl6357f1cc__pv6ace3e48	NO-VERDICT			2026-11-29
 intel1:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S4Q9N46R6V2/private/QC-RELAUNCH-R1/sle_st_b_v2__cl14c98df5__pv41c959f3_1121214413/gen/sle_st_b_v2__cl14c98df5__pv41c959f3	NO-VERDICT			2026-11-29
