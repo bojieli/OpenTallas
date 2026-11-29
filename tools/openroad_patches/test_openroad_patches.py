@@ -136,3 +136,24 @@ def test_ot4_dnt_skip_default():
     assert "9312" in t
     for f in ("src/rsz/src/Resizer.cc", "src/rsz/src/RepairHold.cc", "src/rsz/include/rsz/Resizer.hh"):
         assert f"+++ b/{f}" in t
+
+
+def test_ot5_grt_overflow_log_and_residual_budget():
+    """patch 71 (COORD 11-29, TOOL-STAGEBAL t12): GRT-9130 per extra iteration (2D total, H/V, max, edges, delta) and GRT-9131
+    per-layer 3D overflow after layer assignment and at the end, verbose non-incremental runs only, OT_GRT_ITER_LOG=0 = stock;
+    patch 72: OT_GRT_NET_LAYERS_RESIDUAL=1 + a route in memory -> per-gcell budget on the promoted layers' cap - usage (GRT-9125),
+    no route -> GRT-9124 warning and the track budget"""
+    assert series("series_ot5")[:-2] == series("series_ot4")
+    assert series("series_ot5")[-2:] == ["71-grt-overflow-iter-log.patch", "72-grt-layer-budget-residual.patch"]
+    a = (HERE / "71-grt-overflow-iter-log.patch").read_text()
+    assert "9130" in a and "9131" in a and "OT_GRT_ITER_LOG" in a
+    assert "+  const bool ot_iter_log = verbose_ && !is_incremental_grt_ && otIterLogOn();" in a
+    assert a.count("+  ot_h_ovf_ = H_overflow;") == 2                     # both 2D overflow scans feed the split
+    assert '+    otReportLayerOverflow("after layer assignment");' in a and '+    otReportLayerOverflow("final");' in a
+    b = (HERE / "72-grt-layer-budget-residual.patch").read_text()
+    assert "OT_GRT_NET_LAYERS_RESIDUAL" in b and "9124" in b and "9125" in b
+    assert "static_cast<int>(eh.cap) - eh.usage" in b and "lim_h[row * nx + i]" in b
+    for f in ("src/grt/src/fastroute/src/FastRoute.cpp", "src/grt/src/fastroute/src/maze.cpp",
+              "src/grt/src/fastroute/include/FastRoute.h"):
+        assert f"+++ b/{f}" in a
+    assert "+++ b/src/grt/src/GlobalRouter.cpp" in b

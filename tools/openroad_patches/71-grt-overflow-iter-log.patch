@@ -1,0 +1,176 @@
+--- a/src/grt/src/fastroute/include/FastRoute.h
++++ b/src/grt/src/fastroute/include/FastRoute.h
+@@ -755,6 +755,13 @@
+   bool res_aware_logged_ = false;
+   int64_t ot_soft_upper_segs_ = 0;  // O1b segment counts
+   int64_t ot_soft_lower_segs_ = 0;
++  // TOOL-ORPATCH 71: split of the last 2D overflow (getOverflow2D*)
++  int ot_h_ovf_ = 0;
++  int ot_v_ovf_ = 0;
++  int ot_max_ovf_ = 0;
++  int ot_ovf_edges_ = 0;
++  static bool otIterLogOn();
++  void otReportLayerOverflow(const char* stage);
+ 
+  public:
+   int64_t otSoftUpperSegs() const { return ot_soft_upper_segs_; }
+--- a/src/grt/src/fastroute/src/FastRoute.cpp
++++ b/src/grt/src/fastroute/src/FastRoute.cpp
+@@ -6,6 +6,7 @@
+ #include <algorithm>
+ #include <array>
+ #include <cmath>
++#include <cstdlib>
+ #include <cstdint>
+ #include <fstream>
+ #include <limits>
+@@ -2127,6 +2128,22 @@
+   if (total_overflow_ > 0 && overflow_iterations_ > 0 && verbose_) {
+     logger_->info(GRT, 101, "Running extra iterations to remove congestion.");
+   }
++  // TOOL-ORPATCH 71: overflow at the start of the extra iterations and after
++  // each one (OT_GRT_ITER_LOG=0 = stock log).
++  const bool ot_iter_log = verbose_ && !is_incremental_grt_ && otIterLogOn();
++  int ot_prev_ovf = total_overflow_;
++  if (ot_iter_log && total_overflow_ > 0 && overflow_iterations_ > 0) {
++    logger_->info(GRT,
++                  9132,
++                  "OT congestion iteration 0/{}: 2D overflow {} (H {} V {}) "
++                  "max {} on {} edges.",
++                  overflow_iterations_,
++                  total_overflow_,
++                  ot_h_ovf_,
++                  ot_v_ovf_,
++                  ot_max_ovf_,
++                  ot_ovf_edges_);
++  }
+ 
+   if (useSnapshotBatchRouting(net_ids_.size())
+       && ((total_overflow_ < kSnapshotLowOverflowForSerialCleanup
+@@ -2373,6 +2390,22 @@
+         }
+       }
+ 
++      if (ot_iter_log) {
++        logger_->info(GRT,
++                      9130,
++                      "OT congestion iteration {}/{}: 2D overflow {} (H {} V "
++                      "{}) max {} on {} edges, delta {:+d}.",
++                      i - 1,
++                      overflow_iterations_,
++                      total_overflow_,
++                      ot_h_ovf_,
++                      ot_v_ovf_,
++                      ot_max_ovf_,
++                      ot_ovf_edges_,
++                      total_overflow_ - ot_prev_ovf);
++        ot_prev_ovf = total_overflow_;
++      }
++
+       if (i >= mazeRound) {
+         getOverflow2Dmaze(&maxOverflow, &tUsage);
+         break;
+@@ -2490,6 +2523,7 @@
+     layerAssignment();
+ 
+     getOverflow3D();
++    otReportLayerOverflow("after layer assignment");
+ 
+     if (logger_->debugCheck(GRT, "grtSteps", 1)) {
+       logger_->report("After LayerAssignment - 2D/3D cong: {}/{}",
+@@ -2531,6 +2565,7 @@
+ 
+     fillVIA();
+     finallength = getOverflow3D();
++    otReportLayerOverflow("final");
+     numVia = threeDVIA();
+     checkRoute3D();
+     ensurePinCoverage();
+@@ -2553,6 +2588,63 @@
+   return routes;
+ }
+ 
++bool FastRouteCore::otIterLogOn()
++{
++  const char* env = std::getenv("OT_GRT_ITER_LOG");
++  if (env == nullptr) {
++    return true;
++  }
++  std::string v(env);
++  v.erase(0, v.find_first_not_of(" \t"));
++  v.erase(v.find_last_not_of(" \t") + 1);
++  return v != "0";
++}
++
++// TOOL-ORPATCH 71: one line per routing layer with overflow (3D edges): total
++// overflow, overflowed edges, max overflow, usage / capacity of that layer.
++void FastRouteCore::otReportLayerOverflow(const char* stage)
++{
++  if (!verbose_ || is_incremental_grt_ || !otIterLogOn()) {
++    return;
++  }
++  odb::dbTech* tech = db_->getTech();
++  std::string per_layer;
++  int64_t total = 0;
++  for (int k = 0; k < num_layers_; k++) {
++    int64_t ovf = 0, use = 0, cap = 0;
++    int edges = 0, mx = 0;
++    for (int y = 0; y < y_grid_; y++) {
++      for (int x = 0; x < x_grid_; x++) {
++        for (const Edge3D* e : {&h_edges_3D_[k][y][x], &v_edges_3D_[k][y][x]}) {
++          use += e->usage;
++          cap += e->cap;
++          const int o = static_cast<int>(e->usage) - static_cast<int>(e->cap);
++          if (o > 0) {
++            ovf += o;
++            edges++;
++            mx = std::max(mx, o);
++          }
++        }
++      }
++    }
++    if (cap == 0 && use == 0) {
++      continue;
++    }
++    odb::dbTechLayer* layer = tech->findRoutingLayer(k + 1);
++    const std::string name
++        = layer ? layer->getName() : fmt::format("L{}", k + 1);
++    per_layer += fmt::format(" {} ovf {} edges {} max {} use {:.1f}%;",
++                             name,
++                             ovf,
++                             edges,
++                             mx,
++                             cap > 0 ? 100.0 * use / cap : 0.0);
++    total += ovf;
++  }
++  logger_->info(
++      GRT, 9131, "OT layer overflow {}: total {} ::{}", stage, total, per_layer);
++}
++
+ void FastRouteCore::applySoftNDR(const std::vector<int>& net_ids)
+ {
+   for (auto net_id : net_ids) {
+--- a/src/grt/src/fastroute/src/maze.cpp
++++ b/src/grt/src/fastroute/src/maze.cpp
+@@ -2237,6 +2237,10 @@
+   int max_overflow = std::max(max_H_overflow, max_V_overflow);
+   total_overflow_ = H_overflow + V_overflow;
+   *maxOverflow = max_overflow;
++  ot_h_ovf_ = H_overflow;
++  ot_v_ovf_ = V_overflow;
++  ot_max_ovf_ = max_overflow;
++  ot_ovf_edges_ = numedges;
+ 
+   if (logger_->debugCheck(GRT, "congestion2D", 1)) {
+     logger_->report("Congestion report:");
+@@ -2316,6 +2320,10 @@
+   const int max_overflow = std::max(max_H_overflow, max_V_overflow);
+   total_overflow_ = H_overflow + V_overflow;
+   *maxOverflow = max_overflow;
++  ot_h_ovf_ = H_overflow;
++  ot_v_ovf_ = V_overflow;
++  ot_max_ovf_ = max_overflow;
++  ot_ovf_edges_ = numedges;
+ 
+   if (total_usage > 800000) {
+     ahth_ = 30;

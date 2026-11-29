@@ -148,6 +148,8 @@ ORPATCH_FLAG_KNOBS = (
     ("OT_GRT_NET_LAYERS_SOFT", r"1", "soft lower bound: layer assignment uses the promoted range only where it has free capacity (O1b)"),
     ("OT_GRT_NET_LAYERS_BUDGET", r"0?\.[0-9]+|1(\.0+)?", "promote only while each 20 um bin stays under this fraction of the promoted layers' tracks (O1b)"),
     ("OT_EST_NET_LAYERS", r"1", "placement-stage estimate of promoted nets with their layer RC (O2)"),
+    ("OT_GRT_NET_LAYERS_RESIDUAL", r"1", "budget against the residual capacity (cap - usage) of a stock probe global route (patch 72, ot5)"),
+    ("OT_GRT_ITER_LOG", r"0", "stock GRT log without the per-iteration / per-layer overflow lines (patch 71, ot5)"),
     ("OT_RSZ_DNT_SKIP", r"1", "repair skips dont_touch loads / nets instead of RSZ-3006 (O5)"),
     ("OT_RSZ_BLOCKAGE_AWARE", r"1", "repeater / clone sites snapped out of macros and hard blockages (P2)"),
     ("OT_RSZ_BLOCKAGE_HALO_UM", r"[0-9]+(\.[0-9]+)?", "extra macro halo for P2 sites, um"),
@@ -190,8 +192,10 @@ def orpatch_lines(env=None):
             raise SystemExit(f"{var}={v!r}: {what}")
         if var == "OT_GRT_NET_LAYERS_BUDGET" and not (0 < float(v) <= 1):
             raise SystemExit(f"{var}={v!r}: a fraction in (0, 1]")
-        if var in ("OT_GRT_NET_LAYERS_SOFT", "OT_GRT_NET_LAYERS_BUDGET", "OT_EST_NET_LAYERS") and not nl:
+        if var in ("OT_GRT_NET_LAYERS_SOFT", "OT_GRT_NET_LAYERS_BUDGET", "OT_EST_NET_LAYERS", "OT_GRT_NET_LAYERS_RESIDUAL") and not nl:
             raise SystemExit(f"{var} needs OT_GRT_NET_LAYERS (it shapes the per-net layer range)")
+        if var == "OT_GRT_NET_LAYERS_RESIDUAL" and not (env.get("OT_GRT_NET_LAYERS_BUDGET", "") or "").strip():
+            raise SystemExit(f"{var} needs OT_GRT_NET_LAYERS_BUDGET (the fraction of the residual capacity)")
         out += [f"# TOOL-ORPATCH (gen env {var}): {what} (patched image)", f"export {var} = {v}"]
     if out and not (env.get("OT_KIT_ORFS_IMAGE", "") or "").strip():
         raise SystemExit("TOOL-ORPATCH knobs need the patched image: set OT_KIT_ORFS_IMAGE (e.g. openroad/orfs:asap7lock-ot2)")

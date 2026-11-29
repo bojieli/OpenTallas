@@ -19,6 +19,18 @@ if {[info exists ::env(OT_GRT_NET_LAYERS)] && $::env(OT_GRT_NET_LAYERS) ne ""} {
   if {[info exists ::env(OT_GRT_NET_LAYERS_BUDGET)] && $::env(OT_GRT_NET_LAYERS_BUDGET) ne ""} { lappend ot_p3_args -budget $::env(OT_GRT_NET_LAYERS_BUDGET) }
   # O2 11-29: ranges set after GPL for the estimate (orpatch_post_gpl.tcl) are re-decided here on the final placement
   set_net_routing_layers -clear
+  # TOOL-ORPATCH 72 11-29 (COORD: budget must respect each layer's residual capacity): OT_GRT_NET_LAYERS_RESIDUAL=1 runs a
+  # stock probe global route first; the -budget then limits each gcell to budget x the promoted layers' residual tracks
+  # (cap - usage) of that route (GRT-9125 logs per-layer use / overflow), so full or overflowed M6-M8 gcells take no
+  # promoted net.  The flow's own global_route clears the probe and routes from scratch.
+  if {[info exists ::env(OT_GRT_NET_LAYERS_RESIDUAL)] && [string trim $::env(OT_GRT_NET_LAYERS_RESIDUAL)] eq "1"} {
+    if {![info exists ::env(OT_GRT_NET_LAYERS_BUDGET)] || [string trim $::env(OT_GRT_NET_LAYERS_BUDGET)] eq ""} {
+      error "OT_GRT_NET_LAYERS_RESIDUAL=1 needs OT_GRT_NET_LAYERS_BUDGET (the fraction of residual capacity to use)"
+    }
+    set ot_res_t0 [clock seconds]
+    global_route -allow_congestion -congestion_iterations 10
+    puts "OT_GRT_NET_LAYERS_RESIDUAL stock probe route [expr {[clock seconds] - $ot_res_t0}] s"
+  }
   puts "OT_GRT_NET_LAYERS promoted [set_net_routing_layers {*}$ot_p3_args] nets (HPWL >= $ot_p3_um um -> $ot_p3_ly)"
 }
 if {[info exists ::env(OT_MAXWIRE_UM)] && $::env(OT_MAXWIRE_UM) ne ""} { source [file join $gp_dir grt_maxwire.tcl] }

@@ -146,3 +146,37 @@ def test_o2_hook_and_grt_pre_clear():
     assert h.index("source $::env(OT_ORPATCH_PREV_POST_GPL)") < h.index("promoted [set_net_routing_layers")
     t = (HERE / "grt_pre.tcl").read_text()
     assert t.index("set_net_routing_layers -clear") < t.index("promoted [set_net_routing_layers")
+
+
+IMG5 = {"OT_KIT_ORFS_IMAGE": "openroad/orfs:asap7lock-ot5", "OT_GRT_NET_LAYERS": "100 M6-M8"}
+
+
+def test_ot5_residual_knob():
+    out = GP.orpatch_lines({**IMG5, "OT_GRT_NET_LAYERS_BUDGET": "0.3", "OT_GRT_NET_LAYERS_RESIDUAL": "1"})
+    assert "export OT_GRT_NET_LAYERS_RESIDUAL = 1" in out
+    assert "export OT_GRT_ITER_LOG = 0" in GP.orpatch_lines({"OT_KIT_ORFS_IMAGE": "openroad/orfs:asap7lock-ot5",
+                                                            "OT_GRT_ITER_LOG": "0"})
+
+
+@pytest.mark.parametrize("env", [
+    {**IMG5, "OT_GRT_NET_LAYERS_RESIDUAL": "1"},                                              # no budget
+    {"OT_KIT_ORFS_IMAGE": "openroad/orfs:asap7lock-ot5", "OT_GRT_NET_LAYERS_RESIDUAL": "1",
+     "OT_GRT_NET_LAYERS_BUDGET": "0.3"},                                                      # no promotion
+    {**IMG5, "OT_GRT_NET_LAYERS_BUDGET": "0.3", "OT_GRT_NET_LAYERS_RESIDUAL": "yes"},
+    {"OT_KIT_ORFS_IMAGE": "openroad/orfs:asap7lock-ot5", "OT_GRT_ITER_LOG": "1"},             # only 0 is a value
+])
+def test_ot5_bad_values_refused(env):
+    with pytest.raises(SystemExit):
+        GP.orpatch_lines(env)
+
+
+def test_residual_probe_route_in_hooks():
+    """patch 72 hooks: probe global_route runs only under OT_GRT_NET_LAYERS_RESIDUAL=1, after the ranges are cleared and
+    before the promotion, in both grt_pre.tcl and orpatch_post_gpl.tcl"""
+    for name, promo in (("grt_pre.tcl", "promoted [set_net_routing_layers"),
+                        ("orpatch_post_gpl.tcl", "post-GPL promoted [set_net_routing_layers")):
+        t = (HERE / name).read_text()
+        c = t.index("set_net_routing_layers -clear")
+        r = t.index("OT_GRT_NET_LAYERS_RESIDUAL)]")
+        p = t.index("global_route -allow_congestion -congestion_iterations 10")
+        assert c < r < p < t.index(promo), name
