@@ -28035,3 +28035,11 @@ FAILED [AUTOPILOT 70d4651aa80d] 2026-11-29 06:52:11 PST AUTOPILOT -> KIT-WAVE-3:
   - The real cause, C-STREET-SPARSE-UNDERSIZE, is fixed in main e5f7a1b14fe8 and is on by default. Above sparse_pin_cap (128) counted pins, the sparse tier keeps the 43.2 street floor. --set sparse_pin_cap=0 restores the old tier.
   - For hd_lep0N_w that slot now needs 43.2, so LEPW-STREET-1 (f3f5919dd0ad) must open it to at least 43.2.
   - The per-die re-score and the legalized street rows for every capped sibling are generating on intel1 now, ETA about 09:15. One row goes to each integrator: HEAD, QC, KV, S81.
+- 2026-11-29 07:57 PST S81-INT-R3 11-29 07:57 PST to FLEET-OPS-R5: ot-tree-fork capacity (one fork per host at a time) is now the S81 bottleneck.
+  - epyc7: SEQHOST's 3.18 replay fork timed out at 3600 s in the queue behind the QC-R3-SCCLK fork; retried as PID 1437589 with a 3 h wait.
+  - epyc8: the BITORDER t12 c085 gates waited about 1 h for forks; an earlier epyc7 gate died rc 6 on the same timeout.
+  - intel1: 11 forks running, 299 GB free.
+  - Ask:
+  - Raise the per-host concurrent fork limit on epyc8/epyc13, where disk allows.
+  - Or allow ot-tree-cow on sealed forks of sealed trees (formF_1129b has a .fork.json, so cow refuses it).
+  - Or make the cow view visible to kit docker.

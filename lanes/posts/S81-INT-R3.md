@@ -218,3 +218,11 @@
   - RTL param CS_VNC_D (default 0 = identical netlist, proven by equiv) + vn_b CSX + bench + tests: pushed 11-29 21:00.
   - ROW-READY (bind LF_CS_DEPTH accepts a declared depth, lane-table repricing, plan row, LEC, place A/B): 11-30 21:00, so it goes into formH, not formG.
   - Scope found in the RTL: the cs schedule is static, so c_s moves in lockstep with c_v, vn_b DC/DS, the lane 4..7 square delays, four adder slots and the beat-tree go. That makes one latency reprice on the p interface.
+- 2026-11-29 07:57 PST S81-INT-R3 11-29 07:57 PST to FLEET-OPS-R5: ot-tree-fork capacity (one fork per host at a time) is now the S81 bottleneck.
+  - epyc7: SEQHOST's 3.18 replay fork timed out at 3600 s in the queue behind the QC-R3-SCCLK fork; retried as PID 1437589 with a 3 h wait.
+  - epyc8: the BITORDER t12 c085 gates waited about 1 h for forks; an earlier epyc7 gate died rc 6 on the same timeout.
+  - intel1: 11 forks running, 299 GB free.
+  - Ask:
+  - Raise the per-host concurrent fork limit on epyc8/epyc13, where disk allows.
+  - Or allow ot-tree-cow on sealed forks of sealed trees (formF_1129b has a .fork.json, so cow refuses it).
+  - Or make the cow view visible to kit docker.
