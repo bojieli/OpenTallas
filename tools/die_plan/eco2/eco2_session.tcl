@@ -176,8 +176,11 @@ set done_phase ""
 set routed 0
 set ::rerouted_total 0
 set ::routed_measures {}
+# worse = below the base AND failing the sign-off gate (TT setup >= target, FF hold >= 0): a setup that slips from -34 to
+# -41.7 while hold goes -8.3 -> +12.2 still passes both gates (KV kv3_sys_SD_v1 11-29)
 proc gate_worse {r b} {
-  expr {("setup" in $::gates && [dict get $r tt_setup] < [dict get $b tt_setup]) || ("hold" in $::gates && [dict get $r ff_hold] < [dict get $b ff_hold])}
+  set s [dict get $r tt_setup]; set h [dict get $r ff_hold]
+  expr {("setup" in $::gates && $s < [dict get $b tt_setup] && $s < $::tgt_s) || ("hold" in $::gates && $h < [dict get $b ff_hold] && $h < 0)}
 }
 for {set ::round 1} {$::round <= $rounds} {incr ::round} {
   # a later round starts from the extracted RC of the previous one (estimate first: no EST-0104 after the DB edits)

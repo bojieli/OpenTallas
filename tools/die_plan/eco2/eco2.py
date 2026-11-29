@@ -99,15 +99,20 @@ def finish_sh(d, cpus, mem, image, dk):
             f'chown -R {os.getuid()}:{os.getgid()} /work; exit \\$rc" > {shlex.quote(str(d))}/run_eco2_finish.log 2>&1']
 
 
-MGD_FILES = ("merged_gds_drc.py", "merged_gds_drc_pya.py")
+# the kit copies gen_phys gives every kit for its post-route abstract / merged-GDS DRC step (merged_gds_drc imports
+# abstract_exact)
+MGD_FILES = ("abstract_exact.py", "abstract_detail.py", "kvpc_exact_m45.py", "merged_gds_drc.py", "merged_gds_drc_pya.py")
 
 
 def mgd_sh(d, so, cpus, mem, image, dk):
     """merged_gds_drc.py kit --kit /work --local in the ORFS image (the kit's own copy, else the sign-off bundle's)"""
     for f in MGD_FILES:
-        src = Path(so) / "tools" / "die_plan" / f
-        if not (Path(d) / f).is_file() and src.is_file():
-            shutil.copy2(src, Path(d) / f)
+        if (Path(d) / f).is_file():
+            continue
+        for src in (Path(so) / "tools" / "die_plan" / f, DIE_PLAN / f):
+            if src.is_file():
+                shutil.copy2(src, Path(d) / f)
+                break
     return ["bash", "-c",
             f'{dk} run --rm --name eco2-mgd-$$ --cpus={cpus} --memory={mem}g --memory-swap={mem}g -v {shlex.quote(str(d))}:/work '
             f'{image} bash -lc "source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; python3 -I /work/merged_gds_drc.py kit --kit /work '
