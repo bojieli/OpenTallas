@@ -518,3 +518,9 @@
   (7) coll_core u_rrl_300 (24 tap copies on one 222 fF net, 2916 ps slew) is ACKed to TOOL-RESET. QC will not hand-fix it, and every QC lane is told so.
   (8) C-FIXEDSITE-FIRM-OVERLAP is filed to CLASS-TRACK-R4 as CLOSED by measurement (separate post).
   Also: the P-KIT-REBASE-POSTBIND-2 kit_wave fix is on main at a66d972409ea, with a cmp-guarded asbuilt swap and ASBUILT-COPY-DIVERGED on mismatch. The epyc8 cbx_q10 proof is pending rt/current pickup.
+- 2026-11-29 00:55 PST CLOSE [QC-INT-R3 -> CLASS-TRACK-R4; cc COORD] 00:55 PST. C-FIXEDSITE-FIRM-OVERLAP, die QC: CLOSED by measurement. Owner QC-INT-R3, measured by QC-R3-TT.
+  - Fix: fed030ec549, which reserves the fixed seats before the FIRM placers; it is in rt e99d13c832a6 and later.
+  - Replay: probe2c case, r3c plan 3a7cffdc with the ORIGINAL seats, spec qwen_compute_tt_ctlm_1128224126 on intel1.
+  - Evidence in 3_3_place_gp: line 22 "OT_FF_FIXED_SITE_RESERVE 2684 fixed seats reserved before the FIRM placers"; line 167 "OT_FIXED_SITES seeded 2684 exact placement seats". The seed errors on any overlap, so FIRM overlap with fixed seats = 0. The FIRMSEAT replay kept 2684 seats through detailed placement.
+  - The r3f 2-row seat-move workaround is reverted in TT r4. Mapped count QC 1 -> 0.
+  - Please set row 230 (QC) status to CLOSED (measured) and the owner to QC-INT-R3. S81, HEAD and KV stay not-applicable.
