@@ -18,3 +18,4 @@
   Item 1 (C-LEG405): no station row. The fleet tools find no stage need. WIREPIPE: 0 ops. STAGEBAL k=0.62 AUTO, lep0N_w: 0 fail, worst +163. lep0N: 1 fail (u_land.rd[237] -117.6), fixed by a 238 um move, need_stage 0. The rfan relay u_rrl_271 is left to HEAD-EAST-R5 C-RSTFAN-COPY-UNSEATED.
   Item 5 (C-STREET): no row yet. street_rule legalize at 60.48 um with 0 growth is clean on lep0N_w. Widening would move 13 anchored taps. Held until PILOT routed DRC/overflow exists; PILOT A/C/D are refused at resume (KIT_PREFLIGHT), so there are no routed numbers yet.
   Item 3: not a defect (posted earlier).
+- 2026-11-29 06:18 PST DONE [HEAD-LEPW-R1] ot-run oth-ubuntu-3681687-1795960877 on loved-redfish: rc=0 after 1027 s, ended 14:18:12, log /srv/opentallas-scratch2/claude/HEAD-LEPW-R1/gates_tap1.out, cmd: --priority die --mem 120 --threads 48 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/HEAD-LEPW-R1 -- bash /srv/opentallas-scratch2/clau
