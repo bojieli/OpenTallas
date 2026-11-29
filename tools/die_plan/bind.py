@@ -7150,6 +7150,7 @@ def cmd_bind(a):
                                       getattr(B, "typed_lockup_seen", set())))
     fl = [str(f) for f in srcs.get("lib", [])] + B.extra_lib + [str(f) for f in files]
     _fresh_write_text(out / "bind.f", "\n".join(fl) + "\n")
+    E.bindf_record(out, B.base, fl)                  # BINDF-PORTABLE-1129: tree root + content hashes of every bind.f source
     # HCPARAM-ALL 11-15: every hard core, built parameters vs the parameters the bound RTL really instantiates (nested + defaults)
     import hard_core_param_all
     B.errors.extend(hard_core_param_all.gate(B, out, fl))
@@ -8208,15 +8209,8 @@ def bindf_prefer(out, base):
     ambiguity in the kit closure.  A later tree that adds a second definition of a bound module (the A0 snapshot dirs
     rtl/physical/a0_rc1[45]_selected_2000/ sort before rtl/physical/qfd_tile_*) must not silently swap the bound
     module for another RTL in the G3 kit."""
-    f = Path(out) / "bind.f"
-    if not f.is_file():
-        return []
-    res = []
-    for ln in f.read_text().split():
-        p = Path(ln) if Path(ln).is_absolute() else Path(base) / ln
-        if p.is_file():
-            res.append(str(p))
-    return res
+    # BINDF-PORTABLE-1129: lines of a moved / removed tree map onto this tree when the recorded content hash matches
+    return [p for p in E.bindf_paths(out, base)[0] if Path(p).is_file()]
 
 
 RESET_SYNC = "ot_reset_sync"

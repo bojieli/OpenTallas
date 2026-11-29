@@ -1162,6 +1162,34 @@ def portable_sources(rec, base=None, repo=None):
     return out, missing
 
 
+BIND_SOURCES = "bind_sources.json"
+
+
+def bindf_record(out, base, paths):
+    """BINDF-PORTABLE-1129 (S81-INT-R3 D3: bind.f named 109 sources under s81-allfix-int/c9seal_tree/rtl, a tree later removed; every
+    bind.f line is an absolute host-local path): beside OUT/bind.f, record the tree root the bind read and each source's sha256, so a
+    reader on another host / tree copy maps the paths and proves the content (bindf_paths), as asbuilt_sources.json does."""
+    rec = {"schema": "bind-sources.v1", "base": str(Path(base).resolve()) if base else "", "sha256": _source_shas(paths)}
+    (Path(out) / BIND_SOURCES).write_text(json.dumps(rec, indent=1) + "\n")
+    return rec
+
+
+def bindf_paths(out, base=None, repo=None):
+    """BINDF-PORTABLE-1129: OUT/bind.f -> ([path readable here], [missing path]).  A line that exists is kept; a missing one maps onto
+    `base` / the repo through the recorded root (OUT/bind_sources.json) or its /rtl/ | /physical/ component, and counts only when the
+    recorded sha256 matches (portable_sources).  Relative lines are read under `base`.  A bind without bind.f -> ([], [])."""
+    f = Path(out) / "bind.f"
+    if not f.is_file():
+        return [], []
+    try:
+        rec = json.loads((Path(out) / BIND_SOURCES).read_text())
+    except (OSError, ValueError):
+        rec = {}
+    lines = [ln if Path(ln).is_absolute() or not base else str(Path(base) / ln) for ln in f.read_text(errors="replace").split()]
+    got, missing = portable_sources({"full": lines, "base": rec.get("base"), "sha256": rec.get("sha256") or {}}, base, repo)
+    return got["full"], missing
+
+
 # ------------------------------------------------------------------------------------------------ flatten
 def _pval(v):
     """Yosys JSON parameter value -> (verilog literal, python value)."""
