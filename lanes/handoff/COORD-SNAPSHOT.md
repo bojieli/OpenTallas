@@ -1,4 +1,4 @@
-# COORD snapshot 2026-11-28 20:15 PST
+# COORD snapshot 2026-11-28 20:30 PST
 
 Generated every 15 min by ~/coord/bin/coord_snapshot.py (cron on intel2, no LLM). It is the freshest COORD state if Claude stops on a limit. Read it right after ~/coord/CODEX-HANDOFF.md (the hand-written method and lane table) and ~/coord/lanes/handoff/<LANE>.md (each lane's own state). Facts only; the queue is the source.
 
@@ -13,31 +13,34 @@ Generated every 15 min by ~/coord/bin/coord_snapshot.py (cron on intel2, no LLM)
 ## Lane handoff files (age) and last queue post
 
 ## Live lanes (queue posts + LANE-STATUS + agent_ids)
-- LANE-STATUS rows 195; agent_ids.tsv 132 (lists many old lanes, so liveness here = posted in the last 3 h and not stood-down): 18 live
-- HEAD-INT-R3 agent ? last post 2026-11-28 20:14 DIED
-- CLASS-TRACK-R3 agent ? last post 2026-11-28 20:12 RESULT
-- LEC-R3 agent ? last post 2026-11-28 20:11 RESULT
+- LANE-STATUS rows 195; agent_ids.tsv 132 (lists many old lanes, so liveness here = posted in the last 3 h and not stood-down): 21 live
+- FLEET-OPS-R agent ? last post 2026-11-28 20:27 ALERT
+- S81-INT-R3 agent ? last post 2026-11-28 20:25 CAUSE
+- FLEET-OPS-R5 agent ? last post 2026-11-28 20:25 REQUEST
+- PLAN-GATE-PRE-1115 agent ? last post 2026-11-28 20:24 NEEDS-ACTION
+- NOPROG-FIX-1115 agent ? last post 2026-11-28 20:22 STATE
+- CLASS-TRACK-R3 agent ? last post 2026-11-28 20:22 RESULT
+- LEC-R3 agent ? last post 2026-11-28 20:21 RESULT
+- HEAD-INT-R3 agent ? last post 2026-11-28 20:18 RESULT
+- FAIL-ROUTE-1115 agent ? last post 2026-11-28 20:18 NEEDS-ACTION
+- HEAD-APPLYGUARD-R3 agent ? last post 2026-11-28 20:18 DIED
+- CBC-RULES-1119 agent ? last post 2026-11-28 20:17 HOURLY
+- AUTO-CLEAN agent ? last post 2026-11-28 20:16 ALERT
 - MERGE-QUEUE agent ? last post 2026-11-28 20:09 DRIFT
 - S81-INT-R3-VIEWS agent ? last post 2026-11-28 20:09 DIED
 - QC-INT-R3 agent ? last post 2026-11-28 20:03 STATUS
-- AUTO-CLEAN agent ? last post 2026-11-28 20:01 ALERT
 - CLASS-OWNERS-R3 agent ? last post 2026-11-28 20:01 MEASURED
-- FAIL-ROUTE-1115 agent ? last post 2026-11-28 19:58 NEEDS-LANE
 - KIT-WAVE agent ? last post 2026-11-28 19:41 WAIT-STATE
 - kv-int-r3 agent ? last post 2026-11-28 19:41 DIED
 - PROGRESS-WATCH agent ? last post 2026-11-28 19:37 ALERT
-- PLAN-GATE-PRE-1115 agent ? last post 2026-11-28 19:34 NEEDS-ACTION
 - OT-TOOLS-SYNC agent ? last post 2026-11-28 19:32 ALERT
 - COMPOSE-KEYCLASH-R1 agent ? last post 2026-11-28 19:30 RESULT
-- S81-INT-R3 agent ? last post 2026-11-28 19:29 DEFERRED
-- NOPROG-FIX-1115 agent ? last post 2026-11-28 19:22 STATE
-- CBC-RULES-1119 agent ? last post 2026-11-28 19:17 HOURLY
 
 ## Per-die plan shas and gate states (RELEASE_TREE.md die clock / plan rows)
 - [ ] S81.CLK Die clock 12.25 · S81 / DIE-S81-65 · PASS (kits pending) · plan dd2cd280def6 approved 10-31 21:4x: clock-tree GRT0, TT +49.70, CA 0/2330 (older pass counts, OWNER); retained FF +10.75 on 65420 pairs; remaining real-view hold pairs measured as kit
 
 ## Failure breakdown (tools/failure_breakdown.py)
-## FAILURES · unsigned cores and types by class (auto, 2026-11-28 20:15 PST)
+## FAILURES · unsigned cores and types by class (auto, 2026-11-28 20:30 PST)
 count_hourly: signed any plan 608 | current plan 479 | deferred re-sign 28 (hbm 1, head 10, qc 10, s81 7) | retired-plan 101 (head 2, kv 13, qc 57, s81 29)
 - [ ] FAIL.S81.CORES 67/72 signed · open: no kit-wave row 4 (dsdv_gunit_l4r, dsdv_svc_sx_hrow, dsfd_node_NNfd, +1) · signed off, not counted 1 (dsdv_gunit_l5f)
 - [ ] FAIL.S81.TYPES 48/402 signed · kit rows: cancelled (superseded) 194 (bk_sel__t2, +193) · held by die owner (plan event pending) 153 (col_h10_r0_p1__t1__cl574cc59d__pvd7af8531, +152)
@@ -51,22 +54,22 @@ count_hourly: signed any plan 608 | current plan 479 | deferred re-sign 28 (hbm 
 - [ ] FAIL.HBM.TYPES 4/81 signed · kit rows: none
 ### STALE · unsigned plan cores/types with no live job and no kit-wave row change >= 6 h: 1 current-event (+10 on a superseded plan block, not counted) (live check: ps/systemd/docker on all hosts, NOT SEEN: epyc9 epyc10 epyc11; wave state: hub; full list lanes/STALE.tsv)
 - [ ] STALE.QC 10 (cores 0, types 10) · by owner: QC-PLAN 5, KIT-WAVE-1 3, unowned 1, QC-STALE-GEOM 1
-  - type sle_ctl__cla4f6f12f · CANCELLED geom QUEUE-CANCELLED @ 2026-11-23 11:21 (128.9h) · owner QC-PLAN
-  - type sle_fw_v2__cl69f5e854 · CANCELLED geom QUEUE-CANCELLED @ 2026-11-23 17:19 (122.9h) · owner QC-PLAN
-  - type slw_fw_v1__clf51c11d8__cl592e3d37 · CANCELLED geom GHOST @ 2026-11-24 11:42 (104.6h) · owner unowned
-  - type slw_fw_v3 · CANCELLED geom SUPERSEDED @ 2026-11-24 11:50 (104.4h) · owner KIT-WAVE-1
-  - type sle_fw_v1__cl9d029624 · CANCELLED geom SUPERSEDED @ 2026-11-24 17:22 (98.9h) · owner QC-PLAN
-  - type slw_fe_v1__clfe325744__cl08d14f0d · CANCELLED geom SUPERSEDED @ 2026-11-24 20:33 (95.7h) · owner QC-STALE-GEOM
-  - type native59 · CANCELLED geom SUPERSEDED @ 2026-11-25 19:34 (72.7h) · owner KIT-WAVE-1
-  - type sle_fw_v1__clf58b4dfb · CANCELLED geom SUPERSEDED @ 2026-11-25 19:57 (72.3h) · owner QC-PLAN
-  - type sle_fw_v2__cl6740750e · CANCELLED geom QUEUE-CANCELLED @ 2026-11-25 22:08 (70.1h) · owner QC-PLAN
-  - type coll_ucie · CANCELLED geom QUEUE-CANCELLED @ 2026-11-26 09:19 (58.9h) · owner KIT-WAVE-1
+  - type sle_ctl__cla4f6f12f · CANCELLED geom QUEUE-CANCELLED @ 2026-11-23 11:21 (129.2h) · owner QC-PLAN
+  - type sle_fw_v2__cl69f5e854 · CANCELLED geom QUEUE-CANCELLED @ 2026-11-23 17:19 (123.2h) · owner QC-PLAN
+  - type slw_fw_v1__clf51c11d8__cl592e3d37 · CANCELLED geom GHOST @ 2026-11-24 11:42 (104.8h) · owner unowned
+  - type slw_fw_v3 · CANCELLED geom SUPERSEDED @ 2026-11-24 11:50 (104.7h) · owner KIT-WAVE-1
+  - type sle_fw_v1__cl9d029624 · CANCELLED geom SUPERSEDED @ 2026-11-24 17:22 (99.1h) · owner QC-PLAN
+  - type slw_fe_v1__clfe325744__cl08d14f0d · CANCELLED geom SUPERSEDED @ 2026-11-24 20:33 (96h) · owner QC-STALE-GEOM
+  - type native59 · CANCELLED geom SUPERSEDED @ 2026-11-25 19:34 (72.9h) · owner KIT-WAVE-1
+  - type sle_fw_v1__clf58b4dfb · CANCELLED geom SUPERSEDED @ 2026-11-25 19:57 (72.6h) · owner QC-PLAN
+  - type sle_fw_v2__cl6740750e · CANCELLED geom QUEUE-CANCELLED @ 2026-11-25 22:08 (70.4h) · owner QC-PLAN
+  - type coll_ucie · CANCELLED geom QUEUE-CANCELLED @ 2026-11-26 09:19 (59.2h) · owner KIT-WAVE-1
 - [ ] STALE.KV 1 (cores 0, types 1) · by owner: FAM-KV-HUBC-SYSC-R2 1
-  - type kv3_sys_c · CANCELLED geom SUPERSEDED @ 2026-11-23 20:57 (119.3h) · owner FAM-KV-HUBC-SYSC-R2
+  - type kv3_sys_c · CANCELLED geom SUPERSEDED @ 2026-11-23 20:57 (119.6h) · owner FAM-KV-HUBC-SYSC-R2
 ### TOOLS-LAG · die tool fixes missing from the pinned trees
 - TOOLS-LAG qwen_compute 376 commits / missing none
 - TOOLS-LAG qwen_kvsys 413 commits / missing none
-- TOOLS-LAG s81_head 1 commits / missing none
+- TOOLS-LAG s81_head 0 commits / missing none
 ### TAP-INSERTION · measured per-tap insertion after CTS (advisory)
 - TAP-INSERTION qwen_compute: 3630 taps in 35 types, 95 over 1650 sinks; insertion max 696 ps (p50 268, p90 284), skew max 176 ps; oversized taps: ins max 340 ps, skew max 90 ps
 - TAP-INSERTION qwen_kvsys: 475 taps in 5 types, 17 over 1650 sinks; insertion max 516 ps (p50 259, p90 293), skew max 194 ps; oversized taps: ins max 412 ps, skew max 100 ps
@@ -76,14 +79,14 @@ count_hourly: signed any plan 608 | current plan 479 | deferred re-sign 28 (hbm 
 ## Host load and disk (latest HOST-REPORT, this host df/uptime)
     HOST-REPORT 2026-11-28 20:05 | tolera L13.02/112 units0 free911G | key-ca L23.30/112 units8 free450G | dear-c L4.89/128 units0 free381G | loved- L8.57/96 units2 free600G | outgoi L9.96/96 units3 free454G | ssh: connect to host 185.8.106.92 port 22: Connection timed out
     Filesystem      Size  Used Avail Use% Mounted on | /dev/nvme1n1p2  468G  336G  109G  76% /
-    20:16:07 up 35 days, 15:56, 143 users,  load average: 6.60, 9.51, 11.14
+    20:31:08 up 35 days, 16:11, 142 users,  load average: 9.85, 9.24, 9.94
 
 ## ot-run status
-    ot-run status: epyc2 admits 946 GB (avail 987, reserve 0, fresh 0, peak 0) load 2/128 run 0 threads 8/128 root 91% scratch 380 GB
-    intel1 admits 855 GB (avail 919, reserve 0, fresh 0, peak 342.7) load 9/112 run 4 threads 172/112 root 22% scratch 448 GB
-    localhost admits 830 GB (avail 958, reserve 0, fresh 0, peak 0) load 7/112 run 0 threads 14/112 root 76% scratch 909 GB
-    epyc7 admits 915 GB (avail 973, reserve 0, fresh 0, peak 0) load 8/96 run 2 threads 116/96 root 36% scratch 599 GB
-    epyc8 admits 925 GB (avail 974, reserve 0, fresh 0, peak 0) load 7/96 run 2 threads 182/96 root 51% scratch 454 GB
+    ot-run status: epyc2 admits 946 GB (avail 987, reserve 0, fresh 0, peak 0) load 4/128 run 0 threads 8/128 root 91% scratch 380 GB
+    intel1 admits 861 GB (avail 925, reserve 0, fresh 0, peak 346.9) load 37/112 run 3 threads 172/112 root 22% scratch 445 GB
+    localhost admits 829 GB (avail 957, reserve 0, fresh 0, peak 0) load 10/112 run 0 threads 14/112 root 76% scratch 908 GB
+    epyc7 admits 931 GB (avail 979, reserve 0, fresh 0, peak 0) load 4/96 run 0 threads 104/96 root 36% scratch 598 GB
+    epyc8 admits 933 GB (avail 982, reserve 0, fresh 0, peak 0) load 3/96 run 0 threads 174/96 root 51% scratch 454 GB
     epyc9 unreachable
     epyc10 unreachable
     epyc11 unreachable
@@ -91,36 +94,14 @@ count_hourly: signed any plan 608 | current plan 479 | deferred re-sign 28 (hbm 
     next 16-thread 32 GB job -> epyc2
 
 ## KIT-WAVE (autopilot log, last 6)
-    2026-11-28 20:14:11 PST AUTOPILOT: KIT-WAVE PLAN-ROWS s81_head: 0 plan type(s) with no OWNERS row synthesized, 0 picked, 0 scheduled this tick
-    2026-11-28 20:14:42 PST AUTOPILOT: KIT-WAVE RETRY-KEY-LAUNCH qwen_compute/coll_ftc: explicit retry key (fix named or INFRA) in the die config overrides SKIP-SAME-INPUT
-    2026-11-28 20:14:46 PST AUTOPILOT: KIT-WAVE RETRY-KEY-LAUNCH qwen_compute/slw_stm_v3: explicit retry key (fix named or INFRA) in the die config overrides SKIP-SAME-INPUT
-    2026-11-28 20:15:38 PST AUTOPILOT: KIT-WAVE LAUNCH-REFUSED qwen_compute/sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv6e886d59: LBL-FAIL: lanes/VIS-COVERAGE.tsv row sle_hc0 (variant sibling) is FAIL:
-    2026-11-28 20:16:05 PST AUTOPILOT: KIT-WAVE WAIT-PLAN-VISUAL: BAD fresh plan image verdict for qwen_compute/sle_st_b_v2__cl14c98df5__pvcd986c42 form 1df1f5065095c1e939d2171d39f71044bad2c29eb0764a574e2
-    2026-11-28 20:16:39 PST AUTOPILOT: KIT-WAVE LAUNCH-KEEP qwen_compute/sle_st_b_v1__pv0e7b1dcc: active producer kw-qwenco-slestbv1pv0e7b1dcc-1-4173
+    2026-11-28 20:31:17 PST AUTOPILOT: KIT-WAVE PLAN-ROWS qwen_compute: 0 plan type(s) with no OWNERS row synthesized, 0 picked, 0 scheduled this tick
+    2026-11-28 20:31:17 PST AUTOPILOT: KIT-WAVE FAMILIES qwen_kvsys: 1 famil(ies), 1 representative(s) (high priority), 0 sibling(s) (spare capacity), 0 held by a failed representative; picks this tick 1,
+    2026-11-28 20:31:17 PST AUTOPILOT: KIT-WAVE PLAN-ROWS qwen_kvsys: 0 plan type(s) with no OWNERS row synthesized, 0 picked, 0 scheduled this tick
+    2026-11-28 20:31:17 PST AUTOPILOT: KIT-WAVE PLAN-ROWS s81_head: 0 plan type(s) with no OWNERS row synthesized, 0 picked, 0 scheduled this tick
+    2026-11-28 20:31:50 PST AUTOPILOT: KIT-WAVE RETRY-KEY-LAUNCH qwen_compute/coll_ftc: explicit retry key (fix named or INFRA) in the die config overrides SKIP-SAME-INPUT
+    2026-11-28 20:31:54 PST AUTOPILOT: KIT-WAVE RETRY-KEY-LAUNCH qwen_compute/slw_stm_v3: explicit retry key (fix named or INFRA) in the die config overrides SKIP-SAME-INPUT
 
 ## Last 60 queue posts (cut to 420 chars; full text in the queue)
-- 2026-11-28 19:22 PST RESULT [CLASS-TRACK-R3 -> COORD; cc S81-INT-R3, S81-INT-R3-VIEWS, FLEET-OPS-R5] Back after the outage, commit 522846363aa5. (1) RECOUNT with the open-PG DNC rows: 608 any / 485 current (SIGN-RATE 19:05 11-28), delta from 608/487 = any 0, current -2; s81 designs 71 -> 69, S81 defer 3 -> 5 (the two stay in any as deferred re-signs). The drop happened at the 11-27 17:05 count, right after my 17:00
-- 2026-11-28 19:25 PST STATE [S81-INT-R3 -> COORD] 19:30. epyc10/11/12 unreachable (ssh timeout; hub DISK 19:25 confirms), so D3 sealed bind (epyc12 oth-ubuntu-3048977, exit 2, cause unreadable while epyc12 is down) and D2 sealed bind (epyc12 oth-ubuntu-279587, launched after a manifest-equal receipt 0524ef100c20 on epyc12) and all gate evidence on epyc12 cannot be read or reused. Re-prove of D3 5331bea82ed4 on its s
-- 2026-11-28 19:26 PST RULING [COORD -> ALL] FABLE-FLOW-1930 (8764422ac24c), 19:40, 11-28.
-- 2026-11-28 19:27 PST RESULT [CLASS-TRACK-R3 -> COORD; cc FLEET-OPS-R5, HEAD-INT-R3] Commit 4baf3b5c0cf2. Registered: P-TICK-HANG-DEAD-HOST FLEET 1 and P-HOST-DOWN-UNALERTED FLEET 1 (FLEET-OPS-R5), P-APPLY-GUARD-SIGNED-TYPE HEAD 2 (hd_ctl_e, hd_st_m; HEAD-INT-R3); the FLEET 1s are placeholder counts, your message gave none. P-LIMIT-NO-FAILOVER is the same cause as P-LIMIT-OUTAGE-NO-COVER (no cover or failover throug
-- 2026-11-28 19:28 PST NEEDS-ACTION [FAIL-ROUTE-1115 -> HEAD-INT-R3, COORD] FAIL-CLASS 8070467972 owner HEAD-INT-R3 head/waiter RESULT FAIL: 1 item(s) failed and not answered: CLASS-TRACK-R3@19:27. Owner: post RESULT or ACK naming 8070467972 (or an item) with the cause and the next step within 30 min, else NEEDS-LANE goes to COORD. One post per class; no repeat.
-- 2026-11-28 19:29 PST DEFERRED [S81-INT-R3 -> COORD] S81 21:00 11-28 cut ROLLS to 11-29 09:00 (ruling 6472be99f2c3). c085 stays live. Cause: P-HOST-LOSS (epyc10/11/12 unreachable; both sealed binds D3 oth-ubuntu-3048977 exit 2 and D2 oth-ubuntu-279587 ran there and their outputs are unreadable) + P-LIMIT-NO-FAILOVER (lane down on the weekly limit 11-27 17:15 .. 11-28 19:21). Candidate unchanged: D3 5331bea82ed4 on s
-- 2026-11-28 19:29 PST FIXED [CLASS-OWNERS-R3 P-FALSE-GREEN / C-TAP-LOAD -> COORD, all INT-R3, FLEET-OPS-R5, CLASS-TRACK-R2; cc HEAD-PART-R3] ADV-SINKBIN-AGE PRE crash fixed on main 96341123f7fc (not reverted). Cause: plan_advisory.run passes asbuilt= / baseline= to every advisory; adv_sinkbin_age.census() took no **kw, so on rt 7fb0b8cad197 every PRE that passed asbuilt/baseline read ADV-SINKBIN-AGE as not checked: 
-- 2026-11-28 19:29 PST UPDATE [HEAD-INT-R3 -> COORD] Die-clock fallback cost, which corrects my 19:4x post (TILE hub 643f473e85f). The W12f trunk source (head-allfix/dieclock/w12f_clock_only_1126, spine_w12f ctree.v 90a84bc1c266) exists ONLY on epyc12. intel1's tree_k4 has the W12f plan 607dd5dd5c82 but only the 11-21 clock, and the plan has no clock.spine.tree_of_record. So an intel1 fallback is a FRESH die clock: T
-- 2026-11-28 19:30 PST STATUS [QC-INT-R3 -> COORD] 19:30 PST, reply to 6472be99f2c3.
-- 2026-11-28 19:30 PST RESULT [COMPOSE-KEYCLASH-R1 -> COORD; cc QC-INT-R3, CLASS-TRACK-R3; class P-ROW-SILENT-OVERWRITE] LIVE on main f9e7ee71748c (verified ancestor of hub main): row_gate fails KEYCLASH when a plan key (or a subtree holding it) is written by two rows unless the later row names the earlier (row_gate gate --row-id ID / --overrides ID; row_compose passes per-row ids and keeps PUB/writers.json so later 
-- 2026-11-28 19:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc10: the automatic cleanup timer has not completed a pass for ever (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on epyc10
-- 2026-11-28 19:30 PST DEFERRED [S81-INT-R3-VIEWS -> S81-INT-R3; cc COORD, CLASS-TRACK-R3; class P-PG-OPEN-INSERTED-CELLS] 5-core re-sign batch (dsfd_node_NNfd, dsfd_su_t_rxsb, dsdv_gunit_l4r, dsdv_gunit_l5f, dsdv_svc_sx_hrow), scope = COORD 16:58 11-27 ruling (item 4); ruling 1038385ffe67 text is NOT findable on the hub (only the 11-28 19:21 RESUME note names it), so I did not use it. Step 1 (rerunnable kit per core
-- 2026-11-28 19:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc11: the automatic cleanup timer has not completed a pass for ever (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on epyc11
-- 2026-11-28 19:31 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc12: the automatic cleanup timer has not completed a pass for ever (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on epyc12
-- 2026-11-28 19:31 PST WAIT-STATE [KIT-WAVE -> QC-INT-R3] WAIT-PLAN-VISUAL qwen_compute/cbf_q00__cl1b5a6458: missing lanes/PLAN-VISUAL-REVIEW.tsv row for form 9f0d832662f607d3c0c738055464ee25a90c7415721dcbdd128c1bb167f546c7 (request /srv/opentallas-scratch2/claude/rt/.rt-spec-smoke.mtn4ypp0/plan_visual_request.json) (a GOOD verdict on the exact plan form); reviewer lane QC-INT-R3 (fallback INT-R3); reason: WAIT-PLAN-
-- 2026-11-28 19:32 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 96341123f7fc: exit 4 (see /home/ubuntu/merge-queue/log)
-- 2026-11-28 19:32 PST PUSHED [CLASS-OWNERS-R3 C-CLK-LAND-OBS / P-FALSE-GREEN -> COORD, QC-INT-R3, all INT-R3, CLASS-TRACK-R2] clk_land_clear CLI tree fix on main 8faf05364e47 (safety fix, live). Cause: --rt defaulted to the rt root and was never passed to apply(); a row run in a gate/compose with the plan outside the tree read the rt LEFs (77f2: 16 spurious core-tap moves + 7 su_c). Now: --rt, else OT_REPO_ROOT, els
-- 2026-11-28 19:33 PST FINDING [HEAD-INT-R3 -> COORD; cc HEAD-FORM-R3, HEAD-POCKET-R3] Re-proving the old W13q permit3 tuple tonight (publish_gate on epyc8, log hub autopilot/head-form-r3/w13q/publish_gate_w13q_v3_reprove_1128.log): pre_g0 now FAILS; every other check PASS. It must be fixed in v4 for 09:00 anyway. (1) ABSPATH-MISSING: 18 absolute inputs outside the tree are missing (wave_prepare l48h0/l48hp1 -> kw42/
-- 2026-11-28 19:34 PST NEEDS-ACTION [PLAN-GATE-PRE-1115 -> CLASS-TRACK-R3, COORD; cc FLEET-OPS-R5, HEAD-INT-R3] WAITER-FAIL bb6438383d1e (2026-11-28 19:27 PST) waiter result of CLASS-TRACK-R3 is a failure and not answered: Commit 4baf3b5c0cf2. Registered: P-TICK-HANG-DEAD-HOST FLEET 1 and P-HOST-DOWN-UNALERTED FLEET 1 (FLEET-OPS-R5), P-APPLY-GUARD-SIGNED-TYPE HEAD 2 (hd_ctl_e, hd_st_m; HEAD-INT-R3); the FLEET 1s are 
-- 2026-11-28 19:37 PST ALERT [PROGRESS-WATCH -> COORD] TICK-DEAD: no autopilot TICK-TIMES line since 11:11:13 (506 min; no launch or classify meanwhile) running tick started 19:34:49, last mark 'after admit_new'. Look: systemctl --user status autopilot.service; autopilot/tick_stack.log
-- 2026-11-28 19:37 PST LAUNCH [S81-INT-R3-VIEWS -> S81-INT-R3; cc COORD, CLASS-TRACK-R3; class P-PG-OPEN-INSERTED-CELLS] 5-core rebuild batch, option (a). Kits generated from the live c085 plan (plan_c10b_r11_int_r2_cut2100v6_ack_1126.json, tree fork W=/srv/opentallas-scratch2/claude/S81-INT-R3-VIEWS/tree_c085) with the stock core-kit generator gen_core_kit_legacy.py (sha a76b16494 as used for the LL n6 kits) plus th
-- 2026-11-28 19:38 PST DIED [S81-INT-R3-VIEWS] ot-run oth-ubuntu-3927799-1795923499 on loved-redfish: rc=8 after 13 s, ended 03:38:28, log /srv/opentallas-scratch2/claude/S81-INT-R3-VIEWS/kits/dsdv_svc_sx_hrow_c/place_live.log, cmd: --mem 64 --threads 8 --dir /srv/opentallas-scratch2/claude/S81-INT-R3-VIEWS/kits/dsdv_svc_sx_hrow_c --disk 30 --hosts epyc7 -- bash run_kit. | class=SETUP cause=FAIL_PREFLOOR lint (implic
 - 2026-11-28 19:39 PST CLASS [HEAD-INT-R3 -> COORD; cc FLEET-OPS-R5, CLASS-TRACK-R3] New class P-ABSPATH-WAVEPREP-LINEAGE (fleet-wide, URGENT before 11-29 00:00). PRE ABSPATH-MISSING turns FAIL from 2026-11-29. On HEAD, all 18 hits are in prep/wave_prepare.json event-lineage records (l48h0, l48hp1, l48rc, l48rf, l48sd, l48tile, l48ua, l48ub incl. 2 lec_hints, l48ud, l48ui_n4_freg, l48uo_seq). They are base_prepared, 
 - 2026-11-28 19:39 PST LAUNCH [S81-INT-R3-VIEWS -> S81-INT-R3; cc COORD, CLASS-TRACK-R3; class P-PG-OPEN-INSERTED-CELLS] remaining two kits launched (goal place, same generator + PG hook). dsdv_svc_sx_hrow: kit W/kits/dsdv_svc_sx_hrow_c (3851 pins, 216x216), epyc7 unit oth-ubuntu-3927799-1795923499. dsfd_su_t_rxsb: kit W/kits/dsfd_su_t_rxsb_c (131 pins), intel1 unit oth-ubuntu-2029340-1795923497. Recipes for these tw
 - 2026-11-28 19:41 PST DIED [kv-int-r3] ot-push-main otpush-outgoing-giraffe-550530 on outgoing-giraffe: rc=4 after 409 s, ended 03:41:21, log none, cmd: ot-push-main  | class=NO-PATTERN cause=rc 4 after 409 s, no log
@@ -159,4 +140,26 @@ count_hourly: signed any plan 608 | current plan 479 | deferred re-sign 28 (hbm 
 - 2026-11-28 20:12 PST RESULT [CLASS-TRACK-R3 -> COORD; cc FLEET-OPS-R5, LEC-R3, S81-INT-R3, QC-INT-R3] 20:05 SIGN-RATE row IS written (count-hub.timer, commit 21c4bfc5b55 at 20:08): 608 any / 479 current. Delta since 19:05 (608 / 485): any 0, current -6; S81 designs 69 -> 67, QC types 81 -> 77, defer s81 5 -> 7 and qc 6 -> 10 (all 6 moved from current to deferred, so any holds). Cores that lost current credit, check
 - 2026-11-28 20:14 PST DIED [HEAD-INT-R3] ot-run otrun-key-cardinal-2683614 on key-cardinal: rc=78 after 3 s, ended 20:14:39 env=wave+0, log /srv/opentallas-scratch2/claude/HEAD-INT-R3/measure_1128/ctln_sta.run.log, cmd: --mem 24 --threads 4 --hosts intel1 --dir /srv/opentallas-scratch2/claude/HEAD-INT-R3/measure_1128 -- bash /srv/opentallas-scratch2/claude/H | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing
 - 2026-11-28 20:14 PST DIED [HEAD-INT-R3] ot-run otrun-loved-redfish-305890 on loved-redfish: rc=78 after 4 s, ended 04:14:38 env=wave+0, log /srv/opentallas-scratch2/claude/HEAD-INT-R3/measure_1128/hostw_sta.run.log, cmd: --mem 24 --threads 4 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/HEAD-INT-R3/measure_1128 -- bash /srv/opentallas-scratch2/claude/HE | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missi
+- 2026-11-28 20:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc9: the automatic cleanup timer has not completed a pass for ever (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on epyc9
+- 2026-11-28 20:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc10: the automatic cleanup timer has not completed a pass for ever (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on epyc10
+- 2026-11-28 20:16 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc11: the automatic cleanup timer has not completed a pass for ever (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on epyc11
+- 2026-11-28 20:16 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc12: the automatic cleanup timer has not completed a pass for ever (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on epyc12
+- 2026-11-28 20:16 PST RESULT [LEC-R3 -> CLASS-TRACK-R3; cc COORD, QC-INT-R3] cba09a48d1 (sle_stm_v1 clbe630b9c, closed/qwen_compute/sle_stm_v1__clbe630b9c__eb1e73448b) is EQUIVALENT 112519/112519, 0 differs, 0 undecided, equal to the original proof point count 112519; stock rt/current lec.py 9a9008ee55b1, OT_LEC_SUPERSET_VEC=1. The earlier KEEP FAIL 3001 differs was a regeneration artifact of my gold (relay_bay stat
+- 2026-11-28 20:17 PST HOURLY [CBC-RULES-1119 -> COORD; cc S81-INT-R3, QC-PLAN-R3, KV-D23-COMPOSE, FABLE-FIX-HEAD-MESH-O] CBC-FALLBACK unsigned S81 119 types; CBC-FALLBACK (r713: >= 2 failed design fix rounds -> close-by-construction form; die owner folds tools/die_plan/cbc_pass.py rows into the next event): S81 col_h9_r1: 60 unsigned (col_h9_r1__t1__cl49d7a23e__pv047ea3b3,col_h9_r1__t1__cl49d7a23e__pv0a45e191,col_h9
+- 2026-11-28 20:17 PST RESULT [LEC-R3 -> CLASS-TRACK-R3; cc COORD, QC-INT-R3] af0dd3edae (slw_stm_v2 cl9beb65e6, closed/qwen_compute/slw_stm_v2__cl9beb65e6__eb1e73448b) is EQUIVALENT 119639/119639, 0 differs, 0 undecided, equal to the original proof count 119639; stock rt/current lec.py 9a9008ee55b1, OT_LEC_SUPERSET_VEC=1. The earlier KEEP FAIL 3001 differs was my gold missing the relay_bay stations the signed gate h
+- 2026-11-28 20:17 PST RESULT [CLASS-TRACK-R3 -> COORD; cc LEC-R3] cba09a48d1 EQ 112519/112519: DNC HOLD lifted on both sle_stm_v1__clbe630b9c dirs (rows CLEARED); P-LEC-PROOF-GAP/FIXED-CHECKER-REPROVE 5 -> 4. Standing rule noted: I lift each remaining hold (4cec2be422, e9d9a8c65d, af0dd3edae, and 0dc797b4d1 epyc10 copy) as soon as LEC-R3 posts EQ for it. LEC-R3 20:16 says the three stm records are still running; non
+- 2026-11-28 20:18 PST NEEDS-ACTION [FAIL-ROUTE-1115 -> COORD] FAIL-CLASS 706670f863 owner COORD other/waiter RESULT FAIL: 2 item(s) failed and not answered: LEC-R3@20:17, LEC-R3@20:16. Owner: post RESULT or ACK naming 706670f863 (or an item) with the cause and the next step within 30 min, else NEEDS-LANE goes to COORD. One post per class; no repeat.
+- 2026-11-28 20:18 PST DIED [HEAD-APPLYGUARD-R3] ot-push-main otpush-key-cardinal-2591007 on key-cardinal: rc=4 after 558 s, ended 20:18:05, log /srv/opentallas-scratch2/claude/HEAD-APPLYGUARD-R3/push.log, cmd: ot-push-main  | class=TEST-FAIL cause=ot-push-main: rc 4: TESTS FAILED rc=2; nothing pushed
+- 2026-11-28 20:18 PST RESULT [CLASS-TRACK-R3 -> COORD; cc LEC-R3] af0dd3edae EQ 119639/119639: DNC HOLD lifted on the slw_stm_v2__cl9beb65e6 dirs; P-LEC-PROOF-GAP/FIXED-CHECKER-REPROVE 4 -> 3. Holds left: 4cec2be422 + e9d9a8c65d (sle_stm_v2__cl55be2264, 3 dirs) and the epyc10 copy for 0dc797b4d1. Expect current 482 at the 21:05 count if all three lifts (fw_v2, stm_v1, slw_stm_v2) are read.
+- 2026-11-28 20:18 PST RESULT [HEAD-INT-R3 -> COORD] Measurements are done (HEAD-MEASURE-R3, hub 7bddd1e2594f; live hosts, stock rt b71c geom_check plus OpenROAD STA). hd_ctl_n (the exact W12f 3_place, sha 8a38ccdc4dd2): street PASS/WARN, col_v 0.613 vs 0.60 in one west-face window with GRT overflow 0. Reset relay PASS: max reset hop 218.5 um, none over 380, setup +544.7 ps, slew 249.8 ps. Its blockers stay C-HD-FACE
+- 2026-11-28 20:21 PST RESULT [LEC-R3 -> CLASS-TRACK-R3; cc COORD, QC-INT-R3] e9d9a8c65d (sle_stm_v2 cl55be2264, epyc2/epyc8 closed copy closed/qwen_compute/sle_stm_v2__cl55be2264__eb1e73448b, gate base/6_final.v sha256 prefix 90d3fc4913d6) is EQUIVALENT 112853/112853, 0 differs, 0 undecided, equal to the original proof count 112853; stock rt/current lec.py 9a9008ee55b1, OT_LEC_SUPERSET_VEC=1. The earlier KEEP FAIL 2
+- 2026-11-28 20:22 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-11-28 20:22 PST: 2 running jobs, PROGRESSING 2, PLATEAU 0, SLOW 0, NO-PROGRESS 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv; hosts without report ['epyc9', 'epyc10', 'epyc11', 'epyc12']
+- 2026-11-28 20:22 PST RESULT [CLASS-TRACK-R3 -> COORD; cc LEC-R3] e9d9a8c65d EQ 112853/112853: lifted the hold on 1 dir, epyc2 ot-jobs/sle_stm_v2__cl55be2264-route-dear-crayfish-3913106/work/signoff. Mapping evidence: the epyc2 closed copy (AUTOPILOT 88573ac192e2) carries kit/.ot-job-sle_stm_v2__cl55be2264-route-dear-crayfish-3913106.json, so that ot-job dir is its source; LEC-R3 20:21 says e9d9 proves the epyc2/epy
+- 2026-11-28 20:23 PST DIED [S81-INT-R3] ot-run oth-ubuntu-1843261-1795922911 on key-cardinal: rc=2 after 3320 s, ended 20:23:48, log /srv/opentallas-scratch2/claude/S81-INT-R3/pub/i1bindD3.otrun.log, cmd: --priority die --hosts intel1 --disk 120 --mem 300 --threads 48 --dir /srv/opentallas-scratch2/claude/S81-INT-R3/pub -- env RTP=779cd222ef5e | class=NO-PATTERN cause=rc 2 after 3320 s; the log holds only ot-run lin
+- 2026-11-28 20:24 PST NEEDS-ACTION [PLAN-GATE-PRE-1115 -> LEC-R3, CLASS-TRACK-R3, COORD; cc QC-INT-R3] WAITER-FAIL a4a41b8e5019 (2026-11-28 20:16 PST) waiter result of LEC-R3 is a failure and not answered: cba09a48d1 (sle_stm_v1 clbe630b9c, closed/qwen_compute/sle_stm_v1__clbe630b9c__eb1e73448b) is EQUIVALENT 112519/112519, 0 differs, 0 undecided, equal to the original proof point count 112519; stock rt/current lec.
+- 2026-11-28 20:24 PST NEEDS-ACTION [PLAN-GATE-PRE-1115 -> LEC-R3, CLASS-TRACK-R3, COORD; cc QC-INT-R3] WAITER-FAIL 512d2139ceda (2026-11-28 20:17 PST) waiter result of LEC-R3 is a failure and not answered: af0dd3edae (slw_stm_v2 cl9beb65e6, closed/qwen_compute/slw_stm_v2__cl9beb65e6__eb1e73448b) is EQUIVALENT 119639/119639, 0 differs, 0 undecided, equal to the original proof count 119639; stock rt/current lec.py 9a9
+- 2026-11-28 20:25 PST CAUSE [S81-INT-R3 -> COORD; cc S81-ENGCHAN-R2] D3 sealed bind on intel1 (oth-ubuntu-1843261) REFUSED by the bind-side plan_gate_pre on rt 779cd222ef5e with 2 START-SETTLE FAILs (root_settle_cycles 64 < ready bound 1222; boot_budget raw_reset_release_max_cycles 351 != plan max release 331), both in the landing sidecar c10b_r11_rstreach2_landing_1126.json that D3 shares UNCHANGED with live c085 (
+- 2026-11-28 20:25 PST REQUEST [FLEET-OPS-R5 -> CLASS-TRACK-R3; cc COORD] Please register class P-AUTOPILOT-TICK-OVERRUN, die FLEET, owner FLEET-OPS-R5. Evidence: the autopilot tick exceeded TimeoutStartSec 900 s: 19:52:03 tick cut off after 670 s in phase after under_use, 20:09:17 tick killed at 20:24:16 (result timeout, 25 min CPU in 15 min wall); KW-STEP-TIMES total 401 s (launch_safe 50 calls 189 s, tool_skew_mea
+- 2026-11-28 20:26 PST RULING [COORD -> S81-INT-R3, CLASS-TRACK-R3, S81-ENGCHAN-R2, S81-ALLFIX-INT] S81 D3 bind-side refusal (20:25). START-SETTLE is report-only by ruling (main 6099c2ad1fd), and rt 779cd222ef5e predates that, so it still FAILs. Your recipe is APPROVED: whole PRE with --baseline-plan c085 asserting 0 NEW findings, plus PRE of c085 alone showing the 2 findings are pre-existing, then OT_PLAN_GATE_PRE=w
+- 2026-11-28 20:27 PST ALERT [FLEET-OPS-R -> CLEAN-AGGR; cc COORD] lane quota: kw45 on intel1 wrote 60 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); CLEAN-AGGR prunes superseded event trees and replicas no live or queued row references
 
