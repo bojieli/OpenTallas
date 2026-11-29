@@ -679,8 +679,8 @@
     "epyc7"
    ],
    "place_prefer": [
-    "epyc10",
     "epyc13",
+    "epyc10",
     "epyc9",
     "intel2",
     "epyc7",
@@ -7795,8 +7795,8 @@
     ]
    },
    "place_prefer": [
-    "epyc10",
     "epyc13",
+    "epyc10",
     "epyc9",
     "intel2",
     "epyc2",
@@ -41594,8 +41594,8 @@
    ],
    "live_claim_h": 0,
    "place_prefer": [
-    "epyc10",
     "epyc13",
+    "epyc10",
     "epyc9",
     "epyc7",
     "epyc8",
@@ -44664,8 +44664,8 @@
    ],
    "take_states_note": "KW-FIX-5 23:3x: NEEDS-KIT only silently skipped released relay_bay retries (OWNERS state FIX) and 23 of the 28 core-wait types (DIE-QC-67: launch on KW-PROV-1). hold_items unchanged.",
    "place_prefer": [
-    "epyc10",
     "epyc13",
+    "epyc10",
     "epyc9",
     "intel2",
     "epyc8",
@@ -73179,7 +73179,7 @@
   "epyc8": 2.0,
   "epyc10": 3.0,
   "epyc9": 3.0,
-  "epyc13": 3.0
+  "epyc13": 6.0
  },
  "host_share_note": "KW-FIX-46 11-12 COORD: S81/HBM waiters on epyc7/epyc8 drain to epyc9 first (1.9 TB, 26/96); remove when epyc9 fills",
  "src_retired": [
