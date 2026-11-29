@@ -117,6 +117,40 @@ proc sb_fwd {net} {
   return $out
 }
 # ::sb_grp = {odb name -> {inst kind}} of the seeded stage flops; -> number of seed names not in the DB
+# -> names of the soft (PLACED) launch registers of the cut-port legs (C-PV-SOFTSEAT); ::sb_drv_stat = {ports reg logic}
+proc sb_drivers {blk pre} {
+  set out [dict create]; set np 0; set nlogic 0; set seen [dict create]
+  foreach bt [$blk getBTerms] {
+    if {[$bt getIoType] ne "OUTPUT"} continue
+    regsub {\[[0-9]+\]$} [$bt getName] {} base
+    if {![regexp -- $pre $base]} continue
+    incr np
+    set net [$bt getNet]
+    set hit 0
+    for {set d 0} {$d < $::sb_depth && $net ne "NULL" && $net ne ""} {incr d} {
+      if {[dict exists $seen [$net getName]]} { set hit 1; break }
+      dict set seen [$net getName] 1
+      set drv ""
+      foreach it [$net getITerms] { if {[$it isOutputSignal]} { set drv $it; break } }
+      if {$drv eq ""} break
+      set inst [$drv getInst]
+      set nxt ""
+      if {[string match "*DFF*" [[$inst getMaster] getName]]} {
+        if {[$inst getPlacementStatus] eq "PLACED"} { dict set out [$inst getName] 1; set hit 1; break }
+        # a FIRM / plan-seated stage of the chain: keep walking from its D
+        foreach it [$inst getITerms] { if {[[$it getMTerm] getName] eq "D"} { set nxt [$it getNet] } }
+      } elseif {[sb_is_buf $inst]} {
+        foreach it [$inst getITerms] { if {[$it isInputSignal]} { set nxt [$it getNet]; break } }
+      } else {
+        break
+      }
+      set net $nxt
+    }
+    if {!$hit} { incr nlogic }
+  }
+  set ::sb_drv_stat [list $np [dict size $out] $nlogic]
+  return [dict keys $out]
+}
 proc sb_seed {blk re} {
   # seed rows: name kind
   set rows {}
@@ -146,6 +180,16 @@ proc sb_seed {blk re} {
       if {![string match "*DFF*" [[$i getMaster] getName]]} continue
       if {($xre ne "" && [regexp -- $xre [$i getName]]) || ($auto && [$i getPlacementStatus] eq "PLACED")} { lappend rows [$i getName] extra }
     }
+  }
+  # C-PV-SOFTSEAT (KV-INT-R3 11-29, COORD: driver and chain placement in the balancer): a cut-port leg (output port matching
+  # OT_STAGEBAL_DRIVER_PORT_RE, default _p) launched by a SOFT register (u_vport_E.out_*, relay u_pv_u_T0Q1_21_r0.b: no plan
+  # seat, GPL places it with its own logic) is a leg nobody staged.  sb_drivers walks back from each such port through
+  # buffers and through the seeded / FIRM stage flops of its chain to the first PLACED register: that register is seeded as
+  # kind drv, grouped per bus like a station (rigid, bit order kept), and moves to its slack balance between its fan-in and
+  # the chain like any stage.  A port whose walk ends at logic (plan-cell pb_o_efault_* OR trees) is counted, not moved.
+  # OT_STAGEBAL_DRIVER=0 turns it off.
+  if {[sb_env OT_STAGEBAL_DRIVER 1] eq "1"} {
+    foreach nm [sb_drivers $blk [sb_env OT_STAGEBAL_DRIVER_PORT_RE {_p$}]] { lappend rows $nm drv }
   }
   set ::sb_grp [dict create]
   set gone 0
@@ -250,6 +294,10 @@ proc stage_balance_run {} {
   set mv [file join $odir stage_balance_moves.tsv]
   set rp [file join $odir stage_balance.json]
   set py [file join $here stage_balance.py]
+  if {[info exists ::sb_drv_stat]} {
+    lassign $::sb_drv_stat dp dr dl
+    puts "STAGEBAL drivers (C-PV-SOFTSEAT): $dp cut-port bits, $dr soft launch registers seeded as drv, $dl ports end at logic (left to GPL)"
+  }
   puts "STAGEBAL extract: [dict size $::sb_grp] stage flops ($gone seed names not found), $nleg legs ($nos without slack), $nrst reset-driving flops left to TOOL-RESET, $nfrz frozen, $nblk blockages, [expr {[clock seconds] - $t0}] s"
   if {[catch {exec python3 -I $py $xf --moves $mv --report $rp --k $k --target [sb_env OT_STAGEBAL_TARGET_PS 30] \
                  --max-move [sb_env OT_STAGEBAL_MAX_MOVE_UM 800] --max-move-auto [sb_env OT_STAGEBAL_AUTO_MAX_MOVE_UM 400] \

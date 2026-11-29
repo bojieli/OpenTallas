@@ -955,6 +955,7 @@ proc is_bits {inst bus face W lx ly k n dir tag {offset 0} {starts {}} {order no
     set ymin [expr {min($ymin,$y)}]; set ymax [expr {max($ymax,$y)}]
   }
   set geometry [list $xmin $ymin $xmax $ymax]
+  set is_sites {}; set is_nb {}
   # Separate opposite-face bank corridors inside the declared leaf box.
   if {$face eq "W"} {set lx [expr {$lx-$offset}]}
   if {$face eq "E"} {set lx [expr {$lx+$offset}]}
@@ -978,12 +979,89 @@ proc is_bits {inst bus face W lx ly k n dir tag {offset 0} {starts {}} {order no
       set px [expr {([$bb xMin] + [$bb xMax]) / 2.0 / $ff_dbu}]; set py [expr {([$bb yMin] + [$bb yMax]) / 2.0 / $ff_dbu}]
     }
     lassign [is_knee_site $px $py $lx $ly $face [expr {$k+1}] [expr {$n+1}] $dir $geometry $order] x y
+    lappend is_nb [concat [is_knee_site $px $py $lx $ly $face $k [expr {$n+1}] $dir $geometry $order] [is_knee_site $px $py $lx $ly $face [expr {$k+2}] [expr {$n+1}] $dir $geometry $order]]
+    lappend is_sites [list $i $nm $b $x $y]
+  }
+  if {[is_band_on]} { set is_sites [is_band_sites $is_sites $is_nb $tag $W $lx $ly $k] }
+  foreach s $is_sites {
+    lassign $s i nm b x y
     set got [ff_put_near $i [expr {round($x * $ff_dbu)}] [expr {round($y * $ff_dbu)}]]
     if {$got eq ""} { lappend is_miss $nm; continue }
     puts $is_fh "$nm\t$tag\t[expr {[lindex $got 0] / double($ff_dbu)}]\t[expr {[lindex $got 1] / double($ff_dbu)}]\t-"
     incr is_n; incr hit
   }
   if {!$hit} { lappend is_miss $inst }
+}
+# RANK-BAND (C-RANK-SAME-LANE-PILEUP, FABLE-QC-CONGEST-1129 via TOOL-PROTO / COORD, TOOL-STAGEBAL 11-29): on the leg where every
+# bit's own L route has turned onto the common leaf column / row, is_knee_site seats all bits of a station on ONE line
+# ALONG the hop (sle_su_l1 ist_x_su_c_i lane6/7: 767 bits at x 190-195, GRT overflow 58 at street average 0.27-0.34).
+# With OT_IST_RANK_BAND=1 such a rank is laid ACROSS the hop instead: each bit keeps its own along-hop coordinate, and bit
+# b (by bit index) gets its own across-hop track in a band of width bits / (OT_IST_BAND_TR_PER_UM 48.2 x
+# OT_IST_BAND_UTIL 0.6) um centred on the leaf column / row, so the hop runs as a ribbon, one track per bit.  Each chain
+# (station tag) has its own band: the first converged rank of a chain slides its band sideways (steps of half its
+# width, up to OT_IST_BAND_STEPS 8 per side) until it overlaps no band of another chain, and every later rank of the
+# chain uses the same offset.  Ranks already across the hop (the first, face-normal leg) and ranks under
+# OT_IST_BAND_MIN_BITS (32) are unchanged; unset / 0 = the stock seats (every kit's behaviour unchanged).
+set is_bands {}; set is_band_off [dict create]
+proc is_band_on {} { return [expr {[info exists ::env(OT_IST_RANK_BAND)] && $::env(OT_IST_RANK_BAND) eq "1"}] }
+proc is_band_env {n d} { if {[info exists ::env($n)] && $::env($n) ne ""} { return $::env($n) }; return $d }
+proc is_band_free {tag ax lo hi alo ahi} {
+  global is_bands
+  foreach r $is_bands {
+    lassign $r t a l h al ah
+    if {$t eq $tag || $a ne $ax} continue
+    if {$l < $hi && $lo < $h && $al < $ahi && $alo < $ah} { return 0 }
+  }
+  return 1
+}
+proc is_band_sites {sites nbs tag W lx ly k} {
+  global is_bands is_band_off ff_dbu ff_x0 ff_y0 ff_x1 ff_y1
+  set N [llength $sites]
+  if {$N < [is_band_env OT_IST_BAND_MIN_BITS 32] || [llength $nbs] != $N} { return $sites }
+  set sx 0.0; set sy 0.0; set dx 0.0; set dy 0.0
+  set xmn 1e99; set xmx -1e99; set ymn 1e99; set ymx -1e99
+  foreach s $sites nb $nbs {
+    lassign $s - - - x y
+    lassign $nb x0 y0 x1 y1
+    set sx [expr {$sx + $x}]; set sy [expr {$sy + $y}]
+    set dx [expr {$dx + $x1 - $x0}]; set dy [expr {$dy + $y1 - $y0}]
+    set xmn [expr {min($xmn, $x)}]; set xmx [expr {max($xmx, $x)}]; set ymn [expr {min($ymn, $y)}]; set ymx [expr {max($ymx, $y)}]
+  }
+  if {abs($dx) < 1e-6 && abs($dy) < 1e-6} { return $sites }
+  # travel along y (vertical hop): the across axis is x, and the other way round
+  set vert [expr {abs($dy) > abs($dx)}]
+  set w [expr {$N / ([is_band_env OT_IST_BAND_TR_PER_UM 48.2] * [is_band_env OT_IST_BAND_UTIL 0.6])}]
+  set across [expr {$vert ? $xmx - $xmn : $ymx - $ymn}]
+  if {$across >= 0.8 * $w} { return $sites }
+  set c0 [expr {$vert ? $sx / $N : $sy / $N}]
+  set alo [expr {$vert ? min($ymn, $ly) : min($xmn, $lx)}]; set ahi [expr {$vert ? max($ymx, $ly) : max($xmx, $lx)}]
+  set ax [expr {$vert ? "x" : "y"}]
+  set clo [expr {($vert ? $ff_x0 : $ff_y0) / double($ff_dbu) + 1.0}]; set chi [expr {($vert ? $ff_x1 : $ff_y1) / double($ff_dbu) - 1.0}]
+  if {[dict exists $is_band_off $tag]} {
+    set off [dict get $is_band_off $tag]
+  } else {
+    set st [expr {max(2.0, $w / 2.0)}]; set off 0.0; set ok 0
+    for {set j 0} {$j <= 2 * [is_band_env OT_IST_BAND_STEPS 8]} {incr j} {
+      set o [expr {($j % 2 ? 1 : -1) * (($j + 1) / 2) * $st}]
+      set lo [expr {$c0 + $o - $w / 2.0}]; set hi [expr {$c0 + $o + $w / 2.0}]
+      if {$lo < $clo || $hi > $chi} continue
+      if {[is_band_free $tag $ax $lo $hi $alo $ahi]} { set off $o; set ok 1; break }
+    }
+    if {!$ok} { puts "OT_IST_BAND $tag: no free band within [is_band_env OT_IST_BAND_STEPS 8] steps, offset 0 (shares a band)" }
+    dict set is_band_off $tag $off
+  }
+  set c [expr {$c0 + $off}]
+  set lo [expr {max($clo, $c - $w / 2.0)}]; set hi [expr {min($chi, $c + $w / 2.0)}]
+  lappend is_bands [list $tag $ax $lo $hi $alo $ahi]
+  set out {}; set r 0
+  foreach s [lsort -integer -index 2 $sites] {
+    lassign $s i nm b x y
+    set a [expr {$lo + ($r + 0.5) * ($hi - $lo) / $N}]; incr r
+    if {$vert} { set x $a } else { set y $a }
+    lappend out [list $i $nm $b $x $y]
+  }
+  puts "OT_IST_BAND $tag station $k: $N bits ALONG the hop (across spread [format %.1f $across] um) -> across band [format %.1f [expr {$hi - $lo}]] um at $ax [format %.1f $c] (offset [format %.1f $off])"
+  return $out
 }
 # D-QC-FE-REACH 10-26 (plan internal_stations[].bit_route = "chain"): bit b of an in bus with n stations follows ITS
 # OWN L route (normal to the in face first, then along) from its in pin to the face pin register it lands on, traced
@@ -2018,7 +2096,9 @@ def _tcl_chan():
             ("proc is_bits {inst bus face W lx ly k n dir tag {offset 0} {starts {}} {order normal}} {",
              "proc is_chan_bits {inst bus face W lx ly k n dir tag lo hi {offset 0} {starts {}}} {"),
             ("lassign [is_knee_site $px $py $lx $ly $face [expr {$k+1}] [expr {$n+1}] $dir $geometry $order] x y",
-             "lassign [is_chan_site $px $py $lx $ly $face [expr {$k+1}] [expr {$n+1}] $dir $lo $hi $b $W] x y")):
+             "lassign [is_chan_site $px $py $lx $ly $face [expr {$k+1}] [expr {$n+1}] $dir $lo $hi $b $W] x y"),
+            ('    lappend is_nb [concat [is_knee_site $px $py $lx $ly $face $k [expr {$n+1}] $dir $geometry $order] [is_knee_site $px $py $lx $ly $face [expr {$k+2}] [expr {$n+1}] $dir $geometry $order]]\n', ""),
+            ('  if {[is_band_on]} { set is_sites [is_band_sites $is_sites $is_nb $tag $W $lx $ly $k] }\n', "")):
         assert body.count(old) == 1, old
         body = body.replace(old, new)
     return "# KIT-CHAN-1 leg_order channel (istation_channel.py)\n" + TCL_CHAN_SITE + body
