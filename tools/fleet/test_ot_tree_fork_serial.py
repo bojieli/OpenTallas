@@ -140,3 +140,26 @@ def test_shared_base_on_destination_disk(tmp_path, monkeypatch):
     monkeypatch.setenv("OT_TREE_FORK_SHARE_BASE", "0")
     (src / TF.FORK_JSON).unlink()
     assert TF.shared_base(str(src), str(tmp)) == ""
+
+
+def test_queue_is_fifo_and_only_head_time_counts(tmp_path):
+    first = TF.DestForkLock(out=lambda *_: None)
+    first.__enter__()
+    order, msgs = [], []
+
+    def waiter(name, wait_s):
+        with TF.DestForkLock(wait_s=wait_s, poll_s=0.05, out=msgs.append):
+            order.append(name)
+            time.sleep(0.3)
+
+    a = threading.Thread(target=waiter, args=("a", 0.6))
+    a.start()
+    time.sleep(0.2)
+    b = threading.Thread(target=waiter, args=("b", 0.6))           # b waits behind a longer than its bound, yet never gives up
+    b.start()
+    time.sleep(0.4)
+    first.__exit__()
+    a.join(5)
+    b.join(5)
+    assert order == ["a", "b"]
+    assert any("position 2 of 2" in m for m in msgs)

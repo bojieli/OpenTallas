@@ -45,8 +45,9 @@ What a fork is:
 A failed fork leaves DST.forking-<pid> (printed); delete it with ot-delete.  Exit: 0 ok, 2 usage, 3 refused (event link / bad DST),
 4 check failed, 5 no room.  Stdlib only.
   * DEST-HOST SERIAL + DISK GUARD (P-FORK-SERIAL 11-28, epyc8: 6 concurrent forks from 5 rt shas at 95 % disk): on top of the copy slots, ONE
-    fork runs per destination host across all lanes (flock destfork.lock in the copy lock dir; a waiter prints its queue position and waits
-    up to $OT_TREE_FORK_WAIT_S, default 3600, then exits 6 "TREE-FORK NOT-RUN ... retry").  Before a copy or fetch the free space of the
+    fork runs per destination host across all lanes (flock destfork.lock in the copy lock dir; waiters are served first come first served and
+    print their queue position every move and every 5 min; $OT_TREE_FORK_WAIT_S, default 3600, bounds only the time at the head of the
+    queue, then exits 6 "TREE-FORK NOT-RUN ... retry").  Before a copy or fetch the free space of the
     destination disk minus the tree size (0 for a reflink fork) must stay >= max($OT_TREE_FORK_GUARD_GB default 150, min($OT_TREE_FORK_GUARD_PCT
     default 10 percent of the disk, $OT_TREE_FORK_GUARD_MAX_GB default 300)), else NOT-RUN exit 5 (retry after ot-delete of old trees).
   * SHARED BASE (same file): a local fork whose SRC is a read-only, unedited manifest tree on another disk is taken from a same-manifest tree
@@ -272,7 +273,8 @@ def disk_guard(path, need_bytes=0):
 
 class DestForkLock:
     """P-FORK-SERIAL (b): one fork at a time per destination host (this host), all lanes and rt shas: flock destfork.lock in the copy lock dir.
-    Waiters write queue tickets destfork-q/<ns>-<pid> and print their position; wait is bounded by $OT_TREE_FORK_WAIT_S (default 3600)."""
+    Waiters write queue tickets destfork-q/<ns>-<pid>, are served in ticket order and print their position;
+    $OT_TREE_FORK_WAIT_S (default 3600) bounds only the time at the head of the queue."""
     def __init__(self, lock_dir=None, wait_s=None, poll_s=5, out=print):
         self.dir = lock_dir or COPY_LOCK_DIR
         try:
@@ -305,19 +307,12 @@ class DestForkLock:
         except OSError:
             pass
         fd = os.open(os.path.join(self.dir, "destfork.lock"), os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o666)
-        t0, last = time.time(), None
+        # P-FORK-QUEUE-TIMEOUT (COORD 11-29): a FIFO queue.  Every waiter holds a ticket; only the head ticket tries the lock, so a newcomer
+        # cannot jump the queue.  The wait bound counts only the time at the head (how long the one fork ahead has held the host); a move
+        # up the queue restarts it, so a queued fork never dies of the queue length.  The position is re-printed every 5 min.
+        t_head, last, said = None, None, 0.0
         try:
             while True:
-                try:
-                    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                    self.fd = fd
-                    self._drop_ticket()
-                    return self
-                except OSError:
-                    pass
-                if time.time() - t0 > self.wait_s:
-                    raise Busy(f"TREE-FORK NOT-RUN on {socket.gethostname()}: another fork held the destination host for {self.wait_s:.0f} s "
-                               f"(one fork per host; OT_TREE_FORK_WAIT_S); retry later")
                 if self.ticket is None:
                     qd = os.path.join(self.dir, "destfork-q")
                     os.makedirs(qd, exist_ok=True)
@@ -330,10 +325,24 @@ class DestForkLock:
                 names = self._queue()
                 mine = os.path.basename(self.ticket)
                 pos = names.index(mine) + 1 if mine in names else 1
-                if pos != last:
+                if pos == 1:
+                    try:
+                        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                        self.fd = fd
+                        self._drop_ticket()
+                        return self
+                    except OSError:
+                        pass
+                    t_head = t_head or time.time()
+                    if time.time() - t_head > self.wait_s:
+                        raise Busy(f"TREE-FORK NOT-RUN on {socket.gethostname()}: the fork ahead held the destination host for "
+                                   f"{self.wait_s:.0f} s while this one was first in the queue (one fork per host; OT_TREE_FORK_WAIT_S); retry later")
+                else:
+                    t_head = None
+                if pos != last or time.time() - said > 300:
                     self.out(f"TREE-FORK QUEUE position {pos} of {len(names)} waiting for {socket.gethostname()}: one fork per destination host, "
-                             f"waits up to {self.wait_s:.0f} s")
-                    last = pos
+                             f"first come first served; gives up only after {self.wait_s:.0f} s at the head of the queue")
+                    last, said = pos, time.time()
                 time.sleep(self.poll_s)
         except BaseException:
             os.close(fd)
