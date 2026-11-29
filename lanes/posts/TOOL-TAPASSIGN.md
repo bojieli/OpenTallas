@@ -287,3 +287,4 @@
   - Root: arm A (as-built nearest-port cells) already has ~110 um W+H heavy boxes. B grows them to ~190-290 by merging pair chains across cells to cut cross-tap endpoints (QC: 20.8k -> 9.6k). A tight span plus whole pair chains does not fit the fixed ports.
   (3) QC B5 / t27 B4 CTS reruns: NOT launched. With 7-12k fallback sinks the in-kit assignment is worse than B5/B4, so a CTS run would measure the fallback, not the span.
   Next lever (proposal): keep the endpoint gain only where it is cheap, i.e. a per-move latency cost on merges, or more plan ports via PROP-CLKTAPS density so heavy taps get their own cells. Or route unclosed types with OT_TAP_ASSIGN=report until B beats A in-kit. COORD to pick.
+- 2026-11-29 08:32 PST DONE [TOOL-TAPASSIGN] ot-push-main otpush-renewed-glider-3300921 on renewed-glider: rc=0 after 85 s, ended 16:32:22, log none, cmd: ot-push-main 
