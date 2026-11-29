@@ -632,7 +632,8 @@ def order_ok(tmp_path, hook=None):
 def scope_ok(tmp_path, hook=None):
     # the repair sees only the tree's own nets (rt names); every other net is dont-touch during it and restored after
     body = ("set ::NDNT($::NBYN(net_b2)) 1\nset ::env(OT_RST_TREE) 1\nsource @HOOK@\n"
-            "set bad 0; foreach n $::FREE {if {![string match *_rt* $n]} {incr bad; puts \"FREE $n\"}}\n"
+            "set bad 0; foreach n $::FREE {if {[string match *_rt* $n]} continue; set rl 0;"
+            " foreach t $::MEM($::NBYN($n)) {if {[string match *_rt* [$::ITI($t) getName]]} {set rl 1}}; if {!$rl} {incr bad; puts \"FREE $n\"}}\n"
             "foreach n {lpad.r1_qn tie_h pin_in u_rr.relay_qn} {if {[info exists ::NBYN($n)] && $::NDNT($::NBYN($n))} {incr bad; puts \"STUCK $n\"}}\n"
             "if {[info exists ::NBYN(net_b2)] && !$::NDNT($::NBYN(net_b2))} {incr bad; puts \"LOST net_b2\"}\n"
             "puts \"NFREE [llength $::FREE] BAD $bad\"\n")
@@ -643,6 +644,19 @@ def scope_ok(tmp_path, hook=None):
 
 def test_repair_is_scoped_to_the_tree_nets(tmp_path):
     ok, out = scope_ok(tmp_path)
+    assert ok, out
+
+
+def copy_inputs_ok(tmp_path, hook=None):
+    # without launch the S copies hang on S's own D net (lpad.r1_q): that net gained loads, so it must be repaired too
+    body = ("set ::env(OT_RST_TREE) 1\nset ::env(OT_RST_TREE_LAUNCH_DEPTH) 0\nsource @HOOK@\n"
+            "puts \"INSCOPE [expr {[lsearch -exact $::FREE lpad.r1_q] >= 0}]\"\n")
+    rc, out = tree_ok(body, tmp_path, hook)
+    return (rc == 0 and "INSCOPE 1" in out), out
+
+
+def test_nets_that_gain_copy_loads_are_repaired(tmp_path):
+    ok, out = copy_inputs_ok(tmp_path)
     assert ok, out
 
 
@@ -681,6 +695,7 @@ SPECIAL = {
     "wire_default": margin_ok,
     "margins_default": margin_ok,
     "no_scope": scope_ok,
+    "no_copy_inputs": copy_inputs_ok,
     "no_xtap_trigger": xtap_ok,
     "no_restore": scope_ok,
 }
@@ -709,6 +724,7 @@ MUTANTS = {
     "wire_default": ("set wl [env OT_RST_TREE_REPAIR_WIRE_UM 0]", "set wl [env OT_RST_TREE_REPAIR_WIRE_UM 300]"),
     "margins_default": ('if {[env OT_RST_TREE_REPAIR_MARGINS 0] eq "1"} {', "if {1} {"),
     "no_scope": ("    if {[catch {$n setDoNotTouch 1}]} continue", "    continue"),
+    "no_copy_inputs": ("[$drv findITerm $mt] connect [$it getNet]; dict set newnets [[$it getNet] getName] 1}", "[$drv findITerm $mt] connect [$it getNet]}"),
     "no_tapbox": ("    set m [inbox $k $m]\n    seat $drv {*}$m", "    seat $drv {*}$m"),
     "no_xtap_trigger": ("   if {!$xt && ($x1-$x0)+($y1-$y0) < $minspan && $far <= $rad} continue", "   if {($x1-$x0)+($y1-$y0) < $minspan && $far <= $rad} continue"),
     "no_restore": ("   foreach n $held { $n setDoNotTouch 0 }", ""),

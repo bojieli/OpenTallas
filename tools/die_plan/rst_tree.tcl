@@ -320,7 +320,9 @@ namespace eval ::ot_rst_tree {
     foreach it [$S getITerms] {
      set mt [[$it getMTerm] getName]
      if {[$it isOutputSignal] || $mt in {CLK CLKN}} continue
-     if {[$it getNet] ne "NULL"} {[$drv findITerm $mt] connect [$it getNet]}
+     # the copy is a new load on S's input nets (D, RESETN, SETN): they are in the repair scope too (t12 B3: 26 launch
+     # copies left one INV with 92 loads, 1.7 ns slew, -5,213 ps setup, because the scoped repair held that net)
+     if {[$it getNet] ne "NULL"} {[$drv findITerm $mt] connect [$it getNet]; dict set newnets [[$it getNet] getName] 1}
     }
     set kn [$blk findNet $k]
     [$drv findITerm [[[clkterm $S] getMTerm] getName]] connect $kn
@@ -649,8 +651,8 @@ namespace eval ::ot_rst_tree {
     if {[env SLEW_MARGIN ""] ne ""} {lappend args -slew_margin $::env(SLEW_MARGIN)}
     if {[env MATCH_CELL_FOOTPRINT 0] eq "1"} {lappend args -match_cell_footprint}
    }
-   # SCOPE: repair_design is design-wide; every net this pass did not create (or keep for a source) is dont-touch for the
-   # call and restored after, so only the tree's own nets are buffered/resized (never a hold chain, never other logic)
+   # SCOPE: repair_design is design-wide; every net this pass did not create, keep for a source or add a copy's input to is
+   # dont-touch for the call and restored after, so only the tree's own nets are buffered/resized (never a hold chain, never other logic)
    set held {}; set nfree 0
    foreach n [$blk getNets] {
     if {[dict exists $newnets [$n getName]]} {incr nfree; continue}
