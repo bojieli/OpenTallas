@@ -842,8 +842,38 @@ def retryable_queued_probe_failures(first, previously_qualified, notes):
     return [h for h in previously_qualified if transport.search(notes.get(h, ""))]
 
 
+# TERMINATED-HOSTS 11-29 (P-TERMINATED-HOST-STILL-PROBED): epyc11 / epyc12 were removed by the provider and epyc12's IP now answers with another host's key.  No stale env var
+# (OT_RUN_DIE_PREFER), --hosts pin or lane script may make ot-run ssh them: they are dropped with one line, and probe() refuses them as the last guard.  epyc13 is a live host.
+TERMINATED_HOSTS = ("epyc11", "epyc12")                     # same list as host_caps.TERMINATED_HOSTS
+
+
+def drop_terminated(hosts, where, say=True):
+    """-> hosts without TERMINATED_HOSTS; one `ot-run: dropped terminated host H from WHERE` line per dropped host (stderr) unless say is False"""
+    hosts = list(hosts)
+    keep = [h for h in hosts if h not in TERMINATED_HOSTS]
+    if say:
+        for h in dict.fromkeys(x for x in hosts if x in TERMINATED_HOSTS):
+            print(f"ot-run: dropped terminated host {h} from {where}", file=sys.stderr)
+    return keep
+
+
+def strip_terminated_args(a):
+    """-> argv with terminated hosts removed from the --hosts value (the option is dropped when nothing live is left: the normal choice then applies)"""
+    sep = a.index("--") if "--" in a else len(a)
+    if "--hosts" not in a[:sep] or a.index("--hosts") + 1 >= sep:
+        return a
+    i = a.index("--hosts")
+    hv = [h for h in a[i + 1].split(",") if h]
+    live = drop_terminated(hv, "--hosts")
+    if len(live) == len(hv):
+        return a
+    return a[:i] + (["--hosts", ",".join(live)] if live else []) + a[i + 2:]
+
+
 def probe(host, d, spill_ok=False):
     """spill_ok=False: a --dir that is a SPILL copy (marker in its lane root) does not qualify (stale data)"""
+    if host in TERMINATED_HOSTS:                 # last guard: never ssh a terminated host, whatever list named it
+        return host, {"error": f"terminated host {host}: not probed"}
     q = shlex.quote(d or "/")
     marks = " ".join(shlex.quote(a + "/" + SPILL_MARK) for a in mark_ancestors(d)) if d else "/nonexistent-ot-run-mark"
     # --dir carries source/build locality. A lane root or sibling run cannot stand in
@@ -1769,9 +1799,9 @@ def plan_job():
 
 
 # DIECLASS_1125 (COORD 11-25 00:3x): die-class jobs (--die / --priority die|plan / --plan-job, or a die-level command: the ot-heavy-reconcile DIE_LEVEL_RE
-# set) go to the first of OT_RUN_DIE_PREFER (default epyc12 = the host with the die slice, then epyc7, intel1) that qualifies (has --dir / inputs / disk);
+# set) go to the first of OT_RUN_DIE_PREFER (default epyc13, epyc10, epyc9: the live big hosts; terminated hosts in the variable are dropped) that qualifies (has --dir / inputs / disk);
 # ot-heavy admits die class at once there.  None qualifies -> the normal choice.  OT_RUN_DIE_PREFER= (empty) turns it off.
-DIE_PREFER = [h.strip() for h in os.environ.get("OT_RUN_DIE_PREFER", "epyc7,intel1,epyc8,epyc10,epyc13").split(",") if h.strip()]
+DIE_PREFER = drop_terminated([h.strip() for h in os.environ.get("OT_RUN_DIE_PREFER", "epyc13,epyc10,epyc9").split(",") if h.strip()], "OT_RUN_DIE_PREFER")
 DIE_LEVEL_RE = re.compile(r"(?i)(plan_gate_pre\.py|bind_phases|die_plan/bind\.py\s+(?!kit-rtl\b)[a-z]|die_plan/check\.py|plan_census|"
                           r"(?:^|[/\s])[A-Za-z0-9_]*compose[A-Za-z0-9_]*\.(?:py|sh)\b|(?:^|[/\s])(?:run_)?gate_[A-Za-z0-9_]*\.sh\b|(?:^|[/\s])run_[A-Za-z0-9_]*_gate\.sh\b|"
                           r"(?:^|[/\s])bind[A-Za-z0-9_]*\.sh\b)")
@@ -1824,7 +1854,7 @@ def die_disk_ask(cmd, die_class, explicit_die, path=None):
 def die_preferred(ok):
     """DIECLASS_1125: the first OT_RUN_DIE_PREFER host among the qualifying ones, or None"""
     # FLEET-OPS 11-25 (COORD: die jobs piled on epyc12 at load 233-304/96): die class is admitted at once on any host, but a host at more than OT_RUN_DIE_SPILL_X (2.5) x cores
-    # runs it slowly, so the first listed host at or under that ratio wins (epyc12, epyc7, intel1, epyc8, epyc10); when every listed host is over it, the first listed one.
+    # runs it slowly, so the first listed host at or under that ratio wins (epyc13, epyc10, epyc9 by default); when every listed host is over it, the first listed one.
     order = [h for h in DIE_PREFER if h in ok]
     try:
         x = float(os.environ.get("OT_RUN_DIE_SPILL_X", "2.5"))
@@ -2206,6 +2236,7 @@ def stop_targets(hit, sub, hosts_all, node=None):
     for pid, (rest, d) in sorted(hit.items()):
         opts = rest[:rest.index("--")] if "--" in rest else rest
         hs = opts[opts.index("--hosts") + 1].split(",") if "--hosts" in opts[:-1] else list(hosts_all)
+        hs = drop_terminated(hs, "--hosts", say=False)       # a terminated host holds no job and must not be ssh'd
         for h in hs:
             if h != "localhost" and (h, f"otrun-{node}-{pid}-", pid) not in out:
                 out.append((h, f"otrun-{node}-{pid}-", pid))
@@ -3481,6 +3512,7 @@ def main():
         sys.exit(cancel(a[1], "--all-dirs" in a[2:], reason=_r))
     if a[:1] == ["--cancel-dir"] and len(a) >= 2:
         sys.exit(cancel_dir(a[1], a[a.index("--reason") + 1] if "--reason" in a[2:] and a.index("--reason") + 1 < len(a) else ""))
+    a = strip_terminated_args(a)               # TERMINATED-HOSTS 11-29: a stale --hosts epyc12 never reaches a probe
     _pin_only = False
     copy_job = None
     if (CC := copy_class()) is None:

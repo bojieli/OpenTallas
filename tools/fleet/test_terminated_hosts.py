@@ -42,7 +42,7 @@ LISTS = [
     ("fleet/ot-run", r"^_RSH = ", ("epyc9", "epyc10")),
     ("fleet/ot-run", r"\"OT_RUN_ROOT_SCRATCH_FLOOR_GB_HOSTS\", ", ("epyc9", "epyc10")),
     ("fleet/ot-run", r"\"OT_RUN_ROOTFS_MIN_FREE_GB_HOSTS\", ", ("epyc9", "epyc10")),
-    ("fleet/ot-run", r"^DIE_PREFER = ", ("epyc7", "epyc10")),
+    ("fleet/ot-run", r"^DIE_PREFER = ", ("epyc9", "epyc10")),
     ("fleet/ot-run", r"^SPILL_DST_ROOT_FLOOR = ", ("epyc9", "epyc10")),
     ("fleet/ot-sizes-sync", r"^HOSTS = ", ("epyc9", "epyc10")),
     ("fleet/ot-tools-sync", r"^HOSTS = ", ("epyc9", "epyc10")),

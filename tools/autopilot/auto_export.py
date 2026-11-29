@@ -715,6 +715,9 @@ VP_ENV_FAIL = ("No such file or directory: 'ot-run'",)   # a hub environment fai
 VP_VARIANT = re.compile(r"__(a\d+_\d{4}|legalrows_\d+)$")
 
 
+TERMINATED_HOSTS = ('epyc11', 'epyc12')     # removed by the provider (tools/fleet/host_caps.TERMINATED_HOSTS): their odb copies are gone
+
+
 def view_pack_node(u):
     """explorer node id of a unit: <die>.<t|c>.<element without the re-sign suffix> (= design_index tid/cid, any_plan_records.record_id)"""
     return '%s.%s.%s' % (u['die'], 'c' if u.get('kind') == 'c' else 't', VP_VARIANT.sub('', u['element']))
@@ -757,6 +760,8 @@ def view_pack_pending(state=None):
                 continue
             k = (j.get('node'), j.get('sha') or j.get('label'))
             if k in done or tries[k] >= 2:
+                continue
+            if j.get('host') in TERMINATED_HOSTS:     # P-TERMINATED-HOST-STILL-PROBED 11-29: the odb lived on a terminated host; ot-run would block on its dead probe
                 continue
             q[j['node']] = j
     return list(q.values())
