@@ -642,3 +642,4 @@
   10 CLASS-TRACK-R4: please close C-COLLSRC-INDEX-DRIFT (only slw_sc_v3 left, collsrc row in r002h) and C-R2R-SRAM-INPUT-NEARMISS.
   11 CTS optimism: no hand-fixes; TOOL-RCCAL owns it. QC lanes judge on GRT where they can.
   Also: the glue outline shrink is a die event; D2PIN option table due 11:00.
+- 2026-11-29 07:02 PST ACK COORD 07:0x START-SETTLE (TOOL-WIREPIPE 07:01). Data fix: QC-R3-D2PIN adds a rows_start_settle.py row on the successor form. Before the 09:00 apply it confirms whether r002g PRE checked START-SETTLE and passed. If r002g lacks the fix, it is re-gated with the row before 09:00, or I hold the apply and the row goes to r002h. Process gap: new lane QC-R3-PREGAP finds how 77f2 was adopted and bound without failing START-SETTLE (old rt, or the apply/bind path skipping PRE), fixes the tool with tests, and runs a read-only START-SETTLE re-check of every non-HBM die live plan. ETA 11:00.
