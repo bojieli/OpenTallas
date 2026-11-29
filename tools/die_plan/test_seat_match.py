@@ -154,3 +154,62 @@ def test_child_module_resolves_unknown():
     t = "module top (input clk);\n  child u_c (.clk(clk));\n  hardmac u_h (.clk(clk));\nendmodule\n"
     v = SM.judge({"u_c.b[0]": [1, 2], "u_c/u_in.q": [1, 2], "u_c.nope[0]": [1, 2], "u_h.x[0]": [1, 2]}, t, modules=mods)
     assert v == {"u_c.b[0]": "OK", "u_c/u_in.q": "OK", "u_c.nope[0]": "UNKNOWN", "u_h.x[0]": "UNKNOWN"}      # unresolved / black box stays UNKNOWN (fails)
+
+
+def _bind_tree(tmp_path):
+    """a bind OUT whose rtl/ holds only the emitted wrapper (as bind.py writes it) and whose children live in the source tree"""
+    base, out = tmp_path / "tree", tmp_path / "tree" / "_postbind" / "out"
+    (base / "rtl" / "lib").mkdir(parents=True)
+    (base / "rtl" / "alt").mkdir()
+    (base / "physical" / "die").mkdir(parents=True)
+    (out / "rtl").mkdir(parents=True)
+    (base / "rtl" / "lib" / "child.sv").write_text("module child (input clk);\n  reg [3:0] b;\n  gc u_in (.clk(clk));\n  hm u_hm (.clk(clk));\nendmodule\n")
+    (base / "rtl" / "lib" / "gc.sv").write_text("module gc (input clk);\n  reg q;\nendmodule\n")          # not in bind.f: rtl_roots index
+    (base / "rtl" / "lib" / "hm.sv").write_text("module hm (input clk);\n  reg z;\nendmodule\n")          # a plan hard core of type t
+    for d in ("lib", "alt"):                                                                              # two definitions, none preferred
+        (base / "rtl" / d / f"amb_{d}.sv").write_text("module amb (input clk);\n  reg a;\nendmodule\n")
+    (base / "physical" / "die" / "asbuilt.json").write_text(json.dumps({"rtl_roots": ["rtl"], "files": []}))
+    (out / "bind.f").write_text(f"{base}/rtl/lib/child.sv\n")
+    (out / "provenance_bind.json").write_text(json.dumps({"provenance": {"manifest": "physical/die/asbuilt.json"}}))
+    top = "module t_part (input clk);\n  child u_c (.clk(clk));\n  amb u_a (.clk(clk));\n  hm u_h (.clk(clk));\nendmodule\n"
+    (out / "rtl" / "t_part.sv").write_text(top)
+    (out / "rtl" / "s_part.sv").write_text(top.replace("t_part", "s_part"))
+    keys = {"u_c.b[0]": [1, 2], "u_c/u_in.q": [1, 2], "u_c.nope[0]": [1, 2], "u_a.a": [1, 2], "u_h.z": [1, 2], "u_c.u_hm.z": [1, 2],
+            "u_gone.q[0]": [1, 2]}
+    plan = {"partition_types": {"t": {"relay_sites": dict(keys), "hard_cores": [{"module": "hm", "inst": "h", "lef": "v/hm/hm.lef"}]},
+                                "s": {"relay_sites": dict(keys)}}}
+    return out, plan
+
+
+def test_bind_out_children_come_from_the_kit_closure(tmp_path):
+    """C-SEATMATCH-SRC (SEATUNK 11-28): KV D 5bee 104,398 UNKNOWN keys were keys into child modules the bind never emits into OUT/rtl"""
+    out, plan = _bind_tree(tmp_path)
+    old = SM.scan(plan, out / "rtl", modules=SM.module_index(out / "rtl"))      # the pre-fix read: OUT/rtl only
+    assert old["t"]["keys"]["u_c.b[0]"] == "UNKNOWN" and old["t"]["keys"]["u_c/u_in.q"] == "UNKNOWN"
+    r = SM.scan(plan, out / "rtl")                                               # default: source_modules(OUT)
+    assert r["t"]["keys"] == {"u_c.b[0]": "OK", "u_c/u_in.q": "OK",          # bind.f child, rtl_roots grandchild
+                              "u_c.nope[0]": "UNKNOWN",                      # a name the child does not hold: never a pass, never DEAD
+                              "u_a.a": "UNKNOWN",                            # two definitions, none preferred: not judged
+                              "u_h.z": "UNKNOWN", "u_c.u_hm.z": "UNKNOWN",   # hm is a hard core of t: a black box in its kit
+                              "u_gone.q[0]": "DEAD-INST"}                    # DEAD verdicts unchanged
+    assert r["s"]["keys"]["u_c.u_hm.z"] == r["s"]["keys"]["u_h.z"] == "OK"                                # hm is soft in type s: its kit carries the RTL
+    for tn in ("t", "s"):                                                      # only UNKNOWN can turn into OK; DEAD / CONFLICT never move
+        assert all(old[tn]["keys"][k] == v for k, v in r[tn]["keys"].items() if v != "OK")
+    ln = SM.findings(plan, out / "rtl")
+    assert any(l.startswith("WARN SEATMATCH-UNKNOWN t: 4 of 7") for l in ln) and any(l.startswith("WARN SEATMATCH-UNKNOWN s: 2 of 7") for l in ln)
+
+
+def test_bind_out_preferred_definition_wins(tmp_path):
+    out, plan = _bind_tree(tmp_path)
+    (out / "bind.f").write_text((out / "bind.f").read_text() + f"{tmp_path}/tree/rtl/alt/amb_alt.sv\n")
+    assert SM.scan(plan, out / "rtl")["t"]["keys"]["u_a.a"] == "OK"
+    m = SM.source_modules(out)
+    m.get("amb")
+    assert m.picked["amb"].endswith("rtl/alt/amb_alt.sv")
+
+
+def test_bare_rtl_dir_keeps_own_modules_only(tmp_path):
+    out, plan = _bind_tree(tmp_path)
+    (out / "bind.f").unlink()
+    assert SM.source_modules(out) is None
+    assert SM.scan(plan, out / "rtl")["t"]["keys"]["u_c.b[0]"] == "UNKNOWN"     # nothing to resolve the child with: stays UNKNOWN

@@ -17,7 +17,15 @@ Verdict per key (first path component C, rest R):
 A DEAD-REG q[b] of an ot_dp_dly_cnt is OK-CNT (kit_istations RELAY-CNT seats the last kept stage).  DEAD u_pd<D>_<bus>_<bit> rows
 carry the strap banks now fed by <bus>_q as a hint.
 
+Child modules (C-SEATMATCH-SRC, SEATUNK 11-28): a bind OUT/rtl holds only the per-type wrappers the bind EMITS (<type>_part.sv,
+bind_cells.sv); the leaf / child modules (qkd_ectl3_kiss_st_cols, ot_async_fifo, ...) stay in the source tree and reach the kit through
+kit-rtl's closure.  With a bind OUT dir, source_modules() resolves a child the way that closure does (the bound wrappers first, then
+bind.f / manifest `prefer` / extra_lib, the manifest rtl_roots + files, then the tree-wide rtl/ index when it holds ONE non-sim definition
+or a preferred one).  A hard macro (macro view or plan hard_cores lef), an ambiguous pick or a module with no source stays unresolved, so
+its keys stay UNKNOWN.  KV D 5bee: 99,261 of 104,398 UNKNOWN keys sat in modules defined in bind.f but absent from OUT/rtl.
+
   seat_match.py PLAN BIND_RTL_DIR [--types T1,T2] [--json OUT] [--fail]      per-type counts, DEAD / CONFLICT groups
+                                    (BIND_RTL_DIR = a bind OUT/rtl: children are read through source_modules(OUT))
   seat_match.py --kit KIT_DIR                                             the same for a generated kit (istations.tcl vs its RTL)
   seat_match.py prune PLAN BIND_RTL_DIR OUT LEDGER [--types ...]             drops DEAD-INST / DEAD-REG rows only (ledger lists each)
 """
@@ -108,6 +116,127 @@ def module_index(rtl):
                 pass
         _MODCACHE[key] = idx
     return _MODCACHE[key]
+
+
+SIM_FILE = re.compile(r"_sim\.s?v$")
+MACRO_VIEW_DIRS = ("physical/asap7_memory_macros_v2", "physical/asap7_memory_macros", "physical/asap7_memory_macros_pa")   # bind.MACRO_VIEW_DIRS
+
+
+class SourceModules(dict):
+    """{module: body} read lazily: the bound RTL dir's own modules (they win), then a child resolved the way bind.py kit-rtl closes the kit
+    (kit_closure: prefer = manifest prefer + extra_lib + OUT/bind.f; index = manifest rtl_roots + files + extra_lib + bind.f; else the
+    tree-wide rtl/ index when it holds exactly one non-sim definition or a preferred one).  A hard macro, an ambiguous pick or no source
+    -> None (not judged: the key stays UNKNOWN, which fails at the kit read).  `picked` {module: file or reason} is the receipt."""
+
+    def __init__(self, own, idx, wide, prefer, macros):
+        super().__init__(own)
+        self.own, self.idx, self.wide, self.prefer, self.macros, self.picked = set(own), idx, wide, prefer, set(macros), {}
+        self.type_macros = set()          # the hard_cores (lef) modules of the type being judged: black boxes in THAT kit only (scan sets it)
+
+    def get(self, name, default=None):
+        if name in self.own:
+            return dict.__getitem__(self, name)
+        if name in self.type_macros:
+            self.picked.setdefault(name, "hard core of the type (black box in its kit)")
+            return default
+        if dict.__contains__(self, name):
+            return dict.__getitem__(self, name)
+        if name in self.picked:
+            return default
+        body = self._resolve(name)
+        if body is None:
+            return default
+        self[name] = body
+        return body
+
+    def _resolve(self, n):
+        import bind_elab as E
+        if n in self.macros:
+            self.picked[n] = "hard macro (black box in the kit)"
+            return None
+        cands, outside = list(self.idx.get(n, [])), False
+        if not cands and n in self.wide:
+            cands, outside = list(self.wide[n]), True
+        if any(Path(f).parent.name == n and (Path(f).parent / f"{n}.lef").is_file() for f in cands):
+            self.picked[n] = "hard macro (lef view)"
+            return None
+        sub = [f for f in cands if not SIM_FILE.search(f)] or cands
+        pref = {str(Path(q).resolve()) for q in self.prefer}
+        if outside and len(sub) > 1 and not any(str(Path(c).resolve()) in pref for c in sub):
+            self.picked[n] = f"ambiguous: {len(sub)} definitions outside the index"
+            return None
+        try:
+            f, amb = E.pick({n: sub}, n, self.prefer)
+        except Exception as e:  # noqa: BLE001 - an unreadable preferred file: not judged, never a pass
+            self.picked[n] = f"pick failed: {type(e).__name__}"
+            return None
+        if f is None or amb:
+            self.picked[n] = "no source" if f is None else f"ambiguous: {len(set(sub))} definitions, none preferred"
+            return None
+        body = E.module_body(f, n)
+        self.picked[n] = f
+        return body or None
+
+
+def _bind_base(out, manifest):
+    """the source tree the bind elaborated: the root R of a bind.f path (.../R/rtl/... or .../R/physical/...) holding R/<manifest>"""
+    seen = Counter()
+    for ln in (Path(out) / "bind.f").read_text(errors="replace").split():
+        for marker in ("/rtl/", "/physical/"):
+            i = ln.find(marker)
+            if i > 0:
+                seen[ln[:i]] += 1
+                break
+    for r, _ in seen.most_common():
+        if manifest and (Path(r) / manifest).is_file():
+            return Path(r)
+    return Path(seen.most_common(1)[0][0]) if seen else None
+
+
+def source_modules(out):
+    """SourceModules of one bind OUT dir (OUT/rtl, OUT/bind.f, the manifest named by provenance_bind.json); None without OUT/bind.f
+    (a bare RTL dir: only its own modules are read)"""
+    out = Path(out)
+    if not (out / "bind.f").is_file():
+        return None
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import bind_elab as E
+    own = module_index(out / "rtl")
+    try:
+        prov = json.loads((out / "provenance_bind.json").read_text()).get("provenance") or {}
+    except (OSError, ValueError):
+        prov = {}
+    base = _bind_base(out, prov.get("manifest"))
+    try:
+        ab = json.loads((base / prov["manifest"]).read_text()) if base and prov.get("manifest") else {}
+    except (OSError, ValueError):
+        ab = {}
+    try:
+        extra = json.loads((out / "bind_report.json").read_text()).get("extra_lib") or []
+    except (OSError, ValueError):
+        extra = []
+    absf = lambda f: str(f) if Path(f).is_absolute() else str(base / f)
+    bindf = [ln for ln in (out / "bind.f").read_text(errors="replace").split() if Path(ln).is_file()]
+    prefer = [absf(f) for f in ab.get("prefer", [])] + [f for f in extra if Path(f).is_file()] + bindf
+    prefer = [f for f in prefer if Path(f).exists()]
+    idx = E.module_index(ab.get("rtl_roots", ["rtl"]), [absf(f) for f in ab.get("files", [])] + list(extra), str(base)) if base else {}
+    for f in bindf:                       # every module of the bind's own file list is a candidate (the bind elaborated it from there)
+        for n in E._module_names(Path(f).read_text(errors="replace")):
+            idx.setdefault(n, [])
+            if f not in idx[n]:
+                idx[n].append(f)
+    wide = E.module_index([str(base / "rtl")], [], str(base)) if base and (base / "rtl").is_dir() else {}
+    macros = set()
+    for r in MACRO_VIEW_DIRS:
+        if base and (base / r).is_dir():
+            macros |= {lef.stem for lef in (base / r).glob("*/*.lef") if lef.stem == lef.parent.name}
+    return SourceModules(own, idx, wide, prefer, macros)
+
+
+def type_hard_cores(t):
+    """the modules a type's plan hard_cores rows bind to a view (lef): bind.plan_row_views, a black box in that type's kit"""
+    return {str(hc.get("module") or hc.get("master") or Path(str(hc["lef"])).stem)
+            for hc in (t.get("hard_cores") or []) if isinstance(hc, dict) and hc.get("lef")}
 
 
 def child_ok(mod, rest, modules, depth=0):
@@ -283,8 +412,11 @@ def kit_lines(kit):
     return [txt]
 
 
-def scan(plan_raw, rtl, types=None):
-    """{type: {"n", "counts", "dead": {group: n}, "conflict": {group: n}, "hint", "keys": {key: verdict}}} for types with relay_sites + a bound file"""
+def scan(plan_raw, rtl, types=None, modules=None):
+    """{type: {"n", "counts", "dead": {group: n}, "conflict": {group: n}, "hint", "keys": {key: verdict}}} for types with relay_sites + a bound file.
+    modules: child module bodies (default: source_modules(<rtl>/..) for a bind OUT/rtl, else the RTL dir's own modules)"""
+    if modules is None:
+        modules = source_modules(Path(rtl).parent) or module_index(rtl)
     out = {}
     for tn, t in sorted((plan_raw.get("partition_types") or {}).items()):
         if not isinstance(t, dict) or (types and tn not in types):
@@ -294,19 +426,21 @@ def scan(plan_raw, rtl, types=None):
         if not rs or f is None:
             continue
         text = f.read_text(errors="replace")
-        v = judge(rs, text, ist_buses(t), module_index(rtl), clones=plan_clones(t))
+        if isinstance(modules, SourceModules):
+            modules.type_macros = type_hard_cores(t)
+        v = judge(rs, text, ist_buses(t), modules, clones=plan_clones(t))
         dead = [k for k, x in v.items() if x in ("DEAD-INST", "DEAD-REG")]
         out[tn] = {"n": len(rs), "counts": dict(Counter(v.values())), "dead": dict(group(dead)),
                    "conflict": dict(group([k for k, x in v.items() if x == "CONFLICT"])), "hint": hint(dead, text), "keys": v}
     return out
 
 
-def findings(plan_raw, rtl, baseline_raw=None, own_bind=True, max_list=3):
+def findings(plan_raw, rtl, baseline_raw=None, own_bind=True, max_list=3, modules=None):
     """WARN SEATMATCH lines of a whole plan against one bind's RTL (REPORT-ONLY, FABLE-RC-QC / COORD 11-24: no FAIL until the re-keys land).
     Rows the baseline plan lacks are named NEW when the RTL is the bind of THIS plan (own_bind)."""
     lines = []
     base_t = (baseline_raw or {}).get("partition_types") or {}
-    for tn, r in scan(plan_raw, rtl).items():
+    for tn, r in scan(plan_raw, rtl, modules=modules).items():
         unk = [k for k, x in r["keys"].items() if x == "UNKNOWN"]
         if unk:      # UNKNOWN is a failing verdict at the KIT read (kit_lines); on the bind RTL, which precedes the kit relay passes, it is listed, never silent
             lines.append(f"WARN SEATMATCH-UNKNOWN {tn}: {len(unk)} of {r['n']} relay_sites keys not judged on the bound RTL (first: {unk[0]}); "
