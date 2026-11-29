@@ -1,0 +1,24 @@
+{
+ "advisory": [
+  "gate"
+ ],
+ "checks": {
+  "gate": {
+   "verdict": "FAIL",
+   "why": "AssertionError: exact current normal source guard is not ready"
+  }
+ },
+ "die": "qwen_compute",
+ "hosts": [
+  "epyc8",
+  "epyc7",
+  "intel1"
+ ],
+ "manifest_hash": "4c6d3314e87618819df066f42c49fa2313f70835746feb4d8efeef69218aa41c",
+ "plan": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_2100_r3d_1127/physical/die_plan/qwen_compute/plan_of_record/plan_roll_qwen_compute_r001.json",
+ "plan_sha256": "80b8f75a4394edcedad0ac5abdd3cba6ac2f7a5381d62e95a806371bed7f20a5",
+ "schema": "opentallas.publish_gate.v1",
+ "t": 1795922979.4850812,
+ "tree": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_2100_r3d_1127",
+ "verdict": "FAIL"
+}
