@@ -1998,6 +1998,14 @@
          "maxItems": 4
         }
        },
+       "die_feed_end_um": {
+        "type": "array",
+        "items": {
+         "type": "number"
+        },
+        "minItems": 2,
+        "maxItems": 2
+       },
        "die_islands_um": {
         "type": "array",
         "items": {

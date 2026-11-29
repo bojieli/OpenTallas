@@ -3751,6 +3751,16 @@ def build_link_fishbone(P, taps, regions, feed, col_um=60.0, local="fishbone", l
         for r in sorted(set(rt) if dme_feed_centroid >= 2 else dme_only):
             if rt.get(r) and r in cen and r != feed["root"]:
                 cen[r] = (sum(t[2] for t in rt[r]) / len(rt[r]), sum(t[3] for t in rt[r]) / len(rt[r]))
+    # DIE-FEED-END (11-29, review-2 B2): a one-partition region whose type declares clock.die_feed_end_um (type frame)
+    # ends its feed there, overriding the bbox centre / tap centroid.  HEAD hd_tile: the centroid (y 593.5) put every
+    # tile-to-tile feed leg across the elemA core band (367 um hops, max-transition 337 > 320); the top channel above
+    # the cores keeps the feed on legal sites.  Types without the key: unchanged.
+    for rn in cen:
+        ns = [n for n, r in regions.items() if r == rn and n in P.parts]
+        if len(ns) == 1:
+            fe = (P.types[P.parts[ns[0]]["type"]].get("clock") or {}).get("die_feed_end_um")
+            if fe:
+                cen[rn] = tuple(P.to_die(ns[0], (float(fe[0]), float(fe[1]))))
     root = feed["root"]
     rr = {root: mk(cen[root][0], cen[root][1], None, 0, box[root], region_root=root, feed=True)}
     order, kids = [root], defaultdict(list)
