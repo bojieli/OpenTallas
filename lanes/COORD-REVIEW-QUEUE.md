@@ -29136,3 +29136,4 @@ FAILED [AUTOPILOT 81f7c657809f] 2026-11-29 13:34:41 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-11-29 13:54 PST KIT-WAVE [qwen_compute] -> QC die owner (QC-INT-R3): 2 event(s): sle_su_l0__cl086d85ba route FAIL FLOW (no-signoff: flow exit 0 but no signoff.json) job ed4defdb91a8; sle_su_l0__cl086d85ba LAUNCHED (kw-qwenco-slesul0cl086d85ba-3-89130)
 - 2026-11-29 13:54 PST HOST-UP intel1 after 9 min
 - 2026-11-29 13:56 PST HOST-UP intel1 after 11 min
+- 2026-11-29 13:56 PST HOST-UP intel1 after 12 min
