@@ -85,3 +85,7 @@
   - after: max 1000, 0 over span, 10,054 endpoints, 63 taps (3 new), 0 fallback.
   - cbx_q10 (for reference): PASS, 18,391 -> 13,146 endpoints, 22 -> 0 over span.
   - Ops: 3 added_taps (clk_t67..69, 0 snap) on live 77f2cc98f662. Tree fork to epyc10 is running; norm, PRE and bind follow.
+- 2026-11-29 04:26 PST [HEAD] 04:26 PST: hd_lep0N_w. The type is identical in live r18w12 607dd5dd5c82 and W13s, so the W13s probe 3_place is used only as the placed checkpoint. A/B base = live plan; the tree fork of live r18w12 to epyc10 is queued.
+  - agglo, cap 800, span 300: cross-tap endpoints 15,892 -> about 11,240 (-29%), max 800, 0 over cap.
+  - Verdict FAIL: 20 fallback sinks and 5 taps over span (cand_15, clk_t1, clk_t28, clk_t29, clk_t63) remain at every setting tried (pitch 75/100/150, fill-rounds 8, atom-span-frac 0.5).
+  - Diagnosing the cause next. The die is dominated by two lep_pair macros (777x492 um each), and sinks sit in thin strips beside them.
