@@ -74,10 +74,12 @@ def test_plan_provider_nodes_and_plandir_autodiscovery(tmp_path):
     assert R2.items == [] and rec["required"] == 1
 
 
-def test_no_start_stages_no_finding(tmp_path):
+def test_no_start_stages_no_error_but_unverified_warn(tmp_path):
+    # flow review 1447: no stage list found -> one WARN (UNVERIFIED), no ERROR; an explicit empty list stays silent
     R = C.Report()
     rec = T.check({}, R, plan_dir=str(tmp_path))
-    assert R.items == [] and rec["required"] == 0
+    assert rec["required"] == 0 and not R.errors()
+    assert [i["level"] for i in R.items] == ["WARN"] and "UNVERIFIED" in R.items[0]["msg"]
 
 
 def test_recorded_unreadable_ctree_fails_not_warns(tmp_path):
@@ -95,3 +97,35 @@ def test_recorded_unreadable_ctree_fails_not_warns(tmp_path):
 def test_publish_gate_forwards_die_ctree_to_g0():
     src = (Path(__file__).resolve().parents[1] / "autopilot" / "publish_gate.py").read_text()
     assert src.count("die_ctree") >= 8 and "\"--die-ctree\"" in src and "marker.get(\"die_ctree\")" in src
+
+
+
+def test_no_stage_source_warns_not_silent(tmp_path):
+    """flow review 1447: KV printed required=0 without a WARN; with no stage list at all, 0 is UNVERIFIED (WARN), never a pass"""
+    import os
+    import start_tap_ports as STP
+
+    class _R:
+        def __init__(self):
+            self.w, self.e = [], []
+
+        def warn(self, c, m):
+            self.w.append(m)
+
+        def err(self, c, m):
+            self.e.append(m)
+    old = {k: os.environ.pop(k, None) for k in ("OT_START_STAGES", "OT_DIE_CTREE")}
+    try:
+        r = _R()
+        rec = STP.check({"partition_types": {}}, r, plan_dir=str(tmp_path))
+        assert rec["required"] == 0 and rec.get("unverified") and not r.e
+        assert len(r.w) == 1 and "UNVERIFIED" in r.w[0]
+        # an explicit, empty stage list is a real measurement of 0: no WARN
+        (tmp_path / "start_stages.json").write_text('{"stages": []}')
+        r2 = _R()
+        rec2 = STP.check({"partition_types": {}}, r2, plan_dir=str(tmp_path))
+        assert rec2["required"] == 0 and not r2.w and not r2.e
+    finally:
+        for k, v in old.items():
+            if v is not None:
+                os.environ[k] = v

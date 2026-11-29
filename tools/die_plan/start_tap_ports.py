@@ -111,6 +111,12 @@ def check(raw, R, plan_dir=None, start_stages=None, die_ctree=None, max_msgs=20)
         # a recorded die clock that cannot be read is a FAIL (no START tap port can be proven); WARN is only for a die with no clock record
         R.err(CHECK, f"{rec['required']} START stage tap ports required ({rec['required_source']}) but the recorded die clock "
                      f"{rec['die_ctree']} cannot be read: {rec['unreadable']}")
+    if not rec["required"] and not rec["required_source"]:
+        # flow review 1447 (KV 5bee: printed required=0, no WARN): no stage list was found at all, so 0 is not a measurement
+        R.warn(CHECK, "0 START stage tap ports required, but no START stage list was found (no OT_START_STAGES / --start-stages, "
+                      "no plan clock.landing_network.start_tree.provider.nodes, no start_stages.json beside the plan); "
+                      "START tap ports UNVERIFIED, not passed")
+        rec["unverified"] = "no START stage list"
     if rec["required"] and not rec["die_ctree"]:
         R.warn(CHECK, f"{rec['required']} START stage tap ports required ({rec['required_source']}) but no die clock Verilog to "
                       "verify them against (pass check.py --die-ctree or OT_DIE_CTREE); START tap ports UNVERIFIED")
