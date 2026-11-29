@@ -20,13 +20,13 @@ def test_gendry_pre_cmd_runs_only_gendry_on_the_gate_bind(tmp_path):
     assert _arg(cmd, "--elab-dir") == str(tmp_path / "out/bind")
     assert _arg(cmd, "--base") == "p/base.json" and _arg(cmd, "--base-tree") == str(tmp_path / "LB")
     skipped = {cmd[i + 1] for i, x in enumerate(cmd) if x == "--skip"}
-    assert skipped == set(P.CLASSES) - {"GENDRY"}
+    assert skipped == set(P.CLASSES) - set(RG.BOUND_PRE_CLASSES) and "GENDRY" in RG.BOUND_PRE_CLASSES   # ROW-OWN-BIND: all bind-reading classes
 
 
 def test_concurrent_pre_diff_leaves_gendry_to_the_bound_pass():
     src = Path(RG.__file__).read_text()
     pre = src[src.index("    def pre():"):src.index("    def adv():")]
-    assert '"--skip", "GENDRY"' in pre                    # no unbound GENDRY (it would FAIL GENDRY-SKIPPED on every kit-RTL type)
+    assert "BOUND_PRE_CLASSES" in pre                     # no unbound GENDRY / bound check (ROW-OWN-BIND: they run on the gate bind only)
     assert "gendry_pre_cmd(L, prel, a.base, a.asbuilt, out / \"bind\"" in src
 
 

@@ -757,8 +757,10 @@ def _admit_static_host(source, work, requested, wait, *args):
     else:
         for key in ("OT_HEAVY_PRIO", "OT_HEAVY_CPU", "OT_HEAVY_DIRECT", "OT_HEAVY_PARENT_UNIT", "OT_HEAVY_UNIT"):
             env.pop(key, None)
-        # PRE is recognized as die-level by default. Charge this bounded publication check through ordinary admission.
-        env["OT_HEAVY_DIECLASS"] = "0"
+        # FABLE-FLOW-0247 1.14 (QC D r002 static PRE waited 45 min behind the load cap): PRE is die-level work (OWNER 11-24 die-level
+        # first, DIECLASS_1125): admitted at once, never queued behind type builds.
+        env.pop("OT_HEAVY_DIECLASS", None)
+        env["OT_HEAVY_PRIO"] = "die"
     env["OT_RUN_THREADS"] = env["OT_HEAVY_THREADS"] = str(threads)
     if env.get("OT_RESET_POOL_J", "").isdigit():
         env["OT_RESET_POOL_J"] = str(min(int(env["OT_RESET_POOL_J"]), threads))

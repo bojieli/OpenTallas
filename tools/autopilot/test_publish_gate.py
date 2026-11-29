@@ -54,7 +54,7 @@ def test_static_host_budget_and_nested_lease(tmp_path, monkeypatch):
         else:
             assert command[:6] == ["/usr/local/bin/ot-heavy", "--mem", "56", "--max-wait", "600", "--"]
             assert env["OT_RUN_THREADS"] == env["OT_HEAVY_THREADS"] == env["OT_RESET_POOL_J"] == "12"
-            assert env["OT_HEAVY_DIECLASS"] == "0"
+            assert env["OT_HEAVY_PRIO"] == "die" and "OT_HEAVY_DIECLASS" not in env   # FABLE-FLOW-0247 1.14: die-class PRE
             assert "OT_HEAVY_DIRECT" not in env and "OT_HEAVY_UNIT" not in env
 
 

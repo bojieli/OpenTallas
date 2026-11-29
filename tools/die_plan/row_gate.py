@@ -638,8 +638,10 @@ def gate(a):
     # 4 PRE-DIFF beside ELAB -> R8 -> BIND -> LAT
     def pre():
         cmd = [sys.executable, "-I", "-B", "tools/die_plan/plan_gate_pre.py", "check", "--tree", str(L), "--plan", prel,
-               "--base", a.base, "--asbuilt", a.asbuilt, "--skip", "R8STALE", "--skip", "ADVISORY", "--skip", "GENDRY",
+               "--base", a.base, "--asbuilt", a.asbuilt, "--skip", "R8STALE", "--skip", "ADVISORY",
                "--json", str(out / "pre.json")]
+        for c in BOUND_PRE_CLASSES:                       # ROW-OWN-BIND (FABLE-FLOW-0247 1.11): run after the bind, on it (bound PRE below)
+            cmd += ["--skip", c]
         if LB:
             cmd += ["--base-tree", str(LB)]
         rc, s = run_logged(cmd, str(L), dict(base_env), str(out / "logs/pre.log"))
@@ -750,7 +752,7 @@ def gate(a):
             gj = {}
         R["pre_gendry"] = dict(rc=grc, new=gj.get("findings"), json=str(out / "pre_gendry.json"), log=str(out / "logs/pre_gendry.log"))
         if grc:
-            done("NOT", f"GENDRY (bound): {len(gj.get('findings') or [])} new finding(s)" if gj else f"GENDRY PRE rc {grc}")
+            done("NOT", f"BOUND PRE (GENDRY + bind-reading checks on this gate's bind): {len(gj.get('findings') or [])} new finding(s)" if gj else f"BOUND PRE rc {grc}")
     elif "bind" in cr:
         R["pre_gendry"] = dict(rc=None, why="not run: the strict bind did not finish clean")
     if "lat" in cr:
@@ -862,14 +864,21 @@ def under_ot_run():
     return bool(os.environ.get("OT_HEAVY_PRIO") or os.environ.get("OT_HEAVY_THREADS") or os.environ.get("OT_ROW_GATE_LOCAL"))
 
 
+# ROW-OWN-BIND (FABLE-FLOW-0247 1.11, KV tapreach2/3 passed PRE on the old core8n bind and were withdrawn): every PRE class that reads the
+# BOUND RTL / elab (--elab-dir; without it they fall back to <plan dir>/bind_of_record, the tree's LAST bind) runs only in the bound PRE,
+# after this gate's strict bind and with --elab-dir forced to that bind.  The parallel PRE skips them.
+BOUND_PRE_CLASSES = ("GENDRY", "MACROGHOST", "SEATMATCH", "RELAYSINK", "LEAFPARAM", "ROWSINK", "MODULES", "RSTREACH", "DERIVEDNAME",
+                     "ENTRYFOOT", "TREEPRE")
+
+
 def gendry_pre_cmd(L, prel, base, asbuilt, bind_dir, out_json, base_tree=None):
-    """GENDRY-AT-GATE (QC-INT-R3 11-27, P-FALSE-GREEN): the GENDRY-only PRE of a row gate, run after its strict bind so kit-RTL
-    types are generated from that bind (--elab-dir) instead of skipped; PRE-DIFF against the base like the main PRE."""
+    """GENDRY-AT-GATE (QC-INT-R3 11-27, P-FALSE-GREEN) + ROW-OWN-BIND: the bound PRE of a row gate (BOUND_PRE_CLASSES), run after its strict
+    bind with --elab-dir = that bind, so kit-RTL types are generated from it and no bound check reads an older bind; PRE-DIFF against the base."""
     import plan_gate_pre as G
     cmd = [sys.executable, "-I", "-B", "tools/die_plan/plan_gate_pre.py", "check", "--tree", str(L), "--plan", prel,
            "--base", base, "--asbuilt", asbuilt, "--elab-dir", str(bind_dir), "--json", str(out_json)]
     for c in G.CLASSES:
-        if c != "GENDRY":
+        if c not in BOUND_PRE_CLASSES:
             cmd += ["--skip", c]
     if base_tree:
         cmd += ["--base-tree", str(base_tree)]
