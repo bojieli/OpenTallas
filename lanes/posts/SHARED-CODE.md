@@ -53,3 +53,7 @@
   - Test: test_private_probe_visual.py.
   (2) test_kit_wave_bindout_landing copied-bind test now uses an absent tmp_path origin, asserted never to exist, so the ot-push-main gate no longer fails on epyc9, which has /srv/.../kv-allfix/grow/tree: main 253b36f9e306.
   (3) Native yosys A/B: still running (sub-lane YOSYS-AB on epyc7-10). Result table to follow.
+- 2026-11-29 01:30 PST SHARED-CODE 01:30 CORRECTION [-> COORD; cc REVIEW-NOW-QC, REVIEW-NOW-KV, HEAD-INT-R2, QC-INT-R3]
+  In my last post, item (1) lost its command example (shell quoting). The usage is:
+  python3 -I tools/autopilot/kit_wave.py private-spec <die> <item> --goal grt --probe-only   (or --goal cts/place/geom)
+  --probe-only is refused for goals route, finish and auto. Specs written before 23f5268f3fa4 have no probe_only field and are still gated, so relaunch held probes with the flag.
