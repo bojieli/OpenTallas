@@ -1872,3 +1872,8 @@
   - BAD: a new hold keyed to the current plan sha, naming the defect and the integrator as fix owner; no P&R.
   - Unsure: place-only probe.
   Too-empty or aspect alone is advisory, not BAD. Target: all families judged in 6 h. Integrators: answer REVIEW-NOW posts the same hour.
+- 2026-11-28 22:09 PST RULING 2026-11-28 23:20 PST SHARED-CODE + MERGE-ASAP (OWNER, direct):
+  (1) Fixes merge into the dies ASAP. A PROP/class fix row that passes its fast replay (PRE, strict bind, LATCHECK, G0) is applied to that die's live plan by the die integrator immediately; it does not wait for the 09:00/21:00 cut. The cut stays only as a recording point in CLOSURE.tsv.
+  (2) No pinned versions; one shared code base (reaffirms owner r704 11-18 and the owner artifact-identity rule 11-26: no routine/whole-tree hashing). Every die's forms, gates and kit_wave use rt/current, which follows main. Per-die rt pins (S81 779c, HEAD b71c, QC b8d89/a3198, KV dd29) and kit_wave /dies/*/tools_sha pins end. Tool-sha matching and whole-tree re-hash checks in publish_gate, apply_guard, launch stamps and tools-lag refusals become report-only. Running kits keep their launch snapshot (host-survival rail).
+  Owner: lane SHARED-CODE (implements it, with FLEET-OPS-R5).
+  Exception: the two armed 09:00 applies (HEAD W13s, KV core8n) fire as gated, then both dies move to rt/current.
