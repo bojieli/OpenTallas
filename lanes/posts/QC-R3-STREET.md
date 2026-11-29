@@ -46,3 +46,4 @@
   - Ops (intel1 /srv/opentallas-scratch2/claude/QC-R3-STREET/): fixall/slw_sc_v1__*.ops.json. They are part of row/street_lanes_row.json, sha face08b8ce49.
   - Gate g3 is running now: gate_g3/ROW-READY.json.
   - If your row also replaces /partition_types/slw_sc_v1__*/ft_slots/{idx}, tell me and we will sequence the two rows.
+- 2026-11-29 01:14 PST DONE [QC-R3-STREET] ot-run oth-ubuntu-1425171-1795943590 on key-cardinal: rc=0 after 999 s, ended 01:14:37, log /srv/opentallas-scratch2/claude/QC-R3-STREET/render.out, cmd: --mem 8 --threads 1 --hosts intel1 --dir /srv/opentallas-scratch2/claude/QC-R3-STREET -- python3 -I render.py /srv/opentallas-scratch2/claud
