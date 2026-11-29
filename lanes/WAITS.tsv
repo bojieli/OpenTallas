@@ -1,13 +1,4 @@
 time	host	lane	mode	targets	rc	waited_s	timeout	ended
-2026-11-21 21:04:05	tolerant-swine	FLOW-PRIVSPEC-R1	pid	2095157	0	175	no	-
-2026-11-21 21:04:06	tolerant-swine	FLOW-PRIVSPEC-R1	pid	2095157	0	390	no	-
-2026-11-21 21:05:06	tolerant-swine	FAM-QC-CB-R4	pid	1745204	124	3000	yes	-
-2026-11-21 21:05:15	tolerant-swine	-	pid	1745204	124	5	yes	-
-2026-11-21 21:05:21	tolerant-swine	-	pid	1745206	124	5	yes	-
-2026-11-21 21:06:41	civil-redfish	FAM-S81-SLICE-R5	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/dc92652f0d5/private/FAM-S81-SLICE-R4/slice_station__t36_1121074053/gen/slice_station__t36:grt	124	3601	yes	-
-2026-11-21 21:14:49	tolerant-swine	FAM-QC-CB-R4	status	oth-ubuntu-1910305-1795323435	0	1010	no	-
-2026-11-21 21:16:09	tolerant-swine	FABLE-FIX-KV-HUB-R4	pid	3544907	1	9720	no	-
-2026-11-21 21:30:28	tolerant-swine	FAM-QC-CB-R4	status	oth-ubuntu-1631504-1795322106	124	3300	yes	-
 2026-11-21 21:32:58	tolerant-swine	FAM-S81-COL-H9R0-R4	pid	3144118	2	20	no	-
 2026-11-21 21:34:08	tolerant-swine	FAM-S81-SERDES-R6	pid	1270920	0	11651	no	-
 2026-11-21 21:34:10	tolerant-swine	FAM-S81-SERDES-R7	status	oth-ubuntu-293099-1795284746	0	2890	no	-
@@ -20074,3 +20065,23 @@ time	host	lane	mode	targets	rc	waited_s	timeout	ended
 2026-11-28 00:35:17	viable-ram	HEAD-PROBE-R3	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w12_1126/private/HEAD-PROBE-R3/hd_st_k5_1128001451/gen/hd_st_k5:cts	0	301	no	-
 2026-11-28 00:57:32	viable-ram	HEAD-PROBE-R3	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w12_1126/private/HEAD-PROBE-R3/hd_st_turn_1128003823/gen/hd_st_turn:cts	0	301	no	-
 2026-11-28 01:01:39	viable-ram	HEAD-PROBE-R3	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w12_1126/private/HEAD-PROBE-R3/hd_st_n4_1128003833/gen/hd_st_n4:cts	0	482	no	-
+2026-11-28 21:27:28	tolerant-swine	-	pid	1123640	2	0	no	-
+2026-11-28 21:27:28	tolerant-swine	-	pid	999999999	66	0	no	-
+2026-11-28 21:27:28	tolerant-swine	-	status	oth-abc	3	0	no	-
+2026-11-28 21:27:28	tolerant-swine	-	status	oth-nope	66	0	no	-
+2026-11-28 21:27:28	tolerant-swine	-	status	otrun-h-1	3	0	no	-
+2026-11-28 21:27:28	tolerant-swine	-	status	otrun-h-2	0	0	no	-
+2026-11-28 21:27:28	tolerant-swine	-	status	otrun-nope-1	66	0	no	-
+2026-11-28 21:27:29	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/mq1/wt/bt/rw-f34ca41f29-f7/popen-gw3/test_kit_stage_also_ended_job_0/kit:place	143	0	no	-
+2026-11-28 21:27:29	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/mq1/wt/bt/rw-f34ca41f29-f7/popen-gw3/test_kit_stage_fail_marker_and0/kit:route	1	0	no	-
+2026-11-28 21:27:29	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/mq1/wt/bt/rw-f34ca41f29-f7/popen-gw3/test_kit_stage_fail_marker_and0/nope:place	66	0	no	-
+2026-11-28 21:27:29	tolerant-swine	-	status	otrun-h-9	71	1	no	-
+2026-11-28 21:27:30	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/mq1/wt/bt/rw-f34ca41f29-f7/popen-gw1/test_kit_stage_done_by_odb_not0/kit:place	0	0	no	-
+2026-11-28 21:27:30	tolerant-swine	-	pid	1123640	70	2	no	-
+2026-11-28 21:27:30	tolerant-swine	-	pid	1123689	9	2	no	-
+2026-11-28 21:27:30	tolerant-swine	-	pid	1123758	4	0	no	-
+2026-11-28 21:27:30	tolerant-swine	-	status	otrun-h-127	127	0	no	-
+2026-11-28 21:27:30	tolerant-swine	-	status	otrun-h-8	124	1	yes	-
+2026-11-28 21:27:30	tolerant-swine	-	status	otrun-h-8	5	0	no	-
+2026-11-28 21:27:31	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/mq1/wt/bt/rw-f34ca41f29-f7/popen-gw1/test_kit_stage_done_by_odb_not0/kit:cts	124	1	yes	-
+2026-11-28 21:27:31	tolerant-swine	-	pid	1123758	124	1	yes	-
