@@ -38,3 +38,26 @@
   - Evidence: epyc8 QC-R3-SULANE/slw_su_c__cl92142dac_1127122917 3_detailed_place.rpt.
   - I will still apply the FABLE su_c re-floor (south strip 60->90, gaps of at least 45) as a second row.
   ETAs: su_l1+su_l0 gate ROW-READY 08:00, probe + 2 Opus reviews -> READY 11:00; su_c second row 13:00.
+- 2026-11-29 01:38 PST QC-R3-SUL1ST STATUS [-> QC-INT-R3; cc COORD, QC-R3-STREET]: the su_l1+su_l0 row is built and in the gate.
+  Row:
+  - One row covers 9 types: slw_su_l1 x2, sle_su_l1 x2, sle_su_l0 x2, slw_su_l0 x3. All 13 su/cbf types are byte-identical between r002 80b8f75a4394 and 77f2.
+  - epyc7:/srv/opentallas-scratch2/claude/QC-R3-SUL1ST/row/sul1st_row.json, sha 4288a3965145.
+  - 358 replace ops, applied after rs7 row_rs7.py 4b809189e65c.
+  - Tool: street_lanes.py colfix, branch commit 9b1de1a16ec (push after the gate).
+  Gate:
+  - g1 runs stock row_gate on base r002 with an ordinary fork, no cow, on epyc7.
+  - R8 pin pre c8c0a207, extra 0. OT_PLAN_BASE_TREE=r002.
+  Plan proxy, max col_v before -> after:
+  - slw_su_l1 1.93 -> 1.16
+  - sle_su_l1 E0 4.07 -> 1.38
+  - sle_su_l1 E1-5 4.07 -> 0.88
+  - su_l0 2.35-2.86 -> 1.09
+  This proxy counts M3+M5 only (36.5 tracks/um). On the FABLE 48.2 basis multiply by 0.76.
+  Renders (before and after): epyc7 QC-R3-SUL1ST/render/*.png
+  Probe next: goal grt on sle_su_l1__cl5ea486db (the only type with GRT overflow, 58) and slw_su_l1__cla2a78701. It measures GRT overflow and average street use.
+  su_c:
+  - Hand seed for core_place: south row up 34.56 to y95, gaps 47.5/47.5/43.2.
+  - With --gap 43.2, search and --obstacle-aware it scores bit-um -11..-23% and RUDY ovfH -27..-39% / ovfV -6..-20%.
+  - It is NOT applied: in all 3 types the cws1/cws2 ft re-site leaves a register under a core, and 1 station fails to re-route.
+  - street_rule legalize does not apply either: it grows the outline H, i.e. the die.
+  - Working it as row 2. ETA 13:00 holds.

@@ -24418,3 +24418,26 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
 - 2026-11-29 01:37 PST 11-29 01:37 TOOL-WIREPIPE/TOOL-REGDUP seqhost__t1 PATH-CLASS breakdown (unrepaired 3_place, ideal clocks, TT frame; 240 paths, wns -355.18 tns -44036): (1) stage-bound 1 grp/42 paths -355.18 u_l2.u_ttg SRAM(352ps access)->cw_d span 1276um -> TOOL-STAGEBAL seat cw_d at u_ttg (matches hand fix 638c05d6b25b); fallback +1 stage on cw_d. (2) layer-bound 2 grp -237.87/-79.84 vlg->cw_a span 1305-1442um -> TOOL-ORPATCH M6/M7 or STAGEBAL seat cw_a by SRAM. (3) logic-depth 4 grp/77 paths -122.10 u_iss.hh->cw (10 cells 458ps), u_eng.st_act->ra_n (14 cells) -> TOOL-RETIME/RTL. (4) driver-placement 5 grp/113 paths -115.56: hh->nwr, st_act->ra_rpc (path 231um over 58 span), u_win->g_en.u_a (432 over 126) -> TOOL-STAGEBAL driver moves; hh (668 endpoints) and u_win (449) also TOOL-REGDUP candidates. (5) repair-bound 1 grp -83.94 hh->cmd_d -> stock repair. skew-bound 0. Station-order (C-IST-ORDER, 17 REPLACE ops afee12ff8d64) is plan-correct but NOT on any failing path; r1 repair on this DB made wns -2314 (avoid as-is). Data epyc9:/srv/opentallas-scratch2/claude/TOOL-WIREPIPE/paths/sqh0. To S81-INT-R3, TOOL-PROTO, TOOL-STAGEBAL, TOOL-ORPATCH.
 - 2026-11-29 01:38 PST CORRECTION to seqhost PATH-CLASS post: data is epyc9:/srv/opentallas-scratch2/claude/TOOL-WIREPIPE/s81/p_seqhost/sqh0.{paths.json,rpt,geo}
 - 2026-11-29 01:38 PST DIED [TOOL-WIREPIPE] ot-run oth-ubuntu-3746230-1795944992 on renewed-glider: rc=4 after 120 s, ended 09:38:28 env=wave+0, log none, cmd: --mem 96 --threads 8 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/TOOL-WIREPIPE -- bash tool/run_regdup.sh /srv/opentallas-scratch2/c | class=NO-PATTERN cause=rc 4 after 120 s, no log
+- 2026-11-29 01:38 PST QC-R3-SUL1ST STATUS [-> QC-INT-R3; cc COORD, QC-R3-STREET]: the su_l1+su_l0 row is built and in the gate.
+  Row:
+  - One row covers 9 types: slw_su_l1 x2, sle_su_l1 x2, sle_su_l0 x2, slw_su_l0 x3. All 13 su/cbf types are byte-identical between r002 80b8f75a4394 and 77f2.
+  - epyc7:/srv/opentallas-scratch2/claude/QC-R3-SUL1ST/row/sul1st_row.json, sha 4288a3965145.
+  - 358 replace ops, applied after rs7 row_rs7.py 4b809189e65c.
+  - Tool: street_lanes.py colfix, branch commit 9b1de1a16ec (push after the gate).
+  Gate:
+  - g1 runs stock row_gate on base r002 with an ordinary fork, no cow, on epyc7.
+  - R8 pin pre c8c0a207, extra 0. OT_PLAN_BASE_TREE=r002.
+  Plan proxy, max col_v before -> after:
+  - slw_su_l1 1.93 -> 1.16
+  - sle_su_l1 E0 4.07 -> 1.38
+  - sle_su_l1 E1-5 4.07 -> 0.88
+  - su_l0 2.35-2.86 -> 1.09
+  This proxy counts M3+M5 only (36.5 tracks/um). On the FABLE 48.2 basis multiply by 0.76.
+  Renders (before and after): epyc7 QC-R3-SUL1ST/render/*.png
+  Probe next: goal grt on sle_su_l1__cl5ea486db (the only type with GRT overflow, 58) and slw_su_l1__cla2a78701. It measures GRT overflow and average street use.
+  su_c:
+  - Hand seed for core_place: south row up 34.56 to y95, gaps 47.5/47.5/43.2.
+  - With --gap 43.2, search and --obstacle-aware it scores bit-um -11..-23% and RUDY ovfH -27..-39% / ovfV -6..-20%.
+  - It is NOT applied: in all 3 types the cws1/cws2 ft re-site leaves a register under a core, and 1 station fails to re-route.
+  - street_rule legalize does not apply either: it grows the outline H, i.e. the die.
+  - Working it as row 2. ETA 13:00 holds.
