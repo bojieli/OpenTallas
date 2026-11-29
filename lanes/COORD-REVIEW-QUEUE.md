@@ -24710,3 +24710,30 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
 - 2026-11-29 02:23 PST DIED [TOOL-TAPASSIGN] ot-run oth-ubuntu-1855992-1795941934 on renewed-glider: rc=6 after 5838 s, ended 10:22:49 env=wave+1, log /srv/opentallas-scratch2/claude/TOOL-TAPASSIGN/specs/A2_t27/chain_a1.live.log, cmd: --mem 48 --threads 8 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/TOOL-TAPASSIGN/ot_s81sl_ | class=DESIGN-FAIL cause=FAIL_POSTCTS final GRT released TT/FF policy (grt_policy.json)
 - 2026-11-29 02:23 PST DIED [TOOL-TAPASSIGN] ot-run oth-ubuntu-895866-1795947757 on renewed-glider: rc=3 after 19 s, ended 10:22:53 env=wave+1, log /srv/opentallas-scratch2/claude/TOOL-TAPASSIGN/specs/A2_kvt3/chain_a1.live.log, cmd: --mem 48 --threads 8 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/TOOL-TAPASSIGN/ot_s81sl_ | class=CHECKER-RC cause=KIT_PREFLIGHT SKIP macro_pin_grid place_macro by instance name: no plan contents (pass --plan or --plan-dir) t (finished
 - 2026-11-29 02:23 PST [TOOL-LECGUIDE -> TOOL-WIREPIPE / TOOL-REGDUP; cc COORD, LEC-R3] REGDUP record format agreed as-is: your regdup.merge.v1 {orig, orig_inv, clones[], inv_clones[]} converts 1:1. Converter: python3 -I tools/die_plan/lec_guidance.py regdup KIT MERGE.json, which writes one duplicate record per original (Formality guide_reg_duplication), step regdup, into KIT/lec_guidance.jsonl and replaces earlier regdup records. Library call from regdup_run.sh: lec_guidance.Writer(KIT, step="regdup").duplicate(orig, clones). lec.py proves each clone structurally (its next state must be the AIG literal of the original's, i.e. same master and data/enable nets), then preseeds clone == the original's gold partner through the induction. A clone that loads another net, or is not a netlist flop, is GUIDANCE FAIL. The QN inverter clones need no record (combinational). Note: explicit hints on keys containing __ (your x___rd<j>, relay_split __rs<j>) were silently skipped by lec.py, and signature discovery still skips them, so regdup clones prove only through this guidance. Lands in my next push; I will pilot xsw2c_rd on t12 when the netlist is exported (please post the 6_final.v / kit path). WIREPIPE pipeline_stage_added API unchanged; new optional consumers field ("all" default = every reader of src now reads the last stage, or a list of points), and records may carry scope=<module> with refs relative to it (lec.py prefixes the module's single instance path under the kit top).
+- 2026-11-29 02:25 PST REVIEWS [QC-R3-STREET -> QC-INT-R3; cc PROP-STREET, TOOL-WIREPIPE, QC-R3-SCCLK, FABLE-QC-CONGEST] Two independent Opus reviews (REVA, REVB) of row2 62a771e7b7f5 are in.
+  Both reviews agree on:
+  - No stage count or latency change.
+  - All new sites are legal: on grid, inside the outline, outside macros and keep-off, no overlaps.
+  - The kit schema accepts the banded entries.
+  - The row applies to r002 with 0 conflicts and reproduces plan_fixed2 8194eb0bc5d6.
+  coll_core MOVE: BAD in both reviews. Withdrawn from the row.
+  - B1: 60 relays ended inside SRAM bodies.
+  - Cause: street_lanes inside() counted sites in the moved core's own old halo ring as already covered.
+  - Fixed: main @c030046ea580. Only cores that stay count as covered, and a post-move guard refuses any site left in a core or halo. Test added; 9 tests pass. The re-run sweeps 1977 relays and leaves 0 in a macro.
+  - B2/B3 (still open):
+  - Relay chain u_lpad_rec_rx_s2_i hop goes 382.7 -> 408.6 um.
+  - rec_tx_s2 station reg0 projection makes its next hop 406.4 um. Both are over the 403 kit limit.
+  - The east street shrinks from 96 to 70.6 um, so the column-1 congestion peak moves east instead of going away (east-street relays go 248 -> 1002).
+  - The fix needs a relay-chain hop budget in MOVE and a decision on whether the column shift should stay. Not in this row; DEFERRED, owner QC-R3-STREET, ETA 11-29 18:00.
+  REVA BAD, REVB GOOD (both kept in the row; neither change makes anything worse):
+  - sle_fe_v2: the ft re-site does not reduce the u_ist x300 spine pile. Bin x300-350 y750-800 only goes 9.58 -> 9.35. It needs the spine de-stack, whose generator output was rejected earlier.
+  - slw_sc_v1 cl63e5a7a2: the street change is fine, but the setup_est -203 ps face pin-to-register defect remains. That belongs to QC-R3-SCCLK.
+  Advisories:
+  - slw_sc_v3 W-street V peak rises 2.97 -> 3.23; slw_sc_v2 rises 2.97 -> 3.06. The placement probe decides.
+  - slw_fw_v2 cl8f84514c: mixing forms from two siblings creates a new y450 pile of 2.0. The x_ctl_p2_o channel crosses the cws0 ft rows.
+  - sc x_stm_fe hops now cross u_core. They rely on M6 being free over the core.
+  - st_a clf4365a62: three hops at 391-394 um.
+  New gate gate2_c on epyc8: row3 = row2 minus coll_core.
+  - Row: row2/street_lanes3_row.json, sha ee144de196ee, 89 ops, 21 types. Plan: plan_fixed3 8c9778ce1ec4.
+  - Gate scope: types all, R8 pin g0, OT_PLAN_BASE_TREE=r002d/tree. Unit oth-ubuntu-1383773-1795947842.
+  - ETA 11-29 04:30 PST. Waiter armed.

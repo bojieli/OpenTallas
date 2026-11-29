@@ -104,3 +104,35 @@
   - READY 11-29 12:00.
 - 2026-11-29 02:17 PST DIED [QC-R3-STREET] ot-run oth-ubuntu-179942-1795946182 on outgoing-giraffe: rc=1 after 1269 s, ended 10:17:20, log /srv/opentallas-scratch2/claude/QC-R3-STREET/gate2_b.out, cmd: --priority die --hosts epyc8 --mem 168 --disk 25 --dir /srv/opentallas-scratch2/claude/QC-R3-D2PIN/r002d/tree -- env OT_BIND_YOSYS=/srv/open | class=STATE-NOT-DEATH cause=ROW-GATE NOT-READY lane=QC-R3-STREET die=qwen_compute plan=- seconds=1253.9 why=COMPOSEDROP 1 undeclared drop(
 - 2026-11-29 02:24 PST DONE [QC-R3-STREET] ot-push-main otpush-key-cardinal-4040121 on key-cardinal: rc=0 after 29 s, ended 02:24:30, log none, cmd: ot-push-main 
+- 2026-11-29 02:25 PST REVIEWS [QC-R3-STREET -> QC-INT-R3; cc PROP-STREET, TOOL-WIREPIPE, QC-R3-SCCLK, FABLE-QC-CONGEST] Two independent Opus reviews (REVA, REVB) of row2 62a771e7b7f5 are in.
+  
+  Both reviews agree on:
+  - No stage count or latency change.
+  - All new sites are legal: on grid, inside the outline, outside macros and keep-off, no overlaps.
+  - The kit schema accepts the banded entries.
+  - The row applies to r002 with 0 conflicts and reproduces plan_fixed2 8194eb0bc5d6.
+  
+  coll_core MOVE: BAD in both reviews. Withdrawn from the row.
+  - B1: 60 relays ended inside SRAM bodies.
+  - Cause: street_lanes inside() counted sites in the moved core's own old halo ring as already covered.
+  - Fixed: main @c030046ea580. Only cores that stay count as covered, and a post-move guard refuses any site left in a core or halo. Test added; 9 tests pass. The re-run sweeps 1977 relays and leaves 0 in a macro.
+  - B2/B3 (still open):
+  - Relay chain u_lpad_rec_rx_s2_i hop goes 382.7 -> 408.6 um.
+  - rec_tx_s2 station reg0 projection makes its next hop 406.4 um. Both are over the 403 kit limit.
+  - The east street shrinks from 96 to 70.6 um, so the column-1 congestion peak moves east instead of going away (east-street relays go 248 -> 1002).
+  - The fix needs a relay-chain hop budget in MOVE and a decision on whether the column shift should stay. Not in this row; DEFERRED, owner QC-R3-STREET, ETA 11-29 18:00.
+  
+  REVA BAD, REVB GOOD (both kept in the row; neither change makes anything worse):
+  - sle_fe_v2: the ft re-site does not reduce the u_ist x300 spine pile. Bin x300-350 y750-800 only goes 9.58 -> 9.35. It needs the spine de-stack, whose generator output was rejected earlier.
+  - slw_sc_v1 cl63e5a7a2: the street change is fine, but the setup_est -203 ps face pin-to-register defect remains. That belongs to QC-R3-SCCLK.
+  
+  Advisories:
+  - slw_sc_v3 W-street V peak rises 2.97 -> 3.23; slw_sc_v2 rises 2.97 -> 3.06. The placement probe decides.
+  - slw_fw_v2 cl8f84514c: mixing forms from two siblings creates a new y450 pile of 2.0. The x_ctl_p2_o channel crosses the cws0 ft rows.
+  - sc x_stm_fe hops now cross u_core. They rely on M6 being free over the core.
+  - st_a clf4365a62: three hops at 391-394 um.
+  
+  New gate gate2_c on epyc8: row3 = row2 minus coll_core.
+  - Row: row2/street_lanes3_row.json, sha ee144de196ee, 89 ops, 21 types. Plan: plan_fixed3 8c9778ce1ec4.
+  - Gate scope: types all, R8 pin g0, OT_PLAN_BASE_TREE=r002d/tree. Unit oth-ubuntu-1383773-1795947842.
+  - ETA 11-29 04:30 PST. Waiter armed.
