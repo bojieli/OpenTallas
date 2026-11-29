@@ -353,3 +353,11 @@ epyc7:/srv/opentallas-scratch2/claude/ot-jobs/sle_stm_v1__clbe630b9c-route-loved
 epyc10:/srv/opentallas-scratch2/claude/ot-jobs/sle_stm_v1__clbe630b9c-route-civil-redfish-3082111-1795420466/work	CLEARED	LIFTED (11-28 20:17 PST, COORD standing ruling): LEC-R3 20:16 cba09a48d1 EQUIVALENT 112519/112519; earlier failure was a regen artifact (relay_bay stations missing). Was: P-LEC-PROOF-GAP (COORD 19:55; LEC-R3 6cb5a1d8177b): type sle_stm_v1__clbe630b9c, archived record(s) cba09a48d1 re-prove NOT EQUIVALENT / UNPROVEN under the fixed checker (not a def	2026-11-28
 epyc10:/srv/opentallas-scratch2/claude/autopilot/closed/qwen_compute/slw_hc1__cl68f9248e__cle683a076__eb1e73448b	HOLD	P-LEC-PROOF-GAP (COORD, LEC-R3 19:51): 0dc797b4d1 re-proves NOT EQUIVALENT/UNPROVEN (b_emin X-dependent) under the fixed checker on the epyc10 archive copy of slw_hc1__cl68f9248e__cle683a076 (original proof attempt_3). The epyc2 copy (AUTOPILOT d2226302d5b6, gate 74aa44fa2d29) is EQUIVALENT via 070ea464a2 and is NOT held; a95b6eada097 not held. Likely regen artifact; lift when LEC-R3 re-proves EQ	2026-11-28
 epyc10:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S4Q9N46R6V4/items/slw_hc1__cl68f9248e__cle683a076/attempt_3	HOLD	P-LEC-PROOF-GAP (COORD, LEC-R3 19:51): 0dc797b4d1 re-proves NOT EQUIVALENT/UNPROVEN (b_emin X-dependent) under the fixed checker on the epyc10 archive copy of slw_hc1__cl68f9248e__cle683a076 (original proof attempt_3). The epyc2 copy (AUTOPILOT d2226302d5b6, gate 74aa44fa2d29) is EQUIVALENT via 070ea464a2 and is NOT held; a95b6eada097 not held. Likely regen artifact; lift when LEC-R3 re-proves EQ	2026-11-28
+epyc10:/srv/opentallas-scratch2/claude/TOOL-ORPATCH/repro/R1	HOLD		2026-11-29
+epyc10:/srv/opentallas-scratch2/claude/TOOL-ORPATCH/repro/R1/hd_ctl_e	HOLD		2026-11-29
+epyc10:/srv/opentallas-scratch2/claude/TOOL-ORPATCH/repro/R2	HOLD		2026-11-29
+epyc10:/srv/opentallas-scratch2/claude/TOOL-ORPATCH/repro/R2/hd_ctl_e	HOLD		2026-11-29
+epyc10:/srv/opentallas-scratch2/claude/TOOL-ORPATCH/repro/R3	HOLD		2026-11-29
+epyc10:/srv/opentallas-scratch2/claude/TOOL-ORPATCH/repro/R3/hd_ctl_e	HOLD		2026-11-29
+epyc10:/srv/opentallas-scratch2/claude/TOOL-ORPATCH/repro/R4	HOLD		2026-11-29
+epyc10:/srv/opentallas-scratch2/claude/TOOL-ORPATCH/repro/R4/hd_ctl_e	HOLD		2026-11-29
