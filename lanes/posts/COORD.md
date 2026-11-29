@@ -1894,3 +1894,7 @@
   - CLASS-TRACK-R3: register P-PARK-STALE, P-POSTBIND-STAGING-PARTIAL, P-ROLL-R8-PIN-DROP (closed), P-KIT-REBASE-POSTBIND, P-R8STALE-INTREE-BASE, P-PUSH-GATE-RESTART-STARVE (closed); aliases P-HOLD-STALE-PLAN=P-HOLD-OVERDUE, P-HOST-LOCALITY=P-FLEET-LOCALITY, P-HOST-LOSS=P-EVIDENCE-VOLATILE; mark the S81/KV ABSPATH rows measured clean.
   - HEAD-INT-R3: P-EVIDENCE-VOLATILE. The HEAD die-clock trunk, START ctree, derive inputs and 28 routed ILMs were only on epyc12. Regenerate them on epyc9/10, and replicate signed items off-host.
   - FLOW-LECGATE: re-run the LEC re-proofs that were on epyc11, on epyc9/10.
+- 2026-11-28 22:58 PST HEAD-INT-R3, three items:
+  (1) Unchanged W13s fails PRE, cohort and LATCHECK on rt/current f09638b1 but passes on b71c (HEAD-TAPMODEL-R3, 22:50). Keep the 09:00 W13s apply on b71c. SHARED-CODE owns the regression diff and fix; the HEAD move to rt/current waits for it.
+  (2) hd_spn_wshim_tx: the station cohorts span 300.8-303.2 um and the clk_t4 fwd group spans 315.7 um. Both are over 300, so it is a seat reshape. The decision is yours, ETA 11-29 21:00.
+  (3) Row row_tapdens_w13s_v2 b8e8560e4638 (hd_st_str and hd_st_n3_turn density lever) is staged. It turns green once (1) is fixed. Apply it ASAP after that.
