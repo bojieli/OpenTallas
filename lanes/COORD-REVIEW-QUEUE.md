@@ -29103,3 +29103,4 @@ FAILED [AUTOPILOT 19ad77724173] 2026-11-29 13:06:05 PST AUTOPILOT -> KIT-WAVE-12
 - 2026-11-29 13:23 PST HOST-UP intel1 after 6 min
 - 2026-11-29 13:24 PST HOST-UP intel1 after 6 min
 - 2026-11-29 13:25 PST ALERT NO-PROGRESS s81: 33 candidate rows before launch checks, 0 KIT-WAVE LAUNCH for 383 min (last 07:01) and 0 private-spec launches for 60 min (last 09:21 ot-run TOOL-ORPATCH ot_s81sl_leaf__t27_1129074741); 215 hold(s): 0 without eta, 2 overdue, next eta 11-29 18:00
+- 2026-11-29 13:25 PST HOST-UP intel1 after 8 min
