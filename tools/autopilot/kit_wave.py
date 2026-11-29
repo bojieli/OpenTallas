@@ -15807,6 +15807,7 @@ LAUNCH_SAFE_STATS = {"real": 0, "hit": 0, "persisted_hit": 0}
 LAUNCH_SAFE_TTL_S = 3600
 LAUNCH_SAFE_MAX_ENTRIES = 5000
 LAUNCH_SAFE_FILE = "kit_wave_launch_safe_cache.json"
+LAUNCH_SAFE_MEMO_KEYS = ("_tool_skew", "_rt_tools_fields")   # per-tick memos on cfg (derived from the key's other inputs): never key inputs
 LAUNCH_SAFE_DISK = {"loaded": False, "keys": set()}       # keys that came from the file (persisted hits are counted separately)
 LAUNCH_SAFE_PROFILE_N = 3                                 # first N real calls per tick get a per-gate timing line
 LAUNCH_SAFE_PROF = {"n": 0, "active": False, "t": {}}
@@ -15909,10 +15910,11 @@ def launch_safe_key(AP, cfg, st, die, r):
     books = {n_: st.get(n_) for n_ in ("struct_stops", "dedup_released", "fail_keys", "repeat_stop", "unblocks")}
     coord = getattr(AP, "COORD", None)
     files = [_file_sig(Path(str(coord)) / rel) for rel in ("lanes/VIS-COVERAGE.tsv", "autopilot/kit_wave.json")] if coord else []
-    rest = {k: v for k, v in cfg.items() if k != "dies"}
+    rest = {k: v for k, v in cfg.items() if k != "dies" and k not in LAUNCH_SAFE_MEMO_KEYS}
     parts = [die, item, tools_content_key(), str(r.get("block_sha") or ""), _stable_json({k: v for k, v in r.items()}), _stable_json(rest),
              _stable_json((cfg.get("dies") or {}).get(die)), _stable_json(rows), _stable_json(spec_sigs), _stable_json(books), _stable_json(files), bool(getattr(AP, "DRY", False))]
-    return hashlib.sha256("\x1f".join(str(p_) for p_ in parts).encode()).hexdigest()
+    # SHARED-CODE 11-28: "<die>|<sha>" so a launch clears only its die (a launch consumes host / disk / queue: it never turns another die's refusal into a permission)
+    return f"{die}|" + hashlib.sha256("\x1f".join(str(p_) for p_ in parts).encode()).hexdigest()
 
 
 def launch_safe(AP, cfg, st, die, r, hub, delay_s=0.0):
@@ -15952,9 +15954,11 @@ def launch_safe(AP, cfg, st, die, r, hub, delay_s=0.0):
             except Exception:
                 pass
     if rec is not None:
-        LAUNCH_SAFE_CACHE.clear()
-        LAUNCH_SAFE_DISK["keys"] = set()
-        _launch_safe_save(AP, now)                      # empties the file too
+        pre = f"{die}|"
+        for k_ in [k_ for k_ in LAUNCH_SAFE_CACHE if k_.startswith(pre) or "|" not in k_]:
+            LAUNCH_SAFE_CACHE.pop(k_, None)
+            LAUNCH_SAFE_DISK["keys"].discard(k_)
+        _launch_safe_save(AP, now)                      # drops this die's (and legacy unscoped) entries from the file too
     elif key is not None:
         try:
             LAUNCH_SAFE_CACHE[key] = now
@@ -16303,7 +16307,13 @@ def rt_tools_fields(cfg, die, root=None):
     rt, full = scheduler_rt(root)
     f = {"tools_rt": rt, "tools_sha": full} if rt else {}
     if f and root is None and opt(cfg, die, "bind_rt_follow") is not False:
-        f = bind_rt_follow(cfg, die, f)
+        # SHARED-CODE 11-28 (tick 1404 s, launch_safe 166 calls x 1.8 s in tool_skew_refuse): bind_rt_follow reads the bind's tool stamp + rt
+        # manifests (~1.8 s) and is a function of (die config, scheduler rt) only; memoized for the tick on cfg like _tool_skew.  Copies out.
+        memo = cfg.setdefault("_rt_tools_fields", {}) if isinstance(cfg, dict) else {}
+        mk = (die, full, _stable_json((cfg.get("dies") or {}).get(die)))
+        if mk not in memo:
+            memo[mk] = bind_rt_follow(cfg, die, f)
+        f = dict(memo[mk])
     return f
 
 
