@@ -22702,3 +22702,5 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
 - 2026-11-28 22:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc12: the automatic cleanup timer has not completed a pass for ever (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on epyc12
 - 2026-11-28 22:00 PST PROP-C-STATION-BIT-SCRAMBLE START: census of 4 dies, first actions
 - 2026-11-28 22:00 PST PROP-RSTRELAY START: census of 4 dies, first actions (class C-RST-RELAY-REACH)
+- 2026-11-28 22:01 PST PROP-LEG405 START: census of 4 dies (C-LEG405 fix 4d3ae1e9ec4 + 3f2948ca4c1/c79625257d6), first actions: pinned-rt containment check, KV D placed census, post to KV-INT-R3 before any build; S81/HEAD/QC placed-hop confirmation incl QC SRC-NOT-AT-LEAF 5 kits
+- 2026-11-28 22:01 PST PROP-POCKET START: census of 4 dies, first actions

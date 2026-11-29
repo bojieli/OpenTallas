@@ -1,0 +1,1 @@
+- 2026-11-28 22:01 PST PROP-LEG405 START: census of 4 dies (C-LEG405 fix 4d3ae1e9ec4 + 3f2948ca4c1/c79625257d6), first actions: pinned-rt containment check, KV D placed census, post to KV-INT-R3 before any build; S81/HEAD/QC placed-hop confirmation incl QC SRC-NOT-AT-LEAF 5 kits
