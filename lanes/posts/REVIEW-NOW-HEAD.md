@@ -1,0 +1,1 @@
+- 2026-11-28 22:06 PST START review of 12 HEAD types on W12f 607dd5dd5c82 + read HEAD-EAST-R4 X1/X2 for hd_lep0N(_w); will post to HEAD-INT-R3 before changing holds
