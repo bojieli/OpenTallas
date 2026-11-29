@@ -54560,6 +54560,34 @@
      "owner": "QC-INT-R3",
      "cause": "Class C-STREET (+C-LEG405). Place-only probe on 77f2 (epyc7 private/REVIEW-NOW-QC/sle_su_l1__cl5ea486db_1128221858): channel_v 2.22, col_v 2.59, channel_h 1.23 (hard 1.0), r2r 659 um on 86 captures, relay_collapse 19, clock_on_macro 3, pin_reg_max 284 um. STRUCTURAL FIX (per class, siblings together, in source): same su_l1 street re-floor as slw_su_l1 (both W and E), plus relay ranks so no su_l1 leg exceeds 405 um.",
      "release": []
+    },
+    {
+     "id": "rnq-77f2-glue-legs",
+     "plan_sha": "77f2cc98f6622fc1b719174e674ae63be97d8ca85f64cd643250527f3cb96f6c",
+     "route": true,
+     "cancel_running": false,
+     "reason": "REVIEW-NOW-QC 11-29 BAD on 77f2 place-only probe; no route until the fix is in a bound plan",
+     "items": [
+      "glue"
+     ],
+     "owner": "QC-INT-R3",
+     "cause": "Class C-RELAY-SEAT/C-LEG405. Probe epyc7 private/REVIEW-NOW-QC/glue_1128222714: r2r 1145 um on 4724 captures over 405, relay_collapse 74, channel_v 1.19, col_v 1.19 (hard 1.0), pin_reg_max 258 um. STRUCTURAL FIX (per class, in source): seat relay ranks at <=405 um pitch for the glue chains and open the vertical street.",
+     "release": []
+    },
+    {
+     "id": "rnq-77f2-slefw-collapse",
+     "plan_sha": "77f2cc98f6622fc1b719174e674ae63be97d8ca85f64cd643250527f3cb96f6c",
+     "route": true,
+     "cancel_running": false,
+     "reason": "REVIEW-NOW-QC 11-29 BAD on 77f2 place-only probe; no route until the fix is in a bound plan",
+     "items": [
+      "sle_fw_v1__clf58b4dfb",
+      "sle_fw_v1__cl9d029624",
+      "sle_fw_v2__cl69f5e854"
+     ],
+     "owner": "QC-INT-R3",
+     "cause": "Class C-RELAY-SEAT + C-TAP-LOAD. Probe epyc7 private/REVIEW-NOW-QC/sle_fw_v1__clf58b4dfb_1128222440: r2r 584 um on 1841 captures, relay_collapse 1105, one tap with 3681 sinks (cap 1500), col_v 0.85, pin_reg_max 293 um. Same class as slw_fw (rnq-77f2-fw-collapse). STRUCTURAL FIX (per class, siblings together, in source): per-stage relay regions at <=405 um pitch along y for sle_fw and slw_fw together, rebin clock taps to the placed flops.",
+     "release": []
     }
    ],
    "planned_events": [
