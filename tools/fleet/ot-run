@@ -468,6 +468,12 @@ _ROOTS = ("/srv/opentallas-scratch2/", "/srv/opentallas-scratch/")
 _OUTFLAG = _re.compile(r"(?:^o$|out|log|dir|dest|prefix|save|tmp|work|report|result|root)", _re.I)
 _REDIR = (">", ">>", ">&", "&>", "&>>", "1>", "2>", "<<", "<<<")
 _OPS = (";", "&&", "||", "|", "(", ")", "&", "|&")
+# P-LAUNCH-SETUP VARPATH (S81-INT-R3-SEQHOST 11-29): `if ...; then v=/path/made/later; fi` made `then` the command and the assigned path an
+# input (kit_wave type_overlay overlay_receipt= -> false NOT-RUN SETUP missing input, rc 78).  Shell keywords keep the command position open and
+# NAME=value assignments are never input paths.
+_SHKW = ("then", "do", "else", "elif", "if", "while", "until", "!", "{", "}", "time", "fi", "done")
+_ASSIGN = _re.compile(r"[A-Za-z_][A-Za-z0-9_]*\+?=")
+_ASSIGNCMD = ("export", "local", "declare", "readonly", "typeset")
 _OUTCMD = ("mkdir", "tee", "touch", "rm", "rmdir", "ln", "cp", "mv", "install")
 _skip = [s.rstrip("/") for s in (a.get("skip") or []) if s]
 
@@ -495,8 +501,12 @@ def _cands(seq):
             prev = ">"
             continue
         if cmd is None:
+            if t in _SHKW or _ASSIGN.match(t):
+                continue                 # shell keyword (then/do/...) or a NAME=value prefix assignment: the command is still to come
             cmd, prev = os.path.basename(t), ""
             continue
+        if cmd in _ASSIGNCMD and _ASSIGN.match(t):
+            continue                     # export/local/declare NAME=value: a variable, not an input path
         flag, word = "", t
         if "=" in t and (t.startswith("-") or not t.startswith("/")):
             flag, _, word = t.partition("=")

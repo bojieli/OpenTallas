@@ -207,3 +207,19 @@ def test_docker_volume_spec_checks_only_the_host_side(tmp_path):
     assert any("missing input /srv/opentallas-scratch2/claude/zz-missing-r5/x" in m for m in msgs)
     assert not any(":/r:ro" in m for m in msgs)
     assert run_local(tmp_path, ["docker", "run", "--rm", "-v", str(tmp_path) + ":/r:ro", "img", "ls", "/r"], str(tmp_path)) == []
+
+
+@needs_r2
+def test_shell_assignment_path_is_not_an_input(tmp_path):
+    # kit_wave type_overlay: `if ...; then overlay_receipt=<out>; fi; tool ${overlay_receipt:+--prepared-receipt "$overlay_receipt"}`
+    miss = R2 + "/zz_pf_x/type_overlay_prepared.json"
+    here = str(tmp_path)
+    q = lambda cmd: run_local(tmp_path, cmd, here)
+    assert q(["bash", "-c", "cd /tmp && { r=; if true; then r=%s; fi; python3 -c pass ${r:+--x \"$r\"}; }" % miss]) == []
+    assert q(["bash", "-c", "R=%s python3 -c pass" % miss]) == []
+    assert q(["bash", "-c", "export R=%s; python3 -c pass" % miss]) == []
+    # a real command argument after a keyword is still checked
+    r = q(["bash", "-c", "if true; then python3 x.py --in %s; fi" % miss])
+    assert r and "missing input " + miss in r[0][1]
+    r = q(["bash", "-c", "python3 x.py cfg=%s" % miss])
+    assert r and "missing input " + miss in r[0][1]
