@@ -289,3 +289,33 @@ def test_pvr_probe_passes_here_and_catches_respell_and_rekey(tmp_path):
                                                   '"source": source_manifest or spec.get("src_sha") or "", "v": 2}'))
     r = probe("pvr_receipt", rekey, tmp_path / "w3", {"fixture": fx, "ref": str(rt)})
     assert r["status"] == "FAIL" and "EXACT" in r["detail"], r
+
+
+def test_default_flip_probe_needs_a_per_die_ab_record(tmp_path):
+    import subprocess
+    probe = Path(Q.__file__).with_name("probes") / "default_flip.py"
+
+    def tree(name, val, extra=""):
+        t = tmp_path / name
+        (t / "tools/die_plan").mkdir(parents=True)
+        (t / "tools/die_plan/cts.py").write_text(f'import os\nX = os.environ.get("OT_CTS_MULTISCENE", "{val}")\n' + extra)
+        (t / "physical/common_flow").mkdir(parents=True)
+        (t / "physical/common_flow/run.sh").write_text('echo ${OT_NEWKNOB:-1}\n' if extra else "true\n")
+        return t
+
+    def run(cand, ref):
+        p = subprocess.run([sys.executable, "-I", str(probe), "--rt", str(cand), "--args", json.dumps({"ref": str(ref)})], capture_output=True, text=True)
+        return json.loads(p.stdout.strip().splitlines()[-1])
+
+    ref = tree("ref", "0")
+    assert run(tree("same", "0", extra="Y = 1\n"), ref)["status"] == "PASS"        # a new knob / site is no flip
+    flip = tree("flip", "1")
+    r = run(flip, ref)
+    assert r["status"] == "FAIL" and "OT_CTS_MULTISCENE 0->1" in r["detail"]
+    (flip / "tools/release/ab").mkdir(parents=True)
+    (flip / "tools/release/ab/AB-MS.json").write_text(json.dumps({"id": "AB-MS", "knob": "OT_CTS_MULTISCENE", "to": "1", "evidence": {}}))
+    assert run(flip, ref)["status"] == "FAIL"                                       # no per-die evidence: not a record
+    (flip / "tools/release/ab/AB-MS.json").write_text(json.dumps({"id": "AB-MS", "knob": "OT_CTS_MULTISCENE", "to": "1",
+                                                                  "evidence": {"s81": "PILOT-TOOLPLACE routed A/B t12: B DRC0, hold +"}}))
+    r = run(flip, ref)
+    assert r["status"] == "PASS" and "AB-MS" in r["detail"]
