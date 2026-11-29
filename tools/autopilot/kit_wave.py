@@ -8613,9 +8613,21 @@ def hub_names(sp):
     return sorted({"localhost", str(sp.get("hub") or "")} - {""})
 
 
+PRIVATE_PRIORITIES = ("die", "plan")
+
+
+def priority_args(sp):
+    """PRIVATE-PRIORITY-1129 (COORD; owner: plan jobs admitted at once, every tool tested in parallel on all dies): a private spec's
+    priority (private-spec --priority die|plan) -> ot-run --priority (DIECLASS_1125: admitted at once; memory floors / disk / OOM rails stay)"""
+    p = sp.get("priority") if sp.get("private") else None
+    return ["--priority", p] if p in PRIVATE_PRIORITIES else []
+
+
 def crit_args(sp):
-    """ot-run admission flags of a NEAR-COUNT item (empty otherwise)"""
-    return ["--priority", "die", "--crit"] if sp.get("crit") else []
+    """ot-run admission flags of a NEAR-COUNT item, or of a private spec with a declared priority (empty otherwise)"""
+    if sp.get("crit"):
+        return ["--priority", "die", "--crit"]
+    return priority_args(sp)
 
 
 def heavy_args(sp, *, stage_disk_gb=None):
@@ -10728,6 +10740,8 @@ def private_spec_cmd(a):
                           work=a.work, kind=a.kind, src_sha=a.src_sha, host=a.host, bind_out=a.bind_out, src_manifest=a.src_manifest,
                           rt=None if getattr(a, "reviewed_station_prepare", None) else a.rt,
                           goal=a.goal, fork_of=fork_src)
+        if getattr(a, "priority", None):
+            sp["priority"] = a.priority
         if getattr(a, "probe_only", False):
             if sp.get("goal") not in PPV.PROBE_GOALS:
                 raise ValueError(f"--probe-only needs a goal at or below grt ({', '.join(sorted(PPV.PROBE_GOALS))}), not {sp.get('goal')}")
@@ -10866,7 +10880,7 @@ CHAIN_WAIT_SLICE_S = 1800                                # one ot-wait --kit cal
 CHAIN_NOT_RUN_RETRIES = 2                                # ot-run answered NOT RUN (never admitted) / signoff_chain deferred (rc 75): relaunch
 CHAIN_RETRY_WAIT_S = 120
 CHAIN_STAGES = GT.CHAIN_STAGES
-CHAIN_ENV_KEEP = ("OT_LANE", "OT_HUB_NAME", "OT_STATUS_DIR", "OT_WAIT_LEDGER")
+CHAIN_ENV_KEEP = ("OT_LANE", "OT_HUB_NAME", "OT_STATUS_DIR", "OT_WAIT_LEDGER", "OT_RUN_PLAN_OK")
 CHAIN_RECEIPT_PY = r'''
 import glob, json, os, sys
 K = sys.argv[1]; out = {}
@@ -10965,7 +10979,7 @@ def route_preflight_on(env=None):
 def chain_argv(sp, AP, kit, runner, goal, mem, thr, host, hub, bundle=None, avoid=(), review=None):
     """the autopilot.submit argv for this kit (ot-run on the hub; the kit host first, spill alternatives after it: chain_hosts)"""
     argv = [sp.get("ot_run") or OT_RUN, "--mem", str(mem), "--threads", str(thr), "--dir", kit, "--stage", kit,
-            "--hosts", ",".join(chain_hosts(sp, host, hub, avoid))] + list(AP.stage_disk_args())
+            "--hosts", ",".join(chain_hosts(sp, host, hub, avoid))] + list(AP.stage_disk_args()) + priority_args(sp)
     if not runner.startswith(kit.rstrip("/") + "/"):
         argv += ["--stage", runner]
     if goal in ("cts", "grt") and not review:
@@ -11874,6 +11888,8 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
     continues after AUTO-GEOM PASS through the wave stage chain (private_chain) to its goal; a wave spec stops at AUTO-GEOM (the tick enqueues it)."""
     spec_bytes = Path(spec_path).read_bytes()
     sp = json.loads(spec_bytes)
+    if priority_args(sp) == ["--priority", "plan"]:
+        os.environ["OT_RUN_PLAN_OK"] = "1"               # PRIVATE-PRIORITY-1129: ot-run's documented plan marker for a non-bind command
     _PIN_CONTROL[:] = [True] if sp.get("flow_refresh_pin") else []
     _pin_why = pin_driver_refusal(sp)
     if _pin_why:
@@ -24536,6 +24552,8 @@ def main(argv=None):
     ps_.add_argument("--resume-from", metavar="ATTEMPT_DIR", help="reuse valid synth/floorplan checkpoints from this completed attempt of the same type")
     ps_.add_argument("--restart-at", choices=PRIVATE_RESTART_STAGES, help="restart no later than this stage (default place when --resume-from is set)")
     ps_.add_argument("--kind", default="type")
+    ps_.add_argument("--priority", choices=PRIVATE_PRIORITIES, help="PRIVATE-PRIORITY-1129: ot-run --priority of every heavy stage and the chain of "
+                                                                    "this private kit (die / plan: die-class, admitted at once; memory floors stay)")
     ps_.add_argument("--probe-only", action="store_true", help="P-PRIVATE-CONT-VISUAL-REGATE: a measurement probe (goal place / geom / cts / grt): "
                                                               "no exact placement review gate, an automatic probe-only receipt instead (spec probe_only)")
     ps_.add_argument("--host", help="gen / place host of the private kit (default: the die gen host with the most headroom now; with --tree the wave pick)")
