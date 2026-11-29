@@ -24903,3 +24903,4 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   Arm B in session: S81 cl8b686b3e FF -25.58 -> +10.24 in 11 min. col_h10_r1 TT -147 -> -80. hd_tile TT -26 -> -13. coll_s TT -27 -> +4.4. KV v1 TT -34 -> -14 with FF +12, DRT 34 -> 0, now in finish.
   Fixes during the pilots: FastRoute env; repair phases gated on the gates the seed fails; Steiner parasitics source before repairs (RSZ-0074).
   14 pilots are live on epyc7/8/9/10 and intel1. Sign-off verdicts are next, then the A/B table and RESULT.
+- 2026-11-29 02:47 PST DIED [S81-INT-R3-TAPLOAD] ot-run oth-ubuntu-239226-1795949269 on loved-redfish: rc=1 after 4 s, ended 10:47:51, log none, cmd: --mem 30 --threads 2 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/S81-INT-R3-TAPLOAD -- python3 -I d3fp.py | class=SETUP cause=died after 4 s with no log: the command failed at start (rc 1)
