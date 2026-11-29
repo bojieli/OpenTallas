@@ -196,6 +196,43 @@ if operation == 'write':
 elif operation == 'read':
     path=directory/'visual_review.json'
     print(path.read_text() if path.is_file() else '{}')
+elif operation == 'carry':
+    # RESTART-CTS-1129: a GOOD review of the SOURCE request carries to this request only for the same placement bytes
+    # (die, item, place stage fingerprint, odb path + sha256); never overwrites a review; records carried_from
+    import time
+    src=json.loads(sys.argv[3]).get('source','')
+    if not re.fullmatch('[0-9a-f]{64}',src):
+        raise ValueError('invalid source request identity')
+    ident_f=('die','item','attempt','kit','stage_fingerprint','odb_sha256')
+    sd=directory.parent/src
+    try:
+        nreq=json.loads((directory/'visual_request.json').read_text())
+        sreq=json.loads((sd/'visual_request.json').read_text())
+        srev=json.loads((sd/'visual_review.json').read_text())
+    except (OSError,ValueError):
+        print('{}'); sys.exit(0)
+    imgs=srev.get('image_sha256')
+    ok=(srev.get('schema')=='placement-visual-review.v1' and srev.get('verdict')=='GOOD' and isinstance(imgs,dict) and imgs
+        and all(srev.get(k) and srev.get(k)==sreq.get(k) for k in ident_f)
+        and all(sreq.get(k) and sreq.get(k)==nreq.get(k) for k in ('die','item','stage_fingerprint','odb','odb_sha256')))
+    path=directory/'visual_review.json'
+    if not ok or path.exists():
+        print(path.read_text() if path.is_file() else '{}'); sys.exit(0)
+    doc=dict(srev)
+    doc.update({k:nreq[k] for k in ident_f})
+    doc['carried_from']={'request_id':src,'attempt':sreq.get('attempt'),'kit':sreq.get('kit'),'reviewed_at':srev.get('reviewed_at')}
+    doc['carried_at']=time.time()
+    with tempfile.NamedTemporaryFile('w',dir=directory,delete=False) as fp:
+        temp=Path(fp.name)
+        json.dump(doc,fp,indent=1)
+    try:
+        try:
+            os.link(temp,path)
+        except FileExistsError:
+            pass
+    finally:
+        temp.unlink(missing_ok=True)
+    print(path.read_text())
 else:
     raise ValueError('invalid index operation')
 """
@@ -247,6 +284,43 @@ def request(out, res, spec_sha256, checkpoint, hub="", spec_path=None):
     if doc != old:
         write(out / REQUEST, doc)
     return doc
+
+
+CARRY_MATCH = ("die", "item", "stage_fingerprint", "odb", "odb_sha256")
+
+
+def source_good(path):
+    """RESTART-CTS-1129: (request, review) of a source attempt whose exact placement review is GOOD, else (request, None)"""
+    req = load(Path(path) / REQUEST)
+    if verdict(Path(path), req) != "GOOD":
+        return req, None
+    review = central(req["review_hub"], "read", req.get("request_id")) if req.get("review_hub") else load(Path(path) / REVIEW)
+    return req, review
+
+
+def carry(out, req, source):
+    """RESTART-CTS-1129 (PILOT-TOOLPLACE: A/B arms that differ only after place share one placement): a cts restart reuses
+    the source's placement bytes, so its own request names the same die / item / place fingerprint / odb / odb sha256.
+    Then the source's GOOD review is recorded for this request (central index when the request has a review hub, else
+    out/visual_review.json), with carried_from; an existing review is never replaced.  -> this request's verdict."""
+    sreq = (source or {}).get("request") or {}
+    if not req or not sreq or any(not req.get(k) or req.get(k) != sreq.get(k) for k in CARRY_MATCH):
+        return verdict(out, req)
+    if req.get("review_hub"):
+        central(req["review_hub"], "carry", req.get("request_id"), {"source": sreq.get("request_id")})
+        return verdict(out, req)
+    if (out / REVIEW).exists():
+        return verdict(out, req)
+    src = Path(source.get("dir") or "")
+    review = load(src / REVIEW)
+    if verdict(src, sreq) != "GOOD" or not review:
+        return verdict(out, req)
+    doc = dict(review, **{k: req[k] for k in IDENTITY})
+    doc["carried_from"] = {"request_id": sreq.get("request_id"), "attempt": sreq.get("attempt"), "kit": sreq.get("kit"),
+                           "reviewed_at": review.get("reviewed_at")}
+    doc["carried_at"] = time.time()
+    write(out / REVIEW, doc)
+    return verdict(out, req)
 
 
 def verdict(out, req):

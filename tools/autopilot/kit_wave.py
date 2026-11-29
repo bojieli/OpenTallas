@@ -10781,13 +10781,15 @@ def runitem_bind_landing(sp):
     return rec
 
 
-PRIVATE_RESTART_STAGES = ("floorplan", "place")
+# RESTART-CTS-1129 (PILOT-TOOLPLACE / COORD 11-29): cts reuses an already-reviewed placed DB and carries its GOOD exact placement
+# review, so A/B arms that differ only after place share one placement (C-PLACE-NONDETERMINISM: same-spec placements vary).
+PRIVATE_RESTART_STAGES = ("floorplan", "place", "cts")
 
 
 def private_resume_request(AP, sp, attempt_dir, restart_at="place"):
     """Resolve a completed prior spec directory to the ordinary stage-resume input."""
     if (sp.get("kind") or "type") != "type" or restart_at not in PRIVATE_RESTART_STAGES:
-        raise ValueError("private checkpoint restart requires a type kit and floorplan or place")
+        raise ValueError("private checkpoint restart requires a type kit and floorplan, place or cts")
     path = Path(attempt_dir).resolve()
     try:
         old = json.loads((path / "spec.json").read_text())
@@ -10800,16 +10802,40 @@ def private_resume_request(AP, sp, attempt_dir, restart_at="place"):
             != (sp.get("die"), sp.get("item"), sp.get("kind") or "type")
             or (result.get("die"), result.get("item")) != (sp.get("die"), sp.get("item"))):
         raise ValueError(f"previous attempt at {path} is for a different die, item or kind")
-    if result.get("verdict") not in ("PASS", "FAIL"):
+    carry = None
+    if restart_at == "cts":
+        # the source may still be running or held after place: what counts is its exact placement review
+        sreq, review = PPV.source_good(path)
+        if not review:
+            raise ValueError(f"--restart-at cts needs a GOOD exact placement review of the previous attempt at {path} "
+                             f"(found {PPV.verdict(path, sreq) or 'none'}); review it, or use --restart-at place")
+        carry = {"request": sreq, "dir": str(path)}
+    elif result.get("verdict") not in ("PASS", "FAIL"):
         raise ValueError(f"previous attempt at {path} has no terminal verdict")
     if not old.get("work") or os.path.normpath(old["work"]) == os.path.normpath(sp["work"]):
         raise ValueError("previous and new attempts need distinct work directories")
     prev = dict(old, dir=str(path), kit=result.get("kit"), reason=result.get("reason") or result.get("tail"),
                 **{"class": result.get("class") or result.get("cls")})
     rf = resume_source(AP, prev)
-    rf["allow_nochange"] |= result.get("verdict") == "PASS"
+    rf["allow_nochange"] |= result.get("verdict") == "PASS" or restart_at == "cts"
     rf["latest_start"] = restart_at
+    if carry:
+        rf["review_carry"] = carry
     return rf
+
+
+def cts_restart_refusal(sp, rs, res):
+    """RESTART-CTS-1129: a cts restart must reuse the reviewed placement.  When the stage resume would start earlier (a place
+    input changed, the checkpoint lacks place, the source is unreadable) the attempt FAILs instead of placing again."""
+    rf = sp.get("resume_from") or {}
+    if rf.get("latest_start") != "cts" or rs in ("cts", "nochange"):
+        return False
+    info = res.get("resume") or {}
+    why = (f"--restart-at cts refused: the stage resume would start at {rs or 'a full build'} "
+           f"({info.get('why') or 'no reusable placement'}; changed {', '.join((info.get('changed') or [])[:6]) or '-'}); "
+           f"the placement of {rf.get('attempt') or 'the source'} is not reusable for this spec: use --restart-at place")
+    res.update(stage="resume_cts_refused", verdict="FAIL", reason=why, tail=why, errors=why, **{"class": "FLOW"})
+    return True
 
 
 def kit_rtl_predecessor(path, sp):
@@ -12434,6 +12460,14 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
             req = {}
         if req:
             res["visual_request"] = req
+            carry = (sp.get("resume_from") or {}).get("review_carry")
+            if carry and PPV.verdict(out, req) != "GOOD":         # RESTART-CTS-1129: the reused placement keeps its GOOD review
+                v = PPV.carry(out, req, carry)
+                src = (carry.get("request") or {})
+                res["visual_review_carried"] = {"verdict": v or "pending", "source_request": src.get("request_id"),
+                                                "source_attempt": src.get("attempt"), "odb_sha256": req.get("odb_sha256")}
+                print(f"KW_PRIVATE_VISUAL {'CARRIED' if v == 'GOOD' else 'NOT-CARRIED'} {req.get('request_id', '')[:12]} from "
+                      f"{str(src.get('request_id', ''))[:12]} ({src.get('attempt')}): {v or 'placement differs from the reviewed one'}", flush=True)
         else:
             print(f"KW_PRIVATE_VISUAL checkpoint identity unavailable for {kh}:{odb}", flush=True)
 
@@ -12875,7 +12909,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
                 return fail("env_provenance", "ENV-PROVENANCE " + _epw, f"{G}:{K}")
             if explicit_resume:
                 explicit_rs = resume_prepare(sp, K, prun0, run, remote, res)
-                if explicit_rs == "nochange":
+                if explicit_rs == "nochange" or cts_restart_refusal(sp, explicit_rs, res):
                     (out / "result.json").write_text(json.dumps(res, indent=1))
                     return 1
                 rs = explicit_rs
