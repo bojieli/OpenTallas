@@ -40,7 +40,11 @@ def test_run_kit_step_is_flag_gated_fail_open_and_between_cts_and_grt():
     t = gen_phys.RUN_KIT
     i = t.index("tt_setup_repair.on")
     assert t.index("$M cts SKIP_CTS_REPAIR_TIMING=") < i < t.index("hold_gate.tcl")
-    assert "OT_TT_SETUP_REPAIR FALLBACK" in t and "4_cts.odb unchanged" in t         # failure keeps the CTS result
+    assert "OT_TT_SETUP_REPAIR FALLBACK keep step" in t and "4_cts.odb unchanged" in t   # a RESTORE keep decision keeps the CTS result
+    # CTS-REPAIR-LOUD (COORD 11-29): a script / tool error stops the kit with a typed status instead
+    assert "FAIL_POSTCTS CTS_REPAIR_\\$ST" in t and "ST=TCL_ERROR" in t and "ST=CRASH" in t and "ST=NO_OUTPUT" in t
+    seg = t[t.index("CTS_REPAIR_\\$ST"):t.index("OT_TT_SETUP_REPAIR FALLBACK keep step")]
+    assert "[ -f /work/probe_through.on ] || rc=4" in seg and "/work/FAIL_POSTCTS" in seg
 
 
 def test_tcl_step_repairs_setup_only_in_the_tt_scene():
