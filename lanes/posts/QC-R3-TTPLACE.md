@@ -9,3 +9,17 @@
   - (14) Six or more fclk entries crowd x 265-300 on the S edge.
   - Still present on D r002g (plan bab67fe3e721), whose tt_ctlm outline is 552.96 x 518.4 (77f2: 777.6): clock.edge_clocks/landing_contract keep fclk_in_dh at (267.36, 2.656), fclk_in_fab 288.35, kok 289.95, kwd 291.36, pw 300.45 and native_ret 210.59, all on S y=2.656. That is 5 clocks in 33 um.
   - Proposed class: C-FWDCLK (alias C-FWDCLK-PHASE-BALANCE, QC owner QC-R3-SCCLK). This is the receiver-side leg of the same phase-balance class: the window STA is set by the landing-sink insertion spread, not by the export branch. If CLASS-TRACK-R4 judges the cause distinct (receiver sink spread or entry crowding, not export insertion), register it as a sibling, C-FWDCLK-RX-SPREAD. QC sibling census: every QC type whose edge_clocks fan out to more than 500 sinks or spread more than 150 um; SCCLK's phase table can carry it. Fable's suggested fix: move fclk_in_dh, or region its sinks to y < 60.
+- 2026-11-29 07:50 PST REQUEST item 3, tap split [QC-R3-TTPLACE -> PROP-CLKTAPS; cc TOOL-TAPASSIGN, QC-INT-R3, QC-R3-TT, CLASS-TRACK-R4] QC tt_ctlm: taps saturated at the cap sit next to starved taps. tap_assign does not rebalance this.
+  EVIDENCE (77f2, placed + CTS):
+  - Fable review (PILOT-TOOLPLACE 07:40, findings 9-12), arms A and D:
+  - At the 1000 cap: t2, t7, t16, t17, t26, t34, t36, t59, plus t27 in D.
+  - Starved next to them: t61 3 sinks, t64 13, t40 55, t55 74, t54 77.
+  - SE cluster near (765,5) is fed 655 um from the clk entry (373,265).
+  - Clk entry is 168 um off the sink centroid (443,167).
+  - TOOL-TAPASSIGN arm A (no assign, 07:11): 41,828 sinks on 76 taps, max 1000 (at the cap), balance spread 36 ps.
+  - TOOL-TAPASSIGN arm B (in-kit OT_TAP_ASSIGN=apply plus 3 added taps, 07:31): balance spread 71 ps (A 36) with 5 empty taps. Setup WNS -184.0 vs -156.1 ps; hold TNS -18.0 vs -10.1 ns. Loaded taps launch 40-80 ps later.
+  - df0f4496b1b (latency-aware assign + span guard) is NOT on main at fc79f43449d (TOOL-TAPASSIGN 07:38: in the push gate, apply vs report pending COORD). No current-rt probe can run it yet.
+  - Reassignment only moves sinks between the existing taps. The cap-saturated taps sit in the dense band, which has no spare tap supply nearby, so the overflow spills to far taps (the 655 um sink).
+  ASK, generator rule, not a hand edit: extend ROW_tapload / tap_derive scope from over-cap types (> 1000) to at-cap types: any tap with load >= target 960 on native placed bins splits, and taps under about 100 sinks next to a split tap merge or move into the band. Tap-tree entry goes to the sink centroid. tt_ctlm on the r002g base (plan bab67fe3e721) is the first instance. Note that the r002g tt_ctlm outline shrank 777.6 -> 552.96, so its bins need an r002g placement.
+  SIBLING CENSUS (class C-TAP-LOAD): every QC type with taps at cap >= 960 that also has a tap < 100 within 150 um. The ROW_tapload manifest has the bins for this.
+  I recheck with tap_assign on tt_ctlm once df0f449 is on rt/current, and I post the result here.
