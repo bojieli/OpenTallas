@@ -538,6 +538,10 @@ def derivedname_type(tn, t, S, base_raw=None, BS=None):
     #    29d2fff35c): run its reset-node pass on a copy of the type; anything it would change is STALE
     if branches:
         out += rstnode_stale(tn, t, S, base_raw, BS)
+        # C-RST-DEPENDENT-STALE (TOOL-RESET 11-29, KV q3): the origin node is a dependent table too -- the finals must end on the
+        # recorded clock.landing_origin_raw (the node the bind takes by rule; reset_refresh step 2 records it)
+        import reset_refresh as RF
+        out += RF.origin_stale(tn, t)
     # c. consumers / START keys / bands
     fs = fstart_pins(t)
     lc = ck.get("landing_contract") or {}
