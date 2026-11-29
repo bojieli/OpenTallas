@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
-"""probe default_flip (FABLE-FLOW-0447 2.13/4.3, COORD 11-29): a tool default that changes between the reference and the candidate rt must
-cite per-die A/B evidence, or the candidate is not promoted.
+"""probe default_flip (FABLE-FLOW-0447 2.13/4.3, COORD 11-29; relaxed by COORD ruling 506f8ff, owner: no A/B requirement for tool defaults): a tool
+default that changes between the reference and the candidate rt must cite that the tool's tests pass and that a smoke kit ran to CTS (or later) on one
+unclosed type without a crash.  No A/B record is required any more.
 
 A default = the fallback literal of an OT_* knob read by the flow tools: python os.environ.get / os.getenv / environ.get("OT_X", <literal>)
 (ast, never imported) and shell ${OT_X:-literal} / ${OT_X-literal}, in tools/die_plan, tools/autopilot, physical/common_flow (*.py *.sh *.tcl).
-A knob whose fallback literal(s) at the SAME file differ between the two trees is a DEFAULT-FLIP (a new or removed reading site is not).  It is covered by an A/B record in
-the CANDIDATE's tools/release/ab/*.json: {"id", "knob": "OT_X", "to": "<new default>" (optional), "evidence": {"<die>": "<A/B record:
-path or hub post, verdicts>", ...} (at least one die), "owner"}.  Uncovered flips -> FAIL DEFAULT-FLIP; a knob that only appears or
-disappears is not a flip (a new knob defaults to its own behaviour).
+A knob whose fallback literal(s) at the SAME file differ between the two trees is a DEFAULT-FLIP (a new or removed reading site is not).  It is covered by a
+record in the CANDIDATE's tools/release/flips/*.json:
+  {"id", "knob": "OT_X", "to": "<new default>" (optional), "owner",
+   "tests": "<where the tool's tests passed: ot-push-main log / pytest line / hub post>",
+   "smoke": {"die", "type": "<one unclosed type>", "stage": "cts" | "grt" | "route" | "signoff", "crash": false, "evidence": "<kit path or hub post>"}}
+(legacy tools/release/ab/*.json A/B records still cover a flip, they are just no longer required).  Uncovered flips -> FAIL DEFAULT-FLIP; a knob that
+only appears or disappears is not a flip (a new knob defaults to its own behaviour).
 
   --args {"ref": "<ref rt dir>"}
 """
@@ -94,6 +98,25 @@ def ab_records(rt):
     return recs
 
 
+SMOKE_STAGES = ("cts", "grt", "route", "signoff")
+
+
+def flip_records(rt):
+    """records of tools/release/flips/*.json that carry passing-tests evidence and a crash-free smoke kit to CTS or later on one type"""
+    recs = []
+    for f in sorted((Path(rt) / "tools/release/flips").glob("*.json")):
+        try:
+            r = json.loads(f.read_text())
+        except (OSError, ValueError):
+            continue
+        sm = r.get("smoke") if isinstance(r, dict) else None
+        if (isinstance(r, dict) and r.get("knob") and isinstance(r.get("tests"), str) and r["tests"].strip()
+                and isinstance(sm, dict) and str(sm.get("stage", "")).lower() in SMOKE_STAGES and sm.get("crash") is False
+                and all(isinstance(sm.get(k), str) and sm[k].strip() for k in ("die", "type", "evidence"))):
+            recs.append(dict(r, evidence={sm["die"]: f"{sm['type']} smoke to {sm['stage']}, no crash"}))
+    return recs
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--rt", required=True)
@@ -112,15 +135,15 @@ def main():
             o, n = flips.setdefault(fk[1], (set(), set()))
             o.update(r[fk]); n.update(c[fk])
     flips = {k: (sorted(o), sorted(n)) for k, (o, n) in flips.items()}
-    recs = ab_records(a.rt)
+    recs = flip_records(a.rt) + ab_records(a.rt)
     bad, ok = [], []
     for k, (old, new) in flips.items():
         rec = next((x for x in recs if x["knob"] == k and (not x.get("to") or str(x["to"]) in new)), None)
-        (ok if rec else bad).append(f"{k} {'|'.join(old)}->{'|'.join(new)}" + (f" (A/B {rec.get('id')}: {', '.join(sorted(rec['evidence']))})" if rec else ""))
+        (ok if rec else bad).append(f"{k} {'|'.join(old)}->{'|'.join(new)}" + (f" (record {rec.get('id')}: {', '.join(sorted(rec['evidence']))})" if rec else ""))
     if bad:
-        return emit("FAIL", "FAIL DEFAULT-FLIP without a per-die A/B record (tools/release/ab/<id>.json {knob, to, evidence{die: record}}): "
+        return emit("FAIL", "FAIL DEFAULT-FLIP without a flip record (tools/release/flips/<id>.json {knob, to, tests, smoke{die, type, stage cts|grt|route|signoff, crash false, evidence}}): "
                     + "; ".join(bad), flips=bad, covered=ok, knobs=len({k for _, k in c}))
-    return emit("PASS", (f"{len(ok)} default flip(s) cite A/B records: " + "; ".join(ok)) if ok else f"no default flips ({len({k for _, k in c})} OT_ knobs)",
+    return emit("PASS", (f"{len(ok)} default flip(s) cite a flip record: " + "; ".join(ok)) if ok else f"no default flips ({len({k for _, k in c})} OT_ knobs)",
                 covered=ok, knobs=len({k for _, k in c}))
 
 

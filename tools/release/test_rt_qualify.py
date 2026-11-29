@@ -319,3 +319,33 @@ def test_default_flip_probe_needs_a_per_die_ab_record(tmp_path):
                                                                   "evidence": {"s81": "PILOT-TOOLPLACE routed A/B t12: B DRC0, hold +"}}))
     r = run(flip, ref)
     assert r["status"] == "PASS" and "AB-MS" in r["detail"]
+
+
+def test_default_flip_probe_needs_tests_and_a_crash_free_smoke_not_an_ab_record(tmp_path):
+    """COORD ruling 506f8ff (owner): no A/B requirement for tool defaults; the tool's tests pass + a smoke kit to CTS on one unclosed type, no crash."""
+    import subprocess
+    probe = Path(Q.__file__).with_name("probes") / "default_flip.py"
+
+    def tree(name, val):
+        t = tmp_path / name
+        (t / "tools/die_plan").mkdir(parents=True)
+        (t / "tools/die_plan/cts.py").write_text(f'import os\nX = os.environ.get("OT_CTS_MULTISCENE", "{val}")\n')
+        return t
+
+    def run(cand, ref):
+        p = subprocess.run([sys.executable, "-I", str(probe), "--rt", str(cand), "--args", json.dumps({"ref": str(ref)})], capture_output=True, text=True)
+        return json.loads(p.stdout.strip().splitlines()[-1])
+
+    ref, flip = tree("ref", "0"), tree("flip", "1")
+    assert run(flip, ref)["status"] == "FAIL"                                       # nothing cited
+    (flip / "tools/release/flips").mkdir(parents=True)
+    rec = {"id": "F1", "knob": "OT_CTS_MULTISCENE", "to": "1", "owner": "TOOL-X", "tests": "ot-push-main PUSHED abc, test_cts.py 12 passed",
+           "smoke": {"die": "s81", "type": "slice_station__t12", "stage": "cts", "crash": False, "evidence": "hub post TOOL-X 07:10"}}
+    path = flip / "tools/release/flips/F1.json"
+    for bad in (dict(rec, tests=""), dict(rec, smoke=dict(rec["smoke"], crash=True)), dict(rec, smoke=dict(rec["smoke"], stage="place")),
+                dict(rec, smoke=dict(rec["smoke"], type="")), dict(rec, knob="OT_OTHER")):
+        path.write_text(json.dumps(bad))
+        assert run(flip, ref)["status"] == "FAIL", bad
+    path.write_text(json.dumps(rec))                                                # no tools/release/ab record anywhere
+    r = run(flip, ref)
+    assert r["status"] == "PASS" and "F1" in r["detail"] and not (flip / "tools/release/ab").exists()
