@@ -166,3 +166,23 @@
 - 2026-11-29 07:04 PST DIED [PILOT-TOOLPLACE] ot-run otrun-key-cardinal-2992501 on key-cardinal: rc=78 after 3 s, ended 07:04:46 env=wave+13, log /srv/opentallas-scratch2/claude/PILOT-TOOLPLACE/ot_render_qcD.log, cmd: --mem 48 --threads 2 --dir /srv/opentallas-scratch2/claude/PILOT-TOOLPLACE -- bash /srv/opentallas-scratch2/claude/PILOT-TOOLPLACE/render_ow | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/PILOT-TOOLPLACE/render_qcD
 - 2026-11-29 07:30 PST DONE [PILOT-TOOLPLACE] ot-run oth-ubuntu-3107187-1795964853 on key-cardinal: rc=0 after 1541 s, ended 07:30:51 env=wave+0, log /srv/opentallas-scratch2/claude/PILOT-TOOLPLACE/ot_render_qcA.log, cmd: --mem 48 --threads 2 --dir /srv/opentallas-scratch2/claude/PILOT-TOOLPLACE -- bash /srv/opentallas-scratch2/claude/PILOT-TOOLPLACE/render_ow
 - 2026-11-29 07:34 PST DONE [PILOT-TOOLPLACE] ot-run oth-ubuntu-3096331-1795964837 on key-cardinal: rc=0 after 1777 s, ended 07:34:48 env=wave+13, log /srv/opentallas-scratch2/claude/PILOT-TOOLPLACE/ot_render_qcD.log, cmd: --mem 48 --threads 2 --dir /srv/opentallas-scratch2/claude/PILOT-TOOLPLACE -- bash /srv/opentallas-scratch2/claude/PILOT-TOOLPLACE/render_ow
+- 2026-11-29 07:40 PST 11-29 07:4x PILOT-TOOLPLACE FABLE placement review, QC tt_ctlm A/D (independent, read-only, non-blocking). For QC plan owner + CLASS-TRACK-R4.
+  Verdict A ISSUES, D ISSUES, nothing sign-off-blocking: legal, no cells over macros, channels <= 0.335. The A/D placement differences are within run-to-run noise (HPWL -2 %, one bin >0.7 in A). D is likelier to close setup because of LVT/SLVT + upper-layer RC, not placement. Hold is no better in D (same tap imbalance, MS off).
+  All 16 findings, both arms unless noted:
+  (1) hr fanout-16 nets span ~860 um (drivers u_hr.u_203xx at (340-460,250-290) to x=17 and u_24526 at (637,491)); these are the 244/274 station-needing groups.
+  (2) West macro pins appear to face the die edge (u_24525 / g_m[0]: x=17 bbox, sink at (10,337)), forcing wrap-around routes. Inferred, LEF not checked.
+  (3) u_core.u_103402 fanout 32 spreads 909/905 um from (410,135).
+  (4) 2080/2104 nets >100 um spread; 603/578 groups >405 um.
+  (5) Fill 0.09: all logic in one band (234-774, 74-234), NW half empty.
+  (6) Lump 33,100 um2 at (476,140) in A; D splits it into 22,200 + 10,200.
+  (7) A only: bin 0.74 at (529,409) in the g_m[1]/u_24526/u_24530 pocket next to saturated tap t59.
+  (8) 9-14 um channels at (431,321), (505,369), (444,365): no repair-buffer room.
+  (9) Taps saturated at 1000 sinks: t7, t2, t16, t17, t26, t34, t36, t59 (and t27 in D).
+  (10) Starved taps next to them: t61 3, t64 13, t40 55, t55 74, t54 77.
+  (11) A sink 655 um from its driver: SE cluster ~(765,5) fed from clk entry (373,265).
+  (12) Clk entry 168 um off the sink centroid (443,167).
+  (13) fclk_in_dh[0] at (267,3) feeds 791 sinks 198 um through the dense band: forwarded-clock hold risk.
+  (14) Six or more fclk entries crowd x 265-300 on the south edge.
+  (15) Thin east-edge register column at x~770.
+  (16) auto_geom relay_collapse / r2r / partial_face / pin_reg / channel_h / col_v FAIL in both arms; channel_v also in A.
+  Fixes Fable proposes (plan): bus-wide relay stations for the hr groups near (190-230,370) and (450-470,400); flip or move u_24525 / g_m[0] east if the LEF confirms (2); move u_24526 south or region the hr logic to (200-460,250-420); split the saturated taps (add taps at (480-700,100-180)), merge t61/t64/t40, move clk entry toward (440,170); give the SE cluster its own tap; replicate u_103402 per quadrant; blockage on the (440-530,380-410) pocket and widen the 9-10 um channels to >=15 um; move fclk_in_dh or region its sinks to y<60.
