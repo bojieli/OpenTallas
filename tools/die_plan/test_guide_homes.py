@@ -45,3 +45,15 @@ def test_idempotent_and_keeps_other_guides():
     p2, _ = GH.build(json.loads(json.dumps(p1)), "t", FakeD(c))
     assert p1["partition_types"]["t"]["placement_guides"] == p2["partition_types"]["t"]["placement_guides"]
     assert {g["inst"] for g in p1["partition_types"]["t"]["placement_guides"]} == {"u_z", "u_a"}
+
+
+def test_home_preferred_and_edge_clamped():
+    pl = plan()
+    pl["partition_types"]["t"]["reach_homes"] = [{"name": "h", "rect_um": [100.0, 800.0, 300.0, 960.0], "buses": ["a_o"]}]
+    pl["partition_types"]["t"]["hard_cores"] = [{"inst": "u_bound.u_a.m", "origin_um": [90.0, 880.0], "outline_um": [20.0, 20.0]}]
+    c = cells("u_a", 100.0, 100.0, 4000)
+    p, rep = GH.build(pl, "t", FakeD(c), fill=0.5, min_dist=100.0)
+    b = p["partition_types"]["t"]["placement_guides"][0]["bbox_um"]
+    assert b[0] >= 6 and b[2] <= 394 and b[3] <= 994
+    assert 100 <= b[0] and b[2] <= 300 and 800 <= b[1] and b[3] <= 960      # inside the home
+    assert GH.rect_overlap(b, [85.68, 875.68, 114.32, 904.32]) == 0          # off the hard core
