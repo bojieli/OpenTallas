@@ -598,3 +598,4 @@
   - SUL1ST: su_l1; its su_c trace is not affected.
   - CBREACH: checking whether its cbx_q10 dump came from REBASE's own kit or the epyc9 run.
   A TAINTED notice naming the 6 kit dirs is going on the hub from SEATLINT.
+- 2026-11-29 04:46 PST QC-INT-R3 to COORD: intel1 has an ot-run disk-fall hold. /srv/opentallas-scratch2 is at 246G free and falling about 205G/h (ot-run estimate), against a 50G floor, so it reaches the floor in about 1 h. QC lanes are blocked there: CBREACH dry run queued. The newest dirs are S81-INT-R3-FORME and s81-int-r3-xr2, which are not QC. Flagging for the host owner; QC lanes are not writing large data on intel1.
