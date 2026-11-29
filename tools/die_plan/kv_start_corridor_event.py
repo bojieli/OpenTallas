@@ -498,9 +498,11 @@ def raw_type(P, tn, t, rtl_dir, margin, min_um):
     # a type that already carries landing_raw_branches binds cland_start_raw to a branch net cland_raw_<branch>_<i>: map it
     # back to the original chain relay that stage copies (stage[i].original), the node the corridor chain is built on
     mb = re.fullmatch(r"cland_raw_(\w+)_(\d+)", raw)
+    bound_copy_xy = None      # KV-TAPS 11-29: SITE of the branch copy the bind really wired as cland_start_raw (not the original relay)
     if mb:
         br = next((b for b in ck.get("landing_raw_branches") or [] if b.get("name") == mb.group(1)), None)
         if br and int(mb.group(2)) < len(br.get("stages") or []):
+            bound_copy_xy = br["stages"][int(mb.group(2))].get("xy_um")
             raw = br["stages"][int(mb.group(2))]["original"]
     by_q = _relay_table(text, rtl_dir, tn)
     if raw not in by_q:
@@ -536,6 +538,11 @@ def raw_type(P, tn, t, rtl_dir, margin, min_um):
         occupied = [x for x in bands if not (x[0] <= xy[0] <= x[2] and x[1] <= xy[1] <= x[3])]
         done = None
         rxy = by_q[raw]["xy"] if raw in by_q else None
+        # C-RAW-DIRECT-STALE-COPY (KV-TAPS 11-29, kv3_pv_v4 -628.78): while an existing branch is bound as cland_start_raw, an
+        # un-branched consumer is wired to THAT COPY (its site on the origin corridor), not to the original relay: the one-hop
+        # "direct" shortcut must measure from the copy's site, else the consumer gets a 1.4 mm wire (pv_v4 fstart_o_pvw__u_TNQN).
+        if bound_copy_xy is not None and role != "origin":
+            rxy = bound_copy_xy
         if rxy is not None and man(rxy, xy) <= max_hop_um() + 1e-6:
             # S81-OWN-COLH10 11-24: a consumer the raw relay itself reaches in one hop needs no branch (the default
             # raw pointer is in reach); a branch would need >= 1 copy and can find no legal site this close
