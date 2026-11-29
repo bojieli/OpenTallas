@@ -30,3 +30,4 @@
   - Caveats: this is the CTS DB before hold repair, solved linearly. It must be checked by the CTS-only A/B (core per_port_ps +100 and a leaf subtree delay of +80 on the g_slr slice).
   - t12 still has WIRE groups that tap or skew work cannot fix (lpad_leafdn_i0->rr.rst_n -634, xsw2->x_qd -385). Those belong to TOOL-WIREPIPE/placement.
   Next: the CTS-only A/B on private copies of both pilots (pv_v4: per-core D from solve.tsv; t12: c6 +100 and g_slr +80), measuring skew-bound groups and hold after CTS.
+- 2026-11-29 02:57 PST DONE [TOOL-CLKSKEW] ot-run oth-ubuntu-1405123-1795948630 on renewed-glider: rc=0 after 1226 s, ended 10:57:34 env=wave+0, log /srv/opentallas-scratch2/claude/TOOL-CLKSKEW/out/pv_v4.solveL.otrun.out, cmd: --mem 48 --threads 4 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/TOOL-CLKSKEW -- env CS_TAP_RE=^clk(_t[0-9]+)?$ CS_DMAX=100 CS_DMAX_
