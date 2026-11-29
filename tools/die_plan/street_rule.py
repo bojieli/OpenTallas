@@ -115,6 +115,12 @@ DEFAULTS = dict(street_min_um=43.2, pin_pitch_um=0.048, street_layers=3.0, stree
                 add_regs=0, pin_reorder=0, x_pin_factor=1.0, band_file="", sliver_rule=0,
                 face_rule=1, face_depth_um=129.6, face_passes=5, dense_per_um=3.0, transit_rule=0, sparse_tier=1,
                 pin_relay=1, pin_relay_um=4.32,
+                # C-STREET-SPARSE-UNDERSIZE (11-29): the sparse tier's low floor (tap 17.28 / outline margin 8.64) holds only
+                # for strips with <= sparse_pin_cap counted pins; above it the floor is street_min_um (43.2).  Calibration:
+                # legal sparse faces measured at 43 (cfg ROM, FRAME-FORMS-1) and 81 pins (hd_tile elemA, HEAD-97); the
+                # hd_lep0N_w u_rg2 K face (479 pins at 2.83 / um under the g_tx[1] bank, 12.97 slot) carries ~2.1k GRT
+                # overflow (FABLE-RC-HEAD 06:47).  0 = the old tier (no cap).
+                sparse_pin_cap=128,
                 # C-STREET-R2 (11-26): opt-in PG-adjusted sizing.  street_pg=1 (or plan top-level street_sizing.pg) scales the usable
                 # street fill by (1 - PG band blockage of the street layers, schema.PART_PG_BANDS); 0 = byte-identical.
                 street_pg=0, pg_track_loss=-1.0)
@@ -233,6 +239,9 @@ def sparse_need(pins, face_pins, span, floor, cfg, strip):
     nc = len(cols_in(cfg.get("_cols"), *strip))
     if nc:
         return None, nc
+    cap = cfg.get("sparse_pin_cap") or 0
+    if cap > 0 and pins > cap:
+        floor = max(floor, cfg["street_min_um"])      # C-STREET-SPARSE-UNDERSIZE: a many-pin sparse strip keeps the street floor
     return round(max(floor, up(pins / k_per_um(cfg))), 4), 0
 
 

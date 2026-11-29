@@ -1071,10 +1071,13 @@ def test_pin_registers_core_to_core_street():
     t = {"outline_um": [700.0, 300.0],
          "relay_sites": dict([("ra%d" % k, [302.0, p]) for k, (p, _) in enumerate(a["pins"]["E"])] +
                              [("rb%d" % k, [315.28, p]) for k, (p, _) in enumerate(b["pins"]["W"])])}
-    tc = SR.type_cfg(dict(CFG, face_rule=0), t, "x", [a, b])
+    tc = SR.type_cfg(dict(CFG, face_rule=0, sparse_pin_cap=0), t, "x", [a, b])
     assert len(tc["_pinregs"]) == 400
     r = SR.pair_rule(a, b, tc)
     assert r["kind"] == "ok" and r["need"] == 17.28 and r.get("sparse")
+    # C-STREET-SPARSE-UNDERSIZE: 400 counted pins exceed sparse_pin_cap (128): the street floor 43.2 (still sparse, no columns)
+    r = SR.pair_rule(a, b, SR.type_cfg(dict(CFG, face_rule=0), t, "x", [a, b]))
+    assert r["kind"] == "street" and r["need"] == 43.2 and r.get("sparse")
     r = SR.pair_rule(a, b, SR.type_cfg(dict(CFG, face_rule=0, pin_relay=0), t, "x", [a, b]))
     assert r["kind"] == "street" and r["need"] == 43.2 and r["columns_in_slot"] == 400
 
@@ -1421,3 +1424,29 @@ def test_core_models_follows_cluster_flip(monkeypatch, rel):
     pins = SR.core_models(M, {})[0]["pins"]
     exp = {"MX": {"N": [5.0], "W": [17.0]}, "MY": {"S": [35.0], "E": [3.0]}, "R180": {"N": [35.0], "E": [17.0]}}[rel]
     assert {f: [round(p, 6) for p, _ in v] for f, v in pins.items()} == exp
+
+
+
+def test_sparse_pin_cap_hd_lep0n_w():
+    """C-STREET-SPARSE-UNDERSIZE: hd_lep0N_w u_rg2 (MX) K face, 479 pins over the 169.37-um g_tx[1] bank span (2.83 / um,
+    under dense_per_um) at a 12.97 slot: the cap keeps the 43.2 street floor; at or under the cap the sparse floor stays."""
+    a = core("u_pair", 0.0, 0.0, 169.37, 100.0, {"N": face(479, 0, 169.37)})
+    b = core("u_bank", 0.0, 100.0 + 12.97, 169.37, 29.16)
+    r = SR.pair_rule(a, b, CFG)
+    assert r["kind"] == "street" and r["need"] == 43.2 and r.get("sparse")
+    assert SR.pair_rule(a, b, dict(CFG, sparse_pin_cap=0))["need"] == 17.28             # cap off: the old tier
+    small = core("u_rom", 0.0, 0.0, 169.37, 100.0, {"N": face(128, 0, 169.37)})          # at the cap: sparse floor
+    assert SR.pair_rule(small, b, CFG)["need"] == 17.28
+    big = core("u_big", 0.0, 0.0, 900.0, 100.0, {"N": face(2000, 0, 900.0)})              # pins / K above the floor
+    wide = core("u_wb", 0.0, 100.0 + 12.97, 900.0, 29.16)
+    assert SR.pair_rule(big, wide, CFG)["need"] == SR.up(2000 / 37.5)
+
+
+def test_sparse_pin_cap_outline_face():
+    cfg = SR.type_cfg(CFG, {}, "empty")
+    c = core("u_k", 300.0, 12.96, 270.0, 200.0, {"S": face(479, 0, 270)})              # 1.8 / um toward the outline
+    v = SR.outline_rule(c, 1000, 1000, cfg)
+    assert len(v) == 1 and v[0]["need"] == 43.2 and v[0]["sparse"]
+    assert SR.outline_rule(c, 1000, 1000, dict(cfg, sparse_pin_cap=0)) == []           # cap off: 12.96 >= 12.96 legal
+    c81 = core("u_eA0", 300.0, 12.96, 270.0, 200.0, {"S": face(81, 0, 270)})            # HEAD-97 elemA stays legal
+    assert SR.outline_rule(c81, 1000, 1000, cfg) == []
