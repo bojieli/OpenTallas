@@ -449,6 +449,12 @@ def form(base, detail, out, receipt=None, layers="auto", pin_stack=None):
     if rec["real_metal_exposed_um2"]:
         crc = 2
     rec["pin_rects_added"] = len(added)
+    # VIEWEOL 11-29 (TOOL-VIEWLINT, FABLE-TOOLING-R2 N1): the view is linted when it is WRITTEN; M5 own-wire stubs inside the line-end keep-out are
+    # repaired in place, a view that still has M5 EOL pins is a CHECK-FAIL (acceptance = kit_preflight col_view_eol).  OT_VIEWEOL=off disables.
+    import view_eol_lint as VL
+    rec["view_eol_lint"] = VL.enforce(out)
+    if rec["view_eol_lint"]["verdict"] == "EOL-REMAINS":
+        crc = 2
     acc = A.access_report(Path(out).read_text().split("\n"))
     rec.update(check_ok=crc == 0, obs_after=coverage(out, STALE_LAYERS), lef_bytes_before=base.stat().st_size,
                lef_bytes_after=out.stat().st_size, obs_rects_before=sum(1 for ln in open(base) if _RECT.match(ln)),

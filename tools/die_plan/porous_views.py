@@ -715,6 +715,11 @@ def build(base, detail, out, layers=None, source=None, exact=None, tech=None):
                          without_access_new=sorted(p for p, e in a1["pins"].items() if not e["ok"]), lost=lost)
     if lost:
         problems.append("%d signal pins lose access on the porous view: %s" % (len(lost), ", ".join(lost[:5])))
+    # VIEWEOL 11-29 (TOOL-VIEWLINT): lint + repair the published view at write time (M5 EOL pins = kit_preflight col_view_eol)
+    import view_eol_lint as VL
+    rep["view_eol_lint"] = VL.enforce(out)
+    if rep["view_eol_lint"]["verdict"] == "EOL-REMAINS":
+        problems.append("VIEWEOL: %d M5 signal pins keep OBS inside the line-end keep-out after repair" % rep["view_eol_lint"]["after"].get("M5", {}).get("pins", 0))
     rep["out"], rep["out_sha256"] = str(out), sha_file(out)
     rep["problems"], rep["check_ok"] = problems, not problems
     rep["coupling"] = "NOT_MODELED"
