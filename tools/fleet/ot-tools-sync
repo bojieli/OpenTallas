@@ -2202,8 +2202,8 @@ RELEASE_ACTIVE = ContextVar("release_active", default=False)     # set by follow
 QUALIFIER = Path(os.environ.get("OT_RT_QUALIFIER", Path(__file__).resolve().parents[1] / "release" / "rt_qualify.py"))
 QUALIFY_TIER = "full"
 QUALIFY_INFRA_RETRIES = int(os.environ.get("OT_RT_QUALIFY_INFRA_RETRIES", "2"))
-QUALIFY_MAX_S = int(os.environ.get("OT_RT_QUALIFY_MAX_S", "2700"))          # the whole qualification, copy included
-QUALIFY_STALE_S = int(os.environ.get("OT_RT_QUALIFY_STALE_S", "3000"))
+QUALIFY_MAX_S = int(os.environ.get("OT_RT_QUALIFY_MAX_S", "5400"))          # the whole qualification, copy included (a timeout retry may double a die check)
+QUALIFY_STALE_S = int(os.environ.get("OT_RT_QUALIFY_STALE_S", "5700"))
 RELEASE_LANES = os.environ.get("OT_RT_RELEASE_INTEGRATORS", "S81-INT-R3 HEAD-INT-R3 QC-INT-R3 KV-INT-R3").split()
 RELEASE_MODES = ("off", "shadow", "gated")
 

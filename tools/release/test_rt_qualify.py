@@ -65,6 +65,22 @@ def test_die_tightening_needs_a_note():
     assert Q.judge_check(dict(c, die="s81"), cand, ref, {"COMPOSEDROP": ["MIG-1"]}, None, notes)[0] == "TIGHTEN-COVERED"
 
 
+def test_candidate_only_timeout_is_retried_before_red(tmp_path, monkeypatch):
+    calls = []
+
+    def runner(c, rt, work, timeout, ref=""):
+        calls.append((Path(rt).name, timeout))
+        if Path(rt).name == "cand" and len([x for x in calls if x[0] == "cand"]) == 1:
+            return {"status": "TIMEOUT", "rc": 124, "detail": "slow host"}
+        return {"status": "PASS", "rc": 0, "fails": {}, "warns": {}}
+    monkeypatch.setattr(Q, "run_die", runner)
+    suite = tmp_path / "s.json"
+    suite.write_text(json.dumps({"id": "t", "checks": [{"id": "PRE:x", "kind": "die", "die": "x", "timeout_s": 10, "cmd": "true"}]}))
+    (tmp_path / "cand").mkdir(); (tmp_path / "ref").mkdir()
+    q = Q.qualify(tmp_path / "cand", tmp_path / "ref", suite, work=tmp_path / "w", self_check=False)
+    assert q["verdict"] == "GREEN" and ("cand", 20) in calls and "first_try" in q["checks"][0]
+
+
 def test_shared_failure_is_infra_when_the_reference_passed_it_before():
     c = {"id": "p", "kind": "command"}
     assert Q.judge_check(c, {"status": "FAIL"}, {"status": "FAIL"}, {}, None, ref_passed=True)[0] == "INFRA"

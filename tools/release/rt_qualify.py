@@ -476,6 +476,13 @@ def qualify(cand, ref, suite=None, tier="full", only=None, jobs=8, work=None, wa
                 res["ref"] = dict(cached["cand"], cached_from=refq.get("cand"))
         w = next((v for k, v in wv.items() if fnmatch.fnmatch(c["id"], k)), None)
         res["state"], res["note"] = judge_check(c, res["cand"], res.get("ref"), cover, w, notes, c["id"] in ref_pass)
+        if res["state"] == "RED" and res["cand"].get("status") == "TIMEOUT" and (res.get("ref") or {}).get("status") not in (None, "TIMEOUT", "INFRA"):
+            # a candidate-only timeout on a loaded build host (shadow 11-29: epyc8 load 213, HEAD PRE 166 s -> > 900 s) is run once more with
+            # twice the time before it can be RED; a real hang times out again
+            res["first_try"] = res["cand"]
+            res["cand"] = runner(c, rtc, str(wd / "cand2"), timeout * 2, ref=rtr)
+            res["state"], res["note"] = judge_check(c, res["cand"], res.get("ref"), cover, w, notes, c["id"] in ref_pass)
+            res["note"] = f"(retried after a candidate-only timeout) {res['note']}"
         res["secs"] = round(time.time() - t, 1)
         if res["state"] == "PASS":                          # FABLE review M7: a passing check leaves nothing behind; a failing one stays for diagnosis
             if c.get("host"):
