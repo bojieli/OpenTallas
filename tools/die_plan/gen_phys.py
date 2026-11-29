@@ -3548,6 +3548,9 @@ def gen_knobs():
 
     rd, st = set(), set()
     files = sorted(Path(__file__).parent.glob("*.tcl"))
+    # SHARED-GATES 11-29 (P-KNOB-NOT-EXPORTED): the kit's flow hooks in physical/common_flow (clk_leaf_repeat, cg_pushdown, ot_rst_copies, ...) read ::env(OT_X) too
+    # and were never scanned, so OT_CLK_LEAF_* / OT_RST_* / OT_CG_* ... set in the gen env were recorded and never exported.  Unset = byte-equal kit.
+    files += sorted((Path(__file__).resolve().parents[2] / "physical" / "common_flow").glob("*.tcl"))
     # Explicit relay seats run from generated Tcl inside istations.tcl.  The whole kit_istations.py source is scanned too: its
     # other templates (TCL_HEAD RANK-BAND, RANK_TCL, ...) are emitted into istations.tcl as well, and OT_IST_RANK_BAND=1 on the
     # TOOL-STAGEBAL sle_su_l1 A/B (11-29) was recorded in kit_env_provenance but never exported, so the B arm placed bit-identical.

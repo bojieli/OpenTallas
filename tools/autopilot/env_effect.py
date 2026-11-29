@@ -7,13 +7,20 @@ OT_GEN_<X> = v is checked as OT_<X> (the gen-time switch of a config knob, e.g. 
 (OT_PG_DIE_PHASE, OT_FLOW_TAG, ...) never appear in config.mk and are not checked.  A pinned / older tools tree that ignores a knob the
 current tools know is exactly the miss this catches.  Plan fields: PLAN_FIELD_KEYS maps a plan / type field to its config key.
 
-  env_effect.py check --spec SPEC.json --config config.mk       -> mismatches, rc 3 when any
+KNOB-REACH (SHARED-GATES 11-29, P-KNOB-NOT-EXPORTED; TOOL-STAGEBAL OT_IST_RANK_BAND=1 sat in the env record while the exporter scanned one Tcl template, so
+four A/B arms placed bit-identical DBs): a requested OT_* key that no generator exports at all (so mismatches() cannot see it) must still reach the flow.  It
+is REACHED when it is in config.mk (or its OT_GEN_<X> target is), or a python tool reads it from os.environ (reference file:line, found by scan), or
+tools/autopilot/knob_consumers.py declares it with a reference (gen-time-only launcher switches).  Otherwise unreached() lists it and the kit-gen check
+(kit_wave.env_effect_refusal, every kit and the DEFAULT-FLIP smoke kit) is a hard FAIL: a silent knob is a sign-off-relevant bug.
+
+  env_effect.py check --spec SPEC.json --config config.mk       -> mismatches + unreached knobs, rc 3 when any
+  env_effect.py scan [--json]                                     -> also lists, per running kit, every requested knob absent from its config.mk that nothing consumes
   env_effect.py scan [--json]                                     -> static check of the running wave + private kits (reads kits over ssh)
 """
 import argparse, glob, json, os, re, shlex, subprocess, sys, time
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(os.environ.get("OT_EE_ROOT") or Path(__file__).resolve().parents[2])      # OT_EE_ROOT: census against another tree (tests / hub)
 EXPORT_RE = re.compile(r"export (OT_[A-Z0-9_]+)\s*[:?]?=")
 ASSIGN_RE = re.compile(r"^\s*(?:export\s+)?(OT_[A-Z0-9_]+)\s*([:?+]?=)\s*(.*?)\s*$")
 TRUE, FALSE = {"1", "true", "on", "yes"}, {"", "0", "false", "off", "no"}
@@ -35,6 +42,64 @@ def known_keys(root=ROOT):
                 pass
         _KNOWN[root] = out
     return _KNOWN[root]
+
+
+PY_READ_RE = re.compile(r"""(?:environ|env|gen_env|genv|e|\))(?:\.get\(|\[)\s*["'](OT_[A-Z0-9_]+)["']|getenv\(\s*["'](OT_[A-Z0-9_]+)["']|\$\{(OT_[A-Z0-9_]+)[:}-]""")
+_PYREAD = {}
+
+
+def python_consumers(root=ROOT):
+    """-> {OT_key: 'tools/path.py:line'} of every OT_* key a python tool of `root` reads from os.environ / the gen env dict (env.get / env[...]) or a
+    shell snippet it embeds (${OT_X:-...}) -- the first reading site.  Tcl `$::env(OT_X)` reads are NOT counted: those need a config.mk export."""
+    root = str(root)
+    if root not in _PYREAD:
+        out = {}
+        for f in sorted(glob.glob(f"{root}/tools/**/*.py", recursive=True)):
+            if os.path.basename(f).startswith("test_") or "/__pycache__/" in f:
+                continue
+            try:
+                for i, ln in enumerate(open(f, errors="replace"), 1):
+                    for g in PY_READ_RE.findall(ln):
+                        for k in g:
+                            if k:
+                                out.setdefault(k, f"{os.path.relpath(f, root)}:{i}")
+            except OSError:
+                pass
+        _PYREAD[root] = out
+    return _PYREAD[root]
+
+
+def declared_consumers(root=ROOT):
+    """-> {OT_key: reference} of tools/autopilot/knob_consumers.py KNOB_CONSUMERS (read as data, never imported from a pinned tree)"""
+    try:
+        ns = {}
+        exec(compile(open(f"{root}/tools/autopilot/knob_consumers.py", errors="replace").read(), "knob_consumers.py", "exec"), ns)
+        return {k: str(v) for k, v in (ns.get("KNOB_CONSUMERS") or {}).items() if str(v).strip()}
+    except (OSError, SyntaxError, ValueError):
+        return {}
+
+
+def unreached(gen_env, cfg_text, root=ROOT, known=None, declared=None, pyread=None):
+    """-> [(requested key, value, why)] of OT_* keys that never reach the flow: not in config.mk (nor the OT_GEN_<X> target), no generator exports them
+    (those are mismatches()' business), no python tool reads them, and no KNOB_CONSUMERS declaration.  Falsy values (0 / blank / off) are not checked."""
+    known = known_keys(root) if known is None else known
+    declared = declared_consumers(root) if declared is None else declared
+    pyread = python_consumers(root) if pyread is None else pyread
+    cfg = parse_mk(cfg_text)
+    out = []
+    for k, v in sorted((gen_env or {}).items()):
+        k = str(k)
+        if not k.startswith("OT_") or str(v).strip().lower() in FALSE:
+            continue
+        t = "OT_" + k[len("OT_GEN_"):] if k.startswith("OT_GEN_") else k
+        if t in cfg or k in cfg or target(k, known) or k in pyread or t in pyread or k in declared or t in declared:
+            continue
+        out.append((k, str(v), "in no config.mk, exported by no generator, read by no python tool, declared in no knob_consumers.py"))
+    return out
+
+
+def describe_unreached(un):
+    return "; ".join(f"{k}={v!r} KNOB-NOT-REACHED ({why})" for k, v, why in un)
 
 
 def parse_mk(text):
@@ -154,27 +219,30 @@ def main(argv=None):
     s.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
     if a.cmd == "check":
-        mm = mismatches(json.loads(Path(a.spec).read_text()).get("gen_env") or {}, Path(a.config).read_text())
-        print(describe(mm) or "ENV-EFFECT OK")
-        return 3 if mm else 0
+        env = json.loads(Path(a.spec).read_text()).get("gen_env") or {}
+        mm = mismatches(env, Path(a.config).read_text())
+        un = unreached(env, Path(a.config).read_text())
+        print("; ".join(x for x in (describe(mm), describe_unreached(un)) if x) or "ENV-EFFECT OK")
+        return 3 if (mm or un) else 0
+
     bad, n, unread = [], 0, []
     for label, env, host, kit in running_kits(a.ap_dir):
-        if not any(target(k, known_keys()) for k in env):
-            continue
         txt = _ssh_cat(host, f"{kit}/config.mk")
         if txt is None:
             unread.append(label)
             continue
         n += 1
         mm = mismatches(env, txt)
-        if mm:
-            bad.append({"kit": label, "host": host, "path": kit, "missing": [list(x) for x in mm]})
+        un = unreached(env, txt)
+        if mm or un:
+            bad.append({"kit": label, "host": host, "path": kit, "missing": [list(x) for x in mm], "unreached": [list(x) for x in un]})
     if a.json:
         print(json.dumps({"checked": n, "unread": unread, "mismatch": bad}, indent=1))
     else:
         print(f"ENV-EFFECT scan: {n} running kits checked, {len(bad)} mismatch, {len(unread)} unread")
         for b in bad:
-            print(f"  MISMATCH {b['kit']} {b['host']}:{b['path']}: " + describe([tuple(x) for x in b["missing"]]))
+            print(f"  MISMATCH {b['kit']} {b['host']}:{b['path']}: " + "; ".join(x for x in (
+                describe([tuple(x) for x in b["missing"]]), describe_unreached([tuple(x) for x in b["unreached"]])) if x))
     return 3 if bad else 0
 
 

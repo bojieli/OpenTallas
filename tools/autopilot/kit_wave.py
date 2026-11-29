@@ -11764,12 +11764,16 @@ def env_effect_refusal(sp, run, remote, K):
     if sp.get("env_effect_check") is False or os.environ.get("OT_ENV_EFFECT_CHECK", "1").strip() == "0":
         return ""
     env = dict(sp.get("gen_env") or {})
-    if not any(EE.target(str(k), EE.known_keys()) for k in env) and not sp.get("plan_fields"):
+    if not any(str(k).startswith("OT_") for k in env) and not sp.get("plan_fields"):
         return ""
     rc, txt = run("env_effect", remote(f"if [ -f {shlex.quote(K)}/config.mk ]; then echo {ENV_EFFECT_MARK}; cat {shlex.quote(K)}/config.mk; fi"), idempotent=True)
     if rc or ENV_EFFECT_MARK not in str(txt or ""):
         return ""
-    return EE.describe(EE.mismatches(env, str(txt).split(ENV_EFFECT_MARK, 1)[1], plan_fields=sp.get("plan_fields")))
+    cfg_txt = str(txt).split(ENV_EFFECT_MARK, 1)[1]
+    # SHARED-GATES 11-29 (P-KNOB-NOT-EXPORTED, every kit and the DEFAULT-FLIP smoke kit): a requested OT_* knob that is in no config.mk, read by no python
+    # tool and declared in no knob_consumers.py is a silent knob = hard FAIL at gen (OT_IST_RANK_BAND=1 sat in the env record, four A/B arms placed one DB).
+    return "; ".join(x for x in (EE.describe(EE.mismatches(env, cfg_txt, plan_fields=sp.get("plan_fields"))),
+                                 EE.describe_unreached(EE.unreached(env, cfg_txt))) if x)
 
 
 def placed_geom_check(sp, odb, outline, goal=None):
