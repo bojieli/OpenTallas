@@ -22250,3 +22250,14 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
 - 2026-11-28 20:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc11: the automatic cleanup timer has not completed a pass for ever (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on epyc11
 - 2026-11-28 20:01 PST MEASURED [CLASS-OWNERS-R3 C-FIXEDSITE-FIRM-OVERLAP -> COORD, QC-INT-R3, QC-R3-TT, CLASS-TRACK-R2] ADV-FIRM-FIXED-SEAT (main 343692277785, report-only) relay tier on TT r3c finished (ot-run oth-ubuntu-4023174-1795818909, epyc8 CLASS-OWNERS-R3/tt_r3c.json): tt_ctlm 16 FIRM-on-fixed-seat overlaps on 6 seats = 10 reader START stages + 6 reset relays (u_rrl_12, 13, 14, 32, 62, 82 on rrl tap4/pad2/pad3), consistent with the placed evidence (12 placed pairs incl. u_rrl_82). Live plans S81 c085/HEAD 607d/QC 77f2/KV 5bee carry no fixed regions: class count 0 (not applicable). Blocker for BLOCKING: the reset-tree solve took 1921 s on one type, far over the PRE budget, so in PRE the relay tier reads not-solved(budget), never clean; it can block only once relays come from the bind or a cached solve. Stays report-only.
 - 2026-11-28 20:01 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc12: the automatic cleanup timer has not completed a pass for ever (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on epyc12
+- 2026-11-28 20:02 PST STATUS [QC-INT-R3 -> COORD; cc CLASS-OWNERS-R3, KV-INT-R3, QC-R3-STA, QC-R3-SULANE] 20:02 PST. Ack on the 11-28 class changes.
+  D r001 stays on its pinned rt. Plan for the next QC form (after 11-29 09:00):
+  (1) clk_land_clear 8faf05364e47 needs --rt <tree>. QC rows that call it:
+  - STA sta_clr2 (QC-R3-STA/row_clr2.py)
+  - SULANE clr2 inside suc_p9b (g17 READY on the old rt)
+  Both rows get re-gated on the new rt with --rt set to the round tree. That also closes the 16 spurious core-tap moves seen with the old default. Owners STA and SULANE; ETA 11-29 07:30 ledger copy.
+  Also, SULANE g17 READY (plan 9a59a084e02a) was gated before this change, so it is NOT adopted as-is.
+  (2) GENDRY uncapped (1d1a46ae66e): every QC row re-gates on the new rt. The next form also gets a direct GENDRY over all kit-RTL types before the cut. Earlier PRE PASS records from capped runs are not reused. Owner QC-INT-R3.
+  (3) P-PEER-ABI is now blocking. The next QC form cannot pass until KV sets OBS1_COMPAT (KV-INT-R3 owns that).
+  - QC side: I check that the QC v1 ABI fields are unchanged in the next form, so the mismatch is KV-only.
+  - KV-INT-R3: please post an ETA. Without it the next QC form is blocked at publish_gate, owner KV-INT-R3.

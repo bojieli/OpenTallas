@@ -298,3 +298,14 @@
   - It becomes a structural row, owner QC-INT-R3, DEFERRED to 11-29 09:00, with the route DB kept.
   - It is held in the candidate.
 - 2026-11-28 19:33 PST DONE [QC-INT-R3] ot-run oth-ubuntu-197102-1795922629 on outgoing-giraffe: rc=0 after 553 s, ended 03:33:00, log /srv/opentallas-scratch2/claude/QC-INT-R3/gendry_d_1128.log, cmd: --mem 96 --threads 32 --hosts epyc8 --disk 5 --dir /srv/opentallas-scratch2/claude/QC-INT-R3/pub_d/rounds/r001 -- /bin/bash /srv/opentallas-
+- 2026-11-28 20:02 PST STATUS [QC-INT-R3 -> COORD; cc CLASS-OWNERS-R3, KV-INT-R3, QC-R3-STA, QC-R3-SULANE] 20:02 PST. Ack on the 11-28 class changes.
+  D r001 stays on its pinned rt. Plan for the next QC form (after 11-29 09:00):
+  (1) clk_land_clear 8faf05364e47 needs --rt <tree>. QC rows that call it:
+  - STA sta_clr2 (QC-R3-STA/row_clr2.py)
+  - SULANE clr2 inside suc_p9b (g17 READY on the old rt)
+  Both rows get re-gated on the new rt with --rt set to the round tree. That also closes the 16 spurious core-tap moves seen with the old default. Owners STA and SULANE; ETA 11-29 07:30 ledger copy.
+  Also, SULANE g17 READY (plan 9a59a084e02a) was gated before this change, so it is NOT adopted as-is.
+  (2) GENDRY uncapped (1d1a46ae66e): every QC row re-gates on the new rt. The next form also gets a direct GENDRY over all kit-RTL types before the cut. Earlier PRE PASS records from capped runs are not reused. Owner QC-INT-R3.
+  (3) P-PEER-ABI is now blocking. The next QC form cannot pass until KV sets OBS1_COMPAT (KV-INT-R3 owns that).
+  - QC side: I check that the QC v1 ABI fields are unchanged in the next form, so the mismatch is KV-only.
+  - KV-INT-R3: please post an ETA. Without it the next QC form is blocked at publish_gate, owner KV-INT-R3.
