@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import sys
@@ -189,6 +190,9 @@ def check_release_consistency(old_wf, new_wf, old_parts, new_parts, release_delt
     return moved
 
 
+RFAN_SEAT = re.compile(r"u_cland_rfan_\w+[/.]q", re.ASCII)
+
+
 def fwd_only_delta(a, b):
     """FWDTAP-1 serdes requal: the hd_serdes type may differ ONLY by the reach_rules fix_fwd form on forwarded clock
     exports (pins[i].source_clock_port of an out clock pin fclk_out_*, and landing_contract.forwarded_clock_only_inputs
@@ -223,6 +227,14 @@ def fwd_only_delta(a, b):
         x.get("clock", {}).pop("reserved_sites_um", None)
         x.pop("place_regions", None)
         for hc in x.get("hard_cores", []): hc.pop("origin_um", None)
+        # C-RSTFAN-COPY-UNSEATED (HEAD-INT-R3 option A 11-29): a plan FIRM seat of a RING-RSTFAN-1 same-D reset copy
+        # (relay_sites key u_cland_rfan_<bus>_<k>/q) is placement only; every other relay_sites key still compares
+        rs = x.get("relay_sites")
+        if isinstance(rs, dict):
+            for k in [k for k in rs if isinstance(k, str) and RFAN_SEAT.fullmatch(k)]:
+                rs.pop(k)
+            if not rs:
+                x.pop("relay_sites")
     if a != b:
         raise ValueError("HEAD native reset type changed")
     print("FWD_ONLY_DELTA", moved)
