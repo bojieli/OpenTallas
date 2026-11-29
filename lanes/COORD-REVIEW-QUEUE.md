@@ -29100,3 +29100,4 @@ FAILED [AUTOPILOT 19ad77724173] 2026-11-29 13:06:05 PST AUTOPILOT -> KIT-WAVE-12
   NO-PROGRESS epyc9 kv3_pv_v5n planned stage 12.0 h job 12.0 h: no new meaningful log line for 11.9 h; last: F2 place_ideal worst start=u_bound.u_rrl_370/q$_DFF_P_ end=u_bound.u_bin_i_slg_W_N_rsp_d1/eq$_DFF_PN
 - 2026-11-29 13:22 PST HOST-UP intel1 after 5 min
 - 2026-11-29 13:22 PST WAIT-STATE [KIT-WAVE -> QC-INT-R3] WAIT-FORM qwen_compute/sle_hc1__cl7d360508__pv97423966: missing a changed form fingerprint for qwen_compute/sle_hc1__cl7d360508__pv97423966, or a lanes/GEOM-REVIEW.md GOOD / OK / ISSUES-ACCEPT line for the rebuilt form; reviewer lane QC-INT-R3 (fallback INT-R3); reason: WAIT-FORM: exact kit epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_1126/items/sle_hc1__cl7d360508__pv97423966/gen/sle_hc1__cl7d360508__pv97423966 visual verdict BAD; rebu
+- 2026-11-29 13:23 PST HOST-UP intel1 after 6 min
