@@ -908,13 +908,15 @@ def _move_cores(t, tn, mv, cores, dx, box, grow, old_foot, log):
             if j != k and rect_hit(box(cores[k]), box(h)) and min(box(cores[k])[2], box(h)[2]) - max(box(cores[k])[0], box(h)[0]) > 1e-6:
                 raise SystemExit(f"--move {tn}: {cores[k]['inst']} meets {h['inst']}")
     foot = [(lambda b: (b[0] - FC.KEEPOFF, b[1] - FC.KEEPOFF, b[2] + FC.KEEPOFF, b[3] + FC.KEEPOFF))(box(cores[k])) for k in mv]
-    blocks = [box(h) for h in cores]
+    # REVA/REVB B1 (11-29): only the footprints of cores that STAY count as "already covered"; a site in a moved core's own old
+    # halo / keep-off ring is swept by that core and must move with it (60 relays landed inside SRAM bodies otherwise)
+    stay_foot = [f for j, f in enumerate(old_foot) if j not in set(mv)]
 
     def inside(p):
         """newly covered: inside a moved footprint and not inside any footprint before the move (a site already in a
         halo between two cores of the column stays where the plan put it)"""
         return (any(f[0] < p[0] < f[2] and f[1] < p[1] < f[3] for f in foot)
-                and not any(f[0] < p[0] < f[2] and f[1] < p[1] < f[3] for f in old_foot))
+                and not any(f[0] < p[0] < f[2] and f[1] < p[1] < f[3] for f in stay_foot))
     bounds = (4.32 + 1, 4.32 + 1, W - 4.32 - 1, H - 4.32 - 1)
     pushed = []
     rs = t.get("relay_sites") or {}
@@ -951,6 +953,12 @@ def _move_cores(t, tn, mv, cores, dx, box, grow, old_foot, log):
     for tp in (t.get("clock") or {}).get("taps") or []:
         if inside(tp.get("xy") or (-1, -1)):
             raise SystemExit(f"--move {tn}: clock tap {tp['name']} inside the moved footprint (TOOL-RESET / tap owner)")
+    body = [box(h) for h in cores]                    # by construction: nothing the plan places may end in a core + halo
+    stuck = [n for n, p in rs.items() if any(c[0] < p[0] < c[2] and c[1] < p[1] < c[3] for c in body)]
+    stuck += [e["conn"] for e in t.get("internal_stations", []) or [] for p in e.get("regs_um") or []
+              if any(c[0] < p[0] < c[2] and c[1] < p[1] < c[3] for c in body)]
+    if stuck:
+        raise SystemExit(f"--move {tn}: {len(stuck)} relay / station sites inside a core + halo after the move: {stuck[:5]}")
     gaps = sorted({round(min((box(h, False)[0] for h in cores if box(h, False)[0] >= box(cores[k], False)[2] - 1e-6
                                 and box(h, False)[1] < box(cores[k], False)[3] and box(h, False)[3] > box(cores[k], False)[1]),
                                default=W) - box(cores[k], False)[2], 2) for k in mv})

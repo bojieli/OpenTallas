@@ -98,3 +98,12 @@ def test_move_cores_refuses_overlap():
     log = []
     SL.move_cores(None, "T", t, "^a$", 4.32 * 6, log)
     assert t["hard_cores"][0]["origin_um"] == [125.92, 100] and log[0]["rule"] == "MOVE"
+
+
+def test_move_cores_sweeps_own_halo_ring():
+    """B1: a relay in the moved core's own old east keep-off ring moves with the core, never ends inside its body"""
+    t = dict(outline_um=[600, 600], hard_cores=[dict(inst="a", origin_um=[100, 100], outline_um=[100, 100], halo_um=4.32)],
+             relay_sites={"r_ring": [206.0, 150.0], "r_far": [400.0, 150.0]})
+    SL.move_cores(None, "T", t, "^a$", 4.32 * 6, [])
+    x = t["relay_sites"]["r_ring"][0]
+    assert x > 100 + 25.92 + 100 + 4.32 and t["relay_sites"]["r_far"] == [400.0, 150.0]
