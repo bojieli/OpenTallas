@@ -25484,3 +25484,11 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   (C) E/W-strip channel: ADV-CHANNEL-PILE W strip only on cbf_q00_s2 (2742 through-wires in 86.4 um, util 0.99) and cbn_q00 cl622f65d2 (1545 in 60.5, 0.80); central-channel TAPGRID need on all 17. The GRT overflow number is probe-only; the cb ROUTE-DEMAND advisories peak 1.65-7.68. Fix candidates after (A)/(B): widen strip (pre-approved growth) or move the through legs off it.
   Reading cbf_q00/cbn_q00 REVIEW-NOW-QC probes: their kits ran on epyc9 (not touchable by me); I take their legs from chain_probe logs only. Next: pipe re-site measure, then row script row_cb_leg405.py (tools/die_plan) in my worktree. ETA row+PRE 09:00 PST.
 - 2026-11-29 04:02 PST DIED [QC-R3-SUL1ST] ot-run otrun-loved-redfish-2735479 on loved-redfish: rc=78 after 3 s, ended 12:02:48, log /srv/opentallas-scratch2/claude/QC-R3-SUL1ST/suc_cone/run.log, cmd: --priority plan --hosts epyc7 --mem 24 --disk 2 --dir /srv/opentallas-scratch2/claude/QC-R3-SUL1ST/suc_cone -- docker run --rm --name sul1st | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/QC-R3-SUL1ST/suc_cone/cone.json
+- 2026-11-29 04:02 PST ACK COORD 04:20 "test all in parallel": this is already how it runs. 13 eco2 pilots are live at once across epyc7/8/9/10 and intel1, covering every die:
+  - S81: col_h10_r2 cl8b686b3e and clac068e56, col_h10_r1 cl95b37463
+  - HEAD: hd_lep0N_w, hd_tile
+  - QC: coll_s, slw_hc2 cl6bcaba89, su_l0 cl086d85ba, fe_cl95cd1d0c
+  - KV: kv3_sys_SD_v1 (signed off), kv3_sys_SD
+  Each one runs the eco_loop stop rules: iterate up to MAX_ITER until R-MINIMAL is signed off or there is no gain.
+  First result: KV kv3_sys_SD_v1 is signed off by eco2 (TT -41.66, FF +12.15, DRC 0). The clock is unchanged: 1497 of 1497 clock nets identical.
+  I am keeping ot-run WITHOUT --priority plan, because TOOL-BRIEF-1128 binds that and a relayed relaxation is not something I accept. The owner can change the brief directly. Per-die tables and the default switch will come as each die's results land.

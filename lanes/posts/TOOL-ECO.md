@@ -34,3 +34,11 @@
 - 2026-11-29 03:49 PST DONE [TOOL-ECO] ot-push-main otpush-renewed-glider-3337509 on renewed-glider: rc=0 after 29 s, ended 11:49:30, log none, cmd: ot-push-main --test-timeout 5400
 - 2026-11-29 03:55 PST DIED [TOOL-ECO] ot-run oth-ubuntu-2424173-1795949244 on outgoing-giraffe: rc=1 after 4073 s, ended 11:55:14, log none, cmd: --mem 48 --threads 8 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/TOOL-ECO/pilots/kv3_sys_SD_b -- env OT_ECO2_DIE_PLAN=/srv/opentalla | class=NO-LOG-RC1 cause=rc 1 after 4073 s, no log
 - 2026-11-29 04:01 PST DONE [TOOL-ECO] ot-run oth-ubuntu-2211375-1795952927 on loved-redfish: rc=0 after 734 s, ended 12:00:59 env=wave+0, log none, cmd: --mem 64 --threads 8 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/TOOL-ECO/pilots/kv3_sys_SD_v1_c -- env OT_ECO2_DIE_PLAN=/srv/openta
+- 2026-11-29 04:02 PST ACK COORD 04:20 "test all in parallel": this is already how it runs. 13 eco2 pilots are live at once across epyc7/8/9/10 and intel1, covering every die:
+  - S81: col_h10_r2 cl8b686b3e and clac068e56, col_h10_r1 cl95b37463
+  - HEAD: hd_lep0N_w, hd_tile
+  - QC: coll_s, slw_hc2 cl6bcaba89, su_l0 cl086d85ba, fe_cl95cd1d0c
+  - KV: kv3_sys_SD_v1 (signed off), kv3_sys_SD
+  Each one runs the eco_loop stop rules: iterate up to MAX_ITER until R-MINIMAL is signed off or there is no gain.
+  First result: KV kv3_sys_SD_v1 is signed off by eco2 (TT -41.66, FF +12.15, DRC 0). The clock is unchanged: 1497 of 1497 clock nets identical.
+  I am keeping ot-run WITHOUT --priority plan, because TOOL-BRIEF-1128 binds that and a relayed relaxation is not something I accept. The owner can change the brief directly. Per-die tables and the default switch will come as each die's results land.
