@@ -10029,7 +10029,8 @@ from private_rt_default import event_rt, uses_tree_tools, tree_tools_refusal    
 
 
 def private_spec(cfg, die, item, hub, plan=None, tree=None, overlays=(), ab=(), why="", lane="", work=None, kind="type", src_sha=None,
-                 host=None, bind_out=None, src_manifest=None, rt=None, goal=None, probe=None, rt_root=None, fork_of=None, plan_view=None):
+                 host=None, bind_out=None, src_manifest=None, rt=None, goal=None, probe=None, rt_root=None, fork_of=None, plan_view=None,
+                 prep_dir=None, plan_bundle=True):
     """FLOW-PROC-A (FABLE-FLOW-0800 class a): the spec of a PRIVATE kit of die/item = the item's wave spec computed NOW (spec_for + rt tools,
     the same functions launch() uses: env, gen args, flow_tag), with only plan, tree and overlay replaced.  Env values and kit_rtl / gen_args paths
     under the die tree are rewritten to the private tree (those env keys are plan_derived).  ab = ["KEY=VAL" | "KEY=" (unset)] is the deliberate A/B
@@ -10121,8 +10122,20 @@ def private_spec(cfg, die, item, hub, plan=None, tree=None, overlays=(), ab=(), 
         _cp = ((ti or {}).get("update") or {}).get("_rt_carry") if not rt else None
         if _cp:                                          # CARRY-FWD-1125: except the launch-path fixes the bind's rt predates
             sp["gen_pins"] = _cp
+    pbrec = None
     if plan:
         sp["plan"] = os.path.abspath(plan)
+        # P-SNAPSHOT-SIDECAR-GAP 11-29 (SHARED-LAUNCH; PROP-GPLTD HEAD, 4 deaths at kit_rtl / bootstrap gen): a plan of record is read together with the prep dir
+        # it was made in (wave_prepare.json, source_sidecar.json, published/ wrappers, relative pins_file / sink-bin inputs).  A plan copied into a lane dir
+        # lost them.  The plan is bundled with the wave plan's prep dir (--prep-dir overrides), the receipt re-issued for this plan; a lane never
+        # hand-absolutizes a plan.  Opt out: plan_bundle=False (--no-plan-bundle).  A --tree plan belongs to its tree and is not touched.
+        if plan_bundle and not other_tree:
+            import plan_bundle as PB
+            prep = os.path.abspath(prep_dir) if prep_dir else os.path.dirname(str(wave["plan"]))
+            if os.path.isfile(sp["plan"]) and os.path.isdir(prep) and PB.needs_bundle(sp["plan"], prep):
+                pbrec = PB.bundle(sp["plan"], prep)
+                sp["plan"] = pbrec["plan_path"]
+                print(f"private-spec: plan bundled with its prep dir {prep}: {pbrec['plan_path']} (receipt re-issued, {len(pbrec['unresolved'])} unresolved relative path(s))", file=sys.stderr)
     ov = [o for o in (overlays or []) if o]
     if len(ov) > 1:
         raise ValueError("one --overlay per kit (the spec carries one positions-only type_overlay)")
@@ -10174,6 +10187,8 @@ def private_spec(cfg, die, item, hub, plan=None, tree=None, overlays=(), ab=(), 
                      "wave_gen_args": wave["gen_args"], "wave_plan": wave["plan"], "wave_src": wave["src"], "plan_derived": sorted(derived)}
     if rt_decl:
         sp["private"]["rt"] = rt_decl
+    if pbrec:
+        sp["private"]["plan_bundle"] = {k: pbrec[k] for k in ("plan_source", "plan_sha256", "prep_dir", "dest", "unresolved") if k in pbrec}
     if ti:
         sp["private"]["tree_inputs"] = ti["record"]
     if landing:
@@ -10755,7 +10770,8 @@ def private_spec_cmd(a):
         sp = private_spec(cfg, a.die, a.item, hub, plan=a.plan, tree=a.tree, overlays=a.overlay, ab=a.ab, why=a.why, lane=lane,
                           work=a.work, kind=a.kind, src_sha=a.src_sha, host=a.host, bind_out=a.bind_out, src_manifest=a.src_manifest,
                           rt=None if getattr(a, "reviewed_station_prepare", None) else a.rt,
-                          goal=a.goal, fork_of=fork_src)
+                          goal=a.goal, fork_of=fork_src, prep_dir=getattr(a, "prep_dir", None),
+                          plan_bundle=not getattr(a, "no_plan_bundle", False))
         if getattr(a, "priority", None):
             sp["priority"] = a.priority
         if getattr(a, "probe_only", False):
@@ -13517,6 +13533,14 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
         rc = 0
     if rc:
         return fail("preflight", "KIT_PREFLIGHT FAIL\n" + txt, f"{G}:{W}/{pfo}")
+    # P-PREFLIGHT-NOPLAN-RC3 11-29 (FABLE-FLOW-0447 1.17): the kit carries the plan it was generated from, so the route chain's preflight
+    # (signoff_chain.continue_kit, a job with no plan dir) runs every plan-reading check instead of SKIP 'no plan contents'.  Written after
+    # the input record above; kit_resume never counts it as an input.  A failed copy is noted, never fatal (the chain then runs as before).
+    if plan and not core:
+        rc_kp, txt_kp = run("kit_plan_copy", remote(f"cp -f --reflink=auto {q(plan)} {q(K)}/kit_plan.json.new && mv -f {q(K)}/kit_plan.json.new {q(K)}/kit_plan.json"),
+                            idempotent=True)
+        if rc_kp:
+            print(f"KW_NOTE kit_plan.json not written ({(txt_kp or '').strip()[-200:]}); the route chain preflight skips its plan-reading checks", flush=True)
     if not sp.get("dry_gen"):
         refused = route_preflight(runner, core)
         if refused is not None:
@@ -24582,6 +24606,8 @@ def main(argv=None):
     ps_ = sub.add_parser("private-spec", help="FLOW-PROC-A: a private kit spec = the item's wave spec now (env, gen args, flow_tag); only plan / tree / overlay differ")
     ps_.add_argument("die"); ps_.add_argument("item")
     ps_.add_argument("--plan", help="private plan of record (default: the wave plan)")
+    ps_.add_argument("--prep-dir", help="P-SNAPSHOT-SIDECAR-GAP: the prep dir --plan was made in (default: the wave plan's dir); the plan is bundled with its wave_prepare.json, sidecar, published/ and relative inputs")
+    ps_.add_argument("--no-plan-bundle", action="store_true", help="use --plan exactly where it is (no bundling with its prep dir)")
     ps_.add_argument("--tree", help="private source tree (default: the die src); env / kit_rtl paths under the die tree follow it")
     ps_.add_argument("--fork", metavar="SRC|src", help="FLOW-TREEFORK-R1: make the private tree with ot-tree-fork (nlink-1 real copy, .fork.json) of SRC "
                                                      "('src' = the die src of record) on the gen host, then use it as --tree")

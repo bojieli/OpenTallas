@@ -411,6 +411,9 @@ def prepare_reviewed_place(kit, runner, goal, review):
         temp.unlink(missing_ok=True)
 
 
+KIT_PLAN_FILE = "kit_plan.json"      # the plan this kit was generated from (kit_wave copies it at gen; kit_resume never counts it as an input)
+
+
 def continue_kit(kit, runner, goal, mem, threads, run=subprocess.call, preflight=None, proof_only=False, lec=None,
                  late=True, eco_loop=late_eco, plan_dir=None, refresh=flow_refresh, so_tool=stage_signoff_tool,
                  preflight_only=False, reviewed_place=None):
@@ -426,9 +429,17 @@ def continue_kit(kit, runner, goal, mem, threads, run=subprocess.call, preflight
         # KW-FIX-44 11-10 (DIE-KV-97): this run has no plan dir, so the plan-reading contract checks (macro_pin_grid
         # ...) FAIL 'no plan contents (pass --plan-dir)'; it then overwrote KIT/preflight.json, the gen-time --plan-dir
         # verdict.  Its own receipt is kept; KIT/preflight.json stays the gen-time one.
-        extra = ["--plan-dir", str(plan_dir)] if plan_dir else (
-            ["--no-emit"] if (kit / "preflight.json").is_file() and "--no-emit" in preflight.read_text(errors="replace")
-            else [])
+        # P-PREFLIGHT-NOPLAN-RC3 11-29 (SHARED-LAUNCH, FABLE-FLOW-0447 1.17): the plan-less chain run printed 'KIT_PREFLIGHT SKIP macro_channels /
+        # macro_pin_grid / ... no plan contents' and 'SKIP SEAT-ORIENT-PREFLIGHT no plan'.  The kit carries the plan it was generated from
+        # (KIT_PLAN_FILE, copied by the wave at gen); the chain hands exactly that file to the preflight (--plan), so no check is skipped.
+        tool_txt = preflight.read_text(errors="replace")
+        kit_plan = kit / KIT_PLAN_FILE
+        if plan_dir:
+            extra = ["--plan-dir", str(plan_dir)]
+        else:
+            extra = ["--no-emit"] if (kit / "preflight.json").is_file() and "--no-emit" in tool_txt else []
+            if kit_plan.is_file() and "'--plan'" in tool_txt:
+                extra += ["--plan", str(kit_plan)]
         rc = run([sys.executable, str(preflight), str(kit), "--out",
                   str(kit / ("preflight_autopilot_" + str(time.time_ns()) + ".json"))] + extra)
         if rc and minimal():

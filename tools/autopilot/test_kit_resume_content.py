@@ -101,3 +101,15 @@ def test_run_bind_stamp_is_never_an_input(tmp_path):
     assert KR.RUN_BIND_FILE not in KR.input_files(str(k))[0]
     r = KR.auto_write(str(k), "route")
     assert r and r["start"] == "grt" and r["reused_steps"][-1] == "cts"
+
+
+def test_every_flow_stamp_is_bookkeeping_never_an_input(tmp_path):
+    """2.14 (SHARED-LAUNCH 11-29): not only .rt_pin_run.json: .rt_launch_ok, rt_pin*, kit_env_provenance.json, *stamp* files, kit_plan.json"""
+    k = kit(tmp_path, "cts")
+    assert KR.auto_write(str(k), "route")["start"] == "grt"
+    for name in (".rt_launch_ok", ".rt_pin_run.json", "rt_pin_other.json", "kit_env_provenance.json", "x_stamp.json", "kit_plan.json"):
+        put(k / name, T0 + 9000, "{}\n")
+        assert KR.is_stamp(name) and name not in KR.input_files(str(k))[0]
+    assert not KR.is_stamp("config.mk") and not KR.is_stamp("sub/rt_pin_x.json")
+    r = KR.auto_write(str(k), "route")
+    assert r and r["start"] == "grt" and r["reused_steps"][-1] == "cts"

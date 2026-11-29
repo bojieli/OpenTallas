@@ -49,7 +49,16 @@ RESUME_FILE = "resume.json"
 LINK_MIN = 1 << 20                  # smaller files are copied
 TEXT_MAX = 4 << 20                  # files scanned for references
 RUN_BIND_FILE = ".rt_pin_run.json"   # RUN-BIND stamp (kit_flow_refresh.RUN_BIND): rewritten at every stage, never a kit input
-SKIP_TOP = {"run", "__pycache__", INPUTS_FILE, RESUME_FILE, ".keep", "resume_src", RUN_BIND_FILE}
+SKIP_TOP = {"run", "__pycache__", INPUTS_FILE, RESUME_FILE, ".keep", "resume_src", RUN_BIND_FILE, "kit_plan.json"}
+# P-STAGE-REFRESH-REWRITES-CONSUMED-INPUT (2.14, SHARED-LAUNCH 11-29): every top-level stamp the flow tooling rewrites at a stage is bookkeeping, never a
+# kit input (ot-tools-sync KIT_STAMP_RE: .rt_launch_ok, rt_pin*, kit_env_provenance.json, *stamp*).  RUN_BIND_FILE alone was named; the next stamp would
+# have refused every reviewed resume the same way.  Atomic-write temp names of a stamp (.<stamp>.<pid>) are covered too.
+STAMP_RE = re.compile(r"^\.?(?:rt_launch_ok|rt_pin.*|kit_env_provenance\.json|.*stamp.*)$", re.I)
+
+
+def is_stamp(rel):
+    """a top-level bookkeeping stamp: never part of the input record, the content baseline or the newer-than check"""
+    return rel in SKIP_TOP or ("/" not in str(rel) and bool(STAMP_RE.match(str(rel))))
 
 # Final outputs of each step (ORFS results dir).  A step is complete when all exist, are non-empty and are not older
 # than the previous step's outputs; it PASSED when its logs carry no error line.
@@ -234,7 +243,7 @@ def input_files(K, cutoff=None):
             d = _load(rec)
             # TOOL-MULTIVT 11-29: kits recorded before RUN_BIND_FILE joined SKIP_TOP list the stamp; every stage rewrites it, so a
             # reviewed resume was refused "inputs newer than synth ... .rt_pin_run.json" (QC glue / S81 t12 private A/B, 12:39 UTC)
-            return sorted(f for f in d["files"] if f not in SKIP_TOP), "recorded"
+            return sorted(f for f in d["files"] if not is_stamp(f)), "recorded"
         except (OSError, ValueError, KeyError):
             pass
     out = []
@@ -245,7 +254,7 @@ def input_files(K, cutoff=None):
         dirs[:] = [d for d in dirs if d != "__pycache__"]
         for f in files:
             rel = os.path.normpath(os.path.join(rel_root, f))
-            if rel in SKIP_TOP:
+            if is_stamp(rel):
                 continue
             p = os.path.join(root, f)
             if os.path.islink(p) or not os.path.isfile(p):

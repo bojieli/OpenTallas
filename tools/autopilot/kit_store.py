@@ -393,6 +393,36 @@ def _small_tree(d):
     return True
 
 
+PLAN_REL_EXT = (".json", ".txt", ".bin", ".sv", ".v", ".vh", ".tcl", ".lef", ".lib", ".f", ".csv", ".guide", ".def", ".gds", ".mk", ".sdc", ".lst", ".tsv")
+PLAN_SIDECAR_DIRS = ("published",)             # RTL wrappers kit_rtl reads beside a prepared plan (no plan json names them)
+PLAN_JSON_MAX = 256 << 20
+
+
+def plan_sidecar_subdirs(plan, pd):
+    """P-SNAPSHOT-SIDECAR-GAP 11-29: the subdirectories of the plan's dir its own text names by relative path (pins_file core_pins/x.json, sink
+    bins assets/..., wrappers published/...) plus published/ when it exists.  The flat rule (a plan dir too big to move whole) took only r8/,
+    so a plan in a lane dir lost them.  (stand-alone: this file runs from stdin on a gen host, it imports no sibling)"""
+    out = {x for x in PLAN_SIDECAR_DIRS if os.path.isdir(os.path.join(pd, x))}
+    try:
+        if os.path.getsize(plan) <= PLAN_JSON_MAX:
+            doc = json.load(open(plan))
+            stack = [doc]
+            while stack:
+                x = stack.pop()
+                if isinstance(x, dict):
+                    stack.extend(x.values())
+                elif isinstance(x, list):
+                    stack.extend(x)
+                elif isinstance(x, str) and "/" in x and not x.startswith(("/", "~", "$")) and x.lower().endswith(PLAN_REL_EXT) \
+                        and ".." not in x.split("/") and not re.search(r"[\s*?{}\[\]]", x):
+                    top = x.split("/")[0]
+                    if os.path.isdir(os.path.join(pd, top)):
+                        out.add(top)
+    except (OSError, ValueError):
+        pass
+    return sorted(out)
+
+
 def lane_depth_ok(p):
     return len([x for x in p.split("/") if x]) >= MIN_LANE_DEPTH
 
@@ -533,7 +563,8 @@ def snapshot(spec, kit_inputs, store_root=None, depth=2, log=print, dry=False, m
                                   "deep": False}, lvl))
             else:
                 queue.insert(0, ({"role": (inp.get("role") or "") + "_dir", "path": pd, "kind": "dir", "required": False,
-                                  "deep": False, "flat": True, "subdirs": list(inp.get("siblings") or [])}, lvl))
+                                  "deep": False, "flat": True,
+                                  "subdirs": sorted(set(inp.get("siblings") or []) | set(plan_sidecar_subdirs(p, pd) if inp.get("tree") else []))}, lvl))
         roles.setdefault(inp.get("role") or "deep", []).append(p)
         if inp.get("deep", True) and lvl < depth:
             scan = [local + ("/" + r if r else "") for r in got if (r or local).endswith(SCAN_SUFFIX)] \

@@ -148,6 +148,34 @@ class ChainTest(unittest.TestCase):
         self.assertEqual(continue_kit(k, "runner.sh", "grt", 48, 8, run3, preflight=old), 0)
         self.assertNotIn("--no-emit", calls3[0])
 
+    def test_chain_preflight_gets_the_kit_plan_so_no_plan_check_is_skipped(self):
+        # P-PREFLIGHT-NOPLAN-RC3 11-29 (FABLE-FLOW-0447 1.17): 7 chain deaths printed 'KIT_PREFLIGHT SKIP macro_pin_grid ... no plan contents'
+        k, b = self.vehicle()
+        source = k / "shared/kit_preflight.py"
+        source.parent.mkdir()
+        source.write_text("ap.add_argument('--no-emit')\nap.add_argument('--plan-dir')\nap.add_argument('--plan')\n")
+        (k / "preflight.json").write_text("{}")
+        (k / "kit_plan.json").write_text("{}")
+        run, calls = self.runner(k, b)
+        self.assertEqual(continue_kit(k, "runner.sh", "route", 48, 8, run, preflight=source), 0)
+        self.assertEqual(calls[0][calls[0].index("--plan") + 1], str(k / "kit_plan.json"))
+        self.assertNotIn("--plan-dir", calls[0])
+        # an explicit plan dir wins; a preflight that has no --plan flag is called as before; a kit without the copy gets none
+        k2, b2 = self.vehicle()
+        (k2 / "kit_plan.json").write_text("{}")
+        run2, calls2 = self.runner(k2, b2)
+        self.assertEqual(continue_kit(k2, "runner.sh", "route", 48, 8, run2, preflight=source, plan_dir="/p/plandir"), 0)
+        self.assertNotIn("--plan", calls2[0])
+        old = k / "shared/old_preflight.py"
+        old.write_text("ap.add_argument('--out')\n")
+        run3, calls3 = self.runner(*self.vehicle())
+        self.assertEqual(continue_kit(k, "runner.sh", "grt", 48, 8, run3, preflight=old), 0)
+        self.assertNotIn("--plan", calls3[0])
+        k4, b4 = self.vehicle()
+        run4, calls4 = self.runner(k4, b4)
+        self.assertEqual(continue_kit(k4, "runner.sh", "route", 48, 8, run4, preflight=source), 0)
+        self.assertNotIn("--plan", calls4[0])
+
     def test_missing_explicit_shared_preflight_stops_before_runner(self):
         k, _ = self.vehicle()
         self.assertEqual(continue_kit(k, "runner.sh", "route", 48, 8,
