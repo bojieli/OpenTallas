@@ -243,6 +243,8 @@ AUTO_BIND_GRACE_S = int(os.environ.get("OT_AUTO_BIND_GRACE_S", "3600"))
 def die_rt(cfg, die):
     """-> the rt snapshot name of the die's tools pin (dies.<die>.tools_sha) when it is on this host, else None (rt/current)"""
     sha = str((cfg.get("dies", {}).get(die) or {}).get("tools_sha") or "")[:12]
+    if not re.fullmatch(r"[0-9a-f]{12}", sha):         # SHARED-CODE 11-28: "current" (or no pin) = rt/current
+        return None
     return sha if sha and (RT_ROOT / sha / "tools" / "die_plan" / "bind.py").is_file() else None
 
 

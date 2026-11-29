@@ -41,6 +41,7 @@ import apply_reviewed_tree_marker as A  # noqa: E402
 import flow_guard as FG  # noqa: E402
 import hold_records as HR  # noqa: E402
 import publish_bind_receipt as PBR  # noqa: E402
+import rt_current as RC  # noqa: E402
 sys.path.insert(0, str(HERE.parent / "fleet"))
 import ot_event_env as EE  # noqa: E402
 
@@ -371,8 +372,9 @@ def write_published_event_env(coord, applied, cfg):
     if dest.exists():
         return None
     pin = str(cfg.get("gen_tools_pin") or cfg.get("tools_sha") or "")
-    if not re.fullmatch(r"[0-9a-f]{12}([0-9a-f]{28})?", pin):
-        raise EE.EventEnvError(f"{event}: a versioned tools pin is required")
+    follow = RC.is_follow(pin)                    # SHARED-CODE 11-28: "current" = no OT_EVENT_RT; every unit pins rt/current at its own launch
+    if not follow and not re.fullmatch(r"[0-9a-f]{12}([0-9a-f]{28})?", pin):
+        raise EE.EventEnvError(f"{event}: a tools pin (rt sha or 'current') is required")
     args = [source]
     kit = cfg.get("kit_rtl") or {}
     bind = kit.get("bind_out") or cfg.get("bind_out")
@@ -380,8 +382,9 @@ def write_published_event_env(coord, applied, cfg):
         args.append(bind)
     values = {key: value for key, value in bind_env_of(cfg).items()
               if key not in EE.META and key != "OT_TOOLSTALE_RT"}
-    values.update(OT_EVENT=event, OT_EVENT_RT=pin[:12], OT_EVENT_INPUTS=",".join(dict.fromkeys(args)),
-                  OT_RUN_PREFLIGHT="fail")
+    values.update(OT_EVENT=event, OT_EVENT_INPUTS=",".join(dict.fromkeys(args)), OT_RUN_PREFLIGHT="fail")
+    if not follow:
+        values["OT_EVENT_RT"] = pin[:12]
     data = ("# Generated from the adopted wave configuration. The die owner may edit this file.\n"
             + "".join(f"{key}={value}\n" for key, value in sorted(values.items())))
     if EE.parse(data, where=str(dest)) != values:
@@ -420,6 +423,7 @@ def postbind_spec(obj, stamp, host="", live=None):
     pin = ""
     if cfg.get("tools_from_rt") is not False:
         pin = str(cfg.get("gen_tools_pin") or marker.get("tools_sha") or cfg.get("tools_sha") or "")
+        pin = str(RC.resolve(pin, cfg.get("tools_rt_root")) or "")     # SHARED-CODE 11-28: "current" -> rt/current now (the bind keeps that snapshot)
         if pin and not re.fullmatch(r"[0-9a-f]{12}([0-9a-f]{28})?", pin):
             raise ValueError(f"post-bind: invalid tools pin {pin!r}")
     spec = {"host": host or hosts[0], "tree": tree, "copy": f"{tree}_postbind_{stamp}", "plan": _rel(args["plan"], tree),

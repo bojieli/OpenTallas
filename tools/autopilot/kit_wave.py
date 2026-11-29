@@ -82,6 +82,7 @@ import plan_block_identity as BI
 import kit_resume as KR
 import kit_rtl_handoff as KRR
 import tool_skew as TS
+import rt_current as RC   # SHARED-CODE 11-28: tools_sha 'current' = rt/current
 import wave_jobs as WJ
 import host_health as HH   # P-TICK-HANG-DEAD-HOST: one ssh gate
 import kit_wave_roam as ROAM
@@ -16040,7 +16041,7 @@ def tool_skew_measure(AP, cfg, st, die):
         return cache[die]
     main_root = Path(d.get("tool_skew_main") or Path(__file__).resolve().parents[2])
     try:
-        pin = d.get("tools_sha")
+        pin = RC.resolve(d.get("tools_sha")) or None   # SHARED-CODE 11-28: "current" = rt/current
         main_m = None if pin else cache.setdefault("_main", {}).setdefault(str(main_root), TS.manifest(main_root))
         res = cache.pop("_pre_" + die, None) or TS.check_die(
             die, d["src"], main_root, TS.load_allow(main_root / TS.ALLOW_REL),
@@ -16486,16 +16487,25 @@ def tools_lag_rows(AP, cfg, ttl=1800):
     return rows
 
 
+def skew_moot(cfg, die):
+    """SHARED-CODE 11-28 (OWNER: one shared code base, no routine whole-tree hashing): a die whose kits compose their tools from the scheduler's
+    rt snapshot (tools_from_rt not false) never runs its tree's tools, so the per-tick tree-vs-main skew hash (~20k files per die, ~27 s per tick
+    for 5 dies) is moot: tool_skew_refuse already never refuses it.  Opt back in with dies.<die>.tool_skew_measure true."""
+    if opt(cfg, die, "tool_skew_measure") is True:
+        return False
+    return opt(cfg, die, "tools_from_rt") is not False and bool(scheduler_rt()[0])
+
+
 def _measure_quiet(AP, cfg, st, die):
     """worker thread: the measurement only (no log line, no post), parked in cfg['_tool_skew']['_pre_<die>'] for tool_skew_measure"""
     d = (cfg.get("dies") or {}).get(die) or {}
     mode = opt(cfg, die, "tool_skew")
     cache = cfg.setdefault("_tool_skew", {})
-    if mode is False or not d.get("src") or die in cache:
+    if mode is False or not d.get("src") or die in cache or skew_moot(cfg, die):
         return
     main_root = Path(d.get("tool_skew_main") or Path(__file__).resolve().parents[2])
     try:
-        pin = d.get("tools_sha")
+        pin = RC.resolve(d.get("tools_sha")) or None   # SHARED-CODE 11-28: "current" = rt/current
         main_m = None if pin else cache.setdefault("_main", {}).setdefault(str(main_root), TS.manifest(main_root))
         cache["_pre_" + die] = TS.check_die(die, d["src"], main_root, TS.load_allow(main_root / TS.ALLOW_REL),
                                             host=d.get("gen_host"), main_m=main_m, tools_sha=pin,
@@ -16517,6 +16527,11 @@ def tool_skew_measure_all(AP, cfg, st, ap_dir):
         with ThreadPoolExecutor(max_workers=min(8, len(dies))) as ex:
             list(ex.map(lambda x: _measure_quiet(AP, cfg, st, x[0]), dies))
     for die, d in dies:
+        if skew_moot(cfg, die):
+            rows[die] = dict(mode=str(opt(cfg, die, "tool_skew")), tree=d.get("src"), measured=False, n_differ=0, n_closure=0,
+                             pin=str(RC.resolve(d.get("tools_sha")) or "")[:12] or None, modules=[],
+                             why="kits run rt tools (tools_from_rt): tree skew not hashed (SHARED-CODE 11-28)")
+            continue
         res = tool_skew_measure(AP, cfg, st, die)
         if res is None:
             continue

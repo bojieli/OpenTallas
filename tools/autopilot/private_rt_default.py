@@ -13,9 +13,13 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import rt_current as RC  # noqa: E402
+
 
 def event_rt(cfg, die):
     v = str((((cfg or {}).get("dies") or {}).get(die) or {}).get("tools_sha") or "").strip().lower()
+    v = str(RC.resolve(v) or "").lower()                 # SHARED-CODE 11-28: tools_sha "current" = rt/current, resolved now
     return v if re.fullmatch(r"[0-9a-f]{12,40}", v) else ""
 
 

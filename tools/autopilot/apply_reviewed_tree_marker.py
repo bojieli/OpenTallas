@@ -198,6 +198,8 @@ def check_tools_pin(mc, rt_root=RT_ROOT):
     pin = (mc or {}).get("tools_sha")
     if pin is None:
         return
+    if isinstance(pin, str) and pin.strip().lower() in ("current", "rt/current"):
+        return                                           # SHARED-CODE 11-28: the die follows rt/current (OWNER: no pinned versions)
     if not (isinstance(pin, str) and re.fullmatch(r"[0-9a-f]{12,40}", pin)):
         raise SystemExit(f"APPLY REFUSED: tools_sha {pin!r} is not a real rt sha (12-40 hex); pin the rt/<sha> the die tools came from (nothing switched)")
     if os.path.isdir(rt_root):
