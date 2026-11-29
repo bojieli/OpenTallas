@@ -243,6 +243,17 @@ set mean [expr {$n ? [tcl::mathop::+ {*}$arr] / $n : -1}]
 set arr [lsort -real $arr]
 set ws [expr {[sta::worst_slack_cmd max] * 1e12}]
 set hs [expr {[sta::worst_slack_cmd min] * 1e12}]
+# HOLD-AFTER-TT-INTERNAL (HEAD-TILE-R4 11-29): FF hold over register -> register paths only (the sign-off internal_hold set).
+# hold_wns_est_ps is the whole-design min slack, which input-port paths dominate (hd_tile W12f: -84.24 while internal was +30),
+# so hold_after_tt.sh could never see a reg -> reg re-repair; it now keeps or restores on this number.  Empty set: = hold_wns_est_ps.
+set hsi $hs
+if {[catch {
+  set ot_pg_ri {}
+  foreach pe [find_timing_paths -path_delay min -from [all_registers -clock_pins] -to [all_registers -data_pins] -group_path_count 1] {
+    lappend ot_pg_ri [expr {[$pe slack] * 1e12}]
+  }
+  if {[llength $ot_pg_ri]} { set hsi [tcl::mathfunc::min {*}$ot_pg_ri] }
+} ot_pg_rie]} { puts "OT_POSTCTS_GATE internal hold read failed ($ot_pg_rie): hold_wns_internal_est_ps = hold_wns_est_ps" }
 if {$::env(OT_CORNER) ne $ot_pg_C} {error "postcts: OT_CORNER changed during the gate ($ot_pg_C -> $::env(OT_CORNER))"}
 set dev [expr {$n ? abs($mean - $ot_pg_bound) : 1e9}]
 # KW-FIX-4 / OWNER 11-03 (only sign-off blocks; COORD 12:01 ruling (2)): a MEASURED band miss (dev > tol) under the
@@ -262,8 +273,8 @@ if {$ot_pg_C eq "TT" && $n && [string is double -strict $ot_pg_stop] && $ot_pg_s
   set v FAIL
 }
 set fh [open /work/postcts_gate_${ot_pg_c}.json w]
-puts $fh [format "{\"corner\": \"%s\", \"pinreg_n\": %d, \"pinreg_mean_ps\": %.2f, \"pinreg_min_ps\": %.2f, \"pinreg_max_ps\": %.2f, \"bound_ps\": %.4f, \"dev_ps\": %.2f, \"tol_ps\": %.1f, \"setup_wns_est_ps\": %.2f, \"hold_wns_est_ps\": %.2f, \"rc\": \"%s\", \"parasitics\": \"%s\", \"verdict\": \"%s\", \"band_policy\": \"%s\", \"band_verdict\": \"%s\"}" \
-  $ot_pg_C $n $mean [expr {$n ? [lindex $arr 0] : -1}] [expr {$n ? [lindex $arr end] : -1}] $ot_pg_bound $dev $ot_pg_tol $ws $hs \
+puts $fh [format "{\"corner\": \"%s\", \"pinreg_n\": %d, \"pinreg_mean_ps\": %.2f, \"pinreg_min_ps\": %.2f, \"pinreg_max_ps\": %.2f, \"bound_ps\": %.4f, \"dev_ps\": %.2f, \"tol_ps\": %.1f, \"setup_wns_est_ps\": %.2f, \"hold_wns_est_ps\": %.2f, \"hold_wns_internal_est_ps\": %.2f, \"rc\": \"%s\", \"parasitics\": \"%s\", \"verdict\": \"%s\", \"band_policy\": \"%s\", \"band_verdict\": \"%s\"}" \
+  $ot_pg_C $n $mean [expr {$n ? [lindex $arr 0] : -1}] [expr {$n ? [lindex $arr end] : -1}] $ot_pg_bound $dev $ot_pg_tol $ws $hs $hsi \
   [expr {[info exists ::env(LAYER_PARASITICS_FILE)] ? $::env(LAYER_PARASITICS_FILE) : "platform setRC.tcl"}] $ot_pg_mode $v $ot_pg_band_policy $ot_pg_band_verdict]
 close $fh
 # the last word stays the verdict (flow_canary baseline GATE_RE); an advisory band miss is named before it

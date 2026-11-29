@@ -212,3 +212,14 @@ def test_setup_guard_is_the_833ps_gate_everywhere():
     """OWNER 11-20: never fix hold by changing the clock: guard -42 ps (the sign-off gate), no relaxed tier"""
     assert F.SETUP_GUARD_PS == -42.0 and not hasattr(F, "RELAXED_SETUP_GUARD_PS")
     assert F.config_lines(40.0)[-1] == "export OT_HOLD_SETUP_GUARD_PS = -42"
+
+
+def test_hold_after_tt_keeps_on_internal_reg_to_reg_hold():
+    # HOLD-AFTER-TT-INTERNAL: the port-dominated whole-design hold never moves under the nonport (reg -> reg) re-repair, so
+    # the keep decision reads the gate's internal hold; an old gate json without it falls back to hold_wns_est_ps
+    s = (HERE / "hold_after_tt.sh").read_text()
+    assert 'f.get("hold_wns_internal_est_ps", f["hold_wns_est_ps"])' in s
+    g = (HERE / "postcts_gate.tcl").read_text()
+    assert "-from [all_registers -clock_pins] -to [all_registers -data_pins]" in g
+    a = g.index("set hsi $hs"); b = g.index('\\"hold_wns_internal_est_ps\\": %.2f'); c = g.index("$ws $hs $hsi")
+    assert a < b < c
