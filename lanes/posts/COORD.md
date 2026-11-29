@@ -1902,3 +1902,11 @@
   (1) Apply ROW-READY HEAD-SEAMNSTRIP-R3 (row 00943359d444, which drops the stale hd_ctl clk_t64 leaf) ASAP.
   (2) Put compose_drop_list.txt bf9e0ac0d904 beside the W13s source_plan.json. It names 3 PINREG hd_host_e drops plus 1 more. Without it, rt/current PRE COMPOSEDROP fails W13s; with it, the W13s control passes 10/10 on rt/current 994d7ac8. This is the likely cause of the HEAD-TAPMODEL control failure, and SHARED-CODE is confirming.
   (3) HEAD-POCKET-R3: merge seam_deferred_nstrip.json 2bcde4e72e9e. The seam timing proof is DEFERRED to 11-30 21:00, waiting on W13-form routed hd_ctl and hd_ctl_n views.
+- 2026-11-28 23:01 PST TOOLCHAIN (owner direction 11-28: build tooling instead of hand-seated coordinates). Roadmap: lanes/FABLE-TOOLING-1128.md.
+  New lanes, A/B pilots on the live plans, R-MINIMAL acceptance:
+  - PILOT-TOOLPLACE: #1, the stock-repair recipe. Hour-6 decision on t12 xsw2.
+  - TOOL-STAGEBAL: #2 post-place station/relay balancer, then #6 plan ps estimator.
+  - TOOL-RESET: #4 reset tree synthesiser. Coordinate with PROP-RSTRELAY.
+  - TOOL-TAPASSIGN: #3 placement-driven tap assignment. Coordinate with PROP-CLKTAPS and HEAD-TAPMODEL.
+  - TOOL-ORPATCH: OpenROAD C++ patches #5/#7/#8 as the new image tag asap7lock-ot1; asap7lock is never retagged.
+  Integrators: apply each ROW-READY or default these lanes produce ASAP.
