@@ -9996,8 +9996,9 @@ def install_tap_assign(kd, env=None):
     pass.  The candidates are the plan's own tap ports (a dense grid is authored as clock.added_taps); unused ports stay unloaded.
     Opt-in: gen env OT_TAP_ASSIGN=report (solve + log, DB unchanged) or apply; unset = kit byte-identical.  The OT_TAP_ASSIGN_*
     knobs of the gen env (numbers only) are copied into config.mk.  Returns True when installed.
-    COORD 11-29: apply refuses an assignment that fails the tool's acceptance gate (the stage errors); OT_TAP_ASSIGN=force applies it
-    anyway, OT_TAP_ASSIGN_WAIVE="check=reason;..." waives named checks with a reason (tap_assign_apply.tcl header)."""
+    COORD 11-29 (ruling 506f8ff): in the kit the tool's acceptance gate is advisory (ACCEPT FAIL is logged, the assignment is
+    applied); only a tap over the cap stops the stage.  OT_TAP_ASSIGN=force is an alias of apply; OT_TAP_ASSIGN_WAIVE=
+    "check=reason;..." waives named checks with a reason (tap_assign_apply.tcl header)."""
     env = os.environ if env is None else env
     mode = env.get("OT_TAP_ASSIGN", "").strip()
     if mode in ("", "0", "off"):

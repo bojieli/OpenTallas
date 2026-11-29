@@ -10,10 +10,13 @@
 #      (ct_follow).  report: log only, DB unchanged.
 # ACCEPTANCE GATE (COORD 11-29): tap_assign.py exits 3 with `TAP_ASSIGN ACCEPT FAIL: ...` when the assignment has fallback sinks, taps
 # under the minimum, over cap or over span, or unassigned sinks (S81 leaf t27 kit 1129133738 applied such a FAIL: fallback 47,
-# under_min 49, over_span 6, post-CTS WNS -713 vs -442 as built).  apply then REFUSES: the stage errors and nothing is moved, so a kit
-# launched as "apply" never runs on the nearest-tap split under that name.  Ways on: fix the plan taps; waive a named check with a
-# reason (OT_TAP_ASSIGN_WAIVE "check=reason;check=reason", checks fallback under_min over_cap over_span unassigned: the tool then
-# exits 0 with ACCEPT WAIVED); or OT_TAP_ASSIGN=force, which applies the FAIL assignment and says so.  report never errors on it.
+# under_min 49, over_span 6, post-CTS WNS -713 vs -442 as built).
+# COORD ruling 506f8ff (11-29): in the kit the gate is ADVISORY.  apply logs the verdict line (the `TAP_ASSIGN ACCEPT FAIL` text is
+# kept for the log readers) plus `OT_TAP_ASSIGN ADVISORY ...` and applies the assignment; the stage never stops on fallback,
+# under-minimum, over-span or unassigned.  ONE check stays blocking: a tap over the cap (over_cap > 0 in the ACCEPT line) errors the
+# stage with nothing moved, because an over-cap tree at CTS is a sign-off blocker; a verdict line that cannot be read is treated
+# the same way.  A named waiver (OT_TAP_ASSIGN_WAIVE "check=reason;check=reason") still turns the line into ACCEPT WAIVED.
+# OT_TAP_ASSIGN=force is an accepted alias of apply.  The hard pre-launch check is the offline tool: tap_assign.py --kit exits 3.
 # Latency (COORD 11-29): the tool balances predicted tap insertion (tap_assign.py item 5; OT_TAP_ASSIGN_LAT_ROUNDS 0 = off,
 # OT_TAP_ASSIGN_LAT_WINDOW_PS, OT_TAP_ASSIGN_LAT_XPAIR_PS) and writes $dir/tap_assign.lat.tsv: per tap the predicted insertion and the
 # delay to add to reach OT_TAP_TARGET_PS (information for the plan; the kit pads on measured insertion in tap_balance.tcl).
@@ -223,12 +226,18 @@ namespace eval ::ot_tap_assign {
   return [list $nm $kept $rev $nnew]
  }
 
- # what to do with the tool's exit code rc (0 pass / waived, 3 ACCEPT FAIL) in this mode: report | apply | force | refuse | error
- proc gate {mode rc} {
+ # taps over the cap in the tool's `TAP_ASSIGN ACCEPT ...: ... over_cap N ...` line; "" when the line is missing
+ proc over_cap_of {out} {
+  if {[regexp -line {^TAP_ASSIGN ACCEPT [A-Z]+: .*\mover_cap ([0-9]+)} $out -> n]} { return $n }
+  return ""
+ }
+ # what to do with the tool's exit code rc (0 pass / waived, 3 ACCEPT FAIL) and its over-cap count in this mode:
+ # report (log only) | apply | advisory (ACCEPT FAIL: log it, apply) | refuse (a tap over the cap, or no verdict line) | error
+ proc gate {mode rc over_cap} {
   if {$rc ni {0 3}} { return error }
   if {$mode eq "report"} { return report }
-  if {$rc == 0} { return apply }
-  return [expr {$mode eq "force" ? "force" : "refuse"}]
+  if {$over_cap eq "" || $over_cap > 0} { return refuse }
+  return [expr {$rc == 0 ? "apply" : "advisory"}]
  }
 
  proc run {taps port} {
@@ -259,14 +268,14 @@ namespace eval ::ot_tap_assign {
   # exit 3 = ACCEPT FAIL: a complete assignment that failed the tool's own acceptance gate (see the header)
   set code 0
   if {[catch {exec {*}$args 2>@1} out opts]} { set code [lindex [dict get $opts -errorcode] 2] }
-  set act [gate $mode $code]
+  set act [gate $mode $code [over_cap_of $out]]
   if {$act eq "error"} { error "OT_TAP_ASSIGN tap_assign.py failed ($code): $out" }
   puts "OT_TAP_ASSIGN $mode: [string trim [string map [list "child process exited abnormally" ""] $out]]"
   if {$act eq "report"} { return }
   if {$act eq "refuse"} {
-   error "OT_TAP_ASSIGN apply REFUSED: the assignment failed its acceptance gate (TAP_ASSIGN ACCEPT FAIL above), nothing was moved.  Fix the plan taps, waive a check with a reason (OT_TAP_ASSIGN_WAIVE \"check=reason;...\"), or set OT_TAP_ASSIGN=force"
+   error "OT_TAP_ASSIGN apply REFUSED: the assignment leaves a tap over the cap (or printed no ACCEPT line), nothing was moved.  An over-cap tap is a sign-off blocker: raise OT_TAP_ASSIGN_CAP / OT_TAP_MAX_SINKS to the plan cap or add plan taps"
   }
-  if {$act eq "force"} { puts "OT_TAP_ASSIGN force: applying an assignment that FAILED its acceptance gate (OT_TAP_ASSIGN=force)" }
+  if {$act eq "advisory"} { puts "OT_TAP_ASSIGN ADVISORY: the assignment failed its acceptance gate (TAP_ASSIGN ACCEPT FAIL above) and is applied anyway (COORD 506f8ff: advisory in kits; only a tap over the cap blocks)" }
   lassign [apply $a $taps] moved missing unknown
   if {$unknown} { error "OT_TAP_ASSIGN assignment names $unknown taps that are not ports of this kit" }
   variable applied 1

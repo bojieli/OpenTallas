@@ -562,15 +562,22 @@ def test_lat_targets_and_sdc_files(tmp_path):
 
 GATE_TCL = r"""
 source @APPLY@
-foreach {mode rc want} {report 0 report report 3 report apply 0 apply apply 3 refuse force 3 force force 0 apply apply 2 error apply 4 error report 1 error apply {} error} {
-  set got [::ot_tap_assign::gate $mode $rc]
-  if {$got ne $want} { puts "BAD $mode $rc -> $got (want $want)"; exit 1 }
+foreach {mode rc oc want} {report 0 0 report  report 3 0 report  report 3 2 report  apply 0 0 apply  apply 3 0 advisory  force 3 0 advisory
+                           force 0 0 apply  apply 3 1 refuse  force 3 4 refuse  apply 0 1 refuse  apply 3 {} refuse  apply 2 0 error
+                           apply 4 0 error  report 1 0 error  apply {} 0 error} {
+  set got [::ot_tap_assign::gate $mode $rc $oc]
+  if {$got ne $want} { puts "BAD $mode $rc $oc -> $got (want $want)"; exit 1 }
+}
+set fail "TAP_ASSIGN FAIL sinks 9 | B max 1500 over_cap 0 box 4\nTAP_ASSIGN ACCEPT FAIL: fallback 47 under_min 45 (sparse, box >= 0.67 span: 40) over_cap 0 over_span 6 unassigned 0 \[config in-kit\]; failed fallback\nchild process exited abnormally"
+set capf "TAP_ASSIGN ACCEPT FAIL: fallback 0 under_min 0 (sparse, box >= 0.67 span: 0) over_cap 3 over_span 0 unassigned 0; failed over_cap"
+foreach {txt want} [list $fail 0 $capf 3 "TAP_ASSIGN ACCEPT PASS: fallback 0 under_min 0 (sparse, box >= 0.67 span: 0) over_cap 0 over_span 0 unassigned 0" 0 "Traceback" {}] {
+  if {[::ot_tap_assign::over_cap_of $txt] ne $want} { puts "BAD over_cap_of <$txt> -> [::ot_tap_assign::over_cap_of $txt]"; exit 1 }
 }
 puts GATE_OK
 """
 
 
-def test_apply_tcl_gate_refuses_accept_fail(tmp_path):
+def test_apply_tcl_gate_is_advisory_and_blocks_only_over_cap(tmp_path):
     import shutil
     import subprocess
     import unittest
@@ -581,8 +588,14 @@ def test_apply_tcl_gate_refuses_accept_fail(tmp_path):
     r = subprocess.run(["tclsh", str(t)], capture_output=True, text=True)
     assert r.returncode == 0 and "GATE_OK" in r.stdout, r.stdout + r.stderr
     src = APPLY.read_text()
-    assert 'if {$act eq "refuse"} {' in src and "OT_TAP_ASSIGN apply REFUSED" in src
+    assert 'if {$act eq "refuse"} {' in src and "OT_TAP_ASSIGN apply REFUSED" in src and "OT_TAP_ASSIGN ADVISORY" in src
     assert src.index('if {$act eq "refuse"}') < src.index("lassign [apply $a $taps] moved missing unknown")      # refusal before any move
+    assert src.index('if {$act eq "advisory"}') < src.index("lassign [apply $a $taps] moved missing unknown")
+    # the over-cap count the kit reads is the one the tool prints
+    d = dump(sinks=[(f"f{i}", 100.0 + i * 2.0, 500.0, "clk") for i in range(200)])
+    rep, _, _, _ = ta.run(dict(d, groups={f"f{i}": "g0" for i in range(200)}, fixed={}), pitch=0, target=100, cap=150, span=1000)
+    import re
+    assert re.search(r"^TAP_ASSIGN ACCEPT [A-Z]+: .*\bover_cap ([0-9]+)", ta.accept_line(rep), re.M).group(1) == "1"
     assert "$::env(OT_TAP_ASSIGN) in {report apply force}" in Path(__file__).with_name("clock_taps.tcl").read_text()
 
 
