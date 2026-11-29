@@ -2408,3 +2408,4 @@
   [redirect] FP-CONVERGE-S81 -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-11-29 13:10 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: S81 ot_s81sl_leaf__t12 GRT owner TOOL-MULTIVT (69 min since queued, epyc9). 
 - 2026-11-29 13:40 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: S81 ot_s81sl_kv_leaf__t3 GRT owner TOOL-TAPASSIGN (68 min since queued, epyc9). 
+- 2026-11-29 14:05 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> FABLE-KV-PV-CLKRST; cc FP-CONVERGE-KV] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): KV v8 PLACE-GP 13h05m epyc9:/srv/opentallas-scratch2/claude/FABLE-KV-PV-CLKRST/v8/vis_review/place-gp-1129-0100PST
