@@ -1,0 +1,200 @@
+{
+ "advisory": [
+  "foreign_tree",
+  "pre_g0"
+ ],
+ "band_base": "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100d_1126/physical/die_plan/qwen_kvsys/plan_of_record/plan_a5t9_g6v6r3_c2100d_1126.json",
+ "checks": {
+  "bound_params": {
+   "advisory": true,
+   "findings": [],
+   "n": 0,
+   "verdict": "PASS"
+  },
+  "contained": {
+   "findings": [],
+   "verdict": "PASS"
+  },
+  "dry_gen": {
+   "dir": "/srv/opentallas-scratch2/claude/kv-int-r2/c2100/cut2100f/qwen_kvsys/203891e46687/kv3_phy_v1",
+   "gen_host": "epyc8",
+   "item": "kv3_phy_v1",
+   "kind": "type",
+   "origin": "/srv/opentallas-scratch2/claude/kv-int-r2/c2100/cut2100f/qwen_kvsys/203891e46687/kv3_phy_v1/published_gen_origin.json",
+   "origin_sha256": "b6215166d64d6c8d86296ea278d8667ed5a81f612c15e11983c14b98986da2eb",
+   "preflight_fail_advisory": null,
+   "proof_kind": "published-gen",
+   "rc": 0,
+   "result": "DRY-PASS",
+   "result_sha256": "97d85213e4b59d8a85d9c160f79182dfc03f1485027eca15329832cccb764722",
+   "spec_sha256": "79aaaf5eb9d8600e73c28553721783b70e052ff1d9f3942e84a3d36288c75125",
+   "spec_src": "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100f_core8n_1127",
+   "stage": "preflight",
+   "unit_log_sha256": "1258bc056c418ac9613025a3a25727eb6e018980f22bfc926e64bd25974517b5",
+   "verdict": "PASS"
+  },
+  "foreign_tree": {
+   "advisory": true,
+   "findings": [
+    "FOREIGN-TREE kit_rtl.bind_out /srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100f_core8n_1127_bind_1128200824 is outside the candidate tree /srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100f_core8n_1127"
+   ],
+   "n": 1,
+   "verdict": "ADVISORY"
+  },
+  "hashes": {
+   "findings": [],
+   "verdict": "PASS",
+   "views": 83
+  },
+  "peer_abi": {
+   "descriptors": {
+    "head": {
+     "hdr_ot_pdie_serdes": "10b8a9f1c22e",
+     "hdr_ot_s81_kp4_dec": "112c03d7bab8",
+     "hdr_ot_s81_kp4_enc": "88591fc41677",
+     "known": true,
+     "kp4_common": "261a00d6db06",
+     "link_dir": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w12_1126/rtl/dsrom_sys/s81_link",
+     "role": "head",
+     "serdes_header": "module ot_pdie_serdes #(parameter integer PMA_LAT = 4, parameter integer EMUT = 0, parameter integer DMUT = 0, parameter integer DNGB = 4,"
+    },
+    "kv": {
+     "OBS1_COMPAT": 1,
+     "file": "kv3_sys_c_part.sv",
+     "known": true,
+     "module": "qkd_d2d_static_sfm",
+     "params": {
+      "FEG": "1",
+      "NL": "2",
+      "NTX": "3",
+      "OBS1_COMPAT": "1",
+      "SAFE_RC": "1",
+      "SRAMV": "2",
+      "TXDP": "32'h039ba2ae"
+     },
+     "role": "kv",
+     "status_rx_accepts": [
+      "legacy",
+      "v1"
+     ]
+    },
+    "qc": {
+     "file": "qfd_qc_glue_part.sv",
+     "known": true,
+     "module": "qfd_d2d_static_ovl_sf7_obs1",
+     "params": {
+      "HEAD_CONTEXT": "1",
+      "TXDP": "32'h15011213"
+     },
+     "role": "qc",
+     "status_tx": "v1"
+    },
+    "s81": {
+     "hdr_ot_pdie_serdes": "10b8a9f1c22e",
+     "hdr_ot_s81_kp4_dec": "112c03d7bab8",
+     "hdr_ot_s81_kp4_enc": "88591fc41677",
+     "known": true,
+     "kp4_common": "261a00d6db06",
+     "link_dir": "/srv/opentallas-scratch2/claude/s81-allfix-int/compose/c10b_r7_lpad_1125/r11_pineol_die_bind_1125/cut2100/source_c10b_r11_int_r2_cut2100_v6_1126_sixbins/rtl/dsrom_sys/s81_link",
+     "role": "s81",
+     "serdes_header": "module ot_pdie_serdes #(parameter integer PMA_LAT = 4, parameter integer EMUT = 0, parameter integer DMUT = 0, parameter integer DNGB = 4,"
+    }
+   },
+   "die": "qwen_kvsys",
+   "n": 1,
+   "pairs": [
+    {
+     "detail": "QC qfd_d2d_static_ovl_sf7_obs1 status_tx=v1; KV qkd_d2d_static_sfm OBS1_COMPAT=1 accepts=['legacy', 'v1']",
+     "fix_side": "",
+     "pair": "QC-KV:status",
+     "state": "MATCH"
+    }
+   ],
+   "verdict": "PASS"
+  },
+  "pre_g0": {
+   "baseline": {
+    "inherited": false,
+    "verdict": "PASS"
+   },
+   "g0_rc": 0,
+   "g0_report": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/pubgate/g0-vqdiupq7/g0_report.json",
+   "pre_failure": {
+    "finding_count": 1,
+    "findings": [
+     "FAIL PRE-INPUT-STOP 1 missing-input finding(s) above; the slow classes were not run (fix the tree: re-fork or copy the missing files, then re-run; OT_PRE_INPUT_STOP=0 runs them anyway)"
+    ],
+    "host": "epyc8",
+    "record": "/srv/opentallas-scratch2/claude/.cache/pre-record/e87c759f3a230d3f/081a9364a4d063a5.json"
+   },
+   "pre_rc": 1,
+   "reset_solved": false,
+   "tail": "PRE: LIST PRE-RECORD /srv/opentallas-scratch2/claude/.cache/pre-record/e87c759f3a230d3f/081a9364a4d063a5.json plan_sha256 e87c759f3a23 result FAIL\nPLAN-GATE-PRE FAIL tree=/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/pubgate/pre-dd297e399df5 plan=/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100f_core8n_1127/physical/die_plan/qwen_kvsys/plan_of_record/plan_a5t9_g6v6r3_c2100f_core8n_1127.json findings=1 classes=PRE\n\nG0: not blocking; routed timing decides)\nTAP-LIMIT-INFO kv3_io_cor: grid+explicit tap clk_t47 load=0/1500, radius=0/200.0, empty=True (info: not blocking; routed timing decides)\nTAP-LIMIT-INFO kv3_io_ft: grid+explicit tap clk_t34 load=0/1500, radius=0/200.0, empty=True (info: not blocking; routed timing decides)\nTAP-LIMIT-INFO kv3_io_ft_v1: grid+explicit tap clk_t35 load=0/1500, radius=0/200.0, empty=True (info: not blocking; routed timing decides)\nTAP-LIMIT-INFO kv3_pc__cl254f2e73__r872e39b5a: grid+explicit tap clk_t76 load=0/1200, radius=0/200.0, empty=True (info: not blocking; routed timing decides)\nTAP-LIMIT-INFO kv3_pc__cl254f2e73__r8b421e514: grid+explicit tap clk_t76 load=0/1200, radius=0/200.0, empty=True (info: not blocking; routed timing decides)\nTAP-LIMIT-INFO kv3_sys_c: grid+explicit tap clk_t107 load=0/1200, radius=0/200.0, empty=True (info: not blocking; routed timing decides)\n",
+   "tools": "rt",
+   "tools_dir": "/srv/opentallas-scratch2/claude/rt/dd297e399df5/tools/die_plan",
+   "verdict": "FAIL"
+  },
+  "schema": {
+   "rc": 0,
+   "tail": "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100f_core8n_1127/physical/die_plan/qwen_kvsys/plan_of_record/plan_a5t9_g6v6r3_c2100f_core8n_1127.json: PASS (0 errors)\n",
+   "verdict": "PASS"
+  },
+  "topology": {
+   "failed": [],
+   "kit_rtl_unverified": [],
+   "n_cached": 0,
+   "n_failed": 0,
+   "n_pass": 93,
+   "n_types": 93,
+   "result": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/pubgate/topology_dry.json",
+   "seconds": 651.7,
+   "types_failed": [],
+   "verdict": "PASS",
+   "why": ""
+  }
+ },
+ "die": "qwen_kvsys",
+ "foreign_tree_scan": {
+  "asbuilts": [
+   "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100f_core8n_1127_bind_1128200824/asbuilt_manifest_injected.json"
+  ],
+  "bind_out": "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100f_core8n_1127_bind_1128200824",
+  "files": [
+   "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100f_core8n_1127/physical/die_plan/qwen_kvsys/plan_of_record/sidecar_a5t9_g6_static_io_pc_pv_1126.json",
+   "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100f_core8n_1127_bind_1128200824/bind.f",
+   "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100f_core8n_1127_bind_1128200824/asbuilt_manifest_injected.json"
+  ]
+ },
+ "gate_s": 953.4,
+ "hosts": [
+  "epyc8",
+  "intel2",
+  "intel1"
+ ],
+ "item": "kv3_phy_v1",
+ "manifest_hash": "203891e466877f5232c3ab6d30f01fc0e753de3202f627714a65c3d1b75de355",
+ "peer_abi_peers": {
+  "qwen_compute": [
+   "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126",
+   "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126_bind_1127093611"
+  ],
+  "s81": [
+   "/srv/opentallas-scratch2/claude/s81-allfix-int/compose/c10b_r7_lpad_1125/r11_pineol_die_bind_1125/cut2100/source_c10b_r11_int_r2_cut2100_v6_1126_sixbins",
+   "/srv/opentallas-scratch2/claude/s81-allfix-int/compose/c10b_r7_lpad_1125/r11_pineol_die_bind_1125/cut2100/source_c10b_r11_int_r2_cut2100_v6_1126_sixbins_bind_11261825sixbins"
+  ],
+  "s81_head": [
+   "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w12_1126",
+   null
+  ]
+ },
+ "plan": "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100f_core8n_1127/physical/die_plan/qwen_kvsys/plan_of_record/plan_a5t9_g6v6r3_c2100f_core8n_1127.json",
+ "plan_sha256": "e87c759f3a230d3f3de94e95e65bebe9f4c695f57191828ce9447f9cdc50fda4",
+ "pre_baseline": "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100d_1126/physical/die_plan/qwen_kvsys/plan_of_record/plan_a5t9_g6v6r3_c2100d_1126.json",
+ "remap_base": "/srv/opentallas-scratch2/claude/kv-allfix/pub/kv_a5t9_r8_g5r2_candidate_tree_1126/physical/die_plan/qwen_kvsys/plan_of_record/plan_a5t9_r8_g5_sinkbins_street_1125.json",
+ "rows_proofs": [],
+ "schema": "opentallas.publish_gate.v1",
+ "static_s": 953.4,
+ "t": 1795927147.1406863,
+ "tree": "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100f_core8n_1127",
+ "verdict": "FAIL"
+}
