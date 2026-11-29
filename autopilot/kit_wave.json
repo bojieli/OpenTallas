@@ -43904,9 +43904,7 @@
     "sle_su_l1__clc6d66f5b": "owner=QC-R3-SUL1ST eta=2026-11-29 18:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-R3-LEG405 eta 2026-11-27 21:00: su_c/su_l1 street+station cause live: SUL1ST su_c row r2 (sha 5bd3d42068cf, +1 station), su_l1+su_l0 row in gate, 2 place-only probes on 77f2 awaiting plan-visual; old owner QC-R3-LEG405 silent since 11-27] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] RC-QC-15 su_l1 sle: stage-0 RSN stations sited inside hard cores (setup -187.67, 697 slew violations); SUL1-SLE-LAND row DEFERRED (QC-SUL1-PLACE) [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
     "native59": "owner=QC-INT-R3 eta=2026-11-29 12:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-INT-R3 eta 2026-11-27 21:00: cause live and no live QC lane owns it (fw: no row for face_guard/arf_cnt, FWV2-CHANNEL deferred; coll_s: hold -0.27 ps + LEC g_face_4; glue: TT -73..-82 depth 18; native59: DRT 234004 at iter 0, paired regeneration); REVIEW-NOW-QC dead 03:04, QC-ALLFIX dead 11-27] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] RC-QC-31 native59: covered by N59RELAY (IN-PLAN) but DRT 234004 violations at iter 0 on last kit and functional hold (LAND_EDGES 8 vs bound landing 18) needs paired calendar/native59 regeneration + boot bench; verify on C1p R6 before any kit [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
     "sle_hc0__cl05696ed1": "owner=QC-INT-R3 eta=2026-11-29 12:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-INT-R3 eta 2026-11-27 21:00: LEC probe has no PASS record for this exact kit (pvd0aa3ddc/pvde134a90 LEC runs ended rc=0 without a posted verdict, pvcca9ff41 LEC DIED rc=1 11-26 03:08, cl05696ed1 none); family ruling 11-26 11:20 closed the RTL rewrite, so the probe is a LEC-verdict lookup, not a fix; QC-XHEAD3-LEC dead since 11-25, ALLFIX dead since 11-27. QC-INT-R3 to read lec.json per kit and release] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] until post-synth LEC probe PASS (COORD/QC-ALLFIX ruling 11-25 19:4x via QC-C1P-PUBLISH): C1p R6 hc0 x5 + hc3 x1 kits must not launch until QC-XHEAD3-LEC post-synth LEC probe passes; lift = QC-ALLFIX",
-    "slw_hc0__cl4f54b7a3__pvd0aa3ddc": "owner=QC-INT-R3 eta=2026-11-29 12:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-INT-R3 eta 2026-11-27 21:00: LEC probe has no PASS record for this exact kit (pvd0aa3ddc/pvde134a90 LEC runs ended rc=0 without a posted verdict, pvcca9ff41 LEC DIED rc=1 11-26 03:08, cl05696ed1 none); family ruling 11-26 11:20 closed the RTL rewrite, so the probe is a LEC-verdict lookup, not a fix; QC-XHEAD3-LEC dead since 11-25, ALLFIX dead since 11-27. QC-INT-R3 to read lec.json per kit and release] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] until post-synth LEC probe PASS (COORD/QC-ALLFIX ruling 11-25 19:4x via QC-C1P-PUBLISH): C1p R6 hc0 x5 + hc3 x1 kits must not launch until QC-XHEAD3-LEC post-synth LEC probe passes; lift = QC-ALLFIX",
-    "slw_hc0__cl4f54b7a3__pvde134a90": "owner=QC-INT-R3 eta=2026-11-29 12:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-INT-R3 eta 2026-11-27 21:00: LEC probe has no PASS record for this exact kit (pvd0aa3ddc/pvde134a90 LEC runs ended rc=0 without a posted verdict, pvcca9ff41 LEC DIED rc=1 11-26 03:08, cl05696ed1 none); family ruling 11-26 11:20 closed the RTL rewrite, so the probe is a LEC-verdict lookup, not a fix; QC-XHEAD3-LEC dead since 11-25, ALLFIX dead since 11-27. QC-INT-R3 to read lec.json per kit and release] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] until post-synth LEC probe PASS (COORD/QC-ALLFIX ruling 11-25 19:4x via QC-C1P-PUBLISH): C1p R6 hc0 x5 + hc3 x1 kits must not launch until QC-XHEAD3-LEC post-synth LEC probe passes; lift = QC-ALLFIX",
-    "slw_hc3__clccfc3e6b__pvcca9ff41": "owner=QC-INT-R3 eta=2026-11-29 12:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-INT-R3 eta 2026-11-27 21:00: LEC probe has no PASS record for this exact kit (pvd0aa3ddc/pvde134a90 LEC runs ended rc=0 without a posted verdict, pvcca9ff41 LEC DIED rc=1 11-26 03:08, cl05696ed1 none); family ruling 11-26 11:20 closed the RTL rewrite, so the probe is a LEC-verdict lookup, not a fix; QC-XHEAD3-LEC dead since 11-25, ALLFIX dead since 11-27. QC-INT-R3 to read lec.json per kit and release] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] until post-synth LEC probe PASS (COORD/QC-ALLFIX ruling 11-25 19:4x via QC-C1P-PUBLISH): C1p R6 hc0 x5 + hc3 x1 kits must not launch until QC-XHEAD3-LEC post-synth LEC probe passes; lift = QC-ALLFIX",
+    "slw_hc3__clccfc3e6b__pvcca9ff41": "owner=QC-INT-R3 eta=2026-11-29 12:00 [QC-R3-HOLDS 11-29 06:40 KEPT: routed LEC of this exact kit NOT EQUIVALENT, compare_points 116885 proved 116834 differs 51 undecided 0 (LEC-AUTOFILL q9 lec.json generated 11-26 04:13, intel1); then [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-INT-R3 eta 2026-11-27 21:00: LEC probe has no PASS record for this exact kit (pvd0aa3ddc/pvde134a90 LEC runs ended rc=0 without a posted verdict, pvcca9ff41 LEC DIED rc=1 11-26 03:08, cl05696ed1 none); family ruling 11-26 11:20 closed the RTL rewrite, so the probe is a LEC-verdict lookup, not a fix; QC-XHEAD3-LEC dead since 11-25, ALLFIX dead since 11-27. QC-INT-R3 to read lec.json per kit and release] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] until post-synth LEC probe PASS (COORD/QC-ALLFIX ruling 11-25 19:4x via QC-C1P-PUBLISH): C1p R6 hc0 x5 + hc3 x1 kits must not launch until QC-XHEAD3-LEC post-synth LEC probe passes; lift = QC-ALLFIX",
     "coll_ftn": "owner=QC-INT-R3 eta=2026-11-29 12:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-R3-FTC eta 2026-11-27 21:00: collector cause live (ftn: 362 um reset hop + dead relay refs v4; ftm: hold -1.41 ps ECO): old owner QC-R3-FTC silent since 11-27 12:55, no live collector lane; integrator takes it] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] coll_ftn v3 Fable FAIL (362 um reset hop without relay + 3 dead relay refs, HIGH outline/pins, fill 0.01); v4 fixing both, ETA 22:30 -> 09:00 cut [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
     "coll_s": "owner=QC-INT-R3 eta=2026-11-29 12:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-INT-R3 eta 2026-11-27 21:00: cause live and no live QC lane owns it (fw: no row for face_guard/arf_cnt, FWV2-CHANNEL deferred; coll_s: hold -0.27 ps + LEC g_face_4; glue: TT -73..-82 depth 18; native59: DRT 234004 at iter 0, paired regeneration); REVIEW-NOW-QC dead 03:04, QC-ALLFIX dead 11-27] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] coll_s hold -0.27 ps 1 ep + LEC NOT EQ class g_face_4 (RTL fix 17ecbe830ee class); hold ECO 15 h old without result [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
     "coll_ftm": "owner=QC-INT-R3 eta=2026-11-29 12:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-R3-FTC eta 2026-11-27 21:00: collector cause live (ftn: 362 um reset hop + dead relay refs v4; ftm: hold -1.41 ps ECO): old owner QC-R3-FTC silent since 11-27 12:55, no live collector lane; integrator takes it] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] coll_ftm hold -1.41 ps 1 ep (u_cland_out_data_rd_wi_i dsel > u_ft_out_data_rd_wi_o); hold ECO only, 16 h old, no result [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
@@ -54312,90 +54310,6 @@
    "src_manifest": true,
    "hold_records": [
     {
-     "id": "qc-c1q-cut3-review-su-channel",
-     "plan_sha": "00abead30cfab3c8f8552386236787f9134bd9aec1199097a36509ab4260b625",
-     "route": true,
-     "cancel_running": false,
-     "reason": "Hold C1q route pending a viewed verdict and explicit release on the exact placed attempt",
-     "items": [
-      "slw_su_l1__clcc9d0155",
-      "slw_su_l1__cla2a78701"
-     ],
-     "release": [],
-     "owner": "QC-C1Q-CUT",
-     "cause": "Shared x_su_c west input corridor remains unreconciled at the retained placement before the new channel seats"
-    },
-    {
-     "id": "qc-c1q-cut3-review-hc2-rf1",
-     "plan_sha": "00abead30cfab3c8f8552386236787f9134bd9aec1199097a36509ab4260b625",
-     "route": true,
-     "cancel_running": false,
-     "reason": "Hold C1q route pending a viewed verdict and explicit release on the exact placed attempt",
-     "items": [
-      "slw_hc2__cl6bcaba89",
-      "slw_hc2__cla3497502__cl16607c7a",
-      "slw_hc2__cla3497502__cldc737267"
-     ],
-     "release": [],
-     "owner": "QC-C1Q-CUT",
-     "cause": "Shared predecessor HC2 RF1 collector seating lacks a measured placement witness after relocation"
-    },
-    {
-     "id": "qc-c1q-cut3-review-fw-rx",
-     "plan_sha": "00abead30cfab3c8f8552386236787f9134bd9aec1199097a36509ab4260b625",
-     "route": true,
-     "cancel_running": false,
-     "reason": "Hold C1q route pending a viewed verdict and explicit release on the exact placed attempt",
-     "items": [
-      "slw_fw_v1__clf51c11d8__cl592e3d37"
-     ],
-     "release": [],
-     "owner": "QC-C1Q-CUT",
-     "cause": "Shared west FW receive START handoff duplicated the pre-repair launch path; the four-stage local chain needs placed review"
-    },
-    {
-     "id": "qc-c9-int-review-su-channel",
-     "plan_sha": "c9eb8883ad40080c194983a0f81e3124891060724e611bb50d11ba83f2dea301",
-     "route": true,
-     "cancel_running": false,
-     "reason": "Hold C1q route pending a viewed verdict and explicit release on the exact placed attempt",
-     "items": [
-      "slw_su_l1__clcc9d0155",
-      "slw_su_l1__cla2a78701"
-     ],
-     "release": [],
-     "owner": "QC-INT-R2",
-     "cause": "Shared x_su_c west input corridor remains unreconciled at the retained placement before the new channel seats"
-    },
-    {
-     "id": "qc-c9-int-review-hc2-rf1",
-     "plan_sha": "c9eb8883ad40080c194983a0f81e3124891060724e611bb50d11ba83f2dea301",
-     "route": true,
-     "cancel_running": false,
-     "reason": "Hold C1q route pending a viewed verdict and explicit release on the exact placed attempt",
-     "items": [
-      "slw_hc2__cl6bcaba89",
-      "slw_hc2__cla3497502__cl16607c7a",
-      "slw_hc2__cla3497502__cldc737267"
-     ],
-     "release": [],
-     "owner": "QC-INT-R2",
-     "cause": "Shared predecessor HC2 RF1 collector seating lacks a measured placement witness after relocation"
-    },
-    {
-     "id": "qc-c9-int-review-fw-rx",
-     "plan_sha": "c9eb8883ad40080c194983a0f81e3124891060724e611bb50d11ba83f2dea301",
-     "route": true,
-     "cancel_running": false,
-     "reason": "Hold C1q route pending a viewed verdict and explicit release on the exact placed attempt",
-     "items": [
-      "slw_fw_v1__clf51c11d8__cl592e3d37"
-     ],
-     "release": [],
-     "owner": "QC-INT-R2",
-     "cause": "Shared west FW receive START handoff duplicated the pre-repair launch path; the four-stage local chain needs placed review"
-    },
-    {
      "id": "qc-2100-77f2-su-channel",
      "plan_sha": "77f2cc98f6622fc1b719174e674ae63be97d8ca85f64cd643250527f3cb96f6c",
      "route": true,
@@ -54406,8 +54320,9 @@
       "slw_su_l1__cla2a78701"
      ],
      "release": [],
-     "owner": "QC-INT-R2",
-     "cause": "Shared x_su_c west input corridor remains unreconciled at the retained placement before the new channel seats"
+     "owner": "QC-R3-SUL1ST",
+     "cause": "Shared x_su_c west input corridor remains unreconciled at the retained placement before the new channel seats",
+     "eta": "2026-11-29 18:00"
     },
     {
      "id": "qc-2100-77f2-hc2-rf1",
@@ -54435,8 +54350,9 @@
       "slw_fw_v1__clf51c11d8__cl592e3d37"
      ],
      "release": [],
-     "owner": "QC-INT-R2",
-     "cause": "Shared west FW receive START handoff duplicated the pre-repair launch path; the four-stage local chain needs placed review"
+     "owner": "QC-INT-R3",
+     "cause": "Shared west FW receive START handoff duplicated the pre-repair launch path; the four-stage local chain needs placed review",
+     "eta": "2026-11-29 12:00"
     },
     {
      "id": "qc-2100-77f2-fw-seats",
@@ -54450,12 +54366,13 @@
       "slw_fw_v2__cl8537f156",
       "slw_fw_v2__cl8f84514c"
      ],
-     "owner": "QC-INT-R2",
+     "owner": "QC-INT-R3",
      "route": true,
      "cancel_running": false,
      "reason": "Review current exact placement before explicit route release",
      "cause": "New FW landing seats and added west FW taps require measured seat, cap, reach and same-phase timing.",
-     "release": []
+     "release": [],
+     "eta": "2026-11-29 12:00"
     },
     {
      "id": "qc-2100-77f2-st-a-cws0",
@@ -54465,12 +54382,13 @@
       "sle_st_a_v2__pv4242de79",
       "slw_st_a_v2__cl9f076a5c"
      ],
-     "owner": "QC-INT-R2",
+     "owner": "QC-R3-STAV1",
      "route": true,
      "cancel_running": false,
      "reason": "Review current exact placement before explicit route release",
      "cause": "Four-depth CWS0 interior seat improved; outer approach, BHW/internal paths and timing still require fresh placement.",
-     "release": []
+     "release": [],
+     "eta": "2026-11-29 18:00"
     },
     {
      "id": "qc-2100-77f2-collectors",
@@ -54481,12 +54399,13 @@
       "coll_ftm",
       "coll_ucie"
      ],
-     "owner": "QC-INT-R2",
+     "owner": "QC-INT-R3",
      "route": true,
      "cancel_running": false,
      "reason": "Review current exact placement before explicit route release",
      "cause": "CollCore stage/timing, Coll_s exact companion/repaired CTS, CollFTM price cohort and licensed PHY all have independent gates.",
-     "release": []
+     "release": [],
+     "eta": "2026-11-29 12:00"
     },
     {
      "id": "qc-2100-77f2-hc3",
@@ -54494,12 +54413,13 @@
      "items": [
       "slw_hc3__clccfc3e6b__pvcca9ff41"
      ],
-     "owner": "QC-INT-R2",
+     "owner": "QC-INT-R3",
      "route": true,
      "cancel_running": false,
      "reason": "Review current exact placement before explicit route release",
      "cause": "Fresh exact post-synth evidence and actual placement needed after new N/CWN3, q_bad and capture seats.",
-     "release": []
+     "release": [],
+     "eta": "2026-11-29 12:00"
     },
     {
      "id": "qc-2100-77f2-tt-native",
@@ -54508,12 +54428,13 @@
       "tt_ctlm",
       "native59"
      ],
-     "owner": "QC-INT-R2",
+     "owner": "QC-R3-TT",
      "route": true,
      "cancel_running": false,
      "reason": "Review current exact placement before explicit route release",
      "cause": "The exact TT recurrence representative and Native59 paired functional/physical scope are still independent.",
-     "release": []
+     "release": [],
+     "eta": "2026-11-29 12:00"
     },
     {
      "id": "rnq-77f2-cb-reach",
