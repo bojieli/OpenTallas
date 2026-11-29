@@ -216,6 +216,72 @@ def solve_siblings(legs, sib_pairs):
     return {k: best[uf.find(k)] for k in legs}, {k: uf.find(k) for k in legs}
 
 
+def lane_leg_map(P, legs, lanes):
+    """{lane: [ft leg key per crossing]} for the given lanes (a lane crossing two partitions of one type through one slot
+    lists that leg twice: each crossing adds the slot's stations)"""
+    out = {}
+    for lid in lanes:
+        if lid not in P.lanes:
+            continue
+        ks = []
+        for part, slot, _, _ in P.lane_crossings(lid):
+            if slot:
+                k = (P.parts[part]["type"], "ft", slot)
+                if k in legs:
+                    ks.append(k)
+        out[lid] = ks
+    return out
+
+
+def column_equalise(lane_legs, legs, delta, sset, groups, max_iter=64):
+    """COLUMN-EQUAL sibling sets (KV PV column law, PROP-LEG405 / COORD 11-29): every lane group (the y_valid + fault flag lanes
+    of one PV column, pv_flag_groups.json) must add ONE cycle count, so the column keeps one depth.  A lane adds the sum of the
+    deltas of the ft legs it crosses.  Each short lane is padded on its longest crossed leg that is not logic-bound; the pad
+    raises that leg's whole sibling set (all or none), so a raised set can lengthen lanes of other groups: iterate to a
+    fixpoint (deltas only grow; a group still unequal after max_iter, or with a lane that crosses no padable leg, is
+    reported, never silently dropped).  delta is updated in place.  -> report {group: {...}}"""
+    members = defaultdict(list)
+    for k, sid in sset.items():
+        members[sid].append(k)
+
+    def lane_add(lid):
+        return sum(delta.get(k, 0) for k in lane_legs.get(lid, []))
+
+    rep = {}
+    for _ in range(max_iter):
+        moved = False
+        for g, lanes in sorted(groups.items()):
+            adds = {l: lane_add(l) for l in lanes if l in lane_legs}
+            if len(adds) < 2 or len(set(adds.values())) == 1:
+                continue
+            top = max(adds.values())
+            for l, d in sorted(adds.items()):
+                if d == top:
+                    continue
+                cand = [k for k in lane_legs[l] if legs[k]["need"] != LOGIC]
+                if not cand:
+                    rep[g] = {"status": "UNPADDABLE", "lane": l, "adds": adds}
+                    continue
+                k = max(cand, key=lambda x: (float(legs[x].get("L_um") or 0.0), str(x)))
+                times = lane_legs[l].count(k)
+                inc = -(-(top - d) // times)
+                new = delta.get(k, 0) + inc
+                for m in members[sset[k]]:
+                    if delta.get(m, 0) < new:
+                        delta[m] = new
+                        legs[m]["column_pad"] = g
+                moved = True
+        if not moved:
+            break
+    for g, lanes in sorted(groups.items()):
+        adds = {l: lane_add(l) for l in lanes if l in lane_legs}
+        missing = [l for l in lanes if l not in lane_legs]
+        st = rep.get(g, {}).get("status") if len(set(adds.values())) > 1 else None
+        rep[g] = {"status": st or ("EQUAL" if len(set(adds.values())) <= 1 else "UNEQUAL"), "adds": adds,
+                  **({"missing_lanes": missing} if missing else {})}
+    return rep
+
+
 # ---------------------------------------------------------------- lag labelling (Leiserson-Saxe on the lane graph)
 
 class LagUF:
@@ -388,7 +454,10 @@ def ft_legs(P, raw, tn, c):
             continue
         layers = s.get("layers")
         hop = max(abs(wpts[j + 1][0] - wpts[j][0]) + abs(wpts[j + 1][1] - wpts[j][1]) for j in range(len(wpts) - 1))
-        out[(tn, "ft", sn)] = {"need": stages_needed(worst, c, layers), "have": _slot_have(raw, tn, s), "L_um": round(worst, 1),
+        need = stages_needed(worst, c, layers)
+        if c.get("hop_limit_um") and need != LOGIC:      # geometric hop rule (LEG405): equal-arc stages keep every hop <= limit
+            need = max(int(need), math.ceil(worst / float(c["hop_limit_um"])) - 1)
+        out[(tn, "ft", sn)] = {"need": need, "have": _slot_have(raw, tn, s), "L_um": round(worst, 1),
                                "bit": wbit, "layers": layers, "index": i, "stations": int(s.get("stations", 1)),
                                "reach_um": round(reach_um(c, layers), 1), "worst_hop_um": round(hop, 1),
                                "hop_over_reach": hop > reach_um(c, layers), "emit": "count-only (ft restage --limit reach_um)"}
@@ -519,7 +588,7 @@ def family_closure(raw, type_re):
     return sorted(t for t in raw["partition_types"] if family(t) in fams)
 
 
-def solve(raw, plan_path, c, type_re=None, kinds=("ft", "ist", "relay"), placed=None):
+def solve(raw, plan_path, c, type_re=None, kinds=("ft", "ist", "relay"), placed=None, equal_lanes=None):
     P = _plan(raw, plan_path) if "ft" in kinds else None
     legs = {}
     for tn in family_closure(raw, type_re):
@@ -539,6 +608,11 @@ def solve(raw, plan_path, c, type_re=None, kinds=("ft", "ist", "relay"), placed=
                     legs[k]["need"] = max(int(legs[k]["need"]), int(legs[k]["have"]) + g["need"])
                     legs[k]["placed"] = g["group"]
     delta, sset = solve_siblings(legs, sibling_pairs(raw, legs))
+    if equal_lanes and P is not None:           # column-equal sibling sets (PV column law): equal adds per lane group
+        lanes = sorted({l for v in equal_lanes.values() for l in v})
+        solve.column_report = column_equalise(lane_leg_map(P, legs, lanes), legs, delta, sset, equal_lanes)
+    else:
+        solve.column_report = {}
     # a sibling set emits all or nothing: any count-only / LOGIC member makes the whole set count-only
     blocked = {sset[k] for k, r in legs.items() if delta.get(k) and (r.get("emit") != "ops" or r["need"] == LOGIC)}
     for k, r in legs.items():
@@ -1006,9 +1080,13 @@ def cmd_order(a):
 
 def cmd_solve(a):
     c = load_calib(a.calib)
+    if a.hop_limit:
+        c["hop_limit_um"] = float(a.hop_limit)
     raw = json.loads(Path(a.plan).read_text())
     kinds = tuple(x for x in a.kinds.split(",") if x)
-    P, legs, delta, sset, pm = solve(raw, a.plan, c, a.types, kinds, a.placed)
+    eq = json.loads(Path(a.equal_lanes).read_text()) if a.equal_lanes else None
+    P, legs, delta, sset, pm = solve(raw, a.plan, c, a.types, kinds, a.placed, eq)
+    colrep = solve.column_report
     
     ops = emit_ops(raw, legs, delta)
     rows = []
@@ -1028,7 +1106,10 @@ def cmd_solve(a):
                        "logic_bound": len(logic), "surplus_legs": sum(1 for r in rows if r.get("surplus")),
                        "surplus_stages": sum(r.get("surplus", 0) for r in rows),
                        "placed_need": len(pm), "placed_unmapped": sum(1 for g in pm if not g["plan_keys"]),
-                       "generator_steps": gens}}
+                       "generator_steps": gens,
+                       "column_groups": len(colrep),
+                       "column_unequal": sorted(g for g, r in colrep.items() if r["status"] != "EQUAL")},
+           "columns": colrep}
     if a.ledger:
         Path(a.ledger).write_text(json.dumps(led, indent=1) + "\n")
     if a.ops:
@@ -1044,6 +1125,9 @@ def cmd_solve(a):
     print(f"WIREPIPE budget {budget_ps(c):.0f} ps reach {led['reach_um']['default']} um (M6/M7 {led['reach_um']['M6M7']}) "
           f"legs {s['legs']} add {s['legs_add']} (max +{s['stations_added_max']}) logic {s['logic_bound']} surplus "
           f"{s['surplus_legs']} ({s['surplus_stages']} stages) placed_need {s['placed_need']} unmapped {s['placed_unmapped']} ops {len(ops)}")
+    if colrep:
+        print(f"WIREPIPE columns {len(colrep)} unequal {len(s['column_unequal'])} padded legs "
+              f"{sum(1 for r in rows if r.get('column_pad'))} {s['column_unequal'][:8]}")
     return 0
 
 
@@ -1084,6 +1168,9 @@ def main(argv=None):
     s.add_argument("--ops")
     s.add_argument("--ledger")
     s.add_argument("--apply")
+    s.add_argument("--hop-limit", type=float, help="ft legs also need ceil(L / UM) - 1 stages (geometric hop rule, e.g. 380 / 405)")
+    s.add_argument("--equal-lanes", help="JSON {group: [lane ids]}: every group adds one cycle count (PV column law, "
+                                         "e.g. PROP-LEG405 pv_flag_groups.json); short lanes are padded on their longest leg")
     k = sub.add_parser("check")
     k.add_argument("base")
     k.add_argument("new")

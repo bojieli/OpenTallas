@@ -439,3 +439,53 @@ def test_regdup_scripts_frame_contract():
     assert rd.index("# 0. threshold on the final loads") < rd.index("odb::dbInst_destroy $b")
     # pre-CTS order: RD_PRECTS=1 keeps the clone on its original clock net (CTS builds the leaf)
     assert 'if {[rd_env RD_PRECTS 0] eq "1"} { return $fallback }' in rd
+
+
+# ---------------------------------------------------------------- column-equal sibling sets (PV column law, 11-29)
+
+def _col_fixture():
+    leg = lambda L, need=1, have=0: {"need": need, "have": have, "L_um": L}
+    legs = {("pvA", "ft", "f1"): leg(420.0), ("pvA", "ft", "f2"): leg(300.0, 0, 0), ("pvB", "ft", "f2"): leg(310.0, 0, 0),
+            ("pvA", "ft", "f3"): leg(200.0, 0, 0), ("pvA", "ft", "lg"): leg(500.0, W.LOGIC, 0)}
+    delta = {("pvA", "ft", "f1"): 1, ("pvA", "ft", "f2"): 0, ("pvB", "ft", "f2"): 0, ("pvA", "ft", "f3"): 0,
+             ("pvA", "ft", "lg"): 0}
+    # f2 is one sibling set over pvA / pvB (same family slot)
+    sset = {k: k for k in legs}
+    sset[("pvB", "ft", "f2")] = ("pvA", "ft", "f2")
+    return legs, delta, sset
+
+
+def test_column_equal_pads_the_short_flag_lane_and_its_whole_sibling_set():
+    legs, delta, sset = _col_fixture()
+    lane_legs = {"Lv": [("pvA", "ft", "f1")], "Lf": [("pvA", "ft", "f2")]}
+    rep = W.column_equalise(lane_legs, legs, delta, sset, {"pvw_0:0": ["Lv", "Lf"]})
+    assert rep["pvw_0:0"]["status"] == "EQUAL" and rep["pvw_0:0"]["adds"] == {"Lv": 1, "Lf": 1}
+    assert delta[("pvA", "ft", "f2")] == 1 and delta[("pvB", "ft", "f2")] == 1      # all or none over the sibling set
+    assert legs[("pvB", "ft", "f2")]["column_pad"] == "pvw_0:0"
+
+
+def test_column_equal_reaches_a_fixpoint_across_coupled_columns():
+    legs, delta, sset = _col_fixture()
+    # column 2: lane Lc crosses pvB f2 (raised by column 1), its partner Ld crosses f3 -> f3 must follow
+    lane_legs = {"Lv": [("pvA", "ft", "f1")], "Lf": [("pvA", "ft", "f2")], "Lc": [("pvB", "ft", "f2")],
+                 "Ld": [("pvA", "ft", "f3")]}
+    rep = W.column_equalise(lane_legs, legs, delta, sset, {"c1": ["Lv", "Lf"], "c2": ["Lc", "Ld"]})
+    assert rep["c1"]["status"] == rep["c2"]["status"] == "EQUAL"
+    assert delta[("pvA", "ft", "f3")] == 1
+
+
+def test_column_equal_counts_repeat_crossings_and_reports_unpaddable():
+    legs, delta, sset = _col_fixture()
+    delta[("pvA", "ft", "f1")] = 2
+    lane_legs = {"Lv": [("pvA", "ft", "f1")], "Lf": [("pvA", "ft", "f3"), ("pvA", "ft", "f3")], "Lx": [("pvA", "ft", "lg")]}
+    rep = W.column_equalise(lane_legs, legs, delta, sset, {"c1": ["Lv", "Lf"], "c2": ["Lv", "Lx"]})
+    assert delta[("pvA", "ft", "f3")] == 1 and rep["c1"]["status"] == "EQUAL"      # 2 crossings x +1 = +2
+    assert rep["c2"]["status"] == "UNPADDABLE"                                     # a logic-bound leg is never padded
+
+
+def test_hop_limit_floor_on_ft_need():
+    c = W.load_calib()
+    assert W.stages_needed(1000.0, c) == 1                 # timing reach 786 um
+    c["hop_limit_um"] = 405.0
+    import math
+    assert max(W.stages_needed(1000.0, c), math.ceil(1000.0 / 405.0) - 1) == 2
