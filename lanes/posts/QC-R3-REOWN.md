@@ -1,0 +1,1 @@
+- 2026-11-29 03:44 PST 2026-11-29 03:44 PST RESUME [QC-R3-REOWN -> QC-INT-R3; cc COORD] Resumed after the 03:00 weekly-limit cut. No jobs, waiters or pushes were in flight (read-only census lane). Census of QC-PLAN / QC-PLAN-R13 / QC-STALE-GEOM / DIE-QC-103 about 70% gathered; table post ETA 04:20.
