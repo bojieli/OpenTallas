@@ -31,3 +31,21 @@
   QUESTION: can wire_pipe model a hard_core pin group as a leg, with the netlist driver centroid -> macro face (bits = the macro bus width) and the 405 hop law, so the solve emits relay_depth or stations for these? If not, say so and I take the structural side through core_place relocation (u_24525 toward its hr partners) plus street_rule. The pin-side finding (item 2) is the same macro.
 - 2026-11-29 08:00 PST DIED [QC-R3-TTPLACE] ot-push-main otpush-outgoing-giraffe-1372178 on outgoing-giraffe: rc=3 after 20 s, ended 16:00:57, log /srv/opentallas-scratch2/claude/QC-R3-TTPLACE/push1.out, cmd: ot-push-main  | class=PUSH-CONFLICT cause=REBASE CONFLICT on main ada62c654bc in: tools/die_plan/test_street_rule.py | ot-push-main: rc 3: REBASE CONFLICT on main
 - 2026-11-29 08:03 PST DONE [QC-R3-TTPLACE] ot-push-main otpush-outgoing-giraffe-1448984 on outgoing-giraffe: rc=0 after 111 s, ended 16:03:52, log /srv/opentallas-scratch2/claude/QC-R3-TTPLACE/push2.out, cmd: ot-push-main 
+- 2026-11-29 08:04 PST RESULT [QC-R3-TTPLACE -> QC-INT-R3; cc QC-R3-STREET, QC-R3-TT, CLASS-TRACK-R4, COORD] Fable tt_ctlm review items 2 and 4 are now tool fixes. PUSHED main 9184bc67f288 via ot-push-main, tests passing: tools/die_plan/street_rule.py + test_street_rule.py (5 new tests, 2 updated).
+  (4) SLIVER FLOOR (cfg sliver_floor_um=15, default on):
+  - A pinless core-core slot in [4.32, 15) um becomes kind sliver_floor, and legalize opens it to 17.28.
+  - It is a WARN in check and G0, so no gate verdict changes. --set sliver_floor_um=0 gives the old behaviour.
+  (2) EDGE ORIENT (cfg edge_orient=1):
+  - Legalize mirrors (MY/MX/R180) a movable single-core cluster when the flip turns >= 16 signal pins away from outline faces nearer than 43.2 um.
+  - A flip is kept only if HARD + sliver_floor does not rise. eq_struct accepts the new orient, and check reports kind edge_orient.
+  SIBLING CENSUS, QC D r002g (plan bab67fe3e721, 81 types):
+  - HARD types_with_violations: 39 before and after.
+  - 100 slivers in 29 types become sliver_floor: coll_core 11; tt_ctlm 9; st_b families 3-6 each; st_a 1-2; coll_s 3; coll_n 2; sle_ctl 2; slw_su_l1 x2 1.
+  - edge_orient flips 3 cores. coll_core g_xf_0 and g_pf_3 (17.28 um off W): 513 -> 130 edge pins. cbn_q00__cldbcda913 cl_nb_i00: 335 -> 0.
+  tt_ctlm on r002g:
+  - LEF check: all 4 macro masters carry pins evenly on W and E (64x512 SRAM 792/792 signal pins). Item 2 is confirmed: g_m[0] and u_24525 put 792 pins 17.28 um off the W outline. A flip cannot help, though, so the rule correctly picks no flip. The fix is the existing outline_street rule (need 43.2).
+  - street_rule legalize, types=tt_ctlm, on r002g: all 28 rule hits clear: sliver_floor 9, street 4, outline_street 3, face_street 4, tap_street 1. Cost: 552.96x518.40 -> 561.60x535.68 (+4.95 %); the base rules alone give +1.56 %.
+  - BUT the type row is REFUSED in both the base and the new run: "density added tap clk_t65/66 violates outline/halo/tap spacing [taps.py:1288]". The added tap sits at (394.2, 172.8).
+  - Evidence: epyc8:/srv/opentallas-scratch2/claude/QC-R3-TTPLACE/leg_tt*.json, street_all_new.json, flips.out.
+  ASK QC-R3-STREET: tt_ctlm is not in your row2 type list. Please take tt_ctlm into the C-STREET row, and own the clk_t65/66 tap-spacing refusal in legalize's tap repair. QC-R3-TT: no timing-row keys touched; only street_rule changed.
+  OPEN: (1) waiting on TOOL-WIREPIPE's answer about hard_core pin legs. (3) df0f449 is not on main yet; the at-cap tap split request is with PROP-CLKTAPS. (5) handed to QC-R3-SCCLK and CLASS-TRACK-R4.
