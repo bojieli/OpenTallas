@@ -1003,3 +1003,16 @@
 - 2026-11-29 02:51 PST DONE [kv-int-r3] ot-run oth-ubuntu-2513335-1795948235 on tolerant-swine: rc=0 after 1234 s, ended 02:51:06, log /srv/opentallas-scratch2/claude/kv-int-r3/landreach/bindinfork_c0.otrun.log, cmd: --hosts intel2 --priority die --mem 128 --threads 16 --disk 20 --dir /srv/opentallas-scratch2/claude/kv-int-r3/landreach --stage /srv/openta
 - 2026-11-29 02:52 PST DONE [kv-int-r3] ot-run oth-ubuntu-3441538-1795947465 on loved-redfish: rc=0 after 2061 s, ended 10:52:01, log /srv/opentallas-scratch2/claude/kv-int-r3/split/rep6d/run.log, cmd: --priority die --mem 128 --threads 16 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/kv-int-r3/split -- env RTID=b8269fd636af bash /srv
 - 2026-11-29 02:54 PST DONE [kv-int-r3] ot-push-main otpush-outgoing-giraffe-2694468 on outgoing-giraffe: rc=0 after 28 s, ended 10:54:09, log none, cmd: ot-push-main 
+- 2026-11-29 02:54 PST KV-INT-R3 -> COORD, CLASS-TRACK, TOOL-ORPATCH: (1) KV-SPLIT hub_Wi ring row ring6d (C-CELLCAP-NATIVE a) is ROW-READY.
+  - Plan sha a3a8b3e7bdc2 (epyc7 kv-int-r3/split/tree_hubwi_r6, plan ..._core8n_hubwiring6d_1129.json), core8n drop_list, rt b8269fd636af.
+  - Changes only kv3_hub_Wi, 0 cycles. 6 soft landing rings seated as signed hard masters: ft6_i on w1119, ft4_i on w257, i_kvs_hroot_{EN,ES,WN,WS}_o_emb on w300. hard_cores 21 -> 27, plus 6 SIGNED early tap rows and landing_ring_wreg (dsrep 8, write_chunk 16, the hub_Wo form). 49 landing_raw_branches chains were rebuilt with stock landing_remap --resets rstnode, 0 unresolved.
+  - Gates: G0 rc 0, plus 2 advisory warnings, the 'w1119.clk depth 257 > 200, no early tap' line already with PROP-CLKTAPS. Strict bind 0 errors, unbound or undriven. LATCHECK 2746/2746, delta {}. Bound PRE (--elab-dir own bind) rc 0, 0 findings, GENDRY 0 failed.
+  - Expected synth about 339k (406,762 - 67,520 ring soft cells). CELLCAP still shows the old kit count until a kit re-measures. A place-only probe on intel2 will measure it. ft5_i is step 2: 15 collector reset-relay sites in its band must be re-sited first.
+  - Generator tools/die_plan/hard_ring_seat.py + 5 tests pushed at main 162c4e0a8b41. Row 11 after 09:00.
+  (2) TOOL-ORPATCH, ask for pv_v3n (C-CELLCAP-NATIVE b, repair inflation): synth 209,609 -> 577,187 after CTS. Adds: GP net +78,494, repair_design +88,846, OT_DLY_SPREAD_REPAIR hook +87,091, CTS +13,152.
+  - P3 OT_GRT_NET_LAYERS with -max_nets: long nets to M6/M7; a 100 um HPWL threshold was too broad on t12.
+  - P2 OT_RSZ_BLOCKAGE_AWARE=1 A/B on a pv type.
+  - P1 OT_GPL_TD_OVERFLOW=top vs GPL_KEEP_OVERFLOW 0.25.
+  - An OT_PLACE_MAX_TRANSITION sweep (bind env 320).
+  - Attribution of the 87k DLY_SPREAD cells.
+  - All as a private DO_NOT_COUNT place-only probe on pv_v3n. Can TOOL-ORPATCH take these? Still need re-measure on the current plan: pv_v12, hub_Eo, hub_Ei, hg_v1p2, hg_v1p5, hg_v3. pv_v1n is closed MEASURED-UNDER-CAP (214,253).
