@@ -199,25 +199,65 @@ def project(tn, t, modules, cache_cells=None, now=None, die=None):
     kit, kit_name = kit_cells(tn, cache_cells, now)
     plan_cells = 0 if t.get("hard_cores") else _i(t.get("cells"))     # with hard cores type.cells counts their content too
     est, basis = struct, f"content {cc:,} ({cword}) + slot {slot:,}"
+    # content that no measurement covers (no type record, no module count) makes `struct` a slot-only LOWER BOUND: say so
+    unmeasured = (not cc) and any(isinstance(c, dict) and c.get("inst") not in {h.get("inst") for h in t.get("hard_cores") or [] if isinstance(h, dict)}
+                                  for c in t.get("contents") or [])
     if kit and kit > est:
         est, basis = kit, f"retained kit synth {kit:,} ({kit_name})"
     if plan_cells and plan_cells > est:
         est, basis = plan_cells, f"plan type.cells {plan_cells:,}"
-    return dict(type=tn, est=est, basis=basis, structural=struct, content=cc, content_basis=cword,
+    if unmeasured and est == struct:
+        basis += " [LOWER BOUND: soft content unmeasured, no kit synth count]"
+    return dict(type=tn, est=est, basis=basis, lower_bound=bool(unmeasured and est == struct), structural=struct, content=cc, content_basis=cword,
                 slot=slot, kit=kit, plan_cells=plan_cells or None, place=round(est * growth(die)), place_growth=growth(die), **ov)
 
 
+STATE_ENV = "OT_KIT_WAVE_STATE"
+STATE_DEFAULTS = ("~/coord/autopilot/kit_wave_state.json",)
+
+
+def state_cells(die, path=None):
+    """{type: {"last": {cells, t0, stage}}} of the newest measured synth count per type of this die, read from the kit-wave state
+    (the as-built counts every wave and private kit left: items[].cells = NATIVE_CELL_COUNT std cells excluding block macros).
+    The fallback of the estimator when the PRECHECK cells cache is absent (S81 c085 check: no cache on the host, module table
+    covers 0 of 38 modules, so content was 0 and kv_leaf t3 read 92.9k against a real 161.4k).  {} when the file is unreadable."""
+    cands = [path] if path else []
+    if os.environ.get(STATE_ENV):
+        cands.insert(0, os.environ[STATE_ENV])
+    cands += list(STATE_DEFAULTS)
+    for c in cands:
+        p = Path(os.path.expanduser(str(c))) if c else None
+        if not p or not p.is_file():
+            continue
+        try:
+            items = (json.loads(p.read_text()).get("items") or {})
+        except (OSError, ValueError):
+            continue
+        out = {}
+        for v in items.values():
+            if not isinstance(v, dict) or v.get("die") != die or not _i(v.get("cells")):
+                continue
+            ts = max([x for x in (v.get("t0"), v.get("t1"), v.get("ts"), v.get("updated"), v.get("t_end")) if isinstance(x, (int, float))] or [0])
+            cur = (out.get(v.get("item")) or {}).get("last") or {}
+            if not cur or ts >= cur.get("t0", 0):
+                out[v.get("item")] = {"last": {"cells": _i(v["cells"]), "t0": ts, "stage": str(v.get("status") or "state")}}
+        if out:
+            return out
+    return {}
+
+
 def _cache(cells_cache, die):
-    """{type: record} of this die from the PRECHECK cells cache (a path, a loaded cache dict, or None = the default file)."""
+    """{type: record} of this die from the PRECHECK cells cache (a path, a loaded cache dict, or None = the default file); when that
+    has nothing for the die, the kit-wave state counts (state_cells)."""
     if isinstance(cells_cache, dict):
         cache = cells_cache
     else:
         try:
             from adv_density import load_cache
         except ImportError:
-            return {}
+            return state_cells(die)
         cache, _ = load_cache(cells_cache)
-    return (((cache or {}).get("cells") or {}).get(die)) or {}
+    return (((cache or {}).get("cells") or {}).get(die)) or state_cells(die)
 
 
 def rows(raw, cells_cache=None, modules=None, types=None, everything=False, now=None):
@@ -254,6 +294,10 @@ def findings(raw, plan_path, tree=None, cells_cache=None, **_kw):
         slot_word = f"; slot alone {r['slot']:,} ({_terms(r)})" if r["slot"] else ""
         out.append(f"WARN ADV-{CHECK} {r['type']}: projected {r['est']:,} synth cells > {FLAG_SYNTH:,} "
                    f"(place ~{r['place']:,} at x{r['place_growth']} vs {CAP:,} cap) from {r['basis']}{slot_word}")
+    lb = [r for r in rr if r.get("lower_bound")]
+    if lb:
+        out.append(f"WARN ADV-{CHECK} lower-bound: {len(lb)} of {len(rr)} soft types have soft content with no measured count and no kit synth count; "
+                   f"their estimates are slot-only lower bounds and cannot clear the {CAP:,} cap (measure one synth or extend cell_budget_modules.json)")
     if rr:
         slot_heavy = sum(1 for r in rr if r["slot"] > FLAG_SYNTH)
         out.append(f"WARN ADV-{CHECK} summary: {len(hits)} of {len(rr)} soft types projected over {FLAG_SYNTH:,} synth "

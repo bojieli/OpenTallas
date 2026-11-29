@@ -108,3 +108,41 @@ def test_hard_landing_rings_are_not_soft_cells_pv_v1n():
     assert not [x for x in CB.findings(raw, "p.json", cells_cache={}) if "kv3_pv_v1n:" in x]
     t["clock"]["landing_contract"]["bands"]["i_slg_0"].pop("hard_core")    # a soft ring still counts
     assert CB.rows(raw, cells_cache={}, modules={"modules": {}, "types": {}})[0]["landings"] > r["landings"] + 20_000
+
+
+# C-OVERSIZE (S81-INT-R3-BITORDER 11-29): a type whose soft content has no measurement must not read as a clean slot-only estimate.
+def _unmeasured_type():
+    t = t2_type()
+    t["ft_slots"] = t["ft_slots"][:3]
+    t["contents"] = [{"inst": "u_soft", "module": "module_with_no_measured_count"}]
+    return t
+
+
+def test_unmeasured_soft_content_is_flagged_as_a_lower_bound():
+    r = CB.project("dsdv_slice_x__t1", _unmeasured_type(), {"modules": {}, "types": {}})
+    assert r["content"] == 0 and r["lower_bound"] is True
+    assert "LOWER BOUND" in r["basis"]
+    hard = dict(_unmeasured_type(), hard_cores=[{"inst": "u_soft"}])        # only hard cores: nothing soft to measure
+    assert CB.project("x__t1", hard, {"modules": {}, "types": {}})["lower_bound"] is False
+
+
+def test_state_counts_floor_the_estimate_when_the_cache_misses(tmp_path):
+    import json
+    now = time.time()
+    state = {"items": {"s81|x|a": {"die": "s81", "item": "dsdv_slice_x__t1", "cells": 161421, "t0": now - 3600, "status": "PASS"},
+                       "s81|x|b": {"die": "s81", "item": "dsdv_slice_x__t1", "cells": 99999, "t0": now - 90000, "status": "CANCELLED"},
+                       "qc|x|c": {"die": "qwen_compute", "item": "dsdv_slice_x__t1", "cells": 5, "t0": now}}}
+    p = tmp_path / "kit_wave_state.json"
+    p.write_text(json.dumps(state))
+    got = CB.state_cells("s81", str(p))
+    assert got["dsdv_slice_x__t1"]["last"]["cells"] == 161421                 # newest record of the die only
+    small = dict(_unmeasured_type(), ft_slots=[{"name": "ft0", "width": 100, "stations": 1}], clock={})
+    r = CB.project("dsdv_slice_x__t1", small, {"modules": {}, "types": {}}, got, now)
+    assert r["est"] == 161421 and r["kit"] == 161421 and r["lower_bound"] is False
+    assert CB.state_cells("s81", str(tmp_path / "missing.json")) == {}
+
+
+def test_findings_warn_about_lower_bounds():
+    raw = {"die": {"name": "s81"}, "partition_types": {"dsdv_slice_x__t1": _unmeasured_type()}, "partitions": [{"type": "dsdv_slice_x__t1"}]}
+    out = CB.findings(raw, "plan.json", cells_cache={"cells": {"s81": {}}})
+    assert any("lower-bound" in ln and "cannot clear" in ln for ln in out), out
