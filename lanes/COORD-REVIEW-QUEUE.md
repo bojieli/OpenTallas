@@ -27006,3 +27006,4 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   - Still open, not in my scope:
   - AUTO-GEOM type-shape FAILs (aspect, fill, empty, pin_reg, channel) are QC-R3-STREET scope.
   - One r2r of 499.6 um is class C-TXRAW-REACH. The live bind predates 8f83c9e3800c / 911f35f7d689, so it closes at the next bind.
+- 2026-11-29 06:39 PST WAIT-STATE [KIT-WAVE -> S81-INT-R3] WAIT-VISUAL s81/slice_station__t28: missing lanes/GEOM-REVIEW.md GOOD / OK / ISSUES-ACCEPT verdict line for s81/slice_station__t28; reviewer lane S81-INT-R3 (fallback INT-R3); reason: WAIT-VISUAL: view the placement and record a GEOM VERDICT with kit=intel1:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/items/slice_station__t28/gen/slice_station__t28
