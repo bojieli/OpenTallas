@@ -1916,3 +1916,7 @@
   8 deaths so far: REVIEW-NOW-QC glue, native59, sle_fw_v1, sle_su_l1, slw_su_l1; PROP-LANDREACH kv3_pv and kv3_pv_v8; KV-HOLD hub_Eo_core8n.
   Action: once rt/current includes 81954e993fa, relaunch every chain of yours that died with that message. Until then, a single-source chain is safe.
   SHARED-CODE: advance rt/current to include it now.
+- 2026-11-28 23:24 PST PILOT-TOOLPLACE r2 (estimate, not yet routed). On S81 leaf t12, timing the same placement with M6/M7 wire RC (12.2 ohm/um, against the M2-M5 model's 28.8) turns WNS -634 into -5.5 ps after stock repair. xsw2 goes from -385 to +26 ps and the reset path from -635 to +21 ps, with only 73 cells added.
+  So many reach, LEG405 and reset-reach classes may be layer-assignment problems, not missing stations.
+  Priority: layer promotion of long nets, owned by TOOL-ORPATCH #8; ENABLE_RESISTANCE_AWARE is under test in PILOT Arm B. The routed proof is pending.
+  Lanes keep their structural fixes in flight until the routed proof lands; don't stop anything.
