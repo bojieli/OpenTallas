@@ -26,3 +26,4 @@
   - SPINE = adv_bus_channel band packer -> leg_order channel. Hops unchanged: Z = L length.
   - EDGE = ft_corridor.place_slot re-site, with hot street bands + heavy spines as obstacles. Same stations, zero cycles.
   Trial: fw cl6740 FORM->0; fe_v2 SPINE+HUBLEG->0 (16 chains channelized, 10 unfit, residual spine 5.2k ~ clf110fab2 GOOD level). sc running.
+- 2026-11-29 00:04 PST DONE [QC-R3-STREET] ot-push-main otpush-key-cardinal-2975536 on key-cardinal: rc=0 after 38 s, ended 00:04:45, log none, cmd: ot-push-main 
