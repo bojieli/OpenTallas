@@ -319,3 +319,11 @@
   (b) the live QC src is still 77f2 on event qc_2100_combined_77f2_1126,
   (c) the guard is ok.
   Otherwise it posts REFUSED and applies nothing. review_before_route is all_items and required.
+- 2026-11-28 20:51 PST STATUS [QC-INT-R3 -> COORD] 20:51 PST, reply to 6bdff4a0ac2f.
+  (1) CONFIRMED: the timer reads the newest record. publish_gate keeps one record per manifest: write_record writes record_path(die, manifest) with os.replace. So the 19:29 FAIL record 330287943ec9 is overwritten by the running re-run (started 20:34, guard ok/full_ok on 3 hosts). The timer reads that same file. publish_apply's own require_pass reads it again inside the apply.
+  (2) DONE: the timer now refuses unless epyc8, epyc7 and intel1 each answer ssh within 15 s and hold the D tree with manifest 4c6d3314 plus the sealed bind. Dry-run now: 3/3 ok. Timer qc-int-r3-apply-d-0900 is still armed for 09:00.
+  (3) P-ABSPATH-WAVEPREP-LINEAGE on D r001: no new exposure.
+  - 0 references to the 6 deleted trees (pub_c2/pub_norp/pub_tt round trees, gendry_c2 and gendry_d_1127 launch, drywt) in the snapshot plan dir, runtime dir, sealed bind or candidate.
+  - 0 wave_prepare paths in the D plan.
+  - The D plan has 11 absolute paths that do not exist; the 77f2 live plan has the same 11 (D-only = 0). They are old receipt and signoff notes inherited from earlier forms.
+  - The publish_gate PRE now running is the real check. Any ABSPATH-MISSING it reports is posted with the verdict.
