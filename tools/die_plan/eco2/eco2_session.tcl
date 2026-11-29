@@ -168,9 +168,12 @@ say "gates $::gates phases $phases"
 # nets -> RCX re-extraction in this session -> re-time both scenes on the extracted RC.  The repairs see Steiner RC on the
 # nets they touch, which the routed result need not keep (hd_lep0N_w: session -63.84, routed -116.96): only the
 # re-extracted timing counts.  A round whose extracted timing is worse than the base on a gate the kit fails is refused
-# after the last round (no finish, no sign-off); a round that does not meet runs the repairs again on the extracted RC
-# (all nets routed), up to OT_ECO2_ROUNDS (default 2).
-set rounds [env_or OT_ECO2_ROUNDS 2]
+# after the last round (no finish, no sign-off); a round that does not meet may repair again on the extracted RC, up to
+# OT_ECO2_ROUNDS (default 1, see below).
+# OT_ECO2_ROUNDS default 1: a second detailed_route in the same session re-writes every net of the design, the frozen
+# clock included (KV kv3_sys_SD_v1 rcx3: round 2 changed 64398 kept nets and all 1497 clock wires; clk_freeze_check
+# refused the DB).  Further rounds go through eco_loop iterations, each a fresh session on the finished, extracted DB.
+set rounds [env_or OT_ECO2_ROUNDS 1]
 set rcx [env_or OT_ECO2_RCX_RULES ""]
 set done_phase ""
 set routed 0
@@ -332,7 +335,8 @@ for {set ::round 1} {$::round <= $rounds} {incr ::round} {
   if {[gate_worse $rm $base]} {
     error "OT_ECO2 REJECTED round $::round: re-extracted timing (TT [dict get $rm tt_setup] / FF [dict get $rm ff_hold]) worse than the base (TT [dict get $base tt_setup] / FF [dict get $base ff_hold]) on a failing gate: no finish"
   }
-  if {[meets $rm]} { set done_phase "routed$::round"; break }
+  # on extracted RC the sign-off gates are the target (the repair margins cover estimate error only)
+  if {("setup" ni $::gates || [dict get $rm tt_setup] >= $::tgt_s) && ("hold" ni $::gates || [dict get $rm ff_hold] >= 0)} { set done_phase "routed$::round"; break }
 }
 if {[llength $::routed_measures] && [gate_worse [lindex $::routed_measures end] $base]} {
   set rm [lindex $::routed_measures end]
