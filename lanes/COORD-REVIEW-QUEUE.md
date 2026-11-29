@@ -26103,3 +26103,9 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   NNfd (216 col, 2 pins) | - | DEFERRED, ODB not found | ETA 11-30 21:00
   capc5r (16 dsdv_slice, 3 pins) | - | DEFERRED, ODB not found | ETA 11-30 21:00
   Note: ba0/ba1/su_smc/attn_hcore/seq_bfp/xrt share one overlay dir viewrows/physical/die_plan/s81/pin_eol_fix_views_1129/; ba0+ba1 both patch gunit__t1 (distinct hard_cores indexes).
+- 2026-11-29 05:08 PST HEAD-TAPMODEL-R3 BLOCK-DIFF 05:25 PST: none of the three re-owned types is SIGNED-CURRENT. Their W13s blocks differ from the signed blocks, so all three private W13s kits continue. Method: rt/current plan_block_identity, with die block_ignore (clock.tap_model, reset.obstacle_model) applied.
+  - hd_st_n4: signed block e58560851195 (plan r17b_e1b) vs W13s 842778e096f6. 27 leaves differ: outline_um, clock.taps, die_islands_um, landing_*, sink_sites_um, ft_slots, count_straps, reset.local_taps_um, reset_start_raw_exports.
+  - hd_spn_wshim_rx: signed block bcabf99e6c1d (r17b_e1b, r18g_s0/s1) vs W13s ed82d2a161c6. 6 leaves differ: clock.reach_fix_sinks, reserved_sites_um, sink_sites_um, tap_max_sinks, tap_target_sinks, count_straps.
+  - hd_spn_wshim_tx: signed block 36dcd5047a38 vs W13s f5e4c45a44c2. 11 leaves differ: landing_contract, landing_local_resets, tap_group, tap_max_sinks, relay_sites, reset.export_seats_um, reset_start_raw_exports and others.
+  - W13s blocks equal the W12f blocks, so W13s did not touch these types.
+  - Kits stay (epyc7, goal grt, in kit_rtl). hd_st_n4 fill/empty is treated as advisory. Correction: my ACK was stamped 05:05; the real time was 05:00.
