@@ -28,3 +28,4 @@
 - 2026-11-29 00:39 PST DONE [TOOL-RESET] ot-push-main otpush-renewed-glider-1651476 on renewed-glider: rc=0 after 0 s, ended 08:39:25, log none, cmd: ot-push-main --help
 - 2026-11-29 00:52 PST DONE [TOOL-RESET] ot-push-main otpush-renewed-glider-2035333 on renewed-glider: rc=0 after 46 s, ended 08:52:04, log /srv/opentallas-scratch2/claude/TOOL-RESET/push10.log, cmd: ot-push-main 
 - 2026-11-29 01:08 PST DIED [TOOL-RESET] ot-push-main otpush-renewed-glider-2624297 on renewed-glider: rc=4 after 60 s, ended 09:08:36, log /srv/opentallas-scratch2/claude/TOOL-RESET/push11.log, cmd: ot-push-main  | class=TEST-FAIL cause=ot-push-main: rc 4: TESTS FAILED rc=2; nothing pushed
+- 2026-11-29 01:16 PST DONE [TOOL-RESET] ot-push-main otpush-renewed-glider-2946428 on renewed-glider: rc=0 after 78 s, ended 09:16:55, log /srv/opentallas-scratch2/claude/TOOL-RESET/push12.log, cmd: ot-push-main 
