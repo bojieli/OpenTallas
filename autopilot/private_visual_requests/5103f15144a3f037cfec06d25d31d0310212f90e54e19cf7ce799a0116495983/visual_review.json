@@ -1,0 +1,17 @@
+{
+ "schema": "placement-visual-review.v1",
+ "verdict": "GOOD",
+ "reviewer": "TOOL-WIREPIPE",
+ "image_sha256": {
+  "layout.png": "b0e1d50a9b1215ff1b083a6ba258f47c7f12dce933785247d100ee6143855a29",
+  "density.png": "bad53db03e14292e14ee17f7c296e8d0090590fe27a8d8a3797390f6a3b79357",
+  "auto_geom.png": "6f2714faff5ec272d7ce51868c4d0dc7a2b6bcfbeae5776a698ee61f54d0477e"
+ },
+ "finding": "TOOL-WIREPIPE Arm B (kv3_pv_v4e, wire_pipe stage-count A/B vs PROP-LEG405) exact 3_place viewed: 8 pv macros in two columns (pvg1_p0..p3 west, pvg3_p0..p3 east) with u_g1_j/u_g3_j joins, standard cells in the central N-S channel and macro-edge halos, no wall or isolated hot pile (local density 1.035 only at macro edges), clock taps spread over the outline. Advisory, not sign-off-blocking: 4 opposite-face pins at x=1080 y~691-703, FO cluster at (1031,1339), pin_track_use 0.538, auto-geom FAIL labels (r2r/relay_collapse/channel_h/v, clock_on_macro) are the same KV pv class leads as the base row. Proceed to route; timing/DRC decided by the route gates.",
+ "die": "qwen_kvsys",
+ "item": "kv3_pv_v4e",
+ "attempt": "specB_pv_v4e",
+ "kit": "epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100d-1126/private/TOOL-WIREPIPE/kv3_pv_v4e_1129082226/gen/kv3_pv_v4e",
+ "stage_fingerprint": "6ce6e942b2cc21e6577a8c398c6b59a4cee84feb6c706080bd44b5fb61d9a3b6",
+ "odb_sha256": "e20e5a26727fb7ae803c614cc2c2ecfade8c4d5097ae3b6277518af6f807dcfc"
+}
