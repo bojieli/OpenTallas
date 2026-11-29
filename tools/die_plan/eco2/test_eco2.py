@@ -343,3 +343,12 @@ def test_grt_noguide_nets_get_gcell_guides_before_drt():
     t = (HERE / "eco2_session.tcl").read_text()
     i = t.index("odb::dbGuide_create")
     assert t.index("global_route -allow_congestion") < i < t.index("detailed_route -droute_end_iter")
+
+
+def test_routed_db_written_before_the_in_session_rcx():
+    # extract_parasitics re-orders every dbWire (OpenRCX orderWires): the DB the finish and clk_freeze_check see must be
+    # the one written before it (KV kv3_sys_SD_v1 rcx4: all 1497 clock wires changed after RCX, 0 kept nets re-routed)
+    s = (HERE / "eco2_session.tcl").read_text()
+    loop = s[s.index("for {set ::round 1}"):]
+    assert loop.index("write_db $out/5_2_route.odb") < loop.index("extract_parasitics -ext_model_file")
+    assert "$::db_written != $::last_routed_round" in s

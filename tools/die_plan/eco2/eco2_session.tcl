@@ -178,6 +178,7 @@ set rcx [env_or OT_ECO2_RCX_RULES ""]
 set done_phase ""
 set routed 0
 set ::rerouted_total 0
+set ::last_routed_round 0
 set ::routed_measures {}
 # worse = below the base AND failing the sign-off gate (TT setup >= target, FF hold >= 0): a setup that slips from -34 to
 # -41.7 while hold goes -8.3 -> +12.2 still passes both gates (KV kv3_sys_SD_v1 11-29)
@@ -260,6 +261,7 @@ for {set ::round 1} {$::round <= $rounds} {incr ::round} {
   } else {
     set routed 1
     incr ::rerouted_total [llength $rip]
+    set ::last_routed_round $::round
     foreach n $rip { set w [$n getWire]; if {$w ne "NULL" && $w ne ""} { odb::dbWire_destroy $w } }
     say "re-route [llength $rip] nets ([llength $dirty] ECO, [llength $drcn] DRC)"
     # the kit routing setup (ORFS global_route.tcl: FASTROUTE_TCL or the layer range)
@@ -323,6 +325,10 @@ for {set ::round 1} {$::round <= $rounds} {incr ::round} {
   if {!$routed || ![llength $rip]} { if {$::round > 1} { say "round $::round: no change" }; break }
   if {$drvs || $::eco2_ant} { say "round $::round: route not clean ($drvs DRC, $::eco2_ant antenna nets): no re-extraction"; break }
   if {$rcx eq ""} { say "no RCX rules (OT_ECO2_RCX_RULES): no in-session re-extraction; the sign-off re-times"; break }
+  # the routed DB is written BEFORE the RCX: extract_parasitics re-orders every dbWire of the design (KV kv3_sys_SD_v1
+  # rcx4: clk_freeze_check saw all 1497 clock wires changed with 0 kept nets re-routed); the finish extracts its own
+  write_db $out/5_2_route.odb
+  set ::db_written $::round
   # RCX of the routed DB (ORFS final_report form), then both scenes re-timed on it
   if {![info exists ::rcx_corner]} { define_process_corner -ext_model_index 0 X; set ::rcx_corner 1 }
   extract_parasitics -ext_model_file $rcx
@@ -342,7 +348,8 @@ if {[llength $::routed_measures] && [gate_worse [lindex $::routed_measures end] 
   set rm [lindex $::routed_measures end]
   error "OT_ECO2 REJECTED: re-extracted timing (TT [dict get $rm tt_setup] / FF [dict get $rm ff_hold]) worse than the base (TT [dict get $base tt_setup] / FF [dict get $base ff_hold]) on a failing gate: no finish"
 }
-write_db $out/5_2_route.odb
+# a session that routed and re-extracted wrote its DB before the RCX (above); otherwise (no route / no RCX) write it now
+if {![info exists ::db_written] || $::db_written != $::last_routed_round} { write_db $out/5_2_route.odb }
 ot_eco_write_changes $out/eco_changes.jsonl $changes [dict create seed $::env(OT_ECO2_ODB) phases $phases]
 set fh [open $out/eco2_result.json w]
 set ms [lmap m $::measures {format "{\"tag\":\"%s\",\"tt_setup\":%s,\"tt_tns\":%s,\"ff_hold\":%s,\"t\":%s}" [dict get $m tag] [dict get $m tt_setup] [dict get $m tt_tns] [dict get $m ff_hold] [dict get $m t]}]
