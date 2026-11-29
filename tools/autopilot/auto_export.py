@@ -1019,6 +1019,59 @@ def legacy_record_shas(root=None, cache_path=None):
     return sorted(out)
 
 
+def _num(x):
+    try:
+        return float(str(x).split()[0])
+    except (ValueError, IndexError, TypeError):
+        return None
+
+
+def indexed_tt_ff(row):
+    """(TT, FF) the INDEX row's src column recorded ('... R-MINIMAL SIGNED TT <n> FF <n> ...'); (None, None) for a legacy row without them"""
+    m = re.search(r'\bTT (\S+) FF (\S+)', row[11] if len(row) > 11 else '')
+    return (_num(m.group(1)), _num(m.group(2))) if m else (None, None)
+
+
+def claim_equivalent_record(L, key, u, osha, rows):
+    """FLEET-OPS-R5 11-29 (COORD, GUARD/EXPORTER MISMATCH): a record whose ODB sha is already a genuine INDEX row is skipped (no second export), but the
+    delete guard looks up the RECORD sha (signoff.json sha256) in exported_records.txt, so the kit that holds it stayed refused for ever (5 epyc10 kits,
+    jobs 012eb2cdb6d4 2282f46a1c17 4d7031b5d791 9d19e99235cb b5c1eec28c1f).  The record is an equivalent copy of the indexed export when (1) the ODB sha256
+    is an INDEX row the exporter read this drain (the rtx-pro/AGIdock INDEX; a ledger-only sighting does not count) and (2) the record's TT and FF equal
+    the figures the indexed row carries (same routed DB, same measured result; a row without figures or a differing figure is not equivalent).  The
+    sha goes into the ledger unit (equiv_records) and write_guard_exported lists it, so the list stays right after every rebuild.  -> True when listed."""
+    rec = u.get('record')
+    if not rec or not re.fullmatch(r'[0-9a-f]{64}', rec):
+        return False
+    row = next((r for r in rows if r[7] == osha), None)
+    if row is None:
+        return False
+    itt, iff = indexed_tt_ff(row)
+    tt, ff = _num(u.get('tt')), _num(u.get('ff'))
+    if None in (itt, iff, tt, ff) or abs(itt - tt) > 1e-6 or abs(iff - ff) > 1e-6:
+        return False
+    cur = L['units'].get(key, {})
+    if rec in cur.get('equiv_records', ()):
+        return False
+    L['units'][key] = dict(cur, state='skip', odb_sha=osha, why='ODB sha already in INDEX / ledger', signoff=cur.get('signoff') or u.get('signoff'),
+                           equiv_records=sorted(set(cur.get('equiv_records', ())) | {rec}), equiv_index_row=row[0] + '/' + row[1])
+    return True
+
+
+def backfill_equivalent(L, cands, rows):
+    """units skipped before the claim existed (state skip, no equiv_records): re-evaluate every candidate record that maps to one; -> number newly listed"""
+    have = {r[7] for r in rows}
+    n = 0
+    for u in cands:
+        if 'err' in u or not u.get('odb') or not u.get('record'):
+            continue
+        key = '%s:%s' % (u['host'], u['odb'])
+        prev = L['units'].get(key) or {}
+        if prev.get('state') == 'skip' and prev.get('odb_sha') in have and claim_equivalent_record(L, key, u, prev['odb_sha'], rows):
+            n += 1
+            say('equivalent record %s of %s listed for the delete guard (ODB sha %s in INDEX, TT/FF equal)' % (u['record'][:12], key, prev['odb_sha'][:12]))
+    return n
+
+
 def write_guard_exported(L, rows, hosts, push=True, git_dir=None):
     """CLEAN-AGGR-R2 (COORD / FABLE-FLOW-2000 item 5): the delete guard keeps a signed result until it is exported.  Write every exported sign-off record
     sha (INDEX 'record' column + ledger units in state done) and every exported ODB sha to ~/.local/state/ot-delete-guard/exported_records.txt and push it
@@ -1033,6 +1086,9 @@ def write_guard_exported(L, rows, hosts, push=True, git_dir=None):
             for c in (u.get('record'), u.get('odb_sha')):
                 if isinstance(c, str) and re.fullmatch(r'[0-9a-f]{64}', c):
                     shas.add(c)
+    for u in L.get('units', {}).values():     # equivalent copies of an indexed export (claim_equivalent_record)
+        if isinstance(u, dict) and u.get('state') == 'skip':
+            shas |= {c for c in u.get('equiv_records') or () if isinstance(c, str) and re.fullmatch(r'[0-9a-f]{64}', c)}
     shas |= main_record_shas(git_dir)
     try:      # legacy INDEX rows (empty record column): their stored signoff.json shas, reported by the rtx-pro cron (legacy_record_shas)
         shas |= {x.strip() for x in open(os.path.join(STATE, 'rtx_record_shas.txt')) if re.fullmatch(r'[0-9a-f]{64}', x.strip())}
@@ -1094,6 +1150,7 @@ def drain(a):
     t1 = time.time()
     seen, listed = set(), []
     stop = [False]
+    guard_dirty = [False]
     last_poll = [time.time()]
 
     def poll_spool():
@@ -1105,6 +1162,9 @@ def drain(a):
     def process(cands, what, repoll=False):
         if stop[0]:
             return
+        if not a.list_only and backfill_equivalent(L, cands, rows):
+            guard_dirty[0] = True
+            save_ledger(L)
         if what.startswith('spool'):
             cands = apply_spool_triage(L, cands)
         todo = pick(cands)
@@ -1153,6 +1213,9 @@ def drain(a):
         key = '%s:%s' % (u['host'], u['odb'])
         if osha in have or any(x.get('odb_sha') == osha and x.get('state') in ('agi', 'meta', 'done') for x in L['units'].values()):
             L['units'][key] = dict(state='skip', odb_sha=osha, why='ODB sha already in INDEX / ledger', signoff=u['signoff'])
+            if not a.list_only and claim_equivalent_record(L, key, u, osha, rows):
+                guard_dirty[0] = True
+                save_ledger(L)
             return
         die, el, kind, how = infer(u, rows)
         u.update(die=die, element=el, kind=kind, how=how, odb_sha=osha, shas=shas, unit='%s__ax_%s' % (el, osha[:10]),
@@ -1185,6 +1248,11 @@ def drain(a):
         for u in listed:
             print('\t'.join([u['die'], u['element'], u['kind'], u['host'], u['signoff'], u['odb_sha'][:12], u['how']]))
     save_ledger(L)
+    if guard_dirty[0]:
+        try:
+            write_guard_exported(L, rows, HOSTS)
+        except Exception as e:
+            say('guard exported list: %s' % e)
     return 0
 
 
