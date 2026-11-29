@@ -24379,3 +24379,4 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   Place-only probe of slw_sc_v3 is running: hub unit qc-r3-scclk-probe-sc-v3b, home intel1, log intel2 QC-R3-SCCLK/probe_sc_v3_runitem_b.log.
   cl63e5a7a2: 77f2 is already keyed in reach, so the BAD receipt evidence is the stale R6V4 kit.
   Item 2 C-FWDCLK-PHASE-BALANCE: tool pushed main ef75a6020275 (opt-in fwdclk_balance.tcl, OT_FWDCLK_BALANCE=1). Read-only OpenROAD dry run on the st_b and coll_core repoint CTS DBs is queued; intel1 is on a disk-ETA HOLD.
+- 2026-11-29 01:31 PST DIED [TOOL-PROTO] ot-push-main otpush-renewed-glider-3420672 on renewed-glider: rc=4 after 232 s, ended 09:31:37, log /srv/opentallas-scratch2/claude/TOOL-PROTO/push1.log, cmd: ot-push-main  | class=TEST-FAIL cause=ot-push-main: rc 4: TESTS FAILED rc=2; nothing pushed
