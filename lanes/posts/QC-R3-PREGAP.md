@@ -1,0 +1,1 @@
+- 2026-11-29 07:04 PST 11-29 07:04 START QC-R3-PREGAP: finding how 77f2 passed adopt/bind without START-SETTLE (rt age vs check level, adopt/apply path, sidecar input), then tool fix + named PASS line in pre.json + read-only recheck of QC/KV/HEAD/S81 live plans. ETA results 10:00 PST, target 11:00.
