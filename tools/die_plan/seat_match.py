@@ -276,7 +276,7 @@ def source_modules(out):
     except (OSError, ValueError):
         extra = []
     absf = lambda f: str(f) if Path(f).is_absolute() else str(base / f)
-    bindf = [ln for ln in (out / "bind.f").read_text(errors="replace").split() if Path(ln).is_file()]
+    bindf = [f for f in E.bindf_paths(out, base)[0] if Path(f).is_file()]      # BINDF-PORTABLE-1129: moved trees map by content hash
     prefer = [absf(f) for f in ab.get("prefer", [])] + [f for f in extra if Path(f).is_file()] + bindf
     prefer = [f for f in prefer if Path(f).exists()]
     idx = E.module_index(ab.get("rtl_roots", ["rtl"]), [absf(f) for f in ab.get("files", [])] + list(extra), str(base)) if base else {}
@@ -458,6 +458,21 @@ def kit_sites(kit):
     return out
 
 
+def kit_rank_alts(kit):
+    """RANKALT-1129 (FABLE-RC-S81 06:47, col_h9_r2__t1 x6): an rs_rank_line RANKS list holds ALTERNATIVE names of one rank and the proc seats the
+    ones the netlist has, e.g. {u_lpad_frame_int_i0.r[4] u_lpad_frame_int_i0.q}: the last ot_dp_dly stage r[D-1] is named after its q alias
+    after synthesis.  -> {first name: [all names]} for the lines with more than one name"""
+    out = {}
+    for n in ("istations.tcl", "istations_post.tcl"):
+        f = Path(kit) / n
+        if f.is_file():
+            for m in re.finditer(r"(?m)^\s*rs_rank_line\s+\{([^{}]*)\}\s+(-?[\d.e+]+)\s+(-?[\d.e+]+)", f.read_text(errors="replace")):
+                alts = m.group(1).split()
+                if len(alts) > 1:
+                    out[alts[0]] = alts
+    return out
+
+
 def kit_macros(kit):
     """SEATMATCH-DEFINES-1129: the defines the kit synthesizes with: a generated kit's config.mk VERILOG_DEFINES (the synth set, e.g. QC
     st_a -DOT_BTAB_S4R -DOT_BTAB_RQ), plus rtl/kit_rtl.json defines + type_defines (bind.py kit-rtl; a kit_topology prep dir has only these)"""
@@ -506,7 +521,15 @@ def kit_scan(kit):
         return None
     text = f.read_text(errors="replace")
     mac = kit_macros(kit)
-    v = judge(rs, text, modules=kit_modules(kit, mac), clones=kit_clones(kit), macros=mac)
+    mods, cl = kit_modules(kit, mac), kit_clones(kit)
+    v = judge(rs, text, modules=mods, clones=cl, macros=mac)
+    for k, alts in kit_rank_alts(kit).items():           # RANKALT-1129: a rank line seats when ANY of its alternative names seats
+        if k in v and not v[k].startswith("OK"):
+            for a in alts[1:]:
+                va = judge({a: rs[k]}, text, modules=mods, clones=cl, macros=mac)[a]
+                if va.startswith("OK"):
+                    v[k] = va
+                    break
     dead = [k for k, x in v.items() if x in ("DEAD-INST", "DEAD-REG")]
     return {"n": len(rs), "counts": dict(Counter(v.values())), "dead": dict(group(dead)),
             "conflict": dict(group([k for k, x in v.items() if x == "CONFLICT"])), "hint": hint(dead, text), "keys": v}
