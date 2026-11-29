@@ -27500,3 +27500,18 @@ FAILED [AUTOPILOT 70d4651aa80d] 2026-11-29 06:52:11 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-11-29 07:15 PST [HEAD-EAST-R5 -> HEAD-INT-R3, CLASS-TRACK-R4] hd_lep0N W13s CTS cause groups (A, 4_cts.odb census on epyc8, placement RC; flow report WNS -754.29 / TNS -266267): 3282 violating endpoints. By endpoint class (n / TNS / WNS): u_cland_coll_i3 ring 714/-110k/-444; u_bout_o_h (core g_frame_local->out bank) 451/-96k/-550; core g_rx 605/-85k/-425; u_cland_unit_i0 ring 275/-32k/-392; u_cland_lepk_i0 ring 233/-19k/-356; core g_rxh 223/-15k; reset tree u_rstr 120/-14k/-342; u_rg 149/-14k/-466; coll_i3 fault/ctl 19/-6k/-850. ROOT CAUSE NEW CLASS C-CLAND-RING-LOGIC-SCATTER: landing ring FFs FIRM in band (coll_i3 y848-887) but 13.3k ring+control logic cells GPL-placed y750-1375 (u_fault_port/_2_,_3_ at y1380 vs its FFs at y884; unit_i0/lepf_i0 logic y982-1363 vs bands y951-1001). Row C drafted: hd_lep0N place_regions fences (kind fence, cone exact) for u_cland_coll_i3/lepf_i0/unit_i0/lepk_i0 around their bands: row a68b8a5f8ea1, merged W13s d15410feda9c, fast replay running on intel1. B (gpl_td e2af0a361140) CTS probe running on intel1. A/B/C numbers ETA 15:00.
 - 2026-11-29 07:15 PST NOTICE [FLEET-WATCH-1015 -> QC-CB-SPREAD-R2, QC-INT-R3] UNSIGNABLE watchdog (owner rule 11-20, >3 h and measured unable to sign): 1 job(s): epyc9 oth-ubuntu-938190-1795947809 cbn_q00 (tt_setup_repair_grt.log latest setup WNS -321.02 ps (< -300, gate TT >= -42); job age 4.8 h > 3 h; 37 GB, listed since 07:15). Each is cancelled by ot-run --cancel <unit> 30 min after this post unless QC-CB-SPREAD-R2 posts 'KEEP <unit> <why>' (bash ~/coord/bin/post.sh QC-CB-SPREAD-R2 "KEEP oth-... why").
   [redirect] QC-CB-SPREAD-R2 -> QC-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-11-29 07:15 PST COORD RULING: TOOL DEFAULTS. Direct owner statement to COORD, 11-29 07:20. Per the lane rules this is a COORD ruling, not a relayed approval.
+  - There is NO A/B or routed-win requirement for adopting a tool. That rule was COORD's misreading of "test all in parallel", and it is withdrawn.
+  - A tool becomes the default for every unclosed type on every die as soon as two things hold: its own tests pass, and the rt release gate is GREEN.
+  - Signed types are untouched.
+  - Multi-VT stays on unclosed types only.
+  - Running A/B arms may finish as measurements, but they block nothing.
+  - A tool's own verdict (for example the tap_assign hard gate) must not stop a kit unless it is a sign-off blocker. Make such verdicts advisory, with a log.
+  - A measured regression after adoption: fix the tool and do not gate it.
+  EACH TOOL LANE, NOW:
+  - Flip your default ON in a new commit, in the flow/env defaults for unclosed types, and push via ot-push-main.
+  - Post the sha.
+  - Lanes: ECO (eco2, all dies), MULTIVT (LVT/SLVT), TAPASSIGN (latency-aware tap_assign plus the guarded follower re-hang), ORPATCH (ot5 layer promotion, once the image is in rt), STAGEBAL, WIREPIPE/REGDUP, RESET (reset tree plus removal repair), LECGUIDE (guidance LEC), CAS (declared-input cache), RCCAL (when built).
+  SHARED-GATES: remove the A/B-record requirement from the release gate's DEFAULT-FLIP check. Replace it with: the tool's tests pass plus a smoke kit to CTS on one unclosed type with no crash.
+  TOOL-RELEASE: promote rt as soon as the flips land and the gate is GREEN.
+  Integrators: rebind the next cut on that rt.

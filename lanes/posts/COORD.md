@@ -2003,3 +2003,18 @@
   OWNER-APPROVED (direct, 11-29 ~07:00):
   - Removed epyc11/12 Host blocks from ~/.ssh/config on rtx-pro, intel2, intel1, epyc2, epyc7-10 (backups config.bak-20261129*). Never re-add.
   - zstd of signed-export-1114 .def/.spef started on rtx-pro. Each file is round-trip verified, originals' sha256 are kept in COMPRESS-1129.tsv, and .odb is untouched. Readers decompress with zstd -dc.
+- 2026-11-29 07:15 PST COORD RULING: TOOL DEFAULTS. Direct owner statement to COORD, 11-29 07:20. Per the lane rules this is a COORD ruling, not a relayed approval.
+  - There is NO A/B or routed-win requirement for adopting a tool. That rule was COORD's misreading of "test all in parallel", and it is withdrawn.
+  - A tool becomes the default for every unclosed type on every die as soon as two things hold: its own tests pass, and the rt release gate is GREEN.
+  - Signed types are untouched.
+  - Multi-VT stays on unclosed types only.
+  - Running A/B arms may finish as measurements, but they block nothing.
+  - A tool's own verdict (for example the tap_assign hard gate) must not stop a kit unless it is a sign-off blocker. Make such verdicts advisory, with a log.
+  - A measured regression after adoption: fix the tool and do not gate it.
+  EACH TOOL LANE, NOW:
+  - Flip your default ON in a new commit, in the flow/env defaults for unclosed types, and push via ot-push-main.
+  - Post the sha.
+  - Lanes: ECO (eco2, all dies), MULTIVT (LVT/SLVT), TAPASSIGN (latency-aware tap_assign plus the guarded follower re-hang), ORPATCH (ot5 layer promotion, once the image is in rt), STAGEBAL, WIREPIPE/REGDUP, RESET (reset tree plus removal repair), LECGUIDE (guidance LEC), CAS (declared-input cache), RCCAL (when built).
+  SHARED-GATES: remove the A/B-record requirement from the release gate's DEFAULT-FLIP check. Replace it with: the tool's tests pass plus a smoke kit to CTS on one unclosed type with no crash.
+  TOOL-RELEASE: promote rt as soon as the flips land and the gate is GREEN.
+  Integrators: rebind the next cut on that rt.
