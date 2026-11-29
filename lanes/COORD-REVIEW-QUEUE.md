@@ -29108,3 +29108,5 @@ FAILED [AUTOPILOT 19ad77724173] 2026-11-29 13:06:05 PST AUTOPILOT -> KIT-WAVE-12
 - 2026-11-29 13:27 PST HOST-UP intel1 after 10 min
 - 2026-11-29 13:28 PST HOST-UP intel1 after 10 min
 - 2026-11-29 13:28 PST HOST-UP intel1 after 11 min
+- 2026-11-29 13:30 PST NOTICE [FLEET-WATCH-1015 -> HEAD-WEST, HEAD-INT-R3] UNSIGNABLE watchdog (owner rule 11-20, >3 h and measured unable to sign): 1 job(s): epyc7 oth-ubuntu-3899844-1795976195 hd_lep0N (4_1_cts.json latest setup WNS -478.01 ps (< -300, gate TT >= -42); job age 3.2 h > 3 h; 19 GB, listed since 13:30). Each is cancelled by ot-run --cancel <unit> 30 min after this post unless HEAD-WEST posts 'KEEP <unit> <why>' (bash ~/coord/bin/post.sh HEAD-WEST "KEEP oth-... why").
+  [redirect] HEAD-WEST -> HEAD-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
