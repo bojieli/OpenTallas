@@ -1,7 +1,5 @@
 {
  "advisory": [
-  "dry_gen",
-  "pre_g0",
   "topology"
  ],
  "band_base": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w13s_1129/physical/die_plan/s81_head/prep/NF15f/prep_r18w8_b/source_plan.json",
@@ -18,19 +16,17 @@
   },
   "dry_gen": {
    "dir": "/home/ubuntu/.local/state/publish-gate/s81_head/4f0adfcde697/hd_lep0N",
-   "gen_host": "intel1",
+   "gen_host": "intel2",
    "item": "hd_lep0N",
    "kind": "type",
-   "origin": "/home/ubuntu/.local/state/publish-gate/s81_head/4f0adfcde697/hd_lep0N/published_gen_origin.json",
-   "origin_sha256": "5e3d37e147d6b85dde2c7373134f197dac806453b804b5c3c791ac824f224b2d",
-   "published_gen_import_declined": "dry GEN did not finish",
-   "rc": 1,
-   "result": "FAIL",
-   "spec_sha256": "a7cac3b13e23688c00f6e86b1e0b23c32dcb9d296d37464c30e42693e4aee28c",
+   "origin_capture_error": "different origin already recorded; use a new jobdir",
+   "preflight_fail_advisory": null,
+   "published_gen_import_declined": "original spec changed",
+   "rc": 0,
+   "result": "DRY-PASS",
    "spec_src": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w13s_1129",
-   "stage": "plan_visual",
-   "verdict": "FAIL",
-   "why": "stage plan_visual: WAIT-PLAN-VISUAL: missing fresh plan image verdict for s81_head/hd_lep0N form b55ecdd3eb4298e6b1d2e4244dae23868719f0d3e7469b9851bfc1eb5a9c89b1; request /home/ubuntu/.local/state/publish-gate/s81_head/4f0adfcde697/hd_lep0N/plan_visual_request.json"
+   "stage": "preflight",
+   "verdict": "PASS"
   },
   "foreign_tree": {
    "advisory": true,
@@ -74,15 +70,9 @@
      ]
     },
     "qc": {
-     "file": "qfd_qc_glue_part.sv",
-     "known": true,
-     "module": "qfd_d2d_static_ovl_sf7_obs1",
-     "params": {
-      "HEAD_CONTEXT": "1",
-      "TXDP": "32'h15011213"
-     },
+     "known": false,
      "role": "qc",
-     "status_tx": "v1"
+     "why": "no bound rtl dir (bind_out/rtl or bind_of_record/rtl) readable"
     },
     "s81": {
      "hdr_ot_pdie_serdes": "10b8a9f1c22e",
@@ -113,13 +103,13 @@
     "verdict": "PASS"
    },
    "g0_rc": 0,
-   "g0_report": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/pubgate/g0-h0_jla6f/g0_report.json",
-   "pre_rc": 97,
+   "g0_report": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/pubgate/g0-2mhefcme/g0_report.json",
+   "pre_rc": 0,
    "reset_solved": false,
-   "tail": "PRE: KW_RT_TOOLS FAIL: incompatible launch stamp in /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/pubgate/pre-b71c5218e0b5 on key-cardinal\n\nG0: empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t58 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t59 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t63 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t64 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t66 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t67 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t70 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\n",
+   "tail": "PRE: ocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t58 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t59 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t63 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t64 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t66 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t67 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t70 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nPRE-TIME ADVISORY 38 s (PRE at 106 s)\n\nG0: empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t58 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t59 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t63 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t64 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t66 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t67 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t70 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\n",
    "tools": "rt",
    "tools_dir": "/srv/opentallas-scratch2/claude/rt/b71c5218e0b5/tools/die_plan",
-   "verdict": "FAIL"
+   "verdict": "PASS"
   },
   "schema": {
    "rc": 0,
@@ -139,12 +129,12 @@
    "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w13s_1129/physical/die_plan/s81_head/prep/NF15f/prep_r18w13s_int_1129/source_sidecar.json"
   ]
  },
- "gate_s": 81.9,
+ "gate_s": 610.7,
  "hosts": [
-  "intel1",
+  "intel2",
   "epyc7",
   "epyc8",
-  "intel2"
+  "intel1"
  ],
  "item": "hd_lep0N",
  "manifest_hash": "4f0adfcde697fd82ef9a064aed0f69463291b95dcdf79e7460eea7e8f2b8641f",
@@ -169,8 +159,8 @@
  "remap_base": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w13s_1129/physical/die_plan/s81_head/prep/NF15f/prep_r18w12_int_1126/source_plan.json",
  "rows_proofs": [],
  "schema": "opentallas.publish_gate.v1",
- "static_s": 81.9,
- "t": 1795927403.814792,
+ "static_s": 167.7,
+ "t": 1795927625.5783718,
  "tree": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w13s_1129",
- "verdict": "FAIL"
+ "verdict": "PASS"
 }
