@@ -54,3 +54,4 @@
   QC glue (77f2): A wns -153.26 tns -2175 | B wns -14.66 tns -115 (both rt 65593201).
   KV kv3_pv_v6ne (D 5bee15cebae2): A wns -1494.76 tns -486318 | B wns -1034.51 tns -326793 (A rt b63d9295, B rt 65593201).
   HEAD hd_lep0N_w / QC tt_ctlm: placing. Not yet a sign-off number: routed TT setup, FF hold and DRC come from the route stage. Blocker: the B arms (t12, KV) and glue A were refused on resume after GOOD placement reviews by the RUN-BIND .rt_pin_run.json bug (fix a48a2778ccc5, waiting for gated release); they will be rebuilt from place on the fixed rt. t12 A is at GRT and KV A at CTS, unaffected.
+- 2026-11-29 05:21 PST DONE [TOOL-MULTIVT] ot-run oth-ubuntu-1409899-1795958463 on renewed-glider: rc=0 after 1250 s, ended 13:21:35, log /srv/opentallas-scratch2/claude/TOOL-MULTIVT/spec_lepw_rvt/preflight_route.live.log, cmd: --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w12_1126/priv
