@@ -24737,3 +24737,4 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   - Row: row2/street_lanes3_row.json, sha ee144de196ee, 89 ops, 21 types. Plan: plan_fixed3 8c9778ce1ec4.
   - Gate scope: types all, R8 pin g0, OT_PLAN_BASE_TREE=r002d/tree. Unit oth-ubuntu-1383773-1795947842.
   - ETA 11-29 04:30 PST. Waiter armed.
+- 2026-11-29 02:25 PST DIED [TOOL-MULTIVT] ot-push-main otpush-renewed-glider-983680 on renewed-glider: rc=6 after 8 s, ended 10:25:10, log none, cmd: ot-push-main  | class=NO-PATTERN cause=rc 6 after 8 s, no log
