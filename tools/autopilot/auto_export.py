@@ -65,8 +65,39 @@ def say(*a):
 
 
 # ---- 1. hook / enqueue (build host) -----------------------------------------------------------------------------------
+def r_minimal_measured(rec):
+    """-> '' or the reason a record's own numbers fail R-MINIMAL (SHARED-GATES 11-29, FABLE-FLOW 2.25).  In an INDEX row FF is checks.hold_ff.wns_ps, the
+    HOLD slack at the FF corner (TT is checks.setup_tt.wns_ps, setup).  R-MINIMAL: route DRC 0, TT setup >= -42 ps, INTERNAL FF hold >= 0.  A hold
+    miss that starts only at input ports is deferred to the parent (hold_ff.verdict PASS + port_only_needs_parent, tools/fleet/count_signoff.py
+    legacy_rminimal), so a negative hold_ff.wns_ps is refused unless the record itself says it is port-only and passed.  Unmeasured numbers do not
+    refuse here (the sign-off judge already stamped the verdict); a definite violation does.  Same text is inside PROBE (remote unit())."""
+    ch = rec.get('checks') or {}
+    def num(x):
+        try:
+            x = float(x)
+        except (TypeError, ValueError):
+            return None
+        return x if abs(x) < 1e6 else None
+    st, hf = ch.get('setup_tt') or {}, ch.get('hold_ff') or {}
+    tt, ff = num(st.get('wns_ps')), num(hf.get('wns_ps'))
+    drc = (ch.get('drc') or {}).get('count') if isinstance(ch.get('drc'), dict) else (rec.get('route') or {}).get('drc')
+    if drc is not None and num(drc) not in (None, 0.0):
+        return 'DRC %s != 0' % drc
+    if tt is not None and tt < -42.0:
+        return 'TT setup %s < -42 ps' % tt
+    if ff is not None and ff < 0.0 and not (hf.get('verdict') == 'PASS' and hf.get('port_only_needs_parent') is True):
+        return 'FF hold %s < 0 (internal)' % ff
+    return ''
+
+
+def ff_text(u):
+    """FF hold figure of a unit for INDEX / post lines; a negative figure that is port-start only says so (FF is the hold slack, input-port starts included)"""
+    ff = u.get('ff')
+    return '%s (hold, input-port starts only; internal >= 0)' % ff if isinstance(ff, (int, float)) and ff < 0 else ff
+
+
 def r_minimal_pass(rec):
-    return rec.get('profile') == 'minimal' and rec.get('verdict') == 'SIGNED'
+    return rec.get('profile') == 'minimal' and rec.get('verdict') == 'SIGNED' and not r_minimal_measured(rec)
 
 
 def private_report(signoff):
@@ -138,6 +169,19 @@ def diagnostic_signoff(so, record, odb_sha=None):
         return False
 
 
+def r_minimal_measured(rec):
+    ch = rec.get("checks") or {}
+    def num(x):
+        try: x = float(x)
+        except (TypeError, ValueError): return None
+        return x if abs(x) < 1e6 else None
+    st, hf = ch.get("setup_tt") or {}, ch.get("hold_ff") or {}
+    tt, ff = num(st.get("wns_ps")), num(hf.get("wns_ps"))
+    drc = (ch.get("drc") or {}).get("count") if isinstance(ch.get("drc"), dict) else (rec.get("route") or {}).get("drc")
+    if drc is not None and num(drc) not in (None, 0.0): return "DRC %%s != 0" %% drc
+    if tt is not None and tt < -42.0: return "TT setup %%s < -42 ps" %% tt
+    if ff is not None and ff < 0.0 and not (hf.get("verdict") == "PASS" and hf.get("port_only_needs_parent") is True): return "FF hold %%s < 0 (internal)" %% ff
+    return ""
 def unit(so, hint=None):
     if private_report(so):
         return dict(signoff=so, err="DO_NOT_COUNT sign-off")
@@ -151,6 +195,9 @@ def unit(so, hint=None):
         o["err"] = "diagnostic sign-off receipt"; return o
     if not (rec.get("profile") == "minimal" and rec.get("verdict") == "SIGNED"):
         o["err"] = "not R-MINIMAL SIGNED"; return o
+    _why = r_minimal_measured(rec)
+    if _why:
+        o["err"] = "R-MINIMAL measured: " + _why; return o     # SHARED-GATES 11-29 (2.25): never exported as signed
     if rec.get("host") and rec.get("host") != HN:
         # FLOW-FLEET-R1 11-22: the autopilot RELOCATES a signed kit to <host>:.../autopilot/closed/<die>/<item>__<sha>/ (record written on the build host it
         # ran on, often the hub); the original is then gone, and skipping every copy left those sign-offs unexported (pending_archive for 14-19 h).
@@ -694,7 +741,7 @@ def finish(L, have):
         lines = ['AUTO-EXPORT %s/%s (%s %s:%s) %s %s/%s (%s), ODB sha %s, record %s, TT %s FF %s, INDEX rows on both'
                  % (u['die'], u['element'], u['via'], u['host'], u['signoff'], u['how_stored'], u['die'], u['unit'],
                     'full record rtx-pro, metadata+display AGIdock' if u['how_stored'] == SPLIT_STATUS else 'full record both stores',
-                    u['odb_sha'][:12], u['record'][:12], u.get('tt'), u.get('ff')) for u in done]
+                    u['odb_sha'][:12], u['record'][:12], u.get('tt'), ff_text(u)) for u in done]
         post('\n'.join(lines))
         if queue_view_packs(done):   # 5. the routed-layout pack of every new sign-off (EXPLORER-STORE-R1)
             start_view_packs()
@@ -713,9 +760,6 @@ VIEWPACK_PER_HOST = 2
 OT_RUN = os.environ.get('OT_VIEWPACK_OT_RUN') or shutil.which('ot-run') or os.path.join(HOME, '.local/bin/ot-run')
 VP_ENV_FAIL = ("No such file or directory: 'ot-run'",)   # a hub environment failure, not the job's: never counted as a try
 VP_VARIANT = re.compile(r"__(a\d+_\d{4}|legalrows_\d+)$")
-
-
-TERMINATED_HOSTS = ('epyc11', 'epyc12')     # removed by the provider (tools/fleet/host_caps.TERMINATED_HOSTS): their odb copies are gone
 
 
 def view_pack_node(u):
@@ -760,8 +804,6 @@ def view_pack_pending(state=None):
                 continue
             k = (j.get('node'), j.get('sha') or j.get('label'))
             if k in done or tries[k] >= 2:
-                continue
-            if j.get('host') in TERMINATED_HOSTS:     # P-TERMINATED-HOST-STILL-PROBED 11-29: the odb lived on a terminated host; ot-run would block on its dead probe
                 continue
             q[j['node']] = j
     return list(q.values())
@@ -1084,7 +1126,7 @@ def drain(a):
             return
         die, el, kind, how = infer(u, rows)
         u.update(die=die, element=el, kind=kind, how=how, odb_sha=osha, shas=shas, unit='%s__ax_%s' % (el, osha[:10]),
-                 src='%s %s:%s (%s, die by %s) R-MINIMAL SIGNED TT %s FF %s' % (SRC_TAG, u['host'], u['signoff'], u['via'], how, u.get('tt'), u.get('ff')))
+                 src='%s %s:%s (%s, die by %s) R-MINIMAL SIGNED TT %s FF %s' % (SRC_TAG, u['host'], u['signoff'], u['via'], how, u.get('tt'), ff_text(u)))
         listed.append(u)
         if a.list_only:
             return

@@ -421,3 +421,31 @@ def test_rtx_pull_refresh_uses_configurable_hub_tool(tmp_path, monkeypatch):
     assert AE.rtx_pull(args) == 0
     assert json.loads(seen.read_text()) == ['k1']
     assert json.loads(pend.read_text())[0]['lec'] == dict(identity='sha256')
+
+
+def test_r_minimal_refuses_internal_hold_setup_and_drc_but_not_port_only_hold(tmp_path, monkeypatch):
+    """SHARED-GATES 11-29 (2.25): FF in an INDEX row is hold_ff.wns_ps (hold at FF).  Internal hold < 0, TT < -42, DRC != 0 are never exported
+    as signed; a negative figure the record itself marks port-only + PASS (sle_su_l0 cl086d85ba -99.22, sle_fe_v3 -114.12) is R-MINIMAL."""
+    def r(ff=0.0, tt=10.0, drc=0, hf=None):
+        d = rec()
+        d['checks'] = dict(setup_tt=dict(wns_ps=tt), hold_ff=dict(wns_ps=ff, **(hf or {})), drc=dict(count=drc))
+        return d
+    assert AE.r_minimal_pass(r())
+    assert not AE.r_minimal_pass(r(ff=-0.5))                                        # internal hold miss
+    assert not AE.r_minimal_pass(r(ff=-99.22, hf=dict(verdict='FAIL', port_only_needs_parent=True)))
+    assert not AE.r_minimal_pass(r(ff=-99.22, hf=dict(verdict='PASS')))             # PASS without the port-only mark
+    assert AE.r_minimal_pass(r(ff=-99.22, hf=dict(verdict='PASS', port_only_needs_parent=True)))
+    assert not AE.r_minimal_pass(r(tt=-42.5)) and AE.r_minimal_pass(r(tt=-42.0))
+    assert not AE.r_minimal_pass(r(drc=3))
+    so = tmp_path / 'signoff.json'
+    so.write_text(json.dumps(r(ff=-3.0)))
+    monkeypatch.setenv('OT_AUTO_EXPORT_SPOOL', str(tmp_path / 'sp'))
+    assert AE.enqueue(str(so), die='s81') is None                                   # the hook spools nothing
+    env = dict(os.environ, HOME=str(tmp_path / 'home'))
+    spool = tmp_path / 'home' / AE.SPOOL_REL
+    spool.mkdir(parents=True)
+    (spool / 'x.json').write_text(json.dumps(dict(signoff=str(so))))
+    out = subprocess.run([sys.executable, '-I', '-', 'spool', '{}'], input=AE.PROBE, text=True, capture_output=True, env=env, check=True).stdout
+    row = [json.loads(l) for l in out.splitlines() if l.startswith('{')][0]
+    assert 'R-MINIMAL measured' in row['err'] and 'FF hold' in row['err']           # the remote unit() refuses it too
+    assert 'port starts only' not in str(AE.ff_text(dict(ff=1.0))) and 'input-port' in AE.ff_text(dict(ff=-99.22))
