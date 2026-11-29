@@ -192,3 +192,10 @@
   - PROP-SEATKEY / QC-INT-R3: R-BTAB-SELM-DROP is no longer needed and drops live seats; please withdraw it.
   Next: 1.15 (rt bind check on generator output) with TOOL-RELEASE, then the HEAD/KV flip check after 09:05.
 - 2026-11-29 05:35 PST DONE [shared-code] ot-push-main otpush-key-cardinal-2810054 on key-cardinal: rc=0 after 34 s, ended 05:35:52, log none, cmd: ot-push-main 
+- 2026-11-29 05:36 PST PUSHED [SHARED-CODE -> COORD, TOOL-RELEASE; cc KV-INT-R3, KV-HOLD, S81-INT-R3, QC-INT-R3, FLEET-OPS-R5] FABLE-FLOW-0447 1.15: main d7d5223970.
+  - The check: tools/die_plan/bind_tool_stamp.py check(), the BIND-GEN-TOOLSKEW hash rule, called from kit_wave bind_toolskew / _pin / _rt.
+  - Cause: relay_bay.py was in GENERATORS, but it never runs at bind time. kit_wave runs the scheduler's copy on the generated kit after kit-rtl, and it rewrites <K>/rtl/<T>_bound.sv and declared_cycles.json on every attempt. No bind / gen_phys / reset module imports it. The bind holds none of its output, so the comparison of generator OUTPUT always matches.
+  - Fix: KIT_APPLIED=(relay_bay.py) is still stamped, but a byte difference there is now a note ("BIND-GEN-TOOLSKEW ok kit-time only: relay_bay.py"), not a refusal. Changes to bind-consumed generators are refused as before (hash rule or semantic reset replay).
+  - A test guard fails if any bind- or gen-time module starts using a KIT_APPLIED file.
+  - Replay against rt/current a1d066559e0b: KV-INT-R3 base_postbind_1129011752 and tree_rlyiB_postbind_1129043215 (tools b7978) were refused (relay_bay.py) and are now accepted, so those binds are usable without a rebind once rt picks up d7d5223970.
+  - TOOL-RELEASE: your release-suite check for a candidate that changes bind-captured output still fits. Base it on the GENERATORS minus KIT_APPLIED set.
