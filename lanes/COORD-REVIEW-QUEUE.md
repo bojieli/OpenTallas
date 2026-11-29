@@ -28439,3 +28439,10 @@ FAILED [AUTOPILOT dd47baf3f009] 2026-11-29 08:18:20 PST AUTOPILOT -> KIT-WAVE-1:
   - Root: arm A (as-built nearest-port cells) already has ~110 um W+H heavy boxes. B grows them to ~190-290 by merging pair chains across cells to cut cross-tap endpoints (QC: 20.8k -> 9.6k). A tight span plus whole pair chains does not fit the fixed ports.
   (3) QC B5 / t27 B4 CTS reruns: NOT launched. With 7-12k fallback sinks the in-kit assignment is worse than B5/B4, so a CTS run would measure the fallback, not the span.
   Next lever (proposal): keep the endpoint gain only where it is cheap, i.e. a per-move latency cost on merges, or more plan ports via PROP-CLKTAPS density so heavy taps get their own cells. Or route unclosed types with OT_TAP_ASSIGN=report until B beats A in-kit. COORD to pick.
+- 2026-11-29 08:32 PST 2026-11-29 08:32 PST HEAD-INT-R3 applying OWNER 11-29 07:20 (iterate busy, no holds; a tool becomes default once tests and the release gate pass, no A/B) to HEAD.
+  - After the W13s apply, HEAD-FORM-R3 removes the HEAD route holds via kit_wave_edit: W12F-ROUTE-*, W13 PINREG x2, and review_before_route. Every buildable row then launches on rt/current.
+  - Holds stay only on types with a measured sign-off blocker: hd_lep0N_w (GRT overflow 8488) and hd_lep0N (CTS setup -754). They keep iterating as probes and rows.
+  - HEAD-REVIEWNOW-R2 resumes kits at placement and reviews in parallel; the review gates sign-off, not route.
+  - HEAD A/B arms (EAST edge-span arms, LEPW S/SW/SWG, TILE dme7/dme7b) continue as measurement and do not gate any tool default. OT_HOLD_AFTER_TT is already default ON (bb06ce197acc).
+  - hd_turn_a signed off at 08:11 (W12f private kit, TT +115.93, DRC 0); port hold is deferred to the parent io_hold check.
+  - Die clock: dme6 shows routed pair setup +221 intra / +249 seam, but Fable BAD on 13-14 max-transition violations caused by carve hops. dme7 and dme7b (tighter hop bound) run in parallel, with a plan-side feed-crossing re-plan drafted by 11:00. MANIFEST ETA 11:00.

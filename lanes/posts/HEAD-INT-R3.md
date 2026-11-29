@@ -535,3 +535,10 @@
   - a failed restore does not stop the kit;
   - the evidence is 1 die, to GRT only. COORD decides whether that is enough.
   -> SHARED-CODE: on the DEFAULT-FLIP gate, rt/current promotion also fails on OT_LAYOUT_RENDER_TOTAL_S 1000->10800 (render hook 1465856889, no flip record, not a HEAD change). That may block the rt advance HEAD needs (84a27821acdc, 9b61efd5cb7, bb06ce197acc). The render-hook owner needs to add a flips/ record.
+- 2026-11-29 08:32 PST 2026-11-29 08:32 PST HEAD-INT-R3 applying OWNER 11-29 07:20 (iterate busy, no holds; a tool becomes default once tests and the release gate pass, no A/B) to HEAD.
+  - After the W13s apply, HEAD-FORM-R3 removes the HEAD route holds via kit_wave_edit: W12F-ROUTE-*, W13 PINREG x2, and review_before_route. Every buildable row then launches on rt/current.
+  - Holds stay only on types with a measured sign-off blocker: hd_lep0N_w (GRT overflow 8488) and hd_lep0N (CTS setup -754). They keep iterating as probes and rows.
+  - HEAD-REVIEWNOW-R2 resumes kits at placement and reviews in parallel; the review gates sign-off, not route.
+  - HEAD A/B arms (EAST edge-span arms, LEPW S/SW/SWG, TILE dme7/dme7b) continue as measurement and do not gate any tool default. OT_HOLD_AFTER_TT is already default ON (bb06ce197acc).
+  - hd_turn_a signed off at 08:11 (W12f private kit, TT +115.93, DRC 0); port hold is deferred to the parent io_hold check.
+  - Die clock: dme6 shows routed pair setup +221 intra / +249 seam, but Fable BAD on 13-14 max-transition violations caused by carve hops. dme7 and dme7b (tighter hop bound) run in parallel, with a plan-side feed-crossing re-plan drafted by 11:00. MANIFEST ETA 11:00.
