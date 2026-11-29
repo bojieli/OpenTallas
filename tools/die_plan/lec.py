@@ -9154,6 +9154,8 @@ def guidance_renames(L, g, rec):
     keep = []
     for side, a, b, rid in g["renames"]:
         P, C = (L.tp, L.tc) if side == "gate" else (L.gp, L.gc)
+        if rid in g.get("synth_renames", ()):
+            a, b = _synth_key(L, a), _synth_key(L, b)
         if rid in g.get("synth_renames", ()) and (a not in P or b in P or b not in (L.gp if side == "gate" else L.tp)):
             syn["not_applied"]["rename: netlist does not bear it out"] += 1
             continue
@@ -9178,6 +9180,15 @@ def guidance_renames(L, g, rec):
     return n
 
 
+def _synth_key(L, k):
+    """a synthesis record names registers as the synthesis frontend did ('u.genblk1.g.q[0]'); lec.py keys drop unnamed
+    generate scopes (key_points GENBLK) -> the key as lec.py has it"""
+    if k in L.gp or k in L.tp:
+        return k
+    nk = GENBLK.sub("", k)
+    return nk if (nk in L.gp or nk in L.tp) else k
+
+
 def _synth_stat(g, rec):
     """rec['guidance']['synth']: synthesis-recorded hints applied / not applied (by reason)"""
     if "synth_stat" not in g:
@@ -9199,6 +9210,8 @@ def guidance_sides(L, g, rec):
         rid = g["hint_src"].pop((sd, k))
         refs = [k] + ([h[2]] if h[0] == "eq" else [])
         if (sd, k) in g.get("synth", ()):
+            k = _synth_key(L, k)
+            refs = [k]
             why = ("register on neither side" if k not in L.gp and k not in L.tp else
                    "the netlist kept the flop" if k in L.tp else None)
             syn = _synth_stat(g, rec)
@@ -9218,6 +9231,7 @@ def guidance_sides(L, g, rec):
         g["hint_src"][(nsd, k)] = rid
     for rid, mem in g.get("synth_merges", ()):     # synthesis merge classes: survivor = the member the netlist kept
         syn = _synth_stat(g, rec)
+        mem = [_synth_key(L, x) for x in mem]
         nowhere = [x for x in mem if x not in L.gp and x not in L.tp]
         if nowhere:
             syn["not_applied"]["merge: register on neither side"] += len(nowhere)

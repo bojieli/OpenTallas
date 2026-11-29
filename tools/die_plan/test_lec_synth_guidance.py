@@ -312,3 +312,12 @@ def test_lec_proves_the_synthesised_kit_through_the_synth_records(tmp_path):
     p.write_text("".join(json.dumps(x) + "\n" for x in bad))
     rc, r = _lec(k)
     assert rc == 1 and r["verdict"] == "GUIDANCE FAIL" and r["guidance"]["errors"]
+
+
+def test_synth_names_with_unnamed_generate_scopes_resolve(tmp_path, monkeypatch):
+    """the synthesis frontend names an unnamed generate scope 'genblk1.'; lec.py keys drop it"""
+    L = _design(tmp_path)
+    recs = [_srec("merge", keep="genblk1.a", merged=["genblk2.b"]), _srec("constant", reg="genblk1.c", value=0)]
+    g, rec = _stage_g(tmp_path, monkeypatch, L, recs)
+    assert not rec["guidance"]["errors"] and rec["guidance"]["synth"]["applied"] == 2
+    assert L.hyp[("gold", "ff:u_dut.b")] == ("eq", "gold", "ff:u_dut.a", 0)
