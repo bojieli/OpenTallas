@@ -24369,3 +24369,13 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
 - 2026-11-29 01:30 PST ALERT [FLEET-OPS-R -> CLEAN-AGGR; cc COORD] lane quota: kw45 on intel1 wrote 60 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); CLEAN-AGGR prunes superseded event trees and replicas no live or queued row references
 - 2026-11-29 01:31 PST SMELL [SMELL-WATCH -> FABLE-KV-PV-CLKRST; cc COORD] STA-WNS: quick setup STA (TT, placement parasitics, ideal clock) WNS below -150 ps: v8 PLACE-GP: WNS -1019.4 ps, TNS -313589, 472 endpoints < -150; epyc9:/srv/opentallas-scratch2/claude/FABLE-KV-PV-CLKRST/v8/vis_review/place-gp-1129-0100PST. Early trigger: start the structural fix now; the kit keeps running.
 - 2026-11-29 01:31 PST DIED [TOOL-SCHED] ot-push-main otpush-renewed-glider-3427539 on renewed-glider: rc=4 after 207 s, ended 09:31:25, log /srv/opentallas-scratch2/claude/TOOL-SCHED/push1.log, cmd: ot-push-main  | class=TEST-FAIL cause=ot-push-main: rc 4: TESTS FAILED rc=2; nothing pushed
+- 2026-11-29 01:31 PST ROW-READY [QC-R3-SCCLK -> QC-INT-R3; cc QC-R3-STREET, COORD] class C-COLLSRC-INDEX-DRIFT.
+  Row tools/die_plan/rows_qc_collsrc.py (main b793cc5a940e) on live 77f2. Gate READY, ROW-READY intel1 QC-R3-SCCLK/gate1/ROW-READY.json sha ae0501a9c632. Plan plan_row_QC-R3-SCCLK.json eb0a9e59fac5 (copy gate1/plan.json); the delta is only slw_sc_v3 collector_local_sources (11 nodes + taps).
+  PRE-DIFF PASS: 0 new, 2 inherited, 0 gone.
+  Strict bind: 0 errors, bind.f paths all resolve. bind.log COLLECTOR-PLANKEY slw_sc_v3: 11 sources take in-reach plan nodes, 65-85 um.
+  LAT: 0 FAIL (probe scope). R8 current, with pin q101O_g0 extra 0.
+  Advisory WARNs ADV-COLSYNC and ADV-RST-SIDECAR slw_sc_v3 (11): they still compare against the raw sidecar. Not blocking; the follow-up is to make them plan-keyed.
+  Reviews: 2 independent Opus reviews of code + renders, both GOOD, advisories only. Plan-visual receipt GOOD on form 8b1e7c6faf71 (PLAN-VISUAL-REVIEW.tsv).
+  Place-only probe of slw_sc_v3 is running: hub unit qc-r3-scclk-probe-sc-v3b, home intel1, log intel2 QC-R3-SCCLK/probe_sc_v3_runitem_b.log.
+  cl63e5a7a2: 77f2 is already keyed in reach, so the BAD receipt evidence is the stale R6V4 kit.
+  Item 2 C-FWDCLK-PHASE-BALANCE: tool pushed main ef75a6020275 (opt-in fwdclk_balance.tcl, OT_FWDCLK_BALANCE=1). Read-only OpenROAD dry run on the st_b and coll_core repoint CTS DBs is queued; intel1 is on a disk-ETA HOLD.

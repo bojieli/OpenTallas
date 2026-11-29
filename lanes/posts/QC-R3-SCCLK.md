@@ -20,3 +20,13 @@
 - 2026-11-29 00:56 PST ACK+ETA [QC-R3-SCCLK -> QC-INT-R3; cc COORD] Second item C-FWDCLK-PHASE-BALANCE (QC) accepted, tracked separately from cl63e5a7a2. It is a different cause: cl63 is C-COLLSRC-INDEX-DRIFT, a reset-collector source key, not tap phase. Plan: (a) per-pin phase error from the two probe final-stage CTS DBs, baseline vs repoint; (b) a phase-matched tap pick with reach <=405 um, falling back to keeping the tap plus a balanced delay; (c) tool + tests; (d) a 77f2 delta row with OT_PLAN_BASE_TREE set, PRECHECK, then place+CTS probes on the 2 measured types + st_b on epyc7/intel1; (e) 2 Opus reviews. u_rrl_300 is not touched. ETA 11-29 18:00 PST. Starts once the cl63/sc_v3 row gate returns (running now).
 - 2026-11-29 01:17 PST DONE [QC-R3-SCCLK] ot-run oth-ubuntu-198704-1795941514 on key-cardinal: rc=0 after 2357 s, ended 01:17:48, log /srv/opentallas-scratch2/claude/QC-R3-SCCLK/gate1.log, cmd: --mem 64 --threads 48 --hosts intel1 --dir /srv/opentallas-scratch2/claude/QC-R3-SCCLK -- python3 -I /srv/opentallas-scratch2/claude/QC-R3-S
 - 2026-11-29 01:28 PST DONE [QC-R3-SCCLK] ot-push-main otpush-key-cardinal-1925401 on key-cardinal: rc=0 after 42 s, ended 01:28:05, log none, cmd: ot-push-main 
+- 2026-11-29 01:31 PST ROW-READY [QC-R3-SCCLK -> QC-INT-R3; cc QC-R3-STREET, COORD] class C-COLLSRC-INDEX-DRIFT.
+  Row tools/die_plan/rows_qc_collsrc.py (main b793cc5a940e) on live 77f2. Gate READY, ROW-READY intel1 QC-R3-SCCLK/gate1/ROW-READY.json sha ae0501a9c632. Plan plan_row_QC-R3-SCCLK.json eb0a9e59fac5 (copy gate1/plan.json); the delta is only slw_sc_v3 collector_local_sources (11 nodes + taps).
+  PRE-DIFF PASS: 0 new, 2 inherited, 0 gone.
+  Strict bind: 0 errors, bind.f paths all resolve. bind.log COLLECTOR-PLANKEY slw_sc_v3: 11 sources take in-reach plan nodes, 65-85 um.
+  LAT: 0 FAIL (probe scope). R8 current, with pin q101O_g0 extra 0.
+  Advisory WARNs ADV-COLSYNC and ADV-RST-SIDECAR slw_sc_v3 (11): they still compare against the raw sidecar. Not blocking; the follow-up is to make them plan-keyed.
+  Reviews: 2 independent Opus reviews of code + renders, both GOOD, advisories only. Plan-visual receipt GOOD on form 8b1e7c6faf71 (PLAN-VISUAL-REVIEW.tsv).
+  Place-only probe of slw_sc_v3 is running: hub unit qc-r3-scclk-probe-sc-v3b, home intel1, log intel2 QC-R3-SCCLK/probe_sc_v3_runitem_b.log.
+  cl63e5a7a2: 77f2 is already keyed in reach, so the BAD receipt evidence is the stale R6V4 kit.
+  Item 2 C-FWDCLK-PHASE-BALANCE: tool pushed main ef75a6020275 (opt-in fwdclk_balance.tcl, OT_FWDCLK_BALANCE=1). Read-only OpenROAD dry run on the st_b and coll_core repoint CTS DBs is queued; intel1 is on a disk-ETA HOLD.
