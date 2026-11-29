@@ -88,3 +88,12 @@
 - 2026-11-27 15:32 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1969497 on tolerant-swine: rc=0 after 0 s, ended 15:32:23, log none, cmd: ot-push-main 
 - 2026-11-27 15:32 PST DIED [mq1] ot-push-main otpush-tolerant-swine-1969508 on tolerant-swine: rc=4 after 0 s, ended 15:32:23, log none, cmd: ot-push-main  | class=NO-PATTERN cause=rc 4 after 0 s, no log
 - 2026-11-27 15:32 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1969512 on tolerant-swine: rc=0 after 0 s, ended 15:32:23, log none, cmd: ot-push-main 
+- 2026-11-28 21:27 PST DIED [mq1] ot-push-main otpush-tolerant-swine-1118230 on tolerant-swine: rc=2 after 0 s, ended 21:27:14, log none, cmd: ot-push-main  | class=SETUP cause=died after 0 s with no log: the command failed at start (rc 2)
+- 2026-11-28 21:27 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1118322 on tolerant-swine: rc=0 after 0 s, ended 21:27:14, log none, cmd: ot-push-main 
+- 2026-11-28 21:27 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1118236 on tolerant-swine: rc=0 after 1 s, ended 21:27:14, log none, cmd: ot-push-main 
+- 2026-11-28 21:27 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1118239 on tolerant-swine: rc=0 after 1 s, ended 21:27:14, log none, cmd: ot-push-main 
+- 2026-11-28 21:27 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1118636 on tolerant-swine: rc=0 after 0 s, ended 21:27:14, log none, cmd: ot-push-main 
+- 2026-11-28 21:27 PST DIED [mq1] ot-push-main otpush-tolerant-swine-1118642 on tolerant-swine: rc=3 after 0 s, ended 21:27:14, log none, cmd: ot-push-main  | class=NO-PATTERN cause=rc 3 after 0 s, no log
+- 2026-11-28 21:27 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1118444 on tolerant-swine: rc=0 after 1 s, ended 21:27:15, log none, cmd: ot-push-main 
+- 2026-11-28 21:27 PST DIED [mq1] ot-push-main otpush-tolerant-swine-1118452 on tolerant-swine: rc=4 after 1 s, ended 21:27:15, log none, cmd: ot-push-main  | class=NO-PATTERN cause=rc 4 after 1 s, no log
+- 2026-11-28 21:27 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1119073 on tolerant-swine: rc=0 after 0 s, ended 21:27:15, log none, cmd: ot-push-main 
