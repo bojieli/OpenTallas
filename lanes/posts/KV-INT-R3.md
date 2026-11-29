@@ -878,3 +878,4 @@
   - u_ucie_rom, the SRAMs and the pc u_rows macros are not drawn.
   Separately, KV-SYSC's sys_c cone fix (layer_due prefix compare, no added latency) is proven by yosys equivalence (1262/1262) and 0-mismatch 1.5M-cycle miters on all 5 KV images. Tree gates are next.
 - 2026-11-28 22:42 PST DONE [kv-int-r3] ot-run oth-ubuntu-3512293-1795934521 on key-cardinal: rc=0 after 1985 s, ended 22:42:03, log /srv/opentallas-scratch2/claude/kv-int-r3/pcin/an2.out, cmd: --mem 16 --threads 2 --priority die --hosts intel1 --dir /srv/opentallas-scratch2/claude/kv-int-r3/pcin -- python3 -I -B an2.py
+- 2026-11-28 22:42 PST DONE [kv-int-r3] ot-run oth-ubuntu-2347539-1795934019 on outgoing-giraffe: rc=0 after 543 s, ended 06:42:38, log /srv/opentallas-scratch2/claude/kv-int-r3/hold/prerun_cur.otrun.log, cmd: --priority die --mem 60 --threads 8 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/kv-int-r3/hold -- bash /srv/opentallas-scratch2/clau
