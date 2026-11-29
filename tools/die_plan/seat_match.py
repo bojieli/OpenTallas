@@ -68,25 +68,62 @@ def krd_alias(base, ident):
     return cand if cand in ident else None
 
 
-IFDEF = re.compile(r"`(ifdef|ifndef)[ \t]+\w+((?:(?!`ifdef|`ifndef|`endif).)*?)(?:`else((?:(?!`ifdef|`ifndef|`endif).)*?))?`endif", re.S)
+DIRECTIVE = re.compile(r"`(ifdef|ifndef|elsif|define)[ \t]+(\w+)|`(else|endif)\b")
 
 
-def preproc(text):
-    """C-SEATMATCH-IFDEF: a `ifdef / `ifndef ... `else ... `endif may split one instance declaration (QC ot_coll_lcal_rx u_e); read it with no macro defined"""
+def macro_names(defines):
+    """'-DNAME=1' / 'NAME=1' / 'NAME' -> {'NAME'}"""
+    return {str(d).removeprefix("-D").split("=", 1)[0].strip() for d in defines or () if str(d).strip()}
+
+
+def preproc(text, macros=()):
+    """C-SEATMATCH-IFDEF: a `ifdef / `ifndef ... `else ... `endif may split one instance declaration (QC ot_coll_lcal_rx u_e).
+    SEATMATCH-DEFINES-1129 (FABLE-FLOW-0447 4.13, QC st_a u_sel.m): `ifdef / `ifndef / `elsif / `else / `endif are evaluated
+    against `macros` (the kit's defines + type defines, a `define seen on the way adds one); no macros = the old no-macro reading.
+    Unbalanced conditionals: the text as read."""
     if "`if" not in text:
         return text
-    for _ in range(20):
-        t = IFDEF.sub(lambda m: (m.group(2) if m.group(1) == "ifndef" else (m.group(3) or "")), text)
-        if t == text:
-            break
-        text = t
-    return text
+    mac = macro_names(macros)
+    out, pos, stack, active = [], 0, [], True
+    for m in DIRECTIVE.finditer(text):
+        kw = m.group(1) or m.group(3)
+        if active:
+            out.append(text[pos:m.start()])
+        pos = m.end()
+        if kw == "define":
+            if active:
+                mac.add(m.group(2))
+                out.append(m.group(0))
+            continue
+        if kw in ("ifdef", "ifndef"):
+            cond = (m.group(2) in mac) == (kw == "ifdef")
+            stack.append([active, cond])
+            active = active and cond
+            continue
+        if not stack:
+            return text
+        parent, taken = stack[-1]
+        if kw == "elsif":
+            cond = not taken and m.group(2) in mac
+            stack[-1][1] = taken or cond
+            active = parent and cond
+        elif kw == "else":
+            stack[-1][1] = True
+            active = parent and not taken
+        else:
+            stack.pop()
+            active = parent
+    if stack:
+        return text
+    if active:
+        out.append(text[pos:])
+    return "".join(out)
 
 
-def bound_instances(text):
+def bound_instances(text, macros=()):
     """{instance: (module, {param: int})} of every module body of the bound file"""
     out = {}
-    text = preproc(text)
+    text = preproc(text, macros)
     for m in INST.finditer(text):
         mod, par, name = m.group(1), m.group(2) or "", m.group(3)
         if mod in NOT_MOD or name in NOT_MOD:
@@ -262,7 +299,7 @@ def type_hard_cores(t):
             for hc in (t.get("hard_cores") or []) if isinstance(hc, dict) and hc.get("lef")}
 
 
-def child_ok(mod, rest, modules, depth=0):
+def child_ok(mod, rest, modules, depth=0, macros=()):
     """True when path `rest` (registers / instances / generate labels, '.' or '/' separated) exists inside defined module `mod`; None when it can not be
     shown (undefined module = hard macro or black box, a name not found, depth).  Never False: an unresolved key stays UNKNOWN, which fails."""
     body = modules.get(mod)
@@ -271,7 +308,7 @@ def child_ok(mod, rest, modules, depth=0):
     parts = re.split(r"[./]", rest, maxsplit=1)
     c = re.sub(r"\[[^\]]*\]", "", parts[0])
     nxt = parts[1] if len(parts) > 1 else ""
-    inst = bound_instances(body)
+    inst = bound_instances(body, macros)
     if c in inst:
         m2, par = inst[c]
         if not nxt:
@@ -280,11 +317,11 @@ def child_ok(mod, rest, modules, depth=0):
             return True if re.sub(r"\[[^\]]*\]", "", nxt) in PAD_PORTS else None
         if m2 in PRIM:
             return True if reg_ok(m2, par, nxt.replace("/", ".")) else None
-        return child_ok(m2, nxt, modules, depth + 1)
+        return child_ok(m2, nxt, modules, depth + 1, macros)
     if c in set(re.findall(r"[A-Za-z_]\w*", body)):
-        return True if not nxt else child_ok(mod, nxt, modules, depth + 1)
+        return True if not nxt else child_ok(mod, nxt, modules, depth + 1, macros)
     if re.fullmatch(r"genblk\d+", c) and re.search(r"\b(generate|begin)\b", body):      # C-SEATMATCH-GENBLK: an unnamed generate block is genblk<N>
-        return True if not nxt else child_ok(mod, nxt, modules, depth + 1)       # a register / net, or a generate label scoping the rest
+        return True if not nxt else child_ok(mod, nxt, modules, depth + 1, macros)       # a register / net, or a generate label scoping the rest
     return None
 
 
@@ -319,10 +356,10 @@ def kit_clones(kit):
     return out
 
 
-def judge(relay_sites, text, ist_buses=None, modules=None, clones=None):
+def judge(relay_sites, text, ist_buses=None, modules=None, clones=None, macros=()):
     """{key: verdict} of one type.  text = the bound module file; ist_buses {bus: stations} = the plan stations the kit adds later (None: the
-    text is the kit's own RTL, which has them)"""
-    inst = bound_instances(text)
+    text is the kit's own RTL, which has them); macros = the defines the kit elaborates with (SEATMATCH-DEFINES-1129)"""
+    inst = bound_instances(text, macros)
     ident = set(re.findall(r"[A-Za-z_]\w*", text))
     has_y = any(i.startswith("u_y_") for i in ident)
     twin = {}
@@ -334,7 +371,7 @@ def judge(relay_sites, text, ist_buses=None, modules=None, clones=None):
         if clones and cm and k in clones:
             # C-LPAD-LEAFDN-SEAT-MISS-C085: K__rs<n> is a register copy the kit's relay_split row makes (rs_split_all) at place, not an RTL
             # name; it seats exactly when its flop K does (and the row names exactly this clone)
-            sub = judge({cm.group(1): v}, text, ist_buses, modules)[cm.group(1)]
+            sub = judge({cm.group(1): v}, text, ist_buses, modules, macros=macros)[cm.group(1)]
             out[k] = "OK-CLONE" if sub in ("OK", "OK-CNT") else sub
             continue
         c = re.split(r"[./]", k, maxsplit=1)
@@ -350,7 +387,7 @@ def judge(relay_sites, text, ist_buses=None, modules=None, clones=None):
             mod, par = inst[base]
             if not rest or mod not in PRIM:
                 # an instance of another module: read that module's definition when the RTL dir has it (C-RELAY-SEAT-KEYMISS 11-27, UNKNOWN fails)
-                out[k] = "OK" if not rest else ("OK" if modules and child_ok(mod, rest, modules) else "UNKNOWN")
+                out[k] = "OK" if not rest else ("OK" if modules and child_ok(mod, rest, modules, macros=macros) else "UNKNOWN")
                 continue
             ok = reg_ok(mod, par, rest.replace("/", "."))
             out[k] = "UNKNOWN" if ok is None else ("OK-CNT" if ok == "CNT" else ("OK" if ok else "DEAD-REG"))
@@ -421,6 +458,45 @@ def kit_sites(kit):
     return out
 
 
+def kit_macros(kit):
+    """SEATMATCH-DEFINES-1129: the defines the kit synthesizes with: a generated kit's config.mk VERILOG_DEFINES (the synth set, e.g. QC
+    st_a -DOT_BTAB_S4R -DOT_BTAB_RQ), plus rtl/kit_rtl.json defines + type_defines (bind.py kit-rtl; a kit_topology prep dir has only these)"""
+    out = set()
+    try:
+        for ln in (Path(kit) / "config.mk").read_text(errors="replace").splitlines():
+            m = re.match(r"\s*(?:export\s+)?VERILOG_DEFINES\s*[:+]?=\s*(.*)$", ln)
+            if m:
+                out |= macro_names(t for t in m.group(1).split() if t.startswith("-D"))
+    except OSError:
+        pass
+    try:
+        d = json.loads((Path(kit) / "rtl" / "kit_rtl.json").read_text())
+        out |= macro_names(list(d.get("defines") or []) + list(d.get("type_defines") or []))
+    except (OSError, ValueError):
+        pass
+    return out
+
+
+def kit_modules(kit, macros=()):
+    """{module: body} of a kit read the way the kit synthesizes it: its own rtl/*.sv first, then every file of rtl/kit_rtl.f in order (the
+    kit closure: leaf masters that live in the tree, e.g. QC qfd_dv_s5_btab_*), each preprocessed with the kit's macros; memory black boxes
+    (*_bb.v) and missing files are skipped (a key into them stays UNKNOWN)"""
+    idx = dict(module_index(Path(kit) / "rtl"))
+    fl = Path(kit) / "rtl" / "kit_rtl.f"
+    if not fl.is_file():
+        return idx
+    for f in fl.read_text(errors="replace").split():
+        if f.startswith(("+", "-")) or f.endswith("_bb.v"):
+            continue
+        try:
+            t = preproc(Path(f).read_text(errors="replace"), macros)
+        except OSError:
+            continue
+        for m in MODULE.finditer(t):
+            idx.setdefault(m.group(1), m.group(2))
+    return idx
+
+
 def kit_scan(kit):
     """scan record of one generated kit (its own *_bound.sv / <type>.sv), or None"""
     kit = Path(kit)
@@ -429,7 +505,8 @@ def kit_scan(kit):
     if not rs or f is None:
         return None
     text = f.read_text(errors="replace")
-    v = judge(rs, text, modules=module_index(kit / "rtl"), clones=kit_clones(kit))
+    mac = kit_macros(kit)
+    v = judge(rs, text, modules=kit_modules(kit, mac), clones=kit_clones(kit), macros=mac)
     dead = [k for k, x in v.items() if x in ("DEAD-INST", "DEAD-REG")]
     return {"n": len(rs), "counts": dict(Counter(v.values())), "dead": dict(group(dead)),
             "conflict": dict(group([k for k, x in v.items() if x == "CONFLICT"])), "hint": hint(dead, text), "keys": v}
@@ -475,7 +552,10 @@ def scan(plan_raw, rtl, types=None, modules=None):
         text = f.read_text(errors="replace")
         if isinstance(modules, SourceModules):
             modules.type_macros = type_hard_cores(t)
-        v = judge(rs, text, ist_buses(t), modules, clones=plan_clones(t))
+        # SEATMATCH-DEFINES-1129: the type's kit elaborates with the as-built defines + its own verilog_defines
+        mac = macro_names(list(((plan_raw.get("asbuilt") or {}) if isinstance(plan_raw.get("asbuilt"), dict) else {}).get("defines") or [])
+                          + list(t.get("verilog_defines") or []))
+        v = judge(rs, text, ist_buses(t), modules, clones=plan_clones(t), macros=mac)
         dead = [k for k, x in v.items() if x in ("DEAD-INST", "DEAD-REG")]
         out[tn] = {"n": len(rs), "counts": dict(Counter(v.values())), "dead": dict(group(dead)),
                    "conflict": dict(group([k for k, x in v.items() if x == "CONFLICT"])), "hint": hint(dead, text), "keys": v}
