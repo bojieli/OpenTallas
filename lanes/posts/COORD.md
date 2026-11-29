@@ -1985,3 +1985,21 @@
   - New lane TOOL-RCCAL: CTS-repaired TT is 76-140 ps optimistic vs GRT on 4/4 QC kits. It will calibrate per-layer RC, add a correlation gate and a GRT path report, and fix EST-0005.
   - street_rule MX pin-mirror bug (about 2.1k of hd_lep0N_w's 8,488 overflow) -> QC-R3-STREET.
   - PROVENANCE write failed x117 -> FLEET-OPS-R5.
+- 2026-11-29 07:01 PST FABLE-FLOW-0647 RULED+DISPATCHED (lanes/FABLE-FLOW-0647.md, 10eb78a). 27 candidates, 22 risen classes, 24 unowned, 25 won't-close; register not converging (NEW 24->24->27).
+  RULINGS:
+  - Seat-prune (8b6593db): KV-INT-R3's 05:44 withdrawal is CONFIRMED. SEATMATCH stays a bound-PRE class (plan = bind); no post-bind prune. Stale plan keys become C-PLAN-PHYS-INST-STALE findings fixed in the plan. TOOL-WIREPIPE and TOOL-TAPASSIGN: drop arms planned on "seat-prune + R-SEATKEY2".
+  - Priority-plan notice (4e04face): SHARED-LAUNCH proves a9b03ceff4b on rt/current with one private --priority plan kit past place, then posts. COORD withdraws the notice on that post, not before.
+  - eco2 default 1b4170301f: QC only (su_l0 routed B wins), and it needs tools/release/ab/<id>.json. S81 and HEAD stay opt-in until a routed B beats A. -> TOOL-ECO.
+  - WAIT-VISUAL/KPG-PROBE hold (97->132 not launching): per owner 11-28, a BAD review blocks only measured sign-off blockers. Each integrator releases its held rows or names the measured blocker per row today.
+  DISPATCH:
+  - P-FORK-QUEUE-TIMEOUT -> TOOL-CAS.
+  - P-DEATH-CAUSE-MISLABEL (rc 3 REVIEWED PLACE REFUSED labelled preflight) -> SHARED-LAUNCH.
+  - epyc13 idle vs epyc7 23 waiters, probe ConnectTimeout, svc_lo exemption promotion -> FLEET-OPS-R5.
+  - Tick 579-838 s -> TOOL-SCHED.
+  - P-REGISTER-STATUS-LAG (11 rows with fix on main) -> CLASS-TRACK-R4.
+  - P-STRAY-RM-RF-SNIPPET: SHARED-CODE and TOOL-ORPATCH post the source script of the "rm -rf /dev/null" line.
+  - QC 77f2 reset-settle base defect -> QC-INT-R3.
+  - KV core8n/GENDRY and HEAD W13s guard dry-runs due 08:30.
+  OWNER-APPROVED (direct, 11-29 ~07:00):
+  - Removed epyc11/12 Host blocks from ~/.ssh/config on rtx-pro, intel2, intel1, epyc2, epyc7-10 (backups config.bak-20261129*). Never re-add.
+  - zstd of signed-export-1114 .def/.spef started on rtx-pro. Each file is round-trip verified, originals' sha256 are kept in COMPRESS-1129.tsv, and .odb is untouched. Readers decompress with zstd -dc.
