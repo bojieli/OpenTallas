@@ -51,6 +51,16 @@ LIVE_STATUS = ("FAIL", "RETRY-INFRA", "ROUTE-HELD")
 MAX_NAMES = 12
 
 
+def is_fail_verdict(text, tag="RESULT"):
+    """P-WAITER-FALSE-FAIL (COORD 11-27): classify on the verdict token (waiter_fail_relay.classify), not on a FAIL/REFUSE substring of the first
+    VERDICT_AT characters: RESULT and EQUIVALENT posts that merely mention a failure word (0 fail, NOT-FAILED, EQUIVALENT n/n, CLOSED-SUPERSEDED) are not failures."""
+    try:
+        import waiter_fail_relay as WFR
+    except ImportError:
+        return bool(VERDICT.search(text[:VERDICT_AT]))
+    return WFR.classify(text, tag) == "FAIL"
+
+
 def stamp_epoch(s):
     try:
         return datetime.strptime(s, "%Y-%m-%d %H:%M").replace(tzinfo=LA).timestamp()
@@ -168,7 +178,7 @@ def build_classes(coord, state, posts, now, window_h, live_h):
     for p in posts:
         if p["tag"] != "RESULT" or p["lane"].startswith(NOT_OWNER) or TABLE_LANES.search(p["lane"]) or now - p["t"] > window_h * 3600:
             continue
-        if not VERDICT.search(p["text"][:VERDICT_AT]):
+        if not is_fail_verdict(p["text"], p["tag"]):
             continue
         die = waiter_die(p["lane"], p["text"])
         name = f"{p['lane']}@{p['stamp'][11:]}"

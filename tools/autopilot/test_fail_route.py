@@ -147,3 +147,15 @@ def test_reset_identity_alert_links_only_the_exact_representative_attempt(tmp_pa
     assert str(failed / "gen.log") in old and "max hop" not in old
     (failed / "spec.json").write_text(json.dumps(dict(spec, event="other")))
     assert fr.reset_evidence(state, "qwen_kvsys", item) == ""
+
+
+def test_is_fail_verdict_uses_the_verdict_token_not_a_substring():
+    import fail_route as FR
+    assert FR.is_fail_verdict("FAIL: bind did not close")
+    assert FR.is_fail_verdict("did NOT pass: LATCHECK 3 errors")
+    assert FR.is_fail_verdict("Traceback (most recent call last): x")
+    assert FR.is_fail_verdict("verdict: FAILED stage place")
+    assert not FR.is_fail_verdict("verdict EQUIVALENT 138284/138284 (0 fail, 0 undecided)")
+    assert not FR.is_fail_verdict("EQUIVALENT 2065/2065 routed LEC; earlier FAIL-CLASS closed")
+    assert not FR.is_fail_verdict("CLOSED-SUPERSEDED fail-over verdict")
+    assert not FR.is_fail_verdict("verdict: PASS (AUTO-GEOM FAIL on fill is advisory)")
