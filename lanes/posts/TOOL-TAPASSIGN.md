@@ -265,3 +265,14 @@
   (2) QC sink-set fix is drafted: tap_assign --kit takes only the hook dump (stage line); the offline replay re-runs the kit clock_taps up to the hook (byte-identical dump on real QC 3_place); atom rescue before fallback (QC 402->56); same-set test. It lands as a new Opus 5.5 commit after (1). The B5 QC CTS rerun for the late-launch check is running on epyc10.
   (3) kv t3 A5/B3 both in GRT. HEAD/QC A/B arms are heading to route.
 - 2026-11-29 08:16 PST DONE [TOOL-TAPASSIGN] ot-push-main otpush-renewed-glider-2528636 on renewed-glider: rc=0 after 837 s, ended 16:16:22, log none, cmd: ot-push-main 
+- 2026-11-29 08:17 PST TOOL-TAPASSIGN: the default is on main @055fdab5ded (f9e23f486c1 default + 055fdab staleness/test fix).
+  - What it does: tap_assign_default in kit_wave.wave_gen_env, mirroring multivt_default. OT_TAP_ASSIGN=apply for unclosed types (die config counted_items) on s81/s81_head/qwen_compute/qwen_kvsys; hbm is excluded; an explicit value wins; per-die opt-out is tap_assign_default false.
+  - QC sink-set fix 64aec5003df is pushing (Opus 5.5 trailer, new commit):
+  - tap_assign --kit judges only the kit hook dump; the offline replay re-runs the kit clock_taps to the hook (byte-identical 39,051-sink dump on real QC 3_place);
+  - atom rescue before fallback (QC 402->56);
+  - same-set test.
+  - It also fixes a defect on main from 468987e: the span guard put back 24 of 61 cap-recheck moves and left 3 QC taps over cap 1000; the guard now never reverts onto a full tap.
+  - QC late-launch answer (B5, post-CTS): NOT gone. Loaded taps still launch 35-60 ps after A.
+  - Cause is region size, not fallbacks: the B taps merge to about 190 um W+H against about 105 um in A, about 39 ps at 0.45 ps/um.
+  - B5 vs A: setup -190.7/-30929 vs -156.1/-35056; hold -107.3/-11087 vs -108.5/-10092; latest raw sink 265 vs 346 ps; trees over bound 0 vs 1.
+  - Next tool lever: a span or latency term that keeps heavy-tap regions near A size (the cost term caps at 300 um now, which is too loose for QC).
