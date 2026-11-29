@@ -133,12 +133,29 @@ def outside_links(kit, max_entries=20000):
 
 
 def default_mem_gb(odb_bytes):
+    """three FF/TT sessions run at once after the repair: about 2.5x one session"""
     gb = odb_bytes / 2**30
-    return int(min(160, max(16, 8 + 14 * gb)))
+    return int(min(200, max(24, 2.5 * (8 + 14 * gb))))
+
+
+def hold_env(kit):
+    """env for the ffh session: the kit HOLD_SLACK_MARGIN (ps) and the sign-off STD overlay contract from sdc_lint.json"""
+    # margin 0 = the sign-off gate: the kit HOLD_SLACK_MARGIN (15 ps) made repair_timing -hold visit every endpoint inside 15 ps and
+    # hit the 900 s cap on 7 of 35 v4 types; the residual against the gate is the predictor, so the proto repairs to the gate
+    e = []
+    for p in (os.path.join(kit, "sdc_lint.json"), os.path.join(kit, "signoff", "sdc_lint.json")):
+        j = _json(p)
+        if j:
+            if isinstance(j.get("hold_in_min_ps"), (int, float)):
+                e.append("OT_PROTO_HOLD_IN_MIN=%g" % j["hold_in_min_ps"])
+            if isinstance(j.get("hold_out_min_ps"), (int, float)):
+                e.append("OT_PROTO_HOLD_OUT_MIN=%g" % (j["hold_out_min_ps"] + float(j.get("tap_window_ps") or 0.0)))
+            break
+    return "".join(x + " " for x in e)
 
 
 # ---------------------------------------------------------------- container script
-def container_script(nick, start, cpus, repair_s, rc, grt_iter, tapbal, hold_s=900):
+def container_script(nick, start, cpus, repair_s, rc, grt_iter, tapbal, hold_s=1200, hold_env=""):
     """bash run inside the container (cwd /OpenROAD-flow-scripts/flow); /work = kit overlay, /out = O, /otdp = tools/die_plan"""
     B = "/work/run/results/asap7/%s/base" % nick
     rce = "OT_PROTO_RC=%s " % shlex.quote(rc) if rc else ""
@@ -158,12 +175,17 @@ def container_script(nick, start, cpus, repair_s, rc, grt_iter, tapbal, hold_s=9
     s.append("[ -s %s/4_cts.odb ] || { echo 'OT_PROTO no 4_cts.odb' | tee -a /out/steps.log; exit 22; }" % B)
     s.append("cd /work")
     s.append("step grt env ODB=%s/4_cts.odb OT_PROTO_MODE=grt OT_PROTO_OUT=/out/s_grt OT_PROTO_GRT_ITER=%d %sopenroad -no_splash -exit /otproto/ot_proto.tcl > /out/grt.log 2>&1 || exit 23" % (B, grt_iter, rce))
+    if rc:
+        # the repair optimises on the same RC the tt / ff sessions measure: kit layer RC, then the --rc table
+        s.append("LPF=$($M --no-print-directory -s print-LAYER_PARASITICS_FILE 2>/dev/null | sed -n 's/^LAYER_PARASITICS_FILE = //p')")
+        s.append("printf 'source %%s\\nsource %%s\\n' \"${LPF:-/OpenROAD-flow-scripts/flow/platforms/asap7/setRC.tcl}\" %s > /out/rc_comb.tcl" % shlex.quote(rc))
     s.append("cp /out/s_grt.odb /out/s_rep.odb.in")
-    s.append("step repair env ODB=/out/s_grt.odb OUT=/out/s_rep.odb OT_TT_SETUP_RC=grt OT_REPAIR_MAX_S=%d openroad -no_splash -exit $TSR > /out/repair.log 2>&1 || echo 'OT_PROTO repair failed: measuring the GRT DB' | tee -a /out/steps.log" % repair_s)
+    s.append("step repair env ODB=/out/s_grt.odb OUT=/out/s_rep.odb %sOT_TT_SETUP_RC=grt OT_REPAIR_MAX_S=%d openroad -no_splash -exit $TSR > /out/repair.log 2>&1 || echo 'OT_PROTO repair failed: measuring the GRT DB' | tee -a /out/steps.log" % (
+        "LAYER_PARASITICS_FILE=/out/rc_comb.tcl " if rc else "", repair_s))
     s.append("[ -s /out/s_rep.odb ] || mv -f /out/s_rep.odb.in /out/s_rep.odb; rm -f /out/s_rep.odb.in")
     s.append("step tt env ODB=/out/s_rep.odb OT_PROTO_MODE=tt OT_PROTO_OUT=/out/s_tt %sopenroad -no_splash -exit /otproto/ot_proto.tcl > /out/tt.log 2>&1 &" % rce)
     s.append("step ff env ODB=/out/s_rep.odb OT_PROTO_MODE=ff OT_PROTO_OUT=/out/s_ff %sopenroad -no_splash -exit /otproto/ot_proto.tcl > /out/ff.log 2>&1 &" % rce)
-    s.append("step ffh env ODB=/out/s_rep.odb OT_PROTO_MODE=ffh OT_PROTO_OUT=/out/s_ffh %stimeout %d openroad -no_splash -exit /otproto/ot_proto.tcl > /out/ffh.log 2>&1 &" % (rce, hold_s))
+    s.append("step ffh env ODB=/out/s_rep.odb OT_PROTO_MODE=ffh OT_PROTO_OUT=/out/s_ffh %s%stimeout %d openroad -no_splash -exit /otproto/ot_proto.tcl > /out/ffh.log 2>&1 &" % (rce, hold_env, hold_s))
     s.append("wait")
     s.append("cp -p %s/ot_clock_taps.json /out/ot_clock_taps.json 2>/dev/null; true" % B)
     return "\n".join(s) + "\n"
@@ -231,9 +253,12 @@ def parse_end(text):
         if m:
             g = m.group(1)
             continue
-        m = re.match(r"^\s*(\S+)\s+(?:\(\S+\)\s+)?-?[\d.]+\s+-?[\d.]+\s+(-?[\d.]+)\s+\((?:MET|VIOLATED)\)", ln)
+        m = re.match(r"^\s*(\S+)\s+(?:\(\S+\)\s+)?-?[\d.]+\s+-?[\d.]+\s+(-?[\d.]+)\s+\((MET|VIOLATED)\)", ln)
         if m:
-            out.setdefault(g, []).append((m.group(1), float(m.group(2))))
+            sl = float(m.group(2))
+            if m.group(3) == "VIOLATED" and sl >= 0:
+                sl = -0.001            # '-0.00 (VIOLATED)': two printed digits, still a violator
+            out.setdefault(g, []).append((m.group(1), sl))
     return out
 
 
@@ -298,20 +323,26 @@ def verdict(rec, th, die):
     grt = rec.get("grt") or {}
     checks = {}
     v, pred = band_verdict(tt.get("setup_wns"), th["setup_gate_ps"], p["setup_bias_ps"], p["setup_good_ps"], p["setup_bad_ps"])
+    rp = rec.get("repair") or {}
+    repair_open = bool(rp.get("stop")) or rp.get("failed")
+    if v == "BAD" and repair_open:
+        v = "UNSURE"           # the bounded repair stopped early (wall cap / stall / failure): the residual is not the flow's
     checks["setup"] = {"verdict": v, "measured_ps": tt.get("setup_wns"), "pred_signoff_ps": pred, "tns_ps": tt.get("setup_tns"),
                        "nviol": tt.get("setup_nviol"), "r2r_wns_ps": tt.get("setup_r2r_wns"), "gate_ps": th["setup_gate_ps"],
-                       "bias_ps": p["setup_bias_ps"], "band_ps": [-p["setup_bad_ps"], p["setup_good_ps"]]}
+                       "bias_ps": p["setup_bias_ps"], "band_ps": [-p["setup_bad_ps"], p["setup_good_ps"]],
+                       "repair_stop": rp.get("stop"), "repair_failed": bool(rp.get("failed"))}
     hw = ff.get("hold_internal_wns")
     fh = rec.get("ffh") or {}
-    hr = fh.get("hold_internal_wns")
+    hr = fh.get("hold_std_wns", fh.get("hold_internal_wns"))   # residual under the sign-off STD overlay (hold_ff basis)
     # two hold numbers: the pre-repair FF internal hold (ff), and the residual after a bounded FF hold repair on the GRT routes
     # (ffh: what the route flow's repair cannot fix).  The residual decides when present; thresholds are calibrated (qor_db).
-    if hr is not None:
-        basis, val, good, bad = "FF internal after a bounded hold repair (ffh)", hr, p.get("hold_rep_good_above", -5.0), p.get("hold_rep_bad_below", -25.0)
-    else:
-        basis, val, good, bad = "FF internal (register start), before the route flow's hold repair", hw, p["hold_good_above"], p["hold_bad_below"]
-    if val is None:
+    herr = fh.get("hold_repair_error")
+    basis, val, good, bad = ("FF all paths under the sign-off STD overlay, after a bounded hold repair (ffh)", hr,
+                             p.get("hold_rep_good_above", -5.0), p.get("hold_rep_bad_below", -25.0))
+    if hr is None or herr:
+        # the pre-repair internal hold does not separate (v1: -141 ps signed, +9.5 ps failed): it never decides
         v = "UNSURE"
+        basis = "no ffh residual (%s): pre-repair internal hold reported only" % ("hold repair stopped: " + str(herr)[:120] if herr else "ffh missing")
     elif val >= good:
         v = "GOOD"
     elif val < bad:
@@ -319,7 +350,8 @@ def verdict(rec, th, die):
     else:
         v = "UNSURE"
     checks["hold"] = {"verdict": v, "measured_internal_ps": hw, "internal_nviol": ff.get("hold_internal_nviol"),
-                      "repaired_internal_ps": hr, "repaired_nviol": fh.get("hold_internal_nviol"), "repair_cells": fh.get("hold_repair_cells"),
+                      "repaired_std_ps": hr, "repaired_internal_ps": fh.get("hold_internal_wns"), "repaired_nviol": fh.get("hold_std_nviol"),
+                      "std_ps": ff.get("hold_std_wns"), "repair_cells": fh.get("hold_repair_cells"),
                       "all_wns_ps": ff.get("hold_wns"), "gate_ps": th["hold_gate_ps"], "good_above_ps": good,
                       "bad_below_ps": bad, "basis": basis}
     ov = (grt.get("overflow") or {}).get("total")
@@ -351,7 +383,7 @@ def verdict(rec, th, die):
         cls, why = street_model.classify(st, th["street"])
         checks["street"] = {"verdict": "GOOD" if cls == "OK" else ("BAD" if cls in ("DEMAND", "PILEUP-OVF") else "INFO"),
                             "class": cls, "advisory": True, "reason": why,
-                            **{k: st.get(k) for k in ("street_v_max", "street_h_max", "col_v_max", "col_v_at", "col_h_max", "col_h_at",
+                            **{k: st.get(k) for k in ("street_v_max", "street_h_max", "chan_v_max", "chan_v_at", "chan_h_max", "chan_h_at", "col_v_max", "col_v_at", "col_h_max", "col_h_at",
                                                       "col_v_street_avg", "col_h_street_avg", "col_v_narrow", "col_h_narrow")}}
     else:
         checks["street"] = {"verdict": "INFO", "advisory": True, "class": None, "reason": (st or {}).get("error") or "no geometry dump"}
@@ -379,7 +411,7 @@ def _json(path):
         return None
 
 
-def assemble(out, meta, th):
+def assemble(out, meta, th, prev_measured=None):
     grt = _json(os.path.join(out, "s_grt.json")) or {}
     ov = parse_overflow(_read(os.path.join(out, "grt.log")))
     if ov:
@@ -410,10 +442,14 @@ def assemble(out, meta, th):
             sys.path.insert(0, HERE)
             import street_model
             G = street_model._import_geom(AUTOPILOT)
-            street = street_model.street_metrics(G.Design(gt), G, meta.get("max_layer") or "M5", "M2")
+            street = street_model.street_metrics(G.Design(gt), G, meta.get("max_layer") or "M5", meta.get("min_layer") or "M2")
         except Exception as e:  # advisory input: a failure is recorded, never fatal
             street = {"error": str(e)[:300]}
-    measured = {"street": street, "grt": grt, "tt": tt, "ff": ff, "ffh": ffh, "repair": parse_repair(_read(os.path.join(out, "repair.log"))),
+    elif prev_measured and prev_measured.get("street"):
+        street = prev_measured["street"]            # the geometry dump is removed after a complete run
+    rep = parse_repair(_read(os.path.join(out, "repair.log")))
+    rep["failed"] = "OT_PROTO repair failed" in _read(os.path.join(out, "steps.log"))
+    measured = {"street": street, "grt": grt, "tt": tt, "ff": ff, "ffh": ffh, "repair": rep,
                 "taps": _json(os.path.join(out, "ot_clock_taps.json")), "cell_waiver": meta.get("cell_waiver")}
     steps = parse_steps(_read(os.path.join(out, "steps.log")))
     rec = {"schema": SCHEMA, "meta": meta, "steps": steps, "measured": measured,
@@ -438,7 +474,8 @@ def run(a):
     nick, base = kb
     start = a.start
     if start == "auto":
-        start = "place" if os.path.getsize(os.path.join(base, "3_place.odb")) > 0 else "cts"
+        p3 = os.path.join(base, "3_place.odb")
+        start = "place" if os.path.isfile(p3) and os.path.getsize(p3) > 0 else "cts"
     src = os.path.join(base, "3_place.odb" if start == "place" else "4_cts.odb")
     if not os.path.isfile(src) or os.path.getsize(src) == 0:
         print("OT_PROTO NOT-RUN: %s missing" % src, file=sys.stderr)
@@ -466,10 +503,10 @@ def run(a):
     meta = {"kit": kit, "host": os.uname().nodename, "nick": nick, "type": a.type or kit_type(kit, nick), "die": die,
             "from": prev["meta"]["from"] if resumed else start, "resumed": resumed, "src_odb": src, "src_odb_mtime": int(os.path.getmtime(src)), "rc_extra": a.rc or None,
             "image": a.image or kit_image(kit), "repair_s": a.repair_s, "started": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
-            "cell_waiver": config_flag(kit, "OT_CELL_WAIVER"), "max_layer": config_flag(kit, "MAX_ROUTING_LAYER"), "tool": os.path.abspath(__file__)}
+            "cell_waiver": config_flag(kit, "OT_CELL_WAIVER"), "max_layer": config_flag(kit, "MAX_ROUTING_LAYER"), "min_layer": config_flag(kit, "MIN_ROUTING_LAYER"), "tool": os.path.abspath(__file__)}
     tapbal = bool(re.match(r"1$", config_flag(kit, "OT_TAP_GRT_PRE") or "")) or config_flag(kit, "OT_PINREG_PAD") == "1"
     script = container_script(nick, start, a.cpus, a.repair_s, a.rc and "/otrc/" + os.path.basename(a.rc), a.grt_iter,
-                              tapbal and os.path.isfile(os.path.join(kit, "tapbal_grt.tcl")))
+                              tapbal and os.path.isfile(os.path.join(kit, "tapbal_grt.tcl")), hold_env=hold_env(kit))
     with open(os.path.join(out, "container.sh"), "w") as fh:
         fh.write(script)
     vol = "otproto_%d_%d" % (os.getpid(), int(time.time()))
@@ -591,7 +628,7 @@ def main(argv=None):
     if a.cmd == "verdict":
         p = os.path.join(a.out, "proto.json")
         old = _json(p) or {}
-        rec = assemble(a.out, old.get("meta", {}), load_thresholds(a.thresholds))
+        rec = assemble(a.out, old.get("meta", {}), load_thresholds(a.thresholds), old.get("measured"))
         with open(p, "w") as fh:
             json.dump(rec, fh, indent=1, sort_keys=True)
         print(show_line(rec))

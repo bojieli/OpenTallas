@@ -19,9 +19,9 @@
  },
  "die": {},
  "street": {
-  "demand_above": 0.6,
-  "pileup_overflow_above": 2.0,
+  "demand_above": 0.75,
+  "pileup_overflow_above": 2.3,
   "pileup_peak_above": 1.0,
-  "calibration": "FABLE-QC-CONGEST-1129 quick GRT (kit layers, adj 0.25, clock excluded, pre-CTS) on 3 QC 77f2 types, street_model on each probe geom.tsv at the kit MAX_ROUTING_LAYER: slw_su_l1__cla2a78701 (M8) street_v 0.32 col_v 1.49 col_h 1.32 -> overflow 0; sle_fw_v1__clf58b4dfb (M8) street_v 0.27 col_v 0.85 col_h 1.58 -> 0; sle_su_l1__cl5ea486db (M7) street_v 0.34 col_v 2.59 col_h 1.26 -> 58 (8 iterations). Every street average 0.27-0.34 < 0.6: no DEMAND type. pileup_overflow_above 2.0 sits between the largest absorbed peak 1.58 and the overflowing 2.59; 3 points only, and the 58 overflow sits at x 445-455 (lane4 east edge), not at the x 610 peak, so the peak flags risk, not the spot. Re-fit as proto pairs arrive (qor_db)."
+  "calibration": "street_model r2 (1 um sliding 10 um window, channel average over free runs >= 20 um) on the FABLE-QC-CONGEST-1129 quick-GRT probes (kit layers, adj 0.25, clock excluded, pre-CTS), each geom.tsv at the kit MAX_ROUTING_LAYER: slw_su_l1__cla2a78701 (M8) chan_v 0.65 col_v 1.55 col_h 1.82 -> GRT overflow 0; sle_fw_v1__clf58b4dfb (M8) chan_v 0.27 col_v 1.00 col_h 1.90 -> 0; sle_su_l1__cl5ea486db (M7) chan_v 0.51 col_v 2.69 col_h 1.30 -> 58 (8 iterations, at x 445-455 not at the x 610 peak). demand_above 0.75 sits above the highest absorbed channel average 0.65 (0.6 is the Fable sizing target, not the GRT limit); pileup_overflow_above 2.3 between the largest absorbed peak 1.90 and the overflowing 2.69. Three points only: re-fit from proto pairs (street metrics are in every proto.json)."
  }
 }

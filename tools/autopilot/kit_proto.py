@@ -23,14 +23,21 @@ def load(path):
     return rec if isinstance(rec, dict) and rec.get("schema") == SCHEMA else None
 
 
-def latest(die, item, root=PROTO_ROOT, complete_only=True):
+def latest(die, item, root=PROTO_ROOT, complete_only=True, kit=None, src_mtime=None):
+    """newest record by meta.started (a later `verdict` recompute rewrites the file, so mtime would promote an old run);
+    kit / src_mtime given: only a record of that kit path and that source DB mtime (a stale or another kit's run never answers)"""
     best = None
     for p in glob.glob(os.path.join(root, die, item, "*", "proto.json")):
         rec = load(p)
         if not rec or (complete_only and not rec.get("complete")):
             continue
+        m = rec.get("meta") or {}
+        if kit is not None and os.path.realpath(m.get("kit") or "") != os.path.realpath(kit):
+            continue
+        if src_mtime is not None and m.get("src_odb_mtime") != int(src_mtime):
+            continue
         rec["_path"] = p
-        k = os.path.getmtime(p)
+        k = (m.get("started") or "", os.path.getmtime(p))
         if best is None or k > best[0]:
             best = (k, rec)
     return best[1] if best else None

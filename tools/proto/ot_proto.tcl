@@ -52,6 +52,20 @@ if {[llength $ot_p_virt] == 1} {
   if {[info exists ::env($k)]} { set ot_p_bound $::env($k); set_clock_latency -source $ot_p_bound $ot_p_virt }
 }
 if {[llength $ot_p_real]} { set_propagated_clock $ot_p_real }
+# sign-off standard boundary-hold overlay (die_plan/signoff.py session STD): min input delay OT_PROTO_HOLD_IN_MIN (ps, default
+# -40 = -INSERTION_TOL) on the non-clock inputs, min output delay OT_PROTO_HOLD_OUT_MIN (default 0) on the outputs, vs the vclk
+proc ot_p_std_overlay {} {
+  if {[llength $::ot_p_virt] != 1} { return 0 }
+  set hin -40.0; if {[info exists ::env(OT_PROTO_HOLD_IN_MIN)]} { set hin $::env(OT_PROTO_HOLD_IN_MIN) }
+  set hout 0.0; if {[info exists ::env(OT_PROTO_HOLD_OUT_MIN)]} { set hout $::env(OT_PROTO_HOLD_OUT_MIN) }
+  set ck {}
+  foreach c $::ot_p_real { foreach s [get_property $c sources] { lappend ck [get_full_name $s] } }
+  set din {}
+  foreach p [all_inputs] { if {[get_full_name $p] ni $ck} { lappend din $p } }
+  if {[llength $din]} { set_input_delay -min $hin -clock [lindex $::ot_p_virt 0] $din }
+  if {[llength [all_outputs]]} { set_output_delay -min $hout -clock [lindex $::ot_p_virt 0] [all_outputs] }
+  return 1
+}
 if {[info exists ::env(LAYER_PARASITICS_FILE)] && [file exists $::env(LAYER_PARASITICS_FILE)]} { source $::env(LAYER_PARASITICS_FILE) } else { source /OpenROAD-flow-scripts/flow/platforms/asap7/setRC.tcl }
 set ot_p_rc_extra ""
 if {[info exists ::env(OT_PROTO_RC)] && $::env(OT_PROTO_RC) ne ""} {
@@ -85,16 +99,26 @@ if {$ot_p_mode eq "grt"} {
 set ot_p_rcsig 0
 set ot_p_rcsig_wanted [expr {[info exists ::env(OT_RC_SIGNAL)] && $::env(OT_RC_SIGNAL) eq "1" && [file exists /work/rc_signal_adjust.tcl]}]
 if {$ot_p_rcsig_wanted} { source /work/rc_signal_adjust.tcl; ot_rc_signal_table; set ot_p_rcsig 1 }
+proc ot_p_internal_reports {} {
+  sta::redirect_file_begin ${::ot_p_out}.internal.rpt
+  catch {report_checks -path_delay min -from [all_registers -clock_pins] -to [all_registers -data_pins] -group_path_count 100000 -endpoint_path_count 1 -slack_max 0 -format end}
+  sta::redirect_file_end
+  sta::redirect_file_begin ${::ot_p_out}.internal_worst.rpt
+  catch {report_checks -path_delay min -from [all_registers -clock_pins] -to [all_registers -data_pins] -group_path_count 3 -endpoint_path_count 1 -format end}
+  sta::redirect_file_end
+}
 # ---- ffh: bounded FF hold repair, then measure what is left (OT_PROTO_HOLD_MARGIN ps, default 0 = the sign-off gate)
 set ot_p_hold_added null
 set ot_p_hold_err ""
 if {$ot_p_mode eq "ffh"} {
+  # margin in ps (the ASAP7 library time unit, as final_ff_hold.tcl passes it); ot_proto.py passes the kit HOLD_SLACK_MARGIN
   set hm 0.0; if {[info exists ::env(OT_PROTO_HOLD_MARGIN)]} { set hm $::env(OT_PROTO_HOLD_MARGIN) }
-  set bp 10; if {[info exists ::env(OT_PROTO_HOLD_BUF_PCT)]} { set bp $::env(OT_PROTO_HOLD_BUF_PCT) }
+  set bp 20; if {[info exists ::env(OT_PROTO_HOLD_BUF_PCT)]} { set bp $::env(OT_PROTO_HOLD_BUF_PCT) }
   set n0 [llength [get_cells *]]
+  ot_p_std_overlay
   if {[catch {
     global_route -start_incremental
-    repair_timing -hold -hold_margin [expr {$hm * 1e-12}] -max_buffer_percent $bp -skip_pin_swap -skip_gate_cloning
+    repair_timing -hold -hold_margin $hm -max_buffer_percent $bp -skip_pin_swap -skip_gate_cloning
     detailed_placement
     global_route -end_incremental -allow_congestion
     estimate_parasitics -global_routing
@@ -182,21 +206,21 @@ sta::redirect_file_begin ${ot_p_out}.paths.rpt
 catch {report_checks -path_delay $dly -group_path_count $nend -endpoint_path_count 1 -format end}
 sta::redirect_file_end
 sta::redirect_file_begin ${ot_p_out}.short.rpt
-catch {report_checks -path_delay $dly -group_path_count $nend -endpoint_path_count 1 -format short}
+catch {report_checks -path_delay $dly -group_path_count $nend -endpoint_path_count 1 -format full}
 sta::redirect_file_end
 # register-start census (sign-off internal_hold: start at a register, not a port); parsed per path group by ot_proto.py
-if {$ot_p_corner eq "FF"} {
-  sta::redirect_file_begin ${ot_p_out}.internal.rpt
-  catch {report_checks -path_delay min -from [all_registers -clock_pins] -group_path_count 100000 -endpoint_path_count 1 -slack_max 0 -format end}
-  sta::redirect_file_end
-  sta::redirect_file_begin ${ot_p_out}.internal_worst.rpt
-  catch {report_checks -path_delay min -from [all_registers -clock_pins] -group_path_count 3 -endpoint_path_count 1 -format end}
-  sta::redirect_file_end
-}
 if {$ot_p_corner eq "TT"} {
   sta::redirect_file_begin ${ot_p_out}.r2r.rpt
   catch {report_checks -path_delay max -from [all_registers -clock_pins] -to [all_registers -data_pins] -group_path_count 3 -endpoint_path_count 1 -format end}
   sta::redirect_file_end
+}
+if {$ot_p_corner eq "FF"} {
+  ot_p_internal_reports
+  # hold under the sign-off STD overlay (hold_ff gate basis: all paths, IO with the boundary-hold contract)
+  if {$ot_p_mode eq "ff"} { dict set J std_overlay [ot_p_std_overlay] } else { dict set J std_overlay [expr {[llength $ot_p_virt] == 1}] }
+  dict set J hold_std_wns [ot_p_num [sta::worst_slack -min]]
+  dict set J hold_std_tns [ot_p_num [sta::total_negative_slack -min]]
+  dict set J hold_std_nviol [sta::endpoint_violation_count min]
 }
 if {$ot_p_mode eq "grt"} { write_db ${ot_p_out}.odb }
 dict set J wall_ms [ot_p_ms]

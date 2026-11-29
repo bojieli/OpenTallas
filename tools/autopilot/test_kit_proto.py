@@ -7,7 +7,8 @@ import kit_proto  # noqa: E402
 
 
 def rec(overall, checks, complete=True, fin=0):
-    return {"schema": kit_proto.SCHEMA, "complete": complete, "meta": {"kit": "/k"}, "overall": overall, "thresholds_rev": "r1",
+    return {"schema": kit_proto.SCHEMA, "complete": complete, "meta": {"kit": "/k", "started": "2026-11-29T0%d:00" % fin,
+                                                                       "src_odb_mtime": 100 + fin}, "overall": overall, "thresholds_rev": "r1",
             "checks": checks, "_t": fin}
 
 
@@ -35,3 +36,12 @@ def test_latest_complete_and_typed_only(tmp_path):
 def test_missing_is_not_run(tmp_path):
     assert kit_proto.latest("s81", "x", root=str(tmp_path)) is None
     assert kit_proto.advisory(None) == "PROTO-NOT-RUN"
+
+
+def test_latest_orders_by_started_and_filters_kit(tmp_path):
+    put(tmp_path, "new", rec("GOOD", {}, fin=2))
+    put(tmp_path, "old", rec("BAD", {}, fin=1))
+    os.utime(tmp_path / "s81" / "t1" / "old" / "proto.json", (2e9, 2e9))    # a recompute touched the old one
+    assert kit_proto.latest("s81", "t1", root=str(tmp_path))["overall"] == "GOOD"
+    assert kit_proto.latest("s81", "t1", root=str(tmp_path), kit="/other") is None
+    assert kit_proto.latest("s81", "t1", root=str(tmp_path), src_mtime=101)["overall"] == "BAD"

@@ -35,7 +35,7 @@ Path Type: min
 
     3.25   slack (MET)
 """
-TH = {"street": {"demand_above": 0.6, "pileup_overflow_above": 2.0, "pileup_peak_above": 1.0}, "setup_gate_ps": -42.0, "hold_gate_ps": 0.0, "tap_sinks_max": 5000, "cell_cap": 400000, "rev": "t",
+TH = {"street": {"demand_above": 0.75, "pileup_overflow_above": 2.3, "pileup_peak_above": 1.0}, "setup_gate_ps": -42.0, "hold_gate_ps": 0.0, "tap_sinks_max": 5000, "cell_cap": 400000, "rev": "t",
       "default": {"setup_bias_ps": 0.0, "setup_good_ps": 40.0, "setup_bad_ps": 60.0, "hold_good_above": -50.0,
                   "hold_bad_below": -200.0, "overflow_good": 0, "overflow_bad": 5000},
       "die": {"qwen_compute": {"setup_bias_ps": -30.0}}}
@@ -43,7 +43,7 @@ TH = {"street": {"demand_above": 0.6, "pileup_overflow_above": 2.0, "pileup_peak
 
 def meas(setup=0.0, hold=0.0, ov=0, sinks=100, cells=1000):
     return {"tt": {"setup_wns": setup, "stdcells": cells, "std_area_um2": 10.0, "core_area_um2": 100.0},
-            "ff": {"hold_internal_wns": hold}, "grt": {"overflow": {"total": ov}}, "taps": {"sinks": {"clk": sinks}}}
+            "ff": {"hold_internal_wns": hold}, "ffh": {"hold_std_wns": hold, "hold_repair_error": ""}, "grt": {"overflow": {"total": ov}}, "taps": {"sinks": {"clk": sinks}}}
 
 
 def test_overflow_parse():
@@ -91,7 +91,7 @@ def test_die_bias_applies():
     assert ot_proto.verdict(meas(setup=10.0), TH, "s81")["checks"]["setup"]["verdict"] == "GOOD"
 
 
-@pytest.mark.parametrize("hold,exp", [(0.0, "GOOD"), (-50.0, "GOOD"), (-120.0, "UNSURE"), (-201.0, "BAD")])
+@pytest.mark.parametrize("hold,exp", [(0.0, "GOOD"), (-4.0, "GOOD"), (-12.0, "UNSURE"), (-26.0, "BAD")])  # ffh residual vs -5 / -25
 def test_hold_thresholds(hold, exp):
     assert ot_proto.verdict(meas(hold=hold), TH, "s81")["checks"]["hold"]["verdict"] == exp
 
@@ -137,7 +137,7 @@ def test_kit_identity_from_paths():
 
 
 def test_default_mem():
-    assert ot_proto.default_mem_gb(0) == 16 and ot_proto.default_mem_gb(50 * 2**30) == 160
+    assert ot_proto.default_mem_gb(0) == 24 and ot_proto.default_mem_gb(50 * 2**30) == 200
 
 
 # ------------------------------------------------------------ qor_db
@@ -195,19 +195,23 @@ def test_qor_roundtrip_and_agreement(tmp_path):
     assert st["4_1_cts"] == 30.0
 
 
-def _row(t, ps, ph, gates, sv, ov=0.0, die="s81"):
-    return {"die": die, "type": t, "p_setup": ps, "p_hold_int": ph, "p_overflow": ov, "gates": gates, "signoff": sv, "d_setup": None}
+def _row(t, ps, ph, gates, sv, ov=0.0, die="s81", d=None):
+    return {"die": die, "type": t, "family": t, "p_setup": ps, "p_hold_int": None, "p_hold_rep": ph, "p_overflow": ov, "gates": gates,
+            "signoff": sv, "gate_signoff": qor_db.gate_label(gates), "d_setup": d}
 
 
-def test_calibrate_separation_never_calls_signed_bad():
-    rows = [_row("a", 33.0, -57.0, "PASS/PASS/PASS", "SIGNED"), _row("b", 150.0, 10.0, "PASS/PASS/PASS", "SIGNED"),
-            _row("c", -60.0, -20.0, "PASS/FAIL/PASS", "NOT SIGNED"), _row("d", 100.0, -140.0, "PASS/PASS/FAIL", "NOT SIGNED", ov=3.0)]
+def test_calibrate_uses_pass_and_fail_rows():
+    rows = [_row("a", 33.0, 2.0, "PASS/PASS/PASS", "SIGNED"), _row("b", 150.0, 10.0, "PASS/PASS/PASS", "SIGNED"),
+            _row("c", -90.0, 5.0, "PASS/FAIL/PASS", "NOT SIGNED"), _row("d", 100.0, -40.0, "PASS/PASS/FAIL", "NOT SIGNED", ov=3.0),
+            _row("e", 60.0, 1.0, "PASS/FAIL/PASS", "NOT SIGNED")]   # a setup failure ABOVE a signed type
     th = qor_db.calibrate(rows, TH)
     d = th["default"]
-    assert d["setup_good_ps"] == 33.0 - 10.0 + 42.0 and d["setup_bad_ps"] == 0.0 and d["setup_bias_ps"] == 0.0
-    assert d["hold_good_above"] == -62.0 and d["hold_bad_below"] == -82.0 and d["overflow_good"] == 3
+    assert d["setup_good_ps"] == 70.0 + 42.0          # GOOD above the highest failure (60 + 10), not at min PASS - 10
+    assert d["setup_bad_ps"] == 25.0                  # BAD below min(gate, min PASS) - 25 = -67
+    assert d["hold_rep_good_above"] == -4.0 and d["hold_rep_bad_below"] == -25.0 and d["overflow_good"] == 3
     j = qor_db.rejudge(rows, th)
-    assert [r["proto"] for r in j] == ["GOOD", "GOOD", "BAD", "BAD"] and all(r["agree"] for r in j)
+    assert [r["proto"] for r in j] == ["UNSURE", "GOOD", "BAD", "BAD", "UNSURE"]
+    assert not any(r["proto"] == "BAD" and r["signoff"] == "SIGNED" for r in j)
 
 
 def test_calibrate_signed_below_gate_widens_bad_band():
@@ -217,11 +221,27 @@ def test_calibrate_signed_below_gate_widens_bad_band():
     assert qor_db.rejudge(rows, th)[0]["proto"] != "BAD"
 
 
-def test_loo_is_out_of_sample():
-    rows = [_row("a", 33.0, -57.0, "PASS/PASS/PASS", "SIGNED"), _row("b", 150.0, 10.0, "PASS/PASS/PASS", "SIGNED")]
-    j = qor_db.loo(rows, TH)
-    # without "a", the GOOD line sits at 140 ps and the hold line at 5 ps: "a" is no longer GOOD out of sample
-    assert j[0]["proto"] != "GOOD" and not j[0]["agree"] and j[1]["proto"] == "GOOD"
+def test_calibrate_restarts_from_r0():
+    th1 = qor_db.calibrate([_row("a", 33.0, 2.0, "PASS/PASS/PASS", "SIGNED")], TH)
+    th2 = qor_db.calibrate([], th1)
+    assert th2["default"] == TH["default"]
+
+
+def test_loo_by_family_excludes_clones(monkeypatch):
+    rows = [_row("a", 33.0, 2.0, "PASS/PASS/PASS", "SIGNED"), _row("b", 150.0, 10.0, "PASS/PASS/PASS", "SIGNED"),
+            _row("c", -90.0, 0.0, "PASS/FAIL/PASS", "NOT SIGNED")]
+    rows[1]["family"] = "a"                          # b is a clone of a
+    seen = []
+    real = qor_db.calibrate
+    monkeypatch.setattr(qor_db, "calibrate", lambda train, base: (seen.append(sorted(r["type"] for r in train)), real(train, base))[1])
+    qor_db.loo(rows, TH)
+    assert seen == [["c"], ["c"], ["a", "b"]]
+    assert qor_db.family("kv_cland_w257_ew_aee53_synth0") == "kv_cland" and qor_db.family("slice_station__t17") == "slice_station"
+
+
+def test_gate_label():
+    assert qor_db.gate_label("PASS/PASS/PASS") == "SIGNED" and qor_db.gate_label("FAIL/PASS/PASS") == "NOT SIGNED"
+    assert qor_db.gate_label("None/None/None") is None
 
 
 def test_mutation_agree_unsure_is_not_agreement():
@@ -273,18 +293,19 @@ import street_model  # noqa: E402
 
 
 @pytest.mark.parametrize("m,cls", [
-    ({"street_v_max": 0.32, "col_v_max": 1.49, "street_h_max": 0.08, "col_h_max": 1.32}, "PILEUP"),      # slw_su_l1: GRT 0
-    ({"street_v_max": 0.27, "col_v_max": 0.85, "street_h_max": 0.09, "col_h_max": 1.58}, "PILEUP"),      # sle_fw_v1: GRT 0
-    ({"street_v_max": 0.34, "col_v_max": 2.59, "street_h_max": 0.12, "col_h_max": 1.26}, "PILEUP-OVF"),  # sle_su_l1: GRT 58
-    ({"street_v_max": 0.70, "col_v_max": 0.90, "street_h_max": 0.10, "col_h_max": 0.5}, "DEMAND"),
-    ({"street_v_max": 0.20, "col_v_max": 0.90, "street_h_max": 0.10, "col_h_max": 0.5}, "OK")])
+    ({"chan_v_max": 0.65, "col_v_max": 1.55, "chan_h_max": 0.40, "col_h_max": 1.82}, "PILEUP"),      # slw_su_l1: GRT 0
+    ({"chan_v_max": 0.27, "col_v_max": 1.00, "chan_h_max": 0.09, "col_h_max": 1.90}, "PILEUP"),      # sle_fw_v1: GRT 0
+    ({"chan_v_max": 0.51, "col_v_max": 2.69, "chan_h_max": 0.48, "col_h_max": 1.30}, "PILEUP-OVF"),  # sle_su_l1: GRT 58
+    ({"chan_v_max": 0.80, "col_v_max": 0.90, "chan_h_max": 0.10, "col_h_max": 0.5}, "DEMAND"),
+    ({"street_v_max": 0.80, "col_v_max": 0.90, "street_h_max": 0.10, "col_h_max": 0.5}, "DEMAND"),   # r1 record (no chan_*)
+    ({"chan_v_max": 0.20, "col_v_max": 0.90, "chan_h_max": 0.10, "col_h_max": 0.5}, "OK")])
 def test_street_classes_calibration_set(m, cls):
     assert street_model.classify(m, TH["street"])[0] == cls
 
 
 def test_street_check_in_verdict_is_advisory():
     m = meas()
-    m["street"] = {"street_v_max": 0.34, "col_v_max": 2.59, "street_h_max": 0.12, "col_h_max": 1.26, "col_v_at": [610, 512]}
+    m["street"] = {"street_v_max": 0.34, "chan_v_max": 0.51, "col_v_max": 2.69, "street_h_max": 0.12, "col_h_max": 1.30, "col_v_at": [610, 512]}
     v = ot_proto.verdict(m, TH, "s81")
     assert v["checks"]["street"]["class"] == "PILEUP-OVF" and v["checks"]["street"]["verdict"] == "BAD" and v["overall"] == "GOOD"
 
@@ -300,19 +321,46 @@ def test_cut_profile_street_vs_peak():
     bx = np.array([[10.0, 0.0, 12.0, 100.0]] * 100)
     prof = street_model.cut_profile(bx, [], {}, [("M3", 1.0)], (0.0, 0.0, 100.0, 100.0), "V", G)
     r = [p for p in prof if p["cut"] == 52.5][0]
-    assert r["street_avg"] == 1.0 and r["peak"] == 10.0 and r["narrow"] == 1.0
+    assert r["street_avg"] == 1.0 and r["peak"] == 10.0 and r["narrow"] == 1.0 and r["chan_avg"] == 1.0
 
 
 def test_repaired_hold_decides_when_present():
     m = meas()
     m["ff"]["hold_internal_wns"] = -150.0           # pre-repair: deep, not predictive alone
-    m["ffh"] = {"hold_internal_wns": 0.0, "hold_internal_nviol": 0, "hold_repair_cells": 120}
+    m["ffh"] = {"hold_internal_wns": 3.0, "hold_std_wns": 0.0, "hold_std_nviol": 0, "hold_repair_cells": 120}
     v = ot_proto.verdict(m, TH, "s81")["checks"]["hold"]
-    assert v["verdict"] == "GOOD" and v["repaired_internal_ps"] == 0.0 and v["basis"].startswith("FF internal after")
-    m["ffh"]["hold_internal_wns"] = -40.0
+    assert v["verdict"] == "GOOD" and v["repaired_std_ps"] == 0.0 and v["basis"].startswith("FF all paths under the sign-off STD")
+    m["ffh"]["hold_std_wns"] = -40.0
     assert ot_proto.verdict(m, TH, "s81")["checks"]["hold"]["verdict"] == "BAD"
 
 
 def test_container_runs_ffh_bounded():
     s = ot_proto.container_script("dp_x", "cts", 4, 900, None, 30, False, hold_s=600)
     assert "OT_PROTO_MODE=ffh" in s and "timeout 600 openroad" in s and s.index("OT_PROTO_MODE=ffh") < s.index("\nwait")
+
+
+def test_hold_unsure_without_residual_or_on_repair_error():
+    m = meas()
+    m.pop("ffh")
+    assert ot_proto.verdict(m, TH, "s81")["checks"]["hold"]["verdict"] == "UNSURE"
+    m = meas()
+    m["ffh"]["hold_repair_error"] = "RSZ-0060"
+    assert ot_proto.verdict(m, TH, "s81")["checks"]["hold"]["verdict"] == "UNSURE"
+
+
+def test_setup_bad_softened_when_repair_stopped():
+    m = meas(setup=-700.0)
+    assert ot_proto.verdict(m, TH, "s81")["checks"]["setup"]["verdict"] == "BAD"
+    m["repair"] = {"stop": "OT_REPAIR_WALLCAP"}
+    assert ot_proto.verdict(m, TH, "s81")["checks"]["setup"]["verdict"] == "UNSURE"
+
+
+def test_parse_end_counts_rounded_violator():
+    g = ot_proto.parse_end("min_delay/hold group path delay\nu/D (X)   1.00   1.00   -0.00 (VIOLATED)\n")
+    assert ot_proto.end_summary(g)["nviol"] == 1
+
+
+def test_hold_env_reads_kit(tmp_path):
+    (tmp_path / "config.mk").write_text("export HOLD_SLACK_MARGIN = 15\n")
+    (tmp_path / "sdc_lint.json").write_text('{"hold_in_min_ps": -30, "hold_out_min_ps": -5, "tap_window_ps": 2}')
+    assert ot_proto.hold_env(str(tmp_path)) == "OT_PROTO_HOLD_IN_MIN=-30 OT_PROTO_HOLD_OUT_MIN=-3 "    # margin 0 = the gate

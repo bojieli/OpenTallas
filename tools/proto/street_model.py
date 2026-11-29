@@ -5,9 +5,10 @@ AUTO-GEOM channel_v / col_v report the worst DEMAND_WIN (10 um) window on a cut:
 one overloaded lane in an empty street (slw_su_l1: col_v 1.49, GRT overflow 0), and geom_rules has no horizontal column rule
 (the sle_fw ist_st_eo piles at y 1450 were invisible).  This model, on the same geom.tsv and the same crossing spread as
 geom_rules.demand_metrics (macro-aware capacity, TRACK_DERATE), reports per cut and direction:
-  street_avg  crossings / total track capacity on the cut (the best case if the nets were spread evenly = real demand)
+  street_avg  crossings / total track capacity on the cut (the best case if the nets were spread evenly over the whole cut)
+  chan_avg    allocated crossings / capacity of the worst free run >= 20 um on the cut (a full channel beside empty area): DEMAND uses it
   free_avg    crossings / capacity outside macros
-  peak        the worst DEMAND_WIN window on the cut (col_v for V; col_h, new, for H)
+  peak        the worst DEMAND_WIN window on the cut, sliding at 1 um (col_v for V; col_h, new, for H)
   narrow      share of crossing nets with a span < 20 um (bus bits running straight: the seat signature)
 and classifies the design:
   DEMAND   worst street_avg > demand_above: the street is full, it needs area / layers / re-floor
@@ -26,6 +27,7 @@ import os
 import sys
 
 NARROW_UM = 20.0
+CHANNEL_MIN_UM = 20
 
 
 def _import_geom(tools_dir=None):
@@ -77,15 +79,34 @@ def cut_profile(bx, macros, mobs, layers, die, d, G, cut_step=None, win_um=None)
         np.add.at(diff, s1 + 1, -w)
         u = np.cumsum(diff)[:nb] * cap
         cu = np.concatenate([[0.0], np.cumsum(u)])
-        best, at = 0.0, None
-        for j in range(0, nb, win):
-            k = min(nb, j + win)
-            cc = cs[k] - cs[j]
-            if cc > 0 and (cu[k] - cu[j]) / cc > best:
-                best, at = float((cu[k] - cu[j]) / cc), round(a0 + j, 1)
+        # sliding DEMAND_WIN window at 1 um steps (aligned windows halve a peak that straddles two of them)
+        w_ = min(win, nb)
+        num = cu[w_:] - cu[:-w_]
+        den = cs[w_:] - cs[:-w_]
+        rr = np.where(den > 1e-9, num / np.maximum(den, 1e-9), 0.0)
+        j = int(rr.argmax()) if len(rr) else 0
+        best, at = (float(rr[j]), round(a0 + j, 1)) if len(rr) else (0.0, None)
+        # channel average: allocated crossings / capacity over each free (non-macro) run at least CHANNEL_MIN_UM wide; the worst one.
+        # A full channel beside an empty area is demand (area / re-floor), not a pile-up
+        chan, chan_at = 0.0, None
+        jj = 0
+        while jj < nb:
+            if inm[jj]:
+                jj += 1
+                continue
+            kk = jj
+            while kk < nb and not inm[kk]:
+                kk += 1
+            if kk - jj >= CHANNEL_MIN_UM and cs[kk] - cs[jj] > 0:
+                r_ = float((cu[kk] - cu[jj]) / (cs[kk] - cs[jj]))
+                if r_ > chan:
+                    chan, chan_at = r_, [round(a0 + jj, 1), round(a0 + kk, 1)]
+            jj = kk
+        blocked = int((T <= 1e-9).sum())
         tot, free = float(cap.sum()), float(cap[~inm].sum())
         out.append({"cut": round(float(c), 1), "n": n, "cap": round(tot, 1), "street_avg": round(n / max(tot, 1e-9), 3),
-                    "free_avg": round(n / max(free, 1e-9), 3) if free > 0 else None, "peak": round(best, 3), "peak_at": at,
+                    "free_avg": round(n / max(free, 1e-9), 3) if free > 0 else None, "chan_avg": round(chan, 3), "chan_at": chan_at,
+                    "peak": round(best, 3), "peak_at": at, "blocked": blocked,
                     "narrow": round(float(((s1 - s0) < NARROW_UM).sum()) / n, 3)})
     return out
 
@@ -110,6 +131,10 @@ def street_metrics(D, G, max_layer="M5", min_layer="M2"):
         if not prof:
             continue
         ws = max(prof, key=lambda r: r["street_avg"])
+        wc = max(prof, key=lambda r: r["chan_avg"])
+        res["chan_%s_max" % k] = wc["chan_avg"]
+        res["chan_%s_at" % k] = [wc["chan_at"], wc["cut"]]
+        res["blocked_%s" % k] = sum(r["blocked"] for r in prof)
         wp = max(prof, key=lambda r: r["peak"])
         res["street_%s_max" % k] = ws["street_avg"]
         res["street_%s_at" % k] = ws["cut"]
@@ -126,12 +151,12 @@ def classify(m, th):
     """-> (class, reason) from street metrics and the calibrated street thresholds:
     DEMAND (street average over target), PILEUP-OVF (a pile-up peak past the level where quick GRT overflowed), PILEUP (a pile-up
     that quick GRT absorbed in the calibration set: a tooling / seat defect, not area), OK"""
-    sv = max(m.get("street_v_max") or 0.0, m.get("street_h_max") or 0.0)
+    sv = max(m.get("chan_v_max", m.get("street_v_max")) or 0.0, m.get("chan_h_max", m.get("street_h_max")) or 0.0)
     d = "h" if (m.get("col_h_max") or 0) >= (m.get("col_v_max") or 0) else "v"
     pk = m.get("col_%s_max" % d) or 0.0
     where = "col_%s %.2f at %s on a street at %.2f" % (d, pk, m.get("col_%s_at" % d), m.get("col_%s_street_avg" % d) or 0.0)
     if sv > th["demand_above"]:
-        return "DEMAND", "street average %.2f > %.2f (real over-demand: area, layers or re-floor)" % (sv, th["demand_above"])
+        return "DEMAND", "channel average %.2f > %.2f (real over-demand: area, layers or re-floor)" % (sv, th["demand_above"])
     if pk > th["pileup_overflow_above"]:
         return "PILEUP-OVF", where + " > %.2f: local GRT overflow expected; seat / rank pile-up (tooling: ranks across the hop)" % th["pileup_overflow_above"]
     if pk > th["pileup_peak_above"]:

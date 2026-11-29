@@ -60,6 +60,7 @@ def connect(path):
 
 
 def put(db, run, stage, kv):
+    db.execute("DELETE FROM metrics WHERE run=? AND stage=?", (run, stage))    # a re-ingest leaves no stale key
     for k, v in kv.items():
         if v is None:
             continue
@@ -106,6 +107,11 @@ def orfs_metrics(d):
     return out
 
 
+def _gate(v, ok):
+    """a gate derived from the number when the record has no profile_gates (older sign-off schema)"""
+    return None if not isinstance(v, (int, float)) else ("PASS" if ok(v) else "FAIL")
+
+
 def signoff_metrics(s):
     ch = s.get("checks") or {}
     st = ch.get("setup_tt") or {}
@@ -116,7 +122,9 @@ def signoff_metrics(s):
     return {"verdict": s.get("verdict"), "setup_wns": st.get("wns_ps"), "setup_tns": st.get("tns_ps"), "setup_nviol": st.get("violators"),
             "hold_wns": hf.get("wns_ps"), "hold_tns": hf.get("tns_ps"), "hold_internal_wns": ih.get("wns_ps"),
             "hold_internal_nviol": ih.get("violators"), "drc": (s.get("route") or {}).get("drc"), "stdcells": tt.get("cells"),
-            "gate_drc": pg.get("drc"), "gate_setup": pg.get("setup_tt"), "gate_hold": pg.get("hold_ff"), "gate_fwd": pg.get("fwd_pads"),
+            "gate_drc": pg.get("drc") or _gate((s.get("route") or {}).get("drc"), lambda x: x == 0),
+            "gate_setup": pg.get("setup_tt") or _gate(st.get("wns_ps"), lambda x: x >= -42.0),
+            "gate_hold": pg.get("hold_ff") or _gate(hf.get("wns_ps"), lambda x: x >= 0.0), "gate_fwd": pg.get("fwd_pads"),
             "generated": s.get("generated"), "flow_tag": s.get("flow_tag"), "reasons": "; ".join(s.get("reasons") or [])}
 
 
@@ -201,8 +209,9 @@ def ingest_proto(dbpath, pj, die=None, typ=None):
                            "setup_nviol": tt.get("setup_nviol"), "setup_r2r_wns": tt.get("setup_r2r_wns"),
                            "hold_wns": ff.get("hold_wns"), "hold_tns": ff.get("hold_tns"), "hold_internal_wns": ff.get("hold_internal_wns"),
                            "hold_internal_nviol": ff.get("hold_internal_nviol"),
-                           "hold_rep_wns": (ms.get("ffh") or {}).get("hold_internal_wns"), "hold_rep_cells": (ms.get("ffh") or {}).get("hold_repair_cells"), "overflow": (grt.get("overflow") or {}).get("total"),
-                           "stdcells": tt.get("stdcells"), "runtime_s": rec.get("wall_s"), "from": m.get("from"),
+                           "hold_rep_wns": (ms.get("ffh") or {}).get("hold_std_wns", (ms.get("ffh") or {}).get("hold_internal_wns")),
+                           "hold_std_wns": ff.get("hold_std_wns"), "hold_rep_internal_wns": (ms.get("ffh") or {}).get("hold_internal_wns"), "hold_rep_cells": (ms.get("ffh") or {}).get("hold_repair_cells"), "overflow": (grt.get("overflow") or {}).get("total"),
+                           "stdcells": tt.get("stdcells"), "runtime_s": rec.get("wall_s"), "from": m.get("from"), "started": m.get("started"),
                            "rc_extra": m.get("rc_extra"), "v_setup": (ch.get("setup") or {}).get("verdict"),
                            "v_hold": (ch.get("hold") or {}).get("verdict"), "v_overflow": (ch.get("overflow") or {}).get("verdict"),
                            "tap_max_sinks": (ch.get("tap_load") or {}).get("max_sinks"), "reasons": "; ".join(rec.get("reasons") or [])})
@@ -219,22 +228,39 @@ def ingest_proto(dbpath, pj, die=None, typ=None):
 
 
 # ---------------------------------------------------------------- correlation
-def pairs(db, die=None):
-    """latest proto run per kit joined to the sign-off of the same kit (same path), else of the same die/type"""
-    q = ("SELECT r.run, r.kit, r.die, r.type FROM runs r WHERE r.kind='proto'" + (" AND r.die=?" if die else ""))
+def pairs(db, die=None, same_kit_only=True):
+    """the latest proto run per kit joined to the newest sign-off of the SAME kit path (a die/type fallback would pair a proto with
+    another plan's sign-off; it is used only when same_kit_only is False and is flagged 'fallback')"""
+    q = ("SELECT r.run, r.kit, r.die, r.type, r.ingested FROM runs r WHERE r.kind='proto'" + (" AND r.die=?" if die else ""))
+    latest = {}
+    for run, kit, d, t, ing in db.execute(q, (die,) if die else ()):
+        st = db.execute("SELECT txt FROM metrics WHERE run=? AND stage='proto' AND key='started'", (run,)).fetchone()
+        k = ((st[0] if st and st[0] else ""), ing or "")
+        if kit not in latest or k > latest[kit][0]:
+            latest[kit] = (k, run, d, t)
     out = []
-    for run, kit, d, t in db.execute(q, (die,) if die else ()):
+    for kit, (_, run, d, t) in sorted(latest.items()):
         p = dict((k, n if n is not None else x) for k, n, x in db.execute("SELECT key,num,txt FROM metrics WHERE run=? AND stage='proto'", (run,)))
         srow = db.execute("SELECT r.run FROM runs r JOIN metrics m ON m.run=r.run AND m.stage='signoff' AND m.key='verdict' "
                           "WHERE r.kind='kit' AND r.kit=? ORDER BY r.src_mtime DESC LIMIT 1", (kit,)).fetchone()
-        if not srow:
+        fb = False
+        if not srow and not same_kit_only:
             srow = db.execute("SELECT r.run FROM runs r JOIN metrics m ON m.run=r.run AND m.stage='signoff' AND m.key='verdict' "
                               "WHERE r.kind='kit' AND r.die=? AND r.type=? ORDER BY r.src_mtime DESC LIMIT 1", (d, t)).fetchone()
+            fb = True
         if not srow:
             continue
         s = dict((k, n if n is not None else x) for k, n, x in db.execute("SELECT key,num,txt FROM metrics WHERE run=? AND stage='signoff'", (srow[0],)))
-        out.append({"die": d, "type": t, "kit": kit, "proto": p, "signoff": s})
+        out.append({"die": d, "type": t, "kit": kit, "proto": p, "signoff": s, "fallback": fb})
     return out
+
+
+def gate_label(gates):
+    """'SIGNED' when the three predicted gates (DRC, TT setup, FF hold) pass, else 'NOT SIGNED' (None when unknown)"""
+    g = (gates or "").split("/")
+    if len(g) < 3 or any(x not in ("PASS", "FAIL") for x in g[:3]):
+        return None
+    return "SIGNED" if all(x == "PASS" for x in g[:3]) else "NOT SIGNED"
 
 
 def agree(pv, sv):
@@ -247,17 +273,25 @@ def agree(pv, sv):
     return False
 
 
+def family(t):
+    """near-clone family of a type name for leave-one-family-out (kv_cland_w257_.. -> kv_cland, slice_station__t17 -> slice_station)"""
+    m = re.match(r"[a-z0-9]+(?:_[a-z]+)?", t or "")
+    return m.group(0) if m else (t or "")
+
+
 def corr_rows(prs):
     rows = []
     for x in prs:
         p, s = x["proto"], x["signoff"]
         r = {"die": x["die"], "type": x["type"], "proto": p.get("verdict"), "signoff": s.get("verdict"),
-             "agree": agree(p.get("verdict"), s.get("verdict")),
+             "agree": agree(p.get("verdict"), s.get("verdict")), "family": family(x["type"]),
              "p_setup": p.get("setup_wns"), "s_setup": s.get("setup_wns"),
              "d_setup": (s["setup_wns"] - p["setup_wns"]) if isinstance(s.get("setup_wns"), float) and isinstance(p.get("setup_wns"), float) else None,
              "p_hold_int": p.get("hold_internal_wns"), "p_hold_rep": p.get("hold_rep_wns"), "s_hold_int": s.get("hold_internal_wns"),
              "p_overflow": p.get("overflow"), "s_drc": s.get("drc"), "gates": "%s/%s/%s" % (s.get("gate_drc"), s.get("gate_setup"), s.get("gate_hold")),
              "v": "%s/%s/%s" % (p.get("v_setup"), p.get("v_hold"), p.get("v_overflow")), "kit": x["kit"]}
+        r["gate_signoff"] = gate_label(r["gates"])
+        r["gate_agree"] = agree(r["proto"], r["gate_signoff"]) if r["gate_signoff"] else None
         rows.append(r)
     return rows
 
@@ -268,7 +302,9 @@ def summary(rows):
     signed_bad = [r["type"] for r in rows if r["signoff"] == "SIGNED" and r["proto"] == "BAD"]
     decided = [r for r in rows if r["proto"] in ("GOOD", "BAD")]
     d = [r["d_setup"] for r in rows if r["d_setup"] is not None]
+    ga = [r for r in rows if r.get("gate_agree") is not None]
     out = {"n": n, "agree": a, "agree_pct": round(100.0 * a / n, 1) if n else None, "signed_called_bad": signed_bad,
+           "gate_agree_pct": round(100.0 * sum(1 for r in ga if r["gate_agree"]) / len(ga), 1) if ga else None,
            "decided": len(decided), "decided_agree_pct": round(100.0 * sum(1 for r in decided if r["agree"]) / len(decided), 1) if decided else None,
            "unsure": sum(1 for r in rows if r["proto"] == "UNSURE")}
     if d:
@@ -290,36 +326,37 @@ def _f(x):
 
 
 def calibrate(rows, base):
-    """separation calibration on the labelled pairs (one global block: too few pairs per die for per-die blocks; no bias, since
-    the proto reads the sign-off RC and its residual is mostly one-sided, see summary setup_delta_ps):
-      setup  GOOD at proto >= min(proto | sign-off setup PASS) - 10 ps; BAD below the gate, or below that minimum - 25 ps when a
-             setup-passing type sits below the gate (no signed type can be called BAD by setup)
-      hold   (pre-repair FF internal) GOOD at >= min(proto | sign-off hold PASS) - 5 ps, BAD below that minimum - 25 ps
-      overflow GOOD at <= max(proto | DRC PASS), BAD above twice that (kept from base when larger)"""
+    """threshold calibration on the labelled pairs, PASS and FAIL rows both (one global block: too few pairs per die):
+      setup  GOOD at proto >= max(min PASS - 10, max FAIL + 10, gate - p10(sign-off - proto)): above every observed failure and
+             above the gate by the optimistic tail of the measured error; BAD below min(gate, min PASS) - 25 (never above a signed
+             type, a margin of at least 25 ps)
+      hold   (ffh residual, STD overlay) GOOD at >= max(min PASS - 5, max FAIL + 5) capped at 0; BAD below min(0, min PASS) - 25
+      overflow GOOD at <= max over DRC-PASS pairs, BAD above twice that
+    The base 'default' block is always the uncalibrated r0 one (base['r0_default'] when the base was calibrated before)."""
     th = json.loads(json.dumps(base))
+    d = th["default"] = dict(base.get("r0_default") or base["default"])
+    th["r0_default"] = dict(d)
     th["rev"] = "cal-" + time.strftime("%Y%m%d-%H%M") + "-n%d" % len(rows)
     th["die"] = {}
-    d = th["default"]
     gate = th["setup_gate_ps"]
     g = lambda r, i: (r.get("gates") or "//").split("/")[i]
     sp = [_f(r["p_setup"]) for r in rows if _f(r["p_setup"]) is not None and g(r, 1) == "PASS"]
+    sf = [_f(r["p_setup"]) for r in rows if _f(r["p_setup"]) is not None and g(r, 1) == "FAIL"]
+    dl = sorted(_f(r.get("d_setup")) for r in rows if _f(r.get("d_setup")) is not None)
     if sp:
-        lo = min(sp)
-        d["setup_bias_ps"] = 0.0
-        d["setup_good_ps"] = round(lo - SETUP_MARGIN_PS - gate, 1)
-        d["setup_bad_ps"] = round(max(0.0, gate - (lo - SETUP_BAD_MARGIN_PS)), 1)
-    rp = [_f(r.get("p_hold_rep")) for r in rows if _f(r.get("p_hold_rep")) is not None and g(r, 2) == "PASS"]
-    if rp:   # residual after the proto hold repair: GOOD at or above the lowest residual of a hold-passing type
-        d["hold_rep_good_above"] = round(min(min(rp), 0.0) - HOLD_GOOD_MARGIN_PS, 1)
-        d["hold_rep_bad_below"] = round(min(min(rp), 0.0) - HOLD_BAD_MARGIN_PS, 1)
-    hp = [_f(r["p_hold_int"]) for r in rows if _f(r["p_hold_int"]) is not None and g(r, 2) == "PASS"]
+        p10 = dl[int(0.1 * (len(dl) - 1))] if dl else 0.0
+        good_at = max([min(sp) - SETUP_MARGIN_PS, gate - min(p10, 0.0)] + ([max(sf) + SETUP_MARGIN_PS] if sf else []))
+        bad_at = min(gate, min(sp)) - SETUP_BAD_MARGIN_PS
+        d.update(setup_bias_ps=0.0, setup_good_ps=round(good_at - gate, 1), setup_bad_ps=round(gate - bad_at, 1))
+    hp = [_f(r.get("p_hold_rep")) for r in rows if _f(r.get("p_hold_rep")) is not None and g(r, 2) == "PASS"]
+    hf = [_f(r.get("p_hold_rep")) for r in rows if _f(r.get("p_hold_rep")) is not None and g(r, 2) == "FAIL"]
     if hp:
-        d["hold_good_above"] = round(min(hp) - HOLD_GOOD_MARGIN_PS, 1)
-        d["hold_bad_below"] = round(min(hp) - HOLD_BAD_MARGIN_PS, 1)
+        d["hold_rep_good_above"] = round(min(0.0, max([min(hp) - HOLD_GOOD_MARGIN_PS] + ([max(hf) + HOLD_GOOD_MARGIN_PS] if hf else []))), 1)
+        d["hold_rep_bad_below"] = round(min(0.0, min(hp)) - HOLD_BAD_MARGIN_PS, 1)
     op = [_f(r["p_overflow"]) for r in rows if _f(r["p_overflow"]) is not None and g(r, 0) == "PASS"]
     if op:
         d["overflow_good"] = int(max(op))
-        d["overflow_bad"] = int(max(d["overflow_good"] * 2, base["default"].get("overflow_bad", 0)))
+        d["overflow_bad"] = int(max(d["overflow_good"] * 2, th["r0_default"].get("overflow_bad", 0)))
     return th
 
 
@@ -331,9 +368,7 @@ def row_verdict(r, th):
     import ot_proto
     p = ot_proto.die_params(th, r.get("die"))
     vs = ot_proto.band_verdict(_f(r["p_setup"]), th["setup_gate_ps"], p["setup_bias_ps"], p["setup_good_ps"], p["setup_bad_ps"])[0]
-    h, hg, hb = _f(r["p_hold_int"]), p["hold_good_above"], p["hold_bad_below"]
-    if _f(r.get("p_hold_rep")) is not None:
-        h, hg, hb = _f(r["p_hold_rep"]), p.get("hold_rep_good_above", -5.0), p.get("hold_rep_bad_below", -25.0)
+    h, hg, hb = _f(r.get("p_hold_rep")), p.get("hold_rep_good_above", -5.0), p.get("hold_rep_bad_below", -25.0)
     vh = "UNSURE" if h is None else "GOOD" if h >= hg else "BAD" if h < hb else "UNSURE"
     o = _f(r["p_overflow"])
     vo = "UNSURE" if o is None else "GOOD" if o <= p["overflow_good"] else "BAD" if o > p["overflow_bad"] else "UNSURE"
@@ -347,16 +382,18 @@ def rejudge(rows, th):
         r = dict(r)
         r["proto"], r["v"] = row_verdict(r, th)
         r["agree"] = agree(r["proto"], r["signoff"])
+        r["gate_agree"] = agree(r["proto"], r["gate_signoff"]) if r.get("gate_signoff") else None
         out.append(r)
     return out
 
 
-def loo(rows, base):
-    """leave-one-out: each pair judged by thresholds calibrated on all the other pairs (the honest agreement number)"""
+def loo(rows, base, by="family"):
+    """leave-one-out by near-clone family (by='family', default) or by row: each pair judged by thresholds calibrated on the pairs
+    of the OTHER families only (the honest agreement number; clones of a held-out type never train its thresholds)"""
     out = []
     for i, r in enumerate(rows):
-        th = calibrate(rows[:i] + rows[i + 1:], base)
-        out.append(rejudge([r], th)[0])
+        train = [x for j, x in enumerate(rows) if (x.get("family") != r.get("family") if by == "family" else j != i)]
+        out.append(rejudge([r], calibrate(train, base))[0])
     return out
 
 
