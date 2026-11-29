@@ -23,11 +23,19 @@
 # The later clock_taps.tcl passes (cap pass, pair / chain / reset affinity, landing seam, reset split, hop latches, pinreg, relay
 # cohort) still run after it; with the assignment inside cap and span the cap pass has nothing to move.
 # The standalone dumper tap_assign_dump.tcl uses ::ot_tap_assign::dump on a db read from disk.
+# ONE SINK SET (COORD 11-29): the assignment is judged on the dump written HERE, at the hook, from the kit's own placed DB: the sinks,
+# taps and cohorts as the earlier clock_taps.tcl passes left them.  The dump says so (line `X stage hook`); a dump taken after the
+# whole of clock_taps.tcl says `final` (the later passes add reset copies and move pins: S81 t27 26,029 sinks at the hook, 26,061 at
+# the end), one taken before any split `nosplit`.  tap_assign.py --kit (the pre-launch check) takes a hook dump only.  The offline
+# path to the same dump is tap_assign_dump.tcl / .sh: it replays clock_taps.tcl on the placed ODB up to this hook and stops
+# (OT_TAP_ASSIGN_REPLAY=1), so the offline and the in-kit verdict come from the same bytes.
 namespace eval ::ot_tap_assign {
- proc dump {path {port clk}} {
+ proc dump {path {port clk} {stage ""}} {
   set blk [ord::get_db_block]
   set dbu [expr {double([$blk getDbUnitsPerMicron])}]
   set f [open $path w]
+  if {$stage eq ""} { set stage [expr {[info exists ::ct_taps] ? "final" : "nosplit"}] }
+  puts $f "X\tstage\t$stage"
   puts $f "A\t[expr {[info exists ::ct_taps] ? "split" : "nosplit"}]"
   set da [$blk getDieArea]
   puts $f [format "D\t%.3f\t%.3f\t%.3f\t%.3f" [expr {[$da xMin]/$dbu}] [expr {[$da yMin]/$dbu}] [expr {[$da xMax]/$dbu}] [expr {[$da yMax]/$dbu}]]
@@ -151,7 +159,10 @@ namespace eval ::ot_tap_assign {
  # region over 300 um.  With an assignment applied, checkpoint is called after each of those passes: a register clock pin the pass
  # moved onto another tap stays there only while that tap's register sink box (the OT_TAP_SPAN box: DFF* instance centres) stays
  # within max(span, its box before the pass); otherwise the pin goes BACK to the tap it had before the pass (the assigned tap, whose
- # box held it), and the line OT_TAP_ASSIGN_GUARD counts it.  Sinks a pass created are counted, never moved.  Span = the
+ # box held it), and the line OT_TAP_ASSIGN_GUARD counts it.  Sinks a pass created are counted, never moved.
+ # The CAP wins over the span: a pin is never put back onto a tap that is at OT_TAP_MAX_SINKS (clock input pins on its net), so the
+ # moves of the cap pass and the cap recheck stand (QC tt_ctlm B5: 24 of the cap recheck's 61 moves were put back and 3 taps ended
+ # at 1,001-1,027 of 1,000).  Span = the
  # assignment's (OT_TAP_ASSIGN_SPAN_UM, else OT_TAP_SPAN_UM, else 300).  Off: no assignment applied (report mode, or a kit without
  # OT_TAP_ASSIGN: this file is not even sourced), or OT_TAP_ASSIGN_GUARD=0.
  variable applied 0
@@ -203,7 +214,16 @@ namespace eval ::ot_tap_assign {
    dict set pre $old [box_join [expr {[dict exists $pre $old] ? [dict get $pre $old] : {}}] $x $y]
    if {$old ne $tap} { dict lappend movers $tap [list $it $old $x $y] }
   }
-  set nm 0; set kept 0; set rev 0; set rtaps {}
+  set nm 0; set kept 0; set rev 0; set rtaps {}; set capkept 0
+  set cap [expr {[info exists ::env(OT_TAP_MAX_SINKS)] && [string is integer -strict $::env(OT_TAP_MAX_SINKS)] ? $::env(OT_TAP_MAX_SINKS) : 0}]
+  set load {}
+  if {$cap > 0} {
+   foreach tp $taps {
+    set k 0
+    foreach it [[lindex $tp 1] getITerms] { if {[[$it getMTerm] getIoType] eq "INPUT"} { incr k } }
+    dict set load [lindex $tp 0] $k
+   }
+  }
   dict for {tap ms} $movers {
    set box [expr {[dict exists $pre $tap] ? [dict get $pre $tap] : {}}]
    set limit [expr {max($span, [box_wh $box])}]
@@ -215,13 +235,15 @@ namespace eval ::ot_tap_assign {
     incr nm
     set nb [box_join $box $x $y]
     if {[box_wh $nb] <= $limit + 1e-6} { set box $nb; incr kept; continue }
+    if {$cap > 0 && [dict get $load $old] + 1 > $cap} { incr kept; incr capkept; continue }
     $it disconnect; $it connect [dict get $bynm $old]
     incr rev; dict incr rtaps $tap
+    if {$cap > 0} { dict incr load $old; dict incr load $tap -1 }
    }
   }
   set worst {}
   foreach t [lrange [lsort -stride 2 -index 1 -integer -decreasing $rtaps] 0 11] { lappend worst $t }
-  puts "OT_TAP_ASSIGN_GUARD $label: $nm register clock pins changed tap, $kept kept, $rev put back on their assigned tap (the receiving tap's sink box would pass [format %g $span] um W+H), new sinks $nnew[expr {$rev ? "; receiving taps: $worst" : ""}]"
+  puts "OT_TAP_ASSIGN_GUARD $label: $nm register clock pins changed tap, $kept kept, $rev put back on their assigned tap (the receiving tap's sink box would pass [format %g $span] um W+H), new sinks $nnew[expr {$capkept ? "; $capkept left where the pass put them (their assigned tap is at the cap $cap)" : ""}][expr {$rev ? "; receiving taps: $worst" : ""}]"
   snapshot $taps
   return [list $nm $kept $rev $nnew]
  }
@@ -246,7 +268,7 @@ namespace eval ::ot_tap_assign {
   set py [expr {[info exists ::env(OT_TAP_ASSIGN_PY)] ? $::env(OT_TAP_ASSIGN_PY) : [file join [file dirname [info script]] tap_assign.py]}]
   if {![file exists $py]} { set py /work/tap_assign.py }
   set d $dir/tap_assign_dump.tsv; set a $dir/tap_assign.assign.tsv; set j $dir/tap_assign.json
-  dump $d $port
+  dump $d $port hook
   set args [list python3 -I $py report $d --kit --json $j --assign $a --lat-targets $dir/tap_assign.lat.tsv]
   if {[info exists ::env(OT_TAP_TARGET_PS)] && [string is double -strict $::env(OT_TAP_TARGET_PS)]} { lappend args --lat-target-ps $::env(OT_TAP_TARGET_PS) }
   if {[info exists ::env(OT_TAP_ASSIGN_WAIVE)]} {
@@ -271,6 +293,8 @@ namespace eval ::ot_tap_assign {
   set act [gate $mode $code [over_cap_of $out]]
   if {$act eq "error"} { error "OT_TAP_ASSIGN tap_assign.py failed ($code): $out" }
   puts "OT_TAP_ASSIGN $mode: [string trim [string map [list "child process exited abnormally" ""] $out]]"
+  # offline replay (tap_assign_dump.tcl): the dump and the verdict of this hook are what was asked for; nothing after it runs
+  if {[info exists ::env(OT_TAP_ASSIGN_REPLAY)] && $::env(OT_TAP_ASSIGN_REPLAY) eq "1"} { error OT_TAP_ASSIGN_REPLAY_DONE }
   if {$act eq "report"} { return }
   if {$act eq "refuse"} {
    error "OT_TAP_ASSIGN apply REFUSED: the assignment leaves a tap over the cap (or printed no ACCEPT line), nothing was moved.  An over-cap tap is a sign-off blocker: raise OT_TAP_ASSIGN_CAP / OT_TAP_MAX_SINKS to the plan cap or add plan taps"

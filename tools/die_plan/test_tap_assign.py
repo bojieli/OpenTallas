@@ -18,8 +18,8 @@ def blob(n, cx, cy, r, net="clk", seed=1, prefix="f"):
     return [(f"{prefix}{i}", cx + rnd.uniform(-r, r), cy + rnd.uniform(-r, r), net) for i in range(n)]
 
 
-def write(tmp, d):
-    lines = ["D\t%s\t%s\t%s\t%s" % d["die"]]
+def write(tmp, d, stage="hook"):
+    lines = ([f"X\tstage\t{stage}"] if stage else []) + ["D\t%s\t%s\t%s\t%s" % d["die"]]
     lines += [f"M\t{n}\tROM\t{b[0]}\t{b[1]}\t{b[2]}\t{b[3]}" for n, b in d["macros"]]
     lines += [f"T\t{n}\t{x}\t{y}" for n, (x, y) in d["taps"].items()]
     lines += [f"S\t{i}\tDFFHQNx1_ASAP7_75t_R\t{x}\t{y}\t{net}" for i, x, y, net in d["sinks"]]
@@ -709,12 +709,169 @@ mk ok n_t1 180 50                 ;# onto clk: 280: kept
 ::ot_tap_assign::snapshot $taps
 set ::NET(ok_ck) n_clk; set ::NET(edge_ck) n_clk
 puts "KEEP [::ot_tap_assign::checkpoint p $taps] ok=$::NET(ok_ck) edge=$::NET(edge_ck)"
+# the cap wins: clk_t1 holds 5 clock pins; with OT_TAP_MAX_SINKS 5 a pin the cap pass moved off it is not put back, whatever the span
+mk c1 n_t1 950 60; mk c2 n_t1 960 60
+::ot_tap_assign::snapshot $taps
+set ::env(OT_TAP_MAX_SINKS) 5
+set ::NET(edge_ck) n_clk
+puts "CAP [::ot_tap_assign::checkpoint capfix $taps] edge=$::NET(edge_ck)"
+set ::env(OT_TAP_MAX_SINKS) 9
+::ot_tap_assign::snapshot $taps
+set ::NET(c1_ck) n_clk
+puts "ROOM [::ot_tap_assign::checkpoint capfix $taps] c1=$::NET(c1_ck)"
 """
     t = tmp_path / "k.tcl"
     t.write_text(body.replace("@APPLY@", str(APPLY)))
     r = subprocess.run(["tclsh", str(t)], capture_output=True, text=True)
     assert r.returncode == 0, r.stdout + r.stderr
     assert "KEEP 2 1 1 0 ok=n_clk edge=n_t1" in r.stdout, r.stdout               # nearest first: ok (280 um box) kept, edge (350) put back
+    # clk_t1 then carries b0 b1 near lat edge c1 c2 = 7 clock pins; edge moved off it leaves 6 > cap 5: putting it back would pass the cap
+    assert "CAP 1 1 0 0 edge=n_clk" in r.stdout and "left where the pass put them (their assigned tap is at the cap 5)" in r.stdout, r.stdout
+    assert "ROOM 1 0 1 0 c1=n_t1" in r.stdout, r.stdout                          # with room under the cap the span rule applies again
+
+
+# ---- TOOL-TAPASSIGN 11-29: one sink set (hook dump, offline replay), rescue before fallback ----
+def test_kit_check_takes_a_hook_dump_only(tmp_path):
+    d = dump(sinks=blob(600, 500, 500, 40))
+    rc, out = _main(["report", str(write(tmp_path, d)), "--kit", "--json", str(tmp_path / "r.json")])
+    assert rc == 0 and "[dump stage hook]" in out and json.loads((tmp_path / "r.json").read_text())["dump_stage"] == "hook"
+    for stage in ("final", "nosplit", None):
+        rc, out = _main(["report", str(write(tmp_path, d, stage)), "--kit"])
+        assert rc == 4 and "REFUSED" in out and "ACCEPT" not in out, stage
+    # without --kit any dump is judged, and the line says what it was
+    rc, out = _main(["report", str(write(tmp_path, d, "final")), "--pitch", "0"])
+    assert rc == 0 and "[dump stage final]" in out
+    # a kit dump older than the stage line: accepted by name only when the dump carries no stage at all
+    rc, out = _main(["report", str(write(tmp_path, d, None)), "--kit", "--assume-hook", "kit RESULTS_DIR dump of 11-29, tool before the stage line"])
+    assert rc == 0 and "dump stage hook (assumed: kit RESULTS_DIR dump" in out
+    assert _main(["report", str(write(tmp_path, d, "final")), "--kit", "--assume-hook", "it is fine really"])[0] == 4
+    assert _main(["report", str(write(tmp_path, d, None)), "--kit", "--assume-hook", "x"])[0] == 4
+
+
+def test_rescue_places_leftover_atoms_within_cap_span_reach():
+    # taps A (0,0) with 3 sinks and B (400,0) with 3; four single-sink atoms nobody took
+    pts = [(0, 0), (20, 0), (0, 20), (400, 0), (420, 0), (400, 20), (100, 0), (310, 0), (200, 600), (150, 0)]
+    atoms = [[i] for i in range(10)]
+    sidx = {f"s{i}": i for i in range(10)}
+    tap_of = {0: "A", 1: "A", 2: "A", 3: "B", 4: "B", 5: "B"}
+    cxy = {"A": (0.0, 0.0), "B": (400.0, 0.0), "C": (200.0, 590.0)}          # C is in reach of atom 8 but carries no tree: never opened
+    left = ta.rescue(atoms, pts, [("s9", "s3")], sidx, [6, 7, 8, 9], tap_of, cxy, cap=5, span=300, reach=260)
+    assert tap_of[6] == "A" and tap_of[7] == "B"                              # nearest tap in reach
+    assert tap_of[9] == "B"                                                    # pair partner s3 is on B: B although A is nearer (150 vs 250)
+    assert left == [8] and 8 not in tap_of                                     # no loaded tap in reach: left for the fallback
+    # cap: A is full (5), B full (5): nothing fits; span: an atom 290 um from A's far corner would make its box 310
+    tap_of2 = {0: "A", 1: "A", 2: "A"}
+    assert ta.rescue([[0], [1], [2], [3]], [(0, 0), (20, 0), (0, 20), (250, 60)], [], {}, [3], tap_of2, {"A": (0.0, 0.0)}, cap=5, span=300, reach=400) == [3]
+    assert ta.rescue([[0], [1], [2], [3]], [(0, 0), (20, 0), (0, 20), (250, 40)], [], {}, [3], tap_of2, {"A": (0.0, 0.0)}, cap=3, span=300, reach=400) == [3]
+    assert ta.rescue([[0], [1], [2], [3]], [(0, 0), (20, 0), (0, 20), (250, 40)], [], {}, [3], tap_of2, {"A": (0.0, 0.0)}, cap=5, span=300, reach=400) == []
+    # in run(): nothing in reach is still a counted fallback
+    far = dump(taps={"clk": (900.0, 900.0)}, sinks=blob(50, 100, 100, 10))
+    rep, _, _, _ = ta.run(far, pitch=0)
+    assert rep["B"]["rescued_sinks"] == 0 and rep["B"]["fallback_sinks"] == 50
+
+
+ODB_MOCK = r"""
+# a mock odb good enough for ::ot_tap_assign::dump and run: two tap ports, DFFs with D / CLK / QN pins chained Q -> D
+namespace eval ord {}
+proc ord::get_db_block {} {return blk}
+proc ord::get_db_tech {} {return blk}
+proc bbp {x0 y0 x1 y1 m} {switch $m {xMin {return $x0} yMin {return $y0} xMax {return $x1} yMax {return $y1}}}
+proc bb {x0 y0 x1 y1} {set c bb_${x0}_${y0}_${x1}_${y1}; if {![llength [info commands $c]]} {interp alias {} $c {} bbp $x0 $y0 $x1 $y1}; return $c}
+proc blk {m args} {switch $m {
+  getDbUnitsPerMicron {return 1000} getDieArea {return [bb 0 0 800000 300000]} getBTerms {return {bt_clk bt_clk_t1}}
+  getInsts {return [lsort [array names ::INST]]} findInst {set n [lindex $args 0]; return [expr {[info exists ::INST($n)] ? $n : "NULL"}]}}}
+proc btp {name x y m} {switch $m {getName {return $name} getBBox {return [bb $x $y $x $y]} getNet {return n_$name}}}
+interp alias {} bt_clk {} btp clk 100000 100000; interp alias {} bt_clk_t1 {} btp clk_t1 600000 100000
+proc netp {name m} {switch $m {getName {return $name} getITerms {set l {}; foreach it [lsort [array names ::NET]] {if {$::NET($it) eq $name} {lappend l $it}}; return $l}}}
+proc mtp {pin m} {switch $m {getName {return $pin} getIoType {return [expr {$pin eq "QN" ? "OUTPUT" : "INPUT"}]}}}
+foreach pin {D CLK QN} {interp alias {} mt_$pin {} mtp $pin}
+proc itp {inst pin m args} {switch $m {
+  isInputSignal {return [expr {$pin ne "QN"}]} isOutputSignal {return [expr {$pin eq "QN"}]} getNet {return $::NET(${inst}.$pin)}
+  getInst {return $inst} getMTerm {return mt_$pin} disconnect {set ::NET(${inst}.$pin) NULL} connect {set ::NET(${inst}.$pin) [lindex $args 0]}}}
+proc masterp {m} {switch $m {isBlock {return 0} getName {return DFFHQNx1_ASAP7_75t_R}}}
+proc instp {name m} {switch $m {getMaster {return masterp} getName {return $name} getITerms {return [list ${name}.D ${name}.CLK ${name}.QN]}
+  getBBox {lassign $::INST($name) x y; return [bb $x $y $x $y]}}}
+proc mkflop {name clknet x y dnet} {
+  set ::INST($name) [list [expr {int($x*1000)}] [expr {int($y*1000)}]]; interp alias {} $name {} instp $name
+  foreach pin {D CLK QN} {interp alias {} ${name}.$pin {} itp $name $pin}
+  set ::NET(${name}.D) $dnet; set ::NET(${name}.CLK) $clknet; set ::NET(${name}.QN) q_$name
+  if {![llength [info commands q_$name]]} {interp alias {} q_$name {} netp q_$name}
+  if {![llength [info commands $dnet]]} {interp alias {} $dnet {} netp $dnet}
+}
+foreach n {n_clk n_clk_t1 d_in} {interp alias {} $n {} netp $n}
+set prev d_in
+for {set i 0} {$i < 120} {incr i} {
+  set t [expr {$i % 2}]
+  mkflop f$i n_clk [expr {($t ? 600 : 100) + ($i % 11) * 3 - 15}] [expr {100 + ($i % 7) * 4 - 12}] $prev      ;# every sink still on the root port
+  set prev q_f$i
+}
+proc read_db {f} {}
+"""
+KIT_TAPS_TCL = r"""
+# the kit's clock_taps.tcl, reduced to what matters here: state, the tap-assign hook (verbatim), and a LATER pass that changes the sink set
+set ct_port clk
+set ct_taps [list [list clk n_clk 100 100] [list clk_t1 n_clk_t1 600 100]]
+set ::ct_taps $ct_taps; set ::ct_grp {}
+if {[info exists ::env(OT_TAP_ASSIGN)] && $::env(OT_TAP_ASSIGN) in {report apply force} && [llength $ct_taps] >= 2} {
+  source [file join [file dirname [info script]] tap_assign_apply.tcl]
+  ::ot_tap_assign::run $ct_taps $ct_port
+}
+mkflop late_copy n_clk_t1 700 250 q_f3
+set ::NET(f5.CLK) n_clk_t1
+set ::LATER 1
+"""
+
+
+def test_offline_replay_and_in_kit_judge_the_same_sink_set(tmp_path):
+    """COVERS: the dump proc, the hook call, report-mode run and tap_assign_dump.tcl's replay on a mock odb (tclsh, no OpenROAD), with the
+    real tap_assign.py.  FAILS if the offline path dumps another sink set than the kit's hook (e.g. after the later passes), judges it
+    with other arguments, or lets a non-hook dump through --kit.  NOT covered: real odb traversal and the real clock_taps.tcl passes."""
+    import shutil
+    import subprocess
+    import unittest
+    if not shutil.which("tclsh"):
+        raise unittest.SkipTest("no tclsh")
+    here = Path(__file__).parent
+    kit, a, b, tools = tmp_path / "kit", tmp_path / "a", tmp_path / "b", tmp_path / "tools"
+    for x in (kit, a, b, tools):
+        x.mkdir()
+    for f in ("tap_assign_apply.tcl", "tap_assign.py"):
+        shutil.copy(here / f, kit / f)                              # the kit's staged copies
+    for f in ("tap_assign_apply.tcl", "tap_assign.py", "tap_assign_dump.tcl"):
+        shutil.copy(here / f, tools / f)                            # the offline tool directory
+    (kit / "clock_taps.tcl").write_text(KIT_TAPS_TCL)
+    (tmp_path / "mock.tcl").write_text(ODB_MOCK)
+    env = {k: v for k, v in __import__("os").environ.items() if not k.startswith("OT_")}
+    knobs = dict(OT_TAP_MAX_SINKS="100", OT_TAP_ASSIGN_MIN_SINKS="10", OT_TAP_SPAN_UM="300")
+    # A. the kit: PRE_CTS runs clock_taps.tcl with OT_TAP_ASSIGN=report; afterwards (all passes done) a `final` dump for the contrast
+    (a / "run.tcl").write_text(f"source {tmp_path / 'mock.tcl'}\nsource {kit / 'clock_taps.tcl'}\n"
+                               f"::ot_tap_assign::dump {a / 'final.tsv'} clk\nputs LATER=$::LATER\n")
+    ra = subprocess.run(["tclsh", str(a / "run.tcl")], capture_output=True, text=True, env=dict(env, OT_TAP_ASSIGN="report", OT_TAP_ASSIGN_DIR=str(a), **knobs))
+    assert ra.returncode == 0 and "LATER=1" in ra.stdout, ra.stdout + ra.stderr
+    # B. offline: tap_assign_dump.tcl on the same "ODB", the kit's clock_taps.tcl and the kit's knobs; no OT_TAP_ASSIGN in the env
+    (b / "run.tcl").write_text(f"source {tmp_path / 'mock.tcl'}\nsource {tools / 'tap_assign_dump.tcl'}\nputs LATER=[info exists ::LATER]\n")
+    rb = subprocess.run(["tclsh", str(b / "run.tcl")], capture_output=True, text=True,
+                        env=dict(env, OT_TA_ODB="x.odb", OT_TA_OUT=str(b / "offline.tsv"), OT_TA_CLOCK_TAPS=str(kit / "clock_taps.tcl"), **knobs))
+    assert rb.returncode == 0 and "LATER=0" in rb.stdout, rb.stdout + rb.stderr          # the replay stopped at the hook
+    kit_dump, off_dump = (a / "tap_assign_dump.tsv").read_text(), (b / "offline.tsv").read_text()
+    assert kit_dump.startswith("X\tstage\thook\n") and kit_dump.count("\nS\t") == 120
+    assert off_dump == kit_dump                                                           # same ODB -> identical dump
+    line = lambda t: next(ln[ln.index("TAP_ASSIGN ACCEPT"):] for ln in t.splitlines() if "TAP_ASSIGN ACCEPT" in ln)
+    assert line(ra.stdout) == line(rb.stdout) and "[dump stage hook]" in line(ra.stdout)  # -> identical ACCEPT line
+    assert "[config in-kit" in line(rb.stdout)
+    # and the tool by hand on the offline dump, with the kit's arguments, says the same again
+    rc, out = _main(["report", str(b / "offline.tsv"), "--kit", "--cap", "100", "--target", "85", "--span", "300", "--min-sinks", "10"])
+    assert line(out) == line(ra.stdout)
+    # the contrast: after the later pass the sink set is another one (a new sink, a moved pin), and --kit does not take that dump
+    final = (a / "final.tsv").read_text()
+    assert final.startswith("X\tstage\tfinal\n") and final.count("\nS\t") == 121 and final != kit_dump
+    rc, out = _main(["report", str(a / "final.tsv"), "--kit", "--cap", "100", "--target", "85"])
+    assert rc == 4 and "stage final" in out
+    # a kit without the hook: the replay says so instead of dumping something else
+    (kit / "clock_taps.tcl").write_text("set ct_taps {}\nset ::LATER 1\n")
+    rn = subprocess.run(["tclsh", str(b / "run.tcl")], capture_output=True, text=True,
+                        env=dict(env, OT_TA_ODB="x.odb", OT_TA_OUT=str(b / "none.tsv"), OT_TA_CLOCK_TAPS=str(kit / "clock_taps.tcl"), **knobs))
+    assert rn.returncode != 0 and "without reaching the tap-assign hook" in rn.stderr and not (b / "none.tsv").exists()
 
 
 # ---- plain unittest runner (no pytest on the host):  python3 -I tools/die_plan/test_tap_assign.py ----

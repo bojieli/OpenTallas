@@ -50,6 +50,13 @@ The gate judges the configuration it was run with, and the kit applies with the 
 offline run on a candidate grid can pass where the kit fails (HEAD hd_lep0N_w: fallback 20 offline with --fill-holes, 579 in the
 kit).  --kit sets the in-kit configuration (pitch 0, hole fill off; the kit's apply passes it), and the ACCEPT line names the
 configuration judged: only a `config in-kit` line is the pre-launch check.
+ONE SINK SET (COORD 11-29): --kit takes only a dump written at the clock_taps hook (`X stage hook`: the kit's own
+RESULTS_DIR/tap_assign_dump.tsv, or tap_assign_dump.sh, which replays clock_taps.tcl on the placed ODB up to the hook), so the
+offline verdict and the kit's come from the same sinks.  Any other dump is refused (exit 4); --assume-hook REASON accepts a kit
+dump written before the stage line existed.  Without --kit the ACCEPT line names the dump stage.
+RESCUE: an atom whose cluster got no tap goes, before the fallback, to a tap within --reach that keeps --cap and --span (pair
+partners first, then nearest); only what is left falls back.  QC tt_ctlm in-kit: every one of its 402 fallback sinks had a plan
+port within reach (median 25 um): whole clusters had been left over because the ports were taken, never tried atom by atom.
 
   tap_assign.py report DUMP.tsv [--pitch 150] [--target 1000] [--cap 1500] [--span 300] [--reach 200] [--pair-um 60] [--atom-max 64]
                 [--clear 8.64] [--min-sinks 100] [--fill-holes] [--fill-rounds 4] [--atom-span-frac 0.67] [--json OUT] [--assign OUT.tsv] [--grid OUT.json]
@@ -96,6 +103,8 @@ def read_dump(path):
             d["pairs"].append((p[1], p[2]))
         elif k == "A" and len(p) >= 2:
             d["split"] = p[1]
+        elif k == "X" and len(p) >= 3:
+            d.setdefault("meta", {})[p[1]] = p[2]
         elif k == "G" and len(p) >= 3:
             d["groups"][p[1]] = p[2]
         elif k == "F" and len(p) >= 3:
@@ -579,6 +588,50 @@ def refine_pairs(atoms, pts, pairs, sidx, tap_of, cxy, cap, span, reach, rounds=
     return moves
 
 
+def rescue(atoms, pts, pairs, sidx, unassigned, tap_of, cxy, cap, span, reach):
+    """atoms no tap took as part of their cluster, one by one: the loaded tap within reach of the atom centroid that stays <= cap
+    and whose sink box with it stays <= span, most pair partners first, then nearest.  -> the atoms still unassigned"""
+    if not unassigned:
+        return []
+    atom_of = {i: k for k, a in enumerate(atoms) for i in a}
+    nb = defaultdict(lambda: defaultdict(int))
+    for a, b in pairs:
+        ia, ib = sidx.get(a), sidx.get(b)
+        if ia is None or ib is None:
+            continue
+        ka, kb = atom_of[ia], atom_of[ib]
+        if ka != kb:
+            nb[ka][kb] += 1; nb[kb][ka] += 1
+    load, box = defaultdict(int), {}
+    for k, n in tap_of.items():
+        load[n] += len(atoms[k])
+        for i in atoms[k]:
+            x, y = pts[i]
+            b = box.get(n, (x, x, y, y))
+            box[n] = (min(b[0], x), max(b[1], x), min(b[2], y), max(b[3], y))
+    left = []
+    for k in sorted(unassigned, key=lambda k: (-len(atoms[k]), k)):
+        xs = [pts[i][0] for i in atoms[k]]; ys = [pts[i][1] for i in atoms[k]]
+        cx, cy = sum(xs) / len(xs), sum(ys) / len(ys)
+        best = None
+        for n, b in box.items():
+            dd = abs(cxy[n][0] - cx) + abs(cxy[n][1] - cy)
+            if dd > reach or load[n] + len(atoms[k]) > cap:
+                continue
+            m = (min(b[0], *xs), max(b[1], *xs), min(b[2], *ys), max(b[3], *ys))
+            if (m[1] - m[0]) + (m[3] - m[2]) > span:
+                continue
+            key = (-sum(w for j, w in nb[k].items() if tap_of.get(j) == n), dd, tap_order(n))
+            if best is None or key < best[0]:
+                best = (key, n, m)
+        if best is None:
+            left.append(k)
+            continue
+        _, n, m = best
+        tap_of[k] = n; load[n] += len(atoms[k]); box[n] = m
+    return left
+
+
 def fallback(atoms, pts, unassigned, tap_of, cxy, cap):
     """last resort for atoms no tap could take within reach / span: the nearest tap that stays <= cap (span and reach ignored, so the
     report shows the cost).  -> sinks placed this way"""
@@ -963,6 +1016,9 @@ def run(d, pitch=150.0, target=1000, cap=1500, span=300.0, reach=200.0, pair_um=
     if method == "agglo":
         remaining_sites = []
     refined = refine_pairs(atoms, pts, d["pairs"], sidx, tap_of_atom, cxy, cap, span, reach, pair_rounds, set(fixed)) if pair_rounds else 0
+    n_cluster_miss = sum(len(atoms[k]) for k in unassigned)
+    unassigned = rescue(atoms, pts, d["pairs"], sidx, unassigned, tap_of_atom, cxy, cap, span, reach)
+    rescued = n_cluster_miss - sum(len(atoms[k]) for k in unassigned)
     fb = fallback(atoms, pts, unassigned, tap_of_atom, cxy, cap) if unassigned else 0
     unassigned = [k for k in unassigned if k not in tap_of_atom]
     lat_model = lat_model or LAT_MODEL
@@ -992,6 +1048,7 @@ def run(d, pitch=150.0, target=1000, cap=1500, span=300.0, reach=200.0, pair_um=
     grid["holes_before_fill"] = holes_before
     grid["filled"] = rounds > 0
     B["fallback_sinks"] = fb
+    B["rescued_sinks"] = rescued
     B["pair_moves"] = refined
     fails = {k: v for k, v in (("fallback", fb), ("under_min", B["under_min"]), ("over_cap", len(B["over_cap"])),
                                ("over_span", len(B["over_span"])), ("unassigned", B["unassigned_sinks"])) if v}
@@ -1012,7 +1069,7 @@ def run(d, pitch=150.0, target=1000, cap=1500, span=300.0, reach=200.0, pair_um=
                            lat_rounds=lat_rounds, lat_window=lat_window, lat_xpair_ps=lat_xpair_ps, lat_under_pairs=lat_under_pairs),
                arm_a_basis=a_basis, A={k: v for k, v in A.items() if k != "per_tap"}, B={k: v for k, v in B.items() if k != "per_tap"},
                grid=grid, holes=holes, verdict="PASS" if ok else "FAIL", accept=accept, lat=lat,
-               config="in-kit" if pitch <= 0 else "offline")
+               config="in-kit" if pitch <= 0 else "offline", dump_stage=(d.get("meta") or {}).get("stage", "unknown"))
     return rep, cands, b_tap, dict(A=A["per_tap"], B=B["per_tap"])
 
 
@@ -1039,6 +1096,7 @@ def accept_line(rep):
     cnt = (f"fallback {B['fallback_sinks']} under_min {B['under_min']} (sparse, box >= 0.67 span: {B['under_min_sparse']}) over_cap {len(B['over_cap'])} over_span {len(B['over_span'])} "
            f"unassigned {B['unassigned_sinks']}")
     g = rep["grid"]
+    cnt += f" rescued {B.get('rescued_sinks', 0)} [dump stage {rep.get('dump_stage', 'unknown')}]"
     cnt += (" [config in-kit: plan ports only, pitch 0]" if rep.get("config") == "in-kit" else
             f" [config OFFLINE: candidate grid pitch {g['pitch_um']:g}{', holes filled' if g['filled'] else ''}; NOT the in-kit check, "
             f"run with --kit before launch]")
@@ -1139,7 +1197,9 @@ def main(argv=None):
     r.add_argument("--lat-sdc-clock", default="clk")
     r.add_argument("--waive", action="append", default=[], metavar="CHECK=REASON",
                    help=f"waive one acceptance check ({' '.join(GATE_CHECKS)}) with a reason; repeatable")
-    r.add_argument("--kit", action="store_true", help="the in-kit configuration: the dump's own ports only (--pitch 0), no hole fill")
+    r.add_argument("--kit", action="store_true", help="the in-kit configuration: the dump's own ports only (--pitch 0), no hole fill; "
+                   "takes a dump written at the clock_taps hook only (X stage hook)")
+    r.add_argument("--assume-hook", metavar="REASON", help="with --kit: accept a dump without `X stage hook` (a kit dump older than the stage line)")
     r.add_argument("--json")
     r.add_argument("--assign")
     r.add_argument("--grid")
@@ -1150,6 +1210,14 @@ def main(argv=None):
         return 4
     if a.kit:
         a.pitch, a.fill_holes = 0.0, False
+        stage = (d.get("meta") or {}).get("stage")
+        if stage != "hook":
+            if not (a.assume_hook and len(a.assume_hook.strip()) >= 4 and stage is None):
+                print(f"TAP_ASSIGN REFUSED: --kit judges the kit's own sink set, a dump written at the clock_taps hook (X stage hook); this "
+                      f"dump is stage {stage or 'unknown'}.  Use the kit's RESULTS_DIR/tap_assign_dump.tsv or tap_assign_dump.sh (replay), "
+                      f"or --assume-hook REASON for a kit dump older than the stage line", file=sys.stderr)
+                return 4
+            d.setdefault("meta", {})["stage"] = f"hook (assumed: {a.assume_hook.strip()})"
     try:
         waive = parse_waive(a.waive)
         model = load_lat_model(a.lat_model) if a.lat_model else None
