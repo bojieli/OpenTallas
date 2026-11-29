@@ -1,0 +1,79 @@
+import hashlib, importlib.util, json, os, shutil, subprocess, tempfile, unittest
+import importlib.machinery
+_p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ot-tree-replicate")
+if not os.path.exists(_p):
+    _p += ".py"
+spec = importlib.util.spec_from_loader("otr", importlib.machinery.SourceFileLoader("otr", _p))
+otr = importlib.util.module_from_spec(spec); spec.loader.exec_module(otr)
+PATH = "/srv/x/claude/kw45/tree"
+
+
+def mk(root, manifest=True, extra=b""):
+    os.makedirs(root + "/rtl/sub")
+    files = {}
+    for i in range(5):
+        p = f"rtl/sub/f{i}.v"; data = (b"x%d" % i) * 100 + extra
+        open(os.path.join(root, p), "wb").write(data); files[p] = hashlib.sha256(data).hexdigest()
+    os.link(root + "/rtl/sub/f0.v", root + "/rtl/hl.v")
+    if manifest:
+        json.dump({"files": files, "manifest_hash": "abc123", "version": 1}, open(root + "/.src-manifest.json", "w"))
+    for d, ds, fs in os.walk(root, topdown=False):
+        for f in fs:
+            os.chmod(os.path.join(d, f), 0o444)
+        os.chmod(d, 0o555)
+
+
+class T(unittest.TestCase):
+    def setUp(self):
+        self.t = tempfile.mkdtemp()
+        self.A, self.B = "local:" + self.t + "/A", "local:" + self.t + "/B"
+        os.makedirs(self.t + "/A" + os.path.dirname(PATH)); os.makedirs(self.t + "/B" + os.path.dirname(PATH))
+        self.a, self.b = self.t + "/A" + PATH, self.t + "/B" + PATH
+        self.log = []
+
+    def tearDown(self):
+        for d, ds, fs in os.walk(self.t):
+            os.chmod(d, 0o755)
+        shutil.rmtree(self.t, ignore_errors=True)
+
+    def rep(self, floor=0):
+        return otr.replicate(self.A, self.B, PATH, floor, 200, False, self.log.append)
+
+    def test_copy_sealed_receipt_and_skip(self):
+        mk(self.a)
+        self.assertEqual(self.rep(), 0, self.log)
+        self.assertFalse(os.stat(self.b).st_mode & 0o222)            # still sealed
+        self.assertEqual(os.stat(self.b + "/rtl/hl.v").st_ino, os.stat(self.b + "/rtl/sub/f0.v").st_ino)  # hard link kept
+        rec = json.load(open(self.b + ".replica.json"))
+        self.assertEqual((rec["sha"], rec["verified_files"], rec["src_host"]), ("abc123", 7, self.A))
+        self.assertFalse(os.path.exists(self.b + "/.replica.json"))  # receipt next to, not inside
+        self.log.clear()
+        self.assertEqual(self.rep(), 0)
+        self.assertTrue(any("IDENTICAL" in l for l in self.log))
+
+    def test_no_room(self):
+        mk(self.a, manifest=False)
+        self.assertEqual(self.rep(floor=10**9), 5, self.log)
+        self.assertFalse(os.path.exists(self.b))
+
+    def test_existing_differs_not_overwritten(self):
+        mk(self.a); mk(self.b, manifest=False, extra=b"z")
+        self.assertEqual(self.rep(), 3, self.log)
+
+    def test_detects_corrupt_copy(self):
+        mk(self.a)
+        real = otr.rsync_cmd
+        def bad(sh_, dh_, src, stage):  # a runner that corrupts one file after copying
+            h, c = real(sh_, dh_, src, stage)
+            d = otr.hp(dh_, stage)
+            return h, c + f"; chmod -R u+w {d}; echo corrupt > {d}/rtl/sub/f1.v"
+        otr.rsync_cmd = bad
+        try:
+            self.assertEqual(self.rep(), 4, self.log)
+        finally:
+            otr.rsync_cmd = real
+        self.assertFalse(os.path.exists(self.b))
+
+
+if __name__ == "__main__":
+    unittest.main()

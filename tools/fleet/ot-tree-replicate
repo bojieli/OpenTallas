@@ -1,0 +1,238 @@
+#!/usr/bin/env python3
+"""ot-tree-replicate SRC_HOST DST_HOST PATH [PATH ...] [--floor-gb 700] [--check-n 200] [--dry]
+
+Plain read-only REPLICA of an existing (sealed or live) tree to the SAME absolute path on another host.
+(ot-tree-fork makes a private writable copy at a new path; this makes the same tree appear on one more holder host.)
+
+  * rsync -aH --numeric-ids from SRC_HOST to DST_HOST (SRC_HOST runs rsync and pushes to DST_HOST; nothing is dereferenced, hard links inside
+    the tree and modes/mtimes are kept, so a sealed tree stays sealed and its .src-manifest.json stays valid);
+  * built in PATH.replicating-<pid> beside the final path and renamed to PATH only after the check, so a half copy never looks like a tree;
+  * refuses when DST free < 2 x tree bytes, or when free - bytes would drop below --floor-gb (default 700);
+  * skips a PATH that already holds an identical tree on DST (same .src-manifest.json hash, or same file count/bytes + sha256 of the first
+    --check-n files by path order);
+  * holds one of the copy slots in /var/tmp/ot-tree-copy on DST (the slots ot-tree-fork and src_manifest replicate use), waits for it;
+  * check after copy: file count and bytes equal to SRC, sha256 of the first --check-n files (sorted by path) equal on both sides and, for a
+    manifest tree, equal to the manifest sha256s;
+  * receipt PATH.replica.json NEXT TO the tree (inside would break the seal): src host, src path, dst host, sha, time, counts.
+HOST "local" (or "-") means this machine without ssh (tests use two local dirs).  Exit 0 ok/skipped, 2 usage, 4 check failed, 5 no room.
+Stdlib only.  Never run more than one replicate per destination host at a time.
+"""
+import argparse
+import json
+import os
+import shlex
+import subprocess
+import sys
+import time
+
+SLOT_DIR = "/var/tmp/ot-tree-copy"
+
+DIGEST_PY = r'''
+import hashlib, json, os, sys
+root = sys.argv[1]; n = int(sys.argv[2])
+files = []
+cnt = byt = 0
+for d, ds, fs in os.walk(root):
+    ds.sort()
+    for f in fs:
+        p = os.path.join(d, f)
+        rel = os.path.relpath(p, root)
+        if rel.endswith(".replica.json"):
+            continue
+        st = os.lstat(p)
+        if os.path.islink(p):
+            cnt += 1
+            continue
+        cnt += 1; byt += st.st_size
+        files.append(rel)
+files.sort()
+sel = {}
+for rel in files[:n]:
+    h = hashlib.sha256()
+    with open(os.path.join(root, rel), "rb") as fh:
+        for b in iter(lambda: fh.read(1 << 20), b""):
+            h.update(b)
+    sel[rel] = h.hexdigest()
+mh = ""
+mp = os.path.join(root, ".src-manifest.json")
+if os.path.exists(mp):
+    try:
+        mh = json.load(open(mp)).get("manifest_hash", "")
+    except Exception:
+        mh = "unreadable"
+print(json.dumps({"files": cnt, "bytes": byt, "sel": sel, "manifest_hash": mh}))
+'''
+
+MANIFEST_PY = r'''
+import json, sys
+m = json.load(open(sys.argv[1] + "/.src-manifest.json"))
+print(json.dumps(m.get("files", {})))
+'''
+
+
+def is_local(h):
+    return h in ("local", "-", "") or h.startswith("local:")
+
+
+def hp(host, path):
+    """path as seen on host; host "local:/pfx" is this machine with every path under /pfx (test fake hosts)"""
+    return host[6:].rstrip("/") + path if host.startswith("local:") else path
+
+
+def sh(host, cmd, inp=None, timeout=None):
+    """run cmd (a shell string) on host; return CompletedProcess"""
+    if is_local(host):
+        argv = ["bash", "-c", cmd]
+    else:
+        argv = ["ssh", "-o", "ConnectTimeout=30", "-o", "BatchMode=yes", host, cmd]
+    return subprocess.run(argv, input=inp, stdin=None if inp is not None else subprocess.DEVNULL, capture_output=True, text=True, timeout=timeout)
+
+
+def py_on(host, script, *args):
+    cmd = "python3 -I - " + " ".join(shlex.quote(str(a)) for a in args)
+    r = sh(host, cmd, inp=script)
+    if r.returncode != 0:
+        raise RuntimeError(f"{host}: python failed rc={r.returncode}: {r.stderr[-500:]}")
+    return r.stdout
+
+
+def free_bytes(host, path):
+    parent = path
+    while True:
+        r = sh(host, "df -B1 --output=avail " + shlex.quote(parent) + " 2>/dev/null | tail -1")
+        if r.returncode == 0 and r.stdout.strip().isdigit():
+            return int(r.stdout.strip())
+        nxt = os.path.dirname(parent)
+        if nxt == parent:
+            raise RuntimeError("df failed on " + host)
+        parent = nxt
+
+
+def exists(host, path):
+    return sh(host, "test -d " + shlex.quote(path)).returncode == 0
+
+
+class Slot:
+    """hold one flock slot on the destination host (same files ot-tree-fork uses); released when the holder ssh dies"""
+
+    def __init__(self, host, nslots=2):
+        self.p = None
+        self.host = host
+        self.n = nslots
+
+    def __enter__(self):
+        deadline = time.time() + 6 * 3600
+        while time.time() < deadline:
+            for i in range(self.n):
+                lock = hp(self.host, f"{SLOT_DIR}/slot-{i}.lock")
+                cmd = f"mkdir -p {os.path.dirname(lock)}; exec 9>>{lock}; flock -n 9 || exit 75; echo HELD; read x"
+                argv = ["bash", "-c", cmd] if is_local(self.host) else ["ssh", "-o", "BatchMode=yes", self.host, cmd]
+                p = subprocess.Popen(argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+                line = p.stdout.readline()
+                if line.strip() == "HELD":
+                    self.p = p
+                    return self
+                p.wait()
+            time.sleep(30)
+        raise RuntimeError("no copy slot on " + self.host)
+
+    def __exit__(self, *a):
+        if self.p:
+            try:
+                self.p.stdin.close()
+            except Exception:
+                pass
+            self.p.wait()
+
+
+def rsync_cmd(src_host, dst_host, src, stage):
+    """(host that runs rsync, command): the source host pushes to the destination"""
+    base = "rsync -aH --numeric-ids --info=progress2 --no-inc-recursive "
+    s = shlex.quote(hp(src_host, src).rstrip("/") + "/")
+    d = shlex.quote(hp(dst_host, stage) + "/")
+    if is_local(dst_host):
+        return src_host, base + s + " " + d
+    return src_host, base + s + " " + shlex.quote(dst_host) + ":" + d
+
+
+def replicate(src_host, dst_host, path, floor_gb, check_n, dry, log):
+    path = path.rstrip("/")
+    S, D = hp(src_host, path), hp(dst_host, path)
+    if not exists(src_host, S):
+        log(f"SKIP-ABSENT-SRC {src_host}:{path}")
+        return 2
+    sd = json.loads(py_on(src_host, DIGEST_PY, S, check_n))
+    nbytes = sd["bytes"]
+    if exists(dst_host, D):
+        dd = json.loads(py_on(dst_host, DIGEST_PY, D, check_n))
+        if sd["manifest_hash"]:
+            same = sd["manifest_hash"] == dd["manifest_hash"] and dd["files"] == sd["files"]
+        else:
+            same = dd["files"] == sd["files"] and dd["bytes"] == sd["bytes"] and dd["sel"] == sd["sel"]
+        if same:
+            log(f"IDENTICAL {dst_host}:{path} files={dd['files']} bytes={dd['bytes']} (skipped)")
+            return 0
+        log(f"REFUSE {dst_host}:{path} exists and differs (files {dd['files']} vs {sd['files']}); not overwriting")
+        return 3
+    free = free_bytes(dst_host, os.path.dirname(D))
+    if free < 2 * nbytes or free - nbytes < floor_gb * 10**9:
+        log(f"NO-ROOM {dst_host}: free {free/1e9:.0f} GB, tree {nbytes/1e9:.1f} GB, floor {floor_gb} GB")
+        return 5
+    if dry:
+        log(f"DRY would copy {src_host}:{path} -> {dst_host} ({nbytes/1e9:.1f} GB, {sd['files']} files)")
+        return 0
+    stage = f"{path}.replicating-{os.getpid()}"
+    t0 = time.time()
+    with Slot(dst_host):
+        sh(dst_host, "mkdir -p " + shlex.quote(hp(dst_host, stage)))
+        runner, cmd = rsync_cmd(src_host, dst_host, path, stage)
+        log(f"RSYNC {src_host}->{dst_host} {path} {nbytes/1e9:.1f} GB")
+        r = sh(runner, cmd)
+        if r.returncode != 0:
+            log(f"RSYNC-FAIL rc={r.returncode} {r.stderr[-400:]} (partial left at {dst_host}:{stage}; ot-delete it)")
+            return 4
+    dd = json.loads(py_on(dst_host, DIGEST_PY, hp(dst_host, stage), check_n))
+    live = not sd["manifest_hash"]   # a tree without a seal manifest is a live dir: it may gain files while rsync runs, so allow dst >= src
+    if live:
+        ok = dd["files"] >= sd["files"] and dd["bytes"] >= sd["bytes"] and all(dd["sel"].get(k) == v for k, v in sd["sel"].items())
+    else:
+        ok = dd["files"] == sd["files"] and dd["bytes"] == sd["bytes"] and dd["sel"] == sd["sel"] and dd["manifest_hash"] == sd["manifest_hash"]
+    if ok and sd["manifest_hash"]:
+        mf = json.loads(py_on(dst_host, MANIFEST_PY, hp(dst_host, stage)))
+        bad = [k for k, v in dd["sel"].items() if k in mf and mf[k] != v]
+        if bad:
+            ok = False
+            log(f"MANIFEST-SHA-MISMATCH {bad[:5]}")
+    if not ok:
+        log(f"CHECK-FAIL files {dd['files']}/{sd['files']} bytes {dd['bytes']}/{sd['bytes']} (partial left at {dst_host}:{stage})")
+        return 4
+    r = sh(dst_host, f"mv {shlex.quote(hp(dst_host, stage))} {shlex.quote(D)}")
+    if r.returncode != 0:
+        log(f"RENAME-FAIL {r.stderr[-300:]}")
+        return 4
+    rec = {"src_host": src_host, "src_path": path, "dst_host": dst_host, "sha": sd["manifest_hash"] or "none",
+           "time_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "seconds": round(time.time() - t0, 1),
+           "files": sd["files"], "bytes": nbytes, "verified_files": len(sd["sel"]), "live_tree": live, "dst_files": dd["files"], "tool": "ot-tree-replicate"}
+    sh(dst_host, "cat > " + shlex.quote(D + ".replica.json"), inp=json.dumps(rec, indent=1) + "\n")
+    log(f"OK {dst_host}:{path} {nbytes/1e9:.1f} GB {rec['seconds']}s verified {rec['verified_files']} files")
+    return 0
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("src_host")
+    ap.add_argument("dst_host")
+    ap.add_argument("paths", nargs="+")
+    ap.add_argument("--floor-gb", type=int, default=700)
+    ap.add_argument("--check-n", type=int, default=200)
+    ap.add_argument("--dry", action="store_true")
+    a = ap.parse_args(argv)
+    log = lambda m: print(time.strftime("%H:%M:%S ") + m, flush=True)
+    rc = 0
+    for p in a.paths:
+        rc = max(rc, replicate(a.src_host, a.dst_host, p, a.floor_gb, a.check_n, a.dry, log))
+    return rc
+
+
+if __name__ == "__main__":
+    sys.exit(main())
