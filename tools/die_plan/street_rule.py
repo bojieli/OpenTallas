@@ -123,13 +123,22 @@ DEFAULTS = dict(street_min_um=43.2, pin_pitch_um=0.048, street_layers=3.0, stree
                 sparse_pin_cap=128,
                 # C-STREET-R2 (11-26): opt-in PG-adjusted sizing.  street_pg=1 (or plan top-level street_sizing.pg) scales the usable
                 # street fill by (1 - PG band blockage of the street layers, schema.PART_PG_BANDS); 0 = byte-identical.
-                street_pg=0, pg_track_loss=-1.0)
+                street_pg=0, pg_track_loss=-1.0,
+                # SLIVER FLOOR (QC-R3-TTPLACE 11-29, Fable tt_ctlm finding 8): a pinless core-core slot in [abut_um, sliver_floor_um)
+                # leaves no repair-buffer / tap room; it is kind sliver_floor (WARN in check / G0) and legalize opens it to
+                # up(sliver_floor_um) = 17.28.  0 = the old WARN-only sliver.
+                sliver_floor_um=15.0,
+                # EDGE ORIENT (QC-R3-TTPLACE 11-29, Fable tt_ctlm finding 2): mirror a single-core cluster (MY / MX / R180, box
+                # unchanged) when that turns >= pinface_min signal pins away from outline faces nearer than street_min_um.
+                edge_orient=1)
 RETICLE_UM = (26000.0, 33000.0)
 OPP = dict(N="S", S="N", E="W", W="E")
 # ERROR kinds; sliver / outline_sliver / tap_street are WARN.  face_street / station_alley: R-STREET (11-13)
 # transit_street is a WARN (measured on t28: widening the corridors to bits / K on top of the face / station rules cut
 # the M4-M8 overflow only 13% more for +7.7% area); --set transit_rule=1 makes legalize widen them too
 HARD = ("street", "wall", "outline_street", "face_street", "station_alley")
+# kinds legalize resolves: the HARD rule plus the sliver floor (a WARN in check / G0, so no gate changes verdict)
+LEGALIZE = HARD + ("sliver_floor",)
 # SLIVER RULE (COORD 11-12, VISLAYOUT3-S81-LEAF): --set sliver_rule=1 makes "no two facing core edges closer than one
 # street" a hard rule: a core-core gap in [abut_um, street) is a STREET violation even when (almost) no pins face it,
 # so check counts it as an error and legalize widens it to need_um (>= street_min_um).  Default 0 keeps the WARN class.
@@ -342,6 +351,8 @@ def pair_rule(a, b, cfg):
             r["alley"] = True
         elif cfg.get("sliver_rule"):
             r["sliver"] = True        # sliver rule on: a sub-street slot between facing cores is a street violation
+        elif cfg.get("sliver_floor_um", 0) > EPS and gap < cfg["sliver_floor_um"] - EPS:
+            r.update(kind="sliver_floor", need=up(cfg["sliver_floor_um"]))   # no buffer room: legalize opens it
         else:
             r["kind"] = "sliver"      # (almost) no pins into it: WARN only (tap-illegal / wasted area), never widened
     return r
@@ -389,6 +400,61 @@ def outline_rule(c, W, H, cfg, windows=None):
             if nc:
                 out[-1]["columns_in_slot"] = nc
     return out
+
+
+def _outline_faces(c, W, H):
+    return (("W", c["x"], c["y"], c["y"] + c["h"]), ("E", W - c["x"] - c["w"], c["y"], c["y"] + c["h"]),
+            ("S", c["y"], c["x"], c["x"] + c["w"]), ("N", H - c["y"] - c["h"], c["x"], c["x"] + c["w"]))
+
+
+def edge_face_pins(c, W, H, cfg, windows=None):
+    """signal pins of core c on faces nearer than street_min_um to the type outline, minus pins inside a type bus / ft
+    window of that face (those go straight out): pins that face the die edge instead of the logic."""
+    return sum(face_count(c, f, lo, hi, windows=windows) for f, gap, lo, hi in _outline_faces(c, W, H)
+               if gap < cfg["street_min_um"] - EPS)
+
+
+def _legal_bad(W, H, cores, clusters, cfg, windows=None):
+    V, _ = analyze(W, H, cores, clusters, cfg, windows)
+    return sum(1 for v in V if v["kind"] in LEGALIZE and not v.get("same_cluster"))
+
+
+def edge_flips(M, cores, W, H, cfg, windows=None):
+    """EDGE ORIENT (QC-R3-TTPLACE 11-29; Fable tt_ctlm review finding 2, west SRAM pins facing the die edge): for every
+    movable single-core cluster, the mirror rel (MY / MX / R180: same box, pins never moved) that turns at least
+    pinface_min more signal pins away from outline faces nearer than street_min_um.  A flip is kept only when the type's
+    legalize count (HARD + sliver_floor) does not rise, so no pin face newly faces a neighbour core.
+    Returns ({cluster k: dict(inst, rel, before, after)}, cores with the kept flips)."""
+    out = {}
+    if not cfg.get("edge_orient"):
+        return out, cores
+    base = None
+    for k, g in enumerate(M.CL):
+        if len(g) != 1 or M.cfix[k] or M.ori0[g[0]] not in CP.FLIP:
+            continue
+        i = g[0]
+        c = cores[i]
+        n0 = edge_face_pins(c, W, H, cfg, windows)
+        if n0 < cfg["pinface_min"]:
+            continue
+        best = None
+        for rel in ("MY", "MX", "R180"):
+            c2 = dict(c, pins=flip_face_pins(c["pins"], rel, c["w"], c["h"]))
+            n1 = edge_face_pins(c2, W, H, cfg, windows)
+            if n1 <= n0 - cfg["pinface_min"] and (best is None or n1 < best[1]):
+                best = (rel, n1, c2)
+        if best is None:
+            continue
+        if base is None:
+            base = _legal_bad(W, H, cores, M.CL, cfg, windows)
+        trial = list(cores)
+        trial[i] = best[2]
+        nb = _legal_bad(W, H, trial, M.CL, cfg, windows)
+        if nb > base:
+            continue
+        cores, base = trial, nb
+        out[k] = dict(inst=c["inst"], rel=best[0], before=n0, after=best[1])
+    return out, cores
 
 
 def analyze(W, H, cores, clusters, cfg, windows=None):
@@ -1731,9 +1797,11 @@ def _legalize_type(name, t, die_dir, repo, conns, cfg, rs_cfg, log=print):
         cfg = dict(cfg, _alley=ap_, _alley_faces=af_)
     row = dict(type=name, cores=M.n, clusters=M.m, outline_before=[W0, H0], violations_before=c0,
                worst_before=sorted(V0, key=lambda v: -(v["need"] - v["gap"]))[:6])
-    hard = [v for v in V0 if v["kind"] in HARD and not v.get("same_cluster")]
+    hard = [v for v in V0 if v["kind"] in LEGALIZE and not v.get("same_cluster")]
     cfg = dict(cfg, _bands=band_clear(cfg, name))
-    if not hard and not cfg["_bands"]:
+    flips, _ = edge_flips(M, core_models(M, partners), W0, H0, cfg, windows)
+    row["edge_flips"] = [dict(f) for f in flips.values()]
+    if not hard and not cfg["_bands"] and not flips:
         row.update(changed=False, applied=False, reason="clean")
         return row, None
     M.init_limits()
@@ -1750,6 +1818,8 @@ def _legalize_type(name, t, die_dir, repo, conns, cfg, rs_cfg, log=print):
     def attempt(fixed_k, fix_ft=False):
         grow_ax = cfg.get("grow_axes", "xy")
         M.reset_state()
+        for k_, f_ in flips.items():
+            M.cflip[k_] = f_["rel"]       # EDGE ORIENT: single-core cluster mirrored in place (cflip is R0 after reset)
         M.L[:] = list(L_base)
         M.W, M.H = W0, H0
         tnew = copy.deepcopy(t)
@@ -1780,7 +1850,7 @@ def _legalize_type(name, t, die_dir, repo, conns, cfg, rs_cfg, log=print):
                     H = newL
                 M.W, M.H = W, H
             V, c = analyze(W, H, core_models(M, partners), M.CL, cfg, windows)
-            if not [v for v in V if v["kind"] in HARD and not v.get("same_cluster")]:
+            if not [v for v in V if v["kind"] in LEGALIZE and not v.get("same_cluster")]:
                 break
         # ---- apply to the type copy: cores + riding coordinates + stations first (write_type resolves "on a core"
         # against the BASE core boxes), then the pushed non-core items
@@ -1853,11 +1923,17 @@ def _legalize_type(name, t, die_dir, repo, conns, cfg, rs_cfg, log=print):
             # the remapped sink bins file (same sinks, moved with the cores) is an allowed change
             t_eq = copy.deepcopy(t_eq) if t_eq is t else t_eq
             t_eq["clock"]["sink_bins_file"] = bf1
+        if flips:
+            # EDGE ORIENT: the mirrored cores' orient is an allowed change (same box, same pins file)
+            t_eq = copy.deepcopy(t_eq) if t_eq is t else t_eq
+            for f_ in flips.values():
+                i_ = M.idx[f_["inst"]]
+                t_eq["hard_cores"][i_]["orient"] = M.core_orient(i_)
         eqbad = eq_struct(t_eq, tnew)
         moved = sum(1 for i in range(M.n) if tuple(M.core_origin(i)) != tuple(M.org0[i]))
         gW, gH = 100.0 * (W / W0 - 1), 100.0 * (H / H0 - 1)
         gA = 100.0 * (W * H / (W0 * H0) - 1)
-        left = [v for v in V1 if v["kind"] in HARD and not v.get("same_cluster")]
+        left = [v for v in V1 if v["kind"] in LEGALIZE and not v.get("same_cluster")]
         reasons = []
         if nov > nov0:
             reasons.append("overlaps %d (base %d)" % (nov, nov0))
@@ -3132,6 +3208,9 @@ def cmd_check(a):
         tc = type_cfg(cfg, t, n, cm)
         V, c = analyze(M.W, M.H, cm, M.CL, tc, type_windows(t))
         V += station_alleys(t, tc)
+        fl, _ = edge_flips(M, cm, M.W, M.H, tc, type_windows(t))
+        V += [dict(kind="edge_orient", a=f["inst"], b="outline", gap=0.0, need=0.0, pins=[f["before"], f["after"]],
+                   flip=f["rel"]) for f in fl.values()]
         c = dict(collections.Counter(v["kind"] for v in V))
         rows.append(dict(type=n, cores=M.n, counts=c, worst=sorted(V, key=lambda v: -(v["need"] - v["gap"]))[:8],
                          face=[v for v in V if v["kind"] in ("face_street", "station_alley", "transit_street")],

@@ -517,7 +517,8 @@ def test_sliver_rule_makes_slivers_streets(tmp_path):
     legalize opens it to a full street (or keeps an abutment); the default keeps the WARN class."""
     a = core("a", 0, 0, 100, 100, {})
     b = core("b", 108.64, 0, 100, 100, {})                   # 8.64-um slot, no pins: the S81 leaf sliver
-    assert SR.pair_rule(a, b, CFG)["kind"] == "sliver"
+    assert SR.pair_rule(a, b, CFG)["kind"] == "sliver_floor"   # under the 15-um floor (WARN, legalize opens to 17.28)
+    assert SR.pair_rule(a, b, dict(CFG, sliver_floor_um=0.0))["kind"] == "sliver"
     on = dict(CFG, sliver_rule=1)
     r = SR.pair_rule(a, b, on)
     assert r["kind"] == "street" and r["need"] == 43.2 and r.get("sliver")
@@ -528,8 +529,10 @@ def test_sliver_rule_makes_slivers_streets(tmp_path):
     b["x"] = 108.64
     V, c = SR.analyze(400.0, 200.0, [a, b], [[0], [1]], on)
     assert c.get("street", 0) == 1 and "sliver" not in c
-    V, c = SR.analyze(400.0, 200.0, [a, b], [[0], [1]], CFG)
+    V, c = SR.analyze(400.0, 200.0, [a, b], [[0], [1]], dict(CFG, sliver_floor_um=0.0))
     assert c.get("sliver", 0) == 1 and "street" not in c
+    V, c = SR.analyze(400.0, 200.0, [a, b], [[0], [1]], CFG)
+    assert c.get("sliver_floor", 0) == 1 and "street" not in c
 
 
 def test_legalize_face_anchor_west_growth_fixed_east(tmp_path):
@@ -1412,7 +1415,7 @@ def test_mx_pair_counts_facing_pins(monkeypatch):
     M0 = _M("R0", w=40.0, h=20.0, org=(0.0, 0.0))          # the same pins un-mirrored face away (S): a sliver
     SR.attach_pins(M0, Path("."), Path("."))
     r0 = SR.pair_rule(SR.core_models(M0, {})[0], b, CFG)
-    assert r0["pins"] == [0, 0] and r0["kind"] == "sliver"
+    assert r0["pins"] == [0, 0] and r0["kind"] == "sliver_floor"   # pinless 12.97-um slot: under the 15-um floor
 
 
 @pytest.mark.parametrize("rel", ["MX", "MY", "R180"])
@@ -1450,3 +1453,100 @@ def test_sparse_pin_cap_outline_face():
     assert SR.outline_rule(c, 1000, 1000, dict(cfg, sparse_pin_cap=0)) == []           # cap off: 12.96 >= 12.96 legal
     c81 = core("u_eA0", 300.0, 12.96, 270.0, 200.0, {"S": face(81, 0, 270)})            # HEAD-97 elemA stays legal
     assert SR.outline_rule(c81, 1000, 1000, cfg) == []
+
+# SLIVER FLOOR + EDGE ORIENT (QC-R3-TTPLACE 11-29, PILOT-TOOLPLACE Fable review of QC tt_ctlm, findings 8 and 2)
+def test_sliver_floor_pair_kinds():
+    a = core("a", 0, 0, 100, 100, {})
+    b = core("b", 113.392, 0, 100, 100, {})                 # the tt_ctlm u_hr SRAM-row slot (13.39 um), no pins
+    r = SR.pair_rule(a, b, CFG)
+    assert r["kind"] == "sliver_floor" and r["need"] == 17.28
+    b["x"] = 115.12                                          # >= 15 um: the old WARN sliver
+    assert SR.pair_rule(a, b, CFG)["kind"] == "sliver"
+    b["x"] = 100.0                                           # abutted: legal
+    assert SR.pair_rule(a, b, CFG)["kind"] == "abut"
+    b["x"] = 113.392
+    assert SR.pair_rule(a, b, dict(CFG, sliver_floor_um=0.0))["kind"] == "sliver"     # 0 = off (old behaviour)
+    assert SR.pair_rule(a, b, dict(CFG, sliver_rule=1))["kind"] == "street"           # sliver_rule still wins
+    assert "sliver_floor" not in SR.HARD and "sliver_floor" in SR.LEGALIZE           # WARN in check / G0
+
+
+def _edge_plan(tmp_path, w_pins, e_pins, x0=17.28, gap_b=None):
+    pins = tmp_path / "pins"
+    pins.mkdir(exist_ok=True)
+    pl = [{"name": "o[%d]" % k, "x": 0.0, "y": 0.3 * k + 0.2} for k in range(w_pins)]
+    pl += [{"name": "q[%d]" % k, "x": 100.0, "y": 0.3 * k + 0.2} for k in range(e_pins)]
+    (pins / "a.json").write_text(json.dumps({"pins": pl}))
+    (pins / "b.json").write_text(json.dumps({"pins": []}))
+    hc = [{"inst": "u_a", "module": "A", "origin_um": [x0, 86.4], "outline_um": [100.0, 100.0], "orient": "R0",
+           "pins_file": "pins/a.json"}]
+    if gap_b is not None:
+        hc.append({"inst": "u_b", "module": "B", "origin_um": [x0 + 100.0 + gap_b, 86.4], "outline_um": [100.0, 100.0],
+                   "orient": "R0", "pins_file": "pins/b.json"})
+    t = {"outline_um": [604.8, 302.4], "module": "toy", "hard_cores": hc, "clock": {"tap_um": [480.0, 250.0]}}
+    P = {"die": {"name": "toy", "outline_um": [604.8, 302.4]}, "partition_types": {"toy": t},
+         "partitions": [{"name": "p0", "type": "toy", "origin_um": [0, 0]}]}
+    plan = tmp_path / "plan.json"
+    plan.write_text(json.dumps(P))
+    (tmp_path / "core_conns.json").write_text(json.dumps({"toy": {"u_a": {"o": ["face:E"], "q": ["face:E"]}}}))
+    return plan, P
+
+
+def _legalize(tmp_path, plan):
+    out, ev = tmp_path / "new.json", tmp_path / "ev.json"
+    rc = SR.main(["legalize", str(plan), "--die", "toy", "--repo", str(tmp_path), "--out-plan", str(out),
+                  "--event", str(ev), "--rs-halving", "off"])
+    assert rc == 0
+    return json.loads(ev.read_text())["rows"][0], json.loads(out.read_text())["partition_types"]["toy"]
+
+
+def test_edge_orient_flips_pins_off_the_die_edge(tmp_path):
+    """tt_ctlm g_m[0] / u_24525 class: a core 17.28 um off the W outline with its pin face W.  MY puts the pins toward
+    the logic (E) in place: same box, no move, and the W outline street violation is gone."""
+    plan, P = _edge_plan(tmp_path, w_pins=300, e_pins=0)
+    ck = tmp_path / "ck.json"
+    SR.main(["check", str(plan), "--die", "toy", "--repo", str(tmp_path), "--out", str(ck)])
+    row = json.loads(ck.read_text())["rows"][0]
+    assert row["counts"].get("edge_orient") == 1 and row["counts"].get("outline_street") == 1
+    eo = [v for v in row["worst"] if v["kind"] == "edge_orient"][0]
+    assert eo["flip"] == "MY" and eo["pins"] == [300, 0]
+    r, t = _legalize(tmp_path, plan)
+    assert r["applied"], r["reason"]
+    assert r["edge_flips"] == [dict(inst="u_a", rel="MY", before=300, after=0)]
+    a = t["hard_cores"][0]
+    assert a["orient"] == "MY" and a["origin_um"] == [17.28, 86.4] and a["outline_um"] == [100.0, 100.0]
+    assert not any(k in SR.HARD for k in r["violations_after"])
+
+
+def test_edge_orient_keeps_two_sided_macro(tmp_path):
+    """tt_ctlm's real SRAMs carry ~792 pins on BOTH W and E: a mirror moves none off the edge, so no flip; the street
+    rule lifts the core off the outline instead (outline_street need 43.2)."""
+    plan, P = _edge_plan(tmp_path, w_pins=300, e_pins=300)
+    r, t = _legalize(tmp_path, plan)
+    assert r["edge_flips"] == []
+    a = t["hard_cores"][0]
+    assert a["orient"] == "R0" and a["origin_um"][0] >= 43.2 - 1e-6
+
+
+def test_edge_orient_off_is_byte_identical_reading(tmp_path):
+    plan, P = _edge_plan(tmp_path, w_pins=300, e_pins=0)
+    ck = tmp_path / "ck0.json"
+    SR.main(["check", str(plan), "--die", "toy", "--repo", str(tmp_path), "--out", str(ck), "--set", "edge_orient=0"])
+    assert "edge_orient" not in json.loads(ck.read_text())["rows"][0]["counts"]
+
+
+def test_sliver_floor_legalize_opens_slot(tmp_path):
+    """pinless 12.96-um slot between two cores (tt_ctlm g_m[1] / u_24526): legalize opens it to 17.28 (repair-buffer room)."""
+    plan, P = _edge_plan(tmp_path, w_pins=0, e_pins=0, x0=60.48, gap_b=12.96)
+    r, t = _legalize(tmp_path, plan)
+    assert r["violations_before"].get("sliver_floor") == 1
+    assert r["applied"], r["reason"]
+    a, b = t["hard_cores"]
+    gap = b["origin_um"][0] - (a["origin_um"][0] + 100.0)
+    assert gap >= 17.28 - 1e-6
+    assert "sliver_floor" not in (r["violations_after"] or {})
+    # off: the slot is a WARN sliver and the type is clean (nothing to legalize)
+    ev0 = tmp_path / "ev0.json"
+    SR.main(["legalize", str(plan), "--die", "toy", "--repo", str(tmp_path), "--out-plan", str(tmp_path / "n0.json"),
+             "--event", str(ev0), "--rs-halving", "off", "--set", "sliver_floor_um=0"])
+    r0 = json.loads(ev0.read_text())["rows"][0]
+    assert r0["violations_before"].get("sliver") == 1 and not r0.get("applied")
