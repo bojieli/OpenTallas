@@ -1,16 +1,4 @@
 time	host	lane	mode	targets	rc	waited_s	timeout	ended
-2026-11-21 20:32:14	tolerant-swine	FAM-QC-CB-R4	status	oth-ubuntu-4096913-1795321869	143	40	no	-
-2026-11-21 20:35:24	tolerant-swine	FLOW-PRIVSPEC-R1	pid	517723	0	380	no	-
-2026-11-21 20:35:24	tolerant-swine	FLOW-PRIVSPEC-R1	pid	517723	0	395	no	-
-2026-11-21 20:38:02	tolerant-swine	FAM-S81-SERDES-R7	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/dc92652f0d5/private/FAM-S81-SERDES-R4/serdes__t4_1121074458/gen/serdes__t4:route	0	5465	no	-
-2026-11-21 20:43:50	tolerant-swine	FAM-S81-SERDES-R7	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/dc92652f0d5/private/FAM-S81-SERDES-R4/serdes__t4_1121074458/gen/serdes__t4:finish	0	254	no	-
-2026-11-21 20:44:53	tolerant-swine	FABLE-FIX-HEAD-LEP0N-R6	status	oth-ubuntu-1136304-1795317736	0	3290	no	-
-2026-11-21 20:44:53	tolerant-swine	FABLE-FIX-HEAD-LEP0N-R7	status	oth-ubuntu-1136304-1795317736	0	2945	no	-
-2026-11-21 20:44:55	tolerant-swine	FABLE-FIX-HEAD-LEP0N-R5	status	oth-ubuntu-1136304-1795317736	0	4735	no	-
-2026-11-21 20:53:52	tolerant-swine	FAM-QC-CB-R4	pid	1953776	71	51	no	-
-2026-11-21 20:54:04	tolerant-swine	FABLE-FIX-S81-LEAF-R7	status	oth-ubuntu-875159-1795316235	143	6946	no	-
-2026-11-21 20:55:05	tolerant-swine	-	status	oth-ubuntu-1721792-1795323260	66	0	no	-
-2026-11-21 20:57:01	tolerant-swine	FLOW-PRIVSPEC-R1	pid	3352347	70	1210	no	-
 2026-11-21 21:04:05	tolerant-swine	FLOW-PRIVSPEC-R1	pid	2095157	0	175	no	-
 2026-11-21 21:04:06	tolerant-swine	FLOW-PRIVSPEC-R1	pid	2095157	0	390	no	-
 2026-11-21 21:05:06	tolerant-swine	FAM-QC-CB-R4	pid	1745204	124	3000	yes	-
