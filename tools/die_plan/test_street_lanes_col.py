@@ -47,3 +47,39 @@ def test_abut_moves_sliver_core_with_its_tap():
     h = next(h for h in t["hard_cores"] if h["inst"] == "cl_x")
     assert abs(h["origin_um"][0] - (527.04 + 12.96)) < 1e-6
     assert abs(next(tp for tp in t["clock"]["taps"] if tp["name"] == "cl_x.clk")["xy"][0] - (527.094 + 12.96)) < 1e-6
+
+
+def test_glue_tap_deep_in_core_moves_to_free_gap_core_tap_kept():
+    t, log = _type(), []
+    t["clock"]["taps"] += [dict(name="glue_00", kind="glue", xy=[311.04, 352.18]),
+                           dict(name="u_lane4.deep", kind="core", xy=[200.0, 200.0])]
+    SL.core_tap_nudge(t, log)
+    xy = {tp["name"]: tp["xy"] for tp in t["clock"]["taps"]}
+    x, y = xy["glue_00"]
+    for c in SL.core_rects(t):
+        assert not (c[0] - 4.32 < x < c[2] + 4.32 and c[1] - 4.32 < y < c[3] + 4.32)
+    assert abs(y - (129.6 + 267.84 + 4.32)) < 1e-6        # N edge of u_lane4 (45 um away) beats S (222 um)
+    assert xy["u_lane4.deep"] == [200.0, 200.0]
+    assert any(r.get("tap") == "u_lane4.deep" and r.get("result") == "KEPT" for r in log)
+
+
+def test_abut_refuses_core_overlap():
+    t, log = _type(), []
+    t["internal_stations"] = []
+    t["hard_cores"].append(dict(inst="cl_blk", origin_um=[606.0, 150.0], outline_um=[10.0, 200.0]))
+    assert "cl_x" not in SL.col_abut(t, "E", SL.col_strip(t, "E"), log)
+    assert any(r.get("core") == "cl_x" and r.get("result") == "KEPT" for r in log)
+
+
+def test_ft_respace_equal_arclength_same_count():
+    import numpy as np
+    cw, ch = SL.CELL
+    # 4 stations crowded at the S end of a 1400-um N-S ft; pins at y 0 / 1399.68
+    s = dict(bit_sites_um=[[(500.0 - cw / 2, y - ch / 2)] for y in (100.0, 400.0, 720.0, 1074.0)])
+    a, b = np.array([[570.0, 0.0]]), np.array([[570.0, 1399.68]])
+    ys = SL._ft_respace_y(s, a, b, 450.0, 470.0, (436.32, 617.76))
+    assert sorted(ys) == [0, 1, 2, 3]
+    hops = np.diff([0.0] + [ys[i] for i in range(4)] + [1399.68])
+    assert hops.max() - hops[1:-1].min() < 120.0         # end hops carry the 110-um horizontal legs
+    tot = 110 + 1399.68 + 110
+    assert abs(ys[1] - ys[0] - tot / 5) < 1e-6
