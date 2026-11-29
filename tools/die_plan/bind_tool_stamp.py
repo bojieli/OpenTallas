@@ -34,6 +34,11 @@ GENERATORS = ("reset_tree.py", "bound_reset_contract.py", "cbc_rules.py", "reset
               "reset_replicate.py", "reset_carriers.py", "reset_leg_plan.py", "kit_reset_contract.py", "kit_relay_depth.py", "relay_depth.py", "relay_branch.py",
               "relay_bay.py", "reach_relay_plan.py", "native_relay_plan.py", "native_relay_apply.py", "local_reset_writeback.py", "bind_leaf_reset.py")
 
+# BTS-OUTPUT-1129 (FABLE-FLOW-0447 1.15, KV rebinds on a relay_bay.py byte change): generators that run on the GENERATED KIT after the bind
+# (kit_wave relay_bay step: the scheduler's relay_bay.py rewrites <K>/rtl/<T>_bound.sv + declared_cycles.json in place, every attempt).
+# The bind captures none of their output, so their bytes cannot make a bind stale: a difference is noted, never refused.  Still stamped.
+KIT_APPLIED = ("relay_bay.py",)
+
 
 def tools_root(arg=None):
     return Path(arg).resolve() if arg else Path(__file__).resolve().parents[2]
@@ -164,7 +169,11 @@ def check(bind_out, root=None, plan=None, types=(), note=None):
         return ""
     old, now = rec.get("generators") or {}, generator_hashes(root)
     diff = sorted(n for n in set(old) | set(now) if old.get(n) != now.get(n))
+    kit = [n for n in diff if n in KIT_APPLIED]
+    diff = [n for n in diff if n not in KIT_APPLIED]
     if not diff:
+        if kit and note is not None:
+            note.append(f"kit-time only: {', '.join(kit)} (output built in the kit by this rt, never captured in the bind)")
         return ""
     why = ""
     if plan and types:
