@@ -39,7 +39,7 @@ def plan(extra_ports=()):
 def test_pair_moves_as_one_window_and_keeps_length():
     new, rep = CSR.reorder(plan(), {"cut_window_pref": {"T": [["0>1:s", 150.0]]}})
     p = new["ports"][0]
-    assert p["window_um"] == [145.0, 155.0]                # length 10 kept, centred at 150 (die y = type y for R0)
+    assert p["window_um"] == [144.976, 154.976]            # length 10 kept, centred at 150 (die y = type y for R0) on the 0.192 um M4/M6 grid
     assert p["src"]["bus"] == "o_s_p" and p["dst"]["bus"] == "i_s_p"   # one port: both pieces read this window
     assert rep["moved"] == 1
 
@@ -49,15 +49,15 @@ def test_mirrored_piece_maps_along_to_die():
     for r in raw["partitions"]:
         r["orient"] = "MX"
     new, _ = CSR.reorder(raw, {"cut_window_pref": {"T": [["0>1:s", 150.0]]}})
-    assert new["ports"][0]["window_um"] == [45.0, 55.0]    # MX: die y = H - y
+    assert new["ports"][0]["window_um"] == [44.944, 54.944]    # MX: die y = H - y (shift on the 0.192 um grid)
 
 
 def test_occupied_edge_slides_to_nearest_gap():
     new, rep = CSR.reorder(plan([(90.0, 110.0)]), {"cut_window_pref": {"T": [["0>1:s", 100.0]]}})
     a, b = new["ports"][0]["window_um"]
-    assert b <= 90.0 + 1e-3 or a >= 110.0 - 1e-3
-    assert abs(0.5 * (a + b) - 100.0) == pytest.approx(15.0, abs=1e-3)
-    assert rep["moves"][0]["displaced_um"] == pytest.approx(15.0, abs=0.01)
+    assert b <= 90.0 - 0.064 + 1e-6 or a >= 110.0 + 0.064 - 1e-6      # one M6 pitch clear of the tenant (closed spans)
+    assert abs(0.5 * (a + b) - 100.0) == pytest.approx(15.0, abs=0.3)
+    assert rep["moves"][0]["displaced_um"] == pytest.approx(15.0, abs=0.3)
 
 
 def test_segmented_port_moves_rigidly_round_gap_tenant():
@@ -67,7 +67,7 @@ def test_segmented_port_moves_rigidly_round_gap_tenant():
     p = new["ports"][0]
     d = p["window_um"][0] - 10.0
     assert [g["window_um"] for g in p["segments"]] == [[10.0 + d, 13.0 + d], [17.0 + d, 20.0 + d]]
-    assert 0.5 * (p["window_um"][0] + p["window_um"][1]) == pytest.approx(100.0)
+    assert 0.5 * (p["window_um"][0] + p["window_um"][1]) == pytest.approx(100.0, abs=0.1)
 
 
 def test_core_touching_face_blocks_edge():
@@ -146,3 +146,27 @@ def test_core8n_pv_pair_replay(tmp_path):
     rows = {x["bus"]: x["stations"] for x in json.loads((tmp_path / "rep_r.json").read_text())["types"]["kv3_pv"]["rows"]}
     assert rows["o_astk_E__u_strip_g_er_chain_u_er_g_owner_N__u_owner_response_data_p"] < 2
     assert rows["o_pvw__u_ctl_cmd_p"] < 3
+
+
+def test_track_rule_asap7():
+    assert CSR.track_rule(["M4", "M6"]) == (0.064, 0.192)
+    assert CSR.track_rule(["M4"]) == (0.048, 0.048)
+
+
+def test_moved_window_never_shares_a_track_and_stays_on_grid():
+    """SEAM-TRACK 11-29 (ACE5B G0 ERROR abutment pv_N_7e.W M6: L2483_0 / L2649_0 share track 13992.480): a segmented port slid
+    against a tenant keeps one pitch clear (spans are closed pin tracks) and shifts by a multiple of the layers' common pitch"""
+    raw = plan([(13992.48 - 13900.0, 14015.808 - 13900.0)])          # tenant [92.48, 115.808] like L2483_0 on the edge
+    raw["partition_types"]["T"]["outline_um"] = [100.0, 400.0]
+    raw["partition_types"]["Te"]["outline_um"] = [100.0, 400.0]
+    raw["ports"][0]["window_um"] = [245.488, 314.176]
+    raw["ports"][0]["segments"] = [dict(pins=48, window_um=[245.488, 274.864]), dict(pins=16, window_um=[302.08, 314.176])]
+    new, _ = CSR.reorder(raw, {"cut_window_pref": {"T": [["0>1:s", 97.0]]}})
+    p = new["ports"][0]
+    d = p["window_um"][0] - 245.488
+    assert abs(d / 0.192 - round(d / 0.192)) < 1e-6
+    for a, b in (g["window_um"] for g in p["segments"]):
+        assert b <= 92.48 - 0.064 + 1e-6 or a >= 115.808 + 0.064 - 1e-6
+    v1 = CSR.place(0.5, [(0.0, 1.0)], 0.0, 100.0, [(1.0, 2.0)])                  # old rule: touching ends were accepted
+    v2 = CSR.place(0.5, [(0.0, 1.0)], 0.0, 100.0, [(1.0, 2.0)], 0.064, 0.192)
+    assert v1 == 0.0 and v2 is not None and (v2 >= 1.064 - 1e-6 or v2 <= -0.064 + 1e-6)

@@ -25,6 +25,7 @@ usage: cut_seam_reorder.py PLAN PREF.json OUT.json --rt RT [--margin 8.64] [--on
 import argparse
 import copy
 import json
+import math
 import re
 import shutil
 import sys
@@ -32,6 +33,20 @@ from pathlib import Path
 
 FLIP = {"R0": (0, 0), "MX": (0, 1), "MY": (1, 0), "R180": (1, 1)}
 NOTE = "KV-LANDREACH"
+# SEAM-TRACK 11-29 (ACE5B G0 abutment "ports L2483_0 and L2649_0 share track"): port windows are CLOSED pin-track spans, so a moved
+# window keeps one layer pitch of clearance from every neighbour, and the shift is a common multiple of its layers' pitches (every
+# pin stays on its track).  ASAP7 pitches (tools/die_plan/schema.py ASAP7_LAYERS); a plan "layers" table overrides.
+PITCH_UM = {"M2": 0.036, "M3": 0.036, "M4": 0.048, "M5": 0.048, "M6": 0.064, "M7": 0.064, "M8": 0.08, "M9": 0.08}
+
+
+def track_rule(layers, table=None):
+    """(clearance, shift grid) of a port on `layers`: max pitch, lcm of the pitches (um, on a 1 nm grid)"""
+    pt = dict(PITCH_UM, **{L["name"]: L["pitch_um"] for L in (table or []) if "pitch_um" in L})
+    nm = [int(round(pt[l] * 1000)) for l in (layers or ["M4", "M6"]) if l in pt] or [64]
+    g = 1
+    for n in nm:
+        g = g * n // math.gcd(g, n)
+    return max(nm) / 1000.0, g / 1000.0
 
 
 class Refuse(ValueError):
@@ -126,24 +141,37 @@ def ivals(p):
     return [tuple(g["window_um"]) for g in segs] if segs else [tuple(p["window_um"])]
 
 
-def place(want, shapes, lo, hi, busy):
-    """shift d (span centre -> want + residual) for a rigid set of intervals `shapes` inside [lo, hi], overlapping no busy
-    interval; the d nearest to want - current centre wins (None when nothing fits)"""
+def clash(shapes, busy, d=0.0, clear=0.0):
+    """closed spans `shapes` shifted by d come closer than `clear` to a busy span (touching ends share a track)"""
+    return any(sa + d < b + clear - 1e-6 and a - clear + 1e-6 < sb + d for sa, sb in shapes for a, b in busy)
+
+
+def place(want, shapes, lo, hi, busy, clear=0.0, snap=0.0):
+    """shift d (span centre -> want + residual) for a rigid set of closed intervals `shapes` inside [lo, hi], at least `clear`
+    from every busy interval, d a multiple of `snap` (when > 0); the d nearest to want - current centre wins (None when nothing fits)"""
     a0, b0 = min(a for a, _ in shapes), max(b for _, b in shapes)
     c0 = 0.5 * (a0 + b0)
     d_lo, d_hi = lo - a0, hi - b0
     if d_lo > d_hi + 1e-9:
         return None
     dw = want - c0
-    cands = [min(max(dw, d_lo), d_hi)]
+    raw = [(min(max(dw, d_lo), d_hi), 0)]
     for a, b in busy:
         for sa, sb in shapes:
-            cands += [a - sb - 1e-6, b - sa + 1e-6]
+            raw += [(a - clear - sb, -1), (b + clear - sa, 1)]
+    cands = []
+    for d, way in raw:
+        if snap > 0:
+            k = d / snap
+            ks = {math.floor(k + 1e-9), math.ceil(k - 1e-9)} if way == 0 else {math.floor(k + 1e-9) if way < 0 else math.ceil(k - 1e-9)}
+            cands += [round(k_ * snap, 6) for k_ in ks]
+        else:
+            cands.append(d)
     best = None
     for d in cands:
         if not (d_lo - 1e-9 <= d <= d_hi + 1e-9):
             continue
-        if any(sa + d < b and a < sb + d for sa, sb in shapes for a, b in busy):
+        if clash(shapes, busy, d, clear):
             continue
         if best is None or abs(d - dw) < abs(best - dw):
             best = d
@@ -213,17 +241,18 @@ def reorder(raw, pref, margin=8.64, only=None, min_move=4.32, core_reach=4.32 + 
         blocks = core_blocks(pa, TT[pa["type"]], p["face"], core_reach) + core_blocks(pb, TT[pb["type"]], opp, core_reach)
         busy += blocks
         span = b0 - a0
-        busy = [(a, b) for a, b in busy if b > lo - span and a < hi + span]
+        clear, snap = track_rule(p.get("layers"), new.get("layers"))
+        busy = [(a, b) for a, b in busy if b > lo - span - clear and a < hi + span + clear]
         need = None
         if probe:
             need = (RP.comps(pa["type"], TT[pa["type"]], pa, p["face"], shapes), RP.comps(pb["type"], TT[pb["type"]], pb, opp, shapes))
         unroutable = []
         for _ in range(tries):
-            d = place(want, shapes, lo, hi, busy + unroutable)
+            d = place(want, shapes, lo, hi, busy + unroutable, clear, snap)
             if d is None:
                 raise Refuse(f"{j['port']} {j['S']} {j['key']}: no free place for {len(shapes)} segment(s) spanning {span:.2f} um on edge "
                              f"x={x} in [{lo:.2f}, {hi:.2f}] (want {want:.2f}; {len(busy)} windows there, {len(unroutable)} unroutable)")
-            if abs(d) < min_move and not any(sa < b and a < sb for sa, sb in shapes for a, b in busy if (a, b) not in blocks):
+            if abs(d) < min_move and not clash(shapes, [iv for iv in busy if iv not in blocks], 0.0, clear):
                 d = 0.0                               # a sub-min_move shift is not worth a re-pin when the old place is free
             cand = [(sa + d, sb + d) for sa, sb in shapes]
             if d == 0.0 or not probe or all(
