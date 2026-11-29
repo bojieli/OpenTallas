@@ -107,3 +107,14 @@
 - 2026-11-29 04:46 PST DIED [TOOL-TAPASSIGN] ot-run otrun-civil-redfish-2937114 on civil-redfish: rc=1 after 0 s, ended 12:46:52, log /srv/opentallas-scratch2/claude/TOOL-TAPASSIGN/specs/B2_t27/launch.out, cmd: --mem 16 --threads 2 --hosts epyc10 --priority plan --dir /srv/opentallas-scratch2/claude/TOOL-TAPASSIGN/specs/B2_t27 -- env OT_LANE=TOOL-TA | class=SETUP cause=died after 0 s with no log: the command failed at start (rc 1)
 - 2026-11-29 04:46 PST DONE [TOOL-TAPASSIGN] ot-run oth-ubuntu-4180568-1795955813 on loved-redfish: rc=0 after 602 s, ended 12:46:52, log /srv/opentallas-scratch2/claude/TOOL-TAPASSIGN/kv/specs/A2_v6n/gen.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100d-1126/pri
 - 2026-11-29 04:48 PST DIED [TOOL-TAPASSIGN] ot-run otrun-civil-redfish-2988949 on civil-redfish: rc=1 after 1 s, ended 12:48:53, log /srv/opentallas-scratch2/claude/TOOL-TAPASSIGN/specs/B2_kvt3/launch.out, cmd: --mem 16 --threads 2 --hosts epyc10 --priority plan --dir /srv/opentallas-scratch2/claude/TOOL-TAPASSIGN/specs/B2_kvt3 -- env OT_LANE=TOOL-T | class=SETUP cause=died after 1 s with no log: the command failed at start (rc 1)
+- 2026-11-29 04:49 PST PROGRESS (all dies, parallel A/B):
+  [S81] Arm B is restarted on rt/current with --priority plan, after the rt-pinned kits hit REVIEWED-RESUME on .rt_pin_run.json and lost their held placement:
+  - B2_t27 and B2_kvt3 on epyc10: pilot plan d4245338, bind c085_t3pilot_bindcur (rt/current, errors 0).
+  - Arm A kv t3 is A4_kvt3 on epyc9 (rt/current), at place.
+  - Arm A t27 baseline (A2): GRT TT setup -227, stopped at setup triage before route.
+  [HEAD] hd_lep0N_w (live r18w12 607dd5dd5c82):
+  - tap_assign endpoints 15,892 -> 11,180 (-30%), max 800 (cap 800), 16 new taps (t65..80).
+  - Residual: 20 fallback sinks and 5 taps over span, in macro-corner strips around the 777x492 lep_pair macros, plus two plan-pinned 553-sink g_safe_write cohorts that are inherited from A.
+  - Arm A is running on epyc8; B waits on its tree fork.
+  [QC] tt_ctlm (77f2): endpoints 19,542 -> 10,054, 7 over-span -> 0, 3 new taps, tool PASS. Arm A is running on epyc9; B waits on its tree fork and bind.
+  [KV] pv v1/v2/v6n/v7 tap reports and A/B are in progress (KV arm).
