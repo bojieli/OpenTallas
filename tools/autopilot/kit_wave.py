@@ -16573,6 +16573,25 @@ def tool_skew_measure_all(AP, cfg, st, ap_dir):
     return rows
 
 
+def tools_content_key(root=None):
+    """SHARED-CODE 11-28 (FABLE-FLOW-2250 item 1): a key that changes only when the content of the die tool paths (tools/, physical/common_flow/) of the
+    scheduler's rt changes: sha256 over the rt snapshot's RECORDED per-file digests (rt/<sha12>.manifest.json, written once by ot-tools-sync), nothing
+    re-hashed.  rt/current moves on every main push (docs, rtl, coord-only commits too), so keying the every-Nth-tick skew/lag gate on the rt sha made it
+    run every tick.  Outside an rt snapshot or with no manifest: the rt sha ('' when none)."""
+    rt_dir, full = scheduler_rt(root)
+    if not rt_dir:
+        return str(full or "")
+    try:
+        files = json.loads((Path(rt_dir).parent / f"{Path(rt_dir).name}.manifest.json").read_text()).get("files") or {}
+    except (OSError, ValueError, AttributeError):
+        return str(full or "")
+    h = hashlib.sha256()
+    for p in sorted(files):
+        if p.startswith(("tools/", "physical/common_flow/")):
+            h.update(f"{p}\0{files[p]}\n".encode())
+    return "tools:" + h.hexdigest()
+
+
 SKEW_TICK_FILE = "kit_wave_skew_tick.json"
 SKEW_EVERY_TICKS = 3
 
@@ -16595,7 +16614,7 @@ def tool_skew_measure_gated(AP, cfg, st, ap_dir):
     except (OSError, ValueError):
         book = {}
     n = int(book.get("n") or 0)
-    rt = str(scheduler_rt()[1] or "")
+    rt = tools_content_key()                             # SHARED-CODE 11-28 (FABLE-FLOW-2250): the die tool paths' content, not the rt sha (rt moves every tick)
     rows = book.get("rows")
     run = every <= 1 or n % every == 0 or rt != str(book.get("rt") or "") or not isinstance(rows, dict)
 
