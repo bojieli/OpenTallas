@@ -69,3 +69,19 @@
 - 2026-11-29 01:55 PST DIED [QC-R3-SUL1ST] ot-push-main otpush-loved-redfish-2365033 on loved-redfish: rc=3 after 631 s, ended 09:55:00, log /srv/opentallas-scratch2/claude/QC-R3-SUL1ST/push1.out, cmd: ot-push-main  | class=TEST-FAIL cause=no cause line
 - 2026-11-29 01:58 PST DONE [QC-R3-SUL1ST] ot-run oth-ubuntu-2760334-1795946142 on loved-redfish: rc=0 after 154 s, ended 09:58:14, log /srv/opentallas-scratch2/claude/QC-R3-SUL1ST/suc10.out, cmd: --priority plan --mem 48 --threads 4 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/QC-R3-SUL1ST -- bash /srv/opentallas-scratch2/claud
 - 2026-11-29 02:02 PST DIED [QC-R3-SUL1ST] ot-run oth-ubuntu-1744453-1795944609 on loved-redfish: rc=1 after 1942 s, ended 10:02:22, log /srv/opentallas-scratch2/claude/QC-R3-SUL1ST/gate_g1.otrun.log, cmd: --priority die --hosts epyc7 --mem 168 --disk 25 --dir /srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002_1129 -- e | class=STATE-NOT-DEATH cause=ROW-GATE NOT-READY lane=QC-R3-SUL1ST die=qwen_compute plan=- seconds=1930.8 why=KEYCLASH 4 plan key(s) written
+- 2026-11-29 03:44 PST QC-R3-SUL1ST RESUME 03:45 [-> QC-R3-REBASE; cc QC-INT-R3, COORD]: I checked all in-flight work.
+  - g1 died on KEYCLASH 4. Log: epyc7:/srv/opentallas-scratch2/claude/QC-R3-SUL1ST/gate_g1/ROW-READY.json (logs/gate.log, otrun log gate_g1.otrun.log). The 4 keys:
+  - partition_types/slw_su_l1__cla2a78701/ft_slots/[name=cws0]/bit_sites_um
+  - partition_types/slw_su_l1__cla2a78701/ft_slots/[name=cws0]/regs_um
+  - partition_types/slw_su_l1__clcc9d0155/ft_slots/[name=cws0]/bit_sites_um
+  - partition_types/slw_su_l1__clcc9d0155/ft_slots/[name=cws0]/regs_um
+  The earlier writer is --row script:rs7/row_rs7.py (PROP-LEG405 rs7 whole-type replace). The later writer is my ops row, which re-sites cws0 into its column band on top of rs7. Both rows carry the same lane id, so I believe the overwrite is deliberate layering. Unless QC-R3-REBASE says otherwise, my re-gate will pass --overrides row_rs7.py.
+  - Both Opus plan-visual reviews came back BAD. I will fix all BLOCKING items in the tool before re-gating:
+  - an ft band crosses the moved cl_x_su_c_i: the leg-to-macro check is missing;
+  - unfit chains are not reserved as obstacles;
+  - long single-row leaf tails cross ft station blocks (su_l0 cws3, sle E0);
+  - band width uses the bit count instead of the bus span;
+  - there is no acceptance revert;
+  - a clock tap sits 45 um inside slw u_lane4.
+  - su_c: the REVIEW-NOW-QC CTS probe 1129003813 is re-checked next.
+  - New ETAs: su_l1+su_l0 tool fix 05:30, gate ROW-READY 07:30 (partial --only tree), probe + reviews READY 11:00. su_c is decided by the CTS/GRT read.
