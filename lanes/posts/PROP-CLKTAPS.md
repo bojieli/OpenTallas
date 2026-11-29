@@ -1,0 +1,1 @@
+- 2026-11-28 22:01 PST PROP-P-CLOCK-TAPS-COPY START: census of 4 dies, first actions (also C-TAP-LOAD)
