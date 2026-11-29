@@ -5,27 +5,39 @@ OWNER ruling (given directly to COORD 11-29 ~01:20): use the ASAP7 LVT and SLVT 
 leakage is accepted; signed RVT types are not re-signed for this.
 
 One switch, read when the kit is generated: OT_MULTIVT = lvt | lvt+slvt (gen env / kit-wave item_env).  Unset, "", 0, off or
-rvt -> nothing changes (config.mk, run_kit.sh hooks and the kit's nomcap/ are byte-identical to an RVT kit).
+rvt -> config.mk and the kit's nomcap/ (libraries + MANIFEST.json) are byte-identical to a pre-multi-VT kit; run_kit.sh carries
+two inert lines (the multi-VT synth check, active only when config.mk exports OT_MULTIVT).
+
+Fable review 11-29 (fixed): the leakage limit is applied after a design is loaded (trace on read_db / link_design;
+set_opt_config before a chip exists is RSZ-0201 and aborted synth_odb); the RVT lists are kept when OT_NOMCAP=0; the yosys
+sub-makes (do-yosys, do-yosys-canonicalize) never see the fast-VT libraries whatever goal re-triggers them; a multi-VT kit
+always runs the FF hold repair after the GRT TT setup repair (OT_HOLD_AFTER_TT); SEQ (flip-flop) cells stay RVT, so tools
+that match _R flops are untouched and CLK-pin loads do not move after CTS.
 
 What a multi-VT kit gets (config.mk lines written last, after the generator's own lines):
-  * TC/BC/WC_NLDM_LIB_FILES += the LVT (and SLVT) AO / INVBUF / OA / SIMPLE / SEQ libraries of the corner.  INVBUF and SEQ are
-    the r708 nominal clock-pin-cap copies (nomcap.py, staged into KIT/nomcap) unless OT_NOMCAP=0.  Every consumer that resolves
+  * TC/BC/WC_NLDM_LIB_FILES += the LVT (and SLVT) AO / INVBUF / OA / SIMPLE libraries of the corner (no SEQ: flops stay RVT).
+    INVBUF is the r708 nominal clock-pin-cap copy (nomcap.py, staged into KIT/nomcap) unless OT_NOMCAP=0.  Every consumer that resolves
     the kit's make lists sees them: ORFS floorplan..route, tt_setup_repair.tcl, the hold / post-CTS gates, timing_libs.tcl
     (ot_lib_validate already accepts RVT|LVT|SLVT), signoff.py and lec.py (functional models of all three VTs).
-  * The additions are wrapped in $(if $(filter 1,$(OT_MULTIVT_SYNTH)),,...): run_kit.sh runs `make synth OT_MULTIVT_SYNTH=1`
-    for such a kit, so yosys / abc map to RVT only (RVT stays the default cell choice) and the kit RTL / LEC inputs are the
+  * The additions are wrapped in $(if $(filter 1,$(OT_MULTIVT_SYNTH))$(filter do-yosys%,$(MAKECMDGOALS)),,...): ORFS runs
+    yosys only in the do-yosys / do-yosys-canonicalize sub-makes (whatever goal re-triggers them), and run_kit.sh also runs
+    `make synth OT_MULTIVT_SYNTH=1` for such a kit, so yosys / abc map to RVT only (RVT stays the default cell choice) and the kit RTL / LEC inputs are the
     same as for an RVT kit; run_kit.sh then FAILs the kit (FAIL_PREFLOOR multivt_synth) if the synthesis netlist still holds
     an _L / _SL cell.
   * ADDITIONAL_LEFS += asap7sc7p5t_28_{L,SL}_1x_220121a.lef (unconditional: 1_synth.odb then carries the masters, so the
     resizer can swap to them in later stages) and ADDITIONAL_GDS += asap7sc7p5t_28_{L,SL}_220121a.gds (GDS merge / KLayout DRC
     see the cells; the KLayout tech LEF list already takes ADDITIONAL_LEFS).
-  * override PLATFORM_TCL = /work/multivt_platform.tcl: sources the platform liberty_suppressions.tcl, then
-    set_opt_config -sizing_leakage_limit OT_MULTIVT_LEAKAGE_LIMIT (default 1000).  Measured 11-29 (t12 4_cts.odb): this
-    OpenROAD (26Q3-1510) leaves every _L / _SL equivalent out of sizing by default (leakage ratio limit; report_equiv_cells
-    marks them), so loading the libraries alone changed nothing (0 VT moves, bit-identical WNS).  ORFS load_design sources
-    PLATFORM_TCL in every stage; tt_setup_repair.tcl reads OT_MULTIVT_LEAKAGE_LIMIT from config.mk itself.
-  * Hold: hold repair still runs after setup repair at FF on the BC lists (which include the fast-VT FF views), and the hold
-    gates measure the final DB; HOLD_BUF_CELL stays the platform RVT BUFx2.  Fill and tap cells stay RVT.
+  * override PLATFORM_TCL = /work/multivt_platform.tcl: sources the platform liberty_suppressions.tcl, then hooks
+    set_opt_config -sizing_leakage_limit OT_MULTIVT_LEAKAGE_LIMIT (default 1000) onto the return of read_db / link_design
+    (ORFS load_design sources PLATFORM_TCL before any design exists; the limit is stored in the ODB and survives write_db /
+    read_db).  Measured 11-29 (t12 4_cts.odb): this OpenROAD (26Q3-1510) leaves most _L / _SL equivalents out of sizing by
+    default (leakage ratio limit; report_equiv_cells marks them), so loading the libraries alone changed nothing (0 VT moves,
+    bit-identical WNS).  tt_setup_repair.tcl applies OT_MULTIVT_LEAKAGE_LIMIT from config.mk itself after read_db.
+  * Hold: gen_phys turns OT_HOLD_AFTER_TT on for a multi-VT kit (the GRT TT setup repair sees no FF view and VT swaps are
+    its cheapest move, so an FF hold repair must follow it; OT_HOLD_AFTER_TT=0 in the gen env opts out); hold repair runs at
+    FF on the BC lists (which include the fast-VT FF views) and the hold gates measure the final DB; hold buffers and tap
+    cells stay RVT.  FILL_CELLS gains the LVT / SLVT fillers + decaps (filler_placement fills each VT implant region with its
+    own VT).
   * Power stays advisory (no gate reads leakage); `multivt.py census` reports the cell mix per VT.
 
 Commands:
@@ -48,6 +60,9 @@ CORNER_KEY = (("TT", "TC"), ("FF", "BC"), ("SS", "WC"))
 PLATFORM = "$(PLATFORM_DIR)"
 LIB_GROUPS = (("AO", "211120", False), ("INVBUF", "220122", True), ("OA", "211120", False),
               ("SIMPLE", "211120", False), ("SEQ", "220123", True))   # (group, date, has an r708 nomcap copy)
+FAST_GROUPS = ("AO", "INVBUF", "OA", "SIMPLE")      # LVT / SLVT: no SEQ (flip-flops stay RVT; Fable review 11-29)
+SYNTH_GOALS = "do-yosys%"                          # ORFS yosys sub-make goals: do-yosys, do-yosys-canonicalize
+FILL_T = ("FILLERxp5", "FILLER", "DECAPx1", "DECAPx2", "DECAPx4", "DECAPx6", "DECAPx10")   # platform FILL_CELLS_T order
 SYNTH_FLAG = "OT_MULTIVT_SYNTH"
 PLATFORM_TCL = "multivt_platform.tcl"
 CELL_RE = re.compile(r"\b([A-Za-z][A-Za-z0-9]*)_ASAP7_75t_(R|L|SL)\b")
@@ -85,9 +100,12 @@ def leakage_limit(env=None):
 
 
 def lib_files(vt, corner, nomcap_dir="/work/nomcap"):
-    """the five standard-cell libraries of VT at CORNER (INVBUF/SEQ from the r708 copies when nomcap_dir is set)."""
+    """the standard-cell libraries of VT at CORNER (INVBUF/SEQ from the r708 copies when nomcap_dir is set): all five
+    for RVT, no SEQ for LVT / SLVT."""
     out = []
     for g, date, nc in LIB_GROUPS:
+        if vt != "RVT" and g not in FAST_GROUPS:
+            continue
         name = f"asap7sc7p5t_{g}_{vt}_{corner}_nldm_{date}.lib" + ("" if g == "SEQ" else ".gz")
         if nc and nomcap_dir:
             out.append(f"{nomcap_dir}/{name if name.endswith('.gz') else name + '.gz'}")
@@ -105,8 +123,15 @@ def config_mk_lines(vts, nomcap_dir="/work/nomcap", limit=DEFAULT_LEAKAGE_LIMIT)
          f"export {ENV} = {label(vts)}",
          f"export OT_MULTIVT_LEAKAGE_LIMIT = {limit:g}"]
     for corner, key in CORNER_KEY:
+        if not nomcap_dir:      # OT_NOMCAP=0: the kit sets no list, so += alone would drop the platform RVT default
+            L.append(f"export {key}_NLDM_LIB_FILES ?= {' '.join(lib_files('RVT', corner, None))}")
         files = [f for vt in vts for f in lib_files(vt, corner, nomcap_dir)]
-        L.append(f"export {key}_NLDM_LIB_FILES += $(if $(filter 1,$({SYNTH_FLAG})),,{' '.join(files)})")
+        L.append(f"export {key}_NLDM_LIB_FILES += $(if $(filter 1,$({SYNTH_FLAG}))$(filter {SYNTH_GOALS},$(MAKECMDGOALS)),,"
+                 f"{' '.join(files)})")
+    # filler_placement fills each implant (VT) region with fillers of that VT: an RVT-only FILL_CELLS stops 5_3_fillcell
+    # with DPL-0050 "No fillers found for LVTN" (gcd smoke 11-29).  ?= keeps a kit-set list; the platform ?= is then a no-op.
+    L.append("export FILL_CELLS ?= " + " ".join(f"{c}_ASAP7_75t_R" for c in FILL_T))
+    L.append("export FILL_CELLS += " + " ".join(f"{c}_ASAP7_75t_{TAG[vt]}" for vt in vts for c in FILL_T))
     for vt in vts:
         L.append(f"export ADDITIONAL_LEFS += {PLATFORM}/lef/asap7sc7p5t_28_{TAG[vt]}_1x_220121a.lef")
         L.append(f"export ADDITIONAL_GDS += {PLATFORM}/gds/asap7sc7p5t_28_{TAG[vt]}_220121a.gds")
@@ -115,13 +140,21 @@ def config_mk_lines(vts, nomcap_dir="/work/nomcap", limit=DEFAULT_LEAKAGE_LIMIT)
 
 
 def platform_tcl():
-    return ("# GENERATED (TOOL-MULTIVT, tools/die_plan/multivt.py): ORFS load_design sources PLATFORM_TCL in every stage.\n"
-            "# The platform's own PLATFORM_TCL first, then let the resizer size to the LVT / SLVT equivalents: this OpenROAD\n"
-            "# leaves every high-leakage equivalent out of sizing unless the leakage ratio limit is raised.\n"
+    return ("# GENERATED (TOOL-MULTIVT, tools/die_plan/multivt.py): ORFS load_design sources PLATFORM_TCL in every stage,\n"
+            "# before any design exists (set_opt_config then fails RSZ-0201), so the leakage limit is applied when read_db /\n"
+            "# link_design return.  It lets the resizer size to the LVT / SLVT equivalents (this OpenROAD leaves high-leakage\n"
+            "# equivalents out of sizing unless the limit is raised); the ODB keeps it for later stages.\n"
             "source $::env(PLATFORM_DIR)/liberty_suppressions.tcl\n"
-            "if {[info exists ::env(OT_MULTIVT_LEAKAGE_LIMIT)] && $::env(OT_MULTIVT_LEAKAGE_LIMIT) ne \"\"} {\n"
-            "  set_opt_config -sizing_leakage_limit $::env(OT_MULTIVT_LEAKAGE_LIMIT)\n"
-            "  puts \"OT_MULTIVT $::env(OT_MULTIVT) sizing_leakage_limit $::env(OT_MULTIVT_LEAKAGE_LIMIT)\"\n"
+            "proc ot_multivt_apply {args} {\n"
+            "  if {![info exists ::env(OT_MULTIVT_LEAKAGE_LIMIT)] || $::env(OT_MULTIVT_LEAKAGE_LIMIT) eq \"\"} { return }\n"
+            "  if {[catch {set_opt_config -sizing_leakage_limit $::env(OT_MULTIVT_LEAKAGE_LIMIT)} err]} {\n"
+            "    puts \"OT_MULTIVT WARNING sizing_leakage_limit not set: $err\"\n"
+            "  } else {\n"
+            "    puts \"OT_MULTIVT sizing_leakage_limit $::env(OT_MULTIVT_LEAKAGE_LIMIT)\"\n"
+            "  }\n"
+            "}\n"
+            "foreach ot_c {read_db link_design} {\n"
+            "  if {[llength [info commands $ot_c]]} { trace add execution $ot_c leave ot_multivt_apply }\n"
             "}\n")
 
 

@@ -6943,6 +6943,17 @@ def _nomcap_cfg(kd):
     return nomcap.config_mk_lines("/work/nomcap")
 
 
+def _hold_after_tt_on(env=None):
+    """HOLD-AFTER-TT switch: gen env OT_HOLD_AFTER_TT=1, or a multi-VT kit (TOOL-MULTIVT Fable review 11-29: the GRT TT setup
+    repair sees no FF view and swaps to LVT / SLVT, so an FF hold repair must follow it) unless OT_HOLD_AFTER_TT=0."""
+    env = os.environ if env is None else env
+    v = (env.get("OT_HOLD_AFTER_TT") or "").strip()
+    if v:
+        return v == "1"
+    import multivt
+    return bool(multivt.vts_from_env(env))
+
+
 def _multivt_cfg(kd, env=None):
     """TOOL-MULTIVT 11-29 (OWNER ruling 11-29 via COORD: ASAP7 LVT + SLVT for types that have not closed, leakage accepted):
     gen env OT_MULTIVT = lvt | lvt+slvt -> stage KIT/multivt_platform.tcl (+ the LVT/SLVT r708 nomcap copies) and return the
@@ -9059,7 +9070,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     import pregrt_ff_hold as _pregrt_ff_hold
     _pregrt_ff_hold.set_die_clock(getattr(P, "clock", None))      # QC s29 overlay: die-level default, type-level wins
     cfg += _pregrt_ff_hold.config_lines(t)
-    if hold_ff_margin is not None and os.environ.get("OT_HOLD_AFTER_TT", "").strip() == "1" and os.environ.get("OT_TT_SETUP_REPAIR", "").strip() in ("grt", "both"):
+    if hold_ff_margin is not None and _hold_after_tt_on() and os.environ.get("OT_TT_SETUP_REPAIR", "").strip() in ("grt", "both"):
         cfg.append("export OT_HOLD_AFTER_TT = 1")       # HOLD-AFTER-TT: run_kit.sh runs hold_after_tt.sh after the GRT TT setup repair
     if hold_ff_margin is not None:
         cfg += _HMF.config_lines(_fam, pregrt=_pregrt_ff_hold.enabled(t))     # HOLD-MARGIN-FAMILY: evidence + pre-route r2r target + setup guard
@@ -9673,7 +9684,7 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
         shutil.copyfile(Path(__file__).with_name("grt_pg_replay.tcl"), kd / "grt_pg_replay.tcl")
         shutil.copyfile(Path(__file__).with_name("tt_setup_keep.py"), kd / "tt_setup_keep.py")
         (kd / "tt_setup_repair.on").write_text(_tt + "\n")
-        if _tt in ("grt", "both") and os.environ.get("OT_HOLD_AFTER_TT", "").strip() == "1":     # HOLD-AFTER-TT 11-17: hold repair after the GRT TT setup repair
+        if _tt in ("grt", "both") and _hold_after_tt_on():     # HOLD-AFTER-TT 11-17: hold repair after the GRT TT setup repair
             shutil.copyfile(Path(__file__).with_name("hold_after_tt.sh"), kd / "hold_after_tt.sh")
             shutil.copyfile(Path(__file__).with_name("hold_after_tt_keep.py"), kd / "hold_after_tt_keep.py")
     _pps = postplace_stop_ps()       # PLACE-SETUP-STOP: run_kit measures TT setup of 3_place.odb and stops below this (flag file read by run_kit.sh)

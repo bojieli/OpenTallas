@@ -215,20 +215,31 @@ def lib_dir(arg=None):
     dk = ["docker"] if shutil.which("docker") and os.access("/var/run/docker.sock", os.W_OK) else ["sudo", "docker"]
     subprocess.run(dk + ["run", "--rm", "-v", f"{cache}:/o", ORFS_IMAGE, "bash", "-c",
                          f"cp /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/*RVT* /o/ && "
+                         f"cp /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/*_LVT_* /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/*_SLVT_* /o/ && "
                          f"chown -R {os.getuid()}:{os.getgid()} /o"], check=True)
     return cache
 
 
+def multivt_libs(corner, d, env=None):
+    """TOOL-MULTIVT 11-29: OT_MULTIVT=lvt|lvt+slvt (tools/die_plan/multivt.py) -> the LVT / SLVT AO/INVBUF/OA/SIMPLE/SEQ libraries of
+    CORNER, so a die STA over types built with fast-VT cells resolves their _L / _SL masters.  Unset -> [] (RVT-only list unchanged)."""
+    env = os.environ if env is None else env
+    if not (env.get("OT_MULTIVT") or "").strip():
+        return []                      # no import: kit copies of die_sta.py ship without multivt.py
+    import multivt
+    return [str(Path(d) / Path(f).name) for vt in multivt.vts_from_env(env) for f in multivt.lib_files(vt, corner, None)]
+
+
 def corner_libs(corner, libdir=None, extra=()):
     d = lib_dir(libdir)
-    out = [str(d / f.format(c=corner)) for f in ORFS_LIBS]
+    out = [str(d / f.format(c=corner)) for f in ORFS_LIBS] + multivt_libs(corner, d)
     # NOMCAP-1118 (OWNER r708, default ON, OT_NOMCAP=0 = stock): INVBUF + SEQ from the nominal clock-pin-cap copies
     if os.environ.get("OT_NOMCAP", "1").strip().lower() not in ("0", "off", "no", "false"):
         nd = Path(__file__).resolve().parent / "nomcap_libs"
         if not (nd / "MANIFEST.json").is_file():
             raise SystemExit(f"die_sta: OT_NOMCAP on (r708) but {nd}/MANIFEST.json is missing")
         out = [str(nd / (Path(x).name + ("" if x.endswith(".gz") else ".gz")))
-               if re.match(r"asap7sc7p5t_(INVBUF|SEQ)_RVT_", Path(x).name) else x for x in out]
+               if re.match(r"asap7sc7p5t_(INVBUF|SEQ)_S?[RL]VT_", Path(x).name) else x for x in out]
     out += [x.format(c=corner, corner=corner, cl=corner.lower()) for x in extra]
     missing = [x for x in out if not Path(x).is_file()]
     if missing:

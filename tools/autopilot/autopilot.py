@@ -755,6 +755,8 @@ for i, line in enumerate(rt):
 out["signoff_goals"] = sorted(goals)
 out["route_runs_finish"] = any("do-finish" in l and "route" in l for l in rt)
 cfg = _txt(os.path.join(K, "config.mk"))
+# TOOL-MULTIVT 11-29: the multi-VT std-cell LEF / GDS lines (asap7sc7p5t_28_*) are not macro views -> not part of the gap check
+cfg = re.sub(r"(?m)^export ADDITIONAL_(?:LEFS|GDS) \+= \$\(PLATFORM_DIR\)/(?:lef|gds)/asap7sc7p5t_28_S?L_\S+\n?", "", cfg)
 out["gds_gap"] = (bool(re.search(r"^export ADDITIONAL_LEFS", cfg, re.M)) and "ADDITIONAL_GDS" not in cfg
                   and not re.search(r"^export GDS_ALLOW_EMPTY", cfg, re.M))
 # KW-RESUME-1: a kit-wave stage-resumed kit (K/resume.json: ORFS steps reused from the previous attempt) -> PROVENANCE

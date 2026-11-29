@@ -209,7 +209,12 @@ def stage(dest, vts=("RVT",)):
         raise ValueError(f"nomcap stage: MANIFEST has no r708 copies for {sorted(want - {entry_vt(r) for r in rows})}")
     for r in rows:
         shutil.copyfile(LIB_DIR / r["file"], dest / r["file"])
-    shutil.copyfile(LIB_DIR / "MANIFEST.json", dest / "MANIFEST.json")
+    if want == {"RVT"}:     # RVT-only kit: the pre-multi-VT manifest (RVT rows, no vt key), byte for byte
+        m = manifest()
+        m["libraries"] = [{k: v for k, v in r.items() if k != "vt"} for r in rows]
+        (dest / "MANIFEST.json").write_text(json.dumps(m, indent=1) + "\n")
+    else:
+        shutil.copyfile(LIB_DIR / "MANIFEST.json", dest / "MANIFEST.json")
     return dest
 
 
