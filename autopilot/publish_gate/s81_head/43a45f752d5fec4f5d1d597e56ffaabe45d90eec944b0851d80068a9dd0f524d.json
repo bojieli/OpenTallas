@@ -17,7 +17,7 @@
   },
   "dry_gen": {
    "dir": "/home/ubuntu/.local/state/publish-gate/s81_head/43a45f752d5f/hd_lep0N",
-   "gen_host": "epyc8",
+   "gen_host": "intel1",
    "item": "hd_lep0N",
    "kind": "type",
    "origin_capture_error": "different origin already recorded; use a new jobdir",
@@ -110,22 +110,22 @@
     "verdict": "PASS"
    },
    "g0_rc": 0,
-   "g0_report": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/pubgate/g0-k_xonzlf/g0_report.json",
+   "g0_report": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/pubgate/g0-mo0gsgtd/g0_report.json",
    "pre_failure": {
-    "finding_count": 24,
+    "finding_count": 22,
     "findings": [
-     "FAIL ABSPATH-MISSING 18 absolute input(s) outside tree /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/pubgate/pre-b71c5218e0b5 do not exist (kit gen dies at abs_inputs; FAIL from 2026-11-29): wave_prepare.json:/l48h0/base_prepared = /srv/opentallas-scratch2/claude/codex-head-collect-1101/prepared_mesh_y864; wave_prepare.json:/l48hp1/switch_receipt = /srv/opentallas-scratch2/claude/kw42/src_head_hp1/physical/die_plan/s81_head/plan_of_record/l48hp1/switch_receipt.json; wave",
-     "FAIL ABSPATH fix: python3 -I tools/die_plan/plan_gate_pre.py localize --plan /srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w13q_1127/physical/die_plan/s81_head/prep/NF15f/prep_r18w13q_int_1127/source_plan.json --out PLAN2.json --tree /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/pubgate/pre-b71c5218e0b5",
      "FAIL ADV-PHASE-BIND RESET-ENTRY MISBOUND tE3b3 reset_entry_phase 2 scores -210.66 ps < 60.0; routed clock wants 1 (205.84 ps) -- deferral owner=HEAD-POCKET-R3 eta=2026-11-28 09:00 is past",
      "FAIL ADV-PHASE-BIND RESET-ENTRY MISBOUND lk_WN1 reset_entry_phase 3 scores -206.875 ps < 60.0; routed clock wants 2 (209.625 ps) -- deferral owner=HEAD-INT-R3 eta=2026-11-28 09:00 is past",
-     "FAIL ADV-PHASE-BIND RESET-ENTRY MISBOUND tE3b4 reset_entry_phase 0 scores -146.133 ps < 60.0; routed clock wants 1 (270.367 ps) -- deferral owner=HEAD-POCKET-R3 eta=2026-11-28 09:00 is past"
+     "FAIL ADV-PHASE-BIND RESET-ENTRY MISBOUND tE3b4 reset_entry_phase 0 scores -146.133 ps < 60.0; routed clock wants 1 (270.367 ps) -- deferral owner=HEAD-POCKET-R3 eta=2026-11-28 09:00 is past",
+     "FAIL ADV-PHASE-BIND RESET-ENTRY MISBOUND tE2b9 reset_entry_phase 0 scores -108.759 ps < 60.0; routed clock wants 1 (307.741 ps) -- deferral owner=HEAD-POCKET-R3 eta=2026-11-28 09:00 is past",
+     "FAIL ADV-PHASE-BIND RESET-ENTRY MISBOUND tW0b4 reset_entry_phase 3 scores -72.348 ps < 60.0; routed clock wants 2 (344.152 ps) -- deferral owner=HEAD-POCKET-R3 eta=2026-11-28 09:00 is past"
     ],
-    "host": "epyc8",
-    "record": "/srv/opentallas-scratch2/claude/.cache/pre-record/148712eff5f7c79c/ff9b3cd8f07c4ee2.json"
+    "host": "intel1",
+    "record": "/srv/opentallas-scratch2/claude/.cache/pre-record/148712eff5f7c79c/a8ef4638443ab6f5.json"
    },
    "pre_rc": 1,
    "reset_solved": false,
-   "tail": "PRE: empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t58 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t59 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t63 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t64 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t66 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t67 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t70 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\n\nG0: empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t58 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t59 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t63 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t64 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t66 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t67 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t70 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\n",
+   "tail": "PRE: ocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t58 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t59 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t63 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t64 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t66 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t67 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t70 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nPRE-TIME ADVISORY 63 s (PRE at 160 s)\n\nG0: empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t58 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t59 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t63 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t64 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t66 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t67 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t70 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\n",
    "tools": "rt",
    "tools_dir": "/srv/opentallas-scratch2/claude/rt/b71c5218e0b5/tools/die_plan",
    "verdict": "FAIL"
@@ -148,12 +148,12 @@
    "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w13q_1127/physical/die_plan/s81_head/prep/NF15f/prep_r18w13q_int_1127/source_sidecar.json"
   ]
  },
- "gate_s": 426.4,
+ "gate_s": 706.9,
  "hosts": [
-  "epyc8",
+  "intel1",
   "epyc7",
-  "intel2",
-  "intel1"
+  "epyc8",
+  "intel2"
  ],
  "item": "hd_lep0N",
  "manifest_hash": "43a45f752d5fec4f5d1d597e56ffaabe45d90eec944b0851d80068a9dd0f524d",
@@ -178,8 +178,8 @@
  "remap_base": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w13q_1127/physical/die_plan/s81_head/prep/NF15f/prep_r18w12_int_1126/source_plan.json",
  "rows_proofs": [],
  "schema": "opentallas.publish_gate.v1",
- "static_s": 200.3,
- "t": 1795922698.3653266,
+ "static_s": 239.2,
+ "t": 1795922990.2475014,
  "tree": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w13q_1127",
  "verdict": "FAIL"
 }
