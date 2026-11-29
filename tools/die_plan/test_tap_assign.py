@@ -604,6 +604,106 @@ def test_install_tap_assign_force_and_waive(tmp_path):
         raise AssertionError(f"waiver {bad!r} must be refused")
 
 
+GUARD_TCL = r"""
+# mock odb: taps clk (0,0) and clk_t1 (1000,0); DFF instances at given um locations (dbu 1000), one clock pin each
+namespace eval ord {}
+proc ord::get_db_tech {} {return tech}
+proc tech {m} {return 1000}
+proc ord::get_db_block {} {return blk}
+proc mterm_in {m} {return INPUT}
+proc netp {name m args} {switch $m {getName {return $name} getITerms {set l {}; foreach it [array names ::NET] {if {$::NET($it) eq $name} {lappend l $it}}; return [lsort $l]}}}
+foreach n {n_clk n_t1} {interp alias {} $n {} netp $n}
+proc itp {id m args} {switch $m {getMTerm {return mterm_in} getInst {return [string range $id 0 end-3]} getNet {return $::NET($id)} disconnect {set ::NET($id) NULL} connect {set ::NET($id) [lindex $args 0]}}}
+proc masterp {name m} {switch $m {isBlock {return 0} getName {return $name}}}
+proc bbp {x y m} {switch $m {xMin - xMax {return [expr {int($x*1000)}]} yMin - yMax {return [expr {int($y*1000)}]}}}
+proc instp {name m args} {switch $m {getMaster {return $::MASTER($name)} getBBox {return [list bbp {*}$::LOC($name)]} getName {return $name}}}
+proc mk {name net x y {master DFFHQNx1_ASAP7_75t_R}} {
+  interp alias {} $name {} instp $name; set ::LOC($name) [list $x $y]
+  interp alias {} m_$master {} masterp $master; set ::MASTER($name) m_$master
+  interp alias {} ${name}_ck {} itp ${name}_ck; set ::NET(${name}_ck) $net
+}
+proc bbp_call {args} {}
+rename instp instp0
+proc instp {name m args} {if {$m eq "getBBox"} {set c bb_$name; interp alias {} $c {} bbp {*}$::LOC($name); return $c}; return [instp0 $name $m {*}$args]}
+source @APPLY@
+set taps [list [list clk n_clk 0 0] [list clk_t1 n_t1 1000 0]]
+# clk: a 100 x 100 um box; clk_t1: a 100 x 100 box 900 um away
+foreach {n x y} {a0 0 0 a1 100 100 a2 50 50 far 40 40} {mk $n n_clk $x $y}
+foreach {n x y} {b0 900 0 b1 1000 100 near 890 50 lat 950 50} {mk $n n_t1 $x $y}
+set ::NET(lat_ck) n_t1; set ::MASTER(lat) m_DLLx1_ASAP7_75t_R; interp alias {} m_DLLx1_ASAP7_75t_R {} masterp DLLx1_ASAP7_75t_R
+set ::env(OT_TAP_SPAN_UM) 300
+# 1. no assignment applied: checkpoint is a no-op, whatever a pass did
+set ::NET(far_ck) n_t1
+puts "OFF [::ot_tap_assign::checkpoint p0 $taps] $::NET(far_ck)"
+set ::NET(far_ck) n_clk
+# 2. applied: a pass re-hangs `far` (860 um from clk_t1's box) on clk_t1 and `near` (inside clk's reach: box 100+... stays <= 300) on clk
+set ::ot_tap_assign::applied 1
+::ot_tap_assign::snapshot $taps
+set ::NET(far_ck) n_t1; set ::NET(near_ck) n_clk; set ::NET(lat_ck) n_clk
+mk fresh n_t1 0 0
+puts "ON [::ot_tap_assign::checkpoint follow $taps] far=$::NET(far_ck) near=$::NET(near_ck) lat=$::NET(lat_ck) fresh=$::NET(fresh_ck)"
+# 3. nothing moved since: nothing to do; then the opt-out
+puts "IDLE [::ot_tap_assign::checkpoint again $taps]"
+set ::NET(a2_ck) n_t1; set ::env(OT_TAP_ASSIGN_GUARD) 0
+puts "OPTOUT [::ot_tap_assign::checkpoint p3 $taps] $::NET(a2_ck)"
+unset ::env(OT_TAP_ASSIGN_GUARD)
+# 4. a tap already over the span (waived): a move inside its box is kept, one that grows it is undone
+set ::NET(a2_ck) n_clk; set ::env(OT_TAP_SPAN_UM) 50
+::ot_tap_assign::snapshot $taps
+set ::NET(b0_ck) n_clk; set ::NET(a2_ck) n_t1
+puts "OVER [::ot_tap_assign::checkpoint p4 $taps] b0=$::NET(b0_ck) a2=$::NET(a2_ck)"
+"""
+
+
+def test_span_guard_reverts_moves_that_grow_a_tap_box(tmp_path):
+    import shutil
+    import subprocess
+    import unittest
+    if not shutil.which("tclsh"):
+        raise unittest.SkipTest("no tclsh")
+    t = tmp_path / "g.tcl"
+    t.write_text(GUARD_TCL.replace("@APPLY@", str(APPLY)))
+    r = subprocess.run(["tclsh", str(t)], capture_output=True, text=True)
+    out = r.stdout
+    assert r.returncode == 0, out + r.stderr
+    assert "OFF  n_t1" in out                                                    # no assignment applied: untouched, silent
+    # far (clk -> clk_t1) would make clk_t1's box 960 + 100 um: put back; near (clk_t1 -> clk at 890,50) would make clk's box 890 + 100: put back
+    assert "ON 2 0 2 1 far=n_clk near=n_t1 lat=n_clk fresh=n_t1" in out, out     # the latch (not a DFF) and the new sink are not touched
+    assert "OT_TAP_ASSIGN_GUARD follow: 2 register clock pins changed tap, 0 kept, 2 put back on their assigned tap" in out
+    assert "IDLE 0 0 0 0" in out and "OPTOUT  n_t1" in out
+    # span 50, both boxes already over it: b0 (900, 0) onto clk grows clk's box -> back; a2 (50, 50) onto clk_t1 lies inside that
+    # tap's box (fresh at 0,0 .. b1 at 1000,100) -> kept
+    assert "OVER 2 1 1 0 b0=n_t1 a2=n_t1" in out, out
+    src = Path(__file__).with_name("clock_taps.tcl").read_text()
+    labels = ["cap_pass", "pair_affinity", "reset_affinity", "reset_split_seam", "post_min", "hop_latches", "cap_recheck", "relay_cohort"]
+    pos = [src.index(f"::ot_tap_assign::checkpoint {l} $ct_taps") for l in labels]
+    assert pos == sorted(pos) and src.count("::ot_tap_assign::checkpoint") == 2 * len(labels)
+    assert all(ln.startswith("if {[llength [info commands ::ot_tap_assign::checkpoint]]} {") for ln in src.splitlines() if "ot_tap_assign::checkpoint" in ln)
+    a = APPLY.read_text()
+    assert a.index("variable applied 1") < a.index("lassign [::ct_follow] fn fm") < a.index("checkpoint followers $taps")
+
+
+def test_span_guard_keeps_moves_inside_the_span(tmp_path):
+    import shutil
+    import subprocess
+    import unittest
+    if not shutil.which("tclsh"):
+        raise unittest.SkipTest("no tclsh")
+    body = GUARD_TCL.split("# 1. no assignment applied")[0] + r"""
+set ::ot_tap_assign::applied 1
+mk edge n_t1 250 50               ;# onto clk: box 0..250 x 0..100 = 350 > 300: back
+mk ok n_t1 180 50                 ;# onto clk: 280: kept
+::ot_tap_assign::snapshot $taps
+set ::NET(ok_ck) n_clk; set ::NET(edge_ck) n_clk
+puts "KEEP [::ot_tap_assign::checkpoint p $taps] ok=$::NET(ok_ck) edge=$::NET(edge_ck)"
+"""
+    t = tmp_path / "k.tcl"
+    t.write_text(body.replace("@APPLY@", str(APPLY)))
+    r = subprocess.run(["tclsh", str(t)], capture_output=True, text=True)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "KEEP 2 1 1 0 ok=n_clk edge=n_t1" in r.stdout, r.stdout               # nearest first: ok (280 um box) kept, edge (350) put back
+
+
 # ---- plain unittest runner (no pytest on the host):  python3 -I tools/die_plan/test_tap_assign.py ----
 def load_tests(loader, tests, pattern):
     import inspect

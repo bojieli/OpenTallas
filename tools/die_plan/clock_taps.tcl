@@ -818,6 +818,7 @@ if {[llength $ct_taps] >= 2} {
     puts "OT_CLOCK_TAPS followers after cap pass: $ct_fmoved of $ct_fn re-hung on their sinks' tap"
   }
 }
+if {[llength [info commands ::ot_tap_assign::checkpoint]]} { ::ot_tap_assign::checkpoint cap_pass $ct_taps }  ;# TOOL-TAPASSIGN span guard: no-op unless an assignment was applied
 # CLOCK-RESET 10-25 (GEOM-REVIEW-4 06:16 item 5): a tap with fewer than OT_TAP_MIN_SINKS (opt-in; 50 was the default) sinks is a
 # nearly empty tree that tap_balance must pad (t18: 42 -> 246 ps with 49 delay cells) and that launches early into
 # its neighbours: its sinks (whole groups included) join the nearest tap that has >= the minimum, if that tap lies
@@ -877,6 +878,7 @@ if {[info exists ::env(OT_TAP_CHAIN_AFFINITY)] && $::env(OT_TAP_CHAIN_AFFINITY) 
 if {[info exists ::env(OT_TAP_PAIR_AFFINITY)] && $::env(OT_TAP_PAIR_AFFINITY) eq "1"} {
  source [file join [file dirname [info script]] tap_pair_affinity.tcl]
 }
+if {[llength [info commands ::ot_tap_assign::checkpoint]]} { ::ot_tap_assign::checkpoint pair_affinity $ct_taps }  ;# TOOL-TAPASSIGN span guard: no-op unless an assignment was applied
 # The reset passes must see the landing seam's final capture tap when the type opts in.
 set ct_seam_on [expr {[info exists ::env(OT_TAP_LANDING_SEAM)] && $::env(OT_TAP_LANDING_SEAM) eq "1"}]
 set ct_seam_first [expr {$ct_seam_on && [info exists ::env(OT_TAP_LANDING_SEAM_BEFORE_RESET)]
@@ -893,6 +895,7 @@ if {[info exists ::env(OT_TAP_FIXED_BEFORE_RESET_SPLIT)] && $::env(OT_TAP_FIXED_
 if {[info exists ::env(OT_TAP_RESET_AFFINITY)] && $::env(OT_TAP_RESET_AFFINITY) eq "1"} {
  source [file join [file dirname [info script]] tap_reset_affinity.tcl]
 }
+if {[llength [info commands ::ot_tap_assign::checkpoint]]} { ::ot_tap_assign::checkpoint reset_affinity $ct_taps }  ;# TOOL-TAPASSIGN span guard: no-op unless an assignment was applied
 # QC-COLL RST-COTAP 11-22 (default off, OT_TAP_RESET_SPLIT=1 from clock.tap_reset_split): a last reset stage whose async sinks sit
 # on several taps gets one copy per other tap (tap_reset_split.tcl), so every removal/recovery edge is launched and captured on one tap.
 if {[info exists ::env(OT_TAP_RESET_SPLIT)] && $::env(OT_TAP_RESET_SPLIT) eq "1"} {
@@ -903,6 +906,7 @@ if {[info exists ::env(OT_TAP_RESET_SPLIT)] && $::env(OT_TAP_RESET_SPLIT) eq "1"
 if {$ct_seam_on && !$ct_seam_first} {
  source [file join [file dirname [info script]] tap_landing_seam.tcl]
 }
+if {[llength [info commands ::ot_tap_assign::checkpoint]]} { ::ot_tap_assign::checkpoint reset_split_seam $ct_taps }  ;# TOOL-TAPASSIGN span guard: no-op unless an assignment was applied
 # QC-EVENT-S26 11-11 (COORD 21:46: a near-empty tap "must not be left to padding"; ring bonding took clk_t84 from 116
 # sinks to 1): OT_TAP_POST_MIN_SINKS (opt-in, plan clock.tap_post_merge_min_sinks) re-runs the small-tap
 # merge AFTER the affinity passes.  A tap left with 0 < n < min sinks moves ALL its clock pins to the nearest tap that
@@ -958,6 +962,7 @@ if {[llength $ct_taps] >= 2 && [info exists ::env(OT_TAP_POST_MIN_SINKS)] && $::
 # Fixed declared source clocks take priority over automatic affinity heuristics.
 # Reassert before lockup latches follow their launch clocks, not after them.
 ct_reassert_fixed_groups
+if {[llength [info commands ::ot_tap_assign::checkpoint]]} { ::ot_tap_assign::checkpoint post_min $ct_taps }  ;# TOOL-TAPASSIGN span guard: no-op unless an assignment was applied
 # TYPE-SAFE-1 11-06 (OWNER 18:5x, clock follows data): every ft hop lockup latch u_fl_* (gen_rtl.ft_hop_lockup) is
 # clocked from the tap of the station flop that drives its D (the LAUNCH station), after every other assignment pass
 # above (nearest / group / cap / min-merge / chain affinity), so the station -> latch check shares the launch tap
@@ -1151,6 +1156,7 @@ if {[llength $ct_taps] >= 2 && [info exists ::env(OT_HOP_LATCH_CAPTURE_TAP)] && 
   }
   puts "OT_CLOCK_TAPS hop latches on capture tap (OT_HOP_LATCH_CAPTURE_TAP): $ct_cl re-hung, [llength $ct_clx] without a tapped capture: [lrange $ct_clx 0 9]"
 }
+if {[llength [info commands ::ot_tap_assign::checkpoint]]} { ::ot_tap_assign::checkpoint hop_latches $ct_taps }  ;# TOOL-TAPASSIGN span guard: no-op unless an assignment was applied
 # VSN6-B 11-11 S7 CAP RECHECK (HBM vsN6 form3: clk_t14 4,004 and clk_t12 3,044 sinks with cap 3,000, no WARN): the cap
 # pass above runs BEFORE the two hop-latch passes, which re-hang latches without looking at the cap (form3: 16,041 on
 # the launch tap, 31,739 on the capture tap).  Every tap is rechecked here.  An over-cap tap sheds MOVABLE UNITS to the
@@ -1245,6 +1251,7 @@ if {[llength $ct_taps] >= 2 && $ct_cap > 0} {
     puts "OT_CLOCK_TAPS cap recheck after hop latches: $ct_rmv sinks re-assigned in [dict size $ct_ul] launch units + single sinks; over cap now: [expr {[llength $ct_over] ? [join $ct_over {, }] : {none}}]"
   }
 }
+if {[llength [info commands ::ot_tap_assign::checkpoint]]} { ::ot_tap_assign::checkpoint cap_recheck $ct_taps }  ;# TOOL-TAPASSIGN span guard: no-op unless an assignment was applied
 # PINREG-TAPS 11-23 (FABLE-RC-REVIEW row 33, S81 slice C: port->u_bin hold -73..-900, u_bout->port setup -1330; c1x_C t4
 # leafup_i1 u_bin capture 678 ps vs vclk 250 on 7.5k-9.8k-sink taps).  Opt-in, default off: plan clock.pinreg_taps
 # {ports, re, chunk} -> OT_PINREG_TAPS (space-separated grid tap ports from added_taps, placed over the pin-register strip)
@@ -1320,6 +1327,7 @@ if {[llength $ct_taps] >= 2 && [info exists ::env(OT_PINREG_TAPS)] && [string tr
 if {[info exists ::env(OT_TAP_RELAY_COHORT)] && $::env(OT_TAP_RELAY_COHORT) eq "1"} {
  source [file join [file dirname [info script]] tap_relay_cohort.tcl]
 }
+if {[llength [info commands ::ot_tap_assign::checkpoint]]} { ::ot_tap_assign::checkpoint relay_cohort $ct_taps }  ;# TOOL-TAPASSIGN span guard: no-op unless an assignment was applied
 # every tap that got NO sink is DROPPED: its port stays (plan pins unchanged) but carries no tree, and the die
 # assembly (gen.py assembly, views/<type>/ot_clock_taps.json) leaves it unconnected, so the spine makes no dead drop.
 if {[llength $ct_taps] >= 2} {

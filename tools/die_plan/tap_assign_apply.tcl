@@ -141,6 +141,88 @@ namespace eval ::ot_tap_assign {
   return [list $moved $missing $unknown]
  }
 
+ # SPAN GUARD (TOOL-TAPASSIGN 11-29, COORD: later passes honour the assignment like a CTS sink group).  Measured on S81 leaf t27 (kit
+ # 1129133738, the passes replayed on its 3_place.odb): the assignment left 6 of 90 taps over the 300 um span (max 426); ct_follow
+ # right after it re-hung 360 reset relays on the tap of their sinks' majority, wherever that is: 70 taps over, max 597; the cap
+ # block (its own ct_follow, 310 more) 73 over, max 812; pair affinity +1, reset affinity +1; CTS then built 60 of 87 trees on a
+ # region over 300 um.  With an assignment applied, checkpoint is called after each of those passes: a register clock pin the pass
+ # moved onto another tap stays there only while that tap's register sink box (the OT_TAP_SPAN box: DFF* instance centres) stays
+ # within max(span, its box before the pass); otherwise the pin goes BACK to the tap it had before the pass (the assigned tap, whose
+ # box held it), and the line OT_TAP_ASSIGN_GUARD counts it.  Sinks a pass created are counted, never moved.  Span = the
+ # assignment's (OT_TAP_ASSIGN_SPAN_UM, else OT_TAP_SPAN_UM, else 300).  Off: no assignment applied (report mode, or a kit without
+ # OT_TAP_ASSIGN: this file is not even sourced), or OT_TAP_ASSIGN_GUARD=0.
+ variable applied 0
+ variable snap {}
+ proc span_um {} {
+  foreach k {OT_TAP_ASSIGN_SPAN_UM OT_TAP_SPAN_UM} {
+   if {[info exists ::env($k)] && [string is double -strict $::env($k)] && $::env($k) > 0} { return [expr {double($::env($k))}] }
+  }
+  return 300.0
+ }
+ # {iterm tap x y} of every register (DFF*) clock pin on a tap net, um
+ proc reg_sinks {taps} {
+  set dbu [expr {double([[ord::get_db_tech] getDbUnitsPerMicron])}]
+  set out {}
+  foreach tp $taps {
+   foreach it [[lindex $tp 1] getITerms] {
+    if {[[$it getMTerm] getIoType] ne "INPUT"} continue
+    set ci [$it getInst]
+    if {[[$ci getMaster] isBlock] || ![string match {DFF*} [[$ci getMaster] getName]]} continue
+    set bb [$ci getBBox]
+    lappend out [list $it [lindex $tp 0] [expr {([$bb xMin] + [$bb xMax]) / 2.0 / $dbu}] [expr {([$bb yMin] + [$bb yMax]) / 2.0 / $dbu}]]
+   }
+  }
+  return $out
+ }
+ proc snapshot {taps} {
+  variable snap
+  set snap {}
+  foreach s [reg_sinks $taps] { dict set snap [lindex $s 0] [lindex $s 1] }
+ }
+ proc box_join {b x y} {
+  if {![llength $b]} { return [list $x $y $x $y] }
+  lassign $b x0 y0 x1 y1
+  return [list [expr {min($x0, $x)}] [expr {min($y0, $y)}] [expr {max($x1, $x)}] [expr {max($y1, $y)}]]
+ }
+ proc box_wh {b} { if {![llength $b]} { return 0.0 }; lassign $b x0 y0 x1 y1; return [expr {($x1 - $x0) + ($y1 - $y0)}] }
+ # after a pass: undo the moves that grow a tap's register sink box past the span (see SPAN GUARD above) -> {moved kept reverted new}
+ proc checkpoint {label taps} {
+  variable applied; variable snap
+  if {!$applied || ([info exists ::env(OT_TAP_ASSIGN_GUARD)] && $::env(OT_TAP_ASSIGN_GUARD) eq "0")} { return {} }
+  set span [span_um]
+  set bynm {}; foreach tp $taps { dict set bynm [lindex $tp 0] [lindex $tp 1] }
+  # the box every tap had BEFORE the pass (its snapshot members at today's locations), and the pins that changed tap
+  set pre {}; set movers {}; set nnew 0
+  foreach s [reg_sinks $taps] {
+   lassign $s it tap x y
+   if {![dict exists $snap $it]} { incr nnew; continue }
+   set old [dict get $snap $it]
+   dict set pre $old [box_join [expr {[dict exists $pre $old] ? [dict get $pre $old] : {}}] $x $y]
+   if {$old ne $tap} { dict lappend movers $tap [list $it $old $x $y] }
+  }
+  set nm 0; set kept 0; set rev 0; set rtaps {}
+  dict for {tap ms} $movers {
+   set box [expr {[dict exists $pre $tap] ? [dict get $pre $tap] : {}}]
+   set limit [expr {max($span, [box_wh $box])}]
+   # nearest the box first, so one far pin never spends the room the near ones need
+   set order {}
+   foreach m $ms { lassign $m it old x y; lappend order [list [expr {[box_wh [box_join $box $x $y]] - [box_wh $box]}] $m] }
+   foreach o [lsort -real -index 0 $order] {
+    lassign [lindex $o 1] it old x y
+    incr nm
+    set nb [box_join $box $x $y]
+    if {[box_wh $nb] <= $limit + 1e-6} { set box $nb; incr kept; continue }
+    $it disconnect; $it connect [dict get $bynm $old]
+    incr rev; dict incr rtaps $tap
+   }
+  }
+  set worst {}
+  foreach t [lrange [lsort -stride 2 -index 1 -integer -decreasing $rtaps] 0 11] { lappend worst $t }
+  puts "OT_TAP_ASSIGN_GUARD $label: $nm register clock pins changed tap, $kept kept, $rev put back on their assigned tap (the receiving tap's sink box would pass [format %g $span] um W+H), new sinks $nnew[expr {$rev ? "; receiving taps: $worst" : ""}]"
+  snapshot $taps
+  return [list $nm $kept $rev $nnew]
+ }
+
  # what to do with the tool's exit code rc (0 pass / waived, 3 ACCEPT FAIL) in this mode: report | apply | force | refuse | error
  proc gate {mode rc} {
   if {$rc ni {0 3}} { return error }
@@ -187,8 +269,11 @@ namespace eval ::ot_tap_assign {
   if {$act eq "force"} { puts "OT_TAP_ASSIGN force: applying an assignment that FAILED its acceptance gate (OT_TAP_ASSIGN=force)" }
   lassign [apply $a $taps] moved missing unknown
   if {$unknown} { error "OT_TAP_ASSIGN assignment names $unknown taps that are not ports of this kit" }
+  variable applied 1
+  snapshot $taps
   set fm 0
   if {[llength [info commands ::ct_follow]]} { lassign [::ct_follow] fn fm }
+  checkpoint followers $taps
   puts "OT_TAP_ASSIGN apply: $moved clock pins moved, $missing not on a tap net, followers re-hung $fm"
  }
 }
