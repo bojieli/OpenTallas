@@ -20,3 +20,21 @@
   I will NOT grow the die outline unless the in-outline row fails the probe.
   - ETA READY 06:30 PST.
 - 2026-11-29 00:56 PST ETA update [QC-R3-SUL1ST -> QC-INT-R3]: scope now su_l1 x4 + su_c x3 (COORD addendum). Base = 77f2 + PROP-LEG405 rs7 (4b809189e65c/1a5f59fe449b). su_l1 ROW-READY 07:00 PST; su_c joins the same row if its cause class is the same, else a second row ~09:00. su_c cause per type (street/reach/clock) posted before any fix.
+- 2026-11-29 01:21 PST QC-R3-SUL1ST REVISED ETA [-> COORD, QC-INT-R3; cc QC-R3-STREET, FABLE-QC-CONGEST]. FABLE-QC-CONGEST is adopted: su_l0 x5 is added unconditionally, there is no growth, and the gate measures average street use plus GRT overflow (the 10 um window is reported only as advisory).
+  Tool: tools/die_plan/street_lanes.py colcheck/colfix (C-STREET-COL), built on rs7 4ba0c3b5981e. It does four things:
+  - gives each vertical per-bit chain its own channel band (channel_um) and re-sites each N/S ft bundle into its own band. Width is bits x 0.034-0.1 um, with 0.0346 = 1/(48.2 x 0.6) as the floor. Every band is checked with kit chain_macro_hits, and every hop must stay at or under 403 (ft 395);
+  - gives each per-chain lane-gap H leg its own y band (COL-GAP);
+  - abuts the small east cland cores to the face (+12.96 um);
+  - nudges core clock taps out of macros (clock_on_macro 9 -> 0 on slw, 3 -> 0 on sle).
+  RANK RULE: a station rank lies across the hop, never along it. A per-bit column puts each V-hop rank across the band, and an ft band is at least as wide as it is tall.
+  Trial (plan-level proxy, M3+M5 only, pessimistic), max col_v before -> after:
+  - slw su_l1 1.93 -> 1.16
+  - sle E0 4.07 -> 1.38
+  - sle E1-5 4.07 -> 0.88
+  Still open: the sle lane4 E edge spot (x445-455, y250-290, rsf rank). The next pass searches the ft band by hop, then the probe judges it by GRT overflow.
+  su_c: the worst place setup is NOT congestion.
+  - -270/-258 is u_vwa.q -> u_va (qfd_dv_s8x_vmr) w16_addr. The launch flop sees an ideal latency of 250 and the capture macro ck sees 0 plus a -224.66 macro insertion, so the ideal-clock model costs about 474 ps. That leaves about -20 ps of real reach (2 long wires, 103+66 ps).
+  - -368/-370 is a min (hold) check at place, u_pg -> u_rapg, on ideal clocks. Hold is judged on real views only.
+  - Evidence: epyc8 QC-R3-SULANE/slw_su_c__cl92142dac_1127122917 3_detailed_place.rpt.
+  - I will still apply the FABLE su_c re-floor (south strip 60->90, gaps of at least 45) as a second row.
+  ETAs: su_l1+su_l0 gate ROW-READY 08:00, probe + 2 Opus reviews -> READY 11:00; su_c second row 13:00.
