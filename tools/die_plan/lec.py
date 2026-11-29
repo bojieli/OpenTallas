@@ -9997,7 +9997,7 @@ def via_docker(args, image, mem):
     if args.port_map:
         shutil.copyfile(args.port_map, Path(out) / "port_map.json")
         inner += ["--port-map", "/lecout/port_map.json"]
-    for i, gfile in enumerate(args.guidance or ()):       # TOOL-LECGUIDE: extra guidance files ride in the out dir
+    for i, gfile in enumerate(getattr(args, "guidance", None) or ()):       # TOOL-LECGUIDE: extra guidance files ride in the out dir
         shutil.copyfile(gfile, Path(out) / f"guidance_{i}.jsonl")
         inner += ["--guidance", f"/lecout/guidance_{i}.jsonl"]
     sh = " ".join(shlex.quote(x) for x in inner) + "; rc=$?; chown -R $HUID:$HGID /lecout; exit $rc"
