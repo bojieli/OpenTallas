@@ -3902,6 +3902,10 @@
             "type": "integer",
             "minimum": 0
            },
+           "rounds": {
+            "type": "integer",
+            "minimum": 1
+           },
            "repair_wire_um": {
             "type": "number",
             "exclusiveMinimum": 0

@@ -96,7 +96,7 @@ def toolplace_lines(env=None):
 
 
 RST_TREE_KEYS = {"fanout": "OT_RST_TREE_FANOUT", "radius_um": "OT_RST_TREE_RADIUS_UM", "min_span_um": "OT_RST_TREE_MIN_SPAN_UM",
-                 "reach_um": "OT_RST_TREE_REACH_UM", "launch_depth": "OT_RST_TREE_LAUNCH_DEPTH", "repair_wire_um": "OT_RST_TREE_REPAIR_WIRE_UM"}
+                 "reach_um": "OT_RST_TREE_REACH_UM", "launch_depth": "OT_RST_TREE_LAUNCH_DEPTH", "repair_wire_um": "OT_RST_TREE_REPAIR_WIRE_UM", "rounds": "OT_RST_TREE_ROUNDS"}
 
 
 def rst_tree_cfg(t, env=None):

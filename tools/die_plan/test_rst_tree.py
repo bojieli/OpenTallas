@@ -28,7 +28,8 @@ set ::NID 0
 proc ord::get_db_block {} {return blk}
 proc ord::get_db {} {return db}
 proc estimate_parasitics {args} {}
-proc repair_design {args} {incr ::REPAIRS}
+proc repair_design {args} {incr ::REPAIRS; set ::RARGS $args}
+set ::ROWS {}
 set ::REPAIRS 0
 # masters: name -> {pin dir ...}
 array set ::MPINS {
@@ -38,8 +39,23 @@ array set ::MPINS {
   INVx1_ASAP7_75t_R {A in Y out}
   BUFx6f_ASAP7_75t_R {A in Y out}
   TIEHIx1_ASAP7_75t_R {H out}
+  HB4xp67_ASAP7_75t_R {A in Y out}
+  NAND2xp33_ASAP7_75t_R {A in B in Y out}
+  MACRO_X {}
 }
-proc masterp {name m args} {switch $m {getName {return $name} isBlock {return 0}}}
+set ::MBLOCK(MACRO_X) 1
+proc masterp {name m args} {switch $m {getName {return $name} isBlock {return [info exists ::MBLOCK($name)]}}}
+# rows: {ylow xlow xhigh}
+proc rowp {r m args} {switch $m {getBBox {return rb_$r} getSite {return site54}}}
+proc rbp {r m} {lassign $r y x0 x1; switch $m {xMin {return $x0} xMax {return $x1} yMin {return $y} yMax {return [expr {$y+27000}]}}}
+proc site54 {m} {switch $m {getWidth {return 54}}}
+proc mkrows {} {
+  set ::ROWS {}
+  for {set k 0} {$k < 56} {incr k} {
+    set r [list [expr {$k*27000}] 0 1500006]
+    set id row$k; interp alias {} $id {} rowp $r; interp alias {} rb_$r {} rbp $r; lappend ::ROWS $id
+  }
+}
 foreach mn [array names ::MPINS] {interp alias {} M_$mn {} masterp $mn}
 proc db {m args} {
   switch $m {findMaster {set n [lindex $args 0]; if {[info exists ::MPINS($n)]} {return M_$n}; return NULL}}
@@ -48,7 +64,7 @@ proc blk {m args} {
   switch $m {
     getDefUnits {return 1000}
     getInsts {return $::INSTS}
-    getRows {return {}}
+    getRows {return $::ROWS}
     findInst {set n [lindex $args 0]; if {[info exists ::IBYN($n)]} {return $::IBYN($n)}; return NULL}
     findNet {set n [lindex $args 0]; if {[info exists ::NBYN($n)]} {return $::NBYN($n)}; return NULL}
   }
@@ -56,7 +72,9 @@ proc blk {m args} {
 proc mtp {name m} {switch $m {getName {return $name}}}
 proc bbp {id m} {
   lassign $::LOC($id) x y
-  switch $m {xMin {return $x} xMax {return [expr {$x+200}]} yMin {return $y} yMax {return [expr {$y+270}]}}
+  set w 200; set h 270
+  if {[info exists ::BBSZ($id)]} {lassign $::BBSZ($id) w h}
+  switch $m {xMin {return $x} xMax {return [expr {$x+$w}]} yMin {return $y} yMax {return [expr {$y+$h}]}}
 }
 proc netp {id m args} {
   switch $m {
@@ -144,6 +162,8 @@ set tie [mkinst tie0 TIEHIx1_ASAP7_75t_R 700000 1350000]
 set nt [mknet tie_h]; con $tie H $nt
 set P [mkinst lpad.r0 DFFHQNx1_ASAP7_75t_R 700000 1340000 FIRM]
 set npin [mknet pin_in]
+set lg [mkinst core_logic NAND2xp33_ASAP7_75t_R 700000 1360000]; con $lg Y $npin
+con $lg A $nt; con $lg B $nt
 con $P D $npin; con $P CLK $clk0
 set np [mknet lpad.r0_qn]; con $P QN $np
 set ip [mkinst _ip_ INVx1_ASAP7_75t_R 700000 1320000]; con $ip A $np
@@ -184,7 +204,7 @@ for {set k 0} {$k < 5} {incr k} {
 }
 # downstream relay source R: RESETN on S's tree, QN drives 20 RESETN sinks over x 200..1150
 set R [mkinst u_rr.relay DFFASRHQNx1_ASAP7_75t_R 600000 500000]
-con $R CLK $clk0; con $R D $nt; con $R RESETN $nb1
+con $R CLK $clk0; con $R D $npi; con $R RESETN $nb1
 set nr [mknet u_rr.relay_qn]; con $R QN $nr
 set ::RORIG {}
 for {set k 0} {$k < 20} {incr k} {
@@ -297,6 +317,18 @@ foreach i $::INSTS {foreach t $::II($i) {if {[$t isInputSignal] && $::ITN($t) eq
 # (8) unique seats among the new instances
 set seen {}
 foreach i $::INSTS {set n [$i getName]; if {[string match *_rt* $n]} {set k [join $::LOC($i) ,]; if {[dict exists $seen $k]} {lappend bad "same seat $n [dict get $seen $k]"}; dict set seen $k $n}}
+# (9) every S copy launches on its own tap: its D driver (L family) is on the same clock net
+foreach i $::INSTS {
+  set n [$i getName]
+  if {[fam $n lpad.q0]} {
+    set dn [lindex [back [$i findITerm D]] 0]
+    if {[fam $dn lpad.r1] && [clkname $::IBYN($dn)] ne [clkname $i]} {lappend bad "cross-tap D $dn [clkname $::IBYN($dn)] -> $n [clkname $i]"}
+  }
+}
+# (10) S copies are seated by lower-left: on the row of an existing register (the medoid leaf), not half a cell above it
+set ys {}
+foreach i $::INSTS {if {![string match *_rt* [$i getName]]} {dict set ys [lindex $::LOC($i) 1] 1}}
+foreach i $::INSTS {set n [$i getName]; if {[string match "lpad.q0_rtap_*" $n] && ![dict exists $ys [lindex $::LOC($i) 1]]} {lappend bad "seat $n y [lindex $::LOC($i) 1] not a leaf row"}}
 puts "BAD [llength $bad]"
 foreach b [lrange $bad 0 20] {puts "  $b"}
 '''
@@ -324,7 +356,7 @@ def test_tree_keeps_function_and_localises_every_leg(tmp_path):
     # downstream first: R's line comes before S's
     assert out.index("OT_RST_TREE src u_rr.relay ") < out.index("OT_RST_TREE src lpad.q0 "), out
     j = json.loads((tmp_path / "rt.json").read_text())
-    assert j["schema"] == "opentallas.rst_tree.v1" and j["report_only"] == 0
+    assert j["schema"] == "opentallas.rst_tree.v2" and j["report_only"] == 0
     s = [r for r in j["sources"] if r["src"] == "lpad.q0"][0]
     assert s["max_leg_before_um"] > 900 and s["max_leg_after_um"] <= 320 and s["depth_need"] == 0
 
@@ -353,12 +385,36 @@ def test_disabled_is_a_noop(tmp_path):
     assert rc == 0 and "SAME 1" in out and "OT_RST_TREE_SUMMARY" not in out, out
 
 
-def test_dont_touch_tree_is_left_alone(tmp_path):
-    body = ("set ::NDNT($::NBYN(net_b1)) 1\nset ::env(OT_RST_TREE) 1\nset ::env(OT_RST_TREE_REPAIR) 0\n"
+DNT_B1 = "set ::NDNT($::NBYN(net_b1)) 1\n"
+
+
+def dnt_pin_ok(tmp_path, hook=None):
+    # net_b1 dont-touch: place1 (its driver) and everything on net_b1 stay exactly as they were; place1's input is a
+    # pinned leaf still fed by S at the original parity; the other branch is treed; every load keeps S's function.
+    body = (DNT_B1 + "set ::env(OT_RST_TREE) 1\nset ::env(OT_RST_TREE_REPAIR) 0\n"
+            "set onb1 {}; foreach o $::ORIG {set it [lindex $o 0]; if {[$it getNet] eq $::NBYN(net_b1)} {lappend onb1 $it}}\n"
+            "source @HOOK@\nset bad 0; set moved 0\n"
+            "foreach it $onb1 {if {[$it getNet] ne $::NBYN(net_b1)} {incr bad}}\n"
+            "foreach o $::ORIG {lassign $o it par; lassign [back $it] dn dp; if {![fam $dn lpad.q0] || $dp != $par} {incr bad}; if {[lsearch $onb1 $it] < 0 && [$it getNet] ne $::NBYN(net_b1)} {incr moved}}\n"
+            "puts \"KEPT [llength $onb1] BAD $bad MOVED $moved B1 [info exists ::IBYN(place1)] B2 [info exists ::IBYN(place2)]\"\n")
+    rc, out = run_tcl(body, tmp_path, hook=hook) if hook else run_tcl(body, tmp_path)
+    m = re.search(r"KEPT (\d+) BAD (\d+) MOVED (\d+) B1 (\d) B2 (\d)", out)
+    ok = (rc == 0 and m is not None and int(m[1]) >= 20 and m[2] == "0" and int(m[3]) > 0 and m[4] == "1" and m[5] == "0"
+          and "OT_RST_TREE pinned lpad.q0" in out and "dont_touch net net_b1" in out)
+    return ok, out
+
+
+def test_dont_touch_net_pins_its_driver_rest_is_treed(tmp_path):
+    ok, out = dnt_pin_ok(tmp_path)
+    assert ok, out
+
+
+def test_dont_touch_source_net_is_skipped(tmp_path):
+    body = ("set ::NDNT($::NBYN(lpad.q0_qn)) 1\nset ::env(OT_RST_TREE) 1\nset ::env(OT_RST_TREE_REPAIR) 0\n"
             "set keep [lsort [lmap o $::ORIG {[lindex $o 0] getNet}]]\nsource @HOOK@\n"
             "puts \"SAME [expr {[lsort [lmap o $::ORIG {[lindex $o 0] getNet}]] eq $keep}]\"\n")
     rc, out = run_tcl(body, tmp_path)
-    assert rc == 0 and "SAME 1" in out and "OT_RST_TREE skip lpad.q0" in out, out
+    assert rc == 0 and "SAME 1" in out and "OT_RST_TREE skip lpad.q0 level 0: dont_touch net lpad.q0_qn" in out, out
 
 
 PORT_BODY = ("set ::IPS($::IBYN(lpad.r0)) PLACED\nlappend ::NBT($::NBYN(pin_in)) bt_pin\nset ::env(OT_RST_TREE) 1\n"
@@ -382,16 +438,199 @@ def test_repair_runs_once_after_edits(tmp_path):
 
 
 # Each mutant breaks one property; the functional check must catch it.
+def tree_ok(body, tmp_path, hook=None):
+    rc, out = run_tcl(body, tmp_path, hook=hook) if hook else run_tcl(body, tmp_path)
+    return rc, out
+
+
+def sync_ok(tmp_path, hook=None, stage=1):
+    # stage 1: S's D tied (S is a synchroniser first stage); stage 2: L's D tied (S samples a first stage)
+    rew = ("[pin $::IBYN(lpad.q0) D] disconnect\ncon $::IBYN(lpad.q0) D $::NBYN(tie_h)\n" if stage == 1 else
+           "[pin $::IBYN(lpad.r1) D] disconnect\ncon $::IBYN(lpad.r1) D $::NBYN(tie_h)\n")
+    body = (rew + "set ::env(OT_RST_TREE) 1\nset ::env(OT_RST_TREE_REPAIR) 0\nsource @HOOK@\n"
+            "set n 0; foreach i $::INSTS {if {[string match lpad.q0_rtap_* [$i getName]]} {incr n}}\nputs \"SCOPIES $n\"\n")
+    rc, out = tree_ok(body, tmp_path, hook)
+    want = "synchroniser first stage" if stage == 1 else "synchroniser second stage"
+    return (rc == 0 and "SCOPIES 0" in out and f"OT_RST_TREE skip lpad.q0 level 0: {want}" in out), out
+
+
+@pytest.mark.parametrize("stage", [1, 2])
+def test_synchroniser_stages_are_never_copied(tmp_path, stage):
+    ok, out = sync_ok(tmp_path, stage=stage)
+    assert ok, out
+
+
+def sync_launch_ok(tmp_path, hook=None):
+    # P's D tied: L samples a first stage, so L is a second stage and must never be launched (S still is treed)
+    body = ("[pin $::IBYN(lpad.r0) D] disconnect\ncon $::IBYN(lpad.r0) D $::NBYN(tie_h)\n"
+            "set ::env(OT_RST_TREE) 1\nset ::env(OT_RST_TREE_REPAIR) 0\nsource @HOOK@\n"
+            "set n 0; set s 0; foreach i $::INSTS {if {[string match lpad.r1_rtap_* [$i getName]]} {incr n}; if {[string match lpad.q0_rtap_* [$i getName]]} {incr s}}\n"
+            "puts \"LCOPIES $n SCOPIES $s\"\n")
+    rc, out = tree_ok(body, tmp_path, hook)
+    m = re.search(r"LCOPIES (\d+) SCOPIES (\d+)", out)
+    return (rc == 0 and m is not None and m[1] == "0" and int(m[2]) >= 3), out
+
+
+def test_synchroniser_second_stage_is_never_launched(tmp_path):
+    ok, out = sync_launch_ok(tmp_path)
+    assert ok, out
+
+
+def hb_ok(tmp_path, hook=None):
+    body = ("set ::IM($::IBYN(place2)) M_HB4xp67_ASAP7_75t_R\nset ::env(OT_RST_TREE) 1\nset ::env(OT_RST_TREE_REPAIR) 0\n"
+            "set onb2 {}; foreach o $::ORIG {set it [lindex $o 0]; if {[$it getNet] eq $::NBYN(net_b2)} {lappend onb2 $it}}\n"
+            "source @HOOK@\nset bad 0\n"
+            "foreach it $onb2 {if {[$it getNet] ne $::NBYN(net_b2)} {incr bad}}\n"
+            "foreach o $::ORIG {lassign $o it par; lassign [back $it] dn dp; if {![fam $dn lpad.q0] || $dp != $par} {incr bad}}\n"
+            "puts \"HB [info exists ::IBYN(place2)] N [llength $onb2] BAD $bad\"\n")
+    rc, out = tree_ok(body, tmp_path, hook)
+    m = re.search(r"HB (\d) N (\d+) BAD (\d+)", out)
+    return (rc == 0 and m is not None and m[1] == "1" and int(m[2]) >= 20 and m[3] == "0" and "hold cell place2" in out), out
+
+
+def test_hold_cells_and_their_loads_are_kept(tmp_path):
+    ok, out = hb_ok(tmp_path)
+    assert ok, out
+
+
+def rounds_ok(tmp_path, hook=None):
+    # U drives only R's RESETN when the census is taken; R's copies take R's RESETN net, so U only becomes a wide source
+    # through the pass's own edits: round 2 must tree it (every R-family RESETN leg local again)
+    body = ("set U [mkinst u.up DFFHQNx1_ASAP7_75t_R 600000 100000]\ncon $U CLK $::NBYN(clk_t2); con $U D $::NBYN(lpad.r0_q)\n"
+            "set nu [mknet u.up_qn]; con $U QN $nu\n[pin $::IBYN(u_rr.relay) RESETN] disconnect\ncon $::IBYN(u_rr.relay) RESETN $nu\n"
+            "set ::env(OT_RST_TREE) 1\nset ::env(OT_RST_TREE_REPAIR) 0\nsource @HOOK@\nset bad 0; set nr 0\n"
+            "foreach i $::INSTS {set n [$i getName]; if {[fam $n u_rr.relay]} {incr nr; lassign [back [$i findITerm RESETN]] dn dp;"
+            " if {![fam $dn u.up]} {incr bad} elseif {[dist $::IBYN($dn) $i] > 320000} {incr bad}}}\n"
+            "puts \"NR $nr BAD $bad\"\n")
+    rc, out = tree_ok(body, tmp_path, hook)
+    m = re.search(r"NR (\d+) BAD (\d+)", out)
+    return (rc == 0 and m is not None and int(m[1]) >= 3 and m[2] == "0" and "OT_RST_TREE src u.up level 0 round 2" in out), out
+
+
+def test_upstream_source_widened_by_the_pass_is_treed_next_round(tmp_path):
+    ok, out = rounds_ok(tmp_path)
+    assert ok, out
+
+
+def dleg_ok(tmp_path, hook=None):
+    body = "set ::env(OT_RST_TREE) 1\nset ::env(OT_RST_TREE_REPAIR) 0\nset ::env(OT_RST_TREE_LAUNCH_DEPTH) 0\nsource @HOOK@\n"
+    rc, out = tree_ok(body, tmp_path, hook)
+    m = re.search(r"depth_need_d (\d+)", out)
+    return (rc == 0 and "OT_RST_TREE dleg lpad.q0 max_um" in out and m is not None and int(m[1]) >= 1), out
+
+
+def test_long_d_leg_is_reported(tmp_path):
+    ok, out = dleg_ok(tmp_path)
+    assert ok, out
+
+
+def names_ok(tmp_path, hook=None):
+    # S on a gated, non-tap clock with a hierarchical name: copies stay on it, and their names keep the lec.py form
+    body = ("set g [mknet {u.g[0]$gclk}]\n[pin $::IBYN(lpad.q0) CLK] disconnect\ncon $::IBYN(lpad.q0) CLK $g\n"
+            "set ::env(OT_RST_TREE) 1\nset ::env(OT_RST_TREE_REPAIR) 0\nset ::env(OT_RST_TREE_LAUNCH_DEPTH) 0\nsource @HOOK@\n"
+            "set n 0; set bad 0; foreach i $::INSTS {set nm [$i getName]; if {[string match lpad.q0_rtap_* $nm] && [string match DFF* [[$i getMaster] getName]]} {incr n;"
+            " if {![regexp {_rtap_[A-Za-z0-9_]+$} $nm]} {incr bad}; if {[clkname $i] ne {u.g[0]$gclk}} {incr bad}}}\n"
+            "puts \"N $n BAD $bad\"\n")
+    rc, out = tree_ok(body, tmp_path, hook)
+    m = re.search(r"N (\d+) BAD (\d+)", out)
+    return (rc == 0 and m is not None and int(m[1]) >= 2 and m[2] == "0"), out
+
+
+def test_copy_names_are_lec_safe_on_any_clock(tmp_path):
+    ok, out = names_ok(tmp_path)
+    assert ok, out
+
+
+def stuck_ok(tmp_path, hook=None):
+    # a dont-touch sink may not be re-pointed: it keeps its net, so that net's driver (place1) stays and still sees S
+    body = ("set ::IDNT($::IBYN(u_rr.rst0)) 1\nset ::env(OT_RST_TREE) 1\nset ::env(OT_RST_TREE_REPAIR) 0\nsource @HOOK@\n"
+            "set bad 0\nforeach o $::ORIG {lassign $o it par; lassign [back $it] dn dp; if {![fam $dn lpad.q0] || $dp != $par} {incr bad}}\n"
+            "set onb1 [expr {[[pin $::IBYN(u_rr.rst0) RESETN] getNet] eq $::NBYN(net_b1)}]\n"
+            "puts \"ONB1 $onb1 P1 [info exists ::IBYN(place1)] BAD $bad\"\n")
+    rc, out = tree_ok(body, tmp_path, hook)
+    return (rc == 0 and "ONB1 1 P1 1 BAD 0" in out and "dont_touch load u_rr.rst0/RESETN" in out), out
+
+
+def test_dont_touch_load_keeps_its_net(tmp_path):
+    ok, out = stuck_ok(tmp_path)
+    assert ok, out
+
+
+def seat_ok(tmp_path, hook=None):
+    # rows of 27 um (mock) on a 54-dbu site grid, and a macro over sinks 10..20: every new cell is on a row, on the grid,
+    # and not inside the macro
+    body = ("mkrows\nset mac [mkinst mac0 MACRO_X 300000 550000 FIRM]\nset ::BBSZ($mac) {200000 250000}\n"
+            "set ::env(OT_RST_TREE) 1\nset ::env(OT_RST_TREE_REPAIR) 0\nsource @HOOK@\nset bad 0; set n 0\n"
+            "foreach i $::INSTS {set nm [$i getName]; if {![string match *_rt* $nm]} continue; incr n; lassign $::LOC($i) x y;"
+            " if {$y % 27000 || $x % 54} {incr bad; puts \"OFFGRID $nm $x $y\"};"
+            " set cx [expr {$x+100}]; set cy [expr {$y+135}];"
+            " if {$cx > 300000 && $cx < 500000 && $cy > 550000 && $cy < 800000} {incr bad; puts \"INMACRO $nm $x $y\"}}\n"
+            "puts \"N $n BAD $bad\"\n")
+    rc, out = tree_ok(body, tmp_path, hook)
+    m = re.search(r"N (\d+) BAD (\d+)", out)
+    return (rc == 0 and m is not None and int(m[1]) >= 5 and m[2] == "0"), out
+
+
+def test_seats_are_on_rows_and_out_of_macros(tmp_path):
+    ok, out = seat_ok(tmp_path)
+    assert ok, out
+
+
+def margin_ok(tmp_path, hook=None):
+    body = "set ::env(OT_RST_TREE) 1\nset ::env(CAP_MARGIN) 20\nsource @HOOK@\nputs \"RARGS $::RARGS\"\n"
+    rc, out = tree_ok(body, tmp_path, hook)
+    return (rc == 0 and "-max_wire_length 300" in out and "-cap_margin 20" in out), out
+
+
+def test_repair_uses_the_flow_margins(tmp_path):
+    ok, out = margin_ok(tmp_path)
+    assert ok, out
+
+
+def order_ok(tmp_path, hook=None):
+    rc, out = full(tmp_path, hook=hook) if hook else full(tmp_path)
+    ok = rc == 0 and "BAD 0" in out and "OT_RST_TREE src u_rr.relay " in out and "OT_RST_TREE src lpad.q0 " in out
+    return ok and out.index("OT_RST_TREE src u_rr.relay ") < out.index("OT_RST_TREE src lpad.q0 "), out
+
+
+SPECIAL = {
+    "no_order": order_ok,
+    "sync1": lambda t, m: sync_ok(t, m, 1),
+    "sync2": lambda t, m: sync_launch_ok(t, m),
+    "no_guard_lv0": lambda t, m: sync_ok(t, m, 2),
+    "no_hb_pin": hb_ok,
+    "no_rounds": rounds_ok,
+    "no_sanitize": names_ok,
+    "no_stuck": stuck_ok,
+    "no_dleg": dleg_ok,
+    "no_macro": seat_ok,
+    "no_margin": margin_ok,
+}
+
+
 MUTANTS = {
     "parity": ("set p2 [expr {[is_inv $inst] ? 1 - $par : $par}]", "set p2 $par"),
     "no_order": ("if {$ln ne $n && [dict exists $cand $ln] && ![dict exists $done $ln]} {set ready 0; break}", ""),
     "no_seat": ("    seat $drv {*}$m\n    incr ncopy", "    incr ncopy"),
     "no_tap": ("    if {$lc ne {} && [dict exists $taps [$lc getName]]} {set key [$lc getName]}", ""),
-    "no_launch": ("if {$L ne {} && [$L getPlacementStatus] eq \"PLACED\" && ![const_d $L] && ![port_fed $L]} { lappend work [list [$L getName] [expr {$lv+1}]] }", ""),
-    "port_launch": ("&& ![port_fed $L]}", "}"),
+    "no_launch": ("if {$L ne {} && [guard $L] eq \"\"} { lappend work [list [$L getName] [expr {$lv+1}]] }", ""),
+    "port_launch": ('if {$k eq "port"} {return "port-fed D"}', ""),
+    "sync1": ('if {$k in {const none}} {return "synchroniser first stage (constant D)"}', ""),
+    "sync2": ('if {$k eq "dff" && [const_d $u]} {return "synchroniser second stage (D from first stage [$u getName])"}', ""),
+    "no_guard_lv0": ("   set g [guard $inst]", "   set g \"\""),
+    "no_hb_pin": ('   if {[is_hb $inst]} {lappend whys "hold cell [$inst getName]"; lappend leaves [list $it $par]; continue}', ""),
+    "no_rounds": ("for {set round 1} {$round <= $nrounds} {incr round} {", "for {set round 1} {$round <= 1} {incr round} {"),
+    "no_sanitize": ("regsub -all {[^A-Za-z0-9_]} $k _ ks", "set ks $k"),
+    "no_stuck": ("  if {[ploads $net $par $depth leaves tree whys]} {return 0}", "  ploads $net $par $depth leaves tree whys"),
+    "launch_notap": ("[analyse $blk $S $taps $fan [expr {max($hp, $reach)}] 1]", "[analyse $blk $S $taps $fan [expr {max($hp, $reach)}] 0]"),
+    "no_dleg": ("   if {$len > $reach} {\n    incr ndn", "   if {0} {\n    incr ndn"),
+    "seat_center": ("set lx [expr {$x - $w/2}]; set ly [expr {$y - $h/2}]", "set lx $x; set ly $y"),
+    "no_macro": ("if {$x > $mx0 && $x < $mx1 && $y > $my0 && $y < $my1} {", "if {0} {"),
+    "no_margin": ("if {[env CAP_MARGIN \"\"] ne \"\"} {lappend args -cap_margin $::env(CAP_MARGIN)}", ""),
+    "no_pin": ("    lappend leaves [list $it $par]\n   }\n  }\n  return $stuck\n }", "    lappend leaves {}\n   }\n  }\n  return $stuck\n }"),
     "no_cleanup": ("    if {$loads == 0} {", "    if {0} {"),
     "no_split": ("if {[llength $items] <= $fan && ($x1-$x0)+($y1-$y0) <= $hp} {return [list $items]}", "return [list $items]"),
-    "firm_launch": ("[$L getPlacementStatus] eq \"PLACED\"", "1"),
+    "firm_launch": ("if {[$S getPlacementStatus] in {FIRM LOCKED COVER}} {return \"fixed source ([$S getPlacementStatus])\"}", ""),
 }
 
 
@@ -405,6 +644,14 @@ def test_mutants_are_caught(tmp_path, name):
     if name == "port_launch":
         rc, out = run_tcl(PORT_BODY, tmp_path, hook=m)
         assert rc != 0 or "R0COPIES 0" not in out, f"mutant {name} survived:\n{out}"
+        return
+    if name in SPECIAL:
+        ok, out = SPECIAL[name](tmp_path, m)
+        assert not ok, f"mutant {name} survived:\n{out}"
+        return
+    if name == "no_pin":
+        ok, out = dnt_pin_ok(tmp_path, hook=m)
+        assert not ok, f"mutant {name} survived:\n{out}"
         return
     rc, out = full(tmp_path, hook=m)
     assert rc != 0 or "BAD 0" not in out, f"mutant {name} survived:\n{out}"

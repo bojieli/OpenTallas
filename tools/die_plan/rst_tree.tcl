@@ -9,8 +9,10 @@
 #
 # What, per source S (downstream sources first, so a copy made for an upstream source sees its final loads):
 #   1. leaves = every load pin reached from S's output through INV/BUF/HB/CKINV cells (the whole transparent tree,
-#      repair buffers included), with polarity parity.  Ports, macro pins and dont-touch nets/cells make S ineligible
-#      (left as is, reported).
+#      repair buffers included), with polarity parity.  A dont-touch cell, or a transparent cell whose output net is
+#      dont-touch or carries a port, is PINNED: it and its subtree stay as they are and its input pin is a leaf at its
+#      parity (OT_RST_TREE pinned line).  A port on S's own net keeps S on that net; only a dont-touch source net makes S
+#      ineligible (OT_RST_TREE skip).
 #   2. group leaves by the clock-tap net of their flop (launch and capture on one tree; leaves without a tap clock join
 #      S's own clock group), then recursive median bisection until each cluster has <= OT_RST_TREE_FANOUT (16) leaves
 #      and a half-perimeter <= 2 x OT_RST_TREE_RADIUS_UM (150).
@@ -28,7 +30,14 @@
 #   OT_RST_TREE_REACH_UM (405) after the tree is reported as DEPTH_NEED (feedback to the bind: one more relay stage).
 #   6. OT_RST_TREE_REPAIR (default 1): estimate_parasitics -placement + repair_design -max_wire_length
 #      OT_RST_TREE_REPAIR_WIRE_UM (300) for the new nets.
-# OT_RST_TREE_REPORT_ONLY=1: steps 1-2 only, report what would change.  Report: one OT_RST_TREE line per source, one summary
+#   7. ROUNDS (OT_RST_TREE_ROUNDS, default 3): the census is re-taken on the edited netlist until a round changes nothing,
+#      so a source widened by this pass's own copies is treed too.  D LEGS: every placed driver against its D launcher;
+#      a leg over the reach is reported (OT_RST_TREE dleg ... DEPTH_NEED); xtap_d counts D arcs left between two taps.
+#   GUARD (level 0 and launch): synchroniser first/second stages, port-fed D or RESETN/SETN, FIRM/LOCKED and dont-touch
+#   registers are never copied or moved (OT_RST_TREE skip ... names why).  HB* hold cells are pinned, never deleted.
+#   Order in pre_cts.tcl: after reset_taps.tcl rt_postplace (its re-pointing must come first), so its OT_RESET_LEAF
+#   lines describe the netlist BEFORE this pass; OT_RST_TREE lines are the post-edit record.
+# OT_RST_TREE_REPORT_ONLY=1: steps 1-2 only (level 0, one round), report what would change.  Report: one OT_RST_TREE line per source, one summary
 # line, and JSON at OT_RST_TREE_JSON (default $::env(REPORTS_DIR)/rst_tree.json when REPORTS_DIR exists).
 
 namespace eval ::ot_rst_tree {
@@ -41,6 +50,7 @@ namespace eval ::ot_rst_tree {
  }
  proc is_inv {inst} { set n [mname $inst]; return [expr {[string match INV* $n] || [string match CKINV* $n]}] }
  proc is_dff {inst} { return [string match DFF* [mname $inst]] }
+ proc is_hb {inst} { return [string match HB* [mname $inst]] }
  proc dnt_inst {inst} { if {[catch {set v [$inst isDoNotTouch]}]} {return 0}; return $v }
  proc dnt_net {net} { if {[catch {set v [$net isDoNotTouch]}]} {return 0}; return $v }
  proc ctr {inst} {
@@ -66,28 +76,59 @@ namespace eval ::ot_rst_tree {
   while {[$blk findInst $n] ne "NULL" || [$blk findNet $n] ne "NULL"} {incr k; set n ${base}_$k}
   return $n
  }
- # transparent tree below net: -> {ok leaves tree} ; leaves = {iterm parity}, tree = transparent insts
- proc walk {net par depth leavesV treeV} {
-  upvar $leavesV leaves $treeV tree
-  if {[dnt_net $net]} {return 0}
-  if {[llength [$net getBTerms]]} {return 0}
-  if {$depth > 32} {return 0}
-  # keeps collecting past an ineligible branch (so the caller can report the source), returns 0 if any branch is
-  set ok 1
+ # Transparent tree below a net, with pinning.  leaves = {iterm parity}: ordinary load pins, plus PINNED points that keep
+ # their own subtree untouched and only need the source at that parity on their input:
+ #   - a dont-touch cell: its input pin is a leaf (the cell and everything below it stay as they are);
+ #   - a transparent cell T whose output net is dont-touch, carries a port, or is too deep: T and its subtree stay, T's
+ #     input pin is a leaf;
+ #   - a macro (block) input pin is an ordinary leaf (re-pointing a load pin is safe for any master).
+ # tree = transparent insts that may be removed once load-less; whys = what was pinned and why.
+ proc pwalk {net par depth leavesV treeV whysV} {
+  upvar $leavesV leaves $treeV tree $whysV whys
+  if {[dnt_net $net]} {lappend whys "dont_touch net [$net getName]"; return 0}
+  if {[llength [$net getBTerms]]} {lappend whys "port on [$net getName]"; return 0}
+  if {$depth > 32} {lappend whys "depth > 32 at [$net getName]"; return 0}
+  # a load that may not be re-pointed (dont-touch leaf, clock pin) keeps this whole net: its driver is pinned by the caller
+  if {[ploads $net $par $depth leaves tree whys]} {return 0}
+  return 1
+ }
+ # -> 1 when a load of net may not be re-pointed (the net must stay as it is); such loads are not leaves
+ proc ploads {net par depth leavesV treeV whysV} {
+  upvar $leavesV leaves $treeV tree $whysV whys
+  set stuck 0
   foreach it [$net getITerms] {
    if {[$it isOutputSignal]} continue
    set inst [$it getInst]
-   if {[[$inst getMaster] isBlock]} {set ok 0; continue}
-   if {[is_tr $inst]} {
-    if {[dnt_inst $inst]} {set ok 0; continue}
+   set mt [[$it getMTerm] getName]
+   if {[dnt_inst $inst] && ([[$inst getMaster] isBlock] || ![is_tr $inst])} {lappend whys "dont_touch load [$inst getName]/$mt"; set stuck 1; continue}
+   if {$mt in {CLK CLKN} && ![is_tr $inst]} {lappend whys "clock pin [$inst getName]/$mt"; set stuck 1; continue}
+   if {[[$inst getMaster] isBlock] || ![is_tr $inst]} {lappend leaves [list $it $par]; continue}
+   if {[dnt_inst $inst]} {lappend whys "dont_touch cell [$inst getName]"; lappend leaves [list $it $par]; continue}
+   if {[is_hb $inst]} {lappend whys "hold cell [$inst getName]"; lappend leaves [list $it $par]; continue}
+   set nl [llength $leaves]; set nt [llength $tree]
+   set p2 [expr {[is_inv $inst] ? 1 - $par : $par}]
+   set ok 1
+   foreach o [outs $inst] { if {![pwalk [$o getNet] $p2 [expr {$depth+1}] leaves tree whys]} {set ok 0} }
+   if {$ok} {
     lappend tree $inst
-    set p2 [expr {[is_inv $inst] ? 1 - $par : $par}]
-    foreach o [outs $inst] { if {![walk [$o getNet] $p2 [expr {$depth+1}] leaves tree]} {set ok 0} }
    } else {
+    # pin T: drop what was collected below it, T's input becomes the leaf
+    set leaves [lrange $leaves 0 [expr {$nl-1}]]; set tree [lrange $tree 0 [expr {$nt-1}]]
     lappend leaves [list $it $par]
    }
   }
-  return $ok
+  return $stuck
+ }
+ # S's output net -> {ok leaves tree whys keepnet}; ok 0 only for a dont-touch source net (leaves still counted, for the
+ # report); keepnet 1 when the source net carries a port or a load that may not move (S keeps driving it; its home
+ # cluster joins it there).
+ proc branches {net} {
+  set leaves {}; set tree {}; set whys {}
+  set stuck [ploads $net 0 0 leaves tree whys]
+  if {[dnt_net $net]} {return [list 0 $leaves $tree [list "dont_touch net [$net getName]"] 0]}
+  set kn [expr {[llength [$net getBTerms]] > 0 || $stuck}]
+  if {[llength [$net getBTerms]]} {lappend whys "port on [$net getName]"}
+  return [list 1 $leaves $tree $whys $kn]
  }
  proc n_async {leaves} {
   set n 0
@@ -124,12 +165,14 @@ namespace eval ::ot_rst_tree {
 
  # -> dict with keys ok reason leaves tree outterm groups (key -> clusters)
  proc analyse {blk S taps fan hp bytap} {
-  set r [dict create ok 0 reason "" leaves {} tree {} out {}]
+  set r [dict create ok 0 reason "" leaves {} tree {} out {} whys {} keepnet 0]
   set os [outs $S]
   if {[llength $os] != 1} {dict set r reason "outputs=[llength $os]"; return $r}
   set o [lindex $os 0]
-  set leaves {}; set tree {}
-  if {![walk [$o getNet] 0 0 leaves tree]} {dict set r reason "port/macro/dont_touch in tree"; return $r}
+  lassign [branches [$o getNet]] bok leaves tree whys keepnet
+  if {!$bok} {dict set r reason [lindex $whys 0]; return $r}
+  if {[llength $leaves] == 0} {dict set r reason "no loads"; return $r}
+  dict set r whys $whys; dict set r keepnet $keepnet
   set sck [clknet $S]
   if {$sck eq {}} {dict set r reason "no clock"; return $r}
   set skey [$sck getName]
@@ -163,11 +206,40 @@ namespace eval ::ot_rst_tree {
   if {[llength $rows]} {return [[[lindex $rows 0] getSite] getWidth]}
   return 54
  }
+ # (x y) is the wanted CENTRE; the inst's lower-left goes on a row at a site, outside macros, at an origin no other cell
+ # has (native CTS: one sink per xy); detailed_placement legalises the rest
  proc seat {inst x y} {
-  variable taken; variable sw
-  while {[dict exists $taken "$x,$y"]} {incr x $sw}
-  dict set taken "$x,$y" 1
-  $inst setLocation $x $y; $inst setPlacementStatus PLACED
+  variable taken; variable sw; variable rows; variable macros
+  foreach m $macros {
+   lassign $m mx0 my0 mx1 my1
+   if {$x > $mx0 && $x < $mx1 && $y > $my0 && $y < $my1} {
+    set dl [expr {$x-$mx0}]; set dr [expr {$mx1-$x}]; set db [expr {$y-$my0}]; set dt [expr {$my1-$y}]
+    set dm [tcl::mathfunc::min $dl $dr $db $dt]
+    if {$dm == $dl} {set x [expr {$mx0-$sw}]} elseif {$dm == $dr} {set x [expr {$mx1+$sw}]} elseif {$dm == $db} {set y [expr {$my0-1}]} else {set y [expr {$my1+1}]}
+   }
+  }
+  set b [$inst getBBox]
+  set w [expr {[$b xMax]-[$b xMin]}]; set h [expr {[$b yMax]-[$b yMin]}]
+  set lx [expr {$x - $w/2}]; set ly [expr {$y - $h/2}]
+  if {[llength $rows]} {
+   set best {}; set bd -1
+   foreach r $rows { set d [expr {abs([lindex $r 0]-$ly)}]; if {$bd < 0 || $d < $bd} {set bd $d; set best $r} }
+   lassign $best ry rx0 rx1
+   set ly $ry
+   set lx [expr {$rx0 + (($lx-$rx0)/$sw)*$sw}]
+   if {$lx < $rx0} {set lx $rx0}
+   if {$lx + $w > $rx1} {set lx [expr {$rx0 + (($rx1-$w-$rx0)/$sw)*$sw}]}
+   set dir $sw
+   while {[dict exists $taken "$lx,$ly"]} {
+    incr lx $dir
+    if {$lx + $w > $rx1} {set dir [expr {-$sw}]; set lx [expr {$lx - 2*$sw}]}
+    if {$lx < $rx0} break
+   }
+  } else {
+   while {[dict exists $taken "$lx,$ly"]} {incr lx $sw}
+  }
+  dict set taken "$lx,$ly" 1
+  $inst setLocation $lx $ly; $inst setPlacementStatus PLACED
  }
  # edit S: returns {copies invs removed maxleg_before maxleg_after}
  proc build {blk db S a taps lv} {
@@ -192,7 +264,7 @@ namespace eval ::ot_rst_tree {
   # LAUNCH levels (lv > 0): the copy sits halfway between its own D launcher and its cluster, so both legs shrink
   set up {}
   if {$lv > 0} { set U [d_driver $S]; if {$U ne {}} {set up [ctr $U]} }
-  set ncopy 0; set ninv 0; set after 0; set i 0
+  set ncopy 0; set ninv 0; set after 0; set i 0; set oldnets {}; variable drivers
   set movable [expr {[$S getPlacementStatus] eq "PLACED"}]
   foreach c $cls {
    lassign $c k items
@@ -202,12 +274,23 @@ namespace eval ::ot_rst_tree {
     set drv $S
     if {$movable} {seat $S {*}$m}
     # no cluster on S's own tap: S serves the nearest cluster and joins its tap (same clock, other tap tree)
-    if {$k ne [$sck getName]} { set ct [clkterm $S]; $ct disconnect; $ct connect [$blk findNet $k] }
-    set pnet [odb::dbNet_create $blk [uniq $blk "[$S getName]_rt_q"]]
-    $o disconnect; $o connect $pnet
+    # (a clock pin clock_taps pinned stays on its net)
+    if {$k ne [$sck getName] && !([info exists ::ct_pinned] && [dict exists $::ct_pinned [clkterm $S]])} {
+     set ct [clkterm $S]; $ct disconnect; $ct connect [$blk findNet $k]
+    }
+    if {[dict get $a keepnet]} {
+     # S's net carries a port: S keeps driving it; the home cluster joins it there
+     set pnet [$o getNet]
+    } else {
+     set onet [$o getNet]
+     set pnet [odb::dbNet_create $blk [uniq $blk "[$S getName]_rt_q"]]
+     $o disconnect; $o connect $pnet
+     lappend oldnets [$onet getName]
+    }
     # S's old net keeps nothing: its leaves are re-pointed below; dangling tree is removed later
    } else {
-    set cn [uniq $blk "[$S getName]_rtap_${k}_rt$i"]
+    regsub -all {[^A-Za-z0-9_]} $k _ ks
+    set cn [uniq $blk "[$S getName]_rtap_${ks}_rt$i"]
     set drv [odb::dbInst_create $blk [$S getMaster] $cn]
     foreach it [$S getITerms] {
      set mt [[$it getMTerm] getName]
@@ -221,6 +304,7 @@ namespace eval ::ot_rst_tree {
     seat $drv {*}$m
     incr ncopy
    }
+   lappend drivers [list [$S getName] $drv]
    set nnet {}
    foreach it $items {
     lassign [lindex $it 2] lt par
@@ -267,50 +351,101 @@ namespace eval ::ot_rst_tree {
    }
    set tree $keep
   }
+  foreach nn $oldnets {
+   set n [$blk findNet $nn]
+   if {$n ne "NULL" && [llength [$n getITerms]] == 0 && [llength [$n getBTerms]] == 0} {odb::dbNet_destroy $n}
+  }
   return [list $ncopy $ninv $removed $before $after]
  }
- proc d_driver {S} {
-  set d [$S findITerm D]
-  if {$d eq "NULL" || [$d getNet] eq "NULL"} {return {}}
-  set n [$d getNet]
-  for {set k 0} {$k < 6} {incr k} {
+ # walk back from an input pin through INV/BUF/HB/CKINV (up to 32 cells) -> {kind inst}; kind: dff, const (TIE or
+ # undriven), port, logic (any other cell, inst = that cell), none (pin unconnected)
+ proc back_through {it} {
+  if {$it eq "NULL" || [$it getNet] eq "NULL"} {return {none {}}}
+  set n [$it getNet]
+  for {set k 0} {$k <= 32} {incr k} {
+   if {[llength [$n getBTerms]]} {return {port {}}}
    set drv {}
-   foreach it [$n getITerms] { if {[$it isOutputSignal]} {set drv [$it getInst]; break} }
-   if {$drv eq {}} {return {}}
-   if {[is_dff $drv]} {return $drv}
-   if {![is_tr $drv]} {return {}}
+   foreach t [$n getITerms] { if {[$t isOutputSignal]} {set drv [$t getInst]; break} }
+   if {$drv eq {}} {return {const {}}}
+   if {[string match TIE* [mname $drv]]} {return {const {}}}
+   if {[is_dff $drv]} {return [list dff $drv]}
+   if {![is_tr $drv]} {return [list logic $drv]}
    set n {}
-   foreach it [$drv getITerms] { if {[$it isInputSignal] && [$it getNet] ne "NULL"} {set n [$it getNet]} }
-   if {$n eq {}} {return {}}
+   foreach t [$drv getITerms] { if {[$t isInputSignal] && [$t getNet] ne "NULL"} {set n [$t getNet]} }
+   if {$n eq {}} {return {const {}}}
   }
-  return {}
+  return {logic {}}
  }
- # D reaches a port (through INV/BUF): a boundary capture register, never copied (its port leg would grow)
- proc port_fed {inst} {
-  set d [$inst findITerm D]
-  if {$d eq "NULL" || [$d getNet] eq "NULL"} {return 0}
-  set n [$d getNet]
-  for {set k 0} {$k < 6} {incr k} {
-   if {[llength [$n getBTerms]]} {return 1}
-   set drv {}
-   foreach it [$n getITerms] { if {[$it isOutputSignal]} {set drv [$it getInst]; break} }
-   if {$drv eq {} || ![is_tr $drv]} {return 0}
-   set n {}
-   foreach it [$drv getITerms] { if {[$it isInputSignal] && [$it getNet] ne "NULL"} {set n [$it getNet]} }
-   if {$n eq {}} {return 0}
+ proc d_driver {S} { lassign [back_through [$S findITerm D]] k i; return [expr {$k eq "dff" ? $i : {}}] }
+ proc port_fed {inst} { return [expr {[lindex [back_through [$inst findITerm D]] 0] eq "port"}] }
+ proc const_d {inst} { return [expr {[lindex [back_through [$inst findITerm D]] 0] in {const none}}] }
+ # why S may not be copied or moved ("" = it may): every copy must be the SAME stage and see the same timed inputs.
+ #   synchroniser first stage (constant D: its release is the asynchronous sample) and second stage (D from a first stage:
+ #   it resolves metastability) - copies would each resolve on their own and could leave reset on different cycles;
+ #   a port-fed D or async pin (boundary capture: the port leg would grow); FIRM/LOCKED (pin registers); dont-touch S or a
+ #   dont-touch input net (copies must connect to it).
+ proc guard {S} {
+  if {[dnt_inst $S]} {return "dont_touch source"}
+  if {[$S getPlacementStatus] in {FIRM LOCKED COVER}} {return "fixed source ([$S getPlacementStatus])"}
+  lassign [back_through [$S findITerm D]] k u
+  if {$k in {const none}} {return "synchroniser first stage (constant D)"}
+  if {$k eq "port"} {return "port-fed D"}
+  if {$k eq "dff" && [const_d $u]} {return "synchroniser second stage (D from first stage [$u getName])"}
+  foreach it [$S getITerms] {
+   set mt [[$it getMTerm] getName]
+   if {[$it isOutputSignal] || $mt in {CLK CLKN} || [$it getNet] eq "NULL"} continue
+   if {[dnt_net [$it getNet]]} {return "dont_touch input net [[$it getNet] getName]"}
+   if {$mt in {RESETN SETN} && [lindex [back_through $it] 0] eq "port"} {return "port-fed $mt"}
   }
-  return 0
+  return ""
  }
- proc const_d {inst} {
-  set d [$inst findITerm D]
-  if {$d eq "NULL" || [$d getNet] eq "NULL"} {return 1}
-  foreach it [[$d getNet] getITerms] {
-   if {[$it isOutputSignal] && [string match TIE* [mname [$it getInst]]]} {return 1}
+ # seat geometry: rows (std-cell area) and macro boxes, read once per run
+ proc geom {blk} {
+  variable rows {}; variable macros {}
+  foreach r [$blk getRows] { set b [$r getBBox]; lappend rows [list [$b yMin] [$b xMin] [$b xMax]] }
+  set rows [lsort -integer -index 0 $rows]
+  foreach i [$blk getInsts] {
+   if {[[$i getMaster] isBlock]} { set b [$i getBBox]; lappend macros [list [$b xMin] [$b yMin] [$b xMax] [$b yMax]] }
   }
-  return 0
+ }
+ # candidate reset sources on the CURRENT netlist: DFFs whose output reaches >= 2 async pins, async loads >= a quarter of
+ # all its leaves (a data register with a couple of SETN loads is not a reset source), spread wider than min_span or with
+ # a leaf beyond the radius.  -> dict name -> leaves
+ proc scan {blk minspan rad round reportedV ninelV} {
+  upvar $reportedV reported $ninelV nineligible
+  set cand {}
+  foreach inst [$blk getInsts] {
+   if {![is_dff $inst]} continue
+   set os [outs $inst]
+   if {[llength $os] != 1} continue
+   lassign [branches [[lindex $os 0] getNet]] bok leaves tree whys keepnet
+   set na [n_async $leaves]
+   if {$na < 2 || 4 * $na < [llength $leaves]} continue
+   set n [$inst getName]
+   set first [expr {![dict exists $reported $n]}]
+   dict set reported $n 1
+   if {!$bok} {
+    if {$first} {puts "OT_RST_TREE skip $n level 0: [lindex $whys 0]"; incr nineligible}
+    continue
+   }
+   set pts {}
+   foreach l $leaves {lappend pts [ctr [[lindex $l 0] getInst]]}
+   lassign [span $pts] x0 y0 x1 y1
+   set far 0; set sp [ctr $inst]
+   foreach p $pts { set d [dist $sp $p]; if {$d > $far} {set far $d} }
+   if {($x1-$x0)+($y1-$y0) < $minspan && $far <= $rad} continue
+   set g [guard $inst]
+   if {$g ne ""} {
+    if {$first} {puts "OT_RST_TREE skip $n level 0: $g"; incr nineligible}
+    continue
+   }
+   if {$first && [llength $whys]} {puts "OT_RST_TREE pinned $n: [llength $whys] point(s) kept as is, first: [lindex $whys 0]"}
+   dict set cand $n $leaves
+  }
+  return $cand
  }
  proc run {} {
-  variable taken; variable sw
+  variable taken; variable sw; variable drivers {}
   set blk [ord::get_db_block]; set db [ord::get_db]
   set dbu [$blk getDefUnits]
   set fan [env OT_RST_TREE_FANOUT 16]
@@ -319,104 +454,128 @@ namespace eval ::ot_rst_tree {
   set minspan [expr {round([env OT_RST_TREE_MIN_SPAN_UM 300] * $dbu)}]
   set reach [expr {round([env OT_RST_TREE_REACH_UM 405] * $dbu)}]
   set ldepth [env OT_RST_TREE_LAUNCH_DEPTH 2]
+  set nrounds [env OT_RST_TREE_ROUNDS 3]
   set ronly [expr {[env OT_RST_TREE_REPORT_ONLY 0] eq "1"}]
+  if {$ronly} {set nrounds 1}
   set taps {}
   if {[info exists ::ct_taps]} { foreach tp $::ct_taps { dict set taps [[lindex $tp 1] getName] 1 } }
   set sw [site_w $blk]
+  geom $blk
   set taken {}
   foreach inst [$blk getInsts] { lassign [$inst getLocation] x y; dict set taken "$x,$y" 1 }
-  # candidate reset sources (collected before any edit)
-  set cand {}; set nineligible 0
-  foreach inst [$blk getInsts] {
-   if {![is_dff $inst]} continue
-   set os [outs $inst]
-   if {[llength $os] != 1} continue
-   set leaves {}; set tree {}
-   if {![walk [[lindex $os 0] getNet] 0 0 leaves tree]} {
-    # a port, macro pin or dont-touch cell/net in the tree: left as is, reported when it is a reset source
-    if {[n_async $leaves] >= 2} {puts "OT_RST_TREE skip [$inst getName] level 0: port/macro/dont_touch in tree"; incr nineligible}
-    continue
-   }
-   if {[n_async $leaves] < 2} continue
-   set pts {}
-   foreach l $leaves {lappend pts [ctr [[lindex $l 0] getInst]]}
-   lassign [span $pts] x0 y0 x1 y1
-   set far 0; set sp [ctr $inst]
-   foreach p $pts { set d [dist $sp $p]; if {$d > $far} {set far $d} }
-   if {($x1-$x0)+($y1-$y0) < $minspan && $far <= $rad} continue
-   dict set cand [$inst getName] $leaves
-  }
-  # order: a source whose leaves contain other candidates comes after them
-  set order {}; set done {}
-  set names [lsort [dict keys $cand]]
-  set guard 0
-  while {[llength $order] < [llength $names] && $guard < 64} {
-   incr guard
-   foreach n $names {
-    if {[dict exists $done $n]} continue
-    set ready 1
-    foreach l [dict get $cand $n] {
-     set ln [[[lindex $l 0] getInst] getName]
-     if {$ln ne $n && [dict exists $cand $ln] && ![dict exists $done $ln]} {set ready 0; break}
+  set js {}; set tot {sources 0 copies 0 invs 0 removed 0 skipped 0 launch 0 depth_need 0 order_fallback 0 rounds 0}
+  set reported {}; set nineligible 0; set ncand 0
+  set treed {}
+  # ROUNDS: the census is re-taken on the edited netlist, so a source that only became wide through this pass's own copies
+  # (an upstream reset driver now feeding N copies, a launcher re-seated after its driver clustered it) is treed as well
+  for {set round 1} {$round <= $nrounds} {incr round} {
+   set cand [scan $blk $minspan $rad $round reported nineligible]
+   if {$round == 1} {set ncand [dict size $cand]}
+   # order: a source whose leaves contain other candidates comes after them
+   set order {}; set done {}
+   set names [lsort [dict keys $cand]]
+   set guard 0
+   while {[llength $order] < [llength $names] && $guard < 64} {
+    incr guard
+    foreach n $names {
+     if {[dict exists $done $n]} continue
+     set ready 1
+     foreach l [dict get $cand $n] {
+      set ln [[[lindex $l 0] getInst] getName]
+      if {$ln ne $n && [dict exists $cand $ln] && ![dict exists $done $ln]} {set ready 0; break}
+     }
+     if {$ready} {lappend order $n; dict set done $n 1}
     }
-    if {$ready} {lappend order $n; dict set done $n 1}
    }
+   foreach n $names { if {![dict exists $done $n]} {lappend order $n; dict incr tot order_fallback} }
+   set work {}
+   foreach n $order {lappend work [list $n 0]}
+   set seen {}; set redits 0
+   set made {}; foreach d $drivers {dict set made [[lindex $d 1] getName] 1}
+   while {[llength $work]} {
+    set w [lindex $work 0]; set work [lrange $work 1 end]
+    lassign $w n lv
+    if {[dict exists $seen $n]} continue
+    dict set seen $n 1
+    set S [$blk findInst $n]
+    if {$S eq "NULL"} continue
+    # async level: local clusters (fan-out and radius caps); launch levels feed D pins, a synchronous leg: clusters up to the
+    # reach.  Both group by the loads' clock tap, so every copy launches and captures on one tap tree.
+    set a [expr {$lv == 0 ? [analyse $blk $S $taps $fan $hp 1] : [analyse $blk $S $taps $fan [expr {max($hp, $reach)}] 1]}]
+    if {![dict get $a ok]} {
+     puts "OT_RST_TREE skip $n level $lv: [dict get $a reason]"
+     dict incr tot skipped; continue
+    }
+    set ncl [llength [dict get $a clusters]]
+    set nl [llength [dict get $a leaves]]
+    if {$lv > 0 && $ncl <= 1} continue
+    # a later round only rebuilds a source that would actually split, unless it is new to the pass
+    if {$round > 1 && $ncl <= 1 && ([dict exists $treed $n] || [dict exists $made $n])} continue
+    if {$ronly} {
+     set sp [ctr $S]; set before 0
+     foreach l [dict get $a leaves] { set d [dist $sp [ctr [[lindex $l 0] getInst]]]; if {$d > $before} {set before $d} }
+     set res [list [expr {$ncl-1}] 0 0 $before -1]
+    } else {
+     set res [build $blk $db $S $a $taps $lv]
+    }
+    dict set treed $n 1
+    lassign $res nc ni nr b af
+    incr redits [expr {$nc + ($ncl > 1 ? 1 : 0)}]
+    dict incr tot sources; dict incr tot copies $nc; dict incr tot invs $ni; dict incr tot removed $nr
+    if {$lv > 0} {dict incr tot launch}
+    set need [expr {$af > $reach ? 1 : 0}]
+    if {$need} {dict incr tot depth_need}
+    set line [format "OT_RST_TREE src %s level %d round %d leaves %d async %d clusters %d copies %d invs %d bufs_removed %d max_leg_um %.1f -> %.1f%s" \
+      $n $lv $round $nl [n_async [dict get $a leaves]] $ncl $nc $ni $nr [expr {$b/double($dbu)}] [expr {$af/double($dbu)}] [expr {$need ? " DEPTH_NEED" : ""}]]
+    puts $line
+    lappend js [format {{"src":"%s","level":%d,"round":%d,"leaves":%d,"clusters":%d,"copies":%d,"max_leg_before_um":%.1f,"max_leg_after_um":%.1f,"depth_need":%d}} \
+      [string map {\\ \\\\ \" \\\"} $n] $lv $round $nl $ncl $nc [expr {$b/double($dbu)}] [expr {$af/double($dbu)}] $need]
+    # LAUNCH: the D driver of S, when it may be copied (guard: no synchroniser stage, no pin register, no port leg)
+    if {!$ronly && $lv < $ldepth} {
+     set L [d_driver $S]
+     if {$L ne {} && [guard $L] eq ""} { lappend work [list [$L getName] [expr {$lv+1}]] }
+    }
+   }
+   dict incr tot rounds
+   if {$redits == 0} break
   }
-  foreach n $names { if {![dict exists $done $n]} {lappend order $n} }
-  set js {}; set tot {sources 0 copies 0 invs 0 removed 0 skipped 0 launch 0 depth_need 0}
-  set work {}
-  foreach n $order {lappend work [list $n 0]}
-  set seen {}
-  while {[llength $work]} {
-   set w [lindex $work 0]; set work [lrange $work 1 end]
-   lassign $w n lv
-   if {[dict exists $seen $n]} continue
-   dict set seen $n 1
-   set S [$blk findInst $n]
-   if {$S eq "NULL"} continue
-   # async level: local clusters (fan-out and radius caps); launch levels feed D pins, a synchronous leg: clusters up to the reach
-   set a [expr {$lv == 0 ? [analyse $blk $S $taps $fan $hp 1] : [analyse $blk $S $taps $fan [expr {max($hp, $reach)}] 0]}]
-   if {![dict get $a ok]} {
-    puts "OT_RST_TREE skip $n level $lv: [dict get $a reason]"
-    dict incr tot skipped; continue
-   }
-   set ncl [llength [dict get $a clusters]]
-   set nl [llength [dict get $a leaves]]
-   if {$lv > 0 && $ncl <= 1} continue
-   if {$ronly} {
-    set sp [ctr $S]; set before 0
-    foreach l [dict get $a leaves] { set d [dist $sp [ctr [[lindex $l 0] getInst]]]; if {$d > $before} {set before $d} }
-    set res [list [expr {$ncl-1}] 0 0 $before -1]
-   } else {
-    set res [build $blk $db $S $a $taps $lv]
-   }
-   lassign $res nc ni nr b af
-   dict incr tot sources; dict incr tot copies $nc; dict incr tot invs $ni; dict incr tot removed $nr
-   if {$lv > 0} {dict incr tot launch}
-   set need [expr {$af > $reach ? 1 : 0}]
-   if {$need} {dict incr tot depth_need}
-   set line [format "OT_RST_TREE src %s level %d leaves %d async %d clusters %d copies %d invs %d bufs_removed %d max_leg_um %.1f -> %.1f%s" \
-     $n $lv $nl [n_async [dict get $a leaves]] $ncl $nc $ni $nr [expr {$b/double($dbu)}] [expr {$af/double($dbu)}] [expr {$need ? " DEPTH_NEED" : ""}]]
-   puts $line
-   lappend js [format {{"src":"%s","level":%d,"leaves":%d,"clusters":%d,"copies":%d,"max_leg_before_um":%.1f,"max_leg_after_um":%.1f,"depth_need":%d}} \
-     [string map {\\ \\\\ \" \\\"} $n] $lv $nl $ncl $nc [expr {$b/double($dbu)}] [expr {$af/double($dbu)}] $need]
-   # LAUNCH: the D driver of S, when it is a movable non-synchroniser DFF
-   if {!$ronly && $lv < $ldepth} {
-    set L [d_driver $S]
-    if {$L ne {} && [$L getPlacementStatus] eq "PLACED" && ![const_d $L] && ![port_fed $L]} { lappend work [list [$L getName] [expr {$lv+1}]] }
-   }
+  # D LEGS (final netlist): every driver this pass placed, against its D launcher; a synchronous leg longer than the reach
+  # is DEPTH_NEED too (the async leg was fixed by moving the stage, the D leg is what the bind must give a stage to)
+  set dl {}; set ndn 0; set xtap 0
+  foreach d $drivers {
+   lassign $d src drv
+   if {[catch {$drv getName}]} continue
+   lassign [back_through [$drv findITerm D]] k u
+   if {$k ni {dff logic} || $u eq {}} continue
+   set len [dist [ctr $u] [ctr $drv]]
+   if {![dict exists $dl $src] || $len > [dict get $dl $src]} {dict set dl $src $len}
+   set c1 [clknet $drv]; set c2 [clknet $u]
+   if {$k eq "dff" && $c1 ne {} && $c2 ne {} && $c1 ne $c2 && [dict exists $taps [$c1 getName]] && [dict exists $taps [$c2 getName]]} {incr xtap}
   }
-  puts [format "OT_RST_TREE_SUMMARY candidates %d sources %d launch %d copies %d invs %d bufs_removed %d skipped %d depth_need %d fanout %d radius_um %s report_only %d" \
-    [dict size $cand] [dict get $tot sources] [dict get $tot launch] [dict get $tot copies] [dict get $tot invs] [dict get $tot removed] [expr {[dict get $tot skipped] + $nineligible}] [dict get $tot depth_need] $fan [env OT_RST_TREE_RADIUS_UM 150] $ronly]
+  set djs {}
+  dict for {src len} $dl {
+   if {$len > $reach} {
+    incr ndn
+    puts [format "OT_RST_TREE dleg %s max_um %.1f DEPTH_NEED" $src [expr {$len/double($dbu)}]]
+   }
+   lappend djs [format {{"src":"%s","max_d_leg_um":%.1f,"depth_need":%d}} [string map {\\ \\\\ \" \\\"} $src] [expr {$len/double($dbu)}] [expr {$len > $reach}]]
+  }
+  puts [format "OT_RST_TREE_SUMMARY candidates %d sources %d launch %d copies %d invs %d bufs_removed %d skipped %d depth_need %d depth_need_d %d xtap_d %d rounds %d order_fallback %d fanout %d radius_um %s report_only %d" \
+    $ncand [dict get $tot sources] [dict get $tot launch] [dict get $tot copies] [dict get $tot invs] [dict get $tot removed] [expr {[dict get $tot skipped] + $nineligible}] [dict get $tot depth_need] $ndn $xtap [dict get $tot rounds] [dict get $tot order_fallback] $fan [env OT_RST_TREE_RADIUS_UM 150] $ronly]
   set jp [env OT_RST_TREE_JSON [expr {[info exists ::env(REPORTS_DIR)] ? "$::env(REPORTS_DIR)/rst_tree.json" : ""}]]
   if {$jp ne ""} {
-   set f [open $jp w]; puts $f "\{\"schema\":\"opentallas.rst_tree.v1\",\"report_only\":$ronly,\"sources\":\[[join $js ,]\]\}"; close $f
+   set f [open $jp w]; puts $f "\{\"schema\":\"opentallas.rst_tree.v2\",\"report_only\":$ronly,\"sources\":\[[join $js ,]\],\"d_legs\":\[[join $djs ,]\]\}"; close $f
   }
   if {!$ronly && [env OT_RST_TREE_REPAIR 1] eq "1" && [dict get $tot sources] > 0} {
    set n0 [llength [$blk getInsts]]
    estimate_parasitics -placement
-   repair_design -max_wire_length [env OT_RST_TREE_REPAIR_WIRE_UM 300]
-   puts "OT_RST_TREE_REPAIR buffers [expr {[llength [$blk getInsts]] - $n0}]"
+   # the flow's own margins (ORFS repair_design_helper: CAP_MARGIN, SLEW_MARGIN, MATCH_CELL_FOOTPRINT) plus the wire cap
+   set args [list -max_wire_length [env OT_RST_TREE_REPAIR_WIRE_UM 300]]
+   if {[env CAP_MARGIN ""] ne ""} {lappend args -cap_margin $::env(CAP_MARGIN)}
+   if {[env SLEW_MARGIN ""] ne ""} {lappend args -slew_margin $::env(SLEW_MARGIN)}
+   if {[env MATCH_CELL_FOOTPRINT 0] eq "1"} {lappend args -match_cell_footprint}
+   repair_design {*}$args
+   puts "OT_RST_TREE_REPAIR buffers [expr {[llength [$blk getInsts]] - $n0}] args $args"
   }
  }
 }
