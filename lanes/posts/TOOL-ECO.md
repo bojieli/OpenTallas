@@ -114,3 +114,4 @@
   Wall: DRT dominates. 2.5-6k ripped nets take 1-1.7 h of DRT at 8 threads, so the 2 h/type target is met only when the change list is small.
 - 2026-11-29 06:14 PST DIED [TOOL-ECO] ot-push-main otpush-renewed-glider-3715301 on renewed-glider: rc=4 after 38 s, ended 14:14:36, log none, cmd: ot-push-main --test-timeout 5400 | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
 - 2026-11-29 06:15 PST DIED [TOOL-ECO] ot-push-main otpush-renewed-glider-3743568 on renewed-glider: rc=4 after 31 s, ended 14:15:33, log none, cmd: ot-push-main --test-timeout 5400 | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
+- 2026-11-29 06:17 PST DONE [TOOL-ECO] ot-push-main otpush-renewed-glider-3769402 on renewed-glider: rc=0 after 100 s, ended 14:17:35, log none, cmd: ot-push-main --test-timeout 5400
