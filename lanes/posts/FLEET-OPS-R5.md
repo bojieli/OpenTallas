@@ -192,3 +192,4 @@
   d. LEC copies and outputs: epyc11 LEC-R3 qc regen re-proofs 9a5e106dcf, 6831a90e74, bf3db095ce, dbc087d84e (no verdict on intel2) and hd_mesh E_relay_first lec.json: LOST. Owner LEC-R3 (re-prove on a live host). epyc10 re-proofs 2216f5ebda, 225c4e75d4, a053025a93 and the epyc10 copy of 0dc797b4d1: epyc10 is back, readable again: LEC-R3 may read them now (I did not touch them).
   e. die-level stage dbs and lane scratch on epyc11/12: no inventory exists on the hub (the hosts are gone); each lane that ran die gates there must list its own: owners the INT-R3 lanes (S81, HEAD, QC, KV). I did not guess.
 - 2026-11-28 22:07 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-1603189 on tolerant-swine: rc=0 after 1125 s, ended 22:07:12, log none, cmd: ot-push-main 
+- 2026-11-28 22:21 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-2649091 on tolerant-swine: rc=0 after 20 s, ended 22:21:00, log /tmp/r5fr.out, cmd: ot-push-main 
