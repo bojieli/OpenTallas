@@ -1,0 +1,1 @@
+- 2026-11-29 00:44 PST START 00:45 PST: G1 ot-cas + ot-action (Bazel-style action cache + sandbox), G11 hermetic receipt keys, G10 cache-backed staging. Build host epyc9/10, own worktree. Reading ot_store/kit_store/signed_store/build_graph + FLEET-OPS-R5 ot-tree-cow first; will coordinate with FLEET-OPS-R5 and SHARED-CODE.
