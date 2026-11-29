@@ -30,7 +30,6 @@ _LOCK = threading.RLock()
 MEM_DOWN = {}            # host -> last error: failed in this process, skipped for the rest of it
 MEM_PROBING = set()      # hosts whose due retry is in flight in this process (other threads skip meanwhile)
 MEM_STATE = {}           # file-less (pytest) state book
-POST_ON = False          # P-HOST-DOWN-UNALERTED (next commit) switches the HOST-WATCH posts on
 POST_FN = None           # tests replace: f(lane, text) -> bool
 CLOCK = time.time        # tests replace
 
@@ -128,8 +127,6 @@ def _stamp(t):
 
 def _flush(host):
     """post the pending state change of host (one line); a posted state is never posted again"""
-    if not POST_ON:
-        return False
     with _LOCK:
         with _Book() as book:
             e = book.get(host) or {}

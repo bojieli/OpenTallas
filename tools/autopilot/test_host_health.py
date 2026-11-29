@@ -71,6 +71,36 @@ def test_timeout_counts_as_down(tmp_path, monkeypatch):
     assert HH.guard_argv(["ssh", "h9", "y"]) is not None
 
 
+def test_post_once_per_state_change(tmp_path, monkeypatch):
+    posts, now = _setup(tmp_path, monkeypatch)
+    calls = []
+    monkeypatch.setattr(subprocess, "run", _fake(255, calls))
+    argv = ["ssh", "epyc12", "true"]
+    HH.run(argv)
+    assert len(posts) == 1 and posts[0][0] == "HOST-WATCH" and posts[0][1].startswith("HOST-DOWN epyc12 since ") and "Connection timed out" in posts[0][1]
+    HH.run(argv); HH.run(argv)                                                  # still down: nothing more
+    now[0] += 400; HH.MEM_DOWN.clear(); HH.run(argv)                            # failed retry: nothing more
+    HH.MEM_DOWN.clear(); HH.run(argv)
+    assert len(posts) == 1
+    now[0] += 900; HH.MEM_DOWN.clear()
+    monkeypatch.setattr(subprocess, "run", _fake(0, calls))
+    HH.run(argv)
+    assert len(posts) == 2 and posts[1][1] == "HOST-UP epyc12 after 21 min"
+    HH.run(argv); HH.run(argv)
+    assert len(posts) == 2
+
+
+def test_failed_post_is_retried_not_duplicated(tmp_path, monkeypatch):
+    posts, now = _setup(tmp_path, monkeypatch)
+    ok = [False]
+    monkeypatch.setattr(HH, "POST_FN", lambda lane, text: posts.append(text) or ok[0])
+    monkeypatch.setattr(subprocess, "run", _fake(255, []))
+    HH.run(["ssh", "h5", "x"]); assert len(posts) == 1
+    ok[0] = True
+    HH.run(["ssh", "h5", "x"]); assert len(posts) == 2                          # skip path flushes the pending post
+    HH.run(["ssh", "h5", "x"]); assert len(posts) == 2
+
+
 def test_rc255_with_output_is_remote_code(tmp_path, monkeypatch):
     _setup(tmp_path, monkeypatch)
     monkeypatch.setattr(subprocess, "run", _fake(255, [], out="partial output"))
