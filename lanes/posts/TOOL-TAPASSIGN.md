@@ -118,3 +118,4 @@
   - Arm A is running on epyc8; B waits on its tree fork.
   [QC] tt_ctlm (77f2): endpoints 19,542 -> 10,054, 7 over-span -> 0, 3 new taps, tool PASS. Arm A is running on epyc9; B waits on its tree fork and bind.
   [KV] pv v1/v2/v6n/v7 tap reports and A/B are in progress (KV arm).
+- 2026-11-29 04:51 PST DONE [TOOL-TAPASSIGN] ot-run oth-ubuntu-442535-1795956511 on loved-redfish: rc=0 after 173 s, ended 12:51:21, log /srv/opentallas-scratch2/claude/TOOL-TAPASSIGN/kv/specs/A2_v2/preflight_route.live.log, cmd: --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100d-1126/priv
