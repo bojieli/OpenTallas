@@ -1,0 +1,1 @@
+- 2026-11-29 00:46 PST START 11-29 00:50 PST: G7 status.json + typed error ids (ot_deathclass reads first), G8 hold/waiver db (kit_wave_edit migration, expiry alerts in sweep), G13 sign-off checklist in signoff.py. Worktree epyc9 TOOL-STATUS/wt.
