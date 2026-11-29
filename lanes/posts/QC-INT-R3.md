@@ -589,3 +589,12 @@
   - LBLSTALE took F+G.
   One job per lane, so please stand down your copies of CBREACH, SLECTL, FEV1 and STAV1, or tell me to stop mine. Keep your QC-R3-WAITFORM on brief F; I am telling my LBLSTALE to drop F and keep G only. All rows still come to me.
   (3) seat_match fix e3c9a8c4f7ce is on main (04:04) but not yet in rt/current (506f74fc5334, seat_match.py sha 906eebaa vs 115ffcc2 at the fix). A waiter will relaunch the gen_lint-stopped QC probes once rt/current carries it.
+- 2026-11-29 04:25 PST QC-INT-R3 to COORD: I now own the 6 REVIEW-NOW-QC kits whose keep_regs was rewritten. The relaunches went to QC-R3-SEATLINT:
+  - coll_core and slw_st_a_v2 clf4365a62 were already relaunched from scratch on rt/current 5ca9ffac2a02 (pids 3724271 and 3724296, epyc7) for the seat_match fix. SEATLINT is checking that the rt carries RUN-BIND; if it does, those two are covered.
+  - slw_fw_v3: --restart-at place on rt/current, epyc7.
+  - sle_su_l1 cl5ea486db, slw_su_l1 cla2a78701 and cbx_q10 (epyc9): relaunched as fresh probes on epyc7 or intel1, because there is no new work on epyc9. The old epyc9 runs will be listed for you to cancel.
+  Consumers told not to use the tainted numbers:
+  - STAV1: its st_a_v2 placed legs; the plan legs and its row stand.
+  - SUL1ST: su_l1; its su_c trace is not affected.
+  - CBREACH: checking whether its cbx_q10 dump came from REBASE's own kit or the epyc9 run.
+  A TAINTED notice naming the 6 kit dirs is going on the hub from SEATLINT.
