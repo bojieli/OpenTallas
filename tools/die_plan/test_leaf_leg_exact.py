@@ -8,18 +8,22 @@
 6. generic hard cores (no u_xr): a synthetic leaf type, the dedicated errors / CLI exit codes, and c085 leaf t12 / kv_leaf t3 (lanes, ft slots, ring -> st0).
 Runs under pytest and standalone: python3 -I test_leaf_leg_exact.py
 """
+import contextlib
+import io
 import json
 import os
 import random
 import re
 import sys
 import tempfile
+import warnings
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import leaf_leg_exact as L  # noqa: E402
 
 TOL = 6e-4                               # row fields are rounded to 3 decimals
+warnings.filterwarnings("ignore", category=RuntimeWarning, message=r".*MODEL-FALLBACK")      # the tests that check the warning record it themselves
 
 try:
     import pytest
@@ -337,12 +341,12 @@ def test_import_safe_and_cli_on_synthetic_files():
         (tmp / "rtl").mkdir()
         (tmp / "rtl" / "s81p_syn.sv").write_text(synth_rtl())
         out = tmp / "out.json"
-        rc = L.main(["check", str(tmp / "plan.json"), "--type", "syn", "--rtl", str(tmp), "--pins", str(tmp / "pins.json"), "--json", str(out), "--limit", "250", "--strict"])
+        rc = L.main(["check", str(tmp / "plan.json"), "--type", "syn", "--rtl", str(tmp), "--pins", str(tmp / "pins.json"), "--json", str(out), "--limit", "250", "--strict", "--no-relay-half"])      # --strict needs budgets unless the equal split is asked for
         assert rc == 1                                                                             # bits over 250 um -> strict exit 1
         res = json.loads(out.read_text())
         assert set(res["rows"]) == {"bus:leafdn_o0", "bus:leafup_i0", "bus:leafdn_o1"} and res["limit_um"] == 250.0
         assert res["rows"]["bus:leafdn_o0"]["map_source"] == "rtl" and res["summary"]["fallback_rows"] == []
-        assert L.main(["check", str(tmp / "plan.json"), "--type", "syn", "--rtl", str(tmp / "rtl" / "s81p_syn.sv"), "--pins", str(tmp / "pins.json"), "--limit", "9999", "--strict"]) == 0
+        assert L.main(["check", str(tmp / "plan.json"), "--type", "syn", "--rtl", str(tmp / "rtl" / "s81p_syn.sv"), "--pins", str(tmp / "pins.json"), "--limit", "9999", "--strict", "--no-relay-half"]) == 0
 
 
 # ------------------------------------------------------------------------------------------------ validation on live c085
@@ -697,8 +701,9 @@ def test_relay_half_weights_hand_values_synthetic():
                      ({"budgets": HALF_BUDGETS, "plan_type": "dsdv_slice_c1x_C__t3", "relay_credit": False}, 241.0)):
         assert abs(L.legs(t, bm, pins, **kw)["rows"]["bus:leafdn_o0"]["by_port"]["rb_d"]["leg_um"] - want) < TOL, kw
     res = L.legs(t, bm, pins, budgets=HALF_BUDGETS, plan_type="dsdv_slice_c1x_C__t3")
-    assert res["relay_model"].startswith("half weights src") and L.legs(t, bm, pins)["relay_model"] == "equal split 1/(relay+1)"
-    assert "relayed pin legs: rb_d" in L.format_report(res)
+    rm = res["relay_model"]
+    assert rm["half"] is True and rm["source"] == "budgets.relay_mid_half_types[dsdv_slice_c1x_C]" and rm["in_model"] == "plan" and rm["fallback"] is False
+    assert rm["text"].startswith("half weights src") and "relayed pin legs: rb_d" in L.format_report(res)
 
 
 def test_relay_half_fast_path_equals_row_and_cli_reads_plan_budgets():
@@ -722,7 +727,7 @@ def test_relay_half_fast_path_equals_row_and_cli_reads_plan_budgets():
         assert L.main(base + ["--json", str(tmp / "a.json")]) == 0
         assert L.main(base + ["--json", str(tmp / "b.json"), "--no-relay-half"]) == 0
         a, b = json.loads((tmp / "a.json").read_text()), json.loads((tmp / "b.json").read_text())
-        assert a["relay_model"].startswith("half weights") and b["relay_model"] == "equal split 1/(relay+1)"
+        assert a["relay_model"]["half"] is True and b["relay_model"]["source"] == "equal-split(relay_half=False)" and b["relay_model"]["half"] is False
         assert abs(a["rows"]["bus:leafdn_o0"]["by_port"]["rb_d"]["leg_um"] - 241.0 / 1.1) < TOL and abs(b["rows"]["bus:leafdn_o0"]["by_port"]["rb_d"]["leg_um"] - 120.5) < TOL
 
 
@@ -795,6 +800,118 @@ def test_c085_relay_half_shift_vs_equal_split_is_explained():
     for conn in ("bus:leafdn_o1", "bus:leafdn_o2"):
         assert abs(hf[conn]["worst_um"] - hf[conn]["by_port"]["rb_d"]["leg_um"]) < TOL and abs(hf[conn]["by_port"]["rb_d"]["divisor"] - 1.1) < 1e-3
         assert abs(eq[conn]["by_port"]["rb_d"]["divisor"] - 2.0) < 1e-3                                       # the equal split had halved the same leg
+
+
+# ------------------------------------------------------------------------------------------------ MODEL-FALLBACK: missing budgets are never silent
+def _legs_recording(*a, **k):
+    with warnings.catch_warnings(record=True) as w:
+        warnings.simplefilter("always")
+        return L.legs(*a, **k), [str(x.message) for x in w if issubclass(x.category, RuntimeWarning)]
+
+
+def test_missing_budgets_is_a_loud_model_fallback():
+    t, pins, bm = synth_type(), synth_pins(), synth_bit_map()
+    res, wl = _legs_recording(t, bm, pins)                                                     # no budgets: the equal split, but loud
+    rows, rm = res["rows"], res["relay_model"]
+    assert rm["source"] == "equal-split(fallback)" and rm["half"] is False and rm["fallback"] is True and rm["in_model"] == "plan"
+    assert res["model"]["fallback"] is True and res["model"]["fallback_rows"] == ["bus:leafdn_o0", "bus:leafup_i0"] and res["model"]["budgets"] == "none"
+    assert len(wl) == 1 and wl[0].find("MODEL-FALLBACK") >= 0 and "bus:leafdn_o0" in wl[0]                      # RuntimeWarning for the generator adapter
+    for conn in ("bus:leafdn_o0", "bus:leafup_i0"):                                                              # every row with relayed pins
+        assert rows[conn]["warnings"][0].startswith("MODEL-FALLBACK") and rows[conn]["model_fallback"] is True
+    assert rows["bus:leafdn_o1"]["model_fallback"] is False and not any("MODEL-FALLBACK" in w for w in rows["bus:leafdn_o1"]["warnings"])   # no relay: unaffected
+    assert abs(rows["bus:leafdn_o0"]["by_port"]["rb_d"]["leg_um"] - 120.5) < TOL                                # the equal-split numbers
+    assert "MODEL-FALLBACK" in L.format_report(res)
+    # budgets without any relay_mid_half key are a fallback too; budgets that name no entry for the type are the kit's own equal hops
+    res2, wl2 = _legs_recording(t, bm, pins, budgets={"core_pin_relay": True}, plan_type="x")
+    assert res2["relay_model"]["fallback"] is True and len(wl2) == 1
+    res3, wl3 = _legs_recording(t, bm, pins, budgets=HALF_BUDGETS, plan_type="dsdv_slice_iq_C__t9")
+    assert res3["relay_model"]["fallback"] is False and res3["relay_model"]["half"] is False and not wl3
+    assert res3["relay_model"]["source"].startswith("equal-split(budgets have no relay_mid_half entry for dsdv_slice_iq_C__t9")
+    assert abs(res3["rows"]["bus:leafdn_o0"]["by_port"]["rb_d"]["leg_um"] - 120.5) < TOL
+    # asking for the equal split / the direct leg on purpose is silent and recorded
+    for kw, src in (({"relay_half": False}, "equal-split(relay_half=False)"), ({"relay_credit": False}, "direct(no relay credit)")):
+        r, w = _legs_recording(t, bm, pins, **kw)
+        assert r["relay_model"]["source"] == src and r["relay_model"]["fallback"] is False and not w and not r["model"]["fallback"]
+    # with budgets: the source is recorded, nothing falls back
+    r, w = _legs_recording(t, bm, pins, budgets=HALF_BUDGETS, plan_type="dsdv_slice_c1x_C__t3")
+    assert r["relay_model"]["source"] == "budgets.relay_mid_half_types[dsdv_slice_c1x_C]" and r["model"]["fallback"] is False and r["model"]["budgets"] == "given" and not w
+    assert not any(x["model_fallback"] for x in r["rows"].values())
+    # a lane set without relayed pins needs no budgets at all
+    r, w = _legs_recording(t, bm, pins, lanes=["leafdn_o1"], require_budgets=True)
+    assert r["model"]["fallback"] is False and not w
+
+
+def test_require_budgets_raises_instead_of_falling_back():
+    t, pins, bm = synth_type(), synth_pins(), synth_bit_map()
+    for call in (lambda: L.legs(t, bm, pins, require_budgets=True), lambda: L.LegModel(t, bm, pins, require_budgets=True),
+                 lambda: L.configure(bm, pins, require_budgets=True) or L.worst_leg_um(t, "bus:leafdn_o0")):
+        try:
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                call()
+            raise AssertionError("expected LeafLegError")
+        except L.LeafLegError as e:
+            assert "MODEL-FALLBACK" in e.reason and e.exit_code == 2 and e.type_name == "s81p_syn"
+        finally:
+            L.configure()
+    ok = L.legs(t, bm, pins, require_budgets=True, budgets=HALF_BUDGETS, plan_type="dsdv_slice_c1x_C__t3")                      # with budgets: fine
+    assert ok["model"]["fallback"] is False
+
+
+def test_cli_scoped_file_without_budgets_says_so_and_strict_requires_budgets():
+    t = synth_type()
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        (tmp / "scoped.json").write_text(json.dumps({"types": {"dsdv_slice_c1x_C__t3": t}}))
+        (tmp / "full.json").write_text(json.dumps({"partition_types": {"dsdv_slice_c1x_C__t3": t}}))
+        (tmp / "fullb.json").write_text(json.dumps({"partition_types": {"dsdv_slice_c1x_C__t3": t}, "budgets": HALF_BUDGETS}))
+        (tmp / "bud.json").write_text(json.dumps(HALF_BUDGETS))
+        (tmp / "pins.json").write_text(json.dumps({"module": "xrsyn", "pins": synth_pins_raw()}))
+        (tmp / "rtl").mkdir()
+        (tmp / "rtl" / "s81p_syn.sv").write_text(synth_rtl())
+        for plan in ("scoped.json", "full.json"):
+            info = {}
+            L.load_plan_type(str(tmp / plan), "dsdv_slice_c1x_C__t3", info)
+            assert info["budgets_note"].startswith("NONE:") and "no top-level budgets" in info["budgets_note"] and ("scoped file" in info["budgets_note"]) == (plan == "scoped.json")
+        info = {}
+        L.load_plan_type(str(tmp / "fullb.json"), "dsdv_slice_c1x_C__t3", info)
+        assert info["budgets_note"].startswith("plan file")
+
+        def run(plan, *extra):
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
+                rc = L.main(["check", str(tmp / plan), "--type", "dsdv_slice_c1x_C__t3", "--rtl", str(tmp), "--pins", str(tmp / "pins.json"), "--json", str(tmp / "o.json")] + list(extra))
+            return rc, err.getvalue()
+        rc, err = run("scoped.json")                                                                        # scoped file, no budgets: loud, still computed
+        out = json.loads((tmp / "o.json").read_text())
+        assert rc == 0 and "NOTE NONE: scoped file" in err and "MODEL-FALLBACK" in err
+        assert out["relay_model"]["source"] == "equal-split(fallback)" and out["model"]["fallback"] is True and out["model"]["budgets"].startswith("NONE:")
+        assert all("MODEL-FALLBACK" in out["rows"][c]["warnings"][0] for c in out["model"]["fallback_rows"])
+        rc, err = run("scoped.json", "--require-budgets")
+        assert rc == 2 and "MODEL-FALLBACK" in err
+        rc, err = run("scoped.json", "--strict", "--limit", "9999")                                           # --strict implies --require-budgets
+        assert rc == 2 and "require_budgets" in err
+        rc, err = run("scoped.json", "--budgets", str(tmp / "bud.json"), "--strict", "--limit", "9999")        # budgets by file: fine
+        out = json.loads((tmp / "o.json").read_text())
+        assert rc == 0 and "MODEL-FALLBACK" not in err and out["relay_model"]["half"] is True and out["model"]["budgets"] == "--budgets %s" % (tmp / "bud.json")
+        rc, err = run("fullb.json", "--strict", "--limit", "9999")                                            # the plan's own budgets
+        out = json.loads((tmp / "o.json").read_text())
+        assert rc == 0 and out["relay_model"]["source"] == "budgets.relay_mid_half_types[dsdv_slice_c1x_C]" and out["model"]["budgets"].startswith("plan file")
+        rc, err = run("scoped.json", "--no-relay-half")                                                       # equal split on purpose: no NOTE, no fallback
+        assert rc == 0 and "MODEL-FALLBACK" not in err and "NOTE" not in err
+
+
+def test_c085_t3_over_405_counts_with_and_without_budgets():
+    t, pins, bm = _c085()
+    bud = json.load(open(os.path.join(LEG_DATA, "c085_budgets_relay.json"))) if os.path.exists(os.path.join(LEG_DATA, "c085_budgets_relay.json")) else skip("no c085 budgets")
+    lanes = [b for b in bm["lanes"]]
+    full, wl = _legs_recording(t, bm, pins, lanes=lanes, type_name=C085_TYPE, budgets=bud)
+    assert full["relay_model"]["source"] == "budgets.relay_mid_half_types[dsdv_slice_c1x_C]" and not wl
+    assert full["summary"]["n_over_total"] == 1099                                                               # 10 lane rows, half-face relay model
+    assert [round(full["rows"]["bus:leafdn_o%d" % i]["worst_um"], 1) for i in range(5)] == [355.9, 404.3, 681.2, 490.0, 383.4]
+    eq, wl = _legs_recording(t, bm, pins, lanes=lanes, type_name=C085_TYPE)                                      # no budgets: loud equal split
+    assert eq["summary"]["n_over_total"] == 1066 and eq["model"]["fallback"] is True and len(wl) == 1
+    assert [round(eq["rows"]["bus:leafdn_o%d" % i]["worst_um"], 1) for i in range(5)] == [355.9, 263.9, 586.5, 490.0, 383.4]
 
 
 if __name__ == "__main__":

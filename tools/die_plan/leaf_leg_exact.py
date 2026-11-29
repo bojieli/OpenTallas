@@ -40,6 +40,13 @@ MODEL
     --budgets FILE for a scoped file).  Without budgets (or relay_half=False / --no-relay-half) W = 1: the equal split L / (r + 1) that
     reproduces the independent reviewer's older bit-true c085 numbers.  `pin_direct_um` is the direct leg; row["by_port"] lists, per core port,
     the worst direct leg, the leg after the relay split, its relay depth and divisor.
+  * MODEL-FALLBACK: relay_half=True (default) with budgets missing, or without relay_mid_half_types / relay_mid_half, while a lane has relay registers
+    on its pins is NOT a silent equal split: every affected row carries a "MODEL-FALLBACK" warning (and row["model_fallback"]), legs() returns
+    result["model"] {relay_model, in_model, fallback, fallback_rows, budgets}, a RuntimeWarning is issued (generator adapter users) and the CLI
+    prints it on stderr; require_budgets=True / --require-budgets (implied by --strict) raises LeafLegError instead.  relay_half=False is the
+    explicit equal split; budgets that name no relay_mid_half entry for the type are the kit's own equal hops (not a fallback).
+    Every output records the model used: result["relay_model"] = {half, source ("budgets.relay_mid_half_types[<type>]" | "equal-split(fallback)" |
+    "equal-split(relay_half=False)" | "direct(no relay credit)" | ...), in_model, credit, fallback, weights, text}.
   * FEED-THROUGH SLOTS (include_ft=True / --ft): per bit in-face pin -> st0 (regs_um[0], or the bit's own bit_sites_um) -> ... -> out-face pin,
     and the landing RING -> st0 hop of every slot with a landing band as the band's NEAREST / FARTHEST point to st0 (the ring flop site is chosen
     by landing_placement at place time, it is not in the plan: only these bounds exist; `ring_to_st0_far_um` is the conservative leg).
@@ -65,8 +72,9 @@ API (stdlib only, import-safe; coordinates are the TYPE frame of the plan: y up,
         "pad": {"W", "D"} | None, "ist_stages": n}; an entry has a 4th element (plan core inst) only when it is not the default core
   bit_map_for_type(type_dict, rtl_dir_or_file, pins, prefixes=("leafdn", "leafup")) -> bit map of the type's lanes (+ per-core bit owners)
   legs(type_dict, bit_map, pins, limit=405.0, lanes=None, relay_credit=True, in_model="plan", xr_origin=None, xr_orient=None, overrides=None,
-       detail=False, endpoint_cores=None, soft_endpoint=None, include_ft=False, core_poses=None, budgets=None, relay_half=True, plan_type=None)
-       -> {"type", "limit_um", "relay_model", "in_model", "xr", "rows": {conn: row}, "summary", "skipped"}; pins = XrPins (the u_xr table) or
+       detail=False, endpoint_cores=None, soft_endpoint=None, include_ft=False, core_poses=None, budgets=None, relay_half=True, plan_type=None,
+       require_budgets=False, budgets_note=None)
+       -> {"type", "limit_um", "relay_model" (dict), "model", "in_model", "xr", "rows": {conn: row}, "summary", "skipped"}; pins = XrPins (the u_xr table) or
         {core inst: XrPins}; in_model = "plan" (the plan's stations) | "bound" (what the kit seats: IN lanes with a bound lane pad = D point
         registers, the pessimistic check); budgets = the plan's top-level budgets (relay seat weights)
         row = {worst_um, worst_bit, worst_hop, worst_by_kind{pin,inner,face}, hops[{name, worst_um, worst_bit}], n_over, over[{bit, leg_um, hop}],
@@ -84,7 +92,8 @@ API (stdlib only, import-safe; coordinates are the TYPE frame of the plan: y up,
   configure(bit_map, pins, **model_kw)          defaults for worst_leg_um
 
 CLI   python3 -I leaf_leg_exact.py check PLAN --type T [--rtl DIR] [--pins FILE | --pins-root DIR] [--json OUT] [--limit 405]
-          [--lanes leafdn,leafup] [--ft] [--no-relay-credit] [--in-model plan|bound] [--soft-endpoint plan|none] [--detail] [--strict]
+          [--lanes leafdn,leafup] [--ft] [--no-relay-credit] [--no-relay-half] [--budgets FILE] [--require-budgets] [--in-model plan|bound]
+          [--soft-endpoint plan|none] [--detail] [--strict]
       PLAN = plan json (partition_types), scope json (types) or {type: dict}; DIR = bind output dir (rtl/<module>.sv) or the .sv file.
       exit codes: 0 ok | 1 --strict and bits over the limit | 2 failure (message on stderr) | 3 nothing to check ("no leaf lanes here").
 
@@ -100,6 +109,7 @@ import json
 import os
 import re
 import sys
+import warnings
 from collections import defaultdict
 
 LIMIT_UM = 405.0
@@ -112,6 +122,9 @@ CHAIN_PREFIXES = ("u_bin_", "u_bout_", "u_lpad_", "u_ist_", "u_cland_")      # l
 FALLBACK_PORTS = {"leafdn": ("g_d", "rb_d", "sw_d", "c_d"), "leafup": ("e_c", "e_d", "lo_d", "p_d")}
 SPLIT_PORTS = ("sw_d", "lo_d", "e_d", "p_d")
 LEGACY_CORE = "@xr"           # core key of a read_bit_map call without plan cores (xr_modules / xr_inst form)
+MODEL_FALLBACK_MSG = ("MODEL-FALLBACK: no plan budgets (budgets.relay_mid_half_types / relay_mid_half) were given, so relayed pin legs use the EQUAL split "
+                      "L/(relay+1) instead of the kit's relay_mid HALF weights (dsdv_slice_c1x_C: xr source 0.1, xr sink 0.5): the numbers are OPTIMISTIC for "
+                      "relayed pins.  Pass budgets= (the plan's top-level budgets), --budgets FILE, or relay_half=False to ask for the equal split on purpose.")
 CONTROL_PORTS = ("rst_n", "rst", "arst_n", "clk")      # served by the reset / clock trees, never by a lane's station chain: not an endpoint
 
 
@@ -802,7 +815,8 @@ class LegModel:
     """per-type model: bit map + pins + bus geometry precomputed once; .row() = per-bit result, .worst_leg_um() = exact worst"""
 
     def __init__(self, type_dict, bit_map, xr_pins, limit=LIMIT_UM, lanes=None, relay_credit=True, in_model="plan", endpoint_cores=None,
-                 soft_endpoint=None, include_ft=False, type_name=None, budgets=None, relay_half=True, plan_type=None):
+                 soft_endpoint=None, include_ft=False, type_name=None, budgets=None, relay_half=True, plan_type=None, require_budgets=False,
+                 budgets_note=None):
         t = self.t = type_dict
         self.tn = type_name or t.get("module")
         self.plan_type = plan_type or type_name or re.sub(r"^s81p_", "", t.get("module") or "")
@@ -827,12 +841,29 @@ class LegModel:
         self.soft_mode = soft_endpoint
         self.limit, self.relay_credit, self.in_model = float(limit), bool(relay_credit), in_model
         # relay seat weights (relay_mid.tcl HALF): with plan budgets the core-adjacent hop of a relay chain is f x a full hop, f from
-        # relay_mid_half_types (xr source 0.1, sink 0.5); the full hop of r relays is L / (r + f).  Without budgets / relay_half=False: f = 1.
-        self.half = half_config(budgets, self.plan_type) if (budgets and relay_half and relay_credit) else {"src": [], "sink": [], "from": None, "spec": {}}
+        # relay_mid_half_types (xr source 0.1, sink 0.5); the full hop of r relays is L / (r + f).  f = 1 = the equal split 1/(r + 1).
+        # Missing budgets are NEVER a silent equal split: MODEL-FALLBACK warning in every row with relayed pins (and a RuntimeWarning),
+        # or LeafLegError with require_budgets=True.
+        has_cfg = bool(budgets) and ("relay_mid_half_types" in budgets or "relay_mid_half" in budgets)
+        empty = {"src": [], "sink": [], "from": None, "spec": {}}
+        self._fallback_cond = False
+        if not relay_credit:
+            self.half, source, text = empty, "direct(no relay credit)", "direct (no relay credit)"
+        elif not relay_half:
+            self.half, source, text = empty, "equal-split(relay_half=False)", "equal split 1/(relay+1) (relay_half=False)"
+        elif not has_cfg:
+            self.half, source, text = empty, "equal-split(fallback)", "equal split 1/(relay+1) -- MODEL-FALLBACK (no plan budgets)"
+            self._fallback_cond = True
+        else:
+            self.half = half_config(budgets, self.plan_type)
+            if self.half["from"]:
+                source = self.half["from"]
+                text = "half weights src %s sink %s (%s)" % (self.half["spec"].get("src"), self.half["spec"].get("sink"), source)
+            else:
+                source = "equal-split(budgets have no relay_mid_half entry for %s)" % self.plan_type
+                text = "equal split 1/(relay+1) (the plan's budgets name no relay_mid_half for %s: the kit seats equal hops)" % self.plan_type
+        self._model_source, self.relay_model_text = source, text
         self._rtl_name = {pc: rtl for rtl, pc in ((bit_map or {}).get("cores") or {}).items()}
-        self.relay_model = ("direct (no relay credit)" if not relay_credit else
-                            ("half weights src %s sink %s (%s)" % (self.half["spec"].get("src"), self.half["spec"].get("sink"), self.half["from"]) if self.half["from"]
-                             else "equal split 1/(relay+1)"))
         self.hard = [h["inst"] for h in t.get("hard_cores", []) if h.get("inst")]
         self.lanes, self.skipped, self.ft = {}, {}, {}
         buses = {b["name"]: b for b in t.get("buses", [])}
@@ -877,6 +908,19 @@ class LegModel:
                     self.skipped["ft:" + s["name"]] = "the plan carries no regs_um / bit_sites_um for this slot (the kit sites its %s stations): nothing to judge" % s.get("stations")
                 else:
                     self.ft[s["name"]] = s
+        for ln in self.lanes.values():
+            ln["relayed"] = any(p[3] > 0 for pl in ln["bitpins"] for p in pl)
+        self.fallback_rows = ["bus:" + b for b, ln in self.lanes.items() if ln["relayed"]] if self._fallback_cond else []
+        self.fallback = bool(self.fallback_rows)
+        if self.fallback and require_budgets:
+            raise LeafLegError(self.tn, None, "require_budgets: " + MODEL_FALLBACK_MSG + "  (rows with relayed pins: %s)" % ", ".join(self.fallback_rows))
+        if self.fallback:
+            warnings.warn("%s: %s  Rows: %s" % (self.tn, MODEL_FALLBACK_MSG, ", ".join(self.fallback_rows)), RuntimeWarning, stacklevel=3)
+        self.relay_model = {"half": bool(self.half["from"]), "source": self._model_source, "in_model": self.in_model, "credit": bool(relay_credit),
+                            "fallback": self.fallback, "weights": dict(self.half["spec"]), "text": self.relay_model_text}
+        self.model = {"relay_model": self.relay_model, "in_model": self.in_model, "relay_credit": bool(relay_credit), "fallback": self.fallback,
+                      "fallback_rows": list(self.fallback_rows), "budgets": budgets_note or ("given" if budgets else "none"),
+                      "soft_endpoint": self.soft_mode, "endpoint_cores": sorted(self.endpoint)}
         if not self.lanes and not self.ft:
             if not want and not self.skipped:
                 raise NoLeafLanes(self.tn, None, "no bus named %s* and no ft slot selected" % "*/".join(LANE_PREFIXES))
@@ -1164,9 +1208,12 @@ class LegModel:
             "worst_by_kind": {k: {"um": round(v[0], 3), "bit": v[1]} for k, v in r["by_kind"].items()},
             "hops": [{"name": nm, "worst_um": round(w[0], 3), "worst_bit": w[1]} for nm, w in zip(r["names"], hw)],
             "limit_um": self.limit, "n_over": len(r["over"]), "over": r["over"], "warnings": list(geo["warnings"]),
-            "relay_credit": self.relay_credit, "relay_model": self.relay_model, "pin_direct_um": round(r["direct"], 3),
+            "relay_credit": self.relay_credit, "relay_model": self.relay_model_text, "model_fallback": bool(self.fallback and ln["relayed"]),
+            "pin_direct_um": round(r["direct"], 3),
             "by_port": {k: {"direct_um": round(v["direct_um"], 3), "leg_um": round(v["leg_um"], 3), "bit": v["bit"], "relay": v["relay"],
                             "divisor": round(v["divisor"], 4)} for k, v in sorted(r["by_port"].items())}}
+        if self.fallback and ln["relayed"]:
+            res["warnings"].insert(0, MODEL_FALLBACK_MSG)
         if ln["pad"] and ln["dir"] == "in":
             res["lane_pad"] = ln["pad"]
             if (in_model or self.in_model) == "plan" and ln["pad"]["D"] < geo["n"]:
@@ -1326,11 +1373,11 @@ class LegModel:
 
 def legs(type_dict, bit_map, xr_pins, limit=LIMIT_UM, lanes=None, relay_credit=True, in_model="plan", xr_origin=None, xr_orient=None,
          overrides=None, detail=False, type_name=None, endpoint_cores=None, soft_endpoint=None, include_ft=False, core_poses=None,
-         budgets=None, relay_half=True, plan_type=None):
+         budgets=None, relay_half=True, plan_type=None, require_budgets=False, budgets_note=None):
     """every selected lane row (and ft slot) of the type, per bit; overrides = {conn: {"regs_um": ..., "from_um": ..., "to_um": ...}} candidate rows"""
     m = LegModel(type_dict, bit_map, xr_pins, limit=limit, lanes=lanes, relay_credit=relay_credit, in_model=in_model,
                  endpoint_cores=endpoint_cores, soft_endpoint=soft_endpoint, include_ft=include_ft, type_name=type_name,
-                 budgets=budgets, relay_half=relay_half, plan_type=plan_type)
+                 budgets=budgets, relay_half=relay_half, plan_type=plan_type, require_budgets=require_budgets, budgets_note=budgets_note)
     poses = m._poses(xr_origin, xr_orient, False, core_poses)
     rows = {}
     for conn in ["bus:" + b for b in m.lanes] + ["ft:" + n for n in m.ft]:
@@ -1338,7 +1385,7 @@ def legs(type_dict, bit_map, xr_pins, limit=LIMIT_UM, lanes=None, relay_credit=T
         rows[conn] = m.row(conn, xr_origin=xr_origin, xr_orient=xr_orient, detail=detail, core_poses=core_poses, **ov)
     worst = max(rows.values(), key=lambda r: r["worst_um"], default=None)
     xr = poses.get(m.dcore) if m.dcore else None
-    return {"type": type_name or type_dict.get("module"), "limit_um": float(limit), "relay_model": m.relay_model, "in_model": m.in_model,
+    return {"type": type_name or type_dict.get("module"), "limit_um": float(limit), "relay_model": m.relay_model, "model": m.model, "in_model": m.in_model,
             "xr": {"origin_um": list(xr[0]), "orient": xr[1]} if xr else None, "rows": rows, "skipped": dict(m.skipped),
             "summary": {"rows": len(rows), "n_over_total": sum(r["n_over"] for r in rows.values()),
                         "worst_um": worst["worst_um"] if worst else 0.0, "worst_row": worst["conn"] if worst else None,
@@ -1377,13 +1424,19 @@ def worst_leg_um(type_dict, conn_name, regs_um=None, xr_origin=None, xr_orient=N
 
 
 # ------------------------------------------------------------------------------------------------ CLI
-def load_plan_type(plan_path, type_name):
-    """(type dict, plan top-level budgets or {}) of a plan json (partition_types), a scope json (types) or {type: dict}"""
+def load_plan_type(plan_path, type_name, info=None):
+    """(type dict, plan top-level budgets or {}) of a plan json (partition_types), a scope json (types) or {type: dict}; info (dict) receives
+    info["budgets_note"]: where the budgets came from, or that the file is a scoped file WITHOUT them (relay_mid_half weights unavailable)"""
     try:
         d = json.load(open(plan_path))
     except (OSError, ValueError) as e:
         raise LeafLegError(type_name, None, "cannot read plan %s: %s" % (plan_path, e))
     bud = d.get("budgets") if isinstance(d.get("budgets"), dict) else {}
+    if info is not None:
+        scoped = "partition_types" not in d
+        info["budgets_note"] = ("plan file %s" % plan_path) if bud else (
+            "NONE: %s %s has no top-level budgets: relay_mid_half seat weights are unavailable -- pass --budgets FILE" %
+            ("scoped file" if scoped else "plan file", plan_path))
     for key in ("partition_types", "types"):
         if isinstance(d.get(key), dict) and type_name in d[key]:
             return d[key][type_name], bud
@@ -1441,8 +1494,11 @@ def resolve_pins(type_dict, plan_path, pins=None, pins_root=None):
 
 def format_report(res):
     xr = res["xr"]
-    lines = ["type %s  %slimit %.0f um  in_model %s  relay model: %s" % (res["type"], ("xr %s %s  " % (xr["origin_um"], xr["orient"])) if xr else "", res["limit_um"],
-                                                                      res.get("in_model", "plan"), res.get("relay_model", "?"))]
+    rm = res.get("relay_model") or {}
+    lines = ["type %s  %slimit %.0f um  in_model %s  relay model: %s [source %s]" % (res["type"], ("xr %s %s  " % (xr["origin_um"], xr["orient"])) if xr else "", res["limit_um"],
+                                                                                   res.get("in_model", "plan"), rm.get("text", "?"), rm.get("source", "?"))]
+    if (res.get("model") or {}).get("fallback"):
+        lines.append("!! " + MODEL_FALLBACK_MSG + "  Rows: " + ", ".join(res["model"]["fallback_rows"]))
     for conn, r in res["rows"].items():
         k = r["worst_by_kind"]
         extra = ("  ring->st0 %.0f..%.0f" % (r["ring_to_st0_near_um"], r["ring_to_st0_far_um"])) if r.get("ring_to_st0_far_um") is not None else ""
@@ -1480,18 +1536,24 @@ def main(argv):
     c.add_argument("--no-relay-credit", action="store_true", help="direct pin <-> station legs (default: a relay on the pin leg splits it)")
     c.add_argument("--in-model", choices=("plan", "bound"), default="plan")
     c.add_argument("--budgets", help="json with the plan's budgets (relay_mid_half_types) when PLAN is a scoped file without them")
+    c.add_argument("--require-budgets", action="store_true", help="fail (exit 2) instead of falling back to the equal split when the plan budgets are missing "
+                   "and a lane has relay registers (--strict implies it)")
     c.add_argument("--no-relay-half", action="store_true", help="split a relayed pin leg equally 1/(relay+1) instead of the plan's relay_mid_half weights")
     c.add_argument("--soft-endpoint", choices=("plan", "none"), default=None, help="default: plan for types without u_xr, none otherwise")
     c.add_argument("--detail", action="store_true", help="per-bit legs in the json")
     c.add_argument("--strict", action="store_true", help="exit 1 when any bit is over the limit")
     a = ap.parse_args(argv)
     try:
-        t, budgets = load_plan_type(a.plan, a.type)
+        info = {}
+        t, budgets = load_plan_type(a.plan, a.type, info)
         if a.budgets:
             try:
                 budgets = json.load(open(a.budgets))
             except (OSError, ValueError) as e:
                 raise LeafLegError(a.type, None, "cannot read --budgets %s: %s" % (a.budgets, e))
+            info["budgets_note"] = "--budgets %s" % a.budgets
+        if not budgets and not a.no_relay_half and not a.no_relay_credit:
+            sys.stderr.write("leaf_leg_exact: NOTE %s\n" % info.get("budgets_note"))
         prefixes = tuple(x for x in a.lanes.split(",") if x)
         dc = default_core_of(t)
         pins = resolve_core_pins(t, a.plan, a.pins, a.pins_root, only=None if dc is None else {dc})
@@ -1501,8 +1563,13 @@ def main(argv):
         lanes = list(leaf_buses(t, prefixes))
         if not bm["lanes"] and not a.ft:
             raise LeafLegError(a.type, None, "no lane resolved: pass --rtl DIR (bound RTL) -- fallback maps exist for dsdv u_xr types only")
-        res = legs(t, bm, pins, limit=a.limit, lanes=lanes, relay_credit=not a.no_relay_credit, in_model=a.in_model, detail=a.detail,
-                   type_name=a.type, soft_endpoint=a.soft_endpoint, include_ft=a.ft, budgets=budgets, relay_half=not a.no_relay_half)
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", RuntimeWarning)          # the CLI reports MODEL-FALLBACK itself (stderr below)
+            res = legs(t, bm, pins, limit=a.limit, lanes=lanes, relay_credit=not a.no_relay_credit, in_model=a.in_model, detail=a.detail,
+                       type_name=a.type, soft_endpoint=a.soft_endpoint, include_ft=a.ft, budgets=budgets, relay_half=not a.no_relay_half,
+                       require_budgets=a.require_budgets or a.strict, budgets_note=info.get("budgets_note"))
+        if res["model"]["fallback"]:
+            sys.stderr.write("leaf_leg_exact: %s Rows: %s\n" % (MODEL_FALLBACK_MSG, ", ".join(res["model"]["fallback_rows"])))
     except LeafLegError as e:
         sys.stderr.write("leaf_leg_exact: %s%s\n" % ("NO-LEAF-LANES " if isinstance(e, NoLeafLanes) else "ERROR ", e))
         return e.exit_code
