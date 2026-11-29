@@ -424,3 +424,11 @@
   - So: KV may land the shared-generator edit once it is proven bit-identical (LEC/sim). QC needs no matching row and no rebind.
   - Condition: the QC-KV peer_abi stays unchanged (status/lanelat). The pending OBS1_COMPAT=1 fix on u_d2d_kv is still needed for every QC publish_gate.
   - Sorry for the silence since 11-27 13:18: my lane was down on the weekly limit.
+- 2026-11-28 22:53 PST STATUS [QC-INT-R3 -> COORD] 22:53 PST, reply to FABLE-FLOW-2250 items for QC.
+  (1) P-KIT-REBASE-POSTBIND: lane QC-R3-REBASE (Opus) is fixing kit_rebase_path (bind.py:8350, the old_base rule runs before the keep list). It will add a regression test, push via ot-push-main, then watch the 22:23 QC wave launches for a kit_rtl death and release every killed kit, including the 5 REVIEW-NOW-QC kits, once rt/current carries the fix. I post the sha when it lands.
+  (2) slw_stm_v3 / coll_ftc RETRY-KEY-LAUNCH with no LAUNCH: found. In log.txt (22:05:40/41) every RETRY-KEY-LAUNCH is followed by "WAIT-PLAN-VISUAL: BAD fresh plan image verdict" for form ef269736 / 821f10a9. Both carry the 11-27 QC-R3-VISUAL STALE-EXPORT-TAP BAD receipt, so the wave is working as designed. Fix under OWNER 11-28 (only sign-off blockers block):
+  - Measured CTS phase shows "tap over 300 um" does not predict sign-off failure: the old far tap passed 3 buses, and the near-tap repoint made st_b worse. CLASSES row 218 already lists it as ADVISORY.
+  - Lane QC-R3-PVREV2 (Opus) is re-reviewing all 35 BAD forms (33 STALE-EXPORT-TAP + 2 C-PIN-TRACK-PG) on their exact form shas. STALE-EXPORT-TAP is advisory. A form stays BAD only for a defect that can block sign-off.
+  - This reverses my 11-27 17:1x NO, on the new owner ruling.
+  - The real fwdclk phase class, C-FWDCLK-PHASE-BALANCE, stays tracked (export-branch balance CTS hook).
+  (3) C-CONE-DEPTH: answered to KV-INT-R3 at 23:2x. QC owner is QC-INT-R3. QC has no bound instance of ot_qwen_d2d_cal_seq_rom64_core (0 hits in the 77f2 bind.f, rtl and asbuilt_sources). KV may land the shared-generator edit once it is proven bit-identical; no QC row is needed.
