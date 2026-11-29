@@ -575,7 +575,8 @@ def gate(a):
     # 4 PRE-DIFF beside ELAB -> R8 -> BIND -> LAT
     def pre():
         cmd = [sys.executable, "-I", "-B", "tools/die_plan/plan_gate_pre.py", "check", "--tree", str(L), "--plan", prel,
-               "--base", a.base, "--asbuilt", a.asbuilt, "--skip", "R8STALE", "--skip", "ADVISORY", "--json", str(out / "pre.json")]
+               "--base", a.base, "--asbuilt", a.asbuilt, "--skip", "R8STALE", "--skip", "ADVISORY", "--skip", "GENDRY",
+               "--json", str(out / "pre.json")]
         if LB:
             cmd += ["--base-tree", str(LB)]
         rc, s = run_logged(cmd, str(L), dict(base_env), str(out / "logs/pre.log"))
@@ -676,6 +677,19 @@ def gate(a):
         R["bind"] = dict(rc=cr["bind"], **br, dir=str(out / "bind"), log=str(out / "logs/bind.log"))
         if cr["bind"] or not br["report"] or br["errors"]:
             done("NOT", f"strict bind rc {cr['bind']} errors {br['errors']} {br['classes']}")
+    if "bind" in cr and not cr["bind"] and cr["bind_report"].get("report") and not cr["bind_report"].get("errors"):
+        # GENDRY-AT-GATE: dry-generate every changed type, kit-RTL ones included, from THIS gate's finished bind
+        gcmd = gendry_pre_cmd(L, prel, a.base, a.asbuilt, out / "bind", out / "pre_gendry.json", LB)
+        grc, sec["pre_gendry"] = run_logged(gcmd, str(L), dict(base_env), str(out / "logs/pre_gendry.log"))
+        try:
+            gj = json.loads((out / "pre_gendry.json").read_text())
+        except (OSError, ValueError):
+            gj = {}
+        R["pre_gendry"] = dict(rc=grc, new=gj.get("findings"), json=str(out / "pre_gendry.json"), log=str(out / "logs/pre_gendry.log"))
+        if grc:
+            done("NOT", f"GENDRY (bound): {len(gj.get('findings') or [])} new finding(s)" if gj else f"GENDRY PRE rc {grc}")
+    elif "bind" in cr:
+        R["pre_gendry"] = dict(rc=None, why="not run: the strict bind did not finish clean")
     if "lat" in cr:
         try:
             lj = json.loads((out / "latency.json").read_text())
@@ -771,6 +785,20 @@ def whole_cow_lease(a, env=None):
 
 def under_ot_run():
     return bool(os.environ.get("OT_HEAVY_PRIO") or os.environ.get("OT_HEAVY_THREADS") or os.environ.get("OT_ROW_GATE_LOCAL"))
+
+
+def gendry_pre_cmd(L, prel, base, asbuilt, bind_dir, out_json, base_tree=None):
+    """GENDRY-AT-GATE (QC-INT-R3 11-27, P-FALSE-GREEN): the GENDRY-only PRE of a row gate, run after its strict bind so kit-RTL
+    types are generated from that bind (--elab-dir) instead of skipped; PRE-DIFF against the base like the main PRE."""
+    import plan_gate_pre as G
+    cmd = [sys.executable, "-I", "-B", "tools/die_plan/plan_gate_pre.py", "check", "--tree", str(L), "--plan", prel,
+           "--base", base, "--asbuilt", asbuilt, "--elab-dir", str(bind_dir), "--json", str(out_json)]
+    for c in G.CLASSES:
+        if c != "GENDRY":
+            cmd += ["--skip", c]
+    if base_tree:
+        cmd += ["--base-tree", str(base_tree)]
+    return cmd
 
 
 def main(argv=None):
