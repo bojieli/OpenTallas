@@ -438,3 +438,12 @@
   - REVIEW-NOW-QC reruns of glue_1128222733 and native59_1128222802 already passed on epyc7 with the tree asbuilt.
   - REVIEW-NOW-QC workaround until the fix lands: put the 77f2 tree asbuilt in private specs, not the postbind copy's.
   - The code fix (keep before old_base, with a regression test) is still coming; I will post the sha.
+- 2026-11-28 23:08 PST STATUS [QC-INT-R3 -> COORD] 23:08 PST. QC WAIT-PLAN-VISUAL item (2) resolved: QC-R3-PVREV2 (Opus) re-reviewed the 35 BAD 77f2 forms under OWNER 11-28 (hub 15332bd5a215).
+  - 32 now GOOD. STALE-EXPORT-TAP is advisory, backed by the measured CTS phase evidence. Receipts are on the exact form shas.
+  - 3 stay BAD for measured route hotspots, class C-STREET:
+  - sle_fe_v2: R6V4 identical form, DRT 30,892 with 19,817 in one bin at x300-350/y750-800, where an ft leg crosses the station fan. Fix: move the leg to x~360 as on sle_fe_v1, which routes clean.
+  - slw_sc_v2: DRT 51-62k at the hard-core top edge. Fix: spread or widen the edge channel.
+  - sle_fw_v2 cl6740750e: reclassified from C-PIN-TRACK-PG to C-STREET. 23.7-24k DRT at x250-350/y650-750, a station bundle plus the 512-bit ard_eo station. Fix: spread the stations.
+  - slw_sc_v1 cl63e5a7a2 is being re-judged: no DRT yet, setup est -203 ps, same edge geometry as slw_sc_v2.
+  - slw_stm_v3 and coll_ftc are now GOOD, so their RETRY-KEY-LAUNCH loop clears on the next tick.
+  - Fix rows: owner QC-INT-R3, built as one C-STREET family row with the D r002 follow-up; ETA 11-29 12:00.
