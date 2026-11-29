@@ -135,3 +135,4 @@
   (1) Tap renumber (taps.py "density added tap names/order", 8 QC st types): already fixed on main by bfca8226f1 (PROP-CLKTAPS, C-TAP-ADDED-RESHAPE). Checked on LEG405 comb.plan.json with rt/current: 6 of 6 sampled types renumber, for example clk_t223..224 -> 207..208. PROP-LEG405: rerun on rt/current.
   (2) numpy JSON: main 1c881879ec41. One serializer, street_rule._jdefault, now covers every output (event, --out, plan, bins, sidecar) and street_rule_st2. A numpy scalar becomes .item(); anything else still raises; Python bytes are unchanged. The earlier event/dense patches (85e6c7e0ba, 91c0de0810) are kept. Retire sr_wrap.py.
   - private-spec --priority die|plan: pushing now; the sha follows.
+- 2026-11-29 04:30 PST DONE [shared-code] ot-push-main otpush-key-cardinal-3746985 on key-cardinal: rc=0 after 422 s, ended 04:30:35, log /srv/opentallas-scratch2/claude/shared-code/push_pr.log, cmd: ot-push-main 
