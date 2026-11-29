@@ -26,6 +26,11 @@ LEDGER = "lanes/PLAN-VISUAL-REVIEW.tsv"
 HEADER = "time\tdie\ttype\tform_sha256\tverdict\timage\timage_sha256\treviewer\tfinding\n"
 DIES = frozenset(("s81", "s81_head", "qwen_compute", "qwen_kvsys"))
 SHA = re.compile(r"[0-9a-f]{64}\Z")
+# SHARED-CODE 11-28 (COORD 23:20, REVIEW-NOW-QC sle_fw_v2__cl69f5e854): one GOOD plan image stopped matching because the same sidecar was named
+# through the tree's post-bind copy (<src>_postbind_<stamp>/...) in one spec and through <src>/ in the next; an rt snapshot path would do the same
+# on every rt/current move.  Neither changes what the render draws, so both are normalised out of the form key.
+POSTBIND_RE = r"_postbind_[0-9]+/"
+RT_PATH_RE = re.compile(r"/srv/opentallas-scratch[0-9]*/claude/rt/(?:current|[0-9a-f]{12})/")
 HOST = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9_.-]*\Z")
 PNG = b"\x89PNG\r\n\x1a\n"
 
@@ -92,51 +97,66 @@ def request(spec, plan_sha="", producer=None, overlay_sha=None, floorplan_sha256
     if overlay_sha and spec.get("type_overlay_sha") and overlay_sha != spec["type_overlay_sha"]:
         raise ValueError("type overlay bytes differ from spec")
     source = str(spec.get("src") or "").rstrip("/")
+    postbind = re.compile(re.escape(source) + POSTBIND_RE) if source else None
 
-    def normalize(value):
+    def normalize(value, stable=True):
         if isinstance(value, dict):
-            return {key: normalize(item) for key, item in value.items()}
+            return {key: normalize(item, stable) for key, item in value.items()}
         if isinstance(value, list):
-            return [normalize(item) for item in value]
-        if isinstance(value, str) and source:
-            return value.replace(source + "/", "<src>/")
+            return [normalize(item, stable) for item in value]
+        if isinstance(value, str):
+            if stable and postbind is not None:
+                value = postbind.sub("<src>/", value)
+            if stable:
+                value = RT_PATH_RE.sub("<rt>/", value)
+            if source:
+                value = value.replace(source + "/", "<src>/")
         return value
 
     env = {key: value for key, value in (spec.get("gen_env") or {}).items()
            if key not in ("OT_FLOW_TAG", "OT_PLACE_MAX_FANOUT", "OT_GRT_TRANSITION_MODE")}
-    recipe = normalize({
+    raw_recipe = {
         "env": env, "gen_args": spec.get("gen_args") or [],
         "cland_pinslot": spec.get("cland_pinslot"), "piece_of": spec.get("piece_of"),
         "region_guide_geom": spec.get("region_guide_geom"), "leafslew_form": spec.get("leafslew_form"),
         "relay_bay_re": spec.get("relay_bay_re"), "canonical_topology_prepare": spec.get("canonical_topology_prepare"),
-    })
+    }
+    recipe = normalize(raw_recipe)
+    legacy_recipe = normalize(raw_recipe, stable=False)
     if spec.get("reviewed_station_prepare"):
         station = spec["reviewed_station_prepare"]
         if not SHA.fullmatch(station.get("sha256", "")):
             raise ValueError("invalid named station preparation digest")
-        recipe["reviewed_station_prepare_sha256"] = station["sha256"]
-        recipe["reviewed_station_tools"] = spec["tools_sha"]
-        if spec.get("reviewed_station_stop"):
-            recipe["reviewed_station_stop"] = spec["reviewed_station_stop"]
+        for r_ in (recipe, legacy_recipe):
+            r_["reviewed_station_prepare_sha256"] = station["sha256"]
+            r_["reviewed_station_tools"] = spec["tools_sha"]
+            if spec.get("reviewed_station_stop"):
+                r_["reviewed_station_stop"] = spec["reviewed_station_stop"]
     if floorplan_sha256:
         if (spec.get("reviewed_station_stop") != "floorplan" or not spec.get("reviewed_station_prepare")
                 or not SHA.fullmatch(floorplan_sha256)):
             raise ValueError("expected an exact reviewed station floorplan checkpoint")
         recipe["place_after_floorplan_sha256"] = floorplan_sha256
-    form = {"plan_sha256": plan_sha, "overlay_sha256": overlay_sha, "recipe": recipe,
-            "source": source_manifest or spec.get("src_sha") or ""}
-    fingerprint = hashlib.sha256(json.dumps(form, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+        legacy_recipe["place_after_floorplan_sha256"] = floorplan_sha256
+
+    def _fp(rec):
+        form = {"plan_sha256": plan_sha, "overlay_sha256": overlay_sha, "recipe": rec,
+                "source": source_manifest or spec.get("src_sha") or ""}
+        return hashlib.sha256(json.dumps(form, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    fingerprint = _fp(recipe)
+    legacy = _fp(legacy_recipe)
     return {"die": spec["die"], "item": spec["item"], "plan": plan, "plan_sha256": plan_sha,
             "overlay": overlay, "overlay_sha256": overlay_sha, "gen_host": spec.get("gen_host"),
-            "source_manifest_sha256": source_manifest, "form_sha256": fingerprint}
+            "source_manifest_sha256": source_manifest, "form_sha256": fingerprint,
+            **({"legacy_form_sha256": legacy} if legacy != fingerprint else {})}
 
 
 def verdict(text, candidate):
     """The last exact form receipt wins, including a later BAD review."""
-    match = (candidate["die"], candidate["item"], candidate["form_sha256"])
-    for line in reversed((text or "").splitlines()):
+    forms = {candidate["form_sha256"], candidate.get("legacy_form_sha256") or candidate["form_sha256"]}   # SHARED-CODE 11-28: receipts made before the
+    for line in reversed((text or "").splitlines()):                                                     # stable key keep matching their exact spec
         fields = line.split("\t")
-        if (len(fields) == 9 and tuple(fields[1:4]) == match
+        if (len(fields) == 9 and tuple(fields[1:3]) == (candidate["die"], candidate["item"]) and fields[3] in forms
                 and fields[4] in ("GOOD", "BAD") and fields[5]
                 and SHA.fullmatch(fields[6]) and fields[7] and fields[8]):
             return fields[4]
