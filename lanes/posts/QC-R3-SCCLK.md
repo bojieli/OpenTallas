@@ -69,3 +69,4 @@
   effect on 77f2: only slw_sc_v3 collector_local_sources (11 sources re-keyed to in-reach plan nodes, max 311.5 um, +0 cycles). The row is a no-op where nothing drifts; byte-identical no-op is tested.
   --row-meta drops: none intended. Expected advisory WARNs: ADV-COLSYNC and ADV-RST-SIDECAR (they compare against the raw sidecar).
   proof on 77f2: intel1 /srv/opentallas-scratch2/claude/QC-R3-SCCLK/gate1 ROW-READY ae0501a9c632, plan eb0a9e59fac5, PRE 0 new, strict bind 0, COLLECTOR-PLANKEY 11, LAT 0 fail; Opus GOOD/GOOD.
+- 2026-11-29 03:59 PST DONE [QC-R3-SCCLK] ot-run oth-ubuntu-1215844-1795953388 on tolerant-swine: rc=0 after 176 s, ended 03:59:21, log /srv/opentallas-scratch2/claude/hub-coord/autopilot/private_specs/QC-R3-SCCLK/qwen_compute_slw_sc_v1__cl63e5a7a2_1129035426/gen.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_112
