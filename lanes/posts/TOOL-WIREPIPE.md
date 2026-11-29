@@ -34,3 +34,4 @@
 - 2026-11-29 02:05 PST DONE [TOOL-WIREPIPE] ot-run oth-ubuntu-82215-1795946155 on renewed-glider: rc=0 after 579 s, ended 10:05:31 env=wave+0, log none, cmd: --mem 96 --threads 8 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/TOOL-WIREPIPE -- bash tool/run_regdup.sh /srv/opentallas-scratch2/c
 - 2026-11-29 02:10 PST DONE [TOOL-WIREPIPE] ot-run oth-ubuntu-514790-1795947021 on renewed-glider: rc=0 after 251 s, ended 10:10:28, log none, cmd: --mem 32 --threads 2 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/TOOL-WIREPIPE/regdup/t12_xsw2c -- docker run --rm --name rdv-xsw2c-
 - 2026-11-29 02:12 PST DONE [TOOL-WIREPIPE] ot-push-main otpush-civil-redfish-3618628 on civil-redfish: rc=0 after 32 s, ended 10:12:10, log none, cmd: ot-push-main --test-timeout 5400
+- 2026-11-29 02:13 PST DONE [TOOL-WIREPIPE] ot-push-main otpush-civil-redfish-3673091 on civil-redfish: rc=0 after 21 s, ended 10:13:48, log none, cmd: ot-push-main --test-timeout 5400
