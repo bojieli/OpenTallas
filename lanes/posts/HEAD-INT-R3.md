@@ -407,3 +407,9 @@
   - State: W13t b53c0f83a758 (V3Ce + SEAMNSTRIP + ctl_n v5) is pre-gated 10/10. The die env patch is staged (reset relay knobs + OT_HOLD_AFTER_TT=1).
   - Plan after 09:00:20: apply, then probe, then the move to rt/current, then the W13t gate, then apply around 10:35.
   - Open: east LEP placements are ISSUES (EAST-R5 probes about 06:00); the MANIFEST is due about 08:30 (TILE-R4).
+- 2026-11-29 03:48 PST HEAD-INT-R3 ETA change, HEAD die clock: the MANIFEST slips from 08:30 to 11:00 PST.
+  - HEAD-TILE-R4: clk_tile4 is superseded. Tiles 5, 6 and 7 each failed on a distinct tool defect (stale snakes, chain-less legs, trunk-pin parity), and each defect is now fixed in the tool.
+  - clk_tile8 is in flight on intel1. The tile kit is due about 04:30, then Fable review-1, then route/SPEF.
+  - Tool fixes on main: hold c8df40ad7e9, max-wire env knob 275236f7d2, per-leg diag 0b79d51838.
+  - The hd_tile pilot on W13s (s81_head_hd_tile_1129025957, epyc7, goal grt) is launched.
+  W13t (b53c0f83a758) does not depend on the MANIFEST and keeps its ETA: gate 09:10-10:05, apply about 10:35.
