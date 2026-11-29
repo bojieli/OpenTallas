@@ -21787,6 +21787,8 @@ def kpg_rules_pass(AP, cfg, st):
     for (die, item), r in latest.items():
         T = KPG.tables(die, reader=AP.read_coord)
         types[(die, item)] = (KPG.outcome(r), [f["rule"] for f in KPG.flags(die, item, T)])
+    if not types:
+        return          # FLEET-OPS-R5 11-29 (COORD 1.22): a wave with no records (test / private state) measured nothing; it wrote the header-only table over the hourly one (03:51, 04:18, 05:03)
     keep = {}
     for row in KPG.parse_tsv(AP.read_coord(KPG.RULES_REL) or ""):
         keep[row.get("rule", "")] = row.get("status", "").upper()

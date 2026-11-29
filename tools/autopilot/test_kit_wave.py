@@ -1337,3 +1337,25 @@ def test_gen_bound_reset_identity_has_a_plan_class_after_infrastructure():
     assert cls == "PLAN" and diagnostic in reason
     assert KW.classify("kit_rtl", diagnostic)[0] == "UNCLASSIFIED"
     assert KW.classify("gen", diagnostic + "\not-run: NOT RUN on epyc8: ot-heavy exit 75\n")[0] == "INFRA"
+
+
+def test_kpg_rules_pass_never_overwrites_the_rule_table_without_records_fleet_ops_r5(tmp_path, monkeypatch):
+    """COORD 1.22: LAUNCH-GATE-RULES.tsv was rewritten header-only by a pass whose state had no wave records; records -> rows"""
+    coord = tmp_path / "coord"
+    (coord / "lanes").mkdir(parents=True)
+    (coord / "bin").mkdir()
+    (coord / "bin" / "coord-commit.sh").write_text("#!/bin/sh\nexit 0\n")
+    (coord / "bin" / "coord-commit.sh").chmod(0o755)
+    f = coord / "lanes" / "LAUNCH-GATE-RULES.tsv"
+    f.write_text("# kept\nrule\tstatus\nSMELL:CTS\tADVISORY\n")
+    monkeypatch.setattr(Path, "home", classmethod(lambda cls: tmp_path))
+
+    class AP:
+        @staticmethod
+        def read_coord(rel):
+            return ""
+    KW.kpg_rules_pass(AP, {}, {"items": {}})
+    assert f.read_text().startswith("# kept")
+    KW.kpg_rules_pass(AP, {}, {"items": {"a": {"die": "qwen_kvsys", "item": "t1", "updated": 1, "q_status": "FAIL"}}})
+    txt = f.read_text()
+    assert txt.startswith("# LAUNCH-GATE-RULES.tsv") and "FP:NOT-CLEAN\tADVISORY\t1\t1\t0\t0\t" in txt
