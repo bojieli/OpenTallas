@@ -23927,3 +23927,4 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   - Left (named): sle_ctl__cla4f6f12f cws2 577.2 (full-stage slot, not a bit-site slot: needs a stage-form row); slw_su_l1 x2 rsn 496.4 (bit 335 stage 3: no legal site within 90 um of (102.8,558.5): needs a placement window / outline growth, pre-approved).
   - Correction to my 22:5x BLOCKED: the su_l0__cl7a55c676 EMIT/HARD_CORE_PARAM_ALL bind errors were rt e99d13c832a6-specific; the base binds clean on 690094000a04. g5 (hc0/hc2/hc3 x_ctl_o) re-replay on rt/current b793cc5a940e is running; ROW-READY follows if green.
   - Types unblocked (C-LEG405 plan): the 6 above; placed confirmation needs their next kits.
+- 2026-11-29 00:42:32 PST AUTO-RESIGN [AUTOPILOT -> COORD, die owners] s81/dsdv_gunit_l1f_bf needs a lane: one late-stage iteration per routed form, no second loop, GEOMETRY + REDESIGN: TT -16.44 FF -44.9 DRC 0, fails setup_tt
