@@ -269,14 +269,14 @@ def journal_ops(ap_dir, ops, src=""):
     with open(Path(ap_dir) / "journal_ops.jsonl", "a") as f:
         f.write(json.dumps(ops) + "\\n")
     return "id1"
-def drive_launch(AP, cfg, st, die, r, hub, delay_s=0.0, infra=False):
+def drive_launch(AP, cfg, st, die, r, hub, delay_s=0.0, infra=False, item_edits=None):
     before = {k: json.loads(json.dumps(v)) for k, v in st.items() if k != "items"}
     rec = launch_safe(AP, cfg, st, die, r, hub)
     ops = book_ops(before, {k: v for k, v in st.items() if k != "items"})
     if ops:
         journal_ops(AP.AP_DIR, ops)
     if infra:
-        AP.log(f"FAKE-DRIVE infra {die}/{r['item']}")
+        AP.log(f"FAKE-DRIVE infra {die}/{r['item']} edits {sorted(item_edits or {})}")
     return rec, ops
 '''
 
@@ -833,7 +833,7 @@ def test_drive_launches_driven_die_for_real_and_journals_book_ops(fake_wave, tmp
     assert (fake_wave["ap"] / "launched_good1").exists() and "KIT-WAVE LAUNCH s81/good1" in real_log.read_text()
     ops = [json.loads(ln) for ln in (fake_wave["ap"] / "journal_ops.jsonl").read_text().splitlines()]
     assert ["set", "struct_stops", "good1", {"forced_n": 1}] in [o for line in ops for o in line]
-    assert "FAKE-DRIVE infra s81/infra_row" in real_log.read_text()            # the INFRA flag reaches drive_launch (no cap re-check there)
+    assert "FAKE-DRIVE infra s81/infra_row edits ['k1']" in real_log.read_text()   # INFRA flag + the scan's own row edits reach drive_launch
     assert res["refused"]["qwen_compute/writes"].startswith("TAINTED")          # a shadow die stays sandboxed after the real launches
     assert [w["item"] for w in res["would"] if w["die"] == "qwen_compute"] == ["good2"]
 
@@ -922,7 +922,7 @@ def test_host_inputs_cache_applies_fresh_and_probes_when_stale(tmp_path):
 def test_daemon_heartbeat_and_release_after_failed_evaluations(tmp_path, monkeypatch):
     d, src, calls = _daemon(tmp_path, {"would": [], "refused": {}})
     d.drive_enabled, d.cfg_drive = True, {"s81"}
-    d.evaluator = lambda dies, *a, **kw: {"would": [], "refused": {}}
+    d.evaluator = lambda dies, *a, **kw: {"would": [], "refused": {}, "drive_capable": True}
     d.run_eval(now=1.0, reconcile=True)
     hb = S.drive_hb_path(tmp_path, "s81")
     assert "s81" in d.drive_locks and hb.exists()
@@ -937,7 +937,7 @@ def test_daemon_heartbeat_and_release_after_failed_evaluations(tmp_path, monkeyp
     d.run_eval(now=10.0, reconcile=True)
     assert "s81" not in d.drive_locks                                            # not retaken before DRIVE_FAIL_RETRY_S
     d.drive_fail_t["s81"] = time.time() - S.DRIVE_FAIL_RETRY_S - 1
-    d.evaluator = lambda dies, *a, **kw: {"would": [], "refused": {}}
+    d.evaluator = lambda dies, *a, **kw: {"would": [], "refused": {}, "drive_capable": True}
     d.run_eval(now=11.0, reconcile=True)
     d.run_eval(now=12.0, reconcile=True)
     assert "s81" in d.drive_locks
@@ -956,13 +956,15 @@ def test_probe_books_carry_the_shadows_newer_verdicts_only(tmp_path):
 def test_compare_lists_tick_sweep_relaunches_apart(tmp_path):
     log = tmp_path / "log.txt"
     log.write_text("2026-11-29 04:44:10 PST AUTOPILOT: KIT-WAVE RESTAGE s81/t1 unit kw-a (epyc7 -> intel2)\n"
+                   "2026-11-29 04:44:11 PST AUTOPILOT: KIT-WAVE HUNG-WATCH CANCEL s81/t3@2 units ['kw-b'] relaunched as a free infra retry\n"
+                   "2026-11-29 04:45:54 PST AUTOPILOT: KIT-WAVE LAUNCH s81/t3 (type, 1 replicas) event-key e\n"
                    "2026-11-29 04:45:52 PST AUTOPILOT: KIT-WAVE LAUNCH s81/t1 (type, 1 replicas) event-key e\n"
                    "2026-11-29 04:45:53 PST AUTOPILOT: KIT-WAVE LAUNCH s81/t2 (type, 1 replicas) event-key e\n")
     sweeps = {}
     launches, _ = S.tick_launches(log, 0.0, sweeps=sweeps)
-    assert list(sweeps) == ["s81/t1"] and len(launches) == 2
+    assert sorted(sweeps) == ["s81/t1", "s81/t3"] and len(launches) == 3
     r = S.compare([], launches, 0.0, launches[-1][0] + 10, sweeps=sweeps)
-    assert [x["row"] for x in r["tick_sweep"]] == ["s81/t1"] and [x["row"] for x in r["tick_only"]] == ["s81/t2"]
+    assert sorted(x["row"] for x in r["tick_sweep"]) == ["s81/t1", "s81/t3"] and [x["row"] for x in r["tick_only"]] == ["s81/t2"]
 
 
 def test_memo_pure_calls_the_wave_function_once_per_distinct_text():
@@ -976,3 +978,56 @@ def test_memo_pure_calls_the_wave_function_once_per_distinct_text():
     S.memo_pure(K)
     S.memo_pure(K)                                                               # idempotent: never wraps twice
     assert [K._code_only(x) for x in ("a", "b", "a", "a")] == ["A", "B", "A", "A"] and calls == ["a", "b"]
+
+
+def test_daemon_counts_a_die_whose_every_driven_row_failed_and_keeps_heartbeats_only_when_capable(tmp_path, monkeypatch):
+    d, src, calls = _daemon(tmp_path, {"would": [], "refused": {}})
+    d.drive_enabled, d.cfg_drive = True, {"s81"}
+    d.evaluator = lambda dies, *a, **kw: {"would": [], "refused": {}, "drive_capable": True, "drive_n": {"s81": 2}, "drive_bad": {"s81": 2}}
+    for i in range(S.DRIVE_FAIL_RELEASE):
+        d.run_eval(now=1.0 + i, reconcile=True)
+    assert "s81" not in d.drive_locks                                            # every row failed, every time: released
+    d2, _, _ = _daemon(tmp_path / "b", {"would": [], "refused": {}})
+    (tmp_path / "b").mkdir(exist_ok=True)
+    d2.ap_dir = tmp_path / "b"
+    d2.drive_enabled, d2.cfg_drive = True, {"s81"}
+    d2.evaluator = lambda dies, *a, **kw: {"would": [], "refused": {}, "drive_capable": False}
+    d2.run_eval(now=1.0, reconcile=True)
+    hb = S.drive_hb_path(d2.ap_dir, "s81")
+    os.utime(hb, (1.0, 1.0))
+    d2.drive_heartbeats(time.time())
+    assert hb.stat().st_mtime < 1000                                             # an rt that cannot drive: the heartbeat ages
+    d2.drive_capable = True
+    d2.drive_heartbeats(time.time())
+    assert hb.stat().st_mtime > 1000                                             # healthy and capable: kept fresh between evaluations
+    d2.drive_fail["s81"] = 1
+    os.utime(hb, (1.0, 1.0))
+    d2.drive_hb_t["s81"] = 0.0
+    d2.drive_heartbeats(time.time())
+    assert hb.stat().st_mtime < 1000                                             # failing: not refreshed by the loop
+
+
+def test_forked_children_drop_their_copies_of_the_drive_lock(tmp_path, monkeypatch):
+    import fcntl
+    f = open(tmp_path / "lk", "a")
+    fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    S.DRIVE_LOCK_FDS.add(f.fileno())
+    fd = f.fileno()
+
+    def ev(*a, **k):
+        try:
+            os.fstat(fd)
+            return {"fd": "open"}
+        except OSError:
+            return {"fd": "closed"}
+    monkeypatch.setattr(S, "evaluate", ev)
+    try:
+        assert S.evaluate_forked(["s81"], "", str(tmp_path), str(tmp_path))["fd"] == "closed"     # the evaluation child
+    finally:
+        S.DRIVE_LOCK_FDS.discard(fd)
+        f.close()
+
+
+def test_local_python_probe_through_bash_is_read_like_ssh():
+    assert not S.argv_mutates(["bash", "-c", "python3 -I -c 'import os; print(1)  # rm -rf mv git commit'"])
+    assert S.argv_mutates(["bash", "-c", "rm -f x; python3 -c 1"])

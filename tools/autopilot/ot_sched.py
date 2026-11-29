@@ -708,6 +708,8 @@ def argv_mutates(argv):
     flat = " ".join(a)
     if base in ("sh", "bash") and len(a) > 2:
         flat = a[-1]
+        if re.match(r"\s*(?:exec\s+)?python3?\b", flat):
+            return False                                 # AP.rpy on the hub itself (bash -c instead of ssh): the same read-mostly probe
     elif base == "ssh":
         flat = a[-1]                                     # the remote command
         if re.match(r"\s*(?:exec\s+)?python3?\b", flat):
@@ -734,6 +736,8 @@ SANDBOX_ON = [True]
 DRIVE_ENABLED = os.environ.get("OT_SCHED_DRIVE") == "1"   # drive mode needs BOTH this and kit_wave.json sched.drive_dies
 DRIVE_FAIL_RELEASE = 3                                    # consecutive failed evaluations of a driven die -> its drive lock is released (the tick takes it)
 DRIVE_FAIL_RETRY_S = 3600.0                               # a released die is tried again after this
+DRIVE_FAIL_MARKS = ("LAUNCH-ABORT", "LAUNCH-SKIP LAUNCH-LOCK", "DRIVE-SKIP", "DRIVE-OPLOG-LOST", "state file unreadable")
+DRIVE_HB_TOUCH_S = 60.0                                   # the daemon re-touches a healthy driven die's heartbeat this often (kit_wave reads 900 s)
 
 
 def drive_hb_path(ap_dir, die):
@@ -1068,6 +1072,20 @@ def probe_books_save(st, sched_dir):
         pass
 
 
+_MISS = object()
+DRIVE_LOCK_FDS = set()                                   # fds of the drive locks the daemon holds: every forked child closes its copies (only the
+#                                                          daemon holds a die; a child never keeps a released die locked)
+
+
+def close_drive_fds():
+    for fd in list(DRIVE_LOCK_FDS):
+        try:
+            os.close(fd)
+        except OSError:
+            pass
+    DRIVE_LOCK_FDS.clear()
+
+
 PURE_MEMO = ("_code_only",)                              # pure text -> text functions the wave calls with the same input many times per pass
 
 
@@ -1207,6 +1225,8 @@ def evaluate(dies, status_raw, rt_tools, sched_dir, ap_dir=None, coord=None, hub
         logs.append(f"host inputs: {out_hi}")
     cfg["_otrun_status"], cfg["_hub"] = {h: dict(v) for h, v in status.items()}, hub
     out = {"t": t0, "dies": {}, "todo": [], "would": [], "refused": {}, "violations": violations, "infra": [], "tainted": {}}
+    out["drive_capable"] = hasattr(K, "DRIVER_DIES") and hasattr(K, "drive_launch")
+    out["driven"] = sorted(drive)
     keys = ("die", "item", "kind", "replicas", "block_sha", "parent_item", "infra")
 
     def taint(v0):
@@ -1321,8 +1341,8 @@ def evaluate(dies, status_raw, rt_tools, sched_dir, ap_dir=None, coord=None, hub
         rec, ops = None, []
         try:
             try:
-                rec, ops = K.drive_launch(AP, cfg, st, die, {k: v for k, v in r.items() if k not in ("die", "infra")}, hub,
-                                          infra=bool(r.get("infra")))
+                rec, ops = K.drive_launch(AP, cfg, st, die, {k: v for k, v in r.items() if k not in ("die", "infra", "_item_edits")}, hub,
+                                          infra=bool(r.get("infra")), item_edits=r.get("_item_edits"))
             except Exception as e:                      # noqa: BLE001  a raising launch leaves the row as it was (launch_safe's contract)
                 rec = None
                 part["refused"][rk] = f"drive error: {type(e).__name__}: {e}"[:300]
@@ -1333,6 +1353,10 @@ def evaluate(dies, status_raw, rt_tools, sched_dir, ap_dir=None, coord=None, hub
             for n, v in shadow_caches.items():
                 setattr(K, n, v)
             AP.log, AP.coord_append = (lambda m: logs.append(str(m))), (lambda rel, line: logs.append(f"[coord_append {rel}] {line}"))
+        part.setdefault("drive_n", {})[die] = part.setdefault("drive_n", {}).get(die, 0) + 1
+        if rk in part["refused"] and part["refused"][rk].startswith("drive error") or any(
+                m in ln for ln in logs[n0:] for m in DRIVE_FAIL_MARKS):
+            part.setdefault("drive_bad", {})[die] = part.setdefault("drive_bad", {}).get(die, 0) + 1
         if rec:
             part["would"].append(dict({k: r.get(k) for k in keys}, line=f"LAUNCHED unit {rec.get('unit')}", launched=True,
                                       unit=rec.get("unit"), attempt=rec.get("attempt"), ops=len(ops or [])))
@@ -1344,6 +1368,9 @@ def evaluate(dies, status_raw, rt_tools, sched_dir, ap_dir=None, coord=None, hub
         return {"would": [], "refused": {}, "tainted": {}}
 
     def absorb(part):
+        for k_ in ("drive_n", "drive_bad"):
+            for d_, n_ in (part.get(k_) or {}).items():
+                out.setdefault(k_, {})[d_] = out.setdefault(k_, {}).get(d_, 0) + n_
         out["would"] += part.get("would") or []
         out["refused"].update(part.get("refused") or {})
         out["tainted"].update(part.get("tainted") or {})
@@ -1351,11 +1378,16 @@ def evaluate(dies, status_raw, rt_tools, sched_dir, ap_dir=None, coord=None, hub
     # 1. the tick's INFRA relaunch scan (shared generator), each row launched (dry) before the next is scanned and before plan_dies
     held = {}
     part = new_part()
+    items0 = {k: dict(v) for k, v in (st.get("items") or {}).items() if isinstance(v, dict) and v.get("die") in drive} if drive else {}
     it = (K.infra_relaunch_rows(AP, cfg, st, AP.AP_DIR, held) if hasattr(K, "infra_relaunch_rows")
           else _infra_rows_compat(K, AP, cfg, st, held))
     try:
         for rec, row in it:
             r = dict(row, die=rec["die"], infra=True)
+            if rec["die"] in drive:                     # the scan's own edits of the old row (status, _avoid_host ...): drive_launch re-applies
+                k_ = next((k for k, v in st["items"].items() if v is rec), None)     # them on the fresh state, the reload would drop them
+                if k_ is not None and k_ in items0:
+                    r["_item_edits"] = {k_: (items0[k_].get("unit"), {f: v for f, v in rec.items() if items0[k_].get(f, _MISS) != v})}
             out["infra"].append({k: r.get(k) for k in keys} | {"arm": r.get("arm")})
             if dies is None or rec["die"] in dies:
                 one_row(r, part, gated=False)
@@ -1517,6 +1549,7 @@ def _fork_eval(dies, status_raw, rt_tools, sched_dir, **kw):
     if pid == 0:                                         # child
         os.close(r)
         _die_with_parent()
+        close_drive_fds()
         code = 0
         try:
             try:
@@ -1721,6 +1754,8 @@ class Daemon:
         self.drive_fail = {}                             # die -> consecutive failed evaluations while driven
         self.drive_fail_t = {}                           # die -> when it was released for failing
         self.drive_miss_t = {}                           # die -> last "lock busy" log line
+        self.drive_hb_t = {}                             # die -> last heartbeat touch
+        self.drive_capable = False                       # the last evaluation's rt has kit_wave.drive_launch
         self.cfg_drive = set()
         self.hosts = hosts if hosts is not None else Hosts()
         self.log = log
@@ -1774,7 +1809,7 @@ class Daemon:
         if self.only is not None:
             want &= self.only
         for die in sorted(set(self.drive_locks) - want):
-            self.drive_locks.pop(die).close()
+            self.release_drive(die)
             self.log(f"OT-SCHED DRIVE released {die}")
         for die in sorted(want - set(self.drive_locks)):
             try:
@@ -1791,6 +1826,7 @@ class Daemon:
                 self.log(f"OT-SCHED DRIVE lock {die} unavailable: {e}")
                 continue
             self.drive_locks[die] = f
+            DRIVE_LOCK_FDS.add(f.fileno())
             try:
                 drive_hb_path(self.ap_dir, die).touch()  # owned from now: the tick must not wait for the first evaluation
             except OSError:
@@ -1798,31 +1834,57 @@ class Daemon:
             self.log(f"OT-SCHED DRIVE took {die}: real launches for this die; the tick skips it while this daemon lives and decides it")
         return set(self.drive_locks)
 
+    def release_drive(self, die):
+        f = self.drive_locks.pop(die, None)
+        if f is not None:
+            DRIVE_LOCK_FDS.discard(f.fileno())
+            f.close()
+
+    def touch_drive_hb(self, die, now=None):
+        try:
+            p = drive_hb_path(self.ap_dir, die)
+            p.touch()
+            os.utime(p, None)
+            self.drive_hb_t[die] = time.time() if now is None else now
+        except OSError as e:
+            self.log(f"OT-SCHED DRIVE heartbeat {die} not written: {e} (the tick takes the die once the heartbeat is 900 s old)")
+
     def drive_health(self, held, res):
-        """after an evaluation: touch the heartbeat of every driven die it decided; count failures, release a die after DRIVE_FAIL_RELEASE
-        in a row (its lock goes, the tick takes the die back at once) and try it again after DRIVE_FAIL_RETRY_S"""
+        """after an evaluation: count failures per driven die it covered (an evaluation error, a die error, or every driven row of the die
+        ending in a drive failure: error / LAUNCH-ABORT / lock skip / op log lost); release a die after DRIVE_FAIL_RELEASE in a row (its lock
+        goes, the tick takes the die back at once; tried again after DRIVE_FAIL_RETRY_S).  A die that did not fail gets a fresh heartbeat,
+        and only when the rt can drive (an rt without drive_launch drives nothing: the heartbeat ages and the tick takes the die)."""
         now = time.time()
         for die, t in list(self.drive_fail_t.items()):
             if now - t >= DRIVE_FAIL_RETRY_S:
                 self.drive_fail.pop(die, None)
                 self.drive_fail_t.pop(die, None)
+        if not res.get("error"):
+            self.drive_capable = bool(res.get("drive_capable"))
         errs = res.get("errors") or {}
+        n_, bad = res.get("drive_n") or {}, res.get("drive_bad") or {}
         for die in held:
-            if res.get("error") or die in errs:
+            failed = bool(res.get("error")) or die in errs or (n_.get(die, 0) > 0 and bad.get(die, 0) >= n_.get(die, 0))
+            if failed:
                 self.drive_fail[die] = self.drive_fail.get(die, 0) + 1
                 if self.drive_fail[die] >= DRIVE_FAIL_RELEASE and die in self.drive_locks:
-                    self.drive_locks.pop(die).close()
+                    self.release_drive(die)
                     self.drive_fail_t[die] = now
                     self.log(f"OT-SCHED DRIVE released {die}: {self.drive_fail[die]} failed evaluations in a row; the tick launches it "
                              f"(retried after {DRIVE_FAIL_RETRY_S:.0f} s)")
                 continue
             self.drive_fail.pop(die, None)
-            try:
-                p = drive_hb_path(self.ap_dir, die)
-                p.touch()
-                os.utime(p, None)
-            except OSError as e:
-                self.log(f"OT-SCHED DRIVE heartbeat {die} not written: {e} (the tick takes the die once the heartbeat is 900 s old)")
+            if self.drive_capable:
+                self.touch_drive_hb(die, now)
+
+    def drive_heartbeats(self, now):
+        """the daemon loop: a held, healthy die's heartbeat stays fresh between evaluations (an idle die is not evaluated for up to
+        RECONCILE_S + EVAL_TIMEOUT_S, beyond kit_wave's 900 s)"""
+        if not self.drive_locks or not getattr(self, "drive_capable", False):
+            return
+        for die in list(self.drive_locks):
+            if self.drive_fail.get(die, 0) == 0 and now - self.drive_hb_t.get(die, 0.0) >= DRIVE_HB_TOUCH_S:
+                self.touch_drive_hb(die, now)
 
     def _rt_target(self):
         try:
@@ -1915,8 +1977,9 @@ class Daemon:
         status_raw = getattr(self.hosts, "raw", "")
         if die_set is None:
             die_set = set(self.config_dies())
-        held = self.sync_drive_locks() & set(die_set)
-        kw = {"drive": sorted(held)} if held else {}
+        held_all = self.sync_drive_locks()               # all of them: a driven die outside this evaluation is still not "foreign" to it
+        held = held_all & set(die_set)
+        kw = {"drive": sorted(held_all)} if held_all else {}
         t0 = time.time()
         res = self.evaluator(sorted(die_set), status_raw, self.rt_tools(), str(self.dir), ap_dir=str(self.ap_dir), coord=str(self.coord), **kw)
         t1 = now + (time.time() - t0)                    # decision time = the loop clock + the evaluation wall
@@ -2008,6 +2071,7 @@ class Daemon:
         pid = os.fork()
         if pid == 0:
             _die_with_parent()
+            close_drive_fds()
             try:
                 os.nice(10)
                 refresh_host_inputs(status_raw, rt_tools, str(self.dir), ap_dir=str(self.ap_dir), coord=str(self.coord))
@@ -2022,6 +2086,7 @@ class Daemon:
         now = time.time() if now is None else now
         self.collect_events(now)
         self.refresh_host_inputs_bg(now)
+        self.drive_heartbeats(time.time())
         if now - self.last_reconcile >= RECONCILE_S:
             self.last_reconcile = now
             self.add_event({"kind": "reconcile", "die": "*", "src": "timer"}, now)
@@ -2080,7 +2145,7 @@ def parse_ts(s):
     return time.mktime(time.strptime(s, "%Y-%m-%d %H:%M:%S"))
 
 
-SWEEP_RE = re.compile(r"^(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d) \S+ AUTOPILOT: KIT-WAVE (?:RESTAGE|RETRY-HOST) (\S+?)/([^\s:]+)")
+SWEEP_RE = re.compile(r"^(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d) \S+ AUTOPILOT: KIT-WAVE (?:RESTAGE|RETRY-HOST|HUNG-WATCH CANCEL) (\S+?)/([^\s:@]+)")
 
 
 def tick_launches(log_path, since, tail_bytes=80 << 20, sweeps=None):
@@ -2102,7 +2167,7 @@ def tick_launches(log_path, since, tail_bytes=80 << 20, sweeps=None):
                 t = parse_ts(m.group(1))
                 if t >= since:
                     out.append((t, f"{m.group(2)}/{m.group(3)}"))
-        elif sweeps is not None and ("KIT-WAVE RESTAGE " in ln or "KIT-WAVE RETRY-HOST " in ln):
+        elif sweeps is not None and ("KIT-WAVE RESTAGE " in ln or "KIT-WAVE RETRY-HOST " in ln or "KIT-WAVE HUNG-WATCH CANCEL " in ln):
             m = SWEEP_RE.match(ln)
             if m and parse_ts(m.group(1)) >= since - 3600:
                 sweeps.setdefault(f"{m.group(2)}/{m.group(3)}", []).append(parse_ts(m.group(1)))
