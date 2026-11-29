@@ -132,7 +132,8 @@ def test_spec_host_copy_is_the_fallback(private_plan, monkeypatch):
 
 def test_copied_bind_finds_the_same_asbuilt_in_this_tree_by_sha(tmp_path):
     """BIND-COPY-1124 (KV-PV-CAP): provenance names the as-built at the epyc11 origin path; the forked tree holds the same bytes"""
-    origin = "/srv/opentallas-scratch2/claude/kv-allfix/grow/tree"
+    origin = str(tmp_path / "absent_origin" / "tree")            # never created: a fixed /srv path exists on some hosts (epyc9)
+    assert not Path(origin).exists()
     rel = "physical/die_plan/qwen_kvsys/plan_of_record"
     src = tmp_path / "a5t3" / "tree"
     (src / rel).mkdir(parents=True)
