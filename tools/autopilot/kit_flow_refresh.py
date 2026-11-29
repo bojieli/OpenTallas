@@ -410,6 +410,58 @@ def always_pass(kit, rtr, rec, dry=False, roots=None):
     return out
 
 
+LATE_STAGES = {"cts": "cts", "grt": "grt", "route": "route", "finish": "route"}
+
+
+def _kit_resume(kit):
+    """the kit's own kit_resume.py (the wave ships it into every kit), else the copy beside this script; None when neither loads"""
+    import importlib.util
+    for p in (os.path.join(kit, "kit_resume.py"), os.path.join(os.path.dirname(os.path.abspath(__file__)), "kit_resume.py")):
+        try:
+            if os.path.isfile(p):
+                spec = importlib.util.spec_from_file_location("_kfr_kit_resume", p)
+                mod = importlib.util.module_from_spec(spec)
+                was, sys.dont_write_bytecode = sys.dont_write_bytecode, True     # never write a __pycache__ into the kit
+                try:
+                    spec.loader.exec_module(mod)
+                finally:
+                    sys.dont_write_bytecode = was
+                return mod
+        except Exception:                                # noqa: BLE001 - no guard rather than no refresh
+            continue
+    return None
+
+
+def consumed_inputs(kit, stage):
+    """P-PRIVATE-CONT-VISUAL-REGATE (COORD 11-29, REVIEW-NOW-QC: 'REVIEWED PLACE REFUSED: stock resume cannot reuse the reviewed detailed
+    placement'): a cts/grt/route refresh replaced ot_keep_regs.tcl (SYNTH_CANONICALIZE_TCL, read at synth) after place, so kit_resume saw a
+    synth input newer than the placed checkpoint and every reviewed or stock resume had to redo synth and place.  A top-level kit file that
+    kit_resume classifies as read at a step BEFORE this stage, where that step is complete in K/run, was already consumed by the checkpoint
+    the stage continues from: it is kept (record kept_consumed).  -> {file: step}"""
+    late = LATE_STAGES.get(str(stage))
+    kr = _kit_resume(kit) if late else None
+    if kr is None:
+        return {}
+    try:
+        ck = kr.checkpoint(kit)
+        files, _ = kr.input_files(kit)
+        texts = {}
+        for rel in files:
+            p = os.path.join(kit, rel)
+            if os.path.getsize(p) <= kr.TEXT_MAX and not rel.endswith((".odb", ".lef", ".lib", ".gz")):
+                with open(p, errors="replace") as fh:
+                    texts[rel] = fh.read()
+        with open(os.path.join(kit, "config.mk")) as fh:
+            config = kr.parse_config(fh.read())
+        texts.pop("config.mk", None)
+        stage_of = kr.classify(texts, files, config)
+    except Exception:                                    # noqa: BLE001 - an unreadable kit keeps the old behaviour
+        return {}
+    done = {s for s, st in (ck.get("steps") or {}).items() if st.get("complete") and st.get("passed")}
+    return {rel: st for rel, st in stage_of.items()
+            if "/" not in rel and st in kr.IDX and st in done and kr.IDX[st] < kr.IDX[late]}
+
+
 def refresh(kit, stage, rt=RT, dry=False, index=None, src=None, sha=None, die_src=None, gen_tools=None):
     """all or nothing (FLOW-PROC-A): the passes stage their writes, commit() applies all of them or none (PartialRefresh)"""
     global _TXN
@@ -425,6 +477,14 @@ def refresh(kit, stage, rt=RT, dry=False, index=None, src=None, sha=None, die_sr
         txn = list(_TXN)
     finally:
         _TXN = outer
+    cons = consumed_inputs(kit, stage)
+    if cons:
+        keep = {os.path.join(kit, n) for n in cons}
+        kept = sorted(os.path.basename(p) for p, *_ in txn if p in keep)
+        if kept:
+            txn = [t for t in txn if t[0] not in keep]
+            rec["kept_consumed"] = [f"{n} (read at {cons[n]}, already run)" for n in kept]
+            rec["replaced"] = [r for r in rec.get("replaced") or [] if not (isinstance(r, dict) and r.get("file") in kept)]
     rec["_kit"] = kit
     try:
         if not dry:

@@ -11055,6 +11055,8 @@ def private_chain(sp, res, out, goal, run, fail, completed, popen=subprocess.Pop
     runner = p["runner"]
     gate = PPV.gated(sp, g, out, res)                   # P-PRIVATE-CONT-VISUAL-REGATE: a probe_only spec at or below grt is not gated
     review = res.get("visual_request") if gate else None
+    if not gate and PPV.applies(sp) and res.get("visual_request") and PPV.verdict(out, res["visual_request"]) == "GOOD":
+        review = res["visual_request"]                   # a probe on a GOOD-reviewed placement continues on the reviewed path, never the stock one
     if gate and not review:
         return PPV.wait(out, res, goal, "no exact placement review request")
     mem, thr = int(sp.get("route_mem_gb") or sp.get("place_mem_gb") or 32), int(sp.get("route_threads") or 8)

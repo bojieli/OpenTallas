@@ -366,9 +366,12 @@ def prepare_reviewed_place(kit, runner, goal, review):
     kr = importlib.util.module_from_spec(helper)
     helper.loader.exec_module(kr)
     prev = load(kit / "resume.json")
-    plan = kr.auto_plan(str(kit), goal, prior=prev) or {}
+    why = {}
+    plan = kr.auto_plan(str(kit), goal, why_out=why, prior=prev) or {}
     if plan.get("start") not in ("cts", "grt", "route") or "place" not in plan.get("reused_steps", ()):
-        raise ValueError("stock resume cannot reuse the reviewed detailed placement")
+        raise ValueError("stock resume cannot reuse the reviewed detailed placement (" + str(why.get("why") or "no reusable place step")[:300]
+                         + "); the placement is stale for this kit: rebuild it with kit_wave.py private-spec DIE ITEM --resume-from ATTEMPT_DIR "
+                           "--restart-at place (add --probe-only for a cts/grt probe)")
     if not current_review_allows(review):
         raise ValueError("canonical exact placement approval is missing, rejected or changed")
     after = paths[0].stat()
