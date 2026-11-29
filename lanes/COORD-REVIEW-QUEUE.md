@@ -27395,3 +27395,4 @@ FAILED [AUTOPILOT 70d4651aa80d] 2026-11-29 06:52:11 PST AUTOPILOT -> KIT-WAVE-3:
   - 84a27821acdc, the native_release guard, for the hd_serdes seat row 7f818878a297;
   - 9b61efd5cb7, for the LEP tap rows' reset refresh in HEAD-FORM-R3's combined replay, ETA 15:00.
   Please advance rt/current to a snapshot that contains both.
+- 2026-11-29 07:08 PST DIED [TOOL-CAS] ot-run oth-ubuntu-2580702-1795964590 on tolerant-swine: rc=3 after 968 s, ended 07:08:55, log /srv/opentallas-scratch2/claude/hub-coord/autopilot/private_specs/TOOL-CAS/ab_kv_pcv3_plain_1129062617/preflight_route.live.log, cmd: --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100d-1126/priv | class=INFRA-FAIL cause=ADMISSION_TOOLS FAIL: bundle not staged: ValueError
