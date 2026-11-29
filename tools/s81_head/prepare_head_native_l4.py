@@ -64,6 +64,10 @@ def main():
             (out/name).write_bytes(subprocess.check_output(["git","-C",str(repo),"show","HEAD:physical/die_plan/hbm_arch_cores/face_guard_core.py"]))
         else: shutil.copy2(repo / "tools/die_plan" / name, out / name)
     shutil.copy2(repo / "physical/common_flow/ot_keep_regs.tcl", out / "ot_keep_regs.tcl")
+    # TOOL-LECGUIDE 11-29 (COORD 506f8ff): guidance LEC is the default -- the synthesis-side record emitter rides
+    # with the hook (ot_keep_regs.tcl sources it when present; it writes lec_guidance_synth.jsonl beside 6_final.v)
+    for _lsg in ("ot_lec_synth_guidance.tcl", "ot_lec_synth_guidance.py"):
+        shutil.copy2(repo / "physical/common_flow" / _lsg, out / _lsg)
     subprocess.run(["python3", "-I", str(repo / "tools/die_plan/signoff.py"),
                     "bundle", str(out), "--with", "postcts_gate.tcl"], check=True)
     shutil.copy2(repo / "tools/s81_head/head_rom_if.tcl", out / "head_rom_if.tcl")

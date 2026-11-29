@@ -234,6 +234,27 @@ def _docker(work, script, env=()):
     return subprocess.run(cmd + [lec.IMAGE, "bash", "-lc", script], capture_output=True, text=True, timeout=900)
 
 
+def test_every_kit_generator_that_copies_the_hook_ships_the_emitter():
+    # COORD 506f8ff 11-29: guidance LEC is the default for every new sign-off LEC -- a generator that copies
+    # ot_keep_regs.tcl into its kit copies the record emitter with it (gen_phys does it through KEEP_REGS_HOOK)
+    root = Path(__file__).resolve().parents[2]
+    gens = ["physical/die_plan/hbm_arch_cores/gen_core_kit_hbm.py", "physical/die_plan/s81/cores/legacy/gen_core_kit_legacy.py",
+            "physical/die_plan/qwen_compute/cores/legacy/gen_core_kit_qc.py", "tools/s81_head/prepare_head_native_l4.py"]
+    for g in gens:
+        src = (root / g).read_text()
+        assert '"ot_lec_synth_guidance.tcl", "ot_lec_synth_guidance.py"' in src, g
+    gp = (root / "tools/die_plan/gen_phys.py").read_text()
+    assert '"ot_lec_synth_guidance.tcl", "ot_lec_synth_guidance.py"' in gp
+
+
+def test_guidance_and_synth_records_are_on_by_default(tmp_path, monkeypatch):
+    monkeypatch.delenv("OT_LEC_GUIDANCE", raising=False)
+    monkeypatch.delenv("OT_LEC_SYNTH_GUIDANCE", raising=False)
+    net = tmp_path / "6_final.v"; net.write_text("module m; endmodule\n")
+    (tmp_path / lec.SYNTH_GUIDANCE_FILE).write_text("")
+    assert any(Path(x).name == lec.SYNTH_GUIDANCE_FILE for x in lec.guidance_paths(tmp_path, netlist=net))
+
+
 def _synth_kit(tmp_path, env=(), hook="/cf/ot_keep_regs.tcl", copy=()):
     """a kit synthesised the ORFS way (canonicalize hook, synth -flatten, rename -wire, dfflibmap) in the image"""
     k = tmp_path / "kit"

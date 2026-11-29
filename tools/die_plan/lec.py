@@ -9067,7 +9067,9 @@ def compile_guidance(recs):
 
 def guidance_paths(kit, explicit=None, netlist=None):
     """KIT/lec_guidance.jsonl plus --guidance files (in order), then the synthesis records beside the netlist
-    (SYNTH_GUIDANCE_FILE; OT_LEC_SYNTH_GUIDANCE=0 skips them).  OT_LEC_GUIDANCE=0: no guidance at all (old flow)."""
+    (SYNTH_GUIDANCE_FILE; OT_LEC_SYNTH_GUIDANCE=0 skips them).  OT_LEC_GUIDANCE=0: no guidance at all (old flow).
+    DEFAULT (COORD 506f8ff 11-29): guidance LEC -- producer records, synthesis records and the physical-only cell
+    filter -- is on for every sign-off LEC; the two switches above are debug opt-outs only."""
     if os.environ.get("OT_LEC_GUIDANCE", "1") == "0":
         return []
     ps = [Path(kit) / GUIDANCE_FILE] if (Path(kit) / GUIDANCE_FILE).is_file() else []
