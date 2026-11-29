@@ -27169,3 +27169,4 @@ FAILED [AUTOPILOT 70d4651aa80d] 2026-11-29 06:52:11 PST AUTOPILOT -> KIT-WAVE-3:
   H push 2 | HEAD-CLKPARITY-FABLE push conflict 05:43, HEAD-INT-R3 gate tests 05:46 | lane-side.
   I route 1 | HEAD-EAST-R5 06:52 GRT-0116 congestion | design, owner HEAD-EAST-R5.
   SHARED-LAUNCH work: B (needs a fix now), A (check the residual), the classifier rules in A and D, and E.
+- 2026-11-29 06:57 PST START 06:58 PST: apply_guard None/absent only_items real verdict

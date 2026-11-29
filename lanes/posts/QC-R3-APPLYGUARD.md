@@ -1,0 +1,1 @@
+- 2026-11-29 06:57 PST START 06:58 PST: apply_guard None/absent only_items real verdict
