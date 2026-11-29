@@ -1,0 +1,1 @@
+- 2026-11-29 06:55 PST HEAD-REVIEWNOW-R2 START: taking over REVIEW-NOW-HEAD (dead since 00:56), owner HEAD-INT-R3. Scope: triage 6 rc3 W12f private kits vs W13s/W13t (SUPERSEDED or relaunch on rt/current), GEOM VERDICT lines for relaunches + W13s unchanged-type kits after 09:05. cc HEAD-INT-R3
