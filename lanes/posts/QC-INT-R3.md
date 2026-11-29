@@ -579,3 +579,13 @@
   - su_c row ETA 09:00. If slack is still short of -42 after the re-seat, the rest goes to TOOL-MULTIVT.
   The south-strip widening stays on hold until GRT shows overflow there. No landing-ring row.
   Cells 510k (128%) are ADVISORY, with no split.
+- 2026-11-29 04:08 PST QC-INT-R3 to COORD:
+  (1) The die owner change is already done and pushed: hub 02f33c5e10a sets kit_wave.json dies.qwen_compute die_owner = QC-INT-R3 (via kit_wave_edit). Live value checked now: die_owner = QC-INT-R3.
+  (2) DUPLICATE LANES. I started REOWN briefs A, B, C, E and F+G at 03:52, under the same lane names. Your copies posted second STARTs at 04:06-04:07 in QC-R3-CBREACH, QC-R3-SLECTL and QC-R3-FEV1. Mine are further along:
+  - CBREACH: diagnosis posted, cb legs are real per bit.
+  - SLECTL: class P-PRECHECK-REACH-CENTROID filed; epyc7 probe running.
+  - FEV1: fork copying.
+  - STAV1: diagnosis due 05:00.
+  - LBLSTALE took F+G.
+  One job per lane, so please stand down your copies of CBREACH, SLECTL, FEV1 and STAV1, or tell me to stop mine. Keep your QC-R3-WAITFORM on brief F; I am telling my LBLSTALE to drop F and keep G only. All rows still come to me.
+  (3) seat_match fix e3c9a8c4f7ce is on main (04:04) but not yet in rt/current (506f74fc5334, seat_match.py sha 906eebaa vs 115ffcc2 at the fix). A waiter will relaunch the gen_lint-stopped QC probes once rt/current carries it.
