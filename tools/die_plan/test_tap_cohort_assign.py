@@ -6,6 +6,24 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import tap_cohort_assign as T  # noqa: E402
+import pytest  # noqa: E402
+
+STUBBED = ("schema", "tap_split", "reach_fix", "row_normalize")
+
+
+@pytest.fixture(autouse=True)
+def _no_stub_leak():
+    """main() puts the stub --tools dir on sys.path and imports stub schema / tap_split / reach_fix / row_normalize; a mutant that raises
+    mid-run skips the per-test cleanup.  Restore sys.path and those modules after EVERY test so the stubs never reach a later test file
+    (test_tap_derive / test_ring_recipe failed with "schema has no attribute placed_macro_boxes" when run in the same process)."""
+    path, mods = list(sys.path), {m: sys.modules.get(m) for m in STUBBED}
+    yield
+    sys.path[:] = path
+    for m, mod in mods.items():
+        if mod is None:
+            sys.modules.pop(m, None)
+        else:
+            sys.modules[m] = mod
 
 TAPS = [("clk", 0.0, 0.0), ("clk_t1", 400.0, 0.0)]
 
@@ -104,7 +122,7 @@ MUTANTS = [
     ('if a.add_taps and (res["unassigned"] or res["over_span"] or res["single_far"]) and mode != "density":', 'if a.add_taps and res["unassigned"] and mode != "density":'),
     ("        if len(keep) != len(added):", "        if False:"),
     ("tap_order(t)))", "t))"),
-    ("        if added and not a.no_freeze:", "        if False:"),
+    ("        if (added or frozen) and not a.no_freeze:", "        if False:"),
     ("            if rec0.get(\"notes\"):", "            if False:"),
     ("    if split_oversize:\n        excl = set()", "    if False:\n        excl = set()"),
     ("k not in forced_set and k not in excl and box_wh(", "k not in excl and box_wh("),
@@ -452,3 +470,180 @@ def _ffail_on(m):
     finally:
         T = keep
     return True
+
+
+# ---- P-TAP-MODEL-UNDERREAD (--as-built) and C-TAP-DENSITY-GROUPED-NOLEVER (--freeze-density), HEAD-TAPMODEL-R3 11-28 --------------
+TAPS2 = [("clk", 0.0, 0.0), ("clk_t1", 400.0, 0.0)]
+L3 = [("a", -100.0, 50.0), ("b", 50.0, -100.0), ("c", 100.0, 50.0)]          # every sink 150 um from clk: radius 150, box W+H 200 + 150 = 350
+GRP = [("u_g/q0", 390.0, 0.0), ("u_g/q1", 380.0, 10.0)]
+
+
+def check_as_built(m):
+    r = m.as_built(L3, TAPS2)
+    assert r["per_tap"]["clk"] == {"load": 3, "box_wh": 350.0, "radius": 150.0} and r["max_box_wh"] == 350.0 and r["max_radius"] == 150.0, r
+    # a group goes WHOLE to its fixed tap (OT_TAP_GROUP_FIXED) ...
+    r = m.as_built(L3 + GRP, TAPS2, "^(u_g)[/.]", {"u_g": "clk"})
+    assert r["per_tap"]["clk"]["load"] == 5 and r["per_tap"]["clk"]["box_wh"] == 640.0 and "clk_t1" not in r["per_tap"] and r["groups"] == 1, r
+    # ... else to the tap nearest its centroid; an unknown fixed port is reported and modelled unpinned
+    r = m.as_built(L3 + GRP, TAPS2, "^(u_g)[/.]", {"u_g": "clk_t9"})
+    assert r["per_tap"]["clk_t1"] == {"load": 2, "box_wh": 20.0, "radius": 30.0} and r["fixed_unknown"] == ["u_g"], r
+    # Tcl regexp is a SEARCH: an unanchored group regex captures a nested instance; ungrouped = true nearest even if far
+    r = m.as_built([("top/u_h/q0", 10.0, 0.0), ("top/u_h/q1", 390.0, 0.0)], TAPS2, "(?:^|[/.])(u_h)[/.]")
+    assert r["groups"] == 1 and list(r["per_tap"]) == ["clk"] and r["per_tap"]["clk"]["box_wh"] == 380.0, r
+    r = m.as_built([("u_k/q0", 10.0, 0.0), ("u_k/q1", 390.0, 0.0), ("u_k/q2", 395.0, 0.0)], TAPS2, "^(u_k)[/.]")     # centroid 265: clk_t1
+    assert list(r["per_tap"]) == ["clk_t1"] and r["per_tap"]["clk_t1"]["box_wh"] == 385.0, r
+    r = m.as_built([("x0", 10.0, 0.0), ("x1", 390.0, 0.0)], TAPS2)
+    assert r["per_tap"]["clk"]["load"] == 1 and r["per_tap"]["clk_t1"]["load"] == 1, r
+    return True
+
+
+def test_as_built_reads_the_box_not_the_radius():
+    assert check_as_built(T)
+
+
+STUB_SCHEMA_D = '''
+class Plan:
+    def __init__(self, raw, path):
+        self.types = raw["partition_types"]
+def tap_grid(plan, tn):
+    ck = plan.types[tn]["clock"]
+    if ck.get("tap_mode") == "explicit":
+        if ck.get("illegal_stub"):
+            raise ValueError("explicit tap clk_t1 violates outline/halo/tap spacing")
+        return [(t["name"], t["xy"][0] + ck.get("shift_stub", 0.0), t["xy"][1]) for t in ck["taps"]]
+    return [(t["name"], t["xy"][0], t["xy"][1]) for t in ck["grid_stub"]]
+def core_taps(plan, tn):
+    return []
+def tap_clear(tile, x, y, taken, strict=True):
+    return (x, y, 0)
+'''
+
+
+def _run_d(tmp_path, clock, sinks, extra, files=None):
+    import json
+    tools = tmp_path / "tools"; tools.mkdir(exist_ok=True)
+    for n, src in (("schema", STUB_SCHEMA_D), ("tap_split", STUB_SPLIT), ("reach_fix", STUB_RF), ("row_normalize", STUB_RN)):
+        (tools / f"{n}.py").write_text(src)
+    for name, text in (files or {}).items():
+        (tmp_path / name).write_text(text)
+    plan = tmp_path / "plan.json"; plan.write_text(json.dumps({"partition_types": {"t": {"clock": clock}}}))
+    tsv = tmp_path / "s.tsv"; tsv.write_text("".join(f"clk\t{i}\tDFF\t{x}\t{y}\n" for i, x, y in sinks))
+    out, rep = tmp_path / "o.json", tmp_path / "r.json"
+    for m in ("schema", "tap_split", "reach_fix", "row_normalize"):
+        sys.modules.pop(m, None)
+    try:
+        rc = T.main([str(plan), "t", str(tsv), "--tools", str(tools), "--out", str(out), "--report", str(rep), *extra])
+    finally:
+        for m in ("schema", "tap_split", "reach_fix", "row_normalize"):
+            sys.modules.pop(m, None)
+        if str(tools) in sys.path:
+            sys.path.remove(str(tools))
+    return rc, (json.loads(out.read_text())["partition_types"]["t"] if out.exists() else None), (json.loads(rep.read_text()) if rep.exists() else None)
+
+
+def _dens(**kw):
+    return dict({"tap_mode": "density", "grid_stub": [{"name": "clk", "xy": [0.00004, 0.0]}, {"name": "clk_t1", "xy": [400.0, 0.0]}],
+                 "tap_group": {"re": "^(u_a)[/.]", "fixed_taps": {}}}, **kw)
+
+
+def test_main_as_built_reports_only(tmp_path):
+    import json
+    ck = _clock(tap_group={"re": "^(u_g)[/.]", "fixed_taps": {"u_g": "clk"}})
+    rc, t, rep = _run_d(tmp_path, ck, L3 + GRP, ["--as-built"])
+    assert rc == 0 and t is None, rc                                     # report only: no plan written
+    assert rep["max_box_wh"] == 640.0 and rep["max_box_wh_calibrated"] == 640.0 + T.DRIFT_UM and rep["over_span"] == {"clk": 640.0}, rep
+    assert rep["max_radius"] == 390.0 and rep["tap_source"] == "plan"
+    pins = json.dumps([{"name": "clk", "x": 0, "y": 0}, {"name": "d[0]", "x": 5, "y": 5}, {"name": "clk_t1", "x": 100, "y": 0}])
+    d2 = tmp_path / "p"; d2.mkdir()
+    rc, t, rep = _run_d(d2, ck, L3 + GRP, ["--as-built", "--pins", str(d2 / "pins.json")], files={"pins.json": pins})
+    assert rc == 0 and rep["taps"] == 2 and rep["per_tap"]["clk"]["load"] == 4 and rep["per_tap"]["clk_t1"]["load"] == 1, rep   # pins clk_t1 at x 100: c moves there, b ties to clk
+    return True
+
+
+def test_main_freeze_density_is_the_lever(tmp_path):
+    far = S("u_far", 3, 1500.0, 0.0)
+    sinks = S("u_a", 4, 10.0, 5.0) + far
+    # without the lever a density type cannot get a tap: exit 2, nothing written
+    rc, t, rep = _run_d(tmp_path, _dens(), sinks, ["--add-taps", "3"])
+    assert rc == 2 and t is None, rc
+    d2 = tmp_path / "f"; d2.mkdir()
+    rc, t, rep = _run_d(d2, _dens(), sinks, ["--add-taps", "3", "--freeze-density"])
+    ck = t["clock"]
+    assert rc == 0 and ck["tap_mode"] == "explicit" and ck["tap_recipe"] == "density" and ck["tap_max_sinks"] == 1200, ck
+    assert [x["name"] for x in ck["taps"]] == ["clk", "clk_t1", "clk_t2"] and ck["taps"][0]["xy"] == [0.0, 0.0], ck["taps"]
+    assert ck["tap_group"]["fixed_taps"]["u_a"] == "clk" and ck["tap_group"]["fixed_taps"]["u_far"] == "clk_t2", ck["tap_group"]
+    assert t["reset"]["consumer_sites_um"] == [["clk", 0.0, 0.0]] and rep["reset_freeze"]["frozen"] is True
+    # the plan's own cap is kept
+    d3 = tmp_path / "c"; d3.mkdir()
+    rc, t, _ = _run_d(d3, _dens(tap_max_sinks=900), sinks, ["--add-taps", "3", "--freeze-density"])
+    assert rc == 0 and t["clock"]["tap_max_sinks"] == 900
+    # a freeze with nothing to add still writes the frozen form (and freezes the reset consumers)
+    d4 = tmp_path / "n"; d4.mkdir()
+    rc, t, rep = _run_d(d4, _dens(), S("u_a", 4, 10.0, 5.0), ["--freeze-density"])
+    assert rc == 0 and [x["name"] for x in t["clock"]["taps"]] == ["clk", "clk_t1"] and rep["reset_freeze"]["frozen"] is True, (rc, t)
+    return True
+
+
+def test_main_freeze_density_refusals(tmp_path):
+    sinks = S("u_a", 4, 10.0, 5.0)
+    for i, (ck, why) in enumerate(((_clock(), "explicit type"), (_dens(grid_stub=[{"name": "clk", "xy": [0, 0]}, {"name": "clk_t2", "xy": [400, 0]}]), "names"),
+                                   (_dens(shift_stub=3.0), "sites differ"), (_dens(illegal_stub=True), "illegal explicit"))):
+        d = tmp_path / f"r{i}"; d.mkdir()
+        rc, t, _ = _run_d(d, ck, sinks, ["--freeze-density"])
+        assert rc == 4 and t is None, (why, rc)
+    return True
+
+
+def _asb_main_on(m):
+    global T
+    keep, T = T, m
+    try:
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            test_main_as_built_reports_only(Path(d))
+        with tempfile.TemporaryDirectory() as d:
+            test_main_freeze_density_is_the_lever(Path(d))
+        with tempfile.TemporaryDirectory() as d:
+            test_main_freeze_density_refusals(Path(d))
+    finally:
+        T = keep
+    return True
+
+
+NEW_MUTANTS = [
+    ("per_tap = {n: dict(load=len(p), box_wh=round(box_wh(p), 1),", "per_tap = {n: dict(load=len(p), box_wh=round(max(abs(x - tapxy[n][0]) + abs(y - tapxy[n][1]) for x, y in p), 1),"),
+    ("        m = rx.search(inst) if rx else None\n        if m and m.group(1):", "        m = rx.match(inst) if rx else None\n        if m and m.group(1):"),
+    ("        if tap is not None and tap not in tapxy:", "        if False:"),
+    ("        tap = (fixed or {}).get(key)", "        tap = None"),
+    ("            tap = nearest(sum(x for x, _ in pts) / len(pts), sum(y for _, y in pts) / len(pts))", "            tap = nearest(*pts[0])"),
+    ("max_box_wh_calibrated=round(m[\"max_box_wh\"] + DRIFT_UM, 1)", "max_box_wh_calibrated=m[\"max_box_wh\"]"),
+    ("        print(json.dumps({k: v for k, v in rep.items() if k != \"per_tap\"}))\n        return 0", "        print(json.dumps({k: v for k, v in rep.items() if k != \"per_tap\"}))"),
+    ("            taps = pins_taps(a.pins)", "            pass"),
+    ("        mode = \"explicit\"                    # from here on", "        mode = mode                    # from here on"),
+    ("            ck[\"tap_recipe\"] = \"density\"", "            pass"),
+    ("            ck[\"tap_max_sinks\"] = int(ck.get(\"tap_max_sinks\") or cap)", "            pass"),
+    ("        if (added or frozen) and not a.no_freeze:", "        if added and not a.no_freeze:"),
+    ("            if got != [(t[\"name\"], t[\"xy\"][0], t[\"xy\"][1]) for t in frozen]:", "            if False:"),
+    ("    if names != expected:\n        raise Refused", "    if False:\n        raise Refused"),
+    ("        if mode != \"density\":\n            print(f\"REFUSED: --freeze-density", "        if False:\n            print(f\"REFUSED: --freeze-density"),
+    ("            except ValueError as exc:\n                print(f\"REFUSED: the frozen explicit table", "            except KeyError as exc:\n                print(f\"REFUSED: the frozen explicit table"),
+]
+
+
+def test_new_mutants_are_killed():
+    src = (HERE / "tap_cohort_assign.py").read_text()
+    base = type(sys)("base")
+    exec(compile(src, "base", "exec"), base.__dict__)
+    assert check_as_built(base) and _asb_main_on(base)
+    for old, new in NEW_MUTANTS:
+        assert src.count(old) == 1, old
+        mod = type(sys)("mut")
+        exec(compile(src.replace(old, new, 1), "mut", "exec"), mod.__dict__)
+        killed = False
+        for fn in (check_as_built, _asb_main_on):
+            try:
+                fn(mod)
+            except Exception:            # noqa: BLE001 - any failure kills the mutant
+                killed = True
+                break
+        assert killed, f"mutant survived: {old!r}"

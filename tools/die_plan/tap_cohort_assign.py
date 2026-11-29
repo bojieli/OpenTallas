@@ -25,6 +25,12 @@ pair / reset affinity, landing seam, relay cohort, reset split, hop latches) are
 Plan write (--out): fixed_taps merged (plan pins win), `re` extended only when the plan's own re has the form ^(a|b)[/.] (else refused);
 a type that had no tap_group gets follow_re "" (group mode otherwise switches the u_rrl_ follower pass on, gen_phys 4612).
 Compose with tap_reach_fix (adds taps for seats beyond the radius) when the report asks for new taps the mode cannot add.
+--as-built (P-TAP-MODEL-UNDERREAD, report only): the CURRENT form's CTS-order boxes in the OT_TAP_SPAN metric (W+H), see as_built(); calibrated
+on 7 HEAD types against their kit's CTS OT_TAP_SPAN max (as_built / CTS um): hd_host_n 748.0/748, hd_st_k5 483.0/482, hd_st_n3_transit
+438.9/439, hd_st_str 425.2/425, hd_st_n3_turn 389.2/390, hd_st_turn 482.9/485, hd_spn_wshim_tx 311.6/312 (radius models 188-568 on the same
+kits); max_box_wh + DRIFT_UM reads >= CTS on all of them.  Per tap the later CTS passes can still move sinks (hd_st_str clk_t10 312.8 vs 360).
+--freeze-density (C-TAP-DENSITY-GROUPED-NOLEVER): density types (also with clock.tap_group, which tap_derive refuses) are frozen to their
+explicit density sites with clock.tap_recipe "density", so the cohort pins and --add-taps apply to them.
 """
 import argparse
 import collections
@@ -162,6 +168,62 @@ def assign(sinks, taps, reach=250.0, span=300.0, cap=1200, min_cohort=2, pinned=
                 single_far=single_far, over_span=over, cohorts=len(coh), unpinnable=sum(1 for i, _, _ in sinks if not SAFE.fullmatch(raw_key(i))))
 
 
+DRIFT_UM = 10.0     # P-TAP-MODEL-UNDERREAD calibration (HEAD-TAPMODEL-R3 11-28): as_built vs CTS OT_TAP_SPAN on 7 types, worst type-level under-read 2.1 um
+
+
+def as_built(sinks, taps, group_re="", fixed=None):
+    """P-TAP-MODEL-UNDERREAD: the tap boxes clock_taps.tcl builds, measured the way CTS measures them (OT_TAP_SPAN = W + H of the box of
+    a tap's register sinks).  The radius models (taps.assign / tap_split.nearest `far`, tap_derive max_span) report the farthest sink-to-tap
+    distance instead, which reads ~1.4-2.3x below the box on the same assignment: that is the under-read.
+    Order (clock_taps.tcl): (1) a sink whose name matches group_re (OT_TAP_GROUP_RE = clock.tap_group.re, Tcl `regexp` = search, capture 1
+    = key) goes with its whole group to its fixed tap (OT_TAP_GROUP_FIXED) or else to the tap nearest the group centroid; (2) every other
+    sink to its true nearest tap.  The later passes (cap move, min-merge, chain / pair / reset affinity, hop latches) are not modelled; the
+    calibration margin DRIFT_UM covers them on the measured types.
+    -> dict(per_tap {tap: dict(load, box_wh, radius)}, max_box_wh, max_radius, groups, fixed_unknown)"""
+    tapxy = {n: (x, y) for n, x, y in taps}
+
+    def nearest(x, y):
+        return min(tapxy, key=lambda t: (abs(tapxy[t][0] - x) + abs(tapxy[t][1] - y), tap_order(t)))
+    rx = re.compile(group_re) if group_re else None
+    groups, asg = collections.defaultdict(list), collections.defaultdict(list)
+    for inst, x, y in sinks:
+        m = rx.search(inst) if rx else None
+        if m and m.group(1):
+            groups[m.group(1)].append((x, y))
+        else:
+            asg[nearest(x, y)].append((x, y))
+    unknown = []
+    for key, pts in sorted(groups.items()):
+        tap = (fixed or {}).get(key)
+        if tap is not None and tap not in tapxy:
+            unknown.append(key)              # clock_taps.tcl errors on it (OT_TAP_GROUP_FIXED unknown port); modelled as unpinned
+            tap = None
+        if tap is None:
+            tap = nearest(sum(x for x, _ in pts) / len(pts), sum(y for _, y in pts) / len(pts))
+        asg[tap].extend(pts)
+    per_tap = {n: dict(load=len(p), box_wh=round(box_wh(p), 1),
+                       radius=round(max(abs(x - tapxy[n][0]) + abs(y - tapxy[n][1]) for x, y in p), 1)) for n, p in asg.items() if p}
+    return dict(per_tap=per_tap, max_box_wh=max((v["box_wh"] for v in per_tap.values()), default=0.0),
+                max_radius=max((v["radius"] for v in per_tap.values()), default=0.0), groups=len(groups), fixed_unknown=unknown)
+
+
+def pins_taps(path):
+    """kit plan_pins.json -> taps [(name, x, y)] of the clock ports clk / clk_t<n> (the sites CTS used)"""
+    doc = json.loads(Path(path).read_text())
+    pins = doc.get("pins", doc) if isinstance(doc, dict) else doc
+    return sorted(((p["name"], float(p["x"]), float(p["y"])) for p in pins if isinstance(p, dict) and re.fullmatch(r"clk(?:_t\d+)?", str(p.get("name", "")))),
+                  key=lambda t: tap_order(t[0]))
+
+
+def freeze_density_taps(taps):
+    """--freeze-density: the density sites as an explicit clock.taps table (taps.explicit_tap_sites: names clk, clk_t1.. in order, 4-decimal xy)."""
+    names = [n for n, _, _ in taps]
+    expected = ["clk"] + [f"clk_t{i}" for i in range(1, len(taps))]
+    if names != expected:
+        raise Refused(f"density tap names {names[:4]}.. are not {expected[:4]}..: cannot freeze them as an explicit table")
+    return [dict(name=n, xy=[round(float(x), 4), round(float(y), 4)]) for n, x, y in taps]
+
+
 def propose_sites(sinks, unassigned, taps, reach, legalize, members=None):
     """one new tap per cluster of unassigned items (farthest-first; within 0.6*reach of a site proposed this round -> next round).
     A cohort's site is its median sink point; a single (cohort = instance name) its own point."""
@@ -269,6 +331,14 @@ def main(argv=None):
                     help="density types: try each clock.tap_radius_um (largest first) on a copy of the plan, take schema.tap_grid and run the same pass; first radius with nothing unassigned wins")
     ap.add_argument("--add-taps", type=int, default=0, metavar="ROUNDS",
                     help="explicit / grid / grid+explicit types: add a tap per cluster of unassigned items (legalized as tap_derive does) and re-assign, up to ROUNDS times")
+    ap.add_argument("--as-built", action="store_true",
+                    help="report only (P-TAP-MODEL-UNDERREAD): print the CTS-order tap boxes of the CURRENT form (clock.tap_group as the kit exports it, "
+                         "singles on their true nearest tap) in the OT_TAP_SPAN metric, plus max_box_wh + DRIFT_UM; writes nothing, exit 0")
+    ap.add_argument("--pins", help="with --as-built: take the tap sites from a kit plan_pins.json (clk / clk_t<n>) instead of the plan")
+    ap.add_argument("--freeze-density", action="store_true",
+                    help="C-TAP-DENSITY-GROUPED-NOLEVER: a density type is frozen to an explicit tap table (its current density sites, clock.tap_recipe "
+                         "\"density\" keeps the density kit recipe, tap_max_sinks written) so --add-taps and the cohort pins apply; the written plan must "
+                         "give the same tap sites before any added tap (checked) and the reset consumers are frozen first (unless --no-freeze)")
     a = ap.parse_args(argv)
     here = Path(a.tools).resolve() if a.tools else Path(__file__).resolve().parent
     sys.path.insert(0, str(here))
@@ -286,6 +356,35 @@ def main(argv=None):
     else:
         taps, _ = tap_split.type_taps(schema, plan, clock, a.type)
     sinks = read_sinks(a.sinks)
+    if a.as_built:
+        if a.pins:
+            taps = pins_taps(a.pins)
+        if not taps:
+            print("REFUSED: the type has no taps", file=sys.stderr)
+            return 4
+        tg0 = clock.get("tap_group") or {}
+        m = as_built(sinks, taps, tg0.get("re", ""), tg0.get("fixed_taps") or {})
+        rep = dict(type=a.type, mode=mode, model="as_built (clock_taps.tcl order, OT_TAP_SPAN metric W+H)", taps=len(taps), sinks=len(sinks),
+                   tap_source=a.pins or "plan", groups=m["groups"], fixed_unknown=m["fixed_unknown"], max_box_wh=m["max_box_wh"],
+                   max_box_wh_calibrated=round(m["max_box_wh"] + DRIFT_UM, 1), drift_um=DRIFT_UM, max_radius=m["max_radius"], span=a.span,
+                   over_span={n: v["box_wh"] for n, v in sorted(m["per_tap"].items(), key=lambda kv: tap_order(kv[0])) if v["box_wh"] > a.span},
+                   per_tap=m["per_tap"])
+        if a.report:
+            Path(a.report).write_text(json.dumps(rep, indent=1) + "\n")
+        print(json.dumps({k: v for k, v in rep.items() if k != "per_tap"}))
+        return 0
+    frozen = None
+    if a.freeze_density:
+        if mode != "density":
+            print(f"REFUSED: --freeze-density needs a density type (tap_mode {mode!r})", file=sys.stderr)
+            return 4
+        try:
+            frozen = freeze_density_taps(taps)
+        except Refused as exc:
+            print(f"REFUSED: {exc}", file=sys.stderr)
+            return 4
+        taps = [(t["name"], t["xy"][0], t["xy"][1]) for t in frozen]
+        mode = "explicit"                    # from here on the type is modelled (and written) as its frozen explicit form
     if not taps:
         print("REFUSED: the type has no taps", file=sys.stderr)
         return 4
@@ -384,7 +483,7 @@ def main(argv=None):
                 print(f"REFUSED: {exc}", file=sys.stderr)
                 return 4
         freeze = None
-        if added and not a.no_freeze:
+        if (added or frozen) and not a.no_freeze:
             import copy
             import reach_fix as RF
             import row_normalize as RN
@@ -401,12 +500,29 @@ def main(argv=None):
                 if a.report:
                     rp = json.loads(Path(a.report).read_text()); rp["reset_freeze"] = freeze; Path(a.report).write_text(json.dumps(rp, indent=1) + "\n")
                 return 5
-        elif added:
+        elif added or frozen:
             print("NO-FREEZE: taps are appended without recording reset.consumer_sites_um; the reset tree may move (landing / DERIVEDNAME findings)", file=sys.stderr)
             freeze = dict(frozen=False, opted_out=True)
         ck = raw["partition_types"][a.type]["clock"]
         if radius is not None:
             ck["tap_radius_um"] = radius
+        if frozen:
+            ck["tap_mode"] = "explicit"
+            ck["taps"] = list(frozen)
+            ck["tap_recipe"] = "density"            # gen_phys._density: OT_TAP_REASSIGN_UM, post-GRT balance, density budget rows, density cap default
+            ck["tap_max_sinks"] = int(ck.get("tap_max_sinks") or cap)   # explicit+recipe readers (precheck / adv_tap_load / plan_gen_rules) default to 3000 without it
+            ck.pop("added_taps", None)
+            # the frozen table must give the SAME sites the density solver gave (before any added tap): checked on the written form
+            chk = json.loads(json.dumps(raw))
+            chk["partition_types"][a.type]["clock"]["taps"] = list(frozen)
+            try:
+                got = [(n, round(float(x), 4), round(float(y), 4)) for n, x, y in schema.tap_grid(schema.Plan(chk, str(Path(a.plan).resolve())), a.type)]
+            except ValueError as exc:
+                print(f"REFUSED: the frozen explicit table is not a legal explicit form ({exc}); nothing written", file=sys.stderr)
+                return 4
+            if got != [(t["name"], t["xy"][0], t["xy"][1]) for t in frozen]:
+                print("REFUSED: the frozen explicit table does not reproduce the density sites; nothing written", file=sys.stderr)
+                return 4
         if added:
             key = "taps" if mode == "explicit" else "added_taps"
             ck[key] = list(ck.get(key) or []) + added

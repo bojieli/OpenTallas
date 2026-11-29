@@ -99,3 +99,20 @@ def test_row_gate_passes_no_constant_cap():
     for call in ("tap_derive.derive(", "tap_derive.density_results("):
         line = [ln for ln in src.splitlines() if call in ln][0]
         assert "cap" not in line, line
+
+
+def test_box_metric_is_reported_not_gating(tmp_path):
+    """P-TAP-MODEL-UNDERREAD: the radius (max_span) of one tap at (200, 200) over bins at x 125..285, y 125..275 is 160 um, but the box CTS
+    measures (OT_TAP_SPAN, W + H) is 160 + 150 = 310 um on bin centres, + 2 bins = 330 um upper bound.  Report only: the verdict is unchanged."""
+    _, args, tile = _hot_case(tmp_path, 1000)
+    selected, report = tap_derive.derive(*args, cap=5000)
+    assert selected == [] and report["T"]["status"] == "within limits"
+    assert report["T"]["max_span_before_um"] == 160.0 and report["T"]["max_box_wh_before_um"] == 330.0, report
+
+
+def test_box_max_upper_bounds_the_sinks():
+    import numpy as np
+    pts = np.array([[5.0, 5.0, 1], [95.0, 5.0, 1], [5.0, 95.0, 1], [300.0, 0.0, 1]])
+    sites = [("clk", 0.0, 0.0), ("clk_t1", 300.0, 0.0)]
+    assert tap_derive._box_max(sites, pts, 10.0) == 180.0 + 20.0      # clk box 90 + 90; clk_t1 a single bin = 0 + 20
+    assert tap_derive._box_max(sites, pts, 0.0) == 180.0

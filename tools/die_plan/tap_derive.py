@@ -49,6 +49,18 @@ def _load_max(sites, bins):
     return points, float(load.max()), float(span.max())
 
 
+def _box_max(sites, points, bin_um):
+    """P-TAP-MODEL-UNDERREAD (report only): the max per-tap W + H box of the nearest-tap assignment, the OT_TAP_SPAN metric CTS reports.
+    max_span (above) is the farthest sink-to-tap DISTANCE, which reads 1.4-2.3x below the box on the same assignment.  Bins are bin
+    centres, so each axis may be up to one bin wider: + 2 * bin_um makes it an upper bound of the sink box."""
+    asg, _, _ = tap_split.nearest(sites, points)
+    best = 0.0
+    for j in np.unique(asg):
+        p = points[asg == j]
+        best = max(best, float(np.ptp(p[:, 0]) + np.ptp(p[:, 1])))
+    return round(best + 2.0 * float(bin_um), 1)
+
+
 def _split(plan, tn, points, cap, target, span):
     tile = plan.types[tn]
     clock = tile["clock"]
@@ -104,7 +116,8 @@ def _plan_type(raw, plan, tn, manifest, entry, bins_dir, tree, cap, target, span
     )[0]
     points, load_before, span_before = _load_max(sites, doc["bins"])
     report.update(placed_kit=native.get("placed_kit"), max_sinks_before=load_before,
-                  max_span_before_um=span_before, row_sinks=composition["added"])
+                  max_span_before_um=span_before, row_sinks=composition["added"],
+                  max_box_wh_before_um=_box_max(sites, points, doc.get("bin_um", 10.8)))
     if load_before <= cap and span_before <= span:
         return dict(report, status="within limits"), False
 
@@ -186,9 +199,11 @@ def density_results(raw, plan_path, tree, selected, *, cap=None, span=300.0):
             if clock.get("tap_mode") != "density":
                 continue
             path = taps.input_path(clock["sink_bins_file"], plan_path.parent, tree)
-            bins = json.loads(path.read_text())["bins"]
-            _, load, far = _load_max(schema.tap_grid(plan, tn), bins)
+            bdoc = json.loads(path.read_text())
+            sites = schema.tap_grid(plan, tn)
+            points, load, far = _load_max(sites, bdoc["bins"])
             tcap = kit_gate(plan.types[tn])[0] if cap is None else cap
             report[tn] = dict(max_sinks_after=load, max_span_after_um=far, cap=tcap,
-                              within_limits=load <= tcap and far <= span)
+                              within_limits=load <= tcap and far <= span,
+                              max_box_wh_after_um=_box_max(sites, points, bdoc.get("bin_um", 10.8)))
     return report
