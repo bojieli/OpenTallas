@@ -2228,6 +2228,9 @@ SCHEMA["properties"]["pin_track_pg"] = {"type": "object", "additionalProperties"
     "pg": {"anyOf": [{"type": "boolean"}, {"type": "integer", "enum": [0, 1]}]},
 }}
 # P-FLAG-SCHEMA-UNREGISTERED 11-27 (test_schema_generator_keys.py): top-level plan inputs the tools already read but the schema did not list.
+# C-COMPOSE-DROP-FORM-SCHEMA (QC-R3-TT 11-29): row_gate seals the declared drops of its rows INTO the plan (P-COMPOSE-DROP-FORM,
+# compose_drop_guard.SEALED_KEY); undeclared, PRE stopped every gate whose rows drop anything with SCHEMA-UNKNOWN-KEY 'compose_drop_list'.
+SCHEMA["properties"]["compose_drop_list"] = {"type": "array", "items": {"type": "string", "pattern": "^DROP "}}
 SCHEMA["properties"]["rtl_local_allow"] = {"type": ["array", "object"]}      # adv_tree_drift: deliberate private RTL edits (paths or {path: why})
 SCHEMA["properties"]["census_fork_modules"] = {"type": "string", "minLength": 1}   # census_cov: regex of broadcast fork / relaunch leaf modules
 SCHEMA["properties"]["plan_root"] = {"type": ["string", "array"], "items": {"type": "string"}}   # plan_inputs / pin_track_pg / reset_tree: extra input roots

@@ -11837,6 +11837,13 @@
     }
    }
   },
+  "compose_drop_list": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "pattern": "^DROP "
+   }
+  },
   "rtl_local_allow": {
    "type": [
     "array",
