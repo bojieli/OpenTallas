@@ -14,3 +14,4 @@
   NEXT: draft row script, PRE + row_gate on D form, then place-only probe; ROW-READY post with sha.
 - 2026-11-29 06:40 PST DIED [QC-R3-PHYSB] ot-run otrun-ubuntu-3264328 on ubuntu: rc=1 after 116 s, ended 06:40:19, log none, cmd: --mem 10 --threads 1 --hosts intel1 --dir /srv/opentallas-scratch2/claude/QC-R3-PHYSB -- python3 -I /srv/opentallas-scratch2/claude/QC-R3-PH | class=NO-LOG cause=rc 1 after 116 s: no log at none (the job named no log; stdout/stderr were not files)
 - 2026-11-29 07:06 PST DONE [QC-R3-PHYSB] ot-push-main otpush-key-cardinal-3072477 on key-cardinal: rc=0 after 0 s, ended 07:06:35, log none, cmd: ot-push-main --help
+- 2026-11-29 07:22 PST DONE [QC-R3-PHYSB] ot-push-main otpush-key-cardinal-3074511 on key-cardinal: rc=0 after 970 s, ended 07:22:50, log none, cmd: ot-push-main 
