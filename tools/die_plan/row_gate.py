@@ -571,6 +571,12 @@ def gate(a):
             R["tap_reach"] = {"types": reach_types, "report": str(out / "tap_reach.json")}
         nrep = RN.normalize_plan(braw, raw, str(L), (tree / a.base).resolve(), plan.resolve(), a.skip_normalize)
         if tap_types:
+            with RN.in_tree(L):                  # C-TAPDERIVE-RAWBRANCH-REPICK: last normalize step, derive-touched types only
+                repick = RN.step_raw_repick(braw, raw, str(L), plan.resolve(), tap_types)
+            R["tap_derive"]["raw_repick"] = repick
+            bad = {tn: v for tn, v in repick.items() if isinstance(v, dict)}
+            if bad:
+                raise ValueError(f"raw-branch repick failed: {json.dumps(bad)[:300]}")
             import tap_offset_cover
 
             density = tap_derive.density_results(raw, plan, tree, tap_types)

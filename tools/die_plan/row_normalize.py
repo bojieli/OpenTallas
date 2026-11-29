@@ -331,6 +331,25 @@ def step_landremap(braw, raw, tree, plan_path, types):
     return {**n, **failed}, prot
 
 
+def step_raw_repick(braw, raw, tree, plan_path, types):
+    """C-TAPDERIVE-RAWBRANCH-REPICK (FABLE-FLOW-0447 1.13): the last normalize step after a tap_derive.  Re-select the landing reset
+    relays (landing_raw_branches, reader/writer start, local resets, derived rst_rl names) of every type whose taps were derived,
+    incrementally: landing_remap resets="resel" scoped to those types, pins kept (keep_xy).  The anchor remap of step_landremap
+    only re-records the OLD relay names; after a derive the tap set is new, so the relay is re-picked on the new tree.
+    -> {type: n records} or {type: {"failed": msg}} (fail closed: a type that cannot be re-picked is named, the plan is restored)"""
+    if not types:
+        return {}
+    import landing_remap as LM
+    snap = copy.deepcopy(raw)
+    try:
+        rec = LM.remap_plan(braw, raw, str(tree or os.getcwd()), Path(plan_path).parent, set(types), resets="resel", keep_xy=True)
+    except Exception as e:  # noqa: BLE001 - named, fails the gate
+        raw.clear()
+        raw.update(snap)
+        return {tn: {"failed": f"landing_remap resel {type(e).__name__}: {str(e)[:300]}"} for tn in types}
+    return {tn: sum(1 for k in ("resets", "taps", "anchors") for x in rec.get(k) or [] if tn in json.dumps(x)) for tn in types}
+
+
 def _init_base_reset_worker(raw, path):
     global _base_reset_context
     _base_reset_context = raw, path
