@@ -7089,6 +7089,21 @@ def replica_keep_wires(rtl_dir, extra=None, stations=None):
     return list(dict.fromkeys(names))
 
 
+def keep_duplicate_modules(P, t, rtl_dir, extra=None):
+    """TOOL-REGDUP Y1 (FABLE-TOOLING-R2 3.3): OT_KEEP_MODULES = the plan's DECLARED duplicate modules (plan-level and
+    per-type `keep_duplicate_modules` lists) that this kit's RTL defines, then the per-item env names (commas or spaces).
+    ot_keep_regs.tcl keeps every register of those modules (opt_merge never folds one bank copy into another); a module
+    the kit does not define is dropped (another type's bank)."""
+    raw = getattr(P, "raw", None) or {}
+    want = list(raw.get("keep_duplicate_modules") or []) + list((t or {}).get("keep_duplicate_modules") or [])
+    defined = set()
+    for f in sorted(Path(rtl_dir).glob("*.sv")) + sorted(Path(rtl_dir).glob("*.v")):
+        defined.update(re.findall(r"(?m)^\s*module\s+([A-Za-z_][A-Za-z0-9_]*)", f.read_text(errors="replace")))
+    names = [m for m in want if isinstance(m, str) and m in defined]
+    names.extend((extra or "").replace(",", " ").split())
+    return list(dict.fromkeys(names))
+
+
 def fsm_none_wires(rtl_dir, extra=None):
     """Wire base names for OT_FSM_NONE_WIRES: the _FSM_NONE_BY_MODULE wires of every module the kit RTL defines,
     then the per-item env names (commas or spaces), de-duplicated in order."""
@@ -8400,6 +8415,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     keep_wires = replica_keep_wires(kd / "rtl", os.environ.get("OT_KEEP_WIRES"),
                                     stations=[Path(f).parent / n for f in rtl_files[:1]
                                               for n in (str(t.get("module", "")) + ".istations.tcl", "istations.tcl")])
+    keep_modules = keep_duplicate_modules(P, t, kd / "rtl", os.environ.get("OT_KEEP_MODULES"))
     pins = type_pins(P, tn)
     if landing_ff and _cland_pinslot(P.budgets, tn, cland_pinslot):
         from landing_place import vertical_bands_with_x_fill
@@ -8814,6 +8830,8 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
            # 8 KV kits, qkd_seq_fan_s 1,142, ot_sram_oldread_wreg wdata 1,106): keep the staging registers of every
            # multiply instantiated module (replica_keep.py), scoped by module
            *([f"export OT_KEEP_WIRES = {' '.join(keep_wires)}"] if keep_wires else []),
+           # TOOL-REGDUP Y1: declared duplicate modules (plan keep_duplicate_modules): every register kept, by module
+           *([f"export OT_KEEP_MODULES = {' '.join(keep_modules)}"] if keep_modules else []),
            # KW-FIX-13 11-05: opt-in per item (item_env, commas for spaces), e.g. -noshare where yosys share does not finish
            *([f"export SYNTH_ARGS = {os.environ['OT_SYNTH_ARGS'].replace(',', ' ')}"] if os.environ.get("OT_SYNTH_ARGS") else []),
            f"export OT_HOLD_IN_MIN = {t_lib(hold_in_min_ps(P, tn)):.4f}",
