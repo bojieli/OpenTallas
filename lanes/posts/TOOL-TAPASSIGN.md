@@ -89,3 +89,4 @@
   - agglo, cap 800, span 300: cross-tap endpoints 15,892 -> about 11,240 (-29%), max 800, 0 over cap.
   - Verdict FAIL: 20 fallback sinks and 5 taps over span (cand_15, clk_t1, clk_t28, clk_t29, clk_t63) remain at every setting tried (pitch 75/100/150, fill-rounds 8, atom-span-frac 0.5).
   - Diagnosing the cause next. The die is dominated by two lep_pair macros (777x492 um each), and sinks sit in thin strips beside them.
+- 2026-11-29 04:28 PST DIED [TOOL-TAPASSIGN] ot-run oth-ubuntu-2382676-1795955129 on civil-redfish: rc=2 after 212 s, ended 12:28:59, log /srv/opentallas-scratch2/claude/TOOL-TAPASSIGN/kvpv/kv3_pv_v6n.Bu.out, cmd: --mem 16 --threads 2 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/TOOL-TAPASSIGN/kvpv -- python3 -I /srv/opentallas-scratch2/claude/ | class=DESIGN-FAIL cause=TAP_ASSIGN FAIL sinks 71085 pairs 67118 | A max 1297 over_cap 8 box 311.6 over_span 1 xtap 48354 (short 4006, 
