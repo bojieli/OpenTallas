@@ -104,3 +104,45 @@ def test_bare_orpatch_tag_normalised():
         assert (Path(d) / "orfs_image").read_text() == "openroad/orfs:asap7lock-ot1\n"
         with pytest.raises(ValueError):
             GP.write_orfs_image(d, {"OT_KIT_ORFS_IMAGE": "asap7lock"})   # a bare non-ORPATCH tag is still refused
+
+
+O2 = {"OT_EST_NET_LAYERS": "1", "OT_GRT_NET_LAYERS": "100 M6-M8", "OT_GRT_NET_LAYERS_BUDGET": "0.3"}
+
+
+def test_o2_post_gpl_off_is_stock():
+    assert GP.orpatch_post_gpl_lines(["export POST_GLOBAL_PLACE_TCL = /work/a.tcl"], None, {}) == []
+
+
+def test_o2_post_gpl_chains_previous_hook():
+    with tempfile.TemporaryDirectory() as d:
+        cfg = ["export POST_GLOBAL_PLACE_TCL = /work/a.tcl", "export POST_GLOBAL_PLACE_TCL = /work/b.tcl"]
+        out = GP.orpatch_post_gpl_lines(cfg, d, O2)
+        assert "export OT_ORPATCH_PREV_POST_GPL = /work/b.tcl" in out      # the effective (last) hook runs first
+        assert out[-1] == "export POST_GLOBAL_PLACE_TCL = /work/orpatch_post_gpl.tcl"
+        assert (Path(d) / "orpatch_post_gpl.tcl").is_file()
+
+
+def test_o2_post_gpl_override_wins():
+    cfg = ["override export POST_GLOBAL_PLACE_TCL = /work/o.tcl", "export POST_GLOBAL_PLACE_TCL = /work/b.tcl"]
+    out = GP.orpatch_post_gpl_lines(cfg, None, O2)
+    assert "export OT_ORPATCH_PREV_POST_GPL = /work/o.tcl" in out
+    assert out[-1] == "override export POST_GLOBAL_PLACE_TCL = /work/orpatch_post_gpl.tcl"
+
+
+def test_o2_post_gpl_no_prev_hook():
+    out = GP.orpatch_post_gpl_lines([], None, O2)
+    assert "export OT_ORPATCH_PREV_POST_GPL = " in out
+
+
+def test_o2_estimate_without_router_range_refused():
+    # mutation control (COORD rule 3): an estimate on a layer range the router is not given is a false gain
+    with pytest.raises(SystemExit):
+        GP.orpatch_post_gpl_lines([], None, {"OT_EST_NET_LAYERS": "1"})
+
+
+def test_o2_hook_and_grt_pre_clear():
+    h = (HERE / "orpatch_post_gpl.tcl").read_text()
+    assert "OT_ORPATCH_PREV_POST_GPL" in h and "-budget $::env(OT_GRT_NET_LAYERS_BUDGET)" in h
+    assert h.index("source $::env(OT_ORPATCH_PREV_POST_GPL)") < h.index("promoted [set_net_routing_layers")
+    t = (HERE / "grt_pre.tcl").read_text()
+    assert t.index("set_net_routing_layers -clear") < t.index("promoted [set_net_routing_layers")

@@ -198,6 +198,30 @@ def orpatch_lines(env=None):
     return out
 
 
+def orpatch_post_gpl_lines(cfg, kd=None, env=None):
+    """TOOL-ORPATCH O2 11-29 (COORD: the estimate must always match the router's layer range): with OT_EST_NET_LAYERS=1 the per-net
+    layer range of OT_GRT_NET_LAYERS (+ OT_GRT_NET_LAYERS_BUDGET) is applied right after global placement (orpatch_post_gpl.tcl as
+    POST_GLOBAL_PLACE_TCL), so placement / resize / CTS estimates use the RC of the layers the router is asked for; grt_pre.tcl
+    clears and re-decides the ranges on the final placement.  The kit's effective POST_GLOBAL_PLACE_TCL (last assignment; an
+    override export wins) keeps running first via OT_ORPATCH_PREV_POST_GPL.  Knob off -> [] (kit unchanged)."""
+    env = os.environ if env is None else env
+    if (env.get("OT_EST_NET_LAYERS", "") or "").strip() != "1":
+        return []
+    if not (env.get("OT_GRT_NET_LAYERS", "") or "").strip():
+        raise SystemExit("OT_EST_NET_LAYERS=1 needs OT_GRT_NET_LAYERS (an estimate on layers the router is not given is a false gain)")
+    rx = re.compile(r"(override\s+)?export\s+POST_GLOBAL_PLACE_TCL\s*[:?]?=\s*(.*?)\s*$")
+    prev, ovr = "", False
+    for line in cfg:
+        m = rx.match(line)
+        if m and (m.group(1) or not ovr):
+            prev, ovr = m.group(2), bool(m.group(1)) or ovr
+    if kd is not None:
+        shutil.copyfile(Path(__file__).with_name("orpatch_post_gpl.tcl"), Path(kd) / "orpatch_post_gpl.tcl")
+    return ["# TOOL-ORPATCH O2 (gen env OT_EST_NET_LAYERS=1): per-net layer range applied after GPL so estimates match the router",
+            f"export OT_ORPATCH_PREV_POST_GPL = {prev}",
+            ("override " if ovr else "") + "export POST_GLOBAL_PLACE_TCL = /work/orpatch_post_gpl.tcl"]
+
+
 def write_orfs_image(out, env=None):
     """TOOL-ORPATCH 11-28: gen env OT_KIT_ORFS_IMAGE -> K/orfs_image; run_kit.sh runs the ORFS main run (not LEC, not sign-off) in that
     image.  Unset/empty = no file (stock image).  A malformed tag raises."""
@@ -9174,6 +9198,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     cfg += toolplace_lines()   # PILOT-TOOLPLACE 11-28, opt-in OT_TOOLPLACE=1 (last: overrides)
     cfg += orpatch_lines()     # TOOL-ORPATCH 11-28, opt-in patched-image knobs (OT_GRT_NET_LAYERS, OT_GPL_TD_OVERFLOW)
     cfg += _multivt_cfg(kd)    # TOOL-MULTIVT 11-29, opt-in OT_MULTIVT=lvt|lvt+slvt (LVT/SLVT for STA + resizer; synth stays RVT)
+    cfg += orpatch_post_gpl_lines(cfg, kd)   # TOOL-ORPATCH O2 11-29, opt-in OT_EST_NET_LAYERS=1 (last: chains the kit's POST_GLOBAL_PLACE_TCL)
     (kd / "config.mk").write_text("\n".join(cfg) + "\n")
     if macros and hold_ff_margin is not None:
         macro_ff_repair_stage(kd, macros, mlib)

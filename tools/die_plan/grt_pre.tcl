@@ -17,6 +17,8 @@ if {[info exists ::env(OT_GRT_NET_LAYERS)] && $::env(OT_GRT_NET_LAYERS) ne ""} {
   if {$ot_p3_max ne ""} { lappend ot_p3_args -max_nets $ot_p3_max }
   # O1b: OT_GRT_NET_LAYERS_BUDGET = fraction of the promoted layers' tracks per 20 um bin (soft mode: OT_GRT_NET_LAYERS_SOFT=1)
   if {[info exists ::env(OT_GRT_NET_LAYERS_BUDGET)] && $::env(OT_GRT_NET_LAYERS_BUDGET) ne ""} { lappend ot_p3_args -budget $::env(OT_GRT_NET_LAYERS_BUDGET) }
+  # O2 11-29: ranges set after GPL for the estimate (orpatch_post_gpl.tcl) are re-decided here on the final placement
+  set_net_routing_layers -clear
   puts "OT_GRT_NET_LAYERS promoted [set_net_routing_layers {*}$ot_p3_args] nets (HPWL >= $ot_p3_um um -> $ot_p3_ly)"
 }
 if {[info exists ::env(OT_MAXWIRE_UM)] && $::env(OT_MAXWIRE_UM) ne ""} { source [file join $gp_dir grt_maxwire.tcl] }
