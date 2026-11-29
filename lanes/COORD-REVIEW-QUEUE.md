@@ -22380,3 +22380,4 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   - intel1 pid 2776005 284 h lane fable-fix-s81-coltap (last post 230 h ago): bash -c A=/srv/opentallas-scratch2/claude/fable-fix-s81-coltap/an; B=/srv/opentallas-scratch2/claude/fable-fix
   - intel1 pid 2776008 284 h lane fable-fix-s81-coltap (last post 230 h ago): bash -c A=/srv/opentallas-scratch2/claude/fable-fix-s81-coltap/an; B=/srv/opentallas-scratch2/claude/fable-fix
   - epyc7 pid 2643070 257 h lane fable-fix-s81-svc2 (last post 230 h ago): bash -c B=/srv/opentallas-scratch2/claude/fable-fix-s81-svc2/svc_r692; until [ -f $B/hslice_mm15r.exit ]; do r
+- 2026-11-28 20:18 PST DIED [HEAD-APPLYGUARD-R3] ot-push-main otpush-key-cardinal-2591007 on key-cardinal: rc=4 after 558 s, ended 20:18:05, log /srv/opentallas-scratch2/claude/HEAD-APPLYGUARD-R3/push.log, cmd: ot-push-main  | class=TEST-FAIL cause=ot-push-main: rc 4: TESTS FAILED rc=2; nothing pushed

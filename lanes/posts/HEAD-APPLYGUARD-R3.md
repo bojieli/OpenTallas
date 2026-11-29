@@ -1,1 +1,2 @@
 - 2026-11-28 20:08 PST DONE [HEAD-APPLYGUARD-R3] ot-push-main otpush-key-cardinal-2423948 on key-cardinal: rc=0 after 563 s, ended 20:08:41, log none, cmd: ot-push-main --dry-run
+- 2026-11-28 20:18 PST DIED [HEAD-APPLYGUARD-R3] ot-push-main otpush-key-cardinal-2591007 on key-cardinal: rc=4 after 558 s, ended 20:18:05, log /srv/opentallas-scratch2/claude/HEAD-APPLYGUARD-R3/push.log, cmd: ot-push-main  | class=TEST-FAIL cause=ot-push-main: rc 4: TESTS FAILED rc=2; nothing pushed
