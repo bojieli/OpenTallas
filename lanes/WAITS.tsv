@@ -1,6 +1,4 @@
 time	host	lane	mode	targets	rc	waited_s	timeout	ended
-2026-11-21 18:23:05	tolerant-swine	FABLE-FIX-QC-STRAP-R2	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S4Q9N46R6V2/private/FABLE-FIX-QC-STRAP-R2/slw_st_a_v2__cl9f076a5c_1121115227/gen/slw_st_a_v2__cl9f076a5c:cts	124	20005	yes	-
-2026-11-21 18:25:24	tolerant-swine	FABLE-FIX-KV-HUB-R4	pid	2747605	0	360	no	-
 2026-11-21 18:31:35	tolerant-swine	FAM-S81-COL-H9R0-R4	pid	3418257	70	140	no	-
 2026-11-21 18:32:40	tolerant-swine	FABLE-FIX-HEAD-LEP0N-R2	kit	/srv/opentallas-scratch2/claude/fable-fix-head-lep0n-env/shelf_tg/gen/gen/hd_lep0N:grt	143	23816	no	-
 2026-11-21 18:33:03	tolerant-swine	FAM-QC-COLL-R3	status	otrun-tolerant-swine-2714302	2	600	no	-
