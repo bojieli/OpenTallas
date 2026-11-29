@@ -122,3 +122,33 @@ def test_unchecked_baseline_cannot_be_reused():
     assert not PD.completed_findings("PASS", ["FAIL SCHEMA type bad key"])
     assert not PD.completed_findings("PASS", None)
     assert PD.completed_findings("PASS", [])
+
+
+def test_base_with_unchecked_lines_is_still_a_base(tmp_path):
+    """BASE-TOLERANT (COORD 11-28 21:26): QC 77f2 under rt b8d89 had FAIL ADV-SINKBIN-AGE-UNCHECKED, so every QC row got
+    PRE-DIFF-UNCHECKED.  Now the base's checked findings are inherited, its UNCHECKED line is left out (not cached), and a row
+    UNCHECKED line or a NEW finding still blocks."""
+    unc = "FAIL ADV-SINKBIN-AGE-UNCHECKED not checked: TypeError: census() got an unexpected keyword argument 'asbuilt'"
+    real = "FAIL RSTREACH qc_su_l0: 3 hops over 405"
+    log, out = tmp_path / "b.log", tmp_path / "b.json"
+    log.write_text("x")
+    out.write_text(json.dumps({"result": "FAIL", "findings": [real, unc]}))
+
+    class P:
+        pid = 1
+        def wait(self):
+            return 1
+    b = PD.BaseRun.__new__(PD.BaseRun)
+    b.base, b.base_tree, b.proc, b.tmp, b.log, b.t0, b.how = "b.json", str(tmp_path), P(), out, log, 0.0, "run"
+    b.fails, b.unchecked, b.context, b.key, b.cfile = None, [], {"launch": None}, "k", tmp_path / "cache" / "k.json"
+    fails, how = b.result()
+    assert fails == [real] and b.unchecked == [unc] and "ADV-SINKBIN-AGE-UNCHECKED" in how
+    assert not (tmp_path / "cache" / "k.json").exists()                                  # never cached
+    d = PD.diff([real], fails)
+    assert d["inherited"] == [real] and d["new"] == []                                  # inherited, does not block
+    d = PD.diff([real, unc, "FAIL TAPNAME t9: clk_x"], [real, unc])
+    assert d["inherited"] == [real] and d["new"] == [unc, "FAIL TAPNAME t9: clk_x"]       # row UNCHECKED and NEW block
+    assert PD.usable_findings("FAIL", [unc]) and not PD.completed_findings("FAIL", [unc])
+    out.write_text(json.dumps({"result": "PASS", "findings": [real]}))                   # inconsistent record: still fail closed
+    b.fails, b.proc = None, P()
+    assert b.result()[0] is None

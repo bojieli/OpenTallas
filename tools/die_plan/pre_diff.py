@@ -13,6 +13,11 @@ checker:
     e.g. a larger count);
   * base FAIL lines the row no longer has are counted (GONE);
   * a base check that cannot run is `FAIL PRE-DIFF-UNCHECKED` (fail closed, never a silent pass).
+  * BASE-TOLERANT (COORD 11-28 21:26, QC D r001): a base check that ran but has `*-UNCHECKED` lines of its own (a tool fault on
+    this rt, e.g. ADV-SINKBIN-AGE TypeError on b8d89) is still a base: its checked FAIL lines are inherited as above, its
+    UNCHECKED lines are left out (listed in the PRE-DIFF line), and such a base is never cached.  A row `*-UNCHECKED` line
+    is never inherited: it always blocks (fail closed in the row itself), and so does every row FAIL line of a class the base
+    could not check.
 
 Cache: $OT_PRE_BASE_CACHE, else <scratch>/claude/.cache/pre-base, else ~/.cache/ot-pre-base.  Stdlib only."""
 import hashlib
@@ -183,6 +188,20 @@ def completed_findings(result, findings):
     )
 
 
+def unchecked(line):
+    t = str(line).split()
+    return len(t) > 1 and t[1].endswith("-UNCHECKED")
+
+
+def usable_findings(result, findings):
+    """a base check that finished: FAIL lines only (UNCHECKED ones allowed: base-tolerant), consistent with its result"""
+    return (
+        isinstance(findings, list)
+        and (result == "FAIL" if findings else result == "PASS")
+        and all(isinstance(line, str) and len(line.split()) > 2 and line.startswith("FAIL ") for line in findings)
+    )
+
+
 def write_record(dest, record, *, publish=False):
     dest.parent.mkdir(parents=True, exist_ok=True)
     tmp = tempfile.NamedTemporaryFile(mode="w", dir=dest.parent, prefix=".", delete=False)
@@ -227,7 +246,7 @@ class BaseRun:
         self.key = context_key(self.context)
         self.cfile = cache_dir() / f"{self.key}.json"
         self.proc, self.how, self.t0 = None, "", time.time()
-        self.fails = None
+        self.fails, self.unchecked = None, []
         if use_cache:
             try:
                 rec = json.loads(self.cfile.read_text())
@@ -265,7 +284,7 @@ class BaseRun:
         except (OSError, ValueError):
             rec = None
         if (rc not in (0, 1) or not isinstance(rec, dict)
-                or not completed_findings(rec.get("result"), rec.get("findings"))
+                or not usable_findings(rec.get("result"), rec.get("findings"))
                 or (rc == 1) != bool(rec["findings"])):
             tail = ""
             try:
@@ -273,7 +292,12 @@ class BaseRun:
             except OSError:
                 pass
             return None, f"base check rc {rc}: {tail}"
-        self.fails = rec["findings"]
+        self.fails = [x for x in rec["findings"] if not unchecked(x)]
+        self.unchecked = [x for x in rec["findings"] if unchecked(x)]
+        if self.unchecked:                               # BASE-TOLERANT: used for this diff, never cached (the next rt may check it)
+            self.how += (f", {time.time() - self.t0:.0f} s; base UNCHECKED {len(self.unchecked)} left out: "
+                         + ", ".join(sorted({x.split()[1] for x in self.unchecked})))
+            return self.fails, self.how
         record = dict(key=self.key, context=self.context, base=self.base, base_tree=self.base_tree,
                       result=rec["result"], fails=self.fails, seconds=round(time.time() - self.t0, 1))
         try:
@@ -319,11 +343,16 @@ def diff(row_fails, base_fails, row_subs=(), base_subs=()):
     the same text or the same class + subject)"""
     bn = {}
     for x in base_fails:
+        if unchecked(x):
+            continue
         bn.setdefault(norm(x, base_subs), x)
     bkeys = {subject(k) for k in bn}
     seen, ckeys, out = set(), set(), dict(new=[], changed=[], inherited=[], gone=[])
     for x in row_fails:
         k = norm(x, row_subs)
+        if unchecked(x):                                 # a row check that did not run is never inherited
+            out["new"].append(x)
+            continue
         if k in bn:
             out["inherited"].append(x)
             seen.add(k)
