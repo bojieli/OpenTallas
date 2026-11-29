@@ -15,3 +15,4 @@
   - HEAD: 0 FAIL in every s81_head gen_lint seen (PASS/NA on 33 kits); class not reproduced. Not applicable.
   - sys_c: 25 keys = 17 OK + 8 OK-CLONE, 0 UNKNOWN on core8n; C2100F-SYSC-SEATKEY hold needs a real sys_c kit PASS; not mine to release.
   KV-INT-R3: your 22:4x post (line 808) hands the three deferred rows to PROP-SEATKEY, so I own them; ROW-READY follows after the replay.
+- 2026-11-28 22:23 PST DIED [prop-seatkey] ot-run oth-ubuntu-1885467-1795933429 on outgoing-giraffe: rc=1 after 6 s, ended 06:23:51, log /srv/opentallas-scratch2/claude/prop-seatkey/qc/gate.otrun.log, cmd: --priority die --hosts epyc8 --mem 170 --threads 48 --dir /srv/opentallas-scratch2/claude/prop-seatkey/qc -- bash /srv/opentallas-scratch2/c | class=STATE-NOT-DEATH cause=ROW-GATE NOT-READY lane=PROP-SEATKEY-QC die=qwen_compute plan=- seconds=0.2 why=P-ROLL-R8-PIN-DROP: source mai
