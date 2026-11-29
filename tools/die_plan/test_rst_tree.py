@@ -629,6 +629,25 @@ def test_repair_is_scoped_to_the_tree_nets(tmp_path):
     assert ok, out
 
 
+def xtap_ok(tmp_path, hook=None):
+    # a small, local async source on clk_t1 whose three loads sit within 40 um, one of them clocked by clk_t3: no span or
+    # radius reason to tree it, but its arc to the clk_t3 flop crosses taps - it must get a clk_t3 driver
+    body = ("set Q [mkinst q.src DFFHQNx1_ASAP7_75t_R 100000 100000]\ncon $Q CLK $::NBYN(clk_t1); con $Q D $::NBYN(lpad.r0_q)\n"
+            "set nq [mknet q.src_qn]; con $Q QN $nq\n"
+            "foreach {nm x tp} {q.a 110000 clk_t1 q.b 120000 clk_t1 q.c 130000 clk_t3} {set f [mkinst $nm DFFASRHQNx1_ASAP7_75t_R $x 110000];"
+            " con $f CLK $::NBYN($tp); con $f D $::NBYN(tie_h); con $f RESETN $nq; set fn [mknet ${nm}_qn]; con $f QN $fn}\n"
+            "set ::env(OT_RST_TREE) 1\nset ::env(OT_RST_TREE_REPAIR) 0\nsource @HOOK@\nset bad 0\n"
+            "foreach nm {q.a q.b q.c} {lassign [back [pin $::IBYN($nm) RESETN]] dn dp; if {![fam $dn q.src] || $dp != 0} {incr bad; puts \"FN $nm $dn $dp\"} elseif {[clkname $::IBYN($dn)] ne [clkname $::IBYN($nm)]} {incr bad; puts \"XT $nm $dn\"}}\n"
+            "puts \"BAD $bad\"\n")
+    rc, out = tree_ok(body, tmp_path, hook)
+    return (rc == 0 and "BAD 0" in out), out
+
+
+def test_cross_tap_async_leaf_gets_a_driver_on_its_tap(tmp_path):
+    ok, out = xtap_ok(tmp_path)
+    assert ok, out
+
+
 SPECIAL = {
     "no_order": order_ok,
     "sync1": lambda t, m: sync_ok(t, m, 1),
@@ -645,6 +664,7 @@ SPECIAL = {
     "wire_default": margin_ok,
     "margins_default": margin_ok,
     "no_scope": scope_ok,
+    "no_xtap_trigger": xtap_ok,
     "no_restore": scope_ok,
 }
 
@@ -672,6 +692,7 @@ MUTANTS = {
     "wire_default": ("set wl [env OT_RST_TREE_REPAIR_WIRE_UM 0]", "set wl [env OT_RST_TREE_REPAIR_WIRE_UM 300]"),
     "margins_default": ('if {[env OT_RST_TREE_REPAIR_MARGINS 0] eq "1"} {', "if {1} {"),
     "no_scope": ("    if {[catch {$n setDoNotTouch 1}]} continue", "    continue"),
+    "no_xtap_trigger": ("   if {!$xt && ($x1-$x0)+($y1-$y0) < $minspan && $far <= $rad} continue", "   if {($x1-$x0)+($y1-$y0) < $minspan && $far <= $rad} continue"),
     "no_restore": ("   foreach n $held { $n setDoNotTouch 0 }", ""),
     "no_pin": ("    lappend leaves [list $it $par]\n   }\n  }\n  return $stuck\n }", "    lappend leaves {}\n   }\n  }\n  return $stuck\n }"),
     "no_cleanup": ("    if {$loads == 0} {", "    if {0} {"),

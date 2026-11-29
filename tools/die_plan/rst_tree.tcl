@@ -438,7 +438,7 @@ namespace eval ::ot_rst_tree {
  # candidate reset sources on the CURRENT netlist: DFFs whose output reaches >= 2 async pins, async loads >= a quarter of
  # all its leaves (a data register with a couple of SETN loads is not a reset source), spread wider than min_span or with
  # a leaf beyond the radius.  -> dict name -> leaves
- proc scan {blk minspan rad round reportedV ninelV} {
+ proc scan {blk minspan rad round reportedV ninelV taps} {
   upvar $reportedV reported $ninelV nineligible
   set cand {}
   foreach inst [$blk getInsts] {
@@ -460,7 +460,19 @@ namespace eval ::ot_rst_tree {
    lassign [span $pts] x0 y0 x1 y1
    set far 0; set sp [ctr $inst]
    foreach p $pts { set d [dist $sp $p]; if {$d > $far} {set far $d} }
-   if {($x1-$x0)+($y1-$y0) < $minspan && $far <= $rad} continue
+   # an async leaf on another clock tap than its tap-clocked source (e.g. a launch copy that inherited its RESETN net from a
+   # cluster on another tap) is a candidate too, however near: the rebuild gives it a driver on its own tap
+   set xt 0
+   set sc [clknet $inst]
+   if {$sc ne {} && [dict exists $taps [$sc getName]]} {
+    foreach l $leaves {
+     set lit [lindex $l 0]
+     if {[[$lit getMTerm] getName] ni {RESETN SETN}} continue
+     set lc [clknet [$lit getInst]]
+     if {$lc ne {} && [dict exists $taps [$lc getName]] && [$lc getName] ne [$sc getName]} {set xt 1; break}
+    }
+   }
+   if {!$xt && ($x1-$x0)+($y1-$y0) < $minspan && $far <= $rad} continue
    set g [guard $inst]
    if {$g ne ""} {
     if {$first} {puts "OT_RST_TREE skip $n level 0: $g"; incr nineligible}
@@ -496,7 +508,7 @@ namespace eval ::ot_rst_tree {
   # ROUNDS: the census is re-taken on the edited netlist, so a source that only became wide through this pass's own copies
   # (an upstream reset driver now feeding N copies, a launcher re-seated after its driver clustered it) is treed as well
   for {set round 1} {$round <= $nrounds} {incr round} {
-   set cand [scan $blk $minspan $rad $round reported nineligible]
+   set cand [scan $blk $minspan $rad $round reported nineligible $taps]
    if {$round == 1} {set ncand [dict size $cand]}
    # order: a source whose leaves contain other candidates comes after them
    set order {}; set done {}
