@@ -38,3 +38,5 @@ epyc8	/srv/opentallas-scratch2/claude/s81-svc-split-1119/build/trx_xoff0_h259/si
 epyc8	/srv/opentallas-scratch2/claude/s81-svc-split-1119/build/trx_xoff8_h259/signoff/signoff.json
 epyc8	/srv/opentallas-scratch2/claude/s81-svc-split-1119/build/trx_xoff16_h259/signoff/signoff.json
 epyc8	/srv/opentallas-scratch2/claude/s81-svc-split-1119/build/trx_xoff24_h259/signoff/signoff.json
+epyc7	/srv/opentallas-scratch2/claude/S81-INT-R3-SETTLE/l5f/dsdv_gunit_l5f_known_stage/signoff/signoff.json
+epyc8	/srv/opentallas-scratch2/claude/S81-INT-R3-VIEWS/kits/dsdv_gunit_l4r_c/signoff/signoff.json
