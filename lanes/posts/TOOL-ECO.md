@@ -81,3 +81,34 @@
 - 2026-11-29 05:51 PST DIED [TOOL-ECO] ot-run oth-ubuntu-1591285-1795957386 on renewed-glider: rc=1 after 2879 s, ended 13:51:02, log none, cmd: --mem 64 --threads 8 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/TOOL-ECO/pilots/kv3_sys_SD_v1_rcx2 -- env OT_ECO2_DIE_PLAN=/srv/ope | class=NO-LOG cause=rc 1 after 2879 s: no log at none (the job named no log; stdout/stderr were not files)
 - 2026-11-29 05:54 PST DONE [TOOL-ECO] ot-push-main otpush-renewed-glider-3078547 on renewed-glider: rc=0 after 33 s, ended 13:54:16, log none, cmd: ot-push-main --test-timeout 5400
 - 2026-11-29 05:59 PST DONE [TOOL-ECO] ot-run oth-ubuntu-420001-1795960414 on civil-redfish: rc=0 after 366 s, ended 13:59:36 env=wave+0, log none, cmd: --mem 48 --threads 8 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/TOOL-ECO/pilots/col_h10_r2_clac068e56_c -- python3 -I /srv/opental
+- 2026-11-29 06:04 PST PROGRESS 11-29 06:03 TOOL-ECO. eco2 per die. Arm A = the existing eco_loop record; Arm B = eco2. Numbers are routed sign-off values unless marked.
+  
+  Main since 05:04: 3094f944f9 (RCX rounds), ec404d5f67 (runner copy), bcb0816867 (GRT no-guide guides), d44e4fc456 (accept rule, MGD imports).
+  Key result: the in-session RCX re-time matches the sign-off exactly. KV v1 routed1 TT -41.66 = sign-off -41.66, where the old Steiner estimate said -14. FABLE 1.5 is fixed and measured.
+  
+  KV
+  | type | base TT/FF/DRC | Arm A | Arm B |
+  | kv3_sys_SD_v1 | -34.03 / -8.29 / 0 | PASS 3692 s (TT -34.03, FF +3.52) | SIGNED OFF (TT -41.66, FF +12.15, DRC 0; clock 1497/1497 unchanged; 2.9 h incl. a finish fix). RCX-rounds rerun rcx3 is live on epyc9. |
+  | kv3_sys_SD | -134.6 / 3.71 / 0 | EXHAUSTED 2.2 h, TT -114.19 | ECO-NO-GAIN: routed TT -132.98. Structural, not an ECO class. |
+  
+  HEAD
+  | type | base | Arm A | Arm B |
+  | hd_tile | -26.1 / -80.7 / 0 | none | SIGNED OFF (TT -26.45, FF +5.3, DRC 0; 1194 buffers; clock 3148/3148 unchanged; 1.77 h) |
+  | hd_lep0N_w | -111.75 / -74.47 / 0 | made worse (-128.47) | routed TT -116.96, FF +2.19. Setup is structural (u_cland_fstart, 790 ps of wire). RCX proof rcx2 is live on intel1, seed moved there through the routed-checkpoint store (epyc7 load 230-310). |
+  | serdes_t13 | -132.71 / TNS -50k | none | REFUSED by the correlation guard (15 ps); not a near miss |
+  
+  QC
+  | type | base | Arm A | Arm B |
+  | su_l0 cl086d85ba | 110.51 / -95.95 / 1 DRC | "PASS" 19724 s, but its record has FF -99.22 (FABLE 2.25) | SIGNED OFF (TT 110.52, FF +9.09, DRC 0; 2558 buffers; clock 3680/3680 unchanged; 3.16 h, of which DRT ~1.4 h) |
+  | coll_s | -26.86 / -129.54 / 0 | none | x1 passes every profile gate (TT -26.41, FF +7.16, DRC 0); NOT SIGNED only because the merged-GDS DRC was NOT RUN. Re-sign with the MGD step is queued on epyc7 (coll_s_c). |
+  | slw_hc2 cl6bcaba89 | -27.92 / -93.87 / 0 | ERROR | session: DRT 0, opens 0, antenna 0. Finish was lost to a script rewritten mid-run (fixed ec404d5f67); resumed as slw_hc2_c, now in sign-off. |
+  | fe_cl95cd1d0c | 102.97 / -120.17 / 7 DRC | EXHAUSTED 12.7 h, FF -119 | CANCELLED at 3.5 h: hold repair on 8015 endpoints, no measurement; same hold class as Arm A |
+  
+  S81
+  | type | base | Arm A | Arm B |
+  | col_h10_r2 clac068e56 | 82.57 / -24.99 / 8 DRC | EXHAUSTED 12.5 h, FF -24.02 | ALL GATES PASS (TT 92.3, FF +10.2, DRC 0; clock unchanged). NOT SIGNED: merged_gds_drc ERROR because the kit has no core GDS beside its exact-abstract views (dsfd_node_NNfd, ot_s81_sstn_base566, ot_v41_bf_col3_c). The original kit lacks them too, so no ECO can sign it off until the views get their GDS. |
+  | col_h10_r2 cl8b686b3e | 59.66 / -25.58 / 9 DRC | EXHAUSTED 8.5 h | v1: FF fixed, but DRT kept 6 macro-pin shorts (marker-net parser bug, fixed). _b is live on epyc9 with all 5 DRC nets ripped. |
+  | col_h10_r1 cl95b37463 | -147.38 / -75.57 | ERROR | CANCELLED (session estimate TT -80, DRT 7049 nets / 11k violations) |
+  
+  Classes: P-ECO2-BUF-OPTIMISTIC-POSTROUTE fixed by in-session RCX; C-ECO2-GRT-NOGUIDE fixed by gcell guides for new nets; PSM-0069 finish (kit IR) fixed; NEW for CLASS-TRACK-R3: S81 col kits bind exact-abstract views without core GDS, so merged_gds_drc ERROR blocks sign-off whatever the timing.
+  Wall: DRT dominates. 2.5-6k ripped nets take 1-1.7 h of DRT at 8 threads, so the 2 h/type target is met only when the change list is small.
