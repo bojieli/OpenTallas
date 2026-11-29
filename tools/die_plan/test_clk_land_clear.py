@@ -106,5 +106,83 @@ class T(unittest.TestCase):
         self.assertIsNone(led[0]["new"])
 
 
+
+class TreeRoot(unittest.TestCase):
+    """C-CLK-LAND-OBS 11-27 (QC-INT-R3 15:52): a CLI row run inside a gate / compose reads the tree it works on, never the rt."""
+    def setUp(self):
+        import tempfile
+        self.td = Path(tempfile.mkdtemp(prefix="clc-tree-"))
+        self.tree = self.td / "tree"
+        (self.tree / "physical" / "none").mkdir(parents=True)
+        # the tree's LEF says the core only reaches M3: the M7 entry via stack is clear, so the tap must NOT move
+        (self.tree / "physical" / "none" / "u_cap.lef").write_text("MACRO m_u_cap\n OBS\n  LAYER M3 ;\n END\nEND m_u_cap\n")
+        self.scratch = self.td / "scratch"
+        self.scratch.mkdir()
+
+    def _plan(self, where):
+        f = where / "plan.json"
+        f.write_text(json.dumps(plan(tap=(100.0, 200.0))))
+        return f
+
+    def test_resolve_prefers_rt_then_env_then_cwd_tree(self):
+        self.assertEqual(C.resolve_tree(str(self.tree), None, cwd=str(self.scratch), env={}), self.tree.resolve())
+        self.assertEqual(C.resolve_tree(None, None, cwd=str(self.scratch), env={"OT_REPO_ROOT": str(self.tree)}), self.tree.resolve())
+        self.assertEqual(C.resolve_tree(None, str(self._plan(self.scratch)), cwd=str(self.tree), env={}), self.tree.resolve())
+
+    def test_no_tree_fails(self):
+        with self.assertRaises(C.TreeAmbiguous):
+            C.resolve_tree(None, str(self._plan(self.scratch)), cwd=str(self.scratch), env={})
+
+    def test_cwd_and_plan_trees_disagree_fails(self):
+        other = self.td / "other"
+        (other / "physical" / "x").mkdir(parents=True)
+        pf = self._plan(other / "physical" / "x")
+        with self.assertRaises(C.TreeAmbiguous):
+            C.resolve_tree(None, str(pf), cwd=str(self.tree), env={})
+
+    def test_cli_without_tree_exits_2(self):
+        import os
+        pf = self._plan(self.scratch)
+        old, oenv = os.getcwd(), os.environ.pop("OT_REPO_ROOT", None)
+        try:
+            os.chdir(self.scratch)
+            rc = C.main([str(pf), "-o", str(self.scratch / "o.json"), "--ledger", str(self.scratch / "l.json"), "--no-pinclear"])
+        finally:
+            os.chdir(old)
+            if oenv is not None:
+                os.environ["OT_REPO_ROOT"] = oenv
+        self.assertEqual(rc, 2)
+        self.assertFalse((self.scratch / "o.json").exists())
+
+    def test_cli_reads_the_cwd_tree_lef_only(self):
+        import os
+        pf = self._plan(self.scratch)
+        old, oenv = os.getcwd(), os.environ.pop("OT_REPO_ROOT", None)
+        try:
+            os.chdir(self.tree)
+            rc = C.main([str(pf), "-o", str(self.scratch / "o.json"), "--ledger", str(self.scratch / "l.json"), "--no-pinclear"])
+        finally:
+            os.chdir(old)
+            if oenv is not None:
+                os.environ["OT_REPO_ROOT"] = oenv
+        self.assertEqual(rc, 0)
+        led = json.loads((self.scratch / "l.json").read_text())
+        self.assertEqual([r for r in led["rows"] if r.get("cls") == "tap"], [], led)   # M3-only core: no spurious tap move
+
+    def test_strict_root_uses_only_that_root(self):
+        seen = {}
+        orig = A.classify
+
+        def spy(t, top, roots):
+            seen["roots"] = list(roots)
+            return orig(t, top, roots)
+        A.classify = spy
+        try:
+            raw = plan(tap=(100.0, 200.0))
+            C.apply(dict(raw["partition_types"]), raw, str(self.scratch / "plan.json"), root=str(self.tree), strict_root=True)
+        finally:
+            A.classify = orig
+        self.assertEqual(seen["roots"], [self.tree])
+
 if __name__ == "__main__":
     unittest.main()
