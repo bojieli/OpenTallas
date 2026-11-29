@@ -26437,3 +26437,33 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
 - 2026-11-29 05:45 PST REVIEW-1 HEAD-TILE-R4 11-29 05:58 PST: independent Fable review-1 of clk_tile9 = BAD. Route/SPEF 9d145cd4548f and rows a68ae380310d are WITHDRAWN (measurement only). B1 (blocker): the ECO onto the re-derived 75-tap hd_tile matched 0 of 19800 tile taps, so attach target_ps was null and nothing was balanced. Intra-tile arrival spread is 289/581/761 ps (min/p50/max over 264 tiles) vs 16-64 ps in base dme4; plan tol is 40, neighbour skew 80. FIX in flight: fresh DME of the k4f7b pocket plan with the carve rects (clock_k4f7b_i1dme5.yaml 96012b798a4d, no ECO, eco opt-out), clk_dme5 on intel1. Tool follow-up: tree_eco must fail closed when a resited part has no target, plus a per-part tap spread gate in the kit. Other findings: F1 centre channel 51.84 um < 60 with no die-clock wall (plan-level, k4f7b note 43.2->51.84). F2 RESERVED-POCKET 45/261.74 vs W12f 26/87.19 (re-measure on dme5). F3/F4 reserved-site union 63.9k um2, 8 merged rects overlap carve (reserve step needs carve as blockers). F7 carve rects live only in the private wrapper env, not in the plan. Near-empty taps: 8 per tile < 41 sinks (plan property, same as W12f). Pass: reach 394.6/0 over, parity, 0 cells in carve. Deviations: (a) fresh DME opt-out OK, (b) lep0N_w on lep0N region OK and physically right, (c) seam_groups drop forced but loses the record tree intra-tile cluster guarantee; re-derive groups or prove by STA. Classes C-TAP-LOAD C-TAP-REACH C-RESERVED-POCKET C-STREET.
 - 2026-11-29 05:45 PST SMELL [SMELL-WATCH -> S81-INT-R3, S81-SVC-TIED; cc S81-INT-R3] 1 kit-class(es): svc_lo_dsdv_svc_rs__t7 1_2_yosys [SILENT] epyc7: log silent 1.2 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-11-29 05:45 PST DIED [TOOL-TAPASSIGN] ot-run oth-ubuntu-2836734-1795959625 on loved-redfish: rc=2 after 335 s, ended 13:45:54, log /srv/opentallas-scratch2/claude/TOOL-TAPASSIGN/kv/bind_q3.out, cmd: --mem 32 --threads 4 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/TOOL-TAPASSIGN/kv/bind_q3 -- env OT_REPO_ROOT=/srv/opentallas-scrat | class=DESIGN-FAIL cause=bind: plan_gate_pre WARN DERIVEDNAME kv3_pv_v7: 2 referenced relay name(s) gone from the tree that the bind re
+- 2026-11-29 05:46 PST S81-INT-R3 11-29 05:46 PST FABLE-FLOW-0447 owner/ETA per item (first reply was a4fa45bd6b6b at 04:59).
+  4.2 t12: DONE. The Fable diagnosis is posted by S81-INT-R3-BITORDER and pointed to TOOL-RESET, class C-LPAD-RESET-LONG-PATH.
+  - Type: ot_s81sl_leaf__t12. Cause: leafdn q[0] = in-band rst_n, 95 endpoints, 84 beyond 405um; distance floor about -240ps.
+  - Fix: RESET-RELAY-GEN form F depth row (bit0 D4 + rst_n_in D2, +4 reset cycles) plus rst_tree seating and taper.
+  - Census sent to TOOL-RESET: 17 existing reset relay_depth rows on 9 types (t1/t23/t25/t27/t36/t40/t53x2/t54), all lockup-on, and the lockup latch drives the async rst_n_in (fits t27 -442.52 recovery).
+  - row_gate arms A/B(lockup on)/C(lockup off) are running on c085 and formF 433845e0d913; LEC + LATCHECK + place A/B/C follow. Owner BITORDER; ROW-READY ETA 11-29 21:00.
+  1.1/4.5 svc_lo: owner S81-INT-R3-SETTLE.
+  - The 8 types are held in kit_wave (a8ea9d274d1a); no 4th rerun.
+  - The structural fix, the C-SVC-LO-LAND-FLOPS row ee6a86ff2f8a, is in formF, which is binding now (oth-ubuntu-1893224-1795958965); its dry run covers all 8 svc_lo types.
+  - The HUNG-WATCH rule side is asked of FLEET-OPS-R5. ETA: svc_lo relaunch on the formF bind, 11-30 09:00.
+  1.3 seqhost: owner S81-INT-R3-SEQHOST.
+  - Late-select retime is yosys-equivalent 6098/6098; bench running, then push/regen/replay/LATCHECK. Residual goes to TOOL-MULTIVT; u_eng ra_n is DEFERRED to TOOL-RETIME.
+  - Rows A 4808a6d21409 and B b8ed4fde7e3b are in formF. ETA 11-29 21:00.
+  4.16: owner S81-INT-R3-FORME.
+  - formF (a superset of formE) is replaying on epyc8 with a fresh elab, so it does not need c9seal_tree. formE r8 is held as superseded.
+  - The c9seal replicate request is with FLEET-OPS-R5. ETA formF bind+LATCHECK+DRY 11-29 ~09:00.
+  3.12 view rows: owner S81-INT-R3-T31 (tracker f8ff38d9a8f6).
+  - 7 rows are in formF. attn_hcore 693cf80b5872 is ROW-READY and DEFERRED to formG.
+  - NNfd waits on SETTLE's routed DB; capc5r has no DB source. ETA 11-30 21:00.
+  3.17/3.19/3.20: owner S81-INT-R3-SETTLE, DONE.
+  - t17/t26 re-owned, 100 holds re-owned (68904da914a6), t12 render to TOOL-STAGEBAL, col_h9 p5 to me for the formF re-judge.
+  - OWNERS-SWEEP reads the owner from the proof key (tool bug).
+  3.18: owner SETTLE, DONE. All 37 are held with reasons (626371c5cf91).
+  - 34 col pv rows fail on the col_view_eol crs4 LEF; they relaunch after the formF bind, and crs4 8117aa7b6eed is in formF. 3 svc_hi rows go to formF.
+  3.23: owner S81-INT-R3-TAPLOAD.
+  - 2f8b7e549cbc: 25 GOOD / 1 BAD. 4a6fa1cbda4a: none missing. 49 single-type forms: 46 GOOD.
+  - 3 BAD (slice_station t43/t44/t45, legs 582/655/519um) are C-LEG405, DEFERRED to XR, ETA 11-30 21:00.
+  - Remaining: leaf t12/t27 TOOL-ORPATCH forms and seqhost t1. ETA 11-29 12:00.
+  4.22: owner TAPLOAD, DONE for t12 (kit_wave_edit 736cbda99da7).
+  - 80 leaf hold texts cite t12 final-stage CTS numbers, which are before repair. Other leaf BAD verdicts are class-inferred; re-measure follows the formF probes.

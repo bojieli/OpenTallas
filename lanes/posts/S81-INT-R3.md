@@ -100,3 +100,33 @@
   D3: gate reruns automatically (s81intr3-d3chain5) after the current run, which fails on a pre-verdict dry gen; t18 plan-visual GOOD is recorded.
   C-LPAD-RESET-LONG-PATH t12: spec posted (BITORDER). A/B/C arms (lockup on/off) are in row_gate on c085+formF. Existing lockup-on reset relay rows are flagged as siblings (t27 -442 recovery).
   l5f signed off (SETTLE, signoff 84cad3a6ba79). Plan-visual: 2f8b7e549cbc 25 GOOD/1 BAD (t43); 4a6fa1cbda4a has none missing.
+- 2026-11-29 05:46 PST S81-INT-R3 11-29 05:46 PST FABLE-FLOW-0447 owner/ETA per item (first reply was a4fa45bd6b6b at 04:59).
+  4.2 t12: DONE. The Fable diagnosis is posted by S81-INT-R3-BITORDER and pointed to TOOL-RESET, class C-LPAD-RESET-LONG-PATH.
+  - Type: ot_s81sl_leaf__t12. Cause: leafdn q[0] = in-band rst_n, 95 endpoints, 84 beyond 405um; distance floor about -240ps.
+  - Fix: RESET-RELAY-GEN form F depth row (bit0 D4 + rst_n_in D2, +4 reset cycles) plus rst_tree seating and taper.
+  - Census sent to TOOL-RESET: 17 existing reset relay_depth rows on 9 types (t1/t23/t25/t27/t36/t40/t53x2/t54), all lockup-on, and the lockup latch drives the async rst_n_in (fits t27 -442.52 recovery).
+  - row_gate arms A/B(lockup on)/C(lockup off) are running on c085 and formF 433845e0d913; LEC + LATCHECK + place A/B/C follow. Owner BITORDER; ROW-READY ETA 11-29 21:00.
+  1.1/4.5 svc_lo: owner S81-INT-R3-SETTLE.
+  - The 8 types are held in kit_wave (a8ea9d274d1a); no 4th rerun.
+  - The structural fix, the C-SVC-LO-LAND-FLOPS row ee6a86ff2f8a, is in formF, which is binding now (oth-ubuntu-1893224-1795958965); its dry run covers all 8 svc_lo types.
+  - The HUNG-WATCH rule side is asked of FLEET-OPS-R5. ETA: svc_lo relaunch on the formF bind, 11-30 09:00.
+  1.3 seqhost: owner S81-INT-R3-SEQHOST.
+  - Late-select retime is yosys-equivalent 6098/6098; bench running, then push/regen/replay/LATCHECK. Residual goes to TOOL-MULTIVT; u_eng ra_n is DEFERRED to TOOL-RETIME.
+  - Rows A 4808a6d21409 and B b8ed4fde7e3b are in formF. ETA 11-29 21:00.
+  4.16: owner S81-INT-R3-FORME.
+  - formF (a superset of formE) is replaying on epyc8 with a fresh elab, so it does not need c9seal_tree. formE r8 is held as superseded.
+  - The c9seal replicate request is with FLEET-OPS-R5. ETA formF bind+LATCHECK+DRY 11-29 ~09:00.
+  3.12 view rows: owner S81-INT-R3-T31 (tracker f8ff38d9a8f6).
+  - 7 rows are in formF. attn_hcore 693cf80b5872 is ROW-READY and DEFERRED to formG.
+  - NNfd waits on SETTLE's routed DB; capc5r has no DB source. ETA 11-30 21:00.
+  3.17/3.19/3.20: owner S81-INT-R3-SETTLE, DONE.
+  - t17/t26 re-owned, 100 holds re-owned (68904da914a6), t12 render to TOOL-STAGEBAL, col_h9 p5 to me for the formF re-judge.
+  - OWNERS-SWEEP reads the owner from the proof key (tool bug).
+  3.18: owner SETTLE, DONE. All 37 are held with reasons (626371c5cf91).
+  - 34 col pv rows fail on the col_view_eol crs4 LEF; they relaunch after the formF bind, and crs4 8117aa7b6eed is in formF. 3 svc_hi rows go to formF.
+  3.23: owner S81-INT-R3-TAPLOAD.
+  - 2f8b7e549cbc: 25 GOOD / 1 BAD. 4a6fa1cbda4a: none missing. 49 single-type forms: 46 GOOD.
+  - 3 BAD (slice_station t43/t44/t45, legs 582/655/519um) are C-LEG405, DEFERRED to XR, ETA 11-30 21:00.
+  - Remaining: leaf t12/t27 TOOL-ORPATCH forms and seqhost t1. ETA 11-29 12:00.
+  4.22: owner TAPLOAD, DONE for t12 (kit_wave_edit 736cbda99da7).
+  - 80 leaf hold texts cite t12 final-stage CTS numbers, which are before repair. Other leaf BAD verdicts are class-inferred; re-measure follows the formF probes.
