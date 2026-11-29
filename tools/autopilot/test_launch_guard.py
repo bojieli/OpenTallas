@@ -264,3 +264,36 @@ def test_an_older_design_failure_is_not_hidden_by_a_later_cancelled_attempt():
     c = cfg_(retry=["dsdv_slice_c1x_C__t10@3"])
     st["retry_seen"] = {"s81|EV1|dsdv_slice_c1x_C__t10@3": 2500.0}
     assert KW.same_input_repeat_refused(AP(), c, st, "s81", R) is False
+
+
+# ---------------------------------------------------------------- P-LBL-STALE-VERDICT (11-29): verdicts carry the form sha they judged
+def vis_sha(*rows):
+    return HDR + "".join(f"{d}\t{t}\t{f}\t{lane}\t-\tv\tc\tsr\t{s}\tu\t-\t{sha}\n" for d, t, f, s, sha, lane in rows)
+
+
+def test_stale_fail_with_no_sha_expires_to_probe_through():
+    rows = LBL.parse(vis_sha(("QC", "slw_hc0", "slw_hc0", "FAIL", "", "FP-CONVERGE-QC")))
+    assert LBL.check("slw_hc0__cl1bc59e1c", "qwen_compute", rows=rows)[:2] == (True, "LBL-FAIL")       # default: unchanged, refused
+    got = LBL.check("slw_hc0__cl1bc59e1c", "qwen_compute", rows=rows, form_sha="77f2cc98f662", expire_unsha=True, integrator="QC-INT-R3")
+    assert got[:2] == (False, "LBL-FAIL-EXPIRED") and "QC-INT-R3" in got[2] and "FP-CONVERGE-QC" in got[2]
+
+
+def test_fail_with_a_matching_sha_is_still_refused_and_a_different_sha_expires():
+    rows = LBL.parse(vis_sha(("QC", "slw_sc_v3", "slw_sc_v3", "DRAFT", "77f2cc98f6622fc1", "VIS-QC")))
+    got = LBL.check("slw_sc_v3", "qwen_compute", rows=rows, form_sha="77f2cc98f662", expire_unsha=True)
+    assert got[:2] == (True, "LBL-DRAFT")
+    assert LBL.check("slw_sc_v3", "qwen_compute", rows=rows, form_sha="d00000000000")[:2] == (False, "LBL-DRAFT-EXPIRED")
+    assert LBL.check("slw_sc_v3", "qwen_compute", rows=rows)[:2] == (True, "LBL-DRAFT")                 # live form unknown: refused
+
+
+def test_refusal_names_the_integrator_and_the_vis_lane():
+    rows = LBL.parse(vis_sha(("QC", "sle_sc_v1", "sle_sc_v1", "FAIL", "", "FP-CONVERGE-QC")))
+    got = LBL.check("sle_sc_v1__cl115da35f", "qwen_compute", rows=rows, integrator="QC-INT-R3")
+    assert got[0] is True and "vis_lane FP-CONVERGE-QC" in got[2] and "integrator QC-INT-R3" in got[2]
+    c = cfg_(owner_lane="QC die owner (QC-INT-R3)", plan_sha="77f2cc98f662")
+    ap, st = AP(vis_sha(("QC", "glue2", "glue2", "FAIL", "11112222aaaa", "VIS-QC"))), {}
+    assert KW.lbl_launch_refused(ap, c, st, "qwen_compute", {"item": "glue2"}) is False                # sha differs from the live plan: expired, admitted
+    LBL.reset_cache()
+    ap2 = AP(vis_sha(("QC", "glue3", "glue3", "FAIL", "77f2cc98f662", "VIS-QC")))
+    assert KW.lbl_launch_refused(ap2, c, {}, "qwen_compute", {"item": "glue3"}) is True
+    assert any("integrator QC-INT-R3" in l and "vis_lane VIS-QC" not in "" for l in ap2.lines)

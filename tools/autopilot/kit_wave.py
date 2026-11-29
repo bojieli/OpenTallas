@@ -17663,10 +17663,15 @@ def lbl_launch_refused(AP, cfg, st, die, r):
         return False                                     # no coord view (unit tests, tools): nothing to judge against
     reader = lambda: AP.read_coord(LBL.REL)
     try:
-        refused, code, why = LBL.check(item, die=die, env=env, reader=reader, hub=getattr(AP, "HUB_NAME", None))
+        _integ = (re.search(r"\(([A-Z][A-Z0-9-]+)\)", str(d.get("owner_lane") or "")) or [None, str(d.get("owner_lane") or "")])[1]
+        refused, code, why = LBL.check(item, die=die, env=env, reader=reader, hub=getattr(AP, "HUB_NAME", None),
+                                       form_sha=str(d.get("plan_sha") or d.get("src_sha") or "") or None,
+                                       expire_unsha=bool(d.get("lbl_expire_unsha") or cfg.get("lbl_expire_unsha")), integrator=_integ)
     except Exception as e:                               # the gate never stops the pass
         log_hourly(AP, st, f"LBL|err|{die}", f"KIT-WAVE LBL check error {die}/{item}: {type(e).__name__}: {e} (not held)")
         return False
+    if code.endswith("-EXPIRED"):
+        log_hourly(AP, st, f"LBL|{code}|{die}|{item}", f"KIT-WAVE LBL-EXPIRED {die}/{item}: {code} {why}")
     if code in ("LBL-NOROW", "LBL-NOTABLE"):
         log_hourly(AP, st, f"LBL|{code}|{die}|{item}", f"KIT-WAVE LBL-PASS {die}/{item}: {code} {why}")
     if not refused:
@@ -17676,7 +17681,7 @@ def lbl_launch_refused(AP, cfg, st, die, r):
     e = led.get(k) or {}
     e.update(code=code, n=int(e.get("n") or 0) + 1, last=time.time(), first=e.get("first") or time.time())
     led[k] = e
-    log_hourly(AP, st, f"LBL|{die}|{item}|{code}", f"KIT-WAVE LAUNCH-REFUSED {die}/{item}: {code}: {why} [owner {die_owner(cfg, die)[0]}; refused {e['n']}x]")
+    log_hourly(AP, st, f"LBL|{die}|{item}|{code}", f"KIT-WAVE LAUNCH-REFUSED {die}/{item}: {code}: {why} [integrator {_integ or die_owner(cfg, die)[0]}; kit_wave die lane {die_owner(cfg, die)[0]}; refused {e['n']}x]")
     return True
 
 

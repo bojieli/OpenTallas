@@ -7,6 +7,9 @@ row in ~/coord/lanes/VIS-COVERAGE.tsv (column 9, row_status) says the family was
             LAUNCH-GUARD ruling: a state past PROBE-PASS is not held, the less restrictive reading), and PROBE-THROUGH (COORD 11-24 08:04 ruling (2),
             VIS-REOWN: a DRAFT row past the 30-min visual-review SLA launches as a probe now; OWNER: probes never wait, review never blocks)
   refused   DRAFT, PRE-PASS (and any other status) -> reason LBL-<status>
+  expired   P-LBL-STALE-VERDICT (11-29): a refusing row (FAIL/DRAFT/PRE-PASS) records in column 12 (judged_sha) the kit / form (plan) sha its verdict judged.  When the
+            caller knows the live form sha and the row's judged_sha differs (prefix match), or the row has no judged_sha and the caller asked for expire_unsha, the
+            verdict is UNSURE: admitted as probe-through with tag LBL-<status>-EXPIRED instead of refused.  A matching sha is refused as before.
   no row    not held (the tracker lists every unsigned type from OWNERS-SWEEP; a type it does not list has no verdict to wait for) -> LBL-NOROW, logged
 
 Never refused: probe kits (OT_PROBE_THROUGH=1 in the gen env, or a private goal place / geom / cts / grt), and anything already running (callers only
@@ -49,7 +52,7 @@ def parse(text):
         f = ln.split("\t")
         if len(f) < 9 or f[0] == "die":
             continue
-        out.append((f[0].strip(), f[1].strip(), f[2].strip(), f[8].strip().upper()))
+        out.append((f[0].strip(), f[1].strip(), f[2].strip(), f[8].strip().upper(), (f[11].strip() if len(f) > 11 else ""), f[3].strip()))
     return out
 
 
@@ -135,21 +138,26 @@ def variant_base(name):
 
 def lookup(rows, item, die=None):
     """-> (status, matched type) or (None, '') when no row covers the item"""
+    r = lookup_row(rows, item, die)
+    return (r[3], r[1] + (" (variant sibling)" if r[1] not in (item, item[3:] if item.startswith("ot_") else item) else "")) if r else (None, "")
+
+
+def lookup_row(rows, item, die=None):
+    """-> the matching row tuple (die, type, family, status, judged_sha, vis_lane) or None"""
     vd = DIE_MAP.get(str(die or "").lower())
     rs = [r for r in rows if not vd or r[0].upper() == vd] or ([] if vd else rows)
     names = [item] + ([item[3:]] if item.startswith("ot_") else [])
     for n in names:
         hit = [r for r in rs if r[1] == n]
         if hit:
-            return hit[-1][3], hit[-1][1]
+            return hit[-1]
     for n in names:
         b = variant_base(n)
         sib = [r for r in rs if r[1] == b or r[1].startswith(b + "__")]
         if sib:
             ok = [r for r in sib if r[3] in ALLOWED]
-            r = (ok or sib)[-1]
-            return r[3], r[1] + (" (variant sibling)" if r[1] != n else "")
-    return None, ""
+            return (ok or sib)[-1]
+    return None
 
 
 def is_probe(env=None, goal=None):
@@ -263,7 +271,12 @@ def load_measured(private=None, env=None):
         return None
 
 
-def check(item, die=None, env=None, goal=None, rows=None, reader=None, hub=None, now=None, measured=None):
+def sha_matches(judged, form):
+    a, b = (judged or "").strip().lower(), (form or "").strip().lower()
+    return bool(a and b and (a.startswith(b) or b.startswith(a)))
+
+
+def check(item, die=None, env=None, goal=None, rows=None, reader=None, hub=None, now=None, measured=None, form_sha=None, expire_unsha=False, integrator=""):
     """-> (refused: bool, reason 'LBL-<status>' / 'LBL-NOROW' / 'LBL-NOTABLE' / 'LBL-PROBE' / 'LBL-<status>-OK', detail)"""
     pr = is_probe(env, goal)
     if pr:
@@ -272,6 +285,7 @@ def check(item, die=None, env=None, goal=None, rows=None, reader=None, hub=None,
         rows, src = load(reader=reader, hub=hub, now=now)
         if rows is None:
             return False, "LBL-NOTABLE", f"{REL} unreadable here and on the hub: not held"
+    row = lookup_row(rows, item, die)
     status, typ = lookup(rows, item, die)
     if status is None:
         return False, "LBL-NOROW", f"no {REL} row for {item}: not held"
@@ -281,8 +295,15 @@ def check(item, die=None, env=None, goal=None, rows=None, reader=None, hub=None,
         ok, why = measured_ok(measured)
         if ok:
             return False, "LBL-MEASURED-OK", f"{REL} {typ} is {status or 'blank'} but a measured final-stage probe passes R-MINIMAL ({why})"
+    judged = row[4] if row and len(row) > 4 else ""
+    vis = row[5] if row and len(row) > 5 else ""
+    if (judged and form_sha and not sha_matches(judged, form_sha)) or (not judged and expire_unsha):
+        why = (f"judged_sha {judged[:12]} != live form {str(form_sha)[:12]}" if judged else "no judged_sha recorded")
+        return False, f"LBL-{status or 'BLANK'}-EXPIRED", (f"{REL} row {typ} is {status or 'blank'} but its verdict is stale ({why}): UNSURE, admitted as probe-through "
+                                                           f"[vis_lane {vis or '-'}; integrator {integrator or '-'}]")
     return True, f"LBL-{status or 'BLANK'}", (f"{REL} row {typ} is {status or 'blank'}: no relaunch / first attempt until its family row is PROBE-PASS or NONE-NEEDED "
-                                              f"(LOOK-BEFORE-LAUNCH, OWNER 11-22; probe kits OT_PROBE_THROUGH=1 / goal place|geom|grt run)")
+                                              f"(LOOK-BEFORE-LAUNCH, OWNER 11-22; probe kits OT_PROBE_THROUGH=1 / goal place|geom|grt run) "
+                                              f"[vis_lane {vis or '-'}; integrator {integrator or '-'}]")
 
 
 def main(argv=None):
