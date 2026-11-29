@@ -179,6 +179,8 @@ def write_orfs_image(out, env=None):
     m = ((os.environ if env is None else env).get("OT_KIT_ORFS_IMAGE", "") or "").strip()
     if not m:
         return None
+    if re.fullmatch(r"asap7lock-ot[0-9a-z]+", m):
+        m = "openroad/orfs:" + m   # TOOL-ORPATCH tags are published as openroad/orfs:asap7lock-otN; the bare tag is that image
     if not ORPATCH_IMAGE_RE.fullmatch(m):
         raise ValueError(f"OT_KIT_ORFS_IMAGE {m!r}: not an image tag (repo:tag)")
     (Path(out) / "orfs_image").write_text(m + "\n")

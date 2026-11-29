@@ -44,7 +44,7 @@ def test_image_file():
     with tempfile.TemporaryDirectory() as d:
         assert GP.write_orfs_image(d, IMG) == IMG["OT_KIT_ORFS_IMAGE"]
         assert (Path(d) / "orfs_image").read_text() == IMG["OT_KIT_ORFS_IMAGE"] + "\n"
-        for bad in ("asap7lock-ot1", "openroad/orfs:", "x y:z", "Openroad/orfs:ot1"):
+        for bad in ("asap7lock", "openroad/orfs:", "x y:z", "Openroad/orfs:ot1"):
             with pytest.raises(ValueError):
                 GP.write_orfs_image(d, {"OT_KIT_ORFS_IMAGE": bad})
 
@@ -95,3 +95,12 @@ def test_grt_pre_budget_hook():
     t = (HERE / "grt_pre.tcl").read_text()
     k = t.index("OT_GRT_NET_LAYERS_BUDGET")
     assert "-budget" in t[k:k + 300] and t.index("set ot_p3_args") < k < t.index("promoted [set_net_routing_layers")
+
+
+def test_bare_orpatch_tag_normalised():
+    """KV-STREET 11-29 probe died at gen on OT_KIT_ORFS_IMAGE='asap7lock-ot1': the bare TOOL-ORPATCH tag means openroad/orfs:<tag>"""
+    with tempfile.TemporaryDirectory() as d:
+        assert GP.write_orfs_image(d, {"OT_KIT_ORFS_IMAGE": "asap7lock-ot1"}) == "openroad/orfs:asap7lock-ot1"
+        assert (Path(d) / "orfs_image").read_text() == "openroad/orfs:asap7lock-ot1\n"
+        with pytest.raises(ValueError):
+            GP.write_orfs_image(d, {"OT_KIT_ORFS_IMAGE": "asap7lock"})   # a bare non-ORPATCH tag is still refused

@@ -55,7 +55,7 @@ def test_sources_mutation_caught():
 
 
 def test_series_files_exist_and_are_diffs():
-    for s in ("series_ot1", "series_ot2", "series_grtv3", "series_base0"):
+    for s in ("series_ot1", "series_ot2", "series_ot3", "series_grtv3", "series_base0"):
         for p in series(s):
             files, hunks = patch_files(HERE / p)
             assert hunks > 0 and all(f.startswith("src/") for f in files), (s, p, files)
@@ -104,3 +104,21 @@ def test_ot2_extends_ot1():
     t = (HERE / "10-grt-net-layer-range.patch").read_text()
     for k in ("OT_GRT_NET_LAYERS_SOFT", "setOtPrefMinLayer", "-budget", "report_net_routing_layers", "ot_hard_range"):
         assert k in t, k
+
+
+def test_ot3_remove_buffers_fix():
+    """patch 60: a list given to remove_buffers is honoured; only a bare call removes every buffer; no match removes nothing"""
+    assert series("series_ot3")[:-1] == series("series_ot2") and series("series_ot3")[-1] == "60-rsz-remove-buffers-list.patch"
+    t = (HERE / "60-rsz-remove-buffers-list.patch").read_text()
+    assert "-  rsz::remove_buffers_cmd [get_cells $args]" in t          # the stock line goes
+    assert "+  set insts [get_cells [concat {*}$args]]" in t             # list flattened one level
+    assert "utl::error RSZ 9321" in t and "+  if { [llength $args] == 0 } {" in t  # empty match -> nothing; bare -> all
+    r = (HERE / "regress_remove_buffers.sh").read_text()
+    for m in ("names", "namelist", "objs", "nomatch", "bare"):
+        assert m in r and m in (HERE / "regress_remove_buffers.tcl").read_text()
+
+
+def test_remove_buffers_patch_mutation_caught():
+    """mutation control: the stock body (the bug) must fail the content check"""
+    t = (HERE / "60-rsz-remove-buffers-list.patch").read_text().replace("+  set insts [get_cells [concat {*}$args]]", "+  set insts [get_cells $args]")
+    assert "+  set insts [get_cells [concat {*}$args]]" not in t
