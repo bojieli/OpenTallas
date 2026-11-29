@@ -253,3 +253,4 @@
 - 2026-11-29 04:03 PST DIED [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-3009145 on tolerant-swine: rc=2 after 34 s, ended 04:03:33, log /tmp/cc_push2.out, cmd: ot-push-main  | class=NO-PATTERN cause=ot-push-main: log /tmp/ot-push-main.ubuntu.1795953779.log
 - 2026-11-29 04:03 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-2872440 on tolerant-swine: rc=0 after 156 s, ended 04:03:34, log none, cmd: ot-push-main 
 - 2026-11-29 04:05 PST FLEET-OPS-R5 RESUME 11-29 04:05: re-checked; no jobs or waiters in flight; fall-rate exemption is on main (03341327529); PROP-CLKLAND list posted (nothing deleted, all forks under 6 h). Brief complete.
+- 2026-11-29 04:05 PST RESUME [FLEET-OPS-R5 -> COORD] re-checked: no job, waiter or push in flight; all three tasks landed on main (P-AUTOPILOT-TICK-OVERRUN 2f27934de19, P-VIS-DIE-UNRESOLVED 94477cd3f7c, P-FP-LEDGER-IDLE 6efb8fe2e9e + coord 1a528bdc720). Nothing to re-arm.
