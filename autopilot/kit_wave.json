@@ -669,7 +669,8 @@
     "intel2",
     "epyc7",
     "epyc10",
-    "epyc9"
+    "epyc9",
+    "epyc13"
    ],
    "gen_hosts": [
     "epyc8",
@@ -679,6 +680,7 @@
    ],
    "place_prefer": [
     "epyc10",
+    "epyc13",
     "epyc9",
     "intel2",
     "epyc7",
@@ -7550,7 +7552,8 @@
     "intel2",
     "epyc7",
     "epyc10",
-    "epyc9"
+    "epyc9",
+    "epyc13"
    ],
    "note_gen_hosts_kwf5": "KW-FIX-5 23:1x (COORD 23:0x: epyc4 36 waiters / admits <0, intel1 admits 352 with 0 waiters; PRUNE + worktree removal freed intel1 to 264 GB): s81 gen_hosts [epyc4, intel1]; src s81i8, plan, kit_rtl_h10.sh present on intel1; pick_gen_host sends new attempts to the host with most admits. Back to [epyc4] if intel1 scratch2 <100 GB.",
    "note_hosts_1104": "KW-FIX-6 04:2x COORD 04:20: intel1 scratch 160 GB falling; S81/HEAD/QC stop PLACE spill and gen sync to intel1. epyc2 stays off for S81: scratch2 127 GB, below the 147 floor. KV gen stays on intel1 until its plan event.",
@@ -7793,6 +7796,7 @@
    },
    "place_prefer": [
     "epyc10",
+    "epyc13",
     "epyc9",
     "intel2",
     "epyc2",
@@ -41583,11 +41587,13 @@
     "intel1",
     "epyc8",
     "epyc10",
-    "epyc9"
+    "epyc9",
+    "epyc13"
    ],
    "live_claim_h": 0,
    "place_prefer": [
     "epyc10",
+    "epyc13",
     "epyc9",
     "epyc7",
     "epyc8",
@@ -44649,11 +44655,13 @@
     "epyc8",
     "intel2",
     "epyc10",
-    "epyc9"
+    "epyc9",
+    "epyc13"
    ],
    "take_states_note": "KW-FIX-5 23:3x: NEEDS-KIT only silently skipped released relay_bay retries (OWNERS state FIX) and 23 of the 28 core-wait types (DIE-QC-67: launch on KW-PROV-1). hold_items unchanged.",
    "place_prefer": [
     "epyc10",
+    "epyc13",
     "epyc9",
     "intel2",
     "epyc8",
@@ -73165,7 +73173,8 @@
   "intel1": 1.0,
   "epyc8": 2.0,
   "epyc10": 3.0,
-  "epyc9": 3.0
+  "epyc9": 3.0,
+  "epyc13": 3.0
  },
  "host_share_note": "KW-FIX-46 11-12 COORD: S81/HBM waiters on epyc7/epyc8 drain to epyc9 first (1.9 TB, 26/96); remove when epyc9 fills",
  "src_retired": [
@@ -73777,5 +73786,6 @@
    },
    "why": "intel1 load 150-1245 on 112 cores (PROP-RSTRELAY 23:15, FLEET-OPS-R5): steer new kits and probes to epyc9/epyc10; restore the old values when intel1 load is under 60"
   }
- }
+ },
+ "note_onboard_epyc13": "ONBOARD-EPYC13 2026-11-29 (OWNER via COORD): epyc13 = Cherry 1078802 mighty-parakeet 84.32.189.120 (IP reused from terminated epyc11), 2x EPYC 7443 96T, 1 TB, 7.3 TB scratch2; += host_share and s81, s81_head, qwen_compute, qwen_kvsys hosts + place_prefer (after epyc10; HBM unchanged, no gen_hosts until src trees are copied). Revert: remove epyc13 from those lists."
 }
