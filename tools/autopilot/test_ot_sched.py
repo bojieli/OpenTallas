@@ -878,3 +878,32 @@ def test_compare_counts_a_shadow_decision_after_the_ticks_own_sweep_as_late_agre
     r = S.compare(dec, [(100.0, "s81/t7"), (100.0, "s81/z")], 0.0, 5000.0)
     assert [x["row"] for x in r["agree_late"]] == ["s81/t7"] and r["agree_late"][0]["lag_s"] == 71.0
     assert [x["row"] for x in r["tick_only"]] == ["s81/z"] and r["agree_frac"] == 0.5 and r["shadow_only"] == []
+
+
+def test_host_inputs_cache_applies_fresh_and_probes_when_stale(tmp_path):
+    calls = []
+
+    class K:
+        __file__ = "/rt/abc/tools/autopilot/kit_wave.py"
+        GEN_DISK_MIN_GB = 60
+
+        @staticmethod
+        def host_inputs(AP, cfg, st, status, ap_dir, sweep=True):
+            calls.append(sweep)
+            cfg["_otrun_status"] = status
+            cfg["_spill_marked"] = {"epyc7": {"s81"}}
+            cfg["_workroot_low"] = {}
+            st["src_incomplete_last"] = {"t": 1, "dies": {}}
+            K.GEN_DISK_MIN_GB = 90
+
+    class AP:
+        AP_DIR = tmp_path
+    (tmp_path / "cache").mkdir()
+    cfg, st = {"dies": {}}, {}
+    assert S.host_inputs_cached(K, AP, cfg, st, {"h": {}}, tmp_path) == "probed" and calls == [False]
+    K.GEN_DISK_MIN_GB = 60
+    cfg2, st2 = {"dies": {}, "_otrun_status": {"new": 1}}, {}
+    assert S.host_inputs_cached(K, AP, cfg2, st2, {}, tmp_path).startswith("cache") and calls == [False]
+    assert cfg2["_spill_marked"] == {"epyc7": ["s81"]} and cfg2["_otrun_status"] == {"new": 1}       # status is never taken from the cache
+    assert st2["src_incomplete_last"] == {"t": 1, "dies": {}} and K.GEN_DISK_MIN_GB == 90
+    assert S.host_inputs_cached(K, AP, {"dies": {}}, {}, {}, tmp_path, max_age=0) == "probed" and len(calls) == 2

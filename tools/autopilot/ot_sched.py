@@ -944,6 +944,84 @@ def seed_caches(sched_dir, state_root=None):
     return out
 
 
+HOST_INPUTS_MAX_AGE_S = float(os.environ.get("OT_SCHED_HOST_INPUTS_MAX_AGE_S", "600"))   # the tick re-derives them once per ~700 s pass
+HOST_INPUTS_REFRESH_S = float(os.environ.get("OT_SCHED_HOST_INPUTS_REFRESH_S", "120"))
+HOST_INPUTS_FRESH_KEYS = ("_otrun_status", "_hub", "_ap_dir")      # set from this pass's own status, never from the cache
+
+
+def _json_sets(o):
+    if isinstance(o, (set, frozenset)):
+        return sorted(o, key=str)
+    raise TypeError(type(o).__name__)
+
+
+def host_inputs_cached(K, AP, cfg, st, status, sched_dir, max_age=None, refresh=False):
+    """kit_wave.host_inputs (ssh probes of every gen host: 30-40 s) once per HOST_INPUTS_REFRESH_S in a background refresher, not in every
+    evaluation: the derived cfg fields, st["src_incomplete_last"] and the gen disk floor are kept in <sched>/cache/host_inputs.json and
+    applied when younger than max_age (the tick itself re-derives them once per pass).  refresh=True: always probe and write the cache.
+    -> "cache <age> s" | "probed" | "probed (not cacheable: <keys>)" """
+    path = Path(sched_dir) / "cache" / "host_inputs.json"
+    max_age = HOST_INPUTS_MAX_AGE_S if max_age is None else max_age
+    if not refresh:
+        try:
+            c = json.loads(path.read_text())
+            age = time.time() - float(c.get("t") or 0)
+            if 0 <= age < max_age and c.get("rt") == getattr(K, "__file__", ""):
+                for k, v in (c.get("cfg") or {}).items():
+                    cfg[k] = v
+                if c.get("src_incomplete_last") is not None:
+                    st["src_incomplete_last"] = c["src_incomplete_last"]
+                if c.get("gen_disk_min_gb") is not None and hasattr(K, "GEN_DISK_MIN_GB"):
+                    K.GEN_DISK_MIN_GB = c["gen_disk_min_gb"]
+                return f"cache {age:.0f} s"
+        except (OSError, ValueError, TypeError):
+            pass
+    before = {k: cfg[k] for k in cfg if k.startswith("_")}
+    K.host_inputs(AP, cfg, st, status, AP.AP_DIR, sweep=False)
+    derived, bad = {}, []
+    for k, v in cfg.items():
+        if not k.startswith("_") or k in HOST_INPUTS_FRESH_KEYS or (k in before and before[k] is v):
+            continue
+        try:
+            derived[k] = json.loads(json.dumps(v, default=_json_sets))
+        except (TypeError, ValueError):
+            bad.append(k)
+    if bad:
+        return f"probed (not cacheable: {', '.join(sorted(bad))})"
+    try:
+        write_json_atomic(path, {"t": time.time(), "rt": getattr(K, "__file__", ""), "cfg": derived,
+                                 "src_incomplete_last": st.get("src_incomplete_last"), "gen_disk_min_gb": getattr(K, "GEN_DISK_MIN_GB", None)})
+    except (OSError, TypeError, ValueError):
+        pass
+    return "probed"
+
+
+def refresh_host_inputs(status_raw, rt_tools, sched_dir, ap_dir=None, coord=None, hub=HUB_NAME):
+    """the background refresher (a forked child of the daemon): sandboxed like an evaluation, probes the hosts, writes the cache"""
+    violations = []
+    sys.dont_write_bytecode = True
+    tmp = Path(sched_dir) / "tmp"
+    tmp.mkdir(parents=True, exist_ok=True)
+    os.environ["TMPDIR"] = str(tmp)
+    install_sandbox([sched_dir], violations)
+    AP, K = _import_wave(rt_tools)
+    AP.DRY = True
+    if ap_dir:
+        AP.AP_DIR = K.AP_DIR = Path(ap_dir)
+    if coord:
+        AP.COORD = Path(coord)
+    AP.HUB_NAME = hub
+    AP.log = lambda m: None
+    AP.coord_append = lambda rel, line: None
+    if not hasattr(K, "host_inputs"):
+        return {"skipped": "rt has no host_inputs"}
+    cfg = K.load_config(K.read_config_text(AP))
+    st = K.load_state(AP.AP_DIR)
+    status = K.parse_otrun_status(status_raw or "")
+    cfg["_otrun_status"], cfg["_hub"] = {h: dict(v) for h, v in status.items()}, hub
+    return {"result": host_inputs_cached(K, AP, cfg, st, status, sched_dir, refresh=True), "violations": violations}
+
+
 def redirect_caches(K, AP, sched_dir):
     """point the wave's AP_DIR cache files at private copies in <sched>/cache: the host-tree receipt cache (copied fresh each pass, the
     shadow's own probe results added to the copy) and the phase-split diagnostic log.  Without this the sandbox refuses those writes and
@@ -1054,7 +1132,8 @@ def evaluate(dies, status_raw, rt_tools, sched_dir, ap_dir=None, coord=None, hub
     K.prune_stale_retries(cfg, st)
     K.load_counter_signed(cfg)
     if hasattr(K, "host_inputs"):                       # the tick's own per-host derivation (disk fall, gen floor, work_root/spill/src probes)
-        K.host_inputs(AP, cfg, st, status, AP.AP_DIR, sweep=False)
+        out_hi = host_inputs_cached(K, AP, cfg, st, status, sched_dir)
+        logs.append(f"host inputs: {out_hi}")
     cfg["_otrun_status"], cfg["_hub"] = {h: dict(v) for h, v in status.items()}, hub
     out = {"t": t0, "dies": {}, "todo": [], "would": [], "refused": {}, "violations": violations, "infra": [], "tainted": {}}
     keys = ("die", "item", "kind", "replicas", "block_sha", "parent_item", "infra")
@@ -1555,6 +1634,7 @@ class Daemon:
         self.only = set(dies) if dies else None
         self.evaluator = evaluator or evaluate_one
         self.drive_enabled = DRIVE_ENABLED
+        self.use_hi_refresher = evaluator is None        # the real evaluator only (tests inject their own)
         self.drive_locks = {}
         self.cfg_drive = set()
         self.hosts = hosts if hosts is not None else Hosts()
@@ -1781,10 +1861,39 @@ class Daemon:
         t = self._rt_target()
         return t != self.rt_target, t
 
+    def refresh_host_inputs_bg(self, now):
+        """start the host-input refresher (one at a time, every HOST_INPUTS_REFRESH_S); reap it without blocking"""
+        pid = getattr(self, "hi_pid", None)
+        if pid:
+            try:
+                done, _ = os.waitpid(pid, os.WNOHANG)
+            except ChildProcessError:
+                done = pid
+            if not done:
+                return
+            CHILDREN.discard(pid)
+            self.hi_pid = None
+        if not self.use_hi_refresher or now - getattr(self, "hi_t", 0.0) < HOST_INPUTS_REFRESH_S:
+            return
+        self.hi_t = now
+        status_raw, rt_tools = getattr(self.hosts, "raw", ""), self.rt_tools()
+        pid = os.fork()
+        if pid == 0:
+            _die_with_parent()
+            try:
+                os.nice(10)
+                refresh_host_inputs(status_raw, rt_tools, str(self.dir), ap_dir=str(self.ap_dir), coord=str(self.coord))
+            except BaseException:                        # noqa: BLE001  a failed refresh leaves the cache to age out: inline probe then
+                pass
+            os._exit(0)
+        CHILDREN.add(pid)
+        self.hi_pid = pid
+
     def step(self, now=None):
         """one loop turn: collect events, evaluate when due, reconcile when due -> evaluated?"""
         now = time.time() if now is None else now
         self.collect_events(now)
+        self.refresh_host_inputs_bg(now)
         if now - self.last_reconcile >= RECONCILE_S:
             self.last_reconcile = now
             self.add_event({"kind": "reconcile", "die": "*", "src": "timer"}, now)

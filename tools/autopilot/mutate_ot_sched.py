@@ -30,6 +30,8 @@ MUTANTS = [
     ("drive without OT_SCHED_DRIVE", 'want = set(getattr(self, "cfg_drive", set())) if self.drive_enabled else set()', 'want = set(getattr(self, "cfg_drive", set()))'),
     ("book ops not journaled", '            if ops and not K.journal_ops(Path(AP.AP_DIR), ops, src="ot-sched"):', "            if False:"),
     ("systemctl writes pass", "        return sub not in SYSTEMCTL_READ", "        return False"),
+    ("host-input cache never expires", "            if 0 <= age < max_age and", "            if 0 <= age and"),
+    ("status taken from the cache", "or k in HOST_INPUTS_FRESH_KEYS or", "or"),
     ("no synthetic row", "            synth(die, r, would[0])\n", "            pass\n"),
     ("notify raises", "    except Exception:                    # noqa: BLE001  a producer never fails on the scheduler\n        return None",
      "    except ZeroDivisionError:\n        return None"),
