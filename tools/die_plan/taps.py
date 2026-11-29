@@ -363,23 +363,45 @@ def _root():
 PLAN_DIR = None  # set by bind.py to the folder of the plan being bound (KW-FIX-45 11-12, COORD: plan-relative inputs)
 
 
+def input_candidates(rel, plan_dir=None, root=None):
+    """P-RTROOT-RELPATH 11-29 (COORD; QC 8 st_a/st_b types FileNotFoundError at sink_sites in kit_topology_dry: a plan-relative sink_bins
+    file resolved against the rt tools root): THE one resolution order for a relative plan input, plan tree before tool tree:
+      1. the PLAN folder: <plan dir>/<rel>, <plan dir>/sink_bins/<name> (plan_dir arg, else taps.PLAN_DIR, else $OT_PLAN_DIR)
+      2. the repo roots of the plan: ROOT arg, $OT_REPO_ROOT, every ancestor of the plan folder (a repo path inside the plan's own tree),
+         the working directory (the tree a gate / dry run executes in)
+      3. last, the tool checkout / rt root (this file's tree)"""
+    import os
+    from pathlib import Path
+    out = []
+    pd = plan_dir or PLAN_DIR or os.environ.get("OT_PLAN_DIR") or None
+    if pd:
+        pd = Path(pd)
+        out.append(pd / rel)
+        if "sink_bins/" in str(rel):
+            out.append(pd / "sink_bins" / str(rel).split("sink_bins/", 1)[1])
+    roots = [root, os.environ.get("OT_REPO_ROOT") or None]
+    if pd:
+        roots += list(Path(os.path.abspath(pd)).parents)
+    roots += [os.getcwd(), Path(__file__).resolve().parents[2]]
+    seen = set()
+    for r in roots:
+        if r and str(r) not in seen:
+            seen.add(str(r))
+            out.append(Path(r) / rel)
+    return out
+
+
 def input_path(rel, plan_dir=None, root=None):
-    """A plan input file (clock.sink_bins_file ...): an absolute path as given; else the PLAN folder first
-    (<plan dir>/<rel>, or <plan dir>/sink_bins/<name> for a repo path that names a sink_bins/ file), then the repo root.
-    Never the tool tree first: a plan packaged with its sink_bins/ binds against its own bytes."""
+    """A plan input file (clock.sink_bins_file ...): an absolute path as given; else the first existing input_candidates() entry
+    (plan folder, then the plan's repo roots, the tool tree last).  Never the tool tree first: a plan packaged with its sink_bins/
+    binds against its own bytes.  Nothing exists -> the old default path (ROOT or the repo root), so the error names it."""
     from pathlib import Path
     p = Path(rel)
     if p.is_absolute():
         return p
-    pd = plan_dir or PLAN_DIR
-    if pd:
-        pd = Path(pd)
-        cands = [pd / rel]
-        if "sink_bins/" in str(rel):
-            cands.append(pd / "sink_bins" / str(rel).split("sink_bins/", 1)[1])
-        for c in cands:
-            if c.is_file():
-                return c
+    for c in input_candidates(rel, plan_dir, root):
+        if c.is_file():
+            return c
     return Path(root or _root()) / rel
 
 

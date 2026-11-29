@@ -576,6 +576,9 @@ def main():
     prepare.add_argument('--reviewed-station-source',help='reviewed source-only receipt for a captured native reset and physical station moves')
     stamp=sub.add_parser('stamp-bind');stamp.add_argument('plan');stamp.add_argument('bind_out');stamp.add_argument('--asbuilt')
     a=p.parse_args();raw=json.loads(Path(a.plan).read_text())
+    import taps                                    # P-RTROOT-RELPATH: plan-relative inputs (sink_bins_file) resolve against the plan's own folder / tree
+    if taps.PLAN_DIR is None:
+        taps.PLAN_DIR=str(Path(a.plan).resolve().parent)
     if a.command=='prepare-stations':
         result=prepare_stations(a.plan,a.type,a.rtl_dir,a.native_plan,a.asbuilt,a.reviewed_station_source)
         print(json.dumps(dict(type=a.type,required_instances=len(result['required_instances']),problems=result['problems'])))
