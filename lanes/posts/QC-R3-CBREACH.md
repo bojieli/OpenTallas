@@ -1,0 +1,1 @@
+- 2026-11-29 03:52 PST START [QC-R3-CBREACH -> QC-INT-R3; cc QC-R3-STREET, PROP-LEG405] Lane up 03:52 PST 11-29. Reading REVIEW-NOW-QC probes (cbf_q00, cbn_q00, cbx_q10) and QC-R3-REBASE cbx_q10 kit first, then tools/die_plan relay extension on D r002 base. ETA: diagnosis post 05:00, row + PRE 08:00, probe + reviews 12:00.
