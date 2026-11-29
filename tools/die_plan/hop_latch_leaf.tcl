@@ -34,8 +34,8 @@ proc hll_clk {inst} {
 # HOPLATCH-CAPTURE-SIDE (TOOL-STAGEBAL 11-29, FABLE-KV-PV-CLKRST Row F; kv3_pv classes 7-9, ~1,330 ends to -620 ps): a latch
 # seated at its launch flop waits for its opening edge (T/2) and the whole hop wire lands on the latch -> capture leg (T/2 minus
 # the latch delay: 336 ps against 440-840 ps of data on 320-580 um hops).  When the launch -> capture distance exceeds
-# OT_HOP_LATCH_CAPTURE_UM (0 = off), the latch sits at the CAPTURE end instead and rides the capture flop's leaf (a macro capture:
-# the leaf of the nearest flop): the long wire then runs launch -> latch with the full cycle up to the latch closing edge (time
+# OT_HOP_LATCH_CAPTURE_UM (flow default 150 since the 11-29 A/B; 0 = off, the launch seat of LOCKUP-STATION-1130), the latch sits at the CAPTURE end instead and rides the capture flop's leaf (a macro capture:
+# the leaf of the nearest flop, only with OT_HOP_LATCH_CAPTURE_MACRO=1): the long wire then runs launch -> latch with the full cycle up to the latch closing edge (time
 # borrowing), the latch -> capture leg is a few um.  Hold: launch -> latch has the whole hop wire against the latch closing edge,
 # latch -> capture keeps the half cycle.  A latch whose captures spread over more than OT_HOP_LATCH_CAPTURE_SPREAD_UM (default
 # 150) from the chosen sink, or that only reaches output ports, keeps the launch seat.  The moved cells are legalised and their
@@ -113,7 +113,12 @@ proc hll_capture {li fi lim spread} {
   foreach s $sk { if {abs([lindex $s 0] - $x) + abs([lindex $s 1] - $y) > $spread} { return {} } }
   lassign [$fi getLocation] fx fy
   if {abs($fx - $x) + abs($fy - $y) <= $lim} { return {} }
-  if {$kind ne "flop"} { set net [hll_near_clk $x $y] }
+  # a macro capture stays at the launch seat unless OT_HOP_LATCH_CAPTURE_MACRO=1: the nearest flop leaf is not the core's
+  # clock (kv3_hg_v1p5 A5t6 4_cts, u_lk_nk_head* -> head-core pins: 2,659 hold ends, WHS -1,270 ps with the nearest-leaf clock)
+  if {$kind ne "flop"} {
+    if {[hll_um OT_HOP_LATCH_CAPTURE_MACRO 0] == 0} { return {} }
+    set net [hll_near_clk $x $y]
+  }
   if {$net eq ""} { return {} }
   return [list $x $y $net]
 }
@@ -125,7 +130,7 @@ proc hop_latch_leaf {tag} {
   set dbu [[ord::get_db_tech] getDbUnitsPerMicron]
   set lim [expr {([info exists ::env(OT_HOP_LATCH_LEAF_UM)] ? $::env(OT_HOP_LATCH_LEAF_UM) : 20.0) * $dbu}]
   set keep [expr {[info exists ::env(OT_HOP_LATCH_LEAF_SITE)] && $::env(OT_HOP_LATCH_LEAF_SITE) eq "keep"}]
-  set clim [expr {[hll_um OT_HOP_LATCH_CAPTURE_UM 0.0] * $dbu}]
+  set clim [expr {[hll_um OT_HOP_LATCH_CAPTURE_UM 150.0] * $dbu}]
   set cspread [expr {[hll_um OT_HOP_LATCH_CAPTURE_SPREAD_UM 150.0] * $dbu}]
   catch {unset ::hll_grid}
   set n 0; set same 0; set miss 0; set moved 0; set cap 0; set capmoved 0

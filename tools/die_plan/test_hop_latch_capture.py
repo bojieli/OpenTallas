@@ -92,11 +92,17 @@ def test_macro_capture_uses_nearest_flop_leaf():
               "mk TECH {}; proc TECH {m args} { return 1000 }\n"
               "flop N 390000 5000 CK3\nmk BLK {}; proc BLK {m args} { return {N F} }\n"
               "mk R {name ram master MMAC loc {400000 0} iterms {R.D}}\nmk R.D {mterm TD inst R dir in net NQ loc {400000 0}}\n"
-              "net NQ {R.D}\ncase {}\n")
+              "net NQ {R.D}\nset ::env(OT_HOP_LATCH_CAPTURE_MACRO) 1\ncase {}\nunset ::env(OT_HOP_LATCH_CAPTURE_MACRO)\ncase {}\n")
     assert out[0].split() == ["400000", "0", "CK3"]
+    assert out[1] == ""          # default: a macro capture keeps the launch seat (hg_v1p5 hold)
 
 
 def test_flow_wiring():
     s = TCL.read_text()
     assert "OT_HOP_LATCH_CAPTURE_UM" in s and "hll_capture $li $fi $clim $cspread" in s
     assert 'if {($::hll_moved_all || $cap) && $tag eq "after_leaf_affinity"' in s and "repair_design" in s
+
+
+def test_flow_default_is_150_flop_captures_only():
+    s = TCL.read_text()
+    assert "[hll_um OT_HOP_LATCH_CAPTURE_UM 150.0]" in s and "[hll_um OT_HOP_LATCH_CAPTURE_MACRO 0] == 0" in s
