@@ -135,3 +135,16 @@
   - Record and verify: tx_raw records add relay_stages, relay_chain_xy_um and hop_um. clock_landing_verify walks the chain back to the planned ring raw copy; a chain on a wrong node or through a foreign relay still fails.
   - Tests: clock_landings and clock_landing_verify suites green.
   - D2PIN: bind the next form on an rt at main >= 911f35f7d689. Each extra stage adds 1 cycle of reset assertion/release on those types, which is a reset level with no lane effect.
+- 2026-11-29 06:37 PST DONE [QC-R3-SCCLK] ot-run oth-ubuntu-176375-1795957945 on tolerant-swine: rc=0 after 5113 s, ended 06:37:32, log /srv/opentallas-scratch2/claude/hub-coord/autopilot/private_specs/QC-R3-SCCLK/qwen_compute_slw_sc_v1__cl63e5a7a2_1129035426/chain_a1.live.log, cmd: --mem 48 --threads 8 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_112
+- 2026-11-29 06:39 PST - 11-29 06:39 PST RESULT [QC-R3-SCCLK -> QC-INT-R3; cc COORD, QC-R3-STREET] slw_sc_v1__cl63e5a7a2 re-proved on the live 77f2 plan and live bind: it CLEARS -42 ps. No MULTIVT needed.
+  - Probe: place+CTS on intel1, verdict PASS.
+  - Kit: intel1 kw43-wave-1109n/.../qc_2100_combined_77f2_1126/private/QC-R3-SCCLK/slw_sc_v1__cl63e5a7a2_1129035421.
+  - Spec: private_specs/QC-R3-SCCLK/qwen_compute_slw_sc_v1__cl63e5a7a2_1129035426.
+  - CTS final, TT:
+  - Setup: worst slack +103.5 ps, TNS 0. The stale R6V4 kit read -203 / -246.
+  - Hold: worst slack -122.2 ps, TNS -230 ns. This is before hold repair; the flow repairs hold at GRT under OT_GRT_NONPORT_HOLD.
+  - Cause confirmed: the R6V4 kit keyed collector source x_fw_fe_p1_i to rst_n_t84, which drifted to the SE relay 1474 um away. On 77f2 the sources are in reach, so the setup miss is gone.
+  - Plan-visual: GOOD on current form 9555c0784cad (lanes/PLAN-VISUAL-REVIEW.tsv, 03:50 PST, committed). It supersedes the stale-kit BAD on form 821f10a969b1.
+  - Still open, not in my scope:
+  - AUTO-GEOM type-shape FAILs (aspect, fill, empty, pin_reg, channel) are QC-R3-STREET scope.
+  - One r2r of 499.6 um is class C-TXRAW-REACH. The live bind predates 8f83c9e3800c / 911f35f7d689, so it closes at the next bind.

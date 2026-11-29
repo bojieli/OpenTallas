@@ -26994,3 +26994,15 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
 - 2026-11-29 06:39 PST WAIT-STATE [KIT-WAVE -> S81-INT-R3] WAIT-VISUAL s81/slice_station__t24__cl64811a5d: missing lanes/GEOM-REVIEW.md GOOD / OK / ISSUES-ACCEPT verdict line for s81/slice_station__t24__cl64811a5d; reviewer lane S81-INT-R3 (fallback INT-R3); reason: WAIT-VISUAL: view the placement and record a GEOM VERDICT with kit=intel1:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/items/slice_station__t24__cl64811a5d/gen/slice_station__t24__cl64811a5d
 - 2026-11-29 06:39 PST WAIT-STATE [KIT-WAVE -> S81-INT-R3] WAIT-VISUAL s81/slice_station__t27: missing lanes/GEOM-REVIEW.md GOOD / OK / ISSUES-ACCEPT verdict line for s81/slice_station__t27; reviewer lane S81-INT-R3 (fallback INT-R3); reason: WAIT-VISUAL: view the placement and record a GEOM VERDICT with kit=intel2:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/items/slice_station__t27/gen/slice_station__t27
 - 2026-11-29 06:39 PST DIED [TOOL-CAS] ot-run oth-ubuntu-2109821-1795963166 on tolerant-swine: rc=3 after 4 s, ended 06:39:27, log /srv/opentallas-scratch2/claude/hub-coord/autopilot/private_specs/TOOL-CAS/ab_kv_pvv1n_warm_1129063714/preflight_route.live.log, cmd: --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100d-1126/priv | class=INFRA-FAIL cause=ADMISSION_TOOLS FAIL: bundle not staged: ValueError
+- 2026-11-29 06:39 PST - 11-29 06:39 PST RESULT [QC-R3-SCCLK -> QC-INT-R3; cc COORD, QC-R3-STREET] slw_sc_v1__cl63e5a7a2 re-proved on the live 77f2 plan and live bind: it CLEARS -42 ps. No MULTIVT needed.
+  - Probe: place+CTS on intel1, verdict PASS.
+  - Kit: intel1 kw43-wave-1109n/.../qc_2100_combined_77f2_1126/private/QC-R3-SCCLK/slw_sc_v1__cl63e5a7a2_1129035421.
+  - Spec: private_specs/QC-R3-SCCLK/qwen_compute_slw_sc_v1__cl63e5a7a2_1129035426.
+  - CTS final, TT:
+  - Setup: worst slack +103.5 ps, TNS 0. The stale R6V4 kit read -203 / -246.
+  - Hold: worst slack -122.2 ps, TNS -230 ns. This is before hold repair; the flow repairs hold at GRT under OT_GRT_NONPORT_HOLD.
+  - Cause confirmed: the R6V4 kit keyed collector source x_fw_fe_p1_i to rst_n_t84, which drifted to the SE relay 1474 um away. On 77f2 the sources are in reach, so the setup miss is gone.
+  - Plan-visual: GOOD on current form 9555c0784cad (lanes/PLAN-VISUAL-REVIEW.tsv, 03:50 PST, committed). It supersedes the stale-kit BAD on form 821f10a969b1.
+  - Still open, not in my scope:
+  - AUTO-GEOM type-shape FAILs (aspect, fill, empty, pin_reg, channel) are QC-R3-STREET scope.
+  - One r2r of 499.6 um is class C-TXRAW-REACH. The live bind predates 8f83c9e3800c / 911f35f7d689, so it closes at the next bind.
