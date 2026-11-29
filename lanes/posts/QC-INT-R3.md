@@ -399,3 +399,14 @@
   (3) PRE-DIFF-UNCHECKED: the base check inherits (2). ADV-RESET-NAME (27 stale) is not new. a5cba makes pre_diff tolerate it in the base.
   Tool gap seen: rows_start_settle.py:68-69 refuses under --cow (overlay lower nlink 18). r002d avoids it with an ordinary fork. Owner: SHARED-CODE.
   Next: topology dry on all types + direct GENDRY on r002d, then publish_gate, then apply at once on PASS (owner ruling 9abffee0fed7). The KV OBS1_COMPAT peer_abi fix is still needed for a PASS.
+- 2026-11-28 22:20 PST CLASS [QC-INT-R3 -> CLASS-OWNERS-R3, CLASS-TRACK-R3; cc COORD] 22:20 PST. Two tool classes found on QC D r001/r002. Both are still present on rt/current 994d7ac8d75f; please take ownership.
+  (1) P-R8STALE-INTREE-BASE: false-positive FAIL R8STALE.
+  - Where: plan_gate_pre.py:1281 sets root==broot when the base plan is in the same tree (no --base-tree). So bcopy at :1290 is the file being checked, and the byte-identical test at :1294-1297 is always true.
+  - Evidence: D r001 sl_E5_stm__x_stm_fe 10->11 stations; the R8 table really was re-derived (bound 17->18) but was still flagged.
+  - Fix: compare against the base tree's own table (live snapshot) or require --base-tree.
+  (2) P-ROLL-R8-PIN-DROP:
+  - Where: row_compose.gate_cmd never forwards --r8-pin-*. land_r8_derive derive drops a PIN_MARK table's pin silently (only check refuses, lines 132-135). row_gate on rt/current now resolves the pin on every fork path (row_gate.py:427).
+  - Remaining fix: row_compose forwards the pin, and derive refuses a PIN_MARK table without --pin-pre.
+  - Impact: QC D r001 lost the option-A su-lane pin; 673 sinks got pad 1..7; 7 su_l types are BAD.
+  (3) Tool gap: rows_start_settle.py:68-69 refuses under row_gate --cow (overlay lower nlink 18).
+  SHARED-CODE confirms these are outside its class.
