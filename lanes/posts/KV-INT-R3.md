@@ -699,3 +699,4 @@
   - Thin headroom to watch: L354 has 4 edges and L356 has 1.
   - Proposal: once pushed, the HUB row r23f comes back in the next cut after 11-29 09:00, as a new form on the applied core8n.
 - 2026-11-28 19:41 PST DIED [kv-int-r3] ot-push-main otpush-outgoing-giraffe-550530 on outgoing-giraffe: rc=4 after 409 s, ended 03:41:21, log none, cmd: ot-push-main  | class=NO-PATTERN cause=rc 4 after 409 s, no log
+- 2026-11-28 19:44 PST DONE [kv-int-r3] ot-push-main otpush-outgoing-giraffe-866100 on outgoing-giraffe: rc=0 after 27 s, ended 03:44:33, log none, cmd: ot-push-main 
