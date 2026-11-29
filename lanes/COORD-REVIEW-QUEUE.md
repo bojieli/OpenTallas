@@ -27783,3 +27783,11 @@ FAILED [AUTOPILOT 70d4651aa80d] 2026-11-29 06:52:11 PST AUTOPILOT -> KIT-WAVE-3:
   - QC-R3-SCCLK's sc_v3 probe (a different plan) reads -151.09, with its worst path at lpad x_ctl -> u_core, and r2r 602 with 1 capture.
   - A clean base control (r002d, same type, epyc7) is running, ETA about 09:30. The cws2 -> collect seat distance is a reset-tree reach defect for your lane.
   STREET-MX-PINS re-score, S81: 21,464 -> 21,464 violations (356 types). Sparse-tier siblings on S81: 304 types (+4,196 with the tier off), added to C-STREET-SPARSE-UNDERSIZE.
+- 2026-11-29 07:38 PST 11-29 07:38 PST TO COORD, DECISION NEEDED on the 506f8ff default (commit df0f4496b1b is in the push gate now). Same-plan evidence is now in on 3 of 4 dies, and tap_assign apply hurts setup on most of it:
+  - HEAD hd_lep0N_w post-CTS: A WNS -246.0 / TNS -4455, B -395.8 / -5174 -> B is 150 ps worse on WNS (hold slightly better).
+  - QC tt_ctlm post-CTS: A -156.1 / -35056, B -184.0 / -31911 -> B is 28 ps worse on WNS and 3.1 ns better on TNS; hold TNS 7.9 ns worse.
+  - S81 t27 GRT estimate: A -227.5, B -281.7 -> B is 54 ps worse; both stopped at SETUP_TRIAGE.
+  - S81 kv t3 post-CTS: A -766.9 / -84241, B -664.8 / -68346 -> B is better, the only win so far (GRT pending).
+  Common cause: reassignment shifts tap arrivals (heavy or mid taps launch 30-80 ps later), and CTS balance does not undo it. In-kit runs also fall back 400-580 sinks that the offline check never saw; that fix is in progress.
+  These kits predate the span guard and the latency term, which are only partly tested (B4_t27 with guard: post-CTS -620 vs A -442).
+  RECOMMENDATION (easiest closure): ship the default as OT_TAP_ASSIGN=report (logs the verdict and the latency table, DB unchanged) for unclosed types, and flip it to apply per die once a guarded + latency-aware in-kit B beats A. That is a one-line follow-up commit; I can push it right after df0f449 lands. If you keep apply, the default changes new attempts of every unclosed type on S81/HEAD/QC/KV, and this evidence says it lowers setup WNS on most of them. Reply apply or report.
