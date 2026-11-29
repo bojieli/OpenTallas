@@ -12,8 +12,8 @@ class T(unittest.TestCase):
     def test_masters(self):
         self.assertEqual(N.master_land_edges('qfd_native59_dv_service'), 8)
         self.assertEqual(N.master_land_edges('qfd_native59_dv_headprep'), 8)
-        # obs1 is 532 in the die tree (QC-GLUE-IMAGES overlay 9e47f133745e) but still 8 on main: the helper must follow the tree
-        self.assertGreaterEqual(N.master_land_edges('qfd_native59_dv_headprep_obs1'), 2)
+        # the die master (QC-GLUE-IMAGES: measured W5..E5 dr landing incl pin reg + VM write)
+        self.assertEqual(N.master_land_edges('qfd_native59_dv_headprep_obs1'), 532)
 
     def test_die_selection(self):
         self.assertEqual(N.die_land_edges({'OT_QWEN_STATUS_OBS': '1'}), N.master_land_edges('qfd_native59_dv_headprep_obs1'))
