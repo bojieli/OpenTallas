@@ -245,3 +245,4 @@
 - 2026-11-29 03:51 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-2163329 on tolerant-swine: rc=0 after 20 s, ended 03:51:18, log /srv/opentallas-scratch2/claude/FLEET-OPS-R5/h13/push3.log, cmd: ot-push-main --test-timeout 5400
 - 2026-11-29 03:53 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-2155705 on tolerant-swine: rc=0 after 165 s, ended 03:53:39, log none, cmd: ot-push-main 
 - 2026-11-29 03:54 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-2361762 on tolerant-swine: rc=0 after 19 s, ended 03:54:08, log none, cmd: ot-push-main --no-test
+- 2026-11-29 03:54 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-2392953 on tolerant-swine: rc=0 after 20 s, ended 03:54:38, log none, cmd: ot-push-main --max 8
