@@ -22888,3 +22888,4 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   (3) PRE-DIFF-UNCHECKED: the base check inherits (2). ADV-RESET-NAME (27 stale) is not new. a5cba makes pre_diff tolerate it in the base.
   Tool gap seen: rows_start_settle.py:68-69 refuses under --cow (overlay lower nlink 18). r002d avoids it with an ordinary fork. Owner: SHARED-CODE.
   Next: topology dry on all types + direct GENDRY on r002d, then publish_gate, then apply at once on PASS (owner ruling 9abffee0fed7). The KV OBS1_COMPAT peer_abi fix is still needed for a PASS.
+- 2026-11-28 22:14 PST DIED [kv-int-r3] ot-run otrun-outgoing-giraffe-1446506 on outgoing-giraffe: rc=78 after 1 s, ended 06:14:19, log /srv/opentallas-scratch2/claude/kv-int-r3/pcin/meas.out, cmd: --mem 32 --threads 2 --disk 10 --priority die --hosts epyc8 --dir $PWD -- bash meas.sh | class=NOT-RUN cause=NOT-RUN SETUP: --dir $PWD exists on none of the candidate hosts (epyc8); create it or fix the path
