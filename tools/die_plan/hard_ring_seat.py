@@ -33,6 +33,16 @@ Every value is derived, none is typed in:
             ring drops WREG / WRITE_CHUNK and the strict bind fails EMIT "bound ring ... differs from its signed hard child".
   band      keeps its rect (a hard-ring band is not a placement region: landing_band_core HARD-RING-BAND-1) and gains hard_core.
 Rings are seated largest width first.  Exit 0 when every requested ring is seated (or --auto: when >= 1 ring is seated).
+
+LAND-RESEAT (KV-LANDREACH 11-29, C-LAND-REACH): two options for rings that are ALREADY hard.
+  --reseat      a hard ring (band hard_core / u_bound.u_cland_<bus> in hard_cores) is taken out first: its hard_cores row,
+                its <inst>.clk core tap row and its landing_ring_wreg listing go, then it is seated as above (master by the
+                SAME rules: exact bound params, face class of the landing pin, so an ns ring on a W/E-face bus becomes the
+                ew master of the same params).  Without --reseat a hard ring is skipped as before.
+  --land-reach UM  the landing leg is a HALF-cycle capture (fall-edge fclk, 416.5 ps less the 166.6 ps input delay and
+                setup): a seat is kept only if every data bit's face pin -> ring d pin Manhattan (pins spread over the face
+                at face_pins_per_um around the landing pin, the d pins of the master's pins_file under orient, bit order
+                either way) is <= UM; candidates are ranked by that worst bit first, then the band shift.  0 = off (stock).
 """
 import argparse
 import copy
@@ -161,8 +171,54 @@ def _hit(b, O):
     return any(min(b[2], o[2]) > max(b[0], o[0]) + 1e-6 and min(b[3], o[3]) > max(b[1], o[1]) + 1e-6 for o in O)
 
 
-def seat(band, cw, ch, W, H, obs, pxy, grid=GRID, halo=HALO, margin=MARGIN, reach=REACH):
-    """least-shift lattice origin of a cw x ch box near the band centre, box+halo clear of obs, far corner <= reach."""
+def land_worst_fn(m, orient, pxy, face, W, H, ppu, bases):
+    """worst-bit landing distance of the master at origin (x, y): face window pins (n = d pins, ppu per um, centred on the
+    landing pin) -> d[i] under orient, both bit orders; None when the pins_file is missing"""
+    pf = _resolve(m["pins_file"] or "", bases)
+    if pf is None or pxy is None:
+        return None
+    pins = json.loads(pf.read_text()).get("pins", [])
+    pins = pins.values() if isinstance(pins, dict) else pins
+    ds = sorted((int(re.search(r"\[(\d+)\]", q["name"]).group(1)), q) for q in pins if q.get("name", "").startswith("d["))
+    w, h = m["outline_um"]
+    rel = [_xf(float(q["x"]), float(q["y"]), w, h, orient) for _, q in ds]
+    n = len(rel)
+    if not n:                                   # a pins file without d[] pins: no landing measure (stock seat only)
+        return None
+    L = n / ppu
+    win = []
+    for k in range(n):
+        t = (k + 0.5) / n * L - L / 2
+        win.append((min(max(pxy[0] + t, 0.0), W), pxy[1]) if face in ("N", "S") else (pxy[0], min(max(pxy[1] + t, 0.0), H)))
+
+    def worst(x, y):
+        best = None
+        for order in (rel, rel[::-1]):
+            d = max(abs(a[0] - (x + b[0])) + abs(a[1] - (y + b[1])) for a, b in zip(win, order))
+            best = d if best is None else min(best, d)
+        return best
+    return worst
+
+
+def own_corridor(t, pxy, face, W, H, touch=21.6):
+    """LAND-RESEAT: the clock keepouts that are the ring's OWN landing corridor (they touch the landing face within touch um
+    and span the landing pin along it), as cland_band_fit.obstacles expands them; a re-seated ring may sit in its corridor"""
+    import cland_band_fit as F
+    if pxy is None:
+        return []
+    halo = max(F.RT.CLEAR_UM, 8.64)          # the halo cland_band_fit.obstacles puts on a clock keepout
+    out = []
+    for x0, y0, x1, y1 in (t.get("clock") or {}).get("keepouts_um", []):
+        near = {"W": x0 <= touch, "E": x1 >= W - touch, "S": y0 <= touch, "N": y1 >= H - touch}[face]
+        span = (y0 <= pxy[1] <= y1) if face in ("W", "E") else (x0 <= pxy[0] <= x1)
+        if near and span:
+            out.append([x0 - halo, y0 - halo, x1 + halo, y1 + halo])
+    return out
+
+
+def seat(band, cw, ch, W, H, obs, pxy, grid=GRID, halo=HALO, margin=MARGIN, reach=REACH, land=None, land_reach=0.0):
+    """least-shift lattice origin of a cw x ch box near the band centre, box+halo clear of obs, far corner <= reach.
+    land_reach > 0 (LAND-RESEAT): only origins whose worst-bit landing distance land(x, y) <= land_reach, nearest first."""
     bx, by = (band[0] + band[2]) / 2 - cw / 2, (band[1] + band[3]) / 2 - ch / 2
     lo_x, hi_x = math.ceil(margin / grid - 1e-9), math.floor((W - margin - cw) / grid + 1e-9)
     lo_y, hi_y = math.ceil(margin / grid - 1e-9), math.floor((H - margin - ch) / grid + 1e-9)
@@ -180,16 +236,22 @@ def seat(band, cw, ch, W, H, obs, pxy, grid=GRID, halo=HALO, margin=MARGIN, reac
         for y in ys:
             if pxy is not None and max(abs(xx - pxy[0]) + abs(yy - pxy[1]) for xx in (x, x + cw) for yy in (y, y + ch)) > reach:
                 continue
-            cands.append((abs(x - bx) + abs(y - by), x, y))
+            if land_reach and land is not None:
+                lw = land(x, y)
+                if lw > land_reach:
+                    continue
+                cands.append((round(lw, 3), abs(x - bx) + abs(y - by), x, y))
+            else:
+                cands.append((0.0, abs(x - bx) + abs(y - by), x, y))
     cands.sort()
-    for _d, x, y in cands:
+    for _l, _d, x, y in cands:
         if not _hit([x - halo, y - halo, x + cw + halo, y + ch + halo], obs):
             return [x, y]
     return None
 
 
 def run(raw, tn, rtl_text, buses=None, auto=False, drop=("NARROW",), grid=GRID, halo=HALO, reach=REACH, event="HARD-RING-SEAT",
-        bases=(".",), resite_collector=False, resite_taps=False, plan_path=None):
+        bases=(".",), resite_collector=False, resite_taps=False, plan_path=None, reseat=False, land_reach=0.0):
     import cland_band_fit as F
     out = copy.deepcopy(raw)
     t = out["partition_types"][tn]
@@ -200,7 +262,7 @@ def run(raw, tn, rtl_text, buses=None, auto=False, drop=("NARROW",), grid=GRID, 
     cat = master_catalogue(raw)
     hard_insts = {h.get("physical_inst") for h in t.get("hard_cores") or []}
     want = sorted(bands) if auto else list(buses or [])
-    rep = dict(type=tn, seated=[], no_master=[], no_site=[], no_contract=[], skipped=[], soft_cells_removed_est=0)
+    rep = dict(type=tn, seated=[], no_master=[], no_site=[], no_contract=[], skipped=[], soft_cells_removed_est=0, reseated_from={})
     picks = []
     for bus in want:
         b = bands.get(bus)
@@ -208,8 +270,21 @@ def run(raw, tn, rtl_text, buses=None, auto=False, drop=("NARROW",), grid=GRID, 
             rep["skipped"].append(dict(bus=bus, why="no band" if b is None else "no bound ring in the RTL"))
             continue
         if b.get("hard_core") or f"u_bound.u_cland_{bus}" in hard_insts:
-            rep["skipped"].append(dict(bus=bus, why="already hard"))
-            continue
+            if not reseat:
+                rep["skipped"].append(dict(bus=bus, why="already hard"))
+                continue
+            old = [h for h in t.get("hard_cores") or [] if h.get("physical_inst") == f"u_bound.u_cland_{bus}"
+                   or h.get("inst") == b.get("hard_core")]
+            for h in old:
+                t["hard_cores"].remove(h)
+                ck = t.get("clock") or {}
+                ck["taps"] = [x for x in ck.get("taps") or [] if x.get("name") != f"{h['inst']}.clk"]
+                wr = ck.get("landing_ring_wreg")
+                if isinstance(wr, dict) and bus in (wr.get("buses") or []):
+                    wr["buses"] = [x for x in wr["buses"] if x != bus]
+            rep["reseated_from"][bus] = [dict(inst=h["inst"], module=h["module"], orient=h.get("orient"),
+                                              origin_um=h["origin_um"]) for h in old]
+            b.pop("hard_core", None)
         need = {k: v for k, v in bound[bus]["params"].items() if k not in drop}
         pxy = landing_pin(F, t, lc, bus)
         face = pin_face(pxy, W, H) if pxy is not None else None
@@ -237,10 +312,18 @@ def run(raw, tn, rtl_text, buses=None, auto=False, drop=("NARROW",), grid=GRID, 
     seated_boxes = []
     for _w, bus, m, pxy, face in picks:
         obs = F.obstacles(t, tn, None, None, lc_obs, bus) + seated_boxes
+        if bus in rep["reseated_from"]:
+            own = own_corridor(t, pxy, face, W, H)
+            if own:
+                obs = [o for o in obs if not any(all(abs(u - v) < 1e-6 for u, v in zip(o[:4], k)) for k in own)]
+                rep.setdefault("own_corridor", {})[bus] = own
         cw, ch = m["outline_um"]
         org, used_grid = None, grid
         for g in [grid] + [x for x in FALLBACK_GRIDS if x < grid]:
-            org = seat(bands[bus]["rect_um"], cw, ch, W, H, obs, pxy, grid=g, halo=halo, reach=reach)
+            land = (land_worst_fn(m, ORIENT[(m["face"], face)], pxy, face, W, H, float(t.get("face_pins_per_um") or 10.5), bases)
+                    if land_reach else None)
+            org = seat(bands[bus]["rect_um"], cw, ch, W, H, obs, pxy, grid=g, halo=halo, reach=reach, land=land,
+                       land_reach=land_reach)
             if org is not None:
                 used_grid = g
                 break
@@ -262,7 +345,9 @@ def run(raw, tn, rtl_text, buses=None, auto=False, drop=("NARROW",), grid=GRID, 
                   lib=m["lib"], module=m["module"],
                   note=(f"{event}: landing ring u_cland_{bus} as a hard child ring core (master {m['module']} SIGNED, exact "
                         f"bound params without {','.join(drop) or '-'}; seated by hard_ring_seat.py: least shift from the band "
-                        f"centre on the {used_grid:g}-um lattice, {halo:g}-um halo clear of the planning obstacles; 0 added cycles)"),
+                        f"centre on the {used_grid:g}-um lattice, {halo:g}-um halo clear of the planning obstacles; 0 added cycles"
+                        + (f"; LAND-RESEAT C-LAND-REACH: worst-bit landing <= {land_reach:g} um, was "
+                           f"{rep['reseated_from'][bus]}" if bus in rep["reseated_from"] else "") + ")"),
                   orient=orient, origin_um=org, outline_um=list(m["outline_um"]),
                   param_wrap=dict(base=m["base"], params=dict(sorted(m["params"].items()))),
                   physical_inst=f"u_bound.u_cland_{bus}", physical_master=m["module"], pins_file=m["pins_file"],
@@ -281,7 +366,8 @@ def run(raw, tn, rtl_text, buses=None, auto=False, drop=("NARROW",), grid=GRID, 
         seated_boxes.append([org[0] + dx, org[1] + dy, org[0] + dx + cw, org[1] + dy + ch])
         far = None if pxy is None else round(max(abs(x - pxy[0]) + abs(y - pxy[1]) for x in (org[0], org[0] + cw)
                                                   for y in (org[1], org[1] + ch)), 2)
-        rep["seated"].append(dict(bus=bus, inst=inst, grid_um=used_grid, master=m["module"], orient=orient, origin_um=org, outline_um=[cw, ch],
+        lw = land_worst_fn(m, orient, pxy, face, W, H, float(t.get("face_pins_per_um") or 10.5), bases)
+        rep["seated"].append(dict(land_worst_um=(round(lw(*org), 1) if lw else None), bus=bus, inst=inst, grid_um=used_grid, master=m["module"], orient=orient, origin_um=org, outline_um=[cw, ch],
                                   band_rect_um=bands[bus]["rect_um"], pin_um=pxy, face=face, far_corner_hop_um=far,
                                   reset_net=bound[bus]["rst_n"], master_cells=m["cells"], core_tap=tap))
         rep["soft_cells_removed_est"] += int(m["cells"] or 0)
@@ -312,6 +398,9 @@ def main(argv=None):
     ap.add_argument("--drop-param", default="NARROW"); ap.add_argument("--grid", type=float, default=GRID)
     ap.add_argument("--halo", type=float, default=HALO); ap.add_argument("--reach", type=float, default=REACH)
     ap.add_argument("--event", default="HARD-RING-SEAT")
+    ap.add_argument("--reseat", action="store_true", help="LAND-RESEAT: re-seat rings that are already hard (see the doc)")
+    ap.add_argument("--land-reach", type=float, default=0.0,
+                    help="LAND-RESEAT: worst-bit face pin -> d pin limit in um (half-cycle landing), nearest first; 0 = off")
     ap.add_argument("--resite-collector", action="store_true",
                     help="do not treat published collector_tree relay sites as obstacles (republish the tree afterwards)")
     ap.add_argument("--resite-taps", action="store_true",
@@ -324,14 +413,16 @@ def main(argv=None):
     out, rep = run(raw, a.type, Path(a.rtl).read_text(errors="replace"), buses=a.buses.split(",") if a.buses else None,
                    auto=a.auto, drop=tuple(x for x in a.drop_param.split(",") if x), grid=a.grid, halo=a.halo,
                    reach=a.reach, event=a.event, bases=tuple(a.root) or _default_bases(a.plan),
-                   resite_collector=a.resite_collector, resite_taps=a.resite_taps, plan_path=a.plan)
+                   resite_collector=a.resite_collector, resite_taps=a.resite_taps, plan_path=a.plan,
+                   reseat=a.reseat, land_reach=a.land_reach)
     Path(a.out).write_text(json.dumps(out, indent=1) + "\n")
     Path(a.report).write_text(json.dumps(rep, indent=1) + "\n")
     print(f"HARD-RING-SEAT {a.type}: seated {len(rep['seated'])}, no_master {len(rep['no_master'])}, no_site "
           f"{len(rep['no_site'])}, no_contract {len(rep['no_contract'])}, skipped {len(rep['skipped'])}; master cells ~{rep['soft_cells_removed_est']:,}")
     for s in rep["seated"]:
         print(f"  {s['bus']}: {s['master']} {s['orient']} at {s['origin_um']} (band {s['band_rect_um']}, pin face "
-              f"{s['face']}, far corner {s['far_corner_hop_um']} um)")
+              f"{s['face']}, far corner {s['far_corner_hop_um']} um, landing worst bit {s['land_worst_um']} um)"
+              + (f" was {rep['reseated_from'][s['bus']]}" if s["bus"] in rep["reseated_from"] else ""))
     for s in rep["no_master"] + rep["no_site"] + rep["no_contract"]:
         print(f"  NOT SEATED {s}")
     want = len(a.buses.split(",")) if a.buses else 1

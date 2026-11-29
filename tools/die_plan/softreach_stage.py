@@ -1,0 +1,197 @@
+#!/usr/bin/env python3
+"""softreach_stage.py (KV-LANDREACH 11-29, C-SOFTCELL-FANOUT-REACH fix generator): priced stations from a soft cell's site.
+
+softseat_census.py finds REACH-FAIL soft-cell legs: a first register (u_ist_<B>_0 / u_bout_<B>) fed by a soft plan cell output
+w_<inst>_<pin> whose seat is > hop um from the cell's best single site.  Two plan forms make them:
+  RESPREAD  an internal_stations row conn bus:<B> exists but its stations were seeded away from the cell (KV-HG-OPUS 'R8 bundle
+            mate' rows pile N FIRM stations within ~100 um of the exit face; 'estimated' vq rows start at a guessed logic site),
+            so the leg cell -> station 0 is one unpriced cycle of up to 2.3 mm.
+  NEWROW    no row: u_bout_<B> is the first register and the leg cell -> face window is one cycle.
+The generator (no hand seats; routing, count and seeds are cutroute_stage.route + wire_pipe.stages_needed / seed_sites):
+  site     = the cell's best single site: its relay seat if seated, else the L1 median of its legs' current destinations,
+             moved to the nearest grid point clear of the hard cores (+halo) when it falls inside one
+             (the same site softseat_census measures from; the cell is not seated - the stations pull the placer to it)
+  per bus B with >= 1 REACH-FAIL leg (all launching cells of B taken together; the farthest launcher's route is the chain):
+    route  = cutroute_stage.route(site -> row to_um | bus target window) round the hard cores (+halo)
+    need   = max(wire_pipe.stages_needed(route), ceil(route / hop) - 1)   (the CBC hop floors the calibrated count: wire_pipe's
+             651 ps / 0.72 ps/um x 1.15 reach is ~786 um, but pv_v1n CTS measured 2220 ps on the 2079 um leg, ~1.07 ps/um)
+    RESPREAD (row exists, k stations):  need <= k -> the k stations re-seeded along the route (0 cycles);
+                                        need >  k -> need stations along the route, +(need - k) cycles on B's outbound lanes
+    NEWROW: row {capture 'face bus B', conn 'bus:B', launch 'cell u_<inst>.<pin>', from_um site, regs_um seeds, to_um}, +need
+  lanes    fixed_cycles += added count (fwd side: max over rows of a lane), latency.lanes refreshed (cutroute_stage form)
+  every row edited carries a note naming this tool, the cell, the site, the route and the count.
+
+  softreach_stage.py PLAN --rt RT --bound-dir RTLDIR --types RE --out-dir DIR --tag TAG [--hop 405] [--halo 4.32] [--grid 8.64]
+Outputs DIR/ops_TAG.json, rep_TAG.json, plan_TAG.json (only when nothing is refused and no untouched lane changes latency)."""
+import argparse
+import copy
+import json
+import math
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import cutroute_stage as CR      # noqa: E402
+import softseat_census as SC     # noqa: E402
+
+
+HOP_MARGIN = 0.95
+
+
+def free_site(W, H, cores, p, grid, halo):
+    """p if it is clear of every hard core (+halo), else the nearest clear grid point (L1 rings): a median can fall inside a core"""
+    def clear(x, y):
+        return 0 <= x <= W and 0 <= y <= H and not any(r[0] - halo < x < r[2] + halo and r[1] - halo < y < r[3] + halo for r in cores)
+    if clear(*p):
+        return list(p)
+    for k in range(1, int((W + H) / grid) + 1):
+        cand = [(p[0] + i * grid, p[1] + (k - abs(i)) * sgn * grid) for i in range(-k, k + 1) for sgn in ((1, -1) if k - abs(i) else (1,))]
+        ok = [c for c in cand if clear(*c)]
+        if ok:
+            c = min(ok, key=lambda c: (abs(c[0] - p[0]) + abs(c[1] - p[1]), c))
+            return [round(c[0], 3), round(c[1], 3)]
+    return None
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("plan"); ap.add_argument("--rt", required=True); ap.add_argument("--bound-dir", required=True)
+    ap.add_argument("--types", required=True); ap.add_argument("--out-dir", required=True); ap.add_argument("--tag", required=True)
+    ap.add_argument("--hop", type=float, default=405.0); ap.add_argument("--halo", type=float, default=4.32)
+    ap.add_argument("--grid", type=float, default=8.64)
+    a = ap.parse_args(argv)
+    sys.path.insert(0, str(Path(a.rt) / "tools" / "die_plan"))
+    import schema as S          # noqa: E402
+    import check as C           # noqa: E402
+    import wire_pipe as WP      # noqa: E402
+
+    raw = json.loads(Path(a.plan).read_text())
+    new = copy.deepcopy(raw)
+    P = S.Plan(copy.deepcopy(raw))
+    cal = WP.load_calib()
+    used = {}
+    for r in raw["partitions"]:
+        used.setdefault(r["type"], []).append(r["name"])
+    lane_of = {}
+    lidx = {l["id"]: i for i, l in enumerate(raw["lanes"])}
+    for l in raw["lanes"]:
+        p0 = P.ports[l["ports"][0]]
+        lane_of.setdefault((p0["src"]["part"], p0["src"]["bus"]), []).append(l["id"])
+    res = SC.census(raw, a.bound_dir, a.types)
+    SC.reach(res, raw, lambda tn: C._bus_targets(P, tn), a.hop)
+    ops, bad, rep = [], [], dict(plan=a.plan, hop_um=a.hop, types={})
+    fwd = {}
+    for tn in sorted(res):
+        if tn not in used:
+            continue
+        legs = res[tn]
+        fail_bus = sorted({l["bus"] for l in legs if l["reach_fail"]})
+        if not fail_bus:
+            continue
+        T = new["partition_types"][tn]
+        tgt = C._bus_targets(P, tn)
+        W_, H_ = T["outline_um"]
+        cores = [[h["origin_um"][0], h["origin_um"][1], h["origin_um"][0] + h["outline_um"][0], h["origin_um"][1] + h["outline_um"][1]]
+                 for h in T.get("hard_cores") or []]
+        tr = rep["types"][tn] = dict(rows=[], unresolved=[])
+        for B in fail_bus:
+            bl = [l for l in legs if l["bus"] == B]          # every launching cell of B (fail or not): one chain must serve all
+            sites = {l["cell"]: free_site(W_, H_, cores, l["cell_site"], a.grid, a.halo) for l in bl if l.get("cell_site")}
+            sites = {k: v for k, v in sites.items() if v}
+            rows = [(i, r) for i, r in enumerate(T.get("internal_stations") or []) if r.get("conn") == f"bus:{B}"]
+            to = rows[0][1]["to_um"] if rows else (list(tgt[B][1]) if B in tgt else None)
+            if to is None or not sites:
+                tr["unresolved"].append(dict(bus=B, why="no destination window" if to is None else "no cell site"))
+                continue
+            best = None
+            for cell, st in sorted(sites.items()):
+                pts = CR.route(W_, H_, cores, st, to, a.grid, a.halo)
+                if pts is None:
+                    tr["unresolved"].append(dict(bus=B, why=f"cell {cell} site {st} has no route (inside a hard core)"))
+                    continue
+                L = WP.chain_length(pts)
+                if best is None or L > best[1]:
+                    best = (cell, L, pts, st)
+            if best is None:
+                continue
+            cell, L, pts, st = best
+            need = WP.stages_needed(L, cal)
+            if need == WP.LOGIC:
+                bad.append(f"{tn}.{B}: LOGIC-bound leg")
+                continue
+            wp_need = need
+            need = max(need, math.ceil(L / (a.hop * HOP_MARGIN)) - 1)   # 5 %: the census measures from the unsnapped median
+            k = len(rows[0][1].get("regs_um") or []) if rows else 0
+            n = max(need, k)
+            add = n - k
+            seeds = WP.seed_sites(pts, n) if n else []
+            form = "RESPREAD" if rows else "NEWROW"
+            note = (f"KV-LANDREACH softreach_stage (C-SOFTCELL-FANOUT-REACH): {form} soft-cell leg {'+'.join(sorted(sites))} -> {B}; "
+                    f"chain from {cell} best single site {st} (L1 median of its destinations), routed {L:.0f} um round the hard cores; "
+                    f"count {need} = max(wire_pipe {wp_need} (budget {WP.budget_ps(cal):.0f} ps), ceil(route/{a.hop:.0f})-1), {k} station(s) before"
+                    + (f", +{add} cycle(s) on the outbound lanes of {B} (OWNER pre-approved)" if add else ", 0 cycles (re-seeded)"))
+            info = dict(bus=B, form=form, cells=sorted(sites), chain_cell=cell, site=st, route_um=round(L, 1), wp_need=wp_need, need=need, before=k,
+                        after=n, add=add)
+            if rows:
+                for i, r in rows:                            # duplicate rows of one conn are kept in step
+                    r2 = dict(r, from_um=st, regs_um=seeds, launch=f"cell {cell}",
+                              note=note + " | was: " + str(r.get("note", ""))[:240])
+                    ops.append(dict(op="replace", path=CR.ptr("partition_types", tn, "internal_stations", i), value=r2))
+                    T["internal_stations"][i] = r2
+            elif n:
+                bits = max(int(l.get("bits") or 1) for l in bl)
+                row = dict(bits=bits, capture=f"face bus {B}", conn=f"bus:{B}", from_um=st, launch=f"cell {cell}", note=note,
+                           regs_um=seeds, to_um=to)
+                ops.append(dict(op="add", path=CR.ptr("partition_types", tn, "internal_stations", "-"), value=row))
+                T.setdefault("internal_stations", []).append(row)
+            lanes = sorted({lid for pn in used[tn] for lid in lane_of.get((pn, B), [])})
+            info["lanes"] = lanes
+            if add:
+                if not lanes:
+                    bad.append(f"{tn}.{B}: +{add} cycles but no outbound lane")
+                for lid in lanes:
+                    fwd[lid] = max(fwd.get(lid, 0), add)
+            tr["rows"].append(info)
+    for lid, n in sorted(fwd.items()):
+        i = lidx[lid]
+        f0 = int(new["lanes"][i].get("fixed_cycles", 0))
+        ops.append(dict(op="replace" if "fixed_cycles" in new["lanes"][i] else "add", path=CR.ptr("lanes", i, "fixed_cycles"), value=f0 + n))
+        new["lanes"][i]["fixed_cycles"] = f0 + n
+    P1 = S.Plan(copy.deepcopy(new))
+    lat = new.setdefault("latency", {}).setdefault("lanes", {})
+    rep["lanes"] = {}
+    for lid in sorted(fwd):
+        d0, d1 = P.lane_latency(lid), P1.lane_latency(lid)
+        row = dict(lat.get(lid) or {}, **{k: d1[k] for k in ("cycles", "natural", "fixed", "stations", "boundary", "faces", "pad") if k in d1})
+        ops.append(dict(op="replace" if lid in lat else "add", path=CR.ptr("latency", "lanes", lid), value=row))
+        rep["lanes"][lid] = dict(before=d0["cycles"], after=d1["cycles"])
+        lat[lid] = row
+    moved = [lid for lid in P.lanes if lid not in fwd and P.lane_latency(lid) != P1.lane_latency(lid)]
+    if moved:
+        bad.append(f"{len(moved)} untouched lanes change latency: {moved[:5]}")
+    rep.update(n_ops=len(ops), refused=bad)
+    out = Path(a.out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / f"ops_{a.tag}.json").write_text(json.dumps(ops, indent=1) + "\n")
+    (out / f"rep_{a.tag}.json").write_text(json.dumps(rep, indent=1) + "\n")
+    nrow = sum(len(t["rows"]) for t in rep["types"].values())
+    print(f"softreach_stage {a.tag}: {len(rep['types'])} types, {nrow} buses, {len(fwd)} lanes +cycles, {len(ops)} ops, refused {len(bad)}")
+    for tn, t in rep["types"].items():
+        for r in t["rows"]:
+            print(f"  {tn:24s} {r['form']:8s} {r['bus'][:40]:40s} route {r['route_um']:7.1f} need {r['need']} {r['before']}->{r['after']} "
+                  f"+{r['add']} {r['lanes']} from {r['chain_cell']}")
+        for u in t["unresolved"]:
+            print(f"  {tn:24s} UNRESOLVED {json.dumps(u)[:200]}")
+    for lid, v in rep["lanes"].items():
+        print("   lane", lid, v["before"], "->", v["after"])
+    for b in bad:
+        print("   REFUSE", b)
+    if bad:
+        return 2
+    (out / f"plan_{a.tag}.json").write_text(json.dumps(new, indent=1) + "\n")
+    print("wrote", out / f"plan_{a.tag}.json")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

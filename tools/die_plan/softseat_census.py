@@ -26,11 +26,12 @@ FIRST = re.compile(r"ot_dp_st\s*#\(\s*\.W\((\d+)\)\s*\)\s*(u_bout_(\w+?)|u_ist_(
 
 
 def seat_of(T, tgt, reg, bus):
-    """destination seat of a first register: first station seat for u_ist_<bus>_0, else the out bus target"""
+    """destination seat of a first register: the first station seat of the bus's internal_stations row (u_ist_<bus>_0; also
+    for u_bout_<bus> when the plan already carries a row the bind has not emitted yet: plan-ahead), else the out bus target"""
+    for r in T.get("internal_stations") or []:
+        if r.get("conn") == f"bus:{bus}" and r.get("regs_um"):
+            return list(r["regs_um"][0])
     if reg.startswith("u_ist_"):
-        for r in T.get("internal_stations") or []:
-            if r.get("conn") == f"bus:{bus}" and r.get("regs_um"):
-                return list(r["regs_um"][0])
         return None
     if tgt and bus in tgt:
         return list(tgt[bus][1])

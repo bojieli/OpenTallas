@@ -149,6 +149,34 @@ def test_two_rings_never_overlap_and_rerun_skips_hard():
     assert not rep2["seated"] and rep2["skipped"][0]["why"] == "already hard"
 
 
+def test_land_reseat_moves_a_hard_ring_to_its_face_and_replaces_its_tap():
+    """LAND-RESEAT (KV-LANDREACH 11-29, C-LAND-REACH): --reseat takes an inland hard ring out (hard_cores row, core tap row) and
+    seats it again by the stock rules; --land-reach keeps only seats whose worst data bit face pin -> d pin is within the limit"""
+    raw = plan()
+    with tempfile.TemporaryDirectory() as d:
+        bases = _views(d)
+        pf = Path(d) / "cores" / "kv_ring" / "p.json"
+        pins = json.loads(pf.read_text())["pins"] + [dict(name=f"d[{i}]", x=0.042, y=20.0 + 8.0 * i) for i in range(4)]
+        pf.write_text(json.dumps(dict(pins=pins)))
+        out, rep = H.run(raw, "tgt", RTL, buses=["w_bus"], event="T", reach=1000, bases=bases)
+        t = out["partition_types"]["tgt"]
+        ring = [h for h in t["hard_cores"] if h["inst"] == "cl_w_bus"][0]
+        ring["origin_um"] = [300.0, 300.0]                                    # an inland seat far from the W-face pin
+        for x in t["clock"]["taps"]:
+            if x["name"] == "cl_w_bus.clk":
+                x["xy"] = [341.0, 333.9]
+        out2, rep2 = H.run(out, "tgt", RTL, buses=["w_bus"], event="T", reach=1000, bases=bases, reseat=True, land_reach=60.0)
+        assert rep2["seated"] and rep2["reseated_from"]["w_bus"][0]["origin_um"] == [300.0, 300.0]
+        s = rep2["seated"][0]
+        assert s["land_worst_um"] <= 60.0 and s["origin_um"][0] < 60.0          # back at the W face
+        t2 = out2["partition_types"]["tgt"]
+        assert [h["inst"] for h in t2["hard_cores"]].count("cl_w_bus") == 1
+        taps = [x for x in t2["clock"]["taps"] if x["name"] == "cl_w_bus.clk"]
+        assert len(taps) == 1 and taps[0]["xy"][0] < 60.0
+        out3, rep3 = H.run(out, "tgt", RTL, buses=["w_bus"], event="T", reach=1000, bases=bases)
+        assert rep3["skipped"][0]["why"] == "already hard"                    # stock behaviour without --reseat
+
+
 if __name__ == "__main__":
     for n, f in sorted(globals().items()):
         if n.startswith("test_"):
