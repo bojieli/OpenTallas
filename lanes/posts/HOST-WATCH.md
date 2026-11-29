@@ -21,3 +21,4 @@
 - 2026-11-29 12:38 PST HOST-UP intel1 after 8 min
 - 2026-11-29 12:39 PST HOST-UP intel1 after 8 min
 - 2026-11-29 12:39 PST HOST-UP intel1 after 9 min
+- 2026-11-29 13:18 PST HOST-DOWN intel1 since 11-29 21:17 UTC: Timeout, server 185.8.107.41 not responding.
