@@ -93,3 +93,10 @@
   (3.23) TAPLOAD judges forms 4a6fa1cbda4a and 2f8b7e549cbc first (20 types), then the rest per form.
   (4.22) TAPLOAD re-judges the t12-based BAD verdicts on final-stage numbers.
   D3: the publish-gate dry gen hit WAIT-PLAN-VISUAL on slice_station__t18 (form 6c0efcb1f9b7). I rendered it (plan_lean_render: 0 overlaps, 0 outside, reach gate 0, worst 361 um) and recorded GOOD. The gate re-runs when the current run ends.
+- 2026-11-29 05:30 PST S81-INT-R3 11-29 05:30 PST status. formF replay admitted on epyc8: oth-ubuntu-1893224-1795958965 (plan 433845e0d913, manifest 086e12a572b8, strict bind.py all, refuse, baseline c085ccb76d2e).
+  formF = formE (D3 + T31 reach + up_s_3N_L1 fix) + physinst/core-tap/crs4 + views ba0/ba1/su_smc/seq_bfp/xrt1/xrt3 + SEQHOST A 4808a6d21409 + trimmed B b8ed4fde7e3b + SETTLE svc_lo land ee6a86ff2f8a.
+  formE r8 is HELD as superseded by formF (fallback only).
+  DEFERRED to formG: attn_hcore 693cf80b5872 (owner T31); XR v23 (owner XR, v23d running, leafup_i1 placement-order fix); TAPLOAD r3 (owner TAPLOAD, 11-30 09:00, unless ROW-READY first); t43 C-LEG405 (owner XR, 11-30 21:00); NNfd/capc5r views (owner T31); RSTSPREAD (PROP-RSTRELAY); FTCROSS t66 (PROP-FTCROSS).
+  D3: gate reruns automatically (s81intr3-d3chain5) after the current run, which fails on a pre-verdict dry gen; t18 plan-visual GOOD is recorded.
+  C-LPAD-RESET-LONG-PATH t12: spec posted (BITORDER). A/B/C arms (lockup on/off) are in row_gate on c085+formF. Existing lockup-on reset relay rows are flagged as siblings (t27 -442 recovery).
+  l5f signed off (SETTLE, signoff 84cad3a6ba79). Plan-visual: 2f8b7e549cbc 25 GOOD/1 BAD (t43); 4a6fa1cbda4a has none missing.
