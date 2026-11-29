@@ -986,6 +986,21 @@ def cpu_usec(cg):
     return int(m[1]) if m else None
 
 
+def slow_abc_note(cg, key, now):
+    """FLEET-OPS-R5 1.1: 'SLOW-ABC running (cpu +X s in Y s)' while the abc processes of the container's cgroup gained CPU since the stored sample
+    (~/.local/state/slow_abc.json, >= 60 s apart), else None.  slow_abc.py beside this file; without it (host not refreshed) nothing changes."""
+    try:
+        if os.path.dirname(os.path.abspath(__file__)) not in sys.path:
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import slow_abc as SA
+        pids = [int(x) for x in cg_read(cg, "cgroup.procs").split()] if cg else []
+        procs = SA.all_procs()
+        cpu, n = SA.abc_cpu(pids, procs)
+        return SA.judge("noprog|" + str(key), float(now), cpu, n)
+    except Exception:
+        return None
+
+
 def mem_gb(cg):
     try:
         return int(cg_read(cg, "memory.current").strip() or 0) / 2**30 if cg else 0.0
@@ -1219,6 +1234,14 @@ def scan(now=None, act=False, probe_s=4):
                 special = synth_mem_stall(read_text(log) if os.path.isfile(log) else "", now - mt)
             if special:
                 v, why, detail, row["klass"] = special
+            if kind == "yosys":
+                # FLEET-OPS-R5 1.1 (P-HUNGWATCH-CANCELS-SLOW-ABC): an abc process of this container that gains CPU is a slow synthesis, RUNNING: a NO-PROGRESS
+                # label from the silent yosys log becomes PROGRESS (never the other way: this check can only spare a job)
+                sa = slow_abc_note(cg, c["Id"][:12], now)
+                if sa:
+                    row["slow_abc"] = sa
+                    if v == "NO-PROGRESS" and not special:
+                        v, why = "PROGRESS", sa
             if kind == "grt" and log:
                 ev = grt_stuck(rounds_, (now - max(birth(log) or started, started)) / 3600)
                 if ev and grt_repair_progress(row):

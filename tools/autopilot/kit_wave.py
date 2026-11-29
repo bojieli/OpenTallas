@@ -18759,6 +18759,7 @@ import glob, json, os, re, stat, subprocess, sys
 roots = [r.rstrip('/') for r in json.loads(sys.argv[1])]
 me = os.getpid()
 hz = float(os.sysconf('SC_CLK_TCK'))
+PROC = os.environ.get('OT_PROC_ROOT', '/proc')   # tests point it at a fake /proc
 def under(p, r):
     return p == r or p.startswith(r + '/')
 def names_root(text, r):
@@ -18798,15 +18799,15 @@ def newest_log(top):
                 pass
     return best
 procs = {}
-for pid in filter(str.isdigit, os.listdir('/proc')):
+for pid in filter(str.isdigit, os.listdir(PROC)):
     if int(pid) == me:
         continue
     try:
-        st = open('/proc/%s/stat' % pid).read()
+        st = open('%s/%s/stat' % (PROC, pid)).read()
         f = st[st.rindex(')') + 2:].split()
-        cl = open('/proc/%s/cmdline' % pid, 'rb').read().decode('utf-8', 'replace').replace('\0', ' ')
+        cl = open('%s/%s/cmdline' % (PROC, pid), 'rb').read().decode('utf-8', 'replace').replace('\0', ' ')
         try:
-            cwd = os.readlink('/proc/%s/cwd' % pid)
+            cwd = os.readlink('%s/%s/cwd' % (PROC, pid))
         except OSError:
             cwd = ''
         procs[int(pid)] = (int(f[1]), sum(int(x) for x in f[11:15]) / hz, cl, cwd)
@@ -18848,7 +18849,10 @@ for r in roots:
         todo.extend(kids.get(p, []))
     logs = [newest_log(os.path.join(r))] if os.path.isdir(r) else []
     logs += [newest_log(os.path.join(j, 'work')) for j in stage[r]]
+    # FLEET-OPS-R5 1.1 SLOW-ABC: CPU of the abc / yosys-abc processes of the tree (a single-thread ABC is silent in the yosys log for hours)
+    abcs = [p for p in seen if re.match(r'^(?:yosys-abc|abc)$', os.path.basename(procs[p][2].split(' ')[0]))]
     out[r] = {'log': max(logs or [0.0]), 'cpu': round(sum(procs[p][1] for p in seen), 2), 'pids': len(seen),
+              'abc': round(sum(procs[p][1] for p in abcs), 2), 'abc_pids': len(abcs),
               'containers': sorted(set(names[r])), 'stage': stage[r][:4]}
 print(json.dumps({'HUNG_PROBE': out}))
 """
@@ -18861,7 +18865,7 @@ def progress_on_fleet(AP, roots, hosts):
     if not roots:
         return {}
     args = json.dumps(roots)
-    out = FleetMap({r: {"log": 0.0, "cpu": 0.0, "containers": [], "pids": 0} for r in roots})
+    out = FleetMap({r: {"log": 0.0, "cpu": 0.0, "containers": [], "pids": 0, "abc": 0.0, "abc_pids": 0} for r in roots})
     bad, ok = [], 0
     for h in hosts:
         line = _probe_host(AP, h, HUNG_PROBE, args, 300)
@@ -18879,6 +18883,8 @@ def progress_on_fleet(AP, roots, hosts):
             out[r]["log"] = max(out[r]["log"], float(v.get("log") or 0))
             out[r]["cpu"] += float(v.get("cpu") or 0)
             out[r]["pids"] += int(v.get("pids") or 0)
+            out[r]["abc"] += float(v.get("abc") or 0)
+            out[r]["abc_pids"] += int(v.get("abc_pids") or 0)
             out[r]["containers"] += [f"{h}:{n}" for n in v.get("containers") or []]
     if not ok:
         return None
@@ -19035,6 +19041,16 @@ def probe_bg(argv):
             pass
 
 
+def slow_abc_verdict(root, prog, ts):
+    """FLEET-OPS-R5 1.1: 'SLOW-ABC running (cpu +X s in Y s)' while the abc processes of this row's tree gained CPU between two probe samples >= 60 s apart
+    (the previous sample is in ~/.local/state/slow_abc.json); None otherwise.  Never raises, never cancels."""
+    try:
+        import slow_abc as SA
+        return SA.judge(root, float(ts), float(prog.get("abc") or 0), int(prog.get("abc_pids") or 0))
+    except Exception:
+        return None
+
+
 def reap_dead_scan(AP, cfg, st, now=None, minutes=None, watch_out=None):
     """-> [(key, kind, why)] (read-only; watch_out, a dict, receives each judged row's new hung_watch mark)"""
     now = now or time.time()
@@ -19094,6 +19110,12 @@ def reap_dead_scan(AP, cfg, st, now=None, minutes=None, watch_out=None):
                 hung, w, why = hung_judge(rec.get("hung_watch"), p, _prog_ts - m * 60.0, _prog_ts or now, hm, dead_min=dm)
                 if watch_out is not None:
                     watch_out[key] = dict(w, containers=list(p.get("containers") or [])) if hung else w
+                if not hung:
+                    # FLEET-OPS-R5 1.1 (P-HUNGWATCH-CANCELS-SLOW-ABC): measured ABC CPU growth = RUNNING; never HANG / POST6H / cancel for this row, report only
+                    _sa = slow_abc_verdict(roots[key], p, _prog_ts or now)
+                    if _sa:
+                        out.append((key, "SILENT", f"{_sa}; no stage-log output for {m:.0f} min, {p.get('abc_pids', 0)} abc process(es) (reported only)"))
+                        continue
                 _hk, _hw = (None, "") if hung else hang_judge(rec, w, _prog_ts or now, float(cfg.get("hang_output_min", HANG_OUTPUT_MIN) or 0),
                                                                hub_newest=_prog_ts - m * 60.0)
                 if hung:
