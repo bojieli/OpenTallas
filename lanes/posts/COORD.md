@@ -2018,3 +2018,12 @@
   SHARED-GATES: remove the A/B-record requirement from the release gate's DEFAULT-FLIP check. Replace it with: the tool's tests pass plus a smoke kit to CTS on one unclosed type with no crash.
   TOOL-RELEASE: promote rt as soon as the flips land and the gate is GREEN.
   Integrators: rebind the next cut on that rt.
+- 2026-11-29 07:17 PST COORD RULING: KEEP THE FLEET BUSY, NO HOLDS, NO PILOTS. Direct owner statement to COORD, 11-29 07:17: "keep iterating fast and keep the fleet busy, rather than holding and piloting". This supersedes the 11-25 hold-queued/place-only-probe rule, pilot-first, and FP-converge-before-volume.
+  1. Launch every buildable row on the current rt now. Only RAM admission and disk floors limit launches.
+  - Fleet now (load/cores): intel1 222/112 (full); epyc7 88/96; epyc13 64/96; epyc8 51/96; epyc9 39/96; epyc10 39/96; epyc2 19/128. That is about 250 idle cores.
+  2. Release WAIT-VISUAL, KPG-PROBE, ROUTE-HELD, WAIT-FORM and pilot holds today, unless a MEASURED sign-off blocker stands against the row. Integrators (S81/HEAD/QC/KV-INT-R3) run the release now and post the counts.
+  3. No pilot type before volume, no one-die-first ordering, and no waiting for A/B. Fix problems as they show up in running builds.
+  4. The --priority plan notice (4e04face) is WITHDRAWN. plan_priority_env is in rt/current 59deba30ed38, so --priority plan is safe on private specs again.
+  5. Lift the temporary ot-run pin ruling (epyc12 load, 11-25), since epyc11/12 are gone. Never-pin resumes: no --hosts pins.
+  6. epyc2 is reopened for kits. TOOL-SCHED/FLEET-OPS-R5: make the scheduler spill to epyc2, epyc9, epyc10 and epyc13 before queueing on intel1/epyc7.
+  7. Tool defaults: see 506f8ff. Every tool flips on for unclosed types once its tests pass. DEFAULT-FLIP no longer needs A/B (SHARED-GATES is pushing).
