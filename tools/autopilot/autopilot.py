@@ -3517,32 +3517,106 @@ def retry_unversioned_spare(st, status_text=None):
     return True, why
 
 
+RETRY_UNVERSIONED_MEMO_S = 6 * 3600                     # a negative verdict is trusted this long while its key is unchanged
+RETRY_UNVERSIONED_GUARD_S = 25                          # stop starting new resolutions this long before the phase budget
+RETRY_NEGATIVE_PREFIXES = ("no flow release tag carries", "flow tag ")   # stable verdicts; "src commit ... not found", unreadable watch list etc. stay retried every tick
+
+
+def _ru_memo_path():
+    return AP_DIR / "retry_unversioned_memo.json"
+
+
+def _ru_memo_load():
+    try:
+        m = json.loads(_ru_memo_path().read_text())
+        return m if isinstance(m, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _ru_memo_save(m):
+    if DRY:
+        return
+    try:
+        AP_DIR.mkdir(parents=True, exist_ok=True)
+        tmp = AP_DIR / f".retry_unversioned_memo.json.{os.getpid()}"
+        tmp.write_text(json.dumps(m, indent=0, sort_keys=True))
+        os.replace(tmp, _ru_memo_path())
+    except OSError:
+        pass
+
+
+def _ru_fingerprint():
+    """everything resolve_provenance / apply_legacy / resign_carry read that is NOT a field of the job: the flow release tags on origin
+    (names + commits), the flow watch/exclude/die_plans of origin/main tools/flow_canary/canaries.json, and the RE-SIGN release cache.
+    A new origin/main commit that does not touch canaries.json leaves it unchanged: provenance depends on the job's own src commit
+    (manifest of that commit vs the manifests of the tags), not on main HEAD."""
+    h = hashlib.sha256()
+    h.update(json.dumps(_all_flow_tags()).encode())
+    h.update(json.dumps(sorted(_flow_tag_commits().items())).encode())
+    h.update((read_repo("tools/flow_canary/canaries.json") or "").encode())
+    try:
+        stt = RELEASE_CACHE.stat()
+        h.update(f"{stt.st_mtime_ns}:{stt.st_size}".encode())
+    except OSError:
+        h.update(b"nocache")
+    return h.hexdigest()[:20]
+
+
+def _ru_job_key(j, fp):
+    return "|".join(str(x) for x in (j.get("src"), j.get("flow", ""), j.get("die"), j.get("archive"), (j.get("signoff") or {}).get("odb"),
+                                     j.get("started"), j.get("ran_on"), j.get("host"), j.get("src_commit"), fp))
+
+
 def retry_unversioned(st):
     """an archived SIGNED-UNVERSIONED run is promoted once a flow release tag carries exactly its flow, or (KW-FIX-4
-    11-03) once a valid RE-SIGN of its same routed DB on a released flow tag exists (resign_carry)"""
+    11-03) once a valid RE-SIGN of its same routed DB on a released flow tag exists (resign_carry).
+    P-AUTOPILOT-TICK-OVERRUN 11-29: a job whose negative verdict (no tag carries its flow) is younger than 6 h and whose key (job id, src,
+    flow, die, archive, routed DB, start, + the tag/canaries/release-cache fingerprint) is unchanged is skipped; resolution is walked from a
+    round-robin cursor in small parallel batches and stops GUARD s before the phase budget, the rest resumes next tick."""
     # WF-1 11-14 (#4): resolve_provenance (git rev-parse / fetch / flow-tag diffs) is per (src, flow, die), not per job, and its
     # git calls are independent: resolve each distinct key once, on a small thread pool, then walk the jobs
     from concurrent.futures import ThreadPoolExecutor
     t0 = time.time()
-    keys = sorted({(j["src"], j.get("flow", ""), j.get("die")) for j in st["jobs"].values()
-                   if j.get("status") == "SIGNED-UNVERSIONED" and j.get("archive")}, key=str)
-    provs = {}
-    if keys:
-        def _one(k):
-            try:
-                return k, resolve_provenance(*k)
-            except Exception as e:                      # a failed lookup is retried next tick
-                return k, {"src_commit": "", "flow_tag": "", "error": f"{type(e).__name__}: {e}"[:200]}
-        with ThreadPoolExecutor(max_workers=6) as ex:
-            provs = dict(ex.map(_one, keys))
-    done_n = 0
-    for j in st["jobs"].values():
-        if j.get("status") != "SIGNED-UNVERSIONED" or not j.get("archive"):
+    limit = RETRY_UNVERSIONED_S - RETRY_UNVERSIONED_GUARD_S
+    memo = _ru_memo_load()
+    fp = _ru_fingerprint()
+    cands = sorted((j for j in st["jobs"].values() if j.get("status") == "SIGNED-UNVERSIONED" and j.get("archive")),
+                   key=lambda j: str(j.get("id")))
+    cur = str(memo.get("_cursor") or "")
+    i0 = next((i for i, j in enumerate(cands) if str(j.get("id")) > cur), 0) if cur else 0
+    order = cands[i0:] + cands[:i0]
+    live = {j["id"] for j in cands}
+    for k in [k for k in memo if k != "_cursor" and k not in live]:
+        del memo[k]
+    todo, skipped = [], 0
+    for j in order:
+        m = memo.get(j["id"])
+        if m and m.get("key") == _ru_job_key(j, fp) and time.time() - float(m.get("t", 0)) < RETRY_UNVERSIONED_MEMO_S:
+            skipped += 1
             continue
-        if done_n >= RETRY_UNVERSIONED_MAX or time.time() - t0 > RETRY_UNVERSIONED_S:
-            log(f"RETRY-UNVERSIONED budget used ({done_n} promoted, {time.time() - t0:.0f} s): rest next tick")
+        todo.append(j)
+    provs = {}
+
+    def _one(k):
+        try:
+            return k, resolve_provenance(*k)
+        except Exception as e:                      # a failed lookup is retried next tick
+            return k, {"src_commit": "", "flow_tag": "", "error": f"{type(e).__name__}: {e}"[:200]}
+    pending = list(dict.fromkeys((j["src"], j.get("flow", ""), j.get("die")) for j in todo))
+    with ThreadPoolExecutor(max_workers=6) as ex:
+        while pending and time.time() - t0 < limit:
+            batch, pending = pending[:6], pending[6:]
+            provs.update(ex.map(_one, batch))
+    done_n = 0
+    stopped = None
+    for j in todo:
+        k = (j["src"], j.get("flow", ""), j.get("die"))
+        if done_n >= RETRY_UNVERSIONED_MAX or time.time() - t0 > RETRY_UNVERSIONED_S or k not in provs:
+            stopped = j
+            log(f"RETRY-UNVERSIONED budget used ({done_n} promoted, {time.time() - t0:.0f} s, {skipped} memo-skipped): rest next tick from {j['id']}")
             break
-        prov = dict(provs[(j["src"], j.get("flow", ""), j.get("die"))])
+        prov = dict(provs[k])
         if prov.get("error"):
             j["prov_error"] = prov["error"]
             if apply_legacy(j):
@@ -3550,6 +3624,8 @@ def retry_unversioned(st):
             else:
                 rc_ = resign_carry(j)
                 if not rc_:
+                    if str(prov["error"]).startswith(RETRY_NEGATIVE_PREFIXES):
+                        memo[j["id"]] = {"key": _ru_job_key(j, fp), "t": time.time(), "verdict": "no-promotion"}
                     continue
                 j["resign_carry"] = rc_
                 prov = {"src_commit": prov.get("src_commit") or j.get("src_commit", ""), "flow_tag": rc_["flow_tag"]}
@@ -3567,6 +3643,11 @@ def retry_unversioned(st):
         log(f"PROMOTE {j['id']} {j['die']}/{j['type']}: SIGNED-UNVERSIONED -> signed.tsv (src {j['src_commit'][:12]}, "
             f"flow {j['flow_tag']}" + (f" via RE-SIGN {j['resign_carry']['host']}:{j['resign_carry']['record']}"
                                        if j.get("resign_carry") else "") + ")")
+    memo["_cursor"] = str(stopped["id"]) if stopped is not None else ""
+    if memo["_cursor"]:                                  # resume AT the stopped job: cursor is "just before" it
+        prev = [str(x.get("id")) for x in cands if str(x.get("id")) < memo["_cursor"]]
+        memo["_cursor"] = prev[-1] if prev else ""
+    _ru_memo_save(memo)
 
 
 def canary_wave_gate(row):
