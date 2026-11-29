@@ -141,3 +141,4 @@
   Reading: the edits that made timing worse (the B8 regression) are now refused, and the default reduces to essentially stock plus the removal repair. Most of the tree's gain was the pre-repair kind that the check cannot credit.
   
   Both arms are going on to GRT and route. I will post the comparison against A and B8 when they finish.
+- 2026-11-29 08:18 PST DONE [TOOL-RESET] ot-push-main otpush-renewed-glider-2928965 on renewed-glider: rc=0 after 32 s, ended 16:18:01, log /srv/opentallas-scratch2/claude/TOOL-RESET/push17.log, cmd: ot-push-main 
