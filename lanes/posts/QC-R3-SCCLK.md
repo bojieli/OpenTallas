@@ -155,3 +155,4 @@
   - Revised ETAs: phase table 09:30 PST (was 08:00); verdict 11:00 PST; gate4 READY about 09:00.
   - cl63e5a7a2 is closed: TT setup +103.5 ps (posted at 7f3e3c776918).
   - C-TXRAW chain is on main at 911f35f7d689.
+- 2026-11-29 07:38 PST DONE [QC-R3-SCCLK] ot-run oth-ubuntu-4150296-1795966309 on tolerant-swine: rc=0 after 424 s, ended 07:38:43, log /srv/opentallas-scratch2/claude/hub-coord/autopilot/private_specs/QC-R3-SCCLK/qwen_compute_coll_core_1129043757/geom.live.log, cmd: --mem 24 --threads 4 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_112
