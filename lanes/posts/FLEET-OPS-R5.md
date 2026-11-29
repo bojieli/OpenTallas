@@ -243,3 +243,4 @@
   Going forward: use `ot-tree-cow SRC OUT -- CMD` for native gates and `ot-tree-fork --only` for Docker gates (both in rt/current), remove each gate fork after the gate result is saved, and run die gates through `ot-gate-once --key-from-argv -- ...` under ot-run.
 - 2026-11-29 03:50 PST DIED [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-2144422 on tolerant-swine: rc=2 after 1 s, ended 03:50:49, log none, cmd: ot-push-main  | class=SETUP cause=died after 1 s with no log: the command failed at start (rc 2)
 - 2026-11-29 03:51 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-2163329 on tolerant-swine: rc=0 after 20 s, ended 03:51:18, log /srv/opentallas-scratch2/claude/FLEET-OPS-R5/h13/push3.log, cmd: ot-push-main --test-timeout 5400
+- 2026-11-29 03:53 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-2155705 on tolerant-swine: rc=0 after 165 s, ended 03:53:39, log none, cmd: ot-push-main 
