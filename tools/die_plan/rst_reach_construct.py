@@ -522,10 +522,14 @@ def main(argv=None):
         c = census(raw, a.plan, a.tree, only)
         print(json.dumps(summarize(c)))
         doc = dict(summary=summarize(c), types=c)
-        if a.rtl_dir:                 # absent = byte-identical census output; never changes the exit code
-            import rstfan_census
-            fan = rstfan_census.census(raw, a.rtl_dir, only or None)
-            print("RSTFAN_CENSUS " + json.dumps(fan["summary"], sort_keys=True))
+        if a.rtl_dir:                 # absent = byte-identical census output; report-only: never changes the exit code
+            try:
+                import rstfan_census
+                fan = rstfan_census.census(raw, a.rtl_dir, only or None)
+                print("RSTFAN_CENSUS " + json.dumps(fan["summary"], sort_keys=True))
+            except Exception as e:    # noqa: BLE001 -- a report must not fail the census
+                fan = {"error": f"{type(e).__name__}: {e}"}
+                print("RSTFAN_CENSUS " + json.dumps(fan, sort_keys=True))
             doc["rstfan"] = fan
         if a.json:
             Path(a.json).write_text(json.dumps(doc, indent=1) + "\n")
