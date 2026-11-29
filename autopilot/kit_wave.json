@@ -38337,7 +38337,6 @@
     "serdes__t14@6:fix=eda19506a55",
     "serdes__t14@2",
     "slice_station__t29__clc7772371@7:fix=4f638b4e9f8d",
-    "slice_station__t45@8:fix=4f638b4e9f8d",
     "slice_station__t6__cl0755c26e@7:fix=4f638b4e9f8d",
     "serdes__t12@3:fix=257642da66",
     "serdes__t14@4:fix=257642da66",
@@ -41202,7 +41201,11 @@
     "col_h9_r0_p1__t1",
     "col_h10_r1__t1"
    ],
-   "tools_sha_prev_sharedcode": "b521092f9e17"
+   "tools_sha_prev_sharedcode": "b521092f9e17",
+   "retry_removed_intr3_t45": {
+    "key": "slice_station__t45@8:fix=4f638b4e9f8d",
+    "why": "S81-INT-R3 11-29 00:55 (FABLE-FLOW-0050 item 4): stale fix key re-picked t45 on 21 ticks, each parked at WAIT-PLAN-VISUAL (no plan-visual GOOD on form 4ee04b6a, same c085 input). t45 relaunches on formE (C-LEG405 leaf reach, new input) as a probe; restore = re-add this key."
+   }
   },
   "s81_head": {
    "enabled": true,
