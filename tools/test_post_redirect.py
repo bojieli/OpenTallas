@@ -116,3 +116,19 @@ def test_dead_chain_end_falls_through():
     live = {"a-r2": ("dead", "QC-INT-R2")}
     new, notes = pr.rewrite("N [W -> A-R1] x", status, live)
     assert "A-R2" in new and "QC-INT-R2" in new.split("\n")[0]
+
+
+def test_lane_with_a_fresh_post_is_live_even_if_the_map_says_dead(tmp_path):
+    """P-DEAD-LANE-ROUTING 11-28: a START post must make the lane live at once (the map is rebuilt hourly)"""
+    import os, sys, time
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import post_redirect as PR
+    (tmp_path / "lanes/posts").mkdir(parents=True)
+    (tmp_path / "lanes/DEAD-LANES.tsv").write_text("lane\tdie\tclasses\tagent\tlast_post\tstatus\tintegrator\nLEC-R3\tQC\t-\t-\t-\tdead\tQC-INT-R3\nOLD-LANE\tQC\t-\t-\t-\tdead\tQC-INT-R3\n")
+    (tmp_path / "lanes/posts/LEC-R3.md").write_text("- START\n")
+    old = tmp_path / "lanes/posts/OLD-LANE.md"
+    old.write_text("- x\n")
+    t = time.time() - 7200
+    os.utime(old, (t, t))
+    m = PR.load_live_map(tmp_path)
+    assert m["lec-r3"][0] == "live" and m["old-lane"][0] == "dead"

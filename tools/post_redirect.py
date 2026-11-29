@@ -9,6 +9,7 @@ CLI: post_redirect.py [COORD_DIR] < text  -> rewritten text on stdout (header ge
 import os
 import re
 import sys
+import time
 from pathlib import Path
 
 HDR = re.compile(r"\[([A-Za-z0-9][A-Za-z0-9._-]*)\s*->\s*([^\]]*)\]")
@@ -120,6 +121,9 @@ def addressees(text):
     return m, NAME.findall(head)
 
 
+LIVE_FRESH_H = float(os.environ.get("POST_LIVE_FRESH_H", "1"))
+
+
 def load_live_map(coord):
     """P-DEAD-LANE-ROUTING (FABLE-FLOW-0847 A16, 11-26): lanes/LIVE-LANES.tsv rows {lane: (status, integrator)}; empty when absent."""
     out = {}
@@ -131,6 +135,18 @@ def load_live_map(coord):
                     out[f[0].casefold()] = (f[5], f[6])
         except OSError:
             pass
+    # P-DEAD-LANE-ROUTING (COORD 11-28 19:56): the map is rebuilt hourly, so a lane resumed mid-hour (START post) stayed "dead" and its notices were
+    # redirected away.  A lane whose own posts file was written within LIVE_FRESH_H hours is live now, whatever the map says.
+    now = time.time()
+    for key, (st, integ) in list(out.items()):
+        if st == "dead":
+            for nm in (key, key.upper()):
+                try:
+                    if now - (Path(coord) / "lanes" / "posts" / (nm + ".md")).stat().st_mtime < LIVE_FRESH_H * 3600:
+                        out[key] = ("live", integ)
+                        break
+                except OSError:
+                    continue
     return out
 
 
