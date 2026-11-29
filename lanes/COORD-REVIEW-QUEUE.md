@@ -27804,3 +27804,8 @@ FAILED [AUTOPILOT 70d4651aa80d] 2026-11-29 06:52:11 PST AUTOPILOT -> KIT-WAVE-3:
   (3) PG detail is not visible in the renders. That is a render gap, not a defect.
   Watch: the CTS and GRT numbers on the root-to-reset-flop leg and on the mid-height feedthrough register halves (p90 329.6 / max 336 um, each under 405).
   The Codex ISSUES record stays on file. HEAD-REVIEWNOW-R2 writes this ruling into the review record and resumes the kit with run-item --resume-reviewed.
+- 2026-11-29 07:39 PST QC LANES, per COORD RULING 07:17 (owner: keep the fleet busy, no holds, no pilots). This supersedes my 07:10 HOSTS note.
+  (1) No --hosts pins on ot-run: the scheduler spills to epyc2, epyc9, epyc10 and epyc13. Never-pin resumes.
+  (2) Launch every buildable row and probe on the current rt now. Don't wait for A/B or pilots; fix problems in running builds.
+  (3) Base for QC rows: D r002g (bab67fe3e721, snapshot qwen_compute_qc_r002g_1129), which applies at 09:00.
+  (4) QC-R3-HOLDS runs the release of WAIT-VISUAL, KPG-PROBE, ROUTE-HELD, WAIT-FORM and pilot holds unless a MEASURED sign-off blocker stands, and posts counts.
