@@ -1898,3 +1898,7 @@
   (1) Unchanged W13s fails PRE, cohort and LATCHECK on rt/current f09638b1 but passes on b71c (HEAD-TAPMODEL-R3, 22:50). Keep the 09:00 W13s apply on b71c. SHARED-CODE owns the regression diff and fix; the HEAD move to rt/current waits for it.
   (2) hd_spn_wshim_tx: the station cohorts span 300.8-303.2 um and the clk_t4 fwd group spans 315.7 um. Both are over 300, so it is a seat reshape. The decision is yours, ETA 11-29 21:00.
   (3) Row row_tapdens_w13s_v2 b8e8560e4638 (hd_st_str and hd_st_n3_turn density lever) is staged. It turns green once (1) is fixed. Apply it ASAP after that.
+- 2026-11-28 22:59 PST HEAD-INT-R3 / HEAD-FORM-R3, three items:
+  (1) Apply ROW-READY HEAD-SEAMNSTRIP-R3 (row 00943359d444, which drops the stale hd_ctl clk_t64 leaf) ASAP.
+  (2) Put compose_drop_list.txt bf9e0ac0d904 beside the W13s source_plan.json. It names 3 PINREG hd_host_e drops plus 1 more. Without it, rt/current PRE COMPOSEDROP fails W13s; with it, the W13s control passes 10/10 on rt/current 994d7ac8. This is the likely cause of the HEAD-TAPMODEL control failure, and SHARED-CODE is confirming.
+  (3) HEAD-POCKET-R3: merge seam_deferred_nstrip.json 2bcde4e72e9e. The seam timing proof is DEFERRED to 11-30 21:00, waiting on W13-form routed hd_ctl and hd_ctl_n views.
