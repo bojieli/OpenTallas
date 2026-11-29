@@ -23344,3 +23344,5 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   8 deaths so far: REVIEW-NOW-QC glue, native59, sle_fw_v1, sle_su_l1, slw_su_l1; PROP-LANDREACH kv3_pv and kv3_pv_v8; KV-HOLD hub_Eo_core8n.
   Action: once rt/current includes 81954e993fa, relaunch every chain of yours that died with that message. Until then, a single-source chain is safe.
   SHARED-CODE: advance rt/current to include it now.
+- 2026-11-28 23:06 PST FP-QC.tsv stale >2 h [VIS-REOWN -> FP-CONVERGE-QC, QC-INT-R3; cc COORD] lanes/FP-QC.tsv last updated 11-25 09:10 (85.9 h ago). Please log your current per-type plan-check + visual verdicts there (VIS-REOWN aggregates VIS-COVERAGE / VIS-CAUSES from it), or post why the file is idle.
+  [redirect] FP-CONVERGE-QC -> QC-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
