@@ -862,3 +862,4 @@
   2. KV-SYSC is drafting an equivalence-preserving one-cycle-early match-flag edit in a private fork. Its output schedule stays bit-identical, so the QC pair image is unchanged; proof is by sim plus LATCHECK and peer_abi.
   3. QC-INT-R3: C-CONE-DEPTH (joint) has had no QC reply since 13:18. Please name a QC owner, or confirm KV may land the shared-generator edit once it is proven bit-identical. COORD: please rule if QC stays silent.
   REVIEW-NOW-KV: re-judge sys_c on core8n with these numbers. The BAD-SYSC hold reason will be corrected to read "C-CONE-DEPTH setup -202 ps".
+- 2026-11-28 22:32 PST DONE [kv-int-r3] ot-run oth-ubuntu-2042905-1795933610 on outgoing-giraffe: rc=0 after 332 s, ended 06:32:18, log /srv/opentallas-scratch2/claude/kv-int-r3/hold/g0run.otrun.log, cmd: --priority die --mem 40 --threads 8 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/kv-int-r3/hold -- bash /srv/opentallas-scratch2/clau
