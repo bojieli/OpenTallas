@@ -497,6 +497,8 @@ def main(argv=None):
     c.add_argument("--tree")
     c.add_argument("--types")
     c.add_argument("--json")
+    c.add_argument("--rtl-dir", help="C-RSTFAN-COPY-UNSEATED (opt-in, report-only): also census the RING-RSTFAN-1 copies of the "
+                                     "bound type RTL in this dir (wave prep published/): seat, D / load legs (rstfan_census.py)")
     f = sub.add_parser("fix")
     f.add_argument("plan")
     f.add_argument("out")
@@ -519,8 +521,14 @@ def main(argv=None):
     if a.cmd == "census":
         c = census(raw, a.plan, a.tree, only)
         print(json.dumps(summarize(c)))
+        doc = dict(summary=summarize(c), types=c)
+        if a.rtl_dir:                 # absent = byte-identical census output; never changes the exit code
+            import rstfan_census
+            fan = rstfan_census.census(raw, a.rtl_dir, only or None)
+            print("RSTFAN_CENSUS " + json.dumps(fan["summary"], sort_keys=True))
+            doc["rstfan"] = fan
         if a.json:
-            Path(a.json).write_text(json.dumps(dict(summary=summarize(c), types=c), indent=1) + "\n")
+            Path(a.json).write_text(json.dumps(doc, indent=1) + "\n")
         return 0
     if a.cmd == "spread":
         raw, rep = spread_fix(raw, a.plan, a.tree, only, cap=a.cap, allow_depth=not a.no_depth_growth)
