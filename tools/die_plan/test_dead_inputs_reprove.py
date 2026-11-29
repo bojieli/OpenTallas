@@ -62,6 +62,17 @@ class T(unittest.TestCase):
         body = 'module m (input a);\n  (* keep_hierarchy = "yes" *) kid #(.N(1)) u(.a(a));\nendmodule'
         self.assertEqual(R.children(body, {'kid'}), ['kid'])
 
+    def test_plan_ops_only_for_changed_pinned_entries(self):
+        t, proof = self.mk(SV)
+        rec, _ = R.reprove(t, proof, {'prefer': ['rtl/a.sv']}, t / 'w', run=fake_run([]), log=lambda *a: None)
+        old = {'proof': 'P.json', 'module': 'top', 'parameters': {'SEL': '0'}, 'ports': {'sel': [[0, 3]]}, 'source': 'rtl/a.sv', 'module_sha256': 'old'}
+        plan = {'partition_types': {'ty': {'dead_inputs': [dict(old, proof='other.json'), old]}}}
+        ops = R.plan_ops(plan, rec, 'P.json')
+        self.assertEqual([o['path'] for o in ops], ['/partition_types/ty/dead_inputs/1'])
+        self.assertEqual(ops[0]['value']['module_sha256'], module_hash(t / 'rtl/a.sv', 'top'))
+        plan['partition_types']['ty']['dead_inputs'][1] = ops[0]['value']
+        self.assertEqual(R.plan_ops(plan, rec, 'P.json'), [])
+
     def test_ranges(self):
         self.assertEqual(R.ranges({1, 2, 3, 7}), [[1, 3], [7, 7]])
 

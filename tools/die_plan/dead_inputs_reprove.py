@@ -156,6 +156,21 @@ def reprove(root, proof, manifest, out_dir, defines=None, yosys_cmd=DEFAULT_YOSY
     return rec, problems
 
 
+def plan_ops(plan, rec, proof_rel):
+    """plan_ops.v1 replace ops that bring each per-type plan dead_inputs entry (proof == proof_rel) to the re-proved declaration
+    (module_sha256 is pinned in the plan too: bind 'missing or mismatched per-type plan dead-input declaration')"""
+    from dead_inputs import plan_declaration
+    ops = []
+    for row in rec['declarations']:
+        t = row['partition_type']
+        for i, d in enumerate(plan['partition_types'].get(t, {}).get('dead_inputs', [])):
+            if d.get('proof') == proof_rel and d.get('module') == row['module'] and d.get('parameters') == row.get('parameters'):
+                new = plan_declaration(row, proof_rel)
+                if new != d:
+                    ops.append({'op': 'replace', 'path': f'/partition_types/{t}/dead_inputs/{i}', 'old': d, 'value': new})
+    return ops
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
     ap.add_argument('--root', required=True)
@@ -167,6 +182,9 @@ def main(argv=None):
     ap.add_argument('--yosys', default=DEFAULT_YOSYS)
     ap.add_argument('--widen', action='store_true')
     ap.add_argument('--self-check', action='store_true')
+    ap.add_argument('--plan', help='plan json: also write plan_ops.v1 for its dead_inputs entries (needs --proof-rel, --ops-out)')
+    ap.add_argument('--proof-rel', help='repository-relative path of the proof as named in the plan dead_inputs entries')
+    ap.add_argument('--ops-out')
     a = ap.parse_args(argv)
     proof = json.loads(Path(a.proof).read_text())
     man = json.loads((Path(a.root) / a.manifest).read_text()) if not Path(a.manifest).is_absolute() else json.loads(Path(a.manifest).read_text())
@@ -180,6 +198,12 @@ def main(argv=None):
         print('DEAD-INPUT REPROOF FAIL'); [print(' ', p) for p in problems]
         return 1
     Path(a.out).write_text(json.dumps(rec, indent=1) + '\n')
+    if a.plan:
+        plan = json.loads(Path(a.plan).read_text())
+        ops = plan_ops(plan, rec, a.proof_rel)
+        Path(a.ops_out).write_text(json.dumps(dict(schema='plan_ops.v1', tool='tools/die_plan/dead_inputs_reprove.py',
+                                                  base=str(a.plan), ops=ops, per_type_ops={}), indent=1) + '\n')
+        print('PLAN-OPS', len(ops), '->', a.ops_out)
     print('DEAD_INPUTS_REPROVED', len(rec['declarations']), 'declarations ->', a.out)
     return 0
 
