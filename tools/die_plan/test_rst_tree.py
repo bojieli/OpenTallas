@@ -49,11 +49,14 @@ proc masterp {name m args} {switch $m {getName {return $name} isBlock {return [i
 proc rowp {r m args} {switch $m {getBBox {return rb_$r} getSite {return site54}}}
 proc rbp {r m} {lassign $r y x0 x1; switch $m {xMin {return $x0} xMax {return $x1} yMin {return $y} yMax {return [expr {$y+27000}]}}}
 proc site54 {m} {switch $m {getWidth {return 54}}}
+# rows split like a real floorplan around macros: per y a left segment 0..600 um and a right one 700..1500 um
 proc mkrows {} {
   set ::ROWS {}
   for {set k 0} {$k < 56} {incr k} {
-    set r [list [expr {$k*27000}] 0 1500006]
-    set id row$k; interp alias {} $id {} rowp $r; interp alias {} rb_$r {} rbp $r; lappend ::ROWS $id
+    foreach {x0 x1} {0 600048 700002 1500006} {
+      set r [list [expr {$k*27000}] $x0 $x1]
+      set id row${k}_$x0; interp alias {} $id {} rowp $r; interp alias {} rb_$r {} rbp $r; lappend ::ROWS $id
+    }
   }
 }
 foreach mn [array names ::MPINS] {interp alias {} M_$mn {} masterp $mn}
@@ -565,6 +568,7 @@ def seat_ok(tmp_path, hook=None):
             " if {$y % 27000 || $x % 54} {incr bad; puts \"OFFGRID $nm $x $y\"};"
             " set cx [expr {$x+100}]; set cy [expr {$y+135}];"
             " if {$cx > 300000 && $cx < 500000 && $cy > 550000 && $cy < 800000} {incr bad; puts \"INMACRO $nm $x $y\"}}\n"
+            "foreach o $::ORIG {lassign $o it par; set dn [lindex [back $it] 0]; if {$dn ne \"NONE\" && [dist $::IBYN($dn) [$it getInst]] > 400000} {incr bad; puts \"FAR $dn\"}}\n"
             "puts \"N $n BAD $bad\"\n")
     rc, out = tree_ok(body, tmp_path, hook)
     m = re.search(r"N (\d+) BAD (\d+)", out)
@@ -604,6 +608,7 @@ SPECIAL = {
     "no_stuck": stuck_ok,
     "no_dleg": dleg_ok,
     "no_macro": seat_ok,
+    "row_y_only": seat_ok,
     "no_margin": margin_ok,
 }
 
@@ -626,6 +631,7 @@ MUTANTS = {
     "no_dleg": ("   if {$len > $reach} {\n    incr ndn", "   if {0} {\n    incr ndn"),
     "seat_center": ("set lx [expr {$x - $w/2}]; set ly [expr {$y - $h/2}]", "set lx $x; set ly $y"),
     "no_macro": ("if {$x > $mx0 && $x < $mx1 && $y > $my0 && $y < $my1} {", "if {0} {"),
+    "row_y_only": ("if {$bd < 0 || $dy+$dx < $bd} {set bd [expr {$dy+$dx}]; set best [list $ry $sx0 $sx1]}\n    }\n   }\n   for", "if {$bd < 0 || $dy < $bd} {set bd $dy; set best [list $ry $sx0 $sx1]}\n    }\n   }\n   for"),
     "no_margin": ("if {[env CAP_MARGIN \"\"] ne \"\"} {lappend args -cap_margin $::env(CAP_MARGIN)}", ""),
     "no_pin": ("    lappend leaves [list $it $par]\n   }\n  }\n  return $stuck\n }", "    lappend leaves {}\n   }\n  }\n  return $stuck\n }"),
     "no_cleanup": ("    if {$loads == 0} {", "    if {0} {"),

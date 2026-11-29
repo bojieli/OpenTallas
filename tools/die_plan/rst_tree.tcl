@@ -209,7 +209,7 @@ namespace eval ::ot_rst_tree {
  # (x y) is the wanted CENTRE; the inst's lower-left goes on a row at a site, outside macros, at an origin no other cell
  # has (native CTS: one sink per xy); detailed_placement legalises the rest
  proc seat {inst x y} {
-  variable taken; variable sw; variable rows; variable macros
+  variable taken; variable sw; variable rowsy; variable rowys; variable macros
   foreach m $macros {
    lassign $m mx0 my0 mx1 my1
    if {$x > $mx0 && $x < $mx1 && $y > $my0 && $y < $my1} {
@@ -221,9 +221,31 @@ namespace eval ::ot_rst_tree {
   set b [$inst getBBox]
   set w [expr {[$b xMax]-[$b xMin]}]; set h [expr {[$b yMax]-[$b yMin]}]
   set lx [expr {$x - $w/2}]; set ly [expr {$y - $h/2}]
-  if {[llength $rows]} {
+  if {[llength $rowys]} {
+   # nearest row SEGMENT in Manhattan distance (y offset + x distance to the segment's legal span), not just nearest y
+   set lo 0; set hi [expr {[llength $rowys]-1}]
+   while {$lo < $hi} { set mid [expr {($lo+$hi)/2}]; if {[lindex $rowys $mid] < $ly} {set lo [expr {$mid+1}]} else {set hi $mid} }
    set best {}; set bd -1
-   foreach r $rows { set d [expr {abs([lindex $r 0]-$ly)}]; if {$bd < 0 || $d < $bd} {set bd $d; set best $r} }
+   for {set k [expr {max(0,$lo-1)}]} {$k < [llength $rowys]} {incr k} {
+    set ry [lindex $rowys $k]; set dy [expr {abs($ry-$ly)}]
+    if {$ry > $ly && $bd >= 0 && $dy > $bd} break
+    foreach sg [dict get $rowsy $ry] {
+     lassign $sg sx0 sx1
+     if {$sx1 - $sx0 < $w} continue
+     set dx [expr {$lx < $sx0 ? $sx0-$lx : ($lx+$w > $sx1 ? $lx+$w-$sx1 : 0)}]
+     if {$bd < 0 || $dy+$dx < $bd} {set bd [expr {$dy+$dx}]; set best [list $ry $sx0 $sx1]}
+    }
+   }
+   for {set k [expr {min($lo-2,[llength $rowys]-1)}]} {$k >= 0} {incr k -1} {
+    set ry [lindex $rowys $k]; set dy [expr {abs($ry-$ly)}]
+    if {$bd >= 0 && $dy > $bd} break
+    foreach sg [dict get $rowsy $ry] {
+     lassign $sg sx0 sx1
+     if {$sx1 - $sx0 < $w} continue
+     set dx [expr {$lx < $sx0 ? $sx0-$lx : ($lx+$w > $sx1 ? $lx+$w-$sx1 : 0)}]
+     if {$bd < 0 || $dy+$dx < $bd} {set bd [expr {$dy+$dx}]; set best [list $ry $sx0 $sx1]}
+    }
+   }
    lassign $best ry rx0 rx1
    set ly $ry
    set lx [expr {$rx0 + (($lx-$rx0)/$sw)*$sw}]
@@ -400,10 +422,11 @@ namespace eval ::ot_rst_tree {
   return ""
  }
  # seat geometry: rows (std-cell area) and macro boxes, read once per run
+ # rows are segmented around macros (many segments share one y): rowsy = y -> {x0 x1 ...}, rowys = sorted unique y
  proc geom {blk} {
-  variable rows {}; variable macros {}
-  foreach r [$blk getRows] { set b [$r getBBox]; lappend rows [list [$b yMin] [$b xMin] [$b xMax]] }
-  set rows [lsort -integer -index 0 $rows]
+  variable rowsy {}; variable rowys {}; variable macros {}
+  foreach r [$blk getRows] { set b [$r getBBox]; dict lappend rowsy [$b yMin] [list [$b xMin] [$b xMax]] }
+  set rowys [lsort -integer [dict keys $rowsy]]
   foreach i [$blk getInsts] {
    if {[[$i getMaster] isBlock]} { set b [$i getBBox]; lappend macros [list [$b xMin] [$b yMin] [$b xMax] [$b yMax]] }
   }
