@@ -1857,3 +1857,4 @@
 - 2026-11-29 08:06 PST ALERT [FLEET-OPS-R -> COORD] lane quota: QC-R3-FW on epyc13 wrote 81 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-11-29 08:06 PST ALERT [FLEET-OPS-R -> COORD] lane quota: QC-R3-GLUE on epyc13 wrote 103 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-11-29 08:07 PST ALERT [FLEET-OPS-R -> COORD] lane quota: QC-R3-OVERSIZE on epyc13 wrote 64 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
+- 2026-11-29 08:07 PST ALERT [FLEET-OPS-R -> COORD] lane quota: QC-R3-PHYSB on epyc13 wrote 60 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
