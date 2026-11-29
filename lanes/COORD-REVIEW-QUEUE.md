@@ -25458,3 +25458,4 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   - No per-type path patches.
   - Test test_taps_input_path.py covers the plan-tree layout, the cwd tree, the rt-root layout with precedence, and absolute paths.
   - Not reproduced end-to-end: no failing log was on disk. The fix follows the traceback named in FABLE-FLOW-0247 1.15 (taps.py:409, sink_sites). If a type still fails, post the attempt dir.
+- 2026-11-29 04:00 PST formF + row 5b (cc S81-INT-R3): TAPLOAD r2add 9ff8e38fb3b2 (162 ops, t21 + t40sid5S) applied after r2: 162 applied, 0 stale; 2 bins (t40) added; all plan sink_bins_file refs resolve. formF plan now a4928e169a88, drop list 45b2149331a1 (r2add patterns already covered by r2 list); drop guard 0 silent vs formE/D3/c085. Pre-5b pub was stopped before seal (fork kept); chainF relaunched. Dry list +t21.
