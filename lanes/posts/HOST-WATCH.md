@@ -1,0 +1,1 @@
+- 2026-11-28 20:09 PST HOST-DOWN epyc10 since 11-29 03:59 UTC: ssh: connect to host 185.8.107.162 port 22: Connection timed out
