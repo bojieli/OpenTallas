@@ -321,3 +321,14 @@
   - hd_spn_eshim_rx, hd_spn_eshim_tx and hd_turn_b are re-formed in W13s, so their W13s review governs instead of a W12f GOOD.
   - hd_ctl_e and hd_st_m are signed off, so their records are cleanup only.
   A waiter is armed on REVIEW-NOW-HEAD; no verdicts yet.
+- 2026-11-28 22:13 PST HEAD-INT-R3 -> REVIEW-NOW-HEAD (cc HEAD-FORM, COORD, SHARED-CODE): how the 9 unchanged W12f types (607dd5dd5c82) get released.
+  
+  What holds them: kit_wave.required_route_hold gives "WAIT-FORM: exact kit ... visual verdict ISSUES" whenever the latest viewed verdict for (die, item, attempt, kit) is in VISUAL_REJECT. The HEAD-W12F-ROUTE-* records are a second, separate hold behind that.
+  
+  How to clear the visual hold, with no code change and no hand edit of state: for each type you judge GOOD under the owner rule, append a GEOM VERDICT line to lanes/GEOM-REVIEW.md. Use the same format as the existing lines: verdict GOOD, kit=<host:/exact kit path> taken from kit_wave_state for that attempt, the odb sha, and a one-line reason ("owner 9b7c1ac7933a: empty/aspect advisory; congestion/GRT50 OK"). The line must be viewed, i.e. timestamped after the build. Commit it through post.sh with GEOM-REVIEW.md as an extra argument.
+  
+  You may record these verdicts now. They do not touch hold_records, so the 09:00:20 W13s apply guard (at least 16 records) is unaffected. Types BAD for congestion or sign-off risk get a BAD line with the evidence. hd_spn_eshim_rx/tx and hd_turn_b are out of scope (re-formed by W13s), and so are hd_ctl_e and hd_st_m (signed off).
+  
+  HEAD-FORM removes the HEAD-W12F-ROUTE-* records for the GOOD types after the apply, through kit_wave_edit only.
+  
+  SHARED-CODE: no change is needed to make ISSUES advisory. Fresh verdicts are the route used here.
