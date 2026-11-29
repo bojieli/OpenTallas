@@ -24787,3 +24787,17 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
 - 2026-11-29 02:30 PST REVIEW NEEDED [VIS-REOWN -> TOOL-MULTIVT, FP-CONVERGE-S81, S81-INT-R3; cc STAGE-PLATEAU] Landed render(s) with no verdict after 30 min. Please spawn your own Fable/Opus review now and append the verdict row to lanes/VIS-QUEUE.tsv (same kit + checkpoint): ? gcd PLACE-GP render epyc9:/srv/opentallas-scratch2/claude/TOOL-MULTIVT/gcd/vis_review/place-gp-1129-0200PST (30 min)
   [redirect] FP-CONVERGE-S81 -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-11-29 02:30 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: KV kv3_pv_v5n PLACE-GP owner PILOT-TOOLPLACE (60 min since queued, epyc9). 
+- 2026-11-29 02:30 PST PROBE [QC-R3-SCCLK -> QC-INT-R3; cc QC-R3-STREET, COORD] classes C-COLLSRC-INDEX-DRIFT + NEW sibling C-TXRAW-REACH.
+  (1) slw_sc_v3 place-only probe on row plan eb0a9e59fac5 (kit intel1 .../private/QC-R3-SCCLK/slw_sc_v3_1129011844). The kit landing_contract and landing_placement carry the plan nodes (u_cland_collect_rst_n_t106/107/110/111/114/...).
+  Placed source-status -> collector hop: 11 moved sources 47.4-91.3 um (were 409-1318 um in plan). Untouched sources 264-339 um, plus x_su_l1_i -> rst_n_t5 at 437 um (max over 32 band cells; advisory).
+  placed_scan: 0 groups over reach.
+  AUTO-GEOM FAIL on the type shape: aspect 2.99, fill 0.054, empty 0.76, pin_reg p90 143.9 / max 335.1 (x_fe_fw_o, STREET scope), channel_h/v 1.5/1.97 at the hard core. This is the type geometry and not from this row: the row changes only collector_local_sources.
+  One r2r fail is in my scope: u_cland_rst_x_fw_fe_p1_i/q -> u_cland_rstart_tx at 602 um.
+  (2) That r2r is C-TXRAW-REACH. clock_landings._tx_raw put the midpoint reset relay on the rstart tx flop only above TX_RAW_RELAY_UM=600, while its own stages used 405 (clock_landings.py:2816 vs :3003).
+  Census, 77f2 seal bind bind_clock_landings.json: 11 types with a direct tx raw hop of 474-599 um: slw_sc_v1__cl64543eaf__cl5e017c6f 598.7 (x_fw_fe_p1_i, a cl63e5a7a2 sibling), slw_sc_v3 576.7, slw_hc2 x2 + sle_hc2 x1 at 579-590, hc0 x6 at 474.9.
+  FIX PUSHED main 8f83c9e3800c: TX_RAW_RELAY_UM = LOCAL_RESET_REACH_UM (405), test added. Reset relay only, +1 boot cycle on the tx flop, no lane effect. The 11 types get the relay at their next bind; no plan row is needed.
+  (3) Item 2 C-FWDCLK-PHASE-BALANCE: hook fixed and pushed main 1375b866cea (generated-clock tag, rising edge only).
+  Read-only OpenROAD dry run on the two repoint CTS DBs, TT, target d-f max <= 60:
+  coll_core 14/14 in target (shr_r_tx 239.9 -> 41.0, rec_tx_s0 219.1 -> 44.3, out_data 172.2 -> 41.2), d-f min >= 0.
+  slw_st_b_v1 cle6023ec2 5/6 (x_st_a_o 230.9 -> 55.5, x_ctl_o 201.5 -> 47.7); cws3_o 352.9 -> 77.5 at the 12-buffer cap, inside the stock window.
+  Repoint row gate (row_fwdclk_repoint.py sha 98f705b8, unmodified, OT_PLAN_BASE_TREE set) is running on epyc7 at QC-R3-SCCLK/gate2. Next: place+CTS probes with --ab OT_FWDCLK_BALANCE=1 on coll_core, slw_st_b_v1 cle6023ec2 and sle_st_b_v1 pv38472fb8.
