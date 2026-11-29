@@ -9,10 +9,14 @@
 # ONLY inside that call sta_recovery_removal_checks_enabled is 0; the previous value is restored right after (also on
 # error).  Each ORFS stage is its own openroad process and floorplan.tcl calls repair_timing_helper once, so no other
 # stage changes.  Post-place recovery handling (tt_setup_repair.tcl ot_postplace_recovery) is unchanged.
+# Sibling (class+siblings, KV-INT-R3 11-29): the floorplan-final `report_metrics 2 "floorplan final" ...` (ORFS
+# report_metrics.tcl, defined by load.tcl before PRE_FLOORPLAN) re-times the same raw reset net: ~33 min of the ring6d /
+# ring6e 2_1_floorplan after the repair.  The same save/0/restore wraps report_metrics, ONLY for when == "floorplan
+# final"; any other call (and every later stage: place, CTS, ... each its own process) reports recovery as before.
 # Idempotent per process.  OPT-IN until the A/B proves it (owner 11-29 test-all-parallel: die default flips only on B
 # DRC0 + beats A): active only with OT_FP_RECOVERY_OFF=1; unset or any other value = the call runs exactly as before.
 if {!([info exists ::env(OT_FP_RECOVERY_OFF)] && $::env(OT_FP_RECOVERY_OFF) eq "1")} {
-  puts "OT_FP_RECOVERY_OFF not enabled (set OT_FP_RECOVERY_OFF=1): floorplan repair_timing checks recovery/removal as before"
+  puts "OT_FP_RECOVERY_OFF not enabled (set OT_FP_RECOVERY_OFF=1): floorplan repair_timing / final report_metrics check recovery/removal as before"
 } elseif {[info procs ::ot_fprec_orig_rth] ne ""} {
   # already wrapped in this process
 } elseif {[info procs ::repair_timing_helper] eq ""} {
@@ -26,5 +30,25 @@ if {!([info exists ::env(OT_FP_RECOVERY_OFF)] && $::env(OT_FP_RECOVERY_OFF) eq "
     set rc [catch {uplevel 1 [list ::ot_fprec_orig_rth {*}$args]} res opts]
     set ::sta_recovery_removal_checks_enabled $prev
     return -options $opts $res
+  }
+}
+
+# report_metrics "floorplan final" (same opt-in, own idempotency guard)
+if {[info exists ::env(OT_FP_RECOVERY_OFF)] && $::env(OT_FP_RECOVERY_OFF) eq "1" && [info procs ::ot_fprec_orig_rm] eq ""} {
+  if {[info procs ::report_metrics] eq ""} {
+    puts "OT_FP_RECOVERY_OFF SKIPPED: no report_metrics proc in this process (not an ORFS stage)"
+  } else {
+    rename ::report_metrics ::ot_fprec_orig_rm
+    proc ::report_metrics {stage when args} {
+      if {$when ne "floorplan final"} {
+        return [uplevel 1 [list ::ot_fprec_orig_rm $stage $when {*}$args]]
+      }
+      if {[catch {set prev $::sta_recovery_removal_checks_enabled}]} { set prev 1 }
+      set ::sta_recovery_removal_checks_enabled 0
+      puts "OT_FP_RECOVERY_OFF floorplan final report_metrics: recovery/removal checks off for this call (was $prev, restored after)"
+      set rc [catch {uplevel 1 [list ::ot_fprec_orig_rm $stage $when {*}$args]} res opts]
+      set ::sta_recovery_removal_checks_enabled $prev
+      return -options $opts $res
+    }
   }
 }
