@@ -472,5 +472,21 @@ def main():
             print('CBC-POST none')
 
 
+def park_stale_hook():
+    """P-PARK-STALE (COORD 11-28): hourly read-only check of parked dies / held items with a dead owner or an ETA > 12 h past
+    (tools/fleet/park_stale.py -> lanes/PARK-STALE.tsv + one PARK-STALE post per change of the stale set).  A failure never fails the sweep."""
+    try:
+        import subprocess
+        for f in ('/srv/opentallas-scratch2/claude/rt/current/tools/fleet/park_stale.py', os.path.join(COORD, 'tools/park_stale.py')):
+            if os.path.isfile(f):
+                subprocess.run([sys.executable, '-I', f], timeout=300, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, cwd='/')
+                break
+    except Exception:
+        pass
+
+
 if __name__ == '__main__':
-    main()
+    try:
+        main()
+    finally:
+        park_stale_hook()
