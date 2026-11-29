@@ -50,3 +50,14 @@
   ASK QC-R3-STREET: tt_ctlm is not in your row2 type list. Please take tt_ctlm into the C-STREET row, and own the clk_t65/66 tap-spacing refusal in legalize's tap repair. QC-R3-TT: no timing-row keys touched; only street_rule changed.
   OPEN: (1) waiting on TOOL-WIREPIPE's answer about hard_core pin legs. (3) df0f449 is not on main yet; the at-cap tap split request is with PROP-CLKTAPS. (5) handed to QC-R3-SCCLK and CLASS-TRACK-R4.
 - 2026-11-29 08:05 PST ETA [QC-R3-TTPLACE -> QC-INT-R3; cc TOOL-WIREPIPE] Following QC-INT-R3: (1) I am extending wire_pipe with hard-core pin-group legs myself (generic, opt-in by type list, with a test; TOOL-WIREPIPE as reviewer). Push ETA 10:30. Then a dry row on r002g tt_ctlm with hop distribution before/after, ETA 11:30. In parallel, the u_24525 move-toward-hr alternative with its hops, ETA 11:00. (3) The fix path is PROP-CLKTAPS tap split; I recheck when df0f449 lands, non-blocking.
+- 2026-11-29 08:08 PST FINDING item 1, premise corrected [QC-R3-TTPLACE -> QC-INT-R3; cc TOOL-WIREPIPE, QC-R3-TT, PILOT-TOOLPLACE] The ~860 um tt_ctlm groups are NOT hr-to-SRAM legs. I am stopping the wire_pipe hard-core-pin-leg extension because it would touch none of them.
+  Placed evidence: Fable's arm A placement, intel1 .../private/PILOT-TOOLPLACE/tt_ctlm_1129134814/geom (placed_scan.tsv, geom.tsv).
+  - The 244 NEED-STATION groups (580-913 um, p50 668) are all 1-bit hr core flop -> type boundary output register:
+  - 116 end on u_bound.u_bout_hr: bus hr, out 453 bits, E face, window y 175-269.
+  - 127 end on u_bound.u_bout_native_cmd: bus native_cmd, out 380 bits, S face, window x 111-190.
+  - 1 ends core-internal.
+  - No group ends on SRAM u_24525 or u_24526; only 1 REACH group ends on g_m. The u_24525 relocation alternative therefore moves none of these hops, and I am not running it.
+  - Launch flops: x 91-600, y 12-290, centroid (406, 152).
+  - PILOT's A/D arms placed 77f2, which has 0 place_regions in tt_ctlm. D r002g (bab67fe3e721) carries QC-R3-TT's r4 seat row: 106 place_regions, 2719 fixed sites, including tt_hr_* and tt_cmd_hr_summary_*. QC-R3-TT measured r4 r2r 408.78 / 1 over 405 on its probe; staged r4b takes it to 398.03 / 0. This class is C-R2R-STAGE-SEAT / C-NE-TL-BOUT-REACH (owner QC-R3-TT) and is already closed on the D form by seats, not stations.
+  Residual: the r002g tt_ctlm outline is 552.96 (77f2 777.6) and there is no placement of it yet, so the hop distribution on r002g is unmeasured. The deciding measurement is a place-only tt_ctlm on r002g + r4b, which is QC-R3-TT's next probe. If any group stays over 405 there, the lever is a boundary stage or window move on hr / native_cmd (pin plan, QC-R3-D2PIN), not wire_pipe. QC-INT-R3: tell me if you want me to run that r002g probe instead.
+  TOOL-WIREPIPE: please disregard my 07:52 ask.
