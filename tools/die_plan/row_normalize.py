@@ -27,6 +27,11 @@ left behind, in a core or off the site grid (ADV-SITE-IN-MACRO / SITEGRID).  The
     6 R8       r8_refresh.py: the as-built land_r8 table and every land_r8_extra table re-derived from this plan's bind head, ALWAYS
                before the bind (R8 drift is reported as fixed, never left for the strict bind to find as R8_STALE).
 
+  0 WIREPIPE (DEFAULT ON, COORD ruling 506f8ff 11-29; off: --skip wirepipe or OT_WIREPIPE=0): wire_pipe.solve on the touched
+               types that are not signed (counter cache; unreadable = none known signed): every plain internal_stations chain
+               whose length needs more stations than it has gets them (sibling sets all-or-none, inserted at the longest hop);
+               REPRICE then carries the new depth into the lanes.  ft / relay_depth legs are count-only here (ledger rows).
+
 Each step only touches what differs from BASE; a plan equal to BASE is returned byte-equal (no step fires).  Every step writes
 a report row; nothing is silently dropped.  --skip STEP leaves one out (reprice, legal, tapname, landremap, retap).
 
@@ -38,6 +43,7 @@ import contextlib
 import copy
 import hashlib
 import io
+import re
 import json
 import math
 import os
@@ -49,6 +55,46 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 STEPS = ("reprice", "legal", "tapname", "landremap", "retap")
+PRE_STEPS = ("wirepipe", "landreach")
+SIGNED_CACHE = Path.home() / ".local/state/fleet-viz/release_tree_plan_cache.json"
+
+
+def signed_names(raw, cache=None):
+    """type names the sign-off counter counts for this plan's die (any die when the plan names none); unreadable -> empty"""
+    try:
+        plans = json.loads(Path(cache or os.environ.get("OT_NORMALIZE_SIGNED_CACHE") or SIGNED_CACHE).read_text()).get("plans") or {}
+    except (OSError, ValueError, AttributeError):
+        return set()
+    die = raw.get("die")
+    out = set()
+    for ent in plans.values():
+        if isinstance(ent, dict) and (not die or ent.get("die") == die):
+            out.update(ent.get("signed_types") or {}, ent.get("signed_designs") or {})
+    return out
+
+
+def step_wirepipe(raw, types, signed=(), plan_path=None, calib=None):
+    """0 WIREPIPE: stage-count solve (ist chains) on the touched unsigned types -> {type: [index:+n ...]}"""
+    import apply_ops as AO
+    import wire_pipe as WP
+    want = [tn for tn in types if tn not in set(signed)]
+    if not want:
+        return {}
+    c = WP.load_calib(calib)
+    rx = "^(" + "|".join(re.escape(tn) for tn in want) + ")$"
+    _P, legs, delta, _sset, _pm = WP.solve(raw, str(plan_path or "plan.json"), c, rx, ("ist",))
+    legs = {k: v for k, v in legs.items() if k[0] in want}
+    ops = WP.emit_ops(raw, legs, delta)
+    if not ops:
+        return {}
+    ap, _sk, st, stale = AO.apply(raw, ops)
+    out = {}
+    for k in sorted(legs, key=str):
+        if delta.get(k, 0) > 0 and legs[k].get("emit") == "ops" and not legs[k].get("emit_blocked") and legs[k]["need"] != WP.LOGIC:
+            out.setdefault(k[0], []).append(f"ist{k[2]}:+{delta[k]} ({legs[k]['L_um']} um)")
+    if st:
+        out["_stale"] = [str(x) for x in stale[:5]]
+    return out
 TAP_STEP_UM = 0.054
 
 
@@ -460,6 +506,17 @@ def normalize_plan(braw, raw, tree=None, base_path=None, plan_path=None, skip=()
     prot = {}
     base_trees = {}
     old_taps = None
+    if "wirepipe" not in skip and os.environ.get("OT_WIREPIPE", "1").strip() != "0" and types:
+        t0 = time.time()
+        sg = hooks["signed"] if "signed" in hooks else signed_names(raw)
+        with in_tree(tree):
+            r = step_wirepipe(raw, types, sg, plan_path)
+        rep["steps"]["wirepipe"] = r
+        rep["wirepipe_signed_skipped"] = sorted(set(types) & set(sg))
+        rep["seconds"]["wirepipe"] = round(time.time() - t0, 1)
+        if r:
+            types = touched_types(raw, braw)
+            rep["touched_types"] = types
     with in_tree(tree), contextlib.ExitStack() as workers:
         # Scope the solver policy to normalized plans. Standalone readers keep
         # their existing behavior, and zero is the serial control for this path.
@@ -568,7 +625,7 @@ def main(argv=None):
     p.add_argument("--out", required=True)
     p.add_argument("--tree")
     p.add_argument("--report")
-    p.add_argument("--skip", action="append", default=[], choices=STEPS)
+    p.add_argument("--skip", action="append", default=[], choices=STEPS + PRE_STEPS)
     t = sub.add_parser("tables")
     t.add_argument("--plan", required=True)
     t.add_argument("--tree", required=True)

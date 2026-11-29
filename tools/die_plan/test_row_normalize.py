@@ -285,3 +285,41 @@ def test_legacy_sink_trials_keep_first_feasible_result(monkeypatch):
 
     monkeypatch.setattr(reset_tree, "pool_size", unsafe_pool)
     assert taps._solve_sink_grid(*args, parallel=True) == serial
+
+
+def _wp_plan(L=3000.0, regs=None):
+    return {"partition_types": {"T": {"internal_stations": [
+        {"from_um": [0, 0], "to_um": [L, 0], "regs_um": regs if regs is not None else [[L / 2, 0]], "bits": 8,
+         "launch": "core:u_a.x_d", "capture": "u_b.y", "conn": "core:u_a.x_d|core:u_b.y"}]}}}
+
+
+def test_wirepipe_default_stages_a_long_touched_chain():
+    import wire_pipe as WP
+    c = WP.load_calib()
+    base = _wp_plan(L=100.0)
+    raw = _wp_plan(L=4 * WP.reach_um(c))                         # the row lengthened the chain: it needs more stations
+    rep = RN.normalize_plan(base, raw, hooks=dict(NOHOOK, signed=set()), skip=("reprice", "legal", "tapname", "landremap", "retap"))
+    assert "T" in rep["steps"]["wirepipe"]
+    assert len(raw["partition_types"]["T"]["internal_stations"][0]["regs_um"]) == WP.stages_needed(4 * WP.reach_um(c), c)
+
+
+def test_wirepipe_skips_signed_and_env_off(monkeypatch):
+    import wire_pipe as WP
+    c = WP.load_calib()
+    base = _wp_plan(L=100.0)
+    raw = _wp_plan(L=4 * WP.reach_um(c))
+    keep = copy.deepcopy(raw)
+    rest = ("reprice", "legal", "tapname", "landremap", "retap")
+    rep = RN.normalize_plan(base, raw, hooks=dict(NOHOOK, signed={"T"}), skip=rest)
+    assert raw == keep and rep["steps"]["wirepipe"] == {} and rep["wirepipe_signed_skipped"] == ["T"]
+    monkeypatch.setenv("OT_WIREPIPE", "0")
+    rep = RN.normalize_plan(base, raw, hooks=dict(NOHOOK, signed=set()), skip=rest)
+    assert raw == keep and "wirepipe" not in rep["steps"]
+
+
+def test_signed_names_reads_counter_cache_for_the_die(tmp_path):
+    p = tmp_path / "c.json"
+    p.write_text(json.dumps({"plans": {"a": {"die": "kv", "signed_types": {"t1": []}}, "b": {"die": "qc", "signed_types": {"t2": []}}}}))
+    assert RN.signed_names({"die": "kv"}, p) == {"t1"}
+    assert RN.signed_names({}, p) == {"t1", "t2"}
+    assert RN.signed_names({}, tmp_path / "missing.json") == set()
