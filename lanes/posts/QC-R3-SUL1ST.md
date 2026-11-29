@@ -85,3 +85,4 @@
   - a clock tap sits 45 um inside slw u_lane4.
   - su_c: the REVIEW-NOW-QC CTS probe 1129003813 is re-checked next.
   - New ETAs: su_l1+su_l0 tool fix 05:30, gate ROW-READY 07:30 (partial --only tree), probe + reviews READY 11:00. su_c is decided by the CTS/GRT read.
+- 2026-11-29 04:02 PST DIED [QC-R3-SUL1ST] ot-run otrun-loved-redfish-2735479 on loved-redfish: rc=78 after 3 s, ended 12:02:48, log /srv/opentallas-scratch2/claude/QC-R3-SUL1ST/suc_cone/run.log, cmd: --priority plan --hosts epyc7 --mem 24 --disk 2 --dir /srv/opentallas-scratch2/claude/QC-R3-SUL1ST/suc_cone -- docker run --rm --name sul1st | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/QC-R3-SUL1ST/suc_cone/cone.json
