@@ -263,3 +263,20 @@ def test_emit_drop_list_names_only_intended(tmp_path):
     text, named, unnamed = G.emit_drop_list(a, b, G.load_drop_list_lines(["partition_types.st_a.landing_relay_start_copy"]))
     assert named and not unnamed and text.startswith("DROP ")
     assert G.load_drop_list_lines(text.splitlines())                  # the emitted list names it
+
+
+
+def test_drop_list_path_with_fnmatch_specials_names_itself():
+    """flow review 1447: emit_drop_list paths with '[' (identity-keyed list elements, e.g. taps[name=clk_t3]) never matched
+    themselves as fnmatch patterns, which left 199 SU_C tap drops unnamed.  The emitted line is escaped and a literal line
+    (lists emitted before the fix) matches too; a real pattern still works."""
+    import compose_drop_guard as CDG
+    paths = ["partition_types.su_c.clock.taps[name=clk_t3]", "partition_types.su_c.x[0].y*z?", "a.b"]
+    for pth in paths:
+        lit = CDG.literal_pat(pth)
+        assert CDG.intended("DROP", pth, [("DROP", lit)]), (pth, lit)
+        assert CDG.intended("DROP", pth, [("DROP", pth)]), pth            # an old unescaped line still names itself
+        assert CDG.intended("DROP", pth, CDG.load_drop_list_lines([f"DROP {lit}  # intended"])), pth
+    assert not CDG.intended("DROP", "partition_types.su_c.clock.taps[name=clk_t4]",
+                            [("DROP", CDG.literal_pat("partition_types.su_c.clock.taps[name=clk_t3]"))])
+    assert CDG.intended("DROP", "partition_types.su_c.clock.taps[name=clk_t4]", [("DROP", "partition_types.su_c.clock.taps*")])

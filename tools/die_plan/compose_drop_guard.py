@@ -171,8 +171,15 @@ def load_drop_list(fn):
         return load_drop_list_lines(f)
 
 
+def literal_pat(path):
+    """the fnmatch pattern that matches exactly `path` (flow review 1447: a path with '[' never matched itself, so 199 SU_C tap
+    drops stayed unnamed): every fnmatch special is wrapped in a one-character class"""
+    return "".join(f"[{c}]" if c in "*?[]" else c for c in path)
+
+
 def intended(kind, path, pats):
-    return any((k is None or k == kind or (k == "DROP" and kind == "ROW-DROP")) and fnmatch.fnmatchcase(path, p)
+    """a literal line equal to the path (drop lists emitted before the escape) or a fnmatch pattern matching it"""
+    return any((k is None or k == kind or (k == "DROP" and kind == "ROW-DROP")) and (path == p or fnmatch.fnmatchcase(path, p))
                for k, p in pats)
 
 
@@ -341,7 +348,7 @@ def emit_drop_list(prev, new, intended_pats=()):
             if not ok and len(seg) > 4 and seg[0] == "partition_types" and seg[1] in re_t and ".clock.reset_tree_anchor.relays." in p:
                 ok, why[p] = True, "re-anchored: inputs " + "/".join(sorted(re_t[seg[1]])) + " changed"
             (named if ok else unnamed).append(p)
-    text = "".join(f"DROP {p}  # {why.get(p, 'intended')}\n" for p in sorted(named)) + "".join(f"#UNNAMED DROP {p}\n" for p in sorted(unnamed))
+    text = "".join(f"DROP {literal_pat(p)}  # {why.get(p, 'intended')}\n" for p in sorted(named)) + "".join(f"#UNNAMED DROP {p}\n" for p in sorted(unnamed))
     return text, sorted(named), sorted(unnamed)
 
 
