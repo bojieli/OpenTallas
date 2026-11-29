@@ -102,3 +102,23 @@ def test_failing_batch_bisects_to_the_bad_row(tmp_path, monkeypatch):
     st = json.loads((tmp_path / "pub" / "compose_state.json").read_text())
     assert rcs[0] == 1 and fake.calls[4] == ["d"]
     assert [v["lane"] for v in st["rejected"].values()] == ["c"] and len(st["included"]) == 3
+
+
+def test_roll_forwards_the_r8_pin_to_every_gate(tmp_path, monkeypatch):
+    """P-ROLL-R8-PIN-DROP (QC D r001 11-28): row_compose roll passes --r8-pin-* to row_gate"""
+    src, led = _setup(tmp_path)
+    _ready(led, "a", tmp_path / "a.ops")
+    fake = FakeGate()
+    monkeypatch.setattr(RC.subprocess, "run", fake)
+    seen = []
+    orig = RC.gate_cmd
+    monkeypatch.setattr(RC, "gate_cmd", lambda *x, **k: seen.append(orig(*x, **k)) or seen[-1])
+    monkeypatch.setattr(RG, "ot_delete", lambda p, log: 0)
+    pins = ["--r8-pin-pre", "rt/pre.json.gz", "--r8-pin-sha256", "a" * 64, "--r8-pin-extra", "0"]
+    assert RC.main(_args(tmp_path, src, led) + pins) == 0
+    c = seen[0]
+    assert c[c.index("--r8-pin-pre") + 1] == "rt/pre.json.gz" and c[c.index("--r8-pin-pre-sha256") + 1] == "a" * 64
+    assert c[c.index("--r8-pin-extra") + 1] == "0"
+    import pytest
+    with pytest.raises(SystemExit):
+        RC.main(_args(tmp_path, src, led) + pins[:2])

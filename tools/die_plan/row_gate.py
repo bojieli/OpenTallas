@@ -340,7 +340,8 @@ def touched_bound_types(raw, braw):
 
 
 def whole_cow_r8_pin(src, asbuilt, pre, pre_sha, extra):
-    """Resolve the deliberate R8 policy from the immutable source before applying any row."""
+    """Resolve the deliberate R8 policy from the source before applying any row (every fork path, P-ROLL-R8-PIN-DROP 11-28:
+    an ordinary-fork roll gated on a pinned table without the pin re-derived it unpinned; QC D r001, 673 su_l sinks late)."""
     from pin_r8_v2 import PIN_MARK
 
     table, _ = RN.r8_tables(src, asbuilt)
@@ -353,7 +354,8 @@ def whole_cow_r8_pin(src, asbuilt, pre, pre_sha, extra):
             raise ValueError("pinned R8 inputs require a deliberate pin in the sealed main R8 table")
         return {}
     if pre is None:
-        raise ValueError("sealed main R8 table has a deliberate pin; --r8-pin-pre, --r8-pin-pre-sha256 and --r8-pin-extra are required")
+        raise ValueError(f"P-ROLL-R8-PIN-DROP: source main R8 table {table} has a deliberate pin ({PIN_MARK}); "
+                         "--r8-pin-pre, --r8-pin-pre-sha256 and --r8-pin-extra are required (refused: a re-derive would drop the pin)")
     if f"{PIN_MARK} extra={extra}:" not in note:
         raise ValueError("--r8-pin-extra disagrees with the sealed main R8 table")
     pin = (src / pre).resolve()
@@ -422,7 +424,7 @@ def gate(a):
             done("NOT", f"row missing: {s['path']}")
             return finish()
     r8_pin = {}
-    if a.cow and a.types == "all":
+    if not a.no_r8:                                       # P-ROLL-R8-PIN-DROP: every path that re-derives R8 (ordinary fork, scoped or whole --cow)
         try:
             r8_pin = whole_cow_r8_pin(src, a.asbuilt, a.r8_pin_pre, a.r8_pin_pre_sha256, a.r8_pin_extra)
         except (OSError, ValueError) as e:
@@ -827,7 +829,7 @@ def main(argv=None):
     g.add_argument("--tap-manifest", type=Path, help="native placed sink bins manifest for per-cut tap derivation")
     g.add_argument("--skip-normalize", action="append", default=[], choices=RN.STEPS)
     g.add_argument("--no-r8", action="store_true", help="do not refresh R8 tables (the strict bind still checks them)")
-    g.add_argument("--r8-pin-pre", type=Path, help="sealed-source relative pre-derive R8 table for whole --cow")
+    g.add_argument("--r8-pin-pre", type=Path, help="source-relative pre-derive R8 table (required when the source R8 table is a deliberate pin)")
     g.add_argument("--r8-pin-pre-sha256", help="expected SHA-256 of the sealed pre-derive R8 table")
     g.add_argument("--r8-pin-extra", type=int, help="deliberate R8 pin extra cycles from the sealed main R8 table")
     g.add_argument("--keep-tree", action="store_true", help="keep the fork and the launch tree")
@@ -850,8 +852,8 @@ def main(argv=None):
     cow_whole = a.cow and a.types == "all"
     pin_flags = [v is not None for v in (a.r8_pin_pre, a.r8_pin_pre_sha256, a.r8_pin_extra)]
     if any(pin_flags):
-        if not cow_whole or not all(pin_flags):
-            g.error("R8 pin inputs require whole --cow and all three --r8-pin-* options")
+        if not all(pin_flags) or a.no_r8:
+            g.error("R8 pin inputs require all three --r8-pin-* options and an R8 refresh (no --no-r8)")
         if not re.fullmatch(r"[0-9a-f]{64}", a.r8_pin_pre_sha256):
             g.error("--r8-pin-pre-sha256 requires a full lowercase SHA-256")
     if a.cow and (a.keep_tree or a.keep_fork):

@@ -146,7 +146,8 @@ def test_whole_cow_cli_uses_the_existing_overlay_runner_without_a_publish_ledger
     assert seen["argv"][1:] == argv + pins
     scoped = list(argv)
     scoped[scoped.index("all")] = "a"
-    for invalid in (scoped + pins, argv + pins[:-2], argv + pins[:-3] + ["deadbee", "--r8-pin-extra", "0"]):
+    assert RG.main(scoped + pins) == 0                              # P-ROLL-R8-PIN-DROP: a pin is not whole --cow only
+    for invalid in (argv + pins[:-2], argv + pins[:-3] + ["deadbee", "--r8-pin-extra", "0"]):
         with pytest.raises(SystemExit) as exc:
             RG.main(invalid)
         assert exc.value.code == 2
@@ -233,3 +234,24 @@ def test_bind_paths_survive_the_fork_delete(tmp_path):
     assert "row edit" in Path(rep["files"][1]).read_text()
     assert (out / "bind/bind.f").read_text().split() == rep["files"]
     assert str(L) not in (out / "bind/bind.f").read_text()
+
+
+def test_ordinary_fork_gate_refuses_a_pinned_source_without_the_pin(tmp_path, monkeypatch):
+    """P-ROLL-R8-PIN-DROP (QC D r001 11-28): the ordinary-fork gate (the roll's path) reads the source R8 table before any fork:
+    a deliberate pin without --r8-pin-* is NOT-READY, nothing forked"""
+    from pin_r8_v2 import PIN_MARK
+    src = tmp_path / "src"
+    (src / "p").mkdir(parents=True)
+    (src / "p" / "base.json").write_text("{}")
+    (src / "ab.json").write_text(json.dumps({"land_r8": "r8.json"}))
+    (src / "r8.json").write_text(json.dumps({"note": f"x | DIE-QC-102 {PIN_MARK} extra=0: kept", "members": []}))
+    row = tmp_path / "r.ops"
+    row.write_text("{}")
+    out = tmp_path / "out"
+    monkeypatch.setenv("OT_ROW_GATE_LIGHT", "0")                  # the ordinary fork, as the roll (--keep-fork) runs
+    argv = ["gate", "--local", "--die", "qwen_compute", "--src", str(src), "--base", "p/base.json",
+            "--asbuilt", "ab.json", "--row", f"ops:{row}", "--out", str(out)]
+    rc = RG.main(argv)
+    rec = json.loads((out / "ROW-READY.json").read_text())
+    assert rc == 1 and rec["verdict"] == "NOT-READY" and "P-ROLL-R8-PIN-DROP" in " ".join(rec["why"])
+    assert not (out / "tree").exists()

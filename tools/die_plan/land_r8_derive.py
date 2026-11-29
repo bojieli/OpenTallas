@@ -13,7 +13,8 @@ R8_STALE on dvs_W5 (bound 11, table 10).  This tool makes the table a compose st
         re-derive the table with r8.py pads on BUS_GROUPS (a bind of the event's plan + manifest; a strict bind that
         failed R8_STALE still writes bus_groups.json, and the members' bound depths do not depend on the table), using
         the r8 options recorded in the current table (replica, bus, exempt, landed bundles).  Output is byte-identical to
-        `r8.py pads` with those options; it is written atomically (temp file + rename, never in place, so hard-linked
+        `r8.py pads` with those options (a --like table marked as the deliberate pin_r8_v2.py pin needs --pin-pre, else exit 2
+        and nothing is written: P-ROLL-R8-PIN-DROP); it is written atomically (temp file + rename, never in place, so hard-linked
         trees are not touched).  REPORT lists every member whose bound / pad / landed depth changed vs --like.
     python3 tools/die_plan/land_r8_derive.py check PLAN BUS_GROUPS --table TABLE [--json REPORT]
         exit 0 when TABLE is exactly the derivation (members equal), else exit 1 with the changed members: the compose
@@ -131,9 +132,9 @@ def main(argv=None):
     import pin_r8_v2 as P
     if a.pin_pre:
         text = pinned(text, a.pin_pre, a.pin_extra)
-    elif a.cmd == "check" and P.PIN_MARK in str(ref.get("note", "")):
-        print(f"LAND_R8 PIN MISSING {a.table}: the table is a deliberate pin ({P.PIN_MARK}) but check got no --pin-pre; "
-              "a plain derivation would silently drop it")
+    elif P.PIN_MARK in str(ref.get("note", "")):      # P-ROLL-R8-PIN-DROP 11-28: derive refuses as check does (QC D r001 lost the pin)
+        print(f"LAND_R8 PIN MISSING {a.like if a.cmd == 'derive' else a.table}: the table is a deliberate pin ({P.PIN_MARK}) but "
+              f"{a.cmd} got no --pin-pre; a plain derivation would silently drop it" + (" (nothing written)" if a.cmd == "derive" else ""))
         return 2
     d = diff(ref, json.loads(text))
     rep = dict(cmd=a.cmd, plan=str(a.plan), bus_groups=str(a.bus_groups), bus_groups_digest=R8.bg_digest(bg),
