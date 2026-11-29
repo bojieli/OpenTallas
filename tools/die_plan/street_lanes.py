@@ -1267,10 +1267,49 @@ def _ft_band_sites(t, s, at, lo, hi, reserved, macro_boxes, strip=None, respace=
     return regs, [(st - np.array([cw / 2, ch / 2])).round(6).tolist() for st in new], worst
 
 
+COL_FT_HALO = 4.32    # ft station blocks keep the full placement halo off every core (review su_l A B2)
+
+
+def _ft_blocked(t, sl, at, sites, cell=None):
+    """number of (bit, leg) of slot sl (sites = bit_sites_um, cell origins) whose BOTH L routes cross a hard core:
+    pin -> station 0 -> .. -> pin.  A band move never raises it (review su_l A B2 / B B2)"""
+    cw, ch = cell or sl.get("bit_site_cell_um") or CELL
+    nb_ = len(sites[0])
+    a = np.array([at[sl["name"] + "_i"][k][:2] for k in range(nb_)], float)
+    b = np.array([at[sl["name"] + "_o"][k][:2] for k in range(nb_)], float)
+    chain = [a] + [np.asarray(st, float) + np.array([cw / 2, ch / 2]) for st in sites] + [b]
+    boxes = core_rects(t)
+
+    def hseg(y, xa, xb):
+        x0, x1 = np.minimum(xa, xb), np.maximum(xa, xb)
+        m = np.zeros(len(y), bool)
+        for c in boxes:
+            m |= (c[1] < y) & (y < c[3]) & (x0 < c[2]) & (c[0] < x1)
+        return m
+
+    def vseg(x, ya, yb):
+        y0, y1 = np.minimum(ya, yb), np.maximum(ya, yb)
+        m = np.zeros(len(x), bool)
+        for c in boxes:
+            m |= (c[0] < x) & (x < c[2]) & (y0 < c[3]) & (c[1] < y1)
+        return m
+    n = 0
+    for p, q in zip(chain, chain[1:]):
+        r1 = hseg(p[:, 1], p[:, 0], q[:, 0]) | vseg(q[:, 0], p[:, 1], q[:, 1])      # H then V
+        r2 = vseg(p[:, 0], p[:, 1], q[:, 1]) | hseg(q[:, 1], p[:, 0], q[:, 0])      # V then H
+        n += int((r1 & r2).sum())
+    return n
+
+
+def _tail(p):
+    """(x0, x1, y) of the H tail a column chain runs on its leaf row: from the far side of its band (or kept legs) to the leaf"""
+    return min(p["lx"], p["lo"]), max(p["lx"], p["hi"]), p["ly"]
+
+
 COL_ORDERS = ("ft", "wide")   # packing orders cmd_colfix tries per type: ft bundles first / widest item first
 
 
-def col_fix(P, tn, t, log, faces=("E", "W"), order="ft"):
+def col_fix(P, tn, t, log, faces=("E", "W"), order="ft", abut=True):
     """assign the strip bands; returns the number of changed entries (t edited in place).  order: "ft" packs the ft
     bundles first, "wide" the widest item first (a wide chain whose leaf sits at the stack edge keeps that edge)"""
     KI = _kit()
@@ -1281,8 +1320,10 @@ def col_fix(P, tn, t, log, faces=("E", "W"), order="ft"):
         strip = col_strip(t, face)
         if strip is None:
             continue
-        col_abut(t, face, strip, log)
+        if abut:
+            col_abut(t, face, strip, log)        # the closed strips are verified on the final routes (cmd_colfix)
         macro = _boxes(t, 2.0)
+        macro_ft = _boxes(t, COL_FT_HALO)
         items = col_items(P, tn, t, face, strip)
         if not items:
             continue
@@ -1304,92 +1345,131 @@ def col_fix(P, tn, t, log, faces=("E", "W"), order="ft"):
                 a_ = np.asarray(st, float)
                 blk0.append(dict(kind="ftblk", name="ft:" + s_["name"], lo=float(a_[:, 0].min()), hi=float(a_[:, 0].max()) + CELL[0],
                                  blo=float(a_[:, 1].min()), bhi=float(a_[:, 1].max()) + CELL[1], ylo=-1.0, yhi=-1.0))
-        for dpb in COL_DPB:
-            placed, unfit = list(blk0), []
-            resv = list(reserved0)
-            # most constrained first: narrowest hull per bit (the start_core chains are pinned between their landing
-            # macro and the stack), then the widest bundles
-            okey = (lambda x: (x["kind"] != "ft", -x["bits"], x["name"])) if order == "ft" else (lambda x: (-x["bits"], x["kind"] != "ft", x["name"]))
-            for it in sorted(items, key=okey):
-                w = max(1.08, it["bits"] * (min(dpb, CH_FLOOR_PER_BIT) if it["kind"] == "ft" else dpb / max(0.05, it.get("span", 1.0))))
-                cands = []
-                x = it["hull"][0]
-                while x + w <= it["hull"][1] + 1e-9:
-                    cands.append(x)
-                    x += COL_STEP
-                cands.sort(key=lambda v: abs(v + w / 2 - it["pref"]))
-                ok = None
-                ft_tries = 0
-                for lo in cands:
-                    hi = lo + w
-                    if any(p["ylo"] < it["yhi"] and it["ylo"] < p["yhi"] and lo < p["hi"] + COL_GAP and p["lo"] < hi + COL_GAP
-                           for p in placed):
+        def keep_obst(it):
+            """obstacles of an item that keeps its route: its current vertical legs / bundle x range + station blocks"""
+            out = []
+            if it["kind"] == "is" and it.get("old_lo") is not None:
+                out.append(dict(it, kind="obst", lo=it["old_lo"] - 0.5, hi=it["old_hi"] + 0.5, hop=None, w=0, ftr=None))
+            if it["kind"] == "ft":
+                xs = [p[0] for st in it["slot"]["bit_sites_um"] for p in st if strip[0] <= p[0] <= strip[1]]
+                if xs:
+                    out.append(dict(it, kind="obst", lo=min(xs), hi=max(xs) + CELL[0], hop=None, w=0, ftr=None))
+                for st in it["slot"]["bit_sites_um"]:
+                    a_ = np.asarray(st, float)
+                    out.append(dict(kind="ftblk", name=it["name"], lo=float(a_[:, 0].min()), hi=float(a_[:, 0].max()) + CELL[0],
+                                    blo=float(a_[:, 1].min()), bhi=float(a_[:, 1].max()) + CELL[1], ylo=-1.0, yhi=-1.0))
+            return out
+        ft_base = {}
+        for it in items:
+            if it["kind"] == "ft":
+                ft_base[it["name"]] = _ft_blocked(t, it["slot"], at, it["slot"]["bit_sites_um"])
+        # (review su_l A B3 / B B1) an item that cannot fit keeps its route: it is pinned as an obstacle BEFORE packing
+        # and the packing is redone, until the unfit set is stable
+        pinned = []
+        for _round in range(6):
+            best = None
+            pin0 = [o for it in items if it["name"] in pinned for o in keep_obst(it)]
+            for dpb in COL_DPB:
+                whyu = {}
+                placed, unfit = list(blk0) + list(pin0), []
+                resv = list(reserved0)
+                # most constrained first: narrowest hull per bit (the start_core chains are pinned between their landing
+                # macro and the stack), then the widest bundles
+                okey = (lambda x: (x["kind"] != "ft", -x["bits"], x["name"])) if order == "ft" else (lambda x: (-x["bits"], x["kind"] != "ft", x["name"]))
+                for it in sorted([x for x in items if x["name"] not in pinned], key=okey):
+                    w = max(1.08, it["bits"] * (min(dpb, CH_FLOOR_PER_BIT) if it["kind"] == "ft" else dpb / max(0.05, it.get("span", 1.0))))
+                    cands = []
+                    x = it["hull"][0]
+                    while x + w <= it["hull"][1] + 1e-9:
+                        cands.append(x)
+                        x += COL_STEP
+                    cands.sort(key=lambda v: abs(v + w / 2 - it["pref"]))
+                    ok = None
+                    ft_tries = 0
+                    why = Counter()
+                    for lo in cands:
+                        hi = lo + w
+                        if any(p["ylo"] < it["yhi"] and it["ylo"] < p["yhi"] and lo < p["hi"] + COL_GAP and p["lo"] < hi + COL_GAP
+                               for p in placed):
+                            why["band overlap"] += 1
+                            continue
+                        if it["kind"] == "is":
+                            tx0, tx1 = min(it["lx"], lo), max(it["lx"], hi)      # the whole tail: far band side -> leaf
+                            if any(p["kind"] == "ftblk" and p["blo"] - 1.0 < it["ly"] < p["bhi"] + 1.0 and
+                                   tx0 < p["hi"] and p["lo"] < tx1 for p in placed):
+                                why["tail through ft block"] += 1
+                                continue
+                            e = t["internal_stations"][it["idx"]]
+                            trial = dict(e, leg_order="channel", channel_um=[round(lo, 3), round(hi, 3)])
+                            if KI.chain_macro_hits(t, trial, it["bus"], it["starts"], nbits=it["nb"]):
+                                why["macro hit"] += 1
+                                continue
+                            n = len(e["regs_um"])
+                            lx, ly = e["leaf_um"]
+                            hop = max(IC.worst_hop(px, py, lx, ly, it["bus"]["face"], "in", lo, hi, k, it["nb"], n)
+                                      for k, (px, py) in it["starts"].items())
+                            if hop > KIT_HOP - 3.0:
+                                why[f"hop>{KIT_HOP - 3.0:g}"] += 1
+                                continue
+                            ok = (lo, hi, hop)
+                        else:
+                            sl = it["slot"]
+                            ys = [float(np.mean([p[1] for p in st])) for st in sl["bit_sites_um"] if
+                                  strip[0] <= float(np.mean([p[0] for p in st])) <= strip[1]]
+                            if not ys:
+                                break
+                            ft_tries += 1
+                            if ft_tries > 400:
+                                break
+                            nb_ = len(sl["bit_sites_um"][0])
+                            own = {(round(x, 4), round(y, 4)) for st in sl["bit_sites_um"] for x, y in st}
+                            res = [r for r in resv if (round(r[0], 4), round(r[1], 4)) not in own]
+                            base_hop = base_worst_hop(sl, np.array([at[sl["name"] + "_i"][k][:2] for k in range(nb_)], float),
+                                                      np.array([at[sl["name"] + "_o"][k][:2] for k in range(nb_)], float))
+                            tails = [_tail(p) for p in placed if p["kind"] in ("is", "obst") and "ly" in p]
+
+                            def ft_ok(r):
+                                if r is None or r[2] > max(base_hop, COL_FT_HOP) + 1e-6:
+                                    return False
+                                for st in r[1]:
+                                    a_ = np.asarray(st, float)
+                                    bx = (a_[:, 0].min(), a_[:, 1].min() - 1.0, a_[:, 0].max() + CELL[0], a_[:, 1].max() + CELL[1] + 1.0)
+                                    if any(bx[1] < ty < bx[3] and tx0 < bx[2] and bx[0] < tx1 for tx0, tx1, ty in tails):
+                                        return False          # a placed / kept chain's leaf tail runs through this block
+                                return _ft_blocked(t, sl, at, r[1], CELL) <= ft_base[it["name"]]
+                            r = _ft_band_sites(t, sl, at, lo, hi, list(res), macro_ft, strip)
+                            if not ft_ok(r):
+                                r = _ft_band_sites(t, sl, at, lo, hi, list(res), macro_ft, strip, respace=True)
+                            if not ft_ok(r):
+                                why["ft seat/hop/tail/blockage"] += 1
+                                continue          # the next band (by distance from the bundle's current x) is tried
+                            resv = res + [(x, y, x + CELL[0], y + CELL[1]) for st in r[1] for x, y in st]
+                            ok = (lo, hi, None, r, base_hop)
+                            for st in r[1]:
+                                a_ = np.asarray(st, float)
+                                placed.append(dict(kind="ftblk", name=it["name"], lo=float(a_[:, 0].min()), hi=float(a_[:, 0].max()) + CELL[0],
+                                                   blo=float(a_[:, 1].min()), bhi=float(a_[:, 1].max()) + CELL[1], ylo=-1.0, yhi=-1.0))
+                        break
+                    if ok is None:
+                        unfit.append(it["name"])
+                        whyu[it["name"]] = dict(why, width_um=round(w, 2), cands=len(cands))
+                        placed += keep_obst(it)          # this round still packs around it; the next round pins it first
                         continue
-                    if it["kind"] == "is":
-                        tx0, tx1 = sorted((min(max(it["lx"], lo), hi), (lo + hi) / 2))
-                        if any(p["kind"] == "ftblk" and p["blo"] - 1.0 < it["ly"] < p["bhi"] + 1.0 and
-                               tx0 < p["hi"] and p["lo"] < tx1 for p in placed):
-                            continue
-                        e = t["internal_stations"][it["idx"]]
-                        trial = dict(e, leg_order="channel", channel_um=[round(lo, 3), round(hi, 3)])
-                        if KI.chain_macro_hits(t, trial, it["bus"], it["starts"], nbits=it["nb"]):
-                            continue
-                        n = len(e["regs_um"])
-                        lx, ly = e["leaf_um"]
-                        hop = max(IC.worst_hop(px, py, lx, ly, it["bus"]["face"], "in", lo, hi, k, it["nb"], n)
-                                  for k, (px, py) in it["starts"].items())
-                        if hop > KIT_HOP - 3.0:
-                            continue
-                        ok = (lo, hi, hop)
-                    else:
-                        sl = it["slot"]
-                        ys = [float(np.mean([p[1] for p in st])) for st in sl["bit_sites_um"] if
-                              strip[0] <= float(np.mean([p[0] for p in st])) <= strip[1]]
-                        if not ys:
-                            break
-                        ft_tries += 1
-                        if ft_tries > 400:
-                            break
-                        nb_ = len(sl["bit_sites_um"][0])
-                        own = {(round(x, 4), round(y, 4)) for st in sl["bit_sites_um"] for x, y in st}
-                        res = [r for r in resv if (round(r[0], 4), round(r[1], 4)) not in own]
-                        base_hop = base_worst_hop(sl, np.array([at[sl["name"] + "_i"][k][:2] for k in range(nb_)], float),
-                                                  np.array([at[sl["name"] + "_o"][k][:2] for k in range(nb_)], float))
-                        r = _ft_band_sites(t, sl, at, lo, hi, list(res), macro, strip)
-                        if r is None or r[2] > max(base_hop, COL_FT_HOP) + 1e-6:
-                            r = _ft_band_sites(t, sl, at, lo, hi, list(res), macro, strip, respace=True)
-                        if r is None or r[2] > max(base_hop, COL_FT_HOP) + 1e-6:
-                            continue          # the next band (by distance from the bundle's current x) is tried
-                        resv = res + [(x, y, x + CELL[0], y + CELL[1]) for st in r[1] for x, y in st]
-                        ok = (lo, hi, None, r, base_hop)
-                        for st in r[1]:
-                            a_ = np.asarray(st, float)
-                            placed.append(dict(kind="ftblk", name=it["name"], lo=float(a_[:, 0].min()), hi=float(a_[:, 0].max()) + CELL[0],
-                                               blo=float(a_[:, 1].min()), bhi=float(a_[:, 1].max()) + CELL[1], ylo=-1.0, yhi=-1.0))
+                    placed.append(dict(it, lo=ok[0], hi=ok[1], hop=ok[2], w=w, ftr=ok[3] if len(ok) > 3 else None,
+                                       base_hop=ok[4] if len(ok) > 4 else None))
+                score = (len(unfit), -dpb)
+                if best is None or score < best[0]:
+                    best = (score, dpb, placed, unfit, whyu)
+                if not unfit:
                     break
-                if ok is None:
-                    unfit.append(it["name"])
-                    if it["kind"] == "is" and it.get("old_lo") is not None:
-                        # a chain that keeps its route is an obstacle at its current vertical legs for every later band
-                        placed.append(dict(it, kind="obst", lo=it["old_lo"] - 0.5, hi=it["old_hi"] + 0.5, hop=None, w=0, ftr=None))
-                    if it["kind"] == "ft":
-                        # a bundle that keeps its seats is an obstacle at its current x range for every later band
-                        xs = [p[0] for st in it["slot"]["bit_sites_um"] for p in st if strip[0] <= p[0] <= strip[1]]
-                        if xs:
-                            placed.append(dict(it, kind="obst", lo=min(xs), hi=max(xs) + CELL[0], hop=None, w=0, ftr=None))
-                        for st in it["slot"]["bit_sites_um"]:
-                            a_ = np.asarray(st, float)
-                            placed.append(dict(kind="ftblk", name=it["name"], lo=float(a_[:, 0].min()), hi=float(a_[:, 0].max()) + CELL[0],
-                                               blo=float(a_[:, 1].min()), bhi=float(a_[:, 1].max()) + CELL[1], ylo=-1.0, yhi=-1.0))
-                    continue
-                placed.append(dict(it, lo=ok[0], hi=ok[1], hop=ok[2], w=w, ftr=ok[3] if len(ok) > 3 else None,
-                                   base_hop=ok[4] if len(ok) > 4 else None))
-            score = (len(unfit), -dpb)
-            if best is None or score < best[0]:
-                best = (score, dpb, placed, unfit)
-            if not unfit:
+            new_unfit = [u for u in best[3] if u not in pinned]
+            if not new_unfit:
                 break
-        _, dpb, placed, unfit = best
+            pinned += new_unfit
+            log.append(dict(rule="COLUMN", face=face, result="PINNED", why="unfit items keep their routes; packing redone", items=new_unfit,
+                            reasons={u: best[4].get(u) for u in new_unfit}))
+        _, dpb, placed, unfit, _w = best
+        unfit = pinned + unfit
         log.append(dict(rule="COLUMN", face=face, strip=[round(v, 2) for v in strip], um_per_bit=dpb,
                         bands=[(p["name"], p["bits"], round(p["lo"], 2), round(p["hi"], 2)) for p in placed if p["kind"] in ("is", "ft")],
                         kept_obstacles=[(p["name"], round(p["lo"], 2), round(p["hi"], 2)) for p in placed if p["kind"] == "obst"],
@@ -1598,12 +1678,23 @@ def cmd_colfix(a):
         # acceptance (Opus review B6): a packing order is kept only with no new kit core-chain geometry error and no
         # proxy metric worse than before; of the accepted orders the lowest max(col_v, channel_h) wins
         best, log = None, []
-        for order in COL_ORDERS:
+        for order, abut in [(o, ab) for ab in (True, False) for o in COL_ORDERS]:
             restore()
             lg = []
             col_gap_spread(P, tn, t, lg)
-            col_fix(P, tn, t, lg, order=order)
+            col_fix(P, tn, t, lg, order=order, abut=abut)
             core_tap_nudge(t, lg)
+            order = f"{order}{'' if abut else '/no-abut'}"
+            mv = [r for r in lg if r.get("rule") == "COL-ABUT" and r.get("result") == "MOVED"]
+            if mv:
+                legs = col_legs(P, tn, t)
+                thru = {r["core"]: Counter(n for n, sc, x, ylo, yhi in legs if sc != r["core"] and r["closed"][0] < x <= r["closed"][2]
+                                           and ylo < r["closed"][3] and r["closed"][1] < yhi) for r in mv}
+                thru = {k: v for k, v in thru.items() if v}
+                if thru:
+                    log.append(dict(rule="COLUMN", order=order, result="REJECTED", why="bit legs run in the strip a core move closes",
+                                    legs={k: v.most_common(4) for k, v in thru.items()}))
+                    continue
             g1 = set(_kit().core_chain_geometry_errors(P, tn))
             m1 = col_metric(t, col_polys(P, tn, t))
             worse = [k for k in ("col_v", "channel_h") if m1[k] > m0[k] + 0.02]
@@ -1684,7 +1775,22 @@ def _plan_points(t, skip_inst):
     return pts
 
 
-def col_abut(t, face, strip, log):
+def col_legs(P, tn, t):
+    """[(item name, start_core or None, x, ylo, yhi)] every planned vertical bit leg (per-bit chains + ft bundles)"""
+    out = []
+    ist = t.get("internal_stations", []) or []
+    for name, lines in col_polys(P, tn, t):
+        sc = ist[int(name.split(":")[1])].get("start_core") if name.startswith("is:") else None
+        for pts in lines:
+            for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+                if abs(x1 - x0) < 1e-6 and abs(y1 - y0) > 1e-6:
+                    out.append((name, sc, x0, min(y0, y1), max(y0, y1)))
+    return out
+
+
+def col_abut(t, face, strip, log, legs=()):
+    """legs (col_legs) non-empty: refuse a move whose closed strip carries foreign bit legs now; cmd_colfix also checks
+    the closed strips against the FINAL routes after packing (review su_l A B1)"""
     """move every small hard core standing in the strip with a 4.32..43.2-um sliver to the face onto the face edge
     (core area edge, COL_EDGE off the outline): its landing band, clock tap, chain starts and rank lines move with it.
     Refused (core stays) if any other planned point would fall inside its new footprint."""
@@ -1707,6 +1813,13 @@ def col_abut(t, face, strip, log):
                         (o["origin_um"][0], o["origin_um"][1], o["origin_um"][0] + o["outline_um"][0], o["origin_um"][1] + o["outline_um"][1]))]
         if hit:
             log.append(dict(rule="COL-ABUT", core=h["inst"], result="KEPT", why=f"new footprint meets core(s) {hit}"))
+            continue
+        # (review su_l A B1) the strip the move closes (old core edge .. outline) must carry no other chain's bit legs
+        thru = Counter(n for n, sc, x, ylo, yhi in legs if sc != h["inst"] and x0 + w - 0.5 < x <= W + 1e-6
+                       and ylo < y0 + hh + 4.32 and y0 - 4.32 < yhi)
+        if thru:
+            log.append(dict(rule="COL-ABUT", core=h["inst"], result="KEPT", why=f"{sum(thru.values())} bit legs run in the strip the move closes",
+                            first=thru.most_common(4)))
             continue
         bad = [p for p in _plan_points(t, h["inst"]) if nb[0] - 0.5 < p[1] < nb[2] + 0.5 and nb[1] - 0.5 < p[2] < nb[3] + 0.5]
         if bad:
@@ -1737,7 +1850,8 @@ def col_abut(t, face, strip, log):
                 nrk += 1
         moved.append(h["inst"])
         log.append(dict(rule="COL-ABUT", core=h["inst"], result="MOVED", dx_um=round(dx, 3), old_gap_um=round(gap, 3),
-                        landing_bus=bus, chains=nst, rank_lines=nrk))
+                        landing_bus=bus, chains=nst, rank_lines=nrk,
+                        closed=[round(x0 + w - 0.5, 3), round(y0 - 4.32, 3), round(W + 1e-6, 6), round(y0 + hh + 4.32, 3)]))
     return moved
 
 
