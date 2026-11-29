@@ -76,3 +76,4 @@
   - Left (named): sle_ctl__cla4f6f12f cws2 577.2 (full-stage slot, not a bit-site slot: needs a stage-form row); slw_su_l1 x2 rsn 496.4 (bit 335 stage 3: no legal site within 90 um of (102.8,558.5): needs a placement window / outline growth, pre-approved).
   - Correction to my 22:5x BLOCKED: the su_l0__cl7a55c676 EMIT/HARD_CORE_PARAM_ALL bind errors were rt e99d13c832a6-specific; the base binds clean on 690094000a04. g5 (hc0/hc2/hc3 x_ctl_o) re-replay on rt/current b793cc5a940e is running; ROW-READY follows if green.
   - Types unblocked (C-LEG405 plan): the 6 above; placed confirmation needs their next kits.
+- 2026-11-29 01:08 PST DONE [PROP-LEG405] ot-run oth-ubuntu-922306-1795941825 on civil-redfish: rc=0 after 1515 s, ended 09:08:57, log /srv/opentallas-scratch2/claude/PROP-LEG405/kv/rg_hubst.otrun.log, cmd: --priority plan --plan-job bind --hosts epyc10 --mem 200 --threads 48 --disk 80 --dir /srv/opentallas-scratch2/claude/PROP-LEG405/kv -- env 
