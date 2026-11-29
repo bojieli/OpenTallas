@@ -22626,3 +22626,4 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
 - 2026-11-28 21:27 PST DIED [mq1] ot-push-main otpush-tolerant-swine-1118642 on tolerant-swine: rc=3 after 0 s, ended 21:27:14, log none, cmd: ot-push-main  | class=NO-PATTERN cause=rc 3 after 0 s, no log
 - 2026-11-28 21:27 PST DIED [mq1] ot-push-main otpush-tolerant-swine-1118452 on tolerant-swine: rc=4 after 1 s, ended 21:27:15, log none, cmd: ot-push-main  | class=NO-PATTERN cause=rc 4 after 1 s, no log
 - 2026-11-28 21:27 PST DIED [mq1] ot-push-main otpush-tolerant-swine-1119069 on tolerant-swine: rc=4 after 0 s, ended 21:27:15, log none, cmd: ot-push-main  | class=NO-PATTERN cause=rc 4 after 0 s, no log
+- 2026-11-28 21:27 PST DIED [mq1] ot-push-main otpush-tolerant-swine-1122973 on tolerant-swine: rc=4 after 1 s, ended 21:27:26, log none, cmd: ot-push-main  | class=NO-PATTERN cause=rc 4 after 1 s, no log

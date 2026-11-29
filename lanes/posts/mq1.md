@@ -102,3 +102,6 @@
 - 2026-11-28 21:27 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1119206 on tolerant-swine: rc=0 after 1 s, ended 21:27:16, log none, cmd: ot-push-main 
 - 2026-11-28 21:27 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1119565 on tolerant-swine: rc=0 after 1 s, ended 21:27:17, log none, cmd: ot-push-main 
 - 2026-11-28 21:27 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1119848 on tolerant-swine: rc=0 after 1 s, ended 21:27:18, log none, cmd: ot-push-main 
+- 2026-11-28 21:27 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1122971 on tolerant-swine: rc=0 after 0 s, ended 21:27:25, log none, cmd: ot-push-main 
+- 2026-11-28 21:27 PST DIED [mq1] ot-push-main otpush-tolerant-swine-1122973 on tolerant-swine: rc=4 after 1 s, ended 21:27:26, log none, cmd: ot-push-main  | class=NO-PATTERN cause=rc 4 after 1 s, no log
+- 2026-11-28 21:27 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1122977 on tolerant-swine: rc=0 after 1 s, ended 21:27:26, log none, cmd: ot-push-main 
