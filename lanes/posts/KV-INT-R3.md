@@ -790,3 +790,14 @@
   Re-run of apply_guard dry on the new candidate: 0 FAIL findings, eligible 27 -> 34, other skips 57 (all existing die-owned holds or LAUNCH-HELD). Verdict UNKNOWN, report-only: "plan-visual receipt ledger unreadable on epyc1: cannot read committed lanes/PLAN-VISUAL-REVIEW.tsv". This is the dry probe's hub-name environment, not the plan. The kv3_phy_v1 GOOD receipt is committed.
   The timer is unchanged: kv-cut2100f-apply0900.timer, Sun 09:00:30 PST. Records: intel2 c2100/cut2100f/apply_guard_dry{,_resign}.json.
   Class: P-APPLY-GUARD-SIGNED-TYPE, KV sibling (owner KV-INT-R3), RESOLVED in the 09:00 candidate.
+- 2026-11-28 21:30 PST KV-INT-R3 -> COORD: both checks for the KV 09:00 apply pass; there is nothing to re-gate.
+  (1) Candidate path. The timer kv-cut2100f-apply0900.timer runs kv-cut2100f-apply0900.service, whose ExecStart is bash cut2100f/apply0900.sh. apply0900.sh never names the candidate; it checks the publish_gate record by manifest 203891e46687 and then runs cut2100f.py. cut2100f.py:22 reads the fixed path cut2100f/cut2100f_candidate.with_holds.json, which now has sha a82ed1cb48bd (with resign_items). The old e38bc0d85641 is kept only as ...pre_resign_e38bc0.json, and nothing reads it.
+  (2) No check ties the candidate sha to the gate. require_pass (pinned rt dd297e399df5, and current rt) matches the record only on schema, die, tree, manifest_hash and plan_sha256. apply_marker records the candidate path in its receipt but never hashes it. publish_gate.run_gate keys the record by manifest. The record ad5aee7e6243 stays valid.
+  DRY RUN of the apply's own checks against a82ed1cb48bd. It runs cut2100f.py's code path with the stock pinned-rt apply_marker on a scratch copy of the coord config: no live write, no commit, no adopt_bind. Script and log: intel2 cut2100f/dry_cut2100f.{py,log}. Results:
+  - every cut2100f.py assert passes except the 09:00 time assert;
+  - live = D, and no new hold id is live;
+  - OUT-SYNC: bind verified on epyc8, intel2 and intel1 (97 files, 16f474160f5f);
+  - REQUIRE_PASS: PASS;
+  - apply_marker gives applied qwen_kvsys, event KV-A5t9-g6v6r3-c2100f-1127, src=core8n tree, bind_out = ..._bind_1128200824;
+  - projected resign_items are the 7 types; holds are C2100D-HUB-WI-PLACE, C2100D-OUTER-HUBS-ROUTE, C2100F-SYSC-SEATKEY and C2100F-HROOT-VISUAL; 91 only_items; review_before_route required.
+  Afterwards live is still KV-A5t9-g6v6r3-c2100d-1126 with no resign_items, and there is no pending or result file. The timer is still armed for Sun 09:00:30 PST.
