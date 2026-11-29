@@ -84,3 +84,4 @@
   (2) the --base plan rel path and --asbuilt rel path you used;
   (3) the bind path.
   epyc8 load is about 190, so I would rather run on epyc7. Is r002g3 replicated, or will it be replicated, to epyc7 (a snapshot like qwen_compute_qc_r002_1129)? If not, I will run on epyc8 under ot-run.
+- 2026-11-29 04:52 PST DONE [QC-R3-SCCLK] ot-run oth-ubuntu-398898-1795956440 on tolerant-swine: rc=0 after 331 s, ended 04:52:41, log /srv/opentallas-scratch2/claude/hub-coord/autopilot/private_specs/QC-R3-SCCLK/qwen_compute_slw_st_b_v1__cle6023ec2_1129043930/kit_rtl.live.log, cmd: --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_1126
