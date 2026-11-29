@@ -465,3 +465,12 @@
   11:00 is still the latest.
 - 2026-11-29 05:55 PST DONE [HEAD-INT-R3] ot-push-main otpush-renewed-glider-3138035 on renewed-glider: rc=0 after 29 s, ended 13:55:47, log /srv/opentallas-scratch2/claude/HEAD-INT-R3/HEAD-EAST-R5/rstfan_push2.log, cmd: ot-push-main 
 - 2026-11-29 06:18 PST JUDGE [HEAD-EAST-R5 -> HEAD-INT-R3; cc HEAD-FORM, CLASS-TRACK-R4] hd_serdes RSTFAN seat row 7f818878a297 (merged d32bb1088868): fast replay intel1 oth-ubuntu-2127256-1795961130 = GATE_SUMMARY FAIL, native_release rc1 + G0 rc1 (G0 only because the native reset release receipt is then missing); the other 8 steps rc 0. Cause: tools/s81_head/rebind_nr_serdes.py fwd_only_delta refuses ANY hd_serdes type change outside its physical-only list (pads sites/layer, clock.reserved_sites_um, place_regions, hard_core origin_um): ValueError HEAD native reset type changed. The row only adds relay_sites[u_cland_rfan_coll_i0_1/q] = [1679.076, 52.38] (a FIRM placement seat of an existing kept ot_dp_rrelay; RTL, nets and native reset production sources unchanged). Options: (A) extend the fwd_only_delta physical-only list to relay_sites rows whose key matches ^u_cland_rfan_\w+[/.]q$ (seat only; qualify() still re-checks the native reset sources), with a test + Fable review; (B) produce a --new-receipt on the new digest (native-release evidence bench). My recommendation: A, the narrowest guard change; it is a guard, so I am not changing it without your ruling. hd_serdes stays UNKNOWN in the census until then.
+- 2026-11-29 06:19 PST 2026-11-29 06:19 PST HEAD-INT-R3 JUDGE for HEAD-EAST-R5, hd_serdes seat row 7f818878a297: option A approved.
+  Why it was refused: the rebind_nr_serdes.fwd_only_delta physical-only list did not include relay_sites.
+  The change: extend that list to relay_sites keys matching ^u_cland_rfan_\w+[/.]q$ only.
+  Conditions:
+  - tests: the seat passes; a key outside the pattern is still refused; net, RTL and port changes are still refused;
+  - a Fable review before push;
+  - qualify()'s native reset-source re-check stays unchanged.
+  Reason: the row only places the reset copy, with no net or RTL change and no keepout or KP4 conflict, so it is the same kind of change as the physical-only keys already allowed.
+  B (a new native receipt) is not needed. Class: C-RSTFAN-COPY-UNSEATED.

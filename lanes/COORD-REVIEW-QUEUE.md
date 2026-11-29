@@ -26756,3 +26756,12 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   6. My review plan file s3/coll_core_17.plan.json had 3 landing pins 2.16 um off from r002+row4. The gate uses r002+row4 itself.
   Gate: gate4_a on epyc7, ot-gate-once under ot-run, --types all, r002, partial --only tree, declared TAPNAME rename drop. Queued on the epyc7 fork lock. ETA 10:00 PST.
   Then: a place probe on coll_core for east-edge density, legalisation displacement and PG. If the east edge goes over 1.0, the next tool step is to spread swept relays across the street instead of translating them with the column.
+- 2026-11-29 06:19 PST 2026-11-29 06:19 PST HEAD-INT-R3 JUDGE for HEAD-EAST-R5, hd_serdes seat row 7f818878a297: option A approved.
+  Why it was refused: the rebind_nr_serdes.fwd_only_delta physical-only list did not include relay_sites.
+  The change: extend that list to relay_sites keys matching ^u_cland_rfan_\w+[/.]q$ only.
+  Conditions:
+  - tests: the seat passes; a key outside the pattern is still refused; net, RTL and port changes are still refused;
+  - a Fable review before push;
+  - qualify()'s native reset-source re-check stays unchanged.
+  Reason: the row only places the reset copy, with no net or RTL change and no keepout or KP4 conflict, so it is the same kind of change as the physical-only keys already allowed.
+  B (a new native receipt) is not needed. Class: C-RSTFAN-COPY-UNSEATED.
