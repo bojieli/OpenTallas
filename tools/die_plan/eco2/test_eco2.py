@@ -277,3 +277,30 @@ def test_gates_follow_the_seed_signoff_fails(tmp_path, so_tools):
 def test_repairs_use_steiner_trees_not_partial_global_routes():
     t = (HERE / "eco2_session.tcl").read_text()
     assert t.index("est::set_parasitics_src placement") < t.index("repair_timing -setup -setup_margin $sm -sequence vt_swap")
+
+
+def test_finish_skips_kit_ir_like_the_kit_flow(monkeypatch, tmp_path):
+    monkeypatch.delenv("OT_ECO2_KIT_IR", raising=False)
+    assert "PWR_NETS_VOLTAGES= GND_NETS_VOLTAGES= " in X.finish_sh(tmp_path, 8, 40, "img", "docker")[2]
+    monkeypatch.setenv("OT_ECO2_KIT_IR", "1")
+    assert "PWR_NETS_VOLTAGES" not in X.finish_sh(tmp_path, 8, 40, "img", "docker")[2]
+
+
+def test_reuse_session_finishes_a_copy_without_rerunning_the_session(tmp_path, so_tools, monkeypatch):
+    k = mk_kit(tmp_path)
+    first = Fake([so_rec(-20, 2)], finish_rc=2)
+    it = X.iterate(1, k, tmp_path / "r1", k, None, so_tools, 48, 8, run=first)
+    assert it["status"] == "ERROR" and "finish" in it["reason"]
+    import subprocess
+
+    class F2(Fake):
+        def __call__(self, cmd, **kw):
+            if cmd[0] == "cp":
+                self.calls.append((cmd, kw))
+                return subprocess.call(cmd)
+            return super().__call__(cmd, **kw)
+    second = F2([so_rec(-20, 2)])
+    monkeypatch.setenv("OT_ECO2_REUSE_SESSION", str(tmp_path / "r1" / "x1"))
+    it2 = X.iterate(1, k, tmp_path / "r2", k, None, so_tools, 48, 8, run=second)
+    assert not any(str(c[1]).endswith("eco2_run.sh") for c, _ in second.calls if len(c) > 1)
+    assert it2.get("reused_session", "").endswith("x1") and it2["status"] == "SIGNED", (it2.get("status"), it2.get("reason"))

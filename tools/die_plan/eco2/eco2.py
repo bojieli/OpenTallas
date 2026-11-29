@@ -87,11 +87,15 @@ def stage(src, d, so, run=subprocess.call):
 
 
 def finish_sh(d, cpus, mem, image, dk):
-    """ORFS fill + 5_route + finish (RCX, 6_final.*) in the iteration dir, with the kit's own config.mk"""
+    """ORFS fill + 5_route + finish (RCX, 6_final.*) in the iteration dir, with the kit's own config.mk.
+    Kit IR (ORFS 6_report PDNSim) is not run, as in the kit flows' own finish (their 6_report logs: "IR drop analysis
+    ... skipped because PWR_NETS_VOLTAGES is undefined"); it is no sign-off input and the ECO leaves the PG geometry
+    untouched.  OT_ECO2_KIT_IR=1 keeps the platform's PWR/GND_NETS_VOLTAGES."""
+    ir = "" if os.environ.get("OT_ECO2_KIT_IR") == "1" else "PWR_NETS_VOLTAGES= GND_NETS_VOLTAGES= "
     return ["bash", "-c",
             f'{dk} run --rm --name eco2-fin-$$ --cpus={cpus} --memory={mem}g --memory-swap={mem}g -v {shlex.quote(str(d))}:/work '
             f'-w /OpenROAD-flow-scripts/flow {image} bash -lc "source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; '
-            f'make DESIGN_CONFIG=/work/config.mk WORK_HOME=/work/run FLOW_VARIANT=base NUM_CORES={cpus} {FINISH_TARGETS}; rc=\\$?; '
+            f'make DESIGN_CONFIG=/work/config.mk WORK_HOME=/work/run FLOW_VARIANT=base NUM_CORES={cpus} {ir}{FINISH_TARGETS}; rc=\\$?; '
             f'chown -R {os.getuid()}:{os.getgid()} /work; exit \\$rc" > {shlex.quote(str(d))}/run_eco2_finish.log 2>&1']
 
 
@@ -148,10 +152,27 @@ def iterate(n, src, root, kit, runner, so, mem, cpus, run=subprocess.call, image
         it.setdefault("step_s", {})[name] = round(time.time() - ts, 1)
         return rc
 
-    try:
-        it["commands"] += stage(src, d, so)
-    except (ValueError, RuntimeError) as e:
-        return end("ERROR", f"stage: {e}")
+    # OT_ECO2_REUSE_SESSION=<earlier x dir> (iteration 1 only): resume an iteration whose session (change list, incremental
+    # route, refreshed route record) completed but whose finish / sign-off failed for a reason outside the session --
+    # a copy of it is finished and signed off; the session is not re-run
+    reuse = os.environ.get("OT_ECO2_REUSE_SESSION", "") if n == 1 else ""
+    if reuse:
+        try:
+            ok = read_result(reuse) is not None
+        except ValueError:
+            ok = False
+        if not ok:
+            return end("ERROR", f"OT_ECO2_REUSE_SESSION {reuse}: no eco2_result.json")
+        d.parent.mkdir(parents=True, exist_ok=True)
+        rc = step("reuse", ["cp", "-a", "--reflink=auto", reuse, d])
+        if rc:
+            return end("ERROR", f"copy of {reuse} rc {rc}")
+        it["reused_session"] = reuse
+    else:
+        try:
+            it["commands"] += stage(src, d, so)
+        except (ValueError, RuntimeError) as e:
+            return end("ERROR", f"stage: {e}")
     sb = base_of(src)
     if not golden_sdc(src):
         return end("ERROR", f"{src}: no signoff/tt/sdcdir/golden.sdc (the session times the sign-off's own SDC)")
@@ -179,7 +200,7 @@ def iterate(n, src, root, kit, runner, so, mem, cpus, run=subprocess.call, image
         return end("ERROR", f"{sb}: no 6_final.odb")
     if not (db / "5_1_grt.sdc").is_file():
         return end("ERROR", f"{sb}: no 5_1_grt.sdc (ORFS fillcell / do-5_route.sdc read it)")
-    rc = step("session", ["bash", RUN_SH, src, db, cpus, mem], env=env)
+    rc = 0 if reuse else step("session", ["bash", RUN_SH, src, db, cpus, mem], env=env)
     if rc:
         hit = EL.oom_evidence(rc, d / "eco2.log")
         if hit:
@@ -193,7 +214,7 @@ def iterate(n, src, root, kit, runner, so, mem, cpus, run=subprocess.call, image
         return end("ERROR", "eco2 session wrote no eco2_result.json")
     if not any((r.get("changes") or {}).values()) and not r.get("routed"):
         return end("NO_CHANGE", "the session found no legal move (no change list): structural fix, no route")
-    if r.get("routed"):
+    if r.get("routed") and not reuse:
         if int(r.get("drvs") or 0) or int(r.get("antenna_nets") or 0):
             return end("NOT_ROUTED_CLEAN", f"incremental route left {r.get('drvs')} DRC / {r.get('antenna_nets')} antenna nets "
                                            "(eco2_drc.rpt): no finish / sign-off on a dirty route")
