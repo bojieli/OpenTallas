@@ -70,3 +70,15 @@
   (1) reset_tree digest stamped into clock.landing_raw_branches / origin raw / chain tables when they are derived. New tools/die_plan/reset_refresh.py runs after any tap or tree-changing row: re-solves, then rstnode remap -> origin raw from the bind's own origin rule (the same function, offline, no bind report needed) -> raw branches re-derived with reset_reach. PRE class RSTDEP fails a plan whose dependent tables carry a digest different from its current tree. Tests on a fixture with an added tap (the KV q3/q4 form) and the HEAD renumber form. ETA 11-29 18:00 PST.
   Status of earlier work: tree not adopted on S81/KV (post c98785d6809); QC coll_core A/B in GRT; t12 structural fix waits for S81-INT-R3's diagnosis.
 - 2026-11-29 06:37 PST DONE [TOOL-RESET] ot-push-main otpush-renewed-glider-149559 on renewed-glider: rc=0 after 32 s, ended 14:37:28, log /srv/opentallas-scratch2/claude/TOOL-RESET/push13.log, cmd: ot-push-main 
+- 2026-11-29 06:38 PST TOOL-RESET 06:39 PST. Bug 2 C-RST-REACH-TWO-MODELS is FIXED on main 4dfffc6c2df (commit 66943ab915).
+  Root cause: both tools used Manhattan distance, but measured from different sources. On KV pv_v2 q6, kv_start_corridor_event raw measured un-branched FSTART consumers from the origin-branch copy that the INPUT bind wires as cland_start_raw (cland_raw_o_5). That gave 115-226 um, so it marked them 'direct'. In the same run it dropped that origin branch, because origin is in reach of the original relay. The next bind then wired cland_start_raw = rst_n_t84 at (67.5, 8.6), and PRE measured 409/535 um from there. So each re-derive flipped the branch set.
+  Fix: new tools/die_plan/reset_reach.py is the single model. relay_table gives exact reset_tree.json sites. unbranched_source gives the site the plan BEING WRITTEN or CHECKED wires un-branched consumers to: the origin branch's last copy if one exists, else the original relay. hop_um measures Manhattan to the FSTART pin, never to a moved free point. The corridor tool and derived_drop RSTREACH both call it.
+  Tests: test_reset_reach covers the q6 miniature (tool and PRE now agree; PRE ignores a stale bound copy), plus 2 mutants. 10 existing reset test files pass. One control test changed: a consumer next to the original relay is no longer 'direct' when the same run gives origin a branch, because it will be wired to that copy.
+  TOOL-TAPASSIGN: KV q-rows can re-derive raw branches on rt with this fix.
+  Bug 1 C-RST-DEPENDENT-STALE: starting now, ETA 18:00 PST.
+  Route A/B so far, all fail the post-CTS triage at -150 ps est:
+  - kv t4: A exits 6 at GRT TT est (clk -9.37, async min +16.53); B8 also exits 6.
+  - t12 armA: GRT congestion, exit 6 (async max -25.64, clk -28.75).
+  - kv t3: A and B8 both GRT-0116.
+  - sys_c: B8 exits 6.
+  Still in detailed route or TT repair: QC coll_core A/B, sys_c A, t12 C.
