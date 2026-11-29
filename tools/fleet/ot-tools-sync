@@ -1229,7 +1229,11 @@ def materialize_only(shas, hosts=(), runner=None):
             failed = True
             continue
         name = sha12(full)
+        marker = RT / f"{name}.materialized"
+        pre = marker.exists()
         try:
+            RT.mkdir(parents=True, exist_ok=True)
+            marker.write_text(now().isoformat(timespec="seconds") + "\n")      # BEFORE the build: a prune that runs meanwhile keeps the snapshot
             d, ok = RT / name, RT / f"{name}.manifest.json"
             if d.is_dir() and ok.is_file():
                 bad = [(RT / f"{name}.smoke-failed").read_text().strip()[:200]] if (RT / f"{name}.smoke-failed").is_file() else []
@@ -1242,25 +1246,36 @@ def materialize_only(shas, hosts=(), runner=None):
                     lines.append(f"{name} hub FAILED smoke: {bad[:3]}")
                 else:
                     lines.append(f"{name} hub built")
-            if bad:
-                failed = True
-                continue
-            (RT / f"{name}.materialized").write_text(now().isoformat(timespec="seconds") + "\n")
         except Exception as e:
             lines.append(f"{name} hub FAILED {type(e).__name__}: {str(e)[:200]}")
+            bad = [str(e)]
+        if bad:
+            if not pre:
+                marker.unlink(missing_ok=True)
             failed = True
             continue
         prev = current()
         for h in hosts:
+            hm = f"{RT}/{name}.materialized"
+            hpre = False
             try:
                 had = run(SSH + [h, f"test -f {RT}/{name}.manifest.json"], input="").returncode == 0
-                good, note = host_sync(h, name, prev if prev and prev != name else "", do_flip=False) if not had else (True, "")
-                if good:
-                    r = run(SSH + [h, f"date -Is > {RT}/{name}.materialized"], input="")
-                    good, note = r.returncode == 0, (r.stderr or r.stdout).strip()[:160]
+                hpre = run(SSH + [h, f"test -f {hm}"], input="").returncode == 0
+                r = run(SSH + [h, f"mkdir -p {RT} && date -Is > {hm}"], input="")             # BEFORE the copy
+                if r.returncode:
+                    good, note = False, (r.stderr or r.stdout).strip()[:160]
+                elif had:
+                    good, note = True, ""
+                else:
+                    good, note = host_sync(h, name, prev if prev and prev != name else "", do_flip=False)
+                if not good and not hpre:
+                    run(SSH + [h, f"rm -f {hm}"], input="")
                 lines.append(f"{name} {h} " + (("present" if had else "copied") if good else f"FAILED {note}"))
                 failed |= not good
             except Exception as e:
+                if not hpre:
+                    try: run(SSH + [h, f"rm -f {hm}"], input="")
+                    except Exception: pass
                 lines.append(f"{name} {h} FAILED {type(e).__name__}: {str(e)[:160]}")
                 failed = True
     return lines, failed
@@ -1885,7 +1900,12 @@ def main():
     if a.cmd == "materialize":
         if not a.shas:
             ap.error("materialize needs at least one SHA")
-        lines, failed = materialize_only(a.shas, [h for h in a.hosts.split(",") if h])
+        hs = [h for h in a.hosts.split(",") if h]
+        unknown = [h for h in hs if h not in HOSTS]
+        if unknown:
+            print(f"materialize: unknown host(s) {','.join(unknown)}; allowed: {' '.join(HOSTS)}", file=sys.stderr)
+            return 2
+        lines, failed = materialize_only(a.shas, hs)
         for l in lines:
             log("MATERIALIZE " + l)
             print(l)

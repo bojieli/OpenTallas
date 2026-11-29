@@ -50,7 +50,9 @@ def setup(m, monkeypatch, tmp_path):
 
     def fake_run(cmd, **k):
         r = R()
-        r.returncode = 1 if "manifest.json" in " ".join(cmd) else 0
+        c = " ".join(cmd)
+        calls.setdefault("ssh", []).append(c)
+        r.returncode = 1 if "test -f" in c else 0
         return r
     monkeypatch.setattr(m, "run", fake_run)
     return rt, calls
@@ -113,3 +115,52 @@ def test_prune_keeps_fresh_marker_and_drops_stale(monkeypatch, tmp_path):
     os.utime(rt / f"{names[1]}.materialized", (old, old))
     gone = m.prune_snapshots(rt, keep=3, text="", rm=lambda d: None)
     assert names[0] not in gone and names[1] in gone
+
+
+def test_marker_exists_during_build_and_goes_after_failed_smoke(monkeypatch, tmp_path):
+    m = load()
+    rt, calls = setup(m, monkeypatch, tmp_path)
+    seen = []
+    real = m.materialize
+    def mat(full):
+        seen.append((rt / f"{full[:12]}.materialized").exists())
+        return real(full)
+    monkeypatch.setattr(m, "materialize", mat)
+    monkeypatch.setattr(m, "smoke", lambda d, tests=True: ["boom"])
+    lines, failed = m.materialize_only([FULL])
+    assert failed and seen == [True]
+    assert not (rt / f"{FULL[:12]}.materialized").exists()
+
+
+def test_preexisting_marker_survives_failure(monkeypatch, tmp_path):
+    m = load()
+    rt, calls = setup(m, monkeypatch, tmp_path)
+    (rt / f"{FULL[:12]}.materialized").write_text("old")
+    monkeypatch.setattr(m, "smoke", lambda d, tests=True: ["boom"])
+    m.materialize_only([FULL])
+    assert (rt / f"{FULL[:12]}.materialized").exists()
+
+
+def test_host_marker_is_written_before_copy(monkeypatch, tmp_path):
+    m = load()
+    rt, calls = setup(m, monkeypatch, tmp_path)
+    order = []
+    run0 = m.run
+    def run(cmd, **k):
+        order.append("marker" if ".materialized" in " ".join(cmd) and "date" in " ".join(cmd) else "other")
+        return run0(cmd, **k)
+    monkeypatch.setattr(m, "run", run)
+    monkeypatch.setattr(m, "host_sync", lambda h, n, p, do_flip=True, **k: (order.append("copy"), (False, "disk"))[1])
+    lines, failed = m.materialize_only([FULL], ["epyc7"])
+    assert failed and "FAILED disk" in lines[-1]
+    assert order.index("marker") < order.index("copy")
+    assert any("rm -f" in c and "materialized" in c for c in calls["ssh"])
+
+
+def test_unknown_host_rc2_before_any_ssh(monkeypatch, tmp_path, capsys):
+    m = load()
+    rt, calls = setup(m, monkeypatch, tmp_path)
+    monkeypatch.setattr(m, "HOSTS", ["epyc7", "intel1"])
+    monkeypatch.setattr(m.sys, "argv", ["ot-tools-sync", "materialize", FULL, "--hosts", "epyc7,epyc12"])
+    assert m.main() == 2
+    assert calls["mat"] == 0 and "ssh" not in calls
