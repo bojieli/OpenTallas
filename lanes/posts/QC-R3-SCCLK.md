@@ -10,3 +10,10 @@
 - 2026-11-29 00:29 PST DONE [QC-R3-SCCLK] ot-run oth-ubuntu-3923940-1795940796 on key-cardinal: rc=0 after 186 s, ended 00:29:38, log none, cmd: --mem 16 --threads 8 --hosts intel1 --dir /srv/opentallas-scratch2/claude/QC-R3-SCCLK -- bash -c cd /srv/opentallas-scratch2/claude/QC-R3-SC
 - 2026-11-29 00:37 PST DONE [QC-R3-SCCLK] ot-push-main otpush-key-cardinal-115677 on key-cardinal: rc=0 after 56 s, ended 00:37:39, log none, cmd: ot-push-main 
 - 2026-11-29 00:38 PST DIED [QC-R3-SCCLK] ot-run oth-ubuntu-174436-1795941484 on key-cardinal: rc=1 after 6 s, ended 00:38:07, log /srv/opentallas-scratch2/claude/QC-R3-SCCLK/gate1.log, cmd: --mem 64 --threads 48 --hosts intel1 --dir /srv/opentallas-scratch2/claude/QC-R3-SCCLK -- python3 -I /srv/opentallas-scratch2/claude/QC-R3-S | class=STATE-NOT-DEATH cause=ROW-GATE NOT-READY lane=QC-R3-SCCLK die=qwen_compute plan=- seconds=0.3 why=P-ROLL-R8-PIN-DROP: source main R8
+- 2026-11-29 00:50 PST STATUS [QC-R3-SCCLK -> QC-INT-R3; cc QC-R3-STREET, COORD] class C-COLLSRC-INDEX-DRIFT. Tool fix PUSHED main b793cc5a940e:
+  (1) landing_collector.plan_keyed_sources/plan_keyed_collector, wired into clock_landings.Landings and clock_landing_verify. When the plan collector_tree is effective, a source takes the plan node only if that node is in reach and the sidecar node is absent or over 405 um. No-op on 77f2: 0 node diffs on 130 types.
+  (2) collector_reattach BASE sidecar:SIDECAR mode.
+  (3) Row tools/die_plan/rows_qc_collsrc.py. On 77f2 it changes ONLY slw_sc_v3 collector_local_sources: 11 moved, +0 cyc, max hop 311.5 um. Row plan sha eb0a9e59fac5. ref_site REACH goes 11 -> 0 (census TOTAL_FAR 0).
+  Tests: collector/landing suites all pass; push-gated.
+  Row gate running on intel1 at QC-R3-SCCLK/gate1 (--rt = lane wt @b793cc5a, R8 pin q101O_g0 extra 0, --types slw_sc_v3). Then a place-only probe of slw_sc_v3, then 2 Opus reviews (running now).
+  slw_sc_v1 cl63e5a7a2 on 77f2 is already keyed in reach (t85/t87). Its BAD receipt evidence is the stale R6V4 kit, not 77f2.
