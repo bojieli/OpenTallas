@@ -24251,3 +24251,4 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   - hd_spn_eshim_rx (763) and hd_turn_b (581): re-formed by W13s (relay_sites/reset, plus clock on turn_b), unmeasured. DEFERRED owner=HEAD-LEG405-R3 eta=2026-11-29 15:00, same method on their W13s wave CTS.
   - hd_spn_end: 256dd8d5236a is fully in W13s (f6b9713474be); no row.
   ROW-READY: none. No hop measured is a sign-off risk that a plan row would fix. CLASSES.tsv C-LEG405 HEAD row updated.
+- 2026-11-29 01:17 PST DIED [kv-int-r3] ot-run otrun-loved-redfish-1131138 on loved-redfish: rc=78 after 2 s, ended 09:17:08, log /srv/opentallas-scratch2/claude/kv-int-r3/sysc/base_gate.otrun.log, cmd: --priority die --hosts epyc7 --mem 150 --threads 48 --disk 15 --dir $PWD -- bash base_gate.sh | class=NOT-RUN cause=NOT-RUN SETUP: --dir $PWD exists on none of the candidate hosts (epyc7); create it or fix the path
