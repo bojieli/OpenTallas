@@ -38667,7 +38667,8 @@
     "dsdv_slice_c1x_C__t7": "c085ccb76d2e UNSURE 11-29 (REVIEW-NOW-S81-LEAF; hub ruling 01:42: leg-um proxies alone are not BAD): plan legs 416-516 um / xr legs / tap limit only, no measured sign-off failure; held until family-rep CTS probe reaches setup>=-42ps. owner=S81-INT-R3 eta=2026-11-30 12:00",
     "dsdv_slice_c1x_C__t8": "c085ccb76d2e UNSURE 11-29 (REVIEW-NOW-S81-LEAF; hub ruling 01:42: leg-um proxies alone are not BAD): plan legs 416-516 um / xr legs / tap limit only, no measured sign-off failure; held until family-rep CTS probe reaches setup>=-42ps. owner=S81-INT-R3 eta=2026-11-30 12:00",
     "dsdv_slice_lepw_mu_C__t1": "c085ccb76d2e UNSURE 11-29 (REVIEW-NOW-S81-LEAF; hub ruling 01:42: leg-um proxies alone are not BAD): plan legs 416-516 um / xr legs / tap limit only, no measured sign-off failure; held until family-rep CTS probe reaches setup>=-42ps. owner=S81-INT-R3 eta=2026-11-30 12:00",
-    "dsdv_slice_lepw_mus_C__t1": "c085ccb76d2e UNSURE 11-29 (REVIEW-NOW-S81-LEAF; hub ruling 01:42: leg-um proxies alone are not BAD): plan legs 416-516 um / xr legs / tap limit only, no measured sign-off failure; held until family-rep CTS probe reaches setup>=-42ps. owner=S81-INT-R3 eta=2026-11-30 12:00"
+    "dsdv_slice_lepw_mus_C__t1": "c085ccb76d2e UNSURE 11-29 (REVIEW-NOW-S81-LEAF; hub ruling 01:42: leg-um proxies alone are not BAD): plan legs 416-516 um / xr legs / tap limit only, no measured sign-off failure; held until family-rep CTS probe reaches setup>=-42ps. owner=S81-INT-R3 eta=2026-11-30 12:00",
+    "seqhost__t1": "c085ccb76d2e BAD placement review 11-29 (REVIEW-NOW-S81-LEAF Fable): post-repair setup WNS -363 ps, 17 chained wire buffers SRAM rd_out to cw_d, logic blob 600-1100 um from pins, 2766 bits over one cycle. Fix: 113 station rows + seat cw_d/cw_a at SRAM, re-place; fix item to S81-INT-R3 with the t12 class. owner=S81-INT-R3 eta=2026-11-30 12:00"
    },
    "auto_visual_review_skip": [],
    "review_before_route": {
