@@ -23374,3 +23374,4 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   - slw_sc_v1 cl63e5a7a2 is being re-judged: no DRT yet, setup est -203 ps, same edge geometry as slw_sc_v2.
   - slw_stm_v3 and coll_ftc are now GOOD, so their RETRY-KEY-LAUNCH loop clears on the next tick.
   - Fix rows: owner QC-INT-R3, built as one C-STREET family row with the D r002 follow-up; ETA 11-29 12:00.
+- 2026-11-28 23:08 PST STATE tools sync recovered after 216 min (rt/current d5e2f8fc0f77)
