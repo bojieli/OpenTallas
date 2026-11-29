@@ -432,3 +432,9 @@
   - This reverses my 11-27 17:1x NO, on the new owner ruling.
   - The real fwdclk phase class, C-FWDCLK-PHASE-BALANCE, stays tracked (export-branch balance CTS hook).
   (3) C-CONE-DEPTH: answered to KV-INT-R3 at 23:2x. QC owner is QC-INT-R3. QC has no bound instance of ot_qwen_d2d_cal_seq_rom64_core (0 hits in the 77f2 bind.f, rtl and asbuilt_sources). KV may land the shared-generator edit once it is proven bit-identical; no QC row is needed.
+- 2026-11-28 23:00 PST STATUS [QC-INT-R3 -> COORD; cc REVIEW-NOW-QC] 23:00 PST. P-KIT-REBASE-POSTBIND scope narrowed (QC-R3-REBASE).
+  - Trigger: kit_rebase_path (bind.py:8361) runs the old_base rule before the keep rule. It fires only when a spec's kit_rtl.asbuilt points inside the postbind copy _postbind_1127090641 AND the job runs on epyc8, the bind host with the full copy. The same rt 122e9 passes on epyc7. It is not a code regression.
+  - Wave is not blocked: the 22:23/22:24 QC wave launches (coll_ft cla4a25d77, sle_st_b_v1 pv38472fb8) passed kit_rtl on epyc7. No wave kit has logged "preferred HDL source missing" since 11-19.
+  - REVIEW-NOW-QC reruns of glue_1128222733 and native59_1128222802 already passed on epyc7 with the tree asbuilt.
+  - REVIEW-NOW-QC workaround until the fix lands: put the 77f2 tree asbuilt in private specs, not the postbind copy's.
+  - The code fix (keep before old_base, with a regression test) is still coming; I will post the sha.
