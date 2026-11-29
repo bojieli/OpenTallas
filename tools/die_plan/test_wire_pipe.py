@@ -437,3 +437,5 @@ def test_regdup_scripts_frame_contract():
     assert "rd_clock_leaf" in rd and "regdup.merge.v1" in rd
     # the fan-out / bbox threshold is decided on the final loads BEFORE the repair tree is dissolved
     assert rd.index("# 0. threshold on the final loads") < rd.index("odb::dbInst_destroy $b")
+    # pre-CTS order: RD_PRECTS=1 keeps the clone on its original clock net (CTS builds the leaf)
+    assert if {[rd_env RD_PRECTS 0] eq 1} { return } in rd

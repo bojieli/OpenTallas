@@ -132,6 +132,9 @@ proc rd_leaf_index {} {
 }
 set rd_leaf_add [dict create]
 proc rd_clock_leaf {x y fallback} {
+  # RD_PRECTS=1 (placement-opt order: regdup after place, before CTS): the clone stays on its original's clock net and
+  # CTS builds its leaf; the nearest-leaf attach is the post-CTS fallback only
+  if {[rd_env RD_PRECTS 0] eq "1"} { return $fallback }
   rd_leaf_index
   set best $fallback; set bd 1e30
   foreach l $::rd_leaves {
