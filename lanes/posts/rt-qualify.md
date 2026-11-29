@@ -1,0 +1,1 @@
+- 2026-11-29 04:13 PST DONE [rt-qualify] ot-run oth-ubuntu-1645144-1795953612 on outgoing-giraffe: rc=0 after 787 s, ended 12:13:09 env=wave+0, log none, cmd: --mem 8 --threads 4 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/rt-qualify/work/936db92f1c10/LEC_s81_slice_station__t12-1795952984/c
