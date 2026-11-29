@@ -1,0 +1,228 @@
+#!/usr/bin/env python3
+"""ot-gate-once KEY [--host-lock-dir DIR] [--wait SECONDS] -- CMD [ARG...]      (FLEET-OPS-R5 11-29: no duplicate die-level gate)
+ot-gate-once --key-from-argv [--wait SECONDS] -- CMD [ARG...]
+ot-gate-once --print-key -- CMD [ARG...]          (print the derived key, run nothing)
+
+Single-flight for a die-level gate.  Lanes launch gates directly (python3 -I .../plan_gate_pre.py check --tree T --plan P ..., row_gate.py gate --die D --src S
+--base B ...), not always through ot-run, so on a loaded host the same gate can run twice (a KV seatgeo gate ran twice at 32 workers each on intel1).  Wrap the launch:
+
+  ot-gate-once --key-from-argv -- python3 -I tools/die_plan/plan_gate_pre.py check --tree T --plan P ...
+  ot-gate-once 'die:kv|plan:/x/plan.json|tree:/x/t|gate:plan_gate_pre.py' -- python3 -I ...
+
+KEY CONVENTION  die:<die>|plan:<plan sha256, or the path when unreadable>|tree:<realpath>|gate:<script basename>   (key-from-argv also adds |src:<realpath>
+and |base:<sha256 or path> after tree when --src / --base are present; fields whose flag is absent are left out; at least one of --die/--tree/--plan/--src/--base
+must be present, else rc 2).  Flags may be `--tree T` or `--tree=T`; the script is the first CMD word ending .py or .sh.
+
+HOW IT WORKS  (1) flock(LOCK_EX|LOCK_NB) on <dir>/<sha1(key)>.lock, dir = --host-lock-dir / $OT_GATE_ONCE_DIR / /var/tmp/ot-gate-once (a per-host directory
+that does not depend on the hub or any lane clone; the child inherits the locked fd, so the lock lives as long as CMD).  (2) cross-host: `ssh -o BatchMode=yes -o
+ConnectTimeout=8 H cat <remote dir>/<hash>.holder` on the build hosts ($OT_GATE_ONCE_HOSTS, default `intel1 epyc7 epyc8 epyc9 epyc10`; remote dir =
+$OT_GATE_ONCE_REMOTE_DIR or /var/tmp/ot-gate-once) in parallel with a 15 s total budget; an unreachable or slow host is ignored and never blocks.  A holder
+file is JSON {key, host, pid, lane ($OT_LANE), start, cmd}; a holder whose pid is not alive on its host is stale and ignored (the remote command checks kill -0).
+(3) a live holder anywhere -> nothing starts: prints `GATE-ONCE DUP key=K held by HOST pid=P since T lane=L` and exits 75 (EX_TEMPFAIL).  --wait SECONDS polls
+(every 5 s) until the holder is gone, then runs; at the end of the wait it exits 75 as above.  (4) otherwise it writes <hash>.holder (this wrapper's pid), runs CMD as
+a child (SIGTERM/SIGINT forwarded), removes the holder, exits with CMD's rc.  Never kills anything and never refuses for load or memory: only a duplicate key is
+refused.  Residual race: two hosts starting the same key within the same second can both pass the cross-host look; the per-host flock is exact."""
+import fcntl
+import hashlib
+import json
+import os
+import shlex
+import signal
+import socket
+import subprocess
+import sys
+import threading
+import time
+from pathlib import Path
+
+EX_TEMPFAIL = 75
+DEFAULT_DIR = "/var/tmp/ot-gate-once"
+DEFAULT_HOSTS = "intel1 epyc7 epyc8 epyc9 epyc10"
+BUDGET_S = 15.0
+KEY_FLAGS = ("die", "plan", "tree", "src", "base")
+
+
+def khash(key):
+    return hashlib.sha1(key.encode()).hexdigest()
+
+
+def _sha256(p):
+    try:
+        h = hashlib.sha256()
+        with open(p, "rb") as f:
+            for b in iter(lambda: f.read(1 << 20), b""):
+                h.update(b)
+        return h.hexdigest()
+    except OSError:
+        return str(p)
+
+
+def key_from_argv(cmd):
+    """derive the key from the gate's own argv; None when no recognised flag is present"""
+    vals = {}
+    script = None
+    i = 0
+    while i < len(cmd):
+        a = cmd[i]
+        if script is None and a.endswith((".py", ".sh")) and not a.startswith("-"):
+            script = os.path.basename(a)
+        if a.startswith("--"):
+            name, eq, v = a[2:].partition("=")
+            if name in KEY_FLAGS:
+                if not eq and i + 1 < len(cmd):
+                    v = cmd[i + 1]; i += 1
+                vals.setdefault(name, v)
+        i += 1
+    if not vals:
+        return None
+    parts = []
+    if "die" in vals:
+        parts.append("die:" + vals["die"])
+    if "plan" in vals:
+        parts.append("plan:" + _sha256(vals["plan"]))
+    if "tree" in vals:
+        parts.append("tree:" + os.path.realpath(vals["tree"]))
+    if "src" in vals:
+        parts.append("src:" + os.path.realpath(vals["src"]))
+    if "base" in vals:
+        parts.append("base:" + _sha256(vals["base"]))
+    parts.append("gate:" + (script or os.path.basename(cmd[0]) if cmd else "?"))
+    return "|".join(parts)
+
+
+def _read_local_holder(path):
+    try:
+        return json.loads(Path(path).read_text())
+    except (OSError, ValueError):
+        return None
+
+
+def _alive(pid):
+    try:
+        os.kill(int(pid), 0)
+        return True
+    except PermissionError:
+        return True
+    except (OSError, ValueError, TypeError):
+        return False
+
+
+def remote_holders(h, hosts, remote_dir, budget=BUDGET_S):
+    """live holder records of key hash h on the other hosts (an unreachable host is ignored)"""
+    out, ssh = [], shlex.split(os.environ.get("OT_GATE_ONCE_SSH", "ssh"))
+    f = f"{remote_dir}/{h}.holder"
+    rcmd = (f'F={shlex.quote(f)}; [ -f "$F" ] || exit 0; cat "$F"; echo; '
+            f'p=$(grep -o \'"pid": *[0-9]*\' "$F" | grep -o \'[0-9]*$\' | head -1); [ -n "$p" ] && kill -0 "$p" 2>/dev/null && echo "#ALIVE"')
+
+    def one(host):
+        try:
+            r = subprocess.run(ssh + ["-n", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8", host, rcmd], capture_output=True, text=True, timeout=budget)
+        except Exception:
+            return
+        if r.returncode != 0 or "#ALIVE" not in r.stdout:
+            return
+        try:
+            rec = json.loads(r.stdout.split("\n#ALIVE")[0].strip().splitlines()[0])
+        except (ValueError, IndexError):
+            return
+        rec["_via"] = host
+        out.append(rec)
+
+    ts = [threading.Thread(target=one, args=(x,), daemon=True) for x in hosts]
+    for t in ts:
+        t.start()
+    end = time.time() + budget
+    for t in ts:
+        t.join(max(0.0, end - time.time()))
+    return list(out)
+
+
+def dup_line(key, rec):
+    since = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(float(rec.get("start") or 0)))
+    return f"GATE-ONCE DUP key={key} held by {rec.get('host') or rec.get('_via') or '?'} pid={rec.get('pid')} since {since} lane={rec.get('lane') or '?'}"
+
+
+def main(argv):
+    if "--" not in argv:
+        print(__doc__.split("\n\n")[0], file=sys.stderr); return 2
+    k = argv.index("--")
+    pre, cmd = argv[:k], argv[k + 1:]
+    if not cmd:
+        print("ot-gate-once: no CMD after --", file=sys.stderr); return 2
+    lock_dir = os.environ.get("OT_GATE_ONCE_DIR", DEFAULT_DIR)
+    wait = 0.0
+    key, kfa, pk = None, False, False
+    i = 0
+    while i < len(pre):
+        a = pre[i]
+        if a == "--host-lock-dir":
+            lock_dir = pre[i + 1]; i += 1
+        elif a == "--wait":
+            wait = float(pre[i + 1]); i += 1
+        elif a == "--key-from-argv":
+            kfa = True
+        elif a == "--print-key":
+            pk = True; kfa = True
+        elif key is None and not a.startswith("--"):
+            key = a
+        else:
+            print(f"ot-gate-once: unknown argument {a}", file=sys.stderr); return 2
+        i += 1
+    if kfa:
+        key = key_from_argv(cmd)
+        if key is None:
+            print("ot-gate-once: --key-from-argv found none of --die/--tree/--plan/--src/--base in CMD", file=sys.stderr); return 2
+    if not key:
+        print("ot-gate-once: no KEY (give KEY or --key-from-argv)", file=sys.stderr); return 2
+    if pk:
+        print(key); return 0
+    h = khash(key)
+    remote_dir = os.environ.get("OT_GATE_ONCE_REMOTE_DIR", DEFAULT_DIR)
+    hosts = os.environ.get("OT_GATE_ONCE_HOSTS", DEFAULT_HOSTS).split()
+    Path(lock_dir).mkdir(parents=True, exist_ok=True)
+    try:
+        os.chmod(lock_dir, 0o1777)
+    except OSError:
+        pass
+    lockp, holdp = Path(lock_dir) / f"{h}.lock", Path(lock_dir) / f"{h}.holder"
+    deadline = time.time() + wait
+    fd = os.open(str(lockp), os.O_CREAT | os.O_RDWR, 0o666)
+    while True:
+        busy = None
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            busy = _read_local_holder(holdp) or {"host": socket.gethostname().split(".")[0], "pid": "?", "start": 0, "lane": "?"}
+        if busy is None:
+            rem = remote_holders(h, hosts, remote_dir) if hosts else []
+            if rem:
+                busy = rem[0]
+                fcntl.flock(fd, fcntl.LOCK_UN)
+        if busy is None:
+            break
+        if time.time() >= deadline:
+            print(dup_line(key, busy)); sys.stdout.flush(); return EX_TEMPFAIL
+        time.sleep(min(5.0, max(0.2, deadline - time.time())))
+    rec = {"key": key, "host": socket.gethostname().split(".")[0], "pid": os.getpid(), "lane": os.environ.get("OT_LANE", "?"), "start": time.time(), "cmd": " ".join(shlex.quote(c) for c in cmd)}
+    tmp = holdp.with_name(holdp.name + f".{os.getpid()}.tmp")
+    tmp.write_text(json.dumps(rec) + "\n"); os.replace(tmp, holdp)
+    child = None
+    try:
+        child = subprocess.Popen(cmd, pass_fds=[fd])
+        for s in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
+            signal.signal(s, lambda n, _f: child.send_signal(n))
+        rc = child.wait()
+    except OSError as e:
+        print(f"ot-gate-once: cannot start CMD: {e}", file=sys.stderr); rc = 127
+    finally:
+        try:
+            cur = _read_local_holder(holdp)
+            if cur and cur.get("pid") == os.getpid():
+                holdp.unlink()
+        except OSError:
+            pass
+    return rc if rc >= 0 else 128 - rc
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
