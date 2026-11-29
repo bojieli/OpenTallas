@@ -581,9 +581,13 @@ def test_seats_are_on_rows_and_out_of_macros(tmp_path):
 
 
 def margin_ok(tmp_path, hook=None):
+    # the flow margins, and NO design-wide wire cap by default (kv_leaf t3: it re-buffered dont-touch hold chains, RSZ-3006)
     body = "set ::env(OT_RST_TREE) 1\nset ::env(CAP_MARGIN) 20\nsource @HOOK@\nputs \"RARGS $::RARGS\"\n"
     rc, out = tree_ok(body, tmp_path, hook)
-    return (rc == 0 and "-max_wire_length 300" in out and "-cap_margin 20" in out), out
+    ok = rc == 0 and "RARGS -cap_margin 20" in out and "-max_wire_length" not in out
+    body2 = "set ::env(OT_RST_TREE) 1\nset ::env(OT_RST_TREE_REPAIR_WIRE_UM) 250\nsource @HOOK@\nputs \"RARGS $::RARGS\"\n"
+    rc2, out2 = tree_ok(body2, tmp_path, hook)
+    return ok and rc2 == 0 and "-max_wire_length 250" in out2, out + out2
 
 
 def test_repair_uses_the_flow_margins(tmp_path):
@@ -610,6 +614,7 @@ SPECIAL = {
     "no_macro": seat_ok,
     "row_y_only": seat_ok,
     "no_margin": margin_ok,
+    "wire_default": margin_ok,
 }
 
 
@@ -633,6 +638,7 @@ MUTANTS = {
     "no_macro": ("if {$x > $mx0 && $x < $mx1 && $y > $my0 && $y < $my1} {", "if {0} {"),
     "row_y_only": ("if {$bd < 0 || $dy+$dx < $bd} {set bd [expr {$dy+$dx}]; set best [list $ry $sx0 $sx1]}\n    }\n   }\n   for", "if {$bd < 0 || $dy < $bd} {set bd $dy; set best [list $ry $sx0 $sx1]}\n    }\n   }\n   for"),
     "no_margin": ("if {[env CAP_MARGIN \"\"] ne \"\"} {lappend args -cap_margin $::env(CAP_MARGIN)}", ""),
+    "wire_default": ("set wl [env OT_RST_TREE_REPAIR_WIRE_UM 0]", "set wl [env OT_RST_TREE_REPAIR_WIRE_UM 300]"),
     "no_pin": ("    lappend leaves [list $it $par]\n   }\n  }\n  return $stuck\n }", "    lappend leaves {}\n   }\n  }\n  return $stuck\n }"),
     "no_cleanup": ("    if {$loads == 0} {", "    if {0} {"),
     "no_split": ("if {[llength $items] <= $fan && ($x1-$x0)+($y1-$y0) <= $hp} {return [list $items]}", "return [list $items]"),

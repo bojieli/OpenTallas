@@ -28,8 +28,8 @@
 #      source of the same kind with its own loads as leaves (async or not), so the copies' D legs are re-clustered too.
 #   Depth is the bound one: every leaf keeps its exact stage count (copies are the same stage).  A leg still longer than
 #   OT_RST_TREE_REACH_UM (405) after the tree is reported as DEPTH_NEED (feedback to the bind: one more relay stage).
-#   6. OT_RST_TREE_REPAIR (default 1): estimate_parasitics -placement + repair_design -max_wire_length
-#      OT_RST_TREE_REPAIR_WIRE_UM (300) for the new nets.
+#   6. OT_RST_TREE_REPAIR (default 1): estimate_parasitics -placement + repair_design with the flow margins (design-wide;
+#      -max_wire_length only when OT_RST_TREE_REPAIR_WIRE_UM > 0, default 0).
 #   7. ROUNDS (OT_RST_TREE_ROUNDS, default 3): the census is re-taken on the edited netlist until a round changes nothing,
 #      so a source widened by this pass's own copies is treed too.  D LEGS: every placed driver against its D launcher;
 #      a leg over the reach is reported (OT_RST_TREE dleg ... DEPTH_NEED); xtap_d counts D arcs left between two taps.
@@ -592,8 +592,12 @@ namespace eval ::ot_rst_tree {
   if {!$ronly && [env OT_RST_TREE_REPAIR 1] eq "1" && [dict get $tot sources] > 0} {
    set n0 [llength [$blk getInsts]]
    estimate_parasitics -placement
-   # the flow's own margins (ORFS repair_design_helper: CAP_MARGIN, SLEW_MARGIN, MATCH_CELL_FOOTPRINT) plus the wire cap
-   set args [list -max_wire_length [env OT_RST_TREE_REPAIR_WIRE_UM 300]]
+   # the flow's own repair (ORFS repair_design_helper margins: CAP_MARGIN, SLEW_MARGIN, MATCH_CELL_FOOTPRINT).  No global
+   # wire cap by default: repair_design is design-wide, and -max_wire_length made it re-buffer long dont-touch hold-delay
+   # chains (kv_leaf t3 c085: RSZ-3006 on u_hdly_ft7_i, CTS stopped); the tree's clusters are local by construction.
+   set args {}
+   set wl [env OT_RST_TREE_REPAIR_WIRE_UM 0]
+   if {$wl > 0} {lappend args -max_wire_length $wl}
    if {[env CAP_MARGIN ""] ne ""} {lappend args -cap_margin $::env(CAP_MARGIN)}
    if {[env SLEW_MARGIN ""] ne ""} {lappend args -slew_margin $::env(SLEW_MARGIN)}
    if {[env MATCH_CELL_FOOTPRINT 0] eq "1"} {lappend args -match_cell_footprint}
