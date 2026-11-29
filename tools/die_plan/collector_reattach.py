@@ -158,18 +158,24 @@ def _write_owned(lc, grp, rows, written):
             written.append([f"{grp}[{i}].{k}", was, now])
 
 
-def reattach_plan(base, cand, reach_um=405):
+def reattach_plan(base, cand, reach_um=405, types=None, only_changed=False):
     """in place on cand -> report {reattached: {type: ...}, over: {type: [(name, node, hop)]}}.  BASE supplies only
     the old tree and each source's old node; nothing else is copied from it (FABLE-FIX-KV-HG 11-19: the whole BASE
     source rows used to replace CAND's, which put the band rect of a moved hard core back at its old place).
-    reattached[type].written lists every field written as [path under landing_contract, was, now]."""
+    reattached[type].written lists every field written as [path under landing_contract, was, now].
+    types (KV-TAPS 11-29): only these types are reattached AND reach-checked (others are left byte-identical, not judged);
+    only_changed: every type is reattached as before but only a type whose collector_tree differs between BASE and CAND is
+    reach-checked (a pre-existing over-reach of an unchanged type no longer blocks the changed ones).  Both off = unchanged."""
     rep = {"reattached": {}, "over": {}}
     for tn in sorted(cand.get("partition_types") or {}):
+        if types is not None and tn not in types:
+            continue
         lc = _lc(cand, tn)
         if lc is None:
             continue
         blc = _lc(base, tn)
-        if blc is not None and blc["collector_tree"] != lc["collector_tree"]:
+        changed = blc is not None and blc["collector_tree"] != lc["collector_tree"]
+        if changed:
             reroot = _reroot(blc, lc, reach_um)
             srcs, kids = _rows(tn, blc, lc)
             info = dict(tree=copy.deepcopy(blc["collector_tree"]), local_sources=srcs, children=kids,
@@ -190,7 +196,9 @@ def reattach_plan(base, cand, reach_um=405):
                                          moved=[x for x in r["sources"] if x["old_node"] != x["node"]],
                                          **(dict(rerooted=reroot) if reroot else {}))
         bad = [h for h in source_hops(lc) if h[2] is None or h[2] > reach_um + 1e-6]
-        if bad:
+        if bad and only_changed and not changed:
+            rep.setdefault("advisory_over", {})[tn] = bad       # pre-existing, unchanged type: reported, never hidden, not gating
+        elif bad:
             rep["over"][tn] = bad
     return rep
 
@@ -260,6 +268,9 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("base"); ap.add_argument("cand"); ap.add_argument("out"); ap.add_argument("report")
     ap.add_argument("--reach-um", type=float, default=405.0)
+    ap.add_argument("--types", help="comma list: reattach and reach-check only these types (others untouched, not judged)")
+    ap.add_argument("--only-changed", action="store_true",
+                    help="reach-check only the types whose collector_tree differs between BASE and CAND (default: every type)")
     ap.add_argument("--sidecar", nargs=2, metavar=("SIDECAR_IN", "SIDECAR_OUT"))
     a = ap.parse_args(argv)
     rb = Path(a.cand).read_bytes()
@@ -271,7 +282,7 @@ def main(argv=None):
     else:
         base = json.loads(Path(a.base).read_text())
     try:
-        rep = reattach_plan(base, cand, a.reach_um)
+        rep = reattach_plan(base, cand, a.reach_um, set(a.types.split(",")) if a.types else None, a.only_changed)
         if sbase is not None:
             rep["sidecar_base"] = sbase
     except ValueError as e:
@@ -298,6 +309,8 @@ def main(argv=None):
         rep["sidecar_sha256"] = hashlib.sha256(Path(a.sidecar[1]).read_bytes()).hexdigest()
     rep["sha256"] = hashlib.sha256(Path(a.out).read_bytes()).hexdigest()
     Path(a.report).write_text(json.dumps(dict(rep, verdict="PASS"), indent=1) + "\n")
+    for t, hops in (rep.get("advisory_over") or {}).items():
+        print(f"COLLECTOR_REATTACH ADVISORY (unchanged type, not gating) {t}: " + ", ".join(f"{n}->{nd} {h:.1f}um" if h is not None else f"{n}->{nd} absent" for n, nd, h in hops))
     for t, v in rep["reattached"].items():
         for path, was, now in v["written"]:
             print(f"  wrote {t}: {path} {was} -> {now}")
