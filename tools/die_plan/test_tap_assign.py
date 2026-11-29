@@ -1,4 +1,5 @@
-"""tests for tap_assign.py (T3 placement-driven tap assignment, TOOL-TAPASSIGN 11-28)."""
+"""tests for tap_assign.py (T3 placement-driven tap assignment, TOOL-TAPASSIGN 11-28; latency balance + acceptance gate 11-29).
+pytest, or without it:  python3 -I tools/die_plan/test_tap_assign.py   (unittest runner at the end of the file)."""
 import json
 import random
 import sys
@@ -84,7 +85,7 @@ def test_hole_is_unassigned_and_fails(tmp_path):
     # the whole die is a macro except a corner of sinks; no legal candidate within reach
     d = dump(die=(0, 0, 400, 400), macros=[("u_m", (0.0, 0.0, 400.0, 400.0))], taps={}, sinks=blob(200, 200, 200, 20))
     p = write(tmp_path, d)
-    assert ta.main(["report", str(p), "--pitch", "100", "--json", str(tmp_path / "r.json")]) == 2
+    assert ta.main(["report", str(p), "--pitch", "100", "--json", str(tmp_path / "r.json")]) == ta.EXIT_ACCEPT_FAIL == 3
     r = json.loads((tmp_path / "r.json").read_text())
     # the only port (default clk at 500,500) is out of reach: the fallback places them (complete assignment) but the verdict fails
     assert r["verdict"] == "FAIL" and r["B"]["fallback_sinks"] == 200 and r["B"]["unassigned_sinks"] == 0
@@ -298,8 +299,10 @@ def test_min_sinks_merge_and_rollback():
     d = dump(taps={"clk": (100.0, 100.0), "clk_t1": (160.0, 100.0)}, sinks=big + small)
     rep, _, b, _ = ta.run(d, method="nearest", pitch=0, min_sinks=100)
     assert set(b) == {"clk"} and rep["B"]["under_min"] == 0                    # merged whole
-    rep, _, b, _ = ta.run(d, method="nearest", pitch=0, min_sinks=100, target=310)
+    rep, _, b, _ = ta.run(d, method="nearest", pitch=0, min_sinks=100, target=310, lat_rounds=0)
     assert b.count("clk_t1") == 20 and rep["B"]["under_min"] == 1              # cannot fit whole under target: rolled back
+    rep, _, b, _ = ta.run(d, method="nearest", pitch=0, min_sinks=100, target=310)
+    assert set(b) == {"clk"} and rep["B"]["under_min"] == 0                    # 11-29: the latency pass dissolves it inside the cap
 
 
 def test_agglo_keeps_pair_cluster_together_and_cuts_endpoints():
@@ -341,3 +344,292 @@ def test_agglo_fixed_cohort_keeps_tap():
     d["fixed"] = {"u_st0": "clk_t2"}
     rep, _, b, _ = ta.run(d, pitch=0, target=1000, reach=200, atom_max=8, min_sinks=0)
     assert {b[i] for i in range(200)} == {"clk_t2"}
+
+
+# ---- TOOL-TAPASSIGN 11-29: latency model, latency balance, acceptance gate ----
+def _main(argv):
+    """ta.main with its stdout / stderr captured -> (rc, text)"""
+    import contextlib
+    import io
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+        rc = ta.main(argv)
+    return rc, out.getvalue()
+
+
+def test_lat_model_grows_with_load_and_box():
+    m = ta.LAT_MODEL
+    assert ta.lat_ps(1, 0.0) == m["c0"]
+    assert ta.lat_ps(1500, 300.0) > ta.lat_ps(100, 300.0) > ta.lat_ps(100, 100.0) > ta.lat_ps(10, 100.0)
+    # the t27 calibration: a 1080-sink tap on a 400 um region sits ~330 ps, a 20-sink tap on 100 um ~110 ps
+    assert 300 < ta.lat_ps(1080, 400.0) < 360 and 90 < ta.lat_ps(20, 100.0) < 130
+    assert abs(ta.lat_ps(50, 200.0, dict(c0=10.0, ln_n=0.0, wh=0.5)) - 110.0) < 1e-9
+
+
+def test_lat_model_file_overrides_and_refuses_bad(tmp_path):
+    f = tmp_path / "m.json"
+    f.write_text(json.dumps(dict(c0=5, ln_n=10.0, wh=0.25, rms_ps=12.0)))
+    m = ta.load_lat_model(f)
+    assert (m["c0"], m["ln_n"], m["wh"], m["rms_ps"]) == (5.0, 10.0, 0.25, 12.0) and "loo_rms_ps" not in m
+    f.write_text(json.dumps(dict(c0=5, ln_n="x", wh=0.25)))
+    try:
+        ta.load_lat_model(f)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("a non-numeric coefficient must be refused")
+    d = dump(sinks=blob(300, 300, 300, 40))
+    assert _main(["report", str(write(tmp_path, d)), "--lat-model", str(f)])[0] == 4
+
+
+def _two_taps():
+    # tap clk: 1400 sinks over a wide box (late); tap clk_t1 beside it: 150 sinks in a small box (early).  No pairs.
+    big = [(f"a{i}", 100.0 + (i % 70) * 4.0, 100.0 + (i // 70) * 1.0, "clk") for i in range(1400)]            # 276 x 19 um
+    small = blob(150, 440, 110, 8, net="clk_t1", seed=4, prefix="b")
+    return dump(taps={"clk": (240.0, 110.0), "clk_t1": (440.0, 110.0)}, sinks=big + small)
+
+
+def _balance(d, **kw):
+    """lat_balance on the dump's own taps (one atom per sink) -> (result, tap per sink, stats before, stats after)"""
+    sinks = d["sinks"]
+    pts = [(s[1], s[2]) for s in sinks]
+    atoms = [[i] for i in range(len(sinks))]
+    sidx = {s[0]: i for i, s in enumerate(sinks)}
+    tap_of = {i: s[3] for i, s in enumerate(sinks)}
+    arg = dict(cap=1500, span=300.0, reach=250.0, min_sinks=100)
+    arg.update(kw)
+    st = lambda t: ta.arm_stats([t[i] for i in range(len(sinks))], sinks, d["taps"], d["pairs"], arg["cap"], arg["span"], 60.0, arg["min_sinks"])
+    before = st(tap_of)
+    res = ta.lat_balance(atoms, pts, d["pairs"], sidx, tap_of, d["taps"], **arg)
+    return res, [tap_of[i] for i in range(len(sinks))], before, st(tap_of)
+
+
+def test_lat_balance_cuts_predicted_spread_inside_cap_span_reach():
+    d = _two_taps()
+    res, b, s0, s1 = _balance(d)
+    assert res["moves"] > 0 and res["cost_after"] < res["cost_before"]
+    assert s1["lat"]["spread_ps"] < s0["lat"]["spread_ps"] - 5 and s1["lat"]["max_ps"] < s0["lat"]["max_ps"]
+    assert not s1["over_cap"] and not s1["over_span"] and s1["max_reach"] <= 250 + 1e-6 and s1["unassigned_sinks"] == 0
+    assert s1["per_tap"]["clk"]["load"] < 1400 and s1["per_tap"]["clk_t1"]["load"] > 150
+    assert s1["per_tap"]["clk"]["box_wh"] < s0["per_tap"]["clk"]["box_wh"]                        # the late tap shed a strip of its box
+    r = s1["per_tap"]["clk"]
+    assert abs(r["lat_ps"] - ta.lat_ps(r["load"], r["box_wh"])) < 0.1
+    # rounds 0 = nothing moves
+    res, b, s0, s1 = _balance(d, rounds=0)
+    assert res["moves"] == 0 and b == [s[3] for s in d["sinks"]]
+
+
+def test_run_with_lat_rounds_0_is_the_old_assignment():
+    d = dump(taps={"clk": (300.0, 300.0), "clk_t1": (700.0, 700.0)},
+             sinks=blob(900, 300, 300, 60, seed=2, prefix="a") + blob(120, 700, 700, 20, seed=3, prefix="b"))
+    off, _, b0, _ = ta.run(d, pitch=0, lat_rounds=0)
+    assert off["lat"]["balance"] is None and off["lat"]["before"] == off["lat"]["after"]
+    on, _, b1, _ = ta.run(d, pitch=0)
+    assert on["lat"]["balance"] is not None and on["lat"]["before"] == off["lat"]["before"]
+    assert on["lat"]["after"]["excess_sink_ps"] <= on["lat"]["before"]["excess_sink_ps"]
+    assert on["B"]["lat"] == on["lat"]["after"] and on["params"]["lat_rounds"] == 400
+
+
+def test_lat_balance_pays_for_cross_tap_pairs():
+    d = _two_taps()
+    # every sink of the right part of the big tap is paired with its neighbour to the left: moving a strip cuts those pairs
+    d["pairs"] = [(f"a{i}", f"a{i - 1}") for i in range(1400) if i % 70 >= 40]
+    cheap, _, _, c1 = _balance(d, xpair_ps=0.0)
+    dear, b, _, d1 = _balance(d, xpair_ps=1e9)
+    assert cheap["moves"] > 0 and c1["cross_tap_pairs"] > 0 and cheap["xpairs_added"] == c1["cross_tap_pairs"]
+    assert d1["cross_tap_pairs"] == 0 and dear["xpairs_added"] == 0       # an added cross-tap pair is never worth it at that price
+
+
+def test_lat_balance_keeps_fixed_atoms_and_min_sinks():
+    d = _two_taps()
+    left = {i for i in range(1400) if i % 70 < 4}                         # the left columns of the big tap are plan-pinned
+    res, b, _, s1 = _balance(d, fixed=left)
+    assert res["moves"] > 0 and all(b[i] == "clk" for i in left)
+    # a donor that holds the minimum is never taken below it
+    d2 = dump(taps={"clk": (120.0, 100.0), "clk_t1": (200.0, 100.0)},
+              sinks=blob(110, 120, 100, 30, seed=5, prefix="a") + blob(20, 200, 100, 5, net="clk_t1", seed=6, prefix="b"))
+    res, b, _, s2 = _balance(d2, min_sinks=100)
+    assert s2["per_tap"].get("clk", {"load": 0})["load"] in (0, 130) or s2["per_tap"]["clk"]["load"] >= 100
+    assert s2["under_min"] == 0                                           # the 20-sink tap dissolved into its neighbour
+
+
+def test_under_min_tap_dissolves_or_fills():
+    # a 30-sink fragment on its own tap beside a 600-sink tap: under the minimum.  The latency pass ends it either way.
+    sinks = blob(600, 300, 300, 40, net="clk", seed=7, prefix="a") + blob(30, 420, 300, 10, net="clk_t1", seed=8, prefix="b")
+    d = dump(taps={"clk": (300.0, 300.0), "clk_t1": (420.0, 300.0)}, sinks=sinks)
+    off, _, _, _ = ta.run(d, method="nearest", pitch=0, target=1000, min_sinks=0, lat_rounds=0)
+    assert off["B"]["taps_loaded"] == 2 and off["B"]["min_load"] == 30
+    on, _, _, _ = ta.run(d, method="nearest", pitch=0, target=1000, min_sinks=100, lat_rounds=400)
+    assert on["B"]["under_min"] == 0 and on["accept"]["status"] == "PASS"
+
+
+def test_gate_fails_on_each_check_with_exit_3(tmp_path):
+    # under_min: a sparse 891 um line of 100 sinks needs >= 3 taps under span 300, each under 100 sinks
+    line = [(f"f{i}", 50.0 + i * 9.0, 500.0, "clk") for i in range(100)]
+    rc, out = _main(["report", str(write(tmp_path, dump(sinks=line))), "--pitch", "100", "--json", str(tmp_path / "u.json")])
+    r = json.loads((tmp_path / "u.json").read_text())
+    assert rc == 3 and "TAP_ASSIGN ACCEPT FAIL" in out and "under_min" in r["accept"]["open"]
+    assert r["B"]["under_min_sparse"] >= 1                         # the diagnosis: boxes already at the span, nothing to merge
+    # fallback: no candidate within reach (the hole test); over_span: a cohort that must stay whole is longer than the span
+    hole = dump(die=(0, 0, 400, 400), macros=[("u_m", (0.0, 0.0, 400.0, 400.0))], taps={}, sinks=blob(200, 200, 200, 20))
+    rc, out = _main(["report", str(write(tmp_path, hole)), "--pitch", "100"])
+    assert rc == 3 and "ACCEPT FAIL: fallback 200" in out and "failed fallback" in out
+    d = dump(sinks=[(f"f{i}", 100.0 + i * 2.0, 500.0, "clk") for i in range(200)])
+    rep, _, _, _ = ta.run(dict(d, groups={f"f{i}": "g0" for i in range(200)}, fixed={}), pitch=0, target=1000, span=300)
+    assert rep["accept"]["status"] == "FAIL" and rep["accept"]["open"] == {"over_span": 1} and rep["verdict"] == "FAIL"
+    # over_cap: the same cohort is larger than the cap
+    rep, _, _, _ = ta.run(dict(d, groups={f"f{i}": "g0" for i in range(200)}, fixed={}), pitch=0, target=100, cap=150, span=1000)
+    assert rep["accept"]["open"] == {"over_cap": 1}
+    assert "ACCEPT FAIL" in ta.accept_line(rep) and "not for launch" in ta.accept_line(rep)
+
+
+def test_gate_names_the_config_it_judged(tmp_path):
+    # a blob no plan port reaches: an offline candidate grid passes, the in-kit configuration (ports only) falls back and fails
+    d = dump(taps={"clk": (900.0, 900.0)}, sinks=blob(300, 200, 200, 30))
+    p = str(write(tmp_path, d))
+    rc, out = _main(["report", p, "--pitch", "100", "--json", str(tmp_path / "o.json")])
+    assert rc == 0 and "ACCEPT PASS" in out and "config OFFLINE" in out and "NOT the in-kit check" in out
+    rc, out = _main(["report", p, "--pitch", "100", "--fill-holes", "--kit", "--json", str(tmp_path / "k.json")])
+    k = json.loads((tmp_path / "k.json").read_text())
+    assert rc == 3 and "ACCEPT FAIL: fallback 300" in out and "config in-kit" in out
+    assert k["config"] == "in-kit" and k["params"]["pitch"] == 0.0 and json.loads((tmp_path / "o.json").read_text())["config"] == "offline"
+    assert "report $d --kit " in APPLY.read_text()                  # the kit judges the configuration it applies
+
+
+def test_gate_pass_line_and_exit_0(tmp_path):
+    rc, out = _main(["report", str(write(tmp_path, dump(sinks=blob(600, 500, 500, 40)))), "--pitch", "0", "--json", str(tmp_path / "r.json")])
+    r = json.loads((tmp_path / "r.json").read_text())
+    assert rc == 0 and "TAP_ASSIGN ACCEPT PASS" in out and r["accept"] == dict(status="PASS", fails={}, waived={}, open={})
+
+
+def test_waiver_needs_a_reason_and_names_one_check(tmp_path):
+    hole = dump(die=(0, 0, 400, 400), macros=[("u_m", (0.0, 0.0, 400.0, 400.0))], taps={}, sinks=blob(200, 200, 200, 20))
+    p = str(write(tmp_path, hole))
+    j = str(tmp_path / "r.json")
+    rc, out = _main(["report", p, "--pitch", "100", "--waive", "fallback=die corner, no legal site; plan row 12", "--json", j])
+    r = json.loads(Path(j).read_text())
+    assert rc == 0 and "TAP_ASSIGN ACCEPT WAIVED" in out and "plan row 12" in out
+    assert r["accept"]["status"] == "WAIVED" and r["accept"]["waived"] == {"fallback": "die corner, no legal site; plan row 12"}
+    assert r["verdict"] == "FAIL" and r["accept"]["fails"] == {"fallback": 200}               # the raw verdict is never rewritten
+    for bad in ("fallback", "fallback=", "fallback=   ", "fallback=ok", "everything=because I said so"):
+        rc, out = _main(["report", p, "--pitch", "100", "--waive", bad])
+        assert rc == 4 and "REFUSED" in out and "ACCEPT" not in out, bad
+    # a waiver of another check does not cover the failed one
+    rc, out = _main(["report", p, "--pitch", "100", "--waive", "under_min=sparse macro channel"])
+    assert rc == 3 and "ACCEPT FAIL" in out
+    try:
+        ta.run(hole, pitch=100, waive={"fallback": "x"})
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("run() must refuse a waiver without a reason")
+
+
+def test_lat_targets_and_sdc_files(tmp_path):
+    d = dump(taps={"clk": (300.0, 300.0), "clk_t1": (700.0, 700.0)},
+             sinks=blob(900, 300, 300, 60, seed=2, prefix="a") + blob(120, 700, 700, 20, seed=3, prefix="b"))
+    base = tmp_path / "constraint.sdc"
+    base.write_text("set_clock_latency -source 450.0000 [get_clocks vclk]\n"
+                    "set_clock_latency -source -early -clock clk -43.0000 [get_ports {clk clk_t1 clk_t9}]\n"
+                    "set_clock_latency -source -late -clock clk 0.0000 [get_ports {clk clk_t1}]\n"
+                    "set_clock_latency -source -early -clock fclk -7.0000 [get_ports {clk}]\n")
+    assert ta.sdc_bases(base.read_text()) == {"clk": dict(early=-43.0, late=0.0), "clk_t1": dict(early=-43.0, late=0.0), "clk_t9": dict(early=-43.0)}
+    t, s_, j = tmp_path / "t.tsv", tmp_path / "o.sdc", tmp_path / "r.json"
+    rc, out = _main(["report", str(write(tmp_path, d)), "--pitch", "0", "--lat-targets", str(t),
+                     "--lat-sdc", str(s_), "--lat-sdc-base", str(base), "--json", str(j)])
+    assert rc == 0
+    r = json.loads(j.read_text())
+    rows = [ln.split("\t") for ln in t.read_text().splitlines() if not ln.startswith("#")]
+    assert rows[0] == ["tap", "sinks", "box_wh_um", "pred_ps", "target_ps", "delta_ps", "note"] and len(rows) == 3
+    by = {x[0]: x for x in rows[1:]}
+    for tap, x in by.items():
+        assert abs(float(x[3]) - r["per_tap"]["B"][tap]["lat_ps"]) <= 0.11
+        assert abs(float(x[4]) - float(x[3]) - float(x[5])) <= 0.11 and float(x[5]) >= 0
+    assert sorted(x[6] for x in by.values()) == ["OK", "PAD"] and r["lat"]["target_ps"] == max(float(x[3]) for x in by.values())
+    assert r["lat"]["late_taps"] == []
+    import re
+    lines = [ln for ln in s_.read_text().splitlines() if not ln.startswith("#")]
+    assert len(lines) == 4 and all(re.fullmatch(r"set_clock_latency -source -(early|late) -clock clk -?[0-9]+\.[0-9]{4} \[get_ports \{clk(_t1)?\}\]", ln) for ln in lines)
+    lint = json.loads(Path(str(s_) + ".lint.json").read_text())["tap_offset_ps"]
+    for tap, x in by.items():
+        assert abs(lint[tap][0] - (-43.0 + float(x[5]))) < 1e-6 and abs(lint[tap][1] - float(x[5])) < 1e-6
+    # an explicit common target below a prediction marks that tap LATE (no pad can meet it) and lists it
+    rc, _ = _main(["report", str(write(tmp_path, d)), "--pitch", "0", "--lat-targets", str(t), "--lat-target-ps", "100", "--json", str(j)])
+    r = json.loads(j.read_text())
+    assert rc == 0 and len(r["lat"]["late_taps"]) == 2 and "LATE" in t.read_text()
+    assert _main(["report", str(write(tmp_path, d)), "--pitch", "0", "--lat-sdc", str(s_)])[0] == 4       # no base file named
+
+
+GATE_TCL = r"""
+source @APPLY@
+foreach {mode rc want} {report 0 report report 3 report apply 0 apply apply 3 refuse force 3 force force 0 apply apply 2 error apply 4 error report 1 error apply {} error} {
+  set got [::ot_tap_assign::gate $mode $rc]
+  if {$got ne $want} { puts "BAD $mode $rc -> $got (want $want)"; exit 1 }
+}
+puts GATE_OK
+"""
+
+
+def test_apply_tcl_gate_refuses_accept_fail(tmp_path):
+    import shutil
+    import subprocess
+    import unittest
+    if not shutil.which("tclsh"):
+        raise unittest.SkipTest("no tclsh")
+    t = tmp_path / "g.tcl"
+    t.write_text(GATE_TCL.replace("@APPLY@", str(APPLY)))
+    r = subprocess.run(["tclsh", str(t)], capture_output=True, text=True)
+    assert r.returncode == 0 and "GATE_OK" in r.stdout, r.stdout + r.stderr
+    src = APPLY.read_text()
+    assert 'if {$act eq "refuse"} {' in src and "OT_TAP_ASSIGN apply REFUSED" in src
+    assert src.index('if {$act eq "refuse"}') < src.index("lassign [apply $a $taps] moved missing unknown")      # refusal before any move
+    assert "$::env(OT_TAP_ASSIGN) in {report apply force}" in Path(__file__).with_name("clock_taps.tcl").read_text()
+
+
+def test_install_tap_assign_force_and_waive(tmp_path):
+    import gen_phys
+    kd = tmp_path / "kit"
+    kd.mkdir()
+    (kd / "config.mk").write_text("export A = 1\n")
+    assert gen_phys.install_tap_assign(kd, env={"OT_TAP_ASSIGN": "force", "OT_TAP_ASSIGN_LAT_ROUNDS": "0",
+                                                "OT_TAP_ASSIGN_WAIVE": "under_min=sparse macro channel, row 7; fallback=die corner"}) is True
+    mk = (kd / "config.mk").read_text()
+    assert "export OT_TAP_ASSIGN = force" in mk and "export OT_TAP_ASSIGN_LAT_ROUNDS = 0" in mk
+    assert "export OT_TAP_ASSIGN_WAIVE = under_min=sparse macro channel, row 7;fallback=die corner" in mk
+    for bad in ("under_min", "under_min=no", "bogus=some reason", "under_min=$(rm -f x) reason"):
+        try:
+            gen_phys.install_tap_assign(kd, env={"OT_TAP_ASSIGN": "apply", "OT_TAP_ASSIGN_WAIVE": bad})
+        except SystemExit:
+            continue
+        raise AssertionError(f"waiver {bad!r} must be refused")
+
+
+# ---- plain unittest runner (no pytest on the host):  python3 -I tools/die_plan/test_tap_assign.py ----
+def load_tests(loader, tests, pattern):
+    import inspect
+    import tempfile
+    import unittest
+
+    def case(fn):
+        def run_it():
+            try:
+                if "tmp_path" in inspect.signature(fn).parameters:
+                    with tempfile.TemporaryDirectory(prefix="ta-test-") as td:
+                        fn(Path(td))
+                else:
+                    fn()
+            except ModuleNotFoundError as e:
+                if e.name != "pytest":
+                    raise
+                raise unittest.SkipTest("needs pytest")
+        return unittest.FunctionTestCase(run_it, description=fn.__name__)
+    suite = unittest.TestSuite()
+    for name, fn in sorted(globals().items()):
+        if name.startswith("test_") and callable(fn):
+            suite.addTest(case(fn))
+    return suite
+
+
+if __name__ == "__main__":
+    import unittest
+    unittest.main(verbosity=1)

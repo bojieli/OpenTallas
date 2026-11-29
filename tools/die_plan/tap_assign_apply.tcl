@@ -1,5 +1,5 @@
 # tap_assign_apply.tcl -- T3 placement-driven clock tap assignment, kit side (TOOL-TAPASSIGN 11-28, FABLE-TOOLING item 3).
-# Default OFF.  clock_taps.tcl sources this file and calls ::ot_tap_assign::run only with OT_TAP_ASSIGN=report|apply
+# Default OFF.  clock_taps.tcl sources this file and calls ::ot_tap_assign::run only with OT_TAP_ASSIGN=report|apply|force
 # (gen env OT_TAP_ASSIGN, gen_phys.install_tap_assign), right after the nearest-tap split and the group / follower pass and
 # BEFORE the cap pass:
 #   1. dump the live placement (D/M/T/S/P lines, plus G inst key for the group-owned cohort sinks and F key tap for the plan-pinned
@@ -8,6 +8,15 @@
 #      lives in the plan (clock.added_taps), so the kit never invents a port;
 #   3. apply: every sink's clock pin moves to its assigned tap net (groups whole, fixed groups stay on their tap); followers re-vote
 #      (ct_follow).  report: log only, DB unchanged.
+# ACCEPTANCE GATE (COORD 11-29): tap_assign.py exits 3 with `TAP_ASSIGN ACCEPT FAIL: ...` when the assignment has fallback sinks, taps
+# under the minimum, over cap or over span, or unassigned sinks (S81 leaf t27 kit 1129133738 applied such a FAIL: fallback 47,
+# under_min 49, over_span 6, post-CTS WNS -713 vs -442 as built).  apply then REFUSES: the stage errors and nothing is moved, so a kit
+# launched as "apply" never runs on the nearest-tap split under that name.  Ways on: fix the plan taps; waive a named check with a
+# reason (OT_TAP_ASSIGN_WAIVE "check=reason;check=reason", checks fallback under_min over_cap over_span unassigned: the tool then
+# exits 0 with ACCEPT WAIVED); or OT_TAP_ASSIGN=force, which applies the FAIL assignment and says so.  report never errors on it.
+# Latency (COORD 11-29): the tool balances predicted tap insertion (tap_assign.py item 5; OT_TAP_ASSIGN_LAT_ROUNDS 0 = off,
+# OT_TAP_ASSIGN_LAT_WINDOW_PS, OT_TAP_ASSIGN_LAT_XPAIR_PS) and writes $dir/tap_assign.lat.tsv: per tap the predicted insertion and the
+# delay to add to reach OT_TAP_TARGET_PS (information for the plan; the kit pads on measured insertion in tap_balance.tcl).
 # The later clock_taps.tcl passes (cap pass, pair / chain / reset affinity, landing seam, reset split, hop latches, pinreg, relay
 # cohort) still run after it; with the assignment inside cap and span the cap pass has nothing to move.
 # The standalone dumper tap_assign_dump.tcl uses ::ot_tap_assign::dump on a db read from disk.
@@ -132,6 +141,14 @@ namespace eval ::ot_tap_assign {
   return [list $moved $missing $unknown]
  }
 
+ # what to do with the tool's exit code rc (0 pass / waived, 3 ACCEPT FAIL) in this mode: report | apply | force | refuse | error
+ proc gate {mode rc} {
+  if {$rc ni {0 3}} { return error }
+  if {$mode eq "report"} { return report }
+  if {$rc == 0} { return apply }
+  return [expr {$mode eq "force" ? "force" : "refuse"}]
+ }
+
  proc run {taps port} {
   set mode $::env(OT_TAP_ASSIGN)
   set dir [expr {[info exists ::env(OT_TAP_ASSIGN_DIR)] ? $::env(OT_TAP_ASSIGN_DIR) : ([info exists ::env(RESULTS_DIR)] ? $::env(RESULTS_DIR) : "/tmp")}]
@@ -139,7 +156,11 @@ namespace eval ::ot_tap_assign {
   if {![file exists $py]} { set py /work/tap_assign.py }
   set d $dir/tap_assign_dump.tsv; set a $dir/tap_assign.assign.tsv; set j $dir/tap_assign.json
   dump $d $port
-  set args [list python3 -I $py report $d --pitch 0 --json $j --assign $a]
+  set args [list python3 -I $py report $d --kit --json $j --assign $a --lat-targets $dir/tap_assign.lat.tsv]
+  if {[info exists ::env(OT_TAP_TARGET_PS)] && [string is double -strict $::env(OT_TAP_TARGET_PS)]} { lappend args --lat-target-ps $::env(OT_TAP_TARGET_PS) }
+  if {[info exists ::env(OT_TAP_ASSIGN_WAIVE)]} {
+   foreach w [split $::env(OT_TAP_ASSIGN_WAIVE) ";"] { if {[string trim $w] ne ""} { lappend args --waive [string trim $w] } }
+  }
   # the kit cap pass runs after us at OT_TAP_MAX_SINKS: assign under it (target 85 % of it, headroom for hop latches) unless set
   if {(![info exists ::env(OT_TAP_ASSIGN_CAP)] || $::env(OT_TAP_ASSIGN_CAP) eq "") && [info exists ::env(OT_TAP_MAX_SINKS)] && [string is integer -strict $::env(OT_TAP_MAX_SINKS)]} {
    lappend args --cap $::env(OT_TAP_MAX_SINKS)
@@ -149,16 +170,21 @@ namespace eval ::ot_tap_assign {
    lappend args --span $::env(OT_TAP_SPAN_UM)
   }
   foreach {k o} {OT_TAP_ASSIGN_TARGET --target OT_TAP_ASSIGN_CAP --cap OT_TAP_ASSIGN_SPAN_UM --span OT_TAP_ASSIGN_REACH_UM --reach
-                 OT_TAP_ASSIGN_PAIR_UM --pair-um OT_TAP_ASSIGN_MIN_SINKS --min-sinks} {
+                 OT_TAP_ASSIGN_PAIR_UM --pair-um OT_TAP_ASSIGN_MIN_SINKS --min-sinks OT_TAP_ASSIGN_LAT_ROUNDS --lat-rounds
+                 OT_TAP_ASSIGN_LAT_WINDOW_PS --lat-window-ps OT_TAP_ASSIGN_LAT_XPAIR_PS --lat-xpair-ps} {
    if {[info exists ::env($k)] && $::env($k) ne ""} { lappend args $o $::env($k) }
   }
-  # exit 2 = some sink unassigned / over cap: still a valid partial assignment (unassigned sinks keep their nearest-split tap)
-  if {[catch {exec {*}$args 2>@1} out opts]} {
-   set code [lindex [dict get $opts -errorcode] 2]
-   if {$code ne "2"} { error "OT_TAP_ASSIGN tap_assign.py failed ($code): $out" }
+  # exit 3 = ACCEPT FAIL: a complete assignment that failed the tool's own acceptance gate (see the header)
+  set code 0
+  if {[catch {exec {*}$args 2>@1} out opts]} { set code [lindex [dict get $opts -errorcode] 2] }
+  set act [gate $mode $code]
+  if {$act eq "error"} { error "OT_TAP_ASSIGN tap_assign.py failed ($code): $out" }
+  puts "OT_TAP_ASSIGN $mode: [string trim [string map [list "child process exited abnormally" ""] $out]]"
+  if {$act eq "report"} { return }
+  if {$act eq "refuse"} {
+   error "OT_TAP_ASSIGN apply REFUSED: the assignment failed its acceptance gate (TAP_ASSIGN ACCEPT FAIL above), nothing was moved.  Fix the plan taps, waive a check with a reason (OT_TAP_ASSIGN_WAIVE \"check=reason;...\"), or set OT_TAP_ASSIGN=force"
   }
-  puts "OT_TAP_ASSIGN $mode: [string trim $out]"
-  if {$mode ne "apply"} { return }
+  if {$act eq "force"} { puts "OT_TAP_ASSIGN force: applying an assignment that FAILED its acceptance gate (OT_TAP_ASSIGN=force)" }
   lassign [apply $a $taps] moved missing unknown
   if {$unknown} { error "OT_TAP_ASSIGN assignment names $unknown taps that are not ports of this kit" }
   set fm 0

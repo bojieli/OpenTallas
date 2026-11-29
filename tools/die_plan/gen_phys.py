@@ -9985,7 +9985,9 @@ def install_stage_balance(kd, env=None):
 
 
 TAP_ASSIGN_KNOBS = ("OT_TAP_ASSIGN_TARGET", "OT_TAP_ASSIGN_CAP", "OT_TAP_ASSIGN_SPAN_UM", "OT_TAP_ASSIGN_REACH_UM", "OT_TAP_ASSIGN_PAIR_UM",
-                    "OT_TAP_ASSIGN_MIN_SINKS")
+                    "OT_TAP_ASSIGN_MIN_SINKS", "OT_TAP_ASSIGN_LAT_ROUNDS", "OT_TAP_ASSIGN_LAT_WINDOW_PS", "OT_TAP_ASSIGN_LAT_XPAIR_PS")
+# acceptance-gate waivers (COORD 11-29): "check=reason;check=reason", a named check of tap_assign.GATE_CHECKS with a plain-text reason
+TAP_ASSIGN_WAIVE_RE = r"(fallback|under_min|over_cap|over_span|unassigned)=[A-Za-z0-9 _.,:+-]{4,120}"
 
 
 def install_tap_assign(kd, env=None):
@@ -9993,13 +9995,15 @@ def install_tap_assign(kd, env=None):
     kit's PRE_CTS clock_taps.tcl (tap_assign_apply.tcl + tap_assign.py), after the nearest split and the cohort pass, before the cap
     pass.  The candidates are the plan's own tap ports (a dense grid is authored as clock.added_taps); unused ports stay unloaded.
     Opt-in: gen env OT_TAP_ASSIGN=report (solve + log, DB unchanged) or apply; unset = kit byte-identical.  The OT_TAP_ASSIGN_*
-    knobs of the gen env (numbers only) are copied into config.mk.  Returns True when installed."""
+    knobs of the gen env (numbers only) are copied into config.mk.  Returns True when installed.
+    COORD 11-29: apply refuses an assignment that fails the tool's acceptance gate (the stage errors); OT_TAP_ASSIGN=force applies it
+    anyway, OT_TAP_ASSIGN_WAIVE="check=reason;..." waives named checks with a reason (tap_assign_apply.tcl header)."""
     env = os.environ if env is None else env
     mode = env.get("OT_TAP_ASSIGN", "").strip()
     if mode in ("", "0", "off"):
         return False
-    if mode not in ("report", "apply"):
-        raise SystemExit(f"OT_TAP_ASSIGN must be report or apply, got {mode!r}")
+    if mode not in ("report", "apply", "force"):
+        raise SystemExit(f"OT_TAP_ASSIGN must be report, apply or force, got {mode!r}")
     kd = Path(kd)
     for f_ in ("tap_assign.py", "tap_assign_apply.tcl"):
         shutil.copyfile(Path(__file__).with_name(f_), kd / f_)
@@ -10010,6 +10014,11 @@ def install_tap_assign(kd, env=None):
             if not re.fullmatch(r"[0-9]+(\.[0-9]+)?", v_):
                 raise SystemExit(f"{k_}: refused value {v_!r} (a number)")
             lines.append(f"export {k_} = {v_}")
+    wv_ = env.get("OT_TAP_ASSIGN_WAIVE", "").strip()
+    if wv_:
+        if not all(re.fullmatch(TAP_ASSIGN_WAIVE_RE, x_.strip()) for x_ in wv_.split(";")):
+            raise SystemExit(f"OT_TAP_ASSIGN_WAIVE: refused value {wv_!r} (check=reason;... with a reason of 4..120 plain characters)")
+        lines.append("export OT_TAP_ASSIGN_WAIVE = " + ";".join(x_.strip() for x_ in wv_.split(";")))
     mk = (kd / "config.mk").read_text()
     (kd / "config.mk").write_text(mk.rstrip("\n") + "\n" + "\n".join(lines) + "\n")
     return True

@@ -24,25 +24,59 @@ which sinks hang on each:
      (non-port) candidates cost --new-penalty um extra, so existing ports fill first; then --pair-rounds of pair-majority moves (an atom
      joins the tap holding most of its pair partners when cap / span / reach allow); an atom still unplaced goes to the nearest tap
      with room ignoring span (FALLBACK, counted: the verdict fails on it, the kit still gets a complete assignment);
-  4. unused candidates stay unloaded.
+  4. unused candidates stay unloaded;
+  5. (TOOL-TAPASSIGN 11-29, COORD: latency-aware assignment) predicted tap INSERTION is balanced, not only load.  Measured on S81 leaf
+     t27 (c085, private A/B kits 1129080231 / 1129133738, post-CTS placement RC, TT): the tap's sink count alone explains a third of
+     its insertion (R2 0.33), its sink box W+H most of the rest.  Model (LAT_MODEL, 128 taps of both arms, least squares):
+         insertion_ps = 1.0 + 21.02 * ln(sinks) + 0.4542 * (W+H um)        rms 60.5 ps, leave-one-out rms 63.0 ps, R2 0.67
+     (insertion = mean sink arrival of the tap after the in-tap subtree balance and before the tap pad; W+H = the sink region CTS
+     built the tree on).  lat_balance() then lowers the cost  sum over taps of sinks * max(0, |insertion - centre| - window/2)
+     + --lat-xpair-ps per added cross-tap pair + a fixed cost per loaded tap under --min-sinks:  a LATE tap sheds a strip of its sink
+     box to neighbours (box and load shrink), an EARLY or under-minimum tap pulls the nearest atoms of its neighbours or dissolves into
+     them; cap / span / reach hold for every move and a receiver never ends later than its donor was.  centre = the sink-weighted
+     median prediction.  --lat-rounds 0 turns the pass off (the 11-28 assignment, byte for byte).
+     --lat-targets OUT.tsv writes, per loaded tap, the predicted insertion and the delay to ADD to reach the common target
+     (--lat-target-ps, default the latest predicted tap): the pad that tap_balance.tcl / subtree_balance.tcl (OT_STB_PORT_OFFSETS)
+     would insert.  OpenROAD CTS takes no per-tree insertion target; our flow equalises taps by measured pads after CTS, pad-only, so a
+     tap predicted LATER than the target cannot be met in the kit (row note LATE) and has to shrink here.  --lat-sdc OUT.sdc (with
+     --lat-sdc-base KIT/constraint.sdc) writes the same deltas as die-side per-port source latency lines
+     (`set_clock_latency -source -early/-late -clock clk <base + delta> [get_ports {p}]`, plus OUT.sdc.lint.json tap_offset_ps for the
+     kit sdc_lint.json): a DIE contract (the die clock has to deliver it), never to be combined with the in-kit pad of the same delta.
+ACCEPTANCE GATE (COORD 11-29, hard pre-launch check): fallback sinks > 0, taps under --min-sinks > 0, taps over --cap > 0, taps over
+--span > 0 or unassigned sinks > 0 print `TAP_ASSIGN ACCEPT FAIL: ...` and exit 3.  --waive CHECK=REASON (CHECK one of fallback
+under_min over_cap over_span unassigned; REASON >= 4 characters, recorded in the JSON) waives one check: `TAP_ASSIGN ACCEPT WAIVED`, exit 0.
+tap_assign_apply.tcl refuses to apply an ACCEPT FAIL assignment (the stage errors) unless OT_TAP_ASSIGN=force.
+The gate judges the configuration it was run with, and the kit applies with the plan's own ports only (--pitch 0, no hole fill): an
+offline run on a candidate grid can pass where the kit fails (HEAD hd_lep0N_w: fallback 20 offline with --fill-holes, 579 in the
+kit).  --kit sets the in-kit configuration (pitch 0, hole fill off; the kit's apply passes it), and the ACCEPT line names the
+configuration judged: only a `config in-kit` line is the pre-launch check.
 
   tap_assign.py report DUMP.tsv [--pitch 150] [--target 1000] [--cap 1500] [--span 300] [--reach 200] [--pair-um 60] [--atom-max 64]
                 [--clear 8.64] [--min-sinks 100] [--fill-holes] [--fill-rounds 4] [--atom-span-frac 0.67] [--json OUT] [--assign OUT.tsv] [--grid OUT.json]
+                [--lat-rounds 400] [--lat-window-ps 40] [--lat-xpair-ps 60] [--lat-model M.json] [--lat-targets OUT.tsv] [--lat-target-ps T]
+                [--lat-sdc OUT.sdc --lat-sdc-base constraint.sdc] [--waive CHECK=REASON ...]
 DUMP is tap_assign_dump.tcl / tap_assign_apply.tcl output (D/M/T/S/P/G/F lines).  --pitch 0 = no new candidates (the kit's own ports only:
 the in-kit apply path, where the dense grid is already in the plan as clock.added_taps).  G cohorts stay whole; F cohorts keep their tap.  When the S lines were dumped after the kit's own clock_taps.tcl split, Arm A
-(the current construct) is read from them as built; otherwise Arm A is the nearest-plan-tap model.  Report only: exit 0 when Arm B has no
-tap over --cap, none over --span and nothing unassigned, else 2.  --assign writes `inst<TAB>tap` (tap = an existing port name, or
+(the current construct) is read from them as built; otherwise Arm A is the nearest-plan-tap model.  Report only: exit 0 when Arm B passes
+the acceptance gate (or every failed check is waived), 3 on ACCEPT FAIL, 4 on an unusable dump.  --assign writes `inst<TAB>tap` (tap = an existing port name, or
 cand_<i> for a new candidate); --grid writes the candidate grid {name, xy, existing} for the die clock owners.
 """
 import argparse
 import json
 import math
+import re
 import sys
 from collections import defaultdict
 from pathlib import Path
 
 STEP_UM = 2.16          # tap lattice (schema.TAP_STEP_UM)
 CLEAR_UM = 8.64         # schema.TAP_CLEAR_UM
+# per-tap insertion model (see the module text, item 5): ps = c0 + ln_n * ln(sinks) + wh * (sink box W+H um)
+LAT_MODEL = dict(c0=1.0, ln_n=21.02, wh=0.4542, rms_ps=60.5, loo_rms_ps=63.0, r2=0.67, taps=128,
+                 basis="S81 ot_s81sl_leaf__t27 c085ccb76d private kits 1129080231 (40 taps) + 1129133738 (88 taps), post-CTS placement RC TT: "
+                       "tap mean sink arrival after the in-tap balance, before the tap pad (OT_TAP_BALANCE it0); sinks and W+H as CTS saw them")
+GATE_CHECKS = ("fallback", "under_min", "over_cap", "over_span", "unassigned")
+EXIT_ACCEPT_FAIL = 3
 
 
 def read_dump(path):
@@ -579,7 +613,266 @@ def hole_sites(atoms, unassigned, pts, die, macros, cands, clear, reach):
     return out
 
 
-def arm_stats(tap_of_sink, sinks, cxy, pairs, cap, span, short_um, min_sinks=100):
+def lat_ps(n, wh, model=None):
+    """predicted insertion (ps) of a tap with n sinks whose sink box has W+H = wh um"""
+    m = model or LAT_MODEL
+    return m["c0"] + m["ln_n"] * math.log(max(n, 1)) + m["wh"] * wh
+
+
+def load_lat_model(path):
+    """LAT_MODEL with the numeric c0 / ln_n / wh of a JSON file (a re-calibration); anything else in the file is kept as text"""
+    raw = json.loads(Path(path).read_text())
+    m = dict(LAT_MODEL, basis=f"file {path}")
+    for k in ("c0", "ln_n", "wh"):
+        if not isinstance(raw.get(k), (int, float)) or isinstance(raw.get(k), bool):
+            raise ValueError(f"{path}: latency model needs a number for {k!r}")
+        m[k] = float(raw[k])
+    if m["ln_n"] < 0 or m["wh"] < 0:
+        raise ValueError(f"{path}: latency model ln_n and wh must be >= 0")
+    for k in ("rms_ps", "loo_rms_ps", "r2", "taps", "basis"):
+        if k in raw:
+            m[k] = raw[k]
+        elif k != "basis":
+            m.pop(k, None)
+    return m
+
+
+def lat_spread(loads_wh, model=None, centre=None, window=40.0, min_sinks=0):
+    """loads_wh {tap: (sinks, box W+H)} -> prediction summary: min / max / spread over the loaded taps (and over the taps with
+    >= min_sinks sinks), the sink-weighted median (centre when none is given), taps outside centre +- window/2, and the excess
+    cost sum(sinks * max(0, |pred - centre| - window/2)) in sink ps."""
+    pred = {t: lat_ps(n, wh, model) for t, (n, wh) in loads_wh.items() if n > 0}
+    if not pred:
+        return dict(taps=0, min_ps=0.0, max_ps=0.0, spread_ps=0.0, centre_ps=0.0, spread_min_sinks_ps=0.0, outside_window=0, excess_sink_ps=0.0), {}
+    if centre is None:
+        centre = weighted_median([(v, loads_wh[t][0]) for t, v in pred.items()])
+    big = [v for t, v in pred.items() if loads_wh[t][0] >= min_sinks] or list(pred.values())
+    exc = {t: max(0.0, abs(v - centre) - window / 2.0) for t, v in pred.items()}
+    return dict(taps=len(pred), min_ps=round(min(pred.values()), 1), max_ps=round(max(pred.values()), 1),
+                spread_ps=round(max(pred.values()) - min(pred.values()), 1), centre_ps=centre,
+                spread_min_sinks_ps=round(max(big) - min(big), 1), outside_window=sum(1 for v in exc.values() if v > 0),
+                excess_sink_ps=round(sum(loads_wh[t][0] * v for t, v in exc.items()), 1)), pred
+
+
+def weighted_median(vw):
+    vw = sorted(vw)
+    half = sum(w for _, w in vw) / 2.0
+    acc = 0.0
+    for v, w in vw:
+        acc += w
+        if acc >= half:
+            return v
+    return vw[-1][0]
+
+
+def lat_balance(atoms, pts, pairs, sidx, tap_of, cxy, cap, span, reach, model=None, window=40.0, xpair_ps=60.0, min_sinks=0,
+                rounds=400, fixed=(), under_pairs=50.0, fracs=(0.05, 0.1, 0.2, 0.33)):
+    """latency cost term (module text, item 5).  cost = sum over loaded taps of  sinks * max(0, |lat_ps - centre| - window/2)
+    + under_pairs * xpair_ps for a tap under min_sinks,  + xpair_ps per cross-tap pair.  One round = the open tap of highest cost tries
+      late tap:   a strip of its sink box (each side, fracs of that side's extent) moves to neighbours within reach;
+      early tap:  the atoms of its neighbours nearest its box are pulled in (batches that double its load);
+      under min:  also the whole tap dissolves into its neighbours;
+    and the candidate that lowers the cost most is committed; a tap with no lowering candidate is closed until a neighbour changes.
+    Every move keeps cap, span and reach, never moves a fixed atom, never takes a tap that had >= min_sinks below it, and a receiver
+    never ends later than max(the new centre + window/2, its donor before the move).  tap_of is edited in place.
+    -> dict(rounds, moves, sinks_moved, centre_ps, cost_before, cost_after, xpairs_added)"""
+    model = model or LAT_MODEL
+    fixed = set(fixed)
+    atom_of = {i: k for k, a in enumerate(atoms) for i in a}
+    nb = defaultdict(lambda: defaultdict(int))
+    for a, b in pairs:
+        ia, ib = sidx.get(a), sidx.get(b)
+        if ia is None or ib is None:
+            continue
+        ka, kb = atom_of[ia], atom_of[ib]
+        if ka != kb:
+            nb[ka][kb] += 1; nb[kb][ka] += 1
+    abox, acen, asz = {}, {}, {}
+    for k in tap_of:
+        xs = [pts[i][0] for i in atoms[k]]; ys = [pts[i][1] for i in atoms[k]]
+        abox[k] = (min(xs), max(xs), min(ys), max(ys)); acen[k] = (sum(xs) / len(xs), sum(ys) / len(ys)); asz[k] = len(atoms[k])
+    mem = defaultdict(set)
+    for k, t in tap_of.items():
+        mem[t].add(k)
+
+    def box_of(ks):
+        b = None
+        for k in ks:
+            a = abox[k]
+            b = a if b is None else (min(b[0], a[0]), max(b[1], a[1]), min(b[2], a[2]), max(b[3], a[3]))
+        return b
+
+    def join(b, a):
+        return a if b is None else (min(b[0], a[0]), max(b[1], a[1]), min(b[2], a[2]), max(b[3], a[3]))
+
+    def wh(b):
+        return 0.0 if b is None else (b[1] - b[0]) + (b[3] - b[2])
+    size = {t: sum(asz[k] for k in ks) for t, ks in mem.items()}
+    box = {t: box_of(ks) for t, ks in mem.items()}
+    lat = {t: lat_ps(size[t], wh(box[t]), model) for t in mem}
+    half = window / 2.0
+    under_cost = under_pairs * xpair_ps
+
+    def centre_of(new=None):
+        # the sink-weighted median insertion of the loaded taps (with the taps of `new` {tap: (size, box, lat)} replaced): the centre
+        # moves with the assignment, so two taps that meet in the middle cost nothing
+        vw = [((new[t][2], new[t][0]) if new and t in new else (lat[t], size[t])) for t in mem]
+        vw = [x for x in vw if x[1] > 0]
+        return weighted_median(vw) if vw else 0.0
+
+    def tcost(n, l, c):
+        if n <= 0:
+            return 0.0
+        return n * max(0.0, abs(l - c) - half) + (under_cost if n < min_sinks else 0.0)
+
+    def total(new=None):
+        c = centre_of(new)
+        return sum(tcost(*((new[t][0], new[t][2]) if new and t in new else (size[t], lat[t])), c) for t in mem)
+    centre = centre_of()
+    cost = total()
+
+    def evaluate(plan):
+        """plan {atom: new tap} -> (cost change, added cross-tap pairs, {tap: (size, box, lat)}) or None when a bound breaks"""
+        out, into = defaultdict(set), defaultdict(list)
+        for k, u in plan.items():
+            out[tap_of[k]].add(k); into[u].append(k)
+        new, latest_donor = {}, max(lat[t] for t in out)
+        for t in set(out) | set(into):
+            ks = (mem[t] - out[t]) if t in out else mem[t]
+            n = size.get(t, 0) - sum(asz[k] for k in out.get(t, ())) + sum(asz[k] for k in into.get(t, ()))
+            b = box_of(ks) if t in out else box.get(t)
+            for k in into.get(t, ()):
+                b = join(b, abox[k])
+            if n > cap and t in into:
+                return None
+            if t in into and wh(b) > span and wh(b) > wh(box.get(t)) + 1e-9:
+                return None
+            if t in out and 0 < n < min_sinks <= size[t]:
+                return None
+            l = lat_ps(n, wh(b), model) if n else 0.0
+            new[t] = (n, b, l)
+        late_bound = max(centre_of(new) + half, latest_donor) + 1e-9
+        if any(new[t][0] and new[t][2] > late_bound for t in into):
+            return None
+        dc = total(new) - cost
+        dx = 0.0
+        for k, u in plan.items():
+            t0 = tap_of[k]
+            for j, w in nb[k].items():
+                tj = tap_of.get(j)
+                tj1 = plan.get(j, tj)
+                d = w * (int(tj1 != u) - int(tj != t0))
+                dx += d / 2.0 if j in plan else d
+        return dc + xpair_ps * dx, dx, new
+
+    def commit(plan, new):
+        for k, u in plan.items():
+            mem[tap_of[k]].discard(k); mem[u].add(k); tap_of[k] = u
+        for t, (n, b, l) in new.items():
+            size[t] = n; box[t] = b; lat[t] = l
+
+    def receivers(k, tsize, tbox, skip):
+        """loaded taps within reach of atom k that still take it (cap, span), best first: most pair partners, then nearest"""
+        x, y = acen[k]
+        res = []
+        for u in mem:
+            if u in skip or not size.get(u) or u not in cxy:
+                continue
+            dd = abs(cxy[u][0] - x) + abs(cxy[u][1] - y)
+            if dd > reach or tsize.get(u, size[u]) + asz[k] > cap:
+                continue
+            if wh(join(tbox.get(u, box[u]), abox[k])) > span:
+                continue
+            res.append((-sum(w for j, w in nb[k].items() if tap_of.get(j) == u), dd, tap_order(u), u))
+        return [r[3] for r in sorted(res)]
+
+    def push_plan(t, ks):
+        """the atoms ks of tap t, each to its best receiver (tentative loads and boxes); atoms with no receiver stay"""
+        plan, tsize, tbox = {}, {}, {}
+        for k in sorted(ks, key=lambda k: (-asz[k], k)):
+            if k in fixed:
+                continue
+            r = receivers(k, tsize, tbox, (t,))
+            if r:
+                u = r[0]
+                plan[k] = u; tsize[u] = tsize.get(u, size[u]) + asz[k]; tbox[u] = join(tbox.get(u, box[u]), abox[k])
+        return plan
+
+    def candidates(t):
+        b = box[t]
+        late = lat[t] - centre > half
+        small = 0 < size[t] < min_sinks
+        if t not in mem or not size[t]:
+            return
+        if late:
+            for side in range(4):
+                ext = (b[1] - b[0]) if side < 2 else (b[3] - b[2])
+                if ext <= 0:
+                    continue
+                for f in fracs:
+                    cut = (b[0] + f * ext, b[1] - f * ext, b[2] + f * ext, b[3] - f * ext)[side]
+                    ks = [k for k in mem[t] if (acen[k][0] < cut, acen[k][0] > cut, acen[k][1] < cut, acen[k][1] > cut)[side]]
+                    if ks and len(ks) < len(mem[t]):
+                        yield push_plan(t, ks)
+        if small and not any(k in fixed for k in mem[t]):
+            yield push_plan(t, list(mem[t]))
+        if (small or centre - lat[t] > half) and t in cxy:
+            tx, ty = cxy[t]
+            near = []
+            for v in mem:
+                if v == t or not size[v]:
+                    continue
+                for k in mem[v]:
+                    if k in fixed or abs(acen[k][0] - tx) + abs(acen[k][1] - ty) > reach:
+                        continue
+                    near.append((wh(join(b, abox[k])) - wh(b), -sum(w for j, w in nb[k].items() if tap_of.get(j) == t), k))
+            near.sort()
+            goal = max(min_sinks, 2 * size[t], 8)
+            while goal <= cap:
+                plan, n, tb = {}, size[t], b
+                for _, _, k in near:
+                    if n >= goal:
+                        break
+                    if n + asz[k] > cap or wh(join(tb, abox[k])) > span:
+                        continue
+                    plan[k] = t; n += asz[k]; tb = join(tb, abox[k])
+                if plan:
+                    yield plan
+                if n < goal:
+                    break
+                goal *= 2
+
+    cost0, centre0 = cost, centre
+    closed, moves, sinks_moved, xadd, done = set(), 0, 0, 0.0, 0
+    while done < rounds:
+        open_ = sorted((t for t in mem if t not in closed and size[t] and tcost(size[t], lat[t], centre) > 0),
+                       key=lambda t: (-tcost(size[t], lat[t], centre), tap_order(t)))
+        if not open_:
+            break
+        t = open_[0]
+        best = None
+        for plan in candidates(t):
+            if not plan:
+                continue
+            ev = evaluate(plan)
+            if ev is not None and ev[0] < -1e-6 and (best is None or ev[0] < best[0][0]):
+                best = (ev, plan)
+        if best is None:
+            closed.add(t)
+            continue
+        (_, dx, new), plan = best
+        commit(plan, new)
+        c1 = centre_of()
+        if abs(c1 - centre) > 1e-9:
+            closed.clear()                      # the centre moved: every tap is judged again
+        centre, cost = c1, total()
+        closed -= set(new)
+        done += 1; moves += len(plan); sinks_moved += sum(asz[k] for k in plan); xadd += dx
+    return dict(rounds=done, moves=moves, sinks_moved=sinks_moved, centre_before_ps=round(centre0, 1), centre_ps=round(centre, 1),
+                cost_before=round(cost0, 1), cost_after=round(cost, 1), xpairs_added=round(xadd, 1))
+
+
+def arm_stats(tap_of_sink, sinks, cxy, pairs, cap, span, short_um, min_sinks=100, lat_model=None, lat_window=40.0, lat_centre=None):
     per = defaultdict(list)
     for i, t in enumerate(tap_of_sink):
         if t is not None:
@@ -589,7 +882,10 @@ def arm_stats(tap_of_sink, sinks, cxy, pairs, cap, span, short_um, min_sinks=100
         p = [(sinks[i][1], sinks[i][2]) for i in mem]
         tx, ty = cxy.get(t, (None, None))
         reach = max(abs(x - tx) + abs(y - ty) for x, y in p) if tx is not None else None
-        rows[t] = dict(load=len(mem), box_wh=round(box_wh(p), 1), reach=None if reach is None else round(reach, 1))
+        rows[t] = dict(load=len(mem), box_wh=round(box_wh(p), 1), reach=None if reach is None else round(reach, 1),
+                       lat_ps=round(lat_ps(len(mem), box_wh(p), lat_model), 1))
+    lat, _ = lat_spread({t: (len(mem), box_wh([(sinks[i][1], sinks[i][2]) for i in mem])) for t, mem in per.items()}, lat_model, lat_centre,
+                        lat_window, min_sinks)
     idx = {s[0]: i for i, s in enumerate(sinks)}
     xt = xt_short = tot = 0
     xt_cap = set()
@@ -610,7 +906,9 @@ def arm_stats(tap_of_sink, sinks, cxy, pairs, cap, span, short_um, min_sinks=100
                 max_reach=max((r["reach"] for r in rows.values() if r["reach"] is not None), default=0.0),
                 pairs=tot, cross_tap_pairs=xt, cross_tap_short_pairs=xt_short, cross_tap_endpoints=len(xt_cap),
                 min_load=min(loads, default=0), under_min=sum(1 for v in loads if v < min_sinks),
-                unassigned_sinks=sum(1 for t in tap_of_sink if t is None),
+                # under-minimum taps whose sink box already fills 2/3 of the span: a sparse region, no neighbour can be merged in
+                under_min_sparse=sum(1 for r in rows.values() if r["load"] < min_sinks and r["box_wh"] >= 0.67 * span),
+                unassigned_sinks=sum(1 for t in tap_of_sink if t is None), lat=lat,
                 top=sorted(([t, r["load"], r["box_wh"]] for t, r in rows.items()), key=lambda r: -r[1])[:8], per_tap=rows)
 
 
@@ -624,8 +922,10 @@ def arm_a(d):
         "nearest-plan-tap model (dump before the split; cap pass not modelled)"
 
 
-def run(d, pitch=150.0, target=1000, cap=1500, span=300.0, reach=200.0, pair_um=60.0, atom_max=64, clear=CLEAR_UM, short_um=60.0, fill_holes=False, min_sinks=100, fill_rounds=4, atom_span_frac=0.67, new_penalty=30.0, pair_rounds=2, method="agglo", hi=None, min_keep_frac=0.3):
-    """short_um: the report threshold of a SHORT cross-tap pair (hold-risk proxy), independent of the atom radius pair_um."""
+def run(d, pitch=150.0, target=1000, cap=1500, span=300.0, reach=200.0, pair_um=60.0, atom_max=64, clear=CLEAR_UM, short_um=60.0, fill_holes=False, min_sinks=100, fill_rounds=4, atom_span_frac=0.67, new_penalty=30.0, pair_rounds=2, method="agglo", hi=None, min_keep_frac=0.3,
+        lat_rounds=400, lat_window=40.0, lat_xpair_ps=60.0, lat_model=None, waive=None, lat_under_pairs=50.0):
+    """short_um: the report threshold of a SHORT cross-tap pair (hold-risk proxy), independent of the atom radius pair_um.
+    lat_rounds > 0 runs lat_balance (latency cost term) after the fallback; waive {check: reason} waives acceptance checks."""
     sinks = d["sinks"]
     pts = [(s[1], s[2]) for s in sinks]
     cands = candidate_grid(d["die"], d["macros"], d["taps"], pitch, clear)
@@ -665,12 +965,21 @@ def run(d, pitch=150.0, target=1000, cap=1500, span=300.0, reach=200.0, pair_um=
     refined = refine_pairs(atoms, pts, d["pairs"], sidx, tap_of_atom, cxy, cap, span, reach, pair_rounds, set(fixed)) if pair_rounds else 0
     fb = fallback(atoms, pts, unassigned, tap_of_atom, cxy, cap) if unassigned else 0
     unassigned = [k for k in unassigned if k not in tap_of_atom]
-    b_tap = [None] * len(sinks)
-    for k, a in enumerate(atoms):
-        for i in a:
-            b_tap[i] = tap_of_atom.get(k)
-    A = arm_stats(a_tap, sinks, dict(cxy, **d["taps"]), d["pairs"], cap, span, short_um, min_sinks)
-    B = arm_stats(b_tap, sinks, cxy, d["pairs"], cap, span, short_um, min_sinks)
+    lat_model = lat_model or LAT_MODEL
+
+    def sink_taps():
+        out = [None] * len(sinks)
+        for k, a in enumerate(atoms):
+            for i in a:
+                out[i] = tap_of_atom.get(k)
+        return out
+    pre = arm_stats(sink_taps(), sinks, cxy, d["pairs"], cap, span, short_um, min_sinks, lat_model, lat_window)      # before the latency pass
+    lb = lat_balance(atoms, pts, d["pairs"], sidx, tap_of_atom, cxy, cap, span, reach, lat_model, lat_window, lat_xpair_ps, min_sinks,
+                     lat_rounds, set(fixed), lat_under_pairs) if lat_rounds > 0 else None
+    b_tap = sink_taps()
+    A = arm_stats(a_tap, sinks, dict(cxy, **d["taps"]), d["pairs"], cap, span, short_um, min_sinks, lat_model, lat_window)
+    B = arm_stats(b_tap, sinks, cxy, d["pairs"], cap, span, short_um, min_sinks, lat_model, lat_window)
+    centre = round(B["lat"]["centre_ps"], 1)
     used = set(t for t in b_tap if t)
     grid = dict(pitch_um=pitch, candidates=len(cands), existing=sum(1 for c in cands if c[3]),
                 new=sum(1 for c in cands if not c[3]), used=len(used), used_new=sum(1 for c in cands if not c[3] and c[0] in used),
@@ -684,16 +993,31 @@ def run(d, pitch=150.0, target=1000, cap=1500, span=300.0, reach=200.0, pair_um=
     grid["filled"] = rounds > 0
     B["fallback_sinks"] = fb
     B["pair_moves"] = refined
-    ok = not B["over_cap"] and not B["over_span"] and not unassigned and not fb
+    fails = {k: v for k, v in (("fallback", fb), ("under_min", B["under_min"]), ("over_cap", len(B["over_cap"])),
+                               ("over_span", len(B["over_span"])), ("unassigned", B["unassigned_sinks"])) if v}
+    waive = {k: str(v).strip() for k, v in (waive or {}).items()}
+    bad = sorted(k for k, v in waive.items() if k not in GATE_CHECKS or len(v) < 4)
+    if bad:
+        raise ValueError(f"waive: {bad} (a check of {GATE_CHECKS} with a reason of >= 4 characters)")
+    waived = {k: waive[k] for k in fails if k in waive}
+    accept = dict(status="PASS" if not fails else ("WAIVED" if len(waived) == len(fails) else "FAIL"), fails=fails, waived=waived,
+                  open={k: v for k, v in fails.items() if k not in waived})
+    ok = not B["over_cap"] and not B["over_span"] and not unassigned and not fb      # the 11-28 verdict (no under_min); the gate is `accept`
+    lat = dict(model={k: lat_model[k] for k in sorted(lat_model)}, window_ps=lat_window, xpair_ps=lat_xpair_ps, rounds_max=lat_rounds,
+               centre_ps=centre, before={k: v for k, v in pre["lat"].items()}, after=B["lat"], arm_a=A["lat"], balance=lb,
+               before_cross_tap_endpoints=pre["cross_tap_endpoints"], before_cross_tap_pairs=pre["cross_tap_pairs"],
+               before_under_min=pre["under_min"], before_max_load=pre["max_load"], before_over_span=len(pre["over_span"]))
     rep = dict(sinks=len(sinks), pairs=len(d["pairs"]), atoms=len(atoms), macros=len(d["macros"]), groups=len(set(d.get("groups", {}).values())), fixed_groups=len(d.get("fixed", {})),
-               params=dict(pitch=pitch, target=target, cap=cap, span=span, reach=reach, pair_um=pair_um, atom_max=atom_max, clear=clear, short_um=short_um, min_sinks=min_sinks, fill_rounds=fill_rounds, atom_span_frac=atom_span_frac, new_penalty=new_penalty, pair_rounds=pair_rounds, method=method, hi=hi, min_keep_frac=min_keep_frac),
+               params=dict(pitch=pitch, target=target, cap=cap, span=span, reach=reach, pair_um=pair_um, atom_max=atom_max, clear=clear, short_um=short_um, min_sinks=min_sinks, fill_rounds=fill_rounds, atom_span_frac=atom_span_frac, new_penalty=new_penalty, pair_rounds=pair_rounds, method=method, hi=hi, min_keep_frac=min_keep_frac,
+                           lat_rounds=lat_rounds, lat_window=lat_window, lat_xpair_ps=lat_xpair_ps, lat_under_pairs=lat_under_pairs),
                arm_a_basis=a_basis, A={k: v for k, v in A.items() if k != "per_tap"}, B={k: v for k, v in B.items() if k != "per_tap"},
-               grid=grid, holes=holes, verdict="PASS" if ok else "FAIL")
+               grid=grid, holes=holes, verdict="PASS" if ok else "FAIL", accept=accept, lat=lat,
+               config="in-kit" if pitch <= 0 else "offline")
     return rep, cands, b_tap, dict(A=A["per_tap"], B=B["per_tap"])
 
 
 def summary(rep):
-    A, B, g = rep["A"], rep["B"], rep["grid"]
+    A, B, g, L = rep["A"], rep["B"], rep["grid"], rep["lat"]
     return (f"TAP_ASSIGN {rep['verdict']} sinks {rep['sinks']} pairs {rep['pairs']} | A max {A['max_load']} over_cap {len(A['over_cap'])} "
             f"box {A['max_box_wh']} over_span {len(A['over_span'])} xtap {A['cross_tap_pairs']} (short {A['cross_tap_short_pairs']}, "
             f"endpoints {A['cross_tap_endpoints']}) taps {A['taps_loaded']} min {A['min_load']} "
@@ -702,7 +1026,82 @@ def summary(rep):
             f"min {B['min_load']} under_min {B['under_min']} pair_moves {B['pair_moves']} unassigned {B['unassigned_sinks']} "
             f"fallback {B['fallback_sinks']} | grid pitch {g['pitch_um']} cand {g['candidates']} (existing {g['existing']}, new {g['new']}) "
             f"used {g['used']} (new {g['used_new']}) hole_sinks {g['holes_before_fill']} hole_sites {len(g['hole_sites'])}"
-            f"{' FILLED' if g['filled'] else ''}")
+            f"{' FILLED' if g['filled'] else ''}"
+            f" | lat A {A['lat']['min_ps']:.0f}..{A['lat']['max_ps']:.0f} (spread {A['lat']['spread_ps']:.0f}) B before "
+            f"{L['before']['min_ps']:.0f}..{L['before']['max_ps']:.0f} (spread {L['before']['spread_ps']:.0f}, outside {L['before']['outside_window']}) "
+            f"after {L['after']['min_ps']:.0f}..{L['after']['max_ps']:.0f} (spread {L['after']['spread_ps']:.0f}, outside {L['after']['outside_window']}) "
+            f"centre {L['centre_ps']:.0f} window {L['window_ps']:.0f} moves {(L['balance'] or {}).get('moves', 0)}")
+
+
+def accept_line(rep):
+    """the acceptance verdict of Arm B: `TAP_ASSIGN ACCEPT PASS|WAIVED|FAIL: ...` (FAIL = not for launch, exit EXIT_ACCEPT_FAIL)"""
+    a, B = rep["accept"], rep["B"]
+    cnt = (f"fallback {B['fallback_sinks']} under_min {B['under_min']} (sparse, box >= 0.67 span: {B['under_min_sparse']}) over_cap {len(B['over_cap'])} over_span {len(B['over_span'])} "
+           f"unassigned {B['unassigned_sinks']}")
+    g = rep["grid"]
+    cnt += (" [config in-kit: plan ports only, pitch 0]" if rep.get("config") == "in-kit" else
+            f" [config OFFLINE: candidate grid pitch {g['pitch_um']:g}{', holes filled' if g['filled'] else ''}; NOT the in-kit check, "
+            f"run with --kit before launch]")
+    if a["status"] == "PASS":
+        return f"TAP_ASSIGN ACCEPT PASS: {cnt}"
+    w = "; ".join(f"{k} waived ({v})" for k, v in sorted(a["waived"].items()))
+    if a["status"] == "WAIVED":
+        return f"TAP_ASSIGN ACCEPT WAIVED: {cnt}; {w}"
+    return (f"TAP_ASSIGN ACCEPT FAIL: {cnt}; failed {' '.join(sorted(a['open']))}{'; ' + w if w else ''}; not for launch "
+            f"(fix the plan taps, or --waive CHECK=REASON)")
+
+
+def lat_targets(per_b, model=None, target=None):
+    """per_b {tap: {load, box_wh, ...}} -> (common target ps, rows [(tap, sinks, box_wh, pred_ps, delta_ps, note)]).  delta = target -
+    prediction = the delay to ADD at that tap; note PAD (delta > 0), OK, or LATE (prediction above the target: no pad can meet it)."""
+    pred = {t: lat_ps(r["load"], r["box_wh"], model) for t, r in per_b.items() if r["load"] > 0}
+    if not pred:
+        return 0.0, []
+    target = max(pred.values()) if target is None else float(target)
+    rows = []
+    for t in sorted(pred, key=tap_order):
+        dlt = target - pred[t]
+        rows.append((t, per_b[t]["load"], per_b[t]["box_wh"], round(pred[t], 1), round(dlt, 1), "LATE" if dlt < -0.05 else ("PAD" if dlt > 0.05 else "OK")))
+    return target, rows
+
+
+SDC_LAT_RE = re.compile(r"set_clock_latency -source -(early|late) -clock (\S+) (-?[0-9.]+) \[get_ports \{?([A-Za-z0-9_\[\] ]+?)\}?\]")
+
+
+def sdc_bases(text, clock="clk"):
+    """{port: {early: ps, late: ps}} of the kit constraint.sdc per-port source latency lines of `clock` (multi-port lines too)"""
+    out = {}
+    for ln in text.splitlines():
+        m = SDC_LAT_RE.match(ln.strip())
+        if m and m.group(2) == clock:
+            for p in m.group(4).split():
+                out.setdefault(p, {})[m.group(1)] = float(m.group(3))
+    return out
+
+
+def lat_sdc(rows, bases, clock="clk"):
+    """die-side form of the targets: per port, absolute early / late source latency = the kit's base + delta (the TOOL-CLKSKEW line
+    format) -> (sdc text, {port: [early, late]} for sdc_lint.json tap_offset_ps)"""
+    lines = [f"# TOOL-TAPASSIGN per-tap source latency: base + predicted delta for {len(rows)} ports (a die contract; not with the in-kit pad)"]
+    lint = {}
+    for t, _, _, _, dlt, _ in rows:
+        e = bases.get(t, {}).get("early", 0.0) + dlt
+        l = bases.get(t, {}).get("late", 0.0) + dlt
+        lines.append(f"set_clock_latency -source -early -clock {clock} {e:.4f} [get_ports {{{t}}}]")
+        lines.append(f"set_clock_latency -source -late -clock {clock} {l:.4f} [get_ports {{{t}}}]")
+        lint[t] = [round(e, 4), round(l, 4)]
+    return "\n".join(lines) + "\n", lint
+
+
+def parse_waive(items):
+    out = {}
+    for it in items or ():
+        k, sep, v = it.partition("=")
+        k, v = k.strip(), v.strip()
+        if not sep or k not in GATE_CHECKS or len(v) < 4:
+            raise ValueError(f"--waive {it!r}: CHECK=REASON with CHECK one of {' '.join(GATE_CHECKS)} and a reason of >= 4 characters")
+        out[k] = v
+    return out
 
 
 def main(argv=None):
@@ -728,6 +1127,19 @@ def main(argv=None):
     r.add_argument("--min-keep-frac", type=float, default=0.3, help="agglo: clusters under this fraction of --target are dissolved into neighbours")
     r.add_argument("--hi", type=int, help="agglo cluster size bound (default max(target, 0.93*cap))")
     r.add_argument("--atom-span-frac", type=float, default=0.67, help="atom box W+H cap as a fraction of --span")
+    r.add_argument("--lat-rounds", type=int, default=400, help="latency balance rounds (0 = pass off)")
+    r.add_argument("--lat-window-ps", type=float, default=40.0, help="predicted insertion window around the sink-weighted median")
+    r.add_argument("--lat-xpair-ps", type=float, default=60.0, help="cost of one added cross-tap pair, in sink ps of excess insertion")
+    r.add_argument("--lat-under-pairs", type=float, default=50.0, help="cost of a loaded tap under --min-sinks, in added cross-tap pairs")
+    r.add_argument("--lat-model", help="JSON {c0, ln_n, wh}: ps = c0 + ln_n*ln(sinks) + wh*(box W+H um); default the t27 calibration")
+    r.add_argument("--lat-targets", help="write tap / sinks / box / predicted ps / target ps / delta ps / note")
+    r.add_argument("--lat-target-ps", type=float, help="common insertion target of --lat-targets (default the latest predicted tap)")
+    r.add_argument("--lat-sdc", help="write the deltas as per-port source latency lines (needs --lat-sdc-base)")
+    r.add_argument("--lat-sdc-base", help="the kit constraint.sdc the base early / late per port is read from")
+    r.add_argument("--lat-sdc-clock", default="clk")
+    r.add_argument("--waive", action="append", default=[], metavar="CHECK=REASON",
+                   help=f"waive one acceptance check ({' '.join(GATE_CHECKS)}) with a reason; repeatable")
+    r.add_argument("--kit", action="store_true", help="the in-kit configuration: the dump's own ports only (--pitch 0), no hole fill")
     r.add_argument("--json")
     r.add_argument("--assign")
     r.add_argument("--grid")
@@ -736,7 +1148,31 @@ def main(argv=None):
     if d["die"] is None or not d["sinks"]:
         print("TAP_ASSIGN REFUSED: dump has no D line or no S lines", file=sys.stderr)
         return 4
-    rep, cands, b_tap, per = run(d, a.pitch, a.target, a.cap, a.span, a.reach, a.pair_um, a.atom_max, a.clear, fill_holes=a.fill_holes, min_sinks=a.min_sinks, fill_rounds=a.fill_rounds, atom_span_frac=a.atom_span_frac, new_penalty=a.new_penalty, pair_rounds=a.pair_rounds, method=a.method, hi=a.hi, min_keep_frac=a.min_keep_frac)
+    if a.kit:
+        a.pitch, a.fill_holes = 0.0, False
+    try:
+        waive = parse_waive(a.waive)
+        model = load_lat_model(a.lat_model) if a.lat_model else None
+        if a.lat_sdc and not a.lat_sdc_base:
+            raise ValueError("--lat-sdc needs --lat-sdc-base KIT/constraint.sdc")
+    except (ValueError, OSError) as e:
+        print(f"TAP_ASSIGN REFUSED: {e}", file=sys.stderr)
+        return 4
+    rep, cands, b_tap, per = run(d, a.pitch, a.target, a.cap, a.span, a.reach, a.pair_um, a.atom_max, a.clear, fill_holes=a.fill_holes, min_sinks=a.min_sinks, fill_rounds=a.fill_rounds, atom_span_frac=a.atom_span_frac, new_penalty=a.new_penalty, pair_rounds=a.pair_rounds, method=a.method, hi=a.hi, min_keep_frac=a.min_keep_frac,
+                                 lat_rounds=a.lat_rounds, lat_window=a.lat_window_ps, lat_xpair_ps=a.lat_xpair_ps, lat_model=model, waive=waive, lat_under_pairs=a.lat_under_pairs)
+    target, rows = lat_targets(per["B"], model, a.lat_target_ps)
+    rep["lat"]["target_ps"] = round(target, 1)
+    rep["lat"]["late_taps"] = [r[0] for r in rows if r[5] == "LATE"]
+    if a.lat_targets:
+        m = rep["lat"]["model"]
+        head = (f"# TAP_ASSIGN per-tap insertion targets: pred_ps = {m['c0']} + {m['ln_n']} * ln(sinks) + {m['wh']} * box_wh_um "
+                f"(rms {m.get('rms_ps', '?')} ps); delta_ps = target_ps - pred_ps = the delay to ADD at the tap (LATE: no pad can meet the target)\n"
+                "tap\tsinks\tbox_wh_um\tpred_ps\ttarget_ps\tdelta_ps\tnote\n")
+        Path(a.lat_targets).write_text(head + "".join(f"{t}\t{n}\t{wh}\t{p}\t{target:.1f}\t{dl}\t{note}\n" for t, n, wh, p, dl, note in rows))
+    if a.lat_sdc:
+        text, lint = lat_sdc(rows, sdc_bases(Path(a.lat_sdc_base).read_text(), a.lat_sdc_clock), a.lat_sdc_clock)
+        Path(a.lat_sdc).write_text(text)
+        Path(a.lat_sdc + ".lint.json").write_text(json.dumps(dict(tap_offset_ps=lint), indent=1, sort_keys=True))
     if a.json:
         Path(a.json).write_text(json.dumps(dict(rep, per_tap=per), indent=1, sort_keys=True))
     if a.assign:
@@ -744,7 +1180,8 @@ def main(argv=None):
     if a.grid:
         Path(a.grid).write_text(json.dumps([dict(name=n, xy=[x, y], existing=e) for n, x, y, e in cands], indent=1))
     print(summary(rep))
-    return 0 if rep["verdict"] == "PASS" else 2
+    print(accept_line(rep))
+    return EXIT_ACCEPT_FAIL if rep["accept"]["status"] == "FAIL" else 0
 
 
 if __name__ == "__main__":
