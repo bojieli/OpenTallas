@@ -35,6 +35,11 @@ overlay.  Five classes, each finding line starts `FAIL <CLASS> ...`:
            the --baseline-plan (the adopted plan) need none.  QC-SC-ROWS' reset rows had never been dry-run: 9/9 types
            rejected at bind, after 1-2 h.
 
+STNINV (C-ISTATION-ORDER, S81-INT-R3-SEQHOST 11-29, COORD FABLE-FLOW-0247 2.20): station_lint INVERTED chains -- an internal_station on a
+face bus whose kit stage order (kit_istations: out bus regs_um from the leaf, reversed only for launch 'face bus ...') runs against the
+data flow, so the routed chain zig-zags (S81 seqhost__t1 unit_o4 1012 / 1124 um legs, WNS -363 ps).  One line per chain, keyed by type +
+bus (no coordinates) so PRE-DIFF inherits lines the --base already has.  WARN STNINV by default, FAIL STNINV when $OT_PRE_STNINV_BLOCK=1;
+NONMONOTONE stays advisory (station_lint.py).  Fix: store the row launch-first (swap from_um/to_um, reverse regs_um).  Seconds.
 INOUTLINE (FP-CONVERGE-S81 11-25, COORD): WARN INOUTLINE by default, FAIL INOUTLINE when $OT_PRE_INOUTLINE_BLOCK=1 (set for the c11 cut only; a live cut's PRE
   never blocks on it) <type> when a planned coordinate (station regs / bit-site footprints, ft slots, relay sites,
   reach/sink sites, added taps, landing bands, landing-contract collector root / outs / relays / local sources / pins) lies > 1 um outside outline_um.
@@ -279,7 +284,7 @@ from pathlib import Path
 PROOF_SCHEMA = "opentallas.rows_proof.v1"
 ROWS_KEY = "consumer_localization"
 LIST_KEYS = ("files", "prefer", "netlist", "rtl_roots", "hard_params")
-CLASSES = ("SCHEMA", "INPUT", "TOOLS", "ROWS", "GEOM", "KITFIT", "FIXEDCYC", "ROWSINK", "MODULES", "TOOLSTALE", "LANDREMAP", "ABSPATH", "ISTCYC", "DEADIN", "TAPNAME", "R8STALE", "RELAYSINK", "EMITNAME", "RESETPUB", "MACROGHOST", "SEATMATCH", "ANCHORDRY", "TOOLROOT", "SITEGRID", "GENDRY", "DEPTH", "RSTREACH", "DERIVEDNAME", "ENTRYFOOT", "ISTPRICE", "RSTPIN", "RSTNAMES", "STNXREF", "LATPKG", "TREEPRE", "ADVISORY", "COMPOSEDROP", "FTSITE", "R8BOUND", "HALOCORNER", "MONLEG", "STRAPREACH", "CABIND", "INOUTLINE", "SITE-OFF-OUTLINE", "TAPREACH", "STALETABLE", "VIEWOBS", "PHASE-BIND", "LEAFPARAM", "FENCEGEOM", "CORETAPMEAN")
+CLASSES = ("SCHEMA", "INPUT", "TOOLS", "ROWS", "GEOM", "KITFIT", "FIXEDCYC", "ROWSINK", "MODULES", "TOOLSTALE", "LANDREMAP", "ABSPATH", "ISTCYC", "DEADIN", "TAPNAME", "R8STALE", "RELAYSINK", "EMITNAME", "RESETPUB", "MACROGHOST", "SEATMATCH", "ANCHORDRY", "TOOLROOT", "SITEGRID", "GENDRY", "DEPTH", "RSTREACH", "DERIVEDNAME", "ENTRYFOOT", "ISTPRICE", "RSTPIN", "RSTNAMES", "STNXREF", "LATPKG", "TREEPRE", "ADVISORY", "COMPOSEDROP", "FTSITE", "R8BOUND", "HALOCORNER", "MONLEG", "STRAPREACH", "CABIND", "INOUTLINE", "SITE-OFF-OUTLINE", "TAPREACH", "STALETABLE", "VIEWOBS", "PHASE-BIND", "LEAFPARAM", "FENCEGEOM", "CORETAPMEAN", "STNINV")
 # GEOM scope.  Stations of the adopted plans already lie over planned cores (KV 7u: 335 sites over head/pvg cores; S81 B6gE 51,
 # QC S4q7e 24: through-stations over native / lane cores), and G0 accepts them, so a plain "no site inside any core" would refuse
 # every adopted plan.  Default: refuse the overlaps with the landing ring cores the ring split adds (instance name cl_*), the
@@ -3173,6 +3178,9 @@ def _check_unscoped(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, b
             findings += SX.findings(_load(plan) or {}, _load(_sb) if _sb else None, plan)
         except Exception as e:  # noqa: BLE001 - a checker crash names itself
             findings.append(f"WARN STNXREF not checked: {type(e).__name__}: {str(e)[:200]}")
+    _pt.mark("STNINV")
+    if "STNINV" not in skip:                             # C-ISTATION-ORDER 11-29: reversed station chains (station_lint INVERTED)
+        findings += stninv_findings(plan)
     _pt.mark("LATPKG")
     if "LATPKG" not in skip:                             # STATION-MOVE-HELPER 11-24: copied-forward latency packages, report only
         sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -3644,6 +3652,29 @@ def _lc_points(lc):
             walk(v, f"collector {k}")
     for k in ("collector_children", "collector_local_sources", "pins"):
         walk(lc.get(k), f"landing {k}")
+    return out
+
+
+def stninv_findings(plan, block=None):
+    """C-ISTATION-ORDER (S81-INT-R3-SEQHOST 11-29): station_lint INVERTED internal_station / ft_slot chains as PRE lines (see STNINV in
+    the module doc).  Lines carry no coordinates, so a --base plan's own inversions are inherited by PRE-DIFF and only new ones count."""
+    if block is None:
+        block = os.environ.get("OT_PRE_STNINV_BLOCK") == "1"
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    try:
+        import station_lint as SL
+    except ImportError as e:
+        return [f"WARN STNINV-UNCHECKED {e}"]
+    try:
+        raw = _load(plan) or {}
+        hits = SL.lint_plan(raw)
+    except Exception as e:  # noqa: BLE001 - a checker crash names itself, it never passes silently
+        return [f"WARN STNINV-UNCHECKED {type(e).__name__}: {str(e)[:120]}"]
+    sev = "FAIL" if block else "WARN"
+    out = []
+    for h in sorted((h for h in hits if h.get("kind") == "INVERTED"), key=lambda h: (h["type"], h["chain"], str(h["name"]))):
+        out.append(f"{sev} STNINV {h['type']} {h['chain']} {h['name']}: stage order runs against the data flow "
+                   f"(launch '{h.get('launch')}', {h.get('regs')} regs); store launch-first (swap from_um/to_um, reverse regs_um)")
     return out
 
 
