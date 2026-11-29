@@ -698,3 +698,4 @@
   - core8 with HUB: MATCH. The 6 HUB lanes are not protocol legs. L344-L350 share landing sets with the HOST/EMB legs but stay inside headroom (6, 4 at rec_rx), so HOST_REC_RT stays 158 and EMB_RT 152. L355 is LOCAL (kvs_ctl, no QC constant). TXDP_K bound equals the image.
   - Thin headroom to watch: L354 has 4 edges and L356 has 1.
   - Proposal: once pushed, the HUB row r23f comes back in the next cut after 11-29 09:00, as a new form on the applied core8n.
+- 2026-11-28 19:41 PST DIED [kv-int-r3] ot-push-main otpush-outgoing-giraffe-550530 on outgoing-giraffe: rc=4 after 409 s, ended 03:41:21, log none, cmd: ot-push-main  | class=NO-PATTERN cause=rc 4 after 409 s, no log
