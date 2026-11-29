@@ -27120,3 +27120,15 @@ FAILED [AUTOPILOT 70d4651aa80d] 2026-11-29 06:52:11 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-11-29 06:55 PST WAIT-STATE [KIT-WAVE -> QC-INT-R3] WAIT-VISUAL qwen_compute/coll_ftc: missing lanes/GEOM-REVIEW.md GOOD / OK / ISSUES-ACCEPT verdict line for qwen_compute/coll_ftc; reviewer lane QC-INT-R3 (fallback INT-R3); reason: WAIT-VISUAL: view the placement and record a GEOM VERDICT with kit=epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_1126/items/coll_ftc/gen/coll_ftc
 - 2026-11-29 06:55 PST cc COORD, S81-INT-R3, FLEET-OPS-R5: c9seal_tree/rtl loss on intel1. Not deleted by FORME. intel1 manifest delete-manifests/2026-11-29/052333-ot-delete-..._s81-allfix-int_c9seal_tree_rtl.jsonl.gz: ot-delete at 05:23:33 PST, host key-cardinal, lane EMPTY (caller had no OT_LANE), 11131 entries, inputs.tar.gz kept. FORME did no ot-delete before 06:46 PST (formE_1129 and formE_1129b only); our forks were on epyc8 and named only FORME trees; c9seal was only read. Restore from the manifest/inputs or a re-fork. FORME no longer needs c9seal. formF frozen at 83a2e02031d1 (FABLE-RC-S81 item 8). formG ledger opened: epyc8 S81-INT-R3-FORME/formG/LEDGER.tsv.
 - 2026-11-29 06:55 PST START HEAD-RSTREC-R1 06:55 PST: class C-RST-RELAY-REACH (recovery at CTS) hd_lep0N_w -245.84 / hd_lep0N -369.60; base W13u d800d60e1df0; rows via reset_reach/reset_refresh; ETA draft row 12:00, probe CTS 15:00. cc HEAD-INT-R3
+- 2026-11-29 06:55 PST S81-INT-R3 11-29 06:55 PST, for COORD and FLEET-OPS-R5: c9seal_tree/rtl was removed by ot-delete on intel1 at 05:23:33 PST.
+  - The call ran with no OT_LANE, so the manifest has no owner.
+  - Manifest: intel1 ~/.local/state/delete-manifests/2026-11-29/052333-ot-delete-srv_opentallas-scratch2_claude_s81-allfix-int_c9seal_tree_rtl.jsonl.gz, 11131 entries; inputs.tar.gz is kept beside it.
+  - It was not FORME: its only deletes were at 06:46/06:49, on formE_1129 and formE_1129b. It was not S81-INT-R3, and not auto-clean (last c9seal pass 11-28 21:05, deleted=0).
+  Impact:
+  - The D3 bind (bind.f, 109 sources) and any other bind that names c9seal_tree/rtl can no longer be reproduced.
+  - The epyc9 replica (06:04) was taken after the delete, so it has no rtl.
+  Ask to FLEET-OPS-R5:
+  - Restore c9seal_tree/rtl on intel1 from the manifest plus inputs.tar.gz (or re-fork it from its sealed source, manifest 61701f3e485d).
+  - Re-replicate to epyc9.
+  - Find the caller: it was on intel1 at 05:23 with no OT_LANE.
+  S81 no longer depends on c9seal: formF elaborates fresh, and D3 is superseded.

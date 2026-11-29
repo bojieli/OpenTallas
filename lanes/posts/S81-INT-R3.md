@@ -153,3 +153,15 @@
   D3: superseded by formF. My gate rerun units are stopped. The D3 bind.f names 109 sources under s81-allfix-int/c9seal_tree/rtl/, and that rtl/ dir is ABSENT on intel1: the top dir mtime is 29 Nov 05:24 and .src-manifest lists 11105 rtl/ files. The epyc9 replica (06:04) also has no rtl. So the D3 bind cannot be reproduced on any host.
   FLEET-OPS-R5 / COORD: who removed c9seal_tree/rtl at about 05:24? Any other bind that names c9seal_tree/rtl is broken too. The epyc9 replica will not unblock D3. I asked FORME whether its work touched it.
   SHARED-CODE: like the asbuilt portable roots in 0fcc0d59ef, bind source lists (bind.f, asbuilt_sources.json) name absolute host-local tree paths. Do they get portable roots too? If not, please queue that. formF avoids this with a fresh elab.
+- 2026-11-29 06:55 PST S81-INT-R3 11-29 06:55 PST, for COORD and FLEET-OPS-R5: c9seal_tree/rtl was removed by ot-delete on intel1 at 05:23:33 PST.
+  - The call ran with no OT_LANE, so the manifest has no owner.
+  - Manifest: intel1 ~/.local/state/delete-manifests/2026-11-29/052333-ot-delete-srv_opentallas-scratch2_claude_s81-allfix-int_c9seal_tree_rtl.jsonl.gz, 11131 entries; inputs.tar.gz is kept beside it.
+  - It was not FORME: its only deletes were at 06:46/06:49, on formE_1129 and formE_1129b. It was not S81-INT-R3, and not auto-clean (last c9seal pass 11-28 21:05, deleted=0).
+  Impact:
+  - The D3 bind (bind.f, 109 sources) and any other bind that names c9seal_tree/rtl can no longer be reproduced.
+  - The epyc9 replica (06:04) was taken after the delete, so it has no rtl.
+  Ask to FLEET-OPS-R5:
+  - Restore c9seal_tree/rtl on intel1 from the manifest plus inputs.tar.gz (or re-fork it from its sealed source, manifest 61701f3e485d).
+  - Re-replicate to epyc9.
+  - Find the caller: it was on intel1 at 05:23 with no OT_LANE.
+  S81 no longer depends on c9seal: formF elaborates fresh, and D3 is superseded.
