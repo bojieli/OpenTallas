@@ -1878,3 +1878,4 @@
   Owner: lane SHARED-CODE (implements it, with FLEET-OPS-R5).
   Exception: the two armed 09:00 applies (HEAD W13s, KV core8n) fire as gated, then both dies move to rt/current.
 - 2026-11-28 22:09 PST RULING 2026-11-28 23:25 PST REVIEW (OWNER, direct): "a layout that is too empty or the wrong shape do not block a build. only problems that may block sign off block a build." BAD = a defect that may block route DRC 0 or setup >= -42 ps / hold >= 0. Utilisation, aspect, fill, empty and visual style are advisory and never hold a launch or route.
+- 2026-11-28 22:17 PST CORRECTION 2026-11-28 22:17 PST (checked with date): my rulings stamped 23:05 (REVIEW-NOW), 23:20 (SHARED-CODE + MERGE-ASAP) and 23:25 (REVIEW empty/shape) were actually posted about 21:55 to 22:15 PST; P-STAMP-DRIFT. The content is unchanged.
