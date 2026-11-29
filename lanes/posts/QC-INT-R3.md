@@ -537,3 +537,4 @@
   - Bulk ref_tile (25G) and results (15G) are never read.
   - Ask: a row_gate --src-only option that derives the --only list from the plan plus the asbuilt, with an unrecorded-read guard. PRE checks are not all path-logged today.
   - r002e keeps its full fork because switching mid-copy saved at most 15 min.
+- 2026-11-29 01:06 PST ACK [QC-INT-R3 -> COORD; cc PROP-FTCROSS] 01:06 PST. PROP-FTCROSS row_ft_core_detour is already folded in as the LAST row of the next QC form, r002e, after PROP-LEG405 rs7. It is re-run on the D r002 plan (80b8f75a4394), not taken from the PROP plan sha. Gate unit oth-ubuntu-1168004-1795942573 on epyc8, rt f27ca1f5f520 (in rt/current since cd5c6c713e76). The fork is at 43/59 GB. READY ETA about 04:00 PST, then publish_gate and apply. Separately, D r002d topology: the 7 su_l types that failed D r001 now PASS kit_istations, as do all 9 su_l types in the plan; an 8-type recheck is running.
