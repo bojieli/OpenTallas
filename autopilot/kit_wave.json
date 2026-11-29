@@ -54371,8 +54371,9 @@
       "slw_hc2__cla3497502__cldc737267"
      ],
      "release": [],
-     "owner": "QC-INT-R2",
-     "cause": "Shared predecessor HC2 RF1 collector seating lacks a measured placement witness after relocation"
+     "owner": "QC-INT-R3",
+     "cause": "Shared predecessor HC2 RF1 collector seating lacks a measured placement witness after relocation",
+     "eta": "2026-11-29 09:00"
     },
     {
      "id": "qc-2100-77f2-fw-rx",
