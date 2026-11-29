@@ -12,3 +12,4 @@
   t12: 24 core taps. clk_c6 (the u_vs core) is bound by setup_in -118 against setup_out +2.8, so D=+61 gives -58: tap delay alone does not reach -42, and step 3 needs the leaf offset. Rerun with path attribution in flight.
   pv_v4 first taps: clk_c12 -266 -> -80 (D=+186); clk_c0/1/10 go positive with D=+147..171.
   Next: full pv_v4 solve, step 3 bounded leaf offset (<=100 ps) on the launch/capture subtree, then the CTS-only A/B.
+- 2026-11-29 02:26 PST DONE [TOOL-CLKSKEW] ot-run oth-ubuntu-912143-1795947780 on renewed-glider: rc=0 after 238 s, ended 10:26:56 env=wave+0, log /srv/opentallas-scratch2/claude/TOOL-CLKSKEW/out/pv_v4.solve.otrun.out, cmd: --mem 48 --threads 4 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/TOOL-CLKSKEW -- bash /srv/opentallas-scratch2/claude/TOOL-CLKSKEW/b
