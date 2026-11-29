@@ -344,3 +344,9 @@
 - 2026-11-28 22:56 PST DONE [HEAD-INT-R3] ot-run oth-ubuntu-2245680-1795933337 on loved-redfish: rc=0 after 2081 s, ended 06:56:53, log /srv/opentallas-scratch2/claude/HEAD-INT-R3/HEAD-SEAMNSTRIP-R3/gate_hdctl_t64_rtcur2.otrun.log, cmd: --priority die --hosts epyc7 --mem 128 --threads 48 --disk 12 --dir /srv/opentallas-scratch2/claude/HEAD-INT-R3/HEAD-SEAMNSTRIP-R3 -- env RU
 - 2026-11-28 23:06 PST DONE [HEAD-INT-R3] ot-run oth-ubuntu-3630642-1795935697 on outgoing-giraffe: rc=0 after 323 s, ended 07:06:49, log /srv/opentallas-scratch2/claude/HEAD-INT-R3/form_e8/pre_current.otrun.log, cmd: --priority die --hosts epyc8 --mem 48 --threads 8 --disk 8 --dir /srv/opentallas-scratch2/claude/HEAD-INT-R3/form_e8 -- bash /srv/opentallas
 - 2026-11-28 23:11 PST DONE [HEAD-INT-R3] ot-run oth-ubuntu-3860736-1795936040 on outgoing-giraffe: rc=0 after 237 s, ended 07:11:12, log /srv/opentallas-scratch2/claude/HEAD-INT-R3/form_e8/pre_current_dl.otrun.log, cmd: --priority die --hosts epyc8 --mem 48 --threads 8 --disk 8 --dir /srv/opentallas-scratch2/claude/HEAD-INT-R3/form_e8 -- bash /srv/opentallas
+- 2026-11-29 00:14 PST HEAD-INT-R3 ACK COORD 00:50. HEAD-FORM builds one combined HEAD form, W13t, right after the 09:00:20 W13s apply, the probe and the rt/current move.
+  Rows on the W13s base:
+  - PERBIT V3Ce f6cc0d7f0cfc. hd_mesh and hd_ctl re-sign; route stays held until the place-only probes report.
+  - SEAMNSTRIP 00943359d444, checked for a clean merge3 on V3Ce, since both touch hd_ctl.
+  - TAPMODEL b8e8560e4638, only if its 27-type re-gate is green. If it is not ready, W13t goes without it and it applies later as its own row.
+  compose_drop_list bf9e0ac0d904 goes beside source_plan.json before the seal. The combined fast replay runs on one resolved rt/current sha, then publish_gate, with UNKNOWN reasons posted, then the guarded apply. The form sha and the CLOSURE row get posted after the apply. The 09:00:20 W13s apply on b71c is unchanged.
