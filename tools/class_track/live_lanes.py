@@ -62,13 +62,41 @@ def infer_die(lane):
     return m.group(1).upper() if m else ""
 
 
-def build(spec, dead_rows, posts_dir, active_since=""):
+SCRATCH_LANE = re.compile(r"/srv/opentallas-scratch[0-9]*/claude/([A-Za-z0-9._+@=~-]+)")
+
+
+def running_job_lanes(proc="/proc"):
+    """FLEET-OPS-R5 11-29 (COORD 1.21): lane dirs (casefolded) of the ot-run jobs running on this host: the first path component under .../claude/ of the --dir of every
+    ot-run command line (the ot-run lease owner is the same name).  One /proc scan, no lease-file reads (the lease dir holds ~26 000 files)."""
+    out = set()
+    try:
+        pids = [p for p in os.listdir(proc) if p.isdigit()]
+    except OSError:
+        return out
+    for p in pids:
+        try:
+            with open(os.path.join(proc, p, "cmdline"), "rb") as fh:
+                argv = fh.read().decode("latin1").split("\0")
+        except OSError:
+            continue
+        if not any(os.path.basename(a) == "ot-run" for a in argv[:3]) or "--dir" not in argv:
+            continue
+        i = argv.index("--dir")
+        m = SCRATCH_LANE.match(argv[i + 1]) if i + 1 < len(argv) else None
+        if m:
+            out.add(m.group(1).casefold())
+    return out
+
+
+def build(spec, dead_rows, posts_dir, active_since="", running=()):
+    """live = posted since `active_since`, or an ot-run job of the lane runs (`running`, casefolded lane dir names), or a die integrator; dead otherwise"""
+    running = {x.casefold() for x in running}
     out, seen = [], set()
     for r in spec:
         d = r["die"].upper()
         lp = last_post(posts_dir, r["lane"])
         # COORD 11-26 14:52: a lane with no post in the window is pruned from the live map (die integrators stay: notices fall through to them)
-        live = (not active_since) or r["lane"] in INTEGRATOR.values() or (lp != "" and lp >= active_since)
+        live = (not active_since) or r["lane"] in INTEGRATOR.values() or (lp != "" and lp >= active_since) or r["lane"].casefold() in running
         out.append({"lane": r["lane"], "die": d, "classes": r.get("classes", ""), "agent": r.get("agent", "") or "-",
                     "last_post": lp, "status": "live" if live else "dead", "integrator": INTEGRATOR.get(d, "COORD")})
         seen.add(r["lane"])
@@ -76,8 +104,10 @@ def build(spec, dead_rows, posts_dir, active_since=""):
         if r["lane"] in seen:
             continue
         d = (r.get("die") or infer_die(r["lane"])).upper()
+        lp = last_post(posts_dir, r["lane"])      # COORD 1.21: a stood-down lane that posts again, or runs a job, is live again (it was dead whatever its last post)
+        live = bool(active_since) and ((lp != "" and lp >= active_since) or r["lane"].casefold() in running)
         out.append({"lane": r["lane"], "die": d, "classes": r.get("owns", ""), "agent": r.get("claude_agent", "") or "-",
-                    "last_post": last_post(posts_dir, r["lane"]), "status": "dead", "integrator": INTEGRATOR.get(d, "COORD")})
+                    "last_post": lp, "status": "live" if live else "dead", "integrator": INTEGRATOR.get(d, "COORD")})
         seen.add(r["lane"])
     if active_since:  # every other lane with a posts file: live when it posted since `active_since` ("YYYY-MM-DD HH:MM"), else dead
         have = {x["lane"].casefold() for x in out}
@@ -88,7 +118,7 @@ def build(spec, dead_rows, posts_dir, active_since=""):
             lp = last_post(posts_dir, lane)
             d = infer_die(lane)
             out.append({"lane": lane, "die": d, "classes": "", "agent": "-", "last_post": lp,
-                        "status": "live" if lp and lp >= active_since else "dead", "integrator": INTEGRATOR.get(d, "COORD")})
+                        "status": "live" if (lp and lp >= active_since) or lane.casefold() in running else "dead", "integrator": INTEGRATOR.get(d, "COORD")})
             have.add(lane.casefold())
     return out
 
@@ -122,7 +152,7 @@ def main(argv=None):
     if a.active_hours:
         import datetime
         since = (datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-8))) - datetime.timedelta(hours=a.active_hours)).strftime("%Y-%m-%d %H:%M")
-    rows = build(read_tsv(a.spec), read_tsv(a.dead_from) if a.dead_from else [], a.posts, since)
+    rows = build(read_tsv(a.spec), read_tsv(a.dead_from) if a.dead_from else [], a.posts, since, running_job_lanes() if since else ())
     live_rows = [x for x in rows if x["status"] == "live"] if a.dead_out else rows
     for path, rs in ((a.out, live_rows), (a.dead_out, [x for x in rows if x["status"] != "live"])):
         if not path:
