@@ -742,17 +742,28 @@ def install_sandbox(allowed_roots, record):
                 return
             w = (isinstance(mode, str) and any(c in mode for c in "wax+")) or (isinstance(flags, int) and flags & (os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_APPEND | os.O_TRUNC))
             if w:
-                p = os.path.abspath(os.fsdecode(path))
+                p = os.path.realpath(os.fsdecode(path))         # a symlink under an allowed root that points out is still outside
                 if not any(p == r or p.startswith(r.rstrip("/") + "/") for r in roots):
                     note(f"write {p}")
                     raise ShadowViolation(f"shadow: write refused {p}")
-        elif event in ("os.rename", "os.replace", "os.remove", "os.unlink", "os.rmdir", "shutil.rmtree", "os.mkdir"):
-            paths = args[:2] if event in ("os.rename", "os.replace") else args[:1]     # a rename writes its destination too
+        elif event in ("os.rename", "os.replace", "os.remove", "os.unlink", "os.rmdir", "shutil.rmtree", "os.mkdir", "os.truncate",
+                       "os.chmod", "os.chown", "os.utime", "os.link", "os.symlink"):
+            paths = args[:2] if event in ("os.rename", "os.replace", "os.link", "os.symlink") else args[:1]   # a rename writes its destination too
+            if event == "os.symlink":
+                paths = args[1:2]                                    # the link is written, its target is not
             for a_ in paths:
-                p = os.path.abspath(os.fsdecode(a_)) if isinstance(a_, (str, bytes, os.PathLike)) else ""
+                if isinstance(a_, int):                              # an fd (truncate / chmod / utime on an open fd): opened for write -> seen there
+                    continue
+                p = os.path.realpath(os.fsdecode(a_)) if isinstance(a_, (str, bytes, os.PathLike)) else ""
                 if p and not any(p.startswith(r.rstrip("/") + "/") or p == r for r in roots):
+                    if event == "os.mkdir" and os.path.isdir(p):
+                        raise FileExistsError(17, "File exists", p)  # what the syscall itself answers (mkdir -p / exist_ok paths go on)
                     note(f"{event} {p}")
                     raise ShadowViolation(f"shadow: {event} refused {p}")
+        elif event == "os.kill":
+            if len(args) > 1 and args[1] != 0:                       # signal 0 is a liveness probe
+                note(f"os.kill {args[0]} {args[1]}")
+                raise ShadowViolation(f"shadow: kill refused {args[0]} sig {args[1]}")
         elif event in ("subprocess.Popen", "os.system", "os.exec", "os.posix_spawn"):
             argv = args[1] if event == "subprocess.Popen" and len(args) > 1 else (args[0] if args else "")
             if argv_mutates(argv):
@@ -779,7 +790,8 @@ def _import_wave(rt_tools):
 
 
 LAUNCH_FUNCS = ("launch", "_launch_safe_run", "launch_safe")
-ROW_WORKERS = int(os.environ.get("OT_SCHED_ROW_WORKERS", "8"))     # > 1: one worker per die (rows of a die stay sequential)
+ROW_WORKERS = int(os.environ.get("OT_SCHED_ROW_WORKERS", "8"))     # row-gate workers per die (1: all rows sequential in this process)
+ROWS_PER_CHUNK = int(os.environ.get("OT_SCHED_ROWS_PER_CHUNK", "6"))
 BENIGN_VIOLATION = re.compile(r"kit_wave_phase_split\.log")       # a diagnostic append wrapped in its own try (KW plan_dies), no verdict
 RESOURCE_REFUSAL = re.compile(r"load_hold|LOAD-HOLD|DRAIN|disk_cap|DISK-CAP|admit|capacity|global-cap", re.I)
 
@@ -1123,9 +1135,12 @@ def evaluate(dies, status_raw, rt_tools, sched_dir, ap_dir=None, coord=None, hub
                             "skip": {w: list(its) for w, its in (skip or {}).items()}}
     rows = [dict(r, die=die) for die, r in todo if dies is None or die in dies]
     out["todo"] = [{k: r.get(k) for k in keys} for r in out["infra"] if dies is None or r["die"] in dies] + [{k: r.get(k) for k in keys} for r in rows]
-    # 3. launch gates: rows of one die in the wave's order, sequentially in one worker (claims, charges and synthetic rows build up as in
-    # the tick); dies in parallel workers forked from this warm process.  Cross-die launch-time charges (host admit, alt-room) are not
-    # shared between workers: a known, logged approximation.
+    # 3. launch gates.  The tick gates a die's rows one after the other, each seeing the launches before it.  Here each die is gated in its
+    # own worker forked from this planner; in a big die the worker gates the FIRST row itself (warming the per-process memos: tool digests,
+    # bind pins; and being first in the wave's order its verdict is the sequential one), then forks chunk workers over the rest, then gates
+    # AGAIN, in the wave's order and after the synthetic rows of the WOULD rows before it, every WOULD row after the die's first.  The
+    # gates are monotone in earlier launches (one live attempt, probe cohort, capacity, admit charges, claims only refuse more when more
+    # launched), so a row refused in parallel is refused sequentially too, and the re-check makes the WOULD set the sequential one.
     by_die = {}
     for r in rows:
         by_die.setdefault(r["die"], []).append(r)
@@ -1136,16 +1151,17 @@ def evaluate(dies, status_raw, rt_tools, sched_dir, ap_dir=None, coord=None, hub
         for r in rs:
             one_row(r, p_)
         return p_
-    groups = sorted(by_die.items())
-    if len(groups) >= 2 and ROW_WORKERS > 1:
+
+    def fork_parts(tasks, fn):
+        """[(label, arg)] -> [part] from forked workers (each inherits this process: memos, sandbox, synthetic rows)"""
         kids = []
-        for die, rs in groups:
+        for _, arg in tasks:
             rr, ww = os.pipe()
             pid = os.fork()
             if pid == 0:
                 os.close(rr)
                 try:
-                    res_ = run_rows(rs)
+                    res_ = fn(arg)
                     res_["violations"] = list(violations)
                 except BaseException as e:              # noqa: BLE001
                     res_ = {"error": f"{type(e).__name__}: {e}"}
@@ -1155,20 +1171,76 @@ def evaluate(dies, status_raw, rt_tools, sched_dir, ap_dir=None, coord=None, hub
             os.close(ww)
             kids.append((pid, rr))
             CHILDREN.add(pid)
-        for (die, rs), got in zip(groups, _collect(kids, EVAL_TIMEOUT_S)):
-            if got.get("error"):
-                for r in rs:
-                    got.setdefault("refused", {})[f"{die}/{r['item']}"] = f"error: row worker: {got['error']}"[:300]
+        got_all = _collect(kids, EVAL_TIMEOUT_S)
+        for got in got_all:
             for v in got.pop("violations", None) or []:
                 if v not in violations:
                     violations.append(v)
+        return got_all
+
+    def gate_die(rs):
+        die = rs[0]["die"]
+        parts, rest, n_workers = [], rs, 1
+        if len(rs) >= 2 * ROWS_PER_CHUNK and ROW_WORKERS > 1:
+            first = run_rows(rs[:1])
+            if first["would"]:
+                synth(die, rs[0], first["would"][0].get("line", ""))
+            parts.append(first)
+            rest = rs[1:]
+        k = max(1, min(ROW_WORKERS, len(rest) // ROWS_PER_CHUNK))
+        if k >= 2:
+            chunks = [rest[c::k] for c in range(k)]
+            for ch, got in zip(chunks, fork_parts([(die, ch) for ch in chunks], run_rows)):
+                if got.get("error"):
+                    for r in ch:
+                        got.setdefault("refused", {})[f"{die}/{r['item']}"] = f"error: row worker: {got['error']}"[:300]
+                parts.append(got)
+            n_workers = k
+        else:
+            parts.append(run_rows(rest))
+        merged = new_part()
+        for pt in parts:
+            merged["refused"].update(pt.get("refused") or {})
+            merged["tainted"].update(pt.get("tainted") or {})
+            merged["would"] += pt.get("would") or []
+        order = {r["item"]: n for n, r in enumerate(rs)}
+        wl = sorted(merged["would"], key=lambda w: order.get(w["item"], 1 << 30))
+        merged["rechecked"] = 0
+        if len(parts) > 1 and len(wl) > 1:
+            rows_of = {r["item"]: r for r in rs}
+            final = new_part()
+            if not parts[0]["would"]:                   # the first WOULD came from a worker: its synthetic row is not in this process yet
+                synth(die, rows_of[wl[0]["item"]], wl[0].get("line", ""))
+            final["would"].append(wl[0])
+            for w in wl[1:]:                            # sequential re-check, in order, after the synthetic rows before it
+                merged["refused"].pop(f"{die}/{w['item']}", None)
+                one_row(rows_of[w["item"]], final)
+                merged["rechecked"] += 1
+            merged["would"] = final["would"]
+            merged["refused"].update(final["refused"])
+            merged["tainted"].update(final["tainted"])
+        else:
+            merged["would"] = wl
+        merged["workers"] = n_workers
+        return merged
+
+    groups = sorted(by_die.items())
+    results = []
+    if len(groups) >= 2 and ROW_WORKERS > 1:
+        for (die, rs), got in zip(groups, fork_parts(groups, gate_die)):
+            if got.get("error"):
+                for r in rs:
+                    got.setdefault("refused", {})[f"{die}/{r['item']}"] = f"error: die worker: {got['error']}"[:300]
             done_t[die] = got.get("done_t")
-            absorb(got)
-        out["row_workers"] = len(groups)
+            results.append(got)
     else:
         for die, rs in groups:
-            absorb(run_rows(rs))
+            results.append(gate_die(rs))
             done_t[die] = time.time()
+    out["rechecked"] = sum(int(g.get("rechecked") or 0) for g in results)
+    out["row_workers"] = sum(int(g.get("workers") or 1) for g in results)
+    for g in results:
+        absorb(g)
     for die in out["dies"]:                             # a die without rows to gate is decided when the plan is
         out.setdefault("die_done_t", {})[die] = done_t.get(die) or (t_plan if die not in by_die else time.time())
     order = {(t["die"], t["item"]): i for i, t in enumerate(out["todo"])}

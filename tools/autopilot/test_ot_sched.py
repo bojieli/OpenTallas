@@ -1,6 +1,7 @@
 """TOOL-SCHED: event-driven dispatch daemon (ot_sched.py).  Pure parts, the daemon loop with a fake evaluator, the shadow sandbox in a fork, and the
 full evaluate() path against a fake wave module (plan_dies / launch_safe / gates), so the shadow is proven to decide with the wave's own functions."""
 import json
+import subprocess
 import os
 import sys
 import textwrap
@@ -741,3 +742,29 @@ def test_timer_rechecks_time_refused_dies(tmp_path, monkeypatch):
     d.step(now=1000.0)
     d.step(now=1000.0 + S.DEBOUNCE_S + 1)
     assert calls == [["s81"]]
+
+
+def test_parallel_chunks_recheck_would_rows_in_order(fake_wave, monkeypatch):
+    monkeypatch.setattr(S, "ROWS_PER_CHUNK", 1)
+    monkeypatch.setattr(S, "ROW_WORKERS", 4)
+    (fake_wave["ap"] / "OWNERS.tsv").write_text("s81\tx0\ns81\tfam_a\ns81\tx1\ns81\tfam_b")
+    res = S.evaluate_forked(["s81"], "s", str(fake_wave["rt"]), str(fake_wave["sched"]), ap_dir=str(fake_wave["ap"]))
+    assert res["row_workers"] == 3 and res["rechecked"] == 3                         # x0 gated before the fork (warm-up), 3 workers
+    assert [w["item"] for w in res["would"]] == ["infra_row", "x0", "fam_a", "x1"]       # fam_b saw fam_a's synthetic row on the re-check
+    assert res["refused"]["s81/fam_b"].startswith("launch_safe:")
+
+
+def test_sandbox_mkdir_existing_kill_chmod_symlink(tmp_path):
+    code = (
+        "import os, sys, json, pathlib; sys.path.insert(0, %r); import ot_sched as S; v=[]; S.install_sandbox([%r], v); r={}\n"
+        "pathlib.Path(%r).mkdir(parents=True, exist_ok=True); r['mkdir_existing']='ok'\n"
+        "for name, f in (('chmod', lambda: os.chmod(%r, 0o755)), ('kill', lambda: os.kill(os.getpid(), 15)),\n"
+        "                ('symlink', lambda: os.symlink('/etc', %r)), ('mkdir_new', lambda: os.mkdir(%r))):\n"
+        "    try:\n        f(); r[name]='ok'\n"
+        "    except PermissionError:\n        r[name]='refused'\n"
+        "os.kill(os.getpid(), 0); r['kill0']='ok'\nprint(json.dumps(r))"
+    ) % (str(Path(S.__file__).parent), str(tmp_path / "sched"), str(tmp_path), str(tmp_path), str(tmp_path / "ln"), str(tmp_path / "newdir"))
+    (tmp_path / "sched").mkdir()
+    p = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=60)
+    assert json.loads(p.stdout.strip().splitlines()[-1]) == {"mkdir_existing": "ok", "chmod": "refused", "kill": "refused", "symlink": "refused",
+                                                             "mkdir_new": "refused", "kill0": "ok"}, p.stderr[-500:]
