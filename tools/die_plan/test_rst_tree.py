@@ -361,6 +361,20 @@ def test_dont_touch_tree_is_left_alone(tmp_path):
     assert rc == 0 and "SAME 1" in out and "OT_RST_TREE skip lpad.q0" in out, out
 
 
+PORT_BODY = ("set ::IPS($::IBYN(lpad.r0)) PLACED\nlappend ::NBT($::NBYN(pin_in)) bt_pin\nset ::env(OT_RST_TREE) 1\n"
+            "set ::env(OT_RST_TREE_REPAIR) 0\nset ::env(OT_RST_TREE_LAUNCH_DEPTH) 3\nsource @HOOK@\n"
+            "set n 0; foreach i $::INSTS {if {[string match lpad.r0_rtap_* [$i getName]]} {incr n}}\nputs \"R0COPIES $n\"\n")
+
+
+def test_port_fed_register_is_never_copied(tmp_path):
+    # P PLACED but its D is a port net: the launch walk must stop at it (boundary capture register)
+    body = PORT_BODY
+    rc, out = run_tcl(body, tmp_path)
+    assert rc == 0 and "R0COPIES 0" in out, out
+    rc, out = run_tcl(body.replace("lappend ::NBT($::NBYN(pin_in)) bt_pin\n", ""), tmp_path)
+    assert rc == 0 and "R0COPIES 0" not in out, out   # without the port the same register IS a launch stage
+
+
 def test_repair_runs_once_after_edits(tmp_path):
     body = "set ::env(OT_RST_TREE) 1\nsource @HOOK@\nputs \"REPAIRS $::REPAIRS\"\n"
     rc, out = run_tcl(body, tmp_path)
@@ -373,7 +387,8 @@ MUTANTS = {
     "no_order": ("if {$ln ne $n && [dict exists $cand $ln] && ![dict exists $done $ln]} {set ready 0; break}", ""),
     "no_seat": ("    seat $drv {*}$m\n    incr ncopy", "    incr ncopy"),
     "no_tap": ("    if {$lc ne {} && [dict exists $taps [$lc getName]]} {set key [$lc getName]}", ""),
-    "no_launch": ("if {$L ne {} && [$L getPlacementStatus] eq \"PLACED\" && ![const_d $L]} { lappend work [list [$L getName] [expr {$lv+1}]] }", ""),
+    "no_launch": ("if {$L ne {} && [$L getPlacementStatus] eq \"PLACED\" && ![const_d $L] && ![port_fed $L]} { lappend work [list [$L getName] [expr {$lv+1}]] }", ""),
+    "port_launch": ("&& ![port_fed $L]}", "}"),
     "no_cleanup": ("    if {$loads == 0} {", "    if {0} {"),
     "no_split": ("if {[llength $items] <= $fan && ($x1-$x0)+($y1-$y0) <= $hp} {return [list $items]}", "return [list $items]"),
     "firm_launch": ("[$L getPlacementStatus] eq \"PLACED\"", "1"),
@@ -387,6 +402,10 @@ def test_mutants_are_caught(tmp_path, name):
     assert src.count(a) == 1, name
     m = tmp_path / "rst_tree_mut.tcl"
     m.write_text(src.replace(a, b))
+    if name == "port_launch":
+        rc, out = run_tcl(PORT_BODY, tmp_path, hook=m)
+        assert rc != 0 or "R0COPIES 0" not in out, f"mutant {name} survived:\n{out}"
+        return
     rc, out = full(tmp_path, hook=m)
     assert rc != 0 or "BAD 0" not in out, f"mutant {name} survived:\n{out}"
 

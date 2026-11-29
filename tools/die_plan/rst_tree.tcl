@@ -21,7 +21,8 @@
 #   4. the old transparent tree is deleted once it has no loads (buffers only; no register, no cycle change).
 #   5. LAUNCH (OT_RST_TREE_LAUNCH_DEPTH, default 2): S's D net now feeds S and its copies (clusters here: geometry only, on L's
 #      own clock, half-perimeter up to OT_RST_TREE_REACH_UM; each copy halfway between its own launcher and its cluster).  When S's D driver L is a DFF that
-#      is not FIRM/LOCKED (pin registers stay) and whose D is not a TIE (synchroniser first stages stay), L is treated as a
+#      is not FIRM/LOCKED (pin registers stay), whose D is not a TIE (synchroniser first stages stay) and whose D does not come
+#      from a port through INV/BUF (boundary capture registers stay, their port leg must not grow), L is treated as a
 #      source of the same kind with its own loads as leaves (async or not), so the copies' D legs are re-clustered too.
 #   Depth is the bound one: every leaf keeps its exact stage count (copies are the same stage).  A leg still longer than
 #   OT_RST_TREE_REACH_UM (405) after the tree is reported as DEPTH_NEED (feedback to the bind: one more relay stage).
@@ -284,6 +285,22 @@ namespace eval ::ot_rst_tree {
   }
   return {}
  }
+ # D reaches a port (through INV/BUF): a boundary capture register, never copied (its port leg would grow)
+ proc port_fed {inst} {
+  set d [$inst findITerm D]
+  if {$d eq "NULL" || [$d getNet] eq "NULL"} {return 0}
+  set n [$d getNet]
+  for {set k 0} {$k < 6} {incr k} {
+   if {[llength [$n getBTerms]]} {return 1}
+   set drv {}
+   foreach it [$n getITerms] { if {[$it isOutputSignal]} {set drv [$it getInst]; break} }
+   if {$drv eq {} || ![is_tr $drv]} {return 0}
+   set n {}
+   foreach it [$drv getITerms] { if {[$it isInputSignal] && [$it getNet] ne "NULL"} {set n [$it getNet]} }
+   if {$n eq {}} {return 0}
+  }
+  return 0
+ }
  proc const_d {inst} {
   set d [$inst findITerm D]
   if {$d eq "NULL" || [$d getNet] eq "NULL"} {return 1}
@@ -386,7 +403,7 @@ namespace eval ::ot_rst_tree {
    # LAUNCH: the D driver of S, when it is a movable non-synchroniser DFF
    if {!$ronly && $lv < $ldepth} {
     set L [d_driver $S]
-    if {$L ne {} && [$L getPlacementStatus] eq "PLACED" && ![const_d $L]} { lappend work [list [$L getName] [expr {$lv+1}]] }
+    if {$L ne {} && [$L getPlacementStatus] eq "PLACED" && ![const_d $L] && ![port_fed $L]} { lappend work [list [$L getName] [expr {$lv+1}]] }
    }
   }
   puts [format "OT_RST_TREE_SUMMARY candidates %d sources %d launch %d copies %d invs %d bufs_removed %d skipped %d depth_need %d fanout %d radius_um %s report_only %d" \
