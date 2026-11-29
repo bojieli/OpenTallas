@@ -104,17 +104,55 @@ class Translation(unittest.TestCase):
         import random
         rnd = random.Random(7)
         for _ in range(30):
-            terms = [(rnd.uniform(-200, 800), rnd.uniform(-1000, 1000), rnd.uniform(-1000, 1000)) for _ in range(rnd.randint(1, 8))]
-            t, dx, dy = sb.best_translation(terms, 0.8, 1e9)
+            terms = [(rnd.uniform(-200, 800), rnd.uniform(-1000, 1000), rnd.uniform(-1000, 1000), True) for _ in range(rnd.randint(1, 8))]
+            # guard = -inf: the plain max-min, checked against a brute-force grid
+            t, dx, dy = sb.best_translation(terms, 0.8, 1e9, guard=-1e18)
             got = sb.worst(terms, 0.8, dx + dy, dx - dy)
             self.assertAlmostEqual(got, t, delta=0.1)
             bf = max(sb.worst(terms, 0.8, gx + gy, gx - gy) for gx in range(-1000, 1001, 25) for gy in range(-1000, 1001, 25))
             self.assertGreaterEqual(t + 0.1, bf)
 
+    def test_guard_protects_healthy_leg(self):
+        # in leg +100 at L=0 (far end at the flop), out leg -100 far away; with guard 0 the in leg may only drop to 0
+        terms = [(100.0, 0.0, 0.0, True), (200.0, 600.0, 600.0, True)]  # rotated frame; no guard: move 250, t -150
+        t, dx, dy = sb.best_translation(terms, 1.0, 1e9, guard=0.0)
+        self.assertGreaterEqual(sb.worst(terms[:1], 1.0, dx + dy, dx - dy), -0.01)
+        self.assertAlmostEqual(abs(dx) + abs(dy), 100.0, delta=0.5)
+
+    def test_high_fanout_leg_not_counted(self):
+        # in leg on a 64-load net with negative s0 (pessimistic, unbuffered): it must not pull the flop toward its driver
+        ins = {"f": {"kind": "relay", "x": 500.0, "y": 0.0}}
+        legs = {"f": [dict(leg(-300.0, 0.0, 0.0), fo=64), leg(700.0, 1000.0, 0.0, d="out")]}
+        _, moves, _ = sb.solve(None, [], ins, legs, k=1.0, target=1e9)
+        self.assertTrue("f" not in moves or moves["f"][0] >= 500.0)
+
 
 class Blockage(unittest.TestCase):
-    def test_snap_out(self):
-        self.assertEqual(sb.snap_out(50, 10, [(0, 0, 100, 100)], None), (50, -0.01))
+    def test_legal_shift(self):
+        base = {"a": (10.0, 10.0)}
+        self.assertFalse(sb.legal_shift(["a"], base, base, 50, 0, [(40, 0, 100, 100)], None))
+        self.assertTrue(sb.legal_shift(["a"], base, base, 150, 0, [(40, 0, 100, 100)], None))
+        # a seat already inside its own bank may move inside it
+        self.assertTrue(sb.legal_shift(["a"], base, base, 5, 0, [(0, 0, 100, 100)], None))
+        self.assertFalse(sb.legal_shift(["a"], base, base, 0, 0, [], (20, 0, 100, 100)))
+
+    def test_escape_across_macro(self):
+        # xsw2 case: driver right of a macro, its loads just left of it; the straight path is all macro: escape to the far side
+        ins = {"x": {"kind": "extra", "x": 770.0, "y": 633.0}}
+        legs = {"x": [leg(600.0, 800.0, 633.0)] + [leg(85.0, 400.0, 600.0 + i, d="out") for i in range(20)]}
+        _, moves, _ = sb.solve(None, [(408.5, 581.0, 768.9, 749.4)], ins, legs, k=0.62, target=30.0)
+        self.assertIn("x", moves)
+        x, y = moves["x"]
+        self.assertFalse(408.5 < x < 768.9 and 581.0 < y < 749.4)
+        self.assertLess(x, 770.0 - 100)
+
+    def test_group_shape_kept_at_blockage(self):
+        ins = {"s/q[%d]" % i: {"kind": "st1", "x": 100.0, "y": 10.0 * i} for i in range(5)}
+        legs = {n: [leg(700.0, 0.0, r["y"]), leg(700.0, 1000.0, r["y"], d="out")] for n, r in ins.items()}
+        _, moves, _ = sb.solve(None, [(420.0, -100.0, 600.0, 100.0)], ins, legs, k=1.0, target=1e9)
+        xs = {round(moves[n][0], 3) for n in ins}
+        self.assertEqual(len(xs), 1)            # rigid: one x for the whole column
+        self.assertLessEqual(xs.pop(), 420.0)
 
     def test_move_avoids_macro(self):
         ins = {"f": {"kind": "relay", "x": 100.0, "y": 0.0}}
@@ -123,6 +161,37 @@ class Blockage(unittest.TestCase):
         _, moves, _ = sb.solve((-100, -100, 1100, 100), blk, ins, legs, k=1.0, target=1e9)
         x, y = moves["f"]
         self.assertFalse(400 < x < 600 and -50 < y < 50)
+
+
+class Guards(unittest.TestCase):
+    def test_cumulative_max_move(self):
+        ins = {"f": {"kind": "relay", "x": 0.0, "y": 0.0}}
+        legs = {"f": [leg(700.0, 0.0, 0.0), leg(700.0, 2000.0, 0.0, d="out")]}
+        _, moves, _ = sb.solve(None, [], ins, legs, k=1.0, target=1e9, max_move=300.0, iters=10)
+        self.assertLessEqual(moves["f"][0], 300.0 + 1e-6)
+
+    def test_auto_cap(self):
+        ins = {"f": {"kind": "extra", "x": 0.0, "y": 0.0}}
+        legs = {"f": [leg(700.0, 0.0, 0.0), leg(700.0, 2000.0, 0.0, d="out")]}
+        _, moves, _ = sb.solve(None, [], ins, legs, k=1.0, target=1e9, max_move_auto=150.0)
+        self.assertLessEqual(moves["f"][0], 150.0 + 1e-6)
+
+    def test_density_blocks_pile(self):
+        # the destination bin is already full: no move
+        ins = {"f": {"kind": "relay", "x": 100.0, "y": 0.0, "a": 1.0}}
+        legs = {"f": [leg(700.0, 0.0, 0.0), leg(700.0, 1000.0, 0.0, d="out")]}
+        full = {(b, 0): 400.0 for b in range(6, 60)}
+        _, moves, _ = sb.solve(None, [], ins, legs, k=1.0, target=1e9, util=full, bin_um=20.0)
+        self.assertEqual(moves, {})
+
+    def test_neighbour_not_pushed_into_failure(self):
+        # b sits between a and a far sink; moving a far toward b's side would starve b's in leg below 0
+        ins = {"a/q": {"kind": "st1", "x": 0.0, "y": 0.0}, "b/q": {"kind": "st2", "x": 400.0, "y": 0.0}}
+        legs = {"a/q": [leg(100.0, -300.0, 0.0), leg(500.0, 400.0, 0.0, "b/q", "out")],
+                "b/q": [leg(500.0, 0.0, 0.0, "a/q"), leg(600.0, 400.0, 0.0, d="out")]}
+        rep, moves, _ = sb.solve(None, [], ins, legs, k=1.0, target=1e9, iters=1)
+        for r in rep:
+            self.assertGreaterEqual(r["after_ps"], min(r["before_ps"], 0.0) - 0.5)
 
 
 class Chain(unittest.TestCase):
@@ -154,8 +223,10 @@ class Stages(unittest.TestCase):
     def test_need(self):
         ins = {"f": {"kind": "relay", "x": 0.0, "y": 0.0}}
         pos = {"f": (0.0, 0.0)}
-        legs = {"f": [leg(658.0, 2000.0, 0.0)]}  # 658 + 42 = 700 budget, 2000 ps of wire -> ceil(2.86) - 1 = 2
+        legs = {"f": [leg(658.0, 2000.0, 0.0)]}  # first segment 700 ps of wire, then (2000 - 700) / (760 + 42) -> 2 stages
         self.assertEqual(sb.stages_needed(["f"], pos, legs, {"f"}, 1.0), 2)
+        legs = {"f": [leg(-30.0, 300.0, 0.0)]}   # FABLE review B11: a = -30, kL = 300 needs ONE stage, not 24
+        self.assertEqual(sb.stages_needed(["f"], pos, legs, {"f"}, 1.0), 1)
         legs = {"f": [leg(-100.0, 10.0, 0.0)]}
         self.assertEqual(sb.stages_needed(["f"], pos, legs, {"f"}, 1.0), "logic")
         legs = {"f": [leg(600.0, 100.0, 0.0)]}
@@ -198,15 +269,19 @@ class Cli(unittest.TestCase):
 
 
 MUTANTS = [
-    ("r = (a - t) / k", "r = (a + t) / k"),
+    ("r = (a - need) / k", "r = (a + need) / k"),
+    ("need = max(need, floors[j])", "need = need"),
+    ("            if inside(x, y, b) and not inside(bx, by, b):\n                return False", "            if False:\n                return False"),
+    ("if abs(ox + ddx) + abs(oy + ddy) > mm + 1e-6:", "if False:"),
+    ("return False\n        return True\n\n    def shift", "return True\n        return True\n\n    def shift"),
     ("plo = max(plo, P - r); phi = min(phi, P + r)", "plo = max(plo, P - r); phi = min(phi, P - r)"),
     ("return lo, 0.5 * (p + q), 0.5 * (p - q)", "return lo, 0.5 * (p - q), 0.5 * (p + q)"),
     ("w = min(w, a - k * max(abs(p - P), abs(q - Q)))", "w = min(w, a - k * min(abs(p - P), abs(q - Q)))"),
+    ("not (lg.get(\"fo\", 1) > hf and lg[\"s0\"] < 0)", "True"),
     ("if lg[\"eref\"] is not None and lg[\"eref\"] in pos:", "if False:"),
-    ("            if x0 < x < x1 and y0 < y < y1:", "            if False:"),
     ("ks.append((g[\"s0\"] - calib[n][0]) / L)", "ks.append((calib[n][0] - g[\"s0\"]) / L)"),
     ("frozen = set() if with_reset else", "frozen = set() if True else"),
-    ("need = max(need, int(math.ceil(k * L / (a + margin) - 1e-9)) - 1)", "need = max(need, int(math.ceil(k * L / (a + margin) - 1e-9)))"),
+    ("need = max(need, int(math.ceil((k * L - (a + margin)) / (t0 + margin) - 1e-9)))", "need = max(need, int(math.ceil(k * L / (a + margin) - 1e-9)) - 1)"),
     ("            if cur >= target:\n                continue", "            if cur >= target - 1e9:\n                continue"),
 ]
 

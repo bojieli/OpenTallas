@@ -11,10 +11,14 @@
 # wire parasitics (the hook runs before estimate_parasitics; report mode on a repaired DB removes the repair buffers
 # first), max of the far pin's slack and this flop's pin slack (both bound the leg's own worst path from below).
 # Solver: stage_balance.py next to this file (pure Python): slack(L) = s0 - k L, k = OT_STAGEBAL_PS_PER_UM.
-# Knobs: OT_STAGEBAL_EXTRA_RE / OT_STAGEBAL_AUTO (logic registers to balance too, see sb_seed), OT_STAGEBAL_KIND_RE (default: ft stations, hop latches, ist:/cst: stations, relay_sites relay / rank rows,
-# relay_mid; reset relays rrl: stay with TOOL-RESET / T2), OT_STAGEBAL_PS_PER_UM (1.0), OT_STAGEBAL_TARGET_PS (30),
-# OT_STAGEBAL_MAX_MOVE_UM (2000), OT_STAGEBAL_HALO_UM (2), OT_STAGEBAL_DEPTH (64 buffers), OT_STAGEBAL_FANOUT_CAP (64
-# loads per Q), OT_STAGEBAL_OUT (output dir, default RESULTS_DIR).
+# Knobs: OT_STAGEBAL_EXTRA_RE / OT_STAGEBAL_AUTO (logic registers to balance too, see sb_seed), OT_STAGEBAL_KIND_RE (default:
+# ft stations, hop latches, ist:/cst: stations, relay_sites relay / rank rows, relay_mid; reset relays rrl: stay with
+# TOOL-RESET / T2), OT_STAGEBAL_FREEZE_RE (names never moved; default reset-ish), OT_STAGEBAL_PS_PER_UM (1.0),
+# OT_STAGEBAL_TARGET_PS (30), OT_STAGEBAL_MAX_MOVE_UM (800, cumulative), OT_STAGEBAL_AUTO_MAX_MOVE_UM (400),
+# OT_STAGEBAL_MAX_UTIL (0.7 per 20 um bin), OT_STAGEBAL_T0_PS (760, one relay segment), OT_STAGEBAL_HALO_UM (2),
+# OT_STAGEBAL_DEPTH (64 buffers), OT_STAGEBAL_FANOUT_CAP (4096 loads, more = frozen), OT_STAGEBAL_OUT (default RESULTS_DIR).
+# Guards (FABLE review 11-29): no leg ends below min(its slack, 0); chained neighbours are not pushed into failure; rigid
+# group moves only (no per-bit snap); destination density cap; moved cells become PLACED; failure -> STAGEBAL_FAILED.
 set ::sb_kind_re {^(st[0-9]+|lst[0-9]+|st0_explicit|hl|relay|rank|cst:.*|ist:.*|relay_mid)$}
 proc sb_env {n d} { if {[info exists ::env($n)] && $::env($n) ne ""} { return $::env($n) }; return $d }
 proc sb_is_buf {inst} {
@@ -23,6 +27,10 @@ proc sb_is_buf {inst} {
 }
 proc sb_um {v} { return [expr {double($v) / $::sb_dbu}] }
 proc sb_iterm_xy {it} {
+  # a hard-macro pin is at its own shapes, not at the macro centre (FABLE review A4)
+  if {[[[$it getInst] getMaster] isBlock] && ![catch {$it getAvgXY} xy] && [llength $xy] == 3 && [lindex $xy 0]} {
+    return [list [sb_um [lindex $xy 1]] [sb_um [lindex $xy 2]]]
+  }
   set b [[$it getInst] getBBox]
   return [list [expr {([sb_um [$b xMin]] + [sb_um [$b xMax]]) / 2.0}] [expr {([sb_um [$b yMin]] + [sb_um [$b yMax]]) / 2.0}]]
 }
@@ -48,11 +56,17 @@ proc sb_bterm_slack {bt} {
   if {[catch {sta::find_pin [$bt getName]} p] || $p eq "NULL"} { return "" }
   return [sb_slack $p]
 }
-# -> {kind x y eref slack}: the first non-buffer driver of the net on D (kind port|pin)
+proc sb_nload {net} {
+  set n [llength [$net getBTerms]]
+  foreach it [$net getITerms] { if {[$it isInputSignal]} { incr n } }
+  return $n
+}
+# -> {kind x y eref slack fanout}: the first non-buffer driver of the net on D (kind port|pin); fanout = loads of the
+# net that driver drives (its zero-wire delay grows with them until repair_design buffers the net)
 proc sb_back {net} {
   for {set d 0} {$d < $::sb_depth && $net ne "NULL" && $net ne ""} {incr d} {
     foreach bt [$net getBTerms] {
-      if {[$bt getIoType] eq "INPUT"} { lassign [sb_bterm_xy $bt] x y; return [list port $x $y - [sb_bterm_slack $bt]] }
+      if {[$bt getIoType] eq "INPUT"} { lassign [sb_bterm_xy $bt] x y; return [list port $x $y - [sb_bterm_slack $bt] [sb_nload $net]] }
     }
     set drv ""
     foreach it [$net getITerms] { if {[$it isOutputSignal]} { set drv $it; break } }
@@ -61,7 +75,7 @@ proc sb_back {net} {
     if {![sb_is_buf $inst] || [dict exists $::sb_grp [$inst getName]]} {
       lassign [sb_iterm_xy $drv] x y
       set e [expr {[dict exists $::sb_grp [$inst getName]] ? [$inst getName] : "-"}]
-      return [list pin $x $y $e ""]
+      return [list pin $x $y $e "" [sb_nload $net]]
     }
     set nxt ""
     foreach it [$inst getITerms] { if {[$it isInputSignal]} { set nxt [$it getNet]; break } }
@@ -69,7 +83,8 @@ proc sb_back {net} {
   }
   return {}
 }
-# -> list of {x y eref slack}: every first non-buffer load of the net on Q (ports included), at most sb_fcap
+# -> list of {x y eref slack fanout}: every first non-buffer load of the net on Q (ports included); more than sb_fcap
+# loads sets ::sb_trunc (the group is then frozen: a dropped load could be its worst leg, FABLE review B13)
 proc sb_fwd {net} {
   set out {}
   set todo [list [list $net 0]]
@@ -77,8 +92,9 @@ proc sb_fwd {net} {
     lassign [lindex $todo 0] n d
     set todo [lrange $todo 1 end]
     if {$n eq "NULL" || $n eq ""} continue
+    set fo [sb_nload $n]
     foreach bt [$n getBTerms] {
-      if {[$bt getIoType] eq "OUTPUT"} { lassign [sb_bterm_xy $bt] x y; lappend out [list $x $y - [sb_bterm_slack $bt]] }
+      if {[$bt getIoType] eq "OUTPUT"} { lassign [sb_bterm_xy $bt] x y; lappend out [list $x $y - [sb_bterm_slack $bt] $fo] }
     }
     foreach it [$n getITerms] {
       if {![$it isInputSignal]} continue
@@ -94,15 +110,11 @@ proc sb_fwd {net} {
       if {$e ne "-" && $mt ne "D"} { set e "-" }
       # an async reset / set load makes the source a reset relay: TOOL-RESET (T2) owns it, the solver leaves its group
       if {[regexp {^(RESETN|SETN|RESET|SET|RN|SN)$} $mt]} { set ::sb_rst_hit 1 }
-      lappend out [list $x $y $e [sb_iterm_slack $it]]
+      lappend out [list $x $y $e [sb_iterm_slack $it] $fo]
     }
   }
+  if {[llength $todo] || [llength $out] >= $::sb_fcap} { set ::sb_trunc 1 }
   return $out
-}
-proc sb_max {a b} {
-  if {$a eq ""} { return $b }
-  if {$b eq ""} { return $a }
-  return [expr {$a > $b ? $a : $b}]
 }
 # ::sb_grp = {odb name -> {inst kind}} of the seeded stage flops; -> number of seed names not in the DB
 proc sb_seed {blk re} {
@@ -155,7 +167,7 @@ proc stage_balance_run {} {
   set blk [ord::get_db_block]
   set ::sb_dbu [[ord::get_db_tech] getDbUnitsPerMicron]
   set ::sb_depth [sb_env OT_STAGEBAL_DEPTH 64]
-  set ::sb_fcap [sb_env OT_STAGEBAL_FANOUT_CAP 64]
+  set ::sb_fcap [sb_env OT_STAGEBAL_FANOUT_CAP 4096]
   set re [sb_env OT_STAGEBAL_KIND_RE $::sb_kind_re]
   set odir [sb_env OT_STAGEBAL_OUT $::env(RESULTS_DIR)]
   set halo [sb_env OT_STAGEBAL_HALO_UM 2.0]
@@ -179,12 +191,24 @@ proc stage_balance_run {} {
     puts $fh [join [list BLK [sb_um [$r xMin]] [sb_um [$r yMin]] [sb_um [$r xMax]] [sb_um [$r yMax]]] "\t"]
     incr nblk
   }
-  set nleg 0; set nos 0; set nrst 0
+  # frozen (F): cells the balancer must not move -- LOCKED / non-PLACED-non-FIRM status, a PLACE-REGION member (DPL would
+  # pull it back), kit-kept FIRM seats (ot_reset_pair_fixed.txt, OT_FT_KEEP_FIRM ft slots), names matching
+  # OT_STAGEBAL_FREEZE_RE (reset-ish by default: the reset tree is TOOL-RESET's), truncated fanout (FABLE review A1/A6/B13/B14/C19)
+  set frz [dict create]
+  set rpf $::env(RESULTS_DIR)/ot_reset_pair_fixed.txt
+  if {[file exists $rpf]} { set rf [open $rpf r]; foreach n [split [read $rf] "\n"] { if {$n ne ""} { dict set frz $n 1 } }; close $rf }
+  set fre [sb_env OT_STAGEBAL_FREEZE_RE {(^|[._/])(u_)?(rst|reset|rrl|rr)([_./\[\\]|$)}]
+  set ftk [expr {[info exists ::env(OT_FT_KEEP_FIRM)] && $::env(OT_FT_KEEP_FIRM) ne ""}]
+  set nleg 0; set nos 0; set nrst 0; set nfrz 0
   dict for {nm v} $::sb_grp {
     lassign $v i kind
     set b [$i getBBox]
     set x [expr {([sb_um [$b xMin]] + [sb_um [$b xMax]]) / 2.0}]; set y [expr {([sb_um [$b yMin]] + [sb_um [$b yMax]]) / 2.0}]
-    puts $fh [join [list I $nm $kind [format %.4f $x] [format %.4f $y]] "\t"]
+    set ar [expr {[sb_um [expr {[$b xMax] - [$b xMin]}]] * [sb_um [expr {[$b yMax] - [$b yMin]}]]}]
+    puts $fh [join [list I $nm $kind [format %.4f $x] [format %.4f $y] [format %.4f $ar]] "\t"]
+    set st [$i getPlacementStatus]
+    if {($st ne "PLACED" && $st ne "FIRM") || [$i getRegion] ne "NULL" || [dict exists $frz $nm] || [regexp -- $fre $nm]
+        || ($ftk && [regexp {^l?st[0-9]+$} $kind])} { puts $fh [join [list F $nm] "\t"]; incr nfrz }
     foreach it [$i getITerms] {
       set mt [[$it getMTerm] getName]
       if {$mt eq "D" && [$it getNet] ne "NULL"} {
@@ -192,39 +216,52 @@ proc stage_balance_run {} {
         if {$e eq {}} continue
         set s [sb_iterm_slack $it]
         if {$s eq ""} { incr nos; continue }
-        lassign $e k ex ey er
-        puts $fh [join [list L $nm in [format %.2f $s] [format %.4f $ex] [format %.4f $ey] $er] "\t"]
+        lassign $e k ex ey er - fo
+        puts $fh [join [list L $nm in [format %.2f $s] [format %.4f $ex] [format %.4f $ey] $er $fo] "\t"]
         incr nleg
       } elseif {($mt eq "Q" || $mt eq "QN") && [$it getNet] ne "NULL"} {
-        set sq [sb_iterm_slack $it]
-        set ::sb_rst_hit 0
+        set ::sb_rst_hit 0; set ::sb_trunc 0
         set fl [sb_fwd [$it getNet]]
         if {$::sb_rst_hit} { puts $fh [join [list R $nm] "\t"]; incr nrst }
+        if {$::sb_trunc} { puts $fh [join [list F $nm] "\t"]; incr nfrz }
         foreach e $fl {
-          lassign $e ex ey er sf
-          set s [sb_max $sf $sq]
+          # the far pin's own slack (every path through it passes this Q); no slack = unconstrained far end: no leg
+          lassign $e ex ey er s fo
           if {$s eq ""} { incr nos; continue }
-          puts $fh [join [list L $nm out [format %.2f $s] [format %.4f $ex] [format %.4f $ey] $er] "\t"]
+          puts $fh [join [list L $nm out [format %.2f $s] [format %.4f $ex] [format %.4f $ey] $er $fo] "\t"]
           incr nleg
         }
       }
     }
   }
+  # U: placed std-cell area per 20 um bin outside the seeds (destination density check, FABLE review A5)
+  set bs [expr {20.0 * $::sb_dbu}]
+  set ub [dict create]
+  foreach i [$blk getInsts] {
+    if {[[$i getMaster] isBlock] || [dict exists $::sb_grp [$i getName]]} continue
+    set b [$i getBBox]
+    set key "[expr {int(floor(([$b xMin] + [$b xMax]) / 2.0 / $bs))}]\t[expr {int(floor(([$b yMin] + [$b yMax]) / 2.0 / $bs))}]"
+    dict incr ub $key [expr {([$b xMax] - [$b xMin]) * ([$b yMax] - [$b yMin])}]
+  }
+  set d2 [expr {double($::sb_dbu) * $::sb_dbu}]
+  dict for {key a} $ub { puts $fh "U\t$key\t[format %.3f [expr {$a / $d2}]]" }
   close $fh
   set k [sb_env OT_STAGEBAL_PS_PER_UM 1.0]
   set mv [file join $odir stage_balance_moves.tsv]
   set rp [file join $odir stage_balance.json]
   set py [file join $here stage_balance.py]
-  puts "STAGEBAL extract: [dict size $::sb_grp] stage flops ($gone seed names not found), $nleg legs ($nos without slack), $nrst reset-driving flops left to TOOL-RESET, $nblk blockages, [expr {[clock seconds] - $t0}] s"
+  puts "STAGEBAL extract: [dict size $::sb_grp] stage flops ($gone seed names not found), $nleg legs ($nos without slack), $nrst reset-driving flops left to TOOL-RESET, $nfrz frozen, $nblk blockages, [expr {[clock seconds] - $t0}] s"
   if {[catch {exec python3 -I $py $xf --moves $mv --report $rp --k $k --target [sb_env OT_STAGEBAL_TARGET_PS 30] \
-                 --max-move [sb_env OT_STAGEBAL_MAX_MOVE_UM 2000]} out]} {
+                 --max-move [sb_env OT_STAGEBAL_MAX_MOVE_UM 800] --max-move-auto [sb_env OT_STAGEBAL_AUTO_MAX_MOVE_UM 400] \
+                 --max-util [sb_env OT_STAGEBAL_MAX_UTIL 0.7] --t0 [sb_env OT_STAGEBAL_T0_PS 760]} out]} {
     puts "STAGEBAL solver failed, DB unchanged: $out"
+    catch { set mf [open [file join $odir STAGEBAL_FAILED] w]; puts $mf $out; close $mf }
     return
   }
   puts $out
   if {$mode ne "move"} { puts "STAGEBAL report-only: DB unchanged ($rp)"; return }
   set fh [open $mv r]
-  set n 0
+  set n 0; set nerr 0
   foreach ln [split [read $fh] "\n"] {
     set f [split $ln "\t"]
     if {[llength $f] < 3} continue
@@ -233,10 +270,14 @@ proc stage_balance_run {} {
     set i [lindex [dict get $::sb_grp $nm] 0]
     set b [$i getBBox]
     set w [expr {[$b xMax] - [$b xMin]}]; set hh [expr {[$b yMax] - [$b yMin]}]
-    $i setLocation [expr {int(round($x * $::sb_dbu - $w / 2.0))}] [expr {int(round($y * $::sb_dbu - $hh / 2.0))}]
+    # PLACED (FABLE review A1): repair_design sees the new seat, DPL legalises it whatever face_flops_release keeps FIRM
+    if {[catch {
+      $i setLocation [expr {int(round($x * $::sb_dbu - $w / 2.0))}] [expr {int(round($y * $::sb_dbu - $hh / 2.0))}]
+      $i setPlacementStatus PLACED
+    } err]} { incr nerr; continue }
     incr n
   }
   close $fh
-  puts "STAGEBAL move: $n stage flops moved to their balance points ([expr {[clock seconds] - $t0}] s); DPL legalises after face_flops_release"
+  puts "STAGEBAL move: $n stage flops moved to their balance points ($nerr refused by odb) ([expr {[clock seconds] - $t0}] s); DPL legalises after face_flops_release"
 }
 if {![info exists ::sb_no_run]} { stage_balance_run }

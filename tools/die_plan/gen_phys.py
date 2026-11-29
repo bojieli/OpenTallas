@@ -9705,7 +9705,8 @@ def reset_chain_depth(t):
 
 STAGE_BALANCE_HOOK = "\n# TOOL-STAGEBAL 11-28 (FABLE-TOOLING T1): stations / relays to their slack-balance points after GPL\nsource /work/stage_balance.tcl\n"
 STAGE_BALANCE_KNOBS = ("OT_STAGEBAL_PS_PER_UM", "OT_STAGEBAL_AUTO", "OT_STAGEBAL_EXTRA_RE", "OT_STAGEBAL_TARGET_PS", "OT_STAGEBAL_MAX_MOVE_UM", "OT_STAGEBAL_KIND_RE",
-                       "OT_STAGEBAL_HALO_UM", "OT_STAGEBAL_DEPTH", "OT_STAGEBAL_FANOUT_CAP")
+                       "OT_STAGEBAL_HALO_UM", "OT_STAGEBAL_DEPTH", "OT_STAGEBAL_FANOUT_CAP",
+                       "OT_STAGEBAL_AUTO_MAX_MOVE_UM", "OT_STAGEBAL_MAX_UTIL", "OT_STAGEBAL_T0_PS", "OT_STAGEBAL_FREEZE_RE")
 
 
 def install_stage_balance(kd, env=None):
