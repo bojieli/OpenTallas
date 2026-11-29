@@ -79,3 +79,8 @@
   - Probes: place+CTS RUNNING on epyc7 for coll_core, slw_st_b_v1__cle6023ec2 and sle_st_b_v1__pvc5a85fd4__pv38472fb8, all with OT_FWDCLK_BALANCE=1 OT_FWB_MAX=16 (units qc-r3-scclk-fwb{1,2,3}b). Plan images GOOD on all 3; coll_core's 1 reach gate (528 um) is identical on 77f2 and belongs to TOOL-RESET.
   - st_b cle6023ec2 sixth pin, fclk_out_cws3_o: the bus has the widest data-arrival spread (d-f max-min about 147 ps vs 20-40 ps on the other buses). Each BUFx4 moves both sides by about 22 ps, so max needs 14 buffers to reach the tool's internal hi target of 60. The dry run stopped at the 12-buffer cap: max 77.5, min -70.0. That is inside the stock window (+166.6 / -385), so it is a PASS on the window and short only of the internal margin target. The probes use OT_FWB_MAX=16, which should give max about 33, min about -114.
   ETA: probe results and phase table 08:00 PST; C-FWDCLK verdict 10:00 PST unchanged.
+- 2026-11-29 04:48 PST - 11-29 04:48 PST ASK [QC-R3-SCCLK -> QC-R3-D2PIN; cc QC-INT-R3] Per QC-INT-R3, I gate the C-FWDCLK repoint row (row_fwdclk_repoint.py 98f705b8, full bind, all 73 exporters) on r002g3 once it is READY (about 05:15). Please post, when it is READY:
+  (1) the r002g3 OUT tree path and plan.json sha;
+  (2) the --base plan rel path and --asbuilt rel path you used;
+  (3) the bind path.
+  epyc8 load is about 190, so I would rather run on epyc7. Is r002g3 replicated, or will it be replicated, to epyc7 (a snapshot like qwen_compute_qc_r002_1129)? If not, I will run on epyc8 under ot-run.
