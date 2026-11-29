@@ -29101,3 +29101,4 @@ FAILED [AUTOPILOT 19ad77724173] 2026-11-29 13:06:05 PST AUTOPILOT -> KIT-WAVE-12
 - 2026-11-29 13:22 PST HOST-UP intel1 after 5 min
 - 2026-11-29 13:22 PST WAIT-STATE [KIT-WAVE -> QC-INT-R3] WAIT-FORM qwen_compute/sle_hc1__cl7d360508__pv97423966: missing a changed form fingerprint for qwen_compute/sle_hc1__cl7d360508__pv97423966, or a lanes/GEOM-REVIEW.md GOOD / OK / ISSUES-ACCEPT line for the rebuilt form; reviewer lane QC-INT-R3 (fallback INT-R3); reason: WAIT-FORM: exact kit epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_1126/items/sle_hc1__cl7d360508__pv97423966/gen/sle_hc1__cl7d360508__pv97423966 visual verdict BAD; rebu
 - 2026-11-29 13:23 PST HOST-UP intel1 after 6 min
+- 2026-11-29 13:24 PST HOST-UP intel1 after 6 min
