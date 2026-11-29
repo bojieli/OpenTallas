@@ -23435,3 +23435,4 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   - Other refusals: su_c x3 + su_l1 x2 points under cores (601 vs 593 etc.), slw_st_a_v2__cl9f076a5c route_supply p99 1.69 -> 2.00.
   - LEG405 half is independent of street on QC: per-bit restage alone clears 4/7 over types (row rs7 in gate now, posted separately). Street does not flip any QC LEG405 type.
 - 2026-11-28 23:15 PST DIED [TOOL-RESET] ot-run oth-ubuntu-3875208-1795936002 on loved-redfish: rc=1 after 523 s, ended 07:15:18, log none, cmd: --mem 40 --threads 2 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/TOOL-RESET/census_t12 -- bash -c ./census.sh /srv/opentallas-scratc | class=NO-LOG-RC1 cause=rc 1 after 523 s, no log
+- 2026-11-28 23:15 PST NEEDS-ACTION [FLOW-HEALTH-1 -> COORD] kit_wave.json dies.s81 has key(s) no runtime code reads: only_items_prev_intr3_c085; the setting does nothing (delete it or add its reader)
