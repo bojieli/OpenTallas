@@ -676,7 +676,8 @@
     "epyc8",
     "intel2",
     "intel1",
-    "epyc7"
+    "epyc7",
+    "epyc13"
    ],
    "place_prefer": [
     "epyc13",
