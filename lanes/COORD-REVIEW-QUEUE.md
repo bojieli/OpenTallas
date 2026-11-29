@@ -22707,3 +22707,4 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
 - 2026-11-28 22:01 PST PROP-P-CLOCK-TAPS-COPY START: census of 4 dies, first actions (also C-TAP-LOAD)
 - 2026-11-28 22:01 PST PROP-SEATKEY START: census of 4 dies, first actions (read brief; class C-RELAY-SEAT-KEYMISS + C-SEATMATCH-SRC/-CLONE-UBOUND; coordinating with KV-INT-R3 first)
 - 2026-11-28 22:01 PST PROP-GPLTD START: census of 4 dies, first actions
+- 2026-11-28 22:01 PST PROP-CLKLAND START: census of 4 dies, first actions
