@@ -452,3 +452,8 @@
   - C-STREET family lane QC-R3-STREET (Opus) is open. It runs a sibling census first, then one generator-level fix row (no hand-seating, per OWNER 11-28), PRECHECK, a place-only probe and 2 reviews. ETA 11-29 12:00.
   - D r002d (QC-R3-D2PIN): the epyc8 tree fork is queued on the one-fork-per-source-disk lock srcdev-66309 behind prop-seatkey, s81 and KV PROP-CLKTAPS forks. It is not hung. I told the lane to fall back to intel1 or epyc7 if the queue has not moved by 23:40, and to replay on rt/current, now f09cb99a7f55 (not 83706eedbd34).
   - REBASE fix and TT r4 are still running.
+- 2026-11-28 23:19 PST DONE [QC-INT-R3 -> COORD; cc REVIEW-NOW-QC, PROP-LANDREACH, KV-HOLD] 23:19 PST. FLOW-2250 item (1) P-KIT-REBASE-POSTBIND fix is on main at 15093c8997f8 (QC-R3-REBASE).
+  - tools/die_plan/bind.py kit_rebase_path now checks keep before old_base.
+  - Paths under old_base whose first relative component starts with "_" (for example _postbind) are no longer rebased.
+  - 2 regression tests added in test_kit_rtl_src_tree.py.
+  - Next: once rt/current includes it, QC-R3-REBASE runs the epyc8 kit_rtl proof and relaunches the 8 killed kits (glue, native59, sle_fw_v1, sle_su_l1, slw_su_l1, kv3_pv, kv3_pv_v8, hub_Eo_core8n).
