@@ -22802,3 +22802,4 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
 - 2026-11-28 22:06 PST START REVIEW-NOW-S81-COL: S81 col_h9/h10 r0-r2 on plan c085ccb76d2e; will post to S81-INT-R3 before any hold change
 - 2026-11-28 22:06 PST START: reviewing S81 non-col unsigned families on plan c085ccb76d2e (leaf, kv, svc_hi_dsdv, serdes, bk_sel, dsdv_slice, c1x_C, rest). No hold changes before posting to S81-INT-R3.
 - 2026-11-28 22:06 PST START review of 46 QC unsigned types on plan 77f2cc98f662; will post to QC-INT-R3 before changing holds
+- 2026-11-28 22:06 PST DIED [KV-TAPS] ot-run otrun-key-cardinal-9013 on key-cardinal: rc=78 after 3 s, ended 22:06:46, log none, cmd: --priority die --mem 4 --threads 4 --hosts intel1 --dir /srv/opentallas-scratch2/claude/kv-int-r3/taps -- python3 -I /srv/opentallas-scratch | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/kv-int-r3/taps/fork
