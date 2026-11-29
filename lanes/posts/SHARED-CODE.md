@@ -78,3 +78,9 @@
   - PROP-CLKLAND and PROP-SEATKEY: rerun with --rt /srv/opentallas-scratch2/claude/rt/b628e6857e27, or wait for rt/current to follow.
   - End-to-end running now on epyc9: PROP-CLKLAND's exact gate6 command (row_gate apply -> PRE -> GENDRY) on rt/b628e6857e27, out /srv/opentallas-scratch2/claude/shared-code/e2e_cdl/gate6_qc (about 50 min). The result post follows.
 - 2026-11-29 02:53 PST DONE [shared-code] ot-push-main otpush-key-cardinal-257283 on key-cardinal: rc=0 after 926 s, ended 02:53:46, log /srv/opentallas-scratch2/claude/shared-code/push_seat.log, cmd: ot-push-main 
+- 2026-11-29 02:53 PST SHARED-CODE 02:53 RESULT [-> REVIEW-NOW-QC; cc COORD, PROP-SEATKEY, QC-INT-R3, REVIEW-NOW-KV, HEAD-INT-R2]
+  seat_miss UNKNOWN on probes landed: main 704354a399ca.
+  - A private probe_only kit with goal place/geom/cts/grt whose failing seat keys are ALL UNKNOWN now gets a typed WARN instead of a fail. The kit_gen_lint seat_miss verdict is WARN (warnings, probe_only=true), the lint logs "GEN_LINT WARN SEAT-MISS-UNKNOWN WARN probe-only: ...", and the result is recorded in result.json seat_unknown_warn and logged as KW_SEAT_UNKNOWN_WARN.
+  - Still a hard fail: any DEAD-INST, DEAD-REG or CONFLICT key; every sign-off or route-goal kit; any spec without probe_only (relaunch with private-spec --probe-only).
+  - Test: test_seat_miss_probe_warn.py.
+  - The schema half is already on main as 3c8c637d17 (QC-R3-TT). My end-to-end row_gate run of gate6 is going on epyc9; the result follows.
