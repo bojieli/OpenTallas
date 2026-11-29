@@ -8797,6 +8797,11 @@ def _relay_hints():
 # built before the writer existed: lec_guidance.derive_relays), recorded as guidance.source = "derived".
 GUIDANCE_SCHEMA = "opentallas.lec_guidance.v1"
 GUIDANCE_FILE = "lec_guidance.jsonl"
+# synthesis-recorded guidance (physical/common_flow/ot_lec_synth_guidance.tcl, the SVF equivalent): written by the
+# synthesis run into its results directory beside 1_2_yosys.v, read with the netlist it describes.  Its records
+# (step "synth") are synthesis predictions: one the compared netlist does not bear out is not applied (counted in
+# lec.json guidance.synth), every applied one is proved like any other record.
+SYNTH_GUIDANCE_FILE = "lec_guidance_synth.jsonl"
 # kind -> (required fields, optional fields).  References: 'reg:<hier name>' (or a bare name) = the RTL register bit
 # under the kit top, 'port:<name>[<bit>]' = a top port bit; 'ff:' / 'pi:' lec keys pass through unchanged.
 GUIDANCE_KINDS = {
@@ -8948,6 +8953,11 @@ def compile_guidance(recs):
     g["duplicates_dropped"] = len(recs) - len(uniq)
     g["records"] = len(uniq)
     g["resolve"] = set()               # (side, key) of record hints whose side is fixed on the key roles (merge / const)
+    g["synth"] = set()                 # (side, key) of step "synth" constant hints: applied where the netlist agrees
+    g["synth_merges"] = []             # (record id, [keep] + merged) of step "synth" merges: classes, sided in
+                                       # guidance_sides on the netlist (the flop it kept is the survivor)
+    g["synth_renames"] = set()         # record ids of step "synth" renames
+    g["synth_yield"] = 0               # synth hints dropped because another producer's record binds the key
     for r in uniq:
         k = r["kind"]
         if k == "insert_relay":
@@ -8957,15 +8967,28 @@ def compile_guidance(recs):
             g["relay_rows"][r["inst"]] = dict(kind=kind, d=r["d"], run=r.get("run"), q=r["q"], export=r.get("export"),
                                               reg=reg, cell=r["cell"])
             rid[r["inst"]] = r["_id"]
+        elif k == "merge" and r["step"] == "synth" and not r.get("inv"):
+            g["synth_merges"].append((r["_id"], [guidance_ref(r["keep"])] + [guidance_ref(x) for x in r["merged"]]))
         elif k in ("merge", "constant"):
             hs = ([(guidance_ref(x), ["eq", "gold", guidance_ref(r["keep"]), r.get("inv", 0)]) for x in r["merged"]]
                   if k == "merge" else [(guidance_ref(r["reg"]), ["const", r["value"]])])
+            syn = r["step"] == "synth"
             for key, h in hs:
                 if ("both", key) in g["hint_src"]:
-                    raise LecError(f"guidance {r['_id']}: {key} already bound by {g['hint_src'][('both', key)]}")
+                    if ("both", key) in g["synth"] and not syn:      # a producer's record outranks a synth prediction
+                        g["hints"] = [e for e in g["hints"] if (e[0], e[1]) != ("both", key)]
+                        g["synth"].discard(("both", key))
+                        g["synth_yield"] += 1
+                    elif syn:
+                        g["synth_yield"] += 1
+                        continue
+                    else:
+                        raise LecError(f"guidance {r['_id']}: {key} already bound by {g['hint_src'][('both', key)]}")
                 g["hints"].append(["both", key, h])
                 g["hint_src"][("both", key)] = r["_id"]
                 g["resolve"].add(("both", key))
+                if syn:
+                    g["synth"].add(("both", key))
         elif k == "duplicate":
             g["dups"].append(dict(id=r["_id"], orig=r["orig"], clones=list(r["clones"])))
         elif k == "rename":
@@ -8973,6 +8996,8 @@ def compile_guidance(recs):
             if not (a_.startswith("ff:") and b_.startswith("ff:")):
                 raise LecError(f"guidance {r['_id']}: rename maps registers to registers only ({a_} -> {b_})")
             g["renames"].append((r.get("side", "gate"), a_, b_, r["_id"]))
+            if r["step"] == "synth":
+                g["synth_renames"].add(r["_id"])
         elif k == "tie":
             if r["port"] in g["ties"] and g["ties"][r["port"]][0] != r["value"]:
                 raise LecError(f"guidance {r['_id']}: port {r['port']} tied to two values")
@@ -9001,8 +9026,9 @@ def compile_guidance(recs):
     return g
 
 
-def guidance_paths(kit, explicit=None):
-    """KIT/lec_guidance.jsonl plus --guidance files (in order).  OT_LEC_GUIDANCE=0: no guidance at all (old flow)."""
+def guidance_paths(kit, explicit=None, netlist=None):
+    """KIT/lec_guidance.jsonl plus --guidance files (in order), then the synthesis records beside the netlist
+    (SYNTH_GUIDANCE_FILE; OT_LEC_SYNTH_GUIDANCE=0 skips them).  OT_LEC_GUIDANCE=0: no guidance at all (old flow)."""
     if os.environ.get("OT_LEC_GUIDANCE", "1") == "0":
         return []
     ps = [Path(kit) / GUIDANCE_FILE] if (Path(kit) / GUIDANCE_FILE).is_file() else []
@@ -9011,15 +9037,20 @@ def guidance_paths(kit, explicit=None):
         if not Path(p).is_file():
             raise LecError(f"guidance file {p} not found")
         ps.append(Path(p))
+    sp = Path(netlist).parent / SYNTH_GUIDANCE_FILE if netlist else None
+    if sp is not None and sp.is_file() and os.environ.get("OT_LEC_SYNTH_GUIDANCE", "1") != "0" and \
+            all(q.resolve() != sp.resolve() for q in ps):
+        ps.append(sp)
     return ps
 
 
-def guidance_setup(env, kit, top, rec, explicit=None):
+def guidance_setup(env, kit, top, rec, explicit=None, netlist=None):
     """load (or derive) and compile the guidance -> compiled dict; rec['guidance'] gets the header."""
-    ps = guidance_paths(kit, explicit)
+    ps = guidance_paths(kit, explicit, netlist)
     if ps:
         recs, source = load_guidance(ps), "file"
-        if not any(r["kind"] == "insert_relay" for r in recs) and os.environ.get("OT_LEC_RELAY_HINTS", "1") != "0":
+        if not any(r["kind"] == "insert_relay" and r["step"] != "synth" for r in recs) and \
+                os.environ.get("OT_LEC_RELAY_HINTS", "1") != "0":
             der = derive_relay_guidance(env, kit, top)      # no kit_rtl step wrote the file: relays still come in
             if der:
                 recs, source = recs + der, "file+derived"
@@ -9119,8 +9150,16 @@ def guidance_ties(g, ports):
 def guidance_renames(L, g, rec):
     """rename records: a gate (or gold) key renamed by a netlist step, applied before any matching"""
     n = 0
+    syn = _synth_stat(g, rec) if g.get("synth_renames") else None
+    keep = []
     for side, a, b, rid in g["renames"]:
         P, C = (L.tp, L.tc) if side == "gate" else (L.gp, L.gc)
+        if rid in g.get("synth_renames", ()) and (a not in P or b in P or b not in (L.gp if side == "gate" else L.tp)):
+            syn["not_applied"]["rename: netlist does not bear it out"] += 1
+            continue
+        keep.append((side, a, b, rid))
+        if rid in g.get("synth_renames", ()):
+            syn["applied"] += 1
         if a not in P:
             _guidance_err(rec, rid, f"rename: {side} has no key {a}")
             continue
@@ -9131,11 +9170,20 @@ def guidance_renames(L, g, rec):
         if a in C:
             C[b] = C.pop(a)
         n += 1
+    g["renames"] = keep
     if n:
         L.matched = sorted(set(L.gp) & set(L.tp))
         L.gonly = sorted(set(L.gp) - set(L.tp))
         L.tonly = sorted(set(L.tp) - set(L.gp))
     return n
+
+
+def _synth_stat(g, rec):
+    """rec['guidance']['synth']: synthesis-recorded hints applied / not applied (by reason)"""
+    if "synth_stat" not in g:
+        g["synth_stat"] = dict(applied=0, not_applied=collections.Counter(), yielded=g.get("synth_yield", 0))
+        rec.setdefault("guidance", {})["synth"] = g["synth_stat"]
+    return g["synth_stat"]
 
 
 def guidance_sides(L, g, rec):
@@ -9150,6 +9198,14 @@ def guidance_sides(L, g, rec):
             continue
         rid = g["hint_src"].pop((sd, k))
         refs = [k] + ([h[2]] if h[0] == "eq" else [])
+        if (sd, k) in g.get("synth", ()):
+            why = ("register on neither side" if k not in L.gp and k not in L.tp else
+                   "the netlist kept the flop" if k in L.tp else None)
+            syn = _synth_stat(g, rec)
+            if why:
+                syn["not_applied"][f"constant: {why}"] += 1
+                continue
+            syn["applied"] += 1
         miss = [x for x in refs if x not in L.gp and x not in L.tp]
         if miss:
             _guidance_err(rec, rid, f"references on neither side: {miss}")
@@ -9160,6 +9216,28 @@ def guidance_sides(L, g, rec):
             continue
         out.append([nsd, k, h])
         g["hint_src"][(nsd, k)] = rid
+    for rid, mem in g.get("synth_merges", ()):     # synthesis merge classes: survivor = the member the netlist kept
+        syn = _synth_stat(g, rec)
+        nowhere = [x for x in mem if x not in L.gp and x not in L.tp]
+        if nowhere:
+            syn["not_applied"]["merge: register on neither side"] += len(nowhere)
+        live = [x for x in mem if x in L.gp]
+        surv = [x for x in live if x in L.tp]
+        if not surv:
+            syn["not_applied"]["merge: no member is a netlist flop"] += max(len(live) - 1, 0)
+            continue
+        s_ = surv[0]
+        for x in live:
+            if x == s_:
+                continue
+            if x in L.tp:
+                syn["not_applied"]["merge: the netlist kept the flop"] += 1
+            elif ("gold", x) in g["hint_src"] or ("both", x) in g["hint_src"]:
+                syn["yielded"] += 1               # another producer's record binds it
+            else:
+                out.append(["gold", x, ["eq", "gold", s_, 0]])
+                g["hint_src"][("gold", x)] = rid
+                syn["applied"] += 1
     g["hints"] = out
 
 
@@ -9800,7 +9878,7 @@ def check(kit, netlist=None, out=None, gold_frontend=None, conflicts=1000, port_
                             outputs=sum(w for p, d, w, lo in tops[top] if d == "output"))
         taps = clock_tap_ties(kit, tops[top])
         ties = {p: taps["root"] for p in taps["ports"]} if taps else {}
-        G = guidance_setup(env, kit, top, rec, guidance)       # TOOL-LECGUIDE stage G (see LEC GUIDANCE)
+        G = guidance_setup(env, kit, top, rec, guidance, rec["netlist"])    # TOOL-LECGUIDE stage G (LEC GUIDANCE)
         gties = guidance_ties(G, tops[top])
         if gties:
             clash = sorted(set(gties) & set(ties))

@@ -159,3 +159,11 @@ if {[info exists ::env(OT_LANDING_FF)] && $::env(OT_LANDING_FF) eq "1"} {
   foreach l [split $ot_lf_s "\n"] { if {[string trim $l] ne "" && [string first "/" $l] < 0} { incr ot_lf_n } }
   puts "OT_LANDING_FF: landing-ring memories mapped to flip-flops in $ot_lf_n landing module(s)"
 }
+# TOOL-LECGUIDE 2026-11-29 (OWNER via COORD): the synthesis-side LEC guidance emitter (the SVF equivalent: register merges,
+# constant registers, renames -> $RESULTS_DIR/lec_guidance_synth.jsonl for lec.py).  It works on a copy of the design, so
+# the canonical RTLIL is unchanged except the yosys autoidx counter line.  Runs only where the kit installed it beside
+# this hook (gen_phys KEEP_REGS_HOOK); OT_LEC_SYNTH_GUIDANCE=0 turns it off.
+set ot_lsg_tcl [file join [file dirname [file normalize [info script]]] ot_lec_synth_guidance.tcl]
+if {[file isfile $ot_lsg_tcl]} {
+  source $ot_lsg_tcl
+}

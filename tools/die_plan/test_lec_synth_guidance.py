@@ -1,0 +1,314 @@
+"""TOOL-LECGUIDE 2026-11-29: the synthesis-side LEC guidance emitter (the SVF equivalent) --
+physical/common_flow/ot_lec_synth_guidance.tcl (sourced by the ot_keep_regs.tcl SYNTH_CANONICALIZE_TCL hook) +
+ot_lec_synth_guidance.py, and lec.py reading the records beside the netlist as synthesis predictions.
+    python3 -m pytest -q tools/die_plan/test_lec_synth_guidance.py
+The docker tests (the ORFS image's yosys) run the hook on a small design and a full lec.py check."""
+import importlib.util
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+CF = ROOT / "physical" / "common_flow"
+sys.path.insert(0, str(HERE))
+import lec  # noqa: E402
+
+_spec = importlib.util.spec_from_file_location("ot_lsg_ut", CF / "ot_lec_synth_guidance.py")
+LSG = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(LSG)
+
+
+def _aig(tmp_path, name, nxt, latch_names, inputs=("d",)):
+    """raw AIGER: one latch per name, next state = a literal (2 = input d, 3 = !d, 0 = constant 0)"""
+    ni, nl = len(inputs), len(nxt)
+    p = tmp_path / (name + ".aig")
+    p.write_bytes(f"aig {ni + nl} {ni} {nl} 0 0\n".encode() + "".join(f"{o}\n" for o in nxt).encode())
+    mp = {"input": {i: [(n, 0)] for i, n in enumerate(inputs)},
+          "latch": {i: [(f"u_dut.{n}$_DFF_P_.lecq", 0)] for i, n in enumerate(latch_names)}, "output": {}}
+    return lec.read_aig(p), mp
+
+
+def _sim_prove(m, *a, **k):
+    val, mask = m.simulate(16, seed=12345)
+    return {n: ("proved" if lec.lit_val(val, mask, o) == 0 else "differs") for n, o in zip(m.onames, m.outs)}
+
+
+def _srec(kind, **f):
+    return dict(schema=lec.GUIDANCE_SCHEMA, kind=kind, step="synth", tool="unit", **f)
+
+
+def _load(tmp_path, recs, name="lec_guidance_synth.jsonl"):
+    p = tmp_path / name
+    p.write_text("".join(json.dumps(r) + "\n" for r in recs))
+    return lec.load_guidance([p])
+
+
+# ------------------------------------------------------------------------------------------------ converter
+def _regmap():
+    mk = {"ot_lsg_reg": "00000000000000000000000000000001"}
+    nets = {
+        "a": dict(bits=[2, 3], attributes=mk), "b": dict(bits=[2, 3], attributes=mk),   # b folded into a (per bit)
+        "c": dict(bits=["0"], attributes=mk),                                            # constant register
+        "vv": dict(bits=[4, 4], attributes=mk),                                          # replicated bits of a vector
+        "r": dict(bits=[7], attributes=mk), "o": dict(bits=[7], attributes={}),          # flop named after port o
+        "u": dict(bits=[8, 9], offset=4, upto=1, attributes=mk),                         # u[4:5] (upto), both kept
+        "z": dict(bits=[10], attributes=mk),                                             # removed: no driver
+        "$auto$x": dict(bits=[2], attributes=mk), "h": dict(bits=[2], hide_name=1, attributes=mk),
+    }
+    ff = lambda n, q: dict(type="$_DFF_P_", connections=dict(Q=[q], D=[1], C=[1]))
+    cells = {"\\b[0]$_DFF_P_": ff("b[0]", 2), "\\b[1]$_DFF_P_": ff("b[1]", 3), "\\vv[0]$_DFF_P_": ff("vv", 4),
+             "\\o$_DFF_P_": ff("o", 7), "\\u[5]$_DFF_P_": ff("u", 8), "\\u[4]$_DFF_P_": ff("u", 9)}
+    return {"modules": {"t": dict(attributes={"top": "00000000000000000000000000000001"}, netnames=nets, cells=cells),
+                        "sub": dict(attributes={}, netnames={}, cells={})}}
+
+
+def test_bit_names_follow_the_lec_key_convention():
+    assert LSG.bit_names("\\u_a.v", dict(bits=[5])) == [(0, "u_a.v")]
+    assert LSG.bit_names("q", dict(bits=[5, 6], offset=2)) == [(0, "q[2]"), (1, "q[3]")]
+    assert LSG.bit_names("q", dict(bits=[5, 6], offset=4, upto=1)) == [(0, "q[5]"), (1, "q[4]")]
+    assert LSG.bit_names("one", dict(bits=[5], offset=3)) == [(0, "one[3]")]
+
+
+def test_converter_records_merges_constants_and_renames():
+    recs, st = LSG.records(_regmap())
+    by = {}
+    for r in recs:
+        assert r["schema"] == lec.GUIDANCE_SCHEMA and r["step"] == "synth"
+        lec._guidance_check(r, "unit")            # every emitted record is a valid record
+        by.setdefault(r["kind"], []).append(r)
+    merges = sorted((r["keep"], tuple(r["merged"])) for r in by["merge"])
+    # the survivor is the bit the surviving flop is named after (b, as synthesis kept it), not the RTL order
+    assert merges == [("reg:b[0]", ("reg:a[0]",)), ("reg:b[1]", ("reg:a[1]",)), ("reg:vv[0]", ("reg:vv[1]",))]
+    assert [(r["reg"], r["value"]) for r in by["constant"]] == [("reg:c", 0)]
+    assert [(r["from"], r["to"]) for r in by["rename"]] == [("reg:o", "reg:r")]
+    assert st["dropped"] == 1 and st["kept"] == 2 and st["merged"] == 3
+
+
+def test_converter_cli_writes_jsonl(tmp_path):
+    js = tmp_path / "regmap.json"
+    js.write_text(json.dumps(_regmap()))
+    out = tmp_path / "lec_guidance_synth.jsonl"
+    assert LSG.main([str(js), str(out), "--top", "t"]) == 0
+    assert len(lec.load_guidance([out])) == 5
+
+
+# ------------------------------------------------------------------------------------------------ lec.py side
+def _design(tmp_path, b_next=2, gate=("a", "e"), gold_extra=()):
+    """gold a' = d, b' = <b_next>, c' = 0, e' = d; the gate keeps `gate` (synthesis folded b into a, c to 0)"""
+    names = ["a", "b", "c", "e"] + list(gold_extra)
+    nxt = {"a": 2, "b": b_next, "c": 0, "e": 2}
+    g, gm = _aig(tmp_path, "gold", [nxt.get(n, 2) for n in names], names)
+    t, tm = _aig(tmp_path, "gate", [nxt.get(n, 2) for n in gate], list(gate))
+    return lec.Lec(g, gm, t, tm)
+
+
+def _stage_g(tmp_path, monkeypatch, L, recs, extra=None):
+    monkeypatch.setattr(lec, "prove", _sim_prove)
+    rs = (lec.load_guidance([extra]) if extra else []) + _load(tmp_path, recs)
+    g = lec.compile_guidance(rs)
+    rec = {"guidance": dict(errors=[])}
+    lec.guidance_renames(L, g, rec)
+    lec.guidance_sides(L, g, rec)
+    lec.correspond(L, tmp_path, 100, [])
+    lec.apply_hints(L, g["hints"], tmp_path, 100, [])
+    lec.guidance_outcomes(L, g, rec)
+    return g, rec
+
+
+def test_synth_records_map_the_folded_registers(tmp_path, monkeypatch):
+    L = _design(tmp_path)
+    recs = [_srec("merge", keep="a", merged=["b"]), _srec("constant", reg="c", value=0)]
+    g, rec = _stage_g(tmp_path, monkeypatch, L, recs)
+    assert not rec["guidance"]["errors"], rec["guidance"]["errors"]
+    assert rec["guidance"]["synth"]["applied"] == 2 and not rec["guidance"]["synth"]["not_applied"]
+    assert rec["guidance"]["hint_outcomes"] == {"held": 2}
+    assert L.hyp[("gold", "ff:u_dut.b")] == ("eq", "gold", "ff:u_dut.a", 0)
+
+
+def test_survivor_is_the_member_the_netlist_kept(tmp_path, monkeypatch):
+    """the record named a as the survivor; the netlist kept b instead: the class is sided on the netlist"""
+    L = _design(tmp_path, gate=("b", "e"))
+    g, rec = _stage_g(tmp_path, monkeypatch, L, [_srec("merge", keep="a", merged=["b"])])
+    assert not rec["guidance"]["errors"] and rec["guidance"]["synth"]["applied"] == 1
+    assert L.hyp[("gold", "ff:u_dut.a")] == ("eq", "gold", "ff:u_dut.b", 0)
+
+
+def test_predictions_the_netlist_does_not_bear_out_are_not_applied(tmp_path, monkeypatch):
+    """the gate kept both a and b, and c as a flop; 'nosuch' is on neither side: nothing applied, no error"""
+    L = _design(tmp_path, gate=("a", "b", "c", "e"))
+    recs = [_srec("merge", keep="a", merged=["b", "nosuch"]), _srec("constant", reg="c", value=0),
+            _srec("constant", reg="nosuch2", value=1), _srec("rename", **{"from": "reg:x", "to": "reg:e"})]
+    g, rec = _stage_g(tmp_path, monkeypatch, L, recs)
+    s = rec["guidance"]["synth"]
+    assert not rec["guidance"]["errors"] and s["applied"] == 0
+    assert s["not_applied"] == {"merge: register on neither side": 1, "merge: the netlist kept the flop": 1,
+                                "constant: the netlist kept the flop": 1, "constant: register on neither side": 1,
+                                "rename: netlist does not bear it out": 1}
+
+
+def test_mutant_synth_merge_of_unequal_registers_is_caught(tmp_path, monkeypatch):
+    """MUTANT: b' = !d recorded as folded into a (the netlist dropped b): applied, refuted, GUIDANCE error"""
+    L = _design(tmp_path, b_next=3)
+    g, rec = _stage_g(tmp_path, monkeypatch, L, [_srec("merge", keep="a", merged=["b"])])
+    assert rec["guidance"]["hint_outcomes"].get("refuted") == 1 and rec["guidance"]["errors"]
+    # MUTANT: a wrong constant on a register the netlist dropped
+    L = _design(tmp_path)
+    g, rec = _stage_g(tmp_path, monkeypatch, L, [_srec("constant", reg="c", value=1)])
+    assert rec["guidance"]["hint_outcomes"].get("refuted") == 1 and rec["guidance"]["errors"]
+
+
+def test_a_producer_record_outranks_a_synth_prediction(tmp_path, monkeypatch):
+    kit = tmp_path / "kit.jsonl"
+    kit.write_text(json.dumps(dict(schema=lec.GUIDANCE_SCHEMA, kind="constant", step="unit", reg="c", value=0)) + "\n"
+                   + json.dumps(dict(schema=lec.GUIDANCE_SCHEMA, kind="merge", step="unit", keep="a",
+                                     merged=["b"])) + "\n")
+    L = _design(tmp_path)
+    recs = [_srec("merge", keep="a", merged=["b"]), _srec("constant", reg="c", value=0)]
+    g, rec = _stage_g(tmp_path, monkeypatch, L, recs, extra=kit)
+    assert not rec["guidance"]["errors"] and rec["guidance"]["hint_outcomes"] == {"held": 2}
+    assert rec["guidance"]["synth"]["applied"] == 0 and rec["guidance"]["synth"]["yielded"] == 2
+    assert g["synth_yield"] == 1                   # the constant yielded at compile, the merge at sides
+    # synth first, the producer second: the producer's record replaces the prediction (no 'bound twice' error)
+    rs = _load(tmp_path, recs, "s.jsonl") + lec.load_guidance([kit])
+    g2 = lec.compile_guidance(rs)
+    assert g2["synth_yield"] == 1 and not g2["synth"]
+
+
+def test_netlist_adjacent_file_is_read_and_can_be_switched_off(tmp_path, monkeypatch):
+    kit = tmp_path / "kit"
+    nd = kit / "run" / "results" / "asap7" / "t" / "base"
+    nd.mkdir(parents=True)
+    (nd / "1_2_yosys.v").write_text("module t; endmodule\n")
+    (nd / lec.SYNTH_GUIDANCE_FILE).write_text(json.dumps(_srec("constant", reg="c", value=0)) + "\n")
+    monkeypatch.delenv("OT_LEC_SYNTH_GUIDANCE", raising=False)
+    monkeypatch.delenv("OT_LEC_GUIDANCE", raising=False)
+    monkeypatch.delenv("OT_LEC_GUIDANCE_FILES", raising=False)
+    assert lec.guidance_paths(kit, None, str(nd / "1_2_yosys.v")) == [nd / lec.SYNTH_GUIDANCE_FILE]
+    assert lec.guidance_paths(kit, None, None) == []
+    monkeypatch.setenv("OT_LEC_SYNTH_GUIDANCE", "0")
+    assert lec.guidance_paths(kit, None, str(nd / "1_2_yosys.v")) == []
+    monkeypatch.setenv("OT_LEC_SYNTH_GUIDANCE", "1")
+    monkeypatch.setenv("OT_LEC_GUIDANCE", "0")
+    assert lec.guidance_paths(kit, None, str(nd / "1_2_yosys.v")) == []
+
+
+def test_hook_is_installed_with_the_kit_and_sourced_only_when_present():
+    gp = (HERE / "gen_phys.py").read_text()
+    assert '"ot_lec_synth_guidance.tcl", "ot_lec_synth_guidance.py"' in gp
+    kr = (CF / "ot_keep_regs.tcl").read_text()
+    assert "ot_lec_synth_guidance.tcl" in kr and "file isfile $ot_lsg_tcl" in kr
+    t = (CF / "ot_lec_synth_guidance.tcl").read_text()
+    assert "design -push-copy" in t and "design -pop" in t and 'OT_LEC_SYNTH_GUIDANCE) ne "0"' in t
+
+
+# ------------------------------------------------------------------------------------------------ docker
+def _have_image():
+    if not shutil.which("docker"):
+        return False
+    return subprocess.run(["docker", "image", "inspect", lec.IMAGE], capture_output=True).returncode == 0
+
+
+needs_image = pytest.mark.skipif(not _have_image(), reason="needs docker + the ORFS image")
+
+RTL = """module lsg_t(input clk, input [3:0] d, input e, output [3:0] o1, output [3:0] o2, output k, output [1:0] v,
+             output p);
+  reg [3:0] a, b; reg c; reg [1:0] vv; reg q;
+  always @(posedge clk) begin a <= d; b <= d; c <= 1'b0; vv <= {2{e}}; q <= e & d[0]; end
+  assign o1 = a; assign o2 = b ^ {4{c}}; assign k = c; assign v = vv; assign p = q;
+endmodule
+"""
+SEQ_LIB = "/OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SEQ_RVT_TT_nldm_220123.lib"
+
+
+def _docker(work, script, env=()):
+    uid = f"{os.getuid()}:{os.getgid()}"
+    cmd = ["docker", "run", "--rm", "-u", uid, "-v", f"{work}:/work", "-v", f"{CF}:/cf:ro"]
+    for k, v in env:
+        cmd += ["-e", f"{k}={v}"]
+    return subprocess.run(cmd + [lec.IMAGE, "bash", "-lc", script], capture_output=True, text=True, timeout=900)
+
+
+def _synth_kit(tmp_path, env=(), hook="/cf/ot_keep_regs.tcl", copy=()):
+    """a kit synthesised the ORFS way (canonicalize hook, synth -flatten, rename -wire, dfflibmap) in the image"""
+    k = tmp_path / "kit"
+    res = k / "run" / "results" / "asap7" / "lsg_t" / "base"
+    (k / "rtl").mkdir(parents=True)
+    res.mkdir(parents=True)
+    (k / "rtl" / "lsg_t.v").write_text(RTL)
+    for f in copy:
+        shutil.copy(f, k / Path(f).name)
+    (k / "config.mk").write_text("export DESIGN_NAME = lsg_t\nexport PLATFORM = asap7\n"
+                                 "export VERILOG_FILES = /work/rtl/lsg_t.v\nexport VERILOG_INCLUDE_DIRS = /work/rtl\n"
+                                 "export VERILOG_DEFINES = -DSYNTHESIS\n")
+    tcl = (f"yosys read_verilog /work/rtl/lsg_t.v\nyosys hierarchy -check -top lsg_t\n"
+           f"yosys write_rtlil /work/before.il\nsource {hook}\nyosys write_rtlil /work/after.il\n"
+           f"yosys synth -flatten -top lsg_t -run :fine\nyosys synth -top lsg_t -run fine: -noabc\n"
+           f"yosys rename -wire\nyosys opt -purge\nyosys dfflibmap -liberty {SEQ_LIB}\nyosys opt\n"
+           f"yosys setundef -zero\nyosys splitnets\nyosys opt_clean -purge\n"
+           f"yosys write_verilog -noattr -nohex -nodec /work/run/results/asap7/lsg_t/base/1_2_yosys.v\n")
+    (k / "synth.tcl").write_text(tcl)
+    r = _docker(k, "yosys -q -c /work/synth.tcl",
+                [("RESULTS_DIR", "/work/run/results/asap7/lsg_t/base"), ("DESIGN_NAME", "lsg_t")] + list(env))
+    assert r.returncode == 0, r.stdout[-2000:] + r.stderr[-2000:]
+    return k, res, r.stdout + r.stderr
+
+
+@needs_image
+def test_hook_emits_records_and_leaves_the_canonical_design_unchanged(tmp_path):
+    k, res, log = _synth_kit(tmp_path)
+    assert "OT_LEC_SYNTH_GUIDANCE:" in log
+    recs = lec.load_guidance([res / lec.SYNTH_GUIDANCE_FILE])
+    kinds = {r["kind"] for r in recs}
+    assert {"merge", "constant"} <= kinds and all(r["step"] == "synth" for r in recs)
+    merged = {x for r in recs if r["kind"] == "merge" for x in [r["keep"]] + r["merged"]}
+    assert {"reg:a[0]", "reg:b[0]", "reg:vv[0]", "reg:vv[1]"} <= merged
+    assert any(r["kind"] == "constant" and r["reg"] == "reg:c" for r in recs)
+    assert not (res / "ot_lec_synth_regmap.json").exists()
+    # OFF: no records, and the canonical RTLIL synth reads is the same design as with the emitter (only the yosys
+    # autoidx counter line moves: the emitter works on a copy)
+    off = tmp_path / "off"
+    off.mkdir()
+    k0, res0, _ = _synth_kit(off, env=[("OT_LEC_SYNTH_GUIDANCE", "0")])
+    assert not (res0 / lec.SYNTH_GUIDANCE_FILE).exists()
+    strip = lambda p: [x for x in p.read_text().splitlines() if not x.startswith("autoidx ")]
+    assert strip(k / "after.il") and strip(k / "after.il") == strip(k0 / "after.il")
+
+
+@needs_image
+def test_hook_without_the_emitter_installed(tmp_path):
+    # a kit generator that copies only ot_keep_regs.tcl: the hook skips the emitter, synthesis is unaffected
+    k2 = tmp_path / "k2"
+    k2.mkdir()
+    k, res, log = _synth_kit(k2, hook="/work/ot_keep_regs.tcl", copy=[CF / "ot_keep_regs.tcl"])
+    assert not (res / lec.SYNTH_GUIDANCE_FILE).exists()
+
+
+def _lec(kit, env=None):
+    e = dict(os.environ, **(env or {}))
+    r = subprocess.run([sys.executable, str(HERE / "lec.py"), str(kit), "--mem", "4"], capture_output=True,
+                       text=True, timeout=900, env=e)
+    return r.returncode, json.loads((kit / "lec" / "lec.json").read_text())
+
+
+@needs_image
+def test_lec_proves_the_synthesised_kit_through_the_synth_records(tmp_path):
+    k, res, _ = _synth_kit(tmp_path)
+    rc, r = _lec(k)
+    assert rc == 0 and r["verdict"] == "EQUIVALENT", r.get("reason")
+    s = r["guidance"]["synth"]
+    assert s["applied"] >= 6 and r["guidance"]["records"] >= 6 and not r["guidance"]["errors"]
+    assert r["mapping"]["counts"].get("guidance", 0) >= 6      # the folded registers are mapped by the records
+    # MUTANT: a record that claims vv[1] was folded into a[0] (vv[1] = e, a[0] = d): GUIDANCE FAIL, exit 1
+    p = res / lec.SYNTH_GUIDANCE_FILE
+    recs = [json.loads(x) for x in p.read_text().splitlines()]
+    bad = [x for x in recs if not (x["kind"] == "merge" and "reg:vv[1]" in [x["keep"]] + x["merged"])]
+    bad.append(_srec("merge", keep="reg:a[0]", merged=["reg:b[0]", "reg:vv[1]"]))     # survivor: the kept one
+    p.write_text("".join(json.dumps(x) + "\n" for x in bad))
+    rc, r = _lec(k)
+    assert rc == 1 and r["verdict"] == "GUIDANCE FAIL" and r["guidance"]["errors"]

@@ -7094,7 +7094,9 @@ def macro_ff_repair_stage(kd, macros, mlib):
     (kd / "macro_ff_pre_grt.tcl").write_text("\n".join(guard) + "\n")
     return expected
 
-KEEP_REGS_HOOK = ("ot_keep_regs.tcl", "ot_pin_regs.tcl", "pin_reg_split.tcl", "ot_rst_copies.tcl", "ot_rst_copies.py")
+KEEP_REGS_HOOK = ("ot_keep_regs.tcl", "ot_pin_regs.tcl", "pin_reg_split.tcl", "ot_rst_copies.tcl", "ot_rst_copies.py",
+                  # TOOL-LECGUIDE 11-29: synthesis-recorded LEC guidance (ot_keep_regs.tcl sources it when present)
+                  "ot_lec_synth_guidance.tcl", "ot_lec_synth_guidance.py")
 
 
 _INCLUDE = re.compile(r'^[ \t]*`include[ \t]+"([^"]+)"', re.M)
