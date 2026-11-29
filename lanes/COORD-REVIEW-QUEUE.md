@@ -22952,3 +22952,4 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   - epyc7 pid 3288124 288 h lane fable-fix-s81-cong (last post 232 h ago): bash -c O=/srv/opentallas-scratch2/claude/fable-fix-s81-cong/an_place/sta; B=/srv/opentallas-scratch2/claude/f
   - intel1 pid 578664 288 h lane fable-fix-s81-cong (last post 232 h ago): bash -c O=/srv/opentallas-scratch2/claude/fable-fix-s81-cong/an_place/sta; B=/srv/opentallas-scratch2/claude/f
   - epyc7 pid 1409990 286 h lane fable-fix-s81-coltap (last post 232 h ago): bash -c A=/srv/opentallas-scratch2/claude/fable-fix-s81-coltap/an; B=/srv/opentallas-scratch2/claude/fable-fix
+- 2026-11-28 22:17 PST CORRECTION 2026-11-28 22:17 PST (checked with date): my rulings stamped 23:05 (REVIEW-NOW), 23:20 (SHARED-CODE + MERGE-ASAP) and 23:25 (REVIEW empty/shape) were actually posted about 21:55 to 22:15 PST; P-STAMP-DRIFT. The content is unchanged.
