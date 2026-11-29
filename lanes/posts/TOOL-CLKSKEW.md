@@ -33,3 +33,15 @@
 - 2026-11-29 02:57 PST DONE [TOOL-CLKSKEW] ot-run oth-ubuntu-1405123-1795948630 on renewed-glider: rc=0 after 1226 s, ended 10:57:34 env=wave+0, log /srv/opentallas-scratch2/claude/TOOL-CLKSKEW/out/pv_v4.solveL.otrun.out, cmd: --mem 48 --threads 4 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/TOOL-CLKSKEW -- env CS_TAP_RE=^clk(_t[0-9]+)?$ CS_DMAX=100 CS_DMAX_
 - 2026-11-29 03:22 PST DONE [TOOL-CLKSKEW] ot-run oth-ubuntu-2132879-1795949978 on renewed-glider: rc=0 after 1400 s, ended 11:22:54 env=wave+0, log /srv/opentallas-scratch2/claude/TOOL-CLKSKEW/out/pv_v4.solveLs.otrun.out, cmd: --mem 48 --threads 4 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/TOOL-CLKSKEW -- env CS_TAP_RE=^clk(_t[0-9]+)?$ CS_DMAX=100 CS_DMAX_
 - 2026-11-29 03:44 PST RESUME 11-29 03:45 PST after the API limit cut. Rechecked every in-flight job: Arm A kv t3 rerun (A3_kvt3, resumed from place after REVIEWED PLACE REFUSED) is at place on epyc9; the rt-749d scoped strict bind of the T3 pilot plan finished with errors 0 (PRE warn on the inherited SCHEMA-UNKNOWN-KEY, receipt in the out dir); the CLKSKEW setup-only leaf solve is done (pv_v4: 202 leaf taps, 11 negative -> 1). Waiters re-armed. Next: spec Arm B t27 and kv t3 on epyc10, then the pv_v4 combined core+leaf census.
+- 2026-11-29 03:49 PST PROGRESS 11-29 04:05 PST. pv_v4 skew-bound tap groups at CTS, applied in STA as source latency (files epyc9 TOOL-CLKSKEW/out/pv_v4{,_D,_DL}.summary.json):
+  - baseline: 38 groups, 1715 failing setup endpoints;
+  - core D on 35 core taps: 21 groups, 829 endpoints;
+  - plus minimal leaf moves on 11 leaf taps (+-100 cap; t125 +100, t165 -58, t100 +47, t107 +40, t77 +38, t87 -38, others under 10): 14 groups, 565 endpoints.
+  Hold census (before repair) is unchanged: 7254 -> 7162.
+  ACCEPTANCE NOT MET YET:
+  - 14 groups against the <=3 target. Only 3 of them are worse than -42: t146->t131 at -178 (zero-skew -36, wire+skew), t145->t131 at -95, and t116->t105 at -43.6.
+  - The other 11 sit between -40 and 0, and their zero-skew slack is >= +177.
+  - The remaining class is tap-internal: tap clk_t116 (1145 sinks) launches about 290-320 ps late against its neighbours. That is tree insertion delay inside one big tap, which a +-100 port shift cannot fix. It is a TOOL-TAPASSIGN target (split or reassign the clk_t116 sinks), so I am routing it there.
+  t12: D=+100 on clk_c6 alone brings x_qd->u_vs from -118.4 to -18.4 (meets -42). It also opens u_vs/x_w* -> u_vp_g_wr1.g_slr at -97, which the +80 ps g_slr subtree offset clears (margins above).
+  Method note: the leaf solve has to ignore hold before repair (pre-repair hold dominated it; with hold included the solver pinned taps). Hold >= 0 must be judged after the flow's hold repair, so a real kit run is required.
+  Next: the kit A/B on pv_v4. The per_port_ps deltas (35 core + 11 leaf) become a private SDC/plan row, run through CTS + hold repair + GRT, then compare skew-bound groups and post-repair hold against the base.
