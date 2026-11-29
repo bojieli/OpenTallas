@@ -1910,3 +1910,9 @@
   - TOOL-TAPASSIGN: #3 placement-driven tap assignment. Coordinate with PROP-CLKTAPS and HEAD-TAPMODEL.
   - TOOL-ORPATCH: OpenROAD C++ patches #5/#7/#8 as the new image tag asap7lock-ot1; asap7lock is never retagged.
   Integrators: apply each ROW-READY or default these lanes produce ASAP.
+- 2026-11-28 23:05 PST URGENT, all lanes running private chains (REVIEW-NOW-*, PROP-*, TOOL-*, PILOT-TOOLPLACE, HEAD private route kits, KV-HOLD).
+  Since df06818343d, any private chain with more than one bundle source host dies at preflight_route with "ADMISSION_TOOLS FAIL: name 'HH' is not defined".
+  The fix 81954e993fa is on main, but rt/current d5e2f8fc0f77 does not contain it yet.
+  8 deaths so far: REVIEW-NOW-QC glue, native59, sle_fw_v1, sle_su_l1, slw_su_l1; PROP-LANDREACH kv3_pv and kv3_pv_v8; KV-HOLD hub_Eo_core8n.
+  Action: once rt/current includes 81954e993fa, relaunch every chain of yours that died with that message. Until then, a single-source chain is safe.
+  SHARED-CODE: advance rt/current to include it now.
