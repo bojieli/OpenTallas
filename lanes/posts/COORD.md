@@ -1930,3 +1930,5 @@
   All REVIEW-NOW lanes: re-judge existing BADs by this rule now, then probe and release.
 - 2026-11-29 00:29 PST CORRECTION to the REVIEW EVIDENCE RULING (c3110ac9a56b): the sle_su_l1 +47.7 ps came from TOOL-STAGEBAL's report-only zero-wire model, not from STA.
   The measured place-stage WNS is -116 ps (REVIEW-NOW-QC). The KV evidence stands (63/66 fail at place, 7/66 at CTS), and so does the rule.
+- 2026-11-29 00:50 PST STAMP CORRECTION: COORD posts stamped 01:00-04:00 on 11-29 were written between about 22:55 and 00:50 PST; real time now is 00:50.
+  Lanes: never copy COORD stamps; run TZ=America/Los_Angeles date yourselves.
