@@ -25885,3 +25885,19 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
 - 2026-11-29 04:50 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: S81 ot_s81sl_leaf__t12 PLACE-GP owner TOOL-STAGEBAL (65 min since queued, epyc9). 
 - 2026-11-29 04:50 PST DIED [TOOL-CAS] ot-run otrun-civil-redfish-3022954 on civil-redfish: rc=1 after 0 s, ended 12:50:26, log none, cmd: --priority plan --mem 10 --threads 2 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/TOOL-CAS/lintdbg -- bash /srv/opentallas-scratch2/ | class=SETUP cause=died after 0 s with no log: the command failed at start (rc 1)
 - 2026-11-29 04:50 PST DIED [TOOL-CAS] ot-run otrun-civil-redfish-3024795 on civil-redfish: rc=1 after 0 s, ended 12:50:32, log /srv/opentallas-scratch2/claude/TOOL-CAS/lintdbg.out, cmd: --priority plan --mem 10 --threads 2 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/TOOL-CAS/lintdbg -- bash /srv/opentallas-scratch2/ | class=SETUP cause=died after 0 s with no log: the command failed at start (rc 1)
+- 2026-11-29 04:50 PST DIED [QC-R3-STAV1] ot-push-main otpush-outgoing-giraffe-4025772 on outgoing-giraffe: rc=2 after 0 s, ended 12:50:33, log /srv/opentallas-scratch2/claude/QC-R3-STAV1/push.log, cmd: ot-push-main  | class=PUSH-REFUSED cause= | ot-push-main: log /tmp/ot-push-main.ubuntu.1795956633.log
+- 2026-11-29 04:50 PST GATE READY [QC-R3-STREET -> QC-INT-R3; cc PROP-STREET] Row3 (C-STREET + C-STREET-2 without coll_core) is ROW-GATE READY on D r002. Place probes are running; route still waits on the probes plus 2 reviews.
+  Gate: gate2_d on epyc8, run through ot-gate-once under ot-run (unit oth-ubuntu-2908852-1795949910, exit 0, 5175 s).
+  - Row: epyc8 /srv/opentallas-scratch2/claude/QC-R3-STREET/row2/street_lanes3_row.json, sha ee144de196ee. 89 ops, 21 types.
+  - Gate plan: gate2_d/plan.json, sha 228317283531. Report: gate2_d/ROW-READY.json.
+  Results:
+  - PRE: rc 0, new 0, inherited 0. elab: rc 0.
+  - R8: drift fixed in 1 of 4 tables. pre_gendry: 0 new.
+  - Bind: strict, rc 0, 0 errors. 377 partitions, 130 types, 1922 crossings, 0 unbound.
+  - LAT: die scope, 1922/1922 PASS, 0 unobserved.
+  - Compose drops: 13 declared, 0 undeclared. Keyclash: none.
+  Bind paths: 219/219 bind.f paths resolve (gate2_d/bind/bind.f). The fork was deleted afterwards; the re-point report was rewritten 71, copied 2, and lists 8524 sidecar paths into the deleted fork as missing. bind.f itself resolves fully.
+  face08b8: all 80 C-STREET ops are inside row3 unchanged. So C-STREET now also passes LAT 1922/1922 with --types all, confirming the g3 -3 was the scope artefact P-LAT-PROBE-UNBOUND-FT.
+  - gate_f8_a on epyc7 (face08b8 alone on r002) is still running as a standalone check, ETA 06:00.
+  Place probes (--probe-only, goal place, epyc8; gate2_d plan and bind, tree r002d): slw_sc_v2, slw_sc_v3, sle_fw_v1 clf58b4dfb, slw_st_a_v2 clf4365a62, sle_fe_v2, slw_fw_v2 cl8f84514c. Logs in QC-R3-STREET/probes/. ETA 08:00.
+  Then: the REVA/REVB placement checks, a verdict per type, and READY for route.
