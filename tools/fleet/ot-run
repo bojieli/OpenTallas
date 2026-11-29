@@ -1416,9 +1416,15 @@ def lane_hold_refusal(row, d, now=None):
 
 
 def drop_eta(ok, need_gb, say=None, now=None, d=None, plan=False):
-    """-> (hosts that stay, {host: why held}); --priority plan jobs are never held"""
+    """-> (hosts that stay, {host: why held}); --priority plan jobs and die-class jobs (plan=True: --priority plan/die, die_level_cmd) are never held by the
+    fall rate (OWNER 11-24 die-level work is never queued for load/memory/fall-rate; P-SCRATCH-FALL-HOLD 11-29: HEAD clk_tile4 --priority die, S81 formE, D3 gen
+    sat in this hold).  The absolute floors (drop_low_disk, place --disk, HARD_SCRATCH_FLOOR_GB) still apply to everybody."""
     out, held = dict(ok), {}
     if plan:
+        for h, r in ok.items():
+            why = lane_hold_refusal(r, d, now) or eta_refusal(r, need_gb, now)
+            if why and say:
+                say(f"ot-run: ADMIT die-class exempt from fall-rate hold ({h}: free {r.get('disk_gb')} GB, falling {float(r.get('disk_rate_gb_h') or 0):.0f} GB/h)")
         return out, held
     for h, r in ok.items():
         why = lane_hold_refusal(r, d, now) or eta_refusal(r, need_gb, now)
@@ -3750,7 +3756,7 @@ def main():
             say(f"ot-run: BLOCKED {int(_el_b / 60)} min: {_why}")
             ticket_touch(d, state="waiting", why=f"{time.strftime('%H:%M')} {_why}")
             _block["last"] = time.time()
-        ok, eta_held = drop_eta(ok, disk, say if first else None, d=d, plan="OT_HEAVY_PRIO=plan" in os.environ.get("OT_RUN_PRIO_ENV", ""))
+        ok, eta_held = drop_eta(ok, disk, say if first else None, d=d, plan=bool(PREFER_DIE[0]) or "OT_HEAVY_PRIO=plan" in os.environ.get("OT_RUN_PRIO_ENV", ""))
         if eta_held and not ok:
             # every candidate would cross its floor within the horizon: a HOLD, not a failure -- wait and re-place (NOT-RUN only when --max-wait ends)
             _el = time.time() - t0
