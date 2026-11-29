@@ -1,0 +1,228 @@
+#!/usr/bin/env python3
+"""tests for stage_balance.py (TOOL-STAGEBAL): grouping, exact max-min translation, blockage snap, chains, stage count"""
+import json
+import math
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import stage_balance as sb  # noqa: E402
+
+
+def leg(s0, ex, ey, eref=None, d="in"):
+    return {"dir": d, "s0": s0, "ex": ex, "ey": ey, "eref": eref}
+
+
+class Stem(unittest.TestCase):
+    def test_bits_and_cell_stripped(self):
+        self.assertEqual(sb.stem(r"u_bound.u_ft_ft0_o_1/q\[1000\]$_DFF_P_"), "u_bound.u_ft_ft0_o_1/q")
+        self.assertEqual(sb.stem("u.r[0][12]$_DFF_P_"), "u.r")
+
+    def test_source_hash_stripped(self):
+        a = sb.stem(r"u_bound.g_u_cst_hi_gd_s_0_u_src_32f014bfad5256c45e48_q\[0\]$_DFF_P_")
+        b = sb.stem(r"u_bound.g_u_cst_hi_gd_s_0_u_src_30e44988fe62090d5e67_q$_DFF_PN0_")
+        self.assertEqual(a, b)
+
+
+class Groups(unittest.TestCase):
+    def test_spatial_split(self):
+        ins = {"a/q[0]": {"kind": "st1", "x": 10, "y": 10}, "a/q[1]": {"kind": "st1", "x": 10, "y": 30},
+               "a/q[2]": {"kind": "st1", "x": 900, "y": 10}}
+        g = sb.make_groups(ins, 50.0)
+        self.assertEqual(sorted(len(v) for v in g.values()), [1, 2])
+
+    def test_kind_split(self):
+        ins = {"a/q[0]": {"kind": "st1", "x": 10, "y": 10}, "a/q[1]": {"kind": "st2", "x": 10, "y": 12}}
+        self.assertEqual(len(sb.make_groups(ins)), 2)
+
+    def test_chain_of_cells_links(self):
+        ins = {"a/q[%d]" % i: {"kind": "st1", "x": 10, "y": 40.0 * i} for i in range(10)}
+        self.assertEqual(len(sb.make_groups(ins, 50.0)), 1)
+
+
+class Translation(unittest.TestCase):
+    def test_two_pin_midpoint(self):
+        # flop at x=100 between a source at 0 and a sink at 1000, equal fixed parts: balance at 500
+        ins = {"f": {"kind": "relay", "x": 100.0, "y": 0.0}}
+        legs = {"f": [leg(700.0, 0.0, 0.0, d="in"), leg(700.0, 1000.0, 0.0, d="out")]}
+        rep, moves, _ = sb.solve(None, [], ins, legs, k=1.0, target=1e9)
+        self.assertAlmostEqual(moves["f"][0], 500.0, delta=0.5)
+        self.assertAlmostEqual(rep[0]["after_ps"], 200.0, delta=0.5)
+        self.assertAlmostEqual(rep[0]["before_ps"], -200.0, delta=0.5)
+
+    def test_unequal_fixed_parts_shift(self):
+        # in leg has 100 ps less fixed slack: optimum moves 50 um toward the source (k = 1)
+        ins = {"f": {"kind": "relay", "x": 500.0, "y": 0.0}}
+        legs = {"f": [leg(600.0, 0.0, 0.0), leg(700.0, 1000.0, 0.0, d="out")]}
+        _, moves, _ = sb.solve(None, [], ins, legs, k=1.0, target=1e9)
+        self.assertAlmostEqual(moves["f"][0], 450.0, delta=0.5)
+
+    def test_k_scales_offset(self):
+        ins = {"f": {"kind": "relay", "x": 500.0, "y": 0.0}}
+        legs = {"f": [leg(600.0, 0.0, 0.0), leg(700.0, 1000.0, 0.0, d="out")]}
+        _, moves, _ = sb.solve(None, [], ins, legs, k=0.5, target=1e9)
+        self.assertAlmostEqual(moves["f"][0], 400.0, delta=0.5)
+
+    def test_target_saturates_no_move(self):
+        ins = {"f": {"kind": "relay", "x": 400.0, "y": 0.0}}
+        legs = {"f": [leg(700.0, 0.0, 0.0), leg(700.0, 1000.0, 0.0, d="out")]}
+        _, moves, _ = sb.solve(None, [], ins, legs, k=1.0, target=50.0)
+        self.assertEqual(moves, {})
+
+    def test_target_moves_only_enough(self):
+        ins = {"f": {"kind": "relay", "x": 100.0, "y": 0.0}}
+        legs = {"f": [leg(700.0, 0.0, 0.0), leg(700.0, 1000.0, 0.0, d="out")]}
+        rep, moves, _ = sb.solve(None, [], ins, legs, k=1.0, target=0.0)
+        # needs out slack >= 0: x >= 300; closest to 100 is 300
+        self.assertAlmostEqual(moves["f"][0], 300.0, delta=0.5)
+        self.assertGreaterEqual(rep[0]["after_ps"], -0.5)
+
+    def test_2d_manhattan(self):
+        ins = {"f": {"kind": "relay", "x": 0.0, "y": 0.0}}
+        legs = {"f": [leg(500.0, 0.0, 0.0), leg(500.0, 600.0, 400.0, d="out")]}
+        rep, moves, _ = sb.solve(None, [], ins, legs, k=1.0, target=1e9)
+        x, y = moves["f"]
+        self.assertAlmostEqual(abs(x) + abs(y), 500.0, delta=1.0)
+        self.assertAlmostEqual(rep[0]["after_ps"], 0.0, delta=1.0)
+
+    def test_rigid_group_keeps_shape(self):
+        ins = {"s/q[%d]" % i: {"kind": "st1", "x": 100.0, "y": 10.0 * i} for i in range(5)}
+        legs = {n: [leg(700.0, 0.0, r["y"]), leg(700.0, 1000.0, r["y"], d="out")] for n, r in ins.items()}
+        _, moves, _ = sb.solve(None, [], ins, legs, k=1.0, target=1e9)
+        for n, r in ins.items():
+            self.assertAlmostEqual(moves[n][0], 500.0, delta=0.5)
+            self.assertAlmostEqual(moves[n][1], r["y"], delta=0.01)
+
+    def test_exact_vs_brute_force(self):
+        import random
+        rnd = random.Random(7)
+        for _ in range(30):
+            terms = [(rnd.uniform(-200, 800), rnd.uniform(-1000, 1000), rnd.uniform(-1000, 1000)) for _ in range(rnd.randint(1, 8))]
+            t, dx, dy = sb.best_translation(terms, 0.8, 1e9)
+            got = sb.worst(terms, 0.8, dx + dy, dx - dy)
+            self.assertAlmostEqual(got, t, delta=0.1)
+            bf = max(sb.worst(terms, 0.8, gx + gy, gx - gy) for gx in range(-1000, 1001, 25) for gy in range(-1000, 1001, 25))
+            self.assertGreaterEqual(t + 0.1, bf)
+
+
+class Blockage(unittest.TestCase):
+    def test_snap_out(self):
+        self.assertEqual(sb.snap_out(50, 10, [(0, 0, 100, 100)], None), (50, -0.01))
+
+    def test_move_avoids_macro(self):
+        ins = {"f": {"kind": "relay", "x": 100.0, "y": 0.0}}
+        legs = {"f": [leg(700.0, 0.0, 0.0), leg(700.0, 1000.0, 0.0, d="out")]}
+        blk = [(400.0, -50.0, 600.0, 50.0)]
+        _, moves, _ = sb.solve((-100, -100, 1100, 100), blk, ins, legs, k=1.0, target=1e9)
+        x, y = moves["f"]
+        self.assertFalse(400 < x < 600 and -50 < y < 50)
+
+
+class Chain(unittest.TestCase):
+    def test_two_stage_chain_equalises(self):
+        # port at 0 -> s1 -> s2 -> port at 900, both seated near the source: balance at 300 / 600
+        ins = {"a/q": {"kind": "st1", "x": 50.0, "y": 0.0}, "b/q": {"kind": "st2", "x": 100.0, "y": 0.0}}
+        legs = {"a/q": [leg(500.0, 0.0, 0.0), leg(500.0, 100.0, 0.0, "b/q", "out")],
+                "b/q": [leg(500.0, 50.0, 0.0, "a/q"), leg(500.0, 900.0, 0.0, d="out")]}
+        rep, moves, rounds = sb.solve(None, [], ins, legs, k=1.0, target=1e9, iters=40)
+        self.assertAlmostEqual(moves["a/q"][0], 300.0, delta=15)
+        self.assertAlmostEqual(moves["b/q"][0], 600.0, delta=15)
+
+
+class Reset(unittest.TestCase):
+    def test_reset_group_frozen(self):
+        ins = {"f": {"kind": "relay", "x": 100.0, "y": 0.0}}
+        legs = {"f": [leg(700.0, 0.0, 0.0), leg(700.0, 1000.0, 0.0, d="out")]}
+        rep, moves, _ = sb.solve(None, [], ins, legs, k=1.0, target=1e9, rst={"f"})
+        self.assertEqual(moves, {})
+        self.assertTrue(rep[0]["reset_relay"])
+        _, moves, _ = sb.solve(None, [], ins, legs, k=1.0, target=1e9, rst={"f"}, with_reset=True)
+        self.assertIn("f", moves)
+
+    def test_parse_r(self):
+        self.assertEqual(sb.parse(["R\tf\n"])[4], {"f"})
+
+
+class Stages(unittest.TestCase):
+    def test_need(self):
+        ins = {"f": {"kind": "relay", "x": 0.0, "y": 0.0}}
+        pos = {"f": (0.0, 0.0)}
+        legs = {"f": [leg(658.0, 2000.0, 0.0)]}  # 658 + 42 = 700 budget, 2000 ps of wire -> ceil(2.86) - 1 = 2
+        self.assertEqual(sb.stages_needed(["f"], pos, legs, {"f"}, 1.0), 2)
+        legs = {"f": [leg(-100.0, 10.0, 0.0)]}
+        self.assertEqual(sb.stages_needed(["f"], pos, legs, {"f"}, 1.0), "logic")
+        legs = {"f": [leg(600.0, 100.0, 0.0)]}
+        self.assertEqual(sb.stages_needed(["f"], pos, legs, {"f"}, 1.0), 0)
+
+
+class Calib(unittest.TestCase):
+    def test_fit(self):
+        ins = {"f%d" % i: {"kind": "relay", "x": 0.0, "y": 0.0} for i in range(5)}
+        legs = {n: [leg(700.0, 200.0 + 100 * i, 0.0)] for i, n in enumerate(sorted(ins))}
+        cal = {n: (700.0 - 1.4 * (200.0 + 100 * i), None) for i, n in enumerate(sorted(ins))}
+        c = sb.calibrate(ins, legs, cal)
+        self.assertEqual(c["n"], 5)
+        self.assertAlmostEqual(c["p50"], 1.4, delta=0.001)
+
+    def test_short_legs_ignored(self):
+        ins = {"f": {"kind": "relay", "x": 0.0, "y": 0.0}}
+        self.assertIsNone(sb.calibrate(ins, {"f": [leg(700.0, 50.0, 0.0)]}, {"f": (600.0, None)}))
+
+
+class Cli(unittest.TestCase):
+    def test_round_trip(self):
+        d = tempfile.mkdtemp()
+        ex = os.path.join(d, "x.tsv")
+        with open(ex, "w") as fh:
+            fh.write("CORE\t0\t0\t1000\t100\nBLK\t2000\t2000\t2100\t2100\n")
+            fh.write("I\tu.r\\[0\\]$_DFF_P_\trelay\t100\t0\n")
+            fh.write("L\tu.r\\[0\\]$_DFF_P_\tin\t700\t0\t0\t-\nL\tu.r\\[0\\]$_DFF_P_\tout\t700\t1000\t0\t-\n")
+        mv, rp = os.path.join(d, "m.tsv"), os.path.join(d, "r.json")
+        out = subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "stage_balance.py"),
+                              ex, "--moves", mv, "--report", rp, "--k", "1"], capture_output=True, text=True, check=True).stdout
+        self.assertIn("STAGEBAL", out)
+        self.assertIn("groups_fail_after=0", out)
+        with open(mv) as fh:
+            m = fh.read().split("\t")
+        self.assertEqual(m[0], "u.r\\[0\\]$_DFF_P_")
+        self.assertAlmostEqual(float(m[1]), 330.0, delta=0.5)  # default target 30 ps: moves only enough
+        with open(rp) as fh:
+            self.assertEqual(json.load(fh)["groups"][0]["need_stages"], 0)
+
+
+MUTANTS = [
+    ("r = (a - t) / k", "r = (a + t) / k"),
+    ("plo = max(plo, P - r); phi = min(phi, P + r)", "plo = max(plo, P - r); phi = min(phi, P - r)"),
+    ("return lo, 0.5 * (p + q), 0.5 * (p - q)", "return lo, 0.5 * (p - q), 0.5 * (p + q)"),
+    ("w = min(w, a - k * max(abs(p - P), abs(q - Q)))", "w = min(w, a - k * min(abs(p - P), abs(q - Q)))"),
+    ("if lg[\"eref\"] is not None and lg[\"eref\"] in pos:", "if False:"),
+    ("            if x0 < x < x1 and y0 < y < y1:", "            if False:"),
+    ("ks.append((g[\"s0\"] - calib[n][0]) / L)", "ks.append((calib[n][0] - g[\"s0\"]) / L)"),
+    ("frozen = set() if with_reset else", "frozen = set() if True else"),
+    ("need = max(need, int(math.ceil(k * L / (a + margin) - 1e-9)) - 1)", "need = max(need, int(math.ceil(k * L / (a + margin) - 1e-9)))"),
+    ("            if cur >= target:\n                continue", "            if cur >= target - 1e9:\n                continue"),
+]
+
+
+class Mutation(unittest.TestCase):
+    """every mutant of the solver core must be killed by the tests above"""
+    def test_mutants_killed(self):
+        here = os.path.dirname(os.path.abspath(__file__))
+        src = open(os.path.join(here, "stage_balance.py")).read()
+        tst = open(os.path.abspath(__file__)).read().split("\nMUTANTS = [")[0] + "\nif __name__ == '__main__':\n    unittest.main()\n"
+        for old, new in MUTANTS:
+            self.assertEqual(src.count(old), 1, old)
+            d = tempfile.mkdtemp()
+            with open(os.path.join(d, "stage_balance.py"), "w") as fh:
+                fh.write(src.replace(old, new))
+            with open(os.path.join(d, "t.py"), "w") as fh:
+                fh.write(tst)
+            r = subprocess.run([sys.executable, "-I", os.path.join(d, "t.py")], capture_output=True, text=True)
+            self.assertNotEqual(r.returncode, 0, "mutant survived: %s -> %s" % (old, new))
+
+
+if __name__ == "__main__":
+    unittest.main()
