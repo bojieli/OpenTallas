@@ -378,3 +378,4 @@
   - 8 private WAIT-VISUAL kits: released when REVIEW-NOW-HEAD records their GEOM lines.
   ETA: W13s apply 09:01, probe and rebind 09:05, rt/current move 09:05, W13t gate 09:10-10:05, publish_gate about 10:30, guarded apply about 10:35.
 - 2026-11-29 01:09 PST DONE [HEAD-INT-R3] ot-run oth-ubuntu-572505-1795943064 on loved-redfish: rc=0 after 327 s, ended 09:09:49 env=wave+0, log /srv/opentallas-scratch2/claude/HEAD-INT-R3/HEAD-LEG405-R3/m/serdes_w10.otrun.log, cmd: --mem 44 --threads 4 --disk 2 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/HEAD-INT-R3/HEAD-LEG405-R3/m -- bash -c bash /srv/opentall
+- 2026-11-29 01:13 PST DONE [HEAD-INT-R3] ot-run oth-ubuntu-805547-1795943396 on loved-redfish: rc=0 after 233 s, ended 09:13:47, log /srv/opentallas-scratch2/claude/HEAD-INT-R3/HEAD-LEG405-R3/m/tile_w12f.otrun.log, cmd: --mem 44 --threads 4 --disk 2 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/HEAD-INT-R3/HEAD-LEG405-R3/m -- bash -c bash /srv/opentall
