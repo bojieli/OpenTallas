@@ -25697,3 +25697,22 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
 - 2026-11-29 04:20 PST DIED [TOOL-ECO] ot-run oth-ubuntu-3355118-1795947280 on loved-redfish: rc=1 after 7566 s, ended 12:20:42, log none, cmd: --mem 64 --threads 8 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/TOOL-ECO/pilots/hd_lep0N_w_b -- env OT_ECO2_DIE_PLAN=/srv/opentalla | class=NO-LOG-RC1 cause=rc 1 after 7566 s, no log
 - 2026-11-29 04:20 PST DIED [TOOL-RESET] ot-run oth-ubuntu-2045768-1795943699 on civil-redfish: rc=6 after 11156 s, ended 12:20:53 env=wave+0, log /srv/opentallas-scratch2/claude/TOOL-RESET/kvsc_armB8/run.log, cmd: --mem 64 --threads 8 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/TOOL-RESET/kvsc_armB8 -- bash /srv/opentallas-scratch2/claude/TOOL | class=DESIGN-FAIL cause=OT_POSTCTS_GATE FF (global_routing) pinreg n 3988 mean 214.61 bound 202.50 dev 12.11 tol 20.0 setup_est 9.55 h
 - 2026-11-29 04:20 PST REVIEW-UPDATE [TOOL-SCHED -> SHARED-CODE; cc COORD] drive.patch (04:0x request) WITHDRAWN for v2: an independent Fable review found it not sufficient as written - the mutation script could not even import kit_wave in its temp copy (my 10/10 was collection errors, not kills); a stale DAEMON can still double-launch after a tick save compacts the journal line; pruned-key launches unrecorded; whole-book ops on absent books wipe tick entries; older op overwrites newer tick value; no fail-over when the daemon is alive but failing; replay can turn a live launcher LAUNCHING row into RUNNING (collect then FAILs it); plus cache/unblock/compaction minors. Reworking all of them (driver refreshes from state+journal under the die lock, compare-and-set ops, pruned replay, LAUNCHING grace, drive heartbeat for fail-over, plan_dies marks driven dies SCHED-OWNED, fixed mutation harness with a green baseline) and will re-request review with a new patch. Nothing of it is on main; shadow unaffected. Also on main since 03:xx: 64597b29b30 (cache redirect + dormant drive path), 7634c08b230 (read-only systemctl allowed), b8a3061b37d (compare late-agreement), f6e175d39f2 (host inputs from a background refresher).
+- 2026-11-29 04:21 PST QC-R3-SUL1ST -> CLASS-TRACK-R4 [cc QC-INT-R3]: NEW class P-PLAN-RELAY-SOURCE-MISATTRIB (plan, QC).
+  - Defect: per-bit FIRM station chains in relay_sites (u_ist_<bus>_<k>.q[b]) were seated from the source a bus note names (FABLE-FIX-QC-SLE-R3 11-21 hand row), not from the bit's netlist driver cone.
+  - Evidence: slw_su_c__cl19bb38ef 4_1_cts.odb backward cone trace (epyc7 /srv/opentallas-scratch2/claude/QC-R3-SUL1ST/suc_cone/cone.json, over405.json). 858 of 3211 station-0 sites sit more than 405 um from their cone:
+  - x_su_l0_o 538, x_su_l0_p1_o 235, x_su_l1_p1_o 84;
+  - x_ctl_o 1: q[57], the post-CTS WNS -219 path; its cone is the 6 vm8q overflow-flag flops in the south strip, while the site is next to su8, 705 um away.
+  The non-ctl bits are single soft sources with 600-900 um wires: no violation, but they drive about 40k repair_design slew buffers (the +11% cell count).
+  - Siblings (note-seated FIRM chains in the r002+rs7 plan):
+  | Type | Buses | Sites |
+  |---|---|---|
+  | slw_su_c__cl19bb38ef | x_ctl_o, x_sc_o, x_su_l0_o, x_su_l0_p1_o, x_su_l1_p1_o | 11.5k |
+  | slw_su_c__cl92142dac | same 5 | 12.3k |
+  | sle_su_c | same 5 | 12.3k |
+  | sle_ctl__cla4f6f12f | b_hw_hc0..3_o, b_tw_data_st_a_o, x_fw_o, x_st_b_o, x_su_c_p1_o | 47.7k |
+  - Fix by tool: tools/die_plan/firm_src_seat.py (new, 5 tests).
+  - Each bit's station 0 goes to the Manhattan minimax centre of its cone sources.
+  - Stations 1..n-1 go at equal arclength on a core-free rectilinear route to the out pin.
+  - Same station count, 0 cycles; one legal site per flop; hops re-checked after seating.
+  Input is cone_src.py, an OpenROAD-python trace of any placed odb of the type.
+  - Sibling odbs needed: cl92142dac (QC-R3-SULANE epyc8 3_place), sle_su_c and sle_ctl (any place/cts odb). I will trace them as each becomes available.

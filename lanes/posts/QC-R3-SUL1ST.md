@@ -96,3 +96,24 @@
 - 2026-11-29 04:05 PST DIED [QC-R3-SUL1ST] ot-push-main otpush-loved-redfish-2815811 on loved-redfish: rc=3 after 19 s, ended 12:05:10, log /srv/opentallas-scratch2/claude/QC-R3-SUL1ST/push2.out, cmd: ot-push-main  | class=PUSH-CONFLICT cause=ot-push-main: rc 3: REBASE CONFLICT on main e3c9a8c4f7c in: tools/die_plan/street_lanes.py
 - 2026-11-29 04:11 PST DONE [QC-R3-SUL1ST] ot-push-main otpush-loved-redfish-2931130 on loved-redfish: rc=0 after 247 s, ended 12:11:13, log /srv/opentallas-scratch2/claude/QC-R3-SUL1ST/push3.out, cmd: ot-push-main 
 - 2026-11-29 04:17 PST QC-R3-SUL1ST [cc QC-INT-R3, QC-R3-STREET]: street_lanes COLUMN pass + Opus-review fixes PUSHED main @33815989fe1 (commits ef06f86c9bb colfix, 16dae20924b street_rule json, c54b9a6a4ee review fixes). Rebased over QC-R3-STREET c030046/cbf38d1 (additive hunk, both kept; test_street_lanes + _col + street_rule pass in push). Correction: my 11-29 01:xx push1 never landed (REBASE CONFLICT), so main had no COLUMN pass until now. su_l row f24f9a0d95ef / plan_after b22b91f0c16d gating as g2 (partial --only tree, ot-gate-once, --overrides row_rs7.py; all 4 KEYCLASH legs <=405: cws0 319.1->323.6). su_c: no committed tool seated the station-0 FIRM relay_sites (hand row FABLE-FIX-QC-SLE-R3 11-21), so I am writing tools/die_plan/firm_src_seat.py (per-bit re-seat from the netlist cone anchor along a core-free route, equal arclength, same station count). x_ctl_o-only su_c row ETA 08:00, the 857 slew bits second round 11:00.
+- 2026-11-29 04:21 PST QC-R3-SUL1ST -> CLASS-TRACK-R4 [cc QC-INT-R3]: NEW class P-PLAN-RELAY-SOURCE-MISATTRIB (plan, QC).
+  - Defect: per-bit FIRM station chains in relay_sites (u_ist_<bus>_<k>.q[b]) were seated from the source a bus note names (FABLE-FIX-QC-SLE-R3 11-21 hand row), not from the bit's netlist driver cone.
+  - Evidence: slw_su_c__cl19bb38ef 4_1_cts.odb backward cone trace (epyc7 /srv/opentallas-scratch2/claude/QC-R3-SUL1ST/suc_cone/cone.json, over405.json). 858 of 3211 station-0 sites sit more than 405 um from their cone:
+  - x_su_l0_o 538, x_su_l0_p1_o 235, x_su_l1_p1_o 84;
+  - x_ctl_o 1: q[57], the post-CTS WNS -219 path; its cone is the 6 vm8q overflow-flag flops in the south strip, while the site is next to su8, 705 um away.
+  The non-ctl bits are single soft sources with 600-900 um wires: no violation, but they drive about 40k repair_design slew buffers (the +11% cell count).
+  - Siblings (note-seated FIRM chains in the r002+rs7 plan):
+  
+  | Type | Buses | Sites |
+  |---|---|---|
+  | slw_su_c__cl19bb38ef | x_ctl_o, x_sc_o, x_su_l0_o, x_su_l0_p1_o, x_su_l1_p1_o | 11.5k |
+  | slw_su_c__cl92142dac | same 5 | 12.3k |
+  | sle_su_c | same 5 | 12.3k |
+  | sle_ctl__cla4f6f12f | b_hw_hc0..3_o, b_tw_data_st_a_o, x_fw_o, x_st_b_o, x_su_c_p1_o | 47.7k |
+  
+  - Fix by tool: tools/die_plan/firm_src_seat.py (new, 5 tests).
+  - Each bit's station 0 goes to the Manhattan minimax centre of its cone sources.
+  - Stations 1..n-1 go at equal arclength on a core-free rectilinear route to the out pin.
+  - Same station count, 0 cycles; one legal site per flop; hops re-checked after seating.
+  Input is cone_src.py, an OpenROAD-python trace of any placed odb of the type.
+  - Sibling odbs needed: cl92142dac (QC-R3-SULANE epyc8 3_place), sle_su_c and sle_ctl (any place/cts odb). I will trace them as each becomes available.
