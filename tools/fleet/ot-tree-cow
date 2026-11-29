@@ -20,6 +20,8 @@ LIMITS A LANE MUST KNOW
     anything else -> exit 3 "use ot-tree-fork".  A private fork is writable by definition and is not a legal SRC.
   * OUT must not exist or be an empty dir, and must not lie inside SRC (or contain it).  One OUT per attempt; it is never reused.
   * SRC may not contain a symlink that resolves outside SRC into an event / scratch tree or a plan dir outside SRC (ot-tree-fork plan() refusal): exit 3.
+  * Sealed directories are mode r-x and the overlay keeps the modes: CMD must `chmod u+w` a directory in the view before creating or removing an entry in it
+    (the chmod copies only that directory's metadata up).  Piloted on epyc7 11-29: a 325,905-file sealed tree, CMD wrote one file: upper 6 bytes, SRC unchanged.
   * Needs bwrap with unprivileged overlay (--overlay-src; tested on every fleet host).  Without it exit 4.  CMD gets a private /tmp (tmpfs) and the
     host filesystem read-only.
 Exit: CMD's rc; 2 usage / bad OUT; 3 SRC refused; 4 no bwrap.  Stdlib only."""
