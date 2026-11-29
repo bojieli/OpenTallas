@@ -42,7 +42,7 @@ REPO = Path(os.environ.get("MQ_REPO", "/srv/opentallas-scratch2/claude/mq1/repo"
 MQ = Path(os.environ.get("MQ_HOME", HOME / "merge-queue"))
 PY = os.environ.get("MQ_PYTHON", str(MQ / "venv/bin/python"))
 REMOTE = os.environ.get("MQ_REMOTE", "origin")
-HOSTS = os.environ.get("OT_RT_HOSTS", "intel1 epyc2 epyc7 epyc8 epyc9 epyc10").split()
+HOSTS = os.environ.get("OT_RT_HOSTS", "intel1 epyc2 epyc7 epyc8 epyc9 epyc10 epyc13").split()
 # Initial rollout, follow and catchup share the runtime payload. This also
 # makes a staged partial reusable when another managed service retries it.
 HOST_PATHS = os.environ.get("OT_RT_HOST_PATHS", "tools physical/common_flow rtl/lib rtl/common").split()

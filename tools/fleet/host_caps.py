@@ -18,7 +18,7 @@ import argparse, datetime as dt, re, socket, subprocess, sys
 
 CAP_KEYS = {"THREAD_CAP_FACTOR": "0", "LOAD_CAP_FACTOR": "0", "LOAD_GATE_FACTOR": "0"}
 TERMINATED_HOSTS = ("epyc11", "epyc12")   # removed by the provider (hub ruling ce7430c98577): never probe, sync, clean or schedule to them
-HOSTS = ["intel2", "intel1", "epyc2", "epyc7", "epyc8", "epyc9", "epyc10"]
+HOSTS = ["intel2", "intel1", "epyc2", "epyc7", "epyc8", "epyc9", "epyc10", "epyc13"]
 TAG = re.compile(r"^#@cap\s+(\w+)\s*(.*)$")
 
 

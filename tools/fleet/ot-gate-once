@@ -37,7 +37,7 @@ from pathlib import Path
 
 EX_TEMPFAIL = 75
 DEFAULT_DIR = "/var/tmp/ot-gate-once"
-DEFAULT_HOSTS = "intel1 epyc7 epyc8 epyc9 epyc10"
+DEFAULT_HOSTS = "intel1 epyc7 epyc8 epyc9 epyc10 epyc13"
 BUDGET_S = 15.0
 KEY_FLAGS = ("die", "plan", "tree", "src", "base")
 

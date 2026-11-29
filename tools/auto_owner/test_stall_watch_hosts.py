@@ -19,8 +19,8 @@ def load(monkeypatch, hub="intel2", live=None):
 def test_default_hosts_are_the_nine_live_hosts(monkeypatch):
     sw = load(monkeypatch)
     names = [("intel2" if h == "localhost" else h) for h in sw.DEFAULT_HOSTS]
-    assert sorted(names) == sorted(["intel1", "intel2", "epyc2", "epyc7", "epyc8", "epyc9", "epyc10"])
-    assert len(sw.DEFAULT_HOSTS) == 7 and sw.DEFAULT_HOSTS[0] == "localhost" and "intel2" not in sw.DEFAULT_HOSTS
+    assert sorted(names) == sorted(["intel1", "intel2", "epyc2", "epyc7", "epyc8", "epyc9", "epyc10", "epyc13"])
+    assert len(sw.DEFAULT_HOSTS) == 8 and sw.DEFAULT_HOSTS[0] == "localhost" and "intel2" not in sw.DEFAULT_HOSTS
 
 
 def test_never_a_terminated_host(monkeypatch):

@@ -18,7 +18,7 @@ IMAGES = ("floorplan.png", "density.png")
 HUB_TZ = ZoneInfo("America/Los_Angeles")
 MAX_ROUTE_WAIT_S = 30 * 60
 REVIEW_KEEP_S = 12 * 3600
-ADMISSION_HOSTS = "intel1,epyc7,epyc8,epyc10"
+ADMISSION_HOSTS = "intel1,epyc7,epyc8,epyc10,epyc13"
 REVIEW_FILES = (
     "autopilot/render_review.sh", "autopilot/render_review.py",
     "ref_tile/layout_dump.tcl", "ref_tile/layout_png.py", "ref_tile/layout_review.tcl",

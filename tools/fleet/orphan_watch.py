@@ -17,7 +17,7 @@ import subprocess
 import sys
 import time
 
-HOSTS = ["intel2", "intel1", "epyc2", "epyc7", "epyc8", "epyc9", "epyc10"]
+HOSTS = ["intel2", "intel1", "epyc2", "epyc7", "epyc8", "epyc9", "epyc10", "epyc13"]
 POSTS = os.path.expanduser(os.environ.get("OT_ORPHAN_POSTS", "~/coord/lanes/posts"))
 STATE = os.path.expanduser(os.environ.get("OT_ORPHAN_STATE", "~/.local/state/orphan-watch.json"))
 POST_SH = os.path.expanduser(os.environ.get("OT_ORPHAN_POST_SH", "~/coord/bin/post.sh"))
