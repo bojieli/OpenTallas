@@ -294,6 +294,7 @@ namespace eval ::ot_rst_tree {
    if {$up ne {}} { set m [list [expr {([lindex $m 0]+[lindex $up 0])/2}] [expr {([lindex $m 1]+[lindex $up 1])/2}]] }
    if {$i == $home} {
     set drv $S
+    set m [inbox $k $m]
     if {$movable} {seat $S {*}$m}
     # no cluster on S's own tap: S serves the nearest cluster and joins its tap (same clock, other tap tree)
     # (a clock pin clock_taps pinned stays on its net)
@@ -326,6 +327,7 @@ namespace eval ::ot_rst_tree {
     set pnet [odb::dbNet_create $blk [uniq $blk "${cn}_q"]]
     dict set newnets [$pnet getName] 1
     [$drv findITerm $omt] connect $pnet
+    set m [inbox $k $m]
     seat $drv {*}$m
     incr ncopy
    }
@@ -425,6 +427,31 @@ namespace eval ::ot_rst_tree {
   }
   return ""
  }
+ # every tap's sink box, taken BEFORE any edit: a driver put on a tap is seated inside its box, so the tap's CTS tree never
+ # gains a far sink (kv_leaf t4 B4: a launch copy seated half-way to its launcher, outside its tap, gave that tap 392 ps
+ # latency and -304 ps hold on flops sharing the branch)
+ proc tapboxes {taps} {
+  variable tapbox {}
+  dict for {tn _} $taps {
+   set net [[ord::get_db_block] findNet $tn]
+   if {$net eq "NULL"} continue
+   set x0 {}; set y0 {}; set x1 {}; set y1 {}
+   foreach it [$net getITerms] {
+    if {[$it isOutputSignal]} continue
+    lassign [ctr [$it getInst]] x y
+    if {$x0 eq {} || $x < $x0} {set x0 $x}; if {$x1 eq {} || $x > $x1} {set x1 $x}
+    if {$y0 eq {} || $y < $y0} {set y0 $y}; if {$y1 eq {} || $y > $y1} {set y1 $y}
+   }
+   if {$x0 ne {}} {dict set tapbox $tn [list $x0 $y0 $x1 $y1]}
+  }
+ }
+ proc inbox {k p} {
+  variable tapbox
+  if {![dict exists $tapbox $k]} {return $p}
+  lassign [dict get $tapbox $k] x0 y0 x1 y1
+  lassign $p x y
+  return [list [expr {min(max($x,$x0),$x1)}] [expr {min(max($y,$y0),$y1)}]]
+ }
  # seat geometry: rows (std-cell area) and macro boxes, read once per run
  # rows are segmented around macros (many segments share one y): rowsy = y -> {x0 x1 ...}, rowys = sorted unique y
  proc geom {blk} {
@@ -500,6 +527,7 @@ namespace eval ::ot_rst_tree {
   if {[info exists ::ct_taps]} { foreach tp $::ct_taps { dict set taps [[lindex $tp 1] getName] 1 } }
   set sw [site_w $blk]
   geom $blk
+  tapboxes $taps
   set taken {}
   foreach inst [$blk getInsts] { lassign [$inst getLocation] x y; dict set taken "$x,$y" 1 }
   set js {}; set tot {sources 0 copies 0 invs 0 removed 0 skipped 0 launch 0 depth_need 0 order_fallback 0 rounds 0}

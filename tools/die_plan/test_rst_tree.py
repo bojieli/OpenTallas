@@ -222,6 +222,12 @@ for {set k 0} {$k < 20} {incr k} {
   set fn [mknet v.reg${k}_qn]; con $f QN $fn
   lappend ::RORIG [pin $f RESETN]
 }
+# original sink box per tap (centres), for check (11)
+foreach tn {clk_t1 clk_t2 clk_t3} {
+  set n $::NBYN($tn); set xs {}; set ys {}
+  foreach t $::MEM($n) {set i $::ITI($t); lassign $::LOC($i) x y; lappend xs [expr {$x+100}]; lappend ys [expr {$y+135}]}
+  set ::TAPBOX($tn) [list [tcl::mathfunc::min {*}$xs] [tcl::mathfunc::min {*}$ys] [tcl::mathfunc::max {*}$xs] [tcl::mathfunc::max {*}$ys]]
+}
 # ---- helpers for the checks ----
 proc drv_of {net} {foreach t $::MEM($net) {if {[$t isOutputSignal]} {return $t}}; return {}}
 # walk back from an input iterm through INV/BUF to a DFF -> {dffname parity hops}
@@ -337,6 +343,17 @@ foreach i $::INSTS {
 set ys {}
 foreach i $::INSTS {if {![string match *_rt* [$i getName]]} {dict set ys [lindex $::LOC($i) 1] 1}}
 foreach i $::INSTS {set n [$i getName]; if {[string match "lpad.q0_rtap_*" $n] && ![dict exists $ys [lindex $::LOC($i) 1]]} {lappend bad "seat $n y [lindex $::LOC($i) 1] not a leaf row"}}
+# (11) every new driver on a tap sits inside that tap's original sink box (CTS never gets a far sink)
+foreach i $::INSTS {
+  set n [$i getName]
+  if {![string match *_rt* $n] || ![string match DFF* [[$i getMaster] getName]]} continue
+  set c [clkname $i]
+  if {![info exists ::TAPBOX($c)]} continue
+  lassign $::TAPBOX($c) x0 y0 x1 y1
+  lassign $::LOC($i) x y
+  set cx [expr {$x+100}]; set cy [expr {$y+135}]
+  if {$cx < $x0-60000 || $cx > $x1+60000 || $cy < $y0-30000 || $cy > $y1+30000} {lappend bad "outside tap $c: $n at $cx,$cy box $::TAPBOX($c)"}
+}
 puts "BAD [llength $bad]"
 foreach b [lrange $bad 0 20] {puts "  $b"}
 '''
@@ -692,6 +709,7 @@ MUTANTS = {
     "wire_default": ("set wl [env OT_RST_TREE_REPAIR_WIRE_UM 0]", "set wl [env OT_RST_TREE_REPAIR_WIRE_UM 300]"),
     "margins_default": ('if {[env OT_RST_TREE_REPAIR_MARGINS 0] eq "1"} {', "if {1} {"),
     "no_scope": ("    if {[catch {$n setDoNotTouch 1}]} continue", "    continue"),
+    "no_tapbox": ("    set m [inbox $k $m]\n    seat $drv {*}$m", "    seat $drv {*}$m"),
     "no_xtap_trigger": ("   if {!$xt && ($x1-$x0)+($y1-$y0) < $minspan && $far <= $rad} continue", "   if {($x1-$x0)+($y1-$y0) < $minspan && $far <= $rad} continue"),
     "no_restore": ("   foreach n $held { $n setDoNotTouch 0 }", ""),
     "no_pin": ("    lappend leaves [list $it $par]\n   }\n  }\n  return $stuck\n }", "    lappend leaves {}\n   }\n  }\n  return $stuck\n }"),
