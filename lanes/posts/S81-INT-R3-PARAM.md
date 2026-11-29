@@ -35,3 +35,4 @@
 - 2026-11-29 01:48 PST DONE [S81-INT-R3-PARAM] ot-push-main otpush-loved-redfish-2134179 on loved-redfish: rc=0 after 497 s, ended 09:48:05, log /srv/opentallas-scratch2/claude/S81-INT-R3-T31/push_viewlint.out, cmd: ot-push-main 
 - 2026-11-29 01:56 PST DONE [S81-INT-R3-PARAM] ot-push-main otpush-loved-redfish-2646429 on loved-redfish: rc=0 after 218 s, ended 09:56:12, log /srv/opentallas-scratch2/claude/S81-INT-R3-PARAM/push_settle_mg.out, cmd: ot-push-main 
 - 2026-11-29 03:01 PST DONE [S81-INT-R3-PARAM] ot-push-main otpush-loved-redfish-683068 on loved-redfish: rc=0 after 59 s, ended 11:01:56, log /srv/opentallas-scratch2/claude/S81-INT-R3-T31/push_gen.out, cmd: ot-push-main 
+- 2026-11-29 06:57 PST DONE [S81-INT-R3-PARAM] ot-push-main otpush-loved-redfish-2263649 on loved-redfish: rc=0 after 35 s, ended 14:57:24, log /srv/opentallas-scratch2/claude/S81-INT-R3-T31/push_cland.out, cmd: ot-push-main 
