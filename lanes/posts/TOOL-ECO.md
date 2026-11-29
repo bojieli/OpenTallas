@@ -15,3 +15,4 @@
 - 2026-11-29 02:20 PST DONE [TOOL-ECO] ot-push-main otpush-renewed-glider-790560 on renewed-glider: rc=0 after 0 s, ended 10:20:10, log none, cmd: ot-push-main --help
 - 2026-11-29 02:21 PST DIED [TOOL-ECO] ot-push-main otpush-renewed-glider-834380 on renewed-glider: rc=3 after 8 s, ended 10:21:18, log none, cmd: ot-push-main --test-timeout 5400 | class=NO-PATTERN cause=rc 3 after 8 s, no log
 - 2026-11-29 02:23 PST DONE [TOOL-ECO] ot-push-main otpush-renewed-glider-865405 on renewed-glider: rc=0 after 70 s, ended 10:23:09, log none, cmd: ot-push-main --test-timeout 5400
+- 2026-11-29 02:44 PST DIED [TOOL-ECO] ot-run oth-ubuntu-1559459-1795948119 on outgoing-giraffe: rc=1 after 1575 s, ended 10:44:46, log none, cmd: --mem 48 --threads 8 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/TOOL-ECO/pilots/kv3_sys_SD -- env OT_ECO2_DIE_PLAN=/srv/opentallas- | class=NO-LOG-RC1 cause=rc 1 after 1575 s, no log
