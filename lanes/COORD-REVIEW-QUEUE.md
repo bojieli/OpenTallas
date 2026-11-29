@@ -25747,3 +25747,4 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   - SUL1ST: su_l1; its su_c trace is not affected.
   - CBREACH: checking whether its cbx_q10 dump came from REBASE's own kit or the epyc9 run.
   A TAINTED notice naming the 6 kit dirs is going on the hub from SEATLINT.
+- 2026-11-29 04:26 PST DIED [kv-int-r3] ot-run oth-ubuntu-3926496-1795954604 on tolerant-swine: rc=3 after 563 s, ended 04:26:04, log /srv/opentallas-scratch2/claude/kv-int-r3/landreach/pvx5_ace5b.otrun.log, cmd: --hosts intel2 --priority die --mem 160 --threads 16 --disk 30 --dir /srv/opentallas-scratch2/claude/kv-int-r3/landreach --stage /srv/openta | class=RUNTIME-INPUT-MISSING cause=FileNotFoundError: [Errno 2] No such file or directory: '/srv/opentallas-scratch2/claude/kv-int-r3/landreach/o
