@@ -15,6 +15,10 @@
   ot-tools-sync follow             (1-2 min timer, OWNER 11-18) fetch origin/main; when it moved and RT/current is an ancestor of it, run `sync`
                                    (fast-forward only: a main that does not contain RT/current is logged and skipped); no-op otherwise.
   ot-tools-sync status             current version per host.
+  ot-tools-sync materialize SHA [SHA ...] [--hosts h1,h2]
+                                   NON-FLIPPING: build RT/<sha12> (same export, manifest and smoke as `sync`) and copy it to the named hosts
+                                   (same host_sync, do_flip=False).  Never touches RT/current.  A <sha12>.materialized marker keeps the
+                                   snapshot out of prune for OT_RT_MATERIALIZE_KEEP_H hours (default 48).  One line per sha and host.
 Called by ot-merge-queue after every push to main (MQ_SYNC_HOOK).  Log: ~/merge-queue/log (prefix SYNC).
 """
 import argparse
@@ -191,6 +195,18 @@ def named_in(name, text):
         if tok.startswith(name) or name.startswith(tok):
             return True
     return False
+
+
+MATERIALIZE_KEEP_H = float(os.environ.get("OT_RT_MATERIALIZE_KEEP_H", "48"))   # `materialize` leaves RT/<name>.materialized: prune keeps that snapshot this long
+
+
+def materialized_fresh(root, name, now_ts=None, hours=None):
+    """True while RT/<name>.materialized (written by `ot-tools-sync materialize`) is younger than OT_RT_MATERIALIZE_KEEP_H"""
+    hours = MATERIALIZE_KEEP_H if hours is None else hours
+    try:
+        return (time.time() if now_ts is None else now_ts) - (Path(root) / f"{name}.materialized").stat().st_mtime < hours * 3600
+    except OSError:
+        return False
 
 
 MIN_KEEP = 3          # the newest three snapshots stay whatever OT_RT_KEEP says (a rollback of the runtime must always be possible)
@@ -371,7 +387,7 @@ def _prune_snapshots_locked(root, keep, protect, text, rm):
     snaps = sorted((d for d in root.iterdir() if re.fullmatch(r"[0-9a-f]{12}", d.name) and d.is_dir() and (not d.is_symlink() or _data_target(d))),
                    key=lambda d: d.stat().st_mtime, reverse=True)
     cur = current(root)
-    stay = {d.name for d in snaps[:keep]} | {cur, *protect}
+    stay = {d.name for d in snaps[:keep]} | {cur, *protect} | {d.name for d in snaps if materialized_fresh(root, d.name)}
     from_hub = text is not None
     text = names_in_use_text() if text is None else text
     pins_live_log(from_hub)
@@ -396,6 +412,7 @@ def _prune_snapshots_locked(root, keep, protect, text, rm):
                 (Path(root) / f"{tgt.name if tgt else d.name}.manifest.json").unlink(missing_ok=True)
                 if tgt:                                                     # RT-HOST-DATA-MAN-1124: its manifest lives on the data disk too
                     (tgt.parent / f"{tgt.name}.manifest.json").unlink(missing_ok=True)
+            (Path(root) / f"{d.name}.materialized").unlink(missing_ok=True)
             gone.append(d.name)
         except Exception as e:
             log(f"prune {d.name} failed: {e}")
@@ -1199,6 +1216,56 @@ def sync(sha, hosts=True, tests=True, latest=False):
         return deliver_rollout(full, prev, hosts, supersedable=True)
 
 
+def materialize_only(shas, hosts=(), runner=None):
+    """NON-FLIPPING: for each sha build RT/<sha12> (materialize + smoke, as `sync` does) and copy it to `hosts` (host_sync with do_flip=False).
+    Never calls flip / follow / prepare_rollout and never changes RT/current.  Each snapshot gets RT/<sha12>.materialized (also on the hosts) so prune
+    keeps it MATERIALIZE_KEEP_H hours.  -> (lines, failed): one line per sha and host: built / present / copied / FAILED <reason>"""
+    lines, failed = [], False
+    for s in shas:
+        try:
+            full = git("rev-parse", f"{s}^{{commit}}").strip()
+        except Exception as e:
+            lines.append(f"{s} FAILED not a commit: {str(e).strip()[:120]}")
+            failed = True
+            continue
+        name = sha12(full)
+        try:
+            d, ok = RT / name, RT / f"{name}.manifest.json"
+            if d.is_dir() and ok.is_file():
+                bad = [(RT / f"{name}.smoke-failed").read_text().strip()[:200]] if (RT / f"{name}.smoke-failed").is_file() else []
+                lines.append(f"{name} hub " + (f"FAILED earlier smoke failure: {bad[0]}" if bad else "present"))
+            else:
+                d = materialize(full)
+                bad = smoke(d)
+                if bad:
+                    (RT / f"{name}.smoke-failed").write_text("\n".join(bad) + "\n")
+                    lines.append(f"{name} hub FAILED smoke: {bad[:3]}")
+                else:
+                    lines.append(f"{name} hub built")
+            if bad:
+                failed = True
+                continue
+            (RT / f"{name}.materialized").write_text(now().isoformat(timespec="seconds") + "\n")
+        except Exception as e:
+            lines.append(f"{name} hub FAILED {type(e).__name__}: {str(e)[:200]}")
+            failed = True
+            continue
+        prev = current()
+        for h in hosts:
+            try:
+                had = run(SSH + [h, f"test -f {RT}/{name}.manifest.json"], input="").returncode == 0
+                good, note = host_sync(h, name, prev if prev and prev != name else "", do_flip=False) if not had else (True, "")
+                if good:
+                    r = run(SSH + [h, f"date -Is > {RT}/{name}.materialized"], input="")
+                    good, note = r.returncode == 0, (r.stderr or r.stdout).strip()[:160]
+                lines.append(f"{name} {h} " + (("present" if had else "copied") if good else f"FAILED {note}"))
+                failed |= not good
+            except Exception as e:
+                lines.append(f"{name} {h} FAILED {type(e).__name__}: {str(e)[:160]}")
+                failed = True
+    return lines, failed
+
+
 def sync_locked(full, hosts=True, tests=True, coalesce=False):
     prev = prepare_rollout(full, hosts, tests, coalesce=coalesce)
     if isinstance(prev, str):
@@ -1800,7 +1867,9 @@ def auto_revert(cur_full, full, hosts=True):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["sync", "drift", "status", "prune", "follow", "catchup", "dedupe"])
+    ap.add_argument("cmd", choices=["sync", "drift", "status", "prune", "follow", "catchup", "dedupe", "materialize"])
+    ap.add_argument("shas", nargs="*", help="materialize: commits to build as RT/<sha12> without flipping current")
+    ap.add_argument("--hosts", default="", help="materialize: comma-separated hosts to copy to")
     ap.add_argument("--sha", default="")
     ap.add_argument("--coalesce-latest", action="store_true",
                     help="merge hook: request current main containing --sha, skipping a completed rollout")
@@ -1813,6 +1882,14 @@ def main():
             from functools import partial
             return sync_guarded(a.sha, not a.no_hosts, not a.no_tests, operation=partial(sync, latest=True))
         return sync_guarded(a.sha, not a.no_hosts, not a.no_tests)
+    if a.cmd == "materialize":
+        if not a.shas:
+            ap.error("materialize needs at least one SHA")
+        lines, failed = materialize_only(a.shas, [h for h in a.hosts.split(",") if h])
+        for l in lines:
+            log("MATERIALIZE " + l)
+            print(l)
+        return 1 if failed else 0
     if a.cmd == "catchup":
         for h, ok, note in catchup():
             print(f"{h}: {'ok' if ok else note[:160]}")
