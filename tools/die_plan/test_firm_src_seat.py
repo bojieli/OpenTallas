@@ -87,3 +87,25 @@ def test_stations_option_adds_a_station_to_every_bit():
     assert [r["result"] for r in rows] == ["RESEATED"] * 3
     for b in range(3):
         assert all(f"u_ist_x_o_{k}.q[{b}]" in rs for k in range(4))
+
+
+def test_sites_stay_inside_core_area_less_face_band():
+    # a cone at the E edge (soft source next to the E pin window) must not pull station 0 into the face band
+    sites = {f"u_ist_x_o_{k}.q[0]": [316.0, 640.0 + 150 * k] for k in range(5)}
+    t = _type(sites)
+    cone = [dict(bus="x_o", bit=0, srcs=[["s", 1225.0, 450.0]])]
+    pins = {0: (1226.88, 1300.0)}
+    rs, rows = F.reseat(t, pins, cone, {"x_o"}, 405.0)
+    assert rows[0]["result"] == "RESEATED"
+    W, H = t["outline_um"]
+    for k in range(5):
+        x, y = rs[f"u_ist_x_o_{k}.q[0]"]
+        assert F.FACE_KEEP - 1e-6 <= x <= W - F.FACE_KEEP + 1e-6 and F.FACE_KEEP - 1e-6 <= y <= H - F.FACE_KEEP + 1e-6
+
+
+def test_truncated_cone_is_skipped():
+    sites = {f"u_ist_x_o_{k}.q[0]": [316.0, 640.0 + 150 * k] for k in range(5)}
+    t = _type(sites)
+    cone = [dict(bus="x_o", bit=0, truncated=True, srcs=[["s", 306.0, 160.0]])]
+    rs, rows = F.reseat(t, {0: (210.0, 1399.68)}, cone, {"x_o"}, 405.0)
+    assert rows == [] and rs == sites

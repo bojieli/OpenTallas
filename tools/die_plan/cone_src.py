@@ -3,11 +3,13 @@
 # through combinational cells.  QC-R3-SUL1ST P-PLAN-RELAY-SOURCE-MISATTRIB 11-29.
 import sys, json, re
 import odb
+from openroad import Design, Tech
 odbf, out = sys.argv[1], sys.argv[2]
 db = odb.dbDatabase.create()
 odb.read_db(db, odbf)
 blk = db.getChip().getBlock()
 dbu = blk.getDbUnitsPerMicron()
+NODE_CAP = 200000
 rx = re.compile(r"u_ist_(.+?)_0\\?/q\\?\[(\d+)\\?\]")
 
 def is_seq(inst):
@@ -20,7 +22,7 @@ def ctr(inst):
 
 def sources(inst, d_iterm):
     pts, seen, stack, n = [], set(), [d_iterm], 0
-    while stack and n < 20000:
+    while stack and n < NODE_CAP:
         it = stack.pop(); n += 1
         net = it.getNet()
         if net is None:
@@ -41,9 +43,11 @@ def sources(inst, d_iterm):
                 for i2 in di.getITerms():
                     if i2.isInputSignal():
                         stack.append(i2)
-    return pts
+    return pts, bool(stack)          # truncated: the node cap stopped the walk with work left (consumers fail closed)
 
 res = []
+sample = [i.getName() for i in blk.getInsts() if "u_ist_x_ctl_o_0" in i.getName()][:3]
+print("SAMPLE", sample)
 for inst in blk.getInsts():
     m = rx.search(inst.getName())
     if not m or "DFF" not in inst.getMaster().getName():
@@ -51,7 +55,7 @@ for inst in blk.getInsts():
     d = next((t for t in inst.getITerms() if t.getMTerm().getName() == "D"), None)
     if d is None:
         continue
-    pts = sources(inst, d)
+    pts, trunc = sources(inst, d)
     fx, fy = ctr(inst)
     if pts:
         cx = sum(p[1] for p in pts) / len(pts); cy = sum(p[2] for p in pts) / len(pts)
@@ -61,6 +65,6 @@ for inst in blk.getInsts():
     res.append(dict(inst=inst.getName(), bus=m.group(1), bit=int(m.group(2)), flop=[round(fx, 2), round(fy, 2)],
                     nsrc=len(pts), centroid=None if cx is None else [round(cx, 2), round(cy, 2)],
                     far=None if far is None else [far[0], round(far[1], 2), round(far[2], 2)],
-                    srcs=[[p[0], round(p[1], 1), round(p[2], 1)] for p in pts[:12]]))
+                    truncated=trunc, srcs=[[p[0], round(p[1], 1), round(p[2], 1)] for p in pts]))
 json.dump(res, open(out, "w"), indent=0)
 print("CONE-SRC", len(res), "station-0 flops ->", out)

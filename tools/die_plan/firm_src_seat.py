@@ -37,6 +37,7 @@ from tools.die_trial.legal_sites import RowAllocator  # noqa: E402
 
 HALO = 4.32
 GRID = 5.4
+FACE_KEEP = 27.0      # site bounds: core area (4.32) + the face-register pin-retention band (27 um) on every edge
 KEY = re.compile(r"^u_ist_(?P<bus>.+)_(?P<k>\d+)\.q\[(?P<b>\d+)\]$")
 
 
@@ -118,6 +119,29 @@ def bus_pins(P, tn, bus):
     return SL.pins_by_bus(P, tn).get(bus, {})
 
 
+def make_alloc(t, rs):
+    """sites inside the core area less the face-register band (FACE_KEEP from every outline edge; review su_c A B1: the
+    outline-bounded allocator put 1,132 FIRM sites on the E/W face pin windows), off every core + HALO, one flop per site,
+    never on another planned relay / station site"""
+    W, H = t["outline_um"]
+    alloc = RowAllocator((FACE_KEEP, FACE_KEEP, W - FACE_KEEP, H - FACE_KEEP), blocked=core_boxes(t, HALO), origin=(HALO, HALO))
+    for v in rs.values():
+        if isinstance(v, (list, tuple)) and len(v) == 2 and all(isinstance(z, (int, float)) for z in v):
+            alloc.reserve_rectangle((v[0] - 0.54, v[1] - 0.135, v[0] + 0.54, v[1] + 0.135))
+    return alloc
+
+
+def seat_one(alloc, p):
+    q = alloc.project(p, 0.5)
+    return tuple(alloc.allocate(q, 1, max_radius_um=60.0)[0][0])
+
+
+def medoid(pts):
+    a = np.asarray(pts, float)
+    c = a.mean(axis=0)
+    return a[int(np.argmin(np.abs(a - c).sum(axis=1)))]
+
+
 def reseat(t, pins, cone, buses, reach, src_reach=None, stations=None):
     """-> (new relay_sites, ledger rows); t is not modified.  stations: {bus: N} re-seats EVERY bit of bus with N stations
     (N > the planned count adds stations: new keys u_ist_<bus>_<k>.q[b]; the caller updates regs_um and latency)"""
@@ -128,17 +152,11 @@ def reseat(t, pins, cone, buses, reach, src_reach=None, stations=None):
         m = KEY.match(k)
         if m and m["bus"] in buses:
             chains[(m["bus"], int(m["b"]))][int(m["k"])] = k
-    src = {(r["bus"], int(r["bit"])): [(s[1], s[2]) for s in r.get("srcs") or []] for r in cone}
+    # a truncated cone (cone_src node cap) is never trusted: those bits are skipped (fail closed)
+    src = {(r["bus"], int(r["bit"])): [(s[1], s[2]) for s in r.get("srcs") or []] for r in cone if not r.get("truncated")}
     hard = core_boxes(t, HALO)
-    # sites: off every core + HALO, one flop per site, never on another planned relay / station site
-    alloc = RowAllocator((0, 0, W, H), blocked=hard, origin=(HALO, HALO))
-    for v in rs.values():
-        if isinstance(v, (list, tuple)) and len(v) == 2 and all(isinstance(z, (int, float)) for z in v):
-            alloc.reserve_rectangle((v[0] - 0.54, v[1] - 0.135, v[0] + 0.54, v[1] + 0.135))
-
-    def seat(p):
-        q = alloc.project(p, 0.5)
-        return tuple(alloc.allocate(q, 1, max_radius_um=60.0)[0][0])
+    alloc = make_alloc(t, rs)
+    seat = lambda p: seat_one(alloc, p)
     rows = []
     for (bus, b), ks in sorted(chains.items()):
         srcs = src.get((bus, b))
@@ -154,7 +172,7 @@ def reseat(t, pins, cone, buses, reach, src_reach=None, stations=None):
             ks = {k: f"u_ist_{bus}_{k}.q[{b}]" for k in range(want)}
             n = want
         S = minimax_centre(srcs)
-        S = alloc.project(S, 0.5)
+        S = seat(S)
         pin = tuple(pins[b][:2])
         poly = route(W, H, hard, S, pin)
         row = dict(bus=bus, bit=b, stations=n, old_site0=site0, old_far_src_um=round(far0, 1), src_centre=[round(float(S[0]), 2), round(float(S[1]), 2)], src_radius_um=round(float(max(man(S, s) for s in srcs)), 1))
@@ -166,13 +184,14 @@ def reseat(t, pins, cone, buses, reach, src_reach=None, stations=None):
         new = [S]
         for k in range(1, n):
             new.append(alloc.project(point_at(poly, L * k / n), 0.5))
+        new = [new[0]] + new[1:]
         hops = [max(man(new[0], s) for s in srcs)] + [man(p, q) for p, q in zip(new, new[1:])] + [man(new[-1], pin)]
         row.update(route_um=round(float(L), 1), new_site0=[round(float(new[0][0]), 3), round(float(new[0][1]), 3)], worst_hop_um=round(float(max(hops)), 1))
         sr = reach if src_reach is None else src_reach
         if hops[0] > sr or max(hops[1:]) > reach:
             rows.append(dict(row, result="KEPT", why=f"re-seat cone hop {hops[0]:.1f} (limit {sr}) / station hop {max(hops[1:]):.1f} (limit {reach})"))
             continue
-        new = [seat(p) for p in new]
+        new = [new[0]] + [seat(p) for p in new[1:]]
         hops = [max(man(new[0], s) for s in srcs)] + [man(p, q) for p, q in zip(new, new[1:])] + [man(new[-1], pin)]
         row["worst_hop_um"] = round(float(max(hops)), 1)
         if hops[0] > sr or max(hops[1:]) > reach:
@@ -180,6 +199,9 @@ def reseat(t, pins, cone, buses, reach, src_reach=None, stations=None):
             continue
         for k in range(n):
             rs[ks[k]] = [round(float(new[k][0]), 3), round(float(new[k][1]), 3)]
+        if hops[0] > reach:
+            row["waiver"] = (f"CBC-405 cone-hop waiver: {hops[0]:.1f} um from the farthest of {len(srcs)} soft sources "
+                             f"(cone radius {row['src_radius_um']} um > {reach}: no single station-0 site is within reach of all)")
         rows.append(dict(row, result="RESEATED"))
     return rs, rows
 
@@ -220,17 +242,25 @@ def main(argv=None):
         bad = [r for r in rows if r["bus"] == bus and r["result"] != "RESEATED"]
         if bad:
             raise SystemExit(f"--stations {bus}={n}: {len(bad)} bit(s) not re-seated ({bad[0]}); nothing written")
+    # every bus with a re-seated chain: regs_um[k] = the medoid SITE of station k (never a centroid inside a core), the
+    # station's eq relay re-seated legally next to it, the bus note says what changed (review su_c A A2-A4, B A5)
+    eqa = make_alloc(t, rs)
+    for bus in sorted({r["bus"] for r in rows if r["result"] == "RESEATED"}):
+        n = max(int(KEY.match(kk)["k"]) for kk in rs if KEY.match(kk) and KEY.match(kk)["bus"] == bus) + 1
+        meds = [medoid([v for kk, v in rs.items() if kk.startswith(f"u_ist_{bus}_{k}.q[")]) for k in range(n)]
         for k in range(n):
-            pts = [v for kk, v in rs.items() if kk.startswith(f"u_ist_{bus}_{k}.q[")]
-            c = [round(float(np.mean([p[0] for p in pts])), 3), round(float(np.mean([p[1] for p in pts])), 3)]
-            rs.setdefault(f"u_ist_{bus}_{k}.eq", c)          # the station's enable / eq relay at its centroid (new stations)
+            key = f"u_ist_{bus}_{k}.eq"
+            if key in rs or bus in stn:
+                rs[key] = [round(float(z), 3) for z in seat_one(eqa, meds[k])]
         for i, e in enumerate(ist):
             if e.get("conn") == f"bus:{bus}":
                 old = list(e.get("regs_um") or [])
-                e["regs_um"] = [[round(float(np.mean([v[0] for kk, v in rs.items() if kk.startswith(f"u_ist_{bus}_{k}.q[")])), 3),
-                                 round(float(np.mean([v[1] for kk, v in rs.items() if kk.startswith(f"u_ist_{bus}_{k}.q[")])), 3)] for k in range(n)]
-                e["note"] = (e.get("note") or "") + (f" | P-PLAN-RELAY-SOURCE-MISATTRIB firm_src_seat 11-29: {len(old)} -> {n} stations "
-                                                     f"(+{n - len(old)} cycles, count-aligned with the sibling types), per-bit sites from the netlist cone")
+                e["regs_um"] = [[round(float(m[0]), 3), round(float(m[1]), 3)] for m in meds]
+                nr = sum(1 for r in rows if r["bus"] == bus and r["result"] == "RESEATED")
+                e["note"] = (e.get("note") or "") + (f" | P-PLAN-RELAY-SOURCE-MISATTRIB firm_src_seat 11-29: {nr} bit chains re-seated from "
+                                                     f"the netlist driver cone, {len(old)} -> {n} stations ({n - len(old):+d} cycles"
+                                                     + (", count-aligned with the sibling types" if n != len(old) else "")
+                                                     + "), regs_um = per-station medoid sites")
                 ops.append(dict(op="replace", path=f"/partition_types/{a.type}/internal_stations/{i}", old=t["internal_stations"][i], value=e))
     if rs != (t.get("relay_sites") or {}):
         ops.append(dict(op="replace", path=f"/partition_types/{a.type}/relay_sites", old=t.get("relay_sites"), value=rs))
@@ -252,6 +282,9 @@ def main(argv=None):
         Path(a.out_plan).write_text(json.dumps(raw) + "\n")
     if a.ledger:
         Path(a.ledger).write_text(json.dumps(rows, indent=1) + "\n")
+    for r in rows:
+        if r.get("waiver"):
+            print(f"WAIVER {a.type} {r['bus']}[{r['bit']}]: {r['waiver']}")
     c = collections.Counter((r["bus"], r["result"]) for r in rows)
     for k, v in sorted(c.items()):
         print(f"{a.type} {k[0]}: {k[1]} {v}")
