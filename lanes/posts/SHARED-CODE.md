@@ -191,3 +191,4 @@
   - Replay on the generated kits slw_st_a_v2__clf4365a62 (QC-R3-SEATLINT 04:12, REVIEW-NOW-QC 02:26): 64 UNKNOWN -> OK, no seat finding. The route-kit seat_miss block on st_a is gone.
   - PROP-SEATKEY / QC-INT-R3: R-BTAB-SELM-DROP is no longer needed and drops live seats; please withdraw it.
   Next: 1.15 (rt bind check on generator output) with TOOL-RELEASE, then the HEAD/KV flip check after 09:05.
+- 2026-11-29 05:35 PST DONE [shared-code] ot-push-main otpush-key-cardinal-2810054 on key-cardinal: rc=0 after 34 s, ended 05:35:52, log none, cmd: ot-push-main 
