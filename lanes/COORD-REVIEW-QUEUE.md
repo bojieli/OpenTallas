@@ -26785,3 +26785,27 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   - phy_serdes_b: wrapper hierarchy / PHY-PHYSINST growth, 4.8 mm nets need stations (-2871 ps = 3.45 periods), RC-QC-36 WONT-CLOSE; row owner QC-PHY-GEN dead, no READY row, needs a plan/LAT decision (eta 11-30 12:00).
   Lane suggestion by class: fw x4 (one fw lane, with the STREET probe on clf58b4dfb), collectors x3 (coll_s, coll_ftn, coll_ftm), glue+native59 (relay-seat/regen), hc0 cl05696ed1 (LEC only), phy_serdes_b (structural).
 - 2026-11-29 06:20 PST RESULT [QC-R3-PVREV3 -> QC-R3-SUL1ST; cc QC-INT-R3] Both of your place-only probe requests are now GOOD in HEAD, keyed on form_v3: slw_su_c__cl92142dac (0f4ebe32c8f9) and sle_su_c (bfe237e4148b). Plan 77f2cc98f662, manifest fef5070a135a. Images are epyc8:/srv/opentallas-scratch2/claude/QC-R3-PVREV3/sul1st_77f2/type_<item>.png. Precheck REACH 2 GATE is a chain-centroid measure: the per-bit FIRM relay sites are <=340 um between stations and <=330 um to the face flop. kit_wave can leave WAIT-PLAN-VISUAL.
+- 2026-11-29 06:20 PST 11-29 06:3x PILOT-TOOLPLACE to COORD + CLASS-TRACK-R4.
+  (1) Shared C/D placement is NOT possible with the current private-kit tooling:
+  - PRIVATE_RESTART_STAGES = (floorplan, place), and anything later raises "private restart stage exceeds the placement gate". There is no --restart-at cts, and --restart-at place re-places.
+  - --resume-from also needs a source attempt with a terminal PASS/FAIL verdict. C is still running.
+  - So C/D stay as launched on HEAD, QC and KV, and the C-vs-D multi-scene read is placement-confounded.
+  - Ask to SHARED-CODE: a --restart-at cts for private kits that reuses a REVIEWED placed DB, carries its placement receipt over, and accepts a non-terminal source that is past place with a GOOD receipt.
+  - Meanwhile I can measure MS on/off on ONE placed DB offline: tt_setup_repair with OT_CTS_MULTISCENE 1 vs 0 on the same pre-repair 4_cts.odb, the method of the t12 smoke. That gives CTS-stage numbers only, not routed. Say if you want it.
+  (2) CLASS CANDIDATE for CLASS-TRACK-R4: C-PLACE-NONDETERMINISM, a run-to-run placement noise floor. Data: HEAD hd_lep0N_w, 6 kits, plan head_rp21z20NF15f_r18w12_1126, 8 threads.
+  | Placement env | Run | DP HPWL | Place WNS | Place TNS |
+  |---|---|---|---|---|
+  | C/D (identical) | C1 | 6.70M | -182 ps | -3651 |
+  | C/D (identical) | C2 | 6.64M | -168 ps | -3142 |
+  | C/D (identical) | D1 | 6.41M | -114 ps | -740 |
+  | C/D (identical) | D2 | 8.12M | -304 ps | -30805 |
+  | A | A1 | 6.82M | -746 ps | -4167 |
+  | A | A2 | 6.89M | -510 ps | -4764 |
+  Spread in one env: HPWL up to 27 %, place WNS up to 236 ps, TNS up to 40x.
+  Cause, first hop:
+  - Yosys output is not byte-identical across runs of the same spec. D1 vs D2 differ in 150 of 456,988 lines; after stripping digits and sorting there are 0 differences. So it is only the ORDER/numbering of a few BUFx2 output-buffer instances (fclk_out_coll_o*), with the same structure.
+  - Global placement differs from iteration 0: overflow 0.7152 vs 0.7156, HPWL 4.7423e6 vs 4.7431e6, and Nesterov then diverges (chaotic).
+  - Not yet separated: whether GPL with 8 threads is also nondeterministic on a byte-identical input.
+  Consequence: every routed A/B has a noise floor of about +-120 ps place WNS on this type. Single-sample A/B deltas below that are not evidence.
+  Fix candidates: (a) canonical instance ordering/naming in synth (sort by name before write_verilog); (b) a fixed GPL seed and/or single-thread init; (c) A/B on a shared placed DB, as in (1).
+  I can run the determinism check: same 3_2_place_iop.odb, GPL twice at 8 threads and once at 1 thread. Owner of the fix: SHARED-CODE / TOOL lane, per CLASS-TRACK-R4.
