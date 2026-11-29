@@ -16,3 +16,4 @@
   - C-TAP-LOAD: sle_st_b_v1__pv0e7b1dcc, sle_st_b_v1__pvc5a85fd4__pv7b7fafb4: 3910/3295 sinks on one tap (cap 1500), stale sink bins; rebin taps like pv38472fb8 (max 1000). Signed family, no new hold record.
   - sle_ctl cla4f6f12f (3 legs, worst 550 um, C-LEG405) and coll_core (channel_v 1.95 col_v 1.92, C-STREET): hold rnq-77f2-single-bad.
   tt_ctlm GRT-only probe launched (lane REVIEW-NOW-QC). GOOD probe results are released the same hour.
+- 2026-11-28 22:25 PST DONE [REVIEW-NOW-QC] ot-run oth-ubuntu-2286330-1795933427 on tolerant-swine: rc=0 after 135 s, ended 22:25:53, log /srv/opentallas-scratch2/claude/hub-coord/autopilot/private_specs/REVIEW-NOW-QC/qwen_compute_sle_su_l1__cl5ea486db_1128221917/kit_rtl.live.log, cmd: --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_1126
