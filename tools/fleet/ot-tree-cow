@@ -1,0 +1,129 @@
+#!/usr/bin/env python3
+"""ot-tree-cow SRC OUT -- CMD [ARG...]        (FLEET-OPS-R5 11-29: copy-on-write view of a sealed tree, cost = what CMD writes)
+
+Runs CMD in a private mount namespace (bwrap --unshare-user) where OUT/tree is a writable kernel-overlay view of the SEALED tree SRC:
+CMD reads SRC through it and every write lands in OUT/.cow-upper (the sparse "upper"); SRC is never touched (nlink, bytes, mtimes unchanged).
+No bytes are copied up front: a 60 GB tree costs only the files CMD writes.  Same mechanism as tools/die_plan/row_gate_cow.py (reuse its runner
+for gates); this is the general front door for any command.
+
+  ot-tree-cow SRC OUT -- python3 -I my_tool.py OUT/tree/plan ...      # CMD may refer to OUT/tree (also in $OT_COW_TREE) and runs in the caller's cwd
+  after CMD exits it prints one line:  TREE-COW OK|FAIL rc N ...: upper X MB in N file(s) (upper OUT/.cow-upper)   and exits with CMD's rc.
+
+LIMITS A LANE MUST KNOW
+  * The view EXISTS ONLY WHILE CMD RUNS (the mount lives in CMD's namespace).  When CMD exits OUT/tree is an empty dir that this tool removes; only the
+    written files survive, in OUT/.cow-upper (paths relative to the tree root; a deleted SRC file is an overlay whiteout char device there).  Nothing
+    outside the namespace, no other process, no later shell can see OUT/tree.  To keep a result, have CMD copy it out to a normal path (the rest of
+    the host is read-only inside the namespace except OUT and /tmp (a private tmpfs); copy results into OUT/<name> or another path bound by --bind).
+  * DOCKER CANNOT SEE THE MOUNT: a tool that runs `docker run -v .../tree:...` (or any process outside the namespace) sees an empty dir.  For such
+    tools use `ot-tree-fork --only REL,...` (a real partial copy of just the paths needed) instead.
+  * SRC must be a sealed read-only manifest tree (.src-manifest.sha256 + read-only top dir, no .fork.json, manifest files all present and read-only):
+    anything else -> exit 3 "use ot-tree-fork".  A private fork is writable by definition and is not a legal SRC.
+  * OUT must not exist or be an empty dir, and must not lie inside SRC (or contain it).  One OUT per attempt; it is never reused.
+  * SRC may not contain a symlink that resolves outside SRC into an event / scratch tree or a plan dir outside SRC (ot-tree-fork plan() refusal): exit 3.
+  * Needs bwrap with unprivileged overlay (--overlay-src; tested on every fleet host).  Without it exit 4.  CMD gets a private /tmp (tmpfs) and the
+    host filesystem read-only.
+Exit: CMD's rc; 2 usage / bad OUT; 3 SRC refused; 4 no bwrap.  Stdlib only."""
+import os
+import runpy
+import shutil
+import stat
+import subprocess
+import sys
+from pathlib import Path
+
+RT = os.environ.get("OT_TOOLSTALE_RT") or "/srv/opentallas-scratch2/claude/rt/current"
+
+
+def load_fork():
+    here = Path(os.path.realpath(__file__)).parent / "ot-tree-fork"
+    return runpy.run_path(str(here if here.is_file() else Path(RT) / "tools/fleet/ot-tree-fork"))
+
+
+def inside(p, root):
+    return p == root or str(p).startswith(str(root).rstrip("/") + "/")
+
+
+def check_src(src, fleet):
+    """-> '' or why SRC is not a legal sealed source"""
+    if not src.is_dir():
+        return f"SRC {src} is not a directory"
+    ident = fleet["src_identity"](str(src))
+    digest = ident.get("src_manifest_hash")
+    if not digest or not ident.get("src_sealed") or (src / ".fork.json").exists():
+        return "SRC is not an immutable sealed manifest tree (needs .src-manifest.sha256, a read-only top dir and no .fork.json)"
+    why = fleet["same_manifest"](str(src), digest)
+    if why:
+        return f"sealed source verification failed: {why}"
+    P = fleet["plan"](str(src), str(src))
+    bad = P["refused"] + P["specials"]
+    if bad:
+        return f"SRC has entries that resolve outside it into guarded trees (or special files): {bad[:4]}"
+    return ""
+
+
+def upper_cost(upper):
+    nbytes = nfiles = 0
+    for dp, _dn, fn in os.walk(upper):
+        for f in fn:
+            try:
+                st = os.lstat(os.path.join(dp, f))
+            except OSError:
+                continue
+            if stat.S_ISREG(st.st_mode):
+                nbytes += st.st_size
+                nfiles += 1
+    return nbytes, nfiles
+
+
+def main(argv=None):
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if "--" not in argv or len(argv[:argv.index("--")]) != 2 or len(argv) == argv.index("--") + 1:
+        print("usage: ot-tree-cow SRC OUT -- CMD [ARG...]", file=sys.stderr)
+        return 2
+    i = argv.index("--")
+    src_a, out_a, cmd = argv[0], argv[1], argv[i + 1:]
+    src = Path(os.path.realpath(src_a))
+    out = Path(os.path.realpath(os.path.abspath(out_a)))
+    if inside(out, src) or inside(src, out):
+        print(f"TREE-COW USAGE: OUT {out} and SRC {src} overlap", file=sys.stderr)
+        return 2
+    if out.exists() and (not out.is_dir() or any(out.iterdir())):
+        print(f"TREE-COW USAGE: OUT {out} exists and is not an empty directory (one new OUT per attempt)", file=sys.stderr)
+        return 2
+    bwrap = shutil.which("bwrap")
+    try:
+        fleet = load_fork()
+        why = check_src(src, fleet)
+    except Exception as e:  # noqa: BLE001
+        why = f"SRC identity unreadable: {e}"
+    if why:
+        print(f"TREE-COW REFUSED: {why}; use ot-tree-fork for a private writable copy", file=sys.stderr)
+        return 3
+    if not bwrap:
+        print("TREE-COW NO-BWRAP: bwrap with unprivileged overlay support is required; use ot-tree-fork", file=sys.stderr)
+        return 4
+    upper, work, view = out / ".cow-upper", out / ".cow-work", out / "tree"
+    out.mkdir(parents=True, exist_ok=True)
+    for d in (upper, work, view):
+        d.mkdir()
+    try:
+        rc = subprocess.run([bwrap, "--unshare-user", "--die-with-parent", "--ro-bind", "/", "/", "--dev-bind", "/dev", "/dev", "--tmpfs", "/tmp",
+                             "--bind", str(out), str(out),
+                             "--overlay-src", str(src), "--overlay", str(upper), str(work), str(view),
+                             "--setenv", "OT_COW_TREE", str(view), *cmd]).returncode
+    finally:
+        try:
+            view.rmdir()                  # the mount lived only in bwrap; leave no empty placeholder that looks like a fork
+        except OSError:
+            pass
+    try:
+        os.chmod(work / "work", 0o700)    # overlayfs leaves its scratch dir mode 000: make OUT removable by plain rm / ot-delete
+    except OSError:
+        pass
+    nbytes, nfiles = upper_cost(upper)
+    print(f"TREE-COW {'OK' if rc == 0 else 'FAIL'} rc {rc} {src} via {view}: upper {nbytes / 2**20:.2f} MB in {nfiles} file(s) ({upper})")
+    return rc
+
+
+if __name__ == "__main__":
+    sys.exit(main())
