@@ -1099,8 +1099,67 @@ def elab(ab, base, out_dir, mem_gb=32, idx=None, on_sources=None):
         except ValueError as e:
             raise ElabError(str(e)) from e
     rec.update(json=str(js), script=str(sc), top=ab["top"])
+    # ASBUILT-SRC-PORTABLE-1129: the record names its tree root and every source's content hash, so a reused ELAB read on
+    # another host / tree copy maps its absolute paths onto that tree and proves the content (portable_sources)
+    rec.update(base=str(Path(base).resolve()), sha256=_source_shas(tops + full + lib))
     (out / "asbuilt_sources.json").write_text(json.dumps(dict(rec, tops=tops, full=full, lib=lib), indent=1))
     return rec
+
+
+def _source_shas(paths):
+    import hashlib
+    out = {}
+    for f in dict.fromkeys(str(x) for x in paths):
+        try:
+            out[f] = hashlib.sha256(Path(f).read_bytes()).hexdigest()
+        except OSError:
+            pass
+    return out
+
+
+def portable_sources(rec, base=None, repo=None):
+    """ASBUILT-SRC-PORTABLE-1129 (S81 formE r7: the reused ELAB named s81-allfix-int/c9seal_tree, a tree only on intel1; on
+    epyc8 TYPE_DEFINE_NOEFFECT read the missing LEP files as empty: 15 false NOT_SELECTED).  An asbuilt_sources.json record
+    -> (record with tops / full / lib mapped to files readable here, [missing path]).  A path that does not exist is mapped
+    onto `base` (then the repo) through the record's own `base` root, else at its first /rtl/ or /physical/ component; a
+    mapped file counts only when the record's sha256 for it (newer records) matches.  Existing paths are kept as recorded."""
+    import hashlib
+    repo = REPO if repo is None else repo
+    old = str(rec.get("base") or "").rstrip("/")
+    shas = rec.get("sha256") or {}
+    roots = [str(r) for r in (base, repo) if r]
+    out, missing = dict(rec), []
+
+    def cands(p):
+        rels = []
+        if old and p.startswith(old + "/"):
+            rels.append(p[len(old) + 1:])
+        for marker in ("/rtl/", "/physical/"):
+            i = p.find(marker)
+            if i >= 0:
+                rels.append(p[i + 1:])
+        for r in roots:
+            for rel in dict.fromkeys(rels):
+                yield os.path.join(r, rel)
+
+    def one(p):
+        p = str(p)
+        if os.path.exists(p):
+            return p
+        want = shas.get(p)
+        for c in cands(p):
+            if not os.path.isfile(c):
+                continue
+            if want and hashlib.sha256(Path(c).read_bytes()).hexdigest() != want:
+                continue
+            return c
+        missing.append(p)
+        return p
+
+    for k in ("tops", "full", "lib"):
+        if isinstance(rec.get(k), list):
+            out[k] = [one(p) for p in rec[k]]
+    return out, missing
 
 
 # ------------------------------------------------------------------------------------------------ flatten
