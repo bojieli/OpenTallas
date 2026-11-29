@@ -20,6 +20,7 @@ def setup(monkeypatch, tmp_path, result=None):
     monkeypatch.setattr(KW, "_launch_safe_run", lambda AP, cfg, st, die, r, hub, delay_s=0.0: calls.append((die, r["item"])) or (result(die, r) if result else None))
     rt = ["a" * 40]
     monkeypatch.setattr(KW, "scheduler_rt", lambda root=None: ("/rt/x", rt[0]))
+    monkeypatch.setattr(KW, "tools_content_key", lambda *a, **k: rt[0], raising=False)   # the key carries the tool content, not the rt sha
     KW.launch_safe_cache_clear()
     spec_dir = tmp_path / "att"
     spec_dir.mkdir(exist_ok=True)

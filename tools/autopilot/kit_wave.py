@@ -15730,13 +15730,93 @@ def _launch_safe_run(AP, cfg, st, die, r, hub, delay_s=0.0):
 # unchanged reaches the same refusal, so only the REFUSAL verdict (return None) is cached, for the duration of the process, cleared at the start of every pass (step()).
 # A call that launched (non-None) is never cached and clears the whole cache (it changed host load, disk in flight, state rows).  Side effects: the first call keeps all of its own
 # (refusal log line, refused_once / claim / cause-retry counters); a cache hit skips them (the once-per-window log lines and the counters of a second same-tick refusal).
+# CROSS-TICK (SHARED-CODE, FLEET-OPS-R5): the tick is a new process and ticks start 1000-1100 s apart (intel2 journal, autopilot.service starts 11-28 20:00..22:44: 16-19 min), so
+# the old 900 s TTL expired every entry before the next tick could read it.  Refusals are now also persisted in AP.AP_DIR/kit_wave_launch_safe_cache.json (atomic tmp + os.replace,
+# entries older than the TTL dropped, at most LAUNCH_SAFE_MAX_ENTRIES) and the TTL is 3600 s.  The key carries tools_content_key() (the content of the tool paths) instead of the rt
+# sha, which moves on almost every tick.  A launch permission is never cached or persisted; any successful launch empties the in-memory dict and the file.  A broken file = empty cache.
 LAUNCH_SAFE_CACHE = {}
-LAUNCH_SAFE_STATS = {"real": 0, "hit": 0}
-LAUNCH_SAFE_TTL_S = 900
+LAUNCH_SAFE_STATS = {"real": 0, "hit": 0, "persisted_hit": 0}
+LAUNCH_SAFE_TTL_S = 3600
+LAUNCH_SAFE_MAX_ENTRIES = 5000
+LAUNCH_SAFE_FILE = "kit_wave_launch_safe_cache.json"
+LAUNCH_SAFE_DISK = {"loaded": False, "keys": set()}       # keys that came from the file (persisted hits are counted separately)
+LAUNCH_SAFE_PROFILE_N = 3                                 # first N real calls per tick get a per-gate timing line
+LAUNCH_SAFE_PROF = {"n": 0, "active": False, "t": {}}
+LAUNCH_GATES = ("scheduler_current", "hub_launch_held", "event_pending_wait", "lbl_launch_refused", "same_input_repeat_refused", "tool_skew_refuse", "struct_stop_gate",
+                "gen_env_outside_tree", "repeat_inputs_now", "fail_key_gate", "live_progressing_attempt", "disk_cap_refusal", "note_unblock_launch")
 
 
 def launch_safe_cache_clear():
+    """start of a pass: forget the in-memory dict; the file is read again on the next call"""
     LAUNCH_SAFE_CACHE.clear()
+    LAUNCH_SAFE_DISK["loaded"] = False
+    LAUNCH_SAFE_DISK["keys"] = set()
+    LAUNCH_SAFE_PROF.update(n=0, active=False, t={})
+
+
+def _launch_safe_path(AP):
+    d = getattr(AP, "AP_DIR", None)
+    return Path(str(d)) / LAUNCH_SAFE_FILE if d else None
+
+
+def _launch_safe_load(AP, now):
+    if LAUNCH_SAFE_DISK["loaded"]:
+        return
+    LAUNCH_SAFE_DISK["loaded"] = True
+    path = _launch_safe_path(AP)
+    if path is None:
+        return
+    try:
+        ent = (json.loads(path.read_text()) or {}).get("entries") or {}
+        for k, t in ent.items():
+            t = float(t)
+            if isinstance(k, str) and 0 <= now - t < LAUNCH_SAFE_TTL_S and k not in LAUNCH_SAFE_CACHE:
+                LAUNCH_SAFE_CACHE[k] = t
+                LAUNCH_SAFE_DISK["keys"].add(k)
+    except Exception:
+        pass                                            # an unreadable file is an empty cache
+
+
+def _launch_safe_save(AP, now):
+    path = _launch_safe_path(AP)
+    if path is None:
+        return
+    try:
+        live = sorted(((k, t) for k, t in LAUNCH_SAFE_CACHE.items() if now - t < LAUNCH_SAFE_TTL_S), key=lambda kv: -kv[1])[:LAUNCH_SAFE_MAX_ENTRIES]
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
+        tmp.write_text(json.dumps({"v": 1, "entries": dict(live)}))
+        os.replace(tmp, path)
+    except Exception:
+        pass                                            # a cache that cannot be written is not an error
+
+
+def _instrument_launch_gates():
+    g = globals()
+    for name in LAUNCH_GATES:
+        fn = g.get(name)
+        if fn is None or getattr(fn, "_ls_timed", False):
+            continue
+
+        def mk(name, fn):
+            def timed(*a, **k):
+                if not LAUNCH_SAFE_PROF["active"]:
+                    return fn(*a, **k)
+                t0 = time.time()
+                try:
+                    return fn(*a, **k)
+                finally:
+                    LAUNCH_SAFE_PROF["t"][name] = LAUNCH_SAFE_PROF["t"].get(name, 0.0) + time.time() - t0
+            timed._ls_timed = True
+            timed.__name__ = getattr(fn, "__name__", name)
+            timed.__doc__ = getattr(fn, "__doc__", None)
+            return timed
+        g[name] = mk(name, fn)
+
+
+def launch_safe_stats_line():
+    s = LAUNCH_SAFE_STATS
+    return f"KW-LAUNCH-SAFE-STATS real={s['real']} hit={s['hit']} persisted_hit={s['persisted_hit']} entries={len(LAUNCH_SAFE_CACHE)} loaded_from_file={len(LAUNCH_SAFE_DISK['keys'])}"
 
 
 def _stable_json(o):
@@ -15752,7 +15832,7 @@ def _file_sig(path):
 
 
 def launch_safe_key(AP, cfg, st, die, r):
-    """every input the launch path reads: die, item, rt sha, plan block, the row, the whole config (die options: only_items / hold_items / retry / event ..., and the tick fields
+    """every input the launch path reads: die, item, tools_content_key() (not the rt sha: it moves every tick), plan block, the row, the whole config (die options: only_items / hold_items / retry / event ..., and the tick fields
     _unblocks / _alt_spent / _disk_fall / _hub_disk_low), the state rows of this (die, item) and the state books the gates consult, and the mtimes of the spec.json files of its attempts
     and of the coverage / config files read from disk"""
     item = r.get("item")
@@ -15762,30 +15842,56 @@ def launch_safe_key(AP, cfg, st, die, r):
     coord = getattr(AP, "COORD", None)
     files = [_file_sig(Path(str(coord)) / rel) for rel in ("lanes/VIS-COVERAGE.tsv", "autopilot/kit_wave.json")] if coord else []
     rest = {k: v for k, v in cfg.items() if k != "dies"}
-    parts = [die, item, scheduler_rt()[1], str(r.get("block_sha") or ""), _stable_json({k: v for k, v in r.items()}), _stable_json(rest),
+    parts = [die, item, tools_content_key(), str(r.get("block_sha") or ""), _stable_json({k: v for k, v in r.items()}), _stable_json(rest),
              _stable_json((cfg.get("dies") or {}).get(die)), _stable_json(rows), _stable_json(spec_sigs), _stable_json(books), _stable_json(files), bool(getattr(AP, "DRY", False))]
     return hashlib.sha256("\x1f".join(str(p_) for p_ in parts).encode()).hexdigest()
 
 
 def launch_safe(AP, cfg, st, die, r, hub, delay_s=0.0):
-    """_launch_safe_run with the per-tick refusal cache (see LAUNCH_SAFE_CACHE).  delay_s is not an input of a refusal."""
+    """_launch_safe_run with the refusal cache (see LAUNCH_SAFE_CACHE; persisted across ticks).  delay_s is not an input of a refusal."""
+    t_key = time.time()
     try:
         key = launch_safe_key(AP, cfg, st, die, r)
     except Exception:
         key = None                                      # an unreadable input is never cached
     now = time.time()
+    key_s = now - t_key
     if key is not None:
+        _launch_safe_load(AP, now)
         t = LAUNCH_SAFE_CACHE.get(key)
         if t is not None and now - t < LAUNCH_SAFE_TTL_S:
             LAUNCH_SAFE_STATS["hit"] += 1
+            if key in LAUNCH_SAFE_DISK["keys"]:
+                LAUNCH_SAFE_STATS["persisted_hit"] += 1
             return None
     LAUNCH_SAFE_STATS["real"] += 1
-    rec = _launch_safe_run(AP, cfg, st, die, r, hub, delay_s=delay_s)
+    prof = LAUNCH_SAFE_PROF["n"] < LAUNCH_SAFE_PROFILE_N
+    if prof:
+        LAUNCH_SAFE_PROF["n"] += 1
+        _instrument_launch_gates()
+        LAUNCH_SAFE_PROF.update(active=True, t={})
+    t0 = time.time()
+    try:
+        rec = _launch_safe_run(AP, cfg, st, die, r, hub, delay_s=delay_s)
+    finally:
+        if prof:
+            LAUNCH_SAFE_PROF["active"] = False
+            tot = time.time() - t0
+            gt = LAUNCH_SAFE_PROF["t"]
+            try:
+                AP.log(f"KW-LAUNCH-SAFE-PROFILE {die}/{r.get('item')} launched={'no' if rec is None else 'yes'} total={tot:.2f}s key={key_s:.2f}s "
+                       + " ".join(f"{k}={v:.2f}s" for k, v in sorted(gt.items(), key=lambda kv: -kv[1])) + f" other={max(0.0, tot - sum(gt.values())):.2f}s")
+            except Exception:
+                pass
     if rec is not None:
         LAUNCH_SAFE_CACHE.clear()
+        LAUNCH_SAFE_DISK["keys"] = set()
+        _launch_safe_save(AP, now)                      # empties the file too
     elif key is not None:
         try:
             LAUNCH_SAFE_CACHE[key] = now
+            LAUNCH_SAFE_DISK["keys"].discard(key)
+            _launch_safe_save(AP, now)
         except Exception:
             pass
     return rec
@@ -22242,13 +22348,14 @@ def step(AP, ap_dir=None):
     _instrument_step()
     STEP_T.clear()
     launch_safe_cache_clear()
-    LAUNCH_SAFE_STATS.update(real=0, hit=0)
+    LAUNCH_SAFE_STATS.update(real=0, hit=0, persisted_hit=0)
     t_step = time.time()
     STEP_START[0] = t_step
     try:
         return _step_locked(AP, ap_dir)
     finally:
         top = sorted(STEP_T.items(), key=lambda kv: -kv[1][1])[:10]
+        AP.log(launch_safe_stats_line())
         AP.log(f"KW-STEP-TIMES total={time.time() - t_step:.0f}s " + " ".join(f"{k}={v[0]}x/{v[1]:.0f}s" for k, v in top))
 
 
