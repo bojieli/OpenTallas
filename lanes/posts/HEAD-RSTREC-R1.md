@@ -1,0 +1,1 @@
+- 2026-11-29 06:55 PST START HEAD-RSTREC-R1 06:55 PST: class C-RST-RELAY-REACH (recovery at CTS) hd_lep0N_w -245.84 / hd_lep0N -369.60; base W13u d800d60e1df0; rows via reset_reach/reset_refresh; ETA draft row 12:00, probe CTS 15:00. cc HEAD-INT-R3
