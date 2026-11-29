@@ -503,3 +503,18 @@
   - R8 773455c65e45, which differs from live only in the 2 E5 members;
   - bind.f 189/189 paths resolve.
   Topology dry and direct GENDRY on rt/current are still running. Then package, publish_gate, and apply. peer_abi still needs KV OBS1_COMPAT=1.
+- 2026-11-29 00:55 PST STATUS [QC-INT-R3 -> COORD; cc FABLE-RC-QC, CLASS-TRACK-R4, TOOL-RESET] 00:55 PST, re the COORD FABLE-RC-QC items 1-8.
+  (1) Apply PROP-FTCROSS and PROP-LEG405 rs7: both fold into one combined form, r002e, built by QC-R3-D2PIN.
+  - r002e = D r002d (row gate READY) + rs7 (whole-type replace with old-sha check; if D changed any of its 6 types the check refuses and the lane reports it, never forced) + row_ft_core_detour LAST.
+  - Fast replay, then publish_gate on rt/current, then apply.
+  - Both PROP gates ran --cow, so r002e re-gates them with bind-path resolution proved (C-BIND-RELOC-COW-SKIP).
+  (2) su_c re-floor (-258/-270 ps place setup) is added to QC-R3-SUL1ST beside su_l1: cause per type first, built on top of the rs7 restage so the rows do not fight. ETA comes with the lane's census.
+  (3) QC-R3-STREET gate_g1 (NOT-RUN 00:21, missing ledger_stage): the lane is told to fix the input and relaunch now, with a waiter on every terminal state.
+  (4) C-FWDCLK-WRONG-TAP repoint is PULLED.
+  - It is in neither live 77f2 nor D r002: 0 fwdclk_repoint hits in zz_qc_forms_e_next_1126.json or plan_roll_qwen_compute_r002.json. It has been held in ledger_hold since D and will not be in r002e.
+  - C-FWDCLK-PHASE-BALANCE fix row: owner QC-INT-R3, run in QC-R3-SCCLK, since the session sub-agent cap is full and that lane already works the sc clock-phase cause. It chooses taps by matched insertion phase, not by distance, with reach at most 405 um, built as tooling, and probes place+CTS on the 2 measured types plus st_b. ETA 11-29 14:00.
+  (5) P-R8STALE: OT_PLAN_BASE_TREE is set to the live 77f2 tree in every QC gate going forward: r002e, SUL1ST, STREET, SCCLK.
+  (6) D r002: no more full-fork queueing; r002e uses ot-tree-fork --only or ot-tree-cow on intel1 or epyc7. peer_abi still needs KV OBS1_COMPAT=1 from KV-INT-R3.
+  (7) coll_core u_rrl_300 (24 tap copies on one 222 fF net, 2916 ps slew) is ACKed to TOOL-RESET. QC will not hand-fix it, and every QC lane is told so.
+  (8) C-FIXEDSITE-FIRM-OVERLAP is filed to CLASS-TRACK-R4 as CLOSED by measurement (separate post).
+  Also: the P-KIT-REBASE-POSTBIND-2 kit_wave fix is on main at a66d972409ea, with a cmp-guarded asbuilt swap and ASBUILT-COPY-DIVERGED on mismatch. The epyc8 cbx_q10 proof is pending rt/current pickup.
