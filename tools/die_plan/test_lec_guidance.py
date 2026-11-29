@@ -81,8 +81,20 @@ def test_load_validates_and_fails_closed(tmp_path):
                 _rec("pipeline_stage_added", bus="b", n=2, stages=[["s1"]], src=["a"])):    # n != len(stages)
         with pytest.raises(lec.LecError):
             lec.load_guidance([_write(tmp_path, [bad], "bad.jsonl")])
-    with pytest.raises(lec.LecError):
-        lec.compile_guidance(lec.load_guidance([_write(tmp_path, [ok, ok], "dup.jsonl")]))   # relay inserted twice
+    with pytest.raises(lec.LecError):                               # one relay inserted twice, differently
+        lec.compile_guidance(lec.load_guidance([_write(tmp_path, [ok, dict(ok, d="other")], "dup.jsonl")]))
+    g = lec.compile_guidance(lec.load_guidance([_write(tmp_path, [ok, ok], "same.jsonl")]))   # a re-run's copy
+    assert g["records"] == 1 and g["duplicates_dropped"] == 1
+    for bad in (_rec("invert", reg="a"),                                         # unsupported (would not map)
+                _rec("insert_relay", inst="u_a.u_b", cell="ot_dp_rrelay", d="x", q="y"),
+                _rec("merge", keep="net:x", merged=["a"]),
+                _rec("pipeline_stage_added", bus="b", n=True, stages=[["s"]], src=["a"]),
+                _rec("pipeline_stage_added", bus="b", n=1, stages=[["port:p[0]"]], src=["a"])):
+        with pytest.raises(lec.LecError):
+            lec.load_guidance([_write(tmp_path, [bad], "bad2.jsonl")])
+    with pytest.raises(lec.LecError):                               # contradictory records on one register
+        lec.compile_guidance(lec.load_guidance([_write(tmp_path, [_rec("merge", keep="a", merged=["b"]),
+                                                                   _rec("constant", reg="b", value=0)], "c.jsonl")]))
 
 
 def test_relay_records_compile_to_the_structural_class_hints(tmp_path):
@@ -130,6 +142,9 @@ def test_tie_records_drive_the_wrapper_with_a_constant(tmp_path):
     assert ".strap_id(4'd5)" in v
     with pytest.raises(lec.LecError):
         lec.guidance_ties(_g(tmp_path, [_rec("tie", port="strap_id", value=17)]), [("strap_id", "input", 4, 0)])
+    for p in ("rst_n", "arst_n", "clk", "clk_t3"):       # MUTANT: a tie that would mask a reset / clock difference
+        with pytest.raises(lec.LecError):
+            lec.guidance_ties(_g(tmp_path, [_rec("tie", port=p, value=0)]), [(p, "input", 1, 0)])
 
 
 # ------------------------------------------------------------------------------------------------ stage G: correspondences
@@ -149,6 +164,7 @@ def _run_stage_g(tmp_path, monkeypatch, L, recs):
     monkeypatch.setattr(lec, "prove", _sim_prove)
     g = _g(tmp_path, recs)
     rec = _grec()
+    lec.guidance_sides(L, g, rec)
     L.relay_pre = list(g["hints"])
     lec.correspond(L, tmp_path, 100, [])
     lec.apply_hints(L, g["hints"], tmp_path, 100, [])
@@ -186,6 +202,23 @@ def test_mutant_wrong_merge_and_constant_are_caught(tmp_path, monkeypatch):
                                                          _rec("constant", reg="c", value=0)])
     assert rec["guidance"]["hint_outcomes"].get("refuted") == 2
     assert len(rec["guidance"]["errors"]) == 2
+    # MUTANT on a register the gate removed (gold-only b, merged by synthesis): sided as a gold hint, still refuted
+    gg, ggm = _aig(tmp_path, "gold4", [2, 3, 2], ["a", "b", "c"])
+    tt, ttm = _aig(tmp_path, "gate4", [2, 2], ["a", "c"])
+    L = lec.Lec(gg, ggm, tt, ttm)
+    g = _g(tmp_path, [_rec("merge", keep="a", merged=["b"])])
+    rec = _grec()
+    lec.guidance_sides(L, g, rec)
+    assert g["hints"][0][0] == "gold"
+    monkeypatch.setattr(lec, "prove", _sim_prove)
+    lec.apply_hints(L, g["hints"], tmp_path, 100, [])
+    lec.guidance_outcomes(L, g, rec)
+    assert rec["guidance"]["hint_outcomes"].get("refuted") == 1
+    # MUTANT: a misspelled register is an error, never "not applicable"
+    rec = _grec()
+    g = _g(tmp_path, [_rec("constant", reg="nosuch", value=0)])
+    lec.guidance_sides(L, g, rec)
+    assert rec["guidance"]["errors"] and not g["hints"]
     # the correct record (b is a inverted) holds
     L = lec.Lec(*side("gold2"), *side("gate2"))
     _, rec, st = _run_stage_g(tmp_path, monkeypatch, L, [_rec("merge", keep="a", merged=["b"], inv=1)])
@@ -275,7 +308,8 @@ def test_ghost_stage_proves_the_latency_shifted_design(tmp_path, monkeypatch):
     """the gold RTL predates the stage; the gate's consumer c reads the stage: c(gate) == c(gold) delayed 1"""
     L, rec, st = _ghost_run(tmp_path, monkeypatch, _ghost_design(tmp_path), [_stage_rec(1)])
     assert not rec["guidance"]["errors"] and set(st.values()) == {"proved"}
-    assert rec["guidance"]["ghosts"] == [dict(record="lec_guidance.jsonl:1", bus="b", n=1, bits=1, consumers=1)]
+    assert rec["guidance"]["ghosts"] == [dict(record="lec_guidance.jsonl:1", bus="b", n=1, bits=1, consumers=1,
+                                              consumer_points=["ff:u_dut.c"], ghost_keys=["ff:u_dut.u_ist_b_0.q[0]"])]
     assert "ff:u_dut.u_ist_b_0.q[0]" in L.matched and not L.gonly and not L.tonly
     # lag 2 the same way
     L, rec, st = _ghost_run(tmp_path, monkeypatch, _ghost_design(tmp_path, gate_consumer_next=8, n=2), [_stage_rec(2)])
@@ -348,3 +382,26 @@ def test_net_reference_resolves_through_gold_aliases():
     nets = lec._alias_index({"ff:u_dut.u_rs.q": {"ff:u_dut.u_b.st_3.rst_n", "ff:u_dut.u_b.rst_n"}})
     assert lec._resolve(nets, "net:u_dut.u_b.st_3.rst_n") == "ff:u_dut.u_rs.q"
     assert lec._resolve(nets, "net:u_dut.nowhere") is None and lec._resolve(nets, "ff:x") == "ff:x"
+
+
+def test_ghost_consumer_contract_and_and_renumbering(tmp_path, monkeypatch):
+    """gold with ANDs (the variable renumbering path): inputs d, e; gold a' = d, c' = a & e, f' = a.
+    MUTANT: the gate delays only c (f still reads a) -> the record's 'all' consumers is refuted; the correct gate
+    (both delayed) proves latency-shifted."""
+    names_g = ["a", "c", "f"]
+    g = _aig(tmp_path, "gold", [2, ("and", 6, 4), 6], names_g, ("d", "e"))
+    ng = ["a", "u_ist_b_0.q[0]", "c", "f"]
+    good = _aig(tmp_path, "gate", [2, 6, ("and", 8, 4), 8], ng, ("d", "e"))
+    L, rec, st = _ghost_run(tmp_path, monkeypatch, (g, good), [_stage_rec(1)])
+    assert not rec["guidance"]["errors"] and set(st.values()) == {"proved"}
+    assert rec["guidance"]["ghosts"][0]["consumer_points"] == ["ff:u_dut.c", "ff:u_dut.f"]
+    g = _aig(tmp_path, "gold2", [2, ("and", 6, 4), 6], names_g, ("d", "e"))
+    part = _aig(tmp_path, "gate2", [2, 6, ("and", 8, 4), 6], ng, ("d", "e"))
+    L, rec, st = _ghost_run(tmp_path, monkeypatch, (g, part), [_stage_rec(1)])
+    assert any("declares" in e["why"] for e in rec["guidance"]["errors"])
+    # the same partial delay declared explicitly is accepted (and listed)
+    g = _aig(tmp_path, "gold3", [2, ("and", 6, 4), 6], names_g, ("d", "e"))
+    part = _aig(tmp_path, "gate3", [2, 6, ("and", 8, 4), 6], ng, ("d", "e"))
+    r = dict(_stage_rec(1), consumers=["c"])
+    L, rec, st = _ghost_run(tmp_path, monkeypatch, (g, part), [r])
+    assert not rec["guidance"]["errors"] and set(st.values()) == {"proved"}

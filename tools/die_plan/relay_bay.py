@@ -294,8 +294,12 @@ def main(argv=None):
     json.dump(dict(schema="opentallas.declared_cycles.v1", form=FORM, owner_rule="TWO-STRIKES 11-03", kit=T,
                    max_hop_um=a.max_hop, repeater_pitch_um=pitch, lanes=decl), open(f"{K}/declared_cycles.json", "w"), indent=1)
     if glines:            # TOOL-LECGUIDE: the stations this form added, as LEC guidance (lag-labelled stages)
-        with open(f"{K}/lec_guidance.jsonl", "a") as fh:
-            fh.write("".join(json.dumps(r, sort_keys=True) + "\n" for r in glines))
+        gf = f"{K}/lec_guidance.jsonl"          # this step's records replace its earlier ones (a re-run never duplicates)
+        keep = [l for l in (open(gf).read().splitlines() if os.path.exists(gf) else [])
+                if l.strip() and json.loads(l).get("step") != "relay_bay"]
+        with open(gf + ".part", "w") as fh:
+            fh.write("".join(l + "\n" for l in keep) + "".join(json.dumps(r, sort_keys=True) + "\n" for r in glines))
+        os.replace(gf + ".part", gf)
     elif any(d["extra_cycles"] for d in decl.values()) and gpfx is None:
         print(f"WARN relay_bay: {T}: added stations not recorded as LEC guidance (bound module instance not found)")
     print(f"RELAY_BAY PASS {T}: {nh} hops >= +10%, pitch {pitch}, stations {st}")

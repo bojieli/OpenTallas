@@ -12,13 +12,13 @@ Record kinds (fields; references: 'reg:<name>' or a bare name = RTL register bit
                         [, run, export, chain, depth]: a reset / start relay cell on nets d -> q of the top module
   rename                from, to [, side gate|gold]: a step renamed a register bit
   merge                 keep, merged [...] [, inv]: registers folded into one survivor
-  invert                reg: the step stores the register inverted
   constant              reg, value: the register is a constant
   tie                   port, value: the parent ties this input port (ID straps)
   seat_station          inst [, site, bus]: placement only, the station's registers are unchanged
   insert_buffer         inst [, net]: a combinational pad / repeater (hold-chain pads), no register
-  pipeline_stage_added  bus, n, stages [[bit refs] x n], src [bit refs] [, reset {ref, active, value}]: n added
-                        delay stages (lag n) on bus (TOOL-WIREPIPE, relay_bay, kit_relay_depth)
+  pipeline_stage_added  bus, n, stages [[bit refs] x n], src [bit refs] [, reset {ref, active, value}]
+                        [, consumers 'all' | [points]]: n added delay stages (lag n) on bus (TOOL-WIREPIPE,
+                        relay_bay); 'all' (default) = every reader of src now reads the last stage
   retime                regs [...]: a retimed region (needs a sequential equivalence engine: UNPROVEN until built)
 Every record also carries step (the producer step name) and may carry tool, id, rtl_sha256, note.
 
@@ -75,13 +75,14 @@ def append(path, recs):
     """append records to the JSONL file under an exclusive lock (several steps may write one kit's file)"""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path, "a") as f:
-        fcntl.flock(f, fcntl.LOCK_EX)
+    with open(path.with_name(path.name + ".lock"), "a") as lk:
+        fcntl.flock(lk, fcntl.LOCK_EX)
         try:
-            for r in recs:
-                f.write(json.dumps(r, sort_keys=True) + "\n")
+            with open(path, "a") as f:
+                for r in recs:
+                    f.write(json.dumps(r, sort_keys=True) + "\n")
         finally:
-            fcntl.flock(f, fcntl.LOCK_UN)
+            fcntl.flock(lk, fcntl.LOCK_UN)
     return len(recs)
 
 
@@ -108,9 +109,6 @@ class Writer:
     def merge(self, keep, merged, inv=0):
         return self.emit("merge", keep=keep, merged=list(merged), inv=inv)
 
-    def invert(self, reg):
-        return self.emit("invert", reg=reg)
-
     def constant(self, reg, value):
         return self.emit("constant", reg=reg, value=value)
 
@@ -123,9 +121,9 @@ class Writer:
     def insert_buffer(self, inst, net=None):
         return self.emit("insert_buffer", inst=inst, net=net)
 
-    def pipeline_stage_added(self, bus, n, stages, src, reset=None):
+    def pipeline_stage_added(self, bus, n, stages, src, reset=None, consumers=None):
         return self.emit("pipeline_stage_added", bus=bus, n=n, stages=[list(s) for s in stages], src=list(src),
-                         reset=reset)
+                         reset=reset, consumers=consumers)
 
     def retime(self, regs):
         return self.emit("retime", regs=list(regs))
@@ -173,17 +171,32 @@ def stage_kit(kit, top=None, out=None):
     sha = rtl_sha(kit)
     for r in recs:
         r["rtl_sha256"] = sha
-    old = []
-    if path.is_file():
-        old = [json.loads(x) for x in path.read_text().splitlines() if x.strip() and not x.startswith("#")]
-        old = [r for r in old if r.get("step") != "kit_rtl"]
-    if not recs and not old:
+    n = replace_step(path, "kit_rtl", recs)
+    if n is None:
         return None
-    tmp = path.with_name(path.name + ".part")
-    tmp.write_text("".join(json.dumps(r, sort_keys=True) + "\n" for r in old + recs))
-    os.replace(tmp, path)
-    return dict(file=path.name, records=len(old) + len(recs), kit_rtl=len(recs),
-                sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+    return dict(file=path.name, records=n, kit_rtl=len(recs), sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+
+
+def replace_step(path, step, recs):
+    """replace every record of `step` in the JSONL file by `recs` (a producer re-run never duplicates), under the
+    same exclusive lock as append() -> number of records in the file, None when the file would be empty"""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path.with_name(path.name + ".lock"), "a") as lk:
+        fcntl.flock(lk, fcntl.LOCK_EX)
+        try:
+            old = []
+            if path.is_file():
+                old = [json.loads(x) for x in path.read_text().splitlines() if x.strip() and not x.startswith("#")]
+                old = [r for r in old if r.get("step") != step]
+            if not recs and not old:
+                return None
+            tmp = path.with_name(path.name + ".part")
+            tmp.write_text("".join(json.dumps(r, sort_keys=True) + "\n" for r in old + recs))
+            os.replace(tmp, path)
+            return len(old) + len(recs)
+        finally:
+            fcntl.flock(lk, fcntl.LOCK_UN)
 
 
 def relay_bay_records(kit):
@@ -242,7 +255,7 @@ def main(argv=None):
             rb = relay_bay_records(a.kit)
             for x in rb:
                 record(x["kind"], x["step"], **{k: v for k, v in x.items() if k not in ("kind", "step", "schema")})
-            append(Path(a.out) if a.out else guidance_file(a.kit), rb)
+            replace_step(Path(a.out) if a.out else guidance_file(a.kit), "relay_bay", rb)
             r = dict(r or {}, relay_bay=len(rb))
         print(json.dumps(r))
         return 0

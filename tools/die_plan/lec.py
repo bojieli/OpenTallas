@@ -8801,12 +8801,11 @@ GUIDANCE_KINDS = {
     "insert_relay": (("inst", "cell", "d", "q"), ("run", "export", "chain", "depth")),
     "rename": (("from", "to"), ("side",)),
     "merge": (("keep", "merged"), ("inv",)),
-    "invert": (("reg",), ()),
     "constant": (("reg", "value"), ()),
     "tie": (("port", "value"), ()),
     "seat_station": (("inst",), ("site", "bus")),
     "insert_buffer": (("inst",), ("net",)),
-    "pipeline_stage_added": (("bus", "n", "stages", "src"), ("reset",)),
+    "pipeline_stage_added": (("bus", "n", "stages", "src"), ("reset", "consumers")),
     "retime": (("regs",), ()),
 }
 GUIDANCE_COMMON = ("schema", "kind", "step", "tool", "id", "rtl_sha256", "note")
@@ -8846,6 +8845,12 @@ def _guidance_check(r, where):
     if not isinstance(r.get("step", ""), str) or not r.get("step"):
         raise bad(f"{k}: no producer step")
     ints01 = lambda v: v in (0, 1) and not isinstance(v, bool)
+    strs = [r[f] for f in ("inst", "d", "q", "run", "export", "from", "to", "keep", "reg", "port", "bus")
+            if f in r and r[f] is not None]
+    if not all(isinstance(x, str) and x for x in strs):
+        raise bad(f"{k}: names must be non-empty strings")
+    if k == "insert_relay" and "." in r["inst"]:
+        raise bad("insert_relay: inst is an instance of the top module (no hierarchy)")
     if k == "insert_relay":
         if r["cell"] not in _RelayHints.KINDS:
             raise bad(f"insert_relay: cell {r['cell']!r} is not a relay cell {sorted(_RelayHints.KINDS)}")
@@ -8853,6 +8858,9 @@ def _guidance_check(r, where):
             raise bad("insert_relay: a gate relay needs 'run'")
     elif k == "rename" and r.get("side", "gate") not in ("gate", "gold"):
         raise bad("rename: side must be gate or gold")
+    elif k in ("merge", "constant") and any(str(x).startswith(("net:", "port:", "pi:"))
+                                            for x in ([r.get("keep"), r.get("reg")] + list(r.get("merged") or []))):
+        raise bad(f"{k}: references must be registers")
     elif k == "merge" and not (isinstance(r["merged"], list) and r["merged"] and ints01(r.get("inv", 0))):
         raise bad("merge: merged must be a non-empty list, inv 0/1")
     elif k == "constant" and not ints01(r["value"]):
@@ -8861,7 +8869,12 @@ def _guidance_check(r, where):
         raise bad("tie: value must be a non-negative integer")
     elif k == "pipeline_stage_added":
         n, st, src = r["n"], r["stages"], r["src"]
-        if not (isinstance(n, int) and n >= 1 and isinstance(st, list) and len(st) == n and isinstance(src, list)
+        if any(not isinstance(x, str) or x.startswith(("port:", "pi:", "net:")) for s_ in st for x in s_):
+            raise bad("pipeline_stage_added: stage references must be registers")
+        cs = r.get("consumers", "all")
+        if not (cs == "all" or (isinstance(cs, list) and cs and all(isinstance(x, str) for x in cs))):
+            raise bad("pipeline_stage_added: consumers = 'all' or a list of compare-point references")
+        if not (isinstance(n, int) and not isinstance(n, bool) and n >= 1 and isinstance(st, list) and len(st) == n and isinstance(src, list)
                 and src and all(isinstance(s, list) and len(s) == len(src) for s in st)):
             raise bad("pipeline_stage_added: n >= 1 stages of len(src) bits each")
         rs = r.get("reset")
@@ -8886,7 +8899,8 @@ def load_guidance(paths):
             except ValueError as e:
                 raise LecError(f"guidance {p.name}:{i}: not JSON ({e})")
             _guidance_check(r, f"{p.name}:{i}")
-            r["_id"] = r.get("id") or f"{p.name}:{i}"
+            r["_id"] = r.get("id") or (f"{p.name}:{i}" if sum(q.name == p.name for q in map(Path, paths)) == 1
+                                       else f"{p}:{i}")
             recs.append(r)
     return recs
 
@@ -8914,8 +8928,17 @@ def compile_guidance(recs):
     buffers, stages, retime, by_kind).  Duplicate or contradictory records are tool errors."""
     g = dict(relay_rows={}, hints=[], hint_src={}, renames=[], ties={}, seats=[], buffers=[], stages=[], retime=[],
              by_kind=dict(collections.Counter(r["kind"] for r in recs)), records=len(recs))
-    rid = {}
-    for r in recs:
+    rid, seen, uniq = {}, set(), []
+    for r in recs:                     # identical records (a producer re-run appending again) count once
+        sig = json.dumps({x: v for x, v in r.items() if x not in ("_id", "id", "note", "rtl_sha256", "tool")},
+                         sort_keys=True)
+        if sig not in seen:
+            seen.add(sig)
+            uniq.append(r)
+    g["duplicates_dropped"] = len(recs) - len(uniq)
+    g["records"] = len(uniq)
+    g["resolve"] = set()               # (side, key) of record hints whose side is fixed on the key roles (merge / const)
+    for r in uniq:
         k = r["kind"]
         if k == "insert_relay":
             if r["inst"] in g["relay_rows"]:
@@ -8924,16 +8947,15 @@ def compile_guidance(recs):
             g["relay_rows"][r["inst"]] = dict(kind=kind, d=r["d"], run=r.get("run"), q=r["q"], export=r.get("export"),
                                               reg=reg, cell=r["cell"])
             rid[r["inst"]] = r["_id"]
-        elif k == "merge":
-            for x in r["merged"]:
-                g["hints"].append(["both", guidance_ref(x), ["eq", "gold", guidance_ref(r["keep"]), r.get("inv", 0)]])
-                g["hint_src"][("both", guidance_ref(x))] = r["_id"]
-        elif k == "invert":
-            g["hints"].append(["gate", guidance_ref(r["reg"]), ["eq", "gold", guidance_ref(r["reg"]), 1]])
-            g["hint_src"][("gate", guidance_ref(r["reg"]))] = r["_id"]
-        elif k == "constant":
-            g["hints"].append(["both", guidance_ref(r["reg"]), ["const", r["value"]]])
-            g["hint_src"][("both", guidance_ref(r["reg"]))] = r["_id"]
+        elif k in ("merge", "constant"):
+            hs = ([(guidance_ref(x), ["eq", "gold", guidance_ref(r["keep"]), r.get("inv", 0)]) for x in r["merged"]]
+                  if k == "merge" else [(guidance_ref(r["reg"]), ["const", r["value"]])])
+            for key, h in hs:
+                if ("both", key) in g["hint_src"]:
+                    raise LecError(f"guidance {r['_id']}: {key} already bound by {g['hint_src'][('both', key)]}")
+                g["hints"].append(["both", key, h])
+                g["hint_src"][("both", key)] = r["_id"]
+                g["resolve"].add(("both", key))
         elif k == "rename":
             g["renames"].append((r.get("side", "gate"), guidance_ref(r["from"]), guidance_ref(r["to"]), r["_id"]))
         elif k == "tie":
@@ -8946,6 +8968,9 @@ def compile_guidance(recs):
             g["buffers"].append((r["inst"], r["_id"]))
         elif k == "pipeline_stage_added":
             g["stages"].append(dict(bus=r["bus"], n=r["n"], id=r["_id"], src=[guidance_ref(x) for x in r["src"]],
+                                    consumers=(r.get("consumers", "all") if r.get("consumers", "all") == "all" else
+                                               [guidance_ref(x) if not x.startswith(("po:", "bb:")) else x
+                                                for x in r["consumers"]]),
                                     stages=[[guidance_ref(x) for x in s] for s in r["stages"]],
                                     reset=(dict(r["reset"], ref=guidance_ref(r["reset"]["ref"]))
                                            if r.get("reset") else None)))
@@ -8979,6 +9004,10 @@ def guidance_setup(env, kit, top, rec, explicit=None):
     ps = guidance_paths(kit, explicit)
     if ps:
         recs, source = load_guidance(ps), "file"
+        if not any(r["kind"] == "insert_relay" for r in recs) and os.environ.get("OT_LEC_RELAY_HINTS", "1") != "0":
+            der = derive_relay_guidance(env, kit, top)      # no kit_rtl step wrote the file: relays still come in
+            if der:
+                recs, source = recs + der, "file+derived"
     elif os.environ.get("OT_LEC_GUIDANCE", "1") == "0":
         recs, source = [], "disabled"
     else:
@@ -9005,6 +9034,8 @@ def guidance_ties(g, ports):
     widths = {p: w for p, d, w, lo in ports if d == "input"}
     out = {}
     for p, (v, rid) in sorted(g["ties"].items()):
+        if RESET_PORT.match(p) or re.match(r"^(?:\w+_)?clk(?:_\w+)?$|^clock", p, re.I):
+            raise LecError(f"guidance {rid}: tie on {p}: a reset / clock port is never tied by guidance")
         if p not in widths:
             raise LecError(f"guidance {rid}: tie on {p}, which is not an input port of the top")
         if v >> widths[p]:
@@ -9033,6 +9064,31 @@ def guidance_renames(L, g, rec):
         L.gonly = sorted(set(L.gp) - set(L.tp))
         L.tonly = sorted(set(L.tp) - set(L.gp))
     return n
+
+
+def guidance_sides(L, g, rec):
+    """merge / constant records name registers, not a side: a register the gate dropped is gold-only, so its hint is
+    a gold hint (a 'both' hint would be skipped and a wrong record would escape as not applicable); a reference that
+    is on neither side is an error"""
+    out = []
+    for e in g["hints"]:
+        sd, k, h = e
+        if (sd, k) not in g["resolve"]:
+            out.append(e)
+            continue
+        rid = g["hint_src"].pop((sd, k))
+        refs = [k] + ([h[2]] if h[0] == "eq" else [])
+        miss = [x for x in refs if x not in L.gp and x not in L.tp]
+        if miss:
+            _guidance_err(rec, rid, f"references on neither side: {miss}")
+            continue
+        nsd = "both" if k in L.matched else "gold" if k in L.gp else "gate"
+        if h[0] == "eq" and nsd == "gate" and h[2] not in L.gp:
+            _guidance_err(rec, rid, f"merge survivor {h[2]} is not an RTL register")
+            continue
+        out.append([nsd, k, h])
+        g["hint_src"][(nsd, k)] = rid
+    g["hints"] = out
 
 
 def guidance_identity(L, g, rec):
@@ -9115,9 +9171,12 @@ def _side_next(L, side, key):
 
 
 def guidance_stage_checks(L, g, rec, work, conflicts, log):
-    """pipeline_stage_added: on each side that has the stage registers, every stage bit's next state must be the
-    previous stage bit (stage 1: the source bit), or the declared reset value while the reset reference is active:
-    an exact n-cycle delay line.  One SAT obligation per bit and stage (prove); any failure refutes the record."""
+    """pipeline_stage_added: the stage registers must exist on each side that has any of them (a partial stage is an
+    error, a gate without them is an error); on the gold (the RTL the producer changed, or the spliced ghost chain)
+    every stage bit's next state must be the previous stage bit (stage 1: the source bit), or the declared reset value
+    while the reset reference is active: an exact n-cycle delay line, one SAT obligation per bit and stage (prove); any
+    failure refutes the record.  The gate is then proved equal to that gold in lockstep by the main miter, which makes
+    the whole check a latency-shifted equivalence."""
     res = []
     nets = _alias_index(L.galias)
     for s0 in g["stages"]:
@@ -9130,10 +9189,23 @@ def guidance_stage_checks(L, g, rec, work, conflicts, log):
             regs = [k for st in s["stages"] for k in st]
             have = [k for k in regs if k in P]
             if not have:
+                if side == "gate" and not os.environ.get("OT_LEC_PART_RE"):
+                    _guidance_err(rec, s["id"], f"gate: none of the {len(regs)} stage registers is in the netlist")
                 continue
             if len(have) != len(regs):
+                if os.environ.get("OT_LEC_PART_RE"):
+                    continue                  # a cone partition cut part of the stage: judged in the whole design
                 _guidance_err(rec, s["id"], f"{side}: {len(regs) - len(have)} of {len(regs)} stage registers missing "
                                             f"(first {[k for k in regs if k not in P][:4]})")
+                continue
+            if side == "gold" and set(regs) <= set(g.get("ghost_keys", ())):
+                res.append(dict(record=s["id"], bus=s["bus"], side=side, n=s["n"], bits=len(s["src"]), obligations=0,
+                                failed=0, note="ghost chain spliced by lec.py: checked by the lockstep proof"))
+                continue
+            if side == "gate":
+                # the netlist side is covered by the lockstep proof against the gold (or the gold's ghost chain): its
+                # reset net may be driven by a merged / re-pointed relay copy, equal to the ref only modulo the proved
+                # correspondence, so a per-side obligation there would refute a correct record
                 continue
             prev = list(s["src"])
             aig = L.gold if side == "gold" else L.gate
@@ -9268,6 +9340,15 @@ def guidance_ghosts(g, gold, gmap, gate, tmap, rec):
                 _guidance_err(rec, s["id"], f"ghost: gate consumer {key} has no gold point of that name")
                 continue
             cons.append(key)
+        # the declared consumer set: 'all' = every gold compare point that reads the source (no reader may stay
+        # undelayed), else the listed points exactly; a block-interface latency change is never silent
+        gsrc = _taint(gold, {gp[k] >> 1 for k in s["src"]})
+        greaders = sorted(key for idx, key in gk.items() if key and gsrc[gold["latches"][idx] >> 1])
+        want = greaders if s["consumers"] == "all" else sorted(s["consumers"])
+        if sorted(cons) != want:
+            _guidance_err(rec, s["id"], f"ghost: the gate delays {len(cons)} consumer(s), the record declares "
+                                        f"{len(want)} (first difference "
+                                        f"{sorted(set(cons) ^ set(want))[:4]}); every reader of the source is listed")
         rlit = gp[s["reset"]["ref"]] if s["reset"] else None
         act = None if rlit is None else (rlit if s["reset"]["active"] else rlit ^ 1)
         prev = [gp[k] for k in s["src"]]
@@ -9299,7 +9380,8 @@ def guidance_ghosts(g, gold, gmap, gate, tmap, rec):
                 continue
             new["latches"][gi] = nr
         rec["guidance"].setdefault("ghosts", []).append(dict(record=s["id"], bus=s["bus"], n=s["n"], bits=w,
-                                                             consumers=len(cons)))
+                                                             consumers=len(cons), consumer_points=sorted(cons),
+                                                             ghost_keys=[k for st in s["stages"] for k in st]))
     new["A"] = len(ands) // 2
     if len(new["latches"]) != new["L"]:
         raise LecError("ghost splice: latch count mismatch")
@@ -9331,7 +9413,7 @@ def guidance_outcomes(L, g, rec):
         if cur is not None and tuple(cur) == eff[2]:
             out["held"] += 1
             g.setdefault("held_keys", set()).add((eff[0], eff[1]))
-        elif cur is not None:
+        elif cur is not None and (eff[0], eff[1]) not in g.get("dropped", set()):
             out["superseded"] += 1
         else:
             out["refuted"] += 1
@@ -9538,7 +9620,10 @@ def check(kit, netlist=None, out=None, gold_frontend=None, conflicts=1000, port_
             if clash:
                 raise LecError(f"guidance ties {clash[:4]} are clock-tap ties too")
             ties.update(gties)
-            rec["guidance"]["ties"] = dict(n=len(gties), ports=sorted(gties)[:40])
+            # an ASSUMPTION (the parent drives these constants), like Formality set_constant: listed in full and named
+            # in the verdict note; the strap values themselves are checked by straps.py / strap_lec.py at the parent
+            rec["guidance"]["ties"] = dict(n=len(gties), assumptions=[dict(port=p, value=G["ties"][p][0],
+                                                                           record=G["ties"][p][1]) for p in sorted(gties)])
         if taps:
             rec["clock_tap_ties"] = dict(taps, n=len(ties))
         (out / "wrap_gold.v").write_text(wrapper_verilog(top, tops[top], top_params(env) if gold_fe == "verilog"
@@ -9587,7 +9672,9 @@ def check(kit, netlist=None, out=None, gold_frontend=None, conflicts=1000, port_
         L = Lec(gold_aig, gmap, gate_aig, tmap, port_map)
         L.kit_reset_ports = kit_reset_ports(kit)
         rec["guidance"]["renamed"] = guidance_renames(L, G, rec)
-        guidance_identity(L, G, rec)
+        guidance_sides(L, G, rec)
+        if not part_inc:                  # identity / presence claims are judged on the whole design only
+            guidance_identity(L, G, rec)
         if G["stages"]:
             guidance_stage_checks(L, G, rec, out, conflicts, log)
         L.async_reset_regs = {s: read_async_resets(out / f"{s}.ys.log", out / f"{s}_b.ys.log") for s in ("gold", "gate")}
@@ -9634,6 +9721,8 @@ def check(kit, netlist=None, out=None, gold_frontend=None, conflicts=1000, port_
             rec["hints"] = dict(file=str(hf) if hf.is_file() else None,
                                 sha256=hashlib.sha256(hf.read_bytes()).hexdigest() if hf.is_file() else None)
             rec["hints"].update(apply_hints(L, supplied, out, conflicts, log))
+            dk = set(rec["hints"]["dropped"]) if isinstance(rec["hints"]["dropped"], list) else set()
+            G["dropped"] = {(e[0], e[1]) for e in G["hints"] if e[1] in dk or (e[2][0] == "eq" and e[2][2] in dk)}
             rec["hints"]["skipped"] = len(rec["hints"]["skipped"])
             rec["hints"]["dropped"] = dict(n=len(rec["hints"]["dropped"]), first=rec["hints"]["dropped"][:40])
         if os.environ.get("OT_LEC_AUTO_TWINS", "1") != "0":
@@ -9675,6 +9764,11 @@ def check(kit, netlist=None, out=None, gold_frontend=None, conflicts=1000, port_
         t1 = time.time()
         esc = {}
         status = prove(m, out, conflicts, log, tag="miter", escalate=esc)
+        for gh in rec.get("guidance", {}).get("ghosts", []):      # a latency claim the lockstep proof refutes
+            bad = [n for n in gh["ghost_keys"] + gh["consumer_points"] if status.get(n, "proved") != "proved"]
+            if bad:
+                _guidance_err(rec, gh["record"], f"latency-shifted compare fails on {len(bad)} ghost / consumer "
+                                                 f"point(s) (first {bad[:4]})")
         rec["t_prove_s"] = round(time.time() - t1, 1)
         rec["escalated_cones"] = {k: (dict(n=len(v), first=v[:40]) if isinstance(v, list) else v)
                                   for k, v in esc.items()}
@@ -9776,6 +9870,11 @@ def check(kit, netlist=None, out=None, gold_frontend=None, conflicts=1000, port_
             if rec["x_dont_care_points"]["n"]:
                 rec["note"] += (f"; {rec['x_dont_care_points']['n']} of them reach an RTL X (don't care: equal "
                                 f"wherever the RTL is not X)")
+            gt = rec.get("guidance", {}).get("ties")
+            if gt:
+                rec["note"] += f"; under {gt['n']} guidance tie assumption(s) (parent-driven constant inputs)"
+            for gh in rec.get("guidance", {}).get("ghosts", []):
+                rec["note"] += f"; latency-shifted: {gh['bus']} +{gh['n']} cycle(s) at {gh['consumers']} point(s)"
         gerr = rec["guidance"]["errors"]
         if gerr:
             msg = (f"{len(gerr)} guidance record(s) refuted or inconsistent (first: " +
@@ -10003,7 +10102,8 @@ def _provenance(kit=None):
 
 PROOF_OPTIONS = ("OT_LEC_HINTS_PRESEED", "OT_LEC_SUPERSET_VEC", "OT_LEC_EARLY_COMPARE",
                  "OT_LEC_ENABLE_FILL_GUARD", "OT_LEC_REPLICA_MATCH",
-                 "OT_LEC_MEM_LANES", "OT_LEC_PARITY_TERMS", "OT_LEC_PART_RE", "OT_LEC_RELAY_HINTS")
+                 "OT_LEC_MEM_LANES", "OT_LEC_PARITY_TERMS", "OT_LEC_PART_RE", "OT_LEC_RELAY_HINTS",
+                 "OT_LEC_GUIDANCE", "OT_LEC_GUIDANCE_STRICT", "OT_LEC_GUIDANCE_FILES")
 
 
 def nowiden_retry(r, out, run):
