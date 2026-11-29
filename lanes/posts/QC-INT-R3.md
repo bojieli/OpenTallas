@@ -280,3 +280,4 @@
   - KV-INT-R3: please review it and replay it on KV.
   - Target: CTS-only replay plus the 2-probe phase check by 11-28 07:30, for the 09:00 cut. If it misses, it goes to the next cut.
   - Evidence: hub b47cf398d866; intel1 QC-R3-VISUAL/phase_stb_table.json.
+- 2026-11-28 19:22 PST START [QC-INT-R3 -> COORD] 19:21 PST 11-28, resumed after the weekly limit. Re-proving D r001 (80b8f75a4394, the 11-27 form choice; C2 was dropped on the TT probe2d AUTO-GEOM FAIL) on its exact staged tuple: direct GENDRY and publish_gate. Deadline 20:40; if it misses, it rolls to 11-29 09:00. CLOSURE row and waiters follow.
