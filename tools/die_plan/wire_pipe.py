@@ -813,7 +813,7 @@ def ist_bus_of(name):
     return m.group(1) if m else None
 
 
-def classify(rec, c, fanout=0, reversed_buses=(), fanout_min=32, detour_max=1.5):
+def classify(rec, c, fanout=0, reversed_buses=(), fanout_min=32, detour_max=1.5, load_spread_um=None, spread_min_um=300.0):
     """one failing placed path -> (class, why).  Checked in this order: skew, logic depth, station order, fan-out, driver
     placement (detour), stage count (span over the fastest layer), layer (span closes only on M6/M7), repair."""
     acc = -float(c.get("accept_slack_ps", 42.0))
@@ -829,8 +829,9 @@ def classify(rec, c, fanout=0, reversed_buses=(), fanout_min=32, detour_max=1.5)
     rb = {ist_bus_of(rec["start"]), ist_bus_of(rec["end"])} & set(reversed_buses)
     if rb:
         return "stage-order-bound", f"bus {sorted(rb)[0]} station order reversed in the kit"
-    if fanout >= fanout_min:
-        return "fanout-bound", f"driver {bus_key(rec['start'])} reaches {fanout} failing endpoints"
+    if fanout >= fanout_min and (load_spread_um is None or load_spread_um >= spread_min_um):
+        return "fanout-bound", (f"driver {bus_key(rec['start'])} reaches {fanout} failing endpoints"
+                                + (f" spread {load_spread_um:.0f} um" if load_spread_um is not None else ""))
     span, path = rec.get("span_um", 0.0), rec.get("path_um", 0.0)
     tab = c["ps_per_um"]
     k_lo = float(tab["default"])
@@ -856,13 +857,17 @@ def bus_key(name):
 def paths_ledger(rpt_text, geo_text, c, reversed_buses=(), fanout_min=32):
     recs = parse_report(rpt_text)
     geo = parse_geo(geo_text) if geo_text else {}
-    fan = {}
-    for r in recs:
+    fan, ends_xy = {}, {}
+    for i, r in enumerate(recs):
         fan.setdefault(bus_key(r["start"]), set()).add(r["end"])
+        if i in geo:
+            ends_xy.setdefault(bus_key(r["start"]), []).append(geo[i]["to"])
+    spread = {k: (max(p[0] for p in v) - min(p[0] for p in v) + max(p[1] for p in v) - min(p[1] for p in v)) for k, v in ends_xy.items()}
     groups = {}
     for i, r in enumerate(recs):
         r.update(geo.get(i, {}))
-        r["class"], r["why"] = classify(r, c, len(fan.get(bus_key(r["start"]), ())), reversed_buses, fanout_min)
+        k0 = bus_key(r["start"])
+        r["class"], r["why"] = classify(r, c, len(fan.get(k0, ())), reversed_buses, fanout_min, load_spread_um=spread.get(k0))
         r["need"] = path_stages(r, c)
         r["need_noskew"] = path_stages_noskew(r, c)
         r["kind"] = ("zero-logic" if r["n_logic"] == 0 else "logic") if r["need"] != LOGIC else "logic-bound"

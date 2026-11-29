@@ -416,6 +416,8 @@ def test_classifier_orders_skew_logic_order_fanout_detour_stage_layer():
     assert W.classify(dict(r, logic_ps=500.0), c)[0] == "logic-depth-bound"
     assert W.classify(dict(r, end="u_bound.u_ist_unit_o1_2.q[0]"), c, reversed_buses=["unit_o1"])[0] == "stage-order-bound"
     assert W.classify(r, c, fanout=64)[0] == "fanout-bound"
+    # t12 xsw2: 512 loads inside a 102 um box, the driver 385 um away -> a seat problem, not a duplication one
+    assert W.classify(r, c, fanout=64, load_spread_um=102.0)[0] == "driver-placement-bound"
     assert W.classify(dict(r, span_um=1700.0, path_um=1800.0), c)[0] == "stage-bound"
     assert W.classify(dict(r, span_um=900.0, path_um=950.0), c)[0] == "layer-bound"
     assert W.classify(dict(r, span_um=300.0, path_um=320.0), c)[0] == "repair-bound"
