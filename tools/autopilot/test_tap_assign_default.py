@@ -34,6 +34,16 @@ class TapAssignDefault(unittest.TestCase):
         c2 = cfg(item_env={"t_open": {"OT_TAP_ASSIGN": "report"}})
         self.assertEqual(KW.wave_gen_env(c2, "s81", "t_open")["OT_TAP_ASSIGN"], "report")
 
+    def test_private_spec_captured_before_the_default_is_not_stale(self):
+        c = cfg()
+        base = {k: v for k, v in KW.wave_gen_env(c, "s81", "t1").items() if k not in ("OT_MULTIVT", "OT_TAP_ASSIGN")}
+        old = {"private": {"wave_env": dict(base)}, "die": "s81", "item": "t1"}
+        self.assertEqual(KW.private_spec_stale(old, cfg=c), "")
+        new = {"private": {"wave_env": dict(base, OT_TAP_ASSIGN=KW.TAP_ASSIGN_DEFAULT, OT_MULTIVT=KW.MULTIVT_DEFAULT)}, "die": "s81", "item": "t1"}
+        self.assertEqual(KW.private_spec_stale(new, cfg=c), "")
+        gone = {"private": {"wave_env": {"OT_TAP_ASSIGN": KW.TAP_ASSIGN_DEFAULT}}, "die": "s81", "item": "t1"}
+        self.assertIn("stale", KW.private_spec_stale(gone, cfg=cfg(tap_assign_default=False)))
+
 
 if __name__ == "__main__":
     unittest.main()

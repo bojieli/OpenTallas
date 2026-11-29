@@ -29,9 +29,10 @@ def test_signed_hbm_explicit_and_opt_out_untouched():
 
 def test_private_spec_captured_before_the_default_is_not_stale():
     c = cfg()
-    old = {"private": {"wave_env": {}}, "die": "s81", "item": "t1"}
+    base = {k: v for k, v in KW.wave_gen_env(c, "s81", "t1").items() if k not in ("OT_MULTIVT", "OT_TAP_ASSIGN")}  # other die defaults (stops-off cell waiver)
+    old = {"private": {"wave_env": dict(base)}, "die": "s81", "item": "t1"}
     assert KW.private_spec_stale(old, cfg=c) == ""
-    new = {"private": {"wave_env": {"OT_MULTIVT": "lvt+slvt"}}, "die": "s81", "item": "t1"}
+    new = {"private": {"wave_env": dict(base, OT_MULTIVT="lvt+slvt")}, "die": "s81", "item": "t1"}
     assert KW.private_spec_stale(new, cfg=c) == ""
     gone = {"private": {"wave_env": {"OT_MULTIVT": "lvt+slvt"}}, "die": "s81", "item": "t1"}
     assert "stale" in KW.private_spec_stale(gone, cfg=cfg(multivt_default=False))

@@ -9568,7 +9568,8 @@ def private_spec_stale(sp, cfg=None, loader=None):
     import env_provenance as EP
     # TOOL-MULTIVT 11-29: the multi-VT die default arriving does not make a private spec captured before it stale (that
     # spec runs as captured: an in-flight private kit is never refused for it); a spec captured with it compares as usual
-    _mvt = multivt_default(c, die, item) if isinstance(c, dict) else {}
+    # TOOL-TAPASSIGN 11-29: the same holds for the tap_assign die default (OT_TAP_ASSIGN)
+    _mvt = (multivt_default(c, die, item) | tap_assign_default(c, die, item)) if isinstance(c, dict) else {}
     now = {k: v for k, v in now.items() if k not in _mvt or k in (pv.get("wave_env") or {})}
     diff = EP.env_diff(pv.get("wave_env"), now)
     if diff:
