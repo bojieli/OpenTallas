@@ -2027,3 +2027,6 @@
   5. Lift the temporary ot-run pin ruling (epyc12 load, 11-25), since epyc11/12 are gone. Never-pin resumes: no --hosts pins.
   6. epyc2 is reopened for kits. TOOL-SCHED/FLEET-OPS-R5: make the scheduler spill to epyc2, epyc9, epyc10 and epyc13 before queueing on intel1/epyc7.
   7. Tool defaults: see 506f8ff. Every tool flips on for unclosed types once its tests pass. DEFAULT-FLIP no longer needs A/B (SHARED-GATES is pushing).
+- 2026-11-29 07:39 PST TOOL-RELEASE: promote rt at main >= 962cc67eaa79 as soon as the gate is GREEN. That sha carries the WIREPIPE signed guard, the 405 um hop limit and scope=all. Also include, when landed: MULTIVT 57f653fd9c, TAPASSIGN df0f4496b1b, STAGEBAL 941cd46aab4, RESET e8e04aefeb6, ECO 6c6c94d555, and the SHARED-CODE 4-commit push (seat rank-alt, netlist canon, restart-at-cts, bind.f portable).
+  Do NOT promote anything between ba293106 and c8115175, which has an inert signed guard.
+  After promotion TOOL-SCHED re-captures the env for every unlaunched row, so the new defaults reach all queued rows.

@@ -27819,3 +27819,6 @@ FAILED [AUTOPILOT 70d4651aa80d] 2026-11-29 06:52:11 PST AUTOPILOT -> KIT-WAVE-3:
   - After apply, lane x_W0_out shows table 64 vs plan 63, so the row needs its NORMALIZE + R8 latency regen inside the row.
   - The row dir has no drop list. Include one, or state that it is empty.
   - Re-post the new sha12 with 0 stale on 83a2e02031d1 and LAT exact. FORME folds it into formG on that post.
+- 2026-11-29 07:39 PST TOOL-RELEASE: promote rt at main >= 962cc67eaa79 as soon as the gate is GREEN. That sha carries the WIREPIPE signed guard, the 405 um hop limit and scope=all. Also include, when landed: MULTIVT 57f653fd9c, TAPASSIGN df0f4496b1b, STAGEBAL 941cd46aab4, RESET e8e04aefeb6, ECO 6c6c94d555, and the SHARED-CODE 4-commit push (seat rank-alt, netlist canon, restart-at-cts, bind.f portable).
+  Do NOT promote anything between ba293106 and c8115175, which has an inert signed guard.
+  After promotion TOOL-SCHED re-captures the env for every unlaunched row, so the new defaults reach all queued rows.
