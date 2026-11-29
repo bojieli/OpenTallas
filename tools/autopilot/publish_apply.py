@@ -598,8 +598,13 @@ def adopt_bind_plan(cfg, die, tree, copy, stamp, host):
     for item, ii in sorted((d.get("item_inputs") or {}).items()):
         if isinstance(ii, dict) and isinstance((ii.get("kit_rtl") or {}).get("bind_out"), str) and ii["kit_rtl"]["bind_out"] == old:
             ops.append({"op": "replace", "path": f"/dies/{die}/item_inputs/{item.replace('~', '~0').replace('/', '~1')}/kit_rtl/bind_out", "value": dest})
-    hosts = [h for h in (d.get("gen_hosts") or []) if h != host]
-    return dict(out=f"{copy.rstrip('/')}/{POSTBIND_DIR}/out", dest=dest, hosts=hosts, old_bind=old, patch=ops)
+    # P-POSTBIND-STAGING-PARTIAL (FABLE-FLOW-2250): kits and probes also run on the die's own hosts (dies.<die>.hosts), not only the gen hosts; a host that never got the copy
+    # read a bind.f naming files it did not have (KV D: 62/157 missing on epyc7).  gen hosts must take the copy; die-only hosts are best effort (warned and left out when unreachable)
+    retired = set(cfg.get("retired_hosts") or ())
+    gen = [h for h in (d.get("gen_hosts") or []) if h != host and h not in retired]
+    extra = [h for h in (d.get("hosts") or []) if h != host and h not in retired and h not in gen]
+    return dict(out=f"{copy.rstrip('/')}/{POSTBIND_DIR}/out", copy=copy.rstrip("/"), tree=tree.rstrip("/"), dest=dest, hosts=gen + extra, best_effort=extra,
+                old_bind=old, patch=ops)
 
 
 def adopt_bind_seal_sh(plan_):
@@ -608,6 +613,12 @@ def adopt_bind_seal_sh(plan_):
     o, d = q(plan_["out"]), q(plan_["dest"])
     return (f"set -euo pipefail\ntest -f {o}/native_topology.json\nif [ -e {d} ]; then echo ADOPT_SEAL exists {d}; exit 0; fi\ntest ! -e {d}.part\n"
             f"cp -a {o} {d}.part\nchmod -R a-w {d}.part\nmv {d}.part {d}\necho ADOPT_SEAL {d}\n")
+
+
+def bindf_complete_sh(dest):
+    """host side: every file the sealed bind's bind.f names is present on this host (a bind without bind.f passes; the topology test above still applies)"""
+    b = shlex.quote(dest.rstrip("/") + "/bind.f")
+    return f"{{ test ! -f {b} || ! awk 'NF' {b} | while read -r f; do test -f \"$f\" || echo \"BINDF-MISSING $f\"; done | grep -m3 BINDF-MISSING; }}"
 
 
 def bind_copy_of_record(cfg, copy):
@@ -640,12 +651,23 @@ def cmd_adopt_bind(a, run=subprocess.run, check_fn=None):
         return 2
     e = "ssh -o BatchMode=yes -o ControlPath=none -o ConnectTimeout=15"
     out_ = shlex.quote(plan_["out"] + "/")
-    for h in plan_["hosts"]:
+    skipped = []
+    for h in list(plan_["hosts"]):
         # SNAP-RO-1119 (FABLE-FLOW-0035): the kits name HDL files INSIDE the post-bind copy (<copy>/_postbind/out/rtl/...); the sealed bind alone left the copy on the bind host only
         # (QC n46_s1_postbind and KV D25e: SRC-INCOMPLETE on every other gen host).  Both travel, to the same paths.
+        # P-POSTBIND-STAGING-PARTIAL: bind.f also names <copy>/rtl/... and <copy>/physical/... (the tree files the post-bind rewrote), so the WHOLE copy travels: everything outside
+        # _postbind hardlinked against the tree already on that host (--link-dest; unchanged files cost nothing), then _postbind/out, then the seal
+        cp_ = shlex.quote(plan_["copy"] + "/")
         r = run(["ssh", "-o", "BatchMode=yes", "-o", "ControlPath=none", a.host,
-                 f"ssh -n -o BatchMode=yes -o ControlPath=none {h} {shlex.quote('mkdir -p ' + shlex.quote(plan_['out']))} && rsync -a -e {shlex.quote(e)} {out_} {h}:{out_} && "
-                 f"rsync -a -e {shlex.quote(e)} {shlex.quote(plan_['dest'] + '/')} {h}:{shlex.quote(plan_['dest'] + '/')}"], capture_output=True, text=True, timeout=1800)
+                 f"ssh -n -o BatchMode=yes -o ControlPath=none {h} {shlex.quote('mkdir -p ' + shlex.quote(plan_['out']))} && "
+                 f"rsync -a --exclude=/{POSTBIND_DIR}/ --link-dest={shlex.quote(plan_['tree'])} -e {shlex.quote(e)} {cp_} {h}:{cp_} && "
+                 f"rsync -a -e {shlex.quote(e)} {out_} {h}:{out_} && "
+                 f"rsync -a -e {shlex.quote(e)} {shlex.quote(plan_['dest'] + '/')} {h}:{shlex.quote(plan_['dest'] + '/')}"], capture_output=True, text=True, timeout=3600)
+        if r.returncode and h in plan_["best_effort"]:
+            print(f"ADOPT-BIND {a.die}: WARN die-only host {h} did not take the bind rc {r.returncode}: {(r.stderr or r.stdout)[-160:]}; left out (stage it before kits run there)")
+            plan_["hosts"].remove(h)
+            skipped.append(h)
+            continue
         if r.returncode:
             print(f"ADOPT-BIND {a.die}: replicating the bind to {h} failed rc {r.returncode}: {(r.stderr or r.stdout)[-200:]}; nothing switched")
             return 2
@@ -654,7 +676,8 @@ def cmd_adopt_bind(a, run=subprocess.run, check_fn=None):
     for h in [a.host] + list(plan_["hosts"]):
         r = run(["ssh", "-n", "-o", "BatchMode=yes", "-o", "ControlPath=none", "-o", "ConnectTimeout=15", h,
                  f"test -f {shlex.quote(plan_['dest'] + '/native_topology.json')} && test -d {shlex.quote(plan_['out'])} && "
-                 f"{{ test ! -d {shlex.quote(plan_['out'] + '/rtl')} || test -n \"$(ls -A {shlex.quote(plan_['out'] + '/rtl')} | head -1)\"; }}"], capture_output=True, text=True, timeout=300)
+                 f"{{ test ! -d {shlex.quote(plan_['out'] + '/rtl')} || test -n \"$(ls -A {shlex.quote(plan_['out'] + '/rtl')} | head -1)\"; }} && "
+                 + bindf_complete_sh(plan_["dest"])], capture_output=True, text=True, timeout=300)
         if r.returncode:
             bad.append(f"{h} (rc {r.returncode})")
     if bad:

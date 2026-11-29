@@ -847,3 +847,54 @@ def test_postbind_parallel_refusal_names_current_parallel_pin(tmp_path):
         assert p.returncode == 6 and "Current parallel-capable pin" not in p.stderr
     finally:
         _chmod_back(tmp_path)
+
+
+def test_adopt_bind_replicates_the_whole_copy_to_gen_and_die_hosts_and_proves_bind_f(tmp_path):
+    # P-POSTBIND-STAGING-PARTIAL (FABLE-FLOW-2250): bind.f names <copy>/rtl and <copy>/physical too; die-only hosts (kits/probes) need the copy; retired hosts are skipped
+    C, cfg = _adopt_cfg(tmp_path)
+    cfg["dies"]["s81"]["hosts"] = ["epyc8", "epyc7", "intel1", "epyc3"]
+    cfg["retired_hosts"] = ["epyc3"]
+    (C / "autopilot/kit_wave.json").write_text(json.dumps(cfg))
+    p = PA.adopt_bind_plan(cfg, "s81", "/t/tree", "/t/tree_postbind_0101", "0101", "epyc8")
+    assert p["hosts"] == ["epyc10", "intel1", "epyc7"] and p["best_effort"] == ["epyc7"] and p["copy"] == "/t/tree_postbind_0101"
+    calls = []
+    def run(argv, **k):
+        calls.append(argv)
+        if argv[0] == "ssh" and "bash -s" in argv[-1]:
+            return _R(0, "ADOPT_SEAL /t/tree_bind_0101\n")
+        if argv[0] == "ssh" and "rsync" in argv[-1] and " epyc7 " in argv[-1]:
+            return _R(255, "", "ssh: connect to host epyc7: timed out")
+        return _R(0)
+    a = argparse.Namespace(die="s81", lane="L", tree="/t/tree", copy="/t/tree_postbind_0101", host="epyc8", id="u1", stamp="0101", coord=str(C))
+    rc = PA.cmd_adopt_bind(a, run=run, check_fn=lambda obj, run=None: (True, "ok"))
+    assert rc == 0                                                                     # an unreachable die-only host warns, it does not block
+    rs = [c[-1] for c in calls if c[0] == "ssh" and "rsync" in c[-1]]
+    assert len(rs) == 3 and all("--link-dest=/t/tree " in r and "--exclude=/_postbind/" in r and "/t/tree_postbind_0101/ " in r for r in rs)
+    proofs = [c for c in calls if c[0] == "ssh" and c[1] == "-n" and "native_topology.json" in c[-1]]
+    assert sorted(c[-2] for c in proofs) == ["epyc10", "epyc8", "intel1"] and all("/t/tree_bind_0101/bind.f" in c[-1] for c in proofs)
+
+
+def test_adopt_bind_gen_host_replica_failure_still_blocks(tmp_path):
+    C, cfg = _adopt_cfg(tmp_path)
+    def run(argv, **k):
+        if argv[0] == "ssh" and "bash -s" in argv[-1]:
+            return _R(0, "ADOPT_SEAL x\n")
+        return _R(23, "", "rsync boom") if ("rsync" in argv[-1] and " intel1 " in argv[-1]) else _R(0)
+    a = argparse.Namespace(die="s81", lane="L", tree="/t/tree", copy="/t/c", host="epyc8", id="u", stamp="1", coord=str(C))
+    assert PA.cmd_adopt_bind(a, run=run, check_fn=lambda *x, **y: (True, "")) == 2
+
+
+def test_bindf_complete_sh_fails_on_a_missing_named_file(tmp_path):
+    import subprocess
+    d = tmp_path / "bind"
+    d.mkdir()
+    have = tmp_path / "have.sv"
+    have.write_text("module a; endmodule\n")
+    (d / "bind.f").write_text(f"{have}\n\n")
+    ok = lambda: subprocess.run(["bash", "-c", "set -euo pipefail; " + PA.bindf_complete_sh(str(d))], capture_output=True, text=True)
+    assert ok().returncode == 0
+    (d / "bind.f").write_text(f"{have}\n{tmp_path / 'gone.sv'}\n")
+    r = ok()
+    assert r.returncode != 0 and "BINDF-MISSING" in r.stdout and "gone.sv" in r.stdout
+    (d / "bind.f").unlink()
+    assert ok().returncode == 0
