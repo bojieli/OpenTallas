@@ -1,0 +1,314 @@
+#!/usr/bin/env python3
+"""HARD-RING-SEAT (KV-SPLIT 11-29, C-CELLCAP-NATIVE, OWNER 11-28 "build EDA tooling"): realise soft clock-landing rings of a
+partition type as SIGNED hard child ring cores (the KV-HUBWO-SPLIT / KV-D28-HUBRING form), tool-seated, 0 added cycles.
+
+    hard_ring_seat.py PLAN.json --type T --rtl BOUND_PART.sv --out OUT_PLAN.json --report REP.json
+                      [--buses b1,b2 | --auto] [--drop-param NARROW] [--grid 8.64] [--halo 4.32] [--reach 402.84]
+
+Why: a soft ot_dp_clk_landing_cas ring is synthesised flat into its parent (kv3_hub_Wi: 84 rings = 217k of 406,762 cells, over
+the 400k run cap).  A signed ring master with the EXACT parent parameters is a hard sub-block: the ring becomes a macro of the
+parent (0 std cells there), its ports are the ring's existing ports (no new nets cross a new boundary, no cycles).
+
+Every value is derived, none is typed in:
+  master    the plan's own catalogue: every partition_types[*].hard_cores[] entry with param_wrap.base ot_dp_clk_landing_cas
+            (module, lef, lib, pins_file, outline_um, cells, track_offset_um).  A ring takes a master only when the master's
+            params equal the ring's BOUND params (parsed from the bound part RTL, `ot_dp_clk_landing_cas #(...) u_cland_<bus>`)
+            minus --drop-param (default NARROW: the hub_Wo precedent "exact parent params without NARROW"), and the master's
+            face class (_ew_ / _ns_ in its name) matches the face of the ring's landing pin.  No match -> the ring is reported
+            NO-MASTER and left soft (never an approximate master).
+  orient    ew master: d face W.  Landing pin on the W face -> R0, E face -> MY.  ns master: d face S; S -> R0, N -> MX.
+  origin    least shift from the band centre on the --grid lattice (G0 hard_cores lattice), box grown by --halo clear of the
+            cland_band_fit planning obstacle set (hard cores + reset clearance, keepouts, other SOFT bands, ft bit sites /
+            stations, reset relay / start / status groups, collector tree sites, PHY supply) and of the cores seated earlier
+            in the same run, inside the outline margin, far corner <= --reach from the landing pin (cland_band_fit REACH).
+  reset_net the ring's bound rst_n net (the reader-start relay that already drives it).
+  core tap  one early clock.taps row per seated ring (kind core, <inst>.clk), the KV-ASTK-EARLYTAP form the same masters carry
+            on hub_Wo/Eo/Ei: insertion_ps / insertion_ff_ps = the master view's SIGNED clock_contract.json pin-register means
+            (clk, tt / ff; beside the master LEF), budget_owner SIGNED:<signoff_source>, xy = the master's clk pin
+            (pins_file, core R0 frame) under orient at origin.  Without it plan_timing_audit flags the core clock depth
+            (> budget - 50 ps, no early tap).  A master with no signed contract -> NO-CONTRACT, the ring stays soft.
+  wreg      a master signed with WREG=1 lists its bus in clock.landing_ring_wreg.buses (created as {buses, dsrep, write_chunk}
+            from the master's DSREP / WRITE_CHUNK when the type has none: the hub_Wo form).  The soft ring took WREG from the
+            reach default (clock_landings.ring_wreg_reach), which a hard child never gets, so without the listing the bound
+            ring drops WREG / WRITE_CHUNK and the strict bind fails EMIT "bound ring ... differs from its signed hard child".
+  band      keeps its rect (a hard-ring band is not a placement region: landing_band_core HARD-RING-BAND-1) and gains hard_core.
+Rings are seated largest width first.  Exit 0 when every requested ring is seated (or --auto: when >= 1 ring is seated).
+"""
+import argparse
+import copy
+import json
+import math
+import os
+import re
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+_RT = HERE if (HERE / "cland_band_fit.py").exists() else Path(os.environ.get("OT_RT_CURRENT", "")) / "tools" / "die_plan"
+sys.path.insert(0, str(_RT))
+sys.path.insert(0, str(_RT.parent))
+
+RING_BASES = ("ot_dp_clk_landing_cas",)
+GRID = 8.64
+HALO = 4.32
+MARGIN = 8.64
+REACH = 405 - 2.16
+FALLBACK_GRIDS = (2.16, 0.432)   # finer lattices when the G0 8.64 lattice has no clear seat (G0C WARN, as the hub_Wo rings)
+
+
+def bound_ring_params(rtl_text):
+    """{bus: {param: int}} of every `ot_dp_clk_landing_cas #(...) u_cland_<bus> (` in the bound part RTL, plus the rst_n net."""
+    out = {}
+    for m in re.finditer(r"\b(ot_dp_clk_landing_cas)\s*#\s*\((.*?)\)\s*u_cland_(\w+)\s*\((.*?)\);", rtl_text, re.S):
+        ps = {k: int(v) for k, v in re.findall(r"\.(\w+)\s*\(\s*(-?\d+)\s*\)", m.group(2))}
+        rst = re.search(r"\.rst_n\s*\(\s*([\w\[\]]+)\s*\)", m.group(4))
+        out[m.group(3)] = dict(base=m.group(1), params=ps, rst_n=rst.group(1) if rst else None)
+    return out
+
+
+def master_catalogue(raw):
+    """{module: record} of the signed ring masters the plan already instantiates (any type)."""
+    cat = {}
+    for tn, t in sorted((raw.get("partition_types") or {}).items()):
+        for hc in t.get("hard_cores") or []:
+            pw = hc.get("param_wrap") or {}
+            if pw.get("base") not in RING_BASES or not hc.get("module"):
+                continue
+            m = hc["module"]
+            if m in cat:
+                continue
+            face = "ew" if "_ew_" in m else "ns" if "_ns_" in m else None
+            cat[m] = dict(module=m, base=pw["base"], params={k: int(v) for k, v in pw["params"].items()}, face=face,
+                          lef=hc.get("lef"), lib=hc.get("lib"), pins_file=hc.get("pins_file"),
+                          outline_um=list(hc["outline_um"]), cells=hc.get("cells"),
+                          track_offset_um=list(hc.get("track_offset_um") or [0.0, 0.0]), from_type=tn)
+    return cat
+
+
+def landing_pin(F, t, lc, bus):
+    """the ring's landing pin: cland_band_fit.pin_xy (bus face window / monitor ready pin), else the forwarded clock entry
+    pin fclk_in_<bus> of landing_contract.pins (ft-slot buses whose windows are inferred from the die ports carry no
+    window in the type, but their fclk pin sits in the same face window as the data)."""
+    p = F.pin_xy(t, lc, bus)
+    if p is not None:
+        return tuple(p)
+    for q in lc.get("pins", []) or []:
+        if q.get("name") == f"fclk_in_{bus}" and q.get("xy_um"):
+            return tuple(q["xy_um"])
+    return None
+
+
+def _xf(x, y, w, h, orient):
+    return {"R0": (x, y), "MY": (w - x, y), "MX": (x, h - y), "R180": (w - x, h - y)}[orient]
+
+
+def _resolve(rel, bases):
+    for b in bases:
+        f = Path(b) / rel
+        if f.exists():
+            return f
+    return None
+
+
+def core_tap_row(m, inst, org, orient, bases, event="HARD-RING-SEAT"):
+    """the early core tap row of a seated ring from the master's signed view (None, why) when the view has no signed contract."""
+    lef = _resolve(m["lef"] or "", bases)
+    pins = _resolve(m["pins_file"] or "", bases)
+    if lef is None or pins is None:
+        return None, f"master lef/pins_file not found ({m['lef']}, {m['pins_file']})"
+    cc = lef.parent / "clock_contract.json"
+    if not cc.exists():
+        return None, f"no clock_contract.json beside {lef}"
+    c = json.loads(cc.read_text())
+    clk = (c.get("pins") or {}).get("clk") or {}
+    if not (c.get("signed") and c.get("signoff_verdict") == "SIGNED" and "tt" in clk and "ff" in clk):
+        return None, f"{cc}: not a SIGNED clk tt/ff contract"
+    pin = [q for q in json.loads(pins.read_text()).get("pins", []) if q.get("name") == "clk"]
+    if len(pin) != 1:
+        return None, f"{pins}: {len(pin)} clk pins"
+    w, h = m["outline_um"]
+    px, py = _xf(float(pin[0]["x"]), float(pin[0]["y"]), w, h, orient)
+    return dict(budget_owner=f"SIGNED:{c['signoff_source']}",
+                insertion_basis=f"pin_register_mean SPEF n={clk['tt']['n']} ({m['module']} signed view)",
+                insertion_ff_ps=round(float(clk["ff"]["mean_ps"]), 3), insertion_ps=round(float(clk["tt"]["mean_ps"]), 3),
+                kind="core", name=f"{inst}.clk",
+                note=(f"{event}: hard ring core clock pin on its own early tap (KV-ASTK-EARLYTAP form; signed "
+                      f"clock_contract means; hard_ring_seat.py)"),
+                xy=[round(org[0] + px, 4), round(org[1] + py, 4)]), None
+
+
+def pin_face(pxy, W, H):
+    x, y = pxy
+    d = {"W": x, "E": W - x, "S": y, "N": H - y}
+    return min(d, key=d.get)
+
+
+ORIENT = {("ew", "W"): "R0", ("ew", "E"): "MY", ("ns", "S"): "R0", ("ns", "N"): "MX"}
+
+
+def _hit(b, O):
+    return any(min(b[2], o[2]) > max(b[0], o[0]) + 1e-6 and min(b[3], o[3]) > max(b[1], o[1]) + 1e-6 for o in O)
+
+
+def seat(band, cw, ch, W, H, obs, pxy, grid=GRID, halo=HALO, margin=MARGIN, reach=REACH):
+    """least-shift lattice origin of a cw x ch box near the band centre, box+halo clear of obs, far corner <= reach."""
+    bx, by = (band[0] + band[2]) / 2 - cw / 2, (band[1] + band[3]) / 2 - ch / 2
+    lo_x, hi_x = math.ceil(margin / grid - 1e-9), math.floor((W - margin - cw) / grid + 1e-9)
+    lo_y, hi_y = math.ceil(margin / grid - 1e-9), math.floor((H - margin - ch) / grid + 1e-9)
+    # candidate abscissae / ordinates: the band-centred origin and every obstacle edge (box+halo just clear of it), snapped up
+    # onto the lattice (the cland_band_fit.resite candidate rule); on the coarse 8.64 lattice the whole lattice as well
+    up = lambda v: math.ceil(v / grid - 1e-6)   # noqa: E731
+    ix = {up(bx), up(bx) - 1} | {up(o[2] + halo) for o in obs} | {up(o[0] - halo - cw) - 1 for o in obs} | {lo_x, hi_x}
+    iy = {up(by), up(by) - 1} | {up(o[3] + halo) for o in obs} | {up(o[1] - halo - ch) - 1 for o in obs} | {lo_y, hi_y}
+    if grid >= GRID - 1e-9:
+        ix |= set(range(lo_x, hi_x + 1)); iy |= set(range(lo_y, hi_y + 1))
+    xs = sorted(round(i * grid, 4) for i in ix if lo_x <= i <= hi_x)
+    ys = sorted(round(j * grid, 4) for j in iy if lo_y <= j <= hi_y)
+    cands = []
+    for x in xs:
+        for y in ys:
+            if pxy is not None and max(abs(xx - pxy[0]) + abs(yy - pxy[1]) for xx in (x, x + cw) for yy in (y, y + ch)) > reach:
+                continue
+            cands.append((abs(x - bx) + abs(y - by), x, y))
+    cands.sort()
+    for _d, x, y in cands:
+        if not _hit([x - halo, y - halo, x + cw + halo, y + ch + halo], obs):
+            return [x, y]
+    return None
+
+
+def run(raw, tn, rtl_text, buses=None, auto=False, drop=("NARROW",), grid=GRID, halo=HALO, reach=REACH, event="HARD-RING-SEAT",
+        bases=(".",)):
+    import cland_band_fit as F
+    out = copy.deepcopy(raw)
+    t = out["partition_types"][tn]
+    W, H = t["outline_um"]
+    lc = ((t.get("clock") or {}).get("landing_contract") or {})
+    bands = lc.get("bands") or {}
+    bound = bound_ring_params(rtl_text)
+    cat = master_catalogue(raw)
+    hard_insts = {h.get("physical_inst") for h in t.get("hard_cores") or []}
+    want = sorted(bands) if auto else list(buses or [])
+    rep = dict(type=tn, seated=[], no_master=[], no_site=[], no_contract=[], skipped=[], soft_cells_removed_est=0)
+    picks = []
+    for bus in want:
+        b = bands.get(bus)
+        if b is None or bus not in bound:
+            rep["skipped"].append(dict(bus=bus, why="no band" if b is None else "no bound ring in the RTL"))
+            continue
+        if b.get("hard_core") or f"u_bound.u_cland_{bus}" in hard_insts:
+            rep["skipped"].append(dict(bus=bus, why="already hard"))
+            continue
+        need = {k: v for k, v in bound[bus]["params"].items() if k not in drop}
+        pxy = landing_pin(F, t, lc, bus)
+        face = pin_face(pxy, W, H) if pxy is not None else None
+        ms = [m for m in cat.values() if m["params"] == need and m["base"] == bound[bus]["base"]]
+        ok = [m for m in ms if (m["face"], face) in ORIENT]
+        if not ok:
+            if not auto or ms:
+                rep["no_master"].append(dict(bus=bus, params=need, face=face,
+                                             masters_same_params=[m["module"] for m in ms]))
+            continue
+        picks.append((need.get("W", 0), bus, sorted(ok, key=lambda m: m["module"])[0], pxy, face))
+    picks.sort(key=lambda p: (-p[0], p[1]))
+    sel = {p[1] for p in picks}
+    lc_obs = dict(lc)
+    lc_obs["bands"] = {k: v for k, v in bands.items() if k not in sel and not v.get("hard_core")}
+    seated_boxes = []
+    for _w, bus, m, pxy, face in picks:
+        obs = F.obstacles(t, tn, None, None, lc_obs, bus) + seated_boxes
+        cw, ch = m["outline_um"]
+        org, used_grid = None, grid
+        for g in [grid] + [x for x in FALLBACK_GRIDS if x < grid]:
+            org = seat(bands[bus]["rect_um"], cw, ch, W, H, obs, pxy, grid=g, halo=halo, reach=reach)
+            if org is not None:
+                used_grid = g
+                break
+        if org is None:
+            rep["no_site"].append(dict(bus=bus, master=m["module"], face=face))
+            continue
+        orient = ORIENT[(m["face"], face)]
+        inst = f"cl_{bus}"
+        tap, why = core_tap_row(m, inst, org, orient, bases, event)
+        if tap is None:
+            rep["no_contract"].append(dict(bus=bus, master=m["module"], why=why))
+            continue
+        taps = t.setdefault("clock", {}).setdefault("taps", [])
+        if any(x.get("name") == tap["name"] for x in taps):
+            rep["skipped"].append(dict(bus=bus, why=f"tap row {tap['name']} already exists"))
+            continue
+        taps.append(tap)
+        hc = dict(cells=m["cells"], cells_basis=f"signed ring master native cell count ({event})", inst=inst, lef=m["lef"],
+                  lib=m["lib"], module=m["module"],
+                  note=(f"{event}: landing ring u_cland_{bus} as a hard child ring core (master {m['module']} SIGNED, exact "
+                        f"bound params without {','.join(drop) or '-'}; seated by hard_ring_seat.py: least shift from the band "
+                        f"centre on the {used_grid:g}-um lattice, {halo:g}-um halo clear of the planning obstacles; 0 added cycles)"),
+                  orient=orient, origin_um=org, outline_um=list(m["outline_um"]),
+                  param_wrap=dict(base=m["base"], params=dict(sorted(m["params"].items()))),
+                  physical_inst=f"u_bound.u_cland_{bus}", physical_master=m["module"], pins_file=m["pins_file"],
+                  reset_net=bound[bus]["rst_n"], track_offset_um=list(m["track_offset_um"]))
+        t.setdefault("hard_cores", []).append(hc)
+        if int(m["params"].get("WREG", 0)):
+            ck = t.setdefault("clock", {})
+            wr = ck.get("landing_ring_wreg")
+            if not isinstance(wr, dict):
+                wr = ck["landing_ring_wreg"] = dict(buses=[], dsrep=int(m["params"].get("DSREP", 1)),
+                                                    write_chunk=int(m["params"].get("WRITE_CHUNK", 16)))
+            if bus not in wr["buses"]:
+                wr["buses"] = sorted(wr["buses"] + [bus])
+        bands[bus]["hard_core"] = inst
+        dx, dy = m["track_offset_um"]
+        seated_boxes.append([org[0] + dx, org[1] + dy, org[0] + dx + cw, org[1] + dy + ch])
+        far = None if pxy is None else round(max(abs(x - pxy[0]) + abs(y - pxy[1]) for x in (org[0], org[0] + cw)
+                                                  for y in (org[1], org[1] + ch)), 2)
+        rep["seated"].append(dict(bus=bus, inst=inst, grid_um=used_grid, master=m["module"], orient=orient, origin_um=org, outline_um=[cw, ch],
+                                  band_rect_um=bands[bus]["rect_um"], pin_um=pxy, face=face, far_corner_hop_um=far,
+                                  reset_net=bound[bus]["rst_n"], master_cells=m["cells"], core_tap=tap))
+        rep["soft_cells_removed_est"] += int(m["cells"] or 0)
+    if rep["seated"]:
+        t["note"] = (t.get("note") or "") + (f" | {event}: {len(rep['seated'])} landing rings as signed hard ring cores "
+                                             f"({', '.join(s['bus'] for s in rep['seated'])}; hard_ring_seat.py, 0 cycles)")
+    return out, rep
+
+
+def _default_bases(plan):
+    d = Path(plan).resolve().parent
+    out = [d]
+    for u in d.parents:
+        if (u / "physical").is_dir():
+            out.append(u)
+            break
+    return tuple(out)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("plan"); ap.add_argument("--type", required=True); ap.add_argument("--rtl", required=True)
+    ap.add_argument("--out", required=True); ap.add_argument("--report", required=True)
+    g = ap.add_mutually_exclusive_group(required=True)
+    g.add_argument("--buses"); g.add_argument("--auto", action="store_true")
+    ap.add_argument("--drop-param", default="NARROW"); ap.add_argument("--grid", type=float, default=GRID)
+    ap.add_argument("--halo", type=float, default=HALO); ap.add_argument("--reach", type=float, default=REACH)
+    ap.add_argument("--event", default="HARD-RING-SEAT")
+    ap.add_argument("--root", action="append", default=[],
+                    help="base dirs for master lef (repo-relative) / pins_file (plan-dir relative); default: plan dir + its tree")
+    a = ap.parse_args(argv)
+    raw = json.loads(Path(a.plan).read_text())
+    out, rep = run(raw, a.type, Path(a.rtl).read_text(errors="replace"), buses=a.buses.split(",") if a.buses else None,
+                   auto=a.auto, drop=tuple(x for x in a.drop_param.split(",") if x), grid=a.grid, halo=a.halo,
+                   reach=a.reach, event=a.event, bases=tuple(a.root) or _default_bases(a.plan))
+    Path(a.out).write_text(json.dumps(out, indent=1) + "\n")
+    Path(a.report).write_text(json.dumps(rep, indent=1) + "\n")
+    print(f"HARD-RING-SEAT {a.type}: seated {len(rep['seated'])}, no_master {len(rep['no_master'])}, no_site "
+          f"{len(rep['no_site'])}, no_contract {len(rep['no_contract'])}, skipped {len(rep['skipped'])}; master cells ~{rep['soft_cells_removed_est']:,}")
+    for s in rep["seated"]:
+        print(f"  {s['bus']}: {s['master']} {s['orient']} at {s['origin_um']} (band {s['band_rect_um']}, pin face "
+              f"{s['face']}, far corner {s['far_corner_hop_um']} um)")
+    for s in rep["no_master"] + rep["no_site"] + rep["no_contract"]:
+        print(f"  NOT SEATED {s}")
+    want = len(a.buses.split(",")) if a.buses else 1
+    return 0 if len(rep["seated"]) >= want else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
