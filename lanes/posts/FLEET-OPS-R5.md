@@ -148,3 +148,4 @@
   (a) P-WAIT-STATE-SILENT routing: hub_post.int_r3_lane now checks head before s81 (s81_head -> HEAD-INT-R3), with test; commit 5b71f2455c6 plus test fix cf2789ddd40 in the push gate. (b)(c)(d) with a sub-lane. (2) P-LAUNCH-STAMP-RT-ONLY with a sub-lane (safety fix).
 - 2026-11-27 17:11 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-1010621 on tolerant-swine: rc=0 after 256 s, ended 17:11:26, log /tmp/push.out, cmd: ot-push-main 
 - 2026-11-27 17:12 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-569037 on tolerant-swine: rc=0 after 985 s, ended 17:12:25, log /srv/opentallas-scratch2/claude/FLEET-OPS-R5/pw/push.out, cmd: ot-push-main 
+- 2026-11-28 19:22 PST START 19:22 PST 11-28 (resumed after limit): first 3 actions: autopilot TICK-DEAD stuck step (systemctl status autopilot.service, tick_stack.log), disk numbers on every host, then queue: epyc8 disk, LAUNCH-STAMP-RT-ONLY, waiter token fix, DNC seam exports, dsdv_gunit_l1f_ba1 INDEX sha.
