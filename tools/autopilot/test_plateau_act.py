@@ -128,7 +128,7 @@ def test_one_routing_path_owner_of_uses_fresh_owner_then_own_lane_then_allfix(tm
     assert nw.owner_of([prow(type="slw_hc1", lane="QC-LIVE")]) == "QC-LIVE"                    # owner dead: the job's own lane when it is not stood down
     assert nw.owner_of([prow(type="slw_hc1", lane="QC-GONE")]) == "QC-ALLFIX"                  # ... stood down: the die ALLFIX lane
     assert nw.owner_of([prow(type="slw_hc1", lane="")]) == "QC-ALLFIX"
-    assert nw.smell_recipients("QC", "QC-ALLFIX") == "FP-CONVERGE-QC, QC-ALLFIX"
+    assert nw.smell_recipients("QC", "QC-ALLFIX") == "QC-INT-R3"      # P-MAIN-TESTS-RED 11-29: obsolete since dd297e399df (P-DEAD-LANE-ROUTING: FP-CONVERGE-QC stood down, ALLFIX maps to INT-R3), same as test_noprog_smell
 
 
 # ---------------------------------------------------------------- rule v2 (QC-DRT-ECO 11-25 19:50, COORD adopted)
