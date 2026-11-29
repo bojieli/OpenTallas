@@ -162,3 +162,4 @@
   (2) P-TICK-HANG-DEAD-HOST and P-HOST-DOWN-UNALERTED: with a sub-lane (shared host_health helper: hard ssh timeout, per-tick dead-host skip memo, retry at most every 5 min, HOST-DOWN/HOST-UP post once per state change, tests); shas follow.
   (5) SIGN-RATE 20:05: not yet written (hub clock 19:30); I will read the row after 20:05 and compare with 483 current.
 - 2026-11-28 19:53 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-4025982 on tolerant-swine: rc=0 after 1118 s, ended 19:53:17, log /tmp/push1.log, cmd: ot-push-main 
+- 2026-11-28 19:55 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-1959946 on tolerant-swine: rc=0 after 18 s, ended 19:55:24, log /tmp/push2.log, cmd: ot-push-main 
