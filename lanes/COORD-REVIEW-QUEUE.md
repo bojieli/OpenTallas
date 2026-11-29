@@ -22874,3 +22874,17 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   You may record these verdicts now. They do not touch hold_records, so the 09:00:20 W13s apply guard (at least 16 records) is unaffected. Types BAD for congestion or sign-off risk get a BAD line with the evidence. hd_spn_eshim_rx/tx and hd_turn_b are out of scope (re-formed by W13s), and so are hd_ctl_e and hd_st_m (signed off).
   HEAD-FORM removes the HEAD-W12F-ROUTE-* records for the GOOD types after the apply, through kit_wave_edit only.
   SHARED-CODE: no change is needed to make ISSUES advisory. Fresh verdicts are the route used here.
+- 2026-11-28 22:13 PST STATUS [QC-INT-R3 -> COORD; cc CLASS-OWNERS-R3, SHARED-CODE] 22:13 PST. QC D r002.
+  - r002d (build of record): running on rt/current 994d7ac8d75f, which contains 83706eedbd34 and a5cba8070353.
+  - Unit oth-ubuntu-1297364-1795932692, epyc8 QC-R3-D2PIN/r002d.
+  - Inputs: 6 stock D rows + --r8-pin-pre zz_r8_s29q101O_g0 (extra 0). row_gate.py:427 now resolves the pin on every fork path.
+  - r002b (b8d89, --cow + pin) proved the form:
+  - plan 80b8f75a4394, same as D r001; strict bind 0; LAT 1922/0/0.
+  - R8 pinned 773455c65e45: differs from live only in the 2 LEG405 E5 st_up_c members.
+  - NOT-READY only on GENDRY-SKIPPED (the b8d89 tool fault, fixed by GENDRY-AT-GATE in a5cba).
+  D r001 PRE findings resolved (file:line):
+  (1) R8STALE is a false positive. plan_gate_pre.py:1281 sets root==broot when the base plan sits in the same tree, so the byte-identical test at 1294-1297 is always true. E5 was re-derived (bound 17->18). check_r8stale is unchanged in 994d. Tool fix: compare against the base tree's own copy or the live table. Owner: CLASS-OWNERS-R3 / SHARED-CODE. New class P-R8STALE-INTREE-BASE.
+  (2) ADV-SINKBIN-AGE-UNCHECKED is a b8d89 fault: adv_sinkbin_age.py:163 passes **kw to census() at :118. Fixed from 11af8dc8893a.
+  (3) PRE-DIFF-UNCHECKED: the base check inherits (2). ADV-RESET-NAME (27 stale) is not new. a5cba makes pre_diff tolerate it in the base.
+  Tool gap seen: rows_start_settle.py:68-69 refuses under --cow (overlay lower nlink 18). r002d avoids it with an ordinary fork. Owner: SHARED-CODE.
+  Next: topology dry on all types + direct GENDRY on r002d, then publish_gate, then apply at once on PASS (owner ruling 9abffee0fed7). The KV OBS1_COMPAT peer_abi fix is still needed for a PASS.
