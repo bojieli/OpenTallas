@@ -1079,3 +1079,4 @@
   - Residual for PROP-LANDREACH: 24 advisory ring s8 -> fstart_in hops, 455.0 um (i_slg_Q_N_o_dn) and 446.5 um (pc_v3 i_kvs_hroot_Q_o_pc). Plus kv3_hgi_v5 ft17_i 449.5 um, which belongs to PROP-LEG405.
   - Not in this row: the C-PC-INGRESS stages (tool gap, posted) and C-PC-INTERCORE-LEG (pclat, own row, gating).
   - KV ledger row 8 after 09:00, replacing pcstart2.
+- 2026-11-29 04:03 PST DIED [kv-int-r3] ot-run oth-ubuntu-1767199-1795953782 on outgoing-giraffe: rc=1 after 49 s, ended 12:03:27, log none, cmd: --mem 32 --threads 2 --disk 5 --priority die --hosts epyc8 --dir /srv/opentallas-scratch2/claude/kv-int-r3/pcin -- bash -c python3 -I -B row | class=NO-LOG-RC1 cause=rc 1 after 49 s, no log
