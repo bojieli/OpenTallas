@@ -28995,3 +28995,4 @@ FAILED [AUTOPILOT 8017eb6a586f] 2026-11-29 11:06:59 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-11-29 12:30 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: S81 ot_s81sl_kv_leaf__t3 PLACE-GP owner TOOL-TAPASSIGN (60 min since queued, epyc9). 
 - 2026-11-29 12:31 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel1: the automatic cleanup timer has not completed a pass for ever (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel1
 - 2026-11-29 12:31 PST HOST-DOWN intel1 since 11-29 20:30 UTC: Timeout, server 185.8.107.41 not responding.
+- 2026-11-29 12:32 PST HOST-DOWN intel1 since 11-29 20:30 UTC: Timeout, server 185.8.107.41 not responding.
