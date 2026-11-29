@@ -488,7 +488,7 @@ def hook_status_nets(kd, check_problems=None):
     return warns, True
 
 
-def lint(kd, plan_dir=None, yosys=True, image=IMAGE, mem_gb=8):
+def lint(kd, plan_dir=None, yosys=True, image=IMAGE, mem_gb=8, probe_only=False):
     kd = Path(kd).resolve()
     checks = {}
 
@@ -532,11 +532,13 @@ def lint(kd, plan_dir=None, yosys=True, image=IMAGE, mem_gb=8):
         checks["rtl_check"] = checks["memory_bits"] = checks["macro_site_count"] = dict(verdict="NA", errors=[], n_errors=0)
     try:                                  # SEAT-MATCH 11-24; BLOCKING since KV-INT-R3 11-27 (C-RELAY-SEAT-KEYMISS): a plan seat key no register can hold fails the kit
         import seat_match
-        seat = seat_match.kit_lines(kd)
+        seat = seat_match.kit_lines(kd, unknown_warn=probe_only)
     except Exception as error:            # noqa: BLE001
         seat = [f"SEAT-MISS WARN not checked: {type(error).__name__}: {error}"]
-    miss = [w.replace("SEAT-MISS WARN", "SEAT-MISS", 1) for w in seat if "not checked" not in w]
-    checks["seat_miss"] = dict(verdict="FAIL" if miss else ("PASS" if any((kd / f).is_file() for f in ("istations.tcl", "istations_post.tcl")) else "NA"), errors=miss, n_errors=len(miss))
+    probe_warn = [w for w in seat if w.startswith("SEAT-MISS-UNKNOWN WARN")]
+    miss = [w.replace("SEAT-MISS WARN", "SEAT-MISS", 1) for w in seat if "not checked" not in w and w not in probe_warn]
+    checks["seat_miss"] = dict(verdict="FAIL" if miss else ("WARN" if probe_warn else ("PASS" if any((kd / f).is_file() for f in ("istations.tcl", "istations_post.tcl")) else "NA")),
+                               errors=miss, n_errors=len(miss), **({"warnings": probe_warn, "probe_only": True} if probe_warn else {}))
     try:                                  # P-HOOK-RTL-NET 11-27, REPORT-ONLY: never in issues / verdict
         hook, hook_on = hook_status_nets(kd, (res.get("r") or ([],))[0])
     except Exception as error:            # noqa: BLE001
@@ -553,14 +555,15 @@ def main(argv=None):
     ap.add_argument("--no-yosys", action="store_true", help="static checks only (unit tests / hosts without docker)")
     ap.add_argument("--image", default=IMAGE)
     ap.add_argument("--mem", type=int, default=8, help="yosys container memory cap, GB")
+    ap.add_argument("--probe-only", action="store_true", help="COORD 11-29: private probe_only kit (goal <= grt): seat_miss UNKNOWN-only is a typed WARN")
     a = ap.parse_args(argv)
-    rec = lint(a.kit, a.plan_dir, not a.no_yosys, a.image, a.mem)
+    rec = lint(a.kit, a.plan_dir, not a.no_yosys, a.image, a.mem, probe_only=a.probe_only)
     (Path(rec["kit"]) / "gen_lint.json").write_text(json.dumps(rec, indent=1) + "\n")
     print("GEN_LINT", rec["verdict"], "issues", len(rec["issues"]),
           " ".join(f"{n}={r['verdict']}" for n, r in rec["checks"].items()))
     for i in rec["issues"][:30]:
         print("  - GEN_LINT FAIL", i)          # FAIL on every issue line: kit_wave.error_lines/classify read them
-    for w in [w for w in rec.get("seat_miss") or [] if "not checked" in w]:
+    for w in [w for w in rec.get("seat_miss") or [] if "not checked" in w or w.startswith("SEAT-MISS-UNKNOWN WARN")]:
         print("  - GEN_LINT WARN", w)
     for w in rec.get("hook_rtl_net") or []:
         print("  - GEN_LINT WARN", w)          # report-only (P-HOOK-RTL-NET): rc unchanged

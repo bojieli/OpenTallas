@@ -13445,8 +13445,12 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
     # AUTOBUILD-PIPE-4 10-31 OWNER 12.27 (d): generation-time lint, before preflight / synth / place (BUILD check, not
     # sign-off): pins vs plan, clock export form, macro tcl, yosys undriven / multi-driven, memory bits vs limit.
     # A wave source older than the lint skips it with a note (the class rule applies from the merge on).
+    # COORD 11-29 (seat_miss UNKNOWN): a private probe_only kit with goal <= grt lints with --probe-only (UNKNOWN-only seat keys = typed WARN,
+    # recorded in result.json seat_unknown_warn); sign-off / route kits keep the hard fail.  Older sources without the flag keep failing.
+    seat_probe = PPV.applies(sp) and PPV.probe_exempt(sp, RUN_ITEM_GOAL or sp.get("goal"))
+    seat_probe_flag = (" $(grep -q -- --probe-only tools/die_plan/kit_gen_lint.py && echo --probe-only)" if seat_probe else "")
     gl = (f"{pstage}cd {q(tsrc)} && if [ -f tools/die_plan/kit_gen_lint.py ]; then python3 tools/die_plan/kit_gen_lint.py "
-          f"{q(K)} --plan-dir {q(pdir)} --mem {int(sp.get('lint_mem_gb') or 8)}; else echo 'KW_NOTE no kit_gen_lint.py in this source'; fi")
+          f"{q(K)} --plan-dir {q(pdir)} --mem {int(sp.get('lint_mem_gb') or 8)}{seat_probe_flag}; else echo 'KW_NOTE no kit_gen_lint.py in this source'; fi")
     if kit_rtl_arg:
         gl = kit_rtl_closure_cmd(W, src, "relocate", chain=False, guard=True) + gl
     _ee = env_effect_refusal(sp, run, remote, K)
@@ -13456,6 +13460,9 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
     rc, txt = run("gen_lint", otrun(int(sp.get("lint_mem_gb") or 8) + 2, 2, W, gl, gh, action="gen_lint"))
     if rc:
         return fail("gen_lint", txt, f"{G}:{K}/gen_lint.json")
+    if seat_probe and (sw := re.findall(r"GEN_LINT WARN (SEAT-MISS-UNKNOWN WARN[^\n]*)", txt or "")):
+        res["seat_unknown_warn"] = sw[-1][:400]
+        print(f"KW_SEAT_UNKNOWN_WARN {sp['die']}/{T}: {sw[-1][:300]}", flush=True)
     pstage = ""                                           # the plan dir of links is staged once (above)
     pf = (f"{pstage}cd {q(tsrc)} && python3 tools/die_plan/kit_preflight.py {q(K)} --plan-dir {q(pdir)} "
           f"{' '.join(q(x) for x in sp['preflight_args'])} --out {q(W)}/{pfo}")

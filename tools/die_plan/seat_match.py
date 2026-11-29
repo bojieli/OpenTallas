@@ -416,11 +416,20 @@ def kit_scan(kit):
             "conflict": dict(group([k for k, x in v.items() if x == "CONFLICT"])), "hint": hint(dead, text), "keys": v}
 
 
-def kit_lines(kit):
-    """loud lines of a kit read: [] when every seat key has a register"""
+UNKNOWN_PROBE_WARN = "SEAT-MISS-UNKNOWN WARN"   # COORD 11-29: probe-only private kit (goal <= grt), only UNKNOWN keys -> typed WARN, recorded
+
+
+def kit_lines(kit, unknown_warn=False):
+    """loud lines of a kit read: [] when every seat key has a register.  unknown_warn (COORD 11-29, private probe_only kits with goal at or
+    below grt only): a kit whose failing keys are ALL UNKNOWN (none DEAD / CONFLICT) gets one typed UNKNOWN_PROBE_WARN line instead,
+    so plan-key debt does not block measurement; DEAD / CONFLICT still fail, and sign-off / route kits never pass unknown_warn."""
     r = kit_scan(kit)
     if not r or not any(x in FAILING for x in r["keys"].values()):
         return []
+    if unknown_warn and not any(x in DEAD for x in r["keys"].values()):
+        unk = sorted(k for k, x in r["keys"].items() if x == "UNKNOWN")
+        return [f"{UNKNOWN_PROBE_WARN} probe-only: {len(unk)} of {r['n']} plan relay_sites keys UNKNOWN in this kit's RTL "
+                f"(not judged; a sign-off or route kit fails on them; first: {', '.join(unk[:3])})"]
     n = sum(x in DEAD for x in r["keys"].values())
     unk = sorted(k for k, x in r["keys"].items() if x == "UNKNOWN")
     grp = Counter({**r["dead"], **r["conflict"]}).most_common(3)
