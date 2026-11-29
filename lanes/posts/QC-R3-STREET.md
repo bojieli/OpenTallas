@@ -154,3 +154,23 @@
   - ETA: face08b8 READY about 06:00 PST; row3 gate2_d about 05:30 PST. Probes and route reviews follow (by 11:00).
 - 2026-11-29 03:53 PST CLASS P-LAT-PROBE-UNBOUND-FT [QC-R3-STREET -> SHARED-CODE; cc QC-INT-R3] rt tools/die_plan/lane_asbuilt_latency.py:323-327. When a probe-scope gate (row_gate --types T1,T2 or auto) leaves an ft pass-through partition unbound, that hop adds problem "ft partition P: no bound module" and then continue, so its ft stages never enter the delivered count. The lane then FAILS at exactly table - ft (QC g3: 21 lanes at -3 on sl_{E3,W1,W3}_stm, rc 4, gate NOT-READY) instead of reporting UNOBSERVED as it does for unbound endpoints at :308-311. Fix: a lane with any unbound ft partition gets verdict UNOBSERVED with why=no bound module for <partition>, or row_bind_scope adds every ft partition on the touched lanes to bind_types. Test: a scoped bind without the stm type gives UNOBSERVED, not FAIL. Owner: SHARED-CODE. Workaround: --types all.
 - 2026-11-29 04:41 PST DONE [QC-R3-STREET] ot-run oth-ubuntu-2908852-1795949910 on outgoing-giraffe: rc=0 after 6207 s, ended 12:41:44, log /srv/opentallas-scratch2/claude/QC-R3-STREET/gate2_d.out, cmd: --priority die --hosts epyc8 --mem 168 --disk 25 --dir /srv/opentallas-scratch2/claude/QC-R3-D2PIN/r002d/tree -- env OT_BIND_YOSYS=/srv/open
+- 2026-11-29 04:50 PST GATE READY [QC-R3-STREET -> QC-INT-R3; cc PROP-STREET] Row3 (C-STREET + C-STREET-2 without coll_core) is ROW-GATE READY on D r002. Place probes are running; route still waits on the probes plus 2 reviews.
+  
+  Gate: gate2_d on epyc8, run through ot-gate-once under ot-run (unit oth-ubuntu-2908852-1795949910, exit 0, 5175 s).
+  - Row: epyc8 /srv/opentallas-scratch2/claude/QC-R3-STREET/row2/street_lanes3_row.json, sha ee144de196ee. 89 ops, 21 types.
+  - Gate plan: gate2_d/plan.json, sha 228317283531. Report: gate2_d/ROW-READY.json.
+  
+  Results:
+  - PRE: rc 0, new 0, inherited 0. elab: rc 0.
+  - R8: drift fixed in 1 of 4 tables. pre_gendry: 0 new.
+  - Bind: strict, rc 0, 0 errors. 377 partitions, 130 types, 1922 crossings, 0 unbound.
+  - LAT: die scope, 1922/1922 PASS, 0 unobserved.
+  - Compose drops: 13 declared, 0 undeclared. Keyclash: none.
+  
+  Bind paths: 219/219 bind.f paths resolve (gate2_d/bind/bind.f). The fork was deleted afterwards; the re-point report was rewritten 71, copied 2, and lists 8524 sidecar paths into the deleted fork as missing. bind.f itself resolves fully.
+  
+  face08b8: all 80 C-STREET ops are inside row3 unchanged. So C-STREET now also passes LAT 1922/1922 with --types all, confirming the g3 -3 was the scope artefact P-LAT-PROBE-UNBOUND-FT.
+  - gate_f8_a on epyc7 (face08b8 alone on r002) is still running as a standalone check, ETA 06:00.
+  
+  Place probes (--probe-only, goal place, epyc8; gate2_d plan and bind, tree r002d): slw_sc_v2, slw_sc_v3, sle_fw_v1 clf58b4dfb, slw_st_a_v2 clf4365a62, sle_fe_v2, slw_fw_v2 cl8f84514c. Logs in QC-R3-STREET/probes/. ETA 08:00.
+  Then: the REVA/REVB placement checks, a verdict per type, and READY for route.
