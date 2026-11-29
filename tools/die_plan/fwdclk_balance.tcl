@@ -52,8 +52,8 @@ proc ot_fwb_bus_of {port} {
 
 # ---- OpenROAD part --------------------------------------------------------------------------------------------------
 proc ot_fwb_arr {pin minmax clockprop clock} {
-  # {scene -> arrival ps} of one clock at a pin: worst (max: latest, min: earliest) over rise/fall; clockprop 1 = the clock
-  # network arrival, 0 = data arrival launched by that clock
+  # {scene -> arrival ps} of one clock at a pin: worst (max: latest, min: earliest) over rise/fall pin transitions, rising
+  # clock edge only; clockprop 1 = the clock network arrival, 0 = data arrival launched by that clock
   if {$minmax eq "max"} { sta::worst_slack_cmd max } else { sta::worst_slack_cmd min }
   set out {}
   foreach transition {rise fall} {
@@ -63,7 +63,9 @@ proc ot_fwb_arr {pin minmax clockprop clock} {
       while {[$paths has_next]} {
         set path [$paths next]
         set tag [$path tag]
-        if {[lindex $tag 3] ne $clock} continue
+        # tag: id scene <tr><minmax> CLOCK <clock edge> [(clock prop)] ...; only paths of the RISING clock edge (the
+        # falling-edge clock-network tag sits half a period later and is not the forwarded edge)
+        if {[lindex $tag 3] ne $clock || [lindex $tag 4] ne "^"} continue
         set isprop [expr {[string first "(clock prop)" $tag] >= 0}]
         if {$isprop != $clockprop} continue
         set a [sta::time_sta_ui [$path arrival]]
@@ -80,9 +82,13 @@ proc ot_fwb_arr {pin minmax clockprop clock} {
 }
 proc ot_fwb_measure {r} {
   # -> r with dfmax / dfmin (worst over scenes present on both sides)
+  # data is launched by the master clock (clk); the forwarded clock at its port is the generated clock defined there
+  # (create_generated_clock -name fclk_out_<x> -master_clock clk ... [get_ports fclk_out_<x>]), whose arrival includes its
+  # source latency from the clk source edge, so both sides share one time origin
   set clock [dict get $r clock]
-  set fmax [ot_fwb_arr [dict get $r fpin] max 1 $clock]
-  set fmin [ot_fwb_arr [dict get $r fpin] min 1 $clock]
+  set fclock [dict get $r fclock]
+  set fmax [ot_fwb_arr [dict get $r fpin] max 1 $fclock]
+  set fmin [ot_fwb_arr [dict get $r fpin] min 1 $fclock]
   set dmax {}; set dmin {}
   foreach p [dict get $r dpins] {
     dict for {s a} [ot_fwb_arr $p max 0 $clock] { if {![dict exists $dmax $s] || $a > [dict get $dmax $s]} { dict set dmax $s $a } }
@@ -167,7 +173,7 @@ proc ot_fwb_run {} {
     set bb [$bt getBBox]
     set px [expr {min(max(([$bb xMin] + [$bb xMax]) / 2, [$core xMin] + 1000), [$core xMax] - 2000)}]
     set py [expr {min(max(([$bb yMin] + [$bb yMax]) / 2, [$core yMin] + 1000), [$core yMax] - 2000)}]
-    set r [dict create port $port bt $bt clock $clock tag [regsub -all {[^A-Za-z0-9]} $port _] fpin [sta::get_port_pin_error pin $fp] \
+    set r [dict create port $port bt $bt clock $clock fclock [regsub {\[[0-9]+\]$} $port {}] tag [regsub -all {[^A-Za-z0-9]} $port _] fpin [sta::get_port_pin_error pin $fp] \
       dpins $dpins px $px py $py n 0 last {} made {} rung 0 steps {}]
     lappend recs $r
   }
