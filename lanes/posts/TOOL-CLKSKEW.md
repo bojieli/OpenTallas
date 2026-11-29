@@ -13,3 +13,13 @@
   pv_v4 first taps: clk_c12 -266 -> -80 (D=+186); clk_c0/1/10 go positive with D=+147..171.
   Next: full pv_v4 solve, step 3 bounded leaf offset (<=100 ps) on the launch/capture subtree, then the CTS-only A/B.
 - 2026-11-29 02:26 PST DONE [TOOL-CLKSKEW] ot-run oth-ubuntu-912143-1795947780 on renewed-glider: rc=0 after 238 s, ended 10:26:56 env=wave+0, log /srv/opentallas-scratch2/claude/TOOL-CLKSKEW/out/pv_v4.solve.otrun.out, cmd: --mem 48 --threads 4 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/TOOL-CLKSKEW -- bash /srv/opentallas-scratch2/claude/TOOL-CLKSKEW/b
+- 2026-11-29 02:27 PST PROGRESS step2 solver report mode, 11-29 02:40 PST. Files: epyc9 TOOL-CLKSKEW/out/{t12,pv_v4}_solve.solve.tsv. Hold figures are from the CTS DB before hold repair.
+  pv_v4: 35 core taps. 24 have a negative worst slack before the solve, 6 after the best per-tap delay D, and 2 stay below -42.
+  - The 2 left below -42:
+  - clk_c14 at -219 is WIRE: setup_out of u_pv_u_g2_j/y to T0Q0_27_r0.b at -369.
+  - clk_c12 goes -266 -> -80 with D=+186, and hold_in is the limit. If hold repair is allowed to buffer the core inputs, setup alone reaches >0.
+  - The early-core-clock class mostly clears with D from +75 to +235 ps: c3 -199 -> -1, c17 -187 -> -14, c15 -127 -> -15, c6 -194 -> +40, c19 -201 -> -30.
+  t12 u_vs (clk_c6): setup_in is -118.4 (x_qd_q[253] -> u_vs/x_qd) and setup_out is +2.8 (u_vs/x_wa[0] -> u_vp_g_wr1 g_slr sa_q). The best D=+61 gives -57.8, so the tap delay alone fails the -42 acceptance.
+  - Step 3 plan: a leaf offset of up to 100 ps that delays the clock to the g_wr1 sa_q capture subtree. With L=100 the best D is about +111, which gives about -8 on u_vs, if the sa_q outbound paths have that margin. That check is next.
+  - Other t12 core taps (ln_*): hold_out is -12 to -37, and D=+54..68 lifts them to +30..47 (bound by hold_in/out).
+  Next: step 3 leaf-offset solver (capture/launch subtree, within 100 ps, outbound margin checked), then the CTS-only A/B with per_port_ps deltas on private kits.
