@@ -8,6 +8,7 @@ import host_health as HH   # noqa: E402
 
 def _setup(tmp_path, monkeypatch):
     monkeypatch.setenv("OT_HOST_HEALTH_FILE", str(tmp_path / "hh.json"))
+    monkeypatch.setenv("OT_HOST_DOWN_POST_S", "0")   # FLAP-GATE-1129 delays a HOST-DOWN post by 90 s; these tests are about probing, not the flap gate
     posts, now = [], [1000.0]
     HH.reset()
     monkeypatch.setattr(HH, "POST_FN", lambda lane, text: posts.append((lane, text)) or True)
@@ -43,15 +44,15 @@ def test_down_posts_once_quiet_while_down_up_on_recovery(tmp_path, monkeypatch):
     # 301 s later: UP hosts probed again; the down host retried once, still down, no new post
     now[0] += 300; HH.MEM_DOWN.clear()
     HH.probe_hosts()
-    assert len(calls) == 4 and len(posts) == 1
+    assert len(calls) == 6 and len(posts) == 1
     # recovery on the next window
     now[0] += 301; HH.MEM_DOWN.clear(); down[0] = set()
     HH.probe_hosts()
-    assert len(calls) == 6
+    assert len(calls) == 9
     assert len(posts) == 2 and posts[1][1].startswith("HOST-UP epyc10 after ") and posts[1][0] == "HOST-WATCH"
     now[0] += 1; HH.MEM_DOWN.clear()
     HH.probe_hosts()
-    assert len(calls) == 6 and len(posts) == 2
+    assert len(calls) == 9 and len(posts) == 2
 
 
 def test_custom_runner(tmp_path, monkeypatch):
