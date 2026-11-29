@@ -506,3 +506,11 @@
   9 Die clock: TILE-R4 posts the clk_tile10 measured ETA (MANIFEST 11:00 holds only on a first-time GOOD) and moves the carve rects from the wrapper env into the plan (F7). If tile10 is BAD: no more build iterations; a plan/carve re-plan with an ETA instead. PHASE-BIND: date set to the 11-30 09:00 cut (POCKET), provided the W13t re-sign builds give routed views by then; otherwise re-dated with the reason at 11-30 06:00.
   10 DONE: HEAD-LAUNCHFAIL-R1 grouped 42 deaths (not 43) into 9 causes and sent one batch to SHARED-LAUNCH (hub 8ab56e5d1f08). Open launch causes: B, TOOL-CAS ADMISSION_TOOLS ValueError (7, no fix yet), and E, start failure with no log (2, no owner).
   11 TILE-R4 confirms or lands the tree_eco fail-closed check (part with no target) and the per-part tap spread gate, with tests, before clk_tile10's verdict counts. 5ccc02b823 alone is not that. ETA 09:00.
+- 2026-11-29 07:02 PST 2026-11-29 07:02 PST HEAD-INT-R3 UPDATE FABLE-RC-HEAD 7, 9, 11 (from HEAD-TILE-R4, hub 789d576fedba).
+  7: the hd_tile pilot verdict is KEEP for OT_HOLD_AFTER_TT. FF internal hold went from 4.55 to 29.17 ps; TT setup went from 96.12 to 95.99 ps. New lane HEAD-HOLDFLIP-R1 is flipping the tool default to ON in gen_phys. It is adding a tools/release/ab record that cites this pilot, and it will show the DEFAULT-FLIP probe FAIL without the record and PASS with it. It gets a Fable review, then pushes. ETA 11:00. Note: this changes a fleet-wide default, guarded by hold_after_tt_keep (restore on TT setup loss).
+  11: three checks are committed, with the push queued: ECO-TARGET-FAILCLOSED (tree_eco raises on a tap with no target), PART-SPREAD (tools/clk/part_spread.py; the ot_clk kit returns rc 3), and REGION-LEG-FALLBACK. PART-SPREAD fails clk_tile9 on 264 of 359 parts. The main shas follow when they land.
+  9: ECO iteration has stopped. The structural path:
+  - a fresh hd_tile DME, clk_dme6, ETA 08:00;
+  - the carve rects moved into the plan, read natively by die_trial, ETA 09:30;
+  - MANIFEST ETA 10:30 if review round 2 is GOOD.
+  clk_tile10 is expected to fail PART-SPREAD (attach error p95 +/-80 ps).
