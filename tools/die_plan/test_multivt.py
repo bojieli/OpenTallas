@@ -325,3 +325,22 @@ class Wiring(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_clock_and_reset_matchers_accept_every_vt():
+    """TOOL-MULTIVT 11-29 (COORD): a VT swap must not blind clock / STA / reset tooling that classifies cells by master name"""
+    import importlib, sys
+    here = Path(__file__).resolve().parent
+    sys.path.insert(0, str(here.parent / "autopilot"))
+    crc = importlib.import_module("clock_route_class"); ci = importlib.import_module("core_infra")
+    cpi = importlib.import_module("core_plan_to_infra"); rcs = importlib.import_module("restore_clock_spef_caps")
+    for vt in ("R", "L", "SL"):
+        assert crc.MASTER.fullmatch(f"BUFx24_ASAP7_75t_{vt}") and crc.MASTER.fullmatch(f"CKINVDCx16_ASAP7_75t_{vt}")
+        assert ci.BUFFER.fullmatch(f"BUFx16f_ASAP7_75t_{vt}") and cpi.ENVELOPE.fullmatch(f"BUFx12f_ASAP7_75t_{vt}")
+        assert f"BUFx24_ASAP7_75t_{vt}" in rcs.M1_CLOCK_BUFFERS
+    for bad in ("BUFx24_ASAP7_75t_X", "BUFx24_ASAP7_75t_RL", "DFFHQNx1_ASAP7_75t_L"):
+        assert not crc.MASTER.fullmatch(bad) and not ci.BUFFER.fullmatch(bad) and bad not in rcs.M1_CLOCK_BUFFERS
+    import re
+    for f in ("reset_d_mask.py", "reset_d_mask_typed.py"):
+        src = (here.parent / "autopilot" / f).read_text()
+        assert r"\w*_ASAP7_75t_R'" not in src and r"\w*_ASAP7_75t_(?:R|L|SL)'" in src

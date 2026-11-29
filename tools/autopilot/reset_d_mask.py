@@ -60,7 +60,7 @@ class Graph:
             seen.add(net)
             name, port = self.driver(net)
             cell = self.cells[name]
-            if not re.fullmatch(r'(?:BUF|INV)\w*_ASAP7_75t_R', cell['master']):
+            if not re.fullmatch(r'(?:BUF|INV)\w*_ASAP7_75t_(?:R|L|SL)', cell['master']):
                 break
             if set(cell['ports']) != {'A', 'Y'} or port != 'Y':
                 raise ValueError('unsupported buffer ports')
@@ -110,7 +110,7 @@ def qualify_cones(cells):
         gate_name, pin_port = loads[0]
         gate = cells[gate_name]
         gp = gate['ports']
-        if not re.fullmatch(r'AND2x\w*_ASAP7_75t_R', gate['master']) or set(gp) != {'A', 'B', 'Y'} or pin_port not in {'A', 'B'}:
+        if not re.fullmatch(r'AND2x\w*_ASAP7_75t_(?:R|L|SL)', gate['master']) or set(gp) != {'A', 'B', 'Y'} or pin_port not in {'A', 'B'}:
             raise ValueError('input is not one AND2 D-mask: ' + pin)
         other = gp['B' if pin_port == 'A' else 'A']
         if other != 'u_rst.relay_q[0][0]':
@@ -176,7 +176,7 @@ def physical_join(cells, dump, rows, typed_dump=None):
             seen.add(driver)
             cid = int(driver[1:])
             ins = cell_inputs[cid]
-            if len(ins) != 1 or not re.fullmatch(r'(?:BUF|INV)\w*_ASAP7_75t_R', masters[cid]):
+            if len(ins) != 1 or not re.fullmatch(r'(?:BUF|INV)\w*_ASAP7_75t_(?:R|L|SL)', masters[cid]):
                 raise ValueError('actual non-pure buffer path')
             parity ^= int(masters[cid].startswith('INV'))
             driver = next(iter(ins))
@@ -216,7 +216,7 @@ def physical_join(cells, dump, rows, typed_dump=None):
         mask, capture = inverse.get(row['mask']), inverse.get(row['capture'])
         if mask is None or capture is None or terminals('i' + str(mask)) != {'i' + str(capture)}:
             raise ValueError('actual placement lacks mask-to-own-capture edge: ' + row['pin'])
-        if not re.fullmatch(r'AND2x\w*_ASAP7_75t_R', masters[mask]) or masters[capture] != 'DFFHQNx1_ASAP7_75t_R':
+        if not re.fullmatch(r'AND2x\w*_ASAP7_75t_(?:R|L|SL)', masters[mask]) or masters[capture] != 'DFFHQNx1_ASAP7_75t_R':
             raise ValueError('actual mask/capture cell truth class changed')
         expected_reset = 'i' + str(inverse.get('u_rst.rst_n$_DFF_PN0_'))
         origins = {origin(n) for n in cell_inputs[mask]}

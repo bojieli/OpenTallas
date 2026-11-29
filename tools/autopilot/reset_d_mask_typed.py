@@ -31,7 +31,7 @@ class TypedGraph:
 
     def buffer(self, name):
         c = self.cells[name]
-        if not re.fullmatch(r'(?:BUF|INV)\w*_ASAP7_75t_R', c['master']):
+        if not re.fullmatch(r'(?:BUF|INV)\w*_ASAP7_75t_(?:R|L|SL)', c['master']):
             return False
         p = c['ports']
         if set(p) != {'A', 'Y'} or p['A']['direction'] != 'INPUT' or p['Y']['direction'] != 'OUTPUT':
@@ -105,7 +105,7 @@ def verify_typed(data, rows):
         if pin not in g.ports or g.ports[pin]['direction'] != 'INPUT':
             raise ValueError('typed native pin missing')
         c = g.cells.get(mask)
-        if c is None or not re.fullmatch(r'AND2x\w*_ASAP7_75t_R', c['master']):
+        if c is None or not re.fullmatch(r'AND2x\w*_ASAP7_75t_(?:R|L|SL)', c['master']):
             raise ValueError('typed mask is not AND2')
         p = c['ports']
         if set(p) != {'A', 'B', 'Y'} or p['A']['direction'] != 'INPUT' or p['B']['direction'] != 'INPUT' or p['Y']['direction'] != 'OUTPUT':

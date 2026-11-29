@@ -50,7 +50,8 @@ def test_checked_m1_buffers_keep_the_native_wire_cap_reconstruction(master):
 
 
 def test_other_masters_and_supply_pins_are_rejected():
-    for mutant in (NATIVE.replace('BUFx24_ASAP7_75t_R', 'BUFx2_ASAP7_75t_L'), NATIVE.replace('nroot:A', 'nroot:VDD')):
+    # TOOL-MULTIVT 11-29: BUFx*_L/_SL are accepted now (same M1-only pins as R); a non-buffer master is the mutant
+    for mutant in (NATIVE.replace('BUFx24_ASAP7_75t_R', 'HB4xp67_ASAP7_75t_L'), NATIVE.replace('nroot:A', 'nroot:VDD')):
         with pytest.raises(ValueError, match='checked native'):
             restore(mutant.splitlines(True), 4)
 

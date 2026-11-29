@@ -19,8 +19,10 @@ from mix_clock_spef import header,sections
 # Checked A/Y pin geometry in ORFS asap7/lef/asap7sc7p5t_28_R_1x_220121a.lef:
 # every listed buffer has only M1 terminals, so the same M2 attachment + V1 wire-cap reconstruction applies.
 # Cell input capacitance is supplied by Liberty, not inferred here. Other masters remain rejected.
-M1_CLOCK_BUFFERS = {f"BUFx{s}_ASAP7_75t_R" for s in
-                    ("2", "3", "4", "4f", "5", "6f", "8", "10", "12", "12f", "16f", "24")}
+# TOOL-MULTIVT 11-29: the L and SL buffers of these sizes have pin geometry identical to R (asap7sc7p5t_28_{L,SL}_1x_220121a.lef,
+# PIN blocks compared byte-for-byte after whitespace folding, M1 only), so a VT-swapped clock buffer keeps its cap reconstruction.
+M1_CLOCK_BUFFERS = {f"BUFx{s}_ASAP7_75t_{vt}" for s in
+                    ("2", "3", "4", "4f", "5", "6f", "8", "10", "12", "12f", "16f", "24") for vt in ("R", "L", "SL")}
 
 
 def restore(lines,width):

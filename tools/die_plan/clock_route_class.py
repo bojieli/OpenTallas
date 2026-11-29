@@ -12,7 +12,8 @@ import re
 from pathlib import Path
 
 IDENT = re.compile(r"[A-Za-z_][A-Za-z0-9_$]*\Z")
-MASTER = re.compile(r"(?:BUF\w*|CKINV\w*)_ASAP7_75t_R\Z")
+# TOOL-MULTIVT 11-29: any ASAP7 VT (R / L / SL); a multi-VT kit (OT_MULTIVT) may swap a buffer to L/SL, which must not drop it from this match
+MASTER = re.compile(r"(?:BUF\w*|CKINV\w*)_ASAP7_75t_(?:R|L|SL)\Z")
 INST = re.compile(r"^\s*(\w+)\s+(\w+)\s*\((.*?)\);", re.M)
 PIN = re.compile(r"\.(\w+)\(\s*([^\s()]+)\s*\)")
 
