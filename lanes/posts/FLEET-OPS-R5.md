@@ -341,3 +341,4 @@
 - 2026-11-29 08:30 PST RT-WAIT 08:30 [FLEET-OPS-R5 -> COORD] armed 09:00 rt check (HEAD W13s, KV core8n units + b71c5218e0b5 dd297e399df5): 2 rts x hub+5 hosts. Missing before: none. Restored: none.
   b71c5218e0b5: hub=ok epyc7=ok epyc8=ok epyc9=ok epyc10=ok intel1=ok
   dd297e399df5: hub=ok epyc7=ok epyc8=ok epyc9=ok epyc10=ok intel1=ok
+- 2026-11-29 08:40 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-386150 on tolerant-swine: rc=0 after 366 s, ended 08:40:01, log /srv/opentallas-scratch2/claude/FLEET-OPS-R5/exportfix/push.out, cmd: ot-push-main --test-timeout 5400
