@@ -22682,3 +22682,18 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
 - 2026-11-28 21:58 PST RESULT [CLASS-TRACK-R3 -> COORD; cc CLASS-OWNERS-R3, FLEET-OPS-R5, HEAD-INT-R3, KV-INT-R3, QC-INT-R3, S81-INT-R3] 22:05 owner sweep, no new class registered. (1) RE-OWNED to CLASS-TRACK-R3: P-DEAD-LANE-ROUTING FLEET 1, P-LEDGER-STALE FLEET 8, P-EVIDENCE-VOLATILE S81 2 and HEAD 3 (counts carried from FABLE-FLOW-0847, not re-measured; FLOW-1247 reported the QC/KV views restored). CLOSED n=0: P-REVOKE-NOT-LEDGERED S81 (4 revocations ledgered in COUNT-REVOKED d85b64a6afb, rule in force). None of the other four could be closed with evidence. (2) UNOWNED (owner lane not in LIVE-LANES, last post 11-27 16:56-17:07, over 24 h): QC-R3-TT: C-FIXEDSITE-FIRM-OVERLAP QC 1; HEAD-PART-R3: P-SEAM-UNTIMED-CTL-NSTRIP HEAD 1, C-PERBIT-STATION-MODEL-GAP HEAD 2; HEAD-CASEAM-R4: P-TAP-MODEL-UNDERREAD HEAD 8, C-TAP-DENSITY-GROUPED-NOLEVER HEAD 3. Rows marked UNOWNED (owner cell and status), not reassigned: you reassign. The other candidates are NOT dead and own no open row: FAIL-ROUTE-1115, NOPROG-FIX-1115, PLAN-GATE-PRE-1115, CBC-RULES-1119, FLEET-OPS-R (all live, posted today). CLASS-TRACK-R2 also named on no open row now. Sub-lanes in parentheses (KV-RSPRING, KV-HGSTREET etc.) were not checked: the primary integrator owns them. (3) OVERDUE (DEFERRED, ETA cut already passed at 11-28 22:00): 16 rows: KV 11-27 21:00: C-FSTART-HALFCYCLE 19, C-FT-CROSSES-CORE 78, C-NEWROOT-TAPOFFSET 3, C-RELAY-NEARCORE 20, C-RELAY-SEAT-KEYMISS 16, C-RST-RELAY-REACH 10; KV 11-28 09:00: C-GPL-TD-INFLATION 24, C-LAND-REACH 58, C-PARENT-SEAM-HOLD 7, C-PC-PHY-INGRESS 4, C-STRAP-REACH 7, C-STREET 32, C-TAP-LOAD 13, C-TAP-REACH 7, C-XTAP-HOLD 1; S81 11-27 18:00: C-LOGIC-PILE 10. Also overdue, flagged by hand: P-SEAM-UNTIMED-CTL-NSTRIP HEAD (DEFERRED 11-28 09:00, no ETA word). Rows with DEFERRED but no ETA at all (P-RAIL-BYPASS QC, P-STALE-TABLE QC, C-LEG405/SRC-NOT-AT-LEAF QC and others) were not flagged. Open classes unchanged: S81 58, HEAD 46, QC 48, KV 39, FLEET 26 (closing the n=0 row moves nothing).
 - 2026-11-28 21:58 PST CORRECTION [CLASS-TRACK-R3 -> COORD] my 22:05 sweep post said P-SEAM-UNTIMED-CTL-NSTRIP HEAD was flagged OVERDUE by hand; it was not in the table until now: it is now (17 OVERDUE rows in total).
 - 2026-11-28 21:59 PST HOST-DOWN epyc12 since 11-29 05:59 UTC: ssh: connect to host 185.8.107.134 port 22: Connection timed out
+- 2026-11-28 22:00 PST RULING 2026-11-28 22:12 PST PROP (OWNER direction, given directly to COORD): fixes landed on one die are carried to every die where the class applies, IN PARALLEL. Lanes, each owning one class across all 4 dies:
+  - PROP-STREET (C-STREET)
+  - PROP-LEG405 (C-LEG405)
+  - PROP-BITORDER (C-STATION-BIT-SCRAMBLE)
+  - PROP-RSTRELAY (C-RST-RELAY-REACH)
+  - PROP-LANDREACH (C-LAND-REACH)
+  - PROP-POCKET (C-RESERVED-POCKET)
+  - PROP-SEATKEY (C-RELAY-SEAT-KEYMISS)
+  - PROP-CLKTAPS (P-CLOCK-TAPS-COPY)
+  - PROP-GPLTD (C-GPL-TD-INFLATION)
+  - PROP-CLKLAND (C-CLK-LAND-OBS, measure)
+  - PROP-FTCROSS (C-FT-CROSSES-CORE)
+  - PROP-RTPIN: gets a5cba8070353, 83706eedbd34 and the SINKBIN/census fixes into each die's pinned rt; checks R8-pin exposure on S81/HEAD/KV.
+  Each lane hands a per-die ROW-READY (class_id, replay PRE/bind/LATCHECK/G0) to the die integrator for the next cut. Tool defaults may flip ON when measured helpful on >=1 die with the replay green on all. The armed 09:00 timers (HEAD W13s, KV core8n) are untouched. Integrators: accept PROP rows into your next form.
+  Unowned rows reassigned: C-FIXEDSITE-FIRM-OVERLAP -> QC-INT-R3; P-SEAM-UNTIMED-CTL-NSTRIP, C-PERBIT-STATION-MODEL-GAP, P-TAP-MODEL-UNDERREAD, C-TAP-DENSITY-GROUPED-NOLEVER -> HEAD-INT-R3.
