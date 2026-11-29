@@ -768,3 +768,14 @@ def test_sandbox_mkdir_existing_kill_chmod_symlink(tmp_path):
     p = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=60)
     assert json.loads(p.stdout.strip().splitlines()[-1]) == {"mkdir_existing": "ok", "chmod": "refused", "kill": "refused", "symlink": "refused",
                                                              "mkdir_new": "refused", "kill0": "ok"}, p.stderr[-500:]
+
+
+def test_cgroup_probe_never_contacts_terminated_hosts():
+    seen = []
+
+    class P:
+        returncode, stdout = 0, '{"cores": 8, "usage_usec": 1, "t": 1.0}'
+    h = S.Hosts.__new__(S.Hosts)
+    h.hub, h.cg, h.run = "intel2", {}, lambda cmd, **k: seen.append(cmd) or P()
+    h.poll_cgroups(["epyc7", "epyc12", "epyc3"])
+    assert [c[-2] for c in seen if c[0] == "ssh"] == ["epyc7"]

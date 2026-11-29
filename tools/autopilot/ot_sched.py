@@ -77,6 +77,7 @@ SWEEP_S = float(os.environ.get("OT_SCHED_SWEEP_S", "5"))
 HOST_POLL_S = float(os.environ.get("OT_SCHED_HOST_POLL_S", "15"))
 CGROUP_POLL_S = float(os.environ.get("OT_SCHED_CGROUP_POLL_S", "60"))
 RECONCILE_S = float(os.environ.get("OT_SCHED_RECONCILE_S", "600"))
+NO_SSH_HOSTS = frozenset(os.environ.get("OT_SCHED_NO_SSH", "epyc3 epyc4 epyc5 epyc6 epyc11 epyc12").split())
 TIMER_S = float(os.environ.get("OT_SCHED_TIMER_S", "300"))         # re-check dies whose refusal is time-based (retry / probe / eta / no-host waits)
 TIME_REFUSAL = re.compile(r"(?i)retry|probe|defer|eta\b|release_on|no.host|NO-HOST|wait|cooldown|after \d|hours?\b|\bmin\b|since")
 COUNTER_CACHE = Path(os.environ.get("OT_SCHED_COUNTER_CACHE", str(Path.home() / ".local/state/fleet-viz/release_tree_plan_cache.json")))
@@ -591,6 +592,7 @@ class Hosts:
 
     def poll_cgroups(self, hosts):
         from concurrent.futures import ThreadPoolExecutor
+        hosts = [h for h in hosts if h not in NO_SSH_HOSTS]   # terminated hosts are never contacted, whatever a status line says
 
         def one(h):
             cmd = ["python3", "-I", "-c", CGROUP_PROBE] if h in ("localhost", self.hub) else \
