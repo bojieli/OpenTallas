@@ -400,8 +400,10 @@ def fetch_many(store, shas, host, remote_store=None, runner=subprocess.run, time
         if not want:
             break
         rels = [f"{s[:2]}/{s}" for s in want]
-        cmd = "cd " + shlex.quote(os.path.join(rs, "objects")) + " && tar cf - " + " ".join(shlex.quote(r) for r in rels)
-        p = runner(_ssh(host) + [cmd], stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=timeout)
+        # the member list goes on stdin (tar -T -): a 20k-file output tree overflowed the ssh argument list (E2BIG, TOOL-CAS 11-29)
+        cmd = "cd " + shlex.quote(os.path.join(rs, "objects")) + " && tar cf - -T -"
+        p = runner([x for x in _ssh(host) if x != "-n"] + [cmd], input=("\n".join(rels) + "\n").encode(), stdout=subprocess.PIPE,
+                   stderr=subprocess.PIPE, timeout=timeout)
         if p.returncode != 0 and not p.stdout:
             raise CasError(f"fetch from {host}:{rs} failed rc {p.returncode}: {p.stderr[-300:]!r}")
         with tarfile.open(fileobj=io.BytesIO(p.stdout), mode="r:") as tf:

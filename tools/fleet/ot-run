@@ -803,13 +803,26 @@ def deep_input_hint(cmd):
 DEEP_ROOTS = ("", "srv", "home", "tmp", "var", "usr", "opt", "etc", "proc", "sys", "dev", "mnt", "run", "root", "bin", "lib", "lib64", "sbin", "boot", "media", "work")
 
 
-def stage_skip_paths(stage, needs):
-    """paths ot-run itself copies (--stage) or checks (--needs): never judged by the deep input check (a spill host gets them from here)"""
+def stage_skip_paths(stage, needs, cmd=None):
+    """paths ot-run itself copies (--stage) or checks (--needs): never judged by the deep input check (a spill host gets them from here);
+    plus the declared inputs of an ot_action --fetch-inputs action (TOOL-CAS acceptance 4: ot_action verifies them against copies it
+    fetches from the host that recorded the action, so their absence here is not a setup error)"""
     out = []
     for x in list(stage or []) + list(needs or []):
         x = str(x)
         out.append(x.split(":", 1)[1] if ":" in x and not x.startswith("/") else x)
-    return out
+    return out + fetch_input_paths(cmd)
+
+
+_OTA_DECL = re.compile(r"--(?:input|sealed|immutable)(?:=|\s+)(/\S+)")
+
+
+def fetch_input_paths(cmd):
+    """the --input / --sealed / --immutable paths of an ot_action.py run ... --fetch-inputs command (any shell nesting), else []"""
+    text = " ".join(str(t) for t in (cmd or []))
+    if not re.search(r"ot_action\.py\b", text) or "--fetch-inputs" not in text:
+        return []
+    return sorted({m.strip("'\"").rstrip("/") for m in _OTA_DECL.findall(text)})
 
 
 def deep_preflight(host, d, cmd, run=None, skip=()):
@@ -829,7 +842,7 @@ def preflight_report(hosts, d, stage, cmd, deep=None):
     if pf:
         ref.append(pf)
     for host in hosts[:1]:
-        for sev, txt in (deep or deep_preflight)(host, d, cmd, skip=stage_skip_paths(stage, NEEDS)) if deep is None else deep(host, d, cmd):
+        for sev, txt in (deep or deep_preflight)(host, d, cmd, skip=stage_skip_paths(stage, NEEDS, cmd)) if deep is None else deep(host, d, cmd):
             (ref if sev == "refuse" else warn).append(f"{host}: {txt}")
     return ref, warn
 
@@ -3838,7 +3851,7 @@ def main():
                 say(f"ot-run: NOT RUN: {_pf}")
                 not_run(_pf)
             if _have and not os.environ.get("OT_RUN_NO_DEEP_PREFLIGHT"):     # P-LAUNCH-SETUP-FAIL: interpreter, syntax, imports on the first answering host
-                _sk = stage_skip_paths(STAGE, NEEDS)
+                _sk = stage_skip_paths(STAGE, NEEDS, cmd)
                 _dp = [(sv, tx) for sv, tx in deep_preflight(_have[0], d, cmd, skip=_sk)]
                 _mi = "NOT-RUN SETUP missing input "
                 for _h in _have[1:4]:        # an input missing on the first host but present on another candidate is no refusal (placement may pick that one)

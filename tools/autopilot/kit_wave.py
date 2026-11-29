@@ -11749,6 +11749,30 @@ def plan_visual_probe_through(sp):
     return bool(LBL.is_probe(sp.get("gen_env") or {}, goal))
 
 
+def donor_overlay_sha(sp, producer, hub, file_sha=None):
+    """TOOL-CAS 11-29 (S81 seqhost): a type overlay that lives on another die host, not the gen host, is identified by its content: its
+    sha256 read on the first donor host (snap_donors, the hosts kit_snap copies it from) that holds it.  None = read it on the producer
+    (the gen host holds it, or no donor does: the producer's error stands)."""
+    ov = sp.get("type_overlay")
+    if not ov:
+        return None
+    fs = file_sha or PVR.file_sha
+    try:
+        fs(ov, producer)
+        return None
+    except (OSError, ValueError, subprocess.SubprocessError):
+        pass
+    for h in snap_donors(sp, producer, hub):
+        try:
+            sha = fs(ov, None if h == "localhost" else h)
+        except (OSError, ValueError, subprocess.SubprocessError):
+            continue
+        if sp.get("type_overlay_sha") and sha != sp["type_overlay_sha"]:
+            continue
+        return sha
+    return None
+
+
 def _plan_visual_refusal(sp, out, hub, *, plan_shas=None, ledger=None, record=True, prior=None, floorplan_sha256=""):
     """Hold a fresh submission until its current plan and effective recipe are visually reviewed."""
     if not PVR.applies(sp):
@@ -11759,7 +11783,8 @@ def _plan_visual_refusal(sp, out, hub, *, plan_shas=None, ledger=None, record=Tr
         if plan_shas is not None and plan_key not in plan_shas:
             plan_shas[plan_key] = PVR.file_sha(sp["plan"], producer)
         plan_sha = plan_shas[plan_key] if plan_shas is not None else ""
-        candidate = PVR.request(sp, plan_sha=plan_sha, producer=producer, floorplan_sha256=floorplan_sha256)
+        candidate = PVR.request(sp, plan_sha=plan_sha, producer=producer, overlay_sha=donor_overlay_sha(sp, producer, hub),
+                                floorplan_sha256=floorplan_sha256)
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as e:
         return f"WAIT-PLAN-VISUAL: cannot resolve exact plan, source or overlay on {sp.get('gen_host')}: {e}"
     request_path = Path(out) / "plan_visual_request.json"

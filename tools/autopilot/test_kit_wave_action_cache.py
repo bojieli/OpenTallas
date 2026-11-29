@@ -105,3 +105,15 @@ def test_wrap_declared_staged_bind_declares_original_too():
     a = shlex.split(KW.ota_wrap(sp, "kit_rtl", "/srv/opentallas-scratch2/w", "true", "/srv/x/pub/L", "b" * 16))
     for p in (st, "/srv/x/pub/t_postbind_1/_postbind/out", "/srv/x/pub/t_postbind_1/rtl"):
         assert a[a.index(p) - 1] == "--input"
+
+
+def test_overlay_on_a_donor_host_is_identified_by_its_content():
+    sp = {"type_overlay": "/srv/x/ovl.json", "hosts": ["g", "d1", "d2"], "gen_host": "g"}
+
+    def fs(path, host):
+        if host != "d2":
+            raise subprocess.CalledProcessError(1, "sha256sum")
+        return "a" * 64
+    assert KW.donor_overlay_sha(sp, "g", "hub", file_sha=fs) == "a" * 64
+    assert KW.donor_overlay_sha(sp, "g", "hub", file_sha=lambda p, h: "b" * 64) is None   # the gen host has it: read there
+    assert KW.donor_overlay_sha(dict(sp, type_overlay_sha="c" * 64), "g", "hub", file_sha=fs) is None

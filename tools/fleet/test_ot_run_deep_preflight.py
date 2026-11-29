@@ -237,3 +237,19 @@ def test_out_named_assignment_still_marks_its_path_made(tmp_path):
     # a non-out assignment does not hide a real missing input
     r = q(["bash", "-c", "R=%s/rtl python3 x.py --kit %s/rtl" % (w, w)])
     assert r and "missing input " + w + "/rtl" in r[0][1]
+
+
+def test_fetch_inputs_action_paths_are_not_setup_errors():
+    """TOOL-CAS acceptance 4: an ot_action --fetch-inputs action fetches its declared inputs, so their absence is no SETUP refusal"""
+    cmd = ["bash", "-c", "cd /srv/o && python3 -I /srv/t/ot_action.py run --stage g --work /srv/o --declared --sealed /srv/src "
+           "--immutable /srv/rt/abc --input /srv/g/in --fetch-inputs -- python3 /srv/rt/abc/x.py --src /srv/src"]
+    assert M.fetch_input_paths(cmd) == ["/srv/g/in", "/srv/rt/abc", "/srv/src"]
+    assert M.fetch_input_paths(["bash", "-c", "python3 -I /srv/t/ot_action.py run --input /srv/g/in -- true"]) == []
+    assert "/srv/src" in M.stage_skip_paths([], [], cmd)
+    tree = "/srv/opentallas-scratch2/x-missing-tree"
+    rows = M.deep_rows(subprocess.run([sys.executable, "-I", "-c", M.DEEP_PREFLIGHT_PY], capture_output=True, text=True,
+                                      input=json.dumps({"d": "/tmp", "cmd": ["python3", "-I", "/srv/t/ot_action.py", "run", "--input",
+                                                                             tree, "--fetch-inputs", "--", "cat", tree],
+                                                        "skip": M.stage_skip_paths([], [], ["python3 /srv/t/ot_action.py --input " + tree
+                                                                                            + " --fetch-inputs"])}) + "\\n").stdout)
+    assert not any(t.startswith("NOT-RUN SETUP missing input " + tree) for _s, t in rows)

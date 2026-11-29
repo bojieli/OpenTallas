@@ -754,6 +754,51 @@ def undeclared_links(W, pre, visible):
     return out
 
 
+# Learned inputs.  A declared stage that fails because a path it was handed indirectly (named inside a sealed file, e.g. a signed kit dir in a
+# views provenance.json) is not visible re-runs plain, uncached; the missing path is recorded per action (stage + key without the learned
+# set) and declared on the next run, so the action converges to its real input set.  The learned set is part of the key.
+_MISSING = (re.compile(rb"No such file or directory: '(/[^']+)'"), re.compile(rb"(?m)(?:^|\s|: )(/[^\s:'\"]+): No such file or directory"),
+            re.compile(rb"cannot (?:access|open|stat) '(/[^']+)'"))
+
+
+def learned_path(store, stage, pk0):
+    return os.path.join(str(store), "learned", f"{stage}-{pk0[:32]}.json")
+
+
+def read_learned(f):
+    try:
+        with open(f) as fh:
+            v = json.load(fh)
+        return [x for x in v if isinstance(x, str) and x.startswith("/")] if isinstance(v, list) else []
+    except (OSError, ValueError):
+        return []
+
+
+def learn_missing(text, visible, f):
+    """-> the input dirs newly learned from a failed declared run's output (paths reported missing that exist on the host)"""
+    vis = tuple(os.path.abspath(v).rstrip("/") for v in visible)
+    got = []
+    for rx in _MISSING:
+        for m in rx.findall(text or b""):
+            p = os.path.normpath(m.decode("utf-8", "replace"))
+            if not os.path.exists(p) or any(under(p, v) for v in vis):
+                continue
+            d = p if os.path.isdir(p) else os.path.dirname(p)
+            if d.count("/") >= 4 and d not in got:
+                got.append(d)
+    if not got:
+        return []
+    old = read_learned(f)
+    new = [d for d in got if d not in old]
+    if new:
+        os.makedirs(os.path.dirname(f), exist_ok=True)
+        tmp = f"{f}.{os.getpid()}.tmp"
+        with open(tmp, "w") as fh:
+            json.dump(sorted(set(old + new)), fh)
+        os.replace(tmp, f)
+    return new
+
+
 def docker_image_id(name):
     try:
         r = subprocess.run(["docker", "image", "inspect", "--format", "{{.Id}}", name], capture_output=True, text=True, timeout=60)
@@ -1007,8 +1052,32 @@ def build_entry(pk, desc, W, pre, pre_dig, post, T, roots, hc, store, stdout, st
 
 
 # ---- lookup / materialise -----------------------------------------------------------------------------------------------------------------------
-def check_entry(e, roots, hc, W):
-    """-> None (hit) or the first differing read 'path: was X, now Y'"""
+INPUT_OBJ_MAX = 512 << 20                         # a declared input file above this is not copied into the store (it must exist on the host)
+
+
+def input_closure(reads, W, roots, store):
+    """TOOL-CAS acceptance 4: the bytes of every declared input FILE the action read (outside W) go into the content store, and the names of
+    every input DIR it listed are kept, so a host that lacks those paths can verify the entry against fetched copies (fetch_inputs).
+    -> {"input_objects": {normalised path: sha256}, "input_listings": {normalised dir: [names]}}"""
+    objs, lists = {}, {}
+    for np, want in reads.items():
+        if np.startswith(tok("W")) or np.startswith("docker-image:"):
+            continue
+        p = roots.path_of(np)
+        try:
+            if want.startswith("F:") and os.path.isfile(p) and os.path.getsize(p) <= INPUT_OBJ_MAX:
+                objs[np] = OS.put_file(store, p)
+            elif want.startswith("D:") and os.path.isdir(p):
+                lists[np] = sorted(os.listdir(p))
+        except (OSError, OS.StoreError):
+            continue
+    return {"input_objects": objs, "input_listings": lists}
+
+
+def check_entry(e, roots, hc, W, fetch=None):
+    """-> None (hit) or the first differing read 'path: was X, now Y'.  fetch(sha) -> local object path or None: a read whose path is absent
+    on this host is checked against the entry's stored copy of it (acceptance 4: a host without the tree fetches its inputs)"""
+    objs, lists = (e.get("input_objects") or {}), (e.get("input_listings") or {})
     for n, v in (e.get("pinned_roots") or {}).items():
         if roots.paths.get(n) != v:
             return f"binary output pinned to {n}={v}, now {roots.paths.get(n)}"
@@ -1028,11 +1097,24 @@ def check_entry(e, roots, hc, W):
             got = "M" if not os.path.lexists(p) else "exists"
         elif want.startswith("E:"):
             continue
+        elif fetch is not None and not os.path.lexists(p) and not np.startswith(tok("W")):
+            got = fetched_fingerprint(np, want, kind, objs, lists, roots, hc, fetch)
         else:
             got = fingerprint(p, kind, roots, hc, W)
         if got != want:
             return f"{np}: was {want[:20]}, now {got[:20]}"
     return None
+
+
+def fetched_fingerprint(np, want, kind, objs, lists, roots, hc, fetch):
+    if np in objs:
+        q = fetch(objs[np])
+        return fingerprint(q, kind, roots, hc) if q else "M"
+    if want.startswith("D:") and np in lists:
+        return "D:" + names_digest(lists[np], roots)
+    if want == "S:d" and any(k.startswith(np + "/") for k in list(objs) + list(lists)):
+        return want                                    # a directory: its fetched files are under it
+    return "M"
 
 
 LINK_ROOTS = []      # immutable roots (--immutable): an output that is a hardlink of a file under one is recorded as such (COORD item 3)
@@ -1149,18 +1231,30 @@ def parse_kv(items, what):
     return out
 
 
-def lookup(store, pk, roots, hc, W, peers=False, log=print):
+def object_fetcher(store, host=None):
+    """-> fetch(sha): the local path of object sha, copied from host's store first when it is not here (None when unavailable)"""
+    def fetch(sha):
+        try:
+            if not OS.have(store, sha) and host:
+                CAS.fetch_many(store, [sha], host)
+            return OS.obj_path(store, sha) if OS.have(store, sha) else None
+        except (CAS.CasError, OS.StoreError, OSError, subprocess.SubprocessError):
+            return None
+    return fetch
+
+
+def lookup(store, pk, roots, hc, W, peers=False, log=print, fetch_inputs=False):
     """-> (entry, read_obj, why_miss)"""
     entries = CAS.ac_entries(store, pk)
     why = "no entry for this action key" if not entries else ""
     for e in entries:
-        r = check_entry(e, roots, hc, W)
+        r = check_entry(e, roots, hc, W, object_fetcher(store) if fetch_inputs else None)
         if r is None:
             return e, (lambda s: CAS.read_object(store, s)), ""
         why = why or r
     if peers:
         for host, e in CAS.peer_entries(pk, store):
-            r = check_entry(e, roots, hc, W)
+            r = check_entry(e, roots, hc, W, object_fetcher(store, host) if fetch_inputs else None)
             if r is None:
                 try:
                     tree_sha = e["outputs"]
@@ -1194,6 +1288,9 @@ def main(argv=None):
     ap.add_argument("--no-lookup", action="store_true")
     ap.add_argument("--no-store", action="store_true")
     ap.add_argument("--peers", action="store_true")
+    ap.add_argument("--fetch-inputs", action="store_true", default=os.environ.get("OT_ACTION_FETCH_INPUTS") == "1",
+                    help="a read path absent on this host is verified against the entry's stored copy (fetched from the peer that "
+                         "recorded it); implies --peers")
     ap.add_argument("--exclude", action="append", default=[])
     ap.add_argument("--env-scrub", action="append", default=[], help="a variable removed from the stage env and the key (a label the stage never reads)")
     ap.add_argument("--declared", action="store_true", help="DECLARED mode: no tracer; the stage sees only the system, --input / --immutable / "
@@ -1203,6 +1300,7 @@ def main(argv=None):
     ap.add_argument("--docker-image", action="append", default=[], help="DECLARED: the stage runs this container image through the host docker "
                                                                         "daemon (socket bound in); keyed by the image id. The container must "
                                                                         "mount only paths under W")
+    ap.add_argument("--no-learn", action="store_true", help="DECLARED: do not learn inputs from a failed run's missing-path errors")
     ap.add_argument("--whole-inputs", action="store_true", help="DECLARED: key each --input tree by its whole content (no inotify read set)")
     ap.add_argument("--whole-w", action="store_true", help="DECLARED: key the whole work dir by content (no inotify read set)")
     ap.add_argument("--input", action="append", default=[], help="DECLARED: an input file or tree (keyed by content)")
@@ -1245,6 +1343,14 @@ def main(argv=None):
                             "immutable": sorted(roots.norm(os.path.abspath(x).rstrip("/")) for x in a.immutable),  # them missing) never
                             "sealed": sorted(roots.norm(os.path.abspath(x).rstrip("/")) for x in a.sealed),         # serves this one
                             "inner": bool(a.inner_sandbox), "refs": [roots.norm(x) for x in refs]}
+    learned_f = None
+    if a.declared and not a.no_learn:                 # inputs an earlier run of this action showed it needs (see learn_missing)
+        learned_f = learned_path(a.store or CAS.store_for(W), a.stage, primary_key(desc))
+        learned = [x for x in read_learned(learned_f) if os.path.exists(x)]
+        for x in learned:
+            if x not in a.input:
+                a.input.append(x)
+        desc["declared"]["learned"] = sorted(roots.norm(x) for x in learned)
     pk = primary_key(desc)
     LINK_ROOTS[:] = [os.path.abspath(x).rstrip("/") for x in a.immutable]
     if a.op == "key":
@@ -1256,7 +1362,8 @@ def main(argv=None):
     rec = {"stage": a.stage, "pk": pk}
     try:
         if not a.no_lookup:
-            e, read_obj, why = lookup(store, pk, roots, hc, W, peers=a.peers, log=lambda m: print(m, file=sys.stderr))
+            e, read_obj, why = lookup(store, pk, roots, hc, W, peers=a.peers or a.fetch_inputs, log=lambda m: print(m, file=sys.stderr),
+                                      fetch_inputs=a.fetch_inputs)
             lk = time.time() - t0
             if e:
                 try:
@@ -1366,6 +1473,11 @@ def main(argv=None):
                 receipt(W, a.stage, rec)
                 return subprocess.run(cmd, cwd=cwd, env=stage_env(os.environ), stdin=subprocess.DEVNULL).returncode
             if a.declared and a.sandbox != "on" and (rc not in cache_rc or (rc != 0 and not changed_files(W, pre))):
+                if learned_f:
+                    new = learn_missing(out + b"\n" + err, vis + [W, tmpdir], learned_f)
+                    if new:
+                        print(f"OT-ACTION LEARNED {a.stage}: undeclared input(s) {', '.join(new[:4])} -- declared from the next run on",
+                              file=sys.stderr, flush=True)
                 print(f"OT-ACTION DECLARED-FAIL {a.stage}: rc {rc} inside the declared sandbox (possibly an undeclared input); "
                       "re-running plain, result not cached", file=sys.stderr, flush=True)
                 rec.update(event="impure", why=f"declared run rc {rc}")
@@ -1410,6 +1522,7 @@ def main(argv=None):
                                 decl_reads[roots.norm(x)] = fingerprint(x, "T", roots, hc)
                     entry["reads"].update(decl_reads)
                     entry["declared"] = True
+                    entry.update(input_closure(entry["reads"], W, roots, store))   # acceptance 4: a host without the inputs can fetch them
                     for x in a.input:                     # B3 for declared files
                         try:
                             st_ = os.stat(x)

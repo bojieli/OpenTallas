@@ -681,3 +681,52 @@ def test_link_to_an_undeclared_tree_reruns_plain(env):
     w2 = bare(env, "ud2")
     p = sh(env, w2, f"ln -s {hid}/a.json {w2}/m; echo ok > {w2}/o", extra=["--declared", "--input", str(hid)])
     assert "STORED" in p.stderr, p.stderr
+
+
+@need_bwrap
+def test_missing_path_is_learned_and_declared_next_run(env):
+    kit = env["tmp"] / "learn" / "kits" / "k1" / "signoff"
+    mk(kit / "signoff.json", "S1")
+    scr = lambda w: f"cat {kit}/signoff.json > {w}/o"  # noqa: E731  (a path the stage was handed indirectly)
+    w1 = bare(env, "ln1")
+    p = sh(env, w1, scr(w1), extra=["--declared"])
+    assert "OT-ACTION LEARNED" in p.stderr and (w1 / "o").read_text() == "S1", p.stderr
+    w2 = bare(env, "ln2")
+    p = sh(env, w2, scr(w2), extra=["--declared"])
+    assert "STORED" in p.stderr and "DECLARED-FAIL" not in p.stderr, p.stderr
+    w3 = bare(env, "ln3")
+    assert "OT-ACTION HIT" in sh(env, w3, scr(w3), extra=["--declared"]).stderr
+    (kit / "signoff.json").write_text("S2")
+    w4 = bare(env, "ln4")
+    p = sh(env, w4, scr(w4), extra=["--declared"])
+    assert "OT-ACTION MISS" in p.stderr and (w4 / "o").read_text() == "S2"
+
+
+@need_bwrap
+def test_host_without_the_inputs_fetches_them_from_the_entry(env):
+    tools = env["tmp"] / "fi" / "tools"
+    mk(tools / "a.py", "A = 1\n")
+    mk(tools / "sub" / "b.py", "B = 1\n")
+    d = ["--declared", "--input", str(tools)]
+    scr = lambda w: f"ls {tools} > /dev/null; cat {tools}/a.py {tools}/sub/b.py > {w}/o"  # noqa: E731
+    w1 = bare(env, "fi1")
+    assert "STORED" in sh(env, w1, scr(w1), extra=d).stderr
+    os.rename(tools, env["tmp"] / "fi" / "gone")                  # this host no longer has the tree
+    w2 = bare(env, "fi2")
+    p = sh(env, w2, scr(w2), extra=d + ["--lookup-only"])
+    assert "OT-ACTION HIT" not in p.stderr
+    w3 = bare(env, "fi3")
+    p = sh(env, w3, scr(w3), extra=d + ["--fetch-inputs", "--lookup-only"])
+    assert "OT-ACTION HIT" in p.stderr and (w3 / "o").read_text() == "A = 1\nB = 1\n", p.stderr
+
+
+def test_fetch_many_sends_the_member_list_on_stdin(tmp_path):
+    import subprocess as sp_
+    src, dst = tmp_path / "src_store", tmp_path / "dst_store"
+    shas = [A.OS.put_bytes(str(src), (b"x%d" % i) * 3) for i in range(3000)]
+
+    def runner(argv, input=None, **kw):                       # the remote side, run here
+        assert "-n" not in argv[:-1] and len(argv[-1]) < 4096
+        return sp_.run(["bash", "-c", argv[-1]], input=input, stdout=sp_.PIPE, stderr=sp_.PIPE)
+    assert A.CAS.fetch_many(str(dst), shas, "peer", remote_store=str(src), runner=runner) == 3000
+    assert all(A.OS.have(str(dst), s) for s in shas)
