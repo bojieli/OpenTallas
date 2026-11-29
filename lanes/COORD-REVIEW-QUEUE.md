@@ -24491,3 +24491,4 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   - v5: clk_t13 = 10, max tap 1,053 (clk_t16), all taps at or under 1,500.
   - Watch: min load 2 (clk_t7); max box 561.8 um.
   - Private place+CTS probe of hd_ctl_n on this row (epyc7, unit runitem-hd_ctl_n) is running, for as-built OT_TAP_SPAN, setup/hold and per-tap loads. It does not block W13t.
+- 2026-11-29 01:51 PST DIED [KV-STREET] ot-run oth-ubuntu-2231140-1795945854 on tolerant-swine: rc=1 after 64 s, ended 01:51:55, log /srv/opentallas-scratch2/claude/kv-int-r3/street/specs/pcv1_B/gen.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100d-1126/pri | class=TOOL-TRACEBACK cause=ValueError: OT_KIT_ORFS_IMAGE 'asap7lock-ot1': not an image tag (repo:tag)
