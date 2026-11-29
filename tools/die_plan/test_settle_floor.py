@@ -41,4 +41,4 @@ def test_derived_settle_passes_pre_check(tmp_path):
     assert any(w.startswith("FAIL START-SETTLE") for w in G.check_startsettle(str(tmp_path), "u", str(sc), None, max_release=464))
     CLP.settle_floor(ss)
     sc.write_text(json.dumps(ss))
-    assert G.check_startsettle(str(tmp_path), "u", str(sc), None, max_release=464) == []
+    assert [w for w in G.check_startsettle(str(tmp_path), "u", str(sc), None, max_release=464) if not w.startswith("PASS ")] == []

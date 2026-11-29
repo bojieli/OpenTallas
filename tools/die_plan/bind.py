@@ -9192,6 +9192,7 @@ def _plan_gate_pre(a):
             blob += b"\0skip=RELAYSINK"
         for pf in proofs:
             blob += b"\0proof=" + (Path(pf).read_bytes() if Path(pf).is_file() else pf.encode())
+        blob += b"\0levels=" + str(getattr(G, "gate_levels_sig", lambda: "-")()).encode()   # PREGAP 11-29: a WARN -> FAIL promotion voids old pass stamps
         key = hashlib.sha256(blob).hexdigest()[:16]
     except OSError:
         key = None
@@ -9312,6 +9313,8 @@ def _pre_record_find(a, base, G, skip=(), env=None):
             continue
         if any(rec.get(k) != v for k, v in want.items()):
             continue
+        if hasattr(G, "gate_levels_sig") and rec.get("levels") != G.gate_levels_sig():
+            continue                                     # PREGAP 11-29: made under other class levels (a WARN -> FAIL promotion)
         if not set(rec.get("skip") or ()) <= mine or any(x.split()[1].endswith("-UNCHECKED") for x in rec.get("fails") or [] if len(x.split()) > 1):
             continue
         if rec.get("types") is not None and (req is None or not req <= set(rec["types"])):

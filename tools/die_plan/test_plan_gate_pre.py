@@ -396,7 +396,7 @@ def test_start_settle_is_fail_no_date_switch(tmp_path):
         assert got and all(w.startswith("FAIL START-SETTLE") for w in got)
     assert not hasattr(G, "START_SETTLE_STRICT_FROM") and G.START_SETTLE_LEVEL == "FAIL"
     sc.write_text(json.dumps(_ss_sidecar(422, 354)))
-    assert G.check_startsettle(str(tmp_path), "unused", str(sc), None, today="2026-11-25", max_release=354) == []
+    assert G.check_startsettle(str(tmp_path), "unused", str(sc), None, today="2026-11-25", max_release=354)[0].startswith("PASS START-SETTLE root_settle_cycles 422 >= ready bound")
     stale = G.check_startsettle(str(tmp_path), "unused", str(sc), None, today="2026-11-25", max_release=331)
     assert any("raw_reset_release_max_cycles 354 != plan max release 331" in w for w in stale)
 
@@ -413,3 +413,20 @@ def test_gendry_cmd_hard_wrapper_1124(tmp_path):
     assert "--hard-wrappers" not in soft
     native = G.gendry_cmd(tmp_path, plan, "kv3_phy_v1", tmp_path / "o", None, None, True)
     assert "--hard-wrappers" not in native            # gen refuses a hard wrapper without --kit-rtl
+
+
+def test_start_settle_pass_is_named_and_recorded(tmp_path):
+    """PREGAP 11-29: a passing START-SETTLE prints a PASS line with its numbers; pre_record carries it as passes; the levels digest moves with a level"""
+    sc = tmp_path / "sc.json"
+    sc.write_text(json.dumps(_ss_sidecar(422, 354)))
+    got = G.check_startsettle(str(tmp_path), "unused", str(sc), None, max_release=354)
+    assert len(got) == 1 and got[0].startswith("PASS START-SETTLE root_settle_cycles 422 >= ready bound")
+    assert "raw_reset_release_max_cycles 354 == plan max release 354" in got[0]
+    rec = G.pre_record("/nonexistent/plan.json", None, None, None, [], got)
+    assert rec["passes"] == got and rec["result"] == "PASS" and rec["levels"] == G.gate_levels_sig()
+
+
+def test_gate_levels_sig_changes_on_promotion(monkeypatch):
+    before = G.gate_levels_sig()
+    monkeypatch.setattr(G, "HALOCORNER_LEVEL", "FAIL" if G.HALOCORNER_LEVEL != "FAIL" else "WARN")
+    assert G.gate_levels_sig() != before

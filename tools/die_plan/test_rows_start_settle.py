@@ -32,4 +32,4 @@ def test_row_derives_release_ready_and_settle_from_plan(tmp_path, monkeypatch):
     out = json.loads((tmp_path / "out.json").read_text())
     assert out["clock"]["landing_network"]["count_aligned_bind"]["root_settle_cycles"] == need
     import plan_gate_pre as G
-    assert G.check_startsettle(str(tmp_path), "u", str(tmp_path / "side.json"), None, max_release=464) == []
+    assert [w for w in G.check_startsettle(str(tmp_path), "u", str(tmp_path / "side.json"), None, max_release=464) if not w.startswith("PASS ")] == []

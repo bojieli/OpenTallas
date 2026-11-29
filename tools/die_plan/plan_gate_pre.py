@@ -1982,7 +1982,7 @@ def check_startsettle(tree, plan, sidecar=None, asbuilt=None, today=None, max_re
     """START-SETTLE-1124: the die START is ot_dp_landing_root #(SETTLE = count_aligned.root_settle_cycles) and every child
     origin leaves reset at its wavefront release, so SETTLE must be >= the collector ready bound at the plan's actual max
     release (raw release + 21 ring training + chain depths), and the sidecar boot_budget must carry that release.
-    Always START_SETTLE_LEVEL (WARN: report-only until COORD rules otherwise).  No sidecar / no collector: WARN, not run."""
+    Always START_SETTLE_LEVEL (FAIL since 11-27; a pass returns one named PASS line with its numbers).  No sidecar / no collector: WARN, not run."""
     lvl = START_SETTLE_LEVEL
     sc = startsettle_sidecar(tree, sidecar, asbuilt)
     if not sc:
@@ -1997,7 +1997,7 @@ def check_startsettle(tree, plan, sidecar=None, asbuilt=None, today=None, max_re
             # from --tree like the other reset classes; wf_plan's per-type trees come from the reset-tree cache
             P = _shared_plan(plan, _load(plan))
             if not _RT.wavefront(P):
-                return []
+                return ["PASS START-SETTLE n/a: plan reset.release is not wavefront (no START settle bound applies)"]
             max_release = int(_in_tree(tree, lambda: _RT.wf_plan(P))["max_release"])
         need = start_settle_bound(doc, max_release)
         have = int(((doc.get("count_aligned") or {}).get("root_settle_cycles")) or 64)
@@ -2014,6 +2014,9 @@ def check_startsettle(tree, plan, sidecar=None, asbuilt=None, today=None, max_re
     if int(bud.get("raw_reset_release_max_cycles", -1)) != max_release:
         out.append(f"{lvl} START-SETTLE boot_budget raw_reset_release_max_cycles {bud.get('raw_reset_release_max_cycles')} != plan max "
                    f"release {max_release} in {sc}")
+    if not out:                                          # PREGAP 11-29: a pass names its numbers, so receipts can cite it (pre.json passes)
+        out.append(f"PASS START-SETTLE root_settle_cycles {have} >= ready bound {need}; boot_budget raw_reset_release_max_cycles "
+                   f"{bud.get('raw_reset_release_max_cycles')} == plan max release {max_release}; sidecar {sc}")
     return out
 
 
@@ -4047,11 +4050,19 @@ def reset_forms_of(plan, scope=None):
         return {}
 
 
+def gate_levels_sig():
+    """PREGAP 11-29: digest of every module-level <CLASS>_LEVEL setting.  A class promoted WARN -> FAIL changes it, so a bind's pass stamp and a
+    reusable PRE record made under the old levels no longer vouch for the plan (77f2 passed bind as WARN START-SETTLE, was promoted to FAIL
+    an hour later, and nothing re-judged the live plan)."""
+    return hashlib.sha256(json.dumps(sorted((k, v) for k, v in globals().items() if k.endswith("_LEVEL") and isinstance(v, str))).encode()).hexdigest()[:12]
+
+
 def pre_record(plan, asbuilt, baseline, scope, skip, lines, seconds=None, tree=None):
     """the PRE-RECORD-1125 dict of one check's final lines (after PRE-DIFF)"""
     fails = [x for x in lines if x.startswith("FAIL ")]
     warns = [x for x in lines if x.startswith("WARN ") and not x.startswith("WARN ADV")]
-    return {"record": PRE_RECORD, "tree": str(tree) if tree else None, "plan": str(plan), "plan_sha256": file_sha(plan),
+    passes = [x for x in lines if x.startswith("PASS ")]
+    return {"record": PRE_RECORD, "passes": passes, "levels": gate_levels_sig(), "tree": str(tree) if tree else None, "plan": str(plan), "plan_sha256": file_sha(plan),
             "asbuilt": str(asbuilt) if asbuilt else None, "asbuilt_sha256": file_sha(asbuilt),
             "baseline": str(baseline) if baseline else None, "baseline_sha256": file_sha(baseline),
             "types": sorted(scope) if scope is not None else None, "skip": sorted({s.upper() for s in skip or ()}),
@@ -4185,7 +4196,7 @@ def main(argv=None):
     warns = [x for x in f if x.startswith("WARN ")]
     adv = [x for x in warns if x.startswith("WARN ADV")]
     if not a.quiet:
-        for x in lst + fails + warns:
+        for x in lst + fails + warns + [x for x in f if x.startswith("PASS ")]:
             print(x)
     else:
         for x in adv:                                    # PRECHECK-R2: advisories reach the plan lanes even from --quiet callers
@@ -4206,7 +4217,7 @@ def main(argv=None):
           + (f" base={a.base} inherited={len(pdiff['inherited'])} gone={len(pdiff['gone'])}" if pdiff is not None else ""))
     if a.json:
         rec = {"tree": a.tree, "plan": a.plan, "plan_sha256": prec["plan_sha256"], "result": prec["result"], "findings": fails,
-               "advisories": adv, "pre_record": prec, "reset_forms": prec["reset_forms"],
+               "advisories": adv, "passes": prec["passes"], "pre_record": prec, "reset_forms": prec["reset_forms"],
                "reset_receipt": {"resign_required": sorted(k for k, v in resign.items() if v["verdict"] == "RE-SIGN-REQUIRED"),
                                  "no_receipt": sorted(k for k, v in resign.items() if v["verdict"] == "NO-RECEIPT")}}
         if pdiff is not None:
