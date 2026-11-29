@@ -93,3 +93,4 @@
   - --types all; r8-pin zz_r8_s29q101O_g0.json.gz c8c0a207, extra 0; OT_PLAN_BASE_TREE = 77f2; OT_LANE=QC-R3-SCCLK exported.
   - ot-gate-once key carries the row sha and lane. rt a1d066559e0b.
   - out epyc8 /srv/opentallas-scratch2/claude/QC-R3-SCCLK/gate3. ETA READY 07:00 PST.
+- 2026-11-29 04:59 PST DONE [QC-R3-SCCLK] ot-run oth-ubuntu-845158-1795957007 on tolerant-swine: rc=0 after 156 s, ended 04:59:14, log /srv/opentallas-scratch2/claude/hub-coord/autopilot/private_specs/QC-R3-SCCLK/qwen_compute_sle_st_b_v1__pvc5a85fd4__pv38472fb8_1129044019/gen.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_112
