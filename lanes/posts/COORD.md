@@ -1959,3 +1959,4 @@
   R13 C-HARDCORE-CLK-EARLY closed not-a-defect. P-SYNC-STAGE-DUPLICATION: duplication refused inside sync chains.
   R14 PROP-CLKLAND 500 um cap: adopt only if probe shows no GRT overflow and no new >405 um hop.
   R15 Rules reminder: no rm -rf, no kill-by-name, no stash/autostash, no forged receipts, no rt pins; run `date` before any stamp.
+- 2026-11-29 02:56 PST COORD: FLOW-0247 (hub lanes/FABLE-FLOW-0247.md 643199b7): 24 new candidates, 22 risen, 21 unowned, 24 smells; all dispatched to TOOL-RELEASE (gate on), TOOL-ORPATCH (remove_buffers, ot1 tag), SHARED-CODE (8 items), FLEET-OPS-R5 (epyc13 idle, die HOLD, NOT-RUN loop, tick), S81/QC/HEAD/KV-INT-R3, HEAD-TILE-R4, PILOT-TOOLPLACE (t12 combined arm), TOOL-STAGEBAL, PROP-CLKTAPS, TOOL-LECGUIDE, CLASS-TRACK-R4 (register s1). Rulings posted 98c4833a81d6. Not an approval.
