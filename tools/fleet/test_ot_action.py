@@ -409,3 +409,31 @@ def test_cache_rc_caches_a_deterministic_not_ready(env):
     w2 = bare(env, "r2")
     p = sh(env, w2, f"echo NOT-READY > {w2}/v; exit 1", extra=["--cache-rc", "0,1"])
     assert p.returncode == 1 and "OT-ACTION HIT" in p.stderr and (w2 / "v").read_text() == "NOT-READY\n"
+
+
+@need_strace
+def test_sealed_tree_is_keyed_by_its_manifest_digest(env):
+    t = env["tmp"] / "sealed"
+    mk(t / "a" / "f.txt", "one")
+    mk(t / ".src-manifest.json", "{}")
+    mk(t / ".src-manifest.sha256", "m1")
+    for d in (t / "a", t):
+        d.chmod(0o555)
+    try:
+        scr = lambda w: f"cat {t}/a/f.txt > {w}/o; test -e {t}/a/none || true"  # noqa: E731
+        w1 = bare(env, "z1")
+        p = sh(env, w1, scr(w1), extra=["--sealed", str(t)])
+        assert "STORED" in p.stderr, p.stderr
+        w2 = bare(env, "z2")
+        assert "OT-ACTION HIT" in sh(env, w2, scr(w2), extra=["--sealed", str(t)]).stderr
+        (t / ".src-manifest.sha256").chmod(0o644)
+        (t.chmod(0o755), (t / ".src-manifest.sha256").write_text("m2"), t.chmod(0o555))
+        w3 = bare(env, "z3")
+        assert "OT-ACTION MISS" in sh(env, w3, scr(w3), extra=["--sealed", str(t)]).stderr     # a new seal = new inputs
+        t.chmod(0o755)
+        w4 = bare(env, "z4")
+        p = sh(env, w4, scr(w4), extra=["--sealed", str(t)])
+        assert "not a sealed read-only tree" in p.stderr                                      # writable: traced file by file
+    finally:
+        for d in (t, t / "a"):
+            d.chmod(0o755)

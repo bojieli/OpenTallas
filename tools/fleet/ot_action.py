@@ -592,6 +592,32 @@ def run_traced(cmd, cwd, W, tmpdir, sandbox, environ):
 
 
 # ---- recording ----------------------------------------------------------------------------------------------------------------------------------
+SEALED = []                                      # --sealed ROOT: (root, realpath) of sealed source trees accepted for this run
+
+
+def sealed_ok(root):
+    """a sealed source tree: its manifest digest names every file and its content (.src-manifest.sha256, made by the seal), and the tree
+    is read-only (root and top directories without owner write).  Reads under it are keyed by that digest alone, not file by file
+    (a whole-tree verify stats 330k files).  -> the manifest digest path, or None (the root is then traced like any other path)."""
+    m = os.path.join(root, ".src-manifest.sha256")
+    try:
+        if not os.path.isfile(m) or not os.path.isfile(os.path.join(root, ".src-manifest.json")):
+            return None
+        for d in [root] + [os.path.join(root, n) for n in os.listdir(root)]:
+            if os.path.isdir(d) and not os.path.islink(d) and os.stat(d).st_mode & 0o200:
+                return None
+    except OSError:
+        return None
+    return m
+
+
+def _sealed_root(p):
+    for r, rr in SEALED:
+        if under(p, r) or under(p, rr):
+            return r
+    return None
+
+
 def _link_prefix(rel, links):
     """the longest pre-state symlink that is rel or a parent of rel"""
     parts = rel.split("/")
@@ -614,8 +640,11 @@ def build_entry(pk, desc, W, pre, pre_dig, post, T, roots, hc, store, stdout, st
     if T.unresolved:
         why.append(f"{T.unresolved} path(s) the trace could not resolve, e.g. " + " | ".join(T.unresolved_samples[:3]))
     reads = {}
+    for r, _rr in SEALED:                             # the seal digest stands for every read under the sealed tree
+        m = os.path.join(r, ".src-manifest.sha256")
+        reads[roots.norm(m)] = fingerprint(m, "F", roots, hc)
     for p, kind in sorted(T.reads.items()):
-        if ignored(p, private):
+        if ignored(p, private) or _sealed_root(p):
             continue
         rel = None
         for base in (W, Wr):
@@ -847,6 +876,7 @@ def main(argv=None):
     ap.add_argument("--peers", action="store_true")
     ap.add_argument("--exclude", action="append", default=[])
     ap.add_argument("--env-scrub", action="append", default=[], help="a variable removed from the stage env and the key (a label the stage never reads)")
+    ap.add_argument("--sealed", action="append", default=[], help="a sealed read-only source tree: its reads are keyed by its manifest digest")
     ap.add_argument("--env-key", action="append", default=[], help="a variable keyed and passed although the default rules drop it")
     ap.add_argument("--cache-rc", default="0", help="comma list of exit codes that are a deterministic result and are cached (a gate: 0,1 = READY / NOT READY)")
     a = ap.parse_args(head)
@@ -860,6 +890,12 @@ def main(argv=None):
     EXCLUDE = tuple(EXCLUDE) + tuple(a.exclude)
     SCRUB.update(a.env_scrub)
     FORCE_KEY.update(a.env_key)
+    for r in a.sealed:
+        r = os.path.abspath(r).rstrip("/")
+        if sealed_ok(r):
+            SEALED.append((r, os.path.realpath(r)))
+        else:
+            print(f"OT-ACTION NOTE: {r} is not a sealed read-only tree; its reads are keyed file by file", file=sys.stderr)
     try:
         cache_rc = {int(x) for x in a.cache_rc.split(",") if x.strip()}
     except ValueError:

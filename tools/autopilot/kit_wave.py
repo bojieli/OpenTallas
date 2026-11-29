@@ -16695,6 +16695,8 @@ def ota_wrap(sp, stage, W, cmd, tsrc, bundle, tokens=()):
         if re.fullmatch(r"[0-9a-f]{12}", os.path.basename(rt)):
             toks.append(("RTSHA", os.path.basename(rt)))
     args = "".join(f" --root {q(k + '=' + v)}" for k, v in roots) + "".join(f" --token {q(k + '=' + v)}" for k, v in toks)
+    if sp.get("src"):                                 # a sealed read-only die tree is keyed by its manifest digest (ot_action checks the seal)
+        args += f" --sealed {q(str(sp['src']))}"
     return (f"cd {q(W)} && python3 -I {q(ota_tool_dir(bundle) + '/ot_action.py')} run --stage {q(stage)} --work {q(W)}{args} "
             f"-- bash -c {q(cmd)}")
 
