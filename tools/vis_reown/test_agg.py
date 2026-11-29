@@ -116,10 +116,31 @@ class DieResolve(unittest.TestCase):
         v8 = self.q("v8", "?", "FABLE-KV-PV-CLKRST", "epyc9:/srv/x/claude/FABLE-KV-PV-CLKRST/v8/vis_review/place-gp-1", "/srv/x/claude/FABLE-KV-PV-CLKRST/v8")
         gcd = self.q("gcd", "?", "TOOL-MULTIVT", "epyc9:/srv/x/claude/TOOL-MULTIVT/gcd/vis_review/place-gp-2", "/srv/x/claude/TOOL-MULTIVT/gcd")
         self.assertEqual(agg.vq_die_any(v8), "KV")
-        self.assertEqual(agg.vq_die_any(gcd), "KV")
         self.assertEqual(agg.vq_die(v8, "v8"), "KV")
-        self.assertEqual(agg.vq_die(gcd, "gcd"), "KV")
+        self.assertIsNone(agg.resolve_die(gcd, table={})[0])            # SHARED-GATES 2.27: a tool lane name never stands for a die (gcd is a pilot design)
         self.assertEqual(agg.eff_owner(v8), "FABLE-KV-PV-CLKRST")
+
+    def test_tool_lane_die_comes_from_type_not_lane(self):
+        """2.27: TOOL-MULTIVT renders go to the die of their type; the lane name carries no die"""
+        table = {"slice_station__t12": {"S81"}, "slice_station": {"S81"}, "sle_su_l1": {"QC"}, "hd_ctl": {"HEAD", "S81"}}
+        s81 = self.q("slice_station__t12", "?", "TOOL-MULTIVT", "epyc9:/srv/x/claude/TOOL-MULTIVT/slice_station__t12/vis_review/p", "/srv/x/claude/TOOL-MULTIVT/s")
+        qc = self.q("sle_su_l1__cl5ea486db", "?", "TOOL-MULTIVT", "epyc9:/srv/x/claude/TOOL-MULTIVT/x/vis_review/p", "-")
+        self.assertEqual(agg.resolve_die(s81, table=table), ("S81", "type slice_station__t12"))
+        self.assertEqual(agg.resolve_die(qc, table=table)[0], "QC")                   # variant base of the type
+        self.assertIsNone(agg.lane_die("TOOL-MULTIVT"))
+        amb = self.q("hd_ctl", "?", "TOOL-MULTIVT", "h:/p", "-")
+        self.assertIsNone(agg.resolve_die(amb, table=table)[0])                     # listed under two dies: no guess from the lane
+        self.assertEqual(agg.resolve_die(self.q("x", "KV", "TOOL-MULTIVT", "h:/p", "-"), table=table)[0], "KV")   # explicit column still first
+
+    def test_type_die_reads_the_tracker(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(d + "/lanes")
+            open(d + "/lanes/VIS-COVERAGE.tsv", "w").write("# c\ndie\ttype\nS81\tot_s81sl_leaf__t12\nQC\tsle_fw_v2__cl1234567a\nHEAD\tdup\nKV\tdup\n")
+            t = agg.type_dies(coord=d)
+            self.assertEqual(agg.type_die("ot_s81sl_leaf__t12", t), "S81")
+            self.assertEqual(agg.type_die("sle_fw_v2", t), "QC")
+            self.assertIsNone(agg.type_die("dup", t))
 
     def test_rule_order(self):
         self.assertEqual(agg.resolve_die(self.q("x", "S81", "KV-INT-R3", "h:/p", "/k"))[1], "die-column")     # explicit column first

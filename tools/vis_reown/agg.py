@@ -232,9 +232,11 @@ def vq_names(q):
     return out
 
 DIES = ("QC", "KV", "S81", "HEAD", "HBM")
-# P-VIS-DIE-UNRESOLVED 11-29 (COORD 1.23): the die of a render comes from its OWNING LANE and its render path before any guess from the
-# item name (v8 / gcd are not die type names: the name guess fell to S81).  Tool / pilot lanes with no die token in their name map here.
-LANE_DIE_OVERRIDE = {"TOOL-MULTIVT": "KV"}               # multi-VT pilot renders (gcd, ...) are the KV die's (COORD 1.23)
+# P-VIS-DIE-UNRESOLVED 11-29 (COORD 1.23): the die of a render comes from its TYPE (the VIS-COVERAGE tracker row of that type), then its owning lane's
+# own die token, then its render path, before any guess from the item name.  SHARED-GATES 11-29 (2.27): the 1.23 fix mapped the tool lane TOOL-MULTIVT
+# to KV, which sent every S81 / QC / HEAD render of that lane to KV.  A tool or pilot lane (TOOL-*, no die token in its name) works on every die, so its
+# die is never read from the lane name; the type and the render path decide.
+LANE_DIE_OVERRIDE = {}                                   # no lane name stands for a die unless it carries a die token (S81-*, KV-*, HEAD-*, QC-*)
 PATH_DIE_RX = ((r"qwen_compute|/QC-", "QC"), (r"qwen_kvsys|/KV-|/kv-int-|(?<![a-z0-9])kv\d*_", "KV"),
                (r"s81_head|/HEAD-|/hd_", "HEAD"), (r"/runs/s81/|/S81-", "S81"))
 
@@ -252,10 +254,45 @@ def lane_die(lane):
         return "HEAD"
     return hits[0] if hits else None
 
-def resolve_die(q, name=None):
-    """-> (die or None, rule): 1 explicit die column, 2 owning lane, 3 render path / kit dir.  None = no structural evidence (name guess next)"""
+_TYPE_DIES = {"t": 0.0, "map": {}}
+
+def type_dies(coord=None, now=None, ttl=600.0):
+    """{type or variant base: {dies}} from the VIS-COVERAGE tracker (die column 1, type column 2), cached ttl s.  Empty when unreadable."""
+    now = time.time() if now is None else now
+    if coord is None and now - _TYPE_DIES["t"] < ttl and _TYPE_DIES["map"]:
+        return _TYPE_DIES["map"]
+    m = {}
+    try:
+        with open(os.path.join(coord or COORD, REL), errors="replace") as f:
+            for ln in f:
+                c = ln.rstrip("\n").split("\t")
+                if ln.startswith("#") or len(c) < 2 or c[0] not in DIES:
+                    continue
+                for k in (c[1], variant_base(c[1])):
+                    m.setdefault(k, set()).add(c[0])
+    except OSError:
+        pass
+    if coord is None:
+        _TYPE_DIES.update(t=now, map=m)
+    return m
+
+def type_die(name, table=None):
+    """the die of a type name when the tracker lists it under exactly one die (also by variant base), else None"""
+    t = type_dies() if table is None else table
+    for k in (name, variant_base(name or ""), (name or "")[3:] if (name or "").startswith("ot_") else None):
+        d = t.get(k) if k else None
+        if d and len(d) == 1:
+            return next(iter(d))
+    return None
+
+def resolve_die(q, name=None, table=None):
+    """-> (die or None, rule): 1 explicit die column, 2 the type's tracker row, 3 the owning lane's die token, 4 render path / kit dir.
+    None = no structural evidence (name guess next)"""
     if q[2] in DIES:
         return q[2], "die-column"
+    d = type_die(q[1], table)
+    if d:
+        return d, "type " + q[1]
     d = lane_die(q[6] if len(q) > 6 else "")
     if d:
         return d, "owning-lane " + q[6]
