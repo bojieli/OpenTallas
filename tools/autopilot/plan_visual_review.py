@@ -8,6 +8,8 @@ render, the reviewer records it on the coordination hub and commits the ledger:
       --verdict GOOD --reviewer LANE --finding 'Clear channels and aligned pins'
 
 A BAD or missing receipt never admits a kit. Placement has its own review.
+An UNSURE receipt (viewed, but only proxies and no measured sign-off failure or pass) admits a probe-through kit only (OT_PROBE_THROUGH=1 or a
+place / geom / cts / grt goal) and never a sign-off kit; a measured final-stage result then decides GOOD or BAD.
 """
 
 import argparse
@@ -28,6 +30,7 @@ LEDGER = "lanes/PLAN-VISUAL-REVIEW.tsv"
 HEADER = "time\tdie\ttype\tform_sha256\tverdict\timage\timage_sha256\treviewer\tfinding\n"
 DIES = frozenset(("s81", "s81_head", "qwen_compute", "qwen_kvsys"))
 SHA = re.compile(r"[0-9a-f]{64}\Z")
+VERDICTS = ("GOOD", "BAD", "UNSURE")        # SHARED-GATES 11-29 (1.19): UNSURE = viewed, no measured evidence either way; admits probe-through only
 # SHARED-CODE 11-28 (COORD 23:20, REVIEW-NOW-QC sle_fw_v2__cl69f5e854): one GOOD plan image stopped matching because the same sidecar was named
 # through the tree's post-bind copy (<src>_postbind_<stamp>/...) in one spec and through <src>/ in the next; an rt snapshot path would do the same
 # on every rt/current move.  Neither changes what the render draws, so both are normalised out of the form key.
@@ -220,24 +223,34 @@ def v3_tool_digest():
     return h.hexdigest()
 
 
-def form_v3(spec, plan, plan_sha, producer, overlay_sha, raw_recipe, normalize, station=None, floorplan_sha256=""):
-    """-> hex digest, or None when the type is not in the plan or the producer cannot be read."""
+def form_v3(spec, plan, plan_sha, producer, overlay_sha, raw_recipe, normalize, station=None, floorplan_sha256="", geometry_only=False):
+    """-> hex digest, or None when the type is not in the plan or the producer cannot be read.  (v3 key, or with geometry_only the v4 key.)"""
+    got = form_v3_v4(spec, plan, plan_sha, producer, overlay_sha, raw_recipe, normalize, station=station, floorplan_sha256=floorplan_sha256)
+    return got[1 if geometry_only else 0]
+
+
+def form_v3_v4(spec, plan, plan_sha, producer, overlay_sha, raw_recipe, normalize, station=None, floorplan_sha256=""):
+    """-> (v3, v4) hex digests from ONE read of the plan and the recipe files on the producer (either may be None).
+
+    v3 (B8) includes the renderer / checker sources (v3_tool_digest).  v4 (SHARED-GATES 11-29, TOOL-STAGEBAL "form changed at run time") covers the
+    plan's type row, the die-level plan digest, the overlay and the content-digested recipe only: never the renderer / checker sources, which move with
+    every rt that touches precheck.py or schema.py, so a receipt made under one rt stopped matching the kit's own request under the next.  The type name
+    is part of v4, so one form shared by several types cannot carry one type's verdict to another.  Not in either key: timestamps, hosts, rt paths,
+    attempt directories, the source manifest (a sealed tree's hash moves with fork edits)."""
     tools = v3_tool_digest()
-    if not tools:
-        return None
     paths = set()
     _path_candidates(raw_recipe, paths)
     try:
         probed = v3_probe(plan, paths, producer, plan_sha=plan_sha)
     except Exception:      # optional key: an unreadable producer (or a test double) leaves the legacy keys alone, never a crash
-        return None
+        return None, None
     if probed.get("plan_sha256") != plan_sha:
         raise ValueError("plan changed while the hermetic review key was made")
     type_digest = (probed.get("types") or {}).get(spec["item"])
     if not type_digest:
-        return None
+        return None, None
     if any(not (probed.get("files") or {}).get(p) for p in paths):   # B8: a directory / unreadable recipe path has no content digest: no v3
-        return None
+        return None, None
     recipe = normalize(_digest_paths(raw_recipe, probed.get("files") or {}, plan_sha))
     if station:
         recipe["reviewed_station_prepare_sha256"] = station["sha256"]
@@ -245,8 +258,12 @@ def form_v3(spec, plan, plan_sha, producer, overlay_sha, raw_recipe, normalize, 
             recipe["reviewed_station_stop"] = spec["reviewed_station_stop"]
     if floorplan_sha256:
         recipe["place_after_floorplan_sha256"] = floorplan_sha256
-    form = {"v": 3, "tools": tools, "type": type_digest, "die": probed.get("die"), "overlay_sha256": overlay_sha, "recipe": recipe}
-    return hashlib.sha256(json.dumps(form, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+    def digest(form):
+        return hashlib.sha256(json.dumps(form, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    v3 = digest({"v": 3, "tools": tools, "type": type_digest, "die": probed.get("die"), "overlay_sha256": overlay_sha, "recipe": recipe}) if tools else None
+    v4 = digest({"v": 4, "item": spec["item"], "type": type_digest, "die": probed.get("die"), "overlay_sha256": overlay_sha, "recipe": recipe})
+    return v3, v4
 
 
 def request(spec, plan_sha="", producer=None, overlay_sha=None, floorplan_sha256=""):
@@ -312,23 +329,23 @@ def request(spec, plan_sha="", producer=None, overlay_sha=None, floorplan_sha256
         return hashlib.sha256(json.dumps(form, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
     fingerprint = _fp(recipe)
     legacy = _fp(legacy_recipe)
-    v3 = form_v3(spec, plan, plan_sha, producer, overlay_sha, raw_recipe, normalize,
-                 station=spec.get("reviewed_station_prepare"), floorplan_sha256=floorplan_sha256)
+    v3, v4 = form_v3_v4(spec, plan, plan_sha, producer, overlay_sha, raw_recipe, normalize,
+                        station=spec.get("reviewed_station_prepare"), floorplan_sha256=floorplan_sha256)
     return {"die": spec["die"], "item": spec["item"], "plan": plan, "plan_sha256": plan_sha,
             "overlay": overlay, "overlay_sha256": overlay_sha, "gen_host": spec.get("gen_host"),
             "source_manifest_sha256": source_manifest, "form_sha256": fingerprint,
             **({"legacy_form_sha256": legacy} if legacy != fingerprint else {}),
-            **({"form_v3_sha256": v3} if v3 else {})}
+            **({"form_v3_sha256": v3} if v3 else {}), **({"form_v4_sha256": v4} if v4 else {})}
 
 
 def verdict(text, candidate):
     """The last exact form receipt wins, including a later BAD review."""
     forms = {candidate["form_sha256"], candidate.get("legacy_form_sha256") or candidate["form_sha256"],
-             candidate.get("form_v3_sha256") or candidate["form_sha256"]}        # G11: hermetic key   # SHARED-CODE 11-28: receipts made before the
+             candidate.get("form_v3_sha256") or candidate["form_sha256"], candidate.get("form_v4_sha256") or candidate["form_sha256"]}        # G11: hermetic key   # SHARED-CODE 11-28: receipts made before the
     for line in reversed((text or "").splitlines()):                                                     # stable key keep matching their exact spec
         fields = line.split("\t")
         if (len(fields) == 9 and tuple(fields[1:3]) == (candidate["die"], candidate["item"]) and fields[3] in forms
-                and fields[4] in ("GOOD", "BAD") and fields[5]
+                and fields[4] in VERDICTS and fields[5]
                 and SHA.fullmatch(fields[6]) and fields[7] and fields[8]):
             return fields[4]
     return None
@@ -394,7 +411,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("request", type=Path)
     parser.add_argument("--image", required=True)
-    parser.add_argument("--verdict", choices=("GOOD", "BAD"), required=True)
+    parser.add_argument("--verdict", choices=VERDICTS, required=True)
     parser.add_argument("--reviewer", required=True)
     parser.add_argument("--finding", required=True)
     parser.add_argument("--coord", type=Path, default=Path.home() / "coord")
@@ -403,7 +420,7 @@ def main():
         candidate = json.loads(args.request.read_text())
         if candidate["die"] not in DIES or not SHA.fullmatch(candidate["form_sha256"]):
             raise ValueError("invalid plan review request")
-        forms = [f for f in dict.fromkeys((candidate.get("form_v3_sha256"), candidate["form_sha256"], candidate.get("legacy_form_sha256"))) if f]
+        forms = [f for f in dict.fromkeys((candidate.get("form_v3_sha256"), candidate["form_sha256"], candidate.get("legacy_form_sha256"), candidate.get("form_v4_sha256"))) if f]
         if not all(SHA.fullmatch(f) for f in forms):     # B8: a receipt is written under EVERY key of the request, so a later BAD is seen
             raise ValueError("invalid plan review request")  # whichever key a later request can compute
         form = forms[0]

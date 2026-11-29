@@ -11600,6 +11600,13 @@ def plan_visual_refusal(sp, out, hub, **kw):
     return r
 
 
+def plan_visual_probe_through(sp):
+    """SHARED-GATES 11-29 (1.19): True for a probe-through spec: OT_PROBE_THROUGH=1 in the gen env, or a private goal place / geom / cts / grt
+    (the same definition lbl_gate.is_probe gives LOOK-BEFORE-LAUNCH).  An UNSURE plan-image verdict admits exactly these."""
+    goal = (sp.get("goal") if sp.get("private") else None) or ""
+    return bool(LBL.is_probe(sp.get("gen_env") or {}, goal))
+
+
 def _plan_visual_refusal(sp, out, hub, *, plan_shas=None, ledger=None, record=True, prior=None, floorplan_sha256=""):
     """Hold a fresh submission until its current plan and effective recipe are visually reviewed."""
     if not PVR.applies(sp):
@@ -11618,6 +11625,8 @@ def _plan_visual_refusal(sp, out, hub, *, plan_shas=None, ledger=None, record=Tr
         verdict = PVR.verdict(PVR.read_ledger(hub) if ledger is None else ledger, candidate)
         if verdict == "GOOD":
             return ""
+        if verdict == "UNSURE" and plan_visual_probe_through(sp):
+            return ""                                     # SHARED-GATES 11-29 (1.19): UNSURE admits a probe-through kit only, never a sign-off one
         fingerprint = candidate["form_sha256"]
         if not verdict and not sp.get("private"):
             if sp.get("plan_visual_legacy_form_sha") == fingerprint:
@@ -11629,7 +11638,7 @@ def _plan_visual_refusal(sp, out, hub, *, plan_shas=None, ledger=None, record=Tr
             PVR.write_request(request_path, candidate)
     except (OSError, ValueError, subprocess.SubprocessError) as e:
         return f"WAIT-PLAN-VISUAL: review request or ledger unavailable: {e}"
-    state = "BAD" if verdict == "BAD" else "missing"
+    state = verdict if verdict in ("BAD", "UNSURE") else "missing"
     return (f"WAIT-PLAN-VISUAL: {state} fresh plan image verdict for {sp['die']}/{sp['item']} "
             f"form {candidate['form_sha256']}; request {request_path}")
 
