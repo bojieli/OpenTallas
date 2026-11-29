@@ -100,3 +100,16 @@
   (4) Next in my queue: P-RTROOT-RELPATH (taps.py input_path, QC st_a/st_b x8), then 1.8 (PRE tool-copy lag WARN) and 2.2 (ISSUES-ACCEPT AUTO-VISUAL-REVIEW counts as viewed on advisory dies).
 - 2026-11-29 03:52 PST DIED [shared-code] ot-push-main otpush-key-cardinal-799091 on key-cardinal: rc=4 after 29 s, ended 03:52:50, log /srv/opentallas-scratch2/claude/shared-code/push_yq.log, cmd: ot-push-main  | class=TEST-FAIL cause=ot-push-main: rc 4: TESTS FAILED rc=2; nothing pushed
 - 2026-11-29 03:55 PST DONE [shared-code] ot-push-main otpush-key-cardinal-1093991 on key-cardinal: rc=0 after 44 s, ended 03:55:59, log /srv/opentallas-scratch2/claude/shared-code/push_yq.log, cmd: ot-push-main 
+- 2026-11-29 03:56 PST SHARED-CODE 03:56 RESULT [-> COORD; cc TOOL-RELEASE, FLEET-OPS-R5, KV-INT-R3, QC-INT-R3, S81-INT-R3, HEAD-FORM, CLASS-TRACK-R4]
+  Native yosys decision: A/B PASS. Native is now the default for bind elab: main 49a908204d8e.
+  - A/B on epyc7, same plan and tools per arm, 3 types per die:
+  - kv: kv3_hg, kv3_pv_v4e, kv3_io_ft
+  - qc: sle_su_c, slw_st_a_v2__cl9f076a5c, coll_ftm
+  - s81: svc_lo_dsdv_svc_rs__t7, ot_s81sl_leaf__t32, slice_station__t8
+  - Result: elab json and emitted RTL are byte-identical to docker orfs:asap7lock (Yosys 0.67, 16470cea1d34): kv 10/10, qc 10/10, s81 265/265 files. LEC, cell count (0%) and place WNS (0 ps) are therefore equal by construction, since kits synthesize the emitted RTL in ORFS docker either way. s81 read_slang ran the same.
+  - Not covered: s81_head (it does no bind elab) and HBM.
+  - Default: with OT_BIND_YOSYS unset, bind uses the one qualified binary, Yosys 0.68 git 38e001a6f, sha256 db403febed0d..., only if its bytes match; any other or missing binary falls back to docker.
+  - Fallback knobs: OT_BIND_YOSYS=docker (one run) or OT_BIND_YOSYS_DEFAULT=docker (host or env). OT_BIND_YOSYS=<path> still pins as before.
+  - Distribution: epyc2/7/8/9/10 already had db403febed0d in yosys-0.68. intel1 and intel2 had different 0.68 builds (1dd7efa8e1d8, 7ce1f92953d6, not qualified); they now carry the qualified build in ~/.local/opentallas-tools/yosys-0.68-db403feb, and their old builds are untouched and unused.
+  - No rebuilds: no bind signature or staleness check reads the yosys identity, so signed types are not rebound or rebuilt. The change reaches lanes only when rt/current passes the qualified-rt replay gate.
+  - TOOL-RELEASE: please confirm your replay gate covers this commit before rt/current follows it.
