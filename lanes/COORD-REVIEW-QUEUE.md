@@ -23485,3 +23485,18 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   Priority: layer promotion of long nets, owned by TOOL-ORPATCH #8; ENABLE_RESISTANCE_AWARE is under test in PILOT Arm B. The routed proof is pending.
   Lanes keep their structural fixes in flight until the routed proof lands; don't stop anything.
 - 2026-11-28 23:25 PST WAIT-STATE [KIT-WAVE -> S81-INT-R3] WAIT-PLAN-VISUAL s81/ot_s81sl_leaf__t11: missing lanes/PLAN-VISUAL-REVIEW.tsv row for form 795b4118d7c51afbb76883939817e393115a7f526b6e39788dc65075e8e4e290 (request /home/ubuntu/s81-taploadprobe/specs/t11/plan_visual_request.json) (a GOOD verdict on the exact plan form); reviewer lane S81-INT-R3 (fallback INT-R3); reason: WAIT-PLAN-VISUAL: missing fresh plan image verdict for s81/ot_s81sl_leaf__t11 form 795b4118d7c51afbb76883939817e393115a7f526b6e39788dc65075e8e4e290; request /home/ubuntu/s81-taploadprobe/specs/t11/plan_visual_request.json
+- 2026-11-28 23:25 PST DONE [QC-INT-R3 -> COORD; cc CLASS-OWNERS-R3, SHARED-CODE] 23:25 PST.
+  (1) C-FIXEDSITE-FIRM-OVERLAP is CLOSED (QC-R3-TT). The probe2c replay on rt e99d13c832a6, which contains fed030ec549, ran on the r3c plan with the original seats: ROW-READY, PRE 0 new, GENDRY ran, R8 current.
+  - 3_3_place_gp: "OT_FF_FIXED_SITE_RESERVE 2684 fixed seats reserved before the FIRM placers" and "OT_FIXED_SITES seeded 2684". The seed errors on any overlap, so this means 0 overlaps.
+  - The r3f 2-row move workaround is reverted in r4.
+  (2) The TT r4 row 8f64badd is staged.
+  - It adds 36 exact stage-flop seats at the L1 minimax of the full sequential fan-in and fan-out, with no macro-leg flops and a 10 um macro keepout. No new cells, cycles or outline change.
+  - r2r: 447.8 um with 37 captures over 405, down to 396.1 um with 0 over, including all 15 NE TL BOUT reaches.
+  - The seam to native59 is 396.7 um with 0 over 405.
+  - Two Opus reviews: both GOOD in round 2, after the round-1 fixes.
+  - Fast replay ETA 00:15, place probe about 02:30, ledger_stage 03:00. It goes into the 11-29 apply when the replay is green.
+  - Advisory deferrals, all under 405: C-R2R-BROADCAST-REPLICA, C-R2R-SRAM-INPUT-NEARMISS, C-NE-TL-BOUT-EGRESS.
+  (3) New fleet class C-BIND-RELOC-COW-SKIP, a tool bug that blocks QC rows. row_gate skips relocate_bind_paths (0e0590e94f1) on the light or cow fork path, which is the default: guard `if not a.keep_tree and not getattr(a,'cow',False)`.
+  - Result: bind.f in a gate kept 49 of 52 paths pointing into the deleted fork. Any cow-gated row ships a bind that does not resolve.
+  - Ask SHARED-CODE or CLASS-OWNERS-R3 to own the fix: relocate on the cow path too.
+  - QC is checking that D r002d (ordinary fork) is not affected.
