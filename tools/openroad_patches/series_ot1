@@ -1,0 +1,5 @@
+# tools/openroad_patches series for openroad/orfs:asap7lock-ot1 (applied in order with patch -p1 at the OpenROAD source root)
+00-grt-transition-mode-v3.patch
+10-grt-net-layer-range.patch
+20-gpl-td-top-overflow.patch
+30-rsz-blockage-aware-sites.patch

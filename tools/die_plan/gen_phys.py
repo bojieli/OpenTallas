@@ -116,6 +116,55 @@ def rst_tree_cfg(t, env=None):
     return cfg, "\n# TOOL-RESET T2 reset tree synthesiser (OT_RST_TREE=1)\nuplevel #0 {source /work/rst_tree.tcl}\n"
 
 
+ORPATCH_IMAGE_RE = re.compile(r"[a-z0-9][a-z0-9./_-]*:[A-Za-z0-9][A-Za-z0-9._-]*")
+ORPATCH_GPL_TD_MODES = ("mean", "top", "max")
+
+
+def orpatch_lines(env=None):
+    """TOOL-ORPATCH 11-28 (owner "do all the tooling", COORD brief TOOL-BRIEF-1128): opt-in knobs of the patched OpenROAD image
+    (tools/openroad_patches, image tag chosen by gen env OT_KIT_ORFS_IMAGE -> K/orfs_image, see write_orfs_image).  Unset -> [] (kit
+    unchanged).  Each knob needs OT_KIT_ORFS_IMAGE: the stock binary would ignore the env var (gpl) or lack the command (grt).
+      OT_GRT_NET_LAYERS = "UM LAYERS [MAX_NETS]"   patch 10 (P3): grt_pre.tcl runs set_net_routing_layers -min_hpwl_um UM -layers LAYERS
+                                       [-max_nets N] before global_route: every signal net whose pin bbox HPWL >= UM is routed only on
+                                       LAYERS (e.g. M6-M8); the range is a dbNet property, so it persists into DRT (guides) and later stages.
+      OT_GPL_TD_OVERFLOW = mean|top|max  patch 20 (P1): the timing-driven GPL trigger reads the top-level (or worst) region overflow
+                                       instead of the mean over all regions (C-TDREPAIR-REGION-MEAN)."""
+    env = os.environ if env is None else env
+    out = []
+    nl = (env.get("OT_GRT_NET_LAYERS", "") or "").strip()
+    if nl:
+        f = nl.split()
+        if not (2 <= len(f) <= 3 and re.fullmatch(r"[0-9]+(\.[0-9]+)?", f[0]) and float(f[0]) > 0
+                and re.fullmatch(r"M[0-9]+-M[0-9]+", f[1]) and (len(f) == 2 or re.fullmatch(r"[1-9][0-9]*", f[2]))):
+            raise SystemExit(f"OT_GRT_NET_LAYERS must be 'MIN_HPWL_UM Mlo-Mhi [MAX_NETS]', got {nl!r}")
+        lo, hi = (int(x[1:]) for x in f[1].split("-"))
+        if lo > hi:
+            raise SystemExit(f"OT_GRT_NET_LAYERS layer range {f[1]} is reversed")
+        out += ["# TOOL-ORPATCH P3 (gen env OT_GRT_NET_LAYERS): long nets on an upper-layer range (grt_pre.tcl, patched image)",
+                f"override export OT_GRT_NET_LAYERS = {' '.join(f)}"]
+    td = (env.get("OT_GPL_TD_OVERFLOW", "") or "").strip()
+    if td:
+        if td not in ORPATCH_GPL_TD_MODES:
+            raise SystemExit(f"OT_GPL_TD_OVERFLOW={td!r}: one of {ORPATCH_GPL_TD_MODES}")
+        out += ["# TOOL-ORPATCH P1 (gen env OT_GPL_TD_OVERFLOW): timing-driven GPL trigger overflow (patched image)",
+                f"override export OT_GPL_TD_OVERFLOW = {td}"]
+    if out and not (env.get("OT_KIT_ORFS_IMAGE", "") or "").strip():
+        raise SystemExit("OT_GRT_NET_LAYERS / OT_GPL_TD_OVERFLOW need the patched image: set OT_KIT_ORFS_IMAGE (e.g. openroad/orfs:asap7lock-ot1)")
+    return out
+
+
+def write_orfs_image(out, env=None):
+    """TOOL-ORPATCH 11-28: gen env OT_KIT_ORFS_IMAGE -> K/orfs_image; run_kit.sh runs the ORFS main run (not LEC, not sign-off) in that
+    image.  Unset/empty = no file (stock image).  A malformed tag raises."""
+    m = ((os.environ if env is None else env).get("OT_KIT_ORFS_IMAGE", "") or "").strip()
+    if not m:
+        return None
+    if not ORPATCH_IMAGE_RE.fullmatch(m):
+        raise ValueError(f"OT_KIT_ORFS_IMAGE {m!r}: not an image tag (repo:tag)")
+    (Path(out) / "orfs_image").write_text(m + "\n")
+    return m
+
+
 def _grt_cong_iters(budgets=None, tn=None):
     """FLOW-FIX-0100: GRT congestion iterations per round for generated kits (default 10; 0 or 30 = OpenROAD default, no flag).
     GRT-ITERS-PLAN (FABLE-FIX-S81-COL-RANKSEAT 11-22): in order GEN env OT_GRT_CONG_ITERS (an A/B), then the plan:
@@ -9001,6 +9050,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     cfg += latch_restore_hook_lines(cfg, kd)
     cfg += rst_tree_cfg(P.types[tn])[0]   # TOOL-RESET T2 11-28, opt-in (clock.rst_tree / OT_RST_TREE=1)
     cfg += toolplace_lines()   # PILOT-TOOLPLACE 11-28, opt-in OT_TOOLPLACE=1 (last: overrides)
+    cfg += orpatch_lines()     # TOOL-ORPATCH 11-28, opt-in patched-image knobs (OT_GRT_NET_LAYERS, OT_GPL_TD_OVERFLOW)
     (kd / "config.mk").write_text("\n".join(cfg) + "\n")
     if macros and hold_ff_margin is not None:
         macro_ff_repair_stage(kd, macros, mlib)
@@ -10176,6 +10226,16 @@ if [ -n "$GRTM" ]; then  # GRTM
   printf '{"mode": "%s", "image": "%s", "image_id": "%s", "goal": "%s"}\n' "$GRTM" "$GIMAGE" "$GID" "$GOAL" > "$K/grt_transition.json"  # GRTM
   echo "GRTM mode $GRTM image $GIMAGE $GID"  # GRTM
 fi  # GRTM
+# TOOL-ORPATCH 11-28: K/orfs_image (gen env OT_KIT_ORFS_IMAGE) or host env OT_KIT_ORFS_IMAGE selects the patched OpenROAD image  # ORPATCH
+# (tools/openroad_patches: asap7lock + grt transition-mode v3 + opt-in patches) for the ORFS main run ONLY; LEC and sign-off keep  # ORPATCH
+# $IMAGE.  It replaces the GRTM image too (ot1 carries the v3 transition patch; FAIL_GRT_MODE still checks GRT-9103).  # ORPATCH
+OIMG=${OT_KIT_ORFS_IMAGE:-$(head -1 "$K/orfs_image" 2>/dev/null)}  # ORPATCH
+if [ -n "$OIMG" ]; then  # ORPATCH
+  OID=$(${OT_DOCKER:-docker} image inspect --format '{{.Id}}' "$OIMG" 2>/dev/null) && [ -n "$OID" ] || { echo "FAIL_PREFLOOR patched image $OIMG missing on $(hostname)" | tee -a "$K/FAIL_PREFLOOR"; exit 10; }  # ORPATCH
+  GIMAGE=$OIMG  # ORPATCH
+  printf '{"image": "%s", "image_id": "%s", "goal": "%s"}\n' "$OIMG" "$OID" "$GOAL" > "$K/orfs_image.json"  # ORPATCH
+  echo "ORPATCH image $OIMG $OID"  # ORPATCH
+fi  # ORPATCH
 # KW-RESUME-1 OT_STAGE_RESUME_V1: K/resume.json (kit_wave.py stage resume) names the first ORFS step to run; the  # KWRS
 # steps before it are hardlinked from the previous attempt.  Every make call then goes through kwrs_make.sh, which  # KWRS
 # skips the reused steps and runs the later ones as dependency-free do-* targets (a make dependency check would  # KWRS
@@ -11596,11 +11656,12 @@ def write_phys(raw, out, rtl_root=None, types=None, util=0.5, proof=False, kit_r
             raise ValueError(f"OT_FLOW_TAG {ft!r}: not a tag name")
         (out / "flow_tag").write_text(ft + "\n")
     write_grt_transition_mode(out)
+    write_orfs_image(out)
     # VISLAYOUT2-QC 11-11: run_kit.sh reads K/flow_tag and K/grt_transition_mode with K = the KIT dir (out/<type>), not
     # out/, so both were silently dropped (docker env OT_FLOW_TAG= empty; stock router image on edge_outline / off arms).
     # Copy them into every kit dir as well.
     for k in kits:
-        for f in ("flow_tag", "grt_transition_mode"):
+        for f in ("flow_tag", "grt_transition_mode", "orfs_image"):
             if (out / f).is_file():
                 (Path(k) / f).write_text((out / f).read_text())
     (out / "run_kit.sh").chmod(0o755)

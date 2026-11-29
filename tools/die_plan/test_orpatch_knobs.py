@@ -1,0 +1,64 @@
+"""TOOL-ORPATCH 11-28: gen env knobs of the patched OpenROAD image (gen_phys.orpatch_lines / write_orfs_image, the run_kit.sh
+ORPATCH block and the grt_pre.tcl P3 hook).  Mutation controls: knob without image, bad values, malformed tag."""
+import tempfile
+from pathlib import Path
+
+import pytest
+
+import gen_phys as GP
+
+HERE = Path(__file__).resolve().parent
+IMG = {"OT_KIT_ORFS_IMAGE": "openroad/orfs:asap7lock-ot1"}
+
+
+def test_unset_is_stock():
+    assert GP.orpatch_lines({}) == []
+    with tempfile.TemporaryDirectory() as d:
+        assert GP.write_orfs_image(d, {}) is None
+        assert not (Path(d) / "orfs_image").exists()
+
+
+def test_lines():
+    out = GP.orpatch_lines({**IMG, "OT_GRT_NET_LAYERS": "150 M6-M8", "OT_GPL_TD_OVERFLOW": "top"})
+    assert "override export OT_GRT_NET_LAYERS = 150 M6-M8" in out
+    assert "override export OT_GPL_TD_OVERFLOW = top" in out
+    assert "override export OT_GRT_NET_LAYERS = 100 M6-M7 5000" in GP.orpatch_lines({**IMG, "OT_GRT_NET_LAYERS": " 100  M6-M7 5000 "})
+
+
+@pytest.mark.parametrize("env", [
+    {"OT_GRT_NET_LAYERS": "150 M6-M8"},                       # no image: the stock binary has no command
+    {"OT_GPL_TD_OVERFLOW": "top"},                            # no image: the stock binary ignores the env var
+    {**IMG, "OT_GRT_NET_LAYERS": "150"},
+    {**IMG, "OT_GRT_NET_LAYERS": "0 M6-M8"},
+    {**IMG, "OT_GRT_NET_LAYERS": "150 M8-M6"},
+    {**IMG, "OT_GRT_NET_LAYERS": "150 m6-m8"},
+    {**IMG, "OT_GRT_NET_LAYERS": "150 M6-M8 0"},
+    {**IMG, "OT_GPL_TD_OVERFLOW": "average"},
+])
+def test_bad_values_refused(env):
+    with pytest.raises(SystemExit):
+        GP.orpatch_lines(env)
+
+
+def test_image_file():
+    with tempfile.TemporaryDirectory() as d:
+        assert GP.write_orfs_image(d, IMG) == IMG["OT_KIT_ORFS_IMAGE"]
+        assert (Path(d) / "orfs_image").read_text() == IMG["OT_KIT_ORFS_IMAGE"] + "\n"
+        for bad in ("asap7lock-ot1", "openroad/orfs:", "x y:z", "Openroad/orfs:ot1"):
+            with pytest.raises(ValueError):
+                GP.write_orfs_image(d, {"OT_KIT_ORFS_IMAGE": bad})
+
+
+def test_runner_block():
+    r = GP.RUN_KIT
+    i, j = r.index("OIMG=${OT_KIT_ORFS_IMAGE:-$(head -1 \"$K/orfs_image\""), r.index("echo \"ORPATCH image $OIMG $OID\"")
+    assert r.index("GRTM mode $GRTM image") < i < j            # after the GRTM block: replaces the grtoff image too
+    blk = r[i:j]
+    assert "GIMAGE=$OIMG" in blk and "FAIL_PREFLOOR patched image" in blk and "IMAGE=$OIMG" not in blk.replace("GIMAGE=$OIMG", "")
+
+
+def test_grt_pre_hook():
+    t = (HERE / "grt_pre.tcl").read_text()
+    k = t.index("OT_GRT_NET_LAYERS")
+    assert "info commands set_net_routing_layers" in t[k:k + 900]
+    assert t.index("vclk_corner.tcl") < k

@@ -5,6 +5,18 @@ set gp_dir [file dirname [file normalize [info script]]]
 # KW-FIX-16 11-05: a GRT resumed from 4_cts.odb takes the signal layer range from MIN/MAX_ROUTING_LAYER (grt_layers.tcl)
 if {[file exists [file join $gp_dir grt_layers.tcl]]} { source [file join $gp_dir grt_layers.tcl] }
 source [file join $gp_dir vclk_corner.tcl]
+# TOOL-ORPATCH P3 11-28 (gen env OT_GRT_NET_LAYERS = "MIN_HPWL_UM Mlo-Mhi [MAX_NETS]", patched image K/orfs_image): every signal
+# net whose pin-bbox HPWL >= MIN_HPWL_UM is routed on Mlo-Mhi only (per-net range stored on the dbNet, so DRT and later
+# stages keep it).  Stock OpenROAD has no per-net layer range; a stock image fails here instead of silently ignoring it.
+if {[info exists ::env(OT_GRT_NET_LAYERS)] && $::env(OT_GRT_NET_LAYERS) ne ""} {
+  if {[info commands set_net_routing_layers] eq ""} {
+    error "OT_GRT_NET_LAYERS=$::env(OT_GRT_NET_LAYERS) but this OpenROAD has no set_net_routing_layers (TOOL-ORPATCH P3 image, K/orfs_image)"
+  }
+  lassign $::env(OT_GRT_NET_LAYERS) ot_p3_um ot_p3_ly ot_p3_max
+  set ot_p3_args [list -min_hpwl_um $ot_p3_um -layers $ot_p3_ly]
+  if {$ot_p3_max ne ""} { lappend ot_p3_args -max_nets $ot_p3_max }
+  puts "OT_GRT_NET_LAYERS promoted [set_net_routing_layers {*}$ot_p3_args] nets (HPWL >= $ot_p3_um um -> $ot_p3_ly)"
+}
 if {[info exists ::env(OT_MAXWIRE_UM)] && $::env(OT_MAXWIRE_UM) ne ""} { source [file join $gp_dir grt_maxwire.tcl] }
 # FT-HOP-M2-WIRE 11-12: repeater pitch on the ft-station hop nets only (ft_hop_maxwire.tcl, OT_FT_MAXWIRE_UM)
 if {[info exists ::env(OT_FT_MAXWIRE_UM)] && $::env(OT_FT_MAXWIRE_UM) ne "" && [file exists [file join $gp_dir ft_hop_maxwire.tcl]]} { source [file join $gp_dir ft_hop_maxwire.tcl] }

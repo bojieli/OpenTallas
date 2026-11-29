@@ -1,0 +1,98 @@
+"""TOOL-ORPATCH 11-28: static checks of tools/openroad_patches (the image build itself runs on a build host, see build_image.sh).
+Mutation controls: a series naming a missing patch, a malformed SOURCES row, a patch without hunks and a build that would
+overwrite openroad/orfs:asap7lock must each be caught."""
+import os
+import re
+import subprocess
+import tempfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+SHA = re.compile(r"[0-9a-f]{40}")
+SHA256 = re.compile(r"[0-9a-f]{64}")
+
+
+def series(name, root=HERE):
+    return [ln.strip() for ln in (root / name).read_text().splitlines() if ln.strip() and not ln.lstrip().startswith("#")]
+
+
+def sources_rows(text):
+    rows = []
+    for ln in text.splitlines():
+        if not ln.strip() or ln.startswith("#"):
+            continue
+        f = ln.split("\t")
+        if len(f) != 4 or not SHA.fullmatch(f[2]) or not SHA256.fullmatch(f[3]) or "/" not in f[1]:
+            raise ValueError(f"bad SOURCES row {ln!r}")
+        rows.append(f)
+    return rows
+
+
+def patch_files(p):
+    """(files touched, hunk count) of a unified diff; raises on a diff without hunks."""
+    t = Path(p).read_text()
+    files = re.findall(r"^\+\+\+ b/(\S+)", t, re.M)
+    hunks = len(re.findall(r"^@@ -\d+(,\d+)? \+\d+(,\d+)? @@", t, re.M))
+    if not files or not hunks:
+        raise ValueError(f"{p}: not a unified diff with hunks")
+    return files, hunks
+
+
+def test_sources_pinned():
+    rows = sources_rows((HERE / "SOURCES.tsv").read_text())
+    assert rows[0][0] == "." and rows[0][2].startswith("6cb3f2b704")      # the asap7lock binary: 26Q3-1510-g6cb3f2b704
+    assert {r[0] for r in rows} >= {".", "src/sta", "third-party/abc", "third-party/slang-elab"}
+
+
+def test_sources_mutation_caught():
+    good = (HERE / "SOURCES.tsv").read_text()
+    bad = good.replace("6cb3f2b704604a8961573218e1c8adaae9fe9937", "6cb3f2b704", 1)
+    try:
+        sources_rows(bad)
+    except ValueError:
+        return
+    raise AssertionError("short sha not caught")
+
+
+def test_series_files_exist_and_are_diffs():
+    for s in ("series_ot1", "series_grtv3", "series_base0"):
+        for p in series(s):
+            files, hunks = patch_files(HERE / p)
+            assert hunks > 0 and all(f.startswith("src/") for f in files), (s, p, files)
+    assert series("series_base0") == []
+    assert series("series_grtv3") == ["00-grt-transition-mode-v3.patch"]
+    assert series("series_ot1")[0] == "00-grt-transition-mode-v3.patch"
+
+
+def test_patches_are_opt_in():
+    """every patch keys its behaviour on an env var or a new command; the stock path stays when unset"""
+    keys = {"10-grt-net-layer-range.patch": "ot_grt_min_layer", "20-gpl-td-top-overflow.patch": "OT_GPL_TD_OVERFLOW",
+            "30-rsz-blockage-aware-sites.patch": "OT_RSZ_BLOCKAGE_AWARE", "00-grt-transition-mode-v3.patch": "OT_GRT_TRANSITION_MODE"}
+    for p in series("series_ot1"):
+        assert keys[p] in (HERE / p).read_text(), p
+
+
+def test_patch_without_hunks_caught():
+    with tempfile.NamedTemporaryFile("w", suffix=".patch", delete=False) as f:
+        f.write("--- a/src/x\n+++ b/src/x\n")
+    try:
+        patch_files(f.name)
+    except ValueError:
+        return
+    finally:
+        os.unlink(f.name)
+    raise AssertionError("hunkless patch not caught")
+
+
+def test_missing_series_entry_caught():
+    with tempfile.TemporaryDirectory() as d:
+        (Path(d) / "series_x").write_text("99-missing.patch\n")
+        p = series("series_x", Path(d))[0]
+        assert not (HERE / p).exists()
+
+
+def test_build_refuses_base_tag():
+    for tag in ("openroad/orfs:asap7lock", "openroad/orfs:latest", "opentallas/orfs:asap7lock-grtoff"):
+        r = subprocess.run(["bash", str(HERE / "build_image.sh"), "/nonexistent", str(HERE / "series_base0"), tag],
+                           capture_output=True, text=True, env={**os.environ, "OT_DOCKER": "false"})
+        assert r.returncode == 2 and "refused" in r.stderr, (tag, r.returncode, r.stderr)
