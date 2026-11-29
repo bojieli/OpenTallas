@@ -33,3 +33,4 @@
   Pilots still running: coll_s, hd_lep0N_w_b, hd_tile, kv3_sys_SD_b (finish), cl8b686b3e, clac068e56, cl1f5d6c2a, col_h10_r1, fe_cl95cd1d0c, slw_hc2, su_l0.
 - 2026-11-29 03:49 PST DONE [TOOL-ECO] ot-push-main otpush-renewed-glider-3337509 on renewed-glider: rc=0 after 29 s, ended 11:49:30, log none, cmd: ot-push-main --test-timeout 5400
 - 2026-11-29 03:55 PST DIED [TOOL-ECO] ot-run oth-ubuntu-2424173-1795949244 on outgoing-giraffe: rc=1 after 4073 s, ended 11:55:14, log none, cmd: --mem 48 --threads 8 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/TOOL-ECO/pilots/kv3_sys_SD_b -- env OT_ECO2_DIE_PLAN=/srv/opentalla | class=NO-LOG-RC1 cause=rc 1 after 4073 s, no log
+- 2026-11-29 04:01 PST DONE [TOOL-ECO] ot-run oth-ubuntu-2211375-1795952927 on loved-redfish: rc=0 after 734 s, ended 12:00:59 env=wave+0, log none, cmd: --mem 64 --threads 8 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/TOOL-ECO/pilots/kv3_sys_SD_v1_c -- env OT_ECO2_DIE_PLAN=/srv/openta
