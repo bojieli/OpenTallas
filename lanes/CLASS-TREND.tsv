@@ -641,3 +641,8 @@ cut_local	die	class_id	count	basis	source	prev_count	prev_basis	move
 2026-11-28 19:27 PST	QC	OPEN-CLASSES	47	1940-reg	CLASS-TRACK-R3 recompute; items 499	47	1128-1921-recount	FLAT
 2026-11-28 19:27 PST	KV	OPEN-CLASSES	39	1940-reg	CLASS-TRACK-R3 recompute; items 504	39	1128-1921-recount	FLAT
 2026-11-28 19:27 PST	FLEET	OPEN-CLASSES	23	1940-reg	CLASS-TRACK-R3 recompute; items 163	21	1128-1921-recount	RISE
+2026-11-28 20:02 PST	S81	OPEN-CLASSES	57	1128-2000-owners	CLASS-TRACK-R3 after CLASS-OWNERS-R3 11-28 20:00 report; items 1093; C-LEG405 basis now placed r2r census	56	1940-reg	RISE
+2026-11-28 20:02 PST	HEAD	OPEN-CLASSES	45	1128-2000-owners	CLASS-TRACK-R3 after CLASS-OWNERS-R3 11-28 20:00 report; items 227; C-LEG405 basis now placed r2r census	45	1940-reg	FLAT
+2026-11-28 20:02 PST	QC	OPEN-CLASSES	48	1128-2000-owners	CLASS-TRACK-R3 after CLASS-OWNERS-R3 11-28 20:00 report; items 505; C-LEG405 basis now placed r2r census	47	1940-reg	RISE
+2026-11-28 20:02 PST	KV	OPEN-CLASSES	39	1128-2000-owners	CLASS-TRACK-R3 after CLASS-OWNERS-R3 11-28 20:00 report; items 555; C-LEG405 basis now placed r2r census	39	1940-reg	FLAT
+2026-11-28 20:02 PST	FLEET	OPEN-CLASSES	23	1128-2000-owners	CLASS-TRACK-R3 after CLASS-OWNERS-R3 11-28 20:00 report; items 163; C-LEG405 basis now placed r2r census	23	1940-reg	FLAT
