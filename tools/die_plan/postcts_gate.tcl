@@ -281,6 +281,20 @@ close $fh
 puts [format "OT_POSTCTS_GATE %s (%s) pinreg n %d mean %.2f bound %.2f dev %.2f tol %.1f setup_est %.2f hold_est %.2f %s%s" \
   $ot_pg_C $ot_pg_mode $n $mean $ot_pg_bound $dev $ot_pg_tol $ws $hs \
   [expr {$ot_pg_band_verdict eq "ADVISORY" ? "ADVISORY band dev > tol (not a gate, OWNER 11-03) " : ""}][expr {$ot_pg_triage ? [format "SETUP_TRIAGE setup_est %.2f < %.0f ps (PLAN-TRIAGE) " $ws $ot_pg_stop] : ""}] $v]
+# TOOL-RCCAL 11-29 (P-GRT-TT-NO-PATH-REPORT: the GRT TT step wrote WNS / TNS only, 0 Startpoint lines on tt_ctlm / coll_core / glue):
+# the TT gate writes its worst paths (report_checks, top 50 per path group) to postcts_paths_TT.rpt and a per-endpoint dump
+# (tt_path_dump.tcl; tt_corr.py correlates it with the CTS estimate) to postcts_paths_TT.tsv.  Diagnostics only: the verdict above
+# is final; a failure here is one line.  OT_POSTCTS_PATHS=0 skips it, OT_POSTCTS_PATHS_N = endpoints per group in the dump (500).
+if {$ot_pg_C eq "TT" && !([info exists ::env(OT_POSTCTS_PATHS)] && $::env(OT_POSTCTS_PATHS) eq "0")} {
+  foreach pd [list /work/tt_path_dump.tcl [file join [file dirname [info script]] tt_path_dump.tcl]] {
+    if {[file exists $pd]} { source $pd; break }
+  }
+  if {[llength [info procs ot_tt_path_report]]} {
+    set ot_pg_pn 500; if {[info exists ::env(OT_POSTCTS_PATHS_N)] && [string is integer -strict $::env(OT_POSTCTS_PATHS_N)]} { set ot_pg_pn $::env(OT_POSTCTS_PATHS_N) }
+    if {[catch {ot_tt_path_report /work/postcts_paths_TT.rpt 50} ot_pg_pe]} { puts "OT_TT_PATH_REPORT failed (not a gate): $ot_pg_pe" }
+    if {[catch {ot_tt_path_dump /work/postcts_paths_TT.tsv $ot_pg_pn} ot_pg_pe]} { puts "OT_TT_PATH_DUMP failed (not a gate): $ot_pg_pe" }
+  } else { puts "OT_TT_PATH_REPORT none (tt_path_dump.tcl not in the kit)" }
+}
 # PLAN-READERS-1 11-14: plan min_early_ps rows (rck_early.txt) -- measured lead of each macro clock pin, REPORT ONLY
 if {[file exists /work/rck_early.txt] && [file exists /work/rck_early_report.tcl]} {
   if {[catch {source /work/rck_early_report.tcl; ot_rck_early_report /work/rck_early.txt $ot_pg_C} ot_pg_re]} { puts "OT_RCK_EARLY report failed (not a gate): $ot_pg_re" }

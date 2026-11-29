@@ -3646,6 +3646,39 @@ def rc_signal_cfg(P_name, flow="type"):
             "export OT_TT_SETUP_DESIGN = 1"]   # r249: repair_design before repair_timing in the TT repair (main's OT_TT_SETUP_DESIGN)
 
 
+def rc_wire_cal_cfg(P_name):
+    """TOOL-RCCAL 11-29 (C-CTS-TT-OPTIMISTIC-VS-GRT): config.mk line of the calibrated placement-basis set_wire_rc overlay
+    (rc_wire_cal.json, rc_wire_cal.py): on for a die whose entry is "default": true, or for any die with an entry when gen env
+    OT_RC_WIRE_CAL=1; OT_RC_WIRE_CAL=0 = off.  Asked for (=1) without a die entry = refused (fail closed).  Off = byte-equal kit."""
+    v = os.environ.get("OT_RC_WIRE_CAL", "").strip()
+    if v == "0":
+        return []
+    if v not in ("", "1"):
+        raise SystemExit(f"OT_RC_WIRE_CAL={v!r}: not 0 / 1")
+    import rc_wire_cal
+    e = rc_wire_cal.die_entry(rc_wire_cal.load_cal(rc_wire_cal.CAL_FILE), P_name)
+    if e is None:
+        if v == "1":
+            raise SystemExit(f"OT_RC_WIRE_CAL=1 but rc_wire_cal.json has no entry for die {P_name}")
+        return []
+    if v != "1" and not e.get("default"):
+        return []
+    return [f"# TOOL-RCCAL: placement-basis set_wire_rc fitted to the GRT TT gate (rc_wire_cal.json die {P_name} v{e.get('version')}); "
+            "tt_setup_repair.tcl sources it", "export OT_RC_WIRE_CAL_TCL = /work/rc_wire_cal.tcl"]
+
+
+def rc_wire_cal_install(kd, P_name):
+    """TOOL-RCCAL: write kd/rc_wire_cal.tcl (kit set_wire_rc x the die scales) when config.mk carries OT_RC_WIRE_CAL_TCL"""
+    if "export OT_RC_WIRE_CAL_TCL = /work/rc_wire_cal.tcl" not in (Path(kd) / "config.mk").read_text().splitlines():
+        return None
+    import rc_wire_cal
+    t = rc_wire_cal.emit_text(rc_wire_cal.load_cal(rc_wire_cal.CAL_FILE), P_name, Path(kd) / RC_CAL_KIT)
+    if t is None:
+        raise SystemExit(f"RC_WIRE_CAL: no calibration for die {P_name}")
+    (Path(kd) / "rc_wire_cal.tcl").write_text(t)
+    return t
+
+
 def pg_drt0255_cfg():
     """DRT0255 (FABLE-PD-DRT-1350) opt-in config.mk lines, from the gen environment: OT_PG_TRACK_TRUTH_MODE=region (GRT per-gcell
     capacity cut on the PG pair rows / columns instead of per-track obstructions) and OT_PG_PAIR_ROW_KEEPOUT=1 (ring / station / face-flop
@@ -9142,6 +9175,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     if os.environ.get("OT_PG_ROW_GUIDES", "").strip() == "1":     # any family, opt-in at generation; serdes kits get it by default below
         cfg += pg_row_guides_lines(cfg)
     cfg += rc_signal_cfg(P.name)   # r222/r228 signal-net RC table (per die; OT_RC_SIGNAL=0 off)
+    cfg += rc_wire_cal_cfg(P.name)   # TOOL-RCCAL: placement-basis set_wire_rc fitted to the GRT gate (per die; OT_RC_WIRE_CAL)
     cfg += pgcap_cfg()         # DRT0255 C3b opt-in (gen env OT_PGCAP=1)
     cfg += grt_clock_first_cfg()   # FLOW-CLKGRT-1121 opt-in (gen env OT_GRT_CLOCK_FIRST=1)
     cfg += tt_setup_repair_cfg()   # r214: effective OT_TT_SETUP_REPAIR in config.mk
@@ -9247,7 +9281,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     if os.environ.get("OT_GRT_NONPORT_HOLD", "1") == "1":      # DEFAULT ON for every die (lever 3, 11-18; OT_GRT_NONPORT_HOLD=0 opts out); chained after any macro-FF wrapper written above
         grt_nonport_hold_chain(kd, required=os.environ.get("OT_GRT_NONPORT_HOLD") == "1")
     for f in hook_closure(("face_flops.tcl", "face_flops_release.tcl", "face_keep.tcl", "face_keep_release.tcl", "ft_polarity_local.tcl",
-              "clock_taps.tcl", "tap_landing_seam.tcl", "cell_census.tcl", "tap_chain_affinity.tcl", "tap_pair_affinity.tcl", "tap_reset_affinity.tcl", "tap_reset_split.tcl", "tap_relay_cohort.tcl", "tap_pair_plan.tcl", "tap_balance.tcl", "clk_obs_halo.tcl", "reset_taps.tcl", "vclk_corner.tcl", "postcts_gate.tcl", "core_clock_band.py", "partition_clock_binding.py", "grt_pre.tcl",
+              "clock_taps.tcl", "tap_landing_seam.tcl", "cell_census.tcl", "tap_chain_affinity.tcl", "tap_pair_affinity.tcl", "tap_reset_affinity.tcl", "tap_reset_split.tcl", "tap_relay_cohort.tcl", "tap_pair_plan.tcl", "tap_balance.tcl", "clk_obs_halo.tcl", "reset_taps.tcl", "vclk_corner.tcl", "postcts_gate.tcl", "tt_path_dump.tcl", "core_clock_band.py", "partition_clock_binding.py", "grt_pre.tcl",
               "grt_post.tcl", "cts_post.tcl", "cts_post_report.tcl", "tap_insertion.tcl", "fwdclk_balance.tcl", "leaf_affinity.tcl", "cts_tap_centroid.tcl", "tapbal_grt.tcl", "subtree_balance.tcl", "rck_balance.tcl", "sstn_m5_block.tcl", "pinreg_pad.tcl",
               "pinreg_measure.tcl", "keepout_phys.tcl", "cts_repair_protect.tcl", "pg_connect.tcl", "hold_guard_grt.tcl", "grt_layers.tcl", "pg_track_truth.tcl", "pg_cell_keepout.tcl", "rc_signal_adjust.tcl", "pg_row_guides.tcl", "obs_gcell_cap.tcl")):
         shutil.copyfile(Path(__file__).with_name(f), kd / f)
@@ -9559,6 +9593,7 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
     if rc_cal:
         import core_flow   # FLOW-RC-1: fail-closed per-class (signal + clock) RC calibration guard
         core_flow.install_rc(kd, Path(__file__).with_name(RC_CAL_FILE))
+        rc_wire_cal_install(kd, P.name)
     if t.get("clock", {}).get("scalar_hold_pads"):
         import scalar_hold_pads
         with (kd / "config.mk").open("a") as config:
@@ -9792,6 +9827,8 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
         shutil.copyfile(Path(__file__).with_name("tt_setup_repair.tcl"), kd / "tt_setup_repair.tcl")
         shutil.copyfile(Path(__file__).with_name("grt_pg_replay.tcl"), kd / "grt_pg_replay.tcl")
         shutil.copyfile(Path(__file__).with_name("tt_setup_keep.py"), kd / "tt_setup_keep.py")
+        for _f in ("tt_path_dump.tcl", "tt_corr.py"):     # TOOL-RCCAL: TT path dump / report + CTS-vs-GRT correlation
+            shutil.copyfile(Path(__file__).with_name(_f), kd / _f)
         (kd / "tt_setup_repair.on").write_text(_tt + "\n")
         if _tt in ("grt", "both") and _hold_after_tt_on():     # HOLD-AFTER-TT 11-17: hold repair after the GRT TT setup repair
             shutil.copyfile(Path(__file__).with_name("hold_after_tt.sh"), kd / "hold_after_tt.sh")
@@ -9802,7 +9839,7 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
         shutil.copyfile(Path(__file__).with_name("probe_report.py"), kd / "probe_report.py")
         (kd / "probe_through.on").write_text("OT_PROBE_THROUGH=1 (PROBE-THROUGH-1122): estimate mode past triage stops; never a sign-off\n")
     if _pps is not None:
-        for _f in ("tt_setup_repair.tcl", "postplace_setup_stop.py"):
+        for _f in ("tt_setup_repair.tcl", "postplace_setup_stop.py", "tt_path_dump.tcl"):
             shutil.copyfile(Path(__file__).with_name(_f), kd / _f)
         (kd / "postplace_setup_stop.on").write_text(f"{_pps:g}\n")
     _mc = os.environ.get("OT_MERGE_CENSUS", "0").strip()
@@ -10861,7 +10898,7 @@ docker run --rm --name "$NAME" --cpus="$CPUS" --memory="${MEM}g" --memory-swap="
         if [ \$plrc = 0 ] && [ -s \"\$PL4.pl\" ]; then mv -f \"\$PL4.pl\" \"\$PL4\"; else rm -f \"\$PL4.pl\"; if [ \$plrc != 0 ]; then echo \"OT_PRIVATE_LEAF FALLBACK step rc \$plrc (private_leaf.log): 4_cts.odb unchanged\" | tee -a /work/private_leaf_fallback.log; else grep -h 'OT_PRIVATE_LEAF FALLBACK' /work/private_leaf.log | tee -a /work/private_leaf_fallback.log; fi; fi; fi; fi; \
     if [ \$rc = 0 ] && [ -z \"\$G5X\" ] && [ -f /work/tt_setup_repair.tcl ] && grep -Eq '^(cts|both)' /work/tt_setup_repair.on 2>/dev/null && [ $GOAL != cts ]; then TC4=\$(ls /work/run/results/asap7/*/base/4_cts.odb 2>/dev/null | head -1); \
       if [ -n \"\$TC4\" ]; then cp -p \"\$TC4\" /work/4_cts_pre_tt.odb; ODB=\"\$TC4\" OUT=\"\$TC4.tt\" openroad -exit /work/tt_setup_repair.tcl > /work/tt_setup_repair.log 2>&1; trc=\$?; grep -h 'OT_TT_SETUP_REPAIR' /work/tt_setup_repair.log | tail -3; \
-        if [ \$trc = 0 ] && [ -s \"\$TC4.tt\" ] && OT_TT_SETUP_MEASURE=1 ODB=\"\$TC4.tt\" openroad -exit /work/tt_setup_repair.tcl > /work/tt_setup_measure.log 2>&1 && ( KL=\$(python3 -I /work/tt_setup_keep.py /work/tt_setup_repair.log /work/tt_setup_measure.log); kk=\$?; echo \"\$KL\" | tee -a /work/tt_setup_keep.log; exit \$kk ); then mv -f \"\$TC4.tt\" \"\$TC4\"; elif [ \$trc != 0 ] || [ ! -s \"\$TC4.tt\" ]; then rm -f \"\$TC4.tt\"; ST=TCL_ERROR; [ \$trc -ge 128 ] && ST=CRASH; [ \$trc = 0 ] && ST=NO_OUTPUT; echo \"FAIL_POSTCTS CTS_REPAIR_\$ST tt_setup_repair step rc \$trc (tt_setup_repair.log: \$(grep -h -m1 -E '^(\\[ERROR|Error)' /work/tt_setup_repair.log | cut -c1-160)): the CTS repair did not run; 4_cts.odb is UNREPAIRED and is not sent to GRT\" | tee -a /work/tt_setup_repair_fallback.log \$( [ -f /work/probe_through.on ] && echo /work/PROBE_STOPS.log || echo /work/FAIL_POSTCTS); [ -f /work/probe_through.on ] || rc=4; else rm -f \"\$TC4.tt\"; echo \"OT_TT_SETUP_REPAIR FALLBACK keep step (measure / keep decision, tt_setup_keep.log): 4_cts.odb unchanged\" | tee -a /work/tt_setup_repair_fallback.log; fi; fi; fi; \
+        if [ \$trc = 0 ] && [ -s \"\$TC4.tt\" ] && OT_TT_PATH_DUMP=/work/tt_paths_cts.tsv OT_TT_SETUP_MEASURE=1 ODB=\"\$TC4.tt\" openroad -exit /work/tt_setup_repair.tcl > /work/tt_setup_measure.log 2>&1 && ( KL=\$(python3 -I /work/tt_setup_keep.py /work/tt_setup_repair.log /work/tt_setup_measure.log); kk=\$?; echo \"\$KL\" | tee -a /work/tt_setup_keep.log; exit \$kk ); then mv -f \"\$TC4.tt\" \"\$TC4\"; elif [ \$trc != 0 ] || [ ! -s \"\$TC4.tt\" ]; then rm -f \"\$TC4.tt\"; ST=TCL_ERROR; [ \$trc -ge 128 ] && ST=CRASH; [ \$trc = 0 ] && ST=NO_OUTPUT; echo \"FAIL_POSTCTS CTS_REPAIR_\$ST tt_setup_repair step rc \$trc (tt_setup_repair.log: \$(grep -h -m1 -E '^(\\[ERROR|Error)' /work/tt_setup_repair.log | cut -c1-160)): the CTS repair did not run; 4_cts.odb is UNREPAIRED and is not sent to GRT\" | tee -a /work/tt_setup_repair_fallback.log \$( [ -f /work/probe_through.on ] && echo /work/PROBE_STOPS.log || echo /work/FAIL_POSTCTS); [ -f /work/probe_through.on ] || rc=4; else rm -f \"\$TC4.tt\"; echo \"OT_TT_SETUP_REPAIR FALLBACK keep step (measure / keep decision, tt_setup_keep.log): 4_cts.odb unchanged\" | tee -a /work/tt_setup_repair_fallback.log; fi; fi; fi; \
     if [ \$rc = 0 ]; then C=\$(ls /work/run/results/asap7/*/base/4_cts.odb 2>/dev/null | head -1); S=\$(ls /work/run/results/asap7/*/base/4_cts.sdc 2>/dev/null | head -1); \
       PLIBS=\"\$(\$M print-BC_LIB_FILES 2>/dev/null | sed -n 's/^BC_LIB_FILES *[:=] *//p')\" ODB=\"\$C\" SDC=\"\$S\" PLATFORM_DIR=/OpenROAD-flow-scripts/flow/platforms/asap7 \
         OT_VCLK_TT=\$(sed -n 's/^export OT_VCLK_TT = //p' /work/config.mk) OT_VCLK_FF=\$(sed -n 's/^export OT_VCLK_FF = //p' /work/config.mk) \
@@ -10899,6 +10936,8 @@ docker run --rm --name "$NAME" --cpus="$CPUS" --memory="${MEM}g" --memory-swap="
     BG=\$(grep -c '^export OT_POSTCTS_BAND_GATE = 1' /work/config.mk); rm -f /work/postcts_advisory.log; \
     for c in TT FF; do OT_POSTCTS_BAND_GATE=\$BG OT_POSTCTS_GRT=1 OT_CORNER=\$c ODB=\$O5 openroad -exit /work/postcts_gate.tcl > /work/postcts_gate_\$c.log 2>&1; \
       grep -h OT_POSTCTS_GATE /work/postcts_gate_\$c.log || echo \"OT_POSTCTS_GATE \$c no result FAIL\" | tee -a /work/postcts_gate_\$c.log; done; \
+    if [ ! -s /work/postcts_paths_TT.rpt ] && [ -f /work/tt_setup_repair.tcl ] && [ -f /work/tt_path_dump.tcl ]; then OT_TT_SETUP_RC=grt OT_TT_SETUP_MEASURE=1 ODB=\$O5 OT_TT_PATH_N=500 OT_TT_PATH_DUMP=/work/postcts_paths_TT.tsv OT_TT_PATH_REPORT=/work/postcts_paths_TT.rpt openroad -exit /work/tt_setup_repair.tcl > /work/tt_paths_grt.log 2>&1; grep -h 'OT_TT_PATH' /work/tt_paths_grt.log; fi; \
+    if [ -s /work/tt_paths_cts.tsv ] && [ -s /work/postcts_paths_TT.tsv ] && [ -f /work/tt_corr.py ]; then TCP=\$(sed -n 's/^export OT_TT_CORR_PS *= *//p' /work/config.mk | tail -1); python3 -I /work/tt_corr.py corr /work/tt_paths_cts.tsv /work/postcts_paths_TT.tsv --top 200 --threshold \${TCP:-20} --json /work/tt_corr.json > /work/tt_corr.log 2>&1; cat /work/tt_corr.log; fi; \
     if grep -hq 'OT_POSTCTS_GATE.*SETUP_TRIAGE' /work/postcts_gate_TT.log /work/postcts_gate_FF.log; then \
       grep -h 'OT_POSTCTS_GATE.*SETUP_TRIAGE' /work/postcts_gate_*.log | sed 's/^/FAIL_POSTCTS SETUP_TRIAGE pre-route setup estimate below the stop (PLAN-TRIAGE, not routed): /' >> \$( [ -f /work/probe_through.on ] && echo /work/PROBE_STOPS.log || echo /work/FAIL_POSTCTS); [ -f /work/probe_through.on ] || rc=6; \
     elif grep -hq 'OT_POSTCTS_GATE.*FAIL' /work/postcts_gate_TT.log /work/postcts_gate_FF.log; then \

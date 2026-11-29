@@ -24,7 +24,7 @@
 if {[file exists /work/config.mk]} {
   set fh [open /work/config.mk]
   foreach ln [split [read $fh] "\n"] {
-    if {[regexp {^export\s+(OT_VCLK_TT|OT_VCLK_FF|OT_CTS_MULTISCENE|OT_CTS_MULTISCENE_HOLD_MARGIN|HOLD_SLACK_MARGIN|LAYER_PARASITICS_FILE|OT_TT_SETUP_MARGIN|OT_TT_SETUP_CSCALE|OT_TT_SETUP_CLAYERS|OT_TT_SETUP_DESIGN|OT_RC_SIGNAL|OT_RC_SIGNAL_SCALE|OT_MULTIVT|OT_MULTIVT_LEAKAGE_LIMIT)\s*\??=\s*(\S+)} $ln -> k v] && ![info exists ::env($k)]} { set ::env($k) $v }
+    if {[regexp {^export\s+(OT_VCLK_TT|OT_VCLK_FF|OT_CTS_MULTISCENE|OT_CTS_MULTISCENE_HOLD_MARGIN|HOLD_SLACK_MARGIN|LAYER_PARASITICS_FILE|OT_TT_SETUP_MARGIN|OT_TT_SETUP_CSCALE|OT_TT_SETUP_CLAYERS|OT_TT_SETUP_DESIGN|OT_RC_SIGNAL|OT_RC_SIGNAL_SCALE|OT_RC_WIRE_CAL_TCL|OT_MULTIVT|OT_MULTIVT_LEAKAGE_LIMIT)\s*\??=\s*(\S+)} $ln -> k v] && ![info exists ::env($k)]} { set ::env($k) $v }
   }
   close $fh
 }
@@ -147,6 +147,13 @@ if {$ot_postplace} {
   } ot_pp_err]} { puts "OT_POSTPLACE_CLOCKS all ideal (port-direct macro clock read failed: $ot_pp_err)" }
 }
 if {[info exists ::env(LAYER_PARASITICS_FILE)] && [file exists $::env(LAYER_PARASITICS_FILE)]} { source $::env(LAYER_PARASITICS_FILE) } else { source /OpenROAD-flow-scripts/flow/platforms/asap7/setRC.tcl }
+# TOOL-RCCAL 11-29 (C-CTS-TT-OPTIMISTIC-VS-GRT): OT_RC_WIRE_CAL_TCL = a calibrated set_wire_rc overlay (rc_wire_cal.py emit) for the
+# placement-RC basis; sourced after the kit table so it replaces only the set_wire_rc values (the GRT per-layer table is untouched).
+if {[info exists ::env(OT_RC_WIRE_CAL_TCL)] && $::env(OT_RC_WIRE_CAL_TCL) ne ""} {
+  if {![file exists $::env(OT_RC_WIRE_CAL_TCL)]} { error "tt_setup_repair: OT_RC_WIRE_CAL_TCL $::env(OT_RC_WIRE_CAL_TCL) missing" }
+  source $::env(OT_RC_WIRE_CAL_TCL)
+  puts "OT_RC_WIRE_CAL overlay $::env(OT_RC_WIRE_CAL_TCL)"
+}
 set ot_tt_rc placement; if {[info exists ::env(OT_TT_SETUP_RC)] && $::env(OT_TT_SETUP_RC) eq "grt"} { set ot_tt_rc grt }
 set ot_tt_cs 1.0
 if {[info exists ::env(OT_TT_SETUP_CSCALE)] && $::env(OT_TT_SETUP_CSCALE) ne ""} {
@@ -312,6 +319,31 @@ proc ot_postplace_recovery {} {
 if {[info exists ::env(OT_TT_SETUP_MEASURE)] && $::env(OT_TT_SETUP_MEASURE) eq "1"} {
   if {$ot_postplace} { ot_postplace_recovery }
   lassign [ot_tt_wns measure] ot_pw_wns
+  # TOOL-RCCAL 11-29 (P-GRT-TT-NO-PATH-REPORT): OT_TT_PATH_DUMP = per-endpoint TT dump (tt_path_dump.tcl), OT_TT_PATH_REPORT = top-N
+  # report_checks of this session; OT_TT_PATH_N (default 2000 dump / 50 report).  Diagnostics only: a failure here never changes the verdict.
+  foreach {ot_pd_k ot_pd_p ot_pd_n} {OT_TT_PATH_DUMP ot_tt_path_dump 2000 OT_TT_PATH_REPORT ot_tt_path_report 50} {
+    if {![info exists ::env($ot_pd_k)] || $::env($ot_pd_k) eq ""} continue
+    if {$ot_pd_k eq "OT_TT_PATH_DUMP" && [info exists ::env(OT_TT_PATH_N)] && [string is integer -strict $::env(OT_TT_PATH_N)]} { set ot_pd_n $::env(OT_TT_PATH_N) }
+    if {[catch {
+      if {![llength [info procs ot_tt_path_dump]]} { source [file join [file dirname [file normalize [info script]]] tt_path_dump.tcl] }
+      $ot_pd_p $::env($ot_pd_k) $ot_pd_n
+    } ot_pd_err]} { puts "OT_TT_PATH_DUMP WARNING $ot_pd_k failed ($ot_pd_err)" }
+  }
+  # TOOL-RCCAL 11-29: OT_RC_WIRE_CAL_GRID = calibration grid (rc_wire_cal.py grid): lines "tag r_signal c_signal r_clock c_clock"
+  # (kOhm/um, pF/um as set_wire_rc takes them); placement basis only.  Each line re-estimates this DB with that set_wire_rc and
+  # writes <OT_TT_PATH_DUMP>.<tag> (rc_wire_cal.py fit picks the line that best matches the GRT-basis dump of the same DB).
+  if {$ot_tt_rc eq "placement" && [info exists ::env(OT_RC_WIRE_CAL_GRID)] && [file exists $::env(OT_RC_WIRE_CAL_GRID)] && [info exists ::env(OT_TT_PATH_DUMP)]} {
+    set fh [open $::env(OT_RC_WIRE_CAL_GRID)]; set ot_gl [split [read $fh] "\n"]; close $fh
+    foreach ln $ot_gl {
+      if {[llength $ln] != 5 || [string match "#*" $ln]} continue
+      lassign $ln tg rs cs rk ck
+      set_wire_rc -signal -resistance $rs -capacitance $cs
+      set_wire_rc -clock -resistance $rk -capacitance $ck
+      estimate_parasitics -placement
+      ot_tt_wns "grid $tg"
+      if {[catch {ot_tt_path_dump $::env(OT_TT_PATH_DUMP).$tg [expr {[info exists ::env(OT_TT_PATH_N)] ? $::env(OT_TT_PATH_N) : 2000}]} ot_ge]} { puts "OT_RC_WIRE_CAL_GRID WARNING $tg dump failed ($ot_ge)" }
+    }
+  }
   # FLOW-NOADV-R3 11-20 (PLACE-SETUP-STOP): OT_POSTPLACE_WORST=1 also names the worst path's start / end and its longest hop, total wire length and endpoint span in um. These diagnostics do not affect the timing result.
   if {$ot_postplace} {
     set ot_pw_s "?"; set ot_pw_e "?"
@@ -495,6 +527,26 @@ if {$w0 < $mg || $ot_tt_design || ($ot_ms && $ot_ms_h0 < $ot_ms_hm)} {
     if {$ot_tt_rc eq "grt" && [info exists ::env(OT_TT_SETUP_GUIDE)] && $::env(OT_TT_SETUP_GUIDE) ne ""} { write_guides $::env(OT_TT_SETUP_GUIDE) }
   } perr]} {
     puts "OT_TT_SETUP_REPAIR WARNING a step after the repair failed ($perr): the repaired DB is written anyway; the keep step measures it in a fresh session and decides"
+    # TOOL-RCCAL 11-29 (P-TTREPAIR-GRT-EST0005, QC glue 1129003023): on the GRT basis the failed step was the incremental re-route
+    # (GRT-0228 'edge usage 65535' in global_route -end_incremental), so the written DB had no global routes: the fresh measure session
+    # died 'EST-0005 Run global_route before estimating parasitics' and the gate judged the UNREPAIRED DB (-192.66; repaired -180.29).
+    # The step now (1) re-routes the whole design (full global_route, the PG replay of this scene still active) and estimates again,
+    # (2) always removes the temporary PG geometry before write_db, and (3) fails CLOSED when the route cannot be rebuilt: no DB is
+    # written, exit 5, so the run_kit step keeps the unrepaired DB with its FAIL line instead of a DB that cannot be measured.
+    if {$ot_tt_rc eq "grt"} {
+      set ot_rr [catch {
+        # a scene whose PG replay was already cleaned failed after its re-route: estimate again only (a re-route now would ignore the PG tracks)
+        if {![info exists ::ot_grt_pg_replay_cleaned]} { global_route -allow_congestion }
+        ot_tt_est
+        if {[info exists ::env(OT_TT_SETUP_GUIDE)] && $::env(OT_TT_SETUP_GUIDE) ne ""} { write_guides $::env(OT_TT_SETUP_GUIDE) }
+      } ot_rr_err]
+      if {[catch {ot_grt_pg_replay_end} ot_pe_err]} { puts "OT_TT_SETUP_REPAIR WARNING PG replay cleanup failed ($ot_pe_err)"; set ot_rr 1; set ot_rr_err "PG replay cleanup: $ot_pe_err" }
+      if {$ot_rr} {
+        puts "OT_TT_SETUP_REPAIR FAIL_CLOSED grt: the post-repair route could not be rebuilt ($ot_rr_err); no DB written (the unrepaired DB stays)"
+        exit 5
+      }
+      puts "OT_TT_SETUP_REPAIR RECOVERED grt: full global_route after the failed post-repair step; the written DB carries its global routes"
+    }
   }
 }
 if {[catch {ot_tt_wns after} ot_tt_r]} {

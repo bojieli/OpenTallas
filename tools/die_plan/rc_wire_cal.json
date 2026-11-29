@@ -1,0 +1,178 @@
+{
+ "basis": "placement set_wire_rc fitted to the GRT TT gate (estimate_parasitics -global_routing on the kit layer table with OT_RC_SIGNAL x die scale) on the same 5_1_grt DB; scales are relative to the kit setRC_rcx.tcl set_wire_rc",
+ "dies": {
+  "qwen_compute": {
+   "default": false,
+   "kits": [
+    {
+     "at_pick": {
+      "median": -23.88,
+      "p90": -8.19,
+      "rms": 45.05,
+      "wns_gap": -133.3
+     },
+     "best": "g5",
+     "fit": "/srv/opentallas-scratch2/claude/TOOL-RCCAL/out/fits/qc_glue.json",
+     "mean": -1.73,
+     "median": 8.29,
+     "n": 492,
+     "p90": 19.99,
+     "ref": "grt_gate.tsv",
+     "rms": 24.52,
+     "scales": {
+      "c_clock": 1.0,
+      "c_signal": 1.9,
+      "r_clock": 1.0,
+      "r_signal": 0.7
+     },
+     "wns_gap": -50.24
+    },
+    {
+     "at_pick": {
+      "median": -35.25,
+      "p90": 10.19,
+      "rms": 56.8,
+      "wns_gap": -158.51
+     },
+     "best": "s5",
+     "fit": "/srv/opentallas-scratch2/claude/TOOL-RCCAL/out/fits/qc_coll_core.json",
+     "mean": -40.48,
+     "median": -35.25,
+     "n": 446,
+     "p90": 10.19,
+     "ref": "grt_gate.tsv",
+     "rms": 56.8,
+     "scales": {
+      "c_clock": 1,
+      "c_signal": 1.7,
+      "r_clock": 1,
+      "r_signal": 1.0
+     },
+     "wns_gap": -158.51
+    }
+   ],
+   "note": "QC 77f2 glue + coll_core GRT DBs (TOOL-RCCAL 11-29); A/B tt_ctlm pending",
+   "pick": "joint",
+   "scales": {
+    "c_clock": 1.0,
+    "c_signal": 1.7,
+    "r_clock": 1.0,
+    "r_signal": 1.0
+   },
+   "version": 1
+  },
+  "qwen_kvsys": {
+   "default": false,
+   "kits": [
+    {
+     "at_pick": {
+      "median": -5.84,
+      "p90": 64.82,
+      "rms": 43.02,
+      "wns_gap": -18.87
+     },
+     "best": "g4",
+     "fit": "/srv/opentallas-scratch2/claude/TOOL-RCCAL/out/fits/kv_sys_c.json",
+     "mean": 8.87,
+     "median": -5.84,
+     "n": 498,
+     "p90": 64.82,
+     "ref": "grt_gate.tsv",
+     "rms": 43.02,
+     "scales": {
+      "c_clock": 1.0,
+      "c_signal": 1.6,
+      "r_clock": 1.0,
+      "r_signal": 0.6
+     },
+     "wns_gap": -18.87
+    }
+   ],
+   "note": "KV kv3_sys_c GRT DB (TOOL-RCCAL 11-29); A/B pending",
+   "pick": "joint",
+   "scales": {
+    "c_clock": 1.0,
+    "c_signal": 1.6,
+    "r_clock": 1.0,
+    "r_signal": 0.6
+   },
+   "version": 3
+  },
+  "s81": {
+   "default": false,
+   "kits": [
+    {
+     "at_pick": {
+      "median": -8.07,
+      "p90": 53.4,
+      "rms": 50.77,
+      "wns_gap": -192.4
+     },
+     "best": "g4",
+     "fit": "/srv/opentallas-scratch2/claude/TOOL-RCCAL/out/fits/s81_t12.json",
+     "mean": -13.82,
+     "median": -8.07,
+     "n": 477,
+     "p90": 53.4,
+     "ref": "grt_gate.tsv",
+     "rms": 50.77,
+     "scales": {
+      "c_clock": 1.0,
+      "c_signal": 1.6,
+      "r_clock": 1.0,
+      "r_signal": 0.6
+     },
+     "wns_gap": -192.4
+    }
+   ],
+   "note": "S81 ot_s81sl_leaf__t12 GRT DB (TOOL-RCCAL 11-29); A/B pending",
+   "pick": "joint",
+   "scales": {
+    "c_clock": 1.0,
+    "c_signal": 1.6,
+    "r_clock": 1.0,
+    "r_signal": 0.6
+   },
+   "version": 2
+  },
+  "s81_head": {
+   "default": false,
+   "kits": [
+    {
+     "at_pick": {
+      "median": 4.7,
+      "p90": 15.15,
+      "rms": 19.29,
+      "wns_gap": -10.92
+     },
+     "best": "g4",
+     "fit": "/srv/opentallas-scratch2/claude/TOOL-RCCAL/out/fits/head_hd_tile.json",
+     "mean": 0.02,
+     "median": 4.7,
+     "n": 500,
+     "p90": 15.15,
+     "ref": "grt_gate.tsv",
+     "rms": 19.29,
+     "scales": {
+      "c_clock": 1.0,
+      "c_signal": 1.6,
+      "r_clock": 1.0,
+      "r_signal": 0.6
+     },
+     "wns_gap": -10.92
+    }
+   ],
+   "note": "HEAD hd_tile GRT DB (TOOL-RCCAL 11-29); A/B pending",
+   "pick": "joint",
+   "scales": {
+    "c_clock": 1.0,
+    "c_signal": 1.6,
+    "r_clock": 1.0,
+    "r_signal": 0.6
+   },
+   "version": 4
+  }
+ },
+ "schema": "opentallas.rc_wire_cal.v1",
+ "version": 4
+}

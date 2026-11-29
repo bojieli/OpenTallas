@@ -278,7 +278,11 @@ ALWAYS = (("kit", "stage_odb_cap.py", "tools/die_plan/stage_odb_cap.py"),
           ("kit+", "kit_reports.py", "tools/die_plan/kit_reports.py"),      # "kit+" = created when missing, so legacy kits get the helper the refreshed run_kit.sh calls
           # FLOW-OPS-1000 (FLOW-OBS-GCELL-R2, main f56d99cf55): the sliver-gcell GRT cap reaches kits generated before it (43 KV + 5 HEAD exposed
           # types, lanes/OBS-GCELL-EXPOSURE-1121.tsv); patch_obs_hook below sources it from the kit's grt_pre.tcl when that file predates it
-          ("kit+", "obs_gcell_cap.tcl", "tools/die_plan/obs_gcell_cap.tcl"))
+          ("kit+", "obs_gcell_cap.tcl", "tools/die_plan/obs_gcell_cap.tcl"),
+          # TOOL-RCCAL 11-29: TT path dump / report (sourced by tt_setup_repair.tcl measure mode and postcts_gate.tcl) and the CTS-vs-GRT
+          # correlation the refreshed run_kit.sh runs after the post-CTS gate
+          ("kit+", "tt_path_dump.tcl", "tools/die_plan/tt_path_dump.tcl"),
+          ("kit+", "tt_corr.py", "tools/die_plan/tt_corr.py"))
 
 
 def src_file(rtr, rel, roots=None):
