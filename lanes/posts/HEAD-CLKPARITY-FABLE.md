@@ -1,0 +1,1 @@
+- 2026-11-29 05:04 PST DIED [HEAD-CLKPARITY-FABLE] ot-run oth-ubuntu-3536979-1795957438 on key-cardinal: rc=1 after 7 s, ended 05:04:00, log none, cmd: --priority die --hosts intel1 --mem 48 --threads 4 --disk 2 --dir /srv/opentallas-scratch2/claude/HEAD-INT-R3/HEAD-CLKPARITY-FABLE/replay -- | class=SETUP cause=died after 7 s with no log: the command failed at start (rc 1)
