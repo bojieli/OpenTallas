@@ -2056,8 +2056,12 @@ def parse_ts(s):
     return time.mktime(time.strptime(s, "%Y-%m-%d %H:%M:%S"))
 
 
-def tick_launches(log_path, since, tail_bytes=80 << 20):
-    """[(t, die/item)] of the tick's KIT-WAVE LAUNCH lines at or after since (reads the last tail_bytes of log.txt)"""
+SWEEP_RE = re.compile(r"^(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d) \S+ AUTOPILOT: KIT-WAVE (?:RESTAGE|RETRY-HOST) (\S+?)/([^\s:]+)")
+
+
+def tick_launches(log_path, since, tail_bytes=80 << 20, sweeps=None):
+    """[(t, die/item)] of the tick's KIT-WAVE LAUNCH lines at or after since (reads the last tail_bytes of log.txt).  sweeps (a dict): filled
+    with {die/item: [t]} of the tick's own RESTAGE / RETRY-HOST lines (collect-sweep relaunch decisions)"""
     out, ticks = [], []
     try:
         with open(log_path, "rb") as f:
@@ -2074,6 +2078,10 @@ def tick_launches(log_path, since, tail_bytes=80 << 20):
                 t = parse_ts(m.group(1))
                 if t >= since:
                     out.append((t, f"{m.group(2)}/{m.group(3)}"))
+        elif sweeps is not None and ("KIT-WAVE RESTAGE " in ln or "KIT-WAVE RETRY-HOST " in ln):
+            m = SWEEP_RE.match(ln)
+            if m and parse_ts(m.group(1)) >= since - 3600:
+                sweeps.setdefault(f"{m.group(2)}/{m.group(3)}", []).append(parse_ts(m.group(1)))
         elif "TICK-TIMES" in ln:
             m = TICK_RE.match(ln)
             if m and parse_ts(m.group(1)) >= since:
@@ -2081,7 +2089,7 @@ def tick_launches(log_path, since, tail_bytes=80 << 20):
     return out, ticks
 
 
-def compare(decisions, launches, since, until, grace_s=1800, slack_s=60, late_s=600):
+def compare(decisions, launches, since, until, grace_s=1800, slack_s=60, late_s=600, sweeps=None, sweep_s=900):
     """join shadow decisions with tick launches, by eligibility INTERVALS (a row is WOULD-LAUNCH from its WOULD record to the next
     REFUSED / DROPPED record of the row).
        agree       the tick launched the row while the shadow had it eligible (interval covers the launch, +-slack_s):
@@ -2104,7 +2112,7 @@ def compare(decisions, launches, since, until, grace_s=1800, slack_s=60, late_s=
                 ivs[-1][1] = t
             if d.get("decision") == "REFUSED":
                 last_ref.setdefault(row, []).append((t, str(d.get("why") or "")))
-    agree, agree_late, tick_only, tainted, used = [], [], [], [], {}
+    agree, agree_late, tick_only, tainted, tick_sweep, used = [], [], [], [], [], {}
     for t, row in launches:
         hit = None
         for a, b in iv.get(row, []):
@@ -2118,6 +2126,11 @@ def compare(decisions, launches, since, until, grace_s=1800, slack_s=60, late_s=
             # the same decision, reached after the tick launched: the row became eligible inside the tick's own pass (collect / RETRY-HOST
             # reclassify, which the shadow never runs) and the shadow saw it only on its next evaluation of the saved state
             agree_late.append({"row": row, "tick_t": t, "shadow_t": late[0], "lag_s": round(late[0] - t, 1)})
+            used.setdefault(row, []).append(t)
+        elif any(t - sweep_s <= x <= t for x in (sweeps or {}).get(row, [])):
+            # the tick's collect sweep (RESTAGE / RETRY-HOST: a killed or restaged unit) decided this relaunch and launched it in the same pass;
+            # the shadow runs no sweep and sees the row only after the tick saved, by when the new unit is live (LAUNCH-KEEP)
+            tick_sweep.append({"row": row, "tick_t": t, "sweep_t": max(x for x in sweeps[row] if t - sweep_s <= x <= t)})
             used.setdefault(row, []).append(t)
         else:
             why = next((w for x, w in reversed(last_ref.get(row, [])) if x <= t + slack_s), "")
@@ -2135,7 +2148,8 @@ def compare(decisions, launches, since, until, grace_s=1800, slack_s=60, late_s=
     delays = sorted(a["delay_s"] for a in agree)
     med = delays[len(delays) // 2] if delays else None
     n = len(agree) + len(agree_late) + len(tick_only) + len(shadow_only)
-    return {"since": since, "until": until, "agree": agree, "agree_late": agree_late, "tick_only": tick_only, "shadow_only": shadow_only,
+    return {"since": since, "until": until, "agree": agree, "agree_late": agree_late, "tick_sweep": tick_sweep, "tick_only": tick_only,
+            "shadow_only": shadow_only,
             "tainted": tainted, "flaps": flaps, "n_tick_launches": len(launches),
             "agree_frac": round((len(agree) + len(agree_late)) / n, 4) if n else None,
             "tick_delay_median_s": med, "tick_delay_p90_s": delays[int(len(delays) * 0.9)] if delays else None}
@@ -2146,8 +2160,9 @@ def cmd_compare(a):
     now = time.time()
     since = now - a.hours * 3600
     dec = read_jsonl(SCHED_DIR / "decisions.jsonl", since=since - 6 * 3600)
-    launches, ticks = tick_launches(AP_DIR / "log.txt", since)
-    res = compare(dec, launches, since, now)
+    sweeps = {}
+    launches, ticks = tick_launches(AP_DIR / "log.txt", since, sweeps=sweeps)
+    res = compare(dec, launches, since, now, sweeps=sweeps)
     evals = read_jsonl(SCHED_DIR / "evals.jsonl", since=since)
     lat = sorted(v for e in evals if not e.get("error") for v in (e.get("die_lat") or {}).values())     # per dirty die: first event -> its decision
     wl = sorted(round(float(d["t"]) - float(d["trigger"]["first_t"]), 1) for d in dec
@@ -2168,13 +2183,14 @@ def cmd_compare(a):
         return 0
     print(f"# ot-sched compare {now_s(since)} .. {now_s(now)}: tick launches {res['n_tick_launches']}, agree {len(res['agree'])} "
           f"({res['agree_frac']}; {len(res['agree_late'])} of them decided after the tick's own sweep made the row eligible), "
+          f"tick-sweep relaunches {len(res['tick_sweep'])} (decided in the tick's collect sweep; not a dispatch decision), "
           f"tick-only {len(res['tick_only'])}, shadow-only {len(res['shadow_only'])}, tainted {len(res['tainted'])}, "
           f"flapping rows {len(res['flaps'])}; plan-phase taints {res['plan_tainted'] or 'none'}")
     print(f"# tick: eligible->launch median {res['tick_delay_median_s']} s p90 {res['tick_delay_p90_s']} s; passes {res['ticks']}")
     print(f"# shadow: event->decision median {res['event_to_decision_median_s']} s p90 {res['event_to_decision_p90_s']} s over {len(lat)} die evaluations; "
           f"WOULD-LAUNCH rows {res['would_launch_n']} with event->decision median {res['would_launch_event_to_decision_median_s']} s; "
           f"eval errors {res['eval_errors']}; missed-event rows {res['missed_event']}; violations {res['violations'] or 'none'}")
-    for k in ("tick_only", "shadow_only", "tainted", "agree_late"):
+    for k in ("tick_only", "shadow_only", "tainted", "agree_late", "tick_sweep"):
         for r in res[k][:40]:
             print(f"{k}\t{r}")
     return 0

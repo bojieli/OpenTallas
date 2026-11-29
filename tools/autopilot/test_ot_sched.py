@@ -951,3 +951,15 @@ def test_probe_books_carry_the_shadows_newer_verdicts_only(tmp_path):
     assert S.probe_books_load(st, tmp_path) == 3
     assert st["bind_preflight"]["g1"]["sig_t"] == 800 and st["bind_preflight"]["g2"] == {"t": 900} and "g3" in st["bind_preflight"]
     assert st["bind_probe_host"] == {"s81": {"host": "epyc8"}}
+
+
+def test_compare_lists_tick_sweep_relaunches_apart(tmp_path):
+    log = tmp_path / "log.txt"
+    log.write_text("2026-11-29 04:44:10 PST AUTOPILOT: KIT-WAVE RESTAGE s81/t1 unit kw-a (epyc7 -> intel2)\n"
+                   "2026-11-29 04:45:52 PST AUTOPILOT: KIT-WAVE LAUNCH s81/t1 (type, 1 replicas) event-key e\n"
+                   "2026-11-29 04:45:53 PST AUTOPILOT: KIT-WAVE LAUNCH s81/t2 (type, 1 replicas) event-key e\n")
+    sweeps = {}
+    launches, _ = S.tick_launches(log, 0.0, sweeps=sweeps)
+    assert list(sweeps) == ["s81/t1"] and len(launches) == 2
+    r = S.compare([], launches, 0.0, launches[-1][0] + 10, sweeps=sweeps)
+    assert [x["row"] for x in r["tick_sweep"]] == ["s81/t1"] and [x["row"] for x in r["tick_only"]] == ["s81/t2"]
