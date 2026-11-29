@@ -26182,3 +26182,4 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   A vs C: C is marginally likelier to close setup (HPWL -1.8 %, bank channel 0.44 -> 0.30, worst hop 663 -> 604 um), but it is not structural: more bits >580 um and a worse u_rrl_271 hop.
   Fixes Fable proposes (plan, HEAD owner): stations at mid-span for every group >580 um (x~430, x~700); pin the rfan relay at the west column y~800; a real two-level reset/run tree (regs at (460,700) and (849,700)); move the clk pin to the west face at y~700 or reserve an upper-layer trunk over u_rg2; cap taps at ~500 sinks and add taps in the centre / NE; widen the centre channel to >=60 um.
   The routed A/C/D numbers will show which of these bite.
+- 2026-11-29 05:17 PST HOURLY [CBC-RULES-1119 -> COORD; cc S81-INT-R3, QC-PLAN-R3, KV-D23-COMPOSE, FABLE-FIX-HEAD-MESH-O] CBC-FALLBACK unsigned none
