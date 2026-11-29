@@ -9,6 +9,8 @@ classify(rc, cmd, log_tail, secs) -> (CLASS, cause).  Classes, first match wins:
   CANCEL       rc 143/130/129 or an explicit cancel (SIGTERM; by ot-run --cancel, a watchdog, or the unit stopped)
   SETUP        the command never got going: rc 64/127/126/14/10, no such file, command not found, kit preflight, not a kit-wave attempt
   TEST-FAIL    pytest / ot-push-main gate failed
+  INFRA-FAIL   the admission tool bootstrap failed (ADMISSION_TOOLS FAIL: transport or a bootstrap bug) -- no design was judged
+  PREFLIGHT-FAIL kit_preflight refused the kit (KIT_PREFLIGHT FAIL issues N); cause = its first issue line
   PUSH-CONFLICT ot-push-main merge or conflict
   TOOL-TRACEBACK a Python/Tcl traceback or a tool Error line
   DESIGN-FAIL  a flow check reported a design failure (timing, route, bind, LEC, DRC, hold, structural)
@@ -75,6 +77,13 @@ def _last_line(tail, pat=None):
     return ""
 
 
+def _first_line(tail, pat):
+    for ln in [x.strip() for x in tail.splitlines() if x.strip() and not BOILER.match(x.strip())]:
+        if re.search(pat, ln):
+            return re.sub(r"\s+", " ", ln)[:110]
+    return ""
+
+
 def _c(cls, cause):
     return cls, (cause or "no cause line").replace("\n", " ")[:120]
 
@@ -120,6 +129,14 @@ def classify(rc, cmd="", log_tail="", secs=0):
         return _c("TEST-FAIL", _last_line(t, r"TESTS FAILED|FAILED|\d+ failed|AssertionError"))
     if "ot-push-main" in cmd and re.search(r"merge conflict|CONFLICT|dropped from.*train", t, re.I):
         return _c("PUSH-CONFLICT", _last_line(t, r"conflict|train"))
+    # P-DEATH-UNCLASSIFIED (FABLE-FLOW-2250 11-28): 9 "DESIGN-FAIL, no cause line" deaths were the admission bootstrap's NameError
+    # (ADMISSION_TOOLS FAIL: name 'HH' is not defined; REVIEW-NOW-QC 5, PROP-LANDREACH 2, KV-HOLD 1) and a kit preflight refusal
+    # (REVIEW-NOW-S81-COL: KIT_PREFLIGHT FAIL issues 1, col_view_eol) -- the bare FAIL matched DESIGN-FAIL, whose cause pattern did not
+    adm = _last_line(t, r"^ADMISSION_TOOLS FAIL\b")
+    if rc and adm:
+        return _c("INFRA-FAIL", adm)
+    if rc and re.search(r"^KIT_PREFLIGHT FAIL\b", t, re.M):
+        return _c("PREFLIGHT-FAIL", (_first_line(t, r"^- \w[\w.-]*:") or _last_line(t, r"^KIT_PREFLIGHT FAIL")))
     # P-LAUNCH-SETUP-FAIL (COORD 11-27): a missing file hit AFTER the job ran for a while (the s81-int-r3-xr bind jobs died 1000-1400 s in on latcheck_<tag>.json / g0_report.json)
     # is an input of the running job, not a start failure.
     if rc and secs > 60 and re.search(r"FileNotFoundError|No such file or directory", t) and not re.search(r"command not found|not a kit-wave|FAIL_PREFLOOR", t):
@@ -133,7 +150,8 @@ def classify(rc, cmd="", log_tail="", secs=0):
     if re.search(r"Traceback \(most recent call last\)|\[ERROR [A-Z]+-\d+\]|^Error:|\b\w+Error: ", t, re.M):
         return _c("TOOL-TRACEBACK", _last_line(t, r"\w+Error:|\[ERROR|^Error:|Exception"))
     if re.search(r"FAIL_\w+|G0 errors|BIND_RC=[1-9]|setup .*-\d|WNS|hold|overflow|DRC|LEC.*(fail|differ|not equivalent)|violat|hop_um|STRUCT|\bFAIL\b", t, re.I):
-        return _c("DESIGN-FAIL", _last_line(t, r"FAIL_\w+|errors|BIND_RC|WNS|hold|overflow|DRC|LEC|violat|hop_um|STRUCT"))
+        return _c("DESIGN-FAIL", _last_line(t, r"FAIL_\w+|errors|BIND_RC|WNS|hold|overflow|DRC|LEC|violat|hop_um|STRUCT")
+                  or _last_line(t, r"\bFAIL\b") or _last_line(t))       # P-DEATH-UNCLASSIFIED: never "no cause line" when the log has one
     if re.search(r"\b[A-Z0-9_]+_DONE\b|VERDICT|\bPASS\b", t):
         return _c("CHECKER-RC", _last_line(t, r"_DONE|VERDICT|PASS") + " (finished, exit rc %s: findings or verdict)" % rc)
     if not t.strip() and rc in (1, 2) and secs <= 10:
