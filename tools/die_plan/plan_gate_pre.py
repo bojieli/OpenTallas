@@ -2434,6 +2434,22 @@ def check_seatmatch(plan, bind_dir, baseline=None):
         return [f"WARN SEATMATCH not checked: {type(e).__name__}: {str(e)[:200]}"]
 
 
+def _explicit_phys_paths(t):
+    """[(where, path)] of a plan type's explicit physical identities under the kit wrapper (u_bound.<first>...): hard_cores[].physical_inst and
+    clock.landing_contract.collector_tree.core_resets[].physical_inst (C-PLAN-PHYS-INST-STALE)"""
+    out = []
+    for h in t.get("hard_cores") or []:
+        v = h.get("physical_inst") if isinstance(h, dict) else None
+        if isinstance(v, str) and v.startswith("u_bound.") and len(v) > 8:
+            out.append(("hard_cores.physical_inst", v))
+    ct = (((t.get("clock") or {}).get("landing_contract") or {}).get("collector_tree") or {})
+    for c in ct.get("core_resets") or [] if isinstance(ct, dict) else []:
+        v = c.get("physical_inst") if isinstance(c, dict) else None
+        if isinstance(v, str) and v.startswith("u_bound.") and len(v) > 8:
+            out.append(("core_resets.physical_inst", v))
+    return out
+
+
 def check_macroghost(plan, bind_dir, max_list=4):
     """MACROGHOST-1122 (OPUS-FIX-S81-SVC-R9, COORD 18:0x): placed macro rows (contents with a lef, path u_bound.<inst>...)
     with no instance in the bound the kit will build.  Checked against the per-type RTL of the bind in BIND_DIR/rtl
@@ -2442,7 +2458,12 @@ def check_macroghost(plan, bind_dir, max_list=4):
     after bind: those rows count as bound when the closure step of their group applies to that bound
     (s81_svc_mem_cones.predict_steps: all four T7 helpers = class port, else the structural per-helper steps), else
     FAIL (ghost: e.g. pvq_capture rows on a narrow-pvq bound).  Any other row whose first component is no instance of
-    the bound is a WARN (another kit-RTL step may create it).  No BIND_DIR/rtl = not run."""
+    the bound is a WARN (another kit-RTL step may create it).  No BIND_DIR/rtl = not run.
+    C-PLAN-PHYS-INST-STALE 11-29 (S81 c085: 14 svc_hi types, kit place PLAN-SRC-MACRO on t3_rs/t6_rs and kit-rtl 'core clock
+    clk_c0: expected one bound leaf' on t5_att): an explicit physical identity -- hard_cores[].physical_inst and
+    clock.landing_contract.collector_tree.core_resets[].physical_inst, path u_bound.<inst>... -- whose first component is no
+    instance of the bound is a FAIL (MACROGHOST-PHYS): no kit step creates a hard core instance, and bound_macro_paths never
+    overrides an explicit physical_inst, so the kit fails for certain."""
     if not bind_dir or not (Path(bind_dir) / "rtl").is_dir():
         return []
     sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -2452,13 +2473,25 @@ def check_macroghost(plan, bind_dir, max_list=4):
     fails, warns = [], []
     for tn, t in sorted((raw.get("partition_types") or {}).items()):
         rows = [r for r in t.get("contents") or [] if r.get("lef") is not None and str(r.get("inst", "")).startswith("u_bound.")]
-        if not rows:
+        phys = _explicit_phys_paths(t)
+        if not rows and not phys:
             continue
         f = _bind_type_rtl(rtl, tn)
         if f is None:
             continue
         text = f.read_text(errors="replace")
         insts = set(re.findall(r"(\w+)\s+\(", text))
+        pg = {}
+        for where, path in phys:
+            first = re.sub(r"(\[[^\]]*\])+$", "", path.split(".")[1])
+            if first not in insts:
+                pg.setdefault(where, []).append(path)
+        if pg:
+            fails.append(f"FAIL MACROGHOST-PHYS {tn}: " + "; ".join(f"{len(v)} {k} with no bound instance in {f.name}" for k, v in sorted(pg.items()))
+                         + " (explicit physical identity names a path the bound does not have; kit place PLAN-SRC-MACRO / kit-rtl core clock leaf): "
+                         + "; ".join(sorted({x for v in pg.values() for x in v})[:max_list]))
+        if not rows:
+            continue
         steps = CONES.predict_steps(text)
         ghost, other = [], []
         for r in rows:
