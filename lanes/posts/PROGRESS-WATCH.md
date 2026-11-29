@@ -644,3 +644,4 @@
 - 2026-11-29 06:22 PST ALERT STUCK-STATE qwen_compute: 1 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304, 2026-11-25 19:34)
 - 2026-11-29 06:42 PST ALERT NO-ADVANCE s81: 1 item(s) with 2+ attempts in 6 h ending on the same failing stage with an unchanged input digest (col_h9_r2__t1__clc9ad8f7e__pvf079625b x2@gen_lint)
 - 2026-11-29 07:22 PST ALERT STUCK-STATE qwen_compute: 1 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304, 2026-11-25 19:34)
+- 2026-11-29 08:13 PST ALERT [PROGRESS-WATCH -> COORD] TICK-DEAD: no autopilot TICK-TIMES line since 07:47:23 (26 min; no launch or classify meanwhile) running tick started 07:50:04, last mark 'after kit_wave_step+admit'. Look: systemctl --user status autopilot.service; autopilot/tick_stack.log
