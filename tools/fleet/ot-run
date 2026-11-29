@@ -3226,20 +3226,32 @@ def run(host, mem, cmd, d=None, max_wait=None, env="", quiet=False, quiet_notrun
     return (state["rc"] or ssh_rc or 255), False
 
 
+def unadmittable_case(h, marker, runner=None):
+    """-> (status, ran) of a request no host can ever admit (more GB than any host has RAM), through the real front end on the pinned host:
+    a non-zero NOT RUN status (78 'no host qualifies'; 75 when it waited out --max-wait) with the command never started"""
+    runner = runner or (lambda argv: subprocess.run(argv, capture_output=True, text=True, timeout=120))
+    r = runner([sys.executable, os.path.realpath(sys.argv[0]), "--hosts", h, "--mem", "99999999", "--max-wait", "1", "--",
+                "bash", "-c", f"echo ran > {marker}"])
+    err = (r.stderr or "")
+    return r.returncode, ("NOT RUN" not in err and r.returncode == 0) or "OT_RUN_START" in err
+
+
 def selftest(hosts):
     """a command runs and its status comes back; a request that cannot be admitted is a loud non-zero NOT RUN"""
     bad = 0
     for h in hosts:
         m = f"/tmp/ot-run-selftest.{os.getpid()}"
         rc1, ran1 = run(h, 1, ["bash", "-c", f"echo ran > {m}.a; exit 7"], max_wait=300, quiet=True)   # v10: never hangs on a full host
-        rc2, ran2 = run(h, 1, ["bash", "-c", f"echo ran > {m}.b"], max_wait=1, env="REAL_FLOOR_GB=99999999 ", quiet=True)
+        # FLEET-OPS-R5 11-29: the old REAL_FLOOR_GB=99999999 knob is dead since ADMIT-TUNE-1 (SIMPLE_ADMIT / small-job admission never read it) and made this case
+        # report ran=True on every host.  A request above physical RAM is refused by the front end itself (pick_hosts: "exceeds physical RAM after mandatory headroom").
+        rc2, ran2 = unadmittable_case(h, f"{m}.b")
         rc3, ran3 = run(h, 1, ["true"], d="/nonexistent-ot-run-selftest", quiet=True)
         ls = subprocess.run(["ssh", "-o", "ControlPath=none", h, f"ls {m}.a {m}.b 2>/dev/null; rm -f {m}.a {m}.b"],
                             capture_output=True, text=True, timeout=60).stdout.split()
-        ok = (rc1, ran1) == (7, True) and ls == [f"{m}.a"] and (rc2, ran2) == (75, False) and (rc3, ran3) == (96, False)
+        ok = (rc1, ran1) == (7, True) and ls == [f"{m}.a"] and rc2 in (75, 78) and ran2 is False and (rc3, ran3) == (96, False)
         bad += not ok
         print(f"ot-run selftest {h}: {'PASS' if ok else 'FAIL'}  run->status {rc1} ran={ran1} (want 7 True); "
-              f"no-memory->status {rc2} ran={ran2} (want 75 False); bad dir->status {rc3} ran={ran3} (want 96 False); "
+              f"no-memory->status {rc2} ran={ran2} (want 75|78 False); bad dir->status {rc3} ran={ran3} (want 96 False); "
               f"markers {[x.rsplit('.', 1)[-1] for x in ls]} (want ['a'])")
     return 1 if bad else 0
 
