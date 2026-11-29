@@ -1,0 +1,1 @@
+- 2026-11-29 00:54 PST START (resume of HEAD-EAST-R4 as R5, owner hd_lep0N + hd_lep0N_w; classes C-LEG405, C-STREET, C-GPL-POSTTD-TAIL-SPARSE, C-GPLTD-DROPS-LOGIC-CLUSTER): diagnosing the X1/X2 stop-after-gen on epyc7, then measured place+CTS+GRT probes for both LEP types on W13s 148712eff5f7 on rt/current (kits epyc7/8/9/10).

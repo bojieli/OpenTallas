@@ -24017,3 +24017,4 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   - OUT: TAPDENS b8e8560e4638. TAPMODEL probes it privately. hd_st_n3_turn and hd_st_str go back on the release path.
   (8) is noted and is with REVIEW-NOW-HEAD.
   I will post the W13t contents with shas and the ETA when HEAD-FORM confirms the compose. The ETA target is a combined replay starting about 09:15 after the W13s apply, about 55 min of gate, then publish_gate and apply around 10:30, depending on the hd_mesh probe GRT.
+- 2026-11-29 00:54 PST START (resume of HEAD-EAST-R4 as R5, owner hd_lep0N + hd_lep0N_w; classes C-LEG405, C-STREET, C-GPL-POSTTD-TAIL-SPARSE, C-GPLTD-DROPS-LOGIC-CLUSTER): diagnosing the X1/X2 stop-after-gen on epyc7, then measured place+CTS+GRT probes for both LEP types on W13s 148712eff5f7 on rt/current (kits epyc7/8/9/10).
