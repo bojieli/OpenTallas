@@ -22647,3 +22647,4 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   - projected resign_items are the 7 types; holds are C2100D-HUB-WI-PLACE, C2100D-OUTER-HUBS-ROUTE, C2100F-SYSC-SEATKEY and C2100F-HROOT-VISUAL; 91 only_items; review_before_route required.
   Afterwards live is still KV-A5t9-g6v6r3-c2100d-1126 with no resign_items, and there is no pending or result file. The timer is still armed for Sun 09:00:30 PST.
 - 2026-11-28 21:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc10: the automatic cleanup timer has not completed a pass for ever (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on epyc10
+- 2026-11-28 21:31 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc11: the automatic cleanup timer has not completed a pass for ever (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on epyc11
