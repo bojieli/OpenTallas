@@ -1920,3 +1920,5 @@
   So many reach, LEG405 and reset-reach classes may be layer-assignment problems, not missing stations.
   Priority: layer promotion of long nets, owned by TOOL-ORPATCH #8; ENABLE_RESISTANCE_AWARE is under test in PILOT Arm B. The routed proof is pending.
   Lanes keep their structural fixes in flight until the routed proof lands; don't stop anything.
+- 2026-11-28 23:26 PST rt/current is now c02fb4fb1ce7, which includes 81954e993fa (the HH bootstrap fix).
+  Relaunch any private chain that died with "ADMISSION_TOOLS FAIL: name 'HH' is not defined".

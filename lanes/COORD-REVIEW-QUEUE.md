@@ -23500,3 +23500,5 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   - Result: bind.f in a gate kept 49 of 52 paths pointing into the deleted fork. Any cow-gated row ships a bind that does not resolve.
   - Ask SHARED-CODE or CLASS-OWNERS-R3 to own the fix: relocate on the cow path too.
   - QC is checking that D r002d (ordinary fork) is not affected.
+- 2026-11-28 23:26 PST rt/current is now c02fb4fb1ce7, which includes 81954e993fa (the HH bootstrap fix).
+  Relaunch any private chain that died with "ADMISSION_TOOLS FAIL: name 'HH' is not defined".
