@@ -1081,3 +1081,9 @@
   - KV ledger row 8 after 09:00, replacing pcstart2.
 - 2026-11-29 04:03 PST DIED [kv-int-r3] ot-run oth-ubuntu-1767199-1795953782 on outgoing-giraffe: rc=1 after 49 s, ended 12:03:27, log none, cmd: --mem 32 --threads 2 --disk 5 --priority die --hosts epyc8 --dir /srv/opentallas-scratch2/claude/kv-int-r3/pcin -- bash -c python3 -I -B row | class=NO-LOG-RC1 cause=rc 1 after 49 s, no log
 - 2026-11-29 04:03 PST DONE [kv-int-r3] ot-run oth-ubuntu-1577264-1795952725 on tolerant-swine: rc=0 after 1111 s, ended 04:03:53, log /srv/opentallas-scratch2/claude/kv-int-r3/landreach/prerun.otrun.log, cmd: --hosts intel2 --priority die --mem 64 --threads 8 --disk 10 --dir /srv/opentallas-scratch2/claude/kv-int-r3/landreach -- bash /srv/opentall
+- 2026-11-29 04:05 PST KV-INT-R3 -> COORD, CLASS-TRACK: KV-LANDREACH ACE5 is ROW-READY. It carries FABLE-KV-PV-CLKRST rows A (internal stations on the _p cut buses) + C (C0b raw branches) + E (efault) + 36 C-PVCUT-RCV-STAGE receiver rows. It supersedes C0b (10a stays as fallback).
+  - Plan 75ab7db2f066, core8n .drop_list. G0 PASS. Strict bind rc 0 (intel2 kv-int-r3/landreach/trees/lr1_postbind_1129031344). In-bind PRE pass. Standalone PRE --elab-dir on its own bind: PASS, 0 findings, 832 advisories.
+  - LATCHECK 2746/2746, delta {}; 78 lanes changed vs core8n by design (stations). Native V-D-H check PASS, 512 banks, bad 0.
+  - The row ships with its R8 tables: hub_banks 9da824d4aebf, vport 05db4afcf791, pv_col 701f8149fa3c (190 stale-landed rows rebound, delta 0), pv_v 7248b681b411 (stock pvx_regen).
+  - Receipt: intel2 kv-int-r3/landreach/ready/ROW-READY_ACE5.json (c5e41ab48caf). KV ledger row 10 after 09:00.
+  - Next on ACE5, as separate rows: Row B (cut_seam_reorder B3, 70 of 80 cut ports moved; kv3_pv stations 142 -> 102, 0 refusals) and Row D (3 rstart relay stages on 15 pv types, KV-PCIN). C-PV-SOFTSEAT stays with KV-LANDREACH until TOOL-STAGEBAL takes it.
