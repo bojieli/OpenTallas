@@ -631,3 +631,8 @@ cut_local	die	class_id	count	basis	source	prev_count	prev_basis	move
 2026-11-27 16:53 PST	QC	OPEN-CLASSES	47	1705-reg	CLASS-TRACK-R3 recompute; items 499	46	ll-close-reg	RISE
 2026-11-27 16:53 PST	KV	OPEN-CLASSES	39	1705-reg	CLASS-TRACK-R3 recompute; items 504	38	ll-close-reg	RISE
 2026-11-27 16:53 PST	FLEET	OPEN-CLASSES	20	1705-reg	CLASS-TRACK-R3 recompute; items 159	20	ll-close-reg	FLAT
+2026-11-28 19:22 PST	S81	OPEN-CLASSES	56	1128-1921-recount	CLASS-TRACK-R3 recompute after outage; items 1065; table unchanged since 11-27 16:53 except P-LIMIT-OUTAGE-NO-COVER	56	1705-reg	FLAT
+2026-11-28 19:22 PST	HEAD	OPEN-CLASSES	44	1128-1921-recount	CLASS-TRACK-R3 recompute after outage; items 225; table unchanged since 11-27 16:53 except P-LIMIT-OUTAGE-NO-COVER	44	1705-reg	FLAT
+2026-11-28 19:22 PST	QC	OPEN-CLASSES	47	1128-1921-recount	CLASS-TRACK-R3 recompute after outage; items 499; table unchanged since 11-27 16:53 except P-LIMIT-OUTAGE-NO-COVER	47	1705-reg	FLAT
+2026-11-28 19:22 PST	KV	OPEN-CLASSES	39	1128-1921-recount	CLASS-TRACK-R3 recompute after outage; items 504; table unchanged since 11-27 16:53 except P-LIMIT-OUTAGE-NO-COVER	39	1705-reg	FLAT
+2026-11-28 19:22 PST	FLEET	OPEN-CLASSES	21	1128-1921-recount	CLASS-TRACK-R3 recompute after outage; items 161; table unchanged since 11-27 16:53 except P-LIMIT-OUTAGE-NO-COVER	20	1705-reg	RISE
