@@ -453,6 +453,18 @@ def eco(base, cur_taps, site, model, part_region, part_type=None, part_box=None,
         kind = "core" if ci in core_ci else "balance" if ci in bal_ci else "moved" if kb is not None else "new"
         work.append(dict(ci=ci, part=p, port=port, xy=(x, y), target=tgt, kind=kind,
                          region=part_region.get(p)))
+    # ECO-TARGET-FAILCLOSED (HEAD-TILE-R4 11-29, review-1 B1): a tap with no arrival target hangs wherever it fits and
+    # nothing balances it (clk_tile9: 0 of 19800 hd_tile taps matched, every target None, tile spread 289-761 ps, kit
+    # PASS).  No target = the ECO cannot place this part: stop, so the part is rebuilt (fresh DME) instead.
+    nt = defaultdict(int)
+    for w in work:
+        if w["target"] is None:
+            nt[w["part"]] += 1
+    if nt:
+        worst = sorted(nt.items(), key=lambda kv: (-kv[1], kv[0]))[:8]
+        raise ValueError(f"ECO-TARGET-FAILCLOSED: {sum(nt.values())} taps in {len(nt)} parts have no arrival target (no "
+                         f"matched glue tap, no base glue arrival, no region median), e.g. {worst}; rebuild those parts "
+                         f"(eco.base_tree none) instead of an unbalanced ECO")
     att = []
     used_free = set()
     pending = list(work)

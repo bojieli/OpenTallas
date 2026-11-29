@@ -457,6 +457,28 @@ def kit_argv(cfg, out, stage_cal_path=None, workers=None, plan=None, region_map=
     return a
 
 
+def part_spread_gate(cfg, out, plan):
+    """PART-SPREAD (11-29, review-1 B1): per-part tap arrival spread of the kit tree against the eco base
+    tree; a part whose spread grows by more than the plan's clock.insertion_tol_ps (default 40) fails the kit (rc 3).
+    No eco base tree: reported only.  -> rc"""
+    import part_spread as PS
+    tp = Path(out) / "kit" / "clock" / "tree.json"
+    if not tp.is_file():
+        return 0
+    bt = ((cfg.get("eco") or {}).get("base_tree"))
+    base = json.loads(Path(bt).read_text()) if isinstance(bt, str) and Path(bt).is_file() else None
+    tol = 40.0
+    try:
+        tol = float(((json.loads(Path(plan).read_text()).get("clock") or {}).get("insertion_tol_ps")) or 40.0)
+    except (OSError, ValueError, TypeError):
+        pass
+    r = PS.gate(json.loads(tp.read_text()), base, tol)
+    (Path(out) / "part_spread.json").write_text(json.dumps(r, indent=1) + "\n")
+    print("PART-SPREAD", json.dumps({k: v for k, v in r.items() if k != "worst_fails"}, default=str),
+          "worst fails", r["worst_fails"][:5], file=sys.stderr, flush=True)
+    return 3 if r["verdict"] == "FAIL" else 0
+
+
 def eco_tree_path(kit_out):
     """CLK-ECO-1: the eco tree of a kit dir OUT/kit is OUT/eco/tree_eco.json"""
     return Path(kit_out).parent / "eco" / "tree_eco.json"
@@ -1016,6 +1038,8 @@ def main(argv=None):
                              stdout=open(out / "kit.log", "w"), stderr=subprocess.STDOUT)
         print(f"ot_clk: {time.strftime('%F %T')} die_trial kit rc={rc} sec={time.time() - t0:.0f}", file=sys.stderr,
               flush=True)
+        if rc == 0:
+            rc = part_spread_gate(cfg, out, plan)
     if rc or a.cmd == "kit":
         print(json.dumps(dict(rc=rc, stage_check="PASS" if ok else "FAIL", out=str(out))))
         return rc
