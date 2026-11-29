@@ -97,6 +97,14 @@ def apply(raw, tn="coll_s", stages=None, limit=380.0, srcs=None, check_lat=True)
                             f"(data + epoch); counted in the lane fixed_cycles, R8 pad drops by {k} (LAT unchanged)"})
         ln = lanes[lid]
         ln["fixed_cycles"] = int(ln.get("fixed_cycles", 0)) - old_n + k
+        row = (raw.get("latency") or {}).get("lanes", {}).get(lid)
+        if row is not None:      # keep the derived latency table in step (bind_rowcheck FIXEDCYC: fixed == lane fixed_cycles)
+            dlt = k - old_n
+            row["fixed"] = int(row.get("fixed", 0)) + dlt
+            row["natural"] = int(row.get("natural", row["cycles"])) + dlt
+            row["pad"] = int(row.get("pad", 0)) - dlt
+            if row["pad"] < 0:
+                raise SystemExit(f"REFUSED {lid}: R8 pad {row['pad'] + dlt} cannot absorb {dlt} stage(s)")
         hops = [l1(a, c) for a, c in zip([far] + sites, sites + [end])]
         hops_other = [max(l1(s, sites[0]) for s in srcs if s != far)] if len(srcs) > 1 else []
         rep["buses"][bus] = {"leg_um": leg, "stations": k, "sites": sites, "moved_off_macro": moved, "hops_um": [round(x) for x in hops],

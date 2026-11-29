@@ -42,3 +42,14 @@ def test_sites_clear_of_hard_core():
     for e in raw["partition_types"]["coll_s"]["internal_stations"]:
         for x, y in e["regs_um"]:
             assert not (294.0 < x < 606.0 and 194.0 < y < 406.0)
+
+
+def test_latency_table_stays_in_step():
+    raw = plan()
+    raw["latency"] = {"lanes": {"coll_s__fltk": dict(cycles=25, natural=21, pad=4, fixed=0),
+                                "coll_s__fltv": dict(cycles=25, natural=22, pad=3, fixed=1)}}
+    rep = R.apply(raw, check_lat=False)
+    k1, k2 = rep["buses"]["flt_o"]["stations"], rep["buses"]["fltv_o"]["stations"]
+    a, b = raw["latency"]["lanes"]["coll_s__fltk"], raw["latency"]["lanes"]["coll_s__fltv"]
+    assert (a["fixed"], a["natural"], a["pad"], a["cycles"]) == (k1, 21 + k1, 4 - k1, 25)
+    assert (b["fixed"], b["pad"], b["cycles"]) == (1 + k2, 3 - k2, 25)
