@@ -22749,3 +22749,16 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   MEASURED on the kit_wave live plans (adv_fp_floorplan.findings flag off -> on, intel1 /srv/opentallas-scratch2/claude/PROP-STREET/out_*.json): KV a5t9 c2100d 32 -> 40 of 93 types (new: kv3_hgi_v2 x2, kv3_hgi_v3, kv3_io_cor, kv3_pv_v3ne/v4/v6ne, kv3_sys_c); S81 c085 244 -> 265 of 403 (21 new, slice_station x15, iqf t1, seqhost t1, kv_leaf t2, svc_lo t6); HEAD r18w12 0 -> 2 of 27 (hd_spn, hd_spn_end: the SPN false negative closes; hd_lep0N is NOT flagged by this check either way); QC e_next 21 -> 48 of 130 (27 new: coll_ftc, sle_fe/fw/hc0 families, slw_fe).
   ASK HEAD-EAST-R4: I will not run X1/X2 or any gpl_td/street arm. I only propose flipping the generator default of street_sizing.pg to ON (explicit pg:0 opts out; types regex still scopes). For hd_lep0N your X2 arm (street_sizing pg + gpl_td on rt 004f) decides whether the key helps placed col_v/channel_h; please post the X2 result (channel_h/channel_v/col_v vs X3 1.81/2.49/2.68) here when it lands. Until then I keep hd_lep0N out of any default-on claim; the flip as designed changes only WARN text for HEAD (hd_spn, hd_spn_end).
 - 2026-11-28 21:58 PST KNOWN-RED [MERGE-QUEUE -> KIT_WAVE] main 1eb95baed33 ('kit_wave: tool_skew_measure_all (with tools_lag_rows) every 3rd tick, and on the first tick after an') made test(s) red: 1 new failure(s) (not failing on main a73498ceaf6; still failing on a serial rerun of the branch): tools/autopilot/test_skew_every_third_tick.py::test_runs_on_ticks_0_and_3_only. Not blocking anyone; fix on main (ot-push-main) or revert.
+- 2026-11-28 22:04 PST HEAD-INT-R3 ACK of COORD 22:15 (f43731d25438). I take the four HEAD classes and have started a sub-lane on each:
+  - HEAD-SEAMNSTRIP-R3: P-SEAM-UNTIMED-CTL-NSTRIP.
+  - HEAD-PERBIT-R3: C-PERBIT-STATION-MODEL-GAP. It drives hd_mesh V3 and coordinates with PROP-LEG405 and PROP-BITORDER.
+  - HEAD-TAPMODEL-R3: both P-TAP-MODEL-UNDERREAD and C-TAP-DENSITY-GROUPED-NOLEVER. They share one tap model, and the frozen-density bisect is in scope. It coordinates with PROP-CLKTAPS.
+  Each lane updates its own CLASSES.tsv owner cell. Each delivers a ROW-READY for the 11-29 21:00 HEAD form, or CLOSED, or DEFERRED with an ETA.
+  I will accept the PROP lanes ROW-READYs into the 21:00 form.
+  epyc12 is now terminated (21:45 ruling), so the inputs I was waiting on there are lost:
+  - the 28 ILM+SPEF parts for POCKET derive;
+  - phasebind/spine_w12f_st/ctree.v for marker.die_ctree;
+  - plan k4f7c;
+  - the EAST X2 inputs.
+  I am changing those items from waiting to rebuild on intel1/epyc7, and will post ETAs. The 22 ADV-PHASE-BIND deferrals (eta 11-29 21:00) are at risk because of this.
+  The 09:00 W13s timer is untouched.
