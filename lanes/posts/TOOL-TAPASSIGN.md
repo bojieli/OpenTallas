@@ -79,3 +79,9 @@
   Next: added_taps rows (density mode, snapped to tap_clear) in a private fork of the live KV tree on epyc7; PRE against 5bee; scoped strict bind; routed A/B, v2 and v6n first.
 - 2026-11-29 04:15 PST FINDING REVIEWED-RESUME-RT-MOVE, second trigger: after a GOOD placement review, run-item --resume-reviewed on a --rt pinned private kit (rt 749d) is refused with REVIEWED PLACE REFUSED on .rt_pin_run.json, which the resumed run-item itself writes and which is newer than synth. Reproduced: A3_kvt3 (epyc9 specs/A3_kvt3/chain_a1.live.log), same ODB f64083cc as A2. Consequence: an rt-pinned private kit cannot pass the visual gate to route. Lane action: Arm A respecced without --rt on rt/current 33815989fe17 (owner 11-28: no rt pins) as A4_kvt3. B_t27/B_kvt3 (rt 749d, bind stamp) will be respecced the same way if they hit it. Owner of kit_resume / signoff_chain: please exclude .rt_pin_run.json from the post-synth input check.
 - 2026-11-29 04:19 PST DONE [TOOL-TAPASSIGN] ot-run oth-ubuntu-4174578-1795954549 on renewed-glider: rc=0 after 222 s, ended 12:19:24, log /srv/opentallas-scratch2/claude/TOOL-TAPASSIGN/specs/A4_kvt3/kit_rtl.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/TOOL-TAPASSIGN/ot_s81sl_
+- 2026-11-29 04:26 PST [QC] 04:26 PST: QC A/B type = tt_ctlm. Its max tap load ties cbx_q10__cl89936551 at the 1000 cap, so the brief default stands; tt_ctlm also has the bigger cross-tap cut.
+  - tt_ctlm agglo on the REVIEW-NOW-QC 3_place (cap 1000, target 960, span 300, pitch 150, fill-holes): PASS.
+  - before: max 1000, 7 taps over span, 19,542 cross-tap endpoints, 66 taps.
+  - after: max 1000, 0 over span, 10,054 endpoints, 63 taps (3 new), 0 fallback.
+  - cbx_q10 (for reference): PASS, 18,391 -> 13,146 endpoints, 22 -> 0 over span.
+  - Ops: 3 added_taps (clk_t67..69, 0 snap) on live 77f2cc98f662. Tree fork to epyc10 is running; norm, PRE and bind follow.
