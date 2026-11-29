@@ -2814,7 +2814,11 @@ class Landings:
         return chosen
 
     TX_RAW_WARN_UM = 800.0    # a generator-placed flop pair longer than this is reported (WARN, never blocking)
-    TX_RAW_RELAY_UM = 600.0   # FABLE-TYPES-QC-WEST cause A: one raw-reset wire may not run farther than this
+    # FABLE-TYPES-QC-WEST cause A: one raw-reset wire may not run farther than this.  C-TXRAW-REACH (QC-R3-SCCLK 11-29): was
+    # 600 um, so a tx flop whose nearest raw copy sat 405-600 um away got NO midpoint relay while its own RELAY-TX stages (same
+    # rule, limit LOCAL_RESET_REACH_UM) did: QC 77f2 bind 11 types direct 474-599 um (slw_sc_v3 576.7 um placed 602 um,
+    # AUTO-GEOM r2r u_cland_rst_x_fw_fe_p1_i/q -> u_cland_rstart_tx; slw_sc_v1 cl5e017c6f 598.7; hc2 x3, hc0 x6).  One reach rule.
+    TX_RAW_RELAY_UM = LOCAL_RESET_REACH_UM
 
     def _tx_raw(self, tn, key, raw, ca_raw, raw_logic, pin="cland_rstart_out", sfx="", at=None, limit=None):
         """FABLE-TYPES-QC-WEST cause A (-162..-276 ps): the tx flop u_cland_rstart_tx sits at the cland_rstart_out pin, and

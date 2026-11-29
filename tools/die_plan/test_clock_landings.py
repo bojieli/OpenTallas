@@ -755,6 +755,20 @@ def test_tx_raw_adds_midpoint_relay_over_600um_and_unknown_sites_are_unchanged()
     assert c2._tx_raw("b", key, "raw_x", {"P": "raw_x"}, rl2) == "raw_x" and rl2 == []
 
 
+def test_tx_raw_relays_between_405_and_600um():
+    """C-TXRAW-REACH: a nearest raw copy 405-600 um from the tx flop gets the midpoint relay (QC slw_sc_v3 576.7 um was direct)"""
+    c, key = _tx_vehicle([607.0, 915.8]); rl = []
+    c.reset_placements["b"] = {"P": dict(xy_um=[60.0, 940.0])}           # 547 + 24.2 = 571.2 um
+    raw = c._tx_raw("b", key, "raw_w", {"P": "raw_w"}, rl)
+    rec = c.reset_placements["b"]["count_origin"]["tx_raw"]
+    assert 405 < rec["dist_um"] < 600 and rec["relay"] and raw == "cland_reset_tx"
+    assert any("ot_dp_rrelay u_cland_rst_tx (.clk(clk), .d(raw_w)" in x for x in rl)
+    assert c.TX_RAW_RELAY_UM == 405.0
+    c3, key = _tx_vehicle([607.0, 915.8]); rl3 = []
+    c3.reset_placements["b"] = {"P": dict(xy_um=[300.0, 900.0])}         # 307 + 15.8 um: in reach, unchanged
+    assert c3._tx_raw("b", key, "raw_n", {"P": "raw_n"}, rl3) == "raw_n" and rl3 == []
+
+
 def test_tx_raw_warns_but_never_blocks_over_800um(capsys):
     c, key = _tx_vehicle([4000.0, 915.8]); rl = []
     raw = c._tx_raw("b", key, "raw_far", {"P": "raw_far"}, rl)
