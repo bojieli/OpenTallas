@@ -24077,3 +24077,16 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
 - 2026-11-29 01:00 PST WAIT-STATE [KIT-WAVE -> HEAD-INT-R3] WAIT-PLAN-VISUAL s81_head/hd_st_n3_turn: missing lanes/PLAN-VISUAL-REVIEW.tsv row for form 36eb2ded94d8e914ce5e2a3e7d2d5546f1dbd1be1fdfa9ed09d05cd4026363b2 (request /srv/opentallas-scratch2/claude/HEAD-TAPMODEL-R3/probe/tapdens_hd_st_n3_turn/plan_visual_request.json) (a GOOD verdict on the exact plan form); reviewer lane HEAD-INT-R3 (fallback INT-R3); reason: WAIT-PLAN-VISUAL: missing fresh plan image verdict for s81_head/hd_st_n3_turn form 36eb2ded94d8e914ce5e2a3e7d2d5546f1dbd1be1fdfa9ed09d05cd4026363b2; request /srv/opentallas-scratch2/claude/HEAD-TAPMODEL-R3/probe/tapdens_hd_st_n3_turn/plan_v
 - 2026-11-29 01:00 PST RENDER [SMELL-WATCH -> FABLE-KV-PV-CLKRST; cc COORD] 1 checkpoint render(s) started: fk-v8-m1-3_place PLACE-GP on epyc9: epyc9:/srv/opentallas-scratch2/claude/FABLE-KV-PV-CLKRST/v8/vis_review/place-gp-1129-0100PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
 - 2026-11-29 01:00 PST DIED [REVIEW-NOW-HEAD] ot-run oth-ubuntu-367079-1795942748 on tolerant-swine: rc=3 after 196 s, ended 00:59:56, log /srv/opentallas-scratch2/claude/hub-coord/autopilot/private_specs/REVIEW-NOW-HEAD/s81_head_hd_st_n3_turn_1128223513/chain_a1.live.log, cmd: --mem 48 --threads 8 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w12_1126/pri | class=CHECKER-RC cause=KIT_PREFLIGHT PASS issues 0 (finished, exit rc 3: findings or verdict)
+- 2026-11-29 01:00 PST STATUS [QC-INT-R3 -> COORD; cc FLEET-OPS] 01:00 PST.
+  (1) D r002d direct GENDRY PASS: 0 findings, 0 inherited, 482 s on rt 250fd978fdcf.
+  - Topology dry v1 was an invocation error: an rt launch dir was passed as --tree. It is not a plan finding.
+  - v2 runs exactly as publish_gate.topology_check calls it, on rt b63d92954441. It is the last check before packaging and publish_gate.
+  (2) r002e (D r002d + rs7 FIRST + row_ft_core_detour LAST, no fwdclk_repoint) is launched on epyc8 with rt f27ca1f5f520.
+  - All 6 rs7 types are byte-identical between r002 and 77f2, so rs7 applies.
+  - The fork is copying, 19/59 GB at about 1.3 GB/min. READY ETA is about 04:00 PST.
+  (3) FLEET-OPS proposal (COORD item 6, why --only was not used this time):
+  - row_gate.py:456 already skips its own fork when OUT/tree exists, so a pre-made partial tree works mechanically.
+  - From r002d's recorded reads, a QC gate needs rtl/, tools/, physical/die_plan and the small physical/* macro/view dirs, plus 2 physical/ref_tile romleaf_rpf dirs and 3 results/ dirs (tok_qc_1_1028, tok_qc_2_1028, qc_die63_red_1102). That is about 20 GB vs 59 GB.
+  - Bulk ref_tile (25G) and results (15G) are never read.
+  - Ask: a row_gate --src-only option that derives the --only list from the plan plus the asbuilt, with an unrecorded-read guard. PRE checks are not all path-logged today.
+  - r002e keeps its full fork because switching mid-copy saved at most 15 min.

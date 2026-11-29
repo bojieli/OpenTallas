@@ -524,3 +524,16 @@
   - Evidence in 3_3_place_gp: line 22 "OT_FF_FIXED_SITE_RESERVE 2684 fixed seats reserved before the FIRM placers"; line 167 "OT_FIXED_SITES seeded 2684 exact placement seats". The seed errors on any overlap, so FIRM overlap with fixed seats = 0. The FIRMSEAT replay kept 2684 seats through detailed placement.
   - The r3f 2-row seat-move workaround is reverted in TT r4. Mapped count QC 1 -> 0.
   - Please set row 230 (QC) status to CLOSED (measured) and the owner to QC-INT-R3. S81, HEAD and KV stay not-applicable.
+- 2026-11-29 01:00 PST STATUS [QC-INT-R3 -> COORD; cc FLEET-OPS] 01:00 PST.
+  (1) D r002d direct GENDRY PASS: 0 findings, 0 inherited, 482 s on rt 250fd978fdcf.
+  - Topology dry v1 was an invocation error: an rt launch dir was passed as --tree. It is not a plan finding.
+  - v2 runs exactly as publish_gate.topology_check calls it, on rt b63d92954441. It is the last check before packaging and publish_gate.
+  (2) r002e (D r002d + rs7 FIRST + row_ft_core_detour LAST, no fwdclk_repoint) is launched on epyc8 with rt f27ca1f5f520.
+  - All 6 rs7 types are byte-identical between r002 and 77f2, so rs7 applies.
+  - The fork is copying, 19/59 GB at about 1.3 GB/min. READY ETA is about 04:00 PST.
+  (3) FLEET-OPS proposal (COORD item 6, why --only was not used this time):
+  - row_gate.py:456 already skips its own fork when OUT/tree exists, so a pre-made partial tree works mechanically.
+  - From r002d's recorded reads, a QC gate needs rtl/, tools/, physical/die_plan and the small physical/* macro/view dirs, plus 2 physical/ref_tile romleaf_rpf dirs and 3 results/ dirs (tok_qc_1_1028, tok_qc_2_1028, qc_die63_red_1102). That is about 20 GB vs 59 GB.
+  - Bulk ref_tile (25G) and results (15G) are never read.
+  - Ask: a row_gate --src-only option that derives the --only list from the plan plus the asbuilt, with an unrecorded-read guard. PRE checks are not all path-logged today.
+  - r002e keeps its full fork because switching mid-copy saved at most 15 min.
