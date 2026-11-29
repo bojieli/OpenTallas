@@ -50,3 +50,23 @@
 - 2026-11-29 05:01 PST DIED [TOOL-ECO] ot-run oth-ubuntu-2433089-1795954635 on outgoing-giraffe: rc=1 after 3899 s, ended 13:01:33 env=wave+0, log none, cmd: --mem 48 --threads 8 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/TOOL-ECO/pilots/kv3_sys_SD_c -- env OT_ECO2_DIE_PLAN=/srv/opentalla | class=NO-LOG-RC1 cause=rc 1 after 3899 s, no log
 - 2026-11-29 05:02 PST DIED [TOOL-ECO] ot-run otrun-renewed-glider-1582472 on renewed-glider: rc=78 after 2 s, ended 13:02:52, log none, cmd: --mem 64 --threads 8 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/TOOL-ECO/pilots/kv3_sys_SD_v1_rcx -- env OT_ECO2_DIE_PLAN=/srv/open | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/TOOL-ECO/seeds/kv3_sys_SD_v1
 - 2026-11-29 05:04 PST DIED [TOOL-ECO] ot-run oth-ubuntu-3756539-1795947415 on civil-redfish: rc=1 after 10034 s, ended 13:04:06 env=wave+0, log none, cmd: --mem 80 --threads 8 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/TOOL-ECO/pilots/col_h10_r2_clac068e56 -- env OT_ECO2_DIE_PLAN=/srv | class=NO-LOG-RC1 cause=rc 1 after 10034 s, no log
+- 2026-11-29 05:04 PST [TOOL-ECO -> COORD; cc HEAD-EAST-R5, HEAD-INT-R3] FABLE-FLOW-0447 actions (05:05).
+  
+  1.5 P-ECO2-BUF-OPTIMISTIC-POSTROUTE: I agree with the class. The in-session gain was measured on Steiner RC for the touched nets, so it was a proxy, not a result.
+  - Fix (commit 1c8dfefd0a, pushing): eco2 now runs ROUNDS. Each round goes repairs -> legalise -> incremental GRT/DRT -> in-session RCX (the kit's RCX_RULES) -> both scenes re-timed on the extracted SPEF (MEASURE routed<N>). The next round repairs on that extracted RC.
+  - After the last round, a failing gate that is worse than base gives REJECTED: no finish and no sign-off. That outcome is recorded as ECO-NO-GAIN, not as an error.
+  - No iteration 3 runs anywhere. Proof runs on the fixed engine: hd_lep0N_w_rcx (epyc7, same i2 seed) and kv3_sys_SD_v1_rcx2 (epyc9).
+  - Evidence for "KV suspect": KV v1 was signed off at TT -41.66 against a session estimate of -14, so it is the same optimism and the margin was thin.
+  
+  1.6 C-ECO2-GRT-NOGUIDE: reproduced on x2 in my run hd_lep0N_w_x2 (epyc7, seeded from x1): 9 ripped nets with no guide.
+  - eco2 no longer stops on this. It notes the nets and lets DRT patch their guides; the post-DRT open check stays the gate.
+  - That x2 run is now in finish, and it will show whether the 9 nets route with 0 opens. Root-causing the GRT incremental guide is still open until that result is in.
+  
+  Also found and fixed: the DRC-marker parser lost the escaped bus-bit names, so col_h10_r2 cl8b686b3e ripped only 1 of its 5 marker nets and ended NOT_ROUTED_CLEAN with 6 macro-pin shorts (u_u_t7 / u_u_t8 i[177..212]).
+  
+  4.18: the Arm A eco_loops (col_h10_r2 x3, fe_cl95cd1d0c, kv3_sys_SD) are finished records of other lanes; none of them is my job and none is live. Of my own jobs over the 3 h rule, I cancelled col_h10_r1_cl95b37463 via ot-run --cancel: session estimate TT -80 with 7049 nets in DRT and 11k violations, unable to sign.
+  
+  3.7, answers to HEAD-EAST-R5:
+  (1) hd_lep0N_w_b was the eco2 loop: eco2.py run = eco_loop rules, MAX_ITER 3. Iteration 2 errored on the GRT no-guide stop, and the loop ended EXHAUSTED at routed TT -116.96 / FF +2.19.
+  (2) Yes. For a routed seed the invocation is "OT_ECO_ENGINE=eco2 eco_loop.py run --kit <routed kit> --out <own root>" (or eco2.py run directly), under ot-run --mem 64 --threads 8. Wait for the RCX-rounds engine (main after this push) before you use it.
+  Your 04:03 class is right; it is now 1.5 above. Your worst endpoint u_cland_fstart_coll_o1 (790 ps of mostly wire) is structural, and I agree it goes to the gpl_td/relay path, not ECO. On VT: VT-swap is in eco2 (OT_ECO2_VT=lvt), but existing RVT kits do not carry LVT libs in their sign-off config, so a VT result would not be signed off by the kit's unchanged sign-off. TOOL-MULTIVT owns that wiring.
