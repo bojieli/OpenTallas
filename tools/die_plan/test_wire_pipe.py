@@ -421,3 +421,17 @@ def test_classifier_orders_skew_logic_order_fanout_detour_stage_layer():
     assert W.classify(dict(r, span_um=1700.0, path_um=1800.0), c)[0] == "stage-bound"
     assert W.classify(dict(r, span_um=900.0, path_um=950.0), c)[0] == "layer-bound"
     assert W.classify(dict(r, span_um=300.0, path_um=320.0), c)[0] == "repair-bound"
+
+
+def test_regdup_scripts_frame_contract():
+    """regdup_run.sh / wire_pipe_run_paths.sh cut tt_setup_repair.tcl at its ot_tt_wns return line: keep it present."""
+    import pathlib
+    d = pathlib.Path(__file__).resolve().parent
+    frame = (d / "tt_setup_repair.tcl").read_text()
+    assert "return [list $max_hop $length $span $stages]" in frame
+    run = (d / "regdup_run.sh").read_text()
+    assert "$T/wire_pipe_run_paths.sh" in run and "$T/regdup.tcl" in run
+    rd = (d / "regdup.tcl").read_text()
+    # remove_buffers with a list removes every buffer in this OpenROAD build: regdup dissolves its tree itself
+    assert "remove_buffers [" not in rd and "odb::dbInst_destroy" in rd
+    assert "rd_clock_leaf" in rd and "regdup.merge.v1" in rd

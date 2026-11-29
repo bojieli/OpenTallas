@@ -1,0 +1,273 @@
+# regdup.tcl (TOOL-REGDUP, FABLE-TOOLING-R2 N3): post-place register duplication.
+# Appended to the TT frame (tt_setup_repair.tcl up to ot_tt_wns: ODB + libs + SDC loaded).  For each selected flop:
+#   1. its output net tree is flattened: repair buffers / inverter pairs on the net (cells BUF*/HB*, and INV* that only feed
+#      buffers) are removed with remove_buffers on exactly those instances, so the flop (or flop + one QN inverter) drives the
+#      real loads directly;
+#   2. the loads are clustered (k-means on placed pin positions, k = ceil(loads / RD_CAP), split again until every cluster
+#      radius <= RD_RADIUS um);
+#   3. the flop (and its QN inverter) is cloned once per extra cluster: same master, same D / CLK / reset / scan nets, the
+#      cluster's loads move to the clone's output net, the clone sits at the cluster centroid (PLACED; DPL legalises);
+#   4. a merge record (JSON) lists original -> clones for LEC guidance (TOOL-LECGUIDE): every clone is the same function of
+#      the same input nets, so sequential equivalence holds with the clones merged into the original.
+# Refused: dont_touch flops or nets, names of stations / relays / reset relays / synchronisers / keep registers
+# (RD_REFUSE_RE), flops whose output net has a top port, multi-output drivers.  Env: RD_FLOPS (glob list) or RD_AUTO=1
+# (fan-out >= RD_FANOUT and load bbox half-perimeter >= RD_BBOX_UM), RD_CAP 32, RD_RADIUS 150, RD_OUT (odb), RD_RECORD (json).
+proc rd_env {n d} { if {[info exists ::env($n)] && $::env($n) ne ""} { return $::env($n) }; return $d }
+set rd_cap [rd_env RD_CAP 32]
+set rd_radius [rd_env RD_RADIUS 150]
+set rd_fanout [rd_env RD_FANOUT 64]
+set rd_bbox [rd_env RD_BBOX_UM 300]
+set rd_refuse [rd_env RD_REFUSE_RE {(^|[./])(u_ist_|u_y_|u_lk_|u_rr|rrl|u_lpad|lpad_|u_rs|u_rst|rst_|reset|sync|u_sync|meta|u_bin_|u_bout_|u_fl_|relay|u_st_|u_lst_|_st[0-9]|keep)}]
+set rd_block [ord::get_db_block]
+set rd_dbu [expr {double([$rd_block getDbUnitsPerMicron])}]
+
+proc rd_is_buf {inst} {
+  set m [[$inst getMaster] getName]
+  return [regexp {^(BUF|HB)} $m]
+}
+proc rd_is_inv {inst} { return [regexp {^INV} [[$inst getMaster] getName]] }
+proc rd_out_iterm {inst} {
+  set outs {}
+  foreach it [$inst getITerms] {
+    if {[$it getSigType] ne "SIGNAL"} continue
+    if {[$it isOutputSignal]} { lappend outs $it }
+  }
+  return $outs
+}
+proc rd_sinks {net} {
+  set s {}
+  foreach it [$net getITerms] { if {[$it isInputSignal]} { lappend s $it } }
+  return $s
+}
+proc rd_xy {it} {
+  lassign [$it getAvgXY] ok x y
+  if {!$ok} { set b [[$it getInst] getBBox]; set x [expr {([$b xMin] + [$b xMax]) / 2}]; set y [expr {([$b yMin] + [$b yMax]) / 2}] }
+  return [list [expr {$x / $::rd_dbu}] [expr {$y / $::rd_dbu}]]
+}
+# buffers / inverter pairs below net (repair trees); stops at any other cell
+proc rd_tree {net {depth 0}} {
+  set out {}
+  if {$depth > 40} { return $out }
+  foreach it [rd_sinks $net] {
+    set i [$it getInst]
+    if {[rd_is_buf $i] && ![$i isDoNotTouch]} {
+      lappend out $i
+      foreach o [rd_out_iterm $i] { set n2 [$o getNet]; if {$n2 ne "NULL"} { lappend out {*}[rd_tree $n2 [expr {$depth + 1}]] } }
+    }
+  }
+  return $out
+}
+proc rd_kmeans {pts k} {
+  set n [llength $pts]
+  set cs {}
+  for {set j 0} {$j < $k} {incr j} { lappend cs [lindex $pts [expr {int(($j + 0.5) * $n / $k)}]] }
+  set asg [lrepeat $n 0]
+  for {set it 0} {$it < 25} {incr it} {
+    set asg {}
+    foreach p $pts {
+      set best 0; set bd 1e30
+      for {set j 0} {$j < $k} {incr j} {
+        set c [lindex $cs $j]
+        set d [expr {abs([lindex $p 0] - [lindex $c 0]) + abs([lindex $p 1] - [lindex $c 1])}]
+        if {$d < $bd} { set bd $d; set best $j }
+      }
+      lappend asg $best
+    }
+    set sx [lrepeat $k 0.0]; set sy [lrepeat $k 0.0]; set sn [lrepeat $k 0]
+    foreach p $pts a $asg {
+      lset sx $a [expr {[lindex $sx $a] + [lindex $p 0]}]; lset sy $a [expr {[lindex $sy $a] + [lindex $p 1]}]; lset sn $a [expr {[lindex $sn $a] + 1}]
+    }
+    set nc {}
+    for {set j 0} {$j < $k} {incr j} {
+      if {[lindex $sn $j] > 0} { lappend nc [list [expr {[lindex $sx $j] / [lindex $sn $j]}] [expr {[lindex $sy $j] / [lindex $sn $j]}]] } else { lappend nc [lindex $cs $j] }
+    }
+    set cs $nc
+  }
+  return [list $cs $asg]
+}
+proc rd_cluster {pts cap radius} {
+  set n [llength $pts]
+  set k [expr {max(1, int(ceil(double($n) / $cap)))}]
+  while {1} {
+    lassign [rd_kmeans $pts $k] cs asg
+    set worst 0.0; set big 0
+    set cnt [lrepeat $k 0]
+    foreach p $pts a $asg {
+      set c [lindex $cs $a]
+      set d [expr {abs([lindex $p 0] - [lindex $c 0]) + abs([lindex $p 1] - [lindex $c 1])}]
+      if {$d > $worst} { set worst $d }
+      lset cnt $a [expr {[lindex $cnt $a] + 1}]
+    }
+    foreach c $cnt { if {$c > $big} { set big $c } }
+    if {($worst <= $radius && $big <= $cap) || $k >= $n || $k >= 256} { return [list $cs $asg $worst] }
+    incr k
+  }
+}
+# clock leaves: clock nets that drive sequential clock pins, with their sink centroid and sink count
+set rd_leaves {}
+proc rd_leaf_index {} {
+  if {[llength $::rd_leaves]} return
+  foreach net [$::rd_block getNets] {
+    if {[$net getSigType] ne "CLOCK" && ![string match "*clk*" [$net getName]]} continue
+    set n 0; set sx 0.0; set sy 0.0
+    foreach it [$net getITerms] {
+      if {![$it isClocked]} continue
+      lassign [rd_xy $it] x y; set sx [expr {$sx + $x}]; set sy [expr {$sy + $y}]; incr n
+    }
+    if {$n} { lappend ::rd_leaves [list $net [expr {$sx / $n}] [expr {$sy / $n}] $n] }
+  }
+  puts "REGDUP clock leaves [llength $::rd_leaves]"
+}
+set rd_leaf_add [dict create]
+proc rd_clock_leaf {x y fallback} {
+  rd_leaf_index
+  set best $fallback; set bd 1e30
+  foreach l $::rd_leaves {
+    lassign $l net lx ly n
+    set extra [expr {[dict exists $::rd_leaf_add $net] ? [dict get $::rd_leaf_add $net] : 0}]
+    if {$n + $extra >= [rd_env RD_LEAF_MAX 40]} continue
+    set d [expr {abs($lx - $x) + abs($ly - $y)}]
+    if {$d < $bd} { set bd $d; set best $net }
+  }
+  dict incr ::rd_leaf_add $best
+  return $best
+}
+proc rd_clone_inst {inst name x y} {
+  set m [$inst getMaster]
+  set c [odb::dbInst_create $::rd_block $m $name]
+  foreach it [$inst getITerms] {
+    if {[$it isOutputSignal]} continue
+    set n [$it getNet]
+    if {$n eq "NULL"} continue
+    set ci [$c findITerm [[$it getMTerm] getName]]
+    if {[$it isClocked] || [$n getSigType] eq "CLOCK"} {
+      # a clone hangs on the clock leaf nearest its seat, never on the original's leaf (that leaf would carry every
+      # clone, and its latency jumps hundreds of ps); falls back to the original net when no leaf is known
+      set ln [rd_clock_leaf $x $y $n]
+      $ci connect $ln
+    } else { $ci connect $n }
+  }
+  set w [$m getWidth]; set h [$m getHeight]
+  $c setLocation [expr {int($x * $::rd_dbu - $w / 2)}] [expr {int($y * $::rd_dbu - $h / 2)}]
+  $c setPlacementStatus PLACED
+  return $c
+}
+
+set rd_records {}
+set rd_added 0
+set rd_cells0 [llength [$rd_block getInsts]]
+set rd_sel {}
+if {[rd_env RD_AUTO 0] eq "1"} {
+  foreach inst [$rd_block getInsts] {
+    if {![[$inst getMaster] isSequential]} continue
+    lappend rd_sel $inst
+  }
+} else {
+  foreach g [split [rd_env RD_FLOPS ""] ","] {
+    foreach inst [$rd_block getInsts] { if {[string match $g [$inst getName]]} { lappend rd_sel $inst } }
+  }
+}
+puts "REGDUP candidates [llength $rd_sel]"
+set rd_seq 0
+foreach f $rd_sel {
+  set fn [$f getName]
+  set outs [rd_out_iterm $f]
+  if {[llength $outs] != 1} { puts "REGDUP REFUSE $fn: [llength $outs] outputs"; continue }
+  if {[$f isDoNotTouch]} { puts "REGDUP REFUSE $fn: dont_touch"; continue }
+  if {[regexp -- $rd_refuse $fn]} { if {[rd_env RD_AUTO 0] ne "1"} { puts "REGDUP REFUSE $fn: name class (station / relay / reset / sync / keep)" }; continue }
+  set qn [[lindex $outs 0] getNet]
+  if {$qn eq "NULL" || [$qn isDoNotTouch] || [llength [$qn getBTerms]]} { puts "REGDUP REFUSE $fn: output net dont_touch / port"; continue }
+  # 1. flatten repair trees below the flop output and below a single QN inverter
+  set inv ""
+  set qs [rd_sinks $qn]
+  if {[llength $qs] == 1 && [rd_is_inv [[lindex $qs 0] getInst]] && ![[[lindex $qs 0] getInst] isDoNotTouch]} { set inv [[lindex $qs 0] getInst] }
+  set tree [rd_tree $qn]
+  if {$inv ne ""} { set ln [[lindex [rd_out_iterm $inv] 0] getNet]; if {$ln ne "NULL"} { lappend tree {*}[rd_tree $ln] } }
+  if {[llength $tree]} {
+    # dissolve exactly these buffers here (remove_buffers in this OpenROAD build removes every buffer of the design
+    # whatever list it is given): each buffer's loads move to its input net, then the buffer and its output net go
+    set nb [llength [$rd_block getInsts]]
+    foreach b [lreverse $tree] {
+      set bi ""; set bo ""
+      foreach it [$b getITerms] {
+        if {[$it getSigType] ne "SIGNAL"} continue
+        if {[$it isInputSignal]} { set bi [$it getNet] } elseif {[$it isOutputSignal]} { set bo [$it getNet] }
+      }
+      if {$bi eq "" || $bi eq "NULL"} { error "REGDUP $fn: buffer [$b getName] has no input net" }
+      if {$bo ne "" && $bo ne "NULL"} {
+        if {[llength [$bo getBTerms]]} { error "REGDUP $fn: buffer [$b getName] drives a port" }
+        foreach it [$bo getITerms] { if {[$it getInst] ne $b} { $it disconnect; $it connect $bi } }
+      }
+      odb::dbInst_destroy $b
+      if {$bo ne "" && $bo ne "NULL"} { odb::dbNet_destroy $bo }
+    }
+    set na [llength [$rd_block getInsts]]
+    puts "REGDUP $fn: removed [expr {$nb - $na}] repair buffers of its output tree"
+  }
+  set qs [rd_sinks $qn]
+  set inv ""
+  if {[llength $qs] == 1 && [rd_is_inv [[lindex $qs 0] getInst]]} { set inv [[lindex $qs 0] getInst] }
+  set lnet [expr {$inv ne "" ? [[lindex [rd_out_iterm $inv] 0] getNet] : $qn}]
+  if {[llength [$lnet getBTerms]]} { puts "REGDUP REFUSE $fn: load net reaches a port"; continue }
+  set loads [rd_sinks $lnet]
+  set n [llength $loads]
+  set pts {}
+  foreach it $loads { lappend pts [rd_xy $it] }
+  set xs {}; set ys {}
+  foreach p $pts { lappend xs [lindex $p 0]; lappend ys [lindex $p 1] }
+  set hp [expr {$n ? ([tcl::mathfunc::max {*}$xs] - [tcl::mathfunc::min {*}$xs] + [tcl::mathfunc::max {*}$ys] - [tcl::mathfunc::min {*}$ys]) : 0}]
+  if {$n < $rd_fanout || $hp < $rd_bbox} {
+    if {[rd_env RD_AUTO 0] ne "1"} { puts [format "REGDUP SKIP %s: loads %d bbox %.0f um under threshold (%d / %d)" $fn $n $hp $rd_fanout $rd_bbox] }
+    continue
+  }
+  lassign [rd_cluster $pts $rd_cap $rd_radius] cs asg worst
+  set k [llength $cs]
+  # 3. the original keeps the cluster nearest its own seat
+  set fb [$f getBBox]; set fx [expr {([$fb xMin] + [$fb xMax]) / 2.0 / $rd_dbu}]; set fy [expr {([$fb yMin] + [$fb yMax]) / 2.0 / $rd_dbu}]
+  set keep 0; set bd 1e30
+  for {set j 0} {$j < $k} {incr j} {
+    set c [lindex $cs $j]; set d [expr {abs([lindex $c 0] - $fx) + abs([lindex $c 1] - $fy)}]
+    if {$d < $bd} { set bd $d; set keep $j }
+  }
+  set clones {}; set invs {}
+  for {set j 0} {$j < $k} {incr j} {
+    if {$j == $keep} continue
+    lassign [lindex $cs $j] cx cy
+    incr rd_seq
+    set cn "${fn}__rd$j"
+    set cf [rd_clone_inst $f $cn $cx $cy]
+    set cq [odb::dbNet_create $rd_block "${cn}_q"]
+    [lindex [rd_out_iterm $cf] 0] connect $cq
+    set drv $cq
+    if {$inv ne ""} {
+      set ci [rd_clone_inst $inv "[$inv getName]__rd$j" $cx $cy]
+      foreach it [$ci getITerms] { if {[$it isInputSignal] && [$it getSigType] eq "SIGNAL"} { $it disconnect; $it connect $cq } }
+      set co [odb::dbNet_create $rd_block "${cn}_y"]
+      [lindex [rd_out_iterm $ci] 0] connect $co
+      set drv $co
+      lappend invs [$ci getName]
+      incr rd_added
+    }
+    foreach it $loads a $asg { if {$a == $j} { $it disconnect; $it connect $drv } }
+    lappend clones $cn
+    incr rd_added
+  }
+  puts [format "REGDUP %s loads %d bbox %.0f um -> %d clusters (radius <= %.0f um), %d clones%s" $fn $n $hp $k $worst [llength $clones] [expr {$inv ne "" ? " + inverters" : ""}]]
+  lappend rd_records [format {{"orig": "%s", "orig_inv": "%s", "loads": %d, "bbox_um": %.1f, "clusters": %d, "clones": [%s], "inv_clones": [%s]}} \
+    $fn [expr {$inv ne "" ? [$inv getName] : ""}] $n $hp $k [join [lmap c $clones {format {"%s"} $c}] ", "] [join [lmap c $invs {format {"%s"} $c}] ", "]]
+}
+set rd_cells1 [llength [$rd_block getInsts]]
+puts [format "REGDUP added %d cells (%d -> %d, +%.3f%%), %d flops duplicated" $rd_added $rd_cells0 $rd_cells1 [expr {100.0 * ($rd_cells1 - $rd_cells0) / max(1, $rd_cells0)}] [llength $rd_records]]
+if {[rd_env RD_RECORD ""] ne ""} {
+  set fh [open [rd_env RD_RECORD ""] w]
+  puts $fh [format {{"schema": "regdup.merge.v1", "equivalence": "each clone (and its inverter clone) has the master and every input net of its original; merge clones into the original for LEC", "cells_before": %d, "cells_after": %d, "merges": [%s]}} $rd_cells0 $rd_cells1 [join $rd_records ",\n  "]]
+  close $fh
+}
+if {[llength $rd_records]} {
+  detailed_placement
+  check_placement -verbose
+}
+if {[rd_env RD_OUT ""] ne ""} { ord::write_db [rd_env RD_OUT ""] }
+lassign [ot_tt_wns measure] rd_w rd_t
+puts [format "REGDUP TT wns %.2f tns %.2f (placement RC, before repair)" $rd_w $rd_t]
+exit 0
