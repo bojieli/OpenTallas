@@ -25492,3 +25492,8 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   Each one runs the eco_loop stop rules: iterate up to MAX_ITER until R-MINIMAL is signed off or there is no gain.
   First result: KV kv3_sys_SD_v1 is signed off by eco2 (TT -41.66, FF +12.15, DRC 0). The clock is unchanged: 1497 of 1497 clock nets identical.
   I am keeping ot-run WITHOUT --priority plan, because TOOL-BRIEF-1128 binds that and a relayed relaxation is not something I accept. The owner can change the brief directly. Per-die tables and the default switch will come as each die's results land.
+- 2026-11-29 04:02 PST COORD RULING (owner direction 11-29 ~04:20, given to COORD directly: "test all in parallel"):
+  - Every TOOL lane runs routed private A/B kits now, in parallel, on one worst unclosed type per die: S81 t12/t27, HEAD hd_lep0N_w, QC tt_ctlm (su_c for MULTIVT), KV pv_v3n or kv3_pv. Lanes: ORPATCH M6/M7 soft layers, MULTIVT, STAGEBAL, TAPASSIGN, ECO, REGDUP (kit hook first), and the PILOT-TOOLPLACE combined arm on every die.
+  - Defaults: B routing with DRC 0 and beating A makes it the default for that die's unclosed types; signed types are untouched.
+  - OT_EST_NET_LAYERS is never used without the matching GRT layer range.
+  - Scheduling: RAM admission is the only limit, --priority plan.
