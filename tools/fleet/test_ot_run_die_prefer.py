@@ -1,4 +1,4 @@
-"""DIECLASS_1125 (COORD 11-25 00:3x): die-class jobs prefer epyc12 (the die slice), then epyc7, intel1; kits keep the normal choice."""
+"""DIECLASS_1125 (COORD 11-25 00:3x): die-class jobs prefer epyc7, then intel1, epyc8, epyc10 (epyc12 terminated); kits keep the normal choice."""
 import importlib.machinery, importlib.util, os
 from pathlib import Path
 
@@ -20,13 +20,11 @@ def test_die_level_commands_detected():
     assert not R.die_level_cmd(["openroad", "-exit", "route.tcl"])
 
 
-def test_die_prefers_epyc12_then_epyc7_then_intel1(monkeypatch):
+def test_die_prefers_epyc7_then_intel1(monkeypatch):
     monkeypatch.setattr(R, "physically_capable", lambda r, m: True)
-    res = {"epyc2": row(900), "epyc12": row(100, load=200.0), "epyc7": row(500), "intel1": row(400, ncpu=112)}
+    res = {"epyc2": row(900), "epyc7": row(500), "intel1": row(400, ncpu=112)}
     R.PREFER_DIE[0] = True
     try:
-        assert R.choose(dict(res), 64)[0] == "epyc12"
-        res.pop("epyc12")
         assert R.choose(dict(res), 64)[0] == "epyc7"
         res.pop("epyc7")
         assert R.choose(dict(res), 64)[0] == "intel1"
@@ -38,13 +36,13 @@ def test_type_job_not_steered(monkeypatch):
     monkeypatch.setattr(R, "physically_capable", lambda r, m: True)
     monkeypatch.setattr(R, "_choose", lambda res, mem, threads, die: ("epyc2", False))
     R.PREFER_DIE[0] = False
-    assert R.choose({"epyc2": row(900), "epyc12": row(900)}, 64)[0] == "epyc2"
+    assert R.choose({"epyc2": row(900), "epyc7": row(900)}, 64)[0] == "epyc2"
 
 
 def test_die_spills_from_a_host_over_2_5x_cores_to_the_next_listed_one(monkeypatch):
-    """FLEET-OPS 11-25: epyc12 at load 304/96 -> epyc7; epyc8 and epyc10 are on the die list after intel1"""
+    """FLEET-OPS 11-25: a host over the spill ratio -> the next listed one; epyc8 and epyc10 are on the die list after intel1"""
     monkeypatch.setattr(R, "physically_capable", lambda r, m: True)
-    res = {"epyc12": row(300, load=304.0), "epyc7": row(300, load=102.0), "intel1": row(300, ncpu=112, load=90.0), "epyc8": row(500, load=78.0), "epyc10": row(600, load=50.0)}
+    res = {"epyc7": row(300, load=102.0), "intel1": row(300, ncpu=112, load=90.0), "epyc8": row(500, load=78.0), "epyc10": row(600, load=50.0)}
     R.PREFER_DIE[0] = True
     try:
         assert R.choose(dict(res), 64)[0] == "epyc7"
@@ -53,10 +51,10 @@ def test_die_spills_from_a_host_over_2_5x_cores_to_the_next_listed_one(monkeypat
         res["epyc8"] = row(500, load=300.0)
         assert R.choose(dict(res), 64)[0] == "epyc10"
         res["epyc10"] = row(600, load=300.0)
-        assert R.choose(dict(res), 64)[0] == "epyc12"          # all saturated: the first listed host, as before
+        assert R.choose(dict(res), 64)[0] == "epyc7"          # all saturated: the first listed host, as before
         monkeypatch.setenv("OT_RUN_DIE_SPILL_X", "0")
         res["epyc7"] = row(300, load=10.0)
-        assert R.choose(dict(res), 64)[0] == "epyc12"          # 0 = the old order
+        assert R.choose(dict(res), 64)[0] == "epyc7"          # 0 = the old order
     finally:
         R.PREFER_DIE[0] = False
 
