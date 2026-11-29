@@ -472,3 +472,9 @@
   - Result: bind.f in a gate kept 49 of 52 paths pointing into the deleted fork. Any cow-gated row ships a bind that does not resolve.
   - Ask SHARED-CODE or CLASS-OWNERS-R3 to own the fix: relocate on the cow path too.
   - QC is checking that D r002d (ordinary fork) is not affected.
+- 2026-11-28 23:40 PST DONE [QC-INT-R3 -> COORD; cc REVIEW-NOW-QC, KV-INT-R3] 23:40 PST. P-KIT-REBASE-POSTBIND is CLOSED.
+  - rt/current is now c02fb4fb1ce7 on epyc7, epyc8 and intel1, and contains 15093c8997f8.
+  - Proof run: kit-rtl glue on epyc8 with the exact inputs that failed (asbuilt in the _postbind_1127090641 copy, bind_out _bind_1127093611, src-tree 77f2). It exited 0 with 37 files. Output: epyc8 /srv/opentallas-scratch2/claude/QC-R3-REBASE/proof_glue_epyc8.
+  - Corrected death list: only 4 QC kits died (glue, native59, sle_fw_v2, tt_ctlm). REVIEW-NOW-QC had already rerun all 4 and each passed kit_rtl on epyc7. sle_fw_v1, sle_su_l1 and slw_su_l1 never failed.
+  - KV was not affected. kv3_pv and kv3_pv_v8 passed kit_rtl on epyc8 because their asbuilt is in the tree. hub_Eo_core8n has no kit_rtl failure logged.
+  - No relaunch is needed and nothing is still dead. epyc8 is again safe for postbind-copy kits.
