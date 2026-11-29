@@ -126,7 +126,9 @@ R8STALE-1122 (FLOW-OPS-R2, COORD; FAM-KV-IOPC-R4 pc_v3: +5 stations on 32 pi bun
   in the as-built's R8 tables (land_r8 + land_r8_extra, member "lane").  A table that is byte-identical to the base tree's copy
   (same tree-relative path) was not re-derived after the change: FAIL R8STALE with the members and the regeneration recipe (one
   strict bind stops at R8_FAIL_FAST and writes OUT/r8_derived.json; install it, or r8_refresh.py, then bind).  Base copy not found:
-  WARN with the same recipe.
+  WARN with the same recipe.  P-R8STALE-INTREE-BASE 11-28 (QC D r001): a base plan in the SAME tree has no copy of its own (the
+  "base copy" is the table itself, always byte-identical): the base copy is then taken in --base-tree / $OT_PLAN_BASE_TREE (the
+  base snapshot, e.g. the die's live tree); with neither, WARN (base copy unavailable), never a FAIL.
 
 R8BOUND-1124 (COORD flow review #2, report-only WARN per r703): every DIRECT R8 table member (its lane runs from its src_part to its
   sink_part) must carry bound == the plan's latency.lanes[<lane>].cycles (the bind's bound depth); a mismatch is a strict-bind
@@ -1262,7 +1264,17 @@ def depth_changed_lanes(raw, braw):
     return out
 
 
-def check_r8stale(tree, plan, baseline, asbuilt=None, max_list=6):
+_BASE_TREE = None      # P-R8STALE-INTREE-BASE: check --base-tree (the base snapshot), set by main
+
+
+def _same_file(a, b):
+    try:
+        return os.path.samefile(a, b)
+    except OSError:
+        return False
+
+
+def check_r8stale(tree, plan, baseline, asbuilt=None, max_list=6, base_tree=None):
     """FAIL / WARN R8STALE (see R8STALE-1122)"""
     if not baseline:
         return []
@@ -1285,6 +1297,9 @@ def check_r8stale(tree, plan, baseline, asbuilt=None, max_list=6):
         tabs.append(ab["land_r8"])
     tabs += list(ab.get("land_r8_extra") or [])
     root, broot = plan_tree_root(plan, tree).absolute(), plan_tree_root(baseline).absolute()
+    bt = base_tree or _BASE_TREE or os.environ.get("OT_PLAN_BASE_TREE")
+    if bt and Path(bt).is_dir() and not _same_file(bt, root):
+        broot = Path(bt).absolute()                      # P-R8STALE-INTREE-BASE: the base snapshot holds the base's own copy
     out = []
     recipe = (f"regenerate: one strict bind of this plan stops at R8_FAIL_FAST and writes OUT/r8_derived.json (OUT/bus_groups.json); "
               f"install it as the table (or python3 -I tools/die_plan/r8_refresh.py {plan} OUT/bus_groups.json TABLE --asbuilt AB), then bind")
@@ -1303,7 +1318,11 @@ def check_r8stale(tree, plan, baseline, asbuilt=None, max_list=6):
             bcopy = None
         ex = ", ".join(f"{x} {lanes[x][0]}->{lanes[x][1]}" for x in hit[:max_list])
         nm = sum(1 for m in members if m.get("lane") in lanes)
-        if bcopy is not None and bcopy.is_file() and bcopy.read_bytes() == tp.read_bytes():
+        if bcopy is not None and bcopy.is_file() and _same_file(bcopy, tp):
+            out.append(f"WARN R8STALE {tp}: {nm} member(s) on {len(hit)} lane(s) whose station depth changed vs the base ({ex}); "
+                       f"base copy unavailable: the base plan is in this tree, so its copy is this table (P-R8STALE-INTREE-BASE; pass "
+                       f"--base-tree <base snapshot> to judge); if not re-derived: {recipe}")
+        elif bcopy is not None and bcopy.is_file() and bcopy.read_bytes() == tp.read_bytes():
             out.append(f"FAIL R8STALE {tp}: {nm} member(s) on {len(hit)} lane(s) whose station depth changed vs the base ({ex}), "
                        f"but the table is byte-identical to the base copy {bcopy} (not re-derived); {recipe}")
         else:
@@ -3916,6 +3935,8 @@ def main(argv=None):
         print(f"{a.out}: {len(pr['types'])} types, result {a.result}")
         return 0
     lane_slot(a.tree)
+    global _BASE_TREE
+    _BASE_TREE = a.base_tree
     _t0 = time.time()
     brun = None
     if a.base:                                           # PRE-DIFF: the base check runs beside the row check (or comes from the cache)
