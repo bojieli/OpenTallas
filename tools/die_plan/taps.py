@@ -1241,7 +1241,14 @@ def density_taps(P, tn, control=True):
     names = [p["name"] for p in table]
     expected = [f"clk_t{len(base) + i}" for i in range(len(table))]
     if names != expected:
-        raise ValueError(f"{tn}: density added tap names/order must be {expected[0]}..{expected[-1]} (density gives {len(base)} taps)")
+        # C-TAP-ADDED-RESHAPE: an outline / floorplan change moves the density base count, so the added taps are recounted:
+        # a contiguous clk_t<k>.. run is renumbered to continue the new base (sites kept; row_normalize TAPNAME renames the
+        # plan itself).  Anything else (gap, duplicate, non clk_t name) is still refused.
+        nums = [int(n[5:]) for n in names if n.startswith("clk_t") and n[5:].isdigit()]
+        if len(nums) != len(names) or nums != list(range(nums[0], nums[0] + len(nums))):
+            raise ValueError(f"{tn}: density added tap names/order must be {expected[0]}..{expected[-1]} (density gives {len(base)} taps)")
+        print(f"TAP-ADDED-RENUMBER {tn}: added taps {names[0]}..{names[-1]} -> {expected[0]}..{expected[-1]} (density base {len(base)})", file=sys.stderr)
+        table = [dict(p, name=n) for p, n in zip(table, expected)]
     eps = 1e-8
     w, h = t["outline_um"]
     clear = schema.type_tap_clear(t)
