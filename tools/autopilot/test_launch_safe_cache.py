@@ -67,13 +67,14 @@ def test_other_die_or_item_misses(monkeypatch, tmp_path):
     go(cfg, st, "s81", dict(r, item="b")); assert len(calls) == 3
 
 
-def test_launch_result_is_never_cached_and_clears(monkeypatch, tmp_path):
+def test_launch_result_is_never_cached_and_keeps_input_refusals(monkeypatch, tmp_path):
     out = {"s81": None}
     calls, rt, cfg, st, r, _ = setup(monkeypatch, tmp_path, result=lambda die, r_: out.get(die) if r_["item"] == "a" else {"unit": "u"})
     go(cfg, st, "s81", r)                                         # refusal cached
-    go(cfg, st, "s81", dict(r, item="b"))                         # launches: clears the cache
-    assert KW.LAUNCH_SAFE_CACHE == {}
-    go(cfg, st, "s81", r); assert len(calls) == 3
+    go(cfg, st, "s81", dict(r, item="b"))                         # launches: TICK-FAST 11-29 an input refusal is not a host figure, it stays
+    assert len(KW.LAUNCH_SAFE_CACHE) == 1
+    go(cfg, st, "s81", r); assert len(calls) == 2
+    go(cfg, st, "s81", dict(r, item="b")); assert len(calls) == 3  # a launch is never served from the cache
     out["kv"] = {"unit": "u"}
     go(cfg, st, "kv", r); go(cfg, st, "kv", r); assert len(calls) == 5
 

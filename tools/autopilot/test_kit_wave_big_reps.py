@@ -3,7 +3,7 @@ import kit_wave as KW
 
 
 def cfg(flags=None, **kw):
-    d = {"event": "E1", "_plan_flags": flags or {}, **kw}
+    d = {"event": "E1", "_plan_flags": flags or {}, "family_pilot": True, **kw}       # TICK-FAST 11-29: piloting is opt-in
     return {"dies": {"qc": d}}
 
 

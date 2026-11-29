@@ -82,13 +82,13 @@ def test_changed_input_invalidates_across_processes(monkeypatch, tmp_path):
     assert len(calls) == 3
 
 
-def test_permission_never_persisted_and_launch_clears_file(monkeypatch, tmp_path):
+def test_permission_never_persisted_and_launch_keeps_input_refusals(monkeypatch, tmp_path):
     out = {"a": None}
     calls, rt, tools, cfg, st, r, AP, apd = setup(monkeypatch, tmp_path, result=lambda die, r_: out.get(r_["item"], {"unit": "u"}))
     go(AP, cfg, st, r)                                  # refusal persisted
     assert len(json.loads((apd / KW.LAUNCH_SAFE_FILE).read_text())["entries"]) == 1
     assert go(AP, cfg, st, dict(r, item="b")) == {"unit": "u"}
-    assert json.loads((apd / KW.LAUNCH_SAFE_FILE).read_text())["entries"] == {}
+    assert len(json.loads((apd / KW.LAUNCH_SAFE_FILE).read_text())["entries"]) == 1   # TICK-FAST 11-29: a launch moves hosts, not inputs
     new_process()
     assert go(AP, cfg, st, dict(r, item="b")) == {"unit": "u"}      # a permission is run again, never served
     assert len(calls) == 3

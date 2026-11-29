@@ -7,7 +7,8 @@ import kit_wave as KW      # noqa: E402
 
 
 def _cfg(**d):
-    return {"dies": {"s81": dict({"event": "E1", "_reps_gate": True}, **d)}}
+    # TICK-FAST 11-29: family piloting is opt-in (family_pilot true); these tests pin the opt-in behaviour
+    return {"dies": {"s81": dict({"event": "E1", "_reps_gate": True, "family_pilot": True}, **d)}}
 
 
 def _picks(*items):

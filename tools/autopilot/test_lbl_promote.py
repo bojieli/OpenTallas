@@ -84,6 +84,7 @@ def test_promote_file_and_cli_write_through_the_commit_script(tmp_path):
 
 
 def test_private_run_item_sign_off_goal_runs_on_measured_evidence(monkeypatch, tmp_path):
+    monkeypatch.setenv("OT_LBL_GATE", "refuse")                                # TICK-FAST 11-29: advisory unless enforced
     monkeypatch.setattr(LBL, "CACHE", str(tmp_path / "lbl/c.tsv"))
     monkeypatch.setattr(LBL, "load", lambda **k: (LBL.parse(TEXT), "t"))
     sp = {"private": {"lane": "L"}, "die": "s81", "item": "ot_s81sl_leaf__t12", "gen_env": {}}

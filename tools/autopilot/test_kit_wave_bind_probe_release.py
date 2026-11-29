@@ -52,7 +52,7 @@ def test_no_pending_clears_book():
 
 def test_siblings_wait_for_rep_bind_stage(monkeypatch):
     monkeypatch.setattr(KW, "family_of", lambda die, item: item.split("@")[0])
-    st, cfg = {}, _cfg(reps=["f1@r"])
+    st, cfg = {}, _cfg(reps=["f1@r"], family_pilot=True)                     # TICK-FAST 11-29: piloting is opt-in
     KW.bind_probe_pending_release(None, cfg, st, "s81", {"f1@r": P, "f1@s": P}, now=0)
     stale = {"f1@r": P, "f1@s": P}
     assert KW.bind_probe_pending_release(None, cfg, st, "s81", stale, now=KW.BIND_PROBE_RELEASE_S) == ["f1@r"]

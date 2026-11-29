@@ -100,7 +100,7 @@ def test_table_is_cached_for_five_minutes_and_unreadable_means_not_held(tmp_path
 
 # ---------------------------------------------------------------- kit_wave.launch gate (FIX 1)
 def cfg_(**die):
-    d = {"enabled": True, "event": "EV1", "src_sha": "src1"}
+    d = {"enabled": True, "event": "EV1", "src_sha": "src1", "lbl_gate": "refuse"}   # TICK-FAST 11-29: LBL is advisory unless a die opts back in
     d.update(die)
     return {"dies": {"s81": d, "qwen_kvsys": dict(d), "qwen_compute": dict(d)}}
 
@@ -134,6 +134,7 @@ def test_launch_calls_the_gate_before_any_build(monkeypatch):
 
 
 def test_private_run_item_sign_off_goal_is_refused_probe_goal_runs(monkeypatch, tmp_path):
+    monkeypatch.setenv("OT_LBL_GATE", "refuse")                                # TICK-FAST 11-29: advisory unless enforced
     monkeypatch.setattr(LBL, "CACHE", str(tmp_path / "lbl/c.tsv"))
     monkeypatch.setattr(LBL, "load", lambda **k: (LBL.parse(TABLE), "t"))
     sp = {"private": {"lane": "L"}, "die": "s81", "item": "ot_s81sl_leaf__t30", "gen_env": {}}

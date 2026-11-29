@@ -1697,15 +1697,56 @@ def flow_regen(AP, cfg, st, notices):
     never admitted, no PLACE progress) is stopped by its exact unit names and relaunched this tick as a fresh kit (RETRY-INFRA,
     no attempt charged), like an unstarted RESTAGE.  An admitted / running stage is never touched; kits past place keep
     their run (FIX 2's kill_pin / resume handles those).  Option flow_regen (die > global) false = off;
-    flow_regen_max_per_tick (default 400).  -> rows regenerated"""
+    flow_regen_max_per_tick (default 400).  -> rows regenerated
+    RT-RECAPTURE 11-29 (COORD; TOOL-MULTIVT: kits captured before an rt promotion build without the new tool defaults, multi-VT / stagebal / regdup / eco2 /
+    tap_assign): in the tick that first runs on a promoted rt (the content of its kit tools, tools_content_key, changed since the last tick), every unstarted
+    RUNNING attempt of the current event whose spec names another rt is re-captured the same way (stopped by its exact units, relaunched this tick with a
+    fresh spec and env; no attempt charged), whatever the per-tick cap.  Prelint / never-launched rows have no spec: their launch captures the new rt and
+    env.  Running (admitted or past place), ROUTE-HELD, enqueued, signed, held and pinned (flow_refresh_pin) rows are never touched.  One RT-RECAPTURE line
+    per promotion with the counts."""
     cap, n = int(cfg.get("flow_regen_max_per_tick", 400)), 0
+    promo = rt_promotion(st)
+    cur_rt = str(scheduler_rt()[1] or "") if promo else ""
+    rc = {"recaptured": 0, "started_kept": 0, "pinned_kept": 0}
+    try:
+        return _flow_regen_body(AP, cfg, st, notices, cap, n, promo, cur_rt, rc)
+    finally:
+        if promo:
+            prelint = sum(1 for r in (st.get("lint") or {}).values()
+                          if isinstance(r, dict) and ((cfg.get("dies") or {}).get(r.get("die")) or {}).get("enabled"))
+            AP.log(f"KIT-WAVE RT-RECAPTURE tools {promo[0][:18] or '-'} -> {promo[1][:18]} (rt {cur_rt[:12] or '-'}): {rc['recaptured']} unstarted row(s) "
+                   f"re-captured this tick; {rc['started_kept']} started row(s) kept; {rc['pinned_kept']} pinned A/B row(s) kept; {prelint} prelint row(s) "
+                   f"capture the new rt and env at launch")
+
+
+RT_PROMO_LED = "rt_promotion"
+
+
+def rt_promotion(st):
+    """RT-RECAPTURE 11-29: (old key, new key) when this tick runs on a kit-tools content (tools_content_key) other than the last tick's, else None.
+    The first tick that ever records a key is not a promotion (nothing to compare)."""
+    try:
+        key = tools_content_key()
+    except Exception:
+        return None
+    if not key:
+        return None
+    led = st.setdefault(RT_PROMO_LED, {})
+    old = str(led.get("key") or "")
+    if old == key:
+        return None
+    led.update(key=key, t=time.time(), prev=old)
+    return (old, key) if old else None
+
+
+def _flow_regen_body(AP, cfg, st, notices, cap, n, promo, cur_rt, rc):
     for die, d in sorted((cfg.get("dies") or {}).items()):
         if not isinstance(d, dict) or not d.get("enabled") or opt_get(cfg, die, "flow_regen") is False:
             continue
         if stop_reason(cfg, die, cfg.get("_ap_dir")):
             continue
         for r in (st.get("items") or {}).values():
-            if n >= cap:
+            if n >= cap and not promo:
                 return n
             if (r.get("die") != die or r.get("status") != "RUNNING" or not r.get("unit") or r.get("arm")
                     or r.get("event") != d.get("event")):
@@ -1714,10 +1755,20 @@ def flow_regen(AP, cfg, st, notices):
                 sp = json.loads((Path(r["dir"]) / "spec.json").read_text())
             except (OSError, ValueError, KeyError, TypeError):
                 continue
-            why = die_env_stale(d, r.get("item"), sp)
-            if sp.get("src_sha") and d.get("src_sha") and sp["src_sha"] != d["src_sha"] and not sp.get("kill_pin"):
+            why = [] if n >= cap else die_env_stale(d, r.get("item"), sp)
+            if n < cap and sp.get("src_sha") and d.get("src_sha") and sp["src_sha"] != d["src_sha"] and not sp.get("kill_pin"):
                 why = why + [f"src_sha {str(sp['src_sha'])[:10]}->{str(d['src_sha'])[:10]}"]
-            if not why or volume_started(r) or heavy_progress(r):
+            _rt_old = promo and cur_rt and sp.get("tools_sha") and str(sp["tools_sha"]) != cur_rt
+            if _rt_old and sp.get("flow_refresh_pin"):
+                rc["pinned_kept"] += 1
+                _rt_old = False
+            if _rt_old:
+                why = why + [f"rt {str(sp['tools_sha'])[:10]}->{cur_rt[:10]} (RT-RECAPTURE)"]
+            if not why:
+                continue
+            if volume_started(r) or heavy_progress(r):
+                if _rt_old:
+                    rc["started_kept"] += 1
                 continue
             if any(fnmatch.fnmatchcase(r.get("item", ""), pat) for pat in (d.get("hold_items") or {})) \
                     or counted_now(cfg, st, die, r.get("item"), r.get("block_sha")):
@@ -1735,6 +1786,8 @@ def flow_regen(AP, cfg, st, notices):
             notices.setdefault(die, []).append(f"{r['item']} FLOW-REGEN (stale: {', '.join(why)[:120]})")
             AP.log(f"KIT-WAVE FLOW-REGEN {die}/{r['item']}@{r.get('attempt')} unit {r['unit']}: {', '.join(why)[:200]}")
             n += 1
+            if _rt_old:
+                rc["recaptured"] += 1
     return n
 
 
@@ -3880,7 +3933,10 @@ def family_plan(cfg, st, die, picks):
     """OWNER 11-20 (#8): representatives first.  Per die, the picked type rows are grouped by family_key; ONE representative per family (the most-failed type, then the name) launches at
     high priority (ot-run --crit via spec crit); siblings launch after every representative (spare capacity, default priority).  When the representative of a family FAILED on the current
     event with a design / flow class (not INFRA) its siblings are HELD (they stay in the queue) until the representative has a newer attempt (the family's fix landed) or signs.
-    Old-plan kits already running are never touched.  -> (ordered picks, {item: hold reason}, {"families": n, "reps": [..], "siblings": n})"""
+    Old-plan kits already running are never touched.  -> (ordered picks, {item: hold reason}, {"families": n, "reps": [..], "siblings": n})
+    OWNER 11-29 07:17 (COORD hub 20093ee, "keep the fleet busy, no holds, no pilots"): the holds (FAMILY-HOLD, SIBLING-BIG, SIBLING-WAIT) are OFF unless the die
+    sets family_pilot true; every sibling launches in the same tick as its representative (representatives still sort first) and a failed representative holds
+    nobody.  The would-be holds are returned in meta["advisory"] and logged, never applied."""
     d = cfg["dies"][die]
     fails = collections.Counter(r.get("item") for r in (st.get("items") or {}).values() if r.get("die") == die and r.get("status") == "FAIL")
     fam = collections.defaultdict(list)
@@ -3938,9 +3994,19 @@ def family_plan(cfg, st, die, picks):
                     if m["item"] != _rep and m["item"] not in held:
                         held[m["item"]] = f"SIBLING-WAIT {k}: representative {_rep} has no attempt on this event yet; siblings launch in a later tick (representatives first)"
     rep_set = set(reps.values())
+    advisory = {}
+    if not family_pilot_on(cfg, die):                    # OWNER 11-29: no family piloting; the holds are advisory only
+        advisory, held = held, {}
     ordered = [r for r in picks if r["item"] in rep_set and r["item"] not in held] + [r for r in picks if r["item"] not in rep_set and r["item"] not in held]
-    meta = {"families": len(fam), "reps": sorted(rep_set), "siblings": len(sibs), "held": len(held)}
+    meta = {"families": len(fam), "reps": sorted(rep_set), "siblings": len(sibs), "held": len(held), "advisory": advisory}
     return ordered, held, meta
+
+
+def family_pilot_on(cfg, die):
+    """OWNER 11-29 07:17 (COORD 20093ee): family-representative piloting is off; a die opts back in with family_pilot true (global or per die)"""
+    d = ((cfg or {}).get("dies") or {}).get(die) or {}
+    v = d.get("family_pilot", (cfg or {}).get("family_pilot", False))
+    return v is True
 
 
 def plan_type_rows(cfg, die, d, rows, plan_types):
@@ -11742,6 +11808,9 @@ def private_lbl_refusal(sp, chain_goal, hub=None, record=True):
     print(f"KW_LBL {code}: {why}", flush=True)
     if not refused:
         return ""
+    if os.environ.get("OT_LBL_GATE") != "refuse" and not (sp.get("private") or {}).get("lbl_enforce"):
+        print(f"KW_LBL ADVISORY {code}: launching (OWNER 11-29: LOOK-BEFORE-LAUNCH is advisory; OT_LBL_GATE=refuse restores the refusal)", flush=True)
+        return ""
     try:
         if not record:
             raise OSError("warn only")
@@ -14723,7 +14792,7 @@ def bind_probe_pending_release(AP, cfg, st, die, stale, now=None):
             rep = fam_rep.get(family_of(die, item)) if reps else None
         except Exception:
             rep = None
-        if rep is None or rep == item or item in reps or _rep_bind_passed(st, die, ev, rep):
+        if rep is None or rep == item or item in reps or not family_pilot_on(cfg, die) or _rep_bind_passed(st, die, ev, rep):
             out.append(item)
         else:
             wait.append(item)
@@ -15422,6 +15491,9 @@ def plan_dies(AP, cfg, st, owners, status, hub, probe=True, log=print):
                         picks, _held, _fm = family_plan(cfg, st, die, picks)
                         for _it, _why in _held.items():
                             skip.setdefault(_why[:100], []).append(_it)
+                        if _fm.get("advisory"):                  # OWNER 11-29: no family holds; what would have waited is logged once per die per hour
+                            log_hourly(AP, st, f"FAMADV|{die}", f"KIT-WAVE FAMILY-ADVISORY {die}: {len(_fm['advisory'])} sibling(s) launch now that family piloting "
+                                       f"would have held (OWNER 11-29: no pilots): " + "; ".join(f"{k}: {v[:80]}" for k, v in sorted(_fm["advisory"].items())[:8]))
                         cfg.setdefault("_family_reps", {})[die] = set(_fm["reps"])
                         d["_family_meta"] = _fm
                     except Exception as _e:                      # a grouping never stops the plan
@@ -15555,7 +15627,9 @@ def plan_dies(AP, cfg, st, owners, status, hub, probe=True, log=print):
             if _ok and _dd.get("_family_meta"):                           # OWNER 11-20 (#8): representative count per die per tick
                 _fm = _dd["_family_meta"]
                 (AP.log if AP else log)(f"KIT-WAVE FAMILIES {_die}: {_fm['families']} famil(ies), {len(_fm['reps'])} representative(s) (high priority), "
-                                        f"{_fm['siblings']} sibling(s) (spare capacity), {_fm['held']} held by a failed representative; picks this tick {len(_picks)}, scheduled {_lp.get(_die, 0)}")
+                                        f"{_fm['siblings']} sibling(s) (same tick), {_fm['held']} held by a failed representative"
+                                        f"{'' if _fm['held'] or not _fm.get('advisory') else ' (family piloting off: ' + str(len(_fm['advisory'])) + ' would-be hold(s) launch)'}; "
+                                        f"picks this tick {len(_picks)}, scheduled {_lp.get(_die, 0)}")
             if _ok and (_dd.get("_plan_rows_n") is not None):          # COORD 11-19: the synthesized-rows counter, one line per die per tick
                 (AP.log if AP else log)(f"KIT-WAVE PLAN-ROWS {_die}: {_dd.get('_plan_rows_n')} plan type(s) with no OWNERS row synthesized, "
                                         f"{sum(1 for r in _picks if r.get('_plan_row'))} picked, {sum(1 for x in launch if x[0] == _die and x[1].get('_plan_row'))} scheduled this tick")
@@ -15976,6 +16050,7 @@ def _launch_safe_run(AP, cfg, st, die, r, hub, delay_s=0.0):
         _need = item_disk_gb(cfg, die, r.get("item"), r.get("replicas"))
         _dw = disk_cap_refusal(cfg, st, die, _need, hub)
         if _dw:                                         # WAVE-DISK-CAP: retried next tick, never a failure row
+            LAUNCH_SAFE_CACHEABLE[0] = False            # TICK-FAST: a disk figure, not an input: never cached
             _once = st.setdefault("disk_cap_logged", {})
             if time.time() - float(_once.get(die) or 0) > 900:
                 _once[die] = time.time()
@@ -16005,6 +16080,12 @@ LAUNCH_SAFE_MEMO_KEYS = ("_tool_skew", "_rt_tools_fields")   # per-tick memos on
 LAUNCH_SAFE_DISK = {"loaded": False, "keys": set()}       # keys that came from the file (persisted hits are counted separately)
 LAUNCH_SAFE_PROFILE_N = 3                                 # first N real calls per tick get a per-gate timing line
 LAUNCH_SAFE_PROF = {"n": 0, "active": False, "t": {}}
+# TICK-FAST 11-29 (OWNER 07:17 via COORD 20093ee: launch_safe cache hits were 0): a refusal is cached only when it came from an INPUT gate (LBL, same-input, tool skew,
+# struct stop, gen env, flow guard / repeat / fail key); refusals that read hosts, disk, live units or the clock (disk cap, scheduler reload, hub hold, event wait,
+# live attempts, host picks) are never cached.  So a launch no longer empties the die's cache (it changes hosts, not inputs) and the key leaves out the per-tick
+# underscore fields of the config (host status, pick charges ...) except the ones the input gates read (LAUNCH_SAFE_KEY_FIELDS).
+LAUNCH_SAFE_CACHEABLE = [None]
+LAUNCH_SAFE_KEY_FIELDS = ("_unblocks", "_alt_spent", "_disk_fall", "_hub_disk_low", "_famcause")
 LAUNCH_GATES = ("scheduler_current", "hub_launch_held", "event_pending_wait", "lbl_launch_refused", "same_input_repeat_refused", "tool_skew_refuse", "struct_stop_gate",
                 "gen_env_outside_tree", "repeat_inputs_now", "fail_key_gate", "live_progressing_attempt", "disk_cap_refusal", "note_unblock_launch")
 
@@ -16104,7 +16185,7 @@ def launch_safe_key(AP, cfg, st, die, r):
     books = {n_: st.get(n_) for n_ in ("struct_stops", "dedup_released", "fail_keys", "repeat_stop", "unblocks")}
     coord = getattr(AP, "COORD", None)
     files = [_file_sig(Path(str(coord)) / rel) for rel in ("lanes/VIS-COVERAGE.tsv", "autopilot/kit_wave.json")] if coord else []
-    rest = {k: v for k, v in cfg.items() if k != "dies" and k not in LAUNCH_SAFE_MEMO_KEYS}
+    rest = {k: v for k, v in cfg.items() if k != "dies" and k not in LAUNCH_SAFE_MEMO_KEYS and (not str(k).startswith("_") or k in LAUNCH_SAFE_KEY_FIELDS)}
     parts = [die, item, tools_content_key(), str(r.get("block_sha") or ""), _stable_json({k: v for k, v in r.items()}), _stable_json(rest),
              _stable_json((cfg.get("dies") or {}).get(die)), _stable_json(rows), _stable_json(spec_sigs), _stable_json(books), _stable_json(files), bool(getattr(AP, "DRY", False))]
     # SHARED-CODE 11-28: "<die>|<sha>" so a launch clears only its die (a launch consumes host / disk / queue: it never turns another die's refusal into a permission)
@@ -16135,6 +16216,7 @@ def launch_safe(AP, cfg, st, die, r, hub, delay_s=0.0):
         _instrument_launch_gates()
         LAUNCH_SAFE_PROF.update(active=True, t={})
     t0 = time.time()
+    LAUNCH_SAFE_CACHEABLE[0] = None                     # None = no gate said (a refusal outside launch(), e.g. a stub): cached as before
     try:
         rec = _launch_safe_run(AP, cfg, st, die, r, hub, delay_s=delay_s)
     finally:
@@ -16148,12 +16230,8 @@ def launch_safe(AP, cfg, st, die, r, hub, delay_s=0.0):
             except Exception:
                 pass
     if rec is not None:
-        pre = f"{die}|"
-        for k_ in [k_ for k_ in LAUNCH_SAFE_CACHE if k_.startswith(pre) or "|" not in k_]:
-            LAUNCH_SAFE_CACHE.pop(k_, None)
-            LAUNCH_SAFE_DISK["keys"].discard(k_)
-        _launch_safe_save(AP, now)                      # drops this die's (and legacy unscoped) entries from the file too
-    elif key is not None:
+        pass                                            # TICK-FAST: cached refusals are input-only; a launch changes hosts, not the inputs in their keys
+    elif key is not None and LAUNCH_SAFE_CACHEABLE[0] is not False:
         try:
             LAUNCH_SAFE_CACHE[key] = now
             LAUNCH_SAFE_DISK["keys"].discard(key)
@@ -16337,6 +16415,39 @@ def cause_cap_held(cfg, st, die, prev, now=None):
     return ""
 
 
+CAUSE_CAP_POST_S = 3600
+CAUSE_CAP_LIVE_S = 2 * 3600
+
+
+def cause_cap_post(AP, cfg, st, now=None):
+    """OWNER 11-29 07:17 (COORD 20093ee): CAUSE-CAP (the same failure twice) stays, and its held rows go to the lane that owns each one, once an hour, so somebody
+    fixes them.  Rows held in the last CAUSE_CAP_LIVE_S; one COORD-REVIEW-QUEUE line per owner lane naming each row and its cause.  -> {lane: n}"""
+    now = time.time() if now is None else now
+    book = st.get("cause_cap_held") or {}
+    for k in [k for k, e in book.items() if not isinstance(e, dict) or now - float(e.get("t") or 0) > CAUSE_CAP_LIVE_S]:
+        book.pop(k, None)
+    if not book:
+        return {}
+    last = st.setdefault("cause_cap_posted", {})
+    if now - float(last.get("t") or 0) < CAUSE_CAP_POST_S:
+        return {}
+    by = collections.defaultdict(list)
+    for k, e in sorted(book.items()):
+        die, _, item = k.partition("|")
+        try:
+            lane = die_owner(cfg, die, item=item)[0]
+        except Exception:
+            lane = ((cfg.get("dies") or {}).get(die) or {}).get("owner_lane") or f"{die} owner"
+        by[lane].append(f"{die}/{item}: {e.get('why', '')[:160]}")
+    last["t"] = now
+    if getattr(AP, "DRY", False):
+        return {k: len(v) for k, v in by.items()}
+    for lane, rows in sorted(by.items()):
+        AP.coord_append("lanes/COORD-REVIEW-QUEUE.md", f"- {now_s()} KIT-WAVE CAUSE-CAP-HELD -> {lane}: {len(rows)} row(s) held after the same failure twice; "
+                        f"fix the cause (a changed plan block or a retry key <item>@<n>:fix=<sha> releases each): " + " | ".join(rows)[:1800])
+    return {k: len(v) for k, v in by.items()}
+
+
 FAMCAUSE_PIN_RE = re.compile(r"\bstart=(\S+) end=(\S+)")
 FAMCAUSE_WNS_RE = re.compile(r"\bwns (-?\d+(?:\.\d+)?) ps")
 FAMCAUSE_BUCKET_PS = 50
@@ -16426,6 +16537,56 @@ def tool_skew_closure(cfg, main_root):
     return cache[str(main_root)]
 
 
+TOOL_SKEW_CACHE_FILE = "kit_wave_tool_skew_cache.json"
+TOOL_SKEW_CACHE_TTL_S = 1800
+
+
+def tool_skew_cache_key(cfg, die, d, main_root, mode):
+    """TICK-FAST 11-29: what a skew measurement depends on: the die tree (path + src_sha), its tool pin, the scheduler's tools content, main's root, the mode and the allowlist file"""
+    allow = Path(main_root) / getattr(TS, "ALLOW_REL", "")
+    parts = [die, str(d.get("src") or ""), str(d.get("src_sha") or ""), str(d.get("tools_sha") or ""), str(d.get("gen_host") or ""), tools_content_key(), str(main_root),
+             str(mode), str(_file_sig(allow)), str(d.get("tools_rt_root") or "")]
+    return hashlib.sha256("\x1f".join(parts).encode()).hexdigest()
+
+
+def _tool_skew_cache_path(AP):
+    d = getattr(AP, "AP_DIR", None)
+    return Path(str(d)) / TOOL_SKEW_CACHE_FILE if d else None
+
+
+def tool_skew_cache_get(AP, key, now=None):
+    p = _tool_skew_cache_path(AP)
+    if p is None or getattr(AP, "DRY", False):
+        return None
+    now = time.time() if now is None else now
+    try:
+        e = (json.loads(p.read_text()) or {}).get(key)
+    except (OSError, ValueError, AttributeError):
+        return None
+    if not isinstance(e, dict) or not (0 <= now - float(e.get("t") or 0) < TOOL_SKEW_CACHE_TTL_S) or not isinstance(e.get("res"), dict):
+        return None
+    return e["res"]
+
+
+def tool_skew_cache_put(AP, key, res, now=None):
+    p = _tool_skew_cache_path(AP)
+    if p is None or getattr(AP, "DRY", False):
+        return
+    now = time.time() if now is None else now
+    try:
+        try:
+            book = json.loads(p.read_text()) or {}
+        except (OSError, ValueError):
+            book = {}
+        book = {k: v for k, v in book.items() if isinstance(v, dict) and now - float(v.get("t") or 0) < TOOL_SKEW_CACHE_TTL_S}
+        book[key] = {"t": now, "res": json.loads(json.dumps(res, default=str))}
+        tmp = p.with_name(f"{p.name}.{os.getpid()}.tmp")
+        tmp.write_text(json.dumps(book))
+        os.replace(tmp, p)
+    except (OSError, ValueError, TypeError):
+        pass
+
+
 def tool_skew_measure(AP, cfg, st, die):
     """Measure one die's tree against main or its pin and report a changed skew or admission verdict."""
     d = (cfg.get("dies") or {}).get(die) or {}
@@ -16436,6 +16597,15 @@ def tool_skew_measure(AP, cfg, st, die):
     if die in cache:
         return cache[die]
     main_root = Path(d.get("tool_skew_main") or Path(__file__).resolve().parents[2])
+    _pk = None
+    try:                                                 # TICK-FAST 11-29: a measurement of the same tree / pin / tools content is reused across ticks (was 24 s per die per tick)
+        _pk = tool_skew_cache_key(cfg, die, d, main_root, mode)
+        _hit = tool_skew_cache_get(AP, _pk)
+    except Exception:
+        _hit = None
+    if _hit is not None:
+        cache[die] = _hit
+        return _hit
     try:
         pin = RC.resolve(d.get("tools_sha")) or None   # SHARED-CODE 11-28: "current" = rt/current
         main_m = None if pin else cache.setdefault("_main", {}).setdefault(str(main_root), TS.manifest(main_root))
@@ -16448,6 +16618,8 @@ def tool_skew_measure(AP, cfg, st, die):
         AP.log(f"KIT-WAVE tool_skew {die} not checked: {type(e).__name__}: {e}")
         res = dict(ok=True, measured=False, refused={}, allowed={}, expired={}, n_closure=0)
     cache[die] = res
+    if _pk and res.get("measured"):
+        tool_skew_cache_put(AP, _pk, res)
     n, tot = len(res["refused"]), res.get("n_closure", 0)
     if not res["measured"]:
         log_hourly(AP, st, f"TS|{die}|unmeasured", f"KIT-WAVE TOOL-SKEW UNMEASURED {die}: {res.get('why') or 'tree ' + str(d['src']) + ' not readable'}")
@@ -17105,6 +17277,11 @@ def _measure_quiet(AP, cfg, st, die):
     if mode is False or not d.get("src") or die in cache or skew_moot(cfg, die):
         return
     main_root = Path(d.get("tool_skew_main") or Path(__file__).resolve().parents[2])
+    try:                                                 # TICK-FAST: a cached measurement is used by tool_skew_measure in order; nothing to pre-measure
+        if tool_skew_cache_get(AP, tool_skew_cache_key(cfg, die, d, main_root, mode)) is not None:
+            return
+    except Exception:
+        pass
     try:
         pin = RC.resolve(d.get("tools_sha")) or None   # SHARED-CODE 11-28: "current" = rt/current
         main_m = None if pin else cache.setdefault("_main", {}).setdefault(str(main_root), TS.manifest(main_root))
@@ -17730,8 +17907,19 @@ def lbl_launch_refused(AP, cfg, st, die, r):
     e = led.get(k) or {}
     e.update(code=code, n=int(e.get("n") or 0) + 1, last=time.time(), first=e.get("first") or time.time())
     led[k] = e
+    if not lbl_enforced(cfg, die):                       # OWNER 11-29 07:17 (COORD 20093ee): LOOK-BEFORE-LAUNCH is advisory; the launch goes ahead
+        log_hourly(AP, st, f"LBL|{die}|{item}|{code}", f"KIT-WAVE LBL-ADVISORY {die}/{item}: {code}: {why} [integrator {_integ or die_owner(cfg, die)[0]}; "
+                   f"kit_wave die lane {die_owner(cfg, die)[0]}; seen {e['n']}x; launching: only a measured sign-off blocker on this exact form "
+                   f"(DESIGN-SAME-INPUT / CAUSE-CAP) refuses]")
+        return False
     log_hourly(AP, st, f"LBL|{die}|{item}|{code}", f"KIT-WAVE LAUNCH-REFUSED {die}/{item}: {code}: {why} [integrator {_integ or die_owner(cfg, die)[0]}; kit_wave die lane {die_owner(cfg, die)[0]}; refused {e['n']}x]")
     return True
+
+
+def lbl_enforced(cfg, die):
+    """OWNER 11-29 07:17: an LBL row status is advice, not a hold.  lbl_gate "refuse" (global or per die) restores the refusal"""
+    d = ((cfg or {}).get("dies") or {}).get(die) or {}
+    return d.get("lbl_gate", (cfg or {}).get("lbl_gate")) == "refuse"
 
 
 # FIX 3 (COORD 11-23 01:0x, hub 398cc43ec9b): dsdv_slice_c1x_C__t10 @2/@3 (-733.30 ps twice) and kv512_C t1 @1-@4 (-1154.54 x4) relaunched on an unchanged
@@ -17903,12 +18091,14 @@ def same_input_repeat_refused(AP, cfg, st, die, r, now=None):
 
 
 def launch(AP, cfg, st, die, r, hub, delay_s=0.0):
+    LAUNCH_SAFE_CACHEABLE[0] = False                      # TICK-FAST: scheduler reload / hub hold / event wait read the clock and the hosts: not cached
     if not scheduler_current(AP):
         return None
     if hub_launch_held(cfg, die, r.get("item")):          # WAVE-FLOW-R 11-17: the hub floor holds hub writers only
         return None
     if event_pending_wait(AP, cfg, st, die):              # FLEET-WATCH-R5 (FABLE-FLOW-0800 class d)
         return None
+    LAUNCH_SAFE_CACHEABLE[0] = True                       # TICK-FAST: from here to the attempt lookup every refusal is a function of the key's inputs
     if lbl_launch_refused(AP, cfg, st, die, r):           # LAUNCH-GUARD 11-23 FIX 1: LOOK-BEFORE-LAUNCH from lanes/VIS-COVERAGE.tsv
         return None
     if same_input_repeat_refused(AP, cfg, st, die, r):    # LAUNCH-GUARD 11-23 FIX 3: no unchanged retry of a deterministic failure
@@ -18013,6 +18203,7 @@ def launch(AP, cfg, st, die, r, hub, delay_s=0.0):
         if _chg:
             AP.log(f"KIT-WAVE RELAUNCH-ON-FIX {die}/{r.get('item')}: changed {'+'.join(_chg)}"
                    + (f" (env keys: {','.join(getattr(fail_key_gate, 'last_env_keys', []) or [])})" if "env" in _chg and getattr(fail_key_gate, "last_env_keys", None) else ""))
+    LAUNCH_SAFE_CACHEABLE[0] = False                      # TICK-FAST: live attempts, holds and host picks below: never cached
     arm = r.get("arm") if isinstance(r.get("arm"), dict) else None      # KW-FIX-44 GRTARM_1111
     key = arm["key"] if arm else item_key(die, cfg["dies"][die]["event"], r["item"], r.get("block_sha"))
     prev = st["items"].get(key) or {}
@@ -18035,13 +18226,16 @@ def launch(AP, cfg, st, die, r, hub, delay_s=0.0):
         _ch = cause_cap_held(cfg, st, die, prev)
         if _ch:
             log_hourly(AP, st, f"CAUSE|{die}|{r['item']}", f"KIT-WAVE LAUNCH-HELD {die}/{r['item']}: {_ch}")
+            st.setdefault("cause_cap_held", {})[f"{die}|{r['item']}"] = {"t": time.time(), "why": _ch[:300]}
             return None
         try:
             _fc = famcause_held(cfg, st, die, r["item"], r.get("block_sha"))
         except Exception as _e:                  # never let the family hold break a launch tick
             _fc = ""
             log_hourly(AP, st, f"FAMCAUSE-ERR|{die}", f"KIT-WAVE FAMCAUSE skipped: {type(_e).__name__}: {_e}")
-        if _fc:                                  # FAMCAUSE-1122 (FABLE-FLOW-0230 R1)
+        if _fc and not family_pilot_on(cfg, die):   # OWNER 11-29: a family's failures never hold its other types (advisory)
+            log_hourly(AP, st, f"FAMC|{die}|{family_of(die, r['item'])}", f"KIT-WAVE FAMCAUSE-ADVISORY {die}/{r['item']}: {_fc} (launching: no family holds, OWNER 11-29)")
+        elif _fc:                                # FAMCAUSE-1122 (FABLE-FLOW-0230 R1)
             log_hourly(AP, st, f"FAMC|{die}|{family_of(die, r['item'])}", f"KIT-WAVE LAUNCH-HELD {die}/{r['item']}: {_fc}")
             return None
     other = None if (arm or FG.stops_off_die(cfg, die)) else live_attempt_elsewhere(st, die, r["item"], key)
@@ -23341,10 +23535,6 @@ def _step(AP, ap_dir):
     import source_follow
     source_follow.step(AP, cfg, st)
     st.setdefault("items", {})
-    try:                                                 # TOOLS-CONVERGE-1115: measure every enabled die each tick, launches or not
-        tool_skew_measure_gated(AP, cfg, st, ap_dir)
-    except Exception as e:
-        AP.log(f"KIT-WAVE tool_skew measure skipped: {type(e).__name__}: {e}")
     notices = {}
     prune_stale_retries(cfg, st, notices, AP.log)
     collect(AP, cfg, st, notices)
@@ -23353,7 +23543,6 @@ def _step(AP, ap_dir):
         reap_ghost_rows(AP, cfg, st, notices)
     except Exception as e:                              # a sweep never stops the tick
         AP.log(f"KIT-WAVE REAP-DEAD skipped: {type(e).__name__}: {e}")
-    retry_enqueue(AP, cfg, st, notices)
     stops = []
     follow_queue(st, ap_dir, notices, stops)
     repeat_queue_outcomes(AP, cfg, st)
@@ -23538,7 +23727,6 @@ def _step(AP, ap_dir):
         write_blocked(cfg, st, ap_dir, owners)
     except Exception as e:
         AP.log(f"KIT-WAVE blocked list skipped: {type(e).__name__}: {e}")
-    rt_pins_live_step(AP, cfg, st, ap_dir)             # RT-PINS-LIVE: the rt snapshots live work needs, for ot-tools-sync prune (never raises)
     for die, ok, why, picks, skip in res:
         n = sum(len(its) for w, its in skip.items() if w.startswith("LOAD-HOLD"))
         if n:
@@ -23562,6 +23750,25 @@ def _step(AP, ap_dir):
         AP.log(f"KIT-WAVE GRT-ARM launches skipped: {type(e).__name__}: {e}")
     if nl and not AP.DRY:
         save_state(st, ap_dir)
+    # TICK-FAST 11-29 (OWNER 07:17 via COORD 20093ee: retry_enqueue took 166 s before any launch): the enqueue resend, auto visual review, gate rules and the
+    # visual queue run AFTER this tick's launches; they send finished kits on, they never decide a launch
+    # TICK-FAST 11-29: the skew table (tools_lag_rows 83 s every 3rd tick) and the live-rt pin list (71 s) are reports, never launch inputs (a die whose tools are
+    # the tree's own still measures its skew lazily at its first launch, tool_skew_refuse): both run after the launches; the pin list then also names this tick's units
+    try:                                                 # TOOLS-CONVERGE-1115: measure every enabled die each tick, launches or not
+        tool_skew_measure_gated(AP, cfg, st, ap_dir)
+    except Exception as e:
+        AP.log(f"KIT-WAVE tool_skew measure skipped: {type(e).__name__}: {e}")
+    rt_pins_live_step(AP, cfg, st, ap_dir)             # RT-PINS-LIVE: the rt snapshots live work needs, for ot-tools-sync prune (never raises)
+    _t_re = time.time()
+    try:
+        retry_enqueue(AP, cfg, st, notices)
+    except Exception as e:                               # a resend problem never loses the launches above (saved already)
+        AP.log(f"KIT-WAVE RETRY-ENQUEUE skipped: {type(e).__name__}: {e}")
+    AP.log(f"KIT-WAVE TICK-PHASE retry_enqueue {time.time() - _t_re:.1f}s (after {nl} launch(es))")
+    try:
+        cause_cap_post(AP, cfg, st)                      # OWNER 11-29: CAUSE-CAP stays; its held list goes to the owning lane hourly
+    except Exception as e:
+        AP.log(f"KIT-WAVE CAUSE-CAP post skipped: {type(e).__name__}: {e}")
     if cfg.get("_gen_fallback_taken"):
         AP.log("KIT-WAVE GEN-DISK-FALLBACK no gen host over gen_disk_min_gb; gens on the most free host above the real floor: "
                + " ".join(f"{h}={n}" for h, n in sorted(cfg["_gen_fallback_taken"].items())))

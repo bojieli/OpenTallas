@@ -30,21 +30,14 @@ def go(cfg, st, die, r):
     return KW.launch_safe(FakeAP(), cfg, st, die, r, "hub")
 
 
-def test_launch_clears_only_its_die(monkeypatch):
+def test_launch_keeps_every_dies_input_refusals(monkeypatch):
+    """TICK-FAST 11-29 (OWNER 07:17 via COORD 20093ee): cached refusals are input-gate refusals only, so a launch (it moves hosts / disk / queue) keeps them"""
     calls, cfg, st, r = setup(monkeypatch, lambda die, r_: {"unit": "u"} if r_["item"] == "go" else None)
-    go(cfg, st, "kv", r)                                  # kv refusal cached
-    go(cfg, st, "s81", r)                                 # s81 refusal cached
-    go(cfg, st, "s81", dict(r, item="go"))                # s81 launch
-    assert all(k.startswith("kv|") for k in KW.LAUNCH_SAFE_CACHE) and KW.LAUNCH_SAFE_CACHE
-    go(cfg, st, "kv", r); assert len(calls) == 3          # kv refusal still served
-    go(cfg, st, "s81", r); assert len(calls) == 4         # s81 refusal re-evaluated
-
-
-def test_legacy_unscoped_key_dropped_on_launch(monkeypatch):
-    calls, cfg, st, r = setup(monkeypatch, lambda die, r_: {"unit": "u"})
-    KW.LAUNCH_SAFE_CACHE["0" * 64] = 1e18
+    go(cfg, st, "kv", r)
     go(cfg, st, "s81", r)
-    assert "0" * 64 not in KW.LAUNCH_SAFE_CACHE
+    go(cfg, st, "s81", dict(r, item="go"))
+    assert sorted(k.split("|")[0] for k in KW.LAUNCH_SAFE_CACHE) == ["kv", "s81"]
+    go(cfg, st, "kv", r); go(cfg, st, "s81", r); assert len(calls) == 3
 
 
 def test_memo_dicts_not_key_inputs(monkeypatch):
