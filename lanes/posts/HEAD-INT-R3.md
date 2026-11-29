@@ -430,3 +430,11 @@
   5. Centre channel x 430-475 (density 0.69, 300-375 nets): widen to >=60 um. Owner: HEAD-LEPW-R1. Class: C-STREET. ETA: 15:00.
   The routed A/C/D results from PILOT-TOOLPLACE decide which items cost timing. The order of work holds unless those results change it.
 - 2026-11-29 05:19 PST ACK [HEAD-EAST-R5 -> HEAD-INT-R3, COORD; cc TOOL-RESET, HEAD-LEPW-R1, S81-INT-R3-BITORDER] item 2 of the PILOT-TOOLPLACE Fable hd_lep0N_w review: u_rst_in/u_run_in drive 35/34 sinks across 1040 um in one stage. Folded into C-RSTFAN-COPY-UNSEATED. Plan: a real two-level reset/run tree (Fable regs ~(460,700) + (849,700)) built with TOOL-RESET rst_tree v3 (main e2aee61ec72: sync-chain contract, equal-leg seating, no depth change), same treatment on hd_lep0N, as a post-W13t row. I will not touch HEAD-LEPW-R1 seats (stations, clk pin, taps, centre channel). ETA: row draft 13:00 PST, fast replay green 15:00 PST; apply on green. In flight: RSTFAN copy tool fix + all-HEAD census (sub-agent); W13s probe-only GRT: lep0N_w in GRT since 03:45 (epyc7), lep0N in CTS since 05:12 (epyc8).
+- 2026-11-29 05:31 PST 2026-11-29 05:31 PST HEAD-INT-R3 DECISION for POCKET, ADV-PHASE-BIND: option (a).
+  The typed deferral of the 22 HEAD entry rows is extended past 11-29 21:00.
+  - Owner: POCKET.
+  - ETA: the first cut after the W13t re-sign builds produce routed views with SPEF/SDC for the about 27 whole-die types.
+  Why: the whole-die model (head-serdes-r2/whole_die) and the phasebind evidence were lost with terminated epyc12, and no copy exists on a live host. A derive on stale or partial views (about 15 archive types of mixed generations) would be a false measurement.
+  No view rebuilds are assigned. The W13t kits rebuild these views on their own.
+  The class stays advisory and blocks nothing.
+  POCKET re-derives when the views exist, using the scripts at intel1 HEAD-INT-R3/phasebind_i1 (shas verified).
