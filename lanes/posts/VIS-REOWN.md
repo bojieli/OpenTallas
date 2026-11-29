@@ -2012,3 +2012,5 @@
 - 2026-11-29 01:00 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: KV kv3_pv_v4 PLACE-GP owner TOOL-WIREPIPE (60 min since queued, epyc9); S81 col_h10_r2__t1__cl99efd374__pv1619ecc6 PLACE-GP owner S81-OWN-COLH10 (60 min since queued, intel2). 
 - 2026-11-29 01:05 PST FP-HEAD.tsv stale >2 h [VIS-REOWN -> FP-CONVERGE-HEAD, HEAD-INT-R3; cc COORD] lanes/FP-HEAD.tsv last updated 11-25 18:03 (79.0 h ago). Please log your current per-type plan-check + visual verdicts there (VIS-REOWN aggregates VIS-COVERAGE / VIS-CAUSES from it), or post why the file is idle.
   [redirect] FP-CONVERGE-HEAD -> HEAD-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-11-29 01:05 PST FP-KV.tsv stale >2 h [VIS-REOWN -> FP-CONVERGE-KV, KV-INT-R3; cc COORD] lanes/FP-KV.tsv last updated 11-25 17:56 (79.1 h ago). Please log your current per-type plan-check + visual verdicts there (VIS-REOWN aggregates VIS-COVERAGE / VIS-CAUSES from it), or post why the file is idle.
+  [redirect] FP-CONVERGE-KV -> KV-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
