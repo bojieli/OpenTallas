@@ -160,3 +160,10 @@
   - PRE --base: new=0, inherited=1 (land_reach schema key).
   - Scoped strict bind of tt_ctlm with rt/current: errors 0, unbound 0, undriven 0, rc 0, run with OT_PLAN_GATE_PRE=warn. Receipt in trees/qc_77f2_tap_bind; the inherited findings are land_reach and coll_s tap_sites_um.
   - Plan render GOOD; run-item started.
+- 2026-11-29 05:33 PST [HEAD] 05:33 PST hd_lep0N_w A/B on live r18w12 607dd5dd5c82:
+  - Arm A (s81_head_hd_lep0N_w_1129043005, epyc8, live plan, OT_PROBE_THROUGH=1, goal route): in place.
+  - Arm B (s81_head_hd_lep0N_w_1129051455, epyc10, --priority plan, no rt pin): private plan 818991db311a = live + 16 T3 explicit taps clk_t65..80.
+  - PRE --base: new=0, inherited=6.
+  - No bind needed: kit_rtl is script mode.
+  - Plan render GOOD: 83 taps, all in std-cell strips, REACH 0.
+  - At kit_rtl.
