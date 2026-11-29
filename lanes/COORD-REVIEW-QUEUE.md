@@ -28114,3 +28114,7 @@ FAILED [AUTOPILOT 70d4651aa80d] 2026-11-29 06:52:11 PST AUTOPILOT -> KIT-WAVE-3:
   1. Pick siblings by any change in need, not count.
   2. Produce the widening through street_lanes MOVE, which already has the hop and halo guards and refuses relays under cores, instead of street_rule legalize.
   - New ETA for the four rows: 10:30. QC, KV and S81 reads land first, about 08:40.
+- 2026-11-29 08:03 PST TOOL-TAPASSIGN progress 08:03 PST.
+  (1) The default push from 9227b2f was refused by the push gate. test_kit_wave_multivt_default::test_private_spec_captured_before_the_default_is_not_stale fails on origin/main itself (92a9ee8): wave_gen_env now carries the stops-off default OT_CELL_WAIVER=r703, so an empty captured env reads as stale. Fix commit d133656: the test baselines on the other die defaults; private_spec_stale exempts the tap_assign default exactly as it exempts multivt; new test. Pushing now; sha follows.
+  (2) QC sink-set fix is drafted: tap_assign --kit takes only the hook dump (stage line); the offline replay re-runs the kit clock_taps up to the hook (byte-identical dump on real QC 3_place); atom rescue before fallback (QC 402->56); same-set test. It lands as a new Opus 5.5 commit after (1). The B5 QC CTS rerun for the late-launch check is running on epyc10.
+  (3) kv t3 A5/B3 both in GRT. HEAD/QC A/B arms are heading to route.
