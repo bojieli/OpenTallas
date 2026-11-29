@@ -103,6 +103,8 @@ def names(fake):
             out.append("finish")
         elif c[0] == "bash" and c[1].endswith("clk_freeze_check.sh"):
             out.append("clk")
+        elif c[0] == "bash" and c[1] == "-c" and "merged_gds_drc.py kit" in c[2]:
+            out.append("mgd")
         elif c[0] == "bash" and c[1] == "-c":
             out.append("abstract")
         elif any("signoff.py" in x for x in c):
@@ -135,7 +137,7 @@ def test_iteration_order_and_signed_record(tmp_path, so_tools):
     k = mk_kit(tmp_path)
     fake = Fake([so_rec(-20, 2)])
     it = X.iterate(1, k, tmp_path / "root", k, None, so_tools, 48, 8, run=fake)
-    assert names(fake) == ["session", "finish", "clk", "abstract", "signoff"]
+    assert names(fake) == ["session", "finish", "clk", "abstract", "mgd", "signoff"]
     assert it["status"] == "SIGNED" and it["metrics"]["signed"]
     assert it["eco2"]["changes"]["resize"] == 3
     assert it["eco_changes"].endswith("eco_changes.jsonl")

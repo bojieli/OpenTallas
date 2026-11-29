@@ -247,7 +247,9 @@ if {![llength $rip]} {
   ot_clk_freeze_assert eco2_grt
   set noguide {}
   foreach n $rip { if {[llength [$n getITerms]] + [llength [$n getBTerms]] >= 2 && ![llength [$n getGuides]]} { lappend noguide [$n getName] } }
-  if {[llength $noguide]} { error "OT_ECO2 GRT gave [llength $noguide] ripped nets no guide (first [lindex $noguide 0])" }
+  # a net without a guide (e.g. all pins in one gcell) is left to DRT's own guide patching; the post-DRT open check
+  # below is the gate (hd_lep0N_w iteration 2, 11-29: 9 such nets of 293)
+  if {[llength $noguide]} { say "GRT gave [llength $noguide] ripped nets no guide (first [lindex $noguide 0]): DRT patches them; open check after DRT" }
   detailed_route -droute_end_iter [env_or OT_ECO2_DRT_END_ITER 64] -verbose 1 -output_drc $out/eco2_drc.rpt {*}[env_or OT_ECO2_DRT_ARGS ""]
   ot_clk_freeze_assert eco2_drt
   set drvs [drt::detailed_route_num_drvs]

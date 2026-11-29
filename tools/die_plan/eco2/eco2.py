@@ -99,6 +99,21 @@ def finish_sh(d, cpus, mem, image, dk):
             f'chown -R {os.getuid()}:{os.getgid()} /work; exit \\$rc" > {shlex.quote(str(d))}/run_eco2_finish.log 2>&1']
 
 
+MGD_FILES = ("merged_gds_drc.py", "merged_gds_drc_pya.py")
+
+
+def mgd_sh(d, so, cpus, mem, image, dk):
+    """merged_gds_drc.py kit --kit /work --local in the ORFS image (the kit's own copy, else the sign-off bundle's)"""
+    for f in MGD_FILES:
+        src = Path(so) / "tools" / "die_plan" / f
+        if not (Path(d) / f).is_file() and src.is_file():
+            shutil.copy2(src, Path(d) / f)
+    return ["bash", "-c",
+            f'{dk} run --rm --name eco2-mgd-$$ --cpus={cpus} --memory={mem}g --memory-swap={mem}g -v {shlex.quote(str(d))}:/work '
+            f'{image} bash -lc "source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; python3 -I /work/merged_gds_drc.py kit --kit /work '
+            f'--local; rc=\\$?; chown -R {os.getuid()}:{os.getgid()} /work/merged_gds_drc; exit \\$rc" > {shlex.quote(str(d))}/merged_gds_drc.log 2>&1']
+
+
 def refresh_route_record(d):
     """the sign-off reads DRC / antenna from ORFS run/logs/.../5_2_route.json (else reports/.../5_route_drc.rpt); the staged
     copies describe the SEED route.  After an eco2 re-route they are replaced by this route's own DRT report and counts
@@ -241,6 +256,9 @@ def iterate(n, src, root, kit, runner, so, mem, cpus, run=subprocess.call, image
                                "1" if EL.hold_mm(kit) else "0"])
         if rc:
             return end("ERROR", "do-generate_abstract failed (run_eco_abstract.log)")
+        # the kit flow's merged-GDS DRC step (gen_phys run_kit: after finish + abstract, inside the ORFS image); the
+        # sign-off gates its verdict for kits that bind an exact-abstract view (NOT-REQUIRED otherwise)
+        step("mgd", mgd_sh(d, so, cpus, mem, image, EL.docker()))
         step("signoff", [sys.executable, "-I", d / "signoff.py", "run", "--run-dir", d / "run", "--kit", d,
                          "--out", d / "signoff", "--image", image, "--corners", "tt,ff"],
              env=dict(os.environ, SIGNOFF_DOCKER=os.environ.get("SIGNOFF_DOCKER", "docker")))
