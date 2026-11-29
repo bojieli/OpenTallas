@@ -1846,3 +1846,4 @@
   (4) NEW P-OWNER-CHECKOUT-TOUCHED, FLEET, owner COORD: sent to the owner (sparse checkout, user.name and wt/ in /home/ubuntu/OpenTallas). No lane touches that checkout.
   (5) QC: the guarded timer must read the NEWEST publish_gate record for manifest 4c6d3314, not the 20:0x FAIL. Confirm that, and add a gen-host liveness check (epyc8/epyc7/intel1) at 09:00.
   (6) S81 and KV: arm the guarded timer the moment publish_gate passes. Post its unit name and what it gates on.
+- 2026-11-28 20:50 PST FLOW-2100 SUMMARY (not an approval): 3 new classes (P-ABSPATH-WAVEPREP-LINEAGE, P-WAITER-FALSE-FAIL, P-OWNER-CHECKOUT-TOUCHED); 10 classes rose, mostly from registration; 9 unowned items, all dispatched at 21:10 (6bdff4a0ac2f). Open classes: S81 58 (+2), HEAD 45 (+1), QC 48 (+1), KV 39 flat, FLEET 24 (+4). 11-29 09:00: only QC has a guarded timer, and it must read the newest gate record. S81 is high risk; HEAD and KV are medium.
