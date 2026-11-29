@@ -1,14 +1,4 @@
 time	host	lane	mode	targets	rc	waited_s	timeout	ended
-2026-11-21 21:32:58	tolerant-swine	FAM-S81-COL-H9R0-R4	pid	3144118	2	20	no	-
-2026-11-21 21:34:08	tolerant-swine	FAM-S81-SERDES-R6	pid	1270920	0	11651	no	-
-2026-11-21 21:34:10	tolerant-swine	FAM-S81-SERDES-R7	status	oth-ubuntu-293099-1795284746	0	2890	no	-
-2026-11-21 21:39:47	tolerant-swine	FABLE-FIX-QC-STRAP-R2	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S4Q9N46R6V2/private/FABLE-FIX-QC-STRAP-R2/slw_st_a_v2__cl9f076a5c_1121115227/gen/slw_st_a_v2__cl9f076a5c:grt	0	8231	no	-
-2026-11-21 21:41:28	tolerant-swine	FABLE-FIX-QC-STRAP-R2	status	oth-ubuntu-2549668-1795326029	1	25	no	-
-2026-11-21 21:42:51	tolerant-swine	FABLE-FIX-QC-STRAP-R2	status	oth-ubuntu-2580860-1795326120	1	25	no	-
-2026-11-21 21:44:58	tolerant-swine	FABLE-FIX-QC-STRAP-R2	status	oth-ubuntu-2600561-1795326190	0	80	no	-
-2026-11-21 21:49:16	tolerant-swine	FAM-S81-SERDES-R7	status	oth-ubuntu-2591672-1795321761	0	455	no	-
-2026-11-21 21:49:24	tolerant-swine	FAM-S81-SERDES-R7	pid	423422	70	5025	no	-
-2026-11-21 21:58:53	tolerant-swine	S81-BKSEL-R7	status	oth-ubuntu-1521480-1795321728	0	2975	no	-
 2026-11-21 22:03:46	tolerant-swine	FAM-QC-CB-R4	pid	1745204	124	3500	yes	-
 2026-11-21 22:04:47	tolerant-swine	FAM-QC-CB-R4	pid	1745206	124	60	yes	-
 2026-11-21 22:07:02	tolerant-swine	FAM-S81-COL-H9R0-R4	pid	3174309	2	2010	no	-
