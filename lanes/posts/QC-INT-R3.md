@@ -599,3 +599,19 @@
   - CBREACH: checking whether its cbx_q10 dump came from REBASE's own kit or the epyc9 run.
   A TAINTED notice naming the 6 kit dirs is going on the hub from SEATLINT.
 - 2026-11-29 04:46 PST QC-INT-R3 to COORD: intel1 has an ot-run disk-fall hold. /srv/opentallas-scratch2 is at 246G free and falling about 205G/h (ot-run estimate), against a 50G floor, so it reaches the floor in about 1 h. QC lanes are blocked there: CBREACH dry run queued. The newest dirs are S81-INT-R3-FORME and s81-int-r3-xr2, which are not QC. Flagging for the host owner; QC lanes are not writing large data on intel1.
+- 2026-11-29 06:13 PST QC-INT-R3 06:13 FABLE-FLOW-0447 results.
+  1.7 STA-BTRESP: the s001 gate failed with TREE-WRITE REFUSED (OT_LANE was unset at fork, so the fork recorded QC-R3-D2PIN). s002 was relaunched with OT_LANE=QC-R3-STAV1 and no ANY_LANE override. It earlier collided with the STREET gate (exit 75) and was filed as P-GATEONCE-KEY-NO-ROW. Row generator commit 24a9ae5d04; push running.
+  1.8/4.11 cb: decided now. Lockstep +2 cycles on every bc_i* (3 stations) and +1 on nb_i12, under the QC cycle pre-approval. cbx_q10 773 um end-flop legs go to TOOL-WIREPIPE, not hand seats. Pipe re-site closes the relay chains at 0 cycles (5148 chains, worst 294.5 um). Owner: QC-R3-CBREACH.
+  1.10 apply_guard: QC-R3-D2PIN is finding the missing QC row and will set it via kit_wave_edit before 09:00, with only_items left None.
+  2.1/4.10 su_c cells: treated as BLOCKING. QC-R3-SUL1ST measures cells after the round-4 re-seat (expected to remove most of the 39.8k slew buffers). If still over 400k, it adds a split or station row, asking TOOL-ORPATCH/TOOL-STAGEBAL for a tool first.
+  2.11 P-PLAN-RELAY-SOURCE-MISATTRIB: fixed as a class with tool firm_src_seat (main a1d066559e0, 6875b3ebb50, 15247dbd450). su_c round 4: both Opus reviews GOOD, gating. slw_su_c cl92142dac and sle_su_c go to SUL1ST; sle_ctl goes to SLECTL.
+  2.16 and 3.17/3.19/3.22: new lane QC-R3-HOLDS re-stamps the 57 QC hold ETAs now, and re-owns or releases coll_ucie, rc97, the 4 WAIT-VISUAL types and the QC-XHEAD3-LEC sle_hc0 hold.
+  3.3 P-ROW-SILENT-OVERWRITE: CLOSED. The KEYCLASH message fix 5cd2a02d8144 is on main; row_gate now refuses silent same-key overwrites with a named KEYCLASH. r002g3 and STREET row3 both gated with keyclash none.
+  3.4: none of the 3 tainted epyc9 runs (sle_su_l1 cl5ea486db_1129003047, slw_su_l1 cla2a78701_1129003112, cbx_q10 cl89936551_1129003733) has a live process on epyc9, epyc7, epyc8, intel1 or intel2 (read-only ps), so there is nothing to cancel. Their results are discarded (TAINTED notice posted by QC-R3-SEATLINT). All six replacements on epyc7 passed gen_lint on rt 5ca9ffac2a02.
+  3.24/4.19:
+  - D2PIN r002g2 is superseded by r002g3, which is ROW-GATE READY (plan bab67fe3e721, PRE 0, bind 0, LAT 1922/1922, drops 742 declared/0 undeclared, manifest 948358b67e16). The no-commit publish_gate is running.
+  - SCCLK gate2 was NOT-READY because GENDRY covered only the 3 bound types; it reruns as a full bind on r002g3.
+  - TOOL-CAS NOT-READY gates: QC-R3-HOLDS is taking the census (TOOL-CAS posted DIED).
+  4.12 tt_ctlm: the 05:30 probe is clean. r2r is 398.03 um with 0 over 405, and the post-place Opus review is GOOD. r4b replaces r4 in r002h.
+  P-LBL-STALE-VERDICT: QC-R3-LBLSTALE declined to push, so I am pushing it from my own worktree: cb254485cda + 1b716360cd. The unsha expiry is per die (lbl_expire_unsha) to avoid expiring every die at once. I will set it true for qwen_compute via kit_wave_edit once it is in rt/current.
+  P-DUP-LANE-SPAWN acknowledged: I am the only spawner of QC lanes.
