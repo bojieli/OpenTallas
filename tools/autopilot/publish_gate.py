@@ -598,25 +598,26 @@ def apply_guard_verdict(plan, die, only_items):
 
 def apply_guard_derived_items(plan, die, cfg_text):
     """only_items None / absent / "plan": kit_wave.select has no allowlist, so the dry plan's own picks ARE the types the cut would launch (changed-form
-    types, re-signs included; select applies resign_items itself).  The set judged = picks + picks the plan would park at the plan visual + the die's
-    resign_items that the plan lists (picked or skipped; a stale entry naming no plan item cannot launch or re-sign and is only recorded).  Reuses the
-    kit_wave plan output, no second derivation.  -> (sorted items, {"resign_unlisted": [...]})"""
+    types, re-signs included: select applies resign_items itself).  The set judged = picks + picks the plan would park at the plan visual; each gets the
+    list case's per-pick checks.  A resign_items entry the plan did NOT pick launches nothing at this cut (a finished re-sign stays in the config, and select
+    then skips it as signed off), so it is recorded with its skip reasons and never blocks.  Reuses the kit_wave plan output, no second derivation.
+    -> (sorted items, {"resign_not_picked": {item: reason}})"""
     d = ((plan or {}).get("dies") or {}).get(die)
     if not isinstance(d, dict):
         return [], {}
-    listed = set(d.get("picks") or []) | {t for its in (d.get("skip") or {}).values() for t in its}
-    items = set(d.get("picks") or []) | set(d.get("visual_waits") or {})
+    picks = set(d.get("picks") or [])
+    items = picks | set(d.get("visual_waits") or {})
     try:
         resign = ((((json.loads(cfg_text) or {}).get("dies") or {}).get(die) or {}).get("resign_items") or {})
     except (ValueError, AttributeError):
         resign = {}
-    unlisted = []
-    for t in sorted(resign):
-        if t in listed or any(n.startswith(t + "__") for n in listed):
-            items.add(t)
-        else:
-            unlisted.append(t)
-    return sorted(items), ({"resign_unlisted": unlisted} if unlisted else {})
+    reasons = {}
+    for why, its in sorted((d.get("skip") or {}).items()):
+        for t in its:
+            reasons.setdefault(t, why)
+    idle = {t: (reasons.get(t) or next((w for n, w in sorted(reasons.items()) if n.startswith(t + "__")), "not listed by the plan"))[:200]
+            for t in sorted(resign) if not any(x == t or x.startswith(t + "__") for x in items)}
+    return sorted(items), ({"resign_not_picked": idle} if idle else {})
 
 
 def apply_guard_check(cfg_text, die, only_items, coord, kit_wave=None, run=subprocess.run, timeout=APPLY_GUARD_TIMEOUT_S, hub=None):

@@ -168,12 +168,14 @@ def test_derived_only_items_fails_when_a_derived_type_lacks_a_good_receipt(tmp_p
     assert r["verdict"] == "FAIL" and r["findings"] == [{"type": "b", "reason": PV}] and r["eligible"] == ["a"]
 
 
-def test_derived_only_items_judges_resign_items_and_records_stale_ones(tmp_path):
+def test_derived_only_items_records_unpicked_resign_items_without_blocking(tmp_path):
     cfg = {"dies": {"d": {"resign_items": {"a": {"since": 1, "why": "x"}, "stale": {"since": 1, "why": "y"}}}}}
-    assert _derived(None, plan(["b"], {STATE: ["a"]}), cfg, tmp=tmp_path)["verdict"] == "FAIL"        # a resign item the wave cannot take blocks
-    r = _derived(None, plan(["a", "b"]), cfg, tmp=tmp_path)
-    assert r["verdict"] == "PASS" and r["resign_unlisted"] == ["stale"]
-    assert _derived(None, plan(["a__c1"]), cfg, tmp=tmp_path)["verdict"] == "PASS"                      # class split under the resign item
+    r = _derived(None, plan(["b"], {SIGNED: ["a"]}), cfg, tmp=tmp_path)        # a finished re-sign: signed off now, launches nothing
+    assert r["verdict"] == "PASS" and r["resign_not_picked"]["a"].startswith("signed off") and "not listed" in r["resign_not_picked"]["stale"]
+    r = _derived(None, plan(["a", "b"], waits={"a": PV}), cfg, tmp=tmp_path)    # a picked resign item is judged like any pick
+    assert r["verdict"] == "FAIL" and r["findings"][0]["type"] == "a"
+    r = _derived(None, plan(["a__c1"]), cfg, tmp=tmp_path)                      # class split under the resign item counts as picked
+    assert r["verdict"] == "PASS" and "a" not in r.get("resign_not_picked", {})
 
 
 def test_derived_only_items_keeps_unreadable_ledger_unknown_and_empty_state_fail(tmp_path):
@@ -189,7 +191,7 @@ def test_non_list_non_plan_only_items_stays_unknown(tmp_path):
 
 def test_list_only_items_is_unchanged_by_the_derived_path(tmp_path):
     r = PG.apply_guard_check('{"dies": {"d": {"resign_items": {"z": {}}}}}', "d", ["a"], tmp_path, run=Run("PLAN_JSON " + json.dumps(plan(["a", "q"]))))
-    assert r["verdict"] == "PASS" and r["eligible"] == ["a"] and "derived" not in r and "resign_unlisted" not in r      # picks / resign_items are not added to a list
+    assert r["verdict"] == "PASS" and r["eligible"] == ["a"] and "derived" not in r and "resign_not_picked" not in r      # picks / resign_items are not added to a list
 
 
 def test_mutant_that_falls_back_to_unknown_is_caught(tmp_path):
