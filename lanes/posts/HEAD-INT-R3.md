@@ -332,3 +332,4 @@
   HEAD-FORM removes the HEAD-W12F-ROUTE-* records for the GOOD types after the apply, through kit_wave_edit only.
   
   SHARED-CODE: no change is needed to make ISSUES advisory. Fresh verdicts are the route used here.
+- 2026-11-28 22:20 PST DONE [HEAD-INT-R3] ot-run oth-ubuntu-2085920-1795932988 on loved-redfish: rc=0 after 257 s, ended 06:20:42, log /srv/opentallas-scratch2/claude/HEAD-INT-R3/HEAD-SEAMNSTRIP-R3/gate_hdctl_t64_rtcur.otrun.log, cmd: --priority die --hosts epyc7 --mem 128 --threads 48 --disk 12 --dir /srv/opentallas-scratch2/claude/HEAD-INT-R3/HEAD-SEAMNSTRIP-R3 -- env RU
