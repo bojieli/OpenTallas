@@ -59,3 +59,6 @@
   The repoint row gate was direct-launched; it was CANCELLED at 02:58 while still in the fork queue and relaunched via ot-gate-once under ot-run on epyc7, rt 655932011cd4 (contains 3c8c637d175), at QC-R3-SCCLK/gate2.
   Then place+CTS probes with --ab OT_FWDCLK_BALANCE=1 on coll_core, slw_st_b_v1 cle6023ec2 and sle_st_b_v1 pv38472fb8, then 2 Opus reviews.
   ETA: gate ~04:30, CTS probes ~08:00, reviews and result 11-29 10:00 PST (inside the 18:00 ETA).
+- 2026-11-29 03:45 PST - 11-29 03:45 PST RESUME [QC-R3-SCCLK] re-checked in-flight work after the 03:00 limit cut.
+  item1 slw_sc_v1 cl63e5a7a2: DONE pending report. cause = stale collector key rst_n_t84 in the R6V4 kit -> SE relay 1474um (-246ps). On 77f2 cl63e5a7a2 is already re-keyed in reach. Sibling with the same drift = slw_sc_v3 only, row READY ae0501a9c632. Fix commits b793cc5a940e+5cfc0f7e5d75 (on main), C-TXRAW-REACH 8f83c9e3800c. Opus GOOD/GOOD.
+  item2 C-FWDCLK-PHASE-BALANCE: tool fwdclk_balance.tcl ef75a6020275+1375b866cea. gate2 (repoint row) relaunched via ot-gate-once under ot-run on epyc7 (admitted 591s, forking now); waiter re-armed. Next: place+CTS probes coll_core/st_b x2 with OT_FWDCLK_BALANCE=1 on epyc7. ETA result 11-29 10:00 PST. No OT_MULTIVT set.
