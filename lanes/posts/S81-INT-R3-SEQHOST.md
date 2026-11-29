@@ -1,0 +1,1 @@
+- 2026-11-29 00:50 PST START 11-29 00:50 PST: seqhost__t1 cw_d/cw_a seat-near-u_l2 plan row (one row; stations left to TOOL-WIREPIPE/STAGEBAL). cc S81-INT-R3
