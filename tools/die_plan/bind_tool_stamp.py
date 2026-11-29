@@ -66,9 +66,59 @@ def generator_hashes(root):
     return out
 
 
+COLLKEY_CLASS = "C-GENDRY-SIDECAR-EVENT"
+
+
+def features(root):
+    """C-GENDRY-SIDECAR-EVENT 11-29: behaviour markers of this tools tree that change what a bind emits and what gen compares it with.
+    collector_plankey = the collector source nodes are plan-keyed (landing_collector.plan_keyed_collector, applied in
+    clock_landings.Landings, b793cc5a94): a bind without it holds sidecar-keyed collector nodes, gen on a tree with it expects
+    plan-keyed ones (GENDRY 'sidecar collector event differs from the bound collector RTL')."""
+    d = Path(root) / "tools" / "die_plan"
+    try:
+        on = ("def plan_keyed_collector" in (d / "landing_collector.py").read_text()
+              and "plan_keyed_collector" in (d / "clock_landings.py").read_text())
+    except OSError:
+        on = False
+    return {"collector_plankey": bool(on)}
+
+
+def collkey_changes(plan_raw, sidecar_raw, types=None):
+    """{type: n sources} that landing_collector.plan_keyed_collector re-keys on this plan + sidecar (the sources whose bound RTL node
+    differs between a pre- and a post-plan-keying bind); only the given types when types is not None"""
+    import contextlib
+    import io
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import landing_collector as LCK
+    with contextlib.redirect_stderr(io.StringIO()):
+        _, rep = LCK.plan_keyed_collector(plan_raw, (sidecar_raw or {}).get("collector"))
+    return {tn: len(ch) for tn, ch in sorted(rep.items()) if ch and (types is None or tn in types)}
+
+
+def collkey_check(bind_out, root=None, changes=None):
+    """-> '' or the C-GENDRY-SIDECAR-EVENT refusal: the gen/gate tools plan-key collector sources and the bind's stamp does not say it
+    did (a stamp without the marker is a bind of older tools; no stamp at all = older than the stamp, not judged, as check())."""
+    root = tools_root(root)
+    if not features(root).get("collector_plankey"):
+        return ""                                   # these tools do not plan-key: nothing to disagree with
+    try:
+        rec = json.loads((Path(bind_out) / STAMP).read_text())
+    except (OSError, ValueError):
+        return ""                                   # a bind older than the stamp itself: not judged (as check())
+    if (rec.get("features") or {}).get("collector_plankey"):
+        return ""
+    if changes is not None and not changes:
+        return ""                                   # plan-keying re-keys no source of the gated types: gen agrees with the old bind
+    ch = (" Types and re-keyed source counts: " + ", ".join(f"{t} {n}" for t, n in sorted(changes.items())) + ".") if changes else ""
+    return (f"{COLLKEY_CLASS}: bind tools predate collector plan-keying: bind of record {bind_out} was run with tools "
+            f"{str(rec.get('tools_sha') or 'unstamped')[:12]} and carries no features.collector_plankey marker, while this gate "
+            f"(tools {tools_sha(root)[:12] or '?'}) expects plan-keyed collector nodes (b793cc5a94); gen would stop with 'sidecar "
+            f"collector event differs from the bound collector RTL'.  Fix: rebind on rt/current" + ch)
+
+
 def stamp(bind_out, root=None):
     root = tools_root(root)
-    rec = {"tools_sha": tools_sha(root), "generators": generator_hashes(root)}
+    rec = {"tools_sha": tools_sha(root), "generators": generator_hashes(root), "features": features(root)}
     Path(bind_out).mkdir(parents=True, exist_ok=True)
     (Path(bind_out) / STAMP).write_text(json.dumps(rec, indent=1, sort_keys=True) + "\n")
     return rec
@@ -189,16 +239,24 @@ def check(bind_out, root=None, plan=None, types=(), note=None):
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=("stamp", "check"))
+    ap.add_argument("cmd", choices=("stamp", "check", "collkey"))
     ap.add_argument("--bind-out", required=True)
     ap.add_argument("--tools")
     ap.add_argument("--plan", help="SEMANTIC-TOOLSKEW-1122: the bind's plan (replay the reset solve on it)")
     ap.add_argument("--type", action="append", default=[], help="plan type(s) of the kit (repeatable)")
+    ap.add_argument("--sidecar", help="collkey: with --plan, refuse only when plan-keying re-keys a source of the --type types")
     a = ap.parse_args(argv)
     if a.cmd == "stamp":
         rec = stamp(a.bind_out, a.tools)
         print(f"bind tool stamp: {rec['tools_sha'][:12] or '?'} ({len(rec['generators'])} generators)")
         return 0
+    if a.cmd == "collkey":
+        ch = None
+        if a.plan and a.sidecar:
+            ch = collkey_changes(json.loads(Path(a.plan).read_text()), json.loads(Path(a.sidecar).read_text()), set(a.type) or None)
+        why = collkey_check(a.bind_out, a.tools, ch)
+        print(why or f"{COLLKEY_CLASS} ok")
+        return 3 if why else 0
     note = []
     why = check(a.bind_out, a.tools, a.plan, a.type, note)
     if why:

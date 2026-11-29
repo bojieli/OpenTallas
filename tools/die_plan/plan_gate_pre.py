@@ -2861,6 +2861,19 @@ def check_gendry(tree, plan, baseline=None, sidecar=None, env=None, runner=None,
         kitrtl = set()
     bind_out = gendry_bind_out(elab_dir) if kitrtl else None
     out = []
+    if bind_out:
+        # C-GENDRY-SIDECAR-EVENT 11-29: refuse at once, with the class, when the bind's tools predate collector plan-keying
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import bind_tool_stamp as _BTS
+        _chg = None
+        try:                                         # narrow: only when plan-keying re-keys a source of a type this GENDRY generates
+            if sc and Path(sc).is_file():
+                _chg = _BTS.collkey_changes(raw, json.loads(Path(sc).read_text()), set(run))
+        except (OSError, ValueError, ImportError, AttributeError):
+            _chg = None
+        _why = _BTS.collkey_check(bind_out, Path(__file__).resolve().parents[2], _chg if _chg is not None else {})
+        if _why:
+            return [f"FAIL GENDRY {_why}"]
     if kitrtl and not bind_out:
         for tn in sorted(kitrtl):
             out.append(f"WARN GENDRY-KITRTL {tn}: kit-RTL type (no bus.leaf / contents[].bind, a pad no contents[].bind names, or the landing observer is not a "
