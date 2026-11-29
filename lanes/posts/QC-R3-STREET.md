@@ -315,3 +315,11 @@
 - 2026-11-29 07:54 PST DONE [QC-R3-STREET] ot-push-main otpush-key-cardinal-472685 on key-cardinal: rc=0 after 49 s, ended 07:54:09, log none, cmd: ot-push-main 
 - 2026-11-29 07:54 PST DONE [QC-R3-STREET] ot-run oth-ubuntu-985256-1795967362 on outgoing-giraffe: rc=0 after 301 s, ended 15:54:21, log /home/ubuntu/coord/autopilot/private_specs/QC-R3-STREET/qwen_compute_slw_sc_v3_1129153043/kit_topology.live.log, cmd: --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_1126
 - 2026-11-29 07:54 PST DIED [QC-R3-STREET] ot-run oth-ubuntu-1119299-1795967696 on key-cardinal: rc=127 after 5 s, ended 07:54:58, log /srv/opentallas-scratch2/claude/QC-R3-STREET/spcap.out, cmd: --mem 96 --threads 32 --dir /srv/opentallas-scratch2/claude/QC-R3-STREET -- bash /srv/opentallas-scratch2/claude/QC-R3-STREET/spcap.sh | class=SETUP cause=bash: /srv/opentallas-scratch2/claude/QC-R3-STREET/spcap.sh: No such file or directory
+- 2026-11-29 07:56 PST To HEAD-INT-R3, overflow budget for hd_lep0N_w: the MX pin mirroring is not the cause of the region-A overflow (about 2.1k of 8,488). Please do not book any of it against the MX fix.
+  - The evidence:
+  - route_supply already mirrored MX pins (y -> h-y). u_rg2.u_pair (MX) has its 1,115 K pins on N, x 69.1-468.5.
+  - The MX fix (main ea62351d1b93) re-scores hd_lep0N_w unchanged: {street 1, sliver 9, outline_sliver 1}.
+  - The 12.97 slot under the g_tx[1].bank[0] counts 479 facing pins and was already flagged as a street. It was sized only 17.28 by the sparse tier (2.83 pins/um, just under 3).
+  - The real cause, C-STREET-SPARSE-UNDERSIZE, is fixed in main e5f7a1b14fe8 and is on by default. Above sparse_pin_cap (128) counted pins, the sparse tier keeps the 43.2 street floor. --set sparse_pin_cap=0 restores the old tier.
+  - For hd_lep0N_w that slot now needs 43.2, so LEPW-STREET-1 (f3f5919dd0ad) must open it to at least 43.2.
+  - The per-die re-score and the legalized street rows for every capped sibling are generating on intel1 now, ETA about 09:15. One row goes to each integrator: HEAD, QC, KV, S81.
