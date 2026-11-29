@@ -294,3 +294,18 @@ def test_bind_takes_in_reach_plan_node():
     assert LCO.plan_keyed_collector({"partition_types": {"ctl": ptype}}, col) == (col, {})
     got, rep = LCO.plan_keyed_collector({"partition_types": {"ctl": ptype}}, {"types": {"ctl": row}})
     assert got["types"]["ctl"]["local_sources"][0]["node"] == "rst_n_t0" and list(rep) == ["ctl"]
+
+
+def test_bind_plan_key_needs_equal_depth():
+    """reviews 11-29: the plan node replaces the sidecar node only at the same depth (no added / removed collector cycle)"""
+    import landing_collector as LCO
+    plan_tree, side_tree = _tree([0.0, 900.0]), _tree([450.0, 0.0])
+    ptype = {"clock": {"landing_contract": _lcd(plan_tree, [dict(SRC[0], node="rst_n_t0", tap=0)])}}
+    row = {"tree": side_tree, "local_sources": [dict(SRC[0], node="rst_n_t1")], "children": []}
+    assert LCO.plan_keyed_sources(ptype, row)[1]                                   # same depth: taken
+    deeper = copy.deepcopy(side_tree)
+    for r in deeper["relays"]:
+        if r["q"] == "rst_n_t1":
+            r["depth"] = r["depth"] + 1
+    row2 = dict(row, tree=deeper)
+    assert LCO.plan_keyed_sources(ptype, row2) == (row2, [])                       # depth differs: sidecar key stands

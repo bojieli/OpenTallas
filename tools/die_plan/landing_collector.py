@@ -59,8 +59,10 @@ def plan_keyed_sources(ptype, row, reach_um=405):
 
     For a row of the sidecar collector.types whose effective tree IS the plan tree and whose sources / children match the
     plan's by name / index, a source takes the PLAN node (and tap) only when that node is within reach_um of its status
-    points on the effective tree and the sidecar node is not (absent or over reach).  Every other source keeps the
-    sidecar node, so a plan and sidecar that agree, or a sidecar node already in reach, are byte-identical.
+    points on the effective tree and the sidecar node is not (absent or over reach), and the plan node sits at the SAME
+    depth on the plan tree as the sidecar node on the sidecar tree (no collector cycle is added or removed; reviews 11-29).
+    Every other source keeps the sidecar node, so a plan and sidecar that agree, or a sidecar node already in reach, are
+    byte-identical.
     -> (row or a patched deep copy, [[group, name, sidecar node, plan node, plan hop um]])"""
     import copy
     lc = (((ptype or {}).get("clock") or {}).get("landing_contract")) or {}
@@ -75,6 +77,9 @@ def plan_keyed_sources(ptype, row, reach_um=405):
     if sorted(psrc) != sorted(s.get("name") for s in srcs) or len(pkids) != len(kids):
         return row, []                      # a stale sidecar by name is SIDECAR_STALE / stage_sidecar_collector_sync's
     xy = {"rst_root_n": tree["root"], **{r["q"]: r["xy"] for r in tree.get("relays") or []}}
+    dep = {"rst_root_n": 0, **{r["q"]: r.get("depth") for r in tree.get("relays") or []}}
+    sdep = {"rst_root_n": 0, **{r["q"]: r.get("depth") for r in ((row.get("tree") or {}).get("relays") or [])
+                                 if isinstance(r, dict) and "q" in r}}
     lim = reach_um + 1e-6
     picks = []
     for grp, pairs in (("local_sources", [(i, s, psrc[s.get("name")]) for i, s in enumerate(srcs)]),
@@ -84,6 +89,8 @@ def plan_keyed_sources(ptype, row, reach_um=405):
             if sn == qn:
                 continue
             hs, hq = _source_hop(xy, s, sn), _source_hop(xy, s, qn)
+            if dep.get(qn) is None or (sn in sdep and sdep[sn] != dep.get(qn)):
+                continue                    # unknown or different depth: the sidecar key stands (reach is reported as before)
             if hq is not None and hq <= lim and (hs is None or hs > lim):
                 picks.append((grp, i, q, [grp, s.get("name", f"child{i}"), sn, qn, round(hq, 3)]))
     if not picks:
