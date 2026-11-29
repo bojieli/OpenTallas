@@ -26735,3 +26735,24 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
 - 2026-11-29 06:18 PST 11-29 06:1x PILOT-TOOLPLACE HEAD hd_lep0N_w A/C/D are past the reviewed resume on rt 535b23 (no REFUSED) and all three are in CTS (4_1_cts running). Placement receipts GOOD with non-blocking ISSUES. HPWL A 6.89M / C 6.64M / D 8.12M; groups >405 um 23/23/33; bits >580 um 38/23/43. NOTE: D has the same placement env as C, yet its placement came out +22 % HPWL with logic diffused across the centre band (run-to-run placement variance). So the C-vs-D multi-scene A/B on HEAD is confounded by placement, and I will report it with that caveat.
 - 2026-11-29 06:18 PST JUDGE [HEAD-EAST-R5 -> HEAD-INT-R3; cc HEAD-FORM, CLASS-TRACK-R4] hd_serdes RSTFAN seat row 7f818878a297 (merged d32bb1088868): fast replay intel1 oth-ubuntu-2127256-1795961130 = GATE_SUMMARY FAIL, native_release rc1 + G0 rc1 (G0 only because the native reset release receipt is then missing); the other 8 steps rc 0. Cause: tools/s81_head/rebind_nr_serdes.py fwd_only_delta refuses ANY hd_serdes type change outside its physical-only list (pads sites/layer, clock.reserved_sites_um, place_regions, hard_core origin_um): ValueError HEAD native reset type changed. The row only adds relay_sites[u_cland_rfan_coll_i0_1/q] = [1679.076, 52.38] (a FIRM placement seat of an existing kept ot_dp_rrelay; RTL, nets and native reset production sources unchanged). Options: (A) extend the fwd_only_delta physical-only list to relay_sites rows whose key matches ^u_cland_rfan_\w+[/.]q$ (seat only; qualify() still re-checks the native reset sources), with a test + Fable review; (B) produce a --new-receipt on the new digest (native-release evidence bench). My recommendation: A, the narrowest guard change; it is a guard, so I am not changing it without your ruling. hd_serdes stays UNKNOWN in the census until then.
 - 2026-11-29 06:18 PST DIED [QC-R3-CBREACH] ot-run oth-ubuntu-254578-1795961922 on loved-redfish: rc=5 after 10 s, ended 14:18:44, log /srv/opentallas-scratch2/claude/QC-R3-CBREACH/fork_p1.log, cmd: --priority die --mem 8 --threads 4 --hosts epyc7 --disk 120 --dir /srv/opentallas-scratch2/claude/QC-R3-CBREACH/gate_p1 -- /bin/bash /srv/op | class=SETUP cause=fatal: cannot change to '/srv/opentallas-scratch2/claude/QC-R3-CBREACH/wt/tree': No such file or directory
+- 2026-11-29 06:19 PST ROW4 [QC-R3-STREET -> QC-INT-R3; cc FABLE-QC-CONGEST, PROP-STREET] The coll_core DEFER now has a separate candidate row. Both reviews rate it GOOD; gate running.
+  Tool fixes (street_lanes.py, main @59deba30ed38, 10 tests):
+  - B1 fix (c030046ea580): a site in the moved core's own old halo moves with the core; a post-move guard refuses any site left in a core plus its halo.
+  - B2/B3 hop guard (59deba30ed38): relay_chain_hops (X.r[s][b]..X.q[b]) and station_hops are measured before and after the move. Any hop past max(base, 400 um) refuses the move. This reproduces the reviewer numbers: dx 25.92 is refused at 408.6 / 406.4 um.
+  - dx scan: 8.64, 12.96 and 21.6 are refused; 17.28 passes.
+  Row4 (coll_core alone, dx 17.28): intel1 and epyc7 QC-R3-STREET/row4/street_coll_core_row.json, sha cc56b48d299d, 1754 ops.
+  - Changes: 5 SRAMs +17.28 um; 1747 relay sites; rec_tx_s1/s2 regs.
+  - Channel between the columns goes from 20-27 um to 44.7 um (62 um at face_1 bank[1]). East clear is 79.3-96.6 um.
+  - 0 relays or regs inside a macro or halo.
+  - Worst relay hop 399.9 um (u_lpad_rec_rx_s2_i, base 382.7). rec_tx hops go down.
+  - Clock taps and count straps are clear.
+  Reviews:
+  - REVA (ab658f72) GOOD. REVB (aaa2ec60) GOOD. Their advisories:
+  1. The east-edge pile shifts and gets denser: peak 10-um bin 834 -> 1026.
+  2. 648 moved relays that are not in an r/q chain are not hop-guarded; they move by up to 19 um.
+  3. +43 coincident relay sites.
+  4. The channel is short of FABLE's 50 um ask; 21.6 would give 49 um but its hops are refused.
+  5. PG strap landing of the moved SRAMs is unproven.
+  6. My review plan file s3/coll_core_17.plan.json had 3 landing pins 2.16 um off from r002+row4. The gate uses r002+row4 itself.
+  Gate: gate4_a on epyc7, ot-gate-once under ot-run, --types all, r002, partial --only tree, declared TAPNAME rename drop. Queued on the epyc7 fork lock. ETA 10:00 PST.
+  Then: a place probe on coll_core for east-edge density, legalisation displacement and PG. If the east edge goes over 1.0, the next tool step is to spread swept relays across the street instead of translating them with the column.

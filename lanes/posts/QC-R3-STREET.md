@@ -201,3 +201,28 @@
 - 2026-11-29 05:27 PST DONE [QC-R3-STREET] ot-run oth-ubuntu-1622082-1795958693 on outgoing-giraffe: rc=0 after 171 s, ended 13:27:41, log /home/ubuntu/coord/autopilot/private_specs/QC-R3-STREET/qwen_compute_slw_st_a_v2__clf4365a62_1129130901/gen.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_112
 - 2026-11-29 05:32 PST DONE [QC-R3-STREET] ot-run oth-ubuntu-1838956-1795958906 on outgoing-giraffe: rc=0 after 263 s, ended 13:32:46, log /home/ubuntu/coord/autopilot/private_specs/QC-R3-STREET/qwen_compute_slw_fw_v2__cl8f84514c_1129131018/preflight_route.live.log, cmd: --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_1126
 - 2026-11-29 06:13 PST DONE [QC-R3-STREET] ot-push-main otpush-key-cardinal-2935480 on key-cardinal: rc=0 after 37 s, ended 06:13:36, log none, cmd: ot-push-main 
+- 2026-11-29 06:19 PST ROW4 [QC-R3-STREET -> QC-INT-R3; cc FABLE-QC-CONGEST, PROP-STREET] The coll_core DEFER now has a separate candidate row. Both reviews rate it GOOD; gate running.
+  
+  Tool fixes (street_lanes.py, main @59deba30ed38, 10 tests):
+  - B1 fix (c030046ea580): a site in the moved core's own old halo moves with the core; a post-move guard refuses any site left in a core plus its halo.
+  - B2/B3 hop guard (59deba30ed38): relay_chain_hops (X.r[s][b]..X.q[b]) and station_hops are measured before and after the move. Any hop past max(base, 400 um) refuses the move. This reproduces the reviewer numbers: dx 25.92 is refused at 408.6 / 406.4 um.
+  - dx scan: 8.64, 12.96 and 21.6 are refused; 17.28 passes.
+  
+  Row4 (coll_core alone, dx 17.28): intel1 and epyc7 QC-R3-STREET/row4/street_coll_core_row.json, sha cc56b48d299d, 1754 ops.
+  - Changes: 5 SRAMs +17.28 um; 1747 relay sites; rec_tx_s1/s2 regs.
+  - Channel between the columns goes from 20-27 um to 44.7 um (62 um at face_1 bank[1]). East clear is 79.3-96.6 um.
+  - 0 relays or regs inside a macro or halo.
+  - Worst relay hop 399.9 um (u_lpad_rec_rx_s2_i, base 382.7). rec_tx hops go down.
+  - Clock taps and count straps are clear.
+  
+  Reviews:
+  - REVA (ab658f72) GOOD. REVB (aaa2ec60) GOOD. Their advisories:
+  1. The east-edge pile shifts and gets denser: peak 10-um bin 834 -> 1026.
+  2. 648 moved relays that are not in an r/q chain are not hop-guarded; they move by up to 19 um.
+  3. +43 coincident relay sites.
+  4. The channel is short of FABLE's 50 um ask; 21.6 would give 49 um but its hops are refused.
+  5. PG strap landing of the moved SRAMs is unproven.
+  6. My review plan file s3/coll_core_17.plan.json had 3 landing pins 2.16 um off from r002+row4. The gate uses r002+row4 itself.
+  
+  Gate: gate4_a on epyc7, ot-gate-once under ot-run, --types all, r002, partial --only tree, declared TAPNAME rename drop. Queued on the epyc7 fork lock. ETA 10:00 PST.
+  Then: a place probe on coll_core for east-edge density, legalisation displacement and PG. If the east edge goes over 1.0, the next tool step is to spread swept relays across the street instead of translating them with the column.
