@@ -183,10 +183,12 @@ def ingest_kit(dbpath, kit, die=None, typ=None, host=None):
     return n
 
 
-def ingest_proto(dbpath, pj):
+def ingest_proto(dbpath, pj, die=None, typ=None):
     with open(pj) as fh:
         rec = json.load(fh)
-    m = rec.get("meta") or {}
+    m = dict(rec.get("meta") or {})
+    m["die"] = die or m.get("die")
+    m["type"] = typ or m.get("type")
     db = connect(dbpath)
     run = "proto:%s:%s" % (m.get("host"), os.path.realpath(os.path.dirname(pj)))
     put_run(db, run, "proto", m.get("kit"), m.get("die"), m.get("type"), m.get("host"), plan_of(m.get("kit") or ""), m.get("src_odb_mtime"))
@@ -339,6 +341,7 @@ def main(argv=None):
     k = sp.add_parser("ingest-kit"); k.add_argument("--db", required=True); k.add_argument("kits", nargs="+")
     k.add_argument("--die"); k.add_argument("--type"); k.add_argument("--host")
     p = sp.add_parser("ingest-proto"); p.add_argument("--db", required=True); p.add_argument("protos", nargs="+")
+    p.add_argument("--die"); p.add_argument("--type")
     c = sp.add_parser("corr"); c.add_argument("--db", required=True); c.add_argument("--die"); c.add_argument("--tsv"); c.add_argument("--json")
     cb = sp.add_parser("calibrate"); cb.add_argument("--db", required=True); cb.add_argument("--base", required=True); cb.add_argument("--out", required=True)
     s = sp.add_parser("stages"); s.add_argument("--db", required=True); s.add_argument("--die"); s.add_argument("--stage"); s.add_argument("--tsv")
@@ -350,7 +353,7 @@ def main(argv=None):
             print("INGEST", kit, ingest_kit(a.db, kit, a.die, a.type, a.host))
     elif a.cmd == "ingest-proto":
         for pj in a.protos:
-            print("INGEST", ingest_proto(a.db, pj))
+            print("INGEST", ingest_proto(a.db, pj, a.die, a.type))
     elif a.cmd in ("corr", "calibrate"):
         db = connect(a.db)
         rows = corr_rows(pairs(db, getattr(a, "die", None)))

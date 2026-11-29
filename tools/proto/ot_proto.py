@@ -148,6 +148,8 @@ def container_script(nick, start, cpus, repair_s, rc, grt_iter, tapbal):
     s.append("step() { local n=$1; shift; local t=$(date +%s); \"$@\"; local r=$?; echo \"OT_PROTO_STEP $n rc=$r s=$(( $(date +%s) - t ))\" | tee -a /out/steps.log; return $r; }")
     s.append("[ ! -f /work/kwrs_busfit.py ] || python3 -I /work/kwrs_busfit.py patch /OpenROAD-flow-scripts/flow/scripts/util.tcl >/out/busfit.log 2>&1")
     s.append("TSR=/work/tt_setup_repair.tcl; [ -f $TSR ] || TSR=/otdp/tt_setup_repair.tcl")
+    # tt_setup_repair sources its helpers from /work (kit copies); an older kit lacks them: the view (overlay upper) gets the tool copy
+    s.append("for h in grt_pg_replay.tcl rc_signal_adjust.tcl; do [ -f /work/$h ] || [ ! -f /otdp/$h ] || cp /otdp/$h /work/$h; done")
     if start == "place":
         s.append("rm -f %s/4_cts.odb %s/4_cts.sdc %s/4_1_cts.odb %s/5_1_grt.odb" % (B, B, B, B))
         s.append("step cts $M do-cts SKIP_CTS_REPAIR_TIMING=1 > /out/cts.log 2>&1 || exit 21")
