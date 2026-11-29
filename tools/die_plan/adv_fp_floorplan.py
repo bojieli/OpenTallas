@@ -191,7 +191,7 @@ def bus_lanes(t):
 
 
 def pg_enabled(raw, name=None):
-    """C-STREET-R2 opt-in: plan top-level street_sizing.pg (or OT_STREET_PG=1) derates street capacity by the PG stripe bands.
+    """C-STREET-R2: PG-adjusted street capacity, DEFAULT ON since PROP-STREET 11-28 (street_sizing.pg 0 or OT_STREET_PG=0 opts out; OT_STREET_PG=1 forces on); derates street capacity by the PG stripe bands.
     FLAG-SCOPE 11-27: with street_sizing.types and a type name, only a matching type (re.search) is derated by the plan flag."""
     import re
     f = (raw or {}).get("street_sizing") if isinstance(raw, dict) else None
@@ -203,9 +203,13 @@ def pg_enabled(raw, name=None):
             re.compile(rx)
         except re.error as e:
             raise ValueError(f"street_sizing.types is not a valid regex {rx!r}: {e}") from None
-    if os.environ.get("OT_STREET_PG") == "1":
+    ev = os.environ.get("OT_STREET_PG")
+    if ev == "1":
         return True
-    if not (isinstance(f, dict) and f.get("pg")):
+    if ev == "0":
+        return False
+    # PROP-STREET 11-28: default ON.  An absent street_sizing key (or one without "pg") reads as pg 1; only an explicit falsy pg opts out.
+    if isinstance(f, dict) and not f.get("pg", 1):
         return False
     if rx is None or name is None:
         return True

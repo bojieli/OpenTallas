@@ -95,6 +95,7 @@ import gzip
 import hashlib
 import json
 import math
+import os
 import re
 import sys
 from pathlib import Path
@@ -149,13 +150,16 @@ def need_um(pins, cfg):
 
 
 def plan_street_cfg(raw):
-    """opt-in plan flag: top-level `street_sizing` {pg: 1, pg_track_loss: x, types: REGEX} (C-STREET-R2).  Absent / falsy pg -> {}
-    (default off).  FLAG-SCOPE 11-27: optional types (re.search on the type name) -> _pg_types; type_cfg / content_only then size the
+    """plan flag, DEFAULT ON since PROP-STREET 11-28: top-level `street_sizing` {pg: 1, pg_track_loss: x, types: REGEX} (C-STREET-R2).  Explicit falsy pg -> {}
+    (opt-out; OT_STREET_PG=0 also).  FLAG-SCOPE 11-27: optional types (re.search on the type name) -> _pg_types; type_cfg / content_only then size the
     streets of a non-matching type without PG (street_pg 0).  Absent types = every type (unchanged)."""
     f = (raw or {}).get("street_sizing") if isinstance(raw, dict) else None
     rx = street_types(f)
-    if not isinstance(f, dict) or not f.get("pg"):
+    ev = os.environ.get("OT_STREET_PG")
+    # PROP-STREET 11-28: default ON (absent key or no "pg" reads as pg 1); street_sizing.pg 0 or OT_STREET_PG=0 opts out, OT_STREET_PG=1 forces on.
+    if ev == "0" or (ev != "1" and isinstance(f, dict) and not f.get("pg", 1)):
         return {}
+    f = f if isinstance(f, dict) else {}
     out = dict(street_pg=1)
     if isinstance(f.get("pg_track_loss"), (int, float)):
         out["pg_track_loss"] = float(f["pg_track_loss"])

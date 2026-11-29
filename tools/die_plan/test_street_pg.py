@@ -1,4 +1,4 @@
-"""pytest: C-STREET-R2 opt-in PG-adjusted street sizing (street_pg, street_rule pg_loss, adv_fp_floorplan pg flag)."""
+"""pytest: C-STREET-R2 PG-adjusted street sizing (street_pg, street_rule pg_loss, adv_fp_floorplan pg flag); DEFAULT ON since PROP-STREET 11-28."""
 import math
 import os
 import sys
@@ -34,9 +34,18 @@ def test_street_rule_pg_widens_need():
     assert SR.need_um(3349, dict(on, pg_track_loss=0.0)) == SR.need_um(3349, off)
 
 
-def test_plan_flag_parse():
+def test_plan_flag_parse(monkeypatch):
+    monkeypatch.delenv("OT_STREET_PG", raising=False)
+    assert SR.plan_street_cfg({}) == {"street_pg": 1}                        # PROP-STREET 11-28: default ON
+    assert SR.plan_street_cfg({"street_sizing": {}}) == {"street_pg": 1}
+    assert SR.plan_street_cfg({"street_sizing": {"pg": 0}}) == {}            # explicit opt-out
+    assert SR.plan_street_cfg({"street_sizing": {"pg": False}}) == {}
+    monkeypatch.setenv("OT_STREET_PG", "0")
+    assert SR.plan_street_cfg({"street_sizing": {"pg": 1}}) == {}            # env kill switch
     assert SR.plan_street_cfg({}) == {}
-    assert SR.plan_street_cfg({"street_sizing": {"pg": 0}}) == {}
+    monkeypatch.setenv("OT_STREET_PG", "1")
+    assert SR.plan_street_cfg({"street_sizing": {"pg": 0}}) == {"street_pg": 1}
+    monkeypatch.delenv("OT_STREET_PG", raising=False)
     assert SR.plan_street_cfg({"street_sizing": {"pg": 1}}) == {"street_pg": 1}
     assert SR.plan_street_cfg({"street_sizing": {"pg": 1, "pg_track_loss": 0.2}})["pg_track_loss"] == 0.2
 
@@ -49,18 +58,25 @@ def test_adv_flag_flips_borderline_type_only_when_on(monkeypatch):
     t = _type(bits=bits, gap=100.0)
     w = F.street_worst(t)
     assert w and 0.9 < w[0] < 1.0
-    off = F.findings({"partition_types": {"T": t}})
+    off = F.findings({"partition_types": {"T": t}, "street_sizing": {"pg": 0}})
     on = F.findings({"partition_types": {"T": t}, "street_sizing": {"pg": 1}})
+    dflt = F.findings({"partition_types": {"T": t}})                          # PROP-STREET 11-28: absent key = ON
     assert not any("ADV-FP-STREET" in x for x in off)
     assert any("ADV-FP-STREET T [PG-adjusted]" in x for x in on)
+    assert any("ADV-FP-STREET T [PG-adjusted]" in x for x in dflt)
+    monkeypatch.setenv("OT_STREET_PG", "0")
+    assert not any("ADV-FP-STREET" in x for x in F.findings({"partition_types": {"T": t}}))
+    assert not any("ADV-FP-STREET" in x for x in F.findings({"partition_types": {"T": t}, "street_sizing": {"pg": 1}}))
     monkeypatch.setenv("OT_STREET_PG", "1")
-    assert any("[PG-adjusted]" in x for x in F.findings({"partition_types": {"T": t}}))
+    assert any("[PG-adjusted]" in x for x in F.findings({"partition_types": {"T": t}, "street_sizing": {"pg": 0}}))
 
 
-def test_adv_default_unchanged_when_flag_absent():
+def test_adv_stock_sizing_when_flag_opted_out(monkeypatch):
+    monkeypatch.delenv("OT_STREET_PG", raising=False)
     t = _type(bits=100000, gap=10.0)
-    a = F.findings({"partition_types": {"T": t}})
+    a = F.findings({"partition_types": {"T": t}, "street_sizing": {"pg": 0}})
     assert any(x.startswith("WARN ADV-FP-STREET T:") for x in a)
+    assert any(x.startswith("WARN ADV-FP-STREET T [PG-adjusted]:") for x in F.findings({"partition_types": {"T": t}}))
 
 
 def _coreless(bits, x=240.0):
@@ -69,10 +85,11 @@ def _coreless(bits, x=240.0):
             "internal_stations": st, "ft_slots": [], "cells": 10}
 
 
-def test_coreless_type_blind_by_default_seen_with_flag():
+def test_coreless_type_blind_when_opted_out_seen_by_default():
     t = _coreless(3000)
     assert F.street_worst(t) is None
-    assert not any("ADV-FP-STREET" in x for x in F.findings({"partition_types": {"T": t}}))
+    assert not any("ADV-FP-STREET" in x for x in F.findings({"partition_types": {"T": t}, "street_sizing": {"pg": 0}}))
+    assert any("ADV-FP-STREET T [PG-adjusted]" in x for x in F.findings({"partition_types": {"T": t}}))
     w = F.street_worst(t, True)
     assert w and w[0] > 1.0 and w[3][0] <= 240.0 < w[3][1]
     assert any("ADV-FP-STREET T [PG-adjusted]" in x for x in F.findings({"partition_types": {"T": t}, "street_sizing": {"pg": 1}}))
