@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ot-tree-fork SRC DST [--host H] [--jobs N] [--materialize] [--dry]      (FLOW-TREEFORK-R1, FABLE-FLOW-2000 A4/A5)
+"""ot-tree-fork SRC DST [--only REL[,REL...]]... [--host H] [--jobs N] [--materialize] [--dry]      (FLOW-TREEFORK-R1, FABLE-FLOW-2000 A4/A5)
 ot-tree-fork --verify DST [--src SRC]
 ot-tree-fork SRC_BIND DST_BIND --bind-tree SRC_TREE DST_TREE [--bind-refsha REF.json]
 
@@ -36,6 +36,12 @@ What a fork is:
   * BIND SIDECARS: --bind-tree takes an already-forked destination tree, checks the paths in live bind sidecars,
     and publishes the relocated bind only with a matching reset receipt for every digest-pinned RTL file. Cross-host
     use requires --bind-refsha from relocate_bind.py refsha on the source. Generated bound RTL and reset records are copied verbatim.
+  * PARTIAL FORK (--only REL[,REL...], repeatable; FLEET-OPS-R5 11-29): only the files, dirs and links at or below the named SRC-relative paths are forked, plus the
+    parent dirs they need; everything else is absent.  The copy, the disk guard and the free-space check use the PARTIAL byte count.  A REL missing from SRC, absolute,
+    or reaching outside SRC (..) or through a symlink is a usage error (exit 2).  Every other check (nlink 1, event / plan link refusal, kept external links) applies to
+    the partial tree only.  .fork.json and the forks.jsonl line carry "partial": [rels]; src_manifest_hash is EMPTY in a partial fork (the tree is not the SRC manifest;
+    the SRC hash is kept as partial_of_manifest_hash), it is never indexed as a shared base, and --verify says "PARTIAL".  Use it when a tool needs real files (e.g. a Docker
+    run, which cannot see ot-tree-cow's mount) but only a few paths of a big sealed tree.  Not supported with --host / --src-host (exit 2).
 A failed fork leaves DST.forking-<pid> (printed); delete it with ot-delete.  Exit: 0 ok, 2 usage, 3 refused (event link / bad DST),
 4 check failed, 5 no room.  Stdlib only.
   * DEST-HOST SERIAL + DISK GUARD (P-FORK-SERIAL 11-28, epyc8: 6 concurrent forks from 5 rt shas at 95 % disk): on top of the copy slots, ONE
@@ -189,6 +195,52 @@ def src_identity(src):
 
 class Busy(Exception):
     code = 6
+
+
+class Usage(Exception):
+    code = 2
+
+
+def norm_only(only, src):
+    """--only values (strings, comma separated allowed) -> sorted unique normalized relative paths; Usage on '', '.', absolute, '..'"""
+    out = set()
+    for v in only or ():
+        for r in str(v).split(","):
+            r = r.strip()
+            if not r:
+                continue
+            if os.path.isabs(r):
+                raise Usage(f"--only {r}: absolute path (must be relative to SRC {src})")
+            n = os.path.normpath(r)
+            if n == "." or n == ".." or n.startswith("../"):
+                raise Usage(f"--only {r}: {'is the whole tree, omit --only' if n == '.' else 'escapes SRC ' + str(src)}")
+            out.add(n)
+    if not out:
+        raise Usage("--only needs at least one relative path")
+    return sorted(out)
+
+
+def restrict(P, only, src):
+    """keep in plan P only the entries at or below an --only rel (and the parent dirs of them); recompute bytes.  Usage when a rel matches nothing."""
+    def hit(rel):
+        return any(rel == o or rel.startswith(o + "/") for o in only)
+    def anc(rel):
+        return any(o == rel or o.startswith(rel + "/") for o in only)
+    have = {r for r, _ in P["dirs"]} | {f[1] for f in P["files"]} | {r for r, _ in P["links"]} | set(P["specials"]) \
+        | {r.split(" -> ", 1)[0] for r in P["refused"]}
+    for o in only:
+        if o not in have:
+            raise Usage(f"--only {o}: not present in SRC {src} (missing, or behind a symlink)")
+    Q = dict(P)
+    Q["dirs"] = [(r, m) for r, m in P["dirs"] if r == "" or hit(r) or anc(r)]
+    Q["files"] = [f for f in P["files"] if hit(f[1])]
+    Q["links"] = [l for l in P["links"] if hit(l[0])]
+    Q["specials"] = [r for r in P["specials"] if hit(r)]
+    Q["refused"] = [r for r in P["refused"] if hit(r.split(" -> ", 1)[0])]
+    Q["external"] = [r for r in P["external"] if hit(r.split(" -> ", 1)[0])]
+    Q["materialized"] = [(r, t) for r, t in P["materialized"] if hit(r)]
+    Q["bytes"] = sum(f[3] for f in Q["files"])
+    return Q
 
 
 def disk_info(path):
@@ -982,7 +1034,7 @@ def relocate_bind_sidecars(tmp, src, bind_args):
         raise SystemExit(f"TREE-FORK BIND CHECK FAILED {tmp}: bind sidecar relocation refused; staged copy kept")
 
 
-def fork(src, dst, jobs=0, materialize=False, dry=False, out=print, remote_src="", reuse="", bind_args=()):
+def fork(src, dst, jobs=0, materialize=False, dry=False, out=print, remote_src="", reuse="", bind_args=(), only=()):
     t0 = time.time()
     src_given = src
     if not os.path.isdir(src):
@@ -995,6 +1047,9 @@ def fork(src, dst, jobs=0, materialize=False, dry=False, out=print, remote_src="
     if not dry:
         os.makedirs(os.path.dirname(dst), exist_ok=True)      # e.g. <lane>/trees/ on first use
     P = plan(src, dst, materialize)
+    if only:
+        only = norm_only(only, src)
+        P = restrict(P, only, src)
     if P["refused"]:
         raise Refused(f"{len(P['refused'])} symlink(s) in SRC resolve into guarded trees outside SRC (a write through them lands there): "
                       + "; ".join(P["refused"][:5]) + ("; ..." if len(P["refused"]) > 5 else "")
@@ -1008,7 +1063,7 @@ def fork(src, dst, jobs=0, materialize=False, dry=False, out=print, remote_src="
         out(f"TREE-FORK WARN {len(P['external'])} symlink(s) in {src} point OUTSIDE it and were kept verbatim: "
             + ", ".join(f"{k} x{v}" for k, v in by.most_common(5)) + "; first: " + "; ".join(P["external"][:5]))
     if dry:
-        out(f"TREE-FORK DRY {src} -> {dst}: {n} files {gb:.2f} GB, {len(P['dirs'])} dirs, {len(P['links'])} links "
+        out(f"TREE-FORK DRY {src} -> {dst}{' PARTIAL ' + ','.join(only) if only else ''}: {n} files {gb:.2f} GB, {len(P['dirs'])} dirs, {len(P['links'])} links "
             f"({len(P['external'])} external kept), {len(P['materialized'])} materialized, {len(P['specials'])} specials skipped")
         return None
     tmp = f"{dst}.forking-{os.getpid()}"
@@ -1017,7 +1072,7 @@ def fork(src, dst, jobs=0, materialize=False, dry=False, out=print, remote_src="
     if P["files"] and not use_reflink:                              # P-FORK-SERIAL (c): a same-manifest tree on DST's disk is a free reflink base
         base = shared_base(src, tmp)
         if base:
-            P2 = plan(base, dst, materialize)
+            P2 = restrict(plan(base, dst, materialize), only, base) if only else plan(base, dst, materialize)
             if not P2["refused"] and P2["files"] and reflink_ok(P2["files"][0][0], tmp):
                 out(f"TREE-FORK BASE {base} (same manifest as {src}) is on the destination disk: reflink fork from it, no second copy")
                 src, P, use_reflink = base, P2, True
@@ -1075,6 +1130,11 @@ def fork(src, dst, jobs=0, materialize=False, dry=False, out=print, remote_src="
     if bind_args:
         relocate_bind_sidecars(tmp, src_given, bind_args)
     rec.update(src_identity(src))
+    if only:
+        rec["partial"] = list(only)
+        rec["partial_of_manifest_hash"] = rec.get("src_manifest_hash", "")
+        rec["src_manifest_hash"] = ""            # a partial tree is not the SRC manifest: nothing may match it by hash
+        rec["src_sealed"] = False
     if remote_src:
         rec.update(src_remote=remote_src, reuse=reuse)
     write_fork_json(os.path.join(tmp, FORK_JSON), rec)
@@ -1082,11 +1142,13 @@ def fork(src, dst, jobs=0, materialize=False, dry=False, out=print, remote_src="
     try:
         os.makedirs(os.path.dirname(LOG), exist_ok=True)
         with open(LOG, "a") as f:
-            f.write(json.dumps({k: rec[k] for k in ("src_real", "dst", "lane", "time_utc", "method", "files", "src_manifest_hash")}) + "\n")
+            f.write(json.dumps({**{k: rec[k] for k in ("src_real", "dst", "lane", "time_utc", "method", "files", "src_manifest_hash")},
+                                **({"partial": rec["partial"]} if only else {})}) + "\n")
     except OSError:
         pass
     out(f"TREE-FORK OK {src} -> {dst}: {n} files {gb:.2f} GB {rec['method']} in {rec['seconds']} s, nlink-1 checked, "
-        f"{len(P['external'])} external links kept, src manifest {rec['src_manifest_hash'][:12] or '-'}")
+        f"{len(P['external'])} external links kept, src manifest {rec['src_manifest_hash'][:12] or '-'}"
+        + (f", PARTIAL {len(only)} path(s)" if only else ""))
     return rec
 
 
@@ -1123,11 +1185,17 @@ def main(argv=None):
     ap.add_argument("--bind-tree", nargs=2, metavar=("SRC_TREE", "DST_TREE"),
                     help="fork a bind directory, rebasing only its path sidecars to the existing destination tree")
     ap.add_argument("--bind-refsha", help="source path SHA receipt from relocate_bind.py refsha (required with --src-host)")
+    ap.add_argument("--only", action="append", default=[], metavar="REL[,REL...]",
+                    help="partial fork: only these SRC-relative paths (and their parent dirs); repeatable; not with --host / --src-host")
     ap.add_argument("--dry", action="store_true")
     ap.add_argument("--seal-check", metavar="TREE", help="exit 4 when a symlink under TREE resolves into another scratch tree (or .fork.json is a link); for bind and kit launch")
     ap.add_argument("--verify", metavar="DST", help="only check an existing tree: no nlink>1 file, no symlink into an event tree")
     ap.add_argument("--src-of-verify", dest="vsrc", default="", help=argparse.SUPPRESS)
     a = ap.parse_args(argv)
+    if a.only and (a.host or a.src_host or a.verify or a.seal_check or a.bind_tree):
+        print("TREE-FORK USAGE: --only (partial fork) is local only: not with --host, --src-host, --bind-tree, --verify or --seal-check; "
+              "fork the needed paths on the host that holds SRC", file=sys.stderr)
+        return 2
     if a.host:
         i = argv.index("--host")
         return remote(a.host, argv[:i] + argv[i + 2:])
@@ -1143,7 +1211,12 @@ def main(argv=None):
             print("TREE-FORK " + e)
         if len(errs) > 40:
             print(f"TREE-FORK ... and {len(errs) - 40} more")
-        print(f"TREE-FORK VERIFY {'OK' if not errs else 'FAIL'} {a.verify}: {len(errs)} problem(s)")
+        try:
+            part = json.load(open(os.path.join(a.verify, FORK_JSON))).get("partial")
+        except (OSError, ValueError):
+            part = None
+        print(f"TREE-FORK VERIFY {'OK' if not errs else 'FAIL'} {a.verify}: {len(errs)} problem(s)"
+              + (f"; PARTIAL fork of {len(part)} path(s), NOT equal to the SRC manifest" if part else ""))
         return 0 if not errs else 4
     if not (a.src and a.dst):
         ap.print_usage(sys.stderr)
@@ -1167,10 +1240,13 @@ def main(argv=None):
             if fetch_remote:
                 fork_remote(a.src_host, a.src, a.dst, a.jobs, a.materialize, a.dry, no_manifest=a.no_manifest or bool(bind), **bind)
             else:
-                fork(a.src, a.dst, a.jobs, a.materialize, a.dry, **bind)
+                fork(a.src, a.dst, a.jobs, a.materialize, a.dry, only=norm_only(a.only, a.src) if a.only else (), **bind)
         finally:
             if dl:
                 dl.__exit__()
+    except Usage as e:
+        print(f"TREE-FORK USAGE: {e}", file=sys.stderr)
+        return 2
     except (Refused, NoRoom, Busy) as e:
         print(str(e) if str(e).startswith("TREE-FORK NOT-RUN") else f"TREE-FORK REFUSED: {e}", file=sys.stderr)
         return e.code
