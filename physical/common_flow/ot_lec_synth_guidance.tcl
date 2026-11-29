@@ -18,6 +18,11 @@
 # the induction like any other guidance.
 # Never fails synthesis: any error leaves no record file (logged).  OT_LEC_SYNTH_GUIDANCE=0 turns it off.
 proc ot_lsg_emit {json} {
+  # the canonicalize hook runs before synth_canonicalize.tcl drops unused modules: drop them here (in the copy), or
+  # flatten + opt would work through every module of the sources (hd_mesh: 172 s instead of 13 s)
+  if {[info exists ::env(DESIGN_NAME)] && $::env(DESIGN_NAME) ne ""} {
+    yosys hierarchy -top $::env(DESIGN_NAME)
+  }
   yosys select -set ot_lsg_ffc {*}{t:$*dff* t:$*ff*  %u}
   yosys select -set ot_lsg_q {*}{@ot_lsg_ffc %x:+[Q] w:* %i}
   yosys setattr -set ot_lsg_reg 1 {*}{@ot_lsg_q}
