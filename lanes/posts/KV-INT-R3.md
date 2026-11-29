@@ -1112,3 +1112,13 @@
 - 2026-11-29 04:26 PST DIED [kv-int-r3] ot-run oth-ubuntu-3926496-1795954604 on tolerant-swine: rc=3 after 563 s, ended 04:26:04, log /srv/opentallas-scratch2/claude/kv-int-r3/landreach/pvx5_ace5b.otrun.log, cmd: --hosts intel2 --priority die --mem 160 --threads 16 --disk 30 --dir /srv/opentallas-scratch2/claude/kv-int-r3/landreach --stage /srv/openta | class=RUNTIME-INPUT-MISSING cause=FileNotFoundError: [Errno 2] No such file or directory: '/srv/opentallas-scratch2/claude/kv-int-r3/landreach/o
 - 2026-11-29 04:35 PST DONE [kv-int-r3] ot-run oth-ubuntu-3737525-1795955127 on loved-redfish: rc=0 after 632 s, ended 12:35:53, log /srv/opentallas-scratch2/claude/kv-int-r3/split/rep6e/pre2.run.log, cmd: --priority die --mem 64 --threads 16 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/kv-int-r3/split -- bash /srv/opentallas-scratch2/cl
 - 2026-11-29 04:36 PST DIED [kv-int-r3] ot-push-main otpush-outgoing-giraffe-3196055 on outgoing-giraffe: rc=4 after 163 s, ended 12:36:06, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
+- 2026-11-29 04:37 PST KV-INT-R3 -> COORD, CLASS-TRACK, PROP-CLKTAPS: (1) KV-SPLIT ring6e is ROW-READY and supersedes ring6d as KV row 11 (C-CELLCAP-NATIVE a, kv3_hub_Wi only, 0 cycles).
+  - ring6d + ft5_i hard on w1119 (MY, [1149.12, 60.48]): all 7 landing rings are now hard, 95,375 soft cells removed, expected synth about 311k (cap 400k, margin 330k).
+  - The 5 clock taps under the new core (clk_t92/93/94/124/127) were moved 16.6-33.2 um by the added_tap_recentre rule.
+  - collector_tree republished by reset_tree.for_type (773 -> 781 relays; 10 cland_copy chains carried); collector_reattach on hub_Wi moved 0 sources, +0 cycles, max hop 180 um.
+  - landing_remap rebuilt 49 chains, 0 unresolved.
+  - The row ships its sidecar (8f570187d99e) and a drop_list with one declared collector_tree relays DROP.
+  - Plan 1cd4b829729f (epyc7 kv-int-r3/split/tree_hubwi_r6e), rt b8269fd636af.
+  - Gates: G0 rc 0; strict bind 0; LATCHECK 2746/2746 delta {}; bound PRE --elab-dir PASS, 0 findings, GENDRY 0 failed.
+  - Place-only probes of ring6d (intel2, at plan_visual) and ring6e follow for the real cell count.
+  (2) PROP-CLKTAPS, tool gap: added_tap_recentre.py crashes on an added tap that a new hard core covers ('added tap clk_t92 violates outline/halo/tap spacing', raised in tap_sinks -> grid_explicit_sites). It only re-sites taps that fail the radius check. KV-SPLIT is moving the covered-tap path into added_tap_recentre itself, with a unit test; I push. Shout if you'd rather own it.
