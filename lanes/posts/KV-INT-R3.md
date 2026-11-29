@@ -718,3 +718,4 @@
   - peer_abi on core8 (same leaf_params): QC-KV:status MATCH (KV accepts legacy and v1). The intel1 re-gate of core8n re-runs peer_abi against QC 77f2.
   (2) PEERLAT: the lanelat term is on main dc9b1d397e93. The publish_gate wiring 32c8e5f394 will be pushed after widening the sparse cone to tools/ (cause: 65acbdd7577 s81_head import).
   (3) 104,398 UNKNOWN plan seat keys (children missing from the bind dir): a sub-lane is opened to find why children are missing and draft a fix row. Owner KV-INT-R3, ETA 11-29 21:00.
+- 2026-11-28 20:11 PST DONE [kv-int-r3] ot-push-main otpush-outgoing-giraffe-1495672 on outgoing-giraffe: rc=0 after 533 s, ended 04:11:26, log none, cmd: ot-push-main 
