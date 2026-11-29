@@ -2231,6 +2231,11 @@ SCHEMA["properties"]["pin_track_pg"] = {"type": "object", "additionalProperties"
 # C-COMPOSE-DROP-FORM-SCHEMA (QC-R3-TT 11-29): row_gate seals the declared drops of its rows INTO the plan (P-COMPOSE-DROP-FORM,
 # compose_drop_guard.SEALED_KEY); undeclared, PRE stopped every gate whose rows drop anything with SCHEMA-UNKNOWN-KEY 'compose_drop_list'.
 SCHEMA["properties"]["compose_drop_list"] = {"type": "array", "items": {"type": "string", "pattern": "^DROP "}}
+# TOOL-REGDUP Y1 (gen_phys.keep_duplicate_modules): modules whose registers are all kept from opt_merge (replica banks).
+# gen_phys read the key at plan level and per type, but schema refused both as unknown keys, so no plan could set it (KV Row G).
+_KEEP_DUP = {"type": "array", "items": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_$]*$"}}
+SCHEMA["properties"]["keep_duplicate_modules"] = _KEEP_DUP
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["keep_duplicate_modules"] = _KEEP_DUP
 SCHEMA["properties"]["rtl_local_allow"] = {"type": ["array", "object"]}      # adv_tree_drift: deliberate private RTL edits (paths or {path: why})
 SCHEMA["properties"]["census_fork_modules"] = {"type": "string", "minLength": 1}   # census_cov: regex of broadcast fork / relaunch leaf modules
 SCHEMA["properties"]["plan_root"] = {"type": ["string", "array"], "items": {"type": "string"}}   # plan_inputs / pin_track_pg / reset_tree: extra input roots

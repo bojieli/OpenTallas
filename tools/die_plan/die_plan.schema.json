@@ -7941,6 +7941,13 @@
        }
       }
      },
+     "keep_duplicate_modules": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "pattern": "^[A-Za-z_][A-Za-z0-9_$]*$"
+      }
+     },
      "landing_base_type": {
       "type": "string"
      },
@@ -11842,6 +11849,13 @@
    "items": {
     "type": "string",
     "pattern": "^DROP "
+   }
+  },
+  "keep_duplicate_modules": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "pattern": "^[A-Za-z_][A-Za-z0-9_$]*$"
    }
   },
   "rtl_local_allow": {
