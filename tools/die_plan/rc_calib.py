@@ -15,6 +15,17 @@ Pipeline (diagnostic, docker --memory on a fleet host, run dirs mounted read-onl
       (rc_calib_probe.tcl; source latency 0, propagated clocks, same libs/SDC as the signoff session)
   rc_calib.py fit --wire <out>/wire.tsv --spef 6_final.spef [--sigtype CLOCK|SIGNAL]
   rc_calib.py cmp --ref <out>/tt_rcx_rcx.tsv --est <out>/tt_est_<rc>.tsv
+
+Per-layer calibration from signed routed DBs (TOOL-PROTO 2026-11-29, FABLE-INFRA-GAPS G6):
+  fitkit  --kit K --out DIR [--image IMG] [--mem GB]   one routed kit (6_final.odb + 6_final.spef, read-only): wire dump, per-layer
+          unit R / C fit for SIGNAL and CLOCK nets (M2..M9 as routed), and the routed layer mix per length bin -> DIR/rcfit.json.
+          Run it through ot-run on the host that has K.
+  merge   --fits F.json ... --out TABLE.json [--tcl-dir D]   per die: net-weighted per-layer signal unit R / C, the length-binned
+          layer-assignment-aware effective wire R / C (what the router actually did per length bin), and the routed-mix
+          set_wire_rc -signal; with --tcl-dir one setRC_proto_<die>.tcl per die (signal per-layer C into the GRT table, the
+          routed-mix placement value, stock vias).  TOOL-STAGEBAL and PILOT-TOOLPLACE read TABLE.json ("estimate" below).
+  estimate --table TABLE.json --die D --len UM [--rdrv OHM] [--cload FF]   layer-aware r / c and Elmore delay of an unbuffered
+          wire of that routed length (driver R and load C optional), and the ps/um the long-net bin implies.
 """
 import argparse, json, math, re, sys
 
@@ -235,6 +246,180 @@ def compare(ref, est):
     return out
 
 
+LEN_BINS = (0.0, 20.0, 50.0, 100.0, 200.0, 400.0, 800.0, 1600.0, 1e12)
+ROUTE_LAYERS = ["M2", "M3", "M4", "M5", "M6", "M7", "M8", "M9"]
+
+
+def bin_name(lo, hi):
+    return "%d-%s" % (lo, "inf" if hi > 1e11 else "%d" % hi)
+
+
+def layer_mix(wire, sigtype="SIGNAL", bins=LEN_BINS):
+    """routed layer mix per routed-length bin: {bin: {"nets", "um", "frac": {L: f}, "via_per_um"}} (M1 stubs folded into M2)"""
+    acc = {}
+    for _, (st, a) in wire.items():
+        if sigtype and st != sigtype:
+            continue
+        ln = {L: a.get(L, 0.0) for L in ROUTE_LAYERS}
+        ln["M2"] += a.get("M1", 0.0)
+        tot = sum(ln.values())
+        if tot <= 0:
+            continue
+        nv = sum(v for k, v in a.items() if k.startswith("V@"))
+        for lo, hi in zip(bins, bins[1:]):
+            if lo <= tot < hi:
+                b = acc.setdefault(bin_name(lo, hi), {"nets": 0, "um": 0.0, "layer_um": dict.fromkeys(ROUTE_LAYERS, 0.0), "vias": 0.0})
+                b["nets"] += 1
+                b["um"] += tot
+                b["vias"] += nv
+                for L in ROUTE_LAYERS:
+                    b["layer_um"][L] += ln[L]
+                break
+    out = {}
+    for k, b in acc.items():
+        out[k] = {"nets": b["nets"], "um": round(b["um"], 1),
+                  "frac": {L: round(v / b["um"], 4) for L, v in b["layer_um"].items() if v > 0},
+                  "via_per_um": round(b["vias"] / b["um"], 4)}
+    return out
+
+
+def effective_rc(mix, unit_r, unit_c, via_r=None):
+    """per bin: length-weighted r (Ohm/um, incl. via R per um when via_r given) and c (fF/um) over the routed layer mix"""
+    out = {}
+    for k, b in mix.items():
+        r = sum(f * unit_r.get(L, 0.0) for L, f in b["frac"].items())
+        c = sum(f * unit_c.get(L, 0.0) for L, f in b["frac"].items())
+        if via_r:
+            r += b.get("via_per_um", 0.0) * via_r
+        out[k] = {"r_ohm_um": round(r, 3), "c_ff_um": round(c, 5), "nets": b["nets"]}
+    return out
+
+
+def _clean_fit(f, layers):
+    """least-squares unit values -> keep physically sane per-layer numbers, else the stock value (sparse layers)"""
+    R, C = {}, {}
+    for L in layers:
+        r = (f or {}).get("R_ohm_per_um", {}).get(L)
+        c = (f or {}).get("C_fF_per_um", {}).get(L)
+        r0, c0 = STOCK_LAYER[L][0] * 1e3, STOCK_LAYER[L][1]
+        R[L] = r if (r is not None and 0.3 * r0 <= r <= 3 * r0) else r0
+        C[L] = c if (c is not None and 0.3 * c0 <= c <= 3 * c0) else c0
+    return R, C
+
+
+def fitkit(kit, out, image="openroad/orfs:asap7lock", mem=32):
+    """run in the host that has the kit: wire dump of 6_final.odb in docker (read-only mounts), then the fits, -> out/rcfit.json"""
+    import glob, os, subprocess
+    bases = glob.glob(os.path.join(kit, "run", "results", "asap7", "*", "base"))
+    if len(bases) != 1:
+        raise SystemExit("fitkit: %s: want one run/results/asap7/*/base" % kit)
+    base = bases[0]
+    odb, spef = os.path.join(base, "6_final.odb"), os.path.join(base, "6_final.spef")
+    for f in (odb, spef):
+        if not os.path.isfile(f):
+            raise SystemExit("fitkit: missing %s" % f)
+    os.makedirs(out, exist_ok=True)
+    here = os.path.dirname(os.path.abspath(__file__))
+    wtsv = os.path.join(out, "wire.tsv")
+    if not os.path.isfile(wtsv):
+        cmd = ["docker", "run", "--rm", "--memory=%dg" % mem, "-v", "%s:/base:ro" % base, "-v", "%s:/t:ro" % here, "-v", "%s:/w" % out,
+               image, "bash", "-c", "source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; openroad -python -exit /t/rc_calib_wire_dump.py /base/6_final.odb /w/wire.tsv; chown %d:%d /w/wire.tsv" % (os.getuid(), os.getgid())]
+        subprocess.run(cmd, check=True)
+    wire = parse_wire(wtsv)
+    sp = parse_spef(spef, set(wire))
+    used = [L for L in ROUTE_LAYERS if any(a.get(L, 0) > 0 for _, a in list(wire.values())[:200000])]
+    used = used or ["M2", "M3", "M4", "M5"]
+    res = {"schema": "opentallas.rcfit.v1", "kit": kit, "base": base, "layers": used, "nets_dumped": len(wire), "nets_spef": len(sp)}
+    for st in ("SIGNAL", "CLOCK"):
+        f = fit_layers(wire, sp, used, 5.0, st)
+        res["fit_" + st.lower()] = f
+        if f:
+            R, C = _clean_fit(f, used)
+            vr = f.get("via_R_ohm") or {}
+            vmean = sum(vr.values()) / len(vr) if vr else 17.2
+            mix = layer_mix(wire, st)
+            res["mix_" + st.lower()] = mix
+            res["eff_" + st.lower()] = effective_rc(mix, R, C, vmean if 0 < vmean < 200 else 17.2)
+            res["unit_" + st.lower()] = {"R_ohm_um": R, "C_ff_um": C}
+    with open(os.path.join(out, "rcfit.json"), "w") as fh:
+        json.dump(res, fh, indent=1)
+    return res
+
+
+def merge_fits(fits):
+    """[(die, rcfit dict)] -> table {die: {"unit_signal": {R,C}, "eff_signal": {bin: {r,c}}, "wire_rc_signal": (R kOhm/um, C fF/um), "n_kits"}}"""
+    by = {}
+    for die, f in fits:
+        by.setdefault(die, []).append(f)
+    out = {}
+    for die, fs in by.items():
+        wsum = {}
+        R, C = {}, {}
+        for f in fs:
+            u = f.get("unit_signal")
+            n = ((f.get("fit_signal") or {}).get("C_fit") or {}).get("n", 0)
+            if not u or not n:
+                continue
+            for L in u["R_ohm_um"]:
+                wsum[L] = wsum.get(L, 0) + n
+                R[L] = R.get(L, 0) + n * u["R_ohm_um"][L]
+                C[L] = C.get(L, 0) + n * u["C_ff_um"][L]
+        R = {L: round(R[L] / wsum[L], 3) for L in R}
+        C = {L: round(C[L] / wsum[L], 5) for L in C}
+        eff = {}
+        for f in fs:
+            for b, v in (f.get("eff_signal") or {}).items():
+                e = eff.setdefault(b, {"r": 0.0, "c": 0.0, "nets": 0})
+                e["r"] += v["r_ohm_um"] * v["nets"]; e["c"] += v["c_ff_um"] * v["nets"]; e["nets"] += v["nets"]
+        eff = {b: {"r_ohm_um": round(e["r"] / e["nets"], 3), "c_ff_um": round(e["c"] / e["nets"], 5), "nets": e["nets"]}
+               for b, e in eff.items() if e["nets"]}
+        # routed-mix placement value: length-weighted over every signal net (long nets dominate the length)
+        um = {}
+        for f in fs:
+            for b, m in (f.get("mix_signal") or {}).items():
+                for L, fr in m["frac"].items():
+                    um[L] = um.get(L, 0.0) + fr * m["um"]
+        tot = sum(um.values()) or 1.0
+        frac = {L: v / tot for L, v in um.items()}
+        wr = sum(frac[L] * R.get(L, STOCK_LAYER[L][0] * 1e3) for L in frac)
+        wc = sum(frac[L] * C.get(L, STOCK_LAYER[L][1]) for L in frac)
+        out[die] = {"n_kits": len(fs), "kits": [f.get("kit") for f in fs], "unit_signal": {"R_ohm_um": R, "C_ff_um": C},
+                    "eff_signal": dict(sorted(eff.items(), key=lambda kv: float(kv[0].split("-")[0]))),
+                    "routed_frac": {L: round(v, 4) for L, v in sorted(frac.items())},
+                    "wire_rc_signal": {"R_ohm_um": round(wr, 3), "C_ff_um": round(wc, 5)}}
+    return out
+
+
+def emit_proto_tcl(die, t, header=""):
+    """setRC_proto_<die>.tcl: signal-net per-layer unit C / R from the routed fits in the GRT table (vias stock), the routed-mix set_wire_rc -signal"""
+    lines = ["# setRC_proto_%s.tcl (rc_calib.py merge, TOOL-PROTO): per-layer signal unit R/C fitted on %d signed routed kits of %s" % (die, t["n_kits"], die)]
+    lines += ["# " + h for h in header.splitlines() if h]
+    for L in LAYERS:
+        if L in t["unit_signal"]["R_ohm_um"]:
+            lines.append("set_layer_rc -layer %s -resistance %.5E -capacitance %.5E" % (L, t["unit_signal"]["R_ohm_um"][L] / 1e3, t["unit_signal"]["C_ff_um"][L]))
+    w = t["wire_rc_signal"]
+    lines.append("set_wire_rc -signal -resistance %.5E -capacitance %.5E" % (w["R_ohm_um"] / 1e3, w["C_ff_um"]))
+    return "\n".join(lines) + "\n"
+
+
+def estimate(table, die, length, rdrv=0.0, cload=0.0):
+    t = table[die]
+    eff = t["eff_signal"]
+    pick = None
+    for b, v in eff.items():
+        lo, hi = b.split("-")
+        if float(lo) <= length < (1e12 if hi == "inf" else float(hi)):
+            pick = (b, v)
+    if pick is None:
+        pick = list(eff.items())[-1]
+    r, c = pick[1]["r_ohm_um"], pick[1]["c_ff_um"]
+    # Elmore (ohm * fF = 1e-3 ps): 0.5 r c L^2 + Rd (c L + Cl) + r L Cl
+    d = 1e-3 * (0.5 * r * c * length * length + rdrv * (c * length + cload) + r * length * cload)
+    return {"die": die, "len_um": length, "bin": pick[0], "r_ohm_um": r, "c_ff_um": c, "elmore_ps": round(d, 2),
+            "ps_per_um_unbuffered": round(d / length, 4) if length else None,
+            "wire_rc_signal": t["wire_rc_signal"], "stock_m2m5_signal_ohm_um": 28.8}
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest="cmd", required=True)
@@ -248,7 +433,41 @@ def main(argv=None):
     c = sp.add_parser("cmp"); c.add_argument("--ref", required=True); c.add_argument("--est", required=True)
     l = sp.add_parser('libs'); l.add_argument('--session', required=True); l.add_argument('--out', required=True)
     l.add_argument('--receipt', required=True)
+    fk = sp.add_parser("fitkit"); fk.add_argument("--kit", required=True); fk.add_argument("--out", required=True)
+    fk.add_argument("--image", default="openroad/orfs:asap7lock"); fk.add_argument("--mem", type=int, default=32)
+    mg = sp.add_parser("merge"); mg.add_argument("--fits", nargs="+", required=True, help="DIE=path/rcfit.json or path (die from the kit path)")
+    mg.add_argument("--out", required=True); mg.add_argument("--tcl-dir")
+    es = sp.add_parser("estimate"); es.add_argument("--table", required=True); es.add_argument("--die", required=True)
+    es.add_argument("--len", type=float, required=True); es.add_argument("--rdrv", type=float, default=0.0); es.add_argument("--cload", type=float, default=0.0)
     a = ap.parse_args(argv)
+    if a.cmd == "fitkit":
+        r = fitkit(a.kit, a.out, a.image, a.mem)
+        print(json.dumps({k: r.get(k) for k in ("kit", "layers", "nets_dumped", "nets_spef", "unit_signal", "unit_clock")}))
+        return
+    if a.cmd == "merge":
+        import re as _re
+        fits = []
+        for x in a.fits:
+            die, _, path = x.rpartition("=") if "=" in x else (None, None, x)
+            f = json.load(open(path))
+            if not die:
+                m = _re.search(r"/runs/([a-z0-9_]+)/kit-wave/", f.get("kit", "")) or _re.search(r"/closed/([a-z0-9_]+)/", f.get("kit", ""))
+                die = m.group(1) if m else "unknown"
+            fits.append((die, f))
+        t = merge_fits(fits)
+        doc = {"schema": "opentallas.rc_layer_table.v1", "dies": t,
+               "note": "per-die signal unit R/C (Ohm/um, fF/um) fitted on signed routed kits (rc_calib.py fitkit); eff_signal = routed-length-binned layer-assignment-aware wire r/c"}
+        open(a.out, "w").write(json.dumps(doc, indent=1))
+        if a.tcl_dir:
+            import os as _os
+            _os.makedirs(a.tcl_dir, exist_ok=True)
+            for die, td in t.items():
+                open(_os.path.join(a.tcl_dir, "setRC_proto_%s.tcl" % die), "w").write(emit_proto_tcl(die, td))
+        print(json.dumps({d: {"n_kits": v["n_kits"], "wire_rc_signal": v["wire_rc_signal"], "routed_frac": v["routed_frac"]} for d, v in t.items()}, indent=1))
+        return
+    if a.cmd == "estimate":
+        print(json.dumps(estimate(json.load(open(a.table))["dies"], a.die, a.len, a.rdrv, a.cload)))
+        return
     if a.cmd == 'libs':
         with open(a.session) as source, open(a.out, 'w') as dest:
             dest.write(library_prefix(source.read(), a.receipt))

@@ -1,0 +1,25 @@
+{
+ "schema": "opentallas.proto_thresholds.v1",
+ "rev": "r0-uncalibrated",
+ "note": "R-MINIMAL gates (setup TT >= -42 ps at 833 ps, internal FF hold >= 0, route DRC 0). bias = median(sign-off - proto) and band = residual spread, per die, written by qor_db.py calibrate from the proto/sign-off pairs; r0 is the starting guess before any pair exists.",
+ "setup_gate_ps": -42.0,
+ "hold_gate_ps": 0.0,
+ "tap_sinks_max": 5000,
+ "cell_cap": 400000,
+ "default": {
+  "setup_bias_ps": 0.0,
+  "setup_good_ps": 40.0,
+  "setup_bad_ps": 60.0,
+  "hold_good_above": -1000000.0,
+  "hold_bad_below": -1000000.0,
+  "overflow_good": 0,
+  "overflow_bad": 5000
+ },
+ "die": {},
+ "street": {
+  "demand_above": 0.6,
+  "pileup_overflow_above": 2.0,
+  "pileup_peak_above": 1.0,
+  "calibration": "FABLE-QC-CONGEST-1129 quick GRT (kit layers, adj 0.25, clock excluded, pre-CTS) on 3 QC 77f2 types, street_model on each probe geom.tsv at the kit MAX_ROUTING_LAYER: slw_su_l1__cla2a78701 (M8) street_v 0.32 col_v 1.49 col_h 1.32 -> overflow 0; sle_fw_v1__clf58b4dfb (M8) street_v 0.27 col_v 0.85 col_h 1.58 -> 0; sle_su_l1__cl5ea486db (M7) street_v 0.34 col_v 2.59 col_h 1.26 -> 58 (8 iterations). Every street average 0.27-0.34 < 0.6: no DEMAND type. pileup_overflow_above 2.0 sits between the largest absorbed peak 1.58 and the overflowing 2.59; 3 points only, and the 58 overflow sits at x 445-455 (lane4 east edge), not at the x 610 peak, so the peak flags risk, not the spot. Re-fit as proto pairs arrive (qor_db)."
+ }
+}

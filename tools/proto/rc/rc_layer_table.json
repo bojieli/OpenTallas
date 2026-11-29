@@ -1,0 +1,286 @@
+{
+ "schema": "opentallas.rc_layer_table.v1",
+ "dies": {
+  "qwen_compute": {
+   "n_kits": 4,
+   "kits": [
+    "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S4Q9N46R6V4/private/QC-ALLFIX/coll_n_1124051850/gen/coll_n",
+    "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S4Q9N46R6V4/private/QC-OPEN-SU/qfd_qc_su_lane_w_l4_1124051219/gen/qfd_qc_su_lane_w_l4_w285325",
+    "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S4Q9N46C/items/sle_su_l1__clc6d66f5b/gen/sle_su_l1__clc6d66f5b",
+    "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S4Q9N46R6V4/private/QC-ALLFIX/slw_hc3__cld86a7ad4__pv6c2c33ed_1124054026/gen/slw_hc3__cld86a7ad4__pv6c2c33ed"
+   ],
+   "unit_signal": {
+    "R_ohm_um": {
+     "M2": 29.698,
+     "M3": 31.279,
+     "M4": 18.026,
+     "M5": 18.983,
+     "M6": 11.871,
+     "M7": 12.504,
+     "M8": 8.44
+    },
+    "C_ff_um": {
+     "M2": 0.18261,
+     "M3": 0.15627,
+     "M4": 0.18614,
+     "M5": 0.1723,
+     "M6": 0.20019,
+     "M7": 0.16681,
+     "M8": 0.14778
+    }
+   },
+   "eff_signal": {
+    "0-20": {
+     "r_ohm_um": 67.148,
+     "c_ff_um": 0.16806,
+     "nets": 874108
+    },
+    "20-50": {
+     "r_ohm_um": 39.247,
+     "c_ff_um": 0.16954,
+     "nets": 60768
+    },
+    "50-100": {
+     "r_ohm_um": 30.377,
+     "c_ff_um": 0.17141,
+     "nets": 75720
+    },
+    "100-200": {
+     "r_ohm_um": 26.786,
+     "c_ff_um": 0.17541,
+     "nets": 17868
+    },
+    "200-400": {
+     "r_ohm_um": 13.402,
+     "c_ff_um": 0.17406,
+     "nets": 1832
+    }
+   },
+   "routed_frac": {
+    "M2": 0.2613,
+    "M3": 0.4279,
+    "M4": 0.1105,
+    "M5": 0.1067,
+    "M6": 0.0156,
+    "M7": 0.0763,
+    "M8": 0.0017
+   },
+   "wire_rc_signal": {
+    "R_ohm_um": 26.315,
+    "C_ff_um": 0.16964
+   }
+  },
+  "qwen_kvsys": {
+   "n_kits": 3,
+   "kits": [
+    "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-D27d3/private/FABLE-KV-DIE/kv3_io_cor_v1_1122075221/gen/kv3_io_cor_v1",
+    "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-r6-publish-1125/private/KV-ALLFIX/kv3_phy_1125182612/gen/kv3_phy",
+    "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-r6-publish-1125/private/KV-ALLFIX/kv3_sys_SD_v1_1125182742/gen/kv3_sys_SD_v1"
+   ],
+   "unit_signal": {
+    "R_ohm_um": {
+     "M2": 29.701,
+     "M3": 31.282,
+     "M4": 18.024,
+     "M5": 18.985,
+     "M6": 11.866,
+     "M7": 12.501,
+     "M8": 8.441
+    },
+    "C_ff_um": {
+     "M2": 0.15914,
+     "M3": 0.15023,
+     "M4": 0.16456,
+     "M5": 0.1454,
+     "M6": 0.19017,
+     "M7": 0.14144,
+     "M8": 0.14303
+    }
+   },
+   "eff_signal": {
+    "0-20": {
+     "r_ohm_um": 50.429,
+     "c_ff_um": 0.15639,
+     "nets": 177806
+    },
+    "20-50": {
+     "r_ohm_um": 32.874,
+     "c_ff_um": 0.15867,
+     "nets": 47064
+    },
+    "50-100": {
+     "r_ohm_um": 31.349,
+     "c_ff_um": 0.15728,
+     "nets": 80535
+    },
+    "100-200": {
+     "r_ohm_um": 30.512,
+     "c_ff_um": 0.15625,
+     "nets": 9591
+    },
+    "200-400": {
+     "r_ohm_um": 35.464,
+     "c_ff_um": 0.15129,
+     "nets": 17
+    }
+   },
+   "routed_frac": {
+    "M2": 0.5264,
+    "M3": 0.3573,
+    "M4": 0.0801,
+    "M5": 0.0232,
+    "M6": 0.0083,
+    "M7": 0.0035,
+    "M8": 0.0011
+   },
+   "wire_rc_signal": {
+    "R_ohm_um": 28.849,
+    "C_ff_um": 0.15625
+   }
+  },
+  "s81": {
+   "n_kits": 4,
+   "kits": [
+    "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/7073a6b4a59/items/slice_station__t26/attempt_13/gen/slice_station__t26",
+    "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/a9ed808a98d/private/FAM-S81-SLICE-R6/slice_station__t29__clc7772371_1122030026/gen/slice_station__t29__clc7772371",
+    "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/dc92652f0d5/private/FAM-S81-SLICE-R4/slice_station__t36_1121074053/gen/slice_station__t36",
+    "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/891100ef774/private/S81-ALLFIX-INT/slice_station__t38_1124154058/gen/slice_station__t38"
+   ],
+   "unit_signal": {
+    "R_ohm_um": {
+     "M2": 29.701,
+     "M3": 31.276,
+     "M4": 18.018,
+     "M5": 18.981,
+     "M6": 11.866,
+     "M7": 12.499,
+     "M8": 8.675
+    },
+    "C_ff_um": {
+     "M2": 0.15993,
+     "M3": 0.13455,
+     "M4": 0.16795,
+     "M5": 0.11946,
+     "M6": 0.16269,
+     "M7": 0.10655,
+     "M8": 0.14361
+    }
+   },
+   "eff_signal": {
+    "0-20": {
+     "r_ohm_um": 55.167,
+     "c_ff_um": 0.14613,
+     "nets": 384442
+    },
+    "20-50": {
+     "r_ohm_um": 33.23,
+     "c_ff_um": 0.1408,
+     "nets": 166466
+    },
+    "50-100": {
+     "r_ohm_um": 31.696,
+     "c_ff_um": 0.14182,
+     "nets": 311757
+    },
+    "100-200": {
+     "r_ohm_um": 32.793,
+     "c_ff_um": 0.15564,
+     "nets": 1300
+    },
+    "200-400": {
+     "r_ohm_um": 33.667,
+     "c_ff_um": 0.15278,
+     "nets": 1
+    }
+   },
+   "routed_frac": {
+    "M2": 0.346,
+    "M3": 0.6183,
+    "M4": 0.0232,
+    "M5": 0.0075,
+    "M6": 0.003,
+    "M7": 0.0019,
+    "M8": 0.0002
+   },
+   "wire_rc_signal": {
+    "R_ohm_um": 30.234,
+    "C_ff_um": 0.14403
+   }
+  },
+  "s81_head": {
+   "n_kits": 4,
+   "kits": [
+    "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r17b/private/OPUS-FIX-HEAD-LEP0N-R8/hd_ctl_1122101314/gen/hd_ctl",
+    "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f/items/hd_ctl_n/attempt_2/gen/hd_ctl_n",
+    "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r3/items/hd_spn_wshim_tx/gen/hd_spn_wshim_tx",
+    "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18g/items/hd_st_n4/gen/hd_st_n4"
+   ],
+   "unit_signal": {
+    "R_ohm_um": {
+     "M2": 29.705,
+     "M3": 31.282,
+     "M4": 18.023,
+     "M5": 18.991,
+     "M6": 11.867,
+     "M7": 12.508,
+     "M8": 8.447
+    },
+    "C_ff_um": {
+     "M2": 0.15613,
+     "M3": 0.13096,
+     "M4": 0.16253,
+     "M5": 0.14907,
+     "M6": 0.14125,
+     "M7": 0.16554,
+     "M8": 0.09633
+    }
+   },
+   "eff_signal": {
+    "0-20": {
+     "r_ohm_um": 66.218,
+     "c_ff_um": 0.15468,
+     "nets": 304966
+    },
+    "20-50": {
+     "r_ohm_um": 37.214,
+     "c_ff_um": 0.15587,
+     "nets": 24186
+    },
+    "50-100": {
+     "r_ohm_um": 31.398,
+     "c_ff_um": 0.14971,
+     "nets": 53094
+    },
+    "100-200": {
+     "r_ohm_um": 30.087,
+     "c_ff_um": 0.15365,
+     "nets": 16728
+    },
+    "200-400": {
+     "r_ohm_um": 22.848,
+     "c_ff_um": 0.17294,
+     "nets": 1399
+    },
+    "400-800": {
+     "r_ohm_um": 29.99,
+     "c_ff_um": 0.12749,
+     "nets": 2
+    }
+   },
+   "routed_frac": {
+    "M2": 0.6013,
+    "M3": 0.2374,
+    "M4": 0.0971,
+    "M5": 0.0401,
+    "M6": 0.0119,
+    "M7": 0.0117,
+    "M8": 0.0005
+   },
+   "wire_rc_signal": {
+    "R_ohm_um": 28.091,
+    "C_ff_um": 0.15039
+   }
+  }
+ },
+ "note": "per-die signal unit R/C (Ohm/um, fF/um) fitted on signed routed kits (rc_calib.py fitkit); eff_signal = routed-length-binned layer-assignment-aware wire r/c"
+}

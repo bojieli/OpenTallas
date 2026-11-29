@@ -24467,6 +24467,11 @@ def main(argv=None):
     p.add_argument("--probe", action="store_true", help="read the plan of record on gen_host (ssh) to filter items")
     p.add_argument("--json", action="store_true", help="also print one PLAN_JSON line: per die {ok, why, picks, skip, visual_waits} with every item (the text lists truncate at 12 / 40), plus visual_error (plan-visual ledger unreadable / picks unjudged) and state_items; publish_gate apply_guard reads it")
     sub.add_parser("status")
+    pq_ = sub.add_parser("proto", help="TOOL-PROTO: typed prototype verdict (tools/proto proto.json, newest complete run on this host) per item")
+    pq_.add_argument("--die", required=True)
+    pq_.add_argument("--items", default="", help="comma list; default every item with a proto run")
+    pq_.add_argument("--root", default=None)
+    pq_.add_argument("--json", action="store_true")
     un = sub.add_parser("unchanged", help="dry run of hold_unchanged: FAIL rows a relaunch would build on the same inputs")
     un.add_argument("--config")
     un.add_argument("--out", help="write the TSV here instead of only counting")
@@ -24657,6 +24662,17 @@ def main(argv=None):
         if a.out:
             cols = ["die", "item", "attempt", "cls", "stage", "released", "reason"]
             Path(a.out).write_text("\n".join(["\t".join(cols)] + ["\t".join(str(x[c]) for c in cols) for x in rows]) + "\n")
+        return 0
+    if a.cmd == "proto":
+        import kit_proto as KP
+        root = a.root or KP.PROTO_ROOT
+        items = [x for x in a.items.split(",") if x] or sorted(os.listdir(os.path.join(root, a.die))) if os.path.isdir(os.path.join(root, a.die)) or a.items else []
+        rows = {it: KP.summary(KP.latest(a.die, it, root=root)) for it in items}
+        if a.json:
+            print(json.dumps(rows, indent=1, sort_keys=True))
+        else:
+            for it, r in rows.items():
+                print("\t".join([a.die, it, r["overall"]] + ["%s=%s" % (c, r.get(c)) for c in KP.CHECKS] + [str(r.get("path"))]))
         return 0
     if a.cmd == "status":
         st = load_state()
