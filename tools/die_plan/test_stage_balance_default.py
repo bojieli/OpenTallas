@@ -1,0 +1,77 @@
+"""COORD ruling 506f8ff (11-29): the stage balancer is the default for kit-wave kits (types not signed off) on all dies, and it
+skips itself, with a log line, when the design is at the 400k OpenROAD cell cap."""
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+import gen_phys as G
+
+HERE = Path(__file__).parent
+
+
+def kit(tmp_path, where):
+    kd = tmp_path / where / "gen" / "t1"
+    kd.mkdir(parents=True)
+    (kd / "config.mk").write_text("export DESIGN_NAME = t1\n")
+    return kd
+
+
+def test_kit_wave_kit_defaults_to_move(tmp_path):
+    kd = kit(tmp_path, "runs/s81/kit-wave/s81/ev")
+    assert G.install_stage_balance(kd, {}) is True
+    mk = (kd / "config.mk").read_text()
+    assert "export OT_STAGEBAL = move" in mk and "export OT_STAGEBAL_AUTO = 1" in mk and "export OT_STAGEBAL_PS_PER_UM = 0.62" in mk
+    assert "export PRE_RESIZE_TCL = /work/stage_balance.tcl" in mk
+
+
+@pytest.mark.parametrize("off", ["0", "off"])
+def test_explicit_off_opts_out(tmp_path, off):
+    kd = kit(tmp_path, "runs/s81/kit-wave/s81/ev")
+    before = (kd / "config.mk").read_text()
+    assert G.install_stage_balance(kd, {"OT_STAGEBAL": off}) is False
+    assert (kd / "config.mk").read_text() == before
+
+
+def test_explicit_knob_wins(tmp_path):
+    kd = kit(tmp_path, "runs/qwen_kvsys/kit-wave/qwen_kvsys/ev")
+    G.install_stage_balance(kd, {"OT_STAGEBAL_PS_PER_UM": "0.5"})
+    mk = (kd / "config.mk").read_text()
+    assert "export OT_STAGEBAL_PS_PER_UM = 0.5" in mk and "0.62" not in mk
+
+
+def test_non_kit_wave_kit_unchanged(tmp_path):
+    kd = kit(tmp_path, "closure/s81")
+    before = (kd / "config.mk").read_text()
+    assert G.install_stage_balance(kd, {}) is False
+    assert (kd / "config.mk").read_text() == before
+
+
+def test_cap_knobs_copied():
+    assert {"OT_STAGEBAL_CELL_CAP", "OT_STAGEBAL_CELL_HEADROOM"} <= set(G.STAGE_BALANCE_KNOBS)
+
+
+TCL = r"""
+namespace eval ord { proc get_db_block {} { return blk }; proc get_db_tech {} { return tech } }
+proc blk {m args} { if {$m eq "getInsts"} { return [lrepeat $::n x] }; error "unexpected $m" }
+proc tech {m args} { return 1000 }
+set ::env(OT_STAGEBAL) move
+set ::env(RESULTS_DIR) /nonexistent
+set ::env(OT_STAGEBAL_CELL_CAP) 100
+{SRC}
+set ::n [lindex $argv 0]
+if {[catch {stage_balance_run} e]} { puts "RAN-PAST-GUARD" }
+"""
+
+
+@pytest.mark.skipif(not shutil.which("tclsh"), reason="tclsh")
+@pytest.mark.parametrize("n,skip", [(99, True), (98, False), (50, False)])
+def test_cell_cap_guard(tmp_path, n, skip):
+    f = tmp_path / "t.tcl"
+    src = (HERE / "stage_balance.tcl").read_text()
+    procs = src[src.index("proc sb_env "):src.index("proc sb_is_buf ")] + src[src.index("proc stage_balance_run "):src.index("if {![info exists ::sb_no_run]}")]
+    f.write_text(TCL.replace("{SRC}", procs))
+    out = subprocess.run(["tclsh", str(f), str(n)], capture_output=True, text=True, timeout=60).stdout
+    assert ("STAGEBAL SKIP cell-cap" in out) is skip
+    assert ("RAN-PAST-GUARD" in out) is (not skip)

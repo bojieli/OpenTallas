@@ -9501,7 +9501,7 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
     if t.get("reset_relay_full"):
         reset_relay_full(kd / "rtl")
     install_reset_chain_spread(kd, t)
-    install_stage_balance(kd)   # TOOL-STAGEBAL 11-28, opt-in gen env OT_STAGEBAL=report|move
+    install_stage_balance(kd)   # TOOL-STAGEBAL: default move for kit-wave kits (COORD 506f8ff); OT_STAGEBAL=0|off|report|move
     install_tap_assign(kd)      # TOOL-TAPASSIGN 11-28, opt-in gen env OT_TAP_ASSIGN=report|apply
     if "frame_data_reseat" in t:
         import frame_reseat
@@ -9970,7 +9970,21 @@ STAGE_BALANCE_HOOK = "\n# TOOL-STAGEBAL 11-28 (FABLE-TOOLING T1): stations / rel
 STAGE_BALANCE_KNOBS = ("OT_STAGEBAL_PS_PER_UM", "OT_STAGEBAL_AUTO", "OT_STAGEBAL_EXTRA_RE", "OT_STAGEBAL_TARGET_PS", "OT_STAGEBAL_MAX_MOVE_UM", "OT_STAGEBAL_KIND_RE",
                        "OT_STAGEBAL_HALO_UM", "OT_STAGEBAL_DEPTH", "OT_STAGEBAL_FANOUT_CAP",
                        "OT_STAGEBAL_AUTO_MAX_MOVE_UM", "OT_STAGEBAL_MAX_UTIL", "OT_STAGEBAL_T0_PS", "OT_STAGEBAL_FREEZE_RE",
-                       "OT_STAGEBAL_DRIVER", "OT_STAGEBAL_DRIVER_PORT_RE")   # C-PV-SOFTSEAT driver seeding (sb_drivers)
+                       "OT_STAGEBAL_DRIVER", "OT_STAGEBAL_DRIVER_PORT_RE",   # C-PV-SOFTSEAT driver seeding (sb_drivers)
+                       "OT_STAGEBAL_CELL_CAP", "OT_STAGEBAL_CELL_HEADROOM")  # 400k OpenROAD cell cap guard (stage_balance_run)
+# COORD ruling 506f8ff (11-29): the stage balancer is the DEFAULT for every kit-wave kit (public and private: kit-wave only
+# generates types that are not signed off, so signed types are never touched) on all dies.  Applied only when the gen env leaves
+# OT_STAGEBAL unset; OT_STAGEBAL=0 / off opts a kit out, report / move choose explicitly.  The default knobs are the B-arm set
+# of the 11-29 A/B (TOOL-STAGEBAL specs2..7); an explicitly set knob wins.
+STAGE_BALANCE_DEFAULT = {"OT_STAGEBAL": "move", "OT_STAGEBAL_AUTO": "1", "OT_STAGEBAL_PS_PER_UM": "0.62"}
+
+
+def stage_balance_env(kd, env):
+    """the effective OT_STAGEBAL* env of kit dir kd: env itself, or env + STAGE_BALANCE_DEFAULT for a kit-wave kit whose gen env
+    leaves OT_STAGEBAL unset"""
+    if env.get("OT_STAGEBAL", "").strip() or "/kit-wave/" not in str(Path(kd).resolve()) + "/":
+        return env
+    return {**env, **{k: v for k, v in STAGE_BALANCE_DEFAULT.items() if not env.get(k, "").strip()}}
 
 
 def install_stage_balance(kd, env=None):
@@ -9981,7 +9995,7 @@ def install_stage_balance(kd, env=None):
     Opt-in: gen env OT_STAGEBAL=report (solve and report only, DB unchanged) or move; unset = kit byte-identical.  The
     OT_STAGEBAL_* knobs of the gen env are copied into config.mk.  Appended to the kit's PRE_RESIZE hook (the PLACE-NOCONVERGE
     gate and the other PRE_RESIZE passes run first), or the hook itself when the kit has none.  Returns True when installed."""
-    env = os.environ if env is None else env
+    env = stage_balance_env(kd, os.environ if env is None else env)
     mode = env.get("OT_STAGEBAL", "").strip()
     if mode in ("", "0", "off"):
         return False

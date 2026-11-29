@@ -2,7 +2,8 @@
 # After global placement, every station / relay / pipeline-stage flop the generator seated at plan coordinates
 # (ot_face_flops.txt rows whose kind matches OT_STAGEBAL_KIND_RE, and every ot_relay_mid.txt row) moves with its group to
 # the point where its worst incoming and outgoing legs have equal slack.  No netlist change: the stages stay, only their
-# coordinates move, so LEC / LATCHECK see nothing new.  Opt-in: nothing runs unless OT_STAGEBAL is report or move.
+# coordinates move, so LEC / LATCHECK see nothing new.  Nothing runs unless OT_STAGEBAL is report or move (gen_phys sets move
+# by default for kit-wave kits, COORD 506f8ff; OT_STAGEBAL=0 opts out).
 #   OT_STAGEBAL=report  extract + solve + report only, the DB is unchanged (stage_balance.json / stage_balance_moves.tsv)
 #   OT_STAGEBAL=move    the same, then the moved flops get their new location (status unchanged: face_flops_release.tcl
 #                       releases the FIRM seats before DPL, which legalises them next to the balanced point)
@@ -209,6 +210,15 @@ proc stage_balance_run {} {
   set here [file dirname [file normalize [info script]]]
   if {[info exists ::sb_here]} { set here $::sb_here }
   set blk [ord::get_db_block]
+  # COORD 506f8ff: the balancer adds no cells (coordinates only), but the legs it re-shapes are re-buffered by repair_design; a
+  # design already at the 400k OpenROAD cell cap (less OT_STAGEBAL_CELL_HEADROOM, default 2 %) skips the step with a log line.
+  set ncell [llength [$blk getInsts]]
+  set ccap [sb_env OT_STAGEBAL_CELL_CAP 400000]
+  set clim [expr {int($ccap * (1.0 - [sb_env OT_STAGEBAL_CELL_HEADROOM 0.02]))}]
+  if {$ncell > $clim} {
+    puts "STAGEBAL SKIP cell-cap: $ncell cells > $clim (cap $ccap less headroom); stage balancer not run, DB unchanged"
+    return
+  }
   set ::sb_dbu [[ord::get_db_tech] getDbUnitsPerMicron]
   set ::sb_depth [sb_env OT_STAGEBAL_DEPTH 64]
   set ::sb_fcap [sb_env OT_STAGEBAL_FANOUT_CAP 4096]
