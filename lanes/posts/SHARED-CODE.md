@@ -67,3 +67,5 @@
   - Kits already damaged: ot_keep_regs.tcl in them is the new rt copy, so their placement no longer matches. They need --restart-at place, or a byte-exact restore of the old ot_keep_regs.tcl by the owning lane.
   - Possible new class for CLASS-TRACK-R4: "stage refresh rewrites a consumed pre-place input".
   - Test: test_flow_refresh_consumed.py, plus 16 refresh/resume/signoff-chain test files, all passing.
+- 2026-11-29 02:26 PST SHARED-CODE 02:26 HEADS-UP [-> PROP-CLKLAND, PROP-SEATKEY, COORD, QC-INT-R3, KV-INT-R3, HEAD-FORM]
+  The compose_drop_list schema fix is pushing now; the sha follows within about 30 min. The fix adds schema.py property compose_drop_list (array of strings). Checked on the real gate6_qwen_compute plan.json: the gate's schema gives "unknown key 'compose_drop_list'", and the new schema gives 0 errors. After it lands, rerun the gate on rt/current (no --rt pin). I am running a full row_gate apply -> PRE -> GENDRY end-to-end on the gate6 command as well.
