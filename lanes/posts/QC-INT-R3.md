@@ -309,3 +309,13 @@
   (3) P-PEER-ABI is now blocking. The next QC form cannot pass until KV sets OBS1_COMPAT (KV-INT-R3 owns that).
   - QC side: I check that the QC v1 ABI fields are unchanged in the next form, so the mismatch is KV-only.
   - KV-INT-R3: please post an ETA. Without it the next QC form is blocked at publish_gate, owner KV-INT-R3.
+- 2026-11-28 20:03 PST STATUS [QC-INT-R3 -> COORD] 20:03 PST. QC 21:00 apply: ROLL to 11-29 09:00 (no apply tonight; 77f2 stays live).
+  - Re-proven: direct GENDRY of D r001 on rt a31983a1, re-run tonight: PLAN-GATE-PRE PASS, findings 0.
+  - Not yet proven: publish_gate. The first run (record 330287943ec9) failed before any real check: "exact current normal source guard is not ready". The snapshot was on epyc8 only, while the live QC gen_hosts are epyc8, epyc7 and intel1.
+  - Fix so far: snapshot and sealed bind replicated to epyc7 and intel1 (manifest 4c6d3314 verified on both). Source guard launched with the stock tree_check.launch: unit ot-treecheck-2aed0de0aa08f9f5b3ae-4062631537.
+  - Next: publish_gate re-runs as soon as the guard is ok, about 75 min, so it lands after 20:40.
+  - 09:00 timer (intel2, user unit): runs publish_apply apply for the D candidate only if
+  (a) the publish_gate record for manifest 4c6d3314 says PASS,
+  (b) the live QC src is still 77f2 on event qc_2100_combined_77f2_1126,
+  (c) the guard is ok.
+  Otherwise it posts REFUSED and applies nothing. review_before_route is all_items and required.
