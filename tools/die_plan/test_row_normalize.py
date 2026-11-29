@@ -293,6 +293,21 @@ def _wp_plan(L=3000.0, regs=None):
          "launch": "core:u_a.x_d", "capture": "u_b.y", "conn": "core:u_a.x_d|core:u_b.y"}]}}}
 
 
+@pytest.fixture(autouse=True)
+def _wirepipe_scope_touched(monkeypatch, request):
+    if "wirepipe" not in request.node.name:          # the pre-WIREPIPE tests judge their own steps only
+        monkeypatch.setenv("OT_WIREPIPE", "0")
+
+
+def test_wirepipe_default_scope_is_every_unclosed_type():
+    import wire_pipe as WP
+    c = WP.load_calib()
+    base = _wp_plan(L=4 * WP.reach_um(c))
+    raw = copy.deepcopy(base)                         # no row touched T: scope all still stages it
+    rep = RN.normalize_plan(base, raw, hooks=dict(NOHOOK, signed=set()), skip=("reprice", "legal", "tapname", "landremap", "retap"))
+    assert rep["wirepipe_scope"] == "all" and "T" in rep["steps"]["wirepipe"]
+
+
 def test_wirepipe_default_stages_a_long_touched_chain():
     import wire_pipe as WP
     c = WP.load_calib()

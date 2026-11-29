@@ -581,3 +581,15 @@ def test_ft_legs_emit_slot_and_lane_ops(tmp_path):
     new = copy.deepcopy(raw)
     assert AO.apply(new, ops)[2] == 0 and new["partition_types"]["F"]["ft_slots"][0]["stations"] == 5
     assert led["ft"]["slots"][0]["added"] == 3
+
+
+def test_s81_leaf_internal_chains_are_count_only():
+    c = cal()
+    c["hop_limit_um"] = 405.0
+    raw = plan_with(ist_len=2000.0)
+    raw["partition_types"] = {"ot_s81sl_leaf__t9": raw["partition_types"]["T"]}
+    legs = W.ist_legs(raw["partition_types"]["ot_s81sl_leaf__t9"], "ot_s81sl_leaf__t9", c)
+    assert all(r["emit"].startswith("count-only") and "LF_CS" in r["emit"] for r in legs.values())
+    cs = {"from_um": [0, 0], "to_um": [900, 0], "regs_um": [], "conn": "core:u_lf.u_vn.u_a.c_s|core:u_lf.u_vn.u_b",
+          "launch": "core:u_lf.u_vn.u_a.c_s", "capture": "u_lf.u_vn.u_b.c_s"}
+    assert "core placement" in W.lfcs_reason(cs)

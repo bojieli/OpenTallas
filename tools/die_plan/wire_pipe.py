@@ -478,6 +478,22 @@ def ft_legs(P, raw, tn, c):
     return out
 
 
+LFCS_TYPE = re.compile(r"^ot_s81sl_(kv_)?leaf__")
+
+
+def lfcs_reason(e):
+    """why an S81 leaf core-class chain is count-only here.  cs (vn_a.c_s -> vn_b.c_s) has NO RTL realisation:
+    stage_lfcs_netlist never stages it and the strict bind's LF_CS_DEPTH gate fails a planned cs station, so its fix is core
+    placement.  The other classes are realised by the die netlist nibble (stage_lfcs_netlist.py --update / full stage with
+    the --vp-xr / --vp-sr contracts), which belongs to the S81 integrator's netlist-of-record row."""
+    try:
+        import kit_istations as KI
+        cl = KI.core_class(e)[0]
+    except Exception:
+        cl = None
+    if cl == "cs":
+        return "s81-leaf LF_CS cs: no RTL realises a cs station (LF_CS_DEPTH gate); fix = core placement"
+    return f"s81-leaf LF_CS {cl}: stage_lfcs_netlist.py on the netlist of record in the same row"
 IST_EXACT_KEYS = ("bit_route", "bit_sites_um", "face_bit_sites_um", "leaf_um", "or_groups", "sites", "bit_site_cell_um",
                   "serial_k", "bits_parallel", "core_bits")
 
@@ -495,6 +511,8 @@ def ist_legs(t, tn, c):
         src = float(c.get("core_out_ps", 0.0)) if (la.startswith("core:") or la.startswith("u_")) else 0.0
         dst = float(c.get("core_in_ps", 0.0)) if ca and not ca.startswith("face") else 0.0
         exact = [k for k in IST_EXACT_KEYS if k in e]
+        if LFCS_TYPE.match(tn):                # S81 leaf LF_CS depth is bound by the die netlist nibble (check_plans refuses it)
+            exact.append(lfcs_reason(e))
         out[(tn, "ist", i)] = {"need": hop_need(stages_needed(L, c, None, src, dst), L, c), "have": len(e.get("regs_um", [])),
                                "L_um": round(L, 1), "bits": e.get("bits"), "conn": e.get("conn"), "launch": la,
                                "capture": ca, "index": i,

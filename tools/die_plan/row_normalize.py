@@ -29,7 +29,7 @@ left behind, in a core or off the site grid (ADV-SITE-IN-MACRO / SITEGRID).  The
 
   0 WIREPIPE (DEFAULT ON, COORD ruling 506f8ff 11-29; off: --skip wirepipe or OT_WIREPIPE=0): wire_pipe.solve under the die's
                hop law (die.reach_um, 405 um) on the types that are not signed (counter cache; unreadable = none known
-               signed) -- the touched types, or every type with OT_WIREPIPE_SCOPE=all.  Every leg that needs more stations
+               signed) -- every unclosed type (default, COORD limit 2; OT_WIREPIPE_SCOPE=touched limits it to the touched types).  Every leg that needs more stations
                gets them, sibling sets all-or-none (a set holding a signed type emits nothing): internal_stations chains at
                the longest hops, relay_depth rows D += n, ft slots re-staged per bit on legal sites with the crossing lanes
                repriced (wire_pipe.ft_restage).  REPRICE then carries the internal-station depth into the lanes.
@@ -523,10 +523,10 @@ def normalize_plan(braw, raw, tree=None, base_path=None, plan_path=None, skip=()
     base_trees = {}
     old_taps = None
     if "wirepipe" not in skip and os.environ.get("OT_WIREPIPE", "1").strip() != "0" and (
-            types or os.environ.get("OT_WIREPIPE_SCOPE", "touched").strip() == "all"):
+            types or os.environ.get("OT_WIREPIPE_SCOPE", "all").strip() == "all"):
         t0 = time.time()
         sg = hooks["signed"] if "signed" in hooks else signed_names(raw)
-        scope = os.environ.get("OT_WIREPIPE_SCOPE", "touched").strip()     # touched | all (every unclosed type)
+        scope = os.environ.get("OT_WIREPIPE_SCOPE", "all").strip()     # all (every unclosed type, default) | touched
         wtypes = list(_pt(raw)) if scope == "all" else types
         rep["wirepipe_scope"] = scope
         with in_tree(tree):
