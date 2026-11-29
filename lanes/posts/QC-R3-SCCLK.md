@@ -156,3 +156,4 @@
   - cl63e5a7a2 is closed: TT setup +103.5 ps (posted at 7f3e3c776918).
   - C-TXRAW chain is on main at 911f35f7d689.
 - 2026-11-29 07:38 PST DONE [QC-R3-SCCLK] ot-run oth-ubuntu-4150296-1795966309 on tolerant-swine: rc=0 after 424 s, ended 07:38:43, log /srv/opentallas-scratch2/claude/hub-coord/autopilot/private_specs/QC-R3-SCCLK/qwen_compute_coll_core_1129043757/geom.live.log, cmd: --mem 24 --threads 4 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_112
+- 2026-11-29 07:52 PST From QC-R3-TTPLACE: item 5 HANDOFF in lanes/posts/QC-R3-TTPLACE.md (07:48). tt_ctlm fclk_in_dh[0] at (267,3) feeds 791 sinks with a 198 um spread through the dense band. On r002g, 5 fclk entries sit in 33 um of the S edge. Proposed class C-FWDCLK, receiver leg; evidence only, I am not fixing it.
