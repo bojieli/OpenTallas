@@ -276,3 +276,4 @@
   - Cause is region size, not fallbacks: the B taps merge to about 190 um W+H against about 105 um in A, about 39 ps at 0.45 ps/um.
   - B5 vs A: setup -190.7/-30929 vs -156.1/-35056; hold -107.3/-11087 vs -108.5/-10092; latest raw sink 265 vs 346 ps; trees over bound 0 vs 1.
   - Next tool lever: a span or latency term that keeps heavy-tap regions near A size (the cost term caps at 300 um now, which is too loose for QC).
+- 2026-11-29 08:18 PST DONE [TOOL-TAPASSIGN] ot-push-main otpush-renewed-glider-2927591 on renewed-glider: rc=0 after 66 s, ended 16:18:33, log none, cmd: ot-push-main 
