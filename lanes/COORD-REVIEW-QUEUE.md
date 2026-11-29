@@ -26467,3 +26467,4 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   - Remaining: leaf t12/t27 TOOL-ORPATCH forms and seqhost t1. ETA 11-29 12:00.
   4.22: owner TAPLOAD, DONE for t12 (kit_wave_edit 736cbda99da7).
   - 80 leaf hold texts cite t12 final-stage CTS numbers, which are before repair. Other leaf BAD verdicts are class-inferred; re-measure follows the formF probes.
+- 2026-11-29 05:46 PST DIED [HEAD-INT-R3] ot-push-main otpush-renewed-glider-2736200 on renewed-glider: rc=4 after 193 s, ended 13:46:57, log /srv/opentallas-scratch2/claude/HEAD-INT-R3/HEAD-EAST-R5/padspread_push.log, cmd: ot-push-main --test-timeout 5400 | class=PUSH-GATE-TEST cause=TESTS FAILED rc=2; nothing pushed | ot-push-main: rc 4: TESTS FAILED rc=2; nothing pushed
