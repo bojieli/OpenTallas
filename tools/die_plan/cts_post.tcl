@@ -52,6 +52,11 @@ if {[info exists ::env(OT_RESET_PAIR_FIXED)] && $::env(OT_RESET_PAIR_FIXED) eq "
   uplevel #0 [list source [file join $cp_dir reset_pair_place.tcl]]
   ot_reset_pair_verify_hops [ord::get_db_block] 405
 }
+# C-FWDCLK-PHASE-BALANCE 11-29 (opt-in, OT_FWDCLK_BALANCE=1): early forwarded-clock export branches padded at their port until
+# data minus forwarded clock at the export pins is inside the target (fwdclk_balance.tcl), after the tap balance, before PG connect
+if {[info exists ::env(OT_FWDCLK_BALANCE)] && $::env(OT_FWDCLK_BALANCE) eq "1"} {
+  if {[file exists [file join $cp_dir fwdclk_balance.tcl]]} { uplevel #0 [list source [file join $cp_dir fwdclk_balance.tcl]] } else { puts "OT_FWB WARN: fwdclk_balance.tcl is not in the kit" }
+}
 # WAVE-FLOW-R2 11-17 (COORD lever 6): per-tap insertion after the tap balance, ADVISORY (OT_TAP_INSERTION lines; never an edit, never a gate)
 if {[file exists [file join $cp_dir tap_insertion.tcl]]} { uplevel #0 [list source [file join $cp_dir tap_insertion.tcl]] }
 # LATCH-SWAP-0045: resizer latch -> flop swaps of this stage's repair passes go back to latches before PG connect (latch_restore.tcl)
