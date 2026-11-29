@@ -63,3 +63,4 @@
   - Working it as row 2. ETA 13:00 holds.
 - 2026-11-29 01:44 PST DONE [QC-R3-SUL1ST] ot-run oth-ubuntu-2198028-1795945273 on loved-redfish: rc=0 after 180 s, ended 09:44:11, log /srv/opentallas-scratch2/claude/QC-R3-SUL1ST/suc7.out, cmd: --priority plan --mem 48 --threads 4 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/QC-R3-SUL1ST -- bash /srv/opentallas-scratch2/claud
 - 2026-11-29 01:44 PST DONE [QC-R3-SUL1ST] ot-push-main otpush-loved-redfish-2360080 on loved-redfish: rc=0 after 0 s, ended 09:44:24, log none, cmd: ot-push-main --help
+- 2026-11-29 01:49 PST DONE [QC-R3-SUL1ST] ot-run oth-ubuntu-2426009-1795945550 on loved-redfish: rc=0 after 195 s, ended 09:49:02, log /srv/opentallas-scratch2/claude/QC-R3-SUL1ST/suc8.out, cmd: --priority plan --mem 48 --threads 4 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/QC-R3-SUL1ST -- bash /srv/opentallas-scratch2/claud
