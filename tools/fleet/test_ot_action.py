@@ -163,6 +163,25 @@ def test_impure_write_outside_w_is_not_cached(env, tmp_path):
 
 
 @need_strace
+def test_memo_cache_is_neither_input_nor_impurity(env, tmp_path):
+    """a content-keyed memo the first run fills and the second run reads (PRE base cache) keeps the hit"""
+    memo = HERE / f".memo-{os.getpid()}"
+    memo.mkdir(exist_ok=True)
+    e = dict(os.environ, OT_ACTION_MEMO=str(memo))
+    cmd = lambda w: [sys.executable, "-I", str(TOOL), "run", "--stage", "memo", "--work", str(w), "--sandbox", "off", "--", "bash", "-c",  # noqa: E731
+                     f"if [ -f {memo}/k ]; then cat {memo}/k > {w}/o.txt; else echo v | tee {memo}/k > {w}/o.txt; fi"]
+    try:
+        w1, w2 = work(env, "m1"), work(env, "m2")
+        p1 = subprocess.run(cmd(w1), capture_output=True, text=True, env=e)
+        assert p1.returncode == 0 and "OT-ACTION STORED memo" in p1.stderr, p1.stderr
+        p2 = subprocess.run(cmd(w2), capture_output=True, text=True, env=e)
+        assert "OT-ACTION HIT memo" in p2.stderr and (w2 / "o.txt").read_text() == "v\n"
+    finally:
+        (memo / "k").unlink(missing_ok=True)
+        memo.rmdir()
+
+
+@need_strace
 def test_lookup_only_miss_rc_and_failed_not_cached(env):
     w1 = work(env, "f1")
     cmd = [sys.executable, "-I", str(TOOL), "run", "--stage", "bad", "--work", str(w1), "--sandbox", "off"]

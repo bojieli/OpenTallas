@@ -286,9 +286,15 @@ def die_env(die, extra=()):
     env, how = {}, "none"
     txt = None
     local = Path.home() / "coord" / "autopilot" / "kit_wave.json"
+    pinned = os.environ.get("OT_ROW_GATE_KW_JSON")     # TOOL-CAS: a declared snapshot of the hub config (a file input, no ssh inside the gate)
     try:
-        txt, how = local.read_text(), str(local)
+        if pinned:
+            txt, how = Path(pinned).read_text(), pinned
+        else:
+            txt, how = local.read_text(), str(local)
     except OSError:
+        if pinned:
+            raise ValueError(f"OT_ROW_GATE_KW_JSON {pinned} unreadable")
         try:
             r = subprocess.run(["timeout", "40", "ssh", "-n", "-o", "ControlPath=none", "-o", "BatchMode=yes", HUB,
                                 "cat ~/coord/autopilot/kit_wave.json"], capture_output=True, text=True, timeout=60)

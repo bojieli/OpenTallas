@@ -60,7 +60,11 @@ SYSTEM_PREFIX = ("/usr/", "/lib/", "/lib32/", "/lib64/", "/libx32/", "/bin/", "/
 HOME = os.path.expanduser("~")
 USER_SYSTEM = (HOME + "/.local/lib/", HOME + "/.local/bin/", HOME + "/.local/share/", HOME + "/.local/state/", HOME + "/.cache/",
                HOME + "/.config/")          # NOT ~/.local/opentallas-tools: the pinned yosys / verilator / OpenROAD builds are hashed like any tool
-IGNORE_GLOBS = ("*/__pycache__/*", "*.pyc", "/var/tmp/ot-*")      # content-keyed tool memo caches and byte code
+# content-keyed tool memo caches (a hit there returns what a miss would compute) and byte code: neither a read nor a write there is an input
+# or an impurity.  /var/tmp/ot-*: the bind-gate memo; claude/.cache: the PRE base-findings cache (pre_diff context_key); /tmp/ot-pre-slots: the
+# host-wide PRE admission slots.  OT_ACTION_MEMO adds ':'-separated dirs.
+MEMO_DIRS = ("/srv/opentallas-scratch2/claude/.cache", "/tmp/ot-pre-slots") + tuple(d.rstrip("/") for d in os.environ.get("OT_ACTION_MEMO", "").split(":") if d.startswith("/"))
+IGNORE_GLOBS = ("*/__pycache__/*", "*.pyc", "/var/tmp/ot-*") + tuple(g for d in MEMO_DIRS for g in (d, d + "/*"))
 WRITE_OK_PREFIX = ("/dev/", HOME + "/.cache/", "/var/tmp/ot-")    # + the action's private tmp (all of /tmp inside the sandbox)
 NET_TOOLS = ("ssh", "scp", "sftp", "rsync", "curl", "wget", "docker", "podman", "nc", "git-remote-http", "git-remote-https")
 EXCLUDE = ("logs", "logs/*", ".ot-action", ".ot-action/*")
@@ -499,7 +503,7 @@ def bwrap_argv(W, tmpdir, cwd):
         return None
     a = [b, "--unshare-user", "--die-with-parent", "--ro-bind", "/", "/", "--dev-bind", "/dev", "/dev",
          "--bind", tmpdir, tmpdir, "--bind", W, W]
-    for d in ("/tmp", "/var/tmp", HOME + "/.cache", "/dev/shm"):          # writable, but a write there is still checked by the trace
+    for d in ("/tmp", "/var/tmp", HOME + "/.cache", "/dev/shm") + MEMO_DIRS:   # writable, but a write there is still checked by the trace
         if os.path.isdir(d) and os.access(d, os.W_OK):
             a += ["--bind", d, d]
     return a + ["--chdir", cwd, "--"]
