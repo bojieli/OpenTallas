@@ -98,7 +98,7 @@ def build(plan, tn, D, fill=0.15, min_dist=200.0, macro_frac=0.35, insts_re=None
         home = None
         if prefer_home and hw:
             hn = max(hw, key=hw.get)
-            if hw[hn] >= 0.4 * wt:
+            if hw[hn] >= 0.05 * wt:
                 home = next(rh["rect_um"] for rh in t["reach_homes"] if rh["name"] == hn)
         todo.append((area, inst, ax, ay, mx, my, dist, home))
     taken = []
