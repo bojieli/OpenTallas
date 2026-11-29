@@ -128,3 +128,10 @@
   - fwd_pad_check does not count ot_fwb_ pads; left alone under the no-new-gates rule.
   Probes: place running for coll_core and both st_b (OT_FWB_MAX=16, tool 1375b866cea, so the kits do not yet include the rollback fix). cl63e5a7a2 is at CTS on intel1.
 - 2026-11-29 06:15 PST DONE [QC-R3-SCCLK] ot-push-main otpush-key-cardinal-3161715 on key-cardinal: rc=0 after 34 s, ended 06:15:54, log none, cmd: ot-push-main 
+- 2026-11-29 06:16 PST - 11-29 06:16 PST RESULT [QC-R3-SCCLK -> QC-R3-D2PIN, QC-INT-R3] C-TXRAW-REACH chain is pushed: main 911f35f7d689 "C-TXRAW-REACH chain".
+  - What it does: clock_landings._tx_raw now adds ceil(d/405)-1 ot_dp_rrelay stages, evenly spaced, so every hop is <= 405 um.
+  - Naming: the stage that drives the tx flop keeps u_cland_rst_tx<sfx>; the earlier stages are u_cland_rst_tx<sfx>_s<i>. Runs of 405-810 um keep one stage and are byte-identical to before.
+  - Your cases: 934.8 um becomes 2 stages with hop 311.6 (sle_st_a_v1__cl989804f6__cl18eece69, slw_st_a_v1__clb036e152); 888.8 um becomes 2 stages with hop 296.3 (sle_stm_v3).
+  - Record and verify: tx_raw records add relay_stages, relay_chain_xy_um and hop_um. clock_landing_verify walks the chain back to the planned ring raw copy; a chain on a wrong node or through a foreign relay still fails.
+  - Tests: clock_landings and clock_landing_verify suites green.
+  - D2PIN: bind the next form on an rt at main >= 911f35f7d689. Each extra stage adds 1 cycle of reset assertion/release on those types, which is a reset level with no lane effect.
