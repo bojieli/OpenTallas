@@ -349,3 +349,41 @@ def test_default_flip_probe_needs_tests_and_a_crash_free_smoke_not_an_ab_record(
     path.write_text(json.dumps(rec))                                                # no tools/release/ab record anywhere
     r = run(flip, ref)
     assert r["status"] == "PASS" and "F1" in r["detail"] and not (flip / "tools/release/ab").exists()
+
+
+def test_default_flip_probe_sees_a_no_fallback_read_gain_a_default(tmp_path):
+    """HEAD-HOLDFLIP-R1 11-29: env.get("OT_X") (no fallback: unset) -> env.get("OT_X", "1") flips the default and needs an A/B record;
+    -> env.get("OT_X", "") does not."""
+    import subprocess
+    probe = Path(Q.__file__).with_name("probes") / "default_flip.py"
+
+    def tree(name, call):
+        t = tmp_path / name
+        (t / "tools/die_plan").mkdir(parents=True)
+        (t / "tools/die_plan/gp.py").write_text(f"import os\ndef on(env):\n    return ({call} or '').strip() == '1'\n")
+        return t
+
+    def run(cand, ref):
+        p = subprocess.run([sys.executable, "-I", str(probe), "--rt", str(cand), "--args", json.dumps({"ref": str(ref)})], capture_output=True, text=True)
+        return json.loads(p.stdout.strip().splitlines()[-1])
+
+    ref = tree("ref", 'env.get("OT_HAT")')
+    assert run(tree("empty", 'env.get("OT_HAT", "")'), ref)["status"] == "PASS"
+    assert run(tree("getenv", 'os.getenv("OT_HAT")'), ref)["status"] == "PASS"
+    kwd = run(tree("kwd", 'os.getenv("OT_HAT", default="1")'), ref)
+    assert kwd["status"] == "FAIL" and "OT_HAT ->1" in kwd["detail"], kwd
+    off = run(ref, tree("lit1", 'env.get("OT_HAT", "1")'))                      # literal default removed: a flip too
+    assert off["status"] == "FAIL" and "OT_HAT 1->" in off["detail"], off
+    # a bare read added beside a literal read of the same knob is no flip (mixed set)
+    mref = tree("mref", 'env.get("OT_HAT", "1")')
+    mix = tree("mix", 'env.get("OT_HAT", "1")')
+    (mix / "tools/die_plan/gp.py").write_text((mix / "tools/die_plan/gp.py").read_text() + "Y = os.environ.get('OT_HAT')\n")
+    assert run(mix, mref)["status"] == "PASS"
+    flip = tree("flip", 'env.get("OT_HAT", "1")')
+    r = run(flip, ref)
+    assert r["status"] == "FAIL" and "OT_HAT ->1" in r["detail"], r
+    (flip / "tools/release/ab").mkdir(parents=True)
+    (flip / "tools/release/ab/AB-HAT.json").write_text(json.dumps({"id": "AB-HAT", "knob": "OT_HAT", "to": "1",
+                                                                   "evidence": {"s81_head": "pilot KEEP"}, "owner": "X"}))
+    r = run(flip, ref)
+    assert r["status"] == "PASS" and "AB-HAT" in r["detail"], r

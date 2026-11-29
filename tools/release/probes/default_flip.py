@@ -5,6 +5,10 @@ unclosed type without a crash.  No A/B record is required any more.
 
 A default = the fallback literal of an OT_* knob read by the flow tools: python os.environ.get / os.getenv / environ.get("OT_X", <literal>)
 (ast, never imported) and shell ${OT_X:-literal} / ${OT_X-literal}, in tools/die_plan, tools/autopilot, physical/common_flow (*.py *.sh *.tcl).
+A file whose reads of OT_X had NO fallback argument (environ.get("OT_X"), getenv("OT_X"): unset) and now carry a non-empty literal
+(env.get("OT_X", "1")), or the reverse, is a flip "" <-> literal (HEAD-HOLDFLIP-R1 11-29: the OT_HOLD_AFTER_TT default flip was invisible as a
+"new site").  Only a file with bare reads alone on one side counts, so adding a bare read beside a literal one, or gaining "", is no flip.
+getenv("OT_X", default="1") reads the keyword.
 A knob whose fallback literal(s) at the SAME file differ between the two trees is a DEFAULT-FLIP (a new or removed reading site is not).  It is covered by a
 record in the CANDIDATE's tools/release/flips/*.json:
   {"id", "knob": "OT_X", "to": "<new default>" (optional), "owner",
@@ -41,6 +45,9 @@ def _lit(n):
     return None
 
 
+BARE = "\0bare"          # a python read with no fallback argument (the knob unset)
+
+
 def py_defaults(src):
     out = []
     try:
@@ -48,7 +55,7 @@ def py_defaults(src):
     except (SyntaxError, ValueError):
         return out
     for n in ast.walk(tree):
-        if not (isinstance(n, ast.Call) and len(n.args) >= 2 and isinstance(n.args[0], ast.Constant) and isinstance(n.args[0].value, str)):
+        if not (isinstance(n, ast.Call) and n.args and isinstance(n.args[0], ast.Constant) and isinstance(n.args[0].value, str)):
             continue
         k = n.args[0].value
         if not k.startswith("OT_"):
@@ -58,14 +65,16 @@ def py_defaults(src):
         base = f.value if isinstance(f, ast.Attribute) else None
         bname = (base.attr if isinstance(base, ast.Attribute) else base.id if isinstance(base, ast.Name) else "") if base is not None else ""
         if name == "getenv" or (name == "get" and bname in ("environ", "env")):
-            v = _lit(n.args[1])
+            kw = [x.value for x in n.keywords if x.arg == "default"]
+            v = _lit(n.args[1]) if len(n.args) >= 2 else (_lit(kw[0]) if kw else (BARE if not n.keywords else None))
             if v is not None:
                 out.append((k, v))
     return out
 
 
 def defaults(rt):
-    m = {}
+    """-> ({(file, knob): {fallback literals}}, {(file, knob) read with no fallback})"""
+    m, bare = {}, set()
     for d in DIRS:
         root = Path(rt) / d
         if not root.is_dir():
@@ -81,8 +90,11 @@ def defaults(rt):
             pairs += SH.findall(s)
             rel = str(p.relative_to(rt))
             for k, v in pairs:
-                m.setdefault((rel, k), set()).add(v)
-    return m
+                if v == BARE:
+                    bare.add((rel, k))
+                else:
+                    m.setdefault((rel, k), set()).add(v)
+    return m, bare
 
 
 def ab_records(rt):
@@ -128,12 +140,20 @@ def main():
         return emit("PASS", "no reference tree: nothing to compare")
     if os.path.realpath(ref) == os.path.realpath(a.rt):
         return emit("PASS", "reference run")
-    c, r = defaults(a.rt), defaults(ref)
+    (c, cb), (r, rb) = defaults(a.rt), defaults(ref)
     flips = {}
     for fk in sorted(set(c) & set(r)):
         if c[fk] != r[fk]:
             o, n = flips.setdefault(fk[1], (set(), set()))
             o.update(r[fk]); n.update(c[fk])
+    for fk in sorted((rb - set(r)) & set(c)):          # bare-only reads -> a non-empty literal default
+        if c[fk] - {""}:
+            o, n = flips.setdefault(fk[1], (set(), set()))
+            o.add(""); n.update(c[fk])
+    for fk in sorted((cb - set(c)) & set(r)):          # a non-empty literal default -> bare-only reads
+        if r[fk] - {""}:
+            o, n = flips.setdefault(fk[1], (set(), set()))
+            o.update(r[fk]); n.add("")
     flips = {k: (sorted(o), sorted(n)) for k, (o, n) in flips.items()}
     recs = flip_records(a.rt) + ab_records(a.rt)
     bad, ok = [], []
