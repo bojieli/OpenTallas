@@ -182,6 +182,28 @@ class Guard(unittest.TestCase):
         self.assertIn(names[2], self.load().private_spec_text(roots=[sp]))
         self.assertEqual(self.load().private_spec_text(roots=[sp], now=10**12), "")
 
+    def test_pins_live_names_keep_rt_and_fail_open(self):
+        m = self.load(); names = ["%012x" % ((0x9e3779b97f4a * (i + 3)) % 2**48) for i in range(1, 9)]
+        d = self.mk(names)
+        m.live_reference_text = lambda *a, **k: ""
+        co = pathlib.Path(tempfile.mkdtemp()); (co / "autopilot").mkdir()
+        f = co / "autopilot/rt_pins_live.json"
+        self.assertEqual(m.pins_live_text(roots=[co]), "")                               # no file: nothing pinned, nothing skipped
+        f.write_text(json.dumps({"t": 123456789012, "rts": [names[0], "zz", names[3]], "reasons": {names[5]: ["x"]}}))
+        txt = m.pins_live_text(roots=[co])
+        self.assertEqual(txt.split(), sorted([names[0], names[3]]))                      # only "rts", valid names; reasons / stamps do not pin
+        gone = m.prune_snapshots(d, keep=3, text=txt)
+        self.assertNotIn(names[0], gone); self.assertNotIn(names[3], gone); self.assertIn(names[4], gone)
+        self.assertEqual(m.pins_live_text(roots=[co], now=time.time() + 3 * 3600), "")   # older than 2 h: ignored
+        f.write_text("{not json")
+        bad = m.pins_live_text(roots=[co])
+        self.assertEqual(bad, m.RT_PINS_UNREADABLE)
+        left = sorted(p.name for p in d.iterdir() if p.is_dir())
+        self.assertEqual(m.prune_snapshots(d, keep=3, text=bad), [])                     # unreadable: the run prunes nothing
+        self.assertEqual(left, sorted(p.name for p in d.iterdir() if p.is_dir()))
+        f.write_text(json.dumps({"rts": "nope"}))
+        self.assertEqual(m.pins_live_text(roots=[co]), m.RT_PINS_UNREADABLE)
+
     def test_staged_permit_names_keep_rt(self):
         m = self.load(); names = ["%012x" % ((0x9e3779b97f4a * (i + 3)) % 2**48) for i in range(1, 9)]
         d = self.mk(names)

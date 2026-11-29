@@ -201,6 +201,37 @@ MIN_KEEP = 3          # the newest three snapshots stay whatever OT_RT_KEEP says
 COORD_REF_JSON = tuple(os.environ.get("OT_RT_COORD_JSON", "autopilot/kit_wave.json,autopilot/kit_wave_tool_skew.json,lanes/handoff/tree_switch_*.json").split(","))
 
 
+PINS_LIVE_REL = "autopilot/rt_pins_live.json"
+PINS_LIVE_MAX_AGE_H = float(os.environ.get("OT_RT_PINS_LIVE_MAX_AGE_H", "2"))
+RT_PINS_UNREADABLE = "RT-PINS-LIVE-UNREADABLE"
+
+
+def pins_live_text(roots=None, now=None, max_age_h=None):
+    """RT-PINS-LIVE: kit_wave writes autopilot/rt_pins_live.json each tick = the rt snapshots live work needs (the bind of record's stamp rt, the
+    tools_rt / gen_pins rt of live rows) that no cut json names.  -> the 12-hex names, one per line ("" when no file or older than OT_RT_PINS_LIVE_MAX_AGE_H
+    (2 h), so a dead writer cannot pin for ever).  Read-only and fail-open: a file that exists but cannot be read or parsed -> RT_PINS_UNREADABLE, which
+    makes prune skip the run (prune must keep more, never less)."""
+    now = time.time() if now is None else now
+    max_age_h = PINS_LIVE_MAX_AGE_H if max_age_h is None else max_age_h
+    names = []
+    for r in (roots if roots is not None else (COORD, HUB_COORD)):
+        f = Path(r) / PINS_LIVE_REL
+        try:
+            if not f.exists():
+                continue
+            st = f.stat()
+            doc = json.loads(f.read_text())
+            rts = doc["rts"]
+            if not isinstance(rts, list):
+                raise ValueError("rts is not a list")
+            if now - st.st_mtime > max_age_h * 3600:
+                continue
+            names += [n for n in rts if isinstance(n, str) and re.fullmatch(r"[0-9a-f]{12}", n)]
+        except Exception:
+            return RT_PINS_UNREADABLE
+    return "\n".join(sorted(set(names)))
+
+
 def names_in_use_text():
     """text in which a snapshot sha may be named: coord autopilot / handoff json, the crontab, user units (read-only, best effort)"""
     t = ""
@@ -215,6 +246,8 @@ def names_in_use_text():
     except Exception: pass
     try: t += "\n" + permit_text()
     except Exception: pass
+    try: t += "\n" + pins_live_text()
+    except Exception: t += "\n" + RT_PINS_UNREADABLE
     try: t += "\n" + live_reference_text()       # the hub's own queued / armed ot-run clients name the rt/<sha> a build host will run: sent to the hosts with the pins
     except Exception: pass
     return t
@@ -329,6 +362,9 @@ def _prune_snapshots_locked(root, keep, protect, text, rm):
     cur = current(root)
     stay = {d.name for d in snaps[:keep]} | {cur, *protect}
     text = names_in_use_text() if text is None else text
+    if RT_PINS_UNREADABLE in text:
+        log(f"{root} prune skipped: {PINS_LIVE_REL} exists but cannot be read")
+        return []
     try: text = text + "\n" + live_reference_text()                    # this host's own processes, queued units and armed waiters too (on a build host `text` came from the hub)
     except Exception: pass
     gone = []
@@ -1034,6 +1070,9 @@ def prune_build_hosts(pins, hosts=None):
 
     hs = list(dict.fromkeys(HOSTS if hosts is None else hosts))
     if not hs:
+        return
+    if RT_PINS_UNREADABLE in pins:
+        log(f"host prune skipped: {PINS_LIVE_REL} exists but cannot be read")
         return
 
     # Each remote check looks for a 12-character lowercase hex snapshot name
