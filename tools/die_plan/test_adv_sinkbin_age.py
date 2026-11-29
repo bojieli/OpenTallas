@@ -74,3 +74,30 @@ def test_no_placed_record_and_no_bins_are_not_checked(tmp_path):
 
 def test_never_raises():
     assert A.findings(None, "p")[0].startswith("WARN ADV-SINKBIN-AGE not checked")
+
+
+def test_pre_keywords_do_not_break_the_check():
+    """ADV-SINKBIN-AGE PRE crash 11-27 (rt 7fb0b8cad197): plan_advisory.run passes asbuilt= / baseline= / bind_out= to every
+    advisory; census() refused them with a TypeError, so PRE read the check as not checked on every gate.  A plan with no bins,
+    one with bins in an old format, and one with an unreadable bins file all yield WARN lines only, never a raise."""
+    import json as _json
+    import tempfile as _tf
+    from pathlib import Path as _P
+    import adv_sinkbin_age as SBA
+    import plan_advisory as PA
+    d = _P(_tf.mkdtemp(prefix="sba-kw-"))
+    (d / "old_bins.json").write_text(_json.dumps([[1, 2, 3]]))           # old format: a bare list, no dict / no stamps
+    (d / "bad_bins.json").write_text("{not json")
+    plans = [
+        {"partitions": [{"type": "a"}], "partition_types": {"a": {"clock": {"tap_mode": "density"}}}},
+        {"partitions": [{"type": "a"}], "partition_types": {"a": {"clock": {"tap_mode": "density", "sink_bins_file": "old_bins.json"}}}},
+        {"partitions": [{"type": "a"}], "partition_types": {"a": {"clock": {"tap_mode": "density", "sink_bins_file": "bad_bins.json"}}}},
+        {"partition_types": {"a": "not-a-dict"}},
+    ]
+    for raw in plans:
+        pp = str(d / "plan.json")
+        out = SBA.findings(raw, pp, tree=str(d), asbuilt="/x/asbuilt.json", baseline="/x/base.json", bind_out="/x/bind")
+        assert out and all(x.startswith("WARN ADV-SINKBIN-AGE") for x in out), out
+        assert not any("TypeError" in x for x in out), out
+        lines = PA.run(raw, pp, str(d), checks=["SINKBIN-AGE"], jobs=1, asbuilt="/x/asbuilt.json", baseline="/x/base.json")
+        assert not any("not checked" in x and "TypeError" in x for x in lines), lines

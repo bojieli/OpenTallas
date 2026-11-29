@@ -115,7 +115,9 @@ def _fmt(t):
     return datetime.datetime.fromtimestamp(t, datetime.timezone.utc).strftime("%m-%d %H:%M")
 
 
-def census(raw, plan_path, tree=None, cache=None, kit_sinks=None, placed_times=None, bins_times=None, slack_s=SLACK_S):
+def census(raw, plan_path, tree=None, cache=None, kit_sinks=None, placed_times=None, bins_times=None, slack_s=SLACK_S,
+           **_pre_kw):
+    # _pre_kw: PRE passes asbuilt= / baseline= / bind_out= to every advisory (plan_advisory.run); this check ignores them
     """-> (rows, summary): rows per placed soft type with a clock, each dict(type, verdict in STALE|FRESH|NOT-CHECKED, ...)"""
     cache = cache if isinstance(cache, dict) else (_ATL.load_cache(cache)[0] or {})
     kit_sinks = kit_sinks if isinstance(kit_sinks, dict) else (_SB.load_kit_sinks(kit_sinks)[0] or {})
@@ -175,7 +177,12 @@ def _findings(raw, plan_path, tree=None, max_lines=MAX_LINES, **kw):
     return out
 
 
+CENSUS_KW = ("cache", "kit_sinks", "placed_times", "bins_times", "slack_s", "max_lines")
+
+
 def findings(raw, plan_path, tree=None, **kw):
+    """PRE entry point: unknown keywords (asbuilt, baseline, bind_out, ...) are dropped; any error is a WARN line, never a raise"""
+    kw = {k: v for k, v in kw.items() if k in CENSUS_KW}
     try:
         return _findings(raw, plan_path, tree, **kw)
     except Exception as e:  # noqa: BLE001 -- an estimator reports, never stops
