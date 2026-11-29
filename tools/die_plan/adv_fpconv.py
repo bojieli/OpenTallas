@@ -38,9 +38,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import adv_geom_static as G  # noqa: E402
 import leg405_perbit as LB  # noqa: E402
+import leg_ps_model as PS  # noqa: E402
 
 TOL = 0.01
-LEG_UM = 405.0
+# TOOL-STAGEBAL T4 11-29: OT_PRE_LEG_MODEL=ps -> the ps reach of leg_ps_model (calibrated ps/um table); unset = the 405 um rule
+LEG_UM = PS.leg_limit_um()
 RELAY_STACK = 4
 CELL_UM2 = 0.38
 BIN_UM = 100.0
