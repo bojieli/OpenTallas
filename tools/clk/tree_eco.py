@@ -52,6 +52,7 @@ import math
 import os
 import statistics
 import sys
+import time
 from collections import defaultdict
 from pathlib import Path
 
@@ -271,7 +272,7 @@ def keep_interval(v0, p, ks):
 def eco(base, cur_taps, site, model, part_region, part_type=None, part_box=None, match_um=0.05, max_leaf_leg_um=2.0,
         resite_types=(), lift_tol_ps=1.0, nrep_fn=None, target="local", k_local=4, early=None, calib=None,
         balance_types=(), balance_ps=None, max_attach_leg_um=None, near_um=0.0, keep=None, redo=(), core_off=None,
-        core_tol_ps=None, no_feed_hang=False, max_added_kids=None, core_reach_um=1500.0, pin=None):
+        core_tol_ps=None, no_feed_hang=False, max_added_kids=None, core_reach_um=1500.0, pin=None, progress=0):
     """base: tree.json dict; cur_taps [(part, port, x, y)]; site: object with legal(q) / nearest(q); part_region {part: region}.
     calib: None or dict(node={id: routed ps}, tap={(part, port): routed ps}, leg=(c0, c1)) (load_calib).
     near_um: an unmatched tap within near_um of a gone base tap (any part) keeps that leaf, slid onto it (NEAR pass).
@@ -466,52 +467,82 @@ def eco(base, cur_taps, site, model, part_region, part_type=None, part_box=None,
     for prt, lst in free.items():
         free_by_region[part_region.get(prt)].extend(lf for lf in lst if lf not in pinned)
     queue = list(forced)
-    while pending or queue:
+
+    def best_option(w):
+        """w's cheapest attach option on the current state, or None: (cost, how, leaf, parent, arrival), q"""
+        q = site.nearest(w["xy"]) if not site.legal(w["xy"]) else w["xy"]
+        dtap = man(q, w["xy"])
+        opts, long_ = [], []
+        for lf in free_by_region.get(w["region"], ()):   # any part of the region (FABLE eco7 #2: a split part)
+            if lf in used_free:
+                continue
+            pa = nodes[lf]["parent"]
+            long_.append(max_attach_leg_um is not None and man((nodes[pa]["x"], nodes[pa]["y"]), q) > max_attach_leg_um)
+            a = arr0[pa] + newleg(model.leg(man((nodes[pa]["x"], nodes[pa]["y"]), q)) + model.tap(dtap))
+            opts.append((abs(a - w["target"]) if w["target"] is not None else 0.0, "reuse", lf, pa, a))
+        is_core = w["kind"] == "core"
+        # a core tap planned EARLY needs an upstream branch: any internal node of the die within core_reach_um
+        # (a buffered leg isolates the trunk; one added inverter load), no fan-out-under penalty, no soft cap
+        cands = all_internal if is_core else internal.get(w["region"], ())
+        for c in cands:
+            cv = nodes[c]
+            if no_feed_hang and cv.get("feed") and not is_core:
+                continue               # a feed trunk serves whole downstream regions (FABLE eco7 #5)
+            if max_added_kids is not None and (added[c] >= max_added_kids or c in core_par):
+                continue               # no fan-out stacking, no load on a core-tap driver (FABLE eco7 #6)
+            L = man((cv["x"], cv["y"]), q)
+            if L > (core_reach_um if is_core else 4 * model.rep):
+                continue
+            long_.append(max_attach_leg_um is not None and L > max_attach_leg_um and not is_core)
+            a = arr0[c] + newleg(model.leg(L) + model.kf + model.tap(dtap))
+            pen = model.kf + (0.0 if is_core else 0.05 * model.kf * ntap_under.get(c, 0))
+            opts.append(((abs(a - w["target"]) if w["target"] is not None else 0.0) + pen, "hang", None, c, a))
+        if any(not x for x in long_):  # soft cap: a long re-laid leg routes far slower than the stage model (HEAD W9
+            opts = [o for o, x in zip(opts, long_) if not x]   # eco7: 240-280 um legs +70 ps); only when nothing shorter
+        if not opts:
+            return None, q
+        return min(opts, key=lambda z: (z[0], z[3])), q
+
+    # ATTACH order = the old full re-scan's: the cheapest best option over all pending taps, ties to the earliest pending
+    # tap.  P-DIEJOB-NO-PROGRESS (HEAD-TILE-R4 11-29): that re-scan was O(P^2 C) -- the hd_tile pocket ECO (~20k moved taps)
+    # ran > 3.5 h on one core.  Now each pending tap caches its best option in a heap, and a tap is re-priced the moment
+    # its cached best is taken (its freed leaf reused, or its hang node at max_added_kids).  Only then can its best change:
+    # options only ever disappear, and the soft long-leg cap can only lift (a cheaper long option returns) when the last
+    # short option -- which is then the best -- goes.  Same picks, O(P C log P).
+    import heapq
+    order = {id(w): k for k, w in enumerate(pending)}
+    heap, ver, by_opt = [], {}, defaultdict(set)
+
+    def key_of(o):
+        return ("reuse", o[2]) if o[1] == "reuse" else ("hang", o[3])
+
+    def push(w):
+        k = order[id(w)]
+        ver[k] = ver.get(k, 0) + 1
+        o, q = best_option(w)
+        if o is not None:
+            heapq.heappush(heap, (o[0], k, ver[k], o, q, w))
+            by_opt[key_of(o)].add(k)
+
+    by_k = {order[id(w)]: w for w in pending}
+    for w in pending:
+        push(w)
+    t_start, n_done = time.time(), 0
+    placed = set()
+    next_id = max(nodes) + 1          # nodes only grow inside ATTACH (prune runs after it)
+    while queue or heap:
         if queue:
             w, o, q = queue.pop(0)
-            best = (w, o, q)
-            pending.append(w)          # removed again below
         else:
-            best = None
-        for w in (pending if best is None else ()):
-            q = site.nearest(w["xy"]) if not site.legal(w["xy"]) else w["xy"]
-            dtap = man(q, w["xy"])
-            opts, long_ = [], []
-            for lf in free_by_region.get(w["region"], ()):   # any part of the region (FABLE eco7 #2: a split part)
-                if lf in used_free:
-                    continue
-                pa = nodes[lf]["parent"]
-                long_.append(max_attach_leg_um is not None and man((nodes[pa]["x"], nodes[pa]["y"]), q) > max_attach_leg_um)
-                a = arr0[pa] + newleg(model.leg(man((nodes[pa]["x"], nodes[pa]["y"]), q)) + model.tap(dtap))
-                opts.append((abs(a - w["target"]) if w["target"] is not None else 0.0, "reuse", lf, pa, a))
-            is_core = w["kind"] == "core"
-            # a core tap planned EARLY needs an upstream branch: any internal node of the die within core_reach_um
-            # (a buffered leg isolates the trunk; one added inverter load), no fan-out-under penalty, no soft cap
-            cands = all_internal if is_core else internal.get(w["region"], ())
-            for c in cands:
-                cv = nodes[c]
-                if no_feed_hang and cv.get("feed") and not is_core:
-                    continue               # a feed trunk serves whole downstream regions (FABLE eco7 #5)
-                if max_added_kids is not None and (added[c] >= max_added_kids or c in core_par):
-                    continue               # no fan-out stacking, no load on a core-tap driver (FABLE eco7 #6)
-                L = man((cv["x"], cv["y"]), q)
-                if L > (core_reach_um if is_core else 4 * model.rep):
-                    continue
-                long_.append(max_attach_leg_um is not None and L > max_attach_leg_um and not is_core)
-                a = arr0[c] + newleg(model.leg(L) + model.kf + model.tap(dtap))
-                pen = model.kf + (0.0 if is_core else 0.05 * model.kf * ntap_under.get(c, 0))
-                opts.append(((abs(a - w["target"]) if w["target"] is not None else 0.0) + pen, "hang", None, c, a))
-            if any(not x for x in long_):  # soft cap: a long re-laid leg routes far slower than the stage model (HEAD W9
-                opts = [o for o, x in zip(opts, long_) if not x]   # eco7: 240-280 um legs +70 ps); only when nothing shorter
-            if not opts:
-                continue
-            o = min(opts, key=lambda z: (z[0], z[3]))
-            if best is None or o[0] < best[1][0]:
-                best = (w, o, q)
-        if best is None:
-            break
-        w, o, q = best
-        pending.remove(w)
+            cost0, k, vk, o, q, w = heapq.heappop(heap)
+            if vk != ver[k]:
+                continue                       # superseded entry
+            ver[k] += 1
+            placed.add(id(w))
+        n_done += 1
+        if progress and n_done % progress == 0:
+            print(f"TREE-ECO-PROGRESS attached {n_done} pending {len(by_k) - len(placed)} {time.time() - t_start:.0f} s",
+                  flush=True)
         cost, how, lf, pa, a = o
         if how == "reuse":
             used_free.add(lf)
@@ -522,7 +553,8 @@ def eco(base, cur_taps, site, model, part_region, part_type=None, part_box=None,
             v["_ntap"] = 1
             nid = lf
         else:
-            nid = max(nodes) + 1
+            nid = next_id
+            next_id += 1
             cv = nodes[pa]
             nodes[nid] = dict(id=nid, x=round(q[0], 3), y=round(q[1], 3), parent=pa, level=cv.get("level", 0) + 1, kids=[],
                               region=cv.get("region"), req_xy=[round(q[0], 3), round(q[1], 3)],
@@ -530,10 +562,16 @@ def eco(base, cur_taps, site, model, part_region, part_type=None, part_box=None,
                               **({"dme": cv["dme"]} if cv.get("dme") else {}))
             cv["kids"] = list(cv["kids"]) + [nid]
             added[pa] += 1
+        hit = ("reuse", lf) if how == "reuse" else \
+            (("hang", pa) if max_added_kids is not None and added[pa] >= max_added_kids else None)
+        for k2 in sorted(by_opt.pop(hit, ())) if hit else ():   # taps whose cached best was just taken: re-price now
+            if id(by_k[k2]) not in placed and by_k[k2] is not w:
+                push(by_k[k2])
         p, port, x, y = cur_taps[w["ci"]]
         new_taps.append([p, port, x, y, nid])
         att.append(dict(part=p, port=port, kind=w["kind"], how=how, node=nid, parent=pa, target_ps=None if w["target"] is None else round(w["target"], 1),
                         model_ps=round(a, 1), err_ps=None if w["target"] is None else round(a - w["target"], 1)))
+    pending = [w for w in pending if id(w) not in placed]
     unplaced = [dict(part=w["part"], port=w["port"]) for w in pending]
     removed = []
     for lst in free.values():
@@ -809,7 +847,8 @@ def main(argv=None):
                           if a.keep_attach else None),
                     redo=[tuple(r.split(":", 1)) for r in a.redo.split(",") if r],
                     core_off=core_off, core_tol_ps=a.core_tol_ps, no_feed_hang=a.no_feed_hang,
-                    max_added_kids=a.max_added_kids, core_reach_um=a.core_reach_um)
+                    max_added_kids=a.max_added_kids, core_reach_um=a.core_reach_um,
+                    progress=int(os.environ.get("OT_ECO_PROGRESS", "1000")))   # ATTACH progress line every N taps
     sha = lambda f: hashlib.sha256(Path(f).read_bytes()).hexdigest()
     tree["meta"]["eco"].update(base_tree=str(a.base_tree), base_tree_sha256=sha(a.base_tree), plan=str(a.plan),
                                plan_sha256=sha(a.plan))
