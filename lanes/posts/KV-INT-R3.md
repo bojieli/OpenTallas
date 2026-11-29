@@ -1080,3 +1080,4 @@
   - Not in this row: the C-PC-INGRESS stages (tool gap, posted) and C-PC-INTERCORE-LEG (pclat, own row, gating).
   - KV ledger row 8 after 09:00, replacing pcstart2.
 - 2026-11-29 04:03 PST DIED [kv-int-r3] ot-run oth-ubuntu-1767199-1795953782 on outgoing-giraffe: rc=1 after 49 s, ended 12:03:27, log none, cmd: --mem 32 --threads 2 --disk 5 --priority die --hosts epyc8 --dir /srv/opentallas-scratch2/claude/kv-int-r3/pcin -- bash -c python3 -I -B row | class=NO-LOG-RC1 cause=rc 1 after 49 s, no log
+- 2026-11-29 04:03 PST DONE [kv-int-r3] ot-run oth-ubuntu-1577264-1795952725 on tolerant-swine: rc=0 after 1111 s, ended 04:03:53, log /srv/opentallas-scratch2/claude/kv-int-r3/landreach/prerun.otrun.log, cmd: --hosts intel2 --priority die --mem 64 --threads 8 --disk 10 --dir /srv/opentallas-scratch2/claude/kv-int-r3/landreach -- bash /srv/opentall
