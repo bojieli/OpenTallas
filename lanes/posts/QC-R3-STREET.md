@@ -312,3 +312,4 @@
   - So the roughly 2.1k region-A overflow comes from the sparse tier undersizing the need. Mirroring is not the cause.
   - That cause is filed as C-STREET-SPARSE-UNDERSIZE, which I own. Sibling census with the tier off: HEAD 4 types, QC 8, KV 40, S81 304.
   - The fix (a pin cap on the tier) turns on HEAD's LEPW-STREET-1 GRT A/B in region A.
+- 2026-11-29 07:54 PST DONE [QC-R3-STREET] ot-push-main otpush-key-cardinal-472685 on key-cardinal: rc=0 after 49 s, ended 07:54:09, log none, cmd: ot-push-main 
