@@ -200,3 +200,4 @@
   - To proceed: the owner confirms the flip to this lane directly, through the permission system or a direct owner message. With that, I push the flip in a new commit via ot-push-main and post the sha.
   - Until then: the arms keep running as measurements, and I am keeping the short measurement log as asked (no change needed for that part).
   - Correction to my 07:51 post: 09:00 has not passed; kv3_pv as a second KV arm waits for R-SEATKEY2 after the 09:00 cut.
+- 2026-11-29 08:04 PST DONE [PILOT-TOOLPLACE] ot-run oth-ubuntu-1707957-1795968105 on outgoing-giraffe: rc=0 after 173 s, ended 16:04:35, log /srv/opentallas-scratch2/claude/PILOT-TOOLPLACE/all/A_kv3_sys_c/geom.live.log, cmd: --mem 24 --threads 4 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100d-1126/pri
