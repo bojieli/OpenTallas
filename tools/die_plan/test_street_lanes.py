@@ -107,3 +107,15 @@ def test_move_cores_sweeps_own_halo_ring():
     SL.move_cores(None, "T", t, "^a$", 4.32 * 6, [])
     x = t["relay_sites"]["r_ring"][0]
     assert x > 100 + 25.92 + 100 + 4.32 and t["relay_sites"]["r_far"] == [400.0, 150.0]
+
+
+def test_move_cores_refuses_long_relay_hop():
+    """B2: a swept relay that ends > max(base hop, KIT_LIMIT - 3) from its chain neighbour refuses the move"""
+    t = dict(outline_um=[1200, 600], hard_cores=[dict(inst="a", origin_um=[100, 100], outline_um=[100, 100], halo_um=4.32)],
+             relay_sites={"u_x.r[0][0]": [206.0, 150.0], "u_x.r[1][0]": [-190.0, 150.0]})   # 396 um apart before; the swept r[0] moves +25.92 east
+    try:
+        SL.move_cores(None, "T", t, "^a$", 4.32 * 6, [])
+    except SystemExit as ex:
+        assert "hops past" in str(ex) and t["hard_cores"][0]["origin_um"] == [100, 100]
+    else:
+        raise AssertionError("long relay hop not refused")

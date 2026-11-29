@@ -899,8 +899,40 @@ def move_cores(P, tn, t, rx, dx, log):
         raise
 
 
+_RELAY_RE = (re.compile(r"(.*)\.r\[(\d+)\]\[(\d+)\]$"), re.compile(r"(.*)\.q\[(\d+)\]$"))
+
+
+def relay_chain_hops(rs):
+    """{(chain, bit): max Manhattan hop between consecutive relay stages}: relay sites named X.r[stage][bit] ... X.q[bit]
+    (the q register is the chain's last stage)"""
+    ch = defaultdict(dict)
+    for n, p in rs.items():
+        m = _RELAY_RE[0].match(n)
+        if m:
+            ch[(m.group(1), int(m.group(3)))][int(m.group(2))] = p
+            continue
+        m = _RELAY_RE[1].match(n)
+        if m:
+            ch[(m.group(1), int(m.group(2)))][10 ** 6] = p
+    out = {}
+    for k, st in ch.items():
+        pts = [st[s] for s in sorted(st)]
+        if len(pts) > 1:
+            out[k] = max(abs(a[0] - b[0]) + abs(a[1] - b[1]) for a, b in zip(pts, pts[1:]))
+    return out
+
+
+def station_hops(e):
+    """max Manhattan hop along an internal station chain from_um -> regs_um -> to_um"""
+    pts = [p for p in [e.get("from_um")] + list(e.get("regs_um") or []) + [e.get("to_um")] if p]
+    return max((abs(a[0] - b[0]) + abs(a[1] - b[1]) for a, b in zip(pts, pts[1:])), default=0.0)
+
+
 def _move_cores(t, tn, mv, cores, dx, box, grow, old_foot, log):
     W, H = t["outline_um"]
+    # REVA B2/B3 (11-29): a move may not lengthen any relay or station hop past max(its base hop, KIT_LIMIT - 3)
+    hop0 = relay_chain_hops(t.get("relay_sites") or {})
+    st0 = {e.get("conn"): station_hops(e) for e in t.get("internal_stations", []) or []}
     for k in mv:
         cores[k]["origin_um"] = [round(cores[k]["origin_um"][0] + dx, 4), cores[k]["origin_um"][1]]
     for k in mv:
@@ -962,6 +994,13 @@ def _move_cores(t, tn, mv, cores, dx, box, grow, old_foot, log):
               if any(c[0] < p[0] < c[2] and c[1] < p[1] < c[3] for c in body)]
     if stuck:
         raise SystemExit(f"--move {tn}: {len(stuck)} relay / station sites inside a core + halo after the move: {stuck[:5]}")
+    lim = IC.KIT_LIMIT_UM - 3
+    long_r = sorted(((h, k) for k, h in relay_chain_hops(rs).items() if h > max(hop0.get(k, 0.0), lim) + 1e-6), reverse=True)
+    long_s = sorted(((station_hops(e), e.get("conn")) for e in t.get("internal_stations", []) or []
+                     if station_hops(e) > max(st0.get(e.get("conn"), 0.0), lim) + 1e-6), reverse=True)
+    if long_r or long_s:
+        raise SystemExit(f"--move {tn}: hops past max(base, {lim:.0f} um): {len(long_r)} relay chains {[(round(h, 1), k[0][-40:]) for h, k in long_r[:3]]}, "
+                         f"{len(long_s)} station chains {[(round(h, 1), c) for h, c in long_s[:3]]}")
     gaps = sorted({round(min((box(h, False)[0] for h in cores if box(h, False)[0] >= box(cores[k], False)[2] - 1e-6
                                 and box(h, False)[1] < box(cores[k], False)[3] and box(h, False)[3] > box(cores[k], False)[1]),
                                default=W) - box(cores[k], False)[2], 2) for k in mv})
