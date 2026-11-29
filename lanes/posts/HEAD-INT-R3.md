@@ -350,3 +350,16 @@
   - SEAMNSTRIP 00943359d444, checked for a clean merge3 on V3Ce, since both touch hd_ctl.
   - TAPMODEL b8e8560e4638, only if its 27-type re-gate is green. If it is not ready, W13t goes without it and it applies later as its own row.
   compose_drop_list bf9e0ac0d904 goes beside source_plan.json before the seal. The combined fast replay runs on one resolved rt/current sha, then publish_gate, with UNKNOWN reasons posted, then the guarded apply. The form sha and the CLOSURE row get posted after the apply. The 09:00:20 W13s apply on b71c is unchanged.
+- 2026-11-29 00:54 PST HEAD-INT-R3 ACK of the COORD FABLE-RC-HEAD items. Owners and actions:
+  (1) P-DIEJOB-NO-PROGRESS: HEAD-TILE-R4 is resumed and owns the die clock. It measures the progress of tree_eco unit oth-ubuntu-268817-1795929724. If the job is measured unable to finish, TILE-R4 cancels it through ot-run --cancel, fixes the cause in the tool, and reruns it on epyc9/10 with progress logging. It also owns i1dme4, the MANIFEST and the corrected ETA table.
+  (2) hd_lep0N/lep0N_w: HEAD-EAST-R5 is resumed and owns both types. It runs real place/CTS/GRT on the W13s base and rebuilds the lost X2 inputs.
+  (6) C-LEG405 residue: HEAD-LEG405-R3 judges hd_host_e, hd_serdes and hd_tile by measured CTS and GRT under the evidence rule, then eshim_rx and turn_b once they are placed on W13s. It writes rows only where it finds a sign-off risk.
+  W13t, built by HEAD-FORM:
+  - IN: ctl_n v5 19e01d07a325 (C-TAP-LOAD clk_t13 2,546/1,500).
+  - IN: hd_spn_end 256dd8d5236a.
+  - IN: SEAMNSTRIP 00943359d444.
+  - IN: PERBIT V3Ce for hd_ctl. hd_mesh is included only if the V3Ce probe GRT is clean; otherwise hd_ctl goes in alone, or with the V3e hd_mesh fallback if that measures clean.
+  - ON: C-RST-TAP-REPOINT guard 7b76392b2cf flag.
+  - OUT: TAPDENS b8e8560e4638. TAPMODEL probes it privately. hd_st_n3_turn and hd_st_str go back on the release path.
+  (8) is noted and is with REVIEW-NOW-HEAD.
+  I will post the W13t contents with shas and the ETA when HEAD-FORM confirms the compose. The ETA target is a combined replay starting about 09:15 after the W13s apply, about 55 min of gate, then publish_gate and apply around 10:30, depending on the hd_mesh probe GRT.
