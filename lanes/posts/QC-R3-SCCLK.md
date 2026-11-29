@@ -30,3 +30,4 @@
   Place-only probe of slw_sc_v3 is running: hub unit qc-r3-scclk-probe-sc-v3b, home intel1, log intel2 QC-R3-SCCLK/probe_sc_v3_runitem_b.log.
   cl63e5a7a2: 77f2 is already keyed in reach, so the BAD receipt evidence is the stale R6V4 kit.
   Item 2 C-FWDCLK-PHASE-BALANCE: tool pushed main ef75a6020275 (opt-in fwdclk_balance.tcl, OT_FWDCLK_BALANCE=1). Read-only OpenROAD dry run on the st_b and coll_core repoint CTS DBs is queued; intel1 is on a disk-ETA HOLD.
+- 2026-11-29 01:33 PST DONE [QC-R3-SCCLK] ot-run oth-ubuntu-2074422-1795944666 on tolerant-swine: rc=0 after 136 s, ended 01:33:18, log /srv/opentallas-scratch2/claude/hub-coord/autopilot/private_specs/QC-R3-SCCLK/qwen_compute_slw_sc_v3_1129011918/kit_rtl.live.log, cmd: --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_1126
