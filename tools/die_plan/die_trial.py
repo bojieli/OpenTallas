@@ -4078,6 +4078,7 @@ def tree_netlist(nodes, taps, rep_um=450.0, site=None, tap_pad=None, tap_pad_sit
                 chain.append(parent_of[chain[-1]])
             before_cost[i] = chain_ps([before_xy[c] for c in reversed(chain)])
         place = physical_pack(site,place,pinned={node_buf[i] for i in (pinned or ()) if i in node_buf})
+        pack_broken = []
         xy = {name:(x,y) for name,x,y in place}
         for i,nd in nodes.items():
             nd["x"],nd["y"] = xy[node_buf[i]]
@@ -4090,8 +4091,14 @@ def tree_netlist(nodes, taps, rep_um=450.0, site=None, tap_pad=None, tap_pad_sit
             while chain[-1] != target:
                 chain.append(parent_of[chain[-1]])
             pts = tuple(xy[c] for c in reversed(chain))
-            if max(_man(a,b) for a,b in zip(pts,pts[1:])) > DME_ACTUAL_MAX_UM+1e-6:
-                raise ValueError("body home allocation broke physical clock reach; re-plan before build")
+            hop = max(_man(a,b) for a,b in zip(pts,pts[1:]))
+            if hop > DME_ACTUAL_MAX_UM+1e-6:
+                # PACK-REACH-DIAG 11-29: name every broken leg (node, packed hop, pre-pack hop, the cells moved most) so the
+                # re-plan can see whether a keepout pushed one cell or the leg itself was planned at the limit
+                pre = tuple(before_xy[c] for c in reversed(chain))
+                mv = sorted(((round(_man(before_xy[c], xy[c]), 1), c) for c in chain), reverse=True)[:3]
+                pack_broken.append((round(hop, 1), i, round(max(_man(a,b) for a,b in zip(pre,pre[1:])), 1), mv))
+                continue
             nd["physical_leg"] = dict(chain=pts,stages=len(pts)-1,delay_ps=chain_ps(pts),
                                       wire_um=sum(_man(a,b) for a,b in zip(pts,pts[1:])),
                                       repairs=old.get("repairs",()) if old else (),
@@ -4100,6 +4107,11 @@ def tree_netlist(nodes, taps, rep_um=450.0, site=None, tap_pad=None, tap_pad_sit
             nd["detour"] = [list(q) for q in pts]
             pa = nodes[nd["parent"]]
             nd["detour_um"] = round(nd["physical_leg"]["wire_um"]-_man((pa["x"],pa["y"]),(nd["x"],nd["y"])),1)
+        if pack_broken:
+            pack_broken.sort(reverse=True)
+            raise ValueError("body home allocation broke physical clock reach; re-plan before build: %d legs over %g um, "
+                             "worst (packed hop, node, pre-pack hop, [(moved um, cell)]) %s"
+                             % (len(pack_broken), DME_ACTUAL_MAX_UM, pack_broken[:8]))
     return "\n".join(v) + "\n", place, tap_ports, node_buf, parent_of
 
 
