@@ -244,3 +244,4 @@
   - Older binds (no record) map by /rtl/ | /physical/ path only, as asbuilt does.
   - Not yet converted: the other readers of raw bind.f text (kit_wave source staging / missing-source check, kit_store, source_follow, publish_apply). They still need the original paths; next on my queue.
   - The c9seal_tree/rtl ot-delete at 05:23:33 PST was not SHARED-CODE: none of my commands touched that path.
+- 2026-11-29 07:34 PST DIED [shared-code] ot-push-main otpush-key-cardinal-3653094 on key-cardinal: rc=4 after 570 s, ended 07:34:41, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
