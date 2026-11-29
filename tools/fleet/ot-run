@@ -500,13 +500,19 @@ def _cands(seq):
         if t in _REDIR or _re.fullmatch(r"\d*>>?&?\d*", t):
             prev = ">"
             continue
+        if t in _SHKW and cmd is None:
+            continue                     # shell keyword (then/do/...): the command is still to come
+        if (cmd is None or cmd in _ASSIGNCMD) and _ASSIGN.match(t):
+            # NAME=value prefix or export/local NAME=value: never an input path; an out-ish name (OUT=, LOG=, WORK=) marks
+            # its value made, as before (kit_rtl `OUT=<W>/rtl bash -c post.d` covers the earlier `--kit <W>/rtl`)
+            _n, _, _v = t.partition("=")
+            _v = _v.strip("\"',;")
+            if _OUTFLAG.search(_n.rstrip("+")) and _v.startswith(_ROOTS) and not _re.search(r"[*?\[\]{}$`~]|://", _v):
+                made.append(_v.rstrip("/"))
+            continue
         if cmd is None:
-            if t in _SHKW or _ASSIGN.match(t):
-                continue                 # shell keyword (then/do/...) or a NAME=value prefix assignment: the command is still to come
             cmd, prev = os.path.basename(t), ""
             continue
-        if cmd in _ASSIGNCMD and _ASSIGN.match(t):
-            continue                     # export/local/declare NAME=value: a variable, not an input path
         flag, word = "", t
         if "=" in t and (t.startswith("-") or not t.startswith("/")):
             flag, _, word = t.partition("=")

@@ -223,3 +223,17 @@ def test_shell_assignment_path_is_not_an_input(tmp_path):
     assert r and "missing input " + miss in r[0][1]
     r = q(["bash", "-c", "python3 x.py cfg=%s" % miss])
     assert r and "missing input " + miss in r[0][1]
+
+
+@needs_r2
+def test_out_named_assignment_still_marks_its_path_made(tmp_path):
+    # kit_wave kit_rtl: `python3 bind.py kit-rtl ... --kit <W>/rtl && TYPE=t OUT=<W>/rtl PLAN=p bash -c <post.d step>` (b38b3 regression)
+    w = R2 + "/zz_pf_x"
+    here = str(tmp_path)
+    (tmp_path / "x.py").write_text("pass\n")
+    q = lambda cmd: run_local(tmp_path, cmd, here)
+    assert q(["bash", "-c", "cd %s && python3 x.py kit-rtl p --kit %s/rtl && TYPE=t OUT=%s/rtl PLAN=p bash -c true step" % (here, w, w)]) == []
+    assert q(["bash", "-c", "export LOG_DIR=%s/logs; python3 x.py --in %s/logs/a.json" % (w, w)]) == []
+    # a non-out assignment does not hide a real missing input
+    r = q(["bash", "-c", "R=%s/rtl python3 x.py --kit %s/rtl" % (w, w)])
+    assert r and "missing input " + w + "/rtl" in r[0][1]
