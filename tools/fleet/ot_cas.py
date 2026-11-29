@@ -154,17 +154,20 @@ def read_object(store, sha):
 # ---- hash cache ---------------------------------------------------------------------------------------------------------------------------------
 class HashCache:
     """(dev, ino, size, mtime_ns, ctime_ns, salt) -> digest.  salt names the normalization a digest was made under ('' = raw bytes).
-    Autocommit + WAL (a parallel stage on the host never waits on another's open transaction); any sqlite error is a cache miss.
+    WAL, synchronous=NORMAL, puts batched into short transactions (<= 500 rows / 2 s; flushed at close): one fsync per file made a 20k-file
+    walk on a busy disk take many minutes.  Transactions stay short so a parallel stage never waits long; any sqlite error is a cache miss.
     A file changed in the last 2 s is never cached (an mtime tick can hide a same-size rewrite)."""
 
     def __init__(self, store, path=None):
         p = path or os.path.join(store, "index", "hash.sqlite")
         self.n_hash = self.n_hit = 0
         self.db = None
+        self.pending, self.t_flush = {}, time.time()
         try:
             os.makedirs(os.path.dirname(p), exist_ok=True)
             self.db = sqlite3.connect(p, timeout=30, isolation_level=None)
             self.db.execute("pragma journal_mode=wal")
+            self.db.execute("pragma synchronous=normal")
             self.db.execute("create table if not exists h2 (dev int, ino int, size int, mtime int, ctime int, salt text, sha text, "
                             "primary key (dev, ino, size, mtime, ctime, salt))")
         except (sqlite3.Error, OSError):
@@ -176,6 +179,9 @@ class HashCache:
     def get(self, st, salt):
         if self.db is None:
             return None
+        k = self._k(st, salt)
+        if k in self.pending:
+            return self.pending[k]
         try:
             r = self.db.execute("select sha from h2 where dev=? and ino=? and size=? and mtime=? and ctime=? and salt=?", self._k(st, salt)).fetchone()
         except sqlite3.Error:
@@ -185,13 +191,27 @@ class HashCache:
     def put(self, st, salt, sha):
         if self.db is None or time.time_ns() - max(st.st_mtime_ns, st.st_ctime_ns) < 2_000_000_000:
             return
+        self.pending[self._k(st, salt)] = sha
+        if len(self.pending) >= 500 or time.time() - self.t_flush > 2:
+            self.flush()
+
+    def flush(self):
+        rows, self.pending, self.t_flush = [k + (v,) for k, v in self.pending.items()], {}, time.time()
+        if self.db is None or not rows:
+            return
         try:
-            self.db.execute("insert or replace into h2 values (?,?,?,?,?,?,?)", self._k(st, salt) + (sha,))
+            self.db.execute("begin")
+            self.db.executemany("insert or replace into h2 values (?,?,?,?,?,?,?)", rows)
+            self.db.execute("commit")
         except sqlite3.Error:
-            pass
+            try:
+                self.db.execute("rollback")
+            except sqlite3.Error:
+                pass
 
     def close(self):
         try:
+            self.flush()
             if self.db is not None:
                 self.db.close()
         except sqlite3.Error:

@@ -31,6 +31,28 @@ def publish_pre_baselines(pending, shared):
             continue
 
 
+def root_mounts(environ=None):
+    """the namespace root: the whole host read-only, or -- when the gate runs as a DECLARED action (tools/fleet/ot_action.py --declared,
+    OT_DECLARED_INPUTS) -- only the system, ~/.local and the declared paths, so an undeclared read fails instead of going unkeyed (TOOL-CAS)"""
+    env = os.environ if environ is None else environ
+    try:
+        declared = json.loads(env.get("OT_DECLARED_INPUTS") or "null")
+    except ValueError:
+        declared = None
+    if not isinstance(declared, list):
+        return ["--ro-bind", "/", "/"]
+    home = os.path.expanduser("~")
+    m = ["--proc", "/proc"]
+    for d in ("/usr", "/bin", "/sbin", "/lib", "/lib32", "/lib64", "/libx32", "/etc", "/opt", "/sys", "/snap", "/var/lib", home + "/.local"):
+        m += ["--ro-bind-try", d, d]
+    for d in ("/var/tmp", home + "/.cache"):
+        m += ["--bind-try", d, d]
+    for d in declared:
+        if isinstance(d, str) and d.startswith("/"):
+            m += ["--ro-bind", d, d]
+    return m
+
+
 def run(argv, src, out, ledger=None):
     """Invoke the same gate in a private mount namespace with writable OUT."""
     bwrap = shutil.which("bwrap")
@@ -63,7 +85,7 @@ def run(argv, src, out, ledger=None):
         mounts += ["--overlay-src", str(SHARED_PRE_CACHE), "--tmp-overlay", str(cache)]
     try:
         rc = subprocess.run([
-            bwrap, "--unshare-user", "--die-with-parent", "--ro-bind", "/", "/",
+            bwrap, "--unshare-user", "--die-with-parent", *root_mounts(),
             "--dev-bind", "/dev", "/dev", "--tmpfs", "/tmp", *mounts,
             "--overlay-src", str(src), "--overlay", str(upper), str(work), str(view),
             "--setenv", INNER, str(view), "--setenv", "OT_PRE_BASE_CACHE", str(cache),

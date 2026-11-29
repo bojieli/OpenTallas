@@ -69,3 +69,11 @@ def test_wrapped_stage_hits_in_a_new_attempt_dir(tmp_path, monkeypatch):
         outs.append(p)
         assert (W / "gen.txt").read_text() == '{"v": 1}' and f"KIT {W}" in p.stdout
     assert "OT-ACTION STORED gen" in outs[0].stderr and "OT-ACTION HIT gen" in outs[1].stderr
+
+
+def test_wrap_declared_mode_lists_inputs():
+    sp = {"src": "/srv/x/pub/tree", "tools_rt": "/srv/x/claude/rt/dd297e399df5", "action_mode": "declared", "action_inputs": ["/srv/x/yosys"]}
+    a = shlex.split(KW.ota_wrap(sp, "kit_rtl", "/srv/x/w", "true", "/srv/x/pub/L", "b" * 16))
+    assert "--declared" in a and a[a.index("/srv/x/pub/L") - 1] == "--input"
+    assert a[a.index("/srv/x/claude/rt/dd297e399df5") - 1] == "--immutable" and a[a.index("/srv/x/yosys") - 1] == "--input"
+    assert "--declared" not in shlex.split(KW.ota_wrap({"src": "/srv/x/pub/tree"}, "gen", "/srv/x/w", "true", "/srv/x/pub/tree", "b" * 16))

@@ -16723,6 +16723,13 @@ def ota_wrap(sp, stage, W, cmd, tsrc, bundle, tokens=()):
     args = "".join(f" --root {q(k + '=' + v)}" for k, v in roots) + "".join(f" --token {q(k + '=' + v)}" for k, v in toks)
     if sp.get("src"):                                 # a sealed read-only die tree is keyed by its manifest digest (ot_action checks the seal)
         args += f" --sealed {q(str(sp['src']))}"
+    if sp.get("action_mode") == "declared":           # TOOL-CAS: no tracer; rt/<sha> + mirror are immutable, the launch tree and any
+        args += " --declared"                          # spec action_inputs are keyed by content; an undeclared read fails, then reruns plain
+        for k, v in roots:
+            args += f" --{'input' if k == 'T' else 'immutable'} {q(v)}"
+        for v in sp.get("action_inputs") or ():
+            args += f" --input {q(str(v))}"
+        args += f" --immutable {q(snap_root_of(W))}"   # kit-store snaps/<id> are content-addressed: a snap's name is its content
     return (f"cd {q(W)} && python3 -I {q(ota_tool_dir(bundle) + '/ot_action.py')} run --stage {q(stage)} --work {q(W)}{args} "
             f"-- bash -c {q(cmd)}")
 

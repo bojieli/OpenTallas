@@ -68,7 +68,7 @@ IGNORE_GLOBS = ("*/__pycache__", "*/__pycache__/*", "*.pyc", "/var/tmp/ot-*") + 
 WRITE_OK_PREFIX = ("/dev/", HOME + "/.cache/", "/var/tmp/ot-")    # + the action's private tmp (all of /tmp inside the sandbox)
 NET_TOOLS = ("ssh", "scp", "sftp", "rsync", "curl", "wget", "docker", "podman", "nc", "git-remote-http", "git-remote-https",
              "systemd-run", "systemctl", "ot-run", "ot-run-wave", "ot-job", "ot-heavy")
-EXCLUDE = ("logs", "logs/*", ".ot-action", ".ot-action/*")
+EXCLUDE = ("logs", "logs/*", ".ot-action", ".ot-action/*", ".cow-work", ".cow-work/*")   # .cow-work: row_gate --cow overlay workdir
 # The key's AMBIENT environment: what the scheduler passes through (kit_wave exports a stage's flow env inside its command, which is argv).
 # PATH and HOME are not in it: every binary a stage executes is a traced, hashed read.  Dropped: ot-run / ot-heavy job bookkeeping, the
 # TOOLSTALE reference (the rt/current of the moment, a label, not an input), resource caps, terminal noise.
@@ -305,7 +305,7 @@ def snapshot(W, excl=EXCLUDE):
         keep_d = []
         for dn in dns:
             rel = os.path.join(rd, dn)
-            if excluded(rel, excl):
+            if excluded(rel, excl) or dn == "__pycache__":    # bytecode caches are derived (and embed the work-dir path): never outputs
                 continue
             if os.path.islink(os.path.join(dp, dn)):
                 fns.append(dn)
@@ -315,7 +315,7 @@ def snapshot(W, excl=EXCLUDE):
         names = []
         for fn in fns:
             rel = os.path.join(rd, fn)
-            if excluded(rel, excl):
+            if excluded(rel, excl) or fn.endswith(".pyc"):
                 continue
             names.append(fn)
             p = os.path.join(dp, fn)
@@ -573,6 +573,12 @@ def bwrap_argv(W, tmpdir, cwd):
     return a + ["--chdir", cwd, "--"]
 
 
+def changed_files(W, pre):
+    """True when the stage wrote or changed any file under W (a verdict-coded exit with no output is a setup failure)"""
+    post = snapshot(W, EXCLUDE)
+    return any(pre["files"].get(r) != m for r, m in post["files"].items())
+
+
 def declared_argv(W, tmpdir, cwd, inputs, sealed):
     """DECLARED mode (Bazel-style): an empty root with the system read-only, the declared inputs read-only, W and the private tmp writable,
     no network.  A read of anything else fails inside the stage instead of going unkeyed."""
@@ -586,7 +592,7 @@ def declared_argv(W, tmpdir, cwd, inputs, sealed):
         if os.path.isdir(d):
             a += ["--bind", d, d]
     for d in list(inputs) + list(sealed):
-        a += ["--ro-bind", d, d]
+        a += ["--ro-bind-try", d, d]                  # a missing input is keyed as missing ("M") and stays missing inside
     a += ["--bind", tmpdir, tmpdir, "--bind", W, W, "--chdir", cwd, "--"]
     return a
 
@@ -615,7 +621,7 @@ def run_traced(cmd, cwd, W, tmpdir, sandbox, environ, declared=None):
     """-> (rc, stdout bytes, stderr bytes, trace path); declared: the DECLARED-mode bwrap prefix (no tracer)"""
     tr = os.path.join(tmpdir, "trace.txt")
     if declared is not None:
-        argv = declared + cmd
+        argv = list(declared) + cmd
         open(tr, "w").close()
     else:
         st = shutil.which("strace")
@@ -757,8 +763,8 @@ def build_entry(pk, desc, W, pre, pre_dig, post, T, roots, hc, store, stdout, st
             nd = roots.norm_b(data)
             if nd != data:
                 reloc.append(roots.norm(rel))
-            if any(tok(n).encode() in data for n in roots.paths):
-                why.append(f"output {rel} already contains a root token")
+                if any(tok(n).encode() in data for n in roots.paths):   # only a RELOCATED file is token-expanded on restore: a file that
+                    why.append(f"output {rel} already contains a root token")  # holds token text but no root path is stored raw (ot_action.py)
         else:
             nd = data
             for n in roots.tokens_in(data):
@@ -931,6 +937,8 @@ def main(argv=None):
     ap.add_argument("--env-scrub", action="append", default=[], help="a variable removed from the stage env and the key (a label the stage never reads)")
     ap.add_argument("--declared", action="store_true", help="DECLARED mode: no tracer; the stage sees only the system, --input / --immutable / "
                                                             "--sealed paths (read-only), W and its tmp; key = their digests + the W state")
+    ap.add_argument("--inner-sandbox", action="store_true", help="DECLARED: the stage builds the visibility sandbox itself from "
+                                                                 "OT_DECLARED_INPUTS (row_gate --cow); no outer bwrap")
     ap.add_argument("--input", action="append", default=[], help="DECLARED: an input file or tree (keyed by content)")
     ap.add_argument("--immutable", action="append", default=[], help="DECLARED: an immutable named snapshot dir (rt/<sha>): keyed by its path")
     ap.add_argument("--sealed", action="append", default=[], help="a sealed read-only source tree: its reads are keyed by its manifest digest")
@@ -1010,7 +1018,10 @@ def main(argv=None):
             sandbox = a.sandbox != "off" and sandbox_works(W, tmpdir)
             decl = None
             if a.declared:
-                decl = declared_argv(W, tmpdir, cwd, decl_inputs, [r for r, _rr in SEALED])
+                vis = decl_inputs + [r for r, _rr in SEALED]
+                # --inner-sandbox: the stage enforces visibility itself (row_gate --cow builds ONE namespace from OT_DECLARED_INPUTS;
+                # user namespaces do not nest under the hosts' apparmor policy)
+                decl = declared_argv(W, tmpdir, cwd, decl_inputs, [r for r, _rr in SEALED]) if not a.inner_sandbox else []
                 decl_reads = {tok("W"): fingerprint(W, "T", roots, hc, W)}
                 for x in a.input:
                     x = os.path.abspath(x).rstrip("/")
@@ -1018,12 +1029,22 @@ def main(argv=None):
                 for x in a.immutable:
                     x = os.path.abspath(x).rstrip("/")
                     decl_reads[roots.norm(x)] = fingerprint(x, "I", roots, hc)
-                sandbox = True
+                sandbox = bool(decl)
+                if decl:
+                    try:
+                        ok = subprocess.run(decl + ["true"], capture_output=True, timeout=60).returncode == 0
+                    except (OSError, subprocess.SubprocessError):
+                        ok = False
+                    if not ok:
+                        print(f"OT-ACTION NOSANDBOX {a.stage}: the declared sandbox cannot start here; running plain, not cached", file=sys.stderr, flush=True)
+                        return subprocess.run(cmd, cwd=cwd, env=stage_env(os.environ), stdin=subprocess.DEVNULL).returncode
             if a.sandbox == "on" and not sandbox:
                 print("OT-ACTION SANDBOX-UNAVAILABLE: bwrap cannot run here (--sandbox on)", file=sys.stderr)
                 return 2
             t1 = time.time()
             env = stage_env(os.environ)
+            if a.declared:
+                env["OT_DECLARED_INPUTS"] = json.dumps(vis + [W, tmpdir])
             rc, out, err, trp = run_traced(cmd, cwd, W, tmpdir, sandbox, env, declared=decl)
             wall = time.time() - t1
             t2 = time.time()
@@ -1039,6 +1060,13 @@ def main(argv=None):
                 CAS.log(store, dict(rec))
                 receipt(W, a.stage, rec)
                 return subprocess.run(cmd, cwd=cwd, env=env).returncode
+            if a.declared and a.sandbox != "on" and (rc not in cache_rc or (rc != 0 and not changed_files(W, pre))):
+                print(f"OT-ACTION DECLARED-FAIL {a.stage}: rc {rc} inside the declared sandbox (possibly an undeclared input); "
+                      "re-running plain, result not cached", file=sys.stderr, flush=True)
+                rec.update(event="impure", why=f"declared run rc {rc}")
+                CAS.log(store, dict(rec))
+                receipt(W, a.stage, rec)
+                return subprocess.run(cmd, cwd=cwd, env=stage_env(os.environ), stdin=subprocess.DEVNULL).returncode
             if rc not in cache_rc or a.no_store:
                 rec.update(event="failed" if rc else "nostore", rc=rc, wall_s=round(wall, 1))
                 CAS.log(store, dict(rec))
@@ -1049,6 +1077,8 @@ def main(argv=None):
             with OS.lock(store):
                 entry, why = build_entry(pk, desc, W, pre, pre_dig, post, T, roots, hc, store, out, err, rc, wall,
                                          private=(tmpdir, os.path.realpath(tmpdir)), t_start=t1)
+                if rc != 0 and not entry["n_outputs"]:      # a non-zero code is a verdict only when the stage wrote one
+                    why.append(f"rc {rc} with no output (a setup failure, not a verdict)")
                 if a.declared:
                     entry["reads"].update(decl_reads)
                     entry["declared"] = True

@@ -461,8 +461,47 @@ def test_declared_hit_miss_and_undeclared_read_fails(env):
     p = sh(env, w3, scr(w3), extra=d)
     assert "OT-ACTION MISS" in p.stderr and (w3 / "o").read_text() == "p2"
     w4 = bare(env, "d4")
-    p = sh(env, w4, f"cat {other} > {w4}/o", extra=d)                 # not declared: invisible, the stage fails, nothing cached
+    p = sh(env, w4, f"cat {other} > {w4}/o", extra=d)                 # not declared: invisible inside; rerun plain, nothing cached
+    assert "DECLARED-FAIL" in p.stderr and "STORED" not in p.stderr and (w4 / "o").read_text() == "s"
+    p = sh(env, bare(env, "d4b"), f"cat {other}", extra=d + ["--sandbox", "on"])
     assert p.returncode != 0 and "STORED" not in p.stderr
     w5 = bare(env, "d5")
     (w5 / "pre.txt").write_text("x")                                  # another W state = another action
     assert "OT-ACTION MISS" in sh(env, w5, scr(w5), extra=d).stderr
+
+
+def test_output_with_literal_token_text_but_no_root_path_is_cached_raw(env):
+    lit = "x = '@@OTA:W@@'\n"
+    src = mk(env["tmp"] / "lit" / "src.py", lit)
+    w1 = bare(env, "l1")
+    p = sh(env, w1, f"cp {src} {w1}/copy.py")
+    assert "STORED" in p.stderr, p.stderr
+    w2 = bare(env, "l2")
+    p = sh(env, w2, f"cp {src} {w2}/copy.py")
+    assert "OT-ACTION HIT" in p.stderr and (w2 / "copy.py").read_text() == lit
+    w3 = bare(env, "l3")                                   # token text AND a root path in one output stays uncacheable
+    p = sh(env, w3, f"cp {src} {w3}/c.py; echo {w3} >> {w3}/c.py")
+    assert "already contains a root token" in p.stderr
+
+
+@need_bwrap
+def test_declared_verdict_exit_code_is_cached_not_rerun(env):
+    inp = mk(env["tmp"] / "dv" / "in" / "row.json", "r")
+    d = ["--declared", "--input", str(inp.parent), "--cache-rc", "0,1"]
+    w1 = bare(env, "dv1")
+    p = sh(env, w1, f"cat {inp} > {w1}/verdict; exit 1", extra=d)
+    assert p.returncode == 1 and "DECLARED-FAIL" not in p.stderr and "STORED" in p.stderr, p.stderr
+    w2 = bare(env, "dv2")
+    p = sh(env, w2, f"cat {inp} > {w2}/verdict; exit 1", extra=d)
+    assert p.returncode == 1 and "OT-ACTION HIT" in p.stderr
+
+
+def test_bytecode_written_in_w_is_not_an_output(env):
+    mod = mk(env["tmp"] / "pyc" / "m.py", "X = 1\n")
+    scr = lambda w: f"mkdir -p {w}/lib && cp {mod} {w}/lib/m.py && cd {w}/lib && python3 -c 'import m' && echo ok > {w}/o"  # noqa: E731
+    w1 = bare(env, "pc1")
+    p = sh(env, w1, scr(w1))
+    assert "STORED" in p.stderr and (w1 / "lib" / "__pycache__").is_dir(), p.stderr
+    w2 = bare(env, "pc2")
+    p = sh(env, w2, scr(w2))
+    assert "OT-ACTION HIT" in p.stderr and (w2 / "lib" / "m.py").is_file() and not (w2 / "lib" / "__pycache__").exists()
