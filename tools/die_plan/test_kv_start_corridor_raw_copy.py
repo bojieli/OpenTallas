@@ -39,8 +39,12 @@ def test_unbranched_consumer_on_far_branch_copy_gets_its_own_branch(tmp_path):
     assert "fs_a" in {b["name"] for b in t["clock"]["landing_raw_branches"]}
 
 
-def test_consumer_near_the_bound_raw_stays_direct(tmp_path):
-    """control: with no branch bound (cland_start_raw = the original relay) the near consumer is still direct (unchanged)"""
+def test_consumer_follows_the_origin_branch_this_run_writes(tmp_path):
+    """C-RST-REACH-TWO-MODELS (reset_reach, TOOL-RESET 11-29): with no branch bound, origin (300, 12) is out of reach of rst_rl_3 and
+    gets a branch IN THIS RUN, so the bind will wire cland_start_raw (and every un-branched consumer) to that branch's last copy
+    near the origin: the consumer next to the original relay is judged from that copy and gets its own branch.  (Before, it was
+    judged 'direct' from the original relay it would no longer be wired to -- the other half of the q6 disagreement.)"""
     rep, t = _run(tmp_path, with_branch=False, assign="    assign cland_start_raw = rst_rl_3;\n")
+    assert rep["consumers"]["origin"]["copies"] >= 1
     c = rep["consumers"]["fstart:a"]
-    assert c["copies"] == 0 and c["direct_um"] < 405
+    assert c["copies"] >= 1, c

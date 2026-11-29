@@ -56,6 +56,9 @@ import sys
 import time
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import reset_reach as RR  # noqa: E402  C-RST-REACH-TWO-MODELS: the one raw-reset reach model kv_start_corridor_event raw uses too
+
 HERE = Path(__file__).resolve().parent
 REACH_UM = 405.0             # cbc_rules.REACH_GATE_UM / reach_rules.REACH_UM: the CHECK reach of a registered hop
 GEN_UM = 300.0               # cbc_rules.RESET_HOP_CAP_UM: generator default (reported, not judged)
@@ -85,9 +88,7 @@ def l1_radius(pts):
 
 
 def fstart_pins(t):
-    lc = ((t.get("clock") or {}).get("landing_contract") or {})
-    return {p["name"][len(FS):]: tuple(p["xy_um"]) for p in lc.get("pins") or []
-            if isinstance(p, dict) and str(p.get("name", "")).startswith(FS) and isinstance(p.get("xy_um"), list)}
+    return RR.fstart_pins(t)
 
 
 def name_refs(t):
@@ -223,9 +224,12 @@ class Solver:
 NOFACE = "noface"
 
 
-def bound_start_raw(bind_rtl, tn):
-    """(raw relay q, [(q, (x, y))] chain root->raw) of cland_start_raw in the bound RTL; NOFACE when the bound type has no
-    FSTART face flops (cland_fstart_out_* = cland_start wires: a relay-origin / split variant, e.g. KV kv3_pv*e); None = unknown"""
+def bound_start_raw(bind_rtl, tn, t=None):
+    """(raw relay q, [(q, (x, y))] chain root->raw, by_q) of cland_start_raw in the bound RTL; NOFACE when the bound type has no
+    FSTART face flops (cland_fstart_out_* = cland_start wires: a relay-origin / split variant, e.g. KV kv3_pv*e); None = unknown.
+    Sites are reset_reach.relay_table's (exact reset_tree.json over the .sv comments); a bound branch copy net cland_raw_<b>_<i>
+    is mapped to the original relay its plan stage names (reset_reach.original_raw), so the source of un-branched consumers is
+    decided by reset_reach.unbranched_source exactly as kv_start_corridor_event raw decides it."""
     if not bind_rtl:
         return None
     for f in (Path(bind_rtl) / f"{tn}_part.sv", Path(bind_rtl) / f"{tn}.sv"):
@@ -236,14 +240,14 @@ def bound_start_raw(bind_rtl, tn):
             m = re.search(r"assign cland_start_raw = (\w+);", text)
             if not m:
                 return None
-            by_q = {q: (d, (float(x), float(y))) for _, d, q, _dep, x, y in BOUND_REL.findall(text)}
-            raw = m.group(1)
+            by_q = RR.relay_table(text, bind_rtl, tn)
+            raw = RR.original_raw(t or {}, m.group(1))
             if raw not in by_q:
                 return None
             chain = [raw]
-            while by_q[chain[-1]][0] in by_q and len(chain) < 256:
-                chain.append(by_q[chain[-1]][0])
-            return raw, [(q, by_q[q][1]) for q in chain[::-1]]
+            while by_q[chain[-1]]["d"] in by_q and len(chain) < 256:
+                chain.append(by_q[chain[-1]]["d"])
+            return raw, [(q, tuple(by_q[q]["xy"])) for q in chain[::-1]], by_q
     return None
 
 
@@ -379,7 +383,7 @@ def rstreach_type(tn, t, S, bind_rtl=None, reach=REACH_UM):
     fs = fstart_pins(t)
     if not fs:
         return out
-    bound = bound_start_raw(bind_rtl, tn)
+    bound = bound_start_raw(bind_rtl, tn, t)
     if bound == NOFACE:
         return out
     branches = [b for b in ((t.get("clock") or {}).get("landing_raw_branches") or []) if isinstance(b, dict)]
@@ -427,9 +431,13 @@ def rstreach_type(tn, t, S, bind_rtl=None, reach=REACH_UM):
     if not rest:
         return out
     if bound:
-        raw, chain = bound
-        src = chain[-1][1]
-        d = sorted(((man(src, xy), k) for k, xy in rest.items()), reverse=True)
+        raw, chain, by_q = bound
+        # ONE REACH MODEL (reset_reach): the un-branched FSTART flops sit on what THIS plan's branches bind cland_start_raw to
+        # (origin's last copy, else the original relay) -- the same source kv_start_corridor_event raw judged 'direct' from
+        sname, src = RR.unbranched_source(branches, by_q, raw)
+        if sname != raw:
+            raw = sname
+        d = sorted(((RR.hop_um(src, xy), k) for k, xy in rest.items()), reverse=True)
         cos = sum(1 for _, xy in chain if (round(xy[0], 2), round(xy[1], 2)) == (round(src[0], 2), round(src[1], 2)))
         if d[0][0] > reach + EPS:
             n = sum(1 for h, _ in d if h > reach + EPS)
