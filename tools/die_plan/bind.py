@@ -8328,6 +8328,7 @@ def kit_landed_ports(btxt):
 
 KIT_STAGED_PREFIX = re.compile(r"^(?P<root>.*?/kit-store/snaps/[0-9a-f]+/root|.*?/kit_inputs)(?P<orig>/.+)$")
 KIT_SRC_TOP = ("rtl", "physical")      # repository top-level dirs a bound RTL source lives under
+KIT_GENERATED_TOP = lambda c: c.startswith("_")   # generated workspaces inside a source tree (_postbind/...): never repository sources
 
 
 def kit_staged_original(p):
@@ -8353,18 +8354,25 @@ def kit_rebase_path(p, old_base, new_tree, keep=(), moved=None):
     (asbuilt_sources.json lib/full of the bind whose as-built netlist this bind reused: tapfix1 listed 100 files of
     run/b/B6gF2s4/src) maps by its repository-relative part (from the first rtl/ or physical/ component) when the kit tree
     has that file.  Paths under `keep` (bind out, kit dir) are generated files and never move.  `moved` collects the
-    foreign-tree rebases {recorded path: kit path}."""
+    foreign-tree rebases {recorded path: kit path}.
+    P-KIT-REBASE-POSTBIND 11-28: generated outputs win over the old_base rule.  (a) `keep` is checked FIRST: a bind out or kit
+    dir that lies under old_base stays put.  (b) a path under old_base whose first relative component is a generated
+    workspace (KIT_GENERATED_TOP: `_`-prefixed, e.g. publish_apply's <copy>/_postbind/out) is not a repository source and the
+    kit tree has no such dir: it stays put.  77f2: asbuilt in <tree>_postbind_<stamp> (old_base = the copy), src_tree = the
+    tree, bind.f naming <copy>/_postbind/out/rtl/*.sv -> was rebased to <tree>/_postbind/out/... (missing) on the bind host."""
     q = Path(p)
     if not q.is_absolute():
         return str(p)
     orig = kit_staged_original(q)
-    for cand in (q, orig):
-        r = _rel_under(cand, old_base)
-        if r is not None:
-            return str(Path(new_tree) / r)
     for k in keep:
         if _rel_under(q, k) is not None or _rel_under(orig, kit_staged_original(k)) is not None:
             return str(p)
+    for cand in (q, orig):
+        r = _rel_under(cand, old_base)
+        if r is not None:
+            if r.parts and KIT_GENERATED_TOP(r.parts[0]):
+                return str(p)
+            return str(Path(new_tree) / r)
     if _rel_under(orig, new_tree) is not None:
         return str(p)
     parts = orig.parts
