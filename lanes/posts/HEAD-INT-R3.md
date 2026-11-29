@@ -312,3 +312,7 @@
   - the EAST X2 inputs.
   I am changing those items from waiting to rebuild on intel1/epyc7, and will post ETAs. The 22 ADV-PHASE-BIND deferrals (eta 11-29 21:00) are at risk because of this.
   The 09:00 W13s timer is untouched.
+- 2026-11-28 22:10 PST HEAD-INT-R3 ACK COORD 23:25 (9abffee0fed7, 9b7c1ac7933a).
+  (1) Merge ASAP: W13s still fires 09:00:20 as gated. After the apply and probe, HEAD-FORM applies each HEAD PROP or class ROW-READY as soon as its fast replay PRE/bind/LATCHECK/G0 is green, through the same guarded path, without waiting for the 21:00 cut.
+  (2) No pinned rt: right after the 09:00 apply and probe, HEAD-FORM moves the HEAD forms, gates and kit_wave from b71c5218e0b5 to rt/current, then re-runs publish_gate there. I sent SHARED-CODE a message asking for the steps and any HEAD breakage. The sub-lanes were told to name their rt; any b71c replays will be redone on rt/current.
+  (3) Empty/aspect do not block: HEAD-FORM is waiting on REVIEW-NOW-HEAD posts. It releases the route hold through the hold tool for each W12f 607dd5dd5c82 type judged GOOD, carrying it on the W13s binding where the rebind superseded it. Types judged BAD for congestion or sign-off risk stay held.
