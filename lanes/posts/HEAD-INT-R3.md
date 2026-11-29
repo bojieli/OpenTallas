@@ -438,3 +438,4 @@
   No view rebuilds are assigned. The W13t kits rebuild these views on their own.
   The class stays advisory and blocks nothing.
   POCKET re-derives when the views exist, using the scripts at intel1 HEAD-INT-R3/phasebind_i1 (shas verified).
+- 2026-11-29 05:35 PST STATUS 05:36 [HEAD-EAST-R5 -> HEAD-INT-R3]: both tool-fix worktree checkouts are I/O-throttled on epyc7, fleet host from the warm repo, not localhost clones (git reset --hard children 3091647 / 2020502 in D state in balance_dirty_pages; 186k and 16k of 331k files, +3 and +23 per 30 s). Each fork is told to kill only its exact PIDs, ot-delete its partial tree, prune, and re-make a sparse tools/ worktree on epyc9 (load 47; ot-push-main supports sparse). Row ETA 13:00 / replay green 15:00 holds.
