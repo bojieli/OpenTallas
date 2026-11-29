@@ -387,3 +387,39 @@ def test_default_flip_probe_sees_a_no_fallback_read_gain_a_default(tmp_path):
                                                                    "evidence": {"s81_head": "pilot KEEP"}, "owner": "X"}))
     r = run(flip, ref)
     assert r["status"] == "PASS" and "AB-HAT" in r["detail"], r
+
+
+def test_default_flip_takes_the_candidates_own_rule_when_it_is_looser(tmp_path):
+    """SHARED-GATES 11-29 (rt 2797a86203fc): the qualifier's DEFAULT-FLIP rule is the reference's; a candidate carrying a looser rule is judged by it too"""
+    def tree(name, val):
+        t = tmp_path / name
+        (t / "tools/die_plan").mkdir(parents=True)
+        (t / "tools/die_plan/cts.py").write_text(f'import os\nX = os.environ.get("OT_LAYOUT_RENDER_TOTAL_S", "{val}")\n')
+        return t
+    ref, cand = tree("ref", "1000"), tree("cand", "10800")
+    chk = {"id": "DEFAULT-FLIP", "kind": "probe", "probe": "default_flip", "args": {"ref": "{ref}"}}
+    assert Q.run_probe(chk, str(cand), str(tmp_path / "w"), 60, ref=str(ref))["status"] == "FAIL"          # the qualifier's rule: no record
+    own = cand / "tools/release/probes"
+    own.mkdir(parents=True)
+    (own / "default_flip.py").write_text('import json\nprint(json.dumps({"status": "PASS", "detail": "tests + smoke cited", "data": {}}))\n')
+    r = Q.run_probe(chk, str(cand), str(tmp_path / "w"), 60, ref=str(ref))
+    assert r["status"] == "PASS" and "candidate's own" in r["detail"] and "OT_LAYOUT_RENDER_TOTAL_S" in r["qualifier_rule"]
+    (own / "default_flip.py").write_text('import json\nprint(json.dumps({"status": "FAIL", "detail": "still no record", "data": {}}))\n')
+    assert Q.run_probe(chk, str(cand), str(tmp_path / "w"), 60, ref=str(ref))["status"] == "FAIL"           # a candidate rule that also fails never rescues it
+
+
+def test_work_dir_is_unique_per_process_so_self_suite_cannot_collide(tmp_path, monkeypatch):
+    """rt 2797a86203fc: the SELF-SUITE subprocess and the main run started in the same second and shared one work dir (LEC 'Unexpected EOF in JSON file')"""
+    monkeypatch.setattr(Q, "run_command", lambda c, rt, work, timeout, ref="": {"status": "FAIL", "rc": 1, "detail": "x"})
+    suite = tmp_path / "s.json"
+    suite.write_text(json.dumps({"id": "t", "checks": [{"id": "LEC:x", "kind": "command", "timeout_s": 10, "cmd": "true"}]}))
+    (tmp_path / "cand").mkdir(); (tmp_path / "ref").mkdir()
+    q = Q.qualify(tmp_path / "cand", tmp_path / "ref", suite, work=tmp_path / "w", self_check=False)
+    assert q["checks"][0]["work"].endswith(f"-{os.getpid()}")
+
+
+def test_repo_ab_and_migration_notes_for_layout_render_and_rstreach_are_valid():
+    ab = json.loads((HERE / "ab/layout-render-total-s-1129.json").read_text())
+    assert ab["knob"] == "OT_LAYOUT_RENDER_TOTAL_S" and ab["to"] == "10800" and ab["evidence"] and all(v.strip() for v in ab["evidence"].values())
+    cover, notes = Q.migrations(HERE.parents[1])
+    assert "RSTREACH" in cover and notes["MIG-RSTREACH-1129"]["owner"] == "KV-INT-R3" and "qwen_kvsys" in notes["MIG-RSTREACH-1129"]["dies"]

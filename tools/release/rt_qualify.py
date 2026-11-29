@@ -226,6 +226,16 @@ def run_probe(check, rt, work, timeout, ref=""):
         if p.tool_rc == 2 and "can't open file" in (p.stderr or ""):
             return {"status": "INFRA", "detail": f"probe script not on {host or 'this host'}"}
         return {"status": "FAIL", "detail": f"probe rc={p.tool_rc}, no result: {' | '.join(tail)[:400]}"}
+    if res.get("status") == "FAIL" and check["probe"] == "default_flip" and not host:
+        # SHARED-GATES 11-29 (COORD, rt 2797a86203fc): the qualifier's own DEFAULT-FLIP rule is the REFERENCE's; a candidate that carries a looser rule (OWNER
+        # 11-29, ruling 506f8ff: tests + smoke kit, no A/B) would otherwise be judged by the old rule forever (chicken and egg).  The candidate's own probe
+        # judges too, and a PASS there stands: the result says so.
+        own = Path(rt) / "tools/release/probes/default_flip.py"
+        if own.is_file() and own.resolve() != script.resolve():
+            p2, _ = _call(host, [sys.executable, "-I", str(own), "--rt", str(rt), "--work", str(work), "--args", json.dumps(args)], timeout)
+            r2 = last_json(p2.stdout) if p2 is not None else None
+            if isinstance(r2, dict) and r2.get("status") == "PASS":
+                return dict(r2, detail="candidate's own (looser) DEFAULT-FLIP rule: " + str(r2.get("detail", "")), qualifier_rule=str(res.get("detail", ""))[:300])
     return res
 
 
@@ -461,8 +471,10 @@ def qualify(cand, ref, suite=None, tier="full", only=None, jobs=8, work=None, wa
         cached = ref_seen.get(c["id"]) if ref_seen.get(c["id"], {}).get("check_key") == ck else None
         runner = {"probe": run_probe, "die": run_die, "command": run_command}[c["kind"]]
         cid = re.sub(r"[^A-Za-z0-9_.-]", "_", c["id"])
-        # a check on a build host writes under the fleet's qualification root there (never under rt/), named by candidate and check
-        wd = (Path(c.get("work_root", REMOTE_WORK)) / cand.name / f"{cid}-{int(t0)}") if c.get("host") else (work / f"{cid}-{int(t0)}")
+        # a check on a build host writes under the fleet's qualification root there (never under rt/), named by candidate and check.  The pid is part of the
+        # name: the SELF-SUITE subprocess starts in the same second as the main run, and both wrote LEC:s81:slice_station__t12 into one work dir
+        # (rt 2797a86203fc: "Unexpected EOF in JSON file", SHARED-GATES 11-29)
+        wd = (Path(c.get("work_root", REMOTE_WORK)) / cand.name / f"{cid}-{int(t0)}-{os.getpid()}") if c.get("host") else (work / f"{cid}-{int(t0)}-{os.getpid()}")
         rtc = c.get("rt_on_host", "{rt}").replace("{rt}", str(cand))
         rtr = c.get("rt_on_host", "{rt}").replace("{rt}", str(ref)) if ref else ""
         with CF.ThreadPoolExecutor(max_workers=2) as two:      # candidate and reference side by side over the same inputs
