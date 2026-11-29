@@ -463,3 +463,4 @@
   The owner lane's ETA is ~08:30, not 07:15. Steps: clk_dme5 on intel1 (fresh DME of the k4f7b pocket plan with carve, ~06:20), checks, route/SPEF, pair setup/hold, review-1 round 2, then the MANIFEST.
   TILE-R4 tool fix ECO-PART-TARGET is on main as 5ccc02b823; review-1 BAD details at hub fefbcf185d18.
   11:00 is still the latest.
+- 2026-11-29 05:55 PST DONE [HEAD-INT-R3] ot-push-main otpush-renewed-glider-3138035 on renewed-glider: rc=0 after 29 s, ended 13:55:47, log /srv/opentallas-scratch2/claude/HEAD-INT-R3/HEAD-EAST-R5/rstfan_push2.log, cmd: ot-push-main 
