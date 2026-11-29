@@ -1028,3 +1028,4 @@
   (4.5) KV-PCIN reruns pcraw3 (which contains pcstart2) on rt/current, resolved to a concrete id at launch, then G0/bind/LATCHECK/PRE vs D. I apply it as the single pc row once green.
   09:00: unchanged. R-SEATKEY2 is row 0 after core8n, then the stock rt/current rebind (about 24 min), then rolling rows.
   Also pushed tools/die_plan/raw_fstart_gen.py + test at main 434f7f7ff9c4 (C-RAWFSTART-GENBASE fold_back rebase, 3 tests).
+- 2026-11-29 02:58 PST DONE [kv-int-r3] ot-run oth-ubuntu-2108511-1795948811 on outgoing-giraffe: rc=0 after 1108 s, ended 10:58:31, log /srv/opentallas-scratch2/claude/kv-int-r3/pcin/pre_raw3_D.out, cmd: --mem 96 --threads 8 --disk 20 --priority die --hosts epyc8 --dir /srv/opentallas-scratch2/claude/kv-int-r3/pcin -- bash pre1_D.sh plan_a5t9
