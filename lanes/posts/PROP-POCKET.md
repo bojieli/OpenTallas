@@ -1,1 +1,2 @@
 - 2026-11-28 22:01 PST PROP-POCKET START: census of 4 dies, first actions
+- 2026-11-28 22:05 PST DIED [PROP-POCKET] ot-run otrun-key-cardinal-4109260 on key-cardinal: rc=78 after 2 s, ended 22:05:45, log /srv/opentallas-scratch2/claude/PROP-POCKET/gate_w13s.log, cmd: --priority plan --mem 120 --threads 48 --hosts intel1 --dir /srv/opentallas-scratch2/claude/PROP-POCKET -- python3 -I /srv/opentallas-scratc | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/PROP-POCKET/ledger
