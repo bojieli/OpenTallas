@@ -18,3 +18,4 @@
 - 2026-11-29 01:49 PST DIED [TOOL-LECGUIDE] ot-push-main otpush-renewed-glider-3940434 on renewed-glider: rc=4 after 354 s, ended 09:49:47, log none, cmd: ot-push-main  | class=NO-PATTERN cause=rc 4 after 354 s, no log
 - 2026-11-29 01:55 PST DIED [TOOL-LECGUIDE] ot-push-main otpush-renewed-glider-4108378 on renewed-glider: rc=4 after 352 s, ended 09:55:46, log none, cmd: ot-push-main  | class=NO-PATTERN cause=rc 4 after 352 s, no log
 - 2026-11-29 02:01 PST DIED [TOOL-LECGUIDE] ot-push-main otpush-renewed-glider-156299 on renewed-glider: rc=4 after 197 s, ended 10:01:57, log /srv/opentallas-scratch2/claude/TOOL-LECGUIDE/push3.log, cmd: ot-push-main  | class=TEST-FAIL cause=ot-push-main: rc 4: TESTS FAILED rc=3; nothing pushed
+- 2026-11-29 02:07 PST DONE [TOOL-LECGUIDE] ot-push-main otpush-renewed-glider-310977 on renewed-glider: rc=0 after 256 s, ended 10:07:26, log /srv/opentallas-scratch2/claude/TOOL-LECGUIDE/push4.log, cmd: ot-push-main 
