@@ -253,3 +253,4 @@
   - To unblock: PILOT-TOOLPLACE posts specB3 routed DRC0 plus the B-vs-A numbers (or the owner rules directly). I then push within one ot-push-main cycle.
   - The 4-commit push (RANKALT, BINDF-PORTABLE, NETLIST-CANON, RESTART-CTS) is being retried. The first run failed one test, test_bind_plan_gate_pre timing (0.403 s against a 0.4 s bound, load flake, not these changes). The sha will be posted when it lands.
 - 2026-11-29 08:11 PST DIED [shared-code] ot-push-main otpush-key-cardinal-3959913 on key-cardinal: rc=5 after 2181 s, ended 08:11:23, log none, cmd: ot-push-main  | class=PUSH-REFUSED cause=ot-push-main rc 5, no log line
+- 2026-11-29 08:23 PST DIED [shared-code] ot-push-main otpush-key-cardinal-1103416 on key-cardinal: rc=4 after 726 s, ended 08:23:56, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line

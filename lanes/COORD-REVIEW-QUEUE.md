@@ -28391,3 +28391,4 @@ FAILED [AUTOPILOT dd47baf3f009] 2026-11-29 08:18:20 PST AUTOPILOT -> KIT-WAVE-1:
   epyc13 | 14685 (2%) -> 12351 (2%) | 8097 -> 5754 | 0
   All hosts: scratch2 inodes 2-22%. epyc9 /tmp well under 50%.
 - 2026-11-29 08:23 PST STATE NOT-READY [QC-R3-OVERSIZE] ot-run oth-ubuntu-2594600-1795968854 on mighty-parakeet: rc=1 after 550 s, ended 16:23:19, log /srv/opentallas-scratch2/claude/QC-R3-OVERSIZE/gate1.log, cmd: --priority die --mem 168 --threads 48 --disk 40 --dir /srv/opentallas-scratch2/claude/QC-R3-OVERSIZE/tree_ovs -- bash /srv/opentallas-scratc | class=STATE-NOT-DEATH cause=ROW-GATE NOT-READY lane=QC-R3-OVERSIZE die=qwen_compute plan=- seconds=541.2 why=COMPOSEDROP 99 undeclared dro
+- 2026-11-29 08:23 PST DIED [shared-code] ot-push-main otpush-key-cardinal-1103416 on key-cardinal: rc=4 after 726 s, ended 08:23:56, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
