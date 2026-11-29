@@ -386,3 +386,36 @@ def test_early_capture_clock_is_skew_bound_not_a_stage():
     assert W.path_stages_noskew(p, cal()) == 0
     recs, gl = W.paths_ledger(XQD_VS, "", cal())
     assert recs[0]["kind"] == "skew-bound" and gl[0]["need_noskew"] == 0
+
+
+def _order_plan(launch="u_core soft core", regs=((1163.7, 182.2), (884.5, 182.2), (744.0, 320.8))):
+    return {"partition_types": {"seq__t1": {
+        "outline_um": [1442.88, 1226.88],
+        "buses": {"unit_o1": {"dir": "out", "face": "E", "width": 325}},
+        "internal_stations": [{"conn": "bus:unit_o1", "launch": launch, "capture": "face flop",
+                               "from_um": [1442.88, 182.19], "to_um": [744.0, 600.0], "regs_um": [list(p) for p in regs]}]}}}
+
+
+def test_order_scan_flags_face_first_out_row_and_reverses_it():
+    """S81 seqhost__t1 unit_o1: core-launched out bus written face-first; the kit sites stage 0 at the face"""
+    (r,) = W.order_scan(_order_plan())
+    assert r["bus"] == "unit_o1" and r["stages"] == 3
+    assert r["wired_hops_um"][0] > 800 and r["planned_max_um"] < 300
+    assert r["op"]["value"][0] == [744.0, 320.8] and r["op"]["op"] == "replace"
+    assert W.order_scan(_order_plan(launch="face bus unit_o1")) == []           # KW-FIX-27: the kit reverses these itself
+    assert W.order_scan(_order_plan(regs=((744.0, 320.8), (884.5, 182.2), (1163.7, 182.2)))) == []   # already leaf-first
+
+
+def test_classifier_orders_skew_logic_order_fanout_detour_stage_layer():
+    c = cal()
+    base = {"start": "u_bound.a_q[0]$_DFF_P_/CLK", "end": "u_bound.b_q[0]$_DFF_P_/D", "launch_ps": 400.0, "required": 1150.0,
+            "clk2q": 60.0, "logic_ps": 40.0, "n_logic": 1, "wire_ps": 700.0, "n_buf": 8, "skew_ps": 0.0}
+    r = dict(base, slack=-100.0, span_um=500.0, path_um=1500.0)
+    assert W.classify(r, c)[0] == "driver-placement-bound"
+    assert W.classify(dict(r, skew_ps=-200.0), c)[0] == "skew-bound"
+    assert W.classify(dict(r, logic_ps=500.0), c)[0] == "logic-depth-bound"
+    assert W.classify(dict(r, end="u_bound.u_ist_unit_o1_2.q[0]"), c, reversed_buses=["unit_o1"])[0] == "stage-order-bound"
+    assert W.classify(r, c, fanout=64)[0] == "fanout-bound"
+    assert W.classify(dict(r, span_um=1700.0, path_um=1800.0), c)[0] == "stage-bound"
+    assert W.classify(dict(r, span_um=900.0, path_um=950.0), c)[0] == "layer-bound"
+    assert W.classify(dict(r, span_um=300.0, path_um=320.0), c)[0] == "repair-bound"

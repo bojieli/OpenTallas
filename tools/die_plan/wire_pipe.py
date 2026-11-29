@@ -792,6 +792,58 @@ def path_stages_noskew(rec, c):
     return path_stages(dict(rec, required=rec["required"] - rec["skew_ps"], slack=rec["slack"] - rec["skew_ps"]), c)
 
 
+# path classes (FABLE-TOOLING-R2 rank 14): what limits a failing placed path, and the tool that owns that limiter
+CLASS_OWNER = {
+    "skew-bound": "clock: capture clock early (taps / insertion; TOOL-PROTO skew verdict, PROP-CLKTAPS)",
+    "logic-depth-bound": "logic depth: retime / RTL (TOOL-RETIME) - no wire or stage change closes it",
+    "stage-order-bound": "plan station order: the kit wires stage 0 at the far end (kit_istations out-bus order; TOOL-WIREPIPE row)",
+    "fanout-bound": "register fan-out: duplicate the driver (TOOL-REGDUP)",
+    "driver-placement-bound": "driver / station seat: path detour over span (TOOL-STAGEBAL move)",
+    "stage-bound": "pipeline count: span too long even on the fastest layer (TOOL-WIREPIPE solve)",
+    "layer-bound": "routing layer: closes on M6/M7, not on M2-M5 (TOOL-ORPATCH layer promotion)",
+    "repair-bound": "buffering: fits at its span and layer, the repair left it slow (stock repair / TOOL-ORPATCH)",
+}
+CLASS_ORDER = tuple(CLASS_OWNER)
+
+
+def ist_bus_of(name):
+    """the plan bus of a kit station / face register instance (u_ist_<bus>_<j>, u_bout_<bus>, u_bin_<bus>), else None"""
+    inst = _BITS.sub("", name.rsplit("/", 1)[0] if "/" in name else name)
+    m = re.search(r"(?:^|[./])u_ist_(.+)_[0-9]+(?:[./]|$)", inst) or re.search(r"(?:^|[./])u_b(?:out|in)_([A-Za-z0-9_]+?)(?:[./]|$)", inst)
+    return m.group(1) if m else None
+
+
+def classify(rec, c, fanout=0, reversed_buses=(), fanout_min=32, detour_max=1.5):
+    """one failing placed path -> (class, why).  Checked in this order: skew, logic depth, station order, fan-out, driver
+    placement (detour), stage count (span over the fastest layer), layer (span closes only on M6/M7), repair."""
+    acc = -float(c.get("accept_slack_ps", 42.0))
+    if rec["slack"] >= acc:
+        return "ok", f"slack {rec['slack']:.1f}"
+    skew = rec.get("skew_ps", 0.0)
+    if skew < 0 and rec["slack"] - skew >= acc:
+        return "skew-bound", f"capture clock {-skew:.0f} ps early; slack at equal clocks {rec['slack'] - skew:.1f}"
+    R = rec["required"] - rec["launch_ps"] - min(skew, 0.0) - float(c.get("target_slack_ps", 0.0))
+    room = R - rec["clk2q"] - rec["logic_ps"]
+    if room <= 0 or rec["logic_ps"] > 0.5 * R:
+        return "logic-depth-bound", f"clk2q+logic {rec['clk2q'] + rec['logic_ps']:.0f} of {R:.0f} ps ({rec['n_logic']} cells)"
+    rb = {ist_bus_of(rec["start"]), ist_bus_of(rec["end"])} & set(reversed_buses)
+    if rb:
+        return "stage-order-bound", f"bus {sorted(rb)[0]} station order reversed in the kit"
+    if fanout >= fanout_min:
+        return "fanout-bound", f"driver {bus_key(rec['start'])} reaches {fanout} failing endpoints"
+    span, path = rec.get("span_um", 0.0), rec.get("path_um", 0.0)
+    tab = c["ps_per_um"]
+    k_lo = float(tab["default"])
+    k_hi = min(float(v) for v in tab.values())
+    if span > 0 and path / max(span, 1.0) >= detour_max and span * k_lo * float(c.get("detour", 1.15)) <= room:
+        return "driver-placement-bound", f"path {path:.0f} um over span {span:.0f} um closes at the span ({span * k_lo * float(c.get('detour', 1.15)):.0f} <= {room:.0f} ps)"
+    if span > 0 and span * k_hi > room:
+        return "stage-bound", f"span {span:.0f} um x {k_hi} ps/um = {span * k_hi:.0f} > {room:.0f} ps even on the fastest layer"
+    if span > 0 and span * k_lo * float(c.get("detour", 1.15)) > room:
+        return "layer-bound", f"span {span:.0f} um: {span * k_lo * float(c.get('detour', 1.15)):.0f} ps on M2-M5 > {room:.0f}, {span * k_hi:.0f} on M6/M7"
+    return "repair-bound", f"wire {rec['wire_ps']:.0f} ps over {path:.0f} um ({rec['n_buf']} buf) with {room:.0f} ps of room"
+
+
 def bus_key(name):
     """placed group key of a start / end pin: instance path without bus bits, station / relay indices and cell pin"""
     inst = name.rsplit("/", 1)[0] if "/" in name else name
@@ -801,12 +853,16 @@ def bus_key(name):
     return inst
 
 
-def paths_ledger(rpt_text, geo_text, c):
+def paths_ledger(rpt_text, geo_text, c, reversed_buses=(), fanout_min=32):
     recs = parse_report(rpt_text)
     geo = parse_geo(geo_text) if geo_text else {}
+    fan = {}
+    for r in recs:
+        fan.setdefault(bus_key(r["start"]), set()).add(r["end"])
     groups = {}
     for i, r in enumerate(recs):
         r.update(geo.get(i, {}))
+        r["class"], r["why"] = classify(r, c, len(fan.get(bus_key(r["start"]), ())), reversed_buses, fanout_min)
         r["need"] = path_stages(r, c)
         r["need_noskew"] = path_stages_noskew(r, c)
         r["kind"] = ("zero-logic" if r["n_logic"] == 0 else "logic") if r["need"] != LOGIC else "logic-bound"
@@ -815,7 +871,10 @@ def paths_ledger(rpt_text, geo_text, c):
         k = (bus_key(r["start"]), bus_key(r["end"]))
         g = groups.setdefault(k, {"start": k[0], "end": k[1], "paths": 0, "worst_slack": 0.0, "need": 0, "logic_bound": 0,
                                   "worst_span_um": 0.0, "worst_path_um": 0.0, "zero_logic": 0, "skew_bound": 0,
-                                  "worst_skew_ps": 0.0, "need_noskew": 0})
+                                  "worst_skew_ps": 0.0, "need_noskew": 0, "classes": {}})
+        g["classes"][r["class"]] = g["classes"].get(r["class"], 0) + 1
+        if r["slack"] <= g["worst_slack"]:
+            g["class"], g["why"] = r["class"], r["why"]
         g["paths"] += 1
         g["worst_slack"] = min(g["worst_slack"], r["slack"])
         g["worst_span_um"] = max(g["worst_span_um"], r.get("span_um", 0.0))
@@ -837,10 +896,25 @@ def cmd_paths(a):
     c = load_calib(a.calib)
     rpt = Path(a.rpt).read_text()
     geo = Path(a.geo).read_text() if a.geo and Path(a.geo).exists() else ""
-    recs, gl = paths_ledger(rpt, geo, c)
+    rev = [x for x in (a.reversed_buses or "").split(",") if x]
+    if a.order_scan:
+        for ln in Path(a.order_scan).read_text().splitlines():
+            f = ln.split()
+            if len(f) > 3 and f[0] == "REVERSED" and (not a.type or f[1] == a.type):
+                rev.append(f[3])
+    recs, gl = paths_ledger(rpt, geo, c, rev, a.fanout_min)
+    by_cls = {}
+    for g in gl:
+        k = g.get("class", "ok")
+        e = by_cls.setdefault(k, {"groups": 0, "paths": 0, "worst_slack": 0.0, "owner": CLASS_OWNER.get(k, "")})
+        e["groups"] += 1; e["paths"] += g["paths"]; e["worst_slack"] = min(e["worst_slack"], g["worst_slack"])
+    path_cls = {}
+    for r in recs:
+        path_cls[r["class"]] = path_cls.get(r["class"], 0) + 1
     n_stage = sum(1 for g in gl if g["need"] and not g["logic_bound"])
     n_wire = sum(1 for g in gl if g["need_noskew"] and not g["logic_bound"])
-    rec = {"schema": "wire_pipe.paths.v1", "rpt": a.rpt, "calib": c, "paths": len(recs),
+    rec = {"schema": "wire_pipe.paths.v2", "rpt": a.rpt, "calib": c, "paths": len(recs), "type": a.type or "",
+           "reversed_buses": sorted(set(rev)), "classes": by_cls, "path_classes": path_cls,
            "groups": gl, "path_rows": recs[: a.keep],
            "summary": {"paths": len(recs), "groups": len(gl), "groups_need_stage": n_stage,
                        "groups_need_stage_without_skew": n_wire,
@@ -856,10 +930,70 @@ def cmd_paths(a):
     print(f"WIREPIPE-PATHS paths {s['paths']} groups {s['groups']} need_stage {s['groups_need_stage']} (max +{s['stages_max']}) "
           f"wire-only {s['groups_need_stage_without_skew']} skew_bound {s['groups_skew_bound']} "
           f"logic_bound {s['groups_logic_bound']} zero_logic_groups {s['groups_zero_logic']} detour_p50 {s['detour_p50']}")
+    for k in sorted(by_cls, key=lambda k: by_cls[k]["worst_slack"]):
+        e = by_cls[k]
+        print(f"  CLASS {k:23s} groups {e['groups']:4d} paths {path_cls.get(k, 0):5d} worst {e['worst_slack']:9.2f}  -> {e['owner']}")
     for g in gl[: a.show]:
-        print(f"  {g['worst_slack']:9.2f} need {g['need']} noskew {g['need_noskew']} skew {g['worst_skew_ps']:.0f} "
+        print(f"  {g['worst_slack']:9.2f} [{g.get('class')}] {g.get('why', '')}\n            need {g['need']} noskew {g['need_noskew']} skew {g['worst_skew_ps']:.0f} "
               f"lb {g['logic_bound']} paths {g['paths']} zl {g['zero_logic']} "
               f"span {g['worst_span_um']:.0f} path {g['worst_path_um']:.0f}  {g['start']} -> {g['end']}")
+    return 0
+
+
+# ---------------------------------------------------------------- station order (C-IST-ORDER)
+
+def _man(a, b):
+    return abs(a[0] - b[0]) + abs(a[1] - b[1])
+
+
+def order_scan(raw, type_re=None, edge_tol_um=30.0):
+    """plain out-bus internal_stations rows whose regs_um list the FACE side first.  kit_istations wires stage 0 right after
+    the leaf launch and sites it at regs_um[0]; it reverses regs_um only for a row launched at 'face bus' (KW-FIX-27).  A row
+    launched in the core but written face-first (istation_respace from_um = face) gets every station on the wrong end:
+    the first and last legs carry the whole length (S81 seqhost__t1 unit_o4: planned 267 um hops, kit-wired 1069 um).
+    -> [{type, index, bus, bits, stages, planned_max_um, wired_hops_um}]"""
+    rx = re.compile(type_re) if type_re else None
+    out = []
+    for tn, t in (raw.get("partition_types") or {}).items():
+        if rx and not rx.search(tn):
+            continue
+        buses = t.get("buses") or {}
+        bl = {b.get("name"): b for b in buses} if isinstance(buses, list) else buses
+        ol = t.get("outline_um") or [0, 0]
+        for i, e in enumerate(t.get("internal_stations") or []):
+            conn = str(e.get("conn", ""))
+            b = bl.get(conn[4:]) if conn.startswith("bus:") else None
+            regs = e.get("regs_um") or []
+            if (not isinstance(b, dict) or b.get("dir") != "out" or len(regs) < 2 or not e.get("from_um") or not e.get("to_um")
+                    or str(e.get("launch", "")).startswith("face bus") or any(k in e for k in IST_EXACT_KEYS + ("join",))):
+                continue
+            side = str(b.get("face") or "")[:1]
+            if side not in ("N", "S", "E", "W") or not ol or not ol[0]:
+                continue
+            edge = lambda p: {"W": p[0], "E": ol[0] - p[0], "S": p[1], "N": ol[1] - p[1]}[side]
+            a, z = e["from_um"], e["to_um"]
+            face, leaf = (a, z) if edge(a) <= edge(z) else (z, a)
+            if edge(face) > edge_tol_um or _man(regs[0], face) >= _man(regs[-1], face):
+                continue
+            hops = [_man(leaf, regs[0])] + [_man(regs[k], regs[k + 1]) for k in range(len(regs) - 1)] + [_man(regs[-1], face)]
+            planned = [_man(face, regs[0])] + hops[1:-1] + [_man(regs[-1], leaf)]
+            out.append({"type": tn, "index": i, "bus": conn[4:], "bits": b.get("width", e.get("bits")), "stages": len(regs),
+                        "planned_max_um": round(max(planned), 1), "wired_hops_um": [round(h, 1) for h in hops],
+                        "op": {"op": "replace", "path": f"/partition_types/{tn}/internal_stations/{i}/regs_um", "old": regs,
+                               "value": regs[::-1]}})
+    return out
+
+
+def cmd_order(a):
+    raw = json.loads(Path(a.plan).read_text())
+    rows = order_scan(raw, a.types or None)
+    for r in rows:
+        print(f"REVERSED {r['type']} ist[{r['index']}] {r['bus']} bits {r['bits']} stages {r['stages']} kit-wired hops "
+              f"{[round(h) for h in r['wired_hops_um']]} (planned max {r['planned_max_um']:.0f})")
+    print(f"WIREPIPE-ORDER rows {len(rows)} types {len({r['type'] for r in rows})}")
+    if a.out:
+        Path(a.out).write_text(json.dumps({"schema": "wire_pipe.order.v1", "plan": a.plan, "rows": rows,
+                                           "ops": [r["op"] for r in rows]}, indent=1) + "\n")
     return 0
 
 
@@ -959,13 +1093,21 @@ def main(argv=None):
     q.add_argument("--out")
     q.add_argument("--keep", type=int, default=500)
     q.add_argument("--show", type=int, default=25)
+    q.add_argument("--type", default="", help="plan type of the report (scopes --order-scan rows)")
+    q.add_argument("--order-scan", help="wire_pipe order output: its REVERSED buses of --type classify as stage-order-bound")
+    q.add_argument("--reversed-buses", default="", help="comma list of reversed out buses")
+    q.add_argument("--fanout-min", type=int, default=32, help="failing endpoints of one driver that make it fanout-bound")
+    o = sub.add_parser("order", help="out-bus internal_stations whose regs_um run face-first while the kit sites stage 0 at the leaf side")
+    o.add_argument("plan")
+    o.add_argument("--types", default="", help="regex on type names")
+    o.add_argument("--out", help="JSON: rows + REPLACE ops (regs_um reversed; count, from/to and latency unchanged)")
     r = sub.add_parser("reach")
     r.add_argument("--calib")
     r.add_argument("--layers")
     r.add_argument("--src-ps", type=float, default=0.0)
     r.add_argument("--dst-ps", type=float, default=0.0)
     a = ap.parse_args(argv)
-    return {"solve": cmd_solve, "check": cmd_check, "reach": cmd_reach, "paths": cmd_paths}[a.cmd](a)
+    return {"solve": cmd_solve, "check": cmd_check, "reach": cmd_reach, "paths": cmd_paths, "order": cmd_order}[a.cmd](a)
 
 
 if __name__ == "__main__":
