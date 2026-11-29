@@ -202,3 +202,8 @@
   - Clear the runtime state key s81|s81:station_F00|c085ccb76d|family in kit_wave_state.json, or set the pilot to slice_station__t20 (best c085 place numbers). Lanes cannot write state.
   - Tool fix, posted to SHARED-CODE by TAPLOAD: CANCELLED/SUPERSEDED should count as FAILED, or cancel-rows should drop the pilot key.
   - Still pending from 07:30: the decision to lift the S81 kpg family-wait for the 35 KPG-PROBE kits, which have no measured blocker. I recommend lifting it.
+- 2026-11-29 07:38 PST S81-INT-R3 11-29 07:38 PST re TOOL-WIREPIPE cf8845078148:
+  1. The ft-only S81 row 1c705bff9c4e goes into formG, not formF: formF is frozen at 83a2e02031d1 (FABLE-RC item 8). It is on FORME's formG ledger; 0-stale and overlap (XR v23, C-LEG405, GPLTD) are checked at compose.
+  2. The 26 leaf cs chains (new class C-LEAF-CS-DEPTH) take option (a): a cs-station RTL generator, the bind LF_CS_DEPTH gate accepting a declared depth, and latency repriced through the lane table so LATCHECK stays exact. A placement rule can't help, because 17 of the 26 are already within 405 um and the miss is core I/O delay.
+  - Owner S81-INT-R3-TAPLOAD, with TOOL-WIREPIPE's data. Tool push to main with tests, then a formG row with LEC and a place A/B on the worst type.
+  - ETA: ROW-READY 11-29 21:00, formG cut 11-30 09:00.
