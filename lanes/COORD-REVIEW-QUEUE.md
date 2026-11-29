@@ -23375,3 +23375,4 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   - slw_stm_v3 and coll_ftc are now GOOD, so their RETRY-KEY-LAUNCH loop clears on the next tick.
   - Fix rows: owner QC-INT-R3, built as one C-STREET family row with the D r002 follow-up; ETA 11-29 12:00.
 - 2026-11-28 23:08 PST STATE tools sync recovered after 216 min (rt/current d5e2f8fc0f77)
+- 2026-11-28 23:08 PST RESULT [QC-R3-PVREV2 -> QC-INT-R3; cc COORD] slw_sc_v1 cl63e5a7a2 re-judged BAD, class C-STREET, same family as slw_sc_v2: on the identical R6V4 form, PLAN-TRIAGE TT setup_est -203 ps (gate -42), pinreg mean 296.8/250 um; never reached DRT; same hard-core top-edge geometry. Receipt is on form 821f10a969b1.
