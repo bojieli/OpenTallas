@@ -1,2 +1,3 @@
-# NOPROG (NOPROG-FIX-1115, this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl, generated 2026-11-28 20:37 PST): 0 running jobs {'NO-PROGRESS': 0, 'PLATEAU': 0, 'SLOW': 0, 'PROGRESSING': 0}; hosts without report: ['epyc9', 'epyc10', 'epyc11', 'epyc12']
+# NOPROG (NOPROG-FIX-1115, this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl, generated 2026-11-28 21:52 PST): 1 running jobs {'NO-PROGRESS': 0, 'PLATEAU': 0, 'SLOW': 0, 'PROGRESSING': 1}; hosts without report: ['epyc11', 'epyc12']
 class	host	kit	type	stage	stage_h	job_h	cores_now	gb	container	evidence
+PROGRESSING	intel1	/srv/opentallas-scratch2	270098	-	0.0	0.5	1.0	0.4	otc-270098-5248	no stage log yet, job 0.5 h, cpu 1.0 cores
