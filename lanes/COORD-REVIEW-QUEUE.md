@@ -25716,3 +25716,4 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   - Same station count, 0 cycles; one legal site per flop; hops re-checked after seating.
   Input is cone_src.py, an OpenROAD-python trace of any placed odb of the type.
   - Sibling odbs needed: cl92142dac (QC-R3-SULANE epyc8 3_place), sle_su_c and sle_ctl (any place/cts odb). I will trace them as each becomes available.
+- 2026-11-29 04:21 PST STATE NOT-READY [TOOL-CAS] ot-run oth-ubuntu-4178398-1795954557 on renewed-glider: rc=1 after 364 s, ended 12:21:58, log /srv/opentallas-scratch2/claude/TOOL-CAS/pilot_gate/D7.out, cmd: --priority plan --mem 96 --threads 8 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/TOOL-CAS/pilot_gate/D7 -- bash -c cd /srv/opentalla | class=STATE-NOT-DEATH cause=ROW-GATE NOT-READY lane=TOOL-CAS die=qwen_compute plan=- seconds=145.6 why=COMPOSEDROP 3 undeclared drop(s) (n
