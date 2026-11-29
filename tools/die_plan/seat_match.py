@@ -68,9 +68,25 @@ def krd_alias(base, ident):
     return cand if cand in ident else None
 
 
+IFDEF = re.compile(r"`(ifdef|ifndef)[ \t]+\w+((?:(?!`ifdef|`ifndef|`endif).)*?)(?:`else((?:(?!`ifdef|`ifndef|`endif).)*?))?`endif", re.S)
+
+
+def preproc(text):
+    """C-SEATMATCH-IFDEF: a `ifdef / `ifndef ... `else ... `endif may split one instance declaration (QC ot_coll_lcal_rx u_e); read it with no macro defined"""
+    if "`if" not in text:
+        return text
+    for _ in range(20):
+        t = IFDEF.sub(lambda m: (m.group(2) if m.group(1) == "ifndef" else (m.group(3) or "")), text)
+        if t == text:
+            break
+        text = t
+    return text
+
+
 def bound_instances(text):
     """{instance: (module, {param: int})} of every module body of the bound file"""
     out = {}
+    text = preproc(text)
     for m in INST.finditer(text):
         mod, par, name = m.group(1), m.group(2) or "", m.group(3)
         if mod in NOT_MOD or name in NOT_MOD:
@@ -105,7 +121,8 @@ def reg_ok(mod, par, rest):
     return False
 
 
-MODULE = re.compile(r"(?ms)^\s*module\s+(\w+)\b(.*?)^\s*endmodule\b")
+# C-SEATMATCH-ATTR: `(* keep_hierarchy = 1 *) module m` (attribute on the module line) is a module too (QC ot_coll_static_sx_reg / ot_coll_rep_reg: 1,925 UNKNOWN keys on coll_core)
+MODULE = re.compile(r"(?ms)^[ \t]*(?:\(\*[^\n]*?\*\)[ \t]*)?module\s+(\w+)\b(.*?)^\s*endmodule\b")
 _MODCACHE = {}
 
 
@@ -265,6 +282,8 @@ def child_ok(mod, rest, modules, depth=0):
             return True if reg_ok(m2, par, nxt.replace("/", ".")) else None
         return child_ok(m2, nxt, modules, depth + 1)
     if c in set(re.findall(r"[A-Za-z_]\w*", body)):
+        return True if not nxt else child_ok(mod, nxt, modules, depth + 1)
+    if re.fullmatch(r"genblk\d+", c) and re.search(r"\b(generate|begin)\b", body):      # C-SEATMATCH-GENBLK: an unnamed generate block is genblk<N>
         return True if not nxt else child_ok(mod, nxt, modules, depth + 1)       # a register / net, or a generate label scoping the rest
     return None
 

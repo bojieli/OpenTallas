@@ -254,3 +254,38 @@ def test_instance_with_a_ternary_parameter_is_found():
             "  ot_s81_rck_dec #(.MUT((MUT >= 1 && MUT <= 4) ? MUT : 0)) u_dec (.clk(clk));\n"
             "endmodule\n")
     assert SM.bound_instances(text).get("u_dec") == ("ot_s81_rck_dec", {"MUT": None}) or "u_dec" in SM.bound_instances(text)
+
+
+CHILD_ATTR = """module t_part (input wire clk);
+  ot_coll_lcal_rx u_rx (.clk(clk));
+endmodule
+(* keep_hierarchy = 1 *) module ot_coll_rep_reg #(parameter integer W = 1) (input wire clk, input wire [W-1:0] d, output reg [W-1:0] q);
+  always @(posedge clk) q <= d;
+endmodule
+module ot_coll_dly1 (input wire clk, input wire d, output wire q);
+  generate if (1) begin : g_sr
+    reg [3:0] sr;
+    always @(posedge clk) sr <= {sr, d};
+  end endgenerate
+endmodule
+module ot_coll_lcal_rx (input wire clk);
+  ot_coll_rep_reg #(.W(2)) u_gs (.clk(clk), .d(a), .q(b));
+`ifdef MUT
+  ot_coll_dly1 u_e
+`else
+  ot_coll_dly1 u_e
+`endif (.clk(clk), .d(a), .q(c));
+endmodule
+"""
+
+
+def test_attribute_module_ifdef_split_instance_and_genblk_are_judged():
+    # C-SEATMATCH-ATTR / -IFDEF / -GENBLK: QC coll_core 1,925 UNKNOWN keys (kit seat_miss FAIL on rt/current)
+    mods = {m.group(1): m.group(2) for m in SM.MODULE.finditer(CHILD_ATTR)}
+    assert "ot_coll_rep_reg" in mods and "ot_coll_lcal_rx" in mods
+    top = SM.bound_instances(CHILD_ATTR.split("endmodule")[0] + "endmodule")
+    assert top["u_rx"][0] == "ot_coll_lcal_rx"
+    assert SM.bound_instances(mods["ot_coll_lcal_rx"])["u_e"][0] == "ot_coll_dly1"
+    assert SM.child_ok("ot_coll_lcal_rx", "u_gs.q[0]", mods) is True
+    assert SM.child_ok("ot_coll_lcal_rx", "u_e.genblk1.g_sr.sr[3]", mods) is True
+    assert SM.child_ok("ot_coll_lcal_rx", "u_e.g_sr.nothere[3]", mods) is None
