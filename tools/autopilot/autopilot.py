@@ -3394,6 +3394,78 @@ def write_provenance(host, dest, j):
     return rpy(host, PROBE_PROVENANCE, {"dest": dest, "prov": prov}, timeout=120)
 
 
+# 11-29 (FLEET-OPS-R5 -> COORD): 117 'PROVENANCE write failed ...; retry next tick' lines in 45 min were 117 jobs whose archive dir had been deleted
+# (ot-delete 11-21/22) or is owned by another job id; retry_unversioned logged and 'continue'd forever, archive() logged and carried on.
+# A failed write is now classified: permanent (archive gone / owned by another job) is marked on the job once and never retried; transient
+# (ssh, timeout, ENOSPC, permission) is retried with a per-job counter and marked + posted after PROV_WRITE_MAX_FAILS consecutive ticks.
+PROV_WRITE_MAX_FAILS = 3
+PROV_OWNER_RE = re.compile(r"does not own this archive")
+PROV_GONE_RE = re.compile(r"FileNotFoundError|No such file or directory|NotADirectoryError|\[Errno 2\]|\[Errno 20\]")
+
+
+def prov_error_class(err):
+    """-> 'owner' (AUTOPILOT.json of the archive names another job id: the same type@src was archived again), 'gone' (archive dir / AUTOPILOT.json
+    missing), 'transient' (anything else: ssh / timeout / ENOSPC / permission)"""
+    e = str(err or "")
+    if PROV_OWNER_RE.search(e):
+        return "owner"
+    if PROV_GONE_RE.search(e):
+        return "gone"
+    return "transient"
+
+
+def prov_write_skip(j):
+    """a job whose provenance write failed permanently is not retried"""
+    return j.get("prov_write_state") in ("archive-gone", "not-owner")
+
+
+def prov_write_ok(j):
+    for k in ("prov_write_fail_n", "prov_write_err", "prov_write_state"):
+        j.pop(k, None)
+
+
+def prov_write_failed(st, j, err, batch, where="retry"):
+    """record one failed provenance write on the job; append (class, job) to `batch` when this failure is the one to report (permanent: first
+    time; transient: on reaching PROV_WRITE_MAX_FAILS).  -> the class"""
+    cls = prov_error_class(err)
+    n = int(j.get("prov_write_fail_n") or 0) + 1
+    j["prov_write_fail_n"] = n
+    j["prov_write_err"] = str(err)[:300]
+    state = {"gone": "archive-gone", "owner": "not-owner"}.get(cls)
+    if state is None and n >= PROV_WRITE_MAX_FAILS:
+        state = "failing"
+    if state and j.get("prov_write_state") != state:
+        j["prov_write_state"] = state
+        why = {"archive-gone": "provenance not written: archive path gone (permanent): ",
+               "not-owner": "provenance not written: archive owned by another job id (permanent): ",
+               "failing": f"provenance write failed {n}x (transient, still retried): "}[state]
+        j.setdefault("history", []).append([now_s(), j.get("status", ""), (why + str(err))[:300]])
+        j["updated"] = time.time()
+        save_state(st)
+        batch.append((cls, j, state, where))
+    return cls
+
+
+def prov_flush_batch(batch):
+    """ONE NEEDS-LANE line per tick and (state, host, die) group, never one per job"""
+    if not batch:
+        return
+    groups = {}
+    for cls, j, state, where in batch:
+        host = str(j.get("archive") or "?").split(":", 1)[0]
+        groups.setdefault((state, host, j.get("die") or "?"), []).append(j)
+    for (state, host, die), js in sorted(groups.items()):
+        ids = ",".join(str(x.get("id")) for x in js[:12]) + (f",+{len(js) - 12}" if len(js) > 12 else "")
+        what = {"archive-gone": "archive dir gone (permanent, not retried)",
+                "not-owner": "archive AUTOPILOT.json belongs to another job id (permanent, not retried)",
+                "failing": "write failing for %d ticks (still retried)" % PROV_WRITE_MAX_FAILS}[state]
+        err = str(js[0].get("prov_write_err") or "")[-140:]
+        log(f"PROVENANCE WRITE FAILED {len(js)} job(s) {die}@{host}: {what}; ids {ids}")
+        coord_append("lanes/COORD-REVIEW-QUEUE.md",
+                     f"- {now_s()} NEEDS-LANE [AUTOPILOT -> COORD] PROVENANCE write failed for {len(js)} {die} job(s) on {host}: {what}; ids {ids}; "
+                     f"e.g. {err}; the signed record's export must be verified (rtx-pro INDEX) before the archive is considered lost")
+
+
 def record_signed(st, j, host, so):
     """signed.tsv only with src_commit + flow_tag (rule 3); else unversioned.tsv + SIGNED-UNVERSIONED"""
     if j.get("src_commit") and j.get("flow_tag"):
@@ -3580,8 +3652,9 @@ def retry_unversioned(st):
     limit = RETRY_UNVERSIONED_S - RETRY_UNVERSIONED_GUARD_S
     memo = _ru_memo_load()
     fp = _ru_fingerprint()
-    cands = sorted((j for j in st["jobs"].values() if j.get("status") == "SIGNED-UNVERSIONED" and j.get("archive")),
-                   key=lambda j: str(j.get("id")))
+    cands = sorted((j for j in st["jobs"].values() if j.get("status") == "SIGNED-UNVERSIONED" and j.get("archive")
+                    and not prov_write_skip(j)), key=lambda j: str(j.get("id")))
+    pbatch = []
     cur = str(memo.get("_cursor") or "")
     i0 = next((i for i, j in enumerate(cands) if str(j.get("id")) > cur), 0) if cur else 0
     order = cands[i0:] + cands[:i0]
@@ -3657,8 +3730,11 @@ def retry_unversioned(st):
             continue
         w = write_provenance(host, dest, j)
         if w.get("error"):
-            log(f"PROVENANCE write failed {j['id']}: {w['error'][:200]}; retry next tick")
+            cls = prov_write_failed(st, j, w["error"], pbatch)
+            log(f"PROVENANCE write failed {j['id']} ({cls}, x{j.get('prov_write_fail_n')}): {w['error'][:200]}"
+                + ("" if cls != "transient" else "; retry next tick"))
             continue
+        prov_write_ok(j)
         record_signed(st, j, host, j.get("signoff") or {})
         done_n += 1
         log(f"PROMOTE {j['id']} {j['die']}/{j['type']}: SIGNED-UNVERSIONED -> signed.tsv (src {j['src_commit'][:12]}, "
@@ -3666,6 +3742,7 @@ def retry_unversioned(st):
                                        if j.get("resign_carry") else "") + ")")
     if stopped is not None:
         log(f"RETRY-UNVERSIONED budget used ({done_n} promoted, {time.time() - t0:.0f} s, {skipped} memo-skipped, {len(provs)}/{len(pending)} keys resolved): rest next tick from {stopped['id']}")
+    prov_flush_batch(pbatch)
     memo["_cursor"] = str(stopped["id"]) if stopped is not None else ""
     if memo["_cursor"]:                                  # resume AT the stopped job: cursor is "just before" it
         prev = [str(x.get("id")) for x in cands if str(x.get("id")) < memo["_cursor"]]
@@ -4475,8 +4552,20 @@ def archive(st, j):
     j["mirror"] = mirror
     apply_legacy(j)
     w = write_provenance(host, dest, j)
+    for _ in range(PROV_WRITE_MAX_FAILS - 1):               # transient failures: retried here before the job moves on
+        if not w.get("error") or prov_error_class(w["error"]) != "transient":
+            break
+        time.sleep(2)
+        w = write_provenance(host, dest, j)
     if w.get("error"):
-        log(f"PROVENANCE write failed {j['id']}: {w['error'][:200]} (AUTOPILOT.json carries the same fields)")
+        # never dropped: the failure is counted on the job, the job history and one NEEDS-LANE post carry it (AUTOPILOT.json holds the same fields)
+        j["prov_write_fail_n"] = max(int(j.get("prov_write_fail_n") or 0), PROV_WRITE_MAX_FAILS - 1) if prov_error_class(w["error"]) == "transient" else 0
+        abatch = []
+        cls = prov_write_failed(st, j, w["error"], abatch, where="archive")
+        log(f"PROVENANCE write failed {j['id']} ({cls}, x{j.get('prov_write_fail_n')}): {w['error'][:200]} (AUTOPILOT.json carries the same fields)")
+        prov_flush_batch(abatch)
+    else:
+        prov_write_ok(j)
     versioned = record_signed(st, j, host, so)
     if versioned and j.get("chain_version", 1) >= 2:
         coord_append("lanes/SIGN-RATE.tsv",
