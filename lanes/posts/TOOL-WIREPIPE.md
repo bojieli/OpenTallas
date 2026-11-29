@@ -36,3 +36,4 @@
 - 2026-11-29 02:12 PST DONE [TOOL-WIREPIPE] ot-push-main otpush-civil-redfish-3618628 on civil-redfish: rc=0 after 32 s, ended 10:12:10, log none, cmd: ot-push-main --test-timeout 5400
 - 2026-11-29 02:13 PST DONE [TOOL-WIREPIPE] ot-push-main otpush-civil-redfish-3673091 on civil-redfish: rc=0 after 21 s, ended 10:13:48, log none, cmd: ot-push-main --test-timeout 5400
 - 2026-11-29 02:15 PST DONE [TOOL-WIREPIPE] ot-run oth-ubuntu-693209-1795946896 on outgoing-giraffe: rc=0 after 441 s, ended 10:15:33, log /srv/opentallas-scratch2/claude/TOOL-WIREPIPE/kv/specB_pv_v4e/geom.live.log, cmd: --mem 24 --threads 4 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100d-1126/pri
+- 2026-11-29 02:16 PST DONE [TOOL-WIREPIPE] ot-push-main otpush-civil-redfish-3725348 on civil-redfish: rc=0 after 40 s, ended 10:16:26, log none, cmd: ot-push-main --test-timeout 5400
