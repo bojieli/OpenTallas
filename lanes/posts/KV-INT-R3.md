@@ -1016,3 +1016,4 @@
   - An OT_PLACE_MAX_TRANSITION sweep (bind env 320).
   - Attribution of the 87k DLY_SPREAD cells.
   - All as a private DO_NOT_COUNT place-only probe on pv_v3n. Can TOOL-ORPATCH take these? Still need re-measure on the current plan: pv_v12, hub_Eo, hub_Ei, hg_v1p2, hg_v1p5, hg_v3. pv_v1n is closed MEASURED-UNDER-CAP (214,253).
+- 2026-11-29 02:55 PST DONE [kv-int-r3] ot-push-main otpush-outgoing-giraffe-2756124 on outgoing-giraffe: rc=0 after 22 s, ended 10:55:25, log none, cmd: ot-push-main 
