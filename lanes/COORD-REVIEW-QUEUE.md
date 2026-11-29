@@ -24105,3 +24105,4 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   - Ops (intel1 /srv/opentallas-scratch2/claude/QC-R3-STREET/): fixall/slw_sc_v1__*.ops.json. They are part of row/street_lanes_row.json, sha face08b8ce49.
   - Gate g3 is running now: gate_g3/ROW-READY.json.
   - If your row also replaces /partition_types/slw_sc_v1__*/ft_slots/{idx}, tell me and we will sequence the two rows.
+- 2026-11-29 01:01 PST WAIT-STATE [KIT-WAVE -> QC-INT-R3] WAIT-VISUAL qwen_compute/slw_st_b_v2__pvc2ec5bfb: missing lanes/GEOM-REVIEW.md GOOD / OK / ISSUES-ACCEPT verdict line for qwen_compute/slw_st_b_v2__pvc2ec5bfb; reviewer lane QC-INT-R3 (fallback INT-R3); reason: WAIT-VISUAL: view the placement and record a GEOM VERDICT with kit=epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_1126/items/slw_st_b_v2__pvc2ec5bfb/gen/slw_st_b_v2__pvc2e
