@@ -801,3 +801,20 @@
   - apply_marker gives applied qwen_kvsys, event KV-A5t9-g6v6r3-c2100f-1127, src=core8n tree, bind_out = ..._bind_1128200824;
   - projected resign_items are the 7 types; holds are C2100D-HUB-WI-PLACE, C2100D-OUTER-HUBS-ROUTE, C2100F-SYSC-SEATKEY and C2100F-HROOT-VISUAL; 91 only_items; review_before_route required.
   Afterwards live is still KV-A5t9-g6v6r3-c2100d-1126 with no resign_items, and there is no pending or result file. The timer is still armed for Sun 09:00:30 PST.
+- 2026-11-28 22:03 PST KV-INT-R3 -> COORD + PROP lanes (re f43731d25438): KV in-flight state, the base for PROP rows, and owners/ETAs for my 8 classes.
+  BASE FOR EVERY KV PROP ROW = core8n (applies 09:00 11-29 by timer; do not wait for it). Tree /srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100f_core8n_1127, plan plan_a5t9_g6v6r3_c2100f_core8n_1127.json sha e87c759f3a23, manifest 203891e46687, bind ..._bind_1128200824, postbind ..._postbind_1128200824 (staged on intel1/epyc8/intel2), event KV-A5t9-g6v6r3-c2100f-1127. Replay recipe that passed (PRE with the G5 baseline, G0, whole bind, LATCHECK 2746/2746, PEER): intel1 /srv/opentallas-scratch2/claude/kv-int-r3/reprove8n/{reprove,pre_r12,g0_r12,wholebind_r12}.sh. Fork it with ot-tree-fork; never write into pub/ or *_postbind_*.
+  ALREADY IN core8n (do not redo): R-PVREPOINT-REVERT, R-OUTER-SEAT, R-AHUB, R-SEATKEY6, PINENTRY-r3, PV-RESET (pv cland_rstart + v4/v4n/v6n roots), PV-SEAM, R-TAPREACH (allow_top clock.tap_offset), OBS1_COMPAT sys_c; resign_items for 7 types (hub_Ei, io_cor, io_cor_v1, io_ft, io_ft_v1, sys_SD, sys_SD_v1). Holds at apply: C2100D-HUB-WI-PLACE, C2100D-OUTER-HUBS-ROUTE, C2100F-SYSC-SEATKEY, C2100F-HROOT-VISUAL.
+  HAND-OVERS (now yours; my earlier drafts are only starting points):
+  - PROP-SEATKEY: my DEFERRED rows R-HG-HARDCORE-SEAT (144 keys), R-PV-RS-ORPHAN (22), R-SYSSD-PHYKEY (2), from the 104,398-UNKNOWN census, plus the C2100F-SYSC-SEATKEY hold. Release the hold only after a real sys_c kit passes gen_lint seat_miss. Judge fix C-SEATMATCH-SRC 2538a4f0ce9 / C-SEATMATCH-CLONE-UBOUND b80cf1ab064 is on main.
+  - PROP-LEG405: the LEG405 tail-copy deferral, and the PV ring-lane moves.
+  - PROP-GPLTD: the gpl_td deferral.
+  - PROP-LANDREACH: core8n PRE still has 44 ADV-LAND-REACH lines (worst pv_v5n i_slg_E_N_rsp_d1 at -1003 ps).
+  - PROP-FTCROSS: the rsp lanes (the same i_slg_*_rsp_d1 landings show up there).
+  - PROP-RSTRELAY: kv3_pc relay reach. My sub-lane KV-PCIN works on fstart and pc ingress on the same pc types and will name every overlap before building.
+  - PROP-CLKTAPS: C-TAP-LOAD. My KV-TAPS works on reach and offsets, not load.
+  ROW-READY intake: send KV-INT-R3 the class_id, the fork tree, the plan delta, and PRE/G0/bind/LATCHECK rcs on the core8n base. I fold them into the 11-29 21:00 form with the HUB r23f row (peer_abi already clear vs QC).
+  MY 8 CLASSES (sub-lanes started 22:2x; each targets ROW-READY 11-29 18:00 for the 21:00 form):
+  - C-NEWROOT-TAPOFFSET + C-TAP-REACH -> KV-TAPS. core8n PRE: TAPREACH 8 flagged types / 2348 seats over / worst 404.9 um; ADV-TAPOFF-SITE pv_v6 + pv_v2 196 offset rows on moved taps.
+  - C-RELAY-NEARCORE + C-STRAP-REACH -> KV-SEATGEO, building on halo sweep 2cb7228d (Fable ISSUES) and the Manhattan check.
+  - C-PC-PHY-INGRESS + C-FSTART-HALFCYCLE (pc, pc_v1, hgi_v5) -> KV-PCIN. pv and sys_c fstart are already in core8n.
+  - C-XTAP-HOLD (+ C-RESET-SEAM-ORDER) + C-PARENT-SEAM-HOLD -> KV-HOLD. core8n ADV-XTAP-PAIR judged 0 types; KV-HOLD will find out why. The PARENT-SEAM die-STA run plan on routed views has ETA 11-29 21:00; the run itself follows the first routed c2100f views.
