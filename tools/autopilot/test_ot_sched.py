@@ -863,3 +863,11 @@ def test_daemon_records_launched_decision_with_delay(tmp_path, monkeypatch):
     d.step(now=100.0 + S.DEBOUNCE_S + 1)
     rec = [x for x in S.read_jsonl(d.dir / "decisions.jsonl") if x["decision"] == "LAUNCHED"]
     assert rec and rec[0]["row"] == "s81/t1" and rec[0]["unit"] == "u1" and rec[0]["event_to_launch_s"] >= 0
+
+
+def test_systemctl_read_queries_pass_unit_changes_refused():
+    assert not S.argv_mutates(["systemctl", "--user", "list-units", "--state=active", "--no-legend"])
+    assert not S.argv_mutates(["systemctl", "--user", "show", "kw-x.service", "-p", "MainPID"])
+    assert S.argv_mutates(["systemctl", "--user", "stop", "kw-x.service"])
+    assert S.argv_mutates(["systemctl", "--user", "start", "kw-x.service"])
+    assert S.argv_mutates(["bash", "-c", "systemctl --user list-units"])          # inside a shell line: still refused

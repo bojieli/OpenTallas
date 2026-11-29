@@ -668,6 +668,7 @@ MUTATING_ARGV = ("systemd-run", "systemctl", "coord-commit.sh", "coord-commit", 
                  "ot-delete", "docker", "ot-heavy", "ot-job")
 
 
+SYSTEMCTL_READ = ("show", "status", "list-units", "list-timers", "is-active", "is-failed", "is-enabled", "cat", "list-unit-files")
 GIT_MUTATING = ("commit", "push", "reset", "checkout", "switch", "merge", "rebase", "stash", "am", "apply", "tag", "update-ref", "gc", "worktree",
                 "fetch", "pull", "clean", "rm", "mv", "add", "notes", "branch", "restore", "cherry-pick", "revert", "prune")
 
@@ -701,6 +702,9 @@ def argv_mutates(argv):
     base = os.path.basename(a[0])
     if base == "git":
         return git_subcommand(a[1:]) in GIT_MUTATING
+    if base == "systemctl":                              # read-only unit queries (the live-controller probe of launch) pass
+        sub = next((x for x in a[1:] if not x.startswith("-")), "")
+        return sub not in SYSTEMCTL_READ
     flat = " ".join(a)
     if base in ("sh", "bash") and len(a) > 2:
         flat = a[-1]
