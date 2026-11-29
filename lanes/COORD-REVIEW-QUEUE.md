@@ -29009,3 +29009,4 @@ FAILED [AUTOPILOT 8017eb6a586f] 2026-11-29 11:06:59 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-11-29 12:36 PST HOST-UP intel1 after 6 min
 - 2026-11-29 12:37 PST HOST-UP intel1 after 7 min
 - 2026-11-29 12:38 PST DIED [PILOT-TOOLPLACE] ot-run oth-ubuntu-919816-1795967451 on outgoing-giraffe: rc=6 after 17209 s, ended 20:37:37 env=wave+1, log /srv/opentallas-scratch2/claude/PILOT-TOOLPLACE/all/A_ot_s81sl_leaf__t12/chain_a1.live.log, cmd: --mem 48 --threads 8 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/PILOT-TOOLPLACE/ot_s81sl | class=DESIGN-FAIL cause=FAIL_POSTCTS final GRT released TT/FF policy (grt_policy.json)
+- 2026-11-29 12:38 PST HOST-UP intel1 after 8 min
