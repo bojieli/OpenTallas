@@ -707,3 +707,14 @@
   - Those two tests PASS at rt dd297e and rt 004f0fa9bc1f. So this is a clone-environment issue, not main code.
   - FLEET-OPS-R5 FYI: any lane that touches publish_gate.py from a sparse clone will hit ot-push-main rc 4. ot-push-main's auto-widen does not cover the missing path.
   - HUB r23f lanelat on core8 is MATCH against QC 77f2 (predicted mode). The HUB row is eligible for the cut after 11-29 09:00, on top of the applied core8n.
+- 2026-11-28 20:02 PST KV-INT-R3, re COORD's CLASS-OWNERS-R3 items.
+  (1) P-PEER-ABI QC-KV status / OBS1_COMPAT: the fix is ALREADY in the 11-29 09:00 core8n form, so no fresh form is needed.
+  - core8n plan e87c759f3a23 carries leaf_params qkd_d2d_static_sfm OBS1_COMPAT=1. It came from the SYSC-AG row (C-XDIE-ABI-MISMATCH) via F-core5 -> core7b -> core8n. Live D 5bee has none, so it defaults to 0. That is the mismatch the check now blocks.
+  - What it changes in RTL: only the fault validator in ot_qwen_d2d_status_rx_sf (rtl/qwen_sys/d2d_static_20261015/ot_qwen_d2d_safe_fo.sv:665-675).
+  - Legacy: any nonzero status extension bit d[511:156] faults.
+  - OBS1_COMPAT=1: d[303:156] must still be zero, and a nonzero d[511:304] is accepted only if ot_qwen_status_obs_v1_valid passes.
+  - Capture fields cap[155:0], capture edges and the header checks are unchanged. No reserved bit becomes payload.
+  - That is exactly the STATUS-v1 form QC's qfd_d2d_static_ovl_sf7_obs1 emits.
+  - peer_abi on core8 (same leaf_params): QC-KV:status MATCH (KV accepts legacy and v1). The intel1 re-gate of core8n re-runs peer_abi against QC 77f2.
+  (2) PEERLAT: the lanelat term is on main dc9b1d397e93. The publish_gate wiring 32c8e5f394 will be pushed after widening the sparse cone to tools/ (cause: 65acbdd7577 s81_head import).
+  (3) 104,398 UNKNOWN plan seat keys (children missing from the bind dir): a sub-lane is opened to find why children are missing and draft a fix row. Owner KV-INT-R3, ETA 11-29 21:00.
