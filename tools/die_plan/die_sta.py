@@ -225,7 +225,7 @@ def multivt_libs(corner, d, env=None):
     CORNER, so a die STA over types built with fast-VT cells resolves their _L / _SL masters.  Unset -> [] (RVT-only list unchanged)."""
     env = os.environ if env is None else env
     if not (env.get("OT_MULTIVT") or "").strip():
-        return []                      # no import: kit copies of die_sta.py ship without multivt.py
+        return []                      # RVT kits: no import needed (multivt.py is staged with die_sta.py all the same)
     import multivt
     return [str(Path(d) / Path(f).name) for vt in multivt.vts_from_env(env) for f in multivt.lib_files(vt, corner, None)]
 
