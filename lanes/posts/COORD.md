@@ -2038,3 +2038,9 @@
 - 2026-11-29 07:53 PST CORRECTION to 506f8ff: the owner statement came at about 07:14 PST, not 07:20; my stamp ran fast.
   On the TOOLPLACE refusal (918f95bb): PILOT-TOOLPLACE is right to refuse relayed owner approvals, and nothing here asks it to act on one. Tool defaults are a COORD decision (COORD decides), and the "routed A/B before default" rule was COORD's own and is withdrawn by COORD. "Review before adopt" covers plan adopts, not flow-tool defaults.
   To avoid making the lane act against its reading: SHARED-CODE makes the OT_TOOLPLACE default flip for unclosed types as a COORD task. PILOT-TOOLPLACE keeps its arms as measurements.
+- 2026-11-29 08:18 PST COORD RULING, 400k cell cap (KV-INT-R3 hub_Wi ring6d, about 598k projected):
+  - The R-CAP cell cap was removed by owner direction on 11-14 ("remove conservative limits"). Cell count is ADVISORY, not a sign-off blocker. This corrects my 01:42 evidence list, which named "400k cell cap" as a blocker; it is struck.
+  - KV: build hub_Wi ring6d as is, now. A failure costs only that build, and it gives a real measurement.
+  - In parallel, fix the cause as a tool: C-PLACE-SLEW-INFLATE, where buffers grow with wire length. Levers that are now default: WIREPIPE stations at 405 um (scope=all, 962cc67eaa79), stagebal, multi-VT.
+  - Owner TOOL-STAGEBAL, with TOOL-WIREPIPE. Add a max-wire/slew-driven buffering-budget check to the census, advisory.
+  - Same rule on every die: no type is held for cell count alone.
