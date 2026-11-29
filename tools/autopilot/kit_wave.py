@@ -9744,35 +9744,68 @@ def carry_pins(new_rt, old_rt):
     return {"rt": str(new_rt).rstrip("/"), "sha": os.path.basename(str(new_rt).rstrip("/")), "files": files, "carry": True}
 
 
+def _code_only(txt):
+    """P-KIT-RT-PIN-STALE: the source with string literals and comments blanked (newlines kept), so 'reset_tree.tcl' / 'reset_tree.py'
+    in a message or a file list is never read as an attribute use; an untokenizable file is scanned raw"""
+    import io
+    import tokenize
+    try:
+        starts, pos = [0], 0
+        for ln in txt.splitlines(keepends=True):
+            pos += len(ln)
+            starts.append(pos)
+        chars = list(txt)
+        skip = {tokenize.STRING, tokenize.COMMENT} | {getattr(tokenize, n) for n in ("FSTRING_START", "FSTRING_MIDDLE", "FSTRING_END") if hasattr(tokenize, n)}
+        for t in tokenize.generate_tokens(io.StringIO(txt).readline):
+            if t.type in skip:
+                i, j = starts[t.start[0] - 1] + t.start[1], starts[t.end[0] - 1] + t.end[1]
+                for k in range(i, min(j, len(chars))):
+                    if chars[k] != "\n":
+                        chars[k] = " "
+        return "".join(chars)
+    except (tokenize.TokenError, IndentationError, SyntaxError, ValueError, IndexError):
+        return txt
+
+
 def pin_api_gaps(new_rt, bind_rt, names):
     """KV-NOADVANCE 11-25 (30 KV + 5 S81 gen fails, 'module reset_tree has no attribute raw_tap_hold'): a pin set must be self-consistent.
-    Static scan: every `<alias>.<attr>` that an UNPINNED tools/die_plan module of new_rt uses on a pinned module (alias from
-    `import <mod> [as alias]`) must be defined at top level of the bind rt's pinned file.  -> ['gen_phys.py: reset_tree.raw_tap_hold', ...]"""
+    Static scan: every `<alias>.<attr>` (and `from <mod> import <name>`) that an UNPINNED tools/die_plan module of new_rt that IMPORTS a
+    pinned module uses on it must be defined at top level of the bind rt's pinned file.  -> ['gen_phys.py: reset_tree.raw_tap_hold', ...]
+    P-KIT-RT-PIN-STALE (COORD / FABLE-RC-QC 11-29): only Python pins have an API; strings and comments are not uses.  The old scan read
+    'reset_tree.tcl' / 'reset_tree.py' in file lists as attributes, refused every QC pin set, and the kits fell back to the WHOLE bind rt
+    (7c67033baee2) without rt/current fixes (15093c8997 kit-rebase; 3 cb kits died on epyc8)."""
     import re
     dp_new, dp_old = Path(new_rt) / "tools" / "die_plan", Path(bind_rt) / "tools" / "die_plan"
     gaps = []
     for n in names:
+        if not n.endswith(".py"):
+            continue
         mod = n[:-3]
         try:
-            defs = set(re.findall(r"^(?:def|class)\s+(\w+)|^(\w+)\s*[:=]", (dp_old / n).read_text(errors="replace"), re.M))
-            defs = {a or b for a, b in defs}
-            imps = set(re.findall(r"^\s*(?:from\s+\S+\s+)?import\s+[^\n]*", (dp_old / n).read_text(errors="replace"), re.M))
-            for line in imps:
-                defs |= set(re.findall(r"(\w+)", line))
+            old_txt = (dp_old / n).read_text(errors="replace")
         except OSError:
             continue
+        defs = set(re.findall(r"^(?:def|class)\s+(\w+)|^(\w+)\s*[:=]", old_txt, re.M))
+        defs = {a or b for a, b in defs}
+        for line in set(re.findall(r"^\s*(?:from\s+\S+\s+)?import\s+[^\n]*", old_txt, re.M)):
+            defs |= set(re.findall(r"(\w+)", line))
         for f in sorted(dp_new.glob("*.py")):
             if f.name in names or f.name.startswith("test_"):
                 continue
             try:
-                txt = f.read_text(errors="replace")
+                code = _code_only(f.read_text(errors="replace"))
             except OSError:
                 continue
-            aliases = {mod} | set(re.findall(rf"^\s*import\s+{mod}\s+as\s+(\w+)", txt, re.M))
+            aliases = set(re.findall(rf"^\s*import\s+(?:[\w.]+\s*,\s*)*{mod}\b(?:\s+as\s+(\w+))?", code, re.M))
+            aliases = {a or mod for a in aliases}
+            used = set()
             for al in aliases:
-                for a in set(re.findall(rf"\b{al}\.([A-Za-z_]\w*)", txt)):
-                    if a not in defs and not a.startswith("__"):
-                        gaps.append(f"{f.name}: {mod}.{a}")
+                used |= set(re.findall(rf"\b{al}\.([A-Za-z_]\w*)", code))
+            for grp in re.findall(rf"^\s*from\s+{mod}\s+import\s+\(?([^)\n]*)", code, re.M):
+                used |= {x.split(" as ")[0].strip() for x in grp.split(",") if x.strip() and x.strip() != "*"}
+            for a in used:
+                if a not in defs and not a.startswith("__"):
+                    gaps.append(f"{f.name}: {mod}.{a}")
     return sorted(set(gaps))
 
 
