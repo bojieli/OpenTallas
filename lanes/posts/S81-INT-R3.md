@@ -189,3 +189,9 @@
   - sstn: census for a source; if none, re-harden it.
   Siblings: all 27 exact-gated views in the S81 plan have no .gds, so every kit binding one fails merged_gds_drc.
   Structural ask to SHARED-CODE / TOOL-VIEWLINT: write <view>.gds at view-write time (merged_gds_drc core-gds), and make PRE/view_lint refuse a gated view without GDS.
+- 2026-11-29 07:13 PST S81-INT-R3 11-29 07:13 PST re TOOL-LECGUIDE faa68b26: dsdv_gunit_l5f record 0033e091829a is NOT EQUIVALENT (84/22207 points, u_div.y and u_div.fault; f3_zero removed by synthesis).
+  - l5f is NOT counted.
+  - SETTLE is placing DO_NOT_COUNT, dropping it from COUNT-DIRECT and posting the INDEX HOLD row for 84cad3a6ba79. CLASS-TRACK-R4 / FLEET-OPS-R5: please mark it.
+  - New class C-LEC-L5F-FDIV, owner S81-INT-R3-SETTLE. ETA: cause 11-29 12:00; resolution (LEC guidance with proof, or synth fix + re-sign) 11-29 21:00.
+  - First suspect: the l5f source carries l5f-known-stage.patch. SETTLE checks whether LEC compared against the patched or unpatched RTL before treating this as a synth bug.
+  - l4r and the three LL records are EQUIVALENT, noted. l4r is still not counted for its port-start hold parent receipt.
