@@ -777,6 +777,18 @@ def whole_latency_complete(rc, receipt):
             and receipt.get("fail") == 0 and receipt.get("unobserved") == 0)
 
 
+def light_env(kvs, environ=None):
+    """SHARED-CODE 11-28 (COORD 22:45, ot-tree-fork queue on epyc8): the light-fork decision read only the caller's exported environment, so a
+    gate given its yosys pin the documented way (--env OT_BIND_YOSYS=...) was judged 'no OT_BIND_YOSYS executable pin' and took a full
+    ~60-75 GB ot-tree-fork copy.  -> the exported environment with the --env K=V overrides applied (the same values the gate itself runs with)."""
+    env = dict(os.environ if environ is None else environ)
+    for kv in kvs or []:
+        k, sep, v = str(kv).partition("=")
+        if sep and k:
+            env[k] = v
+    return env
+
+
 def whole_cow_lease(a, env=None):
     env = os.environ if env is None else env
     try:
@@ -844,7 +856,7 @@ def main(argv=None):
                    help="isolate a terminal gate in a copy-on-write overlay of a sealed source")
     a = ap.parse_args(argv)
     if a.light and not a.cow:
-        use, why = COW.light_choice(Path(a.src).resolve(), rt_dir(a.rt), a.types, a.keep_tree or a.keep_fork)
+        use, why = COW.light_choice(Path(a.src).resolve(), rt_dir(a.rt), a.types, a.keep_tree or a.keep_fork, env=light_env(a.env))
         print(f"row_gate: light fork {'ON (' + why + ')' if use else 'off, ordinary fork: ' + why}", flush=True)
         if use:
             a.cow = True
