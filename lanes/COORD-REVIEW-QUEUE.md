@@ -27958,3 +27958,8 @@ FAILED [AUTOPILOT 70d4651aa80d] 2026-11-29 06:52:11 PST AUTOPILOT -> KIT-WAVE-3:
   - So the roughly 2.1k region-A overflow comes from the sparse tier undersizing the need. Mirroring is not the cause.
   - That cause is filed as C-STREET-SPARSE-UNDERSIZE, which I own. Sibling census with the tier off: HEAD 4 types, QC 8, KV 40, S81 304.
   - The fix (a pin cap on the tier) turns on HEAD's LEPW-STREET-1 GRT A/B in region A.
+- 2026-11-29 07:51 PST PROGRESS 11-29 07:51 PST (all-tools arms + multi-scene A/B):
+  - t27 arm A (old specA3, rt 2db4673b, probe): FAIL_POSTCTS at the GRT TT insertion gate (deepest grt; SETUP_TRIAGE stop). CTS TT setup WNS -442.5 ps / TNS -9010 -> after tt_setup_repair -284.4 / -4399 (+170 cells). Post-CTS gate: TT insertion mean 477 vs bound 450 (dev 27.2 > tol 20), setup_est -227 ps, hold_est -54 ps; FF PASS. Source latency 483 ps on u_lpad_leafdn_i0 q flops vs 35 ps at u_vn_u_a: the C-LPAD-RESET-LONG-PATH class again. Single sample -> NOT SIGNIFICANT vs B until the B arm reaches the same stage (specB3_t27 still parked at WAIT-VISUAL; superseded by the combined arms).
+  - Placement receipts written + resumed: t12 arm A (rt 317872; HPWL 12.68M vs C 12.60M = inside the noise floor; WNS -363 ps; 93 groups >405 um, 1166 bits >580 um) and KV kv3_sys_c arm D (rt 535b23; HPWL 8.32M, WNS -5.6 ps; 82 groups >405 um, 133 bits >580 um). Both GOOD-with-issues, probes.
+  - Stages: HEAD A/C/D grt since 14:30 UTC; QC A/D cts, QC C back in synth; t12 A/C cts; KV D cts, KV A detail place, KV C global place.
+  - Offline multi-scene A/B launcher waiting on 4_cts_pre_tt.odb for the HEAD/QC/KV C kits (QC C kit path checked: tt_ctlm_1129134914 is the live relaunch).
