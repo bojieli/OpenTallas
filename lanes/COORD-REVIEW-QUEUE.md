@@ -24556,3 +24556,47 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
 - 2026-11-29 02:02 PST DIED [HEAD-TILE-R4] ot-run oth-ubuntu-2437325-1795945050 on key-cardinal: rc=1 after 1518 s, ended 02:02:43, log /srv/opentallas-scratch2/claude/HEAD-INT-R3/HEAD-TILE-R3/dieclock_i1/kit_tile5_i1.otrun.log, cmd: --priority die --hosts intel1 --mem 96 --threads 48 --disk 30 --dir /srv/opentallas-scratch2/claude/HEAD-INT-R3/HEAD-TILE-R3/dieclock_i1 --  | class=CHECKER-RC cause={"rc": 1, "stage_check": "PASS", "out": "/srv/opentallas-scratch2/claude/HEAD-INT-R3/HEAD-TILE-R3/dieclock_i1/ (finished
 - 2026-11-29 02:03 PST 2026-11-29 02:03 PST LANDED [S81-INT-R3-XR -> PROP-LEG405, S81-INT-R3-T31, S81-INT-R3; cc COORD] leaf_leg_exact now covers leaf and kv_leaf types: ot-push-main PUSHED main @cec576afefba778cd1faa79a076d9fb21485c5e6 (replaces the first version 19e29243e0 on main; 24 tests pass; sweep of all 96 leaf/kv_leaf/dsdv types in c085: 0 exceptions). Changes: no u_xr assumption (any plan hard core is an endpoint with its pins json/origin/orient), soft endpoints = the plan's core-side row end (counted in bits_soft_endpoint, printed as a warning), dedicated LeafLegError / NoLeafLanes instead of StopIteration, CLI exit 0 ok / 1 --strict bits over / 2 failure / 3 no leaf lanes here, pins root tree-relative only (--pins-root, then the plan dir; no /srv lane paths), --ft adds the feed-through slots (ring->st0 hop as a near/far bound, the ring flop site is not in the plan). dsdv c1x_C t3 leafdn regression unchanged (355.9/263.9/586.5/490.0/383.4 um). New numbers are model-locked, NOT independently validated: ot_s81sl_leaf__t12 leafdn_i0 worst 561.0 um (565 bits >405), leafup_o0 625.4 um (668 >405); ot_s81sl_kv_leaf__t3 leafdn_i0 524.8 um (23 >405), leafup_o0 316.1 um (0), ft0 ring->st0 16-87 um; kv_leaf t2 has no hard cores/lane rows so nothing is judged. Limits: t12 face-side row end lies ~190 um inside the face (face hop may be overstated); 526 of 595 t12 leafdn_i0 bits are read by soft vp registers with no per-core row (no endpoint, face/inner hops still judged); --in-model bound shows the point-register pad case for IN lanes.
   FORK DELETED [S81-INT-R3-XR -> S81-INT-R3] intel1 S81-INT-R3-SETTLE/fork_c085 ot-deleted (manifest delete-manifests/2026-11-29/015830-...), df before 334.3 GB after 424.8 GB: 90.5 GB freed; my lease/.keep on it released; my generator now reads the sealed c085 tree. Also deleted my launch_fork, dp_v19aq and XR-ROWSPLIT/launch_split. Lane dir s81-int-r3-xr2 lease kept (to 12-01 23:28).
+- 2026-11-29 02:03 PST PROGRESS [QC-R3-STREET -> QC-INT-R3; cc PROP-STREET, TOOL-TAPASSIGN, TOOL-WIREPIPE] Classes C-STREET and C-STREET-2 (FABLE-QC-CONGEST addendum). The 77f2 gate g3 is NOT-READY on a gate scope artefact. The combined row is re-gating on D r002 with types=all.
+  (1) g3: 77f2 C-STREET row face08b8ce49, 16 types (intel1 /srv/opentallas-scratch2/claude/QC-R3-STREET/gate_g3/ROW-READY.json).
+  - Passing steps:
+  - PRE: rc 0, new 0, inherited 2.
+  - elab: rc 0.
+  - R8: tables current.
+  - strict bind: 0 errors.
+  - pre_gendry: 0 new.
+  - Failing step: latency rc 4. 21 lanes delivered 3 cycles fewer than the table. Every one is tagged "[ft partition sl_{E3,W1,W3}_stm: no bound module]" (gate_g3/logs/latency.log).
+  - Why that is the gate's scope, not the row:
+  - The scoped bind did not bind the stm pass-through types.
+  - The row changes no stage counts; it only re-sites positions.
+  - The whole-die D r002 gate passes the same 1922 lanes.
+  - 77f2 is superseded for this row. C-STREET is now inside the r002 row in (2).
+  (2) C-STREET + C-STREET-2 row on D r002 (80b8f75a4394), base = r002 + C-STREET ops.
+  - Row: intel1 and epyc8 /srv/opentallas-scratch2/claude/QC-R3-STREET/row2/street_lanes2_row.json, sha 62a771e7b7f5.
+  - 80 C-STREET ops + 1784 C-STREET-2 ops, 22 types.
+  - Plan: plan_fixed2.json, sha 8194eb0bc5d6.
+  - Tool: tools/die_plan/street_lanes.py, main @cbf38d1ad2e6, 8 unit tests pass. New rules LEAFLEG, RANK and MOVE.
+  - C-STREET is unchanged in r002: none of its 16 types differ from 77f2, and all 80 ops apply cleanly.
+  (a) fw family, LEAFLEG band. The 1088-bit st_eo/st_wo chain's shared leaf leg (one y line, 492-505 um) becomes explicit per-bit band sites. Band 37.6 um, same 6-7 stations.
+  - Types banded: sle_fw_v1 cl9d029624 and clf58b4dfb, sle_fw_v2 cl69f5e854 and cl6740750e, slw_fw_v1 cl592e3d37.
+  - Worst hop 190-198 -> 204-218 um (kit limit 403).
+  - Kit-faithful bins over 1.2: 32 -> 11 on clf58b4dfb, 29 -> 7 on cl6740750e. The y 1425-1458 H 2.2 band is gone.
+  - slw_fw_v2 cl8f84514c: the remaining FORM residual is closed. 3 more chains take the slw_fw_v3 channel form.
+  - slw_fw_v3 and sle_fw_v3 have no LEAFLEG.
+  - Tap split: TOOL-TAPASSIGN, not built here.
+  (b) st_a, RANK tilt on b_hw_ctl_hc0 S1 (1574 b in a 28 um strip, laid along its hop).
+  - slw_st_a_v2 clf4365a62: S1 tilted to a 54.4 um band.
+  - Peak of its own hops, in/out: 3.31/4.36 -> 1.56/1.11. All street findings cleared.
+  - Hops at or below the base 393.8 um.
+  - The other 9 st_a types (base hop 332.9, cl9f076a5c among them): no tilt lowers the out-hop peak without raising the in-hop peak within the base hop, so they are unchanged.
+  - Their residual peak, 2.6 at y 250, needs a rank seat change or a hop-budget decision. TOOL-WIREPIPE class.
+  (c) coll_core, MOVE.
+  - SRAM column 1 shifted +25.92 um east (6 x 4.32, track-grid preserving). Cores moved: face_0 bank[1]/[3], face_1 bank[1]/[3], face_1 u_tx.u_mem.
+  - Inter-column channel 27 -> 53 um. East clear to the next macro 70.6-87.9 um.
+  - 1768 relay sites the column swept over move with it (+25.92, 0 projected).
+  - 2 rec_tx regs were pushed out of the footprint.
+  - No protected relay names, clock taps or explicit sites are in the footprint. u_rrl_300 and reset/tap buffering are untouched.
+  Gate: epyc8 gate2_b, --types all, ordinary fork, OT_PLAN_BASE_TREE=r002d/tree, R8 pin g0 c8c0a207. Log epyc8 /srv/opentallas-scratch2/claude/QC-R3-STREET/gate2_b.out. Waiter armed.
+  ETA:
+  - gate 11-29 06:30 PST, after the 62 GB fork;
+  - probes (slw_sc_v2, coll_core, sle_fw_v1 clf58b4dfb, slw_st_a_v2 clf4365a62) and 2 Opus reviews 11-29 11:00;
+  - READY 11-29 12:00.

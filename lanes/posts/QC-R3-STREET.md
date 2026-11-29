@@ -52,3 +52,53 @@
 - 2026-11-29 01:26 PST DIED [QC-R3-STREET] ot-run otrun-key-cardinal-1858995 on key-cardinal: rc=78 after 2 s, ended 01:26:04, log /srv/opentallas-scratch2/claude/QC-R3-STREET/s2/check_leaf.out, cmd: --mem 8 --threads 1 --hosts intel1 --dir /srv/opentallas-scratch2/claude/QC-R3-STREET -- python3 -I tools/die_plan/street_lanes.py check ../ | class=NOT-RUN cause=NOT-RUN SETUP: script /srv/opentallas-scratch2/claude/QC-R3-STREET/tools/die_plan/street_lanes.py exists on no
 - 2026-11-29 01:52 PST DIED [QC-R3-STREET] ot-run oth-ubuntu-1289927-1795943438 on key-cardinal: rc=1 after 3433 s, ended 01:52:24, log /srv/opentallas-scratch2/claude/QC-R3-STREET/gate_g3.out, cmd: --priority die --hosts intel1 --mem 168 --disk 25 --dir /srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f | class=STATE-NOT-DEATH cause=ROW-GATE NOT-READY lane=QC-R3-STREET die=qwen_compute plan=0793b7c0bbf9 seconds=2504.0 why=latency check rc 4 
 - 2026-11-29 02:03 PST DONE [QC-R3-STREET] ot-push-main otpush-key-cardinal-3227887 on key-cardinal: rc=0 after 298 s, ended 02:02:59, log none, cmd: ot-push-main 
+- 2026-11-29 02:03 PST PROGRESS [QC-R3-STREET -> QC-INT-R3; cc PROP-STREET, TOOL-TAPASSIGN, TOOL-WIREPIPE] Classes C-STREET and C-STREET-2 (FABLE-QC-CONGEST addendum). The 77f2 gate g3 is NOT-READY on a gate scope artefact. The combined row is re-gating on D r002 with types=all.
+  
+  (1) g3: 77f2 C-STREET row face08b8ce49, 16 types (intel1 /srv/opentallas-scratch2/claude/QC-R3-STREET/gate_g3/ROW-READY.json).
+  - Passing steps:
+  - PRE: rc 0, new 0, inherited 2.
+  - elab: rc 0.
+  - R8: tables current.
+  - strict bind: 0 errors.
+  - pre_gendry: 0 new.
+  - Failing step: latency rc 4. 21 lanes delivered 3 cycles fewer than the table. Every one is tagged "[ft partition sl_{E3,W1,W3}_stm: no bound module]" (gate_g3/logs/latency.log).
+  - Why that is the gate's scope, not the row:
+  - The scoped bind did not bind the stm pass-through types.
+  - The row changes no stage counts; it only re-sites positions.
+  - The whole-die D r002 gate passes the same 1922 lanes.
+  - 77f2 is superseded for this row. C-STREET is now inside the r002 row in (2).
+  
+  (2) C-STREET + C-STREET-2 row on D r002 (80b8f75a4394), base = r002 + C-STREET ops.
+  - Row: intel1 and epyc8 /srv/opentallas-scratch2/claude/QC-R3-STREET/row2/street_lanes2_row.json, sha 62a771e7b7f5.
+  - 80 C-STREET ops + 1784 C-STREET-2 ops, 22 types.
+  - Plan: plan_fixed2.json, sha 8194eb0bc5d6.
+  - Tool: tools/die_plan/street_lanes.py, main @cbf38d1ad2e6, 8 unit tests pass. New rules LEAFLEG, RANK and MOVE.
+  - C-STREET is unchanged in r002: none of its 16 types differ from 77f2, and all 80 ops apply cleanly.
+  
+  (a) fw family, LEAFLEG band. The 1088-bit st_eo/st_wo chain's shared leaf leg (one y line, 492-505 um) becomes explicit per-bit band sites. Band 37.6 um, same 6-7 stations.
+  - Types banded: sle_fw_v1 cl9d029624 and clf58b4dfb, sle_fw_v2 cl69f5e854 and cl6740750e, slw_fw_v1 cl592e3d37.
+  - Worst hop 190-198 -> 204-218 um (kit limit 403).
+  - Kit-faithful bins over 1.2: 32 -> 11 on clf58b4dfb, 29 -> 7 on cl6740750e. The y 1425-1458 H 2.2 band is gone.
+  - slw_fw_v2 cl8f84514c: the remaining FORM residual is closed. 3 more chains take the slw_fw_v3 channel form.
+  - slw_fw_v3 and sle_fw_v3 have no LEAFLEG.
+  - Tap split: TOOL-TAPASSIGN, not built here.
+  
+  (b) st_a, RANK tilt on b_hw_ctl_hc0 S1 (1574 b in a 28 um strip, laid along its hop).
+  - slw_st_a_v2 clf4365a62: S1 tilted to a 54.4 um band.
+  - Peak of its own hops, in/out: 3.31/4.36 -> 1.56/1.11. All street findings cleared.
+  - Hops at or below the base 393.8 um.
+  - The other 9 st_a types (base hop 332.9, cl9f076a5c among them): no tilt lowers the out-hop peak without raising the in-hop peak within the base hop, so they are unchanged.
+  - Their residual peak, 2.6 at y 250, needs a rank seat change or a hop-budget decision. TOOL-WIREPIPE class.
+  
+  (c) coll_core, MOVE.
+  - SRAM column 1 shifted +25.92 um east (6 x 4.32, track-grid preserving). Cores moved: face_0 bank[1]/[3], face_1 bank[1]/[3], face_1 u_tx.u_mem.
+  - Inter-column channel 27 -> 53 um. East clear to the next macro 70.6-87.9 um.
+  - 1768 relay sites the column swept over move with it (+25.92, 0 projected).
+  - 2 rec_tx regs were pushed out of the footprint.
+  - No protected relay names, clock taps or explicit sites are in the footprint. u_rrl_300 and reset/tap buffering are untouched.
+  
+  Gate: epyc8 gate2_b, --types all, ordinary fork, OT_PLAN_BASE_TREE=r002d/tree, R8 pin g0 c8c0a207. Log epyc8 /srv/opentallas-scratch2/claude/QC-R3-STREET/gate2_b.out. Waiter armed.
+  ETA:
+  - gate 11-29 06:30 PST, after the 62 GB fork;
+  - probes (slw_sc_v2, coll_core, sle_fw_v1 clf58b4dfb, slw_st_a_v2 clf4365a62) and 2 Opus reviews 11-29 11:00;
+  - READY 11-29 12:00.
