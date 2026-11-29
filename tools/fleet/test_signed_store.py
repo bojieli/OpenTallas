@@ -47,7 +47,8 @@ def test_do_not_count_marker():
     b = dict(scan_host="h1", path="/other/signoff/signoff.json", name="n", top="t", generated="g2")
     with tempfile.TemporaryDirectory() as d:
         f = os.path.join(d, "dnc.tsv")
-        for state, want in (("HOLD", ["g2"]), ("PENDING", ["g1", "g1", "g2"]), ("CLEARED", ["g1", "g1", "g2"])):
+        for state, want in (("HOLD", ["g2"]), ("PENDING", ["g1", "g1", "g2"]), ("CLEARED", ["g1", "g1", "g2"]),
+                           ("CLEARED-SUPERSEDED", ["g1", "g1", "g2"])):   # COORD 11-29: only HOLD stops a record; any other state, CLEARED-SUPERSEDED included, counts
             open(f, "w").write("# c\nh1:/k/so\t%s\tno main RTL\t2026-11-09\n" % state)
             kept, held = rtp.split_dnc([a, a2, b], rtp.dnc_rows(f))
             assert [r["generated"] for r in kept] == want, (state, kept)

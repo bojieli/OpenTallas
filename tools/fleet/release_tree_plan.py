@@ -555,7 +555,8 @@ def split_revoked(recs, rows, sha=rec_netlist_sha):
 # DO_NOT_COUNT (COORD 11-09 01:1x): the marker a lane leaves in a kit or sign-off dir.  The counter reads no host, so the
 # hourly ingest (signed_store_ingest.py) copies each marker of a counted record to lanes/COUNT-DO-NOT-COUNT.tsv:
 # '<scan_host>:<dir>\t<HOLD|PENDING|CLEARED>\t<marker text>\t<date>'.  Only HOLD stops a record; PENDING is a marker found by
-# the 11-09 audit that waits for COORD's ruling, CLEARED a marker ruled stale.  A hit drops every alias of the record.
+# the 11-09 audit that waits for COORD's ruling, CLEARED a marker ruled stale, CLEARED-SUPERSEDED (COORD 11-29) a marker whose type a newer
+# signed job covers (no rebuild).  A hit drops every alias of the record.
 COUNT_DNC = pathlib.Path(__file__).resolve().parent.parent / 'lanes' / 'COUNT-DO-NOT-COUNT.tsv'
 
 
