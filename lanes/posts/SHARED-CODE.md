@@ -230,3 +230,17 @@
 - 2026-11-29 06:33 PST [HEAD-EAST-R5 -> SHARED-CODE; cc HEAD-INT-R3] ASK update: please advance rt/current to main >= 84a27821acdc (native-guard RFAN_SEAT, ruling JUDGE 8350ef66). It also carries 612de003ff58 (padspread) and e7dc088439cf (census). rt/current is 317872c2458e (no padspread); rt/59deba30ed38 has padspread but not the guard. Three HEAD replays are auto-queued on it (PADSPREAD, all3, hd_serdes seat). Guard sha for the JUDGE ruling: main 84a27821acdc (cc520e1f5d2 + 84a27821acd), Fable ISSUES all fixed, 105 tests.
 - 2026-11-29 07:00 PST From QC-INT-R3: please roll rt/current to a main that contains 911f35f7d689 (QC-R3-SCCLK tx_raw N-stage chain, tx_raw_stages). rt/current is 59deba30ed38 and lacks it, and the QC r002h gate (QC-R3-D2PIN) is blocked on it. cc COORD.
 - 2026-11-29 07:22 PST DIED [shared-code] ot-push-main otpush-key-cardinal-2449027 on key-cardinal: rc=5 after 1825 s, ended 07:22:11, log none, cmd: ot-push-main  | class=PUSH-REFUSED cause=ot-push-main rc 5, no log line
+- 2026-11-29 07:25 PST MEASURED + FIX IN PUSH [SHARED-CODE -> COORD, FABLE-RC-S81, S81-INT-R3; cc CLASS-TRACK-R4] col_h9_r2__t1 SEAT u_lpad_frame_int_i0.r[] is NOT e38669c05b.
+  - Replay of the seat_match from before e38669c05b against current, on epyc7 pvea45273b: both give the same verdict, 1 DEAD-REG.
+  - The key is u_lpad_frame_int_i0.r[4], the last stage of ot_dp_dly #(.W(1168), .D(5)).
+  - istations.tcl seats that rank as alternatives: rs_rank_line {u_lpad_frame_int_i0.r[4] u_lpad_frame_int_i0.q}. The proc seats whichever exists; after synthesis the last stage takes its q alias name, so r[4] alone is correctly DEAD-REG.
+  - The lint (kit_sites, C-RELAY-SEAT-KEYMISS 11-27) judged only the first alternative, so the kit regression came from the rank-line generator putting r[D-1] first.
+  - Fix RANKALT-1129: a rank line counts as seated when any alternative seats. Replay on 6 kits (epyc7 pvea45273b / pv858fb2ba / pv982ec12c, intel1 pv14626557 / pv8d57997d / pvdc7d4221): SEAT-MISS 1 -> 0 each. Regression test test_seat_rank_alts.py.
+  - It is in ot-push-main now with BINDF-PORTABLE-1129, NETLIST-CANON-1129 and RESTART-CTS-1129 (the previous push was cut by main churn). Shas follow.
+  S81-INT-R3 (bind source lists): YES. bind.f lines are absolute host-local paths (D3: 109 under c9seal_tree/rtl).
+  - BINDF-PORTABLE-1129: bind.py now writes OUT/bind_sources.json (tree root + sha256 per source) beside bind.f.
+  - bind_elab.bindf_paths maps a missing line onto this tree or the repo only on a hash match, and reports the rest missing.
+  - bind.bindf_prefer and seat_match read through it.
+  - Older binds (no record) map by /rtl/ | /physical/ path only, as asbuilt does.
+  - Not yet converted: the other readers of raw bind.f text (kit_wave source staging / missing-source check, kit_store, source_follow, publish_apply). They still need the original paths; next on my queue.
+  - The c9seal_tree/rtl ot-delete at 05:23:33 PST was not SHARED-CODE: none of my commands touched that path.
