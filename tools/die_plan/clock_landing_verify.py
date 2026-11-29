@@ -750,16 +750,25 @@ class Verification:
 
     def _tx_raw_alt(self,tx,pn,ins,info,sfx=''):
         """FABLE-TYPES-QC-WEST cause A: clock_landings._tx_raw sites the tx flop's raw reset on the NEAREST ring raw copy of
-        its partition, and over 600 um adds one ot_dp_rrelay u_cland_rst_tx (a reset level, no lane effect).  Accepted:
-        the planned reset node of ANY landed bus of the partition (exact parent/depth walk), directly or through that one
-        relay; anything else still fails."""
+        its partition, and over TX_RAW_RELAY_UM adds a chain of ot_dp_rrelay stages ending in u_cland_rst_tx (earlier stages
+        u_cland_rst_tx<sfx>_s<i>; reset levels, no lane effect).  Accepted: the planned reset node of ANY landed bus of the
+        partition (exact parent/depth walk), directly or through that relay chain; anything else still fails."""
         bits=tx.ports.get('rst_raw_n',[])
         if len(bits)!=1:self.fail(tx.path+': exact one-bit raw reset required');return
         c,port=tx,'rst_raw_n'
         ds=self.G.drv.get(bits[0],[])
         if len(ds)==1:
             up=self.F.cells[ds[0][0]]
-            if up.path==ident(pn)+'.u_cland_rst_tx'+sfx and up.module=='ot_dp_rrelay' and ds[0][1]=='q':c,port=up,'d'
+            if up.path==ident(pn)+'.u_cland_rst_tx'+sfx and up.module=='ot_dp_rrelay' and ds[0][1]=='q':
+                c,port=up,'d'
+                # C-TXRAW-REACH chain: earlier stages u_cland_rst_tx<sfx>_s<i> (i = k-1 .. 1), each an ot_dp_rrelay q -> d
+                for _ in range(64):
+                    db=c.ports.get('d',[])
+                    dd=self.G.drv.get(db[0],[]) if len(db)==1 else []
+                    if len(dd)!=1:break
+                    st=self.F.cells[dd[0][0]]
+                    if not(st.module=='ot_dp_rrelay' and dd[0][1]=='q' and st.path.startswith(ident(pn)+'.u_cland_rst_tx'+sfx+'_s')):break
+                    c=st
         for b in sorted(ins[pn]):
             if self._try(lambda:self.check_reset(c,pn,self.ring_reset_node(pn,b,info),'u_cland_rst_'+b,port=port)):return
         self.fail(tx.path+': raw reset is neither the origin raw nor a planned ring raw copy of the partition (nearest-copy tx form)')

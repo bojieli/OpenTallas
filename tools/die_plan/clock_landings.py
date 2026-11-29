@@ -838,6 +838,15 @@ def requirements(plan, table):
 
 
 LOCAL_RESET_REACH_UM = 405.0
+
+
+def tx_raw_stages(dist_um, reach_um):
+    """C-TXRAW-REACH: relay stages a raw-reset run of dist_um needs so every hop is <= reach_um: ceil(d / reach) - 1, 0 in reach."""
+    import math
+    if dist_um <= reach_um:
+        return 0
+    return max(1, math.ceil(dist_um / reach_um - 1e-9) - 1)
+
 _BOUND_RELAY_SITE = re.compile(r"\bot_dp_rrelay(?:_nl)?\s+\w+\s*\([^;]*?\.q\(\s*(rst_rl_\d+)\s*\)[^;]*\);[ \t]*//[^\n]*?"
                                r"depth\s+(\d+)\s+@\s+\(([-\d.]+),\s*([-\d.]+)\)")
 
@@ -2823,8 +2832,12 @@ class Landings:
     def _tx_raw(self, tn, key, raw, ca_raw, raw_logic, pin="cland_rstart_out", sfx="", at=None, limit=None):
         """FABLE-TYPES-QC-WEST cause A (-162..-276 ps): the tx flop u_cland_rstart_tx sits at the cland_rstart_out pin, and
         its raw reset used to be the FIRST raw copy in dict order (1.3-1.4 mm away).  Use the raw copy nearest to that pin;
-        when even that copy is over TX_RAW_RELAY_UM away add one ot_dp_rrelay at the midpoint (a reset level: one more
-        cycle of assertion/release, no lane effect).  Unknown pin or copy sites leave the raw unchanged."""
+        when even that copy is over TX_RAW_RELAY_UM away add a chain of ceil(d / TX_RAW_RELAY_UM) - 1 ot_dp_rrelay stages
+        evenly spaced between the copy and the pin, so every hop is <= TX_RAW_RELAY_UM (each stage is a reset level: one more
+        cycle of assertion/release, no lane effect).  The stage that drives the tx flop keeps the name u_cland_rst_tx<sfx>
+        (net cland_reset_tx<sfx>); the earlier stages are u_cland_rst_tx<sfx>_s<i> (C-TXRAW-REACH chain, QC-R3-SCCLK 11-29:
+        one midpoint relay left 810+ um runs over reach, st_a 934.8 um -> hop 467.4).  Unknown pin or copy sites leave the
+        raw unchanged."""
         pins = list(self.types.get(key, {}).get("pins", [])) + list(
             self.types.get(key, {}).get("clock", {}).get("landing_contract", {}).get("pins", []))
         tx = next((p.get("xy_um") for p in pins if p.get("name") == pin and p.get("xy_um")), None)
@@ -2852,14 +2865,24 @@ class Landings:
             best = raw
         d = dist(sites[best])
         rec = dict(raw=best, dist_um=round(d, 3), tx_xy=list(tx), first_copy=raw, relay=False)
-        if d > (limit if limit is not None else self.TX_RAW_RELAY_UM):
-            mid = [round((sites[best][0] + tx[0]) / 2, 3), round((sites[best][1] + tx[1]) / 2, 3)]
-            new = "cland_reset_tx" + sfx
-            raw_logic.extend([f"    wire {new};",
-                              f"    ot_dp_rrelay u_cland_rst_tx{sfx} (.clk(clk), .d({best}), .q({new}));"])
-            rec.update(relay=True, relay_xy_um=mid, relay_net=new)
-            best = new
-        hop = d / 2 if rec["relay"] else d
+        reach = limit if limit is not None else self.TX_RAW_RELAY_UM
+        nst = tx_raw_stages(d, reach)
+        if nst:
+            src = sites[best]
+            xys = [[round(src[0] + (tx[0] - src[0]) * i / (nst + 1), 3), round(src[1] + (tx[1] - src[1]) * i / (nst + 1), 3)]
+                   for i in range(1, nst + 1)]
+            prev = best
+            for i in range(1, nst + 1):
+                last = i == nst
+                inst = f"u_cland_rst_tx{sfx}" if last else f"u_cland_rst_tx{sfx}_s{i}"
+                net = f"cland_reset_tx{sfx}" if last else f"cland_reset_tx{sfx}_s{i}"
+                raw_logic.extend([f"    wire {net};", f"    ot_dp_rrelay {inst} (.clk(clk), .d({prev}), .q({net}));"])
+                prev = net
+            rec.update(relay=True, relay_xy_um=xys[-1] if nst > 1 else xys[0], relay_net=prev, relay_stages=nst,
+                       relay_chain_xy_um=xys)
+            best = prev
+        hop = d / (nst + 1)
+        rec["hop_um"] = round(hop, 3)
         if hop > (limit if limit is not None else self.TX_RAW_WARN_UM):   # WARN only (owner: no new blocking gates)
             rec["warn"] = f"{tn}: tx raw-reset hop {hop:.0f} um > {self.TX_RAW_WARN_UM:.0f} um"
             import sys

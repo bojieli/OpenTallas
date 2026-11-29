@@ -746,9 +746,11 @@ def test_tx_raw_uses_nearest_copy_not_first_in_dict_order():
 def test_tx_raw_adds_midpoint_relay_over_600um_and_unknown_sites_are_unchanged():
     c, key = _tx_vehicle([607.0, 915.8]); rl = []
     raw = c._tx_raw("b", key, "raw_far", {"P": "raw_far"}, rl)
-    assert raw == "cland_reset_tx" and any("ot_dp_rrelay u_cland_rst_tx (.clk(clk), .d(raw_far)" in x for x in rl)
     rec = c.reset_placements["b"]["count_origin"]["tx_raw"]
-    assert rec["relay"] and rec["relay_xy_um"] == [315.9, 1339.45]
+    # 1429.5 um: C-TXRAW-REACH chain of ceil(1429.5 / 405) - 1 = 3 stages (one midpoint relay left a 714.8 um hop)
+    assert raw == "cland_reset_tx" and any("ot_dp_rrelay u_cland_rst_tx_s1 (.clk(clk), .d(raw_far)" in x for x in rl)
+    assert any("ot_dp_rrelay u_cland_rst_tx (.clk(clk), .d(cland_reset_tx_s2)" in x for x in rl)
+    assert rec["relay"] and rec["relay_stages"] == 3 and rec["hop_um"] <= 405.0
     c2, key = _tx_vehicle(None); rl2 = []
     c2.types[key]["pins"] = []
     c2.types[key]["buses"] = [b for b in c2.types[key]["buses"] if b["name"] != "cland_rstart_out"]
@@ -769,11 +771,14 @@ def test_tx_raw_relays_between_405_and_600um():
     assert c3._tx_raw("b", key, "raw_n", {"P": "raw_n"}, rl3) == "raw_n" and rl3 == []
 
 
-def test_tx_raw_warns_but_never_blocks_over_800um(capsys):
+def test_tx_raw_never_blocks_and_chains_long_runs_into_reach(capsys):
+    # was: one midpoint relay + a WARN over 800 um; C-TXRAW-REACH chain keeps every hop <= 405 um, so no WARN, never a refusal
     c, key = _tx_vehicle([4000.0, 915.8]); rl = []
     raw = c._tx_raw("b", key, "raw_far", {"P": "raw_far"}, rl)
-    assert raw == "cland_reset_tx" and "warn" in c.reset_placements["b"]["count_origin"]["tx_raw"]
-    assert "WARN clock_landings" in capsys.readouterr().err
+    rec = c.reset_placements["b"]["count_origin"]["tx_raw"]
+    assert raw == "cland_reset_tx" and "warn" not in rec and rec["hop_um"] <= 405.0
+    assert rec["relay_stages"] == sum("ot_dp_rrelay" in x for x in rl) >= 10
+    assert "WARN clock_landings" not in capsys.readouterr().err
 
 
 def ca_relay2_vehicle():
@@ -869,7 +874,10 @@ def test_relay_tx_stage_reset_is_local_to_its_plan_site():
     r1 = c._tx_raw("b", "B", "P", {"P": "raw_a", "Q": "raw_b"}, rl, sfx="_p1", at=[900.0, 900.0], limit=405.0)
     assert r0 == "raw_a" and r1 == "raw_b" and rl == []
     r2 = c._tx_raw("b", "B", "P", {"P": "raw_a"}, rl, sfx="_p1", at=[900.0, 900.0], limit=405.0)
-    assert r2 == "cland_reset_tx_p1" and any("u_cland_rst_tx_p1 (.clk(clk), .d(raw_a)" in x for x in rl)
+    # 1738.3 um from raw_a: C-TXRAW-REACH chain u_cland_rst_tx_p1_s1 .. _s3 -> u_cland_rst_tx_p1 (4 stages, hop 347.7 um)
+    assert r2 == "cland_reset_tx_p1" and any("u_cland_rst_tx_p1_s1 (.clk(clk), .d(raw_a)" in x for x in rl)
+    assert any("u_cland_rst_tx_p1 (.clk(clk), .d(cland_reset_tx_p1_s3)" in x for x in rl)
+    assert c.reset_placements["b"]["count_origin"]["tx_raw_p1"]["relay_stages"] == 4
 
 
 def test_relay_rx_pin_plain_makes_the_first_rx_stage_a_bare_pin_flop():
@@ -933,3 +941,33 @@ def test_land_slots_relay_rx_stages_declare_the_first_rx_stage_origin(plain):
         p["partition_types"]["C"]["landing_relay_rx_pin_plain"] = True
     got = Landings(p, t).land_slots("C")["buses"]["cland_rstart_in"]
     assert got == {"form": "origin_start", "origin": "u_cland_rstart_rx_p0"}
+
+
+def test_tx_raw_stage_count_is_ceil_over_reach_minus_one():
+    """C-TXRAW-REACH chain: ceil(d / 405) - 1 stages, so every hop is <= 405 um"""
+    import clock_landings as CL
+    got = [CL.tx_raw_stages(d, 405.0) for d in (0.0, 405.0, 405.1, 600.0, 810.0, 810.1, 888.8, 934.8, 1215.0, 1215.1, 1474.0)]
+    assert got == [0, 0, 1, 1, 1, 2, 2, 2, 2, 3, 3]
+    for d in (405.1, 810.1, 934.8, 1474.0, 2000.0):
+        assert d / (CL.tx_raw_stages(d, 405.0) + 1) <= 405.0
+
+
+def test_tx_raw_chain_over_810um_keeps_every_hop_in_reach():
+    """QC-R3-D2PIN r002g: st_a tx_raw 934.8 um had one midpoint relay (hop 467.4 > 405); now 2 stages, hop 311.6"""
+    c, key = _tx_vehicle([607.0, 915.8]); rl = []
+    c.reset_placements["b"] = {"P": dict(xy_um=[0.0, 588.0])}             # 607 + 327.8 = 934.8 um
+    raw = c._tx_raw("b", key, "raw_w", {"P": "raw_w"}, rl)
+    rec = c.reset_placements["b"]["count_origin"]["tx_raw"]
+    assert rec["dist_um"] == 934.8 and rec["relay_stages"] == 2 and rec["hop_um"] == 311.6 and raw == "cland_reset_tx"
+    assert "    ot_dp_rrelay u_cland_rst_tx_s1 (.clk(clk), .d(raw_w), .q(cland_reset_tx_s1));" in rl
+    assert "    ot_dp_rrelay u_cland_rst_tx (.clk(clk), .d(cland_reset_tx_s1), .q(cland_reset_tx));" in rl
+    assert sum("ot_dp_rrelay" in x for x in rl) == 2
+    xs = [[0.0, 588.0]] + rec["relay_chain_xy_um"] + [[607.0, 915.8]]
+    hops = [abs(a[0] - b[0]) + abs(a[1] - b[1]) for a, b in zip(xs, xs[1:])]
+    assert max(hops) <= 405.0 and abs(sum(hops) - 934.8) < 0.01
+    # one stage between 405 and 810 um is unchanged (same names, midpoint)
+    c2, key = _tx_vehicle([607.0, 915.8]); rl2 = []
+    c2.reset_placements["b"] = {"P": dict(xy_um=[60.0, 940.0])}
+    c2._tx_raw("b", key, "raw_w", {"P": "raw_w"}, rl2)
+    r2 = c2.reset_placements["b"]["count_origin"]["tx_raw"]
+    assert r2["relay_stages"] == 1 and sum("ot_dp_rrelay" in x for x in rl2) == 1 and r2["relay_xy_um"] == [333.5, 927.9]

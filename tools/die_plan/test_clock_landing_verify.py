@@ -33,6 +33,12 @@ def vehicle(mutant=None,reset_tree=None):
         txr=bt
         if mutant in ('car_tx_relay','car_tx_relay_bad'):   # FABLE-TYPES-QC-WEST A: tx raw through one ot_dp_rrelay u_cland_rst_tx
             txr=cell('b.u_cland_rst_tx','ot_dp_rrelay',{'clk':[bclk],'d':[bt if mutant=='car_tx_relay' else rst]},{'q':1}).ports['q'][0]
+        if mutant in ('car_tx_chain','car_tx_chain_bad','car_tx_chain_foreign'):
+            # C-TXRAW-REACH: raw copy -> u_cland_rst_tx_s1 -> u_cland_rst_tx_s2 -> u_cland_rst_tx -> tx flop
+            s1=cell('b.u_cland_rst_tx_s1' if mutant!='car_tx_chain_foreign' else 'b.u_other_rr','ot_dp_rrelay',
+                    {'clk':[bclk],'d':[bt if mutant!='car_tx_chain_bad' else rst]},{'q':1}).ports['q'][0]
+            s2=cell('b.u_cland_rst_tx_s2','ot_dp_rrelay',{'clk':[bclk],'d':[s1]},{'q':1}).ports['q'][0]
+            txr=cell('b.u_cland_rst_tx','ot_dp_rrelay',{'clk':[bclk],'d':[s2]},{'q':1}).ports['q'][0]
         tx=cell('b.u_cland_rstart_tx','ot_dp_landing_relay',{'clk':[bclk],'rst_raw_n':[txr],'d':[bo]},{'q':1}).ports['q'][0]
         rx=cell('b2.u_cland_rstart_rx','ot_dp_landing_relay',{'clk':[bclk],'rst_raw_n':[b2t],'d':[tx if mutant!='car_skip_tx' else bo]},{'q':1}).ports['q'][0]
         cell('b2.u_cland_y2','ot_dp_clk_landing_ca',{'clk':[bclk],'fclk':[aclk],'t_rst_n':[ao],'rst_n':[rx if mutant!='car_ring_origin' else bo],'d':[10,11]},{'q':2,'ready':1,'fault':1})
@@ -452,3 +458,13 @@ def test_ring_reset_fan_copy_verified():
     for m in ('ca_rfan_wrong_d','ca_rfan_other_bus'):
         errs=vehicle(m)['errors']
         assert any('b.u_cland_origin' in e and 'reset-parent/depth' in e for e in errs),(m,errs)
+
+
+def test_tx_flop_raw_through_relay_chain_is_verified():
+    # C-TXRAW-REACH: ceil(d / 405) - 1 stage chain u_cland_rst_tx_s<i> .. u_cland_rst_tx from a planned ring raw copy
+    assert vehicle('car_tx_chain')['errors']==[]
+
+
+def test_tx_flop_relay_chain_on_a_wrong_node_or_foreign_stage_still_fails():
+    assert any('nearest-copy tx form' in x for x in vehicle('car_tx_chain_bad')['errors'])
+    assert any('nearest-copy tx form' in x for x in vehicle('car_tx_chain_foreign')['errors'])
