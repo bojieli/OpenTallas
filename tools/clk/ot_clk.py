@@ -472,7 +472,9 @@ def part_spread_gate(cfg, out, plan):
         tol = float(((json.loads(Path(plan).read_text()).get("clock") or {}).get("insertion_tol_ps")) or 40.0)
     except (OSError, ValueError, TypeError):
         pass
-    r = PS.gate(json.loads(tp.read_text()), base, tol)
+    cp = Path(out) / "kit" / "ot_clk_stage_cal.json"
+    cal = json.loads(cp.read_text()) if cp.is_file() else None
+    r = PS.gate(json.loads(tp.read_text()), base, tol, cal)
     (Path(out) / "part_spread.json").write_text(json.dumps(r, indent=1) + "\n")
     print("PART-SPREAD", json.dumps({k: v for k, v in r.items() if k != "worst_fails"}, default=str),
           "worst fails", r["worst_fails"][:5], file=sys.stderr, flush=True)
