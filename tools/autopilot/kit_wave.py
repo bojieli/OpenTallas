@@ -10690,6 +10690,19 @@ def kit_rtl_predecessor(path, sp):
     return {"attempt": str(path), "sha256": hashlib.sha256(raw).hexdigest()}
 
 
+PROBE_THROUGH_WHY = "probe-through: estimate-mode probe past triage stops, never a sign-off (4.24 default)"
+
+
+def probe_through_ab(ab, why, probe_through=False, probe_only=False):
+    """P-KPG-DEMOTES-PROBE-ROUTE (FABLE-FLOW-0447 4.24): -> (ab, why) of a private spec.  --probe-through, and by default every --probe-only
+    spec, adds the recorded A/B key OT_PROBE_THROUGH=1 (ENV-PROVENANCE allows it); a lane's own --ab OT_PROBE_THROUGH=... wins."""
+    ab = list(ab or ())
+    if (probe_through or probe_only) and not any(str(kv).partition("=")[0] == "OT_PROBE_THROUGH" for kv in ab):
+        ab.append("OT_PROBE_THROUGH=1")
+        why = (why + "; " if why else "") + PROBE_THROUGH_WHY
+    return ab, why
+
+
 def private_spec_cmd(a):
     detach_stdin(getattr(a, "stdin", False))
     sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -10735,6 +10748,9 @@ def private_spec_cmd(a):
             return 2
         a.tree = a.fork_dst or (f"/srv/opentallas-scratch2/claude/{re.sub(r'[^A-Za-z0-9_.-]', '_', lane or 'lane')}/trees/"
                                 f"{a.die}_{re.sub(r'[^A-Za-z0-9_.-]', '_', a.item)}_{time.strftime('%m%d%H%M%S')}")
+    # P-KPG-DEMOTES-PROBE-ROUTE (FABLE-FLOW-0447 4.24): --probe-through, and by default every --probe-only spec, carries OT_PROBE_THROUGH=1
+    # as a recorded A/B key (ENV-PROVENANCE allows it); a lane's own --ab OT_PROBE_THROUGH=... wins
+    a.ab, a.why = probe_through_ab(a.ab, a.why, getattr(a, "probe_through", False), getattr(a, "probe_only", False))
     try:
         sp = private_spec(cfg, a.die, a.item, hub, plan=a.plan, tree=a.tree, overlays=a.overlay, ab=a.ab, why=a.why, lane=lane,
                           work=a.work, kind=a.kind, src_sha=a.src_sha, host=a.host, bind_out=a.bind_out, src_manifest=a.src_manifest,
@@ -11957,7 +11973,8 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
         try:
             import launch_gate as KPG
             chain_goal = KPG.private_goal(sp.get("die"), sp.get("item"), chain_goal, hub=sp.get("hub"),
-                                          log=lambda m: print("KW_KPG " + m, flush=True))
+                                          log=lambda m: print("KW_KPG " + m, flush=True),
+                                          probe=str((sp.get("gen_env") or {}).get("OT_PROBE_THROUGH", "")).strip() == "1")
         except Exception as e:                           # noqa: BLE001  never stops the run
             print(f"KW_KPG check error: {type(e).__name__}: {e} (goal kept)", flush=True)
     if not reviewed_station:
@@ -24582,6 +24599,9 @@ def main(argv=None):
                                                                     "this private kit (die / plan: die-class, admitted at once; memory floors stay)")
     ps_.add_argument("--probe-only", action="store_true", help="P-PRIVATE-CONT-VISUAL-REGATE: a measurement probe (goal place / geom / cts / grt): "
                                                               "no exact placement review gate, an automatic probe-only receipt instead (spec probe_only)")
+    ps_.add_argument("--probe-through", action="store_true", help="P-KPG-DEMOTES-PROBE-ROUTE (4.24): gen env OT_PROBE_THROUGH=1 (estimate mode past "
+                                                                   "triage stops, never a sign-off); the known-problem gate keeps a route goal.  "
+                                                                   "On by default with --probe-only")
     ps_.add_argument("--host", help="gen / place host of the private kit (default: the die gen host with the most headroom now; with --tree the wave pick)")
     ps_.add_argument("--wave-host", action="store_true", help="FLOW-FLEET-R2: keep the wave pick as the home host (no headroom default)")
     ps_.add_argument("--bind-out", help="private strict bind dir (kit_rtl bind_out; default: the wave bind, moved with --tree)")
