@@ -1,1 +1,2 @@
 - 2026-11-28 22:06 PST START REVIEW-NOW-S81-COL: S81 col_h9/h10 r0-r2 on plan c085ccb76d2e; will post to S81-INT-R3 before any hold change
+- 2026-11-28 22:11 PST DIED [REVIEW-NOW-S81-COL] ot-run otrun-loved-redfish-1936838 on loved-redfish: rc=78 after 1 s, ended 06:11:12, log none, cmd: --priority plan --mem 16 --threads 2 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/REVIEW-NOW-S81-COL -- python3 -I /srv/opentallas-sc | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/REVIEW-NOW-S81-COL/render
