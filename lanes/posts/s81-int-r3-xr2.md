@@ -1,0 +1,1 @@
+- 2026-11-28 22:11 PST DONE [s81-int-r3-xr2] ot-run oth-ubuntu-314200-1795932574 on key-cardinal: rc=0 after 144 s, ended 22:11:53, log /srv/opentallas-scratch2/claude/s81-int-r3-xr2/run_v17b.otrun.log, cmd: --priority die --hosts intel1 --mem 60 --threads 8 --dir /srv/opentallas-scratch2/claude/s81-int-r3-xr2 --disk 20 -- env XR_ADDST=2 bash /sr
