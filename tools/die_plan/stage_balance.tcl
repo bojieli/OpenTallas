@@ -270,11 +270,12 @@ proc stage_balance_run {} {
     set i [lindex [dict get $::sb_grp $nm] 0]
     set b [$i getBBox]
     set w [expr {[$b xMax] - [$b xMin]}]; set hh [expr {[$b yMax] - [$b yMin]}]
-    # PLACED (FABLE review A1): repair_design sees the new seat, DPL legalises it whatever face_flops_release keeps FIRM
+    # PLACED (FABLE review A1): repair_design sees the new seat, DPL legalises it whatever face_flops_release keeps FIRM.
+    # Status first: odb refuses to move a FIRM origin (ODB-0359; kv3_pv B arm 11-29: 2,304 of 2,439 seats refused)
     if {[catch {
-      $i setLocation [expr {int(round($x * $::sb_dbu - $w / 2.0))}] [expr {int(round($y * $::sb_dbu - $hh / 2.0))}]
       $i setPlacementStatus PLACED
-    } err]} { incr nerr; continue }
+      $i setLocation [expr {int(round($x * $::sb_dbu - $w / 2.0))}] [expr {int(round($y * $::sb_dbu - $hh / 2.0))}]
+    } err]} { incr nerr; if {$nerr <= 3} { puts "STAGEBAL move refused $nm: $err" }; continue }
     incr n
   }
   close $fh

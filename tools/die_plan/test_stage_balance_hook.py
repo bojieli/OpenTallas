@@ -79,3 +79,10 @@ def test_tcl_off_is_noop(tmp_path):
     # with OT_STAGEBAL unset the script returns before touching ord:: (which a plain tclsh does not have)
     r = subprocess.run(["tclsh", str(HERE / "stage_balance.tcl")], capture_output=True, text=True, env={"PATH": "/usr/bin:/bin"})
     assert r.returncode == 0, r.stderr
+
+
+def test_move_sets_placed_before_location():
+    # ODB-0359: a FIRM origin cannot move; the status must change first
+    t = (HERE / "stage_balance.tcl").read_text()
+    i = t.index("$i setPlacementStatus PLACED\n      $i setLocation")
+    assert i > 0
