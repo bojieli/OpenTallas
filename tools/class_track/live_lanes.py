@@ -16,7 +16,7 @@ import re
 import sys
 
 COLS = ["lane", "die", "classes", "agent", "last_post", "status", "integrator"]
-INTEGRATOR = {"S81": "S81-INT-R2", "HEAD": "HEAD-INT-R2", "QC": "QC-INT-R2", "KV": "KV-INT-R2", "FLEET": "FLEET-OPS-R4"}
+INTEGRATOR = {"S81": "S81-INT-R3", "HEAD": "HEAD-INT-R3", "QC": "QC-INT-R3", "KV": "KV-INT-R3", "FLEET": "FLEET-OPS-R5"}
 STAMP = re.compile(r"^- (\d{4}-\d{2}-\d{2} \d{2}:\d{2})")
 DIE_TOKEN = re.compile(r"(?:^|[-_.])(S81|HEAD|QC|KV|FLEET)(?:[-_.]|$)", re.I)
 
