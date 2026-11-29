@@ -627,3 +627,4 @@
   - QC-R3-HOLDS released 2 more hc0 holds (pvd0aa3ddc and pvde134a90, routed LEC EQUIVALENT) and 6 old-plan hold_records (c55ccf72118a).
   - STA-BTRESP (QC-R3-STAV1) is gate READY on r002d: 734 relay_sites values on 11 st_a types, LAT 1922/1922, generator on main 16cb99a33dfe. Probe and reviews are running.
   - RC97-BT2 is SUPERSEDED (1db77ac5ca4e).
+- 2026-11-29 06:27 PST DIED [QC-INT-R3] ot-push-main otpush-loved-redfish-4073264 on loved-redfish: rc=1 after 991 s, ended 14:27:08, log /srv/opentallas-scratch2/claude/QC-INT-R3/lblpush.log, cmd: ot-push-main  | class=PUSH-REFUSED cause=crashed: TimeoutExpired: Command '['git', 'sparse-checkout', 'add', 'events', 'physical/common_flow', 'physical/die_plan
