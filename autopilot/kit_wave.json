@@ -72817,7 +72817,6 @@
   }
  },
  "host_share": {
-  "epyc9": 1.0,
   "intel1": 2.0,
   "epyc8": 2.0
  },
@@ -73386,6 +73385,7 @@
     "epyc11"
    ]
   },
-  "host_share_epyc10": 2.0
+  "host_share_epyc10": 2.0,
+  "host_share_epyc9": 1.0
  }
 }
