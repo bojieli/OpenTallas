@@ -9,7 +9,14 @@ which sinks hang on each:
 
   1. atoms: register pairs (launch -> capture within the dump's walk depth) closer than --pair-um are united (union-find, at most --atom-max
      sinks per atom), so a short pair is never cut across two trees (cross-tap hold / setup, C-XTAP-HOLD / C-XTAP-SETUP);
-  2. capacitated nearest assignment: every (atom, candidate within --reach) pair, nearest first, globally; an atom joins a tap while the tap
+  2. (--method agglo, default) pair-graph agglomeration: clusters joined by the most launch->capture pairs merge first (heavy-edge
+     coarsening) while the union stays <= --hi sinks (default 0.93 * --cap) and its sink box W+H <= --span, then geometric merges of
+     neighbours with room, then clusters under --min-keep-frac * --target dissolve atom by atom into neighbours (pair partners first);
+     each cluster takes the nearest free candidate within --reach of its median (else a used one it fits, else, with --fill-holes and
+     --pitch > 0, a legal new site 'hole_<k>' at its median).  Regions are contiguous and long pairs stay inside one tree, which cuts
+     cross-tap ENDPOINTS (each cross-tap path pays the tap window).  Measured on c085: S81 leaf t27 endpoints 11,318 (as built) ->
+     10,488, kv_leaf t3 23,353 -> 20,765, with 0 taps over cap / span;
+     (--method nearest) capacitated nearest assignment: every (atom, candidate within --reach) pair, nearest first, globally; an atom joins a tap while the tap
      stays <= --target sinks and its sink box W+H <= --span (the OT_TAP_SPAN metric, as clock_taps.tcl / tap_cohort_assign --as-built
      measure it), then a second pass up to --cap; an atom with no such tap is UNASSIGNED (a grid hole: hole_sites names a legal site for it,
      --fill-holes adds them and re-assigns);
@@ -195,6 +202,217 @@ def atoms_of(sinks, pairs, pair_um, atom_max, atom_span=float("inf"), groups=Non
 def median_pt(p):
     xs = sorted(q[0] for q in p); ys = sorted(q[1] for q in p)
     return xs[len(xs) // 2], ys[len(ys) // 2]
+
+
+def agglomerate(atoms, pts, pairs, sidx, hi, span, fixed=None, geo_um=None, rounds=40, min_keep=0, cap_abs=None):
+    """pair-graph agglomeration (METIS-style heavy-edge coarsening under a size and box bound) -> clusters [[atom, ...]].
+    Phase E: clusters joined by the most launch->capture pairs merge first (heaviest edge, then nearest centroid), while the union stays
+    <= hi sinks and its sink box W+H <= span; repeated until nothing merges.  Phase G: clusters that still have room merge with their
+    geometrically nearest neighbour (centroid within geo_um, default span) under the same bounds, so trees fill up and small taps vanish.
+    Regions are contiguous by construction (a merge never takes a sink across a box bound) and long pairs stay inside one tree wherever
+    the bounds allow, which is what cuts cross-tap ENDPOINTS (every cross-tap path pays the tap window).  fixed {atom: tap}: a cluster
+    holding a fixed atom keeps that tap; two clusters with different fixed taps never merge."""
+    geo_um = span if geo_um is None else geo_um
+    n = len(atoms)
+    par = list(range(n))
+    size = [len(a) for a in atoms]
+    bx = []
+    sx, sy = [], []
+    for a in atoms:
+        xs = [pts[i][0] for i in a]; ys = [pts[i][1] for i in a]
+        bx.append((min(xs), max(xs), min(ys), max(ys)))
+        sx.append(sum(xs)); sy.append(sum(ys))
+    pin = dict(fixed or {})
+
+    def find(a):
+        while par[a] != a:
+            par[a] = par[par[a]]; a = par[a]
+        return a
+
+    def ubox(a, b):
+        A, B = bx[a], bx[b]
+        return (min(A[0], B[0]), max(A[1], B[1]), min(A[2], B[2]), max(A[3], B[3]))
+
+    def ok(a, b):
+        if size[a] + size[b] > hi:
+            return False
+        if a in pin and b in pin and pin[a] != pin[b]:
+            return False
+        m = ubox(a, b)
+        return (m[1] - m[0]) + (m[3] - m[2]) <= span
+
+    def merge(a, b):
+        if size[a] < size[b]:
+            a, b = b, a
+        bx[a] = ubox(a, b); size[a] += size[b]; sx[a] += sx[b]; sy[a] += sy[b]; par[b] = a
+        if b in pin:
+            pin.setdefault(a, pin.pop(b))
+        return a
+    atom_of = {i: k for k, a in enumerate(atoms) for i in a}
+    w0 = defaultdict(int)
+    for a, b in pairs:
+        ia, ib = sidx.get(a), sidx.get(b)
+        if ia is None or ib is None:
+            continue
+        ka, kb = atom_of[ia], atom_of[ib]
+        if ka != kb:
+            w0[(min(ka, kb), max(ka, kb))] += 1
+
+    def cen(a):
+        return sx[a] / size[a], sy[a] / size[a]
+    for _ in range(rounds):                                   # phase E
+        w = defaultdict(int)
+        for (a, b), v in w0.items():
+            ra, rb = find(a), find(b)
+            if ra != rb:
+                w[(min(ra, rb), max(ra, rb))] += v
+        order = sorted(w.items(), key=lambda kv: (-kv[1], abs(cen(kv[0][0])[0] - cen(kv[0][1])[0]) + abs(cen(kv[0][0])[1] - cen(kv[0][1])[1]), kv[0]))
+        done, merged = set(), 0
+        for (a, b), _ in order:
+            if a in done or b in done or find(a) != a or find(b) != b or not ok(a, b):
+                continue
+            r = merge(a, b); done.add(a); done.add(b); done.add(r); merged += 1
+        if not merged:
+            break
+    for _ in range(rounds):                                   # phase G
+        roots = [a for a in range(n) if find(a) == a and size[a] < hi]
+        cell = max(geo_um, 1.0)
+        grid = defaultdict(list)
+        for a in roots:
+            x, y = cen(a)
+            grid[(int(x // cell), int(y // cell))].append(a)
+        cand = []
+        for a in roots:
+            x, y = cen(a)
+            gx, gy = int(x // cell), int(y // cell)
+            for dx in (-1, 0, 1):
+                for dy in (-1, 0, 1):
+                    for b in grid.get((gx + dx, gy + dy), ()):
+                        if b > a:
+                            bxy = cen(b)
+                            dd = abs(bxy[0] - x) + abs(bxy[1] - y)
+                            if dd <= geo_um:
+                                cand.append((dd, a, b))
+        cand.sort()
+        done, merged = set(), 0
+        for _, a, b in cand:
+            if a in done or b in done or not ok(a, b):
+                continue
+            r = merge(a, b); done.add(a); done.add(b); done.add(r); merged += 1
+        if not merged:
+            break
+    cl = defaultdict(list)
+    for k in range(n):
+        cl[find(k)].append(k)
+    clusters = [v for _, v in sorted(cl.items())]
+    pins = {r: t for r, t in pin.items() if find(r) == r}
+    if min_keep:
+        clusters = absorb_small(clusters, atoms, pts, w0, cap_abs if cap_abs else hi, span, min_keep, geo_um,
+                                {k for c in clusters for k in c if find(c[0]) in pins})
+    return clusters, pins
+
+
+def absorb_small(clusters, atoms, pts, w0, cap, span, min_keep, reach_um, pinned_atoms):
+    """phase D: a cluster under min_keep sinks is dissolved atom by atom into neighbouring clusters (box distance <= reach_um) that
+    stay <= cap and <= span, preferring the one holding most of the atom's pair partners, then the nearest; a cluster none of whose
+    atoms can all be placed stays as it is.  Small clusters go first, so fragments end inside the full trees around them."""
+    nb = defaultdict(lambda: defaultdict(int))
+    for (a, b), v in w0.items():
+        nb[a][b] += v; nb[b][a] += v
+    owner = {k: ci for ci, c in enumerate(clusters) for k in c}
+    size = [sum(len(atoms[k]) for k in c) for c in clusters]
+    box = []
+    for c in clusters:
+        p = [pts[i] for k in c for i in atoms[k]]
+        box.append([min(q[0] for q in p), max(q[0] for q in p), min(q[1] for q in p), max(q[1] for q in p)])
+    alive = [True] * len(clusters)
+    for ci in sorted(range(len(clusters)), key=lambda c: size[c]):
+        if size[ci] >= min_keep or not alive[ci] or any(k in pinned_atoms for k in clusters[ci]):
+            continue
+        plan, tmp_size, tmp_box = [], {}, {}
+        for k in clusters[ci]:
+            xs = [pts[i][0] for i in atoms[k]]; ys = [pts[i][1] for i in atoms[k]]
+            ax0, ax1, ay0, ay1 = min(xs), max(xs), min(ys), max(ys)
+            best = None
+            for cj in range(len(clusters)):
+                if cj == ci or not alive[cj]:
+                    continue
+                b = tmp_box.get(cj, box[cj])
+                dist = max(0.0, b[0] - ax1, ax0 - b[1]) + max(0.0, b[2] - ay1, ay0 - b[3])
+                if dist > reach_um:
+                    continue
+                m = (min(b[0], ax0), max(b[1], ax1), min(b[2], ay0), max(b[3], ay1))
+                if tmp_size.get(cj, size[cj]) + len(atoms[k]) > cap or (m[1] - m[0]) + (m[3] - m[2]) > span:
+                    continue
+                votes = sum(v for j, v in nb[k].items() if owner.get(j) == cj)
+                key = (-votes, dist, cj)
+                if best is None or key < best[0]:
+                    best = (key, cj, m)
+            if best is None:
+                plan = None
+                break
+            _, cj, m = best
+            plan.append((k, cj)); tmp_size[cj] = tmp_size.get(cj, size[cj]) + len(atoms[k]); tmp_box[cj] = list(m)
+        if not plan:
+            continue
+        for k, cj in plan:
+            clusters[cj].append(k); owner[k] = cj
+        for cj, v in tmp_size.items():
+            size[cj] = v
+        for cj, b in tmp_box.items():
+            box[cj] = b
+        alive[ci] = False; clusters[ci] = []; size[ci] = 0
+    return [c for c, a in zip(clusters, alive) if a and c]
+
+
+def site_clusters(clusters, atoms, pts, cands, cap, span, reach, die, macros, clear, allow_new, new_penalty, pins):
+    """map each cluster to a tap: its pinned tap; else the nearest free candidate within reach of its median (+new_penalty for a
+    non-port candidate); else a used one the union still fits (cap, span); else (allow_new) a legal new site at its median ('hole_<k>');
+    else unassigned.  -> (tap_of_atom, new_sites [(name, x, y, False)], unassigned atoms)"""
+    cxy = {n: (x, y) for n, x, y, _ in cands}
+    isnew = {n: not e for n, _, _, e in cands}
+    boxes = [b for _, b in macros]
+    taken = [(x, y) for _, x, y, _ in cands]
+    used, ubx, tap_of, new, un = {}, {}, {}, [], []
+    roots = {}
+    for ci, c in enumerate(clusters):
+        for k in c:
+            roots[k] = ci
+    pinned_ci = {}
+    for r, t in pins.items():
+        if r in roots:
+            pinned_ci[roots[r]] = t
+    order = sorted(range(len(clusters)), key=lambda ci: (ci not in pinned_ci, -sum(len(atoms[k]) for k in clusters[ci])))
+    for ci in order:
+        mem = [i for k in clusters[ci] for i in atoms[k]]
+        p = [pts[i] for i in mem]
+        b = (min(q[0] for q in p), max(q[0] for q in p), min(q[1] for q in p), max(q[1] for q in p))
+        pick = pinned_ci.get(ci)
+        if pick is None:
+            mx, my = median_pt(p)
+            near = sorted((abs(cxy[n][0] - mx) + abs(cxy[n][1] - my) + (new_penalty if isnew[n] else 0.0), tap_order(n), n)
+                          for n in cxy if abs(cxy[n][0] - mx) + abs(cxy[n][1] - my) <= reach)
+            pick = next((n for _, _, n in near if n not in used), None)
+            if pick is None:
+                for _, _, n in near:
+                    u = ubx[n]; m = (min(u[0], b[0]), max(u[1], b[1]), min(u[2], b[2]), max(u[3], b[3]))
+                    if used[n] + len(mem) <= cap and (m[1] - m[0]) + (m[3] - m[2]) <= span:
+                        pick = n
+                        break
+            if pick is None and allow_new:
+                site = legalize(mx, my, die, boxes, clear, taken, reach)
+                if site is not None:
+                    pick = f"hole_{len(new)}"
+                    new.append((pick, site[0], site[1], False)); taken.append(site); cxy[pick] = site; isnew[pick] = True
+        if pick is None:
+            un.extend(clusters[ci])
+            continue
+        u = ubx.get(pick, b)
+        ubx[pick] = (min(u[0], b[0]), max(u[1], b[1]), min(u[2], b[2]), max(u[3], b[3]))
+        used[pick] = used.get(pick, 0) + len(mem)
+        for k in clusters[ci]:
+            tap_of[k] = pick
+    return tap_of, new, un
 
 
 def capacitated(atoms, pts, cands, target, cap, span, reach, min_sinks=0, fixed=None, new_penalty=0.0):
@@ -406,7 +624,7 @@ def arm_a(d):
         "nearest-plan-tap model (dump before the split; cap pass not modelled)"
 
 
-def run(d, pitch=150.0, target=1000, cap=1500, span=300.0, reach=200.0, pair_um=60.0, atom_max=64, clear=CLEAR_UM, short_um=60.0, fill_holes=False, min_sinks=100, fill_rounds=4, atom_span_frac=0.67, new_penalty=30.0, pair_rounds=2):
+def run(d, pitch=150.0, target=1000, cap=1500, span=300.0, reach=200.0, pair_um=60.0, atom_max=64, clear=CLEAR_UM, short_um=60.0, fill_holes=False, min_sinks=100, fill_rounds=4, atom_span_frac=0.67, new_penalty=30.0, pair_rounds=2, method="agglo", hi=None, min_keep_frac=0.3):
     """short_um: the report threshold of a SHORT cross-tap pair (hold-risk proxy), independent of the atom radius pair_um."""
     sinks = d["sinks"]
     pts = [(s[1], s[2]) for s in sinks]
@@ -418,18 +636,32 @@ def run(d, pitch=150.0, target=1000, cap=1500, span=300.0, reach=200.0, pair_um=
     atom_of = {i: k for k, a in enumerate(atoms) for i in a}
     fixed = {atom_of[sidx[inst]]: d["fixed"][key] for inst, key in d.get("groups", {}).items()
              if key in d.get("fixed", {}) and inst in sidx}
-    tap_of_atom, unassigned = capacitated(atoms, pts, cands, target, cap, span, reach, min_sinks, fixed, new_penalty)
-    added = hole_sites(atoms, unassigned, pts, d["die"], d["macros"], cands, clear, reach) if unassigned else []
-    holes_before = sum(len(atoms[k]) for k in unassigned)
-    rounds = 0
-    while fill_holes and added and rounds < fill_rounds:       # each round adds a legal site per remaining hole cluster
-        rounds += 1
-        nh = sum(1 for c in cands if c[0].startswith("hole_"))
-        cands = cands + [(f"hole_{nh + j}", x, y, False) for j, (_, x, y, _) in enumerate(added)]
+    if method == "agglo":
+        hi = int(hi if hi is not None else max(target, int(0.93 * cap)))
+        clusters, pins = agglomerate(atoms, pts, d["pairs"], sidx, hi, span, fixed, min_keep=min_keep_frac * target, cap_abs=cap)
+        tap_of_atom, added, unassigned = site_clusters(clusters, atoms, pts, cands, cap, span, reach, d["die"], d["macros"], clear,
+                                                       bool(fill_holes and pitch > 0), new_penalty, pins)
+        holes_before = sum(len(atoms[k]) for k in unassigned)
+        if added:
+            cands = cands + added
+        rounds = 1 if added else 0
+        added = []
+    else:
         tap_of_atom, unassigned = capacitated(atoms, pts, cands, target, cap, span, reach, min_sinks, fixed, new_penalty)
+    if method != "agglo":
         added = hole_sites(atoms, unassigned, pts, d["die"], d["macros"], cands, clear, reach) if unassigned else []
+        holes_before = sum(len(atoms[k]) for k in unassigned)
+        rounds = 0
+        while fill_holes and added and rounds < fill_rounds:       # each round adds a legal site per remaining hole cluster
+            rounds += 1
+            nh = sum(1 for c in cands if c[0].startswith("hole_"))
+            cands = cands + [(f"hole_{nh + j}", x, y, False) for j, (_, x, y, _) in enumerate(added)]
+            tap_of_atom, unassigned = capacitated(atoms, pts, cands, target, cap, span, reach, min_sinks, fixed, new_penalty)
+            added = hole_sites(atoms, unassigned, pts, d["die"], d["macros"], cands, clear, reach) if unassigned else []
     cxy = {n: (x, y) for n, x, y, _ in cands}
     remaining_sites = [[n, x, y] for n, x, y, _ in added] if rounds else []
+    if method == "agglo":
+        remaining_sites = []
     refined = refine_pairs(atoms, pts, d["pairs"], sidx, tap_of_atom, cxy, cap, span, reach, pair_rounds, set(fixed)) if pair_rounds else 0
     fb = fallback(atoms, pts, unassigned, tap_of_atom, cxy, cap) if unassigned else 0
     unassigned = [k for k in unassigned if k not in tap_of_atom]
@@ -454,7 +686,7 @@ def run(d, pitch=150.0, target=1000, cap=1500, span=300.0, reach=200.0, pair_um=
     B["pair_moves"] = refined
     ok = not B["over_cap"] and not B["over_span"] and not unassigned and not fb
     rep = dict(sinks=len(sinks), pairs=len(d["pairs"]), atoms=len(atoms), macros=len(d["macros"]), groups=len(set(d.get("groups", {}).values())), fixed_groups=len(d.get("fixed", {})),
-               params=dict(pitch=pitch, target=target, cap=cap, span=span, reach=reach, pair_um=pair_um, atom_max=atom_max, clear=clear, short_um=short_um, min_sinks=min_sinks, fill_rounds=fill_rounds, atom_span_frac=atom_span_frac, new_penalty=new_penalty, pair_rounds=pair_rounds),
+               params=dict(pitch=pitch, target=target, cap=cap, span=span, reach=reach, pair_um=pair_um, atom_max=atom_max, clear=clear, short_um=short_um, min_sinks=min_sinks, fill_rounds=fill_rounds, atom_span_frac=atom_span_frac, new_penalty=new_penalty, pair_rounds=pair_rounds, method=method, hi=hi, min_keep_frac=min_keep_frac),
                arm_a_basis=a_basis, A={k: v for k, v in A.items() if k != "per_tap"}, B={k: v for k, v in B.items() if k != "per_tap"},
                grid=grid, holes=holes, verdict="PASS" if ok else "FAIL")
     return rep, cands, b_tap, dict(A=A["per_tap"], B=B["per_tap"])
@@ -491,6 +723,10 @@ def main(argv=None):
     r.add_argument("--fill-rounds", type=int, default=4)
     r.add_argument("--new-penalty", type=float, default=30.0, help="um added to the distance of a new (non-port) candidate")
     r.add_argument("--pair-rounds", type=int, default=2, help="pair-majority refinement rounds (0 = off)")
+    r.add_argument("--method", choices=("agglo", "nearest"), default="agglo",
+                   help="agglo: pair-graph agglomeration, then sites (default); nearest: capacitated nearest-first")
+    r.add_argument("--min-keep-frac", type=float, default=0.3, help="agglo: clusters under this fraction of --target are dissolved into neighbours")
+    r.add_argument("--hi", type=int, help="agglo cluster size bound (default max(target, 0.93*cap))")
     r.add_argument("--atom-span-frac", type=float, default=0.67, help="atom box W+H cap as a fraction of --span")
     r.add_argument("--json")
     r.add_argument("--assign")
@@ -500,7 +736,7 @@ def main(argv=None):
     if d["die"] is None or not d["sinks"]:
         print("TAP_ASSIGN REFUSED: dump has no D line or no S lines", file=sys.stderr)
         return 4
-    rep, cands, b_tap, per = run(d, a.pitch, a.target, a.cap, a.span, a.reach, a.pair_um, a.atom_max, a.clear, fill_holes=a.fill_holes, min_sinks=a.min_sinks, fill_rounds=a.fill_rounds, atom_span_frac=a.atom_span_frac, new_penalty=a.new_penalty, pair_rounds=a.pair_rounds)
+    rep, cands, b_tap, per = run(d, a.pitch, a.target, a.cap, a.span, a.reach, a.pair_um, a.atom_max, a.clear, fill_holes=a.fill_holes, min_sinks=a.min_sinks, fill_rounds=a.fill_rounds, atom_span_frac=a.atom_span_frac, new_penalty=a.new_penalty, pair_rounds=a.pair_rounds, method=a.method, hi=a.hi, min_keep_frac=a.min_keep_frac)
     if a.json:
         Path(a.json).write_text(json.dumps(dict(rep, per_tap=per), indent=1, sort_keys=True))
     if a.assign:

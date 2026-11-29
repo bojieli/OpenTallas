@@ -54,9 +54,9 @@ def test_short_pair_kept_on_one_tap():
     pairs = [(a, b) for dd, a, b in near if dd < 40][:40]
     assert pairs
     d = dump(sinks=sinks, pairs=pairs)
-    rep, _, _, _ = ta.run(d, pitch=100, target=1000, pair_um=60)
+    rep, _, _, _ = ta.run(d, method="nearest", pitch=100, target=1000, pair_um=60)
     assert rep["B"]["cross_tap_short_pairs"] == 0
-    off, _, _, _ = ta.run(d, pitch=100, target=1000, pair_um=0, pair_rounds=0)
+    off, _, _, _ = ta.run(d, method="nearest", pitch=100, target=1000, pair_um=0, pair_rounds=0)
     assert off["B"]["cross_tap_short_pairs"] > 0          # without atoms the cut does split them
 
 
@@ -150,9 +150,9 @@ def test_channel_cell_offers_candidate_and_holes_fill():
     assert any(470 + ta.CLEAR_UM <= x <= 500 - ta.CLEAR_UM for _, x, _, _ in cands)
     # sinks far from any candidate with a tiny reach: unassigned, hole_sites proposed; --fill-holes assigns them
     d = dump(die=(0, 0, 1000, 1000), taps={}, sinks=blob(300, 900, 900, 15))
-    rep, _, _, _ = ta.run(d, pitch=2000, reach=40)
+    rep, _, _, _ = ta.run(d, method="nearest", pitch=2000, reach=40)
     assert rep["verdict"] == "FAIL" and rep["grid"]["hole_sites"]
-    rep2, _, _, _ = ta.run(d, pitch=2000, reach=40, fill_holes=True)
+    rep2, _, _, _ = ta.run(d, method="nearest", pitch=2000, reach=40, fill_holes=True)
     assert rep2["verdict"] == "PASS" and rep2["grid"]["filled"] and rep2["B"]["unassigned_sinks"] == 0
 
 
@@ -278,9 +278,9 @@ def test_pair_majority_moves_atom_to_partners_tap():
     sinks = [("x0", 160.0, 100.0, "clk")] + [(f"p{i}", 100.0 + i, 100.0, "clk") for i in range(5)]
     pairs = [("x0", f"p{i}") for i in range(5)]
     d = dump(taps={"clk": (100.0, 100.0), "clk_t1": (170.0, 100.0)}, sinks=sinks, pairs=pairs)
-    on, _, b, _ = ta.run(d, pitch=0, pair_um=10, min_sinks=0)
+    on, _, b, _ = ta.run(d, method="nearest", pitch=0, pair_um=10, min_sinks=0)
     assert b[0] == "clk" and on["B"]["pair_moves"] == 1
-    off, _, b, _ = ta.run(d, pitch=0, pair_um=10, min_sinks=0, pair_rounds=0)
+    off, _, b, _ = ta.run(d, method="nearest", pitch=0, pair_um=10, min_sinks=0, pair_rounds=0)
     assert b[0] == "clk_t1"
 
 
@@ -296,7 +296,48 @@ def test_min_sinks_merge_and_rollback():
     big = blob(300, 100, 100, 20, prefix="a")
     small = blob(20, 160, 100, 3, prefix="s")
     d = dump(taps={"clk": (100.0, 100.0), "clk_t1": (160.0, 100.0)}, sinks=big + small)
-    rep, _, b, _ = ta.run(d, pitch=0, min_sinks=100)
+    rep, _, b, _ = ta.run(d, method="nearest", pitch=0, min_sinks=100)
     assert set(b) == {"clk"} and rep["B"]["under_min"] == 0                    # merged whole
-    rep, _, b, _ = ta.run(d, pitch=0, min_sinks=100, target=310)
+    rep, _, b, _ = ta.run(d, method="nearest", pitch=0, min_sinks=100, target=310)
     assert b.count("clk_t1") == 20 and rep["B"]["under_min"] == 1              # cannot fit whole under target: rolled back
+
+
+def test_agglo_keeps_pair_cluster_together_and_cuts_endpoints():
+    # two dense 40-flop banks 120 um apart, every flop of bank a drives one of bank b: nearest-first splits them (two taps), the
+    # pair-graph agglomeration keeps each a->b chain in one tree because the union still fits cap and span
+    a = [(f"a{i}", 100.0 + (i % 8), 100.0 + i // 8, "clk") for i in range(40)]
+    b = [(f"b{i}", 220.0 + (i % 8), 100.0 + i // 8, "clk") for i in range(40)]
+    pairs = [(f"a{i}", f"b{i}") for i in range(40)]
+    d = dump(taps={"clk": (100.0, 100.0), "clk_t1": (225.0, 100.0)}, sinks=a + b, pairs=pairs)
+    ag, _, _, _ = ta.run(d, pitch=0, min_sinks=0)
+    ne, _, _, _ = ta.run(d, pitch=0, min_sinks=0, method="nearest", pair_rounds=0)
+    assert ag["B"]["cross_tap_endpoints"] == 0 and ne["B"]["cross_tap_endpoints"] == 40
+    assert ag["verdict"] == "PASS"
+
+
+def test_agglo_respects_hi_and_span():
+    sinks = blob(3000, 300, 300, 100)
+    pairs = [(f"f{i}", f"f{i + 1}") for i in range(2999)]
+    rep, _, _, _ = ta.run(dump(sinks=sinks, pairs=pairs), pitch=100, fill_holes=True, target=1000, cap=1500)
+    assert rep["B"]["max_load"] <= 1500 and not rep["B"]["over_span"] and rep["verdict"] == "PASS"
+    rep, _, _, _ = ta.run(dump(sinks=sinks, pairs=pairs), pitch=100, fill_holes=True, target=1000, cap=1500, hi=600, min_keep_frac=0)
+    assert rep["B"]["max_load"] <= 1500 and rep["B"]["taps_loaded"] >= 5
+
+
+def test_absorb_small_dissolves_fragment_into_neighbours():
+    atoms = [[0, 1, 2], [3], [4, 5]]
+    pts = [(0.0, 0.0), (1.0, 0.0), (2.0, 0.0), (5.0, 0.0), (8.0, 0.0), (9.0, 0.0)]
+    w0 = {(1, 2): 3}                                       # atom 1 (point 5) pairs with atom 2
+    out = ta.absorb_small([[0], [1], [2]], atoms, pts, w0, cap=10, span=300, min_keep=2, reach_um=50, pinned_atoms=set())
+    assert sorted(map(sorted, out)) == [[0], [1, 2]]       # the 1-sink fragment joins its pair partner's cluster
+    out = ta.absorb_small([[0], [1], [2]], atoms, pts, w0, cap=2, span=300, min_keep=2, reach_um=50, pinned_atoms=set())
+    assert sorted(map(sorted, out)) == [[0], [1], [2]]     # nothing has room under cap 2: kept
+
+
+def test_agglo_fixed_cohort_keeps_tap():
+    sinks = blob(200, 200, 200, 60, prefix="g") + blob(600, 800, 800, 60, prefix="x")
+    d = dump(taps={"clk": (200.0, 200.0), "clk_t1": (800.0, 800.0), "clk_t2": (800.0, 200.0)}, sinks=sinks)
+    d["groups"] = {f"g{i}": "u_st0" for i in range(200)}
+    d["fixed"] = {"u_st0": "clk_t2"}
+    rep, _, b, _ = ta.run(d, pitch=0, target=1000, reach=200, atom_max=8, min_sinks=0)
+    assert {b[i] for i in range(200)} == {"clk_t2"}
