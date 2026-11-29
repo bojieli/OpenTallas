@@ -159,3 +159,14 @@ def test_is_fail_verdict_uses_the_verdict_token_not_a_substring():
     assert not FR.is_fail_verdict("EQUIVALENT 2065/2065 routed LEC; earlier FAIL-CLASS closed")
     assert not FR.is_fail_verdict("CLOSED-SUPERSEDED fail-over verdict")
     assert not FR.is_fail_verdict("verdict: PASS (AUTO-GEOM FAIL on fill is advisory)")
+
+
+def test_is_fail_verdict_works_under_isolated_mode_from_another_cwd(tmp_path):
+    """the hub unit runs `python3 -I fail_route.py`: the sibling module must still be found (no silent fallback to the substring regex)"""
+    import subprocess, sys, pathlib
+    d = pathlib.Path(__file__).resolve().parent
+    code = ("import importlib.util,sys;sp=importlib.util.spec_from_file_location('fr',%r);m=importlib.util.module_from_spec(sp);sp.loader.exec_module(m);"
+            "print(m.is_fail_verdict('verdict EQUIVALENT 9/9 (0 fail)'), m.is_fail_verdict('FAIL: x'));"
+            "import sys;print('waiter_fail_relay' in sys.modules)") % str(d / "fail_route.py")
+    r = subprocess.run([sys.executable, "-I", "-c", code], cwd=str(tmp_path), capture_output=True, text=True)
+    assert r.stdout.split() == ["False", "True", "True"], (r.stdout, r.stderr)

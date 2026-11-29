@@ -55,6 +55,7 @@ def is_fail_verdict(text, tag="RESULT"):
     """P-WAITER-FALSE-FAIL (COORD 11-27): classify on the verdict token (waiter_fail_relay.classify), not on a FAIL/REFUSE substring of the first
     VERDICT_AT characters: RESULT and EQUIVALENT posts that merely mention a failure word (0 fail, NOT-FAILED, EQUIVALENT n/n, CLOSED-SUPERSEDED) are not failures."""
     try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))     # python -I does not put the script dir on sys.path
         import waiter_fail_relay as WFR
     except ImportError:
         return bool(VERDICT.search(text[:VERDICT_AT]))
