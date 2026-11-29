@@ -670,3 +670,12 @@
   - core8 (10 rows) keeps running in parallel as evidence. Its gates so far: G0 0, bind 0, LATCHECK 2746/2746, peer_abi status MATCH.
   - New tool row P-PEER-ABI-LATENCY, owner KV-INT-R3, target 11-28 09:00: add a lane-latency term to peer_abi. Per D2D lane, round-trip latency is checked against the peer's credit, skid and timeout sizing. A parameter missing on the peer gives UNKNOWN, never PASS. The tests cover MATCH, FAIL and UNKNOWN. It will be run against core7b and core8. Once it is green, the HUB row comes back.
 - 2026-11-28 19:21 PST KV-INT-R3 START 19:21 11-28, resuming after the weekly-limit death. Next: check the core8 and core8n gates, re-prove core8n on its exact staged tuple, apply at 21:00 tonight with all review-before-route holds, or roll to 11-29 09:00 if it is not re-proven by 20:40. HUB stays DEFERRED until peer_abi carries the lane-latency term; the PEERLAT sub-lane restarts. CLOSURE.tsv row after the apply.
+- 2026-11-28 19:25 PST KV-INT-R3 re-prove status (COORD 19:21).
+  - core8: ALL GREEN on 11-27, but HUB is DEFERRED, so it is reference only.
+  - core8n: ALL GREEN on 11-27 17:42 on epyc12. G0 0, elab/bind/LATCHECK 0, PRE PASS 0 findings with GENDRY 91/0, scoped hub_C GENDRY PASS.
+  - epyc12 is now unreachable (ssh timeout; the HOST-REPORT also flags epyc10/11/12), so the core8n postbind 1127171009 is unavailable.
+  - Re-prove on the exact staged tuple is RUNNING on epyc8 (ot-run die, 48 threads): tree kv_a5t9_g6v6r3_c2100f_core8n_1127, manifest 203891e46687, plan e87c759f3a23, rt dd297e. Steps: G0, whole strict bind + LATCHECK, peer_abi vs QC 77f2, PRE uncapped GENDRY, scoped hub_C GENDRY.
+  - One input differs: the PRE remap-base G5 plan is read from kv-allfix (sha 87d01254579e), because epyc8 has no baseline_g5 copy.
+  - tree_check guard 4fcd9862c9c0 is ok, full_ok on epyc8/intel1/intel2.
+  - Gate 20:40: if not green, roll to 11-29 09:00.
+  - PEERLAT lane restarted for the 11-29 09:00 cut.
