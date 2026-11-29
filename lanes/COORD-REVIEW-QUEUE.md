@@ -24503,3 +24503,4 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   hd_spn_end 256dd is proven already inside W13s.
   Kit env: OT_RESET_AFFINITY_MAX_DRIVER_UM=180 + OT_RESET_RELAY=1, committed with the rt/current move.
   ETA: W13s 09:00:20, W13t gate on rt/current about 09:10-10:05, apply about 10:35.
+- 2026-11-29 01:52 PST DIED [QC-R3-STREET] ot-run oth-ubuntu-1289927-1795943438 on key-cardinal: rc=1 after 3433 s, ended 01:52:24, log /srv/opentallas-scratch2/claude/QC-R3-STREET/gate_g3.out, cmd: --priority die --hosts intel1 --mem 168 --disk 25 --dir /srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f | class=STATE-NOT-DEATH cause=ROW-GATE NOT-READY lane=QC-R3-STREET die=qwen_compute plan=0793b7c0bbf9 seconds=2504.0 why=latency check rc 4 
