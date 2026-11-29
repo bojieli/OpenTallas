@@ -3934,9 +3934,68 @@ def tree_netlist(nodes, taps, rep_um=450.0, site=None, tap_pad=None, tap_pad_sit
         clock_cell = "inv"
     CELL = CLK_INV if clock_cell == "inv" else BUF
     par_in = {}
+    # ECO-RELAY-REACH (HEAD-TILE-R4 11-29, COORD): under the physical-reach model (DME_ACTUAL_MAX_UM) every emitted leg must be one
+    # legal chain with hops <= the bound.  tree_eco (drop_chain) leaves moved / re-hung legs without a physical chain, and the HEAD
+    # hd_tile pocket kit (4488 keepout rects) exported 69 legs over 405 um (worst 1004, PACK-REACH-DIAG).  Two steps:
+    # (1) BEFORE reach_balance: a snake whose chain [parent] + snake + [node] has a hop over the bound is stale (tree_eco moved the
+    #     node -- hd_tile leaf 28245 now 830 um from its parent behind a 3-point snake left at the parent -- but kept the base
+    #     tree's elongation points).  It is dropped, so reach_balance sees a plain leg it reach-fixes AND balances.
+    # (2) AFTER reach_balance: a chain-less, unfixed leg whose plain layout still has a hop over the bound (a keepout piled its
+    #     site.nearest repeaters at one end) gets physical_leg (keepout-aware siting + legal-detour repair) with the stage-count
+    #     parity of the plain layout it replaces (tree_eco / clksite_stamp set inv_parity from that plain count; repairs add
+    #     stages in pairs).  Pinned trunk legs (C-DIECLOCK-TRUNK-UNPINNED), snakes, matching DME routes and reach-fixed legs
+    #     keep their layout; a leg whose chain cannot be built legally keeps the plain layout (the post-pack check reports it).
+    global EVEN_LEGS
+    relay_on = DME_ACTUAL_MAX_UM is not None and site is not None
+    pin_ids = set(pinned or ())
+    nstale = 0
+    if relay_on:
+        for i, nd in sorted(nodes.items()):
+            if nd["parent"] is None or nd.get("physical_leg") or not nd.get("snake"):
+                continue
+            p = nodes[nd["parent"]]
+            ch = [(p["x"], p["y"])] + [tuple(c) for c in nd["snake"]] + [(nd["x"], nd["y"])]
+            if max(_man(a, b) for a, b in zip(ch, ch[1:])) > DME_ACTUAL_MAX_UM + 1e-6:
+                nd["stale_snake"] = nd.pop("snake")
+                nstale += 1
     if REP_REACH_MAX_UM is not None and REP_REACH_BALANCE and site is not None:
         root0 = next(i for i, nd in nodes.items() if nd["parent"] is None)
         nodes[root0]["reach_balance"] = reach_balance(nodes, site, rep_um, even)
+    if relay_on:
+        nrel = nfail = 0
+        for i, nd in sorted(nodes.items()):
+            if (nd["parent"] is None or nd.get("physical_leg") or nd.get("snake") or i in pin_ids
+                    or nd.get("reach_fix")):
+                continue
+            p = nodes[nd["parent"]]
+            pa, q = (p["x"], p["y"]), (nd["x"], nd["y"])
+            r = nd.get("route")
+            if r and _man(r[0], pa) < 1e-3 and _man(r[-1], q) < 1e-3:
+                continue
+            lay = _leg_layout(i, {k: v for k, v in nd.items() if k not in ("detour", "detour_um", "reach_fix")}, p, site,
+                              rep_um, even)
+            plain, dry = lay[1], lay[5]
+            if lay[4] is None and dry and max(_man(a, b) for a, b in zip(dry, dry[1:])) <= DME_ACTUAL_MAX_UM + 1e-6:
+                continue
+            old_even = EVEN_LEGS
+            EVEN_LEGS = True
+            try:
+                with leg_parity((plain + 1) & 1):
+                    pl = physical_leg(site, pa, q, rep_um)
+            except ValueError:
+                nfail += 1
+                continue
+            finally:
+                EVEN_LEGS = old_even
+            if (pl["stages"] - plain - 1) % 2 or not all(site.legal(tuple(c)) for c in pl["chain"]):
+                nfail += 1
+                continue
+            nd["physical_leg"] = pl
+            nrel += 1
+        if nrel or nfail or nstale:
+            print(f"ECO-RELAY-REACH dropped {nstale} stale over-bound snakes before reach_balance; relaid {nrel} over-bound "
+                  f"chain-less legs as physical legs (bound {DME_ACTUAL_MAX_UM:g} um); {nfail} could not be built legally "
+                  f"(plain layout kept)", flush=True)
     cells, place, wires = [], [], []
     node_buf, parent_of = {}, {}
     off_leg = []
