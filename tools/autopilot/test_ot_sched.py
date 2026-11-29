@@ -1,0 +1,616 @@
+"""TOOL-SCHED: event-driven dispatch daemon (ot_sched.py).  Pure parts, the daemon loop with a fake evaluator, the shadow sandbox in a fork, and the
+full evaluate() path against a fake wave module (plan_dies / launch_safe / gates), so the shadow is proven to decide with the wave's own functions."""
+import json
+import os
+import sys
+import textwrap
+import time
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ot_sched as S
+
+
+# ------------------------------------------------------------------ events
+def _cfg(**dies):
+    return json.dumps({"max_inflight": 40, "dies": dies})
+
+
+def test_config_events_classify_per_die_and_kind():
+    a = _cfg(qwen_compute={"plan": "p1", "hold_items": {}, "parked": False, "hosts": ["epyc7"]},
+             s81={"plan": "s1", "parked": "COORD since 11-26", "hold_items": {}})
+    b = _cfg(qwen_compute={"plan": "p1", "hold_items": {"slw_*": "x"}, "parked": False, "hosts": ["epyc7"]},
+             s81={"plan": "s1", "parked": False, "hold_items": {}})
+    ev = S.config_events(a, b)
+    assert ("hold", "qwen_compute", "hold keys changed") in ev
+    assert ("park", "s81", "park keys changed") in ev
+    assert all(d != "*" for _, d, _ in ev)                          # top level unchanged: no all-dies event
+    c = json.loads(b)
+    c["max_inflight"] = 50
+    assert ("config", "*", "top-level keys changed") in S.config_events(b, json.dumps(c))
+    d = json.loads(b)
+    d["dies"]["qwen_compute"]["plan"] = "p2"
+    assert [k for k, die, _ in S.config_events(b, json.dumps(d))] == ["plan"]
+    e = json.loads(b)
+    e["dies"]["qwen_compute"]["hosts"] = ["epyc8"]
+    assert S.config_events(b, json.dumps(e)) == [("config", "qwen_compute", "config keys changed")]
+    assert S.config_events(b, b) == []
+
+
+def test_receipt_dies_from_added_lines():
+    assert S.receipt_dies("2026-11-29\tqwen_kvsys\tkv3_hub_Wi\tGOOD\n") == {"qwen_kvsys"}
+    assert S.receipt_dies("x\ts81_head\tw13\n") == {"s81_head"}       # s81_head is not read as s81
+    assert S.receipt_dies("slw_hc0 GOOD\n") == {"*"}
+    assert S.receipt_dies("") == {"*"}
+
+
+def test_state_events_per_die():
+    old = {"k1": ("s81", "t1", "RUNNING", "place", "u1"), "k2": ("qwen_compute", "a", "FAIL", "", "u2")}
+    new = {"k1": ("s81", "t1", "PASS", "geom", "u1"), "k2": ("qwen_compute", "a", "FAIL", "", "u2"), "k3": ("hbm", "z", "LAUNCHING", "", "u3")}
+    ev = S.state_events(old, new)
+    assert [e["die"] for e in ev] == ["hbm", "s81"]
+    assert "t1:RUNNING->PASS" in ev[1]["detail"]["rows"]
+
+
+def test_parse_status_and_host_events():
+    raw = ("ot-run status: epyc7 admits 628 GB (avail 824) load 43/96 run 24 threads 390/96 root 36% | "
+           "localhost admits 765 GB (avail 893) load 26/112 run 9 threads 138/112 | epyc9 admits 595 GB load 50/96 waiters 3:25 GB oldest 0.0 h run 30 threads 283/96")
+    st = S.parse_status(raw)
+    assert st["epyc7"] == {"admit": 628, "load": 43.0, "cores": 96, "run": 24, "threads": 390}
+    assert st["epyc9"]["run"] == 30 and st["localhost"]["cores"] == 112
+    new = json.loads(json.dumps(st))
+    new["epyc7"]["admit"] += S.HOST_FREE_GB
+    new["epyc9"]["run"] -= 1
+    ev = S.host_events(st, new)
+    assert sorted(e["detail"]["host"] for e in ev) == ["epyc7", "epyc9"]
+    new2 = json.loads(json.dumps(st))
+    new2["epyc7"]["admit"] += S.HOST_FREE_GB - 1                     # below the threshold: no event
+    assert S.host_events(st, new2) == []
+    a = {"h": {"admit": 1, "run": 1, "used_cores": 50.0}}
+    assert S.host_events(a, {"h": {"admit": 1, "run": 1, "used_cores": 50.0 - S.HOST_FREE_CORES}})
+
+
+def test_fit_hosts_priority_order_and_accounting():
+    status = {"a": {"admit": 100, "cores": 32, "load": 0}, "b": {"admit": 60, "cores": 96, "load": 90, "used_cores": 10}}
+    rows = [{"item": "r1", "mem_gb": 64, "threads": 8}, {"item": "r2", "mem_gb": 64, "threads": 8}, {"item": "r3", "mem_gb": 30, "threads": 8, "hosts": ["b"]}]
+    got = S.fit_hosts(rows, status)
+    assert [(r["item"], h) for r, h in got] == [("r1", "a"), ("r2", None), ("r3", None)]   # b: cores 96 - max(load 90, used 10) = 6 < 8
+    status["b"]["load"] = 0
+    got = S.fit_hosts(rows, status)
+    assert [(r["item"], h) for r, h in got] == [("r1", "a"), ("r2", None), ("r3", "b")]
+
+
+def test_notify_spool_roundtrip_and_never_raises(tmp_path):
+    p = S.notify("hold", die="s81", item="t12", src="kit_wave_edit", sched_dir=tmp_path, why="lifted")
+    assert p and p.exists()
+    S.notify("weird-kind", sched_dir=tmp_path)
+    evs = S.drain_spool(tmp_path)
+    assert [e["kind"] for e in evs] == ["hold", "notify"]
+    assert evs[0]["detail"]["why"] == "lifted" and evs[1]["detail"]["kind"] == "weird-kind"
+    assert S.drain_spool(tmp_path) == []                              # consumed
+    ro = tmp_path / "ro"
+    ro.mkdir()
+    (ro / "spool").write_text("not a dir")
+    assert S.notify("hold", sched_dir=ro) is None                    # broken spool: None, no exception
+
+
+def test_main_notify_exit_zero_even_when_spool_broken(tmp_path, monkeypatch):
+    (tmp_path / "spool").write_text("x")
+    monkeypatch.setattr(S, "SCHED_DIR", tmp_path)
+    assert S.main(["notify", "stage", "--die", "s81", "k=v"]) == 0
+
+
+@pytest.mark.parametrize("argv,mut", [
+    (["systemd-run", "--user", "x"], True),
+    (["bash", "-c", "bash ~/coord/bin/coord-commit.sh m f"], True),
+    (["git", "-C", "/c", "show", "HEAD:x"], False),
+    (["git", "-C", "/c", "commit", "-m", "x"], True),
+    (["git", "-C", "/c", "rev-parse", "HEAD"], False),
+    (["/home/u/.local/lib/kw44/ot-run", "--status"], False),
+    (["/home/u/.local/lib/kw44/ot-run", "--host", "epyc7", "--", "run_kit.sh"], True),
+    (["ssh", "-n", "epyc7", "python3 -I -c 'print(1 > 0)'"], False),
+    (["ssh", "-n", "epyc7", "nohup run.sh &"], True),
+    (["ssh", "epyc7", "rm -rf /x"], True),
+])
+def test_argv_mutates(argv, mut):
+    assert S.argv_mutates(argv) is mut
+
+
+def _in_fork(fn):
+    r, w = os.pipe()
+    pid = os.fork()
+    if pid == 0:
+        os.close(r)
+        try:
+            out = fn()
+        except BaseException as e:               # noqa: BLE001
+            out = {"exc": f"{type(e).__name__}: {e}"}
+        os.write(w, json.dumps(out).encode())
+        os._exit(0)
+    os.close(w)
+    data = b""
+    while True:
+        c = os.read(r, 65536)
+        if not c:
+            break
+        data += c
+    os.waitpid(pid, 0)
+    return json.loads(data.decode())
+
+
+def test_sandbox_refuses_writes_outside_and_mutating_exec(tmp_path):
+    ok_dir, bad = tmp_path / "sched", tmp_path / "coord"
+    ok_dir.mkdir()
+    bad.mkdir()
+
+    def child():
+        rec = []
+        S.install_sandbox([ok_dir], rec)
+        res = {}
+        (ok_dir / "fine.txt").write_text("x")
+        res["inside"] = (ok_dir / "fine.txt").read_text()
+        res["read_outside"] = (bad / "r.txt").exists()
+        for name, f in (("write", lambda: (bad / "w.txt").write_text("x")),
+                        ("append", lambda: open(bad / "a.txt", "a")),
+                        ("osopen", lambda: os.open(str(bad / "o.txt"), os.O_WRONLY | os.O_CREAT)),
+                        ("replace", lambda: os.replace(ok_dir / "fine.txt", bad / "moved.txt")),
+                        ("exec", lambda: __import__("subprocess").run(["systemd-run", "--user", "true"]))):
+            try:
+                f()
+                res[name] = "allowed"
+            except S.ShadowViolation:
+                res[name] = "refused"
+        p = __import__("subprocess").run(["git", "--version"], capture_output=True, text=True)
+        res["git_read"] = p.returncode
+        res["rec"] = len(rec)
+        return res
+    got = _in_fork(child)
+    assert got["inside"] == "x" and got["read_outside"] is False
+    assert {k: got[k] for k in ("write", "append", "osopen", "replace", "exec")} == dict.fromkeys(("write", "append", "osopen", "replace", "exec"), "refused")
+    assert got["git_read"] == 0 and got["rec"] == 5
+    assert not any(bad.iterdir())                                     # nothing reached the protected dir
+
+
+# ------------------------------------------------------------------ the full evaluate() path on a fake wave
+FAKE_AP = '''
+import os
+from pathlib import Path
+AP_DIR = Path(os.environ.get("AP_DIR", "/nonexistent"))
+COORD = Path("/nonexistent")
+HUB_NAME = "intel2"
+DRY = False
+KW_DETACH_PROBES = True
+NEAR_COUNT_FILE = "lanes/NEAR-COUNT.tsv"
+def log(m):
+    raise SystemExit("real AP.log must be replaced by the shadow")
+def coord_append(rel, line):
+    raise SystemExit("real coord_append must be replaced")
+def read_coord(rel):
+    return ""
+def parse_near_count(t):
+    return set()
+'''
+
+FAKE_K = '''
+import json, os, time
+from pathlib import Path
+AP_DIR = Path("/nonexistent")
+LAUNCH_GATES = ("scheduler_current", "hold_gate", "lbl_launch_refused")
+CALLS = []
+def load_config(text): return json.loads(text)
+def read_config_text(AP): return (Path(AP.AP_DIR) / "cfg.json").read_text()
+def merge_auto_views(cfg, ap_dir, log=None): cfg["_views"] = 1
+def parse_owners(text): return [dict(zip(("die", "item"), ln.split("\\t"))) for ln in text.splitlines() if ln]
+def parse_otrun_status(text): return {"epyc7": {"admit": 500, "load": 1.0, "cores": 96, "run": 0}} if text else {}
+def load_state(ap_dir): return json.loads((Path(ap_dir) / "kit_wave_state.json").read_text())
+def pass_inputs(AP, cfg, st, ap_dir): cfg["_pass_inputs"] = True
+def prune_stale_retries(cfg, st, notices=None, log=None): pass
+def load_counter_signed(cfg): pass
+def rotate_dies(rows, die_of, pass_n): return rows
+def infra_relaunch_due(cfg, rec, st=None): return rec.get("status") == "RETRY-INFRA"
+def counted_now(cfg, st, die, item, block=None): return False
+def stop_reason(cfg, die, ap_dir=None): return ""
+def superseded_unstarted(cfg, st, rec): return ""
+def load_hold(cfg, die, *names): return "LOAD-HOLD" if names[0] == "held_by_load" else ""
+def core_module(item): return item
+def retry_probe_defer(cfg, st, die, r): return ""
+def opt(cfg, die, key): return {"place_mem_gb": 48, "hosts": ["epyc7", "intel2"]}[key]
+def launch_safe_cache_clear(): pass
+def _launch_safe_save(AP, now): (Path(AP.AP_DIR) / "kit_wave_launch_safe_cache.json").write_text("{}")
+def _launch_safe_path(AP): return Path(AP.AP_DIR) / "kit_wave_launch_safe_cache.json"
+def scheduler_current(AP): return True
+def hold_gate(cfg, die, item): return "HELD by hold_items" if item.startswith("held") else ""
+def lbl_launch_refused(AP, cfg, item): return item == "lbl_bad"
+def plan_dies(AP, cfg, st, owners, status, hub, probe=True, log=print):
+    assert cfg.get("_pass_inputs") and cfg.get("_views") and cfg.get("_otrun_status") and AP.DRY is True
+    res, todo = [], []
+    for die in sorted(cfg["dies"]):
+        items = [o["item"] for o in owners if o["die"] == die]
+        res.append((die, True, "on", [{"item": i} for i in items], {"SKIP-X": ["skipped1"]}))
+        todo += [(die, {"item": i, "kind": "type", "replicas": 1}) for i in items]
+    return res, todo
+def launch_safe(AP, cfg, st, die, r, hub, delay_s=0.0):
+    item = r["item"]
+    if not scheduler_current(AP): return None
+    if hold_gate(cfg, die, item): return None
+    if lbl_launch_refused(AP, cfg, item): return None
+    _launch_safe_save(AP, 0)
+    if item == "writes":
+        (Path(AP.AP_DIR) / "kit_wave_state.json").write_text("{}")       # a gate that forgets DRY: the sandbox refuses it
+    if item == "spawns":
+        import subprocess; subprocess.run(["systemd-run", "--user", "true"])
+    if AP.DRY:
+        AP.log(f"KIT-WAVE would launch {die}/{item} unit kw-x: gen epyc7:/w plan p")
+        return None
+    raise SystemExit("not dry")
+'''
+
+
+@pytest.fixture
+def fake_wave(tmp_path):
+    rt = tmp_path / "rt" / "tools" / "autopilot"
+    rt.mkdir(parents=True)
+    (rt / "autopilot.py").write_text(FAKE_AP)
+    (rt / "kit_wave.py").write_text(FAKE_K)
+    (rt / "source_follow.py").write_text("def apply_ready(cfg, st):\n    cfg['_sf'] = 1\n")
+    ap = tmp_path / "ap"
+    ap.mkdir()
+    (ap / "cfg.json").write_text(json.dumps({"dies": {"s81": {}, "qwen_compute": {}}}))
+    st = {"items": {"k1": {"die": "s81", "item": "infra_row", "status": "RETRY-INFRA"}}}
+    (ap / "kit_wave_state.json").write_text(json.dumps(st))
+    (ap / "OWNERS.tsv").write_text("\n".join(f"{d}\t{i}" for d, i in (("s81", "good1"), ("s81", "held_x"), ("s81", "lbl_bad"), ("s81", "held_by_load"),
+                                                                       ("qwen_compute", "good2"), ("qwen_compute", "writes"), ("qwen_compute", "spawns"))))
+    sched = tmp_path / "sched"
+    sched.mkdir()
+    return {"rt": rt, "ap": ap, "sched": sched}
+
+
+def test_evaluate_forked_uses_wave_functions_read_only(fake_wave):
+    before = {p.name: p.read_bytes() for p in fake_wave["ap"].iterdir()}
+    res = S.evaluate_forked(None, "status text", str(fake_wave["rt"]), str(fake_wave["sched"]), ap_dir=str(fake_wave["ap"]), coord=str(fake_wave["ap"]))
+    assert not res.get("error"), res
+    would = sorted(f"{w['die']}/{w['item']}" for w in res["would"])
+    assert would == ["qwen_compute/good2", "s81/good1", "s81/infra_row"]
+    ref = res["refused"]
+    assert ref["s81/held_x"].startswith("launch_safe:") and "if hold_gate(cfg, die, item): return None" in ref["s81/held_x"]
+    assert "if lbl_launch_refused(AP, cfg, item): return None" in ref["s81/lbl_bad"]
+    assert ref["s81/held_by_load"] == "load_hold"
+    assert ref["qwen_compute/writes"].startswith("shadow-violation") and ref["qwen_compute/spawns"].startswith("shadow-violation")
+    assert any("kit_wave_launch_safe_cache.json" in v for v in res["violations"]) is False   # the cache save is stubbed, never attempted
+    assert any("kit_wave_state.json" in v for v in res["violations"]) and any("systemd-run" in v for v in res["violations"])
+    assert {w["item"]: w.get("mem_gb") for w in res["would"]}["good1"] == 48
+    assert res["dies"]["s81"]["skip"] == {"SKIP-X": ["skipped1"]}
+    after = {p.name: p.read_bytes() for p in fake_wave["ap"].iterdir()}
+    assert after == before                                            # the wave state dir is byte-identical
+
+
+def test_evaluate_restricted_to_dirty_dies(fake_wave):
+    res = S.evaluate_forked(["qwen_compute"], "s", str(fake_wave["rt"]), str(fake_wave["sched"]), ap_dir=str(fake_wave["ap"]))
+    assert sorted(res["dies"]) == ["qwen_compute"]
+    assert all(w["die"] == "qwen_compute" for w in res["would"]) and res["would"]
+
+
+def test_evaluate_forked_reports_child_crash_and_timeout(fake_wave, tmp_path):
+    bad = tmp_path / "bad" / "tools" / "autopilot"
+    bad.mkdir(parents=True)
+    (bad / "autopilot.py").write_text(FAKE_AP)
+    (bad / "kit_wave.py").write_text("raise RuntimeError('broken rt')\n")
+    sys.modules.pop("kit_wave", None)
+    res = S.evaluate_forked(None, "", str(bad), str(fake_wave["sched"]), ap_dir=str(fake_wave["ap"]))
+    assert "broken rt" in res["error"]
+    slow = tmp_path / "slow" / "tools" / "autopilot"
+    slow.mkdir(parents=True)
+    (slow / "autopilot.py").write_text(FAKE_AP)
+    (slow / "kit_wave.py").write_text("import time\ntime.sleep(30)\n")
+    t0 = time.time()
+    res = S.evaluate_forked(None, "", str(slow), str(fake_wave["sched"]), timeout=1.5, ap_dir=str(fake_wave["ap"]))
+    assert "timed out" in res["error"] and time.time() - t0 < 10
+
+
+# ------------------------------------------------------------------ the daemon loop
+class FakeHosts:
+    raw, status = "status", {"epyc7": {"admit": 500, "cores": 96, "load": 0}}
+
+    def __init__(self):
+        self.evs = []
+
+    def tick(self, now=None):
+        e, self.evs = self.evs, []
+        return e
+
+    def table(self):
+        return {"hosts": self.status}
+
+
+class ListSource:
+    def __init__(self):
+        self.evs = []
+
+    def poll(self):
+        e, self.evs = self.evs, []
+        return e
+
+
+def _daemon(tmp_path, results):
+    calls = []
+
+    def ev(dies, status_raw, rt_tools, sched_dir, **kw):
+        calls.append(dies)
+        return results(dies) if callable(results) else results
+    src = ListSource()
+    d = S.Daemon(sched_dir=tmp_path / "sched", ap_dir=tmp_path, coord=tmp_path, rt=tmp_path / "rt", evaluator=ev, hosts=FakeHosts(), sources=[src], log=lambda m: None)
+    d.config_dies = lambda: [x for x in ["hbm", "qwen_compute", "s81"] if d.only is None or x in d.only]
+    return d, src, calls
+
+
+def test_daemon_debounces_and_evaluates_only_dirty_dies(tmp_path, monkeypatch):
+    monkeypatch.setattr(S, "RECONCILE_S", 1e9)
+    d, src, calls = _daemon(tmp_path, {"would": [{"die": "s81", "item": "t1"}], "refused": {}, "wall_s": 1.0})
+    d.last_reconcile = 1000.0
+    src.evs = [{"kind": "hold", "die": "s81", "t": 1000.0}]
+    assert d.step(now=1000.0) is False                              # inside the debounce window
+    assert d.step(now=1000.0 + S.DEBOUNCE_S + 1.1) is True
+    assert calls == [["s81"]]
+    dec = S.read_jsonl(d.dir / "decisions.jsonl")
+    assert [(x["decision"], x["row"]) for x in dec] == [("WOULD-LAUNCH", "s81/t1")]
+    assert dec[0]["trigger"]["first_t"] == 1000.0 and dec[0]["trigger"]["kinds"] == ["hold"]
+    assert dec[0]["host"] == "epyc7"                                 # fitted on the measured host table
+    assert d.step(now=1010.0) is False                               # no event: no evaluation
+    assert calls == [["s81"]]
+
+
+def test_daemon_coalesces_a_long_burst(tmp_path, monkeypatch):
+    monkeypatch.setattr(S, "RECONCILE_S", 1e9)
+    d, src, calls = _daemon(tmp_path, {"would": [], "refused": {}})
+    d.last_reconcile = 0.0 + 1e9
+    t = 2000.0
+    for i in range(int(S.COALESCE_MAX_S / 1.5) + 2):                # an event every 1.5 s: never quiet for DEBOUNCE_S
+        src.evs = [{"kind": "stage", "die": "qwen_compute", "t": t}]
+        if d.step(now=t):
+            break
+        t += 1.5
+    assert calls == [["qwen_compute"]] and t - 2000.0 <= S.COALESCE_MAX_S + 1.5
+
+
+def test_daemon_star_event_evaluates_all_and_rowbook_transitions(tmp_path, monkeypatch):
+    monkeypatch.setattr(S, "RECONCILE_S", 1e9)
+    seq = [{"would": [{"die": "s81", "item": "t1"}, {"die": "qwen_compute", "item": "a"}], "refused": {"s81/t2": "hold_gate"}},
+           {"would": [{"die": "s81", "item": "t1"}], "refused": {"s81/t2": "lbl"}}]
+    d, src, calls = _daemon(tmp_path, lambda dies: seq.pop(0))
+    d.last_reconcile = 1e12
+    src.evs = [{"kind": "receipt", "die": "*", "t": 1.0}]
+    d.step(now=1.0)
+    d.step(now=10.0)
+    src.evs = [{"kind": "rows", "die": "*", "t": 20.0}]
+    d.step(now=20.0)
+    d.step(now=30.0)
+    assert calls == [["hbm", "qwen_compute", "s81"]] * 2
+    dec = [(x["decision"], x["row"]) for x in S.read_jsonl(d.dir / "decisions.jsonl")]
+    assert dec == [("WOULD-LAUNCH", "s81/t1"), ("WOULD-LAUNCH", "qwen_compute/a"), ("REFUSED", "s81/t2"),
+                   ("REFUSED", "s81/t2"), ("DROPPED", "qwen_compute/a")]  # t1 stays eligible: no second record; t2's gate changed
+    assert d.book.rows["s81/t1"]["since"] == pytest.approx(10.0, abs=5)
+
+
+def test_daemon_restart_keeps_eligibility_clock(tmp_path, monkeypatch):
+    monkeypatch.setattr(S, "RECONCILE_S", 1e9)
+    d, src, _ = _daemon(tmp_path, {"would": [{"die": "s81", "item": "t1"}], "refused": {}})
+    d.last_reconcile = 1e12
+    src.evs = [{"kind": "plan", "die": "s81", "t": 5.0}]
+    d.step(now=5.0)
+    d.step(now=9.0)
+    since = d.book.rows["s81/t1"]["since"]
+    d2, src2, _ = _daemon(tmp_path, {"would": [{"die": "s81", "item": "t1"}], "refused": {}})
+    assert d2.book.rows["s81/t1"]["since"] == since and d2.n_events == d.n_events
+    d2.last_reconcile = 1e12
+    src2.evs = [{"kind": "stage", "die": "s81", "t": 50.0}]
+    d2.step(now=50.0)
+    d2.step(now=60.0)
+    assert d2.book.rows["s81/t1"]["since"] == since                   # still eligible: the clock did not restart
+    assert [x["decision"] for x in S.read_jsonl(d.dir / "decisions.jsonl")] == ["WOULD-LAUNCH"]
+
+
+def test_daemon_reconcile_marks_missed_events_and_spool_wakes(tmp_path, monkeypatch):
+    d, src, calls = _daemon(tmp_path, {"would": [{"die": "hbm", "item": "x"}], "refused": {}})
+    monkeypatch.setattr(S, "RECONCILE_S", 100.0)
+    d.last_reconcile = 0.0
+    d.step(now=150.0)
+    dec = S.read_jsonl(d.dir / "decisions.jsonl")
+    assert dec[0]["missed_event"] is True and calls == [["hbm", "qwen_compute", "s81"]]
+    S.notify("bind", die="hbm", sched_dir=d.dir)
+    d.step(now=160.0)
+    d.step(now=170.0)
+    assert calls == [["hbm", "qwen_compute", "s81"], ["hbm"]]
+    hb = json.loads((d.dir / "heartbeat.json").read_text())
+    assert hb["mode"] == "shadow" and hb["queue"] == 1
+
+
+def test_daemon_eval_error_is_logged_not_fatal(tmp_path, monkeypatch):
+    monkeypatch.setattr(S, "RECONCILE_S", 1e9)
+    d, src, calls = _daemon(tmp_path, {"error": "boom"})
+    d.last_reconcile = 1e12
+    src.evs = [{"kind": "hold", "die": "s81", "t": 1.0}]
+    d.step(now=1.0)
+    d.step(now=10.0)
+    ev = S.read_jsonl(d.dir / "evals.jsonl")
+    assert ev[-1]["error"] == "boom" and not (d.dir / "decisions.jsonl").exists()
+
+
+def test_only_dies_filter(tmp_path, monkeypatch):
+    monkeypatch.setattr(S, "RECONCILE_S", 1e9)
+    d, src, calls = _daemon(tmp_path, {"would": [], "refused": {}})
+    d.only = {"qwen_compute"}
+    d.last_reconcile = 1e12
+    src.evs = [{"kind": "hold", "die": "s81", "t": 1.0}]
+    d.step(now=1.0)
+    d.step(now=10.0)
+    assert calls == []                                               # an s81 event does not wake a QC-only daemon
+    src.evs = [{"kind": "receipt", "die": "*", "t": 11.0}]
+    d.step(now=11.0)
+    d.step(now=20.0)
+    assert calls == [["qwen_compute"]]
+
+
+# ------------------------------------------------------------------ sources on real files / git
+def test_state_source_events(tmp_path):
+    st = {"items": {"k1": {"die": "s81", "item": "t1", "status": "RUNNING", "dir": str(tmp_path / "a1")}}}
+    (tmp_path / "a1").mkdir()
+    (tmp_path / "kit_wave_state.json").write_text(json.dumps(st))
+    src = S.StateSource(tmp_path)
+    assert src.poll() == []
+    (tmp_path / "a1" / "result.json").write_text("{}")               # the stage finished before the tick collected it
+    ev = src.poll()
+    assert [(e["kind"], e["die"], e.get("item")) for e in ev] == [("stage", "s81", "t1")]
+    st["items"]["k1"]["status"] = "PASS"
+    time.sleep(0.01)
+    (tmp_path / "kit_wave_state.json").write_text(json.dumps(st) + " ")
+    ev = src.poll()
+    assert [(e["kind"], e["die"]) for e in ev] == [("stage", "s81")] and "RUNNING->PASS" in ev[0]["detail"]["rows"]
+
+
+def test_git_source_config_and_receipt_events(tmp_path):
+    import subprocess
+    g = tmp_path / "coord"
+    (g / "autopilot").mkdir(parents=True)
+    (g / "lanes").mkdir()
+
+    def run(*a):
+        subprocess.run(["git", "-C", str(g)] + list(a), check=True, capture_output=True)
+    run("init", "-q")
+    run("config", "user.email", "t@t")
+    run("config", "user.name", "t")
+    (g / S.CFG_REL).write_text(_cfg(s81={"plan": "a", "parked": "COORD"}))
+    (g / "lanes/PLAN-VISUAL-REVIEW.tsv").write_text("h\n")
+    run("add", "-A")
+    run("commit", "-qm", "1")
+    hs = S.GitSource("HEAD", g, paths_cfg=True, paths_receipt=True)
+    assert hs.poll() == []
+    (g / S.CFG_REL).write_text(_cfg(s81={"plan": "a", "parked": False}))
+    (g / "lanes/PLAN-VISUAL-REVIEW.tsv").write_text("h\n2026\tqwen_kvsys\tkv3\tGOOD\n")
+    run("commit", "-qam", "2")
+    ev = hs.poll()
+    assert sorted((e["kind"], e["die"]) for e in ev) == [("park", "s81"), ("receipt", "qwen_kvsys")]
+    assert hs.poll() == []
+
+
+# ------------------------------------------------------------------ compare
+def test_compare_agree_tick_only_shadow_only():
+    dec = [{"t": 100.0, "decision": "WOULD-LAUNCH", "row": "s81/t1"},
+           {"t": 100.0, "decision": "WOULD-LAUNCH", "row": "s81/t2"},
+           {"t": 200.0, "decision": "DROPPED", "row": "s81/t2"},
+           {"t": 300.0, "decision": "WOULD-LAUNCH", "row": "s81/t2"},
+           {"t": 100.0, "decision": "WOULD-LAUNCH", "row": "qwen_compute/x"}]
+    launches = [(700.0, "s81/t1"), (900.0, "s81/t2"), (950.0, "hbm/z")]
+    r = S.compare(dec, launches, since=0.0, until=5000.0, grace_s=1800)
+    assert [(a["row"], a["delay_s"]) for a in r["agree"]] == [("s81/t1", 600.0), ("s81/t2", 600.0)]   # t2 counted from its LAST eligibility start
+    assert [x["row"] for x in r["tick_only"]] == ["hbm/z"]
+    assert [x["row"] for x in r["shadow_only"]] == ["qwen_compute/x"]
+    assert r["tick_delay_median_s"] == 600.0 and r["agree_frac"] == round(2 / 3, 4)
+
+
+def test_tick_launches_parser(tmp_path):
+    log = tmp_path / "log.txt"
+    log.write_text("2026-11-29 00:24:53 PST AUTOPILOT: KIT-WAVE LAUNCH s81/svc_lo__t3 (type, 1 replicas) event-key c0 unit kw-1\n"
+                   "2026-11-29 00:25:16 PST AUTOPILOT: KIT-WAVE LAUNCH-REFUSED qwen_compute/x: LBL-FAIL\n"
+                   "2026-11-29 00:30:17 PST AUTOPILOT: TICK-TIMES total=606s load=19.6s\n")
+    la, ticks = S.tick_launches(log, since=0)
+    assert [r for _, r in la] == ["s81/svc_lo__t3"] and [x for _, x in ticks] == [606]
+
+
+@pytest.mark.parametrize("argv,mut", [
+    (["git", "-C", "/r", "cat-file", "-e", "c085ccb76d^{commit}"], False),
+    (["git", "-C", "/r", "-c", "x=y", "log", "--format=%H commit", "-1"], False),
+    (["git", "-C", "/r", "fetch", "origin"], True),
+    (["git", "--git-dir", "/r/.git", "update-ref", "refs/x", "y"], True),
+    (["bash", "-c", "cd /r && git -C /r push origin main"], True),
+    (["bash", "-c", "git -C /r show HEAD:commit.txt"], False),
+])
+def test_argv_mutates_git_subcommand_only(argv, mut):
+    assert S.argv_mutates(argv) is mut
+
+
+@pytest.mark.parametrize("argv,mut", [
+    (["ssh", "-o", "BatchMode=yes", "epyc8", "test -e /srv/x/kw43-wave/.ot-run-spill-copy && echo /srv/x; true"], False),
+    (["ssh", "epyc8", "ls /srv/ot-heavy-logs/docker-out"], False),
+    (["ssh", "epyc8", "cd /k && ot-run --host epyc8 -- make"], True),
+    (["/usr/bin/ot-run", "--status"], False),
+    (["bash", "-lc", "/home/u/.local/bin/ot-heavy run x"], True),
+])
+def test_argv_mutates_command_words_not_paths(argv, mut):
+    assert S.argv_mutates(argv) is mut
+
+
+def test_evaluate_parallel_one_child_per_die_and_global_cap(fake_wave, monkeypatch):
+    res = S.evaluate_parallel(["s81", "qwen_compute"], "status", str(fake_wave["rt"]), str(fake_wave["sched"]), ap_dir=str(fake_wave["ap"]))
+    assert not res.get("error") and sorted(res["dies"]) == ["qwen_compute", "s81"]
+    assert sorted(f"{w['die']}/{w['item']}" for w in res["would"]) == ["qwen_compute/good2", "s81/good1", "s81/infra_row"]
+
+
+def test_merge_results_trims_to_global_budget_in_die_order():
+    parts = [{"would": [{"die": "qwen_compute", "item": "a"}, {"die": "qwen_compute", "item": "b"}], "caps": {"max_inflight": 40, "inflight": 38}, "dies": {"qwen_compute": {}}},
+             {"error": "boom"},
+             {"would": [{"die": "s81", "item": "c"}], "caps": {"max_inflight": 40, "inflight": 38}, "dies": {"s81": {}}}]
+    m = S.merge_results(parts, ["qwen_compute", "s4", "s81"])
+    assert [w["item"] for w in m["would"]] == ["a", "b"] and m["refused"]["s81/c"].startswith("global-cap")
+    assert m["errors"] == {"s4": "boom"} and "error" not in m
+
+
+def test_daemon_errored_die_keeps_rows(tmp_path, monkeypatch):
+    monkeypatch.setattr(S, "RECONCILE_S", 1e9)
+    seq = [{"would": [{"die": "s81", "item": "t1"}], "refused": {}}, {"would": [], "refused": {}, "errors": {"s81": "ssh down"}}]
+    d, src, calls = _daemon(tmp_path, lambda dies: seq.pop(0))
+    d.last_reconcile = 1e12
+    for t in (1.0, 20.0):
+        src.evs = [{"kind": "stage", "die": "s81", "t": t}]
+        d.step(now=t)
+        d.step(now=t + 9)
+    assert "s81/t1" in d.book.rows and [x["decision"] for x in S.read_jsonl(d.dir / "decisions.jsonl")] == ["WOULD-LAUNCH"]
+
+
+def test_host_events_dirty_only_resource_bound_dies(tmp_path, monkeypatch):
+    monkeypatch.setattr(S, "RECONCILE_S", 1e9)
+    res = {"would": [], "refused": {}, "dies": {"hbm": {"ok": False, "resource_bound": False}, "qwen_compute": {"ok": True, "resource_bound": True},
+                                                   "s81": {"ok": True, "resource_bound": False}}}
+    d, src, calls = _daemon(tmp_path, res)
+    d.last_reconcile = 1e12
+    src.evs = [{"kind": "host", "die": "*", "t": 1.0}]                # unknown yet: all dies
+    d.step(now=1.0)
+    d.step(now=10.0)
+    assert calls == [["hbm", "qwen_compute", "s81"]] and d.resource_bound == {"qwen_compute"}
+    src.evs = [{"kind": "host", "die": "*", "t": 20.0}]
+    d.step(now=20.0)
+    d.step(now=30.0)
+    assert calls[-1] == ["qwen_compute"]                               # a host event re-evaluates only the resource-bound die
+    res["dies"]["qwen_compute"]["resource_bound"] = False
+    src.evs = [{"kind": "host", "die": "*", "t": 40.0}]
+    d.step(now=40.0)
+    d.step(now=50.0)
+    assert d.resource_bound == set()
+    src.evs = [{"kind": "host", "die": "*", "t": 60.0}]
+    d.step(now=60.0)
+    d.step(now=70.0)
+    assert len(calls) == 3                                            # nothing is resource-bound: a host event wakes nothing
+
+
+def test_evaluate_marks_resource_bound(fake_wave):
+    res = S.evaluate_forked(None, "status", str(fake_wave["rt"]), str(fake_wave["sched"]), ap_dir=str(fake_wave["ap"]))
+    assert res["dies"]["s81"]["resource_bound"] is True               # held_by_load is a load_hold refusal
+    assert res["dies"]["qwen_compute"]["resource_bound"] is False
+
+
+def test_seed_caches_merge_digests_copy_health(tmp_path):
+    st = tmp_path / "state"
+    st.mkdir()
+    (st / "kw-tools-digests.json").write_text(json.dumps({"abc|stage|-": "d1"}))
+    (st / "host_health.json").write_text(json.dumps({"down": {"epyc8": 1}}))
+    sched = tmp_path / "sched"
+    got = S.seed_caches(sched, state_root=st)
+    assert json.loads(Path(got["digests"]).read_text()) == {"abc|stage|-": "d1"}
+    Path(got["digests"]).write_text(json.dumps({"abc|stage|-": "d1", "new|stage|-": "d2"}))   # the shadow learned one
+    (st / "kw-tools-digests.json").write_text(json.dumps({"abc|stage|-": "d1", "tick|x|-": "d3"}))
+    (st / "host_health.json").write_text(json.dumps({"down": {}}))
+    got = S.seed_caches(sched, state_root=st)
+    assert json.loads(Path(got["digests"]).read_text()) == {"abc|stage|-": "d1", "new|stage|-": "d2", "tick|x|-": "d3"}
+    assert json.loads(Path(got["host_health"]).read_text()) == {"down": {}}
+    assert json.loads((st / "kw-tools-digests.json").read_text()) == {"abc|stage|-": "d1", "tick|x|-": "d3"}   # the tick's file is never written

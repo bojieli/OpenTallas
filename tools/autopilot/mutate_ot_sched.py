@@ -1,0 +1,59 @@
+#!/usr/bin/env python3
+"""TOOL-SCHED mutation check for ot_sched.py: each mutant must make test_ot_sched.py fail (a surviving mutant = a gap in the tests).
+    python3 -I mutate_ot_sched.py <dir with ot_sched.py + test_ot_sched.py>"""
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+MUTANTS = [
+    ("debounce ignored", "return now - (self.last_event or now) >= DEBOUNCE_S or", "return True or"),
+    ("coalesce cap ignored", "or now - (self.first_dirty or now) >= COALESCE_MAX_S", "or False"),
+    ("all dies on every event", 'die_set = None if (reconcile or "*" in dirty) else set(dirty)', "die_set = None"),
+    ("sandbox write check off", "                if not any(p == r or p.startswith(r.rstrip(\"/\") + \"/\") for r in roots):\n                    note(f\"write {p}\")",
+     "                if False:\n                    note(f\"write {p}\")"),
+    ("sandbox exec check off", "            if argv_mutates(argv):", "            if False:"),
+    ("rename dst unchecked", 'paths = args[:2] if event in ("os.rename", "os.replace") else args[:1]', "paths = args[:1]"),
+    ("git subcommand not checked", "return git_subcommand(a[1:]) in GIT_MUTATING", "return False"),
+    ("eligibility clock restarts", 'if not cur or cur.get("state") != "WOULD-LAUNCH":', "if True:"),
+    ("errored die drops rows", "recs = self.book.update(set(die_set) - set(errs), res, trigger, t1)", "recs = self.book.update(set(die_set), res, trigger, t1)"),
+    ("global cap not applied", "            if n < max(0, cap):", "            if True:"),
+    ("reconcile not flagged", 'r["missed_event"] = True', 'r["missed_event"] = False'),
+    ("host admit threshold off by one", 'if n.get("admit", 0) - o.get("admit", 0) >= free_gb:', 'if n.get("admit", 0) - o.get("admit", 0) > free_gb:'),
+    ("refusal site not named", 'hit.append(f"{frame.f_code.co_name}:{ln} {cond[:220]}")', "pass"),
+    ("compare uses first eligibility", "e = max(x for x in cands)", "e = min(x for x in cands)"),
+    ("notify raises", "    except Exception:                    # noqa: BLE001  a producer never fails on the scheduler\n        return None",
+     "    except ZeroDivisionError:\n        return None"),
+    ("receipt die from line ignored", "            dies.update(m)", "            dies.add('*')"),
+    ("fit ignores cores", "ok = [h for h in hosts if free[h][0] >= mem and free[h][1] >= thr]", "ok = [h for h in hosts if free[h][0] >= mem]"),
+    ("host events wake every die", 'if ev.get("kind") == "host" and die == "*" and self.resource_bound is not None:', "if False:"),
+    ("timeout never kills", "        if fd in open_fds:\n            try:", "        if False:\n            try:"),
+]
+
+
+def main(src_dir):
+    src = Path(src_dir)
+    code = (src / "ot_sched.py").read_text()
+    survived = []
+    for name, old, new in MUTANTS:
+        if old not in code:
+            print(f"MUTANT-NOT-APPLICABLE {name}")
+            survived.append(name + " (n/a)")
+            continue
+        with tempfile.TemporaryDirectory() as d:
+            for f in ("ot_sched.py", "test_ot_sched.py"):
+                shutil.copy(src / f, Path(d) / f)
+            (Path(d) / "ot_sched.py").write_text(code.replace(old, new, 1))
+            p = subprocess.run([sys.executable, "-m", "pytest", "-q", "-x", "-p", "no:cacheprovider", "test_ot_sched.py"], cwd=d,
+                               capture_output=True, text=True, timeout=600)
+            ok = p.returncode != 0
+            print(f"{'KILLED' if ok else 'SURVIVED'} {name}")
+            if not ok:
+                survived.append(name)
+    print(f"# {len(MUTANTS) - len(survived)}/{len(MUTANTS)} mutants killed; survived: {survived or 'none'}")
+    return 1 if survived else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1] if len(sys.argv) > 1 else "."))

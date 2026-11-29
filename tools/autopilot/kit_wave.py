@@ -22809,24 +22809,11 @@ def pin_tags_step(AP, cfg, st):
     return out
 
 
-def _step(AP, ap_dir):
-    if not scheduler_current(AP):
-        return reload_step(AP, ap_dir)
-    cfg = load_config(read_config_text(AP))
-    _t0 = time.time()
-    log_hold_releases(AP, ap_dir, cfg.get("_hold_auto_released") or [], "release_on met", reset=True)
-    WJ.set_fleet(WJ.fleet_from_cfg(cfg, AP.HUB_NAME))    # WAVE-LONGRUN-1: stop / probe the hosts the wave uses, not a stale default
-    merge_auto_views(cfg, ap_dir, AP.log)                # KW-FIX-35-CV: counted child views overlay (hub sidecar)
-    merge_src_overlay(cfg, AP.HUB_NAME, AP.log)          # KW-FIX-44: spec field for in-place source overlays
-    # NEAR-COUNT (COORD 11-01 KIT-WAVE-16 (6)): items in lanes/NEAR-COUNT.tsv launch with --priority die --crit
-    cfg["_near_count"] = AP.parse_near_count(AP.read_coord(AP.NEAR_COUNT_FILE)) if hasattr(AP, "parse_near_count") else set()
-    st = load_state(ap_dir)
-    if LAST_REPLAY:
-        AP.log(f"KIT-WAVE LAUNCH-REPLAY {len(LAST_REPLAY)} launch(es) a killed tick started but never saved, taken from {LAUNCH_JOURNAL}: {' '.join(LAST_REPLAY[:6])}")
-    try:
-        prune_terminal(AP, cfg, st, ap_dir)
-    except Exception as e:                               # a prune problem never stops the wave
-        AP.log(f"KIT-WAVE PRUNE skipped: {type(e).__name__}: {e}")
+def pass_inputs(AP, cfg, st, ap_dir):
+    """TOOL-SCHED 11-29: the derived launch inputs of one wave pass, moved out of _step unchanged so the event-driven dispatcher (ot_sched.py) evaluates
+    rows with exactly what the pass uses: cell counts, item names / active rows, pilot and release-pilot books, lint failures, proof / result posts, lane
+    registry + activity, pending actions, tree gate + plan drift + compiled hold records + orphan-hold release + tree switches, the repeat-stop memory
+    factors and unblocks, the hub disk gate.  Every part keeps its own never-raises guard.  pin_tags_step stays in _step (it tags, it is not an input)."""
     try:                                                 # HOLDGEN-1115 r252: proof: / census_lt: terms need the queue and the rows
         cfg["_item_cells"] = {(r.get("die"), r.get("item")): int(float(r["cells"])) for r in (st.get("items") or {}).values()
                               if str(r.get("cells") or "").replace(".", "", 1).isdigit()}
@@ -22880,10 +22867,6 @@ def _step(AP, ap_dir):
     except Exception as e:                               # unknown cells / proofs = still held
         AP.log(f"KIT-WAVE hold recompile skipped: {type(e).__name__}: {e}")
     try:
-        pin_tags_step(AP, cfg, st)                       # FLOW-OPS-0900: a flow release tag at pin adoption (count once)
-    except Exception as e:                               # tagging never stops the wave
-        AP.log(f"KIT-WAVE PIN-TAG skipped: {type(e).__name__}: {e}")
-    try:
         cfg["_mem_x"] = {}
         for k, v in (st.get("repeat_ledger") or {}).items():          # keyed die|item (the ledger key is die|item@event: the largest factor of any event)
             if float(v.get("mem_x") or 1.0) > 1.0:
@@ -22896,6 +22879,31 @@ def _step(AP, ap_dir):
         hub_disk_gate(AP, cfg, st)
     except Exception as e:                                       # unknown = launch
         AP.log(f"KIT-WAVE hub disk check skipped: {type(e).__name__}: {e}")
+
+
+def _step(AP, ap_dir):
+    if not scheduler_current(AP):
+        return reload_step(AP, ap_dir)
+    cfg = load_config(read_config_text(AP))
+    _t0 = time.time()
+    log_hold_releases(AP, ap_dir, cfg.get("_hold_auto_released") or [], "release_on met", reset=True)
+    WJ.set_fleet(WJ.fleet_from_cfg(cfg, AP.HUB_NAME))    # WAVE-LONGRUN-1: stop / probe the hosts the wave uses, not a stale default
+    merge_auto_views(cfg, ap_dir, AP.log)                # KW-FIX-35-CV: counted child views overlay (hub sidecar)
+    merge_src_overlay(cfg, AP.HUB_NAME, AP.log)          # KW-FIX-44: spec field for in-place source overlays
+    # NEAR-COUNT (COORD 11-01 KIT-WAVE-16 (6)): items in lanes/NEAR-COUNT.tsv launch with --priority die --crit
+    cfg["_near_count"] = AP.parse_near_count(AP.read_coord(AP.NEAR_COUNT_FILE)) if hasattr(AP, "parse_near_count") else set()
+    st = load_state(ap_dir)
+    if LAST_REPLAY:
+        AP.log(f"KIT-WAVE LAUNCH-REPLAY {len(LAST_REPLAY)} launch(es) a killed tick started but never saved, taken from {LAUNCH_JOURNAL}: {' '.join(LAST_REPLAY[:6])}")
+    try:
+        prune_terminal(AP, cfg, st, ap_dir)
+    except Exception as e:                               # a prune problem never stops the wave
+        AP.log(f"KIT-WAVE PRUNE skipped: {type(e).__name__}: {e}")
+    pass_inputs(AP, cfg, st, ap_dir)                     # TOOL-SCHED: derived launch inputs (ot_sched.py evaluates with the same function)
+    try:
+        pin_tags_step(AP, cfg, st)                       # FLOW-OPS-0900: a flow release tag at pin adoption (count once)
+    except Exception as e:                               # tagging never stops the wave
+        AP.log(f"KIT-WAVE PIN-TAG skipped: {type(e).__name__}: {e}")
     try:
         auto_commit_config(AP)
         config_drift(AP, st, cfg=cfg)

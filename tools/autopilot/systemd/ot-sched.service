@@ -1,0 +1,27 @@
+[Unit]
+Description=OpenTallas OT-SCHED (TOOL-SCHED): event-driven kit-wave dispatch daemon, SHADOW mode (decisions logged, nothing launched)
+
+[Service]
+# Long-running: wakes on events (coord commits, kit_wave_state / journal / result.json, bind probes, OWNERS, host frees, notify spool),
+# evaluates only the dirty dies with kit_wave's own functions under AP.DRY + an audit-hook sandbox.  State: ~/.local/state/ot-sched.
+# Install on the hub: cp to ~/.config/systemd/user/, systemctl --user daemon-reload, systemctl --user enable --now ot-sched.service
+Type=notify
+NotifyAccess=main
+WorkingDirectory=%h
+Environment=AP_DIR=%h/coord/autopilot
+Environment=AP_COORD=%h/coord
+Environment=OT_HUB_NAME=intel2
+Environment=AP_OT_RUN=%h/.local/lib/kw44/ot-run
+Environment=OT_RUN_ROOT_SCRATCH_ROOTS=/srv/opentallas-scratch3
+Environment=OT_SCHED_DIR=%h/.local/state/ot-sched
+# rt/current: the daemon re-execs itself when rt/current moves, so it always decides with the code the next tick runs
+ExecStart=/usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/ot_sched.py serve
+Restart=always
+RestartSec=15
+# one evaluation is bounded by OT_SCHED_EVAL_TIMEOUT_S (600 s); the loop pings the watchdog every turn
+WatchdogSec=900
+Nice=10
+MemoryMax=12G
+
+[Install]
+WantedBy=default.target
