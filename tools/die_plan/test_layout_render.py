@@ -519,3 +519,39 @@ def test_kit_carries_the_files_and_resume_treats_them_as_inert(tmp_path):
     for f in core_flow.LAYOUT_RENDER_FILES:
         assert (tmp_path / f).read_bytes() == (CF / f).read_bytes()
         assert KR.is_gate_root(f), f
+
+
+# ----- REVIEW-NOW-QC 07e4857: a timed-out render leaves no stamp (retried), the timeout scales with cells, private runtime dir
+def test_hook_timeout_writes_no_stamp_and_retries(tmp_path):
+    k, r = hook_kit(tmp_path)
+    (r / "3_5_place_dp.odb").unlink()
+    run_hook(k, tmp_path, "5_1_grt", env={"OT_LAYOUT_RENDER_TIMEOUT": "2"}, or_body="exec sleep 100")
+    assert not (k / "run/layout_review/grt/.stamp").exists()
+    run_hook(k, tmp_path, "5_1_grt")                                   # the next stage hook renders it again
+    assert [c.split()[0] for c in or_calls(tmp_path)] == ["grt", "grt"] and (k / "run/layout_review/grt/.stamp").exists()
+
+
+def test_hook_failed_render_still_stamped_once(tmp_path):
+    k, r = hook_kit(tmp_path)
+    (r / "3_5_place_dp.odb").unlink()
+    run_hook(k, tmp_path, "5_1_grt", or_body="exit 3")
+    run_hook(k, tmp_path, "5_1_grt", or_body="exit 3")
+    assert [c.split()[0] for c in or_calls(tmp_path)] == ["grt"]
+
+
+@pytest.mark.parametrize("cells,t", [(100000, 300), (150001, 900), (300000, 1800), (900000, 3600)])
+def test_hook_timeout_scales_with_cells(tmp_path, cells, t):
+    k, r = hook_kit(tmp_path)
+    (r / "3_5_place_dp.odb").unlink()
+    rep = k / "run/reports/asap7/t/base"
+    rep.mkdir(parents=True)
+    (rep / "synth_stat.txt").write_text(f"   Number of cells: 12\n=== top ===\n   Number of cells:    {cells}\n")
+    p = run_hook(k, tmp_path, "5_1_grt", or_body="exit 3")
+    assert f"timeout {t} s, {cells} cells" in p.stdout
+
+
+def test_hook_runtime_dir_is_private(tmp_path):
+    k, r = hook_kit(tmp_path)
+    (r / "3_5_place_dp.odb").unlink()
+    run_hook(k, tmp_path, "5_1_grt", env={"TMPDIR": str(tmp_path)}, or_body=f"stat -c %a \"$XDG_RUNTIME_DIR\" > {tmp_path}/xdg_mode; exit 0")
+    assert (tmp_path / "xdg_mode").read_text().strip() == "700"
