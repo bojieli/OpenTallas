@@ -7186,7 +7186,9 @@ def macro_ff_repair_stage(kd, macros, mlib):
 
 KEEP_REGS_HOOK = ("ot_keep_regs.tcl", "ot_pin_regs.tcl", "pin_reg_split.tcl", "ot_rst_copies.tcl", "ot_rst_copies.py",
                   # TOOL-LECGUIDE 11-29: synthesis-recorded LEC guidance (ot_keep_regs.tcl sources it when present)
-                  "ot_lec_synth_guidance.tcl", "ot_lec_synth_guidance.py")
+                  "ot_lec_synth_guidance.tcl", "ot_lec_synth_guidance.py",
+                  # NETLIST-CANON-1129 (C-PLACE-NONDETERMINISM): SYNTH_SCRIPT wrapper + canonical 1_2_yosys.v writer
+                  "ot_synth_canon.tcl", "ot_netlist_canon.py")
 
 
 _INCLUDE = re.compile(r'^[ \t]*`include[ \t]+"([^"]+)"', re.M)
@@ -8918,6 +8920,9 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
              if _abc_recipe(P.budgets, tn) != "stock" else []),
            *_lec_frontend_vars(),
            "export SYNTH_REPEATABLE_BUILD = 1",
+           # NETLIST-CANON-1129 (PILOT-TOOLPLACE C-PLACE-NONDETERMINISM: 6 same-spec HEAD kits, HPWL +-27 %, place WNS 236 ps;
+           # yosys auto-name order/numbering differed run to run): the flow's synth.tcl, then a canonical 1_2_yosys.v
+           "export SYNTH_SCRIPT = /work/ot_synth_canon.tcl",
            # HEAD-KITS-3 10-28: OWNER D-ROM-2 declared-logic math tables (tools/mem_compiler/rom_declared_logic.json,
            # e.g. the KP4 GF(1024) inverse 1024x10 in every serdes FEC lane) are synthesised logic by decision; the ORFS
            # default SYNTH_MEMORY_MAX_BITS 4096 failed hd_serdes synth on them.  The limit is raised only to the largest
