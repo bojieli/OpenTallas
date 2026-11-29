@@ -48,7 +48,8 @@ INPUTS_FILE = ".kw_inputs.json"
 RESUME_FILE = "resume.json"
 LINK_MIN = 1 << 20                  # smaller files are copied
 TEXT_MAX = 4 << 20                  # files scanned for references
-SKIP_TOP = {"run", "__pycache__", INPUTS_FILE, RESUME_FILE, ".keep", "resume_src"}
+RUN_BIND_FILE = ".rt_pin_run.json"   # RUN-BIND stamp (kit_flow_refresh.RUN_BIND): rewritten at every stage, never a kit input
+SKIP_TOP = {"run", "__pycache__", INPUTS_FILE, RESUME_FILE, ".keep", "resume_src", RUN_BIND_FILE}
 
 # Final outputs of each step (ORFS results dir).  A step is complete when all exist, are non-empty and are not older
 # than the previous step's outputs; it PASSED when its logs carry no error line.
@@ -231,7 +232,9 @@ def input_files(K, cutoff=None):
     if os.path.isfile(rec):
         try:
             d = _load(rec)
-            return sorted(d["files"]), "recorded"
+            # TOOL-MULTIVT 11-29: kits recorded before RUN_BIND_FILE joined SKIP_TOP list the stamp; every stage rewrites it, so a
+            # reviewed resume was refused "inputs newer than synth ... .rt_pin_run.json" (QC glue / S81 t12 private A/B, 12:39 UTC)
+            return sorted(f for f in d["files"] if f not in SKIP_TOP), "recorded"
         except (OSError, ValueError, KeyError):
             pass
     out = []
