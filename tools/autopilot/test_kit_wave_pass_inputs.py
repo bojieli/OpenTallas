@@ -48,3 +48,44 @@ def test_pass_inputs_derives_fields_and_never_raises(tmp_path):
     assert cfg["_item_names"] == {"s81": ["t1"]} and cfg["_item_active"] == {"s81": ["t1"]}
     assert cfg["_mem_x"] == {"s81|t1": 1.5} and cfg["_unblocks"] == []
     assert "_hub_disk_low" in cfg
+
+
+def test_host_inputs_sweep_false_reads_only(tmp_path, monkeypatch):
+    ap = FakeAP(tmp_path)
+    called = []
+    for n in ("reclaim_terminal_sweep", "sync_die_inputs", "sync_item_inputs"):
+        monkeypatch.setattr(K, n, lambda *a, _n=n, **k: called.append(_n) or True)
+    monkeypatch.setattr(K, "host_disk_fall", lambda *a: {"epyc7": 1.0})
+    monkeypatch.setattr(K, "workroot_low", lambda *a: {})
+    monkeypatch.setattr(K, "spill_marked", lambda *a: {})
+    monkeypatch.setattr(K, "src_incomplete", lambda *a: {})
+    cfg, st = {"dies": {}}, {"items": {}}
+    K.host_inputs(ap, cfg, st, {"epyc7": {"admit": 100, "scratch_gb": 900}}, tmp_path, sweep=False)
+    assert called == [] and cfg["_disk_fall"] == {"epyc7": 1.0} and cfg["_otrun_status"]["epyc7"]["admit"] == 100
+    assert cfg["_ap_dir"] == tmp_path and "src_incomplete_last" in st
+    K.host_inputs(ap, cfg, st, {}, tmp_path)
+    assert called == ["reclaim_terminal_sweep", "sync_die_inputs", "sync_item_inputs"]
+
+
+def test_step_uses_shared_host_inputs_and_infra_scan():
+    src = inspect.getsource(K._step)
+    assert "host_inputs(AP, cfg, st, status, ap_dir)" in src and "infra_relaunch_rows(AP, cfg, st, ap_dir, held)" in src
+    assert src.index("host_inputs(") < src.index("infra_relaunch_rows(") < src.index("plan_dies(")
+    assert "workroot_low(" not in src and "infra_relaunch_due(" not in src
+
+
+def test_infra_relaunch_rows_marks_fail_and_avoid_host(monkeypatch, tmp_path):
+    ap = FakeAP(tmp_path)
+    monkeypatch.setattr(K, "infra_relaunch_due", lambda cfg, rec, st: rec["status"] == "RETRY-INFRA")
+    monkeypatch.setattr(K, "counted_now", lambda *a: False)
+    monkeypatch.setattr(K, "stop_reason", lambda *a: "")
+    monkeypatch.setattr(K, "superseded_unstarted", lambda *a: "")
+    monkeypatch.setattr(K, "load_hold", lambda cfg, die, item, *a: item == "held")
+    monkeypatch.setattr(K, "ensure_plan_view", lambda *a: True)
+    st = {"items": {"a": {"die": "s81", "item": "t1", "status": "RETRY-INFRA", "kill_host": "epyc8", "replicas": 2},
+                    "b": {"die": "s81", "item": "held", "status": "RETRY-INFRA"},
+                    "c": {"die": "s81", "item": "t3", "status": "RUNNING"}}}
+    cfg, held = {"dies": {"s81": {}}}, {}
+    got = list(K.infra_relaunch_rows(ap, cfg, st, tmp_path, held))
+    assert [(r["item"], row["replicas"]) for r, row in got] == [("t1", 2)]
+    assert st["items"]["a"]["status"] == "FAIL" and cfg["_avoid_host"] == {("s81", "t1"): "epyc8"} and held == {"s81": 1}

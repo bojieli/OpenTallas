@@ -77,6 +77,9 @@ SWEEP_S = float(os.environ.get("OT_SCHED_SWEEP_S", "5"))
 HOST_POLL_S = float(os.environ.get("OT_SCHED_HOST_POLL_S", "15"))
 CGROUP_POLL_S = float(os.environ.get("OT_SCHED_CGROUP_POLL_S", "60"))
 RECONCILE_S = float(os.environ.get("OT_SCHED_RECONCILE_S", "600"))
+TIMER_S = float(os.environ.get("OT_SCHED_TIMER_S", "300"))         # re-check dies whose refusal is time-based (retry / probe / eta / no-host waits)
+TIME_REFUSAL = re.compile(r"(?i)retry|probe|defer|eta\b|release_on|no.host|NO-HOST|wait|cooldown|after \d|hours?\b|\bmin\b|since")
+COUNTER_CACHE = Path(os.environ.get("OT_SCHED_COUNTER_CACHE", str(Path.home() / ".local/state/fleet-viz/release_tree_plan_cache.json")))
 EVAL_TIMEOUT_S = float(os.environ.get("OT_SCHED_EVAL_TIMEOUT_S", "600"))
 LOG_ROTATE_BYTES = int(os.environ.get("OT_SCHED_ROTATE_BYTES", str(64 << 20)))
 HOST_FREE_GB = 16                       # a host admission rise of at least this much (or a finished job) is a host event
@@ -326,10 +329,16 @@ class GitSource:
         new = self.head()
         if not new or new == self.last:
             return []
-        old, self.last = self.last, new
+        old = self.last
         evs = []
-        rc, names = git(["diff", "--name-only", old, new], self.coord)
-        changed = set(names.split()) if rc == 0 else set()
+        rc, names = git(["diff", "--name-only", old, new], self.coord) if old else (1, "")
+        if rc != 0:                                       # unreadable diff (or no base): every die, and keep the base for the next try
+            if old:
+                return [{"kind": "config", "die": "*", "src": f"git:{self.ref}", "detail": {"commit": new[:12], "why": "diff unreadable"}}]
+            self.last = new
+            return [{"kind": "config", "die": "*", "src": f"git:{self.ref}", "detail": {"commit": new[:12], "why": "no base commit"}}]
+        self.last = new
+        changed = set(names.split())
         if self.paths_cfg and CFG_REL in changed:
             _, ot = git(["show", f"{old}:{CFG_REL}"], self.coord)
             _, nt = git(["show", f"{new}:{CFG_REL}"], self.coord)
@@ -357,8 +366,25 @@ def state_rows(text):
     out = {}
     for k, v in items.items():
         if isinstance(v, dict):
-            out[k] = (v.get("die") or "", v.get("item") or "", v.get("status") or "", v.get("stage") or "", v.get("unit") or "")
+            out[k] = (v.get("die") or "", v.get("item") or "", v.get("status") or "", v.get("stage") or "", v.get("unit") or "",
+                      str(v.get("class") or ""), str(v.get("q_status") or ""), str(v.get("blocked") or ""), str(v.get("no_host_at") or ""),
+                      str(v.get("kill_host") or ""))
     return out
+
+
+GATE_BOOKS = ("struct_stops", "fail_keys", "fail_sigs", "repeat_stop", "dedup_released", "flow_guard", "retry_probe", "hold_release_pilot",
+              "retry_refused", "refused_once", "bind_preflight", "src_incomplete_last")
+
+
+def books_digest(text):
+    """digest of the state books the launch gates read (a struct-force, a fail key, a repeat release...): a change is an all-die event"""
+    try:
+        d = json.loads(text)
+    except ValueError:
+        return ""
+    if not isinstance(d, dict):
+        return ""
+    return hashlib.sha256(json.dumps({k: d.get(k) for k in GATE_BOOKS}, sort_keys=True, default=str).encode()).hexdigest()[:16]
 
 
 def state_events(old, new):
@@ -389,6 +415,10 @@ class StateSource:
             text = ""
         rows = state_rows(text)
         evs = [] if initial else state_events(self.rows, rows)
+        bd = books_digest(text) if text else ""
+        if not initial and bd and bd != getattr(self, "books", ""):
+            evs.append({"kind": "stage", "die": "*", "src": "state-books", "detail": {"digest": bd}})
+        self.books = bd or getattr(self, "books", "")
         self.rows = rows
         self._live = self.running_results(text)
         return evs
@@ -454,6 +484,31 @@ class FileSource:
         return evs
 
 
+class GlobSource(FileSource):
+    """files matching a glob, appearing / changing / disappearing; die from the name (kit_wave.<die>.stop)"""
+
+    def __init__(self, kind, folder, pattern, die_re=None):
+        self.kind, self.folder, self.pattern = kind, Path(folder), pattern
+        self.die_re = re.compile(die_re) if die_re else None
+        self.sig = self._scan()
+
+    def _scan(self):
+        try:
+            return {str(p): file_sig(p) for p in self.folder.glob(self.pattern)}
+        except OSError:
+            return {}
+
+    def poll(self):
+        cur = self._scan()
+        evs = []
+        for p in sorted(set(cur) | set(self.sig)):
+            if cur.get(p) != self.sig.get(p):
+                m = self.die_re.search(Path(p).name) if self.die_re else None
+                evs.append({"kind": self.kind, "die": m.group(1) if m else "*", "src": "file", "detail": {"path": p}})
+        self.sig = cur
+        return evs
+
+
 # ------------------------------------------------------------------------------------------------ resources: host table
 STATUS_RE = re.compile(r"([A-Za-z0-9_.-]+) admits (-?\d+) GB.*?load (\d+(?:\.\d+)?)/(\d+)\b.*?\brun (\d+)(?:.*?\bthreads (\d+)/(\d+))?")
 
@@ -499,8 +554,12 @@ def host_events(old, new, free_gb=HOST_FREE_GB, free_cores=HOST_FREE_CORES):
     for h, n in sorted(new.items()):
         o = old.get(h)
         if not o:
+            if old:                                      # a host (re)appears in the status
+                evs.append({"kind": "host", "die": "*", "src": "hosts", "detail": {"host": h, "why": "host back in ot-run status"}})
             continue
         why = []
+        if float(o.get("load") or 0) - float(n.get("load") or 0) >= free_cores:
+            why.append(f"load {o.get('load')}->{n.get('load')}")
         if n.get("admit", 0) - o.get("admit", 0) >= free_gb:
             why.append(f"admit {o.get('admit')}->{n.get('admit')} GB")
         if n.get("run", 0) < o.get("run", 0):
@@ -720,8 +779,8 @@ def _import_wave(rt_tools):
 
 
 LAUNCH_FUNCS = ("launch", "_launch_safe_run", "launch_safe")
-ROW_WORKERS = int(os.environ.get("OT_SCHED_ROW_WORKERS", "8"))
-ROW_PER_WORKER_MIN = 3
+ROW_WORKERS = int(os.environ.get("OT_SCHED_ROW_WORKERS", "8"))     # > 1: one worker per die (rows of a die stay sequential)
+BENIGN_VIOLATION = re.compile(r"kit_wave_phase_split\.log")       # a diagnostic append wrapped in its own try (KW plan_dies), no verdict
 RESOURCE_REFUSAL = re.compile(r"load_hold|LOAD-HOLD|DRAIN|disk_cap|DISK-CAP|admit|capacity|global-cap", re.I)
 
 
@@ -846,6 +905,31 @@ def seed_caches(sched_dir, state_root=None):
     return out
 
 
+def _infra_rows_compat(K, AP, cfg, st, held):
+    """an rt before kit_wave.infra_relaunch_rows: the same scan, as it was inline in _step"""
+    for key, rec in K.rotate_dies(list(st["items"].items()), lambda kv: kv[1]["die"], st.get("pass_n")):
+        try:
+            due = K.infra_relaunch_due(cfg, rec, st)
+            if not due or K.counted_now(cfg, st, rec["die"], rec["item"], rec.get("block_sha")):
+                continue
+            if (cfg.get("dies", {}).get(rec["die"]) or {}).get("block_identity", "raw") != "raw" or K.stop_reason(cfg, rec["die"], AP.AP_DIR):
+                continue
+            if K.superseded_unstarted(cfg, st, rec):
+                continue
+            if K.load_hold(cfg, rec["die"], rec["item"], rec.get("parent_item"), K.core_module(rec["item"])):
+                held[rec["die"]] = held.get(rec["die"], 0) + 1
+                continue
+            if hasattr(K, "ensure_plan_view") and not K.ensure_plan_view(AP, st, cfg["dies"].get(rec["die"])):
+                continue
+        except Exception:                               # noqa: BLE001
+            continue
+        rec["status"] = "FAIL"
+        if rec.get("kill_host"):
+            cfg.setdefault("_avoid_host", {})[(rec["die"], rec["item"])] = rec["kill_host"]
+        yield rec, {"item": rec["item"], "kind": rec.get("kind", "type"), "parent_item": rec.get("parent_item"),
+                    "block_sha": rec.get("block_sha"), "replicas": rec.get("replicas"), "arm": rec.get("arm")}
+
+
 def evaluate(dies, status_raw, rt_tools, sched_dir, ap_dir=None, coord=None, hub=HUB_NAME, owners_path=None, probe=True):
     """one decision pass over `dies` (None = all) with the wave's own code, read-only.  Runs IN THE CALLER's process: call it in a fork.
     -> {"t", "wall_s", "dies": {die: {ok, why, picks, skip}}, "todo": [...], "would": [...], "refused": {die/item: gate}, "violations": [...]}"""
@@ -877,9 +961,8 @@ def evaluate(dies, status_raw, rt_tools, sched_dir, ap_dir=None, coord=None, hub
     site_start, site_stop = refusal_site(K)
     K.launch_safe_cache_clear()
     cfg = K.load_config(K.read_config_text(AP))
-    if dies is not None:
-        keep = set(dies)
-        cfg["dies"] = {d: v for d, v in (cfg.get("dies") or {}).items() if d in keep}
+    # the plan runs over ALL dies with the full config (cross-die terms: phase split, cap rotation, fleet, pilot map); `dies` only selects
+    # whose rows get their launch gates evaluated
     if hasattr(K, "WJ"):                                # the hosts the wave stops / probes, from this config (as _step)
         try:
             K.WJ.set_fleet(K.WJ.fleet_from_cfg(cfg, hub))
@@ -907,59 +990,91 @@ def evaluate(dies, status_raw, rt_tools, sched_dir, ap_dir=None, coord=None, hub
         logs.append(f"source_follow.apply_ready skipped: {type(e).__name__}: {e}")
     K.prune_stale_retries(cfg, st)
     K.load_counter_signed(cfg)
+    if hasattr(K, "host_inputs"):                       # the tick's own per-host derivation (disk fall, gen floor, work_root/spill/src probes)
+        K.host_inputs(AP, cfg, st, status, AP.AP_DIR, sweep=False)
     cfg["_otrun_status"], cfg["_hub"] = {h: dict(v) for h, v in status.items()}, hub
-    out = {"t": t0, "dies": {}, "todo": [], "would": [], "refused": {}, "violations": violations, "infra": []}
-    # the tick's INFRA relaunch loop (RETRY-INFRA rows), same order and guards
-    for key, rec in K.rotate_dies(list(st["items"].items()), lambda kv: kv[1]["die"], st.get("pass_n")):
-        if dies is not None and rec.get("die") not in dies:
-            continue
-        try:
-            if not K.infra_relaunch_due(cfg, rec, st):
-                continue
-            if K.counted_now(cfg, st, rec["die"], rec["item"], rec.get("block_sha")) or K.stop_reason(cfg, rec["die"], AP.AP_DIR):
-                continue
-            if K.superseded_unstarted(cfg, st, rec) or K.load_hold(cfg, rec["die"], rec["item"], rec.get("parent_item"), K.core_module(rec["item"])):
-                continue
-            out["infra"].append({"die": rec["die"], "item": rec["item"], "kind": rec.get("kind", "type"), "replicas": rec.get("replicas"),
-                                 "parent_item": rec.get("parent_item"), "block_sha": rec.get("block_sha"), "arm": rec.get("arm"), "infra": True})
-        except Exception as e:                          # noqa: BLE001
-            logs.append(f"infra-scan {key}: {type(e).__name__}: {e}")
-    res, todo = K.plan_dies(AP, cfg, st, owners, status, hub, probe=probe, log=lambda m: logs.append(str(m)))
-    for die, ok, why, picks, skip in res:
-        if dies is not None and die not in dies:
-            continue
-        out["dies"][die] = {"ok": bool(ok), "why": str(why)[:300], "picks": [p.get("item") for p in picks],
-                            "skip": {w: list(its) for w, its in (skip or {}).items()}}
-    rows = out["infra"] + [dict(r, die=die) for die, r in todo]
-    out["todo"] = [{k: r.get(k) for k in ("die", "item", "kind", "replicas", "block_sha", "parent_item", "infra")} for r in rows]
+    out = {"t": t0, "dies": {}, "todo": [], "would": [], "refused": {}, "violations": violations, "infra": [], "tainted": {}}
+    keys = ("die", "item", "kind", "replicas", "block_sha", "parent_item", "infra")
 
-    def one_row(r, part):
+    def taint(v0):
+        """violations raised since v0 that are not known-benign: a refused write can flip a gate (the wave catches the PermissionError)"""
+        return [v for v in violations[v0:] if not BENIGN_VIOLATION.search(v)]
+
+    def attempt_key(die, r):
+        """the key and attempt number launch() would use for this row"""
+        ev = cfg["dies"][die]["event"]
+        key = (r.get("arm") or {}).get("key") or K.item_key(die, ev, r["item"], r.get("block_sha"))
+        prev = st["items"].get(key) or {}
+        att = max([int(prev.get("attempt", 0))] + [int(v.get("attempt", 0)) for v in st["items"].values()
+                                                   if v.get("die") == die and v.get("event") == ev and v.get("item") == r["item"]]) + 1
+        return key, att, prev, ev
+
+    def synth(die, r, line):
+        """a dry launch leaves no row: put the row the real launch would have put in st, so later rows of this pass see it (one live
+        attempt per item, retry-probe cohort, live-elsewhere, capacity), as they do in the tick"""
+        try:
+            key, att, prev, ev = attempt_key(die, r)
+            m = re.search(r" gen (\S+?):", line)
+            st["items"][key] = {"die": die, "item": r["item"], "parent_item": r.get("parent_item") or prev.get("parent_item"),
+                                "kind": r.get("kind") or "type", "event": ev, "attempt": att, "block_sha": r.get("block_sha"),
+                                "replicas": r.get("replicas"), "status": "LAUNCHING", "class": "", "unit": "shadow",
+                                "gen_host": m.group(1) if m else None, "started": time.time(), "updated": time.time(), "_shadow": True}
+        except Exception as e:                          # noqa: BLE001
+            logs.append(f"synthetic row {die}/{r.get('item')}: {type(e).__name__}: {e}")
+
+    def controller_keeps(die, r, unit):
+        """the tick probes for a live controller of an existing attempt dir before launching; DRY skips that probe, so do it here (read-only)"""
+        try:
+            key, att, _, _ = attempt_key(die, r)
+            jd = Path(AP.AP_DIR) / "kit_wave" / re.sub(r"[^A-Za-z0-9_.-]", "_", key) / f"a{att}"
+            if not jd.is_dir() or not hasattr(K, "active_spec_controller"):
+                return ""
+            return K.active_spec_controller(AP, re.sub(r"\d+$", "", unit), jd / "spec.json") or ""
+        except Exception:                               # noqa: BLE001
+            return ""
+
+    def one_row(r, part, gated=True):
         die = r["die"]
-        tkey = {k: r.get(k) for k in ("die", "item", "kind", "replicas", "block_sha", "parent_item", "infra")}
-        if not r.get("infra"):
+        rk = f"{die}/{r['item']}"
+        tkey = {k: r.get(k) for k in keys}
+        if any(f"{w['die']}/{w['item']}" == rk for w in part["would"]):
+            return                                       # a second pick of an item this pass already launches (the tick keeps the first)
+        if gated and not r.get("infra"):
             if K.load_hold(cfg, die, r["item"], r.get("parent_item"), K.core_module(r["item"])):
-                part["refused"][f"{die}/{r['item']}"] = "load_hold"
+                part["refused"][rk] = "load_hold"
                 return
             why = K.retry_probe_defer(cfg, st, die, r)
             if why:
-                part["refused"][f"{die}/{r['item']}"] = f"retry_probe_defer: {str(why)[:200]}"
+                part["refused"][rk] = f"retry_probe_defer: {str(why)[:200]}"
                 return
-        n0 = len(logs)
+        n0, v0 = len(logs), len(violations)
         site_start()
         try:
             K.launch_safe(AP, cfg, st, die, {k: v for k, v in r.items() if k not in ("die", "infra")}, hub)
         except ShadowViolation as e:
             site_stop()
-            part["refused"][f"{die}/{r['item']}"] = f"shadow-violation: {e}"
+            part["refused"][rk] = f"TAINTED shadow-violation: {e}"
+            part["tainted"][rk] = [str(e)]
             return
         except Exception as e:                          # noqa: BLE001
             site_stop()
-            part["refused"][f"{die}/{r['item']}"] = f"error: {type(e).__name__}: {e}"[:300]
+            part["refused"][rk] = f"error: {type(e).__name__}: {e}"[:300]
             return
         site = site_stop()
+        bad = taint(v0)
+        if bad:
+            part["refused"][rk] = f"TAINTED {bad[0][:200]}"
+            part["tainted"][rk] = bad[:5]
+            return
         new = logs[n0:]
-        would = [ln for ln in new if ln.startswith(f"KIT-WAVE would launch {die}/{r['item']} ")]
+        would = [ln for ln in new if ln.startswith(f"KIT-WAVE would launch {rk} ")]
         if would:
+            um = re.search(r" unit (\S+?):", would[0])
+            keep = controller_keeps(die, r, um.group(1)) if um else ""
+            if keep:
+                part["refused"][rk] = f"launch:LAUNCH-KEEP live controller {keep}"[:300]
+                return
+            synth(die, r, would[0])
             w_ = dict(tkey, line=would[0][:400])
             try:
                 w_["mem_gb"] = float(K.opt(cfg, die, "place_mem_gb"))
@@ -969,27 +1084,68 @@ def evaluate(dies, status_raw, rt_tools, sched_dir, ap_dir=None, coord=None, hub
             part["would"].append(w_)
         else:
             hint = next((ln for ln in new if r["item"] in ln), "")
-            part["refused"][f"{die}/{r['item']}"] = (site or "unknown-return") + (f" | {hint[:240]}" if hint else "")
+            part["refused"][rk] = (site or "unknown-return") + (f" | {hint[:240]}" if hint else "")
+
+    def new_part():
+        return {"would": [], "refused": {}, "tainted": {}}
+
+    def absorb(part):
+        out["would"] += part.get("would") or []
+        out["refused"].update(part.get("refused") or {})
+        out["tainted"].update(part.get("tainted") or {})
+
+    # 1. the tick's INFRA relaunch scan (shared generator), each row launched (dry) before the next is scanned and before plan_dies
+    held = {}
+    part = new_part()
+    it = (K.infra_relaunch_rows(AP, cfg, st, AP.AP_DIR, held) if hasattr(K, "infra_relaunch_rows")
+          else _infra_rows_compat(K, AP, cfg, st, held))
+    try:
+        for rec, row in it:
+            r = dict(row, die=rec["die"], infra=True)
+            out["infra"].append({k: r.get(k) for k in keys} | {"arm": r.get("arm")})
+            if dies is None or rec["die"] in dies:
+                one_row(r, part, gated=False)
+            else:                                       # not evaluated, but the tick would launch it: keep it in the state for plan_dies
+                synth(rec["die"], r, "")
+    except Exception as e:                              # noqa: BLE001
+        logs.append(f"infra-scan: {type(e).__name__}: {e}")
+    absorb(part)
+    # 2. the plan over all dies (cap, rotation, phase split, tiers are the wave's own)
+    v_plan = len(violations)
+    res, todo = K.plan_dies(AP, cfg, st, owners, status, hub, probe=probe, log=lambda m: logs.append(str(m)))
+    out["plan_tainted"] = taint(v_plan)[:10]
+    t_plan = time.time()
+    out["plan_s"] = round(t_plan - t0, 2)
+    for die, ok, why, picks, skip in res:
+        if dies is not None and die not in dies:
+            continue
+        out["dies"][die] = {"ok": bool(ok), "why": str(why)[:300], "picks": [p.get("item") for p in picks],
+                            "skip": {w: list(its) for w, its in (skip or {}).items()}}
+    rows = [dict(r, die=die) for die, r in todo if dies is None or die in dies]
+    out["todo"] = [{k: r.get(k) for k in keys} for r in out["infra"] if dies is None or r["die"] in dies] + [{k: r.get(k) for k in keys} for r in rows]
+    # 3. launch gates: rows of one die in the wave's order, sequentially in one worker (claims, charges and synthetic rows build up as in
+    # the tick); dies in parallel workers forked from this warm process.  Cross-die launch-time charges (host admit, alt-room) are not
+    # shared between workers: a known, logged approximation.
+    by_die = {}
+    for r in rows:
+        by_die.setdefault(r["die"], []).append(r)
+    done_t = {}
 
     def run_rows(rs):
-        part = {"would": [], "refused": {}}
+        p_ = new_part()
         for r in rs:
-            one_row(r, part)
-        return part
-    # the first row warms the per-process memos (tool digests, bind pins, plan views) in THIS process; the rest are independent read-only
-    # evaluations of the same in-memory state, so they fan out to forked row workers that inherit the warm memos and the sandbox
-    parts = [run_rows(rows[:1])]
-    rest = rows[1:]
-    nw = min(ROW_WORKERS, len(rest) // ROW_PER_WORKER_MIN) if len(rest) >= 2 * ROW_PER_WORKER_MIN else 0
-    if nw >= 2:
+            one_row(r, p_)
+        return p_
+    groups = sorted(by_die.items())
+    if len(groups) >= 2 and ROW_WORKERS > 1:
         kids = []
-        for w in range(nw):
+        for die, rs in groups:
             rr, ww = os.pipe()
             pid = os.fork()
             if pid == 0:
                 os.close(rr)
                 try:
-                    res_ = run_rows(rest[w::nw])
+                    res_ = run_rows(rs)
                     res_["violations"] = list(violations)
                 except BaseException as e:              # noqa: BLE001
                     res_ = {"error": f"{type(e).__name__}: {e}"}
@@ -998,20 +1154,23 @@ def evaluate(dies, status_raw, rt_tools, sched_dir, ap_dir=None, coord=None, hub
                 os._exit(0)
             os.close(ww)
             kids.append((pid, rr))
-        for w, got in enumerate(_collect(kids, EVAL_TIMEOUT_S)):
+            CHILDREN.add(pid)
+        for (die, rs), got in zip(groups, _collect(kids, EVAL_TIMEOUT_S)):
             if got.get("error"):
-                for r in rest[w::nw]:
-                    got.setdefault("refused", {})[f"{r['die']}/{r['item']}"] = f"error: row worker: {got['error']}"[:300]
+                for r in rs:
+                    got.setdefault("refused", {})[f"{die}/{r['item']}"] = f"error: row worker: {got['error']}"[:300]
             for v in got.pop("violations", None) or []:
                 if v not in violations:
                     violations.append(v)
-            parts.append(got)
-        out["row_workers"] = nw
+            done_t[die] = got.get("done_t")
+            absorb(got)
+        out["row_workers"] = len(groups)
     else:
-        parts.append(run_rows(rest))
-    for part in parts:
-        out["would"] += part.get("would") or []
-        out["refused"].update(part.get("refused") or {})
+        for die, rs in groups:
+            absorb(run_rows(rs))
+            done_t[die] = time.time()
+    for die in out["dies"]:                             # a die without rows to gate is decided when the plan is
+        out.setdefault("die_done_t", {})[die] = done_t.get(die) or (t_plan if die not in by_die else time.time())
     order = {(t["die"], t["item"]): i for i, t in enumerate(out["todo"])}
     out["would"].sort(key=lambda w: order.get((w["die"], w["item"]), 1 << 30))     # the wave's priority order, whatever worker decided it
     for die, v in out["dies"].items():                  # does a host freeing up change this die's decision?  (host events re-evaluate only these)
@@ -1077,6 +1236,7 @@ def kill_children():
 def _collect(children, timeout):
     """read every (pid, fd) child to EOF within timeout -> [result dict] in the same order; a child past the deadline is killed (exact pid)"""
     bufs = {fd: b"" for _, fd in children}
+    done_t = {}
     open_fds = set(bufs)
     deadline = time.time() + timeout
     while open_fds:
@@ -1090,6 +1250,7 @@ def _collect(children, timeout):
                 bufs[fd] += chunk
             else:
                 open_fds.discard(fd)                     # EOF: the child wrote its result and is exiting
+                done_t[fd] = time.time()
     out = []
     for pid, fd in children:
         if fd in open_fds:
@@ -1109,7 +1270,10 @@ def _collect(children, timeout):
             out.append({"error": "evaluation child ended without a result (killed)"})
             continue
         try:
-            out.append(json.loads(bufs[fd].decode()))
+            got = json.loads(bufs[fd].decode())
+            if isinstance(got, dict):
+                got["done_t"] = done_t.get(fd)
+            out.append(got)
         except ValueError:
             out.append({"error": "evaluation returned no JSON"})
     return out
@@ -1135,6 +1299,8 @@ def merge_results(parts, dies):
         out["dies"].update(r.get("dies") or {})
         out["refused"].update(r.get("refused") or {})
         out["wall_s"] = max(out["wall_s"], float(r.get("wall_s") or 0))
+        out.setdefault("die_wall", {})[die] = r.get("wall_s")
+        out.setdefault("die_done_t", {})[die] = r.get("done_t")
         c = r.get("caps") or {}
         if c.get("max_inflight") is not None:
             cap = int(c["max_inflight"]) - int(c.get("inflight") or 0)
@@ -1153,6 +1319,18 @@ def merge_results(parts, dies):
     return out
 
 
+def evaluate_one(dies, status_raw, rt_tools, sched_dir, timeout=EVAL_TIMEOUT_S, **kw):
+    """the daemon's evaluator: one planner child over all dies (the wave's own cross-die plan), whose die workers evaluate the launch gates
+    of the selected dies' rows in parallel.  An error is reported for every selected die (their rows keep their last decision)."""
+    r = evaluate_forked(dies, status_raw, rt_tools, sched_dir, timeout=timeout, **kw)
+    if r.get("error"):
+        r["errors"] = {d: r["error"] for d in (dies or [])}
+        r.pop("error", None) if dies else None
+    if r.get("dies") is not None:
+        r["die_wall"] = {d: round(float(t) - float(r.get("t") or t), 2) for d, t in (r.get("die_done_t") or {}).items() if t}
+    return r
+
+
 def evaluate_parallel(dies, status_raw, rt_tools, sched_dir, timeout=EVAL_TIMEOUT_S, **kw):
     """one forked child per die, all at once (a die's evaluation reads no other die), merged by merge_results"""
     dies = sorted(dies)
@@ -1168,29 +1346,34 @@ class RowBook:
     def __init__(self, data=None):
         self.rows = dict((data or {}).get("rows") or {})
 
-    def update(self, die_set, result, trigger, now):
-        """apply one evaluation of die_set -> decision records (transitions only)"""
+    def update(self, die_set, result, trigger, now, die_t=None):
+        """apply one evaluation of die_set -> decision records (transitions only).  die_t: {die: decision time} when the dies finished at
+        different times (a fast die's decision is not stamped with the slowest die's end)"""
         recs = []
+        die_t = die_t or {}
+
+        def t_of(key):
+            return die_t.get(key.split("/", 1)[0], now)
         would = {f"{w['die']}/{w['item']}": w for w in result.get("would") or []}
         refused = result.get("refused") or {}
         for key, w in would.items():
             cur = self.rows.get(key)
             if not cur or cur.get("state") != "WOULD-LAUNCH":
-                self.rows[key] = {"state": "WOULD-LAUNCH", "since": now, "trigger": trigger, "infra": bool(w.get("infra"))}
-                recs.append({"t": now, "decision": "WOULD-LAUNCH", "row": key, "trigger": trigger, "infra": bool(w.get("infra")),
+                self.rows[key] = {"state": "WOULD-LAUNCH", "since": t_of(key), "trigger": trigger, "infra": bool(w.get("infra"))}
+                recs.append({"t": t_of(key), "decision": "WOULD-LAUNCH", "row": key, "trigger": trigger, "infra": bool(w.get("infra")),
                              "eval_s": result.get("wall_s"), "host": w.get("host"), "line": w.get("line", "")[:300]})
             else:
                 cur["last"] = now
         for key, why in refused.items():
             cur = self.rows.get(key)
             if not cur or cur.get("state") != "REFUSED" or cur.get("why") != why:
-                self.rows[key] = {"state": "REFUSED", "since": now, "why": why, "trigger": trigger}
-                recs.append({"t": now, "decision": "REFUSED", "row": key, "why": why, "trigger": trigger})
+                self.rows[key] = {"state": "REFUSED", "since": t_of(key), "why": why, "trigger": trigger}
+                recs.append({"t": t_of(key), "decision": "REFUSED", "row": key, "why": why, "trigger": trigger})
         for key, cur in list(self.rows.items()):
             die = key.split("/", 1)[0]
             if (die_set is None or die in die_set) and key not in would and key not in refused:
                 if cur.get("state") in ("WOULD-LAUNCH", "REFUSED"):
-                    recs.append({"t": now, "decision": "DROPPED", "row": key, "was": cur.get("state"), "trigger": trigger})
+                    recs.append({"t": t_of(key), "decision": "DROPPED", "row": key, "was": cur.get("state"), "trigger": trigger})
                 self.rows.pop(key, None)
         return recs
 
@@ -1204,7 +1387,7 @@ class Daemon:
         self.ap_dir, self.coord = Path(ap_dir or AP_DIR), Path(coord or COORD)
         self.rt = Path(rt or RT_CURRENT)
         self.only = set(dies) if dies else None
-        self.evaluator = evaluator or evaluate_parallel
+        self.evaluator = evaluator or evaluate_one
         self.hosts = hosts if hosts is not None else Hosts()
         self.log = log
         self.dir.mkdir(parents=True, exist_ok=True)
@@ -1255,7 +1438,9 @@ class Daemon:
                 StateSource(self.ap_dir),
                 FileSource("bind", [self.ap_dir / "bind_probe"]),
                 FileSource("rows", [self.ap_dir / "OWNERS.tsv"]),
-                FileSource("park", [self.ap_dir / "kit_wave.stop"])]
+                FileSource("park", [self.ap_dir / "kit_wave.stop", self.ap_dir / "phase1_done_pct.txt"]),
+                GlobSource("park", self.ap_dir, "kit_wave.*.stop", r"^kit_wave\.(.+)\.stop$"),
+                FileSource("receipt", [COUNTER_CACHE])]
 
     def _watch_dirs(self):
         g = self.coord / ".git"
@@ -1342,7 +1527,8 @@ class Daemon:
         errs = res.get("errors") or {}
         if errs:
             self.log(f"OT-SCHED eval error in {sorted(errs)}: {'; '.join(str(v)[:200] for v in errs.values())}")
-        recs = self.book.update(set(die_set) - set(errs), res, trigger, t1)
+        die_t = {d: now + (float(t) - t0) for d, t in (res.get("die_done_t") or {}).items() if t}
+        recs = self.book.update(set(die_set) - set(errs), res, trigger, t1, die_t=die_t)
         rb = set(self.resource_bound or ()) - set(die_set) if self.resource_bound is not None else set()
         known = {d for d, v in (res.get("dies") or {}).items() if v.get("resource_bound")}
         if self.resource_bound is None and set(die_set) >= set(self.config_dies() or die_set):
@@ -1358,7 +1544,9 @@ class Daemon:
         summary = {"t": t1, "dies": sorted(die_set) if die_set else "all", "reconcile": reconcile, "wall_s": round(t1 - t0, 2),
                    "child_s": res.get("wall_s"), "trigger": trigger, "would": len(res.get("would") or []),
                    "refused": len(res.get("refused") or {}), "todo": len(res.get("todo") or []), "violations": res.get("violations") or [],
-                   "errors": errs,
+                   "errors": errs, "die_wall": res.get("die_wall") or {}, "plan_tainted": res.get("plan_tainted") or [],
+                   "tainted": len(res.get("tainted") or {}), "row_workers": res.get("row_workers"), "plan_s": res.get("plan_s"),
+                   "die_lat": {d: round(t - float(trigger.get("first_t") or now), 1) for d, t in die_t.items()} if trigger.get("n") and not reconcile else {},
                    "decisions": len(recs), "fit": sum(1 for _, h in placed if h), "dies_state": {d: (v.get("ok"), len(v.get("picks") or []))
                                                                                              for d, v in (res.get("dies") or {}).items()}}
         append_jsonl(self.dir / "evals.jsonl", summary)
@@ -1400,6 +1588,12 @@ class Daemon:
             self.add_event({"kind": "reconcile", "die": "*", "src": "timer"}, now)
             self.run_eval(now, reconcile=True)
             return True
+        if not self.dirty and now - getattr(self, "last_timer", 0.0) >= TIMER_S:
+            self.last_timer = now
+            tdies = sorted({k.split("/", 1)[0] for k, v in self.book.rows.items()
+                            if v.get("state") == "REFUSED" and TIME_REFUSAL.search(str(v.get("why") or ""))})
+            for d in tdies:
+                self.add_event({"kind": "timer", "die": d, "src": "timer", "detail": {"why": "time-based refusal"}}, now)
         if self.due(now):
             self.run_eval(now)
             return True
@@ -1425,6 +1619,7 @@ class Daemon:
                     os.execv(sys.executable, [sys.executable, "-I", me] + sys.argv[1:])
                 self.log(f"OT-SCHED rt moved {self.rt_target} -> {tgt}: evaluations use the new wave code")
                 self.rt_target = tgt
+                self.add_event({"kind": "config", "die": "*", "src": "rt", "detail": {"rt": tgt}})
             try:
                 self.step()
             except Exception as e:                       # noqa: BLE001  one bad turn never ends the daemon
@@ -1471,37 +1666,56 @@ def tick_launches(log_path, since, tail_bytes=80 << 20):
     return out, ticks
 
 
-def compare(decisions, launches, since, until, grace_s=1800):
-    """join shadow decisions with tick launches.
-       agree       tick launched a row the shadow had as WOULD-LAUNCH first: delay = tick launch - shadow eligible-since (what event dispatch saves)
-       tick-only   tick launched, shadow never had it eligible in the window: a shadow miss (input, event or timing), to explain
-       shadow-only shadow had it eligible for more than grace_s and the tick never launched it: tick wrong, or a shadow gate gap, to explain
-    -> dict with the rows and the delay distribution"""
-    first = {}
-    open_rows = {}
+def compare(decisions, launches, since, until, grace_s=1800, slack_s=60):
+    """join shadow decisions with tick launches, by eligibility INTERVALS (a row is WOULD-LAUNCH from its WOULD record to the next
+    REFUSED / DROPPED record of the row).
+       agree       the tick launched the row while the shadow had it eligible (interval covers the launch, +-slack_s):
+                   delay = launch - interval start (what event dispatch saves)
+       tick-only   the tick launched, the shadow had it refused / unknown then: a shadow miss (input, event or timing), to explain;
+                   rows the shadow had TAINTED (a refused sandbox write in the gate) are listed apart, not as misses
+       shadow-only an eligibility interval longer than grace_s (open or closed) in which the tick never launched the row: tick wrong, or a
+                   shadow gate gap (the permissive direction), to explain
+    agree_frac = agree / (agree + tick_only + shadow_only)
+    -> dict with the rows, the delay distribution and the flap count (rows that went WOULD -> not -> WOULD in the window)"""
+    iv, last_ref = {}, {}
     for d in sorted(decisions, key=lambda r: r.get("t") or 0):
         row, t = d.get("row"), float(d.get("t") or 0)
+        ivs = iv.setdefault(row, [])
         if d.get("decision") == "WOULD-LAUNCH":
-            first.setdefault(row, []).append(t)
-            open_rows[row] = t
+            if not ivs or ivs[-1][1] is not None:
+                ivs.append([t, None])
         elif d.get("decision") in ("DROPPED", "REFUSED"):
-            open_rows.pop(row, None)
-    agree, tick_only, used = [], [], set()
+            if ivs and ivs[-1][1] is None:
+                ivs[-1][1] = t
+            if d.get("decision") == "REFUSED":
+                last_ref.setdefault(row, []).append((t, str(d.get("why") or "")))
+    agree, tick_only, tainted, used = [], [], [], {}
     for t, row in launches:
-        cands = [x for x in first.get(row, []) if x <= t + 60]
-        if cands:
-            e = max(x for x in cands)
-            agree.append({"row": row, "tick_t": t, "shadow_t": e, "delay_s": round(t - e, 1)})
-            used.add(row)
+        hit = None
+        for a, b in iv.get(row, []):
+            if a <= t + slack_s and (b is None or b >= t - slack_s):
+                hit = (a, b)
+        if hit:
+            agree.append({"row": row, "tick_t": t, "shadow_t": hit[0], "delay_s": round(t - hit[0], 1)})
+            used.setdefault(row, []).append(t)
         else:
-            tick_only.append({"row": row, "tick_t": t})
-    shadow_only = [{"row": r, "eligible_since": t, "waiting_s": round(until - t, 1)} for r, t in sorted(open_rows.items())
-                   if r not in used and until - t > grace_s and t >= since]
+            why = next((w for x, w in reversed(last_ref.get(row, [])) if x <= t + slack_s), "")
+            (tainted if why.startswith("TAINTED") else tick_only).append({"row": row, "tick_t": t, "shadow_why": why[:200]})
+    shadow_only = []
+    for row, ivs in sorted(iv.items()):
+        for a, b in ivs:
+            end = until if b is None else b
+            if a < since or end - a <= grace_s:
+                continue
+            if any(a - slack_s <= t <= end + slack_s for t in used.get(row, [])):
+                continue
+            shadow_only.append({"row": row, "eligible_since": a, "until": b, "waiting_s": round(end - a, 1), "open": b is None})
+    flaps = sorted(r for r, ivs in iv.items() if sum(1 for a, _ in ivs if a >= since) > 1)
     delays = sorted(a["delay_s"] for a in agree)
     med = delays[len(delays) // 2] if delays else None
-    n = len(agree) + len(tick_only)
-    return {"since": since, "until": until, "agree": agree, "tick_only": tick_only, "shadow_only": shadow_only,
-            "n_tick_launches": len(launches), "agree_frac": round(len(agree) / n, 4) if n else None,
+    n = len(agree) + len(tick_only) + len(shadow_only)
+    return {"since": since, "until": until, "agree": agree, "tick_only": tick_only, "shadow_only": shadow_only, "tainted": tainted,
+            "flaps": flaps, "n_tick_launches": len(launches), "agree_frac": round(len(agree) / n, 4) if n else None,
             "tick_delay_median_s": med, "tick_delay_p90_s": delays[int(len(delays) * 0.9)] if delays else None}
 
 
@@ -1513,24 +1727,31 @@ def cmd_compare(a):
     launches, ticks = tick_launches(AP_DIR / "log.txt", since)
     res = compare(dec, launches, since, now)
     evals = read_jsonl(SCHED_DIR / "evals.jsonl", since=since)
-    lat = sorted(round(float(e["t"]) - float((e.get("trigger") or {}).get("first_t") or e["t"]), 1) for e in evals
-                 if not e.get("error") and not e.get("reconcile") and (e.get("trigger") or {}).get("n"))
+    lat = sorted(v for e in evals if not e.get("error") for v in (e.get("die_lat") or {}).values())     # per dirty die: first event -> its decision
+    wl = sorted(round(float(d["t"]) - float(d["trigger"]["first_t"]), 1) for d in dec
+                if d.get("decision") == "WOULD-LAUNCH" and float(d.get("t") or 0) >= since and (d.get("trigger") or {}).get("first_t")
+                and not (d.get("trigger") or {}).get("reconcile"))
+    res["would_launch_event_to_decision_median_s"] = wl[len(wl) // 2] if wl else None
+    res["would_launch_n"] = len(wl)
     res["event_to_decision_median_s"] = lat[len(lat) // 2] if lat else None
     res["event_to_decision_p90_s"] = lat[int(len(lat) * 0.9)] if lat else None
     res["evals"] = len(evals)
     res["eval_errors"] = sum(1 for e in evals if e.get("error"))
     res["violations"] = sorted({v for e in evals for v in (e.get("violations") or [])})[:20]
+    res["plan_tainted"] = sorted({v for e in evals for v in (e.get("plan_tainted") or [])})[:20]
     res["missed_event"] = sum(1 for d in dec if d.get("missed_event") and float(d.get("t") or 0) >= since)
     res["ticks"] = {"n": len(ticks), "median_s": sorted(x for _, x in ticks)[len(ticks) // 2] if ticks else None}
     if a.json:
         print(json.dumps(res, indent=1, default=str))
         return 0
     print(f"# ot-sched compare {now_s(since)} .. {now_s(now)}: tick launches {res['n_tick_launches']}, agree {len(res['agree'])} "
-          f"({res['agree_frac']}), tick-only {len(res['tick_only'])}, shadow-only {len(res['shadow_only'])}")
+          f"({res['agree_frac']}), tick-only {len(res['tick_only'])}, shadow-only {len(res['shadow_only'])}, tainted {len(res['tainted'])}, "
+          f"flapping rows {len(res['flaps'])}; plan-phase taints {res['plan_tainted'] or 'none'}")
     print(f"# tick: eligible->launch median {res['tick_delay_median_s']} s p90 {res['tick_delay_p90_s']} s; passes {res['ticks']}")
-    print(f"# shadow: event->decision median {res['event_to_decision_median_s']} s p90 {res['event_to_decision_p90_s']} s over {len(lat)} event evals; "
+    print(f"# shadow: event->decision median {res['event_to_decision_median_s']} s p90 {res['event_to_decision_p90_s']} s over {len(lat)} die evaluations; "
+          f"WOULD-LAUNCH rows {res['would_launch_n']} with event->decision median {res['would_launch_event_to_decision_median_s']} s; "
           f"eval errors {res['eval_errors']}; missed-event rows {res['missed_event']}; violations {res['violations'] or 'none'}")
-    for k in ("tick_only", "shadow_only"):
+    for k in ("tick_only", "shadow_only", "tainted"):
         for r in res[k][:40]:
             print(f"{k}\t{r}")
     return 0

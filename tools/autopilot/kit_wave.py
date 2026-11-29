@@ -22981,6 +22981,112 @@ def pass_inputs(AP, cfg, st, ap_dir):
         AP.log(f"KIT-WAVE hub disk check skipped: {type(e).__name__}: {e}")
 
 
+def host_inputs(AP, cfg, st, status, ap_dir, sweep=True):
+    """TOOL-SCHED (G2): the per-host launch inputs the tick derives from `ot-run --status` and host probes (disk fall, gen disk floor,
+    work_root / spill / source-completeness probes) - one function for the tick and the ot_sched evaluator.  sweep=False skips the
+    steps that change hosts or files (reclaim sweep, kit peak refresh, input syncs); the decisions read the same inputs."""
+    cfg["_otrun_status"], cfg["_hub"], cfg["_ap_dir"] = {h: dict(v) for h, v in status.items()}, AP.HUB_NAME, ap_dir
+    try:
+        cfg["_disk_fall"] = host_disk_fall(AP, cfg, st)
+    except Exception as _e:                              # the fall rate never stops the tick
+        cfg["_disk_fall"] = {}
+        AP.log(f"KIT-WAVE DISK-FALL unreadable: {type(_e).__name__}: {_e}")
+    if sweep:
+        try:
+            reclaim_terminal_sweep(AP, cfg, st)
+        except Exception as _e:
+            AP.log(f"KIT-WAVE RECLAIM-SWEEP skipped: {type(_e).__name__}: {_e}")
+    global GEN_DISK_MIN_GB
+    try:      # FABLE-FLOW-0300 11-17: the floor follows the MEASURED kit disk (p90 of the newest finished kits), cfg gen_disk_min_gb is the fallback
+        import kit_peak_disk
+        if sweep:
+            kit_peak_disk.refresh(ap_dir, st, lambda h, ds: _du_dirs(h, ds, AP))
+        cfg["_gen_peak_gb"] = kit_peak_disk.load(ap_dir)
+    except Exception as e:
+        AP.log(f"KIT-WAVE GEN-PEAK skipped: {type(e).__name__}: {e}")
+    GEN_DISK_MIN_GB = gen_floor(cfg)
+    low = sorted(h for h, v in status.items() if gen_disk_low(v))
+    if low:
+        txt = " ".join("%s=%s" % (h, status[h]["scratch_gb"]) for h in low)
+        AP.log(f"KIT-WAVE GEN-DISK-LOW {txt} GB < {GEN_DISK_MIN_GB}: new/restaged attempts go to gen hosts with room "
+               "(KW-FIX-24)")
+    try:                                        # KW-FIX-30: the disk under each die's work_root
+        cfg["_workroot_low"] = workroot_low(AP, cfg)
+        for h, ds in sorted(cfg["_workroot_low"].items()):
+            # KW-FIX-44 11-10 (COORD): each die's own limit (a root-fs lane needs root_floor_gb + root_gen_room_gb,
+            # 150 + 40); the line used to print gen_disk_min_gb for all ('hbm=143 ... GB < 70')
+            lims = (cfg.get("_workroot_lim") or {}).get(h, {})
+            AP.log(f"KIT-WAVE GEN-DISK-LOW work_root {h}: " + " ".join(
+                       f"{d}={g}<{lims.get(d, GEN_DISK_MIN_GB)}" for d, g in sorted(ds.items()))
+                   + " GB free<needed (root-fs lane: root_floor_gb + root_gen_room_gb; scratch lane: gen_disk_min_gb;"
+                   " not a gen host for those dies while another has room; KW-FIX-30)")
+    except Exception as e:                      # a diagnostic probe never stops the tick
+        AP.log(f"KIT-WAVE work_root disk probe skipped: {e}")
+    if cfg.get("_workroot_alt"):
+        AP.log("KIT-WAVE WORKROOT-ALT root-fs lane full, scratch2 has room: " + "; ".join(
+            f"{h}: {' '.join(sorted(a))}" for h, a in sorted(cfg["_workroot_alt"].items()) if a))
+    try:
+        cfg["_spill_marked"] = spill_marked(AP, cfg)
+        for h, rs in cfg["_spill_marked"].items():
+            if rs:
+                AP.log(f"KIT-WAVE SPILL-MARKED {h}: {' '.join(sorted(rs))} (ot-run treats dirs there as stale copies; "
+                       "not a gen host for those dies)")
+    except Exception as e:                      # a diagnostic probe never stops the tick
+        AP.log(f"KIT-WAVE spill-mark probe skipped: {e}")
+    try:                                        # KW-FIX-24 stale-source class
+        cfg["_src_incomplete"] = src_incomplete(AP, cfg)
+        st["src_incomplete_last"] = {"t": time.time(), "dies": cfg["_src_incomplete"],
+                                     "items": cfg.get("_item_incomplete") or {}}       # KW-FIX-46: read by host_input_gap()
+        for h, ds in sorted(cfg["_src_incomplete"].items()):
+            for die, why in sorted(ds.items()):
+                AP.log(f"KIT-WAVE SRC-INCOMPLETE {h} {die}: {why} (not a gen host for the die until its copy is whole)")
+        try:                                    # SRC-HEAL-1116: copy missing die inputs (bind dir) from a host where the probe is whole, re-probe
+            if sweep and sync_die_inputs(AP, cfg):
+                st.pop("bind_preflight", None)  # a BIND-STALE verdict cached from the incomplete copy is void
+                cfg["_src_incomplete"] = src_incomplete(AP, cfg)
+                st["src_incomplete_last"] = {"t": time.time(), "dies": cfg["_src_incomplete"],
+                                             "items": cfg.get("_item_incomplete") or {}}
+        except Exception as e:
+            AP.log(f"KIT-WAVE src sync skipped: {type(e).__name__}: {e}")
+        try:                                    # FIX-SELFCONT: copy item inputs held by one gen host to the others
+            if sweep:
+                sync_item_inputs(AP, cfg)
+        except Exception as e:
+            AP.log(f"KIT-WAVE item sync skipped: {e}")
+    except Exception as e:                      # a diagnostic probe never stops the tick
+        AP.log(f"KIT-WAVE src probe skipped: {e}")
+
+
+def infra_relaunch_rows(AP, cfg, st, ap_dir, held):
+    """TOOL-SCHED (G2): the tick's INFRA relaunch scan (RETRY-INFRA rows due again), one generator for the tick and ot_sched.py.
+    Yields (rec, row) for each row to launch now, after marking rec FAIL and its avoid-host; the caller launches it before the next is
+    scanned (same interleaving as the inline loop)."""
+    for key, rec in rotate_dies(list(st["items"].items()), lambda kv: kv[1]["die"], st.get("pass_n")):  # INFRA relaunch (up to infra_attempts)
+        # Semantic adoption requires a fresh profile proof. Never launch an
+        # old pending retry before plan_dies has had a chance to hold it.
+        identity_mode = (cfg.get("dies", {}).get(rec["die"]) or {}).get("block_identity", "raw")
+        if infra_relaunch_due(cfg, rec, st) and counted_now(cfg, st, rec["die"], rec["item"], rec.get("block_sha")):
+            rec.update(status="CANCELLED", **{"class": "COUNTED"}, updated=time.time(),
+                       reason="counted by the sign-off counter, not relaunched (KW-FIX-27)")
+            AP.log(f"KIT-WAVE COUNTED {rec['die']}/{rec['item']}: not relaunched")
+            continue
+        if infra_relaunch_due(cfg, rec, st) and identity_mode == "raw" and not stop_reason(cfg, rec["die"], ap_dir):
+            _sup = superseded_unstarted(cfg, st, rec)
+            if _sup:
+                AP.log(f"KIT-WAVE LAUNCH-SKIP SUPERSEDED {rec['die']}/{rec['item']}@{rec.get('attempt')}: event {rec.get('event')} is not current and {_sup} (current event) is queued or running")
+                continue
+            if load_hold(cfg, rec["die"], rec["item"], rec.get("parent_item"), core_module(rec["item"])):
+                held[rec["die"]] = held.get(rec["die"], 0) + 1
+                continue                                 # stays RETRY-INFRA, next tick
+            if not ensure_plan_view(AP, st, cfg["dies"].get(rec["die"])):
+                continue                                 # plan unreadable: stays RETRY-INFRA, next tick
+            rec["status"] = "FAIL"
+            if rec.get("kill_host"):
+                cfg.setdefault("_avoid_host", {})[(rec["die"], rec["item"])] = rec["kill_host"]
+            yield rec, {"item": rec["item"], "kind": rec.get("kind", "type"), "parent_item": rec.get("parent_item"),
+                        "block_sha": rec.get("block_sha"), "replicas": rec.get("replicas"), "arm": rec.get("arm")}
+
+
 def _step(AP, ap_dir):
     if not scheduler_current(AP):
         return reload_step(AP, ap_dir)
@@ -23132,7 +23238,6 @@ def _step(AP, ap_dir):
         AP.log(f"KIT-WAVE SUBSTEP-1 skipped: {type(e).__name__}: {e}")
     rc, out, _ = AP.sh([OT_RUN, "--status"], timeout=120)
     status = parse_otrun_status(out if rc == 0 else "")
-    cfg["_otrun_status"], cfg["_hub"], cfg["_ap_dir"] = {h: dict(v) for h, v in status.items()}, AP.HUB_NAME, ap_dir
     try:                                                 # FABLE-FLOW-1000 (3): one per-host snapshot row per tick (ot-run admit / load / run / scratch / waiters), appended to autopilot/tick_hosts.tsv
         if not AP.DRY:
             with open(Path(ap_dir) / "tick_hosts.tsv", "a") as _f:
@@ -23145,72 +23250,7 @@ def _step(AP, ap_dir):
                 _p.write_text("\n".join(_ls) + "\n")
     except OSError:
         pass
-    try:
-        cfg["_disk_fall"] = host_disk_fall(AP, cfg, st)
-    except Exception as _e:                              # the fall rate never stops the tick
-        cfg["_disk_fall"] = {}
-        AP.log(f"KIT-WAVE DISK-FALL unreadable: {type(_e).__name__}: {_e}")
-    try:
-        reclaim_terminal_sweep(AP, cfg, st)
-    except Exception as _e:
-        AP.log(f"KIT-WAVE RECLAIM-SWEEP skipped: {type(_e).__name__}: {_e}")
-    global GEN_DISK_MIN_GB
-    try:      # FABLE-FLOW-0300 11-17: the floor follows the MEASURED kit disk (p90 of the newest finished kits), cfg gen_disk_min_gb is the fallback
-        import kit_peak_disk
-        kit_peak_disk.refresh(ap_dir, st, lambda h, ds: _du_dirs(h, ds, AP))
-        cfg["_gen_peak_gb"] = kit_peak_disk.load(ap_dir)
-    except Exception as e:
-        AP.log(f"KIT-WAVE GEN-PEAK skipped: {type(e).__name__}: {e}")
-    GEN_DISK_MIN_GB = gen_floor(cfg)
-    low = sorted(h for h, v in status.items() if gen_disk_low(v))
-    if low:
-        txt = " ".join("%s=%s" % (h, status[h]["scratch_gb"]) for h in low)
-        AP.log(f"KIT-WAVE GEN-DISK-LOW {txt} GB < {GEN_DISK_MIN_GB}: new/restaged attempts go to gen hosts with room "
-               "(KW-FIX-24)")
-    try:                                        # KW-FIX-30: the disk under each die's work_root
-        cfg["_workroot_low"] = workroot_low(AP, cfg)
-        for h, ds in sorted(cfg["_workroot_low"].items()):
-            # KW-FIX-44 11-10 (COORD): each die's own limit (a root-fs lane needs root_floor_gb + root_gen_room_gb,
-            # 150 + 40); the line used to print gen_disk_min_gb for all ('hbm=143 ... GB < 70')
-            lims = (cfg.get("_workroot_lim") or {}).get(h, {})
-            AP.log(f"KIT-WAVE GEN-DISK-LOW work_root {h}: " + " ".join(
-                       f"{d}={g}<{lims.get(d, GEN_DISK_MIN_GB)}" for d, g in sorted(ds.items()))
-                   + " GB free<needed (root-fs lane: root_floor_gb + root_gen_room_gb; scratch lane: gen_disk_min_gb;"
-                   " not a gen host for those dies while another has room; KW-FIX-30)")
-    except Exception as e:                      # a diagnostic probe never stops the tick
-        AP.log(f"KIT-WAVE work_root disk probe skipped: {e}")
-    if cfg.get("_workroot_alt"):
-        AP.log("KIT-WAVE WORKROOT-ALT root-fs lane full, scratch2 has room: " + "; ".join(
-            f"{h}: {' '.join(sorted(a))}" for h, a in sorted(cfg["_workroot_alt"].items()) if a))
-    try:
-        cfg["_spill_marked"] = spill_marked(AP, cfg)
-        for h, rs in cfg["_spill_marked"].items():
-            if rs:
-                AP.log(f"KIT-WAVE SPILL-MARKED {h}: {' '.join(sorted(rs))} (ot-run treats dirs there as stale copies; "
-                       "not a gen host for those dies)")
-    except Exception as e:                      # a diagnostic probe never stops the tick
-        AP.log(f"KIT-WAVE spill-mark probe skipped: {e}")
-    try:                                        # KW-FIX-24 stale-source class
-        cfg["_src_incomplete"] = src_incomplete(AP, cfg)
-        st["src_incomplete_last"] = {"t": time.time(), "dies": cfg["_src_incomplete"],
-                                     "items": cfg.get("_item_incomplete") or {}}       # KW-FIX-46: read by host_input_gap()
-        for h, ds in sorted(cfg["_src_incomplete"].items()):
-            for die, why in sorted(ds.items()):
-                AP.log(f"KIT-WAVE SRC-INCOMPLETE {h} {die}: {why} (not a gen host for the die until its copy is whole)")
-        try:                                    # SRC-HEAL-1116: copy missing die inputs (bind dir) from a host where the probe is whole, re-probe
-            if sync_die_inputs(AP, cfg):
-                st.pop("bind_preflight", None)  # a BIND-STALE verdict cached from the incomplete copy is void
-                cfg["_src_incomplete"] = src_incomplete(AP, cfg)
-                st["src_incomplete_last"] = {"t": time.time(), "dies": cfg["_src_incomplete"],
-                                             "items": cfg.get("_item_incomplete") or {}}
-        except Exception as e:
-            AP.log(f"KIT-WAVE src sync skipped: {type(e).__name__}: {e}")
-        try:                                    # FIX-SELFCONT: copy item inputs held by one gen host to the others
-            sync_item_inputs(AP, cfg)
-        except Exception as e:
-            AP.log(f"KIT-WAVE item sync skipped: {e}")
-    except Exception as e:                      # a diagnostic probe never stops the tick
-        AP.log(f"KIT-WAVE src probe skipped: {e}")
+    host_inputs(AP, cfg, st, status, ap_dir)          # TOOL-SCHED: one derivation for the tick and ot_sched.py
     load_counter_signed(cfg)
     restage_waiters(AP, cfg, st, notices)
     try:
@@ -23251,33 +23291,9 @@ def _step(AP, ap_dir):
             write_stages(st, ap_dir, cfg)
         return reload_step(AP, ap_dir)
     held = {}                                            # SCHED-1: rows left pending this tick, per die
-    for key, rec in rotate_dies(list(st["items"].items()), lambda kv: kv[1]["die"], st.get("pass_n")):  # INFRA relaunch (up to infra_attempts)
-        # Semantic adoption requires a fresh profile proof. Never launch an
-        # old pending retry before plan_dies has had a chance to hold it.
-        identity_mode = (cfg.get("dies", {}).get(rec["die"]) or {}).get("block_identity", "raw")
-        if infra_relaunch_due(cfg, rec, st) and counted_now(cfg, st, rec["die"], rec["item"], rec.get("block_sha")):
-            rec.update(status="CANCELLED", **{"class": "COUNTED"}, updated=time.time(),
-                       reason="counted by the sign-off counter, not relaunched (KW-FIX-27)")
-            AP.log(f"KIT-WAVE COUNTED {rec['die']}/{rec['item']}: not relaunched")
-            continue
-        if infra_relaunch_due(cfg, rec, st) and identity_mode == "raw" and not stop_reason(cfg, rec["die"], ap_dir):
-            _sup = superseded_unstarted(cfg, st, rec)
-            if _sup:
-                AP.log(f"KIT-WAVE LAUNCH-SKIP SUPERSEDED {rec['die']}/{rec['item']}@{rec.get('attempt')}: event {rec.get('event')} is not current and {_sup} (current event) is queued or running")
-                continue
-            if load_hold(cfg, rec["die"], rec["item"], rec.get("parent_item"), core_module(rec["item"])):
-                held[rec["die"]] = held.get(rec["die"], 0) + 1
-                continue                                 # stays RETRY-INFRA, next tick
-            if not ensure_plan_view(AP, st, cfg["dies"].get(rec["die"])):
-                continue                                 # plan unreadable: stays RETRY-INFRA, next tick
-            rec["status"] = "FAIL"
-            if rec.get("kill_host"):
-                cfg.setdefault("_avoid_host", {})[(rec["die"], rec["item"])] = rec["kill_host"]
-            launch_safe(AP, cfg, st, rec["die"], {"item": rec["item"], "kind": rec.get("kind", "type"),
-                                              "parent_item": rec.get("parent_item"), "block_sha": rec.get("block_sha"),
-                                              "replicas": rec.get("replicas"), "arm": rec.get("arm")},
-                        AP.HUB_NAME, delay_s=nl * stagger)
-            nl += 1
+    for rec, row in infra_relaunch_rows(AP, cfg, st, ap_dir, held):     # INFRA relaunch (up to infra_attempts); TOOL-SCHED shares the scan
+        launch_safe(AP, cfg, st, rec["die"], row, AP.HUB_NAME, delay_s=nl * stagger)
+        nl += 1
     if nl and not AP.DRY:                                # launched units are on record before anything else can raise
         save_state(st, ap_dir)
     owners = parse_owners((Path(ap_dir) / "OWNERS.tsv").read_text() if (Path(ap_dir) / "OWNERS.tsv").exists() else "")

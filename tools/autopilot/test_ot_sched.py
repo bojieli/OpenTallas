@@ -231,9 +231,16 @@ def plan_dies(AP, cfg, st, owners, status, hub, probe=True, log=print):
         res.append((die, True, "on", [{"item": i} for i in items], {"SKIP-X": ["skipped1"]}))
         todo += [(die, {"item": i, "kind": "type", "replicas": 1}) for i in items]
     return res, todo
+def item_key(die, ev, item, block=None): return f"{die}|{ev}|{item}"
 def launch_safe(AP, cfg, st, die, r, hub, delay_s=0.0):
     item = r["item"]
     if not scheduler_current(AP): return None
+    if any(v.get("item", "").split("_")[0] == item.split("_")[0] and v.get("status") == "LAUNCHING" for v in st["items"].values()): return None
+    if item == "swallows":
+        try:
+            (Path(AP.AP_DIR) / "gate_cache.json").write_text("{}")      # a gate whose own except turns the refused write into a verdict
+        except Exception:
+            pass
     if hold_gate(cfg, die, item): return None
     if lbl_launch_refused(AP, cfg, item): return None
     _launch_safe_save(AP, 0)
@@ -257,7 +264,7 @@ def fake_wave(tmp_path):
     (rt / "source_follow.py").write_text("def apply_ready(cfg, st):\n    cfg['_sf'] = 1\n")
     ap = tmp_path / "ap"
     ap.mkdir()
-    (ap / "cfg.json").write_text(json.dumps({"dies": {"s81": {}, "qwen_compute": {}}}))
+    (ap / "cfg.json").write_text(json.dumps({"dies": {"s81": {"event": "e1"}, "qwen_compute": {"event": "e2"}}}))
     st = {"items": {"k1": {"die": "s81", "item": "infra_row", "status": "RETRY-INFRA"}}}
     (ap / "kit_wave_state.json").write_text(json.dumps(st))
     (ap / "OWNERS.tsv").write_text("\n".join(f"{d}\t{i}" for d, i in (("s81", "good1"), ("s81", "held_x"), ("s81", "lbl_bad"), ("s81", "held_by_load"),
@@ -277,7 +284,8 @@ def test_evaluate_forked_uses_wave_functions_read_only(fake_wave):
     assert ref["s81/held_x"].startswith("launch_safe:") and "if hold_gate(cfg, die, item): return None" in ref["s81/held_x"]
     assert "if lbl_launch_refused(AP, cfg, item): return None" in ref["s81/lbl_bad"]
     assert ref["s81/held_by_load"] == "load_hold"
-    assert ref["qwen_compute/writes"].startswith("shadow-violation") and ref["qwen_compute/spawns"].startswith("shadow-violation")
+    assert ref["qwen_compute/writes"].startswith("TAINTED shadow-violation") and ref["qwen_compute/spawns"].startswith("TAINTED shadow-violation")
+    assert set(res["tainted"]) == {"qwen_compute/writes", "qwen_compute/spawns"}
     assert any("kit_wave_launch_safe_cache.json" in v for v in res["violations"]) is False   # the cache save is stubbed, never attempted
     assert any("kit_wave_state.json" in v for v in res["violations"]) and any("systemd-run" in v for v in res["violations"])
     assert {w["item"]: w.get("mem_gb") for w in res["would"]}["good1"] == 48
@@ -506,7 +514,7 @@ def test_compare_agree_tick_only_shadow_only():
     assert [(a["row"], a["delay_s"]) for a in r["agree"]] == [("s81/t1", 600.0), ("s81/t2", 600.0)]   # t2 counted from its LAST eligibility start
     assert [x["row"] for x in r["tick_only"]] == ["hbm/z"]
     assert [x["row"] for x in r["shadow_only"]] == ["qwen_compute/x"]
-    assert r["tick_delay_median_s"] == 600.0 and r["agree_frac"] == round(2 / 3, 4)
+    assert r["tick_delay_median_s"] == 600.0 and r["agree_frac"] == 0.5 and r["flaps"] == ["s81/t2"]     # shadow-only counts against agreement
 
 
 def test_tick_launches_parser(tmp_path):
@@ -616,13 +624,20 @@ def test_seed_caches_merge_digests_copy_health(tmp_path):
     assert json.loads((st / "kw-tools-digests.json").read_text()) == {"abc|stage|-": "d1", "tick|x|-": "d3"}   # the tick's file is never written
 
 
-def test_row_workers_fan_out_keep_priority_order(fake_wave):
-    many = [("s81", f"good{i:02d}") for i in range(14)] + [("s81", "held_y"), ("s81", "lbl_bad")]
+def test_die_workers_keep_wave_order_within_a_die(fake_wave):
+    many = [("s81", f"good{i:02d}") for i in range(6)] + [("s81", "held_y"), ("qwen_compute", "good2"), ("qwen_compute", "lbl_bad")]
     (fake_wave["ap"] / "OWNERS.tsv").write_text("\n".join(f"{d}\t{i}" for d, i in many))
-    res = S.evaluate_forked(["s81"], "status", str(fake_wave["rt"]), str(fake_wave["sched"]), ap_dir=str(fake_wave["ap"]))
-    assert res.get("row_workers", 0) >= 2
-    assert [w["item"] for w in res["would"]] == ["infra_row"] + [f"good{i:02d}" for i in range(14)]
-    assert set(res["refused"]) == {"s81/held_y", "s81/lbl_bad"}
+    res = S.evaluate_forked(["s81", "qwen_compute"], "status", str(fake_wave["rt"]), str(fake_wave["sched"]), ap_dir=str(fake_wave["ap"]))
+    assert res.get("row_workers") == 2
+    assert [w["item"] for w in res["would"]] == ["infra_row", "good2"] + [f"good{i:02d}" for i in range(6)]
+    assert set(res["refused"]) == {"s81/held_y", "qwen_compute/lbl_bad"} and set(res["die_done_t"]) == {"s81", "qwen_compute"}
+
+
+def test_plan_sees_all_dies_gates_only_selected(fake_wave):
+    res = S.evaluate_forked(["qwen_compute"], "s", str(fake_wave["rt"]), str(fake_wave["sched"]), ap_dir=str(fake_wave["ap"]))
+    assert sorted(res["dies"]) == ["qwen_compute"] and {t["die"] for t in res["todo"]} == {"qwen_compute"}
+    assert [i["item"] for i in res["infra"]] == ["infra_row"]          # the s81 INFRA row is scanned (it is in the plan's state) ...
+    assert "s81/infra_row" not in res["refused"] and all(w["die"] == "qwen_compute" for w in res["would"])   # ... but not gated
 
 
 def test_kill_children_on_term(fake_wave, tmp_path):
@@ -636,3 +651,93 @@ def test_kill_children_on_term(fake_wave, tmp_path):
     S.kill_children()
     got = S._collect([kid], 30)
     assert time.time() - t0 < 10 and got[0].get("error") and kid[0] not in S.CHILDREN
+
+
+def test_rowbook_stamps_each_die_with_its_own_completion():
+    b = S.RowBook()
+    res = {"would": [{"die": "qwen_compute", "item": "a"}, {"die": "s81", "item": "b"}], "refused": {}}
+    recs = b.update({"qwen_compute", "s81"}, res, {}, 100.0, die_t={"qwen_compute": 30.0})
+    assert {r["row"]: r["t"] for r in recs} == {"qwen_compute/a": 30.0, "s81/b": 100.0}
+
+
+def test_cmd_compare_runs_on_files(tmp_path, monkeypatch, capsys):
+    sd, ap = tmp_path / "sched", tmp_path / "ap"
+    sd.mkdir()
+    ap.mkdir()
+    now = time.time()
+    S.append_jsonl(sd / "decisions.jsonl", {"t": now - 600, "decision": "WOULD-LAUNCH", "row": "s81/t1", "trigger": {"first_t": now - 620, "n": 1}})
+    S.append_jsonl(sd / "evals.jsonl", {"t": now - 600, "die_lat": {"s81": 20.0, "qwen_compute": 8.0}, "trigger": {"n": 1}})
+    ts = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(now - 300))
+    (ap / "log.txt").write_text(f"{ts} PST AUTOPILOT: KIT-WAVE LAUNCH s81/t1 (type, 1 replicas) unit u\n")
+    monkeypatch.setattr(S, "SCHED_DIR", sd)
+    monkeypatch.setattr(S, "AP_DIR", ap)
+    assert S.main(["compare", "--hours", "1", "--json"]) == 0
+    r = json.loads(capsys.readouterr().out)
+    assert r["agree"][0]["row"] == "s81/t1" and 290 <= r["agree"][0]["delay_s"] <= 310
+    assert r["event_to_decision_median_s"] == 20.0 and r["would_launch_event_to_decision_median_s"] == 20.0
+
+
+def test_dry_launch_leaves_a_synthetic_row_later_rows_see(fake_wave):
+    (fake_wave["ap"] / "OWNERS.tsv").write_text("s81\tfam_a\ns81\tfam_b\ns81\tgood1\ns81\tswallows")
+    res = S.evaluate_forked(["s81"], "s", str(fake_wave["rt"]), str(fake_wave["sched"]), ap_dir=str(fake_wave["ap"]))
+    assert [w["item"] for w in res["would"]] == ["infra_row", "fam_a", "good1"]   # fam_b sees fam_a LAUNCHING (a synthetic row)
+    assert res["refused"]["s81/fam_b"].startswith("launch_safe:")
+    assert res["refused"]["s81/swallows"].startswith("TAINTED") and "s81/swallows" in res["tainted"]
+
+
+def test_compare_intervals_stale_and_permissive_divergence():
+    dec = [{"t": 100.0, "decision": "WOULD-LAUNCH", "row": "s81/a"}, {"t": 200.0, "decision": "REFUSED", "row": "s81/a", "why": "x"},
+           {"t": 100.0, "decision": "WOULD-LAUNCH", "row": "s81/b"}, {"t": 3000.0, "decision": "DROPPED", "row": "s81/b"},
+           {"t": 100.0, "decision": "WOULD-LAUNCH", "row": "s81/c"},
+           {"t": 50.0, "decision": "REFUSED", "row": "s81/d", "why": "TAINTED write /x"}]
+    r = S.compare(dec, [(5000.0, "s81/a"), (400.0, "s81/c"), (600.0, "s81/d")], 0.0, 6000.0, grace_s=1800)
+    assert [x["row"] for x in r["agree"]] == ["s81/c"] and r["agree"][0]["delay_s"] == 300.0
+    assert [x["row"] for x in r["tick_only"]] == ["s81/a"]                 # eligible long before, refused at launch time: no false agree
+    assert [x["row"] for x in r["shadow_only"]] == ["s81/b"]               # wanted 48 min, never launched, then dropped: still reported
+    assert [x["row"] for x in r["tainted"]] == ["s81/d"] and r["agree_frac"] == round(1 / 3, 4)
+
+
+def test_state_books_and_gate_fields_raise_events(tmp_path):
+    p = tmp_path / "kit_wave_state.json"
+    p.write_text(json.dumps({"items": {"k": {"die": "s81", "item": "t1", "status": "FAIL"}}, "struct_stops": {}}))
+    src = S.StateSource(tmp_path)
+    p.write_text(json.dumps({"items": {"k": {"die": "s81", "item": "t1", "status": "FAIL", "class": "INFRA"}}, "struct_stops": {}}))
+    os.utime(p, (time.time() + 5, time.time() + 5))
+    evs = src.poll()
+    assert [(e["die"], e["src"]) for e in evs] == [("s81", "state")]
+    p.write_text(json.dumps({"items": {"k": {"die": "s81", "item": "t1", "status": "FAIL", "class": "INFRA"}}, "struct_stops": {"s81|t1": {"force_once": 1}}}))
+    os.utime(p, (time.time() + 10, time.time() + 10))
+    assert [(e["die"], e["src"]) for e in src.poll()] == [("*", "state-books")]
+
+
+def test_glob_source_die_from_stop_file(tmp_path):
+    g = S.GlobSource("park", tmp_path, "kit_wave.*.stop", r"^kit_wave\.(.+)\.stop$")
+    (tmp_path / "kit_wave.s81.stop").write_text("")
+    assert [(e["kind"], e["die"]) for e in g.poll()] == [("park", "s81")]
+    (tmp_path / "kit_wave.s81.stop").unlink()
+    assert [e["die"] for e in g.poll()] == ["s81"] and g.poll() == []
+
+
+def test_git_source_keeps_base_on_unreadable_diff(tmp_path, monkeypatch):
+    g = S.GitSource.__new__(S.GitSource)
+    g.ref, g.coord, g.paths_cfg, g.paths_receipt, g.last = "HEAD", tmp_path, True, True, "aaa"
+    monkeypatch.setattr(g, "head", lambda: "bbb")
+    monkeypatch.setattr(S, "git", lambda args, cwd, timeout=60: (128, ""))
+    assert [e["die"] for e in g.poll()] == ["*"] and g.last == "aaa"
+
+
+def test_host_back_and_load_drop_are_host_events():
+    old = {"epyc7": {"admit": 100, "run": 3, "load": 90.0}}
+    new = {"epyc7": {"admit": 100, "run": 3, "load": 40.0}, "epyc8": {"admit": 400, "run": 0, "load": 1.0}}
+    whys = {e["detail"]["host"]: e["detail"]["why"] for e in S.host_events(old, new)}
+    assert "load" in whys["epyc7"] and "back" in whys["epyc8"]
+
+
+def test_timer_rechecks_time_refused_dies(tmp_path, monkeypatch):
+    monkeypatch.setattr(S, "RECONCILE_S", 1e9)
+    d, src, calls = _daemon(tmp_path, {"would": [], "refused": {}})
+    d.last_reconcile = 1e12
+    d.book.rows = {"s81/t1": {"state": "REFUSED", "why": "retry_probe_defer: 3 probes in flight"}, "hbm/x": {"state": "REFUSED", "why": "HELD"}}
+    d.step(now=1000.0)
+    d.step(now=1000.0 + S.DEBOUNCE_S + 1)
+    assert calls == [["s81"]]
