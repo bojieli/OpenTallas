@@ -54040,6 +54040,92 @@
      "reason": "Review current exact placement before explicit route release",
      "cause": "The exact TT recurrence representative and Native59 paired functional/physical scope are still independent.",
      "release": []
+    },
+    {
+     "id": "rnq-77f2-cb-reach",
+     "plan_sha": "77f2cc98f6622fc1b719174e674ae63be97d8ca85f64cd643250527f3cb96f6c",
+     "route": true,
+     "cancel_running": false,
+     "reason": "REVIEW-NOW-QC 11-28 BAD on live 77f2 (Fable review of plan render + metrics): no place-and-route until the structural fix is in a bound plan",
+     "items": [
+      "cbf_q01",
+      "cbf_q11",
+      "cbf_q01_s2",
+      "cbf_q00_s2",
+      "cbf_q00__cl1b5a6458",
+      "cbf_q00__cl870de686",
+      "cbn_q00__cld7bf7197",
+      "cbn_q00__cl622f65d2",
+      "cbn_q00__cldbcda913",
+      "cbn_q01__cldd6ea846",
+      "cbn_q01__clab6e67f2",
+      "cbn_q01__cld9ff4c40",
+      "cbn_q11__cl5cc92dfe",
+      "cbn_q11__cl49ae4555",
+      "cbx_q10__cl89936551",
+      "cbx_q10__cl89936551_h",
+      "cbx_q10__cl94a12200_h"
+     ],
+     "owner": "QC-INT-R3",
+     "cause": "cb plan has legs over the 405 um budget: q00/cbx worst 678 um (2-4 legs), cbn q00 661 um, q01 462 um, q11 428-445 um; 4-5 long chains; GRT overflow channel pile of old runs not shown fixed (E strip about 86 um). STRUCTURAL FIX (per class, siblings together, in source): add relay taps on every red leg (S street corners x590/x1190 y100 for q00/cbx, W strip for cbn q00, E strip y1700 for q01, W strip for q11) in the cb plan row for all 17 types, then a place-only probe with GRT estimate",
+     "release": []
+    },
+    {
+     "id": "rnq-77f2-suc-hotspot",
+     "plan_sha": "77f2cc98f6622fc1b719174e674ae63be97d8ca85f64cd643250527f3cb96f6c",
+     "route": true,
+     "cancel_running": false,
+     "reason": "REVIEW-NOW-QC 11-28 BAD on live 77f2 (Fable review of plan render + metrics): no place-and-route until the structural fix is in a bound plan",
+     "items": [
+      "slw_su_c__cl92142dac",
+      "slw_su_c__cl19bb38ef",
+      "sle_su_c"
+     ],
+     "owner": "QC-INT-R3",
+     "cause": "placed 77f2 slw_su_c: channel_h 2.41/1.54, channel_v 1.65/1.44, col_v 1.63/1.41 (hard 1.0), r2r 1227/1188 um with 974/753 captures over 405, pin_unreg 189, clock_on_macro 8; sle_su_c plan same class (479 um, 98 added taps). STRUCTURAL FIX (per class, siblings together, in source): re-floor su_c W and E together: open bottom-row core slots into streets, register the 189 pins at the face, land relay stations on the 405-480 um chains",
+     "release": []
+    },
+    {
+     "id": "rnq-77f2-fw-collapse",
+     "plan_sha": "77f2cc98f6622fc1b719174e674ae63be97d8ca85f64cd643250527f3cb96f6c",
+     "route": true,
+     "cancel_running": false,
+     "reason": "REVIEW-NOW-QC 11-28 BAD on live 77f2 (Fable review of plan render + metrics): no place-and-route until the structural fix is in a bound plan",
+     "items": [
+      "slw_fw_v3",
+      "slw_fw_v1__clf51c11d8__cl592e3d37"
+     ],
+     "owner": "QC-INT-R3",
+     "cause": "sibling placements on 77f2 (slw_fw_v2 cl8537f156/cl8f84514c) show r2r 581/1246 um on 1741/1321 captures, relay_collapse 594/489, col_v 2.1-2.2: relay stages collapse into the x300 centre column so the plan reach does not hold. STRUCTURAL FIX (per class, siblings together, in source): bind fw relay/feedthrough registers to per-stage regions at pitch <= 405 um along y and split the x300 spine into 2-3 columns, slw_fw v1/v2/v3 together",
+     "release": []
+    },
+    {
+     "id": "rnq-77f2-single-bad",
+     "plan_sha": "77f2cc98f6622fc1b719174e674ae63be97d8ca85f64cd643250527f3cb96f6c",
+     "route": true,
+     "cancel_running": false,
+     "reason": "REVIEW-NOW-QC 11-28 BAD on live 77f2 (Fable review of plan render + metrics): no place-and-route until the structural fix is in a bound plan",
+     "items": [
+      "sle_ctl__cla4f6f12f",
+      "coll_core"
+     ],
+     "owner": "QC-INT-R3",
+     "cause": "sle_ctl plan: 3 legs over 405 um, worst 550 um; coll_core placed 77f2: channel_v 1.95, col_v 1.92 (hard 1.0), r2r 864 um on 341 captures, relay_collapse 80. STRUCTURAL FIX (per class, siblings together, in source): sle_ctl: relay taps on the three long legs and wider east-edge slots; coll_core: one continuous vertical street at least twice the present width between the macro stacks at x250-300 with relay ranks every <= 400 um",
+     "release": []
+    },
+    {
+     "id": "rnq-77f2-sta-v2-street",
+     "plan_sha": "77f2cc98f6622fc1b719174e674ae63be97d8ca85f64cd643250527f3cb96f6c",
+     "route": true,
+     "cancel_running": false,
+     "reason": "REVIEW-NOW-QC 11-28 BAD on live 77f2 (Fable review of plan render + metrics): no place-and-route until the structural fix is in a bound plan",
+     "items": [
+      "slw_st_a_v2__clf4365a62",
+      "slw_st_a_v2__cl9f076a5c"
+     ],
+     "owner": "QC-INT-R3",
+     "cause": "placed 77f2 slw_st_a_v2 clf4365a62: channel_v 2.78, col_v 2.33 (hard 1.0), clock_on_macro 4, clock_tap_empty 83, plan leg 429.8 um; cl9f076a5c same floorplan form. Families st_a is also changed by D r002, so re-check after it applies. STRUCTURAL FIX (per class, siblings together, in source): move or split the four big macros so the centre is one open std-cell field >= 250 um wide (st_a W and E together), re-seat the 430 um chain with one more tap",
+     "release": []
     }
    ],
    "planned_events": [
