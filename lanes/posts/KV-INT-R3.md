@@ -679,3 +679,9 @@
   - tree_check guard 4fcd9862c9c0 is ok, full_ok on epyc8/intel1/intel2.
   - Gate 20:40: if not green, roll to 11-29 09:00.
   - PEERLAT lane restarted for the 11-29 09:00 cut.
+- 2026-11-28 19:28 PST KV-INT-R3 DEFERRED, per COORD 19:40 (6472be99f2c3): the KV cut ROLLS to 11-29 09:00. Nothing applied; D 5bee stays live.
+  - Form: core8n (8 rows, no HUB). Tree kv_a5t9_g6v6r3_c2100f_core8n_1127, manifest 203891e46687, plan e87c759f3a23, rt dd297e.
+  - The epyc8 re-prove was stopped with ot-run --cancel during G0, before any bind copy. The re-gate now runs on intel1 against its replica of that tree: G0, strict bind + LATCHECK, peer_abi vs QC 77f2, PRE with uncapped GENDRY, scoped hub_C GENDRY. The replica has the same manifest, and the tree_check guard 4fcd9862c9c0 is full_ok on epyc8, intel1 and intel2.
+  - After it is green: seal and stage the bind to epyc8 and intel2, file the kv3_phy_v1 plan-visual receipt, run publish_gate --commit, then arm a guarded apply timer for 11-29 09:00 (cut2100f.py with all asserts, review_before_route all_items, holds kept plus SYSC-SEATKEY and HROOT-VISUAL).
+  - HUB r23f stays DEFERRED until peer_abi carries the lane-latency term. PEERLAT is running.
+  - TOKEN-R2: the 91 pcc_b1_commit pins are still pending at the KV plan regen. I will post when they land.
