@@ -85,7 +85,15 @@ module qfd_dv_s8_fdn_arf1 #(parameter integer USE_SEL_COPIES=0) (
       (* keep_hierarchy = "yes" *) qfd_s8k_arf_dec u_d(.c0(cmd_q[0]),.op(cmd_q[3:1]),.sub(cmd_q[5:4]),.dst(cmd_q[115:112]),.sid(arf_sid),.sid_ok(arf_sid_ok),.c_xcc(c_xcc_k[k]));
     end endgenerate
     wire c_xcc=c_xcc_k[0];
-    wire arf_fr=arf_arm && ch_raw[1094];wire arf_last=arf_cnt==arf_wm1;
+    wire arf_fr=arf_arm && ch_raw[1094];
+`ifdef OT_ARF_RDOWN
+    // QC-R3-FW 11-29 (class C-CORE-ARF-DEPTH, slw_fw_v3 TT -71): arf_last is a registered flag, not a 16-bit compare of
+    // arf_cnt/arf_wm1 feeding arf_arm, arf_bad->pc, arf_last_sel and ar_out.  Same beat count, same cycle behaviour.
+    reg [15:0] arf_rem;reg arf_last_q;
+    wire arf_last=arf_last_q;
+`else
+    wire arf_last=arf_cnt==arf_wm1;
+`endif
     wire [4:0] arf_fr_k;
     generate for(genvar k=0;k<5;k=k+1) begin:g_frk
       (* keep_hierarchy = "yes" *) qfd_s8k_and2 u_a(.a(arf_arm),.b(ch_raw[1094]),.y(arf_fr_k[k]));
@@ -99,12 +107,23 @@ module qfd_dv_s8_fdn_arf1 #(parameter integer USE_SEL_COPIES=0) (
       else if(arf_fr && arf_last)arf_arm<=0;
     wire [15:0] arf_wm1_d=cmd_q[22:7]-16'd1;
     wire [15:0] arf_cnt_inc=arf_cnt+16'd1;
+`ifdef OT_ARF_RDOWN
+    wire [15:0] arf_rem_dec=arf_rem-16'd1;
+`endif
     always @(posedge ck) begin
       for(integer j=0;j<4;j=j+1) if(c_xcc_k[1+j]) arf_tag[j*8+:8]<=cmd_q[23+j*8+:8];
       for(integer j=0;j<2;j=j+1) if(c_xcc_k[5+j]) arf_wm1[j*8+:8]<=arf_wm1_d[j*8+:8];
+`ifdef OT_ARF_RDOWN
+      for(integer j=0;j<2;j=j+1)
+        if(c_xcc_k[7+j]) arf_rem[j*8+:8]<=arf_wm1_d[j*8+:8];
+        else if(arf_fr_k[3+j]) arf_rem[j*8+:8]<=arf_rem_dec[j*8+:8];
+      if(c_xcc_k[7]) arf_last_q<=(arf_wm1_d==16'd0);
+      else if(arf_fr_k[3]) arf_last_q<=(arf_rem==16'd1);
+`else
       for(integer j=0;j<2;j=j+1)
         if(c_xcc_k[7+j]) arf_cnt[j*8+:8]<=8'd0;
         else if(arf_fr_k[3+j]) arf_cnt[j*8+:8]<=arf_cnt_inc[j*8+:8];
+`endif
     end
     wire [31:0] arf_tag_sel;
     generate for(genvar t=0;t<32;t=t+1) begin:g_tag_sel
