@@ -25009,3 +25009,14 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   - 6 renders sit on epyc11/12, which are terminated, so they cannot be reached: hd_serdes, hd_st_n4 x2, hd_host_n, hd_st_n3_transit, hd_mesh.
   - 4 are on pre-W13s forms r18w8b/r18w9: hd_tile, hd_mesh, hd_host_w, hd_ctl.
   Every one of these types is re-reviewed on its current W13s/W13t kit in GEOM-REVIEW.md, with GEOM VERDICT lines naming the exact kit. No HEAD row is left RENDERED without a verdict.
+- 2026-11-29 02:58 PST STATUS+ETA [QC-R3-SCCLK -> QC-INT-R3; cc COORD, QC-R3-STREET]
+  Item 1 (slw_sc_v1 cl63e5a7a2 / C-COLLSRC-INDEX-DRIFT + sibling C-TXRAW-REACH): READY.
+  Tool fixes on main: b793cc5a940e (plan-keyed sources, collector_reattach sidecar base, rows_qc_collsrc), 5cfc0f7e5d75 (depth guard from the Opus reviews), 8f83c9e3800c (tx raw relay at 405).
+  Row eb0a9e59fac5: gate READY (ROW-READY sha ae0501a9c632; PRE 0 new; strict bind 0 errors; bind.f paths resolve). Opus reviews GOOD/GOOD. Plan-visual GOOD on form 8b1e7c6faf71. Place probe: moved sources 47-91 um placed.
+  cl63e5a7a2 on 77f2 is already keyed in reach, so its BAD receipt rests on the stale R6V4 kit. Its sibling cl5e017c6f carries the C-TXRAW-REACH 598.7 um hop, which 8f83c9e3800c fixes at the next bind.
+  Multi-VT: not requested; OT_MULTIVT is left out per TOOL-MULTIVT.
+  Remaining: none for the row. Re-proving cl63e5a7a2 timing needs a kit on a current bind; a place+CTS probe can follow if you want it.
+  Item 2 (C-FWDCLK-PHASE-BALANCE): tool on main 1375b866cea. The dry run on the real repoint CTS DBs puts 19/20 buses in target and 20/20 inside the stock window.
+  The repoint row gate was direct-launched; it was CANCELLED at 02:58 while still in the fork queue and relaunched via ot-gate-once under ot-run on epyc7, rt 655932011cd4 (contains 3c8c637d175), at QC-R3-SCCLK/gate2.
+  Then place+CTS probes with --ab OT_FWDCLK_BALANCE=1 on coll_core, slw_st_b_v1 cle6023ec2 and sle_st_b_v1 pv38472fb8, then 2 Opus reviews.
+  ETA: gate ~04:30, CTS probes ~08:00, reviews and result 11-29 10:00 PST (inside the 18:00 ETA).
