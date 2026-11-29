@@ -16,7 +16,7 @@ def test_classes():
     assert cls(127, "bash: /x/regen2.sh: No such file or directory") == "SETUP"
     assert cls(10, "FAIL_PREFLOOR kit_preflight") == "SETUP"
     assert cls(14, "kit is not a kit-wave attempt (hand-built kit?)") == "SETUP"
-    assert cls(2, "FAILED t.py::test_x - AssertionError\nTESTS FAILED rc=2", "ot-push-main") == "TEST-FAIL"
+    assert cls(2, "FAILED t.py::test_x - AssertionError\nTESTS FAILED rc=2", "ot-push-main") in ("TEST-FAIL", "PUSH-GATE-TEST")
     assert cls(1, "Traceback (most recent call last):\n  File x\nValueError: boom") == "TOOL-TRACEBACK"
     assert cls(11, "G0 errors 35 inherited 30 new 5") == "DESIGN-FAIL"
     assert cls(1, "ot-run: DRAIN: epyc8 DRAINING (75 of 9999 GB scratch free)") == "RAIL-KILL"
@@ -64,8 +64,8 @@ def test_label_reads_log_and_survives_missing():
         assert dc.label(137, "", f.name).startswith(" | class=OOM cause=")
     finally:
         os.unlink(f.name)
-    assert dc.label(1, "", "/nonexistent/x.log", 300).startswith(" | class=NO-LOG-RC1")
-    assert dc.label(1, "", "none", 300).startswith(" | class=NO-LOG-RC1")
+    assert dc.label(1, "", "/nonexistent/x.log", 300).startswith(" | class=NO-LOG cause=rc 1")
+    assert dc.label(1, "", "none", 300).startswith(" | class=NO-LOG cause=rc 1")
 
 
 def test_post_text_died_has_class_done_does_not():

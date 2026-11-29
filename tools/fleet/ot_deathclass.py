@@ -20,7 +20,9 @@ classify(rc, cmd, log_tail, secs) -> (CLASS, cause).  Classes, first match wins:
   ROUTE-FAIL   the kit's own make flow stopped at a stage (FAIL_route / make: *** [...] Error N)
   VERDICT-FAIL a checker wrote "verdict": "FAIL" (json) and exited nonzero
   CRASH-SEGV   rc 139 (SIGSEGV);  TIMEOUT rc 124;  STATE-NOT-DEATH a gate state (ROW-GATE NOT-READY, WAIT-PLAN-VISUAL) posted as a death
-  NO-LOG-RC<n> rc 1 or 2 after more than 10 s with no log at all
+  NO-LOG-RC<n> rc 1 or 2 after more than 10 s with no log at all (classify); label() posts it as NO-LOG with the exact path searched
+  EXPECTED-FAIL an arm that is expected to fail (OT_EXPECT_FAIL / --expect-fail / negative|mutation control in the command, or an EXPECTED-FAIL log line) failed: posted as STATE, not DIED
+  PUSH-CONFLICT / PUSH-GATE-TEST / PUSH-REFUSED  every nonzero ot-push-main exit (its `ot-push-main: rc N: reason` line: 3 / 4 / else)
   NO-PATTERN   nothing matched; the cause is the last non-ot-run log line (was UNCLASSIFIED; every DIED post carries class=)
 stdlib only; pure function (tests need no host)."""
 import os
@@ -88,12 +90,37 @@ def _c(cls, cause):
     return cls, (cause or "no cause line").replace("\n", " ")[:120]
 
 
+EXPECT_CMD = re.compile(r"\bOT_EXPECT_FAIL=|--expect[-_]fail\b|\bEXPECT_FAIL\b|(?:negative|mutation)[-_ ]control|\b(?:neg|mut)_?ctl\b|expected[-_]fail", re.I)
+
+
+def _push_class(rc, t):
+    """ot-push-main ends every nonzero exit with `ot-push-main: rc N: reason`: 3 rebase conflict, 4 tests failed, 6 kit staging import, 2 usage /
+    dirty clone, 1 fetch / push refused or a crash.  -> (class, cause) or None for rc 0"""
+    if not rc:
+        return None
+    ms = re.findall(r"^ot-push-main: rc (\d+): ([^\n]*)", t, re.M)
+    n, why = (int(ms[-1][0]), ms[-1][1]) if ms else (rc, "")
+    last = _last_line(t, r"FAILED|conflict|refused|rejected|error|fatal|Error") or _last_line(t)
+    cause = (why + (" | " + last if last and last not in why else "")) or "ot-push-main rc %s, no log line" % rc
+    if n == 3 or re.search(r"merge conflict|CONFLICT", t):
+        return _c("PUSH-CONFLICT", cause)
+    if n == 4 or (not ms and re.search(r"TESTS FAILED|\bFAILED\b.*::|\d+ failed\b", t)):
+        return _c("PUSH-GATE-TEST", cause)
+    return _c("PUSH-REFUSED", cause)
+
+
 def classify(rc, cmd="", log_tail="", secs=0):
     t = _INFO_LINES.sub("", _DRAIN_ADVISORY.sub("", log_tail or ""))
     cmd = cmd or ""
     preflight = _last_line(t, r"^NOT-RUN PREFLIGHT\b")
     if rc and preflight:
         return _c("NOT-RUN", preflight)
+    if cmd.lstrip().startswith("ot-push-main") or re.search(r"^ot-push-main: rc \d+:", t, re.M):
+        r = _push_class(rc, t)
+        if r:
+            return r
+    if rc and rc not in (137, 139, 124, 143, 130, 129, 78, 255) and EXPECT_CMD.search(cmd) or (rc and re.search(r"^EXPECTED-FAIL\b|negative control[^\n]*(fail|not equivalent)[^\n]*as expected", t, re.M | re.I)):
+        return _c("EXPECTED-FAIL", _last_line(t, r"EXPECTED-FAIL|expected|control") or "expected-fail arm failed as designed (rc %s)" % rc)
     if re.search(r"ROW-GATE NOT-READY|WAIT-PLAN-VISUAL", t):
         return _c("STATE-NOT-DEATH", _last_line(t, r"ROW-GATE NOT-READY|WAIT-PLAN-VISUAL") or "gate state posted as a death")
     if rc != 0 and re.search(r"AUTO-GEOM FAIL\b", t):
@@ -163,11 +190,34 @@ def classify(rc, cmd="", log_tail="", secs=0):
     return _c("NO-PATTERN", _last_line(t) or ("rc %s after %s s, no log" % (rc, secs)))
 
 
+def _cmd_log(cmd):
+    """a log path the command itself names (--log X, --out X, > X, an absolute *.log / *.out / *.otrun token) that exists and is non-empty"""
+    toks = re.findall(r"(?:--(?:log|out|output)[ =]|>>?\s*|\s)(/[^\s;&|<>\"']+\.(?:log|out|otrun|txt))", " " + (cmd or ""))
+    for p in toks:
+        if read_tail(p, 200).strip():
+            return p
+    return ""
+
+
+def classify_log(rc, cmd="", log=None, secs=0, refusal=None):
+    """(class, cause) for a death; NO-LOG-RC1/2 becomes the job's own named log, else class NO-LOG with the exact path searched"""
+    tail = f"NOT-RUN {refusal}" if refusal else read_tails(log)
+    own = ""
+    if not refusal and not tail.strip():
+        own = _cmd_log(cmd)
+        if own:
+            tail = read_tails(own)
+    cls, cause = classify(rc, cmd, tail, secs)
+    if cls.startswith("NO-LOG-RC"):
+        searched = str(log) if log and log != "none" else "none (the job named no log; stdout/stderr were not files)"
+        return _c("NO-LOG", "rc %s after %s s: no log at %s%s" % (rc, secs, searched, "" if not own else "; also searched " + own))
+    return cls, cause
+
+
 def label(rc, cmd="", log=None, secs=0, refusal=None):
     """' | class=X cause=...' suffix for a DIED post; never raises"""
     try:
-        tail = f"NOT-RUN {refusal}" if refusal else read_tails(log)
-        cls, cause = classify(rc, cmd, tail, secs)
+        cls, cause = classify_log(rc, cmd, log, secs, refusal)
         return " | class=%s cause=%s" % (cls, cause)
     except Exception as e:      # a classifier bug must not lose the DIED post
         return " | class=NO-PATTERN cause=classifier error %s" % type(e).__name__
