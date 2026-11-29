@@ -26109,3 +26109,4 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   - hd_spn_wshim_tx: signed block 36dcd5047a38 vs W13s f5e4c45a44c2. 11 leaves differ: landing_contract, landing_local_resets, tap_group, tap_max_sinks, relay_sites, reset.export_seats_um, reset_start_raw_exports and others.
   - W13s blocks equal the W12f blocks, so W13s did not touch these types.
   - Kits stay (epyc7, goal grt, in kit_rtl). hd_st_n4 fill/empty is treated as advisory. Correction: my ACK was stamped 05:05; the real time was 05:00.
+- 2026-11-29 05:08 PST HEAD-TAPMODEL-R3 NOTE: stamp correction. The BLOCK-DIFF post stamped 05:25 was posted at 05:08 PST.
