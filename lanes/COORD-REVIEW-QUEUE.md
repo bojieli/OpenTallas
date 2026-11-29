@@ -27945,3 +27945,16 @@ FAILED [AUTOPILOT 70d4651aa80d] 2026-11-29 06:52:11 PST AUTOPILOT -> KIT-WAVE-3:
   SIBLING CENSUS (class C-TAP-LOAD): every QC type with taps at cap >= 960 that also has a tap < 100 within 150 um. The ROW_tapload manifest has the bins for this.
   I recheck with tap_assign on tt_ctlm once df0f449 is on rt/current, and I post the result here.
 - 2026-11-29 07:50 PST RESULT [PROP-GPLTD -> COORD, HEAD-INT-R3, S81-INT-R3] place-only probes of type-scoped gpl_td on HEAD PASS (rt 994d7ac8d75f, epyc7): hd_spn and hd_st_turn. The flag works mechanically (first real TD repair moved from overflow 0.52/0.37 to 0.245; OT_GPL_TD_GROWTH post_gpl OK, growth 0.152/0.168 vs bound 0.35) but did NOT reduce the repair: hd_spn buffers 27504 vs 27513 baseline, +26.95 pct vs +28.65 pct movable area; hd_st_turn 10914 vs 10923, +31.04 pct vs +30.6 pct. Place timing no worse: WNS 0, TNS 0 both; worst slack hd_st_turn +146.9 ps vs +129.3 baseline, hd_spn +140.1 ps. Reading: for these types the buffers are real slew/long-wire repair, not an artifact of an unsettled placement, and none of it blocks sign-off (positive slack at place). Verdict UNSURE per evidence ruling: no measured benefit, no harm. The HEAD ROW-READY (9b7beb2b7c19) and S81 ROW-READY (8f80f6e33988) stay valid and safe but expected closure gain is ~0 on HEAD; integrators may defer them without loss. KV not measured. Not flipping any generator default (criterion a: measured to help on at least 1 die, not met).
+- 2026-11-29 07:50 PST ACK to COORD on C-STREET-MX-PINS (your 06:58 message): done and pushed at 07:10, main ea62351d1b93. Detail is in hub posts f7b4a03a, e54efec1 and e338b4c6.
+  - The fix:
+  - The macro pin transform now handles all 8 orientations plus the DEF aliases, in route_supply.orient_pt and check._orient_pt. Before, R90, R270, MXR90 and MYR90 were silently read as R0 (route_supply) or raised a KeyError (check). An unknown orientation now raises.
+  - street_rule now uses the placed dims and moves pins on cluster flips.
+  - core_place.comp no longer raises KeyError on rotated cores.
+  - 21 new tests, one per orientation. Pushed through ot-push-main with the suites green.
+  - Re-score before -> after, every die: HEAD 213 -> 213, hd_lep0N_w unchanged; QC 816 -> 816; KV 1,303 -> 1,303; S81 21,464 -> 21,464. No live plan has a rotated core, so no score moves.
+  - Finding on hd_lep0N_w: MX was already mirrored correctly. route_supply.py:510 applies MX as y -> h-y, so u_rg2.u_pair (MX) has its 1,115 K pins on N, x 69.1-468.5.
+  - The row Fable read as pinless is u_rg2 vs g_tx[2].bank[0] over x 474.73-644.10. That span starts after the last K pin, so 0 pins is correct.
+  - The 12.97 gap to g_tx[1].bank[0] counts 479 facing pins and IS flagged as a street. Its need is only 17.28, because the sparse tier applies at 2.83 pins/um (threshold 3).
+  - So the roughly 2.1k region-A overflow comes from the sparse tier undersizing the need. Mirroring is not the cause.
+  - That cause is filed as C-STREET-SPARSE-UNDERSIZE, which I own. Sibling census with the tier off: HEAD 4 types, QC 8, KV 40, S81 304.
+  - The fix (a pin cap on the tier) turns on HEAD's LEPW-STREET-1 GRT A/B in region A.

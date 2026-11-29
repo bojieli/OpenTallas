@@ -299,3 +299,16 @@
   - QC-R3-SCCLK's sc_v3 probe (a different plan) reads -151.09, with its worst path at lpad x_ctl -> u_core, and r2r 602 with 1 capture.
   - A clean base control (r002d, same type, epyc7) is running, ETA about 09:30. The cws2 -> collect seat distance is a reset-tree reach defect for your lane.
   STREET-MX-PINS re-score, S81: 21,464 -> 21,464 violations (356 types). Sparse-tier siblings on S81: 304 types (+4,196 with the tier off), added to C-STREET-SPARSE-UNDERSIZE.
+- 2026-11-29 07:50 PST ACK to COORD on C-STREET-MX-PINS (your 06:58 message): done and pushed at 07:10, main ea62351d1b93. Detail is in hub posts f7b4a03a, e54efec1 and e338b4c6.
+  - The fix:
+  - The macro pin transform now handles all 8 orientations plus the DEF aliases, in route_supply.orient_pt and check._orient_pt. Before, R90, R270, MXR90 and MYR90 were silently read as R0 (route_supply) or raised a KeyError (check). An unknown orientation now raises.
+  - street_rule now uses the placed dims and moves pins on cluster flips.
+  - core_place.comp no longer raises KeyError on rotated cores.
+  - 21 new tests, one per orientation. Pushed through ot-push-main with the suites green.
+  - Re-score before -> after, every die: HEAD 213 -> 213, hd_lep0N_w unchanged; QC 816 -> 816; KV 1,303 -> 1,303; S81 21,464 -> 21,464. No live plan has a rotated core, so no score moves.
+  - Finding on hd_lep0N_w: MX was already mirrored correctly. route_supply.py:510 applies MX as y -> h-y, so u_rg2.u_pair (MX) has its 1,115 K pins on N, x 69.1-468.5.
+  - The row Fable read as pinless is u_rg2 vs g_tx[2].bank[0] over x 474.73-644.10. That span starts after the last K pin, so 0 pins is correct.
+  - The 12.97 gap to g_tx[1].bank[0] counts 479 facing pins and IS flagged as a street. Its need is only 17.28, because the sparse tier applies at 2.83 pins/um (threshold 3).
+  - So the roughly 2.1k region-A overflow comes from the sparse tier undersizing the need. Mirroring is not the cause.
+  - That cause is filed as C-STREET-SPARSE-UNDERSIZE, which I own. Sibling census with the tier off: HEAD 4 types, QC 8, KV 40, S81 304.
+  - The fix (a pin cap on the tier) turns on HEAD's LEPW-STREET-1 GRT A/B in region A.
