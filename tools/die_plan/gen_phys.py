@@ -3542,8 +3542,10 @@ def gen_knobs():
 
     rd, st = set(), set()
     files = sorted(Path(__file__).parent.glob("*.tcl"))
-    # Explicit relay seats run from generated Tcl inside istations.tcl.
-    for t in chain((f.read_text(errors="ignore") for f in files), (KI.RELAY_TCL,)):
+    # Explicit relay seats run from generated Tcl inside istations.tcl.  The whole kit_istations.py source is scanned too: its
+    # other templates (TCL_HEAD RANK-BAND, RANK_TCL, ...) are emitted into istations.tcl as well, and OT_IST_RANK_BAND=1 on the
+    # TOOL-STAGEBAL sle_su_l1 A/B (11-29) was recorded in kit_env_provenance but never exported, so the B arm placed bit-identical.
+    for t in chain((f.read_text(errors="ignore") for f in files), (KI.RELAY_TCL, Path(KI.__file__).read_text(errors="ignore"))):
         rd |= set(re.findall(r"::env\((OT_\w+)\)", t))
         st |= set(re.findall(r"set\s+::env\((OT_\w+)\)", t))
     # a name this generator already decides itself (quoted or `export NAME` anywhere in gen_phys.py) keeps its own decision
@@ -9967,7 +9969,8 @@ def reset_chain_depth(t):
 STAGE_BALANCE_HOOK = "\n# TOOL-STAGEBAL 11-28 (FABLE-TOOLING T1): stations / relays to their slack-balance points after GPL\nsource /work/stage_balance.tcl\n"
 STAGE_BALANCE_KNOBS = ("OT_STAGEBAL_PS_PER_UM", "OT_STAGEBAL_AUTO", "OT_STAGEBAL_EXTRA_RE", "OT_STAGEBAL_TARGET_PS", "OT_STAGEBAL_MAX_MOVE_UM", "OT_STAGEBAL_KIND_RE",
                        "OT_STAGEBAL_HALO_UM", "OT_STAGEBAL_DEPTH", "OT_STAGEBAL_FANOUT_CAP",
-                       "OT_STAGEBAL_AUTO_MAX_MOVE_UM", "OT_STAGEBAL_MAX_UTIL", "OT_STAGEBAL_T0_PS", "OT_STAGEBAL_FREEZE_RE")
+                       "OT_STAGEBAL_AUTO_MAX_MOVE_UM", "OT_STAGEBAL_MAX_UTIL", "OT_STAGEBAL_T0_PS", "OT_STAGEBAL_FREEZE_RE",
+                       "OT_STAGEBAL_DRIVER", "OT_STAGEBAL_DRIVER_PORT_RE")   # C-PV-SOFTSEAT driver seeding (sb_drivers)
 
 
 def install_stage_balance(kd, env=None):
