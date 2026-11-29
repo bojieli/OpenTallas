@@ -7,7 +7,10 @@ import argparse, fcntl, json, os, shlex, shutil, subprocess, sys
 
 # COMPOSE-FAST 11-25 (COORD 06:2x, Fable flow review): epyc9/10/11 take no new jobs; the hourly --apply re-added them to gen_hosts.
 # kit_wave.json derive_exclude_hosts lists apply fleet-wide or under dies.<die>.
-HOSTS = ("epyc7", "epyc8", "epyc2", "intel1", "intel2")
+# FLEET-OPS-R5 11-29 (COORD: epyc13 idle while epyc7 had 20 waiters): the candidate tuple named only epyc7/8/2/intel1/intel2, so epyc9/epyc10/epyc13 -- live hosts that
+# hold the die trees and the ORFS images -- were never gen hosts; tree_hosts() then cut every stage list to gen_hosts (epyc7/epyc8/intel1) and no kit row could run on them.
+# Candidates now are every live host; a host that does not hold the tree / image / room is dropped by the probes below, a host to keep out goes to derive_exclude_hosts.
+HOSTS = ("epyc7", "epyc8", "epyc2", "intel1", "intel2", "epyc9", "epyc10", "epyc13")
 HASHFILE = ".src-manifest.sha256"
 HARD_FLOOR, MARGIN = 50, 20
 # COORD 11-17: ~/.local/opentallas-pdk-asap7 (the legacy PDK root ref_tile.py gen routes use) existed on intel1 and epyc2 only, so svc core routes failed on epyc8.  A host that lacks a required
