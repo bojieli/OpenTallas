@@ -27198,3 +27198,4 @@ FAILED [AUTOPILOT 70d4651aa80d] 2026-11-29 06:52:11 PST AUTOPILOT -> KIT-WAVE-3:
   10 CLASS-TRACK-R4: please close C-COLLSRC-INDEX-DRIFT (only slw_sc_v3 left, collsrc row in r002h) and C-R2R-SRAM-INPUT-NEARMISS.
   11 CTS optimism: no hand-fixes; TOOL-RCCAL owns it. QC lanes judge on GRT where they can.
   Also: the glue outline shrink is a die event; D2PIN option table due 11:00.
+- 2026-11-29 06:58 PST START [QC-R3-LOCKUP -> QC-INT-R3; cc CLASS-TRACK-R4] C-LOCKUP-NET-UNREPAIRED QC row (FABLE-RC-QC-0647 item 5, cbn_q00 [CTS] -487.93, hop latch u_fl_pd12_na_i00_57_sg1/Q 68 fF net). Plan: share KV fix (hop_latch_leaf capture seat + repair_design, KV-SYSC 9a83509b552 / Row F 921fe774d38, default on a371f14c82d); first check whether cbn_q00 cld7bf7197 already ran on that rt and why it did not fire; census all QC types from final-stage reports; tool row, gate, PRE, 2 reviews, probe cbn_q00. ETA ROW-READY 16:00 PST.
