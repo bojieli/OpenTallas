@@ -204,6 +204,7 @@ COORD_REF_JSON = tuple(os.environ.get("OT_RT_COORD_JSON", "autopilot/kit_wave.js
 PINS_LIVE_REL = "autopilot/rt_pins_live.json"
 PINS_LIVE_MAX_AGE_H = float(os.environ.get("OT_RT_PINS_LIVE_MAX_AGE_H", "2"))
 RT_PINS_UNREADABLE = "RT-PINS-LIVE-UNREADABLE"
+PINS_LIVE_NOTE = ["none"]         # what the last pins_live_text read: "N rts (file age Xs)" / "none" / "stale ..." / "unreadable"
 
 
 def pins_live_text(roots=None, now=None, max_age_h=None):
@@ -214,6 +215,7 @@ def pins_live_text(roots=None, now=None, max_age_h=None):
     now = time.time() if now is None else now
     max_age_h = PINS_LIVE_MAX_AGE_H if max_age_h is None else max_age_h
     names = []
+    PINS_LIVE_NOTE[0] = "none"
     for r in (roots if roots is not None else (COORD, HUB_COORD)):
         f = Path(r) / PINS_LIVE_REL
         try:
@@ -225,11 +227,20 @@ def pins_live_text(roots=None, now=None, max_age_h=None):
             if not isinstance(rts, list):
                 raise ValueError("rts is not a list")
             if now - st.st_mtime > max_age_h * 3600:
+                PINS_LIVE_NOTE[0] = f"stale (file age {now - st.st_mtime:.0f}s), ignored"
                 continue
-            names += [n for n in rts if isinstance(n, str) and re.fullmatch(r"[0-9a-f]{12}", n)]
+            got = [n for n in rts if isinstance(n, str) and re.fullmatch(r"[0-9a-f]{12}", n)]
+            names += got
+            PINS_LIVE_NOTE[0] = f"{len(set(got))} rts (file age {now - st.st_mtime:.0f}s)"
         except Exception:
+            PINS_LIVE_NOTE[0] = "unreadable"
             return RT_PINS_UNREADABLE
     return "\n".join(sorted(set(names)))
+
+
+def pins_live_log(from_hub=False):
+    """one line per prune run: how many names came from rt_pins_live (a build host's text comes from the hub, so it cannot say)"""
+    log("PRUNE pins_live " + ("from hub text" if from_hub else PINS_LIVE_NOTE[0]))
 
 
 def names_in_use_text():
@@ -361,7 +372,9 @@ def _prune_snapshots_locked(root, keep, protect, text, rm):
                    key=lambda d: d.stat().st_mtime, reverse=True)
     cur = current(root)
     stay = {d.name for d in snaps[:keep]} | {cur, *protect}
+    from_hub = text is not None
     text = names_in_use_text() if text is None else text
+    pins_live_log(from_hub)
     if RT_PINS_UNREADABLE in text:
         log(f"{root} prune skipped: {PINS_LIVE_REL} exists but cannot be read")
         return []
@@ -1304,7 +1317,9 @@ def deliver_rollout(full, prev, hosts, *, supersedable=False):
             temporary.write_text(json.dumps(rollout_receipt(full, hosts)) + "\n")
             temporary.replace(receipt)
     if all(":ok" in n for n in notes) and KEEP > 0:
-        prune_build_hosts(names_in_use_text())
+        pins = names_in_use_text()
+        pins_live_log()
+        prune_build_hosts(pins)
         if AUTO_DEDUPE:
             dedupe_build_hosts()
     if all(":ok" in n for n in notes):

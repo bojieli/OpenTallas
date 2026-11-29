@@ -195,6 +195,15 @@ class Guard(unittest.TestCase):
         gone = m.prune_snapshots(d, keep=3, text=txt)
         self.assertNotIn(names[0], gone); self.assertNotIn(names[3], gone); self.assertIn(names[4], gone)
         self.assertEqual(m.pins_live_text(roots=[co], now=time.time() + 3 * 3600), "")   # older than 2 h: ignored
+        self.assertIn("stale", m.PINS_LIVE_NOTE[0])
+        m.pins_live_text(roots=[co])
+        self.assertRegex(m.PINS_LIVE_NOTE[0], r"^2 rts \(file age \d+s\)$")
+        import io, contextlib
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):
+            m.pins_live_log()
+        self.assertIn("PRUNE pins_live 2 rts (file age", buf.getvalue())
+        self.assertEqual(m.pins_live_text(roots=[co / "nowhere"]), ""); self.assertEqual(m.PINS_LIVE_NOTE[0], "none")
         f.write_text("{not json")
         bad = m.pins_live_text(roots=[co])
         self.assertEqual(bad, m.RT_PINS_UNREADABLE)
