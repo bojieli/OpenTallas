@@ -437,3 +437,32 @@ def test_sealed_tree_is_keyed_by_its_manifest_digest(env):
     finally:
         for d in (t, t / "a"):
             d.chmod(0o755)
+
+
+# ---- DECLARED mode (no tracer): the stage sees only declared inputs --------------------------------------------------------------------------
+need_bwrap = pytest.mark.skipif(not shutil.which("bwrap") or subprocess.run(["bwrap", "--unshare-user", "--ro-bind", "/", "/", "true"]).returncode != 0,
+                                reason="bwrap user namespaces unavailable")
+
+
+@need_bwrap
+def test_declared_hit_miss_and_undeclared_read_fails(env):
+    inp = mk(env["tmp"] / "decl" / "in" / "plan.json", "p1")
+    other = mk(env["tmp"] / "decl" / "secret.txt", "s")
+    scr = lambda w: f"cat {inp} > {w}/o && echo done"  # noqa: E731
+    d = ["--declared", "--input", str(inp.parent)]
+    w1 = bare(env, "d1")
+    p = sh(env, w1, scr(w1), extra=d)
+    assert p.returncode == 0 and "STORED" in p.stderr, p.stderr
+    w2 = bare(env, "d2")
+    p = sh(env, w2, scr(w2), extra=d)
+    assert "OT-ACTION HIT" in p.stderr and (w2 / "o").read_text() == "p1" and "done" in p.stdout
+    inp.write_text("p2")
+    w3 = bare(env, "d3")
+    p = sh(env, w3, scr(w3), extra=d)
+    assert "OT-ACTION MISS" in p.stderr and (w3 / "o").read_text() == "p2"
+    w4 = bare(env, "d4")
+    p = sh(env, w4, f"cat {other} > {w4}/o", extra=d)                 # not declared: invisible, the stage fails, nothing cached
+    assert p.returncode != 0 and "STORED" not in p.stderr
+    w5 = bare(env, "d5")
+    (w5 / "pre.txt").write_text("x")                                  # another W state = another action
+    assert "OT-ACTION MISS" in sh(env, w5, scr(w5), extra=d).stderr

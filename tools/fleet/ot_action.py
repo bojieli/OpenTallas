@@ -235,9 +235,40 @@ def ftype(st):
     return "d" if stat.S_ISDIR(st.st_mode) else "l" if stat.S_ISLNK(st.st_mode) else "f" if stat.S_ISREG(st.st_mode) else "o"
 
 
+def tree_digest(path, roots, hc, W=None):
+    """content digest of a whole tree (names, file contents + exec bits, link texts); under the work dir the excluded entries are left out"""
+    h = hashlib.sha256()
+    base = os.path.abspath(path)
+    for d, dirs, files in os.walk(base):
+        rd = os.path.relpath(d, base)
+        rd = "" if rd == "." else rd
+        if W is not None:
+            dirs[:] = [n for n in dirs if not excluded(os.path.join(rd, n), EXCLUDE) and n != "__pycache__"]
+        dirs.sort()
+        h.update(b"D\0" + roots.norm(rd).encode() + b"\0")
+        for n in sorted(files + [x for x in dirs if os.path.islink(os.path.join(d, x))]):
+            rel = os.path.join(rd, n)
+            if W is not None and (excluded(rel, EXCLUDE) or n.startswith(".ota.")):
+                continue
+            q = os.path.join(d, n)
+            st = os.lstat(q)
+            if stat.S_ISLNK(st.st_mode):
+                h.update(b"L\0" + roots.norm(rel).encode() + b"\0" + roots.norm(os.readlink(q)).encode() + b"\0")
+            elif stat.S_ISREG(st.st_mode):
+                h.update(b"F\0" + roots.norm(rel).encode() + b"\0" + file_digest(q, roots, hc, st).encode()
+                         + (b"x" if st.st_mode & 0o111 else b"-") + b"\0")
+    return h.hexdigest()
+
+
 def fingerprint(path, kind, roots, hc, W=None):
-    """kind: F content, D listing, S stat type, L readlink -> fingerprint string as of now"""
+    """kind: F content, D listing, S stat type, L readlink, T whole-tree content, I immutable (named) root -> fingerprint string as of now"""
     try:
+        if kind == "I":
+            return ("I:" + roots.norm(path)) if os.path.isdir(path) else "M"
+        if kind == "T":
+            if os.path.isdir(path):
+                return "T:" + tree_digest(path, roots, hc, W if W and os.path.abspath(path) == os.path.abspath(W) else None)
+            kind = "F"
         if kind == "L":
             return "L:" + roots.norm(os.readlink(path))
         st = os.stat(path)
@@ -542,6 +573,24 @@ def bwrap_argv(W, tmpdir, cwd):
     return a + ["--chdir", cwd, "--"]
 
 
+def declared_argv(W, tmpdir, cwd, inputs, sealed):
+    """DECLARED mode (Bazel-style): an empty root with the system read-only, the declared inputs read-only, W and the private tmp writable,
+    no network.  A read of anything else fails inside the stage instead of going unkeyed."""
+    b = shutil.which("bwrap")
+    if not b:
+        return None
+    a = [b, "--unshare-user", "--unshare-net", "--die-with-parent", "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp"]
+    for d in ("/usr", "/bin", "/sbin", "/lib", "/lib32", "/lib64", "/libx32", "/etc", "/opt", "/sys", "/snap", "/var/lib", HOME + "/.local"):
+        a += ["--ro-bind-try", d, d]
+    for d in ("/var/tmp", HOME + "/.cache") + MEMO_DIRS:
+        if os.path.isdir(d):
+            a += ["--bind", d, d]
+    for d in list(inputs) + list(sealed):
+        a += ["--ro-bind", d, d]
+    a += ["--bind", tmpdir, tmpdir, "--bind", W, W, "--chdir", cwd, "--"]
+    return a
+
+
 def sandbox_works(W, tmpdir):
     a = bwrap_argv(W, tmpdir, "/")
     if not a:
@@ -562,15 +611,19 @@ def _pump(src, sinks):
                 s.write(chunk)
 
 
-def run_traced(cmd, cwd, W, tmpdir, sandbox, environ):
-    """-> (rc, stdout bytes, stderr bytes, trace path, sandboxed)"""
+def run_traced(cmd, cwd, W, tmpdir, sandbox, environ, declared=None):
+    """-> (rc, stdout bytes, stderr bytes, trace path); declared: the DECLARED-mode bwrap prefix (no tracer)"""
     tr = os.path.join(tmpdir, "trace.txt")
-    st = shutil.which("strace")
-    if not st:
-        raise RuntimeError("strace is required to record an action")
-    argv = [st, "-f", "-qq", "-y", "-s", "16384", "--seccomp-bpf", "-e", "trace=" + TRACE_SYSCALLS, "-o", tr, "--"] + cmd
-    if sandbox:
-        argv = bwrap_argv(W, tmpdir, cwd) + argv
+    if declared is not None:
+        argv = declared + cmd
+        open(tr, "w").close()
+    else:
+        st = shutil.which("strace")
+        if not st:
+            raise RuntimeError("strace is required to record an action")
+        argv = [st, "-f", "-qq", "-y", "-s", "16384", "--seccomp-bpf", "-e", "trace=" + TRACE_SYSCALLS, "-o", tr, "--"] + cmd
+        if sandbox:
+            argv = bwrap_argv(W, tmpdir, cwd) + argv
     out, err = bytearray(), bytearray()
 
     class Buf:
@@ -747,7 +800,7 @@ def check_entry(e, roots, hc, W):
     for np in order:
         want = reads[np]
         p = roots.path_of(np)
-        kind = want[0] if want[0] in "FDLS" else ("S" if want == "M" else "S")
+        kind = want[0] if want[0] in "FDLSTI" else ("S" if want == "M" else "S")
         if want == "M":
             got = "M" if not os.path.lexists(p) else "exists"
         elif want.startswith("E:"):
@@ -876,6 +929,10 @@ def main(argv=None):
     ap.add_argument("--peers", action="store_true")
     ap.add_argument("--exclude", action="append", default=[])
     ap.add_argument("--env-scrub", action="append", default=[], help="a variable removed from the stage env and the key (a label the stage never reads)")
+    ap.add_argument("--declared", action="store_true", help="DECLARED mode: no tracer; the stage sees only the system, --input / --immutable / "
+                                                            "--sealed paths (read-only), W and its tmp; key = their digests + the W state")
+    ap.add_argument("--input", action="append", default=[], help="DECLARED: an input file or tree (keyed by content)")
+    ap.add_argument("--immutable", action="append", default=[], help="DECLARED: an immutable named snapshot dir (rt/<sha>): keyed by its path")
     ap.add_argument("--sealed", action="append", default=[], help="a sealed read-only source tree: its reads are keyed by its manifest digest")
     ap.add_argument("--env-key", action="append", default=[], help="a variable keyed and passed although the default rules drop it")
     ap.add_argument("--cache-rc", default="0", help="comma list of exit codes that are a deterministic result and are cached (a gate: 0,1 = READY / NOT READY)")
@@ -939,7 +996,11 @@ def main(argv=None):
             if a.lookup_only:
                 receipt(W, a.stage, rec)
                 return MISS_RC
-        if not shutil.which("strace"):                      # M8: no tracer = no cache, never a failed stage
+        decl_inputs = [os.path.abspath(x).rstrip("/") for x in a.input + a.immutable]
+        if a.declared and not shutil.which("bwrap"):
+            print(f"OT-ACTION NOSANDBOX {a.stage}: declared mode needs bwrap; running the stage plain, not cached", file=sys.stderr, flush=True)
+            return subprocess.run(cmd, cwd=cwd, env=stage_env(os.environ), stdin=subprocess.DEVNULL).returncode
+        if not a.declared and not shutil.which("strace"):   # M8: no tracer = no cache, never a failed stage
             print(f"OT-ACTION NOTRACE {a.stage}: strace not installed here; running the stage plain, not cached", file=sys.stderr, flush=True)
             return subprocess.run(cmd, cwd=cwd, env=stage_env(os.environ), stdin=subprocess.DEVNULL).returncode
         tmpdir = tempfile.mkdtemp(prefix="ota-", dir=OS._tmp(store))
@@ -947,12 +1008,23 @@ def main(argv=None):
             pre = snapshot(W, EXCLUDE)
             pre_dig = pre_digests(W, pre, roots, hc)
             sandbox = a.sandbox != "off" and sandbox_works(W, tmpdir)
+            decl = None
+            if a.declared:
+                decl = declared_argv(W, tmpdir, cwd, decl_inputs, [r for r, _rr in SEALED])
+                decl_reads = {tok("W"): fingerprint(W, "T", roots, hc, W)}
+                for x in a.input:
+                    x = os.path.abspath(x).rstrip("/")
+                    decl_reads[roots.norm(x)] = fingerprint(x, "T", roots, hc)
+                for x in a.immutable:
+                    x = os.path.abspath(x).rstrip("/")
+                    decl_reads[roots.norm(x)] = fingerprint(x, "I", roots, hc)
+                sandbox = True
             if a.sandbox == "on" and not sandbox:
                 print("OT-ACTION SANDBOX-UNAVAILABLE: bwrap cannot run here (--sandbox on)", file=sys.stderr)
                 return 2
             t1 = time.time()
             env = stage_env(os.environ)
-            rc, out, err, trp = run_traced(cmd, cwd, W, tmpdir, sandbox, env)
+            rc, out, err, trp = run_traced(cmd, cwd, W, tmpdir, sandbox, env, declared=decl)
             wall = time.time() - t1
             t2 = time.time()
             T = parse_trace(trp, cwd0=cwd)
@@ -960,7 +1032,7 @@ def main(argv=None):
             Wr = os.path.realpath(W)
             escaped = sorted({p for p in T.erofs if not (under(p, W) or under(p, Wr) or under(p, tmpdir))   # M4: a refused pycache / memo
                               and not any(fnmatch.fnmatch(p, g) for g in IGNORE_GLOBS)})                   # write is not an escape
-            if rc != 0 and sandbox and a.sandbox == "auto" and escaped:
+            if rc != 0 and sandbox and a.sandbox == "auto" and escaped and not a.declared:
                 print(f"OT-ACTION SANDBOX-ESCAPE {a.stage}: writes refused outside W ({', '.join(escaped[:4])}); "
                       "re-running without the sandbox, result not cached", file=sys.stderr, flush=True)
                 rec.update(event="impure", why="sandbox escape: " + ", ".join(escaped[:4]))
@@ -977,6 +1049,16 @@ def main(argv=None):
             with OS.lock(store):
                 entry, why = build_entry(pk, desc, W, pre, pre_dig, post, T, roots, hc, store, out, err, rc, wall,
                                          private=(tmpdir, os.path.realpath(tmpdir)), t_start=t1)
+                if a.declared:
+                    entry["reads"].update(decl_reads)
+                    entry["declared"] = True
+                    for x in a.input:                     # B3 for declared files
+                        try:
+                            st_ = os.stat(x)
+                            if os.path.isfile(x) and max(st_.st_mtime_ns, st_.st_ctime_ns) >= int((t1 - 0.02) * 1e9):
+                                why.append(f"input changed during the stage: {x}")
+                        except OSError:
+                            pass
                 if why:
                     print(f"OT-ACTION IMPURE {a.stage}: {'; '.join(why)[:600]} (ran, not cached)", file=sys.stderr, flush=True)
                     rec.update(event="impure", why="; ".join(why)[:600], wall_s=round(wall, 1))
