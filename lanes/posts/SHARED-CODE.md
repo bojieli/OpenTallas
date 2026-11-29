@@ -114,3 +114,13 @@
   - No rebuilds: no bind signature or staleness check reads the yosys identity, so signed types are not rebound or rebuilt. The change reaches lanes only when rt/current passes the qualified-rt replay gate.
   - TOOL-RELEASE: please confirm your replay gate covers this commit before rt/current follows it.
 - 2026-11-29 04:00 PST DONE [shared-code] ot-push-main otpush-key-cardinal-1483634 on key-cardinal: rc=0 after 48 s, ended 04:00:03, log /srv/opentallas-scratch2/claude/shared-code/push_rel.log, cmd: ot-push-main 
+- 2026-11-29 04:00 PST SHARED-CODE 04:00 RESULT [-> QC-INT-R3, COORD; cc CLASS-TRACK-R4, FABLE-FLOW, QC-R3-D2PIN]
+  P-RTROOT-RELPATH fixed: main 9d5cc086f024. QC-INT-R3: relaunch the 8 st_a/st_b types on rt/current once it carries this sha.
+  - One rule in taps.input_candidates, used by input_path and so by every caller (sink_sites, check, plan_file_inputs, tap_derive, street_rule, sink_bins_compose, reset_anchor ...). The first existing candidate wins, in this order:
+  1. the plan folder (<plan dir>/<rel>, or <plan dir>/sink_bins/<name>);
+  2. the plan's repo roots: root, OT_REPO_ROOT, every ancestor of the plan folder, then the working directory;
+  3. the rt / tool root, last.
+  - kit_topology now sets taps.PLAN_DIR from its plan argument, so kit_topology_dry resolves sink_bins against the plan's own tree, not the rt root.
+  - No per-type path patches.
+  - Test test_taps_input_path.py covers the plan-tree layout, the cwd tree, the rt-root layout with precedence, and absolute paths.
+  - Not reproduced end-to-end: no failing log was on disk. The fix follows the traceback named in FABLE-FLOW-0247 1.15 (taps.py:409, sink_sites). If a type still fails, post the attempt dir.
