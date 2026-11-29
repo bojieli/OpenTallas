@@ -3873,6 +3873,43 @@
        "tap_reset_split": {
         "type": "boolean"
        },
+       "rst_tree": {
+        "oneOf": [
+         {
+          "type": "boolean"
+         },
+         {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+           "fanout": {
+            "type": "integer",
+            "minimum": 2
+           },
+           "radius_um": {
+            "type": "number",
+            "exclusiveMinimum": 0
+           },
+           "min_span_um": {
+            "type": "number",
+            "minimum": 0
+           },
+           "reach_um": {
+            "type": "number",
+            "exclusiveMinimum": 0
+           },
+           "launch_depth": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "repair_wire_um": {
+            "type": "number",
+            "exclusiveMinimum": 0
+           }
+          }
+         }
+        ]
+       },
        "tap_reset_split_launch": {
         "type": "boolean"
        },

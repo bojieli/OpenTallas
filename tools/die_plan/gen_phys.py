@@ -95,6 +95,27 @@ def toolplace_lines(env=None):
     return out
 
 
+RST_TREE_KEYS = {"fanout": "OT_RST_TREE_FANOUT", "radius_um": "OT_RST_TREE_RADIUS_UM", "min_span_um": "OT_RST_TREE_MIN_SPAN_UM",
+                 "reach_um": "OT_RST_TREE_REACH_UM", "launch_depth": "OT_RST_TREE_LAUNCH_DEPTH", "repair_wire_um": "OT_RST_TREE_REPAIR_WIRE_UM"}
+
+
+def rst_tree_cfg(t, env=None):
+    """TOOL-RESET T2 (FABLE-TOOLING 11-28): placement-driven reset tree synthesiser (rst_tree.tcl, PRE_CTS after clock_taps.tcl and
+    reset_taps.tcl).  Opt-in per type: partition_types.<t>.clock.rst_tree true or {fanout, radius_um, min_span_um, reach_um,
+    launch_depth, repair_wire_um}; or gen env OT_RST_TREE=1 (pilots).  clock.rst_tree false wins over the env.  -> (config.mk lines,
+    pre_cts.tcl hook text); off -> ([], "") so config.mk and pre_cts.tcl stay byte-identical and the kit ships no rst_tree.tcl."""
+    env = os.environ if env is None else env
+    v = (t.get("clock") or {}).get("rst_tree")
+    if v is False or (v is None and env.get("OT_RST_TREE", "").strip() != "1"):
+        return [], ""
+    cfg = ["export OT_RST_TREE = 1"]
+    if isinstance(v, dict):
+        for k, var in RST_TREE_KEYS.items():
+            if v.get(k) is not None:
+                cfg.append(f"export {var} = {v[k]:g}" if isinstance(v[k], float) else f"export {var} = {v[k]}")
+    return cfg, "\n# TOOL-RESET T2 reset tree synthesiser (OT_RST_TREE=1)\nuplevel #0 {source /work/rst_tree.tcl}\n"
+
+
 def _grt_cong_iters(budgets=None, tn=None):
     """FLOW-FIX-0100: GRT congestion iterations per round for generated kits (default 10; 0 or 30 = OpenROAD default, no flag).
     GRT-ITERS-PLAN (FABLE-FIX-S81-COL-RANKSEAT 11-22): in order GEN env OT_GRT_CONG_ITERS (an A/B), then the plan:
@@ -8531,7 +8552,10 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     if _hc.is_file():
         shutil.copyfile(_hc, kd / "hold_cap.tcl")
         hc_hook = "source /work/hold_cap.tcl\n"
-    (kd / "pre_cts.tcl").write_text(hc_hook + clock_phase_tcl(P, tn, before_cts=True) + leaf_check + group_hook + crp_hook
+    rst_cfg, rst_hook = rst_tree_cfg(P.types[tn])   # TOOL-RESET T2 11-28, opt-in clock.rst_tree / gen env OT_RST_TREE=1
+    if rst_hook:
+        shutil.copyfile(Path(__file__).with_name("rst_tree.tcl"), kd / "rst_tree.tcl")
+    (kd / "pre_cts.tcl").write_text(hc_hook + clock_phase_tcl(P, tn, before_cts=True) + leaf_check + rst_hook + group_hook + crp_hook
                                     + cc_hook + rsp_hook + pce_hook)
     if tn == "hd_lep0N_w" and os.environ.get("OT_HEAD_WEST_CK5") == "1":
         pre_cts = kd / "pre_cts.tcl"
@@ -8975,6 +8999,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     import gen_rtl as _GRL
     cfg += hop_latch_leaf_lines(kd, zlk_spec, ft=_GRL.ft_hop_lockup(getattr(P, "raw", None), tn))
     cfg += latch_restore_hook_lines(cfg, kd)
+    cfg += rst_tree_cfg(P.types[tn])[0]   # TOOL-RESET T2 11-28, opt-in (clock.rst_tree / OT_RST_TREE=1)
     cfg += toolplace_lines()   # PILOT-TOOLPLACE 11-28, opt-in OT_TOOLPLACE=1 (last: overrides)
     (kd / "config.mk").write_text("\n".join(cfg) + "\n")
     if macros and hold_ff_margin is not None:

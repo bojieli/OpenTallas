@@ -2076,6 +2076,14 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["c
 # QC-COLL RST-COTAP 11-22 (default off): every async sink of a last reset stage gets a copy of that stage on its own clock tap
 # (tap_reset_split.tcl, after tap_reset_affinity.tcl; true also turns the affinity pass on).
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["clock"]["properties"]["tap_reset_split"] = {"type": "boolean"}
+# TOOL-RESET T2 11-28 (opt-in): placement-driven reset tree synthesiser (rst_tree.tcl, PRE_CTS): each wide async reset source
+# is re-clustered by THIS placement into local copies of the same stage (same depth, LEC duplicate registers), launch stages too.
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["clock"]["properties"]["rst_tree"] = {
+    "oneOf": [{"type": "boolean"},
+              {"type": "object", "additionalProperties": False,
+               "properties": {"fanout": {"type": "integer", "minimum": 2}, "radius_um": {"type": "number", "exclusiveMinimum": 0},
+                              "min_span_um": {"type": "number", "minimum": 0}, "reach_um": {"type": "number", "exclusiveMinimum": 0},
+                              "launch_depth": {"type": "integer", "minimum": 0}, "repair_wire_um": {"type": "number", "exclusiveMinimum": 0}}}]}
 # QC-COLL RST-LAUNCH 11-23 (opt-in, with tap_reset_split): every moved/copied last reset stage also gets its launching
 # synchroniser stage(s) on its own tap (tap_reset_split.tcl, OT_TAP_RESET_SPLIT_LAUNCH): no zero-logic tap-to-tap shift.
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["clock"]["properties"]["tap_reset_split_launch"] = {"type": "boolean"}

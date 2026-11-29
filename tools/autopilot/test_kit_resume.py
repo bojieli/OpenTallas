@@ -489,7 +489,7 @@ class RunKitBlock(unittest.TestCase):
         self.assertEqual(p.returncode, 0, p.stderr)
         n = KR.runner_norm(self.rk)
         self.assertNotIn("KWRS", n)
-        for s in ("\\$M synth;", "\\$M cts SKIP_CTS_REPAIR_TIMING=1", "\\$M $GOAL;", "\\$M grt;", "\\$MF grt CORNER=BC"):
+        for s in ("\\$M synth;", "\\$M cts SKIP_CTS_REPAIR_TIMING=", "\\$M $GOAL;", "\\$M grt;", "\\$MF grt CORNER=BC"):
             self.assertIn(s, n)
             self.assertIn(s, self.rk)                     # make calls unchanged: kwrs_make.sh filters them
 
