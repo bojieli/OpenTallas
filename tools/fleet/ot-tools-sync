@@ -496,6 +496,101 @@ def smoke(d, tests=True):
     return bad
 
 
+# ---------------------------------------------------------------- replay gate (SHARED-CODE draft: each rt/current move is gated on a fixed fast test subset)
+# The follower replays REPLAY_TESTS against the CANDIDATE snapshot RT/<sha12> before it flips.  Nothing is written into the (immutable) snapshot:
+# no bytecode, no cache provider, basetemp under MQ/replay-tmp.  Fail-closed only on a real test failure (pytest rc 1); a timeout, a missing
+# interpreter or a pytest internal error fails OPEN with a WARN.  A failing sha keeps the old current, posts ONE NEEDS-ACTION line, is retried on
+# the next ticks at most REPLAY_RETRIES times, then stays blocked (a newer main sha is tried normally).  .replay.lock stops two replays stacking.
+REPLAY = os.environ.get("OT_RT_REPLAY", "1") not in ("0", "", "off")
+REPLAY_TESTS = os.environ.get("OT_RT_REPLAY_TESTS", "tools/autopilot/test_publish_gate*.py tools/die_plan/test_row_gate*.py "
+                              "tools/die_plan/test_plan_gate_pre*.py tools/autopilot/test_kit_wave_rt_tools.py tools/autopilot/test_publish_apply.py "
+                              "tools/autopilot/test_shared_code_follow.py").split()
+REPLAY_TIMEOUT_S = float(os.environ.get("OT_RT_REPLAY_TIMEOUT_S", "480"))
+REPLAY_RETRIES = int(os.environ.get("OT_RT_REPLAY_RETRIES", "2"))
+REPLAY_WORKERS = os.environ.get("OT_RT_REPLAY_WORKERS", "16")
+REPLAY_ACTIVE = ContextVar("replay_active", default=False)   # set by follow only: a manual `sync` is not gated
+
+
+def replay_failed_tests(out):
+    """-> failing test ids from pytest -rf / --tb=line output"""
+    ids = []
+    for l in out.splitlines():
+        m = re.match(r"(?:FAILED|ERROR) (\S+)", l)
+        if m and m.group(1) not in ids:
+            ids.append(m.group(1))
+    return ids
+
+
+def replay_gate(d, name, runner=None, poster=None, state_file=None, lock_file=None, tests=None, timeout_s=None, retries=None):
+    """-> (verdict, note); verdict: ok | warn (fail-open: timeout/infra) | busy (another replay runs) | fail | blocked (retries used up)"""
+    import fcntl
+    d = Path(d)
+    sf = Path(state_file or (RT / ".replay-state.json"))
+    timeout_s = REPLAY_TIMEOUT_S if timeout_s is None else timeout_s
+    retries = REPLAY_RETRIES if retries is None else retries
+    post = poster or (lambda l: run(["bash", POST, ALERT_LANE, l], timeout=120))
+    try: st = json.loads(sf.read_text())
+    except (OSError, ValueError): st = {}
+    e = st.get(name) or {}
+    if int(e.get("fails", 0)) > retries:
+        return "blocked", f"replay blocked on {name}: {e['fails']} failures ({', '.join(e.get('tests', [])[:5])}); waiting for a newer main"
+    lockf = open(lock_file or (RT / ".replay.lock"), "w")
+    try:
+        try:
+            fcntl.flock(lockf, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            return "busy", "another replay is running"
+        files = []
+        for pat in (tests if tests is not None else REPLAY_TESTS):
+            files += sorted(str(x.relative_to(d)) for x in d.glob(pat) if x.is_file())
+        if not files:
+            return "warn", "replay: no test files found in candidate; skipped (fail-open)"
+        tmp = MQ / "replay-tmp"
+        tmp.mkdir(parents=True, exist_ok=True)
+        env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", TMPDIR=str(tmp))
+        env.pop("PYTHONPATH", None)
+        cmd = [PY, "-m", "pytest", "-q", "-n", REPLAY_WORKERS, "-p", "no:cacheprovider", "-W", "ignore", f"--basetemp={tmp}/bt", "--tb=line", "-rf", *files]
+        t0 = time.time()
+        p = (runner or run)(cmd, cwd=d, timeout=timeout_s, env=env)
+        dt = int(time.time() - t0)
+        out = (p.stdout or "") + (p.stderr or "")
+        if p.returncode in (0, 5):
+            if name in st:
+                st.pop(name)
+                _replay_save(sf, st)
+            return "ok", f"replay ok in {dt}s ({len(files)} files)"
+        if p.returncode == 124:
+            msg = f"WARN replay of {name} timed out after {int(timeout_s)}s; flipping anyway (fail-open)"
+            post(msg)
+            return "warn", msg
+        if p.returncode != 1:
+            msg = f"WARN replay of {name} not run (rc={p.returncode}: {out.strip()[-200:]}); flipping anyway (fail-open)"
+            post(msg)
+            return "warn", msg
+        failed = replay_failed_tests(out) or ["(see replay output)"]
+        n = int(e.get("fails", 0)) + 1
+        st[name] = {"fails": n, "tests": failed[:20], "at": now().isoformat(timespec="seconds")}
+        _replay_save(sf, st)
+        try: lane = commit_lane(name)
+        except Exception: lane = ALERT_LANE                # noqa: BLE001 - the lane lookup never blocks the verdict
+        line = (f"NEEDS-ACTION [OT-TOOLS-SYNC -> {lane}] rt/current replay FAILED on main {name}, current stays {current() or '-'} "
+                f"(attempt {n}/{retries + 1}): {', '.join(failed[:6])}")
+        if n == 1:
+            post(line)
+        if n > retries:
+            post(f"ALERT [OT-TOOLS-SYNC -> COORD] replay gate BLOCKED main {name} after {n} failures: {', '.join(failed[:6])}")
+        return "fail", line
+    finally:
+        lockf.close()
+
+
+def _replay_save(sf, st):
+    try:
+        Path(sf).write_text(json.dumps(st))
+    except OSError:
+        pass
+
+
 FLOW_BLOB_DIRS = ("tools/die_plan", "physical/common_flow")
 FLOW_BLOB_DAYS = int(os.environ.get("OT_RT_FLOW_BLOB_DAYS", "30"))
 FLOW_BLOB_REL = "tools/.flow_blobs.json"
@@ -1017,6 +1112,14 @@ def prepare_rollout(full, hosts, tests, coalesce):
             (RT / f"{name}.smoke-failed").write_text("\n".join(bad) + "\n")
             print(f"SMOKE-FAIL rt {name}: {bad[:3]}")
             return 3
+        if REPLAY and REPLAY_ACTIVE.get():
+            rv, rnote = replay_gate(d, name)
+            log(f"{name}: replay {rv}: {rnote[:300]}")
+            if rv == "busy":
+                return None
+            if rv in ("fail", "blocked"):
+                print(rnote)
+                return 6
         if hosts and GEN_SMOKE_HOSTS:                       # FABLE-FLOW-0600 D: smoke the gen-host copy BEFORE anything flips; red = nothing flips (revert)
             verdict, gnote, gh = "infra", "no gen smoke host", "-"
             for gh in GEN_SMOKE_HOSTS:
@@ -1471,7 +1574,11 @@ def follow(hosts=True):
         if rollout is None:
             return 0
         with rollout:
-            return follow_locked(hosts)
+            tok = REPLAY_ACTIVE.set(True)
+            try:
+                return follow_locked(hosts)
+            finally:
+                REPLAY_ACTIVE.reset(tok)
 
 
 def follow_locked(hosts):
