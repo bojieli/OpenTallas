@@ -53,6 +53,18 @@ def test_guard_pct_of_disk_wins_and_main_exit_code(tmp_path, monkeypatch, capsys
     assert TF.main([str(src), str(tmp_path / "d")]) == 0
 
 
+def test_guard_pct_term_is_capped(monkeypatch):
+    monkeypatch.delenv("OT_TREE_FORK_GUARD_MAX_GB", raising=False)
+    assert TF.guard_floor_gb(7393 * GB) == 300       # epyc7: 10 % = 739 GB capped
+    assert TF.guard_floor_gb(880 * GB) == 150        # epyc2: 10 % = 88 -> GUARD_GB wins
+    assert TF.guard_floor_gb(3000 * GB) == 300
+    assert TF.guard_floor_gb(2000 * GB) == 200       # below the cap the pct term still applies
+    monkeypatch.setenv("OT_TREE_FORK_GUARD_MAX_GB", "500")
+    assert TF.guard_floor_gb(7393 * GB) == 500
+    monkeypatch.setenv("OT_TREE_FORK_GUARD_MAX_GB", "100")
+    assert TF.guard_floor_gb(7393 * GB) == 150       # GUARD_GB stays the minimum floor
+
+
 def test_tree_size_counts_for_a_plain_copy(tmp_path, monkeypatch):
     src = tmp_path / "s"
     f = mk(src / "big.bin", "x")

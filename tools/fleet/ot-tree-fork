@@ -41,8 +41,8 @@ A failed fork leaves DST.forking-<pid> (printed); delete it with ot-delete.  Exi
   * DEST-HOST SERIAL + DISK GUARD (P-FORK-SERIAL 11-28, epyc8: 6 concurrent forks from 5 rt shas at 95 % disk): on top of the copy slots, ONE
     fork runs per destination host across all lanes (flock destfork.lock in the copy lock dir; a waiter prints its queue position and waits
     up to $OT_TREE_FORK_WAIT_S, default 3600, then exits 6 "TREE-FORK NOT-RUN ... retry").  Before a copy or fetch the free space of the
-    destination disk minus the tree size (0 for a reflink fork) must stay >= max($OT_TREE_FORK_GUARD_GB default 150, $OT_TREE_FORK_GUARD_PCT
-    default 10 percent of the disk), else NOT-RUN exit 5 (retry after ot-delete of old trees).
+    destination disk minus the tree size (0 for a reflink fork) must stay >= max($OT_TREE_FORK_GUARD_GB default 150, min($OT_TREE_FORK_GUARD_PCT
+    default 10 percent of the disk, $OT_TREE_FORK_GUARD_MAX_GB default 300)), else NOT-RUN exit 5 (retry after ot-delete of old trees).
   * SHARED BASE (same file): a local fork whose SRC is a read-only, unedited manifest tree on another disk is taken from a same-manifest tree
     already on DST's disk (trees.jsonl index) by reflink, no second copy ($OT_TREE_FORK_SHARE_BASE=0 off).  Never hardlinks: nlink 1 stays.
 """
@@ -201,9 +201,10 @@ def guard_floor_gb(total_bytes):
     try:
         gb = float(os.environ.get("OT_TREE_FORK_GUARD_GB", "150"))
         pct = float(os.environ.get("OT_TREE_FORK_GUARD_PCT", "10"))
+        cap = float(os.environ.get("OT_TREE_FORK_GUARD_MAX_GB", "300"))
     except ValueError:
-        gb, pct = 150.0, 10.0
-    return max(gb, total_bytes / 2**30 * pct / 100)
+        gb, pct, cap = 150.0, 10.0, 300.0
+    return max(gb, min(total_bytes / 2**30 * pct / 100, cap))
 
 
 def disk_guard(path, need_bytes=0):
@@ -214,7 +215,7 @@ def disk_guard(path, need_bytes=0):
     if left < floor:
         raise NoRoom(f"TREE-FORK NOT-RUN on {socket.gethostname()}: {path} has {free / 2**30:.1f} GB free of "
                      f"{total / 2**30:.0f}; a {need_bytes / 2**30:.1f} GB tree would leave {left:.1f} GB, below the guard {floor:.1f} GB "
-                     f"(max(OT_TREE_FORK_GUARD_GB, OT_TREE_FORK_GUARD_PCT of the disk)).  Retry after ot-delete of old trees frees space")
+                     f"(max(OT_TREE_FORK_GUARD_GB, min(OT_TREE_FORK_GUARD_PCT of the disk, OT_TREE_FORK_GUARD_MAX_GB))).  Retry after ot-delete of old trees frees space")
 
 
 class DestForkLock:
