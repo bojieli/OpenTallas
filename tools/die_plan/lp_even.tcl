@@ -54,8 +54,12 @@ proc lp_loads {net} {
   }
   return $out
 }
+set ::lp_firm_skip 0
 proc lp_put {inst x y} {
   global lp_mac lp_core
+  # C-FIRM-RESIZE-ORIGIN (KV-HOLD 11-29): a FIRM/LOCKED/COVER stage (a plan relay_sites seat placed by OT_RELAY_SITES) keeps
+  # its site; setLocation on it raises ODB-0359 and aborts 3_4_place_resized (kv3_hub_Eo core8n: 20 u_pc_lp fan seats)
+  if {[$inst getPlacementStatus] in {FIRM LOCKED COVER}} { incr ::lp_firm_skip; return }
   set w [[$inst getMaster] getWidth]; set h [[$inst getMaster] getHeight]
   foreach m $lp_mac {
     lassign $m a b c d
@@ -118,5 +122,5 @@ foreach key [array names lp_grp] {
   set w1 [expr {max($w1, abs($tx-$px)+abs($ty-$py))}]
   if {$w1 > $lp_worst1} { set lp_worst1 $w1 }
 }
-puts "OT_LP_EVEN chains $lp_n moved_stages $lp_moved left $lp_skipped worst_hop_um before [expr {$lp_worst0/double($lp_dbu)}] after [expr {$lp_worst1/double($lp_dbu)}]"
+puts "OT_LP_EVEN chains $lp_n moved_stages $lp_moved left $lp_skipped worst_hop_um before [expr {$lp_worst0/double($lp_dbu)}] after [expr {$lp_worst1/double($lp_dbu)}] firm_kept $::lp_firm_skip"
 }
