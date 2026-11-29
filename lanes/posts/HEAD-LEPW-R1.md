@@ -42,3 +42,4 @@
   101 [938.358,69.39,941.058,70.2] -> [860.598,69.39,863.298,70.2]
   102 [947.43,308.07,950.13,308.88] -> [869.67,308.07,872.37,308.88]
   Die frame: x = 5970.24 + type x, y = 15094.08 + type y. Also shifted by -77.76 in the same E band: 6 hd_st_n4 taps, count_straps 1/2 sites, 2 edge_clocks taps, landing pins and status/local-reset sites (65 points total). If S or SW wins, none of this applies.
+- 2026-11-29 07:16 PST DONE [HEAD-LEPW-R1] ot-run oth-ubuntu-1581068-1795963384 on loved-redfish: rc=0 after 1994 s, ended 15:16:11, log /srv/opentallas-scratch2/claude/HEAD-LEPW-R1/gates_tap1_all.out, cmd: --priority die --mem 120 --threads 48 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/HEAD-LEPW-R1 -- bash /srv/opentallas-scratch2/clau
