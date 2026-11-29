@@ -963,3 +963,16 @@ def test_compare_lists_tick_sweep_relaunches_apart(tmp_path):
     assert list(sweeps) == ["s81/t1"] and len(launches) == 2
     r = S.compare([], launches, 0.0, launches[-1][0] + 10, sweeps=sweeps)
     assert [x["row"] for x in r["tick_sweep"]] == ["s81/t1"] and [x["row"] for x in r["tick_only"]] == ["s81/t2"]
+
+
+def test_memo_pure_calls_the_wave_function_once_per_distinct_text():
+    calls = []
+
+    class K:
+        @staticmethod
+        def _code_only(txt):
+            calls.append(txt)
+            return txt.upper()
+    S.memo_pure(K)
+    S.memo_pure(K)                                                               # idempotent: never wraps twice
+    assert [K._code_only(x) for x in ("a", "b", "a", "a")] == ["A", "B", "A", "A"] and calls == ["a", "b"]

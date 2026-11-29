@@ -1068,6 +1068,29 @@ def probe_books_save(st, sched_dir):
         pass
 
 
+PURE_MEMO = ("_code_only",)                              # pure text -> text functions the wave calls with the same input many times per pass
+
+
+def memo_pure(K):
+    """memoise the wave's pure text functions for this evaluation (same input -> same output; nothing else read): pin_api_gaps ran
+    _code_only 2,937 times over ~1/10 as many distinct files (36 s of the first gated row of every die, hub profile 04:55)"""
+    for name in PURE_MEMO:
+        fn = getattr(K, name, None)
+        if fn is None or getattr(fn, "_ot_sched_memo", False):
+            continue
+        memo = {}
+
+        def wrapped(txt, _fn=fn, _memo=memo):
+            if not isinstance(txt, str):
+                return _fn(txt)
+            k = hashlib.blake2b(txt.encode("utf-8", "surrogatepass"), digest_size=20).digest()
+            if k not in _memo:
+                _memo[k] = _fn(txt)
+            return _memo[k]
+        wrapped._ot_sched_memo = True
+        setattr(K, name, wrapped)
+
+
 def redirect_caches(K, AP, sched_dir):
     """point the wave's AP_DIR cache files at private copies in <sched>/cache: the host-tree receipt cache (copied fresh each pass, the
     shadow's own probe results added to the copy) and the phase-split diagnostic log.  Without this the sandbox refuses those writes and
@@ -1142,6 +1165,7 @@ def evaluate(dies, status_raw, rt_tools, sched_dir, ap_dir=None, coord=None, hub
     K.DRIVER_DIES.update(drive) if drive else None      # this process holds their drive lock (inherited from the daemon)
     real_caches = {n: getattr(K, n) for n in ("_receipt_cache_path", "_launch_safe_save", "PHASE_SPLIT_LOG") if hasattr(K, n)}
     redirect_caches(K, AP, sched_dir)                   # the wave's own cache/log writes go to private copies (they are refused elsewhere)
+    memo_pure(K)
     AP.log = lambda m: logs.append(str(m))
     AP.coord_append = lambda rel, line: logs.append(f"[coord_append {rel}] {line}")
     K._launch_safe_save = lambda *a, **k: None          # the tick's refusal cache file is never written by the shadow
