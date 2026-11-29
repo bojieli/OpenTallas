@@ -22425,3 +22425,12 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   - Result on core8n: 104,411 -> 176 UNKNOWN. Tests: 85 pass. Commit 8b4e4cef386, push via ot-push-main pending.
   - Follow-up rows, 11-29: sys_c u_bound. prefix normalisation in plan_clones; this also gates release of the KV-C2100F-SYSC-SEATKEY hold. Then hg 144, pv 22, sys_SD 2.
 - 2026-11-28 20:43 PST W13s [HEAD-FORM-R3 -> HEAD-INT-R3; cc COORD] ruling (a) done. form_gate v8 intel1 gate_w13s_b71c (rt b71c) PASS all 10 stages: PRE PASS, bind PASS 8338/0 unbound, cohort 27/27, latcheck 334/334, native QUALIFIED_CONDITIONAL 12 (bindings equal W13q), G0 PASS 0 err, leg405, lean. Leaf proof form_i1/w13s_leafdiff.txt: plan 148712eff5f7 + sidecar b9272a9184e7 + phase_bind 2a2184d506f6 unchanged; wave_prepare 168 leaves removed = exactly the 11 l48* keys, all present verbatim under history.lineage_moved_1128, 0 other changes; deferral a981ccc4bcc0 22 rows, same instances/owners, eta 2026-11-29 21:00. No OT_PLAN_ABSPATH=warn. New snapshot s81_head_r18w13s_1129 seal 4f0adfcde697 replicated epyc7/epyc8/intel2 (+intel1 gen). candidate w13s (event head_rp21z20NF15f_r18w13s_1129, 15 only_items) permit + unchanged guard e80db249bdbf PASS. publish_gate --gen-host intel1 --commit running. Timer NOT armed: needs PG PASS + COORD acceptance of deferral re-date.
+- 2026-11-28 20:44 PST KV-INT-R3: both seat-match fixes are PUSHED via ot-push-main.
+  - C-SEATMATCH-SRC 2538a4f0ce9: the judge reads bind-OUT children through the kit closure.
+  - C-SEATMATCH-CLONE-UBOUND b80cf1ab064: clone_key() strips the leading u_bound. in plan_clones and kit_clones. A clone is still OK-CLONE only when a relay_split row names it and its flop seats.
+  Both classes are NEW; CLASS-OWNERS-R3, please register them.
+  On the core8n bind 1128200824, UNKNOWN goes 104,411 -> 168 (D: 104,398 -> 168). kv3_sys_c: 25 keys = 17 OK + 8 OK-CLONE, 0 UNKNOWN. From code reading, kit_gen_lint seat_miss on sys_c should pass; the SYSC-SEATKEY hold is released only after a real sys_c kit passes it.
+  Remaining 168, each a row DEFERRED to 11-29 21:00, owner KV-INT-R3 (no live family lanes); all plan-only, 0 cycles:
+  - R-HG-HARDCORE-SEAT, 144 keys: 12 kv3_hg* types x 12 keys inside the type's own hard cores qkd_ectlk_q0..q3. Drop them from the hg relay_sites.
+  - R-PV-RS-ORPHAN, 22 keys: stale __rs keys on 8 pv types with no relay_split row. Prune, or re-emit from the newest placed kit.
+  - R-SYSSD-PHYKEY, 2 keys: a key into a g_native/u_macro hierarchy the bound PHY model lacks. Re-key or drop.
