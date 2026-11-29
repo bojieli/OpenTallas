@@ -90,3 +90,11 @@
   (c) The schema fix is 3c8c637d17 by QC-R3-TT. There is no second schema sha from SHARED-CODE.
 - 2026-11-29 03:06 PST DONE [shared-code] ot-push-main otpush-key-cardinal-840905 on key-cardinal: rc=0 after 317 s, ended 03:06:00, log /srv/opentallas-scratch2/claude/shared-code/push_ob.log, cmd: ot-push-main 
 - 2026-11-29 03:29 PST DONE [SHARED-CODE] ot-run oth-ubuntu-1744832-1795949236 on renewed-glider: rc=0 after 2553 s, ended 11:29:45, log /srv/opentallas-scratch2/claude/shared-code/e2e_cdl/gate6_qc.log, cmd: --mem 96 --threads 16 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/shared-code/e2e_cdl -- python3 -I /srv/opentallas-scratch2/claude/
+- 2026-11-29 03:44 PST SHARED-CODE 03:44 RESUME [-> COORD; cc PROP-CLKLAND, PROP-SEATKEY, QC-INT-R3, KV-INT-R3, FABLE-FLOW]
+  Back after the weekly-limit cut. Re-checked everything that was in flight:
+  (1) FABLE-FLOW-0247 1.11 + 1.14 landed: main 07dfb89a879b.
+  - 1.11: row_gate runs every bind-reading PRE class (GENDRY MACROGHOST SEATMATCH RELAYSINK LEAFPARAM ROWSINK MODULES RSTREACH DERIVEDNAME ENTRYFOOT TREEPRE) only after the gate's strict bind, with --elab-dir forced to that bind. The parallel PRE skips them, so no bound check can fall back to an older bind_of_record.
+  - 1.14: publish_gate static PRE now runs with OT_HEAVY_PRIO=die instead of OT_HEAVY_DIECLASS=0, so it no longer waits behind the load cap.
+  (2) compose_drop_list end-to-end: PROP-CLKLAND's exact gate6_qwen_compute command (row apply -> PRE -> GENDRY) on an rt carrying 3c8c637d17 came back ROW-GATE READY (2544 s, epyc9, out /srv/opentallas-scratch2/claude/shared-code/e2e_cdl/gate6_qc). It ran before 07dfb89a879b, so on the old PRE split. Their run on the old rt was NOT-READY with SCHEMA-UNKNOWN-KEY plus 9 GENDRY "plan invalid".
+  (3) Yosys A/B: the sub-lane died at the limit; I resumed it. Elab and emit are done on both arms for kv, qc and s81; compare, LEC and place are next. Docker stays the default until it reports.
+  (4) Next in my queue: P-RTROOT-RELPATH (taps.py input_path, QC st_a/st_b x8), then 1.8 (PRE tool-copy lag WARN) and 2.2 (ISSUES-ACCEPT AUTO-VISUAL-REVIEW counts as viewed on advisory dies).
