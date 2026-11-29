@@ -1265,3 +1265,4 @@
   - Projected at 3_place (the retained kit added +102k at 3_4): about 598k non-tap, still over 400k.
   - Cause: C-PLACE-SLEW-INFLATE / max-wire. Buffers run about 1 per 100um of wire, as on pc_v3 (+42k at 3_4). Split size does not change that.
   - KV is not acting on the cap until COORD rules. ring6e census follows.
+- 2026-11-29 08:22 PST DONE [kv-int-r3] ot-push-main otpush-outgoing-giraffe-2290314 on outgoing-giraffe: rc=0 after 410 s, ended 16:22:17, log none, cmd: ot-push-main 
