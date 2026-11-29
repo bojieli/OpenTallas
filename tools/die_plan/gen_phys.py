@@ -63,6 +63,38 @@ def cts_ndr_lines(env=None):
             if env.get("OT_CTS_NO_NDR") == "1" else [])
 
 
+def toolplace_lines(env=None):
+    """PILOT-TOOLPLACE 11-28 (owner pilot via COORD: "do all the tooling"; question: do S81 leaf failures go away when the TOOLS place
+    relays, buffers and clock taps instead of the generator seating them at plan coordinates?).  Opt-in OT_TOOLPLACE=1 in the gen env;
+    unset -> [] (kit unchanged).  Written last in config.mk ("override export"), so it beats the generator's own lines:
+      OT_TOOLPLACE_UNSEAT = 1      face_flops.tcl ff_toolplace_unseat: relay / station / reset-relay seats -> PLACED before GPL
+      OT_TAP_CAP_CASCADE = 1       clock_taps.tcl ejection chains: an over-cap tap hands sinks on through full neighbours
+      OT_TAP_REASSIGN_UM = R       reach of a re-assigned sink (OT_TOOLPLACE_TAP_REASSIGN_UM, default 400 um)
+      CTS_ARGS + -sink_clustering_size S -sink_clustering_max_diameter D   (OT_TOOLPLACE_CTS_CLUSTER="S D", default "30 60"):
+                                   TritonCTS local sink clusters bound under every tap
+      ENABLE_RESISTANCE_AWARE = 1  GRT resistance-aware layer assignment: long nets go to the low-R upper layers
+      OT_TOOLPLACE_CTS_REPAIR = 1  run_kit.sh runs the stock ORFS CTS repair_timing (setup + hold) instead of SKIP_CTS_REPAIR_TIMING=1
+                                   (OT_TOOLPLACE_CTS_REPAIR=0 in the gen env keeps the skip)."""
+    env = os.environ if env is None else env
+    if env.get("OT_TOOLPLACE", "").strip() != "1":
+        return []
+    reach = float(env.get("OT_TOOLPLACE_TAP_REASSIGN_UM", "400") or 400)
+    cl = (env.get("OT_TOOLPLACE_CTS_CLUSTER", "30 60") or "30 60").split()
+    if len(cl) != 2 or not all(re.fullmatch(r"[0-9]+(\.[0-9]+)?", v) for v in cl):
+        raise SystemExit(f"OT_TOOLPLACE_CTS_CLUSTER must be 'SIZE DIAMETER_UM', got {env.get('OT_TOOLPLACE_CTS_CLUSTER')!r}")
+    ndr = " -apply_ndr none" if env.get("OT_CTS_NO_NDR") == "1" else ""
+    out = ["# PILOT-TOOLPLACE 11-28 (gen env OT_TOOLPLACE=1): tools place relays / buffers / clock trees",
+           "override export OT_TOOLPLACE = 1",
+           "override export OT_TOOLPLACE_UNSEAT = 1",
+           "override export OT_TAP_CAP_CASCADE = 1",
+           f"override export OT_TAP_REASSIGN_UM = {reach:g}",
+           f"override export CTS_ARGS = -sink_clustering_enable -repair_clock_nets{ndr} -sink_clustering_size {cl[0]} -sink_clustering_max_diameter {cl[1]}",
+           "override export ENABLE_RESISTANCE_AWARE = 1"]
+    if env.get("OT_TOOLPLACE_CTS_REPAIR", "1").strip() != "0":
+        out.append("override export OT_TOOLPLACE_CTS_REPAIR = 1")
+    return out
+
+
 def _grt_cong_iters(budgets=None, tn=None):
     """FLOW-FIX-0100: GRT congestion iterations per round for generated kits (default 10; 0 or 30 = OpenROAD default, no flag).
     GRT-ITERS-PLAN (FABLE-FIX-S81-COL-RANKSEAT 11-22): in order GEN env OT_GRT_CONG_ITERS (an A/B), then the plan:
@@ -8943,6 +8975,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     import gen_rtl as _GRL
     cfg += hop_latch_leaf_lines(kd, zlk_spec, ft=_GRL.ft_hop_lockup(getattr(P, "raw", None), tn))
     cfg += latch_restore_hook_lines(cfg, kd)
+    cfg += toolplace_lines()   # PILOT-TOOLPLACE 11-28, opt-in OT_TOOLPLACE=1 (last: overrides)
     (kd / "config.mk").write_text("\n".join(cfg) + "\n")
     if macros and hold_ff_margin is not None:
         macro_ff_repair_stage(kd, macros, mlib)
@@ -10427,7 +10460,7 @@ docker run --rm --name "$NAME" --cpus="$CPUS" --memory="${MEM}g" --memory-swap="
         python3 -I /work/postplace_setup_stop.py --log /work/postplace_setup.log --stop \$(head -1 /work/postplace_setup_stop.on) --marker \$( [ -f /work/probe_through.on ] && echo /work/PROBE_STOPS.log || echo /work/FAIL_POSTCTS) --json /work/place_setup_stop.json; ppr=\$?; \
         if [ \$ppr = 6 ] && [ ! -f /work/probe_through.on ]; then rc=6; fi; fi; fi; fi; \
   if [ \$rc = 0 ] && { [ $GOAL = cts ] || [ $GOAL = grt ] || [ $GOAL = route ] || [ $GOAL = finish ]; }; then \
-    \$M cts SKIP_CTS_REPAIR_TIMING=1; rc=\$?; \
+    \$M cts SKIP_CTS_REPAIR_TIMING=\$(grep -q '^override export OT_TOOLPLACE_CTS_REPAIR = 1' /work/config.mk && echo 0 || echo 1); rc=\$?; \
     G5X=; G5F=\$(ls /work/run/results/asap7/*/base/5_1_grt.odb 2>/dev/null | head -1); C4F=\$(ls /work/run/results/asap7/*/base/4_cts.odb 2>/dev/null | head -1); \
     if [ \$rc = 0 ] && [ -n \"\$G5F\" ] && [ -n \"\$C4F\" ] && [ \"\$G5F\" -nt \"\$C4F\" ]; then G5X=1; echo \"OT_CTS_HOOKS_SKIPPED 5_1_grt.odb is newer than 4_cts.odb (resumed goal, FLOW-OPS-1000): tapbal / private_leaf / tt_setup cts / pregrt_ff_hold are not re-run, 4_cts.odb is kept so GRT is not redone on a rewritten CTS DB\" | tee -a /work/cts_hooks_skipped.log; fi; \
     if [ \$rc = 0 ] && [ -z \"\$G5X\" ] && grep -Eq '^export OT_(TAP_GRT_PRE|PINREG_PAD) = 1' /work/config.mk; then TB=\$(ls /work/run/results/asap7/*/base/4_cts.odb 2>/dev/null | head -1); [ -z \"\$TB\" ] || cp -p \"\$TB\" /work/4_cts_pretapbal.odb; \

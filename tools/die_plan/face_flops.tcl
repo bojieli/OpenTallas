@@ -1212,6 +1212,53 @@ ot_ff_tick hook_reset_taps
 # S81-P8 10-23: soft relay stations on their source-sink lines (kits with hard cores; gen_phys copies relay_mid.tcl)
 if {[file exists /work/relay_mid.tcl] && [info exists ::env(OT_RELAY_MID_RE)]} { source /work/relay_mid.tcl }
 ot_ff_tick hook_relay_mid
+# PILOT-TOOLPLACE 11-28 (owner pilot via COORD, opt-in OT_TOOLPLACE_UNSEAT=1, written by gen env OT_TOOLPLACE=1; unset = unchanged flow):
+# the TOOLS place the relay / station / reset-relay flops.  Every FIRM seat the hooks above wrote (ot_face_flops.txt rows whose kind matches
+# OT_TOOLPLACE_UNSEAT_RE: ft stations st<j>/lst<j>, hop latches, internal / core stations ist:/cst:, relay_sites relay / rank rows, reset
+# relays rrl:, landing reset collectors; and every ot_relay_mid.txt row) goes back to PLACED before GPL, so timing-driven global placement
+# and the resizer place them.  The cells stay in the netlist (no cycle change); pin registers (N/E/S/W), clock-landing rings / starts,
+# the reset entry and hard-core landing flops keep their seats.  The released names are listed in ot_toolplace_unseat.txt.
+proc ff_toolplace_unseat {} {
+  if {![info exists ::env(OT_TOOLPLACE_UNSEAT)] || $::env(OT_TOOLPLACE_UNSEAT) ne "1"} { return }
+  set re {^(st[0-9]+|lst[0-9]+|st0_explicit|hl|relay|rank|rrl:.*|cst:.*|ist:.*|cland:collector:.*)$}
+  if {[info exists ::env(OT_TOOLPLACE_UNSEAT_RE)] && $::env(OT_TOOLPLACE_UNSEAT_RE) ne ""} { set re $::env(OT_TOOLPLACE_UNSEAT_RE) }
+  foreach ch [chan names] { catch {flush $ch} }
+  set blk [ord::get_db_block]
+  set n 0; set kept 0; set gone 0; set by {}
+  set out [open $::env(RESULTS_DIR)/ot_toolplace_unseat.txt w]
+  set rows {}
+  set ff $::env(RESULTS_DIR)/ot_face_flops.txt
+  if {[file exists $ff]} {
+    set fh [open $ff r]
+    foreach ln [split [read $fh] "\n"] {
+      if {$ln eq ""} continue
+      set f [split $ln "\t"]
+      if {[regexp -- $re [lindex $f 1]]} { lappend rows [lindex $f 0] [lindex $f 1] } else { incr kept }
+    }
+    close $fh
+  }
+  set rm $::env(RESULTS_DIR)/ot_relay_mid.txt
+  if {[file exists $rm]} {
+    set fh [open $rm r]
+    foreach ln [split [read $fh] "\n"] { if {$ln ne ""} { lappend rows $ln relay_mid } }
+    close $fh
+  }
+  foreach {nm kind} $rows {
+    set i [$blk findInst $nm]
+    if {$i eq "NULL" || $i eq ""} { set i [$blk findInst [string map {"\[" "\\[" "\]" "\\]"} $nm]] }
+    if {$i eq "NULL" || $i eq ""} { incr gone; continue }
+    if {[$i getPlacementStatus] ne "FIRM"} continue
+    $i setPlacementStatus PLACED
+    puts $out "[$i getName]\t$kind"
+    incr n
+    regsub {[0-9]+$} [lindex [split $kind :] 0] {} k
+    dict incr by $k
+  }
+  close $out
+  puts "OT_TOOLPLACE_UNSEAT released $n generator seats to the tools (PLACED before GPL; $kept face/landing rows kept FIRM; $gone names not found) by kind: $by"
+}
+ff_toolplace_unseat
+ot_ff_tick hook_toolplace_unseat
 # S81-TYPES-5 11-07 NARROW-GUTTER class: hard placement blockages over macro gaps < OT_GUTTER_BLOCK_UM (opt-in, gutter_block.tcl)
 if {[file exists /work/gutter_block.tcl] && [info exists ::env(OT_GUTTER_BLOCK_UM)]} { source /work/gutter_block.tcl }
 # DIE-HEAD-69 11-05: core-output landing flops at their hard-core pins (kits with hard cores; gen_phys copies it)
