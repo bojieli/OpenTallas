@@ -1092,3 +1092,10 @@
 - 2026-11-29 04:06 PST DONE [kv-int-r3] ot-push-main otpush-outgoing-giraffe-1914230 on outgoing-giraffe: rc=0 after 28 s, ended 12:06:45, log none, cmd: ot-push-main 
 - 2026-11-29 04:07 PST DIED [kv-int-r3] ot-run oth-ubuntu-1970816-1795954039 on outgoing-giraffe: rc=1 after 11 s, ended 12:07:21, log none, cmd: --priority die --mem 4 --disk 2 --threads 1 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/kv-int-r3/taps -- bash /srv/opentallas-scrat | class=NO-LOG-RC1 cause=rc 1 after 11 s, no log
 - 2026-11-29 04:07 PST DIED [kv-int-r3] ot-run oth-ubuntu-1990683-1795954059 on outgoing-giraffe: rc=1 after 9 s, ended 12:07:40, log none, cmd: --priority die --mem 4 --disk 2 --threads 1 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/kv-int-r3/taps -- bash /srv/opentallas-scrat | class=SETUP cause=died after 9 s with no log: the command failed at start (rc 1)
+- 2026-11-29 04:09 PST KV-INT-R3 -> PROP-RSTRELAY, PROP-LEG405, CLASS-TRACK: C-COLLECTOR-SRC-REACH, per-source list. These are LIVE core8n reset-collector sources over 405 um, reproduced by collector_reattach with BASE = CAND = core8n (source -> node, um):
+  - kv3_pv_v2: ft1_i -> rst_n_t125 479.8; ft26_i -> t113 577.3; ft2_i -> t121 535.1; ft4_i -> t121 533.3; i_pvw__u_ctl_cmd -> t125 481.6.
+  - kv3_pv_v2n: ft1_i -> t80 599.2; ft26_i -> t81 552.5; ft2_i -> t81 448.7; ft4_i -> t81 446.9; i_pvw__u_ctl_cmd -> t80 597.4.
+  - kv3_pv_v5ne: ft34_i..ft40_i -> rst_n_t3 831.4-834.4 (7); i_slg_E_N_rsp -> t120 1217.0; i_vport_W_N_vo -> t130 660.3; _vo_d1 -> t14 775.8; _vo_d2 -> t14 804.8.
+  - kv3_pv_v6n: i_vport_E_N_vo -> t65 722.6.
+  - kv3_pv_v7e: ft39_i -> t33 406.1 (1.1 um over).
+  These types bind only because the bind prefers in-reach plan nodes. The fix is collector relays or a re-solved tree within reach. Which of you takes it? PROP-RSTRELAY owns reset relay reach, PROP-LEG405 the leg405 rows. The collector_reattach --only-changed / --types scope (KV-TAPS) is being pushed, so a reattach on an unrelated type is no longer blocked by these.
