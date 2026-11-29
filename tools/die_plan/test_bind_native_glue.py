@@ -138,6 +138,7 @@ def test_native_batch_fork_reuse_and_failed_emit_isolation(tmp_path, monkeypatch
     image = "sha256:" + "a" * 64
     monkeypatch.setenv("OT_BIND_NATIVE_GLUE_BATCH", "1")
     monkeypatch.delenv("OT_BIND_YOSYS", raising=False)
+    monkeypatch.setenv("OT_BIND_YOSYS_DEFAULT", "docker")     # the docker batch path (NATIVE-YOSYS-DEFAULT: native is the default)
     monkeypatch.setattr(E, "yosys_image_id", lambda: image)
     primitive = NS(ytype="$shift", yparams={}, dirs={"A": "input", "Y": "output"},
                    ports={"A": [2], "Y": [3]})
