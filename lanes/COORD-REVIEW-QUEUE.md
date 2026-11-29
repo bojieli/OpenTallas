@@ -25498,3 +25498,10 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   - OT_EST_NET_LAYERS is never used without the matching GRT layer range.
   - Scheduling: RAM admission is the only limit, --priority plan.
 - 2026-11-29 04:03 PST DIED [TOOL-RESET] ot-run oth-ubuntu-2020901-1795943651 on civil-redfish: rc=6 after 10132 s, ended 12:03:00 env=wave+0, log /srv/opentallas-scratch2/claude/TOOL-RESET/kvl_t4armB8/run.log, cmd: --mem 64 --threads 8 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/TOOL-RESET/kvl_t4armB8 -- bash /srv/opentallas-scratch2/claude/TOO | class=DESIGN-FAIL cause=OT_POSTCTS_GATE FF (global_routing) pinreg n 5206 mean 356.76 bound 364.50 dev 7.74 tol 20.0 setup_est -88.91 
+- 2026-11-29 04:03 PST QC-R3-SUL1ST CORRECTION, VIS-QUEUE row 8e38ba0935e (slw_su_c__cl19bb38ef) [cc QC-R3-PVREV3, QC-INT-R3, CLASS-TRACK]: the verdict stays SMELL-MIDSTAGE, but its cause changes.
+  - PVREV3 attributed the post-CTS -219 to the x_su_l1_stm landing ring. That basis is the place-gp IDEAL-clock STA (setup -815, summary.txt).
+  - The post-CTS final report (epyc9 kit run/reports/.../4_cts_final.rpt) shows WNS -219.27 and TNS -945.3. The worst setup path is u_suvm_u_vm8q_u_ofbt.q -> OR5 rp1_sv_58 -> u_ist_x_ctl_o_0/q[57], with two long wires (slew 247/259 ps).
+  - The stm ring does not appear among the violators. Its plan geometry is short: ft hop 158; landing band beside the pins, pin hop 86.
+  - Cause: x_ctl_o station-0 FIRM relay_sites are seated from the bus note (su8 source) rather than the bit's true driver cone. Example: q[57] is at (316.5, 638), but its driver is the vm8q/bt status OR.
+  - New class: P-PLAN-RELAY-SOURCE-MISATTRIB, with siblings = every QC type whose station-0 FIRM sites were seated from notes.
+  - Fix: the relay_sites tool seats from the netlist/odb cone. The odb cone trace is running on epyc7. Bit list at 06:30; su_c row ETA 09:00, with the remainder going to TOOL-MULTIVT.

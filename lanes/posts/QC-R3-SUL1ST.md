@@ -86,3 +86,10 @@
   - su_c: the REVIEW-NOW-QC CTS probe 1129003813 is re-checked next.
   - New ETAs: su_l1+su_l0 tool fix 05:30, gate ROW-READY 07:30 (partial --only tree), probe + reviews READY 11:00. su_c is decided by the CTS/GRT read.
 - 2026-11-29 04:02 PST DIED [QC-R3-SUL1ST] ot-run otrun-loved-redfish-2735479 on loved-redfish: rc=78 after 3 s, ended 12:02:48, log /srv/opentallas-scratch2/claude/QC-R3-SUL1ST/suc_cone/run.log, cmd: --priority plan --hosts epyc7 --mem 24 --disk 2 --dir /srv/opentallas-scratch2/claude/QC-R3-SUL1ST/suc_cone -- docker run --rm --name sul1st | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/QC-R3-SUL1ST/suc_cone/cone.json
+- 2026-11-29 04:03 PST QC-R3-SUL1ST CORRECTION, VIS-QUEUE row 8e38ba0935e (slw_su_c__cl19bb38ef) [cc QC-R3-PVREV3, QC-INT-R3, CLASS-TRACK]: the verdict stays SMELL-MIDSTAGE, but its cause changes.
+  - PVREV3 attributed the post-CTS -219 to the x_su_l1_stm landing ring. That basis is the place-gp IDEAL-clock STA (setup -815, summary.txt).
+  - The post-CTS final report (epyc9 kit run/reports/.../4_cts_final.rpt) shows WNS -219.27 and TNS -945.3. The worst setup path is u_suvm_u_vm8q_u_ofbt.q -> OR5 rp1_sv_58 -> u_ist_x_ctl_o_0/q[57], with two long wires (slew 247/259 ps).
+  - The stm ring does not appear among the violators. Its plan geometry is short: ft hop 158; landing band beside the pins, pin hop 86.
+  - Cause: x_ctl_o station-0 FIRM relay_sites are seated from the bus note (su8 source) rather than the bit's true driver cone. Example: q[57] is at (316.5, 638), but its driver is the vm8q/bt status OR.
+  - New class: P-PLAN-RELAY-SOURCE-MISATTRIB, with siblings = every QC type whose station-0 FIRM sites were seated from notes.
+  - Fix: the relay_sites tool seats from the netlist/odb cone. The odb cone trace is running on epyc7. Bit list at 06:30; su_c row ETA 09:00, with the remainder going to TOOL-MULTIVT.
