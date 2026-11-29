@@ -230,3 +230,67 @@ def test_cand_source_without_base_counterpart_fails_closed(tmp_path):
     b.write_text(json.dumps(base)); c.write_text(json.dumps(cand))
     out, rep = tmp_path / "o.json", tmp_path / "r.json"
     assert CR.main([str(b), str(c), str(out), str(rep)]) == 1 and not out.exists()
+
+
+# C-COLLSRC-INDEX-DRIFT (QC-R3-SCCLK 11-29): plan tree re-solved, sources still keyed on the sidecar's tree
+def test_sidecar_base_reattaches_drifted_type(tmp_path):
+    cand = _plan(_tree([0.0, 900.0]), copy.deepcopy(SRC))       # plan tree: rst_n_t1 now 1400 um from cws1_i
+    side = _side(copy.deepcopy(SRC))                             # sidecar tree: rst_n_t1 50 um from cws1_i (the keyed tree)
+    c, si = tmp_path / "c.json", tmp_path / "s.json"
+    c.write_text(json.dumps(cand, indent=1) + "\n"); si.write_text(json.dumps(side))
+    out, rep = tmp_path / "o.json", tmp_path / "r.json"
+    assert CR.main([f"sidecar:{si}", str(c), str(out), str(rep)]) == 0
+    got = json.loads(out.read_text())["partition_types"]
+    assert got["ctl"]["clock"]["landing_contract"]["collector_local_sources"][0]["node"] == "rst_n_t0"
+    assert got["ctl"]["clock"]["landing_contract"]["collector_tree"] == _tree([0.0, 900.0])   # the plan tree stays
+    assert got["other"] == cand["partition_types"]["other"]
+    r = json.loads(rep.read_text())
+    assert r["sidecar_base"] == {"used": ["ctl"], "skipped": {}}
+    assert r["reattached"]["ctl"]["added_collector_cycles"] == 0 and r["over"] == {}
+
+
+def test_sidecar_base_in_reach_plan_byte_identical(tmp_path):
+    cand = _plan(_tree([450.0, 0.0]), copy.deepcopy(SRC))
+    c, si = tmp_path / "c.json", tmp_path / "s.json"
+    c.write_text(json.dumps(cand, indent=1) + "\n"); si.write_text(json.dumps(_side(copy.deepcopy(SRC))))
+    out, rep = tmp_path / "o.json", tmp_path / "r.json"
+    assert CR.main([f"sidecar:{si}", str(c), str(out), str(rep)]) == 0
+    assert out.read_bytes() == c.read_bytes()
+    assert json.loads(rep.read_text())["sidecar_base"]["used"] == []
+
+
+def test_sidecar_base_far_on_both_trees_fails_closed(tmp_path):
+    cand = _plan(_tree([0.0, 900.0]), copy.deepcopy(SRC))
+    side = _side(copy.deepcopy(SRC))
+    side["collector"]["types"]["ctl"]["tree"] = _tree([0.0, 1500.0])
+    c, si = tmp_path / "c.json", tmp_path / "s.json"
+    c.write_text(json.dumps(cand)); si.write_text(json.dumps(side))
+    out, rep = tmp_path / "o.json", tmp_path / "r.json"
+    assert CR.main([f"sidecar:{si}", str(c), str(out), str(rep)]) == 1 and not out.exists()
+
+
+def test_bind_takes_in_reach_plan_node():
+    import landing_collector as LCO
+    plan_tree, side_tree = _tree([0.0, 900.0]), _tree([450.0, 0.0])
+    ptype = {"clock": {"landing_contract": _lcd(plan_tree, [dict(SRC[0], node="rst_n_t0", tap=0)])}}
+    row = {"tree": side_tree, "local_sources": [dict(SRC[0], node="rst_n_t1")], "children": []}
+    new, ch = LCO.plan_keyed_sources(ptype, row)
+    assert new is not row and new["local_sources"][0]["node"] == "rst_n_t0" and new["local_sources"][0]["tap"] == 0
+    assert row["local_sources"][0]["node"] == "rst_n_t1"                          # the sidecar row is not mutated
+    assert ch == [["local_sources", "cws1_i", "rst_n_t1", "rst_n_t0", 300.0]]
+    # plan and sidecar agree -> the same object
+    same = {"tree": side_tree, "local_sources": [dict(SRC[0], node="rst_n_t0", tap=0)], "children": []}
+    assert LCO.plan_keyed_sources(ptype, same) == (same, [])
+    # the sidecar node already in reach on the plan tree -> kept
+    near = _tree([0.0, 900.0]); near["relays"][2]["xy"] = [480.0, 0.0]
+    p2 = {"clock": {"landing_contract": _lcd(near, [dict(SRC[0], node="rst_n_t0", tap=0)])}}
+    assert LCO.plan_keyed_sources(p2, row) == (row, [])
+    # the sidecar tree is the tree of record (no soft plan tree) -> its keys stand
+    p3 = {"clock": {"landing_contract": dict(_lcd(plan_tree, [dict(SRC[0], node="rst_n_t0", tap=0)]),
+                                              collector_tree={"hard": True, "relays": []})}}
+    assert LCO.plan_keyed_sources(p3, row) == (row, [])
+    # collector table wrapper: unpatched table passes through unchanged
+    col = {"monitor": "reset", "types": {"ctl": same}}
+    assert LCO.plan_keyed_collector({"partition_types": {"ctl": ptype}}, col) == (col, {})
+    got, rep = LCO.plan_keyed_collector({"partition_types": {"ctl": ptype}}, {"types": {"ctl": row}})
+    assert got["types"]["ctl"]["local_sources"][0]["node"] == "rst_n_t0" and list(rep) == ["ctl"]

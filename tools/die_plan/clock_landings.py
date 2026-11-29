@@ -1296,6 +1296,14 @@ class Landings:
             raise LandingError(f"clock landing: unknown monitor mode {self.collector.get('monitor')}")
         self.parts = {p["name"]: p for p in plan["partitions"]}
         self.types = plan["partition_types"]
+        if self.collector and not self.dataflow:
+            # C-COLLSRC-INDEX-DRIFT 11-29: the collector walks the plan tree (effective_tree), so a source whose sidecar
+            # node is out of reach there takes the in-reach plan node (landing_collector.plan_keyed_sources); the bind,
+            # gen_phys.install_collector_event and landing_place all read this one table
+            import landing_collector as _LCK
+            self.collector, self.collector_plankey = _LCK.plan_keyed_collector(plan, self.collector)
+        else:
+            self.collector_plankey = {}
         ports = {p["id"]: p for p in plan["ports"]}
         self.rows = []
         self.region = {}

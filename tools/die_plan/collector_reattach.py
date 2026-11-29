@@ -31,6 +31,16 @@ root is the nearest same-depth relay of the new tree to the old root's site with
 root, up pins and parent seam must be unchanged, otherwise exit 1.  cand21c slw_fw_v3 (struct form: 117 -> 239
 relays) moved rst_n_t8 from (17.76, 273.12) to (583.71, 64.80).
 
+BASE = sidecar:SIDECAR (C-COLLSRC-INDEX-DRIFT, QC-R3-SCCLK 11-29): the type's tree was re-solved in CAND (more / renumbered
+taps) but its sources still carry the indices of the tree the as-built sidecar holds (QC 77f2 slw_sc_v3: published tree on
+116 taps, sources keyed on the sidecar's ~71-tap tree, 11 sources 409-1318 um; R6V4 slw_sc_v1 cl63e5a7a2 rst_n_t84 = added
+clk_t84, 1474 um, TT setup -246 ps).  There is no older plan to diff, so the BASE tree of such a type is the sidecar's
+collector.types[t].tree, and only for types that have a source / child over reach on their own CAND tree while every
+one of them is in reach on the sidecar tree (the tree the names were keyed on); every other type is left as CAND has it
+(byte-identical).  A type over reach on both trees, or with a moved tree root, is reported in sidecar_base.skipped and
+fails the over-reach check as before.  The bind takes in-reach plan nodes over out-of-reach sidecar nodes
+(landing_collector.plan_keyed_sources), so the plan row alone lands; --sidecar still syncs a sidecar copy.
+
 Orthogonal to reset_anchor.py (RELAY-ANCHOR): that one re-picks the START / local-reset relay NAMES at bind time by
 recorded site; this one moves the collector status sources in the plan when the tree snapshot itself is refreshed.
 """
@@ -213,6 +223,39 @@ def sync_sidecar(cand, side, types):
     return out
 
 
+def sidecar_base(cand, side, reach_um=405):
+    """BASE plan for BASE = sidecar:SIDECAR -> (base, report {used: [types], skipped: {type: why}}).  base shares CAND's
+    type dicts except the selected types, whose landing_contract is a copy with collector_tree := the sidecar tree."""
+    st = (side.get("collector") or {}).get("types") or {}
+    base = dict(cand, partition_types=dict(cand.get("partition_types") or {}))
+    rep = {"used": [], "skipped": {}}
+    lim = reach_um + 1e-6
+    for tn in sorted(base["partition_types"]):
+        lc = _lc(cand, tn)
+        if lc is None:
+            continue
+        bad = [h for h in source_hops(lc) if h[2] is None or h[2] > lim]
+        if not bad:
+            continue
+        row = st.get(tn)
+        tree = row.get("tree") if isinstance(row, dict) else None
+        if not isinstance(tree, dict) or not tree.get("relays") or tree.get("hard"):
+            rep["skipped"][tn] = "no soft sidecar collector tree"
+            continue
+        if list(tree.get("root") or []) != list(lc["collector_tree"].get("root") or []):
+            rep["skipped"][tn] = f"tree root {tree.get('root')} != plan {lc['collector_tree'].get('root')}"
+            continue
+        side_lc = dict(lc, collector_tree=tree)
+        still = [h for h in source_hops(side_lc) if h[2] is None or h[2] > lim]
+        if still:
+            rep["skipped"][tn] = f"{len(still)} source(s) over reach on the sidecar tree too: {still[:4]}"
+            continue
+        t = base["partition_types"][tn]
+        base["partition_types"][tn] = dict(t, clock=dict(t["clock"], landing_contract=side_lc))
+        rep["used"].append(tn)
+    return base, rep
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("base"); ap.add_argument("cand"); ap.add_argument("out"); ap.add_argument("report")
@@ -222,9 +265,15 @@ def main(argv=None):
     rb = Path(a.cand).read_bytes()
     cand = json.loads(rb)
     dump = _style(rb, cand)                     # detected before the edit: keep CAND's serialisation
-    base = json.loads(Path(a.base).read_text())
+    sbase = None
+    if a.base.startswith("sidecar:"):
+        base, sbase = sidecar_base(cand, json.loads(Path(a.base[len("sidecar:"):]).read_text()), a.reach_um)
+    else:
+        base = json.loads(Path(a.base).read_text())
     try:
         rep = reattach_plan(base, cand, a.reach_um)
+        if sbase is not None:
+            rep["sidecar_base"] = sbase
     except ValueError as e:
         print(f"COLLECTOR_REATTACH FAIL {e}")
         return 1

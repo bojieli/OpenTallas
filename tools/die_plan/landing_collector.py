@@ -33,6 +33,94 @@ def effective_tree(ptype, table_tree):
     return table_tree
 
 
+def _node_of(s):
+    return s.get("node") or f"rst_n_t{s.get('tap', 0)}"
+
+
+def _source_hop(tree_xy, s, node):
+    """max Manhattan hop from tree node to the status points of collector source / child s (the build_local rule);
+    None when the node is no relay of the tree or s states no point"""
+    if node not in tree_xy:
+        return None
+    pts = s.get("status_pins_xy_um") or ([s["xy_um"]] if s.get("xy_um") is not None else [])
+    if not pts:
+        return None
+    x, y = tree_xy[node]
+    return max(abs(p[0] - x) + abs(p[1] - y) for p in pts)
+
+
+def plan_keyed_sources(ptype, row, reach_um=405):
+    """C-COLLSRC-INDEX-DRIFT (QC-R3-SCCLK 11-29): one tree, one key.  The bind, its verify and kit gen walk the collector on
+    effective_tree (the soft PLAN landing_contract.collector_tree wins over the sidecar copy, S81-OTHERFAIL-1) but took the
+    source nodes from the sidecar row, keyed on the sidecar's own tree.  A plan row that re-solves the tree and reattaches
+    the sources (collector_reattach.py) therefore could not land without a hand-edited sidecar, and a stale index stayed
+    silently out of reach: QC slw_sc_v3 on 77f2, 11 sources 409-1318 um; the R6V4 slw_sc_v1 cl63e5a7a2 kit rst_n_t84 =
+    added clk_t84, 1474 um, TT setup -246 ps.
+
+    For a row of the sidecar collector.types whose effective tree IS the plan tree and whose sources / children match the
+    plan's by name / index, a source takes the PLAN node (and tap) only when that node is within reach_um of its status
+    points on the effective tree and the sidecar node is not (absent or over reach).  Every other source keeps the
+    sidecar node, so a plan and sidecar that agree, or a sidecar node already in reach, are byte-identical.
+    -> (row or a patched deep copy, [[group, name, sidecar node, plan node, plan hop um]])"""
+    import copy
+    lc = (((ptype or {}).get("clock") or {}).get("landing_contract")) or {}
+    if not isinstance(row, dict) or not isinstance(lc, dict):
+        return row, []
+    tree = effective_tree(ptype, row.get("tree"))
+    if tree is row.get("tree") or not isinstance(tree, dict):
+        return row, []                      # the sidecar tree is the tree of record: its keys stand
+    psrc = {s.get("name"): s for s in lc.get("collector_local_sources") or [] if isinstance(s, dict)}
+    srcs, kids = row.get("local_sources") or [], row.get("children") or []
+    pkids = lc.get("collector_children") or []
+    if sorted(psrc) != sorted(s.get("name") for s in srcs) or len(pkids) != len(kids):
+        return row, []                      # a stale sidecar by name is SIDECAR_STALE / stage_sidecar_collector_sync's
+    xy = {"rst_root_n": tree["root"], **{r["q"]: r["xy"] for r in tree.get("relays") or []}}
+    lim = reach_um + 1e-6
+    picks = []
+    for grp, pairs in (("local_sources", [(i, s, psrc[s.get("name")]) for i, s in enumerate(srcs)]),
+                       ("children", [(i, s, q) for i, (s, q) in enumerate(zip(kids, pkids))])):
+        for i, s, q in pairs:
+            sn, qn = _node_of(s), _node_of(q)
+            if sn == qn:
+                continue
+            hs, hq = _source_hop(xy, s, sn), _source_hop(xy, s, qn)
+            if hq is not None and hq <= lim and (hs is None or hs > lim):
+                picks.append((grp, i, q, [grp, s.get("name", f"child{i}"), sn, qn, round(hq, 3)]))
+    if not picks:
+        return row, []
+    out = copy.deepcopy(row)
+    for grp, i, q, _ in picks:
+        s = out[grp][i]
+        s["node"] = _node_of(q)
+        if "tap" in q:
+            s["tap"] = q["tap"]
+        else:
+            s.pop("tap", None)
+    return out, [p[3] for p in picks]
+
+
+def plan_keyed_collector(plan, collector, reach_um=405):
+    """plan_keyed_sources on every collector.types row of a sidecar collector table (None passes through).
+    -> (collector or a shallow copy with the patched rows, {type: changes}); one COLLECTOR-PLANKEY line per patched type"""
+    if not isinstance(collector, dict) or not isinstance(collector.get("types"), dict):
+        return collector, {}
+    pts = (plan or {}).get("partition_types") or {}
+    types, rep = None, {}
+    for tn, row in collector["types"].items():
+        if tn not in pts:
+            continue
+        new, ch = plan_keyed_sources(pts[tn], row, reach_um)
+        if ch:
+            types = types or dict(collector["types"])
+            types[tn] = new
+            rep[tn] = ch
+            print(f"COLLECTOR-PLANKEY {tn}: {len(ch)} source(s) take the plan node (sidecar node out of reach on the plan "
+                  f"tree): " + "; ".join(f"{n} {a}->{b} {h:.1f}um" for _, n, a, b, h in ch[:6]), file=sys.stderr)
+    if types is None:
+        return collector, {}
+    return dict(collector, types=types), rep
+
+
 def raw(n):
     return re.sub(r"^rst_n_t(\d+)$", r"rr_t\1", n)
 

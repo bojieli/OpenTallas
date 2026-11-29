@@ -49,6 +49,9 @@ class Verification:
         if any('reset_tree_anchor' in ((t or {}).get('clock') or {}) for t in raw.get('partition_types',{}).values()):
             raw=self.raw=self._anchored(raw)
         self.parts={p['name']:p for p in raw['partitions']};self.collector=table['collector']
+        if isinstance(self.collector,dict) and self.collector.get('monitor','reset')=='reset':
+            import landing_collector as _LCK   # C-COLLSRC-INDEX-DRIFT 11-29: the same plan-keyed sources the bind emitted
+            self.collector,_=_LCK.plan_keyed_collector(raw,self.collector)
         self.live_widths=live_widths
         self.ring_depths=planned_ring_depths(raw,table)
         self.transport_stages={}
