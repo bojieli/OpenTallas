@@ -321,5 +321,6 @@ def test_signed_names_reads_counter_cache_for_the_die(tmp_path):
     p = tmp_path / "c.json"
     p.write_text(json.dumps({"plans": {"a": {"die": "kv", "signed_types": {"t1": []}}, "b": {"die": "qc", "signed_types": {"t2": []}}}}))
     assert RN.signed_names({"die": "kv"}, p) == {"t1"}
+    assert RN.signed_names({"die": {"name": "kv", "outline_um": [1, 1]}}, p) == {"t1"}   # the plan form: die object
     assert RN.signed_names({}, p) == {"t1", "t2"}
     assert RN.signed_names({}, tmp_path / "missing.json") == set()

@@ -66,6 +66,8 @@ def signed_names(raw, cache=None):
     except (OSError, ValueError, AttributeError):
         return set()
     die = raw.get("die")
+    if isinstance(die, dict):         # plans carry die as an object {"name": ..., ...}
+        die = die.get("name")
     out = set()
     for ent in plans.values():
         if isinstance(ent, dict) and (not die or ent.get("die") == die):
