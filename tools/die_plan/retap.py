@@ -436,6 +436,13 @@ def repoint(old_raw, new_raw, old_path=None, new_path=None, types=None, taps_fn=
             ch = republish_tree(new_raw["partition_types"][tn], tr(tn))
             if ch:
                 rep.setdefault(tn, []).extend(ch)
+                # C-COLLECTOR-SRC-REACH 11-29: the whole-tree republish must not strand a collector source on a node
+                # that is now > 405 um away: re-pick over-reach sources at the same depth (reported, same shape)
+                import collector_reattach as _CRA
+                wr, still = _CRA.repick_type(new_raw, tn)
+                rep[tn].extend([["landing_contract." + w, "collector_src_repick", was, now, 0] for w, was, now in wr])
+                if still:
+                    rep[tn].append(["landing_contract.collector_local_sources", "collector_src_over_reach", len(still), 0, 0])
     if tapoff and todo:
         rep.update(_tapoff_close(new_raw, new_path, [tn for tn, _, _ in todo]))
     repick_types = set(own_todo)

@@ -309,3 +309,38 @@ def test_bind_plan_key_needs_equal_depth():
             r["depth"] = r["depth"] + 1
     row2 = dict(row, tree=deeper)
     assert LCO.plan_keyed_sources(ptype, row2) == (row2, [])                       # depth differs: sidecar key stands
+
+
+def test_repick_over_reach_unchanged_tree(tmp_path):
+    """C-COLLECTOR-SRC-REACH 11-29: same tree, a source keyed on the wrong tap (>405 um) takes the nearest same-depth relay"""
+    p = _plan(_tree([0.0, 900.0]), copy.deepcopy(SRC))          # cws1_i keyed rst_n_t1, 1400 um away: over reach
+    bad = tmp_path / "bad.json"; bad.write_text(json.dumps(p, indent=1) + "\n")
+    lc = p["partition_types"]["ctl"]["clock"]["landing_contract"]
+    assert CR.source_hops(lc)[0][2] > 405
+    assert CR.reattach_plan(copy.deepcopy(p), copy.deepcopy(p))["over"]       # default: nothing repicked, miss stays reported
+    rep = CR.reattach_plan(copy.deepcopy(p), p, repick_over_reach=True)
+    src = lc["collector_local_sources"][0]
+    assert src["node"] == "rst_n_t0" and src["tap"] == 0 and rep["over"] == {}
+    assert rep["reattached"]["ctl"]["added_collector_cycles"] == 0 and rep["reattached"]["ctl"]["repicked_over_reach"]
+    assert "other" not in rep["reattached"]                                      # in-reach type byte-identical
+    ok = _plan(_tree([450.0, 0.0]), copy.deepcopy(SRC))
+    b = tmp_path / "b.json"; b.write_text(json.dumps(ok, indent=1) + "\n")
+    out, rp = tmp_path / "o.json", tmp_path / "r.json"
+    assert CR.main([str(b), str(b), str(out), str(rp), "--repick-over-reach"]) == 0
+    assert out.read_bytes() == b.read_bytes()
+    assert CR.main([str(bad), str(bad), str(out), str(rp)]) == 1
+    assert CR.main([str(bad), str(bad), str(out), str(rp), "--repick-over-reach"]) == 0
+    fixed = json.loads(out.read_text())
+    assert fixed["partition_types"]["ctl"]["clock"]["landing_contract"]["collector_local_sources"][0]["node"] == "rst_n_t0"
+
+
+def test_repick_type_writer_guard():
+    """writer-side helper (retap / added_tap_recentre after a tree republish): in place, same depth, in-reach untouched"""
+    p = _plan(_tree([0.0, 900.0]), copy.deepcopy(SRC))
+    written, over = CR.repick_type(p, "ctl")
+    assert over == [] and [w for w in written if w[0].endswith(".node")] == [["collector_local_sources[0].node", None, "rst_n_t0"]]
+    assert CR.repick_type(p, "ctl") == ([], [])                 # idempotent
+    assert CR.repick_type(p, "other") == ([], [])               # in-reach type untouched
+    assert CR.repick_type(p, "absent") == ([], [])
+    p["partition_types"]["ctl"]["clock"]["landing_contract"]["collector_tree"].pop("root")
+    assert CR.repick_type(p, "ctl") == ([], [])                 # a tree without a root is never walked

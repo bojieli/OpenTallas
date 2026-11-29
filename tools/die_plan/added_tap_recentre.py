@@ -86,6 +86,8 @@ def republish(P, raw, tn, side=None):
     key = lambda r: (r.get("q"), r.get("d"), round(float(r["xy"][0]), 4), round(float(r["xy"][1]), 4))
     ko, kn = {key(r) for r in old["relays"]}, {key(r) for r in new["relays"]}
     lc["collector_tree"] = new
+    import collector_reattach as _CRA          # C-COLLECTOR-SRC-REACH 11-29: sources follow the republished tree
+    _CRA.repick_type(raw, tn)
     return len(old["relays"]), len(new["relays"]), len(kn - ko)
 
 
