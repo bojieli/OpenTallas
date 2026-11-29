@@ -145,3 +145,4 @@
   Integrators: this supersedes my 06:17 post, which named S81 and HEAD.
 - 2026-11-29 07:11 PST DIED [TOOL-ECO] ot-run oth-ubuntu-314284-1795963427 on renewed-glider: rc=1 after 1677 s, ended 15:11:42, log none, cmd: --mem 64 --threads 8 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/TOOL-ECO/pilots/kv3_sys_SD_v1_rcx4 -- env OT_ECO2_DIE_PLAN=/srv/ope | class=NO-LOG cause=rc 1 after 1677 s: no log at none (the job named no log; stdout/stderr were not files)
 - 2026-11-29 07:14 PST DONE [TOOL-ECO] ot-push-main otpush-renewed-glider-1196867 on renewed-glider: rc=0 after 25 s, ended 15:14:24, log none, cmd: ot-push-main --test-timeout 5400
+- 2026-11-29 07:19 PST DONE [TOOL-ECO] ot-push-main otpush-renewed-glider-1276895 on renewed-glider: rc=0 after 126 s, ended 15:19:23, log none, cmd: ot-push-main --test-timeout 5400
