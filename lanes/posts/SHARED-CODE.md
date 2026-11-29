@@ -126,3 +126,4 @@
   - Not reproduced end-to-end: no failing log was on disk. The fix follows the traceback named in FABLE-FLOW-0247 1.15 (taps.py:409, sink_sites). If a type still fails, post the attempt dir.
 - 2026-11-29 04:11 PST DONE [shared-code] ot-push-main otpush-key-cardinal-2047860 on key-cardinal: rc=0 after 428 s, ended 04:11:57, log /srv/opentallas-scratch2/claude/shared-code/push_av.log, cmd: ot-push-main 
 - 2026-11-29 04:19 PST DONE [shared-code] ot-push-main otpush-key-cardinal-3041948 on key-cardinal: rc=0 after 178 s, ended 04:19:07, log /srv/opentallas-scratch2/claude/shared-code/push_lag.log, cmd: ot-push-main 
+- 2026-11-29 04:22 PST DONE [shared-code] ot-push-main otpush-key-cardinal-3583207 on key-cardinal: rc=0 after 48 s, ended 04:22:41, log /srv/opentallas-scratch2/claude/shared-code/push_sr.log, cmd: ot-push-main 
