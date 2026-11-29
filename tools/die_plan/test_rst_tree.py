@@ -28,7 +28,10 @@ set ::NID 0
 proc ord::get_db_block {} {return blk}
 proc ord::get_db {} {return db}
 proc estimate_parasitics {args} {}
-proc repair_design {args} {incr ::REPAIRS; set ::RARGS $args}
+proc repair_design {args} {
+  incr ::REPAIRS; set ::RARGS $args; set ::FREE {}
+  foreach n [array names ::NNAME] {if {[info exists ::NBYN($::NNAME($n))] && !$::NDNT($n)} {lappend ::FREE $::NNAME($n)}}
+}
 set ::ROWS {}
 set ::REPAIRS 0
 # masters: name -> {pin dir ...}
@@ -68,6 +71,7 @@ proc blk {m args} {
     getDefUnits {return 1000}
     getInsts {return $::INSTS}
     getRows {return $::ROWS}
+    getNets {set r {}; foreach n [array names ::NNAME] {if {[info exists ::NBYN($::NNAME($n))]} {lappend r $n}}; return $r}
     findInst {set n [lindex $args 0]; if {[info exists ::IBYN($n)]} {return $::IBYN($n)}; return NULL}
     findNet {set n [lindex $args 0]; if {[info exists ::NBYN($n)]} {return $::NBYN($n)}; return NULL}
   }
@@ -82,6 +86,7 @@ proc bbp {id m} {
 proc netp {id m args} {
   switch $m {
     getName {return $::NNAME($id)}
+    setDoNotTouch {set ::NDNT($id) [lindex $args 0]}
     getITerms {return $::MEM($id)}
     getBTerms {return $::NBT($id)}
     isDoNotTouch {return $::NDNT($id)}
@@ -607,6 +612,23 @@ def order_ok(tmp_path, hook=None):
     return ok and out.index("OT_RST_TREE src u_rr.relay ") < out.index("OT_RST_TREE src lpad.q0 "), out
 
 
+def scope_ok(tmp_path, hook=None):
+    # the repair sees only the tree's own nets (rt names); every other net is dont-touch during it and restored after
+    body = ("set ::NDNT($::NBYN(net_b2)) 1\nset ::env(OT_RST_TREE) 1\nsource @HOOK@\n"
+            "set bad 0; foreach n $::FREE {if {![string match *_rt* $n]} {incr bad; puts \"FREE $n\"}}\n"
+            "foreach n {lpad.r1_qn tie_h pin_in u_rr.relay_qn} {if {[info exists ::NBYN($n)] && $::NDNT($::NBYN($n))} {incr bad; puts \"STUCK $n\"}}\n"
+            "if {[info exists ::NBYN(net_b2)] && !$::NDNT($::NBYN(net_b2))} {incr bad; puts \"LOST net_b2\"}\n"
+            "puts \"NFREE [llength $::FREE] BAD $bad\"\n")
+    rc, out = tree_ok(body, tmp_path, hook)
+    m = re.search(r"NFREE (\d+) BAD (\d+)", out)
+    return (rc == 0 and m is not None and int(m[1]) >= 3 and m[2] == "0"), out
+
+
+def test_repair_is_scoped_to_the_tree_nets(tmp_path):
+    ok, out = scope_ok(tmp_path)
+    assert ok, out
+
+
 SPECIAL = {
     "no_order": order_ok,
     "sync1": lambda t, m: sync_ok(t, m, 1),
@@ -622,6 +644,8 @@ SPECIAL = {
     "no_margin": margin_ok,
     "wire_default": margin_ok,
     "margins_default": margin_ok,
+    "no_scope": scope_ok,
+    "no_restore": scope_ok,
 }
 
 
@@ -647,6 +671,8 @@ MUTANTS = {
     "no_margin": ("if {[env CAP_MARGIN \"\"] ne \"\"} {lappend args -cap_margin $::env(CAP_MARGIN)}", ""),
     "wire_default": ("set wl [env OT_RST_TREE_REPAIR_WIRE_UM 0]", "set wl [env OT_RST_TREE_REPAIR_WIRE_UM 300]"),
     "margins_default": ('if {[env OT_RST_TREE_REPAIR_MARGINS 0] eq "1"} {', "if {1} {"),
+    "no_scope": ("    if {[catch {$n setDoNotTouch 1}]} continue", "    continue"),
+    "no_restore": ("   foreach n $held { $n setDoNotTouch 0 }", ""),
     "no_pin": ("    lappend leaves [list $it $par]\n   }\n  }\n  return $stuck\n }", "    lappend leaves {}\n   }\n  }\n  return $stuck\n }"),
     "no_cleanup": ("    if {$loads == 0} {", "    if {0} {"),
     "no_split": ("if {[llength $items] <= $fan && ($x1-$x0)+($y1-$y0) <= $hp} {return [list $items]}", "return [list $items]"),

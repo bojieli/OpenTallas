@@ -286,7 +286,7 @@ namespace eval ::ot_rst_tree {
   # LAUNCH levels (lv > 0): the copy sits halfway between its own D launcher and its cluster, so both legs shrink
   set up {}
   if {$lv > 0} { set U [d_driver $S]; if {$U ne {}} {set up [ctr $U]} }
-  set ncopy 0; set ninv 0; set after 0; set i 0; set oldnets {}; variable drivers
+  set ncopy 0; set ninv 0; set after 0; set i 0; set oldnets {}; variable drivers; variable newnets
   set movable [expr {[$S getPlacementStatus] eq "PLACED"}]
   foreach c $cls {
    lassign $c k items
@@ -303,9 +303,11 @@ namespace eval ::ot_rst_tree {
     if {[dict get $a keepnet]} {
      # S's net carries a port: S keeps driving it; the home cluster joins it there
      set pnet [$o getNet]
+     dict set newnets [$pnet getName] 1
     } else {
      set onet [$o getNet]
      set pnet [odb::dbNet_create $blk [uniq $blk "[$S getName]_rt_q"]]
+     dict set newnets [$pnet getName] 1
      $o disconnect; $o connect $pnet
      lappend oldnets [$onet getName]
     }
@@ -322,6 +324,7 @@ namespace eval ::ot_rst_tree {
     set kn [$blk findNet $k]
     [$drv findITerm [[[clkterm $S] getMTerm] getName]] connect $kn
     set pnet [odb::dbNet_create $blk [uniq $blk "${cn}_q"]]
+    dict set newnets [$pnet getName] 1
     [$drv findITerm $omt] connect $pnet
     seat $drv {*}$m
     incr ncopy
@@ -338,6 +341,7 @@ namespace eval ::ot_rst_tree {
        if {[$t isInputSignal]} {$t connect $pnet}
       }
       set nnet [odb::dbNet_create $blk [uniq $blk "[$drv getName]_rt_qn"]]
+      dict set newnets [$nnet getName] 1
       foreach t [$iv getITerms] { if {[$t isOutputSignal]} {$t connect $nnet} }
       seat $iv {*}$m
       incr ninv
@@ -468,7 +472,7 @@ namespace eval ::ot_rst_tree {
   return $cand
  }
  proc run {} {
-  variable taken; variable sw; variable drivers {}
+  variable taken; variable sw; variable drivers {}; variable newnets {}
   set blk [ord::get_db_block]; set db [ord::get_db]
   set dbu [$blk getDefUnits]
   set fan [env OT_RST_TREE_FANOUT 16]
@@ -605,8 +609,19 @@ namespace eval ::ot_rst_tree {
     if {[env SLEW_MARGIN ""] ne ""} {lappend args -slew_margin $::env(SLEW_MARGIN)}
     if {[env MATCH_CELL_FOOTPRINT 0] eq "1"} {lappend args -match_cell_footprint}
    }
-   repair_design {*}$args
-   puts "OT_RST_TREE_REPAIR buffers [expr {[llength [$blk getInsts]] - $n0}] args $args"
+   # SCOPE: repair_design is design-wide; every net this pass did not create (or keep for a source) is dont-touch for the
+   # call and restored after, so only the tree's own nets are buffered/resized (never a hold chain, never other logic)
+   set held {}; set nfree 0
+   foreach n [$blk getNets] {
+    if {[dict exists $newnets [$n getName]]} {incr nfree; continue}
+    if {[dnt_net $n]} continue
+    if {[catch {$n setDoNotTouch 1}]} continue
+    lappend held $n
+   }
+   set rc [catch {repair_design {*}$args} err opts]
+   foreach n $held { $n setDoNotTouch 0 }
+   if {$rc} {return -options $opts $err}
+   puts "OT_RST_TREE_REPAIR buffers [expr {[llength [$blk getInsts]] - $n0}] nets_in_scope $nfree held [llength $held] args $args"
   }
  }
 }
