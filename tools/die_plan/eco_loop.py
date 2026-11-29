@@ -1236,9 +1236,8 @@ def residual_pass(best, kit, runner, so, root, hold_margin, mem, cpus, run, imag
 
 # TOOL-ECO 11-29 (OWNER via COORD: "when ECO wins on a die, make it the default post-route step for that die's unclosed
 # types"): dies whose late ECO defaults to the eco2 engine, each added on its A/B pilot win (TOOL-ECO RESULT post)
-# COORD FABLE-FLOW-0647: a die flips only on a routed arm B with DRC 0 that beats arm A (tools/release/ab/eco2-qc-default-1129.json);
-# S81 and HEAD stay opt-in (OT_ECO_ENGINE=eco2) until theirs does
-ECO2_DEFAULT_DIES = frozenset({"qwen_compute"})
+# COORD ruling 506f8ff (11-29): eco2 is the default late ECO for unclosed types on every die; OT_ECO_ENGINE=prd opts out
+ECO2_DEFAULT_DIES = frozenset({"s81", "s81_head", "qwen_compute", "qwen_kvsys"})
 
 
 def die_of(kit):
