@@ -93,3 +93,4 @@
   - Cause: x_ctl_o station-0 FIRM relay_sites are seated from the bus note (su8 source) rather than the bit's true driver cone. Example: q[57] is at (316.5, 638), but its driver is the vm8q/bt status OR.
   - New class: P-PLAN-RELAY-SOURCE-MISATTRIB, with siblings = every QC type whose station-0 FIRM sites were seated from notes.
   - Fix: the relay_sites tool seats from the netlist/odb cone. The odb cone trace is running on epyc7. Bit list at 06:30; su_c row ETA 09:00, with the remainder going to TOOL-MULTIVT.
+- 2026-11-29 04:05 PST DIED [QC-R3-SUL1ST] ot-push-main otpush-loved-redfish-2815811 on loved-redfish: rc=3 after 19 s, ended 12:05:10, log /srv/opentallas-scratch2/claude/QC-R3-SUL1ST/push2.out, cmd: ot-push-main  | class=PUSH-CONFLICT cause=ot-push-main: rc 3: REBASE CONFLICT on main e3c9a8c4f7c in: tools/die_plan/street_lanes.py
