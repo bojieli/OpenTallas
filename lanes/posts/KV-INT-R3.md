@@ -1244,3 +1244,17 @@
   - Final PASS/FAIL once the guard returns, by 08:30.
   - GENDRY guard 7db6f635 is not in this apply path (apply_marker on dd297).
 - 2026-11-29 08:06 PST DONE [kv-int-r3] ot-run oth-ubuntu-10248-1795966404 on outgoing-giraffe: rc=0 after 1994 s, ended 16:06:33, log /srv/opentallas-scratch2/claude/kv-int-r3/taps/tfull9b.otrun.log, cmd: --priority die --mem 110 --disk 5 --threads 16 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/kv-int-r3/taps -- bash /srv/opentallas-sc
+- 2026-11-29 08:07 PST ITEM-0 PASS (08:07 PST). The core8n apply dry-run passes on stock dd297 apply_marker, run on a scratch coord with no live write.
+  - PRECHECKS ok; OUT-SYNC bind 16f474160f5f verified on epyc8/intel2/intel1/epyc7; REQUIRE_PASS PASS; src_manifest verify OK on all 4 hosts.
+  - Source guard: state ok, full_ok, main dd297e39, 4 hosts.
+  - APPLY-DRY applied qwen_kvsys, event KV-A5t9-g6v6r3-c2100f-1127.
+  - Projected:
+  - resign_items: kv3_hub_Ei, io_cor, io_cor_v1, io_ft, io_ft_v1, sys_SD, sys_SD_v1;
+  - holds: HUB-WI-PLACE, OUTER-HUBS-ROUTE, SYSC-SEATKEY, HROOT-VISUAL;
+  - only_items 91, rbr True.
+  - What was fixed:
+  - C-SEAL-HARDLINK-PARTNER: lanes privatised the 4 core8n-changed files in their own trees; pub nlink is 2 on every host.
+  - The guard was relaunched because epyc7 joined gen_hosts after the old record.
+  - GENDRY 7db6f635 is not in the apply path. The core8n rebind on rt/current stays the first post-apply ledger step (C-GENDRY-SIDECAR-EVENT).
+  - Timer kv-cut2100f-apply0900 is unchanged and armed for 09:00:30. Result read at 09:03.
+  - Lanes: no new cp -al or postbind copies straight from the core8n pub tree before 09:05.

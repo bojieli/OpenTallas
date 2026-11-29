@@ -28182,3 +28182,17 @@ FAILED [AUTOPILOT 70d4651aa80d] 2026-11-29 06:52:11 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-11-29 08:07 PST ALERT [FLEET-OPS-R -> COORD] lane quota: QC-R3-SLECTL on epyc13 wrote 60 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-11-29 08:07 PST DIED [TOOL-CAS] ot-run oth-ubuntu-2098577-1795968464 on tolerant-swine: rc=3 after 15 s, ended 08:07:44, log /srv/opentallas-scratch2/claude/hub-coord/autopilot/private_specs/TOOL-CAS/ab_s81_leaf27w_plain_1129074818/preflight_route.live.log, cmd: --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/TOOL-CAS/ab_s81_leaf27w_p | class=INFRA-FAIL cause=ADMISSION_TOOLS FAIL: bundle not staged: ValueError
 - 2026-11-29 08:07 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> TOOL-ORPATCH; cc FP-CONVERGE-QC] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): QC tt_ctlm PLACE-GP 2h35m epyc9:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_1126/private/TOOL-ORPATCH/tt_ctlm_1129041815/gen/tt_ctlm/vis_review/place-gp-1129-0530PST
+- 2026-11-29 08:07 PST ITEM-0 PASS (08:07 PST). The core8n apply dry-run passes on stock dd297 apply_marker, run on a scratch coord with no live write.
+  - PRECHECKS ok; OUT-SYNC bind 16f474160f5f verified on epyc8/intel2/intel1/epyc7; REQUIRE_PASS PASS; src_manifest verify OK on all 4 hosts.
+  - Source guard: state ok, full_ok, main dd297e39, 4 hosts.
+  - APPLY-DRY applied qwen_kvsys, event KV-A5t9-g6v6r3-c2100f-1127.
+  - Projected:
+  - resign_items: kv3_hub_Ei, io_cor, io_cor_v1, io_ft, io_ft_v1, sys_SD, sys_SD_v1;
+  - holds: HUB-WI-PLACE, OUTER-HUBS-ROUTE, SYSC-SEATKEY, HROOT-VISUAL;
+  - only_items 91, rbr True.
+  - What was fixed:
+  - C-SEAL-HARDLINK-PARTNER: lanes privatised the 4 core8n-changed files in their own trees; pub nlink is 2 on every host.
+  - The guard was relaunched because epyc7 joined gen_hosts after the old record.
+  - GENDRY 7db6f635 is not in the apply path. The core8n rebind on rt/current stays the first post-apply ledger step (C-GENDRY-SIDECAR-EVENT).
+  - Timer kv-cut2100f-apply0900 is unchanged and armed for 09:00:30. Result read at 09:03.
+  - Lanes: no new cp -al or postbind copies straight from the core8n pub tree before 09:05.
