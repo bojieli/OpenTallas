@@ -25,7 +25,11 @@
 # per port (default 12).  Inserted cells and nets are CLOCK / dont_touch; no SDC, port, function or tap change.
 # A port already in the window, or late (d-f max <= HI), is never touched: this hook only delays.
 # Lines: OT_FWB <port> ... per step, OT_FWB DONE <port> buffers=n d-f max a -> b min c -> d, OT_FWB SUMMARY.
-# Knobs: OT_FWB_HI (60), OT_FWB_LO (-285), OT_FWB_GAIN (2), OT_FWB_MAX (12), OT_FWB_BUFS, OT_FWB_CLOCK (clk).
+# Knobs: OT_FWB_HI (60), OT_FWB_LO (-285), OT_FWB_GAIN (2), OT_FWB_MAX (12), OT_FWB_BUFS, OT_FWB_CLOCK (clk),
+#   OT_FWB_WIN_HI (171.6) / OT_FWB_WIN_LO (-385): the stock receiver window; a port left outside it prints OT_FWB WINDOW-FAIL.
+# Safety (Opus reviews 11-29): any error rolls back every buffer and net this run made (ports back on their own nets), so
+# 4_1_cts.odb is either fully balanced and legalized or untouched; names are unique on a re-run; the final DONE / SUMMARY
+# numbers are measured after detailed_placement.
 
 # ---- pure decision helpers (tclsh-testable) -----------------------------------------------------------------------
 proc ot_fwb_knob {name default} {
@@ -42,6 +46,11 @@ proc ot_fwb_keep {before after lo gain} {
   lassign $after a0 a1
   if {$a0 eq "" || $a1 eq ""} { return 0 }
   expr {($a0 <= $b0 - $gain) && ($a1 >= $lo)}
+}
+proc ot_fwb_window {dfmax dfmin whi wlo} {
+  # PASS / FAIL against the stock receiver window, NA when no arrival pair
+  if {$dfmax eq "" || $dfmin eq ""} { return NA }
+  expr {($dfmax <= $whi && $dfmin >= $wlo) ? "PASS" : "FAIL"}
 }
 proc ot_fwb_bus_of {port} {
   # fclk_out_<x>[0] / fclk_out_<x> -> <x>
@@ -104,11 +113,16 @@ proc ot_fwb_measure {r} {
 proc ot_fwb_insert {block bm ain aout r} {
   dict with r {
     set old [$bt getNet]
-    set b [odb::dbInst_create $block $bm "ot_fwb_${tag}_$n"]
+    set k $n
+    while {[$block findInst "ot_fwb_${tag}_$k"] ne "NULL" || [$block findNet "ot_fwb_n_${tag}_$k"] ne "NULL"} { incr k }
+    set b [odb::dbInst_create $block $bm "ot_fwb_${tag}_$k"]
     if {$b eq "NULL"} { error "OT_FWB: cannot create buffer on $port" }
+    if {![dict exists $::ot_fwb_orig $port]} { dict set ::ot_fwb_orig $port [list $bt $old] }
+    lappend ::ot_fwb_objs $b
     $b setLocation [expr {int($px)}] [expr {int($py)}]
     $b setPlacementStatus PLACED
-    set nn [odb::dbNet_create $block "ot_fwb_n_${tag}_$n"]
+    set nn [odb::dbNet_create $block "ot_fwb_n_${tag}_$k"]
+    lappend ::ot_fwb_objs $nn
     $nn setSigType CLOCK
     set dt [$old isDoNotTouch]
     if {$dt} { $old setDoNotTouch 0 }
@@ -132,6 +146,7 @@ proc ot_fwb_remove_last {r} {
     $bt disconnect
     odb::dbInst_destroy $b
     odb::dbNet_destroy $nn
+    set ::ot_fwb_objs [lsearch -all -inline -not -exact [lsearch -all -inline -not -exact $::ot_fwb_objs $b] $nn]
     $bt connect $old
     if {$dt} { $old setDoNotTouch 1 }
     incr n -1
@@ -139,8 +154,31 @@ proc ot_fwb_remove_last {r} {
   }
   return $r
 }
+proc ot_fwb_rollback {block} {
+  # undo every edit of this run: each touched port back on its original net, every inserted buffer and net destroyed
+  set nb 0
+  dict for {port pair} $::ot_fwb_orig {
+    lassign $pair bt old
+    set dt [$old isDoNotTouch]
+    if {$dt} { $old setDoNotTouch 0 }
+    $bt disconnect
+    $bt connect $old
+    if {$dt} { $old setDoNotTouch 1 }
+  }
+  foreach o $::ot_fwb_objs {
+    if {[string match *dbInst* $o]} { $o setDoNotTouch 0; odb::dbInst_destroy $o; incr nb }
+  }
+  foreach o $::ot_fwb_objs {
+    if {[string match *dbNet* $o]} { $o setDoNotTouch 0; odb::dbNet_destroy $o }
+  }
+  set ::ot_fwb_orig {}; set ::ot_fwb_objs {}
+  return $nb
+}
 proc ot_fwb_run {} {
   set block [ord::get_db_block]
+  set ::ot_fwb_orig {}; set ::ot_fwb_objs {}
+  set whi [ot_fwb_knob OT_FWB_WIN_HI 171.6]
+  set wlo [ot_fwb_knob OT_FWB_WIN_LO -385]
   set hi [ot_fwb_knob OT_FWB_HI 60]
   set lo [ot_fwb_knob OT_FWB_LO -285]
   set gain [ot_fwb_knob OT_FWB_GAIN 2]
@@ -226,24 +264,44 @@ proc ot_fwb_run {} {
     }
     if {$redo} { estimate_parasitics -placement }
   }
-  set padded 0; set inwin 0; set left 0
+  set padded 0
   for {set i 0} {$i < $nr} {incr i} {
-    set r [ot_fwb_measure [lindex $recs $i]]
-    dict with r {
-      if {[llength $made]} {
-        foreach o $made { $o setDoNotTouch 1 }
-        incr padded
-      }
-      if {$dfmax ne "" && $dfmax <= $hi && $dfmin >= $lo} { incr inwin } elseif {$dfmax ne ""} { incr left }
-      lassign $d0 a0 b0
-      puts "OT_FWB DONE $port buffers=$n steps={$steps} d-f max $a0 -> $dfmax min $b0 -> $dfmin (target max <= $hi, min >= $lo)"
+    set r [lindex $recs $i]
+    if {[llength [dict get $r made]]} {
+      foreach o [dict get $r made] { $o setDoNotTouch 1 }
+      incr padded
     }
   }
   if {$padded && [llength [info procs ot_pg_standard_bind]]} { ot_pg_standard_bind fwdclk_balance }
-  if {$padded} { detailed_placement }
+  if {$padded} {
+    detailed_placement
+    check_placement -verbose
+  }
   estimate_parasitics -placement
-  puts "OT_FWB SUMMARY ports=$nr padded=$padded in_target=$inwin outside=$left rounds=$round hi=$hi lo=$lo"
+  # final numbers after legalization
+  set inwin 0; set left 0; set wfail 0
+  for {set i 0} {$i < $nr} {incr i} {
+    set r [ot_fwb_measure [lindex $recs $i]]
+    dict with r {
+      if {$dfmax ne "" && $dfmin ne "" && $dfmax <= $hi && $dfmin >= $lo} { incr inwin } elseif {$dfmax ne ""} { incr left }
+      set w [ot_fwb_window $dfmax $dfmin $whi $wlo]
+      lassign $d0 a0 b0
+      puts "OT_FWB DONE $port buffers=$n steps={$steps} d-f max $a0 -> $dfmax min $b0 -> $dfmin (target max <= $hi, min >= $lo) window=$w"
+      if {$w eq "FAIL"} {
+        incr wfail
+        puts "OT_FWB WINDOW-FAIL $port d-f max $dfmax min $dfmin outside stock window \[$wlo, $whi\] after $n buffers"
+      }
+    }
+  }
+  puts "OT_FWB SUMMARY ports=$nr padded=$padded in_target=$inwin outside=$left window_fail=$wfail rounds=$round hi=$hi lo=$lo win=\[$wlo,$whi\]"
 }
 if {![info exists ::ot_fwb_lib_only]} {
-  if {[catch { ot_fwb_run } e]} { puts "OT_FWB WARN: not applied: $e" }
+  if {[catch { ot_fwb_run } e]} {
+    set nb 0
+    if {[info exists ::ot_fwb_objs] && [llength $::ot_fwb_objs]} {
+      if {[catch { set nb [ot_fwb_rollback [ord::get_db_block]] } e2]} { error "OT_FWB: error $e and rollback failed: $e2" }
+      estimate_parasitics -placement
+    }
+    puts "OT_FWB WARN: not applied (rolled back $nb buffers): $e"
+  }
 }

@@ -53,7 +53,7 @@ def test_only_delays_and_is_fail_soft():
     t = TCL.read_text()
     # the hook never removes or resizes existing cells, never writes SDC, and an error is a WARN line, not a CTS failure
     assert "set_clock_latency" not in t and "write_sdc" not in t and "set_output_delay" not in t
-    assert re.search(r'catch \{ ot_fwb_run \} e\]\} \{ puts "OT_FWB WARN', t)
+    assert re.search(r'catch \{ ot_fwb_run \} e\]\} \{', t) and "OT_FWB WARN: not applied (rolled back" in t
     assert "setDoNotTouch 1" in t and "setSigType CLOCK" in t
 
 
@@ -65,3 +65,77 @@ def test_wired_opt_in_into_cts_post_and_kit():
     gp = (HERE / "gen_phys.py").read_text()
     assert '"tap_insertion.tcl", "fwdclk_balance.tcl"' in gp
     assert 'export OT_FWDCLK_BALANCE = 1' in gp
+
+
+def test_window_against_stock_receiver_window():
+    # cws3_o dry run at the 12-buffer cap: 77.5 / -70.0 is outside the internal target but inside the stock window
+    assert tcl("puts [ot_fwb_window 77.5 -70.0 171.6 -385]; puts [ot_fwb_window 172.0 0 171.6 -385]; "
+               "puts [ot_fwb_window 50 -390 171.6 -385]; puts [ot_fwb_window {} -1 171.6 -385]") == ["PASS", "FAIL", "FAIL", "NA"]
+
+
+MOCK = r"""
+namespace eval odb {}
+set ::log {}
+set ::cnt 0
+proc mkobj {kind} { incr ::cnt; set o "o${::cnt}_$kind"; set ::st($o,net) ""; set ::st($o,dt) 0; set ::alive($o) 1
+  proc $o {cmd args} "mockdo $o \$cmd \$args"; return $o }
+proc mockdo {o cmd a} {
+  switch -- $cmd {
+    getNet { return $::st($o,net) }
+    connect { set ::st($o,net) [lindex $a 0] }
+    disconnect { set ::st($o,net) "" }
+    isDoNotTouch { return $::st($o,dt) }
+    setDoNotTouch { set ::st($o,dt) [lindex $a 0] }
+    findITerm { set it "${o}_[lindex $a 0]"; if {![info exists ::st($it,net)]} { set ::st($it,net) ""; proc $it {cmd args} "mockdo $it \$cmd \$args" }; return $it }
+    findInst - findNet { return [expr {[info exists ::names([lindex $a 0])] ? "X" : "NULL"}] }
+    default { return "" }
+  }
+}
+proc odb::dbInst_create {block bm name} { set ::names($name) 1; return [mkobj dbInst] }
+proc odb::dbNet_create {block name} { set ::names($name) 1; return [mkobj dbNet] }
+proc odb::dbInst_destroy {o} { unset ::alive($o) }
+proc odb::dbNet_destroy {o} { unset ::alive($o) }
+set blk [mkobj block]
+set orig [mkobj dbNet]
+set bt [mkobj bterm]
+$bt connect $orig
+$orig setDoNotTouch 1
+set ::ot_fwb_orig {}; set ::ot_fwb_objs {}
+set r [dict create port {fclk_out_x[0]} bt $bt tag fclk_out_x_0_ px 0 py 0 n 0 last {} made {}]
+"""
+
+
+def test_insert_remove_rollback_restore_port_net():
+    out = tcl(MOCK + r"""
+set r [ot_fwb_insert $blk BUF A Y $r]
+set n1 [$bt getNet]
+set r [ot_fwb_insert $blk BUF A Y $r]
+set n2 [$bt getNet]
+puts [expr {$n1 ne $orig && $n2 ne $n1}]
+puts [expr {[[lindex [dict get $r made] 2]_A getNet] eq $n1}]
+set r [ot_fwb_remove_last $r]
+puts [expr {[$bt getNet] eq $n1}]
+puts [llength $::ot_fwb_objs]
+puts [ot_fwb_rollback $blk]
+puts [expr {[$bt getNet] eq $orig}]
+puts [$orig isDoNotTouch]
+puts [llength [array names ::alive *_dbInst]]
+""")
+    # 2 inserts chain port <- b1 <- b2; drop restores b1; rollback destroys b1 and puts the port back on its own net, dont_touch kept
+    assert out == ["1", "1", "1", "2", "1", "1", "1", "0"]
+
+
+def test_rerun_names_are_unique():
+    out = tcl(MOCK + r"""
+set ::names(ot_fwb_fclk_out_x_0__0) 1
+set ::names(ot_fwb_n_fclk_out_x_0__1) 1
+set r [ot_fwb_insert $blk BUF A Y $r]
+puts [lsort [array names ::names ot_fwb_*_2]]
+""")
+    assert out == ["ot_fwb_fclk_out_x_0__2", "ot_fwb_n_fclk_out_x_0__2"]
+
+
+def test_gen_phys_passes_every_knob():
+    gp = (HERE / "gen_phys.py").read_text()
+    for k in ("OT_FWB_HI", "OT_FWB_LO", "OT_FWB_GAIN", "OT_FWB_MAX", "OT_FWB_BUFS", "OT_FWB_CLOCK", "OT_FWB_WIN_HI", "OT_FWB_WIN_LO"):
+        assert f'"{k}"' in gp, k

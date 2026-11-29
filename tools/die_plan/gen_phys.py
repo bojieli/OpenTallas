@@ -8933,7 +8933,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
            # C-FWDCLK-PHASE-BALANCE 11-29: opt-in forwarded-clock export branch balance (fwdclk_balance.tcl, sourced by cts_post.tcl);
            # OT_FWB_* knobs pass through; unset = unchanged
            *(["export OT_FWDCLK_BALANCE = 1"] if os.environ.get("OT_FWDCLK_BALANCE", "").strip() == "1" else []),
-           *[f"export {k} = {os.environ[k].strip()}" for k in ("OT_FWB_HI", "OT_FWB_LO", "OT_FWB_GAIN", "OT_FWB_MAX", "OT_FWB_BUFS")
+           *[f"export {k} = {os.environ[k].strip()}" for k in ("OT_FWB_HI", "OT_FWB_LO", "OT_FWB_GAIN", "OT_FWB_MAX", "OT_FWB_BUFS", "OT_FWB_CLOCK", "OT_FWB_WIN_HI", "OT_FWB_WIN_LO")
              if os.environ.get("OT_FWDCLK_BALANCE", "").strip() == "1" and os.environ.get(k, "").strip()],
            # DIE-HEAD-17 reg_spine: the plan balances the spine taps and sizes the core early-tap branches, so the
            # flow tap_balance pass (incl. its core re-hang pass) only reports
