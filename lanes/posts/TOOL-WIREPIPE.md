@@ -21,3 +21,4 @@
 - 2026-11-29 01:00 PST DONE [TOOL-WIREPIPE] ot-push-main otpush-civil-redfish-1444513 on civil-redfish: rc=0 after 68 s, ended 09:00:20, log none, cmd: ot-push-main --test-timeout 5400
 - 2026-11-29 01:08 PST DONE [TOOL-WIREPIPE] ot-run oth-ubuntu-2027360-1795942266 on renewed-glider: rc=0 after 1063 s, ended 09:08:47 env=wave+0, log none, cmd: --mem 64 --threads 8 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/TOOL-WIREPIPE -- env WP_POSTPLACE=1 bash tool/run_paths.sh /srv/ope
 - 2026-11-29 01:12 PST DONE [TOOL-WIREPIPE] ot-push-main otpush-civil-redfish-1897628 on civil-redfish: rc=0 after 89 s, ended 09:12:28, log none, cmd: ot-push-main --test-timeout 5400
+- 2026-11-29 01:27 PST DONE [TOOL-WIREPIPE] ot-run oth-ubuntu-2714100-1795943397 on renewed-glider: rc=0 after 1070 s, ended 09:27:44 env=wave+0, log none, cmd: --mem 64 --threads 8 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/TOOL-WIREPIPE -- bash tool/run_paths.sh /srv/opentallas-scratch2/cl
