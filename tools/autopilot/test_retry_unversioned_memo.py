@@ -74,7 +74,7 @@ class T(unittest.TestCase):
         self.assertEqual(len(self.calls), 16)
 
     def test_transient_error_not_memoised(self):
-        self.result = lambda src: {"src_commit": "", "flow_tag": "", "error": "src commit abc not found on origin (main): push it"}
+        self.result = lambda src: {"src_commit": "", "flow_tag": "", "error": "flow watch list tools/flow_canary/canaries.json unreadable"}
         self.ap.retry_unversioned(self.st)
         self.ap.retry_unversioned(self.st)
         self.assertEqual(len(self.calls), 16)
@@ -98,6 +98,38 @@ class T(unittest.TestCase):
         ap.RETRY_UNVERSIONED_S = 180
         ap.retry_unversioned(self.st)                       # resumes: the rest, not the memoised first batch
         self.assertEqual(len(self.calls), 8)
+
+
+    def test_slow_key_does_not_hold_phase(self):
+        ap = self.ap
+        ap.RETRY_UNVERSIONED_S = 2.0
+        ap.RETRY_UNVERSIONED_GUARD_S = 1.0
+
+        def result(src):
+            if src.endswith("%040d" % 3):
+                time.sleep(8)                               # a missing-commit origin fetch
+            return {"src_commit": "", "flow_tag": "", "error": NEG}
+        self.result = result
+        t = time.time()
+        ap.retry_unversioned(self.st)
+        self.assertLess(time.time() - t, 3.5)               # not 8 s
+        m = self.memo()
+        self.assertEqual(len([k for k in m if k != "_cursor"]), 7)      # the 7 fast keys memoised, the slow one retried next tick
+        self.assertEqual(m["_cursor"], "j02")
+
+    def test_src_missing_memo_one_hour(self):
+        self.result = lambda src: {"src_commit": "", "flow_tag": "", "error": "src commit abc not found on origin (main): push it"}
+        self.ap.retry_unversioned(self.st)
+        n = len(self.calls)
+        self.ap.retry_unversioned(self.st)
+        self.assertEqual(len(self.calls), n)                # skipped within the hour
+        m = self.memo()
+        for k in m:
+            if k != "_cursor":
+                m[k]["t"] -= 3700
+        (Path(self.tmp.name) / "retry_unversioned_memo.json").write_text(json.dumps(m))
+        self.ap.retry_unversioned(self.st)
+        self.assertEqual(len(self.calls), 2 * n)
 
 
 if __name__ == "__main__":

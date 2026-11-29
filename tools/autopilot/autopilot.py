@@ -3576,7 +3576,6 @@ def retry_unversioned(st):
     round-robin cursor in small parallel batches and stops GUARD s before the phase budget, the rest resumes next tick."""
     # WF-1 11-14 (#4): resolve_provenance (git rev-parse / fetch / flow-tag diffs) is per (src, flow, die), not per job, and its
     # git calls are independent: resolve each distinct key once, on a small thread pool, then walk the jobs
-    from concurrent.futures import ThreadPoolExecutor
     t0 = time.time()
     limit = RETRY_UNVERSIONED_S - RETRY_UNVERSIONED_GUARD_S
     memo = _ru_memo_load()
@@ -3604,17 +3603,37 @@ def retry_unversioned(st):
         except Exception as e:                      # a failed lookup is retried next tick
             return k, {"src_commit": "", "flow_tag": "", "error": f"{type(e).__name__}: {e}"[:200]}
     pending = list(dict.fromkeys((j["src"], j.get("flow", ""), j.get("die")) for j in todo))
-    with ThreadPoolExecutor(max_workers=6) as ex:
-        while pending and time.time() - t0 < limit:
-            batch, pending = pending[:6], pending[6:]
-            provs.update(ex.map(_one, batch))
+    # 11-29 (COORD 4.14): one slow key (a missing src commit fetches origin for up to 300 s) must not hold the phase: every key goes to the
+    # pool at once, results are taken as they finish until the budget guard, and a key still running is left for the next tick (no wait).
+    import threading                                     # daemon workers: a key still running at the guard never holds the tick's exit
+    work = list(reversed(pending))
+    wlock = threading.Lock()
+
+    def _worker():
+        while True:
+            with wlock:
+                if not work:
+                    return
+                k = work.pop()
+            kk, r = _one(k)
+            provs[kk] = r
+    workers = [threading.Thread(target=_worker, daemon=True) for _ in range(min(6, len(pending)))]
+    for w in workers:
+        w.start()
+    for w in workers:
+        w.join(timeout=max(0.0, limit - (time.time() - t0)))
+    with wlock:
+        work.clear()                                     # keys not started by the guard: next tick
     done_n = 0
     stopped = None
     for j in todo:
         k = (j["src"], j.get("flow", ""), j.get("die"))
-        if done_n >= RETRY_UNVERSIONED_MAX or time.time() - t0 > RETRY_UNVERSIONED_S or k not in provs:
-            stopped = j
-            log(f"RETRY-UNVERSIONED budget used ({done_n} promoted, {time.time() - t0:.0f} s, {skipped} memo-skipped): rest next tick from {j['id']}")
+        if k not in provs:                               # still resolving (or cut by the guard): next tick, others go on
+            if stopped is None:
+                stopped = j
+            continue
+        if done_n >= RETRY_UNVERSIONED_MAX or time.time() - t0 > RETRY_UNVERSIONED_S:
+            stopped = stopped or j
             break
         prov = dict(provs[k])
         if prov.get("error"):
@@ -3626,6 +3645,8 @@ def retry_unversioned(st):
                 if not rc_:
                     if str(prov["error"]).startswith(RETRY_NEGATIVE_PREFIXES):
                         memo[j["id"]] = {"key": _ru_job_key(j, fp), "t": time.time(), "verdict": "no-promotion"}
+                    elif str(prov["error"]).startswith("src commit "):      # origin fetch of a missing commit costs up to 300 s: retry hourly, not every tick
+                        memo[j["id"]] = {"key": _ru_job_key(j, fp), "t": time.time() - RETRY_UNVERSIONED_MEMO_S + 3600, "verdict": "src-missing"}
                     continue
                 j["resign_carry"] = rc_
                 prov = {"src_commit": prov.get("src_commit") or j.get("src_commit", ""), "flow_tag": rc_["flow_tag"]}
@@ -3643,6 +3664,8 @@ def retry_unversioned(st):
         log(f"PROMOTE {j['id']} {j['die']}/{j['type']}: SIGNED-UNVERSIONED -> signed.tsv (src {j['src_commit'][:12]}, "
             f"flow {j['flow_tag']}" + (f" via RE-SIGN {j['resign_carry']['host']}:{j['resign_carry']['record']}"
                                        if j.get("resign_carry") else "") + ")")
+    if stopped is not None:
+        log(f"RETRY-UNVERSIONED budget used ({done_n} promoted, {time.time() - t0:.0f} s, {skipped} memo-skipped, {len(provs)}/{len(pending)} keys resolved): rest next tick from {stopped['id']}")
     memo["_cursor"] = str(stopped["id"]) if stopped is not None else ""
     if memo["_cursor"]:                                  # resume AT the stopped job: cursor is "just before" it
         prev = [str(x.get("id")) for x in cands if str(x.get("id")) < memo["_cursor"]]
