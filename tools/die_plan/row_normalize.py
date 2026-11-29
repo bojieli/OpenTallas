@@ -27,10 +27,12 @@ left behind, in a core or off the site grid (ADV-SITE-IN-MACRO / SITEGRID).  The
     6 R8       r8_refresh.py: the as-built land_r8 table and every land_r8_extra table re-derived from this plan's bind head, ALWAYS
                before the bind (R8 drift is reported as fixed, never left for the strict bind to find as R8_STALE).
 
-  0 WIREPIPE (DEFAULT ON, COORD ruling 506f8ff 11-29; off: --skip wirepipe or OT_WIREPIPE=0): wire_pipe.solve on the touched
-               types that are not signed (counter cache; unreadable = none known signed): every plain internal_stations chain
-               whose length needs more stations than it has gets them (sibling sets all-or-none, inserted at the longest hop);
-               REPRICE then carries the new depth into the lanes.  ft / relay_depth legs are count-only here (ledger rows).
+  0 WIREPIPE (DEFAULT ON, COORD ruling 506f8ff 11-29; off: --skip wirepipe or OT_WIREPIPE=0): wire_pipe.solve under the die's
+               hop law (die.reach_um, 405 um) on the types that are not signed (counter cache; unreadable = none known
+               signed) -- the touched types, or every type with OT_WIREPIPE_SCOPE=all.  Every leg that needs more stations
+               gets them, sibling sets all-or-none (a set holding a signed type emits nothing): internal_stations chains at
+               the longest hops, relay_depth rows D += n, ft slots re-staged per bit on legal sites with the crossing lanes
+               repriced (wire_pipe.ft_restage).  REPRICE then carries the internal-station depth into the lanes.
 
 Each step only touches what differs from BASE; a plan equal to BASE is returned byte-equal (no step fires).  Every step writes
 a report row; nothing is silently dropped.  --skip STEP leaves one out (reprice, legal, tapname, landremap, retap).
@@ -83,17 +85,29 @@ def step_wirepipe(raw, types, signed=(), plan_path=None, calib=None):
     if not want:
         return {}
     c = WP.load_calib(calib)
+    c["hop_limit_um"] = WP.plan_hop_limit(raw) or c.get("hop_limit_um")   # the die's hop law (die.reach_um)
+    kinds = tuple(k for k in os.environ.get("OT_WIREPIPE_KINDS", "ist,relay,ft").split(",") if k)
+    pt = _pt(raw)
+    has = {"ist": "internal_stations", "relay": "relay_depth", "ft": "ft_slots"}
+    kinds = tuple(k for k in kinds if any(pt[tn].get(has[k]) for tn in want))   # no slot of a kind: its solver is not run
+    if not kinds:
+        return {}
     rx = "^(" + "|".join(re.escape(tn) for tn in want) + ")$"
-    _P, legs, delta, _sset, _pm = WP.solve(raw, str(plan_path or "plan.json"), c, rx, ("ist",))
+    _P, legs, delta, sset, _pm = WP.solve(raw, str(plan_path or "plan.json"), c, rx, kinds)
+    signed = set(signed)                     # a sibling set holding a signed type emits nothing (signed types untouched)
+    bad = {sset[k] for k in legs if k[0] in signed and delta.get(k)}
+    for k in legs:
+        if sset[k] in bad and delta.get(k):
+            legs[k]["emit_blocked"] = "sibling set holds a signed type"
     legs = {k: v for k, v in legs.items() if k[0] in want}
-    ops = WP.emit_ops(raw, legs, delta)
+    ops = WP.emit_ops(raw, legs, delta, kinds, plan_path, c.get("hop_limit_um") or WP.reach_um(c))
     if not ops:
         return {}
     ap, _sk, st, stale = AO.apply(raw, ops)
     out = {}
     for k in sorted(legs, key=str):
-        if delta.get(k, 0) > 0 and legs[k].get("emit") == "ops" and not legs[k].get("emit_blocked") and legs[k]["need"] != WP.LOGIC:
-            out.setdefault(k[0], []).append(f"ist{k[2]}:+{delta[k]} ({legs[k]['L_um']} um)")
+        if delta.get(k, 0) > 0 and legs[k].get("emit") in WP.EMITTABLE and not legs[k].get("emit_blocked") and legs[k]["need"] != WP.LOGIC:
+            out.setdefault(k[0], []).append(f"{k[1]}{k[2]}:+{delta[k]} ({legs[k].get('L_um')} um)")
     if st:
         out["_stale"] = [str(x) for x in stale[:5]]
     return out
@@ -508,11 +522,15 @@ def normalize_plan(braw, raw, tree=None, base_path=None, plan_path=None, skip=()
     prot = {}
     base_trees = {}
     old_taps = None
-    if "wirepipe" not in skip and os.environ.get("OT_WIREPIPE", "1").strip() != "0" and types:
+    if "wirepipe" not in skip and os.environ.get("OT_WIREPIPE", "1").strip() != "0" and (
+            types or os.environ.get("OT_WIREPIPE_SCOPE", "touched").strip() == "all"):
         t0 = time.time()
         sg = hooks["signed"] if "signed" in hooks else signed_names(raw)
+        scope = os.environ.get("OT_WIREPIPE_SCOPE", "touched").strip()     # touched | all (every unclosed type)
+        wtypes = list(_pt(raw)) if scope == "all" else types
+        rep["wirepipe_scope"] = scope
         with in_tree(tree):
-            r = step_wirepipe(raw, types, sg, plan_path)
+            r = step_wirepipe(raw, wtypes, sg, plan_path)
         rep["steps"]["wirepipe"] = r
         rep["wirepipe_signed_skipped"] = sorted(set(types) & set(sg))
         rep["seconds"]["wirepipe"] = round(time.time() - t0, 1)

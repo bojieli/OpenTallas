@@ -505,3 +505,79 @@ def test_ingress_equalise_one_latency_per_bus_and_aligned_port_bits():
     assert [x["D"] for x in items[3:5]] == [1, 1]
     assert items[5]["D"] == 0
     assert items[0]["group"] == items[2]["group"] != items[3]["group"]
+
+
+# ---- TOOL-WIREPIPE: hop law, relay D emission, ft restage (ported from PROP-LEG405 ft_restage380b.py)
+def test_hop_law_raises_ist_and_relay_need():
+    c = cal()
+    c["hop_limit_um"] = 405.0
+    raw = plan_with(ist_len=2000.0, relay_path=1300.0)
+    legs = legs_of(raw, c)
+    assert legs[("T", "ist", 0)]["need"] >= 4                  # ceil(2000 / 405) - 1
+    assert legs[("T", "relay", 0)]["need"] >= 3                # ceil(1300 / 405) - 1
+    assert W.plan_hop_limit({"die": {"name": "x", "reach_um": 405.0}}) == 405.0
+    assert W.plan_hop_limit({}) is None
+
+
+def test_relay_rows_get_D_ops_as_a_bundle():
+    c = cal()
+    raw = plan_with(ist_len=100.0, relay_path=1.5 * W.reach_um(c))
+    legs = legs_of(raw, c)
+    delta, _ = W.solve_siblings(legs, W.sibling_pairs(raw, legs))
+    assert W.emit_ops(raw, legs, delta) == []                          # default kinds: internal stations only
+    ops = W.emit_ops(raw, legs, delta, kinds=("ist", "relay"))
+    assert sorted(o["path"] for o in ops) == ["/partition_types/T/relay_depth/0/D", "/partition_types/T/relay_depth/1/D"]
+    new = copy.deepcopy(raw)
+    assert AO.apply(new, ops)[2] == 0
+    assert [r["D"] for r in new["partition_types"]["T"]["relay_depth"]] == [1, 1]
+
+
+def _ft_plan():
+    return {"partition_types": {"F": {"outline_um": [2000.0, 100.0], "ft_slots": [
+        {"name": "ft0", "stations": 2, "width": 1, "regs_um": [[0.0, 50.0], [1000.0, 50.0]],
+         "bit_sites_um": [[[999.0, 49.0]]]}]}},
+        "latency": {"lanes": {"L1": {"stations": 2, "cycles": 4, "natural": 2}, "L2": {"cycles": 1}}}}
+
+
+def _ft_patches(raw):
+    from types import SimpleNamespace
+    from unittest.mock import patch
+    pins = {"ft0_i": {0: (0.0, 50.0, "W")}, "ft0_o": {0: (2000.0, 50.0, "E")}}
+    chains = {"ft0": {0: [(0.0, 50.0), (1000.0, 50.0)]}}
+    return [patch("schema.Plan", lambda r, p: SimpleNamespace(types=r["partition_types"])),
+            patch("die_hop_scan.type_tables", return_value=(pins, chains)),
+            patch("die_hop_scan.input_site", side_effect=lambda q: (q[0], q[1])),
+            patch("ft_full_stage.load", return_value={}),
+            patch("ft_seam_fix.slot_lanes", return_value=["L1"]),
+            patch("ft_nudge.clock_points", return_value=[])]
+
+
+def test_ft_restage_keeps_every_hop_under_the_limit_and_reprices(tmp_path):
+    import contextlib
+    raw = _ft_plan()
+    with contextlib.ExitStack() as st:
+        for p_ in _ft_patches(raw):
+            st.enter_context(p_)
+        led = W.ft_restage(raw, tmp_path / "plan.json", {"F": set()}, 405.0, max_add=4)
+    s = raw["partition_types"]["F"]["ft_slots"][0]
+    (rec,) = led["slots"]
+    assert rec["added"] == 3 and s["stations"] == 5 and rec["worst_after"] <= 405.0       # 2000 um -> 5 hops of 400
+    assert len(s["bit_sites_um"]) == 4 and len(s["regs_um"]) == 5 and s["regs_um"][0] == [0.0, 50.0]
+    assert raw["latency"]["lanes"]["L1"] == {"stations": 5, "cycles": 7, "natural": 5}
+    assert raw["latency"]["lanes"]["L2"] == {"cycles": 1} and led["latency_delta"] == {"L1": [4, 7]}
+
+
+def test_ft_legs_emit_slot_and_lane_ops(tmp_path):
+    import contextlib
+    raw = _ft_plan()
+    legs = {("F", "ft", "ft0"): {"need": 4, "have": 1, "emit": "ft-restage", "index": 0, "L_um": 2000.0}}
+    with contextlib.ExitStack() as st:
+        for p_ in _ft_patches(raw):
+            st.enter_context(p_)
+        led = {}
+        ops = W.emit_ops(raw, legs, {("F", "ft", "ft0"): 3}, kinds=("ft",), plan_path=tmp_path / "plan.json", limit=405.0,
+                         ledger=led)
+    assert sorted(o["path"] for o in ops) == ["/latency/lanes/L1", "/partition_types/F/ft_slots/0"]
+    new = copy.deepcopy(raw)
+    assert AO.apply(new, ops)[2] == 0 and new["partition_types"]["F"]["ft_slots"][0]["stations"] == 5
+    assert led["ft"]["slots"][0]["added"] == 3

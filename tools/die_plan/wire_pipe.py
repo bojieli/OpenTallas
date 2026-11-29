@@ -151,6 +151,21 @@ def stages_needed(L_um, c, layers=None, src_ps=0.0, dst_ps=0.0):
         n += 1
 
 
+def hop_need(need, L_um, c):
+    """geometric hop rule (LEG405 / CBC 405 um hops): with c["hop_limit_um"] set, a chain of length L needs at least
+    ceil(L / limit) - 1 internal stages so equal-arc stages keep every hop <= limit; timing need otherwise."""
+    if c.get("hop_limit_um") and need != LOGIC:
+        return max(int(need), math.ceil(float(L_um) / float(c["hop_limit_um"]) - 1e-9) - 1)
+    return need
+
+
+def plan_hop_limit(raw):
+    """the die's hop law: die.reach_um of the plan (405 um on every current die); None when the plan has none"""
+    d = raw.get("die")
+    v = d.get("reach_um") if isinstance(d, dict) else None
+    return float(v) if v else None
+
+
 def chain_length(pts):
     return sum(abs(pts[i + 1][0] - pts[i][0]) + abs(pts[i + 1][1] - pts[i][1]) for i in range(len(pts) - 1))
 
@@ -455,12 +470,11 @@ def ft_legs(P, raw, tn, c):
         layers = s.get("layers")
         hop = max(abs(wpts[j + 1][0] - wpts[j][0]) + abs(wpts[j + 1][1] - wpts[j][1]) for j in range(len(wpts) - 1))
         need = stages_needed(worst, c, layers)
-        if c.get("hop_limit_um") and need != LOGIC:      # geometric hop rule (LEG405): equal-arc stages keep every hop <= limit
-            need = max(int(need), math.ceil(worst / float(c["hop_limit_um"])) - 1)
+        need = hop_need(need, worst, c)                   # geometric hop rule (LEG405): equal-arc stages keep every hop <= limit
         out[(tn, "ft", sn)] = {"need": need, "have": _slot_have(raw, tn, s), "L_um": round(worst, 1),
                                "bit": wbit, "layers": layers, "index": i, "stations": int(s.get("stations", 1)),
                                "reach_um": round(reach_um(c, layers), 1), "worst_hop_um": round(hop, 1),
-                               "hop_over_reach": hop > reach_um(c, layers), "emit": "count-only (ft restage --limit reach_um)"}
+                               "hop_over_reach": hop > reach_um(c, layers), "emit": "ft-restage"}
     return out
 
 
@@ -481,7 +495,7 @@ def ist_legs(t, tn, c):
         src = float(c.get("core_out_ps", 0.0)) if (la.startswith("core:") or la.startswith("u_")) else 0.0
         dst = float(c.get("core_in_ps", 0.0)) if ca and not ca.startswith("face") else 0.0
         exact = [k for k in IST_EXACT_KEYS if k in e]
-        out[(tn, "ist", i)] = {"need": stages_needed(L, c, None, src, dst), "have": len(e.get("regs_um", [])),
+        out[(tn, "ist", i)] = {"need": hop_need(stages_needed(L, c, None, src, dst), L, c), "have": len(e.get("regs_um", [])),
                                "L_um": round(L, 1), "bits": e.get("bits"), "conn": e.get("conn"), "launch": la,
                                "capture": ca, "index": i,
                                "emit": "ops" if not exact else f"count-only (form keys {','.join(exact)})"}
@@ -496,9 +510,10 @@ def relay_legs(t, tn, c):
         if r.get("path_um") is None:
             continue
         have = int(r.get("stages_existing", 0)) + int(r.get("D", 0))
-        out[(tn, "relay", i)] = {"need": stages_needed(float(r["path_um"]), c), "have": have, "L_um": r["path_um"],
+        out[(tn, "relay", i)] = {"need": hop_need(stages_needed(float(r["path_um"]), c), r["path_um"], c), "have": have,
+                                 "L_um": r["path_um"],
                                  "inst": r.get("inst"), "port": r.get("port"), "side": r.get("side", "source"),
-                                 "index": i, "D": int(r.get("D", 0)), "emit": "count-only (relay_depth.py --limit reach_um)"}
+                                 "index": i, "D": int(r.get("D", 0)), "emit": "relay-D"}
     return out
 
 
@@ -614,7 +629,7 @@ def solve(raw, plan_path, c, type_re=None, kinds=("ft", "ist", "relay"), placed=
     else:
         solve.column_report = {}
     # a sibling set emits all or nothing: any count-only / LOGIC member makes the whole set count-only
-    blocked = {sset[k] for k, r in legs.items() if delta.get(k) and (r.get("emit") != "ops" or r["need"] == LOGIC)}
+    blocked = {sset[k] for k, r in legs.items() if delta.get(k) and (r.get("emit") not in EMITTABLE or r["need"] == LOGIC)}
     for k, r in legs.items():
         if sset[k] in blocked and delta.get(k):
             r["emit_blocked"] = "sibling set has a count-only or logic-bound member: emit through the generator step"
@@ -633,15 +648,35 @@ def split_longest(pts, n):
     return pts
 
 
-def emit_ops(raw, legs, delta):
-    """plan_ops.v1 REPLACE ops (old checked; row_gate.py ops: accepts only replace) for emittable internal-station
-    chains.  ft slots and relay_depth rows are count-only here (their generators place legal per-bit sites / align
-    bundles); the lanes are repriced by row_gate NORMALIZE."""
+EMITTABLE = ("ops", "relay-D", "ft-restage")
+
+
+def emit_ops(raw, legs, delta, kinds=("ist",), plan_path=None, limit=None, ledger=None):
+    """plan_ops.v1 REPLACE ops (old checked; row_gate.py ops: accepts only replace).
+    ist: plain internal-station chains get the new stages at the longest hops (existing sites kept).
+    relay (kinds has "relay"): relay_depth row D += delta (bind realises D u_y_xd stages; bundles moved together by solve).
+    ft (kinds has "ft", needs plan_path): ft_restage re-sites the slot's per-bit stations at equal arc length on legal row
+    sites with at least delta added stations (every hop <= limit), and adds the stations to the crossing lanes'
+    stations / cycles / natural; emitted as whole-slot and lane-row replaces.  The ft ledger goes to ledger["ft"]."""
     ops = []
+    ft_min = {}
     for key in sorted(legs, key=str):
         d = delta.get(key, 0)
         r = legs[key]
-        if d <= 0 or r.get("emit") != "ops" or r.get("emit_blocked") or r["need"] == LOGIC:
+        if d <= 0 or r.get("emit") not in EMITTABLE or r.get("emit_blocked") or r["need"] == LOGIC:
+            continue
+        tn, kind, ix = key
+        if kind == "relay":
+            if "relay" in kinds:
+                ops.append({"op": "replace", "path": f"/partition_types/{tn}/relay_depth/{r['index']}/D",
+                            "old": raw["partition_types"][tn]["relay_depth"][r["index"]].get("D", 0),
+                            "value": int(r.get("D", 0)) + d})
+            continue
+        if kind == "ft":
+            if "ft" in kinds:
+                ft_min[f"{tn}:{ix}"] = d
+            continue
+        if r.get("emit") != "ops":
             continue
         tn, kind, ix = key
         e = raw["partition_types"][tn]["internal_stations"][r["index"]]
@@ -649,7 +684,195 @@ def emit_ops(raw, legs, delta):
         chain = split_longest([e["from_um"]] + [q[:2] for q in regs] + [e["to_um"]], d)
         ops.append({"op": "replace", "path": f"/partition_types/{tn}/internal_stations/{r['index']}/regs_um",
                     "old": regs, "value": chain[1:-1]})
+    if ft_min:
+        import copy
+        new = copy.deepcopy(raw)
+        want = {}
+        for k in ft_min:
+            tn, _, sn = k.partition(":")
+            want.setdefault(tn, set()).add(sn)
+        led = ft_restage(new, plan_path, want, float(limit or 405.0), max_add=max(ft_min.values()) + 2, min_add=ft_min)
+        if ledger is not None:
+            ledger["ft"] = led
+        for tn in sorted(want):
+            for i, (a, b) in enumerate(zip(raw["partition_types"][tn]["ft_slots"], new["partition_types"][tn]["ft_slots"])):
+                if a != b:
+                    ops.append({"op": "replace", "path": f"/partition_types/{tn}/ft_slots/{i}", "old": a, "value": b})
+        la, lb = raw["latency"]["lanes"], new["latency"]["lanes"]
+        for lid in sorted(lb):
+            if la.get(lid) != lb[lid]:
+                ops.append({"op": "replace", "path": f"/latency/lanes/{_esc(lid)}", "old": la.get(lid), "value": lb[lid]})
     return ops
+
+
+def _esc(k):
+    return str(k).replace("~", "~0").replace("/", "~1")
+
+
+def ft_restage(raw, plan_path, want, limit, max_add=3, freeze=(), freeze_limit=405.0, freeze_maxadd=0, freeze_allow=None,
+               accept_um=0.0, min_add=None, log=None):
+    """ft slot re-stage (C-LEG405; ported from PROP-LEG405's ft_restage380b.py, KV-INT-R3/HUB 11-27, with TOOL-WIREPIPE's
+    --min-add / --accept-um / --freeze-maxadd extensions).  In place on raw -> ledger.
+
+    want {type: set(slot names) (empty = every slot)}.  Per slot whose per-bit chain [in pin site, stations S1..S(k-1), out
+    pin site] (die_hop_scan.type_tables, the kit's ground truth) has a hop > limit, or that min_add {"T:slot": n} names:
+    the k-1+add internal stages are re-sited per bit at equal arc length along the bit's own chain, each snapped to a free
+    legal row site (RowAllocator: placement_boxes + keep-off, clock-buffer halos, reserved clock rects, relay seats and every
+    other slot's bit sites reserved); add runs min_add..max_add until every hop <= limit.  Each added station is +1 on
+    stations / cycles / natural of every lane crossing the slot (ft_seam_fix.slot_lanes).  regs_um[0] is kept, regs_um[j]
+    = the stage's middle-bit site.  Windows, pins, outlines, cores and other slots never change.  Slots crossed by a lane in
+    freeze use freeze_limit and add up to freeze_allow.get("T:slot", freeze_maxadd).  A slot already <= accept_um that
+    cannot reach limit is kept.  Full-stage / explicit_stage0 / siteless slots are listed (why), never changed."""
+    import numpy as np
+    root = str(Path(__file__).resolve().parents[2])
+    if root not in sys.path:
+        sys.path.insert(0, root)
+    import schema as S
+    import check as C
+    import die_hop_scan as H
+    import ft_seam_fix as SF
+    from ft_full_stage import load as full_load
+    from placement_obstacles import placement_boxes
+    from tools.die_trial.legal_sites import RowAllocator
+    from ft_nudge import KEEPOFF, CELL_DEFAULT, clock_points
+    FRZ = set(freeze or ())
+    FALLOW = dict(freeze_allow or {})
+    MINADD = dict(min_add or {})
+    log = log or (lambda *a: None)
+    pp = Path(plan_path)
+    led = dict(limit=limit, freeze=sorted(FRZ), freeze_limit=freeze_limit, slots=[], lanes={})
+    lat0 = json.loads(json.dumps(raw["latency"]["lanes"]))
+
+    def plen(seq):
+        return [0.0] + list(np.cumsum([H.md(seq[i], seq[i + 1]) for i in range(len(seq) - 1)]))
+
+    def point_at_(seq, cum, d):
+        for i in range(len(seq) - 1):
+            if d <= cum[i + 1] + 1e-9 or i == len(seq) - 2:
+                seg = cum[i + 1] - cum[i]
+                f = 0.0 if seg <= 0 else min(max((d - cum[i]) / seg, 0.0), 1.0)
+                p, q = np.array(seq[i], float), np.array(seq[i + 1], float)
+                return p + (q - p) * f
+
+    for tn in sorted(want):
+        t = raw["partition_types"][tn]
+        P = S.Plan(raw, pp)
+        pins, chains = H.type_tables(P, tn)
+        full = full_load(P, tn)
+        w, h = t["outline_um"]
+        macro = list(placement_boxes(t).values())
+        boxes = [(x0 - KEEPOFF, y0 - KEEPOFF, x1 + KEEPOFF, y1 + KEEPOFF) for x0, y0, x1, y1 in macro]
+        hh = C.CLOCK_BUF_HALO_UM + 0.01
+        boxes += [(q[0] - hh - CELL_DEFAULT[0], q[1] - hh - CELL_DEFAULT[1], q[0] + hh, q[1] + hh) for q in clock_points(t)]
+        for r in (t.get("clock") or {}).get("reserved_sites_um") or []:
+            if r.get("rect_um"):
+                x0, y0, x1, y1 = r["rect_um"]
+                boxes.append((x0 - KEEPOFF, y0 - KEEPOFF, x1 + KEEPOFF, y1 + KEEPOFF))
+        for s in [s for s in t["ft_slots"] if not want[tn] or s["name"] in want[tn]]:
+            sn = s["name"]
+            k = int(s["stations"])
+            po, pi = pins[sn + "_o"], pins[sn + "_i"]
+            rec = dict(type=tn, slot=sn, stations_before=k, width=s.get("width"))
+            hitf = sorted(FRZ & set(SF.slot_lanes(S.Plan(raw, pp), tn, sn))) if FRZ else []
+            LIM = freeze_limit if hitf else limit
+            MAXADD = FALLOW.get(tn + ":" + sn, freeze_maxadd) if hitf else max_add
+            if hitf:
+                rec["frozen_lanes"], rec["limit"] = hitf, LIM
+            seqs = {}
+            for bit, st in chains[sn].items():
+                bp_ = po.get(bit) or pi[bit]
+                seqs[bit] = list(st) + [H.input_site(bp_)]
+            worst0 = max(H.md(q[i], q[i + 1]) for q in seqs.values() for i in range(len(q) - 1))
+            rec["worst_before"] = round(worst0, 1)
+            MIN = MINADD.get(tn + ":" + sn, 0)
+            MAXADD = max(MAXADD, MIN)
+            if worst0 <= LIM + 1e-6 and not MIN:
+                continue
+            if sn in full or not s.get("bit_sites_um") or len(s["bit_sites_um"]) != k - 1 or s.get("explicit_stage0"):
+                rec["why"] = "not a plain bit-site slot (full-stage / explicit_stage0 / siteless): left unchanged"
+                led["slots"].append(rec)
+                log(tn, sn, rec["why"])
+                continue
+            cw, ch = s.get("bit_site_cell_um", CELL_DEFAULT)
+            nb = len(s["bit_sites_um"][0])
+            done = None
+            for add in range(MIN, MAXADD + 1):
+                alloc = RowAllocator((4.32, 4.32, w - 4.32, h - 4.32), blocked=boxes, cell_size=CELL_DEFAULT,
+                                     column_pitch=2.16, row_pitch=.27, origin=(4.32, 4.32))
+                for x in t["ft_slots"]:
+                    if x is s:
+                        continue
+                    c2 = x.get("bit_site_cell_um", CELL_DEFAULT)
+                    for stg in x.get("bit_sites_um") or []:
+                        for bx, by in stg:
+                            alloc.reserve_rectangle((bx, by, bx + c2[0], by + c2[1]))
+                for v in (t.get("relay_sites") or {}).values():
+                    if isinstance(v, (list, tuple)) and len(v) == 2 and all(isinstance(z, (int, float)) for z in v):
+                        alloc.reserve_rectangle((v[0] - 1.0, v[1] - 0.3, v[0] + 1.0, v[1] + 0.3))
+                n_int = k - 1 + add
+                stages = [[None] * nb for _ in range(n_int)]
+                worst, bad = 0.0, None
+                for bit in range(nb):
+                    seq = seqs[bit]
+                    cum = plen(seq)
+                    L = cum[-1]
+                    prev = np.array(seq[0], float)
+                    got = []
+                    for j in range(1, n_int + 1):
+                        tgt = point_at_(seq, cum, L * j / (n_int + 1))
+                        best = None
+                        for rad in (6.0, 20.0, 45.0, 90.0):
+                            try:
+                                best = alloc.allocate(tgt, 1, max_radius_um=rad)[0][0]
+                                break
+                            except ValueError:
+                                continue
+                        if best is None:
+                            bad = f"bit {bit} stage {j}: no legal site within 90 um of {np.round(tgt, 1).tolist()}"
+                            break
+                        worst = max(worst, H.md(prev, best))
+                        got.append(best)
+                        prev = best
+                    if bad:
+                        break
+                    worst = max(worst, H.md(prev, seq[-1]))
+                    for j, q in enumerate(got):
+                        stages[j][bit] = [round(float(q[0] - cw / 2), 4), round(float(q[1] - ch / 2), 4)]
+                if bad is None and worst <= LIM + 1e-6:
+                    done = (add, stages, worst)
+                    break
+                rec.setdefault("tries", []).append(dict(add=add, worst=round(worst, 1), why=bad))
+            if done is None and not MIN and worst0 <= accept_um + 1e-6:
+                rec["kept"] = f"within {accept_um} um ({worst0:.1f}); the {LIM} aim is not reachable: unchanged"
+                led["slots"].append(rec)
+                continue
+            if done is None:
+                rec["why"] = f"+{MAXADD} stations do not reach {LIM} um"
+                led["slots"].append(rec)
+                log(tn, sn, rec["worst_before"], "FAIL", rec["tries"][-1])
+                continue
+            add, stages, worst = done
+            regs = s["regs_um"]
+            mid = nb // 2
+            s["bit_sites_um"] = stages
+            s["regs_um"] = [regs[0]] + [[round(stg[mid][0] + cw / 2, 4), round(stg[mid][1] + ch / 2, 4)] for stg in stages]
+            s["stations"] = k + add
+            s["note"] = (s.get("note", "") + " | TOOL-WIREPIPE ft_restage (C-LEG405, PROP-LEG405 ft_restage380): every "
+                         "planned per-bit station hop <= %g um (was %.1f), +%d station(s)" % (LIM, worst0, add)).strip(" |")
+            lids = SF.slot_lanes(S.Plan(raw, pp), tn, sn) if add else []
+            for lid in lids:
+                r = raw["latency"]["lanes"].get(lid)
+                if r is None:
+                    continue
+                for f in ("stations", "cycles", "natural"):
+                    if f in r:
+                        r[f] = int(r[f]) + add
+            rec.update(stations_after=k + add, added=add, worst_after=round(worst, 1), lanes=lids)
+            led["slots"].append(rec)
+            log(tn, sn, rec["worst_before"], "->", rec["worst_after"], "+%d" % add, "lanes", len(lids))
+    led["latency_delta"] = {l: [lat0[l].get("cycles"), raw["latency"]["lanes"][l].get("cycles")]
+                            for l in raw["latency"]["lanes"] if lat0.get(l) != raw["latency"]["lanes"][l]}
+    return led
 
 
 STAGE_KEYS = (re.compile(r"^/partition_types/[^/]+/ft_slots/\d+/(stations|regs_um|bit_sites_um|note)(/|$)"),
@@ -1215,12 +1438,15 @@ def cmd_solve(a):
     if a.hop_limit:
         c["hop_limit_um"] = float(a.hop_limit)
     raw = json.loads(Path(a.plan).read_text())
+    if not a.hop_limit and plan_hop_limit(raw):        # the die's hop law (die.reach_um, 405 um) unless --hop-limit names one
+        c["hop_limit_um"] = plan_hop_limit(raw)
     kinds = tuple(x for x in a.kinds.split(",") if x)
     eq = json.loads(Path(a.equal_lanes).read_text()) if a.equal_lanes else None
     P, legs, delta, sset, pm = solve(raw, a.plan, c, a.types, kinds, a.placed, eq)
     colrep = solve.column_report
     
-    ops = emit_ops(raw, legs, delta)
+    ftled = {}
+    ops = emit_ops(raw, legs, delta, kinds, a.plan, c.get("hop_limit_um") or reach_um(c), ftled)
     rows = []
     for k in sorted(legs, key=str):
         r = dict(legs[k])
@@ -1241,7 +1467,7 @@ def cmd_solve(a):
                        "generator_steps": gens,
                        "column_groups": len(colrep),
                        "column_unequal": sorted(g for g, r in colrep.items() if r["status"] != "EQUAL")},
-           "columns": colrep}
+           "columns": colrep, "ft_restage": ftled.get("ft")}
     if a.bound:                                  # C-PC-INGRESS: core-pin ingress legs (bound module needed)
         ing = ingress_reports(a.plan, a.types or ".", a.bound, a.ingress_limit, a.pin_w, a.repo, a.plan_dir,
                               not a.ingress_only)
