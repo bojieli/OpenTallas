@@ -278,10 +278,12 @@ class Wiring(unittest.TestCase):
     def test_hold_after_tt_forced_for_multivt(self):
         import importlib
         gp = importlib.import_module("gen_phys")
-        self.assertFalse(gp._hold_after_tt_on({}))
+        self.assertTrue(gp._hold_after_tt_on({}))            # HEAD-HOLDFLIP-R1 11-29: default ON
         self.assertTrue(gp._hold_after_tt_on({"OT_HOLD_AFTER_TT": "1"}))
         self.assertTrue(gp._hold_after_tt_on({"OT_MULTIVT": "lvt"}))
+        self.assertTrue(gp._hold_after_tt_on({"OT_MULTIVT": "lvt+slvt", "OT_HOLD_AFTER_TT": ""}))
         self.assertFalse(gp._hold_after_tt_on({"OT_MULTIVT": "lvt", "OT_HOLD_AFTER_TT": "0"}))
+        self.assertFalse(gp._hold_after_tt_on({"OT_HOLD_AFTER_TT": "0"}))
         src = (HERE / "gen_phys.py").read_text()
         self.assertEqual(src.count('os.environ.get("OT_HOLD_AFTER_TT"'), 0)
         self.assertEqual(src.count("_hold_after_tt_on()"), 2)

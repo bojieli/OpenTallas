@@ -1,4 +1,5 @@
 """HOLD-MARGIN-FAMILY 11-17: reg-to-reg hold repair target per die family, and that it reaches config.mk / the pre-route tcl / the GRT guard."""
+import pytest
 import sys
 from pathlib import Path
 
@@ -121,7 +122,7 @@ def test_hold_after_tt_is_wired_after_the_grt_tt_repair_and_before_the_gate():
     b = g.index("bash /work/hold_after_tt.sh")
     c = g.index("O5=\\$(ls /work/run/results/asap7/*/base/5_1_grt.odb")
     assert a < b < c
-    assert "grep -q '^export OT_HOLD_AFTER_TT = 1' /work/config.mk" in g and 'os.environ.get("OT_HOLD_AFTER_TT"' in g
+    assert "grep -q '^export OT_HOLD_AFTER_TT = 1' /work/config.mk" in g and 'env.get("OT_HOLD_AFTER_TT", "1")' in g
     s = (HERE / "hold_after_tt.sh").read_text()
     assert s.index('measure "$G" before') < s.index("OT_VCLK_CORNER=ff $MF grt CORNER=BC CORNERS=bc HOLD_SLACK_MARGIN=$HM") < s.index("python3 -I /work/hold_after_tt_keep.py")
     assert s.count("restore restore") >= 3 and s.rstrip().endswith("exit 0")
@@ -223,3 +224,31 @@ def test_hold_after_tt_keeps_on_internal_reg_to_reg_hold():
     assert "-from [all_registers -clock_pins] -to [all_registers -data_pins]" in g
     a = g.index("set hsi $hs"); b = g.index('\\"hold_wns_internal_est_ps\\": %.2f'); c = g.index("$ws $hs $hsi")
     assert a < b < c
+
+
+# HEAD-HOLDFLIP-R1 11-29 (C-TT-REPAIR-AFTER-HOLD): OT_HOLD_AFTER_TT defaults ON; =0 opts out; multi-VT stays ON
+@pytest.mark.parametrize("env, want", [({}, True), ({"OT_HOLD_AFTER_TT": ""}, True), ({"OT_HOLD_AFTER_TT": "1"}, True),
+                                       ({"OT_HOLD_AFTER_TT": "0"}, False), ({"OT_HOLD_AFTER_TT": " 0 "}, False),
+                                       ({"OT_MULTIVT": "lvt+slvt"}, True), ({"OT_MULTIVT": "lvt", "OT_HOLD_AFTER_TT": "0"}, False)])
+def test_hold_after_tt_default_on(env, want):
+    import gen_phys
+    assert gen_phys._hold_after_tt_on(env) is want
+
+
+@pytest.mark.parametrize("hat, tt, want", [(None, "grt", True), ("1", "both", True), ("0", "grt", False), (None, "", False)])
+def test_hold_after_tt_config_export_by_default(tmp_path, monkeypatch, hat, tt, want):
+    import copy
+    import gen_phys
+    import schema
+    from test_g2 import PAIR
+    monkeypatch.setenv("OT_RFLOW", "0")
+    monkeypatch.setenv("OT_CONS_KIT", "0")
+    monkeypatch.delenv("OT_MULTIVT", raising=False)
+    monkeypatch.setenv("OT_TT_SETUP_REPAIR", tt)
+    if hat is None:
+        monkeypatch.delenv("OT_HOLD_AFTER_TT", raising=False)
+    else:
+        monkeypatch.setenv("OT_HOLD_AFTER_TT", hat)
+    gen_phys.write_type_kit(schema.Plan(copy.deepcopy(PAIR)), "fa", str(tmp_path), [], hold_ff_margin=40.0)
+    lines = (tmp_path / "fa/config.mk").read_text().splitlines()
+    assert ("export OT_HOLD_AFTER_TT = 1" in lines) is want

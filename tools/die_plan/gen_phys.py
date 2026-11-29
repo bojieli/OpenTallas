@@ -7035,14 +7035,15 @@ def _nomcap_cfg(kd):
 
 
 def _hold_after_tt_on(env=None):
-    """HOLD-AFTER-TT switch: gen env OT_HOLD_AFTER_TT=1, or a multi-VT kit (TOOL-MULTIVT Fable review 11-29: the GRT TT setup
-    repair sees no FF view and swaps to LVT / SLVT, so an FF hold repair must follow it) unless OT_HOLD_AFTER_TT=0."""
+    """HOLD-AFTER-TT switch.  HEAD-HOLDFLIP-R1 11-29 (COORD FABLE-RC-HEAD 06:47 item 7, C-TT-REPAIR-AFTER-HOLD; A/B record
+    tools/release/ab/HOLDFLIP-1129.json): default ON for every kit, RVT and multi-VT alike (TOOL-MULTIVT Fable review 11-29: the GRT
+    TT setup repair sees no FF view, so an FF hold repair must follow it).  Gen env OT_HOLD_AFTER_TT=0 opts out; unset or empty = the
+    default "1"; any other value = off (as before).  Safe by design: hold_after_tt_keep.py restores the pre-step DB when FF hold does not
+    improve or TT setup falls more than OT_HOLD_AFTER_TT_SETUP_TOL_PS.  Effective only where the kit runs the GRT TT setup repair
+    (OT_TT_SETUP_REPAIR grt|both) and has an FF hold margin (write_type_kit)."""
     env = os.environ if env is None else env
-    v = (env.get("OT_HOLD_AFTER_TT") or "").strip()
-    if v:
-        return v == "1"
-    import multivt
-    return bool(multivt.vts_from_env(env))
+    v = (env.get("OT_HOLD_AFTER_TT", "1") or "").strip() or "1"
+    return v == "1"
 
 
 def _multivt_cfg(kd, env=None):
