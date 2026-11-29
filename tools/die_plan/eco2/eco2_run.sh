@@ -33,6 +33,8 @@ $DK run --rm --name eco2-$(basename $OUT | cut -c1-40)-$$ --cpus=$TH --memory=${
   source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1
   pv() { make --no-print-directory -s -C /OpenROAD-flow-scripts/flow DESIGN_CONFIG=/work/config.mk print-$1 2>/dev/null | sed -n "s/^$1 *[:=] *//p" | tail -n 1; }
   export OT_ECO2_TT_LIBS="$(pv TC_LIB_FILES)" OT_ECO2_FF_LIBS="$(pv BC_LIB_FILES)" OT_ECO2_SETRC="$(pv SET_RC_TCL)"
+  # the RCX rules the kit finish extracts with (in-session re-extraction after the incremental route)
+  export OT_ECO2_RCX_RULES="$(pv RCX_RULES)"
   # the kit routing setup ORFS global_route.tcl / detail_route.tcl apply (layer range, FastRoute adjustments, DRT args)
   export OT_ECO2_FASTROUTE_TCL="$(pv FASTROUTE_TCL)" OT_ECO2_MIN_LAYER="$(pv MIN_ROUTING_LAYER)" OT_ECO2_MAX_LAYER="$(pv MAX_ROUTING_LAYER)"
   # the variables a platform FASTROUTE_TCL reads (asap7: layer range, clock layer floor, adjustment)

@@ -306,3 +306,25 @@ def test_reuse_session_finishes_a_copy_without_rerunning_the_session(tmp_path, s
     it2 = X.iterate(1, k, tmp_path / "r2", k, None, so_tools, 48, 8, run=second)
     assert not any(str(c[1]).endswith("eco2_run.sh") for c, _ in second.calls if len(c) > 1)
     assert it2.get("reused_session", "").endswith("x1") and it2["status"] == "SIGNED", (it2.get("status"), it2.get("reason"))
+
+
+def test_rcx_rounds_and_rejection_are_in_the_session_contract():
+    t = (HERE / "eco2_session.tcl").read_text()
+    assert "extract_parasitics -ext_model_file $rcx" in t and "read_spef -corner $sc $out/eco2_rcx.spef" in t
+    assert t.index("extract_parasitics") > t.index("detailed_route -droute_end_iter")
+    assert "OT_ECO2 REJECTED" in t and "OT_ECO2_ROUNDS" in t
+    assert 'OT_ECO2_RCX_RULES="$(pv RCX_RULES)"' in (HERE / "eco2_run.sh").read_text()
+
+
+def test_rejected_session_is_a_measured_no_gain_not_an_error(tmp_path, so_tools):
+    k = mk_kit(tmp_path)
+
+    class Rej(Fake):
+        def __call__(self, cmd, **kw):
+            if cmd[0] == "bash" and str(cmd[1]).endswith("eco2_run.sh"):
+                self.calls.append((cmd, kw))
+                Path(kw["env"]["OT_ECO2_LOG"]).write_text("OT_ECO2 REJECTED: re-extracted timing (TT -116.96 / FF 2.19) worse\n")
+                return 1
+            return super().__call__(cmd, **kw)
+    it = X.iterate(1, k, tmp_path / "root", k, None, so_tools, 48, 8, run=Rej([so_rec(-20, 2)]))
+    assert it["status"] == "REJECTED" and "-116.96" in it["reason"]

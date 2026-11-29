@@ -139,6 +139,13 @@ def refresh_route_record(d):
     return dict(json=str(lg), drc_rpt=str(rp), drc=int(r["drvs"]), antenna_nets=int(r["antenna_nets"]))
 
 
+def _tail(p, n=200):
+    try:
+        return Path(p).read_text(errors="replace").splitlines()[-n:]
+    except OSError:
+        return []
+
+
 def read_result(d):
     p = base_of(d) / "eco2_result.json"
     try:
@@ -222,6 +229,10 @@ def iterate(n, src, root, kit, runner, so, mem, cpus, run=subprocess.call, image
             return end("ECO_OOM", f"eco2 session OOM-killed at {mem} GB (rc {rc})")
         if rc in EL.STOP_RCS:
             return end("ABORTED", f"eco2 session stopped from outside (rc {rc})")
+        rej = [x for x in _tail(d / "eco2.log") if "OT_ECO2 REJECTED" in x]
+        if rej:
+            # the in-session RCX re-time refused the change: a measured no-gain, not a tool failure
+            return end("REJECTED", rej[-1].strip()[:400])
         return end("ERROR", f"eco2 session rc {rc} (eco2.log)")
     r = read_result(d)
     it["eco2"] = r
@@ -347,8 +358,12 @@ def run_loop(kit, base_signoff, root=None, runner=None, max_iter=None, mem=48, c
             break
         src, prev = Path(it["dir"]), m
     if best is None:
+        last = (res["iterations"][-1].get("status") if res["iterations"] else None)
         if verdict not in ("ECO_OOM", "ABORTED"):
-            verdict = "ERROR"
+            # REJECTED / NO_CHANGE: the engine ran and measured no gain on the extracted RC (ECO-NO-GAIN), not a failure
+            verdict = "EXHAUSTED" if last in ("REJECTED", "NO_CHANGE") else "ERROR"
+            if last in ("REJECTED", "NO_CHANGE"):
+                res["eco_verdict"] = "ECO-NO-GAIN"
     else:
         res["best"] = dict(n=best["n"], dir=best["dir"], signoff=best["signoff"], base=best["base"], metrics=best["metrics"])
     return done(verdict, stop)

@@ -164,114 +164,158 @@ if {$vt eq ""} { set phases [lsearch -all -inline -not $phases vt] }
 if {"hold" ni $::gates} { set phases [lsearch -all -inline -not $phases hold] }
 if {"setup" ni $::gates} { foreach x {vt size buf} { set phases [lsearch -all -inline -not $phases $x] } }
 say "gates $::gates phases $phases"
+# ---- ECO rounds (FABLE-FLOW-0447 1.5, commercial ECO timer): repair -> legalise -> incremental GRT/DRT of the touched
+# nets -> RCX re-extraction in this session -> re-time both scenes on the extracted RC.  The repairs see Steiner RC on the
+# nets they touch, which the routed result need not keep (hd_lep0N_w: session -63.84, routed -116.96): only the
+# re-extracted timing counts.  A round whose extracted timing is worse than the base on a gate the kit fails is refused
+# after the last round (no finish, no sign-off); a round that does not meet runs the repairs again on the extracted RC
+# (all nets routed), up to OT_ECO2_ROUNDS (default 2).
+set rounds [env_or OT_ECO2_ROUNDS 2]
+set rcx [env_or OT_ECO2_RCX_RULES ""]
 set done_phase ""
-set route_needed 0
-foreach ph $phases {
-  if {[meets [lindex $::measures end]]} { set done_phase [dict get [lindex $::measures end] tag]; break }
-  # the repairs re-estimate only the nets they touch, from Steiner trees: the routed nets keep their RCX SPEF, and a
-  # buffering move never builds its tree from (absent, partial) global routes (RSZ-0074 on kv3_sys_SD 11-29)
-  est::set_parasitics_src placement
-  switch $ph {
-    vt   { repair_timing -setup -setup_margin $sm -sequence vt_swap -skip_last_gasp -verbose }
-    size { repair_timing -setup -setup_margin $sm -sequence "sizeup,swap" -skip_last_gasp -verbose }
-    hold { repair_timing -hold -hold_margin $hm -verbose }
-    buf  { repair_timing -setup -setup_margin $sm -repair_tns 100 -skip_buffer_removal -skip_gate_cloning -verbose }
-    default { error "OT_ECO2 unknown phase $ph" }
-  }
-  # a VT swap / same-place change keeps the routed wires: give its nets back their routed RCX before measuring
-  if {$ph eq "vt"} { foreach sc $::corners { read_spef -corner $sc $::env(OT_ECO2_SPEF) } }
-  measure $ph
-  # a phase that touched a frozen clock net is refused at once (not after all phases)
-  foreach nm [ot_eco_dirty_nets [ot_eco_changes $ref]] { if {[dict exists $::clk_names $nm]} { error "OT_ECO2 phase $ph touched frozen clock net $nm" } }
+set routed 0
+set ::rerouted_total 0
+set ::routed_measures {}
+proc gate_worse {r b} {
+  expr {("setup" in $::gates && [dict get $r tt_setup] < [dict get $b tt_setup]) || ("hold" in $::gates && [dict get $r ff_hold] < [dict get $b ff_hold])}
 }
-if {$done_phase eq "" && [meets [lindex $::measures end]]} { set done_phase [dict get [lindex $::measures end] tag] }
-set changes [ot_eco_changes $ref]
-set cnt [ot_eco_count $changes]
-say "changes $cnt"
-if {![ot_eco_lec_safe $changes]} { error "OT_ECO2 non-buffer insert/remove in the change list: not a sizing/buffering ECO" }
-# geometry: any insert / remove / move / non-VT resize needs legalisation (a VT swap keeps footprint and pins)
-set geo 0
-foreach c $changes { if {[dict get $c kind] in {insert_buffer remove_buffer resize move}} { incr geo } }
-if {$geo} {
-  detailed_placement
-  check_placement -verbose
+for {set ::round 1} {$::round <= $rounds} {incr ::round} {
+  # a later round starts from the extracted RC of the previous one (estimate first: no EST-0104 after the DB edits)
+  if {$::round > 1} { ot_eco2_rc }
+  set ::rref [ot_eco_snapshot]
+  set done_phase ""
+  say "ROUND $::round"
+  set route_needed 0
+  foreach ph $phases {
+    if {[meets [lindex $::measures end]]} { set done_phase [dict get [lindex $::measures end] tag]; break }
+    # the repairs re-estimate only the nets they touch, from Steiner trees: the routed nets keep their RCX SPEF, and a
+    # buffering move never builds its tree from (absent, partial) global routes (RSZ-0074 on kv3_sys_SD 11-29)
+    est::set_parasitics_src placement
+    switch $ph {
+      vt   { repair_timing -setup -setup_margin $sm -sequence vt_swap -skip_last_gasp -verbose }
+      size { repair_timing -setup -setup_margin $sm -sequence "sizeup,swap" -skip_last_gasp -verbose }
+      hold { repair_timing -hold -hold_margin $hm -verbose }
+      buf  { repair_timing -setup -setup_margin $sm -repair_tns 100 -skip_buffer_removal -skip_gate_cloning -verbose }
+      default { error "OT_ECO2 unknown phase $ph" }
+    }
+    # a VT swap / same-place change keeps the routed wires: give its nets back their routed RCX before measuring
+    if {$ph eq "vt"} { foreach sc $::corners { read_spef -corner $sc $::env(OT_ECO2_SPEF) } }
+    measure $ph
+    # a phase that touched a frozen clock net is refused at once (not after all phases)
+    foreach nm [ot_eco_dirty_nets [ot_eco_changes $ref]] { if {[dict exists $::clk_names $nm]} { error "OT_ECO2 phase $ph touched frozen clock net $nm" } }
+  }
+  if {$done_phase eq "" && [meets [lindex $::measures end]]} { set done_phase [dict get [lindex $::measures end] tag] }
   set changes [ot_eco_changes $ref]
   set cnt [ot_eco_count $changes]
-  say "after legalisation changes $cnt"
-}
-set dirty [ot_eco_dirty_nets $changes]
-# DRC near miss (G5 item 4): the signal nets named by the routed DRC markers are ripped and re-routed with the ECO nets
-set drcn {}
-set rpt [env_or OT_ECO2_DRC_RPT ""]
-if {$rpt ne "" && [file isfile $rpt]} {
-  set fh [open $rpt]; set txt [read $fh]; close $fh
-  foreach {- srcs} [regexp -all -inline -line {^\s*srcs:\s*(.*)$} $txt] {
-    foreach t $srcs {
-      if {![string match net:* $t]} continue
-      set nm [string map {\\\[ \[ \\\] \]} [string range $t 4 end]]
-      set n [[ord::get_db_block] findNet $nm]
-      if {$n eq "NULL" || $n eq ""} { say "DRC marker net $nm not in the DB"; continue }
-      if {[$n getSigType] in {POWER GROUND} || [$n isSpecial]} continue
-      if {$nm ni $drcn} { lappend drcn $nm }
+  say "changes $cnt"
+  if {![ot_eco_lec_safe $changes]} { error "OT_ECO2 non-buffer insert/remove in the change list: not a sizing/buffering ECO" }
+  # geometry: any insert / remove / move / non-VT resize needs legalisation (a VT swap keeps footprint and pins)
+  set geo 0
+  foreach c $changes { if {[dict get $c kind] in {insert_buffer remove_buffer resize move}} { incr geo } }
+  if {$geo} {
+    detailed_placement
+    check_placement -verbose
+    set changes [ot_eco_changes $ref]
+    set cnt [ot_eco_count $changes]
+    say "after legalisation changes $cnt"
+  }
+  set dirty [ot_eco_dirty_nets [ot_eco_changes $::rref]]
+  # DRC near miss (G5 item 4): the signal nets named by the routed DRC markers are ripped and re-routed with the ECO nets
+  set drcn {}
+  set rpt [expr {$::round == 1 ? [env_or OT_ECO2_DRC_RPT ""] : ""}]
+  if {$rpt ne "" && [file isfile $rpt]} {
+    set fh [open $rpt]; set txt [read $fh]; close $fh
+    foreach {- srcs} [regexp -all -inline -line {^\s*srcs:\s*(.*)$} $txt] {
+      # split on blanks, not as a Tcl list: list parsing would drop the backslashes of a\[3\]
+      foreach t [regexp -all -inline {\S+} $srcs] {
+        if {![string match net:* $t]} continue
+        # OpenDB keeps the escaped bus-bit name (a\[3\]) the DRT report prints; the unescaped form is the fallback
+        set nm [string range $t 4 end]
+        set n [[ord::get_db_block] findNet $nm]
+        if {$n eq "NULL" || $n eq ""} { set nm [string map {\\\[ \[ \\\] \]} $nm]; set n [[ord::get_db_block] findNet $nm] }
+        if {$n eq "NULL" || $n eq ""} { say "DRC marker net $nm not in the DB"; continue }
+        if {[$n getSigType] in {POWER GROUND} || [$n isSpecial]} continue
+        if {$nm ni $drcn} { lappend drcn $nm }
+      }
     }
+    say "DRC markers name [llength $drcn] signal nets"
   }
-  say "DRC markers name [llength $drcn] signal nets"
+  set clk [dict create]; foreach n [ot_clk_dbnets] { dict set clk [$n getName] 1 }
+  foreach nm [concat $dirty $drcn] {
+    if {[dict exists $clk $nm]} { error "OT_ECO2 ECO/DRC rip would touch frozen clock net $nm" }
+  }
+  set rip {}
+  foreach nm [lsort -unique [concat $dirty $drcn]] {
+    set n [[ord::get_db_block] findNet $nm]
+    if {$n ne "NULL" && $n ne ""} { lappend rip $n }
+  }
+  if {![llength $rip]} {
+    say "no dirty net: route kept as is (VT swap / no geometry change): no GRT, no DRT"
+  } else {
+    set routed 1
+    incr ::rerouted_total [llength $rip]
+    foreach n $rip { set w [$n getWire]; if {$w ne "NULL" && $w ne ""} { odb::dbWire_destroy $w } }
+    say "re-route [llength $rip] nets ([llength $dirty] ECO, [llength $drcn] DRC)"
+    # the kit routing setup (ORFS global_route.tcl: FASTROUTE_TCL or the layer range)
+    if {[env_or OT_ECO2_FASTROUTE_TCL ""] ne ""} { source $::env(OT_ECO2_FASTROUTE_TCL) } elseif {[env_or OT_ECO2_MIN_LAYER ""] ne ""} {
+      set_routing_layers -signal $::env(OT_ECO2_MIN_LAYER)-$::env(OT_ECO2_MAX_LAYER)
+    }
+    set keep_sig [dict create]
+    foreach n [[ord::get_db_block] getNets] {
+      if {[$n getSigType] in {POWER GROUND} || [lsearch -exact $rip $n] >= 0} continue
+      set w [$n getWire]; if {$w ne "NULL" && $w ne ""} { dict set keep_sig [$n getName] [list [$w length] [$w count]] }
+    }
+    set_nets_to_route [lmap n $rip {$n getName}]
+    global_route -allow_congestion -verbose
+    ot_clk_freeze_assert eco2_grt
+    set noguide {}
+    foreach n $rip { if {[llength [$n getITerms]] + [llength [$n getBTerms]] >= 2 && ![llength [$n getGuides]]} { lappend noguide [$n getName] } }
+    # a net without a guide (e.g. all pins in one gcell) is left to DRT's own guide patching; the post-DRT open check
+    # below is the gate (hd_lep0N_w iteration 2, 11-29: 9 such nets of 293)
+    if {[llength $noguide]} { say "GRT gave [llength $noguide] ripped nets no guide (first [lindex $noguide 0]): DRT patches them; open check after DRT" }
+    detailed_route -droute_end_iter [env_or OT_ECO2_DRT_END_ITER 64] -verbose 1 -output_drc $out/eco2_drc.rpt {*}[env_or OT_ECO2_DRT_ARGS ""]
+    ot_clk_freeze_assert eco2_drt
+    set drvs [drt::detailed_route_num_drvs]
+    say "DRT violations $drvs"
+    # opens: every ripped net with 2+ terminals has a wire again; kept nets keep theirs (DRC iterations may re-route a
+    # kept net near a marker: counted, not an error)
+    set open {}
+    foreach n $rip { if {[llength [$n getITerms]] + [llength [$n getBTerms]] >= 2 && ([$n getWire] eq "NULL" || [$n getWire] eq "")} { lappend open [$n getName] } }
+    set kept_lost 0; set kept_changed 0
+    dict for {nm sig} $keep_sig {
+      set w [[[ord::get_db_block] findNet $nm] getWire]
+      if {$w eq "NULL" || $w eq ""} { incr kept_lost } elseif {[list [$w length] [$w count]] ne $sig} { incr kept_changed }
+    }
+    say "route check: [llength $open] open ripped nets, kept nets lost wire $kept_lost, re-routed by DRC repair $kept_changed"
+    if {[llength $open] || $kept_lost} { error "OT_ECO2 unrouted nets after DRT: [llength $open] ripped (first [lindex $open 0]), $kept_lost kept" }
+    set ::eco2_ant [check_antennas -report_file $out/eco2_antennas.log]
+    say "antenna violating nets $::eco2_ant"
+  }
+  if {!$routed || ![llength $rip]} { if {$::round > 1} { say "round $::round: no change" }; break }
+  if {$drvs || $::eco2_ant} { say "round $::round: route not clean ($drvs DRC, $::eco2_ant antenna nets): no re-extraction"; break }
+  if {$rcx eq ""} { say "no RCX rules (OT_ECO2_RCX_RULES): no in-session re-extraction; the sign-off re-times"; break }
+  # RCX of the routed DB (ORFS final_report form), then both scenes re-timed on it
+  if {![info exists ::rcx_corner]} { define_process_corner -ext_model_index 0 X; set ::rcx_corner 1 }
+  extract_parasitics -ext_model_file $rcx
+  write_spef $out/eco2_rcx.spef
+  foreach sc $::corners { read_spef -corner $sc $out/eco2_rcx.spef }
+  set ::env(OT_ECO2_SPEF) $out/eco2_rcx.spef
+  set rm [measure "routed$::round"]
+  lappend ::routed_measures $rm
+  if {[gate_worse $rm $base] && $::round < $rounds} { say "round $::round: extracted timing worse than the base on a failing gate: next round repairs on the extracted RC"; continue }
+  if {[gate_worse $rm $base]} {
+    error "OT_ECO2 REJECTED round $::round: re-extracted timing (TT [dict get $rm tt_setup] / FF [dict get $rm ff_hold]) worse than the base (TT [dict get $base tt_setup] / FF [dict get $base ff_hold]) on a failing gate: no finish"
+  }
+  if {[meets $rm]} { set done_phase "routed$::round"; break }
 }
-set clk [dict create]; foreach n [ot_clk_dbnets] { dict set clk [$n getName] 1 }
-foreach nm [concat $dirty $drcn] {
-  if {[dict exists $clk $nm]} { error "OT_ECO2 ECO/DRC rip would touch frozen clock net $nm" }
-}
-set rip {}
-foreach nm [lsort -unique [concat $dirty $drcn]] {
-  set n [[ord::get_db_block] findNet $nm]
-  if {$n ne "NULL" && $n ne ""} { lappend rip $n }
-}
-set routed 0
-if {![llength $rip]} {
-  say "no dirty net: route kept as is (VT swap / no geometry change): no GRT, no DRT"
-} else {
-  set routed 1
-  foreach n $rip { set w [$n getWire]; if {$w ne "NULL" && $w ne ""} { odb::dbWire_destroy $w } }
-  say "re-route [llength $rip] nets ([llength $dirty] ECO, [llength $drcn] DRC)"
-  # the kit routing setup (ORFS global_route.tcl: FASTROUTE_TCL or the layer range)
-  if {[env_or OT_ECO2_FASTROUTE_TCL ""] ne ""} { source $::env(OT_ECO2_FASTROUTE_TCL) } elseif {[env_or OT_ECO2_MIN_LAYER ""] ne ""} {
-    set_routing_layers -signal $::env(OT_ECO2_MIN_LAYER)-$::env(OT_ECO2_MAX_LAYER)
-  }
-  set keep_sig [dict create]
-  foreach n [[ord::get_db_block] getNets] {
-    if {[$n getSigType] in {POWER GROUND} || [lsearch -exact $rip $n] >= 0} continue
-    set w [$n getWire]; if {$w ne "NULL" && $w ne ""} { dict set keep_sig [$n getName] [list [$w length] [$w count]] }
-  }
-  set_nets_to_route [lmap n $rip {$n getName}]
-  global_route -allow_congestion -verbose
-  ot_clk_freeze_assert eco2_grt
-  set noguide {}
-  foreach n $rip { if {[llength [$n getITerms]] + [llength [$n getBTerms]] >= 2 && ![llength [$n getGuides]]} { lappend noguide [$n getName] } }
-  # a net without a guide (e.g. all pins in one gcell) is left to DRT's own guide patching; the post-DRT open check
-  # below is the gate (hd_lep0N_w iteration 2, 11-29: 9 such nets of 293)
-  if {[llength $noguide]} { say "GRT gave [llength $noguide] ripped nets no guide (first [lindex $noguide 0]): DRT patches them; open check after DRT" }
-  detailed_route -droute_end_iter [env_or OT_ECO2_DRT_END_ITER 64] -verbose 1 -output_drc $out/eco2_drc.rpt {*}[env_or OT_ECO2_DRT_ARGS ""]
-  ot_clk_freeze_assert eco2_drt
-  set drvs [drt::detailed_route_num_drvs]
-  say "DRT violations $drvs"
-  # opens: every ripped net with 2+ terminals has a wire again; kept nets keep theirs (DRC iterations may re-route a
-  # kept net near a marker: counted, not an error)
-  set open {}
-  foreach n $rip { if {[llength [$n getITerms]] + [llength [$n getBTerms]] >= 2 && ([$n getWire] eq "NULL" || [$n getWire] eq "")} { lappend open [$n getName] } }
-  set kept_lost 0; set kept_changed 0
-  dict for {nm sig} $keep_sig {
-    set w [[[ord::get_db_block] findNet $nm] getWire]
-    if {$w eq "NULL" || $w eq ""} { incr kept_lost } elseif {[list [$w length] [$w count]] ne $sig} { incr kept_changed }
-  }
-  say "route check: [llength $open] open ripped nets, kept nets lost wire $kept_lost, re-routed by DRC repair $kept_changed"
-  if {[llength $open] || $kept_lost} { error "OT_ECO2 unrouted nets after DRT: [llength $open] ripped (first [lindex $open 0]), $kept_lost kept" }
-  set ::eco2_ant [check_antennas -report_file $out/eco2_antennas.log]
-  say "antenna violating nets $::eco2_ant"
+if {[llength $::routed_measures] && [gate_worse [lindex $::routed_measures end] $base]} {
+  set rm [lindex $::routed_measures end]
+  error "OT_ECO2 REJECTED: re-extracted timing (TT [dict get $rm tt_setup] / FF [dict get $rm ff_hold]) worse than the base (TT [dict get $base tt_setup] / FF [dict get $base ff_hold]) on a failing gate: no finish"
 }
 write_db $out/5_2_route.odb
 ot_eco_write_changes $out/eco_changes.jsonl $changes [dict create seed $::env(OT_ECO2_ODB) phases $phases]
 set fh [open $out/eco2_result.json w]
 set ms [lmap m $::measures {format "{\"tag\":\"%s\",\"tt_setup\":%s,\"tt_tns\":%s,\"ff_hold\":%s,\"t\":%s}" [dict get $m tag] [dict get $m tt_setup] [dict get $m tt_tns] [dict get $m ff_hold] [dict get $m t]}]
-puts $fh "{\"schema\":\"opentallas.eco2.v1\",\"met_after\":\"$done_phase\",\"routed\":$routed,\"constraints\":\"$::so_form\",\"correlation\":\"$corr\",\"measures\":\[[join $ms ,]\],\"changes\":{[join [lmap {k v} $cnt {format "\"%s\":%s" $k $v}] ,]},\"drvs\":[expr {$routed ? $drvs : 0}],\"antenna_nets\":[expr {$routed ? $::eco2_ant : 0}],\"kept_rerouted\":[expr {$routed ? $kept_changed : 0}],\"rerouted_nets\":[llength $rip],\"wall_s\":[expr {[clock seconds]-$::t0}]}"
+puts $fh "{\"schema\":\"opentallas.eco2.v1\",\"met_after\":\"$done_phase\",\"routed\":$routed,\"constraints\":\"$::so_form\",\"correlation\":\"$corr\",\"measures\":\[[join $ms ,]\],\"changes\":{[join [lmap {k v} $cnt {format "\"%s\":%s" $k $v}] ,]},\"drvs\":[expr {$routed ? $drvs : 0}],\"antenna_nets\":[expr {$routed ? $::eco2_ant : 0}],\"kept_rerouted\":[expr {$routed ? $kept_changed : 0}],\"rerouted_nets\":$::rerouted_total,\"rounds\":[llength $::routed_measures],\"wall_s\":[expr {[clock seconds]-$::t0}]}"
 close $fh
 say "done"
