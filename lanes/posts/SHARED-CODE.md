@@ -160,3 +160,4 @@
   - Anything still unreadable is one TYPE_DEFINE_SOURCES_MISSING error naming the files, never NOT_SELECTED.
   - Older records (no hash, like the c9seal ELAB) map by path. If the tree content differs you now get the loud error instead of a verdict.
   Test: test_type_define_sources_portable.py.
+- 2026-11-29 05:16 PST DONE [shared-code] ot-run oth-ubuntu-1001987-1795957968 on outgoing-giraffe: rc=0 after 221 s, ended 13:16:25, log none, cmd: --mem 12 --threads 2 --dir /srv/opentallas-scratch2/claude/shared-code/seat413 --hosts epyc8 -- bash seat413.sh
