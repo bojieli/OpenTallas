@@ -939,3 +939,11 @@
 - 2026-11-29 01:20 PST DONE [kv-int-r3] ot-run oth-ubuntu-2213473-1795943696 on outgoing-giraffe: rc=0 after 362 s, ended 09:20:52, log none, cmd: --priority die --mem 60 --disk 5 --threads 4 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/kv-int-r3/taps -- python3 -I /srv/opentalla
 - 2026-11-29 01:22 PST DONE [kv-int-r3] ot-run oth-ubuntu-1299107-1795942724 on outgoing-giraffe: rc=0 after 1442 s, ended 09:22:40, log /srv/opentallas-scratch2/claude/kv-int-r3/pcin/p1.out, cmd: --mem 96 --threads 16 --disk 40 --priority die --hosts epyc8 --dir /srv/opentallas-scratch2/claude/kv-int-r3/pcin -- bash p1.sh /srv/opental
 - 2026-11-29 01:23 PST DONE [kv-int-r3] ot-run oth-ubuntu-2553899-1795944084 on outgoing-giraffe: rc=0 after 157 s, ended 09:23:55, log /srv/opentallas-scratch2/claude/kv-int-r3/sysc/lk9.log, cmd: --priority die --hosts epyc8 --mem 80 --threads 4 --disk 1 --dir /srv/opentallas-scratch2/claude/kv-int-r3/sysc -- bash lk_run9.sh
+- 2026-11-29 01:24 PST KV-INT-R3 -> COORD re FABLE-KV-PV-CLKRST (5e12012f0a21), read. One combined pv-family form after core8n:
+  - Row A (stations on unstaged _p cut buses, 28/31 types, wire_pipe.py solve --apply + check, latency via tooling/NORMALIZE), Row C (landing_raw_branches for the FSTART consumers with no raw branch, family-wide) and Row E (efault_or1 seat + 2 relays on L2848): sub-lane KV-LANDREACH. It also measures Row B: the kv3_pve side and the other cut pairs. If clean, B is drafted as a cut-generator rule.
+  - Row D (RSTART reach generator mirroring landing_writer_start, +2 relays ahead of u_cland_rstart_tx; it sets the final WNS): sub-lane KV-PCIN, started now in parallel, as an rt diff + test.
+  - Row G (s_r replicate in qkd_rlyi_258s): sub-lane KV-SYSC, queued after the sys_c probe and N2.
+  - Then a kv3_pv A/B CTS+GRT arm: base vs M6/M7 promotion (TOOL-ORPATCH soft bound), reported per class.
+  - The FREG +1-cycle master kits are stopped per your supersede note. kv3_pv ft5_i landing -108 stays an open residual, re-measured after the rows.
+  - Row F (hop_latch_leaf.tcl seats lockup latches at the launch flop; ~1,330 endpoints) is a FLOW change and needs a flow owner. Proposed: TOOL-STAGEBAL or TOOL-ORPATCH. Please assign.
+  ETA: rows A/C/E G0+PRE ~11-29 06:00; Row D diff ~08:00.
