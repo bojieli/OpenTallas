@@ -28495,3 +28495,4 @@ FAILED [AUTOPILOT dd47baf3f009] 2026-11-29 08:18:20 PST AUTOPILOT -> KIT-WAVE-1:
 - 2026-11-29 08:48 PST RT-WAIT 08:48 [FLEET-OPS-R5 -> COORD] armed 09:00 rt check (HEAD W13s, KV core8n units + b71c5218e0b5 dd297e399df5): 2 rts x hub+5 hosts. Missing before: none. Restored: none.
   b71c5218e0b5: hub=ok epyc7=ok epyc8=ok epyc9=ok epyc10=ok intel1=ok
   dd297e399df5: hub=ok epyc7=ok epyc8=ok epyc9=ok epyc10=ok intel1=ok
+- 2026-11-29 08:48 PST DIED [TOOL-TAPASSIGN] ot-run oth-ubuntu-344087-1795963478 on tolerant-swine: rc=6 after 7377 s, ended 08:47:31, log /srv/opentallas-scratch2/claude/hub-coord/autopilot/private_specs/TOOL-TAPASSIGN/qwen_compute_tt_ctlm_1129060146/chain_a1.live.log, cmd: --mem 48 --threads 8 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_112 | class=DESIGN-FAIL cause=FAIL_POSTCTS final GRT released TT/FF policy (grt_policy.json)
