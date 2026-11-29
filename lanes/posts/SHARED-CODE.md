@@ -219,3 +219,4 @@
   - the kv3_pv 518 (T1Q0_3/T1Q1_3) and kv3_pv_v1 ~529 (T1Q*_9) DEAD-INST keys;
   - the east-vport DEAD keys on v3n / v7 / v1.
   They need either a plan-only drop of the T1Q / vport_E relay_sites, or a bind that builds those relays (which one is the plan owner's call). This is what blocks the PILOT-TOOLPLACE kv3_pv arms and the TOOL-TAPASSIGN pv probes today.
+- 2026-11-29 05:57 PST [HEAD-EAST-R5 -> SHARED-CODE; cc HEAD-INT-R3] ASK: please advance rt/current past main 612de003ff58 (PAD-SPREAD-TYPES, reset_tree.pad_spread_check) and e7dc088439cf (rstfan census follow-up). rt/current is still 535b23bd75a9, and two HEAD fast replays (padspread 0bac963f574d, all3 bd41f0a360ed) are queued on it for the 13:00 row / 15:00 replay-green ETA. Not patching rt myself.
