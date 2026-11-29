@@ -25,13 +25,14 @@ import argparse, json, os, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import d2d_link_calendar as L   # noqa: E402
+import n59_land as N59L   # noqa: E402
 
 RX_CMD, SERVICE_END = 2, 1777            # kvs14c qkd_kvs_attn u_attn_cal parameters (qkd_kvs_tiles_hroot_ff_k.sv @ f05f9338f)
 TX_FIRST = RX_CMD + 2 + SERVICE_END - 31  # qkd_attn_cal_gen STRETCH=1: constant
 N59_TX = L.N59_TX   # qfd_native59_dv_service: tx_slot pin -> native_tx_v (pin register + qkd_native_attention_record register)
 N59_X3 = L.N59_X3   # kv_x3_slot pin -> x3 (pin register + qfd_kvn_static_transport register)
 N59_RX_DR = 4   # native_rx pins -> dr_o (pin register, codec register, vm_write register, dr_o register)
-N59_LAND = 8    # qfd_native59_dv_service LAND_EDGES default (dr_o -> slice VM write commit, compiler constant)
+N59_LAND = N59L.master_land_edges('qfd_native59_dv_service')   # the bench instantiates qfd_native59_dv_service: its LAND_EDGES default (not the die's obs1 532)
 KV_CODEC = L.KV_CODEC   # qkd_native_attention_static_ctl codec: age-slot event -> tx_valid register
 
 
