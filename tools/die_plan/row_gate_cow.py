@@ -127,8 +127,12 @@ def light_choice(src, rt, types, keep, env=None):
         ident = fleet["src_identity"](str(src))
     except Exception as e:  # noqa: BLE001
         return False, f"source identity unreadable: {e}"
-    if not ident.get("src_manifest_hash") or not ident.get("src_sealed") or (Path(src) / ".fork.json").exists():
+    if not ident.get("src_manifest_hash") or not ident.get("src_sealed"):
         return False, "source is not an immutable sealed manifest tree"
+    if (Path(src) / ".fork.json").exists():          # P-FORK-QUEUE-TIMEOUT (COORD 11-29): a published fork (root read-only, every listed file
+        why = fleet["same_manifest"](str(src), ident["src_manifest_hash"])   # read-only and present) is as immutable as a snap: gates of
+        if why:                                       # the same base share it through the overlay instead of queueing for a full fork
+            return False, f"source is a fork that is not sealed read-only ({why})"
     return True, "bwrap-overlay"
 
 
@@ -146,7 +150,7 @@ def prepare(src, tree, rt, base, asbuilt, lane, table_paths):
     fleet = runpy.run_path(str(Path(rt) / "tools/fleet/ot-tree-fork"))
     identity = fleet["src_identity"](str(src))
     digest = identity.get("src_manifest_hash")
-    if not digest or not identity["src_sealed"] or (src / ".fork.json").exists():
+    if not digest or not identity["src_sealed"]:      # a fork is accepted when sealed: same_manifest below checks every file read-only
         raise ValueError("copy-on-write requires an immutable sealed source tree")
     why = fleet["same_manifest"](str(src), digest)
     if why:

@@ -866,6 +866,62 @@ def whole_cow_lease(a, env=None):
         return False
 
 
+# TOOL-CAS default (COORD ruling 506f8ff, 11-29): a copy-on-write gate runs as a cached declared action (tools/fleet/ot_action.py): the stage
+# sees only the system, the sealed source (keyed by its manifest digest), the rt snapshot (keyed by its name) and the declared inputs below
+# (keyed by the files it opens); an identical gate is restored from the action cache instead of re-run.  A gate that reads anything
+# undeclared fails inside the sandbox and re-runs plain, uncached.  OT_ROW_GATE_CACHE=0 turns it off.
+GATE_CACHED_ENV = "OT_ROW_GATE_CACHED"
+
+
+def _input_root(v):
+    """a declared input for an absolute path the gate is handed: a file's directory (a manifest names its siblings), a tool under .../bin/
+    its install root; a shallow path (fewer than 5 parts) is declared alone"""
+    q = Path(v)
+    if not q.is_absolute() or not q.exists():
+        return None
+    d = q.parent if q.is_file() else q
+    if d.name == "bin":
+        d = d.parent
+    return str(d) if len(d.parts) >= 6 else str(q)
+
+
+def gate_inputs(a, environ=None):
+    env = os.environ if environ is None else environ
+    vals = []
+    for spec in a.row:
+        try:
+            r = parse_spec(spec)
+        except ValueError:
+            continue
+        vals += [r.get("path"), r.get("base")] + re.findall(r"(?<![\w.-])/[\w.@+=/-]+", r.get("args") or "")
+    vals += [str(kv).partition("=")[2] for kv in a.env or []]
+    vals += [env.get(k) for k in ("OT_ROW_GATE_KW_JSON", "OT_BIND_YOSYS", "OT_TAPLOAD_MANIFEST")]
+    out = []
+    for v in vals:
+        d = _input_root(v) if v else None
+        if d and d not in out:
+            out.append(d)
+    return out
+
+
+def cached_gate_cmd(a, argv, src, rt, environ=None):
+    """-> the ot_action argv that runs this gate (with --local) as a cached declared action, or None when off / unavailable"""
+    env = os.environ if environ is None else environ
+    if env.get("OT_ROW_GATE_CACHE", "1") == "0" or env.get(GATE_CACHED_ENV) or not shutil.which("bwrap"):
+        return None
+    ota = HERE.parents[0] / "fleet" / "ot_action.py"
+    if not ota.is_file():
+        return None
+    out = str(Path(a.out).resolve())
+    cmd = [sys.executable, "-I", str(ota), "run", "--stage", "row_gate", "--work", out, "--declared", "--inner-sandbox",
+           "--cache-rc", "0,1", "--env-key", "OT_TOOLSTALE_RT", "--sealed", str(src), "--immutable", str(rt)]
+    for d in gate_inputs(a, env):
+        cmd += ["--input", d]
+    cmd += ["--root", f"RT={rt}", "--token", f"RTSHA={os.path.basename(rt)}", "--",
+            sys.executable, "-I", str(Path(__file__).resolve()), *argv, *([] if a.local else ["--local"])]
+    return cmd
+
+
 def under_ot_run():
     return bool(os.environ.get("OT_HEAVY_PRIO") or os.environ.get("OT_HEAVY_THREADS") or os.environ.get("OT_ROW_GATE_LOCAL"))
 
@@ -962,6 +1018,11 @@ def main(argv=None):
         out, src = Path(a.out).resolve(), Path(a.src).resolve()
         try:
             if not COW.mounted(out):
+                cc = cached_gate_cmd(a, argv, src, rt_dir(a.rt))
+                if cc:
+                    out.mkdir(parents=True, exist_ok=True)
+                    print("row_gate: cached declared action (OT_ROW_GATE_CACHE=0 turns it off)", flush=True)
+                    return subprocess.run(cc, cwd=str(out), env={**os.environ, GATE_CACHED_ENV: "1"}).returncode
                 local = [] if a.local else ["--local"]
                 return COW.run([str(Path(__file__).resolve()), *argv, *local], src, out, a.ledger)
         except (OSError, ValueError) as e:

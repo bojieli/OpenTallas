@@ -128,6 +128,7 @@ def test_whole_cow_cli_uses_the_existing_overlay_runner_without_a_publish_ledger
     seen = {}
     monkeypatch.setenv("OT_HEAVY_THREADS", "48")
     monkeypatch.setenv("OT_HEAVY_MEM_GB", "512")
+    monkeypatch.setenv("OT_ROW_GATE_CACHE", "0")                    # the overlay runner itself (the cached wrap is tested below)
     monkeypatch.setattr(RG.COW, "mounted", lambda out: False)
 
     def launch(argv, src, out, ledger):
@@ -255,3 +256,25 @@ def test_ordinary_fork_gate_refuses_a_pinned_source_without_the_pin(tmp_path, mo
     rec = json.loads((out / "ROW-READY.json").read_text())
     assert rc == 1 and rec["verdict"] == "NOT-READY" and "P-ROLL-R8-PIN-DROP" in " ".join(rec["why"])
     assert not (out / "tree").exists()
+
+
+def test_cow_gate_runs_as_a_cached_declared_action_by_default(tmp_path, monkeypatch):
+    """COORD ruling 506f8ff: a copy-on-write gate is a declared ot_action action (sealed src, rt immutable, row/env inputs declared)"""
+    import shutil as _sh
+    monkeypatch.setattr(_sh, "which", lambda n, *a, **k: "/usr/bin/" + n)
+    row = tmp_path / "lane" / "PROP-X" / "die" / "rows" / "ROW_x.py"
+    row.parent.mkdir(parents=True)
+    row.write_text("")
+    man = tmp_path / "lane" / "PROP-X" / "die" / "manifest" / "m.json"
+    man.parent.mkdir(parents=True)
+    man.write_text("{}")
+    argv = ["gate", "--cow", "--types", "a", "--die", "qwen_compute", "--src", "/srv/s", "--base", "p.json", "--asbuilt", "a.json",
+            "--row", f"script:{row}", "--env", f"OT_TAPLOAD_MANIFEST={man}", "--out", str(tmp_path / "attempt")]
+    ns = type("A", (), {"row": [f"script:{row}"], "env": [f"OT_TAPLOAD_MANIFEST={man}"], "out": str(tmp_path / "attempt"), "local": False})()
+    cmd = RG.cached_gate_cmd(ns, argv, "/srv/s", "/srv/rt/abc123", environ={})
+    assert cmd and cmd[3] == "run" and "--declared" in cmd and "--inner-sandbox" in cmd
+    assert cmd[cmd.index("/srv/s") - 1] == "--sealed" and cmd[cmd.index("/srv/rt/abc123") - 1] == "--immutable"
+    assert cmd[cmd.index(str(row.parent)) - 1] == "--input" and cmd[cmd.index(str(man.parent)) - 1] == "--input"
+    assert cmd[-1] == "--local" and cmd[cmd.index("--") + 4:-1] == argv
+    assert RG.cached_gate_cmd(ns, argv, "/srv/s", "/srv/rt/abc123", environ={"OT_ROW_GATE_CACHE": "0"}) is None
+    assert RG.cached_gate_cmd(ns, argv, "/srv/s", "/srv/rt/abc123", environ={RG.GATE_CACHED_ENV: "1"}) is None

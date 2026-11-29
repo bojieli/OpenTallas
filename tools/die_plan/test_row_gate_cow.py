@@ -1,5 +1,6 @@
 """Cover sealed source checks and the real kernel copy-up path."""
 import json
+import os
 from pathlib import Path
 import runpy
 import shutil
@@ -122,6 +123,22 @@ def test_light_choice_falls_back_unless_eligible(tmp_path, monkeypatch):
     fork.chmod(0o755)
     (fork / ".fork.json").write_text("{}")
     assert cow.light_choice(fork, RT, "auto", False, env)[0] is False
+    if shutil.which("bwrap"):                                 # a published fork whose root and files are read-only shares the overlay
+        pub = tmp_path / "sealed_fork"
+        shutil.copytree(src, pub, symlinks=True)
+        pub.chmod(0o755)
+        (pub / ".fork.json").write_text("{}")
+        for d, dn, fn in os.walk(pub):
+            for n in fn:
+                q = os.path.join(d, n)
+                if not os.path.islink(q):
+                    os.chmod(q, 0o444)
+        pub.chmod(0o555)
+        try:
+            use, why = cow.light_choice(pub, RT, "auto", False, env)
+            assert use, why
+        finally:
+            pub.chmod(0o755)
     plain = tmp_path / "plain"
     plain.mkdir()
     assert cow.light_choice(plain, RT, "auto", False, env)[0] is False

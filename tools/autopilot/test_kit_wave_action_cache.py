@@ -13,6 +13,8 @@ from test_kit_wave import KW
 
 def test_action_cache_switch(monkeypatch):
     monkeypatch.delenv("OT_ACTION_CACHE", raising=False)
+    assert KW.action_cache_on({})                                     # default on (COORD 506f8ff)
+    monkeypatch.setenv("OT_ACTION_CACHE", "0")
     assert not KW.action_cache_on({})
     assert KW.action_cache_on({"action_cache": True})
     assert not KW.action_cache_on({"action_cache": False})
@@ -27,8 +29,16 @@ def test_bundle_is_content_addressed():
     assert KW.ota_tool_dir(b).endswith("/ot-action-" + b)
 
 
+def test_action_mode_default_declared(monkeypatch):
+    monkeypatch.delenv("OT_ACTION_MODE", raising=False)
+    assert KW.action_mode({}) == "declared"
+    assert KW.action_mode({"action_mode": "traced"}) == "traced"
+    a = shlex.split(KW.ota_wrap({"src": "/srv/x/pub/tree"}, "gen", "/srv/x/w", "true", "/srv/x/pub/L", "b" * 16))
+    assert "--declared" in a
+
+
 def test_wrap_names_roots_and_tokens():
-    sp = {"src": "/srv/x/pub/tree", "tools_rt": "/srv/x/claude/rt/dd297e399df5"}
+    sp = {"src": "/srv/x/pub/tree", "tools_rt": "/srv/x/claude/rt/dd297e399df5", "action_mode": "traced"}
     w = KW.ota_wrap(sp, "preflight", "/srv/x/w", "cd /srv/x/pub/L && python3 tools/a.py 'q x'", "/srv/x/pub/L", "b" * 16,
                     tokens=(("PFO", "preflight.123.json"),))
     a = shlex.split(w)
@@ -76,7 +86,7 @@ def test_wrap_declared_mode_lists_inputs():
     a = shlex.split(KW.ota_wrap(sp, "kit_rtl", "/srv/x/w", "true", "/srv/x/pub/L", "b" * 16))
     assert "--declared" in a and a[a.index("/srv/x/pub/L") - 1] == "--input"
     assert a[a.index("/srv/x/claude/rt/dd297e399df5") - 1] == "--immutable" and a[a.index("/srv/x/yosys") - 1] == "--input"
-    assert "--declared" not in shlex.split(KW.ota_wrap({"src": "/srv/x/pub/tree"}, "gen", "/srv/x/w", "true", "/srv/x/pub/tree", "b" * 16))
+    assert "--declared" not in shlex.split(KW.ota_wrap({"src": "/srv/x/pub/tree", "action_mode": "traced"}, "gen", "/srv/x/w", "true", "/srv/x/pub/tree", "b" * 16))
 
 
 def test_wrap_declared_mode_declares_bind_trees_and_snaps():

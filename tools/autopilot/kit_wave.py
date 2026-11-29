@@ -16731,10 +16731,16 @@ OTA_TOOL_ROOT = "/srv/opentallas-scratch2/ot-store/tools"
 
 
 def action_cache_on(sp):
+    """DEFAULT ON (COORD ruling 506f8ff 11-29): spec field action_cache, else OT_ACTION_CACHE, else on; false / 0 / off turns it off"""
     v = sp.get("action_cache")
     if v is None:
-        v = os.environ.get("OT_ACTION_CACHE", "")
+        v = os.environ.get("OT_ACTION_CACHE", "1")
     return str(v).strip().lower() in ("1", "true", "on", "yes")
+
+
+def action_mode(sp):
+    """declared (default, Bazel-style sandbox: no tracer) or traced (strace read sets): spec action_mode, else OT_ACTION_MODE"""
+    return str(sp.get("action_mode") or os.environ.get("OT_ACTION_MODE") or "declared").strip().lower()
 
 
 def ota_bundle():
@@ -16782,7 +16788,7 @@ def ota_wrap(sp, stage, W, cmd, tsrc, bundle, tokens=()):
     args = "".join(f" --root {q(k + '=' + v)}" for k, v in roots) + "".join(f" --token {q(k + '=' + v)}" for k, v in toks)
     if sp.get("src"):                                 # a sealed read-only die tree is keyed by its manifest digest (ot_action checks the seal)
         args += f" --sealed {q(str(sp['src']))}"
-    if sp.get("action_mode") == "declared":           # TOOL-CAS: no tracer; rt/<sha> + mirror are immutable, the launch tree and any
+    if action_mode(sp) == "declared":           # TOOL-CAS: no tracer; rt/<sha> + mirror are immutable, the launch tree and any
         args += " --declared"                          # spec action_inputs are keyed by content; an undeclared read fails, then reruns plain
         for k, v in roots:
             args += f" --{'input' if k == 'T' else 'immutable'} {q(v)}"
