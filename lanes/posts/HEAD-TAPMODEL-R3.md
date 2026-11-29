@@ -47,3 +47,4 @@
   - v5: clk_t13 = 10, max tap 1,053 (clk_t16), all taps at or under 1,500.
   - Watch: min load 2 (clk_t7); max box 561.8 um.
   - Private place+CTS probe of hd_ctl_n on this row (epyc7, unit runitem-hd_ctl_n) is running, for as-built OT_TAP_SPAN, setup/hold and per-tap loads. It does not block W13t.
+- 2026-11-29 01:52 PST DONE [HEAD-TAPMODEL-R3] ot-run oth-ubuntu-2480384-1795945645 on loved-redfish: rc=0 after 332 s, ended 09:52:52, log /srv/opentallas-scratch2/claude/HEAD-TAPMODEL-R3/probe/ctln_v5/kit_rtl.live.log, cmd: --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w12_1126/priv
