@@ -330,7 +330,7 @@ def test_stage_refresh_in_a_sealed_job_finds_the_flow_files_through_the_bundle_r
 
 def test_the_wave_stage_refresh_runs_from_rt_current_not_the_launch_pin():
     src = open(KW.__file__).read()
-    i = src.index("def flow_refresh(stage):")
+    i = src.index("def flow_refresh(stage, resume=False):")
     body = src[i:i + 3200]
     assert "_rtc, _pinned = flow_refresh_root(sp, tsrc)" in body and "--rt {q(_rtc)}" in body and body.index("--rt {q(_rtc)}") < body.index("--rt {q(tsrc)}")
     assert KW.flow_refresh_root({}, "/launch") == (KW.RT_CURRENT, False)          # CONFOUND-CTL: unpinned specs keep rt/current

@@ -20,7 +20,7 @@ def test_flow_refresh_root_default_and_pinned():
 
 def test_the_stage_refresh_uses_the_root_helper():
     src = Path(KW.__file__).read_text()
-    i = src.index("def flow_refresh(stage):")
+    i = src.index("def flow_refresh(stage, resume=False):")
     body = src[i:src.index("\n    def ", i + 10)]
     assert "_rtc, _pinned = flow_refresh_root(sp, tsrc)" in body and "KIT_FLOW_REFRESH PINNED" in body
     assert body.index("flow_refresh_root(sp, tsrc)") < body.index("--rt {q(_rtc)}")

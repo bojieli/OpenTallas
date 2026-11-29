@@ -21,6 +21,15 @@ rt sha, host, the files taken from rt (sha1) and the files that exist only in th
 that changes between identical calls other than "t".
 A skipped refresh always prints one KIT_FLOW_REFRESH SKIPPED line (FABLE-FLOW-1000: it used to return silently).
 Opt-out: K/.no_flow_refresh or OT_FLOW_REFRESH=0.
+RUN-BIND (TOOL-RELEASE 11-29, COORD: REVIEW-NOW-QC lost two probes when rt/current moved between their place and CTS stages and the CTS
+refresh changed ot_keep_regs.tcl / tt_setup_repair.tcl, so the stage fingerprint of the reviewed placement no longer matched): one run uses
+ONE tool version from start to finish, new runs take the latest (qualified) rt/current.  The first refresh of a run writes K/.rt_pin_run.json
+{rt: "rt/<sha12>", ...}; every later refresh of that kit -- later stages, the sealed signoff_chain stages, resumes -- refreshes from that
+snapshot (RT_ROOT/<sha12>) whatever rt/current or the admission bundle is by then, or, when the snapshot is not visible (a sealed job),
+changes nothing (the kit already holds that snapshot's files from the run's first stage).  A run starts at --run-bind new (the wave passes
+it at gen and at a non-resume place launch) or when the kit has no bind yet; --run-bind keep (default) never moves a bound kit.  A bound
+snapshot gone from the host (pruned: the stamp keeps it for OT_RT_KIT_DAYS) rebinds to this refresh's rt with one KIT_RT_BIND LOST line.
+The stamp is rewritten at every stage (prune reads stamps of the last days).  OT_RT_RUN_BIND=0 restores the per-stage refresh.
 FLOW-PROC-A 11-21 (FABLE-FLOW-0800 class e: 5 KV rows ran 6-9 attempts on a cts.tcl defect fixed on main, because the route-stage refresh
 hit EBUSY on the sealed job's read-only runner bind, threw, and left every later file -- the die-tree cts.tcl among them -- stale):
 the refresh is ALL OR NOTHING.  Every pass only computes its writes (a transaction); the commit then applies them, retrying EBUSY / ETXTBSY,
@@ -39,6 +48,8 @@ import sys
 import time
 
 RT = os.path.realpath(os.environ.get("OT_RT_CURRENT", "/srv/opentallas-scratch2/claude/rt/current"))   # FLOW-NOADV-R3: pinned sha dir
+RT_ROOT = os.environ.get("OT_RT_ROOT", "/srv/opentallas-scratch2/claude/rt")
+RUN_BIND = ".rt_pin_run.json"                            # matched by ot-tools-sync prune KIT_STAMP_RE (rt_pin*): the bound snapshot is kept
 INDEX = "tools/.flow_blobs.json"
 DIRS = ("tools/die_plan", "physical/common_flow")
 EXT = (".tcl", ".py", ".sh")
@@ -599,6 +610,89 @@ def _die_pass(kit, rec, rtr, die_src, dry):
     rec["_tools_rev"] = (rt_files, die_only)              # written after the commit (it lists what the kit now holds)
 
 
+def read_bind(kit):
+    try:
+        b = json.load(open(os.path.join(kit, RUN_BIND)))
+        return b if isinstance(b, dict) and re.fullmatch(r"[0-9a-f]{12}", str(b.get("sha12", ""))) else None
+    except (OSError, ValueError):
+        return None
+
+
+def legacy_bind(kit):
+    """a kit refreshed before RUN-BIND existed (in flight at deploy, e.g. held at WAIT-VISUAL): the run is bound to the rt of its LAST
+    flow_refresh.jsonl record that applied a snapshot (REVIEWED-RESUME-RT-MOVE), else None"""
+    try:
+        lines = open(os.path.join(kit, "flow_refresh.jsonl")).read().splitlines()
+    except OSError:
+        return None
+    for ln in reversed(lines[-200:]):
+        try:
+            r = json.loads(ln)
+        except ValueError:
+            continue
+        s = str(r.get("sha") or "")
+        if r.get("partial") or r.get("error") or not re.fullmatch(r"[0-9a-f]{12,40}", s):
+            continue
+        return {"sha12": s[:12], "sha": s, "bound_at_stage": r.get("stage", "") or "?", "legacy": True}
+    return None
+
+
+def write_bind(kit, sha, stage, first, prev=None):
+    """K/.rt_pin_run.json: the rt snapshot this run is bound to (copy + rename)"""
+    s12 = str(sha)[:12]
+    doc = {"rt": f"rt/{s12}", "sha12": s12, "sha": sha, "dir": os.path.join(RT_ROOT, s12), "bound_at_stage": (prev or {}).get("bound_at_stage", stage),
+           "bound_t": (prev or {}).get("bound_t", time.strftime("%Y-%m-%d %H:%M:%S %Z")) if not first else time.strftime("%Y-%m-%d %H:%M:%S %Z"),
+           "last_stage": stage, "last_t": time.strftime("%Y-%m-%d %H:%M:%S %Z"), "host": socket.gethostname().split(".")[0]}
+    if first:
+        doc["bound_at_stage"] = stage
+    tmp = os.path.join(kit, f".{RUN_BIND}.{os.getpid()}")
+    with open(tmp, "w") as f:
+        json.dump(doc, f, indent=1, sort_keys=True)
+        f.write("\n")
+    os.replace(tmp, os.path.join(kit, RUN_BIND))
+    return doc
+
+
+def own_sha(rt, index=None, sha=None):
+    """the sha of the tools this refresh would apply (as _plan computes it), '' when unknown"""
+    if sha:
+        return sha
+    rtr = os.path.realpath(rt)
+    for f, k in ((index or os.path.join(rtr, INDEX), "sha"), (rtr + ".manifest.json", "sha")):
+        try:
+            v = json.load(open(f)).get(k) or ""
+            if v:
+                return v
+        except (OSError, ValueError, AttributeError):
+            pass
+    b = os.path.basename(rtr)
+    return b if re.fullmatch(r"[0-9a-f]{12,40}", b) else ""
+
+
+def resolve_bind(kit, stage, mode, rt, index=None, src=None, sha=None):
+    """-> (action, rt, index, src, sha, bind, line): action 'refresh' (with the possibly re-targeted source) or 'keep' (bound, snapshot not
+    visible: change nothing).  mode: new | keep"""
+    mine = own_sha(rt, index, sha)
+    b = read_bind(kit)
+    if b is None and mode != "new" and stage != "gen":
+        b = legacy_bind(kit)
+    if os.environ.get("OT_RT_RUN_BIND", "1") == "0" or not mine:
+        return "refresh", rt, index, src, sha, None, ""
+    if mode == "new" or b is None:
+        return "refresh", rt, index, src, sha, ("new", b), f"KIT_RT_BIND new run at stage {stage}: rt {mine[:12]}" + (f" (was {b['sha12']})" if b else "")
+    if b["sha12"] == mine[:12]:
+        return "refresh", rt, index, src, sha, ("same", b), ""
+    d = os.path.join(RT_ROOT, b["sha12"])
+    if os.path.isdir(os.path.join(d, "tools", "die_plan")):
+        return ("refresh", d, None, None, None, ("bound", b),
+                f"KIT_RT_BIND stage {stage}: run bound to rt {b['sha12']} (since {b.get('bound_at_stage')}); refreshing from it, not {mine[:12]}")
+    if os.path.isdir(RT_ROOT) and os.path.isdir(os.path.join(RT_ROOT, mine[:12])) and not os.path.isdir(d):
+        return ("refresh", rt, index, src, sha, ("lost", b),
+                f"KIT_RT_BIND LOST stage {stage}: bound rt {b['sha12']} is gone from this host; rebinding the run to {mine[:12]}")
+    return "keep", rt, index, src, sha, ("kept", b), (f"KIT_RT_BIND stage {stage}: run bound to rt {b['sha12']}, not visible here (sealed job); "
+                                                      f"the kit keeps that snapshot's files ({mine[:12]} not applied)")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--kit", required=True)
@@ -610,14 +704,35 @@ def main(argv=None):
     ap.add_argument("--sha", default="")
     ap.add_argument("--die-src", default="", help="the die source tree: kit scripts that are its copies are replaced by rt's; writes K/tools_rev.json")
     ap.add_argument("--gen-tools", default="", help="FLOW-REFRESH-ALL-1124: the tools tree gen ran from (launch tree); appended / prefixed gen edits of its flow scripts are carried onto rt's file")
+    ap.add_argument("--run-bind", choices=("keep", "new"), default="keep", help="RUN-BIND: new = this refresh starts a run (binds the kit to this rt); "
+                    "keep = a later stage / resume of the bound run")
     a = ap.parse_args(argv)
     kit = os.path.abspath(a.kit)
     if os.environ.get("OT_FLOW_REFRESH", "1") == "0" or os.path.exists(os.path.join(kit, ".no_flow_refresh")):
         print("KIT_FLOW_REFRESH SKIPPED: off (OT_FLOW_REFRESH=0 or KIT/.no_flow_refresh)", flush=True)
         return 0
+    mode = "new" if a.stage == "gen" else a.run_bind
+    act, rt, index, src, sha, bind, line = resolve_bind(kit, a.stage, mode, a.rt, a.index or None, dict(x.split("=", 1) for x in a.src), a.sha or None)
+    if line:
+        print(line, flush=True)
+    if act == "keep":
+        if not a.dry:
+            write_bind(kit, bind[1]["sha"], a.stage, False, bind[1])
+            try:
+                with open(os.path.join(kit, "flow_refresh.jsonl"), "a") as f:
+                    f.write(json.dumps({"t": time.strftime("%Y-%m-%d %H:%M:%S %Z"), "stage": a.stage, "sha": bind[1]["sha"], "replaced": [],
+                                        "run_bind": "kept", "note": line, "host": socket.gethostname().split(".")[0]}, sort_keys=True) + "\n")
+            except OSError:
+                pass
+        print(f"KIT_FLOW_REFRESH stage {a.stage} rt {bind[1]['sha12']} replaced 0: (run bound)", flush=True)
+        return 0
     try:
-        rec = refresh(kit, a.stage, a.rt, a.dry, index=a.index or None, src=dict(x.split("=", 1) for x in a.src), sha=a.sha or None, die_src=a.die_src or None,
+        rec = refresh(kit, a.stage, rt, a.dry, index=index, src=src, sha=sha, die_src=a.die_src or None,
                       gen_tools=a.gen_tools or None)
+        if bind:
+            rec["run_bind"] = bind[0]
+            if not a.dry and rec.get("sha"):
+                write_bind(kit, rec["sha"], a.stage, bind[0] in ("new", "lost") or bind[1] is None, bind[1])
     except Exception as e:                               # noqa: BLE001 - all or nothing: the kit is unchanged, the caller defers the stage
         rec = {"t": time.strftime("%Y-%m-%d %H:%M:%S %Z"), "stage": a.stage, "error": f"{type(e).__name__}: {e}", "partial": True,
                "host": socket.gethostname().split(".")[0]}

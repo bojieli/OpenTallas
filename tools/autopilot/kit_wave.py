@@ -12057,10 +12057,11 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
     def remote(cmd):                                     # ssh joins argv with spaces: send ONE quoted command
         return _ssh(G, hub) + ["bash -c " + shlex.quote(cmd)] if _ssh(G, hub) else ["bash", "-c", cmd]
 
-    def flow_refresh(stage):
+    def flow_refresh(stage, resume=False):
         """FABLE-FLOW-1000 (TOOLS-DECOUPLE): the kit K gets this attempt's rt flow scripts (verbatim older main copies replaced,
         KIT/flow_refresh.jsonl); one KIT_FLOW_REFRESH line per stage (gen right after the kit is written, place before PLACE),
-        a loud SKIPPED line when it cannot run"""
+        a loud SKIPPED line when it cannot run.  RUN-BIND (TOOL-RELEASE 11-29): gen and a non-resume place launch START a run (the kit is
+        bound to this rt, K/.rt_pin_run.json); a resume keeps the run's snapshot, and so does every later stage of the run"""
         if not sp.get("tools_rt") and not sp.get("gen_tools_manifest_sha"):
             print(f"KIT_FLOW_REFRESH SKIPPED: stage {stage}: {T} spec has no tools_rt (not an rt-tools launch)", flush=True)
             return
@@ -12074,6 +12075,8 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
         _kfp = f"{tsrc}/tools/autopilot/kit_flow_refresh.py"
         # FLOW-REFRESH-ALL-1124: the gen-time tools tree (launch tree) lets the refresher carry gen's appended / prefixed edits onto rt's flow scripts
         _gt = f"$(grep -q -- --gen-tools {q(_kfr)} && [ -d {q(tsrc)} ] && echo --gen-tools {q(tsrc)})"
+        _rb = "keep" if (resume or sp.get("resume_from")) else "new"
+        _gt += f" $(grep -q -- --run-bind {q(_kfr)} && echo --run-bind {_rb})"
         run("flow_refresh" if stage == "place" else f"flow_refresh_{stage}",
             remote(f"if [ -f {q(_kfr)} ]; then python3 -I {q(_kfr)} --kit {q(K)} --stage {q(stage)} --rt {q(_rtc)} --die-src {q(src)} {_gt}; "
                    f"elif [ -f {q(_kfp)} ]; then python3 -I {q(_kfp)} --kit {q(K)} --stage {q(stage)} --rt {q(tsrc)} "
@@ -12649,7 +12652,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
                 print(f"KW_SELFCONT_SKIP {_e}", flush=True)
             # FABLE-FLOW-1000 A (TOOLS-DECOUPLE): the kit (fresh gen, or a relaunch that restored items/<item>/gen) gets the current flow
             # scripts of this attempt's rt tools before PLACE: verbatim copies of older main versions are replaced (KIT/flow_refresh.jsonl).
-            flow_refresh("place")
+            flow_refresh("place", resume=explicit_resume)
             _epw = env_provenance_record(K)
             if _epw and sp.get("private"):
                 return fail("env_provenance", "ENV-PROVENANCE " + _epw, f"{G}:{K}")

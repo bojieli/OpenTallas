@@ -237,8 +237,32 @@ def _sha(path):
         return "-"
 
 
-def signoff_tool_source(bundle=None):
-    """-> (die_plan dir, label): rt/current when visible, else the admission bundle this chain runs from (die_plan/), else None"""
+def run_bound_rt(kit):
+    """RUN-BIND (TOOL-RELEASE 11-29): the rt sha12 K/.rt_pin_run.json binds this run to (kit_flow_refresh writes it at the run's first stage), else ''"""
+    try:
+        b = json.loads((Path(kit) / ".rt_pin_run.json").read_text())
+        s = str(b.get("sha12") or "")
+        return s if re.fullmatch(r"[0-9a-f]{12}", s) and os.environ.get("OT_RT_RUN_BIND", "1") != "0" else ""
+    except (OSError, ValueError, AttributeError):
+        return ""
+
+
+def signoff_tool_source(bundle=None, kit=None):
+    """-> (die_plan dir, label): the run's bound rt snapshot (RUN-BIND) when visible, rt/current when visible, else the admission bundle this
+    chain runs from (die_plan/), else None.  A bound run whose snapshot is not visible keeps the kit's copy (None, 'run bound ...')."""
+    bound = run_bound_rt(kit) if kit else ""
+    if bound:
+        bd = Path(RT_ROOT) / bound / "tools" / "die_plan"
+        if (bd / "signoff.py").is_file():
+            return bd, f"rt {bound} (run bound)"
+        b = Path(bundle) if bundle else Path(__file__).resolve().parent
+        try:
+            bsha = str(json.loads((b / "die_plan" / "__flow__" / "flow_blobs.json").read_text()).get("sha") or "")[:12]
+        except (OSError, ValueError, AttributeError):
+            bsha = ""
+        if bsha == bound and (b / "die_plan" / "signoff.py").is_file():
+            return b / "die_plan", "admission bundle " + b.name[:20] + " (run bound)"
+        return None, f"run bound to rt {bound}, not visible here: the kit keeps that run's signoff family"
     cur = Path(RT_ROOT) / "current" / "tools" / "die_plan"
     if (cur / "signoff.py").is_file():
         return cur.resolve(), "rt " + os.path.basename(os.path.realpath(Path(RT_ROOT) / "current"))
@@ -258,7 +282,7 @@ def stage_signoff_tool(kit, bundle=None, source=None):
     if (kit / ".keep_kit_signoff").exists() or os.environ.get("OT_SIGNOFF_FROM_RT", "1") == "0":
         print(f"SIGNOFF_TOOL KIT copy kept (opt-out): signoff.py {_sha(kit / 'signoff.py')}", flush=True)
         return None
-    src, label = (Path(source), "given") if source else signoff_tool_source(bundle)
+    src, label = (Path(source), "given") if source else signoff_tool_source(bundle, kit)
     if src is None:
         print(f"SIGNOFF_TOOL SKIPPED ({label}): kit copy signoff.py {_sha(kit / 'signoff.py')}", flush=True)
         return None
