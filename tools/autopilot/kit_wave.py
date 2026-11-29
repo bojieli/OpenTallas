@@ -11705,7 +11705,8 @@ def private_lbl_refusal(sp, chain_goal, hub=None, record=True):
     if not sp.get("private") or (sp.get("private") or {}).get("lbl_exempt") or os.environ.get("OT_LBL_GATE") == "0":
         return ""
     try:
-        refused, code, why = LBL.check(str(sp.get("item") or ""), die=sp.get("die"), env=sp.get("gen_env") or {}, goal=chain_goal, hub=hub)
+        refused, code, why = LBL.check(str(sp.get("item") or ""), die=sp.get("die"), env=sp.get("gen_env") or {}, goal=chain_goal, hub=hub,
+                                       measured=LBL.load_measured(sp.get("private")))      # SHARED-GATES 1.4: a measured final-stage probe admits the type
     except Exception as e:
         print(f"KW_LBL check error {type(e).__name__}: {e} (not held)", flush=True)
         return ""
