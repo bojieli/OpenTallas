@@ -2241,6 +2241,7 @@ def attach_region_dme(nodes, site, taps, regions, rep_um=None, delay_rep_um=None
         rt[regions[t[0]]].append(t)
     st = {}
     jobs = []
+    lfb = collections.Counter()      # REGION-LEG-FALLBACK counts by fallback
     if EDGE_ALT and any(nd.get("feed") for nd in nodes.values()):
         # CLK-TOOL-8: feed polarities first (the DME root leg below a feed end is laid with its parity)
         dme_ends = {e: 1 for e, nd in nodes.items() if nd.get("region_root") is not None and rt.get(nd["region_root"])
@@ -2355,9 +2356,11 @@ def attach_region_dme(nodes, site, taps, regions, rep_um=None, delay_rep_um=None
                 # one plain stage", priced as leg_ps(0.0)) is the plain leg, not a 1-stage explicit chain; under inv2
                 # the explicit [pa, q] chain had odd parity and aborted gen52 after 3.6 h ("odd inverter parity")
                 with leg_parity(node_pol(nodes[i]) ^ node_pol(nodes[parent])):
-                    pl = physical_leg(site, pa, q, delay_rep_um,
-                                      [pa] + list(snake_pts) + [q] if snake_pts else None)
+                    pl, snake_pts, fb = region_leg(site, pa, q, delay_rep_um, snake_pts, rn)
                 nodes[i]["physical_leg"] = pl
+                if fb:
+                    nodes[i]["leg_fallback"] = fb
+                    lfb[fb] += 1
             if snake_pts:       # DIE-QC-9: elongated leg = explicit legal buffer chain (tree_netlist places it as is)
                 nodes[i]["snake"] = [list(x) for x in snake_pts]
             elif abs(pa[0] - q[0]) > 1e-6 and abs(pa[1] - q[1]) > 1e-6:
@@ -2378,6 +2381,9 @@ def attach_region_dme(nodes, site, taps, regions, rep_um=None, delay_rep_um=None
                       **({k: dst[k] for k in ("snake_max_leg_um", "snake_legs_over_cap", "snake_cap_rebuilt") if k in dst}
                          if sn else {}),
                       **({"template_of": dst["template_of"]} if dst.get("template_of") else {}))
+    if lfb:
+        print(f"REGION-LEG-FALLBACK {sum(lfb.values())} region DME legs had no legal chain as laid and took a fallback "
+              f"{dict(lfb)}", file=sys.stderr, flush=True)
     if DME_TEMPLATE and DME_TEMPLATE_TYPES and dme_log_on():
         print(f"[dme] template: {tstat['copied']} regions copied, {tstat['illegal']} kept their own tree (illegal site), "
               f"{len(jobs) - len(tmpl)} embedded", file=sys.stderr, flush=True)
@@ -2630,6 +2636,30 @@ def parse_region_um(spec):
             raise ValueError(f"--region-dme-actual-max-region {rn}: bound must be finite and positive")
         out[rn] = um
     return out
+
+
+def region_leg(site, pa, q, rep_um, snake_pts, region):
+    """REGION-LEG-FALLBACK (HEAD-TILE-R4 11-29): one region DME leg -> (physical_leg, snake points kept, fallback or None).
+    The leg is laid as the DME placed it (its snake, else the plain leg).  If that has no legal chain (HEAD hd_tile under
+    the pocket carve keepouts: "no legal channel detour", clk_dme5 died after 52 min), the leg retries as the plain leg
+    (the snake is dropped, so the leg is early by the snake delay and reach_balance re-pads it), then through each legal L
+    corner.  Only when every form fails does it raise, naming the region and both ends."""
+    pa, q = tuple(pa), tuple(q)
+    try:
+        return physical_leg(site, pa, q, rep_um, [pa] + list(snake_pts) + [q] if snake_pts else None), snake_pts, None
+    except ValueError as exc:
+        first = exc
+    tries = [("plain", None)] if snake_pts else []
+    if abs(pa[0] - q[0]) > 1e-6 and abs(pa[1] - q[1]) > 1e-6:
+        tries += [("corner", [pa, cn, q]) for cn in ((q[0], pa[1]), (pa[0], q[1])) if site.legal(cn)]
+    for how, pts in tries:
+        try:
+            return physical_leg(site, pa, q, rep_um, pts), None, how
+        except ValueError:
+            pass
+    raise ValueError(f"{first.args[0] if first.args else first}: region {region} leg ({pa[0]:.3f}, {pa[1]:.3f}) -> "
+                     f"({q[0]:.3f}, {q[1]:.3f}), {_man(pa, q):.1f} um" + (f", snake {len(snake_pts)} pts" if snake_pts else "")
+                     + f"; fallbacks {[h for h, _ in tries] or 'none'} failed")
 
 
 def physical_leg(site, a, b, rep_um, points=None):
