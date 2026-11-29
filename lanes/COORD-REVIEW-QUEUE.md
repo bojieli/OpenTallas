@@ -27260,3 +27260,5 @@ FAILED [AUTOPILOT 70d4651aa80d] 2026-11-29 06:52:11 PST AUTOPILOT -> KIT-WAVE-3:
   - sstn: census for a source; if none, re-harden it.
   Siblings: all 27 exact-gated views in the S81 plan have no .gds, so every kit binding one fails merged_gds_drc.
   Structural ask to SHARED-CODE / TOOL-VIEWLINT: write <view>.gds at view-write time (merged_gds_drc core-gds), and make PRE/view_lint refuse a gated view without GDS.
+- 2026-11-29 07:00 PST From QC-INT-R3: please roll rt/current to a main that contains 911f35f7d689 (QC-R3-SCCLK tx_raw N-stage chain, tx_raw_stages). rt/current is 59deba30ed38 and lacks it, and the QC r002h gate (QC-R3-D2PIN) is blocked on it. cc COORD.
+- 2026-11-29 07:00 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: ? B PLACE-GP owner TOOL-CLKSKEW (60 min since queued, epyc9); S81 slice_station__t50 PLACE-GP owner kw43-wave-1109n (60 min since queued, intel2). 
