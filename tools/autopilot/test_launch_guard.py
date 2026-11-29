@@ -297,3 +297,24 @@ def test_refusal_names_the_integrator_and_the_vis_lane():
     ap2 = AP(vis_sha(("QC", "glue3", "glue3", "FAIL", "77f2cc98f662", "VIS-QC")))
     assert KW.lbl_launch_refused(ap2, c, {}, "qwen_compute", {"item": "glue3"}) is True
     assert any("integrator QC-INT-R3" in l and "vis_lane VIS-QC" not in "" for l in ap2.lines)
+
+
+def test_unsha_rows_expire_when_the_die_opts_in_and_stay_refused_otherwise():
+    LBL.reset_cache()
+    c = cfg_(owner_lane="QC die owner (QC-INT-R3)", plan_sha256="77f2cc98f6622fc1", lbl_expire_unsha=True)
+    ap = AP(vis_sha(("QC", "glue4", "glue4", "FAIL", "", "VIS-QC")))
+    assert KW.lbl_launch_refused(ap, c, {}, "qwen_compute", {"item": "glue4"}) is False             # no judged_sha, die opted in: expired
+    LBL.reset_cache()
+    c2 = cfg_(owner_lane="QC die owner (QC-INT-R3)", plan_sha256="77f2cc98f6622fc1")
+    ap2 = AP(vis_sha(("QC", "glue5", "glue5", "FAIL", "", "VIS-QC")))
+    assert KW.lbl_launch_refused(ap2, c2, {}, "qwen_compute", {"item": "glue5"}) is True            # not opted in: refused as before
+
+
+def test_live_plan_sha256_key_is_the_form_compared():
+    LBL.reset_cache()
+    c = cfg_(owner_lane="QC die owner (QC-INT-R3)", plan_sha256="77f2cc98f6622fc1")
+    ap = AP(vis_sha(("QC", "glue6", "glue6", "FAIL", "77f2cc98f662", "VIS-QC")))
+    assert KW.lbl_launch_refused(ap, c, {}, "qwen_compute", {"item": "glue6"}) is True              # matching sha: still refused
+    LBL.reset_cache()
+    ap2 = AP(vis_sha(("QC", "glue7", "glue7", "FAIL", "0123456789ab", "VIS-QC")))
+    assert KW.lbl_launch_refused(ap2, c, {}, "qwen_compute", {"item": "glue7"}) is False            # sha differs from plan_sha256: expired

@@ -17648,6 +17648,16 @@ def active_spec_controller(AP, unit_prefix, spec_path):
 # FIX 1 LOOK-BEFORE-LAUNCH (OWNER 11-22 23:2x): hold posts set by hand leaked (hub b0383bc: leaf t30 @5, kv3_hgi_v3 @3, sle_su_c @27 launched on DRAFT rows; 5
 # HOLD-LEAK records inert on stops_off dies).  Every NEW wave launch now asks lbl_gate (lanes/VIS-COVERAGE.tsv, 5 min cache): DRAFT / PRE-PASS rows wait.
 # Probe kits (item env OT_PROBE_THROUGH=1) and GRT-ARM variants of a running row are never held; running kits are never touched (only launch() asks).
+def lbl_expire_unsha(cfg, d):
+    """P-LBL-STALE-VERDICT (COORD 11-29): a refusing VIS-COVERAGE row with no judged_sha is UNSURE and admitted as probe-through when the die block
+    (or the top config) sets lbl_expire_unsha true.  Per die, so a die's integrator opts in without expiring every other die's rows at once (QC on 11-29);
+    a row that records judged_sha is judged by sha regardless."""
+    for v in ((d or {}).get("lbl_expire_unsha"), (cfg or {}).get("lbl_expire_unsha")):
+        if v is not None:
+            return bool(v) and str(v).strip().lower() not in ("0", "false", "no", "off")
+    return False
+
+
 def lbl_launch_refused(AP, cfg, st, die, r):
     """-> True when LOOK-BEFORE-LAUNCH refuses this new launch (logged LBL-<status>, one line per item per hour; counted in st['lbl_refused'])"""
     d = (cfg.get("dies") or {}).get(die) or {}
@@ -17665,8 +17675,8 @@ def lbl_launch_refused(AP, cfg, st, die, r):
     try:
         _integ = (re.search(r"\(([A-Z][A-Z0-9-]+)\)", str(d.get("owner_lane") or "")) or [None, str(d.get("owner_lane") or "")])[1]
         refused, code, why = LBL.check(item, die=die, env=env, reader=reader, hub=getattr(AP, "HUB_NAME", None),
-                                       form_sha=str(d.get("plan_sha") or d.get("src_sha") or "") or None,
-                                       expire_unsha=bool(d.get("lbl_expire_unsha") or cfg.get("lbl_expire_unsha")), integrator=_integ)
+                                       form_sha=str(d.get("plan_sha256") or d.get("_plan_sha") or d.get("plan_sha") or d.get("src_sha") or "") or None,
+                                       expire_unsha=lbl_expire_unsha(cfg, d), integrator=_integ)
     except Exception as e:                               # the gate never stops the pass
         log_hourly(AP, st, f"LBL|err|{die}", f"KIT-WAVE LBL check error {die}/{item}: {type(e).__name__}: {e} (not held)")
         return False
