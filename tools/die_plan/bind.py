@@ -7694,6 +7694,66 @@ def _named_param_overrides(body, children):
     return out
 
 
+def _named_port_conns(body, children):
+    """{child module: {port}} connected by name (.p(x)) on the instances of `children` in a module body (P-MODULE-INDEX-DUP);
+    an instance with no named connection (positional / .*) adds nothing."""
+    out = {}
+    if not children:
+        return out
+    pat = re.compile(r"\b(" + "|".join(re.escape(c) for c in sorted(children)) + r")\s*(#\s*\()?")
+    for m in pat.finditer(body):
+        j = m.end()
+        if m.group(2):
+            j += len(_balanced(body, j)) + 1
+        k = re.match(r"\s*\\?[\w$]+\s*(?:\[[^\]]*\]\s*)*\(", body[j:])
+        if not k:
+            continue
+        ports = set(re.findall(r"\.(\w+)\s*\(", _balanced(body, j + k.end())))
+        if ports:
+            out.setdefault(m.group(1), set()).update(ports)
+    return out
+
+
+def _declared_ports(path, name):
+    """port names module `name` declares in `path`: its header list (ANSI or not) and body input/output/inout statements"""
+    t = E.module_body(path, name)
+    got = set()
+    i = 0
+    h = re.match(r"\s*#\s*\(", t)
+    if h:
+        i = h.end() + len(_balanced(t, h.end())) + 1
+    lp = re.match(r"\s*\(", t[i:])
+    if lp:
+        for item in _balanced(t, i + lp.end()).split(","):
+            ids = re.findall(r"[A-Za-z_]\w*", re.sub(r"\[[^\]]*\]", " ", item.split("=")[0]))
+            if ids:
+                got.add(ids[-1])
+    for st in re.findall(r"\b(?:input|output|inout)\b([^;]*);", t):
+        for item in st.split(","):
+            ids = re.findall(r"[A-Za-z_]\w*", re.sub(r"\[[^\]]*\]", " ", item.split("=")[0]))
+            if ids:
+                got.add(ids[-1])
+    return got
+
+
+def _port_compatible(cands, name, ports):
+    """distinct files of cands (resolved, in order) whose `name` declares every port in ports; [] when ports is empty"""
+    if not ports:
+        return []
+    out, seen = [], set()
+    for c in cands:
+        r = str(Path(c).resolve())
+        if r in seen:
+            continue
+        seen.add(r)
+        try:
+            if ports <= _declared_ports(c, name):
+                out.append(c)
+        except (OSError, ValueError):
+            continue
+    return out
+
+
 def _declared_params(path, name):
     """parameter names a module declares: its #( ... ) header list and its body parameter/localparam statements."""
     t = E.module_body(path, name)
@@ -7725,6 +7785,7 @@ def kit_closure(names, idx, prefer, picks=None, views=None, wide=None, widened=N
     wide = wide or {}
     widened = {} if widened is None else widened
     need = {}                                    # module -> parameter names its instantiators set (KITPARAM)
+    pneed = {}                                   # module -> port names its instantiators connect by name (P-MODULE-INDEX-DUP)
     moved = set()                                # files the KITPARAM rule picked over another definition
     # FLOW-18 10-31: with `defines` (the kit defines, as-built manifest), a child named through an object-like macro
     # (`OT_SH_M257 u_mem(...)) is found too: the module body is also scanned with the file's active `define values
@@ -7764,8 +7825,19 @@ def kit_closure(names, idx, prefer, picks=None, views=None, wide=None, widened=N
         if outside:
             sub[n] = nonsim or cands
             if len(sub[n]) > 1 and not any(Path(c).resolve() == Path(q).resolve() for c in sub[n] for q in prefer):
-                missing.add(f"{n} (outside the selected index, {len(sub[n])} definitions: add one to the manifest)")
-                continue
+                # P-MODULE-INDEX-DUP 11-29 (S81 ot_s81sl_kv_leaf__t2: dsfd_su_t_ikr defined in dsfd_su_t_kvcn.sv (KV ports ck/go/eps/
+                # p_v/p_d/fault) and dsfd_su_t_cn_ik.sv (QN ports i_go/i_eps/o_f), neither in the manifest): of several definitions
+                # outside the selected index, keep the ones declaring every port the picked instantiating bodies connect by name.
+                # Exactly one distinct file left = a deterministic pick (an incompatible one could never elaborate); none or
+                # several left (or no named connections seen) = the missing entry as before.
+                ok = _port_compatible(sub[n], n, pneed.get(n))
+                if len(ok) == 1:
+                    print(f"kit-rtl: {n} from {ok[0]} (outside the selected index; the only one of {len(sub[n])} "
+                          f"definitions declaring ports {sorted(pneed[n])})", file=sys.stderr)
+                    sub[n] = ok
+                else:
+                    missing.add(f"{n} (outside the selected index, {len(sub[n])} definitions: add one to the manifest)")
+                    continue
         elif nonsim and len(nonsim) < len(cands):
             sub[n] = nonsim
         # DIE-HBM-91 11-08 (KITPARAM, HBM q_su31 "Can't find object for defparam WCOPY", q_b110 "defparam RING"):
@@ -7810,6 +7882,8 @@ def kit_closure(names, idx, prefer, picks=None, views=None, wide=None, widened=N
             found |= E.instantiated(expand_object_macros(expand_function_macros(body, fn), vals), known)
         for c, ps in _named_param_overrides(body, found).items():
             need.setdefault(c, set()).update(ps)
+        for c, ps in _named_port_conns(body, found).items():
+            pneed.setdefault(c, set()).update(ps)
         todo += sorted(found)
     _kitparam_same_file(files, picks, moved)
     return files, sorted(missing), macros

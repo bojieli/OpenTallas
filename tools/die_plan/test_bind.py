@@ -1114,6 +1114,37 @@ def test_kit_closure_wide_index_finds_helpers_outside_manifest(tmp_path):
     assert not missing and Path(widened["dup_h"]).name == "d2.sv"
 
 
+def test_kit_closure_outside_index_dup_picks_port_compatible_definition(tmp_path):
+    """P-MODULE-INDEX-DUP 11-29 (S81 kv_leaf__t2 dsfd_su_t_ikr: a KV and a QN definition, neither in the manifest): of two
+    outside-index definitions only the one declaring every port the instantiator connects by name is picked; equal
+    port lists stay ambiguous (missing entry), and a preferred file still wins."""
+    import bind_elab as E
+    sel, other = tmp_path / "rtl" / "s81", tmp_path / "rtl" / "hier"
+    sel.mkdir(parents=True); other.mkdir(parents=True)
+    (sel / "bank.sv").write_text("module bank (input wire ck, input wire go, output wire f);\n"
+                                 "  wire [3:0] pv;\n  ikr #(.W(4)) u_r (.ck(ck), .go(go), .p_v(pv), .fault(f));\nendmodule\n")
+    (other / "kv.sv").write_text("module ikr #(parameter W = 4) (input wire ck, input wire go,\n"
+                                 "  input wire [W-1:0] p_v, output wire fault);\n  assign fault = go & p_v[0];\nendmodule\n")
+    (other / "qn.sv").write_text("module ikr (ck, i_go, p_v, o_f);\n  input ck; input i_go; input [1:0] p_v; output o_f;\n"
+                                 "  assign o_f = i_go;\nendmodule\n")
+    idx = E.module_index([str(sel)], [], str(tmp_path))
+    wide = E.module_index([str(tmp_path / "rtl")], [], str(tmp_path))
+    widened = {}
+    files, missing, _ = bind.kit_closure(["bank"], idx, [], wide=wide, widened=widened)
+    assert not missing and Path(widened["ikr"]).name == "kv.sv", (missing, widened)
+    assert sorted(Path(f).name for f in files) == ["bank.sv", "kv.sv"]
+    assert bind._declared_ports(str(other / "qn.sv"), "ikr") == {"ck", "i_go", "p_v", "o_f"}
+    # both definitions compatible -> still ambiguous
+    (other / "qn.sv").write_text("module ikr #(parameter W = 4) (input wire ck, input wire go, input wire [3:0] p_v, output wire fault);\n"
+                                 "  assign fault = ck;\nendmodule\n")
+    wide = E.module_index([str(tmp_path / "rtl")], [], str(tmp_path))
+    files, missing, _ = bind.kit_closure(["bank"], idx, [], wide=wide, widened={})
+    assert len(missing) == 1 and missing[0].startswith("ikr (outside the selected index, 2 definitions"), missing
+    widened = {}
+    files, missing, _ = bind.kit_closure(["bank"], idx, [str(other / "qn.sv")], wide=wide, widened=widened)
+    assert not missing and Path(widened["ikr"]).name == "qn.sv"
+
+
 def test_kit_closure_ambiguous_pick_honours_named_parameters(tmp_path):
     """DIE-HBM-91 KITPARAM (HBM q_su31 WCOPY): of two same-named definitions, the one declaring every parameter the
     instantiator sets by name is picked; without overrides the first-root order is unchanged."""
