@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import math
 import os
 import re
 from pathlib import Path
@@ -190,13 +191,43 @@ def check_release_consistency(old_wf, new_wf, old_parts, new_parts, release_delt
     return moved
 
 
-RFAN_SEAT = re.compile(r"u_cland_rfan_\w+[/.]q", re.ASCII)
+RFAN_SEAT = re.compile(r"u_cland_rfan_\w+_\d+[/.]q", re.ASCII)    # RING-RSTFAN-1 copy u_cland_rfan_<bus>_<k>, fullmatch
+
+
+def _rfan_seat_value(v):
+    """a relay_sites seat value [x_um, y_um]: exactly two finite non-bool numbers"""
+    return (isinstance(v, list) and len(v) == 2
+            and all(isinstance(c, (int, float)) and not isinstance(c, bool) and math.isfinite(c) for c in v))
+
+
+def _pop_rfan_seats(x):
+    """pop the exempt RING-RSTFAN-1 copy seats of one side; True when one was popped"""
+    rs = x.get("relay_sites")
+    if not isinstance(rs, dict):
+        return False
+    keys = [k for k in rs if isinstance(k, str) and RFAN_SEAT.fullmatch(k) and _rfan_seat_value(rs[k])]
+    if len({k.replace("/", ".") for k in keys}) != len(keys):
+        raise ValueError("HEAD native reset type changed: duplicate relay_sites seat (/q and .q) of one rfan copy")
+    for k in keys:
+        rs.pop(k)
+    return bool(keys)
 
 
 def fwd_only_delta(a, b):
-    """FWDTAP-1 serdes requal: the hd_serdes type may differ ONLY by the reach_rules fix_fwd form on forwarded clock
-    exports (pins[i].source_clock_port of an out clock pin fclk_out_*, and landing_contract.forwarded_clock_only_inputs
-    -> true).  u_phy content, hard cores and every other key must be identical; qualify() then re-checks the receipt."""
+    """The old and new hd_serdes type may differ ONLY by these exemptions; every other key (u_phy contents, hard-core
+    identity, ports, nets, reset fields, every other relay_sites row) must be identical, else
+    ValueError('HEAD native reset type changed'); qualify() then re-checks the receipt.
+      FWDTAP-1        landing_contract.forwarded_clock_only_inputs (None/true) and pins[i].source_clock_port of an out
+                      clock pin fclk_out_* (reach_rules fix_fwd form on forwarded clock exports)
+      HEAD-WEST w5    realize_internal_stations, note
+      SERDES-REFLOOR  physical only: pads[].sites_um / layer, clock.reserved_sites_um, place_regions,
+                      hard_cores[].origin_um
+      RSTFAN-SEAT     C-RSTFAN-COPY-UNSEATED (HEAD-INT-R3 option A 11-29): relay_sites keys fullmatching
+                      u_cland_rfan_<bus>_<k>/q or .q (RFAN_SEAT, ASCII) whose value is [x, y] finite numbers, i.e. a
+                      plan FIRM seat of a RING-RSTFAN-1 same-D reset copy.  Placement only; this does NOT check that
+                      the copy exists in the RTL (plan_gate_pre SEATMATCH does).  A relay_sites emptied by that is
+                      dropped; an originally-empty {} on the other side counts as missing only when a seat was popped
+                      on the opposite side.  Two seats of one copy (/q and .q) on one side are refused."""
     import copy
     a, b = copy.deepcopy(a), copy.deepcopy(b)
     # HEAD-WEST w5 (COORD 05:15): realize_internal_stations only adds the planned FIRM u_ist_ stations to the gen wrapper;
@@ -227,13 +258,11 @@ def fwd_only_delta(a, b):
         x.get("clock", {}).pop("reserved_sites_um", None)
         x.pop("place_regions", None)
         for hc in x.get("hard_cores", []): hc.pop("origin_um", None)
-        # C-RSTFAN-COPY-UNSEATED (HEAD-INT-R3 option A 11-29): a plan FIRM seat of a RING-RSTFAN-1 same-D reset copy
-        # (relay_sites key u_cland_rfan_<bus>_<k>/q) is placement only; every other relay_sites key still compares
-        rs = x.get("relay_sites")
-        if isinstance(rs, dict):
-            for k in [k for k in rs if isinstance(k, str) and RFAN_SEAT.fullmatch(k)]:
-                rs.pop(k)
-            if not rs:
+    # RSTFAN-SEAT (docstring): per side; an emptied / originally-empty relay_sites is dropped only when a seat was popped
+    popped = (_pop_rfan_seats(a), _pop_rfan_seats(b))
+    if any(popped):
+        for x in (a, b):
+            if x.get("relay_sites") == {}:
                 x.pop("relay_sites")
     if a != b:
         raise ValueError("HEAD native reset type changed")
