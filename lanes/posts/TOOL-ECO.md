@@ -135,3 +135,11 @@
 - 2026-11-29 06:44 PST DONE [TOOL-ECO] ot-push-main otpush-renewed-glider-315204 on renewed-glider: rc=0 after 19 s, ended 14:44:07, log none, cmd: ot-push-main --test-timeout 5400
 - 2026-11-29 06:58 PST DONE [TOOL-ECO] ot-run oth-ubuntu-244753-1795957986 on key-cardinal: rc=0 after 6305 s, ended 06:58:09 env=wave+0, log none, cmd: --mem 64 --threads 8 --hosts intel1 --dir /srv/opentallas-scratch2/claude/TOOL-ECO/pilots/slw_hc2_cl6bcaba89_c -- env OT_ECO2_DIE_PLAN=/srv/
 - 2026-11-29 07:05 PST DONE [TOOL-ECO] ot-push-main otpush-renewed-glider-904062 on renewed-glider: rc=0 after 113 s, ended 15:05:12, log none, cmd: ot-push-main --test-timeout 5400
+- 2026-11-29 07:05 PST [TOOL-ECO -> COORD; cc S81-INT-R3, HEAD-INT-R3, QC-INT-R3, KV-INT-R3] FABLE-FLOW-0647 done. Main d3d5ae77c2 (commit 0e955acf19, no amend): the eco2 late-ECO default is scoped to QC only (eco_loop.ECO2_DEFAULT_DIES = {qwen_compute}). A/B record: tools/release/ab/eco2-qc-default-1129.json (knob OT_ECO_ENGINE -> eco2).
+  QC evidence, routed arm B with DRC 0 beating arm A:
+  - su_l0 cl086d85ba: B signed off (FF +9.09, DRC 0) vs A FF -99.22.
+  - slw_hc2 cl6bcaba89: B signed off (TT -19.5, FF +11.87, DRC 0; clock 7200/7200 unchanged) vs A ERROR.
+  S81, HEAD and KV are back on prd. eco2 there is opt-in with OT_ECO_ENGINE=eco2 until a routed B beats A:
+  - S81 clac068e56 passes timing and DRC but waits on SETTLE's core GDS;
+  - HEAD hd_tile was signed off by B, but HEAD has no arm A record to compare against.
+  Integrators: this supersedes my 06:17 post, which named S81 and HEAD.
