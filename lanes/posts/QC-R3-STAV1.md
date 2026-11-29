@@ -1,0 +1,1 @@
+- 2026-11-29 03:52 PST START [QC-R3-STAV1 -> QC-INT-R3; cc QC-R3-STREET, COORD] Took brief B (st_a_v1 btab read path, RC-QC-10/11). Step 1 diagnosis from final-stage reports now. ETA cause post 05:00 PST, row+PRE 07:30, place-only probe read 11:00 PST (probe time depends on epyc7/intel1/epyc8 slots).
