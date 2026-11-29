@@ -26,7 +26,7 @@ except StopIteration:
     print("GUARD FAIL: no s81_head block in plan output (rc %d)" % q.returncode); sys.exit(3)
 if not lines[i].startswith("s81_head: ON"):
     print("GUARD FAIL: die not ON:", lines[i][:200]); sys.exit(3)
-elig, flight, other = set(), set(), {}
+elig, flight, signed, other = set(), set(), set(), {}
 for ln in lines[i + 1:]:
     if not ln.startswith("  "):
         break
@@ -39,6 +39,10 @@ for ln in lines[i + 1:]:
         names = set(m.group(2).split())
         if m.group(1) == "wave item in flight":
             flight |= names
+        elif m.group(1).startswith("signed off on "):
+            # P-APPLY-GUARD-SIGNED-TYPE (HEAD-INT-R3 11-29, COORD FABLE-RC-HEAD item 0): a type signed off on this
+            # (or an equivalent) plan block is terminal and satisfied; it must never make the cut refuse.
+            signed |= names
         else:
             for n in names:
                 other[n] = m.group(1)
@@ -48,9 +52,12 @@ for t in sorted(only):
         continue
     if t in flight and t in allowed:
         continue
+    if t in signed:
+        continue
     bad.append((t, "in flight but type block changed" if t in flight else other.get(t, "not listed")))
 pv = [ln for ln in lines if "WAIT-PLAN-VISUAL" in ln and "s81_head" in ln]
 print("GUARD eligible", sorted(elig & only)); print("GUARD in-flight(unchanged)", sorted(flight & only))
+print("GUARD signed(satisfied)", sorted(signed & only))
 if bad or pv:
     print("GUARD FAIL:", bad, pv[:3]); sys.exit(3)
 print("GUARD PASS: %d only_items, 0 would WAIT outside the allowed unchanged W12f placed rows" % len(only))
