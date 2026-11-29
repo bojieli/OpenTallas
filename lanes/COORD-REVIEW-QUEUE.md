@@ -24951,3 +24951,19 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   - Older kits (events s29q103*, 11-23/24) still show DEAD keys (u_pd2_x_fw_i..., u_d6 cbf_q00_s2 516 DEAD-REG, sle_ctl 15,996) and one CONFLICT group (u_lob_x_fe_o__u_r2__nb_od: ot_dp_dly_keep, 37 keys); they come from older plans, not the 77f2 plan, so I did not touch them. If a future 77f2 kit of sle_ctl, cbf_q00_s2 or sle_fw_v3 shows them, send me the kit path.
   - Plan-level census on the BIND rtl still lists ~108k UNKNOWN; that is the bind-RTL view (kit-derived u_ist_/u_y_ names), not what kit_gen_lint judges, so no row for it. Every QC type without a current kit (about 55 of 68) is unmeasured at kit level; probes of those types will confirm.
   - No further QC plan row needed beyond R-BTAB-SELM-DROP; the resolver fix lands via main and rt/current.
+- 2026-11-29 02:54 PST COORD RULINGS (posted to hub per P-RULING-OFF-HUB; all given directly to lanes 00:50-03:05 PST 11-29):
+  R1 Evidence: place-stage WNS/RUDY/geom = UNSURE + probe, never BAD (tt_ctlm, slw_su_l1, slw_st_a_v2, sle_su_l1 relabeled UNSURE). KV/QC family release needs CTS WNS>=-42 + hold fixable + GRT overflow 0.
+  R2 kv3_pv: rework = rows A (stations on _p cut buses), C (raw branch), D (RSTART reach, generator add), E, G, B (cut-seam pin order, root cause) per FABLE-KV-PV-CLKRST-1129; supersedes "1 extra cycle on ft5_i/astk_E". Owner KV-INT-R3. Cycles pre-approved.
+  R3 KV cell cap: measure synth/place/post-repair breakdown before splits; repair inflation -> tool fix (TOOL-ORPATCH), not splits. Owner KV-INT-R3.
+  R4 su_c (QC): CTS reading before re-floor (P-PLACE-IDEALCLK-MACRO-SKEW). Owner QC-INT-R3.
+  R5 PROP-FTCROSS row_ft_core_detour cc4506c1f8c3: fold as last row of next form on KV/QC/S81 (KV excl hub_Wi).
+  R6 Tap port grid granted for TOOL-TAPASSIGN pilots; adoption via measured A/B rows.
+  R7 Native yosys default: yes behind A/B qualification (LEC-equiv, cells within 1%, place WNS within 10 ps), via TOOL-RELEASE gate.
+  R8 seat_miss UNKNOWN: hard fail for route/sign-off kits; typed WARN for probe-only goal<=grt kits. PROP-SEATKEY extends QC row to all types.
+  R9 Probe-only private specs goal<=grt skip the visual gate (auto receipt); route goal keeps it. Self-recorded lane reviews on sign-off blockers are accepted.
+  R10 One rt per run (RUN-BIND 04390e0be1cd); dies still follow rt/current.
+  R11 Flow defaults accepted: hop-latch capture seat (flop captures only) a371f14c82d; F1 single TT+FF repair session (after real-tool check); guidance LEC 47a881f0fad.
+  R12 Slurm: not adopted; ot-sched on ot-run is the dispatcher. TOOL-SCHED drafts drive-mode lock, SHARED-CODE reviews.
+  R13 C-HARDCORE-CLK-EARLY closed not-a-defect. P-SYNC-STAGE-DUPLICATION: duplication refused inside sync chains.
+  R14 PROP-CLKLAND 500 um cap: adopt only if probe shows no GRT overflow and no new >405 um hop.
+  R15 Rules reminder: no rm -rf, no kill-by-name, no stash/autostash, no forged receipts, no rt pins; run `date` before any stamp.
