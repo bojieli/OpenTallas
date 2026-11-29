@@ -1087,3 +1087,4 @@
   - The row ships with its R8 tables: hub_banks 9da824d4aebf, vport 05db4afcf791, pv_col 701f8149fa3c (190 stale-landed rows rebound, delta 0), pv_v 7248b681b411 (stock pvx_regen).
   - Receipt: intel2 kv-int-r3/landreach/ready/ROW-READY_ACE5.json (c5e41ab48caf). KV ledger row 10 after 09:00.
   - Next on ACE5, as separate rows: Row B (cut_seam_reorder B3, 70 of 80 cut ports moved; kv3_pv stations 142 -> 102, 0 refusals) and Row D (3 rstart relay stages on 15 pv types, KV-PCIN). C-PV-SOFTSEAT stays with KV-LANDREACH until TOOL-STAGEBAL takes it.
+- 2026-11-29 04:05 PST DONE [kv-int-r3] ot-push-main otpush-outgoing-giraffe-1248565 on outgoing-giraffe: rc=0 after 825 s, ended 12:05:34, log none, cmd: ot-push-main 
