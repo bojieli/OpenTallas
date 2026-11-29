@@ -79,7 +79,8 @@ def make_groups(insts, link_um=50.0):
     link_um x link_um grid cell belong to one cluster (single link over occupied cells)"""
     buckets = {}
     for n, r in insts.items():
-        buckets.setdefault((r["kind"], stem(n)), []).append(n)
+        # an extra (logic) register is its own group: two registers of one bus are not one station
+        buckets.setdefault((r["kind"], n if r["kind"] == "extra" else stem(n)), []).append(n)
     groups = {}
     for (kind, st), names in sorted(buckets.items()):
         cell = {}

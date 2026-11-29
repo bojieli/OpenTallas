@@ -69,6 +69,9 @@ def test_tcl_contract():
     assert 'if {$mode ne "move"} { puts "STAGEBAL report-only: DB unchanged' in TCL
     m = [l for l in TCL.splitlines() if l.startswith("set ::sb_kind_re")][0]
     assert "rrl" not in m and "relay_mid" in m and "cst:" in m
+    # auto / extra seeds are flops only, and auto takes only movable (PLACED) registers
+    assert '[string match "*DFF*" [[$i getMaster] getName]]' in TCL
+    assert '($auto && [$i getPlacementStatus] eq "PLACED")' in TCL
 
 
 @pytest.mark.skipif(shutil.which("tclsh") is None, reason="no tclsh")

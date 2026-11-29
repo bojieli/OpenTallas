@@ -34,6 +34,10 @@ class Groups(unittest.TestCase):
         g = sb.make_groups(ins, 50.0)
         self.assertEqual(sorted(len(v) for v in g.values()), [1, 2])
 
+    def test_extra_registers_single(self):
+        ins = {"u.x_q[0]$_DFF_P_": {"kind": "extra", "x": 10, "y": 10}, "u.x_q[1]$_DFF_P_": {"kind": "extra", "x": 10, "y": 12}}
+        self.assertEqual(len(sb.make_groups(ins)), 2)
+
     def test_kind_split(self):
         ins = {"a/q[0]": {"kind": "st1", "x": 10, "y": 10}, "a/q[1]": {"kind": "st2", "x": 10, "y": 12}}
         self.assertEqual(len(sb.make_groups(ins)), 2)

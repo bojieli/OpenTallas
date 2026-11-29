@@ -11,7 +11,7 @@
 # wire parasitics (the hook runs before estimate_parasitics; report mode on a repaired DB removes the repair buffers
 # first), max of the far pin's slack and this flop's pin slack (both bound the leg's own worst path from below).
 # Solver: stage_balance.py next to this file (pure Python): slack(L) = s0 - k L, k = OT_STAGEBAL_PS_PER_UM.
-# Knobs: OT_STAGEBAL_KIND_RE (default: ft stations, hop latches, ist:/cst: stations, relay_sites relay / rank rows,
+# Knobs: OT_STAGEBAL_EXTRA_RE / OT_STAGEBAL_AUTO (logic registers to balance too, see sb_seed), OT_STAGEBAL_KIND_RE (default: ft stations, hop latches, ist:/cst: stations, relay_sites relay / rank rows,
 # relay_mid; reset relays rrl: stay with TOOL-RESET / T2), OT_STAGEBAL_PS_PER_UM (1.0), OT_STAGEBAL_TARGET_PS (30),
 # OT_STAGEBAL_MAX_MOVE_UM (2000), OT_STAGEBAL_HALO_UM (2), OT_STAGEBAL_DEPTH (64 buffers), OT_STAGEBAL_FANOUT_CAP (64
 # loads per Q), OT_STAGEBAL_OUT (output dir, default RESULTS_DIR).
@@ -122,6 +122,18 @@ proc sb_seed {blk re} {
     set fh [open $rm r]
     foreach ln [split [read $fh] "\n"] { if {$ln ne ""} { lappend rows $ln relay_mid } }
     close $fh
+  }
+  # OT_STAGEBAL_EXTRA_RE: logic registers (instance-name regex, flops only) balanced like stages, each its own group, e.g. a
+  # high-fanout select register (t12 g_u_vp_driver_xsw2_q: 28 loads over a 453 um span, PILOT-TOOLPLACE T0 23:46)
+  # OT_STAGEBAL_AUTO=1: every movable (PLACED) logic register is a candidate too; the solver moves only those whose worst
+  # modeled leg is below the target, and only as far as the target needs
+  set xre [sb_env OT_STAGEBAL_EXTRA_RE ""]
+  set auto [expr {[sb_env OT_STAGEBAL_AUTO 0] eq "1"}]
+  if {$xre ne "" || $auto} {
+    foreach i [$blk getInsts] {
+      if {![string match "*DFF*" [[$i getMaster] getName]]} continue
+      if {($xre ne "" && [regexp -- $xre [$i getName]]) || ($auto && [$i getPlacementStatus] eq "PLACED")} { lappend rows [$i getName] extra }
+    }
   }
   set ::sb_grp [dict create]
   set gone 0
