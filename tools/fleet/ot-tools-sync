@@ -84,7 +84,39 @@ def free_gb(path):
 SCRIPT_RE = re.compile(r"(?:^|\s)(/[^\s'\"]+\.(?:sh|py|tcl|json|cfg))(?=\s|$)")
 
 
-def live_reference_text(proc="/proc", admit_logs=("/var/tmp/ot-heavy/admit.log",), max_script=2_000_000, tail_lines=800):
+def docker_text(timeout=60):
+    """env, labels (ot.unit ...), command and mounts of every running container (`docker ps` + `docker inspect`).  No docker binary -> "".  A docker that fails to
+    answer raises (the caller turns it into RT_PINS_UNREADABLE: prune must keep more, never less)"""
+    import shutil
+    if not shutil.which("docker"):
+        return ""
+    r = S.run(["docker", "ps", "-q"], capture_output=True, text=True, timeout=timeout)
+    if r.returncode:
+        raise RuntimeError(f"docker ps rc={r.returncode}: {r.stderr.strip()[:120]}")
+    ids = r.stdout.split()
+    if not ids:
+        return ""
+    r = S.run(["docker", "inspect", "--format", "{{.Name}} {{json .Config.Env}} {{json .Config.Labels}} {{json .Config.Cmd}} {{json .Mounts}}", *ids],
+              capture_output=True, text=True, timeout=timeout)
+    if r.returncode:
+        raise RuntimeError(f"docker inspect rc={r.returncode}: {r.stderr.strip()[:120]}")
+    return r.stdout
+
+
+def oth_unit_text(timeout=60):
+    """ExecStart / Environment of the user's oth-* units (ot-heavy scopes and services), best effort (no user bus -> "")"""
+    try:
+        r = S.run(["systemctl", "--user", "list-units", "--all", "--no-legend", "--plain", "oth-*"], capture_output=True, text=True, timeout=timeout)
+        names = [l.split()[0] for l in r.stdout.splitlines() if l.split()] if r.returncode == 0 else []
+        if not names:
+            return ""
+        return S.run(["systemctl", "--user", "show", "-p", "ExecStart", "-p", "Environment", "-p", "Description", *names], capture_output=True, text=True, timeout=timeout).stdout
+    except (OSError, S.SubprocessError) as e:
+        log(f"PRUNE proc: oth units unreadable ({type(e).__name__}); running ones are still covered by their processes")
+        return ""
+
+
+def live_reference_text(proc="/proc", admit_logs=("/var/tmp/ot-heavy/admit.log",), max_script=2_000_000, tail_lines=800, docker=None):
     """COORD 11-17 (S81-DIE-R3's D6z launch died: the epyc8 prune removed rt/24c7347cc887, which its launch script pinned): everything that can still NAME an rt/<sha> and run later --
     every process command line (queued ot-run clients, armed waiters `bash -c 'while pgrep ..; do sleep; done; python3 rt/<sha>/..'`, running jobs), their working directories, the
     targets of their open files, the CONTENT of the script files their command lines name (<= 2 MB), and the recent admission log (commands of ot-heavy units admitted or queued).
@@ -100,6 +132,8 @@ def live_reference_text(proc="/proc", admit_logs=("/var/tmp/ot-heavy/admit.log",
             continue
         out.append(cmd)
         try: out.append(os.readlink(os.path.join(base, "cwd")))
+        except OSError: pass
+        try: out.append(os.readlink(os.path.join(base, "exe")))
         except OSError: pass
         try:       # DISK-RECLAIM 11-25: the environment names rt/<sha> too; only those tokens, a bare 12-digit match in an env value must not pin a snapshot
             out += sorted({"rt/" + t for t in RT_TOKEN.findall(open(os.path.join(base, "environ"), "rb").read().decode(errors="replace"))})
@@ -123,6 +157,13 @@ def live_reference_text(proc="/proc", admit_logs=("/var/tmp/ot-heavy/admit.log",
         try: out += open(lg, errors="replace").read().splitlines()[-tail_lines:]
         except OSError: pass
     out.append(recent_launch_text())
+    if (proc == "/proc") if docker is None else docker:     # containers (ot.unit labels, env) and oth-* units: only for the real /proc
+        try:
+            out.append(docker_text())
+        except Exception as e:
+            log(f"PRUNE proc: docker unreadable: {type(e).__name__}: {e}; prune run skipped")
+            out.append(RT_PINS_UNREADABLE)
+        out.append(oth_unit_text())
     return "\n".join(dict.fromkeys(out))      # identical command lines / cwds / fd targets once
 
 
@@ -381,17 +422,205 @@ def lease_names(roots=None, now=None):
     return names
 
 
-def refs_text(sources=("armed", "coord", "leases"), **kw):
-    """-> text of `rt/<name>` lines for the armed / coord / lease sources; any failure -> RT_PINS_UNREADABLE (prune skips the run) and a log line"""
+REFS_BUDGET_S = float(os.environ.get("OT_RT_REFS_BUDGET_S", "60"))        # the whole refs scan (all sources) on one host; over it -> unreadable -> this prune run is skipped
+KIT_DAYS = float(os.environ.get("OT_RT_KIT_DAYS", "3"))
+KIT_MAX_FILES = int(os.environ.get("OT_RT_KIT_MAX_FILES", "5000"))
+LANE_DAYS = float(os.environ.get("OT_RT_LANE_DAYS", "3"))
+LANE_MAX_FILES = int(os.environ.get("OT_RT_LANE_MAX_FILES", "20000"))
+BIND_MAX_DIRS = int(os.environ.get("OT_RT_BIND_MAX_DIRS", "200"))
+KIT_STAMP_RE = re.compile(r"^(?:\.rt_launch_ok|\.?rt_pin.*|kit_env_provenance\.json|.*stamp.*)$", re.I)
+BIND_STAMP_RE = re.compile(r"^(?:bind_tool|tree_precheck|provenance_\w+|bind_stamp\w*|\w*stamp\w*|rt_pin\w*)\.(?:json|txt|sh|env)$", re.I)
+KIT_SKIP_DIRS = {"tools", "physical", "results", "rtl", "assets", "lat", "core_pins", "native_domains", "reports", "logs", "work", "__pycache__", ".git"}
+LANE_SKIP_DIRS = {"wt", "venv", ".venv", ".git", "node_modules", "__pycache__"}
+SCAN_STATS = {}                    # source -> text of the last scan's counters (files read, caps hit); the `PRUNE refs:` line prints it
+
+
+def _past(deadline, what):
+    if deadline is not None and time.time() > deadline:
+        raise TimeoutError(f"{what} scan exceeded OT_RT_REFS_BUDGET_S")
+
+
+def kit_roots(rt=None):
+    """kit run roots: OT_RT_KIT_ROOTS, else <claude>/kit-wave, <claude>/kw*/runs/*/kit-wave and the work_root of coord kit_wave.json"""
+    env = os.environ.get("OT_RT_KIT_ROOTS")
+    if env is not None:
+        return [Path(x) for x in env.split() if x]
+    base = Path(rt if rt is not None else RT).parent
+    out = [base / "kit-wave", *sorted(base.glob("kw*/runs/*/kit-wave"))]
+    for r in dict.fromkeys((COORD, HUB_COORD)):
+        f = Path(r) / "autopilot/kit_wave.json"
+        if f.exists():
+            wr = json.loads(_read_cap(f, cap=64_000_000)).get("work_root")
+            if isinstance(wr, str) and wr.startswith("/"):
+                out.append(Path(wr))
+    return [p for p in dict.fromkeys(out) if p.is_dir()]
+
+
+def kit_names(roots=None, now=None, days=None, max_files=None, deadline=None):
+    """(e) running / recent kits: the rt each kit dir's launch stamp (.rt_launch_ok, rt_pin*, *stamp*) and each gen/<item>/kit_env_provenance.json names
+    (rt, pin_rt, wave_tools_rt, tools_sha), for stamps modified in the last OT_RT_KIT_DAYS (3) days; newest OT_RT_KIT_MAX_FILES (5000) files"""
+    now = time.time() if now is None else now
+    days = KIT_DAYS if days is None else days
+    max_files = KIT_MAX_FILES if max_files is None else max_files
+    found = {}
+    for r in (roots if roots is not None else kit_roots()):
+        r = str(r)
+        for dp, dn, fn in os.walk(r):
+            _past(deadline, "kits")
+            dn[:] = [x for x in dn if x not in KIT_SKIP_DIRS and not os.path.islink(os.path.join(dp, x))]
+            if dp[len(r):].count(os.sep) >= 9:
+                dn[:] = []
+            if os.path.basename(dp) == "gen":                       # gen/<item>/kit_env_provenance.json: look one level down, never into the gen tree
+                cand = [os.path.join(dp, x, "kit_env_provenance.json") for x in dn] + [os.path.join(dp, f) for f in fn if KIT_STAMP_RE.match(f)]
+                dn[:] = []
+            else:
+                cand = [os.path.join(dp, f) for f in fn if KIT_STAMP_RE.match(f)]
+            for p in cand:
+                try:
+                    mt = os.stat(p).st_mtime
+                except OSError:
+                    continue
+                if now - mt <= days * 86400:
+                    found[p] = mt
+    newest = sorted(found, key=found.get, reverse=True)
+    note = f"kits={len(newest)} files"
+    if len(newest) > max_files:
+        note += f" (cap {max_files}: {len(newest) - max_files} older stamps not read)"
+        log(f"PRUNE refs cap: kits {len(newest)} stamp files, reading the newest {max_files}")
+        newest = newest[:max_files]
+    SCAN_STATS["kits"] = note
+    names = set()
+    for p in newest:
+        names |= rt_names_in(_read_cap(p, cap=300_000))
+    return names
+
+
+def _bind_dirs(doc):
+    """directories a die row of kit_wave.json names under a *bind* key (bind_out, bind_copy_of_record, ...; `_prev_` history keys excluded), and the
+    bind_of_record sidecar dir next to each die's plan"""
+    dirs, files = [], []
+
+    def walk(o, k=""):
+        if isinstance(o, dict):
+            for kk, v in o.items():
+                walk(v, kk)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v, k)
+        elif isinstance(o, str) and o.startswith("/") and "bind" in k and "prev" not in k:
+            (dirs if os.path.isdir(o) else files).append(o)
+
+    for die in (doc.get("dies") or {}).values():
+        if not isinstance(die, dict):
+            continue
+        walk({k: v for k, v in die.items() if "bind" in k})
+        walk({"kit_rtl": {k: v for k, v in (die.get("kit_rtl") or {}).items() if "bind" in k}})
+        pl = die.get("plan")
+        if isinstance(pl, str) and pl.startswith("/"):
+            dirs.append(os.path.join(os.path.dirname(pl), "bind_of_record"))
+    return list(dict.fromkeys(dirs)), list(dict.fromkeys(files))
+
+
+def bind_names(roots=None, max_dirs=None, deadline=None):
+    """(b) bound plans: the stamps (bind_tool.json tools_sha, tree_precheck.json, provenance_*.json, *stamp*) inside every bind dir the live kit_wave.json rows name
+    (bind_out, bind_copy_of_record postbind trees, plan_of_record/bind_of_record).  An unparsable kit_wave.json -> raises (prune skipped)."""
+    max_dirs = BIND_MAX_DIRS if max_dirs is None else max_dirs
+    names = set(); dirs = []; files = []
+    for r in (roots if roots is not None else (COORD, HUB_COORD)):
+        f = Path(r) / "autopilot/kit_wave.json"
+        if f.exists():
+            d, fl = _bind_dirs(json.loads(_read_cap(f, cap=64_000_000)))
+            dirs += d; files += fl
+    dirs = list(dict.fromkeys(dirs)); files = list(dict.fromkeys(files))
+    note = f"binds={len(dirs)} dirs"
+    if len(dirs) > max_dirs:
+        note += f" (cap {max_dirs})"
+        log(f"PRUNE refs cap: binds {len(dirs)} dirs, reading {max_dirs}")
+        dirs = dirs[:max_dirs]
+    SCAN_STATS["binds"] = note
+    for d in dirs:
+        _past(deadline, "binds")
+        try:
+            ents = os.listdir(d)
+        except FileNotFoundError:
+            continue
+        for e in ents:
+            if BIND_STAMP_RE.match(e) and os.path.isfile(os.path.join(d, e)):
+                names |= rt_names_in(_read_cap(os.path.join(d, e), cap=300_000))
+    for f in files:
+        if os.path.isfile(f):
+            names |= rt_names_in(_read_cap(f, cap=300_000))
+    return names
+
+
+def lane_names(root=None, now=None, days=None, max_files=None, deadline=None, depth=4):
+    """(d) lane private specs: <claude>/*/ files *.json|*.sh|*.env (<= 3 levels under the lane dir, modified in the last OT_RT_LANE_DAYS (3) days, first 1 MB, newest OT_RT_LANE_MAX_FILES)
+    -- the specs, probe scripts and admission bundles lanes launch with, which name the rt a run will use (29 private-spec rts were pruned before this)"""
+    now = time.time() if now is None else now
+    days = LANE_DAYS if days is None else days
+    max_files = LANE_MAX_FILES if max_files is None else max_files
+    root = str(Path(root) if root is not None else Path(RT).parent)
+    skip = LANE_SKIP_DIRS | {Path(RT).name}
+    found = {}; skipped = 0
+
+    def scan(d, lvl):
+        nonlocal skipped
+        _past(deadline, "lanes")
+        try:
+            it = list(os.scandir(d))
+        except OSError:
+            skipped += 1
+            return
+        for e in it:
+            try:
+                if e.is_symlink():
+                    continue
+                if e.is_dir(follow_symlinks=False):
+                    if lvl < depth and e.name not in skip:
+                        scan(e.path, lvl + 1)
+                elif e.name.endswith((".json", ".sh", ".env")):
+                    mt = e.stat(follow_symlinks=False).st_mtime
+                    if now - mt <= days * 86400:
+                        found[e.path] = mt
+            except OSError:
+                continue
+
+    scan(root, 1)
+    newest = sorted(found, key=found.get, reverse=True)
+    note = f"lanes={len(newest)} files, {skipped} dirs unreadable"
+    if len(newest) > max_files:
+        note += f" (cap {max_files}: {len(newest) - max_files} older not read)"
+        log(f"PRUNE refs cap: lanes {len(newest)} files, reading the newest {max_files}")
+        newest = newest[:max_files]
+    SCAN_STATS["lanes"] = note
+    names = set()
+    for p in newest:
+        _past(deadline, "lanes")
+        names |= rt_names_in(_read_cap(p))
+    return names
+
+
+def refs_text(sources=("armed", "coord", "leases", "kits", "binds", "lanes"), **kw):
+    """-> text of `rt/<name>` lines for the armed / coord / lease / kit-stamp / bind-stamp / lane-spec sources; any failure (read error, over OT_RT_REFS_BUDGET_S)
+    -> RT_PINS_UNREADABLE (prune skips the run) and a log line"""
+    t0 = time.time(); deadline = t0 + REFS_BUDGET_S
+    fns = {"armed": lambda a: armed_names(**a), "coord": lambda a: coord_names(**a), "leases": lambda a: lease_names(**a),
+           "kits": lambda a: kit_names(**a, deadline=deadline), "binds": lambda a: bind_names(**a, deadline=deadline),
+           "lanes": lambda a: lane_names(**a, deadline=deadline)}
+    got = {k: set() for k in fns}
+    SCAN_STATS.clear()
     try:
-        a = armed_names(**kw.get("armed", {})) if "armed" in sources else set()
-        c = coord_names(**kw.get("coord", {})) if "coord" in sources else set()
-        l = lease_names(**kw.get("leases", {})) if "leases" in sources else set()
+        for k, fn in fns.items():
+            if k in sources:
+                got[k] = fn(kw.get(k, {}))
+                _past(deadline, k)
     except Exception as e:
         log(f"PRUNE refs unreadable: {type(e).__name__}: {e}")
         return RT_PINS_UNREADABLE
-    log(f"PRUNE refs: {len(a | c | l)} names (armed {len(a)}, coord {len(c)}, leases {len(l)})")
-    return "\n".join("rt/" + n for n in sorted(a | c | l))
+    allnames = set().union(*got.values())
+    log(f"PRUNE refs: {len(allnames)} names (armed {len(got['armed'])}, coord {len(got['coord'])}, leases {len(got['leases'])}, kits {len(got['kits'])}, "
+        f"binds {len(got['binds'])}, lanes {len(got['lanes'])}; {'; '.join(SCAN_STATS.values()) or 'no file scans'}; {time.time() - t0:.1f}s)")
+    return "\n".join("rt/" + n for n in sorted(allnames))
 
 
 def names_in_use_text():
@@ -527,13 +756,13 @@ def _prune_snapshots_locked(root, keep, protect, text, rm):
     from_hub = text is not None
     text = names_in_use_text() if text is None else text
     pins_live_log(from_hub)
-    if from_hub:                                                            # this host's own armed units (the hub text cannot see them)
-        text = text + "\n" + refs_text(sources=("armed",))
-    if RT_PINS_UNREADABLE in text:
-        log(f"{root} prune skipped: {PINS_LIVE_REL} exists but cannot be read")
-        return []
+    if from_hub:                                                            # this host's own armed units, kit stamps and lane specs (the hub text cannot see them)
+        text = text + "\n" + refs_text(sources=("armed", "kits", "lanes"))
     try: text = text + "\n" + live_reference_text()                    # this host's own processes, queued units and armed waiters too (on a build host `text` came from the hub)
     except Exception: pass
+    if RT_PINS_UNREADABLE in text:
+        log(f"{root} prune skipped: a reference source (rt_pins_live / refs scan / docker) exists but cannot be read")
+        return []
     gone = []
     for d in snaps:
         if d.name in stay or d.name == current(root) or named_in(d.name, text) or in_use(d):
@@ -622,22 +851,44 @@ def sha12(s):
     return s[:12]
 
 
-def in_use(path):
-    """pids whose cmdline / cwd / open files name the dir (resolved)"""
-    alias = str(path).rstrip("/")                          # RT-HOST-DATA-1124: a symlinked version is named by its RT path or its data path
-    path = os.path.realpath(path)
-    pids = []
-    for d in os.listdir("/proc"):
+_PROC_CACHE = {}
+
+
+def proc_texts(proc="/proc", ttl=10.0):
+    """[(pid, text)] one per live process: its command line, environment, cwd (resolved), exe, and the targets of its open files.  Cached for `ttl` s for the real /proc
+    (a prune asks once per snapshot)"""
+    c = _PROC_CACHE.get(proc)
+    if proc == "/proc" and c and time.time() - c[0] < ttl:
+        return c[1]
+    out = []
+    for d in os.listdir(proc):
         if not d.isdigit():
             continue
+        b = os.path.join(proc, d)
         try:
-            cmd = open(f"/proc/{d}/cmdline", "rb").read().replace(b"\0", b" ").decode(errors="replace")
-            cwd = os.path.realpath(f"/proc/{d}/cwd")
+            parts = [open(os.path.join(b, "cmdline"), "rb").read().replace(b"\0", b" ").decode(errors="replace")]
         except OSError:
             continue
-        if path in cmd or alias in cmd or cwd == path or cwd.startswith(path + "/"):
-            pids.append(int(d))
-    return pids
+        for f in ("cwd", "exe"):
+            try: parts.append(os.path.realpath(os.path.join(b, f)))
+            except OSError: pass
+        try: parts.append(open(os.path.join(b, "environ"), "rb").read().replace(b"\0", b"\n").decode(errors="replace"))
+        except OSError: pass
+        try:
+            for f in os.listdir(os.path.join(b, "fd")):
+                try: parts.append(os.readlink(os.path.join(b, "fd", f)))
+                except OSError: pass
+        except OSError: pass
+        out.append((int(d), "\n".join(parts)))
+    _PROC_CACHE[proc] = (time.time(), out)
+    return out
+
+
+def in_use(path, proc="/proc"):
+    """pids whose cmdline / environ / cwd / exe / open files name the dir (resolved or as given)"""
+    alias = str(path).rstrip("/")                          # RT-HOST-DATA-1124: a symlinked version is named by its RT path or its data path
+    path = os.path.realpath(path)
+    return [pid for pid, t in proc_texts(proc) if path in t or alias in t]
 
 
 def flip(root, name):
