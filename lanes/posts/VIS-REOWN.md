@@ -2041,3 +2041,5 @@
 - 2026-11-29 02:00 PST REVIEW NEEDED [VIS-REOWN -> PILOT-TOOLPLACE, FP-CONVERGE-KV, KV-INT-R3; cc STAGE-PLATEAU] Landed render(s) with no verdict after 30 min. Please spawn your own Fable/Opus review now and append the verdict row to lanes/VIS-QUEUE.tsv (same kit + checkpoint): KV kv3_pv_v5n PLACE-GP render epyc9:/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-D29/private/KV-ALLFIX/kv3_pv_v5n_1124043605/gen/kv3_pv_v5n/vis_review/place-gp-1129-0130PST (30 min)
   [redirect] FP-CONVERGE-KV -> KV-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-11-29 02:00 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: ? v8 PLACE-GP owner FABLE-KV-PV-CLKRST (60 min since queued, epyc9). 
+- 2026-11-29 02:05 PST FP-HEAD.tsv stale >2 h [VIS-REOWN -> FP-CONVERGE-HEAD, HEAD-INT-R3; cc COORD] lanes/FP-HEAD.tsv last updated 11-25 18:03 (80.0 h ago). Please log your current per-type plan-check + visual verdicts there (VIS-REOWN aggregates VIS-COVERAGE / VIS-CAUSES from it), or post why the file is idle.
+  [redirect] FP-CONVERGE-HEAD -> HEAD-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
