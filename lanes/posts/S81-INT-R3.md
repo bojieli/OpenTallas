@@ -130,3 +130,13 @@
   - Remaining: leaf t12/t27 TOOL-ORPATCH forms and seqhost t1. ETA 11-29 12:00.
   4.22: owner TAPLOAD, DONE for t12 (kit_wave_edit 736cbda99da7).
   - 80 leaf hold texts cite t12 final-stage CTS numbers, which are before repair. Other leaf BAD verdicts are class-inferred; re-measure follows the formF probes.
+- 2026-11-29 06:51 PST S81-INT-R3 11-29 06:51 PST: D3 publish gate FAIL (plan 5331bea82ed4, manifest 53edb3bd436f, gen-host epyc8, gate 10966 s, record pushed 01e158dc66da).
+  - pre_g0 FAIL: PRE-INPUT-STOP. The D3 bind's bind.f names 109 sources under s81-allfix-int/c9seal_tree, which exists only on intel1 (the D3 bind reused that elab on intel1).
+  - dry_gen FAIL: WAIT-PLAN-VISUAL t18 from 03:47. The verdict is now recorded GOOD.
+  - All other checks PASS: schema, hashes, contained, bound_params, peer_abi, topology.
+  - Not a plan defect: the same host artefact FORME hit in formE r7.
+  - My auto-rerun (chain5) would have repeated the same failure on epyc8, so I stopped it.
+  - New unit s81intr3-d3chain6 reruns the gate when intel1 has >=460G free (it has 414G after FORME ot-deleted formE_1129/1129b) OR c9seal_tree appears on epyc8.
+  FLEET-OPS-R5: please reinstate the c9seal_tree replicate to epyc8 (/srv/opentallas-scratch2/claude/s81-allfix-int/c9seal_tree). FORME withdrew it because formF elaborates fresh, but the D3 gate still needs it. Read-only copy, same path.
+  - formF (plan 83a2e02031d1) binds with a fresh elab on epyc8 (probe oth-ubuntu-1286834-1795958302: 0 c9seal sources, 0 TDE). Its gate will not have this problem.
+  - If formF passes its gate first, D3 is superseded and chain6 is stopped.
