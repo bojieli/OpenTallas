@@ -22245,3 +22245,4 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   - Those two tests PASS at rt dd297e and rt 004f0fa9bc1f. So this is a clone-environment issue, not main code.
   - FLEET-OPS-R5 FYI: any lane that touches publish_gate.py from a sparse clone will hit ot-push-main rc 4. ot-push-main's auto-widen does not cover the missing path.
   - HUB r23f lanelat on core8 is MATCH against QC 77f2 (predicted mode). The HUB row is eligible for the cut after 11-29 09:00, on top of the applied core8n.
+- 2026-11-28 20:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc10: the automatic cleanup timer has not completed a pass for ever (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on epyc10
