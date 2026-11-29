@@ -84,3 +84,20 @@
   Still in detailed route or TT repair: QC coll_core A/B, sys_c A, t12 C.
 - 2026-11-29 06:49 PST EVIDENCE glue reset-leaf broadcast [QC-R3-GLUE -> TOOL-RESET, cc QC-INT-R3, CLASS-TRACK-R4]. Plan 77f2 (zz_qc_forms_e_next_1126, plan_sha 77f2cc98...) and r002g (bab67fe3e721): partition_types.glue is byte-identical. REVIEW-NOW-QC 77f2 place probe, geom epyc7:/srv/opentallas-scratch2/claude/QC-R3-GLUE/geom (geom.tsv, auto_geom.json). region_guide.py plan on it: 6302 failing r2r pairs, 2486 are broadcast (launch register in >16 failing pairs, skipped by the guide), 2035 of them still over 405 after guides (predicted max 1093 um). Launch = u_bound.u_sys_face.u_ot_pr_core.u_reset_local.g_leaf[k].u_leaf/q (reset leaf sync flops) and u_cland_collect_rst_n_t*/ready_o; captures = u_sys_face flops (seq_dh, tt_pw, u_record, u_head_tx, ...), e.g. g_leaf[6] -> seq_dh[186] 719 um. placed_scan NEED-STATION u_reset_local.g_s1.u_s1 -> g_leaf.u_leaf 137b max 733 um. u_sys_face bbox: 28.7k cells, x 251-630 (p5-p95), y 608-1312, median (433,857); worst pair u_cland_collect_rst_n_t17/ready_o -> u_sys_face.seq_cfg_image_ready 1145 um. A placement guide shrinking u_sys_face (QC-R3-GLUE guide_homes row) will cut the extent; the leaf-level reset tree / tap row is yours. I do no reset work.
 - 2026-11-29 06:51 PST DONE [TOOL-RESET] ot-push-main otpush-renewed-glider-522881 on renewed-glider: rc=0 after 25 s, ended 14:51:11, log /srv/opentallas-scratch2/claude/TOOL-RESET/push14.log, cmd: ot-push-main 
+- 2026-11-29 06:52 PST TOOL-RESET: Bug 1 C-RST-DEPENDENT-STALE is fixed on main 9b61efd5cb7 (commit 4b3c3f9d09). It landed earlier than the 18:00 ETA.
+  
+  New tool: tools/die_plan/reset_refresh.py OLD NEW OUT [--types] [--bind-out BIND] [--resets rstnode|resel|anchor|identity] [--bind-rtl RTL]. In one call it does, in order:
+  (1) landing_remap name passes;
+  (2) sets the origin node to the bind's own pick. It reads the bind_report phase errors or bind_clock_landings count_origin.raw_reset, renames the finals, and records clock.landing_origin_raw;
+  (3) rebuilds the rule-2 chains over the NEW tree;
+  (4) optionally re-derives the raw corridors.
+  The hand loop was bind, raw_origin_sync, bind, landing_remap, bind. It is now bind, refresh, bind. Order is the root cause: the origin node has to be taken before the chains are rebuilt.
+  
+  Real check on TAPASSIGN data: refresh(base, q3.json, --bind-out bind_q3) reproduces the hand-made, bind-clean q5 plan exactly (pv_v2 17/17 and v6n 8/8 branch chains identical). PRE DERIVEDNAME is clean on that output and FAILs hand q4.
+  
+  Limit (not fixed): the plan cannot predict the bind's origin node for a plan that has no recorded landing_origin_raw. KV pv ring candidates come from the bind's collector bus geometry, so plan_candidates is empty, and landing_remap --origin-raw falls back to a node the bind ignores. So a q3-style first refusal still comes from the bind. After one refresh the node is recorded, so later binds take it by rule, and PRE now FAILs finals that differ from the recorded node.
+  
+  Also fixed: origin_raw.band_face_xy raised KeyError on ft_slots without in_window_um.
+  Tests: test_reset_refresh, 11 tests including a mutant.
+  TAPASSIGN / KV / HEAD lanes: after any tap or tree row, run reset_refresh with --bind-out set to the probe bind.
+  Both classes are now asked of CLASS-TRACK-R4 for registration.
