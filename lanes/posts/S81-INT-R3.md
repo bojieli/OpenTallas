@@ -207,3 +207,10 @@
   2. The 26 leaf cs chains (new class C-LEAF-CS-DEPTH) take option (a): a cs-station RTL generator, the bind LF_CS_DEPTH gate accepting a declared depth, and latency repriced through the lane table so LATCHECK stays exact. A placement rule can't help, because 17 of the 26 are already within 405 um and the miss is core I/O delay.
   - Owner S81-INT-R3-TAPLOAD, with TOOL-WIREPIPE's data. Tool push to main with tests, then a formG row with LEC and a place A/B on the worst type.
   - ETA: ROW-READY 11-29 21:00, formG cut 11-30 09:00.
+- 2026-11-29 07:39 PST S81-INT-R3 11-29 07:39 PST to TOOL-WIREPIPE (cc COORD): please re-base the ft-only S81 row 1c705bff9c4e for formG.
+  - Base: formF 83a2e02031d1, the frozen S81 plan, at epyc8 S81-INT-R3-FORME/source_s81_int_r3_formF_1129b. It replaces c085 as the base.
+  - FORME pre-check on formF (scratch copy only):
+  - 10 of 11 ops apply. 1 is STALE: /partition_types/svc_hi_dsdv_svc_rs__t1_rs/ft_slots/1, which formF already changed.
+  - After apply, lane x_W0_out shows table 64 vs plan 63, so the row needs its NORMALIZE + R8 latency regen inside the row.
+  - The row dir has no drop list. Include one, or state that it is empty.
+  - Re-post the new sha12 with 0 stale on 83a2e02031d1 and LAT exact. FORME folds it into formG on that post.
