@@ -1,0 +1,32 @@
+# P-ABSPATH-WAVEPREP-LINEAGE evidence, HEAD W13s (HEAD-FORM-R3, 11-28)
+# Method: mv_lineage.py (e448741df80b, HEAD-INT-R3 ruling (a)) ran as WAVEPREP_FIX in form_gate.v8 before wave_prepare_refresh;
+#  it moved exactly the 11 past-event l48* lineage records of wave_prepare.json under history.lineage_moved_1128.records (key 'history'
+#  is in plan_gate_pre ABS_SKIP). Kit gen does not read these records (kit_wave pre_gen_inputs). Plan and sidecar untouched.
+# before: /srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w13q_1127/physical/die_plan/s81_head/prep/NF15f/prep_r18w13q_int_1127/wave_prepare.json sha a1eaa96dae7c
+# after:  /srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w13s_1129/physical/die_plan/s81_head/prep/NF15f/prep_r18w13s_int_1129/wave_prepare.json sha 246d8a824cf8
+# plan 148712eff5f7 (W13q 148712eff5f7), sidecar b9272a9184e7 (W13q b9272a9184e7)
+# leaf diff: intel1:/srv/opentallas-scratch2/claude/HEAD-INT-R3/form_i1/w13s_leafdiff.txt (168 leaves removed = the 11 l48* keys, all verbatim under history.lineage_moved_1128.records, 0 other changes)
+# columns: n  wave_prepare.json key path (before)  missing absolute target  l48 record  now at
+1	wave_prepare.json:/l48h0/base_prepared	/srv/opentallas-scratch2/claude/codex-head-collect-1101/prepared_mesh_y864	l48h0	history/lineage_moved_1128/records/l48h0/base_prepared
+2	wave_prepare.json:/l48hp1/switch_receipt	/srv/opentallas-scratch2/claude/kw42/src_head_hp1/physical/die_plan/s81_head/plan_of_record/l48hp1/switch_receipt.json	l48hp1	history/lineage_moved_1128/records/l48hp1/switch_receipt
+3	wave_prepare.json:/l48rc/base_prepared	/srv/opentallas-scratch2/claude/dh58/rfplan_work/prepared_l48rf	l48rc	history/lineage_moved_1128/records/l48rc/base_prepared
+4	wave_prepare.json:/l48rc/rf_plan	/srv/opentallas-scratch2/claude/dh58/rf2/g1/source_plan.json	l48rc	history/lineage_moved_1128/records/l48rc/rf_plan
+5	wave_prepare.json:/l48rf/base_prepared	/srv/opentallas-scratch2/claude/dh55-cland/prep_v3	l48rf	history/lineage_moved_1128/records/l48rf/base_prepared
+6	wave_prepare.json:/l48rf/rf_plan	/srv/opentallas-scratch2/claude/dh58/rfplan_work/ga/source_plan.json	l48rf	history/lineage_moved_1128/records/l48rf/rf_plan
+7	wave_prepare.json:/l48sd/base_prepared	/srv/opentallas-scratch2/claude/dh59/held/prep	l48sd	history/lineage_moved_1128/records/l48sd/base_prepared
+8	wave_prepare.json:/l48sd/rf_plan	/srv/opentallas-scratch2/claude/dh59/serdes/rf/source_plan.json	l48sd	history/lineage_moved_1128/records/l48sd/rf_plan
+9	wave_prepare.json:/l48tile/base_prepared	/srv/opentallas-scratch2/claude/dh59/serdes/prepared_l48sd	l48tile	history/lineage_moved_1128/records/l48tile/base_prepared
+10	wave_prepare.json:/l48ua/base_prepared	/srv/opentallas-scratch2/claude/dh60/prepared_l48sg	l48ua	history/lineage_moved_1128/records/l48ua/base_prepared
+11	wave_prepare.json:/l48ua/rf_plan	/srv/opentallas-scratch2/claude/dh61/oneplan/g1/source_plan.json	l48ua	history/lineage_moved_1128/records/l48ua/rf_plan
+12	wave_prepare.json:/l48ub/base_prepared	/srv/opentallas-scratch2/claude/dh61/oneplan/prepared_l48ua	l48ub	history/lineage_moved_1128/records/l48ub/base_prepared
+13	wave_prepare.json:/l48ub/lec_hints/hd_host/file	/srv/opentallas-scratch2/claude/dh62/lecfix/hints_hd_host.json	l48ub	history/lineage_moved_1128/records/l48ub/lec_hints/hd_host/file
+14	wave_prepare.json:/l48ub/lec_hints/hd_mesh/file	/srv/opentallas-scratch2/claude/dh62/lecfix/hints_hd_mesh_v2.json	l48ub	history/lineage_moved_1128/records/l48ub/lec_hints/hd_mesh/file
+15	wave_prepare.json:/l48ud/base_prepared	/srv/opentallas-scratch2/claude/dh65/plan/prep_uc	l48ud	history/lineage_moved_1128/records/l48ud/base_prepared
+16	wave_prepare.json:/l48ui_n4_freg/base_prepared	/srv/opentallas-scratch2/claude/codex-head-1105/base_uh	l48ui_n4_freg	history/lineage_moved_1128/records/l48ui_n4_freg/base_prepared
+17	wave_prepare.json:/l48ui_n4_freg/rf_plan	/srv/opentallas-scratch2/claude/codex-head-1105/rf_n4/source_plan.json	l48ui_n4_freg	history/lineage_moved_1128/records/l48ui_n4_freg/rf_plan
+18	wave_prepare.json:/l48uo_seq/base_prepared	/srv/opentallas-scratch3/claude/dh81-event/wt/physical/die_plan/s81_head/plan_of_record/tmptmwwzra1/pre	l48uo_seq	history/lineage_moved_1128/records/l48uo_seq/base_prepared
+# total missing absolute paths in W13q wave_prepare.json: 18
+# PRE abspath_findings (rt b71c5218e0b5, today=2026-11-29 strict, no OT_PLAN_ABSPATH) W13s: 0 finding(s)
+# PRE abspath_findings (rt b71c5218e0b5, today=2026-11-29 strict, no OT_PLAN_ABSPATH) W13q: 2 finding(s)
+#   FAIL ABSPATH-MISSING 18 absolute input(s) outside tree /srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w13q_1127 do not exist (kit gen dies at abs_inputs; FAIL from 2026-11-29): wave_prepare.json:/l48h0/base_prepared = /srv/opentallas-scratch2/claude/codex-head-collect-1101/prepared_mesh_y864; wave_prepare.json:/l48hp1/switch_receipt = /srv/opentallas-scratch2/claude/kw42/src_head_h
+#   FAIL ABSPATH fix: python3 -I tools/die_plan/plan_gate_pre.py localize --plan /srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w13q_1127/physical/die_plan/s81_head/prep/NF15f/prep_r18w13q_int_1127/source_plan.json --out PLAN2.json
