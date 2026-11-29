@@ -77,6 +77,11 @@ proc cland_occupy_row_gaps {rows} {
  }
 }
 cland_occupy_row_gaps [$ff_blk getRows]
+# C-FIXEDSITE-FIRM-OVERLAP: the fixed placement seats (face_flops.tcl ::ff_fixed_site_rects, DBU) are occupied space, so no
+# ring / collector / reader-start cell is made FIRM on a seat the place_fixed_sites.tcl seed reserves later.
+if {[info exists ::ff_fixed_site_rects]} {
+ foreach r $::ff_fixed_site_rects { lassign $r ra rb rc rd; cland_occupy $ra $rb [expr {$rc-$ra}] [expr {$rd-$rb}] }
+}
 # Opt-in (gen_phys reserved_sites_um): die clock-tree reservations are occupied space for ring/status cells.
 if {[info exists ::cland_avoid_rects]} {
  foreach r $::cland_avoid_rects { lassign $r ra rb rc rd; cland_occupy $ra $rb [expr {$rc-$ra}] [expr {$rd-$rb}] }

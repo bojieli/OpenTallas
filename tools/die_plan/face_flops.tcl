@@ -542,6 +542,35 @@ proc ff_hits_explicit {x y w h} {
   }
   return 0
 }
+# C-FIXEDSITE-FIRM-OVERLAP (QC-R3-TT 11-27, QC TT r3c probe2c: "Fixed-site reservation for u_hr.u_18210/Q overlaps
+# u_bound.u_rrl_82/q"): the fixed placement seats (place_fixed_sites.py -> /work/place_fixed_sites_data.tcl, seeded by
+# place_fixed_sites.tcl at the END of this hook) were free space to every FIRM placer that runs before the seed: ff_put_near
+# (face banks, ft stations, istations, reset_tree.tcl rtr_place relays) and the landing rings (landing_placement.tcl cland_occupy).
+# The seat rects are reserved here, before any of them runs: ff_put_near skips them like any explicit footprint and
+# landing_placement.tcl occupies ::ff_fixed_site_rects.  ff_fixed_site_rects_of is a pure function (tested with tclsh).
+# No seat file = no change.  OT_FF_FIXED_SITE_RESERVE=0 restores the old order (the seed then refuses any overlap).
+proc ff_fixed_site_rects_of {rows dbu} {
+  set out {}
+  foreach row $rows {
+    set rect {}
+    foreach v [lrange $row 2 5] { lappend rect [expr {round($v * $dbu)}] }
+    lappend out $rect
+  }
+  return $out
+}
+proc ff_reserve_fixed_sites {rects} {
+  foreach r $rects {
+    lassign $r a b c d
+    ff_reserve_explicit $a $b [expr {$c - $a}] [expr {$d - $b}]
+  }
+  return [llength $rects]
+}
+set ff_fixed_site_rects {}
+if {(![info exists ::env(OT_FF_FIXED_SITE_RESERVE)] || $::env(OT_FF_FIXED_SITE_RESERVE) ne "0") && [file exists /work/place_fixed_sites_data.tcl]} {
+  if {![info exists ::ot_fixed_sites]} { uplevel #0 {source /work/place_fixed_sites_data.tcl} }
+  set ff_fixed_site_rects [ff_fixed_site_rects_of $::ot_fixed_sites $ff_dbu]
+  puts "OT_FF_FIXED_SITE_RESERVE [ff_reserve_fixed_sites $ff_fixed_site_rects] fixed seats reserved before the FIRM placers (C-FIXEDSITE-FIRM-OVERLAP)"
+}
 # KW-FIX-43 11-10 LAND-RESERVE (opt-in OT_LAND_RESERVE=1; KV kv3_pv_v2n/v3/v4, COORD on KW43-56): a station bundle spirals out
 # of ff_put_near on the 2.16 um station grid as a comb of 1.08 um flops and 1.08 um gaps, FIRM before landing runs, and a
 # landing window under it has no site for a flop that needs its 1.188 um resize footprint.  Every non-ring landing window
