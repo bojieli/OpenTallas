@@ -1,0 +1,1 @@
+- 2026-11-29 06:53 PST OWN C-CLAND-STATUS-SITE-OUTLINE [S81-INT-R3-T31] taking over from dead DIE-S81-92: slice_station t47/t48 gen fails "ready/fault point [0,518.482] outside outline 1442.88x319.68". Plan: find emitter, static census over all slice_station types, generator fix, formG row + scoped G0/PRE + t47 place-only probe. ETA 11-29 12:00 PST for cause+census+fix draft.
