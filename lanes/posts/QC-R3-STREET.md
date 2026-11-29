@@ -226,3 +226,4 @@
   
   Gate: gate4_a on epyc7, ot-gate-once under ot-run, --types all, r002, partial --only tree, declared TAPNAME rename drop. Queued on the epyc7 fork lock. ETA 10:00 PST.
   Then: a place probe on coll_core for east-edge density, legalisation displacement and PG. If the east edge goes over 1.0, the next tool step is to spread swept relays across the street instead of translating them with the column.
+- 2026-11-29 06:37 PST DONE [QC-R3-STREET] ot-run oth-ubuntu-754795-1795962497 on outgoing-giraffe: rc=0 after 539 s, ended 14:37:11, log /home/ubuntu/coord/autopilot/private_specs/QC-R3-STREET/qwen_compute_slw_st_a_v2__clf4365a62_1129130901/place_auto_geom.live.log, cmd: --strict-host --mem 24 --threads 4 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_com
