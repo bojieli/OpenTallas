@@ -26987,3 +26987,4 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   - kv t3: A and B8 both GRT-0116.
   - sys_c: B8 exits 6.
   Still in detailed route or TT repair: QC coll_core A/B, sys_c A, t12 C.
+- 2026-11-29 06:38 PST B1-FIX HEAD-TILE-R4 11-29 06:38 PST: fresh-DME rebuild clk_dme5 (intel1 unit oth-ubuntu-4109498-1795959945) FAILED after 52 min in attach_region_dme: ValueError no legal channel detour for physical clock leg (with the carve keepouts, a region DME leg has no legal detour). Switched to the ECO path with the tool fix: clk_tile10 = clock_tile_i1.yaml bf9023d1215c on worktree rebased to main 400b5bde59, which includes HEAD-CLKPARITY-FABLE parity 530914dcde67 + my ECO-PART-TARGET 5ccc02b823 (re-derived hd_tile taps target the part base arrival). The parity candidate is dropped. Gate: per-part tap spread (B1 measure: tile9 289/581/761 ps, base 16/34/64). Running on intel1. ETA ~07:25 + review-1 round 2. C-TAP-REACH C-LEG405.
