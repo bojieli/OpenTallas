@@ -63,6 +63,11 @@ if {[file exists [file join $cp_dir tap_insertion.tcl]]} { uplevel #0 [list sour
 if {[file exists [file join $cp_dir latch_restore.tcl]]} { set ::ot_lr_tag post_cts; uplevel #0 [list source [file join $cp_dir latch_restore.tcl]] }
 # FLOW 2026-10-26 PG: every clock/pad/leaf cell created up to here gets its supplies before 4_1_cts.odb is written
 # (global_connect skips dont_touch cells: s8b ot_ms_* spine buffers), then a hard check (OT_PG_OPEN fails CTS).
+# TOOL-RESET T2b (COORD 506f8ff, default on with the reset tree): removal repair on the async group after CTS (rst_removal.tcl:
+# one HB cell per violating net group, only where recovery has room); the kit ships rst_removal.tcl and OT_RST_REMOVAL = 1
+if {[info exists ::env(OT_RST_REMOVAL)] && $::env(OT_RST_REMOVAL) eq "1" && [file exists [file join $cp_dir rst_removal.tcl]]} {
+  uplevel #0 [list source [file join $cp_dir rst_removal.tcl]]
+}
 uplevel #0 [list source [file join $cp_dir pg_connect.tcl]]
 ot_pg_connect_all cts_post
 ot_pg_require_bound cts_post

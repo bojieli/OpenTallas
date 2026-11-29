@@ -101,14 +101,18 @@ RST_TREE_KEYS = {"fanout": "OT_RST_TREE_FANOUT", "radius_um": "OT_RST_TREE_RADIU
 
 def rst_tree_cfg(t, env=None):
     """TOOL-RESET T2 (FABLE-TOOLING 11-28): placement-driven reset tree synthesiser (rst_tree.tcl, PRE_CTS after clock_taps.tcl and
-    reset_taps.tcl).  Opt-in per type: partition_types.<t>.clock.rst_tree true or {fanout, radius_um, min_span_um, reach_um,
-    launch_depth, repair_wire_um}; or gen env OT_RST_TREE=1 (pilots).  clock.rst_tree false wins over the env.  -> (config.mk lines,
-    pre_cts.tcl hook text); off -> ([], "") so config.mk and pre_cts.tcl stay byte-identical and the kit ships no rst_tree.tcl."""
+    reset_taps.tcl) + removal repair (rst_removal.tcl, POST_CTS from cts_post.tcl).  DEFAULT ON (COORD ruling 506f8ff 11-29: the
+    tree with its KEEP-BETTER rule and the removal repair are the default for the types still being built; a signed kit is not
+    regenerated).  Off: partition_types.<t>.clock.rst_tree false, or gen env OT_RST_TREE=0; gen env OT_RST_REMOVAL=0 drops only
+    the removal repair.  Per type knobs: clock.rst_tree {fanout, radius_um, min_span_um, reach_um, launch_depth, repair_wire_um}.
+    -> (config.mk lines, pre_cts.tcl hook text); off -> ([], "") so config.mk and pre_cts.tcl stay byte-identical."""
     env = os.environ if env is None else env
     v = (t.get("clock") or {}).get("rst_tree")
-    if v is False or (v is None and env.get("OT_RST_TREE", "").strip() != "1"):
+    if v is False or (v is None and env.get("OT_RST_TREE", "").strip() == "0"):
         return [], ""
     cfg = ["export OT_RST_TREE = 1"]
+    if env.get("OT_RST_REMOVAL", "").strip() != "0":
+        cfg.append("export OT_RST_REMOVAL = 1")
     if isinstance(v, dict):
         for k, var in RST_TREE_KEYS.items():
             if v.get(k) is not None:
@@ -8771,9 +8775,11 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     if _hc.is_file():
         shutil.copyfile(_hc, kd / "hold_cap.tcl")
         hc_hook = "source /work/hold_cap.tcl\n"
-    rst_cfg, rst_hook = rst_tree_cfg(P.types[tn])   # TOOL-RESET T2 11-28, opt-in clock.rst_tree / gen env OT_RST_TREE=1
+    rst_cfg, rst_hook = rst_tree_cfg(P.types[tn])   # TOOL-RESET T2, default on (COORD 506f8ff); clock.rst_tree false / OT_RST_TREE=0 = off
     if rst_hook:
         shutil.copyfile(Path(__file__).with_name("rst_tree.tcl"), kd / "rst_tree.tcl")
+        if "export OT_RST_REMOVAL = 1" in rst_cfg:      # sourced by cts_post.tcl when present and OT_RST_REMOVAL = 1
+            shutil.copyfile(Path(__file__).with_name("rst_removal.tcl"), kd / "rst_removal.tcl")
     rd_cfg, rd_hook = regdup_cfg(P.types[tn])   # TOOL-REGDUP N3 11-29, default ON (COORD 506f8ff); off: regdup false / OT_REGDUP=0
     if rd_hook:
         shutil.copyfile(Path(__file__).with_name("regdup.tcl"), kd / "regdup.tcl")
@@ -9229,7 +9235,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     import gen_rtl as _GRL
     cfg += hop_latch_leaf_lines(kd, zlk_spec, ft=_GRL.ft_hop_lockup(getattr(P, "raw", None), tn))
     cfg += latch_restore_hook_lines(cfg, kd)
-    cfg += rst_tree_cfg(P.types[tn])[0]   # TOOL-RESET T2 11-28, opt-in (clock.rst_tree / OT_RST_TREE=1)
+    cfg += rst_tree_cfg(P.types[tn])[0]   # TOOL-RESET T2, default on (COORD 506f8ff; clock.rst_tree false / OT_RST_TREE=0 = off)
     cfg += toolplace_lines()   # PILOT-TOOLPLACE 11-28, opt-in OT_TOOLPLACE=1 (last: overrides)
     cfg += orpatch_lines()     # TOOL-ORPATCH 11-28, opt-in patched-image knobs (OT_GRT_NET_LAYERS, OT_GPL_TD_OVERFLOW)
     cfg += _multivt_cfg(kd)    # TOOL-MULTIVT 11-29, opt-in OT_MULTIVT=lvt|lvt+slvt (LVT/SLVT for STA + resizer; synth stays RVT)

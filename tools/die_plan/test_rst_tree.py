@@ -27,7 +27,33 @@ namespace eval odb {}
 set ::NID 0
 proc ord::get_db_block {} {return blk}
 proc ord::get_db {} {return db}
-proc estimate_parasitics {args} {}
+proc estimate_parasitics {args} {incr ::ESTS}
+set ::ESTS 0
+# KEEP-BETTER: OpenDB ECO journal = a snapshot of the mock netlist state; STA = a pin lookup + a slack model
+set ::ECOVARS {INAME IM II LOC IPS IDNT IBYN INSTS ITM ITI ITN ITD NNAME MEM NBT NDNT NBYN DEADNETS}
+proc odb::dbDatabase_beginEco {b} {
+  set ::ECO {}
+  foreach v $::ECOVARS {
+    if {[array exists ::$v]} {lappend ::ECO [list $v a [array get ::$v]]} elseif {[info exists ::$v]} {lappend ::ECO [list $v s [set ::$v]]}
+  }
+}
+proc odb::dbDatabase_endEco {b} {}
+proc odb::dbDatabase_undoEco {b} {
+  incr ::UNDOS
+  foreach e $::ECO {lassign $e v k val; unset -nocomplain ::$v; if {$k eq "a"} {array set ::$v $val} else {set ::$v $val}}
+}
+set ::UNDOS 0
+namespace eval sta {}
+proc sta::find_pin {nm} {
+  set k [string last / $nm]; set i [string range $nm 0 [expr {$k-1}]]; set m [string range $nm [expr {$k+1}] end]
+  if {![info exists ::IBYN($i)]} {return NULL}
+  return [$::IBYN($i) findITerm $m]
+}
+# slack model: 0 everywhere; with ::SLACKPEN a pin of a copy (<src>_rtap_* / *_rt<k>) is ::SLACKPEN ps worse
+proc get_property {p prop} {
+  if {[info exists ::SLACKPEN] && [string match *_rt* [$::ITI($p) getName]]} {return [expr {-$::SLACKPEN}]}
+  return 0
+}
 proc repair_design {args} {
   incr ::REPAIRS; set ::RARGS $args; set ::FREE {}
   foreach n [array names ::NNAME] {if {[info exists ::NBYN($::NNAME($n))] && !$::NDNT($n)} {lappend ::FREE $::NNAME($n)}}
@@ -456,6 +482,25 @@ def test_port_fed_register_is_never_copied(tmp_path):
     assert rc == 0 and "R0COPIES 0" not in out, out   # without the port the same register IS a launch stage
 
 
+def keep_ok(tmp_path, hook=None):
+    """KEEP-BETTER (COORD 506f8ff): with every copy pin 100 ps worse, every source edit is undone and the netlist is the stock one"""
+    body = (f"set ::env(OT_RST_TREE) 1\nset ::env(OT_RST_TREE_REPAIR) 0\nset ::SLACKPEN 100\n"
+            "set before [snapshot]\nproc wrap {} {uplevel #0 {source @HOOK@}}\nwrap\n"
+            "puts \"SAME [expr {[snapshot] eq $before}] UNDOS $::UNDOS\"\n")
+    rc, out = run_tcl(body, tmp_path, hook or HOOK)
+    return rc == 0 and "SAME 1" in out and "UNDOS 0" not in out and "keep_stock" in out, out
+
+
+def test_tree_never_makes_a_net_worse(tmp_path):
+    ok, out = keep_ok(tmp_path)
+    assert ok, out
+
+
+def test_keep_better_off_keeps_old_behaviour(tmp_path):
+    rc, out = full(tmp_path, extra="set ::env(OT_RST_TREE_KEEP_BETTER) 0\nset ::SLACKPEN 100\n")
+    assert rc == 0 and "BAD 0" in out and "keep_stock" not in out, out
+
+
 def test_repair_runs_once_after_edits(tmp_path):
     body = "set ::env(OT_RST_TREE) 1\nsource @HOOK@\nputs \"REPAIRS $::REPAIRS\"\n"
     rc, out = run_tcl(body, tmp_path)
@@ -765,10 +810,16 @@ SPECIAL = {
     "no_bufnet": bufnet_ok,
     "no_xtap_trigger": xtap_ok,
     "no_restore": scope_ok,
+    "no_keep": keep_ok,
+    "no_undo": keep_ok,
+    "keep_no_new_pins": keep_ok,
 }
 
 
 MUTANTS = {
+    "no_keep": (' proc worse {b a eps} { return [expr {$b ne "" && $a ne "" && $a < $b - $eps}] }', ' proc worse {b a eps} { return 0 }'),
+    "no_undo": ("       odb::dbDatabase_undoEco $blk\n", ""),
+    "keep_no_new_pins": ("foreach d [lrange $drivers [llength [lindex $st 1]] end] {lappend sn {*}[inst_names [lindex $d 1]]}", ""),
     "parity": ("set p2 [expr {[is_inv $inst] ? 1 - $par : $par}]", "set p2 $par"),
     "no_order": ("if {$ln ne $n && [dict exists $cand $ln] && ![dict exists $done $ln]} {set ready 0; break}", ""),
     "no_seat": ("    seat $drv {*}$m\n    incr ncopy", "    incr ncopy"),
@@ -831,13 +882,18 @@ def test_mutants_are_caught(tmp_path, name):
 
 def test_gen_phys_wires_the_hook_opt_in(tmp_path):
     import gen_phys as G
-    assert G.rst_tree_cfg({}, {}) == ([], "")
+    cfg, hook = G.rst_tree_cfg({}, {})          # DEFAULT ON (COORD 506f8ff): tree + removal repair
+    assert cfg == ["export OT_RST_TREE = 1", "export OT_RST_REMOVAL = 1"] and "source /work/rst_tree.tcl" in hook
+    assert G.rst_tree_cfg({}, {"OT_RST_TREE": "0"}) == ([], "")
+    assert G.rst_tree_cfg({}, {"OT_RST_REMOVAL": "0"})[0] == ["export OT_RST_TREE = 1"]
     cfg, hook = G.rst_tree_cfg({"clock": {"rst_tree": True}}, {})
     assert cfg[0] == "export OT_RST_TREE = 1" and "source /work/rst_tree.tcl" in hook
     cfg, hook = G.rst_tree_cfg({"clock": {"rst_tree": {"fanout": 24, "radius_um": 120, "launch_depth": 1}}}, {})
     assert "export OT_RST_TREE_FANOUT = 24" in cfg and "export OT_RST_TREE_RADIUS_UM = 120" in cfg and "export OT_RST_TREE_LAUNCH_DEPTH = 1" in cfg
     cfg, hook = G.rst_tree_cfg({}, {"OT_RST_TREE": "1"})
-    assert cfg == ["export OT_RST_TREE = 1"] and hook
+    assert cfg[0] == "export OT_RST_TREE = 1" and hook
+    c = (HERE / "cts_post.tcl").read_text()
+    assert c.index("rst_removal.tcl") < c.index("pg_connect.tcl]]") and '"rst_removal.tcl"' in (HERE / "gen_phys.py").read_text()
     assert G.rst_tree_cfg({"clock": {"rst_tree": False}}, {"OT_RST_TREE": "1"}) == ([], "")
     g = (HERE / "gen_phys.py").read_text()
     assert "leaf_check + rst_hook + group_hook" in g and '"rst_tree.tcl"' in g

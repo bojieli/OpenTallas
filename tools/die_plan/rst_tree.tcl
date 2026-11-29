@@ -1,4 +1,4 @@
-# TOOL-RESET T2 (FABLE-TOOLING 11-28, owner "do all the tooling"): placement-driven reset tree synthesiser.  Opt-in
+# TOOL-RESET T2 (FABLE-TOOLING 11-28, owner "do all the tooling"): placement-driven reset tree synthesiser.  Kits: default on (gen_phys.rst_tree_cfg, COORD 506f8ff); here
 # OT_RST_TREE=1 (unset = no-op, byte-identical).  Sourced from pre_cts.tcl AFTER clock_taps.tcl (taps final, tap_reset_split
 # copies exist) and reset_taps.tcl, before clock_tree_synthesis.
 #
@@ -37,6 +37,11 @@
 #   registers are never copied or moved (OT_RST_TREE skip ... names why).  HB* hold cells are pinned, never deleted.
 #   Order in pre_cts.tcl: after reset_taps.tcl rt_postplace (its re-pointing must come first), so its OT_RESET_LEAF
 #   lines describe the netlist BEFORE this pass; OT_RST_TREE lines are the post-edit record.
+#   KEEP-BETTER (COORD 506f8ff, OT_RST_TREE_KEEP_BETTER default 1): every source edit runs inside an OpenDB ECO; the worst
+#   setup (slack_max) and the worst hold / removal (slack_min) over the edit's scope pins (S's pins, its leaves, every driver the
+#   edit made) are measured on placement parasitics before and after.  An edit that makes either worse by more than
+#   OT_RST_TREE_KEEP_EPS_PS (1 ps) is undone (OT_RST_TREE keep_stock line): that net keeps the stock netlist and the stock repair.
+#   (KV t4 B8: the tree without this rule took the u_rrl half-cycle relay paths from GRT clk -9.37 to -79.73.)
 # OT_RST_TREE_REPORT_ONLY=1: steps 1-2 only (level 0, one round), report what would change.  Report: one OT_RST_TREE line per source, one summary
 # line, and JSON at OT_RST_TREE_JSON (default $::env(REPORTS_DIR)/rst_tree.json when REPORTS_DIR exists).
 
@@ -531,6 +536,32 @@ namespace eval ::ot_rst_tree {
   }
   return $cand
  }
+ # KEEP-BETTER helpers: scope pin names of an edit, and the worst max / min slack over a pin name list ("" = no timed pin)
+ proc scope_names {S a} {
+  set out {}
+  foreach it [$S getITerms] {lappend out "[$S getName]/[[$it getMTerm] getName]"}
+  foreach l [dict get $a leaves] {
+   set it [lindex $l 0]
+   if {[catch {lappend out "[[$it getInst] getName]/[[$it getMTerm] getName]"}]} continue
+  }
+  return $out
+ }
+ proc inst_names {inst} {
+  set out {}
+  if {[catch {set its [$inst getITerms]}]} {return $out}
+  foreach it $its {lappend out "[$inst getName]/[[$it getMTerm] getName]"}
+  return $out
+ }
+ proc worst {names mm} {
+  set w ""
+  foreach nm $names {
+   if {[catch {set p [sta::find_pin $nm]}] || $p eq "" || $p eq "NULL"} continue
+   if {[catch {set v [get_property $p slack_$mm]}] || ![string is double -strict $v]} continue
+   if {$w eq "" || $v < $w} {set w $v}
+  }
+  return $w
+ }
+ proc worse {b a eps} { return [expr {$b ne "" && $a ne "" && $a < $b - $eps}] }
  proc run {} {
   variable taken; variable sw; variable drivers {}; variable newnets {}
   set blk [ord::get_db_block]; set db [ord::get_db]
@@ -554,6 +585,10 @@ namespace eval ::ot_rst_tree {
   set js {}; set tot {sources 0 copies 0 invs 0 removed 0 skipped 0 launch 0 depth_need 0 order_fallback 0 rounds 0}
   set reported {}; set nineligible 0; set ncand 0
   set treed {}
+  set keepb [expr {[env OT_RST_TREE_KEEP_BETTER 1] eq "1" && !$ronly}]
+  set keps [env OT_RST_TREE_KEEP_EPS_PS 1]
+  set stock {}; set nstock 0
+  if {$keepb} {estimate_parasitics -placement}
   # ROUNDS: the census is re-taken on the edited netlist, so a source that only became wide through this pass's own copies
   # (an upstream reset driver now feeding N copies, a launcher re-seated after its driver clustered it) is treed as well
   for {set round 1} {$round <= $nrounds} {incr round} {
@@ -583,7 +618,7 @@ namespace eval ::ot_rst_tree {
    while {[llength $work]} {
     set w [lindex $work 0]; set work [lrange $work 1 end]
     lassign $w n lv
-    if {[dict exists $seen $n]} continue
+    if {[dict exists $seen $n] || [dict exists $stock $n]} continue
     dict set seen $n 1
     set S [$blk findInst $n]
     if {$S eq "NULL"} continue
@@ -604,7 +639,27 @@ namespace eval ::ot_rst_tree {
      foreach l [dict get $a leaves] { set d [dist $sp [ctr [[lindex $l 0] getInst]]]; if {$d > $before} {set before $d} }
      set res [list [expr {$ncl-1}] 0 0 $before -1]
     } else {
+     if {$keepb} {
+      set sn [scope_names $S $a]
+      set b_max [worst $sn max]; set b_min [worst $sn min]
+      set st [list $taken $drivers $newnets]
+      odb::dbDatabase_beginEco $blk
+     }
      set res [build $blk $db $S $a $taps $lv]
+     if {$keepb} {
+      odb::dbDatabase_endEco $blk
+      foreach d [lrange $drivers [llength [lindex $st 1]] end] {lappend sn {*}[inst_names [lindex $d 1]]}
+      estimate_parasitics -placement
+      set a_max [worst $sn max]; set a_min [worst $sn min]
+      if {[worse $b_max $a_max $keps] || [worse $b_min $a_min $keps]} {
+       odb::dbDatabase_undoEco $blk
+       lassign $st taken drivers newnets
+       estimate_parasitics -placement
+       dict set stock $n 1; incr nstock
+       puts "OT_RST_TREE keep_stock $n level $lv: setup $b_max -> $a_max hold/removal $b_min -> $a_min (ps; edit undone)"
+       continue
+      }
+     }
     }
     dict set treed $n 1
     lassign $res nc ni nr b af
@@ -661,6 +716,7 @@ namespace eval ::ot_rst_tree {
    }
    lappend djs [format {{"src":"%s","max_d_leg_um":%.1f,"depth_need":%d}} [string map {\\ \\\\ \" \\\"} $src] [expr {$len/double($dbu)}] [expr {$len > $reach}]]
   }
+  puts "OT_RST_TREE_KEEP_BETTER enabled $keepb stock $nstock eps_ps $keps"
   puts [format "OT_RST_TREE_SUMMARY candidates %d sources %d launch %d copies %d invs %d bufs_removed %d skipped %d depth_need %d depth_need_d %d xtap_d %d rounds %d order_fallback %d fanout %d radius_um %s report_only %d" \
     $ncand [dict get $tot sources] [dict get $tot launch] [dict get $tot copies] [dict get $tot invs] [dict get $tot removed] [expr {[dict get $tot skipped] + $nineligible}] [dict get $tot depth_need] $ndn $xtap [dict get $tot rounds] [dict get $tot order_fallback] $fan [env OT_RST_TREE_RADIUS_UM 150] $ronly]
   set jp [env OT_RST_TREE_JSON [expr {[info exists ::env(REPORTS_DIR)] ? "$::env(REPORTS_DIR)/rst_tree.json" : ""}]]

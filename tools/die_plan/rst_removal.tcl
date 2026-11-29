@@ -1,4 +1,4 @@
-# TOOL-RESET T2b: scoped REMOVAL repair (POST_CTS hook; OT_RST_REMOVAL=1, default off).
+# TOOL-RESET T2b: scoped REMOVAL repair (POST_CTS hook from cts_post.tcl; OT_RST_REMOVAL=1, default on in generated kits since COORD 506f8ff).
 # kv_leaf c085 reset failures are removal (async hold: reset release reaches the flop too EARLY against a late capture
 # clock, -55 / -64 ps after CTS), not recovery (+218 .. +328 ps).  This pass adds delay on the violating RESETN/SETN legs
 # only, never on a data or clock net, and never more than the leg's recovery slack allows:
