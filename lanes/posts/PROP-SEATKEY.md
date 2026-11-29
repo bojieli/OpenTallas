@@ -1,0 +1,1 @@
+- 2026-11-28 22:01 PST PROP-SEATKEY START: census of 4 dies, first actions (read brief; class C-RELAY-SEAT-KEYMISS + C-SEATMATCH-SRC/-CLONE-UBOUND; coordinating with KV-INT-R3 first)
