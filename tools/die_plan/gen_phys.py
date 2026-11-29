@@ -3521,7 +3521,11 @@ def tt_setup_repair_cfg():
     # OT_TT_SETUP_CLAYERS = comma list of the scaled layers (default M2..M7 in the step).  Unset = byte-equal kit.
     checks = {"OT_TT_SETUP_CSCALE": lambda v: float(v) > 0, "OT_TT_SETUP_DESIGN": lambda v: v in ("0", "1"),
               "OT_TT_SETUP_MARGIN": lambda v: float(v) == float(v),
-              "OT_TT_SETUP_CLAYERS": lambda v: all(x and x.replace("_", "").isalnum() for x in v.split(","))}
+              "OT_TT_SETUP_CLAYERS": lambda v: all(x and x.replace("_", "").isalnum() for x in v.split(",")),
+              # CTS-MULTISCENE (PILOT-TOOLPLACE F1, COORD 11-29): the CTS-stage step repairs TT setup + FF hold in ONE TC+BC session by default;
+              # gen env OT_CTS_MULTISCENE=0 writes the off switch, OT_CTS_MULTISCENE_HOLD_MARGIN (ps) overrides the kit HOLD_SLACK_MARGIN there
+              "OT_CTS_MULTISCENE": lambda v: v in ("0", "1"),
+              "OT_CTS_MULTISCENE_HOLD_MARGIN": lambda v: float(v) == float(v)}
     for k, ok in checks.items():
         v = os.environ.get(k, "").strip()
         if v == "":

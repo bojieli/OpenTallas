@@ -39,13 +39,17 @@ def test_flag_writes_the_step_files(tmp_path, monkeypatch):
 def test_run_kit_step_is_flag_gated_fail_open_and_between_cts_and_grt():
     t = gen_phys.RUN_KIT
     i = t.index("tt_setup_repair.on")
-    assert t.index("$M cts SKIP_CTS_REPAIR_TIMING=1") < i < t.index("hold_gate.tcl")
+    assert t.index("$M cts SKIP_CTS_REPAIR_TIMING=") < i < t.index("hold_gate.tcl")
     assert "OT_TT_SETUP_REPAIR FALLBACK" in t and "4_cts.odb unchanged" in t         # failure keeps the CTS result
 
 
 def test_tcl_step_repairs_setup_only_in_the_tt_scene():
     t = (HERE / "tt_setup_repair.tcl").read_text()
-    assert "print-TC_LIB_FILES" in t and "repair_timing -setup " in t and "-hold" not in t.replace("hold repair", "")
+    # CTS-MULTISCENE: -hold appears only in the gated two-scene frame (FF-mode false paths) and the chunk's optional hold args
+    ms = t.split("if {$ot_ms} {\n  read_sdc -mode tt", 1)[1].split("} else {\n  read_sdc $ot_tt_sdc", 1)[0]
+    rest = t.replace(ms, "").replace("hold repair", "").replace("[list -hold -hold_margin $ot_ms_hm]", "")
+    assert "print-TC_LIB_FILES" in t and "repair_timing -setup " in t
+    assert [l for l in rest.splitlines() if "-hold" in l and not l.lstrip().startswith("#")] == []
     assert "SETUP_SLACK_MARGIN" not in t.split("\n", 8)[-1].replace("SETUP_SLACK_MARGIN is NOT used", "")
     assert "set_clock_latency -source $::env(OT_VCLK_TT)" in t and "core_taps_ff" not in t
 
@@ -175,7 +179,7 @@ def test_tcl_scales_layer_c_only_on_the_grt_basis_and_repairs_design_on_request(
     i = t.index("global_route -start_incremental -allow_congestion")
     assert i < t.index("repair_design -verbose") < t.index("ot_bounded_repair tt_setup_repair") < t.index("global_route -end_incremental")      # the chunk proc (repair_timing) runs between them
     assert "repair_timing -setup -setup_margin" in t.split("proc ::ot_tt_chunk")[1].split("proc ::ot_tt_measure")[0]
-    assert "if {$w0 < $mg || $ot_tt_design}" in t
+    assert "if {$w0 < $mg || $ot_tt_design || ($ot_ms && $ot_ms_h0 < $ot_ms_hm)}" in t
 
 
 def _bounded_tcl(script, env=None, delay_ms=0):
@@ -363,3 +367,46 @@ def test_reestimate_after_repair_design():
     i = src.index("repair_design -verbose")
     blk = src[i:i + 900]
     assert blk.index("ot_tt_est") < blk.index("ot_tt_wns after_design")
+
+
+# CTS-MULTISCENE (PILOT-TOOLPLACE F1, COORD 11-29): one TC + BC session, one repair_timing -setup -hold call at the CTS stage; default on, OT_CTS_MULTISCENE=0 = off
+def _ms_tcl(env):
+    t = (HERE / "tt_setup_repair.tcl").read_text()
+    procs = "".join("proc " + b.split("\n}\n", 1)[0] + "\n}\n" for b in t.split("\nproc ")[1:] if b.startswith(("ot_cts_multiscene_on", "ot_cts_multiscene_hold_margin")))
+    prog = procs + "puts [ot_cts_multiscene_on {%s}]; puts [ot_cts_multiscene_hold_margin {%s}]\n" % (env, env)
+    return subprocess.run([TCLSH], input=prog, capture_output=True, text=True).stdout.split()
+
+
+@pytest.mark.skipif(not TCLSH, reason="tclsh")
+def test_cts_multiscene_is_default_on_only_for_the_cts_repair_session():
+    assert _ms_tcl("") == ["1", "0"]
+    assert _ms_tcl("HOLD_SLACK_MARGIN 5") == ["1", "5"]
+    assert _ms_tcl("HOLD_SLACK_MARGIN 5 OT_CTS_MULTISCENE_HOLD_MARGIN 12") == ["1", "12"]
+    assert _ms_tcl("OT_CTS_MULTISCENE 0")[0] == "0"                    # the off switch
+    assert _ms_tcl("OT_TT_SETUP_RC grt")[0] == "0"                     # GRT pass keeps the TT-only call
+    assert _ms_tcl("OT_TT_SETUP_MEASURE 1")[0] == "0"                  # measure sessions unchanged (keep step compares TT)
+    assert _ms_tcl("OT_POSTPLACE_WORST 1")[0] == "0"
+
+
+def test_cts_multiscene_frame_and_single_call():
+    t = (HERE / "tt_setup_repair.tcl").read_text()
+    for s in ("define_scene TC -mode tt -liberty $ot_tt_read", "define_scene BC -mode ff -liberty $ot_bc_read", "print-BC_LIB_FILES",
+              "read_sdc -mode tt $ot_tt_sdc", "read_sdc -mode ff $ot_tt_sdc", "set_false_path -setup -from [all_clocks]",
+              "set_false_path -hold -from [all_inputs]", "set_false_path -hold -to [all_outputs]", "ot_vclk_bind ff"):
+        assert s in t, s
+    i = t.index("set_mode ff\n  set_propagated_clock")
+    assert i < t.index("set_mode tt\n  set_false_path -hold -from [all_clocks]") < t.index("set virt {}; set real {}")   # TT frame last: the TT code below runs in mode tt
+    chunk = t.split("proc ::ot_tt_chunk", 1)[1].split("proc ::ot_tt_measure", 1)[0]
+    assert sum(l.lstrip().startswith("repair_timing ") for l in chunk.splitlines()) == 1 and "::ot_ms_hold_args" in chunk                                         # ONE call carries both
+    assert "set ::ot_ms_hold_args [expr {$ot_ms ? [list -hold -hold_margin $ot_ms_hm] : {}}]" in t
+
+
+def test_cts_multiscene_off_switch_reaches_config_mk(monkeypatch):
+    monkeypatch.setenv("OT_TT_SETUP_REPAIR", "both")
+    monkeypatch.delenv("OT_CTS_MULTISCENE", raising=False)
+    assert not any("OT_CTS_MULTISCENE" in l for l in gen_phys.tt_setup_repair_cfg())          # default: no line, the step default is on
+    monkeypatch.setenv("OT_CTS_MULTISCENE", "0")
+    assert "export OT_CTS_MULTISCENE = 0" in gen_phys.tt_setup_repair_cfg()
+    monkeypatch.setenv("OT_CTS_MULTISCENE", "x")
+    with pytest.raises(ValueError):
+        gen_phys.tt_setup_repair_cfg()

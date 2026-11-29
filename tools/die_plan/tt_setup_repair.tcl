@@ -14,10 +14,17 @@
 #   OT_TT_SETUP_DESIGN=1 runs repair_design (TT slew / cap) before repair_timing: the kit's GRT repair_design is an FF session
 #     (sle_hc2: 6 slew violations there, 465 at TT sign-off).
 #   OT_TT_SETUP_MARGIN  (ps) is now also read from config.mk.
+# CTS-MULTISCENE (PILOT-TOOLPLACE F1, COORD 11-29 ACCEPT; FABLE-TOOLING-R2 F1): at the CTS stage (placement RC; not the GRT pass, not a
+# measure, not post-place) the session opens TWO scenes, TC (mode tt: setup, hold false-pathed) and BC (mode ff: hold, setup false-pathed),
+# and ONE repair_timing call repairs TT setup and FF hold together, the way a multi-scenario optimiser does.  FF hold is repaired
+# register-to-register only (port paths are false-pathed for hold here; the pregrt / GRT hold steps keep their port policies).  Measured
+# t12 4_cts.odb: one session TT -333.39 / FF hold -36.60 / 2417 s against two sessions -343.94 / -36.60 / 2729 s.  Default ON;
+# gen env OT_CTS_MULTISCENE=0 (config.mk "export OT_CTS_MULTISCENE = 0") restores the TT-only call.  Hold margin: OT_CTS_MULTISCENE_HOLD_MARGIN
+# (ps), else the kit HOLD_SLACK_MARGIN, else 0.
 if {[file exists /work/config.mk]} {
   set fh [open /work/config.mk]
   foreach ln [split [read $fh] "\n"] {
-    if {[regexp {^export\s+(OT_VCLK_TT|LAYER_PARASITICS_FILE|OT_TT_SETUP_MARGIN|OT_TT_SETUP_CSCALE|OT_TT_SETUP_CLAYERS|OT_TT_SETUP_DESIGN|OT_RC_SIGNAL|OT_RC_SIGNAL_SCALE|OT_MULTIVT|OT_MULTIVT_LEAKAGE_LIMIT)\s*\??=\s*(\S+)} $ln -> k v] && ![info exists ::env($k)]} { set ::env($k) $v }
+    if {[regexp {^export\s+(OT_VCLK_TT|OT_VCLK_FF|OT_CTS_MULTISCENE|OT_CTS_MULTISCENE_HOLD_MARGIN|HOLD_SLACK_MARGIN|LAYER_PARASITICS_FILE|OT_TT_SETUP_MARGIN|OT_TT_SETUP_CSCALE|OT_TT_SETUP_CLAYERS|OT_TT_SETUP_DESIGN|OT_RC_SIGNAL|OT_RC_SIGNAL_SCALE|OT_MULTIVT|OT_MULTIVT_LEAKAGE_LIMIT)\s*\??=\s*(\S+)} $ln -> k v] && ![info exists ::env($k)]} { set ::env($k) $v }
   }
   close $fh
 }
@@ -28,10 +35,42 @@ proc ot_tt_libs {} {
   if {[llength $recs] != 1} { error "tt_setup_repair: missing or ambiguous make TC_LIB_FILES" }
   return [regexp -all -inline {\S+} [lindex $recs 0]]
 }
+proc ot_bc_libs {} {
+  set output [exec bash -c {source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1 || exit; exec make --no-print-directory -s -C /OpenROAD-flow-scripts/flow "DESIGN_CONFIG=/work/config.mk" "print-BC_LIB_FILES"}]
+  set recs {}
+  foreach line [split $output \n] { if {[regexp {^BC_LIB_FILES\s*[:=]\s*(.*)$} $line -> v]} { lappend recs $v } }
+  if {[llength $recs] != 1} { error "tt_setup_repair: missing or ambiguous make BC_LIB_FILES" }
+  return [regexp -all -inline {\S+} [lindex $recs 0]]
+}
+proc ot_cts_multiscene_on {env} {
+  # CTS-MULTISCENE gate: default on, only for the CTS-stage repair session
+  if {[dict exists $env OT_CTS_MULTISCENE] && [dict get $env OT_CTS_MULTISCENE] eq "0"} { return 0 }
+  foreach {k v} {OT_TT_SETUP_MEASURE 1 OT_POSTPLACE_WORST 1 OT_TT_SETUP_RC grt} { if {[dict exists $env $k] && [dict get $env $k] eq $v} { return 0 } }
+  return 1
+}
+proc ot_cts_multiscene_hold_margin {env} {
+  foreach k {OT_CTS_MULTISCENE_HOLD_MARGIN HOLD_SLACK_MARGIN} { if {[dict exists $env $k] && [string is double -strict [dict get $env $k]]} { return [dict get $env $k] } }
+  return 0
+}
+set ot_ms [ot_cts_multiscene_on [array get ::env]]
+set ot_tt_read {}
 foreach f [ot_tt_libs] {
   set g [file join [file dirname [file dirname $f]] .busfit [file tail $f]]
   if {[file exists $g]} { set c [open $g]; gets $c h; close $c; if {[string first [lindex [exec sha256sum -- $f] 0] $h] >= 0} { set f $g } }
   read_liberty $f
+  lappend ot_tt_read $f
+}
+if {$ot_ms} {
+  set ot_bc_read [ot_bc_libs]
+  foreach f $ot_bc_read { read_liberty $f }
+  set_mode tt
+  set_mode ff
+  define_scene TC -mode tt -liberty $ot_tt_read
+  define_scene BC -mode ff -liberty $ot_bc_read
+  set ot_ms_hm [ot_cts_multiscene_hold_margin [array get ::env]]
+  puts "OT_CTS_MULTISCENE on: scene TC (mode tt, setup) + scene BC (mode ff, reg-to-reg hold, margin $ot_ms_hm ps) in one repair_timing call (OT_CTS_MULTISCENE=0 = TT-only)"
+} else {
+  puts "OT_CTS_MULTISCENE off: TT-only session"
 }
 read_db $::env(ODB)
 # TOOL-MULTIVT 11-29 (opt-in OT_MULTIVT kit, tools/die_plan/multivt.py): the LVT / SLVT libraries come in through TC_LIB_FILES;
@@ -47,7 +86,25 @@ if {$ot_postplace} {
   set ot_pp_sdc [file rootname $::env(ODB)].sdc
   if {[file isfile $ot_pp_sdc] && [file size $ot_pp_sdc] > 0} { set ot_tt_sdc $ot_pp_sdc }
 }
-read_sdc $ot_tt_sdc
+if {$ot_ms} {
+  read_sdc -mode tt $ot_tt_sdc
+  read_sdc -mode ff $ot_tt_sdc
+  # BC / mode ff: propagated clocks, hold only, register-to-register (ports keep the pregrt / GRT hold policies), FF vclk + core taps
+  set_mode ff
+  set_propagated_clock [all_clocks]
+  set_false_path -setup -from [all_clocks]
+  set_false_path -hold -from [all_inputs]
+  set_false_path -hold -to [all_outputs]
+  if {[file exists /work/vclk_corner.tcl] && [info exists ::env(OT_VCLK_FF)]} {
+    source /work/vclk_corner.tcl
+    if {[catch {ot_vclk_bind ff} ot_ms_err]} { puts "OT_CTS_MULTISCENE WARNING FF vclk bind failed ($ot_ms_err): port paths are hold-excepted here, reg-to-reg hold unaffected" }
+  }
+  # TC / mode tt: the frame below (vclk TT, propagated clocks) is the existing TT-only setup frame, hold false-pathed
+  set_mode tt
+  set_false_path -hold -from [all_clocks]
+} else {
+  read_sdc $ot_tt_sdc
+}
 set virt {}; set real {}
 foreach c [all_clocks] { if {![llength [get_property $c sources]]} { lappend virt $c } else { lappend real $c } }
 if {[llength $virt] != 1} { error "tt_setup_repair: expected exactly one source-less virtual IO clock" }
@@ -316,7 +373,7 @@ proc ::ot_bounded_repair {label run_chunk measure total} {
 # the next chunk, or stops (OT_REPAIR_ABORT, ::ot_repair_abort) when the route cannot be repaired.  The DB is written either way, so an improved chunk is never thrown away.  Any other error still propagates.
 proc ::ot_tt_chunk {mg extra n} {
   if {![catch {
-  repair_timing -setup -setup_margin $mg -repair_tns 100 -skip_last_gasp -verbose {*}$extra -max_iterations $n
+  repair_timing -setup -setup_margin $mg -repair_tns 100 -skip_last_gasp -verbose {*}$extra {*}[expr {[info exists ::ot_ms_hold_args] ? $::ot_ms_hold_args : {}}] -max_iterations $n
   } err]} { return }
   if {![string match "*RSZ-0074*" $err]} { error $err }
   puts "OT_TT_SETUP_REPAIR WARNING RSZ-0074 inside repair_timing ($err): keeping the DB reached so far, repairing the route / estimate"
@@ -342,7 +399,9 @@ proc ::ot_tt_chunk {mg extra n} {
     set ::ot_repair_abort 1
   }
 }
-proc ::ot_tt_measure {} { return [list [sta::worst_slack -max] ""] }
+proc ::ot_tt_measure {} { return [list [sta::worst_slack -max] [expr {[info exists ::ot_ms] && $::ot_ms ? [sta::worst_slack -min] : ""}]] }
+# CTS-MULTISCENE: the FF hold half of the single repair call (empty = the TT-only call)
+set ::ot_ms_hold_args [expr {$ot_ms ? [list -hold -hold_margin $ot_ms_hm] : {}}]
 # FAM-KV-IOPC-R3 11-21 (KV-032 class, DPL-0033 at 5_3_fillcell): repair_timing resizes FIRM cells IN PLACE (SizeUpMove) and the
 # detailed_placement below never moves a FIRM cell, so an upsized FIRM cell that grew into its FIRM neighbour stays overlapped through
 # route; only the route-stage check_placement sees it.  kv3_io_cor_v1 (11-21): the GRT-RC pass upsized the FIRM ring flop
@@ -394,7 +453,9 @@ lassign [ot_tt_wns before] w0 t0
 set mg 0; if {[info exists ::env(OT_TT_SETUP_MARGIN)] && $::env(OT_TT_SETUP_MARGIN) ne ""} { set mg $::env(OT_TT_SETUP_MARGIN) }
 set extra {}; if {[info exists ::env(OT_TT_SETUP_ARGS)]} { set extra $::env(OT_TT_SETUP_ARGS) }
 set n0 [llength [get_cells *]]
-if {$w0 < $mg || $ot_tt_design} {
+set ot_ms_h0 ""
+if {$ot_ms} { set ot_ms_h0 [sta::worst_slack -min]; puts [format "OT_CTS_MULTISCENE before FF hold wns %.2f tns %.2f (reg-to-reg)" $ot_ms_h0 [sta::total_negative_slack -min]] }
+if {$w0 < $mg || $ot_tt_design || ($ot_ms && $ot_ms_h0 < $ot_ms_hm)} {
   # GRT-RC mode works on a routed-guide DB: route the changed nets incrementally (as ORFS wraps repair_timing in the GRT stage) so every
   # new buffer / resized net keeps a guide for detail route; -allow_congestion = the kit's own GRT policy (GRT-0232 class)
   if {$ot_tt_rc eq "grt"} {
@@ -436,6 +497,7 @@ if {[catch {ot_tt_wns after} ot_tt_r]} {
   set ot_tt_r [list $w0 $t0]
 }
 lassign $ot_tt_r w1 t1
+if {$ot_ms && ![catch {set ot_ms_h1 [sta::worst_slack -min]}]} { puts [format "OT_CTS_MULTISCENE after FF hold wns %.2f tns %.2f; TT setup wns %.2f" $ot_ms_h1 [sta::total_negative_slack -min] $w1] }
 puts "OT_TT_SETUP_REPAIR cells [expr {[llength [get_cells *]] - $n0}] added; wns [format %.2f $w0] -> [format %.2f $w1] tns [format %.2f $t0] -> [format %.2f $t1]"
 set out $::env(ODB); if {[info exists ::env(OUT)] && $::env(OUT) ne ""} { set out $::env(OUT) }
 write_db $out
