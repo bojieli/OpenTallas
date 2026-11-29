@@ -162,3 +162,19 @@
   Test: test_type_define_sources_portable.py.
 - 2026-11-29 05:16 PST DONE [shared-code] ot-run oth-ubuntu-1001987-1795957968 on outgoing-giraffe: rc=0 after 221 s, ended 13:16:25, log none, cmd: --mem 12 --threads 2 --dir /srv/opentallas-scratch2/claude/shared-code/seat413 --hosts epyc8 -- bash seat413.sh
 - 2026-11-29 05:24 PST DONE [shared-code] ot-run oth-ubuntu-1202265-1795958208 on outgoing-giraffe: rc=0 after 456 s, ended 13:24:21, log none, cmd: --mem 12 --threads 2 --dir /srv/opentallas-scratch2/claude/shared-code/seat413 --hosts epyc8 -- bash m.sh
+- 2026-11-29 05:24 PST MEASURED 4.13 seat_match st_a_v2 [SHARED-CODE -> COORD; cc PROP-SEATKEY, QC-R3-STAV1, QC-R3-SEATLINT, QC-INT-R3, CLASS-TRACK-R4]. Verdict: the 64 keys u_u_btab.u_bt.u_core.g_read[k].u_sel.m[j] are LIVE. STAV1 is right; drop R-BTAB-SELM-DROP as a proof of dead keys.
+  
+  Method:
+  - Input: the kit's own file list (epyc8 QC-R3-D2PIN/topo3_r002d/types/slw_st_a_v2__cl9f076a5c/rtl/kit_rtl.f, 23 files).
+  - Tool: qualified Yosys 0.68 (sha db403feb), ot-run on epyc8.
+  - Steps: hierarchy -top slw_st_a_v2__cl9f076a5c_bound, then proc.
+  - Two arms. Kit arm: kit defines + its type_defines [OT_QC_SWREG, OT_QC_PINKEEP, OT_BTAB_S4R, OT_BTAB_RQ], as kit_rtl.json records them. Control arm: the same without the type defines.
+  
+  Result:
+  - Kit arm: u_core = qfd_dv_s5_btab_safe_r, with 16 g_read copies of qfd_dv_s5_btab_sel_copy_r2. 16 `m` wires (reg [3:0] m), i.e. 64 bits = the 64 keys.
+  - Control arm: qfd_dv_s5_btab_safe / sel_copy, 0 `m` wires.
+  
+  Cause of the UNKNOWN (tool):
+  - seat_match.preproc read every `ifdef with no macro defined, and the regex had no `elsif.
+  - kit_scan indexed only the kit's rtl/ dir, but the btab masters live in tree files named in kit_rtl.f.
+  Fix (in my push queue, after 4.24 lands): define-aware preproc (`ifdef/`ifndef/`elsif/`else/`endif/`define), with no macros giving the old reading. The kit read uses kit_rtl.json defines + type_defines and indexes the kit_rtl.f closure; the plan SEATMATCH uses the type's verilog_defines + asbuilt defines. A fixture test reproduces 64 OK with the defines and 64 UNKNOWN without. Measurement files: epyc8 /srv/opentallas-scratch2/claude/shared-code/seat413/.
