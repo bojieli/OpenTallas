@@ -11537,6 +11537,28 @@ def _plan_visual_refusal(sp, out, hub, *, plan_shas=None, ledger=None, record=Tr
             f"form {candidate['form_sha256']}; request {request_path}")
 
 
+def plan_visual_waits(cfg, res, hub):
+    """P-APPLY-GUARD: {die: {item: 'WAIT-PLAN-VISUAL: ...'}} for the picked rows of every ON die that launch() would park at the plan visual review
+    (the same _plan_visual_refusal on the same spec, the ledger read once, nothing written).  A row whose spec cannot be built is left out."""
+    out = {}
+    try:
+        ledger = PVR.read_ledger(hub)
+    except (OSError, ValueError, subprocess.SubprocessError):
+        ledger = None
+    plan_shas = {}
+    for die, ok, why, picks, skip in res:
+        if not ok:
+            continue
+        for p in picks:
+            try:
+                r = _plan_visual_refusal(spec_for(cfg, die, p["item"], hub, kind=p.get("kind") or "type"), "/nonexistent", hub, plan_shas=plan_shas, ledger=ledger, record=False)
+            except Exception:                  # a spec that cannot be built is not a plan-visual wait
+                continue
+            if r:
+                out.setdefault(die, {})[p["item"]] = r[:300]
+    return out
+
+
 def private_lbl_refusal(sp, chain_goal, hub=None, record=True):
     """LAUNCH-GUARD 11-23 FIX 1: '' or the LOOK-BEFORE-LAUNCH refusal of a private run-item that drives to sign-off (goal auto / route / finish).  Probe specs
     (goal place / geom / cts / grt, or OT_PROBE_THROUGH=1 in the gen env) and wave specs (gated in launch()) are never refused; a spec with
@@ -23798,6 +23820,7 @@ def main(argv=None):
     p.add_argument("--config")
     p.add_argument("--owners")
     p.add_argument("--probe", action="store_true", help="read the plan of record on gen_host (ssh) to filter items")
+    p.add_argument("--json", action="store_true", help="also print one PLAN_JSON line: per die {ok, why, picks, skip} with every item (the text lists truncate at 12 / 40); publish_gate apply_guard reads it")
     sub.add_parser("status")
     un = sub.add_parser("unchanged", help="dry run of hold_unchanged: FAIL rows a relaunch would build on the same inputs")
     un.add_argument("--config")
@@ -24093,6 +24116,9 @@ def main(argv=None):
     st = load_state()
     st.setdefault("items", {})
     prune_stale_retries(cfg, st)                 # KW-FIX-28: as the real pass does, or plan lists rows the pass never takes
+    if getattr(a, "json", False):                # P-APPLY-GUARD: the pass reads the counter cache and has the hub / host status in the cfg; the dry plan did not
+        load_counter_signed(cfg)
+        cfg["_otrun_status"], cfg["_hub"] = {h: dict(v) for h, v in status.items()}, AP.HUB_NAME
     res, todo = plan_dies(AP, cfg, st, owners, status, AP.HUB_NAME, probe=a.probe)
     print(f"# KIT-WAVE plan {now_s()} (dry run; nothing launched) hosts: " +
           ", ".join(f"{h} admits {v['admit']} GB run {v['run']}" for h, v in status.items()))
@@ -24104,6 +24130,11 @@ def main(argv=None):
                 print(f"  skip {len(its)} [{w}]: " + " ".join(its[:12]) + (" ..." if len(its) > 12 else ""))
     for line in bind_advisories(AP, cfg, res):
         print(line)
+    if getattr(a, "json", False):
+        waits = plan_visual_waits(cfg, res, AP.HUB_NAME)
+        print("PLAN_JSON " + json.dumps({"state_items": len(st.get("items") or {}), "hub": AP.HUB_NAME, "dies": {
+            die: {"ok": bool(ok), "why": str(why), "picks": [p["item"] for p in picks], "skip": {w: list(its) for w, its in skip.items()},
+                  "visual_waits": waits.get(die, {})} for die, ok, why, picks, skip in res}}, sort_keys=True))
     print(f"would launch now ({len(todo)}): " + " ".join(f"{d}/{r['item']}" for d, r in todo))
     if not a.probe:
         print("NOTE: this plan ran WITHOUT --probe: the plan-of-record read, struct stops, bind / sidecar / flow-guard gates are not evaluated, so the list above can name rows the pass will hold; use `plan --probe` for the pass's own list")

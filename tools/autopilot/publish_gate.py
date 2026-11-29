@@ -27,7 +27,17 @@ PRE/G0 accept them.  This gate runs, on the gen host that holds the tree and bef
            against the die's LIVE peer in the coord config; MISMATCH = FAIL with the pair and the side to change; a peer whose files
            this host cannot read is UNKNOWN (recorded, never blocks).  No per-pair ack: fix the end.
 
-and writes autopilot/publish_gate/<die>/<tree manifest sha>.json = verdict PASS | FAIL with the four check results.  The apply
+  apply_guard (BLOCKING, P-APPLY-GUARD-SIGNED-TYPE 11-27, COORD hub 6472be99f2c3; part of the verdict and of require_pass) the candidate's marker
+           config is projected onto the live coord kit_wave.json (the same scratch projection the apply writes, read-only) and the dry
+           `kit_wave.py plan --probe --json` of that projection must be able to LAUNCH every only_item of the candidate's die: FAIL names each
+           type and reason when an only_item is skipped as terminal / signed off ('signed off on ...', 'counted by the sign-off counter'),
+           skipped for a state outside take_states ('SKIP state X not in take_states'), or shows WAIT-PLAN-VISUAL, or when the die is OFF or
+           the probe cannot run (a guard that cannot run is a FAIL).  Eligible and in-flight rows are OK; any other skip reason (a hold, a
+           retry cap ...) is recorded as other_skips, never blocking.  Evidence for BLOCKING: the HEAD W13q candidate passed this gate on
+           11-27 and the 21:00 guarded apply was then refused for hd_ctl_e / hd_st_m (signed off on the plan block, terminal), so the only
+           place left to catch it was the cut.  A record without an apply_guard result (written before this check) still passes.
+
+and writes autopilot/publish_gate/<die>/<tree manifest sha>.json = verdict PASS | FAIL with the check results.  The apply
 script refuses without a PASS record whose die, tree, manifest sha and plan sha256 match the candidate (require_pass()).
 
     publish_gate.py run --candidate JSON --expect-source OLD_TREE --expect-event OLD_EVENT [--item ITEM] [--kind type|core]
@@ -107,6 +117,8 @@ def require_pass(C, die, tree, want, plan_sha256):
         bad.append("peer_abi")
     if ((r.get("checks") or {}).get("topology") or {}).get("verdict") == "FAIL":
         bad.append("topology")
+    if ((r.get("checks") or {}).get("apply_guard") or {}).get("verdict") == "FAIL":
+        bad.append("apply_guard")
     if r.get("verdict") != "PASS" or bad:
         return f"publish gate: record {p.name} is {r.get('verdict')}, checks not PASS: {','.join(bad) or '-'}"
     return ""
@@ -510,6 +522,91 @@ def topology_check(tree, plan, asbuilt, bind_out, work, dp, topology_base=None):
             "types_failed": sorted(f["type"] for f in r.get("failed") or []), "why": r.get("why", ""), "result": out}
 
 
+APPLY_GUARD_TIMEOUT_S = 1200
+GUARD_TERMINAL = ("signed off on", "counted by the sign-off counter")      # kit_wave.select skip reasons: the type is done on this plan block
+GUARD_IN_FLIGHT = "wave item in flight"
+
+
+def _guard_blocking(why):
+    return (why.startswith("SKIP state") or "WAIT-PLAN-VISUAL" in why or "NO-ROW-SOURCE" in why or "never launches" in why
+            or any(m in why for m in GUARD_TERMINAL))
+
+
+def apply_guard_verdict(plan, die, only_items):
+    """pure part of apply_guard: kit_wave's PLAN_JSON {state_items, dies: {die: {ok, why, picks, skip, visual_waits}}} + the only_items -> check dict
+    (see the module docstring).  A split item matches its own name and its classes <item>__*: eligible when any class is picked; else blocking when
+    any matching skip reason is, in flight when any is and none blocks.  A class-named only_item with no row of its own is judged by its parent's reasons
+    only for 'in flight' (the plan files a running class under the parent)."""
+    if not (plan or {}).get("state_items"):
+        return {"verdict": "FAIL", "why": "APPLY-GUARD: the wave state file has no rows (missing or unreadable kit_wave_state.json): signed-off / in-flight rows cannot be seen"}
+    d = ((plan or {}).get("dies") or {}).get(die)
+    if not isinstance(d, dict):
+        return {"verdict": "FAIL", "why": f"APPLY-GUARD: no {die} block in the kit_wave plan output"}
+    if not d.get("ok"):
+        return {"verdict": "FAIL", "why": f"APPLY-GUARD: die {die} is OFF in the projected config: {str(d.get('why'))[:300]}"}
+    picks = set(d.get("picks") or [])
+    reasons = {}                               # item -> every skip reason naming it (a dict key per reason, so no first-wins)
+    for why, its in sorted((d.get("skip") or {}).items()):
+        for t in its:
+            reasons.setdefault(t, []).append(why)
+    waits = d.get("visual_waits") or {}
+
+    def under(t, names):                       # a plan may split an item into classes <item>__...
+        return t in names or any(n.startswith(t + "__") for n in names)
+    bad, other, eligible, flight = [], {}, [], []
+    for t in sorted(only_items):
+        wv = waits.get(t) or next((w for n, w in sorted(waits.items()) if n.startswith(t + "__")), None)
+        if wv:                                 # picked but launch() would park it at the plan visual review
+            bad.append({"type": t, "reason": wv[:200]})
+            continue
+        if under(t, picks):
+            eligible.append(t)
+            continue
+        ws = list(reasons.get(t, [])) + [w for n, v in sorted(reasons.items()) if n.startswith(t + "__") for w in v]
+        if not ws and "__" in t:
+            ws = [w for w in reasons.get(t.split("__")[0], []) if w == GUARD_IN_FLIGHT]
+        blk = [w for w in ws if _guard_blocking(w)]
+        if not ws:
+            bad.append({"type": t, "reason": "not listed by the plan (neither eligible nor skipped)"})
+        elif blk:
+            bad.append({"type": t, "reason": blk[0][:200]})
+        elif GUARD_IN_FLIGHT in ws:
+            flight.append(t)
+        else:
+            other[t] = ws[0][:200]
+    out = {"verdict": "FAIL" if bad else "PASS", "die": die, "n_only_items": len(only_items), "eligible": eligible, "in_flight": flight,
+           "other_skips": other, "findings": bad}
+    if bad:
+        out["why"] = ("APPLY-GUARD: only_items that cannot launch: " + "; ".join(f"{b['type']} [{b['reason']}]" for b in bad))[:900]
+    return out
+
+
+def apply_guard_check(cfg_text, die, only_items, coord, kit_wave=None, run=subprocess.run, timeout=APPLY_GUARD_TIMEOUT_S, hub=None):
+    """P-APPLY-GUARD-SIGNED-TYPE: run the dry `kit_wave.py plan --probe --json` on the projected config (cfg_text, read-only: a temp file; the coord
+    autopilot dir is read as AP_DIR / AP_COORD; like any dry plan it appends to the hub's autopilot log) and judge the candidate's only_items with apply_guard_verdict.  only_items that is not a list
+    (the 'plan' derivation) is UNKNOWN, recorded and never blocking.  -> check dict"""
+    if not isinstance(only_items, (list, tuple)):
+        return {"verdict": "UNKNOWN", "why": f"only_items is {only_items!r}, not a list: nothing to enumerate"}
+    kit_wave = kit_wave or str(HERE / "kit_wave.py")
+    try:
+        with tempfile.TemporaryDirectory(prefix="pubgate-guard-") as td:
+            cf = Path(td) / "projected_kit_wave.json"
+            cf.write_text(cfg_text)
+            ap_dir = Path(coord) / "autopilot"
+            env = dict(os.environ, AP_DIR=str(ap_dir), AP_COORD=str(coord))
+            if hub:
+                env["OT_HUB_NAME"] = hub
+            p = run([sys.executable, "-I", kit_wave, "plan", "--config", str(cf), "--owners", str(ap_dir / "OWNERS.tsv"), "--probe", "--json"],
+                    capture_output=True, text=True, timeout=timeout, cwd=str(ap_dir), env=env)
+        out = (p.stdout or "") + (p.stderr or "")
+        line = next((ln for ln in out.splitlines() if ln.startswith("PLAN_JSON ")), None)
+        if p.returncode or line is None:
+            return {"verdict": "FAIL", "why": f"APPLY-GUARD: kit_wave plan --probe did not produce a plan (rc {p.returncode}): {out[-400:]}"}
+        return apply_guard_verdict(json.loads(line[len("PLAN_JSON "):]), die, list(only_items))
+    except Exception as e:                        # a guard that cannot run is a FAIL, never a pass
+        return {"verdict": "FAIL", "why": f"APPLY-GUARD: did not run: {type(e).__name__}: {e}"[:600]}
+
+
 def pre_launch_dir(work, tool_root, tree):
     """P-LAUNCH-STAMP-RT-ONLY: the shared launch dir is keyed by rt AND the resolved tree (sha256[:12]); the stamp in it names one src, so
     two trees on one rt (W13m / W13q) never meet each other's stamp, while the same rt+tree reuses its dir."""
@@ -802,7 +899,7 @@ def write_record(C, rec, commit=False, runner=subprocess.run):
 
 
 def run_gate(C, obj, expect_source, expect_event, item=None, kind="type", work=None, hub=None, commit=False, run_unit=True, 
-             static_fn=None, dry_fn=None, TC=None, gen_host=None, static_host=None, prepare_place=False):
+             static_fn=None, dry_fn=None, TC=None, gen_host=None, static_host=None, prepare_place=False, guard_fn=None):
     marker = dict(obj.get("marker", obj))
     die, tree = marker["die"], marker["tree"]
     want = marker.get("manifest_hash") or marker["src_manifest_sha"]
@@ -885,8 +982,15 @@ def run_gate(C, obj, expect_source, expect_event, item=None, kind="type", work=N
                 return dry_gen(text, die, pick, kind, work, hub, hosts[0], run_unit, want)
             except Exception as e:                 # a dry gen that cannot run is a FAIL of that check, never a pass
                 return {"verdict": "FAIL", "why": f"dry gen did not run: {type(e).__name__}: {e}"[:600]}
-        with CF.ThreadPoolExecutor(max_workers=1) as ex:
+        def _guard():
+            try:
+                oi = "plan" if cfgd.get("only_items_from_plan") else cfgd.get("only_items")     # kit_wave.select derives the list from the plan then, whatever the key holds
+                return (guard_fn or apply_guard_check)(text, die, oi, C, hub=hub)
+            except Exception as e:
+                return {"verdict": "FAIL", "why": f"APPLY-GUARD: did not run: {type(e).__name__}: {e}"[:600]}
+        with CF.ThreadPoolExecutor(max_workers=2) as ex:
             fut = ex.submit(_dry)
+            gfut = ex.submit(_guard)
             t0 = time.time()
             pre_host = static_host or hosts[0]
             st = (static_fn or (lambda h, t, p, ab, ps: static_remote(h, wr + "/pubgate", t, p, ab, ps, hub_names=("localhost", hub), g0_baseline=baseline,
@@ -901,12 +1005,14 @@ def run_gate(C, obj, expect_source, expect_event, item=None, kind="type", work=N
             rec["checks"].update(st)
             rec["static_s"] = round(time.time() - t0, 1)
             rec["checks"]["dry_gen"] = fut.result()
+            rec["checks"]["apply_guard"] = gfut.result()
             rec["gate_s"] = round(time.time() - t0, 1)
     except Exception as e:                         # a gate that cannot run is a FAIL, never a pass
         rec["checks"].setdefault("gate", {"verdict": "FAIL", "why": f"{type(e).__name__}: {e}"[:600]})
     rec["verdict"] = ("PASS" if all((rec["checks"].get(c) or {}).get("verdict") == "PASS" for c in CHECKS)
                       and (rec["checks"].get("peer_abi") or {}).get("verdict") != "FAIL"
-                      and (rec["checks"].get("topology") or {}).get("verdict") != "FAIL" else "FAIL")
+                      and (rec["checks"].get("topology") or {}).get("verdict") != "FAIL"
+                      and (rec["checks"].get("apply_guard") or {}).get("verdict") != "FAIL" else "FAIL")
     # COORD 11-18 (optimistic launch): the gate is advisory for an optimistic apply; the record lists what a reader should look at
     rec["advisory"] = sorted(c for c, v in rec["checks"].items() if (v or {}).get("verdict") != "PASS")
     write_record(C, rec, commit)
