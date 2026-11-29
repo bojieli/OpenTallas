@@ -1,6 +1,7 @@
 import json
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -10,6 +11,7 @@ import host_health as HH   # noqa: E402
 def _setup(tmp_path, monkeypatch):
     monkeypatch.setenv("OT_HOST_HEALTH_FILE", str(tmp_path / "hh.json"))
     posts, now = [], [1000.0]
+    monkeypatch.setenv("OT_HOST_DOWN_POST_S", "0")          # legacy tests: post at once; the flap tests set 90
     HH.reset()
     monkeypatch.setattr(HH, "POST_FN", lambda lane, text: posts.append((lane, text)) or True)
     monkeypatch.setattr(HH, "CLOCK", lambda: now[0])
@@ -106,3 +108,87 @@ def test_rc255_with_output_is_remote_code(tmp_path, monkeypatch):
     monkeypatch.setattr(subprocess, "run", _fake(255, [], out="partial output"))
     HH.run(["ssh", "h7", "x"], capture_output=True, text=True)
     assert HH.guard_argv(["ssh", "h7", "x"]) is None
+
+
+def test_flap_under_90s_posts_nothing(tmp_path, monkeypatch):
+    posts, now = _setup(tmp_path, monkeypatch)
+    monkeypatch.setenv("OT_HOST_DOWN_POST_S", "90")
+    monkeypatch.setattr(subprocess, "run", _fake(255, []))
+    argv = ["ssh", "epyc7", "true"]
+    HH.run(argv)
+    HH.run(argv)                                                                # skip path: still < 90 s
+    now[0] += 1                                                                 # an in-flight probe of another process succeeded a second later
+    HH.note_argv(argv, 0, "ok", "")
+    assert posts == []
+    e = json.loads((tmp_path / "hh.json").read_text())["epyc7"]
+    assert e["state"] == "UP" and e["posted"] == "UP"
+    HH.run(argv); assert posts == []
+
+
+def test_down_120s_posts_down_then_up_once(tmp_path, monkeypatch):
+    posts, now = _setup(tmp_path, monkeypatch)
+    monkeypatch.setenv("OT_HOST_DOWN_POST_S", "90")
+    monkeypatch.setattr(subprocess, "run", _fake(255, []))
+    argv = ["ssh", "epyc7", "true"]
+    HH.run(argv); assert posts == []
+    now[0] += 120; HH.MEM_DOWN.clear()
+    HH.run(argv)                                                                # skip path (within RETRY_S) flushes the due DOWN
+    assert [p[1].split()[0] for p in posts] == ["HOST-DOWN"]
+    HH.run(argv); assert len(posts) == 1
+    now[0] += 301; HH.MEM_DOWN.clear()
+    monkeypatch.setattr(subprocess, "run", _fake(0, []))
+    HH.run(argv); HH.run(argv)
+    assert [p[1].split()[0] for p in posts] == ["HOST-DOWN", "HOST-UP"]
+
+
+def test_down_posted_by_probe_hosts_without_failing_probe(tmp_path, monkeypatch):
+    posts, now = _setup(tmp_path, monkeypatch)
+    monkeypatch.setenv("OT_HOST_DOWN_POST_S", "90")
+    monkeypatch.setattr(subprocess, "run", _fake(255, []))
+    HH.run(["ssh", "epyc7", "x"])                                               # not a probe host
+    now[0] += 100; HH.MEM_DOWN.clear()
+    HH.probe_hosts(hosts=[], runner=lambda *a, **k: None)
+    assert len(posts) == 1 and posts[0][1].startswith("HOST-DOWN epyc7")
+
+
+def test_recovery_after_90s_without_flush_posts_down_then_up(tmp_path, monkeypatch):
+    posts, now = _setup(tmp_path, monkeypatch)
+    monkeypatch.setenv("OT_HOST_DOWN_POST_S", "90")
+    monkeypatch.setattr(subprocess, "run", _fake(255, []))
+    HH.run(["ssh", "h3", "x"])
+    now[0] += 400; HH.MEM_DOWN.clear()
+    monkeypatch.setattr(subprocess, "run", _fake(0, []))
+    HH.run(["ssh", "h3", "x"])
+    assert [p[1].split()[0] for p in posts] == ["HOST-DOWN", "HOST-UP"]
+
+
+def test_concurrent_flush_two_processes_posts_once(tmp_path, monkeypatch):
+    import multiprocessing as mp
+    posts, now = _setup(tmp_path, monkeypatch)
+    log = tmp_path / "posted.log"
+    def slow_post(lane, text):
+        time.sleep(0.5)
+        with open(log, "a") as f:
+            f.write(text + "\n")
+        return True
+    monkeypatch.setattr(HH, "POST_FN", slow_post)
+    monkeypatch.setattr(subprocess, "run", _fake(255, []))
+    HH.run(["ssh", "h4", "x"])                                                  # DOWN posted (slow) once
+    HH.MEM_DOWN.clear(); now[0] += 400
+    monkeypatch.setattr(subprocess, "run", _fake(0, []))
+    with HH._Book() as b:                                                       # recovery pending, unposted
+        b["h4"] = {"state": "UP", "since": now[0], "down_since": 1000.0, "last_err": "", "posted": "DOWN"}
+    log.write_text("")
+    ctx = mp.get_context("fork")
+    ps = [ctx.Process(target=HH._flush, args=("h4",)) for _ in range(3)]
+    [p.start() for p in ps]; [p.join() for p in ps]
+    assert log.read_text().count("HOST-UP h4") == 1
+
+
+def test_failed_post_restores_claim(tmp_path, monkeypatch):
+    posts, now = _setup(tmp_path, monkeypatch)
+    monkeypatch.setattr(HH, "POST_FN", lambda lane, text: False)
+    monkeypatch.setattr(subprocess, "run", _fake(255, []))
+    HH.run(["ssh", "h6", "x"])
+    e = json.loads((tmp_path / "hh.json").read_text())["h6"]
+    assert e["posted"] == "UP" and "claim_at" not in e

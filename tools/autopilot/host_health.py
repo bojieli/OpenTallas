@@ -10,7 +10,14 @@ run(argv, **kw)       subprocess.run drop-in for ssh argv (guard + clamp + note)
 Memo: in this process a failed host is skipped at once; across processes ~/.local/state/host_health.json (OT_HOST_HEALTH_FILE) holds
 state UP/DOWN + timestamps, a DOWN host is retried at most once per RETRY_S (300) and is UP again on its first success.
 State changes post ONE hub line each to HOST-WATCH (HOST-DOWN <host> since <time>: <err> / HOST-UP <host> after <min>) via hub_post.post
-with the per-process wall budget; a post that did not go out is retried later, one that went out is never repeated."""
+with the per-process wall budget; a post that did not go out is retried later, one that went out is never repeated.
+
+FLAP-GATE-1129 (FLEET-OPS-R5): (1) a HOST-DOWN is only POSTED once the host stayed DOWN for OT_HOST_DOWN_POST_S (default 90 s); a recovery before that is silent
+(posted stays UP, no DOWN and no UP line) - one banner timeout on a host at load 60-75 flapped DOWN/UP a second apart.  The in-process skip (MEM_DOWN) and RETRY_S pacing
+are unchanged, so a tick never hangs on a dead host.  A still-down host gets its HOST-DOWN from a later _flush: the guard's skip path, probe_hosts (which now also flushes
+every DOWN host in the book first), or the recovery itself (a host down >= 90 s whose DOWN was never flushed posts DOWN then UP).  (2) _flush claims the post under the
+book lock (posted=state + claim_at/claim_prev) BEFORE posting, so two processes never post the same line; a failed post restores the old posted value under the lock
+(only if the claim is still ours)."""
 import fcntl
 import json
 import os
@@ -21,6 +28,7 @@ import time
 from pathlib import Path
 
 RETRY_S = 300
+DOWN_POST_S = 90          # OT_HOST_DOWN_POST_S overrides (read at call time)
 CONNECT_S = 8
 LANE = "HOST-WATCH"
 FAIL_RCS = (255, 124)
@@ -121,18 +129,38 @@ class _Book:
         return False
 
 
+def down_post_s():
+    try:
+        return float(os.environ.get("OT_HOST_DOWN_POST_S", DOWN_POST_S))
+    except ValueError:
+        return float(DOWN_POST_S)
+
+
+def _peek(host):
+    p = state_path()
+    return (MEM_STATE if p is None else _load(p)).get(host)
+
+
 def _stamp(t):
     return time.strftime("%m-%d %H:%M UTC", time.gmtime(t))
 
 
 def _flush(host):
-    """post the pending state change of host (one line); a posted state is never posted again"""
+    """post the pending state change of host (one line); a posted state is never posted again.  A DOWN is pending only after down_post_s() seconds down."""
     with _LOCK:
         with _Book() as book:
             e = book.get(host) or {}
             if not e or e.get("posted") == e.get("state"):
                 return False
             state, since, err, prev = e.get("state"), float(e.get("since") or 0), e.get("last_err", ""), float(e.get("down_since") or 0)
+            if state == "DOWN" and CLOCK() - since < down_post_s():
+                return False                        # maybe a flap: not posted (yet)
+            claim = f"{os.getpid()}-{CLOCK():.3f}-{threading.get_ident()}"
+            e["claim_prev"] = e.get("posted", "UP")
+            e["posted"] = state                     # CLAIM under the lock: a second process sees posted==state and stays out
+            e["claim_at"] = claim
+            book[host] = e
+            old = e["claim_prev"]
         if state == "DOWN":
             text = f"HOST-DOWN {host} since {_stamp(since)}: {err or 'ssh failed'}"
         else:
@@ -142,10 +170,13 @@ def _flush(host):
             ok = bool(HP.post(LANE, text, post_fn=POST_FN, budgeted=True))
         except Exception:
             ok = False
-        if ok:
-            with _Book() as book:
-                if (book.get(host) or {}).get("state") == state:
-                    book[host]["posted"] = state
+        with _Book() as book:
+            cur = book.get(host) or {}
+            if cur.get("claim_at") == claim:
+                if not ok:
+                    cur["posted"] = old             # the post did not go out: pending again
+                cur.pop("claim_at", None); cur.pop("claim_prev", None)
+                book[host] = cur
         return ok
 
 
@@ -183,6 +214,8 @@ def note_argv(argv, rc, out="", err=""):
     if not failed and rc in FAIL_RCS:
         return                                      # rc 255 with output: the remote command's own code, no verdict
     now = CLOCK()
+    if not failed and (_peek(host) or {}).get("state") == "DOWN":
+        _flush(host)                                # down >= down_post_s and never flushed: its HOST-DOWN goes out before the HOST-UP (a flap stays silent)
     why = ("timeout" if rc == 124 else (str(err or "").strip().splitlines() or ["rc 255"])[-1])[:140]
     with _LOCK:
         MEM_PROBING.discard(host)
@@ -197,7 +230,7 @@ def note_argv(argv, rc, out="", err=""):
             else:
                 MEM_DOWN.pop(host, None)
                 if e.get("state") == "DOWN":
-                    e = {"state": "UP", "since": now, "down_since": float(e.get("since") or now), "last_err": e.get("last_err", ""), "posted": "DOWN"}
+                    e = {"state": "UP", "since": now, "down_since": float(e.get("since") or now), "last_err": e.get("last_err", ""), "posted": e.get("posted", "UP")}
                 else:
                     return
             book[host] = e
@@ -215,6 +248,10 @@ def probe_hosts(hosts=None, runner=None):
     hosts = list(HEALTH_PROBE_HOSTS if hosts is None else hosts)
     runner = runner or run
     done = []
+    with _Book() as book0:
+        pend = [h for h, v in book0.items() if h != PROBE_KEY and isinstance(v, dict) and v.get("state") == "DOWN" and v.get("posted") != "DOWN"]
+    for h in pend:
+        _flush(h)                                   # a DOWN that outlived down_post_s since its last failing probe gets posted by any later tick
     for h in hosts:
         now = CLOCK()
         with _LOCK:
