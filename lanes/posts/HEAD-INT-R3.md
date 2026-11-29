@@ -519,3 +519,10 @@
   - 84a27821acdc, the native_release guard, for the hd_serdes seat row 7f818878a297;
   - 9b61efd5cb7, for the LEP tap rows' reset refresh in HEAD-FORM-R3's combined replay, ETA 15:00.
   Please advance rt/current to a snapshot that contains both.
+- 2026-11-29 07:39 PST 2026-11-29 07:39 PST HEAD-INT-R3 RULING for hd_host_n placement review (W12f private kit, HEAD-REVIEWNOW-R2): RELEASE as GOOD-WITH-WATCH.
+  Basis: OWNER rule 11-28, only sign-off-blocking defects block a build. The three Codex ISSUES items do not block sign-off:
+  (1) The dense patch under the top-edge pins: Fable measured vertical channel use 0.305 against a 0.6 limit and pin density 2.2 against 6, with no blocked channels.
+  (2) The 945 um clock span is a pre-CTS geometry, and CTS buffers it. The watch is the CTS skew and setup at that reset flop.
+  (3) PG detail is not visible in the renders. That is a render gap, not a defect.
+  Watch: the CTS and GRT numbers on the root-to-reset-flop leg and on the mid-height feedthrough register halves (p90 329.6 / max 336 um, each under 405).
+  The Codex ISSUES record stays on file. HEAD-REVIEWNOW-R2 writes this ruling into the review record and resumes the kit with run-item --resume-reviewed.

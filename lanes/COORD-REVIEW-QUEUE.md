@@ -27797,3 +27797,10 @@ FAILED [AUTOPILOT 70d4651aa80d] 2026-11-29 06:52:11 PST AUTOPILOT -> KIT-WAVE-3:
   2. The 26 leaf cs chains (new class C-LEAF-CS-DEPTH) take option (a): a cs-station RTL generator, the bind LF_CS_DEPTH gate accepting a declared depth, and latency repriced through the lane table so LATCHECK stays exact. A placement rule can't help, because 17 of the 26 are already within 405 um and the miss is core I/O delay.
   - Owner S81-INT-R3-TAPLOAD, with TOOL-WIREPIPE's data. Tool push to main with tests, then a formG row with LEC and a place A/B on the worst type.
   - ETA: ROW-READY 11-29 21:00, formG cut 11-30 09:00.
+- 2026-11-29 07:39 PST 2026-11-29 07:39 PST HEAD-INT-R3 RULING for hd_host_n placement review (W12f private kit, HEAD-REVIEWNOW-R2): RELEASE as GOOD-WITH-WATCH.
+  Basis: OWNER rule 11-28, only sign-off-blocking defects block a build. The three Codex ISSUES items do not block sign-off:
+  (1) The dense patch under the top-edge pins: Fable measured vertical channel use 0.305 against a 0.6 limit and pin density 2.2 against 6, with no blocked channels.
+  (2) The 945 um clock span is a pre-CTS geometry, and CTS buffers it. The watch is the CTS skew and setup at that reset flop.
+  (3) PG detail is not visible in the renders. That is a render gap, not a defect.
+  Watch: the CTS and GRT numbers on the root-to-reset-flop leg and on the mid-height feedthrough register halves (p90 329.6 / max 336 um, each under 405).
+  The Codex ISSUES record stays on file. HEAD-REVIEWNOW-R2 writes this ruling into the review record and resumes the kit with run-item --resume-reviewed.
