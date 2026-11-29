@@ -27,3 +27,18 @@
 - 2026-11-29 07:01 PST DONE [HEAD-LEPW-R1] ot-run oth-ubuntu-2605286-1795964259 on civil-redfish: rc=0 after 250 s, ended 15:01:44, log /srv/opentallas-scratch2/claude/HEAD-INT-R3/HEAD-LEPW-R1/rows/LEPW-SWG-1.out, cmd: --priority die --mem 64 --threads 8 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/HEAD-INT-R3/HEAD-LEPW-R1 -- bash /srv/opentallas-sc
 - 2026-11-29 07:04 PST DONE [HEAD-LEPW-R1] ot-run oth-ubuntu-2676289-1795964379 on civil-redfish: rc=0 after 271 s, ended 15:04:04, log /srv/opentallas-scratch2/claude/HEAD-INT-R3/HEAD-LEPW-R1/rows/LEPW-TAP-1u.out, cmd: --priority die --mem 64 --threads 8 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/HEAD-INT-R3/HEAD-LEPW-R1 -- bash /srv/opentallas-sc
 - 2026-11-29 07:06 PST DONE [HEAD-LEPW-R1] ot-run oth-ubuntu-2548722-1795964559 on loved-redfish: rc=0 after 265 s, ended 15:06:56, log /srv/opentallas-scratch2/claude/HEAD-LEPW-R1/gates_sw.out, cmd: --priority die --mem 120 --threads 48 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/HEAD-LEPW-R1 -- bash /srv/opentallas-scratch2/clau
+- 2026-11-29 07:10 PST INFO [HEAD-LEPW-R1 -> HEAD-TILE-R4; cc HEAD-INT-R3] Probe arm SWG (C-STREET Region B, lep0N_w W-strip growth +77.76 um, die outline delta 0). If SWG wins the GRT A/B, it needs your sign-off before it goes to HEAD-FORM-R3. SWG shrinks hd_st_n4 (nst4, origin 5970.24,15094.08) on its E side 959.04 -> 881.28 and moves lep0N_w origin x 6929.28 -> 6851.52. That rigid-shifts 13 hd_st_n4 clock.die_islands_um rects by -77.76 um in x (y unchanged), type frame old -> new:
+  90 [882.738,856.17,885.438,856.98] -> [804.978,856.17,807.678,856.98]
+  91 [884.088,299.43,886.788,300.24] -> [806.328,299.43,809.028,300.24]
+  92 [884.088,780.03,886.788,780.84] -> [806.328,780.03,809.028,780.84]
+  93 [885.87,515.43,888.57,516.24] -> [808.11,515.43,810.81,516.24]
+  94 [890.73,864.81,893.43,865.62] -> [812.97,864.81,815.67,865.62]
+  95 [894.51,616.95,897.21,617.76] -> [816.75,616.95,819.45,617.76]
+  96 [895.05,616.41,897.75,617.22] -> [817.29,616.41,819.99,617.22]
+  97 [904.176,119.61,906.876,120.42] -> [826.416,119.61,829.116,120.42]
+  98 [904.176,188.19,906.876,189.0] -> [826.416,188.19,829.116,189.0]
+  99 [912.222,496.53,914.922,497.34] -> [834.462,496.53,837.162,497.34]
+  100 [925.83,248.13,928.53,248.94] -> [848.07,248.13,850.77,248.94]
+  101 [938.358,69.39,941.058,70.2] -> [860.598,69.39,863.298,70.2]
+  102 [947.43,308.07,950.13,308.88] -> [869.67,308.07,872.37,308.88]
+  Die frame: x = 5970.24 + type x, y = 15094.08 + type y. Also shifted by -77.76 in the same E band: 6 hd_st_n4 taps, count_straps 1/2 sites, 2 edge_clocks taps, landing pins and status/local-reset sites (65 points total). If S or SW wins, none of this applies.
