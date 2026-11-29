@@ -14480,6 +14480,70 @@ def bind_stale_from_stage(cfg, st, die, rows):
 
 
 BIND_PREFLIGHT_PENDING = "BIND_PREFLIGHT_PENDING:"
+BIND_PROBE_RELEASE_S = 20 * 60          # COORD 22:58 11-28 (OWNER): a detached bind probe never blocks launches longer than this after a plan change
+PRE_BIND_STAGES = {"", "preflight", "gen", "gen_lint", "kit_rtl", "bind", "kit_topology"}
+
+
+def _rep_bind_passed(st, die, ev, rep):
+    """True when the representative's latest record on event ev is past its kit bind stage (kit_topology) and not failed / cancelled there"""
+    recs = [x for x in (st.get("items") or {}).values() if x.get("die") == die and x.get("item") == rep and str(x.get("event") or "") == str(ev or "")]
+    last = max(recs, key=lambda x: (float(x.get("started") or 0), int(x.get("attempt") or 0)), default=None)
+    if not last:
+        return False
+    if last.get("status") in ("PASS", "ROUTE-HELD"):
+        return True
+    return last.get("status") not in ("FAIL", "CANCELLED", "SUPERSEDED") and str(last.get("stage") or "") not in PRE_BIND_STAGES
+
+
+def bind_probe_pending_release(AP, cfg, st, die, stale, now=None):
+    """COORD 22:58 11-28 (OWNER: the bind preflight must not block launches; S81 sat 0 launches with 123 rows BIND_PREFLIGHT_PENDING).
+    When the detached bind probe has no result BIND_PROBE_RELEASE_S after the die's plan / event / bind / src last changed, the pending rows
+    launch anyway and their own kit bind stage (kit_rtl bind + kit_topology) is the probe: the family representatives (cfg _family_reps; every
+    row when the die has no families) at once, a sibling once its representative's record on the current event is past the bind stage.  A
+    representative whose kit bind stage fails is blocked by bind_stale_from_stage / FAMILY-HOLD (only it and its family), never the die.
+    Mutates `stale` (drops the released items).  Die options: bind_probe_release false = off, bind_probe_release_s = the wait.  -> released items"""
+    if not isinstance(stale, dict):
+        return []
+    d = cfg["dies"][die]
+    now = time.time() if now is None else float(now)
+    pending = sorted(i for i, w in stale.items() if str(w).startswith(BIND_PREFLIGHT_PENDING))
+    book = st.setdefault("bind_probe_pending_since", {})
+    if not pending:
+        book.pop(die, None)
+        return []
+    key = "|".join(str(x or "") for x in (d.get("event"), d.get("plan"), (d.get("kit_rtl") or {}).get("bind_out"), d.get("src")))
+    rec = book.get(die)
+    if not isinstance(rec, dict) or rec.get("key") != key:
+        rec = book[die] = {"key": key, "t": now}
+    waited = now - float(rec.get("t", now))
+    if d.get("bind_probe_release") is False or waited < float(d.get("bind_probe_release_s") or BIND_PROBE_RELEASE_S):
+        return []
+    reps = set((cfg.get("_family_reps") or {}).get(die) or ())
+    fam_rep = {}
+    for r in reps:
+        try:
+            fam_rep[family_of(die, r)] = r
+        except Exception:
+            pass
+    ev = d.get("event")
+    out, wait = [], []
+    for item in pending:
+        try:
+            rep = fam_rep.get(family_of(die, item)) if reps else None
+        except Exception:
+            rep = None
+        if rep is None or rep == item or item in reps or _rep_bind_passed(st, die, ev, rep):
+            out.append(item)
+        else:
+            wait.append(item)
+            stale[item] = (f"{BIND_PREFLIGHT_PENDING} the bind probe has no result after {int(waited // 60)} min; "
+                           f"sibling waits for representative {rep} to pass its kit bind stage")
+    for item in out:
+        stale.pop(item, None)
+    if AP is not None and hasattr(AP, "log") and (out or wait):
+        AP.log(f"KIT-WAVE BIND-PROBE-RELEASE {die}: no probe result {int(waited // 60)} min after the plan change; {len(out)} row(s) launch and "
+               f"their kit bind stage is the probe; {len(wait)} sibling(s) wait for their representative's bind stage: " + " ".join(out[:40]))
+    return out
 
 
 def bind_recovery_rows(rows, findings):
@@ -15201,6 +15265,10 @@ def plan_dies(AP, cfg, st, owners, status, hub, probe=True, log=print):
                     except Exception as e:                 # a diagnostic probe never stops the plan
                         stale = {}
                         AP.log(f"KIT-WAVE bind preflight {die} skipped: {e}")
+                    try:                                   # COORD 22:58 11-28: a pending detached probe stops blocking after BIND_PROBE_RELEASE_S
+                        bind_probe_pending_release(AP, cfg, st, die, stale)
+                    except Exception as e:                 # a release step never stops the plan
+                        AP.log(f"KIT-WAVE BIND-PROBE-RELEASE {die} skipped: {type(e).__name__}: {e}")
                     try:
                         for _i, _w in bind_stale_from_stage(cfg, st, die, go).items():
                             (stale if isinstance(stale, dict) else {}).setdefault(_i, _w)
