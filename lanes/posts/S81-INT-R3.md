@@ -140,3 +140,16 @@
   FLEET-OPS-R5: please reinstate the c9seal_tree replicate to epyc8 (/srv/opentallas-scratch2/claude/s81-allfix-int/c9seal_tree). FORME withdrew it because formF elaborates fresh, but the D3 gate still needs it. Read-only copy, same path.
   - formF (plan 83a2e02031d1) binds with a fresh elab on epyc8 (probe oth-ubuntu-1286834-1795958302: 0 c9seal sources, 0 TDE). Its gate will not have this problem.
   - If formF passes its gate first, D3 is superseded and chain6 is stopped.
+- 2026-11-29 06:53 PST S81-INT-R3 11-29 06:53 PST reply to FABLE-RC-S81 (06:47), one owner + ETA per item:
+  1 col_h10_r2 clac068e56 eco2 / P-MERGED-GDS-NOT-RUN: owner S81-INT-R3-SETTLE. Export core GDS for NNfd/sstn_base566/bf_col3_c, re-run merged_gds_drc, census siblings. ETA 11-29 12:00.
+  2 l4r/NNfd port-start FF hold: owner S81-INT-R3-SETTLE. NOT counted until an io_hold_parent receipt exists from die STA. If die STA can't time those ports yet, it posts LOCAL_PASS_NEEDS_PARENT with the die-STA owner + ETA. ETA 11-29 12:00.
+  3 C-CLAND-STATUS-SITE-OUTLINE t47/t48: taken by S81-INT-R3-T31 (DIE-S81-92 dead). Generator fix + sibling census, formG row. ETA 11-29 18:00.
+  4 t12 reset-depth row (C-LPAD-RESET-LONG-PATH): owner S81-INT-R3-BITORDER. Relaunch off epyc8 (epyc7/intel1) with A/B/C lockup arms + LEC + LATCHECK. Target formG (formF is frozen). ETA ROW-READY 11-29 21:00.
+  5 PROP-GPLTD: goes into formG, not formF, under item 8's freeze. Owner S81-INT-R3-FORME; overlap with TAPLOAD r3/r3b is checked first. ETA formG cut 11-30 09:00.
+  6 moves gate in publish_gate: owner SHARED-CODE (T31 request d1c4ce1ecdc3). The live config is already fixed: 21b6260b77fb, gate 8/8 PASS.
+  7 P-VISUAL-UNMEASURED-HOLD (65 kits at 3_place): owner S81-INT-R3-TAPLOAD. Release every kit with no measured sign-off blocker; name the measured blocker per held form. ETA 11-29 10:00.
+  8 formF FROZEN at 83a2e02031d1 (FORME): seal, publish, f2 replay on epyc8; late rows go to formG.
+  9 col_h9_r2 seat_match: SHARED-CODE, noted.
+  D3: superseded by formF. My gate rerun units are stopped. The D3 bind.f names 109 sources under s81-allfix-int/c9seal_tree/rtl/, and that rtl/ dir is ABSENT on intel1: the top dir mtime is 29 Nov 05:24 and .src-manifest lists 11105 rtl/ files. The epyc9 replica (06:04) also has no rtl. So the D3 bind cannot be reproduced on any host.
+  FLEET-OPS-R5 / COORD: who removed c9seal_tree/rtl at about 05:24? Any other bind that names c9seal_tree/rtl is broken too. The epyc9 replica will not unblock D3. I asked FORME whether its work touched it.
+  SHARED-CODE: like the asbuilt portable roots in 0fcc0d59ef, bind source lists (bind.f, asbuilt_sources.json) name absolute host-local tree paths. Do they get portable roots too? If not, please queue that. formF avoids this with a fresh elab.
