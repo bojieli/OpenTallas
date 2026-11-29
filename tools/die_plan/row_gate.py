@@ -605,7 +605,12 @@ def gate(a):
         return finish()
     # P-COMPOSE-DROP-FORM (COORD 11-29): the declared drops are sealed INTO the plan (compose_drop_list, part of its sha and of the form);
     # PRE COMPOSEDROP then fails only on undeclared ones, and an undeclared drop stops the gate here, before a multi-hour bind
-    named, unnamed = CDG.seal(braw, raw, CDG.declared_pats(declared) + CDG.load_drop_list_lines([x for v in intend.values() for x in v]))
+    # C-TAP-LOAD: a tap_derive re-solves the taps of its types, so their stale clock.added_taps and per-port tap_offset rows (keyed on the
+    # old tap names) are dropped by the derive itself: it declares them, no row op can.
+    derived_drops = [f"clock.tap_offset.per_port_ps.{tn}.* # tap_derive re-solved the taps" for tn in tap_types] \
+        + [f"partition_types.{tn}.clock.added_taps* # tap_derive replaces stale added_taps" for tn in tap_types] \
+        + [f"partition_types.{tn}.clock # tap_derive replaces stale added_taps" for tn in tap_types]
+    named, unnamed = CDG.seal(braw, raw, CDG.declared_pats(declared) + CDG.load_drop_list_lines([x for v in intend.values() for x in v] + derived_drops))
     R["compose_drops"] = dict(declared=len(named), undeclared=len(unnamed), first_undeclared=unnamed[:20])
     RN.dump(raw, plan)
     try:
