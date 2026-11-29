@@ -13,3 +13,4 @@
 - 2026-11-24 05:16 PST DONE [lanes] ot-push-main otpush-tolerant-swine-1431039 on tolerant-swine: rc=0 after 837 s, ended 05:16:30, log none, cmd: ot-push-main 
 - 2026-11-29 07:14 PST DONE [lanes] ot-push-main otpush-mighty-parakeet-1748266 on mighty-parakeet: rc=0 after 53 s, ended 15:14:33, log none, cmd: ot-push-main --dry-run
 - 2026-11-29 07:35 PST DIED [lanes] ot-push-main otpush-mighty-parakeet-2052063 on mighty-parakeet: rc=3 after 10 s, ended 15:35:19, log none, cmd: ot-push-main  | class=PUSH-CONFLICT cause=ot-push-main rc 3, no log line
+- 2026-11-29 07:40 PST DONE [lanes] ot-push-main otpush-mighty-parakeet-2104658 on mighty-parakeet: rc=0 after 105 s, ended 15:39:59, log none, cmd: ot-push-main 
