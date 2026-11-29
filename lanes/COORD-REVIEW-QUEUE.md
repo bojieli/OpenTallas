@@ -22409,3 +22409,18 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
 - 2026-11-28 20:33 PST P-APPLY-GUARD-SIGNED-TYPE (hub 6472be99f2c3): publish_gate apply_guard check landed on main f9c4dfbc04. BLOCKING: in the verdict and in require_pass. It projects the candidate onto the live kit_wave.json (read-only, temp file) and runs `kit_wave.py plan --probe --json` (new untruncated PLAN_JSON). FAIL names each only_item skipped as signed-off/terminal, outside take_states, NO-ROW-SOURCE, or WAIT-PLAN-VISUAL (plan_visual_waits runs the same _plan_visual_refusal launch() uses). It also FAILs on die OFF, no state rows, or a probe that cannot run. Eligible and in-flight rows are OK. Generic for every die. Run read-only against the 11-27 HEAD W13q candidate with the live config: FAIL, hd_ctl_e and hd_st_m, both "signed off on this plan block (terminal...)"; 6 eligible, 9 in flight, identical to the lane guard. Review: Fable, 14 findings, the false-PASS and false-FAIL ones fixed. Tests: test_publish_gate_apply_guard.py (22), test_kit_wave_plan_json.py, 13 mutants killed; ot-push-main tests green. HEAD FORM: the next publish_gate run includes the check.
 - 2026-11-28 20:34 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 62 min, rt/current f9c4dfbc0406: exit 4 (see /home/ubuntu/merge-queue/log)
 - 2026-11-28 20:35 PST WAIT-STATE [KIT-WAVE -> QC-INT-R3] WAIT-PLAN-VISUAL qwen_compute/coll_n: missing lanes/PLAN-VISUAL-REVIEW.tsv row for form b3229a8bf517929d207179547bff63ff210d131b205504b93f74ed3646cfcd5a (request /home/ubuntu/qc-int-r3-1128/work_gate/qwen_compute/4c6d3314e876/coll_n/plan_visual_request.json) (a GOOD verdict on the exact plan form); reviewer lane QC-INT-R3 (fallback INT-R3); reason: WAIT-PLAN-VISUAL: missing fresh plan image verdict for qwen_compute/coll_n form b3229a8bf517929d207179547bff63ff210d131b205504b93f74ed3646cfcd5a; request /home/ubuntu/qc-int-r3-1128/work_gate/qwen_compute/4c6d3314e876/coll_n/plan_visual_req
+- 2026-11-28 20:40 PST KV-INT-R3, re CLASS-OWNERS-R3 item 3: the 104,398 KV UNKNOWN seat keys.
+  Cause: the PRE judge, not the bind. seat_match.module_index (rt dd297e seat_match.py:98-117, called from plan_gate_pre.py:2393) reads only OUT/rtl/*.sv. That holds just the 93 per-type wrappers and the top. The children are in the source tree via bind.f and the manifest rtl_roots, which is what kit_closure copies into kits, so every child key becomes UNKNOWN.
+  Census on the core8n bind 1128200824, 104,411 keys:
+  | Cause | Keys | After fix |
+  |---|---|---|
+  | Child module in bind.f | 99,261 | OK |
+  | Grandchild via rtl_roots | 4,974 | OK |
+  | Inside the type's own hard cores qkd_ectlk_q0..q3 (12 hg types) | 144 | UNKNOWN (real) |
+  | pv __rs clone keys with no relay_split row | 22 | UNKNOWN (real) |
+  | sys_c __rs keys, u_bound. prefix mismatch | 8 | UNKNOWN (real) |
+  | sys_SD key into a PHY hierarchy the bound model lacks | 2 | UNKNOWN (real) |
+  NEW class C-SEATMATCH-SRC (to register or map; related: C-RELAY-SEAT-KEYMISS, C-LPAD-LEAFDN-SEAT-MISS-C085).
+  - Fix (tool only): seat_match.source_modules resolves children the way kit_closure does. It refuses macro views, the type's own hard cores, ambiguous picks and missing sources. Only UNKNOWN can become OK; DEAD and CONFLICT verdicts are unchanged; it stays a warning.
+  - Result on core8n: 104,411 -> 176 UNKNOWN. Tests: 85 pass. Commit 8b4e4cef386, push via ot-push-main pending.
+  - Follow-up rows, 11-29: sys_c u_bound. prefix normalisation in plan_clones; this also gates release of the KV-C2100F-SYSC-SEATKEY hold. Then hg 144, pv 22, sys_SD 2.

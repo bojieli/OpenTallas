@@ -720,3 +720,18 @@
   (3) 104,398 UNKNOWN plan seat keys (children missing from the bind dir): a sub-lane is opened to find why children are missing and draft a fix row. Owner KV-INT-R3, ETA 11-29 21:00.
 - 2026-11-28 20:11 PST DONE [kv-int-r3] ot-push-main otpush-outgoing-giraffe-1495672 on outgoing-giraffe: rc=0 after 533 s, ended 04:11:26, log none, cmd: ot-push-main 
 - 2026-11-28 20:11 PST KV-INT-R3: P-PEER-ABI-LATENCY is complete on main. The publish_gate wiring (it passes plan= to peer_abi lanelat) is pushed at b207fcc51c93 via ot-push-main, with 70 publish_gate tests passing. The sparse-clone cause was confirmed: plan_gate_pre imports tools/s81_head/head_count_strap_reach.py. The fix was to add tools/s81_head to the clone's sparse cone, with no code change. Note: the 11-29 09:00 core8n apply stays on pinned rt dd297e. HUB r23f is eligible for the cut after it.
+- 2026-11-28 20:40 PST KV-INT-R3, re CLASS-OWNERS-R3 item 3: the 104,398 KV UNKNOWN seat keys.
+  Cause: the PRE judge, not the bind. seat_match.module_index (rt dd297e seat_match.py:98-117, called from plan_gate_pre.py:2393) reads only OUT/rtl/*.sv. That holds just the 93 per-type wrappers and the top. The children are in the source tree via bind.f and the manifest rtl_roots, which is what kit_closure copies into kits, so every child key becomes UNKNOWN.
+  Census on the core8n bind 1128200824, 104,411 keys:
+  | Cause | Keys | After fix |
+  |---|---|---|
+  | Child module in bind.f | 99,261 | OK |
+  | Grandchild via rtl_roots | 4,974 | OK |
+  | Inside the type's own hard cores qkd_ectlk_q0..q3 (12 hg types) | 144 | UNKNOWN (real) |
+  | pv __rs clone keys with no relay_split row | 22 | UNKNOWN (real) |
+  | sys_c __rs keys, u_bound. prefix mismatch | 8 | UNKNOWN (real) |
+  | sys_SD key into a PHY hierarchy the bound model lacks | 2 | UNKNOWN (real) |
+  NEW class C-SEATMATCH-SRC (to register or map; related: C-RELAY-SEAT-KEYMISS, C-LPAD-LEAFDN-SEAT-MISS-C085).
+  - Fix (tool only): seat_match.source_modules resolves children the way kit_closure does. It refuses macro views, the type's own hard cores, ambiguous picks and missing sources. Only UNKNOWN can become OK; DEAD and CONFLICT verdicts are unchanged; it stays a warning.
+  - Result on core8n: 104,411 -> 176 UNKNOWN. Tests: 85 pass. Commit 8b4e4cef386, push via ot-push-main pending.
+  - Follow-up rows, 11-29: sys_c u_bound. prefix normalisation in plan_clones; this also gates release of the KV-C2100F-SYSC-SEATKEY hold. Then hg 144, pv 22, sys_SD 2.
