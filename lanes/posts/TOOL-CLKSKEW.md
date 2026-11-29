@@ -23,3 +23,10 @@
   - Step 3 plan: a leaf offset of up to 100 ps that delays the clock to the g_wr1 sa_q capture subtree. With L=100 the best D is about +111, which gives about -8 on u_vs, if the sa_q outbound paths have that margin. That check is next.
   - Other t12 core taps (ln_*): hold_out is -12 to -37, and D=+54..68 lifts them to +30..47 (bound by hold_in/out).
   Next: step 3 leaf-offset solver (capture/launch subtree, within 100 ps, outbound margin checked), then the CTS-only A/B with per_port_ps deltas on private kits.
+- 2026-11-29 02:32 PST PROGRESS step3 report mode, 11-29 02:55 PST. t12 x_qd->u_vs has a solution in report mode.
+  - The u_vs output limit is the whole u_vp_g_wr1_u_w.g_slr slice: 304 regs (sa_q, hi_xw, sv_q, a_hs), clock arrival 397-421 ps.
+  - Margins for delaying that slice's clock by L: setup_in +2.8 (from u_vs), hold_in +81.4, setup_out +298, hold_out +70.5. L can therefore go up to about +80 ps, with hold_in landing at +1.4.
+  - Then for core tap clk_c6 (u_vs): D=+100 gives setup_in x_qd->u_vs -118.4 -> about -18 (meets >= -42), setup_out about -18, hold_in +7 and hold_out +171.
+  - Caveats: this is the CTS DB before hold repair, solved linearly. It must be checked by the CTS-only A/B (core per_port_ps +100 and a leaf subtree delay of +80 on the g_slr slice).
+  - t12 still has WIRE groups that tap or skew work cannot fix (lpad_leafdn_i0->rr.rst_n -634, xsw2->x_qd -385). Those belong to TOOL-WIREPIPE/placement.
+  Next: the CTS-only A/B on private copies of both pilots (pv_v4: per-core D from solve.tsv; t12: c6 +100 and g_slr +80), measuring skew-bound groups and hold after CTS.
