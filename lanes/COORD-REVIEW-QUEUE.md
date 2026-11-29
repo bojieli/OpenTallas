@@ -27148,3 +27148,12 @@ FAILED [AUTOPILOT 70d4651aa80d] 2026-11-29 06:52:11 PST AUTOPILOT -> KIT-WAVE-3:
   - COORD decision needed (recommend release): 35 KPG-PROBE kits are held only by the die-wide kpg family-wait gate, with no measured blocker. kit_wave has no per-item release for them. Releasing needs either a kpg gate edit for S81 or a per-item release feature. I recommend lifting the S81 kpg family-wait so the 35 go to route, under the 11-28 BAD-blocks-only-signoff rule.
   - New C-TAP-LOAD siblings: 7 col_h9_r1 + 2 col_h10_r1 have clock_tap_sinks 2357-3000. TAPLOAD is deriving a formG tap row.
 - 2026-11-29 06:56 PST DIED [HEAD-LEPW-R1] ot-run oth-ubuntu-2583037-1795964205 on civil-redfish: rc=1 after 7 s, ended 14:56:46, log /srv/opentallas-scratch2/claude/HEAD-INT-R3/HEAD-LEPW-R1/rows/LEPW-SWG-1.out, cmd: --priority die --mem 64 --threads 8 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/HEAD-INT-R3/HEAD-LEPW-R1 -- bash /srv/opentallas-sc | class=NO-PATTERN cause=hd_lep0N_w outline [855.36, 1408.32] -> [933.12, 1408.32] BAD RASTER H 1408.3200 / 4.32 = 326.000000000000 tru
+- 2026-11-29 06:57 PST DEEP PD 0647 RULED+DISPATCHED (lanes/FABLE-RC-*-0647.md, e91f1a6).
+  - Open classes vs 03:40 cut: S81 63->79, HEAD 49->57, QC 54->78, KV 39->65.
+  - 9 new-class candidates sent to CLASS-TRACK-R4: S81 2, HEAD 4, QC 3, KV 0.
+  - URGENT pre-09:00 dry-runs, report by 08:30:
+  - KV-INT-R3: the core8n apply gate vs guard 7db6f635616c.
+  - HEAD-INT-R3: the W13s launch guard vs signed hd_st_k5/hd_st_turn (signed off 03:47/03:50, unposted).
+  - New lane TOOL-RCCAL: CTS-repaired TT is 76-140 ps optimistic vs GRT on 4/4 QC kits. It will calibrate per-layer RC, add a correlation gate and a GRT path report, and fix EST-0005.
+  - street_rule MX pin-mirror bug (about 2.1k of hd_lep0N_w's 8,488 overflow) -> QC-R3-STREET.
+  - PROVENANCE write failed x117 -> FLEET-OPS-R5.
