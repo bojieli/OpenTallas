@@ -566,3 +566,20 @@ def test_producers_wired_kit_istations_and_straps():
     assert "lec_guidance.station_chain_records(txt0, txt" in ki and "kit_istations_lec_guidance" in ki
     assert 'lec_guidance.record("tie", "straps"' in (here / "strap_lec.py").read_text()
     assert "lec_guidance.import_steps(src_g" in (here / "gen_phys.py").read_text()
+
+
+def test_empty_netlist_is_refused_before_any_proof(tmp_path):
+    """P-LEC-PROOF-GAP/EMPTY-NETLIST: a 0-byte / missing / foreign netlist is an input error, never UNPROVEN"""
+    p = tmp_path / "6_final.v"
+    with pytest.raises(lec.LecError, match="does not exist"):
+        lec.netlist_present(str(p), "t")
+    p.write_text("")
+    with pytest.raises(lec.LecError, match="0 bytes"):
+        lec.netlist_present(str(p), "t")
+    p.write_text("module other(a); input a; endmodule\n")
+    with pytest.raises(lec.LecError, match="does not define"):
+        lec.netlist_present(str(p), "t")
+    p.write_text("// x\nmodule t(a); input a; endmodule\n")
+    lec.netlist_present(str(p), "t")
+    src = Path(lec.__file__).read_text()
+    assert "netlist_present(netlist, top)" in src

@@ -9655,6 +9655,26 @@ def output_compare_gate(cpg, cpt, rec):
                        f"(first: {(gold_po + gate_po)[:6]}); an EQUIVALENT over the other points would be vacuous on these outputs")
 
 
+def netlist_present(path, top):
+    """P-LEC-PROOF-GAP/EMPTY-NETLIST (RELEC-Q9: 46 staged dirs with a 0-byte 6_final.v died as UNPROVEN 'module not part
+    of the design'): the gate netlist must exist, be non-empty and define the top module, else a LecError naming the
+    input (an input fault, never a proof verdict)"""
+    if not path or not os.path.isfile(path):
+        raise LecError(f"EMPTY NETLIST: gate netlist {path} does not exist")
+    if os.path.getsize(path) == 0:
+        raise LecError(f"EMPTY NETLIST: gate netlist {path} is 0 bytes (an empty copy; restore the signed netlist)")
+    if str(path).endswith(".gz"):
+        return
+    pat = re.compile(rb"\bmodule\s+\\?" + re.escape(top.encode()) + rb"\b")
+    tail = b""
+    with open(path, "rb") as f:
+        for b in iter(lambda: f.read(1 << 22), b""):
+            if pat.search(tail + b):
+                return
+            tail = b[-4096:]
+    raise LecError(f"EMPTY NETLIST: gate netlist {path} does not define module {top}")
+
+
 def netlist_sha256(path):
     """sha256 of the netlist file bytes (what the late-LEC export reader compares with the routed 6_final.v sha)."""
     h = hashlib.sha256()
@@ -9684,6 +9704,7 @@ def check(kit, netlist=None, out=None, gold_frontend=None, conflicts=1000, port_
         gate_fe = env.get("SYNTH_HDL_FRONTEND", "") or "verilog"
         gold_fe = gold_frontend or ("verilog" if gate_fe == "slang" else "slang")
         rec.update(top=top, netlist=netlist, synth_frontend=gate_fe, gold_frontend=gold_fe)
+        netlist_present(netlist, top)          # P-LEC-PROOF-GAP/EMPTY-NETLIST: refuse before any proof work
         if os.path.isfile(netlist):
             rec["netlist_sha256"] = netlist_sha256(netlist)
         if gold_fe == gate_fe:
