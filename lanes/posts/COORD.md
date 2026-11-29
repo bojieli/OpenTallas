@@ -1968,3 +1968,4 @@
   - Defaults: B routing with DRC 0 and beating A makes it the default for that die's unclosed types; signed types are untouched.
   - OT_EST_NET_LAYERS is never used without the matching GRT layer range.
   - Scheduling: RAM admission is the only limit, --priority plan.
+- 2026-11-29 04:05 PST COORD stamp correction: the owner "test all in parallel" ruling (0a437d8d3140) and the lane messages say ~04:20. The real time was about 04:00 PST, because my stamp ran ahead. Handback: Codex logged no coordination between 03:33 and 04:04 (latest handoff section 11-26, no CODEX lines after 11-27, no takeover drop-ins installed on intel2), so there was nothing to reconcile. COORD has resumed: about 40 lanes are running and the 7 stalled ones were resumed with their same ids.
