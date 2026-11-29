@@ -19,6 +19,8 @@ import os
 import re
 import shlex
 import subprocess
+import sys
+import time
 from datetime import datetime
 from pathlib import Path
 
@@ -80,6 +82,151 @@ def file_sha(path, host=None, image=False):
     if not value or not SHA.fullmatch(value[0]):
         raise ValueError("invalid artifact digest")
     return value[0]
+
+
+# G11 (FABLE-INFRA-GAPS, TOOL-CAS): form_v3_sha256, a hermetic content key.  It is sha256 over canonical JSON of what the picture is made from and
+# nothing else: no whole-plan sha, no source-tree manifest, no rt sha or rt path, no attempt dir, no host, no tool version.
+# What the reviewed render draws (tools/die_plan/plan_lean_render.py type_png, line ~144 on): ONLY P["partition_types"][<type>] -- outline_um, hard_cores,
+# clock.taps / added_taps / sink_sites_um, internal_stations, ft_slots, buses (via precheck.reach_findings, adv_ft_outside.type_hits,
+# adv_slot_gap.slot_gaps, which all take the type row alone).  Neighbour types and the die-level clock/lanes/latency/ports/reset/budgets sections are not drawn.
+# The kit generator (gen_phys) reads more die-level state; the constants below are the widening point: add a key and every v3 key changes.
+V3_TYPE_SECTION = "partition_types"          # plan[V3_TYPE_SECTION][item] is hashed whole
+V3_PLAN_KEYS = ("schema",)                   # die-level keys hashed whole
+V3_DIE_KEYS = ("grid_um", "hold_ff_margin_ps", "layer_budget", "outline_um", "period_ps", "reach_um", "rep_um", "tech")   # plan["die"][k] hashed
+V3_PATH_LEN = 4096
+_PROBE_SRC = r"""
+import hashlib, json, os, sys, tempfile
+
+
+def canon(x):
+    return hashlib.sha256(json.dumps(x, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def probe(req):
+    data = open(req["plan"], "rb").read()
+    plan_sha = hashlib.sha256(data).hexdigest()
+    key = hashlib.sha256((plan_sha + req["constants"]).encode()).hexdigest()
+    cache = os.path.join(tempfile.gettempdir(), "ot_pvr_v3_" + key + ".json")     # content-addressed: the plan sha and the key constants name it
+    try:
+        plan_form = json.load(open(cache))
+    except (OSError, ValueError):
+        plan = json.loads(data)
+        die = plan.get("die") or {}
+        plan_form = {"types": {n: canon(t) for n, t in (plan.get(req["section"]) or {}).items()},
+                     "die": canon({"plan": {k: plan.get(k) for k in req["plan_keys"]},
+                                   "die": {k: die.get(k) for k in req["die_keys"]}})}
+        del plan
+        try:
+            tmp = cache + "." + str(os.getpid()) + ".tmp"
+            json.dump(plan_form, open(tmp, "w"))
+            os.replace(tmp, cache)
+        except OSError:
+            pass
+    files = {}
+    for path in req["paths"]:
+        try:
+            if os.path.isfile(path):
+                h = hashlib.sha256()
+                with open(path, "rb") as f:
+                    for chunk in iter(lambda: f.read(1 << 20), b""):
+                        h.update(chunk)
+                files[path] = h.hexdigest()
+            else:
+                files[path] = None
+        except OSError:
+            files[path] = None
+    return {"plan_sha256": plan_sha, "types": plan_form["types"], "die": plan_form["die"], "files": files}
+
+
+if __name__ == "__main__":
+    print(json.dumps(probe(json.load(sys.stdin))))
+"""
+_V3_CACHE = {}                 # (producer, plan path) -> {plan_sha256, types, die}: one parse per plan content per process
+_V3_FILES = {}                 # (producer, path) -> (digest, time): sidecar digests, kept V3_FILE_TTL_S
+V3_FILE_TTL_S = 300.0
+
+
+def v3_probe(plan, paths, producer=None, plan_sha=None, now=None):
+    """One read of the plan (type row digests, die-level digest) and of every named file, on the producer host.  The P-APPLY-GUARD pass of a
+    tick asks this for every pick: when the caller's plan_sha equals the cached parse and every file digest is fresh, no ssh is made."""
+    now = time.time() if now is None else now
+    host = producer or "localhost"
+    cached = _V3_CACHE.get((host, plan))
+    fresh = {p: _V3_FILES[(host, p)][0] for p in paths if (host, p) in _V3_FILES and now - _V3_FILES[(host, p)][1] < V3_FILE_TTL_S}
+    if cached and plan_sha and cached["plan_sha256"] == plan_sha and len(fresh) == len(set(paths)):
+        return dict(cached, files=fresh)
+    req = json.dumps({"plan": plan, "paths": sorted(paths), "section": V3_TYPE_SECTION, "plan_keys": list(V3_PLAN_KEYS),
+                      "die_keys": list(V3_DIE_KEYS), "constants": repr((V3_TYPE_SECTION, V3_PLAN_KEYS, V3_DIE_KEYS))})
+    if not producer or producer == "localhost":
+        scope = {"__name__": "pvr_probe"}      # in-process: same source, no child, so a local read cannot be shadowed by a fake
+        exec(compile(_PROBE_SRC, "<pvr-probe>", "exec"), scope)
+        got = scope["probe"](json.loads(req))
+    else:
+        if not HOST.fullmatch(producer):
+            raise ValueError("invalid artifact host")
+        argv = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "-o", "ControlPath=none", producer,
+                "python3 -I -c " + shlex.quote(_PROBE_SRC)]
+        result = subprocess.run(argv, input=req, check=True, capture_output=True, text=True, timeout=180)
+        got = json.loads(result.stdout)
+    _V3_CACHE[(host, plan)] = {k: got.get(k) for k in ("plan_sha256", "types", "die")}
+    for p, d in (got.get("files") or {}).items():
+        _V3_FILES[(host, p)] = (d, now)
+    return got
+
+
+def _path_candidates(value, out):
+    """Absolute path strings: the whole string, or the value of KEY=/abs/path."""
+    if isinstance(value, dict):
+        for item in value.values():
+            _path_candidates(item, out)
+    elif isinstance(value, list):
+        for item in value:
+            _path_candidates(item, out)
+    elif isinstance(value, str) and len(value) < V3_PATH_LEN and not any(c in value for c in "\r\n\t\0"):
+        if value.startswith("/"):
+            out.add(value)
+        elif "=" in value and "/" not in value.split("=", 1)[0] and value.split("=", 1)[1].startswith("/"):
+            out.add(value.split("=", 1)[1])
+
+
+def _digest_paths(value, digests, plan_sha):
+    if isinstance(value, dict):
+        return {key: _digest_paths(item, digests, plan_sha) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_digest_paths(item, digests, plan_sha) for item in value]
+    if isinstance(value, str):
+        head, tail = "", value
+        if not value.startswith("/") and "=" in value:
+            head, tail = value.split("=", 1)
+            head += "="
+        sha = digests.get(tail)
+        if sha:
+            return head + ("<plan>" if sha == plan_sha else "sha256:" + sha)
+    return value
+
+
+def form_v3(spec, plan, plan_sha, producer, overlay_sha, raw_recipe, normalize, station=None, floorplan_sha256=""):
+    """-> hex digest, or None when the type is not in the plan or the producer cannot be read."""
+    paths = set()
+    _path_candidates(raw_recipe, paths)
+    try:
+        probed = v3_probe(plan, paths, producer, plan_sha=plan_sha)
+    except Exception:      # optional key: an unreadable producer (or a test double) leaves the legacy keys alone, never a crash
+        return None
+    if probed.get("plan_sha256") != plan_sha:
+        raise ValueError("plan changed while the hermetic review key was made")
+    type_digest = (probed.get("types") or {}).get(spec["item"])
+    if not type_digest:
+        return None
+    recipe = normalize(_digest_paths(raw_recipe, probed.get("files") or {}, plan_sha))
+    if station:
+        recipe["reviewed_station_prepare_sha256"] = station["sha256"]
+        if spec.get("reviewed_station_stop"):
+            recipe["reviewed_station_stop"] = spec["reviewed_station_stop"]
+    if floorplan_sha256:
+        recipe["place_after_floorplan_sha256"] = floorplan_sha256
+    form = {"v": 3, "type": type_digest, "die": probed.get("die"), "overlay_sha256": overlay_sha, "recipe": recipe}
+    return hashlib.sha256(json.dumps(form, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
 def request(spec, plan_sha="", producer=None, overlay_sha=None, floorplan_sha256=""):
@@ -145,15 +292,19 @@ def request(spec, plan_sha="", producer=None, overlay_sha=None, floorplan_sha256
         return hashlib.sha256(json.dumps(form, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
     fingerprint = _fp(recipe)
     legacy = _fp(legacy_recipe)
+    v3 = form_v3(spec, plan, plan_sha, producer, overlay_sha, raw_recipe, normalize,
+                 station=spec.get("reviewed_station_prepare"), floorplan_sha256=floorplan_sha256)
     return {"die": spec["die"], "item": spec["item"], "plan": plan, "plan_sha256": plan_sha,
             "overlay": overlay, "overlay_sha256": overlay_sha, "gen_host": spec.get("gen_host"),
             "source_manifest_sha256": source_manifest, "form_sha256": fingerprint,
-            **({"legacy_form_sha256": legacy} if legacy != fingerprint else {})}
+            **({"legacy_form_sha256": legacy} if legacy != fingerprint else {}),
+            **({"form_v3_sha256": v3} if v3 else {})}
 
 
 def verdict(text, candidate):
     """The last exact form receipt wins, including a later BAD review."""
-    forms = {candidate["form_sha256"], candidate.get("legacy_form_sha256") or candidate["form_sha256"]}   # SHARED-CODE 11-28: receipts made before the
+    forms = {candidate["form_sha256"], candidate.get("legacy_form_sha256") or candidate["form_sha256"],
+             candidate.get("form_v3_sha256") or candidate["form_sha256"]}        # G11: hermetic key   # SHARED-CODE 11-28: receipts made before the
     for line in reversed((text or "").splitlines()):                                                     # stable key keep matching their exact spec
         fields = line.split("\t")
         if (len(fields) == 9 and tuple(fields[1:3]) == (candidate["die"], candidate["item"]) and fields[3] in forms
@@ -232,6 +383,9 @@ def main():
         candidate = json.loads(args.request.read_text())
         if candidate["die"] not in DIES or not SHA.fullmatch(candidate["form_sha256"]):
             raise ValueError("invalid plan review request")
+        form = candidate.get("form_v3_sha256") or candidate["form_sha256"]      # G11: new receipts are hermetic when the request carries v3
+        if not SHA.fullmatch(form):
+            raise ValueError("invalid plan review request")
         producer = candidate.get("gen_host")
         if file_sha(candidate["plan"], producer) != candidate["plan_sha256"]:
             raise ValueError("plan changed since the request was made")
@@ -240,7 +394,7 @@ def main():
         host, path = args.image.split(":", 1) if not args.image.startswith("/") else ("", args.image)
         image_sha = file_sha(path, host, image=True)
         fields = (datetime.now().astimezone().isoformat(timespec="seconds"), candidate["die"],
-                  candidate["item"], candidate["form_sha256"], args.verdict, args.image,
+                  candidate["item"], form, args.verdict, args.image,
                   image_sha, args.reviewer, args.finding)
         if any(not value.strip() or any(c in value for c in "\r\n\t") for value in fields):
             raise ValueError("receipt fields must be single-line and nonempty")
@@ -250,8 +404,8 @@ def main():
             if ledger.tell() == 0:
                 ledger.write(HEADER)
             ledger.write("\t".join(fields) + "\n")
-        committed = commit_receipt(target, f"{candidate['die']}/{candidate['item']}/{candidate['form_sha256'][:12]}")
-        print(f"{args.verdict} {candidate['die']}/{candidate['item']} {candidate['form_sha256']}: {target}" + (" committed" if committed else ""))
+        committed = commit_receipt(target, f"{candidate['die']}/{candidate['item']}/{form[:12]}")
+        print(f"{args.verdict} {candidate['die']}/{candidate['item']} {form}: {target}" + (" committed" if committed else ""))
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
         parser.exit(1, f"plan-visual-review: {exc}\n")
 

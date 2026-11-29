@@ -1,0 +1,280 @@
+"""TOOL-CAS 11-29: ot_action.py caches a stage by its discovered read set, relocates W / roots, sandboxes writes, refuses impure actions.
+Mutation tests: every input class the key claims to cover (a file read indirectly, a listed directory, a probed path, an env var, the
+pre-state of W, a tool file under an rt root) is changed and must turn a hit into a miss; an unchanged rt under a new path must still hit."""
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import ot_action as A  # noqa: E402
+import ot_cas as CAS  # noqa: E402
+
+TOOL = HERE / "ot_action.py"
+need_strace = pytest.mark.skipif(not shutil.which("strace"), reason="strace not installed")
+
+STAGE_PY = r'''
+import glob, json, os, sys
+src, rt, w = sys.argv[1], sys.argv[2], sys.argv[3]
+plan = json.load(open(os.path.join(src, "plan.json")))
+lib = open(os.path.join(rt, "tools", "lib.txt")).read().strip()
+rows = sorted(os.path.basename(p) for p in glob.glob(os.path.join(src, "rows", "*.row")))
+flag = os.path.exists(os.path.join(src, "optional.flag"))
+pre = open(os.path.join(w, "rtl", "kit_rtl.f")).read() if os.path.exists(os.path.join(w, "rtl", "kit_rtl.f")) else "none"
+os.makedirs(os.path.join(w, "gen"), exist_ok=True)
+with open(os.path.join(w, "gen", "config.mk"), "w") as fh:
+    fh.write(f"KIT={w}/gen\nPLAN={plan['v']}\nLIB={lib}\nROWS={','.join(rows)}\nFLAG={flag}\nENV={os.environ.get('OT_KNOB', '')}\nPRE={pre}\n")
+open(os.path.join(w, "gen", "blob.bin"), "wb").write(b"\x00\x01binary")
+print("GEN-DONE", w)
+print("warn line", file=sys.stderr)
+'''
+
+
+def mk(p, text):
+    p = Path(p)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(text)
+    return p
+
+
+@pytest.fixture
+def env(tmp_path, monkeypatch):
+    store = tmp_path / "store"
+    src = tmp_path / "src"
+    mk(src / "plan.json", json.dumps({"v": 1}))
+    mk(src / "rows" / "a.row", "a")
+    mk(src / "rows" / "b.row", "b")
+    rt = tmp_path / "rt" / "aaaaaaaaaaaa"
+    mk(rt / "tools" / "lib.txt", "lib-v1")
+    stage = mk(rt / "tools" / "stage.py", STAGE_PY)
+    monkeypatch.setenv("OT_STORE", str(store))
+    monkeypatch.setenv("OT_KNOB", "k1")
+    monkeypatch.setenv("OT_ACTION_SANDBOX", "off")
+    return {"tmp": tmp_path, "store": store, "src": src, "rt": rt, "stage": stage}
+
+
+def work(env, name):
+    w = env["tmp"] / "runs" / name
+    mk(w / "rtl" / "kit_rtl.f", f"{w}/rtl/a.sv\n")
+    mk(w / "logs" / "ot-run.log", "noise " + name)
+    return w
+
+
+def run(env, w, rt=None, extra=(), sandbox="off", stage_name="gen"):
+    rt = rt or env["rt"]
+    cmd = [sys.executable, "-I", str(TOOL), "run", "--stage", stage_name, "--work", str(w), "--root", f"RT={rt}",
+           "--sandbox", sandbox, *extra, "--", sys.executable, "-I", str(Path(rt) / "tools" / "stage.py"), str(env["src"]), str(rt), str(w)]
+    p = subprocess.run(cmd, capture_output=True, text=True, cwd=str(env["tmp"]))
+    return p
+
+
+def event(w, stage="gen"):
+    return json.loads((Path(w) / ".ot-action" / f"{stage}.json").read_text())["event"]
+
+
+@need_strace
+def test_store_then_hit_relocates_and_replays(env):
+    w1 = work(env, "a1")
+    p = run(env, w1)
+    assert p.returncode == 0, p.stderr
+    assert "OT-ACTION STORED gen" in p.stderr and event(w1) == "stored"
+    w2 = work(env, "a2")
+    p2 = run(env, w2)
+    assert p2.returncode == 0, p2.stderr
+    assert "OT-ACTION HIT gen" in p2.stderr and event(w2) == "hit"
+    cfg = (w2 / "gen" / "config.mk").read_text()
+    assert f"KIT={w2}/gen" in cfg and str(w1) not in cfg           # W relocated, also inside a read W file (PRE=...)
+    assert f"PRE={w2}/rtl/a.sv" in cfg
+    assert (w2 / "gen" / "blob.bin").read_bytes() == b"\x00\x01binary"
+    assert f"GEN-DONE {w2}" in p2.stdout and "warn line" in p2.stderr   # stdout / stderr replayed, relocated
+    # byte-identical to a fresh run in that dir
+    w3 = work(env, "a3")
+    p3 = run(env, w3, extra=["--no-lookup", "--no-store"])
+    assert p3.returncode == 0
+    assert (w3 / "gen" / "config.mk").read_text().replace(str(w3), "W") == cfg.replace(str(w2), "W")
+
+
+@need_strace
+@pytest.mark.parametrize("mutate,expect", [
+    ("plan", "plan.json"),            # a file read through a path built inside the tool (not in argv)
+    ("row_added", "rows"),            # a directory the tool globbed
+    ("probe", "optional.flag"),       # a path only probed with exists()
+    ("tool", "lib.txt"),              # a tool file under the rt root
+    ("pre_w", "kit_rtl.f"),           # the W state before the stage
+])
+def test_mutations_miss(env, mutate, expect):
+    w1 = work(env, "m1")
+    assert run(env, w1).returncode == 0
+    if mutate == "plan":
+        mk(env["src"] / "plan.json", json.dumps({"v": 2}))
+    elif mutate == "row_added":
+        mk(env["src"] / "rows" / "c.row", "c")
+    elif mutate == "probe":
+        mk(env["src"] / "optional.flag", "1")
+    elif mutate == "tool":
+        mk(env["rt"] / "tools" / "lib.txt", "lib-v2")
+    w2 = work(env, "m2")
+    if mutate == "pre_w":
+        mk(w2 / "rtl" / "kit_rtl.f", f"{w2}/rtl/b.sv\n")
+    p = run(env, w2)
+    assert p.returncode == 0, p.stderr
+    assert "OT-ACTION MISS gen" in p.stderr and expect in p.stderr, p.stderr
+    assert event(w2) == "stored"
+
+
+@need_strace
+def test_env_is_in_the_key(env, monkeypatch):
+    w1 = work(env, "e1")
+    assert run(env, w1).returncode == 0
+    monkeypatch.setenv("OT_KNOB", "k2")
+    w2 = work(env, "e2")
+    p = run(env, w2)
+    assert "no entry for this action key" in p.stderr and "ENV=k2" in (w2 / "gen" / "config.mk").read_text()
+
+
+@need_strace
+def test_rt_move_with_same_tool_content_hits(env):
+    w1 = work(env, "r1")
+    assert run(env, w1).returncode == 0
+    rt2 = env["tmp"] / "rt" / "bbbbbbbbbbbb"
+    shutil.copytree(env["rt"], rt2)
+    mk(rt2 / "tools" / "unrelated.py", "x = 1\n")                   # a file the stage never reads
+    w2 = work(env, "r2")
+    p = run(env, w2, rt=rt2)
+    assert "OT-ACTION HIT" in p.stderr, p.stderr
+
+
+@need_strace
+def test_impure_write_outside_w_is_not_cached(env, tmp_path):
+    w1 = work(env, "i1")
+    out = tmp_path / "elsewhere.txt"
+    cmd = [sys.executable, "-I", str(TOOL), "run", "--stage", "imp", "--work", str(w1), "--sandbox", "off", "--",
+           "bash", "-c", f"echo x > {out}; echo y > {w1}/ok.txt"]
+    p = subprocess.run(cmd, capture_output=True, text=True)
+    assert p.returncode == 0 and "OT-ACTION IMPURE imp" in p.stderr and "writes outside W" in p.stderr
+    assert event(w1, "imp") == "impure"
+    p2 = subprocess.run(cmd, capture_output=True, text=True)
+    assert "OT-ACTION MISS" in p2.stderr
+
+
+@need_strace
+def test_lookup_only_miss_rc_and_failed_not_cached(env):
+    w1 = work(env, "f1")
+    cmd = [sys.executable, "-I", str(TOOL), "run", "--stage", "bad", "--work", str(w1), "--sandbox", "off"]
+    p = subprocess.run(cmd + ["--lookup-only", "--", "false"], capture_output=True, text=True)
+    assert p.returncode == A.MISS_RC
+    p = subprocess.run(cmd + ["--", "false"], capture_output=True, text=True)
+    assert p.returncode == 1 and event(w1, "bad") == "failed"
+    p = subprocess.run(cmd + ["--lookup-only", "--", "false"], capture_output=True, text=True)
+    assert p.returncode == A.MISS_RC
+
+
+@need_strace
+def test_deletions_and_listings_are_reproduced(env):
+    w1 = work(env, "d1")
+    mk(w1 / "gen" / "stale.txt", "old")
+    cmd = lambda w: [sys.executable, "-I", str(TOOL), "run", "--stage", "del", "--work", str(w), "--sandbox", "off", "--",  # noqa: E731
+                     "bash", "-c", f"rm -rf {w}/gen && mkdir -p {w}/gen/sub && echo n > {w}/gen/sub/new.txt"]
+    assert subprocess.run(cmd(w1), capture_output=True, text=True).returncode == 0
+    w2 = work(env, "d2")
+    mk(w2 / "gen" / "stale.txt", "old")
+    p = subprocess.run(cmd(w2), capture_output=True, text=True)
+    assert "OT-ACTION HIT del" in p.stderr, p.stderr
+    assert not (w2 / "gen" / "stale.txt").exists() and (w2 / "gen" / "sub" / "new.txt").read_text() == "n\n"
+    assert (w2 / "logs" / "ot-run.log").exists()                     # excluded paths are never touched
+
+
+@pytest.mark.skipif(not (shutil.which("strace") and shutil.which("bwrap")), reason="needs strace and bwrap")
+def test_sandbox_blocks_outside_writes_then_reruns(env, tmp_path):
+    w1 = work(env, "s1")
+    if not A.sandbox_works(str(w1), str(tmp_path)):
+        pytest.skip("bwrap cannot run on this host")
+    import tempfile
+    od = Path(tempfile.mkdtemp(prefix=".sbtest-", dir=str(HERE)))        # outside W and outside /tmp: read-only in the sandbox
+    out = od / "x.txt"
+    request_cleanup = lambda: shutil.rmtree(od, ignore_errors=True)  # noqa: E731
+    cmd = [sys.executable, "-I", str(TOOL), "run", "--stage", "sb", "--work", str(w1), "--sandbox", "auto", "--",
+           "bash", "-c", f"echo y > {w1}/ok.txt && echo x > {out}"]
+    p = subprocess.run(cmd, capture_output=True, text=True)
+    try:
+        assert "SANDBOX-ESCAPE" in p.stderr and p.returncode == 0 and out.read_text() == "x\n", p.stderr
+    finally:
+        request_cleanup()
+    # a pure action is cached under the sandbox
+    cmd2 = [sys.executable, "-I", str(TOOL), "run", "--stage", "sb2", "--work", str(w1), "--sandbox", "on", "--",
+            "bash", "-c", f"echo y > {w1}/ok2.txt"]
+    p2 = subprocess.run(cmd2, capture_output=True, text=True)
+    assert p2.returncode == 0 and "STORED sb2" in p2.stderr and "sandbox on" in p2.stderr, p2.stderr
+
+
+def test_parse_trace_joins_resumed_and_resolves_dirfd(tmp_path):
+    t = tmp_path / "t.txt"
+    t.write_text("\n".join([
+        '10 openat(AT_FDCWD</work/tree>, "tools/a.py", O_RDONLY|O_CLOEXEC <unfinished ...>',
+        '11 newfstatat(AT_FDCWD</x>, "/srv/p/missing.json", 0x7ffd, 0) = -1 ENOENT (No such file or directory)',
+        '10 <... openat resumed>) = 3</work/tree/tools/a.py>',
+        '10 getdents64(4</srv/p/rows>, 0x55 /* 3 entries */, 32768) = 72',
+        '10 openat(AT_FDCWD</w>, "/srv/out/x", O_WRONLY|O_CREAT|O_TRUNC, 0666) = 5</srv/out/x>',
+        '12 execve("/usr/bin/ssh", ["ssh", "h"], 0x1 /* 3 vars */) = 0',
+        '12 newfstatat(5</srv/p>, "", {st_mode=S_IFDIR|0755, ...}, AT_EMPTY_PATH) = 0',
+        '13 readlinkat(AT_FDCWD</>, "/srv/p/cur", "abc", 4095) = 3',
+        '13 connect(3<socket:[1]>, {sa_family=AF_INET, sin_port=htons(22)}, 16) = 0',
+        '20 chdir("/srv/q") = 0',
+        '21 stat("rel.txt", {st_mode=S_IFREG|0644, st_size=1, ...}) = 0',
+        '20 clone3({flags=CLONE_VM, exit_signal=SIGCHLD}, 88) = 21',
+    ]) + "\n")
+    T = A.parse_trace(str(t))
+    assert T.reads["/work/tree/tools/a.py"] == "F"
+    assert T.reads["/srv/p/missing.json"] == "M"
+    assert T.reads["/srv/p/rows"] == "D"
+    assert T.reads["/srv/p/cur"] == "L"
+    assert "/srv/out/x" in T.writes
+    assert any("ssh" in x for x in T.impure) and "network connect" in T.impure
+    assert T.reads["/srv/q/rel.txt"] == "S"           # the child's line came before its parent's clone returned
+    assert T.unresolved == 0
+
+
+def test_roots_normalize_longest_first_and_tokens():
+    r = A.Roots([("W", "/srv/a/w"), ("T", "/srv/a")], [("RTSHA", "dd297e399df5")])
+    assert r.norm("/srv/a/w/x /srv/a/y dd297e399df5") == "@@OTA:W@@/x @@OTA:T@@/y @@OTA:RTSHA@@"
+    assert r.denorm(r.norm("/srv/a/w/x")) == "/srv/a/w/x"
+    # whole names only: a sibling dir and the head of a longer sha are left alone
+    assert r.norm("/srv/a/w2/x") == "@@OTA:T@@/w2/x"
+    assert r.norm("dd297e399df541db0560") == "dd297e399df541db0560"
+    assert r.norm_b(b"rt/dd297e399df5/tools -I/srv/a/w/inc") == b"rt/@@OTA:RTSHA@@/tools -I@@OTA:W@@/inc"
+    assert r.norm_b(b"P=/srv/a/w;") == b"P=@@OTA:W@@;"
+
+
+def test_cas_stats_and_gc(tmp_path):
+    st = str(tmp_path / "st")
+    e = {"pk": "a" * 64, "stage": "gen", "reads": {}, "outputs": CAS.OS.put_bytes(st, b"{}"), "deleted": [], "listings": {},
+         "stdout": CAS.OS.put_bytes(st, b"{}"), "rc": 0}
+    eid = CAS.ac_put(st, e)
+    assert CAS.ac_entries(st, "a" * 64)[0]["eid"] == eid
+    assert "ac-" + eid in CAS.OS.refs(st)
+    CAS.log(st, {"stage": "gen", "event": "hit", "saved_s": 100})
+    CAS.log(st, {"stage": "gen", "event": "miss"})
+    s = CAS.stats(st)["gen"]
+    assert s["hit"] == 1 and s["miss"] == 1 and s["hit_rate"] == 0.5 and s["saved_s"] == 100
+    assert CAS.gc_ac(st, ttl_h=1000) == []
+    assert CAS.gc_ac(st, ttl_h=0, apply=True, now=__import__("time").time() + 10) == [eid]
+    assert CAS.ac_entries(st, "a" * 64) == [] and "ac-" + eid not in CAS.OS.refs(st)
+
+
+@need_strace
+def test_token_renames_attempt_files(env):
+    """preflight writes W/preflight.<time>.json: the name is a --token, so a later attempt with another stamp hits"""
+    def go(w, stamp):
+        return subprocess.run([sys.executable, "-I", str(TOOL), "run", "--stage", "pf", "--work", str(w), "--sandbox", "off",
+                               "--token", f"PFO=preflight.{stamp}.json", "--", "bash", "-c", f"echo ok > {w}/preflight.{stamp}.json"],
+                              capture_output=True, text=True)
+    w1, w2 = work(env, "p1"), work(env, "p2")
+    assert "STORED pf" in go(w1, 111).stderr
+    p = go(w2, 222)
+    assert "HIT pf" in p.stderr, p.stderr
+    assert (w2 / "preflight.222.json").read_text() == "ok\n" and not (w2 / "preflight.111.json").exists()

@@ -10769,6 +10769,8 @@ def private_spec_cmd(a):
             print("private-spec: --pin-flow-refresh: the tree uses its own tools (no tools_rt); nothing to pin", file=sys.stderr)
             return 2
         sp["flow_refresh_pin"] = True
+    if getattr(a, "action_cache", False):                # TOOL-CAS: front-end stages as cached, sandboxed actions
+        sp["action_cache"] = True
     predecessor = getattr(a, "resume_from", None)
     restart_at = getattr(a, "restart_at", None)
     reuse_early = getattr(a, "reuse_kit_rtl_from", None)
@@ -12101,8 +12103,33 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
             _drc["t"] = time.time()
         return _drc["v"]
 
+    _ota = {}
+    if action_cache_on(sp):
+        _b, _bd = ota_bundle()
+        if _b:
+            _ota.update(bundle=_b, dir=_bd, hosts=set())
+            print(f"KW_ACTION_CACHE on: front-end stages {', '.join(sorted(OTA_STAGES))} run as cached actions (ot_action bundle {_b})", flush=True)
+        else:
+            print(f"KW_ACTION_CACHE off: no ot_action tools beside this scheduler ({_bd})", flush=True)
+
+    def ota_ready(hosts):
+        """the bundle is on every host the stage may run on (installed once per attempt and host); False: run the stage plain"""
+        for h in hosts:
+            if h in _ota["hosts"]:
+                continue
+            try:
+                p = subprocess.run(ota_install_argv(h, hub, _ota["bundle"], _ota["dir"]), capture_output=True, text=True, timeout=300)
+            except (OSError, subprocess.SubprocessError) as e:
+                print(f"KW_ACTION_CACHE install on {h} failed ({e}); stage runs plain", flush=True)
+                return False
+            if p.returncode:
+                print(f"KW_ACTION_CACHE install on {h} failed rc {p.returncode}: {(p.stderr or '')[-300:]}; stage runs plain", flush=True)
+                return False
+            _ota["hosts"].add(h)
+        return True
+
     def otrun(mem, thr, d, cmd, hosts, allow_hub=True, roam=True, extra_inputs=(),
-              stage_disk_gb=None):  # ot-run names the hub itself 'localhost'
+              stage_disk_gb=None, action=None, tokens=()):  # ot-run names the hub itself 'localhost'
         hosts = target_hosts(hosts, hub, allow_hub)       # KW-FIX-45 11-12: only the place stage may target the hub (capped by ot-run), never gen
         _all = list(hosts)
         _dr = stage_drain()
@@ -12119,7 +12146,11 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
                                f"{DRAIN_WAIT_S // 60} min apart, and none holds this kit")
         if not hosts:
             raise RuntimeError("heavy stage refused: every target host is the hub (KW-FIX-45 hub guard)")
-        command = rt_tree_cmd(sp, local_runtime=hosts == [local_runtime_host]) + cmd
+        inner = cmd
+        if action and _ota.get("bundle") and d == W and ota_ready(hosts):
+            inner = ota_wrap(sp, action, W, cmd, tsrc, _ota["bundle"], tokens)   # TOOL-CAS: cached + sandboxed (OT-ACTION HIT / STORED)
+            roam = False                                  # the action's store is on the gen host; a roamed stage would miss it
+        command = rt_tree_cmd(sp, local_runtime=hosts == [local_runtime_host]) + inner
         argv = [sp["ot_run"], "--mem", str(mem), "--threads", str(thr), "--dir", d, "--hosts", ",".join(hosts)]
         argv += wave_stage_args(sp, d, command, extra_inputs, event_env=os.environ.get("OT_RUN_EVENT_ENV"),
                                 source_seal=_seal)
@@ -12539,7 +12570,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
                 _rpc = route_preflight_cmd(AP, K, _rpr, hosts=(G,))
             except Exception as _e:                           # bundle staging is infra: the route chain still checks
                 _rpc = f"echo {q('ADMISSION_TOOLS FAIL: bundle not staged: ' + type(_e).__name__)}; exit 3"
-            rc, txt = run("preflight_route", otrun(8, 2, W, _rpc, gh))
+            rc, txt = run("preflight_route", otrun(8, 2, W, _rpc, gh, action="preflight_route"))
             if rc and not strict and ROUTE_PREFLIGHT_INFRA_RE.search(txt or ""):
                 print(f"KW_NOTE route-chain preflight not run (admission bundle transport, exit {rc}); the route chain checks it", flush=True)
                 rc = 0
@@ -13031,7 +13062,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
         # WAVE-ENV-CORE-1122 (COORD, FABLE-KV-DIE): the core generator gets the row's gen env exactly as the type gen does (it
         # writes the env-only knobs into the core kit's config.mk); before this a kind=core row generated with no gen env at all
         cenv = "".join(f"export {k}={q(v)}; " for k, v in sorted((sp.get("gen_env") or {}).items())) + "export OT_KIT_WAVE=1; "
-        rc, txt = run("gen", otrun(sp["gen_mem_gb"], 2, W, f"cd {q(tsrc)} && {cenv}{rgp}{gcmd}{rga}", gh))
+        rc, txt = run("gen", otrun(sp["gen_mem_gb"], 2, W, f"cd {q(tsrc)} && {cenv}{rgp}{gcmd}{rga}", gh, action="gen"))
         if rc:
             return fail("gen", txt)
         rc, kt = run("gen_kit", idempotent=True, argv=remote(kfind))
@@ -13178,7 +13209,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
         src_flag = "" if rcp and pinned_gen else f"--src-tree {q(src)} "
         if reviewed_station:
             src_flag += f"--instance {q(reviewed_station['instance'])} "
-        rc, txt = run("kit_rtl", otrun(int(sp.get("kit_rtl_mem_gb") or 8), 2, W, krb_cmd(kbind, src_flag), gh, roam=False))
+        rc, txt = run("kit_rtl", otrun(int(sp.get("kit_rtl_mem_gb") or 8), 2, W, krb_cmd(kbind, src_flag), gh, roam=False, action="kit_rtl"))
         # KITRTL-FAIL-1115 (KV 7u: TypeError core_tap_early_ps, AttributeError reset_tree.pin_root_copies): the staged set mixes the
         # tree's modules with main's bind.py; when the tree's older modules do not fit main's bind.py (API skew, an import-time or
         # call-time error, never a design verdict) the tree runs its OWN bind.py unchanged, one consistent set, without --src-tree
@@ -13205,7 +13236,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
         if rtl_input:
             identity_cmd = kit_rtl_handoff_cmd("identity", identity_request)
             producer += f'rc=$?; if [ "$rc" = 0 ]; then {identity_cmd} || true; fi; exit "$rc"'
-        rc, txt = run("kit_rtl", otrun(8, 2, W, producer, gh, roam=False))
+        rc, txt = run("kit_rtl", otrun(8, 2, W, producer, gh, roam=False, action="kit_rtl"))
         if rc:
             return fail("kit_rtl", txt)
         if rtl_input:
@@ -13252,7 +13283,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
                    f"overlay_receipt={q(prepared_ov)}; fi; "
                    f"python3 -I tools/die_plan/type_overlay.py apply {q(plan)} {ovp} --out {q(plan_ov)} "
                    '${overlay_receipt:+--prepared-receipt "$overlay_receipt"}; }')
-        rc, txt = run("type_overlay", otrun(8, 2, W, prepare, gh, roam=False))
+        rc, txt = run("type_overlay", otrun(8, 2, W, prepare, gh, roam=False, action="type_overlay"))
         if rc:
             return fail("type_overlay", txt)
         ov_arg = f" --type-overlay {ovp}"
@@ -13269,7 +13300,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
             context_args += f" --reviewed-station-source {q(reviewed_station['station_receipt']['path'])}"
         prep = (f"cd {q(tsrc)} && {topology_env_prefix(sp)}python3 -I {q(helper)} prepare-stations {q(plan_ov)} {q(T)} {q(W)}/rtl "
                 f"--native-plan {q(source_plan)}{context_args}")
-        rc, txt = run("kit_topology", otrun(8, 2, W, prep, gh, roam=False))
+        rc, txt = run("kit_topology", otrun(8, 2, W, prep, gh, roam=False, action="kit_topology"))
         if rc:
             return fail("kit_topology", txt)
     if not core and kit_rtl_arg and not reuse_applied:
@@ -13306,7 +13337,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
                f"--rtl-root {q(src)} {kit_rtl_arg} $PS {' '.join(q(x) for x in sp['gen_args'])}{rga}{ov_arg}")
         if kit_rtl_arg:
             gen = kit_rtl_closure_cmd(W, src, "relocate", chain=False, guard=True) + gen
-        rc, txt = run("gen", otrun(sp["gen_mem_gb"], 2, W, gen, gh))
+        rc, txt = run("gen", otrun(sp["gen_mem_gb"], 2, W, gen, gh, action="gen"))
         if rc:
             return fail("gen", txt)
         rc, _ = run("gen_kit", idempotent=True, argv=remote(f"test -f {q(K)}/config.mk || test -f {q(K)}/freeze.json"))
@@ -13417,14 +13448,14 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
     if _ee:                                              # LAUNCH-GUARD 11-23 (COORD): a requested OT_* knob that did not reach the kit's effective config.mk
         print(f"KW_STAGE env_effect {now_s()} :: LAUNCH-REFUSED {sp['die']}/{T}: ENV-EFFECT {_ee}", flush=True)
         return fail("env_effect", f"LAUNCH-REFUSED (kit not routed): ENV-EFFECT {_ee}", f"{G}:{K}/config.mk")
-    rc, txt = run("gen_lint", otrun(int(sp.get("lint_mem_gb") or 8) + 2, 2, W, gl, gh))
+    rc, txt = run("gen_lint", otrun(int(sp.get("lint_mem_gb") or 8) + 2, 2, W, gl, gh, action="gen_lint"))
     if rc:
         return fail("gen_lint", txt, f"{G}:{K}/gen_lint.json")
     pstage = ""                                           # the plan dir of links is staged once (above)
     pf = (f"{pstage}cd {q(tsrc)} && python3 tools/die_plan/kit_preflight.py {q(K)} --plan-dir {q(pdir)} "
           f"{' '.join(q(x) for x in sp['preflight_args'])} --out {q(W)}/{pfo}")
     # This check reads the generated kit and writes JSON receipts. Allow for a launch-tools rebuild.
-    rc, txt = run("preflight", otrun(8, 2, W, pf, gh, stage_disk_gb=2))
+    rc, txt = run("preflight", otrun(8, 2, W, pf, gh, stage_disk_gb=2, action="preflight", tokens=(("PFO", pfo),)))
     if rc and minimal_profile():
         # R-MINIMAL: kit preflight (R-CAP / reach / core-tap / street) is ADVISORY: recorded, the kit goes on to place
         res["preflight_fail_advisory"] = error_lines(txt)[:20] or [txt[-500:]]
@@ -16596,6 +16627,70 @@ def rt_pins_live_step(AP, cfg, st, ap_dir):
         except Exception:
             pass
         return None
+
+
+# ---- TOOL-CAS (FABLE-INFRA-GAPS G1, OWNER 11-29 "the way commercial tools do"): front-end stages as cached, sandboxed actions ------
+# A stage named in OTA_STAGES runs through tools/fleet/ot_action.py on its host: the result (the W delta, stdout / stderr) is stored in the
+# host's content-addressed store under a key made of the CONTENT the stage read (strace-discovered read set) with the attempt dir, the launch
+# tree, the rt dir and the rt sha as relocatable roots; a later attempt whose stage would read the same content gets the stored result
+# (OT-ACTION HIT) instead of a re-run.  On by spec field action_cache (private-spec --action-cache) or OT_ACTION_CACHE=1 in run-item's env.
+OTA_TOOLS = ("ot_action.py", "ot_cas.py", "ot_store.py", "signed_store.py")
+OTA_STAGES = frozenset(("kit_rtl", "type_overlay", "kit_topology", "gen", "gen_lint", "preflight", "preflight_route"))
+OTA_TOOL_ROOT = "/srv/opentallas-scratch2/ot-store/tools"
+
+
+def action_cache_on(sp):
+    v = sp.get("action_cache")
+    if v is None:
+        v = os.environ.get("OT_ACTION_CACHE", "")
+    return str(v).strip().lower() in ("1", "true", "on", "yes")
+
+
+def ota_bundle():
+    """-> (bundle id, dir) of this scheduler's ot_action tools (content id: hosts keep one immutable copy per id), or (None, dir)"""
+    d = Path(__file__).resolve().parents[1] / "fleet"
+    files = [d / n for n in OTA_TOOLS]
+    if not all(f.is_file() for f in files):
+        return None, d
+    h = hashlib.sha256()
+    for f in files:
+        h.update(f.name.encode() + b"\0" + f.read_bytes() + b"\0")
+    return h.hexdigest()[:16], d
+
+
+def ota_tool_dir(bundle):
+    return f"{OTA_TOOL_ROOT}/ot-action-{bundle}"
+
+
+def ota_install_argv(host, hub, bundle, d):
+    """rsync the bundle to host (a no-op when the same id is already there); the hub itself copies locally"""
+    dest = ota_tool_dir(bundle)
+    files = [str(d / n) for n in OTA_TOOLS]
+    a = _ssh(host, hub)
+    if not a:
+        return ["bash", "-c", f"mkdir -p {shlex.quote(dest)} && cp -p " + " ".join(shlex.quote(f) for f in files) + f" {shlex.quote(dest)}/"]
+    return ["bash", "-c", " ".join(shlex.quote(x) for x in a) + " " + shlex.quote(f"mkdir -p {shlex.quote(dest)}") + " && rsync -a -e "
+            + shlex.quote("ssh -o BatchMode=yes -o ControlPath=none") + " " + " ".join(shlex.quote(f) for f in files) + " "
+            + shlex.quote(f"{host}:{dest}/")]
+
+
+def ota_wrap(sp, stage, W, cmd, tsrc, bundle, tokens=()):
+    """the stage command run as an action: roots = the attempt dir W (always), the launch tree, the rt dir and its host mirror; tokens = the rt
+    sha and any attempt-stamped file name the stage writes (preflight.<time>.json)"""
+    q = shlex.quote
+    roots = []
+    if tsrc and str(tsrc).rstrip("/") != str(sp.get("src") or "").rstrip("/"):
+        roots.append(("T", str(tsrc)))
+    toks = list(tokens)
+    rt = str(sp.get("tools_rt") or "").rstrip("/")
+    if rt:
+        roots.append(("RT", rt))
+        roots.append(("RTM", rt_mirror_path(sp["src"], rt)))
+        if re.fullmatch(r"[0-9a-f]{12}", os.path.basename(rt)):
+            toks.append(("RTSHA", os.path.basename(rt)))
+    args = "".join(f" --root {q(k + '=' + v)}" for k, v in roots) + "".join(f" --token {q(k + '=' + v)}" for k, v in toks)
+    return (f"cd {q(W)} && python3 -I {q(ota_tool_dir(bundle) + '/ot_action.py')} run --stage {q(stage)} --work {q(W)}{args} "
+            f"-- bash -c {q(cmd)}")
 
 
 def rt_tree_cmd(sp, *, local_runtime=False):
@@ -24409,6 +24504,11 @@ def main(argv=None):
                                                                     "flow refresh reads the launch tree, run-item is not re-executed from rt/current and keeps "
                                                                     "its control code (spec flow_refresh_pin; run it with rt/<sha>/tools/autopilot/kit_wave.py). "
                                                                     "Place / geom goals only; a bind-stamp rt refit is refused. Default off (FLOW-FIX-2045 behaviour)")
+    ps_.add_argument("--action-cache", action="store_true", help="TOOL-CAS (FABLE-INFRA-GAPS G1): run kit_rtl, type_overlay, kit_topology, gen, gen_lint, "
+                                                                 "preflight and preflight_route through tools/fleet/ot_action.py: a stage whose read set "
+                                                                 "(content, not paths: the attempt dir, launch tree and rt are relocatable roots) matches a "
+                                                                 "stored result is served from the host's content-addressed store (OT-ACTION HIT); spec "
+                                                                 "field action_cache")
     pp_ = sub.add_parser("private-provenance", help="FLOW-FLEET-R1: write PROVENANCE (kind private) for a private kit that signed off outside run-item "
                                                     "(seal the tree now; counts when sealed + routed LEC EQUIVALENT + flow tag)")
     pp_.add_argument("spec", help="private spec dir or its spec.json")

@@ -1,0 +1,881 @@
+#!/usr/bin/env python3
+"""ot_action.py: run one flow stage as a cached, sandboxed ACTION (TOOL-CAS, FABLE-INFRA-GAPS G1 + G11; OWNER 11-29 "the way commercial tools
+do": Bazel action cache + sandbox, ccache direct mode for discovered inputs).
+
+  ot_action.py run --stage S --work W [--root TOK=PATH ...] [--token TOK=STR ...] [--sandbox auto|on|off] [--lookup-only] [--no-lookup]
+                   [--peers] [--exclude GLOB ...] [--store ST] -- CMD [ARG ...]
+  ot_action.py key  (same arguments)        print the primary key and the canonical action description (G11: the hermetic key of a stage)
+
+WHAT AN ACTION IS.  CMD run with cwd = the caller's cwd, writing ONLY into the work dir W (the kit / attempt dir).  Its result is
+  * the W DELTA: every file created or changed under W (content, mode), every path deleted, the full listing of every directory it created
+    or changed; W/logs/ (ot-run's own logs) and W/.ot-action/ (receipts) are never part of it;
+  * its stdout and stderr (replayed on a hit: kit_wave parses stage output) and rc (only rc 0 is cached).
+ROOTS make the action relocatable: W is always root W; the caller adds the launch tree (T), the rt (RT), ... Every occurrence of a root path
+(and of a --token string such as the rt sha) in argv, cwd, env, the files it reads and the files it writes is replaced by @@OTA:<TOK>@@
+before hashing / storing, and the current values are substituted back when a result is materialised.  So a new attempt dir, or an rt move,
+hits the cache whenever the CONTENT the stage read is unchanged.  A binary output that contains a root path is not rewritten: its entry is
+pinned to those root values (only hits where they are equal).
+
+KEY (two levels, ccache "direct mode").  pk = sha256 of the normalized description (stage, argv, cwd, kept env, root tokens, system
+fingerprint, schema).  Under pk, each entry records the READ SET the stage actually used, discovered by strace on the run that made it:
+every file opened for reading (F: sha256 of its normalized content), every directory listed (D: sha of the sorted names), every path
+probed by stat / access / readlink (S:<type> / L:<target>), every probe that found nothing (M), every binary executed (F).  For paths under
+W the fingerprint is of W's state BEFORE the stage (a file the stage rewrote is keyed on what it read, not on what it wrote).  System
+paths (/usr, /lib, /etc, /proc, /dev, ~/.local, ...) are covered by the system fingerprint instead; content-keyed tool memo caches
+(/var/tmp/ot-*, ~/.cache, __pycache__) are ignored.  A lookup HITS the most recently used entry whose every read matches now.
+On a miss the reason is printed: the first read that differs (Bazel --explain).
+
+SANDBOX.  --sandbox auto|on: CMD runs under bwrap with the host read-only except W, a private /tmp, /var/tmp, ~/.cache and /dev/shm.
+A write anywhere else fails inside the sandbox; under auto, a stage that then fails with a write refused outside W is re-run once without
+the sandbox (SANDBOX-ESCAPE, never cached).  Without bwrap (or --sandbox off) the trace still catches every write outside W.
+IMPURE actions are run but never cached: a write outside W (and the allowed caches), a network connect, an ssh / scp / rsync / curl / docker
+exec (a container's reads cannot be traced; declare such steps through their own inputs instead), an untraceable relative path.
+
+Exit: CMD's rc (hit: 0); --lookup-only miss: 10; usage 2.  Every run appends one line to <store>/ac/log.jsonl (ot_cas.py ac-stats) and
+writes W/.ot-action/<stage>.json (key, entry, event, read and output counts, seconds).  Stdlib only."""
+import argparse
+import fnmatch
+import hashlib
+import json
+import os
+import platform
+import re
+import shutil
+import stat
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import ot_cas as CAS  # noqa: E402
+import ot_store as OS  # noqa: E402
+
+SCHEMA = "opentallas.ot_action.v1"
+MISS_RC = 10
+TOKEN_FMT = "@@OTA:{}@@"
+SYSTEM_PREFIX = ("/usr/", "/lib/", "/lib32/", "/lib64/", "/libx32/", "/bin/", "/sbin/", "/etc/", "/proc/", "/sys/", "/dev/", "/run/",
+                 "/snap/", "/var/lib/", "/var/cache/", "/opt/")
+HOME = os.path.expanduser("~")
+USER_SYSTEM = (HOME + "/.local/lib/", HOME + "/.local/bin/", HOME + "/.local/share/", HOME + "/.local/state/", HOME + "/.cache/",
+               HOME + "/.config/")          # NOT ~/.local/opentallas-tools: the pinned yosys / verilator / OpenROAD builds are hashed like any tool
+IGNORE_GLOBS = ("*/__pycache__/*", "*.pyc", "/var/tmp/ot-*")      # content-keyed tool memo caches and byte code
+WRITE_OK_PREFIX = ("/dev/", HOME + "/.cache/", "/var/tmp/ot-")    # + the action's private tmp (all of /tmp inside the sandbox)
+NET_TOOLS = ("ssh", "scp", "sftp", "rsync", "curl", "wget", "docker", "podman", "nc", "git-remote-http", "git-remote-https")
+EXCLUDE = ("logs", "logs/*", ".ot-action", ".ot-action/*")
+# The key's AMBIENT environment: what the scheduler passes through (kit_wave exports a stage's flow env inside its command, which is argv).
+# PATH and HOME are not in it: every binary a stage executes is a traced, hashed read.  Dropped: ot-run / ot-heavy job bookkeeping, the
+# TOOLSTALE reference (the rt/current of the moment, a label, not an input), resource caps, terminal noise.
+ENV_KEEP = re.compile(r"^(OT_|PYTHON|LD_LIBRARY_PATH$|LD_PRELOAD$|LANG$|LC_ALL$|LC_CTYPE$|LC_NUMERIC$|TZ$|YOSYS|VERILATOR|OPENROAD|ORFS|FLOW_|PLATFORM$|DESIGN_)")
+ENV_DROP = re.compile(r"^(OT_HEAVY_|OT_RUN_|OT_LANE$|OT_JOB|OT_TICKET|OT_ACTION_|OT_CAS_|OT_STORE$|OT_BUILD_HASH_CACHE$|OT_PUSH_|"
+                      r"OT_TOOLSTALE_RT$|OT_VL_JCAP_|OT_SCRATCH$|PYTHONDONTWRITEBYTECODE$|PYTHONUNBUFFERED$)")
+TRACE_SYSCALLS = ("open,openat,openat2,creat,execve,execveat,stat,lstat,newfstatat,statx,access,faccessat,faccessat2,readlink,readlinkat,"
+                  "getdents64,rename,renameat,renameat2,unlink,unlinkat,mkdir,mkdirat,rmdir,link,linkat,symlink,symlinkat,truncate,connect,"
+                  "chdir,fchdir,clone,clone3,fork,vfork")
+
+
+def tok(name):
+    return TOKEN_FMT.format(name)
+
+
+# ---- normalization ------------------------------------------------------------------------------------------------------------------------------
+class Roots:
+    """root tokens <-> current values.  Both the path as given and its realpath map to the token; longer values are replaced first.
+    A value is replaced only as a whole name: a root path not followed by a name character (so /x/w never matches inside /x/w2), a token
+    string (an rt sha, an attempt file name) not touching a letter or digit on either side (so a sha12 never matches the head of a sha40)."""
+
+    PATH_TAIL = r"(?![A-Za-z0-9_.@+-])"
+    TOK_HEAD, TOK_TAIL = r"(?<![A-Za-z0-9])", r"(?![A-Za-z0-9])"      # a root path may follow a flag letter (-I/srv/..): no head rule for paths
+
+    def __init__(self, roots=(), tokens=()):
+        self.paths = {}                      # token -> current value (as given)
+        self.pairs = []                      # (value, token, is_path)
+        for name, p in roots:
+            p = p.rstrip("/") or "/"
+            self.paths[name] = p
+            for v in {p, os.path.realpath(p)}:
+                self.pairs.append((v, tok(name), True))
+        for name, s in tokens:
+            if s:
+                self.paths[name] = s
+                self.pairs.append((s, tok(name), False))
+        self.pairs.sort(key=lambda x: -len(x[0]))
+        pat = lambda v, isp: (re.escape(v) + self.PATH_TAIL) if isp else (self.TOK_HEAD + re.escape(v) + self.TOK_TAIL)  # noqa: E731
+        self.rx = [(v, re.compile(pat(v, isp)), t) for v, t, isp in self.pairs]
+        self.brx = [(v.encode(), re.compile(pat(v, isp).encode()), t.encode()) for v, t, isp in self.pairs]
+        self.salt = CAS.sha_bytes(CAS.canon(sorted(self.pairs)))[:16]
+
+    def norm(self, s):
+        for v, rx, t in self.rx:
+            if v in s:
+                s = rx.sub(lambda _m, t=t: t, s)
+        return s
+
+    def norm_b(self, b):
+        for v, rx, t in self.brx:
+            if v in b:
+                b = rx.sub(lambda _m, t=t: t, b)
+        return b
+
+    def denorm(self, s):
+        for name, v in self.paths.items():
+            s = s.replace(tok(name), v)
+        return s
+
+    def denorm_b(self, b):
+        for name, v in self.paths.items():
+            b = b.replace(tok(name).encode(), v.encode())
+        return b
+
+    def tokens_in(self, b):
+        return sorted({t.decode()[6:-2] for v, rx, t in self.brx if v in b and rx.search(b)})
+
+    def path_of(self, npath):
+        """normalized path -> current absolute path"""
+        return self.denorm(npath)
+
+
+def is_text(b):
+    return b"\x00" not in b[:65536]
+
+
+def sysfp():
+    """what stands in for every system path: interpreter, distribution, machine"""
+    osr = ""
+    try:
+        osr = "".join(ln for ln in open("/etc/os-release") if ln.startswith(("ID=", "VERSION_ID=")))
+    except OSError:
+        pass
+    py = ""
+    try:
+        py = subprocess.run(["python3", "-c", "import sys;print(sys.version)"], capture_output=True, text=True, timeout=30).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return {"machine": platform.machine(), "os": osr.strip(), "python3": py}
+
+
+def kept_env(environ, roots):
+    return {k: roots.norm(v) for k, v in sorted(environ.items()) if ENV_KEEP.match(k) and not ENV_DROP.match(k)}
+
+
+def description(stage, argv, cwd, environ, roots, system=None):
+    return {"schema": SCHEMA, "stage": stage, "argv": [roots.norm(a) for a in argv], "cwd": roots.norm(cwd),
+            "env": kept_env(environ, roots), "roots": sorted(roots.paths), "sys": system if system is not None else sysfp(),
+            "salt": os.environ.get("OT_ACTION_SALT", "")}
+
+
+def primary_key(desc):
+    return CAS.sha_bytes(CAS.canon(desc))
+
+
+# ---- fingerprints -------------------------------------------------------------------------------------------------------------------------------
+def file_digest(path, roots, hc, st=None):
+    st = st or os.stat(path)
+    d = hc.get(st, roots.salt) if hc else None
+    if d:
+        hc.n_hit += 1
+        return d
+    with open(path, "rb") as fh:
+        data = fh.read()
+    d = CAS.sha_bytes(roots.norm_b(data))
+    if hc:
+        hc.put(st, roots.salt, d)
+        hc.n_hash += 1
+    return d
+
+
+def names_digest(names, roots=None):
+    return CAS.sha_bytes("\n".join(sorted(roots.norm(n) if roots else n for n in names)).encode())
+
+
+def listing(path, W=None, excl=(), roots=None):
+    """sha of the sorted (token-normalized) names; under the work dir the excluded entries (logs, receipts) are not part of a listing"""
+    names = sorted(os.listdir(path))
+    if W is not None:
+        rd = os.path.relpath(path, W)
+        rd = "" if rd == "." else rd
+        names = [n for n in names if not excluded(os.path.join(rd, n), excl) and not n.startswith(".ota.")]
+    return names_digest(names, roots)
+
+
+def ftype(st):
+    return "d" if stat.S_ISDIR(st.st_mode) else "l" if stat.S_ISLNK(st.st_mode) else "f" if stat.S_ISREG(st.st_mode) else "o"
+
+
+def fingerprint(path, kind, roots, hc, W=None):
+    """kind: F content, D listing, S stat type, L readlink -> fingerprint string as of now"""
+    try:
+        if kind == "L":
+            return "L:" + roots.norm(os.readlink(path))
+        st = os.stat(path) if kind != "S" else os.lstat(path)
+    except FileNotFoundError:
+        return "M"
+    except NotADirectoryError:
+        return "M"
+    except OSError as e:
+        return f"E:{e.errno}"
+    if kind == "F":
+        if not stat.S_ISREG(st.st_mode):
+            return "S:" + ftype(st)
+        return "F:" + file_digest(path, roots, hc, st)
+    if kind == "D":
+        if not stat.S_ISDIR(st.st_mode):
+            return "S:" + ftype(st)
+        return "D:" + listing(path, W if W and under(path, W) else None, EXCLUDE, roots)
+    return "S:" + ftype(st)
+
+
+# ---- work-dir snapshots -------------------------------------------------------------------------------------------------------------------------
+def excluded(rel, excl):
+    return any(fnmatch.fnmatch(rel, g) for g in excl)
+
+
+def snapshot(W, excl=EXCLUDE):
+    """-> {"files": {rel: (ino, size, mtime_ns, mode)}, "links": {rel: target}, "dirs": {rel: sorted names}}"""
+    files, links, dirs = {}, {}, {}
+    for dp, dns, fns in os.walk(W):
+        rd = os.path.relpath(dp, W)
+        rd = "" if rd == "." else rd
+        keep_d = []
+        for dn in dns:
+            rel = os.path.join(rd, dn)
+            if excluded(rel, excl):
+                continue
+            if os.path.islink(os.path.join(dp, dn)):
+                fns.append(dn)
+            else:
+                keep_d.append(dn)
+        dns[:] = keep_d
+        names = []
+        for fn in fns:
+            rel = os.path.join(rd, fn)
+            if excluded(rel, excl):
+                continue
+            names.append(fn)
+            p = os.path.join(dp, fn)
+            st = os.lstat(p)
+            if stat.S_ISLNK(st.st_mode):
+                links[rel] = os.readlink(p)
+            elif stat.S_ISREG(st.st_mode):
+                files[rel] = (st.st_ino, st.st_size, st.st_mtime_ns, stat.S_IMODE(st.st_mode))
+        dirs[rd] = sorted(names + keep_d)
+    return {"files": files, "links": links, "dirs": dirs}
+
+
+def pre_digests(W, snap, roots, hc):
+    return {rel: file_digest(os.path.join(W, rel), roots, hc) for rel in snap["files"]}
+
+
+# ---- strace parsing -----------------------------------------------------------------------------------------------------------------------------
+_CSTR = re.compile(r'"((?:[^"\\]|\\.)*)"(\.\.\.)?')
+_DIRFD = re.compile(r'^(AT_FDCWD|-?\d+)<([^>]*)>')
+_LINE = re.compile(r"^(\d+)\s+(.*)$")
+AT_CALLS = frozenset(("openat", "openat2", "newfstatat", "statx", "faccessat", "faccessat2", "readlinkat", "renameat", "renameat2",
+                      "unlinkat", "mkdirat", "linkat", "symlinkat", "execveat"))
+
+
+def _unescape(s):
+    if "\\" not in s:
+        return s
+    try:
+        return s.encode("latin-1", "backslashreplace").decode("unicode_escape").encode("latin-1").decode("utf-8", "replace")
+    except (UnicodeDecodeError, UnicodeEncodeError):
+        return s
+
+
+def trace_lines(fh):
+    """yield (pid, complete syscall text) with <unfinished ...> / <... resumed> joined"""
+    pend = {}
+    for raw in fh:
+        m = _LINE.match(raw.rstrip("\n"))
+        if not m:
+            continue
+        pid, body = m.group(1), m.group(2)
+        if body.endswith("<unfinished ...>"):
+            pend[pid] = body[: -len("<unfinished ...>")].rstrip()
+            continue
+        if body.startswith("<..."):
+            head = pend.pop(pid, None)
+            i = body.find("resumed>")
+            if head is None or i < 0:
+                continue
+            body = head + body[i + len("resumed>"):]
+        yield pid, body
+
+
+class Trace:
+    """the read set, writes and impurities of one traced run"""
+
+    def __init__(self):
+        self.reads = {}            # abs path -> kind (F > D > L > S > M)
+        self.writes = set()        # abs paths written / created / removed (outside-W check)
+        self.impure = []
+        self.unresolved = 0
+        self.unresolved_samples = []
+        self.erofs = []            # writes refused inside the sandbox
+        self.cwd = {}              # pid -> cwd (chdir / fork inheritance), for the non-*at calls
+
+    RANK = {"F": 5, "D": 4, "L": 3, "S": 2, "M": 1}
+
+    def miss(self, body):
+        self.unresolved += 1
+        if len(self.unresolved_samples) < 5:
+            self.unresolved_samples.append(body[:200])
+
+    def read(self, p, kind):
+        if not p.startswith("/"):
+            self.unresolved += 1
+            return
+        p = os.path.normpath(p)
+        old = self.reads.get(p)
+        if old is None or self.RANK[kind] > self.RANK[old]:
+            self.reads[p] = kind
+
+
+def _path_arg(args, idx_str=0, at=False, cwd=None):
+    """-> (absolute path or None) of the idx-th string argument, resolved against the dirfd annotation for *at calls and against the
+    tracked cwd of the process for the others"""
+    strs = _CSTR.findall(args)
+    if len(strs) <= idx_str:
+        return None
+    s, trunc = strs[idx_str]
+    if trunc:
+        return None
+    s = _unescape(s)
+    if s.startswith("/"):
+        return s
+    if at:
+        # the dirfd that precedes this string
+        pre = args[: args.find('"' + strs[idx_str][0] + '"')]
+        parts = [x.strip() for x in pre.split(",") if x.strip()]
+        m = _DIRFD.match(parts[-1]) if parts else None
+        if m and m.group(2).startswith("/"):
+            return os.path.join(m.group(2), s) if s else m.group(2)
+        return None
+    if cwd and s:
+        return os.path.join(cwd, s)
+    return None
+
+
+def parse_trace(path, cwd0=None):
+    T = Trace()
+    with open(path, errors="replace") as fh:
+        lines = list(trace_lines(fh))
+    parent = {}
+    for pid, body in lines:                          # pass 1: who forked whom (a child's lines can precede its parent's resumed clone)
+        if body.startswith(("clone(", "clone3(", "fork(", "vfork(")):
+            r = body.rpartition(") = ")[2].strip().split()
+            if r and r[0].isdigit():
+                parent.setdefault(r[0], pid)
+    for pid, body in lines:
+        if True:
+            name, _, rest = body.partition("(")
+            args, sep, ret = rest.rpartition(") = ")
+            if not sep:
+                continue
+            ret = ret.strip()
+            if pid not in T.cwd:                     # first line of a process: the cwd of its parent at that point
+                T.cwd[pid] = T.cwd.get(parent.get(pid), cwd0)
+            cwd = T.cwd[pid]
+            if name in ("clone", "clone3", "fork", "vfork"):
+                child = ret.split()[0] if ret and ret.split()[0].isdigit() else None
+                if child and child not in T.cwd:
+                    T.cwd[child] = cwd
+                continue
+            if name == "chdir":
+                if ret.startswith("0"):
+                    p = _path_arg(args, 0, cwd=cwd)
+                    if p:
+                        T.cwd[pid] = os.path.normpath(p)
+                continue
+            if name == "fchdir":
+                m = _DIRFD.match(args.strip())
+                if ret.startswith("0") and m and m.group(2).startswith("/"):
+                    T.cwd[pid] = m.group(2)
+                continue
+            ok = not ret.startswith("-1") and not ret.startswith("?")
+            err = ret.split()[1] if ret.startswith("-1") and len(ret.split()) > 1 else ""
+            at = name in AT_CALLS
+            if name in ("open", "openat", "openat2", "creat"):
+                p = _path_arg(args, 0, at=name != "open" and name != "creat", cwd=cwd)
+                flags = args.rsplit('"', 1)[-1]
+                wr = name == "creat" or any(f in flags for f in ("O_WRONLY", "O_RDWR", "O_CREAT", "O_TRUNC"))
+                if p is None:
+                    if not ok:
+                        continue
+                    m = re.search(r"<([^>]*)>", ret)
+                    p = m.group(1) if m else None
+                    if p is None:
+                        T.miss(body)
+                        continue
+                if wr:
+                    T.writes.add(os.path.normpath(p))
+                    if err in ("EROFS", "EACCES", "EPERM"):
+                        T.erofs.append(os.path.normpath(p))
+                    if ok and "O_RDWR" in flags:
+                        T.read(p, "F")
+                    continue
+                if not ok:
+                    if err in ("ENOENT", "ENOTDIR"):
+                        T.read(p, "M")
+                    continue
+                if "O_DIRECTORY" in flags or "O_PATH" in flags:
+                    T.read(p, "S")
+                else:
+                    T.read(p, "F")
+            elif name in ("stat", "lstat", "newfstatat", "statx", "access", "faccessat", "faccessat2"):
+                p = _path_arg(args, 0, at=at, cwd=cwd)
+                if p is None:
+                    if '""' not in args:         # fstat-by-fd (empty path) is not a probe
+                        T.miss(body)
+                    continue
+                if ok:
+                    T.read(p, "S")
+                elif err in ("ENOENT", "ENOTDIR"):
+                    T.read(p, "M")
+            elif name in ("readlink", "readlinkat"):
+                p = _path_arg(args, 0, at=at, cwd=cwd)
+                if p is None:
+                    T.miss(body)
+                elif ok:
+                    T.read(p, "L")
+                elif err in ("ENOENT", "ENOTDIR"):
+                    T.read(p, "M")
+                else:
+                    T.read(p, "S")
+            elif name == "getdents64":
+                m = _DIRFD.match(args.strip())
+                if m and m.group(2).startswith("/"):
+                    T.read(m.group(2), "D")
+            elif name in ("execve", "execveat"):
+                p = _path_arg(args, 0, at=name == "execveat", cwd=cwd)
+                if p is None:
+                    continue
+                if ok:
+                    T.read(p, "F")
+                    if os.path.basename(p) in NET_TOOLS:
+                        T.impure.append(f"exec {os.path.basename(p)}")
+                elif err in ("ENOENT", "ENOTDIR"):
+                    T.read(p, "M")
+            elif name in ("rename", "renameat", "renameat2", "link", "linkat", "symlink", "symlinkat"):
+                n = len(_CSTR.findall(args))
+                for i in range(n):
+                    if name.startswith("symlink") and i == 0:
+                        continue                           # a symlink's first argument is its target text
+                    p = _path_arg(args, i, at=at, cwd=cwd)
+                    if p:
+                        T.writes.add(os.path.normpath(p))
+                        if err in ("EROFS", "EACCES", "EPERM"):
+                            T.erofs.append(os.path.normpath(p))
+            elif name in ("unlink", "unlinkat", "mkdir", "mkdirat", "rmdir", "truncate"):
+                p = _path_arg(args, 0, at=at, cwd=cwd)
+                if p:
+                    T.writes.add(os.path.normpath(p))
+                    if err in ("EROFS", "EACCES", "EPERM"):
+                        T.erofs.append(os.path.normpath(p))
+            elif name == "connect":
+                if "AF_INET" in args:
+                    T.impure.append("network connect")
+                elif "docker.sock" in args:
+                    T.impure.append("docker socket")
+    return T
+
+
+def ignored(p, private=()):
+    if p.startswith(SYSTEM_PREFIX) or p.startswith(USER_SYSTEM) or p.startswith(tuple(private)) or p in ("/", "/srv", "/home", HOME, "/tmp"):
+        return True
+    return any(fnmatch.fnmatch(p, g) for g in IGNORE_GLOBS)
+
+
+def under(p, root):
+    return p == root or p.startswith(root.rstrip("/") + "/")
+
+
+# ---- sandbox ------------------------------------------------------------------------------------------------------------------------------------
+def bwrap_argv(W, tmpdir, cwd):
+    b = shutil.which("bwrap")
+    if not b:
+        return None
+    a = [b, "--unshare-user", "--die-with-parent", "--ro-bind", "/", "/", "--dev-bind", "/dev", "/dev",
+         "--bind", tmpdir, tmpdir, "--bind", W, W]
+    for d in ("/tmp", "/var/tmp", HOME + "/.cache", "/dev/shm"):          # writable, but a write there is still checked by the trace
+        if os.path.isdir(d) and os.access(d, os.W_OK):
+            a += ["--bind", d, d]
+    return a + ["--chdir", cwd, "--"]
+
+
+def sandbox_works(W, tmpdir):
+    a = bwrap_argv(W, tmpdir, "/")
+    if not a:
+        return False
+    try:
+        return subprocess.run(a + ["true"], capture_output=True, timeout=60).returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
+def _pump(src, sinks):
+    for chunk in iter(lambda: src.read1(65536) if hasattr(src, "read1") else src.read(65536), b""):
+        for s in sinks:
+            if hasattr(s, "buffer"):
+                s.buffer.write(chunk)
+                s.flush()
+            else:
+                s.write(chunk)
+
+
+def run_traced(cmd, cwd, W, tmpdir, sandbox, environ):
+    """-> (rc, stdout bytes, stderr bytes, trace path, sandboxed)"""
+    tr = os.path.join(tmpdir, "trace.txt")
+    st = shutil.which("strace")
+    if not st:
+        raise RuntimeError("strace is required to record an action")
+    argv = [st, "-f", "-qq", "-y", "-s", "16384", "--seccomp-bpf", "-e", "trace=" + TRACE_SYSCALLS, "-o", tr, "--"] + cmd
+    if sandbox:
+        argv = bwrap_argv(W, tmpdir, cwd) + argv
+    out, err = bytearray(), bytearray()
+
+    class Buf:
+        def __init__(self, b):
+            self.b = b
+
+        def write(self, c):
+            self.b.extend(c)
+    environ = dict(environ, TMPDIR=tmpdir)            # temp files go to the private tmp (TMPDIR is not part of the key)
+    p = subprocess.Popen(argv, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=environ)
+    t1 = threading.Thread(target=_pump, args=(p.stdout, [sys.stdout, Buf(out)]))
+    t2 = threading.Thread(target=_pump, args=(p.stderr, [sys.stderr, Buf(err)]))
+    t1.start()
+    t2.start()
+    rc = p.wait()
+    t1.join()
+    t2.join()
+    return rc, bytes(out), bytes(err), tr
+
+
+# ---- recording ----------------------------------------------------------------------------------------------------------------------------------
+def build_entry(pk, desc, W, pre, pre_dig, post, T, roots, hc, store, stdout, stderr, rc, wall, private=()):
+    """-> (entry, why_impure list).  private: the action's own tmp prefixes (its reads are self-made, its writes are free)"""
+    why = list(T.impure)
+    Wr = os.path.realpath(W)
+    private = tuple(x.rstrip("/") + "/" for x in private)
+    outside = sorted(p for p in T.writes if not (under(p, W) or under(p, Wr)) and not p.startswith(WRITE_OK_PREFIX + private)
+                     and not any(fnmatch.fnmatch(p, g) for g in IGNORE_GLOBS))
+    if outside:
+        why.append("writes outside W: " + ", ".join(outside[:5]) + (f" (+{len(outside) - 5})" if len(outside) > 5 else ""))
+    if T.unresolved:
+        why.append(f"{T.unresolved} path(s) the trace could not resolve, e.g. " + " | ".join(T.unresolved_samples[:3]))
+    reads = {}
+    for p, kind in sorted(T.reads.items()):
+        if ignored(p, private):
+            continue
+        rel = None
+        for base in (W, Wr):
+            if under(p, base):
+                rel = os.path.relpath(p, base)
+                rel = "" if rel == "." else rel
+        if rel is not None:
+            if excluded(rel, EXCLUDE):
+                continue
+            np = tok("W") + ("/" + roots.norm(rel) if rel else "")
+            # the W state BEFORE the stage
+            if rel in pre["files"]:
+                reads[np] = ("F:" + pre_dig[rel]) if kind == "F" else ("S:f" if kind in ("S", "D") else "S:f")
+            elif rel in pre["links"]:
+                reads[np] = "L:" + roots.norm(pre["links"][rel]) if kind == "L" else "S:l"
+            elif rel in pre["dirs"]:
+                reads[np] = ("D:" + names_digest(pre["dirs"][rel], roots)) if kind == "D" else "S:d"
+            else:
+                reads[np] = "M"
+            continue
+        np = roots.norm(p)
+        reads[np] = fingerprint(p, kind, roots, hc)
+    # outputs: the W delta
+    files, links, dirs, reloc, pinned = {}, {}, [], [], {}
+    for rel, meta in sorted(post["files"].items()):
+        old = pre["files"].get(rel)
+        if old and old[:3] == meta[:3] and old[3] == meta[3]:
+            continue
+        p = os.path.join(W, rel)
+        with open(p, "rb") as fh:
+            data = fh.read()
+        if is_text(data):
+            nd = roots.norm_b(data)
+            if nd != data:
+                reloc.append(roots.norm(rel))
+            if any(tok(n).encode() in data for n in roots.paths):
+                why.append(f"output {rel} already contains a root token")
+        else:
+            nd = data
+            for n in roots.tokens_in(data):
+                pinned[n] = roots.paths[n]
+        files[roots.norm(rel)] = [OS.put_bytes(store, nd), len(nd), bool(meta[3] & 0o111)]
+        if old:                                           # rewritten in place: keyed on its content before the stage
+            reads.setdefault(tok("W") + "/" + roots.norm(rel), "F:" + pre_dig[rel])
+    for rel, t in sorted(post["links"].items()):
+        if pre["links"].get(rel) != t:
+            links[roots.norm(rel)] = roots.norm(t)
+    deleted = sorted(roots.norm(x) for x in (set(pre["files"]) - set(post["files"]) | set(pre["links"]) - set(post["links"])
+                                             | {d for d in pre["dirs"] if d and d not in post["dirs"]}))
+    listings = {}
+    for d, names in sorted(post["dirs"].items()):
+        if pre["dirs"].get(d) != names:
+            listings[roots.norm(d)] = sorted(roots.norm(n) for n in names)
+            if d not in pre["dirs"]:
+                dirs.append(roots.norm(d))
+    tree = {"schema": OS.TREE_SCHEMA, "files": files, "links": links, "dirs": sorted(dirs)}
+    tree_sha = OS.put_bytes(store, json.dumps(tree, sort_keys=True, separators=(",", ":")).encode())
+    std = {"stdout": roots.norm_b(stdout).decode("utf-8", "replace"), "stderr": roots.norm_b(stderr).decode("utf-8", "replace")}
+    std_sha = OS.put_bytes(store, CAS.canon(std))
+    modes = {roots.norm(rel): meta[3] for rel, meta in post["files"].items() if roots.norm(rel) in files}
+    entry = {"pk": pk, "stage": desc["stage"], "desc": desc, "reads": reads, "outputs": tree_sha, "modes": modes, "reloc": reloc,
+             "pinned_roots": pinned, "deleted": deleted, "listings": listings, "stdout": std_sha, "rc": rc, "wall_s": round(wall, 1),
+             "host": os.uname().nodename, "recorded_at": time.time(), "n_outputs": len(files), "out_bytes": sum(v[1] for v in files.values())}
+    return entry, why
+
+
+# ---- lookup / materialise -----------------------------------------------------------------------------------------------------------------------
+def check_entry(e, roots, hc, W):
+    """-> None (hit) or the first differing read 'path: was X, now Y'"""
+    for n, v in (e.get("pinned_roots") or {}).items():
+        if roots.paths.get(n) != v:
+            return f"binary output pinned to {n}={v}, now {roots.paths.get(n)}"
+    reads = e.get("reads") or {}
+    # W reads first (cheap, most likely to differ), then the rest
+    order = sorted(reads, key=lambda k: (not k.startswith(tok("W")), k))
+    for np in order:
+        want = reads[np]
+        p = roots.path_of(np)
+        kind = want[0] if want[0] in "FDLS" else ("S" if want == "M" else "S")
+        if want == "M":
+            got = "M" if not os.path.lexists(p) else "exists"
+        elif want.startswith("E:"):
+            continue
+        else:
+            got = fingerprint(p, kind, roots, hc, W)
+        if got != want:
+            return f"{np}: was {want[:20]}, now {got[:20]}"
+    return None
+
+
+def materialise(e, W, roots, store, read_obj):
+    tree = json.loads(read_obj(e["outputs"]))
+    D = roots.denorm
+    for rel in e.get("deleted") or []:
+        p = os.path.join(W, D(rel))
+        if os.path.islink(p) or os.path.isfile(p):
+            os.unlink(p)
+        elif os.path.isdir(p):
+            shutil.rmtree(p)
+    for d in sorted(set(tree.get("dirs") or []) | set(e.get("listings") or {})):
+        p = os.path.join(W, D(d))
+        if os.path.lexists(p) and not os.path.isdir(p):
+            os.unlink(p)
+        os.makedirs(p, exist_ok=True)
+    reloc = set(e.get("reloc") or [])
+    modes = e.get("modes") or {}
+    for rel, (sha, _size, exe) in sorted(tree["files"].items()):
+        data = read_obj(sha)
+        if rel in reloc:
+            data = roots.denorm_b(data)
+        p = os.path.join(W, D(rel))
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        if os.path.isdir(p) and not os.path.islink(p):
+            shutil.rmtree(p)
+        fd, tmp = tempfile.mkstemp(dir=os.path.dirname(p), prefix=".ota.")
+        with os.fdopen(fd, "wb") as fh:
+            fh.write(data)
+        os.chmod(tmp, int(modes.get(rel, 0o755 if exe else 0o644)))
+        os.replace(tmp, p)
+    for rel, t in sorted((tree.get("links") or {}).items()):
+        p = os.path.join(W, D(rel))
+        if os.path.lexists(p):
+            if os.path.isdir(p) and not os.path.islink(p):
+                shutil.rmtree(p)
+            else:
+                os.unlink(p)
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        os.symlink(roots.denorm(t), p)
+    for d, names in (e.get("listings") or {}).items():          # a directory the stage made or changed ends with exactly its listing
+        p = os.path.join(W, D(d))
+        keep = {D(n) for n in names}
+        for n in os.listdir(p) if os.path.isdir(p) else []:
+            rel = os.path.join(D(d), n) if d else n
+            if n in keep or excluded(rel, EXCLUDE) or n.startswith(".ota."):
+                continue
+            q = os.path.join(p, n)
+            if os.path.isdir(q) and not os.path.islink(q):
+                shutil.rmtree(q)
+            else:
+                os.unlink(q)
+    return json.loads(read_obj(e["stdout"]))
+
+
+def receipt(W, stage, rec):
+    d = os.path.join(W, ".ot-action")
+    try:
+        os.makedirs(d, exist_ok=True)
+        with open(os.path.join(d, stage + ".json"), "w") as fh:
+            json.dump(rec, fh, indent=1, sort_keys=True)
+    except OSError:
+        pass
+
+
+# ---- main ---------------------------------------------------------------------------------------------------------------------------------------
+def parse_kv(items, what):
+    out = []
+    for x in items or []:
+        if "=" not in x:
+            raise SystemExit(f"ot_action: {what} {x!r} is not NAME=VALUE")
+        k, v = x.split("=", 1)
+        if not re.fullmatch(r"[A-Z][A-Z0-9_]*", k) or k == "W" and what == "--root":
+            raise SystemExit(f"ot_action: bad {what} name {k!r}")
+        out.append((k, v))
+    return out
+
+
+def lookup(store, pk, roots, hc, W, peers=False, log=print):
+    """-> (entry, read_obj, why_miss)"""
+    entries = CAS.ac_entries(store, pk)
+    why = "no entry for this action key" if not entries else ""
+    for e in entries:
+        r = check_entry(e, roots, hc, W)
+        if r is None:
+            return e, (lambda s: CAS.read_object(store, s)), ""
+        why = why or r
+    if peers:
+        for host, e in CAS.peer_entries(pk, store):
+            r = check_entry(e, roots, hc, W)
+            if r is None:
+                try:
+                    tree_sha = e["outputs"]
+                    CAS.fetch_many(store, [tree_sha, e["stdout"]], host)
+                    CAS.ac_put(store, e)
+                except (CAS.CasError, OSError, subprocess.SubprocessError) as x:
+                    log(f"OT-ACTION peer {host} entry unusable: {x}")
+                    continue
+                e = CAS.ac_entries(store, pk)[0] if CAS.ac_entries(store, pk) else e
+                return e, (lambda s: CAS.read_object(store, s)), ""
+            why = why or f"peer {host}: {r}"
+    return None, None, why
+
+
+def main(argv=None):
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if "--" not in argv:
+        print(__doc__.split("\n\n")[1], file=sys.stderr)
+        return 2
+    i = argv.index("--")
+    head, cmd = argv[:i], argv[i + 1:]
+    ap = argparse.ArgumentParser(prog="ot_action.py")
+    ap.add_argument("op", choices=("run", "key"))
+    ap.add_argument("--stage", required=True)
+    ap.add_argument("--work", required=True)
+    ap.add_argument("--root", action="append", default=[])
+    ap.add_argument("--token", action="append", default=[])
+    ap.add_argument("--store")
+    ap.add_argument("--sandbox", choices=("auto", "on", "off"), default=os.environ.get("OT_ACTION_SANDBOX", "auto"))
+    ap.add_argument("--lookup-only", action="store_true")
+    ap.add_argument("--no-lookup", action="store_true")
+    ap.add_argument("--no-store", action="store_true")
+    ap.add_argument("--peers", action="store_true")
+    ap.add_argument("--exclude", action="append", default=[])
+    a = ap.parse_args(head)
+    if not cmd or not re.fullmatch(r"[A-Za-z0-9_.-]+", a.stage):
+        ap.error("need a stage name and a command")
+    W = os.path.abspath(a.work)
+    if not os.path.isdir(W):
+        print(f"OT-ACTION USAGE: work dir {W} does not exist", file=sys.stderr)
+        return 2
+    global EXCLUDE
+    EXCLUDE = tuple(EXCLUDE) + tuple(a.exclude)
+    roots = Roots([("W", W)] + parse_kv(a.root, "--root"), parse_kv(a.token, "--token"))
+    cwd = os.getcwd()
+    desc = description(a.stage, cmd, cwd, os.environ, roots)
+    pk = primary_key(desc)
+    if a.op == "key":
+        print(json.dumps({"pk": pk, "desc": desc}, indent=1, sort_keys=True))
+        return 0
+    store = a.store or CAS.store_for(W)
+    hc = CAS.HashCache(store)
+    t0 = time.time()
+    rec = {"stage": a.stage, "pk": pk}
+    try:
+        if not a.no_lookup:
+            e, read_obj, why = lookup(store, pk, roots, hc, W, peers=a.peers, log=lambda m: print(m, file=sys.stderr))
+            lk = time.time() - t0
+            if e:
+                std = materialise(e, W, roots, store, read_obj)
+                CAS.touch_used(e)
+                sys.stdout.write(roots.denorm(std.get("stdout") or ""))
+                sys.stdout.flush()
+                sys.stderr.write(roots.denorm(std.get("stderr") or ""))
+                saved = float(e.get("wall_s") or 0)
+                print(f"OT-ACTION HIT {a.stage} pk {pk[:12]} entry {e['eid'][:12]} (recorded on {e.get('host')}, {len(e.get('reads') or {})} reads "
+                      f"verified, {e.get('n_outputs')} outputs materialised in {time.time() - t0:.1f} s; the stage took {saved:.0f} s)", file=sys.stderr, flush=True)
+                rec.update(event="hit", eid=e["eid"], lookup_s=round(time.time() - t0, 2), saved_s=saved, reads=len(e.get("reads") or {}))
+                CAS.log(store, rec)
+                receipt(W, a.stage, rec)
+                return 0
+            print(f"OT-ACTION MISS {a.stage} pk {pk[:12]}: {why} (lookup {lk:.1f} s)", file=sys.stderr, flush=True)
+            rec.update(event="miss", why=why[:300], lookup_s=round(lk, 2))
+            CAS.log(store, dict(rec))
+            if a.lookup_only:
+                receipt(W, a.stage, rec)
+                return MISS_RC
+        tmpdir = tempfile.mkdtemp(prefix="ota-", dir=OS._tmp(store))
+        try:
+            pre = snapshot(W, EXCLUDE)
+            pre_dig = pre_digests(W, pre, roots, hc)
+            sandbox = a.sandbox != "off" and sandbox_works(W, tmpdir)
+            if a.sandbox == "on" and not sandbox:
+                print("OT-ACTION SANDBOX-UNAVAILABLE: bwrap cannot run here (--sandbox on)", file=sys.stderr)
+                return 2
+            t1 = time.time()
+            rc, out, err, trp = run_traced(cmd, cwd, W, tmpdir, sandbox, dict(os.environ))
+            wall = time.time() - t1
+            t2 = time.time()
+            T = parse_trace(trp, cwd0=cwd)
+            t_parse = time.time() - t2
+            Wr = os.path.realpath(W)
+            escaped = sorted({p for p in T.erofs if not (under(p, W) or under(p, Wr) or under(p, tmpdir))})
+            if rc != 0 and sandbox and a.sandbox == "auto" and escaped:
+                print(f"OT-ACTION SANDBOX-ESCAPE {a.stage}: writes refused outside W ({', '.join(escaped[:4])}); "
+                      "re-running without the sandbox, result not cached", file=sys.stderr, flush=True)
+                rec.update(event="impure", why="sandbox escape: " + ", ".join(escaped[:4]))
+                CAS.log(store, dict(rec))
+                receipt(W, a.stage, rec)
+                return subprocess.run(cmd, cwd=cwd).returncode
+            if rc != 0 or a.no_store:
+                rec.update(event="failed" if rc else "nostore", rc=rc, wall_s=round(wall, 1))
+                CAS.log(store, dict(rec))
+                receipt(W, a.stage, rec)
+                return rc
+            post = snapshot(W, EXCLUDE)
+            t3 = time.time()
+            with OS.lock(store):
+                entry, why = build_entry(pk, desc, W, pre, pre_dig, post, T, roots, hc, store, out, err, rc, wall,
+                                         private=(tmpdir, os.path.realpath(tmpdir)))
+                if why:
+                    print(f"OT-ACTION IMPURE {a.stage}: {'; '.join(why)[:600]} (ran, not cached)", file=sys.stderr, flush=True)
+                    rec.update(event="impure", why="; ".join(why)[:600], wall_s=round(wall, 1))
+                else:
+                    eid = CAS.ac_put(store, entry)
+                    print(f"OT-ACTION STORED {a.stage} pk {pk[:12]} entry {eid[:12]}: {len(entry['reads'])} reads, {entry['n_outputs']} outputs "
+                          f"({entry['out_bytes'] / 2**20:.1f} MB), stage {wall:.0f} s, sandbox {'on' if sandbox else 'off'}; record: pre {t1 - t0:.1f} s, "
+                          f"trace parse {t_parse:.1f} s, reads+outputs {time.time() - t3:.1f} s ({hc.n_hash} hashed, {hc.n_hit} cached)",
+                          file=sys.stderr, flush=True)
+                    rec.update(event="stored", eid=eid, wall_s=round(wall, 1), reads=len(entry["reads"]), outputs=entry["n_outputs"],
+                               sandbox=sandbox)
+            CAS.log(store, dict(rec))
+            receipt(W, a.stage, rec)
+            return rc
+        finally:
+            shutil.rmtree(tmpdir, ignore_errors=True)
+    finally:
+        hc.close()
+
+
+if __name__ == "__main__":
+    sys.exit(main())
