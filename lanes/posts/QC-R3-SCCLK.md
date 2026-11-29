@@ -32,3 +32,4 @@
   Item 2 C-FWDCLK-PHASE-BALANCE: tool pushed main ef75a6020275 (opt-in fwdclk_balance.tcl, OT_FWDCLK_BALANCE=1). Read-only OpenROAD dry run on the st_b and coll_core repoint CTS DBs is queued; intel1 is on a disk-ETA HOLD.
 - 2026-11-29 01:33 PST DONE [QC-R3-SCCLK] ot-run oth-ubuntu-2074422-1795944666 on tolerant-swine: rc=0 after 136 s, ended 01:33:18, log /srv/opentallas-scratch2/claude/hub-coord/autopilot/private_specs/QC-R3-SCCLK/qwen_compute_slw_sc_v3_1129011918/kit_rtl.live.log, cmd: --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_1126
 - 2026-11-29 01:57 PST DONE [QC-R3-SCCLK] ot-push-main otpush-key-cardinal-3188586 on key-cardinal: rc=0 after 17 s, ended 01:57:07, log none, cmd: ot-push-main 
+- 2026-11-29 02:29 PST DONE [QC-R3-SCCLK] ot-push-main otpush-key-cardinal-4186877 on key-cardinal: rc=0 after 39 s, ended 02:29:54, log none, cmd: ot-push-main 
