@@ -29274,3 +29274,4 @@ FAILED [AUTOPILOT 81f7c657809f] 2026-11-29 13:34:41 PST AUTOPILOT -> KIT-WAVE-3:
   [redirect] kw43-wave-1109n -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-11-29 15:10 PST AUTO-EXPORT s81/slice_station__t29__clc7772371 (spool intel2:/srv/opentallas-scratch2/claude/autopilot/closed/s81/slice_station__t29__clc7772371__3c913dbdfb/kit/signoff/signoff.json) RTX-FULL-AGI-META s81/slice_station__t29__clc7772371__ax_f3dd21c10f (full record rtx-pro, metadata+display AGIdock), ODB sha f3dd21c10fc7, record bd26d944b94a, TT 54.81 FF -67.64, INDEX rows on both
 - 2026-11-29 15:10 PST HOST-DOWN intel1 since 11-29 23:09 UTC: Timeout, server 185.8.107.41 not responding.
+- 2026-11-29 15:11 PST HOST-DOWN intel1 since 11-29 23:09 UTC: Timeout, server 185.8.107.41 not responding.
