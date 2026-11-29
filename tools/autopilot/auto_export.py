@@ -182,6 +182,30 @@ def r_minimal_measured(rec):
     if tt is not None and tt < -42.0: return "TT setup %%s < -42 ps" %% tt
     if ff is not None and ff < 0.0 and not (hf.get("verdict") == "PASS" and hf.get("port_only_needs_parent") is True): return "FF hold %%s < 0 (internal)" %% ff
     return ""
+def foreign_local_odb(rec, so):
+    """True when a foreign-host record's inputs.odb is a local, unmodified-since-the-record 6_final.odb inside the record's own tree (guard rule, see unit())"""
+    try:
+        inp = rec.get("inputs")
+        odb = inp.get("odb") if isinstance(inp, dict) else None
+        if (not isinstance(odb, str) or not os.path.isabs(odb) or os.path.basename(odb) != "6_final.odb"
+                or os.path.islink(odb) or not os.path.isfile(odb)):
+            return False
+        ro = os.path.realpath(odb)
+        kit = inp.get("kit") if isinstance(inp.get("kit"), str) and os.path.isdir(inp["kit"]) else os.path.dirname(os.path.dirname(os.path.realpath(so)))
+        rk = os.path.realpath(kit)
+        if rk == "/" or os.path.commonpath((rk, ro)) != rk:
+            return False
+        if os.path.getmtime(odb) > os.path.getmtime(so) + 2:
+            return False
+        carried = rec.get("odb_sha256") or inp.get("odb_sha256")
+        if carried:
+            h = hashlib.sha256()
+            with open(odb, "rb") as f:
+                for b in iter(lambda: f.read(1 << 22), b""): h.update(b)
+            if h.hexdigest() != carried: return False
+        return True
+    except (OSError, ValueError, AttributeError, TypeError):
+        return False
 def unit(so, hint=None):
     if private_report(so):
         return dict(signoff=so, err="DO_NOT_COUNT sign-off")
@@ -202,7 +226,13 @@ def unit(so, hint=None):
         # FLOW-FLEET-R1 11-22: the autopilot RELOCATES a signed kit to <host>:.../autopilot/closed/<die>/<item>__<sha>/ (record written on the build host it
         # ran on, often the hub); the original is then gone, and skipping every copy left those sign-offs unexported (pending_archive for 14-19 h).
         # A closed relocation is authoritative: export it; duplicates are still dropped by the ODB sha256 (INDEX / ledger).
-        if "/autopilot/closed/" not in so:
+        # FLEET-OPS-R5 11-29 (COORD, job 38ac7c6f1e1c): a foreign-host record whose producer kit is gone but whose exact final DB sits on THIS host is
+        # the only copy of a signed result (epyc10 kit of slice_station__t42__clcf44e680, producer key-cardinal/intel1 deleted); skipping it left it
+        # unexported and the delete guard held the kit.  Accepted by the same rule the delete guard's sealed-return branch uses
+        # (ot_delete_guard.own_signed_records: inputs.odb absolute, basename 6_final.odb, not a symlink, a local file, inside the record's own tree), plus
+        # (1) the DB is not newer than the record (written before it), (2) a sha256 the record carries for its DB (odb_sha256) must equal the local file's.
+        # A record whose DB is not local, is outside its kit, or whose sha does not match is still skipped as a copy.
+        if "/autopilot/closed/" not in so and not foreign_local_odb(rec, so):
             o["err"] = "record of host %%s (copy)" %% rec.get("host"); return o
         o["copy_of"] = rec.get("host")
     inp = rec.get("inputs") or {}
