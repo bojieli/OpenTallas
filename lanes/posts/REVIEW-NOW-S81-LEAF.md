@@ -6,3 +6,4 @@
 - 2026-11-28 22:45 PST REVIEW S81 dsdv_slice c1x_C/iq_C/lepe/lepw C-band BAD C-LOGIC-PILE xr legs 727-798um + gate legs 416-470um; fix per-type xr shift, held
 - 2026-11-28 22:45 PST REVIEW S81 serdes BAD (t12 t14 t15cla3d t1x2: gate legs 425-457um, tap max 1700) / UNSURE (t2 t3 t4 t13 t15cla212 t16): probes serdes t3,t4 launched; held
 - 2026-11-28 22:46 PST REVIEW S81 gunit BAD 516um leg, edge macro 4.5um; svc_hi rs__t1 BAD 430.7um leg; svc_hi others UNSURE (known C-SVC-CORE-TAP-NAME kit_rtl rows from S81-INT-R3-PARAM), probes t5_att t3_rs t6_rs launched
+- 2026-11-28 22:46 PST REVIEW S81 svc_lo_dsdv(8) bk_sel seqhost GOOD 0 gate legs, worst 403um; holds released (a70172d64269, 3333ec0126), plan-visual GOOD receipts recorded, waiting wave tick; watch types svc_lo t1/rs_w t1 at 402.5-402.7um
