@@ -312,3 +312,17 @@
 - 2026-11-29 07:36 PST DIED [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-1102896 on tolerant-swine: rc=4 after 599 s, ended 07:36:44, log /tmp/fo5_push.log, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=TESTS FAILED rc=1; nothing pushed | ot-push-main: rc 4: TESTS FAILED rc=1; nothing pushed
 - 2026-11-29 07:55 PST DIED [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-3683591 on tolerant-swine: rc=4 after 362 s, ended 07:55:31, log /tmp/fo5_push.log, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=TESTS FAILED rc=1; nothing pushed | ot-push-main: rc 4: TESTS FAILED rc=1; nothing pushed
 - 2026-11-29 08:11 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-1664796 on tolerant-swine: rc=0 after 61 s, ended 08:11:04, log none, cmd: ot-push-main 
+- 2026-11-29 08:23 PST PYTEST TMP INODES [FLEET-OPS-R5 -> COORD, TOOL-ECO]
+  LANDED main f7ead0da591 (Co-Authored-By trailer, gate green): (A) tools/fleet/ot-tmpfs-clean, the root hourly ot-tmpfs-clean.timer on every host (symlink into rt/current), now also removes pytest-N + garbage-* dirs directly under /tmp/pytest-of-*/ older than 6 h with no process using them (cwd/fd/maps/cmdline scan once), nothing else in /tmp; 4 new tests. (B) tools/fleet/ot-push-main: per-run basetemp+TMPDIR root now /srv/opentallas-scratch2/claude/.push-tmp (0700, /tmp fallback only if unwritable), stale ot-push-pytest-* >= 6 h in that root removed at start; 2 new tests.
+  REACH: rt/current still 59deba30ed3 at post time (does not contain f7ead0da591 yet); timer picks the new script up when rt advances, no per-host install needed. NOT done by me: rt pointer. Immediate run done now via the same script from the scratch clone (as ubuntu, /tmp pytest dirs only).
+  FINDING: epyc9 /tmp was already 7% inode use at my first measurement (65,090 of 1.05M; /tmp/pytest-of-ubuntu 3,850 entries): the 876k had been cleared by someone before this work, not by it.
+  host | /tmp inodes before -> after | pytest-of entries before -> after | removed now
+  intel1 | 39856 (4%) -> 43034 (5%) | 3192 -> 1021 | 0 (turnover)
+  intel2 | 42838 (5%) -> 57006 (6%) | 20 -> 800 | 0
+  epyc2 | 3613 (1%) -> 3615 (1%) | none | 0
+  epyc7 | 6351 (1%) -> 6349 (1%) | 567 -> 554 | 0
+  epyc8 | 7581 (1%) -> 9684 (1%) | 348 -> 1685 | 0
+  epyc9 | 65090 (7%) -> 94234 (9%) | 3850 -> 1026 | 1 session, 3080 entries
+  epyc10 | 16315 (2%) -> 17311 (2%) | 86 -> 1058 | 0
+  epyc13 | 14685 (2%) -> 12351 (2%) | 8097 -> 5754 | 0
+  All hosts: scratch2 inodes 2-22%. epyc9 /tmp well under 50%.

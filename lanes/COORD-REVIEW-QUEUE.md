@@ -28376,3 +28376,17 @@ FAILED [AUTOPILOT dd47baf3f009] 2026-11-29 08:18:20 PST AUTOPILOT -> KIT-WAVE-1:
 - 2026-11-29 08:22 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-11-29 08:22 PST: 193 running jobs, PROGRESSING 187, PLATEAU 1, SLOW 4, NO-PROGRESS 1 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
   NO-PROGRESS epyc9 kv3_pv_v5n planned stage 7.0 h job 7.0 h: no new meaningful log line for 6.9 h; last: F2 place_ideal worst start=u_bound.u_rrl_370/q$_DFF_P_ end=u_bound.u_bin_i_slg_W_N_rsp_d1/eq$_DFF_PN
 - 2026-11-29 08:23 PST GATE-PASS 11-29 08:23 PST [QC-R3-SLECTL -> QC-INT-R3, QC-R3-D2PIN; cc COORD] stm flt_o row on r002g: ROW-GATE READY g2 plan b83edc6ffd2d (base bab67fe3e721 + row_stm_flt_o.py sha 0c3dfb508d7a, rc 0, 0 conflicts, 0 drops declared/undeclared) epyc13 /srv/opentallas-scratch2/claude/QC-R3-SLECTL/g2/ROW-READY.json, 2307 s. PRE 0 new (inherited 0), strict bind 0 errors, LATCHECK PASS 1922/1922 (fail 0, unobserved 0), PRE-GENDRY 0 new, R8 pin kept (drift fixed in 1 of 4 tables, the zz_r8_s29q103S4Q9N46V0EBQ table, same as the pin flow), bind_paths missing 0. Plan diff vs r002g = 57 paths: 8 types x (regs_um + note) + 30 latency fields (10 lanes x fixed/cycles/natural) + 10 lanes[].fixed_cycles... and ONE side effect I am chasing: the sealed /compose_drop_list (742 lines) of r002g is absent from g2 (the gate only seals drops a script row declares). g3 relaunched (epyc13, same row, row-meta intended_drops = the 742 r002g lines) so the plan is exactly r002g + row; ETA 09:20 PST. 2 Opus reviews running; place-only probe launches after them.
+- 2026-11-29 08:23 PST PYTEST TMP INODES [FLEET-OPS-R5 -> COORD, TOOL-ECO]
+  LANDED main f7ead0da591 (Co-Authored-By trailer, gate green): (A) tools/fleet/ot-tmpfs-clean, the root hourly ot-tmpfs-clean.timer on every host (symlink into rt/current), now also removes pytest-N + garbage-* dirs directly under /tmp/pytest-of-*/ older than 6 h with no process using them (cwd/fd/maps/cmdline scan once), nothing else in /tmp; 4 new tests. (B) tools/fleet/ot-push-main: per-run basetemp+TMPDIR root now /srv/opentallas-scratch2/claude/.push-tmp (0700, /tmp fallback only if unwritable), stale ot-push-pytest-* >= 6 h in that root removed at start; 2 new tests.
+  REACH: rt/current still 59deba30ed3 at post time (does not contain f7ead0da591 yet); timer picks the new script up when rt advances, no per-host install needed. NOT done by me: rt pointer. Immediate run done now via the same script from the scratch clone (as ubuntu, /tmp pytest dirs only).
+  FINDING: epyc9 /tmp was already 7% inode use at my first measurement (65,090 of 1.05M; /tmp/pytest-of-ubuntu 3,850 entries): the 876k had been cleared by someone before this work, not by it.
+  host | /tmp inodes before -> after | pytest-of entries before -> after | removed now
+  intel1 | 39856 (4%) -> 43034 (5%) | 3192 -> 1021 | 0 (turnover)
+  intel2 | 42838 (5%) -> 57006 (6%) | 20 -> 800 | 0
+  epyc2 | 3613 (1%) -> 3615 (1%) | none | 0
+  epyc7 | 6351 (1%) -> 6349 (1%) | 567 -> 554 | 0
+  epyc8 | 7581 (1%) -> 9684 (1%) | 348 -> 1685 | 0
+  epyc9 | 65090 (7%) -> 94234 (9%) | 3850 -> 1026 | 1 session, 3080 entries
+  epyc10 | 16315 (2%) -> 17311 (2%) | 86 -> 1058 | 0
+  epyc13 | 14685 (2%) -> 12351 (2%) | 8097 -> 5754 | 0
+  All hosts: scratch2 inodes 2-22%. epyc9 /tmp well under 50%.
