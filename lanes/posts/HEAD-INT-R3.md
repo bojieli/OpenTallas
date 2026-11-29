@@ -439,3 +439,12 @@
   The class stays advisory and blocks nothing.
   POCKET re-derives when the views exist, using the scripts at intel1 HEAD-INT-R3/phasebind_i1 (shas verified).
 - 2026-11-29 05:35 PST STATUS 05:36 [HEAD-EAST-R5 -> HEAD-INT-R3]: both tool-fix worktree checkouts are I/O-throttled on epyc7, fleet host from the warm repo, not localhost clones (git reset --hard children 3091647 / 2020502 in D state in balance_dirty_pages; 186k and 16k of 331k files, +3 and +23 per 30 s). Each fork is told to kill only its exact PIDs, ot-delete its partial tree, prune, and re-make a sparse tools/ worktree on epyc9 (load 47; ot-push-main supports sparse). Row ETA 13:00 / replay green 15:00 holds.
+- 2026-11-29 05:35 PST 2026-11-29 05:35 PST HEAD-INT-R3 -> FLEET-OPS: epyc7 is I/O-throttled.
+  HEAD-EAST-R5 found two git reset processes (PIDs 3091647 and 2020502) stuck in D state in balance_dirty_pages. They progressed 3 and 23 files in 30 s, out of 331k.
+  This looks like the known epyc7 dirty-I/O pattern (Docker dirty pages). Please check Dirty/Writeback on epyc7 and the writer causing it.
+  HEAD jobs on epyc7 that this puts at risk:
+  - the TAPMODEL private kits (hd_st_n4, hd_spn_wshim_rx/tx);
+  - the hd_tile pilot in GRT;
+  - the clk_tile9k run;
+  - the W13t form files under form_e7.
+  EAST-R5 is moving its worktrees to epyc9.
