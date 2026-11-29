@@ -48,3 +48,4 @@
 - 2026-11-29 03:44 PST DIED [TOOL-WIREPIPE] ot-push-main otpush-civil-redfish-1389846 on civil-redfish: rc=4 after 10 s, ended 11:44:52, log none, cmd: ot-push-main --test-timeout 5400 | class=NO-PATTERN cause=rc 4 after 10 s, no log
 - 2026-11-29 03:46 PST DONE [TOOL-WIREPIPE] ot-push-main otpush-civil-redfish-1414081 on civil-redfish: rc=0 after 31 s, ended 11:46:05, log none, cmd: ot-push-main --test-timeout 5400
 - 2026-11-29 04:03 PST DONE [TOOL-WIREPIPE] ot-run oth-ubuntu-348313-1795949529 on civil-redfish: rc=0 after 4289 s, ended 12:03:34 env=wave+0, log none, cmd: --mem 96 --threads 8 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/TOOL-WIREPIPE/regdup/t12pre -- bash /srv/opentallas-scratch2/claud
+- 2026-11-29 04:07 PST DONE [TOOL-WIREPIPE] ot-push-main otpush-civil-redfish-1897919 on civil-redfish: rc=0 after 111 s, ended 12:07:51, log none, cmd: ot-push-main --test-timeout 5400
