@@ -1,7 +1,12 @@
-# NOPROG-TABLE (NOPROG-WATCHDOG, generated 2026-11-28 19:15 PST)
+# NOPROG-TABLE (NOPROG-WATCHDOG, generated 2026-11-28 19:45 PST)
 
-Window 6 h, improvement >= 2 % from best. Verdict counts: {'NO-PROGRESS': 1}. Hosts without report: ['epyc10', 'epyc11', 'epyc12'].
+Window 6 h, improvement >= 2 % from best. Verdict counts: {'YOUNG': 6}. Hosts without report: ['epyc10', 'epyc11', 'epyc12'].
 
 | host | container | type | stage | age h | metric trend | verdict | action |
 |---|---|---|---|---|---|---|---|
-| epyc7 | prd-eco_20261128_015021_2121038-i1t-3532691 | eco_20261128_015021_2121038-i1t | 5_2_route | 25.4 | drt_violations best 7 last 33 rows 43 | before-window best 7, window best 33 | NO-PROGRESS: drt_violations best 33 vs 7 before window: < 2 % in 6 h | REPORT-ONLY: lane-own kit (QC-FWV1-HOLD decides; n |
+| epyc8 | klegacy-dsdv_gunit_l4r_c-617848 | dsdv_gunit_l4r_c | 3_4_place_resized | 0.1 | last meaningful line 0.0 h ago (108/108 lines) | YOUNG: evidence 0.0 h < 7.5 h |  |
+| epyc8 | klegacy-dsdv_gunit_l4r_c-617848-lec | dsdv_gunit_l4r_c | 3_4_place_resized | 0.1 | last meaningful line 0.0 h ago (108/108 lines) | YOUNG: evidence 0.0 h < 7.5 h |  |
+| intel1 | klegacy-dsdv_gunit_l5f_c-1989793 | dsdv_gunit_l5f_c | 3_3_place_gp | 0.1 | overflow best 0.3486 last 0.3486 rows 38 | YOUNG: stage 0.0 h < 1 h |  |
+| intel1 | klegacy-dsdv_gunit_l5f_c-1989793-lec | dsdv_gunit_l5f_c | 3_3_place_gp | 0.0 | overflow best 0.3486 last 0.3486 rows 38 | YOUNG: stage 0.0 h < 1 h |  |
+| intel1 | klegacy-dsfd_su_t_rxsb_c-2031847 | dsfd_su_t_rxsb_c | 2_1_floorplan | 0.1 | last meaningful line 0.0 h ago (28/28 lines) | YOUNG: evidence 0.0 h < 7.5 h |  |
+| intel1 | klegacy-dsfd_su_t_rxsb_c-2031847-lec | dsfd_su_t_rxsb_c | lint.ys | 0.0 | last meaningful line 0.0 h ago (11/11 lines) | YOUNG: evidence 0.0 h < 7.5 h |  |
