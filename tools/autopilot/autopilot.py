@@ -70,6 +70,7 @@ import signoff_profile as SP  # noqa: E402  (OWNER 11-13 R-MINIMAL; OT_SIGNOFF_P
 import wave_balance as WB  # noqa: E402
 import auto_resign as AR  # noqa: E402
 import wave_jobs as WJ  # noqa: E402
+import host_health as HH  # noqa: E402   P-TICK-HANG-DEAD-HOST: one ssh gate
 import lbl_gate as LBL  # noqa: E402
 import under_use as UU  # noqa: E402  (FABLE-FLOW-0445 #2: one UNDER-USE log line per tick)
 import bind_doom as BD  # noqa: E402  (BIND-DOOM-1122, FABLE-FLOW-0350 B1: live binds vs rt/current plan_gate_pre)
@@ -207,11 +208,17 @@ def log(msg):
 
 
 def sh(cmd, timeout=300, input=None):
+    skip = HH.guard_argv(cmd)               # a host that already failed ssh (rc 255 / timeout) is skipped at once: 'not checked: rc 255'
+    if skip is not None:
+        return skip
+    cmd = HH.clamp(cmd)
     try:
         r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, input=input)
-        return r.returncode, r.stdout, r.stderr
+        res = r.returncode, r.stdout, r.stderr
     except subprocess.TimeoutExpired:
-        return 124, "", "timeout"
+        res = 124, "", "timeout"
+    HH.note_argv(cmd, *res)
+    return res
 
 
 def ssh_host(host):
@@ -2267,7 +2274,7 @@ try:
         def holder():
             if len(sources) == 1:return sources[0]          # one source: no probe (the pre-1122 transport, byte for byte)
             for h in sources:
-                probe=subprocess.run(["ssh","-n","-o","BatchMode=yes","-o","ControlPath=none","-o","ConnectTimeout=20",h,
+                probe=HH.run(["ssh","-n","-o","BatchMode=yes","-o","ControlPath=none","-o","ConnectTimeout=20",h,
                                       "test -f "+shlex.quote(str(dest/"BUNDLE.json"))],stdin=subprocess.DEVNULL)
                 if probe.returncode == 0:return h
             return sources[-1]
@@ -2370,7 +2377,7 @@ def push_admission_to_hub(dest, hub=None, run=None):
     """RT-PRUNE-REFS-1124c (COORD): a bundle is staged where this driver runs; a preflight / chain stage on another host fetches it from the hub, which never had
     it (silent rc 3).  Copy it to the hub at stage time: rsync into <dest>.part.<pid> there, then rename (a reader never sees half a bundle); a hub that
     already has BUNDLE.json is left alone.  Best effort: -> True when the hub holds it afterwards, never raises."""
-    run = run or subprocess.run
+    run = run or HH.run
     hub = hub or os.environ.get("AP_ADMISSION_HUB", "hub")
     dest = str(dest).rstrip("/")
     ssh = ["ssh", "-n", "-o", "BatchMode=yes", "-o", "ControlPath=none", "-o", "ConnectTimeout=20", hub]

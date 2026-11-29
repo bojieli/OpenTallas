@@ -83,6 +83,7 @@ import kit_resume as KR
 import kit_rtl_handoff as KRR
 import tool_skew as TS
 import wave_jobs as WJ
+import host_health as HH   # P-TICK-HANG-DEAD-HOST: one ssh gate
 import kit_wave_roam as ROAM
 import flow_guard as FG
 import repeat_stop as RS
@@ -6247,7 +6248,7 @@ def bind_out_files(bind_out, hosts):
         names = []
         for h in hosts:
             try:
-                p = subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15", "-o", "ControlPath=none", h,
+                p = HH.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15", "-o", "ControlPath=none", h,
                                     "find " + shlex.quote(bind_out) + " -maxdepth 1 -type f -printf '%f\\n'"],
                                    capture_output=True, text=True, timeout=60)
             except (OSError, subprocess.TimeoutExpired):
@@ -6282,7 +6283,7 @@ def bind_named_sources(bind_out, hosts):
         for h in hosts:
             try:
                 cmd = " ; ".join(f"echo '@@{n}'; cat {shlex.quote(os.path.join(bind_out, n))} 2>/dev/null" for n in names)
-                p = subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15", "-o", "ControlPath=none", h,
+                p = HH.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15", "-o", "ControlPath=none", h,
                                     "bash -c " + shlex.quote(cmd)], capture_output=True, text=True, timeout=60)
             except (OSError, subprocess.TimeoutExpired):
                 continue
@@ -7754,7 +7755,7 @@ def type_block_sha(path, tname, hosts, ref_mtime=None):
                     continue
                 st = os.stat(path); sig = f"hub:{path}:{st.st_size}:{int(st.st_mtime)}"; mt = st.st_mtime
             else:
-                r = subprocess.run(["ssh", "-n", "-o", "BatchMode=yes", "-o", "ConnectTimeout=12", "-o", "ControlPath=none", h,
+                r = HH.run(["ssh", "-n", "-o", "BatchMode=yes", "-o", "ConnectTimeout=12", "-o", "ControlPath=none", h,
                                     f"stat -c '%s %Y' {shlex.quote(path)}"], capture_output=True, text=True, timeout=40)
                 if r.returncode != 0 or len(r.stdout.split()) != 2:
                     continue
@@ -7765,7 +7766,7 @@ def type_block_sha(path, tname, hosts, ref_mtime=None):
                 if h is None:
                     r = subprocess.run(["python3", "-I", "-c", TYPEBLOCK_PY, path], capture_output=True, text=True, timeout=300)
                 else:
-                    r = subprocess.run(["ssh", "-n", "-o", "BatchMode=yes", "-o", "ConnectTimeout=12", "-o", "ControlPath=none", h,
+                    r = HH.run(["ssh", "-n", "-o", "BatchMode=yes", "-o", "ConnectTimeout=12", "-o", "ControlPath=none", h,
                                         f"python3 -I -c {shlex.quote(TYPEBLOCK_PY)} {shlex.quote(path)}"],
                                        capture_output=True, text=True, timeout=300)
                 if r.returncode != 0:
@@ -8923,7 +8924,7 @@ def src_breaker_verify(d, sp):
 
     def one(h):
         try:
-            p = subprocess.run(["timeout", "60", "ssh", "-n", "-o", "BatchMode=yes", "-o", "ControlPath=none", "-o", "ConnectTimeout=15", h, cmd], capture_output=True, text=True, timeout=70)
+            p = HH.run(["timeout", "60", "ssh", "-n", "-o", "BatchMode=yes", "-o", "ControlPath=none", "-o", "ConnectTimeout=15", h, cmd], capture_output=True, text=True, timeout=70)
         except (OSError, subprocess.TimeoutExpired):
             return h, None, ""
         return h, p.returncode, (p.stdout or "") + (p.stderr or "")
@@ -16037,7 +16038,7 @@ def load_bind_stamp(cfg, die, bind_out):
             if not h or h in ("localhost", cfg.get("_hub") or "-"):
                 continue
             try:
-                p = subprocess.run(["ssh", "-n", "-o", "BatchMode=yes", "-o", "ControlPath=none", "-o", "ConnectTimeout=8", h, "cat", shlex.quote(bind_out) + "/bind_tool.json"],
+                p = HH.run(["ssh", "-n", "-o", "BatchMode=yes", "-o", "ControlPath=none", "-o", "ConnectTimeout=8", h, "cat", shlex.quote(bind_out) + "/bind_tool.json"],
                                    capture_output=True, text=True, timeout=25)
                 if p.returncode == 0:
                     rec = json.loads(p.stdout)
@@ -19247,7 +19248,7 @@ def view_sha(host, p, ttl=300, now=None):
         out = ""
     if not out and host and host not in ("localhost", "hub"):
         try:
-            r = subprocess.run(["ssh", "-o", "ConnectTimeout=8", "-o", "BatchMode=yes", "-o", "ControlPath=none", host, "sha1sum", shlex.quote(p)],
+            r = HH.run(["ssh", "-o", "ConnectTimeout=8", "-o", "BatchMode=yes", "-o", "ControlPath=none", host, "sha1sum", shlex.quote(p)],
                                capture_output=True, text=True, timeout=30)
             if r.returncode == 0 and r.stdout.split():
                 out = r.stdout.split()[0]
@@ -19779,7 +19780,7 @@ def path_exists_somewhere(cfg, die, p, ttl=300, now=None):
     ok = os.path.exists(p)
     for h in ([] if ok else hosts):
         try:
-            if subprocess.run(["ssh", "-o", "ConnectTimeout=8", "-o", "BatchMode=yes", "-o", "ControlPath=none", h, "test", "-e", shlex.quote(p)],
+            if HH.run(["ssh", "-o", "ConnectTimeout=8", "-o", "BatchMode=yes", "-o", "ControlPath=none", h, "test", "-e", shlex.quote(p)],
                               capture_output=True, timeout=20).returncode == 0:
                 ok = True
                 break
@@ -19827,7 +19828,7 @@ def snapshot_closure_fixed(cfg, die, p, since, ttl=300, now=None):
     for h in ([] if ok else hosts):
         try:
             cmd = "sh -c " + shlex.quote(_SNAP_FIXED_SH) + " snapfix " + " ".join(shlex.quote(x) for x in args)
-            if subprocess.run(["ssh", "-o", "ConnectTimeout=8", "-o", "BatchMode=yes", "-o", "ControlPath=none", h, cmd],
+            if HH.run(["ssh", "-o", "ConnectTimeout=8", "-o", "BatchMode=yes", "-o", "ControlPath=none", h, cmd],
                               capture_output=True, timeout=60).returncode == 0:
                 ok = True
                 break
@@ -19855,7 +19856,7 @@ def file_sha(cfg, die, p, ttl=300, now=None):
     d = (cfg.get("dies") or {}).get(die) or {}
     for h in ([] if out else [x for x in dict.fromkeys([d.get("gen_host")] + list(d.get("gen_hosts") or [])) if x]):
         try:
-            r = subprocess.run(["ssh", "-o", "ConnectTimeout=8", "-o", "BatchMode=yes", "-o", "ControlPath=none", h, "sha1sum", shlex.quote(p)],
+            r = HH.run(["ssh", "-o", "ConnectTimeout=8", "-o", "BatchMode=yes", "-o", "ControlPath=none", h, "sha1sum", shlex.quote(p)],
                                capture_output=True, text=True, timeout=30)
             if r.returncode == 0 and r.stdout.split():
                 out = r.stdout.split()[0]

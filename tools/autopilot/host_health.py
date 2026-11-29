@@ -1,0 +1,229 @@
+"""host_health: one ssh gate for every autopilot / kit_wave host probe (FLEET-OPS-R5 P-TICK-HANG-DEAD-HOST, P-HOST-DOWN-UNALERTED).  Stdlib only.
+
+A dead host (ssh rc 255 / timeout) made each probe wait its ssh timeout, so one tick against epyc10/11/12 took ~17 min (900 s TimeoutStartSec).
+
+guard_argv(argv)      -> None to run it, else (255, "", "skipped: host down ...  (not checked: rc 255)") for a host that already failed
+note_argv(argv, rc, out, err)   records the outcome (fail = rc 255/124 with no output; success = any other rc)
+clamp(argv)           ConnectTimeout=8 (never longer) + ServerAlive options, so a dead or hung host ends in seconds
+run(argv, **kw)       subprocess.run drop-in for ssh argv (guard + clamp + note); a non-ssh argv goes straight to subprocess.run
+
+Memo: in this process a failed host is skipped at once; across processes ~/.local/state/host_health.json (OT_HOST_HEALTH_FILE) holds
+state UP/DOWN + timestamps, a DOWN host is retried at most once per RETRY_S (300) and is UP again on its first success.
+State changes post ONE hub line each to HOST-WATCH (HOST-DOWN <host> since <time>: <err> / HOST-UP <host> after <min>) via hub_post.post
+with the per-process wall budget; a post that did not go out is retried later, one that went out is never repeated."""
+import fcntl
+import json
+import os
+import subprocess
+import sys
+import threading
+import time
+from pathlib import Path
+
+RETRY_S = 300
+CONNECT_S = 8
+LANE = "HOST-WATCH"
+FAIL_RCS = (255, 124)
+_OPT_ARG = frozenset("bcDEeFIiJLlmOopQRSWw")          # ssh flags that take an argument (-o is one of them)
+
+_LOCK = threading.RLock()
+MEM_DOWN = {}            # host -> last error: failed in this process, skipped for the rest of it
+MEM_PROBING = set()      # hosts whose due retry is in flight in this process (other threads skip meanwhile)
+MEM_STATE = {}           # file-less (pytest) state book
+POST_ON = False          # P-HOST-DOWN-UNALERTED (next commit) switches the HOST-WATCH posts on
+POST_FN = None           # tests replace: f(lane, text) -> bool
+CLOCK = time.time        # tests replace
+
+
+def state_path():
+    p = os.environ.get("OT_HOST_HEALTH_FILE")
+    if p:
+        return Path(p)
+    if "pytest" in sys.modules:
+        return None
+    return Path.home() / ".local/state/host_health.json"
+
+
+def reset():
+    with _LOCK:
+        MEM_DOWN.clear(); MEM_PROBING.clear(); MEM_STATE.clear()
+
+
+def ssh_host(argv):
+    """host an ssh argv talks to (None when argv is not an ssh call); accepts a leading `timeout N`"""
+    a = [str(x) for x in argv]
+    i = 0
+    if a[:1] == ["timeout"] and len(a) > 2:
+        i = 2
+    if a[i:i + 1] != ["ssh"]:
+        return None
+    i += 1
+    while i < len(a):
+        x = a[i]
+        if x.startswith("-") and len(x) > 1:
+            i += 2 if (len(x) == 2 and x[1] in _OPT_ARG) else 1
+            continue
+        h = x.split("@")[-1]
+        return None if h in ("", "localhost") else h
+    return None
+
+
+def clamp(argv):
+    a = [str(x) for x in argv]
+    out, i, seen = [], 0, False
+    while i < len(a):
+        if a[i] == "-o" and i + 1 < len(a) and a[i + 1].startswith("ConnectTimeout="):
+            out += ["-o", f"ConnectTimeout={CONNECT_S}"]; seen = True; i += 2; continue
+        out.append(a[i]); i += 1
+    k = (2 if a[:1] == ["timeout"] else 0) + 1
+    if ssh_host(a) is None:
+        return list(argv)
+    ins = [] if seen else ["-o", f"ConnectTimeout={CONNECT_S}"]
+    ins += ["-o", "ServerAliveInterval=5", "-o", "ServerAliveCountMax=3"]
+    return out[:k] + ins + out[k:]
+
+
+def _load(path):
+    try:
+        return json.loads(Path(path).read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+class _Book:
+    """read-modify-write of the state book under a flock (file) or in memory"""
+    def __enter__(self):
+        self.path = state_path()
+        if self.path is None:
+            self.book = MEM_STATE
+            return self.book
+        try:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            self.fd = os.open(str(self.path) + ".lock", os.O_CREAT | os.O_RDWR, 0o644)
+            fcntl.flock(self.fd, fcntl.LOCK_EX)
+        except OSError:
+            self.fd = None
+        self.book = _load(self.path)
+        return self.book
+
+    def __exit__(self, *exc):
+        if self.path is not None:
+            try:
+                tmp = self.path.with_name(self.path.name + f".{os.getpid()}.tmp")
+                tmp.write_text(json.dumps(self.book, indent=1, sort_keys=True))
+                os.replace(tmp, self.path)
+            except OSError:
+                pass
+            if getattr(self, "fd", None) is not None:
+                try:
+                    os.close(self.fd)
+                except OSError:
+                    pass
+        return False
+
+
+def _stamp(t):
+    return time.strftime("%m-%d %H:%M UTC", time.gmtime(t))
+
+
+def _flush(host):
+    """post the pending state change of host (one line); a posted state is never posted again"""
+    if not POST_ON:
+        return False
+    with _LOCK:
+        with _Book() as book:
+            e = book.get(host) or {}
+            if not e or e.get("posted") == e.get("state"):
+                return False
+            state, since, err, prev = e.get("state"), float(e.get("since") or 0), e.get("last_err", ""), float(e.get("down_since") or 0)
+        if state == "DOWN":
+            text = f"HOST-DOWN {host} since {_stamp(since)}: {err or 'ssh failed'}"
+        else:
+            text = f"HOST-UP {host} after {max(0, int((since - prev) / 60))} min"
+        try:
+            import hub_post as HP
+            ok = bool(HP.post(LANE, text, post_fn=POST_FN, budgeted=True))
+        except Exception:
+            ok = False
+        if ok:
+            with _Book() as book:
+                if (book.get(host) or {}).get("state") == state:
+                    book[host]["posted"] = state
+        return ok
+
+
+def guard_argv(argv):
+    host = ssh_host(argv)
+    if host is None:
+        return None
+    skip = None
+    with _LOCK:
+        if host in MEM_DOWN or host in MEM_PROBING:
+            skip = MEM_DOWN.get(host, "retry in flight")
+        else:
+            now = CLOCK()
+            with _Book() as book:
+                e = book.get(host) or {}
+                if e.get("state") == "DOWN":
+                    if now - float(e.get("last_try") or 0) < RETRY_S:
+                        skip = e.get("last_err", "")
+                        MEM_DOWN[host] = skip
+                    else:
+                        e["last_try"] = now          # this process holds the retry of the 5-min window
+                        book[host] = e
+                        MEM_PROBING.add(host)
+    if skip is None:
+        return None
+    _flush(host)
+    return 255, "", f"skipped: host {host} down ({str(skip)[:100]}) (not checked: rc 255)"
+
+
+def note_argv(argv, rc, out="", err=""):
+    host = ssh_host(argv)
+    if host is None:
+        return
+    failed = rc in FAIL_RCS and not (out or "").strip()
+    if not failed and rc in FAIL_RCS:
+        return                                      # rc 255 with output: the remote command's own code, no verdict
+    now = CLOCK()
+    why = ("timeout" if rc == 124 else (str(err or "").strip().splitlines() or ["rc 255"])[-1])[:140]
+    with _LOCK:
+        MEM_PROBING.discard(host)
+        with _Book() as book:
+            e = book.get(host) or {}
+            if failed:
+                MEM_DOWN[host] = why
+                if e.get("state") == "DOWN":
+                    e.update(last_err=why, last_try=now)
+                else:
+                    e = {"state": "DOWN", "since": now, "down_since": now, "last_err": why, "last_try": now, "posted": e.get("posted", "UP")}
+            else:
+                MEM_DOWN.pop(host, None)
+                if e.get("state") == "DOWN":
+                    e = {"state": "UP", "since": now, "down_since": float(e.get("since") or now), "last_err": e.get("last_err", ""), "posted": "DOWN"}
+                else:
+                    return
+            book[host] = e
+    _flush(host)
+
+
+def run(argv, **kw):
+    """subprocess.run for an ssh argv with the host gate; the skipped result is rc 255 and looks like an unreachable host"""
+    if ssh_host(argv) is None:
+        return subprocess.run(argv, **kw)
+    skip = guard_argv(argv)
+    if skip is not None:
+        text = kw.get("text") or kw.get("universal_newlines")
+        piped = kw.get("capture_output") or kw.get("stdout") == subprocess.PIPE
+        cap = (lambda s: s if text else s.encode()) if piped else (lambda s: None)
+        return subprocess.CompletedProcess(argv, 255, cap(""), cap(skip[2] + "\n"))
+    argv = clamp(argv)
+    try:
+        r = subprocess.run(argv, **kw)
+    except subprocess.TimeoutExpired:
+        note_argv(argv, 124)
+        raise
+    out = r.stdout if isinstance(r.stdout, str) else (r.stdout or b"").decode("utf-8", "replace") if r.stdout else ""
+    err = r.stderr if isinstance(r.stderr, str) else (r.stderr or b"").decode("utf-8", "replace") if r.stderr else ""
+    note_argv(argv, r.returncode, out, err)
+    return r
