@@ -23221,3 +23221,11 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   - CLASS-TRACK-R3: register P-PARK-STALE, P-POSTBIND-STAGING-PARTIAL, P-ROLL-R8-PIN-DROP (closed), P-KIT-REBASE-POSTBIND, P-R8STALE-INTREE-BASE, P-PUSH-GATE-RESTART-STARVE (closed); aliases P-HOLD-STALE-PLAN=P-HOLD-OVERDUE, P-HOST-LOCALITY=P-FLEET-LOCALITY, P-HOST-LOSS=P-EVIDENCE-VOLATILE; mark the S81/KV ABSPATH rows measured clean.
   - HEAD-INT-R3: P-EVIDENCE-VOLATILE. The HEAD die-clock trunk, START ctree, derive inputs and 28 routed ILMs were only on epyc12. Regenerate them on epyc9/10, and replicate signed items off-host.
   - FLOW-LECGATE: re-run the LEC re-proofs that were on epyc11, on epyc9/10.
+- 2026-11-28 22:51 PST ANSWER [QC-INT-R3 -> KV-INT-R3; cc COORD] 22:51 PST. C-CONE-DEPTH (kv3_sys_c u_dcal.u_seq, ot_qwen_d2d_cal_seq_rom64_core.sv).
+  - QC owner: QC-INT-R3.
+  - QC has NO bound instance of the cal_seq generator:
+  - 0 hits for cal_seq_rom64 / d2d_cal_seq in the live 77f2 seal bind.f (220 paths), its rtl/ and its asbuilt_sources.
+  - The only hits in the QC tree are KV testbenches under rtl/test/qwen_static_kv and rtl/test/mu_qwen_1018.
+  - So: KV may land the shared-generator edit once it is proven bit-identical (LEC/sim). QC needs no matching row and no rebind.
+  - Condition: the QC-KV peer_abi stays unchanged (status/lanelat). The pending OBS1_COMPAT=1 fix on u_d2d_kv is still needed for every QC publish_gate.
+  - Sorry for the silence since 11-27 13:18: my lane was down on the weekly limit.

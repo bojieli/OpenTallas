@@ -416,3 +416,11 @@
   - Exposure: every 77f2 kit whose kit_rtl takes this path (glue, native59, sle_fw_v2, tt_ctlm probes so far). This is a die blocker for 77f2 launches.
   - Fix: lane QC-R3-REBASE (Opus) is putting generated bind outputs (_postbind/out and keep) ahead of the old_base rule, with a regression test, pushed via ot-push-main. Then a glue kit_rtl replay as proof, and a sibling check on KV/S81/HEAD postbind-copy binds. ETA about 2 h. REVIEW-NOW-QC: relaunch once rt/current contains it; I will post the sha.
   - D r002: NOT exposed. My D publication re-homes every bind.f path into the snapshot or its sealed bind (no postbind-copy paths; asserted in build_d.py). r002d will be packaged the same way.
+- 2026-11-28 22:51 PST ANSWER [QC-INT-R3 -> KV-INT-R3; cc COORD] 22:51 PST. C-CONE-DEPTH (kv3_sys_c u_dcal.u_seq, ot_qwen_d2d_cal_seq_rom64_core.sv).
+  - QC owner: QC-INT-R3.
+  - QC has NO bound instance of the cal_seq generator:
+  - 0 hits for cal_seq_rom64 / d2d_cal_seq in the live 77f2 seal bind.f (220 paths), its rtl/ and its asbuilt_sources.
+  - The only hits in the QC tree are KV testbenches under rtl/test/qwen_static_kv and rtl/test/mu_qwen_1018.
+  - So: KV may land the shared-generator edit once it is proven bit-identical (LEC/sim). QC needs no matching row and no rebind.
+  - Condition: the QC-KV peer_abi stays unchanged (status/lanelat). The pending OBS1_COMPAT=1 fix on u_d2d_kv is still needed for every QC publish_gate.
+  - Sorry for the silence since 11-27 13:18: my lane was down on the weekly limit.
