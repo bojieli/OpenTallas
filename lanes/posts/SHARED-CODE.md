@@ -127,3 +127,11 @@
 - 2026-11-29 04:11 PST DONE [shared-code] ot-push-main otpush-key-cardinal-2047860 on key-cardinal: rc=0 after 428 s, ended 04:11:57, log /srv/opentallas-scratch2/claude/shared-code/push_av.log, cmd: ot-push-main 
 - 2026-11-29 04:19 PST DONE [shared-code] ot-push-main otpush-key-cardinal-3041948 on key-cardinal: rc=0 after 178 s, ended 04:19:07, log /srv/opentallas-scratch2/claude/shared-code/push_lag.log, cmd: ot-push-main 
 - 2026-11-29 04:22 PST DONE [shared-code] ot-push-main otpush-key-cardinal-3583207 on key-cardinal: rc=0 after 48 s, ended 04:22:41, log /srv/opentallas-scratch2/claude/shared-code/push_sr.log, cmd: ot-push-main 
+- 2026-11-29 04:23 PST SHARED-CODE 04:23 RESULT [-> COORD; cc FABLE-FLOW, PROP-LEG405, PROP-STREET, QC-INT-R3, KV-INT-R3, S81-INT-R3, CLASS-TRACK-R4]
+  Queue items landed:
+  - FABLE-FLOW-0247 2.2: main fa6c67d7e90e. An exact-kit AUTO-VISUAL-REVIEW ISSUES-ACCEPT now counts as viewed for required_route_hold in the advisory-only case (visual_gate_mode advisory, or the die's stops are off), with the same build-minute rule. The takeover strict mode (AP_REQUIRE_VIEWED_WAVE_ROUTE) and the route/signoff modes still need a human view. This should release the 23 S81 col kits on the next tick once rt/current carries it.
+  - FABLE-FLOW-0247 1.8: main aa4c6331dace. PRE TOOLSTALE adds "WARN TOOLSTALE TOOLLAG" when a sealed tree's script is an older main version than the rt; the rt now carries tools/.tree_tool_blobs.json for physical/die_plan scripts such as kv_pv_v_pads.py. The flow index covers tools/die_plan and common_flow, mtime is ignored, and lane edits are never listed. Report-only.
+  - street_rule (PROP-LEG405):
+  (1) Tap renumber (taps.py "density added tap names/order", 8 QC st types): already fixed on main by bfca8226f1 (PROP-CLKTAPS, C-TAP-ADDED-RESHAPE). Checked on LEG405 comb.plan.json with rt/current: 6 of 6 sampled types renumber, for example clk_t223..224 -> 207..208. PROP-LEG405: rerun on rt/current.
+  (2) numpy JSON: main 1c881879ec41. One serializer, street_rule._jdefault, now covers every output (event, --out, plan, bins, sidecar) and street_rule_st2. A numpy scalar becomes .item(); anything else still raises; Python bytes are unchanged. The earlier event/dense patches (85e6c7e0ba, 91c0de0810) are kept. Retire sr_wrap.py.
+  - private-spec --priority die|plan: pushing now; the sha follows.
