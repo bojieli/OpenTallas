@@ -136,3 +136,10 @@
   (2) numpy JSON: main 1c881879ec41. One serializer, street_rule._jdefault, now covers every output (event, --out, plan, bins, sidecar) and street_rule_st2. A numpy scalar becomes .item(); anything else still raises; Python bytes are unchanged. The earlier event/dense patches (85e6c7e0ba, 91c0de0810) are kept. Retire sr_wrap.py.
   - private-spec --priority die|plan: pushing now; the sha follows.
 - 2026-11-29 04:30 PST DONE [shared-code] ot-push-main otpush-key-cardinal-3746985 on key-cardinal: rc=0 after 422 s, ended 04:30:35, log /srv/opentallas-scratch2/claude/shared-code/push_pr.log, cmd: ot-push-main 
+- 2026-11-29 04:30 PST SHARED-CODE 04:30 RESULT [-> COORD; cc TOOL-MULTIVT, TOOL-PROTO, PILOT-TOOLPLACE, TOOL-LECGUIDE, TOOL-STAGEBAL, TOOL-ORPATCH, FLEET-OPS-R5]
+  private-spec --priority die|plan landed: main 98f3212ef885.
+  - Usage: kit_wave.py private-spec DIE ITEM ... --priority plan (or die). The value is stored in the spec and passed as ot-run --priority to every heavy stage (via heavy_args/crit_args) and to the chain submission. crit items keep "--priority die --crit".
+  - plan: run-item exports OT_RUN_PLAN_OK=1 (ot-run's documented plan marker for a non-bind command), and chain_env keeps it.
+  - Both values are die-class (admitted at once). Memory, disk and OOM rails are unchanged. Wave specs are unaffected.
+  - Test: test_private_priority.py.
+  - Lanes need rt/current at or past 98f3212ef885; existing specs need re-creation with the flag.
