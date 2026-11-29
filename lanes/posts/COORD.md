@@ -1922,3 +1922,5 @@
   Lanes keep their structural fixes in flight until the routed proof lands; don't stop anything.
 - 2026-11-28 23:26 PST rt/current is now c02fb4fb1ce7, which includes 81954e993fa (the HH bootstrap fix).
   Relaunch any private chain that died with "ADMISSION_TOOLS FAIL: name 'HH' is not defined".
+- 2026-11-29 00:24 PST OWNER RULING (given directly to COORD, 11-29 ~01:20): use LVT and SLVT for types that have not closed. Leakage is accepted for academic closure. Signed RVT types are not re-signed for this.
+  Owner lane: TOOL-MULTIVT. It adds a kit knob (multi-VT libraries plus resizer VT swap during repair) and runs an A/B on failing pilots, then sets it as the default for unsigned types.
