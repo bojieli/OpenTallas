@@ -512,7 +512,7 @@ REPLAY_ACTIVE = ContextVar("replay_active", default=False)   # set by follow onl
 
 
 def replay_failed_tests(out):
-    """-> failing test ids from pytest -rf / --tb=line output"""
+    """-> failing test ids (and files that failed to collect, no '::') from pytest -rfE output"""
     ids = []
     for l in out.splitlines():
         m = re.match(r"(?:FAILED|ERROR) (\S+)", l)
@@ -521,67 +521,12 @@ def replay_failed_tests(out):
     return ids
 
 
-def replay_gate(d, name, runner=None, poster=None, state_file=None, lock_file=None, tests=None, timeout_s=None, retries=None):
-    """-> (verdict, note); verdict: ok | warn (fail-open: timeout/infra) | busy (another replay runs) | fail | blocked (retries used up)"""
-    import fcntl
-    d = Path(d)
-    sf = Path(state_file or (RT / ".replay-state.json"))
-    timeout_s = REPLAY_TIMEOUT_S if timeout_s is None else timeout_s
-    retries = REPLAY_RETRIES if retries is None else retries
-    post = poster or (lambda l: run(["bash", POST, ALERT_LANE, l], timeout=120))
-    try: st = json.loads(sf.read_text())
-    except (OSError, ValueError): st = {}
-    e = st.get(name) or {}
-    if int(e.get("fails", 0)) > retries:
-        return "blocked", f"replay blocked on {name}: {e['fails']} failures ({', '.join(e.get('tests', [])[:5])}); waiting for a newer main"
-    lockf = open(lock_file or (RT / ".replay.lock"), "w")
+def _replay_load(f):
     try:
-        try:
-            fcntl.flock(lockf, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except OSError:
-            return "busy", "another replay is running"
-        files = []
-        for pat in (tests if tests is not None else REPLAY_TESTS):
-            files += sorted(str(x.relative_to(d)) for x in d.glob(pat) if x.is_file())
-        if not files:
-            return "warn", "replay: no test files found in candidate; skipped (fail-open)"
-        tmp = MQ / "replay-tmp"
-        tmp.mkdir(parents=True, exist_ok=True)
-        env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", TMPDIR=str(tmp))
-        env.pop("PYTHONPATH", None)
-        cmd = [PY, "-m", "pytest", "-q", "-n", REPLAY_WORKERS, "-p", "no:cacheprovider", "-W", "ignore", f"--basetemp={tmp}/bt", "--tb=line", "-rf", *files]
-        t0 = time.time()
-        p = (runner or run)(cmd, cwd=d, timeout=timeout_s, env=env)
-        dt = int(time.time() - t0)
-        out = (p.stdout or "") + (p.stderr or "")
-        if p.returncode in (0, 5):
-            if name in st:
-                st.pop(name)
-                _replay_save(sf, st)
-            return "ok", f"replay ok in {dt}s ({len(files)} files)"
-        if p.returncode == 124:
-            msg = f"WARN replay of {name} timed out after {int(timeout_s)}s; flipping anyway (fail-open)"
-            post(msg)
-            return "warn", msg
-        if p.returncode != 1:
-            msg = f"WARN replay of {name} not run (rc={p.returncode}: {out.strip()[-200:]}); flipping anyway (fail-open)"
-            post(msg)
-            return "warn", msg
-        failed = replay_failed_tests(out) or ["(see replay output)"]
-        n = int(e.get("fails", 0)) + 1
-        st[name] = {"fails": n, "tests": failed[:20], "at": now().isoformat(timespec="seconds")}
-        _replay_save(sf, st)
-        try: lane = commit_lane(name)
-        except Exception: lane = ALERT_LANE                # noqa: BLE001 - the lane lookup never blocks the verdict
-        line = (f"NEEDS-ACTION [OT-TOOLS-SYNC -> {lane}] rt/current replay FAILED on main {name}, current stays {current() or '-'} "
-                f"(attempt {n}/{retries + 1}): {', '.join(failed[:6])}")
-        if n == 1:
-            post(line)
-        if n > retries:
-            post(f"ALERT [OT-TOOLS-SYNC -> COORD] replay gate BLOCKED main {name} after {n} failures: {', '.join(failed[:6])}")
-        return "fail", line
-    finally:
-        lockf.close()
+        v = json.loads(Path(f).read_text())
+        return v if isinstance(v, dict) else {}
+    except (OSError, ValueError):
+        return {}
 
 
 def _replay_save(sf, st):
@@ -589,6 +534,132 @@ def _replay_save(sf, st):
         Path(sf).write_text(json.dumps(st))
     except OSError:
         pass
+
+
+def replay_blocked(name, state_file=None, retries=None):
+    """-> note when RT/<name> used up its replay retries (checked before any lock, copy or test), else ''"""
+    e = _replay_load(state_file or (RT / ".replay-state.json")).get(name) or {}
+    retries = REPLAY_RETRIES if retries is None else retries
+    if int(e.get("fails", 0)) > retries:
+        return f"replay blocked on {name}: {e['fails']} failures ({', '.join(e.get('tests', [])[:5])}); waiting for a newer main"
+    return ""
+
+
+def replay_gate(d, name, runner=None, poster=None, state_file=None, lock_file=None, tests=None, timeout_s=None, retries=None,
+                baseline_file=None, cur=None):
+    """-> (verdict, note); verdict: ok | warn (fail-open: timeout/infra, or only failures already failing on current) | busy | fail | blocked.
+    Baseline-tolerant: a test id that already fails on the current snapshot never blocks; only ids NEW against it do, and a whole-file
+    collection error only when that file exists in and collected on current."""
+    import fcntl
+    d = Path(d)
+    sf = Path(state_file or (RT / ".replay-state.json"))
+    bf = Path(baseline_file or (RT / ".replay-baseline.json"))
+    timeout_s = REPLAY_TIMEOUT_S if timeout_s is None else timeout_s
+    retries = REPLAY_RETRIES if retries is None else retries
+    post = poster or (lambda l: run(["bash", POST, ALERT_LANE, l], timeout=120))
+    note = replay_blocked(name, sf, retries)
+    if note:
+        return "blocked", note
+    st = _replay_load(sf)
+    e = st.get(name) or {}
+    lockf = open(lock_file or (RT / ".replay.lock"), "w")
+    try:
+        try:
+            fcntl.flock(lockf, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            return "busy", "another replay is running"
+        pats = tests if tests is not None else REPLAY_TESTS
+
+        def files_of(root):
+            out = []
+            for pat in pats:
+                out += sorted(str(x.relative_to(root)) for x in Path(root).glob(pat) if x.is_file())
+            return out
+
+        files = files_of(d)
+        if not files:
+            return "warn", "replay: no test files found in candidate; skipped (fail-open)"
+        tmp = MQ / "replay-tmp"
+        tmp.mkdir(parents=True, exist_ok=True)
+        env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", TMPDIR=str(tmp))
+        env.pop("PYTHONPATH", None)
+
+        def go(root, fl):
+            cmd = [PY, "-m", "pytest", "-q", "-n", REPLAY_WORKERS, "-p", "no:cacheprovider", "-W", "ignore", f"--basetemp={tmp}/bt", "--tb=line", "-rfE", *fl]
+            return (runner or run)(cmd, cwd=root, timeout=timeout_s, env=env)
+
+        t0 = time.time()
+        p = go(d, files)
+        dt = int(time.time() - t0)
+        out = (p.stdout or "") + (p.stderr or "")
+        rc = p.returncode
+        if rc == 124:
+            msg = f"WARN replay of {name} timed out after {int(timeout_s)}s; flipping anyway (fail-open)"
+            post(msg)
+            return "warn", msg
+        if rc not in (0, 1, 5):
+            msg = f"WARN replay of {name} not run (rc={rc}: {out.strip()[-200:]}); flipping anyway (fail-open)"
+            post(msg)
+            return "warn", msg
+        failed = replay_failed_tests(out) if rc == 1 else []
+        if rc == 1 and not failed:
+            failed = ["(see replay output)"]
+        verdict, note, new = "ok", f"replay ok in {dt}s ({len(files)} files)", []
+        if failed:
+            bl = _replay_load(bf)
+            cur = current() if cur is None else cur
+            base = bl.get(cur) if cur else None
+            if base is None and cur and cur != name:                 # no record for the running snapshot: measure it once, same suite
+                cdir = RT / cur
+                cf = files_of(cdir) if cdir.is_dir() else []
+                if cf:
+                    cp = go(cdir, cf)
+                    if cp.returncode in (0, 5):
+                        base = []
+                    elif cp.returncode == 1:
+                        base = replay_failed_tests((cp.stdout or "") + (cp.stderr or ""))
+                    if base is not None:
+                        bl[cur] = base
+                        _replay_save(bf, bl)
+            if base is None:
+                msg = f"WARN replay of {name}: failures {failed[:6]} but no baseline for current {cur or '-'}; flipping anyway (fail-open)"
+                post(msg)
+                return "warn", msg
+            for i in failed:
+                if i in base:
+                    continue
+                if "::" not in i and not (RT / cur / i).exists():    # a file that is not in current is not breakage of current
+                    continue
+                new.append(i)
+            if not new:
+                verdict = "warn"
+                note = f"WARN replay of {name}: {len(failed)} failing id(s) already failing on current {cur}, not blocking: {', '.join(failed[:6])}"
+        if new:
+            n = int(e.get("fails", 0)) + 1
+            st[name] = {"fails": n, "tests": new[:20], "at": now().isoformat(timespec="seconds")}
+            _replay_save(sf, st)
+            try: lane = commit_lane(name)
+            except Exception: lane = ALERT_LANE                # noqa: BLE001 - the lane lookup never blocks the verdict
+            line = (f"NEEDS-ACTION [OT-TOOLS-SYNC -> {lane}] rt/current replay FAILED on main {name}, current stays {current() or '-'} "
+                    f"(attempt {n}/{retries + 1}): {', '.join(new[:6])}")
+            if n == 1:
+                post(line)
+            if n > retries:
+                post(f"ALERT [OT-TOOLS-SYNC -> COORD] replay gate BLOCKED main {name} after {n} failures: {', '.join(new[:6])}")
+            return "fail", line
+        # passes (clean or only baseline failures): record this sha's failing set as the next baseline; announce recovery once
+        bl = _replay_load(bf)
+        bl[name] = failed
+        for k in list(bl)[:-20]:
+            bl.pop(k)
+        _replay_save(bf, bl)
+        if st:
+            nf = sum(int(v.get("fails", 0)) for v in st.values())
+            post(f"STATE [OT-TOOLS-SYNC] replay ok after {nf} failures: main {name} passes (earlier failing: {', '.join(st)})")
+            _replay_save(sf, {})
+        return verdict, note
+    finally:
+        lockf.close()
 
 
 FLOW_BLOB_DIRS = ("tools/die_plan", "physical/common_flow")
@@ -1102,6 +1173,11 @@ def prepare_rollout(full, hosts, tests, coalesce):
         log(note)
         print(note)
         return None
+    if REPLAY and REPLAY_ACTIVE.get() and prev != name:
+        blocked = replay_blocked(name)
+        if blocked:                                           # before any copy or lock: one log line per tick
+            log(blocked)
+            return 6
     mark_rollout_attempt()
     (RT / ".rollout-complete.json").unlink(missing_ok=True)
     d = materialize(full)
