@@ -165,3 +165,13 @@
   - Re-replicate to epyc9.
   - Find the caller: it was on intel1 at 05:23 with no OT_LANE.
   S81 no longer depends on c9seal: formF elaborates fresh, and D3 is superseded.
+- 2026-11-29 06:56 PST S81-INT-R3 11-29 06:56 PST item 7 P-VISUAL-UNMEASURED-HOLD result (TAPLOAD; geom receipts fb2fc43d931b): 62 S81 kits ROUTE-HELD at 3_place.
+  - Released: all 20 WAIT-VISUAL.
+  - Held with a measured number:
+  - slice_station t17 setup -480 ps. It is the F00 pilot, so F00 is being re-piloted on another member.
+  - seqhost t1 WNS -363 ps (SEQHOST A+B probe running).
+  - serdes t13/t14/t16/t3 legs 1197/1090/2110/3290 um (old events).
+  - c1x_C t5 8.64 um channel.
+  - 5 SKIP-HELD, 1 WAIT-FORM.
+  - COORD decision needed (recommend release): 35 KPG-PROBE kits are held only by the die-wide kpg family-wait gate, with no measured blocker. kit_wave has no per-item release for them. Releasing needs either a kpg gate edit for S81 or a per-item release feature. I recommend lifting the S81 kpg family-wait so the 35 go to route, under the 11-28 BAD-blocks-only-signoff rule.
+  - New C-TAP-LOAD siblings: 7 col_h9_r1 + 2 col_h10_r1 have clock_tap_sinks 2357-3000. TAPLOAD is deriving a formG tap row.
