@@ -1234,9 +1234,26 @@ def residual_pass(best, kit, runner, so, root, hold_margin, mem, cpus, run, imag
         _BASE_SIGNOFF.reset(t1)
 
 
-def engine(env=None):
-    """OT_ECO_ENGINE = prd (default: t<N>/b<N> passes through post_route_drv) | eco2 (TOOL-ECO incremental engine)"""
-    v = (env if env is not None else os.environ).get("OT_ECO_ENGINE", "prd").strip().lower() or "prd"
+# TOOL-ECO 11-29 (OWNER via COORD: "when ECO wins on a die, make it the default post-route step for that die's unclosed
+# types"): dies whose late ECO defaults to the eco2 engine, each added on its A/B pilot win (TOOL-ECO RESULT post)
+ECO2_DEFAULT_DIES = frozenset({"s81_head", "qwen_compute", "s81"})
+
+
+def die_of(kit):
+    """the die of a kit path (.../runs/<die>/kit-wave/<die>/...), '' when not a kit-wave path"""
+    parts = Path(str(kit)).parts
+    for i, x in enumerate(parts[:-1]):
+        if x == "kit-wave":
+            return parts[i + 1]
+    return ""
+
+
+def engine(env=None, kit=None):
+    """OT_ECO_ENGINE = prd (t<N>/b<N> passes through post_route_drv) | eco2 (TOOL-ECO incremental engine); unset: eco2 for
+    a kit of a die in ECO2_DEFAULT_DIES, else prd"""
+    e = env if env is not None else os.environ
+    dflt = "eco2" if kit is not None and die_of(kit) in ECO2_DEFAULT_DIES else "prd"
+    v = e.get("OT_ECO_ENGINE", dflt).strip().lower() or dflt
     if v not in ("prd", "eco2"):
         raise ValueError(f"OT_ECO_ENGINE={v!r}: want prd | eco2")
     return v
@@ -1255,7 +1272,7 @@ def run_loop(kit, base_signoff, root=None, runner=None, max_iter=None, hold_marg
              owner_override=False, strict_one_pass=False, route_hold_form=False):
     """Apply the core-owned repair/scoring default only for this late-ECO call."""
     options = dict(locals())
-    if engine() == "eco2" and not (route_hold_form or strict_one_pass or from_mode or repair_rc):
+    if engine(kit=kit) == "eco2" and not (route_hold_form or strict_one_pass or from_mode or repair_rc):
         # TOOL-ECO 11-29 (OWNER via COORD): the incremental two-corner engine, tools/die_plan/eco2/eco2.py; same
         # eligibility / near-miss / stop rules / sign-off / record; the declared one-pass forms stay on this engine
         return eco2_engine().run_loop(kit, base_signoff, root=root, runner=runner, max_iter=max_iter, mem=mem,

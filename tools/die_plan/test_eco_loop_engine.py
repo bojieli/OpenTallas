@@ -39,3 +39,13 @@ def test_run_loop_delegates_to_eco2_only_when_selected(monkeypatch, tmp_path):
     assert E.run_loop(tmp_path, tmp_path / "s.json", strict_one_pass=True, max_iter=1)["engine"] == "prd"
     assert E.run_loop(tmp_path, tmp_path / "s.json", from_mode="grt")["engine"] == "prd"
     assert len(seen) == 1
+
+
+def test_die_default_engine_from_the_kit_path():
+    k = "/srv/x/runs/s81_head/kit-wave/s81_head/head_r/private/L/hd_tile_1/gen/hd_tile"
+    assert E.die_of(k) == "s81_head" and E.die_of("/tmp/kit") == ""
+    assert E.engine({}, kit=k) == ("eco2" if "s81_head" in E.ECO2_DEFAULT_DIES else "prd")
+    assert E.engine({"OT_ECO_ENGINE": "prd"}, kit=k) == "prd"
+    assert E.engine({}, kit="/tmp/kit") == "prd" and E.engine({}) == "prd"
+    kv = "/srv/x/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV/private/L/a/gen/a"
+    assert E.engine({}, kit=kv) == ("eco2" if "qwen_kvsys" in E.ECO2_DEFAULT_DIES else "prd")
