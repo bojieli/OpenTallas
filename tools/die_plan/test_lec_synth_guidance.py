@@ -334,3 +334,28 @@ def test_synth_names_follow_the_gold_alias_rekey(tmp_path, monkeypatch):
     g, rec = _stage_g(tmp_path, monkeypatch, L, [_srec("merge", keep="a", merged=["b"])])
     assert not rec["guidance"]["errors"] and rec["guidance"]["synth"]["applied"] == 1
     assert L.hyp[("gold", "ff:u_dut.b2")] == ("eq", "gold", "ff:u_dut.a", 0)
+
+
+# ------------------------------------------------------------------------------------------------ physical-only cells
+def test_physical_only_cells_are_ignored(tmp_path):
+    """an odb write_verilog keeps tap / filler / decap instances (no function): lec.py drops them, as commercial LEC
+    does; an instance of such a cell with a signal pin connected is an error, never dropped"""
+    net = tmp_path / "x.v"
+    net.write_text("module t(a, y);\n  input a; output y;\n"
+                   "  TAPCELL_ASAP7_75t_R TAP_TAPCELL_ROW_0_1 ();\n"
+                   "  FILLERxp5_ASAP7_75t_R FILLER_0_0 (.VDD(VDD),\n    .VSS(VSS));\n"
+                   "  DECAPx10_ASAP7_75t_R DECAP_3 ();\n"
+                   "  BUFx2_ASAP7_75t_R u_b (.A(a), .Y(y));\nendmodule\n")
+    rec = {}
+    out = lec.physical_cell_strip(str(net), tmp_path, rec)
+    t = Path(out).read_text()
+    assert rec["physical_cells_ignored"]["n"] == 3 and "TAPCELL" not in t and "FILLER" not in t and "DECAP" not in t
+    assert "BUFx2_ASAP7_75t_R u_b (.A(a), .Y(y));" in t and t.rstrip().endswith("endmodule")
+    clean = tmp_path / "c.v"
+    clean.write_text("module t(a, y);\n  input a; output y;\n  BUFx2_ASAP7_75t_R u_b (.A(a), .Y(y));\nendmodule\n")
+    assert lec.physical_cell_strip(str(clean), tmp_path, {}) == str(clean)
+    # MUTANT: a 'decap' that drives logic is not physical-only
+    bad = tmp_path / "b.v"
+    bad.write_text("module t(a, y);\n  DECAPx1_ASAP7_75t_R d (.A(a),\n .Y(y));\nendmodule\n")
+    with pytest.raises(lec.LecError):
+        lec.physical_cell_strip(str(bad), tmp_path, {})

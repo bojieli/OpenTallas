@@ -8451,6 +8451,45 @@ _VKEY = {"module", "endmodule", "input", "output", "inout", "wire", "reg", "assi
 _VID = r"(?:\\\S+|[A-Za-z_][\w$]*)"
 
 
+PHYS_CELL = re.compile(r"^[ \t]*\\?((?:TAPCELL|FILLER|DECAP|ENDCAP|WELLTAP)[A-Za-z0-9_]*)\s")
+PHYS_PINS = {"VDD", "VSS", "VPWR", "VGND", "VPB", "VNB"}
+
+
+def physical_cell_strip(netlist, out, rec):
+    """Physical-only cells (well taps, fillers, decaps; no logic function, no signal pin) are not part of the logic
+    and are ignored, as commercial LEC does: a write_verilog of the odb keeps them (t12 regdup export: 131442) and the
+    gate read would stop at 'TAPCELL_ASAP7_75t_R is not part of the design'.  Each such instance is dropped in a copy
+    under out (rec['physical_cells_ignored']); one with a signal pin connected is an error, never dropped.  No such
+    instance -> the netlist unchanged."""
+    op = gzip.open if str(netlist).endswith(".gz") else open
+    with op(netlist, "rt", errors="replace") as f:
+        lines = f.readlines()
+    keep, stmt, n, types = [], None, 0, collections.Counter()
+    for ln in lines:
+        if stmt is None:
+            m = PHYS_CELL.match(ln)
+            if not m:
+                keep.append(ln)
+                continue
+            stmt, cell = [], m.group(1)
+        stmt.append(ln)
+        if ";" not in ln:
+            continue
+        pins = set(re.findall(r"\.\s*\\?([A-Za-z_][\w$]*)\s*\(\s*[^)\s]", "".join(stmt)))
+        if pins - PHYS_PINS:
+            raise LecError(f"physical-only cell {cell} has signal pins connected {sorted(pins - PHYS_PINS)[:4]}: "
+                           f"not ignored")
+        n += 1
+        types[cell] += 1
+        stmt = None
+    if not n:
+        return netlist
+    dst = Path(out) / "gate_nophys.v"
+    dst.write_text("".join(keep))
+    rec["physical_cells_ignored"] = dict(n=n, types=dict(types.most_common(8)))
+    return str(dst)
+
+
 def instance_net_clash_normalise(netlist, out, rec):
     """Yosys refuses a netlist whose cell has the name of a net of the same module ('Re-definition of cell'), which
     OpenROAD writes for forwarded-clock buffers (HEAD hd_turn_a 6_final.v: cell cland_fwd_fclk_out_t_o driving the
@@ -9709,6 +9748,9 @@ def mapping_census(L, g, rec, out, live_g, live_t):
             continue
         cnt["guidance" if (sd, k) in gsrc else "signature"] += 1
     cnt["unmapped_gold"], cnt["unmapped_gate"] = len(live_g), len(live_t)
+    # of which anonymous gate flops (no name: keyed __gate_anon_<lit> only when explicit hints are given), each
+    # proved unobservable as a free input -- a sound over-approximation, not a missed register
+    cnt["unmapped_gate_anon"] = sum(1 for k in live_t if k.startswith("ff:__gate_anon_"))
     with open(Path(out) / "mapping_unmapped.tsv", "w") as f:
         f.write("side\tkey\n" + "".join(f"gold\t{k}\n" for k in live_g) + "".join(f"gate\t{k}\n" for k in live_t))
     rec["mapping"] = dict(stages=["guidance", "name", "signature", "unmapped"], counts=dict(cnt),
@@ -9806,6 +9848,7 @@ def check(kit, netlist=None, out=None, gold_frontend=None, conflicts=1000, port_
             rec["netlist_sha256"] = netlist_sha256(netlist)
         if gold_fe == gate_fe:
             rec["warning"] = "gold frontend == synthesis frontend (frontend bugs are not independent)"
+        netlist = physical_cell_strip(netlist, out, rec)       # tap / filler / decap: no function (odb exports)
         netlist = ft_parallel_normalise(kit, top, netlist, out, rec)
         netlist = instance_net_clash_normalise(netlist, out, rec)
         types = netlist_cell_types(netlist)
