@@ -5534,11 +5534,36 @@ def item_gen_tools_manifest(d, item):
     return ""
 
 
+# TOOL-MULTIVT 11-29 (COORD ruling 506f8ff, OWNER 11-29: LVT/SLVT for types that have not closed, leakage accepted, signed
+# types untouched): every new wave / private attempt of these dies gets OT_MULTIVT=lvt+slvt (gen_phys multi-VT kit: extra
+# L/SL libraries for STA + the resizer, synthesis RVT-only, flops RVT, hold after TT repair).  Not applied when
+#   - the die is not listed (hbm is a separate target),
+#   - die option multivt_default is false,
+#   - the item is in the die's counted_items (signed off and counted elsewhere: signed types are never re-VT'd),
+#   - die_gen_env or the item's item_env names OT_MULTIVT at all (an explicit value, "off" or null wins).
+MULTIVT_DEFAULT_DIES = ("s81", "s81_head", "qwen_compute", "qwen_kvsys")
+MULTIVT_DEFAULT = "lvt+slvt"
+
+
+def multivt_default(cfg, die, item):
+    """{"OT_MULTIVT": MULTIVT_DEFAULT} when the die default applies to die/item, else {}"""
+    d = ((cfg or {}).get("dies") or {}).get(die)
+    if die not in MULTIVT_DEFAULT_DIES or not isinstance(d, dict) or d.get("multivt_default", True) is False:
+        return {}
+    counted = set(d.get("counted_items") or [])
+    if item in counted or piece_base(item) in counted:
+        return {}
+    if "OT_MULTIVT" in (d.get("die_gen_env") or {}) or "OT_MULTIVT" in item_env_entry(d, item):
+        return {}
+    return {"OT_MULTIVT": MULTIVT_DEFAULT}
+
+
 def wave_gen_env(cfg, die, item):
-    """the gen env a wave attempt of die/item gets now: die flow_tag -> OT_FLOW_TAG, die_gen_env + item_env (validated), stops_off cell waiver.
-    spec_for and private-spec / run-item's ENV-PROVENANCE use this one function (FLOW-PROC-A)"""
+    """the gen env a wave attempt of die/item gets now: die flow_tag -> OT_FLOW_TAG, die_gen_env + item_env (validated), stops_off cell waiver,
+    the multi-VT die default (multivt_default).  spec_for and private-spec / run-item's ENV-PROVENANCE use this one function (FLOW-PROC-A)"""
     d = cfg["dies"][die]
-    return stops_off_cell_env(cfg, die, ({"OT_FLOW_TAG": str(d["flow_tag"])} if d.get("flow_tag") else {}) | item_env(d, item))
+    return stops_off_cell_env(cfg, die, ({"OT_FLOW_TAG": str(d["flow_tag"])} if d.get("flow_tag") else {}) | item_env(d, item)
+                              | multivt_default(cfg, die, item))
 
 
 def spec_for(cfg, die, item, hub, parent=None, kind="type"):
@@ -9453,6 +9478,10 @@ def private_spec_stale(sp, cfg=None, loader=None):
         return ("private spec staleness not checked, refused (fail closed): " + "; ".join(errs[:4])
                 + f"; the die config of record must be readable here or from the hub ({sp.get('hub') or PRIVATE_HUB})")
     import env_provenance as EP
+    # TOOL-MULTIVT 11-29: the multi-VT die default arriving does not make a private spec captured before it stale (that
+    # spec runs as captured: an in-flight private kit is never refused for it); a spec captured with it compares as usual
+    _mvt = multivt_default(c, die, item) if isinstance(c, dict) else {}
+    now = {k: v for k, v in now.items() if k not in _mvt or k in (pv.get("wave_env") or {})}
     diff = EP.env_diff(pv.get("wave_env"), now)
     if diff:
         return (f"stale private spec: the wave env of {die}/{item} changed since private-spec on {len(diff)} key(s) "
