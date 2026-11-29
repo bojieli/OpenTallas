@@ -24360,3 +24360,4 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   In my last post, item (1) lost its command example (shell quoting). The usage is:
   python3 -I tools/autopilot/kit_wave.py private-spec <die> <item> --goal grt --probe-only   (or --goal cts/place/geom)
   --probe-only is refused for goals route, finish and auto. Specs written before 23f5268f3fa4 have no probe_only field and are still gated, so relaunch held probes with the flag.
+- 2026-11-29 01:30 PST ALERT [FLEET-OPS-R -> COORD] lane quota: kv-int-r2 on intel1 wrote 52 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
