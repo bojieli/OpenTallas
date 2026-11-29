@@ -116,6 +116,31 @@ def rst_tree_cfg(t, env=None):
     return cfg, "\n# TOOL-RESET T2 reset tree synthesiser (OT_RST_TREE=1)\nuplevel #0 {source /work/rst_tree.tcl}\n"
 
 
+REGDUP_KEYS = {"cap": "RD_CAP", "radius_um": "RD_RADIUS", "fanout": "RD_FANOUT", "bbox_um": "RD_BBOX_UM", "refuse_re": "RD_REFUSE_RE"}
+
+
+def regdup_cfg(t, env=None):
+    """TOOL-REGDUP N3 (FABLE-TOOLING-R2, COORD 11-29): post-place register duplication (regdup.tcl) as a PRE_CTS step, placement-opt
+    order: after place, before clock taps / TritonCTS, so CTS builds the clones' leaves.  Every flop (not a station / relay / reset /
+    sync / keep name, RD_REFUSE_RE) whose final loads number >= fanout and span a bbox half-perimeter >= bbox_um gets one clone per
+    load cluster (cap loads, radius um) seated at the cluster; /work/regdup.merge.json is the LEC merge record (regdup.merge.v1).
+    Opt-in per type: partition_types.<t>.regdup true or {cap, radius_um, fanout, bbox_um, refuse_re}; or gen env OT_REGDUP=1.
+    regdup false wins over the env.  -> (config.mk lines, pre_cts.tcl hook); off -> ([], "") so both stay byte-identical."""
+    env = os.environ if env is None else env
+    v = t.get("regdup")
+    if v is False or (v is None and env.get("OT_REGDUP", "").strip() != "1"):
+        return [], ""
+    cfg = ["export OT_REGDUP = 1"]
+    if isinstance(v, dict):
+        for k, var in REGDUP_KEYS.items():
+            if v.get(k) is not None:
+                cfg.append(f"export {var} = {v[k]}")
+    hook = ("\n# TOOL-REGDUP N3 register duplication before CTS (OT_REGDUP=1); merge record /work/regdup.merge.json\n"
+            "set ::env(RD_AUTO) 1; set ::env(RD_PRECTS) 1; set ::env(RD_INKIT) 1; set ::env(RD_RECORD) /work/regdup.merge.json\n"
+            "uplevel #0 {source /work/regdup.tcl}\n")
+    return cfg, hook
+
+
 ORPATCH_IMAGE_RE = re.compile(r"[a-z0-9][a-z0-9./_-]*:[A-Za-z0-9][A-Za-z0-9._-]*")
 ORPATCH_GPL_TD_MODES = ("mean", "top", "max")
 # TOOL-ORPATCH ot2 knobs (FABLE-TOOLING-R2 O1b / O2 / O5, P2): (env var, value regex, meaning)
@@ -8690,7 +8715,10 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     rst_cfg, rst_hook = rst_tree_cfg(P.types[tn])   # TOOL-RESET T2 11-28, opt-in clock.rst_tree / gen env OT_RST_TREE=1
     if rst_hook:
         shutil.copyfile(Path(__file__).with_name("rst_tree.tcl"), kd / "rst_tree.tcl")
-    (kd / "pre_cts.tcl").write_text(hc_hook + clock_phase_tcl(P, tn, before_cts=True) + leaf_check + rst_hook + group_hook + crp_hook
+    rd_cfg, rd_hook = regdup_cfg(P.types[tn])   # TOOL-REGDUP N3 11-29, opt-in partition_types.<t>.regdup / gen env OT_REGDUP=1
+    if rd_hook:
+        shutil.copyfile(Path(__file__).with_name("regdup.tcl"), kd / "regdup.tcl")
+    (kd / "pre_cts.tcl").write_text(hc_hook + rd_hook + clock_phase_tcl(P, tn, before_cts=True) + leaf_check + rst_hook + group_hook + crp_hook
                                     + cc_hook + rsp_hook + pce_hook)
     if tn == "hd_lep0N_w" and os.environ.get("OT_HEAD_WEST_CK5") == "1":
         pre_cts = kd / "pre_cts.tcl"
@@ -8898,6 +8926,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
            *([f"export OT_KEEP_WIRES = {' '.join(keep_wires)}"] if keep_wires else []),
            # TOOL-REGDUP Y1: declared duplicate modules (plan keep_duplicate_modules): every register kept, by module
            *([f"export OT_KEEP_MODULES = {' '.join(keep_modules)}"] if keep_modules else []),
+           *regdup_cfg(t)[0],   # TOOL-REGDUP N3: OT_REGDUP=1 + RD_* knobs (pre_cts.tcl hook)
            # KW-FIX-13 11-05: opt-in per item (item_env, commas for spaces), e.g. -noshare where yosys share does not finish
            *([f"export SYNTH_ARGS = {os.environ['OT_SYNTH_ARGS'].replace(',', ' ')}"] if os.environ.get("OT_SYNTH_ARGS") else []),
            f"export OT_HOLD_IN_MIN = {t_lib(hold_in_min_ps(P, tn)):.4f}",

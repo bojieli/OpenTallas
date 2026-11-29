@@ -24,6 +24,17 @@ KIT_FLAGS = {
     "OT_FT_LANE_MONO_FILL": {
         "set": "kit-wave item_env, only with OT_FT_LANE_MONO on", "budgets": (), "config": "OT_FT_LANE_MONO_FILL",
         "consumer": "face_flops.tcl", "default": "0.5 (channel-capacity warning threshold)"},
+    "OT_REGDUP": {
+        "set": "plan partition_types.<t>.regdup true / {cap, radius_um, fanout, bbox_um, refuse_re} (false forces off), or kit-wave "
+               "item_env OT_REGDUP=1 (TOOL-REGDUP N3, COORD 11-29)",
+        "budgets": (), "config": "OT_REGDUP", "consumer": "regdup.tcl",   # knobs RD_CAP / RD_RADIUS / RD_FANOUT / RD_BBOX_UM / RD_REFUSE_RE
+        # sourced first in pre_cts.tcl: register duplication before clock taps / TritonCTS; merge record /work/regdup.merge.json
+        "default": "off (pre_cts.tcl and config.mk byte-identical, no regdup.tcl in the kit)"},
+    "OT_FWDCLK_BALANCE": {
+        "set": "kit-wave item_env OT_FWDCLK_BALANCE=1 (C-FWDCLK-PHASE-BALANCE 11-29, ef75a602027); OT_FWB_HI / LO / GAIN / MAX / BUFS "
+               "pass through",
+        "budgets": (), "config": "OT_FWDCLK_BALANCE", "consumer": "cts_post.tcl",   # -> fwdclk_balance.tcl
+        "default": "off (no forwarded-clock export branch balance)"},
 }
 
 # generator keys that predate the registry (frozen 11-27): a NEW key is not added here, it gets a KIT_FLAGS entry.

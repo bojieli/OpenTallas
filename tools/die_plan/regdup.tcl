@@ -18,6 +18,11 @@ set rd_radius [rd_env RD_RADIUS 150]
 set rd_fanout [rd_env RD_FANOUT 64]
 set rd_bbox [rd_env RD_BBOX_UM 300]
 set rd_refuse [rd_env RD_REFUSE_RE {(^|[./])(u_ist_|u_y_|u_lk_|u_rr|rrl|u_lpad|lpad_|u_rs|u_rst|rst_|reset|sync|u_sync|meta|u_bin_|u_bout_|u_fl_|relay|u_st_|u_lst_|_st[0-9]|keep)}]
+# in-kit (gen_phys regdup_cfg, pre_cts.tcl): runs only while config.mk exports OT_REGDUP = 1
+if {[rd_env RD_INKIT 0] eq "1" && !([info exists ::env(OT_REGDUP)] && $::env(OT_REGDUP) eq "1")} {
+  puts "OT_REGDUP skip: OT_REGDUP is not 1 in this kit"
+  return
+}
 set rd_block [ord::get_db_block]
 set rd_dbu [expr {double([$rd_block getDbUnitsPerMicron])}]
 
@@ -296,7 +301,12 @@ if {[llength $rd_records]} {
   detailed_placement
   check_placement -verbose
 }
-if {[rd_env RD_OUT ""] ne ""} { ord::write_db [rd_env RD_OUT ""] }
-lassign [ot_tt_wns measure] rd_w rd_t
-puts [format "REGDUP TT wns %.2f tns %.2f (placement RC, before repair)" $rd_w $rd_t]
-exit 0
+if {[rd_env RD_INKIT 0] eq "1"} {
+  # in-kit PRE_CTS step (gen_phys regdup_cfg): the stage writes the DB, nothing is measured here, no exit
+  puts "OT_REGDUP done: [llength $rd_records] flops duplicated, $rd_added cells added"
+} else {
+  if {[rd_env RD_OUT ""] ne ""} { ord::write_db [rd_env RD_OUT ""] }
+  lassign [ot_tt_wns measure] rd_w rd_t
+  puts [format "REGDUP TT wns %.2f tns %.2f (placement RC, before repair)" $rd_w $rd_t]
+  exit 0
+}
