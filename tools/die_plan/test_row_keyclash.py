@@ -81,3 +81,17 @@ def test_row_compose_meta_names_row_ids():
     import row_compose as RC
     r = dict(lane="STA", row_id="sta_clr", _key="0123456789abcdef", rows=[dict(path="/x/clr2.py")])
     assert RC.row_ids(r, r["rows"][0]) == ["sta_clr", "STA", "0123456789abcdef", "01234567", "clr2.py"]
+
+
+def test_describe_names_the_spec_when_two_specs_share_the_lane_id():
+    """SUL1ST g1 11-29: --row script:rs7 then --row ops:colfix (built 'after rs7') in one gate, both ids lead with the lane, so the
+    message read 'QC-R3-SUL1ST then QC-R3-SUL1ST'; it names the row files and the --overrides id that declares the layering"""
+    p = ("partition_types", "slw_su_l1__cla2a78701", "ft_slots", "[name=cws0]", "bit_sites_um")
+    rows = [dict(group=0, ids=["QC-R3-SUL1ST", "row_rs7.py"], overrides=[], writes={p: "set"}),
+            dict(group=1, ids=["QC-R3-SUL1ST", "sul1st_row.json"], overrides=[], writes={p: "set"})]
+    cl = KC.check(rows)
+    assert len(cl) == 1 and cl[0]["earlier_ids"] == ["QC-R3-SUL1ST", "row_rs7.py"]
+    msg = KC.describe(cl)
+    assert "QC-R3-SUL1ST|row_rs7.py then QC-R3-SUL1ST|sul1st_row.json set" in msg and "--overrides (row_rs7.py)" in msg
+    rows[1]["overrides"] = ["row_rs7.py"]
+    assert KC.check(rows) == []

@@ -85,7 +85,7 @@ def check(rows, prior=None):
                 if ov & eids:
                     continue
                 clashes.append(dict(path=SEP.join(q), earlier=sorted(eids)[0] if eids else "?", later=sorted(ids)[0] if ids else "?",
-                                    kind=kind, earlier_path=SEP.join(p)))
+                                    kind=kind, earlier_path=SEP.join(p), earlier_ids=sorted(eids), later_ids=sorted(ids)))
         for q in r["writes"]:
             seen.setdefault(q, []).append((r["group"], ids, q))
             for i in range(len(q)):
@@ -93,6 +93,16 @@ def check(rows, prior=None):
     return clashes
 
 
+def _who(c, side):
+    """every id of the row (lane|row file|ledger key): two specs of one lane's gate share the lane id, so the bare first id
+    ('QC-R3-SUL1ST then QC-R3-SUL1ST', SUL1ST g1 11-29) did not say which row to name in --overrides"""
+    ids = c.get(f"{side}_ids") or [c.get(side) or "?"]
+    return "|".join(ids)
+
+
 def describe(clashes, limit=5):
+    ov = sorted({i for c in clashes for i in (c.get("earlier_ids") or [c.get("earlier")]) if i and i != "?" and i != c.get("later")
+                 and i not in (c.get("later_ids") or [])})
+    hint = f"; if deliberate, the later row names the earlier with --overrides ({' / '.join(ov)})" if ov else ""
     return (f"KEYCLASH {len(clashes)} plan key(s) written by more than one row without `overrides`: "
-            + "; ".join(f"{c['path']} ({c['earlier']} then {c['later']} {c['kind']})" for c in clashes[:limit]))
+            + "; ".join(f"{c['path']} ({_who(c, 'earlier')} then {_who(c, 'later')} {c['kind']})" for c in clashes[:limit]) + hint)
