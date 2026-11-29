@@ -1409,14 +1409,21 @@ REP_REACH_BALANCE = True        # with REP_REACH_MAX_UM: pad the other branches 
 REACH_PAD_TOL_PS = 0.5
 
 
-def reach_balance(nodes, site, rep_um, even):
+def reach_balance(nodes, site, rep_um, even, keep_parity=False):
     """CLK-TOOL-4 (with --rep-reach-max): price every reach-fixed leg with the die stage model (chain_ps, the calibrated
     STAGE_1X_TT when --region-dme-stage-cal is given) against the chain it replaces, then keep every root->node RELATIVE
     arrival of the built tree: added delay A(n) on the root->n path, D = max A over tap-bearing nodes, every tap-bearing
     node needs D - A(n); the need is padded as high in the tree as it is common (pad(n) = minneed(subtree n) -
     minneed(subtree parent)), each pad as a plan-computed snake on that leg (snake_leg, priced on the snapped chain).
     A pad leg that cannot take a snake (reach-fixed leg, no snake in range, odd inv2 stage count) passes its pad to
-    its kids; a node with taps that still cannot be padded is a recorded residual.  -> report dict"""
+    its kids; a node with taps that still cannot be padded is a recorded residual.
+    keep_parity (C-DIECLOCK-TRUNK-UNPINNED, HEAD clk_tile7/8 11-29: TRUNK-PIN 4844 "inv_parity" violations, every one at or
+    below one of 19 pads that added ONE stage): under clock_cell inv (no inv2 even rule) a pad snake was free to change its
+    leg's stage count by an odd number, which flips inv_parity of the node and of everything below it AFTER tree_eco /
+    fix_parity fixed the parities of the tree of record.  With keep_parity every pad keeps the stage-count parity of the
+    leg it replaces (a snake of the other parity is not a candidate; a leg without one passes its pad to its kids), so
+    reach_balance changes no node's inv_parity.  tree_netlist sets it for an inverting cell with a pinned set.
+    -> report dict"""
     global EVEN_LEGS
     kids = defaultdict(list)
     for i, nd in nodes.items():
@@ -1457,7 +1464,7 @@ def reach_balance(nodes, site, rep_um, even):
         mn[i] = min(v) if v else None
     pend = {root: mn[root] or 0.0}       # pad still owed to the subtree, beyond the pads above it
     old_even = EVEN_LEGS
-    EVEN_LEGS = bool(even)
+    EVEN_LEGS = bool(even) or bool(keep_parity)
     try:
         for i in order:
             owe = pend.pop(i, 0.0)
@@ -1466,11 +1473,12 @@ def reach_balance(nodes, site, rep_um, even):
                 r = None
                 cost = cur.get(i, 0.) + add.get(i, 0.)
                 # CLK-TOOL-8 EDGE_ALT: this leg's parity (0 = even: unchanged); restored even if a leg builder raises
-                with leg_parity(node_pol(nd) ^ node_pol(p) if even else 0):
+                # keep_parity (not inv2): the pad keeps this leg's own stage-count parity
+                with leg_parity(node_pol(nd) ^ node_pol(p) if even else cur_stages.get(i, 0) if keep_parity else 0):
                     if i in cur:
                         pa, q = (p["x"], p["y"]), (nd["x"], nd["y"])
                         r = snake_leg(site, pa, q, cost + owe, rep_um, plain_ps=cost)
-                        if r is not None and (even and (len(r[0]) + 1) % 2 != _LEG_PAR or
+                        if r is not None and (EVEN_LEGS and (len(r[0]) + 1) % 2 != _LEG_PAR or
                                 max(chain_spans([pa]+list(r[0])+[q])) > REP_REACH_MAX_UM + 1e-6):
                             r = None
                     if r is not None:
@@ -3960,7 +3968,8 @@ def tree_netlist(nodes, taps, rep_um=450.0, site=None, tap_pad=None, tap_pad_sit
                 nstale += 1
     if REP_REACH_MAX_UM is not None and REP_REACH_BALANCE and site is not None:
         root0 = next(i for i, nd in nodes.items() if nd["parent"] is None)
-        nodes[root0]["reach_balance"] = reach_balance(nodes, site, rep_um, even)
+        nodes[root0]["reach_balance"] = reach_balance(nodes, site, rep_um, even,
+                                                      keep_parity=clock_cell == "inv" and not even and bool(pinned))
     if relay_on:
         nrel = nfail = 0
         for i, nd in sorted(nodes.items()):
