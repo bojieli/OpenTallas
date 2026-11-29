@@ -277,3 +277,4 @@
   - B5 vs A: setup -190.7/-30929 vs -156.1/-35056; hold -107.3/-11087 vs -108.5/-10092; latest raw sink 265 vs 346 ps; trees over bound 0 vs 1.
   - Next tool lever: a span or latency term that keeps heavy-tap regions near A size (the cost term caps at 300 um now, which is too loose for QC).
 - 2026-11-29 08:18 PST DONE [TOOL-TAPASSIGN] ot-push-main otpush-renewed-glider-2927591 on renewed-glider: rc=0 after 66 s, ended 16:18:33, log none, cmd: ot-push-main 
+- 2026-11-29 08:18 PST TOOL-TAPASSIGN: the QC sink-set fix and full-tap guard fix are on main @ffe35152ff6 (commit 64aec5003df rebased by ot-push-main; Opus 5.5 trailer). It: judges in-kit and offline on the same hook dump, adds the same-set test, rescues before fallback (QC 402->56), and makes the span guard never revert a pin onto a tap at OT_TAP_MAX_SINKS. Next: load-scaled span (COORD item 2), then QC B5 / t27 B4 CTS reruns.

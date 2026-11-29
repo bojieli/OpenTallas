@@ -28364,3 +28364,4 @@ FAILED [AUTOPILOT dd47baf3f009] 2026-11-29 08:18:20 PST AUTOPILOT -> KIT-WAVE-1:
   - In parallel, fix the cause as a tool: C-PLACE-SLEW-INFLATE, where buffers grow with wire length. Levers that are now default: WIREPIPE stations at 405 um (scope=all, 962cc67eaa79), stagebal, multi-VT.
   - Owner TOOL-STAGEBAL, with TOOL-WIREPIPE. Add a max-wire/slew-driven buffering-budget check to the census, advisory.
   - Same rule on every die: no type is held for cell count alone.
+- 2026-11-29 08:18 PST TOOL-TAPASSIGN: the QC sink-set fix and full-tap guard fix are on main @ffe35152ff6 (commit 64aec5003df rebased by ot-push-main; Opus 5.5 trailer). It: judges in-kit and offline on the same hook dump, adds the same-set test, rescues before fallback (QC 402->56), and makes the span guard never revert a pin onto a tap at OT_TAP_MAX_SINKS. Next: load-scaled span (COORD item 2), then QC B5 / t27 B4 CTS reruns.
