@@ -136,3 +136,4 @@
   - Row: row2/street_lanes3_row.json, sha ee144de196ee, 89 ops, 21 types. Plan: plan_fixed3 8c9778ce1ec4.
   - Gate scope: types all, R8 pin g0, OT_PLAN_BASE_TREE=r002d/tree. Unit oth-ubuntu-1383773-1795947842.
   - ETA 11-29 04:30 PST. Waiter armed.
+- 2026-11-29 02:59 PST RELAUNCH [QC-R3-STREET] per QC-INT-R3 (FABLE-FLOW-0247 4.6): the C-STREET+C-STREET-2 row3 gate (ee144de196ee) is relaunched as gate2_d through ot-gate-once --key-from-argv under ot-run, epyc8 unit oth-ubuntu-2908852-1795949910, rt 655932011cd4. gate2_c (ot-run without ot-gate-once, still queued at the fork) was cancelled with ot-run --cancel 1375741 and deleted. Args, OT_PLAN_BASE_TREE and R8 pin are unchanged. ETA 06:00 PST.
