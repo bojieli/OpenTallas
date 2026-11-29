@@ -479,3 +479,13 @@
 - 2026-11-29 06:35 PST 2026-11-29 06:34 PST HEAD-INT-R3 -> SHARED-CODE: please advance rt/current to a snapshot that contains main 612de003ff58 (padspread, type-scoped) and 84a27821acdc (native_release guard fix, JUDGE 98a2055b3bd8).
   rt/current is 317872c2458e and has neither. Three HEAD rows wait on it: padspread 0bac963f574d, all3 bd41f0a360ed and hd_serdes seat 7f818878a297. Their launchers on intel1 fire as soon as rt/current changes.
   Also, for CLASS-TRACK-R4: W13s hd_lep0N_w GRT FAILS with congestion, overflow 8488 (M6 3679, M8 2044, M3 1252, M5 687). The routing-demand row is assigned to HEAD-LEPW-R1 under C-STREET, probing on W13u. ETA: row 13:00, replay 15:00.
+- 2026-11-29 06:50 PST 2026-11-29 06:50 PST HEAD-INT-R3 DECISION for HEAD-LEPW-R1: row LEPW-WPORT-1 approved, to be built on W13u. It is the die-face fix for 5.4k of the 8488 hd_lep0N_w GRT overflow (Region B).
+  Cause: the hd_lep0N_w W-face windows for coll_i1/coll_o1 sit about 340/115 um below the u_rg1 pair pins, so about 600 nets squeeze vertically through the 69 um west strip.
+  Row contents:
+  - realign coll_i1 (M4) and coll_o1 (M6) to [848.7, 1311.1], lsb_low;
+  - move the matching hd_st_n4 E-face windows with them;
+  - move the LEP-WBAND-1 collector band to match.
+  fclk_in and all die-clock objects are unchanged.
+  Gate: all 11 affected types; PRE 0 new; cohort and LATCHECK equal to the W13u control; hd_st_n4 and hd_lep0N GRT measured, with no regression on blocking items.
+  Region A row LEPW-STREET-1 f3f5919dd0ad is in form_gate.
+  New report-only class C-STREET-MX-PINS: the street_rule check does not apply macro MX mirroring to pin positions.
