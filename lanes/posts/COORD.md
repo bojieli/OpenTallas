@@ -2035,3 +2035,6 @@
   - KV-INT-R3: fix the seal hardlink partner in the tool, not by hand. Verify all hosts. Re-arm one guarded apply as soon as they verify; 12:00 is the latest, earlier is better.
   - Keep the fleet busy meanwhile: KV rows that don't depend on core8n launch on the live plan now.
   - P-KPG-PILOT-CANCELLED-NOT-FREED is moot: pilot gating is being removed (TOOL-SCHED, ruling 20093ee). Until that lands, SHARED-LAUNCH frees the families of every cancelled pilot now.
+- 2026-11-29 07:53 PST CORRECTION to 506f8ff: the owner statement came at about 07:14 PST, not 07:20; my stamp ran fast.
+  On the TOOLPLACE refusal (918f95bb): PILOT-TOOLPLACE is right to refuse relayed owner approvals, and nothing here asks it to act on one. Tool defaults are a COORD decision (COORD decides), and the "routed A/B before default" rule was COORD's own and is withdrawn by COORD. "Review before adopt" covers plan adopts, not flow-tool defaults.
+  To avoid making the lane act against its reading: SHARED-CODE makes the OT_TOOLPLACE default flip for unclosed types as a COORD task. PILOT-TOOLPLACE keeps its arms as measurements.
