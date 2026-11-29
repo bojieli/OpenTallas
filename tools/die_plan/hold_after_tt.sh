@@ -48,13 +48,13 @@ restore() {   # $1 keep | restore; nonzero when a copy back fails
 }
 say() { echo "$1" | tee -a "$W/hold_after_tt.log"; }
 done_restore() { if restore restore; then say "OT_HOLD_AFTER_TT RESTORE $1: 5_1_grt.odb + GRT sidecars unchanged"; else say "OT_HOLD_AFTER_TT RESTORE-FAILED $1: copy back failed, pre-step DB in $W/*_pre_hat.odb + $S"; fi; }
-trap 'trap - TERM INT HUP; done_restore "interrupted"; exit 0' TERM INT HUP
+trap 'trap "" TERM INT HUP; done_restore "interrupted"; exit 0' TERM INT HUP
 cp "$G" "$C"; rm -f "$G"
 OT_VCLK_CORNER=ff $MF grt CORNER=BC CORNERS=bc HOLD_SLACK_MARGIN=$HM > "$W/hold_after_tt_grt.log" 2>&1; rc=$?
-if [ $rc != 0 ] || [ ! -s "$G" ]; then trap - TERM INT HUP; done_restore "grt step rc $rc (hold_after_tt_grt.log)"; exit 0; fi
-if ! measure "$G" after; then trap - TERM INT HUP; done_restore "measure failed after the step"; exit 0; fi
+if [ $rc != 0 ] || [ ! -s "$G" ]; then trap '' TERM INT HUP; done_restore "grt step rc $rc (hold_after_tt_grt.log)"; exit 0; fi
+if ! measure "$G" after; then trap '' TERM INT HUP; done_restore "measure failed after the step"; exit 0; fi
 KL=$(python3 -I "$W/hold_after_tt_keep.py" "$W/hat_before.txt" "$W/hat_after.txt" "${OT_HOLD_AFTER_TT_SETUP_TOL_PS:-0.5}"); k=$?
-trap - TERM INT HUP
+trap '' TERM INT HUP
 say "$KL"
 if [ $k = 0 ]; then
   restore keep || say "OT_HOLD_AFTER_TT KEEP: 4_cts.odb copy back failed (4_cts_pre_hat.odb holds it)"
