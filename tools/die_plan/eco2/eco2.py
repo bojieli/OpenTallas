@@ -222,7 +222,14 @@ def iterate(n, src, root, kit, runner, so, mem, cpus, run=subprocess.call, image
         return end("ERROR", f"{sb}: no 6_final.odb")
     if not (db / "5_1_grt.sdc").is_file():
         return end("ERROR", f"{sb}: no 5_1_grt.sdc (ORFS fillcell / do-5_route.sdc read it)")
-    rc = 0 if reuse else step("session", ["bash", RUN_SH, src, db, cpus, mem], env=env)
+    if not reuse:
+        # the runner runs from the iteration's own copy: bash reads a script as it goes, so a tool update (rt/current
+        # moving, a redeploy) under a multi-hour session would otherwise be read mid-run
+        (d / "eco2_tools").mkdir(parents=True, exist_ok=True)
+        for f in (RUN_SH.name, "eco2_session.tcl", "eco_changes.tcl"):
+            shutil.copy2(HERE / f, d / "eco2_tools" / f)
+        run_sh = d / "eco2_tools" / RUN_SH.name
+    rc = 0 if reuse else step("session", ["bash", run_sh, src, db, cpus, mem], env=env)
     if rc:
         hit = EL.oom_evidence(rc, d / "eco2.log")
         if hit:

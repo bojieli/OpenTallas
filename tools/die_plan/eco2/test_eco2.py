@@ -328,3 +328,12 @@ def test_rejected_session_is_a_measured_no_gain_not_an_error(tmp_path, so_tools)
             return super().__call__(cmd, **kw)
     it = X.iterate(1, k, tmp_path / "root", k, None, so_tools, 48, 8, run=Rej([so_rec(-20, 2)]))
     assert it["status"] == "REJECTED" and "-116.96" in it["reason"]
+
+
+def test_session_runs_from_the_iteration_copy_of_the_runner(tmp_path, so_tools):
+    k = mk_kit(tmp_path)
+    fake = Fake([so_rec(-20, 2)])
+    X.iterate(1, k, tmp_path / "root", k, None, so_tools, 48, 8, run=fake)
+    cmd = [c for c, _ in fake.calls if str(c[1]).endswith("eco2_run.sh")][0]
+    assert str(cmd[1]) == str(tmp_path / "root" / "x1" / "eco2_tools" / "eco2_run.sh")
+    assert (tmp_path / "root" / "x1" / "eco2_tools" / "eco2_session.tcl").is_file()
