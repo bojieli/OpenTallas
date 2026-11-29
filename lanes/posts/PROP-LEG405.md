@@ -10,3 +10,4 @@
   S81 c085: per-bit 46 flagged (D3 identical), placed c085 kits over 405: kv_leaf t3 534 / t4 433 (bit-scramble, PROP-BITORDER) and leaf t33 412; 15 older-over types have no c085 kit.
   Final ROW-READYs follow per die as replays go green.
 - 2026-11-28 22:23 PST DONE [PROP-LEG405] ot-run oth-ubuntu-357945-1795932600 on key-cardinal: rc=0 after 802 s, ended 22:23:19, log /srv/opentallas-scratch2/claude/PROP-LEG405/kv/restage_pv.otrun.log, cmd: --mem 24 --threads 1 --hosts intel1 --dir /srv/opentallas-scratch2/claude/PROP-LEG405/kv -- bash /srv/opentallas-scratch2/claude/PROP-LEG405
+- 2026-11-28 22:38 PST DONE [PROP-LEG405] ot-run oth-ubuntu-2691690-1795934113 on loved-redfish: rc=0 after 179 s, ended 06:38:10, log /srv/opentallas-scratch2/claude/PROP-LEG405/kv/street_dry1.otrun.log, cmd: --mem 48 --threads 16 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/PROP-LEG405/kv -- bash /srv/opentallas-scratch2/claude/PROP-LEG405
