@@ -167,6 +167,9 @@ def iterate(n, src, root, kit, runner, so, mem, cpus, run=subprocess.call, image
             env["OT_ECO2_DRC_RPT"] = "/work/" + str(rpt[0].relative_to(Path(src)))
     # correlation reference: the source's own sign-off (TT setup / FF hold WNS) -- eco2_session.tcl refuses to optimise
     # timing that differs from it by more than OT_ECO2_CORR_PS
+    if prev and prev.get("fails") is not None:
+        g = [x for k, x in (("setup_tt", "setup"), ("hold_ff", "hold")) if k in prev["fails"]]
+        env["OT_ECO2_GATES"] = " ".join(g) or "setup hold"
     if prev and prev.get("tt") is not None:
         env["OT_ECO2_REF_TT"] = str(prev["tt"])
     if prev and prev.get("ff") is not None:

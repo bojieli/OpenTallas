@@ -262,3 +262,18 @@ def test_drc_seed_passes_marker_report(tmp_path, so_tools):
     X.iterate(1, k, tmp_path / "root", k, None, so_tools, 48, 8, run=fake, prev={"tt": -20, "ff": 2, "drc": 7})
     env = [kw["env"] for cmd, kw in fake.calls if str(cmd[1]).endswith("eco2_run.sh")][0]
     assert env["OT_ECO2_DRC_RPT"] == f"/work/run/reports/asap7/{NICK}/base/5_route_drc.rpt"
+
+
+def test_gates_follow_the_seed_signoff_fails(tmp_path, so_tools):
+    k = mk_kit(tmp_path)
+    fake = Fake([so_rec(-20, 2)])
+    X.iterate(1, k, tmp_path / "root", k, None, so_tools, 48, 8, run=fake, prev={"tt": -60, "ff": -90, "drc": 0, "fails": ["setup_tt"]})
+    env = [kw["env"] for cmd, kw in fake.calls if str(cmd[1]).endswith("eco2_run.sh")][0]
+    assert env["OT_ECO2_GATES"] == "setup"
+    t = (HERE / "eco2_session.tcl").read_text()
+    assert '"hold" ni $::gates' in t
+
+
+def test_repairs_use_steiner_trees_not_partial_global_routes():
+    t = (HERE / "eco2_session.tcl").read_text()
+    assert t.index("est::set_parasitics_src placement") < t.index("repair_timing -setup -setup_margin $sm -sequence vt_swap")

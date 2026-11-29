@@ -116,8 +116,11 @@ set ::measures {}
 set tgt_s [env_or OT_ECO2_TARGET_SETUP -42]
 set sm [env_or OT_ECO2_SETUP_MARGIN 15]
 set hm [env_or OT_ECO2_HOLD_MARGIN 10]
+# OT_ECO2_GATES: the sign-off gates this kit FAILS ("setup", "hold"; eco2.py from the seed's sign-off fails list).
+# A gate the sign-off passes (e.g. port hold outside its scope) is neither a target nor a repair phase here.
+set ::gates [env_or OT_ECO2_GATES "setup hold"]
 proc meets {r} {
-  expr {[dict get $r tt_setup] >= $::tgt_s + $::sm && [dict get $r ff_hold] >= $::hm}
+  expr {("setup" ni $::gates || [dict get $r tt_setup] >= $::tgt_s + $::sm) && ("hold" ni $::gates || [dict get $r ff_hold] >= $::hm)}
 }
 
 # ---- freeze the clock network; remove fillers so new cells have sites ----
@@ -158,10 +161,16 @@ foreach {k e} {tt_setup OT_ECO2_REF_TT ff_hold OT_ECO2_REF_FF} {
 say "CORRELATION [expr {[llength $corr] ? $corr : {no reference}}]"
 set phases [env_or OT_ECO2_PHASES "vt size hold buf"]
 if {$vt eq ""} { set phases [lsearch -all -inline -not $phases vt] }
+if {"hold" ni $::gates} { set phases [lsearch -all -inline -not $phases hold] }
+if {"setup" ni $::gates} { foreach x {vt size buf} { set phases [lsearch -all -inline -not $phases $x] } }
+say "gates $::gates phases $phases"
 set done_phase ""
 set route_needed 0
 foreach ph $phases {
   if {[meets [lindex $::measures end]]} { set done_phase [dict get [lindex $::measures end] tag]; break }
+  # the repairs re-estimate only the nets they touch, from Steiner trees: the routed nets keep their RCX SPEF, and a
+  # buffering move never builds its tree from (absent, partial) global routes (RSZ-0074 on kv3_sys_SD 11-29)
+  est::set_parasitics_src placement
   switch $ph {
     vt   { repair_timing -setup -setup_margin $sm -sequence vt_swap -skip_last_gasp -verbose }
     size { repair_timing -setup -setup_margin $sm -sequence "sizeup,swap" -skip_last_gasp -verbose }
