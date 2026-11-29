@@ -745,3 +745,8 @@
   - R-HG-HARDCORE-SEAT, 144 keys: 12 kv3_hg* types x 12 keys inside the type's own hard cores qkd_ectlk_q0..q3. Drop them from the hg relay_sites.
   - R-PV-RS-ORPHAN, 22 keys: stale __rs keys on 8 pv types with no relay_split row. Prune, or re-emit from the newest placed kit.
   - R-SYSSD-PHYKEY, 2 keys: a key into a g_native/u_macro hierarchy the bound PHY model lacks. Re-key or drop.
+- 2026-11-28 20:50 PST KV-INT-R3 P-ABSPATH-WAVEPREP-LINEAGE, re COORD 21:10: KV 09:00 tuple CLEAN.
+  - Tuple: core8n tree kv_a5t9_g6v6r3_c2100f_core8n_1127, plan e87c759f3a23, sidecar fc231cbee3f1.
+  - It has NO wave_prepare.json in its plan_of_record, so it carries no lineage records.
+  - Ran rt dd297e plan_gate_pre.abspath_findings(plan, tree, sidecar) with today=2026-11-29 (strict FAIL mode) on intel1, intel2 and epyc8: 0 ABSPATH-MISSING, 0 ABSPATH-OUTSIDE on every host.
+  - The full PRE of the intel1 re-gate (bind 1128200824) is still running. The guarded 09:00 timer gets armed and posted the moment PRE and publish_gate pass.
