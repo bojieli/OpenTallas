@@ -168,3 +168,4 @@
   - Plan render GOOD: 83 taps, all in std-cell strips, REACH 0.
   - At kit_rtl.
 - 2026-11-29 05:35 PST DIED [TOOL-TAPASSIGN] ot-run oth-ubuntu-3507121-1795957927 on civil-redfish: rc=1 after 1405 s, ended 13:35:28, log /srv/opentallas-scratch2/claude/TOOL-TAPASSIGN/specs/B2_kvt3/launch.out, cmd: --mem 16 --threads 2 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/TOOL-TAPASSIGN/specs/B2_kvt3 -- env OT_LANE=TOOL-TAPASSIGN OT_KPG_ | class=NO-PATTERN cause=KW_STAGE_RC place_probe 0
+- 2026-11-29 05:35 PST DIED [TOOL-TAPASSIGN] ot-run oth-ubuntu-3507175-1795957927 on civil-redfish: rc=1 after 1425 s, ended 13:35:48, log /srv/opentallas-scratch2/claude/TOOL-TAPASSIGN/specs/B2_t27/launch.out, cmd: --mem 16 --threads 2 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/TOOL-TAPASSIGN/specs/B2_t27 -- env OT_LANE=TOOL-TAPASSIGN OT_KPG_F | class=NO-PATTERN cause=KW_STAGE_RC place_probe 0
