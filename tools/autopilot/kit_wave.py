@@ -11544,7 +11544,7 @@ def plan_visual_waits(cfg, res, hub):
     try:
         ledger = PVR.read_ledger(hub)
     except (OSError, ValueError, subprocess.SubprocessError):
-        ledger = None
+        return out                              # no ledger = nothing judged (a per-pick re-read would wait 45 s each); the gate records no waits
     plan_shas = {}
     for die, ok, why, picks, skip in res:
         if not ok:
@@ -11555,7 +11555,7 @@ def plan_visual_waits(cfg, res, hub):
             except Exception:                  # a spec that cannot be built is not a plan-visual wait
                 continue
             if r:
-                out.setdefault(die, {})[p["item"]] = r[:300]
+                out.setdefault(die, {})[p["item"]] = r[:300].replace("/nonexistent/plan_visual_request.json", "(request not written by the dry plan)")
     return out
 
 

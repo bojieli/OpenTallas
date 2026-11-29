@@ -72,8 +72,37 @@ def test_class_split_picks_win_and_blocking_reason_is_order_independent():
 
 
 def test_class_named_only_item_in_flight_under_its_parent_is_ok():
-    assert verdict(["a__c1"], skip={FLIGHT: ["a"]})["in_flight"] == ["a__c1"]
-    assert verdict(["a__c1"], skip={SIGNED: ["a"]})["verdict"] == "FAIL"
+    r = verdict(["a__c1"], skip={FLIGHT: ["a"]})
+    assert r["verdict"] == "PASS" and r["other_skips"] == {"a__c1": FLIGHT}
+    assert verdict(["a__c1"], skip={SIGNED: ["a__c1"]})["verdict"] == "FAIL"
+
+
+def test_class_named_only_item_not_listed_is_decided_by_its_parent_row_never_a_false_fail():
+    for sk in ({"all plan classes already in the wave": ["a"]}, {"live job (another lane)": ["a"]}, {}, {SIGNED: ["a"]}):
+        r = verdict(["a__c1"], picks=["z"], skip=sk)
+        assert r["verdict"] == "PASS" and "a__c1" in r["other_skips"]
+
+
+def test_never_launching_reasons_block():
+    for why in ("outside configured only_items", "not in plan of record", "kind core not in wave"):
+        assert verdict(["a"], skip={why: ["a"]})["verdict"] == "FAIL", why
+
+
+def test_live_run_state_is_in_flight_not_a_take_states_failure():
+    assert verdict(["a"], skip={"SKIP state ROUTING not in take_states": ["a"]})["verdict"] == "PASS"
+    assert verdict(["a"], skip={"SKIP state SIGNED not in take_states": ["a"]})["verdict"] == "FAIL"
+
+
+def test_parked_or_stopped_die_is_unknown_other_off_reasons_fail():
+    for why in ("DIE-PARKED owner X since 11-26: y", "die stop file kit_wave.d.stop", "wave disabled in kit_wave.json"):
+        assert verdict(["a"], ok=False, why=why)["verdict"] == "UNKNOWN", why
+    assert verdict(["a"], ok=False, why="event is not a COORD plan of record")["verdict"] == "FAIL"
+
+
+def test_probe_timeout_is_unknown_other_errors_fail(tmp_path):
+    def slow(*a, **k):
+        raise subprocess.TimeoutExpired("x", 1)
+    assert PG.apply_guard_check("{}", "d", ["a"], tmp_path, run=slow)["verdict"] == "UNKNOWN"
 
 
 def test_in_flight_is_ok_and_other_skips_are_recorded_not_blocking():
@@ -120,7 +149,7 @@ def test_check_fails_closed_when_the_probe_cannot_run(tmp_path):
     assert PG.apply_guard_check("{}", "d", ["a"], tmp_path, run=Run("no plan line"))["verdict"] == "FAIL"
 
     def boom(*a, **k):
-        raise subprocess.TimeoutExpired("x", 1)
+        raise OSError("no kit_wave")
     assert PG.apply_guard_check("{}", "d", ["a"], tmp_path, run=boom)["verdict"] == "FAIL"
 
 

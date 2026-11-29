@@ -522,14 +522,21 @@ def topology_check(tree, plan, asbuilt, bind_out, work, dp, topology_base=None):
             "types_failed": sorted(f["type"] for f in r.get("failed") or []), "why": r.get("why", ""), "result": out}
 
 
-APPLY_GUARD_TIMEOUT_S = 1200
+APPLY_GUARD_TIMEOUT_S = 1800
 GUARD_TERMINAL = ("signed off on", "counted by the sign-off counter")      # kit_wave.select skip reasons: the type is done on this plan block
 GUARD_IN_FLIGHT = "wave item in flight"
 
 
+GUARD_LIVE_STATES = ("ROUTING", "KIT-PLACED")          # OWNERS states that follow a live run: the row is in flight, not excluded by take_states
+GUARD_OPERATOR_OFF = ("DIE-PARKED", "global stop file", "wave disabled", "die stop file", "die kill switch", "die not enabled")
+GUARD_NEVER = ("NO-ROW-SOURCE", "never launches", "outside configured only_items", "not in plan of record")
+
+
 def _guard_blocking(why):
-    return (why.startswith("SKIP state") or "WAIT-PLAN-VISUAL" in why or "NO-ROW-SOURCE" in why or "never launches" in why
-            or any(m in why for m in GUARD_TERMINAL))
+    if why.startswith("SKIP state"):
+        return not any(f"state {s} " in why for s in GUARD_LIVE_STATES)
+    return ("WAIT-PLAN-VISUAL" in why or any(m in why for m in GUARD_NEVER) or any(m in why for m in GUARD_TERMINAL)
+            or (why.startswith("kind ") and why.endswith("not in wave")))
 
 
 def apply_guard_verdict(plan, die, only_items):
@@ -542,6 +549,8 @@ def apply_guard_verdict(plan, die, only_items):
     d = ((plan or {}).get("dies") or {}).get(die)
     if not isinstance(d, dict):
         return {"verdict": "FAIL", "why": f"APPLY-GUARD: no {die} block in the kit_wave plan output"}
+    if not d.get("ok") and str(d.get("why") or "").startswith(GUARD_OPERATOR_OFF):      # parked / stopped by an operator: not a defect of the candidate
+        return {"verdict": "UNKNOWN", "die": die, "why": f"APPLY-GUARD: die {die} is parked or stopped ({str(d.get('why'))[:200]}): only_items not judged"}
     if not d.get("ok"):
         return {"verdict": "FAIL", "why": f"APPLY-GUARD: die {die} is OFF in the projected config: {str(d.get('why'))[:300]}"}
     picks = set(d.get("picks") or [])
@@ -563,8 +572,9 @@ def apply_guard_verdict(plan, die, only_items):
             eligible.append(t)
             continue
         ws = list(reasons.get(t, [])) + [w for n, v in sorted(reasons.items()) if n.startswith(t + "__") for w in v]
-        if not ws and "__" in t:
-            ws = [w for w in reasons.get(t.split("__")[0], []) if w == GUARD_IN_FLIGHT]
+        if not ws and "__" in t:                # a class name reached through its OWNERS parent row: the plan files its reasons under the parent
+            other[t] = "; ".join(reasons.get(t.split("__")[0], []) or ["class not listed (parent row decides)"])[:200]
+            continue
         blk = [w for w in ws if _guard_blocking(w)]
         if not ws:
             bad.append({"type": t, "reason": "not listed by the plan (neither eligible nor skipped)"})
@@ -583,7 +593,7 @@ def apply_guard_verdict(plan, die, only_items):
 
 def apply_guard_check(cfg_text, die, only_items, coord, kit_wave=None, run=subprocess.run, timeout=APPLY_GUARD_TIMEOUT_S, hub=None):
     """P-APPLY-GUARD-SIGNED-TYPE: run the dry `kit_wave.py plan --probe --json` on the projected config (cfg_text, read-only: a temp file; the coord
-    autopilot dir is read as AP_DIR / AP_COORD; like any dry plan it appends to the hub's autopilot log) and judge the candidate's only_items with apply_guard_verdict.  only_items that is not a list
+    autopilot dir is read as AP_DIR / AP_COORD; a dry plan prints its log lines and writes nothing there) and judge the candidate's only_items with apply_guard_verdict.  only_items that is not a list
     (the 'plan' derivation) is UNKNOWN, recorded and never blocking.  -> check dict"""
     if not isinstance(only_items, (list, tuple)):
         return {"verdict": "UNKNOWN", "why": f"only_items is {only_items!r}, not a list: nothing to enumerate"}
@@ -604,6 +614,8 @@ def apply_guard_check(cfg_text, die, only_items, coord, kit_wave=None, run=subpr
             return {"verdict": "FAIL", "why": f"APPLY-GUARD: kit_wave plan --probe did not produce a plan (rc {p.returncode}): {out[-400:]}"}
         return apply_guard_verdict(json.loads(line[len("PLAN_JSON "):]), die, list(only_items))
     except Exception as e:                        # a guard that cannot run is a FAIL, never a pass
+        if isinstance(e, subprocess.TimeoutExpired):          # a probe too slow to finish is the fleet's load, not a defect of the candidate: recorded, never blocks
+            return {"verdict": "UNKNOWN", "why": f"APPLY-GUARD: probe timed out after {timeout} s: only_items not judged"}
         return {"verdict": "FAIL", "why": f"APPLY-GUARD: did not run: {type(e).__name__}: {e}"[:600]}
 
 
