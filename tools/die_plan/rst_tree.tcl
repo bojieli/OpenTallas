@@ -414,13 +414,32 @@ namespace eval ::ot_rst_tree {
  #   it resolves metastability) - copies would each resolve on their own and could leave reset on different cycles;
  #   a port-fed D or async pin (boundary capture: the port leg would grow); FIRM/LOCKED (pin registers); dont-touch S or a
  #   dont-touch input net (copies must connect to it).
+ # SYNC CONTRACT: the tree drives only from a synchroniser's FINAL-stage output; no stage of the chain is ever copied.
+ # A stage is any flop within OT_RST_TREE_SYNC_STAGES (default 2 = ot_rst_relay SYNC_STAGES) register-to-register hops
+ # of a constant D, or any flop named sync_q (the async_reg chain of ot_rst_relay / ot_reset_sync) whatever its depth.
+ proc sync_stage {inst} {
+  if {[string match *sync_q* [$inst getName]]} {return "synchroniser stage (async_reg chain [$inst getName])"}
+  set cur $inst
+  set n [env OT_RST_TREE_SYNC_STAGES 2]
+  for {set k 1} {$k <= $n} {incr k} {
+   lassign [back_through [$cur findITerm D]] kd u
+   if {$kd in {const none}} {
+    if {$k == 1} {return "synchroniser first stage (constant D)"}
+    if {$k == 2} {return "synchroniser second stage (D from first stage [$cur getName])"}
+    return "synchroniser stage $k (D chain to a constant through [$cur getName])"
+   }
+   if {$kd ne "dff"} {return ""}
+   set cur $u
+  }
+  return ""
+ }
  proc guard {S} {
   if {[dnt_inst $S]} {return "dont_touch source"}
   if {[$S getPlacementStatus] in {FIRM LOCKED COVER}} {return "fixed source ([$S getPlacementStatus])"}
+  set ss [sync_stage $S]
+  if {$ss ne ""} {return $ss}
   lassign [back_through [$S findITerm D]] k u
-  if {$k in {const none}} {return "synchroniser first stage (constant D)"}
   if {$k eq "port"} {return "port-fed D"}
-  if {$k eq "dff" && [const_d $u]} {return "synchroniser second stage (D from first stage [$u getName])"}
   foreach it [$S getITerms] {
    set mt [[$it getMTerm] getName]
    if {[$it isOutputSignal] || $mt in {CLK CLKN} || [$it getNet] eq "NULL"} continue
@@ -608,6 +627,19 @@ namespace eval ::ot_rst_tree {
    dict incr tot rounds
    if {$redits == 0} break
   }
+  # SYNC AUDIT, independent of the guard: no driver this pass made may sit inside a synchroniser chain; one such copy
+  # refuses the whole stage (the netlist would break the reset synchroniser contract)
+  set sbad {}
+  foreach d $drivers {
+   lassign $d src drv
+   if {[catch {$drv getName}]} continue
+   set w [sync_stage $drv]
+   if {$w ne ""} {lappend sbad "[$drv getName] (from $src): $w"}
+  }
+  if {[llength $sbad]} {
+   foreach b $sbad {puts "OT_RST_TREE_REFUSE sync-chain copy $b"}
+   error "OT_RST_TREE refused: [llength $sbad] cop(ies) inside a synchroniser chain"
+  }
   # D LEGS (final netlist): every driver this pass placed, against its D launcher; a synchronous leg longer than the reach
   # is DEPTH_NEED too (the async leg was fixed by moving the stage, the D leg is what the bind must give a stage to)
   set dl {}; set ndn 0; set xtap 0
@@ -635,7 +667,27 @@ namespace eval ::ot_rst_tree {
   if {$jp ne ""} {
    set f [open $jp w]; puts $f "\{\"schema\":\"opentallas.rst_tree.v2\",\"report_only\":$ronly,\"sources\":\[[join $js ,]\],\"d_legs\":\[[join $djs ,]\]\}"; close $f
   }
-  if {!$ronly && [env OT_RST_TREE_REPAIR 1] eq "1" && [dict get $tot sources] > 0} {
+  # BUFNETS: a net that drives >= OT_RST_TREE_BUFNET_MIN (default 8) reset-tap copies (tap_reset_split _rtap_ flops) on
+  # D/RESETN/SETN joins the repair scope, so it is buffered even when no source here was treed (QC coll_core 77f2:
+  # u_rrl_300 AND2x4 drove 24 tap copies on one unbuffered 222 fF net, 2,916 ps slew, CTS clk setup -544 ps).  It is
+  # buffered only: nothing is copied and no stage is added.
+  set bufmin [env OT_RST_TREE_BUFNET_MIN 8]
+  set bufnets {}
+  if {$bufmin > 0} {
+   foreach n [$blk getNets] {
+    if {[dict exists $newnets [$n getName]] || [dnt_net $n]} continue
+    set c 0
+    foreach it [$n getITerms] {
+     if {[$it isOutputSignal] || [[$it getMTerm] getName] ni {D RESETN SETN}} continue
+     set li [$it getInst]
+     if {[is_dff $li] && [string match *_rtap_* [$li getName]]} {incr c}
+    }
+    if {$c >= $bufmin} {lappend bufnets [$n getName]; puts "OT_RST_TREE bufnet [$n getName] tap_copy_loads $c"}
+   }
+  }
+  puts "OT_RST_TREE_BUFNETS [llength $bufnets] min_tap_copy_loads $bufmin"
+  if {!$ronly && [env OT_RST_TREE_REPAIR 1] eq "1" && ([dict get $tot sources] > 0 || [llength $bufnets] > 0)} {
+   foreach bn $bufnets {dict set newnets $bn 1}
    set n0 [llength [$blk getInsts]]
    estimate_parasitics -placement
    # repair_design is DESIGN-WIDE, so by default it runs plain: what it fixes beyond the tree's own nets is limited to real

@@ -501,6 +501,53 @@ def test_synchroniser_second_stage_is_never_launched(tmp_path):
     assert ok, out
 
 
+def sync_name_ok(tmp_path, hook=None):
+    # a flop named like ot_rst_relay's async_reg chain is never copied, whatever its D
+    body = ("set ::INAME($::IBYN(lpad.q0)) u_rr.sync_q_1; set ::IBYN(u_rr.sync_q_1) $::IBYN(lpad.q0)\nset ::env(OT_RST_TREE) 1\nset ::env(OT_RST_TREE_REPAIR) 0\nsource @HOOK@\n"
+            "set s 0; foreach i $::INSTS {if {[string match u_rr.sync_q_1_rtap_* [$i getName]]} {incr s}}\nputs \"SCOPIES $s\"\n")
+    rc, out = tree_ok(body, tmp_path, hook)
+    return (rc == 0 and "SCOPIES 0" in out and "synchroniser stage (async_reg chain u_rr.sync_q_1)" in out), out
+
+
+def test_sync_named_flop_is_never_copied(tmp_path):
+    ok, out = sync_name_ok(tmp_path)
+    assert ok, out
+
+
+def sync3_ok(tmp_path, hook=None):
+    # SYNC_STAGES=3: P's D tied, so P, L and S are stages 1-3; S must be skipped as stage 3
+    body = ("[pin $::IBYN(lpad.r0) D] disconnect\ncon $::IBYN(lpad.r0) D $::NBYN(tie_h)\n"
+            "set ::env(OT_RST_TREE) 1\nset ::env(OT_RST_TREE_SYNC_STAGES) 3\nset ::env(OT_RST_TREE_REPAIR) 0\nsource @HOOK@\n"
+            "set s 0; foreach i $::INSTS {if {[string match lpad.q0_rtap_* [$i getName]]} {incr s}}\nputs \"SCOPIES $s\"\n")
+    rc, out = tree_ok(body, tmp_path, hook)
+    return (rc == 0 and "SCOPIES 0" in out and "OT_RST_TREE skip lpad.q0 level 0: synchroniser stage 3" in out), out
+
+
+def test_deeper_synchroniser_chain_is_never_copied(tmp_path):
+    ok, out = sync3_ok(tmp_path)
+    assert ok, out
+
+
+GUARD_SYNC = '  if {$ss ne ""} {return $ss}'
+
+
+def audit_ok(tmp_path, hook=None):
+    # the guard's sync line removed: the independent audit must refuse the stage (non-zero exit, REFUSE lines)
+    src = (hook or HOOK).read_text()
+    assert src.count(GUARD_SYNC) == 1
+    m = tmp_path / "rst_tree_noguard.tcl"
+    m.write_text(src.replace(GUARD_SYNC, ""))
+    body = ("[pin $::IBYN(lpad.q0) D] disconnect\ncon $::IBYN(lpad.q0) D $::NBYN(tie_h)\n"
+            "set ::env(OT_RST_TREE) 1\nset ::env(OT_RST_TREE_REPAIR) 0\nsource @HOOK@\n")
+    rc, out = tree_ok(body, tmp_path, m)
+    return (rc != 0 and "OT_RST_TREE_REFUSE sync-chain copy lpad.q0_rtap_" in out), out
+
+
+def test_sync_audit_refuses_a_copied_stage(tmp_path):
+    ok, out = audit_ok(tmp_path)
+    assert ok, out
+
+
 def hb_ok(tmp_path, hook=None):
     body = ("set ::IM($::IBYN(place2)) M_HB4xp67_ASAP7_75t_R\nset ::env(OT_RST_TREE) 1\nset ::env(OT_RST_TREE_REPAIR) 0\n"
             "set onb2 {}; foreach o $::ORIG {set it [lindex $o 0]; if {[$it getNet] eq $::NBYN(net_b2)} {lappend onb2 $it}}\n"
@@ -649,10 +696,26 @@ def test_repair_is_scoped_to_the_tree_nets(tmp_path):
 
 def copy_inputs_ok(tmp_path, hook=None):
     # without launch the S copies hang on S's own D net (lpad.r1_q): that net gained loads, so it must be repaired too
-    body = ("set ::env(OT_RST_TREE) 1\nset ::env(OT_RST_TREE_LAUNCH_DEPTH) 0\nsource @HOOK@\n"
+    body = ("set ::env(OT_RST_TREE) 1\nset ::env(OT_RST_TREE_LAUNCH_DEPTH) 0\nset ::env(OT_RST_TREE_BUFNET_MIN) 0\nsource @HOOK@\n"
             "puts \"INSCOPE [expr {[lsearch -exact $::FREE lpad.r1_q] >= 0}]\"\n")
     rc, out = tree_ok(body, tmp_path, hook)
     return (rc == 0 and "INSCOPE 1" in out), out
+
+
+def bufnet_ok(tmp_path, hook=None):
+    # a logic-driven net feeding >= BUFNET_MIN tap copies joins the repair scope (QC coll_core u_rrl_300), no copy made
+    body = ("set nq [mknet qc_rrl]; set g [mkinst u_rrl_300 NAND2xp33_ASAP7_75t_R 100000 100000]; con $g Y $nq\n"
+            "for {set k 0} {$k < 4} {incr k} {set f [mkinst u_x$k/q_rtap_clk_t1 DFFASRHQNx1_ASAP7_75t_R [expr {100000+$k*300000}] 1000000]; con $f RESETN $nq}\n"
+            "set ::env(OT_RST_TREE) 1\nset ::env(OT_RST_TREE_BUFNET_MIN) 4\nsource @HOOK@\n"
+            "puts \"INSCOPE [expr {[lsearch -exact $::FREE qc_rrl] >= 0}]\"\n"
+            "set c 0; foreach i $::INSTS {if {[string match u_rrl_300_* [$i getName]]} {incr c}}; puts \"RRLCOPIES $c\"\n")
+    rc, out = tree_ok(body, tmp_path, hook)
+    return (rc == 0 and "INSCOPE 1" in out and "RRLCOPIES 0" in out and "OT_RST_TREE bufnet qc_rrl tap_copy_loads 4" in out), out
+
+
+def test_net_driving_many_tap_copies_is_buffered(tmp_path):
+    ok, out = bufnet_ok(tmp_path)
+    assert ok, out
 
 
 def test_nets_that_gain_copy_loads_are_repaired(tmp_path):
@@ -682,6 +745,9 @@ def test_cross_tap_async_leaf_gets_a_driver_on_its_tap(tmp_path):
 SPECIAL = {
     "no_order": order_ok,
     "sync1": lambda t, m: sync_ok(t, m, 1),
+    "sync3": sync3_ok,
+    "sync_name": lambda t, m: sync_name_ok(t, m),
+    "no_sync_audit": audit_ok,
     "sync2": lambda t, m: sync_launch_ok(t, m),
     "no_guard_lv0": lambda t, m: sync_ok(t, m, 2),
     "no_hb_pin": hb_ok,
@@ -696,6 +762,7 @@ SPECIAL = {
     "margins_default": margin_ok,
     "no_scope": scope_ok,
     "no_copy_inputs": copy_inputs_ok,
+    "no_bufnet": bufnet_ok,
     "no_xtap_trigger": xtap_ok,
     "no_restore": scope_ok,
 }
@@ -708,8 +775,11 @@ MUTANTS = {
     "no_tap": ("    if {$lc ne {} && [dict exists $taps [$lc getName]]} {set key [$lc getName]}", ""),
     "no_launch": ("if {$L ne {} && [guard $L] eq \"\"} { lappend work [list [$L getName] [expr {$lv+1}]] }", ""),
     "port_launch": ('if {$k eq "port"} {return "port-fed D"}', ""),
-    "sync1": ('if {$k in {const none}} {return "synchroniser first stage (constant D)"}', ""),
-    "sync2": ('if {$k eq "dff" && [const_d $u]} {return "synchroniser second stage (D from first stage [$u getName])"}', ""),
+    "sync1": ('if {$k == 1} {return "synchroniser first stage (constant D)"}', ""),
+    "sync2": ('set n [env OT_RST_TREE_SYNC_STAGES 2]', 'set n [env OT_RST_TREE_SYNC_STAGES 1]'),
+    "sync3": ('return "synchroniser stage $k (D chain to a constant through [$cur getName])"', 'return ""'),
+    "sync_name": ('if {[string match *sync_q* [$inst getName]]} {return', 'if {0} {return'),
+    "no_sync_audit": ('   error "OT_RST_TREE refused: [llength $sbad] cop(ies) inside a synchroniser chain"', ""),
     "no_guard_lv0": ("   set g [guard $inst]", "   set g \"\""),
     "no_hb_pin": ('   if {[is_hb $inst]} {lappend whys "hold cell [$inst getName]"; lappend leaves [list $it $par]; continue}', ""),
     "no_rounds": ("for {set round 1} {$round <= $nrounds} {incr round} {", "for {set round 1} {$round <= 1} {incr round} {"),
@@ -724,6 +794,7 @@ MUTANTS = {
     "wire_default": ("set wl [env OT_RST_TREE_REPAIR_WIRE_UM 0]", "set wl [env OT_RST_TREE_REPAIR_WIRE_UM 300]"),
     "margins_default": ('if {[env OT_RST_TREE_REPAIR_MARGINS 0] eq "1"} {', "if {1} {"),
     "no_scope": ("    if {[catch {$n setDoNotTouch 1}]} continue", "    continue"),
+    "no_bufnet": ("   foreach bn $bufnets {dict set newnets $bn 1}", ""),
     "no_copy_inputs": ("[$drv findITerm $mt] connect [$it getNet]; dict set newnets [[$it getNet] getName] 1}", "[$drv findITerm $mt] connect [$it getNet]}"),
     "no_tapbox": ("    set m [inbox $k $m]\n    seat $drv {*}$m", "    seat $drv {*}$m"),
     "no_xtap_trigger": ("   if {!$xt && ($x1-$x0)+($y1-$y0) < $minspan && $far <= $rad} continue", "   if {($x1-$x0)+($y1-$y0) < $minspan && $far <= $rad} continue"),
