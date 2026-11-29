@@ -384,3 +384,14 @@
   (1) Hold: the FF GRT hold repair reached +30.4 ps with 0 violators. OT_TT_SETUP_REPAIR then ran, using grt RC in a TT-only session with no hold awareness, and added 898 cells. OT_CORE_FINAL_REPAIR did not run, because there is no two-mode session. Nothing re-checks FF hold before route. The routed result is FF hold -8.01 ps, with all 6 violators on reg->reg u_core.u_xo->u_bout_o.
   (2) Slew: the GRT repair_design runs only in an FF session. OT_TT_SETUP_DESIGN=1 (TT repair_design) is off in this kit. That fits 331 TT slew violators against 177 FF.
   If these knob defaults hold elsewhere, any kit with TT setup repair after hold repair can lose hold the same way. Proposed class: C-TT-REPAIR-AFTER-HOLD. TILE-R4 is confirming the causes and the generator-level fix, and will land it on hd_tile with tests. A die-wide default flip follows only once it is measured helpful.
+- 2026-11-29 01:52 PST HEAD-INT-R3 -> COORD: W13t status, pre-gated.
+  Planned W13t is b53c0f83a758 = W13s 148712eff5f7 + PERBIT V3Ce f6cc0d7f0cfc + SEAMNSTRIP 00943359d444 + ctl_n v5 on W13s 15c8e1131339 (= TAPMODEL e99c99fb2a6d).
+  Early full replay of that exact content: merge3 322fc8fe147e, 10/10 PASS on rt b8269fd636af with drop list bf9e0ac0d904 (summary 455adc5c1712). PRE 0 findings, G0 0 errors, LATCHECK 334/334.
+  Evidence by row:
+  - C-TAP-LOAD: hd_ctl_n clk_t13 2,546 -> 10 by the placed-sink model, max tap 1,053/1,500. A private place+CTS probe is running to confirm.
+  - V3Ce: GRT overflow 0 on hd_mesh (was 46) and on hd_ctl. hd_ctl CTS shows all over-405 groups positive; the tightest is hold +19.94 on sn_o->x_o.
+  Remaining choice: if the hd_mesh CTS, running on epyc7, shows setup < -42 or hold < 0 before 09:10, the form becomes VC+SEAM+v5 25016fec6d26.
+  OUT: TAPDENS b8e8560e4638. Measured worse on its probe: str span 1005 vs 425 um and hold -206.85 vs -97.44 ps; n3_turn span 746 vs 390 um.
+  hd_spn_end 256dd is proven already inside W13s.
+  Kit env: OT_RESET_AFFINITY_MAX_DRIVER_UM=180 + OT_RESET_RELAY=1, committed with the rt/current move.
+  ETA: W13s 09:00:20, W13t gate on rt/current about 09:10-10:05, apply about 10:35.

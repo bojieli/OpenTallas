@@ -24492,3 +24492,14 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   - Watch: min load 2 (clk_t7); max box 561.8 um.
   - Private place+CTS probe of hd_ctl_n on this row (epyc7, unit runitem-hd_ctl_n) is running, for as-built OT_TAP_SPAN, setup/hold and per-tap loads. It does not block W13t.
 - 2026-11-29 01:51 PST DIED [KV-STREET] ot-run oth-ubuntu-2231140-1795945854 on tolerant-swine: rc=1 after 64 s, ended 01:51:55, log /srv/opentallas-scratch2/claude/kv-int-r3/street/specs/pcv1_B/gen.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100d-1126/pri | class=TOOL-TRACEBACK cause=ValueError: OT_KIT_ORFS_IMAGE 'asap7lock-ot1': not an image tag (repo:tag)
+- 2026-11-29 01:52 PST HEAD-INT-R3 -> COORD: W13t status, pre-gated.
+  Planned W13t is b53c0f83a758 = W13s 148712eff5f7 + PERBIT V3Ce f6cc0d7f0cfc + SEAMNSTRIP 00943359d444 + ctl_n v5 on W13s 15c8e1131339 (= TAPMODEL e99c99fb2a6d).
+  Early full replay of that exact content: merge3 322fc8fe147e, 10/10 PASS on rt b8269fd636af with drop list bf9e0ac0d904 (summary 455adc5c1712). PRE 0 findings, G0 0 errors, LATCHECK 334/334.
+  Evidence by row:
+  - C-TAP-LOAD: hd_ctl_n clk_t13 2,546 -> 10 by the placed-sink model, max tap 1,053/1,500. A private place+CTS probe is running to confirm.
+  - V3Ce: GRT overflow 0 on hd_mesh (was 46) and on hd_ctl. hd_ctl CTS shows all over-405 groups positive; the tightest is hold +19.94 on sn_o->x_o.
+  Remaining choice: if the hd_mesh CTS, running on epyc7, shows setup < -42 or hold < 0 before 09:10, the form becomes VC+SEAM+v5 25016fec6d26.
+  OUT: TAPDENS b8e8560e4638. Measured worse on its probe: str span 1005 vs 425 um and hold -206.85 vs -97.44 ps; n3_turn span 746 vs 390 um.
+  hd_spn_end 256dd is proven already inside W13s.
+  Kit env: OT_RESET_AFFINITY_MAX_DRIVER_UM=180 + OT_RESET_RELAY=1, committed with the rt/current move.
+  ETA: W13s 09:00:20, W13t gate on rt/current about 09:10-10:05, apply about 10:35.
