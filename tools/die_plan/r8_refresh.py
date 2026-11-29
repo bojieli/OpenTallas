@@ -19,10 +19,37 @@ the table's kind>" instead of "OK".  Tables of other kinds get the generic wordi
 Use it between a bind that reported R8_STALE and the re-bind (see bind_r8_loop in the die bind scripts):
   python3 -I tools/die_plan/r8_refresh.py PLAN BIND_OUT/bus_groups.json TABLE --asbuilt ASBUILT [--pin-pre PRE] [--pin-extra N]
 """
-import argparse, json, os, subprocess, sys
+import argparse, json, os, re, subprocess, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+PIN_MARK = "pin_r8_v2.py"
+# the QC s29 deliberate pin's pre-derive table (qc_r8_pinned.sh PRE default), relative to the tree root
+PIN_PRE_DEFAULT = "physical/die_plan/qwen_compute/qc_start_1106/runtime/zz_r8_s29q101O_g0.json.gz"
+
+
+def pin_policy(table, root):
+    """P-R8-REFRESH-PIN (TOOL-WIREPIPE 11-29; QC cbx_q10 / every WIREPIPE row): a table whose note carries the pin_r8_v2.py
+    mark is a deliberate pin.  land_r8_derive refuses a plain derive of it (exit 2, 'PIN MISSING'), and row_normalize tables
+    never passed --pin-pre, so every R8 refresh of such a table failed.  -> (pre, extra, why): pre from $R8_PIN_PRE, else
+    the qc_r8_pinned.sh default under the tree root; extra from $R8_PIN_EXTRA, else the note's 'pin_r8_v2.py extra=N'.
+    (None, None, "") for an unmarked table; (None, None, why) when the table is marked but its pre table is not found."""
+    try:
+        note = str(json.loads(Path(table).read_text()).get("note", ""))
+    except (OSError, ValueError, AttributeError):
+        return None, None, ""
+    if PIN_MARK not in note:
+        return None, None, ""
+    m = re.search(r"pin_r8_v2\.py extra=(-?\d+)", note)
+    extra = os.environ.get("R8_PIN_EXTRA") or (m.group(1) if m else "0")
+    cands = [Path(os.environ["R8_PIN_PRE"])] if os.environ.get("R8_PIN_PRE") else []
+    for r in [root, *Path(table).resolve().parents]:
+        if r:
+            cands.append(Path(r) / PIN_PRE_DEFAULT)
+    pre = next((c for c in cands if c.is_file()), None)
+    if pre is None:
+        return None, None, f"pinned table ({PIN_MARK}) but no pre-derive table: set R8_PIN_PRE (tried {cands[0] if cands else PIN_PRE_DEFAULT})"
+    return str(pre), str(extra), ""
 
 
 def rebound_extra(derived, extra):
@@ -93,6 +120,13 @@ def main(argv=None):
     troot = TWG.root_for(A.table, A.root)
     if troot and '"--root"' in tool.read_text(errors="replace"):   # the derive's own --out guard judges against the same root
         cmd += ["--root", troot]
+    if not A.pin_pre:                    # a deliberate pin rides along on its own (the table note names it)
+        pre, extra, why = pin_policy(A.table, A.root or troot)
+        if why:
+            print(f"R8_REFRESH FAIL {why}"); return 2
+        if pre:
+            A.pin_pre, A.pin_extra = pre, (A.pin_extra if A.pin_extra is not None else extra)
+            print(f"R8_REFRESH PIN {PIN_MARK} pre {pre} extra {A.pin_extra} (from the table note)")
     if A.pin_pre:
         cmd += ["--pin-pre", A.pin_pre] + (["--pin-extra", A.pin_extra] if A.pin_extra is not None else [])
     r = subprocess.run(cmd, capture_output=True, text=True)

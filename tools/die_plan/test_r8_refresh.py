@@ -128,3 +128,51 @@ def test_underived_mutants_are_killed(tmp_path, monkeypatch):
         rb = tmp_path / f"r{i}"; rb.mkdir()
         got = (go(loud, 5), go(quiet, 0), go(old, 5, -3600), go(rb, 5, 0, True))
         assert got != (5, 0, 0, 0), f"mutant {i} survived: {got}"
+
+
+def _pinned_tree(tmp_path, extra=2):
+    root = tmp_path / "tree"
+    pre = root / RR.PIN_PRE_DEFAULT
+    pre.parent.mkdir(parents=True)
+    pre.write_text("{}")
+    table = pre.parent / "r8.json"
+    table.write_text(json.dumps(dict(members=[], note=f"R8 pads | DIE-QC-102 pin_r8_v2.py extra={extra}: su-lane sink pads pinned")))
+    ab = root / "ab.json"
+    ab.write_text("{}")
+    return root, pre, table, ab
+
+
+def test_pinned_table_refresh_carries_its_pin(tmp_path, monkeypatch):
+    root, pre, table, ab = _pinned_tree(tmp_path)
+    seen = {}
+
+    class R:
+        returncode, stdout, stderr = 0, "", ""
+
+    def run(cmd, **k):
+        seen["cmd"] = cmd
+        return R()
+    monkeypatch.setattr(RR.subprocess, "run", run)
+    monkeypatch.delenv("R8_PIN_PRE", raising=False)
+    monkeypatch.delenv("R8_PIN_EXTRA", raising=False)
+    assert RR.main(["p.json", "bg.json", str(table), "--asbuilt", str(ab), "--root", str(root)]) == 0
+    c = seen["cmd"]
+    assert c[c.index("--pin-pre") + 1] == str(pre) and c[c.index("--pin-extra") + 1] == "2"
+
+
+def test_pin_policy_unmarked_explicit_and_missing(tmp_path, monkeypatch):
+    monkeypatch.delenv("R8_PIN_PRE", raising=False)
+    monkeypatch.delenv("R8_PIN_EXTRA", raising=False)
+    plain = tmp_path / "plain.json"
+    plain.write_text(json.dumps(dict(members=[], note="R8 landing pads")))
+    assert RR.pin_policy(plain, tmp_path) == (None, None, "")
+    root, pre, table, ab = _pinned_tree(tmp_path, extra=0)
+    assert RR.pin_policy(table, root) == (str(pre), "0", "")
+    pre.unlink()
+    p, e, why = RR.pin_policy(table, root)
+    assert p is None and "R8_PIN_PRE" in why
+
+    class R:
+        returncode, stdout, stderr = 0, "", ""
+    monkeypatch.setattr(RR.subprocess, "run", lambda *a, **k: R())
+    assert RR.main(["p.json", "bg.json", str(table), "--asbuilt", str(ab), "--root", str(root)]) == 2   # fails loud, never plain
