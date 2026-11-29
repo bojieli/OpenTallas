@@ -360,6 +360,23 @@ def eco(base, cur_taps, site, model, part_region, part_type=None, part_box=None,
     for p, v in med.items():
         region_med[part_region.get(p)].append(v)
     rmed = {r: statistics.median(v) for r, v in region_med.items()}
+    # ECO-PART-TARGET (HEAD-TILE-R4 11-29, review-1 B1): a part whose glue taps were ALL re-derived (HEAD hd_tile 43 -> 75 taps:
+    # 0 of 19800 matched) had no part median, and with each tile its own region no region median either, so every one of its
+    # taps attached with target None and the tile spread 289-761 ps.  The part's own base glue arrival median is the next
+    # target: the re-derived taps land on the arrival the part had before the ECO.
+    bglue = defaultdict(list)
+    for k, t in enumerate(btaps):
+        if not str(t["tap"]).startswith("clk_c"):
+            bglue[t["part"]].append(base_arr[k])
+    bmed = {p: statistics.median(v) for p, v in bglue.items()}
+
+    def part_target(p):
+        t = med.get(p)
+        if t is None:
+            t = bmed.get(p)
+        if t is None:
+            t = rmed.get(part_region.get(p))
+        return t
     base_by_name = {(t["part"], t["tap"]): k for k, t in enumerate(btaps)}
     glue_xy = defaultdict(list)          # part -> [(x, y, model arrival)] of matched glue taps
     for ci, k in matched.items():
@@ -426,13 +443,13 @@ def eco(base, cur_taps, site, model, part_region, part_type=None, part_box=None,
         elif port.startswith("clk_c"):   # a core tap new to the tree: its glue neighbourhood minus the plan's early delivery
             tgt = (local_target(p, (x, y)) if target == "local" else None)
             if tgt is None:
-                tgt = med.get(p, rmed.get(part_region.get(p)))
+                tgt = part_target(p)
             if tgt is not None:
                 tgt -= (early or {}).get((p, port), 0.0)
         else:
             tgt = (local_target(p, (x, y)) if target == "local" else None)
             if tgt is None:
-                tgt = med.get(p, rmed.get(part_region.get(p)))
+                tgt = part_target(p)
         kind = "core" if ci in core_ci else "balance" if ci in bal_ci else "moved" if kb is not None else "new"
         work.append(dict(ci=ci, part=p, port=port, xy=(x, y), target=tgt, kind=kind,
                          region=part_region.get(p)))
