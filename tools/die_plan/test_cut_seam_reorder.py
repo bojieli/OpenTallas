@@ -70,6 +70,32 @@ def test_segmented_port_moves_rigidly_round_gap_tenant():
     assert 0.5 * (p["window_um"][0] + p["window_um"][1]) == pytest.approx(100.0)
 
 
+def test_core_touching_face_blocks_edge():
+    raw = plan()
+    raw["partition_types"]["Te"]["hard_cores"] = [dict(inst="c", origin_um=[2.0, 80.0], outline_um=[50.0, 60.0])]  # piece b, at its W face
+    new, _ = CSR.reorder(raw, {"cut_window_pref": {"T": [["0>1:s", 110.0]]}})
+    a, b = new["ports"][0]["window_um"]
+    assert b <= 80.0 - 12.96 + 1e-3 or a >= 140.0 + 12.96 - 1e-3
+
+
+def test_probe_skips_a_closed_pocket():
+    """a core wall on piece b closes a pocket against its W face around the wanted spot: the face-touch rule does not see it
+    (the wall is 20 um inside), the probe moves the window out of the pocket"""
+    raw = plan()
+    T = raw["partition_types"]["Te"]
+    W, H = T["outline_um"]
+    T["hard_cores"] = [dict(inst="top", origin_um=[0.0, 140.0], outline_um=[60.0, 10.0]),
+                       dict(inst="bot", origin_um=[0.0, 70.0], outline_um=[60.0, 10.0]),
+                       dict(inst="wall", origin_um=[40.0, 80.0], outline_um=[20.0, 60.0])]
+    new, rep = CSR.reorder(raw, {"cut_window_pref": {"T": [["0>1:s", 110.0]]}}, core_reach=0.0)
+    a, b = new["ports"][0]["window_um"]
+    assert b <= 70.0 or a >= 150.0, (a, b)
+    assert rep["moves"][0]["probes_refused"] >= 1
+    new2, _ = CSR.reorder(raw, {"cut_window_pref": {"T": [["0>1:s", 110.0]]}}, core_reach=0.0, probe=False)
+    a2, b2 = new2["ports"][0]["window_um"]
+    assert 80.0 <= a2 and b2 <= 140.0                     # rev 2 would have put it in the pocket
+
+
 def test_margin_holds():
     new, _ = CSR.reorder(plan(), {"cut_window_pref": {"T": [["0>1:s", 199.0]]}}, margin=8.64)
     assert new["ports"][0]["window_um"][1] <= 200.0 - 8.64 + 1e-6

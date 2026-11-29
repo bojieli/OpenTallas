@@ -122,6 +122,26 @@ def route(W, H, cores, a, b, grid, halo):
     return [[round(v, 4) for v in p] for p in out]
 
 
+def core_route(W, H, cores, fr, box, grid, halo):
+    """route from fr to a reader core: the core box (+ halo + grid) is entered at its point nearest fr; when that side faces a
+    gap no route enters (another core), the other sides and corners are tried and the shortest route wins.  -> (pts|None, to)"""
+    e = halo + grid
+    bx = (box[0] - e, box[1] - e, box[2] + e, box[3] + e)
+    cl = lambda q: [round(min(max(q[0], 0.0), W), 3), round(min(max(q[1], 0.0), H), 3)]
+    px, py = min(max(fr[0], bx[0]), bx[2]), min(max(fr[1], bx[1]), bx[3])
+    near = cl([px, py])
+    pts = route(W, H, cores, fr, near, grid, halo)
+    if pts is not None:
+        return pts, near
+    alts = [cl(q) for q in ([bx[0], py], [bx[2], py], [px, bx[1]], [px, bx[3]], [bx[0], bx[1]], [bx[0], bx[3]], [bx[2], bx[1]], [bx[2], bx[3]])]
+    got = [(sum(abs(u[0] - v[0]) + abs(u[1] - v[1]) for u, v in zip(q, q[1:])), i, q, t) for i, t in enumerate(alts)
+           for q in [route(W, H, cores, fr, t, grid, halo)] if q]
+    if not got:
+        return None, near
+    _, _, q, t = min(got)
+    return q, t
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     for k in ("--rt", "--bound-dir", "--types", "--out-dir", "--tag"):
@@ -276,13 +296,10 @@ def main(argv=None):
                 worst = None
                 for (kind, nm), rg in sorted(sk.items()):
                     if kind == "core":
-                        r_ = cbox[nm]
-                        tx = min(max(fr[0], r_[0] - a.halo - a.grid), r_[2] + a.halo + a.grid)
-                        ty = min(max(fr[1], r_[1] - a.halo - a.grid), r_[3] + a.halo + a.grid)
-                        to = [round(min(max(tx, 0.0), W_), 3), round(min(max(ty, 0.0), H_), 3)]
+                        pts, to = core_route(W_, H_, cores, fr, cbox[nm], a.grid, a.halo)
                     else:
                         to = list(tgt[nm][1])
-                    pts = route(W_, H_, cores, fr, to, a.grid, a.halo)
+                        pts = route(W_, H_, cores, fr, to, a.grid, a.halo)
                     if pts is None:
                         bad.append(f"{tn}.{ib}: rcv no route to {kind}:{nm}")
                         continue

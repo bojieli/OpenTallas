@@ -47,6 +47,26 @@ BOUND = """
 """
 
 
+def test_core_route_tries_other_sides():
+    """reader core R; a blocker core buries the point of R's box nearest the window (its W side), so the near approach has no
+    route (rev 1: 'rcv no route to core'); core_route enters round the blocker from the N or S side instead"""
+    R = [100.0, 40.0, 140.0, 160.0]
+    blk = [60.0, 60.0, 98.0, 140.0]
+    fr = [40.0, 100.0]
+    assert CR.route(300.0, 200.0, [R, blk], fr, [87.04, 100.0], 8.64, 4.32) is None     # the rev 1 target
+    pts, to = CR.core_route(300.0, 200.0, [R, blk], fr, R, 8.64, 4.32)
+    assert pts is not None and (to[1] <= R[1] or to[1] >= R[3])
+    pts2, to2 = CR.core_route(300.0, 200.0, [R], fr, R, 8.64, 4.32)                      # free near side: unchanged
+    assert pts2 is not None and to2 == [87.04, 100.0]
+
+
+def test_core_route_none_when_walled_in():
+    R = [100.0, 40.0, 140.0, 160.0]
+    box = [[20.0, 0.0, 30.0, 200.0], [50.0, 0.0, 60.0, 200.0]]                        # fr in a full-height slot
+    pts, _ = CR.core_route(300.0, 200.0, [R] + box, [40.0, 100.0], R, 8.64, 4.32)
+    assert pts is None
+
+
 def test_st_parses_bout_d():
     got = {m.group(2): m.group(3) for m in CR.ST.finditer(BOUND)}
     assert set(got) == {"o_x_p", "o_v_p"}

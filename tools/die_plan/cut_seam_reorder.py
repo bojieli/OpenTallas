@@ -12,6 +12,10 @@ E/W edge.  Both pieces read the SAME port, so moving it moves the o_ and i_ wind
     length = the current window length (pin density stays what the split validated; never resized);
     placed inside the shared span of the two partitions minus --margin (default 8.64) and off every other port window
     on that die edge (moved first by width, widest first; slides to the nearest free gap, refuses when none fits);
+  cores  a stretch of the edge that a hard core of EITHER piece touches (within --core-reach, default halo 4.32 + one 8.64 grid
+         cell) is blocked: a window there has no route inward (cutroute_stage would refuse "no route");
+  probe  ROUTE-PROBE (rev 3): a moved window must reach, on both pieces, the grid component (cores + 4.32 um halo blocked,
+         8.64 um grid = cutroute_stage) its old window reached; an unroutable candidate is marked busy and placement retries;
   rows   internal_stations rows of a moved bus written by KV-LANDREACH (note prefix) are dropped and their stations taken
          off the lane fixed_cycles (they priced the OLD window); re-price with cutroute_stage (fwd, --cell-launch,
          --rcv-legs) + wire_pipe solve/check on the output;
@@ -45,6 +49,77 @@ def edge_of(part, W, face):
     return x0 + W if face == "E" else x0
 
 
+def core_blocks(part, T, die_face, reach):
+    """die-y intervals of the partition's die face that a hard core (+reach) touches: a seam pin there has no route inward"""
+    W, H = T["outline_um"]
+    fx, fy = FLIP[part.get("orient", "R0")]
+    ox, oy = part["origin_um"]
+    out = []
+    for h in T.get("hard_cores") or []:
+        x0, y0 = h["origin_um"]
+        x1, y1 = x0 + h["outline_um"][0], y0 + h["outline_um"][1]
+        dx0, dx1 = sorted((ox + (W - x0 if fx else x0), ox + (W - x1 if fx else x1)))
+        dy0, dy1 = sorted((oy + (H - y0 if fy else y0), oy + (H - y1 if fy else y1)))
+        edge = ox + W if die_face == "E" else ox
+        if (die_face == "E" and edge - dx1 <= reach) or (die_face == "W" and dx0 - edge <= reach):
+            out.append((dy0 - reach, dy1 + reach))
+    return out
+
+
+class Reach:
+    """ROUTE-PROBE (rev 3): free-cell components of a piece type on the cutroute_stage grid (blocked = inside a hard core grown
+    by halo, the rule cutroute_stage.route uses).  A seam window is routable inward iff its face cells reach the component the
+    old (routed) window reached: a window that only touches a pocket closed by cores and the outline has no route."""
+
+    def __init__(self, grid=8.64, halo=4.32):
+        self.grid, self.halo, self.cache = grid, halo, {}
+
+    def labels(self, tn, T):
+        if tn in self.cache:
+            return self.cache[tn]
+        W, H = T["outline_um"]
+        g, h = self.grid, self.halo
+        nx, ny = int(W // g) + 1, int(H // g) + 1
+        boxes = [(c["origin_um"][0], c["origin_um"][1], c["origin_um"][0] + c["outline_um"][0], c["origin_um"][1] + c["outline_um"][1])
+                 for c in T.get("hard_cores") or []]
+        free = [[not any(r[0] - h < i * g < r[2] + h and r[1] - h < j * g < r[3] + h for r in boxes) for j in range(ny)] for i in range(nx)]
+        lab = [[-1] * ny for _ in range(nx)]
+        k = 0
+        for i0 in range(nx):
+            for j0 in range(ny):
+                if not free[i0][j0] or lab[i0][j0] >= 0:
+                    continue
+                st = [(i0, j0)]
+                lab[i0][j0] = k
+                while st:
+                    i, j = st.pop()
+                    for a, b in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)):
+                        if 0 <= a < nx and 0 <= b < ny and free[a][b] and lab[a][b] < 0:
+                            lab[a][b] = k
+                            st.append((a, b))
+                k += 1
+        self.cache[tn] = (lab, nx, ny)
+        return self.cache[tn]
+
+    def comps(self, tn, T, part, die_face, die_ivals):
+        """components the face cells of the die-y intervals reach (the face cell itself may be blocked: the route's end cell
+        is always free, so its free neighbours count)"""
+        lab, nx, ny = self.labels(tn, T)
+        W, H = T["outline_um"]
+        fx, fy = FLIP[part.get("orient", "R0")]
+        oy = part["origin_um"][1]
+        local_e = (die_face == "E") != bool(fx)
+        i = nx - 1 if local_e else 0
+        out = set()
+        for a, b in die_ivals:
+            ya, yb = sorted(((H - (y - oy)) if fy else (y - oy)) for y in (a, b))
+            for j in range(max(0, int(ya // self.grid)), min(ny - 1, int(yb // self.grid) + 1) + 1):
+                for ii, jj in ((i, j), (i + (-1 if local_e else 1), j), (i, j - 1), (i, j + 1)):
+                    if 0 <= ii < nx and 0 <= jj < ny and lab[ii][jj] >= 0:
+                        out.add(lab[ii][jj])
+        return out
+
+
 def ivals(p):
     """occupied intervals of a port on its edge: its segments when it has them, else its window"""
     segs = p.get("segments") or []
@@ -75,7 +150,7 @@ def place(want, shapes, lo, hi, busy):
     return best
 
 
-def reorder(raw, pref, margin=8.64, only=None, min_move=4.32):
+def reorder(raw, pref, margin=8.64, only=None, min_move=4.32, core_reach=4.32 + 8.64, probe=True, tries=64):
     new = copy.deepcopy(raw)
     TT = new["partition_types"]
     parts = {r["name"]: r for r in new["partitions"]}
@@ -117,6 +192,7 @@ def reorder(raw, pref, margin=8.64, only=None, min_move=4.32):
         x = round(edge_of(sp, TT[sp["type"]]["outline_um"][0], p["face"]), 3)
         edges.setdefault(x, []).append(p["id"])
     rep, busy_moved = [], {}
+    RP = Reach()
     for j in sorted(jobs, key=lambda j: (-j["width"], j["port"])):
         p = ports[j["port"]]
         pa, pb = parts[p["src"]["part"]], parts[p["dst"]["part"]]
@@ -133,14 +209,30 @@ def reorder(raw, pref, margin=8.64, only=None, min_move=4.32):
         want = to_die_y(pa, Ha, j["along"])
         busy = [iv for q in edges.get(x, []) if q not in moved_ids for iv in ivals(ports[q])]
         busy += busy_moved.get(x, [])
+        opp = {"E": "W", "W": "E"}[p["face"]]
+        blocks = core_blocks(pa, TT[pa["type"]], p["face"], core_reach) + core_blocks(pb, TT[pb["type"]], opp, core_reach)
+        busy += blocks
         span = b0 - a0
         busy = [(a, b) for a, b in busy if b > lo - span and a < hi + span]
-        d = place(want, shapes, lo, hi, busy)
-        if d is None:
-            raise Refuse(f"{j['port']} {j['S']} {j['key']}: no free place for {len(shapes)} segment(s) spanning {span:.2f} um on edge "
-                         f"x={x} in [{lo:.2f}, {hi:.2f}] (want {want:.2f}; {len(busy)} windows there)")
-        if abs(d) < min_move and not any(sa < b and a < sb for sa, sb in shapes for a, b in busy):
-            d = 0.0                                   # a sub-min_move shift is not worth a re-pin when the old place is free
+        need = None
+        if probe:
+            need = (RP.comps(pa["type"], TT[pa["type"]], pa, p["face"], shapes), RP.comps(pb["type"], TT[pb["type"]], pb, opp, shapes))
+        unroutable = []
+        for _ in range(tries):
+            d = place(want, shapes, lo, hi, busy + unroutable)
+            if d is None:
+                raise Refuse(f"{j['port']} {j['S']} {j['key']}: no free place for {len(shapes)} segment(s) spanning {span:.2f} um on edge "
+                             f"x={x} in [{lo:.2f}, {hi:.2f}] (want {want:.2f}; {len(busy)} windows there, {len(unroutable)} unroutable)")
+            if abs(d) < min_move and not any(sa < b and a < sb for sa, sb in shapes for a, b in busy if (a, b) not in blocks):
+                d = 0.0                               # a sub-min_move shift is not worth a re-pin when the old place is free
+            cand = [(sa + d, sb + d) for sa, sb in shapes]
+            if d == 0.0 or not probe or all(
+                    not n or (RP.comps(pt["type"], TT[pt["type"]], pt, fc, cand) & n)
+                    for pt, fc, n in ((pa, p["face"], need[0]), (pb, opp, need[1]))):
+                break
+            unroutable.append((min(a for a, _ in cand) - 1e-3, max(b for _, b in cand) + 1e-3))
+        else:
+            raise Refuse(f"{j['port']} {j['S']} {j['key']}: no routable place after {tries} probes")
         p["window_um"] = [round(a0 + d, 3), round(b0 + d, 3)]
         for g in p.get("segments") or []:
             g["window_um"] = [round(g["window_um"][0] + d, 3), round(g["window_um"][1] + d, 3)]
@@ -148,7 +240,7 @@ def reorder(raw, pref, margin=8.64, only=None, min_move=4.32):
         c = 0.5 * (a0 + b0) + d
         L = sum(b - a for a, b in shapes)
         rep.append(dict(j, old=[a0, b0], new=p["window_um"], segments=len(p.get("segments") or []), want_die=round(want, 3),
-                        displaced_um=round(abs(c - want), 2), density_pins_per_um=round(j["width"] / L, 2) if L > 0 else None))
+                        displaced_um=round(abs(c - want), 2), probes_refused=len(unroutable), density_pins_per_um=round(j["width"] / L, 2) if L > 0 else None))
     # drop LANDREACH station rows on moved buses (they priced the old windows)
     touched = {}
     dropped = []
@@ -195,6 +287,8 @@ def main(argv=None):
     ap.add_argument("--margin", type=float, default=8.64)
     ap.add_argument("--min-move", type=float, default=4.32)
     ap.add_argument("--only")
+    ap.add_argument("--core-reach", type=float, default=4.32 + 8.64)
+    ap.add_argument("--no-probe", action="store_true", help="skip the ROUTE-PROBE component check (rev 2 behaviour)")
     a = ap.parse_args(argv)
     sys.path.insert(0, str(Path(a.rt) / "tools" / "die_plan"))
     import schema as S    # noqa: E402
@@ -202,7 +296,7 @@ def main(argv=None):
     P0 = S.Plan(copy.deepcopy(raw))
 
     try:
-        new, rep = reorder(raw, json.loads(Path(a.pref).read_text()), a.margin, a.only, a.min_move)
+        new, rep = reorder(raw, json.loads(Path(a.pref).read_text()), a.margin, a.only, a.min_move, a.core_reach, not a.no_probe)
     except Refuse as e:
         print("CUT_SEAM_REORDER REFUSE", e)
         return 2
