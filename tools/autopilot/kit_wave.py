@@ -21866,6 +21866,23 @@ def retry_enqueue(AP, cfg, st, notices):
         flush_enqueues(AP, cfg, st, notices)
 
 
+def _setup_repeat_held(AP, rec):
+    """P-LAUNCH-SETUP-FAIL (COORD 2.12): a row whose last two deaths were the same NOT-RUN SETUP cause is not relaunched a third time while the kit,
+    the tool rt and the cause are unchanged (ot_setup_repeat; the same fingerprint ot-run keeps).  Never raises: a state problem lets the retry go."""
+    try:
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "fleet"))
+        import ot_setup_repeat as SR
+        key = "kw:%s|%s" % (rec.get("die"), rec.get("item"))
+        sig = SR.signature([str(rec.get("kit") or "")], None, "")
+        hit = SR.retry_hold(key, rec.get("reason") or "", rec.get("updated"), SR.rt_of(os.path.abspath(__file__)), sig)
+        if hit:
+            AP.log("KIT-WAVE " + SR.repeat_text(key, hit[0], hit[1]).replace("--force-repeat", "a changed kit / rt"))
+            return True
+    except Exception:
+        pass
+    return False
+
+
 def _retry_enqueue_body(AP, cfg, st, notices):
     """send the kits enqueue_pass() kept PASS on a transport failure. Only records it marked: old FAIL FLOW rows whose
     reason reads NOT SUBMITTED stay with the operator (some hold kits older than a class fix). A die stop or a
@@ -21891,6 +21908,8 @@ def _retry_enqueue_body(AP, cfg, st, notices):
             rec.update(status="CANCELLED", **{"class": "SUPERSEDED"}, updated=time.time(),
                        reason="enqueue pending on a superseded plan block (plan_current=no); not sent")
             notices.setdefault(rec["die"], []).append(f"{rec['item']}@{rec.get('attempt')} SUPERSEDED: pending enqueue not sent")
+            continue
+        if "SETUP" in str(rec.get("reason") or "") and _setup_repeat_held(AP, rec):
             continue
         enqueue_pass(AP, cfg, st, rec, notices)
         n += 1
