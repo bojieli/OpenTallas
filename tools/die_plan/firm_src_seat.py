@@ -124,11 +124,74 @@ def make_alloc(t, rs):
     outline-bounded allocator put 1,132 FIRM sites on the E/W face pin windows), off every core + HALO, one flop per site,
     never on another planned relay / station site"""
     W, H = t["outline_um"]
-    alloc = RowAllocator((FACE_KEEP, FACE_KEEP, W - FACE_KEEP, H - FACE_KEEP), blocked=core_boxes(t, HALO), origin=(HALO, HALO))
+    alloc = RowAllocator((FACE_KEEP, FACE_KEEP, W - FACE_KEEP, H - FACE_KEEP), blocked=core_boxes(t, HALO) + landing_boxes(t),
+                         origin=(HALO, HALO))
     for v in rs.values():
         if isinstance(v, (list, tuple)) and len(v) == 2 and all(isinstance(z, (int, float)) for z in v):
             alloc.reserve_rectangle((v[0] - 0.54, v[1] - 0.135, v[0] + 0.54, v[1] + 0.135))
+    # (review su_c r3 A B2) the exact bit-site banks (internal_stations bit_sites_um / face_bit_sites_um, ft_slots
+    # bit_sites_um: cell origins) are planned flops too
+    for x, y, cw, ch in bank_cells(t):
+        alloc.reserve_rectangle((x, y, x + cw, y + ch))
     return alloc
+
+
+def landing_boxes(t):
+    """clock landing-band reserves (clock.landing_contract.bands[*].rect_um): ring flops own that area"""
+    out = []
+    for bd in (((t.get("clock") or {}).get("landing_contract") or {}).get("bands") or {}).values():
+        r = bd.get("rect_um") if isinstance(bd, dict) else None
+        if r and len(r) == 4:
+            out.append(tuple(float(z) for z in r))
+    return out
+
+
+def bank_cells(t):
+    out = []
+    for e in list(t.get("internal_stations", []) or []) + list(t.get("ft_slots", []) or []):
+        cw, ch = e.get("bit_site_cell_um") or (1.404, 0.27)
+        for key in ("bit_sites_um", "face_bit_sites_um"):
+            for st in e.get(key) or []:
+                for p in st:
+                    if isinstance(p, (list, tuple)) and len(p) >= 2:
+                        out.append((float(p[0]), float(p[1]), float(cw), float(ch)))
+    return out
+
+
+def in_band(t, p):
+    W, H = t["outline_um"]
+    return not (FACE_KEEP <= p[0] <= W - FACE_KEEP and FACE_KEEP <= p[1] <= H - FACE_KEEP)
+
+
+def s0_site(alloc, t, srcs, reach):
+    """station 0: the legal site with the smallest worst distance to the cone sources.  The minimax centre is tried
+    first; if its seated site is beyond reach, every free 2.16 x 1.08 grid point (core area less face band, off cores +
+    HALO and landing bands) is scored and the best ones are seated (review su_c r3 A B1: the centre fell in a halo)"""
+    S = seat_one(alloc, minimax_centre(srcs))
+    far = lambda q: max(man(q, s) for s in srcs)
+    if far(S) <= reach:
+        return S, True
+    W, H = t["outline_um"]
+    xs = np.arange(FACE_KEEP, W - FACE_KEEP, 2.16)
+    ys = np.arange(FACE_KEEP, H - FACE_KEEP, 1.08)
+    gx, gy = np.meshgrid(xs, ys)
+    gx, gy = gx.ravel(), gy.ravel()
+    sp = np.asarray(srcs, float)
+    d = np.max(np.abs(gx[:, None] - sp[None, :, 0]) + np.abs(gy[:, None] - sp[None, :, 1]), axis=1)
+    ok = np.ones(len(gx), bool)
+    for b in core_boxes(t, HALO) + landing_boxes(t):
+        ok &= ~((b[0] <= gx) & (gx <= b[2]) & (b[1] <= gy) & (gy <= b[3]))
+    idx = np.argsort(np.where(ok, d, np.inf))[:40]
+    best = (far(S), S)
+    for i in idx:
+        if not ok[i]:
+            break
+        q = seat_one(alloc, (float(gx[i]), float(gy[i])))
+        if far(q) < best[0]:
+            best = (far(q), q)
+        if best[0] <= reach:
+            break
+    return best[1], bool(ok.any() and float(np.min(np.where(ok, d, np.inf))) <= reach)
 
 
 def seat_one(alloc, p):
@@ -142,7 +205,7 @@ def medoid(pts):
     return a[int(np.argmin(np.abs(a - c).sum(axis=1)))]
 
 
-def reseat(t, pins, cone, buses, reach, src_reach=None, stations=None):
+def reseat(t, pins, cone, buses, reach, src_reach=None, stations=None, fix_band=False, fix_hops=False):
     """-> (new relay_sites, ledger rows); t is not modified.  stations: {bus: N} re-seats EVERY bit of bus with N stations
     (N > the planned count adds stations: new keys u_ist_<bus>_<k>.q[b]; the caller updates regs_um and latency)"""
     W, H = t["outline_um"]
@@ -166,13 +229,15 @@ def reseat(t, pins, cone, buses, reach, src_reach=None, stations=None):
         site0 = rs[ks[0]]
         far0 = max(man(site0, s) for s in srcs)
         want = (stations or {}).get(bus, n)
-        if far0 <= reach and want == n:
+        olds = [rs[ks[k]] for k in range(n)]
+        bad_band = fix_band and any(in_band(t, q) for q in olds[:-1] if q != list(pins[b][:2]))
+        bad_hop = fix_hops and max([man(p, q) for p, q in zip(olds, olds[1:])] + [man(olds[-1], pins[b][:2])]) > reach
+        if far0 <= reach and want == n and not bad_band and not bad_hop:
             continue
         if want != n:
             ks = {k: f"u_ist_{bus}_{k}.q[{b}]" for k in range(want)}
             n = want
-        S = minimax_centre(srcs)
-        S = seat(S)
+        S, reachable = s0_site(alloc, t, srcs, reach)
         pin = tuple(pins[b][:2])
         poly = route(W, H, hard, S, pin)
         row = dict(bus=bus, bit=b, stations=n, old_site0=site0, old_far_src_um=round(far0, 1), src_centre=[round(float(S[0]), 2), round(float(S[1]), 2)], src_radius_um=round(float(max(man(S, s) for s in srcs)), 1))
@@ -197,11 +262,14 @@ def reseat(t, pins, cone, buses, reach, src_reach=None, stations=None):
         if hops[0] > sr or max(hops[1:]) > reach:
             rows.append(dict(row, result="KEPT", why=f"after legal seating: cone hop {hops[0]:.1f} / station hop {max(hops[1:]):.1f}"))
             continue
+        if hops[0] > reach and reachable:
+            rows.append(dict(row, result="KEPT", why=f"cone hop {hops[0]:.1f} > {reach} although a legal site within reach exists (seat miss)"))
+            continue
         for k in range(n):
             rs[ks[k]] = [round(float(new[k][0]), 3), round(float(new[k][1]), 3)]
         if hops[0] > reach:
-            row["waiver"] = (f"CBC-405 cone-hop waiver: {hops[0]:.1f} um from the farthest of {len(srcs)} soft sources "
-                             f"(cone radius {row['src_radius_um']} um > {reach}: no single station-0 site is within reach of all)")
+            row["waiver"] = (f"CBC-405 cone-hop waiver: {hops[0]:.1f} um from the farthest of {len(srcs)} soft sources; a scan of every "
+                             f"free grid site (core area less the {FACE_KEEP:g}-um face band, off cores + halo and landing bands) finds none within {reach}")
         rows.append(dict(row, result="RESEATED"))
     return rs, rows
 
@@ -219,6 +287,8 @@ def main(argv=None):
                     "(adds stations: regs_um re-derived, one eq site per new station; pair with --lat-lane)")
     ap.add_argument("--lat-lane", action="append", default=[], help="LANE=+D: latency.lanes[LANE] cycles / natural / fixed += D "
                     "(the die latency table entry of the bus whose station count changed)")
+    ap.add_argument("--fix-band", action="store_true", help="also re-seat any chain of BUS with a non-last station inside the face band")
+    ap.add_argument("--fix-hops", action="store_true", help="also re-seat any chain of BUS with a station / pin hop over --reach")
     ap.add_argument("--ops", required=True)
     ap.add_argument("--out-plan")
     ap.add_argument("--ledger")
@@ -234,7 +304,7 @@ def main(argv=None):
     for bus in sorted(buses):
         pins = {int(k): v for k, v in (allp.get(bus) or {}).items()}
         tt = dict(t, relay_sites=rs)
-        rs, r = reseat(tt, pins, cone, {bus}, a.reach, a.src_reach, stn)
+        rs, r = reseat(tt, pins, cone, {bus}, a.reach, a.src_reach, stn, a.fix_band, a.fix_hops)
         rows += r
     ops = []
     ist = copy.deepcopy(t.get("internal_stations") or [])

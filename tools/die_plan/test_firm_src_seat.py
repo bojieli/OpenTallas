@@ -109,3 +109,25 @@ def test_truncated_cone_is_skipped():
     cone = [dict(bus="x_o", bit=0, truncated=True, srcs=[["s", 306.0, 160.0]])]
     rs, rows = F.reseat(t, {0: (210.0, 1399.68)}, cone, {"x_o"}, 405.0)
     assert rows == [] and rs == sites
+
+
+def test_station0_scans_for_a_site_within_reach_when_centre_is_blocked():
+    # sources around vb: the minimax centre falls inside vb + halo; a legal site within 405 of all exists beside it
+    sites = {f"u_ist_x_o_{k}.q[0]": [700.0, 640.0 + 150 * k] for k in range(4)}
+    t = _type(sites)
+    cone = [dict(bus="x_o", bit=0, srcs=[["a", 330.0, 40.0], ["b", 560.0, 300.0], ["c", 330.0, 300.0]])]
+    rs, rows = F.reseat(t, {0: (700.0, 1399.68)}, cone, {"x_o"}, 405.0, fix_hops=True)
+    s0 = rs["u_ist_x_o_0.q[0]"]
+    assert max(F.man(s0, s[1:]) for s in cone[0]["srcs"]) <= 405.0
+    assert not any(b[0] < s0[0] < b[2] and b[1] < s0[1] < b[3] for b in F.core_boxes(t, F.HALO))
+
+
+def test_alloc_reserves_bank_sites_and_landing_bands():
+    t = _type({})
+    t["internal_stations"] = [dict(conn="bus:y", bit_sites_um=[[[600.0, 700.0]]], bit_site_cell_um=[1.404, 0.27])]
+    t["clock"] = dict(landing_contract=dict(bands=dict(z=dict(rect_um=[800.0, 800.0, 840.0, 840.0]))))
+    a = F.make_alloc(t, {})
+    q = F.seat_one(a, (600.3, 700.1))
+    assert not (600.0 - 0.6 < q[0] < 601.404 + 0.6 and abs(q[1] - 700.135) < 0.2)
+    q = F.seat_one(a, (820.0, 820.0))
+    assert not (800.0 <= q[0] <= 840.0 and 800.0 <= q[1] <= 840.0)
