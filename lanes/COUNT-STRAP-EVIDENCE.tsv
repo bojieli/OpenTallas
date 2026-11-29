@@ -1,8 +1,4 @@
 # STRAP-EVIDENCE-COUNT: <scan_host>:<kit dir> verification kit_plan_sha256 bind_plan_sha256 date (signed_store_ingest strap_sweep)
-epyc10:/srv/opentallas-scratch2/claude/TOOL-ORPATCH/repro/R1/hd_ctl_e	VERIFIED	607dd5dd5c828825dbd3b44d6acd679828cd39337263a0166a0b7d531108fefd		2026-11-29
-epyc10:/srv/opentallas-scratch2/claude/TOOL-ORPATCH/repro/R2/hd_ctl_e	VERIFIED	607dd5dd5c828825dbd3b44d6acd679828cd39337263a0166a0b7d531108fefd		2026-11-29
-epyc10:/srv/opentallas-scratch2/claude/TOOL-ORPATCH/repro/R3/hd_ctl_e	VERIFIED	607dd5dd5c828825dbd3b44d6acd679828cd39337263a0166a0b7d531108fefd		2026-11-29
-epyc10:/srv/opentallas-scratch2/claude/TOOL-ORPATCH/repro/R4/hd_ctl_e	VERIFIED	607dd5dd5c828825dbd3b44d6acd679828cd39337263a0166a0b7d531108fefd		2026-11-29
 epyc10:/srv/opentallas-scratch2/claude/abstract-exact/probe_qc4/gen/slw_st_a_v2__clf4365a62	VERIFIED	64729ba8d8bb1542f6e4823cf3f47a9a59c89581b5f3adce5433bb716ef2154a		2026-11-29
 epyc10:/srv/opentallas-scratch2/claude/autopilot/closed/s81_head/hd_spn_wshim_rx__2dd0d8c9fd/kit	NO-VERDICT			2026-11-29
 epyc10:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S3R/items/sle_fw_v3/attempt_3/gen/sle_fw_v3/eco_20261115_182805_1534982/i1	NO-VERDICT			2026-11-29
@@ -270,7 +266,6 @@ epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81
 epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f/items/hd_st_m/attempt_2/gen/hd_st_m	NO-VERDICT			2026-11-29
 epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f/items/hd_st_str/attempt_2/gen/hd_st_str	NO-VERDICT			2026-11-29
 epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w11_1126/items/hd_turn_a/gen/hd_turn_a	VERIFIED	4bd6164aeb1ebb6137052e53e97be65926fdd33a16641b6c604c092f274103d7		2026-11-29
-epyc8:/srv/opentallas-scratch2/claude/nearmiss-eco-r1/slw_stm_v2__cl9beb65e6/eco/i2r	NO-VERDICT			2026-11-29
 epyc9:/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-D27d3/private/FAM-KV-IOPC-R4/kv3_io_cor_v1_1122062946/gen/kv3_io_cor_v1	NO-VERDICT			2026-11-29
 epyc9:/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/kvgeom6/items/kv3_io_ft_v1/attempt_24/gen/kv3_io_ft_v1/eco_20261115_205147_340314/i1	NO-VERDICT			2026-11-29
 epyc9:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S4C/items/sle_su_l0__cl086d85ba/attempt_3/gen/sle_su_l0__cl086d85ba/eco_20261115_160117_3768658/i1	NO-VERDICT			2026-11-29
