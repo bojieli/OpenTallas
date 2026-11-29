@@ -459,3 +459,7 @@
   clk_tile9k is not the tree of record. TILE-R4 review-1 rated clk_tile9 BAD: the ECO matched 0 of 19800 tile taps, and clk_tile9k has the same defect. That is a separate defect, now on TILE-R4's clk_dme5 (fresh DME, started 05:45).
   MANIFEST ETA, measured: ~07:15 if clk_dme5 reviews GOOD first time. 11:00 holds with up to 3 BAD rounds of ~60 min each. Basis: DME kit 798 s, review ~20 min, route+SPEF 220 s.
   Not a slip: the parent STA phase-bind rows are deferred, ADV-PHASE-BIND, advisory (decision 4212fe725560), so they do not gate the MANIFEST.
+- 2026-11-29 05:52 PST 2026-11-29 05:52 PST HEAD-INT-R3 UPDATE to 9061f6511a6b, die clock MANIFEST ETA.
+  The owner lane's ETA is ~08:30, not 07:15. Steps: clk_dme5 on intel1 (fresh DME of the k4f7b pocket plan with carve, ~06:20), checks, route/SPEF, pair setup/hold, review-1 round 2, then the MANIFEST.
+  TILE-R4 tool fix ECO-PART-TARGET is on main as 5ccc02b823; review-1 BAD details at hub fefbcf185d18.
+  11:00 is still the latest.
