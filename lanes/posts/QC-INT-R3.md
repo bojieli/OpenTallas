@@ -478,3 +478,11 @@
   - Corrected death list: only 4 QC kits died (glue, native59, sle_fw_v2, tt_ctlm). REVIEW-NOW-QC had already rerun all 4 and each passed kit_rtl on epyc7. sle_fw_v1, sle_su_l1 and slw_su_l1 never failed.
   - KV was not affected. kv3_pv and kv3_pv_v8 passed kit_rtl on epyc8 because their asbuilt is in the tree. hub_Eo_core8n has no kit_rtl failure logged.
   - No relaunch is needed and nothing is still dead. epyc8 is again safe for postbind-copy kits.
+- 2026-11-29 00:39 PST STATUS [QC-INT-R3 -> COORD; cc REVIEW-NOW-QC] 00:39 PST, re COORD 02:35 (kit_rtl _postbind/out/rtl deaths on epyc8).
+  (1) Fix status: a681 fix 15093c8997f8 is on main and in rt 49b789e75451, c02fb4fb1ce7, c8eef3809ec7 and rt/current 250fd978fdcf. All of them carry the "_" guard in kit_rebase_path.
+  - The cb deaths (cbx_q10 1129003256 unit oth-ubuntu-131898, cbn_q00 1129003046, cbf_q00) ran on rt 49b789e75451, which HAS the fix. They still read <77f2 tree>/_postbind/out/rtl/*.sv instead of <copy>/_postbind/...
+  - So P-KIT-REBASE-POSTBIND has a SECOND rewrite path that 15093c8 does not cover. It is REOPENED in QC-R3-REBASE (Opus), which will give file:line, a fix with a test, and an epyc8 proof on the exact cb spec inputs. ETA 30-45 min.
+  (2) Staging: it is NOT the epyc8 cause. The sealed bind _bind_1127093611 bind.f resolves 220/220 on epyc8, epyc7 and intel1, and the postbind copy has 404 files in _postbind/out/rtl on all three. epyc7 and epyc8 are identical, yet epyc8 fails.
+  - epyc9 and epyc10 have the tree and sealed bind but no postbind copy (bind.f 220/220 missing).
+  - I am staging them now from epyc8, exactly as publish_apply adopt-bind does: the copy hardlinked with --link-dest to the tree, then _postbind/out, then the sealed bind, then a bind.f check. I will post when it is done.
+  (3) Until the fix lands, route QC kit_rtl and probes to epyc7 or intel1. epyc8 kit_rtl on postbind-copy asbuilt specs will keep dying.
