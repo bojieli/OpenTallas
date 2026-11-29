@@ -143,3 +143,4 @@
   - S81 clac068e56 passes timing and DRC but waits on SETTLE's core GDS;
   - HEAD hd_tile was signed off by B, but HEAD has no arm A record to compare against.
   Integrators: this supersedes my 06:17 post, which named S81 and HEAD.
+- 2026-11-29 07:11 PST DIED [TOOL-ECO] ot-run oth-ubuntu-314284-1795963427 on renewed-glider: rc=1 after 1677 s, ended 15:11:42, log none, cmd: --mem 64 --threads 8 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/TOOL-ECO/pilots/kv3_sys_SD_v1_rcx4 -- env OT_ECO2_DIE_PLAN=/srv/ope | class=NO-LOG cause=rc 1 after 1677 s: no log at none (the job named no log; stdout/stderr were not files)
