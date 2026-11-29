@@ -1,0 +1,125 @@
+#!/usr/bin/env python3
+"""ot-image-sync HOST TAG [--src HOST] [--dry | --apply]   (FLEET-OPS-R5 1.24, P-ORFS-IMAGE-NOT-ON-ALL-HOSTS)
+
+Copy one docker image tag onto a live fleet host that lacks it: `docker save TAG` on a host that has it | ssh HOST `docker load`.  Report-only by default
+(--dry prints the plan and every check); --apply does it.  Source = --src, else epyc10 (the reference), else the first live host that lists TAG.
+Refuses: a terminated host (epyc3/4/5/6/11/12 and the ot-* history names) as target or source; a target that already lists TAG (nothing to do); a target
+whose docker root has < OT_IMAGE_SYNC_MIN_FREE_GB (300) free; a target (or the source) already running a `docker load` / `docker save`.  One image at a time.
+Presence is by tag: the loaded image keeps the SOURCE's id, other hosts' ids for the same TOOL-ORPATCH tag differ by design (per-host rebuilds).
+Hub use: run from the hub; the stream passes through this process (ssh SRC docker save | ssh HOST docker load)."""
+import argparse
+import os
+import shlex
+import subprocess
+import sys
+
+TERMINATED = {"epyc3", "epyc4", "epyc5", "epyc6", "epyc11", "epyc12", "ot-epyc3", "ot-epyc4", "ot-epyc5", "ot-epyc6", "ot-epyc11", "ot-epyc12",
+              "epyc1", "ot-epyc1", "ot-gold1", "ot-gold2"}
+LIVE_ORDER = ["epyc10", "epyc13", "epyc2", "epyc7", "epyc8", "epyc9", "intel1"]
+MIN_FREE_GB = float(os.environ.get("OT_IMAGE_SYNC_MIN_FREE_GB", "300"))
+SSH = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15"]
+
+
+def sh(host, cmd, timeout=120):
+    """-> (rc, stdout) of cmd on host (localhost = here)"""
+    argv = ["bash", "-c", cmd] if host == "localhost" else SSH + [host, cmd]
+    try:
+        r = subprocess.run(argv, capture_output=True, text=True, timeout=timeout)
+        return r.returncode, r.stdout
+    except Exception as e:
+        return 255, str(e)
+
+
+def lists(host, tag):
+    rc, out = sh(host, "docker images --format '{{.Repository}}:{{.Tag}}'")
+    return None if rc else tag in out.split()
+
+
+def free_gb(host):
+    rc, out = sh(host, "r=$(docker info --format '{{.DockerRootDir}}' 2>/dev/null); df -BG --output=avail \"${r:-/var/lib/docker}\" | tail -1 | tr -dc 0-9")
+    return float(out.strip()) if rc == 0 and out.strip().isdigit() else None
+
+
+def busy(host):
+    rc, out = sh(host, "pgrep -af '(^|/| )docker (load|save)( |$)' | grep -v pgrep | head -3")
+    return out.strip() if rc in (0, 1) else None
+
+
+def image_size_gb(host, tag):
+    rc, out = sh(host, "docker image inspect %s --format '{{.Size}}'" % shlex.quote(tag))
+    return int(out.strip()) / 1e9 if rc == 0 and out.strip().isdigit() else None
+
+
+def plan(host, tag, src=None, lister=None, freer=None, busier=None):
+    """-> (src, [refusals]); pure over its three probes (tests inject)"""
+    lister, freer, busier = lister or lists, freer or free_gb, busier or busy
+    bad = []
+    if host in TERMINATED:
+        return None, ["%s is a terminated host: never ssh it" % host]
+    if src in TERMINATED:
+        return None, ["source %s is a terminated host" % src]
+    have = lister(host, tag)
+    if have is None:
+        bad.append("%s did not answer docker images" % host)
+    elif have:
+        bad.append("%s already lists %s: nothing to do" % (host, tag))
+    f = freer(host)
+    if f is None:
+        bad.append("%s: free disk of the docker root unknown" % host)
+    elif f < MIN_FREE_GB:
+        bad.append("%s: %.0f GB free in the docker root < %.0f GB" % (host, f, MIN_FREE_GB))
+    b = busier(host)
+    if b:
+        bad.append("%s: a docker load/save is already running: %s" % (host, b.splitlines()[0][:100]))
+    if src is None:
+        for c in LIVE_ORDER:
+            if c != host and c not in TERMINATED and lister(c, tag):
+                src = c
+                break
+    if src is None:
+        bad.append("no live host lists %s" % tag)
+    else:
+        if src == host:
+            bad.append("source equals target")
+        elif lister(src, tag) is not True:
+            bad.append("source %s does not list %s" % (src, tag))
+        bs = busier(src)
+        if bs:
+            bad.append("source %s: a docker load/save is already running: %s" % (src, bs.splitlines()[0][:100]))
+    return src, bad
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="ot-image-sync", description=__doc__.splitlines()[0])
+    ap.add_argument("host")
+    ap.add_argument("tag")
+    ap.add_argument("--src")
+    g = ap.add_mutually_exclusive_group()
+    g.add_argument("--dry", action="store_true", help="report only (default)")
+    g.add_argument("--apply", action="store_true")
+    a = ap.parse_args(argv)
+    src, bad = plan(a.host, a.tag, a.src)
+    size = image_size_gb(src, a.tag) if src and not bad else None
+    print("ot-image-sync: %s <- %s image %s%s" % (a.host, src or "?", a.tag, " (%.2f GB)" % size if size else ""))
+    for b in bad:
+        print("ot-image-sync: REFUSED: " + b)
+    if bad:
+        return 2
+    cmd = "%s %s docker save %s | %s %s docker load" % (" ".join(SSH), src, shlex.quote(a.tag), " ".join(SSH), a.host)
+    if not a.apply:
+        print("ot-image-sync: DRY (add --apply): " + cmd)
+        return 0
+    r = subprocess.run(["bash", "-o", "pipefail", "-c", cmd])
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+        import ot_image_gate
+        ot_image_gate.invalidate(a.host)
+    except Exception:
+        pass
+    ok = lists(a.host, a.tag)
+    print("ot-image-sync: %s rc=%d, %s %s %s" % ("DONE" if r.returncode == 0 and ok else "FAILED", r.returncode, a.host, "lists" if ok else "does NOT list", a.tag))
+    return 0 if r.returncode == 0 and ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

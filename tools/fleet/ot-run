@@ -3788,6 +3788,32 @@ def main():
     if _pin_only and len(hosts) == 1 and STAGE and not job and not no_spill_requested and OVERLOAD_RATIO > 0 and soft_pin():   # HARD-PIN-1122
         spill, PIN_SPILL[0] = True, True      # OVERLOAD_1114: a pinned job with declared --stage inputs may spill off an overloaded host
     pinned = hosts is not HOSTS
+    # P-ORFS-IMAGE-NOT-ON-ALL-HOSTS (FLEET-OPS-R5 1.24): a job that names an ORFS image tag (command text, OT_KIT_ORFS_IMAGE, --job spec, K/orfs_image)
+    # is placed only on hosts whose `docker images` has it (listing cached 5 min per host); never a load / memory test.  A pinned host lacking it, or
+    # every candidate lacking it, is NOT-RUN SETUP naming the image and the fix (tools/fleet/ot-image-sync HOST TAG --apply).
+    _imgs = []
+    if not os.environ.get("OT_RUN_NO_IMAGE_CHECK"):
+        try:
+            import ot_image_gate as OIG
+            _imgs = OIG.find_images(cmd, d, job)
+        except Exception:
+            OIG, _imgs = None, []
+
+    def _img_keep(hs, say_it):
+        if not _imgs:
+            return hs
+        _hk, _hm = OIG.filter_hosts(hs, _imgs, lister=lambda h: OIG.host_images(h))
+        if say_it:
+            for _h, _m in _hm.items():
+                print(f"ot-run: host {_h} lacks image {', '.join(_m)}, placing elsewhere" if _hk else f"ot-run: host {_h} lacks image {', '.join(_m)}", file=sys.stderr)
+        if _hm and not _hk:
+            if not say_it:
+                return hs          # a re-place pass never turns a queued job into a refusal
+            _why = OIG.refusal(_hm)
+            print(f"ot-run: NOT RUN: {_why}", file=sys.stderr)
+            not_run(_why)
+        return _hk
+    hosts = _img_keep(hosts, True)
     die = "OT_HEAVY_PRIO=die" in os.environ.get("OT_RUN_PRIO_ENV", "")
     PREFER_DIE[0] = die or plan_job() or die_level_cmd(cmd)      # DIECLASS_1125: placement preference only (disk floor unchanged)
     disk_explicit = disk is not None
@@ -3802,6 +3828,7 @@ def main():
                 say(f"ot-run: RE-PLACE: host table changed on disk ({', '.join(ch)}): {', '.join(HOSTS)}")
             held = held_hosts() if not os.environ.get("OT_RUN_INCLUDE_HELD") else {}
             hosts = gate_hosts(cmd, [h for h in HOSTS if h not in held]) or hosts
+            hosts = _img_keep(hosts, False)
         raw = place(hosts, d, disk, mem, quiet=not first)
         if first and not job and not os.environ.get("OT_RUN_NO_PREFLIGHT") and (STAGE or rel_script(cmd) or abs_input_hint(cmd) or deep_input_hint(cmd)):
             # DEATHCLASS-1122 SETUP: the --stage paths and the relative script must exist on a host that holds --dir (or here, for --stage)
