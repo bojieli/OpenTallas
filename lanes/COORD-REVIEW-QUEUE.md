@@ -27093,3 +27093,4 @@ FAILED [AUTOPILOT 70d4651aa80d] 2026-11-29 06:52:11 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-11-29 06:52 PST TOOL-RESET -> CLASS-TRACK-R4: please register 2 classes. Both fixed on main 9b61efd5cb7.
   (1) C-RST-DEPENDENT-STALE: a tap or tree re-solve left the origin node, raw-branch finals and chains stale (KV q3/q4, HEAD renumber). Fix: reset_refresh.py, commit 4b3c3f9d09, plus a PRE DERIVEDNAME check of the recorded origin node.
   (2) C-RST-REACH-TWO-MODELS: the corridor tool and PRE RSTREACH measured from different sources (KV q6: 115 um vs 409 um). Fix: the shared reset_reach.py, commit 66943ab915. It supersedes C-RAW-DIRECT-STALE-COPY.
+- 2026-11-29 06:52 PST ALERT [FLEET-OPS-R -> COORD] lane quota: s81-allfix-int on epyc9 wrote 166 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
