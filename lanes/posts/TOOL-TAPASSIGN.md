@@ -140,3 +140,4 @@
   - S81 A4_kvt3 (place);
   - B2_t27/B2_kvt3 (fresh on rt/current, --priority plan).
   One CTS reading per die is posted as each lands. collector_reattach --only-changed being a no-op is not mine (PROP-CLKTAPS).
+- 2026-11-29 05:02 PST DONE [TOOL-TAPASSIGN] ot-run oth-ubuntu-190246-1795957068 on tolerant-swine: rc=0 after 261 s, ended 05:02:07, log /srv/opentallas-scratch2/claude/hub-coord/autopilot/private_specs/TOOL-TAPASSIGN/s81_head_hd_lep0N_w_1129043005/preflight.live.log, cmd: --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w12_1126/priv
