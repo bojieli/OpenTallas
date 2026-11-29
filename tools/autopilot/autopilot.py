@@ -2274,7 +2274,7 @@ try:
         def holder():
             if len(sources) == 1:return sources[0]          # one source: no probe (the pre-1122 transport, byte for byte)
             for h in sources:
-                probe=HH.run(["ssh","-n","-o","BatchMode=yes","-o","ControlPath=none","-o","ConnectTimeout=20",h,
+                probe=subprocess.run(["ssh","-n","-o","BatchMode=yes","-o","ControlPath=none","-o","ConnectTimeout=20",h,
                                       "test -f "+shlex.quote(str(dest/"BUNDLE.json"))],stdin=subprocess.DEVNULL)
                 if probe.returncode == 0:return h
             return sources[-1]
