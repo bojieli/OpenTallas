@@ -38087,7 +38087,7 @@
     "src_manifest": "verify"
    },
    "src_manifest_hash": "d4fa9364fa1d92f48b9af44a7954bd18c0399f6a680dc85d661665e8ea98887e",
-   "tools_sha": "b521092f9e17",
+   "tools_sha": "current",
    "proof_items": {
     "svc-ready": [
      "svc_hi_dsdv_svc_rs__t3",
@@ -41200,7 +41200,8 @@
     "col_h10_r1__t1",
     "col_h9_r0_p1__t1",
     "col_h10_r1__t1"
-   ]
+   ],
+   "tools_sha_prev_sharedcode": "b521092f9e17"
   },
   "s81_head": {
    "enabled": true,
