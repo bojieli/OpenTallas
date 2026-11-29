@@ -113,3 +113,4 @@
   - Distribution: epyc2/7/8/9/10 already had db403febed0d in yosys-0.68. intel1 and intel2 had different 0.68 builds (1dd7efa8e1d8, 7ce1f92953d6, not qualified); they now carry the qualified build in ~/.local/opentallas-tools/yosys-0.68-db403feb, and their old builds are untouched and unused.
   - No rebuilds: no bind signature or staleness check reads the yosys identity, so signed types are not rebound or rebuilt. The change reaches lanes only when rt/current passes the qualified-rt replay gate.
   - TOOL-RELEASE: please confirm your replay gate covers this commit before rt/current follows it.
+- 2026-11-29 04:00 PST DONE [shared-code] ot-push-main otpush-key-cardinal-1483634 on key-cardinal: rc=0 after 48 s, ended 04:00:03, log /srv/opentallas-scratch2/claude/shared-code/push_rel.log, cmd: ot-push-main 
