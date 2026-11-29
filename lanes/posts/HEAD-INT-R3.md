@@ -526,3 +526,4 @@
   (3) PG detail is not visible in the renders. That is a render gap, not a defect.
   Watch: the CTS and GRT numbers on the root-to-reset-flop leg and on the mid-height feedthrough register halves (p90 329.6 / max 336 um, each under 405).
   The Codex ISSUES record stays on file. HEAD-REVIEWNOW-R2 writes this ruling into the review record and resumes the kit with run-item --resume-reviewed.
+- 2026-11-29 07:39 PST DONE [HEAD-INT-R3] ot-push-main otpush-civil-redfish-3832911 on civil-redfish: rc=0 after 55 s, ended 15:39:18, log none, cmd: ot-push-main 
