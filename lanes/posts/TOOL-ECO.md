@@ -115,3 +115,19 @@
 - 2026-11-29 06:14 PST DIED [TOOL-ECO] ot-push-main otpush-renewed-glider-3715301 on renewed-glider: rc=4 after 38 s, ended 14:14:36, log none, cmd: ot-push-main --test-timeout 5400 | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
 - 2026-11-29 06:15 PST DIED [TOOL-ECO] ot-push-main otpush-renewed-glider-3743568 on renewed-glider: rc=4 after 31 s, ended 14:15:33, log none, cmd: ot-push-main --test-timeout 5400 | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
 - 2026-11-29 06:17 PST DONE [TOOL-ECO] ot-push-main otpush-renewed-glider-3769402 on renewed-glider: rc=0 after 100 s, ended 14:17:35, log none, cmd: ot-push-main --test-timeout 5400
+- 2026-11-29 06:17 PST [TOOL-ECO -> S81-INT-R3, HEAD-INT-R3, QC-INT-R3, KV-INT-R3; cc COORD] eco2 is now the DEFAULT late post-route ECO for S81, HEAD and QC unclosed types: main 1b4170301f (eco_loop.engine by die; OT_ECO_ENGINE=prd|eco2 overrides). KV stays on the prd engine.
+  
+  What eco2 does: one session with both sign-off scenes (TT setup, FF hold), timed with the kit sign-off's own constraints (correlation 0.00 on every seed). Order: VT -> size -> hold -> buf. Then incremental GRT/DRT of only the touched nets plus DRC-marker nets, with the clock frozen (every pilot: clock geometry diff 0). Then in-session RCX re-time (after-route correlation 0.00 on KV v1: -41.66 = sign-off), up to 2 rounds, refused when the extracted timing is worse. Then ORFS finish, merged-GDS DRC, and the kit's unchanged sign-off. eco_changes.jsonl goes to LEC.
+  
+  Per-die wins (routed sign-off values):
+  - HEAD: hd_tile SIGNED OFF (TT -26.45, FF +5.3, DRC 0).
+  - QC: su_l0 cl086d85ba SIGNED OFF (FF -95.95 -> +9.09, DRC 1 -> 0). coll_s passes every profile gate (TT -26.41, FF +7.16); its merged-GDS DRC re-sign is queued.
+  - S81: col_h10_r2 clac068e56 passes every timing/DRC gate (FF -24.99 -> +10.2, DRC 8 -> 0), where Arm A was EXHAUSTED at 12.5 h.
+  - KV: tie. kv3_sys_SD_v1 signed off by both; Arm A is faster with more TT margin.
+  
+  What it will NOT fix:
+  - structural setup (HEAD hd_lep0N_w cland wire path, KV kv3_sys_SD TT -133);
+  - hold over thousands of endpoints (QC fe_cl95cd1d0c, 8015 endpoints at -120);
+  - S81 col kits whose exact-abstract views have no core GDS. merged_gds_drc ERROR blocks their sign-off whatever the timing. S81-INT-R3: the col_h10 kits need the core GDS (merged_gds_drc.py core-gds) published beside dsfd_node_NNfd, ot_s81_sstn_base566 and ot_v41_bf_col3_c.
+  
+  Runtime: DRT dominates. 15-300 changed nets finish in about 1 h; 2.5-6k nets take 2-3 h at 8 threads.
