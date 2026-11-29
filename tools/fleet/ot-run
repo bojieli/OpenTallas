@@ -166,8 +166,17 @@ REMOTE_RUNNING_EXIT = 79   # OTRUN-ORPHAN 11-23: the client ended but its admitt
 NOTRUN_EXIT = 78   # FLOW-1700: every refusal before the unit starts ends with "NOT-RUN <reason>" on stderr and this status
 
 
+REPEAT_CTX = {}     # P-LAUNCH-SETUP-FAIL: set by main() once the command is known; a SETUP refusal then counts toward the repeat guard
+
+
 def not_run(reason, code=NOTRUN_EXIT):
     """one loud, greppable last line for a request that never started; ot_wait and lane scripts key on it"""
+    if REPEAT_CTX and str(reason).startswith("SETUP"):
+        try:
+            import ot_setup_repeat as _SR
+            _SR.record_death(REPEAT_CTX["key"], reason, REPEAT_CTX["rt"], _SR.signature(REPEAT_CTX["cmd"], REPEAT_CTX["d"], reason))
+        except Exception:
+            pass
     if _OTS is not None and hasattr(_OTS, "set_refusal"):
         _OTS.set_refusal(reason)
     print(f"NOT-RUN {reason}", file=sys.stderr, flush=True)
@@ -3499,6 +3508,7 @@ def main():
     no_spill_requested = False
     snapshot_stages = []
     check_only = False
+    force_repeat = bool(os.environ.get("OT_RUN_FORCE_REPEAT"))
     if "--hosts" in a[:a.index("--") if "--" in a else len(a)]:
         spill = False                      # an explicit pin is honoured as before
         _hv = a[a.index("--hosts") + 1] if a.index("--hosts") + 1 < len(a) else ""
@@ -3518,6 +3528,7 @@ def main():
             _ex = {h for h in a.pop(0).split(",") if h}
             HOSTS[:] = [h for h in HOSTS if h not in _ex]
         elif o == "--pick": pick = True
+        elif o == "--force-repeat": force_repeat = True      # P-LAUNCH-SETUP-FAIL: relaunch although the same SETUP death repeated
         elif o == "--check": check_only = True         # P-LAUNCH-SETUP-FAIL: dry preflight, places nothing
         elif o == "--strict-host": os.environ["OT_RUN_STRICT_HOST"] = "1"     # DEATHCLASS-1122 RAIL-KILL: keep a hard pin (no PIN-FALLBACK)
         elif o == "--event-env":
@@ -3592,6 +3603,31 @@ def main():
     _ew = emit_mem_refusal(os.environ.get("OT_RUN_PLAN_JOB", ""), a[1:], mem)
     if _ew:
         not_run(_ew)
+    try:     # P-LAUNCH-SETUP-FAIL (COORD 2.12): a literal $PWD / ${...} in --dir or a path argument, and the repeat guard
+        import ot_setup_repeat as _SR
+        _uv = _SR.unexpanded_var(d, cmd)
+        if _uv:
+            not_run(_uv)
+        if not check_only and not job:
+            _lane = ""
+            try:
+                _lane = (_OTS.lane_name(d) if _OTS is not None else "") or ""
+            except Exception:
+                pass
+            _rtn = _SR.rt_of(os.path.abspath(__file__))
+            _key = _SR.key_of(_lane, d, cmd)
+            REPEAT_CTX.update(key=_key, rt=_rtn, cmd=list(cmd), d=d)
+            _rp = _SR.check_repeat(_key, _rtn, _SR.signature(cmd, d, (_SR._load().get(_key) or {}).get("cause", "")))
+            if _rp and not force_repeat:
+                _txt = _SR.repeat_text(_key, _rp[0], _rp[1])
+                if _OTS is not None and hasattr(_OTS, "set_refusal"):
+                    _OTS.set_refusal(_txt)
+                print(_txt, file=sys.stderr, flush=True)
+                sys.exit(NOTRUN_EXIT)
+    except SystemExit:
+        raise
+    except Exception:
+        pass
     if hosts is HOSTS:
         HOSTS[:] = canon_hosts(HOSTS)          # DEATHCLASS-1122 SSH-DROP: this machine named the way ssh resolves it (identity of HOSTS kept)
     else:
