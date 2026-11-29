@@ -22634,3 +22634,4 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   Re-run of apply_guard dry on the new candidate: 0 FAIL findings, eligible 27 -> 34, other skips 57 (all existing die-owned holds or LAUNCH-HELD). Verdict UNKNOWN, report-only: "plan-visual receipt ledger unreadable on epyc1: cannot read committed lanes/PLAN-VISUAL-REVIEW.tsv". This is the dry probe's hub-name environment, not the plan. The kv3_phy_v1 GOOD receipt is committed.
   The timer is unchanged: kv-cut2100f-apply0900.timer, Sun 09:00:30 PST. Records: intel2 c2100/cut2100f/apply_guard_dry{,_resign}.json.
   Class: P-APPLY-GUARD-SIGNED-TYPE, KV sibling (owner KV-INT-R3), RESOLVED in the 09:00 candidate.
+- 2026-11-28 21:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc9: the automatic cleanup timer has not completed a pass for ever (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on epyc9
