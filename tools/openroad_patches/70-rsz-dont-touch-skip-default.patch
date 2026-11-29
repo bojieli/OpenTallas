@@ -1,0 +1,77 @@
+--- a/src/rsz/include/rsz/Resizer.hh
++++ b/src/rsz/include/rsz/Resizer.hh
+@@ -869,6 +869,7 @@
+   int otBlockageSnapCount() const { return ot_snap_count_; }
+   int otBlockageSnapFailCount() const { return ot_snap_fail_count_; }
+   int otDntSkipCount() const { return ot_dnt_skip_count_; }
++  static bool otDntSkipOn();  // TOOL-ORPATCH 70: false only for OT_RSZ_DNT_SKIP=0
+   void otResetBlockages() { ot_blk_init_ = false; }
+   sta::LibertyCell* findTargetCell(sta::LibertyCell* cell,
+                                    float load_cap,
+--- a/src/rsz/src/RepairHold.cc
++++ b/src/rsz/src/RepairHold.cc
+@@ -749,8 +749,7 @@
+     std::string drvr_pin_name = db_network_->pathName(drvr_pin);
+     // OpenTallas TOOL-ORPATCH O5: with OT_RSZ_DNT_SKIP=1 a refused insertion
+     // (dont_touch) skips this driver instead of aborting.
+-    const char* ot_env = std::getenv("OT_RSZ_DNT_SKIP");
+-    if (ot_env != nullptr && std::string(ot_env) == "1") {
++    if (resizer_->otDntSkipOn()) {  // TOOL-ORPATCH 70: default on
+       return stats;
+     }
+     logger_->error(RSZ,
+--- a/src/rsz/src/Resizer.cc
++++ b/src/rsz/src/Resizer.cc
+@@ -5858,6 +5858,21 @@
+   return db_network_->dbToSta(buffer_inst);
+ }
+ 
++// OpenTallas TOOL-ORPATCH 70: dont_touch skip is on unless OT_RSZ_DNT_SKIP is
++// "0" (surrounding blanks ignored, so a make export like "0 " still opts out).
++bool Resizer::otDntSkipOn()
++{
++  const char* env = std::getenv("OT_RSZ_DNT_SKIP");
++  if (env == nullptr) {
++    return true;
++  }
++  std::string v(env);
++  const auto b = v.find_first_not_of(" \t");
++  const auto e = v.find_last_not_of(" \t");
++  v = b == std::string::npos ? std::string() : v.substr(b, e - b + 1);
++  return v != "0";
++}
++
+ odb::dbInst* Resizer::insertBufferBeforeLoads(
+     odb::dbNet* net,
+     const odb::PtrSet<odb::dbObject>& loads,
+@@ -5891,9 +5906,9 @@
+   // OpenTallas TOOL-ORPATCH O5 (opt-in OT_RSZ_DNT_SKIP=1): drop dont_touch
+   // loads (instance or net) and skip a dont_touch net instead of aborting
+   // the whole repair with RSZ-3006.  Callers already accept nullptr.
+-  const char* ot_skip_env = std::getenv("OT_RSZ_DNT_SKIP");
+-  const bool ot_dnt_skip = ot_skip_env != nullptr
+-                           && std::string(ot_skip_env) == "1";
++  // OpenTallas TOOL-ORPATCH 70 (FABLE-FLOW-0447 2.5): skipping is the DEFAULT;
++  // only OT_RSZ_DNT_SKIP=0 restores the stock RSZ-3006 abort.
++  const bool ot_dnt_skip = otDntSkipOn();
+   odb::PtrSet<odb::dbObject> ot_kept;
+   const odb::PtrSet<odb::dbObject>* ot_loads = &loads;
+   if (ot_dnt_skip) {
+@@ -5914,6 +5929,17 @@
+         dnt = bt->getNet() != nullptr && bt->getNet()->isDoNotTouch();
+       }
+       if (dnt) {
++        if (ot_dnt_skip_count_ < 20) {
++          logger_->warn(RSZ,
++                        9312,
++                        "dont_touch load {} of net {} left unbuffered "
++                        "(TOOL-ORPATCH 70 default; OT_RSZ_DNT_SKIP=0 = stock "
++                        "abort).",
++                        obj->getObjectType() == odb::dbObjectType::dbITermObj
++                            ? static_cast<odb::dbITerm*>(obj)->getName()
++                            : static_cast<odb::dbBTerm*>(obj)->getName(),
++                        net->getName());
++        }
+         ot_dnt_skip_count_++;
+       } else {
+         ot_kept.insert(obj);

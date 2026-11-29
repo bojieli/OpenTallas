@@ -1,0 +1,9 @@
+# tools/openroad_patches series for openroad/orfs:asap7lock-ot4 (ot3 + 70: dont_touch skip in rsz buffer insertion / hold repair is the default; OT_RSZ_DNT_SKIP=0 = stock RSZ-3006 abort; applied in order with patch -p1 at the OpenROAD source root)
+00-grt-transition-mode-v3.patch
+10-grt-net-layer-range.patch
+20-gpl-td-top-overflow.patch
+30-rsz-blockage-aware-sites.patch
+40-rsz-dont-touch-skip.patch
+50-est-net-layer-rc.patch
+60-rsz-remove-buffers-list.patch
+70-rsz-dont-touch-skip-default.patch

@@ -122,3 +122,17 @@ def test_remove_buffers_patch_mutation_caught():
     """mutation control: the stock body (the bug) must fail the content check"""
     t = (HERE / "60-rsz-remove-buffers-list.patch").read_text().replace("+  set insts [get_cells [concat {*}$args]]", "+  set insts [get_cells $args]")
     assert "+  set insts [get_cells [concat {*}$args]]" not in t
+
+
+def test_ot4_dnt_skip_default():
+    """patch 70 (FABLE-FLOW-0447 2.5): dont_touch skip is the default in insertBufferBeforeLoads and repair_hold; only
+    OT_RSZ_DNT_SKIP=0 restores the stock RSZ-3006 / RSZ-3009 abort; every skipped load warns RSZ-9312"""
+    assert series("series_ot4")[:-1] == series("series_ot3") and series("series_ot4")[-1] == "70-rsz-dont-touch-skip-default.patch"
+    t = (HERE / "70-rsz-dont-touch-skip-default.patch").read_text()
+    assert '-                           && std::string(ot_skip_env) == "1";' in t       # the opt-in test goes
+    assert "+  const bool ot_dnt_skip = otDntSkipOn();" in t
+    assert '+  return v != "0";' in t and "+  if (env == nullptr) {\n+    return true;" in t   # unset -> skip on
+    assert "+    if (resizer_->otDntSkipOn()) {" in t                                     # repair_hold follows it
+    assert "9312" in t
+    for f in ("src/rsz/src/Resizer.cc", "src/rsz/src/RepairHold.cc", "src/rsz/include/rsz/Resizer.hh"):
+        assert f"+++ b/{f}" in t
