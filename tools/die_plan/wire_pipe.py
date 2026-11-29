@@ -707,6 +707,10 @@ def parse_report(text):
         if m:
             cur["end"] = m.group(1)
             continue
+        m = re.match(r"^\s*(?:[-+0-9.eE]+\s+)*?([-+0-9.eE]+)\s+[-+0-9.eE]+\s+clock network delay", line)
+        if m:
+            cur.setdefault("clk_lat", []).append(float(m.group(1)))
+            continue
         m = re.match(r"^\s*([-+0-9.eE]+)\s+data arrival time", line)
         if m and "arrival" not in cur:
             cur["arrival"] = float(m.group(1))
@@ -749,7 +753,9 @@ def parse_report(text):
             else:
                 logic += incr                               # logic cell arc (net arc folded in without input_pins)
                 nl += 1
-        recs.append({"start": c["start"], "end": c.get("end", "?"), "slack": c["slack"], "launch_ps": launch,
+        lat = c.get("clk_lat") or []
+        skew = round(lat[1] - lat[0], 2) if len(lat) >= 2 else 0.0
+        recs.append({"skew_ps": skew, "start": c["start"], "end": c.get("end", "?"), "slack": c["slack"], "launch_ps": launch,
                      "arrival": c["arrival"], "required": c["required"], "clk2q": round(clk2q, 2),
                      "logic_ps": round(logic, 2), "n_logic": nl, "wire_ps": round(wire, 2), "n_buf": nb})
     return recs
@@ -778,6 +784,14 @@ def path_stages(rec, c):
     return max(0, int(math.ceil(w / room - 1e-9)) - 1)
 
 
+def path_stages_noskew(rec, c):
+    """the same count with the capture clock no earlier than the launch clock: a path that needs a stage only because
+    its capture clock arrives early is a clock (tap / insertion) problem, not a wire-pipelining one"""
+    if rec.get("skew_ps", 0.0) >= 0:
+        return path_stages(rec, c)
+    return path_stages(dict(rec, required=rec["required"] - rec["skew_ps"], slack=rec["slack"] - rec["skew_ps"]), c)
+
+
 def bus_key(name):
     """placed group key of a start / end pin: instance path without bus bits, station / relay indices and cell pin"""
     inst = name.rsplit("/", 1)[0] if "/" in name else name
@@ -794,15 +808,23 @@ def paths_ledger(rpt_text, geo_text, c):
     for i, r in enumerate(recs):
         r.update(geo.get(i, {}))
         r["need"] = path_stages(r, c)
+        r["need_noskew"] = path_stages_noskew(r, c)
         r["kind"] = ("zero-logic" if r["n_logic"] == 0 else "logic") if r["need"] != LOGIC else "logic-bound"
+        if r["need"] != LOGIC and r["need"] and r["need_noskew"] == 0:
+            r["kind"] = "skew-bound"
         k = (bus_key(r["start"]), bus_key(r["end"]))
         g = groups.setdefault(k, {"start": k[0], "end": k[1], "paths": 0, "worst_slack": 0.0, "need": 0, "logic_bound": 0,
-                                  "worst_span_um": 0.0, "worst_path_um": 0.0, "zero_logic": 0})
+                                  "worst_span_um": 0.0, "worst_path_um": 0.0, "zero_logic": 0, "skew_bound": 0,
+                                  "worst_skew_ps": 0.0, "need_noskew": 0})
         g["paths"] += 1
         g["worst_slack"] = min(g["worst_slack"], r["slack"])
         g["worst_span_um"] = max(g["worst_span_um"], r.get("span_um", 0.0))
         g["worst_path_um"] = max(g["worst_path_um"], r.get("path_um", 0.0))
         g["zero_logic"] += r["n_logic"] == 0
+        g["skew_bound"] += r["kind"] == "skew-bound"
+        g["worst_skew_ps"] = min(g["worst_skew_ps"], r.get("skew_ps", 0.0))
+        if r["need_noskew"] != LOGIC:
+            g["need_noskew"] = max(g["need_noskew"], r["need_noskew"])
         if r["need"] == LOGIC:
             g["logic_bound"] += 1
         else:
@@ -817,9 +839,12 @@ def cmd_paths(a):
     geo = Path(a.geo).read_text() if a.geo and Path(a.geo).exists() else ""
     recs, gl = paths_ledger(rpt, geo, c)
     n_stage = sum(1 for g in gl if g["need"] and not g["logic_bound"])
+    n_wire = sum(1 for g in gl if g["need_noskew"] and not g["logic_bound"])
     rec = {"schema": "wire_pipe.paths.v1", "rpt": a.rpt, "calib": c, "paths": len(recs),
            "groups": gl, "path_rows": recs[: a.keep],
            "summary": {"paths": len(recs), "groups": len(gl), "groups_need_stage": n_stage,
+                       "groups_need_stage_without_skew": n_wire,
+                       "groups_skew_bound": sum(1 for g in gl if g["skew_bound"] and not g["need_noskew"]),
                        "groups_logic_bound": sum(1 for g in gl if g["logic_bound"]),
                        "groups_zero_logic": sum(1 for g in gl if g["zero_logic"] == g["paths"]),
                        "stages_max": max([g["need"] for g in gl] or [0]),
@@ -829,9 +854,11 @@ def cmd_paths(a):
         Path(a.out).write_text(json.dumps(rec, indent=1) + "\n")
     s = rec["summary"]
     print(f"WIREPIPE-PATHS paths {s['paths']} groups {s['groups']} need_stage {s['groups_need_stage']} (max +{s['stages_max']}) "
+          f"wire-only {s['groups_need_stage_without_skew']} skew_bound {s['groups_skew_bound']} "
           f"logic_bound {s['groups_logic_bound']} zero_logic_groups {s['groups_zero_logic']} detour_p50 {s['detour_p50']}")
     for g in gl[: a.show]:
-        print(f"  {g['worst_slack']:9.2f} need {g['need']} lb {g['logic_bound']} paths {g['paths']} zl {g['zero_logic']} "
+        print(f"  {g['worst_slack']:9.2f} need {g['need']} noskew {g['need_noskew']} skew {g['worst_skew_ps']:.0f} "
+              f"lb {g['logic_bound']} paths {g['paths']} zl {g['zero_logic']} "
               f"span {g['worst_span_um']:.0f} path {g['worst_path_um']:.0f}  {g['start']} -> {g['end']}")
     return 0
 

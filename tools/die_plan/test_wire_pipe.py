@@ -344,3 +344,45 @@ def test_placed_report_is_one_types_evidence_and_reset_is_not_counted(tmp_path):
     m = W.match_placed(raw, legs, W.placed_needs([f"T={rep}"]))
     assert all(k[0] == "T" for g in m for k in g["plan_keys"])
     assert [g["owner"] for g in m] == [None, "TOOL-RESET"]
+
+
+XQD_VS = """Startpoint: u_bound.g_u_vp_driver_x_qd_q[253]$_DFF_P_
+            (rising edge-triggered flip-flop clocked by clk)
+Endpoint: u_bound.u_u_vs (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+  Delay    Time   Description
+---------------------------------------------------------
+   0.00    0.00   clock clk (rise edge)
+ 417.85  417.85   clock network delay (propagated)
+   0.00  417.85 ^ u_bound.g_u_vp_driver_x_qd_q[253]$_DFF_P_/CLK (DFFHQNx1_ASAP7_75t_R)
+  62.22  480.07 ^ u_bound.g_u_vp_driver_x_qd_q[253]$_DFF_P_/QN (DFFHQNx1_ASAP7_75t_R)
+  22.77  502.85 v _33124_/Y (INVx4_ASAP7_75t_R)
+  70.46  573.31 v place174816/Y (BUFx6f_ASAP7_75t_R)
+ 543.04 1116.39 v place174812/Y (BUFx3_ASAP7_75t_R)
+  54.72 1171.10 v u_bound.u_u_vs/x_qd[253] (ot_s81sl_vs)
+        1171.10   data arrival time
+
+ 833.00  833.00   clock clk (rise edge)
+ 142.80  975.80   clock network delay (propagated)
+   0.00  975.80   clock reconvergence pessimism
+         975.80 ^ u_bound.u_u_vs/clk (ot_s81sl_vs)
+ 103.95 1079.74   library setup time
+        1079.74   data required time
+---------------------------------------------------------
+        1079.74   data required time
+        -1171.10   data arrival time
+---------------------------------------------------------
+         -91.36   slack (VIOLATED)
+"""
+
+
+def test_early_capture_clock_is_skew_bound_not_a_stage():
+    """t12 r1: x_qd -> u_vs/x_qd needs +1 only because the hard core's clock lands 275 ps before the launch flop's"""
+    (p,) = W.parse_report(XQD_VS)
+    assert p["skew_ps"] == pytest.approx(142.80 - 417.85)
+    assert W.path_stages(p, cal()) == 1
+    assert W.path_stages_noskew(p, cal()) == 0
+    recs, gl = W.paths_ledger(XQD_VS, "", cal())
+    assert recs[0]["kind"] == "skew-bound" and gl[0]["need_noskew"] == 0
