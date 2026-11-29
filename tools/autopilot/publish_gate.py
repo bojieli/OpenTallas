@@ -514,6 +514,16 @@ def pre_launch_dir(work, tool_root, tree):
     return str(Path(work, "pre-%s-%s" % (Path(tool_root).resolve().name, tid)).resolve())
 
 
+def fail_tail(text, n=900, max_fail=12):
+    """the FAIL / ERROR lines of a PRE or G0 run (first max_fail, each cut to 300 chars) ahead of its last n chars, so a long run
+    never hides the reason it failed (publish_gate tail, P-FALSE-GREEN 11-28)"""
+    text = text or ""
+    bad = [ln[:300] for ln in text.splitlines() if ln.startswith(("FAIL ", "ERROR ", "ERROR:")) or "ModuleNotFoundError" in ln]
+    head = "".join(ln + "\n" for ln in bad[:max_fail]) + (f"... {len(bad) - max_fail} more FAIL/ERROR line(s)\n" if len(bad) > max_fail else "")
+    tail = text[-n:]
+    return (head + "--- tail ---\n" + tail) if head and not all(ln in tail for ln in bad[:max_fail]) else tail
+
+
 def _run_static(tree, plan, asbuilt=None, plan_sha256=None, work=None, g0_baseline=None, rows_proofs=None, scan=None, scan_asbuilt=None,
                bind_out=None, band_base=None, remap_base=None, native_reset_receipt=None, tool_root=None, pre_baseline=None, peers=None, die=None, die_ctree=None, topology_base=None):
     """-> {schema, pre_g0, hashes: {verdict, ...}}.  PRE/G0/schema run the rt tools (tool_root = the executing rt checkout, PUBGATE-PREG0 11-23) when
@@ -590,7 +600,7 @@ def _run_static(tree, plan, asbuilt=None, plan_sha256=None, work=None, g0_baseli
     res["pre_g0"] = {"verdict": "PASS" if rc1 == 0 and allowance["verdict"] == "PASS" else "FAIL", "tools": tools_src, "tools_dir": dp,
                      "pre_rc": rc1, "g0_rc": rc2, "g0_report": str(Path(g0_dir, "g0_report.json")),
                      "reset_solved": resetpub_solve_default(plan),
-                     "baseline": allowance, "tail": ("PRE: " + t1[-900:] + "\nG0: " + t2[-900:])}
+                     "baseline": allowance, "tail": ("PRE: " + fail_tail(t1) + "\nG0: " + fail_tail(t2))}
     if rc1:
         pre_failure = pre_failure_record(t1, pre_tree, plan, plan_sha256)
         if pre_failure:

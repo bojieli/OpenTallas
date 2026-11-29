@@ -767,3 +767,16 @@ def test_inline_static_reads_bound_param_checker_from_candidate(tmp_path):
     assert results["bound_params"]["verdict"] == "ADVISORY"
     assert results["bound_params"]["n"] == 1
     assert "ring.LITE" in results["bound_params"]["findings"][0]
+
+
+
+def test_fail_tail_keeps_fail_lines_of_a_long_run():
+    """P-FALSE-GREEN 11-28: a long PRE pushed its FAIL line out of the 900-char tail (test_good_tree_passes_and_applies read
+    'pre_rc 1' with no reason); the tail now leads with every FAIL / ERROR line"""
+    text = "FAIL STRAP-REACH-UNCHECKED not checked: ModuleNotFoundError: No module named 'head_count_strap_reach'\n" + "WARN x\n" * 500
+    out = PG.fail_tail(text)
+    assert out.startswith("FAIL STRAP-REACH-UNCHECKED") and "No module named 'head_count_strap_reach'" in out
+    assert out.endswith("WARN x\n")
+    short = "WARN a\nFAIL B\n"
+    assert PG.fail_tail(short) == short                     # nothing hidden: unchanged
+    assert PG.fail_tail("") == ""
