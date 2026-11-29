@@ -3,6 +3,7 @@ x 4 banks, header / command / V / pe2 crossings; check FAILs on the unpadded bin
 mutant on one bank FAILs on exactly that member, and a V that lands after its command fails closed."""
 import copy
 import json
+import os
 import sys
 import tempfile
 from pathlib import Path
@@ -109,6 +110,136 @@ def test_e_min_pad_lifts_the_whole_source():
 
 # FABLE-FIX-KV-PV class D 11-19
 
+# C-PVV-PADS-NATIVE 11-29 (KV-LANDREACH): native-composite bank names, merged bit ranges, rows from the bind, core8n replay
+
+def native(groups, split=None):
+    """the same landing as a native bind names it: bank pvw_0__u_s0_b<b> -> native_composite_pv_S_0_pvg0_p<b//2>, port
+    s<b%2>__<port>; split=(sink, port): that member's bits as two ranges (legacy: two members, native: one merged member)"""
+    leg, nat = copy.deepcopy(groups), []
+    for g in leg:
+        if split and g["sink"] == split[0]:
+            for m in list(g["members"]):
+                if m["sink_port"] == split[1]:
+                    a, b = m["sink_bits"][0]
+                    m2 = copy.deepcopy(m)
+                    m["sink_bits"], m2["sink_bits"] = [[a, (a + b) // 2]], [[(a + b) // 2 + 1, b]]
+                    m["source_bits"], m2["source_bits"] = m["sink_bits"], m2["sink_bits"]
+                    g["members"].insert(g["members"].index(m) + 1, m2)
+    for g in copy.deepcopy(groups):
+        if g["sink"].startswith("pvw_0__u_s0_b"):
+            b = int(g["sink"].rsplit("b", 1)[1])
+            g["sink"] = f"native_composite_pv_S_0_pvg0_p{b // 2}"
+            for m in g["members"]:
+                m["sink_port"] = f"s{b % 2}__{m['sink_port']}"
+                if split and split == (f"pvw_0__u_s0_b{b}", m["sink_port"].split("__")[1]):
+                    a, c = m["sink_bits"][0]
+                    m["sink_bits"] = [[a, (a + c) // 2], [(a + c) // 2 + 1, c]]
+        nat.append(g)
+    return leg, nat
+
+
+def test_legacy_name_map():
+    m = dict(sink="native_composite_pv_N_3e_pvg1_p2", port="s1__pv2")
+    assert P.legacy(m) == dict(sink="pvw_1__u_s11_b5", port="pv2")
+    assert P.legacy(dict(sink="native_composite_pv_S_7_pvg2_p3", port="s0__pe2")) == dict(sink="pvw_0__u_s23_b6", port="pe2")
+    assert P.legacy(dict(sink="pvw_0__u_ctl", port="in_t")) == dict(sink="pvw_0__u_ctl", port="in_t")
+
+
+def test_native_bind_same_table_as_legacy():
+    """a native bind (composite names, one merged member for two ranges) gives the legacy bind's table, from the bind's
+    rows and from an R8 table alike; check is non-vacuous on it (4 banks) and PASSes once padded"""
+    with tempfile.TemporaryDirectory() as t:
+        t = Path(t)
+        leg, nat = native(landing(), split=("pvw_0__u_s0_b2", "pv2"))
+        want = P.pads(str(write(t / "leg", leg)), table(leg))
+        s, _ = P.check(RC.Bound(str(write(t / "nat", nat))))
+        assert s["banks"] == 4 and s["members"] == 8 and s["bad"] > 0           # 4 V + 4 E (the split V is one merged member)
+        got_tab = P.pads(str(t / "nat"), table(leg))
+        got_bind = P.pads(str(t / "nat"), None)
+        assert got_tab["members"] == want["members"] == got_bind["members"]
+        assert sum(x["sink"] == "pvw_0__u_s0_b2" and x["sink_port"] == "pv2" for x in got_bind["members"]) == 2
+        s, _ = P.check(RC.Bound(str(write(t / "leg1", apply(leg, want)))))
+        assert s["banks"] == 4 and s["bad"] == 0
+
+
+def test_partial_cover_and_empty_refused():  # noqa: E302
+    with tempfile.TemporaryDirectory() as t:
+        t = Path(t)
+        leg, nat = native(landing(), split=("pvw_0__u_s0_b2", "pv2"))
+        tab = table(leg)
+        tab["members"] = [x for x in tab["members"] if not (x["sink"] == "pvw_0__u_s0_b2" and x["sink_bits"] == [[64, 127]])]
+        try:
+            P.pads(str(write(t / "nat", nat)), tab)
+        except SystemExit as e:
+            assert "cover 64 of 128" in str(e)
+        else:
+            raise AssertionError("partial R8 cover not refused")
+        empty = [g for g in nat if not g["sink"].startswith("native_composite_pv")]
+        out = t / "o.json"
+        try:
+            P.main(["pads", str(write(t / "e", empty)), "-", str(out), "--from-bind"])
+        except SystemExit as e:
+            assert "banks 0" in str(e)
+        else:
+            raise AssertionError("empty from-bind table not refused")
+        assert not out.exists()
+
+
+CORE8N = os.environ.get("OT_PVV_CORE8N")      # the core8n pub tree; its postbind dir is <tree>_postbind_1128200824
+TAB = "physical/die_plan/qwen_kvsys/plan_of_record/inputs/pv_v_pads_ffkpv.json"
+
+
+def _core8n():
+    import pytest
+    if not CORE8N:
+        pytest.skip("OT_PVV_CORE8N not set")
+    B = RC.Bound(os.environ.get("OT_PVV_CORE8N_BIND", CORE8N + "_postbind_1128200824/_postbind/out"))
+    return B, json.loads((Path(CORE8N) / TAB).read_text())
+
+
+def _repad(B, T, old):
+    """the bind's landed depths with table T in place of the table `old` it was bound with"""
+    k = lambda x: (x["sink"], x["sink_port"], x["source"], x["lane"], *x["sink_bits"][0])
+    o, n = {k(x): x["pv_v_pad"] for x in old["members"]}, {k(x): x["landed"] - x["bound"] for x in T["members"]}
+    for gi, mi, g, m in B.M:
+        lg = P.legacy(dict(sink=g["sink"], port=m["sink_port"]))
+        ks = [(lg["sink"], lg["port"], m["source"], m.get("lane"), *r) for r in m.get("sink_bits", [])]
+        d = {o[x] for x in ks if x in o}
+        if d:
+            (d,) = d
+            new = {n[x] for x in ks if x in n}
+            m["landed_stages"] = m.get("landed_stages", m["bound_stages"]) - d if not new else m["bound_stages"] + max(new)
+    return B
+
+
+def test_core8n_check_non_vacuous_and_table_reproduces():
+    B, T = _core8n()
+    s, _ = P.check(B)
+    assert s["verdict"] == "PASS" and s["banks"] == 512 and s["members"] > 2000
+    _repad(B, dict(members=[]), T)                 # == the bind made without the table
+    s, _ = P.check(B)
+    assert s["verdict"] == "FAIL" and s["banks"] == 512 and s["bad"] > 0
+    P.RC.Bound, keep = (lambda d: B), P.RC.Bound
+    try:
+        got = P.pads("core8n", None, e_min_pad=10)
+        r8 = dict(members=[{k: v for k, v in dict(x, pad=x["pad"] - x["pv_v_pad"], landed=x["landed"] - x["pv_v_pad"]).items()
+                            if k != "pv_v_pad"} for x in T["members"]])
+        got_tab = P.pads("core8n", r8, e_min_pad=10)
+    finally:
+        P.RC.Bound = keep
+    want = json.dumps(T["members"], indent=1)
+    assert json.dumps(got["members"], indent=1) == want and json.dumps(got_tab["members"], indent=1) == want
+
+
+def test_core8n_check_fails_on_a_wrong_member():
+    B, T = _core8n()
+    bad = copy.deepcopy(T)
+    bad["members"][0]["landed"] += 1               # one wrong member (one stage late)
+    _repad(B, bad, T)
+    s, h = P.check(B)
+    assert s["verdict"] == "FAIL" and s["bad"] == 1 and s["banks"] == 512, (s, h)
+
+
 if __name__ == "__main__":
     test_fail_pad_pass_mutant()
     test_v_after_command_fails_closed()
@@ -117,7 +248,8 @@ if __name__ == "__main__":
 
 # ---- EMPTY-GUARD-1125 (KV-PV-ESTRIP: pads on a native_composite bind wrote a 0-member table and a vacuous clean rebind) ----------------
 def _composite_bind(d):
-    g = [dict(sink="native_composite_pv_N_0_pvg0_p0", sink_part="pv_N_0", src_part="pv_N_3",
+    # C-PVV-PADS-NATIVE: native_composite_pv_* banks are now mapped (legacy()); a bind with NO bank at all is the empty case
+    g = [dict(sink="native_composite_pvx_N_0_pvg0_p0", sink_part="pv_N_0", src_part="pv_N_3",
               members=[mk("s0__pv2", [0, 127], "vport_WN_0.out_v_lo", 80, 43), mk("s0__bc", [0, 22], "pvw_1__u_ctl.cmd", 50, 53)])]
     return write(d, g)
 
