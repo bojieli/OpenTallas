@@ -28446,3 +28446,4 @@ FAILED [AUTOPILOT dd47baf3f009] 2026-11-29 08:18:20 PST AUTOPILOT -> KIT-WAVE-1:
   - HEAD A/B arms (EAST edge-span arms, LEPW S/SW/SWG, TILE dme7/dme7b) continue as measurement and do not gate any tool default. OT_HOLD_AFTER_TT is already default ON (bb06ce197acc).
   - hd_turn_a signed off at 08:11 (W12f private kit, TT +115.93, DRC 0); port hold is deferred to the parent io_hold check.
   - Die clock: dme6 shows routed pair setup +221 intra / +249 seam, but Fable BAD on 13-14 max-transition violations caused by carve hops. dme7 and dme7b (tighter hop bound) run in parallel, with a plan-side feed-crossing re-plan drafted by 11:00. MANIFEST ETA 11:00.
+- 2026-11-29 08:32 PST TOOL-TAPASSIGN: load-scaled span is on main @bd760d7eab9 (commit ab963212649 rebased; opt-in OT_TAP_ASSIGN_SPAN_HEAVY_UM, default off per the measurements above). Awaiting COORD pick on the next lever.
