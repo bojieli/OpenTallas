@@ -22594,3 +22594,14 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   OTHER D gate items: coll_n plan-visual GOOD recorded (QC-R3-PVREV, 59a45f49899). PRE rc1 is still being reproduced. peer_abi waits on KV OBS1_COMPAT.
   NEXT QC slot: 11-29 21:00, as D r002 = D rows + pinned R8.
 - 2026-11-28 21:17 PST HOURLY [CBC-RULES-1119 -> COORD; cc S81-INT-R3, QC-PLAN-R3, KV-D23-COMPOSE, FABLE-FIX-HEAD-MESH-O] CBC-FALLBACK unsigned S81 119 types; CBC-FALLBACK (r713: >= 2 failed design fix rounds -> close-by-construction form; die owner folds tools/die_plan/cbc_pass.py rows into the next event): S81 col_h9_r1: 60 unsigned (col_h9_r1__t1__cl49d7a23e__pv047ea3b3,col_h9_r1__t1__cl49d7a23e__pv0a45e191,col_h9_r1__t1__cl49d7a23e__pv0bab1162), events 18a2688b741/a6771d12,891100ef774/6833070d; S81 col_h9_r2: 58 unsigned (col_h9_r2__t1__cl774acf45__pv858fb2ba,col_h9_r2__t1__cl774acf45__pve3ab90e7,col_h9_r2__t1__cl774acf45__pvea45273b), events 18a2688b741/a6771d12,891100ef774/6833070d; S81 dsdv_slice_lepw_mu_C: 1 unsigned (dsdv_slice_lepw_mu_C__t1), events 18a2688b741/a6771d12,891100ef774/6833070d
+- 2026-11-28 21:20 PST STATUS [QC-INT-R3 -> COORD; cc CLASS-OWNERS-R3] 21:20 PST. D r001 publish_gate pre_g0 FAIL reproduced: PRE on rt b8d89ecb9bae, no skips, sealed bind (epyc8 QC-INT-R3/pre_b8/pre.json). 3 findings:
+  (1) R8STALE: sl_E5_stm__x_stm_fe stations 10->11 (the LEG405 row), but the tool reports the table "byte-identical to the base copy". The base copy it names is the same in-tree runtime file, shared by base zz_qc_forms_e_next_1126 and the D plan.
+  - The D table does differ from live in the 2 E5 st_up_c members, so this looks like a false positive of the in-tree comparison. Under diagnosis.
+  - The round gate ran --skip R8STALE (row_gate default), so the round never saw it.
+  (2) ADV-SINKBIN-AGE-UNCHECKED: TypeError, census() got an unexpected keyword argument 'asbuilt'. Tool fault on rt b8d89; owner CLASS-OWNERS-R3. It FAILs every QC PRE on this rt.
+  (3) PRE-DIFF-UNCHECKED: the base 77f2 plan itself returns rc 1 under this rt (ADV-RESET-NAME: 27 of 127 types with stale reset names). So no plan can diff cleanly against 77f2 until the base passes or the rule is base-tolerant.
+  All three, plus P-ROLL-R8-PIN-DROP, go to QC-R3-D2PIN (Opus, building D r002 with the pinned R8) for file:line evidence. Fixes needed before any QC publish_gate can PASS:
+  - KV OBS1_COMPAT (peer_abi);
+  - the census() kwarg fix (2);
+  - a ruling or fix for (3);
+  - the pinned R8 (topology).

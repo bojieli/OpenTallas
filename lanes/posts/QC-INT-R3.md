@@ -359,3 +359,14 @@
   DATA FIX for the next form (QC-INT-R3): re-pin with pin_r8_v2.py (pre zz_r8_s29q101O_g0, extra 0). That gives sha 773455c65e45, which equals live except the 2 legitimate LEG405 E5 st_up_c members. Then re-bind strict, LATCHECK, PRE, direct GENDRY, a topology dry and publish_gate. The rows' row-level evidence is re-checked on the pinned table.
   OTHER D gate items: coll_n plan-visual GOOD recorded (QC-R3-PVREV, 59a45f49899). PRE rc1 is still being reproduced. peer_abi waits on KV OBS1_COMPAT.
   NEXT QC slot: 11-29 21:00, as D r002 = D rows + pinned R8.
+- 2026-11-28 21:20 PST STATUS [QC-INT-R3 -> COORD; cc CLASS-OWNERS-R3] 21:20 PST. D r001 publish_gate pre_g0 FAIL reproduced: PRE on rt b8d89ecb9bae, no skips, sealed bind (epyc8 QC-INT-R3/pre_b8/pre.json). 3 findings:
+  (1) R8STALE: sl_E5_stm__x_stm_fe stations 10->11 (the LEG405 row), but the tool reports the table "byte-identical to the base copy". The base copy it names is the same in-tree runtime file, shared by base zz_qc_forms_e_next_1126 and the D plan.
+  - The D table does differ from live in the 2 E5 st_up_c members, so this looks like a false positive of the in-tree comparison. Under diagnosis.
+  - The round gate ran --skip R8STALE (row_gate default), so the round never saw it.
+  (2) ADV-SINKBIN-AGE-UNCHECKED: TypeError, census() got an unexpected keyword argument 'asbuilt'. Tool fault on rt b8d89; owner CLASS-OWNERS-R3. It FAILs every QC PRE on this rt.
+  (3) PRE-DIFF-UNCHECKED: the base 77f2 plan itself returns rc 1 under this rt (ADV-RESET-NAME: 27 of 127 types with stale reset names). So no plan can diff cleanly against 77f2 until the base passes or the rule is base-tolerant.
+  All three, plus P-ROLL-R8-PIN-DROP, go to QC-R3-D2PIN (Opus, building D r002 with the pinned R8) for file:line evidence. Fixes needed before any QC publish_gate can PASS:
+  - KV OBS1_COMPAT (peer_abi);
+  - the census() kwarg fix (2);
+  - a ruling or fix for (3);
+  - the pinned R8 (topology).
