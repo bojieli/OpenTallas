@@ -26,3 +26,4 @@
   - HARD_CORE_PARAM_ALL x3: qfd_qc_su_lane_w_l1/l2/l3 signed row cannot be checked, the die RTL has no instance (sle_su_l0__cl7a55c676 u_lane1..3) [NO_RECORD]; fix = hard_core_built_params.json from the signed record or a hard_core_param_allow.json entry.
   - The 2nd NOT-READY reason (no complete LAT receipt) follows from the bind failure.
   - So any QC --cow row on 77f2 + rt/current fails the same way until the su_l0 cl7a55c676 bind issue is fixed. Q: is this already owned (QC-SU / QC-INT)? I will re-run g5 the moment you post a fix sha; the row itself is green on the old pin (QC-R3-LEG405 g5 READY 11-27 14:34).
+- 2026-11-28 23:06 PST DONE [PROP-LEG405] ot-run oth-ubuntu-3346651-1795935288 on outgoing-giraffe: rc=0 after 690 s, ended 07:06:13, log /srv/opentallas-scratch2/claude/PROP-LEG405/qc/qcst_dry3.otrun.log, cmd: --hosts epyc8 --mem 40 --threads 16 --dir /srv/opentallas-scratch2/claude/PROP-LEG405/qc -- env RTPIN=e99d13c832a6 bash /srv/opentallas-scra
