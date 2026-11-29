@@ -46546,16 +46546,16 @@
     ],
     "qc_cland_w515_n_d8_local32_codex": [
      {
-      "host": "epyc8",
-      "dir": "/srv/opentallas-scratch2/claude/qc-plan-h2-1116/views/qc_cland_w515_n_d8_local32_codex",
-      "job": "COUNTED qc_cland_w515_n_d8_local32_codex epyc7 signed local32 run (SIGNED: DRC 0, TT +40.94, FF hold +14.96; signoff sha 420af10bfb3b; archived AGIdock+rtx-pro) export_view QC-PLAN-H2 11-16, complete=true, provenance b6d17a3a97be; dir sha 9bd668452c3d identical on all 7 hosts"
+      "host": "epyc10",
+      "dir": "/srv/opentallas-scratch3/claude/kw32-views/qwen_compute/qcplanh2-qc_cland_w515_n_d8_local32_codex/qc_cland_w515_n_d8_local32_codex",
+      "job": "COUNTED qc_cland_w515_n_d8_local32_codex epyc7 signed local32 run (SIGNED: DRC 0, TT +40.94, FF hold +14.96; signoff sha 420af10bfb3b; archived AGIdock+rtx-pro) export_view QC-PLAN-H2 11-16, complete=true, provenance b6d17a3a97be; dir sha 9bd668452c3d identical on all 7 hosts; QC-R3-REBASE 11-29: moved from dead-lane epyc8 qc-plan-h2-1116 (no lease) into kw32-views, content sha 9bd668452c3d verified identical"
      }
     ],
     "sle_cland_w517_n_s10_1": [
      {
-      "host": "epyc8",
-      "dir": "/srv/opentallas-scratch2/claude/qc-plan-h2-1116/views2/sle_cland_w517_n_s10_1",
-      "job": "COUNTED sle_cland_w517_n_s10_1 epyc10:/srv/opentallas-scratch2/claude/die-qc-103/rk2/sle_cland_w517_n_s10_1/kits/sle_cland_w517_n_s10_1_synth0/signoff/signoff.json (LOCAL_PASS_NEEDS_PARENT: DRC 0, TT +149, internal reg-to-reg FF hold 0 viol / worst +9.29; port rst_xn -1.34 advisory) export_view QC-PLAN-H2 11-16 with provenance+landing_evidence (provenance dc51ce2821ec); dir sha 2c76419bef9b identical on all 7 hosts"
+      "host": "epyc10",
+      "dir": "/srv/opentallas-scratch3/claude/kw32-views/qwen_compute/qcplanh2-sle_cland_w517_n_s10_1/sle_cland_w517_n_s10_1",
+      "job": "COUNTED sle_cland_w517_n_s10_1 epyc10:/srv/opentallas-scratch2/claude/die-qc-103/rk2/sle_cland_w517_n_s10_1/kits/sle_cland_w517_n_s10_1_synth0/signoff/signoff.json (LOCAL_PASS_NEEDS_PARENT: DRC 0, TT +149, internal reg-to-reg FF hold 0 viol / worst +9.29; port rst_xn -1.34 advisory) export_view QC-PLAN-H2 11-16 with provenance+landing_evidence (provenance dc51ce2821ec); dir sha 2c76419bef9b identical on all 7 hosts; QC-R3-REBASE 11-29: moved from dead-lane epyc8 qc-plan-h2-1116 (no lease) into kw32-views, content sha 2c76419bef9b verified identical"
      }
     ],
     "qfd_dv_s8_station_tail1_h15_n9_s10": [
