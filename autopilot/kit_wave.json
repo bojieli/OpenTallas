@@ -674,7 +674,8 @@
    "gen_hosts": [
     "epyc8",
     "intel2",
-    "intel1"
+    "intel1",
+    "epyc7"
    ],
    "place_prefer": [
     "intel2",
@@ -5772,7 +5773,8 @@
    ],
    "prev_gen_hosts_derive": [
     "epyc8",
-    "intel2"
+    "intel2",
+    "intel1"
    ],
    "tools_refresh": false,
    "event_lineage": [
