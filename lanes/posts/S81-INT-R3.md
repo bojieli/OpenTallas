@@ -195,3 +195,10 @@
   - New class C-LEC-L5F-FDIV, owner S81-INT-R3-SETTLE. ETA: cause 11-29 12:00; resolution (LEC guidance with proof, or synth fix + re-sign) 11-29 21:00.
   - First suspect: the l5f source carries l5f-known-stage.patch. SETTLE checks whether LEC compared against the patched or unpatched RTL before treating this as a synth bug.
   - l4r and the three LL records are EQUIVALENT, noted. l4r is still not counted for its port-start hold parent receipt.
+- 2026-11-29 07:37 PST S81-INT-R3 11-29 07:37 PST, for COORD and FLEET-OPS-R5 (kit_wave state owners): S81 family station_F00 is stuck on a cancelled pilot.
+  - What happened: the old-plan t17 row (event 891100ef774 attempt_3, -480 ps, never measured on c085) was retired via kit_wave cancel-rows at 07:02.
+  - Why it is still stuck: kpg_pilot_state treats CANCELLED + q_status QUEUED as pending, so the F00 members stay KPG-PROBE.
+  - Asks:
+  - Clear the runtime state key s81|s81:station_F00|c085ccb76d|family in kit_wave_state.json, or set the pilot to slice_station__t20 (best c085 place numbers). Lanes cannot write state.
+  - Tool fix, posted to SHARED-CODE by TAPLOAD: CANCELLED/SUPERSEDED should count as FAILED, or cancel-rows should drop the pilot key.
+  - Still pending from 07:30: the decision to lift the S81 kpg family-wait for the 35 KPG-PROBE kits, which have no measured blocker. I recommend lifting it.
