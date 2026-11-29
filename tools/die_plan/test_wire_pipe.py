@@ -1,0 +1,346 @@
+"""tests of wire_pipe.py (TOOL-WIREPIPE, FABLE-TOOLING T7): timing stage counts, sibling sets, lag legality, ops."""
+import copy
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import apply_ops as AO  # noqa: E402
+import wire_pipe as W  # noqa: E402
+
+
+def cal(**kw):
+    return W.load_calib(None, kw)
+
+
+def test_budget_and_reach_default():
+    c = cal()
+    assert W.budget_ps(c) == pytest.approx(833 - 60 - 72 - 20 - 30)
+    assert W.reach_um(c) == pytest.approx(651 / (0.72 * 1.15))
+    assert W.reach_um(c, ["M6", "M7"]) > W.reach_um(c, ["M4"])
+    # a bus is as slow as its slowest declared layer
+    assert W.k_ps_per_um(c, ["M6", "M4"]) == pytest.approx(0.72)
+    # the flat 405-um gate implies a much slower wire than the calibrated one (the reason this tool exists)
+    assert W.reach_um(c) > 405
+
+
+def test_stage_count_formula_and_monotone():
+    c = cal()
+    r = W.reach_um(c)
+    assert W.stages_needed(0.99 * r, c) == 0
+    assert W.stages_needed(1.01 * r, c) == 1
+    assert W.stages_needed(2.5 * r, c) == 2
+    prev = 0
+    for L in range(0, 6000, 50):
+        n = W.stages_needed(L, c)
+        assert n >= prev
+        prev = n
+
+
+def test_loop_cap_returns_logic_not_a_count():
+    c = cal()
+    B = W.budget_ps(c)
+    assert W.stages_needed(1e6, c, src_ps=B - 1.0) == W.LOGIC
+
+
+def test_family_anchor():
+    assert W.family("kv3_pc_v2") == "kv3_pc_v2"
+    assert W.family("kv3_hg_v1__r889141819") == "kv3_hg_v1"
+    assert W.family("ot_s81sl_leaf__t12") == "ot_s81sl_leaf"
+    assert W.family("sle_st_a_v1__cl989804f6__cl18eece69") == "sle_st_a_v1"
+
+
+def test_split_longest_keeps_sites():
+    pts = [[0, 0], [100, 0], [1000, 0]]
+    out = W.split_longest(pts, 2)
+    assert out[0] == [0, 0] and out[1] == [100, 0] and out[-1] == [1000, 0]
+    assert len(out) == 5 and [550.0, 0.0] in out
+
+
+def test_end_extras_and_logic_bound():
+    c = cal()
+    B = W.budget_ps(c)
+    assert W.stages_needed(100, c, src_ps=B + 1) == W.LOGIC
+    # an end extra eats the first leg: more stages than the bare wire needs
+    L = 1.5 * W.reach_um(c)
+    assert W.stages_needed(L, c, src_ps=0.6 * B) > W.stages_needed(L, c)
+
+
+def test_mutation_budget_sign():
+    """mutation guard: a smaller period must never need fewer stages"""
+    L = 3000
+    assert W.stages_needed(L, cal(period_ps=600)) > W.stages_needed(L, cal(period_ps=833))
+
+
+def test_seed_sites_equal_arc():
+    pts = [[0, 0], [300, 0], [300, 300]]
+    s = W.seed_sites(pts, 2)
+    assert s == [[200.0, 0.0], [300.0, 100.0]]
+
+
+def test_siblings_take_the_max_and_logic_does_not_raise():
+    legs = {"a": {"need": 2, "have": 0}, "b": {"need": 0, "have": 0}, "c": {"need": W.LOGIC, "have": 0},
+            "d": {"need": 1, "have": 1}}
+    delta, sset = W.solve_siblings(legs, [("a", "b"), ("c", "d")])
+    assert delta == {"a": 2, "b": 2, "c": 0, "d": 0}
+    assert sset["a"] == sset["b"] and sset["c"] == sset["d"]
+
+
+def test_lagcheck_pure_retiming_is_legal():
+    # A -> B -> C chain, +1 on A->B only: lags r(B)=r(C)=1, no conflict
+    lanes = {"l1": {"src": "A", "dst": "B", "d": 1}, "l2": {"src": "B", "dst": "C", "d": 0}}
+    e, w, lags = W.lag_check(lanes)
+    assert not e and not w
+
+
+def test_lagcheck_reconvergence_in_group_is_error():
+    lanes = {"d": {"src": "A", "dst": "B", "d": 1}, "v": {"src": "A", "dst": "B", "d": 0}}
+    e, w, _ = W.lag_check(lanes, groups=[("bus", "bus", ["d", "v"], 4)])
+    assert any("LAG" in x for x in e)
+    # outside a group it is a warning (compiler reprices), never silent
+    e, w, _ = W.lag_check(lanes)
+    assert not e and any("LAG" in x for x in w)
+
+
+def test_lagcheck_loop_round_trip_and_frozen():
+    lanes = {"req": {"src": "A", "dst": "B", "d": 1}, "rsp": {"src": "B", "dst": "A", "d": 0}}
+    e, w, _ = W.lag_check(lanes)
+    assert not e and any("feedback" in x for x in w)
+    e, w, _ = W.lag_check(lanes, strict_loops=True)
+    assert e
+    # balanced loop deltas (+1 / -1) are a retiming: consistent lags
+    e, w, _ = W.lag_check({"req": {"src": "A", "dst": "B", "d": 1}, "rsp": {"src": "B", "dst": "A", "d": -1}})
+    assert not e and not w
+    e, _, _ = W.lag_check({"x": {"src": "A", "dst": "B", "d": 1}}, frozen=["x"])
+    assert any("FROZEN" in x for x in e)
+
+
+def test_lagcheck_groups_must_stay_aligned():
+    lanes = {"a": {"src": "A", "dst": "B", "d": 4}, "b": {"src": "C", "dst": "B", "d": 0}}
+    e, _, _ = W.lag_check(lanes, groups=[("g", "landed", ["a", "b"], 4)])
+    assert any("landing window" in x for x in e)
+    e, w, _ = W.lag_check(lanes, groups=[("g", "bus", ["a", "b"], 4)])
+    assert any("GROUP" in x for x in e)
+
+
+def test_lagcheck_triangle_reconvergence_is_seen():
+    """review BLOCKER 3: A->B +1 with A->C and C->B unchanged must not pass silently"""
+    lanes = {"ab": {"src": "A", "dst": "B", "d": 1}, "ac": {"src": "A", "dst": "C", "d": 0},
+             "cb": {"src": "C", "dst": "B", "d": 0}}
+    e, w, _ = W.lag_check(lanes)
+    assert any("reconvergent" in x for x in w)
+    e, w, _ = W.lag_check(lanes, groups=[("g", "bus", ["ab", "cb"], 4)])
+    assert e
+
+
+def test_lagcheck_group_error_survives_a_return_lane():
+    """review BLOCKER 4: data +1 / valid 0 of one bus group plus any B->A lane is still an ERROR"""
+    lanes = {"d": {"src": "A", "dst": "B", "d": 1}, "v": {"src": "A", "dst": "B", "d": 0},
+             "rsp": {"src": "B", "dst": "A", "d": 0}}
+    e, w, _ = W.lag_check(lanes, groups=[("bus", "bus", ["d", "v"], 4)])
+    assert e
+
+
+def test_lagcheck_die_io_ends_are_distinct():
+    # die in -> A (+1) and A -> die out (0): no loop through a shared die vertex
+    lanes = {"i": {"src": "@in:i", "dst": "A", "d": 1}, "o": {"src": "A", "dst": "@out:o", "d": 0}}
+    e, w, _ = W.lag_check(lanes, strict_loops=True)
+    assert not e and not w
+
+
+def test_lagcheck_unknown_frozen_is_reported():
+    e, w, _ = W.lag_check({"x": {"src": "A", "dst": "B", "d": 0}}, frozen=["nope"])
+    assert any("not a lane" in x for x in w)
+
+
+def test_laguf_long_chains():
+    u = W.LagUF()
+    for i in range(50):
+        assert u.relate(i, i + 1, 1) is None
+    assert u.relate(0, 50, 50) is None
+    assert u.relate(0, 50, 49) == 50
+
+
+def plan_with(ist_len=2000.0, relay_path=1500.0, D=0):
+    return {"partition_types": {"T": {
+        "internal_stations": [
+            {"from_um": [0, 0], "to_um": [ist_len, 0], "regs_um": [[ist_len / 2, 0]], "bits": 8,
+             "launch": "core:u_a.x_d", "capture": "u_b.y", "conn": "core:u_a.x_d|core:u_b.y"},
+            {"from_um": [0, 10], "to_um": [100, 10], "regs_um": [], "bits": 1,
+             "launch": "core:u_a.x_v", "capture": "u_b.y", "conn": "core:u_a.x_v|core:u_b.y"}],
+        "relay_depth": [{"inst": "u_b", "port": "y_d", "side": "sink", "path_um": relay_path, "D": D, "stages_existing": 0},
+                        {"inst": "u_b", "port": "y_v", "side": "sink", "path_um": 100.0, "D": D, "stages_existing": 0}]}}}
+
+
+def legs_of(raw, c):
+    t = raw["partition_types"]["T"]
+    legs = {}
+    legs.update(W.ist_legs(t, "T", c))
+    legs.update(W.relay_legs(t, "T", c))
+    return legs
+
+
+def test_bundles_move_together_and_ops_apply():
+    c = cal()
+    raw = plan_with(ist_len=3 * W.reach_um(c), relay_path=1.5 * W.reach_um(c))
+    legs = legs_of(raw, c)
+    delta, _ = W.solve_siblings(legs, W.sibling_pairs(raw, legs))
+    # the data chain needs 2 internal stages (has 1): +1, and its valid sibling (short) moves with it
+    assert delta[("T", "ist", 0)] == 1 and delta[("T", "ist", 1)] == 1
+    # relay bundle y_d / y_v: one D, counted (relay_depth.py emits)
+    assert delta[("T", "relay", 0)] == 1 and delta[("T", "relay", 1)] == 1
+    ops = W.emit_ops(raw, legs, delta)
+    assert ops and all(o["op"] == "replace" for o in ops)          # row_gate.py ops: replace only
+    assert not any("/relay_depth/" in o["path"] for o in ops)
+    new = copy.deepcopy(raw)
+    ap, sk, st, stale = AO.apply(new, ops)
+    assert st == 0 and ap == len(ops)
+    t = new["partition_types"]["T"]
+    assert len(t["internal_stations"][0]["regs_um"]) == 2 and "sites" not in t["internal_stations"][0]
+    orig = raw["partition_types"]["T"]["internal_stations"][0]["regs_um"][0]
+    assert [round(v, 4) for v in orig] in t["internal_stations"][0]["regs_um"] or orig in t["internal_stations"][0]["regs_um"]
+    assert len(t["internal_stations"][1]["regs_um"]) == 1
+    # ops are old-checked: re-applying on the new plan is idempotent, on a moved plan stale
+    assert AO.apply(copy.deepcopy(new), ops)[2] == 0
+    moved = copy.deepcopy(raw)
+    moved["partition_types"]["T"]["internal_stations"][0]["regs_um"] = [[1, 1]]
+    assert AO.apply(moved, ops)[2] >= 1
+
+
+def test_exact_form_rows_are_count_only_and_block_their_set():
+    c = cal()
+    raw = plan_with(ist_len=3 * W.reach_um(c))
+    raw["partition_types"]["T"]["internal_stations"][1]["bit_route"] = "per_bit"
+    legs = legs_of(raw, c)
+    delta, sset = W.solve_siblings(legs, W.sibling_pairs(raw, legs))
+    blocked = {sset[k] for k, r in legs.items() if delta.get(k) and r.get("emit") != "ops"}
+    for k, r in legs.items():
+        if sset[k] in blocked and delta.get(k):
+            r["emit_blocked"] = "x"
+    assert [o for o in W.emit_ops(raw, legs, delta) if "/internal_stations/" in o["path"]] == []
+
+
+def test_stage_key_filter():
+    a = {"partition_types": {"T": {"ft_slots": [{"stations": 2}], "outline_um": [1, 1]}}}
+    b = copy.deepcopy(a)
+    b["partition_types"]["T"]["ft_slots"][0]["stations"] = 3
+    assert all(any(rx.search(p) for rx in W.STAGE_KEYS) for p in W.json_diff(a, b))
+    b["partition_types"]["T"]["outline_um"] = [2, 2]
+    assert any(not any(rx.search(p) for rx in W.STAGE_KEYS) for p in W.json_diff(a, b))
+
+
+def test_never_removes_stages():
+    c = cal()
+    raw = plan_with(ist_len=100.0, relay_path=50.0, D=3)
+    legs = legs_of(raw, c)
+    delta, _ = W.solve_siblings(legs, W.sibling_pairs(raw, legs))
+    assert all(v == 0 for v in delta.values())
+    assert W.emit_ops(raw, legs, delta) == []
+
+
+def test_placed_report_raises_mapped_class(tmp_path):
+    c = cal()
+    raw = plan_with(ist_len=100.0, relay_path=50.0)
+    rep = tmp_path / "sb.json"
+    rep.write_text('{"groups": [{"group": "g", "kind": "ist:leafdn_i0", "need_stages": 1, "bits": 4},'
+                   ' {"group": "h", "kind": "cst:zz", "need_stages": 0}]}')
+    with pytest.raises(SystemExit):
+        W.placed_needs([str(rep)])                  # a placed report without its type is refused
+    pl = W.placed_needs([f"T={rep}"])
+    assert len(pl) == 1 and pl[0]["need"] == 1 and pl[0]["type"] == "T"
+    m = W.match_placed(raw, legs_of(raw, c), pl)
+    assert m[0]["plan_keys"] == []           # no face bus leafdn_i0 chain in this plan: listed unmapped, not dropped
+    # positive: a face-bus chain of that bus maps, and the prefix twin leafdn_i01 does not
+    raw["partition_types"]["T"]["internal_stations"][0]["launch"] = "face bus leafdn_i0"
+    raw["partition_types"]["T"]["internal_stations"][1]["launch"] = "face bus leafdn_i01"
+    m = W.match_placed(raw, legs_of(raw, c), pl)
+    assert m[0]["plan_keys"] == [["T", "ist", 0]]
+
+
+# PILOT-TOOLPLACE r1 (FABLE 3.1 stock repair) on S81 leaf t12 c085, TT placement RC: the xsw2 path (-343.94 ps)
+XSW2_R1 = r"""Startpoint: u_bound.g_u_vp_driver_xsw2_q$_DFF_P_
+            (rising edge-triggered flip-flop clocked by clk)
+Endpoint: u_bound.g_u_vp_driver_x_qd_q[120]$_DFF_P_
+          (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout     Cap    Slew   Delay    Time   Description
+-----------------------------------------------------------------------------
+                          0.00    0.00   clock clk (rise edge)
+                        425.87  425.87   clock network delay (propagated)
+                 19.24    0.00  425.87 ^ u_bound.g_u_vp_driver_xsw2_q$_DFF_P_/CLK (DFFHQNx3_ASAP7_75t_R)
+     1    3.03   32.17   75.69  501.56 v u_bound.g_u_vp_driver_xsw2_q$_DFF_P_/QN (DFFHQNx3_ASAP7_75t_R)
+     1   20.65   12.92   27.67  529.24 v place194428/Y (BUFx12f_ASAP7_75t_R)
+     1   21.56   15.99   78.01  607.24 v wire223073/Y (BUFx16f_ASAP7_75t_R)
+     1   28.56   17.94   78.79  686.03 v place194427/Y (BUFx12f_ASAP7_75t_R)
+     2    3.58   13.79  109.14  795.17 v place194426/Y (BUFx12f_ASAP7_75t_R)
+     1    2.45   10.40   21.69  816.86 v rebuffer240461/Y (BUFx3_ASAP7_75t_R)
+     2    5.52    8.58   18.09  834.95 v rebuffer240441/Y (BUFx12f_ASAP7_75t_R)
+     7    9.90   13.16   18.72  853.66 v place194386/Y (BUFx12f_ASAP7_75t_R)
+     1    5.07   25.79   36.26  889.93 v _31599_/Y (OA21x2_ASAP7_75t_R)
+     1   17.33   19.70   30.75  920.67 v place155460/Y (BUFx6f_ASAP7_75t_R)
+     1   24.44   24.59   66.90  987.58 v place155459/Y (BUFx6f_ASAP7_75t_R)
+     1   18.56   25.08   97.93 1085.50 v place155458/Y (BUFx6f_ASAP7_75t_R)
+     1    1.35    9.79   63.11 1148.61 v place155457/Y (BUFx6f_ASAP7_75t_R)
+     1    3.52    9.06   17.93 1166.54 v place155456/Y (BUFx6f_ASAP7_75t_R)
+     1   22.83   12.97   21.13 1187.68 v wire195036/Y (BUFx12f_ASAP7_75t_R)
+     1   33.38   30.48   91.67 1279.35 v wire235987/Y (BUFx6f_ASAP7_75t_R)
+     1    1.57   15.40  140.18 1419.52 v place155455/Y (BUFx6f_ASAP7_75t_R)
+     1   16.51   19.02   24.42 1443.94 v place155454/Y (BUFx6f_ASAP7_75t_R)
+     1   18.26   22.15   61.70 1505.64 v place155453/Y (BUFx6f_ASAP7_75t_R)
+                 87.23   26.45 1532.09 v u_bound.g_u_vp_driver_x_qd_q[120]$_DFF_P_/D (DFFHQNx1_ASAP7_75t_R)
+                               1532.09   data arrival time
+
+                        833.00  833.00   clock clk (rise edge)
+                        369.31 1202.31   clock network delay (propagated)
+                          0.00 1202.31   clock reconvergence pessimism
+                               1202.31 ^ u_bound.g_u_vp_driver_x_qd_q[120]$_DFF_P_/CLK (DFFHQNx1_ASAP7_75t_R)
+                        -14.16 1188.15   library setup time
+                               1188.15   data required time
+-----------------------------------------------------------------------------
+                               1188.15   data required time
+                               -1532.09   data arrival time
+-----------------------------------------------------------------------------
+                               -343.94   slack (VIOLATED)
+"""
+
+
+def test_parse_real_path_report_and_count():
+    r = W.parse_report(XSW2_R1)
+    assert len(r) == 1
+    p = r[0]
+    assert p["slack"] == -343.94 and p["clk2q"] == pytest.approx(75.69) and p["n_logic"] == 1
+    assert p["logic_ps"] == pytest.approx(36.26)
+    assert p["wire_ps"] == pytest.approx(1532.09 - 425.87 - 75.69 - 36.26, abs=0.05)
+    # R = 1188.15 - 425.87 = 762.28; room = 762.28 - 75.69 - 36.26 = 650.3; 994.3 / 650.3 -> 2 legs -> +1 stage
+    assert W.path_stages(p, cal()) == 1
+    # mutation: a path whose logic alone exceeds the period is logic-bound, never a stage count
+    q = dict(p, logic_ps=900.0)
+    assert W.path_stages(q, cal()) == W.LOGIC
+    # a met path needs nothing
+    assert W.path_stages(dict(p, slack=5.0), cal()) == 0
+
+
+def test_paths_ledger_groups_bits():
+    two = XSW2_R1 + "\n" + XSW2_R1.replace("x_qd_q[120]", "x_qd_q[7]")
+    recs, gl = W.paths_ledger(two, "", cal())
+    assert len(recs) == 2 and len(gl) == 1 and gl[0]["paths"] == 2 and gl[0]["need"] == 1
+
+
+def test_placed_report_is_one_types_evidence_and_reset_is_not_counted(tmp_path):
+    c = cal()
+    raw = plan_with(ist_len=100.0, relay_path=50.0)
+    raw["partition_types"]["U"] = copy.deepcopy(raw["partition_types"]["T"])
+    for tn in ("T", "U"):
+        raw["partition_types"][tn]["internal_stations"][0]["launch"] = "face bus b0"
+    rep = tmp_path / "sb.json"
+    rep.write_text('{"groups": [{"group": "g", "kind": "ist:b0", "need_stages": 1, "bits": 4},'
+                   ' {"group": "r", "kind": "ist:b0", "need_stages": 2, "reset_relay": true}]}')
+    legs = {}
+    for tn in ("T", "U"):
+        legs.update(W.ist_legs(raw["partition_types"][tn], tn, c))
+    m = W.match_placed(raw, legs, W.placed_needs([f"T={rep}"]))
+    assert all(k[0] == "T" for g in m for k in g["plan_keys"])
+    assert [g["owner"] for g in m] == [None, "TOOL-RESET"]
