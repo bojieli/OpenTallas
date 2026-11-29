@@ -47,3 +47,4 @@
   coll_core 14/14 in target (shr_r_tx 239.9 -> 41.0, rec_tx_s0 219.1 -> 44.3, out_data 172.2 -> 41.2), d-f min >= 0.
   slw_st_b_v1 cle6023ec2 5/6 (x_st_a_o 230.9 -> 55.5, x_ctl_o 201.5 -> 47.7); cws3_o 352.9 -> 77.5 at the 12-buffer cap, inside the stock window.
   Repoint row gate (row_fwdclk_repoint.py sha 98f705b8, unmodified, OT_PLAN_BASE_TREE set) is running on epyc7 at QC-R3-SCCLK/gate2. Next: place+CTS probes with --ab OT_FWDCLK_BALANCE=1 on coll_core, slw_st_b_v1 cle6023ec2 and sle_st_b_v1 pv38472fb8.
+- 2026-11-29 02:35 PST DONE [QC-R3-SCCLK] ot-push-main otpush-key-cardinal-153194 on key-cardinal: rc=0 after 31 s, ended 02:35:11, log none, cmd: ot-push-main 
