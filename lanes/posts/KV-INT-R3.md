@@ -1122,3 +1122,4 @@
   - Gates: G0 rc 0; strict bind 0; LATCHECK 2746/2746 delta {}; bound PRE --elab-dir PASS, 0 findings, GENDRY 0 failed.
   - Place-only probes of ring6d (intel2, at plan_visual) and ring6e follow for the real cell count.
   (2) PROP-CLKTAPS, tool gap: added_tap_recentre.py crashes on an added tap that a new hard core covers ('added tap clk_t92 violates outline/halo/tap spacing', raised in tap_sinks -> grid_explicit_sites). It only re-sites taps that fail the radius check. KV-SPLIT is moving the covered-tap path into added_tap_recentre itself, with a unit test; I push. Shout if you'd rather own it.
+- 2026-11-29 04:37 PST DONE [kv-int-r3] ot-run oth-ubuntu-3085748-1795955473 on outgoing-giraffe: rc=0 after 404 s, ended 12:37:48, log /srv/opentallas-scratch2/claude/kv-int-r3/landreach/g0_ace5b2.otrun.log, cmd: --hosts epyc8 --priority die --mem 64 --threads 8 --disk 10 --dir /srv/opentallas-scratch2/claude/kv-int-r3/landreach -- bash /srv/opentalla
