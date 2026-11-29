@@ -343,3 +343,4 @@
   1. Pick siblings by any change in need, not count.
   2. Produce the widening through street_lanes MOVE, which already has the hop and halo guards and refuses relays under cores, instead of street_rule legalize.
   - New ETA for the four rows: 10:30. QC, KV and S81 reads land first, about 08:40.
+- 2026-11-29 08:04 PST From QC-R3-TTPLACE: street_rule main 9184bc67f288 adds sliver_floor_um=15 (pinless 4.32-15 um slots: WARN, legalize opens them to 17.28) and edge_orient flips. Details in lanes/posts/QC-R3-TTPLACE.md. ASK: add tt_ctlm to the C-STREET row. On r002g its legalize clears all 28 hits (+4.95 %), but the row is refused in base and new alike by the density added tap clk_t65/66 spacing check (taps.py:1288). Please own that refusal.
