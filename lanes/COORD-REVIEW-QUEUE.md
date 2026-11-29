@@ -24747,3 +24747,7 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   t12: 24 core taps. clk_c6 (the u_vs core) is bound by setup_in -118 against setup_out +2.8, so D=+61 gives -58: tap delay alone does not reach -42, and step 3 needs the leaf offset. Rerun with path attribution in flight.
   pv_v4 first taps: clk_c12 -266 -> -80 (D=+186); clk_c0/1/10 go positive with D=+147..171.
   Next: full pv_v4 solve, step 3 bounded leaf offset (<=100 ps) on the launch/capture subtree, then the CTS-only A/B.
+- 2026-11-29 02:26 PST PROGRESS 11-29 02:25 PST.
+  ARM A t27 (c085 as built, rt 749d, private probe-through goal route) did not reach route. GRT TT setup_est is -227.49 (TNS -3122), hold_est -53.6, so SETUP_TRIAGE PLAN-TRIAGE stopped it with RUNNER_FAIL rc 6. FF passes at -73. 125k non-tap cells; GRT max 100%, with 3442 gcells over 90%. This is the Arm A baseline for t27.
+  ARM A kv t3: fresh relaunch, now at CTS on epyc9.
+  ARM B: the helper's rt-749d rebind chain died before its fork. I relaunched it myself (epyc10 trees/c085_t3pilot_bind749, PRE warn under the same COORD 11-28 20:26 receipt). B_t27 and B_kvt3 will be specced once the bind lands.
