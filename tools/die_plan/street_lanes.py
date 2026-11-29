@@ -29,6 +29,21 @@ Rules (all distances are plan constants, no per-type numbers):
             already carries a channel passes it on (family form).  Routes stay monotone, so every per-bit length and
             hop is unchanged.
 
+  LEAFLEG   a channel / along_first per-bit chain (>= LEAF_MIN bits) whose leaf-side leg is SHARED by every bit (all
+            bits run one line y = leaf_y from the channel to the leaf, >= LEAF_LEN): sle_fw st_eo 1087 b, three ranks
+            5-7 um tall at y 1428-1458 (FABLE-QC-CONGEST 11-29: H 1.5-1.6 at x 125-425).  Fix (band): the chain gets
+            explicit per-bit sites (kit_istations exact banks, same station count, same leaf / pins / regs count) on
+            the route pin -> channel column -> band row -> leaf column -> leaf, band rows bits / BAND_BITS_PER_UM um
+            across the leg, so each rank lies across its hop; bit order chosen so turning legs never cross.
+  RANK      an explicit-site station (ft slot) of >= LEAF_MIN bits whose outgoing hop runs along one axis while the
+            station spans less than bits / BAND_BITS_PER_UM across it (st_a b_hw_ctl_hc0 S1: 1574 b in a 28-um strip
+            x 367-542, hop west; FABLE-QC-CONGEST: needs a 54-um band).  Fix (--rank): the station is re-seated as a
+            column (row) across the hop, band = bits / BAND_BITS_PER_UM, bits in the order of their next-station
+            coordinate, centred on the old centroid; refused when any per-bit hop exceeds the slot's base worst hop.
+  MOVE      (fix --move T:RE:DX) shift the hard cores of T whose inst matches RE by DX um (grid-preserving multiple of
+            4.32), refused when a moved core (+ halo) leaves the outline or meets another core (+ halo); relay sites,
+            station regs and explicit sites inside a moved footprint are projected out (RE_PROTECT names refuse).
+
     street_lanes.py check PLAN [--types RE] [--out JSON]
     street_lanes.py fix   PLAN --types T1,T2 --out-plan NEW.json --ops OPS.json [--ledger L.json] [--no-destack]
 exit 0; `check` lists findings per type (rule, slot/hub, overlap um).  Never a gate.
@@ -78,6 +93,10 @@ REACH = 300.0            # cbc_rules.REACH_UM_PER_HOP (QC generator hop)
 JOG_STEP = 21.6
 MAX_JOGS = 24           # jog coordinates tried per slot, nearest the type centre first
 CELL = FC.CELL
+LEAF_MIN = 1024          # bits of a per-bit chain / ft slot that make a LEAFLEG / RANK finding (FABLE-QC-CONGEST measured: 1088-b st_eo, 1574-b hc0)
+LEAF_LEN = 2 * BIN       # shared leaf-leg length that makes it (one bit-um per bit on ONE line)
+BAND_BITS_PER_UM = 48.2 * 0.6   # FABLE-QC-CONGEST band rule: M2+M4+M6 (or M3+M5+M7) 48.2 tracks/um at 0.6 use
+BAND_CLEAR = 8.64        # band keeps this far inside the outline
 
 
 # ------------------------------------------------------------------ geometry helpers
@@ -301,6 +320,11 @@ def findings(P, tn, t=None):
                 if rect_hit(r, box):
                     out.append(dict(rule="HUBLEG", slot=s["name"], width=int(s["width"]), layers=s.get("layers"),
                                     station=j + 1, row=[round(v, 1) for v in r], keepout=n))
+    for i, e, face, L, nb in leaf_legs(t, at):
+        out.append(dict(rule="LEAFLEG", conn=e["conn"], bits=nb, face=face, shared_um=round(L, 1), entry=i,
+                        leg_order=e.get("leg_order")))
+    for name, j, d, span, need in thin_ranks(t, at):
+        out.append(dict(rule="RANK", slot=name, station=j + 1, hop_dir=d, span_um=round(span, 1), need_um=round(need, 1)))
     sib, form = sibling_form(P, tn)
     if len(form) >= SPINE_MIN:
         out.append(dict(rule="FORM", sibling=sib, chains=sorted(k[0] for k in form),
@@ -543,6 +567,397 @@ def destack(P, tn, t, log):
     return ops
 
 
+# ------------------------------------------------------------------ LEAFLEG: shared leaf leg -> explicit band sites
+def _tr(face, p):
+    """E/W faces keep (x, y); N/S faces are the transpose (so the shared leg is always horizontal)"""
+    return (p[1], p[0]) if face in ("N", "S") else (p[0], p[1])
+
+
+def _bandable(e):
+    return (e.get("bit_route") == "per_bit" and str(e.get("conn", "")).startswith("bus:") and e.get("leaf_um")
+            and not e.get("bit_sites_um") and not e.get("core") and not e.get("start_core")
+            and e.get("leg_order") in ("channel", "along_first") and len(e.get("regs_um") or []) >= 1)
+
+
+def leaf_legs(t, at):
+    """[(entry index, entry, face, shared length, nbits)] chains whose leaf-side leg is one line for every bit"""
+    buses = {b["name"]: b for b in t.get("buses", [])}
+    out = []
+    for i, e in enumerate(t.get("internal_stations", []) or []):
+        if not _bandable(e):
+            continue
+        b = buses.get(e["conn"][4:])
+        bat = at.get(e["conn"][4:], {})
+        if not b or b.get("face") not in ("N", "S", "E", "W") or len(bat) < LEAF_MIN:
+            continue
+        face = b["face"]
+        lx, _ly = _tr(face, e["leaf_um"])
+        if e["leg_order"] == "channel":
+            lo, hi = IC.entry_channel(e)
+            L = max(0.0, lo - lx, lx - hi)
+        else:   # along_first: pin column (the face) -> leaf, all bits on y = leaf_y
+            L = abs(lx - float(np.median([_tr(face, v[:2])[0] for v in bat.values()])))
+        if L >= LEAF_LEN:
+            out.append((i, e, face, L, len(bat)))
+    return out
+
+
+def band_paths(t, e, bat, face):
+    """{bit: in-direction polyline (pin -> leaf)} with the shared leaf leg spread over a band of rows"""
+    W, H = t["outline_um"]
+    W, H = (H, W) if face in ("N", "S") else (W, H)
+    lx, ly = _tr(face, e["leaf_um"])
+    bits = sorted(bat)
+    nb = len(bits)
+    P = {b: _tr(face, bat[b][:2]) for b in bits}
+    if e["leg_order"] == "channel":
+        lo, hi = IC.entry_channel(e)
+        col = {b: IC.column(lo, hi, b, nb) for b in bits}
+    else:
+        col = {b: P[b][0] for b in bits}
+    hb = max(CH_MIN_UM, nb / BAND_BITS_PER_UM)
+    y0 = min(max(ly - hb / 2, BAND_CLEAR), H - BAND_CLEAR - hb)
+    below = float(np.mean([P[b][1] for b in bits])) < ly
+    # the bit whose vertical leg turns first (column nearest the leaf; along_first: pin nearest the band) takes the
+    # row nearest the pins, so no turning leg crosses a later bit's band row
+    key = (lambda b: abs(col[b] - lx)) if e["leg_order"] == "channel" else (lambda b: abs(P[b][1] - ly))
+    order = sorted(bits, key=lambda b: (key(b), b))
+    rows = {}
+    for r, b in enumerate(order):
+        f = (r + .5) / nb
+        rows[b] = y0 + hb * (f if below else 1 - f)
+    out = {}
+    for b in bits:
+        px, py = P[b]
+        pts = [(px, py), (col[b], py), (col[b], rows[b]), (lx, rows[b]), (lx, ly)]
+        out[b] = [_tr(face, q) for q in pts]
+    return out, hb
+
+
+def band_entry(t, e, bat, face, d_in, alloc):
+    """explicit per-bit sites for a LEAFLEG chain: (bit_sites_um per station in data order, regs_um, ledger)"""
+    n = len(e["regs_um"])
+    paths, hb = band_paths(t, e, bat, face)
+    bits = sorted(bat)
+    pts = np.zeros((n, len(bits), 2))
+    for j, b in enumerate(bits):
+        poly = paths[b] if d_in else paths[b][::-1]
+        L = IC.length(poly)
+        for k in range(n):
+            pts[k, j] = IC.point_at(poly, L * (k + 1) / (n + 1))
+    sites = np.zeros_like(pts)
+    for k in range(n):
+        across = pts[k, :, 1] if face in ("E", "W") else pts[k, :, 0]
+        for j in np.argsort(across, kind="stable"):
+            p, _ = alloc.allocate(pts[k, j], 1, max_radius_um=40.0)
+            sites[k, j] = p[0]
+    ends_a = np.array([bat[b][:2] for b in bits], float)
+    ends_b = np.repeat(np.asarray(e["leaf_um"], float)[None], len(bits), axis=0)
+    chain = [ends_a, *sites, ends_b] if d_in else [ends_b, *sites, ends_a]
+    hops = [float(np.abs(q - p).sum(axis=1).max()) for p, q in zip(chain, chain[1:])]
+    disp = float(np.abs(sites - pts).sum(axis=2).max())
+    reps = [s_[np.argmin(np.abs(s_ - s_.mean(axis=0)).sum(axis=1))].round(4).tolist() for s_ in sites]
+    corner = [(s_ - np.array([CELL[0] / 2, CELL[1] / 2])).round(6).tolist() for s_ in sites]
+    return corner, reps, dict(band_um=round(hb, 1), hops_um=[round(h, 1) for h in hops], max_alloc_disp_um=round(disp, 2))
+
+
+def base_entry_hop(e, bat, face, d_in):
+    """worst planned per-bit hop of the chain as the kit routes it now"""
+    lx, ly = e["leaf_um"]
+    n = len(e["regs_um"])
+    worst = 0.0
+    for b, (px, py, _f) in sorted(bat.items()):
+        if e.get("leg_order") == "channel":
+            lo, hi = IC.entry_channel(e)
+            worst = max(worst, IC.worst_hop(px, py, lx, ly, face, "in", lo, hi, b, len(bat), n))
+        else:
+            worst = max(worst, (abs(px - lx) + abs(py - ly)) / (n + 1))
+    return worst
+
+
+def fix_band(P, tn, t, log):
+    at = pins_by_bus(P, tn)
+    found = leaf_legs(t, at)
+    if not found:
+        return
+    W, H = t["outline_um"]
+    macro_boxes = list(S.placed_macro_boxes(t, halo=FC.KEEPOFF).values())
+    alloc = RowAllocator((4.32, 4.32, W - 4.32, H - 4.32), blocked=macro_boxes, cell_size=CELL,
+                         column_pitch=2.16, row_pitch=.27, origin=(4.32, 4.32))
+    for s in t.get("ft_slots", []) or []:
+        cw, ch = s.get("bit_site_cell_um") or CELL
+        for st in s.get("bit_sites_um") or []:
+            for x, y in st:
+                alloc.reserve_rectangle((x, y, x + cw, y + ch))
+    for e in t.get("internal_stations", []) or []:
+        cw, ch = e.get("bit_site_cell_um") or CELL
+        for st in list(e.get("bit_sites_um") or []) + ([e["face_bit_sites_um"]] if e.get("face_bit_sites_um") else []):
+            for x, y in st:
+                alloc.reserve_rectangle((x, y, x + cw, y + ch))
+    buses = {b["name"]: b for b in t.get("buses", [])}
+    for i, e, face, L, nb in sorted(found, key=lambda f: -f[4]):
+        bus = e["conn"][4:]
+        d_in = buses[bus].get("dir") == "in"
+        base = base_entry_hop(e, at[bus], face, d_in)
+        keep = set(alloc.used)
+        corner, reps, led = band_entry(t, e, at[bus], face, d_in, alloc)
+        budget = max(IC.KIT_LIMIT_UM - 3.0, base)
+        if max(led["hops_um"]) > budget + 1e-6:
+            alloc.used = keep
+            log.append(dict(rule="LEAFLEG", conn=e["conn"], result="OVER-BUDGET", base_worst_hop_um=round(base, 1), **led))
+            continue
+        for k in ("bit_route", "leg_order", "channel_um"):
+            e.pop(k, None)
+        e["bit_sites_um"], e["bit_site_cell_um"], e["regs_um"] = corner, list(CELL), reps
+        e["note"] = (str(e.get("note", "")) + " | C-STREET-2 LEAFLEG band (street_lanes.py): shared leaf leg spread "
+                     f"over a {led['band_um']} um band, explicit per-bit sites").strip(" |")
+        log.append(dict(rule="LEAFLEG", conn=e["conn"], bits=nb, shared_um=round(L, 1), result="BANDED",
+                        base_worst_hop_um=round(base, 1), **led))
+
+
+# ------------------------------------------------------------------ RANK: explicit station laid along its hop
+def _slot_chain(s, at):
+    """[in pins, station sites..., out pins] centres (n x 2 arrays), or None"""
+    a, b = at.get(s["name"] + "_i", {}), at.get(s["name"] + "_o", {})
+    wd = int(s["width"]) + 1
+    if len(a) < wd or len(b) < wd or not s.get("bit_sites_um"):
+        return None
+    cw, ch = s.get("bit_site_cell_um") or CELL
+    st = [np.asarray(x, float) + np.array([cw / 2, ch / 2]) for x in s["bit_sites_um"]]
+    if any(len(x) != wd for x in st):
+        return None
+    A = np.array([a[k][:2] for k in range(wd)], float)
+    B = np.array([b[k][:2] for k in range(wd)], float)
+    return [A, *st, B]
+
+
+def thin_ranks(t, at):
+    """[(slot, station index, 'H'|'V', across-hop span, needed span)]"""
+    out = []
+    for s in t.get("ft_slots", []) or []:
+        if int(s["width"]) + 1 < LEAF_MIN:
+            continue
+        ch = _slot_chain(s, at)
+        if ch is None:
+            continue
+        need = (int(s["width"]) + 1) / BAND_BITS_PER_UM
+        for j in range(1, len(ch) - 1):
+            d = ch[j + 1].mean(axis=0) - ch[j].mean(axis=0)
+            hdir = "H" if abs(d[0]) >= abs(d[1]) else "V"
+            span = float(np.ptp(ch[j][:, 1 if hdir == "H" else 0]))
+            if span < 0.75 * need:
+                out.append((s["name"], j - 1, hdir, span, need))
+    return out
+
+
+def local_peak(t, prv, cur, nxt):
+    """(in-hop peak, out-hop peak): demand / capacity (25-um bins, max over H/V) of the per-bit hops prv -> cur and
+    cur -> nxt alone (each hop an L, longer axis first, as demand())"""
+    return tuple(_hop_peak(t, a_, b_, len(cur)) for a_, b_ in ((prv, cur), (cur, nxt)))
+
+
+def _hop_peak(t, a_, b_, nb):
+    dem = defaultdict(float)
+    for _one in (0,):
+        for k in range(0, nb, SUB):
+            p, q = a_[k], b_[k]
+            c = (q[0], p[1]) if abs(q[0] - p[0]) >= abs(q[1] - p[1]) else (p[0], q[1])
+            for (x0, y0), (x1, y1) in ((p, c), (c, q)):
+                L = abs(x1 - x0) + abs(y1 - y0)
+                if L < 1e-6:
+                    continue
+                d = "H" if abs(x1 - x0) >= abs(y1 - y0) else "V"
+                n = max(1, int(L / 5.0))
+                tt = (np.arange(n) + .5) / n
+                for kx, ky in zip(((x0 + (x1 - x0) * tt) // BIN).astype(int), ((y0 + (y1 - y0) * tt) // BIN).astype(int)):
+                    dem[((kx, ky), d)] += SUB * L / n
+    cores = core_rects(t)
+
+    def cap(k):
+        bx0, by0 = k[0] * BIN, k[1] * BIN
+        ca = sum(max(0, min(bx0 + BIN, c[2]) - max(bx0, c[0])) * max(0, min(by0 + BIN, c[3]) - max(by0, c[1])) for c in cores)
+        ca = min(ca, BIN * BIN)
+        return FILL * (TRK * (BIN * BIN - ca) + (1 / 0.064) * ca)
+    return max((v / cap(kd[0]) for kd, v in dem.items()), default=0.0)
+
+
+def fix_rank(P, tn, t, log):
+    at = pins_by_bus(P, tn)
+    thin = thin_ranks(t, at)
+    if not thin:
+        return
+    W, H = t["outline_um"]
+    macro_boxes = list(S.placed_macro_boxes(t, halo=FC.KEEPOFF).values())
+    by = defaultdict(list)
+    for name, j, d, span, need in thin:
+        by[name].append((j, d, need))
+    for s in t.get("ft_slots", []) or []:
+        if s["name"] not in by:
+            continue
+        alloc = RowAllocator((4.32, 4.32, W - 4.32, H - 4.32), blocked=macro_boxes, cell_size=CELL,
+                             column_pitch=2.16, row_pitch=.27, origin=(4.32, 4.32))
+        for o in t.get("ft_slots", []) or []:
+            cw, ch_ = o.get("bit_site_cell_um") or CELL
+            for k, st in enumerate(o.get("bit_sites_um") or []):
+                if o is s and k in {j for j, _, _ in by[s["name"]]}:
+                    continue
+                for x, y in st:
+                    alloc.reserve_rectangle((x, y, x + cw, y + ch_))
+        for e in t.get("internal_stations", []) or []:
+            cw, ch_ = e.get("bit_site_cell_um") or CELL
+            for st in list(e.get("bit_sites_um") or []) + ([e["face_bit_sites_um"]] if e.get("face_bit_sites_um") else []):
+                for x, y in st:
+                    alloc.reserve_rectangle((x, y, x + cw, y + ch_))
+        chain = _slot_chain(s, at)
+        base = max(float(np.abs(q - p).sum(axis=1).max()) for p, q in zip(chain, chain[1:]))
+        new = [c.copy() for c in chain]
+        done = []
+        for j, d, need in sorted(by[s["name"]]):
+            # tilt the rank: the across-hop coordinate of each site moves by slope x (its along-hop offset) + shift, so
+            # the bundle leaves over `need` um instead of one strip; bit layout and order unchanged.  The smallest
+            # |slope| that reaches `need` with every in / out hop of the station <= the slot's base worst hop wins.
+            ax = 1 if d == "H" else 0
+            cur, prv, nxt = new[j + 1], new[j], new[j + 2]
+            m = cur[:, 1 - ax].mean()
+            feas = {}
+            for sl in np.arange(-1.0, 1.0001, 0.025):
+                for sh in np.arange(-48.0, 48.01, 2.0):
+                    T = cur.copy()
+                    T[:, ax] += sl * (T[:, 1 - ax] - m) + sh
+                    if float(np.ptp(T[:, ax])) < need:
+                        continue
+                    T, _d = FC.project(T, macro_boxes, (4.32 + 1, 4.32 + 1, W - 4.32 - 1, H - 4.32 - 1))
+                    h = max(float(np.abs(T - prv).sum(axis=1).max()), float(np.abs(nxt - T).sum(axis=1).max()))
+                    if h <= base - 0.5 and (round(sl, 3) not in feas or h < feas[round(sl, 3)][0]):
+                        feas[round(sl, 3)] = (h, sl, sh, T)
+            # among the hop-feasible tilts, the one with the lowest peak demand of the station's own two hops wins;
+            # none when no tilt beats the station as it is
+            # the out hop (the bundle the thin rank launches) must get lower and the in hop no higher than it was
+            pick, (i0, o0) = None, local_peak(t, prv, cur, nxt)
+            for h, sl, sh, T in feas.values():
+                pi, po = local_peak(t, prv, T, nxt)
+                if po < o0 - 0.05 and pi <= max(i0, po) + 1e-6 and (pick is None or max(pi, po) < pick[0]):
+                    pick = (max(pi, po), sl, sh, T, pi, po)
+            log.append(dict(rule="RANK", slot=s["name"], station=j + 1, peak_in_out_before=[round(i0, 2), round(o0, 2)],
+                            peak_in_out_after=[round(pick[4], 2), round(pick[5], 2)] if pick else None,
+                            tilt=round(pick[1], 3) if pick else None))
+            if pick is None:
+                continue
+            done.append(j)
+            q = pick[3]
+            out = np.zeros_like(q)
+            for b in np.argsort(q[:, ax], kind="stable"):
+                p, _ = alloc.allocate(q[b], 1, max_radius_um=40.0)
+                out[b] = p[0]
+            new[j + 1] = out
+        hops = [float(np.abs(q_ - p_).sum(axis=1).max()) for p_, q_ in zip(new, new[1:])]
+        if not done:
+            log.append(dict(rule="RANK", slot=s["name"], result="NO-TILT within the base worst hop", base_worst_hop_um=round(base, 1)))
+            continue
+        if max(hops) > base + 1e-6:
+            log.append(dict(rule="RANK", slot=s["name"], result="OVER-BUDGET", base_worst_hop_um=round(base, 1),
+                            hops_um=[round(h, 1) for h in hops]))
+            continue
+        s["bit_sites_um"] = [(x - np.array([CELL[0] / 2, CELL[1] / 2])).round(6).tolist() for x in new[1:-1]]
+        s["bit_site_cell_um"] = list(CELL)
+        reps = [x[np.argmin(np.abs(x - x.mean(axis=0)).sum(axis=1))].round(4).tolist() for x in new[1:-1]]
+        if len(s.get("regs_um") or []) == len(reps) + 1:
+            s["regs_um"] = [s["regs_um"][0]] + reps
+        log.append(dict(rule="RANK", slot=s["name"], result="RESEATED", stations=[j + 1 for j in done],
+                        band_um=[round(nd, 1) for _, _, nd in by[s["name"]]], base_worst_hop_um=round(base, 1),
+                        hops_um=[round(h, 1) for h in hops]))
+
+
+# ------------------------------------------------------------------ MOVE: shift a hard-core column (re-floor)
+RE_PROTECT = re.compile(r"u_rrl_|reset|rst|ctap|clk_t")
+
+
+def move_cores(P, tn, t, rx, dx, log):
+    W, H = t["outline_um"]
+    if abs(dx / 4.32 - round(dx / 4.32)) > 1e-6:
+        raise SystemExit(f"--move {tn}: dx {dx} is not a multiple of 4.32 (placement / track grid)")
+    pat = re.compile(rx)
+    cores = t.get("hard_cores", []) or []
+    mv = [k for k, h in enumerate(cores) if pat.search(h.get("inst", ""))]
+    if not mv:
+        raise SystemExit(f"--move {tn}: no hard core matches {rx}")
+
+    def box(h, halo=True):
+        g = float(h.get("halo_um") or 0.0) if halo else 0.0
+        x, y = h["origin_um"]; w, hh = h["outline_um"]
+        return (x - g, y - g, x + w + g, y + hh + g)
+    grow = lambda b: (b[0] - FC.KEEPOFF, b[1] - FC.KEEPOFF, b[2] + FC.KEEPOFF, b[3] + FC.KEEPOFF)  # noqa: E731
+    old_foot = [grow(box(h)) for h in cores]
+    keep = copy.deepcopy({k: t[k] for k in ("hard_cores", "relay_sites", "internal_stations") if k in t})
+    try:
+        _move_cores(t, tn, mv, cores, dx, box, grow, old_foot, log)
+    except SystemExit:
+        t.update(keep)          # a refused move leaves the type as it was
+        raise
+
+
+def _move_cores(t, tn, mv, cores, dx, box, grow, old_foot, log):
+    W, H = t["outline_um"]
+    for k in mv:
+        cores[k]["origin_um"] = [round(cores[k]["origin_um"][0] + dx, 4), cores[k]["origin_um"][1]]
+    for k in mv:
+        b = box(cores[k], halo=False)
+        if b[0] < 0 or b[2] > W:
+            raise SystemExit(f"--move {tn}: {cores[k]['inst']} leaves the outline")
+        for j, h in enumerate(cores):
+            if j != k and rect_hit(box(cores[k]), box(h)) and min(box(cores[k])[2], box(h)[2]) - max(box(cores[k])[0], box(h)[0]) > 1e-6:
+                raise SystemExit(f"--move {tn}: {cores[k]['inst']} meets {h['inst']}")
+    foot = [(lambda b: (b[0] - FC.KEEPOFF, b[1] - FC.KEEPOFF, b[2] + FC.KEEPOFF, b[3] + FC.KEEPOFF))(box(cores[k])) for k in mv]
+    blocks = [box(h) for h in cores]
+
+    def inside(p):
+        """newly covered: inside a moved footprint and not inside any footprint before the move (a site already in a
+        halo between two cores of the column stays where the plan put it)"""
+        return (any(f[0] < p[0] < f[2] and f[1] < p[1] < f[3] for f in foot)
+                and not any(f[0] < p[0] < f[2] and f[1] < p[1] < f[3] for f in old_foot))
+    bounds = (4.32 + 1, 4.32 + 1, W - 4.32 - 1, H - 4.32 - 1)
+    pushed = []
+    rs = t.get("relay_sites") or {}
+    hits = [n for n, p in rs.items() if inside(p)]
+    bad = [n for n in hits if RE_PROTECT.search(n)]
+    if bad:
+        raise SystemExit(f"--move {tn}: protected relay sites inside the moved footprint: {bad[:5]}")
+    now_foot = [grow(box(h)) for h in cores]
+
+    def free(p):
+        return not any(f[0] < p[0] < f[2] and f[1] < p[1] < f[3] for f in now_foot) and bounds[0] <= p[0] <= bounds[2]
+    for n in hits:
+        p = [rs[n][0] + dx, rs[n][1]]                 # a site the column swept over moves with the column
+        if not free(p):
+            q, _d = FC.project(np.array([rs[n]], float), now_foot, bounds)
+            p = q[0].tolist()
+        rs[n] = [round(float(p[0]), 4), round(float(p[1]), 4)]
+    pushed += [("relay", n) for n in hits]
+    for e in t.get("internal_stations", []) or []:
+        regs = e.get("regs_um") or []
+        hi = [j for j, p in enumerate(regs) if inside(p)]
+        if hi:
+            q, _d = FC.project(np.array([regs[j] for j in hi], float), [grow(box(h)) for h in cores], bounds)
+            for j, p in zip(hi, q):
+                regs[j] = [round(float(p[0]), 4), round(float(p[1]), 4)]
+            pushed.append(("regs", e["conn"]))
+        for st in e.get("bit_sites_um") or []:
+            if any(inside(p) for p in st):
+                raise SystemExit(f"--move {tn}: explicit sites of {e['conn']} inside the moved footprint")
+    for s in t.get("ft_slots", []) or []:
+        for st in s.get("bit_sites_um") or []:
+            if any(inside(p) for p in st):
+                raise SystemExit(f"--move {tn}: ft slot {s['name']} sites inside the moved footprint")
+    for tp in (t.get("clock") or {}).get("taps") or []:
+        if inside(tp.get("xy") or (-1, -1)):
+            raise SystemExit(f"--move {tn}: clock tap {tp['name']} inside the moved footprint (TOOL-RESET / tap owner)")
+    gaps = sorted({round(min((box(h, False)[0] for h in cores if box(h, False)[0] >= box(cores[k], False)[2] - 1e-6
+                                and box(h, False)[1] < box(cores[k], False)[3] and box(h, False)[3] > box(cores[k], False)[1]),
+                               default=W) - box(cores[k], False)[2], 2) for k in mv})
+    log.append(dict(rule="MOVE", cores=[cores[k]["inst"] for k in mv], dx_um=dx, relay_pushed=sum(1 for k, _ in pushed if k == "relay"),
+                    regs_pushed=[n for k, n in pushed if k == "regs"], east_clear_um=gaps))
+
+
 # ------------------------------------------------------------------ driver
 def load(path):
     raw = json.loads(Path(path).read_text())
@@ -571,6 +986,10 @@ def cmd_check(a):
                     print(f"   SPINE {x['where']} box {x['box']}")
                 elif x["rule"] == "HUBLEG":
                     print(f"   HUBLEG {x['slot']}/{x['width']}b {x['layers']} station {x['station']} row {x['row']} in {x['keepout']}")
+                elif x["rule"] == "RANK":
+                    print(f"   RANK {x['slot']} station {x['station']} hop {x['hop_dir']} span {x['span_um']} < need {x['need_um']}")
+                elif x["rule"] == "LEAFLEG":
+                    print(f"   LEAFLEG {x['conn']} {x['bits']}b face {x['face']} {x['leg_order']} shared {x['shared_um']} um")
                 elif x["rule"] in ("EDGE", "EDGE-RISK"):
                     print(f"   {x['rule']} bin x{x['bin'][0]:.0f} y{x['bin'][1]:.0f} {x['street']} {x['dir']} {x['util']} (other {x['util_other']}) :: {' '.join(x['chains'])}")
                 else:
@@ -586,10 +1005,15 @@ def entry_ops(tn, before, after):
     """plan_ops.v1 replace ops, one per changed ft_slots / internal_stations entry (whole entry: row_gate apply_ops
     replaces existing keys only, and leg_order / channel_um are new keys on a normal_first chain)"""
     ops = []
-    for key in ("internal_stations", "ft_slots"):
+    for key in ("internal_stations", "ft_slots", "hard_cores"):
         for i, (o, n) in enumerate(zip(before.get(key) or [], after.get(key) or [])):
             if o != n:
                 ops.append(dict(op="replace", path=f"/partition_types/{tn}/{key}/{i}", old=o, value=n))
+    ob, nb = before.get("relay_sites") or {}, after.get("relay_sites") or {}
+    for k in sorted(nb):
+        if ob.get(k) != nb[k]:
+            ops.append(dict(op="replace", path=f"/partition_types/{tn}/relay_sites/{k.replace('~', '~0').replace('/', '~1')}",
+                            old=ob.get(k), value=nb[k]))
     return ops
 
 
@@ -597,15 +1021,25 @@ def cmd_fix(a):
     raw, P = load(a.plan)
     ops, ledger = [], {}
     risk = set((a.edge_risk or "").split(","))
+    moves = defaultdict(list)
+    for m in a.move or []:
+        tn_, rx, dx = m.split(":", 2)
+        moves[tn_].append((rx, float(dx)))
     for tn in a.types.split(","):
         t = P.types[tn]
-        before = copy.deepcopy({k: t.get(k) for k in ("internal_stations", "ft_slots")})
+        before = copy.deepcopy({k: t.get(k) for k in ("internal_stations", "ft_slots", "hard_cores", "relay_sites")})
         pre = findings(P, tn, t)
         log = []
+        for m in moves.get(tn, []):
+            move_cores(P, tn, t, m[0], m[1], log)
         if not a.no_destack:
             destack(P, tn, t, log)
         if not a.no_ft:
             fix_ft(P, tn, t, log, ("EDGE", "EDGE-RISK") if tn in risk else ("EDGE",))
+        if a.band:
+            fix_band(P, tn, t, log)
+        if a.rank:
+            fix_rank(P, tn, t, log)
         o = entry_ops(tn, before, t)
         ops += o
         after = findings(P, tn, t)
@@ -631,6 +1065,9 @@ def main(argv=None):
     f = sub.add_parser("fix"); f.add_argument("plan"); f.add_argument("--types", required=True)
     f.add_argument("--out-plan", required=True); f.add_argument("--ops", required=True); f.add_argument("--ledger")
     f.add_argument("--no-destack", action="store_true"); f.add_argument("--no-ft", action="store_true")
+    f.add_argument("--rank", action="store_true", help="RANK stations re-seated across their hop")
+    f.add_argument("--band", action="store_true", help="LEAFLEG chains get explicit band sites")
+    f.add_argument("--move", action="append", help="T:INST_RE:DX shift matching hard cores of T by DX um")
     f.add_argument("--edge-risk", help="types whose EDGE-RISK streets are re-sited too (family members of an EDGE type)")
     a = ap.parse_args(argv)
     return cmd_check(a) if a.cmd == "check" else cmd_fix(a)

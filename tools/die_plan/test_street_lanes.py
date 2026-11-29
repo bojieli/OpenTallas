@@ -66,3 +66,35 @@ def test_destackable_excludes_core_and_explicit_sites():
     assert not SL._destackable(_chain("bus:x", 64, (1, 1), core="u_core"))
     assert not SL._destackable(_chain("bus:x", 64, (1, 1), bit_sites_um=[[[0, 0]]]))
     assert not SL._destackable(_chain("bus:x", 8, (1, 1)))
+
+
+def test_band_paths_spread_shared_leaf_leg():
+    """LEAFLEG band: every bit gets its own row on the leaf leg, rows span bits / BAND_BITS_PER_UM, pins and leaf kept"""
+    nb = 1088
+    t = dict(outline_um=[622.08, 1831.68])
+    e = dict(conn="bus:st_eo", leaf_um=[609.0, 1458.0], leg_order="channel", channel_um=[8.0, 116.7], regs_um=[[0, 0]] * 6)
+    bat = {b: (0.0, 735.0 + b * 0.17, "W") for b in range(nb)}
+    paths, hb = SL.band_paths(t, e, bat, "W")
+    rows = sorted(p[2][1] for p in paths.values())
+    assert abs(hb - nb / SL.BAND_BITS_PER_UM) < 1e-6
+    assert len(set(round(r, 6) for r in rows)) == nb and rows[-1] - rows[0] <= hb
+    assert all(p[0] == (0.0, bat[b][1]) and p[-1] == (609.0, 1458.0) for b, p in paths.items())
+
+
+def test_thin_ranks_needs_heavy_slot():
+    assert SL.thin_ranks(dict(ft_slots=[dict(name="s", width=100, bit_sites_um=[[[0, 0]] * 101])]), {}) == []
+
+
+def test_move_cores_refuses_overlap():
+    t = dict(outline_um=[600, 600], hard_cores=[dict(inst="a", origin_um=[100, 100], outline_um=[100, 100], halo_um=4.32),
+                                                 dict(inst="b", origin_um=[230, 100], outline_um=[100, 100], halo_um=4.32)])
+    try:
+        SL.move_cores(None, "T", t, "^a$", 4.32 * 6, [])
+    except SystemExit as ex:
+        assert "meets" in str(ex)
+    else:
+        raise AssertionError("overlap not refused")
+    t["hard_cores"][1]["origin_um"] = [300, 100]
+    log = []
+    SL.move_cores(None, "T", t, "^a$", 4.32 * 6, log)
+    assert t["hard_cores"][0]["origin_um"] == [125.92, 100] and log[0]["rule"] == "MOVE"
