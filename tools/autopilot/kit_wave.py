@@ -9666,6 +9666,30 @@ def stamp_diff(stamp, gens):
     return sorted(n for n in set(old) | set(gens or {}) if old.get(n) != (gens or {}).get(n))
 
 
+# SHARED-CODE 11-28 (FLEET-OPS-R5): KW_BIND_PIN_SKEW printed ~106 identical lines per tick.  Now: the first BIND_PIN_SKEW_SHOW distinct
+# refusals print as before, the rest are counted, and one KW_BIND_PIN_SKEW_SUMMARY line per process (= per tick) gives the totals.
+BIND_PIN_SKEW_SHOW = 3
+BIND_PIN_SKEW_SEEN = collections.Counter()
+
+
+def _bind_pin_skew_summary():
+    n = sum(BIND_PIN_SKEW_SEEN.values())
+    if n:
+        print(f"KW_BIND_PIN_SKEW_SUMMARY {n} refusal(s), {len(BIND_PIN_SKEW_SEEN)} distinct; whole bind rt used for each "
+              f"(clear by a rebind on rt/current)", flush=True)
+
+
+def bind_pin_skew_note(miss):
+    key = ", ".join(miss[:6])
+    first = key not in BIND_PIN_SKEW_SEEN
+    if not BIND_PIN_SKEW_SEEN:
+        import atexit
+        atexit.register(_bind_pin_skew_summary)
+    BIND_PIN_SKEW_SEEN[key] += 1
+    if first and len(BIND_PIN_SKEW_SEEN) <= BIND_PIN_SKEW_SHOW:
+        print(f"KW_BIND_PIN_SKEW pin refused: {key} (newest rt calls a pinned generator API the bind's file lacks); whole bind rt instead", flush=True)
+
+
 def bind_pins(stamp, new_rt, bind_rt, bind_sha=""):
     """BIND-PIN-1124 (COORD flow review 12:55 #1: kit tool fixes never reached kits whose bind ran on an older rt; KV cl4ea, QC C1j, S81 c8 rt
     69de / 52c1, KV-PV-FANOUT dly_spread): the kit runs the NEWEST rt, with only the generator files the bind stamped (bind_tool.json, the
@@ -9683,7 +9707,7 @@ def bind_pins(stamp, new_rt, bind_rt, bind_sha=""):
         return None
     miss = pin_api_gaps(new_rt, bind_rt, want)
     if miss:
-        print(f"KW_BIND_PIN_SKEW pin refused: {', '.join(miss[:6])} (newest rt calls a pinned generator API the bind's file lacks); whole bind rt instead", flush=True)
+        bind_pin_skew_note(miss)
         return None
     return {"rt": str(bind_rt).rstrip("/"), "sha": str(bind_sha or os.path.basename(str(bind_rt).rstrip("/"))), "files": {n: old[n] for n in sorted(want)}}
 
