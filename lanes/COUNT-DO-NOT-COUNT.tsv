@@ -361,3 +361,5 @@ epyc10:/srv/opentallas-scratch2/claude/TOOL-ORPATCH/repro/R3	HOLD		2026-11-29
 epyc10:/srv/opentallas-scratch2/claude/TOOL-ORPATCH/repro/R3/hd_ctl_e	HOLD		2026-11-29
 epyc10:/srv/opentallas-scratch2/claude/TOOL-ORPATCH/repro/R4	HOLD		2026-11-29
 epyc10:/srv/opentallas-scratch2/claude/TOOL-ORPATCH/repro/R4/hd_ctl_e	HOLD		2026-11-29
+epyc7:/srv/opentallas-scratch2/claude/S81-INT-R3-VIEWS/kits/dsfd_node_NNfd_c/signoff	HOLD	LOCAL_PASS_NEEDS_PARENT: port-start FF hold not closed (COORD via S81-INT-R3 11-29); counts only with an io_hold_parent receipt from die-level STA (owner S81-IN	2026-11-29
+epyc8:/srv/opentallas-scratch2/claude/S81-INT-R3-VIEWS/kits/dsdv_gunit_l4r_c/signoff	HOLD	LOCAL_PASS_NEEDS_PARENT: port-start FF hold not closed (COORD via S81-INT-R3 11-29); counts only with an io_hold_parent receipt from die-level STA (owner S81-IN	2026-11-29
