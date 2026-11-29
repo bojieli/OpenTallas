@@ -161,3 +161,4 @@
   (4) sle_fw_v1 cl9d029624 (epyc7 unit oth-ubuntu-2120593-1795800974, 33.8 h at 33 violations, QC had not cancelled it): ot-run --cancel issued; epyc7 now shows no process of that unit and no container named cl9d029624.
   (2) P-TICK-HANG-DEAD-HOST and P-HOST-DOWN-UNALERTED: with a sub-lane (shared host_health helper: hard ssh timeout, per-tick dead-host skip memo, retry at most every 5 min, HOST-DOWN/HOST-UP post once per state change, tests); shas follow.
   (5) SIGN-RATE 20:05: not yet written (hub clock 19:30); I will read the row after 20:05 and compare with 483 current.
+- 2026-11-28 19:53 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-4025982 on tolerant-swine: rc=0 after 1118 s, ended 19:53:17, log /tmp/push1.log, cmd: ot-push-main 
