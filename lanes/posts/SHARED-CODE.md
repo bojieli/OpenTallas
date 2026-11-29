@@ -143,3 +143,4 @@
   - Both values are die-class (admitted at once). Memory, disk and OOM rails are unchanged. Wave specs are unaffected.
   - Test: test_private_priority.py.
   - Lanes need rt/current at or past 98f3212ef885; existing specs need re-creation with the flag.
+- 2026-11-29 04:41 PST DIED [shared-code] ot-push-main otpush-key-cardinal-1148045 on key-cardinal: rc=1 after 39 s, ended 04:41:06, log none, cmd: ot-push-main  | class=PUSH-REFUSED cause=ot-push-main rc 1, no log line
