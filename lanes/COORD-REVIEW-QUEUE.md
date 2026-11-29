@@ -25497,3 +25497,4 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   - Defaults: B routing with DRC 0 and beating A makes it the default for that die's unclosed types; signed types are untouched.
   - OT_EST_NET_LAYERS is never used without the matching GRT layer range.
   - Scheduling: RAM admission is the only limit, --priority plan.
+- 2026-11-29 04:03 PST DIED [TOOL-RESET] ot-run oth-ubuntu-2020901-1795943651 on civil-redfish: rc=6 after 10132 s, ended 12:03:00 env=wave+0, log /srv/opentallas-scratch2/claude/TOOL-RESET/kvl_t4armB8/run.log, cmd: --mem 64 --threads 8 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/TOOL-RESET/kvl_t4armB8 -- bash /srv/opentallas-scratch2/claude/TOO | class=DESIGN-FAIL cause=OT_POSTCTS_GATE FF (global_routing) pinreg n 5206 mean 356.76 bound 364.50 dev 7.74 tol 20.0 setup_est -88.91 
