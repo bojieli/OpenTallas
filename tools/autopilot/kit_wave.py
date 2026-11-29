@@ -21021,13 +21021,14 @@ def visual_verdicts():
         if p.exists():
             break
     else:
-        _VISUAL_CACHE.update(mtime=None, v={}, ts={}, exact={}, viewed={}, viewed_ts={}, unparsed=[])
+        _VISUAL_CACHE.update(mtime=None, v={}, ts={}, exact={}, viewed={}, viewed_ts={}, auto={}, auto_ts={}, unparsed=[])
         return {}
     try:
         st = p.stat()
         mt = (str(p), st.st_ino, st.st_mtime_ns, st.st_size)
         if _VISUAL_CACHE["mtime"] != mt:
             v, ts, exact, viewed, viewed_ts, bad = {}, {}, {}, {}, {}, []
+            auto, auto_ts = {}, {}
             for ln in p.read_text(errors="replace").splitlines():
                 r = parse_visual_line(ln)
                 if r == "UNPARSED":
@@ -21041,7 +21042,10 @@ def visual_verdicts():
                         if "GEOM VERDICT [AUTO-VISUAL-REVIEW" not in ln:
                             viewed[key] = r[3]
                             viewed_ts[key] = ts[r[:3]]
-            _VISUAL_CACHE.update(mtime=mt, v=v, ts=ts, exact=exact, viewed=viewed, viewed_ts=viewed_ts, unparsed=bad)
+                        else:
+                            auto[key] = r[3]
+                            auto_ts[key] = ts[r[:3]]
+            _VISUAL_CACHE.update(mtime=mt, v=v, ts=ts, exact=exact, viewed=viewed, viewed_ts=viewed_ts, auto=auto, auto_ts=auto_ts, unparsed=bad)
     except OSError:
         pass
     return _VISUAL_CACHE["v"]
@@ -21370,20 +21374,33 @@ def explicit_route_hold(cfg, rec):
     return None
 
 
-def exact_kit_visual_verdict(rec, viewed_only=False):
+def exact_kit_visual_verdict(rec, viewed_only=False, index=None):
     kit = review_kit_location(rec)
     if not kit:
         return None
     visual_verdicts()
     key = (rec["die"], rec["item"], int(rec.get("attempt") or 0), kit)
-    index = "viewed" if viewed_only else "exact"
-    if viewed_only and rec.get("started"):
+    index = index or ("viewed" if viewed_only else "exact")
+    if index in ("viewed", "auto") and rec.get("started"):
         # The coord log records minute precision. A previous launch can reuse a kit path.
         build_minute = int(float(rec["started"])) // 60 * 60
-        reviewed = (_VISUAL_CACHE.get("viewed_ts") or {}).get(key)
+        reviewed = (_VISUAL_CACHE.get(index + "_ts") or {}).get(key)
         if reviewed is None or reviewed < build_minute:
             return None
     return (_VISUAL_CACHE.get(index) or {}).get(key)
+
+
+def auto_review_counts_as_viewed(cfg, rec):
+    """FABLE-FLOW-0247 2.2 (23 S81 col kits sat at WAIT-VISUAL with an exact-kit AUTO-VISUAL-REVIEW ISSUES-ACCEPT): in the ADVISORY-only case
+    (visual_gate_mode advisory, or the die's stops are off) the auto review's ISSUES-ACCEPT on this exact kit and build counts as viewed.
+    A takeover's strict viewed-route review (AP_REQUIRE_VIEWED_WAVE_ROUTE) and the route / signoff gate modes keep requiring a human view."""
+    if strict_wave_route_review(rec.get("die")):
+        return False
+    try:
+        advisory = visual_gate_mode(cfg) == "advisory" or FG.stops_off_die(cfg, rec.get("die"))
+    except Exception:                                    # noqa: BLE001 - unknown mode: keep the hold
+        return False
+    return bool(advisory) and exact_kit_visual_verdict(rec, index="auto") == "ISSUES-ACCEPT"
 
 
 def required_route_hold(cfg, rec):
@@ -21393,7 +21410,7 @@ def required_route_hold(cfg, rec):
     verdict = exact_kit_visual_verdict(rec, viewed_only=True)
     if verdict in VISUAL_REJECT:
         return f"WAIT-FORM: exact kit {kit} visual verdict {verdict}; rebuild on a changed form"
-    if verdict not in VISUAL_ACCEPT:
+    if verdict not in VISUAL_ACCEPT and not auto_review_counts_as_viewed(cfg, rec):
         return f"WAIT-VISUAL: view the placement and record a GEOM VERDICT with kit={kit or '<host:/kit/path>'}"
     return explicit_route_hold(cfg, rec)
 
