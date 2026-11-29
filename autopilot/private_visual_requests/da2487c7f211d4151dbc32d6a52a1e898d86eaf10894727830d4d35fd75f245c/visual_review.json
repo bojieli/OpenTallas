@@ -1,0 +1,15 @@
+{
+ "schema": "placement-visual-review.v1",
+ "verdict": "GOOD",
+ "reviewer": "REVIEW-NOW-QC",
+ "image_sha256": {
+  "auto_geom.png": "78623f546e8233e7dc1e29fd31ad9434fec552b139fce1bd9f4d53f3a2e579c7"
+ },
+ "finding": "PROBE-ONLY: continue this private probe to CTS+GRT (COORD 11-29 evidence ruling, place metrics are proxies). Not a route release of any wave item. Place-stage wns/auto_geom read, UNSURE until CTS/GRT.",
+ "die": "qwen_compute",
+ "item": "cbf_q00__cl1b5a6458",
+ "attempt": "qwen_compute_cbf_q00__cl1b5a6458_1129003726",
+ "kit": "epyc9:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_1126/private/REVIEW-NOW-QC/cbf_q00__cl1b5a6458_1129003708/gen/cbf_q00__cl1b5a6458",
+ "stage_fingerprint": "e5f2dd549b83c33e591b989f8c626b82f97398105bca7ad2961f8303635ec9ee",
+ "odb_sha256": "2aaac1078cd0beecaee7fecffd9053bf38a570768f39c83f64b04cbbb8bdd9f8"
+}
