@@ -17,11 +17,17 @@ set to (old fixed - old stages of that entry) + N.
 import argparse
 import json
 import math
+import os
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+# a row_gate script row may run from a lane copy: fall back to the run's tools (OT_RT_DIE_PLAN) or rt/current
+for _d in (os.environ.get("OT_RT_DIE_PLAN"), "/srv/opentallas-scratch2/claude/rt/current/tools/die_plan"):
+    if _d and Path(_d, "schema.py").is_file():
+        sys.path.append(_d)
+        break
 
 BUSES = {"flt_o": "coll_s__fltk", "fltv_o": "coll_s__fltv"}
 SRC_DEFAULT = [(236.0, 171.0), (550.0, 555.0)]       # probe medians: g_face_3 / g_face_4 codec control flops
