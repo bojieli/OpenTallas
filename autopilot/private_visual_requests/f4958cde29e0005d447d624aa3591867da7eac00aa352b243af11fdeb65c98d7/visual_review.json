@@ -1,0 +1,15 @@
+{
+ "schema": "placement-visual-review.v1",
+ "verdict": "GOOD",
+ "reviewer": "TOOL-WIREPIPE",
+ "image_sha256": {
+  "auto_geom.png": "46cf4e7a9cbace7725ca9478eaec5c33fd10bc3e7f7cc886e81942ed074862d1"
+ },
+ "finding": "TOOL-REGDUP A/B (tt_ctlm, qc_ttctlm_A) exact 3_place viewed via auto_geom.png (layout render timed out at 300 s, 92k cells; both arms share this place DB, regdup acts pre-CTS): all hard macros clear of cells, std cells in a NE-SW band between the macro groups with no wall or isolated pile, 64 clock taps spread over the cell area. Advisory, not sign-off-blocking: fill 0.0946 (sparse type), one sink 655 um from its own clock driver (the known tt_ctlm skew lead), auto-geom r2r/relay_collapse/channel labels. Proceed to CTS/route; timing and DRC are decided by the route gates.",
+ "die": "qwen_compute",
+ "item": "tt_ctlm",
+ "attempt": "qc_ttctlm_A",
+ "kit": "epyc9:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_1126/private/TOOL-WIREPIPE/tt_ctlm_1129122331/gen/tt_ctlm",
+ "stage_fingerprint": "228cb621513197985d5c8dd993e4597d412cc60e66230a063525f6a84b7bafa4",
+ "odb_sha256": "20839c282f5bd8e932ec82d83acde50d8756cfa80b262a63d19ba5eb2e767de2"
+}
