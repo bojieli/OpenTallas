@@ -524,7 +524,7 @@ def face_shadow_rule(W, H, boxes, wins, cfg):
             left = max([s for s in stops if s <= wl["lo"] + EPS] or [0.0])
             right = min([s for s in stops if s >= wl["hi"] - EPS] or [L])
             ends = int(wl["lo"] - left >= smin - EPS) + int(right - wl["hi"] >= smin - EPS)
-            dense = n / max(wl["hi"] - wl["lo"], 1e-9) >= cfg["dense_per_um"]
+            dense = bool(n / max(wl["hi"] - wl["lo"], 1e-9) >= cfg["dense_per_um"])
             floor = smin if dense else cfg["tap_street_um"]
             nd = D if ends == 0 else min(D, max(floor, up(n / (k * ends))))
             for lo, hi, gap, b in wl["m"]:
@@ -805,7 +805,7 @@ def station_alleys(t, cfg, boxes=None):
         cnt = dict(stations=d["stations"], relays=d["relays"], taps=d["taps"])
         if d["bits"] >= cfg["pinface_min"] and L >= smin - EPS:
             # (a notch shorter than one street is not an alley: open area is <= 21.6 um away)
-            dense = d["bits"] / L >= cfg["dense_per_um"]
+            dense = bool(d["bits"] / L >= cfg["dense_per_um"])   # numpy scalars in L/bits made this a numpy bool_ (json.dumps TypeError)
             nd = smin if dense else tmin
             if d["gap"] < nd - EPS:
                 V.append(dict(kind="station_alley", a=a, b=b, axis=axis, gap=round(d["gap"], 4), need=nd,

@@ -1344,3 +1344,10 @@ def test_cland_copy_reanchor_mutants_are_killed():
         exec(src.replace(a, b, 1), ns)
         got = {k: _cx_outcome(ns["_carry_cland_copies"], k) for k in _CX_SCEN}
         assert got != good, "mutant survived: " + name
+
+
+def test_dense_flags_are_plain_bools_so_residual_rows_serialise():
+    # KV-STREET 11-29: legalize crashed with "bool_ is not JSON serializable" on residual rows (dense from numpy scalars)
+    import re as _re
+    src = (Path(__file__).resolve().parent / "street_rule.py").read_text()
+    assert len(_re.findall(r"dense = bool\(", src)) >= 2
