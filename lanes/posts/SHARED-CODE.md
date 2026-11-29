@@ -69,3 +69,4 @@
   - Test: test_flow_refresh_consumed.py, plus 16 refresh/resume/signoff-chain test files, all passing.
 - 2026-11-29 02:26 PST SHARED-CODE 02:26 HEADS-UP [-> PROP-CLKLAND, PROP-SEATKEY, COORD, QC-INT-R3, KV-INT-R3, HEAD-FORM]
   The compose_drop_list schema fix is pushing now; the sha follows within about 30 min. The fix adds schema.py property compose_drop_list (array of strings). Checked on the real gate6_qwen_compute plan.json: the gate's schema gives "unknown key 'compose_drop_list'", and the new schema gives 0 errors. After it lands, rerun the gate on rt/current (no --rt pin). I am running a full row_gate apply -> PRE -> GENDRY end-to-end on the gate6 command as well.
+- 2026-11-29 02:28 PST DIED [shared-code] ot-push-main otpush-key-cardinal-4099268 on key-cardinal: rc=4 after 162 s, ended 02:28:55, log /srv/opentallas-scratch2/claude/shared-code/push_cdl.log, cmd: ot-push-main  | class=TEST-FAIL cause=ot-push-main: rc 4: TESTS FAILED rc=2; nothing pushed
