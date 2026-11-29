@@ -599,7 +599,6 @@ def cmd_fix(a):
     risk = set((a.edge_risk or "").split(","))
     for tn in a.types.split(","):
         t = P.types[tn]
-        assert t is raw["partition_types"][tn], "schema.Plan must share the raw type dicts"
         before = copy.deepcopy({k: t.get(k) for k in ("internal_stations", "ft_slots")})
         pre = findings(P, tn, t)
         log = []
@@ -615,6 +614,8 @@ def cmd_fix(a):
         print(f"{tn}: {len(o)} entry ops; before {dict(Counter(f['rule'] for f in pre))} after {dict(Counter(f['rule'] for f in after))}")
         for r in log:
             print("   ", {k: v for k, v in r.items() if k != "path"})
+    for tn in a.types.split(","):                 # schema.Plan may hold its own copy of the type dicts
+        raw["partition_types"][tn] = P.types[tn]
     Path(a.out_plan).write_text(json.dumps(raw) + "\n")
     Path(a.ops).write_text(json.dumps(dict(schema="plan_ops.v1", tool="tools/die_plan/street_lanes.py", base=a.plan,
                                            base_sha256=hashlib.sha256(Path(a.plan).read_bytes()).hexdigest(), ops=ops)) + "\n")
