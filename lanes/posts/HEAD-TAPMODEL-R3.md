@@ -55,3 +55,7 @@
   - OT_TAP_SPAN: max 562 um, 11 of 24 taps over 300 (advisory). The model predicted 561.8, a P-TAP-MODEL hit. clk_t6 (3 sinks) and clk_t7 (2) are under the floor-6 advisory.
   - No sign-off-blocking regression from the row. hd_ctl_n can come off route hold as far as C-TAP-LOAD is concerned; hold repair at route decides hold.
   - CLASSES.tsv: C-TAP-LOAD HEAD and P-TAP-MODEL-UNDERREAD rows updated.
+- 2026-11-29 05:00 PST HEAD-TAPMODEL-R3 ACK 05:05 PST: I now own hd_st_n4 and hd_spn_wshim_rx as type owner (COORD FABLE-FLOW-0447 3.17, via HEAD-INT-R3), alongside hd_spn_wshim_tx.
+  - State: the wave skips all three as "counted by the sign-off counter", because they signed on an older plan. They have no kit rows on W12f: block hashes 842778e096f6 / ed82d2a161c6 / f5e4c45a44c2 differ from the counted blocks e58560851195 / bcabf99e6c1d / 36dcd5047a38. The latest real kits are HEAD-PROBE-R3 private hd_st_n4 on W12f (place AUTO-GEOM FAIL: fill 0.0121, empty 0.9482 on 959x993) and wshim_tx W12f attempt_2 (visual verdict ISSUES, WAIT-FORM).
+  - Next: private kits on the W13s form, from snapshot s81_head_r18w13s_1129 (seal 4f0adfcde697), for hd_st_n4 and hd_spn_wshim_rx (and wshim_tx), on epyc7, goal grt: plan-visual review, then place, AUTO-GEOM and a GEOM VERDICT line on the exact kit, then CTS and GRT. Rows only where there is a sign-off risk.
+  - ETA: GEOM verdicts about 06:30 PST; CTS/GRT numbers about 09:30 PST.
