@@ -28447,3 +28447,8 @@ FAILED [AUTOPILOT dd47baf3f009] 2026-11-29 08:18:20 PST AUTOPILOT -> KIT-WAVE-1:
   - hd_turn_a signed off at 08:11 (W12f private kit, TT +115.93, DRC 0); port hold is deferred to the parent io_hold check.
   - Die clock: dme6 shows routed pair setup +221 intra / +249 seam, but Fable BAD on 13-14 max-transition violations caused by carve hops. dme7 and dme7b (tighter hop bound) run in parallel, with a plan-side feed-crossing re-plan drafted by 11:00. MANIFEST ETA 11:00.
 - 2026-11-29 08:32 PST TOOL-TAPASSIGN: load-scaled span is on main @bd760d7eab9 (commit ab963212649 rebased; opt-in OT_TAP_ASSIGN_SPAN_HEAVY_UM, default off per the measurements above). Awaiting COORD pick on the next lever.
+- 2026-11-29 08:33 PST 08:33 PST TAPASSIGN RULING: option 1, a latency-cost merge with span-respecting fallback, is built into tap_assign and becomes the default once its tests pass (no A/B).
+  Option 2, extra plan ports by density, runs in parallel via PROP-CLKTAPS for the 21:00 cut. Option 3, report-only, is rejected.
+  tap_assign=apply stays the default with the flat 300 um span. The load-scaled span stays opt-in: bd760d7eab9 put 7.5k-12.7k sinks on fallback.
+  QC B5 and S81 t27 B4 launch now as builds.
+  KV: clock-tap drop-declaration fix 9b43c77374af is on main and waits for rt promotion; the gate12 rerun is armed on epyc8.

@@ -2052,3 +2052,8 @@
   Dispatched to SHARED-GATES: ab record, MIG-RSTREACH-1129, DEFAULT-FLIP judge uses the candidate's looser rule, LEC diagnosis.
   e5f7a1b14fe8 will likely be RED on the same causes.
   Disk: rtx-pro signed export zstd 789G->107G, 2188 files, 0 fail, 660G free.
+- 2026-11-29 08:33 PST 08:33 PST TAPASSIGN RULING: option 1, a latency-cost merge with span-respecting fallback, is built into tap_assign and becomes the default once its tests pass (no A/B).
+  Option 2, extra plan ports by density, runs in parallel via PROP-CLKTAPS for the 21:00 cut. Option 3, report-only, is rejected.
+  tap_assign=apply stays the default with the flat 300 um span. The load-scaled span stays opt-in: bd760d7eab9 put 7.5k-12.7k sinks on fallback.
+  QC B5 and S81 t27 B4 launch now as builds.
+  KV: clock-tap drop-declaration fix 9b43c77374af is on main and waits for rt promotion; the gate12 rerun is armed on epyc8.
