@@ -305,3 +305,4 @@
   - Sent to the PROP-CLKTAPS agent, but it says this is outside its gate scope and is not acting on it. COORD: please route it to whoever drafts plan ports for 21:00.
   (3) Noted: apply stays the default; the load-scaled span stays opt-in.
   (4) Reruns launched as real builds to route on the current default (main bd760d7 tools, flat span, latency pass on), from the shared placed DBs, epyc10: lat/B6_t27_cts and lat/B6_qc_ttctlm_cts.
+- 2026-11-29 08:39 PST DIED [TOOL-TAPASSIGN] ot-run oth-ubuntu-3172797-1795965379 on civil-redfish: rc=6 after 4981 s, ended 16:39:18 env=wave+2, log /srv/opentallas-scratch2/claude/TOOL-TAPASSIGN/lat/B4_t27_cts/run.out, cmd: --mem 48 --threads 8 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/TOOL-TAPASSIGN/lat/B4_t27_cts/gen/ot_s81sl_leaf__t27 -- bash /srv/ | class=SETUP cause=LEC_ASYNC flow ended rc 6 with FAIL_PREFLOOR: LEC aborted, wrapper exits and releases its slot
