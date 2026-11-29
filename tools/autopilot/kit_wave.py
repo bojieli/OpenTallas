@@ -13004,7 +13004,9 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
     elif reuse_applied:
         kit_rtl_arg = f"--kit-rtl {q(T + '=' + rtl_path + '/kit_rtl.f')}"
     elif kr.get("mode") == "bind":
-        a = kr["asbuilt"]
+        # P-KIT-REBASE-POSTBIND-2: an asbuilt in the post-bind copy reads as the tree's own file when G holds identical bytes
+        a = postbind_copy_asbuilt(kr["asbuilt"], src, lambda c, tr: run("asbuilt_copy", remote(
+            f"cmp -s {q(c)} {q(tr)} && echo ASBUILT-COPY-SAME"), idempotent=True)[0] == 0)
         if kr.get("bind_out"):
             # the die's strict bind of record: read-only, never rebuilt here; it must report 0 errors
             bind = kr["bind_out"]
@@ -16399,6 +16401,28 @@ def bind_rt_follow(cfg, die, f):
     out = {"tools_rt": hit[0], "tools_sha": hit[1]}
     cp = carry_pins(f["tools_rt"], hit[0])                # CARRY-FWD-1125: the whole bind rt keeps the newest launch-path fixes
     return dict(out, gen_pins=cp) if cp else out
+
+
+def postbind_copy_asbuilt(a, src, same=None):
+    """P-KIT-REBASE-POSTBIND-2 (QC 77f2 cb/glue/tt_ctlm kits on epyc8, 11-28/29): a kit_rtl asbuilt inside the publish_apply post-bind
+    copy <src>_postbind_<stamp>/<rel> (a hardlink copy of the tree; the bind writes only under its _postbind/) is read as <src>/<rel>
+    when same(copy_path, tree_path) says the gen host holds identical bytes there.  Else the kit's bind.py takes old_base = the copy
+    and, on a bind rt that predates 15093c8997 (the spec's tools_rt, e.g. 7c67033baee2), rebases bind.f's generated
+    <copy>/_postbind/out/rtl/*.sv into the tree, where they do not exist ("preferred HDL source missing").  A copy file whose bytes
+    differ keeps the copy path (ASBUILT-COPY-DIVERGED, never a silent swap); a path under the copy's _-prefixed generated dirs, or
+    any other path, is unchanged."""
+    if not a or not src:
+        return a
+    s = str(src).rstrip("/")
+    m = re.match(re.escape(s) + r"_postbind_[^/]+/(.+)$", str(a))
+    if not m or m.group(1).split("/")[0].startswith("_"):
+        return a
+    tree = f"{s}/{m.group(1)}"
+    if same is None or not same(str(a), tree):
+        print(f"ASBUILT-COPY-DIVERGED kit_rtl asbuilt {a} differs from (or is not checked against) the tree file {tree}: the copy path is kept", flush=True)
+        return a
+    print(f"KW_ASBUILT_TREE kit_rtl asbuilt {a} -> {tree} (post-bind copy, identical bytes)", flush=True)
+    return tree
 
 
 def rt_launch_path(src, rt, pins=None):
