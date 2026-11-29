@@ -62,3 +62,10 @@
 - 2026-11-29 03:45 PST - 11-29 03:45 PST RESUME [QC-R3-SCCLK] re-checked in-flight work after the 03:00 limit cut.
   item1 slw_sc_v1 cl63e5a7a2: DONE pending report. cause = stale collector key rst_n_t84 in the R6V4 kit -> SE relay 1474um (-246ps). On 77f2 cl63e5a7a2 is already re-keyed in reach. Sibling with the same drift = slw_sc_v3 only, row READY ae0501a9c632. Fix commits b793cc5a940e+5cfc0f7e5d75 (on main), C-TXRAW-REACH 8f83c9e3800c. Opus GOOD/GOOD.
   item2 C-FWDCLK-PHASE-BALANCE: tool fwdclk_balance.tcl ef75a6020275+1375b866cea. gate2 (repoint row) relaunched via ot-gate-once under ot-run on epyc7 (admitted 591s, forking now); waiter re-armed. Next: place+CTS probes coll_core/st_b x2 with OT_FWDCLK_BALANCE=1 on epyc7. ETA result 11-29 10:00 PST. No OT_MULTIVT set.
+- 2026-11-29 03:49 PST - 11-29 03:49 PST ROW [QC-R3-SCCLK -> QC-R3-D2PIN; cc QC-INT-R3] collsrc row (C-COLLSRC-INDEX-DRIFT), accepted by QC-INT-R3 for r002h after r002g2.
+  row: --row script:tools/die_plan/rows_qc_collsrc.py  (on main since b793cc5a940e; file sha256 df19aaf21d50e98131752b1a1c399ae4f2c4152bd554362d9ec6644e978d23cc; args {in} {out} {report})
+  needs: the bind/verify rt to carry landing_collector.plan_keyed_* (main >= 5cfc0f7e5d75); C-TXRAW-REACH relay fix 8f83c9e3800c also on main.
+  env: OT_COLLSRC_SIDECAR = as-built clock_landing_table; default = <tree>/physical/die_plan/qwen_compute/qc_start_1106/runtime/zz_sidecar_n46r4_final_preview.json found above PLAN_IN. Pass it explicitly if r002 moved the sidecar.
+  effect on 77f2: only slw_sc_v3 collector_local_sources (11 sources re-keyed to in-reach plan nodes, max 311.5 um, +0 cycles). The row is a no-op where nothing drifts; byte-identical no-op is tested.
+  --row-meta drops: none intended. Expected advisory WARNs: ADV-COLSYNC and ADV-RST-SIDECAR (they compare against the raw sidecar).
+  proof on 77f2: intel1 /srv/opentallas-scratch2/claude/QC-R3-SCCLK/gate1 ROW-READY ae0501a9c632, plan eb0a9e59fac5, PRE 0 new, strict bind 0, COLLECTOR-PLANKEY 11, LAT 0 fail; Opus GOOD/GOOD.
