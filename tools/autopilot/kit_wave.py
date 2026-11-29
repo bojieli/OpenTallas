@@ -16534,6 +16534,52 @@ def tool_skew_measure_all(AP, cfg, st, ap_dir):
     return rows
 
 
+SKEW_TICK_FILE = "kit_wave_skew_tick.json"
+SKEW_EVERY_TICKS = 3
+
+
+def tool_skew_measure_gated(AP, cfg, st, ap_dir):
+    """P-AUTOPILOT-TICK-OVERRUN (FLEET-OPS-R5): tool_skew_measure_all (26 s, with tools_lag_rows inside it) runs every SKEW_EVERY_TICKS-th tick (cfg tool_skew_every_ticks), and on the
+    first tick after the scheduler rt sha changed (a main change that touched tools moves rt).  The counter, the rt sha of the last run and the last rows live in
+    <ap_dir>/kit_wave_skew_tick.json.  A skipped tick returns the last rows; its consumers read the same numbers as before: kit_wave_tool_skew.json (written by the last run, not touched
+    on a skipped tick), TOOLS_LAG_CACHE (30-min ttl of its own) and cfg['_tool_skew'] (a launch on a die whose tools are the tree's own measures that die lazily, tool_skew_refuse ->
+    tool_skew_measure); KW_BIND_PIN_SKEW and the TOOLS-LAG posts do not read them."""
+    p = Path(ap_dir or AP.AP_DIR) / SKEW_TICK_FILE
+    try:
+        every = max(1, int(cfg.get("tool_skew_every_ticks") or SKEW_EVERY_TICKS))
+    except (TypeError, ValueError):
+        every = SKEW_EVERY_TICKS
+    try:
+        book = json.loads(p.read_text())
+        if not isinstance(book, dict):
+            book = {}
+    except (OSError, ValueError):
+        book = {}
+    n = int(book.get("n") or 0)
+    rt = str(scheduler_rt()[1] or "")
+    rows = book.get("rows")
+    run = every <= 1 or n % every == 0 or rt != str(book.get("rt") or "") or not isinstance(rows, dict)
+
+    def _save():
+        if getattr(AP, "DRY", False):
+            return
+        try:
+            tmp = p.with_suffix(f".{os.getpid()}")
+            tmp.write_text(json.dumps(book, indent=1, sort_keys=True, default=str))
+            os.replace(tmp, p)
+        except OSError:
+            pass
+    book["n"] = n + 1
+    _save()                                              # the counter moves even when the measurement dies: no tick is stuck on a failing run
+    if not run:
+        AP.log(f"KIT-WAVE TOOL-SKEW-SKIP tick {n} (every {every}, rt {rt[:12] or '-'}): last measurement reused")
+        return rows
+    rows = tool_skew_measure_all(AP, cfg, st, ap_dir)
+    book.update(rt=rt, rows=json.loads(json.dumps(rows, default=str)))
+    _save()
+    return rows
+
+
 def tool_skew_refuse(AP, cfg, st, die):
     """True = refuse to launch on this die this tick (mode true / "refuse" and a measured skew outside the allowlist; "warn" logs
     and launches; false = off; an unreadable tree is unmeasured, refused only in "refuse").  TOOLS-DECOUPLE-1118: never on a die
@@ -22077,7 +22123,7 @@ STEP_TIMED = ("load_config", "merge_auto_views", "merge_src_overlay", "load_stat
               "reap_orphan_waiters", "save_state", "write_stages", "infra_relaunch_due", "launch_safe", "ensure_plan_view", "plan_dies",
               "auto_views_step", "write_redesign", "write_blocked", "grt_arm_launches", "prov_resign_step", "protect_sources",
               # WAVE-PILOT-FIX 11-18 (COORD class F: ~200 s of the step untimed): the setup and per-tick sweeps that had no timer
-              "tree_gate", "plan_drift_step", "compile_hold_records", "hub_disk_gate", "auto_commit_config", "config_drift", "tool_skew_measure_all",
+              "tree_gate", "plan_drift_step", "compile_hold_records", "hub_disk_gate", "auto_commit_config", "config_drift", "tool_skew_measure_all", "tool_skew_measure_gated",
               "repeat_queue_outcomes", "dedup_step", "name_stuck_retry_infra", "retire_superseded_rows", "adopt_rows_tick", "config_key_check",
               "rejudge_place_nodb", "cancel_held_running", "orphan_sweep", "fleet_probe",
               # FABLE-FLOW-1000 (3): the rest of the untimed 37-665 s
@@ -22471,7 +22517,7 @@ def _step(AP, ap_dir):
     source_follow.step(AP, cfg, st)
     st.setdefault("items", {})
     try:                                                 # TOOLS-CONVERGE-1115: measure every enabled die each tick, launches or not
-        tool_skew_measure_all(AP, cfg, st, ap_dir)
+        tool_skew_measure_gated(AP, cfg, st, ap_dir)
     except Exception as e:
         AP.log(f"KIT-WAVE tool_skew measure skipped: {type(e).__name__}: {e}")
     notices = {}
