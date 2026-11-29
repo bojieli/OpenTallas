@@ -297,3 +297,4 @@
   (3) fe_cl95cd1d0c: ECO attempt 1 ended rc=2 at 11-27 16:54 PST with no readable route count. Under the waiter's rule there is no second attempt.
   - It becomes a structural row, owner QC-INT-R3, DEFERRED to 11-29 09:00, with the route DB kept.
   - It is held in the candidate.
+- 2026-11-28 19:33 PST DONE [QC-INT-R3] ot-run oth-ubuntu-197102-1795922629 on outgoing-giraffe: rc=0 after 553 s, ended 03:33:00, log /srv/opentallas-scratch2/claude/QC-INT-R3/gendry_d_1128.log, cmd: --mem 96 --threads 32 --hosts epyc8 --disk 5 --dir /srv/opentallas-scratch2/claude/QC-INT-R3/pub_d/rounds/r001 -- /bin/bash /srv/opentallas-
