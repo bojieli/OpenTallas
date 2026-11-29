@@ -2528,6 +2528,22 @@ def seat_bind_is_of_plan(plan, bind_dir):
     return False
 
 
+def check_softreach(plan, bind_dir):
+    """C-SOFTCELL-FANOUT-REACH 11-29 (KV-LANDREACH softseat_census.py): every first register of a staged leg (u_bout_<B>, u_ist_<B>_0)
+    driven by a soft plan cell; a leg > 405 um from the cell's best single site (its seat, else the L1 median of its destinations)
+    is REACH-FAIL.  ADVISORY: WARN ADV-SOFTREACH lines only, never a FAIL (fewer-rules: blocking once the generator fix exists).
+    No finished bind RTL = not run."""
+    out = gendry_bind_out(bind_dir)
+    if not out or not (Path(out) / "rtl").is_dir():
+        return []
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import softseat_census as SSC
+    try:
+        return SSC.findings(_load(plan) or {}, Path(out) / "rtl")
+    except Exception as e:  # noqa: BLE001 - a checker crash names itself, it never passes silently
+        return [f"WARN ADV-SOFTREACH not checked: {type(e).__name__}: {str(e)[:200]}"]
+
+
 def check_seatmatch(plan, bind_dir, baseline=None):
     """SEATMATCH-1124 lines (see the doc); no finished bind RTL = not run"""
     out = gendry_bind_out(bind_dir)
@@ -3224,6 +3240,9 @@ def _check_unscoped(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, b
     _pt.mark("SEATMATCH")
     if "SEATMATCH" not in skip:                          # SEATMATCH-1124: relay_sites keys vs the bound RTL (needs --elab-dir bind)
         findings += check_seatmatch(plan, elab_dir, rb or baseline)
+    _pt.mark("SOFTREACH")
+    if "SOFTREACH" not in skip:                          # C-SOFTCELL-FANOUT-REACH 11-29: REACH-FAIL soft-cell legs, ADVISORY (never a FAIL)
+        findings += check_softreach(plan, elab_dir)
     _pt.mark("RESETPUB")
     if "RESETPUB" not in skip:                           # RESETPUB-1122: published reset tree vs the tree the bind emits
         findings += check_resetpub(tree, plan, base=_base,
