@@ -435,3 +435,5 @@ def test_regdup_scripts_frame_contract():
     # remove_buffers with a list removes every buffer in this OpenROAD build: regdup dissolves its tree itself
     assert "remove_buffers [" not in rd and "odb::dbInst_destroy" in rd
     assert "rd_clock_leaf" in rd and "regdup.merge.v1" in rd
+    # the fan-out / bbox threshold is decided on the final loads BEFORE the repair tree is dissolved
+    assert rd.index("# 0. threshold on the final loads") < rd.index("odb::dbInst_destroy $b")

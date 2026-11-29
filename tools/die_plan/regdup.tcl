@@ -45,6 +45,18 @@ proc rd_xy {it} {
   return [list [expr {$x / $::rd_dbu}] [expr {$y / $::rd_dbu}]]
 }
 # buffers / inverter pairs below net (repair trees); stops at any other cell
+# final loads below a net through its repair buffer tree (what the clones will drive), read-only
+proc rd_leaf_loads {net {depth 0}} {
+  set out {}
+  if {$depth > 40} { return $out }
+  foreach it [rd_sinks $net] {
+    set i [$it getInst]
+    if {[rd_is_buf $i] && ![$i isDoNotTouch]} {
+      foreach o [rd_out_iterm $i] { set n2 [$o getNet]; if {$n2 ne "NULL"} { lappend out {*}[rd_leaf_loads $n2 [expr {$depth + 1}]] } }
+    } else { lappend out $it }
+  }
+  return $out
+}
 proc rd_tree {net {depth 0}} {
   set out {}
   if {$depth > 40} { return $out }
@@ -177,6 +189,20 @@ foreach f $rd_sel {
   if {[regexp -- $rd_refuse $fn]} { if {[rd_env RD_AUTO 0] ne "1"} { puts "REGDUP REFUSE $fn: name class (station / relay / reset / sync / keep)" }; continue }
   set qn [[lindex $outs 0] getNet]
   if {$qn eq "NULL" || [$qn isDoNotTouch] || [llength [$qn getBTerms]]} { puts "REGDUP REFUSE $fn: output net dont_touch / port"; continue }
+  # 0. threshold on the final loads, before anything is edited (a skipped flop keeps its repair tree)
+  set pq [rd_sinks $qn]; set pnet $qn
+  if {[llength $pq] == 1 && [rd_is_inv [[lindex $pq 0] getInst]]} { set po [lindex [rd_out_iterm [[lindex $pq 0] getInst]] 0]; if {[$po getNet] ne "NULL"} { set pnet [$po getNet] } }
+  set pl [rd_leaf_loads $pnet]
+  set pn [llength $pl]
+  if {$pn} {
+    set xs {}; set ys {}
+    foreach it $pl { lassign [rd_xy $it] x y; lappend xs $x; lappend ys $y }
+    set php [expr {[tcl::mathfunc::max {*}$xs] - [tcl::mathfunc::min {*}$xs] + [tcl::mathfunc::max {*}$ys] - [tcl::mathfunc::min {*}$ys]}]
+  } else { set php 0 }
+  if {$pn < $rd_fanout || $php < $rd_bbox} {
+    if {[rd_env RD_AUTO 0] ne "1"} { puts [format "REGDUP SKIP %s: final loads %d bbox %.0f um under threshold (%d / %d), untouched" $fn $pn $php $rd_fanout $rd_bbox] }
+    continue
+  }
   # 1. flatten repair trees below the flop output and below a single QN inverter
   set inv ""
   set qs [rd_sinks $qn]
