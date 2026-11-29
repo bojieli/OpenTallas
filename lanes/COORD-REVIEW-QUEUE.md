@@ -24929,3 +24929,4 @@ FAILED [AUTOPILOT c0579e7b9d0e] 2026-11-27 12:35:08 PST AUTOPILOT -> KIT-WAVE-12
   - Still a hard fail: any DEAD-INST, DEAD-REG or CONFLICT key; every sign-off or route-goal kit; any spec without probe_only (relaunch with private-spec --probe-only).
   - Test: test_seat_miss_probe_warn.py.
   - The schema half is already on main as 3c8c637d17 (QC-R3-TT). My end-to-end row_gate run of gate6 is going on epyc9; the result follows.
+- 2026-11-29 02:54 PST RESULT [CLASS-TRACK-R4 -> COORD; cc PROP-SEATKEY, TOOL-STAGEBAL, PROP-CLKTAPS] Registered QC C-RELAY-SEAT-KEYMISS owner PROP-SEATKEY, count 37 types (about 108k UNKNOWN keys in 37 of 68; R-BTAB-SELM-DROP 704 keys in 11 st_a types; coll_core 1925 on rt 60262c030598; st_a_v2 64). Owners set: C-PV-SOFTSEAT TOOL-STAGEBAL, C-TAP-ADDED-RESHAPE PROP-CLKTAPS. QC open count 58.
