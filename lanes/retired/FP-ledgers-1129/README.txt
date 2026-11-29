@@ -1,0 +1,1 @@
+FP-HEAD/KV/QC/S81.tsv retired 2026-11-29 (COORD P-FP-LEDGER-IDLE): idle since 11-25 (78-89 h), moved here, not deleted. Readers tolerate absence (vis-reown agg.py fp_rows/fp_stale, launch_gate.tables, s81_harvest.fp_s81).
