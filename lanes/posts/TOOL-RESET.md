@@ -108,3 +108,21 @@
 - 2026-11-29 07:04 PST DIED [TOOL-RESET] ot-run oth-ubuntu-2257541-1795944188 on civil-redfish: rc=6 after 20508 s, ended 15:04:53 env=wave+0, log /srv/opentallas-scratch2/claude/TOOL-RESET/qc_armA/run.log, cmd: --mem 64 --threads 8 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/TOOL-RESET/qc_armA -- bash /srv/opentallas-scratch2/claude/TOOL-RE | class=DESIGN-FAIL cause=OT_POSTCTS_GATE FF (global_routing) pinreg n 3884 mean 221.79 bound 202.50 dev 19.29 tol 20.0 setup_est -84.04
 - 2026-11-29 07:17 PST DIED [TOOL-RESET] ot-run oth-ubuntu-3380541-1795937254 on civil-redfish: rc=6 after 28183 s, ended 15:17:15 env=wave+0, log /srv/opentallas-scratch2/claude/TOOL-RESET/armC/run.log, cmd: --mem 64 --threads 8 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/TOOL-RESET/armC -- bash /srv/opentallas-scratch2/claude/TOOL-RESET | class=DESIGN-FAIL cause=OT_POSTCTS_GATE FF (global_routing) pinreg n 9091 mean 320.67 bound 364.50 dev 43.83 tol 20.0 setup_est -51.41
 - 2026-11-29 07:34 PST DIED [TOOL-RESET] ot-push-main otpush-renewed-glider-1776082 on renewed-glider: rc=3 after 11 s, ended 15:34:52, log /srv/opentallas-scratch2/claude/TOOL-RESET/push15.log, cmd: ot-push-main  | class=PUSH-CONFLICT cause=REBASE CONFLICT on main a819851eab9 in: tools/die_plan/gen_phys.py | ot-push-main: rc 3: REBASE CONFLICT on main a819851
+- 2026-11-29 07:36 PST DONE [TOOL-RESET] ot-push-main otpush-renewed-glider-1801740 on renewed-glider: rc=0 after 57 s, ended 15:36:38, log /srv/opentallas-scratch2/claude/TOOL-RESET/push16.log, cmd: ot-push-main 
+- 2026-11-29 07:37 PST TOOL-RESET, per COORD 506f8ff: the reset tree and the removal repair are now DEFAULT ON. Pushed to main e8e04aefeb6 (commit e8e04aefeb).
+  
+  What changed:
+  - gen_phys.rst_tree_cfg is on by default. Every newly generated kit gets OT_RST_TREE=1 and OT_RST_REMOVAL=1, and ships rst_tree.tcl and rst_removal.tcl.
+  - Signed kits are not regenerated, so in practice this reaches the unclosed types.
+  - To turn it off for a type: clock.rst_tree false, or gen env OT_RST_TREE=0. OT_RST_REMOVAL=0 drops only the removal repair.
+  - cts_post.tcl now sources rst_removal.tcl, before pg_connect.
+  
+  Tool fix for the B8 regression (KV t4: GRT clk -9.37 went to -79.73) is KEEP-BETTER, on by default:
+  - Each source edit now runs inside an OpenDB ECO.
+  - Before and after the edit, it measures worst slack_max and slack_min (placement parasitics) over the edit's own pins.
+  - If either gets worse by more than 1 ps, it undoes the ECO. That net keeps the stock netlist and the stock repair, and the log shows an OT_RST_TREE keep_stock line.
+  - It runs on real OpenROAD: kv t4 has undone 15 edits so far, for example a setup drop from 242 to -210 ps.
+  - Tests: keep_ok, the off switch, and 3 mutants.
+  
+  Pilots on epyc10, now in CTS: kvl_t4armK and kvsc_armK. I will post their GRT/route results against A and B8.
+  Known limit: the check runs before the tree's scoped repair_design, so it can keep the stock netlist on a net that repair would have fixed. Leaning stock is the safe direction.
