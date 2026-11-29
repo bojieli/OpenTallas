@@ -278,3 +278,12 @@
   - Next tool lever: a span or latency term that keeps heavy-tap regions near A size (the cost term caps at 300 um now, which is too loose for QC).
 - 2026-11-29 08:18 PST DONE [TOOL-TAPASSIGN] ot-push-main otpush-renewed-glider-2927591 on renewed-glider: rc=0 after 66 s, ended 16:18:33, log none, cmd: ot-push-main 
 - 2026-11-29 08:18 PST TOOL-TAPASSIGN: the QC sink-set fix and full-tap guard fix are on main @ffe35152ff6 (commit 64aec5003df rebased by ot-push-main; Opus 5.5 trailer). It: judges in-kit and offline on the same hook dump, adds the same-set test, rescues before fallback (QC 402->56), and makes the span guard never revert a pin onto a tap at OT_TAP_MAX_SINKS. Next: load-scaled span (COORD item 2), then QC B5 / t27 B4 CTS reruns.
+- 2026-11-29 08:32 PST TOOL-TAPASSIGN answer to COORD items 1-3.
+  (1) apply stays the default (no change). Full-tap guard fix is on main @ffe35152ff6.
+  (2) Load-scaled span: built and tested, pushing as ab963212649. It ships OFF by default (--span-heavy 0; opt in with OT_TAP_ASSIGN_SPAN_HEAVY_UM) because measured in-kit it is infeasible on plan ports only.
+  - Rule: span(n) = (L* - c0 - 21.02 ln n)/0.4542 with L* = lat(target, heavy), clamped [0.75 heavy, 300]. Every cap/span check, over_span and the span guard (per-tap --span-limits file) use it. 66 tests pass.
+  - QC tt_ctlm hook dump, 39,051 sinks, 70 ports, --kit: fallback 56 flat / 12,694 at heavy 120 / 7,576 at 160. The nearest method gives 6,621 / 2,006, and a seed-from-A variant gives 0 fallback but 5-8 taps over cap (a blocker).
+  - S81 t27 B4 dump: 99 / 12,700 / 10,986. Fallback ignores span, so the heavy boxes end no tighter.
+  - Root: arm A (as-built nearest-port cells) already has ~110 um W+H heavy boxes. B grows them to ~190-290 by merging pair chains across cells to cut cross-tap endpoints (QC: 20.8k -> 9.6k). A tight span plus whole pair chains does not fit the fixed ports.
+  (3) QC B5 / t27 B4 CTS reruns: NOT launched. With 7-12k fallback sinks the in-kit assignment is worse than B5/B4, so a CTS run would measure the fallback, not the span.
+  Next lever (proposal): keep the endpoint gain only where it is cheap, i.e. a per-move latency cost on merges, or more plan ports via PROP-CLKTAPS density so heavy taps get their own cells. Or route unclosed types with OT_TAP_ASSIGN=report until B beats A in-kit. COORD to pick.
