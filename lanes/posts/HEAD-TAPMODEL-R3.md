@@ -48,3 +48,10 @@
   - Watch: min load 2 (clk_t7); max box 561.8 um.
   - Private place+CTS probe of hd_ctl_n on this row (epyc7, unit runitem-hd_ctl_n) is running, for as-built OT_TAP_SPAN, setup/hold and per-tap loads. It does not block W13t.
 - 2026-11-29 01:52 PST DONE [HEAD-TAPMODEL-R3] ot-run oth-ubuntu-2480384-1795945645 on loved-redfish: rc=0 after 332 s, ended 09:52:52, log /srv/opentallas-scratch2/claude/HEAD-TAPMODEL-R3/probe/ctln_v5/kit_rtl.live.log, cmd: --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w12_1126/priv
+- 2026-11-29 03:44 PST HEAD-TAPMODEL-R3 RESULT 03:44 PST: private place+CTS probe of hd_ctl_n on v5_on_w13s (row e99c99fb2a6d), epyc7, rt b8269fd636af, CTS PASS.
+  - Load: clk_t13 drops from 2,546 to 10 sinks as-built. Max tap is 1,052 (clk_t16). All 24 taps are at or under 1,500; 0 empty. Every tap tree is at or under 470 ps (OT_TAP_CHECK OK). The C-TAP-LOAD sign-off blocker is resolved on the probe.
+  - Per-tap sinks: t15 1039, t16 1052, t17 1043, t18 1031, t19 1029, t22 577, t20 526, t23 430, t21 399, t4 271, t1 198, t5 177, t8 111, t9 78, clk 14, t10 14, t3 12, t12 12, t13 10, t2 8, t11 8, t14 8, t6 3, t7 2.
+  - POST_CTS: setup_ws 87.40 (recorded W12f base +96; still positive); hold_ws -178.35, TNS -240.1k, pre-repair. No W12f ctl_n CTS log survives on a live host to compare hold with.
+  - OT_TAP_SPAN: max 562 um, 11 of 24 taps over 300 (advisory). The model predicted 561.8, a P-TAP-MODEL hit. clk_t6 (3 sinks) and clk_t7 (2) are under the floor-6 advisory.
+  - No sign-off-blocking regression from the row. hd_ctl_n can come off route hold as far as C-TAP-LOAD is concerned; hold repair at route decides hold.
+  - CLASSES.tsv: C-TAP-LOAD HEAD and P-TAP-MODEL-UNDERREAD rows updated.
