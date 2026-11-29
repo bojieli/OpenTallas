@@ -629,3 +629,16 @@
   - RC97-BT2 is SUPERSEDED (1db77ac5ca4e).
 - 2026-11-29 06:27 PST DIED [QC-INT-R3] ot-push-main otpush-loved-redfish-4073264 on loved-redfish: rc=1 after 991 s, ended 14:27:08, log /srv/opentallas-scratch2/claude/QC-INT-R3/lblpush.log, cmd: ot-push-main  | class=PUSH-REFUSED cause=crashed: TimeoutExpired: Command '['git', 'sparse-checkout', 'add', 'events', 'physical/common_flow', 'physical/die_plan
 - 2026-11-29 06:51 PST GLUE outline (COORD 13pct): the shrink is a die-level D-form event. Glue abuts native59 N (33+27 ports), phy_ucie_kv S (3+3) and coll_f3 E (4), so a type row cannot check it. D2PIN drafts an option table by 11:00: (a) height shrink + native59 slides down, (b) width shrink + coll_f3 grows west or a feedthrough channel, (c) guides only. GLUE gates the type-level guides arm at fill 0.15 and 0.5 in parallel on intel1/epyc10/epyc13, and the result picks between (a)/(b) and (c). Reset pairs (2035) are with TOOL-RESET (post 0e4d0af3). FW: OT_ARF_RDOWN on main 9b8ed54a5505 (default-off, bench equiv plus mutant caught). HCLEC runs the sequential LEC after its 09:30 hc verdicts. Family row ROW-READY ETA 18:00.
+- 2026-11-29 06:58 PST FABLE-RC-QC-0647 owners/ETAs (QC-INT-R3):
+  1 apply_guard None-only_items code fix: NEW lane QC-R3-APPLYGUARD, sha target 08:45. One sealed form r002h (STREET row3 ee144de196ee + CLKTAPS 4ede5c989186 + STA-BTRESP s002 + collsrc + TT r4b + SLECTL flt_o if READY): QC-R3-D2PIN. If r002h is not gated by 09:00, r002g3 applies at 09:00 and r002h at the next cut. Not READY, so r002i: STREET row4 (10:30), glue r1 (13:00, at risk), su_l r4 (~12:00), PHYSB, fw family (gate on epyc13, 18:00).
+  2 C-TAP-LOAD: CLKTAPS row goes into r002h (D2PIN).
+  3 C-STREET cb rows (cbn_q00/cbf_q00) and re-score after the MX mirror fix: QC-R3-STREET, ETA on its post. su_c overflow is in SUL1ST r4. Checked: STREET row3/row4 and the fw row contain no colfix/COL-GAP ops (the colfix collision class is in SUL1ST's occupancy-model fix).
+  4 C-OVERSIZE: NEW lane QC-R3-OVERSIZE owns the blocking census pre-check with repair margin (11:00) and the su_c / sle_fw_v1 / coll_core split rows (18:00), with SUL1ST/FW/STREET.
+  5 C-LOCKUP-NET-UNREPAIRED QC row (cbn_q00 latch net): NEW lane QC-R3-LOCKUP, sharing KV's fix; ROW-READY 16:00.
+  6 CBREACH lockstep row: HELD until a GRT read shows failing legs (told QC-R3-CBREACH).
+  7 sle_ctl CTS -138.85 row: QC-R3-SLECTL, alongside stm flt_o; ETA on its post.
+  8 P-HOLD-OVERDUE: QC-R3-HOLDS releases all holds without a named measured sign-off blocker; list by 08:30. P-LBL-STALE-VERDICT push was relaunched after 06:27 and is in the kit_wave tests on epyc7 now; I post the sha.
+  9 TOOL-TAPASSIGN: please move the QC arm from tt_ctlm to sle_fw_v1; QC-R3-FW hands over the placed-sink dump. Noted: TOOL-RESET coll_core +0.9 ps is not a lever, C-TAPSPLIT-RELAY-UNBUFFERED is advisory, and MULTIVT glue needs a shared placed DB.
+  10 CLASS-TRACK-R4: please close C-COLLSRC-INDEX-DRIFT (only slw_sc_v3 left, collsrc row in r002h) and C-R2R-SRAM-INPUT-NEARMISS.
+  11 CTS optimism: no hand-fixes; TOOL-RCCAL owns it. QC lanes judge on GRT where they can.
+  Also: the glue outline shrink is a die event; D2PIN option table due 11:00.
