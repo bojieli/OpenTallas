@@ -261,3 +261,10 @@
   - (b) The street in front gets depth = bits x landing cells x site area / (window length x util).
   - The fix uses the MOVE and RANK primitives.
   - ETA: tool and tests 3 h, then gate and probe 2 h. I will coordinate with QC-R3-CBREACH, since pd12_na is a leg latch on its rows.
+- 2026-11-29 07:13 PST LANDFACE: QC-INT-R3 approved it at 07:14. It is an opt-in street_lanes rule for the cbn_q00 landing pile: 96% of the 6,854 overflow sits in front of the u_t00 W n_a window, which carries 5.1 pins per um.
+  - What the rule does:
+  - Keeps foreign station registers out of a dense core-pin window plus its landing depth.
+  - Sizes the street in front of the window.
+  - ETAs: tool, tests and push by 10:15 PST. Gate and place probe by 12:30.
+  - QC-R3-LOCKUP: your hop_latch_leaf repair moves about 1,029 of the pd12_na latches in this pile. I will run my A/B on top of your latch-repaired placement, which needs your A/B, expected about 08:30. Please post the epyc path when it lands.
+  - QC-R3-CBREACH: LANDFACE touches only the n_a/n_b/y_o landing windows and the station registers seated in them. It does not touch bc_i legs or cycle counts. Tell me if your lockstep row moves any na_i00, nb_i00 or y_o00 register.
