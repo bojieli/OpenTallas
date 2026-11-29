@@ -43911,7 +43911,9 @@
     "sle_fe_v2": "owner=QC-R3-STREET eta=2026-11-29 21:00 [QC-INT-R3 11-29 07:56 r002g cut: measured DRT plateau 30892 (C-STREET); fix row in r002h; PVREV3 BAD 118e1f71aaf]",
     "sle_fw_v2__cl6740750e": "owner=QC-R3-STREET eta=2026-11-29 21:00 [QC-INT-R3 11-29 07:56 r002g cut: measured DRT plateau 23959/23696 (C-STREET); fix row in r002h; PVREV3 BAD 118e1f71aaf]",
     "slw_sc_v1__cl63e5a7a2": "owner=QC-R3-SCCLK eta=2026-11-29 21:00 [QC-INT-R3 11-29 07:56 r002g cut: measured TT est -203ps; collsrc fix eb0a9e59fac5 in r002h; PVREV3 BAD 118e1f71aaf]",
-    "slw_sc_v2": "owner=QC-R3-STREET eta=2026-11-29 21:00 [QC-INT-R3 11-29 07:56 r002g cut: measured DRT plateau 62636/51610/51416 (C-STREET); fix row in r002h; PVREV3 BAD 118e1f71aaf]"
+    "slw_sc_v2": "owner=QC-R3-STREET eta=2026-11-29 21:00 [QC-INT-R3 11-29 07:56 r002g cut: measured DRT plateau 62636/51610/51416 (C-STREET); fix row in r002h; PVREV3 BAD 118e1f71aaf]",
+    "sle_hc1__cl22c1ff36__pve230954c": "owner=QC-R3-SCCLK eta=2026-11-29 18:00 [QC-R3-HOLDS 11-29 08:15 NEW hold: measured sign-off blocker, post-placement setup -1086 ps (PP-REVIEW 07:09 on attempt 1; attempt 1 withdrawn 07:54 by AUTO-GEOM FAIL and relaunched fresh 08:03 on the same 77f2 form, so the number will recur) plus proven flags SMELL:SILENT, VIS:C14-LEC-FAIL; sle_hc1 tap-split class] hold route; place-only until the tap-split row is in a bound plan",
+    "sle_hc1__cl7d360508__pv77c16c8a": "owner=QC-R3-SCCLK eta=2026-11-29 18:00 [QC-R3-HOLDS 11-29 08:15 NEW hold at QC-INT-R3 request: 13,617-sink tap (measured), released by launch_gate.kpg=off at 07:43 and relaunched 08:03; sle_hc1 tap-split class] hold route until the tap-split row is in a bound plan"
    },
    "work_root": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave",
    "plan_note": "QC explicitly approved combined d90/event1131_fixed override. Preserve all existing37 exact SU/CB/cap holds and existing prototype gates; no new die-clock/current START freeze PASS asserted. Original5271/profile3_pad sources/jobs untouched. This source/recipe is pre-D13; do not mix with later no-patch recipes.",
