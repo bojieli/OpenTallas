@@ -37,6 +37,46 @@ AUTO_OUTPUT_DIRS = frozenset({"build", "obj_dir", ".cache", "coverage_probe", "m
 MOD_RE = re.compile(r"^\s*(?:\(\*[^\n]*?\*\)\s*)?module\s+([A-Za-z_][A-Za-z0-9_$]*)", re.M)
 INST_RE = re.compile(r"(?<![.\w$`])([A-Za-z_][A-Za-z0-9_$]*)(?![A-Za-z0-9_$])(?=\s*(?:#\s*\(|[A-Za-z_\\`]))")  # filtered by the index
 YOSYS_IMAGE = os.environ.get("OT_BIND_YOSYS_IMAGE", "openroad/orfs:asap7lock")
+# NATIVE-YOSYS-DEFAULT 11-29 (COORD native yosys decision; A/B kv / qc / s81 x3 types each on epyc7: elab json and emitted RTL byte-identical
+# to docker 0.67 16470cea1d34): with OT_BIND_YOSYS unset the bind runs the ONE qualified native Yosys 0.68 (git 38e001a6f) whose bytes hash to
+# QUALIFIED_YOSYS_SHA256; any other / missing binary -> docker.  Fallback knobs: OT_BIND_YOSYS=docker (this run) or
+# OT_BIND_YOSYS_DEFAULT=docker (env or host profile).  OT_BIND_YOSYS=<path> keeps its old meaning (explicit pin).
+QUALIFIED_YOSYS_SHA256 = "db403febed0daa473f15daa3bcc0f8eab7fcf5c242f79be070d656ba173d6373"
+QUALIFIED_YOSYS_PATHS = ("~/.local/opentallas-tools/yosys-0.68-db403feb/bin/yosys", "~/.local/opentallas-tools/yosys-0.68/bin/yosys")
+_QUALIFIED = {}
+
+
+def qualified_native_yosys(paths=QUALIFIED_YOSYS_PATHS, want=QUALIFIED_YOSYS_SHA256):
+    """the first existing binary of PATHS whose sha256 is WANT (memoized per path / size / mtime), else None"""
+    import hashlib
+    for p in paths:
+        p = os.path.expanduser(p)
+        try:
+            st = os.stat(p)
+        except OSError:
+            continue
+        key = (p, st.st_size, st.st_mtime_ns, want)
+        if key not in _QUALIFIED:
+            try:
+                with open(p, "rb") as f:
+                    _QUALIFIED[key] = hashlib.file_digest(f, "sha256").hexdigest() == want and os.access(p, os.X_OK)
+            except OSError:
+                _QUALIFIED[key] = False
+        if _QUALIFIED[key]:
+            return p
+    return None
+
+
+def bind_yosys():
+    """the Yosys executable of a bind elab, or None = the ORFS image in docker"""
+    v = os.environ.get("OT_BIND_YOSYS", "").strip()
+    if v.lower() == "docker":
+        return None
+    if v:
+        return v
+    if os.environ.get("OT_BIND_YOSYS_DEFAULT", "native").strip().lower() == "docker":
+        return None
+    return qualified_native_yosys()
 YOSYS_IN_IMAGE = "/OpenROAD-flow-scripts/tools/install/yosys/bin/yosys"
 
 
@@ -672,8 +712,8 @@ def run_yosys_batch(jobs, mounts, image, mem_gb=2):
 
 
 def run_yosys(script_path, log_path, mounts, mem_gb=32):
-    """Yosys >= 0.40: $OT_BIND_YOSYS, else the ORFS image in docker (memory capped, no swap)."""
-    exe = os.environ.get("OT_BIND_YOSYS")
+    """Yosys >= 0.40: bind_yosys() ($OT_BIND_YOSYS pin, else the qualified native build), else the ORFS image in docker (memory capped, no swap)."""
+    exe = bind_yosys()
     if exe:
         cmd = [exe, "-q", "-l", str(log_path), "-s", str(script_path)]
     else:
@@ -729,7 +769,7 @@ class ElabCache:
             return None
         try:
             outs = re.findall(r"^write_json\s+(\S+)\s*$", Path(script_path).read_text(), re.M)
-            exe = os.environ.get("OT_BIND_YOSYS")
+            exe = bind_yosys()
             if exe:
                 yid = "exe:" + cls._sha(shutil.which(exe) or exe)
             else:
