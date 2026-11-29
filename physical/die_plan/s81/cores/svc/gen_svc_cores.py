@@ -99,7 +99,9 @@ def lef_text(P):
         L += [f"  PIN {p['name']}", f"    DIRECTION {d} ;", f"    USE {use} ;", "    PORT",
               f"      LAYER {p['layer']} ;", "        RECT %.3f %.3f %.3f %.3f ;" % r, "    END", f"  END {p['name']}"]
     L += core_pg_port_lines(W, H)
-    L += ["  OBS"] + [f"    LAYER M{i} ;\n      RECT 0.200 0.200 {W - 0.2:.3f} {H - 0.2:.3f} ;" for i in range(1, 6)] + \
+    # VIEWEOL 11-29 (TOOL-VIEWLINT, C-VIEW-OBS-PIN-ABUT): the N/S M5 pins span 0..0.192 and H-0.192..H; the M5 OBS stops EOL_CLEAR 0.048 + min
+    # spacing 0.024 short of those line ends (0.3 / H-0.3), else every N/S pin has OBS inside its line-end keep-out (581 M5 pins)
+    L += ["  OBS"] + [f"    LAYER M{i} ;\n      RECT 0.200 {0.3 if i == 5 else 0.2:.3f} {W - 0.2:.3f} {H - (0.3 if i == 5 else 0.2):.3f} ;" for i in range(1, 6)] + \
          ["  END", f"END {MOD}", "END LIBRARY", ""]
     return "\n".join(L)
 
