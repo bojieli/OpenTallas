@@ -296,6 +296,32 @@ def remove_tree(path):
         print(f"ot-push-main: temp leftovers at {path} (root-owned), left for ot-delete")
 
 
+PUSH_TMP_DEFAULT = "/srv/opentallas-scratch2/claude/.push-tmp"
+PUSH_TMP_STALE_S = 6 * 3600
+
+
+def push_tmp_root():
+    """PYTEST-TMP-INODES (FLEET-OPS-R5 11-29): /tmp on the build hosts is an inode-limited ext4 (epyc9 hit 90 %: ENOSPC on a push).  The per-run pytest
+    basetemp / TMPDIR root is $OT_PUSH_TMPROOT, else PUSH_TMP_DEFAULT on scratch (created 0700); only when that is not writable the old behaviour
+    (tempfile's default, /tmp).  A stale ot-push-pytest-* (own prefix only, >= 6 h old, from a crashed run) in that root is removed.  -> dir or None"""
+    root = os.environ.get("OT_PUSH_TMPROOT") or PUSH_TMP_DEFAULT
+    try:
+        os.makedirs(root, mode=0o700, exist_ok=True)
+        if not os.access(root, os.W_OK | os.X_OK):
+            return None
+    except OSError:
+        return None
+    try:
+        now = time.time()
+        for n in os.listdir(root):
+            p = os.path.join(root, n)
+            if n.startswith("ot-push-pytest-") and not os.path.islink(p) and os.path.isdir(p) and now - os.lstat(p).st_mtime >= PUSH_TMP_STALE_S:
+                remove_tree(p)
+    except OSError:
+        pass
+    return root
+
+
 def run_tests(tests, timeout, rounds=4):
     py = VENV_PY if os.access(VENV_PY, os.X_OK) else sys.executable
     if S.run([py, "-c", "import pytest"], capture_output=True).returncode:
@@ -307,7 +333,7 @@ def run_tests(tests, timeout, rounds=4):
     # P-PUSH-GATE-FLAKE (FLEET-OPS-R5, COORD 11-27): overlapping gate runs shared /tmp/pytest-of-<user>: pytest prunes the older numbered dirs of the OTHER
     # live session ("garbage-<uuid>" dirs, "Directory not empty" warnings), so tests that passed alone failed in a gate (kit_rtl_post, guard_kill, prov,
     # source, future_lec).  Each gate run gets its own pytest basetemp and TMPDIR, removed when the run ends.
-    bt = tempfile.mkdtemp(prefix="ot-push-pytest-", dir=os.environ.get("OT_PUSH_TMPROOT") or None)
+    bt = tempfile.mkdtemp(prefix="ot-push-pytest-", dir=push_tmp_root())
     old_tmp = os.environ.get("TMPDIR")
     os.environ["TMPDIR"] = bt
     try:

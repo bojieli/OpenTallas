@@ -4,10 +4,17 @@
 DIRECTORIES of /dev/shm (and of /tmp when it is a tmpfs) that nothing wrote to for MAX_IDLE_S (24 h) and that no process uses (cwd, open file,
 mapped file inside).  Each removal is logged to /var/tmp/ot-tmpfs-clean/log; removing more than STATE_GB (5 GB) in one run appends a STATE line
 to the coordination queue on intel2 (best effort).
-  ot-tmpfs-clean [--dry-run] [--max-idle-s N] [--root PATH ...]"""
+  ot-tmpfs-clean [--dry-run] [--max-idle-s N] [--root PATH ...] [--pytest-tmp DIR] [--pytest-age-s N]
+PYTEST-TMP-INODES (FLEET-OPS-R5 11-29, COORD): /tmp is NOT a tmpfs on the build hosts but an inode-limited ext4: 876k leftover entries of pytest
+sessions under /tmp/pytest-of-ubuntu took epyc9 /tmp to 90 % of its inodes and a push died with ENOSPC.  Every run (the same hourly root timer) also removes
+the numbered session dirs (pytest-N) and the garbage-* dirs directly under /tmp/pytest-of-*/ whose mtime is older than PYTEST_AGE_S (6 h) and that no
+process uses (same cwd / open file / mapping / command-line check as above).  Nothing else under /tmp is touched.  The service is root, so root-owned
+docker leftovers go too.  With --root (tests) the pytest pass is off unless --pytest-tmp names the /tmp stand-in."""
 import argparse, os, re, shutil, subprocess, sys, time
 
 MAX_IDLE_S, STATE_GB = 24 * 3600, 5.0
+PYTEST_AGE_S = 6 * 3600
+PYTEST_SESSION = re.compile(r"^(pytest-\d+|garbage-.+)$")
 LOG = "/var/tmp/ot-tmpfs-clean/log"
 KEEP = re.compile(r"^(systemd-private-|snap[-.]|tmux-|ssh-|\.X11-unix|\.ICE-unix|\.font-unix|\.XIM-unix|\.Test-unix|hsperfdata_|dbus-|lost\+found|docker|containerd|pulse|user$|lock$|\.)")
 
@@ -130,6 +137,41 @@ def candidates(roots, now, max_idle_s):
     return out
 
 
+def pytest_candidates(tmp_root, now, age_s):
+    """[(path, idle_s)] the pytest-N / garbage-* session dirs directly under <tmp_root>/pytest-of-*/ whose mtime is >= age_s old (never symlinks, never other names)"""
+    out = []
+    try:
+        users = sorted(n for n in os.listdir(tmp_root) if n.startswith("pytest-of-"))
+    except OSError:
+        return out
+    for u in users:
+        ud = os.path.join(tmp_root, u)
+        if os.path.islink(ud) or not os.path.isdir(ud):
+            continue
+        try:
+            names = os.listdir(ud)
+        except OSError:
+            continue
+        for n in names:
+            p = os.path.join(ud, n)
+            if not PYTEST_SESSION.match(n) or os.path.islink(p) or not os.path.isdir(p):
+                continue
+            try:
+                idle = now - os.lstat(p).st_mtime
+            except OSError:
+                continue
+            if idle >= age_s:
+                out.append((p, idle))
+    return out
+
+
+def count_entries(path):
+    n = 1
+    for _, dirs, files in os.walk(path):
+        n += len(dirs) + len(files)
+    return n
+
+
 def post_state(msg):
     line = f"- {time.strftime('%F %H:%M')} PST STATE ADMIT-TUNE-1 TMPFS-CLEAN {os.uname().nodename}: {msg}"
     cmd = f"cd ~/coord && printf '%s\\n' {subprocess.list2cmdline([line])} >> lanes/COORD-REVIEW-QUEUE.md && bash bin/coord-commit.sh 'tmpfs-clean state' lanes/COORD-REVIEW-QUEUE.md >/dev/null 2>&1"
@@ -142,13 +184,39 @@ def post_state(msg):
         pass
 
 
+def clean_pytest(a, now):
+    tmp = a.pytest_tmp or (None if a.root else "/tmp")
+    if not tmp:
+        return 0
+    pc = pytest_candidates(tmp, now, a.pytest_age_s)
+    busy = used_prefixes([p for p, _ in pc]) if pc else set()
+    ents = n = 0
+    for p, idle in pc:
+        if p in busy:
+            continue
+        c = count_entries(p)
+        line = f"{time.strftime('%F %T')} {'WOULD REMOVE' if a.dry_run else 'REMOVED'} {p} {c} entries idle {idle / 3600:.0f} h"
+        if not a.dry_run:
+            shutil.rmtree(p, ignore_errors=True)
+            os.makedirs(os.path.dirname(LOG), exist_ok=True)
+            open(LOG, "a").write(line + "\n")
+        print(line)
+        ents += c
+        n += 1
+    print(f"ot-tmpfs-clean: pytest sessions {n}, {ents} entries (kept {len(pc) - n} in use)")
+    return n
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--max-idle-s", type=float, default=MAX_IDLE_S)
     ap.add_argument("--root", nargs="*")
+    ap.add_argument("--pytest-tmp", help="the /tmp whose pytest-of-*/ session dirs are cleaned (default /tmp, off when --root is given)")
+    ap.add_argument("--pytest-age-s", type=float, default=PYTEST_AGE_S)
     a = ap.parse_args(argv)
     now, freed, n = time.time(), 0, 0
+    clean_pytest(a, now)
     cands = candidates(a.root or tmpfs_roots(), now, a.max_idle_s)
     busy = used_prefixes([p for p, _ in cands]) if cands else set()
     for p, idle in cands:

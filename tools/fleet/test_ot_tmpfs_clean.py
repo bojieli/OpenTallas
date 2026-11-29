@@ -71,6 +71,45 @@ class Clean(unittest.TestCase):
         self.assertTrue(M.named_in_units(d, dirs=(units,)))
         self.assertFalse(M.named_in_units("/nonexistent/zzz", dirs=(units,)))
 
+    def _pyt(self):
+        tmp = tempfile.mkdtemp(); u = os.path.join(tmp, "pytest-of-bob"); os.makedirs(u)
+        for n, age in (("pytest-1", 20), ("pytest-2", 8), ("pytest-3", 1), ("garbage-ab12", 9), ("garbage-new", 0.1), ("keepme", 99)):
+            mk(u, n, age)
+        os.symlink(os.path.join(u, "pytest-1"), os.path.join(u, "pytest-current"))
+        mk(tmp, "other-old", 99)                                                  # a non-pytest /tmp dir: never touched
+        return tmp, u
+
+    def test_pytest_old_sessions_and_garbage_go_new_and_other_stay(self):
+        tmp, u = self._pyt()
+        M.LOG = os.path.join(self.root, "log.txt")
+        M.main(["--root", self.root, "--pytest-tmp", tmp])
+        self.assertEqual(sorted(os.listdir(u)), ["garbage-new", "keepme", "pytest-3", "pytest-current"])
+        self.assertTrue(os.path.isdir(os.path.join(tmp, "other-old")))
+        self.assertIn("pytest-2", open(M.LOG).read())
+
+    def test_pytest_dir_used_by_a_process_is_protected(self):
+        tmp, u = self._pyt()
+        M.LOG = os.path.join(self.root, "log.txt")
+        p = subprocess.Popen(["sleep", "30"], cwd=os.path.join(u, "pytest-1", "sub"))
+        try:
+            M.main(["--root", self.root, "--pytest-tmp", tmp])
+        finally:
+            p.kill(); p.wait()
+        self.assertTrue(os.path.isdir(os.path.join(u, "pytest-1")))
+        self.assertFalse(os.path.exists(os.path.join(u, "pytest-2")))
+
+    def test_pytest_dry_run_and_root_flag_alone_touch_nothing(self):
+        tmp, u = self._pyt()
+        M.main(["--dry-run", "--root", self.root, "--pytest-tmp", tmp])
+        self.assertTrue(os.path.isdir(os.path.join(u, "pytest-1")))
+        M.main(["--root", self.root])                                             # --root without --pytest-tmp: pytest pass off (never the real /tmp)
+        self.assertTrue(os.path.isdir(os.path.join(u, "pytest-1")))
+
+    def test_pytest_age_threshold(self):
+        tmp, u = self._pyt()
+        names = sorted(os.path.basename(p) for p, _ in M.pytest_candidates(tmp, time.time(), 6 * 3600))
+        self.assertEqual(names, ["garbage-ab12", "pytest-1", "pytest-2"])
+
 
 if __name__ == "__main__":
     unittest.main()

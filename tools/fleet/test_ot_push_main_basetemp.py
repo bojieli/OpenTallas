@@ -90,3 +90,31 @@ def test_remove_tree_docker_failure_does_not_raise(monkeypatch, capsys):
     monkeypatch.setattr(m.S, "run", boom)
     m.remove_tree("/x/leftover")
     assert "temp leftovers at /x/leftover" in capsys.readouterr().out
+
+
+def test_default_root_is_scratch_not_tmp_and_stale_own_prefix_is_removed(monkeypatch, tmp_path):
+    import time
+    m = _load()
+    root = tmp_path / "push-tmp"
+    monkeypatch.delenv("OT_PUSH_TMPROOT", raising=False)
+    assert m.PUSH_TMP_DEFAULT == "/srv/opentallas-scratch2/claude/.push-tmp"
+    monkeypatch.setattr(m, "PUSH_TMP_DEFAULT", str(root))
+    root.mkdir(mode=0o700)
+    old, new, other = root / "ot-push-pytest-old", root / "ot-push-pytest-new", root / "someone-else-old"
+    for d in (old, new, other):
+        d.mkdir(); (d / "f").write_text("x")
+    t = time.time() - 7 * 3600
+    os.utime(old, (t, t)); os.utime(other, (t, t))
+    assert m.push_tmp_root() == str(root)
+    assert not old.exists() and new.exists() and other.exists()      # only own prefix, only >= 6 h
+    assert oct(root.stat().st_mode & 0o777) == "0o700"
+
+
+def test_default_root_created_0700_and_fallback_when_unwritable(monkeypatch, tmp_path):
+    m = _load()
+    monkeypatch.delenv("OT_PUSH_TMPROOT", raising=False)
+    monkeypatch.setattr(m, "PUSH_TMP_DEFAULT", str(tmp_path / "new" / "pt"))
+    r = m.push_tmp_root()
+    assert r == str(tmp_path / "new" / "pt") and oct(os.stat(r).st_mode & 0o777) == "0o700"
+    monkeypatch.setattr(m, "PUSH_TMP_DEFAULT", "/proc/nope/pt")
+    assert m.push_tmp_root() is None                                  # falls back to tempfile's default
