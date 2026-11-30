@@ -3682,6 +3682,8 @@ def kit_effective_env():
     appear in config.mk).  Sorted; only variables that are set are listed."""
     out = {"OT_TT_SETUP_REPAIR": tt_setup_repair_mode()}
     out.update(gen_knob_values())
+    if os.environ.get("OT_KEY_RESOLVE", "").strip():           # KEY-RESOLVE opt-in: read by the lint stage from the kit
+        out["OT_KEY_RESOLVE"] = os.environ["OT_KEY_RESOLVE"].strip()
     for k in sorted(os.environ):
         if (k == "OT_PGCAP" or k.startswith(("OT_PG_", "OT_PGCAP_"))) and os.environ[k].strip() != "":
             out[k] = os.environ[k].strip()

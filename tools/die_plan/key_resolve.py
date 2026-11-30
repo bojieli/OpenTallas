@@ -273,8 +273,18 @@ def other_keys(kit, design):
     return out
 
 
+def kit_opted(kit):
+    """the kit was generated with OT_KEY_RESOLVE=1 (item_env): gen_phys records it in kit_effective_env.json.  The lint stage does not see
+    the item's gen env, so the opt-in has to travel with the kit."""
+    try:
+        return str(json.loads((Path(kit) / "kit_effective_env.json").read_text()).get("OT_KEY_RESOLVE", "")).strip() == "1"
+    except (OSError, ValueError, AttributeError):
+        return False
+
+
 def run(kit, elab=None, apply=False, write=True, verified=None):
     kit = Path(kit)
+    apply = apply or (write and kit_opted(kit))
     rec = {"schema": "opentallas.key_resolve.v1", "kit": str(kit), "elab": None, "seats": 0, "ok": 0, "unjudged": 0,
            "renamed": {}, "dropped": [], "dropped_ranks": [], "other": [], "applied": [], "note": ""}
     design, name = load_design(kit, elab)

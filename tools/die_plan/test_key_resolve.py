@@ -109,3 +109,18 @@ def test_verified_unknown_keys_pass_seat_miss(monkeypatch):
 def test_lint_tcl_writes_the_hierarchy():
     import kit_gen_lint as KGL
     assert "yosys write_json /work/gen_lint_hier.json" in KGL.lint_tcl({"DESIGN_NAME": ["t"]})
+
+
+def test_kit_recorded_opt_in_applies_without_the_env(tmp_path):
+    kit = _kit(tmp_path)
+    assert not KR.run(kit, kit / "elab.json", apply=False)["applied"]
+    (kit / "kit_effective_env.json").write_text(json.dumps({"OT_KEY_RESOLVE": "1"}))
+    assert KR.run(kit, kit / "elab.json", apply=False)["applied"] == ["istations.tcl"]
+
+
+def test_gen_records_the_opt_in(monkeypatch):
+    import gen_phys as GP
+    monkeypatch.setenv("OT_KEY_RESOLVE", "1")
+    assert GP.kit_effective_env()["OT_KEY_RESOLVE"] == "1"
+    monkeypatch.delenv("OT_KEY_RESOLVE")
+    assert "OT_KEY_RESOLVE" not in GP.kit_effective_env()
