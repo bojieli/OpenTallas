@@ -150,3 +150,12 @@ def test_view_probe_places_the_macro_in_the_kit_orientation(tmp_path):
         assert code in text.split("COMPONENTS")[1]
         x = int(text.split("+ PLACED ( ")[1].split()[0])
         assert (x == 0) is left, orient
+
+
+def test_preflight_still_imports_without_the_rule_beside_it(tmp_path, monkeypatch):
+    """kit_flow_refresh can replace an old kit's kit_preflight.py without adding the new sibling: the check is skipped, the preflight runs"""
+    (tmp_path / "macros").mkdir()
+    (tmp_path / "macros" / "bad.lef").write_text(lef([DUP, "0.084 1.000 0.131 1.024"]))
+    monkeypatch.setattr(KP, "view_eol_rule", None)
+    assert KP.col_view_eol(tmp_path) == []
+    assert "try:\n    import view_eol_rule\nexcept ImportError:" in (HERE / "kit_preflight.py").read_text()

@@ -15,7 +15,10 @@ from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import sdc_lint
-import view_eol_rule
+try:
+    import view_eol_rule
+except ImportError:          # an older kit whose kit_preflight.py was refreshed by kit_flow_refresh without the new sibling: that check is skipped, loudly
+    view_eol_rule = None
 import rtl_lint
 import kit_contract
 import re
@@ -550,6 +553,9 @@ def col_view_eol(kit):
     """refuse a kit that stages macro views with more than VIEW_EOL_PINS_TOLERATED failing pins (OT_KIT_VIEW_EOL_MAX overrides)"""
     kit = Path(kit)
     if not (kit / 'macros').is_dir():
+        return []
+    if view_eol_rule is None:
+        print('KIT_PREFLIGHT SKIP col_view_eol: view_eol_rule.py is not staged in this kit', flush=True)
         return []
     total, detail = 0, []
     for lef in sorted((kit / 'macros').glob('*.lef')):
