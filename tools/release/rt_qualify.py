@@ -254,6 +254,14 @@ def parse_findings(text):
 
 
 INFRA_MARKERS = ("INFRA-INPUT-MISSING", "KW_RT_TOOLS FAIL", "NOT-RUN SETUP")
+OT_RUN_NOTRUN_EXIT = 78
+
+
+def infra_reason(out, rc):
+    # ot-run emits this line and exit status together when no job was admitted.
+    if rc == OT_RUN_NOTRUN_EXIT and (refusal := re.search(r"^NOT-RUN .+", out, re.M)):
+        return refusal[0][:300]
+    return next((marker for marker in INFRA_MARKERS if marker in out), "")
 
 
 def run_die(check, rt, work, timeout, ref=""):
@@ -274,13 +282,13 @@ def run_die(check, rt, work, timeout, ref=""):
     det = (out.strip().splitlines() or [""])[-1][:300]
     if tb:
         det = out[tb.start():tb.start() + 300].splitlines()[0]
-    marker = next((m for m in INFRA_MARKERS if m in out), "")
+    marker = infra_reason(out, p.tool_rc)
     if rc == 124:
         status = "TIMEOUT"
     elif rc == 97 and not marker:
         status, det = "INFRA", f"could not compose / start: {det}"
     elif marker:
-        status, det = "INFRA", f"{marker}: {det}"
+        status, det = "INFRA", marker if marker == det else f"{marker}: {det}"
     elif rc not in (0, 1):
         status = "CRASH"
     else:
@@ -298,7 +306,7 @@ def run_command(check, rt, work, timeout, ref=""):
     out = (p.stdout or "") + "\n" + (p.stderr or "")
     if p.tool_rc == 124:
         return {"status": "TIMEOUT", "rc": 124, "detail": f"ran out of its {timeout}s"}
-    marker = next((m for m in INFRA_MARKERS if m in out), "")
+    marker = infra_reason(out, p.tool_rc)
     if marker:
         return {"status": "INFRA", "rc": p.tool_rc, "detail": marker}
     pm = check.get("pass_marker")

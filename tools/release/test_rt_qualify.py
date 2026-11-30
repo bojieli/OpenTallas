@@ -87,6 +87,17 @@ def test_shared_failure_is_infra_when_the_reference_passed_it_before():
     assert Q.judge_check(c, {"status": "TIMEOUT"}, None, {}, None)[0] == "INFRA"
 
 
+@pytest.mark.parametrize("runner, crash", [(Q.run_die, "CRASH"), (Q.run_command, "FAIL")])
+def test_admission_refusal_is_infra(runner, crash, tmp_path):
+    refusal = "NOT-RUN every requested host is draining: intel1 DRAINING"
+    check = {"cmd": f"echo {refusal} >&2; exit 78"}
+    result = runner(check, tmp_path, tmp_path, 10)
+    assert result["status"] == "INFRA"
+    assert refusal in result["detail"]
+    assert runner({"cmd": "echo tool crashed >&2; exit 78"}, tmp_path, tmp_path, 10)["status"] == crash
+    assert runner({"cmd": f"echo {refusal} >&2; exit 2"}, tmp_path, tmp_path, 10)["status"] == crash
+
+
 def test_verdict_order():
     assert Q.verdict([{"state": "PASS"}, {"state": "TIGHTEN-COVERED"}]) == "GREEN-MIGRATION"
     assert Q.verdict([{"state": "PASS"}, {"state": "INFRA"}]) == "INFRA"
