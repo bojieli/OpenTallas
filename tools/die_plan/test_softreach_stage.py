@@ -148,3 +148,59 @@ def test_native_newrow_turns_the_receiver_pad_into_stations(tmp_path):
     lanes = {l["id"]: l for l in new["lanes"]}
     assert len(st["bus:o_g"]["regs_um"]) == 9 and lanes["L2"]["fixed_cycles"] == 9      # 0 added cycles, FIXED-SPLIT holds
     assert lanes["L1"]["fixed_cycles"] == 2 + rows["o_f"]["add"]                          # non-native RESPREAD unchanged rule
+
+
+def test_equal_bus_pads_the_other_frames_of_one_schedule_term(tmp_path):
+    """--equal-bus: one RTL schedule parameter over many frames (KV ECTL RESPONSE_LAT over 32 hg frames, bind/kv_regen.py): the
+    lanes of the same bus name in an untouched frame take the same cycle delta as a receiver pad (row S2n bind #2 PARAM_REGEN
+    'K round trips differ per frame [27, 30]': +3 on the 4 kv3_pc frames' o_slg_Q_N_krsp only)"""
+    pf, rtl, rt = _setup(tmp_path)
+    plan = json.loads(pf.read_text())
+    plan["partitions"].append(dict(name="q", type="u"))
+    plan["partition_types"]["u"] = dict(outline_um=[2000.0, 2000.0], hard_cores=[], relay_sites={}, internal_stations=[])
+    plan["ports"] += [dict(id="P4", src=dict(part="q", bus="o_g")), dict(id="P5", src=dict(part="q", bus="o_f"))]
+    plan["lanes"] += [dict(id="L4", ports=["P4"], fixed_cycles=6), dict(id="L5", ports=["P5"], fixed_cycles=1)]
+    pf.write_text(json.dumps(plan))
+    out = tmp_path / "o"
+    args = [str(pf), "--rt", str(rt), "--bound-dir", str(rtl), "--types", "^t$", "--out-dir", str(out), "--tag", "x"]
+    assert SR.main(args + ["--equal-bus", "o_g"]) == 0
+    rep = json.loads((out / "rep_x.json").read_text())
+    add = {r["bus"]: r["add"] for r in rep["types"]["t"]["rows"]}["o_g"]
+    lanes = {l["id"]: l for l in json.loads((out / "plan_x.json").read_text())["lanes"]}
+    assert add >= 1 and lanes["L4"]["fixed_cycles"] == 6 + add and lanes["L2"]["fixed_cycles"] == add
+    assert lanes["L5"]["fixed_cycles"] == 1                       # o_f is not an equal bus: its other frame is untouched
+    assert rep["equal"]["o_g"] == dict(delta=add, padded=["L4"], lanes=2)
+    assert "L4" not in rep["lanes"] or rep["lanes"]["L4"]["after"] == 6 + add
+    # without the flag the other frame stays as it was (the old behaviour)
+    assert SR.main(args) == 0
+    lanes = {l["id"]: l for l in json.loads((out / "plan_x.json").read_text())["lanes"]}
+    assert lanes["L4"]["fixed_cycles"] == 6
+
+
+def test_equal_bus_native_lane_takes_destination_stations_not_a_pad(tmp_path):
+    """--equal-bus on a native-source lane: fixed == source + destination + soft forbids a pad, so the delta becomes stations on
+    the receiver's row of that bus (KV: the hg frame types' i_slg_Q_N_krsp rows), re-seeded along the row's own path"""
+    pf, rtl, rt = _setup(tmp_path)
+    (rt / "tools" / "die_plan" / "adv_stn_conflict.py").write_text("def native_scope(ab, tn):\n    return ab.get(tn)\n")
+    sys.modules.pop("adv_stn_conflict", None)
+    plan = json.loads(pf.read_text())
+    plan["partitions"] += [dict(name="q", type="u"), dict(name="r", type="h")]
+    plan["partition_types"]["u"] = dict(outline_um=[2000.0, 2000.0], hard_cores=[], relay_sites={}, internal_stations=[])
+    plan["partition_types"]["h"] = dict(outline_um=[2000.0, 2000.0], hard_cores=[], relay_sites={}, internal_stations=[
+        dict(conn="bus:i_g", capture="face bus i_g", from_um=[0.0, 100.0], regs_um=[[100.0, 100.0], [200.0, 100.0]],
+             to_um=[900.0, 100.0])])
+    plan["ports"].append(dict(id="P4", src=dict(part="q", bus="o_g"), dst=dict(part="r", bus="i_g")))
+    plan["lanes"].append(dict(id="L4", ports=["P4"], fixed_cycles=2))
+    pf.write_text(json.dumps(plan))
+    ab = tmp_path / "ab.json"; ab.write_text(json.dumps({"u": ["o_g"]}))
+    out = tmp_path / "o"
+    assert SR.main([str(pf), "--rt", str(rt), "--bound-dir", str(rtl), "--types", "^t$", "--out-dir", str(out), "--tag", "x",
+                    "--asbuilt", str(ab), "--equal-bus", "o_g"]) == 0
+    rep = json.loads((out / "rep_x.json").read_text())
+    add = {r["bus"]: r["add"] for r in rep["types"]["t"]["rows"]}["o_g"]
+    new = json.loads((out / "plan_x.json").read_text())
+    row = new["partition_types"]["h"]["internal_stations"][0]
+    lanes = {l["id"]: l for l in new["lanes"]}
+    assert len(row["regs_um"]) == 2 + add and lanes["L4"]["fixed_cycles"] == 2 + add
+    assert rep["equal_dst"] == [dict(bus="o_g", type="h", dst_bus="i_g", add=add, rows=1, lanes=["L4"])]
+    assert not new["partition_types"]["u"]["internal_stations"]          # no source row, no pad-only change

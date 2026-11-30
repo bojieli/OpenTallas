@@ -22,9 +22,17 @@ The generator (no hand seats; routing, count and seeds are cutroute_stage.route 
            stations - receiver soft) stations and sets fixed_cycles = n + destination + receiver soft (adv_ist_price FIXED-SPLIT):
            the old receiver pad becomes source stations, usually 0 added cycles
   lanes    fixed_cycles += added count (fwd side: max over rows of a lane), latency.lanes refreshed (cutroute_stage form)
+  equal    --equal-bus RE (repeatable): every lane whose source bus fullmatches RE takes the largest cycle delta of the lanes of
+           the SAME bus name, as a receiver pad (fixed_cycles += delta, no row).  A schedule term that is one RTL parameter over
+           many frames needs it: KV ECTL RESPONSE_LAT = 8 + D(o_ectl_Q_N_rq) + D(o_slg_Q_N_krsp) must agree over all 32 hg frames
+           (bind/kv_regen.py PARAM_REGEN 'K round trips differ per frame'); row S2n added +3 on the 4 kv3_pc frames' krsp only.
+           A native-source lane cannot take a pad (fixed == source + destination + receiver soft): its delta becomes destination
+           stations on the receiver type's row of that bus, re-seeded along the row's own path (the row must exist and every lane
+           into it must take the same delta, else refused).  KV: the 7 non-zero hg frame types' i_slg_Q_N_krsp rows +3.
   every row edited carries a note naming this tool, the cell, the site, the route and the count.
 
   softreach_stage.py PLAN --rt RT --bound-dir RTLDIR --types RE --out-dir DIR --tag TAG [--hop 405] [--halo 4.32] [--grid 8.64]
+                     [--asbuilt AB] [--equal-bus RE ...]
 Outputs DIR/ops_TAG.json, rep_TAG.json, plan_TAG.json (only when nothing is refused and no untouched lane changes latency)."""
 import argparse
 import copy
@@ -62,6 +70,9 @@ def main(argv=None):
     ap.add_argument("--types", required=True); ap.add_argument("--out-dir", required=True); ap.add_argument("--tag", required=True)
     ap.add_argument("--hop", type=float, default=405.0); ap.add_argument("--halo", type=float, default=4.32)
     ap.add_argument("--grid", type=float, default=8.64)
+    ap.add_argument("--equal-bus", action="append", default=[], metavar="RE",
+                    help="lanes whose source bus fullmatches RE get the largest cycle delta of their bus name (receiver pad): "
+                    "one schedule parameter over many frames (KV: 'o_ectl_Q_N_rq|o_slg_Q_N_krsp')")
     ap.add_argument("--asbuilt", help="the bind as-built (asbuilt_*.json): native-source buses are priced as the strict bind prices "
                     "them (fixed_cycles == source stations + destination stations + receiver soft, adv_ist_price FIXED-SPLIT)")
     a = ap.parse_args(argv)
@@ -186,6 +197,61 @@ def main(argv=None):
                 for lid in lanes:
                     fwd[lid] = max(fwd.get(lid, 0), add)
             tr["rows"].append(info)
+    if a.equal_bus:
+        import re as _re
+        bus_lanes = {}
+        for (pn, B), lids in lane_of.items():
+            if any(_re.fullmatch(rx, B) for rx in a.equal_bus):
+                bus_lanes.setdefault(B, set()).update(lids)
+        rep["equal"] = {}
+        for B, lids in sorted(bus_lanes.items()):
+            d = {lid: (fset[lid] - int(raw["lanes"][lidx[lid]].get("fixed_cycles", 0))) if lid in fset else fwd.get(lid, 0) for lid in lids}
+            top = max(d.values())
+            low = sorted(lid for lid, v in d.items() if v < top)
+            if not top or not low:
+                continue
+            dst_add = {}                                  # (dst type, dst bus) -> {lane: extra stations}
+            for lid in low:
+                src = P.ports[raw["lanes"][lidx[lid]]["ports"][0]]["src"]["part"]
+                if native(parts_t.get(src), B):
+                    db = P.ports[raw["lanes"][lidx[lid]]["ports"][-1]].get("dst") or {}
+                    dst_add.setdefault((parts_t.get(db.get("part")), db.get("bus")), {})[lid] = top - d[lid]
+                    continue
+                if lid in fset:
+                    fset[lid] += top - d[lid]
+                fwd[lid] = top
+            # a native-source lane cannot take a pad (fixed == source + destination + receiver soft): the delta becomes
+            # destination stations, re-seeded along the destination row's own path; every lane into that row must take it
+            for (dtn, dbus), want in sorted(dst_add.items(), key=lambda t: str(t[0])):
+                into = {lid for (pn, b), ls in lane_of.items() for lid in ls
+                        if (P.ports[raw["lanes"][lidx[lid]]["ports"][-1]].get("dst") or {}).get("bus") == dbus
+                        and parts_t.get((P.ports[raw["lanes"][lidx[lid]]["ports"][-1]].get("dst") or {}).get("part")) == dtn}
+                DT = new["partition_types"].get(dtn) or {}
+                drows = [(i, r) for i, r in enumerate(DT.get("internal_stations") or []) if r.get("conn") == f"bus:{dbus}"]
+                dv = set(want.values())
+                if not drows or len(dv) != 1 or into - set(want):
+                    bad.append(f"equal-bus {B}: native lanes {sorted(want)} into {dtn}.{dbus}: no destination row, unequal deltas "
+                               f"{sorted(dv)} or other lanes {sorted(into - set(want))[:4]} share the row (needs a source station row)")
+                    continue
+                dd = dv.pop()
+                for i, r in drows:
+                    pts = [r.get("from_um")] + list(r.get("regs_um") or []) + [r.get("to_um")]
+                    pts = [q for q in pts if q]
+                    k = len(r.get("regs_um") or [])
+                    seeds = WP.seed_sites(pts, k + dd)
+                    r2 = dict(r, regs_um=seeds, note=(f"KV-LANDREACH softreach_stage --equal-bus {B}: +{dd} destination station(s) "
+                              f"({k} -> {k + dd}) re-seeded along the row's own path, so the native lanes keep fixed == source + "
+                              f"destination + soft while matching the frame delta | was: " + str(r.get("note", ""))[:200]))
+                    ops.append(dict(op="replace", path=CR.ptr("partition_types", dtn, "internal_stations", i), value=r2))
+                    DT["internal_stations"][i] = r2
+                for lid in want:
+                    if lid in fset:
+                        fset[lid] += dd
+                    fwd[lid] = top
+                rep.setdefault("equal_dst", []).append(dict(bus=B, type=dtn, dst_bus=dbus, add=dd, rows=len(drows), lanes=sorted(want)))
+                print(f"  equal-bus {B}: {dtn}.{dbus} +{dd} destination station(s) on {len(drows)} row(s), lanes {sorted(want)}")
+            rep["equal"][B] = dict(delta=top, padded=low, lanes=len(lids))
+            print(f"  equal-bus {B}: +{top} on all {len(lids)} lanes ({len(low)} padded)")
     for lid, n in sorted(fwd.items()):
         i = lidx[lid]
         f0 = int(new["lanes"][i].get("fixed_cycles", 0))
