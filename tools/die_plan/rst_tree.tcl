@@ -304,14 +304,15 @@ namespace eval ::ot_rst_tree {
   set up [ctr $A]
   return [list [expr {[lindex $m 0] + ([lindex $up 0]-[lindex $m 0])/$nleg}] [expr {[lindex $m 1] + ([lindex $up 1]-[lindex $m 1])/$nleg}]]
  }
- # LEG TAP (OT_RST_TREE_LEG_TAP, default 0 = opt-in): a launch copy whose equal-leg point lies outside its loads' tap box goes
+ # LEG TAP (OT_RST_TREE_LEG_TAP, default 1; 0 = off): a launch copy whose equal-leg point lies outside its loads' tap box goes
  # on the tap whose sink box is nearest that point, so the seat stays inside a tap box (kv t4 B4 rule) AND the legs stay equal;
  # without it the box clamp pulls an upper stage back into its loads' tap and the anchor leg keeps that distance.  It breaks
- # the same-tap launch/capture contract (the D leg to its loads becomes tap-to-tap, counted in xtap_d), so it stays off until a
- # routed arm shows the trade pays (t12 tool-only arm).
+ # the same-tap launch/capture contract (the D leg to its loads becomes tap-to-tap, counted in xtap_d).  Default on since the
+ # t12 c085 tool-only pair (11-29, post-CTS): off keep-better refuses the launch stage and the lane-pad D leg stays 1356 um
+ # (setup -663), on it is treed (760 um, setup -385 = a non-reset path); hold equal, recovery met in both.
  proc legtap {k p} {
   variable tapbox
-  if {[env OT_RST_TREE_LEG_TAP 0] ne "1" || ![dict exists $tapbox $k]} {return $k}
+  if {[env OT_RST_TREE_LEG_TAP 1] ne "1" || ![dict exists $tapbox $k]} {return $k}
   if {[boxd [dict get $tapbox $k] $p] == 0} {return $k}
   set best $k; set bd [boxd [dict get $tapbox $k] $p]
   dict for {tn b} $tapbox { set d [boxd $b $p]; if {$d < $bd} {set bd $d; set best $tn} }

@@ -404,8 +404,9 @@ def run_tcl(body, tmp_path, hook=HOOK):
     return r.returncode, r.stdout + r.stderr
 
 
-def full(tmp_path, hook=HOOK, extra=""):
-    body = (f"set ::env(OT_RST_TREE) 1\nset ::env(OT_RST_TREE_REPAIR) 0\nset ::env(OT_RST_TREE_JSON) {tmp_path}/rt.json\n{extra}"
+def full(tmp_path, hook=HOOK, extra="", legtap="set ::env(OT_RST_TREE_LEG_TAP) 0\n"):
+    # the same-tap D contract of CHECKS holds only without LEG TAP (default on); test_default_leg_tap_* covers the default
+    body = (f"set ::env(OT_RST_TREE) 1\n{legtap}set ::env(OT_RST_TREE_REPAIR) 0\nset ::env(OT_RST_TREE_JSON) {tmp_path}/rt.json\n{extra}"
             "proc wrap {} {uplevel #0 {source @HOOK@}}\nwrap\n" + CHECKS)
     return run_tcl(body, tmp_path, hook)
 
@@ -422,6 +423,15 @@ def test_tree_keeps_function_and_localises_every_leg(tmp_path):
     assert j["schema"] == "opentallas.rst_tree.v2" and j["report_only"] == 0
     s = [r for r in j["sources"] if r["src"] == "lpad.q0"][0]
     assert s["max_leg_before_um"] > 900 and s["max_leg_after_um"] <= 320 and s["depth_need"] == 0
+
+
+def test_default_leg_tap_only_trades_the_same_tap_d_contract(tmp_path):
+    """default (LEG TAP on): function, parity, local legs and async-on-tap all hold; the only findings are cross-tap D legs"""
+    rc, out = full(tmp_path, legtap="")
+    assert rc == 0 and re.search(r"^BAD \d+", out, re.M), out
+    found = [l.strip() for l in out.split("\n") if l.startswith("  ") and "OT_RST" not in l]
+    assert all(l.startswith("cross-tap D ") for l in found), found
+    assert len(found) == int(re.search(r"^BAD (\d+)", out, re.M)[1]), out
 
 
 def test_launch_legs_shrink_and_depth_need_reports(tmp_path):
@@ -521,8 +531,8 @@ def eq_run(tmp_path, hook=None, extra=""):
 
 
 def eq_ok(tmp_path, hook=None):
-    """EQUAL LEGS + LEG TAP (opt-in): anchor P, 3 launch legs; halfway seating gives a 769 um leg, the tap-box clamp alone 859"""
-    rc, out, m = eq_run(tmp_path, hook, "set ::env(OT_RST_TREE_LEG_TAP) 1\n")
+    """EQUAL LEGS + LEG TAP (default): anchor P, 3 launch legs; halfway seating gives a 769 um leg, the tap-box clamp alone 859"""
+    rc, out, m = eq_run(tmp_path, hook)
     return (rc == 0 and m is not None and int(m[1]) >= 15 and m[2] == "0" and int(m[3]) <= 650
             and "OT_RST_TREE src lpad.rm level 2" in out and "launch_depth 3 launch_fanout 4" in out), out
 
@@ -545,7 +555,7 @@ def test_launch_stages_taper(tmp_path):
 
 def reseat_ok(tmp_path, hook=None):
     """a one-cluster launch stage (M, 3 loads) is not split but re-seated off the pin register toward its loads"""
-    rc, out, m = eq_run(tmp_path, hook, "set ::env(OT_RST_TREE_LAUNCH_FANOUT) 64\nset ::env(OT_RST_TREE_REACH_UM) 5000\nset ::env(OT_RST_TREE_LEG_TAP) 1\n")
+    rc, out, m = eq_run(tmp_path, hook, "set ::env(OT_RST_TREE_LAUNCH_FANOUT) 64\nset ::env(OT_RST_TREE_REACH_UM) 5000\n")
     if m is None:
         return False, out
     x, y = (int(v) for v in m[5].split(","))
@@ -951,6 +961,7 @@ SPECIAL = {
     "keep_no_new_pins": keep_ok,
     "half_leg": eq_ok,
     "no_legtap": eq_ok,
+    "legtap_default_off": eq_ok,
     "depth2": eq_ok,
     "no_taper": taper_ok,
     "no_reseat": reseat_ok,
@@ -1004,7 +1015,7 @@ MUTANTS = {
     "depth2": ("set ldepth [env OT_RST_TREE_LAUNCH_DEPTH 3]", "set ldepth [env OT_RST_TREE_LAUNCH_DEPTH 2]"),
     "no_taper": ("[analyse $blk $S $taps $lfan [expr {max($hp, $reach)}] 1]", "[analyse $blk $S $taps $fan [expr {max($hp, $reach)}] 1]"),
     "no_reseat": ("($ronly || ![reseat_far $S $a $lv $dbu])", "1"),
-    "legtap_on": ('if {[env OT_RST_TREE_LEG_TAP 0] ne "1"', 'if {[env OT_RST_TREE_LEG_TAP 1] ne "1"'),
+    "legtap_default_off": ('if {[env OT_RST_TREE_LEG_TAP 1] ne "1"', 'if {[env OT_RST_TREE_LEG_TAP 0] ne "1"'),
     "no_hold_floor": ("([worse $b_min $a_min $keps] && $a_min < -$khf)", "[worse $b_min $a_min $keps]"),
     "hold_floor_ignored": ("([worse $b_min $a_min $keps] && $a_min < -$khf)", "0"),
     "no_latch": ("[regexp {^(DHL|DLL)} [mname $u]]", "0"),
