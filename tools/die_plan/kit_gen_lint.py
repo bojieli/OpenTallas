@@ -30,6 +30,9 @@ finding only at synth, place or CTS:
                      main).  src_skew() lists the QUEUE_LINT_FILES that differ; when sdc_lint.py differs kit_wave runs
                      the queue's own sdc_lint on the kit (exact admission verdict, never a false fail).
 
+  regcap             (report-only; kit_regcap.py) ring bands, station banks and landing pads holding more flops than
+                     their place can: WARN lines naming the fix; OT_REGCAP=stop fails this type's kit only.
+
 The SDC landing window is checked by sdc_lint (kit_preflight sdc_and_ff_binding), which the wave runs right after
 this lint; it is not repeated here.
 
@@ -561,9 +564,24 @@ def lint(kd, plan_dir=None, yosys=True, image=IMAGE, mem_gb=8, probe_only=False)
         hook, hook_on = hook_status_nets(kd, (res.get("r") or ([],))[0])
     except Exception as error:            # noqa: BLE001
         hook, hook_on = [f"HOOK-RTL-NET not checked: {type(error).__name__}: {error}"], True
+    # CHECK-REGCAP 11-29 (owner): flops pinned to a ring band / station bank / pad vs the room there (kit_regcap.py).
+    # REPORT-ONLY (OT_REGCAP unset / report); OT_REGCAP=stop stops THIS type's kit on a RING / PAD finding, the fix named
+    # (BANK is advisory); off skips it.
+    regcap, mode, kit_regcap = [], os.environ.get("OT_REGCAP", "report"), None
+    if mode != "off":
+        try:
+            kit_regcap = __import__("kit_regcap")
+            regcap = kit_regcap.findings(kd)
+        except Exception as error:        # noqa: BLE001 -- an estimator that cannot run never fails a kit
+            regcap = [f"WARN REGCAP not checked: {type(error).__name__}: {error}"]
+        if mode == "stop":
+            hits = [w.replace("WARN ", "", 1) for w in kit_regcap.stoppers(regcap)] if kit_regcap else []
+            if hits:
+                checks["regcap"] = dict(verdict="FAIL", errors=hits[:40], n_errors=len(hits))
     bad = [f"{n}: {e}" for n, row in checks.items() for e in row["errors"]]
     return dict(schema="opentallas.kit_gen_lint.v1", kit=str(kd), verdict="FAIL" if bad else "PASS",
-                checks=checks, issues=bad, seat_miss=seat, hook_rtl_net=hook, hook_rtl_net_applies=hook_on, note="BUILD check (OWNER 12.27 d), not a sign-off check")
+                checks=checks, issues=bad, seat_miss=seat, hook_rtl_net=hook, hook_rtl_net_applies=hook_on, regcap=regcap,
+                note="BUILD check (OWNER 12.27 d), not a sign-off check")
 
 
 def main(argv=None):
@@ -587,6 +605,8 @@ def main(argv=None):
         print("  - GEN_LINT WARN", w)
     for w in rec.get("hook_rtl_net") or []:
         print("  - GEN_LINT WARN", w)          # report-only (P-HOOK-RTL-NET): rc unchanged
+    for w in rec.get("regcap") or []:
+        print("  - GEN_LINT WARN", w)          # report-only (CHECK-REGCAP): rc unchanged unless OT_REGCAP=stop
     return int(rec["verdict"] != "PASS")
 
 
