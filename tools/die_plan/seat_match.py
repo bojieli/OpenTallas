@@ -577,13 +577,16 @@ BRANCH_WARN = "SEAT-MISS-BRANCH WARN"    # key names a register of an `ifdef bra
 UNKNOWN_PROBE_WARN = "SEAT-MISS-UNKNOWN WARN"   # COORD 11-29: probe-only private kit (goal <= grt), only UNKNOWN keys -> typed WARN, recorded
 
 
-def kit_lines(kit, unknown_warn=False):
+def kit_lines(kit, unknown_warn=False, verified=()):
     """loud lines of a kit read: [] when every seat key has a register.  unknown_warn (COORD 11-29, private probe_only kits with goal at or
     below grt only): a kit whose failing keys are ALL UNKNOWN (none DEAD / CONFLICT) gets one typed UNKNOWN_PROBE_WARN line instead,
     so plan-key debt does not block measurement; DEAD / CONFLICT still fail, and sign-off / route kits never pass unknown_warn."""
     r = kit_scan(kit)
     if not r:
         return []
+    for k in verified:               # KEY-RESOLVE 11-29: a key the ELABORATED netlist holds is judged (only UNKNOWN is replaced)
+        if r["keys"].get(k) == "UNKNOWN":
+            r["keys"][k] = "OK-ELAB"
     br = sorted(k for k, x in r["keys"].items() if x == "DEAD-BRANCH")
     warn = [f"{BRANCH_WARN} {len(br)} of {r['n']} plan relay_sites keys name a register only an `ifdef branch this kit does not take has "
             f"(they seat nothing; re-key the plan; first: {', '.join(br[:3])})"] if br else []

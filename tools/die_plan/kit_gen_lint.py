@@ -178,6 +178,7 @@ def macro_tcl(kd):
 
 LINT_TCL = r"""yosys -import
 script /work/gen_lint_elab.ys
+yosys write_json /work/gen_lint_hier.json
 tee -q -o /work/gen_lint_check.log check
 @LANDING_FF@memory_collect
 set f [open /work/gen_lint_mem.tsv w]
@@ -425,7 +426,7 @@ def _run_yosys(kd, image, mem_gb, flatten):
     if pre:
         tcl = tcl.replace("yosys -import\n", "yosys -import\n" + pre, 1)
     (kd / "gen_lint.tcl").write_text(tcl)
-    for f in ("gen_lint_check.log", "gen_lint_mem.tsv", "gen_lint_macros.tsv"):
+    for f in ("gen_lint_check.log", "gen_lint_mem.tsv", "gen_lint_macros.tsv", "gen_lint_hier.json"):
         (kd / f).unlink(missing_ok=True)
     cmd = ["docker", "run", "--rm", f"--memory={mem_gb}g", f"--memory-swap={mem_gb}g", "-v", f"{kd}:/work",
            "--user", f"{os.getuid()}:{os.getgid()}", image, "bash", "-lc",
@@ -530,9 +531,24 @@ def lint(kd, plan_dir=None, yosys=True, image=IMAGE, mem_gb=8, probe_only=False)
             else (["not measured: yosys elaboration failed (see rtl_check)"], True))
     else:
         checks["rtl_check"] = checks["memory_bits"] = checks["macro_site_count"] = dict(verdict="NA", errors=[], n_errors=0)
+    # KEY-RESOLVE (OWNER 11-29): every seat / tap / station / region key against the elaborated netlist, BEFORE seat_miss: a renamed
+    # seat key is re-mapped and one naming no instance is dropped from istations.tcl, loudly (key_resolve.json + WARN lines), never silently.
+    keys_warn, verified = [], set()
+    hier = kd / "gen_lint_hier.json"
+    if hier.is_file():
+        try:
+            import key_resolve
+            kr = key_resolve.run(kd, hier, apply=os.environ.get("OT_KEY_RESOLVE", "1") != "0", verified=verified)
+            keys_warn = key_resolve.lines(kr)
+            checks["key_resolve"] = dict(verdict="WARN" if keys_warn else "PASS", errors=[], n_errors=0,
+                                         **({"warnings": keys_warn} if keys_warn else {}))
+        except Exception as error:            # noqa: BLE001 - a checker fault never changes the kit and never passes silently
+            keys_warn = [f"KEY-RESOLVE not checked: {type(error).__name__}: {error}"]
+            checks["key_resolve"] = dict(verdict="WARN", errors=[], n_errors=0, warnings=keys_warn)
+        hier.unlink(missing_ok=True)
     try:                                  # SEAT-MATCH 11-24; BLOCKING since KV-INT-R3 11-27 (C-RELAY-SEAT-KEYMISS): a plan seat key no register can hold fails the kit
         import seat_match
-        seat = seat_match.kit_lines(kd, unknown_warn=probe_only)
+        seat = seat_match.kit_lines(kd, unknown_warn=probe_only, **({"verified": verified} if verified else {}))
     except Exception as error:            # noqa: BLE001
         seat = [f"SEAT-MISS WARN not checked: {type(error).__name__}: {error}"]
     probe_warn = [w for w in seat if w.startswith("SEAT-MISS-UNKNOWN WARN")]
@@ -566,6 +582,8 @@ def main(argv=None):
     for i in rec["issues"][:30]:
         print("  - GEN_LINT FAIL", i)          # FAIL on every issue line: kit_wave.error_lines/classify read them
     for w in [w for w in rec.get("seat_miss") or [] if "not checked" in w or w.startswith("SEAT-MISS-UNKNOWN WARN")]:
+        print("  - GEN_LINT WARN", w)
+    for w in rec["checks"].get("key_resolve", {}).get("warnings") or []:
         print("  - GEN_LINT WARN", w)
     for w in rec.get("hook_rtl_net") or []:
         print("  - GEN_LINT WARN", w)          # report-only (P-HOOK-RTL-NET): rc unchanged
