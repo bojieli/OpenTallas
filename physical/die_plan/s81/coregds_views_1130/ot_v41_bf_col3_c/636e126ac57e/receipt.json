@@ -1,0 +1,30 @@
+{
+ "schema": "opentallas.view_receipt.v1",
+ "master": "ot_v41_bf_col3_c",
+ "lane": "S81-COREGDS",
+ "date": "2026-11-30",
+ "source_db": {
+  "sha256": "9228721635f516867f592fc7ef8878d56432b5356622d938bca4cf77b62803e3",
+  "signed_record": "08ba12e024c9301fb24830a699c40fa3b87840e11e3a6212e2ea92ca45172527"
+ },
+ "base_view_sha256": "cd64688b278c (col3_c_pw_1115)",
+ "defect": "bound view hides 1.65 um2 M4: 1416 own-pin wire stubs cut from OBS beside the pins",
+ "steps": [
+  "each hidden box added to the PIN of the port that owns the net (net read from the signed ODB)",
+  "view_eol_lint extend: own-wire OBS chains abutting a pin moved into that pin (1385)"
+ ],
+ "checks": {
+  "hidden_real_metal": "0 on M1-M9",
+  "pg_ports_false": "0 of 92",
+  "signal_pins": "1463/1463, all overlap bound pins, size unchanged",
+  "view_eol_rule": "PASS",
+  "view_alone_drt_R0": "100 markers vs 4165 for the bound view in the same harness (dense-pin harness, not a 0 proof)",
+  "view_alone_drt_MY": "both stop on harness maze route DRT-0255; no pin-access error",
+  "lib": "unchanged"
+ },
+ "gds": "gzip stream; layoutless ot_rom_4096x274_m8 cell filled with its LEF PIN+OBS geometry (the only model of the generated ROM)",
+ "files": {
+  "ot_v41_bf_col3_c.lef": "636e126ac57e00112d8a867f4e6c23108886951c49bb724e0032d7faa044f28b",
+  "ot_v41_bf_col3_c.gds": "c0f98efd3dff72e3a888c7173544387c5c90064d764b56597e4857fbe82fd708"
+ }
+}

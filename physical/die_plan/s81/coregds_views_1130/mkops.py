@@ -12,7 +12,7 @@ MAP = {"nnfd": {NF + ".lef": N + ".lef", "physical/die_plan/s81/pin_eol_fix_view
        "crs4": {CR + ".lef": C + "dsfd_cfifo_crs4/61a548a2c002/dsfd_cfifo_crs4.lef",
                 "physical/die_plan/s81/pin_eol_fix_views_1125b/dsfd_cfifo_crs4_abc3a50d/dsfd_cfifo_crs4.lef": C + "dsfd_cfifo_crs4/61a548a2c002/dsfd_cfifo_crs4.lef",
                 CR + "_tt.lib": C + "dsfd_cfifo_crs4/61a548a2c002/dsfd_cfifo_crs4_tt.lib", CR + "_ff.lib": C + "dsfd_cfifo_crs4/61a548a2c002/dsfd_cfifo_crs4_ff.lib"},
-       "col3": {"physical/die_plan/s81/cores/views/col3_c_pw_1115/ot_v41_bf_col3_c/ot_v41_bf_col3_c.lef": C + "ot_v41_bf_col3_c/@COL3@/ot_v41_bf_col3_c.lef"}}
+       "col3": {"physical/die_plan/s81/cores/views/col3_c_pw_1115/ot_v41_bf_col3_c/ot_v41_bf_col3_c.lef": C + "ot_v41_bf_col3_c/636e126ac57e/ot_v41_bf_col3_c.lef"}}
 MASTER = {"nnfd": "dsfd_node_NNfd", "crs4": "dsfd_cfifo_crs4", "col3": "ot_v41_bf_col3_c"}
 esc = lambda k: str(k).replace("~", "~0").replace("/", "~1")
 plan, out, which = sys.argv[1:4]
