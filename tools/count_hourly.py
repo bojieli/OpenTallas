@@ -84,9 +84,9 @@ def dnc_held_units(coord, index_lines, ledger=None):
         if m:
             places.append((m.group(1), m.group(2)))
         if any(path.startswith(d) for h, path in places for d in by_host.get(h, ())):
-            out.add(rid)
+            out.add(rid or "%s/%s" % (f[0], f[1]))      # a blank record id must never stand for every blank-id row
         if "%s/%s/" % (f[0], f[1]) in by_host.get("INDEX", ()):      # COORD 11-29: a row with no host path (view-only wrapper) is held by INDEX identity
-            out.add(rid)
+            out.add(rid or "%s/%s" % (f[0], f[1]))
     return out
 
 
@@ -102,7 +102,7 @@ def index_rows(index_json, honour_holds=True):
     held = dnc_held_units(COORD, lines) if honour_holds else set()
     for ln in lines:
         f = ln.split("\t")
-        if len(f) > 10 and f[0] in INDEX_DIES and f[7] not in revoked and f[3] not in held and f[10].startswith(("ARCHIVED", "RTX-FULL-AGI-META")):
+        if len(f) > 10 and f[0] in INDEX_DIES and f[7] not in revoked and (f[3] or "%s/%s" % (f[0], f[1])) not in held and f[10].startswith(("ARCHIVED", "RTX-FULL-AGI-META")):
             rows.append((f[0], f[1], f[2]))
     return rows
 
