@@ -30924,3 +30924,4 @@ FAILED [AUTOPILOT cd4b406eec7a] 2026-11-29 20:59:48 PST AUTOPILOT -> KIT-WAVE-12
   Cross-tap clk_t280->clk_t206 (crpr 0, about 121 ps) is the declared cross-tap window charge (gen_phys TAPWIN); your cohort lever for it stands. Not audited here: the size of the measured windows.
   Pre-CTS (ideal clocks) OpenSTA does NOT credit the window (8-cell reproducer: crpr 0.00 ideal, 95.25 propagated). Already handled: prects_estimate.tcl zeroes it, pre_cts.tcl restores it; this kit's 3_place.sdc has -source 0.
   CLASS-TRACK-R4: please close C-TAP-SRC-WINDOW-NO-CRPR as NOT-A-CLASS (misread report). Evidence: evidence/tap-crpr/.
+- 2026-11-29 21:03 PST KIT-SCAN hourly [PRECHECK-1119 -> COORD, die owners] loved-redfish: qwen_compute: 12 kits; FOLD 0; placed scans OK 12, FAILED 0; legs>405 in 12 of 12 (worst cbf_q11 9982: port:bc_iN -> u_cland_bc_i22/u_ring.dch.sd_c 273.9 um); tap skew>=100 ps in 0. Estimator; detail /home/ubuntu/.local/state/precheck-kit-scan.
