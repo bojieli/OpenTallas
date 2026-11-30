@@ -40,6 +40,12 @@ PROBE = r'''
 import os, re, json, time, subprocess
 now = time.time()
 MAXN = 40000
+def stage_age(now, stage_start, job_start):
+    """seconds the current ORFS stage has run in THIS job.  STALL-AGE-1129 (P-STALLWATCH-AGE-WRONG): a kit that starts from a copied / forked DB keeps the
+    old mtimes of the earlier stage logs (TOOL-RESET armD showed '4_1_cts 55h' minutes after its 18:21 launch), so the stage never starts before the job."""
+    return now - max(stage_start, job_start or 0)
+
+
 def walk_newest(root, maxdepth=5, maxn=MAXN):
     best = (0.0, None); n = 0
     root = root.rstrip('/') or '/'
@@ -348,8 +354,8 @@ def analyse(probes, lanes, a, now):
                 row['lane'] = row['ot_lane']           # FLOW-OPS-1000: the job's own OT_LANE beats the path guess
             if idle > lim:
                 row['verdict'] = 'STALLED'
-            elif o.get('running') and o.get('stage_start') and now - o['stage_start'] > a.stage_hours * 3600 and idle < lim:
-                row['verdict'] = 'RUNAWAY'; row['stage_age_s'] = now - o['stage_start']
+            elif o.get('running') and o.get('stage_start') and stage_age(now, o['stage_start'], j['start']) > a.stage_hours * 3600 and idle < lim:
+                row['verdict'] = 'RUNAWAY'; row['stage_age_s'] = stage_age(now, o['stage_start'], j['start'])
             else:
                 row['verdict'] = 'OK'
             rows.append(row)
