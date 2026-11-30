@@ -1,1 +1,2 @@
 - 2026-11-29 19:13 PST DONE [QC-R3-OVERSIZE-R2] ot-push-main otpush-key-cardinal-987715 on key-cardinal: rc=0 after 30 s, ended 19:13:33, log /srv/opentallas-scratch2/claude/QC-R3-OVERSIZE-R2/push.out, cmd: ot-push-main 
+- 2026-11-29 19:17 PST DONE [QC-R3-OVERSIZE-R2] ot-run oth-ubuntu-1642469-1796008163 on mighty-parakeet: rc=0 after 492 s, ended 03:17:30, log /srv/opentallas-scratch2/claude/QC-R3-OVERSIZE-R2/kit_w453.log, cmd: --priority die --mem 16 --threads 8 --hosts epyc13 --disk 5 --dir /srv/opentallas-scratch2/claude/QC-R3-OVERSIZE-R2/rk/qc_cland_w453_ew_b54c
