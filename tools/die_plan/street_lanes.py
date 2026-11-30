@@ -43,9 +43,12 @@ Rules (all distances are plan constants, no per-type numbers):
   MOVE      (fix --move T:RE:DX) shift the hard cores of T whose inst matches RE by DX um (grid-preserving multiple of
             4.32), refused when a moved core (+ halo) leaves the outline or meets another core (+ halo); relay sites,
             station regs and explicit sites inside a moved footprint are projected out (RE_PROTECT names refuse).
+  LANDFACE  (opt-in, check / fix --landface --bound-rtl DIR; landface.py) a dense core pin window takes one landing bank: a
+            landing-pad line whose kit segment form puts more than one stage per bit on the capture station gets
+            budgets.r_dly_lockup.<type>.pad_min_stations; other station buses' sites leave the window's 25-um landing zone.
 
-    street_lanes.py check PLAN [--types RE] [--out JSON]
-    street_lanes.py fix   PLAN --types T1,T2 --out-plan NEW.json --ops OPS.json [--ledger L.json] [--no-destack]
+    street_lanes.py check PLAN [--types RE] [--out JSON] [--landface --bound-rtl DIR [--ref-dirs D ..] [--repo DIR]]
+    street_lanes.py fix   PLAN --types T1,T2 --out-plan NEW.json --ops OPS.json [--ledger L.json] [--no-destack] [--landface ...]
     street_lanes.py colcheck PLAN [--types RE] [--out JSON]          (C-STREET-COL plan-level col_v / channel_h proxy)
     street_lanes.py colfix   PLAN --types T1,T2 --out-plan NEW.json --ops OPS.json [--ledger L.json]
 exit 0; `check` lists findings per type (rule, slot/hub, overlap um).  Never a gate.
@@ -69,6 +72,7 @@ import schema as S  # noqa: E402
 from gen_phys import type_pins  # noqa: E402
 import ft_corridor as FC  # noqa: E402
 import istation_channel as IC  # noqa: E402
+import landface as LF  # noqa: E402
 from tools.die_trial.legal_sites import RowAllocator  # noqa: E402
 
 SPINE_MIN = 3            # per-bit chains of one hub on one face axis that make a spine
@@ -2036,6 +2040,10 @@ def cmd_check(a):
                     print(f"   {x['rule']} bin x{x['bin'][0]:.0f} y{x['bin'][1]:.0f} {x['street']} {x['dir']} {x['util']} (other {x['util_other']}) :: {' '.join(x['chains'])}")
                 else:
                     print("  ", x)
+    if getattr(a, "landface", False):
+        for tn, f in LF.check_plan(raw, a, a.types).items():
+            rep.setdefault(tn, []).extend(f)
+            print(f"{tn}: " + " ".join(f"{k}={v}" for k, v in sorted(Counter(x["rule"] for x in f).items())))
     if a.out:
         Path(a.out).write_text(json.dumps(dict(schema="opentallas.street_lanes.check.v1", plan=a.plan,
                                                plan_sha256=hashlib.sha256(Path(a.plan).read_bytes()).hexdigest(),
@@ -2092,6 +2100,19 @@ def cmd_fix(a):
             print("   ", {k: v for k, v in r.items() if k != "path"})
     for tn in a.types.split(","):                 # schema.Plan may hold its own copy of the type dicts
         raw["partition_types"][tn] = P.types[tn]
+    if a.landface:                                # LANDFACE (landface.py) on the street-fixed types
+        die_dir, repo = LF._setup(a)
+        for tn in a.types.split(","):
+            t, log = raw["partition_types"][tn], []
+            lo = LF.fix_type(raw, tn, t, LF._rtl(a.bound_rtl, tn, t), die_dir, repo, log)
+            for o in lo:                          # one op per path: the first old (base plan), the last value
+                hit = next((p_ for p_ in ops if p_["path"] == o["path"]), None)
+                if hit is None:
+                    ops.append(o)
+                else:
+                    hit["value"] = o["value"]
+            ledger.setdefault(tn, {})["landface"] = log
+            print(f"{tn}: landface {len(lo)} ops", *log, sep="\n    ")
     Path(a.out_plan).write_text(json.dumps(raw) + "\n")
     Path(a.ops).write_text(json.dumps(dict(schema="plan_ops.v1", tool="tools/die_plan/street_lanes.py", base=a.plan,
                                            base_sha256=hashlib.sha256(Path(a.plan).read_bytes()).hexdigest(), ops=ops)) + "\n")
@@ -2111,6 +2132,9 @@ def main(argv=None):
     f.add_argument("--band", action="store_true", help="LEAFLEG chains get explicit band sites")
     f.add_argument("--move", action="append", help="T:INST_RE:DX shift matching hard cores of T by DX um")
     f.add_argument("--edge-risk", help="types whose EDGE-RISK streets are re-sited too (family members of an EDGE type)")
+    for p_ in (c, f):
+        p_.add_argument("--landface", action="store_true", help="also the LANDFACE rule (landface.py; needs --bound-rtl)")
+        LF.add_args(p_)
     cc = sub.add_parser("colcheck"); cc.add_argument("plan"); cc.add_argument("--types"); cc.add_argument("--out")
     cf = sub.add_parser("colfix"); cf.add_argument("plan"); cf.add_argument("--types", required=True)
     cf.add_argument("--out-plan", required=True); cf.add_argument("--ops", required=True); cf.add_argument("--ledger")
