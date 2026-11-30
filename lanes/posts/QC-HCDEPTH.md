@@ -1,0 +1,1 @@
+- 2026-11-29 21:45 PST DIED [QC-HCDEPTH] ot-run oth-ubuntu-3528948-1796017507 on civil-redfish: rc=3 after 5 s, ended 05:45:10, log none, cmd: --mem 24 --threads 16 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/QC-HCDEPTH/wt -- bash -c bash rtl/test/qwen_dv/hc_rdbank/run.sh / | class=NO-PATTERN cause=rc 3 after 5 s, no log
