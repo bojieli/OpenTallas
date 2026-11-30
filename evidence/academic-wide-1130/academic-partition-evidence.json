@@ -1,0 +1,1250 @@
+{
+  "observed_at": "2026-11-30T13:33:05+00:00",
+  "source": "intel2:/home/ubuntu/.local/state/fleet-viz/agidock_archive_index.json",
+  "scope": "Exact archived partitions. All seven original and added W13s hd_turn_a ODBs were independently verified by SHA-256. Archive eligibility records the any-plan index rules. Historical checkpoints establish partition measurements only. Current-plan identity and measured parent composition require additional matched receipts. Structural plan, clock provider, and pin observations are scoped to W14a.",
+  "partition_cases": [
+    {
+      "case": "historical_parent_pair_endpoint",
+      "die": "s81_head",
+      "type": "hd_host_w",
+      "kind": "t",
+      "record_sha256": "4e6fc09e58c7c6519e22b3ddc7867d18a8d282bcd1886990752961422d0778ef",
+      "odb_sha256": "4efcf1bacdb4fb5d225452dd0053100ceb9417929f1f564e7f1c46fd5c710ac1",
+      "archive": {
+        "status": "ARCHIVED-BOTH",
+        "archive_count_eligible": true,
+        "archive_db": "/archive/opentallas-signed-1114/s81_head/hd_host_w__outpad5_parent_1116/6_final.odb",
+        "rtx_db": "/home/ubuntu/signed-export-1114/s81_head/hd_host_w__outpad5_parent_1116/6_final.odb",
+        "odb_bytes": 658802277,
+        "display": null,
+        "signoff": "/archive/opentallas-signed-1114/s81_head/hd_host_w__outpad5_parent_1116/signoff.json",
+        "origin": "epyc8:/srv/opentallas-scratch2/claude/head-hw-eco/outpad5_fast2/kit_hd_host_w/signoff_outpad5/signoff.json",
+        "rtx_odb_sha256_verified": true,
+        "spef": "/home/ubuntu/signed-export-1114/s81_head/hd_host_w__outpad5_parent_1116/6_final.spef.zst",
+        "spef_archive_file_sha256": "a18be14b448e52adc00cbcbe63eca158acf8b8ae99b6e235e8c27c56ac5eb4c5"
+      },
+      "receipt": {
+        "origin": "epyc8:/srv/opentallas-scratch2/claude/head-hw-eco/outpad5_fast2/kit_hd_host_w/signoff_outpad5/signoff.json",
+        "signed_store": "intel2:/home/ubuntu/coord/signed-store/records/4e/4e6fc09e58c7c6519e22b3ddc7867d18a8d282bcd1886990752961422d0778ef.json.gz",
+        "signed_store_content_sha256": "794f9ed9f26251fc787237839f1a78f7a0edef4d3d60f039a3a4f3c3984818af",
+        "generated": "2026-11-17T07:44:48+00:00",
+        "src_commit": null,
+        "flow_tag": null,
+        "profile": "minimal",
+        "verdict": "SIGNED",
+        "parent": {
+          "problems": [
+            "matching real-parent PASS receipt missing"
+          ],
+          "provisional_views_allowed": true,
+          "release_qualified": false,
+          "status": "NEEDS_PARENT"
+        },
+        "rtx_signoff": "/home/ubuntu/signed-export-1114/s81_head/hd_host_w__outpad5_parent_1116/signoff.json",
+        "rtx_signoff_sha256": "4e6fc09e58c7c6519e22b3ddc7867d18a8d282bcd1886990752961422d0778ef",
+        "signoff_tool_commit": null,
+        "stage_metric_inputs": {
+          "5_2_route.json": "/srv/opentallas-scratch2/claude/head-hw-eco/outpad5_fast2/kit_hd_host_w/run/logs/asap7/dp_hd_host_w/base/5_2_route.json",
+          "5_1_grt.json": "/srv/opentallas-scratch2/claude/head-hw-eco/outpad5_fast2/kit_hd_host_w/run/logs/asap7/dp_hd_host_w/base/5_1_grt.json",
+          "6_report.json": "/srv/opentallas-scratch2/claude/head-hw-eco/outpad5_fast2/kit_hd_host_w/run/logs/asap7/dp_hd_host_w/base/6_report.json"
+        }
+      },
+      "metrics": {
+        "die_period_ps": 833.0,
+        "achieved_period_ps": 862.73,
+        "tt_setup_wns_ps": -29.73,
+        "tt_setup_tns_ps": -78.79,
+        "ff_hold_raw_wns_ps": -26.3,
+        "ff_hold_internal": {
+          "complete": true,
+          "reason": null,
+          "schema": "opentallas.internal_ff_hold.v1",
+          "source": "corners.ff.std_min_start.core_wns (complete internal census)",
+          "violators": 0,
+          "wns_ps": 0.0
+        },
+        "drc": {
+          "count": 0,
+          "source": "5_2_route.json",
+          "verdict": "PASS"
+        },
+        "antenna": {
+          "count": 0,
+          "source": "5_2_route.json",
+          "verdict": "PASS"
+        },
+        "count_pass": true
+      },
+      "merged_drc": {
+        "pending": false,
+        "pass_exact": false,
+        "receipt_rows": [],
+        "ledger": "intel2:/home/ubuntu/coord/lanes/MERGED-DRC.tsv"
+      },
+      "physical_finish": {
+        "signed_store_hashes_attested": true,
+        "report_readback_available": false
+      },
+      "attested_files": [
+        {
+          "path": "/srv/opentallas-scratch2/claude/head-hw-eco/outpad5_fast2/kit_hd_host_w/run/logs/asap7/dp_hd_host_w/base/5_2_route.json",
+          "bytes": 1555,
+          "sha256": "9c8a0d62b2bca66b6adc263bd1a140d4633c7103b6a13114ff5b9fc806977391"
+        },
+        {
+          "path": "/srv/opentallas-scratch2/claude/head-hw-eco/outpad5_fast2/kit_hd_host_w/run/logs/asap7/dp_hd_host_w/base/6_report.json",
+          "bytes": 3638,
+          "sha256": "7e85a525b45e31b74f2d64469407c443e0d8f9ee4e624221d1fb105bf4985db8"
+        },
+        {
+          "path": "/srv/opentallas-scratch2/claude/head-hw-eco/outpad5_fast2/kit_hd_host_w/run/results/asap7/dp_hd_host_w/base/6_final.spef",
+          "bytes": 279463373,
+          "sha256": "1d669c55953653d17609cda58c55a1c19ae193e21747680078add71bb8fea1a0"
+        }
+      ]
+    },
+    {
+      "case": "partition",
+      "die": "qwen_compute",
+      "type": "sle_su_l1__clc6d66f5b",
+      "kind": "t",
+      "record_sha256": "2540018a654103ae31ea505f14366161492873365330bff55f40619385e0a186",
+      "odb_sha256": "276c884f9b7d3f574062004451e55de13393dc9843113f8eab3efea4a1b26e53",
+      "archive": {
+        "status": "RTX-FULL-AGI-META",
+        "archive_count_eligible": true,
+        "archive_db": null,
+        "rtx_db": "/home/ubuntu/signed-export-1114/qwen_compute/sle_su_l1__clc6d66f5b__ax_276c884f9b/6_final.odb",
+        "odb_bytes": 917584929,
+        "display": "qwen_compute/sle_su_l1__clc6d66f5b__ax_276c884f9b/display",
+        "signoff": "/archive/opentallas-signed-1114/qwen_compute/sle_su_l1__clc6d66f5b__ax_276c884f9b/signoff.json",
+        "origin": "epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S4Q9N46C/items/sle_su_l1__clc6d66f5b/gen/sle_su_l1__clc6d66f5b/signoff/signoff.json",
+        "rtx_odb_sha256_verified": true,
+        "spef": "/home/ubuntu/signed-export-1114/qwen_compute/sle_su_l1__clc6d66f5b__ax_276c884f9b/6_final.spef.zst",
+        "spef_archive_file_sha256": "a65ed8473448bc59a8102d663342c9cbd28ee2408141d2087ff11783d99afc7e"
+      },
+      "receipt": {
+        "origin": "epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S4Q9N46C/items/sle_su_l1__clc6d66f5b/gen/sle_su_l1__clc6d66f5b/signoff/signoff.json",
+        "signed_store": "intel2:/home/ubuntu/coord/signed-store/records/25/2540018a654103ae31ea505f14366161492873365330bff55f40619385e0a186.json.gz",
+        "signed_store_content_sha256": "a6cbbde43f0ac33f167fb52af2f51fbcdbdce51b7c8b6be8f175a5ddfd6d6dad",
+        "generated": "2026-11-20T08:50:02+00:00",
+        "src_commit": null,
+        "flow_tag": null,
+        "profile": "minimal",
+        "verdict": "SIGNED",
+        "parent": {
+          "problems": [
+            "matching real-parent PASS receipt missing"
+          ],
+          "provisional_views_allowed": true,
+          "release_qualified": false,
+          "status": "NEEDS_PARENT"
+        },
+        "rtx_signoff": "/home/ubuntu/signed-export-1114/qwen_compute/sle_su_l1__clc6d66f5b__ax_276c884f9b/signoff.json",
+        "rtx_signoff_sha256": "2540018a654103ae31ea505f14366161492873365330bff55f40619385e0a186",
+        "signoff_tool_commit": null,
+        "stage_metric_inputs": {
+          "5_2_route.json": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S4Q9N46C/items/sle_su_l1__clc6d66f5b/gen/sle_su_l1__clc6d66f5b/run/logs/asap7/dp_sle_su_l1__clc6d66f5b/base/5_2_route.json",
+          "5_1_grt.json": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S4Q9N46C/items/sle_su_l1__clc6d66f5b/gen/sle_su_l1__clc6d66f5b/run/logs/asap7/dp_sle_su_l1__clc6d66f5b/base/5_1_grt.json",
+          "6_report.json": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S4Q9N46C/items/sle_su_l1__clc6d66f5b/gen/sle_su_l1__clc6d66f5b/run/logs/asap7/dp_sle_su_l1__clc6d66f5b/base/6_report.json"
+        },
+        "tool_stamp": {
+          "path": "epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S4Q9N46C/items/sle_su_l1__clc6d66f5b/gen/sle_su_l1__clc6d66f5b/tools_rev.json",
+          "sha256": "970f1fb2beeab138b66e70fa10e618f71d6eef97103ca3e36a5150b2c1315d51",
+          "runtime_path": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/rt_tools_launch/qwen_compute_n46_s0@37a098acb4e8",
+          "stage": "place",
+          "timestamp": null
+        }
+      },
+      "metrics": {
+        "die_period_ps": 833.0,
+        "achieved_period_ps": 833.0,
+        "tt_setup_wns_ps": 6.78,
+        "tt_setup_tns_ps": 0.0,
+        "ff_hold_raw_wns_ps": -102.24,
+        "ff_hold_internal": {
+          "complete": true,
+          "reason": null,
+          "schema": "opentallas.internal_ff_hold.v1",
+          "source": "corners.ff.std_min_start.core_wns (complete internal census)",
+          "violators": 0,
+          "wns_ps": 0.0
+        },
+        "drc": {
+          "count": 0,
+          "source": "5_2_route.json",
+          "verdict": "PASS"
+        },
+        "antenna": {
+          "count": 0,
+          "source": "5_2_route.json",
+          "verdict": "PASS"
+        },
+        "count_pass": true
+      },
+      "merged_drc": {
+        "pending": false,
+        "pass_exact": true,
+        "receipt_rows": [
+          [
+            "276c884f9b7d3f574062004451e55de13393dc9843113f8eab3efea4a1b26e53",
+            "2540018a654103ae31ea505f14366161492873365330bff55f40619385e0a186",
+            "epyc7:/srv/opentallas-scratch2/claude/autopilot/closed/qwen_compute/sle_su_l1__clc6d66f5b__eb1e73448b/kit/signoff",
+            "qwen_compute",
+            "sle_su_l1__clc6d66f5b",
+            "PASS",
+            "",
+            "2026-11-30"
+          ]
+        ],
+        "ledger": "intel2:/home/ubuntu/coord/lanes/MERGED-DRC.tsv"
+      },
+      "physical_finish": {
+        "source": "epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S4Q9N46C/items/sle_su_l1__clc6d66f5b/gen/sle_su_l1__clc6d66f5b/run/logs/asap7/dp_sle_su_l1__clc6d66f5b/base/6_report.json",
+        "sha256": "ee3030842aa50e75d14fde81f7269645a248e340c448e87236f1076c5d35ba80",
+        "signed_store_hash_matched": true,
+        "standard_cells_including_taps": 325864,
+        "hard_macros": 4,
+        "io_terminals": 6883,
+        "orfs_timing_setup_wns_ps": 6.77575,
+        "orfs_timing_hold_wns_ps": -113.486,
+        "finish_report_wallclock_lines": [
+          "Elapsed time: 12:24.39[h:]min:sec. CPU time: user 647.38 sys 23.01 (90%). Peak memory: 5145916KB."
+        ],
+        "finish_log_sha256": "2aa373ea6da8babf498a941c135baf35378ab491348319754c2e1075ddcdadaa"
+      },
+      "attested_files": [
+        {
+          "path": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S4Q9N46C/items/sle_su_l1__clc6d66f5b/gen/sle_su_l1__clc6d66f5b/run/logs/asap7/dp_sle_su_l1__clc6d66f5b/base/5_2_route.json",
+          "bytes": 1457,
+          "sha256": "f5dc8529e82cc4d35f5f7dbd78bdf10a375d1c3c4341d6205408d9d83e7f3ae1"
+        },
+        {
+          "path": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S4Q9N46C/items/sle_su_l1__clc6d66f5b/gen/sle_su_l1__clc6d66f5b/run/logs/asap7/dp_sle_su_l1__clc6d66f5b/base/6_report.json",
+          "bytes": 4115,
+          "sha256": "ee3030842aa50e75d14fde81f7269645a248e340c448e87236f1076c5d35ba80"
+        },
+        {
+          "path": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S4Q9N46C/items/sle_su_l1__clc6d66f5b/gen/sle_su_l1__clc6d66f5b/run/results/asap7/dp_sle_su_l1__clc6d66f5b/base/6_final.spef",
+          "bytes": 467217263,
+          "sha256": "b212e638f07a910e9562014ec539012aae2a54bb2ff1323c4f61adae2b7d3955"
+        },
+        {
+          "path": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S4Q9N46C/items/sle_su_l1__clc6d66f5b/gen/sle_su_l1__clc6d66f5b/tools_rev.json",
+          "bytes": 7146,
+          "sha256": "970f1fb2beeab138b66e70fa10e618f71d6eef97103ca3e36a5150b2c1315d51"
+        }
+      ]
+    },
+    {
+      "case": "macro_partition",
+      "die": "qwen_kvsys",
+      "type": "kv3_hub_Ei",
+      "kind": "t",
+      "record_sha256": "c3137ebd747be48099995d4236422a51d432d4615f8d14cc13593cc8dc92ba79",
+      "odb_sha256": "a72ab2fe3641b5fa623fdd97bc2253a215b971fec0fbabd0f669cd2230ca77ca",
+      "archive": {
+        "status": "RTX-FULL-AGI-META",
+        "archive_count_eligible": true,
+        "archive_db": null,
+        "rtx_db": "/home/ubuntu/signed-export-1114/qwen_kvsys/kv3_hub_Ei__ax_a72ab2fe36/6_final.odb",
+        "odb_bytes": 2823459211,
+        "display": "qwen_kvsys/kv3_hub_Ei__ax_a72ab2fe36/display",
+        "signoff": "/archive/opentallas-signed-1114/qwen_kvsys/kv3_hub_Ei__ax_a72ab2fe36/signoff.json",
+        "origin": "epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-D27d3/private/OPUS-FIX-KV-HUB-R6/kv3_hub_Ei_1122003611/gen/kv3_hub_Ei/signoff/signoff.json",
+        "rtx_odb_sha256_verified": true,
+        "spef": "/home/ubuntu/signed-export-1114/qwen_kvsys/kv3_hub_Ei__ax_a72ab2fe36/6_final.spef.zst",
+        "spef_archive_file_sha256": "58008962fe26f551bb82152f103155bd23eeb4ac71c65eb70e75e03a30d17646"
+      },
+      "receipt": {
+        "origin": "epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-D27d3/private/OPUS-FIX-KV-HUB-R6/kv3_hub_Ei_1122003611/gen/kv3_hub_Ei/signoff/signoff.json",
+        "signed_store": "intel2:/home/ubuntu/coord/signed-store/records/c3/c3137ebd747be48099995d4236422a51d432d4615f8d14cc13593cc8dc92ba79.json.gz",
+        "signed_store_content_sha256": "40c05898838823734ef0f289f6420fc2f4f16269f3de1b579ddcfc285ae7f8de",
+        "generated": "2026-11-23T00:28:00+00:00",
+        "src_commit": null,
+        "flow_tag": null,
+        "profile": "minimal",
+        "verdict": "SIGNED",
+        "parent": {
+          "problems": [
+            "matching real-parent PASS receipt missing"
+          ],
+          "provisional_views_allowed": true,
+          "release_qualified": false,
+          "status": "NEEDS_PARENT"
+        },
+        "rtx_signoff": "/home/ubuntu/signed-export-1114/qwen_kvsys/kv3_hub_Ei__ax_a72ab2fe36/signoff.json",
+        "rtx_signoff_sha256": "c3137ebd747be48099995d4236422a51d432d4615f8d14cc13593cc8dc92ba79",
+        "signoff_tool_commit": null,
+        "stage_metric_inputs": {
+          "5_2_route.json": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-D27d3/private/OPUS-FIX-KV-HUB-R6/kv3_hub_Ei_1122003611/gen/kv3_hub_Ei/run/logs/asap7/dp_kv3_hub_Ei/base/5_2_route.json",
+          "5_1_grt.json": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-D27d3/private/OPUS-FIX-KV-HUB-R6/kv3_hub_Ei_1122003611/gen/kv3_hub_Ei/run/logs/asap7/dp_kv3_hub_Ei/base/5_1_grt.json",
+          "6_report.json": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-D27d3/private/OPUS-FIX-KV-HUB-R6/kv3_hub_Ei_1122003611/gen/kv3_hub_Ei/run/logs/asap7/dp_kv3_hub_Ei/base/6_report.json"
+        },
+        "tool_stamp": {
+          "path": "epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-D27d3/private/OPUS-FIX-KV-HUB-R6/kv3_hub_Ei_1122003611/gen/kv3_hub_Ei/tools_rev.json",
+          "sha256": "b4434efe489c2d10f5a71ecc41004801389a7233106941762d13bbb78c1df950",
+          "runtime_path": "/srv/opentallas-scratch2/claude/rt/f66d2a090e69",
+          "stage": "place",
+          "timestamp": null
+        }
+      },
+      "metrics": {
+        "die_period_ps": 833.0,
+        "achieved_period_ps": 860.07,
+        "tt_setup_wns_ps": -27.07,
+        "tt_setup_tns_ps": -38.99,
+        "ff_hold_raw_wns_ps": -437.92,
+        "ff_hold_internal": {
+          "complete": true,
+          "reason": null,
+          "schema": "opentallas.internal_ff_hold.v1",
+          "source": "corners.ff.std_min_start.core_wns (complete internal census)",
+          "violators": 0,
+          "wns_ps": 0.0
+        },
+        "drc": {
+          "count": 0,
+          "source": "5_2_route.json",
+          "verdict": "PASS"
+        },
+        "antenna": {
+          "count": 0,
+          "source": "5_2_route.json",
+          "verdict": "PASS"
+        },
+        "count_pass": true
+      },
+      "merged_drc": {
+        "pending": false,
+        "pass_exact": true,
+        "receipt_rows": [
+          [
+            "a72ab2fe3641b5fa623fdd97bc2253a215b971fec0fbabd0f669cd2230ca77ca",
+            "c3137ebd747be48099995d4236422a51d432d4615f8d14cc13593cc8dc92ba79",
+            "epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-D27d3/private/OPUS-FIX-KV-HUB-R6/kv3_hub_Ei_1122003611/gen/kv3_hub_Ei/signoff",
+            "qwen_kvsys",
+            "kv3_hub_Ei",
+            "PASS",
+            "",
+            "2026-11-30"
+          ]
+        ],
+        "ledger": "intel2:/home/ubuntu/coord/lanes/MERGED-DRC.tsv"
+      },
+      "physical_finish": {
+        "source": "epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-D27d3/private/OPUS-FIX-KV-HUB-R6/kv3_hub_Ei_1122003611/gen/kv3_hub_Ei/run/logs/asap7/dp_kv3_hub_Ei/base/6_report.json",
+        "sha256": "fff1f35a60ffa22516206759ec790dd7efb32eaf0be4a41c1f6462cd40f27628",
+        "signed_store_hash_matched": true,
+        "standard_cells_including_taps": 574819,
+        "hard_macros": 7,
+        "io_terminals": 15502,
+        "orfs_timing_setup_wns_ps": -27.0699,
+        "orfs_timing_hold_wns_ps": -437.354,
+        "finish_report_wallclock_lines": [
+          "Elapsed time: 41:42.84[h:]min:sec. CPU time: user 2470.83 sys 72.82 (101%). Peak memory: 11836232KB."
+        ],
+        "finish_log_sha256": "67be1957873f452e2cf505a74ee91d3f25b0b951e46c58f3b610e0a8aae5661e"
+      },
+      "attested_files": [
+        {
+          "path": "/srv/opentallas-scratch2/claude/fable-fix-kv-hub/r3/rk/kv_cland_w1119_ew_86ca8/kits/kv_cland_w1119_ew_86ca8_synth0/run/results/asap7/kq_kv_cland_w1119_ew_86ca8_synth0/base/6_final.spef",
+          "bytes": 33116786,
+          "sha256": "2e849925fbe350ecac4097aa8e7443fb5a3b762631393eb26015f7607a18dcbd"
+        },
+        {
+          "path": "/srv/opentallas-scratch2/claude/fable-fix-kv-hub/r3/rk/kv_cland_w257_ew_aee53/kits/kv_cland_w257_ew_aee53_synth0/run/results/asap7/kq_kv_cland_w257_ew_aee53_synth0/base/6_final.spef",
+          "bytes": 7554036,
+          "sha256": "f946a2dac806c71510d552d059ab3ecd6320fb13914a02b4faa095980e3549e2"
+        },
+        {
+          "path": "/srv/opentallas-scratch2/claude/fable-fix-kv-hub/r3/rk/kv_cland_w292_ns_abd47/kits/kv_cland_w292_ns_abd47_synth0/run/results/asap7/kq_kv_cland_w292_ns_abd47_synth0/base/6_final.spef",
+          "bytes": 8969658,
+          "sha256": "ad5514b7691337fb57d69880ffd812f4cc9f7fbb97c375701944f734753f9614"
+        },
+        {
+          "path": "/srv/opentallas-scratch2/claude/fable-fix-kv-hub/r3/rk/kv_cland_w300_ew_ebc75/kits/kv_cland_w300_ew_ebc75_synth0/run/results/asap7/kq_kv_cland_w300_ew_ebc75_synth0/base/6_final.spef",
+          "bytes": 8914224,
+          "sha256": "b29715f87791d69899f3967db442edc50e329de024f7e7684b1903f230f17717"
+        },
+        {
+          "path": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-D27d3/private/OPUS-FIX-KV-HUB-R6/kv3_hub_Ei_1122003611/gen/kv3_hub_Ei/run/logs/asap7/dp_kv3_hub_Ei/base/5_2_route.json",
+          "bytes": 1568,
+          "sha256": "fecea38833de17c693bf6a06afe91ce16100ae5a64e9332fa8ef7b34d9dc74af"
+        },
+        {
+          "path": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-D27d3/private/OPUS-FIX-KV-HUB-R6/kv3_hub_Ei_1122003611/gen/kv3_hub_Ei/run/logs/asap7/dp_kv3_hub_Ei/base/6_report.json",
+          "bytes": 8181,
+          "sha256": "fff1f35a60ffa22516206759ec790dd7efb32eaf0be4a41c1f6462cd40f27628"
+        },
+        {
+          "path": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-D27d3/private/OPUS-FIX-KV-HUB-R6/kv3_hub_Ei_1122003611/gen/kv3_hub_Ei/run/results/asap7/dp_kv3_hub_Ei/base/6_final.spef",
+          "bytes": 708894743,
+          "sha256": "cfd33bd9a4293f90e478706bc4e9c041e6243f815c0ad34c9aaec56993eaa46d"
+        },
+        {
+          "path": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-D27d3/private/OPUS-FIX-KV-HUB-R6/kv3_hub_Ei_1122003611/gen/kv3_hub_Ei/tools_rev.json",
+          "bytes": 7445,
+          "sha256": "b4434efe489c2d10f5a71ecc41004801389a7233106941762d13bbb78c1df950"
+        }
+      ]
+    },
+    {
+      "case": "partition",
+      "die": "qwen_kvsys",
+      "type": "kv3_io_ft_v1",
+      "kind": "t",
+      "record_sha256": "4c335aadcbaa1150b9135646408891f71c7cf539f7402859aa5e7166ca9e68ad",
+      "odb_sha256": "f3a50db9d7ea5644f664693bebbd3b94a9ec621d719bc16ef9b790e74d2539f4",
+      "archive": {
+        "status": "RTX-FULL-AGI-META",
+        "archive_count_eligible": true,
+        "archive_db": null,
+        "rtx_db": "/home/ubuntu/signed-export-1114/qwen_kvsys/kv3_io_ft_v1__ax_f3a50db9d7/6_final.odb",
+        "odb_bytes": 1518299120,
+        "display": "qwen_kvsys/kv3_io_ft_v1__ax_f3a50db9d7/display",
+        "signoff": "/archive/opentallas-signed-1114/qwen_kvsys/kv3_io_ft_v1__ax_f3a50db9d7/signoff.json",
+        "origin": "epyc11:/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-D29/private/KV-ALLFIX/kv3_io_ft_v1_1124042320/gen/kv3_io_ft_v1/signoff/signoff.json",
+        "rtx_odb_sha256_verified": true,
+        "spef": "/home/ubuntu/signed-export-1114/qwen_kvsys/kv3_io_ft_v1__ax_f3a50db9d7/6_final.spef.zst",
+        "spef_archive_file_sha256": "2cba0bb9c4b41a53d0ff9f458a6ebcad145fada5cfab18184bc5bd91bbe059c0"
+      },
+      "receipt": {
+        "origin": "epyc11:/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-D29/private/KV-ALLFIX/kv3_io_ft_v1_1124042320/gen/kv3_io_ft_v1/signoff/signoff.json",
+        "signed_store": "intel2:/home/ubuntu/coord/signed-store/records/4c/4c335aadcbaa1150b9135646408891f71c7cf539f7402859aa5e7166ca9e68ad.json.gz",
+        "signed_store_content_sha256": "549264255cd3a3775db9ef0119e04e47a93735ca816d935680c97c61eeaf03ee",
+        "generated": "2026-11-24T17:20:34+00:00",
+        "src_commit": null,
+        "flow_tag": null,
+        "profile": "minimal",
+        "verdict": "SIGNED",
+        "parent": {
+          "problems": [
+            "matching real-parent PASS receipt missing"
+          ],
+          "provisional_views_allowed": true,
+          "release_qualified": false,
+          "status": "NEEDS_PARENT"
+        },
+        "rtx_signoff": "/home/ubuntu/signed-export-1114/qwen_kvsys/kv3_io_ft_v1__ax_f3a50db9d7/signoff.json",
+        "rtx_signoff_sha256": "4c335aadcbaa1150b9135646408891f71c7cf539f7402859aa5e7166ca9e68ad",
+        "signoff_tool_commit": null,
+        "stage_metric_inputs": {
+          "5_2_route.json": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-D29/private/KV-ALLFIX/kv3_io_ft_v1_1124042320/gen/kv3_io_ft_v1/run/logs/asap7/dp_kv3_io_ft_v1/base/5_2_route.json",
+          "5_1_grt.json": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-D29/private/KV-ALLFIX/kv3_io_ft_v1_1124042320/gen/kv3_io_ft_v1/run/logs/asap7/dp_kv3_io_ft_v1/base/5_1_grt.json",
+          "6_report.json": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-D29/private/KV-ALLFIX/kv3_io_ft_v1_1124042320/gen/kv3_io_ft_v1/run/logs/asap7/dp_kv3_io_ft_v1/base/6_report.json"
+        }
+      },
+      "metrics": {
+        "die_period_ps": 833.0,
+        "achieved_period_ps": 833.0,
+        "tt_setup_wns_ps": 86.28,
+        "tt_setup_tns_ps": 0.0,
+        "ff_hold_raw_wns_ps": -0.73,
+        "ff_hold_internal": {
+          "complete": true,
+          "reason": null,
+          "schema": "opentallas.internal_ff_hold.v1",
+          "source": "corners.ff.std_min_start.core_wns (complete internal census)",
+          "violators": 0,
+          "wns_ps": 0.0
+        },
+        "drc": {
+          "count": 0,
+          "source": "5_2_route.json",
+          "verdict": "PASS"
+        },
+        "antenna": {
+          "count": 0,
+          "source": "5_2_route.json",
+          "verdict": "PASS"
+        },
+        "count_pass": true
+      },
+      "merged_drc": {
+        "pending": false,
+        "pass_exact": false,
+        "receipt_rows": [],
+        "ledger": "intel2:/home/ubuntu/coord/lanes/MERGED-DRC.tsv"
+      },
+      "physical_finish": {
+        "signed_store_hashes_attested": true,
+        "report_readback_available": false
+      },
+      "attested_files": [
+        {
+          "path": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-D29/private/KV-ALLFIX/kv3_io_ft_v1_1124042320/gen/kv3_io_ft_v1/run/logs/asap7/dp_kv3_io_ft_v1/base/5_2_route.json",
+          "bytes": 1350,
+          "sha256": "c3d711329244a18ef7c204bfdc61a57e81f78d9a37e22171b72ccad29f85bea9"
+        },
+        {
+          "path": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-D29/private/KV-ALLFIX/kv3_io_ft_v1_1124042320/gen/kv3_io_ft_v1/run/logs/asap7/dp_kv3_io_ft_v1/base/6_report.json",
+          "bytes": 3884,
+          "sha256": "3b2d0fb9577708751aabfb8906d051317c3cd535ce3d9a797c1ee240302dcf43"
+        },
+        {
+          "path": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-D29/private/KV-ALLFIX/kv3_io_ft_v1_1124042320/gen/kv3_io_ft_v1/run/results/asap7/dp_kv3_io_ft_v1/base/6_final.spef",
+          "bytes": 197413017,
+          "sha256": "347c3d1fee103a49974e58ec15e7718a5fcf1b09914140e0694fe0b95cd57198"
+        },
+        {
+          "path": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-D29/private/KV-ALLFIX/kv3_io_ft_v1_1124042320/gen/kv3_io_ft_v1/tools_rev.json",
+          "bytes": 7583,
+          "sha256": "907b6243808f143139aa7657fbb4318a266767be62a3cf387dea9b7f2beec5c7"
+        }
+      ]
+    },
+    {
+      "case": "macro_partition",
+      "die": "s81_head",
+      "type": "hd_serdes",
+      "kind": "t",
+      "record_sha256": "fab52a82cbcf2c4f2654032fde735a602aad312677cf61041d25735c124e2427",
+      "odb_sha256": "3c080a48039af04e83b4febc87547e86191e47bf8d552e4a37c8f632b11f0ac5",
+      "archive": {
+        "status": "RTX-FULL-AGI-META",
+        "archive_count_eligible": true,
+        "archive_db": null,
+        "rtx_db": "/home/ubuntu/signed-export-1114/s81_head/hd_serdes__ax_3c080a4803/6_final.odb",
+        "odb_bytes": 2039573246,
+        "display": "s81_head/hd_serdes__ax_3c080a4803/display",
+        "signoff": "/archive/opentallas-signed-1114/s81_head/hd_serdes__ax_3c080a4803/signoff.json",
+        "origin": "epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w10_1125/private/HEAD-SERDES-R2/hd_serdes_1126092031/gen/hd_serdes/signoff/signoff.json",
+        "rtx_odb_sha256_verified": true,
+        "spef": "/home/ubuntu/signed-export-1114/s81_head/hd_serdes__ax_3c080a4803/6_final.spef.zst",
+        "spef_archive_file_sha256": "bdbf22da7b6349115815074f399d57e772a598a6e7fecfa8842e7cb10b615d46"
+      },
+      "receipt": {
+        "origin": "epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w10_1125/private/HEAD-SERDES-R2/hd_serdes_1126092031/gen/hd_serdes/signoff/signoff.json",
+        "signed_store": "intel2:/home/ubuntu/coord/signed-store/records/fa/fab52a82cbcf2c4f2654032fde735a602aad312677cf61041d25735c124e2427.json.gz",
+        "signed_store_content_sha256": "8d5ce37625f6145d444318f4f41bcb1f57371095fd5987cef7e293652f4f1fc2",
+        "generated": "2026-11-26T23:36:31+00:00",
+        "src_commit": null,
+        "flow_tag": null,
+        "profile": "minimal",
+        "verdict": "SIGNED",
+        "parent": {
+          "problems": [
+            "matching real-parent PASS receipt missing"
+          ],
+          "provisional_views_allowed": true,
+          "release_qualified": false,
+          "status": "NEEDS_PARENT"
+        },
+        "rtx_signoff": "/home/ubuntu/signed-export-1114/s81_head/hd_serdes__ax_3c080a4803/signoff.json",
+        "rtx_signoff_sha256": "fab52a82cbcf2c4f2654032fde735a602aad312677cf61041d25735c124e2427",
+        "signoff_tool_commit": null,
+        "stage_metric_inputs": {
+          "5_2_route.json": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w10_1125/private/HEAD-SERDES-R2/hd_serdes_1126092031/gen/hd_serdes/run/logs/asap7/dp_hd_serdes/base/5_2_route.json",
+          "5_1_grt.json": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w10_1125/private/HEAD-SERDES-R2/hd_serdes_1126092031/gen/hd_serdes/run/logs/asap7/dp_hd_serdes/base/5_1_grt.json",
+          "6_report.json": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w10_1125/private/HEAD-SERDES-R2/hd_serdes_1126092031/gen/hd_serdes/run/logs/asap7/dp_hd_serdes/base/6_report.json"
+        },
+        "tool_stamp": {
+          "path": "epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w10_1125/private/HEAD-SERDES-R2/hd_serdes_1126092031/gen/hd_serdes/tools_rev.json",
+          "sha256": "95f694c51451b994aa3861a7283c0852ad1edb3cf928e9395f32ff2ba1fe74dd",
+          "runtime_path": "/srv/opentallas-scratch2/claude/rt/9c1da228693f",
+          "stage": "place",
+          "timestamp": null
+        }
+      },
+      "metrics": {
+        "die_period_ps": 833.0,
+        "achieved_period_ps": 833.0,
+        "tt_setup_wns_ps": 0.99,
+        "tt_setup_tns_ps": 0.0,
+        "ff_hold_raw_wns_ps": -219.46,
+        "ff_hold_internal": {
+          "complete": true,
+          "reason": null,
+          "schema": "opentallas.internal_ff_hold.v1",
+          "source": "corners.ff.std_min_start.core_wns (complete internal census)",
+          "violators": 0,
+          "wns_ps": 0.0
+        },
+        "drc": {
+          "count": 0,
+          "source": "5_2_route.json",
+          "verdict": "PASS"
+        },
+        "antenna": {
+          "count": 0,
+          "source": "5_2_route.json",
+          "verdict": "PASS"
+        },
+        "count_pass": true
+      },
+      "merged_drc": {
+        "pending": false,
+        "pass_exact": true,
+        "receipt_rows": [
+          [
+            "3c080a48039af04e83b4febc87547e86191e47bf8d552e4a37c8f632b11f0ac5",
+            "fab52a82cbcf2c4f2654032fde735a602aad312677cf61041d25735c124e2427",
+            "epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w10_1125/private/HEAD-SERDES-R2/hd_serdes_1126092031/gen/hd_serdes/signoff",
+            "s81_head",
+            "hd_serdes",
+            "PASS",
+            "",
+            "2026-11-30"
+          ]
+        ],
+        "ledger": "intel2:/home/ubuntu/coord/lanes/MERGED-DRC.tsv"
+      },
+      "physical_finish": {
+        "source": "epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w10_1125/private/HEAD-SERDES-R2/hd_serdes_1126092031/gen/hd_serdes/run/logs/asap7/dp_hd_serdes/base/6_report.json",
+        "sha256": "012fd2e6563b69078881f882da2a0ff1c4f2f2646b0d3e52d1d96b6e123c3e4c",
+        "signed_store_hash_matched": true,
+        "standard_cells_including_taps": 366657,
+        "hard_macros": 3,
+        "io_terminals": 2226,
+        "orfs_timing_setup_wns_ps": 0.994538,
+        "orfs_timing_hold_wns_ps": -414.471,
+        "finish_report_wallclock_lines": [
+          "Elapsed time: 8:14.81[h:]min:sec. CPU time: user 518.55 sys 35.56 (111%). Peak memory: 8723036KB."
+        ],
+        "finish_log_sha256": "3366887c94583629b2fec6a0a2ccb5fcf821e426f3882a584575309a8ab5ae78"
+      },
+      "attested_files": [
+        {
+          "path": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w10_1125/private/HEAD-SERDES-R2/hd_serdes_1126092031/gen/hd_serdes/run/logs/asap7/dp_hd_serdes/base/5_2_route.json",
+          "bytes": 3947,
+          "sha256": "10b11dfa30e6f9d16ea50065b36c200e18e6559fbce843b4b428de3f5d2b758c"
+        },
+        {
+          "path": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w10_1125/private/HEAD-SERDES-R2/hd_serdes_1126092031/gen/hd_serdes/run/logs/asap7/dp_hd_serdes/base/6_report.json",
+          "bytes": 3707,
+          "sha256": "012fd2e6563b69078881f882da2a0ff1c4f2f2646b0d3e52d1d96b6e123c3e4c"
+        },
+        {
+          "path": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w10_1125/private/HEAD-SERDES-R2/hd_serdes_1126092031/gen/hd_serdes/run/results/asap7/dp_hd_serdes/base/6_final.spef",
+          "bytes": 553144699,
+          "sha256": "de16473da0280f6e944550f436acd8325449ac5b039b7c79cdfd938efb748112"
+        },
+        {
+          "path": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w10_1125/private/HEAD-SERDES-R2/hd_serdes_1126092031/gen/hd_serdes/tools_rev.json",
+          "bytes": 8151,
+          "sha256": "95f694c51451b994aa3861a7283c0852ad1edb3cf928e9395f32ff2ba1fe74dd"
+        }
+      ]
+    },
+    {
+      "case": "seam_harness_endpoint",
+      "die": "s81_head",
+      "type": "hd_turn_a",
+      "kind": "t",
+      "record_sha256": "b0b23db099a5aa6aa072a1abe904930f51b8a12573c739848eecf28cddb7fe0e",
+      "odb_sha256": "d1ad2183862681fdd0f0d27f2a627414c0968dd6295dcf499601f84bf6f8b26d",
+      "archive": {
+        "status": "RTX-FULL-AGI-META",
+        "archive_count_eligible": true,
+        "archive_db": null,
+        "rtx_db": "/home/ubuntu/signed-export-1114/s81_head/hd_turn_a__ax_d1ad218386/6_final.odb",
+        "odb_bytes": 234300920,
+        "display": "s81_head/hd_turn_a__ax_d1ad218386/display",
+        "signoff": "/archive/opentallas-signed-1114/s81_head/hd_turn_a__ax_d1ad218386/signoff.json",
+        "origin": "intel2:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w13s_1129/items/hd_turn_a/attempt_3/gen/hd_turn_a/signoff/signoff.json",
+        "rtx_odb_sha256_verified": true,
+        "spef": "/home/ubuntu/signed-export-1114/s81_head/hd_turn_a__ax_d1ad218386/6_final.spef",
+        "spef_archive_file_sha256": "d19adef04f8de7afa22aa858c393697b420cb0452d69805033391c6f8f177240"
+      },
+      "receipt": {
+        "origin": "intel2:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w13s_1129/items/hd_turn_a/attempt_3/gen/hd_turn_a/signoff/signoff.json",
+        "signed_store": "intel2:/home/ubuntu/coord/signed-store/records/b0/b0b23db099a5aa6aa072a1abe904930f51b8a12573c739848eecf28cddb7fe0e.json.gz",
+        "signed_store_content_sha256": "a61028e84fc8277201914d180c4468281511afb36d7bed5c985ea0bcb093f5f6",
+        "generated": "2026-11-29T22:28:30-08:00",
+        "src_commit": null,
+        "flow_tag": null,
+        "profile": "minimal",
+        "verdict": "SIGNED",
+        "parent": {
+          "problems": [
+            "matching real-parent PASS receipt missing"
+          ],
+          "provisional_views_allowed": true,
+          "release_qualified": false,
+          "status": "NEEDS_PARENT"
+        },
+        "rtx_signoff": "/home/ubuntu/signed-export-1114/s81_head/hd_turn_a__ax_d1ad218386/signoff.json",
+        "rtx_signoff_sha256": "b0b23db099a5aa6aa072a1abe904930f51b8a12573c739848eecf28cddb7fe0e",
+        "signoff_tool_commit": null,
+        "stage_metric_inputs": {
+          "5_2_route.json": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w13s_1129/items/hd_turn_a/attempt_3/gen/hd_turn_a/run/logs/asap7/dp_hd_turn_a/base/5_2_route.json",
+          "5_1_grt.json": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w13s_1129/items/hd_turn_a/attempt_3/gen/hd_turn_a/run/logs/asap7/dp_hd_turn_a/base/5_1_grt.json",
+          "6_report.json": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w13s_1129/items/hd_turn_a/attempt_3/gen/hd_turn_a/run/logs/asap7/dp_hd_turn_a/base/6_report.json"
+        },
+        "tool_stamp": {
+          "path": "intel2:/srv/opentallas-scratch2/claude/autopilot/closed/s81_head/hd_turn_a__6d2e187f0d__c56f6881704c/kit/tools_rev.json",
+          "sha256": "880c21c1cf77b8288ffc8eb7d9191bb8148bc03578ee8922bad0b3568a4195c6",
+          "runtime_path": "/srv/opentallas-scratch2/claude/rt/2e8f5941a3f5",
+          "stage": "place",
+          "timestamp": null
+        }
+      },
+      "metrics": {
+        "die_period_ps": 833.0,
+        "achieved_period_ps": 833.0,
+        "tt_setup_wns_ps": 111.73,
+        "tt_setup_tns_ps": 0.0,
+        "ff_hold_raw_wns_ps": -101.29,
+        "ff_hold_internal": {
+          "complete": true,
+          "reason": null,
+          "schema": "opentallas.internal_ff_hold.v1",
+          "source": "corners.ff.std_min_start.core_wns (complete internal census)",
+          "violators": 0,
+          "wns_ps": 0.0
+        },
+        "drc": {
+          "count": 0,
+          "source": "5_2_route.json",
+          "verdict": "PASS"
+        },
+        "antenna": {
+          "count": 0,
+          "source": "5_2_route.json",
+          "verdict": "PASS"
+        },
+        "count_pass": true
+      },
+      "merged_drc": {
+        "pending": false,
+        "pass_exact": false,
+        "receipt_rows": [],
+        "ledger": "intel2:/home/ubuntu/coord/lanes/MERGED-DRC.tsv"
+      },
+      "physical_finish": {
+        "source": "intel2:/srv/opentallas-scratch2/claude/autopilot/closed/s81_head/hd_turn_a__6d2e187f0d__c56f6881704c/logs/6_report.json",
+        "sha256": "91dfef999031dcfef54c4a089e968820abf846c55fa0cc760655724fdec8586e",
+        "signed_store_hash_matched": true,
+        "standard_cells_including_taps": 58126,
+        "hard_macros": 0,
+        "io_terminals": 1164,
+        "orfs_timing_setup_wns_ps": 112.649,
+        "orfs_timing_hold_wns_ps": -72.2719,
+        "finish_report_wallclock_lines": [
+          "Elapsed time: 1:16.66[h:]min:sec. CPU time: user 72.35 sys 6.31 (102%). Peak memory: 1712276KB."
+        ],
+        "finish_log_sha256": "36657819cbaa252134197c8058d1ec2cc5b3f5db3da757a6275d0b1289232606"
+      },
+      "attested_files": [
+        {
+          "path": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w13s_1129/items/hd_turn_a/attempt_3/gen/hd_turn_a/run/logs/asap7/dp_hd_turn_a/base/5_2_route.json",
+          "bytes": 1340,
+          "sha256": "0222a582dfc9e6e32863a2fa72dc0f835faea9003e67145d3ee8a613dbd57843"
+        },
+        {
+          "path": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w13s_1129/items/hd_turn_a/attempt_3/gen/hd_turn_a/run/logs/asap7/dp_hd_turn_a/base/6_report.json",
+          "bytes": 3679,
+          "sha256": "91dfef999031dcfef54c4a089e968820abf846c55fa0cc760655724fdec8586e"
+        },
+        {
+          "path": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w13s_1129/items/hd_turn_a/attempt_3/gen/hd_turn_a/run/results/asap7/dp_hd_turn_a/base/6_final.spef",
+          "bytes": 46015204,
+          "sha256": "d19adef04f8de7afa22aa858c393697b420cb0452d69805033391c6f8f177240"
+        },
+        {
+          "path": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w13s_1129/items/hd_turn_a/attempt_3/gen/hd_turn_a/tools_rev.json",
+          "bytes": 9019,
+          "sha256": "880c21c1cf77b8288ffc8eb7d9191bb8148bc03578ee8922bad0b3568a4195c6"
+        }
+      ]
+    },
+    {
+      "case": "partition",
+      "die": "s81",
+      "type": "slice_station__t42__cl4bd1432c",
+      "kind": "t",
+      "record_sha256": "08c21d9fb5a663df300d049325a1616cc6f1a97cc00d725ceb0b0ee64f942fd9",
+      "odb_sha256": "8bd2121bfdf600870205b66534af02876b4cb1fa0010fad6b893b9fbb375c7bf",
+      "archive": {
+        "status": "RTX-FULL-AGI-META",
+        "archive_count_eligible": true,
+        "archive_db": null,
+        "rtx_db": "/home/ubuntu/signed-export-1114/s81/slice_station__t42__cl4bd1432c__ax_8bd2121bfd/6_final.odb",
+        "odb_bytes": 2147996437,
+        "display": "s81/slice_station__t42__cl4bd1432c__ax_8bd2121bfd/display",
+        "signoff": "/archive/opentallas-signed-1114/s81/slice_station__t42__cl4bd1432c__ax_8bd2121bfd/signoff.json",
+        "origin": "intel2:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/items/slice_station__t42__cl4bd1432c/attempt_2/gen/slice_station__t42__cl4bd1432c/signoff/signoff.json",
+        "rtx_odb_sha256_verified": true,
+        "spef": "/home/ubuntu/signed-export-1114/s81/slice_station__t42__cl4bd1432c__ax_8bd2121bfd/6_final.spef",
+        "spef_archive_file_sha256": "d9f21ffa33312eb2a80e11f10376e55b065871f94e90f8230056329432c1eaf6"
+      },
+      "receipt": {
+        "origin": "intel2:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/items/slice_station__t42__cl4bd1432c/attempt_2/gen/slice_station__t42__cl4bd1432c/signoff/signoff.json",
+        "signed_store": "intel2:/home/ubuntu/coord/signed-store/records/08/08c21d9fb5a663df300d049325a1616cc6f1a97cc00d725ceb0b0ee64f942fd9.json.gz",
+        "signed_store_content_sha256": "105798bb7a195da3771ff286fe4586f25f5455aec9bd96cb390a6268126bb922",
+        "generated": "2026-11-30T02:53:01-08:00",
+        "src_commit": "3c913dbdfb23d46e6efd5c985186c2b0f3b2a0e6",
+        "flow_tag": "flow-20261113-my-s81",
+        "profile": "minimal",
+        "verdict": "SIGNED",
+        "parent": {
+          "problems": [
+            "matching real-parent PASS receipt missing"
+          ],
+          "provisional_views_allowed": true,
+          "release_qualified": false,
+          "status": "NEEDS_PARENT"
+        },
+        "rtx_signoff": "/home/ubuntu/signed-export-1114/s81/slice_station__t42__cl4bd1432c__ax_8bd2121bfd/signoff.json",
+        "rtx_signoff_sha256": "08c21d9fb5a663df300d049325a1616cc6f1a97cc00d725ceb0b0ee64f942fd9",
+        "signoff_tool_commit": null,
+        "stage_metric_inputs": {
+          "5_2_route.json": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/items/slice_station__t42__cl4bd1432c/attempt_2/gen/slice_station__t42__cl4bd1432c/run/logs/asap7/dp_slice_station__t42__cl4bd1432c/base/5_2_route.json",
+          "5_1_grt.json": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/items/slice_station__t42__cl4bd1432c/attempt_2/gen/slice_station__t42__cl4bd1432c/run/logs/asap7/dp_slice_station__t42__cl4bd1432c/base/5_1_grt.json",
+          "6_report.json": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/items/slice_station__t42__cl4bd1432c/attempt_2/gen/slice_station__t42__cl4bd1432c/run/logs/asap7/dp_slice_station__t42__cl4bd1432c/base/6_report.json"
+        },
+        "tool_stamp": {
+          "path": "intel2:/srv/opentallas-scratch2/claude/autopilot/closed/s81/slice_station__t42__cl4bd1432c__3c913dbdfb/kit/tools_rev.json",
+          "sha256": "0e58f2310145da2443384a9eea2541ef8c711a09283b3cb824e5bf1dc1f62abb",
+          "runtime_path": "/srv/opentallas-scratch2/claude/rt/668d05adf8af",
+          "stage": "place",
+          "timestamp": null
+        }
+      },
+      "metrics": {
+        "die_period_ps": 833.0,
+        "achieved_period_ps": 833.0,
+        "tt_setup_wns_ps": 133.55,
+        "tt_setup_tns_ps": 0.0,
+        "ff_hold_raw_wns_ps": -49.74,
+        "ff_hold_internal": {
+          "complete": true,
+          "reason": null,
+          "schema": "opentallas.internal_ff_hold.v1",
+          "source": "corners.ff.std_min_start.core_wns (complete internal census)",
+          "violators": 0,
+          "wns_ps": 0.0
+        },
+        "drc": {
+          "count": 0,
+          "source": "5_2_route.json",
+          "verdict": "PASS"
+        },
+        "antenna": {
+          "count": 0,
+          "source": "5_2_route.json",
+          "verdict": "PASS"
+        },
+        "count_pass": true
+      },
+      "merged_drc": {
+        "pending": false,
+        "pass_exact": false,
+        "receipt_rows": [],
+        "ledger": "intel2:/home/ubuntu/coord/lanes/MERGED-DRC.tsv"
+      },
+      "physical_finish": {
+        "source": "intel2:/srv/opentallas-scratch2/claude/autopilot/closed/s81/slice_station__t42__cl4bd1432c__3c913dbdfb/logs/6_report.json",
+        "sha256": "3b83edd2d3180f52cac9503822218c82c9187e2dcbd08c0a470d6bb225074961",
+        "signed_store_hash_matched": true,
+        "standard_cells_including_taps": 331195,
+        "hard_macros": 0,
+        "io_terminals": 10011,
+        "orfs_timing_setup_wns_ps": 133.552,
+        "orfs_timing_hold_wns_ps": -46.003,
+        "finish_report_wallclock_lines": [
+          "Elapsed time: 11:50.33[h:]min:sec. CPU time: user 727.20 sys 54.24 (110%). Peak memory: 8016836KB."
+        ],
+        "finish_log_sha256": "1771b632eda511f8d5846335d8822af83984d051f86962169d64391544bde91a"
+      },
+      "attested_files": [
+        {
+          "path": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/items/slice_station__t42__cl4bd1432c/attempt_2/gen/slice_station__t42__cl4bd1432c/run/logs/asap7/dp_slice_station__t42__cl4bd1432c/base/5_2_route.json",
+          "bytes": 1661,
+          "sha256": "dde27c0b62f2338e464d8e61e27a0e01e0fc953e426cb6ff56e6e5621d6c33a5"
+        },
+        {
+          "path": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/items/slice_station__t42__cl4bd1432c/attempt_2/gen/slice_station__t42__cl4bd1432c/run/logs/asap7/dp_slice_station__t42__cl4bd1432c/base/6_report.json",
+          "bytes": 4011,
+          "sha256": "3b83edd2d3180f52cac9503822218c82c9187e2dcbd08c0a470d6bb225074961"
+        },
+        {
+          "path": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/items/slice_station__t42__cl4bd1432c/attempt_2/gen/slice_station__t42__cl4bd1432c/run/results/asap7/dp_slice_station__t42__cl4bd1432c/base/6_final.spef",
+          "bytes": 324092724,
+          "sha256": "d9f21ffa33312eb2a80e11f10376e55b065871f94e90f8230056329432c1eaf6"
+        },
+        {
+          "path": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/items/slice_station__t42__cl4bd1432c/attempt_2/gen/slice_station__t42__cl4bd1432c/tools_rev.json",
+          "bytes": 9141,
+          "sha256": "0e58f2310145da2443384a9eea2541ef8c711a09283b3cb824e5bf1dc1f62abb"
+        }
+      ]
+    },
+    {
+      "case": "partition",
+      "die": "s81_head",
+      "type": "hd_turn_b",
+      "kind": "t",
+      "record_sha256": "95c085d86ae3a6f72da15d98549f7ff832c943cf7c1b37db1da49c7886f68ef6",
+      "odb_sha256": "4acee67e5567fb737f89149aef442f0b5caee03eb2838289531d32cf3fe424f6",
+      "archive": {
+        "status": "RTX-FULL-AGI-META",
+        "archive_count_eligible": true,
+        "archive_db": null,
+        "rtx_db": "/home/ubuntu/signed-export-1114/s81_head/hd_turn_b__ax_4acee67e55/6_final.odb",
+        "odb_bytes": 172863677,
+        "display": "s81_head/hd_turn_b__ax_4acee67e55/display",
+        "signoff": "/archive/opentallas-signed-1114/s81_head/hd_turn_b__ax_4acee67e55/signoff.json",
+        "origin": "epyc9:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w13s_1129/items/hd_turn_b/attempt_3/gen/hd_turn_b/signoff/signoff.json",
+        "rtx_odb_sha256_verified": true,
+        "spef": "/home/ubuntu/signed-export-1114/s81_head/hd_turn_b__ax_4acee67e55/6_final.spef",
+        "spef_archive_file_sha256": "3d641daddff9ac06105940c2244d4b00e5fb1f9c92ebcf2d67934ac6c20527c1"
+      },
+      "receipt": {
+        "origin": "epyc9:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w13s_1129/items/hd_turn_b/attempt_3/gen/hd_turn_b/signoff/signoff.json",
+        "signed_store": "intel2:/home/ubuntu/coord/signed-store/records/95/95c085d86ae3a6f72da15d98549f7ff832c943cf7c1b37db1da49c7886f68ef6.json.gz",
+        "signed_store_content_sha256": "bf7fa9d92b6cef8248cab63952bd3d2153c5b575e68e47af8ab40251e3a03d62",
+        "generated": "2026-11-30T03:09:24-08:00",
+        "src_commit": "6d2e187f0d65645adccddd12e68fc4f763dcf556",
+        "flow_tag": "flow-20261117-jh-head",
+        "profile": "minimal",
+        "verdict": "SIGNED",
+        "parent": {
+          "problems": [
+            "matching real-parent PASS receipt missing"
+          ],
+          "provisional_views_allowed": true,
+          "release_qualified": false,
+          "status": "NEEDS_PARENT"
+        },
+        "rtx_signoff": "/home/ubuntu/signed-export-1114/s81_head/hd_turn_b__ax_4acee67e55/signoff.json",
+        "rtx_signoff_sha256": "95c085d86ae3a6f72da15d98549f7ff832c943cf7c1b37db1da49c7886f68ef6",
+        "signoff_tool_commit": null,
+        "stage_metric_inputs": {
+          "5_2_route.json": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w13s_1129/items/hd_turn_b/attempt_3/gen/hd_turn_b/run/logs/asap7/dp_hd_turn_b/base/5_2_route.json",
+          "5_1_grt.json": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w13s_1129/items/hd_turn_b/attempt_3/gen/hd_turn_b/run/logs/asap7/dp_hd_turn_b/base/5_1_grt.json",
+          "6_report.json": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w13s_1129/items/hd_turn_b/attempt_3/gen/hd_turn_b/run/logs/asap7/dp_hd_turn_b/base/6_report.json"
+        },
+        "tool_stamp": {
+          "path": "epyc9:/srv/opentallas-scratch2/claude/autopilot/closed/s81_head/hd_turn_b__6d2e187f0d/kit/tools_rev.json",
+          "sha256": "ef93b3bd6a1d6f7e81a3e12e7af460e6d39afd482beee8f7b441f6434e0aab56",
+          "runtime_path": "/srv/opentallas-scratch2/claude/rt/accd8f136ab4",
+          "stage": "place",
+          "timestamp": null
+        }
+      },
+      "metrics": {
+        "die_period_ps": 833.0,
+        "achieved_period_ps": 833.0,
+        "tt_setup_wns_ps": 29.89,
+        "tt_setup_tns_ps": 0.0,
+        "ff_hold_raw_wns_ps": -73.98,
+        "ff_hold_internal": {
+          "complete": true,
+          "reason": null,
+          "schema": "opentallas.internal_ff_hold.v1",
+          "source": "corners.ff.std_min_start.core_wns (complete internal census)",
+          "violators": 0,
+          "wns_ps": 0.0
+        },
+        "drc": {
+          "count": 0,
+          "source": "5_2_route.json",
+          "verdict": "PASS"
+        },
+        "antenna": {
+          "count": 0,
+          "source": "5_2_route.json",
+          "verdict": "PASS"
+        },
+        "count_pass": true
+      },
+      "merged_drc": {
+        "pending": false,
+        "pass_exact": false,
+        "receipt_rows": [],
+        "ledger": "intel2:/home/ubuntu/coord/lanes/MERGED-DRC.tsv"
+      },
+      "physical_finish": {
+        "source": "epyc9:/srv/opentallas-scratch2/claude/autopilot/closed/s81_head/hd_turn_b__6d2e187f0d/logs/6_report.json",
+        "sha256": "3766e64faf6988d75b0067e83f1d5c0c20e6f99e45567434245a24aa08f3eaa8",
+        "signed_store_hash_matched": true,
+        "standard_cells_including_taps": 48503,
+        "hard_macros": 0,
+        "io_terminals": 1160,
+        "orfs_timing_setup_wns_ps": 35.3573,
+        "orfs_timing_hold_wns_ps": -56.6436,
+        "finish_report_wallclock_lines": [
+          "Elapsed time: 1:25.09[h:]min:sec. CPU time: user 81.28 sys 7.25 (104%). Peak memory: 1547108KB."
+        ],
+        "finish_log_sha256": "d76ebf5344460ff75529214d8f834e04aeff65feb23708f9b55e2119d2be47ff"
+      },
+      "attested_files": [
+        {
+          "path": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w13s_1129/items/hd_turn_b/attempt_3/gen/hd_turn_b/run/logs/asap7/dp_hd_turn_b/base/5_2_route.json",
+          "bytes": 1752,
+          "sha256": "ed4e5f377c37460f1bed977e4fbb944b7a8bbd548d28e9412935fbb347f9b863"
+        },
+        {
+          "path": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w13s_1129/items/hd_turn_b/attempt_3/gen/hd_turn_b/run/logs/asap7/dp_hd_turn_b/base/6_report.json",
+          "bytes": 3677,
+          "sha256": "3766e64faf6988d75b0067e83f1d5c0c20e6f99e45567434245a24aa08f3eaa8"
+        },
+        {
+          "path": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w13s_1129/items/hd_turn_b/attempt_3/gen/hd_turn_b/run/results/asap7/dp_hd_turn_b/base/6_final.spef",
+          "bytes": 52259942,
+          "sha256": "3d641daddff9ac06105940c2244d4b00e5fb1f9c92ebcf2d67934ac6c20527c1"
+        },
+        {
+          "path": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w13s_1129/items/hd_turn_b/attempt_3/gen/hd_turn_b/tools_rev.json",
+          "bytes": 9248,
+          "sha256": "ef93b3bd6a1d6f7e81a3e12e7af460e6d39afd482beee8f7b441f6434e0aab56"
+        }
+      ]
+    }
+  ],
+  "schema": "opentallas.academic_partition_evidence.v1",
+  "head_width_cases": {
+    "primary": {
+      "port_ids": [
+        "kd__0",
+        "ku__0"
+      ],
+      "width_per_direction_bits": 1104,
+      "ports": [
+        {
+          "id": "kd__0",
+          "src": {
+            "part": "ctl",
+            "bus": "lepk_o0"
+          },
+          "dst": {
+            "part": "lep0N",
+            "bus": "lepk_i0"
+          },
+          "width": 1104,
+          "kind": "data"
+        },
+        {
+          "id": "ku__0",
+          "src": {
+            "part": "lep0N",
+            "bus": "lepk_o0"
+          },
+          "dst": {
+            "part": "ctl",
+            "bus": "lepk_i0"
+          },
+          "width": 1104,
+          "kind": "data"
+        }
+      ],
+      "latency_cycles_forward_reverse": [
+        5,
+        6
+      ],
+      "plan_sha256": "24ed59fea755d023de44bec76a3a61a2af34f73bb058298da4c9d63d9ffe5a56",
+      "sealed_source_sha256": "09871a954648da0fe0ba230e152903895fa3f00da71abdbcb07faa914a8bdc56",
+      "sealed_latency_sha256": "4c85242943e2e37f45a5790ebe4189f90536a221fc337c922bd26cc033fe51ea",
+      "sealed_form_gate": "epyc13:/srv/opentallas-scratch2/claude/HEAD-FORM-R4/form/gate_w14a_24ed/summary.json",
+      "local_endpoints": [
+        "ctl",
+        "lep0N"
+      ],
+      "status": "SEALED_PLAN_AND_LATENCY_PARENT_UNMEASURED"
+    },
+    "rehearsal": {
+      "plan_sha256": "24ed59fea755d023de44bec76a3a61a2af34f73bb058298da4c9d63d9ffe5a56",
+      "port": {
+        "id": "chE0_t__1",
+        "src": {
+          "part": "turnE0a",
+          "bus": "t_o"
+        },
+        "dst": {
+          "part": "turnE0b",
+          "bus": "t_i"
+        },
+        "width": 565,
+        "kind": "data",
+        "face": "S",
+        "window_um": [
+          17439.84,
+          17604.512
+        ],
+        "layers": [
+          "M5",
+          "M7"
+        ],
+        "order": "lsb_high"
+      },
+      "launch": {
+        "partition": "turnE0a",
+        "type": "hd_turn_a",
+        "def": "/home/ubuntu/signed-export-1114/s81_head/hd_turn_a__ax_d1ad218386/6_final.def",
+        "def_sha256": "53dd302c70cca0a1dba513d1f8747ac161464e686626f1859cad12ce41b0c26b",
+        "local_clock_xy_um": [
+          86.88,
+          2.656
+        ],
+        "clock_layer": "M7",
+        "clock_name": "fclk_out_t_o",
+        "archived_root_taps": [
+          "clk",
+          "clk_t1",
+          "clk_t2",
+          "clk_t3",
+          "clk_t4",
+          "clk_t5",
+          "clk_t6"
+        ],
+        "current_root_taps": [
+          "clk",
+          "clk_t1",
+          "clk_t2",
+          "clk_t3",
+          "clk_t4"
+        ],
+        "current_root_taps_match": false,
+        "older_matching_provider_candidate": {
+          "odb": "/home/ubuntu/signed-export-1114/s81_head/hd_turn_a__ax_fdb8b810ce/6_final.odb",
+          "odb_sha256": "fdb8b810cea27cafd5f0d70f4c646dfbbe557128634e1087ee28111ea05729ed",
+          "record_sha256": "b9a9f8af1f49202dacb1b99f3d7b19bfda5a36c84a04d9a38404dfda2dbc845b",
+          "archive_admitted": true,
+          "archived_tt_setup_ps": 119.56,
+          "root_taps": [
+            "clk",
+            "clk_t1",
+            "clk_t2",
+            "clk_t3",
+            "clk_t4"
+          ],
+          "along_seam_payload_mismatch_um": 0.0,
+          "scope": "Historical rehearsal only. The older view matches the snapshotted provider tap names, while W14a generated logical top calls seven root taps."
+        },
+        "generated_plan_root_taps": [
+          "clk",
+          "clk_t1",
+          "clk_t2",
+          "clk_t3",
+          "clk_t4",
+          "clk_t5",
+          "clk_t6"
+        ],
+        "generated_plan_taps_match_archived": true,
+        "generated_plan_taps_missing_from_snapshot_provider": [
+          "clk_t5",
+          "clk_t6"
+        ]
+      },
+      "capture": {
+        "partition": "turnE0b",
+        "type": "hd_turn_b",
+        "def": "/home/ubuntu/signed-export-1114/s81_head/hd_turn_b__ax_4acee67e55/6_final.def",
+        "def_sha256": "9777e9153f9718f4089c8297d07b30cddade9112393c56a32fd161b679a7d3c7",
+        "local_clock_xy_um": [
+          86.88,
+          697.184
+        ],
+        "clock_layer": "M7",
+        "clock_name": "fclk_in_t_i",
+        "archived_root_taps": [
+          "clk",
+          "clk_t1",
+          "clk_t2",
+          "clk_t3",
+          "clk_t4"
+        ],
+        "current_root_taps": [
+          "clk",
+          "clk_t1",
+          "clk_t2",
+          "clk_t3",
+          "clk_t4"
+        ],
+        "current_root_taps_match": true,
+        "generated_plan_root_taps": [
+          "clk",
+          "clk_t1",
+          "clk_t2",
+          "clk_t3",
+          "clk_t4"
+        ],
+        "generated_plan_taps_match_archived": true,
+        "generated_plan_taps_missing_from_snapshot_provider": []
+      },
+      "physical_payload_pins": 565,
+      "physical_endpoint_bus_bits": 566,
+      "max_payload_along_seam_center_mismatch_um": 0.0,
+      "max_payload_across_seam_center_gap_um": 0.192,
+      "same_layer_payload_bits": 565,
+      "payload_layers_by_pair": [
+        [
+          "M5",
+          "M5",
+          283
+        ],
+        [
+          "M7",
+          "M7",
+          282
+        ]
+      ],
+      "clock_center_deltas_um": [
+        0.0,
+        5.312
+      ],
+      "scope": "Static archived DEF pin checks and current clock tap name census. Parent route/extraction, boundary timing, companion width and pin load/slew compatibility remain independent checks.",
+      "current_ctree_sha256": "cc57a825cc2b4877575c0129b088e0139a15dbaa22d6711f4d380367c4bec11d",
+      "generated_plain_structural_top_sha256": "be9cf62acca3a13833fe863ef9528edb2b89ce3356b09ecefe49b814a7b39d8e",
+      "generated_plain_top_scope": "Raw die_sta top replay confirms the physical payload includes one companion bit (wire [565:0]) and the declared root tap ABI. For forwarded-clock and ring monitor wiring use the landed top from gen.py rtl with the sealed sidecar.",
+      "run_inputs_pending": [
+        "Exact W14a landed cut with all clock, START/reset and seam monitor companions",
+        "Extracted clock provider with taps that match the W14a endpoint views",
+        "Routed and extracted parent seam SPEF paired to the endpoint SPEFs",
+        "Matched library deck, function/latency test, both TT and FF endpoint-path coverage"
+      ],
+      "sta_command_template": [
+        "python3",
+        "${runtime}/tools/die_plan/die_sta.py",
+        "run",
+        "--top",
+        "${landed_two_partition_structural_v}",
+        "--parts",
+        "${exact_endpoint_views_dir}",
+        "--mode",
+        "flat",
+        "--corner",
+        "TT",
+        "--corner",
+        "FF",
+        "--period-ps",
+        "833",
+        "--spine-tree",
+        "${matching_extracted_ctree_dir}",
+        "--die-spef",
+        "${routed_parent_spef}",
+        "--out",
+        "${receipt_dir}"
+      ],
+      "io_hold_command_template": [
+        "python3",
+        "${runtime}/tools/die_plan/io_hold_parent.py",
+        "-",
+        "${receipt_dir}/die_sta.json",
+        "--all-seams",
+        "--out",
+        "${receipt_dir}/io_hold_parent.json"
+      ],
+      "status": "STATIC_PIN_MATCH_CLOCK_PROVIDER_MISMATCH_PARENT_UNMEASURED"
+    },
+    "historical_host_w_pair": {
+      "status": "REPORTED_MEASUREMENT_RAW_DIE_STA_UNAVAILABLE",
+      "reused_as_current_closure": false,
+      "older_widths_bits": [
+        513,
+        515
+      ],
+      "current_W14a_widths_bits": [
+        512,
+        514
+      ],
+      "exact_origin_odb_sha256": "4efcf1bacdb4fb5d225452dd0053100ceb9417929f1f564e7f1c46fd5c710ac1",
+      "published_log_commit": "f1b01fbf064d75c006d4e35aa8e408b3ff458e16",
+      "published_log_path": "lanes/posts/HEAD-HW-ECO.md:13",
+      "original_parent_raw_path": "epyc7:/srv/opentallas-scratch2/claude/head-hw-parent_pad5/run/die_sta.json",
+      "parent_runner_log_sha256": "e842fab7e0b2cdce90c3dc645a4b8905e4798d29195682956fd95ad6a52eecb4"
+    }
+  }
+}

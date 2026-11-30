@@ -1,0 +1,13 @@
+{
+  "status": "NO_CANDIDATES",
+  "die": "s81_head",
+  "event": "head_rp21z20NF15f_r18w14a_1130",
+  "candidate_sha256": "2b67cdca804524cb257073b2906edbbbe967c27cc32a1b137a491dbbb3958b1e",
+  "candidate_index": 0,
+  "plan_sha256": "24ed59fea755d023de44bec76a3a61a2af34f73bb058298da4c9d63d9ffe5a56",
+  "source_commit": "6d2e187f0d65645adccddd12e68fc4f763dcf556",
+  "runtime_commit": "9cd17f1bc9fc3552a09d10422bcd477ad57568f9",
+  "attempt": "/srv/opentallas-scratch3/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/items/hd_ctl/attempt_5",
+  "attempt_spec_sha256": "66960cf1126f9a66c1fb614a94ad9f24a1ec1fba821a361a0a55fdb1a2aac56b",
+  "row_gate": null
+}

@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "type": "hd_ctl",
+  "source_commit": "6d2e187f0d65645adccddd12e68fc4f763dcf556",
+  "runtime_commit": "9cd17f1bc9fc3552a09d10422bcd477ad57568f9",
+  "inputs": {
+    "plan": "24ed59fea755d023de44bec76a3a61a2af34f73bb058298da4c9d63d9ffe5a56",
+    "geom": "0caf59b003e41b40a0d9f73fca921ca9f338f9b8907d956548d7131f449015eb",
+    "rows": "f77260ff6cef1181e7aeb8faa60b6c32be9e225d3cbbd0e5bc4d09813af447aa",
+    "wrapper": "fbef02cbda661db91a1eac048f23b46acb296cac27be3299576498ab4e177ca8",
+    "checkpoint": "fedb2d839e8e4dd41239acdaaa3c05c89665a419cd06a63a107e9f52e82dae39",
+    "runtime_pin": "4600331c5a49774e665c3206b1cffafea6303a0d11a4435cc5092c1b95767189",
+    "kit_inputs": "aa24d69c91a532e7970866725842f435b458aa655126d567c127d3adba068082",
+    "pin_views": {
+      "core_pins/ot_sram_1r1w_64x512_m1_r2c2.json": "9f83ed3f7daeb8609283206c74e7b588045570ca044653f1ce7f86828c1909d8"
+    }
+  },
+  "rows": [
+    {
+      "conn": "group:u_core.u_logic.ctl_f->u_bout_lepf_o0",
+      "bits_over_reach": 1,
+      "disposition": "NO_EXISTING_RELAY_ON_LEG"
+    }
+  ],
+  "candidates": []
+}
