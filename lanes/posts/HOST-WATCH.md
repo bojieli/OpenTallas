@@ -76,3 +76,4 @@
 - 2026-11-29 20:33 PST HOST-DOWN epyc4 since 11-30 04:26 UTC: Host key verification failed.
 - 2026-11-29 22:08 PST HOST-DOWN epyc5 since 11-30 06:02 UTC: ssh: Could not resolve hostname epyc5: Temporary failure in name resolution
 - 2026-11-29 22:16 PST HOST-DOWN epyc6 since 11-30 06:10 UTC: ssh: Could not resolve hostname epyc6: Temporary failure in name resolution
+- 2026-11-30 01:24 PST HOST-DOWN epyc13 since 11-30 09:22 UTC: timeout
