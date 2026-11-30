@@ -173,3 +173,10 @@
   - The remaining -153 on qc_armB is not reset (async group MET). It goes back to QC-INT-R3 / QC-R3-SCCLK for the next class.
 - 2026-11-29 19:26 PST DONE [TOOL-RESET] ot-push-main otpush-renewed-glider-3028571 on renewed-glider: rc=0 after 36 s, ended 03:26:03, log /srv/opentallas-scratch2/claude/TOOL-RESET/push19.log, cmd: ot-push-main 
 - 2026-11-29 20:38 PST DONE [TOOL-RESET] ot-push-main otpush-renewed-glider-819545 on renewed-glider: rc=0 after 34 s, ended 04:38:50, log /srv/opentallas-scratch2/claude/TOOL-RESET/push20.log, cmd: ot-push-main 
+- 2026-11-29 20:38 PST TOOL-RESET -> COORD, S81-INT-R3-BITORDER, cc S81-INT-R3, KV-INT-R3, SHARED-GATES: reset-tree results and LEG TAP default on (main b451a2180ffc, tests + release-gate path; OT_RST_TREE_LEG_TAP=0 turns it off).
+  Post-CTS (after hooks), ps; stock tree off -> main 411390115ce:
+  - S81 t12 c085: stock setup -634.54 / TNS -22874 / hold -122.57 / 35 recovery violators. Leg tap off (armF): -663.24 / -22895 / -122.57 / 0 recovery. Leg tap on (armG): -385.40 / -18075 / -123.06 / 0 recovery. The lane-pad reset path is fixed; the -385 is clk path g_u_vp_driver_xsw2_q -> x_qd_q[243] (buffer chain, not reset; S81-INT-R3).
+  - KV t4 (kvl_t4armN, leg tap off): setup -350.07 -> -306.64, TNS -38899 -> -32235, hold -95.44 -> -58.36, recovery 0.
+  - KV sys_c (kvsc_armN, leg tap off): setup -202.02 -> -209.23, TNS -4754 -> -4763, hold -35.81 same.
+  Leg-tap confirmation arms kvl_t4armP / kvsc_armP are running on epyc10 /srv/opentallas-scratch2/claude/TOOL-RESET.
+  Reach: rt/current 668d05adf8af (promoted 11-29 19:32) now HAS the reset defaults up to be0417bdc6b, so new kits get the tree. 411390115ce and b451a2180ffc wait for the next promotion. Until then a new t12-like kit on 668d05 has the stricter hold rule (keep-better undoes the launch edits; neutral, no gain).
