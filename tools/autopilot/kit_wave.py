@@ -15821,7 +15821,7 @@ def plan_dies(AP, cfg, st, owners, status, hub, probe=True, log=print):
                             (stale if isinstance(stale, dict) else {}).setdefault(_i, _w)
                     except Exception:
                         pass
-                    latest = latest_only(AP.AP_DIR)
+                    latest = latest_only(getattr(AP, "AP_DIR", None))
                     rt = promoted_rt_sha() if latest else None
                     version_stale = latest_bind_stale(cfg, die, go, rt)
                     stale.update(version_stale)
@@ -18629,9 +18629,10 @@ def launch(AP, cfg, st, die, r, hub, delay_s=0.0):
             sp["gen_host"] = _nh
             sp["place_prefer"] = [_nh] + [h for h in sp.get("place_prefer") or [] if h != _nh]
             sp["hosts"] = [_nh] + [h for h in sp.get("hosts") or [] if h != _nh]
+    latest = latest_only(getattr(AP, "AP_DIR", None))
     if not sp.get("gen_tools_manifest_sha"):
         kit_rtl = sp.get("kit_rtl") or {}
-        bind_out = kit_rtl.get("bind_out") if latest_only(AP.AP_DIR) and kit_rtl.get("mode") == "bind" else None
+        bind_out = kit_rtl.get("bind_out") if latest and kit_rtl.get("mode") == "bind" else None
         sp.update(rt_tools_fields(cfg, die, bind_out=bind_out) if bind_out else rt_tools_fields(cfg, die))
     sp["item_disk_gb"] = item_disk_gb(cfg, die, r["item"], r.get("replicas"))
     sp["host_fall_gb_h"] = dict(cfg.get("_disk_fall") or {})
@@ -18658,7 +18659,6 @@ def launch(AP, cfg, st, die, r, hub, delay_s=0.0):
         if why:
             AP.log(f"KIT-WAVE GRT-ARM LAUNCH-SKIP {die}/{r['item']}: {why}")
             return None
-    latest = latest_only(getattr(AP, "AP_DIR", None))
     if latest:
         why = latest_spec_issue(cfg, sp, promoted_rt_sha(), candidate=bool(arm))
         if why:
