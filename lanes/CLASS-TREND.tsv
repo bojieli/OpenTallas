@@ -686,3 +686,8 @@ cut_local	die	class_id	count	basis	source	prev_count	prev_basis	move
 2026-11-29 19:05 PST	QC	OPEN-CLASSES	89	fable-rc	four FABLE-RC row drafts applied; items 914	84	fable-1847	RISE
 2026-11-29 19:05 PST	KV	OPEN-CLASSES	78	fable-rc	four FABLE-RC row drafts applied; items 942	75	fable-1847	RISE
 2026-11-29 19:05 PST	FLEET	OPEN-CLASSES	71	fable-rc	four FABLE-RC row drafts applied; items 589	71	fable-1847	FLAT
+2026-11-29 20:52 PST	S81	OPEN-CLASSES	91	fable-2043	FABLE-FLOW-2043 registered; items 2780	89	fable-rc	RISE
+2026-11-29 20:52 PST	HEAD	OPEN-CLASSES	67	fable-2043	FABLE-FLOW-2043 registered; items 503	66	fable-rc	RISE
+2026-11-29 20:52 PST	QC	OPEN-CLASSES	91	fable-2043	FABLE-FLOW-2043 registered; items 1006	89	fable-rc	RISE
+2026-11-29 20:52 PST	KV	OPEN-CLASSES	83	fable-2043	FABLE-FLOW-2043 registered; items 1050	78	fable-rc	RISE
+2026-11-29 20:52 PST	FLEET	OPEN-CLASSES	76	fable-2043	FABLE-FLOW-2043 registered; items 637	71	fable-rc	RISE
