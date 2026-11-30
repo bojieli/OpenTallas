@@ -9930,7 +9930,42 @@ def _code_only(txt):
         return txt
 
 
+PIN_API_MEMO = {}              # TICK-FAST-2 11-29: (new die_plan, bind die_plan, names, file stats) -> gaps
+CODE_ONLY_MEMO = {}            # TICK-FAST-2 11-29: (path, mtime_ns, size) -> _code_only text
+
+
+def _code_only_file(f):
+    """_code_only of one file, memoized on (path, mtime_ns, size): an rt snapshot is read-only, so the tokenize pass (S81 launch_safe: 3980
+    calls / 56 s per bind_rt_follow) runs once per file per process instead of once per file per pinned name per row"""
+    stt = f.stat()
+    k = (str(f), stt.st_mtime_ns, stt.st_size)
+    if k not in CODE_ONLY_MEMO:
+        CODE_ONLY_MEMO[k] = _code_only(f.read_text(errors="replace"))
+    return CODE_ONLY_MEMO[k]
+
+
+def _dir_stamp(d):
+    """(name, mtime_ns, size) of every *.py of a die_plan dir: the memo key part that changes whenever a scanned file does"""
+    out = []
+    for f in sorted(Path(d).glob("*.py")):
+        try:
+            stt = f.stat()
+        except OSError:
+            continue
+        out.append((f.name, stt.st_mtime_ns, stt.st_size))
+    return tuple(out)
+
+
 def pin_api_gaps(new_rt, bind_rt, names):
+    """TICK-FAST-2 11-29: memoized on (both die_plan dirs, names, every scanned file's stat); the body is _pin_api_gaps."""
+    dp_new, dp_old = Path(new_rt) / "tools" / "die_plan", Path(bind_rt) / "tools" / "die_plan"
+    k = (str(dp_new), str(dp_old), tuple(sorted(names)), _dir_stamp(dp_new), _dir_stamp(dp_old))
+    if k not in PIN_API_MEMO:
+        PIN_API_MEMO[k] = _pin_api_gaps(new_rt, bind_rt, names)
+    return list(PIN_API_MEMO[k])
+
+
+def _pin_api_gaps(new_rt, bind_rt, names):
     """KV-NOADVANCE 11-25 (30 KV + 5 S81 gen fails, 'module reset_tree has no attribute raw_tap_hold'): a pin set must be self-consistent.
     Static scan: every `<alias>.<attr>` (and `from <mod> import <name>`) that an UNPINNED tools/die_plan module of new_rt that IMPORTS a
     pinned module uses on it must be defined at top level of the bind rt's pinned file.  -> ['gen_phys.py: reset_tree.raw_tap_hold', ...]
@@ -9956,7 +9991,7 @@ def pin_api_gaps(new_rt, bind_rt, names):
             if f.name in names or f.name.startswith("test_"):
                 continue
             try:
-                code = _code_only(f.read_text(errors="replace"))
+                code = _code_only_file(f)
             except OSError:
                 continue
             aliases = set(re.findall(rf"^\s*import\s+(?:[\w.]+\s*,\s*)*{mod}\b(?:\s+as\s+(\w+))?", code, re.M))
