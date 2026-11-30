@@ -1,0 +1,1 @@
+- 2026-11-30 00:57 PST DONE [kv-idstrap] ot-run oth-ubuntu-3090924-1796028885 on outgoing-giraffe: rc=0 after 156 s, ended 08:57:14, log /srv/opentallas-scratch2/claude/kv-idstrap/run1.log, cmd: --mem 96 --threads 4 --disk 10 --priority die --hosts epyc8 --dir /srv/opentallas-scratch2/claude/kv-idstrap -- bash run1.sh
