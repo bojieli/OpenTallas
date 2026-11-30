@@ -1550,3 +1550,34 @@ def test_sliver_floor_legalize_opens_slot(tmp_path):
              "--event", str(ev0), "--rs-halving", "off", "--set", "sliver_floor_um=0"])
     r0 = json.loads(ev0.read_text())["rows"][0]
     assert r0["violations_before"].get("sliver") == 1 and not r0.get("applied")
+
+
+
+def test_resite_under_cores_moves_covered_points_out():
+    """QC-INT-R3 leg 2 (11-29): ft regs / ft bit sites / non-core taps a core move covers are re-sited to the nearest
+    spot outside every core (+ margin) instead of refusing the type; points already outside stay byte-identical."""
+    t = {"outline_um": [200.0, 200.0],
+         "hard_cores": [{"inst": "c0", "origin_um": [50.0, 50.0], "outline_um": [40.0, 100.0], "orient": "R0"}],
+         "ft_slots": [{"regs_um": [[52.0, 100.0], [150.0, 20.0]], "bit_sites_um": [[[85.0, 60.0]]]}],
+         "clock": {"taps": [{"name": "t0", "xy": [70.0, 148.0]}, {"name": "core", "kind": "core", "xy": [70.0, 100.0]}]}}
+    cfg = dict(SR.DEFAULTS)
+    assert len(SR.points_under_cores(t)) == 3
+    out = SR.resite_under_cores(t, cfg)
+    assert len(out) == 3
+    assert SR.points_under_cores(t) == []
+    assert t["ft_slots"][0]["regs_um"][0] == [pytest.approx(49.49), 100.0]       # W edge - margin
+    assert t["ft_slots"][0]["regs_um"][1] == [150.0, 20.0]                        # untouched
+    assert t["ft_slots"][0]["bit_sites_um"][0][0] == [pytest.approx(90.51), 60.0]  # E edge + margin
+    assert t["clock"]["taps"][0]["xy"] == [70.0, pytest.approx(150.51)]           # N edge + margin
+    assert t["clock"]["taps"][1]["xy"] == [70.0, 100.0]                           # core taps are the core pin: never moved
+
+
+def test_resite_under_cores_abutting_cores_and_off():
+    t = {"outline_um": [200.0, 200.0],
+         "hard_cores": [{"inst": "a", "origin_um": [50.0, 50.0], "outline_um": [40.0, 100.0]},
+                        {"inst": "b", "origin_um": [90.0, 50.0], "outline_um": [40.0, 100.0]}],
+         "ft_slots": [{"regs_um": [[89.0, 100.0]]}]}
+    SR.resite_under_cores(t, dict(SR.DEFAULTS))
+    x, y = t["ft_slots"][0]["regs_um"][0]
+    assert not (49.5 < x < 130.5 and 49.5 < y < 150.5)
+    assert SR.DEFAULTS["resite_under"] == 1

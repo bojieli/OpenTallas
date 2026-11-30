@@ -120,7 +120,7 @@ DEFAULTS = dict(street_min_um=43.2, pin_pitch_um=0.048, street_layers=3.0, stree
                 # legal sparse faces measured at 43 (cfg ROM, FRAME-FORMS-1) and 81 pins (hd_tile elemA, HEAD-97); the
                 # hd_lep0N_w u_rg2 K face (479 pins at 2.83 / um under the g_tx[1] bank, 12.97 slot) carries ~2.1k GRT
                 # overflow (FABLE-RC-HEAD 06:47).  0 = the old tier (no cap).
-                sparse_pin_cap=128,
+                sparse_pin_cap=128, resite_under=1, resite_margin_um=0.5,
                 # C-STREET-R2 (11-26): opt-in PG-adjusted sizing.  street_pg=1 (or plan top-level street_sizing.pg) scales the usable
                 # street fill by (1 - PG band blockage of the street layers, schema.PART_PG_BANDS); 0 = byte-identical.
                 street_pg=0, pg_track_loss=-1.0,
@@ -1903,6 +1903,7 @@ def _legalize_type(name, t, die_dir, repo, conns, cfg, rs_cfg, log=print):
             done_q = {d["link"] for d in added_ln}
             new_over = [q for q in new_over if q not in done_q]
         tviol = len(new_over)
+        resited = resite_under_cores(tnew, cfg) if cfg.get("resite_under") else []
         under = points_under_cores(tnew) + [("sink", p) for p in sinks_under_cores(tnew, repo)]
         fthop = ft_hop_check_added(t, tnew, cfg["reach_limit_um"]) if added_ft else ft_hop_check(t, tnew, cfg["reach_limit_um"])
         t_eq = t
@@ -1963,7 +1964,7 @@ def _legalize_type(name, t, die_dir, repo, conns, cfg, rs_cfg, log=print):
         relaxed = relaxed_n
         return dict(ok=ok, reasons=reasons, tnew=tnew, face_anchor=fa_rec, added_st=added_st, added_ft=added_ft, added_ln=added_ln, W=W, H=H, gW=gW, gH=gH, gA=gA, c1=c1, left=left, moved=moved,
                     srep=srep, nov=nov, new_over=new_over, longer=longer, under=under, fthop=fthop, eqbad=eqbad,
-                    acc=acc, items=items, blocked=blocked, relaxed=relaxed,
+                    acc=acc, items=items, blocked=blocked, relaxed=relaxed, resited=resited,
                     timing_over=[dict(kind=M.L[q][3], bits=M.L[q][2], len_um=round(M.llen(q), 1),
                                       base_um=round(len0[q], 1)) for q in new_over][:20])
 
@@ -2674,6 +2675,88 @@ def _core_rects(t):
     return out
 
 
+def resite_under_cores(t, cfg):
+    """QC-R3-STREET 11-29 (QC-INT-R3 leg 2): a legalize core move that covers a plan point (ft reg / ft bit site / non-core
+    clock tap) re-sites that point to the nearest spot outside every core box (+ resite_margin_um) inside the outline,
+    instead of refusing the type.  The hop guard (ft_hop_check), the station / link reach checks and points_under_cores
+    still run on the result, so a re-site that lengthens a hop past reach or cannot leave a core still refuses."""
+    import numpy as np
+    m = float(cfg.get("resite_margin_um", 0.5))
+    R = [(r[0] - m, r[1] - m, r[2] + m, r[3] + m) for r in _core_rects(t)]
+    W, H = t["outline_um"]
+    bounds = (4.32 + 1, 4.32 + 1, W - 4.32 - 1, H - 4.32 - 1)
+    refs = []
+    for f in t.get("ft_slots") or []:
+        refs += [r for r in f.get("regs_um") or [] if isinstance(r, list)]
+        for st in f.get("bit_sites_um") or []:
+            if st and isinstance(st[0], list):
+                refs += list(st)
+    ck = t.get("clock") or {}
+    for tp in (ck.get("taps") or []) + (ck.get("added_taps") or []):
+        if isinstance(tp, dict) and tp.get("kind") != "core" and isinstance(tp.get("xy"), list):
+            refs.append(tp["xy"])
+    hit = [p for p in refs if any(r[0] + 0.01 < p[0] < r[2] - 0.01 and r[1] + 0.01 < p[1] < r[3] - 0.01 for r in _core_rects(t))]
+    if not hit:
+        return []
+    proj = _project_out(np.array([p[:2] for p in hit], float), R, bounds)
+    out = []
+    for p, q in zip(hit, proj):
+        if not np.all(np.isfinite(q)):
+            continue
+        out.append(dict(before=[p[0], p[1]], after=[round(float(q[0]), 4), round(float(q[1]), 4)]))
+        p[0], p[1] = round(float(q[0]), 4), round(float(q[1]), 4)
+    return out
+
+
+def _project_out(pts, boxes, bounds):
+    """nearest point outside every box, inside bounds (rectangles: exit through one side, three passes for abutting boxes)."""
+    import numpy as np
+    x0, y0, x1, y1 = bounds
+    q = np.column_stack((np.clip(pts[:, 0], x0, x1), np.clip(pts[:, 1], y0, y1)))
+    for _ in range(4):
+        moved = False
+        for bx0, by0, bx1, by1 in boxes:
+            ins = (q[:, 0] > bx0) & (q[:, 0] < bx1) & (q[:, 1] > by0) & (q[:, 1] < by1)
+            if not ins.any():
+                continue
+            moved = True
+            p = q[ins]
+            opts = np.stack([np.column_stack((np.full(len(p), bx0 - .01), p[:, 1])),
+                             np.column_stack((np.full(len(p), bx1 + .01), p[:, 1])),
+                             np.column_stack((p[:, 0], np.full(len(p), by0 - .01))),
+                             np.column_stack((p[:, 0], np.full(len(p), by1 + .01)))])
+            d = np.abs(opts - p[None]).sum(axis=2)
+            d[0][opts[0][:, 0] < x0] = np.inf
+            d[1][opts[1][:, 0] > x1] = np.inf
+            d[2][opts[2][:, 1] < y0] = np.inf
+            d[3][opts[3][:, 1] > y1] = np.inf
+            q[ins] = opts[np.argmin(d, axis=0), np.arange(len(p))]
+        if not moved:
+            break
+    bad = np.zeros(len(q), bool)
+    for bx0, by0, bx1, by1 in boxes:
+        bad |= (q[:, 0] > bx0) & (q[:, 0] < bx1) & (q[:, 1] > by0) & (q[:, 1] < by1)
+    for i in np.where(bad)[0]:              # stacked / abutting boxes: nearest free exit over every box edge line and corner
+        px, py = pts[i]
+        xs = [px] + [v for b_ in boxes for v in (b_[0] - .01, b_[2] + .01)]
+        ys = [py] + [v for b_ in boxes for v in (b_[1] - .01, b_[3] + .01)]
+        best = None
+        for cx in xs:
+            for cy in ys:
+                if not (x0 <= cx <= x1 and y0 <= cy <= y1):
+                    continue
+                if any(b_[0] < cx < b_[2] and b_[1] < cy < b_[3] for b_ in boxes):
+                    continue
+                d = abs(cx - px) + abs(cy - py)
+                if best is None or d < best[0]:
+                    best = (d, cx, cy)
+        if best is not None:
+            q[i] = (best[1], best[2])
+            bad[i] = False
+    q[bad] = np.nan
+    return q
+
+
 def points_under_cores(t):
     """non-core fixed points (ft regs/sites, taps) strictly inside a core after the move."""
     R = _core_rects(t)
@@ -3268,6 +3351,8 @@ def cmd_legalize(a):
     global _JOB
     # --no-bins (R-STREET classification runs): nothing is written under --repo, the types keep their base bins file
     cfg["_bins_dir"] = "" if getattr(a, "no_bins", False) else "physical/die_plan/%s/street_rule_bins" % die
+    if getattr(a, "bins_dir", None):      # QC-R3-STREET 11-29: remapped bins outside a read-only --repo (absolute path kept in the plan)
+        cfg["_bins_dir"] = str(Path(a.bins_dir).resolve())
     if getattr(a, "face_anchor", None):
         cfg["_face_anchor"] = json.loads(Path(a.face_anchor).read_text())
         for n in cfg["_face_anchor"]:
@@ -3436,6 +3521,8 @@ def main(argv=None):
             s.add_argument("--jobs", type=int, default=1)
             s.add_argument("--no-bins", action="store_true",
                            help="do not write remapped sink-bin files under --repo (read-only classification run)")
+            s.add_argument("--bins-dir", help="write remapped sink-bin files to this directory (absolute paths in the plan) "
+                           "instead of under --repo: a legalize run against a read-only snapshot")
             s.add_argument("--face-anchor", help="JSON {type: {grow: {x: E|W, y: N|S}, origin_shift_um: [dx, dy], "
                            "fixed_faces: [..]}}: faces abutting FIXED partitions keep die windows, others local")
     s = sub.add_parser("sidecar", help="carry a legalized plan's republished collector trees + reattached sources into "
