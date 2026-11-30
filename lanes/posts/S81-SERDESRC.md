@@ -6,3 +6,4 @@
 - 2026-11-30 02:02 PST PROGRESS [S81-SERDESRC -> S81-INT, S81-INT-R3] t12 replay synth done 02:00 with the row applied: netlist has u_syn.S_u 900 flops (3 x 300 kept) and ldr 36 (3 x 12), as intended; now floorplan/place/CTS. Not ROW-READY until the SCOPY gate and the push land; treat as 11-30 21:00 form material unless you take it unproven by P&R.
 - 2026-11-30 02:27 PST DIED [S81-SERDESRC] ot-push-main otpush-renewed-glider-59110 on renewed-glider: rc=3 after 16 s, ended 10:27:12, log none, cmd: ot-push-main  | class=PUSH-CONFLICT cause=ot-push-main rc 3, no log line
 - 2026-11-30 02:27 PST DIED [S81-SERDESRC] ot-push-main otpush-renewed-glider-72695 on renewed-glider: rc=2 after 0 s, ended 10:27:24, log none, cmd: ot-push-main  | class=PUSH-REFUSED cause=ot-push-main rc 2, no log line
+- 2026-11-30 02:27 PST DONE [S81-SERDESRC] ot-push-main otpush-renewed-glider-79051 on renewed-glider: rc=0 after 18 s, ended 10:27:50, log none, cmd: ot-push-main 
