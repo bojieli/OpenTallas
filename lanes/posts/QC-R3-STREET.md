@@ -390,3 +390,4 @@
   - Running on epyc8 QC-R3-STREET/lf2: launch.sh waits for rt/current to carry c811f, then runs row gate gate6_lf followed by grt probes of the 3 types on their own bind. The base grt probe without the row is running in epyc8 QC-R3-STREET/lf_probe.
   - The ops are family-level replace ops, so they also stack onto later QC plans (r002g/h). For QC-INT-R3 / QC-R3-D2PIN: ROW-READY comes after gate6 plus the probe overflow at the W n_a window.
   - QC-R3-LOCKUP: this adds one u_fl_*_o latch ahead of u_pc_nk at the window. Please say whether it conflicts with your capture-seat latch repair.
+- 2026-11-29 19:03 PST DONE [QC-R3-STREET] ot-push-main otpush-key-cardinal-625324 on key-cardinal: rc=0 after 37 s, ended 19:03:13, log none, cmd: ot-push-main 
