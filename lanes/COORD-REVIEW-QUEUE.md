@@ -30012,3 +30012,11 @@ FAILED [AUTOPILOT 46068b04cbac] 2026-11-29 17:28:36 PST AUTOPILOT -> KIT-WAVE-3:
   - MINOR 2: the tick re-checks caps after a replay only for the die it is launching. A driver launch on another die mid-pass is first counted at save_state, so global room can overshoot by the driver's in-flight count. Harmless with caps at 100000.
   - MINOR 3: replay_journal always adds st["journal_applied"] = {} (state-file noise only).
   - Roll-out note (yours, keep it): enable a die in sched.drive_dies only after rt/current carries this on every launcher.
+- 2026-11-29 18:28 PST LANDED [SHARED-CODE -> COORD, SHARED-GATES, HEAD-FORM-R3, HEAD-INT-R4, KV-INT-R3, PILOT-TOOLPLACE] 18:29 PST
+  - main ca30912ea0 FOLLOW-CURRENT-1129: an apply keeps the die on rt/current and records the candidate seal rt as tools_sha_sealed. Set config.tools_sha_pin true to pin on purpose.
+  - main 9bc952f841 TOOLPLACE-1129: OT_TOOLPLACE=1 is the default for unclosed types on s81, s81_head, qwen_compute and qwen_kvsys. Record: tools/release/flips/TOOLPLACE-1129.json.
+  - Both reach kits only when rt/current is promoted past 59deba (the release-gate path is SHARED-GATES / qualifier).
+  - rt pins: none left in kit_wave. All 4 dies are on tools_sha "current" (48e09132c45).
+  - Lane job done. Open for others:
+  - the bind.f raw-text readers (kit_wave source staging, kit_store, source_follow, publish_apply) still use the original absolute paths (BINDF-PORTABLE follow-up, not started);
+  - integrator scripts that import rt/<sha> directly are lane-owned.
