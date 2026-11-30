@@ -19,11 +19,13 @@ def arm(**stages):
 def test_suite_arms_share_one_base_per_type_and_respect_die_scope():
     amap, pairs = T.arms(SUITE)
     bases = [a for a in amap if a.endswith("__base")]
-    assert len(bases) == len(SUITE["types"])
+    assert len(bases) == len([t for t in SUITE["types"] if not t.get("only")])
     assert {t for t, _, _ in pairs["pad_chain_site"]} == {"qc_station"}
     assert {t for t, _, _ in pairs["ft_lane_mono"]} == {"s81_leaf", "s81_station"}
-    assert all(on.endswith("__base") for v in pairs.values() for _, on, _ in v)
+    assert all(on.endswith("__base") for k, v in pairs.items() if k != "key_resolve" for _, on, _ in v)
     assert amap["s81_leaf__multivt"]["env"] == {"OT_MULTIVT": ""}
+    assert {t for t, _, _ in pairs["key_resolve"]} == {"kr_s81_col", "kr_kv_hg", "kr_control"}   # affected types only
+    assert not any(a.startswith("kr_") and not a.endswith(("__key_resolve", "__key_resolve_on")) for a in amap)
     dies = {t["die"] for t in SUITE["types"]}
     assert dies == {"s81", "s81_head", "qwen_compute", "qwen_kvsys"}
 
@@ -64,10 +66,10 @@ def test_judge_stages_lost_metric_identical_kit_and_mixed_tool_shas():
     assert T.compare_arms(arm(cts=m), arm(cts=m), NOISE, ["grt"])[0] == "INCOMPLETE"
     assert T.compare_arms(arm(cts={}), arm(cts=m), NOISE)[0] == "INCOMPLETE"
     assert T.compare_arms(dict(arm(cts=m), kit_sig="a"), dict(arm(cts=m), kit_sig="a"), NOISE)[0] == "NO-EFFECT"
-    a = dict(arm(cts=m), tool_files={"x.py": "1"}, flow_shas=["cts:aaa"])
+    a = dict(arm(cts=m), tool_files={"x.py": "1", "pre_cts.tcl": "knob-on"}, flow_shas=["cts:aaa"], refreshed=["x.py"])
     b = dict(arm(cts=m), tool_files={"x.py": "2"}, flow_shas=["cts:bbb"])
     assert T.compare_arms(a, b, NOISE)[0] == "INCOMPLETE"
-    assert T.compare_arms(a, dict(b, tool_files={"x.py": "1"}), NOISE)[0] == "NO-HARM"
+    assert T.compare_arms(a, dict(b, tool_files={"x.py": "1", "pre_cts.tcl": "knob-off"}), NOISE)[0] == "NO-HARM"   # knob hooks may differ
 
 
 def test_verdict_needs_every_applicable_type(tmp_path):

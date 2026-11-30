@@ -12,10 +12,10 @@ the gen env as "env", the exported value as "config_ot".
 
 KIT_FLAGS = {
     "OT_FT_LANE_MONO": {
-        "set": "DEFAULT ON for S81 ft_slots types (11-29); off: item_env OT_FT_LANE_MONO=0 or plan budgets.ft_lane_mono false; "
+        "set": "DEFAULT ON for S81 kv_leaf ft_slots types (11-30); off: item_env OT_FT_LANE_MONO=0 or plan budgets.ft_lane_mono false; "
                "elsewhere opt-in: item_env =1 or plan budgets.ft_lane_mono / budgets.ft_lane_mono_types",
         "budgets": ("ft_lane_mono", "ft_lane_mono_types"), "config": "OT_FT_LANE_MONO",
-        "consumer": "face_flops.tcl", "default": "on for s81 ft_slots types; off elsewhere (byte-identical placement)"},
+        "consumer": "face_flops.tcl", "default": "on for s81 kv_leaf ft_slots types; off elsewhere (byte-identical placement)"},
     "OT_FT_LANE_MONO_SLOTS": {
         "set": "plan ft_slots[].lane_mono true (gen_phys.ft_lane_mono_exports); OT_FT_LANE_MONO=0 in the gen env suppresses it",
         "budgets": (), "config": "OT_FT_LANE_MONO_SLOTS", "consumer": "face_flops.tcl", "default": "unset (no slot listed)"},
@@ -42,6 +42,9 @@ KIT_FLAGS = {
                "=1 without a die entry is refused",
         "budgets": (), "config": "OT_RC_WIRE_CAL_TCL", "consumer": "tt_setup_repair.tcl",
         "default": "on for dies whose rc_wire_cal.json entry sets default true"},
+    "OT_KEY_RESOLVE": {
+        "set": "kit-wave item_env OT_KEY_RESOLVE=1 (opt-in until a tool_ab verdict); gen records it in kit_effective_env.json",
+        "budgets": (), "config": "OT_KEY_RESOLVE", "consumer": "key_resolve.py", "default": "off (report only)"},
     "OT_FWDCLK_BALANCE": {
         "set": "DEFAULT ON 11-29 (C-FWDCLK-PHASE-BALANCE, ef75a602027; ab record tools/release/ab/fwdclk-balance-default-1129.json); "
                "kit-wave item_env OT_FWDCLK_BALANCE=0 turns it off; OT_FWB_HI / LO / GAIN / MAX / BUFS / CLOCK / WIN_HI / WIN_LO "

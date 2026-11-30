@@ -188,9 +188,20 @@ proc hll_strip {tag latches} {
   set insts {}
   foreach b [lsort [array names seen]] { lappend insts [string map [list {[} {\[} {]} {\]} * {\*} ? {\?}] $b] }
   if {![llength $insts]} { puts "OT_HOP_LATCH_STRIP $tag: 0 repeaters on [llength $latches] moved latch(es)"; return 0 }
-  remove_buffers $insts
-  puts "OT_HOP_LATCH_STRIP $tag: [llength $insts] repeaters removed from [llength $latches] moved latch(es)"
-  return [llength $insts]
+  # KV-CTSCRASH 11-30: remove_buffers takes one name per ARGUMENT (get_cells $args).  The list passed as one argument resolved to
+  # no instance (STA-0349), and an EMPTY list makes the resizer remove EVERY buffer of the design (then EST-0104 at cts.tcl).
+  # So: every name must resolve before the call, one argument each, and no more instances than named may disappear.
+  set found [llength [get_cells -quiet $insts]]
+  if {$found != [llength $insts]} {
+    puts "OT_HOP_LATCH_STRIP WARN $tag: $found of [llength $insts] repeater names resolve; strip skipped, old repeaters kept"
+    return 0
+  }
+  set before [llength [$blk getInsts]]
+  remove_buffers {*}$insts
+  set gone [expr {$before - [llength [$blk getInsts]]}]
+  if {$gone > [llength $insts]} { error "OT_HOP_LATCH_STRIP $tag: $gone instances removed, only [llength $insts] named" }
+  puts "OT_HOP_LATCH_STRIP $tag: $gone of [llength $insts] private repeaters removed from [llength $latches] moved latch(es)"
+  return $gone
 }
 proc hop_latch_leaf {tag} {
   set f /work/hop_latch_leaf.tsv

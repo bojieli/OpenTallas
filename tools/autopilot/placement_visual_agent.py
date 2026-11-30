@@ -416,7 +416,13 @@ for marker in sorted(root.glob('*/visual_review.json'), key=lambda p:p.stat().st
         except (KeyError, OSError, ValueError):
             continue
         unit='private-visual-resume-'+request_id[:24]
-        run=subprocess.run(['systemd-run','--user','--collect','--unit',unit,
+        # RESUME-ENV-1129: the unit gets the first launch's env (kit_wave.save_launch_env), so import-time settings see it too
+        try:
+            saved=json.loads((spec.parent/'launch_env.json').read_text())['env']
+            setenv=[f'--setenv={k}={v}' for k,v in sorted(saved.items()) if re.fullmatch(r'(OT|KW|AP)_[A-Za-z0-9_]+',k)]
+        except (OSError, KeyError, TypeError, AttributeError, ValueError):
+            setenv=[]
+        run=subprocess.run(['systemd-run','--user','--collect','--unit',unit,*setenv,
                             'python3','-I',str(controller),'run-item',str(spec),'--resume-reviewed'],
                            text=True,capture_output=True,timeout=15)
         if run.returncode:

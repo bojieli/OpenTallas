@@ -877,7 +877,7 @@ proc ff_lane_xy {slot bt ob xy t} {
   return [list [expr {round([lindex $xy 0] + $dx)}] [expr {round([lindex $xy 1] + $dy)}]]
 }
 # C-STATION-BIT-SCRAMBLE 11-26 (STATION-BITORDER; OT_FT_LANE_MONO=1, unset / 0 = byte-identical placement here; gen_phys
-# exports 1 by default for the S81 ft_slots types since 11-29, OT_FT_LANE_MONO=0 at generation turns it off).
+# exports 1 by default for the S81 kv_leaf ft_slots types, OT_FT_LANE_MONO=0 at generation turns it off).
 # A regs-only / siteless slot station target is the plan stage site plus the bit's lane offset (ff_lane_xy).  When the plan
 # centre line hugs a hard core edge, the offset puts part of the bank INSIDE the core box (FF-CORE-BOX), and ff_put_near's
 # spiral then leaves the box on whichever side has the nearest free cell, judged afresh at every station.  S81

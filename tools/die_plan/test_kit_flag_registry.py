@@ -52,7 +52,10 @@ def test_registered_flags_are_wired_end_to_end():
         cfg = f["config"]
         assert ("export " + cfg) in GEN or (chr(34) + cfg + chr(34)) in GEN, name
         reader = (HERE / f["consumer"]).read_text()
-        assert re.search(r"::env\(%s\)" % re.escape(f["config"]), reader), (name, f["consumer"])
+        if f["consumer"].endswith(".py"):                 # a python lint stage reads it from the kit's recorded env
+            assert f["config"] in reader, (name, f["consumer"])
+        else:
+            assert re.search(r"::env\(%s\)" % re.escape(f["config"]), reader), (name, f["consumer"])
 
 
 def test_flow_script_readers_of_lane_mono_are_registered():
@@ -74,17 +77,20 @@ def test_lane_mono_setting_per_plan_type_and_kit_env(monkeypatch):
     assert gen_phys._ft_lane_mono_exports({"ft_lane_mono": True}, "t3") == []
 
 
-def test_lane_mono_default_on_for_s81_ft_slot_types(monkeypatch):
+def test_lane_mono_default_on_for_s81_kv_leaf_ft_slot_types(monkeypatch):
     monkeypatch.delenv("OT_FT_LANE_MONO", raising=False)
     on = ["export OT_FT_LANE_MONO = 1"]
-    assert gen_phys._ft_lane_mono_exports({}, "t3", "s81", True) == on
-    assert gen_phys._ft_lane_mono_exports({}, "t3", "s81", False) == []                     # no ft slots: unchanged config
+    kv = "ot_s81sl_kv_leaf__t3"
+    assert gen_phys._ft_lane_mono_exports({}, kv, "s81", True) == on
+    assert gen_phys._ft_lane_mono_exports({}, kv, "s81", False) == []                       # no ft slots: unchanged config
+    for tn in ("ot_s81sl_leaf__t33", "slice_station__t26", None):                           # measured worse / not measured: off
+        assert gen_phys._ft_lane_mono_exports({}, tn, "s81", True) == []
     for die in ("s81_head", "qwen_compute", "qwen_kvsys", None):
-        assert gen_phys._ft_lane_mono_exports({}, "t3", die, True) == []
-    assert gen_phys._ft_lane_mono_exports({"ft_lane_mono": False}, "t3", "s81", True) == []  # plan opt-out
-    assert gen_phys._ft_lane_mono_exports({"ft_lane_mono": False, "ft_lane_mono_types": ["t3"]}, "t3", "s81", True) == on
+        assert gen_phys._ft_lane_mono_exports({}, kv, die, True) == []
+    assert gen_phys._ft_lane_mono_exports({"ft_lane_mono": False}, kv, "s81", True) == []    # plan opt-out
+    assert gen_phys._ft_lane_mono_exports({"ft_lane_mono": False, "ft_lane_mono_types": [kv]}, kv, "s81", True) == on
     monkeypatch.setenv("OT_FT_LANE_MONO", "0")                                              # kill switch beats the default
-    assert gen_phys._ft_lane_mono_exports({}, "t3", "s81", True) == []
+    assert gen_phys._ft_lane_mono_exports({}, kv, "s81", True) == []
 
 
 def test_lane_mono_tuning_knobs_travel_only_with_the_flag(monkeypatch):

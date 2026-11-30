@@ -896,6 +896,12 @@ if {[info exists ::env(OT_TAP_RESET_AFFINITY)] && $::env(OT_TAP_RESET_AFFINITY) 
  source [file join [file dirname [info script]] tap_reset_affinity.tcl]
 }
 if {[llength [info commands ::ot_tap_assign::checkpoint]]} { ::ot_tap_assign::checkpoint reset_affinity $ct_taps }  ;# TOOL-TAPASSIGN span guard: no-op unless an assignment was applied
+# S81-R0HOP 11-30: reset copy chains (reset_chain_spread.tcl, OT_RESET_CHAIN_SPREAD=1) get one tap per chain and one delay cell
+# per stage hop (reset_chain_hold.tcl); OT_RESET_CHAIN_HOLD=0 restores the old netlist.
+if {[info exists ::env(OT_RESET_CHAIN_SPREAD)] && $::env(OT_RESET_CHAIN_SPREAD) eq "1"
+    && !([info exists ::env(OT_RESET_CHAIN_HOLD)] && $::env(OT_RESET_CHAIN_HOLD) eq "0")} {
+ source [file join [file dirname [info script]] reset_chain_hold.tcl]
+}
 # QC-COLL RST-COTAP 11-22 (default off, OT_TAP_RESET_SPLIT=1 from clock.tap_reset_split): a last reset stage whose async sinks sit
 # on several taps gets one copy per other tap (tap_reset_split.tcl), so every removal/recovery edge is launched and captured on one tap.
 if {[info exists ::env(OT_TAP_RESET_SPLIT)] && $::env(OT_TAP_RESET_SPLIT) eq "1"} {
