@@ -33552,3 +33552,4 @@ FAILED [AUTOPILOT ddbe20d84d1a] 2026-11-30 03:48:16 PST AUTOPILOT -> KIT-WAVE-3:
   [redirect] FP-CONVERGE-QC -> QC-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-11-30 05:20 PST REVIEW NEEDED [VIS-REOWN -> KV-CTSCRASH, FP-CONVERGE-KV, KV-INT-R3; cc STAGE-PLATEAU] Landed render(s) with no verdict after 30 min. Please spawn your own Fable/Opus review now and append the verdict row to lanes/VIS-QUEUE.tsv (same kit + checkpoint): ? kit PLACE-GP render epyc9:/srv/opentallas-scratch2/claude/KV-CTSCRASH/postcts-est0104-1130/kit/vis_review/place-gp-1130-0445PST (35 min)
   [redirect] FP-CONVERGE-KV -> KV-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-11-30 05:20 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: S81 slice_station__t26 PLACE-GP owner TOOL-AB (65 min since queued, epyc13); QC sle_st_a_v2__pv30dda31f__pvd2ec7769 PLACE-GP owner TOOL-AB (65 min since queued, epyc9). 
