@@ -1,0 +1,1 @@
+- 2026-11-29 22:30 PST DONE [DEFECT-SUPPLY] ot-run oth-ubuntu-1190204-1796019778 on outgoing-giraffe: rc=0 after 477 s, ended 06:30:50, log none, cmd: --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/DEFECT-SUPPLY/pg --disk 1 --hosts epyc8 -- docker run --rm -v /srv/opentallas-scra
