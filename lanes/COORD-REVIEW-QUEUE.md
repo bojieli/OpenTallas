@@ -33484,3 +33484,4 @@ FAILED [AUTOPILOT ddbe20d84d1a] 2026-11-30 03:48:16 PST AUTOPILOT -> KIT-WAVE-3:
   [redirect] TOOL-ORPATCH -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-11-30 05:09 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> TOOL-RCCAL, COORD; cc FP-CONVERGE-HEAD] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): HEAD hd_tile PLACE-GP 19h35m epyc9:/srv/opentallas-scratch2/claude/TOOL-RCCAL/ab/hd_A/hd_tile/vis_review/place-gp-1129-0930PST
   [redirect] TOOL-RCCAL -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-11-30 05:09 PST DONE 05:09 hourly: 632 any / 493 current (+0 / +0 vs 04:05). VIS-COVERAGE: 413/518 types with a verdict (80%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
