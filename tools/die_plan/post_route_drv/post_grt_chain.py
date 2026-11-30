@@ -27,7 +27,13 @@ LEGACY_REPAIR_MM = ['global_route -start_incremental', 'repair_design -slew_marg
                     'ot_mm_unsync', '} else {', 'repair_timing -hold -hold_margin 5 -max_buffer_percent 100 -max_iterations 1000',
                     '}', 'detailed_placement', 'check_placement -verbose', 'global_route -end_incremental',
                     'estimate_parasitics -global_routing']
-LEGACY_REPAIRS = LEGACY_REPAIRS_BASE + (LEGACY_REPAIR_MM,)
+# WAVE-FRICTION-1 11-14: the legacy generators (gen_core_kit_qc.py / gen_core_kit_legacy.py) emit the final GRT
+# estimate with a placement-parasitics fallback; the same generated repair body, recognized alike (C-PGC-EST-FALLBACK).
+EST_FALLBACK = ('if {[catch {estimate_parasitics -global_routing} ot_est_e]} { puts "OT_GRT_EST_FALLBACK: post-GRT '
+                'estimate_parasitics -global_routing failed ($ot_est_e); placement parasitics"; estimate_parasitics -placement }')
+_LEGACY_BODIES = LEGACY_REPAIRS_BASE + (LEGACY_REPAIR_MM,)
+LEGACY_REPAIRS = _LEGACY_BODIES + tuple(
+    [EST_FALLBACK if c == 'estimate_parasitics -global_routing' else c for c in b] for b in _LEGACY_BODIES)
 # DIE-S81-48 11-02: kits that got the generic final repair (core_final_repair.tcl, Codex 9ca922d85) append exactly
 # this tail to the legacy wrapper: a pre-repair state dump and the final TT/FF data repair.  It is a second, unbounded
 # data repair like post_grt_drv.tcl, so after the PRD hook (which already did the repair) it is skipped the same way;
