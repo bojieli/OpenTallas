@@ -1,0 +1,183 @@
+{
+  "schema": "opentallas.academic_head_w14a_provider_receipt.v1",
+  "plan": {
+    "path": "intel2:/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w14a_1130/physical/die_plan/s81_head/prep/NF15f/prep_r18w14a_int_1130/source_plan.json",
+    "sha256": "24ed59fea755d023de44bec76a3a61a2af34f73bb058298da4c9d63d9ffe5a56"
+  },
+  "sidecar": {
+    "path": "intel2:/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w14a_1130/physical/die_plan/s81_head/prep/NF15f/prep_r18w14a_int_1130/source_sidecar.json",
+    "sha256": "b9272a9184e7eae540fbda1aea28d6bcb9439cbf9f908d7bf7ec184bf15cfeff"
+  },
+  "landed_generation": {
+    "tool_runtime": "/srv/opentallas-scratch2/claude/rt/9cd17f1bc9fc",
+    "command": [
+      "python3",
+      "/srv/opentallas-scratch2/claude/rt/9cd17f1bc9fc/tools/die_plan/gen.py",
+      "rtl",
+      "<plan.path>",
+      "--out",
+      "<tmp dir>",
+      "--clock-landing",
+      "<sidecar.path>"
+    ],
+    "env": {
+      "OT_PLAN_DIR": "<directory of plan.path>",
+      "OT_REPO_ROOT": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w14a_1130",
+      "OT_PLAN_ROOT": "<directory of plan.path>:/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w14a_1130"
+    },
+    "receipts": [
+      {
+        "path": "intel2:/srv/opentallas-scratch2/claude/academic-wide-1130/receipts/head-w14a-landed/s81_head_top.sv",
+        "sha256": "7993a5e364a419e4aa9a2257b80e377682bd8b27b7e487d89884b08958f9dbab"
+      },
+      {
+        "path": "intel2:/srv/opentallas-scratch2/claude/academic-wide-1130/receipts/head-w14a-landed/gen_clock_landings.json",
+        "sha256": "1a8b6aebdc463e959e7d56dc1a3076c81ad28ec2bf2733608eb8caa76587f0ff"
+      },
+      {
+        "path": "intel2:/srv/opentallas-scratch2/claude/academic-wide-1130/receipts/head-w14a-landed/ot_s81hd_turn_a.sv",
+        "sha256": "4a6b1cc141fc9ed6a600717c039f6f481fef0a36c487336dbd02637d8252ff25"
+      },
+      {
+        "path": "intel2:/srv/opentallas-scratch2/claude/academic-wide-1130/receipts/head-w14a-landed/ot_s81hd_turn_b.sv",
+        "sha256": "5f099a2e7660e349fd0cb3d660045f83b89631ec8541e97e7378374eb09ad12c"
+      }
+    ]
+  },
+  "static_coverage_check": {
+    "landed_top": {
+      "path": "intel2:/srv/opentallas-scratch2/claude/academic-wide-1130/receipts/head-w14a-landed/s81_head_top.sv",
+      "sha256": "7993a5e364a419e4aa9a2257b80e377682bd8b27b7e487d89884b08958f9dbab"
+    },
+    "provider": {
+      "path": "intel2:/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w14a_1130/physical/die_plan/s81_head/prep/NF15f/provider_e1br/ctree.v",
+      "sha256": "cc57a825cc2b4877575c0129b088e0139a15dbaa22d6711f4d380367c4bec11d",
+      "module": "ctree"
+    },
+    "launch_view": {
+      "path": "/home/ubuntu/signed-export-1114/s81_head/hd_turn_a__ax_d1ad218386/6_final.v",
+      "sha256": "2c051222cf05fcbf1d29e6dd8be62825ed9b622df2b980cea0c5b098493a106f"
+    },
+    "physical_data_and_epoch_bits": 566,
+    "shared_wires": {
+      "t_o -> t_i": "w_chE0_t__1",
+      "fclk_out_t_o -> fclk_in_t_i": "clock_landing_fwd_turnE0a__t_o",
+      "cland_fstart_out_t_o -> cland_fstart_in_t_i": "clock_landing_start_turnE0a__t_o",
+      "cland_up_ready_t_o -> cland_dn_ready_t_i": "cland_mon_turnE0a__t_o_ready",
+      "cland_up_fault_t_o -> cland_dn_fault_t_i": "cland_mon_turnE0a__t_o_fault"
+    },
+    "endpoints": {
+      "turnE0a": {
+        "required": [
+          "clk",
+          "clk_t1",
+          "clk_t2",
+          "clk_t3",
+          "clk_t4",
+          "clk_t5",
+          "clk_t6"
+        ],
+        "present": [
+          "clk",
+          "clk_t1",
+          "clk_t2",
+          "clk_t3",
+          "clk_t4"
+        ],
+        "missing": [
+          "clk_t5",
+          "clk_t6"
+        ],
+        "extra": []
+      },
+      "turnE0b": {
+        "required": [
+          "clk",
+          "clk_t1",
+          "clk_t2",
+          "clk_t3",
+          "clk_t4"
+        ],
+        "present": [
+          "clk",
+          "clk_t1",
+          "clk_t2",
+          "clk_t3",
+          "clk_t4"
+        ],
+        "missing": [],
+        "extra": []
+      }
+    },
+    "launch_missing_root_direct_instances": {
+      "clk_t5": [
+        "BUFx4_ASAP7_75t_R clk_t5_tb1_d0"
+      ],
+      "clk_t6": [
+        "BUFx4_ASAP7_75t_R clk_t6_tb1_d0"
+      ]
+    },
+    "coverage_only": true
+  },
+  "checker_sha256": "512c85734836b8360699f31951fa933126215bde89167ae528df728a57a617b7",
+  "old_static_provider_with_complete_tap_names": {
+    "declared_plan_sha256": "148712eff5f7c79cd1d6eb162597fda6279f3edc857b6a8841bb9f81ef382fa7",
+    "origin": "epyc9:/srv/opentallas-scratch2/claude/PARENT-HOLD/spine/s81_head_counted",
+    "ctree_v_sha256": "ee81e83c8404ba32ac1a6354a45cd8b638b25083021690c41a724ea76ae4fda1",
+    "ctree_spef_sha256": "f93327e33c0028a7c9ae45929177b9cd634f0858aed90025654446133d1ed2d3",
+    "clock_report_sha256": "77a3389a704731d65af601bc2ca0df4e88bcf6c9b87bd2077f7b091f227decff",
+    "scope": "Historical die_clock.py analytical ladder RC model. No exact W14a extracted provider established."
+  },
+  "provider_regeneration": {
+    "status": "EXACT_W14A_PHYSICAL_CLOCK_AND_SEAM_RECEIPTS_PENDING",
+    "template_scope": "These predecessor-plan artifacts document the production flow. Rebuild with W14a plan, sidecar and matched physical views.",
+    "runtime_tools": [
+      {
+        "path": "intel2:/srv/opentallas-scratch2/claude/rt/9cd17f1bc9fc/tools/clk/ot_clk.py",
+        "sha256": "b97adc3c364b5da67be10e0b6457ae7f6065a5454f46ba89ddec66bd0a50e7f4"
+      },
+      {
+        "path": "intel2:/srv/opentallas-scratch2/claude/rt/9cd17f1bc9fc/tools/die_plan/mk_combo_kv.py",
+        "sha256": "f2a04576d2f063b4735e762f10fad4be5f4308aef9e75e5abe7c269bcfc196fc"
+      },
+      {
+        "path": "intel2:/srv/opentallas-scratch2/claude/rt/9cd17f1bc9fc/tools/clk/ot_clk_die_ctree.py",
+        "sha256": "52211a17e16ca6e4448ed79dcffe4f4b728f790e838d67c64e5ac8e996b8b0bb"
+      }
+    ],
+    "stock_recipe_evidence": [
+      {
+        "path": "intel1:/srv/opentallas-scratch2/claude/HEAD-INT-R3/HEAD-TILE-R3/dieclock_i1/kit_dme8_i1.sh",
+        "sha256": "1c85286563baba11d61eff894ec0dc261dbcbce303c1c4d2d14c047ab8c1557e"
+      },
+      {
+        "path": "intel1:/srv/opentallas-scratch2/claude/HEAD-INT-R3/HEAD-TILE-R3/dieclock_i1/route_dme8.sh",
+        "sha256": "3a567c616fded78bea607378ab2e3368666fe1e67d9432f2c9794f41db2bf729"
+      }
+    ],
+    "source_candidates": [
+      {
+        "path": "intel2:/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w14a_1130/physical/die_plan/s81_head/prep/NF15f/die_clock/regions_hp1.json",
+        "sha256": "e8c6b46f934829c95ee1b6b769e9afc29d7455209f0672848a5406fc7bf8a2c2"
+      },
+      {
+        "path": "intel2:/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w14a_1130/physical/die_plan/s81_head/prep/NF15f/die_clock/feed_hk6.json",
+        "sha256": "f17e805c594f8730775de9213d037cfb92d51ad2bd07b0b6ab8725d3f42d2a45"
+      },
+      {
+        "path": "intel2:/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w14a_1130/physical/die_plan/s81_head/prep/NF15f/die_clock/tile_cluster_groups_e5.json",
+        "sha256": "da36deed9879d4a52dc3afcaa168c148fa5462a422eea9b9ea0eddfbfa49b178"
+      },
+      {
+        "path": "intel2:/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w14a_1130/physical/die_plan/s81_head/prep/NF15f/die_clock/kit_tree.json",
+        "sha256": "564220a7b28e71e7c62b3201034e5d9ca86a5e3f9ee0ade01f24cde8a6c8a2e1"
+      }
+    ],
+    "sequence": [
+      "Verify region/feed/pair maps against current pin names and origin coordinates. The candidate kit_tree is a predecessor seed and W14a declares no tree_of_record.",
+      "Run stock ot_clk kit on the exact W14a plan and loaded endpoint tap names. Require every physical endpoint clock port from the landed ABI and closed views to have a legal provider.",
+      "Compose current clock and signal guides. Route and extract the clock spine and the actual seam at TT and FF. Convert the extracted clock subtree with ot_clk_die_ctree build.",
+      "Execute scoped flat die_sta on the two exact endpoint views with the routed clock and parent RC. Count timing coverage of all payload bits and companion ports. Preserve the actual parent ODB/GDS checks and latency proof."
+    ]
+  }
+}
