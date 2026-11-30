@@ -134,3 +134,20 @@ puts $w
     assert out[:6] == ["s2", "pd", "pd[2]", "sf", "-", "-"]
     assert 600000 < int(out[6]) < 640000                      # 1,075 um today
     assert "if {$spread <= $hop_um * $dbu} { incr nnear; continue }" in SRC and "pcs_run; pcs_origin_run" in SRC
+
+
+@needs_tclsh
+def test_segmented_pad_is_one_chain(tmp_path):
+    """C-STREET-LANDPILE (QC-R3-STREET 11-29): kit_dly_lockup.py splits a long pad into <chain>_sg<j> segments with hop lockup
+    latches between; every segment maps to the one chain (cbn_q00 u_pd12_na_i00: 0 of 0 chains sited before, pile at the pins)."""
+    out = tcl(tmp_path, ["pcs_chain_of"], r"""
+foreach n {{u_bound.u_pd12_na_i00_57_sg1.r\[0\]$_DFF_P_} {u_bound.u_pd12_na_i00_57_sg0.q$_DFF_P_} {u_bound.u_pd12_na_i00_57.r\[3\]$_DFF_P_}
+           {u_pd5_x_0_pvg0_p1_25_sg4/q$_DFF_P_} {u_bound.u_fl_pd12_na_i00_57_sg1} {u_bound.u_pd12_na_i00_57_sgx.q$_DFF_P_}} {
+  set c [pcs_chain_of $n]; puts [expr {$c eq "" ? "-" : $c}]
+}""")
+    assert out == ["u_pd12_na_i00_57", "u_pd12_na_i00_57", "u_pd12_na_i00_57", "u_pd5_x_0_pvg0_p1_25", "-", "-"]
+
+
+def test_capture_walk_passes_hop_lockup_latches():
+    body = proc("pcs_captures")
+    assert "[pcs_isseq $c] && ![tcs_isrep $c]" in body          # a u_fl_* latch is walked through, not counted as a soft capture

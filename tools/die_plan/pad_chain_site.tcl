@@ -28,9 +28,13 @@
 # $OT_PAD_CHAIN_SITE_OUT.cap.tsv) with the stages it needs, for +pad stages on its latency group in the plan.
 # OT_PAD_CHAIN_SITE_DRY=1: no cell moves; the targets go to $OT_PAD_CHAIN_SITE_OUT (tsv) for a read on any placed DB (placed cells
 # count as anchors); =firm: the same read with FIRM anchors only (3_3_place_gp.odb still holds the PRE_GLOBAL_PLACE FIRM set).
+# C-STREET-LANDPILE (QC-R3-STREET 11-29): a pad that kit_dly_lockup.py split into segments <chain>_sg<j> (hop lockup latches
+# u_fl_<chain>_sg<j> between them, walked as repeaters by tcs_ffdriver / tcs_follow) is ONE chain.  Before, the _sg<j> names matched
+# nothing, so every segmented pad was left to GPL: cbn_q00 u_pd12_na_i00 (515 bits x 12) collapsed onto the u_t00 n_a window,
+# 92 % of the 18.6k GRT overflow (OT_PAD_CHAIN_SITE ... chains 0 of 0).
 proc pcs_chain_of {nm} {
   set nm [string map {\\ {}} $nm]
-  if {![regexp {(?:^|[./])(u_pd[0-9]+_[A-Za-z0-9_]+_[0-9]+)[./](?:r\[[0-9]+\]|q)(?:\$|$)} $nm -> c]} { return "" }
+  if {![regexp {(?:^|[./])(u_pd[0-9]+_[A-Za-z0-9_]+?_[0-9]+)(?:_sg[0-9]+)?[./](?:r\[[0-9]+\]|q)(?:\$|$)} $nm -> c]} { return "" }
   return $c
 }
 proc pcs_isseq {i} { return [regexp {^(DFF|SDF|DLL|DHL|ICG|ASYNC)} [[$i getMaster] getName]] }
@@ -79,11 +83,12 @@ proc pcs_captures {f {maxcells 600}} {
         if {[[$it getMTerm] getIoType] ne "INPUT"} continue
         set c [$it getInst]; set m [$c getMaster]
         if {[$m isBlock]} { lappend pts [pcs_pin_out $it]; if {[lsearch -exact $macs $c] < 0} { lappend macs $c }; continue }
-        if {[pcs_isseq $c]} {
+        if {[pcs_isseq $c] && ![tcs_isrep $c]} {
           if {[[$it getMTerm] getName] in {CLK CLKN CK}} continue
           if {[$c getPlacementStatus] in $::pcs_anchor_status} { lappend pts [pcs_ctr $c] } else { incr soft }
           continue
         }
+        if {[pcs_isseq $c] && [[$it getMTerm] getName] in {CLK CLKN CK}} continue   ;# a hop lockup latch is a repeater: through D only
         incr ncell
         foreach ot [$c getITerms] { if {[[$ot getMTerm] getIoType] eq "OUTPUT"} { set x [$ot getNet]; if {$x ne "" && $x ne "NULL"} { lappend nf $x } } }
       }
