@@ -715,3 +715,4 @@
 - 2026-11-30 13:47 PST ALERT NO-PROGRESS qwen_compute: 1 candidate rows before launch checks, 0 KIT-WAVE LAUNCH for 245 min (last 09:41) and 0 private-spec launches for 60 min (last 07:00 ot-run NEAR-MISS sle_fw_v1__cl9d029624_1130054343); 70 hold(s): 0 without eta, 13 overdue, next eta 12-07 09:00
 - 2026-11-30 13:47 PST ALERT NO-PROGRESS s81_head: 13 candidate rows before launch checks, 0 KIT-WAVE LAUNCH for 254 min (last 09:33) and 0 private-spec launches for 60 min (last 06:42 ot-run HEAD-LEP0N-R3 hd_lep0N); no current launch blocker logged
 - 2026-11-30 14:28 PST ALERT STUCK-STATE qwen_kvsys: 24 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. kv3_hgi, 2026-11-30 04:11)
+- 2026-11-30 14:28 PST ALERT STUCK-STATE s81: 3 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. ot_s81sl_kv_leaf__t5, 2026-11-30 04:11)
