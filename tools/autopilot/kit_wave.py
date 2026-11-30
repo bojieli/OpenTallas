@@ -9986,6 +9986,17 @@ PIN_API_MEMO = {}              # TICK-FAST-2 11-29: (new die_plan, bind die_plan
 CODE_ONLY_MEMO = {}            # TICK-FAST-2 11-29: (path, mtime_ns, size) -> _code_only text
 
 
+RAW_TEXT_MEMO = {}             # TICK-FAST-3 11-29: (path, mtime_ns, size) -> raw text (the module-name prefilter reads every file per pinned name)
+
+
+def _raw_file(f):
+    stt = f.stat()
+    k = (str(f), stt.st_mtime_ns, stt.st_size)
+    if k not in RAW_TEXT_MEMO:
+        RAW_TEXT_MEMO[k] = f.read_text(errors="replace")
+    return RAW_TEXT_MEMO[k]
+
+
 def _code_only_file(f):
     """_code_only of one file, memoized on (path, mtime_ns, size): an rt snapshot is read-only, so the tokenize pass (S81 launch_safe: 3980
     calls / 56 s per bind_rt_follow) runs once per file per process instead of once per file per pinned name per row"""
@@ -10037,21 +10048,25 @@ def _pin_api_gaps(new_rt, bind_rt, names):
             continue
         defs = set(re.findall(r"^(?:def|class)\s+(\w+)|^(\w+)\s*[:=]", old_txt, re.M))
         defs = {a or b for a, b in defs}
-        for line in set(re.findall(r"^\s*(?:from\s+\S+\s+)?import\s+[^\n]*", old_txt, re.M)):
+        for line in set(re.findall(r"^[ \t]*(?:from\s+\S+\s+)?import\s+[^\n]*", old_txt, re.M)):
             defs |= set(re.findall(r"(\w+)", line))
         for f in sorted(dp_new.glob("*.py")):
             if f.name in names or f.name.startswith("test_"):
                 continue
             try:
+                # TICK-FAST-3 11-29: a file that never names the module cannot use it (_code_only only blanks characters); tokenizing and
+                # scanning every other file was 40 s of each fresh tick process (13 s per bind die)
+                if mod not in _raw_file(f):
+                    continue
                 code = _code_only_file(f)
             except OSError:
                 continue
-            aliases = set(re.findall(rf"^\s*import\s+(?:[\w.]+\s*,\s*)*{mod}\b(?:\s+as\s+(\w+))?", code, re.M))
+            aliases = set(re.findall(rf"^[ \t]*import\s+(?:[\w.]+\s*,\s*)*{mod}\b(?:\s+as\s+(\w+))?", code, re.M))
             aliases = {a or mod for a in aliases}
             used = set()
             for al in aliases:
                 used |= set(re.findall(rf"\b{al}\.([A-Za-z_]\w*)", code))
-            for grp in re.findall(rf"^\s*from\s+{mod}\s+import\s+\(?([^)\n]*)", code, re.M):
+            for grp in re.findall(rf"^[ \t]*from\s+{mod}\s+import\s+\(?([^)\n]*)", code, re.M):
                 used |= {x.split(" as ")[0].strip() for x in grp.split(",") if x.strip() and x.strip() != "*"}
             for a in used:
                 if a not in defs and not a.startswith("__"):
@@ -22436,6 +22451,11 @@ def _setup_repeat_held(AP, rec):
     return False
 
 
+def auto_visual_review_step(AP, cfg, st):
+    import auto_visual_review as AVR
+    AVR.auto_review_pass(cfg, st, review_before_route, review_kit_location, log=AP.log)
+
+
 def _retry_enqueue_body(AP, cfg, st, notices):
     """send the kits enqueue_pass() kept PASS on a transport failure. Only records it marked: old FAIL FLOW rows whose
     reason reads NOT SUBMITTED stay with the operator (some hold kits older than a class fix). A die stop or a
@@ -22474,8 +22494,7 @@ def _retry_enqueue_body(AP, cfg, st, notices):
         # ROUTE-RELEASE-1300 11-20: owner rule "visual review never blocks": the wave reviews its own WAIT-VISUAL rows
         # (legal placement + post-place setup > -300 ps -> ISSUES-ACCEPT verdict); the rest is listed in AUTO-REVIEW-HELD.tsv
         if cfg.get("auto_visual_review", True) is not False:
-            import auto_visual_review as AVR
-            AVR.auto_review_pass(cfg, st, review_before_route, review_kit_location, log=AP.log)
+            auto_visual_review_step(AP, cfg, st)
     except Exception as e:           # a review problem never stops the wave
         AP.log(f"KIT-WAVE AUTO-VISUAL-REVIEW failed: {e}")
     try:
@@ -23237,6 +23256,8 @@ STEP_TIMED = ("load_config", "merge_auto_views", "merge_src_overlay", "load_stat
               # WAVE-PILOT-FIX 11-18 (COORD class F: ~200 s of the step untimed): the setup and per-tick sweeps that had no timer
               "tree_gate", "plan_drift_step", "compile_hold_records", "hub_disk_gate", "auto_commit_config", "config_drift", "tool_skew_measure_all", "tool_skew_measure_gated",
               "repeat_queue_outcomes", "dedup_step", "name_stuck_retry_infra", "retire_superseded_rows", "adopt_rows_tick", "config_key_check",
+              # TICK-FAST-3 11-29: what retry_enqueue (44-81 s) and collect (65 s) spend their time in
+              "flush_enqueues", "enqueue_pass", "auto_visual_review_step", "kpg_rules_pass", "visual_queue_publish", "visual_parse_warn",
               "rejudge_place_nodb", "cancel_held_running", "orphan_sweep", "fleet_probe", "rt_pins_live_step",
               # FABLE-FLOW-1000 (3): the rest of the untimed 37-665 s
               "tools_refresh_tick", "tools_lag_rows", "hold_audit_step", "supersede_on_switch", "rekey_adopted", "backfill_norm_blocks", "host_disk_fall", "reclaim_terminal_sweep", "verified_source_probes",
