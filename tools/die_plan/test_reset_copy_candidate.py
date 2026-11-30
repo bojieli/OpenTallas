@@ -3,6 +3,7 @@ from copy import deepcopy
 import pytest
 
 import reset_copy_candidate as rc
+from row_gate import apply_ops
 
 
 def fixture():
@@ -38,12 +39,19 @@ def test_copy_preserves_cycle_count_and_existing_plan_rows():
     assert candidate["storage_added"] == 1
     assert candidate["evidence"]["worst_reset_before_um"] == 540
     assert candidate["evidence"]["worst_new_leg_um"] < 405
-    assert candidate["ops"][0] == {
-        "path": "partition_types.tile.relay_split", "old": None,
-        "value": [{"flop": "rst_q", "clones": [{"name": "rst_q__rs1", "sinks": ["sink_b"]}]}],
-    }
-    assert candidate["ops"][1]["old"] == {"other": [5, 5]}
-    assert set(candidate["ops"][1]["value"]) == {"other", "rst_q__rs1"}
+    assert candidate["automatic_launch"] is False
+    assert len(candidate["ops"]) == 1 and candidate["ops"][0]["path"] == "/partition_types/tile"
+    updated = deepcopy(plan)
+    assert apply_ops(updated, candidate["ops"]) == (1, [])
+    typ = updated["partition_types"]["tile"]
+    assert typ["relay_split"] == [{"flop": "rst_q", "clones": [{"name": "rst_q__rs1", "sinks": ["sink_b"]}]}]
+    assert set(typ["relay_sites"]) == {"other", "rst_q__rs1"}
+    assert typ["relay_depth"] == baseline["partition_types"]["tile"]["relay_depth"]
+    assert updated["partition_types"]["second_tile"] == baseline["partition_types"]["second_tile"]
+    divergent = deepcopy(plan)
+    divergent["partition_types"]["tile"]["relay_depth"] = [{"D": 5}]
+    applied, conflicts = apply_ops(divergent, candidate["ops"])
+    assert applied == 0 and conflicts == ["/partition_types/tile"]
     assert plan == baseline
 
 
@@ -85,3 +93,12 @@ def test_rejects_colliding_stock_short_alias():
     geom["cells"][4] = ("S", "DFF", 1, 1, 2, 2, "unrelated.rst_q")
     verdicts, candidates = rc.evaluate(plan, "tile", geom, [row], probe)
     assert not candidates and "ambiguous plan key" in verdicts[0]["reason"]
+
+
+def test_existing_rows_use_stock_leaf_replacements():
+    plan, geom, row, probe = fixture()
+    plan["partition_types"]["tile"]["relay_split"] = []
+    _, candidates = rc.evaluate(plan, "tile", geom, [row], probe)
+    ops = candidates[0]["ops"]
+    assert {o["path"] for o in ops} == {"/partition_types/tile/relay_split", "/partition_types/tile/relay_sites"}
+    assert apply_ops(plan, ops) == (2, [])
