@@ -7312,6 +7312,8 @@ def replica_keep_wires(rtl_dir, extra=None, stations=None):
         names.extend(_RK.derive(rtl_dir))
         # FABLE-FIX-S81-LEAF 11-18: the bound module's plan stations (istations.tcl is_place) fold the same way
         names.extend(_RK.station_regs(rtl_dir, stations))
+        # C-CS-BANK-UNSEATED 11-29: ... and the per-lane CS banks of the lanes without a station
+        names.extend(_RK.cs_lane_regs(rtl_dir, stations))
         # KEEP-THROUGH (COORD 11-22, LEPE-4): the (* keep *) registers of dissolved parents, re-emitted as glue regs by the binder
         if os.environ.get("OT_KEEP_THROUGH", "1").strip() != "0":
             names.extend(_RK.keep_glue_regs(rtl_dir))

@@ -195,3 +195,21 @@ def test_bound_plan_stations_are_kept(monkeypatch):
         assert gen_phys.replica_keep_wires(d, "extra_x") == ["extra_x"]          # no sidecar: unchanged
         monkeypatch.setenv("OT_REPLICA_KEEP", "0")
         assert gen_phys.replica_keep_wires(d, None, stations=[ist]) == []
+
+
+def test_cs_lane_banks_kept_for_every_lane():
+    """C-CS-BANK-UNSEATED: every per-lane CS stage bank is kept, stationed or not; the shared group banks are not named."""
+    banks = [f"g_u_vp_g_ln_{n}_u_cst_{c}_gd_s_{k}_u_src_32f014bf_q" for n in (1, 9, 13) for c in ("hi", "ho") for k in (0, 1)]
+    other = ["g_u_cst_sw_gd_s_0_u_src_32f014bf_q", "plain_q"]
+    text = ("module s81p_t_bound (input wire clk, input wire [255:0] d);\n"
+            + "".join(f"    reg [255:0] {r};\n    always @(posedge clk) {r} <= d;\n" for r in banks + other)
+            + "endmodule\n")
+    with tempfile.TemporaryDirectory() as d:
+        _rtl(d, text)
+        want = sorted(f"s81p_t_bound:{r}" for r in banks)
+        ist = Path(d) / "istations.tcl"
+        ist.write_text("is_place {*u_vp_g_ln_9_u_cst_hi_gd_s_0_u_*} 1.0 2.0 cst:hi\n")   # only lane 9 has a station
+        assert RK.cs_lane_regs(d, []) == [] and RK.cs_lane_regs(d, [ist]) == want
+        got = gen_phys.replica_keep_wires(d, stations=[ist])
+        assert set(want) <= set(got)
+        assert "s81p_t_bound:plain_q" not in got
