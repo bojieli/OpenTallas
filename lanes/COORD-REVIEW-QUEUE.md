@@ -34174,3 +34174,4 @@ FAILED [AUTOPILOT 9c4c2a5c9bc2] 2026-11-30 08:19:05 PST AUTOPILOT -> KIT-WAVE-12
   - epyc10 pid 3683219 95 h lane QC-INT-R2-TOOLS (last post 87 h ago): bash -c cd /srv/opentallas-scratch2/claude/QC-INT-R2-TOOLS/wt && until grep -q "^rc=" /srv/opentallas-scratch2
 - 2026-11-30 09:21 PST ALERT STUCK-STATE qwen_kvsys: 24 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. kv3_hgi, 2026-11-30 04:11)
 - 2026-11-30 09:21 PST ALERT STUCK-STATE s81: 3 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. ot_s81sl_kv_leaf__t5, 2026-11-30 04:11)
+- 2026-11-30 09:22 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-11-30 09:22 PST: 30 running jobs, PROGRESSING 30, PLATEAU 0, SLOW 0, NO-PROGRESS 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
