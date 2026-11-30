@@ -113,3 +113,20 @@ def test_drift_alert_counts_coverage():
     ap, cfg = AP(), cfg_for()
     KW.plan_drift_step(ap, cfg, state())
     assert "only_items covers 1 of 3 plan items" in ap.q[0]
+
+
+def test_env_inherit_miss_names_variants_that_lost_their_family_env():
+    """KV-STREET 11-29 C-ENV-INHERIT-MISS: kv3_pc_v1__cl4ea58a5c__r877307f5d had no item_env while kv3_pc_v1__cl4ea58a5c (no longer a plan
+    item) carried OT_GEN_M8_GRANT=1, so the kit routed M2-M7 only; the drift check names the item, the nearest base and the lost keys"""
+    d = {"item_env": {"kv3_pc_v1__cl4ea58a5c": {"OT_GEN_M8_GRANT": "1"}, "kv3_hg_v1": {"OT_GEN_M8_GRANT": "1", "OT_LAND_RESERVE": 1},
+                      "kv3_pv": {"OT_GEN_M8_GRANT": "1"}, "col_x": {"OT_A": None}}}
+    names = ["kv3_pc_v1__cl4ea58a5c__r877307f5d", "kv3_hg_v1__r889141819", "kv3_pv", "kv3_pv_v4e", "col_x__t1", "plain"]
+    dr = KW.plan_config_drift(d, names)
+    assert dr["env_lost"] == ["kv3_hg_v1__r889141819 <- kv3_hg_v1: OT_GEN_M8_GRANT,OT_LAND_RESERVE",
+                              "kv3_pc_v1__cl4ea58a5c__r877307f5d <- kv3_pc_v1__cl4ea58a5c: OT_GEN_M8_GRANT"]
+    assert KW.env_family_bases("a__b__c") == ["a__b", "a"] and KW.env_family_bases("a") == []
+    d["item_env"]["kv3_hg_v1__r8*"] = {"OT_GEN_M8_GRANT": "1"}            # a family glob gives the variants an entry: no longer reported
+    assert [x.split(" ")[0] for x in KW.env_inherit_miss(d, names)] == ["kv3_pc_v1__cl4ea58a5c__r877307f5d"]
+    ap, cfg = AP(), {"dies": {"kv": {"enabled": True, "gen_host": "h", "plan": "/p/plan.json", "event": "e", "src": "/t", "item_env": d["item_env"]}}}
+    KW.plan_drift_step(ap, cfg, {"plans": {"h:/p/plan.json|e": {"types": names}}})
+    assert len(ap.q) == 1 and "1 plan item(s) build WITHOUT their family base" in ap.q[0] and "kv3_pc_v1__cl4ea58a5c__r877307f5d" in ap.q[0]

@@ -2727,10 +2727,34 @@ def env_key_applies(key, name):
     return key == name or (bool(re.search(r"[*?\[]", key)) and fnmatch.fnmatchcase(name, key))
 
 
+def env_family_bases(name):
+    """'<base>__<a>__<b>' -> ['<base>__<a>', '<base>']: the family bases of a renamed / split / R8 variant, nearest first"""
+    parts = str(name).split("__")
+    return ["__".join(parts[:i]) for i in range(len(parts) - 1, 0, -1)]
+
+
+def env_inherit_miss(d, names):
+    """KV-STREET 11-29 (C-ENV-INHERIT-MISS): a plan item with NO item_env (item_env_entry: exact, glob or __strip_ piece) whose family base has
+    one builds without the base's env -- e.g. kv3_pc_v1__cl4ea58a5c__r877307f5d / kv3_hg_v1p3__r81da466fe lost OT_GEN_M8_GRANT=1 (M7-only kits
+    under hard cores whose OBS covers M1-M7).  The base key is looked up in item_env as written (it may no longer be a plan item).
+    -> sorted ['<item> <- <base>: K1,K2'] (keys the item lacks), [] when every item has its own entry or no base has one."""
+    out = []
+    for n in sorted(set(names or [])):
+        if item_env_entry(d, n):
+            continue
+        for b in env_family_bases(n):
+            env = {k: v for k, v in item_env_entry(d, b).items() if v is not None}
+            if env:
+                out.append(f"{n} <- {b}: " + ",".join(sorted(env)))
+                break
+    return out
+
+
 def plan_config_drift(d, names):
     """FLOW-R2 11-17 (COORD, S81 col after D6z): the plan names col_h9_r2__t1 while only_items / item_env / hold keys named the old suffixed
     variants, and the wave dropped the rows as 'outside configured only_items' without a word.  -> {only: [plan items no only_items entry covers],
-    env: [item_env keys matching no plan item], hold: [hold key / record key matching no plan item]}; {} when only_items is not a list or the plan is unknown."""
+    env: [item_env keys matching no plan item], env_lost: [env_inherit_miss lines], hold: [hold key / record key matching no plan item]}; {} when only_items
+    is not a list or the plan is unknown."""
     names = sorted(set(names or []))
     if not names:
         return {}
@@ -2743,6 +2767,7 @@ def plan_config_drift(d, names):
         out["only"] = [n for n in names if n not in allowed]
         out["only_unmatched"] = [o for o in only if o not in set(names)]
     out["env"] = sorted(k for k in (d.get("item_env") or {}) if not any(env_key_applies(k, n) for n in names))
+    out["env_lost"] = env_inherit_miss(d, names)
     keys = set(k for k in (d.get("hold_items") or {}))
     for rec in d.get("hold_records") or []:
         keys.update(str(x) for f in ("keys", "items", "patterns") for x in rec.get(f) or [])
@@ -2861,6 +2886,9 @@ def plan_drift_step(AP, cfg, st):
                          f"{len(dr['only'])} plan item(s) outside only_items (rows dropped, never launch): " + " ".join(dr["only"][:25]))
         if dr.get("only_unmatched"):
             parts.append(f"{len(dr['only_unmatched'])} only_items name(s) match no plan item: " + " ".join(dr["only_unmatched"][:15]))
+        if dr.get("env_lost"):
+            parts.append(f"{len(dr['env_lost'])} plan item(s) build WITHOUT their family base's item_env (no entry of their own; add one): "
+                         + " | ".join(dr["env_lost"][:12]))
         if dr.get("env"):
             parts.append(f"item_env keys matching no plan item: " + " ".join(dr["env"][:15]))
         if dr.get("hold"):
