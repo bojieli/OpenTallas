@@ -56,7 +56,9 @@ FAIL_MAP = [
     (r'grt-timecap|OT_GRT_TIMECAP', 'GRT time cap (placed)'),
     (r'DRT-0255|DRT-0073|No access point|Maze Route', 'detail route error (placed)'),
     (r'ssh transport|Connection closed by', 'infra (ssh)'),
-    (r'memory_bits|SYNTH_MEMORY_MAX_BITS', 'memory over synth cap (needs macro)'),
+    # MEMCAP-FALSE-1129: a GEN_LINT FAIL reason lists every check, so "memory_bits=PASS" must not read as a memory failure
+    (r'seat_miss=FAIL|SEAT-MISS', 'plan seat miss at gen (SEAT-MISS)'),
+    (r'memory_bits(?!=(?:PASS|NA|WARN))|SYNTH_MEMORY_MAX_BITS', 'memory over synth cap (needs macro)'),
     (r"Can't resolve task name|GEN_LINT FAIL rtl_check", 'RTL lint at gen'),
     (r'differs from captured bound reset identity|KIT_TOPOLOGY_BIND_STALE|KIT_TOPOLOGY_', 'bind stale vs plan (re-bind)'),
     (r'is not in the bound module and kit-rtl cannot add|kit-rtl cannot add a (?:source-side stage|relay copy)', 'bound module lacks plan relay rows (re-run bind)'),  # S81-COL-KITRTL-0310
