@@ -1,0 +1,6133 @@
+{
+ "type": "dsdv_slice_c1x_C__t5",
+ "limit_um": 405.0,
+ "relay_model": {
+  "half": true,
+  "source": "budgets.relay_mid_half_types[dsdv_slice_c1x_C]",
+  "in_model": "plan",
+  "credit": true,
+  "fallback": false,
+  "weights": {
+   "src": "_u_xr$=0.1;_u_eg_u_(gg|nh|nk)$=0.5",
+   "sink": "_u_xr$=0.5"
+  },
+  "text": "half weights src _u_xr$=0.1;_u_eg_u_(gg|nh|nk)$=0.5 sink _u_xr$=0.5 (budgets.relay_mid_half_types[dsdv_slice_c1x_C])"
+ },
+ "model": {
+  "relay_model": {
+   "half": true,
+   "source": "budgets.relay_mid_half_types[dsdv_slice_c1x_C]",
+   "in_model": "plan",
+   "credit": true,
+   "fallback": false,
+   "weights": {
+    "src": "_u_xr$=0.1;_u_eg_u_(gg|nh|nk)$=0.5",
+    "sink": "_u_xr$=0.5"
+   },
+   "text": "half weights src _u_xr$=0.1;_u_eg_u_(gg|nh|nk)$=0.5 sink _u_xr$=0.5 (budgets.relay_mid_half_types[dsdv_slice_c1x_C])"
+  },
+  "in_model": "plan",
+  "relay_credit": true,
+  "fallback": false,
+  "fallback_rows": [],
+  "budgets": "plan file /tmp/s81-dsdv-structural-1130/plan_s81_formG2_1130.json",
+  "soft_endpoint": "none",
+  "endpoint_cores": [
+   "u_c.u_xr"
+  ]
+ },
+ "in_model": "plan",
+ "xr": {
+  "origin_um": [
+   440.64,
+   69.12
+  ],
+  "orient": "R0"
+ },
+ "rows": {
+  "bus:leafdn_o0": {
+   "conn": "bus:leafdn_o0",
+   "bus": "leafdn_o0",
+   "dir": "out",
+   "face": "N",
+   "width": 595,
+   "mode": "ordered-row",
+   "map_source": "rtl",
+   "n_stations": 4,
+   "stations": [
+    [
+     424.037,
+     302.361
+    ],
+    [
+     484.037,
+     569.977
+    ],
+    [
+     464.572,
+     837.592
+    ],
+    [
+     417.132,
+     1038.303
+    ]
+   ],
+   "reversed": false,
+   "bits_without_pin": 91,
+   "bits_hard_pin": 504,
+   "bits_soft_endpoint": 0,
+   "bits_no_endpoint": 91,
+   "endpoint_cores": [
+    "u_c.u_xr"
+   ],
+   "soft_endpoint": "none",
+   "worst_um": 386.434,
+   "worst_bit": 39,
+   "worst_hop": "pin->s0",
+   "worst_by_kind": {
+    "pin": {
+     "um": 386.434,
+     "bit": 39
+    },
+    "inner": {
+     "um": 327.616,
+     "bit": 390
+    },
+    "face": {
+     "um": 295.943,
+     "bit": 590
+    }
+   },
+   "hops": [
+    {
+     "name": "pin->s0",
+     "worst_um": 386.434,
+     "worst_bit": 39
+    },
+    {
+     "name": "s0->s1",
+     "worst_um": 327.616,
+     "worst_bit": 390
+    },
+    {
+     "name": "s1->s2",
+     "worst_um": 287.08,
+     "worst_bit": 520
+    },
+    {
+     "name": "s2->s3",
+     "worst_um": 248.151,
+     "worst_bit": 30
+    },
+    {
+     "name": "s3->face",
+     "worst_um": 295.943,
+     "worst_bit": 590
+    }
+   ],
+   "limit_um": 405.0,
+   "n_over": 0,
+   "over": [],
+   "warnings": [],
+   "relay_credit": true,
+   "relay_model": "half weights src _u_xr$=0.1;_u_eg_u_(gg|nh|nk)$=0.5 sink _u_xr$=0.5 (budgets.relay_mid_half_types[dsdv_slice_c1x_C])",
+   "model_fallback": false,
+   "pin_direct_um": 425.077,
+   "by_port": {
+    "c_d": {
+     "direct_um": 288.296,
+     "leg_um": 288.296,
+     "bit": 590,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "c_v": {
+     "direct_um": 299.816,
+     "leg_um": 299.816,
+     "bit": 593,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "g_c": {
+     "direct_um": 175.441,
+     "leg_um": 175.441,
+     "bit": 32,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "g_d": {
+     "direct_um": 184.45,
+     "leg_um": 184.45,
+     "bit": 0,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "g_v": {
+     "direct_um": 175.529,
+     "leg_um": 175.529,
+     "bit": 34,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "rb_d": {
+     "direct_um": 425.077,
+     "leg_um": 386.434,
+     "bit": 39,
+     "relay": 1,
+     "divisor": 1.1
+    },
+    "rb_v": {
+     "direct_um": 415.633,
+     "leg_um": 377.848,
+     "bit": 67,
+     "relay": 1,
+     "divisor": 1.1
+    },
+    "sw_a": {
+     "direct_um": 235.354,
+     "leg_um": 235.354,
+     "bit": 430,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "sw_d": {
+     "direct_um": 193.791,
+     "leg_um": 193.791,
+     "bit": 158,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "sw_m": {
+     "direct_um": 229.376,
+     "leg_um": 229.376,
+     "bit": 420,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "sw_v": {
+     "direct_um": 238.962,
+     "leg_um": 238.962,
+     "bit": 432,
+     "relay": 0,
+     "divisor": 1.0
+    }
+   }
+  },
+  "bus:leafdn_o1": {
+   "conn": "bus:leafdn_o1",
+   "bus": "leafdn_o1",
+   "dir": "out",
+   "face": "N",
+   "width": 595,
+   "mode": "ordered-row",
+   "map_source": "rtl",
+   "n_stations": 4,
+   "stations": [
+    [
+     388.95,
+     323.58
+    ],
+    [
+     378.16,
+     605.811
+    ],
+    [
+     388.95,
+     888.042
+    ],
+    [
+     459.508,
+     1099.715
+    ]
+   ],
+   "reversed": false,
+   "bits_without_pin": 91,
+   "bits_hard_pin": 504,
+   "bits_soft_endpoint": 0,
+   "bits_no_endpoint": 91,
+   "endpoint_cores": [
+    "u_c.u_xr"
+   ],
+   "soft_endpoint": "none",
+   "worst_um": 437.621,
+   "worst_bit": 39,
+   "worst_hop": "pin->s0",
+   "worst_by_kind": {
+    "pin": {
+     "um": 437.621,
+     "bit": 39
+    },
+    "inner": {
+     "um": 293.021,
+     "bit": 0
+    },
+    "face": {
+     "um": 312.121,
+     "bit": 9
+    }
+   },
+   "hops": [
+    {
+     "name": "pin->s0",
+     "worst_um": 437.621,
+     "worst_bit": 39
+    },
+    {
+     "name": "s0->s1",
+     "worst_um": 293.021,
+     "worst_bit": 0
+    },
+    {
+     "name": "s1->s2",
+     "worst_um": 293.021,
+     "worst_bit": 0
+    },
+    {
+     "name": "s2->s3",
+     "worst_um": 282.231,
+     "worst_bit": 490
+    },
+    {
+     "name": "s3->face",
+     "worst_um": 312.121,
+     "worst_bit": 9
+    }
+   ],
+   "limit_um": 405.0,
+   "n_over": 33,
+   "over": [
+    {
+     "bit": 35,
+     "leg_um": 437.403,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 36,
+     "leg_um": 437.487,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 37,
+     "leg_um": 437.534,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 38,
+     "leg_um": 437.585,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 39,
+     "leg_um": 437.621,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 40,
+     "leg_um": 434.942,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 41,
+     "leg_um": 434.979,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 42,
+     "leg_um": 435.041,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 43,
+     "leg_um": 435.066,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 44,
+     "leg_um": 435.139,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 45,
+     "leg_um": 435.197,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 46,
+     "leg_um": 435.27,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 47,
+     "leg_um": 435.284,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 48,
+     "leg_um": 435.368,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 49,
+     "leg_um": 435.415,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 50,
+     "leg_um": 432.693,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 51,
+     "leg_um": 432.729,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 52,
+     "leg_um": 432.823,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 53,
+     "leg_um": 432.86,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 54,
+     "leg_um": 432.922,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 55,
+     "leg_um": 432.947,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 56,
+     "leg_um": 433.02,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 57,
+     "leg_um": 433.078,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 58,
+     "leg_um": 433.151,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 59,
+     "leg_um": 433.165,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 60,
+     "leg_um": 430.475,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 61,
+     "leg_um": 430.523,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 62,
+     "leg_um": 430.574,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 63,
+     "leg_um": 430.61,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 64,
+     "leg_um": 430.704,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 65,
+     "leg_um": 430.741,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 66,
+     "leg_um": 430.803,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 67,
+     "leg_um": 429.035,
+     "hop": "pin->s0"
+    }
+   ],
+   "warnings": [],
+   "relay_credit": true,
+   "relay_model": "half weights src _u_xr$=0.1;_u_eg_u_(gg|nh|nk)$=0.5 sink _u_xr$=0.5 (budgets.relay_mid_half_types[dsdv_slice_c1x_C])",
+   "model_fallback": false,
+   "pin_direct_um": 481.383,
+   "by_port": {
+    "c_d": {
+     "direct_um": 274.428,
+     "leg_um": 274.428,
+     "bit": 590,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "c_v": {
+     "direct_um": 286.004,
+     "leg_um": 286.004,
+     "bit": 593,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "g_c": {
+     "direct_um": 231.747,
+     "leg_um": 231.747,
+     "bit": 32,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "g_d": {
+     "direct_um": 240.756,
+     "leg_um": 240.756,
+     "bit": 0,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "g_v": {
+     "direct_um": 231.835,
+     "leg_um": 231.835,
+     "bit": 34,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "rb_d": {
+     "direct_um": 481.383,
+     "leg_um": 437.621,
+     "bit": 39,
+     "relay": 1,
+     "divisor": 1.1
+    },
+    "rb_v": {
+     "direct_um": 471.939,
+     "leg_um": 429.035,
+     "bit": 67,
+     "relay": 1,
+     "divisor": 1.1
+    },
+    "sw_a": {
+     "direct_um": 246.972,
+     "leg_um": 246.972,
+     "bit": 422,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "sw_d": {
+     "direct_um": 268.817,
+     "leg_um": 268.817,
+     "bit": 158,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "sw_m": {
+     "direct_um": 246.807,
+     "leg_um": 246.807,
+     "bit": 414,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "sw_v": {
+     "direct_um": 246.226,
+     "leg_um": 246.226,
+     "bit": 432,
+     "relay": 0,
+     "divisor": 1.0
+    }
+   }
+  },
+  "bus:leafdn_o2": {
+   "conn": "bus:leafdn_o2",
+   "bus": "leafdn_o2",
+   "dir": "out",
+   "face": "N",
+   "width": 595,
+   "mode": "ordered-row",
+   "map_source": "rtl",
+   "n_stations": 6,
+   "stations": [
+    [
+     31.56,
+     320.499
+    ],
+    [
+     41.158,
+     605.533
+    ],
+    [
+     41.158,
+     900.166
+    ],
+    [
+     178.876,
+     1057.08
+    ],
+    [
+     303.709,
+     1226.88
+    ],
+    [
+     598.341,
+     1226.88
+    ]
+   ],
+   "reversed": false,
+   "bits_without_pin": 91,
+   "bits_hard_pin": 504,
+   "bits_soft_endpoint": 0,
+   "bits_no_endpoint": 91,
+   "endpoint_cores": [
+    "u_c.u_xr"
+   ],
+   "soft_endpoint": "none",
+   "worst_um": 707.569,
+   "worst_bit": 39,
+   "worst_hop": "pin->s0",
+   "worst_by_kind": {
+    "pin": {
+     "um": 707.569,
+     "bit": 39
+    },
+    "inner": {
+     "um": 294.633,
+     "bit": 450
+    },
+    "face": {
+     "um": 323.595,
+     "bit": 9
+    }
+   },
+   "hops": [
+    {
+     "name": "pin->s0",
+     "worst_um": 707.569,
+     "worst_bit": 39
+    },
+    {
+     "name": "s0->s1",
+     "worst_um": 294.632,
+     "worst_bit": 590
+    },
+    {
+     "name": "s1->s2",
+     "worst_um": 294.633,
+     "worst_bit": 0
+    },
+    {
+     "name": "s2->s3",
+     "worst_um": 294.632,
+     "worst_bit": 590
+    },
+    {
+     "name": "s3->s4",
+     "worst_um": 294.633,
+     "worst_bit": 450
+    },
+    {
+     "name": "s4->s5",
+     "worst_um": 294.632,
+     "worst_bit": 20
+    },
+    {
+     "name": "s5->face",
+     "worst_um": 323.595,
+     "worst_bit": 9
+    }
+   ],
+   "limit_um": 405.0,
+   "n_over": 504,
+   "over": [
+    {
+     "bit": 0,
+     "leg_um": 534.625,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 1,
+     "leg_um": 534.601,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 2,
+     "leg_um": 534.481,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 3,
+     "leg_um": 534.409,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 4,
+     "leg_um": 534.337,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 5,
+     "leg_um": 534.281,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 6,
+     "leg_um": 534.193,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 7,
+     "leg_um": 534.153,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 8,
+     "leg_um": 534.049,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 9,
+     "leg_um": 533.961,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 10,
+     "leg_um": 531.879,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 11,
+     "leg_um": 531.807,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 12,
+     "leg_um": 531.735,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 13,
+     "leg_um": 531.679,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 14,
+     "leg_um": 531.591,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 15,
+     "leg_um": 531.551,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 16,
+     "leg_um": 531.447,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 17,
+     "leg_um": 531.359,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 18,
+     "leg_um": 531.303,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 19,
+     "leg_um": 531.231,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 20,
+     "leg_um": 529.132,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 21,
+     "leg_um": 529.076,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 22,
+     "leg_um": 528.988,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 23,
+     "leg_um": 528.884,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 24,
+     "leg_um": 528.844,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 25,
+     "leg_um": 528.756,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 26,
+     "leg_um": 528.7,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 27,
+     "leg_um": 528.628,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 28,
+     "leg_um": 528.556,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 29,
+     "leg_um": 528.5,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 30,
+     "leg_um": 526.386,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 31,
+     "leg_um": 526.346,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 32,
+     "leg_um": 528.69,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 33,
+     "leg_um": 528.65,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 34,
+     "leg_um": 528.778,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 35,
+     "leg_um": 707.351,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 36,
+     "leg_um": 707.434,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 37,
+     "leg_um": 707.482,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 38,
+     "leg_um": 707.532,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 39,
+     "leg_um": 707.569,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 40,
+     "leg_um": 705.821,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 41,
+     "leg_um": 705.857,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 42,
+     "leg_um": 705.919,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 43,
+     "leg_um": 705.945,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 44,
+     "leg_um": 706.017,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 45,
+     "leg_um": 706.076,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 46,
+     "leg_um": 706.148,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 47,
+     "leg_um": 706.163,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 48,
+     "leg_um": 706.247,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 49,
+     "leg_um": 706.294,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 50,
+     "leg_um": 704.503,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 51,
+     "leg_um": 704.539,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 52,
+     "leg_um": 704.633,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 53,
+     "leg_um": 704.67,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 54,
+     "leg_um": 704.732,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 55,
+     "leg_um": 704.757,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 56,
+     "leg_um": 704.83,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 57,
+     "leg_um": 704.888,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 58,
+     "leg_um": 704.961,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 59,
+     "leg_um": 704.975,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 60,
+     "leg_um": 703.217,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 61,
+     "leg_um": 703.264,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 62,
+     "leg_um": 703.315,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 63,
+     "leg_um": 703.351,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 64,
+     "leg_um": 703.446,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 65,
+     "leg_um": 703.482,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 66,
+     "leg_um": 703.544,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 67,
+     "leg_um": 701.777,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 158,
+     "leg_um": 615.492,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 159,
+     "leg_um": 615.372,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 160,
+     "leg_um": 613.322,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 161,
+     "leg_um": 613.218,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 162,
+     "leg_um": 613.178,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 163,
+     "leg_um": 613.09,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 164,
+     "leg_um": 613.034,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 165,
+     "leg_um": 612.962,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 166,
+     "leg_um": 612.842,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 167,
+     "leg_um": 612.77,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 168,
+     "leg_um": 612.698,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 169,
+     "leg_um": 612.642,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 170,
+     "leg_um": 610.528,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 171,
+     "leg_um": 610.488,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 172,
+     "leg_um": 610.384,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 173,
+     "leg_um": 610.296,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 174,
+     "leg_um": 610.24,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 175,
+     "leg_um": 610.168,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 176,
+     "leg_um": 610.096,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 177,
+     "leg_um": 610.04,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 178,
+     "leg_um": 609.952,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 179,
+     "leg_um": 609.912,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 180,
+     "leg_um": 607.781,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 181,
+     "leg_um": 607.693,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 182,
+     "leg_um": 607.637,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 183,
+     "leg_um": 607.565,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 184,
+     "leg_um": 607.493,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 185,
+     "leg_um": 607.437,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 186,
+     "leg_um": 607.349,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 187,
+     "leg_um": 607.309,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 188,
+     "leg_um": 607.205,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 189,
+     "leg_um": 607.117,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 190,
+     "leg_um": 605.035,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 191,
+     "leg_um": 604.963,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 192,
+     "leg_um": 604.891,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 193,
+     "leg_um": 604.835,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 194,
+     "leg_um": 604.747,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 195,
+     "leg_um": 604.643,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 196,
+     "leg_um": 604.603,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 197,
+     "leg_um": 604.515,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 198,
+     "leg_um": 604.459,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 199,
+     "leg_um": 604.387,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 200,
+     "leg_um": 602.288,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 201,
+     "leg_um": 602.232,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 202,
+     "leg_um": 602.144,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 203,
+     "leg_um": 602.04,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 204,
+     "leg_um": 602.0,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 205,
+     "leg_um": 601.912,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 206,
+     "leg_um": 601.856,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 207,
+     "leg_um": 601.784,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 208,
+     "leg_um": 601.712,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 209,
+     "leg_um": 601.592,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 210,
+     "leg_um": 599.494,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 211,
+     "leg_um": 599.438,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 212,
+     "leg_um": 599.35,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 213,
+     "leg_um": 599.31,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 214,
+     "leg_um": 599.206,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 215,
+     "leg_um": 599.182,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 216,
+     "leg_um": 599.062,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 217,
+     "leg_um": 598.99,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 218,
+     "leg_um": 598.918,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 219,
+     "leg_um": 598.862,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 220,
+     "leg_um": 596.747,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 221,
+     "leg_um": 596.707,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 222,
+     "leg_um": 596.603,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 223,
+     "leg_um": 596.515,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 224,
+     "leg_um": 596.459,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 225,
+     "leg_um": 596.387,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 226,
+     "leg_um": 596.315,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 227,
+     "leg_um": 596.259,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 228,
+     "leg_um": 596.171,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 229,
+     "leg_um": 596.131,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 230,
+     "leg_um": 594.001,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 231,
+     "leg_um": 593.913,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 232,
+     "leg_um": 593.857,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 233,
+     "leg_um": 593.785,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 234,
+     "leg_um": 593.713,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 235,
+     "leg_um": 593.657,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 236,
+     "leg_um": 593.569,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 237,
+     "leg_um": 593.465,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 238,
+     "leg_um": 593.425,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 239,
+     "leg_um": 593.337,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 240,
+     "leg_um": 591.254,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 241,
+     "leg_um": 591.182,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 242,
+     "leg_um": 591.11,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 243,
+     "leg_um": 591.054,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 244,
+     "leg_um": 590.966,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 245,
+     "leg_um": 590.862,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 246,
+     "leg_um": 590.822,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 247,
+     "leg_um": 590.734,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 248,
+     "leg_um": 590.678,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 249,
+     "leg_um": 590.606,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 250,
+     "leg_um": 588.508,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 251,
+     "leg_um": 588.388,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 252,
+     "leg_um": 588.364,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 253,
+     "leg_um": 588.26,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 254,
+     "leg_um": 588.172,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 255,
+     "leg_um": 588.132,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 256,
+     "leg_um": 588.028,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 257,
+     "leg_um": 588.004,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 258,
+     "leg_um": 587.884,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 259,
+     "leg_um": 587.812,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 260,
+     "leg_um": 585.714,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 261,
+     "leg_um": 585.658,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 262,
+     "leg_um": 585.57,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 263,
+     "leg_um": 585.53,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 264,
+     "leg_um": 585.426,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 265,
+     "leg_um": 585.338,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 266,
+     "leg_um": 585.282,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 267,
+     "leg_um": 585.21,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 268,
+     "leg_um": 585.138,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 269,
+     "leg_um": 585.082,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 270,
+     "leg_um": 582.967,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 271,
+     "leg_um": 582.927,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 272,
+     "leg_um": 582.823,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 273,
+     "leg_um": 582.735,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 274,
+     "leg_um": 582.679,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 275,
+     "leg_um": 582.607,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 276,
+     "leg_um": 582.535,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 277,
+     "leg_um": 582.479,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 278,
+     "leg_um": 582.391,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 279,
+     "leg_um": 582.287,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 280,
+     "leg_um": 580.221,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 281,
+     "leg_um": 580.133,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 282,
+     "leg_um": 580.077,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 283,
+     "leg_um": 580.005,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 284,
+     "leg_um": 579.933,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 285,
+     "leg_um": 579.877,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 286,
+     "leg_um": 579.789,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 287,
+     "leg_um": 579.685,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 288,
+     "leg_um": 579.645,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 289,
+     "leg_um": 579.557,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 290,
+     "leg_um": 577.474,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 291,
+     "leg_um": 577.402,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 292,
+     "leg_um": 577.33,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 293,
+     "leg_um": 577.21,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 294,
+     "leg_um": 577.186,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 295,
+     "leg_um": 577.082,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 296,
+     "leg_um": 577.042,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 297,
+     "leg_um": 576.954,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 298,
+     "leg_um": 576.898,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 299,
+     "leg_um": 576.826,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 300,
+     "leg_um": 574.68,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 301,
+     "leg_um": 574.608,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 302,
+     "leg_um": 574.536,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 303,
+     "leg_um": 574.48,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 304,
+     "leg_um": 574.392,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 305,
+     "leg_um": 574.352,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 306,
+     "leg_um": 574.248,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 307,
+     "leg_um": 574.16,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 308,
+     "leg_um": 574.104,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 309,
+     "leg_um": 574.032,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 310,
+     "leg_um": 571.933,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 311,
+     "leg_um": 571.877,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 312,
+     "leg_um": 571.789,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 313,
+     "leg_um": 571.749,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 314,
+     "leg_um": 571.645,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 315,
+     "leg_um": 571.557,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 316,
+     "leg_um": 571.501,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 317,
+     "leg_um": 571.429,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 318,
+     "leg_um": 571.357,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 319,
+     "leg_um": 571.301,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 320,
+     "leg_um": 569.187,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 321,
+     "leg_um": 569.083,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 322,
+     "leg_um": 569.043,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 323,
+     "leg_um": 568.955,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 324,
+     "leg_um": 568.899,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 325,
+     "leg_um": 568.827,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 326,
+     "leg_um": 568.755,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 327,
+     "leg_um": 568.699,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 328,
+     "leg_um": 568.611,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 329,
+     "leg_um": 568.507,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 330,
+     "leg_um": 566.44,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 331,
+     "leg_um": 566.352,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 332,
+     "leg_um": 566.296,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 333,
+     "leg_um": 566.224,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 334,
+     "leg_um": 566.152,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 335,
+     "leg_um": 566.096,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 336,
+     "leg_um": 566.008,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 337,
+     "leg_um": 565.904,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 338,
+     "leg_um": 565.864,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 339,
+     "leg_um": 565.776,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 340,
+     "leg_um": 563.694,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 341,
+     "leg_um": 563.622,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 342,
+     "leg_um": 563.55,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 343,
+     "leg_um": 563.43,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 344,
+     "leg_um": 563.358,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 345,
+     "leg_um": 563.302,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 346,
+     "leg_um": 563.214,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 347,
+     "leg_um": 563.174,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 348,
+     "leg_um": 563.07,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 349,
+     "leg_um": 563.046,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 350,
+     "leg_um": 560.9,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 351,
+     "leg_um": 560.828,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 352,
+     "leg_um": 560.756,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 353,
+     "leg_um": 560.7,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 354,
+     "leg_um": 560.612,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 355,
+     "leg_um": 560.572,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 356,
+     "leg_um": 560.468,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 357,
+     "leg_um": 560.38,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 358,
+     "leg_um": 560.324,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 359,
+     "leg_um": 560.252,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 360,
+     "leg_um": 558.153,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 361,
+     "leg_um": 558.097,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 362,
+     "leg_um": 558.009,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 363,
+     "leg_um": 557.969,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 364,
+     "leg_um": 557.865,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 365,
+     "leg_um": 557.777,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 366,
+     "leg_um": 557.721,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 367,
+     "leg_um": 557.649,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 368,
+     "leg_um": 557.577,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 369,
+     "leg_um": 557.521,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 370,
+     "leg_um": 555.407,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 371,
+     "leg_um": 555.303,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 372,
+     "leg_um": 555.263,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 373,
+     "leg_um": 555.175,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 374,
+     "leg_um": 555.119,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 375,
+     "leg_um": 555.047,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 376,
+     "leg_um": 554.975,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 377,
+     "leg_um": 554.919,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 378,
+     "leg_um": 554.831,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 379,
+     "leg_um": 554.727,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 380,
+     "leg_um": 552.66,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 381,
+     "leg_um": 552.572,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 382,
+     "leg_um": 552.516,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 383,
+     "leg_um": 552.444,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 384,
+     "leg_um": 552.372,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 385,
+     "leg_um": 552.252,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 386,
+     "leg_um": 552.228,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 387,
+     "leg_um": 552.124,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 388,
+     "leg_um": 552.036,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 389,
+     "leg_um": 551.996,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 390,
+     "leg_um": 549.866,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 391,
+     "leg_um": 549.842,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 392,
+     "leg_um": 549.722,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 393,
+     "leg_um": 549.65,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 394,
+     "leg_um": 549.578,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 395,
+     "leg_um": 549.522,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 396,
+     "leg_um": 549.434,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 397,
+     "leg_um": 549.394,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 398,
+     "leg_um": 549.29,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 399,
+     "leg_um": 549.202,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 400,
+     "leg_um": 547.119,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 401,
+     "leg_um": 547.047,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 402,
+     "leg_um": 546.975,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 403,
+     "leg_um": 546.919,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 404,
+     "leg_um": 546.831,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 405,
+     "leg_um": 546.791,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 406,
+     "leg_um": 546.687,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 407,
+     "leg_um": 546.599,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 408,
+     "leg_um": 546.543,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 409,
+     "leg_um": 546.471,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 410,
+     "leg_um": 544.373,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 411,
+     "leg_um": 544.317,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 412,
+     "leg_um": 544.229,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 413,
+     "leg_um": 544.125,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 414,
+     "leg_um": 583.829,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 415,
+     "leg_um": 583.741,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 416,
+     "leg_um": 583.685,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 417,
+     "leg_um": 583.613,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 418,
+     "leg_um": 583.541,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 419,
+     "leg_um": 583.485,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 420,
+     "leg_um": 581.37,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 421,
+     "leg_um": 581.266,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 422,
+     "leg_um": 585.306,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 423,
+     "leg_um": 585.234,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 424,
+     "leg_um": 585.162,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 425,
+     "leg_um": 585.106,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 426,
+     "leg_um": 585.018,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 427,
+     "leg_um": 584.978,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 428,
+     "leg_um": 584.874,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 429,
+     "leg_um": 584.786,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 430,
+     "leg_um": 582.704,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 431,
+     "leg_um": 582.632,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 432,
+     "leg_um": 584.336,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 433,
+     "leg_um": 596.072,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 434,
+     "leg_um": 596.0,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 435,
+     "leg_um": 595.944,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 436,
+     "leg_um": 595.856,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 437,
+     "leg_um": 595.816,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 438,
+     "leg_um": 595.712,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 439,
+     "leg_um": 595.624,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 440,
+     "leg_um": 593.542,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 441,
+     "leg_um": 593.47,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 442,
+     "leg_um": 593.398,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 443,
+     "leg_um": 593.342,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 444,
+     "leg_um": 593.254,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 445,
+     "leg_um": 593.15,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 446,
+     "leg_um": 593.11,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 447,
+     "leg_um": 593.022,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 448,
+     "leg_um": 592.966,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 449,
+     "leg_um": 592.894,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 450,
+     "leg_um": 590.795,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 451,
+     "leg_um": 590.739,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 452,
+     "leg_um": 590.651,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 453,
+     "leg_um": 590.547,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 454,
+     "leg_um": 590.507,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 455,
+     "leg_um": 590.419,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 456,
+     "leg_um": 590.363,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 457,
+     "leg_um": 590.291,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 458,
+     "leg_um": 590.219,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 459,
+     "leg_um": 590.099,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 460,
+     "leg_um": 588.049,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 461,
+     "leg_um": 587.945,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 462,
+     "leg_um": 587.857,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 463,
+     "leg_um": 587.817,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 464,
+     "leg_um": 587.713,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 465,
+     "leg_um": 587.689,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 466,
+     "leg_um": 587.569,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 467,
+     "leg_um": 587.497,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 468,
+     "leg_um": 587.425,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 469,
+     "leg_um": 587.369,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 470,
+     "leg_um": 585.254,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 471,
+     "leg_um": 585.214,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 472,
+     "leg_um": 585.11,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 473,
+     "leg_um": 585.022,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 474,
+     "leg_um": 584.966,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 475,
+     "leg_um": 584.894,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 476,
+     "leg_um": 584.822,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 477,
+     "leg_um": 584.766,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 478,
+     "leg_um": 584.678,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 479,
+     "leg_um": 584.638,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 480,
+     "leg_um": 582.508,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 481,
+     "leg_um": 582.42,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 482,
+     "leg_um": 582.364,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 483,
+     "leg_um": 582.292,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 484,
+     "leg_um": 582.22,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 485,
+     "leg_um": 582.164,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 486,
+     "leg_um": 582.076,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 487,
+     "leg_um": 581.972,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 488,
+     "leg_um": 581.932,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 489,
+     "leg_um": 581.844,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 490,
+     "leg_um": 579.761,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 491,
+     "leg_um": 579.689,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 492,
+     "leg_um": 579.617,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 493,
+     "leg_um": 579.561,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 494,
+     "leg_um": 579.473,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 495,
+     "leg_um": 579.369,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 496,
+     "leg_um": 579.329,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 497,
+     "leg_um": 579.241,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 498,
+     "leg_um": 579.185,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 499,
+     "leg_um": 579.113,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 500,
+     "leg_um": 577.015,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 501,
+     "leg_um": 576.895,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 502,
+     "leg_um": 576.871,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 503,
+     "leg_um": 576.767,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 504,
+     "leg_um": 576.727,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 505,
+     "leg_um": 576.639,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 506,
+     "leg_um": 576.535,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 507,
+     "leg_um": 576.511,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 508,
+     "leg_um": 576.391,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 509,
+     "leg_um": 576.319,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 510,
+     "leg_um": 574.221,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 511,
+     "leg_um": 574.165,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 512,
+     "leg_um": 574.077,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 513,
+     "leg_um": 574.037,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 514,
+     "leg_um": 573.933,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 515,
+     "leg_um": 573.845,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 516,
+     "leg_um": 573.789,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 517,
+     "leg_um": 573.717,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 518,
+     "leg_um": 573.645,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 519,
+     "leg_um": 573.589,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 520,
+     "leg_um": 571.474,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 521,
+     "leg_um": 571.434,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 522,
+     "leg_um": 571.33,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 523,
+     "leg_um": 571.242,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 524,
+     "leg_um": 571.186,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 525,
+     "leg_um": 571.114,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 526,
+     "leg_um": 571.042,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 527,
+     "leg_um": 570.986,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 528,
+     "leg_um": 570.898,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 529,
+     "leg_um": 570.794,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 530,
+     "leg_um": 568.728,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 531,
+     "leg_um": 568.64,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 532,
+     "leg_um": 568.584,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 533,
+     "leg_um": 568.512,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 534,
+     "leg_um": 568.44,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 535,
+     "leg_um": 568.384,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 536,
+     "leg_um": 568.296,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 537,
+     "leg_um": 568.192,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 538,
+     "leg_um": 568.152,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 539,
+     "leg_um": 568.064,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 540,
+     "leg_um": 565.981,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 541,
+     "leg_um": 565.909,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 542,
+     "leg_um": 565.837,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 543,
+     "leg_um": 565.717,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 544,
+     "leg_um": 565.693,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 545,
+     "leg_um": 565.589,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 546,
+     "leg_um": 565.549,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 547,
+     "leg_um": 565.461,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 548,
+     "leg_um": 565.405,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 549,
+     "leg_um": 565.333,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 550,
+     "leg_um": 563.235,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 551,
+     "leg_um": 563.115,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 552,
+     "leg_um": 563.043,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 553,
+     "leg_um": 562.987,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 554,
+     "leg_um": 562.899,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 555,
+     "leg_um": 562.859,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 556,
+     "leg_um": 562.755,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 557,
+     "leg_um": 562.731,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 558,
+     "leg_um": 562.611,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 559,
+     "leg_um": 562.539,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 560,
+     "leg_um": 560.44,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 561,
+     "leg_um": 560.384,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 562,
+     "leg_um": 560.296,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 563,
+     "leg_um": 560.256,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 564,
+     "leg_um": 560.152,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 565,
+     "leg_um": 560.064,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 566,
+     "leg_um": 560.008,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 567,
+     "leg_um": 559.936,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 568,
+     "leg_um": 559.864,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 569,
+     "leg_um": 559.808,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 570,
+     "leg_um": 557.694,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 571,
+     "leg_um": 557.654,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 572,
+     "leg_um": 557.55,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 573,
+     "leg_um": 557.462,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 574,
+     "leg_um": 557.406,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 575,
+     "leg_um": 557.334,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 576,
+     "leg_um": 557.262,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 577,
+     "leg_um": 557.206,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 578,
+     "leg_um": 557.118,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 579,
+     "leg_um": 557.014,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 580,
+     "leg_um": 554.947,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 581,
+     "leg_um": 554.859,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 582,
+     "leg_um": 554.803,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 583,
+     "leg_um": 554.731,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 584,
+     "leg_um": 554.659,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 585,
+     "leg_um": 554.603,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 586,
+     "leg_um": 554.515,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 587,
+     "leg_um": 554.411,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 588,
+     "leg_um": 554.371,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 589,
+     "leg_um": 554.283,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 590,
+     "leg_um": 552.201,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 591,
+     "leg_um": 552.129,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 592,
+     "leg_um": 552.057,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 593,
+     "leg_um": 563.969,
+     "hop": "pin->s0"
+    }
+   ],
+   "warnings": [],
+   "relay_credit": true,
+   "relay_model": "half weights src _u_xr$=0.1;_u_eg_u_(gg|nh|nk)$=0.5 sink _u_xr$=0.5 (budgets.relay_mid_half_types[dsdv_slice_c1x_C])",
+   "model_fallback": false,
+   "pin_direct_um": 778.326,
+   "by_port": {
+    "c_d": {
+     "direct_um": 596.072,
+     "leg_um": 596.072,
+     "bit": 433,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "c_v": {
+     "direct_um": 563.969,
+     "leg_um": 563.969,
+     "bit": 593,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "g_c": {
+     "direct_um": 528.69,
+     "leg_um": 528.69,
+     "bit": 32,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "g_d": {
+     "direct_um": 534.625,
+     "leg_um": 534.625,
+     "bit": 0,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "g_v": {
+     "direct_um": 528.778,
+     "leg_um": 528.778,
+     "bit": 34,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "rb_d": {
+     "direct_um": 778.326,
+     "leg_um": 707.569,
+     "bit": 39,
+     "relay": 1,
+     "divisor": 1.1
+    },
+    "rb_v": {
+     "direct_um": 771.954,
+     "leg_um": 701.777,
+     "bit": 67,
+     "relay": 1,
+     "divisor": 1.1
+    },
+    "sw_a": {
+     "direct_um": 585.306,
+     "leg_um": 585.306,
+     "bit": 422,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "sw_d": {
+     "direct_um": 615.492,
+     "leg_um": 615.492,
+     "bit": 158,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "sw_m": {
+     "direct_um": 583.829,
+     "leg_um": 583.829,
+     "bit": 414,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "sw_v": {
+     "direct_um": 584.336,
+     "leg_um": 584.336,
+     "bit": 432,
+     "relay": 0,
+     "divisor": 1.0
+    }
+   }
+  },
+  "bus:leafdn_o3": {
+   "conn": "bus:leafdn_o3",
+   "bus": "leafdn_o3",
+   "dir": "out",
+   "face": "S",
+   "width": 595,
+   "mode": "ordered-row",
+   "map_source": "rtl",
+   "n_stations": 2,
+   "stations": [
+    [
+     377.121,
+     34.56
+    ],
+    [
+     208.687,
+     0.0
+    ]
+   ],
+   "reversed": true,
+   "bits_without_pin": 91,
+   "bits_hard_pin": 504,
+   "bits_soft_endpoint": 0,
+   "bits_no_endpoint": 91,
+   "endpoint_cores": [
+    "u_c.u_xr"
+   ],
+   "soft_endpoint": "none",
+   "worst_um": 399.55,
+   "worst_bit": 9,
+   "worst_hop": "s1->face",
+   "worst_by_kind": {
+    "pin": {
+     "um": 344.133,
+     "bit": 9
+    },
+    "inner": {
+     "um": 202.994,
+     "bit": 30
+    },
+    "face": {
+     "um": 399.55,
+     "bit": 9
+    }
+   },
+   "hops": [
+    {
+     "name": "pin->s0",
+     "worst_um": 344.133,
+     "worst_bit": 9
+    },
+    {
+     "name": "s0->s1",
+     "worst_um": 202.994,
+     "worst_bit": 30
+    },
+    {
+     "name": "s1->face",
+     "worst_um": 399.55,
+     "worst_bit": 9
+    }
+   ],
+   "limit_um": 405.0,
+   "n_over": 0,
+   "over": [],
+   "warnings": [],
+   "relay_credit": true,
+   "relay_model": "half weights src _u_xr$=0.1;_u_eg_u_(gg|nh|nk)$=0.5 sink _u_xr$=0.5 (budgets.relay_mid_half_types[dsdv_slice_c1x_C])",
+   "model_fallback": false,
+   "pin_direct_um": 344.133,
+   "by_port": {
+    "c_d": {
+     "direct_um": 79.443,
+     "leg_um": 79.443,
+     "bit": 593,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "c_v": {
+     "direct_um": 67.635,
+     "leg_um": 67.635,
+     "bit": 594,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "g_c": {
+     "direct_um": 334.3,
+     "leg_um": 334.3,
+     "bit": 34,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "g_d": {
+     "direct_um": 344.133,
+     "leg_um": 344.133,
+     "bit": 9,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "g_v": {
+     "direct_um": 334.172,
+     "leg_um": 334.172,
+     "bit": 35,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "rb_d": {
+     "direct_um": 273.31,
+     "leg_um": 248.464,
+     "bit": 39,
+     "relay": 1,
+     "divisor": 1.1
+    },
+    "rb_v": {
+     "direct_um": 263.906,
+     "leg_um": 239.914,
+     "bit": 68,
+     "relay": 1,
+     "divisor": 1.1
+    },
+    "sw_a": {
+     "direct_um": 80.781,
+     "leg_um": 80.781,
+     "bit": 429,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "sw_d": {
+     "direct_um": 205.25,
+     "leg_um": 205.25,
+     "bit": 159,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "sw_m": {
+     "direct_um": 87.048,
+     "leg_um": 87.048,
+     "bit": 419,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "sw_v": {
+     "direct_um": 75.627,
+     "leg_um": 75.627,
+     "bit": 433,
+     "relay": 0,
+     "divisor": 1.0
+    }
+   }
+  },
+  "bus:leafdn_o4": {
+   "conn": "bus:leafdn_o4",
+   "bus": "leafdn_o4",
+   "dir": "out",
+   "face": "N",
+   "width": 595,
+   "mode": "ordered-row",
+   "map_source": "rtl",
+   "n_stations": 7,
+   "stations": [
+    [
+     31.56,
+     298.043
+    ],
+    [
+     41.158,
+     560.621
+    ],
+    [
+     41.158,
+     832.798
+    ],
+    [
+     41.158,
+     1104.975
+    ],
+    [
+     288.553,
+     1140.356
+    ],
+    [
+     463.606,
+     1226.88
+    ],
+    [
+     735.782,
+     1226.88
+    ]
+   ],
+   "reversed": false,
+   "bits_without_pin": 91,
+   "bits_hard_pin": 504,
+   "bits_soft_endpoint": 0,
+   "bits_no_endpoint": 91,
+   "endpoint_cores": [
+    "u_c.u_xr"
+   ],
+   "soft_endpoint": "none",
+   "worst_um": 687.154,
+   "worst_bit": 39,
+   "worst_hop": "pin->s0",
+   "worst_by_kind": {
+    "pin": {
+     "um": 687.154,
+     "bit": 39
+    },
+    "inner": {
+     "um": 282.776,
+     "bit": 590
+    },
+    "face": {
+     "um": 411.843,
+     "bit": 0
+    }
+   },
+   "hops": [
+    {
+     "name": "pin->s0",
+     "worst_um": 687.154,
+     "worst_bit": 39
+    },
+    {
+     "name": "s0->s1",
+     "worst_um": 272.176,
+     "worst_bit": 590
+    },
+    {
+     "name": "s1->s2",
+     "worst_um": 272.177,
+     "worst_bit": 0
+    },
+    {
+     "name": "s2->s3",
+     "worst_um": 272.177,
+     "worst_bit": 0
+    },
+    {
+     "name": "s3->s4",
+     "worst_um": 282.776,
+     "worst_bit": 590
+    },
+    {
+     "name": "s4->s5",
+     "worst_um": 261.577,
+     "worst_bit": 520
+    },
+    {
+     "name": "s5->s6",
+     "worst_um": 272.176,
+     "worst_bit": 530
+    },
+    {
+     "name": "s6->face",
+     "worst_um": 411.843,
+     "worst_bit": 0
+    }
+   ],
+   "limit_um": 405.0,
+   "n_over": 504,
+   "over": [
+    {
+     "bit": 0,
+     "leg_um": 512.169,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 1,
+     "leg_um": 512.145,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 2,
+     "leg_um": 512.025,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 3,
+     "leg_um": 511.953,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 4,
+     "leg_um": 511.881,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 5,
+     "leg_um": 511.825,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 6,
+     "leg_um": 511.737,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 7,
+     "leg_um": 511.697,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 8,
+     "leg_um": 511.593,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 9,
+     "leg_um": 511.505,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 10,
+     "leg_um": 509.423,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 11,
+     "leg_um": 509.351,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 12,
+     "leg_um": 509.279,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 13,
+     "leg_um": 509.223,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 14,
+     "leg_um": 509.135,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 15,
+     "leg_um": 509.095,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 16,
+     "leg_um": 508.991,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 17,
+     "leg_um": 508.903,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 18,
+     "leg_um": 508.847,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 19,
+     "leg_um": 508.775,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 20,
+     "leg_um": 506.676,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 21,
+     "leg_um": 506.62,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 22,
+     "leg_um": 506.532,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 23,
+     "leg_um": 506.428,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 24,
+     "leg_um": 506.388,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 25,
+     "leg_um": 506.3,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 26,
+     "leg_um": 506.244,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 27,
+     "leg_um": 506.172,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 28,
+     "leg_um": 506.1,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 29,
+     "leg_um": 506.044,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 30,
+     "leg_um": 503.93,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 31,
+     "leg_um": 503.89,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 32,
+     "leg_um": 506.234,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 33,
+     "leg_um": 506.194,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 34,
+     "leg_um": 506.322,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 35,
+     "leg_um": 686.936,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 36,
+     "leg_um": 687.02,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 37,
+     "leg_um": 687.067,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 38,
+     "leg_um": 687.118,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 39,
+     "leg_um": 687.154,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 40,
+     "leg_um": 685.407,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 41,
+     "leg_um": 685.443,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 42,
+     "leg_um": 685.505,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 43,
+     "leg_um": 685.53,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 44,
+     "leg_um": 685.603,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 45,
+     "leg_um": 685.661,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 46,
+     "leg_um": 685.734,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 47,
+     "leg_um": 685.748,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 48,
+     "leg_um": 685.832,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 49,
+     "leg_um": 685.879,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 50,
+     "leg_um": 684.088,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 51,
+     "leg_um": 684.124,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 52,
+     "leg_um": 684.219,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 53,
+     "leg_um": 684.255,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 54,
+     "leg_um": 684.317,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 55,
+     "leg_um": 684.343,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 56,
+     "leg_um": 684.415,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 57,
+     "leg_um": 684.473,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 58,
+     "leg_um": 684.546,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 59,
+     "leg_um": 684.561,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 60,
+     "leg_um": 682.802,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 61,
+     "leg_um": 682.849,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 62,
+     "leg_um": 682.9,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 63,
+     "leg_um": 682.937,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 64,
+     "leg_um": 683.031,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 65,
+     "leg_um": 683.068,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 66,
+     "leg_um": 683.129,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 67,
+     "leg_um": 681.362,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 158,
+     "leg_um": 611.708,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 159,
+     "leg_um": 611.668,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 160,
+     "leg_um": 609.538,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 161,
+     "leg_um": 609.514,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 162,
+     "leg_um": 609.394,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 163,
+     "leg_um": 609.322,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 164,
+     "leg_um": 609.25,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 165,
+     "leg_um": 609.194,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 166,
+     "leg_um": 609.106,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 167,
+     "leg_um": 609.066,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 168,
+     "leg_um": 608.962,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 169,
+     "leg_um": 608.874,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 170,
+     "leg_um": 606.792,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 171,
+     "leg_um": 606.72,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 172,
+     "leg_um": 606.648,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 173,
+     "leg_um": 606.592,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 174,
+     "leg_um": 606.504,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 175,
+     "leg_um": 606.464,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 176,
+     "leg_um": 606.36,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 177,
+     "leg_um": 606.272,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 178,
+     "leg_um": 606.216,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 179,
+     "leg_um": 606.144,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 180,
+     "leg_um": 604.045,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 181,
+     "leg_um": 603.989,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 182,
+     "leg_um": 603.901,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 183,
+     "leg_um": 603.797,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 184,
+     "leg_um": 603.757,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 185,
+     "leg_um": 603.669,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 186,
+     "leg_um": 603.613,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 187,
+     "leg_um": 603.541,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 188,
+     "leg_um": 603.469,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 189,
+     "leg_um": 603.413,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 190,
+     "leg_um": 601.299,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 191,
+     "leg_um": 601.195,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 192,
+     "leg_um": 601.155,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 193,
+     "leg_um": 601.067,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 194,
+     "leg_um": 601.011,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 195,
+     "leg_um": 600.939,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 196,
+     "leg_um": 600.867,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 197,
+     "leg_um": 600.747,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 198,
+     "leg_um": 600.723,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 199,
+     "leg_um": 600.619,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 200,
+     "leg_um": 598.504,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 201,
+     "leg_um": 598.464,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 202,
+     "leg_um": 598.36,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 203,
+     "leg_um": 598.336,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 204,
+     "leg_um": 598.216,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 205,
+     "leg_um": 598.144,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 206,
+     "leg_um": 598.072,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 207,
+     "leg_um": 598.016,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 208,
+     "leg_um": 597.928,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 209,
+     "leg_um": 597.888,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 210,
+     "leg_um": 595.758,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 211,
+     "leg_um": 595.67,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 212,
+     "leg_um": 595.614,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 213,
+     "leg_um": 595.542,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 214,
+     "leg_um": 595.47,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 215,
+     "leg_um": 595.414,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 216,
+     "leg_um": 595.326,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 217,
+     "leg_um": 595.286,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 218,
+     "leg_um": 595.182,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 219,
+     "leg_um": 595.094,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 220,
+     "leg_um": 593.011,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 221,
+     "leg_um": 592.939,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 222,
+     "leg_um": 592.867,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 223,
+     "leg_um": 592.811,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 224,
+     "leg_um": 592.723,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 225,
+     "leg_um": 592.619,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 226,
+     "leg_um": 592.579,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 227,
+     "leg_um": 592.491,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 228,
+     "leg_um": 592.435,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 229,
+     "leg_um": 592.363,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 230,
+     "leg_um": 590.265,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 231,
+     "leg_um": 590.209,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 232,
+     "leg_um": 590.121,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 233,
+     "leg_um": 590.017,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 234,
+     "leg_um": 589.977,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 235,
+     "leg_um": 589.889,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 236,
+     "leg_um": 589.833,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 237,
+     "leg_um": 589.761,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 238,
+     "leg_um": 589.689,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 239,
+     "leg_um": 589.569,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 240,
+     "leg_um": 587.518,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 241,
+     "leg_um": 587.414,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 242,
+     "leg_um": 587.374,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 243,
+     "leg_um": 587.286,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 244,
+     "leg_um": 587.182,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 245,
+     "leg_um": 587.158,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 246,
+     "leg_um": 587.038,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 247,
+     "leg_um": 586.966,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 248,
+     "leg_um": 586.894,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 249,
+     "leg_um": 586.838,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 250,
+     "leg_um": 584.724,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 251,
+     "leg_um": 584.684,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 252,
+     "leg_um": 584.58,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 253,
+     "leg_um": 584.492,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 254,
+     "leg_um": 584.436,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 255,
+     "leg_um": 584.364,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 256,
+     "leg_um": 584.292,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 257,
+     "leg_um": 584.236,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 258,
+     "leg_um": 584.148,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 259,
+     "leg_um": 584.108,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 260,
+     "leg_um": 581.978,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 261,
+     "leg_um": 581.89,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 262,
+     "leg_um": 581.834,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 263,
+     "leg_um": 581.762,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 264,
+     "leg_um": 581.69,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 265,
+     "leg_um": 581.634,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 266,
+     "leg_um": 581.546,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 267,
+     "leg_um": 581.442,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 268,
+     "leg_um": 581.402,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 269,
+     "leg_um": 581.314,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 270,
+     "leg_um": 579.231,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 271,
+     "leg_um": 579.159,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 272,
+     "leg_um": 579.087,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 273,
+     "leg_um": 579.031,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 274,
+     "leg_um": 578.943,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 275,
+     "leg_um": 578.839,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 276,
+     "leg_um": 578.799,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 277,
+     "leg_um": 578.711,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 278,
+     "leg_um": 578.655,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 279,
+     "leg_um": 578.583,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 280,
+     "leg_um": 576.485,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 281,
+     "leg_um": 576.365,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 282,
+     "leg_um": 576.341,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 283,
+     "leg_um": 576.237,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 284,
+     "leg_um": 576.197,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 285,
+     "leg_um": 576.109,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 286,
+     "leg_um": 576.053,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 287,
+     "leg_um": 575.981,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 288,
+     "leg_um": 575.861,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 289,
+     "leg_um": 575.789,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 290,
+     "leg_um": 573.69,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 291,
+     "leg_um": 573.634,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 292,
+     "leg_um": 573.546,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 293,
+     "leg_um": 573.506,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 294,
+     "leg_um": 573.402,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 295,
+     "leg_um": 573.314,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 296,
+     "leg_um": 573.258,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 297,
+     "leg_um": 573.186,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 298,
+     "leg_um": 573.114,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 299,
+     "leg_um": 573.058,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 300,
+     "leg_um": 570.944,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 301,
+     "leg_um": 570.904,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 302,
+     "leg_um": 570.8,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 303,
+     "leg_um": 570.712,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 304,
+     "leg_um": 570.656,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 305,
+     "leg_um": 570.584,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 306,
+     "leg_um": 570.512,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 307,
+     "leg_um": 570.456,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 308,
+     "leg_um": 570.368,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 309,
+     "leg_um": 570.328,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 310,
+     "leg_um": 568.197,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 311,
+     "leg_um": 568.109,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 312,
+     "leg_um": 568.053,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 313,
+     "leg_um": 567.981,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 314,
+     "leg_um": 567.909,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 315,
+     "leg_um": 567.853,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 316,
+     "leg_um": 567.765,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 317,
+     "leg_um": 567.661,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 318,
+     "leg_um": 567.621,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 319,
+     "leg_um": 567.533,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 320,
+     "leg_um": 565.451,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 321,
+     "leg_um": 565.379,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 322,
+     "leg_um": 565.307,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 323,
+     "leg_um": 565.251,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 324,
+     "leg_um": 565.163,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 325,
+     "leg_um": 565.059,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 326,
+     "leg_um": 565.019,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 327,
+     "leg_um": 564.931,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 328,
+     "leg_um": 564.875,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 329,
+     "leg_um": 564.803,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 330,
+     "leg_um": 562.704,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 331,
+     "leg_um": 562.584,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 332,
+     "leg_um": 562.512,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 333,
+     "leg_um": 562.456,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 334,
+     "leg_um": 562.368,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 335,
+     "leg_um": 562.328,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 336,
+     "leg_um": 562.224,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 337,
+     "leg_um": 562.2,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 338,
+     "leg_um": 562.08,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 339,
+     "leg_um": 562.008,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 340,
+     "leg_um": 559.91,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 341,
+     "leg_um": 559.854,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 342,
+     "leg_um": 559.766,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 343,
+     "leg_um": 559.726,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 344,
+     "leg_um": 559.622,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 345,
+     "leg_um": 559.534,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 346,
+     "leg_um": 559.478,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 347,
+     "leg_um": 559.406,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 348,
+     "leg_um": 559.334,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 349,
+     "leg_um": 559.278,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 350,
+     "leg_um": 557.164,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 351,
+     "leg_um": 557.124,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 352,
+     "leg_um": 557.02,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 353,
+     "leg_um": 556.932,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 354,
+     "leg_um": 556.876,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 355,
+     "leg_um": 556.804,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 356,
+     "leg_um": 556.732,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 357,
+     "leg_um": 556.676,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 358,
+     "leg_um": 556.588,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 359,
+     "leg_um": 556.484,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 360,
+     "leg_um": 554.417,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 361,
+     "leg_um": 554.329,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 362,
+     "leg_um": 554.273,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 363,
+     "leg_um": 554.201,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 364,
+     "leg_um": 554.129,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 365,
+     "leg_um": 554.073,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 366,
+     "leg_um": 553.985,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 367,
+     "leg_um": 553.881,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 368,
+     "leg_um": 553.841,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 369,
+     "leg_um": 553.753,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 370,
+     "leg_um": 551.671,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 371,
+     "leg_um": 551.599,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 372,
+     "leg_um": 551.527,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 373,
+     "leg_um": 551.407,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 374,
+     "leg_um": 551.383,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 375,
+     "leg_um": 551.279,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 376,
+     "leg_um": 551.239,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 377,
+     "leg_um": 551.151,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 378,
+     "leg_um": 551.047,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 379,
+     "leg_um": 551.023,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 380,
+     "leg_um": 548.876,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 381,
+     "leg_um": 548.804,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 382,
+     "leg_um": 548.732,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 383,
+     "leg_um": 548.676,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 384,
+     "leg_um": 548.588,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 385,
+     "leg_um": 548.548,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 386,
+     "leg_um": 548.444,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 387,
+     "leg_um": 548.356,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 388,
+     "leg_um": 548.3,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 389,
+     "leg_um": 548.228,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 390,
+     "leg_um": 546.13,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 391,
+     "leg_um": 546.074,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 392,
+     "leg_um": 545.986,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 393,
+     "leg_um": 545.946,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 394,
+     "leg_um": 545.842,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 395,
+     "leg_um": 545.754,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 396,
+     "leg_um": 545.698,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 397,
+     "leg_um": 545.626,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 398,
+     "leg_um": 545.554,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 399,
+     "leg_um": 545.498,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 400,
+     "leg_um": 543.383,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 401,
+     "leg_um": 543.279,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 402,
+     "leg_um": 543.239,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 403,
+     "leg_um": 543.151,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 404,
+     "leg_um": 543.095,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 405,
+     "leg_um": 543.023,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 406,
+     "leg_um": 542.951,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 407,
+     "leg_um": 542.895,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 408,
+     "leg_um": 542.807,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 409,
+     "leg_um": 542.703,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 410,
+     "leg_um": 540.637,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 411,
+     "leg_um": 540.549,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 412,
+     "leg_um": 540.493,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 413,
+     "leg_um": 540.421,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 414,
+     "leg_um": 561.949,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 415,
+     "leg_um": 561.861,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 416,
+     "leg_um": 561.805,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 417,
+     "leg_um": 561.733,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 418,
+     "leg_um": 561.661,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 419,
+     "leg_um": 561.605,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 420,
+     "leg_um": 559.49,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 421,
+     "leg_um": 559.45,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 422,
+     "leg_um": 563.57,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 423,
+     "leg_um": 563.546,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 424,
+     "leg_um": 563.426,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 425,
+     "leg_um": 563.354,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 426,
+     "leg_um": 563.282,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 427,
+     "leg_um": 563.226,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 428,
+     "leg_um": 563.138,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 429,
+     "leg_um": 563.098,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 430,
+     "leg_um": 560.968,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 431,
+     "leg_um": 560.88,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 432,
+     "leg_um": 561.904,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 433,
+     "leg_um": 573.616,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 434,
+     "leg_um": 573.544,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 435,
+     "leg_um": 573.488,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 436,
+     "leg_um": 573.4,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 437,
+     "leg_um": 573.36,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 438,
+     "leg_um": 573.256,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 439,
+     "leg_um": 573.168,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 440,
+     "leg_um": 571.086,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 441,
+     "leg_um": 571.014,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 442,
+     "leg_um": 570.942,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 443,
+     "leg_um": 570.886,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 444,
+     "leg_um": 570.798,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 445,
+     "leg_um": 570.694,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 446,
+     "leg_um": 570.654,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 447,
+     "leg_um": 570.566,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 448,
+     "leg_um": 570.51,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 449,
+     "leg_um": 570.438,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 450,
+     "leg_um": 568.339,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 451,
+     "leg_um": 568.283,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 452,
+     "leg_um": 568.195,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 453,
+     "leg_um": 568.091,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 454,
+     "leg_um": 568.051,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 455,
+     "leg_um": 567.963,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 456,
+     "leg_um": 567.907,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 457,
+     "leg_um": 567.835,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 458,
+     "leg_um": 567.763,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 459,
+     "leg_um": 567.643,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 460,
+     "leg_um": 565.593,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 461,
+     "leg_um": 565.489,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 462,
+     "leg_um": 565.401,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 463,
+     "leg_um": 565.361,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 464,
+     "leg_um": 565.257,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 465,
+     "leg_um": 565.233,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 466,
+     "leg_um": 565.113,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 467,
+     "leg_um": 565.041,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 468,
+     "leg_um": 564.969,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 469,
+     "leg_um": 564.913,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 470,
+     "leg_um": 562.798,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 471,
+     "leg_um": 562.758,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 472,
+     "leg_um": 562.654,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 473,
+     "leg_um": 562.566,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 474,
+     "leg_um": 562.51,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 475,
+     "leg_um": 562.438,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 476,
+     "leg_um": 562.366,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 477,
+     "leg_um": 562.31,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 478,
+     "leg_um": 562.222,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 479,
+     "leg_um": 562.182,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 480,
+     "leg_um": 560.052,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 481,
+     "leg_um": 559.964,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 482,
+     "leg_um": 559.908,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 483,
+     "leg_um": 559.836,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 484,
+     "leg_um": 559.764,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 485,
+     "leg_um": 559.708,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 486,
+     "leg_um": 559.62,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 487,
+     "leg_um": 559.516,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 488,
+     "leg_um": 559.476,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 489,
+     "leg_um": 559.388,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 490,
+     "leg_um": 557.305,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 491,
+     "leg_um": 557.233,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 492,
+     "leg_um": 557.161,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 493,
+     "leg_um": 557.105,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 494,
+     "leg_um": 557.017,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 495,
+     "leg_um": 556.913,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 496,
+     "leg_um": 556.873,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 497,
+     "leg_um": 556.785,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 498,
+     "leg_um": 556.729,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 499,
+     "leg_um": 556.657,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 500,
+     "leg_um": 554.559,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 501,
+     "leg_um": 554.439,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 502,
+     "leg_um": 554.415,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 503,
+     "leg_um": 554.311,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 504,
+     "leg_um": 554.271,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 505,
+     "leg_um": 554.183,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 506,
+     "leg_um": 554.079,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 507,
+     "leg_um": 554.055,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 508,
+     "leg_um": 553.935,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 509,
+     "leg_um": 553.863,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 510,
+     "leg_um": 551.765,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 511,
+     "leg_um": 551.709,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 512,
+     "leg_um": 551.621,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 513,
+     "leg_um": 551.581,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 514,
+     "leg_um": 551.477,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 515,
+     "leg_um": 551.389,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 516,
+     "leg_um": 551.333,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 517,
+     "leg_um": 551.261,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 518,
+     "leg_um": 551.189,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 519,
+     "leg_um": 551.133,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 520,
+     "leg_um": 549.018,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 521,
+     "leg_um": 548.978,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 522,
+     "leg_um": 548.874,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 523,
+     "leg_um": 548.786,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 524,
+     "leg_um": 548.73,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 525,
+     "leg_um": 548.658,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 526,
+     "leg_um": 548.586,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 527,
+     "leg_um": 548.53,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 528,
+     "leg_um": 548.442,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 529,
+     "leg_um": 548.338,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 530,
+     "leg_um": 546.272,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 531,
+     "leg_um": 546.184,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 532,
+     "leg_um": 546.128,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 533,
+     "leg_um": 546.056,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 534,
+     "leg_um": 545.984,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 535,
+     "leg_um": 545.928,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 536,
+     "leg_um": 545.84,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 537,
+     "leg_um": 545.736,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 538,
+     "leg_um": 545.696,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 539,
+     "leg_um": 545.608,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 540,
+     "leg_um": 543.525,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 541,
+     "leg_um": 543.453,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 542,
+     "leg_um": 543.381,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 543,
+     "leg_um": 543.261,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 544,
+     "leg_um": 543.237,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 545,
+     "leg_um": 543.133,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 546,
+     "leg_um": 543.093,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 547,
+     "leg_um": 543.005,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 548,
+     "leg_um": 542.949,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 549,
+     "leg_um": 542.877,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 550,
+     "leg_um": 540.779,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 551,
+     "leg_um": 540.659,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 552,
+     "leg_um": 540.587,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 553,
+     "leg_um": 540.531,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 554,
+     "leg_um": 540.443,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 555,
+     "leg_um": 540.403,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 556,
+     "leg_um": 540.299,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 557,
+     "leg_um": 540.275,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 558,
+     "leg_um": 540.155,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 559,
+     "leg_um": 540.083,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 560,
+     "leg_um": 537.984,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 561,
+     "leg_um": 537.928,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 562,
+     "leg_um": 537.84,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 563,
+     "leg_um": 537.8,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 564,
+     "leg_um": 537.696,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 565,
+     "leg_um": 537.608,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 566,
+     "leg_um": 537.552,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 567,
+     "leg_um": 537.48,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 568,
+     "leg_um": 537.408,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 569,
+     "leg_um": 537.352,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 570,
+     "leg_um": 535.238,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 571,
+     "leg_um": 535.198,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 572,
+     "leg_um": 535.094,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 573,
+     "leg_um": 535.006,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 574,
+     "leg_um": 534.95,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 575,
+     "leg_um": 534.878,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 576,
+     "leg_um": 534.806,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 577,
+     "leg_um": 534.75,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 578,
+     "leg_um": 534.662,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 579,
+     "leg_um": 534.558,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 580,
+     "leg_um": 532.491,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 581,
+     "leg_um": 532.403,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 582,
+     "leg_um": 532.347,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 583,
+     "leg_um": 532.275,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 584,
+     "leg_um": 532.203,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 585,
+     "leg_um": 532.147,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 586,
+     "leg_um": 532.059,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 587,
+     "leg_um": 531.955,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 588,
+     "leg_um": 531.915,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 589,
+     "leg_um": 531.827,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 590,
+     "leg_um": 529.745,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 591,
+     "leg_um": 529.673,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 592,
+     "leg_um": 529.601,
+     "hop": "pin->s0"
+    },
+    {
+     "bit": 593,
+     "leg_um": 541.553,
+     "hop": "pin->s0"
+    }
+   ],
+   "warnings": [],
+   "relay_credit": true,
+   "relay_model": "half weights src _u_xr$=0.1;_u_eg_u_(gg|nh|nk)$=0.5 sink _u_xr$=0.5 (budgets.relay_mid_half_types[dsdv_slice_c1x_C])",
+   "model_fallback": false,
+   "pin_direct_um": 755.87,
+   "by_port": {
+    "c_d": {
+     "direct_um": 573.616,
+     "leg_um": 573.616,
+     "bit": 433,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "c_v": {
+     "direct_um": 541.553,
+     "leg_um": 541.553,
+     "bit": 593,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "g_c": {
+     "direct_um": 506.234,
+     "leg_um": 506.234,
+     "bit": 32,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "g_d": {
+     "direct_um": 512.169,
+     "leg_um": 512.169,
+     "bit": 0,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "g_v": {
+     "direct_um": 506.322,
+     "leg_um": 506.322,
+     "bit": 34,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "rb_d": {
+     "direct_um": 755.87,
+     "leg_um": 687.154,
+     "bit": 39,
+     "relay": 1,
+     "divisor": 1.1
+    },
+    "rb_v": {
+     "direct_um": 749.498,
+     "leg_um": 681.362,
+     "bit": 67,
+     "relay": 1,
+     "divisor": 1.1
+    },
+    "sw_a": {
+     "direct_um": 563.57,
+     "leg_um": 563.57,
+     "bit": 422,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "sw_d": {
+     "direct_um": 611.708,
+     "leg_um": 611.708,
+     "bit": 158,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "sw_m": {
+     "direct_um": 561.949,
+     "leg_um": 561.949,
+     "bit": 414,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "sw_v": {
+     "direct_um": 561.904,
+     "leg_um": 561.904,
+     "bit": 432,
+     "relay": 0,
+     "divisor": 1.0
+    }
+   }
+  }
+ },
+ "skipped": {},
+ "summary": {
+  "rows": 5,
+  "n_over_total": 1041,
+  "worst_um": 707.569,
+  "worst_row": "bus:leafdn_o2",
+  "fallback_rows": [],
+  "soft_endpoint_bits": 0
+ }
+}

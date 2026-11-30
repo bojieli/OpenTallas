@@ -1,0 +1,925 @@
+{
+ "type": "dsdv_slice_c1x_C__t5",
+ "limit_um": 405.0,
+ "relay_model": {
+  "half": true,
+  "source": "budgets.relay_mid_half_types[dsdv_slice_c1x_C]",
+  "in_model": "plan",
+  "credit": true,
+  "fallback": false,
+  "weights": {
+   "src": "_u_xr$=0.1;_u_eg_u_(gg|nh|nk)$=0.5",
+   "sink": "_u_xr$=0.5"
+  },
+  "text": "half weights src _u_xr$=0.1;_u_eg_u_(gg|nh|nk)$=0.5 sink _u_xr$=0.5 (budgets.relay_mid_half_types[dsdv_slice_c1x_C])"
+ },
+ "model": {
+  "relay_model": {
+   "half": true,
+   "source": "budgets.relay_mid_half_types[dsdv_slice_c1x_C]",
+   "in_model": "plan",
+   "credit": true,
+   "fallback": false,
+   "weights": {
+    "src": "_u_xr$=0.1;_u_eg_u_(gg|nh|nk)$=0.5",
+    "sink": "_u_xr$=0.5"
+   },
+   "text": "half weights src _u_xr$=0.1;_u_eg_u_(gg|nh|nk)$=0.5 sink _u_xr$=0.5 (budgets.relay_mid_half_types[dsdv_slice_c1x_C])"
+  },
+  "in_model": "plan",
+  "relay_credit": true,
+  "fallback": false,
+  "fallback_rows": [],
+  "budgets": "plan file /tmp/s81-dsdv-structural-1130/proof/t5-xr-reseat.plan.json",
+  "soft_endpoint": "none",
+  "endpoint_cores": [
+   "u_c.u_xr"
+  ]
+ },
+ "in_model": "plan",
+ "xr": {
+  "origin_um": [
+   440.64,
+   69.12
+  ],
+  "orient": "R0"
+ },
+ "rows": {
+  "bus:leafdn_o0": {
+   "conn": "bus:leafdn_o0",
+   "bus": "leafdn_o0",
+   "dir": "out",
+   "face": "N",
+   "width": 595,
+   "mode": "ordered-row",
+   "map_source": "rtl",
+   "n_stations": 4,
+   "stations": [
+    [
+     424.037,
+     302.361
+    ],
+    [
+     484.037,
+     569.977
+    ],
+    [
+     464.572,
+     837.592
+    ],
+    [
+     417.132,
+     1038.303
+    ]
+   ],
+   "reversed": false,
+   "bits_without_pin": 91,
+   "bits_hard_pin": 504,
+   "bits_soft_endpoint": 0,
+   "bits_no_endpoint": 91,
+   "endpoint_cores": [
+    "u_c.u_xr"
+   ],
+   "soft_endpoint": "none",
+   "worst_um": 386.434,
+   "worst_bit": 39,
+   "worst_hop": "pin->s0",
+   "worst_by_kind": {
+    "pin": {
+     "um": 386.434,
+     "bit": 39
+    },
+    "inner": {
+     "um": 327.616,
+     "bit": 390
+    },
+    "face": {
+     "um": 295.943,
+     "bit": 590
+    }
+   },
+   "hops": [
+    {
+     "name": "pin->s0",
+     "worst_um": 386.434,
+     "worst_bit": 39
+    },
+    {
+     "name": "s0->s1",
+     "worst_um": 327.616,
+     "worst_bit": 390
+    },
+    {
+     "name": "s1->s2",
+     "worst_um": 287.08,
+     "worst_bit": 520
+    },
+    {
+     "name": "s2->s3",
+     "worst_um": 248.151,
+     "worst_bit": 30
+    },
+    {
+     "name": "s3->face",
+     "worst_um": 295.943,
+     "worst_bit": 590
+    }
+   ],
+   "limit_um": 405.0,
+   "n_over": 0,
+   "over": [],
+   "warnings": [],
+   "relay_credit": true,
+   "relay_model": "half weights src _u_xr$=0.1;_u_eg_u_(gg|nh|nk)$=0.5 sink _u_xr$=0.5 (budgets.relay_mid_half_types[dsdv_slice_c1x_C])",
+   "model_fallback": false,
+   "pin_direct_um": 425.077,
+   "by_port": {
+    "c_d": {
+     "direct_um": 288.296,
+     "leg_um": 288.296,
+     "bit": 590,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "c_v": {
+     "direct_um": 299.816,
+     "leg_um": 299.816,
+     "bit": 593,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "g_c": {
+     "direct_um": 175.441,
+     "leg_um": 175.441,
+     "bit": 32,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "g_d": {
+     "direct_um": 184.45,
+     "leg_um": 184.45,
+     "bit": 0,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "g_v": {
+     "direct_um": 175.529,
+     "leg_um": 175.529,
+     "bit": 34,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "rb_d": {
+     "direct_um": 425.077,
+     "leg_um": 386.434,
+     "bit": 39,
+     "relay": 1,
+     "divisor": 1.1
+    },
+    "rb_v": {
+     "direct_um": 415.633,
+     "leg_um": 377.848,
+     "bit": 67,
+     "relay": 1,
+     "divisor": 1.1
+    },
+    "sw_a": {
+     "direct_um": 235.354,
+     "leg_um": 235.354,
+     "bit": 430,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "sw_d": {
+     "direct_um": 193.791,
+     "leg_um": 193.791,
+     "bit": 158,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "sw_m": {
+     "direct_um": 229.376,
+     "leg_um": 229.376,
+     "bit": 420,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "sw_v": {
+     "direct_um": 238.962,
+     "leg_um": 238.962,
+     "bit": 432,
+     "relay": 0,
+     "divisor": 1.0
+    }
+   }
+  },
+  "bus:leafdn_o1": {
+   "conn": "bus:leafdn_o1",
+   "bus": "leafdn_o1",
+   "dir": "out",
+   "face": "N",
+   "width": 595,
+   "mode": "ordered-row",
+   "map_source": "rtl",
+   "n_stations": 4,
+   "stations": [
+    [
+     483.84,
+     326.16
+    ],
+    [
+     378.16,
+     605.811
+    ],
+    [
+     388.95,
+     888.042
+    ],
+    [
+     459.508,
+     1099.715
+    ]
+   ],
+   "reversed": false,
+   "bits_without_pin": 91,
+   "bits_hard_pin": 504,
+   "bits_soft_endpoint": 0,
+   "bits_no_endpoint": 91,
+   "endpoint_cores": [
+    "u_c.u_xr"
+   ],
+   "soft_endpoint": "none",
+   "worst_um": 385.331,
+   "worst_bit": 0,
+   "worst_hop": "s0->s1",
+   "worst_by_kind": {
+    "pin": {
+     "um": 383.474,
+     "bit": 593
+    },
+    "inner": {
+     "um": 385.331,
+     "bit": 0
+    },
+    "face": {
+     "um": 312.121,
+     "bit": 9
+    }
+   },
+   "hops": [
+    {
+     "name": "pin->s0",
+     "worst_um": 383.474,
+     "worst_bit": 593
+    },
+    {
+     "name": "s0->s1",
+     "worst_um": 385.331,
+     "worst_bit": 0
+    },
+    {
+     "name": "s1->s2",
+     "worst_um": 293.021,
+     "worst_bit": 0
+    },
+    {
+     "name": "s2->s3",
+     "worst_um": 282.231,
+     "worst_bit": 490
+    },
+    {
+     "name": "s3->face",
+     "worst_um": 312.121,
+     "worst_bit": 9
+    }
+   ],
+   "limit_um": 405.0,
+   "n_over": 0,
+   "over": [],
+   "warnings": [],
+   "relay_credit": true,
+   "relay_model": "half weights src _u_xr$=0.1;_u_eg_u_(gg|nh|nk)$=0.5 sink _u_xr$=0.5 (budgets.relay_mid_half_types[dsdv_slice_c1x_C])",
+   "model_fallback": false,
+   "pin_direct_um": 389.073,
+   "by_port": {
+    "c_d": {
+     "direct_um": 371.898,
+     "leg_um": 371.898,
+     "bit": 590,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "c_v": {
+     "direct_um": 383.474,
+     "leg_um": 383.474,
+     "bit": 593,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "g_c": {
+     "direct_um": 139.437,
+     "leg_um": 139.437,
+     "bit": 32,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "g_d": {
+     "direct_um": 148.446,
+     "leg_um": 148.446,
+     "bit": 0,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "g_v": {
+     "direct_um": 139.525,
+     "leg_um": 139.525,
+     "bit": 34,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "rb_d": {
+     "direct_um": 389.073,
+     "leg_um": 353.703,
+     "bit": 39,
+     "relay": 1,
+     "divisor": 1.1
+    },
+    "rb_v": {
+     "direct_um": 379.629,
+     "leg_um": 345.117,
+     "bit": 67,
+     "relay": 1,
+     "divisor": 1.1
+    },
+    "sw_a": {
+     "direct_um": 319.724,
+     "leg_um": 319.724,
+     "bit": 430,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "sw_d": {
+     "direct_um": 235.239,
+     "leg_um": 235.239,
+     "bit": 410,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "sw_m": {
+     "direct_um": 313.602,
+     "leg_um": 313.602,
+     "bit": 420,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "sw_v": {
+     "direct_um": 322.604,
+     "leg_um": 322.604,
+     "bit": 432,
+     "relay": 0,
+     "divisor": 1.0
+    }
+   }
+  },
+  "bus:leafdn_o2": {
+   "conn": "bus:leafdn_o2",
+   "bus": "leafdn_o2",
+   "dir": "out",
+   "face": "N",
+   "width": 595,
+   "mode": "ordered-row",
+   "map_source": "rtl",
+   "n_stations": 6,
+   "stations": [
+    [
+     483.84,
+     266.76
+    ],
+    [
+     348.84,
+     509.76
+    ],
+    [
+     330.48,
+     779.76
+    ],
+    [
+     349.92,
+     1009.8
+    ],
+    [
+     640.44,
+     1080.0
+    ],
+    [
+     850.5,
+     1166.4
+    ]
+   ],
+   "reversed": false,
+   "bits_without_pin": 91,
+   "bits_hard_pin": 504,
+   "bits_soft_endpoint": 0,
+   "bits_no_endpoint": 91,
+   "endpoint_cores": [
+    "u_c.u_xr"
+   ],
+   "soft_endpoint": "none",
+   "worst_um": 378.0,
+   "worst_bit": 0,
+   "worst_hop": "s0->s1",
+   "worst_by_kind": {
+    "pin": {
+     "um": 324.266,
+     "bit": 593
+    },
+    "inner": {
+     "um": 378.0,
+     "bit": 0
+    },
+    "face": {
+     "um": 131.916,
+     "bit": 9
+    }
+   },
+   "hops": [
+    {
+     "name": "pin->s0",
+     "worst_um": 324.266,
+     "worst_bit": 593
+    },
+    {
+     "name": "s0->s1",
+     "worst_um": 378.0,
+     "worst_bit": 0
+    },
+    {
+     "name": "s1->s2",
+     "worst_um": 288.36,
+     "worst_bit": 20
+    },
+    {
+     "name": "s2->s3",
+     "worst_um": 249.48,
+     "worst_bit": 90
+    },
+    {
+     "name": "s3->s4",
+     "worst_um": 360.72,
+     "worst_bit": 30
+    },
+    {
+     "name": "s4->s5",
+     "worst_um": 296.46,
+     "worst_bit": 0
+    },
+    {
+     "name": "s5->face",
+     "worst_um": 131.916,
+     "worst_bit": 9
+    }
+   ],
+   "limit_um": 405.0,
+   "n_over": 0,
+   "over": [],
+   "warnings": [],
+   "relay_credit": true,
+   "relay_model": "half weights src _u_xr$=0.1;_u_eg_u_(gg|nh|nk)$=0.5 sink _u_xr$=0.5 (budgets.relay_mid_half_types[dsdv_slice_c1x_C])",
+   "model_fallback": false,
+   "pin_direct_um": 329.673,
+   "by_port": {
+    "c_d": {
+     "direct_um": 312.498,
+     "leg_um": 312.498,
+     "bit": 590,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "c_v": {
+     "direct_um": 324.266,
+     "leg_um": 324.266,
+     "bit": 593,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "g_c": {
+     "direct_um": 80.037,
+     "leg_um": 80.037,
+     "bit": 32,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "g_d": {
+     "direct_um": 89.046,
+     "leg_um": 89.046,
+     "bit": 0,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "g_v": {
+     "direct_um": 80.125,
+     "leg_um": 80.125,
+     "bit": 34,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "rb_d": {
+     "direct_um": 329.673,
+     "leg_um": 299.703,
+     "bit": 39,
+     "relay": 1,
+     "divisor": 1.1
+    },
+    "rb_v": {
+     "direct_um": 320.229,
+     "leg_um": 291.117,
+     "bit": 67,
+     "relay": 1,
+     "divisor": 1.1
+    },
+    "sw_a": {
+     "direct_um": 261.764,
+     "leg_um": 261.764,
+     "bit": 430,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "sw_d": {
+     "direct_um": 213.279,
+     "leg_um": 213.279,
+     "bit": 410,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "sw_m": {
+     "direct_um": 255.354,
+     "leg_um": 255.354,
+     "bit": 420,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "sw_v": {
+     "direct_um": 263.396,
+     "leg_um": 263.396,
+     "bit": 432,
+     "relay": 0,
+     "divisor": 1.0
+    }
+   }
+  },
+  "bus:leafdn_o3": {
+   "conn": "bus:leafdn_o3",
+   "bus": "leafdn_o3",
+   "dir": "out",
+   "face": "S",
+   "width": 595,
+   "mode": "ordered-row",
+   "map_source": "rtl",
+   "n_stations": 2,
+   "stations": [
+    [
+     377.121,
+     34.56
+    ],
+    [
+     208.687,
+     0.0
+    ]
+   ],
+   "reversed": true,
+   "bits_without_pin": 91,
+   "bits_hard_pin": 504,
+   "bits_soft_endpoint": 0,
+   "bits_no_endpoint": 91,
+   "endpoint_cores": [
+    "u_c.u_xr"
+   ],
+   "soft_endpoint": "none",
+   "worst_um": 399.55,
+   "worst_bit": 9,
+   "worst_hop": "s1->face",
+   "worst_by_kind": {
+    "pin": {
+     "um": 344.133,
+     "bit": 9
+    },
+    "inner": {
+     "um": 202.994,
+     "bit": 30
+    },
+    "face": {
+     "um": 399.55,
+     "bit": 9
+    }
+   },
+   "hops": [
+    {
+     "name": "pin->s0",
+     "worst_um": 344.133,
+     "worst_bit": 9
+    },
+    {
+     "name": "s0->s1",
+     "worst_um": 202.994,
+     "worst_bit": 30
+    },
+    {
+     "name": "s1->face",
+     "worst_um": 399.55,
+     "worst_bit": 9
+    }
+   ],
+   "limit_um": 405.0,
+   "n_over": 0,
+   "over": [],
+   "warnings": [],
+   "relay_credit": true,
+   "relay_model": "half weights src _u_xr$=0.1;_u_eg_u_(gg|nh|nk)$=0.5 sink _u_xr$=0.5 (budgets.relay_mid_half_types[dsdv_slice_c1x_C])",
+   "model_fallback": false,
+   "pin_direct_um": 344.133,
+   "by_port": {
+    "c_d": {
+     "direct_um": 79.443,
+     "leg_um": 79.443,
+     "bit": 593,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "c_v": {
+     "direct_um": 67.635,
+     "leg_um": 67.635,
+     "bit": 594,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "g_c": {
+     "direct_um": 334.3,
+     "leg_um": 334.3,
+     "bit": 34,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "g_d": {
+     "direct_um": 344.133,
+     "leg_um": 344.133,
+     "bit": 9,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "g_v": {
+     "direct_um": 334.172,
+     "leg_um": 334.172,
+     "bit": 35,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "rb_d": {
+     "direct_um": 273.31,
+     "leg_um": 248.464,
+     "bit": 39,
+     "relay": 1,
+     "divisor": 1.1
+    },
+    "rb_v": {
+     "direct_um": 263.906,
+     "leg_um": 239.914,
+     "bit": 68,
+     "relay": 1,
+     "divisor": 1.1
+    },
+    "sw_a": {
+     "direct_um": 80.781,
+     "leg_um": 80.781,
+     "bit": 429,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "sw_d": {
+     "direct_um": 205.25,
+     "leg_um": 205.25,
+     "bit": 159,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "sw_m": {
+     "direct_um": 87.048,
+     "leg_um": 87.048,
+     "bit": 419,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "sw_v": {
+     "direct_um": 75.627,
+     "leg_um": 75.627,
+     "bit": 433,
+     "relay": 0,
+     "divisor": 1.0
+    }
+   }
+  },
+  "bus:leafdn_o4": {
+   "conn": "bus:leafdn_o4",
+   "bus": "leafdn_o4",
+   "dir": "out",
+   "face": "N",
+   "width": 595,
+   "mode": "ordered-row",
+   "map_source": "rtl",
+   "n_stations": 7,
+   "stations": [
+    [
+     500.04,
+     251.64
+    ],
+    [
+     357.48,
+     492.48
+    ],
+    [
+     339.66,
+     720.36
+    ],
+    [
+     327.24,
+     940.68
+    ],
+    [
+     561.6,
+     1060.56
+    ],
+    [
+     751.14,
+     1100.52
+    ],
+    [
+     989.28,
+     1189.62
+    ]
+   ],
+   "reversed": false,
+   "bits_without_pin": 91,
+   "bits_hard_pin": 504,
+   "bits_soft_endpoint": 0,
+   "bits_no_endpoint": 91,
+   "endpoint_cores": [
+    "u_c.u_xr"
+   ],
+   "soft_endpoint": "none",
+   "worst_um": 383.4,
+   "worst_bit": 430,
+   "worst_hop": "s0->s1",
+   "worst_by_kind": {
+    "pin": {
+     "um": 325.386,
+     "bit": 593
+    },
+    "inner": {
+     "um": 383.4,
+     "bit": 430
+    },
+    "face": {
+     "um": 195.605,
+     "bit": 0
+    }
+   },
+   "hops": [
+    {
+     "name": "pin->s0",
+     "worst_um": 325.386,
+     "worst_bit": 593
+    },
+    {
+     "name": "s0->s1",
+     "worst_um": 383.4,
+     "worst_bit": 430
+    },
+    {
+     "name": "s1->s2",
+     "worst_um": 245.7,
+     "worst_bit": 30
+    },
+    {
+     "name": "s2->s3",
+     "worst_um": 232.74,
+     "worst_bit": 90
+    },
+    {
+     "name": "s3->s4",
+     "worst_um": 354.24,
+     "worst_bit": 160
+    },
+    {
+     "name": "s4->s5",
+     "worst_um": 229.5,
+     "worst_bit": 40
+    },
+    {
+     "name": "s5->s6",
+     "worst_um": 327.24,
+     "worst_bit": 60
+    },
+    {
+     "name": "s6->face",
+     "worst_um": 195.605,
+     "worst_bit": 0
+    }
+   ],
+   "limit_um": 405.0,
+   "n_over": 0,
+   "over": [],
+   "warnings": [],
+   "relay_credit": true,
+   "relay_model": "half weights src _u_xr$=0.1;_u_eg_u_(gg|nh|nk)$=0.5 sink _u_xr$=0.5 (budgets.relay_mid_half_types[dsdv_slice_c1x_C])",
+   "model_fallback": false,
+   "pin_direct_um": 325.386,
+   "by_port": {
+    "c_d": {
+     "direct_um": 313.578,
+     "leg_um": 313.578,
+     "bit": 590,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "c_v": {
+     "direct_um": 325.386,
+     "leg_um": 325.386,
+     "bit": 593,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "g_c": {
+     "direct_um": 48.717,
+     "leg_um": 48.717,
+     "bit": 32,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "g_d": {
+     "direct_um": 57.726,
+     "leg_um": 57.726,
+     "bit": 0,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "g_v": {
+     "direct_um": 48.805,
+     "leg_um": 48.805,
+     "bit": 34,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "rb_d": {
+     "direct_um": 298.353,
+     "leg_um": 271.23,
+     "bit": 39,
+     "relay": 1,
+     "divisor": 1.1
+    },
+    "rb_v": {
+     "direct_um": 288.909,
+     "leg_um": 262.644,
+     "bit": 67,
+     "relay": 1,
+     "divisor": 1.1
+    },
+    "sw_a": {
+     "direct_um": 263.564,
+     "leg_um": 263.564,
+     "bit": 430,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "sw_d": {
+     "direct_um": 233.079,
+     "leg_um": 233.079,
+     "bit": 410,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "sw_m": {
+     "direct_um": 257.01,
+     "leg_um": 257.01,
+     "bit": 420,
+     "relay": 0,
+     "divisor": 1.0
+    },
+    "sw_v": {
+     "direct_um": 264.5,
+     "leg_um": 264.5,
+     "bit": 432,
+     "relay": 0,
+     "divisor": 1.0
+    }
+   }
+  }
+ },
+ "skipped": {},
+ "summary": {
+  "rows": 5,
+  "n_over_total": 0,
+  "worst_um": 399.55,
+  "worst_row": "bus:leafdn_o3",
+  "fallback_rows": [],
+  "soft_endpoint_bits": 0
+ }
+}
