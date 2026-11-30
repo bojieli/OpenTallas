@@ -5668,14 +5668,36 @@ def toolplace_default(cfg, die, item):
     return {"OT_TOOLPLACE": TOOLPLACE_DEFAULT}
 
 
+# QC-INT-R3 11-29 (COORD yes 11-29, OWNER 11-29 07:20 tools default on checks): pad-chain stage siting (pad_chain_site.tcl, delay-chain
+# spreading of segmented landing pads, e41514cf89b4 + its tests) is the QC default of every unclosed type: OT_PAD_CHAIN_SITE=auto.
+# QC only (QC-R3-STREET measured the pad-flop pile there).  Same exclusions as multivt_default: die option pad_chain_site_default
+# not false, item (or its strip-piece base) not in counted_items, neither die_gen_env nor the item's item_env names OT_PAD_CHAIN_SITE
+# (an explicit value wins; OT_PAD_CHAIN_SITE=unsited opts out).
+PAD_CHAIN_SITE_DEFAULT_DIES = ("qwen_compute",)
+PAD_CHAIN_SITE_DEFAULT = "auto"
+
+
+def pad_chain_site_default(cfg, die, item):
+    """{"OT_PAD_CHAIN_SITE": PAD_CHAIN_SITE_DEFAULT} when the die default applies to die/item, else {}"""
+    d = ((cfg or {}).get("dies") or {}).get(die)
+    if die not in PAD_CHAIN_SITE_DEFAULT_DIES or not isinstance(d, dict) or d.get("pad_chain_site_default", True) is False:
+        return {}
+    counted = set(d.get("counted_items") or [])
+    if item in counted or piece_base(item) in counted:
+        return {}
+    if "OT_PAD_CHAIN_SITE" in (d.get("die_gen_env") or {}) or "OT_PAD_CHAIN_SITE" in item_env_entry(d, item):
+        return {}
+    return {"OT_PAD_CHAIN_SITE": PAD_CHAIN_SITE_DEFAULT}
+
+
 def wave_gen_env(cfg, die, item):
     """the gen env a wave attempt of die/item gets now: die flow_tag -> OT_FLOW_TAG, die_gen_env + item_env (validated), stops_off cell waiver,
-    the multi-VT die default (multivt_default), the tap_assign default (tap_assign_default), the tool-placed relay default (toolplace_default).  spec_for and private-spec / run-item's
+    the multi-VT die default (multivt_default), the tap_assign default (tap_assign_default), the tool-placed relay default (toolplace_default), the QC pad-chain siting default (pad_chain_site_default).  spec_for and private-spec / run-item's
     ENV-PROVENANCE use this one function (FLOW-PROC-A)"""
     d = cfg["dies"][die]
     return stops_off_cell_env(cfg, die, ({"OT_FLOW_TAG": str(d["flow_tag"])} if d.get("flow_tag") else {}) | item_env(d, item)
                               | multivt_default(cfg, die, item) | tap_assign_default(cfg, die, item)
-                              | toolplace_default(cfg, die, item))
+                              | toolplace_default(cfg, die, item) | pad_chain_site_default(cfg, die, item))
 
 
 def spec_for(cfg, die, item, hub, parent=None, kind="type"):
@@ -9594,7 +9616,9 @@ def private_spec_stale(sp, cfg=None, loader=None):
     # spec runs as captured: an in-flight private kit is never refused for it); a spec captured with it compares as usual
     # TOOL-TAPASSIGN 11-29: the same holds for the tap_assign die default (OT_TAP_ASSIGN)
     # SHARED-CODE 11-29: and for the tool-placed relay default (OT_TOOLPLACE)
-    _mvt = (multivt_default(c, die, item) | tap_assign_default(c, die, item) | toolplace_default(c, die, item)) if isinstance(c, dict) else {}
+    # QC-INT-R3 11-29: and for the QC pad-chain siting default (OT_PAD_CHAIN_SITE)
+    _mvt = (multivt_default(c, die, item) | tap_assign_default(c, die, item) | toolplace_default(c, die, item)
+            | pad_chain_site_default(c, die, item)) if isinstance(c, dict) else {}
     now = {k: v for k, v in now.items() if k not in _mvt or k in (pv.get("wave_env") or {})}
     diff = EP.env_diff(pv.get("wave_env"), now)
     if diff:
