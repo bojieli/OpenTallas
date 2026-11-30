@@ -6251,8 +6251,7 @@
    "only_items_regen": false,
    "derive_exclude_hosts": [],
    "launch_plan_review_required": true,
-   "tools_sha_prev_sharedcode": "7a4ba2b79cffa74a220ba47006895232093b7d80",
-   "toolplace_default": false
+   "tools_sha_prev_sharedcode": "7a4ba2b79cffa74a220ba47006895232093b7d80"
   },
   "s81": {
    "enabled": true,
@@ -41283,8 +41282,7 @@
      "ot_s81sl_leaf__t50": "u_lf.u_vp.u_b0:302.4:920.16,u_lf.u_vp.u_b1:302.4:868.32"
     }
    },
-   "launch_plan_review_required_prev_intr3_1129": true,
-   "toolplace_default": false
+   "launch_plan_review_required_prev_intr3_1129": true
   },
   "s81_head": {
    "enabled": true,
@@ -43866,8 +43864,7 @@
     "event": "head_rp21z20NF15f_r18w13s_1129",
     "all_items": true,
     "required": true
-   },
-   "toolplace_default": false
+   }
   },
   "qwen_compute": {
    "private_retired_specs_qcglue_1125": [
@@ -55266,8 +55263,7 @@
     "sle_su_c": "ccf792c10b63",
     "slw_st_a_v1__clb036e152": "pvschema-0409748de8de"
    },
-   "note_qcintr3b_kw43fix": "QC-INT-R3b 11-29 19:05: OT_KW43_FIX is a marker no config.mk/generator/tool reads; ENV-EFFECT refuses any kit carrying it (glue 19:00). Removed from 7 QC item_env entries: cbx_q10__cl89936551, glue, cbn_q00__cldbcda913, cbx_q10__cl94a12200, slw_su_c__cl19bb38ef, sle_su_c, slw_st_a_v1__clb036e152. Old values in item_env_OT_KW43_FIX_removed_qcintr3b.",
-   "toolplace_default": false
+   "note_qcintr3b_kw43fix": "QC-INT-R3b 11-29 19:05: OT_KW43_FIX is a marker no config.mk/generator/tool reads; ENV-EFFECT refuses any kit carrying it (glue 19:00). Removed from 7 QC item_env entries: cbx_q10__cl89936551, glue, cbn_q00__cldbcda913, cbx_q10__cl94a12200, slw_su_c__cl19bb38ef, sle_su_c, slw_st_a_v1__clb036e152. Old values in item_env_OT_KW43_FIX_removed_qcintr3b."
   },
   "hbm": {
    "enabled": true,
