@@ -675,3 +675,4 @@ time	die	class	state	posted	text
 2026-11-29 18:07:21	s81	NO-PROGRESS	alert	yes	NO-PROGRESS s81: 36 candidate rows before launch checks, 0 KIT-WAVE LAUNCH for 62 min (last 17:04) and 0 private-spec launches for 60 min (last 09:21 ot-run TOOL-ORPATCH ot_s81sl_leaf__t27_1129074741); 215 hold(s): 0 without eta, 6 overdue, next eta 11-30 09:00
 2026-11-29 20:07:58	s81	NO-ADVANCE	alert	yes	NO-ADVANCE s81: 2 item(s) with 2+ attempts in 6 h ending on the same failing stage with an unchanged input digest (svc_hi_dsdv_svc_rs__t2_att x2@kit_rtl, svc_hi_dsdv_svc_rs__t4_att x2@kit_rtl)
 2026-11-29 20:48:28	hbm	PARKED	parked	no	PARKED hbm: DIE-OFF is intentional (parked), not alerting
+2026-11-29 22:58:51	s81	NO-ADVANCE	alert	yes	NO-ADVANCE s81: 3 item(s) with 2+ attempts in 6 h ending on the same failing stage with an unchanged input digest (svc_hi_dsdv_svc_rs__t2_att x2@kit_rtl, svc_hi_dsdv_svc_rs__t4_att x2@kit_rtl, col_h10_r1__t1__cld01bb4ae x2@gen_lint)
