@@ -88,3 +88,5 @@
 - 2026-11-30 01:35 PST HOST-DOWN epyc13 since 11-30 09:33 UTC: timeout
 - 2026-11-30 01:35 PST HOST-UP epyc13 after 1 min
 - 2026-11-30 01:35 PST HOST-DOWN epyc13 since 11-30 09:33 UTC: timeout
+- 2026-11-30 07:41 PST HOST-DOWN intel1 since 11-30 15:40 UTC: Timeout, server 185.8.107.41 not responding.
+- 2026-11-30 07:41 PST HOST-DOWN intel1 since 11-30 15:40 UTC: Timeout, server 185.8.107.41 not responding.
