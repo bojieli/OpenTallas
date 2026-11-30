@@ -32,3 +32,7 @@
 - 2026-11-29 18:56 PST DONE [SHARED-GATES] ot-push-main otpush-civil-redfish-3658752 on civil-redfish: rc=0 after 1 s, ended 02:56:15, log none, cmd: ot-push-main 
 - 2026-11-29 18:56 PST DONE [SHARED-GATES] ot-push-main otpush-civil-redfish-3658444 on civil-redfish: rc=0 after 1 s, ended 02:56:15, log none, cmd: ot-push-main --dry-run
 - 2026-11-29 18:56 PST DIED [SHARED-GATES] ot-push-main otpush-civil-redfish-3659410 on civil-redfish: rc=4 after 0 s, ended 02:56:15, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
+- 2026-11-29 18:56 PST DONE [SHARED-GATES] ot-push-main otpush-civil-redfish-3660214 on civil-redfish: rc=0 after 1 s, ended 02:56:16, log none, cmd: ot-push-main 
+- 2026-11-29 18:56 PST DONE [SHARED-GATES] ot-push-main otpush-civil-redfish-3660394 on civil-redfish: rc=0 after 1 s, ended 02:56:16, log none, cmd: ot-push-main 
+- 2026-11-29 18:56 PST DIED [SHARED-GATES] ot-push-main otpush-civil-redfish-3660433 on civil-redfish: rc=4 after 1 s, ended 02:56:16, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
+- 2026-11-29 18:56 PST DONE [SHARED-GATES] ot-push-main otpush-civil-redfish-3661225 on civil-redfish: rc=0 after 0 s, ended 02:56:16, log none, cmd: ot-push-main 
