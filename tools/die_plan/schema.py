@@ -2246,6 +2246,12 @@ SCHEMA["properties"]["compose_drop_list"] = {"type": "array", "items": {"type": 
 _KEEP_DUP = {"type": "array", "items": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_$]*$"}}
 SCHEMA["properties"]["keep_duplicate_modules"] = _KEEP_DUP
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["keep_duplicate_modules"] = _KEEP_DUP
+# TOOL-REGDUP N3 (gen_phys.regdup_cfg): false turns it off for a type; an object tunes the automatic selection.
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["regdup"] = {
+    "type": ["boolean", "object"], "additionalProperties": False,
+    "properties": {"cap": {"type": "integer", "minimum": 1}, "radius_um": {"type": "number", "exclusiveMinimum": 0},
+                   "fanout": {"type": "integer", "minimum": 2}, "bbox_um": {"type": "number", "minimum": 0},
+                   "refuse_re": {"type": "string", "minLength": 1}}}
 SCHEMA["properties"]["rtl_local_allow"] = {"type": ["array", "object"]}      # adv_tree_drift: deliberate private RTL edits (paths or {path: why})
 SCHEMA["properties"]["census_fork_modules"] = {"type": "string", "minLength": 1}   # census_cov: regex of broadcast fork / relaunch leaf modules
 SCHEMA["properties"]["plan_root"] = {"type": ["string", "array"], "items": {"type": "string"}}   # plan_inputs / pin_track_pg / reset_tree: extra input roots

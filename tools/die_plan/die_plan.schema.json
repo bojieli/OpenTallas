@@ -7978,6 +7978,35 @@
        "pattern": "^[A-Za-z_][A-Za-z0-9_$]*$"
       }
      },
+     "regdup": {
+      "type": [
+       "boolean",
+       "object"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "cap": {
+        "type": "integer",
+        "minimum": 1
+       },
+       "radius_um": {
+        "type": "number",
+        "exclusiveMinimum": 0
+       },
+       "fanout": {
+        "type": "integer",
+        "minimum": 2
+       },
+       "bbox_um": {
+        "type": "number",
+        "minimum": 0
+       },
+       "refuse_re": {
+        "type": "string",
+        "minLength": 1
+       }
+      }
+     },
      "landing_base_type": {
       "type": "string"
      },

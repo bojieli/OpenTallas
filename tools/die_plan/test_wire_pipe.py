@@ -424,6 +424,30 @@ def test_classifier_orders_skew_logic_order_fanout_detour_stage_layer():
     assert W.classify(dict(r, span_um=300.0, path_um=320.0), c)[0] == "repair-bound"
 
 
+def test_fanout_bound_needs_the_flop_itself_to_drive_the_loads():
+    """C-REGDUP-NOOP-ON-FANOUT (hd_lep0N addr_pz): 117 failing endpoints over 326 um, the flop drives 10 loads in 122 um."""
+    c = cal()
+    r = {"start": "u.addr_pz$_DFF_PN0_", "end": "u.cur_q$_DFF_PN0_", "launch_ps": 445.0, "required": 1214.0, "clk2q": 56.0,
+         "logic_ps": 340.0, "n_logic": 7, "wire_ps": 500.0, "n_buf": 4, "skew_ps": -24.0, "slack": -172.0,
+         "span_um": 340.0, "path_um": 700.0}
+    assert W.classify(r, c, fanout=117, load_spread_um=326.0)[0] == "fanout-bound"          # old extract, no load info
+    cls, why = W.classify(dict(r, launch_loads=10, launch_bbox_um=122.0), c, fanout=117, load_spread_um=326.0)
+    assert cls != "fanout-bound" and "not a register-duplication case" in why
+    assert W.classify(dict(r, launch_loads=512, launch_bbox_um=102.0), c, fanout=117, load_spread_um=520.0)[0] != "fanout-bound"
+    assert W.classify(dict(r, launch_loads=512, launch_bbox_um=600.0), c, fanout=117, load_spread_um=520.0)[0] == "fanout-bound"
+
+
+def test_geo_launch_loads_and_regdup_thresholds_agree():
+    import pathlib
+    import re
+    g = W.parse_geo("GEO 0 1.0 2.0 3.0 4 0 0 1 1 LOADS 10 122.5\nGEO 1 1.0 2.0 3.0 4 0 0 1 1\n")
+    assert g[0]["launch_loads"] == 10 and g[0]["launch_bbox_um"] == 122.5 and "launch_loads" not in g[1]
+    rd = (pathlib.Path(__file__).resolve().parent / "regdup.tcl").read_text()
+    assert int(re.search(r"rd_env RD_FANOUT (\d+)", rd).group(1)) == W.REGDUP_FANOUT
+    assert float(re.search(r"rd_env RD_BBOX_UM (\d+)", rd).group(1)) == W.REGDUP_BBOX_UM
+    assert "REGDUP census:" in rd and '"census":' in rd
+
+
 def test_regdup_scripts_frame_contract():
     """regdup_run.sh / wire_pipe_run_paths.sh cut tt_setup_repair.tcl at its ot_tt_wns return line: keep it present."""
     import pathlib

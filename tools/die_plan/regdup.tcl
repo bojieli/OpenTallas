@@ -26,6 +26,8 @@ if {[rd_env RD_INKIT 0] eq "1" && !([info exists ::env(OT_REGDUP)] && $::env(OT_
 set rd_block [ord::get_db_block]
 set rd_dbu [expr {double([$rd_block getDbUnitsPerMicron])}]
 
+# JSON string body of an odb name: bus bits are stored as r\[0\], an invalid JSON escape unless the backslash is doubled
+proc rd_js {s} { return [string map {\\ \\\\ \" \\\"} $s] }
 proc rd_is_buf {inst} {
   set m [[$inst getMaster] getName]
   return [regexp {^(BUF|HB)} $m]
@@ -189,12 +191,31 @@ if {[rd_env RD_AUTO 0] eq "1"} {
 }
 puts "REGDUP candidates [llength $rd_sel]"
 set rd_seq 0
+set rd_auto [expr {[rd_env RD_AUTO 0] eq "1"}]
+# census of the flops left alone, so "0 flops duplicated" says why (C-REGDUP-NOOP-ON-FANOUT): fan-out through logic is not
+# register fan-out (the flop's own final loads are what a clone can take over)
+set rd_cn [dict create flops 0 few_loads 0 clustered 0 name_refused 0 multi_output 0]
+set rd_top {}
+proc rd_load_hp {pl} {
+  set xs {}; set ys {}
+  foreach it $pl { lassign [rd_xy $it] x y; lappend xs $x; lappend ys $y }
+  if {![llength $xs]} { return 0 }
+  return [expr {[tcl::mathfunc::max {*}$xs] - [tcl::mathfunc::min {*}$xs] + [tcl::mathfunc::max {*}$ys] - [tcl::mathfunc::min {*}$ys]}]
+}
 foreach f $rd_sel {
   set fn [$f getName]
   set outs [rd_out_iterm $f]
-  if {[llength $outs] != 1} { puts "REGDUP REFUSE $fn: [llength $outs] outputs"; continue }
-  if {[$f isDoNotTouch]} { puts "REGDUP REFUSE $fn: dont_touch"; continue }
-  if {[regexp -- $rd_refuse $fn]} { if {[rd_env RD_AUTO 0] ne "1"} { puts "REGDUP REFUSE $fn: name class (station / relay / reset / sync / keep)" }; continue }
+  if {[llength $outs] != 1} { dict incr rd_cn multi_output; if {!$rd_auto} { puts "REGDUP REFUSE $fn: [llength $outs] outputs" }; continue }
+  if {[$f isDoNotTouch]} { if {!$rd_auto} { puts "REGDUP REFUSE $fn: dont_touch" }; continue }
+  if {[regexp -- $rd_refuse $fn]} {
+    if {!$rd_auto} { puts "REGDUP REFUSE $fn: name class (station / relay / reset / sync / keep)"; continue }
+    set o [[lindex $outs 0] getNet]
+    if {$o ne "NULL"} {
+      set pl [rd_leaf_loads $o]
+      if {[llength $pl] >= $rd_fanout && [rd_load_hp $pl] >= $rd_bbox} { dict incr rd_cn name_refused }
+    }
+    continue
+  }
   set qn [[lindex $outs 0] getNet]
   if {$qn eq "NULL" || [$qn isDoNotTouch] || [llength [$qn getBTerms]]} { puts "REGDUP REFUSE $fn: output net dont_touch / port"; continue }
   # 0. threshold on the final loads, before anything is edited (a skipped flop keeps its repair tree)
@@ -202,12 +223,12 @@ foreach f $rd_sel {
   if {[llength $pq] == 1 && [rd_is_inv [[lindex $pq 0] getInst]]} { set po [lindex [rd_out_iterm [[lindex $pq 0] getInst]] 0]; if {[$po getNet] ne "NULL"} { set pnet [$po getNet] } }
   set pl [rd_leaf_loads $pnet]
   set pn [llength $pl]
-  if {$pn} {
-    set xs {}; set ys {}
-    foreach it $pl { lassign [rd_xy $it] x y; lappend xs $x; lappend ys $y }
-    set php [expr {[tcl::mathfunc::max {*}$xs] - [tcl::mathfunc::min {*}$xs] + [tcl::mathfunc::max {*}$ys] - [tcl::mathfunc::min {*}$ys]}]
-  } else { set php 0 }
+  set php [rd_load_hp $pl]
+  dict incr rd_cn flops
   if {$pn < $rd_fanout || $php < $rd_bbox} {
+    dict incr rd_cn [expr {$pn < $rd_fanout ? "few_loads" : "clustered"}]
+    lappend rd_top [list $pn $php $fn]
+    if {[llength $rd_top] > 4000} { set rd_top [lrange [lsort -integer -decreasing -index 0 $rd_top] 0 4] }
     if {[rd_env RD_AUTO 0] ne "1"} { puts [format "REGDUP SKIP %s: final loads %d bbox %.0f um under threshold (%d / %d), untouched" $fn $pn $php $rd_fanout $rd_bbox] }
     continue
   }
@@ -288,13 +309,23 @@ foreach f $rd_sel {
   }
   puts [format "REGDUP %s loads %d bbox %.0f um -> %d clusters (radius <= %.0f um), %d clones%s" $fn $n $hp $k $worst [llength $clones] [expr {$inv ne "" ? " + inverters" : ""}]]
   lappend rd_records [format {{"orig": "%s", "orig_inv": "%s", "loads": %d, "bbox_um": %.1f, "clusters": %d, "clones": [%s], "inv_clones": [%s]}} \
-    $fn [expr {$inv ne "" ? [$inv getName] : ""}] $n $hp $k [join [lmap c $clones {format {"%s"} $c}] ", "] [join [lmap c $invs {format {"%s"} $c}] ", "]]
+    [rd_js $fn] [expr {$inv ne "" ? [rd_js [$inv getName]] : ""}] $n $hp $k [join [lmap c $clones {format {"%s"} [rd_js $c]}] ", "] [join [lmap c $invs {format {"%s"} [rd_js $c]}] ", "]]
+}
+set rd_top [lrange [lsort -integer -decreasing -index 0 $rd_top] 0 4]
+puts [format "REGDUP census: %d flops measured; left alone: %d under %d final loads, %d with loads clustered under %g um, %d refused by name though over threshold" \
+  [dict get $rd_cn flops] [dict get $rd_cn few_loads] $rd_fanout [dict get $rd_cn clustered] $rd_bbox [dict get $rd_cn name_refused]]
+set rd_topj {}
+foreach t $rd_top {
+  lassign $t n hp fn
+  puts [format "REGDUP census top: %d final loads in %.0f um at %s" $n $hp $fn]
+  lappend rd_topj [format {{"flop": "%s", "loads": %d, "bbox_um": %.1f}} [rd_js $fn] $n $hp]
 }
 set rd_cells1 [llength [$rd_block getInsts]]
 puts [format "REGDUP added %d cells (%d -> %d, +%.3f%%), %d flops duplicated" $rd_added $rd_cells0 $rd_cells1 [expr {100.0 * ($rd_cells1 - $rd_cells0) / max(1, $rd_cells0)}] [llength $rd_records]]
 if {[rd_env RD_RECORD ""] ne ""} {
   set fh [open [rd_env RD_RECORD ""] w]
-  puts $fh [format {{"schema": "regdup.merge.v1", "equivalence": "each clone (and its inverter clone) has the master and every input net of its original; merge clones into the original for LEC", "cells_before": %d, "cells_after": %d, "merges": [%s]}} $rd_cells0 $rd_cells1 [join $rd_records ",\n  "]]
+  puts $fh [format {{"schema": "regdup.merge.v1", "equivalence": "each clone (and its inverter clone) has the master and every input net of its original; merge clones into the original for LEC", "cells_before": %d, "cells_after": %d, "census": {"flops": %d, "few_loads": %d, "clustered": %d, "name_refused": %d, "fanout": %d, "bbox_um": %g, "top": [%s]}, "merges": [%s]}} \
+    $rd_cells0 $rd_cells1 [dict get $rd_cn flops] [dict get $rd_cn few_loads] [dict get $rd_cn clustered] [dict get $rd_cn name_refused] $rd_fanout $rd_bbox [join $rd_topj ", "] [join $rd_records ",\n  "]]
   close $fh
 }
 if {[llength $rd_records]} {

@@ -1083,6 +1083,8 @@ def parse_geo(text):
         if len(f) >= 10 and f[0] == "GEO":
             g[int(f[1])] = {"path_um": float(f[2]), "span_um": float(f[3]), "hop_um": float(f[4]), "stages": int(f[5]),
                             "from": [float(f[6]), float(f[7])], "to": [float(f[8]), float(f[9])]}
+            if len(f) >= 13 and f[10] == "LOADS":      # the launch flop's own final loads and their bbox half-perimeter
+                g[int(f[1])].update(launch_loads=int(f[11]), launch_bbox_um=float(f[12]))
     return g
 
 
@@ -1119,6 +1121,8 @@ CLASS_OWNER = {
     "repair-bound": "buffering: fits at its span and layer, the repair left it slow (stock repair / TOOL-ORPATCH)",
 }
 CLASS_ORDER = tuple(CLASS_OWNER)
+# what TOOL-REGDUP's automatic mode acts on (regdup.tcl RD_FANOUT / RD_BBOX_UM defaults, checked by test_wire_pipe)
+REGDUP_FANOUT, REGDUP_BBOX_UM = 64, 300.0
 
 
 def ist_bus_of(name):
@@ -1144,7 +1148,14 @@ def classify(rec, c, fanout=0, reversed_buses=(), fanout_min=32, detour_max=1.5,
     rb = {ist_bus_of(rec["start"]), ist_bus_of(rec["end"])} & set(reversed_buses)
     if rb:
         return "stage-order-bound", f"bus {sorted(rb)[0]} station order reversed in the kit"
-    if fanout >= fanout_min and (load_spread_um is None or load_spread_um >= spread_min_um):
+    cone = fanout >= fanout_min and (load_spread_um is None or load_spread_um >= spread_min_um)
+    nl = rec.get("launch_loads")
+    if cone and nl is not None and (nl < REGDUP_FANOUT or rec.get("launch_bbox_um", 0.0) < REGDUP_BBOX_UM):
+        # C-REGDUP-NOOP-ON-FANOUT: many failing endpoints, but the flop itself drives few / clustered loads
+        cls, why = classify(rec, c, 0, reversed_buses, fanout_min, detour_max, None, spread_min_um)
+        return cls, (f"{why}; cone fan-out to {fanout} failing endpoints, the flop itself drives {nl} loads in "
+                     f"{rec.get('launch_bbox_um', 0.0):.0f} um (not a register-duplication case)")
+    if cone:
         return "fanout-bound", (f"driver {bus_key(rec['start'])} reaches {fanout} failing endpoints"
                                 + (f" spread {load_spread_um:.0f} um" if load_spread_um is not None else ""))
     span, path = rec.get("span_um", 0.0), rec.get("path_um", 0.0)

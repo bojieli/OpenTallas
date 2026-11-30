@@ -36,3 +36,35 @@ def test_hook_runs_before_clock_taps_in_pre_cts():
     line = next(l for l in src.splitlines() if '(kd / "pre_cts.tcl").write_text(hc_hook + rd_hook' in l)
     assert line.index("rd_hook") < line.index("clock_phase_tcl")
     assert "OT_REGDUP" in (HERE / "kit_flags.py").read_text()
+
+
+def test_merge_record_escapes_bus_bit_names(tmp_path):
+    """run regdup.tcl's rd_js in tclsh on an odb bus-bit name and parse the result as JSON"""
+    import json
+    import shutil
+    import subprocess
+    import pytest
+    if not shutil.which("tclsh"):
+        pytest.skip("no tclsh")
+    rd = (HERE / "regdup.tcl").read_text()
+    proc = next(l for l in rd.splitlines() if l.startswith("proc rd_js "))
+    f = tmp_path / "t.tcl"
+    name = "u/r\\[0\\]$_DFF_P_"
+    f.write_text(proc + "\nputs [rd_js {" + name + "}]\n")
+    out = subprocess.run(["tclsh", str(f)], capture_output=True, text=True, check=True).stdout.strip()
+    assert json.loads('"' + out + '"') == name
+
+
+def test_plan_schema_accepts_the_regdup_key():
+    """gen phys refused partition_types.<t>.regdup as an unknown key (HEAD-EAST-R5 11-29 08:09), so no plan could tune it."""
+    import schema as S
+    s = S.SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["regdup"]
+    assert set(s["properties"]) == set(G.REGDUP_KEYS)
+    for ok in (False, True, {"fanout": 16, "bbox_um": 150, "cap": 24, "radius_um": 120, "refuse_re": "^x"}):
+        errs = []
+        S._check(ok, s, "regdup", errs)
+        assert not errs, errs
+    for bad in ({"fanouts": 16}, {"cap": "24"}, "off"):
+        errs = []
+        S._check(bad, s, "regdup", errs)
+        assert errs, bad

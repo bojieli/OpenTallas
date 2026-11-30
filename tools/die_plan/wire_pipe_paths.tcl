@@ -16,12 +16,46 @@ set blk [ord::get_db_block]
 set dbu [expr {double([$blk getDbUnitsPerMicron])}]
 set gh [open $wp_out.geo w]
 set idx -1; set path {}
+# the launch flop's own final loads (through BUF / INV / HB trees): what register duplication (TOOL-REGDUP) can split.
+# The endpoints a start point reaches through logic are cone fan-out, which duplicating the flop does not touch.
+proc wp_leaves {net depth} {
+  set out {}
+  if {$depth > 40} { return $out }
+  foreach it [$net getITerms] {
+    if {![$it isInputSignal]} continue
+    set i [$it getInst]
+    if {[regexp {^(BUF|INV|HB)} [[$i getMaster] getName]]} {
+      foreach o [$i getITerms] {
+        if {[$o getSigType] ne "SIGNAL" || ![$o isOutputSignal]} continue
+        set n [$o getNet]
+        if {$n ne "NULL"} { lappend out {*}[wp_leaves $n [expr {$depth + 1}]] }
+      }
+    } else { lappend out $it }
+  }
+  return $out
+}
+set wp_loads_memo [dict create]
+proc wp_loads {term dbu} {
+  set net [$term getNet]
+  if {$net eq "NULL"} { return {0 0.0} }
+  set key [$net getName]
+  if {[dict exists $::wp_loads_memo $key]} { return [dict get $::wp_loads_memo $key] }
+  set xs {}; set ys {}
+  foreach it [wp_leaves $net 0] {
+    lassign [$it getAvgXY] ok x y
+    if {$ok} { lappend xs $x; lappend ys $y }
+  }
+  set n [llength $xs]; set hp 0.0
+  if {$n} { set hp [expr {([tcl::mathfunc::max {*}$xs] - [tcl::mathfunc::min {*}$xs] + [tcl::mathfunc::max {*}$ys] - [tcl::mathfunc::min {*}$ys]) / $dbu}] }
+  dict set ::wp_loads_memo $key [list $n $hp]
+  return [list $n $hp]
+}
 proc wp_geo {gh blk dbu idx path} {
   if {[catch {lassign [ot_postplace_path_geometry $blk $path] hop len span n} e]} {
     puts $gh "GEO $idx ERR [string map {"\n" " "} $e]"; return
   }
   # first and last placed pin of the data path
-  set first {}; set last {}
+  set first {}; set last {}; set launch {}
   foreach line $path {
     if {[string match "*data arrival time*" $line]} break
     if {![regexp {^\s*(?:[-+0-9.eE]+\s+)+[\^v]\s+(\S+)\s+\(([^)]+)\)} $line -> pin kind]} continue
@@ -32,6 +66,7 @@ proc wp_geo {gh blk dbu idx path} {
     } else {
       set term [ot_postplace_db_iterm $blk $pin]
       if {$term eq "NULL"} continue
+      if {$launch eq {} && [$term isOutputSignal]} { set launch [wp_loads $term $dbu] }
       lassign [$term getAvgXY] ok x y
       if {!$ok} continue
       set xy [list $x $y]
@@ -40,8 +75,9 @@ proc wp_geo {gh blk dbu idx path} {
     set last $xy
   }
   if {$first eq {}} { set first {0 0}; set last {0 0} }
-  puts $gh [format "GEO %d %.1f %.1f %.1f %d %.1f %.1f %.1f %.1f" $idx $len $span $hop $n \
-    [expr {[lindex $first 0] / $dbu}] [expr {[lindex $first 1] / $dbu}] [expr {[lindex $last 0] / $dbu}] [expr {[lindex $last 1] / $dbu}]]
+  set extra [expr {$launch eq {} ? "" : [format " LOADS %d %.1f" [lindex $launch 0] [lindex $launch 1]]}]
+  puts $gh [format "GEO %d %.1f %.1f %.1f %d %.1f %.1f %.1f %.1f%s" $idx $len $span $hop $n \
+    [expr {[lindex $first 0] / $dbu}] [expr {[lindex $first 1] / $dbu}] [expr {[lindex $last 0] / $dbu}] [expr {[lindex $last 1] / $dbu}] $extra]
 }
 foreach line [split $wp_rep "\n"] {
   if {[regexp {^\s*Startpoint:} $line]} {
