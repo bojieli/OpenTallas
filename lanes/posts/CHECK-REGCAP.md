@@ -1,0 +1,1 @@
+- 2026-11-29 23:35 PST DONE [CHECK-REGCAP] ot-push-main otpush-mighty-parakeet-2165855 on mighty-parakeet: rc=0 after 0 s, ended 07:35:00, log none, cmd: ot-push-main --help
