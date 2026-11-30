@@ -1,19 +1,19 @@
 {
  "die": "qwen_compute",
- "tree": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002i_1130",
- "plan": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002i_1130/physical/die_plan/qwen_compute/plan_of_record/plan_roll_qwen_compute_r002i.json",
- "plan_sha256": "65a44d7b99c0b70a140713f040f4b6bbff54fadf02b033cee30eb2f1b91281ff",
- "manifest_hash": "b51b66d292744594d614665df424fd53b555e14913b1c38d62a336fefab9612f",
+ "tree": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002j_1130",
+ "plan": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002j_1130/physical/die_plan/qwen_compute/plan_of_record/plan_roll_qwen_compute_r002j.json",
+ "plan_sha256": "7b32cc67155f001d4c29f38ce91c7fe493920f73f63d40013ad2c30d6c49eac5",
+ "manifest_hash": "120f0dc306e1cac6ba19ef9a2ee556f800b8b18e3c15d1ff959b92b104afd852",
  "hosts": [
   "epyc8",
   "epyc7",
   "intel1"
  ],
  "main_sha": "eb1e73448bd042684261a13c50cd0fb5ce21a513",
- "asbuilt": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002i_1130/physical/die_plan/qwen_compute/qc_start_1106/runtime/asbuilt_c1p_1125.json",
- "bind_out": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002i_1130_bind",
+ "asbuilt": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002j_1130/physical/die_plan/qwen_compute/qc_start_1106/runtime/asbuilt_c1p_1125.json",
+ "bind_out": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002j_1130_bind",
  "config": {
-  "event": "qwen_compute_qc_r002i_1130",
+  "event": "qwen_compute_qc_r002j_1130",
   "gen_hosts": [
    "epyc8",
    "epyc7",
@@ -22,39 +22,36 @@
   "tools_sha": "current",
   "kit_rtl": {
    "mode": "bind",
-   "asbuilt": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002i_1130/physical/die_plan/qwen_compute/qc_start_1106/runtime/asbuilt_c1p_1125.json",
-   "bind_out": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002i_1130_bind",
-   "note": "QC-R3-D2PIN r002i (plan 65a44d7b99c0) strict bind re-homed and sealed."
+   "asbuilt": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002j_1130/physical/die_plan/qwen_compute/qc_start_1106/runtime/asbuilt_c1p_1125.json",
+   "bind_out": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002j_1130_bind",
+   "note": "QC-R3-D2PIN r002j (plan 7b32cc67155f) strict bind re-homed and sealed."
   },
   "review_before_route": {
-   "event": "qwen_compute_qc_r002i_1130",
+   "event": "qwen_compute_qc_r002j_1130",
    "all_items": true,
    "required": true,
    "wait_plan_visual": {
-    "note": "WAIT-PLAN-VISUAL: the 11 types changed vs r002h2",
+    "note": "WAIT-PLAN-VISUAL: the 8 types changed vs r002i",
     "items": [
-     "cbf_q01_s2",
-     "phy_serdes_b",
-     "sle_hc2__clcc5e3e61",
-     "sle_su_l1__cl5ea486db",
-     "sle_su_l1__clc6d66f5b",
-     "slw_hc0__cl1bc59e1c",
-     "slw_hc1__cl3449ea95",
-     "slw_hc1__cl68f9248e__cl144ee7b3",
-     "slw_hc2__cl6bcaba89",
-     "slw_su_l1__cla2a78701",
-     "slw_su_l1__clcc9d0155"
+     "cbf_q00__cl1b5a6458",
+     "cbf_q00_s2",
+     "cbf_q11",
+     "cbn_q00__cld7bf7197",
+     "cbn_q01__cldd6ea846",
+     "cbn_q11__cl49ae4555",
+     "cbn_q11__cl5cc92dfe",
+     "cbx_q10__cl89936551"
     ]
    }
   },
   "resign_items": {
    "cbf_q00__cl1b5a6458": {
-    "since": 1796019480,
-    "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    "since": 1796041356,
+    "why": "r002j changes the type (QC-R3-D2PIN, plan 7b32cc67155f)"
    },
    "cbf_q00_s2": {
-    "since": 1796019480,
-    "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    "since": 1796041356,
+    "why": "r002j changes the type (QC-R3-D2PIN, plan 7b32cc67155f)"
    },
    "cbf_q01_s2": {
     "since": 1796034468,
@@ -455,13 +452,37 @@
    "slw_su_l1__clcc9d0155": {
     "since": 1796034468,
     "why": "r002i changes the type (QC-R3-D2PIN, plan 65a44d7b99c0)"
+   },
+   "cbf_q11": {
+    "since": 1796041356,
+    "why": "r002j changes the type (QC-R3-D2PIN, plan 7b32cc67155f)"
+   },
+   "cbn_q00__cld7bf7197": {
+    "since": 1796041356,
+    "why": "r002j changes the type (QC-R3-D2PIN, plan 7b32cc67155f)"
+   },
+   "cbn_q01__cldd6ea846": {
+    "since": 1796041356,
+    "why": "r002j changes the type (QC-R3-D2PIN, plan 7b32cc67155f)"
+   },
+   "cbn_q11__cl49ae4555": {
+    "since": 1796041356,
+    "why": "r002j changes the type (QC-R3-D2PIN, plan 7b32cc67155f)"
+   },
+   "cbn_q11__cl5cc92dfe": {
+    "since": 1796041356,
+    "why": "r002j changes the type (QC-R3-D2PIN, plan 7b32cc67155f)"
+   },
+   "cbx_q10__cl89936551": {
+    "since": 1796041356,
+    "why": "r002j changes the type (QC-R3-D2PIN, plan 7b32cc67155f)"
    }
   }
  },
- "remap_base": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002h2_1129/physical/die_plan/qwen_compute/plan_of_record/plan_roll_qwen_compute_r002h2.json",
+ "remap_base": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002i_1130/physical/die_plan/qwen_compute/plan_of_record/plan_roll_qwen_compute_r002i.json",
  "smoke": "PASS",
- "smoke_scope": "r002i row gate READY: PRE 0 new, strict bind 0 errors, LAT die scope PASS, pre_gendry 0 new, four LATPKG matches (QC-R3-D2PIN 11-30)",
- "src_manifest_sha": "b51b66d292744594d614665df424fd53b555e14913b1c38d62a336fefab9612f",
+ "smoke_scope": "r002j row gate READY: PRE 0 new, strict bind 0 errors, LAT die scope PASS, pre_gendry 0 new, four LATPKG matches (QC-R3-D2PIN 11-30)",
+ "src_manifest_sha": "120f0dc306e1cac6ba19ef9a2ee556f800b8b18e3c15d1ff959b92b104afd852",
  "status": "ADOPTED reviewed tuple",
  "written_by": "root-authorized lane atomic apply"
 }
