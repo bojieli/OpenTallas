@@ -303,8 +303,19 @@ def type_hard_cores(t):
             for hc in (t.get("hard_cores") or []) if isinstance(hc, dict) and hc.get("lef")}
 
 
+COMMENT = re.compile(r"//[^\n]*|/\*.*?\*/", re.S)
+TOOL_MACROS = frozenset({"SYNTHESIS", "YOSYS"})        # defined by the synthesis front end itself
+
+
+def live_idents(body, macros=()):
+    """C-SEATMATCH-DEAD-BRANCH (PROP-SEATKEY 11-29, KV Row G): the identifiers a module body holds AS ELABORATED: comments removed and
+    `ifdef branches evaluated against the kit's defines.  Read from the raw text, a register that only exists in the branch the kit does
+    not take (qkd_rlyi_258s s_r under OT_QKD_RLYI_SELREP32, where it is s_rc[]) was judged OK and its seat silently placed nothing."""
+    return set(re.findall(r"[A-Za-z_]\w*", preproc(COMMENT.sub(" ", body), macro_names(macros) | TOOL_MACROS)))
+
+
 def child_ok(mod, rest, modules, depth=0, macros=()):
-    """True when path `rest` (registers / instances / generate labels, '.' or '/' separated) exists inside defined module `mod`; None when it can not be
+    """BRANCH when the name exists only in a branch the kit does not elaborate.  True when path `rest` (registers / instances / generate labels, '.' or '/' separated) exists inside defined module `mod`; None when it can not be
     shown (undefined module = hard macro or black box, a name not found, depth).  Never False: an unresolved key stays UNKNOWN, which fails."""
     body = modules.get(mod)
     if body is None or depth > 8:
@@ -322,10 +333,13 @@ def child_ok(mod, rest, modules, depth=0, macros=()):
         if m2 in PRIM:
             return True if reg_ok(m2, par, nxt.replace("/", "."), macros) else None
         return child_ok(m2, nxt, modules, depth + 1, macros)
-    if c in set(re.findall(r"[A-Za-z_]\w*", body)):
+    live = live_idents(body, macros)
+    if c in live:
         return True if not nxt else child_ok(mod, nxt, modules, depth + 1, macros)
     if re.fullmatch(r"genblk\d+", c) and re.search(r"\b(generate|begin)\b", body):      # C-SEATMATCH-GENBLK: an unnamed generate block is genblk<N>
         return True if not nxt else child_ok(mod, nxt, modules, depth + 1, macros)       # a register / net, or a generate label scoping the rest
+    if c in set(re.findall(r"[A-Za-z_]\w*", COMMENT.sub(" ", body))):
+        return BRANCH
     return None
 
 
@@ -360,6 +374,19 @@ def kit_clones(kit):
     return out
 
 
+def own_regs(text, macros=()):
+    """{name: (lo, hi)} of the registers the bound file itself declares one per line and assigns with <= (flip-flops of the part's own
+    logic).  C-RELAY-SEAT-KEYMISS (PROP-SEATKEY 11-29): S81 col_h9_r0 g_u_r0_src_<hash>_q[1:0] sits in the bound module, not in a child
+    instance; the keys name real flops but were left UNKNOWN, which failed 28 types' seat_miss."""
+    t = preproc(COMMENT.sub(" ", text), macro_names(macros) | TOOL_MACROS)
+    assigned = set(re.findall(r"\b([A-Za-z_]\w*)\s*(?:\[[^\]\n]*\])?\s*<=", t))
+    out = {}
+    for hi, lo, name in re.findall(r"(?m)^\s*reg\s+(?:signed\s+)?(?:\[\s*(\d+)\s*:\s*(\d+)\s*\]\s*)?(\w+)\s*;", t):
+        if name in assigned:
+            out[name] = (int(lo or 0), int(hi or 0))
+    return out
+
+
 def judge(relay_sites, text, ist_buses=None, modules=None, clones=None, macros=()):
     """{key: verdict} of one type.  text = the bound module file; ist_buses {bus: stations} = the plan stations the kit adds later (None: the
     text is the kit's own RTL, which has them); macros = the defines the kit elaborates with (SEATMATCH-DEFINES-1129)"""
@@ -370,6 +397,7 @@ def judge(relay_sites, text, ist_buses=None, modules=None, clones=None, macros=(
     for k in relay_sites:
         twin.setdefault(k.replace("/", "."), []).append(k)
     out = {}
+    own = None
     for k, v in relay_sites.items():
         cm = CLONE.fullmatch(k)
         if clones and cm and k in clones:
@@ -391,12 +419,17 @@ def judge(relay_sites, text, ist_buses=None, modules=None, clones=None, macros=(
             mod, par = inst[base]
             if not rest or mod not in PRIM:
                 # an instance of another module: read that module's definition when the RTL dir has it (C-RELAY-SEAT-KEYMISS 11-27, UNKNOWN fails)
-                out[k] = "OK" if not rest else ("OK" if modules and child_ok(mod, rest, modules, macros=macros) else "UNKNOWN")
+                got = True if not rest else (child_ok(mod, rest, modules, macros=macros) if modules else None)
+                out[k] = "DEAD-BRANCH" if got == BRANCH else ("OK" if got else "UNKNOWN")
                 continue
             ok = reg_ok(mod, par, rest.replace("/", "."), macros)
             out[k] = "UNKNOWN" if ok is None else ("OK-CNT" if ok == "CNT" else ("OK" if ok else "DEAD-REG"))
         elif base in ident:
-            out[k] = "UNKNOWN"
+            if own is None:
+                own = own_regs(text, macros)
+            m = re.fullmatch(re.escape(base) + r"(?:\[(\d+)\])?", k)
+            span = own.get(base) if m else None
+            out[k] = "OK" if span and span[0] <= int(m.group(1) or span[0]) <= span[1] else "UNKNOWN"
         elif KITPASS.match(base):
             # C-RELAY-SEAT-KEYMISS 11-27: once the text holds u_y_ relays (the relay pass ran), a u_y_ key with no such identifier seats nothing (hub_Eo astk_EN/ES)
             out[k] = "DEAD-INST" if base.startswith("u_y_") and has_y else "UNKNOWN"
@@ -539,6 +572,8 @@ def kit_scan(kit):
             "conflict": dict(group([k for k, x in v.items() if x == "CONFLICT"])), "hint": hint(dead, text), "keys": v}
 
 
+BRANCH = "branch"
+BRANCH_WARN = "SEAT-MISS-BRANCH WARN"    # key names a register of an `ifdef branch the kit does not take: recorded, does not fail the kit
 UNKNOWN_PROBE_WARN = "SEAT-MISS-UNKNOWN WARN"   # COORD 11-29: probe-only private kit (goal <= grt), only UNKNOWN keys -> typed WARN, recorded
 
 
@@ -547,8 +582,17 @@ def kit_lines(kit, unknown_warn=False):
     below grt only): a kit whose failing keys are ALL UNKNOWN (none DEAD / CONFLICT) gets one typed UNKNOWN_PROBE_WARN line instead,
     so plan-key debt does not block measurement; DEAD / CONFLICT still fail, and sign-off / route kits never pass unknown_warn."""
     r = kit_scan(kit)
-    if not r or not any(x in FAILING for x in r["keys"].values()):
+    if not r:
         return []
+    br = sorted(k for k, x in r["keys"].items() if x == "DEAD-BRANCH")
+    warn = [f"{BRANCH_WARN} {len(br)} of {r['n']} plan relay_sites keys name a register only an `ifdef branch this kit does not take has "
+            f"(they seat nothing; re-key the plan; first: {', '.join(br[:3])})"] if br else []
+    if not any(x in FAILING for x in r["keys"].values()):
+        return warn
+    return warn + _fail_lines(r, unknown_warn)
+
+
+def _fail_lines(r, unknown_warn):
     if unknown_warn and not any(x in DEAD for x in r["keys"].values()):
         unk = sorted(k for k, x in r["keys"].items() if x == "UNKNOWN")
         return [f"{UNKNOWN_PROBE_WARN} probe-only: {len(unk)} of {r['n']} plan relay_sites keys UNKNOWN in this kit's RTL "

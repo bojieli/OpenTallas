@@ -536,9 +536,11 @@ def lint(kd, plan_dir=None, yosys=True, image=IMAGE, mem_gb=8, probe_only=False)
     except Exception as error:            # noqa: BLE001
         seat = [f"SEAT-MISS WARN not checked: {type(error).__name__}: {error}"]
     probe_warn = [w for w in seat if w.startswith("SEAT-MISS-UNKNOWN WARN")]
-    miss = [w.replace("SEAT-MISS WARN", "SEAT-MISS", 1) for w in seat if "not checked" not in w and w not in probe_warn]
-    checks["seat_miss"] = dict(verdict="FAIL" if miss else ("WARN" if probe_warn else ("PASS" if any((kd / f).is_file() for f in ("istations.tcl", "istations_post.tcl")) else "NA")),
-                               errors=miss, n_errors=len(miss), **({"warnings": probe_warn, "probe_only": True} if probe_warn else {}))
+    branch_warn = [w for w in seat if w.startswith("SEAT-MISS-BRANCH WARN")]     # dead `ifdef branch key: recorded, not a failure
+    miss = [w.replace("SEAT-MISS WARN", "SEAT-MISS", 1) for w in seat if "not checked" not in w and w not in probe_warn + branch_warn]
+    checks["seat_miss"] = dict(verdict="FAIL" if miss else ("WARN" if probe_warn or branch_warn else ("PASS" if any((kd / f).is_file() for f in ("istations.tcl", "istations_post.tcl")) else "NA")),
+                               errors=miss, n_errors=len(miss), **({"warnings": probe_warn + branch_warn} if probe_warn or branch_warn else {}),
+                               **({"probe_only": True} if probe_warn else {}))
     try:                                  # P-HOOK-RTL-NET 11-27, REPORT-ONLY: never in issues / verdict
         hook, hook_on = hook_status_nets(kd, (res.get("r") or ([],))[0])
     except Exception as error:            # noqa: BLE001

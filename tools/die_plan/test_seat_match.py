@@ -289,3 +289,34 @@ def test_attribute_module_ifdef_split_instance_and_genblk_are_judged():
     assert SM.child_ok("ot_coll_lcal_rx", "u_gs.q[0]", mods) is True
     assert SM.child_ok("ot_coll_lcal_rx", "u_e.genblk1.g_sr.sr[3]", mods) is True
     assert SM.child_ok("ot_coll_lcal_rx", "u_e.g_sr.nothere[3]", mods) is None
+
+
+def test_seat_in_branch_the_kit_does_not_take_is_not_ok():
+    """C-SEATMATCH-DEAD-BRANCH: s_r exists only without the define; a comment naming it does not make it live"""
+    body = """ (input wire ck, input wire s);
+`ifdef SELREP
+    // copies replace s_r
+    reg [8:0] s_rc;
+`else
+    reg s_r;
+`endif
+"""
+    mods = {"leaf": body}
+    assert SM.child_ok("leaf", "s_r", mods) is True and SM.child_ok("leaf", "s_rc[0]", mods) == SM.BRANCH
+    assert SM.child_ok("leaf", "s_r", mods, macros={"SELREP"}) == SM.BRANCH
+    assert SM.child_ok("leaf", "s_rc[0]", mods, macros={"SELREP"}) is True
+    top = "module t(input wire clk);\n  leaf u_a (.ck(clk));\nendmodule\n"
+    v = SM.judge({"u_a.s_r": [1, 1], "u_a.s_rc[0]": [1, 1]}, top, modules=mods, macros={"SELREP"})
+    assert v == {"u_a.s_r": "DEAD-BRANCH", "u_a.s_rc[0]": "OK"} and "DEAD-BRANCH" not in SM.FAILING
+
+
+def test_register_of_the_bound_module_itself_is_ok():
+    text = """module p(input wire clk, input wire [1:0] d);
+  reg [1:0] g_src_ab_q;
+  reg g_comb;
+  always @(posedge clk) g_src_ab_q <= d;
+  always @* g_comb = d[0];
+endmodule
+"""
+    v = SM.judge({"g_src_ab_q[0]": [1, 1], "g_src_ab_q[1]": [1, 1], "g_src_ab_q[2]": [1, 1], "g_comb": [1, 1]}, text)
+    assert v == {"g_src_ab_q[0]": "OK", "g_src_ab_q[1]": "OK", "g_src_ab_q[2]": "UNKNOWN", "g_comb": "UNKNOWN"}
