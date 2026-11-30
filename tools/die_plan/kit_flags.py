@@ -31,10 +31,11 @@ KIT_FLAGS = {
         # sourced first in pre_cts.tcl: register duplication before clock taps / TritonCTS; merge record /work/regdup.merge.json
         "default": "on (export OT_REGDUP = 1 + pre_cts.tcl hook); OT_REGDUP=0 / regdup false -> kit byte-identical to pre-regdup"},
     "OT_FWDCLK_BALANCE": {
-        "set": "kit-wave item_env OT_FWDCLK_BALANCE=1 (C-FWDCLK-PHASE-BALANCE 11-29, ef75a602027); OT_FWB_HI / LO / GAIN / MAX / BUFS / CLOCK / WIN_HI / WIN_LO "
+        "set": "DEFAULT ON 11-29 (C-FWDCLK-PHASE-BALANCE, ef75a602027; ab record tools/release/ab/fwdclk-balance-default-1129.json); "
+               "kit-wave item_env OT_FWDCLK_BALANCE=0 turns it off; OT_FWB_HI / LO / GAIN / MAX / BUFS / CLOCK / WIN_HI / WIN_LO "
                "pass through",
         "budgets": (), "config": "OT_FWDCLK_BALANCE", "consumer": "cts_post.tcl",   # -> fwdclk_balance.tcl
-        "default": "off (no forwarded-clock export branch balance)"},
+        "default": "on (export OT_FWDCLK_BALANCE = 1 + cts_post.tcl hook); OT_FWDCLK_BALANCE=0 -> no export branch balance"},
 }
 
 # generator keys that predate the registry (frozen 11-27): a NEW key is not added here, it gets a KIT_FLAGS entry.

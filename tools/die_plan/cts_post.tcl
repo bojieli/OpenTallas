@@ -52,7 +52,7 @@ if {[info exists ::env(OT_RESET_PAIR_FIXED)] && $::env(OT_RESET_PAIR_FIXED) eq "
   uplevel #0 [list source [file join $cp_dir reset_pair_place.tcl]]
   ot_reset_pair_verify_hops [ord::get_db_block] 405
 }
-# C-FWDCLK-PHASE-BALANCE 11-29 (opt-in, OT_FWDCLK_BALANCE=1): early forwarded-clock export branches padded at their port until
+# C-FWDCLK-PHASE-BALANCE 11-29 (default on via gen_phys; gen env OT_FWDCLK_BALANCE=0 opts out): early forwarded-clock export branches padded at their port until
 # data minus forwarded clock at the export pins is inside the target (fwdclk_balance.tcl), after the tap balance, before PG connect
 if {[info exists ::env(OT_FWDCLK_BALANCE)] && $::env(OT_FWDCLK_BALANCE) eq "1"} {
   if {[file exists [file join $cp_dir fwdclk_balance.tcl]]} { uplevel #0 [list source [file join $cp_dir fwdclk_balance.tcl]] } else { puts "OT_FWB WARN: fwdclk_balance.tcl is not in the kit" }

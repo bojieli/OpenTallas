@@ -139,3 +139,11 @@ def test_gen_phys_passes_every_knob():
     gp = (HERE / "gen_phys.py").read_text()
     for k in ("OT_FWB_HI", "OT_FWB_LO", "OT_FWB_GAIN", "OT_FWB_MAX", "OT_FWB_BUFS", "OT_FWB_CLOCK", "OT_FWB_WIN_HI", "OT_FWB_WIN_LO"):
         assert f'"{k}"' in gp, k
+
+
+def test_default_on_with_opt_out():
+    # DEFAULT ON 11-29 (OWNER tools-default-on-checks): gen_phys exports the flag unless the gen env says OT_FWDCLK_BALANCE=0
+    gp = (HERE / "gen_phys.py").read_text()
+    assert 'os.environ.get("OT_FWDCLK_BALANCE", "1").strip() != "0"' in gp
+    assert 'os.environ.get("OT_FWDCLK_BALANCE", "").strip() == "1"' not in gp
+    assert "set lim [ot_fwb_knob OT_FWB_MAX 16]" in TCL.read_text()

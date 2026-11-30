@@ -25,7 +25,7 @@
 # per port (default 12).  Inserted cells and nets are CLOCK / dont_touch; no SDC, port, function or tap change.
 # A port already in the window, or late (d-f max <= HI), is never touched: this hook only delays.
 # Lines: OT_FWB <port> ... per step, OT_FWB DONE <port> buffers=n d-f max a -> b min c -> d, OT_FWB SUMMARY.
-# Knobs: OT_FWB_HI (60), OT_FWB_LO (-285), OT_FWB_GAIN (2), OT_FWB_MAX (12), OT_FWB_BUFS, OT_FWB_CLOCK (clk),
+# Knobs: OT_FWB_HI (60), OT_FWB_LO (-285), OT_FWB_GAIN (2), OT_FWB_MAX (16), OT_FWB_BUFS, OT_FWB_CLOCK (clk),
 #   OT_FWB_WIN_HI (171.6) / OT_FWB_WIN_LO (-385): the stock receiver window; a port left outside it prints OT_FWB WINDOW-FAIL.
 # Safety (Opus reviews 11-29): any error rolls back every buffer and net this run made (ports back on their own nets), so
 # 4_1_cts.odb is either fully balanced and legalized or carries none of its buffers (cells DPL already moved stay legal); names are unique on a re-run; the final DONE / SUMMARY
@@ -181,7 +181,7 @@ proc ot_fwb_run {} {
   set hi [ot_fwb_knob OT_FWB_HI 60]
   set lo [ot_fwb_knob OT_FWB_LO -285]
   set gain [ot_fwb_knob OT_FWB_GAIN 2]
-  set lim [ot_fwb_knob OT_FWB_MAX 12]
+  set lim [ot_fwb_knob OT_FWB_MAX 16]
   set clock [ot_fwb_knob OT_FWB_CLOCK clk]
   set ladder {}
   foreach nm [ot_fwb_knob OT_FWB_BUFS "BUFx4_ASAP7_75t_R BUFx2_ASAP7_75t_R HB1xp67_ASAP7_75t_R"] {

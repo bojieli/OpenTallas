@@ -107,7 +107,9 @@ def test_kit_byte_identical_without_spine_and_hook_with_it():
         assert pre1 == pre0 + "\nuplevel #0 {source /work/reg_spine.tcl}\n"
         cfg0, cfg1 = (k0 / "config.mk").read_text().splitlines(), (k1 / "config.mk").read_text().splitlines()
         assert [x for x in cfg1 if x not in cfg0] == ["export OT_TAP_REPORT_ONLY = 1"]
-        assert cfg1.index("export OT_TAP_REPORT_ONLY = 1") == cfg1.index("export POST_CTS_TCL = /work/cts_post.tcl") + 1
+        # after POST_CTS_TCL; only default-on POST_CTS flag lines (e.g. OT_FWDCLK_BALANCE, default on 11-29) may sit between them
+        i_post, i_tap = cfg1.index("export POST_CTS_TCL = /work/cts_post.tcl"), cfg1.index("export OT_TAP_REPORT_ONLY = 1")
+        assert i_post < i_tap and all(x.startswith("export OT_") for x in cfg1[i_post + 1:i_tap]), cfg1[i_post:i_tap + 1]
         # every other kit file is unchanged
         c_ = filecmp.dircmp(k0, k1)
         assert set(c_.right_only) == {"reg_spine.json", "reg_spine.py", "reg_spine.tcl"} and not c_.left_only
