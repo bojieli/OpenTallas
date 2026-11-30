@@ -4,7 +4,10 @@
 The measured pc_v1 legs (u_lpad_i_idpc_Q_N_y -> u_kvpc3, -1166 ps at CTS, 62-72 buffers over 2.2 mm) and the PHY return
 (i_phy_* -> pc__pi, up to 1.4 mm) had no stages.  Input: a `wire_pipe.ingress_reports` report (core-pin ingress rows UNION
 relay_depth core-to-core rows, hop limit 405, --ingress-equal-port pc__pi so every PC takes the same PHY return latency).
-Edits: (1) partition_types.<t>.relay_depth = the report's rows; (2) latency.pc_landing_extra = the pc__pi stage count (the PC
+Edits: (1) partition_types.<t>.relay_depth = the report's rows; (the report-only ingress_bus
+key becomes the row note, so a die tree whose schema predates it still accepts the plan); a port that already takes a
+plan clock.core_link_pipe (kv3_pc_v3 qkd_kvs_pcc pc__pc / pc__cfg_stack: bind refuses a second pipe on that sink) gets
+its core_link_pipe depth raised by the measured stages instead of a relay_depth row; (2) latency.pc_landing_extra = the pc__pi stage count (the PC
 read-landing consumer waits that much longer, kv_static_programme); (3) relay_rank_sites for the position-ID stages whose
 source is the ID adder (soft logic: relay_mid.tcl cannot place them) along the channel polyline lane pad -> core
 (the KV-INT-R2 11-26 idpc polylines).
@@ -91,10 +94,48 @@ def lane_pad(plan, plan_dir, tn):
     return (sum(v[0] for v in at) / len(at), sum(v[1] for v in at) / len(at))
 
 
+def link_pipe_ports(plan, reports):
+    """ingress rows whose sink port already carries a clock.core_link_pipe move into that pipe's depth (one config per leaf
+    module and port, so every selected type holding the module must need the same stages).  Edits the plan's core_link_pipe
+    and drops those rows from the reports.  -> {"<module>.<port>": [old D, new D]}"""
+    cfg = (plan.get("clock") or {}).get("core_link_pipe") or {}
+    mods = cfg.get("modules") or {}
+    need = {}
+    for rep in reports:
+        tn = rep["type"]
+        if not (cfg.get("all") and tn not in (cfg.get("except") or [])) and tn not in (cfg.get("types") or []):
+            continue
+        mod = {h["inst"]: h.get("module") for h in plan["partition_types"][tn].get("hard_cores") or []}
+        keep = []
+        for r in rep["rows_data"]:
+            m = mod.get(r["inst"])
+            if r.get("side") == "sink" and r.get("port") in (mods.get(m) or {}):
+                if not r.get("ingress_bus"):
+                    raise SystemExit(f"PC-PHY-INGRESS {tn}: core-to-core row on the link-piped port {r['inst']}.{r['port']}")
+                need.setdefault((m, r["port"]), {}).setdefault(tn, set()).add(r["D"])
+            else:
+                keep.append(r)
+        rep["rows_data"] = keep
+    done = {}
+    for (m, port), by_type in sorted(need.items()):
+        holders = {tn for tn in plan["partition_types"]
+                   if (tn in (cfg.get("types") or []) or cfg.get("all") and tn not in (cfg.get("except") or []))
+                   and any(h.get("module") == m for h in plan["partition_types"][tn].get("hard_cores") or [])}
+        ds = set().union(*by_type.values())
+        old = mods[m][port]
+        if holders != set(by_type) or len(ds) != 1 or not isinstance(old, int) or old + max(ds) > 4:
+            raise SystemExit(f"PC-PHY-INGRESS: core_link_pipe {m}.{port} (D {old}) cannot take {sorted(ds)} for "
+                             f"{sorted(by_type)} of its holders {sorted(holders)}")
+        mods[m][port] = old + ds.pop()
+        done[f"{m}.{port}"] = [old, mods[m][port]]
+    return done
+
+
 def apply(plan, reports, plan_dir):
     import kit_istations as KI
     import relay_depth as RD
     types = plan["partition_types"]
+    link_pipe_ports(plan, reports)
     done = {}
     for rep in reports:
         tn = rep["type"]
@@ -106,7 +147,9 @@ def apply(plan, reports, plan_dir):
         lost = sorted(k for k in old if new.get(k, 0) < old[k])
         if lost:
             raise SystemExit(f"PC-PHY-INGRESS {tn}: the report drops or shortens base relay_depth rows {lost[:3]} (re-measure)")
-        t["relay_depth"] = [dict(r) for r in rep["rows_data"]]
+        t["relay_depth"] = [{**{k: v for k, v in r.items() if k != "ingress_bus"},
+                             **({"note": "core-pin ingress from face bus " + r["ingress_bus"]} if "ingress_bus" in r else {})}
+                            for r in rep["rows_data"]]
         ids = {}
         for r in rep["rows_data"]:
             if r.get("ingress_bus", "").startswith("i_idpc") and r["port"] in ID_PORTS:

@@ -57,3 +57,20 @@ def test_ingress_bus_is_a_schema_key():
     errs = []
     S._check([dict(inst="kvpc0", port="pc__pi", side="sink", bits=[0, 3], D=3, ingress_bus="i_phy")], spec, "$.x", errs)
     assert errs == []
+
+
+def test_link_piped_port_deepens_the_pipe_instead_of_a_row():
+    reps = [_rep("a", 3)]
+    plan = {"partition_types": {"a": {"hard_cores": [dict(inst="kvpc0", module="m"), dict(inst="kvpc2", module="m")]}},
+            "clock": {"core_link_pipe": {"types": ["a"], "modules": {"m": {"pc__pi": 1}}}}}
+    done, _ = R.apply(plan, reps, Path("."))
+    assert plan["clock"]["core_link_pipe"]["modules"]["m"]["pc__pi"] == 4
+    assert [r["inst"] for r in plan["partition_types"]["a"]["relay_depth"]] == ["kvpc1"] and done["a"]["rows"] == 1
+
+
+def test_row_keeps_no_ingress_bus_key():
+    reps = [_rep("a", 3)]
+    plan = {"partition_types": {"a": {}}}
+    R.apply(plan, reps, Path("."))
+    rows = plan["partition_types"]["a"]["relay_depth"]
+    assert not any("ingress_bus" in r for r in rows) and sum("note" in r for r in rows) == 2
