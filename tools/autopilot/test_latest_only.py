@@ -37,6 +37,23 @@ def test_stale_exact_placement_is_retired_without_enqueue(tmp_path, monkeypatch)
     assert "regenerate before routing" in row["reason"]
 
 
+def test_worker_marker_only_gates_installed_runtime(tmp_path, monkeypatch):
+    (tmp_path / "LATEST-ONLY").touch()
+    spec = tmp_path / "spec.json"
+    spec.write_text(json.dumps(dict(SPEC, tools_sha=PREVIOUS)))
+    monkeypatch.setattr(KW, "AP_DIR", tmp_path)
+    monkeypatch.setattr(KW, "scheduler_rt", lambda: (None, None))
+    monkeypatch.setattr(KW, "pin_driver_refusal", lambda _: "existing refusal")
+    monkeypatch.setattr(KW, "pin_refuse", lambda *_: 7)
+    assert KW._run_item(spec) == 7
+
+    monkeypatch.setattr(KW, "scheduler_rt", lambda: (f"/rt/{CURRENT}", CURRENT))
+    monkeypatch.setattr(KW, "promoted_rt_sha", lambda: CURRENT)
+    assert KW._run_item(spec) == 2
+    spec.write_text(json.dumps(SPEC))
+    assert KW._run_item(spec) == 7
+
+
 def test_retiring_running_wave_targets_exact_units_and_keeps_signed(tmp_path, monkeypatch):
     (tmp_path / "LATEST-ONLY").touch()
     (tmp_path / "spec.json").write_text(json.dumps(dict(SPEC, tools_sha=PREVIOUS)))

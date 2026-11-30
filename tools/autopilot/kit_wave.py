@@ -12289,9 +12289,9 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
     continues after AUTO-GEOM PASS through the wave stage chain (private_chain) to its goal; a wave spec stops at AUTO-GEOM (the tick enqueues it)."""
     spec_bytes = Path(spec_path).read_bytes()
     sp = json.loads(spec_bytes)
-    if latest_only(AP_DIR):
-        # Private jobs may prove candidate plans. Their physical runtime must
-        # still be the promoted snapshot, including when resuming a placement.
+    if latest_only(AP_DIR) and scheduler_rt()[0]:
+        # Release workers share the hub marker. Private jobs may prove candidate
+        # plans on the promoted runtime, including when resuming a placement.
         why = latest_spec_issue({}, sp, promoted_rt_sha(), candidate=True)
         if why:
             print(f"KW_LATEST_ONLY refused: {why}; regenerate on the promoted runtime", flush=True)
@@ -16946,7 +16946,7 @@ def scheduler_rt(root=None):
 
 def latest_only(ap_dir):
     """The hub opts its production scheduler into latest promoted inputs."""
-    return (Path(ap_dir) / "LATEST-ONLY").is_file()
+    return ap_dir is not None and (Path(ap_dir) / "LATEST-ONLY").is_file()
 
 
 def promoted_rt_sha():
@@ -18632,7 +18632,8 @@ def launch(AP, cfg, st, die, r, hub, delay_s=0.0):
         if why:
             AP.log(f"KIT-WAVE GRT-ARM LAUNCH-SKIP {die}/{r['item']}: {why}")
             return None
-    if latest_only(AP.AP_DIR):
+    latest = latest_only(getattr(AP, "AP_DIR", None))
+    if latest:
         why = latest_spec_issue(cfg, sp, promoted_rt_sha(), candidate=bool(arm))
         if why:
             log_hourly(AP, st, f"LATEST-ONLY|{die}|{r['item']}",
@@ -18671,7 +18672,7 @@ def launch(AP, cfg, st, die, r, hub, delay_s=0.0):
         if (opt(cfg, die, "stage_resume") is not False and prev.get("dir") and Path(prev["dir"]).is_dir()
                 and r["item"] not in (cfg["dies"][die].get("stage_resume_off") or [])
                 and prev_on_current_plan(prev, cfg["dies"][die])
-                and (not latest_only(AP.AP_DIR) or row_latest_issue(AP, cfg, prev) == "")):
+                and (not latest or row_latest_issue(AP, cfg, prev) == "")):
             sp["resume_from"] = resume_source(AP, prev)
             if not arm and opt_get(cfg, die, "kill_pin") is not False and killed_attempt(prev):
                 _pw = kill_pin(prev, sp, manifest_of=lambda t: tree_manifest_hash(AP, sp.get("gen_host"), t), live_src=cfg["dies"][die].get("src"))   # WAVE-RECIPE-1 FIX 2: same inputs -> resume at the checkpoint
@@ -22391,7 +22392,7 @@ def enqueue_pass(AP, cfg, st, rec, notices):
     # An already submitted row is immutable here, even if a hold is added later.
     if rec.get("status") == "ENQUEUED":
         return
-    if latest_only(AP.AP_DIR):
+    if latest_only(getattr(AP, "AP_DIR", None)):
         why = row_latest_issue(AP, cfg, rec)
         if why is None:
             rec.update(status="ROUTE-HELD", route_hold="LATEST-ONLY: awaiting immutable attempt specification")

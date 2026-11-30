@@ -64,6 +64,7 @@ import ownership as OWN  # noqa: E402
 import auto_geom as AG  # noqa: E402
 import fail_cause as FC  # noqa: E402
 import kit_wave as KW  # noqa: E402
+from kit_wave import latest_only  # noqa: E402
 import kit_resume as KR  # noqa: E402
 sys.path.insert(1, str(Path(__file__).resolve().parents[1] / "die_plan"))
 import signoff_profile as SP  # noqa: E402  (OWNER 11-13 R-MINIMAL; OT_SIGNOFF_PROFILE=legacy keeps the old gates)
@@ -2772,7 +2773,7 @@ def latest_job_issue(job):
 
 
 def latest_submit_allowed(st, job):
-    if not KW.latest_only(AP_DIR):
+    if not latest_only(AP_DIR):
         return True
     status, why = latest_job_issue(job)
     if not why:
@@ -2786,7 +2787,7 @@ def latest_submit_allowed(st, job):
 
 def retire_stale_running(st):
     """Stop known stale standalone Autopilot jobs after collecting terminal results."""
-    if not KW.latest_only(AP_DIR):
+    if not latest_only(AP_DIR):
         return
     decided, protected = [], set()
     for job in st["jobs"].values():
