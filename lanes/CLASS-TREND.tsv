@@ -691,3 +691,8 @@ cut_local	die	class_id	count	basis	source	prev_count	prev_basis	move
 2026-11-29 20:52 PST	QC	OPEN-CLASSES	91	fable-2043	FABLE-FLOW-2043 registered; items 1006	89	fable-rc	RISE
 2026-11-29 20:52 PST	KV	OPEN-CLASSES	83	fable-2043	FABLE-FLOW-2043 registered; items 1050	78	fable-rc	RISE
 2026-11-29 20:52 PST	FLEET	OPEN-CLASSES	76	fable-2043	FABLE-FLOW-2043 registered; items 637	71	fable-rc	RISE
+2026-11-29 21:27 PST	S81	OPEN-CLASSES	91	2100-cut	11-29 21:00 cut recorded 21:27; items 2780; KV applied, HEAD/QC/S81 not applied; no fall on any die vs 09:00	86	0900-cut	RISE
+2026-11-29 21:27 PST	HEAD	OPEN-CLASSES	67	2100-cut	11-29 21:00 cut recorded 21:27; items 503; KV applied, HEAD/QC/S81 not applied; no fall on any die vs 09:00	62	0900-cut	RISE
+2026-11-29 21:27 PST	QC	OPEN-CLASSES	90	2100-cut	11-29 21:00 cut recorded 21:27; items 1005; KV applied, HEAD/QC/S81 not applied; no fall on any die vs 09:00	75	0900-cut	RISE
+2026-11-29 21:27 PST	KV	OPEN-CLASSES	83	2100-cut	11-29 21:00 cut recorded 21:27; items 1050; KV applied, HEAD/QC/S81 not applied; no fall on any die vs 09:00	70	0900-cut	RISE
+2026-11-29 21:27 PST	FLEET	OPEN-CLASSES	75	2100-cut	11-29 21:00 cut recorded 21:27; items 635; KV applied, HEAD/QC/S81 not applied; no fall on any die vs 09:00	62	0900-cut	RISE
