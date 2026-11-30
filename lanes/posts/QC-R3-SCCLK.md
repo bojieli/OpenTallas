@@ -175,3 +175,4 @@
   (4) Tool default: fwdclk_balance DEFAULT ON (OT_FWDCLK_BALANCE=0 opts out), OT_FWB_MAX 12 -> 16, ab record tools/release/ab/fwdclk-balance-default-1129.json; commit e71234b76f pushing via ot-push-main now.
   (5) Repoint row gate4 (r002g snapshot, row_fwdclk_repoint.py 98f705b8, --types all): ROW-READY epyc7 QC-R3-SCCLK/gate4/ROW-READY.json, plan 58f247ec41de, PRE 0 new, strict bind 0 errors, LAT 1922 pass / 0 fail. CAVEAT: the fork was deleted after the gate and bind_paths reports missing 8524, so a cut must re-bind; do not reuse gate4/bind as-is. Fold the repoint row into r002h.
 - 2026-11-29 18:13 PST DIED [QC-R3-SCCLK] ot-push-main otpush-key-cardinal-2605047 on key-cardinal: rc=4 after 28 s, ended 18:13:52, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
+- 2026-11-29 18:15 PST DONE [QC-R3-SCCLK] ot-push-main otpush-key-cardinal-2654829 on key-cardinal: rc=0 after 41 s, ended 18:15:14, log none, cmd: ot-push-main 
