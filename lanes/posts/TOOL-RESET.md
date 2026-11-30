@@ -155,3 +155,4 @@
   Reach: rt/current is still 59deba30ed38, which predates e8e04aefeb6, so no kit gets the reset default until the release gate promotes.
   Next for TOOL-RESET: FIXSPEC item (2) from S81-INT-R3-BITORDER 05:18 (C-LPAD-RESET-LONG-PATH): rst_tree launch depth >= 3, equal-leg seating at j/N on the launcher->cluster path, fan-out taper, refuse a latch as the final async driver. Then the t12 zero-cycle tool-only arm from stock 3_place.odb. Bind row (1) stays with BITORDER.
   Cleanup: stopped 3 stale waiters of the old lane on epyc10 (pids 20615, 350877, 493416).
+- 2026-11-29 18:17 PST DONE [TOOL-RESET] ot-push-main otpush-renewed-glider-912970 on renewed-glider: rc=0 after 76 s, ended 02:17:21, log /srv/opentallas-scratch2/claude/TOOL-RESET/push18.log, cmd: ot-push-main 
