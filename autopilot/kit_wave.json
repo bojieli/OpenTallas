@@ -276,9 +276,7 @@
    "die_max_inflight": 100000,
    "live_claim_h": 0.25,
    "pilot_mode": "queue",
-   "hold_items": {
-    "kv3_sys_c": "owner=KV-INT-R3 eta=2026-11-30 06:00 | Avoid duplicate core8n wave build while the existing clean private route oth-ubuntu-1424712-1796031309 finishes. Exact clean kit passed seat_miss; release this scheduling exclusion when that exact route exits."
-   },
+   "hold_items": {},
    "work_root": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave",
    "retry_fix": {
     "kv3_io_cor@2": "604304bb7f2 (KV-032 DPL-0033 / cland status-window class: CLAND_RELEASE_GROWN_TCL + per-type diamond DPL + cland_fit_resize_off_types; proof V3 0 viol on the wave kit 3_4 DB) in source-follow src 08542fa9d7d; relaunched 07:03 as a3 (resume from a2)",
