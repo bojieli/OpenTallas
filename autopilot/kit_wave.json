@@ -41613,7 +41613,8 @@
      "OT_PG_TRACK_TRUTH_WIDE_SPACING": "1",
      "OT_PG_CELL_KEEPOUT": "0",
      "OT_PG_PIN_CHECK": "warn",
-     "OT_CLAND_STRIP_DENS": "1.5"
+     "OT_CLAND_STRIP_DENS": "1.5",
+     "OT_GRT_CONG_ITERS": "60"
     },
     "hd_host_w": {
      "OT_GEN_M8_GRANT": "1",
