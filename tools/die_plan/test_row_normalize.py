@@ -299,7 +299,33 @@ def _wirepipe_scope_touched(monkeypatch, request):
         monkeypatch.setenv("OT_WIREPIPE", "0")
 
 
-def test_wirepipe_default_scope_is_every_unclosed_type():
+def test_wirepipe_default_scope_leaves_untouched_types_alone(monkeypatch):
+    import wire_pipe as WP
+    c = WP.load_calib()
+    base = _wp_plan(L=4 * WP.reach_um(c))
+    raw = copy.deepcopy(base)                         # QC row gates 11-29: a row gate must not rewrite types the row never touched
+    monkeypatch.delenv("OT_WIREPIPE_SCOPE", raising=False)
+    rep = RN.normalize_plan(base, raw, hooks=dict(NOHOOK, signed=set()), skip=("reprice", "legal", "tapname", "landremap", "retap"))
+    assert raw == base and "wirepipe" not in rep["steps"]
+
+
+def test_wirepipe_refuses_a_type_whose_new_stations_land_in_its_hard_core():
+    import wire_pipe as WP
+    c = WP.load_calib()
+    L = 4 * WP.reach_um(c)
+    raw = _wp_plan(L=L)
+    ref = copy.deepcopy(raw)
+    assert "T" in RN.step_wirepipe(ref, ["T"])                          # control: without a core the chain is staged
+    old = {tuple(p) for p in raw["partition_types"]["T"]["internal_stations"][0]["regs_um"]}
+    x, y = next(tuple(p) for p in ref["partition_types"]["T"]["internal_stations"][0]["regs_um"] if tuple(p) not in old)
+    raw["partition_types"]["T"]["hard_cores"] = [{"inst": "u_c", "origin_um": [x - 5, y - 5], "outline_um": [10, 10]}]
+    keep = copy.deepcopy(raw)
+    out = RN.step_wirepipe(raw, ["T"])
+    assert out["_refused_in_core"] == ["T"] and "T" not in out and raw == keep
+
+
+def test_wirepipe_scope_all_is_opt_in(monkeypatch):
+    monkeypatch.setenv("OT_WIREPIPE_SCOPE", "all")
     import wire_pipe as WP
     c = WP.load_calib()
     base = _wp_plan(L=4 * WP.reach_um(c))

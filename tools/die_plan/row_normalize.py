@@ -28,8 +28,9 @@ left behind, in a core or off the site grid (ADV-SITE-IN-MACRO / SITEGRID).  The
                before the bind (R8 drift is reported as fixed, never left for the strict bind to find as R8_STALE).
 
   0 WIREPIPE (DEFAULT ON, COORD ruling 506f8ff 11-29; off: --skip wirepipe or OT_WIREPIPE=0): wire_pipe.solve under the die's
-               hop law (die.reach_um, 405 um) on the types that are not signed (counter cache; unreadable = none known
-               signed) -- every unclosed type (default, COORD limit 2; OT_WIREPIPE_SCOPE=touched limits it to the touched types).  Every leg that needs more stations
+               hop law (die.reach_um, 405 um) on the TOUCHED types that are not signed (counter cache; unreadable = none known
+               signed); OT_WIREPIPE_SCOPE=all (opt-in, a die-wide row of its own) stages every unclosed type.  A type whose new
+               stations would lie inside one of its hard cores is left as it was (_refused_in_core).  Every leg that needs more stations
                gets them, sibling sets all-or-none (a set holding a signed type emits nothing): internal_stations chains at
                the longest hops, relay_depth rows D += n, ft slots re-staged per bit on legal sites with the crossing lanes
                repriced (wire_pipe.ft_restage).  REPRICE then carries the internal-station depth into the lanes.
@@ -90,10 +91,18 @@ def signed_names(raw, cache=None):
     return out
 
 
+def _in_core(raw, types):
+    """{(type, station name, (x, y), core)} of the given types' sites strictly inside their own hard cores (PRE's GEOM rule)"""
+    import plan_gate_pre as PGP
+    pt = _pt(raw)
+    return {(tn, name, xy, inst) for tn, name, xy, inst, _box in PGP.geom_overlaps({"partition_types": {t: pt[t] for t in types if t in pt}})}
+
+
 def step_wirepipe(raw, types, signed=(), plan_path=None, calib=None):
     """0 WIREPIPE: stage-count solve (ist chains) on the touched unsigned types -> {type: [index:+n ...]}"""
     import apply_ops as AO
     import wire_pipe as WP
+    signed_arg = signed
     want = [tn for tn in types if tn not in set(signed)]
     if not want:
         return {}
@@ -116,7 +125,18 @@ def step_wirepipe(raw, types, signed=(), plan_path=None, calib=None):
     ops = WP.emit_ops(raw, legs, delta, kinds, plan_path, c.get("hop_limit_um") or WP.reach_um(c))
     if not ops:
         return {}
+    before = _in_core(raw, want)
+    snapshot = json.loads(json.dumps(raw))
     ap, _sk, st, stale = AO.apply(raw, ops)
+    # QC row gates 11-29: the stage-count solve seats chain stages along the leg, through the type's own hard cores
+    # (GEOM-STATION-IN-CORE).  A type that gains such a site keeps its old stations; solved again without it.
+    bad_types = {tn for tn, _name, _xy, _inst in _in_core(raw, want) - before}
+    if bad_types:
+        raw.clear()
+        raw.update(snapshot)
+        out = step_wirepipe(raw, [tn for tn in types if tn not in bad_types], signed_arg, plan_path, calib)
+        out["_refused_in_core"] = sorted(bad_types | set(out.get("_refused_in_core", [])))
+        return out
     out = {}
     for k in sorted(legs, key=str):
         if delta.get(k, 0) > 0 and legs[k].get("emit") in WP.EMITTABLE and not legs[k].get("emit_blocked") and legs[k]["need"] != WP.LOGIC:
@@ -536,10 +556,10 @@ def normalize_plan(braw, raw, tree=None, base_path=None, plan_path=None, skip=()
     base_trees = {}
     old_taps = None
     if "wirepipe" not in skip and os.environ.get("OT_WIREPIPE", "1").strip() != "0" and (
-            types or os.environ.get("OT_WIREPIPE_SCOPE", "all").strip() == "all"):
+            types or os.environ.get("OT_WIREPIPE_SCOPE", "touched").strip() == "all"):
         t0 = time.time()
         sg = hooks["signed"] if "signed" in hooks else signed_names(raw)
-        scope = os.environ.get("OT_WIREPIPE_SCOPE", "all").strip()     # all (every unclosed type, default) | touched
+        scope = os.environ.get("OT_WIREPIPE_SCOPE", "touched").strip()     # touched (default) | all (every unclosed type)
         wtypes = list(_pt(raw)) if scope == "all" else types
         rep["wirepipe_scope"] = scope
         with in_tree(tree):
