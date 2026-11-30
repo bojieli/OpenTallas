@@ -5,7 +5,8 @@ Measured 11-17 (lanes/LATENCY-1117.md): a plan event spent 1.5-3 h between "bind
 publish gate (static then dry gen), a separate apply step that waited on a person, gate-label misses, then a tick.  This tool is the one step a lane runs
 the moment its tree is PUBLISHED:
 
-  apply     optimistic atomic apply (apply_reviewed_tree_marker optimistic=True: publish gate, source guard and smoke are ADVISORY, no pilot hold, the
+  apply     optimistic atomic apply (apply_reviewed_tree_marker optimistic=True: publish gate, source guard and smoke are ADVISORY
+            -- except a gate record whose BLOCKING check failed, which refuses with rc 7 --, no pilot hold, the
             event joins gate_events_extra in the same write), commit through coord-commit.sh, then the publish gate is started in the background as a
             REPORT (its record lists advisory findings; it never blocks), and one post names the warnings.  The next wave pass launches every type.
             apply then starts the post-apply strict bind + LATCHECK itself (post-bind below) unless --no-post-bind.
@@ -958,6 +959,13 @@ def cmd_apply(a, run=subprocess.run, apply_fn=None, commit_fn=None):
     obj["optimistic"] = True
     obj["_path"] = a.candidate
     bound_dest, stale_types = "", []
+    m0 = obj.get("marker", obj)
+    # GATE-SPEEDUP: a judged blocking failure in this candidate's gate record refuses before any bind or transfer (apply_marker re-checks)
+    import publish_gate as PGATE
+    blocked = PGATE.refusal(C, m0.get("die"), m0.get("tree"), m0.get("manifest_hash") or m0.get("src_manifest_sha"), m0.get("plan_sha256"))
+    if blocked:
+        print(f"APPLY REFUSED, the die keeps its tree (nothing switched): {blocked}")
+        return 7
     # POSTBIND-FAILCLOSED 11-23 (COORD FABLE-FLOW-REVIEW item 4): HEAD s2 was applied with post_bind null (script-mode kit_rtl, no bind probe): no strict bind, no LATCHECK.
     # An apply without a post-apply strict bind + LATCHECK is refused (rc 6) unless --allow-no-post-bind names why; a post-bind that cannot start fails the apply AFTER the commit (rc 6, held).
     allow_nopb = getattr(a, "allow_no_post_bind", "") or ""

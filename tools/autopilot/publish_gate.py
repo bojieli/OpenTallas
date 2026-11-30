@@ -81,6 +81,8 @@ SCHEMA_ID = "opentallas.publish_gate.v1"
 CHECKS = ("schema", "pre_g0", "hashes", "contained", "dry_gen")
 PEER_DIES = ("qwen_compute", "qwen_kvsys", "s81", "s81_head")      # dies with a cross-die ABI pair (peer_abi.DIE_ROLE)
 BLOCK_ON_FAIL = ("peer_abi", "topology", "apply_guard")           # judged only when they FAIL (UNKNOWN / ADVISORY / REPORT never block)
+GATE_POLICY = "slim-1129"      # records made under the block / report-only split carry it; only those can refuse an apply (older ones warn)
+NOT_JUDGED_WHY = ("no PG_STATIC line", "did not run", "did not produce")      # the check broke / never ran: not a finding about the plan
 
 
 def blocking_failures(checks):
@@ -116,6 +118,36 @@ def sha256_file(p):
 # --------------------------------------------------------------------------------------------------- record + apply-side check
 def record_path(C, die, want):
     return Path(C) / "autopilot" / "publish_gate" / die / (str(want) + ".json")
+
+
+def judged_failure(v):
+    """a check record that FAILED on what it judged (not: absent, skipped, crashed, timed out or never admitted)"""
+    if not v or v.get("skipped") or any(x in str(v.get("why", "")) for x in NOT_JUDGED_WHY):
+        return False
+    rcs = [v.get(k) for k in ("pre_rc", "g0_rc") if k in v]
+    return not (99 in rcs and all(r in (0, 99) for r in rcs))      # 99 = _sub could not run the checker
+
+
+def refusal(C, die, tree, want, plan_sha256):
+    """GATE-SPEEDUP (OWNER slim check 11-29): -> '' or why the switch is REFUSED, also for an optimistic apply: the gate record of exactly
+    this candidate (die, tree, manifest, plan) judged a BLOCKING check and it failed.  Report-only results never refuse; no record, a
+    record of an older gate (no policy field) or a check that could not run stays a warning (require_pass)."""
+    if not HEX64.match(str(want or "")):
+        return ""
+    p = record_path(C, die, want)
+    try:
+        r = json.loads(p.read_text())
+    except (OSError, ValueError):
+        return ""
+    if r.get("policy") != GATE_POLICY or any(r.get(k) != v for k, v in (("schema", SCHEMA_ID), ("die", die), ("tree", tree),
+                                                                         ("manifest_hash", want), ("plan_sha256", plan_sha256))):
+        return ""
+    checks = r.get("checks") or {}
+    bad = [c for c in blocking_failures(checks) if judged_failure(checks.get(c))]
+    if not bad:
+        return ""
+    why = "; ".join(f"{c}: {str(checks[c].get('why') or checks[c].get('tail') or checks[c].get('findings') or '')[-240:]}" for c in bad)
+    return f"publish gate record {p.name}: blocking check(s) FAILED: {','.join(bad)} ({why[:700]}). Fix and re-run publish_gate.py run."
 
 
 def require_pass(C, die, tree, want, plan_sha256):
@@ -1041,8 +1073,8 @@ def run_gate(C, obj, expect_source, expect_event, item=None, kind="type", work=N
     want = marker.get("manifest_hash") or marker["src_manifest_sha"]
     plan, plan_sha = marker["plan"], marker["plan_sha256"]
     hosts = list((marker.get("config") or {}).get("gen_hosts") or marker.get("hosts") or [])
-    rec = {"schema": SCHEMA_ID, "die": die, "tree": tree, "manifest_hash": want, "plan": plan, "plan_sha256": plan_sha, "hosts": hosts,
-           "t": time.time(), "checks": {}, "verdict": "FAIL"}
+    rec = {"schema": SCHEMA_ID, "policy": GATE_POLICY, "die": die, "tree": tree, "manifest_hash": want, "plan": plan, "plan_sha256": plan_sha,
+           "hosts": hosts, "t": time.time(), "checks": {}, "verdict": "FAIL"}
     if full:
         rec["full"] = True
     hub = hub or os.environ.get("OT_HUB_NAME") or socket.gethostname()

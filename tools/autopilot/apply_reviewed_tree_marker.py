@@ -3,7 +3,8 @@
 Moved into the repo (tools/autopilot) from tools-converge/apply_reviewed_tree_marker_1116.py (FLEET-OPS-R, COORD r397) and extended with
 PILOT wave mode: the atomic apply switches die.src in kit_wave.json itself, so hold_records.apply_tree_switches never sees a switch;
 this adds the pilot hold (all items held but one pilot, released by gen_pilot:<die>:<manifest sha12>) in the same locked write.
-PUBLISH-GATE-1116: refuses without a PASS record of tools/autopilot/publish_gate.py (run it first; no opt-out flag).
+PUBLISH-GATE-1116: refuses without a PASS record of tools/autopilot/publish_gate.py (run it first; no opt-out flag).  An optimistic apply
+only warns, EXCEPT when that record judged a blocking check and it failed (publish_gate.refusal): then it refuses too.
 usage: apply_reviewed_tree_marker.py --candidate JSON --expect-source OLD_TREE --expect-event OLD_EVENT [--pilot-item ITEM | --no-pilot]
        [--keep-gen-hosts]
 --keep-gen-hosts (or candidate key keep_gen_hosts: true; HEAD-DIE-R, COORD r400/r401): keep the die's CURRENT gen_hosts (e.g. a
@@ -308,6 +309,10 @@ def apply_marker(C, obj, expect_source, expect_event, pilot_item=None, no_pilot=
     if PG is not False:
         if PG is None:
             import publish_gate as PG
+        # GATE-SPEEDUP (OWNER slim check 11-29): a judged BLOCKING failure refuses the switch, optimistic or not
+        blocked = getattr(PG, "refusal", lambda *a: "")(C, die, tree, want, marker["plan_sha256"])
+        if blocked:
+            raise AssertionError("APPLY REFUSED, the die keeps its tree (nothing switched): " + blocked)
         why = PG.require_pass(C, die, tree, want, marker["plan_sha256"])
         if why and optimistic:
             warnings.append("ADVISORY publish_gate: " + str(why)[:300])
