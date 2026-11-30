@@ -72,3 +72,12 @@ def test_queue_pending_rows_and_holds():
     assert Q.dnc_line(u, {"verdict": "UNVERIFIABLE"}, "d") is None
     line = Q.dnc_line(u, {"verdict": "FAIL", "why": "5 new markers"}, "d").split("\t")
     assert line[0] == "h:/a/signoff/" and line[1] == "HOLD" and line[2].startswith("KNOWN-DEFECT[C-MERGED-DRC]")
+
+
+def test_cutoff_uses_utc_for_offset_timestamps():
+    assert not G.mgd_needed(rec("2026-11-30T01:29:59-08:00", "ot_nhb_zh"))
+    assert G.mgd_needed(rec("2026-11-30T01:30:00-08:00", "ot_nhb_zh"))
+    assert G.mgd_needed(rec("2026-11-30T01:53:03-08:00", "ot_nhb_zh"))
+    assert G.mgd_needed(rec("2026-11-30T09:30:00Z", "ot_nhb_zh"))
+    assert not G.mgd_needed(rec("2026-11-30T14:59:59+05:30", "ot_nhb_zh"))
+    assert G.mgd_needed(rec("2026-11-30T09:30:00", "ot_nhb_zh"))
