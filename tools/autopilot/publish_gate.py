@@ -809,10 +809,28 @@ def _admit_static_host(source, work, requested, wait, *args):
         return subprocess.run(command, env=env).returncode
 
 
+STATIC_FORWARD_ENV = ("OT_PRE_GENDRY_TIMEOUT_S", "OT_PRE_GENDRY_J", "OT_PRE_KIT_RTL_MODE", "OT_PRE_KIT_RTL_SCRIPT")
+
+
+def static_kit_rtl_env(cfgd):
+    """-> the env that makes PRE GENDRY take a script-mode die's kit_rtl.sh (P-GENDRY-SCRIPT-MODE); {} for other modes"""
+    kr = cfgd.get("kit_rtl") if isinstance(cfgd.get("kit_rtl"), dict) else {}
+    if kr.get("mode") != "script" or not kr.get("script"):
+        return {}
+    env = {"OT_PRE_KIT_RTL_MODE": "script", "OT_PRE_KIT_RTL_SCRIPT": str(kr["script"])}
+    if kr.get("bind_out"):
+        env["OT_KIT_BIND_OUT"] = str(kr["bind_out"])
+    return env
+
+
 def static_remote(host, work_dir, tree, plan, asbuilt, plan_sha256, runner=subprocess.run, hub_names=("localhost",), g0_baseline=None,
-                  rows_proofs=None, scan=None, scan_asbuilt=None, bind_out=None, band_base=None, remap_base=None, native_reset_receipt=None, tool_root=None, pre_baseline=None, peers=None, die=None, die_ctree=None, topology_base=None):
+                  rows_proofs=None, scan=None, scan_asbuilt=None, bind_out=None, band_base=None, remap_base=None, native_reset_receipt=None, tool_root=None, pre_baseline=None, peers=None, die=None, die_ctree=None, topology_base=None, extra_env=None):
     """Run the exact static checker with local admission on the host holding its prepared inputs."""
     q = shlex.quote
+    # PRE knobs the caller set, plus the candidate's script-mode kit_rtl (extra_env): the gate host has no kit_wave.json
+    fwd = {k: os.environ[k] for k in STATIC_FORWARD_ENV if os.environ.get(k, "").strip()}
+    fwd = dict(dict(extra_env or {}), **fwd)
+    fwd_env = "".join(f"{k}={q(str(v))} " for k, v in sorted(fwd.items()))
     _rs = str(os.environ.get("OT_RESETPUB_SOLVE", "")).strip()     # an explicit caller value (1 or 0) is forwarded; unset = the PRE default
     reset_solve = f"OT_RESETPUB_SOLVE={_rs} " if _rs in ("0", "1") else ""
     threads = int(os.environ.get("OT_PUBGATE_PRE_THREADS", "32"))
@@ -820,7 +838,7 @@ def static_remote(host, work_dir, tree, plan, asbuilt, plan_sha256, runner=subpr
         raise ValueError("OT_PUBGATE_PRE_THREADS must be positive")
     launch = ("import os, subprocess, sys, tempfile\nfrom pathlib import Path\n" + inspect.getsource(_admit_static_host)
               + "\nraise SystemExit(_admit_static_host(*sys.argv[1:]))")
-    cmd = (f"{reset_solve}python3 -I -c {q(launch)} {q(Path(__file__).read_text())} {q(work_dir)} {threads} {STEP_TIMEOUT_S} --tree {q(tree)} --plan {q(plan)} "
+    cmd = (f"{reset_solve}{fwd_env}python3 -I -c {q(launch)} {q(Path(__file__).read_text())} {q(work_dir)} {threads} {STEP_TIMEOUT_S} --tree {q(tree)} --plan {q(plan)} "
            f"--plan-sha256 {q(plan_sha256)}" + (f" --asbuilt {q(asbuilt)}" if asbuilt else "") + f" --work {q(work_dir)}"
            + (f" --g0-baseline-json {q(json.dumps(g0_baseline))}" if g0_baseline is not None else "")
            + "".join(f" --rows-proof {q(str(rp))}" for rp in rows_proofs or [])
@@ -935,8 +953,15 @@ def dry_gen(cfg_text, die, item, kind, work_root, hub, gen_host, run_unit=True, 
     return out
 
 
-def write_record(C, rec, commit=False, runner=subprocess.run):
+def write_record(C, rec, commit=False, runner=subprocess.run, scratch=None):
+    """the coord record the apply reads.  A run without --commit never overwrites a COMMITTED coord record (11-29): it writes
+    <scratch>/<die>/<manifest>.json instead and says so."""
     p = record_path(C, rec["die"], rec["manifest_hash"])
+    if not commit and p.is_file() and subprocess.run(["git", "-C", str(C), "ls-files", "--error-unmatch", str(p.relative_to(C))],
+                                                     capture_output=True).returncode == 0:
+        p = Path(scratch or os.path.expanduser("~/.local/state/publish-gate/records")) / rec["die"] / p.name
+        print(f"publish_gate: no --commit and the coord record is committed: record written to {p} only; the apply still reads the committed one", file=sys.stderr)
+    rec["record_file"] = str(p)
     p.parent.mkdir(parents=True, exist_ok=True)
     tmp = p.with_name(p.name + ".tmp.%d" % os.getpid())
     tmp.write_text(json.dumps(rec, indent=1, sort_keys=True) + "\n")
@@ -1048,7 +1073,8 @@ def run_gate(C, obj, expect_source, expect_event, item=None, kind="type", work=N
                                                                        rows_proofs=rows_proofs, scan=scan, scan_asbuilt=scan_ab,
                                                                        bind_out=bind_out, band_base=band_base, remap_base=remap_base,
                                                                        native_reset_receipt=native_reset_receipt, tool_root=rt_root(),
-                                                                       pre_baseline=pre_baseline, peers=peers, die=die, die_ctree=die_ctree, topology_base=topology_base)))(
+                                                                       pre_baseline=pre_baseline, peers=peers, die=die, die_ctree=die_ctree, topology_base=topology_base,
+                                                                       extra_env=static_kit_rtl_env(cfgd))))(
                 pre_host, tree, plan, marker.get("asbuilt"), plan_sha)
             pre_failure = (st.get("pre_g0") or {}).get("pre_failure")
             if pre_failure:
@@ -1066,7 +1092,7 @@ def run_gate(C, obj, expect_source, expect_event, item=None, kind="type", work=N
                       and (rec["checks"].get("apply_guard") or {}).get("verdict") != "FAIL" else "FAIL")
     # COORD 11-18 (optimistic launch): the gate is advisory for an optimistic apply; the record lists what a reader should look at
     rec["advisory"] = sorted(c for c, v in rec["checks"].items() if (v or {}).get("verdict") != "PASS")
-    write_record(C, rec, commit)
+    write_record(C, rec, commit, scratch=os.path.join(str(work), "records"))
     return rec
 
 

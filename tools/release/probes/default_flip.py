@@ -97,6 +97,43 @@ def defaults(rt):
     return m, bare
 
 
+def injected(rt):
+    """-> {(file, knob): {literals}} a python tool puts into an env itself (kit_wave die defaults: env["OT_X"] = "1",
+    env.setdefault("OT_X", "1"), {"OT_X": "1"}) or reads with a module-constant fallback.  COVERAGE ONLY, never judged."""
+    m = {}
+    for d in ("tools/die_plan", "tools/autopilot"):
+        for p in sorted((Path(rt) / d).rglob("*.py")):
+            if p.is_symlink() or not p.is_file() or "test_" in p.name:
+                continue
+            try:
+                tree = ast.parse(p.read_text(errors="replace"))
+            except (OSError, SyntaxError, ValueError):
+                continue
+            const = {t.id: _lit(n.value) for n in tree.body if isinstance(n, ast.Assign) and _lit(n.value) is not None
+                     for t in n.targets if isinstance(t, ast.Name)}
+            val = lambda v: _lit(v) if _lit(v) is not None else (const.get(v.id) if isinstance(v, ast.Name) else None)
+            pairs = []
+            for n in ast.walk(tree):
+                if isinstance(n, ast.Assign):
+                    pairs += [(t.slice, n.value) for t in n.targets if isinstance(t, ast.Subscript)]
+                elif isinstance(n, ast.Dict):
+                    pairs += list(zip(n.keys, n.values))
+                elif isinstance(n, ast.Call) and len(n.args) == 2 and isinstance(n.func, ast.Attribute):
+                    if n.func.attr == "setdefault" or (n.func.attr in ("get", "getenv") and isinstance(n.args[1], ast.Name)):
+                        pairs.append((n.args[0], n.args[1]))
+            for k, v in pairs:
+                if isinstance(k, ast.Constant) and isinstance(k.value, str) and k.value.startswith("OT_") and val(v) is not None:
+                    m.setdefault((str(p.relative_to(rt)), k.value), set()).add(val(v))
+    return m
+
+
+def unjudged(ref, rt):
+    """injected / constant defaults that differ: ['OT_X a->b (file)'].  A report of what the judge does not cover."""
+    r, c = injected(ref), injected(rt)
+    return [f"{k} {'|'.join(sorted(r.get((f, k), ()))) or '(none)'}->{'|'.join(sorted(c[(f, k)]))} ({f})"
+            for f, k in sorted(c) if c[(f, k)] != r.get((f, k))]
+
+
 def ab_records(rt):
     recs = []
     for f in sorted((Path(rt) / "tools/release/ab").glob("*.json")):
@@ -156,15 +193,20 @@ def main():
             o.update(r[fk]); n.add("")
     flips = {k: (sorted(o), sorted(n)) for k, (o, n) in flips.items()}
     recs = flip_records(a.rt) + ab_records(a.rt)
+    try:                                    # coverage record only: never changes the status
+        cov = unjudged(ref, a.rt)
+    except Exception as e:                  # noqa: BLE001
+        cov = [f"coverage scan failed: {type(e).__name__}"]
     bad, ok = [], []
     for k, (old, new) in flips.items():
         rec = next((x for x in recs if x["knob"] == k and (not x.get("to") or str(x["to"]) in new)), None)
         (ok if rec else bad).append(f"{k} {'|'.join(old)}->{'|'.join(new)}" + (f" (record {rec.get('id')}: {', '.join(sorted(rec['evidence']))})" if rec else ""))
     if bad:
         return emit("FAIL", "FAIL DEFAULT-FLIP without a flip record (tools/release/flips/<id>.json {knob, to, tests, smoke{die, type, stage cts|grt|route|signoff, crash false, evidence}}): "
-                    + "; ".join(bad), flips=bad, covered=ok, knobs=len({k for _, k in c}))
-    return emit("PASS", (f"{len(ok)} default flip(s) cite a flip record: " + "; ".join(ok)) if ok else f"no default flips ({len({k for _, k in c})} OT_ knobs)",
-                covered=ok, knobs=len({k for _, k in c}))
+                    + "; ".join(bad), flips=bad, covered=ok, unjudged=cov, knobs=len({k for _, k in c}))
+    note = f"; {len(cov)} env-injected / constant default change(s) not judged (data.unjudged): {'; '.join(cov[:3])}" if cov else ""
+    return emit("PASS", ((f"{len(ok)} default flip(s) cite a flip record: " + "; ".join(ok)) if ok else f"no default flips ({len({k for _, k in c})} OT_ knobs)") + note,
+                covered=ok, unjudged=cov, knobs=len({k for _, k in c}))
 
 
 if __name__ == "__main__":

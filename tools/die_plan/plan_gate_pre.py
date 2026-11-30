@@ -2717,6 +2717,7 @@ def gendry_kitrtl_types(plan_raw, types):
 
 
 GENDRY_WAVE_MODES = ("bind", "script", "plan")
+GENDRY_SCRIPT_DIES = ("s81_head",)          # kit_rtl mode "script": used when kit_wave.json is not readable (it lives on the hub only)
 
 
 def gendry_wave_mode(raw, env):
@@ -2741,7 +2742,47 @@ def gendry_wave_mode(raw, env):
         kr = dies[die].get("kit_rtl") if isinstance(dies[die].get("kit_rtl"), dict) else {}
         m = kr.get("mode") if kr.get("mode") in ("bind", "script") else "plan"
         return m, f"kit_wave.json dies.{die}.kit_rtl.mode"
-    return "bind", f"default for die {die} (kit_wave.json not readable here; every live wave die runs kit_rtl bind/script)"
+    mode = "script" if die in GENDRY_SCRIPT_DIES else "bind"
+    return mode, f"default for die {die} (kit_wave.json not readable here; every live wave die runs kit_rtl bind/script)"
+
+
+def gendry_script(tree, raw, env):
+    """P-GENDRY-SCRIPT-MODE (HEAD-INT-R4 ruling 11-29): -> the die's kit_rtl.sh a script-mode wave runs, else None: $OT_PRE_KIT_RTL_SCRIPT
+    (publish_gate forwards the candidate config's kit_rtl.script), else the TREE's physical/die_plan/<die>/kit_wave/kit_rtl.sh, else
+    kit_wave.json dies.<die>.kit_rtl.script."""
+    v = (env.get("OT_PRE_KIT_RTL_SCRIPT") or "").strip()
+    if v:
+        return v if Path(v).is_file() else None
+    die = (raw.get("die") or {}).get("name") if isinstance(raw.get("die"), dict) else None
+    if not die:
+        return None
+    f = Path(tree).absolute() / "physical/die_plan" / die / "kit_wave/kit_rtl.sh"
+    if f.is_file():
+        return str(f)
+    kw = env.get("OT_KIT_WAVE_JSON") or os.path.expanduser("~/coord/autopilot/kit_wave.json")
+    try:
+        v = json.loads(Path(kw).read_text())["dies"][die]["kit_rtl"]["script"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    return v if isinstance(v, str) and Path(v).is_file() else None
+
+
+def gendry_script_cmd(script, plan, tn, out):
+    """the wave's script-mode kit_rtl call (kit_wave.py): cwd = tree, TYPE / OUT / PLAN in the env"""
+    return ["env", f"TYPE={tn}", f"OUT={out}", f"PLAN={Path(plan).absolute()}", "bash", str(script)]
+
+
+def gendry_script_empty(out):
+    """-> '' when OUT/kit_rtl.f names at least one file and every named file exists and is not empty, else the reason"""
+    f = Path(out) / "kit_rtl.f"
+    try:
+        names = [x.strip() for x in f.read_text().splitlines() if x.strip()]
+    except OSError:
+        return "kit_rtl.sh wrote no kit_rtl.f"
+    if not names:
+        return "kit_rtl.f is empty"
+    bad = [n for n in names if not (Path(n).is_file() and Path(n).stat().st_size)]
+    return f"kit_rtl.f names a missing or empty file: {bad[0]}" if bad else ""
 
 
 def gendry_plan_unbound_pads(t):
@@ -2892,6 +2933,11 @@ def check_gendry(tree, plan, baseline=None, sidecar=None, env=None, runner=None,
         kitrtl = set(run)
     elif wmode == "plan":                                # a die without kit_rtl: the wave uses the plan wrapper for every type
         kitrtl = set()
+    # P-GENDRY-SCRIPT-MODE: a script-mode die has no bind_report.json (head_die_portbind writes none); its wave builds kit RTL with the die
+    # kit_rtl.sh, so that export, per changed type, is the dry proof
+    script = gendry_script(tree, raw, env) if wmode == "script" else None
+    if script:
+        kitrtl = set()
     bind_out = gendry_bind_out(elab_dir) if kitrtl else None
     out = []
     if bind_out:
@@ -2927,6 +2973,16 @@ def check_gendry(tree, plan, baseline=None, sidecar=None, env=None, runner=None,
     runner = runner or _run
     with tempfile.TemporaryDirectory(prefix="pre_gendry_") as td:
         def one(tn):
+            if script:
+                k = Path(td) / f"{tn}.kit_rtl"
+                rc, text = runner(gendry_script_cmd(script, plan, tn, k), str(Path(tree).absolute()), tmo)
+                if rc == 0:
+                    why = gendry_script_empty(k)
+                    rc, text = (1, f"ERROR {why}") if why else (0, text)
+                elif rc is not None:
+                    ln = [x for x in (text or "").splitlines() if x.strip()]
+                    text = f"kit_rtl.sh ERROR: {ln[-1].strip() if ln else 'no output'}"
+                return tn, (rc, text)
             o = Path(td) / tn
             o.mkdir()
             kf = None
@@ -2962,7 +3018,8 @@ def check_gendry(tree, plan, baseline=None, sidecar=None, env=None, runner=None,
     nk = len(kitrtl) if not bind_out else 0
     out.append(f"WARN GENDRY-SUMMARY {len(run)} changed type(s) generated dry ({len(kitrtl) - nk} kit-RTL from the bound RTL), "
                f"{nk} kit-RTL classified not generated, {sum(1 for x in out if x.startswith('FAIL'))} failed; "
-               f"wave kit_rtl mode {wmode or 'per-type'} ({whow}); clock-landing {sc or '-'} ({sc_how})")
+               f"wave kit_rtl mode {wmode or 'per-type'} ({whow}); clock-landing {sc or '-'} ({sc_how})"
+               + (f"; dry proof = kit_rtl script export {script}" if script else ""))
     return out
 
 

@@ -167,6 +167,9 @@ def run_all(plan, bind_out, asbuilt, tree, work, tools=HERE, jobs=None, wanted=N
         ab = asbuilt or None
         has_topology = lambda r, t: kit_topology.has_topology(r, t, ab)
     types, skipped = select_types(raw, report, wanted, has_topology)
+    if not types:                                    # nothing ran = nothing proven (11-29): never a PASS
+        return dict(schema=SCHEMA_ID, verdict="FAIL", why=f"0 types to run ({len(skipped)} skipped of {len(raw.get('partition_types') or {})}): "
+                    "nothing is proven; check the bind report against the plan", failed=[], n_types=0, n_pass=0, n_skipped=len(skipped), skipped=skipped)
     tsha = tool_sha(tools)
     cdir = Path(work) / "cache"
     cdir.mkdir(parents=True, exist_ok=True)
