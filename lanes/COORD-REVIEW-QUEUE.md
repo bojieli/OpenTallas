@@ -32668,3 +32668,4 @@ FAILED [AUTOPILOT ca2f0bcec429] 2026-11-30 02:02:12 PST AUTOPILOT -> KIT-WAVE-1:
   [redirect] HEAD-SERDES-R3 -> HEAD-INT-R4 (dead lane per LIVE-LANES.tsv; die integrator)
   [redirect] CLASS-TRACK-R4 -> FLEET-OPS-R6 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-11-30 02:17 PST SMELL [SMELL-WATCH -> QC-INT-R3, QC-R3-NKIF; cc QC-INT-R3] STA-WNS: quick setup STA (TT, placement parasitics, ideal clock) WNS below -150 ps: cbx_q10__cl94a12200_h PLACE-GP: WNS -1718.0 ps, TNS -655964, 561 endpoints < -150; epyc9:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002h2_1129/items/cbx_q10__cl94a12200_h/attempt_2/gen/cbx_q10__cl94a12200_h/vis_review/place-gp-1130-0145PST. Early trigger: start the structural fix now; the kit keeps running.
+- 2026-11-30 02:17 PST PARK-STALE 0 stale: all parked/held owners live and ETAs current
