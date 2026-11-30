@@ -301,8 +301,12 @@ def test_min_sinks_merge_and_rollback():
     assert set(b) == {"clk"} and rep["B"]["under_min"] == 0                    # merged whole
     rep, _, b, _ = ta.run(d, method="nearest", pitch=0, min_sinks=100, target=310, lat_rounds=0)
     assert b.count("clk_t1") == 20 and rep["B"]["under_min"] == 1              # cannot fit whole under target: rolled back
-    rep, _, b, _ = ta.run(d, method="nearest", pitch=0, min_sinks=100, target=310)
+    rep, _, b, _ = ta.run(d, method="nearest", pitch=0, min_sinks=100, target=310, lat_ref_box=0)
     assert set(b) == {"clk"} and rep["B"]["under_min"] == 0                    # 11-29: the latency pass dissolves it inside the cap
+    rep, _, b, per = ta.run(d, method="nearest", pitch=0, min_sinks=100, target=310)
+    # merge cost (default): dissolving would put 320 sinks on a ~122 um box, over the reference tap; the pass fills clk_t1 to the minimum
+    assert rep["B"]["under_min"] == 0 and b.count("clk_t1") >= 100 and b.count("clk") + b.count("clk_t1") == 320
+    assert max(r["lat_ps"] for r in per["B"].values()) <= rep["params"]["lat_ref_ps"]
 
 
 def test_agglo_keeps_pair_cluster_together_and_cuts_endpoints():
@@ -920,7 +924,7 @@ def test_run_load_scaled_span_shrinks_heavy_taps():
     # 1,600 sinks spread over a 260 x 260 um field, a port every 65 um: the flat 300 um span merges taps to ~280 um boxes
     taps = {f"t{i}{j}": (32.5 + 65 * i, 32.5 + 65 * j) for i in range(4) for j in range(4)}
     d = dump(die=(0, 0, 400, 400), taps=taps, sinks=blob(1600, 130, 130, 130))
-    flat, _, _, per_f = ta.run(d, pitch=0, target=300, cap=600, span=300, lat_rounds=0)
+    flat, _, _, per_f = ta.run(d, pitch=0, target=300, cap=600, span=300, lat_rounds=0, lat_ref_box=0)     # the flat span alone (no merge cost)
     sc, _, _, per_s = ta.run(d, pitch=0, target=300, cap=600, span=300, lat_rounds=0, span_heavy=120)
     assert sc["params"]["span_heavy"] == 120 and sc["params"]["span_at_target"] == 120 and flat["params"]["span_heavy"] == 0
     assert sc["B"]["fallback_sinks"] == 0 and not sc["B"]["over_span"]
@@ -977,6 +981,134 @@ puts "SCALED [::ot_tap_assign::checkpoint p $taps] ok=$::NET(ok_ck)"
     a = APPLY.read_text()
     assert "--span-limits $dir/tap_assign.span.tsv" in a and "OT_TAP_ASSIGN_SPAN_HEAVY_UM --span-heavy" in a
     assert a.index("variable applied 1") < a.index("read_span_limits $dir/tap_assign.span.tsv") < a.index("checkpoint followers $taps")
+
+
+# ---- latency-cost merge + span-keeping fallback (COORD ruling d34f1750, 11-29) ----
+def test_lat_cost_excess_is_zero_under_the_reference_and_pairs_pay():
+    c = ta.LatCost(110, 850, 60)
+    assert c.on and abs(c.lref - ta.lat_ps(850, 110)) < 1e-9
+    assert c.excess(850, 110) == 0 and c.excess(100, 150) == 0 and c.excess(0, 500) == 0      # at or under the equal-insertion curve
+    assert abs(c.excess(850, 200) - 850 * (ta.lat_ps(850, 200) - ta.lat_ps(850, 110))) < 1e-6  # sink ps over it
+    assert c.excess(850, 200) < c.excess(850, 260) < c.excess(1000, 260)
+    assert c.pays(120, 2) and not c.pays(121, 2) and c.pays(0, 0) and c.pays(-5, 0)            # 60 ps per joined pair
+    assert c.score(100, 1) == 40
+    off = ta.LatCost(0, 850, 60)
+    assert not off.on and off.excess(5000, 900) == 0 and off.pays(1e12, 0)
+    assert not ta.as_cost(None).on and ta.as_cost(c) is c
+    assert ta.LAT_REF_BOX_UM == 110                                                            # the default (d34f1750)
+
+
+def _two_blobs(pairs=0, whole=False):
+    """two 400-sink blobs (~60 um boxes) 150 um apart, as single-sink atoms or (whole) as two 400-sink atoms; distinct a->b pairs"""
+    sinks = blob(400, 100, 100, 30, prefix="a") + blob(400, 250, 100, 30, prefix="b", seed=2)
+    pts = [(s[1], s[2]) for s in sinks]
+    sidx = {s[0]: i for i, s in enumerate(sinks)}
+    atoms = [list(range(400)), list(range(400, 800))] if whole else [[i] for i in range(800)]
+    return atoms, pts, [(f"a{i % 400}", f"b{(7 * i + 13 * (i // 400)) % 400}") for i in range(pairs)], sidx
+
+
+def test_agglomerate_merge_must_be_paid_by_the_pairs_it_joins():
+    """COVERS: agglomerate phase E / G under LatCost.  FAILS if a merge that takes a tap over the reference insertion happens without
+    enough pairs between the two parts to pay for it, or if a paid merge is refused.  NOT covered: siting and the later passes (the
+    run-level test below).  KNOWN LIMIT (asserted nowhere): the rule is per merge, so pairs spread over many small clusters do not add
+    up to pay one large union."""
+    size = lambda cl: sorted(len(c) for c in cl)
+    cost = ta.LatCost(110, 850, 60)
+    atoms, pts, pairs, sidx = _two_blobs(0)
+    free, _ = ta.agglomerate(atoms, pts, pairs, sidx, 1000, 300)
+    assert size(free) == [800]                                      # no cost: the two blobs fill one tree (box ~270 um)
+    held, _ = ta.agglomerate(atoms, pts, pairs, sidx, 1000, 300, cost=cost)
+    assert len(held) >= 2 and max(size(held)) <= 400                # the union is over the reference tap and joins no pair: kept apart
+    for cl in held:                                                 # what did merge is under the curve: it cost nothing
+        xs = [pts[k][0] for k in cl]; ys = [pts[k][1] for k in cl]
+        assert cost.excess(len(cl), max(xs) - min(xs) + max(ys) - min(ys)) == 0
+    need = cost.excess(800, 270) / cost.xpair                       # pairs that pay the union's excess (~950)
+    assert 700 < need < 1200
+    for n, want in ((0, [400, 400]), (int(need * 0.8), [400, 400]), (int(need * 1.2), [800])):
+        atoms, pts, pairs, sidx = _two_blobs(n, whole=True)
+        assert len(set(pairs)) == n
+        got, _ = ta.agglomerate(atoms, pts, pairs, sidx, 1000, 300, cost=cost)
+        sinks_of = lambda cl: sorted(sum(len(atoms[k]) for k in c) for c in cl)
+        assert sinks_of(got) == want, (n, sinks_of(got))            # merged exactly when the pairs between the two parts pay
+        assert sinks_of(ta.agglomerate(atoms, pts, pairs, sidx, 1000, 300)[0]) == [800]
+
+
+def test_fallback_keeps_the_span_and_counts_what_cannot():
+    # A (port at 200,0) holds a 250 x 40 box; B (port at 500,0) a small one.  The left-over atom at (270,0) is nearest to A (70 um
+    # against 230) but A's box with it is 310 um; B's is 240
+    pts = [(0, 0), (250, 40), (480, 0), (500, 10), (270, 0)]
+    atoms = [[i] for i in range(5)]
+    cxy = {"A": (200.0, 0.0), "B": (500.0, 0.0)}
+    base = {0: "A", 1: "A", 2: "B", 3: "B"}
+    t = dict(base)
+    assert ta.fallback(atoms, pts, [4], t, cxy, cap=5, span=300) == (1, 0) and t[4] == "B"          # the nearest tap that keeps the span
+    t = dict(base)
+    assert ta.fallback(atoms, pts, [4], t, cxy, cap=5) == (1, 1) and t[4] == "A"                    # span None: the old cap-only rule
+    t = dict(base)
+    assert ta.fallback(atoms, pts, [4], t, cxy, cap=5, span=ta.Span(300, 250, 3)) == (1, 0) and t[4] == "B"   # load-scaled bound too
+    t = dict(base)
+    assert ta.fallback(atoms, pts, [4], t, cxy, cap=5, span=200) == (1, 1) and t[4] == "A"          # nobody can inside 200: nearest, counted
+    t = dict(base)
+    assert ta.fallback(atoms, pts, [4], t, {"A": (200.0, 0.0), "B": (500.0, 0.0), "C": (900.0, 0.0)}, cap=2, span=300) == (1, 0) and t[4] == "C"   # an empty port has no box to break
+    t = dict(base)
+    assert ta.fallback(atoms, pts, [4], t, cxy, cap=2, span=300) == (0, 0) and 4 not in t           # no room anywhere: unassigned
+    far = dump(taps={"clk": (900.0, 900.0)}, sinks=blob(50, 100, 100, 10))
+    rep, _, _, _ = ta.run(far, pitch=0)
+    assert rep["B"]["fallback_sinks"] == 50 and rep["B"]["fallback_overspan"] == 0 and rep["accept"]["status"] == "FAIL"
+    assert "fallback 50 (fallback_overspan 0)" in ta.accept_line(rep) and "fallback 50 (over span 0)" in ta.summary(rep)
+
+
+def test_run_merge_cost_is_the_default_and_tightens_heavy_boxes():
+    """COVERS: run() end to end on a 16-port field with the merge cost on (default), off, and beside the load-scaled span.  FAILS if the
+    default stops pricing merges (boxes back at the flat span), if it costs fallback / over_span / over_cap here, or if --span-heavy
+    silently stacks the cost.  NOT covered: real kits (the dry-run numbers are in the module text; CTS reruns are TOOL-TAPASSIGN's)."""
+    taps = {f"t{i}{j}": (32.5 + 65 * i, 32.5 + 65 * j) for i in range(4) for j in range(4)}
+    d = dump(die=(0, 0, 400, 400), taps=taps, sinks=blob(1600, 130, 130, 130))
+    off, _, _, per_off = ta.run(d, pitch=0, target=300, cap=600, span=300, lat_rounds=0, lat_ref_box=0)
+    on, _, _, per_on = ta.run(d, pitch=0, target=300, cap=600, span=300, lat_rounds=0)
+    assert off["params"]["lat_ref_box"] == 0 and off["params"]["lat_ref_ps"] is None
+    assert on["params"]["lat_ref_box"] == 110 and abs(on["params"]["lat_ref_ps"] - ta.lat_ps(300, 110)) < 0.06
+    for r in (off, on):
+        assert r["B"]["fallback_sinks"] == 0 and not r["B"]["over_span"] and not r["B"]["over_cap"] and r["B"]["unassigned_sinks"] == 0
+    widest = lambda per: max(r["box_wh"] for r in per["B"].values())
+    latest = lambda per: max(r["lat_ps"] for r in per["B"].values())
+    assert widest(per_on) < 230 < 280 < widest(per_off)                         # measured: ~207 vs ~299 um
+    assert latest(per_on) < latest(per_off) - 20                                # the latest predicted tap launches earlier
+    assert on["B"]["taps_loaded"] > off["B"]["taps_loaded"]                     # by using more of the plan's ports
+    sc, _, _, _ = ta.run(d, pitch=0, target=300, cap=600, span=300, lat_rounds=0, span_heavy=120)
+    assert sc["params"]["lat_ref_box"] == 0 and sc["B"]["fallback_sinks"] == 0  # an opted-in load-scaled span replaces the cost
+    both, _, _, _ = ta.run(d, pitch=0, target=300, cap=600, span=300, lat_rounds=0, span_heavy=120, lat_ref_box=110)
+    assert both["params"]["lat_ref_box"] == 110                                 # unless asked for explicitly
+
+
+def test_merge_cost_keeps_pair_chains_that_pay():
+    # a 3,000-flop chain in one blob: the pairs pay for a full tree, the cost must not shred it into cross-tap endpoints
+    sinks = blob(3000, 300, 300, 100)
+    pairs = [(f"f{i}", f"f{i + 1}") for i in range(2999)]
+    d = dump(sinks=sinks, pairs=pairs)
+    off, _, _, _ = ta.run(d, pitch=100, fill_holes=True, target=1000, cap=1500, lat_ref_box=0)
+    on, _, _, _ = ta.run(d, pitch=100, fill_holes=True, target=1000, cap=1500)
+    assert on["B"]["max_load"] <= 1500 and not on["B"]["over_span"] and on["B"]["fallback_sinks"] == 0
+    assert on["lat"]["after"]["max_ps"] <= off["lat"]["after"]["max_ps"] + 1e-6
+
+
+def test_cli_and_kit_knob_for_the_merge_cost(tmp_path):
+    d = dump(taps={"clk": (500.0, 500.0), "clk_t1": (520.0, 500.0)}, sinks=blob(400, 500, 500, 40))
+    dp = write(tmp_path, d)
+    j = tmp_path / "r.json"
+    assert ta.main(["report", str(dp), "--kit", "--target", "300", "--json", str(j)]) in (0, 3)
+    assert json.loads(j.read_text())["params"]["lat_ref_box"] == 110
+    assert ta.main(["report", str(dp), "--kit", "--target", "300", "--lat-ref-box", "0", "--json", str(j)]) in (0, 3)
+    assert json.loads(j.read_text())["params"]["lat_ref_box"] == 0
+    assert ta.main(["report", str(dp), "--kit", "--target", "300", "--span-heavy", "120", "--json", str(j)]) in (0, 3)
+    assert json.loads(j.read_text())["params"]["lat_ref_box"] == 0
+    assert "OT_TAP_ASSIGN_LAT_REF_BOX_UM --lat-ref-box" in APPLY.read_text()
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import gen_phys
+    assert "OT_TAP_ASSIGN_LAT_REF_BOX_UM" in gen_phys.TAP_ASSIGN_KNOBS
+    kd = tmp_path / "kit"; kd.mkdir(); (kd / "config.mk").write_text("export X = 1\n")
+    assert gen_phys.install_tap_assign(kd, {"OT_TAP_ASSIGN": "apply", "OT_TAP_ASSIGN_LAT_REF_BOX_UM": "0"})
+    assert "export OT_TAP_ASSIGN_LAT_REF_BOX_UM = 0" in (kd / "config.mk").read_text()
 
 
 if __name__ == "__main__":

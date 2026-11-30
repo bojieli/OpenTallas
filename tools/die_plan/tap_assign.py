@@ -63,13 +63,39 @@ assigned load) use span(n).  --span-heavy 0 = the flat span (the 11-29 assignmen
 dump (39,051 sinks, 70 plan ports, cap 1000, target 850) the plan ports cannot hold load-scaled boxes once pair chains are kept:
 fallback 56 flat / 12,694 at 120 um / 7,576 at 160 um (nearest method 6,621 / 2,006), and the fallback ignores the span, so the
 heavy boxes end no tighter than flat.  Opt in per kit with OT_TAP_ASSIGN_SPAN_HEAVY_UM; the default needs denser plan ports.
+MERGE COST (COORD 11-29): load-scaled span is a hard bound the plan ports cannot hold; the cost is the same curve made soft.
+Reference Lref = lat_ps(--target, --lat-ref-box): a tap at the target load on an Arm-A-like box (default 110 um W+H; QC tt_ctlm as
+built about 105).  The excess of a tap is  sinks * max(0, lat_ps(sinks, W+H) - Lref)  (sink ps): zero under the equal-insertion
+curve, growing 0.45 ps per um and sink beyond it.  A merge or move may add excess only when the cross-tap pairs it joins pay for
+it at --lat-xpair-ps per pair (the exchange rate of the latency balance):
+  agglomerate   phase E and G: union excess - the two parts' excess <= xpair * pairs between them (a geometric merge joins no pair:
+                it happens only where it adds no excess);
+  absorb_small  a cluster under --min-sinks is dissolved as before (cheapest receiver first); a larger one under the keep size only
+                when its pair partners pay;
+  siting        a cluster with no free port joins the used port where (added excess - xpair * its pairs there) is least;
+  refine_pairs  an atom follows its partners only when the pairs gained pay the excess the move adds;
+  rescue        cheapest receiver within reach (same score) instead of most partners;
+  lat_balance   the excess is part of each tap's cost, so a tap over Lref sheds box strips while that pays.
+--lat-ref-box 0 = no merge cost (the assignment before it).  Hard bounds (cap, span flat or load-scaled, reach) are unchanged.
+The cost and --span-heavy are two forms of one curve: with --span-heavy > 0 the cost is off unless --lat-ref-box is given too (both
+at once left clusters no port could take on the 16-port test field: fallback 53 of 1,600 against 0 with either alone).
+Measured, --kit dry run on the two calibration hook dumps, cost off -> on (110 um, 60 ps), as-built A in brackets:
+  QC tt_ctlm (39,051 sinks, cap 1000)   sink-weighted predicted insertion p50 268 -> 225, p90 277 -> 254, max 281 -> 261 ps [191 / 224 / 246];
+                                        heavy-tap (>= 0.7 target) box median 284 -> 207 um [119]; cross-tap endpoints 9,615 -> 11,295 [20,835];
+                                        fallback 56 -> 61, over_span 0, over_cap 0
+  S81 t27 (26,029 sinks, cap 1500)      p50 270 -> 237, p90 290 -> 274, max 291 -> 278 ps [258 / 329 / 355]; heavy taps 9 -> 3;
+                                        endpoints 10,388 -> 12,259 [18,989]; fallback 25 -> 18, over_span 0, over_cap 0
+The span-keeping fallback alone takes over_span 3 (QC) and 6 (t27) to 0.
+FALLBACK keeps the span: a left-over atom goes to the nearest tap with room whose sink box, with it, stays within the span (flat
+or load-scaled; reach is what it gives up).  Only when no tap anywhere can take it that way does it go to the nearest tap with
+room, and those sinks are counted apart (fallback_overspan).
 RESCUE: an atom whose cluster got no tap goes, before the fallback, to a tap within --reach that keeps --cap and --span (pair
 partners first, then nearest); only what is left falls back.  QC tt_ctlm in-kit: every one of its 402 fallback sinks had a plan
 port within reach (median 25 um): whole clusters had been left over because the ports were taken, never tried atom by atom.
 
   tap_assign.py report DUMP.tsv [--pitch 150] [--target 1000] [--cap 1500] [--span 300] [--span-heavy 120] [--span-limits OUT.tsv] [--reach 200] [--pair-um 60] [--atom-max 64]
                 [--clear 8.64] [--min-sinks 100] [--fill-holes] [--fill-rounds 4] [--atom-span-frac 0.67] [--json OUT] [--assign OUT.tsv] [--grid OUT.json]
-                [--lat-rounds 400] [--lat-window-ps 40] [--lat-xpair-ps 60] [--lat-model M.json] [--lat-targets OUT.tsv] [--lat-target-ps T]
+                [--lat-ref-box 110] [--lat-rounds 400] [--lat-window-ps 40] [--lat-xpair-ps 60] [--lat-model M.json] [--lat-targets OUT.tsv] [--lat-target-ps T]
                 [--lat-sdc OUT.sdc --lat-sdc-base constraint.sdc] [--waive CHECK=REASON ...]
 DUMP is tap_assign_dump.tcl / tap_assign_apply.tcl output (D/M/T/S/P/G/F lines).  --pitch 0 = no new candidates (the kit's own ports only:
 the in-kit apply path, where the dense grid is already in the plan as clock.added_taps).  G cohorts stay whole; F cohorts keep their tap.  When the S lines were dumped after the kit's own clock_taps.tcl split, Arm A
@@ -86,6 +112,7 @@ from collections import defaultdict
 from pathlib import Path
 
 SPAN_HEAVY_UM = 0.0    # load-scaled span: OFF by default (QC tt_ctlm plan ports only: 120 um -> fallback 12,694 sinks, module text)
+LAT_REF_BOX_UM = 110.0  # merge cost: sink box W+H of the reference tap at --target sinks (0 = no merge cost; module text MERGE COST)
 STEP_UM = 2.16          # tap lattice (schema.TAP_STEP_UM)
 CLEAR_UM = 8.64         # schema.TAP_CLEAR_UM
 # per-tap insertion model (see the module text, item 5): ps = c0 + ln_n * ln(sinks) + wh * (sink box W+H um)
@@ -154,6 +181,47 @@ class Span(float):
 
 def as_span(span):
     return span if isinstance(span, Span) else Span(span)
+
+
+class LatCost:
+    """merge cost (module text MERGE COST).  excess(n, wh) = n * max(0, lat_ps(n, wh) - Lref) in sink ps, Lref = lat_ps(ref_n, ref_box);
+    pays(added, pairs): the pairs joined (at xpair ps each) cover the excess a merge adds.  ref_box 0 = off: nothing costs, all pays."""
+    def __init__(self, ref_box=0.0, ref_n=1000, xpair_ps=60.0, model=None):
+        self.model = model or LAT_MODEL
+        self.ref_box = float(ref_box or 0.0)
+        self.on = self.ref_box > 0
+        self.xpair = float(xpair_ps)
+        self.lref = lat_ps(max(1, int(ref_n)), self.ref_box, self.model) if self.on else float("inf")
+
+    def excess(self, n, wh):
+        if not self.on or n <= 0:
+            return 0.0
+        return n * max(0.0, lat_ps(n, wh, self.model) - self.lref)
+
+    def pays(self, added, pairs):
+        return (not self.on) or self.xpair * pairs >= added - 1e-9
+
+    def score(self, added, pairs):
+        """what a forced placement minimises: excess added minus what the joined pairs are worth"""
+        return added - self.xpair * pairs
+
+
+def as_cost(cost):
+    return cost if isinstance(cost, LatCost) else LatCost()
+
+
+def atom_pairs(atoms, pairs, sidx):
+    """{atom: {partner atom: launch->capture pairs between them}}"""
+    atom_of = {i: k for k, a in enumerate(atoms) for i in a}
+    nb = defaultdict(lambda: defaultdict(int))
+    for a, b in pairs:
+        ia, ib = sidx.get(a), sidx.get(b)
+        if ia is None or ib is None:
+            continue
+        ka, kb = atom_of[ia], atom_of[ib]
+        if ka != kb:
+            nb[ka][kb] += 1; nb[kb][ka] += 1
+    return nb
 
 
 def blocked(x, y, die, boxes, clear):
@@ -284,15 +352,17 @@ def median_pt(p):
     return xs[len(xs) // 2], ys[len(ys) // 2]
 
 
-def agglomerate(atoms, pts, pairs, sidx, hi, span, fixed=None, geo_um=None, rounds=40, min_keep=0, cap_abs=None):
+def agglomerate(atoms, pts, pairs, sidx, hi, span, fixed=None, geo_um=None, rounds=40, min_keep=0, cap_abs=None, cost=None, force_below=None):
     """pair-graph agglomeration (METIS-style heavy-edge coarsening under a size and box bound) -> clusters [[atom, ...]].
     Phase E: clusters joined by the most launch->capture pairs merge first (heaviest edge, then nearest centroid), while the union stays
     <= hi sinks and its sink box W+H <= span; repeated until nothing merges.  Phase G: clusters that still have room merge with their
     geometrically nearest neighbour (centroid within geo_um, default span) under the same bounds, so trees fill up and small taps vanish.
     Regions are contiguous by construction (a merge never takes a sink across a box bound) and long pairs stay inside one tree wherever
     the bounds allow, which is what cuts cross-tap ENDPOINTS (every cross-tap path pays the tap window).  fixed {atom: tap}: a cluster
-    holding a fixed atom keeps that tap; two clusters with different fixed taps never merge."""
+    holding a fixed atom keeps that tap; two clusters with different fixed taps never merge.
+    cost (LatCost): a merge that adds predicted-insertion excess happens only when the pairs between the two clusters pay for it."""
     span = as_span(span)
+    cost = as_cost(cost)
     geo_um = float(span) if geo_um is None else geo_um
     n = len(atoms)
     par = list(range(n))
@@ -314,13 +384,19 @@ def agglomerate(atoms, pts, pairs, sidx, hi, span, fixed=None, geo_um=None, roun
         A, B = bx[a], bx[b]
         return (min(A[0], B[0]), max(A[1], B[1]), min(A[2], B[2]), max(A[3], B[3]))
 
-    def ok(a, b):
+    def bwh(a):
+        return (bx[a][1] - bx[a][0]) + (bx[a][3] - bx[a][2])
+
+    def ok(a, b, w=0):
         if size[a] + size[b] > hi:
             return False
         if a in pin and b in pin and pin[a] != pin[b]:
             return False
         m = ubox(a, b)
-        return span.ok(size[a] + size[b], (m[1] - m[0]) + (m[3] - m[2]))
+        wh = (m[1] - m[0]) + (m[3] - m[2])
+        if not span.ok(size[a] + size[b], wh):
+            return False
+        return cost.pays(cost.excess(size[a] + size[b], wh) - cost.excess(size[a], bwh(a)) - cost.excess(size[b], bwh(b)), w)
 
     def merge(a, b):
         if size[a] < size[b]:
@@ -349,8 +425,8 @@ def agglomerate(atoms, pts, pairs, sidx, hi, span, fixed=None, geo_um=None, roun
                 w[(min(ra, rb), max(ra, rb))] += v
         order = sorted(w.items(), key=lambda kv: (-kv[1], abs(cen(kv[0][0])[0] - cen(kv[0][1])[0]) + abs(cen(kv[0][0])[1] - cen(kv[0][1])[1]), kv[0]))
         done, merged = set(), 0
-        for (a, b), _ in order:
-            if a in done or b in done or find(a) != a or find(b) != b or not ok(a, b):
+        for (a, b), v in order:
+            if a in done or b in done or find(a) != a or find(b) != b or not ok(a, b, v):
                 continue
             r = merge(a, b); done.add(a); done.add(b); done.add(r); merged += 1
         if not merged:
@@ -375,9 +451,15 @@ def agglomerate(atoms, pts, pairs, sidx, hi, span, fixed=None, geo_um=None, roun
                             if dd <= geo_um:
                                 cand.append((dd, a, b))
         cand.sort()
+        wg = defaultdict(int)
+        if cost.on:
+            for (a, b), v in w0.items():
+                ra, rb = find(a), find(b)
+                if ra != rb:
+                    wg[(min(ra, rb), max(ra, rb))] += v
         done, merged = set(), 0
         for _, a, b in cand:
-            if a in done or b in done or not ok(a, b):
+            if a in done or b in done or not ok(a, b, wg.get((a, b), 0)):
                 continue
             r = merge(a, b); done.add(a); done.add(b); done.add(r); merged += 1
         if not merged:
@@ -389,14 +471,18 @@ def agglomerate(atoms, pts, pairs, sidx, hi, span, fixed=None, geo_um=None, roun
     pins = {r: t for r, t in pin.items() if find(r) == r}
     if min_keep:
         clusters = absorb_small(clusters, atoms, pts, w0, cap_abs if cap_abs else hi, span, min_keep, geo_um,
-                                {k for c in clusters for k in c if find(c[0]) in pins})
+                                {k for c in clusters for k in c if find(c[0]) in pins}, cost, force_below)
     return clusters, pins
 
 
-def absorb_small(clusters, atoms, pts, w0, cap, span, min_keep, reach_um, pinned_atoms):
+def absorb_small(clusters, atoms, pts, w0, cap, span, min_keep, reach_um, pinned_atoms, cost=None, force_below=None):
     """phase D: a cluster under min_keep sinks is dissolved atom by atom into neighbouring clusters (box distance <= reach_um) that
     stay <= cap and <= span, preferring the one holding most of the atom's pair partners, then the nearest; a cluster none of whose
-    atoms can all be placed stays as it is.  Small clusters go first, so fragments end inside the full trees around them."""
+    atoms can all be placed stays as it is.  Small clusters go first, so fragments end inside the full trees around them.
+    cost (LatCost) on: each atom takes the receiver of least (added excess - xpair * its pairs there); a cluster of force_below sinks or
+    more is dissolved only when the whole plan pays (its own excess, which ends, counts for it); a smaller one always (under-minimum)."""
+    cost = as_cost(cost)
+    force_below = min_keep if force_below is None else force_below
     nb = defaultdict(lambda: defaultdict(int))
     for (a, b), v in w0.items():
         nb[a][b] += v; nb[b][a] += v
@@ -410,7 +496,7 @@ def absorb_small(clusters, atoms, pts, w0, cap, span, min_keep, reach_um, pinned
     for ci in sorted(range(len(clusters)), key=lambda c: size[c]):
         if size[ci] >= min_keep or not alive[ci] or any(k in pinned_atoms for k in clusters[ci]):
             continue
-        plan, tmp_size, tmp_box = [], {}, {}
+        plan, tmp_size, tmp_box, net = [], {}, {}, 0.0
         for k in clusters[ci]:
             xs = [pts[i][0] for i in atoms[k]]; ys = [pts[i][1] for i in atoms[k]]
             ax0, ax1, ay0, ay1 = min(xs), max(xs), min(ys), max(ys)
@@ -427,16 +513,22 @@ def absorb_small(clusters, atoms, pts, w0, cap, span, min_keep, reach_um, pinned
                 if nn > cap or not as_span(span).ok(nn, (m[1] - m[0]) + (m[3] - m[2])):
                     continue
                 votes = sum(v for j, v in nb[k].items() if owner.get(j) == cj)
-                key = (-votes, dist, cj)
+                sc = 0.0
+                if cost.on:
+                    sc = cost.score(cost.excess(nn, (m[1] - m[0]) + (m[3] - m[2])) - cost.excess(nn - len(atoms[k]), (b[1] - b[0]) + (b[3] - b[2])), votes)
+                key = (sc, -votes, dist, cj)
                 if best is None or key < best[0]:
                     best = (key, cj, m)
             if best is None:
                 plan = None
                 break
-            _, cj, m = best
+            key, cj, m = best
+            net += key[0]
             plan.append((k, cj)); tmp_size[cj] = tmp_size.get(cj, size[cj]) + len(atoms[k]); tmp_box[cj] = list(m)
         if not plan:
             continue
+        if cost.on and size[ci] >= force_below and net - cost.excess(size[ci], (box[ci][1] - box[ci][0]) + (box[ci][3] - box[ci][2])) > 1e-9:
+            continue                                  # the pairs do not pay for the excess its atoms would add: it stays a cluster
         for k, cj in plan:
             clusters[cj].append(k); owner[k] = cj
         for cj, v in tmp_size.items():
@@ -447,10 +539,13 @@ def absorb_small(clusters, atoms, pts, w0, cap, span, min_keep, reach_um, pinned
     return [c for c, a in zip(clusters, alive) if a and c]
 
 
-def site_clusters(clusters, atoms, pts, cands, cap, span, reach, die, macros, clear, allow_new, new_penalty, pins):
+def site_clusters(clusters, atoms, pts, cands, cap, span, reach, die, macros, clear, allow_new, new_penalty, pins, cost=None, nb=None):
     """map each cluster to a tap: its pinned tap; else the nearest free candidate within reach of its median (+new_penalty for a
     non-port candidate); else a used one the union still fits (cap, span); else (allow_new) a legal new site at its median ('hole_<k>');
-    else unassigned.  -> (tap_of_atom, new_sites [(name, x, y, False)], unassigned atoms)"""
+    else unassigned.  -> (tap_of_atom, new_sites [(name, x, y, False)], unassigned atoms)
+    cost (LatCost) on, nb = atom_pairs: among the used ports the cluster fits it takes the one of least (added excess - xpair * its
+    pairs to that tap), not the nearest."""
+    cost = as_cost(cost)
     cxy = {n: (x, y) for n, x, y, _ in cands}
     isnew = {n: not e for n, _, _, e in cands}
     boxes = [b for _, b in macros]
@@ -476,11 +571,21 @@ def site_clusters(clusters, atoms, pts, cands, cap, span, reach, die, macros, cl
                           for n in cxy if abs(cxy[n][0] - mx) + abs(cxy[n][1] - my) <= reach)
             pick = next((n for _, _, n in near if n not in used), None)
             if pick is None:
-                for _, _, n in near:
+                best = None
+                for dd, _, n in near:
                     u = ubx[n]; m = (min(u[0], b[0]), max(u[1], b[1]), min(u[2], b[2]), max(u[3], b[3]))
                     if used[n] + len(mem) <= cap and as_span(span).ok(used[n] + len(mem), (m[1] - m[0]) + (m[3] - m[2])):
-                        pick = n
-                        break
+                        if not cost.on:
+                            pick = n
+                            break
+                        votes = sum(w for k in clusters[ci] for j, w in (nb or {}).get(k, {}).items() if tap_of.get(j) == n)
+                        added = (cost.excess(used[n] + len(mem), (m[1] - m[0]) + (m[3] - m[2])) - cost.excess(used[n], (u[1] - u[0]) + (u[3] - u[2]))
+                                 - cost.excess(len(mem), (b[1] - b[0]) + (b[3] - b[2])))
+                        key = (cost.score(added, votes), dd, tap_order(n))
+                        if best is None or key < best[0]:
+                            best = (key, n)
+                if best is not None:
+                    pick = best[1]
             if pick is None and allow_new:
                 site = legalize(mx, my, die, boxes, clear, taken, reach)
                 if site is not None:
@@ -575,7 +680,7 @@ def capacitated(atoms, pts, cands, target, cap, span, reach, min_sinks=0, fixed=
     return tap_of, unassigned
 
 
-def refine_pairs(atoms, pts, pairs, sidx, tap_of, cxy, cap, span, reach, rounds=2, fixed=()):
+def refine_pairs(atoms, pts, pairs, sidx, tap_of, cxy, cap, span, reach, rounds=2, fixed=(), cost=None):
     """pair-majority post-pass: an atom whose pair partners sit mostly on ANOTHER tap moves there when that tap stays <= cap, its box
     (upper bound: donors keep theirs) <= span and it is within reach of the atom centroid.  -> moves made"""
     atom_of = {i: k for k, a in enumerate(atoms) for i in a}
@@ -619,6 +724,12 @@ def refine_pairs(atoms, pts, pairs, sidx, tap_of, cxy, cap, span, reach, rounds=
             nbx = (min(b[0], *xs), max(b[1], *xs), min(b[2], *ys), max(b[3], *ys))
             if not as_span(span).ok(load[best] + len(atoms[k]), (nbx[1] - nbx[0]) + (nbx[3] - nbx[2])):
                 continue
+            if cost is not None and cost.on:          # the pairs gained must pay the excess the move adds (the donor keeps its box)
+                s_, c = len(atoms[k]), box[cur]
+                added = (cost.excess(load[best] + s_, (nbx[1] - nbx[0]) + (nbx[3] - nbx[2])) - cost.excess(load[best], (b[1] - b[0]) + (b[3] - b[2]))
+                         + cost.excess(load[cur] - s_, (c[1] - c[0]) + (c[3] - c[2])) - cost.excess(load[cur], (c[1] - c[0]) + (c[3] - c[2])))
+                if not cost.pays(added, votes[best] - votes.get(cur, 0)):
+                    continue
             box[best] = nbx; load[best] += len(atoms[k]); load[cur] -= len(atoms[k]); tap_of[k] = best
             moved += 1
         moves += moved
@@ -627,7 +738,7 @@ def refine_pairs(atoms, pts, pairs, sidx, tap_of, cxy, cap, span, reach, rounds=
     return moves
 
 
-def rescue(atoms, pts, pairs, sidx, unassigned, tap_of, cxy, cap, span, reach):
+def rescue(atoms, pts, pairs, sidx, unassigned, tap_of, cxy, cap, span, reach, cost=None):
     """atoms no tap took as part of their cluster, one by one: the loaded tap within reach of the atom centroid that stays <= cap
     and whose sink box with it stays <= span, most pair partners first, then nearest.  -> the atoms still unassigned"""
     if not unassigned:
@@ -660,7 +771,11 @@ def rescue(atoms, pts, pairs, sidx, unassigned, tap_of, cxy, cap, span, reach):
             m = (min(b[0], *xs), max(b[1], *xs), min(b[2], *ys), max(b[3], *ys))
             if not as_span(span).ok(load[n] + len(atoms[k]), (m[1] - m[0]) + (m[3] - m[2])):
                 continue
-            key = (-sum(w for j, w in nb[k].items() if tap_of.get(j) == n), dd, tap_order(n))
+            votes = sum(w for j, w in nb[k].items() if tap_of.get(j) == n)
+            sc = 0.0
+            if cost is not None and cost.on:
+                sc = cost.score(cost.excess(load[n] + len(atoms[k]), (m[1] - m[0]) + (m[3] - m[2])) - cost.excess(load[n], (b[1] - b[0]) + (b[3] - b[2])), votes)
+            key = (sc, -votes, dd, tap_order(n))
             if best is None or key < best[0]:
                 best = (key, n, m)
         if best is None:
@@ -671,21 +786,42 @@ def rescue(atoms, pts, pairs, sidx, unassigned, tap_of, cxy, cap, span, reach):
     return left
 
 
-def fallback(atoms, pts, unassigned, tap_of, cxy, cap):
-    """last resort for atoms no tap could take within reach / span: the nearest tap that stays <= cap (span and reach ignored, so the
-    report shows the cost).  -> sinks placed this way"""
-    load = defaultdict(int)
+def fallback(atoms, pts, unassigned, tap_of, cxy, cap, span=None):
+    """last resort for atoms no tap could take within reach: the nearest tap that stays <= cap and whose sink box, with the atom,
+    stays within the span (flat or load-scaled; a tap with no sink yet has no box to break).  Only when no tap anywhere can take the
+    atom that way: the nearest tap that stays <= cap, span ignored.  span None = the old cap-only rule for every atom.
+    -> (sinks placed this way, of which over the span)"""
+    load, box = defaultdict(int), {}
     for k, n in tap_of.items():
         load[n] += len(atoms[k])
-    placed = 0
-    for k in sorted(unassigned, key=lambda k: -len(atoms[k])):
+        for i in atoms[k]:
+            x, y = pts[i]
+            b = box.get(n, (x, x, y, y))
+            box[n] = (min(b[0], x), max(b[1], x), min(b[2], y), max(b[3], y))
+    placed = over = 0
+    for k in sorted(unassigned, key=lambda k: (-len(atoms[k]), k)):
         xs = [pts[i][0] for i in atoms[k]]; ys = [pts[i][1] for i in atoms[k]]
         cx, cy = sum(xs) / len(xs), sum(ys) / len(ys)
         order = sorted(cxy, key=lambda n: (abs(cxy[n][0] - cx) + abs(cxy[n][1] - cy), tap_order(n)))
-        n = next((n for n in order if load[n] + len(atoms[k]) <= cap), None)
-        if n is not None:
-            tap_of[k] = n; load[n] += len(atoms[k]); placed += len(atoms[k])
-    return placed
+        pick = None
+        if span is not None:
+            for n in order:
+                if load[n] + len(atoms[k]) > cap:
+                    continue
+                b = box.get(n)
+                m = (min(xs), max(xs), min(ys), max(ys)) if b is None else (min(b[0], *xs), max(b[1], *xs), min(b[2], *ys), max(b[3], *ys))
+                if as_span(span).ok(load[n] + len(atoms[k]), (m[1] - m[0]) + (m[3] - m[2])):
+                    pick = n
+                    break
+        if pick is None:
+            pick = next((n for n in order if load[n] + len(atoms[k]) <= cap), None)
+            if pick is not None:
+                over += len(atoms[k])
+        if pick is not None:
+            b = box.get(pick)
+            box[pick] = (min(xs), max(xs), min(ys), max(ys)) if b is None else (min(b[0], *xs), max(b[1], *xs), min(b[2], *ys), max(b[3], *ys))
+            tap_of[k] = pick; load[pick] += len(atoms[k]); placed += len(atoms[k])
+    return placed, over
 
 
 def hole_sites(atoms, unassigned, pts, die, macros, cands, clear, reach):
@@ -758,7 +894,7 @@ def weighted_median(vw):
 
 
 def lat_balance(atoms, pts, pairs, sidx, tap_of, cxy, cap, span, reach, model=None, window=40.0, xpair_ps=60.0, min_sinks=0,
-                rounds=400, fixed=(), under_pairs=50.0, fracs=(0.05, 0.1, 0.2, 0.33)):
+                rounds=400, fixed=(), under_pairs=50.0, fracs=(0.05, 0.1, 0.2, 0.33), cost=None):
     """latency cost term (module text, item 5).  cost = sum over loaded taps of  sinks * max(0, |lat_ps - centre| - window/2)
     + under_pairs * xpair_ps for a tap under min_sinks,  + xpair_ps per cross-tap pair.  One round = the open tap of highest cost tries
       late tap:   a strip of its sink box (each side, fracs of that side's extent) moves to neighbours within reach;
@@ -812,10 +948,12 @@ def lat_balance(atoms, pts, pairs, sidx, tap_of, cxy, cap, span, reach, model=No
         vw = [x for x in vw if x[1] > 0]
         return weighted_median(vw) if vw else 0.0
 
+    lref = cost.lref if cost is not None and cost.on else float("inf")       # merge cost: insertion over the reference tap costs too
+
     def tcost(n, l, c):
         if n <= 0:
             return 0.0
-        return n * max(0.0, abs(l - c) - half) + (under_cost if n < min_sinks else 0.0)
+        return n * (max(0.0, abs(l - c) - half) + max(0.0, l - lref)) + (under_cost if n < min_sinks else 0.0)
 
     def total(new=None):
         c = centre_of(new)
@@ -892,7 +1030,7 @@ def lat_balance(atoms, pts, pairs, sidx, tap_of, cxy, cap, span, reach, model=No
 
     def candidates(t):
         b = box[t]
-        late = lat[t] - centre > half
+        late = lat[t] - centre > half or lat[t] > lref
         small = 0 < size[t] < min_sinks
         if t not in mem or not size[t]:
             return
@@ -1015,12 +1153,16 @@ def arm_a(d):
 
 
 def run(d, pitch=150.0, target=1000, cap=1500, span=300.0, reach=200.0, pair_um=60.0, atom_max=64, clear=CLEAR_UM, short_um=60.0, fill_holes=False, min_sinks=100, fill_rounds=4, atom_span_frac=0.67, new_penalty=30.0, pair_rounds=2, method="agglo", hi=None, min_keep_frac=0.3,
-        lat_rounds=400, lat_window=40.0, lat_xpair_ps=60.0, lat_model=None, waive=None, lat_under_pairs=50.0, span_heavy=0.0):
+        lat_rounds=400, lat_window=40.0, lat_xpair_ps=60.0, lat_model=None, waive=None, lat_under_pairs=50.0, span_heavy=0.0,
+        lat_ref_box=None):
     """short_um: the report threshold of a SHORT cross-tap pair (hold-risk proxy), independent of the atom radius pair_um.
     lat_rounds > 0 runs lat_balance (latency cost term) after the fallback; waive {check: reason} waives acceptance checks."""
     sinks = d["sinks"]
     pts = [(s[1], s[2]) for s in sinks]
     span = Span(span, span_heavy, target, lat_model or LAT_MODEL)       # load-scaled when span_heavy > 0 (module text)
+    if lat_ref_box is None:                                             # the merge cost is the default; an opted-in load-scaled span replaces it
+        lat_ref_box = 0.0 if span.heavy else LAT_REF_BOX_UM
+    cost = LatCost(lat_ref_box, target, lat_xpair_ps, lat_model or LAT_MODEL)       # merge cost, off when lat_ref_box 0 (module text)
     cands = candidate_grid(d["die"], d["macros"], d["taps"], pitch, clear)
     cxy = {n: (x, y) for n, x, y, _ in cands}
     a_tap, a_basis = arm_a(d)
@@ -1032,9 +1174,11 @@ def run(d, pitch=150.0, target=1000, cap=1500, span=300.0, reach=200.0, pair_um=
              if key in d.get("fixed", {}) and inst in sidx}
     if method == "agglo":
         hi = int(hi if hi is not None else max(target, int(0.93 * cap)))
-        clusters, pins = agglomerate(atoms, pts, d["pairs"], sidx, hi, span, fixed, min_keep=min_keep_frac * target, cap_abs=cap)
+        clusters, pins = agglomerate(atoms, pts, d["pairs"], sidx, hi, span, fixed, min_keep=min_keep_frac * target, cap_abs=cap,
+                                     cost=cost, force_below=min_sinks)
         tap_of_atom, added, unassigned = site_clusters(clusters, atoms, pts, cands, cap, span, reach, d["die"], d["macros"], clear,
-                                                       bool(fill_holes and pitch > 0), new_penalty, pins)
+                                                       bool(fill_holes and pitch > 0), new_penalty, pins, cost,
+                                                       atom_pairs(atoms, d["pairs"], sidx) if cost.on else None)
         holes_before = sum(len(atoms[k]) for k in unassigned)
         if added:
             cands = cands + added
@@ -1056,11 +1200,11 @@ def run(d, pitch=150.0, target=1000, cap=1500, span=300.0, reach=200.0, pair_um=
     remaining_sites = [[n, x, y] for n, x, y, _ in added] if rounds else []
     if method == "agglo":
         remaining_sites = []
-    refined = refine_pairs(atoms, pts, d["pairs"], sidx, tap_of_atom, cxy, cap, span, reach, pair_rounds, set(fixed)) if pair_rounds else 0
+    refined = refine_pairs(atoms, pts, d["pairs"], sidx, tap_of_atom, cxy, cap, span, reach, pair_rounds, set(fixed), cost) if pair_rounds else 0
     n_cluster_miss = sum(len(atoms[k]) for k in unassigned)
-    unassigned = rescue(atoms, pts, d["pairs"], sidx, unassigned, tap_of_atom, cxy, cap, span, reach)
+    unassigned = rescue(atoms, pts, d["pairs"], sidx, unassigned, tap_of_atom, cxy, cap, span, reach, cost)
     rescued = n_cluster_miss - sum(len(atoms[k]) for k in unassigned)
-    fb = fallback(atoms, pts, unassigned, tap_of_atom, cxy, cap) if unassigned else 0
+    fb, fb_over = fallback(atoms, pts, unassigned, tap_of_atom, cxy, cap, span) if unassigned else (0, 0)
     unassigned = [k for k in unassigned if k not in tap_of_atom]
     lat_model = lat_model or LAT_MODEL
 
@@ -1072,7 +1216,7 @@ def run(d, pitch=150.0, target=1000, cap=1500, span=300.0, reach=200.0, pair_um=
         return out
     pre = arm_stats(sink_taps(), sinks, cxy, d["pairs"], cap, span, short_um, min_sinks, lat_model, lat_window)      # before the latency pass
     lb = lat_balance(atoms, pts, d["pairs"], sidx, tap_of_atom, cxy, cap, span, reach, lat_model, lat_window, lat_xpair_ps, min_sinks,
-                     lat_rounds, set(fixed), lat_under_pairs) if lat_rounds > 0 else None
+                     lat_rounds, set(fixed), lat_under_pairs, cost=cost) if lat_rounds > 0 else None
     b_tap = sink_taps()
     A = arm_stats(a_tap, sinks, dict(cxy, **d["taps"]), d["pairs"], cap, span, short_um, min_sinks, lat_model, lat_window)
     B = arm_stats(b_tap, sinks, cxy, d["pairs"], cap, span, short_um, min_sinks, lat_model, lat_window)
@@ -1089,6 +1233,7 @@ def run(d, pitch=150.0, target=1000, cap=1500, span=300.0, reach=200.0, pair_um=
     grid["holes_before_fill"] = holes_before
     grid["filled"] = rounds > 0
     B["fallback_sinks"] = fb
+    B["fallback_overspan"] = fb_over
     B["rescued_sinks"] = rescued
     B["pair_moves"] = refined
     fails = {k: v for k, v in (("fallback", fb), ("under_min", B["under_min"]), ("over_cap", len(B["over_cap"])),
@@ -1108,6 +1253,7 @@ def run(d, pitch=150.0, target=1000, cap=1500, span=300.0, reach=200.0, pair_um=
     rep = dict(sinks=len(sinks), pairs=len(d["pairs"]), atoms=len(atoms), macros=len(d["macros"]), groups=len(set(d.get("groups", {}).values())), fixed_groups=len(d.get("fixed", {})),
                params=dict(pitch=pitch, target=target, cap=cap, span=float(span), reach=reach, pair_um=pair_um, atom_max=atom_max, clear=clear, short_um=short_um, min_sinks=min_sinks, fill_rounds=fill_rounds, atom_span_frac=atom_span_frac, new_penalty=new_penalty, pair_rounds=pair_rounds, method=method, hi=hi, min_keep_frac=min_keep_frac,
                            lat_rounds=lat_rounds, lat_window=lat_window, lat_xpair_ps=lat_xpair_ps, lat_under_pairs=lat_under_pairs,
+                           lat_ref_box=cost.ref_box, lat_ref_ps=round(cost.lref, 1) if cost.on else None,
                            span_heavy=span.heavy, span_floor=round(span.floor, 1), span_at_target=round(span.at(target), 1),
                            span_at_min_sinks=round(span.at(min_sinks), 1)),
                arm_a_basis=a_basis, A={k: v for k, v in A.items() if k != "per_tap"}, B={k: v for k, v in B.items() if k != "per_tap"},
@@ -1124,7 +1270,7 @@ def summary(rep):
             f"| B max {B['max_load']} over_cap {len(B['over_cap'])} box {B['max_box_wh']} over_span {len(B['over_span'])} reach {B['max_reach']} "
             f"xtap {B['cross_tap_pairs']} (short {B['cross_tap_short_pairs']}, endpoints {B['cross_tap_endpoints']}) taps {B['taps_loaded']} "
             f"min {B['min_load']} under_min {B['under_min']} pair_moves {B['pair_moves']} unassigned {B['unassigned_sinks']} "
-            f"fallback {B['fallback_sinks']} | grid pitch {g['pitch_um']} cand {g['candidates']} (existing {g['existing']}, new {g['new']}) "
+            f"fallback {B['fallback_sinks']} (over span {B.get('fallback_overspan', 0)}) | grid pitch {g['pitch_um']} cand {g['candidates']} (existing {g['existing']}, new {g['new']}) "
             f"used {g['used']} (new {g['used_new']}) hole_sinks {g['holes_before_fill']} hole_sites {len(g['hole_sites'])}"
             f"{' FILLED' if g['filled'] else ''}"
             f" | lat A {A['lat']['min_ps']:.0f}..{A['lat']['max_ps']:.0f} (spread {A['lat']['spread_ps']:.0f}) B before "
@@ -1136,7 +1282,7 @@ def summary(rep):
 def accept_line(rep):
     """the acceptance verdict of Arm B: `TAP_ASSIGN ACCEPT PASS|WAIVED|FAIL: ...` (FAIL = not for launch, exit EXIT_ACCEPT_FAIL)"""
     a, B = rep["accept"], rep["B"]
-    cnt = (f"fallback {B['fallback_sinks']} under_min {B['under_min']} (sparse, box >= 0.67 span: {B['under_min_sparse']}) over_cap {len(B['over_cap'])} over_span {len(B['over_span'])} "
+    cnt = (f"fallback {B['fallback_sinks']} (fallback_overspan {B.get('fallback_overspan', 0)}) under_min {B['under_min']} (sparse, box >= 0.67 span: {B['under_min_sparse']}) over_cap {len(B['over_cap'])} over_span {len(B['over_span'])} "
            f"unassigned {B['unassigned_sinks']}")
     g = rep["grid"]
     cnt += f" rescued {B.get('rescued_sinks', 0)} [dump stage {rep.get('dump_stage', 'unknown')}]"
@@ -1231,6 +1377,9 @@ def main(argv=None):
     r.add_argument("--min-keep-frac", type=float, default=0.3, help="agglo: clusters under this fraction of --target are dissolved into neighbours")
     r.add_argument("--hi", type=int, help="agglo cluster size bound (default max(target, 0.93*cap))")
     r.add_argument("--atom-span-frac", type=float, default=0.67, help="atom box W+H cap as a fraction of --span")
+    r.add_argument("--lat-ref-box", type=float, default=None,
+                   help=f"merge cost: box W+H um of the reference tap at --target sinks; insertion over it must be paid by joined pairs "
+                        f"(0 = off; default {LAT_REF_BOX_UM:g}, or off with --span-heavy)")
     r.add_argument("--lat-rounds", type=int, default=400, help="latency balance rounds (0 = pass off)")
     r.add_argument("--lat-window-ps", type=float, default=40.0, help="predicted insertion window around the sink-weighted median")
     r.add_argument("--lat-xpair-ps", type=float, default=60.0, help="cost of one added cross-tap pair, in sink ps of excess insertion")
@@ -1273,7 +1422,8 @@ def main(argv=None):
         print(f"TAP_ASSIGN REFUSED: {e}", file=sys.stderr)
         return 4
     rep, cands, b_tap, per = run(d, a.pitch, a.target, a.cap, a.span, a.reach, a.pair_um, a.atom_max, a.clear, fill_holes=a.fill_holes, min_sinks=a.min_sinks, fill_rounds=a.fill_rounds, atom_span_frac=a.atom_span_frac, new_penalty=a.new_penalty, pair_rounds=a.pair_rounds, method=a.method, hi=a.hi, min_keep_frac=a.min_keep_frac,
-                                 lat_rounds=a.lat_rounds, lat_window=a.lat_window_ps, lat_xpair_ps=a.lat_xpair_ps, lat_model=model, waive=waive, lat_under_pairs=a.lat_under_pairs, span_heavy=a.span_heavy)
+                                 lat_rounds=a.lat_rounds, lat_window=a.lat_window_ps, lat_xpair_ps=a.lat_xpair_ps, lat_model=model, waive=waive, lat_under_pairs=a.lat_under_pairs, span_heavy=a.span_heavy,
+                                 lat_ref_box=a.lat_ref_box)
     target, rows = lat_targets(per["B"], model, a.lat_target_ps)
     rep["lat"]["target_ps"] = round(target, 1)
     rep["lat"]["late_taps"] = [r[0] for r in rows if r[5] == "LATE"]

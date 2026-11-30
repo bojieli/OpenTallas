@@ -20,6 +20,9 @@
 # Latency (COORD 11-29): the tool balances predicted tap insertion (tap_assign.py item 5; OT_TAP_ASSIGN_LAT_ROUNDS 0 = off,
 # OT_TAP_ASSIGN_LAT_WINDOW_PS, OT_TAP_ASSIGN_LAT_XPAIR_PS) and writes $dir/tap_assign.lat.tsv: per tap the predicted insertion and the
 # delay to add to reach OT_TAP_TARGET_PS (information for the plan; the kit pads on measured insertion in tap_balance.tcl).
+# Merge cost (COORD d34f1750, default on): a merge or move that takes a tap's predicted insertion over the reference tap (the target
+# load on a OT_TAP_ASSIGN_LAT_REF_BOX_UM box, default 110 um W+H) must be paid by the cross-tap pairs it joins; 0 = off.  The fallback
+# keeps the span (ACCEPT line: fallback_overspan = the sinks no tap could take inside it).
 # The later clock_taps.tcl passes (cap pass, pair / chain / reset affinity, landing seam, reset split, hop latches, pinreg, relay
 # cohort) still run after it; with the assignment inside cap and span the cap pass has nothing to move.
 # The standalone dumper tap_assign_dump.tcl uses ::ot_tap_assign::dump on a db read from disk.
@@ -296,7 +299,8 @@ namespace eval ::ot_tap_assign {
   }
   foreach {k o} {OT_TAP_ASSIGN_TARGET --target OT_TAP_ASSIGN_CAP --cap OT_TAP_ASSIGN_SPAN_UM --span OT_TAP_ASSIGN_REACH_UM --reach
                  OT_TAP_ASSIGN_PAIR_UM --pair-um OT_TAP_ASSIGN_MIN_SINKS --min-sinks OT_TAP_ASSIGN_LAT_ROUNDS --lat-rounds
-                 OT_TAP_ASSIGN_LAT_WINDOW_PS --lat-window-ps OT_TAP_ASSIGN_LAT_XPAIR_PS --lat-xpair-ps OT_TAP_ASSIGN_SPAN_HEAVY_UM --span-heavy} {
+                 OT_TAP_ASSIGN_LAT_WINDOW_PS --lat-window-ps OT_TAP_ASSIGN_LAT_XPAIR_PS --lat-xpair-ps OT_TAP_ASSIGN_SPAN_HEAVY_UM --span-heavy
+                 OT_TAP_ASSIGN_LAT_REF_BOX_UM --lat-ref-box} {
    if {[info exists ::env($k)] && $::env($k) ne ""} { lappend args $o $::env($k) }
   }
   # exit 3 = ACCEPT FAIL: a complete assignment that failed the tool's own acceptance gate (see the header)

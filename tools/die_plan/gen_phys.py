@@ -10120,7 +10120,8 @@ def install_stage_balance(kd, env=None):
 
 
 TAP_ASSIGN_KNOBS = ("OT_TAP_ASSIGN_TARGET", "OT_TAP_ASSIGN_CAP", "OT_TAP_ASSIGN_SPAN_UM", "OT_TAP_ASSIGN_REACH_UM", "OT_TAP_ASSIGN_PAIR_UM",
-                    "OT_TAP_ASSIGN_MIN_SINKS", "OT_TAP_ASSIGN_LAT_ROUNDS", "OT_TAP_ASSIGN_LAT_WINDOW_PS", "OT_TAP_ASSIGN_LAT_XPAIR_PS")
+                    "OT_TAP_ASSIGN_MIN_SINKS", "OT_TAP_ASSIGN_LAT_ROUNDS", "OT_TAP_ASSIGN_LAT_WINDOW_PS", "OT_TAP_ASSIGN_LAT_XPAIR_PS",
+                    "OT_TAP_ASSIGN_LAT_REF_BOX_UM")
 # acceptance-gate waivers (COORD 11-29): "check=reason;check=reason", a named check of tap_assign.GATE_CHECKS with a plain-text reason
 TAP_ASSIGN_WAIVE_RE = r"(fallback|under_min|over_cap|over_span|unassigned)=[A-Za-z0-9 _.,:+-]{4,120}"
 
