@@ -177,7 +177,9 @@ namespace eval ot_gcf {
     close $fo
     grt::read_segments $dir/5_1_grt.clock_first_all.seg
     # read_segments resets the router state: re-arm allow-congestion (else the next incremental route raises GRT-0116)
-    if {[lsearch -exact $args -allow_congestion] >= 0} { ::grt::set_allow_congestion 1 }
+    # BLK-S81-GRTOVF 11-29: under the OT_GRT_ALLOW_CONGESTION hook (grt_allow_cong.tcl, e.g. FLOW-GRT-RESID attempt 2) the flag is added
+    # inside ::ot_ac_gr_orig's caller, so it is not in $args here; re-arm on the installed hook too.
+    if {[lsearch -exact $args -allow_congestion] >= 0 || [llength [info commands ::ot_ac_gr_orig]]} { ::grt::set_allow_congestion 1 }
     set done 1
     puts [format "OT_GRT_CLOCK_FIRST done in %d s: clock + signal routes merged (%s)" [expr {[clock seconds] - $t0}] $dir/5_1_grt.clock_first_all.seg]
     return $res

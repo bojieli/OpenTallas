@@ -71,3 +71,9 @@ def test_tcl_reports_clock_phase_ndr_loss():
     assert "return -options $opts1 $res1" in ph1
     proc = t[t.index("proc ndr_loss"):t.index("proc route")]
     assert "GRT-0273" in proc and "getNonDefaultRule" in proc and "utl::error" not in proc
+
+
+def test_allow_congestion_hook_rearmed_after_read_segments():
+    tcl = (HERE / "grt_clock_first.tcl").read_text()
+    after = tcl[tcl.rindex("grt::read_segments $dir/5_1_grt.clock_first_all.seg"):]
+    assert "[info commands ::ot_ac_gr_orig]" in after.split("set done 1")[0]

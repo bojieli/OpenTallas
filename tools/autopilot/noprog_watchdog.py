@@ -337,14 +337,37 @@ def grt_rounds(report_dir):
         names = os.listdir(report_dir)
     except OSError:
         return out
+    found = []
     for nm in names:
         m = CONG_RPT.match(nm)
         if m:
+            p = os.path.join(report_dir, nm)
             try:
-                out.append((int(m.group(1)), sum(int(x) for x in CONG_VAL.findall(read_text(os.path.join(report_dir, nm))))))
+                found.append((int(m.group(1)), os.path.getmtime(p), p))
             except OSError:
                 pass
-    return sorted(out)
+    # BLK-S81-GRTOVF 11-29: a GRT re-run in the same kit (FLOW-GRT-RESID attempt 2) overwrites congestion-5/10/... while the previous
+    # attempt's higher rounds stay on disk; read as one series they showed "4 -> 8, flat" on a run that was at round 10 and falling, and
+    # six S81 col_h9_r1 kits were cancelled.  A report older than a lower-numbered one belongs to an earlier attempt: drop it.
+    newest = 0.0
+    for n, mt, p in sorted(found):
+        if mt < newest:
+            continue
+        newest = mt
+        try:
+            out.append((n, sum(int(x) for x in CONG_VAL.findall(read_text(p)))))
+        except OSError:
+            pass
+    return out
+
+
+GRT_RESID_MAX = 500           # = grt183_make.sh OT_GRT_RESID_MAX: this much residual overflow continues to detail route (FLOW-GRT-RESID)
+
+
+def grt_resid_range(rounds):
+    """True when the latest overflow is within the flow's own residual allowance.  GRT ends by its round limit and grt183_make.sh then
+    continues with -allow_congestion, so such a run is never a congestion failure (no label, no flat / stuck cancel).  Pure."""
+    return bool(rounds) and rounds[-1][1] <= GRT_RESID_MAX
 
 
 GRT_FLAT_ITERS = 5            # FLEET-WATCH-2000: overflow not lower by MIN_IMPROVE over the last 5 extra iterations = flat
@@ -1221,12 +1244,13 @@ def scan(now=None, act=False, probe_s=4):
             if kind == "grt" and log:
                 rdir = os.path.dirname(log).replace("/logs/", "/reports/")
                 rounds_ = grt_rounds(rdir)
-                row["grt_flat"] = grt_flat(rounds_)
+                resid_ = grt_resid_range(rounds_)             # FLOW-GRT-RESID range: the flow takes this residual to detail route
+                row["grt_flat"] = "" if resid_ else grt_flat(rounds_)
                 if rounds_:
                     row["grt_ovf"] = rounds_[-1][1]       # GRT-LABEL-NOTICE-1122: latest total overflow (hub tracks it over time)
                 row["grt_falling"] = grt_falling(rounds_)      # NOPROG-GRTFALL-1124: a falling overflow is progress, never a design cancel
                 row["grt_round_s"] = round(grt_round_interval(rdir, rounds_))
-                special = judge_grt_rounds(rounds_, log_text)
+                special = None if resid_ else judge_grt_rounds(rounds_, log_text)
                 if special:
                     # OWNER rule 11-14 deleted the GRT early stop: the round metric is a LABEL (class + trend + NEEDS-LANE), never a cancel
                     special = (GRT_LABEL, f"{special[0]}: {special[1]}", special[2], "GRT-CONGESTION")
@@ -1243,7 +1267,7 @@ def scan(now=None, act=False, probe_s=4):
                     if v == "NO-PROGRESS" and not special:
                         v, why = "PROGRESS", sa
             if kind == "grt" and log:
-                ev = grt_stuck(rounds_, (now - max(birth(log) or started, started)) / 3600)
+                ev = "" if grt_resid_range(rounds_) else grt_stuck(rounds_, (now - max(birth(log) or started, started)) / 3600)
                 if ev and grt_repair_progress(row):
                     row["grt_stuck_spared"] = "post-route repair is progressing: " + row["grt_repair"][:100]
                 elif ev:
