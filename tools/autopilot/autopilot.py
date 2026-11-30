@@ -2741,33 +2741,40 @@ def latest_wave_snapshot():
     return result
 
 
-def latest_submit_allowed(st, job):
-    if not KW.latest_only(AP_DIR):
-        return True
+def latest_job_issue(job):
+    """A known stale kit is cancelled. Unverifiable admission stays pending."""
     current = KW.promoted_rt_sha()
-    why, status = "", "WAIT-RT"
     if not current:
-        why = "the promoted runtime could not be verified"
-    elif event := queued_wave_event(job):
+        return "WAIT-RT", "the promoted runtime could not be verified"
+    why = ""
+    if event := queued_wave_event(job):
         cfg, rows = latest_wave_snapshot()
-        key = (canonical_die(job["die"]), job["type"], event, job["kit"])
-        row = rows.get(key)
+        die = canonical_die(job["die"])
+        active_event = (cfg.get("dies") or {}).get(die, {}).get("event")
+        if active_event and event != active_event:
+            return "CANCELLED", f"wave event {event} differs from active {active_event}"
+        row = rows.get((die, job["type"], event, job["kit"]))
         issue = KW.row_latest_issue(sys.modules[__name__], cfg, row) if row else None
         if issue is None:
             why = "the kit's immutable wave specification could not be verified"
         elif issue:
-            status, why = "CANCELLED", issue
-    if not why:
-        if "kit_runtime" not in job:
-            probe = rpy(job["host"], PROBE_KIT_RT, {"kit": job["path"]}, timeout=20)
-            if probe.get("kit_runtime"):
-                job["kit_runtime"] = probe["kit_runtime"]
-        runtime = job.get("kit_runtime")
-        if not runtime:
-            why = "the kit's runtime could not be verified"
-        elif runtime != current:
-            status = "CANCELLED"
-            why = f"kit runtime {runtime} differs from promoted {current}"
+            return "CANCELLED", issue
+    if "kit_runtime" not in job:
+        probe = rpy(job["host"], PROBE_KIT_RT, {"kit": job["path"]}, timeout=20)
+        if probe.get("kit_runtime"):
+            job["kit_runtime"] = probe["kit_runtime"]
+    runtime = job.get("kit_runtime")
+    if runtime and runtime != current:
+        return "CANCELLED", f"kit runtime {runtime} differs from promoted {current}"
+    if not runtime:
+        why = why or "the kit's runtime could not be verified"
+    return ("WAIT-RT", why) if why else ("", "")
+
+
+def latest_submit_allowed(st, job):
+    if not KW.latest_only(AP_DIR):
+        return True
+    status, why = latest_job_issue(job)
     if not why:
         return True
     if status != job.get("status") or why != job.get("latest_hold"):
@@ -2775,6 +2782,28 @@ def latest_submit_allowed(st, job):
         log(f"{status} {job['id']} LATEST-ONLY: {why}")
         set_status(st, job, status, f"LATEST-ONLY: {why}")
     return False
+
+
+def retire_stale_running(st):
+    """Stop known stale standalone Autopilot jobs after collecting terminal results."""
+    if not KW.latest_only(AP_DIR):
+        return
+    decided = [(job, *latest_job_issue(job)) for job in st["jobs"].values()
+               if job.get("status") == "RUNNING" and not queued_wave_event(job)]
+    protected = {os.path.normpath(job["path"]) for job, status, _ in decided
+                 if job.get("path") and status != "CANCELLED"}
+    for job, status, why in decided:
+        if status != "CANCELLED" or not job.get("path") or os.path.normpath(job["path"]) in protected:
+            continue
+        detail = f"LATEST-ONLY: {why}"
+        log(f"CANCEL {job['id']} {detail}")
+        if DRY:
+            continue
+        if unit := job.get("unit"):
+            sh(["systemctl", "--user", "stop", "--no-block", unit], timeout=15)
+        stop_cancelled(job, detail)
+        job.update(cls="CANCELLED", kind="cancelled", reasons=detail, finished=time.time())
+        set_status(st, job, status, detail)
 
 
 def submit(st, j, attempt_note=""):
@@ -5175,6 +5204,7 @@ def _tick_body(args, st, _t0, _ph, _mark):
     apply_evac(st)
     instrument_poll()
     run_phase("poll_running", poll_running, st)
+    retire_stale_running(st)
     log(poll_times_line())
     _mark("poll_running")
     def _reviews_retry():

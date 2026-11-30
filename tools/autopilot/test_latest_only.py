@@ -71,3 +71,25 @@ def test_autopilot_retries_cannot_submit_stale_placement(tmp_path, monkeypatch):
     assert not AP.latest_submit_allowed({}, job)
     assert job["status"] == "CANCELLED"
     assert AP.latest_submit_allowed({}, {"id": "fresh", "kit_runtime": CURRENT})
+
+
+
+def test_running_standalone_job_is_stopped_on_promotion(tmp_path, monkeypatch):
+    (tmp_path / "LATEST-ONLY").touch()
+    monkeypatch.setattr(AP, "AP_DIR", tmp_path)
+    monkeypatch.setattr(AP, "DRY", False)
+    monkeypatch.setattr(KW, "promoted_rt_sha", lambda: CURRENT)
+    monkeypatch.setattr(AP, "log", lambda *_: None)
+    monkeypatch.setattr(AP, "set_status", lambda _, job, status, __: job.update(status=status))
+    units, stopped = [], []
+    monkeypatch.setattr(AP, "sh", lambda argv, **_: units.append(argv[-1]))
+    monkeypatch.setattr(AP, "stop_cancelled", lambda job, _: stopped.append(job["id"]))
+    stale = {"id": "old", "path": "/old", "unit": "exact-unit.service", "status": "RUNNING", "kit_runtime": PREVIOUS}
+    fresh = dict(stale, id="new", path="/fresh", kit_runtime=CURRENT)
+    alias = dict(stale, id="shared", path=fresh["path"])
+    terminal = dict(stale, id="record", path="/record", status="SIGNED")
+    AP.retire_stale_running({"jobs": {job["id"]: job for job in (stale, fresh, alias, terminal)}})
+    assert units == ["exact-unit.service"] and stopped == ["old"]
+    assert stale["status"] == "CANCELLED"
+    assert fresh["status"] == alias["status"] == "RUNNING"
+    assert terminal["status"] == "SIGNED"
