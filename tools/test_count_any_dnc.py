@@ -27,3 +27,14 @@ def test_held_units_leave_the_any_plan_rows(tmp_path, monkeypatch):
     monkeypatch.setattr(ch, "revoked_odb_shas", lambda c: set())
     assert [r[1] for r in ch.index_rows(idx)] == ["b", "c"]
     assert [r[1] for r in ch.index_rows(idx, honour_holds=False)] == ["a", "b", "c"]
+
+
+def test_index_identity_row_holds_a_record_with_no_host_path(tmp_path, monkeypatch):
+    (tmp_path / "lanes").mkdir()
+    (tmp_path / "lanes/COUNT-DO-NOT-COUNT.tsv").write_text("INDEX:s81/v\tHOLD\tview only\t11-29\n")
+    idx = tmp_path / "agidock_archive_index.json"
+    idx.write_text(json.dumps({"agidock_index_tsv": "\n".join([HEAD, row("v", "d" * 64, "4" * 64, "AUTO-EXPORT"), row("w", "e" * 64, "5" * 64, "AUTO-EXPORT")])}))
+    monkeypatch.setattr(ch, "COORD", tmp_path)
+    monkeypatch.setattr(ch, "HOME", tmp_path)
+    monkeypatch.setattr(ch, "revoked_odb_shas", lambda c: set())
+    assert [r[1] for r in ch.index_rows(idx)] == ["w"]

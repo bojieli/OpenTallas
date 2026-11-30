@@ -85,6 +85,8 @@ def dnc_held_units(coord, index_lines, ledger=None):
             places.append((m.group(1), m.group(2)))
         if any(path.startswith(d) for h, path in places for d in by_host.get(h, ())):
             out.add(rid)
+        if "%s/%s/" % (f[0], f[1]) in by_host.get("INDEX", ()):      # COORD 11-29: a row with no host path (view-only wrapper) is held by INDEX identity
+            out.add(rid)
     return out
 
 
