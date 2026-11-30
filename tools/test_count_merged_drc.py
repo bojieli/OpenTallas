@@ -34,3 +34,13 @@ def test_any_plan_row_waits_for_a_pass():
     assert not C.merged_drc_pending(new, f, {"odsha"})
     assert not C.merged_drc_pending({"agidock_signoffs": {"/m/signoff.json": rec("2026-11-01T00:00:00")}}, f, set())
     assert not C.merged_drc_pending({}, f, set())
+
+
+def test_any_plan_uses_utc_for_merged_drc_cutoff():
+    C = load("count_hourly")
+    row = ["s81", "x", "t", "", "/db", "/rtx", "1", "odsha", "p", "/m/signoff.json", "ARCHIVED-BOTH", ""]
+    before = {"agidock_signoffs": {"/m/signoff.json": rec("2026-11-30T01:29:59-08:00")}}
+    after = {"agidock_signoffs": {"/m/signoff.json": rec("2026-11-30T01:53:03-08:00")}}
+    assert not C.merged_drc_pending(before, row, set())
+    assert C.merged_drc_pending(after, row, set())
+    assert not C.merged_drc_pending(after, row, {"odsha"})
