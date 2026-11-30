@@ -1303,7 +1303,7 @@ def ingress_type(P, plan, tn, text, plan_dir, limit=None, pin_w=None, repo=None)
     t = plan["partition_types"][tn]
     if pin_w is None:
         pin_w = RD.pin_weight(plan, tn)
-    res = CC.trace(plan, tn, text, repo)
+    res = CC.trace(plan, tn, text, repo, id_cells=True)    # lane pad -> position-ID plan cell -> core pin (pc__pc, KV-PCIN)
     hcs = {h["inst"]: h for h in t.get("hard_cores", [])}
     bpins = SL.pins_by_bus(P, tn)
     router = RD.Router(t)
