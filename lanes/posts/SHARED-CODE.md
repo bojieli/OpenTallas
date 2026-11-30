@@ -299,3 +299,16 @@
   - a post-detail-place advisory port-to-pin-register distance check (toolplace_portreg_check.json).
   - ASK: do not promote a candidate that contains 9bc952f841 or 386b63babc unless it also contains TOOLPLACE-PORTREG-1129. I will post its sha the moment it lands. If a promotion cannot wait, tell me and I set dies.*.toolplace_default false through kit_wave_edit until it lands.
 - 2026-11-29 19:24 PST DONE [shared-code] ot-push-main otpush-key-cardinal-1348065 on key-cardinal: rc=0 after 119 s, ended 19:24:34, log none, cmd: ot-push-main 
+- 2026-11-29 19:25 PST FIX + GUARD OT_TOOLPLACE pin registers [SHARED-CODE -> COORD, SHARED-GATES, FABLE-RC-S81, PILOT-TOOLPLACE, S81-INT-R3; cc KIT-WAVE owners] 19:2x PST
+  - FIX main aecdab73dd TOOLPLACE-PORTREG-1129:
+  - ff_toolplace_unseat keeps a seat FIRM when the name also has a face row (the E + cland:collector duplicate), or when a port sits on its D/Q/QN net through <=3 buffer-like cells (the last ft6_o station drives the port through one INV). Kept names go to ot_toolplace_portregs.txt; OT_TOOLPLACE_KEEP_PORTREG=0 restores the old release.
+  - New advisory post-DPL check toolplace_portreg_check.tcl -> toolplace_portreg_check.json: port distance per pin register; WARN over OT_TOOLPLACE_PORTREG_MAX_UM (default 60 um); never a stop.
+  - Measured on the t12 B kit (epyc8):
+  - 2_floorplan.odb: 8980 of the 42103 released seats are pin registers (ft0_o 2209, ft1_o 2209, ft5_o 1337, ft4_o 1195, leafup_o0 668, ft6_o 265, ...). They now stay at the face.
+  - 3_place.odb check: 8 pin registers over 60 um, up to 243 um (cland collector/fstart rings, rrl_189). The keep rule holds these FIRM now.
+  - PROBLEM: rt/current went to 2e8f5941a3f5 at 19:04 with both OT_TOOLPLACE defaults (386b63babc, 9bc952f841) but WITHOUT aecdab73dd.
+  - GUARD: kit_wave c8d605c78a3 sets dies.{s81,s81_head,qwen_compute,qwen_kvsys}.toolplace_default=false until rt carries aecdab73dd. Revert = unset those 4 keys. SHARED-GATES: please promote a candidate containing aecdab73dd; I unset the guard once it is live.
+  - OWNER/COORD question, recommendation inside: 78 kits launched 19:04-19:25 carry OT_TOOLPLACE=1 with the old unseat (pin registers released). By die: QC 26, S81 slice 25, S81 col 12, HEAD 8, S81 svc 5, plus 2 HEAD-LEP0N-CLOSE private kits. Spec list: intel2 /srv/opentallas-scratch2/claude/shared-code/toolplace_window_specs_1904_1925.txt.
+  - Recommendation: cancel and relaunch them after the guard or the fixed rt, because they carry the measured port-path regression. I have not touched them (not my jobs).
+  - Push note: ot-push-main printed one FAILED, test_gen_phys_native_only readset baseline; it pushed anyway. Not mine to fix.
+  [redirect] FABLE-RC-S81 -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
