@@ -15128,7 +15128,21 @@ def bound_fallback(AP, cfg, st, die, rows, stale, now=None, rpy=None):
 BOUND_TREE_TRIES = 3
 
 
-def auto_rebind(AP, cfg, st, die, rows, stale, now=None, rpy=None, rebind=None):
+def latest_bind_stale(cfg, die, rows, rt):
+    """Only request an automatic latest bind for rows on the configured die tree."""
+    d = cfg["dies"][die]
+    kr = d.get("kit_rtl") or {}
+    if not rt or kr.get("mode") != "bind":
+        return {}
+    f = rt_tools_fields(cfg, die)
+    if not f.get("tools_rt") or not latest_spec_issue({}, f, rt, candidate=True):
+        return {}
+    items = d.get("item_inputs") or {}
+    return {r["item"]: "LATEST-ONLY: the current plan needs a bind on the promoted runtime"
+            for r in rows if r.get("kind") != "core" and not items.get(r["item"])}
+
+
+def auto_rebind(AP, cfg, st, die, rows, stale, now=None, rpy=None, rebind=None, rt=None):
     """FABLE-PIPELINE-R1 (OWNER 11-21: two thirds of the sign-off failures are stale derived artefacts refreshed by hand).  Die option
     auto_bind true: rows that are BIND-STALE on the die's OWN tree and plan (the bind of record predates the plan; nothing to fall back
     to) no longer wait for a hand-run bind.  tools/autopilot/ot_build_hub.wave_rebind keeps the die's bind fresh with the stamped
@@ -15144,7 +15158,8 @@ def auto_rebind(AP, cfg, st, die, rows, stale, now=None, rpy=None, rebind=None):
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         import ot_build_hub
         rebind = ot_build_hub.wave_rebind
-    res = rebind(cfg, die, st, lane=re.sub(r"[^A-Za-z0-9_.-]", "_", str(d.get("lane") or "KIT-WAVE")), now=now)
+    kwargs = {"rt": rt} if rt else {}
+    res = rebind(cfg, die, st, lane=re.sub(r"[^A-Za-z0-9_.-]", "_", str(d.get("lane") or "KIT-WAVE")), now=now, **kwargs)
     state = res.get("state")
     last = (st.setdefault("auto_bind_log", {}).get(die) or "")
     if state != last:                                    # one line per state change, not per tick
@@ -15806,8 +15821,12 @@ def plan_dies(AP, cfg, st, owners, status, hub, probe=True, log=print):
                             (stale if isinstance(stale, dict) else {}).setdefault(_i, _w)
                     except Exception:
                         pass
-                    st.setdefault("bind_stale_items", {})[die] = sorted(stale or {})          # FABLE-FLOW-0358 A: the supersede steps read it (a row is cancelled only when its replacement can launch)
-                    if stale:
+                    latest = latest_only(AP.AP_DIR)
+                    rt = promoted_rt_sha() if latest else None
+                    version_stale = latest_bind_stale(cfg, die, go, rt)
+                    stale.update(version_stale)
+                    st.setdefault("bind_stale_items", {})[die] = sorted(stale or {})
+                    if stale and not latest:
                         try:
                             resc = bound_fallback(AP, cfg, st, die, go, stale) if FG.stops_off_die(cfg, die) else {}
                         except Exception as e:             # a diagnostic probe never stops the plan
@@ -15817,9 +15836,14 @@ def plan_dies(AP, cfg, st, owners, status, hub, probe=True, log=print):
                             st["bind_stale_items"][die] = sorted(stale or {})
                             AP.log(f"KIT-WAVE BOUND-FALLBACK {die}: {len(resc)} BIND-STALE row(s) launch on the newest earlier tree with a green bind (any-plan sign-off counts): "
                                    + " ".join(f"{i}@{os.path.basename(t.rstrip('/'))[-24:]}" for i, t in sorted(resc.items())[:12]))
-                    if stale and d.get("auto_bind"):       # FABLE-PIPELINE-R1: the die's own bind is made fresh by ot-build, not by hand
+                    if stale and (d.get("auto_bind") or version_stale) and not (latest and getattr(AP, "DRY", False)):
                         try:
-                            reb = auto_rebind(AP, cfg, st, die, go, stale)
+                            recovery = stale if not latest else {item: why for item, why in stale.items()
+                                                                   if not (d.get("item_inputs") or {}).get(item)
+                                                                   and (d.get("auto_bind") or item in version_stale)}
+                            reb = auto_rebind(AP, cfg, st, die, go, recovery, rt=rt)
+                            for item in reb:
+                                stale.pop(item, None)
                         except Exception as e:             # a diagnostic probe never stops the plan
                             reb = {}
                             AP.log(f"KIT-WAVE AUTO-BIND {die} skipped: {e}")
@@ -16994,7 +17018,7 @@ def row_latest_issue(AP, cfg, rec):
     return latest_spec_issue(cfg, spec, promoted_rt_sha(), candidate=bool(spec.get("grt_arm")))
 
 
-def rt_tools_fields(cfg, die, root=None):
+def rt_tools_fields(cfg, die, root=None, bind_out=None):
     """{tools_rt, tools_sha} for a launch on die, {} when the die opted out or this scheduler is not an rt snapshot"""
     if opt(cfg, die, "tools_from_rt") is False:
         return {}
@@ -17004,9 +17028,9 @@ def rt_tools_fields(cfg, die, root=None):
         # SHARED-CODE 11-28 (tick 1404 s, launch_safe 166 calls x 1.8 s in tool_skew_refuse): bind_rt_follow reads the bind's tool stamp + rt
         # manifests (~1.8 s) and is a function of (die config, scheduler rt) only; memoized for the tick on cfg like _tool_skew.  Copies out.
         memo = cfg.setdefault("_rt_tools_fields", {}) if isinstance(cfg, dict) else {}
-        mk = (die, full, _stable_json((cfg.get("dies") or {}).get(die)))
+        mk = (die, full, _stable_json((cfg.get("dies") or {}).get(die)), bind_out)
         if mk not in memo:
-            memo[mk] = bind_rt_follow(cfg, die, f)
+            memo[mk] = bind_rt_follow(cfg, die, f, bind_out=bind_out) if bind_out else bind_rt_follow(cfg, die, f)
         f = dict(memo[mk])
     return f
 
@@ -17066,11 +17090,11 @@ def rt_fit_for_stamp(stamp, rt_root, cur_dir):
     return None
 
 
-def bind_rt_follow(cfg, die, f):
+def bind_rt_follow(cfg, die, f, bind_out=None):
     """f = {tools_rt, tools_sha} of the scheduler rt -> the same, or the rt snapshot the die's bind of record was made on when the scheduler's generators differ from it"""
     d = (cfg.get("dies") or {}).get(die) or {}
     kr = d.get("kit_rtl") or {}
-    bind_out = kr.get("bind_out") if isinstance(kr, dict) and kr.get("mode") == "bind" else None
+    bind_out = bind_out or (kr.get("bind_out") if isinstance(kr, dict) and kr.get("mode") == "bind" else None)
     if not bind_out or d.get("gen_tools_pin") or not f.get("tools_rt"):
         return f
     try:
@@ -18606,7 +18630,9 @@ def launch(AP, cfg, st, die, r, hub, delay_s=0.0):
             sp["place_prefer"] = [_nh] + [h for h in sp.get("place_prefer") or [] if h != _nh]
             sp["hosts"] = [_nh] + [h for h in sp.get("hosts") or [] if h != _nh]
     if not sp.get("gen_tools_manifest_sha"):
-        sp.update(rt_tools_fields(cfg, die))               # tools = scheduler rt/<sha> unless the item pins the coherent generator cohort
+        kit_rtl = sp.get("kit_rtl") or {}
+        bind_out = kit_rtl.get("bind_out") if latest_only(AP.AP_DIR) and kit_rtl.get("mode") == "bind" else None
+        sp.update(rt_tools_fields(cfg, die, bind_out=bind_out) if bind_out else rt_tools_fields(cfg, die))
     sp["item_disk_gb"] = item_disk_gb(cfg, die, r["item"], r.get("replicas"))
     sp["host_fall_gb_h"] = dict(cfg.get("_disk_fall") or {})
     _ret = spec_retired(cfg, sp)
