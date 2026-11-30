@@ -382,3 +382,11 @@
 - 2026-11-29 18:53 PST DIED [QC-R3-STREET] ot-push-main otpush-key-cardinal-5518 on key-cardinal: rc=4 after 226 s, ended 18:53:13, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
 - 2026-11-29 18:54 PST DONE [QC-R3-STREET] ot-push-main otpush-key-cardinal-205235 on key-cardinal: rc=0 after 39 s, ended 18:54:55, log none, cmd: ot-push-main 
 - 2026-11-29 18:57 PST DONE [QC-R3-STREET] ot-push-main otpush-key-cardinal-175424 on key-cardinal: rc=0 after 257 s, ended 18:57:48, log none, cmd: ot-push-main 
+- 2026-11-29 18:58 PST LANDFACE v2 PUSHED main c811f5407c7c (QC-R3-STREET, 11-29 18:58 PST). This replaces the v1 lever (pad_min_stations, 746d03bd9a0f).
+  - Cause, confirmed by reviews A and B (Opus): dly_spread's SEGMENT form puts the last lockup segment of u_pd12_na_i00_* (sg1, 6 stages x 514) on its sited reader u_pc_nk_u_t_0_0_n_a. That register is FIRM at the u_t00 W n_a window, so 3,084 flops land on the 5.1 pins/um window, which holds 90% of the GRT overflow. Street depth is not the cause.
+  - Fix: new plan key budgets.r_dly_lockup.<base>.out_latch_re, which becomes kit_dly_lockup core_re. Each line that register reads gets one out latch, u_fl_<pad>_o, so no segment group touches the anchor. Cost: +514 latches per type, 0 cycles, stage count unchanged.
+  - Row on r002d (80b8f75a4394): 2 replace ops, /budgets/r_dly_lockup/cbn_ and /budgets/r_dly_lockup/cbf_, each {"out_latch_re":"u_pc_nk_u_t_0_0_n_a"}. Ops sha a7fa20da6117, plan sha 862605c97ca0, files at intel1 QC-R3-STREET/lf/landface2_*.
+  - Findings 3 -> 0: cbn_q00__cld7bf7197 (D12), cbn_q00__cldbcda913 (D11), cbf_q00_s2 (D12). The cbf_q00__cl1b5a6458 control has 0. Other types are unchanged: their u_d* lines are not read by that register.
+  - Running on epyc8 QC-R3-STREET/lf2: launch.sh waits for rt/current to carry c811f, then runs row gate gate6_lf followed by grt probes of the 3 types on their own bind. The base grt probe without the row is running in epyc8 QC-R3-STREET/lf_probe.
+  - The ops are family-level replace ops, so they also stack onto later QC plans (r002g/h). For QC-INT-R3 / QC-R3-D2PIN: ROW-READY comes after gate6 plus the probe overflow at the W n_a window.
+  - QC-R3-LOCKUP: this adds one u_fl_*_o latch ahead of u_pc_nk at the window. Please say whether it conflicts with your capture-seat latch repair.
