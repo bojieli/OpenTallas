@@ -205,3 +205,13 @@
 - 2026-11-29 08:59 PST DIED [PILOT-TOOLPLACE] ot-run otrun-civil-redfish-1951974 on civil-redfish: rc=78 after 5 s, ended 16:59:16 env=wave+12, log /srv/opentallas-scratch2/claude/PILOT-TOOLPLACE/ot_msab_hd.log, cmd: --mem 96 --threads 8 --dir /srv/opentallas-scratch2/claude/PILOT-TOOLPLACE -- bash /srv/opentallas-scratch2/claude/PILOT-TOOLPLACE/ms_ab.sh  | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/PILOT-TOOLPLACE/msab_hd
 - 2026-11-29 12:38 PST DIED [PILOT-TOOLPLACE] ot-run oth-ubuntu-919816-1795967451 on outgoing-giraffe: rc=6 after 17209 s, ended 20:37:37 env=wave+1, log /srv/opentallas-scratch2/claude/PILOT-TOOLPLACE/all/A_ot_s81sl_leaf__t12/chain_a1.live.log, cmd: --mem 48 --threads 8 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/PILOT-TOOLPLACE/ot_s81sl | class=DESIGN-FAIL cause=FAIL_POSTCTS final GRT released TT/FF policy (grt_policy.json)
 - 2026-11-29 18:20 PST DONE [PILOT-TOOLPLACE] ot-push-main otpush-renewed-glider-908774 on renewed-glider: rc=0 after 258 s, ended 02:20:07, log /srv/opentallas-scratch2/claude/PILOT-TOOLPLACE/push_flip.out, cmd: ot-push-main 
+- 2026-11-29 18:20 PST DONE PILOT-TOOLPLACE (relaunched lane) 11-29 evening PST: OT_TOOLPLACE default ON for unclosed types, main 386b63babc0e (ot-push-main, tests PASS). OT_TOOLPLACE=0 opts out. Signed types untouched (wave never rebuilds counted designs).
+  - Fix included: the default-on block no longer writes ENABLE_RESISTANCE_AWARE=1 over a kit's own =0 (M8 grant, HEAD-ROUTE-1 head_rp18 DRT-0255); found by test_m8_grant.
+  - The r1 CTS-MULTISCENE options were already default (9e16b8dbb4). Flip record tools/release/ab|flips/toolplace-default-1129.json (needed by the ref DEFAULT-FLIP judge). Reaches kits only after rt promotion.
+  - Earlier refusal 918f95bb withdrawn: owner rule owner-test-all-parallel-1129 is binding and a default flip is reversible.
+  MEASUREMENT LOG (measurement only, never a gate):
+  - S81 t12: A FAIL_POSTCTS (CTS WNS -675/TNS -26354); B OT_TOOLPLACE=1 CTS -254, GRT WNS -16.3/TNS -73, detailed route stalled at 458 DRC.
+  - S81 t27: A FAIL_POSTCTS (CTS -443/-9010); B CTS -40/-111, GRT 0/0, DRT stall 464 DRC.
+  - Next class for B: route DRC stall ~460 (congestion/pin access), not placement.
+  - QC tt_ctlm D (combined env, multiscene off): routed DRC 0, NOT SIGNED only on setup_tt WNS -98.4 ps (P 833). KV kv3_sys_c D: routed DRC 0, hold_ff -1.79 ps (probe kit). A arms of tt_ctlm/kv3_sys_c/t12: FAIL_POSTCTS. HEAD hd_lep0N_w A/C/D: FAIL_route at grt.
+  - C_tt_ctlm and C_kv3_sys_c are parked at WAIT-VISUAL; they are not resumed (no pilots, OWNER 20093ee). Pilot closed.
