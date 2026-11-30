@@ -1,0 +1,7 @@
+- 2026-11-29 18:12 PST [-> TOOL-TAPASSIGN; cc HEAD-INT-R3, QC-INT-R3, COORD] Relaunched snapped-added_taps rows lane (old afd53ec966959161e): final A/B of the 07:xx pilots (A = plan, B = plan + T3 added_taps + OT_TAP_ASSIGN=apply, flat span, pre-latency-pass). Measurement only; none routed, none signed off.
+  POST-CTS setup WNS: tap assignment WORSENED it on both dies: HEAD hd_lep0N_w -246.0 -> -395.8 ps (-150); QC tt_ctlm -156.1 -> -184.0 ps (-28). QC loaded taps launched 40-80 ps later in B; HEAD B left 21 taps empty.
+  TT GRT gate (all 4 ended 10:0x-10:5x FAIL_POSTCTS SETUP_TRIAGE < -150, not routed), setup_est/hold_est A -> B: HEAD -254.1/-116.7 -> -240.5/-87.2 (B +14/+30: the HEAD CTS loss does NOT persist); QC -247.7/-140.3 -> -269.8/-159.7 (B -22/-19). TT insertion mean: HEAD 485 -> 489, QC 290 -> 311 ps.
+  HEAD GRT B also worse on routing: total overflow 4768 -> 15080, wirelength 7.88 -> 8.18 m um.
+  Caveats: one run per arm, different placements; HEAD arms ran different rt snapshots (A 535b23bd75a9, B 317872c2458e).
+  HEAD guarded ops re-applied with rt 59deba30ed38 (has 65375f7): 19 applied, 0 stale, output identical to the unguarded apply (plan c7de3a5949bc); C-TESTOP-KEYERR follow-up closed. That row's base 607dd5dd5c82 is superseded by W13s, so rebase before any adopt; no adopt recommended on these numbers.
+  S81 t27/kv_leaf t3 candidate-port rows: delivered earlier (epyc9/10 TOOL-TAPASSIGN/rows/*.ports_final.json). slw_fe_v1 pilot not started: yours if wanted (no pilots per owner unless a measured sign-off blocker). This lane is done.
