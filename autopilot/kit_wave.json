@@ -9042,7 +9042,8 @@
      "OT_HOLD_FF_MARGIN_PS": "10",
      "OT_PREGRT_HOLD_PORT_MARGIN_PS": "25",
      "OT_S81_SSTN_M5_BLOCK": "1",
-     "OT_GRT_PORT_HOLD_MARGIN_PS": "10"
+     "OT_GRT_PORT_HOLD_MARGIN_PS": "10",
+     "OT_KEY_RESOLVE": "1"
     },
     "col_h10_r2__t1__cl1f5d6c2a": {
      "OT_NATIVE_RESET_SCOPE": "selected",
@@ -9948,7 +9949,8 @@
      "OT_HOLD_FF_MARGIN_PS": "10",
      "OT_PREGRT_HOLD_PORT_MARGIN_PS": "25",
      "OT_S81_SSTN_M5_BLOCK": "1",
-     "OT_GRT_PORT_HOLD_MARGIN_PS": "10"
+     "OT_GRT_PORT_HOLD_MARGIN_PS": "10",
+     "OT_KEY_RESOLVE": "1"
     },
     "col_h10_r1__t1__cl95b37463__pv1a6ec9c2": {
      "OT_RELAY_MID_FIT": "1",
@@ -9956,7 +9958,8 @@
      "OT_HOLD_FF_MARGIN_PS": "10",
      "OT_PREGRT_HOLD_PORT_MARGIN_PS": "25",
      "OT_S81_SSTN_M5_BLOCK": "1",
-     "OT_GRT_PORT_HOLD_MARGIN_PS": "10"
+     "OT_GRT_PORT_HOLD_MARGIN_PS": "10",
+     "OT_KEY_RESOLVE": "1"
     },
     "col_h10_r1__t1__cl95b37463__pv69c7e9a6": {
      "OT_RELAY_MID_FIT": "1",
@@ -9964,7 +9967,8 @@
      "OT_HOLD_FF_MARGIN_PS": "10",
      "OT_PREGRT_HOLD_PORT_MARGIN_PS": "25",
      "OT_S81_SSTN_M5_BLOCK": "1",
-     "OT_GRT_PORT_HOLD_MARGIN_PS": "10"
+     "OT_GRT_PORT_HOLD_MARGIN_PS": "10",
+     "OT_KEY_RESOLVE": "1"
     },
     "col_h10_r1__t1__cl95b37463__pv6a7ae122": {
      "OT_RELAY_MID_FIT": "1",
@@ -9972,7 +9976,8 @@
      "OT_HOLD_FF_MARGIN_PS": "10",
      "OT_PREGRT_HOLD_PORT_MARGIN_PS": "25",
      "OT_S81_SSTN_M5_BLOCK": "1",
-     "OT_GRT_PORT_HOLD_MARGIN_PS": "10"
+     "OT_GRT_PORT_HOLD_MARGIN_PS": "10",
+     "OT_KEY_RESOLVE": "1"
     },
     "col_h10_r1__t1__cl95b37463__pv74ebbc00": {
      "OT_RELAY_MID_FIT": "1",
@@ -9996,7 +10001,8 @@
      "OT_HOLD_FF_MARGIN_PS": "10",
      "OT_PREGRT_HOLD_PORT_MARGIN_PS": "25",
      "OT_S81_SSTN_M5_BLOCK": "1",
-     "OT_GRT_PORT_HOLD_MARGIN_PS": "10"
+     "OT_GRT_PORT_HOLD_MARGIN_PS": "10",
+     "OT_KEY_RESOLVE": "1"
     },
     "col_h10_r1__t1__cl95b37463__pva3a8bfd1": {
      "OT_RELAY_MID_FIT": "1",
@@ -10004,7 +10010,8 @@
      "OT_HOLD_FF_MARGIN_PS": "10",
      "OT_PREGRT_HOLD_PORT_MARGIN_PS": "25",
      "OT_S81_SSTN_M5_BLOCK": "1",
-     "OT_GRT_PORT_HOLD_MARGIN_PS": "10"
+     "OT_GRT_PORT_HOLD_MARGIN_PS": "10",
+     "OT_KEY_RESOLVE": "1"
     },
     "col_h10_r1__t1__cl95b37463__pvce76611c": {
      "OT_RELAY_MID_FIT": "1",
@@ -10012,7 +10019,8 @@
      "OT_HOLD_FF_MARGIN_PS": "10",
      "OT_PREGRT_HOLD_PORT_MARGIN_PS": "25",
      "OT_S81_SSTN_M5_BLOCK": "1",
-     "OT_GRT_PORT_HOLD_MARGIN_PS": "10"
+     "OT_GRT_PORT_HOLD_MARGIN_PS": "10",
+     "OT_KEY_RESOLVE": "1"
     },
     "col_h10_r1__t1__cl95b37463__pve28d14fa": {
      "OT_RELAY_MID_FIT": "1",
