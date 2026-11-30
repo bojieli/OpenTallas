@@ -194,11 +194,11 @@ def main(argv=None):
     if a.cmd == "publish":
         got = []
         by_name = {name_of(u): u for u in units}
-        for line in sh(HOST, "cd %s && for f in */record.json; do printf '%%s\\t' \"${f%%/*}\"; python3 -I -c 'import json,sys; print(json.dumps(json.load(open(sys.argv[1]))))' $f; done"
+        for line in sh(HOST, "cd %s && for f in */record.json; do [ -f $f ] || continue; printf '%%s\\t' \"${f%%/*}\"; python3 -I -c 'import json,sys; print(json.dumps(json.load(open(sys.argv[1]))))' $f; done"
                        % shlex.quote(a.results)).splitlines():
             name, _, doc = line.partition("\t")
             rec = json.loads(doc)
-            if name in by_name and rec.get("verdict") not in ("STATIC",):
+            if name in by_name and rec.get("verdict") not in ("STATIC", "ERROR"):
                 got.append((by_name[name], rec))
         # every export of the same ODB shares the verdict (the same die views)
         same = [(v, r) for u, r in got for v in units if v["odb_sha"] == u["odb_sha"]]
