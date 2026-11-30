@@ -159,6 +159,7 @@ def probe_kit(rundir, design, base):
             m["grt_overflow"] = int(hits[-1])
             break
     out["m"] = m
+    out["resid"] = os.path.exists(os.path.join(base, "5_1_grt.resid_allow.json"))     # FLOW-GRT-RESID accepted residual: not a GRT failure
     files = glob.glob(os.path.join(logs, "*")) + glob.glob(os.path.join(K, "*.log")) + glob.glob(os.path.join(base, "*.odb"))
     out["t"] = max([_mtime(f) for f in files] or [_mtime(base)])
     sos = []
@@ -355,7 +356,7 @@ def stage_cause(k):
     if st == "grt":
         if m.get("drc_running"):
             return "DRC", "detailed route unfinished at %d violations" % m["drc_running"]
-        if m.get("grt_overflow"):
+        if m.get("grt_overflow") and not k.get("resid"):
             return "OVERFLOW", "GRT overflow %d" % m["grt_overflow"]
     for key, name in (("grt_tt_est", "grt"), ("cts_setup", "cts"), ("place_setup", "place")):
         if m.get(key) is not None:

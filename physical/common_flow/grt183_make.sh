@@ -85,6 +85,23 @@ if [ -f "$S" ] && ! grep -qF "OT_GRT_EST_FALLBACK" "$S"; then
   sed -i -E 's#^( *)log_cmd estimate_parasitics -global_routing(.*)$#\1if {[catch {log_cmd estimate_parasitics -global_routing\2} ot_est_e]} { puts "OT_GRT_EST_FALLBACK: estimate_parasitics -global_routing failed ($ot_est_e); placement parasitics, detailed route follows"; log_cmd estimate_parasitics -placement } ;\# OT_GRT_EST_FALLBACK#' "$S"
 fi
 # OT_GRT_EST_FALLBACK end
+# OT_GRT_RESID_SINGLE begin
+# BLK-S81-GRTOVF 11-29 (Fable S81 GRT review): FLOW-GRT-RESID failed the first route at its round limit and routed the whole die again with
+# -allow_congestion (about 5 h per col kit).  Route once with allow-congestion on, then apply the same residual rule to that result right
+# after the first full route (failfast_rules.py gate); above it the stage fails with GRT-0116 as before.  Kits that ask for allow-congestion
+# themselves are unchanged.  'export OT_GRT_RESID_SINGLE = 0' (env or config.mk) = the former two-pass form.
+if [ -f "$S" ] && [ -f "$W/failfast_rules.py" ] && [ "${OT_GRT_RESID_SINGLE:-1}" != 0 ] && [ "${OT_GRT_RESID_MAX:-500}" != 0 ] \
+  && [ "${OT_GRT_ALLOW_CONGESTION:-0}" != 1 ] && ! grep -Eq '^export OT_GRT_(RESID_SINGLE|RESID_MAX)[[:space:]]*=[[:space:]]*0[[:space:]]*$|allow_congestion|OT_GRT_ALLOW_CONGESTION' "$W/config.mk" 2>/dev/null \
+  && grep -q '^ *set_propagated_clock \[all_clocks\]' "$S" && ! grep -qF "OT_GRT_RESID_SINGLE" "$S"; then
+  cat > "$W/grt_resid_gate.tcl" <<OT_RS_TCL
+set ot_rs_rc [catch {exec python3 -I $W/failfast_rules.py gate $W $(date +%s)} ot_rs_out]
+puts \$ot_rs_out
+if {\$ot_rs_rc} { error "GRT-0116 global route finished with congestion above the residual allowance" }
+OT_RS_TCL
+  sed -i "0,/^ *set_propagated_clock \[all_clocks\]/s|^\( *\)set_propagated_clock \[all_clocks\].*|\1source $W/grt_resid_gate.tcl ;# OT_GRT_RESID_SINGLE\n&|" "$S"
+  export OT_GRT_ALLOW_CONGESTION=1
+fi
+# OT_GRT_RESID_SINGLE end
 # OT_GRT_ALLOW_CONG_HOOK begin
 # WF-1 11-14 (COORD class fix, S81-CORES-2 / a85cd525dff: -allow_congestion in GLOBAL_ROUTE_ARGS covers only the FIRST global_route; every
 # later 'global_route -end_incremental' inside repair_timing / repair_design re-parses its flags and raises GRT-0232 again, exit 2 after a
