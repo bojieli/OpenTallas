@@ -386,14 +386,7 @@ def unit(so, hint=None, counted=False):
                 taken.update((rel, rq)); tot += z; disp.append((r, rel))
     tt = ((rec.get("checks") or {}).get("setup_tt") or {}).get("wns_ps")
     ff = ((rec.get("checks") or {}).get("hold_ff") or {}).get("wns_ps")
-    lec_status = "EQUIVALENT" if lec_info else None          # metadata only (OWNER rule 11-29 ~22:20): never a reason to skip a record
-    if not lec_status:
-        for q in sorted(glob.glob(os.path.join(sod, "lec.json")) + glob.glob(os.path.join(os.path.dirname(sod), "lec_routed*", "lec.json")), reverse=True):
-            try:
-                lec_status = json.load(open(q)).get("verdict"); break
-            except (OSError, ValueError, AttributeError):
-                continue
-    o.update(lec_status=lec_status or "NONE", probe=bool(rec.get("probe")))
+    o.update(probe=bool(rec.get("probe")))
     cls, why = known_defect(rec, sod, inp.get("kit"), dbd, lambda p: sha(p, {})[0])
     if cls:
         o.update(known_defect=cls, defect_evidence=why[:400])
