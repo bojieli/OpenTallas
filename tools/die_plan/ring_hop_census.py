@@ -76,7 +76,7 @@ def census(tn, t, path, pins, graph=None):
 
     out = {"trees": [], "fixed_legs": [], "unknown": []}
     if graph is not None:
-        graph.update(preds=preds, succ=succ, pos=pos, movable=movable, hard=hard, seats=seats, insts=insts)
+        graph.update(preds=preds, succ=succ, pos=pos, movable=movable, hard=hard, seats=seats, insts=insts, regs=regs)
     # direct fixed-to-fixed register legs over reach (a pair with no movable register between)
     for n, ss in succ.items():
         for sink, q, sp in ss:
