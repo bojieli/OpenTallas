@@ -1,2 +1,3 @@
 - 2026-11-29 19:40 PST DONE [kv-street-r2] ot-push-main otpush-renewed-glider-3073178 on renewed-glider: rc=0 after 812 s, ended 03:40:15, log none, cmd: ot-push-main 
 - 2026-11-29 19:41 PST DONE [kv-street-r2] ot-push-main otpush-renewed-glider-3605973 on renewed-glider: rc=0 after 59 s, ended 03:41:58, log /srv/opentallas-scratch2/claude/kv-street-r2/push2.out, cmd: ot-push-main 
+- 2026-11-29 20:43 PST DONE [kv-street-r2] ot-push-main otpush-renewed-glider-950254 on renewed-glider: rc=0 after 29 s, ended 04:43:51, log /srv/opentallas-scratch2/claude/kv-street-r2/push3.out, cmd: ot-push-main 
