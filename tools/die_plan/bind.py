@@ -858,6 +858,24 @@ def ft_hop_latched(plan, tn, slot, k):
     return schema.ft_hop_latched(plan, tn, slot, k)
 
 
+def core_input_latch_dropped(plan, tn):
+    """C-NK-LOCKUP-HALF-CYCLE (PATHCENSUS-QC-HEAD 11-29): plan clock.core_input_lockup.no_latch (true | [types]; absent = off,
+    byte-identical) drops the lockup latch of EVERY core_input_lockup bit of type tn.  The pipe registers and latch_except_hb4
+    pads stay; 0 cycles (the latch is cycle-neutral).  Why: the latch launches on the falling edge into a core pin whose check
+    ends about 500-700 ps into the period, so it fails setup by -40 .. -298 ps on 13 QC cb types, while the same check without
+    the latch (lk_whatif.py: arrival at latch D against the core pin's required time, TT setup and FF hold) meets both on every
+    pin.  A type is listed only after that read."""
+    cfg = ((plan or {}).get("clock") or {}).get("core_input_lockup") or {}
+    v = cfg.get("no_latch")
+    if v is None or v is False:
+        return False
+    if v is True:
+        return True
+    if not isinstance(v, list) or not all(isinstance(t, str) for t in v):
+        raise ValueError("clock.core_input_lockup.no_latch must be true or a list of type names")
+    return tn in v
+
+
 def core_input_latch_except_entries(plan, tn, module):
     """Add the exact type's latch exceptions to the existing module-wide entries."""
     cfg = ((plan or {}).get("clock") or {}).get("core_input_lockup") or {}
@@ -875,6 +893,8 @@ def core_input_latch(plan, tn, module, port):
     the FF hold of the register-only path is read on the first build before the key is adopted for a family:
       {"modules": {...}, "types": [...], "pipe": 1, "latch_except": {"<module>": ["<port>", ...]}}"""
     if port not in core_input_lockup(plan, tn, module):
+        return False
+    if core_input_latch_dropped(plan, tn):
         return False
     return port not in core_input_latch_except_entries(plan, tn, module)
 
@@ -5888,6 +5908,8 @@ class Binder:
                         self.__dict__.setdefault("typed_lockup_seen", set()).add((tn, c.module))
                         has_latch = core_input_latch(self.plan, tn, c.module, pn)
                         xbits = {i_ for i_ in core_input_latch_except_bits(self.plan, tn, c.module, pn) if i_ < len(bits)} if has_latch else set()
+                        if core_input_latch_dropped(self.plan, tn):
+                            xbits = set(range(len(bits)))  # no_latch: no bit gets a latch; the hb4 pads below still apply
                         if xbits:
                             has_latch = False  # bit-level exception: the latch is emitted below for the other bits only
                         lk = short_id(f"lk_{sv_id(r)}_{pn}", 100)

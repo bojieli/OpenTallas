@@ -1895,6 +1895,10 @@ def core_input_direct_anchor(raw, tn):
     pad_rows = (cfg.get("latch_except_hb4_by_type") or {}).get(tn) or {}
     ports = {port for ports in latch_rows.values() for port in ports}
     ports.update(bit for pads in pad_rows.values() for bit, count in pads.items() if count == 0)
+    import bind as _B
+    if _B.core_input_latch_dropped(raw, tn):
+        # no latch anywhere in tn: every surviving pipe register keeps its 6-um seat outside the core pin
+        ports.update(port for rows in (cfg.get("modules") or {}).values() for port in rows)
     if not ports:
         return ""
     # A native module may be exported as a differently named LEF master.

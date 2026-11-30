@@ -7,9 +7,12 @@ from pathlib import Path
 out = Path(sys.argv[1]).resolve()
 meta = json.loads((out / "meta.json").read_text())
 base = (out / "session.tcl").read_text().split("\nsource /pc/path_census.tcl")[0]
+db = sys.argv[2] if len(sys.argv) > 2 else ""  # e.g. 4_cts.odb when the census db is gone
 for corner in ("TT", "FF"):
     (out / f"lk_{corner}.tcl").write_text(base + f"\nsource /pc/lk_whatif.tcl\nlk_run /out/lk_{corner}.tsv\nexit\n")
     cmd = [x.replace("OT_CORNER=TT", f"OT_CORNER={corner}") for x in shlex.split(meta["cmd"])]
+    if db:
+        cmd = [("ODB=" + str(Path(x[4:]).parent / db)) if x.startswith("ODB=") else x for x in cmd]
     cmd[-1] = f"/out/lk_{corner}.tcl"
     with open(out / f"lk_{corner}.log", "w") as log:
         rc = subprocess.run(cmd, stdout=log, stderr=subprocess.STDOUT).returncode

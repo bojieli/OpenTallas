@@ -41,6 +41,12 @@ proc pc_census {out n} {
             set bb [$inst getBBox]
             set x [format %.1f [expr {([$bb xMin] + [$bb xMax]) / 2.0 / $dbu}]]
             set y [format %.1f [expr {([$bb yMin] + [$bb yMax]) / 2.0 / $dbu}]]
+            # a hard macro pin: use the pin's own position, not the macro centre (half a tile away)
+            if {[[$inst getMaster] isBlock]} {
+              set pb [[sta::sta_to_db_pin $pin] getBBox]
+              set x [format %.1f [expr {([$pb xMin] + [$pb xMax]) / 2.0 / $dbu}]]
+              set y [format %.1f [expr {([$pb yMin] + [$pb yMax]) / 2.0 / $dbu}]]
+            }
           } e] && ![info exists warned]} { set warned 1; puts "PC_WARN inst $pn: $e" }
           if {[$pin is_driver]} { set kind drv }
         }
