@@ -9,6 +9,7 @@ import shlex
 import subprocess
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 SIX_H = 6 * 3600
@@ -21,14 +22,34 @@ POST_BUDGET_S = float(os.environ.get("OT_HUB_POST_BUDGET_S") or 60)
 _SPENT = [0.0]
 
 
-def budget_ok(post_fn=None):
+# TOOL-SCHED 11-29: the wait-state posts were 53 s of each kit-wave step, run inline.  Inside a wave step they go to one background thread
+# (post.sh runs are serial there, as before) while the step carries on; the interpreter waits for the thread before the tick process exits.
+BACKGROUND = [False]                 # kit_wave.step() turns it on; CLI calls and tests post inline
+BACKGROUND_MAX = 8                   # real background posts one process may queue (~15-20 s each)
+_QUEUED = [0]
+_POOL = [None]
+
+
+def budget_ok(post_fn=None, background=False):
     """True while a budgeted caller may still start a real post this process; always True with a test post_fn."""
-    return post_fn is not None or _SPENT[0] < POST_BUDGET_S
+    if post_fn is not None:
+        return True
+    if background and BACKGROUND[0]:
+        return _QUEUED[0] < BACKGROUND_MAX
+    return _SPENT[0] < POST_BUDGET_S
 
 
-def post(lane, text, post_fn=None, hub="intel2", budgeted=False):
+def post(lane, text, post_fn=None, hub="intel2", budgeted=False, background=False):
     if post_fn is not None:
         return post_fn(lane, text)
+    if background and BACKGROUND[0]:
+        if _QUEUED[0] >= BACKGROUND_MAX:
+            return False
+        if _POOL[0] is None:
+            _POOL[0] = ThreadPoolExecutor(max_workers=1)
+        _QUEUED[0] += 1
+        _POOL[0].submit(_post_real, lane, text, hub)
+        return True                  # queued
     if budgeted and _SPENT[0] >= POST_BUDGET_S:
         return False
     t0 = time.monotonic()

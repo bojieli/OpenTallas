@@ -11870,7 +11870,7 @@ def wait_state_post(die, item, text, cfg=None, now=None, post_fn=None, book_path
             book = json.loads(bp.read_text())
         except (OSError, ValueError):
             book = {}
-        if not HP.budget_ok(post_fn):
+        if not HP.budget_ok(post_fn, background=True):
             return False                      # tick post budget spent: not booked, so the next tick posts it
         if not HP.due(book, f"{die}|{item}|{state}", now):
             return False
@@ -11884,7 +11884,7 @@ def wait_state_post(die, item, text, cfg=None, now=None, post_fn=None, book_path
             os.replace(tmp, bp)
         except OSError:
             pass
-        HP.post("KIT-WAVE", msg, post_fn=post_fn, budgeted=True)
+        HP.post("KIT-WAVE", msg, post_fn=post_fn, budgeted=True, background=True)
         return True
     except Exception:
         return False
@@ -23320,11 +23320,14 @@ def step(AP, ap_dir=None):
     STEP_T.clear()
     launch_safe_cache_clear()
     LAUNCH_SAFE_STATS.update(real=0, hit=0, persisted_hit=0)
+    import hub_post as HP                      # TOOL-SCHED 11-29: wait-state hub posts run beside the step, not inside it
+    hp_bg, HP.BACKGROUND[0] = HP.BACKGROUND[0], True
     t_step = time.time()
     STEP_START[0] = t_step
     try:
         return _step_locked(AP, ap_dir)
     finally:
+        HP.BACKGROUND[0] = hp_bg
         top = sorted(STEP_T.items(), key=lambda kv: -kv[1][1])[:10]
         AP.log(launch_safe_stats_line())
         AP.log(f"KW-STEP-TIMES total={time.time() - t_step:.0f}s " + " ".join(f"{k}={v[0]}x/{v[1]:.0f}s" for k, v in top))
