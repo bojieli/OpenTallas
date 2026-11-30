@@ -16964,8 +16964,12 @@ def latest_spec_issue(cfg, sp, rt, *, candidate=False):
     stamp = str(sp.get("tools_sha") or "")[:12]
     if not rt or stamp != rt:
         return f"runtime {stamp or 'unverified'} versus promoted {rt or 'unverified'}"
-    if sp.get("gen_pins") or sp.get("gen_tools_manifest_sha"):
-        return "generator overlay is pinned; rebind using the promoted runtime"
+    pins = sp.get("gen_pins")
+    if pins:
+        if not isinstance(pins, dict) or str(pins.get("sha") or "")[:12] != rt or _rt_pin_name(pins.get("rt")) != rt:
+            return "generator overlay uses an older or unverified runtime; rebind using the promoted runtime"
+    if sp.get("gen_tools_manifest_sha"):
+        return "generator overlay uses source-tree tools; rebind using the promoted runtime"
     if candidate:
         return ""
     d = (cfg.get("dies") or {}).get(sp.get("die")) or {}
@@ -23198,18 +23202,29 @@ def retire_stale_versions(AP, cfg, st, notices, ap_dir):
         jobs = json.loads((Path(ap_dir) / "state.json").read_text()).get("jobs") or {}
     except (OSError, ValueError):
         jobs = {}
-    roots = []
+    roots, decisions, protected = [], [], set()
     for row in st["items"].values():
         status = row.get("status")
         if status not in {"LAUNCHING", "RUNNING", "ENQUEUED", "ROUTE-HELD"}:
             continue
-        if row.get("q_status") in SIGNED_Q:
-            continue
         job = jobs.get(row.get("q_id")) or {}
-        if str(job.get("status") or "").startswith(("SIGNED", "ARCHIVED", "TRIAL-SIGNED", "DONE", "REVIEW")):
+        root = attempt_root(row)
+        if row.get("q_status") in SIGNED_Q or str(job.get("status") or "").startswith(
+                ("SIGNED", "ARCHIVED", "TRIAL-SIGNED", "DONE", "REVIEW")):
+            if root:
+                protected.add(root)
             continue
         why = row_latest_issue(AP, cfg, row)
+        if why is None:
+            continue  # Unknown identity is never enough to stop an existing unit.
         if not why:
+            if root:
+                protected.add(root)
+            continue
+        decisions.append((row, job, root, why))
+    for row, job, root, why in decisions:
+        if root in protected:
+            AP.log(f"KIT-WAVE LATEST-ONLY {row['die']}/{row['item']}: attempt root is shared with latest or completed work")
             continue
         message = f"LATEST-ONLY: {why}; build again from current inputs"
         AP.log(f"KIT-WAVE SUPERSEDED {row['die']}/{row['item']}@{row.get('attempt')}: {message}")
@@ -23222,8 +23237,7 @@ def retire_stale_versions(AP, cfg, st, notices, ap_dir):
             pass
         for unit in dict.fromkeys(u for u in units if u):
             AP.sh(["systemctl", "--user", "stop", "--no-block", unit], timeout=15)
-        root = attempt_root(row)
-        if root and (any(units) or status == "ENQUEUED"):
+        if root and (any(units) or row["status"] == "ENQUEUED"):
             roots.append(root)
         row.update(status="CANCELLED", **{"class": "SUPERSEDED"}, updated=time.time(), reason=message)
         notices.setdefault(row["die"], []).append(f"{row['item']}: {message}")
