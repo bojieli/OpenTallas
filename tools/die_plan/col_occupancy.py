@@ -833,6 +833,8 @@ class Ctx:
         self.at = SL.pins_by_bus(P, tn)
         self.buses = {b["name"]: b for b in self.t.get("buses", [])}
         self.pins_dirs = [Path(p) for p in pins_dirs]
+        if rtl_dirs:
+            SL.register_bound_widths(tn, self.t, rtl_dirs)
         self.bitmap = bound_bitmap(tn, rtl_dirs)     # {inst: (c_i {(bus, bit): index}, c_o {...})} or None
         self._cp = {}
         self._st = {}

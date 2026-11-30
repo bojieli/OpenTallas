@@ -513,3 +513,17 @@ def test_self_bunch_of_the_leaf_end_legs_is_carried_with_the_leaf_for_route_and_
     col = CO.Geom("is0:x>leaf")
     col.add_legs(V=[[470.5, 100.0, 300.0]] * (n * 2))
     assert occ.try_geom(col).get(("vdem", CO.CAPACITY, "*"), 0) > 0
+
+
+def test_narrow_bound_bus_sizes_channel_columns_like_the_kit(tmp_path):
+    tn = "narrow_t"
+    t = {"buses": [{"name": "x_o", "width": 8, "dir": "out", "face": "E"}]}
+    (tmp_path / f"{tn}.sv").write_text("  ot_dp_st #(.W(4)) u_bout_x_o (.clk(clk));\n")
+    pins = {"x_o": {k: (100.0, float(k)) for k in range(9)}}
+    e = {"core": "u", "core_bits": [0, 1, 2, 3], "conn": "bus:x_o"}
+    SL.register_bound_widths(tn, t, [str(tmp_path)])
+    st, nb = SL.chain_starts(None, tn, t, e, t["buses"][0], pins)
+    assert (sorted(st), nb) == ([0, 1, 2, 3, 4], 5)
+    SL.register_bound_widths(tn, t, [])
+    st, nb = SL.chain_starts(None, tn, t, e, t["buses"][0], pins)
+    assert (sorted(st), nb) == ([0, 1, 2, 3, 8], 9)

@@ -1065,11 +1065,32 @@ def _pins(P, tn):
     return out
 
 
+BOUND_W = {}   # {(type, bus): bound face-register width}; the kit sizes channel columns from it (W + 1), not the plan width
+
+
+def register_bound_widths(tn, t, rtl_dirs):
+    """read the face-register widths of the type's bound RTL (as kit_istations.bound_bus_width); a bus narrower than the
+    plan puts the epoch on pin [W] and column bit b at (b + .5) / (W + 1)"""
+    for k in [k for k in BOUND_W if k[0] == tn]:
+        del BOUND_W[k]
+    f = next((p for p in (Path(d) / f"{tn}.sv" for d in rtl_dirs or ()) if p.exists()), None)
+    if f is None:
+        return
+    import gen_rtl
+    txt = f.read_text()
+    for b in t.get("buses", []) or []:
+        w = re.findall(rf"\bot_dp_ste?\s+#\(\.W\((\d+)\)\)\s+u_b(?:in|out)_{re.escape(gen_rtl.sv_id(b['name']))}\s*\(", txt)
+        if len(w) == 1 and 0 < int(w[0]) < b.get("width", 0):
+            BOUND_W[(tn, b["name"])] = int(w[0])
+
+
 def chain_starts(P, tn, t, e, b, pins):
     """{bit: (x, y)} kit starts of a per-bit chain (core chains: kit_istations.chain_starts; bus chains: the face pins)"""
     bp = pins.get(b["name"], {})
     W = len(bp) - 1
     if e.get("core"):
+        if not e.get("start_core"):
+            W = BOUND_W.get((tn, b["name"]), W)
         st = _kit().chain_starts(tn, t, e, b, None if e.get("start_core") else W, None, bp)
         keep = {int(x) for x in e["core_bits"]} | {max(st)}
         return {k: v for k, v in st.items() if k in keep}, max(st) + 1
