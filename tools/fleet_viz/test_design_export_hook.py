@@ -30,7 +30,7 @@ class HookTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             b = pathlib.Path(d) / 'attempt_3/gen/kv3_hgi/run/results/asap7/dp_kv3_hgi/base'; b.mkdir(parents=True)
             for f in ('3_place.odb', '4_1_cts.odb', '5_1_grt.odb'): (b / f).write_text('x')
-            J = types.SimpleNamespace(host='epyc9', dx_sent=set(),
+            J = types.SimpleNamespace(host='epyc9', dx_sent=set(), signed_near=lambda unit: True,   # OWNER 11-12: only signed units are held
                                       dx=dict(ledger=set(), paths=set(), names={'kv3_hgi'}, stages=H.STAGES))
             hold = lambda: ac.Job.dx_hold(J, d)
             self.assertIn('5_1_grt.odb', hold() or '')                 # best routed stage, not 4_1_cts
