@@ -34513,3 +34513,4 @@ FAILED [AUTOPILOT 95f0eda1b550] 2026-11-30 09:38:39 PST AUTOPILOT -> KIT-WAVE-12
   [redirect] S81-DSDVDENS -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-11-30 12:09 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> S81-SERDESRC, S81-INT-R3; cc FP-CONVERGE-S81] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): S81 rm_bankwrite_1130 PLACE-GP 5h20m epyc9:/srv/opentallas-scratch2/claude/S81-SERDESRC/rm_bankwrite_1130/gen/serdes__t12/vis_review/place-gp-1130-0645PST
   [redirect] S81-SERDESRC -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-11-30 12:09 PST DONE 12:09 hourly: 634 any / 492 current (+0 / +0 vs 11:05). VIS-COVERAGE: 413/518 types with a verdict (80%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
