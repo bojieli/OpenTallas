@@ -5709,7 +5709,7 @@
     "src_manifest": "verify"
    },
    "src_manifest_hash": "121aa2c4217fa7a88cb2f9a93ce9973be6cb4d5884c82f56893cc017d25ed366",
-   "tools_sha": "7a4ba2b79cffa74a220ba47006895232093b7d80",
+   "tools_sha": "current",
    "prev_widen1116": {
     "gen_host": "epyc10",
     "gen_hosts": [
@@ -6250,7 +6250,8 @@
    "derive_exclude_hosts": [
     "epyc2"
    ],
-   "launch_plan_review_required": true
+   "launch_plan_review_required": true,
+   "tools_sha_prev_sharedcode": "7a4ba2b79cffa74a220ba47006895232093b7d80"
   },
   "s81": {
    "enabled": true,
@@ -43638,7 +43639,7 @@
     "src_manifest": "verify"
    },
    "src_manifest_hash": "4f0adfcde697fd82ef9a064aed0f69463291b95dcdf79e7460eea7e8f2b8641f",
-   "tools_sha": "b71c5218e0b5f4acad7d41c239464bb36c1eaf0d",
+   "tools_sha": "current",
    "prev_treeswitch1116": {
     "src": "kw45-history:src_head_pin_e594a73db756",
     "src_manifest_hash": "2f6af4b15fce5050fbbf5c2ce6f348e46b1cb34f85f379fb650f0c4ef48fe1f9",
@@ -43830,7 +43831,8 @@
    "launch_plan_review_required": true,
    "w10_probe_items": [],
    "item_env_note_w13q": "HEAD-FORM-R3 2026-11-27 W13q env rows (staged before the 21:00 cut so the first W13q kits carry them; none of the three types is in the W12f only_items, so no W12f launch changes): OT_CLAND_STRIP_DENS=1.5 for hd_spn_end (C-SPN-END-STRUCT, probe 3_place 8ada4aa816a9 p90 28.27 GRT0; revert if the W13 hd_spn_end place shows pin_reg_p90 > 30 or GRT overflow), hd_host_e (PINREG-W13, probe p90 27.52 GRT0; revert with the coll_i1 row if the r2r_count 68->104 judgement is worse or CTS pin access under strips is not clean), hd_ctl (PINREG-W13 with budgets.cland_pinslot_dense_types, probe p90 29.78; revert if CTS pin access is not clean or p90 > 30). If W13q is not applied at 21:00, these three keys are removed again (prior value: unset, die_gen_env 1.0).",
-   "take_states_note_w13": "HEAD-FORM-R3 11-27 (HEAD-INT-R3 PINREG ruling (a), COORD 21:00 cut): CREDITED-UNVERSIONED added so the PINREG-W13 hd_host_e rebuild launches; scope stays only_items (hd_host_w, hd_mesh, hd_serdes are CREDITED-UNVERSIONED but outside only_items)"
+   "take_states_note_w13": "HEAD-FORM-R3 11-27 (HEAD-INT-R3 PINREG ruling (a), COORD 21:00 cut): CREDITED-UNVERSIONED added so the PINREG-W13 hd_host_e rebuild launches; scope stays only_items (hd_host_w, hd_mesh, hd_serdes are CREDITED-UNVERSIONED but outside only_items)",
+   "tools_sha_prev_sharedcode": "b71c5218e0b5f4acad7d41c239464bb36c1eaf0d"
   },
   "qwen_compute": {
    "private_retired_specs_qcglue_1125": [
