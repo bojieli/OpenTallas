@@ -1359,12 +1359,25 @@ SKIP_KEYS = {"buses", "ft_slots", "die_ft_bands", "internal_stations", "hard_cor
 NONRECT_UM = {"legs_um", "cell_wh_um", "kit_core_margins_um", "bit_site_cell_um", "track_offset_um", "outline_um"}
 
 
+def carry_stack_windows(row, base_rect, base_stack):
+    """A reserved-site row's stack_um windows lie inside its rect_um (gen_phys.stack_rects): they move rigidly with it.
+    Walking them as rects of their own moved each by its own centre's displacement, out of the rect (HEAD hd_mesh,
+    11-29: 53 windows outside, clk_land_clear ValueError)."""
+    if not (base_rect and base_stack and row.get("rect_um")):
+        return
+    dx, dy = row["rect_um"][0] - base_rect[0], row["rect_um"][1] - base_rect[1]
+    row["stack_um"] = [[round(s[0] + dx, 4), round(s[1] + dy, 4), round(s[2] + dx, 4), round(s[3] + dy, 4)]
+                       for s in base_stack]
+
+
 def walk_follow(x, fol, key=None):
     if isinstance(x, dict):
+        base_rect, base_stack = x.get("rect_um"), x.get("stack_um")
         for k, v in x.items():
             if k in SKIP_KEYS:
                 continue
             x[k] = walk_follow(v, fol, k)
+        carry_stack_windows(x, base_rect, base_stack)
         return x
     if isinstance(x, list):
         if x and all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in x):

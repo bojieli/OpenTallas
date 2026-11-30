@@ -1618,3 +1618,29 @@ def test_tap_repair_density_mode_moves_a_covered_added_tap(monkeypatch, tmp_path
     assert not any(a < x < c and b < y < d for a, b, c, d in placement_boxes(t, halo=clear).values())
     assert abs(x - base[0]) >= clear - 1e-6 or abs(y - base[1]) >= clear - 1e-6
     assert [e["name"] for e in t["clock"]["added_taps"]] == ["clk_t1", "clk_t2"]
+
+
+def test_reserved_site_stack_windows_move_with_their_rect():
+    """HEAD hd_mesh 11-29: the free remap moved each stack_um window by its own centre, out of rect_um."""
+    import copy
+    import street_rule as SR
+    base = {"reserved_sites_um": [{"rect_um": [10.0, 20.0, 14.0, 29.0],
+                                   "stack_um": [[10.0, 20.0, 12.0, 21.0], [12.0, 28.0, 14.0, 29.0]]}]}
+    new = copy.deepcopy(base)
+    f = lambda x, y: (x * 2.0, y)          # a stretch: different displacement at every x
+    SR._remap_walk(base, new, f, [], "clock")
+    row = new["reserved_sites_um"][0]
+    dx = row["rect_um"][0] - 10.0
+    assert dx != 0
+    assert row["stack_um"] == [[10.0 + dx, 20.0, 12.0 + dx, 21.0], [12.0 + dx, 28.0, 14.0 + dx, 29.0]]
+    r = row["rect_um"]
+    assert all(r[0] <= s[0] < s[2] <= r[2] and r[1] <= s[1] < s[3] <= r[3] for s in row["stack_um"])
+
+
+def test_walk_follow_keeps_stack_windows_inside_rect():
+    import core_place as CP
+    row = {"rect_um": [10.0, 20.0, 14.0, 29.0], "stack_um": [[10.0, 20.0, 12.0, 21.0]]}
+    fol = lambda p: [p[0] + 5.0, p[1]] if p[0] > 11.5 else None     # rect centre rides, the window centre would not
+    CP.walk_follow(row, fol)
+    assert row["rect_um"] == [15.0, 20.0, 19.0, 29.0]
+    assert row["stack_um"] == [[15.0, 20.0, 17.0, 21.0]]

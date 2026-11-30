@@ -2087,6 +2087,8 @@ def _remap_walk(x0, x1, f, R0, key=None):
             if k in CP.SKIP_KEYS or k in SIZE_KEYS or k not in x0:
                 continue
             x1[k] = _remap_walk(x0[k], x1[k], f, R0, k)
+        if "stack_um" in x1:
+            CP.carry_stack_windows(x1, x0.get("rect_um"), x0.get("stack_um"))
         return x1
     if isinstance(x0, list) and isinstance(x1, list):
         if x1 and all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in x1):
