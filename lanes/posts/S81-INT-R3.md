@@ -305,3 +305,4 @@
   FAIL_route make exit 2: 5_1_grt.log: [ERROR GRT-0116] Global routing finished with congestion. Check the congestion regions in the DRC Viewer.
   ot-run: RAN on epyc7 (unit oth-ubuntu-397881-1796008075): exit 2
   [redirect] S81-COLUMN -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-11-29 23:44 PST DIED [S81-INT-R3] ot-run oth-ubuntu-3987033-1796017043 on outgoing-giraffe: rc=1 after 7614 s, ended 07:44:06, log /srv/opentallas-scratch2/claude/S81-INT-R3/hb4verify/runver.log, cmd: --priority die --hosts epyc8 --disk 20 --mem 400 --threads 48 --dir /srv/opentallas-scratch2/claude/S81-INT-R3/hb4verify -- bash runver.sh | class=BIND-FAIL cause={"verdict": "FAIL", "compared": 9038968, "matched": 4973796, "mismatched": 362033, "glue_unmatched": 3703139, 
