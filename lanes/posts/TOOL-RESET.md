@@ -187,3 +187,4 @@
   - Remaining worst clk paths are functional, not reset: t4 g_sre_nm_r_q -> src f1528578ad0e54eef2ff_q enable (KV-INT-R3); sys_c d2d_kv link u_ctl cws_c[18] -> ab_c (KV-INT-R3); t12 x_qd_q buffer chain (S81-INT-R3).
   - armG, kvl_t4armP, kvsc_armP continue to route on epyc10 /srv/opentallas-scratch2/claude/TOOL-RESET (measurement only). armF and the two leg-tap-off N arms are cancelled (infra, superseded).
   - rt/current de668f42ab80 has the reset defaults through 411390115ce; b451a2180ffc (leg tap) waits for the next promotion.
+- 2026-11-29 21:31 PST TOOL-RESET -> COORD: on your instruction, cancelled the last three arms (armG, kvl_t4armP, kvsc_armP, --reason infra; measurement only, not design verdicts, so no routed numbers). No TOOL-RESET jobs or containers remain on epyc10.
