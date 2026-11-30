@@ -166,6 +166,13 @@ def tree_sites(path, cell_um=None):
     return [(tuple(xy), f"{tag}:{n}") for n, xy in d["sites"].items()]
 
 
+def tree_native_origins(path):
+    """True for a physical-DME kit tree (meta.physical_dme): its 'sites' are native cell lower-left origins, the form
+    ctree.tcl places.  Reading them as cell centres shifts every window by half a cell (0.81 um): HEAD dme8 11-29, 13,343
+    die clock bodies outside their reserved seats while the self-check said 0 uncovered (C-RESERVE-SITE-ORIGIN)."""
+    return bool((json.loads(Path(path).read_text()).get("meta") or {}).get("physical_dme"))
+
+
 def apply_to_kit(P, kit_dir, windows_by_type, smod, dry_run=False, max_boxes=None):
     """patch kit_dir/abstracts/<module>.lef of every type with windows; keep the original as .precut"""
     res = {}
@@ -194,9 +201,10 @@ def run(plan, kit_dir, margin_um=0.25, dry_run=False, max_boxes=None):
     import schema as S
     P = S.Plan(S.load(plan), Path(plan))
     smod = D.standin_module_names(P)
-    sites = tree_sites(Path(kit_dir) / "clock" / "tree.json")
+    tree = Path(kit_dir) / "clock" / "tree.json"
+    sites = tree_sites(tree)
     # sites are PLACED cells: no plan-site snap slack, only the margin
-    win, recs = D.island_windows(P, sites, snap=0.0, margin=margin_um)
+    win, recs = D.island_windows(P, sites, snap=0.0, margin=margin_um, native_origins=tree_native_origins(tree))
     res = apply_to_kit(P, kit_dir, win, smod, dry_run, max_boxes)
     rep = dict(schema="ot_abstract_cutout/1", sites=len(sites), margin_um=margin_um, max_boxes=max_boxes, types_with_windows=len(win),
                windows=sum(len(v) for v in win.values()),

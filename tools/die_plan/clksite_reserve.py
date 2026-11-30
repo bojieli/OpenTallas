@@ -300,6 +300,12 @@ def main(argv=None):
     else:
         import abstract_cutout as AC
         sites = [s for p in a.tree for s in AC.tree_sites(p)]
+        # the tree states its own origin convention; --native-origins stays for trees without the meta key
+        native = {AC.tree_native_origins(p) for p in a.tree}
+        if len(native) > 1:
+            ap.error("--tree files mix native-origin (physical DME) and centre-origin sites")
+        a.native_origins = a.native_origins or native.pop()
+        print("SITE-ORIGINS " + ("native lower-left" if a.native_origins else "cell centre"))
         win, _ = D.island_windows(P, sites, snap=0.0, margin=a.margin_um, native_origins=a.native_origins)
     if a.types_uncovered and a.from_islands:
         ap.error("--types-uncovered needs --tree")
