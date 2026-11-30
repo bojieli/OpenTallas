@@ -145,3 +145,56 @@ def test_one_default_mechanism_kit_wave_env_to_kit_block():
     c = {"dies": {"s81": {"event": "e", "counted_items": ["t_signed"]}}}
     assert GP.toolplace_lines(KW.toolplace_default(c, "s81", "t_open"))[1] == "export OT_TOOLPLACE = 1"
     assert GP.toolplace_lines(KW.toolplace_default(c, "s81", "t_signed")) == []
+
+
+PORT_MOCK = r"""
+proc mkport {n pin port} { global st; set st($n) FIRM
+  interp alias {} I_$n {} portinst $n $pin $port
+  interp alias {} IT_$n {} iterm $n $pin $port
+  interp alias {} MT_$n {} mterm $pin
+  interp alias {} NET_$n {} pnet $port
+  interp alias {} BT_$port {} bterm $port }
+proc portinst {n pin port m args} { global st
+  switch -- $m { getName { return $n } getPlacementStatus { return $st($n) } setPlacementStatus { set st($n) [lindex $args 0] }
+                 getITerms { return [list IT_$n] } } }
+proc iterm {n pin port m} { switch -- $m { getMTerm { return MT_$n } getNet { return NET_$n } getInst { return I_$n } isOutputSignal { return [expr {$pin ne "D"}] } isInputSignal { return [expr {$pin eq "D"}] } } }
+proc mterm {pin m} { switch -- $m { getName { return $pin } getSigType { return SIGNAL } } }
+proc pnet {port m} { switch -- $m { getBTerms { return [list BT_$port] } getITerms { return {} } } }
+proc bterm {port m} { switch -- $m { getName { return $port } } }
+"""
+
+
+def _procs():
+    return (HERE / "toolplace_portreg_procs.tcl").read_text()
+
+
+def test_pin_registers_stay_firm(tmp_path):
+    """TOOLPLACE-PORTREG-1129 (FABLE-RC-S81: ft6_o last station + E/cland:collector dup released, opposite-face pins 32 -> 155)"""
+    if not shutil.which("tclsh"):
+        pytest.skip("tclsh unavailable")
+    (tmp_path / "ot_face_flops.txt").write_text(
+        "st_a\tst3\t1\t2\tx\nlast_q\tlst6\t1\t2\tx\ncoll_e\tE\t1\t2\tp\ncoll_e\tcland:collector:rst_root_n\t1\t2\t-\n")
+    body = MOCK + PORT_MOCK + "mk st_a FIRM\nmk coll_e FIRM\nmkport last_q Q ft6_o\n" + _procs() + _proc()
+    script = (f"set ::env(RESULTS_DIR) {tmp_path}\nset ::env(OT_TOOLPLACE_UNSEAT) 1\n" + body +
+              "\nff_toolplace_unseat\nforeach k [lsort [array names st]] { puts \"S $k $st($k)\" }\n")
+    r = subprocess.run(["tclsh"], input=script, text=True, capture_output=True, timeout=60)
+    assert r.returncode == 0, r.stderr
+    s = _states(r)
+    assert s["st_a"] == "PLACED" and s["last_q"] == "FIRM" and s["coll_e"] == "FIRM", r.stdout
+    kept = (tmp_path / "ot_toolplace_portregs.txt").read_text()
+    assert "last_q\tlst6\tport:ft6_o" in kept and "coll_e\tcland:collector:rst_root_n\tface:E" in kept
+    assert "kept 2 pin registers FIRM" in r.stdout
+    r = subprocess.run(["tclsh"], input=script.replace("set ::env(OT_TOOLPLACE_UNSEAT) 1\n", "set ::env(OT_TOOLPLACE_UNSEAT) 1\nset ::env(OT_TOOLPLACE_KEEP_PORTREG) 0\n"),
+                       text=True, capture_output=True, timeout=60)
+    assert _states(r)["last_q"] == "PLACED", r.stdout
+
+
+def test_face_flops_carries_the_port_procs_and_check_is_staged(tmp_path):
+    assert _procs().strip() in FF
+    cfg = list(GP.toolplace_lines({"OT_TOOLPLACE": "1"}))
+    out = GP.toolplace_check_lines(cfg, tmp_path)
+    assert out == ["export POST_DETAIL_PLACE_TCL = /work/post_dpl_toolplace_chain.tcl"]
+    assert (tmp_path / "toolplace_portreg_check.tcl").exists() and (tmp_path / "toolplace_portreg_procs.tcl").exists()
+    assert "source /work/toolplace_portreg_check.tcl" in (tmp_path / "post_dpl_toolplace_chain.tcl").read_text()
+    assert GP.toolplace_check_lines([], tmp_path / "none") == []
+    assert "cfg += toolplace_check_lines(cfg, kd)" in GPS

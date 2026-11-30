@@ -63,6 +63,16 @@ def cts_ndr_lines(env=None):
             if env.get("OT_CTS_NO_NDR") == "1" else [])
 
 
+def toolplace_check_lines(cfg, kd):
+    """TOOLPLACE-PORTREG-1129: a kit whose toolplace block releases seats (OT_TOOLPLACE_UNSEAT = 1) gets the post-detailed-place
+    port-to-pin-register distance check (toolplace_portreg_check.tcl, advisory) chained on POST_DETAIL_PLACE_TCL; else no lines, no file"""
+    if "export OT_TOOLPLACE_UNSEAT = 1" not in cfg:
+        return []
+    for f in ("toolplace_portreg_check.tcl", "toolplace_portreg_procs.tcl"):
+        shutil.copyfile(Path(__file__).with_name(f), Path(kd) / f)
+    return stage_hook_lines(cfg, kd, "POST_DETAIL_PLACE_TCL", ["toolplace_portreg_check.tcl"], "post_dpl_toolplace_chain.tcl")
+
+
 def toolplace_lines(env=None, cfg=()):
     """PILOT-TOOLPLACE 11-28 (owner pilot via COORD: "do all the tooling"; question: do S81 leaf failures go away when the TOOLS place
     relays, buffers and clock taps instead of the generator seating them at plan coordinates?).  DEFAULT ON since 11-29 (COORD ruling
@@ -9316,6 +9326,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     cfg += latch_restore_hook_lines(cfg, kd)
     cfg += rst_tree_cfg(P.types[tn])[0]   # TOOL-RESET T2, default on (COORD 506f8ff; clock.rst_tree false / OT_RST_TREE=0 = off)
     cfg += toolplace_lines(cfg=cfg)   # PILOT-TOOLPLACE 11-28; default on 11-29 via kit_wave.toolplace_default (gen env OT_TOOLPLACE=1; last: overrides)
+    cfg += toolplace_check_lines(cfg, kd)   # TOOLPLACE-PORTREG-1129: post-DPL port-to-pin-register distance check (advisory)
     cfg += orpatch_lines()     # TOOL-ORPATCH 11-28, opt-in patched-image knobs (OT_GRT_NET_LAYERS, OT_GPL_TD_OVERFLOW)
     cfg += _multivt_cfg(kd)    # TOOL-MULTIVT 11-29, opt-in OT_MULTIVT=lvt|lvt+slvt (LVT/SLVT for STA + resizer; synth stays RVT)
     cfg += orpatch_post_gpl_lines(cfg, kd)   # TOOL-ORPATCH O2 11-29, opt-in OT_EST_NET_LAYERS=1 (last: chains the kit's POST_GLOBAL_PLACE_TCL)
