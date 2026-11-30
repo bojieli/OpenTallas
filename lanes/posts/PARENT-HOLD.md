@@ -1,0 +1,1 @@
+- 2026-11-29 21:33 PST DONE [PARENT-HOLD] ot-run oth-ubuntu-1711357-1796016280 on renewed-glider: rc=0 after 524 s, ended 05:33:22, log /srv/opentallas-scratch2/claude/PARENT-HOLD/run/s81_head/sta.log, cmd: --hosts epyc9 --mem 64 --threads 8 --disk 20 --dir /srv/opentallas-scratch2/claude/PARENT-HOLD --max-wait 900 -- bash /srv/opentallas-scratc
