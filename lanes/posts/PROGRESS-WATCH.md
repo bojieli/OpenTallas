@@ -669,3 +669,4 @@
 - 2026-11-30 01:51 PST ALERT NO-ADVANCE qwen_kvsys: 17 item(s) with 2+ attempts in 6 h ending on the same failing stage with an unchanged input digest (kv3_hg_v1p4 x3@gen_lint, kv3_pv_v2ne x3@gen, kv3_pv_v7e x3@gen)
 - 2026-11-30 02:01 PST ALERT NO-ADVANCE s81: 17 item(s) with 2+ attempts in 6 h ending on the same failing stage with an unchanged input digest (dsdv_slice_c1x_C__t5 x2@gen, dsdv_slice_c1x_C__t6 x2@gen, dsdv_slice_c1x_C__t7 x2@gen)
 - 2026-11-30 03:02 PST ALERT NO-ADVANCE s81: 20 item(s) with 2+ attempts in 6 h ending on the same failing stage with an unchanged input digest (svc_hi_dsdv_svc_rs__t1 x2@kit_rtl, dsdv_slice_c1x_C__t5 x2@gen, dsdv_slice_c1x_C__t7 x2@gen)
+- 2026-11-30 04:18 PST ALERT [PROGRESS-WATCH -> COORD] TICK-DEAD: no autopilot TICK-TIMES line since 03:54:34 (23 min; no launch or classify meanwhile) running tick started 04:09:27, last mark 'after under_use'. Look: systemctl --user status autopilot.service; autopilot/tick_stack.log
