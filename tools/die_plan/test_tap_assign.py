@@ -303,8 +303,8 @@ def test_min_sinks_merge_and_rollback():
     assert b.count("clk_t1") == 20 and rep["B"]["under_min"] == 1              # cannot fit whole under target: rolled back
     rep, _, b, _ = ta.run(d, method="nearest", pitch=0, min_sinks=100, target=310, lat_ref_box=0)
     assert set(b) == {"clk"} and rep["B"]["under_min"] == 0                    # 11-29: the latency pass dissolves it inside the cap
-    rep, _, b, per = ta.run(d, method="nearest", pitch=0, min_sinks=100, target=310)
-    # merge cost (default): dissolving would put 320 sinks on a ~122 um box, over the reference tap; the pass fills clk_t1 to the minimum
+    rep, _, b, per = ta.run(d, method="nearest", pitch=0, min_sinks=100, target=310, lat_ref_box=110)
+    # merge cost (opted in): dissolving would put 320 sinks on a ~122 um box, over the reference tap; the pass fills clk_t1 to the minimum
     assert rep["B"]["under_min"] == 0 and b.count("clk_t1") >= 100 and b.count("clk") + b.count("clk_t1") == 320
     assert max(r["lat_ps"] for r in per["B"].values()) <= rep["params"]["lat_ref_ps"]
 
@@ -1065,7 +1065,7 @@ def test_run_merge_cost_is_the_default_and_tightens_heavy_boxes():
     taps = {f"t{i}{j}": (32.5 + 65 * i, 32.5 + 65 * j) for i in range(4) for j in range(4)}
     d = dump(die=(0, 0, 400, 400), taps=taps, sinks=blob(1600, 130, 130, 130))
     off, _, _, per_off = ta.run(d, pitch=0, target=300, cap=600, span=300, lat_rounds=0, lat_ref_box=0)
-    on, _, _, per_on = ta.run(d, pitch=0, target=300, cap=600, span=300, lat_rounds=0)
+    on, _, _, per_on = ta.run(d, pitch=0, target=300, cap=600, span=300, lat_rounds=0, lat_ref_box=110)
     assert off["params"]["lat_ref_box"] == 0 and off["params"]["lat_ref_ps"] is None
     assert on["params"]["lat_ref_box"] == 110 and abs(on["params"]["lat_ref_ps"] - ta.lat_ps(300, 110)) < 0.06
     for r in (off, on):
@@ -1097,6 +1097,8 @@ def test_cli_and_kit_knob_for_the_merge_cost(tmp_path):
     dp = write(tmp_path, d)
     j = tmp_path / "r.json"
     assert ta.main(["report", str(dp), "--kit", "--target", "300", "--json", str(j)]) in (0, 3)
+    assert json.loads(j.read_text())["params"]["lat_ref_box"] == 0                # opt-in
+    assert ta.main(["report", str(dp), "--kit", "--target", "300", "--lat-ref-box", "110", "--json", str(j)]) in (0, 3)
     assert json.loads(j.read_text())["params"]["lat_ref_box"] == 110
     assert ta.main(["report", str(dp), "--kit", "--target", "300", "--lat-ref-box", "0", "--json", str(j)]) in (0, 3)
     assert json.loads(j.read_text())["params"]["lat_ref_box"] == 0

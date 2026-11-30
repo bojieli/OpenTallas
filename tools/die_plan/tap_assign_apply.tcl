@@ -20,8 +20,8 @@
 # Latency (COORD 11-29): the tool balances predicted tap insertion (tap_assign.py item 5; OT_TAP_ASSIGN_LAT_ROUNDS 0 = off,
 # OT_TAP_ASSIGN_LAT_WINDOW_PS, OT_TAP_ASSIGN_LAT_XPAIR_PS) and writes $dir/tap_assign.lat.tsv: per tap the predicted insertion and the
 # delay to add to reach OT_TAP_TARGET_PS (information for the plan; the kit pads on measured insertion in tap_balance.tcl).
-# Merge cost (COORD d34f1750, default on): a merge or move that takes a tap's predicted insertion over the reference tap (the target
-# load on a OT_TAP_ASSIGN_LAT_REF_BOX_UM box, default 110 um W+H) must be paid by the cross-tap pairs it joins; 0 = off.  The fallback
+# Merge cost (opt-in, OWNER 11-29: worse post-CTS timing as a default): a merge or move that takes a tap's predicted insertion over the reference tap (the target
+# load on a OT_TAP_ASSIGN_LAT_REF_BOX_UM box, 110 um W+H when opted in) must be paid by the cross-tap pairs it joins; unset / 0 = off.  The fallback
 # keeps the span (ACCEPT line: fallback_overspan = the sinks no tap could take inside it).
 # The later clock_taps.tcl passes (cap pass, pair / chain / reset affinity, landing seam, reset split, hop latches, pinreg, relay
 # cohort) still run after it; with the assignment inside cap and span the cap pass has nothing to move.

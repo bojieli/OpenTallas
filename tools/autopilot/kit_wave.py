@@ -5653,10 +5653,11 @@ def multivt_default(cfg, die, item):
     return {"OT_MULTIVT": MULTIVT_DEFAULT}
 
 
-# TOOL-TAPASSIGN 11-29 (COORD ruling 506f8ff): latency-aware tap_assign + span guard, advisory in-kit gate, is the default of
-# every unclosed type: OT_TAP_ASSIGN=TAP_ASSIGN_DEFAULT.  Same signal and exclusions as multivt_default: die listed (hbm is a
-# separate target), die option tap_assign_default not false, item (or its strip-piece base) not in counted_items, and neither
-# die_gen_env nor the item's item_env names OT_TAP_ASSIGN (an explicit value, "off" or null wins).
+# TOOL-TAPASSIGN 11-29: OT_TAP_ASSIGN is OPT-IN again (OWNER 11-29 ~22:35 "switch off the defaults with measured harm":
+# post-CTS setup / hold worse on QC tt_ctlm and S81 t27 (B7 vs B6), HEAD lep0N_w GRT overflow 4768 -> 15080).  A die opts in with
+# die option tap_assign_default true (every unclosed type then gets OT_TAP_ASSIGN=TAP_ASSIGN_DEFAULT: die listed, item or its
+# strip-piece base not in counted_items, neither die_gen_env nor item_env names OT_TAP_ASSIGN); one type opts in with item_env
+# OT_TAP_ASSIGN=apply|report.  Re-enable as a default only after a measured improvement.
 TAP_ASSIGN_DEFAULT_DIES = MULTIVT_DEFAULT_DIES
 TAP_ASSIGN_DEFAULT = "apply"
 
@@ -5664,7 +5665,7 @@ TAP_ASSIGN_DEFAULT = "apply"
 def tap_assign_default(cfg, die, item):
     """{"OT_TAP_ASSIGN": TAP_ASSIGN_DEFAULT} when the die default applies to die/item, else {}"""
     d = ((cfg or {}).get("dies") or {}).get(die)
-    if die not in TAP_ASSIGN_DEFAULT_DIES or not isinstance(d, dict) or d.get("tap_assign_default", True) is False:
+    if die not in TAP_ASSIGN_DEFAULT_DIES or not isinstance(d, dict) or d.get("tap_assign_default") is not True:
         return {}
     counted = set(d.get("counted_items") or [])
     if item in counted or piece_base(item) in counted:
@@ -5720,7 +5721,7 @@ def pad_chain_site_default(cfg, die, item):
 
 def wave_gen_env(cfg, die, item):
     """the gen env a wave attempt of die/item gets now: die flow_tag -> OT_FLOW_TAG, die_gen_env + item_env (validated), stops_off cell waiver,
-    the multi-VT die default (multivt_default), the tap_assign default (tap_assign_default), the tool-placed relay default (toolplace_default), the QC pad-chain siting default (pad_chain_site_default).  spec_for and private-spec / run-item's
+    the multi-VT die default (multivt_default), the tap_assign die opt-in (tap_assign_default, off by default), the tool-placed relay default (toolplace_default), the QC pad-chain siting default (pad_chain_site_default).  spec_for and private-spec / run-item's
     ENV-PROVENANCE use this one function (FLOW-PROC-A)"""
     d = cfg["dies"][die]
     return stops_off_cell_env(cfg, die, ({"OT_FLOW_TAG": str(d["flow_tag"])} if d.get("flow_tag") else {}) | item_env(d, item)
@@ -9604,7 +9605,7 @@ def env_provenance_decl(sp, spec_path, ap_dir=None):
             "lane": (pv or {}).get("lane", ""), "tools_sha": sp.get("tools_sha") or "", "rt_declared": (pv or {}).get("rt") or None}
 
 
-def private_spec_stale(sp, cfg=None, loader=None):
+def private_spec_stale(sp, cfg=None, loader=None, started=False):
     """'' when the private spec's recorded wave env equals the item's wave env NOW (die config of record), else the refusal text.
     FLOW-OPS-0900 (COORD 11-21: FAM-QC-COLL on epyc10 skipped this check on KeyError 'qwen_compute'): FAIL CLOSED.  The die config is looked up
     in the local committed config first and, when that text has no such die / item (a partial or other checkout), in the hub's committed
@@ -9648,7 +9649,12 @@ def private_spec_stale(sp, cfg=None, loader=None):
     _mvt = (multivt_default(c, die, item) | tap_assign_default(c, die, item) | toolplace_default(c, die, item)
             | pad_chain_site_default(c, die, item)) if isinstance(c, dict) else {}
     now = {k: v for k, v in now.items() if k not in _mvt or k in (pv.get("wave_env") or {})}
-    diff = EP.env_diff(pv.get("wave_env"), now)
+    cap = dict(pv.get("wave_env") or {})
+    # TOOL-DEFAULTS 11-29: a die default withdrawn after the capture (tap_assign, now opt-in) never refuses a private kit that has
+    # already run a stage (started: it finishes as captured); an unrun spec is refused so it is re-captured without it
+    if started and cap.get("OT_TAP_ASSIGN") == TAP_ASSIGN_DEFAULT and "OT_TAP_ASSIGN" not in now:
+        cap.pop("OT_TAP_ASSIGN")
+    diff = EP.env_diff(cap, now)
     if diff:
         return (f"stale private spec: the wave env of {die}/{item} changed since private-spec on {len(diff)} key(s) "
                 f"({', '.join(diff[:10])}); run `kit_wave.py private-spec {die} {item} ...` again")
@@ -12942,7 +12948,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
         why = private_plan_visual_policy(sp)
         if why:
             return fail("plan_visual", why)
-        why = "" if prepare_publication else private_spec_stale(sp)
+        why = "" if prepare_publication else private_spec_stale(sp, started=(Path(spec_path).parent / "result.json").exists())
         if why:
             return fail("private_spec", "ENV-PROVENANCE " + why)
 

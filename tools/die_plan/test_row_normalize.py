@@ -295,8 +295,10 @@ def _wp_plan(L=3000.0, regs=None):
 
 @pytest.fixture(autouse=True)
 def _wirepipe_scope_touched(monkeypatch, request):
-    if "wirepipe" not in request.node.name:          # the pre-WIREPIPE tests judge their own steps only
-        monkeypatch.setenv("OT_WIREPIPE", "0")
+    if "wirepipe" in request.node.name:              # opt-in step: only its own tests turn it on
+        monkeypatch.setenv("OT_WIREPIPE", "1")
+    else:
+        monkeypatch.delenv("OT_WIREPIPE", raising=False)
 
 
 def test_wirepipe_default_scope_leaves_untouched_types_alone(monkeypatch):
@@ -334,7 +336,17 @@ def test_wirepipe_scope_all_is_opt_in(monkeypatch):
     assert rep["wirepipe_scope"] == "all" and "T" in rep["steps"]["wirepipe"]
 
 
-def test_wirepipe_default_stages_a_long_touched_chain():
+def test_wirepipe_is_off_by_default(monkeypatch):
+    import wire_pipe as WP
+    c = WP.load_calib()
+    base, raw = _wp_plan(L=100.0), _wp_plan(L=4 * WP.reach_um(c))
+    keep = copy.deepcopy(raw)
+    monkeypatch.delenv("OT_WIREPIPE", raising=False)
+    rep = RN.normalize_plan(base, raw, hooks=dict(NOHOOK, signed=set()), skip=("reprice", "legal", "tapname", "landremap", "retap"))
+    assert raw == keep and "wirepipe" not in rep["steps"]
+
+
+def test_wirepipe_opt_in_stages_a_long_touched_chain():
     import wire_pipe as WP
     c = WP.load_calib()
     base = _wp_plan(L=100.0)

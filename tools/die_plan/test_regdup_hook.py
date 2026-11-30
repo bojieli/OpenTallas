@@ -8,8 +8,10 @@ import gen_phys as G  # noqa: E402
 
 
 def test_on_by_default_and_opt_out_keeps_kit_byte_identical():
-    cfg, hook = G.regdup_cfg({}, env={})                       # COORD 506f8ff: default ON for every kit the wave builds
+    assert G.regdup_cfg({}, env={}) == ([], "")                  # OWNER 11-29: opt-in only
+    cfg, hook = G.regdup_cfg({}, env={"OT_REGDUP": "1"})
     assert cfg == ["export OT_REGDUP = 1"] and "source /work/regdup.tcl" in hook
+    assert G.regdup_cfg({"regdup": True}, env={})[0] == ["export OT_REGDUP = 1"]   # a plan row still applies
     assert G.regdup_cfg({}, env={"OT_REGDUP": "0"}) == ([], "")
     assert G.regdup_cfg({"regdup": False}, env={"OT_REGDUP": "1"}) == ([], "")   # plan false wins over the env
 

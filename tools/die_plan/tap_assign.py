@@ -63,8 +63,8 @@ assigned load) use span(n).  --span-heavy 0 = the flat span (the 11-29 assignmen
 dump (39,051 sinks, 70 plan ports, cap 1000, target 850) the plan ports cannot hold load-scaled boxes once pair chains are kept:
 fallback 56 flat / 12,694 at 120 um / 7,576 at 160 um (nearest method 6,621 / 2,006), and the fallback ignores the span, so the
 heavy boxes end no tighter than flat.  Opt in per kit with OT_TAP_ASSIGN_SPAN_HEAVY_UM; the default needs denser plan ports.
-MERGE COST (COORD 11-29): load-scaled span is a hard bound the plan ports cannot hold; the cost is the same curve made soft.
-Reference Lref = lat_ps(--target, --lat-ref-box): a tap at the target load on an Arm-A-like box (default 110 um W+H; QC tt_ctlm as
+MERGE COST (opt-in: --lat-ref-box 110 / OT_TAP_ASSIGN_LAT_REF_BOX_UM; default off, OWNER 11-29): load-scaled span is a hard bound the plan ports cannot hold; the cost is the same curve made soft.
+Reference Lref = lat_ps(--target, --lat-ref-box): a tap at the target load on an Arm-A-like box (110 um W+H when opted in; QC tt_ctlm as
 built about 105).  The excess of a tap is  sinks * max(0, lat_ps(sinks, W+H) - Lref)  (sink ps): zero under the equal-insertion
 curve, growing 0.45 ps per um and sink beyond it.  A merge or move may add excess only when the cross-tap pairs it joins pay for
 it at --lat-xpair-ps per pair (the exchange rate of the latency balance):
@@ -95,7 +95,7 @@ port within reach (median 25 um): whole clusters had been left over because the 
 
   tap_assign.py report DUMP.tsv [--pitch 150] [--target 1000] [--cap 1500] [--span 300] [--span-heavy 120] [--span-limits OUT.tsv] [--reach 200] [--pair-um 60] [--atom-max 64]
                 [--clear 8.64] [--min-sinks 100] [--fill-holes] [--fill-rounds 4] [--atom-span-frac 0.67] [--json OUT] [--assign OUT.tsv] [--grid OUT.json]
-                [--lat-ref-box 110] [--lat-rounds 400] [--lat-window-ps 40] [--lat-xpair-ps 60] [--lat-model M.json] [--lat-targets OUT.tsv] [--lat-target-ps T]
+                [--lat-ref-box 0] [--lat-rounds 400] [--lat-window-ps 40] [--lat-xpair-ps 60] [--lat-model M.json] [--lat-targets OUT.tsv] [--lat-target-ps T]
                 [--lat-sdc OUT.sdc --lat-sdc-base constraint.sdc] [--waive CHECK=REASON ...]
 DUMP is tap_assign_dump.tcl / tap_assign_apply.tcl output (D/M/T/S/P/G/F lines).  --pitch 0 = no new candidates (the kit's own ports only:
 the in-kit apply path, where the dense grid is already in the plan as clock.added_taps).  G cohorts stay whole; F cohorts keep their tap.  When the S lines were dumped after the kit's own clock_taps.tcl split, Arm A
@@ -112,7 +112,7 @@ from collections import defaultdict
 from pathlib import Path
 
 SPAN_HEAVY_UM = 0.0    # load-scaled span: OFF by default (QC tt_ctlm plan ports only: 120 um -> fallback 12,694 sinks, module text)
-LAT_REF_BOX_UM = 110.0  # merge cost: sink box W+H of the reference tap at --target sinks (0 = no merge cost; module text MERGE COST)
+LAT_REF_BOX_UM = 110.0  # merge cost reference box when opted in: sink box W+H of a tap at --target sinks (default is 0 = no merge cost; MERGE COST)
 STEP_UM = 2.16          # tap lattice (schema.TAP_STEP_UM)
 CLEAR_UM = 8.64         # schema.TAP_CLEAR_UM
 # per-tap insertion model (see the module text, item 5): ps = c0 + ln_n * ln(sinks) + wh * (sink box W+H um)
@@ -1160,8 +1160,8 @@ def run(d, pitch=150.0, target=1000, cap=1500, span=300.0, reach=200.0, pair_um=
     sinks = d["sinks"]
     pts = [(s[1], s[2]) for s in sinks]
     span = Span(span, span_heavy, target, lat_model or LAT_MODEL)       # load-scaled when span_heavy > 0 (module text)
-    if lat_ref_box is None:                                             # the merge cost is the default; an opted-in load-scaled span replaces it
-        lat_ref_box = 0.0 if span.heavy else LAT_REF_BOX_UM
+    if lat_ref_box is None:             # merge cost OPT-IN (OWNER 11-29: QC / S81 post-CTS TNS worse with it); --lat-ref-box LAT_REF_BOX_UM turns it on
+        lat_ref_box = 0.0
     cost = LatCost(lat_ref_box, target, lat_xpair_ps, lat_model or LAT_MODEL)       # merge cost, off when lat_ref_box 0 (module text)
     cands = candidate_grid(d["die"], d["macros"], d["taps"], pitch, clear)
     cxy = {n: (x, y) for n, x, y, _ in cands}
@@ -1379,7 +1379,7 @@ def main(argv=None):
     r.add_argument("--atom-span-frac", type=float, default=0.67, help="atom box W+H cap as a fraction of --span")
     r.add_argument("--lat-ref-box", type=float, default=None,
                    help=f"merge cost: box W+H um of the reference tap at --target sinks; insertion over it must be paid by joined pairs "
-                        f"(0 = off; default {LAT_REF_BOX_UM:g}, or off with --span-heavy)")
+                        f"(0 = off, the default; opt in with {LAT_REF_BOX_UM:g})")
     r.add_argument("--lat-rounds", type=int, default=400, help="latency balance rounds (0 = pass off)")
     r.add_argument("--lat-window-ps", type=float, default=40.0, help="predicted insertion window around the sink-weighted median")
     r.add_argument("--lat-xpair-ps", type=float, default=60.0, help="cost of one added cross-tap pair, in sink ps of excess insertion")

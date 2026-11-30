@@ -1,0 +1,13 @@
+{
+ "id": "tapassign-off-default-1129",
+ "knob": "OT_TAP_ASSIGN",
+ "to": "off",
+ "scope": "kit_wave.tap_assign_default: opt-in (die option tap_assign_default true, or item_env OT_TAP_ASSIGN)",
+ "ruling": "OWNER 11-29 ~22:35 (hub): switch off the defaults with measured harm; keep each as an opt-in knob; re-enable only after a measured improvement",
+ "evidence": {
+  "s81_head": "hd_lep0N_w apply arm: GRT overflow 4768 (as built) -> 15080; post-CTS setup about -150 ps (TOOL-TAPASSIGN, hub 16758bb77af)",
+  "qwen_compute": "tt_ctlm same placed DB B7 vs B6: GRT setup_est -230.3 -> -307.2 ps, hold_est -157.5 -> -173.4, post-CTS setup TNS -31177 -> -35394, hold TNS -10765 -> -17570",
+  "s81": "leaf t27 same placed DB B7 vs B6: setup_est -268.1 -> -273.3 ps, hold_est -45.4 -> -73.3 ps, post-CTS TNS -13562 -> -21315"
+ },
+ "owner": "TOOL-DEFAULTS"
+}

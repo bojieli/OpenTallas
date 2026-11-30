@@ -146,13 +146,13 @@ def regdup_cfg(t, env=None):
     order: after place, before clock taps / TritonCTS, so CTS builds the clones' leaves.  Every flop (not a station / relay / reset /
     sync / keep name, RD_REFUSE_RE) whose final loads number >= fanout and span a bbox half-perimeter >= bbox_um gets one clone per
     load cluster (cap loads, radius um) seated at the cluster; /work/regdup.merge.json is the LEC merge record (regdup.merge.v1).
-    DEFAULT ON (COORD ruling 506f8ff 11-29 TOOL DEFAULTS: tool tests pass + rt gate GREEN -> default for every unclosed type
-    on every die; signed types untouched because the wave never rebuilds a counted design, kit_wave.counted_now).  Off per type:
-    partition_types.<t>.regdup false; off per kit: gen env OT_REGDUP=0.  Knobs per type: regdup {cap, radius_um, fanout, bbox_um,
-    refuse_re}.  regdup false wins over the env.  -> (config.mk lines, pre_cts.tcl hook); off -> ([], "") (byte-identical kit)."""
+    OPT-IN (OWNER 11-29 ~22:35 "switch off the defaults with measured harm": HEAD hd_serdes CTS setup -45 -> -547 ps with the
+    default-on tool): on with plan partition_types.<t>.regdup true or a knob dict {cap, radius_um, fanout, bbox_um, refuse_re}, or
+    with gen env OT_REGDUP=1.  regdup false wins over the env.  Re-enable as a default only after a measured improvement.
+    -> (config.mk lines, pre_cts.tcl hook); off -> ([], "") (byte-identical kit)."""
     env = os.environ if env is None else env
     v = t.get("regdup")
-    if v is False or (v is None and env.get("OT_REGDUP", "1").strip() == "0"):
+    if v is False or (v is None and env.get("OT_REGDUP", "0").strip() != "1"):
         return [], ""
     cfg = ["export OT_REGDUP = 1"]
     if isinstance(v, dict):
@@ -8864,7 +8864,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
         shutil.copyfile(Path(__file__).with_name("rst_tree.tcl"), kd / "rst_tree.tcl")
         if "export OT_RST_REMOVAL = 1" in rst_cfg:      # sourced by cts_post.tcl when present and OT_RST_REMOVAL = 1
             shutil.copyfile(Path(__file__).with_name("rst_removal.tcl"), kd / "rst_removal.tcl")
-    rd_cfg, rd_hook = regdup_cfg(P.types[tn])   # TOOL-REGDUP N3 11-29, default ON (COORD 506f8ff); off: regdup false / OT_REGDUP=0
+    rd_cfg, rd_hook = regdup_cfg(P.types[tn])   # TOOL-REGDUP N3: opt-in (plan regdup or OT_REGDUP=1), OWNER 11-29
     if rd_hook:
         shutil.copyfile(Path(__file__).with_name("regdup.tcl"), kd / "regdup.tcl")
     (kd / "pre_cts.tcl").write_text(hc_hook + rd_hook + clock_phase_tcl(P, tn, before_cts=True) + leaf_check + rst_hook + group_hook + crp_hook

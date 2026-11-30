@@ -27,7 +27,8 @@ left behind, in a core or off the site grid (ADV-SITE-IN-MACRO / SITEGRID).  The
     6 R8       r8_refresh.py: the as-built land_r8 table and every land_r8_extra table re-derived from this plan's bind head, ALWAYS
                before the bind (R8 drift is reported as fixed, never left for the strict bind to find as R8_STALE).
 
-  0 WIREPIPE (DEFAULT ON, COORD ruling 506f8ff 11-29; off: --skip wirepipe or OT_WIREPIPE=0): wire_pipe.solve under the die's
+  0 WIREPIPE (OPT-IN: OT_WIREPIPE=1, OWNER 11-29 ~22:35 "switch off the defaults with measured harm": automatic stations inside hard
+               cores, untouched types rewritten, KV lane latency L663 broken; --skip wirepipe also wins): wire_pipe.solve under the die's
                hop law (die.reach_um, 405 um) on the TOUCHED types that are not signed (counter cache; unreadable = none known
                signed); OT_WIREPIPE_SCOPE=all (opt-in, a die-wide row of its own) stages every unclosed type.  A type whose new
                stations would lie inside one of its hard cores is left as it was (_refused_in_core).  Every leg that needs more stations
@@ -555,7 +556,7 @@ def normalize_plan(braw, raw, tree=None, base_path=None, plan_path=None, skip=()
     prot = {}
     base_trees = {}
     old_taps = None
-    if "wirepipe" not in skip and os.environ.get("OT_WIREPIPE", "1").strip() != "0" and (
+    if "wirepipe" not in skip and os.environ.get("OT_WIREPIPE", "0").strip() == "1" and (
             types or os.environ.get("OT_WIREPIPE_SCOPE", "touched").strip() == "all"):
         t0 = time.time()
         sg = hooks["signed"] if "signed" in hooks else signed_names(raw)

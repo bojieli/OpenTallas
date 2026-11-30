@@ -26,11 +26,11 @@ KIT_FLAGS = {
         "set": "kit-wave item_env, only with OT_FT_LANE_MONO on", "budgets": (), "config": "OT_FT_LANE_MONO_FILL",
         "consumer": "face_flops.tcl", "default": "0.5 (channel-capacity warning threshold)"},
     "OT_REGDUP": {
-        "set": "DEFAULT ON (COORD ruling 506f8ff 11-29); plan partition_types.<t>.regdup {cap, radius_um, fanout, bbox_um, refuse_re} "
-               "tunes it, regdup false or kit-wave item_env OT_REGDUP=0 turns it off (TOOL-REGDUP N3)",
+        "set": "OPT-IN (OWNER 11-29): plan partition_types.<t>.regdup true / {cap, radius_um, fanout, bbox_um, refuse_re} or kit-wave "
+               "item_env OT_REGDUP=1; regdup false wins over the env (TOOL-REGDUP N3)",
         "budgets": (), "config": "OT_REGDUP", "consumer": "regdup.tcl",   # knobs RD_CAP / RD_RADIUS / RD_FANOUT / RD_BBOX_UM / RD_REFUSE_RE
         # sourced first in pre_cts.tcl: register duplication before clock taps / TritonCTS; merge record /work/regdup.merge.json
-        "default": "on (export OT_REGDUP = 1 + pre_cts.tcl hook); OT_REGDUP=0 / regdup false -> kit byte-identical to pre-regdup"},
+        "default": "off (kit byte-identical to pre-regdup); opted in: export OT_REGDUP = 1 + pre_cts.tcl hook"},
     "OT_GPL_SPARSE_DENSITY": {
         "set": "opt-in: kit-wave item_env or a private-spec --ab (gen_phys.gpl_sparse_spread_cfg)",
         "budgets": (), "config": "OT_GPL_SPARSE_DENSITY", "consumer": "face_flops.tcl", "default": "unset (density unchanged)"},
