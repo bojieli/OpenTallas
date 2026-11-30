@@ -504,7 +504,7 @@ def build(coord, state_dir, here, now=None, hosts=HOSTS):
         ev = c["ev"]
         newest = max(mine, key=lambda k: k["t"]) if mine else None
         m_owner = re.search(r"owner=([\w.+/-]+)", hold)
-        owner = (m_owner.group(1) if m_owner else (lane_of(run[0][1]) if run and lane_of(run[0][1]) not in ("", "KIT-WAVE") else "")
+        owner = (m_owner.group(1) if m_owner else (lane_of(run[0][1]) if run and "/private/" in run[0][1] else "")  # a private kit path names its lane
                  or sweep.get((die, name)) or owners.get((die, name)) or "unknown")
         if owner in dead:
             owner += " (lane silent)"
