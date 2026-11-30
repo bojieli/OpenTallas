@@ -46201,6 +46201,15 @@
     },
     "slw_st_a_*": {
      "OT_CTS_NO_NDR": "1"
+    },
+    "cbf_*": {
+     "OT_HOP_LATCH_STRIP": "0"
+    },
+    "cbn_*": {
+     "OT_HOP_LATCH_STRIP": "0"
+    },
+    "cbx_*": {
+     "OT_HOP_LATCH_STRIP": "0"
     }
    },
    "note_work_root_1105": "KW-FIX-9 01:0x COORD disk ruling: epyc4 scratch2 109 GB; new attempts go to scratch3 via symlink at this scratch2 path on epyc4, ordinary dir on other hosts. Back to scratch2 at >=250 GB; stop new epyc4 attempts at root 540.",
