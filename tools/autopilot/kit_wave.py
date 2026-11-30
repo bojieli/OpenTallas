@@ -12289,6 +12289,13 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
     continues after AUTO-GEOM PASS through the wave stage chain (private_chain) to its goal; a wave spec stops at AUTO-GEOM (the tick enqueues it)."""
     spec_bytes = Path(spec_path).read_bytes()
     sp = json.loads(spec_bytes)
+    if latest_only(AP_DIR):
+        # Private jobs may prove candidate plans. Their physical runtime must
+        # still be the promoted snapshot, including when resuming a placement.
+        why = latest_spec_issue({}, sp, promoted_rt_sha(), candidate=True)
+        if why:
+            print(f"KW_LATEST_ONLY refused: {why}; regenerate on the promoted runtime", flush=True)
+            return 2
     if priority_args(sp) == ["--priority", "plan"]:
         os.environ["OT_RUN_PLAN_OK"] = "1"               # PRIVATE-PRIORITY-1129: ot-run's documented plan marker for a non-bind command
     _PIN_CONTROL[:] = [True] if sp.get("flow_refresh_pin") else []
@@ -16937,6 +16944,52 @@ def scheduler_rt(root=None):
     return str(root), full
 
 
+def latest_only(ap_dir):
+    """The hub opts its production scheduler into latest promoted inputs."""
+    return (Path(ap_dir) / "LATEST-ONLY").is_file()
+
+
+def promoted_rt_sha():
+    """Resolve the promotion pointer at the decision, even during an in-flight tick."""
+    rt, _sha = scheduler_rt()
+    if not rt:
+        return ""
+    current = Path(rt).parent / "current"
+    resolved = current.resolve().name
+    return resolved if RT_NAME_RE.fullmatch(resolved) else ""
+
+
+def latest_spec_issue(cfg, sp, rt, *, candidate=False):
+    """Return the supersession reason for an immutable runtime and source specification."""
+    stamp = str(sp.get("tools_sha") or "")[:12]
+    if not rt or stamp != rt:
+        return f"runtime {stamp or 'unverified'} versus promoted {rt or 'unverified'}"
+    if sp.get("gen_pins") or sp.get("gen_tools_manifest_sha"):
+        return "generator overlay is pinned; rebind using the promoted runtime"
+    if candidate:
+        return ""
+    d = (cfg.get("dies") or {}).get(sp.get("die")) or {}
+    item = (d.get("item_inputs") or {}).get(sp.get("item")) or {}
+    for field, current in (
+        ("event", d.get("event")),
+        ("plan", item.get("plan") or d.get("plan")),
+        ("src", item.get("src") or d.get("src")),
+        ("src_sha", item.get("src_sha") or d.get("src_sha")),
+        ("src_manifest_hash", item.get("src_manifest_hash") or d.get("src_manifest_hash")),
+    ):
+        if current and sp.get(field) != current:
+            return f"{field} changed from {sp.get(field) or 'unverified'} to {current}"
+    return ""
+
+
+def row_latest_issue(AP, cfg, rec):
+    try:
+        spec = json.loads((Path(rec["dir"]) / "spec.json").read_text())
+    except (OSError, ValueError, KeyError):
+        return None
+    return latest_spec_issue(cfg, spec, promoted_rt_sha(), candidate=bool(spec.get("grt_arm")))
+
+
 def rt_tools_fields(cfg, die, root=None):
     """{tools_rt, tools_sha} for a launch on die, {} when the die opted out or this scheduler is not an rt snapshot"""
     if opt(cfg, die, "tools_from_rt") is False:
@@ -18575,6 +18628,12 @@ def launch(AP, cfg, st, die, r, hub, delay_s=0.0):
         if why:
             AP.log(f"KIT-WAVE GRT-ARM LAUNCH-SKIP {die}/{r['item']}: {why}")
             return None
+    if latest_only(AP.AP_DIR):
+        why = latest_spec_issue(cfg, sp, promoted_rt_sha(), candidate=bool(arm))
+        if why:
+            log_hourly(AP, st, f"LATEST-ONLY|{die}|{r['item']}",
+                       f"KIT-WAVE LAUNCH-DEFER {die}/{r['item']}: LATEST-ONLY: {why}")
+            return None
     bind_restage(cfg, die, prev, sp)
     alt = ((cfg.get("_workroot_alt") or {}).get(sp["gen_host"]) or {}).get(die)
     if alt:                                        # KW-FIX-38: this host starts the attempt on its scratch2
@@ -18607,7 +18666,8 @@ def launch(AP, cfg, st, die, r, hub, delay_s=0.0):
         # dir is gone on the hub is never used
         if (opt(cfg, die, "stage_resume") is not False and prev.get("dir") and Path(prev["dir"]).is_dir()
                 and r["item"] not in (cfg["dies"][die].get("stage_resume_off") or [])
-                and prev_on_current_plan(prev, cfg["dies"][die])):
+                and prev_on_current_plan(prev, cfg["dies"][die])
+                and (not latest_only(AP.AP_DIR) or row_latest_issue(AP, cfg, prev) == "")):
             sp["resume_from"] = resume_source(AP, prev)
             if not arm and opt_get(cfg, die, "kill_pin") is not False and killed_attempt(prev):
                 _pw = kill_pin(prev, sp, manifest_of=lambda t: tree_manifest_hash(AP, sp.get("gen_host"), t), live_src=cfg["dies"][die].get("src"))   # WAVE-RECIPE-1 FIX 2: same inputs -> resume at the checkpoint
@@ -22327,6 +22387,17 @@ def enqueue_pass(AP, cfg, st, rec, notices):
     # An already submitted row is immutable here, even if a hold is added later.
     if rec.get("status") == "ENQUEUED":
         return
+    if latest_only(AP.AP_DIR):
+        why = row_latest_issue(AP, cfg, rec)
+        if why is None:
+            rec.update(status="ROUTE-HELD", route_hold="LATEST-ONLY: awaiting immutable attempt specification")
+            return
+        if why:
+            rec.pop("enqueue_pending", None)
+            rec.update(status="CANCELLED", **{"class": "SUPERSEDED"}, updated=time.time(),
+                       reason=f"LATEST-ONLY: {why}; regenerate before routing")
+            AP.log(f"KIT-WAVE SUPERSEDED {rec['die']}/{rec['item']}: {rec['reason']}")
+            return
     skip = enqueue_skip_reason(cfg, rec, st)
     if skip:
         tag, text = skip
@@ -23119,6 +23190,47 @@ def cancel_superseded(AP, cfg, st, notices, ap_dir=None):
     return n
 
 
+def retire_stale_versions(AP, cfg, st, notices, ap_dir):
+    """Retire only verified stale, unfinished wave jobs by exact unit and root."""
+    if not latest_only(ap_dir) or not promoted_rt_sha():
+        return
+    try:
+        jobs = json.loads((Path(ap_dir) / "state.json").read_text()).get("jobs") or {}
+    except (OSError, ValueError):
+        jobs = {}
+    roots = []
+    for row in st["items"].values():
+        status = row.get("status")
+        if status not in {"LAUNCHING", "RUNNING", "ENQUEUED", "ROUTE-HELD"}:
+            continue
+        if row.get("q_status") in SIGNED_Q:
+            continue
+        job = jobs.get(row.get("q_id")) or {}
+        if str(job.get("status") or "").startswith(("SIGNED", "ARCHIVED", "TRIAL-SIGNED", "DONE", "REVIEW")):
+            continue
+        why = row_latest_issue(AP, cfg, row)
+        if not why:
+            continue
+        message = f"LATEST-ONLY: {why}; build again from current inputs"
+        AP.log(f"KIT-WAVE SUPERSEDED {row['die']}/{row['item']}@{row.get('attempt')}: {message}")
+        if AP.DRY:
+            continue
+        units = [row.get("unit"), job.get("unit")]
+        try:
+            units.append(json.loads((Path(row["dir"]) / "place_service.json").read_text()).get("unit"))
+        except (OSError, ValueError, KeyError):
+            pass
+        for unit in dict.fromkeys(u for u in units if u):
+            AP.sh(["systemctl", "--user", "stop", "--no-block", unit], timeout=15)
+        root = attempt_root(row)
+        if root and (any(units) or status == "ENQUEUED"):
+            roots.append(root)
+        row.update(status="CANCELLED", **{"class": "SUPERSEDED"}, updated=time.time(), reason=message)
+        notices.setdefault(row["die"], []).append(f"{row['item']}: {message}")
+    if roots:
+        stop_on_fleet_bg(AP, roots)
+
+
 def orphan_rows(st, now=None, window_h=48):
     """{"die|event|item": [[attempt, started, status, updated], ...]} of the rows touched in the last window_h h (single-attempt rows included: a FAIL row's own scope is an orphan too)"""
     now = now or time.time()
@@ -23830,6 +23942,7 @@ def _step(AP, ap_dir):
         AP.log(f"KIT-WAVE REAP-DEAD skipped: {type(e).__name__}: {e}")
     stops = []
     follow_queue(st, ap_dir, notices, stops)
+    retire_stale_versions(AP, cfg, st, notices, ap_dir)
     repeat_queue_outcomes(AP, cfg, st)
     try:
         dedup_step(AP, cfg, st, notices, ap_dir)         # WF-1 11-14 (friction 7): credit / release / cancel duplicates

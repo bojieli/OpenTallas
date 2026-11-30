@@ -145,7 +145,7 @@ def tag_covers(tag, die=None):
     return die is None or m.group(1) is None or DIE_FLOW_TAG.get(die) == m.group(1)
 FLOW_TAGS_CHECKED = 30                                   # newest release tags compared with a src commit
 # queue/job states that are re-judged every tick (never submitted yet)
-WAITS = (None, "WAIT-GEOM", "WAIT-CANARY", "WAIT-PATH-GATE", "WAIT-PLAN-DELTA", "WAIT-LBL", "REJECTED", "WITHDRAWN")
+WAITS = (None, "WAIT-RT", "WAIT-GEOM", "WAIT-CANARY", "WAIT-PATH-GATE", "WAIT-PLAN-DELTA", "WAIT-LBL", "REJECTED", "WITHDRAWN")
 # closure order (owner 2026-10-25 18:45): release-tree die key -> path name in lanes/PATH-FREEZE.md
 DIE_PATH = {"s81": "S81", "s81_head": "S81", "cp1": "S81", "qwen_compute": "QC", "qwen_kvsys": "KV", "hbm": "HBM"}
 GATE_ITEMS = ("GRT0", "CLOCK-ROUTE", "PATH-STA")
@@ -602,6 +602,24 @@ def read_preplace_lec(kit):
         pass
     return {"verdict": "UNVERIFIED", "reason": "no current pre-place proof receipt"}
 """
+
+
+PROBE_KIT_RT = r'''
+import json, os, re, sys
+K = json.loads(sys.argv[1])["kit"]
+runtime = ""
+for name in (".rt_pin_run.json",):
+    try:
+        with open(os.path.join(K, name)) as handle:
+            stamp = json.load(handle)
+        sha = stamp.get("sha12") or stamp.get("sha") or stamp.get("tools_sha") or ""
+        if re.fullmatch(r"[0-9a-f]{12,40}", sha):
+            runtime = sha[:12]
+            break
+    except (OSError, ValueError, AttributeError):
+        continue
+print("AP_JSON " + json.dumps({"kit_runtime": runtime}))
+'''
 
 
 PROBE_KIT = PREPLACE_LEC_READER + r'''
@@ -2699,7 +2717,69 @@ def resume_move(j, mem):
     return host
 
 
+LATEST_WAVE_SNAPSHOT = {}
+
+
+def latest_wave_snapshot():
+    """Index exact wave specs once for each state and committed config revision."""
+    cfg_path = COORD / "autopilot" / "kit_wave.json"
+    state_path = AP_DIR / KW.STATE_FILE
+    try:
+        key = (cfg_path.stat().st_mtime_ns, state_path.stat().st_mtime_ns)
+        if LATEST_WAVE_SNAPSHOT.get("key") == key:
+            return LATEST_WAVE_SNAPSHOT["result"]
+        cfg = json.loads(KW.read_config_text(sys.modules[__name__]) or "{}")
+        rows = {}
+        for row in KW.load_state(AP_DIR).get("items", {}).values():
+            identity = (row.get("die"), row.get("item"), row.get("event"), KW.review_kit_location(row))
+            if identity not in rows or row.get("updated", 0) >= rows[identity].get("updated", 0):
+                rows[identity] = row
+        result = cfg, rows
+    except (OSError, ValueError):
+        return {}, {}
+    LATEST_WAVE_SNAPSHOT.update(key=key, result=result)
+    return result
+
+
+def latest_submit_allowed(st, job):
+    if not KW.latest_only(AP_DIR):
+        return True
+    current = KW.promoted_rt_sha()
+    why, status = "", "WAIT-RT"
+    if not current:
+        why = "the promoted runtime could not be verified"
+    elif event := queued_wave_event(job):
+        cfg, rows = latest_wave_snapshot()
+        key = (canonical_die(job["die"]), job["type"], event, job["kit"])
+        row = rows.get(key)
+        issue = KW.row_latest_issue(sys.modules[__name__], cfg, row) if row else None
+        if issue is None:
+            why = "the kit's immutable wave specification could not be verified"
+        elif issue:
+            status, why = "CANCELLED", issue
+    if not why:
+        if "kit_runtime" not in job:
+            probe = rpy(job["host"], PROBE_KIT_RT, {"kit": job["path"]}, timeout=20)
+            if probe.get("kit_runtime"):
+                job["kit_runtime"] = probe["kit_runtime"]
+        runtime = job.get("kit_runtime")
+        if not runtime:
+            why = "the kit's runtime could not be verified"
+        elif runtime != current:
+            status = "CANCELLED"
+            why = f"kit runtime {runtime} differs from promoted {current}"
+    if not why:
+        return True
+    if status != job.get("status") or why != job.get("latest_hold"):
+        job["latest_hold"] = why
+        log(f"{status} {job['id']} LATEST-ONLY: {why}")
+        set_status(st, job, status, f"LATEST-ONLY: {why}")
+    return False
+
+
 def submit(st, j, attempt_note=""):
+    if not latest_submit_allowed(st, j):
+        return
     if attempt_note and (event := queued_wave_event(j)):
         if hold_wave_submission(st, j, wave_review_snapshot(), event):
             return

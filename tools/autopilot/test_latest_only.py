@@ -1,0 +1,67 @@
+import json
+from types import SimpleNamespace
+
+import autopilot as AP
+import kit_wave as KW
+
+
+CURRENT = "1" * 12
+PREVIOUS = "2" * 12
+DIE = "s81"
+ITEM = "one"
+CONFIG = {"dies": {DIE: {"event": "live", "plan": "/current/plan.json", "src": "/current", "src_sha": "base"}}}
+SPEC = {"die": DIE, "item": ITEM, "event": "live", "plan": "/current/plan.json", "src": "/current", "src_sha": "base",
+        "tools_sha": CURRENT}
+
+
+def test_wave_decision_keeps_exact_inputs_and_refuses_stale_versions():
+    assert not KW.latest_spec_issue(CONFIG, SPEC, CURRENT)
+    assert "runtime" in KW.latest_spec_issue(CONFIG, SPEC, PREVIOUS)
+    assert "event" in KW.latest_spec_issue(CONFIG, dict(SPEC, event="old"), CURRENT)
+    assert "src changed" in KW.latest_spec_issue(CONFIG, dict(SPEC, src="/old"), CURRENT)
+    assert "generator overlay" in KW.latest_spec_issue(CONFIG, dict(SPEC, gen_pins=["older"]), CURRENT)
+    assert not KW.latest_spec_issue(CONFIG, dict(SPEC, event="new-candidate"), CURRENT, candidate=True)
+
+
+def test_stale_exact_placement_is_retired_without_enqueue(tmp_path, monkeypatch):
+    (tmp_path / "LATEST-ONLY").touch()
+    (tmp_path / "spec.json").write_text(json.dumps(dict(SPEC, tools_sha=PREVIOUS)))
+    monkeypatch.setattr(KW, "promoted_rt_sha", lambda: CURRENT)
+    ap = SimpleNamespace(AP_DIR=tmp_path, log=lambda *_: None)
+    row = {"status": "ROUTE-HELD", "die": DIE, "item": ITEM, "dir": str(tmp_path)}
+    KW.enqueue_pass(ap, CONFIG, {}, row, {})
+    assert row["status"] == "CANCELLED"
+    assert row["class"] == "SUPERSEDED"
+    assert "regenerate before routing" in row["reason"]
+
+
+def test_retiring_running_wave_targets_exact_units_and_keeps_signed(tmp_path, monkeypatch):
+    (tmp_path / "LATEST-ONLY").touch()
+    (tmp_path / "spec.json").write_text(json.dumps(dict(SPEC, tools_sha=PREVIOUS)))
+    (tmp_path / "place_service.json").write_text(json.dumps({"unit": "exact-place.service"}))
+    (tmp_path / "state.json").write_text(json.dumps({"jobs": {"queued": {"status": "RUNNING", "unit": "exact-route.service"}}}))
+    monkeypatch.setattr(KW, "promoted_rt_sha", lambda: CURRENT)
+    monkeypatch.setattr(KW, "attempt_root", lambda row: row["dir"])
+    units, roots = [], []
+    monkeypatch.setattr(KW, "stop_on_fleet_bg", lambda _, matches: roots.extend(matches))
+    ap = SimpleNamespace(DRY=False, log=lambda *_: None, sh=lambda argv, **kwargs: units.append(argv[-1]))
+    running = {"status": "RUNNING", "die": DIE, "item": ITEM, "dir": str(tmp_path), "unit": "exact-gen.service"}
+    queued = dict(running, status="ENQUEUED", q_id="queued", unit=None)
+    signed = dict(running, status="ENQUEUED", q_status="SIGNED", unit="completed")
+    KW.retire_stale_versions(ap, CONFIG, {"items": {"running": running, "queued": queued, "signed": signed}}, {}, tmp_path)
+    assert set(units) == {"exact-gen.service", "exact-place.service", "exact-route.service"}
+    assert set(roots) == {str(tmp_path)}
+    assert running["status"] == queued["status"] == "CANCELLED"
+    assert signed["q_status"] == "SIGNED" and signed["status"] == "ENQUEUED"
+
+
+def test_autopilot_retries_cannot_submit_stale_placement(tmp_path, monkeypatch):
+    (tmp_path / "LATEST-ONLY").touch()
+    monkeypatch.setattr(AP, "AP_DIR", tmp_path)
+    monkeypatch.setattr(KW, "promoted_rt_sha", lambda: CURRENT)
+    monkeypatch.setattr(AP, "log", lambda *_: None)
+    monkeypatch.setattr(AP, "set_status", lambda _, job, status, __: job.update(status=status))
+    job = {"id": "exact", "kit_runtime": PREVIOUS}
+    assert not AP.latest_submit_allowed({}, job)
+    assert job["status"] == "CANCELLED"
+    assert AP.latest_submit_allowed({}, {"id": "fresh", "kit_runtime": CURRENT})
