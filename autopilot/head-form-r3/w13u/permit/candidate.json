@@ -1,0 +1,89 @@
+{
+ "marker": {
+  "die": "s81_head",
+  "tree": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w13u_1129",
+  "manifest_hash": "79e3d302cebcbbe5787b5555d0f46c3e53237ac8efcfbd0fb90ef71a385e56c3",
+  "src_manifest_sha": "79e3d302cebcbbe5787b5555d0f46c3e53237ac8efcfbd0fb90ef71a385e56c3",
+  "tools_sha": "59deba30ed38e98944297658853a3feb054f293e",
+  "hosts": [
+   "epyc7",
+   "epyc8",
+   "intel2",
+   "intel1"
+  ],
+  "plan": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w13u_1129/physical/die_plan/s81_head/prep/NF15f/prep_r18w13u_int_1129/source_plan.json",
+  "plan_sha256": "d800d60e1df05191a254cd4a583197a226e5abca28ded519bcb482db827ee98b",
+  "sidecar": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w13u_1129/physical/die_plan/s81_head/prep/NF15f/prep_r18w13u_int_1129/source_sidecar.json",
+  "sidecar_sha256": "b9272a9184e7eae540fbda1aea28d6bcb9439cbf9f908d7bf7ec184bf15cfeff",
+  "native_reset_receipt": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w13u_1129/results/head_native_release_nf15f_r18w13u_1129/native_release_receipt.json",
+  "band_base": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w13u_1129/physical/die_plan/s81_head/prep/NF15f/prep_r18w8_b/source_plan.json",
+  "remap_base": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w13u_1129/physical/die_plan/s81_head/prep/NF15f/prep_r18w13s_int_1129/source_plan.json",
+  "frozen_kit_tree": "",
+  "physical_qualified": false,
+  "most_recent_fable_verdict": "",
+  "smoke": "PASS",
+  "smoke_detail": "HEAD-FORM-R3 W13u 21:00 11-29 follow-on form (after the W13s apply): W13s 148712eff5f7 + W13t b53c0f83a758 (PERBIT V3Ce f6cc0d7f0cfc, SEAMNSTRIP 00943359d444, TAPMODEL ctl_n v5 e99c99fb2a6d) + EAST RSTFAN 723165b219fd (hd_lep0N_w landing_local_resets) -> plan d800d60e1df0, merge3n 0 conflicts. No hd_lep0N/hd_lep0N_w place_regions fences (HEAD-GPLTD-PROBE 8194e261 DPL-0033 alert does not apply). Changed type blocks vs W13s: hd_ctl, hd_ctl_n, hd_lep0N_w, hd_mesh (+ clock/lanes/latency). Gate of record intel1:/srv/opentallas-scratch2/claude/HEAD-INT-R3/form_i1/w13u/gate_w13u_d800d60e1df0_59de/summary.json on rt 59deba30ed38 (= rt/current; unit oth-ubuntu-3739806-1795966090): republish 27, lattab, PRE PASS, strict bind 48 PASS, cohort 27/27, LATCHECK failed 0, native QUALIFIED, G0 0 errors, leg405 PASS, lean PASS. Source snapshot s81_head_r18w13u_1129 seal 79e3d302cebc (build_w13.v5.sh, drop list bf9e0ac0d904). No new holds (OWNER 11-29 07:20 iterate busy).",
+  "config": {
+   "event": "head_rp21z20NF15f_r18w13u_1129",
+   "tools_sha": "current",
+   "gen_host": "epyc7",
+   "gen_hosts": [
+    "epyc7",
+    "epyc8",
+    "intel2",
+    "intel1"
+   ],
+   "kit_rtl": {
+    "mode": "script",
+    "script": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w13u_1129/physical/die_plan/s81_head/kit_wave/kit_rtl.sh"
+   },
+   "gen_args": [
+    "--clock-landing",
+    "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w13u_1129/physical/die_plan/s81_head/prep/NF15f/prep_r18w13u_int_1129/source_sidecar.json",
+    "--hold-ff-margin",
+    "0"
+   ],
+   "auto_visual_review_skip": [
+    "*"
+   ],
+   "tools_from_rt": true,
+   "only_items": [
+    "hd_ctl_n",
+    "hd_host_n",
+    "hd_spn_eshim_rx",
+    "hd_spn_eshim_tx",
+    "hd_spn_wshim_tx",
+    "hd_st_k5",
+    "hd_st_n3_transit",
+    "hd_st_n3_turn",
+    "hd_st_str",
+    "hd_st_turn",
+    "hd_turn_a",
+    "hd_turn_b",
+    "hd_spn_end",
+    "hd_host_e",
+    "hd_ctl",
+    "hd_mesh",
+    "hd_lep0N_w"
+   ],
+   "take_states": [
+    "FIX",
+    "GEOM-REQ",
+    "KIT-PLACED",
+    "NEEDS-KIT",
+    "REVIEW",
+    "ROUTING",
+    "SIGNED",
+    "SIGNED-UNVERSIONED",
+    "CREDITED-UNVERSIONED"
+   ],
+   "take_states_note_w13": "HEAD-FORM-R3 11-27 (HEAD-INT-R3 PINREG ruling (a), COORD 21:00 cut): CREDITED-UNVERSIONED added so the PINREG-W13 hd_host_e rebuild launches; scope stays only_items (hd_host_w, hd_mesh, hd_serdes are CREDITED-UNVERSIONED but outside only_items)"
+  },
+  "die_gen_env": {
+   "OT_SIGNED_VIEW_SHA": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w13u_1129/physical/die_plan/s81_head/kit_wave/signed_view_sha_head.json"
+  },
+  "records": {}
+ },
+ "optimistic": true,
+ "hold_records_add": []
+}

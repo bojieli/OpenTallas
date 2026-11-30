@@ -1,0 +1,13 @@
+{
+  "die": "s81_head",
+  "item": "hd_ctl",
+  "plan": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w13u_1129/physical/die_plan/s81_head/prep/NF15f/prep_r18w13u_int_1129/source_plan.json",
+  "plan_sha256": "d800d60e1df05191a254cd4a583197a226e5abca28ded519bcb482db827ee98b",
+  "overlay": null,
+  "overlay_sha256": "",
+  "gen_host": "epyc7",
+  "source_manifest_sha256": "79e3d302cebcbbe5787b5555d0f46c3e53237ac8efcfbd0fb90ef71a385e56c3",
+  "form_sha256": "57f578361fadcbd707147ae2c493b7d5bbe575d258cea91ffd496019a2397b60",
+  "form_v3_sha256": "e2021c19550a2b5300e220db35e89c1eb2779b85ecd19d4e6282e7244a47ee78",
+  "form_v4_sha256": "fa5275fe7d85b40c2b701b059ee7e7e9c8a799b5f330088c947726408195caa0"
+}
