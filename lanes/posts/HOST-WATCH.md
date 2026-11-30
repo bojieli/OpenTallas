@@ -73,3 +73,4 @@
 - 2026-11-29 15:17 PST HOST-UP intel1 after 8 min
 - 2026-11-29 15:19 PST HOST-UP intel1 after 9 min
 - 2026-11-29 15:19 PST HOST-UP intel1 after 10 min
+- 2026-11-29 20:33 PST HOST-DOWN epyc4 since 11-30 04:26 UTC: Host key verification failed.
