@@ -13,7 +13,10 @@ Row: (1) phy_serdes_b bus windows += D (D = 238 grid steps = 2056.32 um; E face,
 serdes_tx_valid_tx_v (out W) and rx_flit_serdes_rx, rx_v_serdes_rx_valid, tx_up_serdes_up (in W): the W window / in pin moves
 by -D (local frame); the chain keeps only the stations nearest the new window (existing legal sites and bit sites, in order),
 the fewest with every hop <= LIMIT (380 um).  (3, optional) phy_serdes_b reset.tap_um into the pin-face band.
-Cycles: the dropped stations are returned as lanes[].fixed_cycles on the 5 serdes_2 lanes, so every lane keeps its cycle count (LAT diff 0; --no-pad = let them drop).
+Cycles: the 3 lanes INTO coll_s (rx_flit, rx_v, tx_up) keep their count: the dropped stations return as lanes[].fixed_cycles
+(receiver pad).  The 2 lanes INTO the PHY (coll_s__serdes_tx_{tx_flit,tx_v}_2) end on the bare macro (registered_pins), which
+has no flop for a pad (bind EMIT), so they drop the cycles (27 -> 19 on r002g, both equal).  The latency table rows (stations /
+fixed / cycles / natural) move with them, so no row is left stale (ISTPRICE / FIXEDCYC / LANE_LATENCY).  --no-pad = drop all.
 usage: qc_phyb_window_row.py IN OUT REPORT [--limit UM] [--no-reset-tap]"""
 import argparse
 import hashlib
@@ -77,6 +80,23 @@ def slot_geom(s, limit):
     return old_n, s["stations"], round(max(hops), 1)
 
 
+def price(q, lid, dropped, pad):
+    """move the lane and its latency row by `dropped` removed ft stations: padded = fixed += dropped (cycles unchanged),
+    else cycles / natural -= dropped"""
+    ln = [x for x in q["lanes"] if x["id"] == lid]
+    assert len(ln) == 1, lid
+    r = q["latency"]["lanes"][lid]
+    r["stations"] -= dropped
+    if pad:
+        ln[0]["fixed_cycles"] = int(ln[0].get("fixed_cycles", 0)) + dropped
+        r["fixed"] = int(r.get("fixed", 0)) + dropped
+    else:
+        r["cycles"] -= dropped
+        r["natural"] -= dropped
+    assert r["stations"] >= 0, (lid, r)
+    return {k: r[k] for k in ("cycles", "stations", "fixed", "natural")}
+
+
 def apply(q, limit=380.0, reset_tap=True, pad=True):
     pt = q["partition_types"]
     rep = {"D_um": D, "limit_um": limit, "slots": {}, "buses": {}}
@@ -91,14 +111,12 @@ def apply(q, limit=380.0, reset_tap=True, pad=True):
         p["reset"]["tap_um"] = [old[0], r3(RESET_TAP_Y)]
         rep["reset_tap"] = {"old": old, "new": p["reset"]["tap_um"]}
     got = set()
+    rep["latency"] = {}
     for s in pt[NB]["ft_slots"]:
         if s["name"] in SLOTS:
             got.add(s["name"])
             o, n, wh = slot_geom(s, limit)
-            if pad:   # QC-INT-R3 11-29: lane cycles stay byte-identical; the dropped stations return as fixed_cycles
-                ln = [x for x in q["lanes"] if x["id"] == LANE_OF[s["name"]]]
-                assert len(ln) == 1, LANE_OF[s["name"]]
-                ln[0]["fixed_cycles"] = int(ln[0].get("fixed_cycles", 0)) + (o - n)
+            rep["latency"][LANE_OF[s["name"]]] = price(q, LANE_OF[s["name"]], o - n, pad and SLOTS[s["name"]] == "rx")
             rep["slots"][s["name"]] = {"stations_old": o, "stations_new": n, "worst_hop_um": wh,
                                        "out_window_um": s["out_window_um"], "in_pin": s["regs_um"][0]}
     assert got == set(SLOTS), got

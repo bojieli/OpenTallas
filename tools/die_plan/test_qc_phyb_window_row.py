@@ -15,7 +15,8 @@ def mk():
           slot("tx_up_serdes_up", up, [394.656, 395.04])]
     bus = [{"name": n, "window_um": w} for n, w in (("rx_flit", [4.32, 128.8]), ("rx_v", [129.76, 130.16]), ("tx_up", [256.848, 257.632]), ("tx_flit", [131.12, 255.888]), ("tx_v", [258.592, 258.992]))]
     lanes = [{"id": i, "ports": ["p"]} for i in R.LANE_OF.values()]
-    return {"lanes": lanes, "partition_types": {"phy_serdes_b": {"outline_um": [1563.84, 2324.16], "buses": bus, "reset": {"tap_um": [1555.2, 1157.76]}},
+    lat = {i: {"cycles": 27, "stations": 19, "fixed": 0, "natural": 27} for i in R.LANE_OF.values()}
+    return {"lanes": lanes, "latency": {"lanes": lat}, "partition_types": {"phy_serdes_b": {"outline_um": [1563.84, 2324.16], "buses": bus, "reset": {"tap_um": [1555.2, 1157.76]}},
                                 "cbf_q01_s2": {"ft_slots": sl}}}
 
 
@@ -26,5 +27,9 @@ def test_row():
     for s in q["partition_types"]["cbf_q01_s2"]["ft_slots"]:
         assert s["stations"] == len(s["regs_um"]) == len(s["bit_sites_um"]) + 1 and s["stations"] < 5
     assert abs(R.D - 2056.32) < 1e-9 and rep["slots"]["rx_flit_serdes_rx"]["stations_new"] == 3
-    fc = {l["id"]: l["fixed_cycles"] for l in q["lanes"]}
-    assert fc["coll_s__serdes_tx_tx_flit_2"] == 3 and fc["io_serdes_2__rx_flit_serdes_rx"] == 1
+    fc = {l["id"]: l.get("fixed_cycles", 0) for l in q["lanes"]}
+    assert fc["coll_s__serdes_tx_tx_flit_2"] == 0 and fc["io_serdes_2__rx_flit_serdes_rx"] == 1
+    lat = q["latency"]["lanes"]
+    assert lat["coll_s__serdes_tx_tx_flit_2"] == {"cycles": 24, "stations": 16, "fixed": 0, "natural": 24}
+    assert lat["io_serdes_2__rx_flit_serdes_rx"] == {"cycles": 27, "stations": 18, "fixed": 1, "natural": 27}
+    assert lat["coll_s__serdes_tx_tx_flit_2"]["cycles"] == lat["coll_s__serdes_tx_valid_tx_v_2"]["cycles"]
