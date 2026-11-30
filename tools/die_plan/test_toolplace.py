@@ -1,5 +1,5 @@
-"""PILOT-TOOLPLACE 11-28 (owner pilot via COORD): opt-in OT_TOOLPLACE=1 lets the tools place relay / station / reset-relay flops,
-size CTS local clusters, use resistance-aware upper-layer GRT and run the stock CTS repair_timing.  Default off = kit unchanged.
+"""PILOT-TOOLPLACE 11-28 (owner pilot via COORD): OT_TOOLPLACE (default on since 11-29, =0 opts out) lets the tools place relay / station / reset-relay flops,
+size CTS local clusters, use resistance-aware upper-layer GRT and run the stock CTS repair_timing.  OT_TOOLPLACE=0 = kit as before the flip.
     python3 -m pytest -q tools/die_plan/test_toolplace.py"""
 import re
 import shutil
@@ -15,9 +15,12 @@ FF = (HERE / "face_flops.tcl").read_text()
 GPS = (HERE / "gen_phys.py").read_text()
 
 
-def test_off_by_default_writes_nothing():
-    assert GP.toolplace_lines({}) == []
+def test_on_by_default_and_opt_out_writes_nothing():
+    # 11-29 default flip (COORD 506f8ff TOOL DEFAULTS): unset = on, OT_TOOLPLACE=0 = off (kit as before the flip)
+    assert GP.toolplace_lines({}) == GP.toolplace_lines({"OT_TOOLPLACE": "1"})
+    assert "export OT_TOOLPLACE_UNSEAT = 1" in GP.toolplace_lines({})
     assert GP.toolplace_lines({"OT_TOOLPLACE": "0"}) == []
+    assert GP.toolplace_lines({"OT_TOOLPLACE": " 0 "}) == []
 
 
 def test_on_writes_the_override_block():
@@ -31,6 +34,14 @@ def test_on_writes_the_override_block():
         assert line in out, t
 
 
+def test_kit_resistance_aware_off_is_kept():
+    # M8 grant kits (HEAD-ROUTE-1, head_rp18 DRT-0255) write ENABLE_RESISTANCE_AWARE = 0; the default-on block must not undo it
+    out = GP.toolplace_lines({}, cfg=["export MAX_ROUTING_LAYER = M8", "export ENABLE_RESISTANCE_AWARE = 0"])
+    assert not any("ENABLE_RESISTANCE_AWARE" in l for l in out)
+    assert "export OT_TOOLPLACE_UNSEAT = 1" in out
+    assert "export ENABLE_RESISTANCE_AWARE = 1" in GP.toolplace_lines({}, cfg=["export MAX_ROUTING_LAYER = M7"])
+
+
 def test_knobs_and_cts_repair_off():
     out = GP.toolplace_lines({"OT_TOOLPLACE": "1", "OT_TOOLPLACE_CTS_CLUSTER": "20 45", "OT_TOOLPLACE_TAP_REASSIGN_UM": "300",
                               "OT_TOOLPLACE_CTS_REPAIR": "0"})
@@ -42,7 +53,7 @@ def test_knobs_and_cts_repair_off():
 
 
 def test_block_is_written_last_and_run_kit_reads_it():
-    i = GPS.index("cfg += toolplace_lines()")
+    i = GPS.index("cfg += toolplace_lines(cfg=cfg)")
     assert i < GPS.index('(kd / "config.mk").write_text("\\n".join(cfg) + "\\n")', i)
     assert ("\\$M cts SKIP_CTS_REPAIR_TIMING=\\$(grep -q '^export OT_TOOLPLACE_CTS_REPAIR = 1' /work/config.mk "
             "&& echo 0 || echo 1)") in GPS

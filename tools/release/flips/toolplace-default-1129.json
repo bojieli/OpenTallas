@@ -1,0 +1,25 @@
+{
+ "id": "toolplace-default-1129",
+ "knob": "gen env OT_TOOLPLACE (gen_phys.toolplace_lines)",
+ "from": "off (OT_TOOLPLACE=1 opt-in)",
+ "to": "on by default; OT_TOOLPLACE=0 opts out",
+ "site": "tools/die_plan/gen_phys.py toolplace_lines: config.mk block written last (OT_TOOLPLACE_UNSEAT=1 relay/station/reset-relay seats PLACED before GPL, OT_TAP_CAP_CASCADE=1, OT_TAP_REASSIGN_UM=400, CTS_ARGS sink clustering 30/60 um, ENABLE_RESISTANCE_AWARE=1 unless the kit already sets 0 (M8 grant), OT_TOOLPLACE_CTS_REPAIR=1 -> run_kit.sh stock CTS repair_timing)",
+ "class": "C-SEATED-RELAY-LONG-PATH / C-LPAD-RESET-LONG-PATH / C-TAP-OVERCAP (S81 leaf t12/t27)",
+ "scope": "unclosed types of every die; signed off types are not rebuilt by a default change (kit_wave.counted_now)",
+ "tests": "tools/die_plan/test_toolplace.py + test_m8_grant.py + test_cts_no_ndr.py + test_kit_modes.py + test_kit_preflight.py + test_core_final_repair.py: 90 passed (epyc9 worktree); ot-push-main suite for this flip",
+ "smoke": {
+  "die": "s81",
+  "type": "ot_s81sl_leaf__t12 / ot_s81sl_leaf__t27",
+  "stage": "route",
+  "crash": false,
+  "evidence": "epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/PILOT-TOOLPLACE/ot_s81sl_leaf__t12_1129090512 and ot_s81sl_leaf__t27_1129090538 (arm B, OT_TOOLPLACE=1, main 3c913dbdfb23): CTS, GRT and detailed route ran"
+ },
+ "evidence": {
+  "measurement": "measurement only (OWNER 11-29 07:20: no A/B required). Arm A control vs arm B OT_TOOLPLACE=1, same plan c085ccb76d, same main",
+  "t12": "A: CTS final WNS -675.38 / TNS -26354 ps, FAIL_POSTCTS at the TT GRT insertion gate. B: CTS final WNS -254.04 / TNS -29032, GRT WNS -16.30 / TNS -72.72, detailed route stalled at 458 DRC (OT_DRT_NO_PROGRESS iter 47)",
+  "t27": "A: CTS final WNS -442.52 / TNS -9010 ps, FAIL_POSTCTS at the TT GRT insertion gate. B: CTS final WNS -40.46 / TNS -111, GRT WNS 0.00 / TNS 0.00, detailed route stalled at 464-465 DRC",
+  "open": "B routes but does not reach DRC 0 (DRT stall ~460 on both): next class to fix is route congestion / pin access, not placement"
+ },
+ "owner": "PILOT-TOOLPLACE",
+ "lane": "PILOT-TOOLPLACE"
+}

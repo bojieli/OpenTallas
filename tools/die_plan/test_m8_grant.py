@@ -225,7 +225,7 @@ def test_kit_off_by_default_byte_identical():
         fa, fb = _files(_kit(a)), _files(_kit(b, OT_GEN_M8_GRANT="0"))
         assert fa == fb and "m8_grant.json" not in fa
         assert b"export MAX_ROUTING_LAYER = M7" in fa["config.mk"]
-        assert b"ENABLE_RESISTANCE_AWARE" not in fa["config.mk"]       # no grant: platform default kept
+        assert b"ENABLE_RESISTANCE_AWARE = 0" not in fa["config.mk"]   # no grant: not turned off (platform default / toolplace = 1)
 
 
 def test_kit_grant_from_plan_key():
