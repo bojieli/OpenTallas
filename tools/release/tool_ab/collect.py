@@ -63,15 +63,16 @@ def kit_signature(kit):
 
 
 def collect(kit):
-    shas = []
+    shas, refreshed = [], set()
     for ln in text(Path(kit) / "flow_refresh.jsonl").splitlines():
         try:
             r = json.loads(ln)
             shas.append(f"{r['stage']}:{r['sha'][:12]}")
+            refreshed.update(str(x["file"]) for x in r.get("replaced") or [])
         except (ValueError, KeyError, TypeError):
             pass
-    tools = {p.name: hashlib.sha256(p.read_bytes()).hexdigest()[:12] for p in Path(kit).glob("*.py") if p.is_file()}
-    return {"stages": stages_of(kit), "kit_sig": kit_signature(kit), "flow_shas": sorted(set(shas)), "tool_files": tools}
+    tools = {p.name: hashlib.sha256(p.read_bytes()).hexdigest()[:12] for p in Path(kit).iterdir() if p.suffix in (".py", ".tcl", ".sh") and p.is_file()}
+    return {"stages": stages_of(kit), "kit_sig": kit_signature(kit), "flow_shas": sorted(set(shas)), "refreshed": sorted(refreshed), "tool_files": tools}
 
 
 if __name__ == "__main__":

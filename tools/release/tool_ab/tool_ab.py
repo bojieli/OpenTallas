@@ -205,7 +205,7 @@ def ssh(host, script, timeout=600, inp=None):
     return subprocess.run(argv + [host, script], input=inp, capture_output=True, timeout=timeout)
 
 
-def measure_one(run, aid, ot_run, mem=64, threads=8):
+def measure_one(run, aid, ot_run, mem=48, threads=4):
     host, kit = kit_of(run, aid)
     if not kit:
         return {"arm": aid, "error": "no kit"}
@@ -268,7 +268,9 @@ def compare_arms(on, off, noise, judge_stages=None):
         if m.get("run_state") == "DEAD" or INFRA_RE.search(str(m.get("run_tail") or "")):
             return "INCOMPLETE", [], [f"{side} arm infrastructure: {m.get('run_state')} {m.get('run_tail')}"]
     if on.get("tool_files") and off.get("tool_files") and on.get("flow_shas") != off.get("flow_shas"):
-        diff = sorted(f for f in set(on["tool_files"]) | set(off["tool_files"]) if on["tool_files"].get(f) != off["tool_files"].get(f))
+        # confounded only when a file the stage flow refresh replaced (in either arm) ends up different
+        names = set(on.get("refreshed") or []) | set(off.get("refreshed") or [])
+        diff = sorted(f for f in names if on["tool_files"].get(f) != off["tool_files"].get(f))
         if diff:
             return "INCOMPLETE", [], [f"arms refreshed from different tool shas ({on.get('flow_shas')} / {off.get('flow_shas')}) and tool files differ: {diff[:6]}"]
     if on.get("kit_sig") and on.get("kit_sig") == off.get("kit_sig"):

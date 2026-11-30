@@ -66,10 +66,10 @@ def test_judge_stages_lost_metric_identical_kit_and_mixed_tool_shas():
     assert T.compare_arms(arm(cts=m), arm(cts=m), NOISE, ["grt"])[0] == "INCOMPLETE"
     assert T.compare_arms(arm(cts={}), arm(cts=m), NOISE)[0] == "INCOMPLETE"
     assert T.compare_arms(dict(arm(cts=m), kit_sig="a"), dict(arm(cts=m), kit_sig="a"), NOISE)[0] == "NO-EFFECT"
-    a = dict(arm(cts=m), tool_files={"x.py": "1"}, flow_shas=["cts:aaa"])
+    a = dict(arm(cts=m), tool_files={"x.py": "1", "pre_cts.tcl": "knob-on"}, flow_shas=["cts:aaa"], refreshed=["x.py"])
     b = dict(arm(cts=m), tool_files={"x.py": "2"}, flow_shas=["cts:bbb"])
     assert T.compare_arms(a, b, NOISE)[0] == "INCOMPLETE"
-    assert T.compare_arms(a, dict(b, tool_files={"x.py": "1"}), NOISE)[0] == "NO-HARM"
+    assert T.compare_arms(a, dict(b, tool_files={"x.py": "1", "pre_cts.tcl": "knob-off"}), NOISE)[0] == "NO-HARM"   # knob hooks may differ
 
 
 def test_verdict_needs_every_applicable_type(tmp_path):
