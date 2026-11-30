@@ -1897,3 +1897,4 @@
 - 2026-11-29 23:03 PST ALERT [FLEET-OPS-R -> COORD] lane quota: PARENT-HOLD on epyc9 wrote 55 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-11-29 23:03 PST ALERT [FLEET-OPS-R -> COORD] lane quota: PATHCENSUS-S81 on epyc9 wrote 33 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-11-29 23:04 PST ALERT [FLEET-OPS-R -> COORD] lane quota: QC-R3-PHYSB on epyc9 wrote 60 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
+- 2026-11-29 23:04 PST ALERT [FLEET-OPS-R -> COORD] lane quota: ot-jobs on epyc9 wrote 32 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
