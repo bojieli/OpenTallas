@@ -213,6 +213,30 @@ def _pop_rfan_seats(x):
     return bool(keys)
 
 
+def _pop_clock_physical(a, b):
+    """CLOCK-SEAT (HEAD-SERDES-R3 11-29): two physical-only clock keys, dropped from both sides in place.
+      clock.tap_group                       kit CTS tap cohorts (OT_TAP_GROUP_*): which die-clock tap a flop hangs on; no RTL.
+      clock.landing_reader_start xy_um      the plan seat of an existing reader-START relay stage.  Only xy_um of a stage that
+                                            exists on BOTH sides, and only [x, y] finite numbers; depth, the branch set, the
+                                            stage count, raw_reset and every other key must stay identical."""
+    for x in (a, b):
+        x.get("clock", {}).pop("tap_group", None)
+    ra, rb = [x.get("clock", {}).get("landing_reader_start") for x in (a, b)]
+    if not isinstance(ra, dict) or not isinstance(rb, dict):
+        return
+    ba, bb = ra.get("branches"), rb.get("branches")
+    if not isinstance(ba, dict) or not isinstance(bb, dict):
+        return
+    for name in set(ba) & set(bb):
+        sa, sb = [side[name].get("stages") if isinstance(side[name], dict) else None for side in (ba, bb)]
+        if not isinstance(sa, list) or not isinstance(sb, list) or len(sa) != len(sb):
+            continue
+        for u, v in zip(sa, sb):
+            if (isinstance(u, dict) and isinstance(v, dict) and _rfan_seat_value(u.get("xy_um"))
+                    and _rfan_seat_value(v.get("xy_um"))):
+                u.pop("xy_um"); v.pop("xy_um")
+
+
 def fwd_only_delta(a, b):
     """The old and new hd_serdes type may differ ONLY by these exemptions; every other key (u_phy contents, hard-core
     identity, ports, nets, reset fields, every other relay_sites row) must be identical, else
@@ -227,7 +251,8 @@ def fwd_only_delta(a, b):
                       plan FIRM seat of a RING-RSTFAN-1 same-D reset copy.  Placement only; this does NOT check that
                       the copy exists in the RTL (plan_gate_pre SEATMATCH does).  A relay_sites emptied by that is
                       dropped; an originally-empty {} on the other side counts as missing only when a seat was popped
-                      on the opposite side.  Two seats of one copy (/q and .q) on one side are refused."""
+                      on the opposite side.  Two seats of one copy (/q and .q) on one side are refused.
+      CLOCK-SEAT      clock.tap_group and the xy_um of existing clock.landing_reader_start stages (_pop_clock_physical)."""
     import copy
     a, b = copy.deepcopy(a), copy.deepcopy(b)
     # HEAD-WEST w5 (COORD 05:15): realize_internal_stations only adds the planned FIRM u_ist_ stations to the gen wrapper;
@@ -258,6 +283,7 @@ def fwd_only_delta(a, b):
         x.get("clock", {}).pop("reserved_sites_um", None)
         x.pop("place_regions", None)
         for hc in x.get("hard_cores", []): hc.pop("origin_um", None)
+    _pop_clock_physical(a, b)
     # RSTFAN-SEAT (docstring): per side; an emptied / originally-empty relay_sites is dropped only when a seat was popped
     popped = (_pop_rfan_seats(a), _pop_rfan_seats(b))
     if any(popped):
