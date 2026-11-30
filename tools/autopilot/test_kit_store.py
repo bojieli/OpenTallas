@@ -563,7 +563,7 @@ class KitWaveSnap(unittest.TestCase):
         self.assertEqual(why, "")
         self.assertEqual([c[0] for c in self.calls], ["kit_snap", "kit_snap_donor", "kit_snap_fetch"])
         self.assertEqual(self.calls[1][1][:7], ["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ControlPath=none"])
-        self.assertEqual(self.calls[1][1][5], "h2")                        # first other die host
+        self.assertEqual(self.calls[1][1][7], "h2")                        # first other die host
         fetch = self.calls[2][1][-1]
         header = fetch.splitlines()[0]
         self.assertIn(" fetch ", header)

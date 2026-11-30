@@ -33,9 +33,9 @@ class CopyBackHost(unittest.TestCase):
         self.assertEqual(K.remote_argv("intel2", "intel2", "ls x"), ["bash", "-c", "ls x"])
         self.assertEqual(K.remote_argv("localhost", "intel2", "ls x"), ["bash", "-c", "ls x"])
         a = K.remote_argv("epyc7", "intel2", "ls 'x y'")
-        self.assertEqual(a[:5], ["ssh", "-o", "BatchMode=yes", "-o", "ControlPath=none"])
-        self.assertEqual(a[5], "epyc7")
-        self.assertTrue(a[6].startswith("bash -c "))
+        self.assertEqual(a[:7], ["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ControlPath=none"])
+        self.assertEqual(a[7], "epyc7")
+        self.assertTrue(a[8].startswith("bash -c "))
 
     def test_after_place_never_uses_the_gen_host_remote(self):
         src = Path(K.__file__).read_text()

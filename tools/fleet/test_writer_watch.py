@@ -74,4 +74,4 @@ def test_post_via_ssh():
     class R:
         returncode = 0
     W.post("m", "epyc7", lambda c, **k: seen.append(c) or R())
-    assert seen[0][:4] == ["ssh", "-o", "BatchMode=yes", "intel2"]
+    assert seen[0][:6] == ["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "intel2"]
