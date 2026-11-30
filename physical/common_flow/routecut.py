@@ -21,10 +21,10 @@ Model
 Report only by default (owner: estimators are not die-plan gates); a FAIL concerns the one type checked, nothing else: a kit with
 'export OT_ROUTECUT = stop' ends before CTS with the fix named, OT_ROUTECUT=0 skips the check.
 
-CALIBRATION 11-29 (placed DBs of the kits whose GRT overflow was reviewed that night, and of routed kits with GRT overflow 0):
-  FAIL on KV pv / pve / v6ne / v4e (GRT 0.12-3.8M), QC slw_su_c (84k; the 43.2 um strip reads 2025 bits vs 1651 tracks) and
-  sle_ctl, S81 dsdv c1x t9 / lepw (116-223k); 82-99 % of the GRT report's overflow lies within 25 um of an estimated overflowed
-  edge.  No routed zero-overflow kit reads FAIL.  WARN (cuts below the FAIL thresholds) is a where-to-look note."""
+CALIBRATION 11-29/30 (placed DBs of the kits whose GRT overflow was reviewed that night, and of routed kits with GRT overflow 0):
+  FAIL on KV pv / pve / v6ne / v4e (GRT 0.12-3.8M), QC slw_su_c (84k) and sle_ctl, S81 dsdv c1x t9 / lepw (116-223k); 73-100 % of
+  the GRT report's overflow lies within 25 um of an estimated overflowed edge.  No routed zero-overflow kit reads FAIL (one WARN,
+  slw_su_l0).  WARN (cuts below the FAIL thresholds, e.g. the cbn_q00 pad pile, GRT 6.9k) is a where-to-look note."""
 import argparse
 import json
 import os
@@ -43,6 +43,7 @@ SCHEMA = "opentallas.routecut.v1"
 LAYERS = {"M2": ("H", 0.036, 14.3), "M3": ("V", 0.036, 15.7), "M4": ("H", 0.048, 15.5), "M5": ("V", 0.048, 13.5),
           "M6": ("H", 0.064, 9.1), "M7": ("V", 0.064, 9.7), "M8": ("H", 0.080, 8.6), "M9": ("V", 0.080, 0.0)}
 ORDER = list(LAYERS)
+GCELL_UM = 0.81             # GRT gcell of the ASAP7 flow
 T0 = time.time()
 
 
@@ -59,15 +60,17 @@ def free_share(rects, direction, pitch, die, G, nx, ny, spacing):
         return free_share(r, "H", pitch, d, G, ny, nx, spacing).T
     per = max(1, int(round(G / pitch)))
     step = G / per
-    blocked = np.zeros((nx, ny * per), bool)
+    sub = max(1, int(round(G / GCELL_UM)))                    # along the track: GRT cuts an obstructed track gcell by gcell, not bin by bin
+    sx = G / sub
+    blocked = np.zeros((nx * sub, ny * per), bool)
     for x0, y0, x1, y1 in rects:
         k0 = max(0, int(np.floor((y0 - spacing - die[1]) / step + 0.5)))
         k1 = min(ny * per, int(np.floor((y1 + spacing - die[1]) / step + 0.5)))
-        i0 = max(0, int((x0 - die[0]) / G + 0.25))
-        i1 = min(nx, int(np.ceil((x1 - die[0]) / G - 0.25)))
+        i0 = max(0, int(np.floor((x0 - die[0]) / sx + 0.25)))
+        i1 = min(nx * sub, int(np.ceil((x1 - die[0]) / sx - 0.25)))
         if k1 > k0 and i1 > i0:
             blocked[i0:i1, k0:k1] = True
-    return 1.0 - blocked.reshape(nx, ny, per).mean(axis=2)
+    return 1.0 - blocked.reshape(nx, sub, ny, per).mean(axis=(1, 3))
 
 
 def supply(z, die, G, nx, ny, max_layer, dens):
@@ -354,6 +357,23 @@ def find_cuts(R, die, G, macros, mnames, vocab, lab, min_excess, min_ratio):
                     left, lname = m[ia + 2], nm
                 elif m[ia] >= mid and m[ia] < right:
                     right, rname = m[ia], nm
+            # a hot run that spills over a core can still be a street problem: take the narrow gap inside the run when it is itself over
+            spans = sorted((m[ia], m[ia + 2]) for m in macros if m[ib] - G / 2 <= pos <= m[ib + 2] + G / 2)
+            gaps, at = [], die[ia]
+            for s0, s1 in spans:
+                if s0 - at > G:
+                    gaps.append((at, s0))
+                at = max(at, s1)
+            if die[ia + 2] - at > G and spans:
+                gaps.append((at, die[ia + 2]))
+            for g0, g1 in gaps:
+                a0, a1 = int(round((g0 - die[ia]) / G)), int(round((g1 - die[ia]) / G))
+                if g1 - g0 <= 160 and min(g1, u1) - max(g0, u0) >= 0.5 * (g1 - g0) and D[a0:a1, line].sum() > C[a0:a1, line].sum():
+                    inside = None
+                    left, right = g0, g1
+                    lname = next((str(n) for m, n in zip(macros, mnames) if abs(m[ia + 2] - g0) < 1e-3 and m[ib] - G / 2 <= pos <= m[ib + 2] + G / 2), "die edge")
+                    rname = next((str(n) for m, n in zip(macros, mnames) if abs(m[ia] - g1) < 1e-3 and m[ib] - G / 2 <= pos <= m[ib + 2] + G / 2), "die edge")
+                    break
             if inside:
                 kind = "over-core"
                 left, right = inside[1][ia], inside[1][ia + 2]
