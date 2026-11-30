@@ -74,73 +74,73 @@ kv	kv_cland_w65_ew_43b80	CANNOT RUN					-31.82			hard core: no routed signed par
 kv	kv_cland_w781_ns_9f2d9	CANNOT RUN					-8.13			hard core: no routed signed parent view on the current plan instantiates it
 kv	kv_cland_w83_ew_4b021	CANNOT RUN					-32.12			hard core: no routed signed parent view on the current plan instantiates it
 kv	qkd_hr_core_prompt	CANNOT RUN					-79.64			hard core: no routed signed parent view on the current plan instantiates it
-qc	coll_ftc	RUNNING								QC die STA still running; second post follows
-qc	qfd_dv_s8_station_tail1_h15_n9_s11_bt3	RUNNING								QC die STA still running; second post follows
-qc	qfd_dv_s8_station_tail1_h16_n9_s11_bt3	RUNNING								QC die STA still running; second post follows
-qc	qfd_dv_s8_station_tail1_h17_n7_s8_bt3	RUNNING								QC die STA still running; second post follows
-qc	qfd_dv_s8_station_tail1_h17_n9_s10_bt3	RUNNING								QC die STA still running; second post follows
-qc	qfd_tile_nk_a0c	RUNNING								QC die STA still running; second post follows
-qc	sle_cland_w517_n_s10_1	RUNNING								QC die STA still running; second post follows
-qc	sle_fe_v1__cl1cbb7497	RUNNING								QC die STA still running; second post follows
-qc	sle_fe_v1__cl8210183c	RUNNING								QC die STA still running; second post follows
-qc	sle_fe_v2	RUNNING								QC die STA still running; second post follows
-qc	sle_fe_v3	RUNNING								QC die STA still running; second post follows
-qc	sle_fw_v2__cl6740750e	RUNNING								QC die STA still running; second post follows
-qc	sle_hc0__cl05696ed1	RUNNING								QC die STA still running; second post follows
-qc	sle_hc0__cl929603c0__cl38badc56	RUNNING								QC die STA still running; second post follows
-qc	sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv48712631	RUNNING								QC die STA still running; second post follows
-qc	sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv6e886d59	RUNNING								QC die STA still running; second post follows
-qc	sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304	RUNNING								QC die STA still running; second post follows
-qc	sle_hc1__cl22c1ff36__pve230954c	RUNNING								QC die STA still running; second post follows
-qc	sle_hc1__cl22c1ff36__pve289215f	RUNNING								QC die STA still running; second post follows
-qc	sle_hc1__cl7d360508__pv77c16c8a	RUNNING								QC die STA still running; second post follows
-qc	sle_hc1__cl7d360508__pv97423966	RUNNING								QC die STA still running; second post follows
-qc	sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b	RUNNING								QC die STA still running; second post follows
-qc	sle_sc_v1__cl115da35f	RUNNING								QC die STA still running; second post follows
-qc	sle_sc_v1__cl7479a5ec	RUNNING								QC die STA still running; second post follows
-qc	sle_sc_v2	RUNNING								QC die STA still running; second post follows
-qc	sle_sc_v3	RUNNING								QC die STA still running; second post follows
-qc	sle_st_b_v1__pv0e7b1dcc	RUNNING								QC die STA still running; second post follows
-qc	sle_st_b_v1__pvc5a85fd4__pv38472fb8	RUNNING								QC die STA still running; second post follows
-qc	sle_st_b_v1__pvc5a85fd4__pv7b7fafb4	RUNNING								QC die STA still running; second post follows
-qc	sle_st_b_v2__cl14c98df5__pv41c959f3	RUNNING								QC die STA still running; second post follows
-qc	sle_st_b_v2__cl14c98df5__pvcd986c42	RUNNING								QC die STA still running; second post follows
-qc	sle_st_b_v2__clfde1249e	RUNNING								QC die STA still running; second post follows
-qc	sle_stm_v1__cl27746664	RUNNING								QC die STA still running; second post follows
-qc	sle_stm_v1__clbe630b9c	RUNNING								QC die STA still running; second post follows
-qc	sle_stm_v2__cl55be2264	RUNNING								QC die STA still running; second post follows
-qc	sle_stm_v2__cl7b3062fa	RUNNING								QC die STA still running; second post follows
-qc	sle_stm_v3	RUNNING								QC die STA still running; second post follows
-qc	sle_su_l1__clc6d66f5b	RUNNING								QC die STA still running; second post follows
-qc	slw_fe_v1__cl95cd1d0c	RUNNING								QC die STA still running; second post follows
-qc	slw_fe_v1__clfe325744__cldb4efe33	RUNNING								QC die STA still running; second post follows
-qc	slw_fe_v2__cle312294d	RUNNING								QC die STA still running; second post follows
-qc	slw_fe_v2__clf110fab2	RUNNING								QC die STA still running; second post follows
-qc	slw_fw_v2__cl8537f156	RUNNING								QC die STA still running; second post follows
-qc	slw_fw_v2__cl8f84514c	RUNNING								QC die STA still running; second post follows
-qc	slw_hc0__cl4f54b7a3__pvd0aa3ddc	RUNNING								QC die STA still running; second post follows
-qc	slw_hc0__cl4f54b7a3__pvde134a90	RUNNING								QC die STA still running; second post follows
-qc	slw_hc1__cl3449ea95	RUNNING								QC die STA still running; second post follows
-qc	slw_hc2__cla3497502__cl16607c7a	RUNNING								QC die STA still running; second post follows
-qc	slw_hc3__clccfc3e6b__pv39aac7a1	RUNNING								QC die STA still running; second post follows
-qc	slw_hc3__clccfc3e6b__pvcca9ff41	RUNNING								QC die STA still running; second post follows
-qc	slw_hc3__cld86a7ad4__pv6c2c33ed	RUNNING								QC die STA still running; second post follows
-qc	slw_hc3__cld86a7ad4__pvfd488b8f	RUNNING								QC die STA still running; second post follows
-qc	slw_sc_v1__cl63e5a7a2	RUNNING								QC die STA still running; second post follows
-qc	slw_sc_v1__cl64543eaf__cl4590432d	RUNNING								QC die STA still running; second post follows
-qc	slw_sc_v2	RUNNING								QC die STA still running; second post follows
-qc	slw_sc_v3	RUNNING								QC die STA still running; second post follows
-qc	slw_st_b_v1__cl6357f1cc__pv6ace3e48	RUNNING								QC die STA still running; second post follows
-qc	slw_st_b_v1__cl6357f1cc__pvffd43fdc	RUNNING								QC die STA still running; second post follows
-qc	slw_st_b_v1__cle6023ec2	RUNNING								QC die STA still running; second post follows
-qc	slw_st_b_v2__pva66d0f22__pv3d7bec84	RUNNING								QC die STA still running; second post follows
-qc	slw_st_b_v2__pva66d0f22__pvb80e2003	RUNNING								QC die STA still running; second post follows
-qc	slw_st_b_v2__pvc2ec5bfb	RUNNING								QC die STA still running; second post follows
-qc	slw_stm_v2__cl1ca9c415	RUNNING								QC die STA still running; second post follows
-qc	slw_stm_v2__cl9beb65e6	RUNNING								QC die STA still running; second post follows
-qc	sta_region_nb0_h15_n9_s11_bt3	RUNNING								QC die STA still running; second post follows
-qc	sta_region_nb0_h17_n7_s8_bt3	RUNNING								QC die STA still running; second post follows
-qc	sta_region_nb0_h18_n7_s8_bt3	RUNNING								QC die STA still running; second post follows
+qc	coll_ftc	CANNOT RUN					-88.76			failing ports are die IO or reset/start nets with no sender partition in the die top
+qc	qfd_dv_s8_station_tail1_h15_n9_s11_bt3	CANNOT RUN					-67.95			hard core: no routed signed parent view on the current plan instantiates it
+qc	qfd_dv_s8_station_tail1_h16_n9_s11_bt3	CANNOT RUN					-70.0			hard core: no routed signed parent view on the current plan instantiates it
+qc	qfd_dv_s8_station_tail1_h17_n7_s8_bt3	CANNOT RUN					-69.82			hard core: no routed signed parent view on the current plan instantiates it
+qc	qfd_dv_s8_station_tail1_h17_n9_s10_bt3	CANNOT RUN					-61.76			hard core: no routed signed parent view on the current plan instantiates it
+qc	qfd_tile_nk_a0c	CANNOT RUN					-41.25			hard core: no routed signed parent view on the current plan instantiates it
+qc	sle_cland_w517_n_s10_1	CANNOT RUN					-1.34			hard core: no routed signed parent view on the current plan instantiates it
+qc	sle_fe_v1__cl1cbb7497	CANNOT RUN (indicative only)	-22.263	sl_E2_sc->sl_E2_fe.x_fw_i	-22.263	8/10 failing ports	-126.9	7f799040c3e4	-126.9	die_clock.py tree build did not finish: balanced-ideal clock only; also reset/start tree port (QC top built from plan ports, tree not modelled) x2
+qc	sle_fe_v1__cl8210183c	CANNOT RUN (indicative only)	-37.928	sl_E0_sc->sl_E0_fe.x_stm_i	-37.928	8/10 failing ports	-112.41	5764ff4ba7fe	-112.41	die_clock.py tree build did not finish: balanced-ideal clock only; also reset/start tree port (QC top built from plan ports, tree not modelled) x2
+qc	sle_fe_v2	CANNOT RUN					-114.12			no peer has a signed live view: qfd_qc_sle_sc
+qc	sle_fe_v3	CANNOT RUN					-114.12			no peer has a signed live view: qfd_qc_sle_sc
+qc	sle_fw_v2__cl6740750e	CANNOT RUN					-116.87			receiver: signed sle_fw_v2__cl6740750e, views not on any live host
+qc	sle_hc0__cl05696ed1	CANNOT RUN					-5.55			no peer has a signed live view: sle_st_a_v1__cl67389ecd
+qc	sle_hc0__cl929603c0__cl38badc56	CANNOT RUN					-151.09			no peer has a signed live view: sle_st_a_v1__cl989804f6__cl18eece69
+qc	sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv48712631	CANNOT RUN					-137.38			no peer has a signed live view: sle_st_a_v1__cl989804f6__cled3c1d7b
+qc	sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv6e886d59	CANNOT RUN					-129.99			no peer has a signed live view: sle_st_a_v2__pv4242de79
+qc	sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304	CANNOT RUN					-133.69			no peer has a signed live view: sle_st_a_v2__pv30dda31f__pv88773f93, sle_st_a_v2__pv30dda31f__pvd2ec7769
+qc	sle_hc1__cl22c1ff36__pve230954c	CANNOT RUN					-105.11			receiver: signed view file on the host was overwritten (sha differs from the signed record)
+qc	sle_hc1__cl22c1ff36__pve289215f	CANNOT RUN					-103.43			no peer has a signed live view: sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9
+qc	sle_hc1__cl7d360508__pv77c16c8a	CANNOT RUN (indicative only)	46.043	sl_E0_hc2->sl_E0_hc1.x_hc2_i	46.043	1/6 failing ports	-86.7	d9a731919f70	-107.28	die_clock.py tree build did not finish: balanced-ideal clock only; also reset/start tree port (QC top built from plan ports, tree not modelled) x5
+qc	sle_hc1__cl7d360508__pv97423966	CANNOT RUN (indicative only)	14.095	sl_E5_hc2->sl_E5_hc1.x_hc2_i	14.095	1/5 failing ports	-99.24	08b742ca653f	-99.92	die_clock.py tree build did not finish: balanced-ideal clock only; also reset/start tree port (QC top built from plan ports, tree not modelled) x4
+qc	sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b	CANNOT RUN					-76.2			failing ports are die IO or reset/start nets with no sender partition in the die top
+qc	sle_sc_v1__cl115da35f	CANNOT RUN (indicative only)	19.755	sl_E0_fe->sl_E0_sc.x_fe_stm_i	19.755	8/10 failing ports	-117.7	935707257322	-117.7	die_clock.py tree build did not finish: balanced-ideal clock only; also reset/start tree port (QC top built from plan ports, tree not modelled) x2
+qc	sle_sc_v1__cl7479a5ec	CANNOT RUN (indicative only)	7.142	sl_E2_fe->sl_E2_sc.x_fe_stm_p1_i	7.142	8/10 failing ports	-125.09	1404a8318e4e	-125.09	die_clock.py tree build did not finish: balanced-ideal clock only; also reset/start tree port (QC top built from plan ports, tree not modelled) x2
+qc	sle_sc_v2	CANNOT RUN					-89.96			receiver: signed view file on the host was overwritten (sha differs from the signed record)
+qc	sle_sc_v3	CANNOT RUN					-89.96			receiver: signed view file on the host was overwritten (sha differs from the signed record)
+qc	sle_st_b_v1__pv0e7b1dcc	CANNOT RUN (indicative only)	22.313	sl_E2_hc3->sl_E2_st_b.cws3_i	22.313	1/3 failing ports	-113.35	f373189ff826	-113.35	die_clock.py tree build did not finish: balanced-ideal clock only; also reset/start tree port (QC top built from plan ports, tree not modelled) x2
+qc	sle_st_b_v1__pvc5a85fd4__pv38472fb8	CANNOT RUN (indicative only)	39.506	sl_E4_hc3->sl_E4_st_b.cws3_i	39.506	1/3 failing ports	-105.26	52921034cc48	-114.43	die_clock.py tree build did not finish: balanced-ideal clock only; also reset/start tree port (QC top built from plan ports, tree not modelled) x2
+qc	sle_st_b_v1__pvc5a85fd4__pv7b7fafb4	CANNOT RUN (indicative only)	39.121	sl_E0_hc3->sl_E0_st_b.cws3_i	39.121	1/3 failing ports	-113.14	7c18e9c4cd1c	-114.42	die_clock.py tree build did not finish: balanced-ideal clock only; also reset/start tree port (QC top built from plan ports, tree not modelled) x2
+qc	sle_st_b_v2__cl14c98df5__pv41c959f3	CANNOT RUN (indicative only)	38.025	sl_E3_hc3->sl_E3_st_b.cws3_i	38.025	1/3 failing ports	-110.04	951f21f875d6	-110.04	die_clock.py tree build did not finish: balanced-ideal clock only; also reset/start tree port (QC top built from plan ports, tree not modelled) x2
+qc	sle_st_b_v2__cl14c98df5__pvcd986c42	CANNOT RUN (indicative only)	25.948	sl_E1_hc3->sl_E1_st_b.cws3_i	25.948	1/3 failing ports	-108.37	39272b000b52	-109.17	die_clock.py tree build did not finish: balanced-ideal clock only; also reset/start tree port (QC top built from plan ports, tree not modelled) x2
+qc	sle_st_b_v2__clfde1249e	CANNOT RUN (indicative only)	14.785	sl_E5_hc3->sl_E5_st_b.cws3_i	14.785	1/3 failing ports	-108.06	ae534232a461	-108.06	die_clock.py tree build did not finish: balanced-ideal clock only; also reset/start tree port (QC top built from plan ports, tree not modelled) x2
+qc	sle_stm_v1__cl27746664	CANNOT RUN					-122.19			receiver: signed view file on the host was overwritten (sha differs from the signed record)
+qc	sle_stm_v1__clbe630b9c	CANNOT RUN					-113.36			receiver: signed view file on the host was overwritten (sha differs from the signed record)
+qc	sle_stm_v2__cl55be2264	CANNOT RUN					-147.66			receiver: signed sle_stm_v2__cl55be2264, views not on any live host
+qc	sle_stm_v2__cl7b3062fa	CANNOT RUN					-118.29			no peer has a signed live view: sle_fw_v2__cl69f5e854
+qc	sle_stm_v3	CANNOT RUN					-152.4			no peer has a signed live view: qfd_qc_sle_fw
+qc	sle_su_l1__clc6d66f5b	CANNOT RUN					-101.73			failing ports are die IO or reset/start nets with no sender partition in the die top
+qc	slw_fe_v1__cl95cd1d0c	CANNOT RUN					-116.05			no peer has a signed live view: slw_sc_v1__cl63e5a7a2
+qc	slw_fe_v1__clfe325744__cldb4efe33	CANNOT RUN (indicative only)	-19.546	sl_W4_sc->sl_W4_fe.x_fw_i	-19.546	9/13 failing ports	-117.63	c7acd956cd87	-117.63	die_clock.py tree build did not finish: balanced-ideal clock only; also reset/start tree port (QC top built from plan ports, tree not modelled) x4
+qc	slw_fe_v2__cle312294d	CANNOT RUN					-171.14			receiver: signed slw_fe_v2__cle312294d, views not on any live host
+qc	slw_fe_v2__clf110fab2	CANNOT RUN (indicative only)	-10.044	sl_W5_sc->sl_W5_fe.x_stm_i	-10.044	8/12 failing ports	-110.03	b4279ba0f6cd	-110.03	die_clock.py tree build did not finish: balanced-ideal clock only; also reset/start tree port (QC top built from plan ports, tree not modelled) x4
+qc	slw_fw_v2__cl8537f156	CANNOT RUN					-120.51			receiver: signed slw_fw_v2__cl8537f156, views not on any live host
+qc	slw_fw_v2__cl8f84514c	CANNOT RUN					-112.73			receiver: signed slw_fw_v2__cl8f84514c, views not on any live host
+qc	slw_hc0__cl4f54b7a3__pvd0aa3ddc	CANNOT RUN					-139.89			no peer has a signed live view: slw_st_a_v2__cl9f076a5c, slw_st_a_v2__clf4365a62
+qc	slw_hc0__cl4f54b7a3__pvde134a90	CANNOT RUN					-145.66			no peer has a signed live view: slw_st_a_v1__clfc5867a6__pvdf8e5ca4, slw_st_a_v1__clfc5867a6__pvf82a6c28
+qc	slw_hc1__cl3449ea95	CANNOT RUN (indicative only)	54.518	sl_W0_hc2->sl_W0_hc1.x_hc2_i	54.518	1/3 failing ports	-87.05	6e7c62dbbc63	-87.05	die_clock.py tree build did not finish: balanced-ideal clock only; also reset/start tree port (QC top built from plan ports, tree not modelled) x2
+qc	slw_hc2__cla3497502__cl16607c7a	CANNOT RUN					-108.96			failing ports are die IO or reset/start nets with no sender partition in the die top
+qc	slw_hc3__clccfc3e6b__pv39aac7a1	CANNOT RUN (indicative only)	-24.682	sl_E3_st_b->sl_E3_hc3.b_hw_i	-24.682	1/4 failing ports	-138.69	02ab82c4a056	-138.69	die_clock.py tree build did not finish: balanced-ideal clock only; also reset/start tree port (QC top built from plan ports, tree not modelled) x3
+qc	slw_hc3__clccfc3e6b__pvcca9ff41	CANNOT RUN (indicative only)	-22.502	sl_E1_st_b->sl_E1_hc3.b_hw_i	-22.502	1/4 failing ports	-127.92	871b33821849	-140.99	die_clock.py tree build did not finish: balanced-ideal clock only; also reset/start tree port (QC top built from plan ports, tree not modelled) x3
+qc	slw_hc3__cld86a7ad4__pv6c2c33ed	CANNOT RUN (indicative only)	-24.058	sl_E5_st_b->sl_E5_hc3.b_hw_i	-24.058	1/4 failing ports	-115.79	43e62433f45f	-115.79	die_clock.py tree build did not finish: balanced-ideal clock only; also reset/start tree port (QC top built from plan ports, tree not modelled) x3
+qc	slw_hc3__cld86a7ad4__pvfd488b8f	CANNOT RUN (indicative only)	-27.528	sl_W3_st_b->sl_W3_hc3.b_hw_i	-27.528	1/4 failing ports	-118.11	4d86636e37fa	-118.11	die_clock.py tree build did not finish: balanced-ideal clock only; also reset/start tree port (QC top built from plan ports, tree not modelled) x3
+qc	slw_sc_v1__cl63e5a7a2	CANNOT RUN					-117.79			receiver: signed slw_sc_v1__cl63e5a7a2, views not on any live host
+qc	slw_sc_v1__cl64543eaf__cl4590432d	CANNOT RUN					-112.71			no peer has a signed live view: slw_fe_v1__clfe325744__cl08d14f0d
+qc	slw_sc_v2	CANNOT RUN (indicative only)	7.339	sl_W5_fe->sl_W5_sc.x_fe_fw_p1_i	7.339	0/4 failing ports	-72.15	438c1374d971	-111.83	die_clock.py tree build did not finish: balanced-ideal clock only
+qc	slw_sc_v3	CANNOT RUN (indicative only)	7.339	sl_W5_fe->sl_W5_sc.x_fe_fw_p1_i	7.339	0/4 failing ports	-72.15	438c1374d971	-111.83	die_clock.py tree build did not finish: balanced-ideal clock only
+qc	slw_st_b_v1__cl6357f1cc__pv6ace3e48	CANNOT RUN (indicative only)	14.698	sl_W2_hc3->sl_W2_st_b.cws3_i	14.698	1/1 failing ports	-54.02	f4667b709ab1	-54.02	die_clock.py tree build did not finish: balanced-ideal clock only
+qc	slw_st_b_v1__cl6357f1cc__pvffd43fdc	CANNOT RUN (indicative only)	39.219	sl_W4_hc3->sl_W4_st_b.cws3_i	39.219	1/3 failing ports	-107.69	8a7357c67ae7	-154.64	die_clock.py tree build did not finish: balanced-ideal clock only; also reset/start tree port (QC top built from plan ports, tree not modelled) x2
+qc	slw_st_b_v1__cle6023ec2	CANNOT RUN (indicative only)	52.848	sl_W0_hc3->sl_W0_st_b.cws3_i	52.848	1/3 failing ports	-99.89	af422c561999	-99.89	die_clock.py tree build did not finish: balanced-ideal clock only; also reset/start tree port (QC top built from plan ports, tree not modelled) x2
+qc	slw_st_b_v2__pva66d0f22__pv3d7bec84	CANNOT RUN (indicative only)	61.811	sl_W3_hc3->sl_W3_st_b.cws3_i	61.811	1/3 failing ports	-97.71	3d3c46a1d39e	-97.71	die_clock.py tree build did not finish: balanced-ideal clock only; also reset/start tree port (QC top built from plan ports, tree not modelled) x2
+qc	slw_st_b_v2__pva66d0f22__pvb80e2003	CANNOT RUN (indicative only)	62.615	sl_W1_hc3->sl_W1_st_b.cws3_i	62.615	1/3 failing ports	-94.57	95e8c932ad15	-94.57	die_clock.py tree build did not finish: balanced-ideal clock only; also reset/start tree port (QC top built from plan ports, tree not modelled) x2
+qc	slw_st_b_v2__pvc2ec5bfb	CANNOT RUN (indicative only)	40.97	sl_W5_hc3->sl_W5_st_b.cws3_i	40.97	1/3 failing ports	-97.83	507f23fd34ef	-97.83	die_clock.py tree build did not finish: balanced-ideal clock only; also reset/start tree port (QC top built from plan ports, tree not modelled) x2
+qc	slw_stm_v2__cl1ca9c415	CANNOT RUN					-116.86			no peer has a signed live view: slw_fw_v2__cl8537f156
+qc	slw_stm_v2__cl9beb65e6	CANNOT RUN					-115.83			no peer has a signed live view: slw_fw_v2__cl8f84514c
+qc	sta_region_nb0_h15_n9_s11_bt3	CANNOT RUN					-58.44			hard core: no routed signed parent view on the current plan instantiates it
+qc	sta_region_nb0_h17_n7_s8_bt3	CANNOT RUN					-67.72			hard core: no routed signed parent view on the current plan instantiates it
+qc	sta_region_nb0_h18_n7_s8_bt3	CANNOT RUN					-65.13			hard core: no routed signed parent view on the current plan instantiates it
 s81	col_h9_r2__t1__cl774acf45__pv11b6518d	CANNOT RUN					-61.39			receiver: signed col_h9_r2__t1__cl774acf45__pv11b6518d, views not on any live host
 s81	col_h9_r2__t1__clce45cab5__pv7a260fc0	CANNOT RUN					-13.95			receiver: signed col_h9_r2__t1__clce45cab5__pv7a260fc0, views not on any live host
 s81	dsfd_node_LLd	CANNOT RUN					-53.46			hard core: no routed signed parent view on the current plan instantiates it
