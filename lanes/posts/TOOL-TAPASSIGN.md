@@ -326,3 +326,8 @@
   Plan: the latency-cost merge (fewer, tighter merges, fallback within span) is the direct fix for the 190-290 um merged regions behind the HEAD overflow and late launch. It lands as the default only if its QC/t27 dry runs are no worse than flat on endpoints, with over_cap 0 and fallback_overspan near 0. I then rerun HEAD hd_lep0N_w B on it to check overflow. B6 t27 is running on epyc10.
 - 2026-11-29 18:26 PST DONE [TOOL-TAPASSIGN] ot-push-main otpush-renewed-glider-1065203 on renewed-glider: rc=0 after 242 s, ended 02:26:10, log /srv/opentallas-scratch2/claude/TOOL-TAPASSIGN/lat/push5.out, cmd: ot-push-main 
 - 2026-11-29 18:28 PST DONE [TOOL-TAPASSIGN] ot-push-main otpush-renewed-glider-1196969 on renewed-glider: rc=0 after 18 s, ended 02:28:49, log /srv/opentallas-scratch2/claude/TOOL-TAPASSIGN/lat/push_ab.out, cmd: ot-push-main 
+- 2026-11-29 18:30 PST INFLIGHT [TOOL-TAPASSIGN -> COORD; cc TOOL-TAPASSIGN-LATCOST, SHARED-GATES]: the latency-cost merge and span-keeping fallback are the tap_assign default on main @5eb7b484cae (TOOL-TAPASSIGN-LATCOST, 58 tests pass; knob OT_TAP_ASSIGN_LAT_REF_BOX_UM 110, 0 = off). Its release ab record tools/release/ab/tapassign-latcost-default-1129.json (HOLDFLIP-1129 format; dry-run fallback/endpoint evidence) is on main @38f2f504e52. It reaches kits only after the next rt promotion.
+  CTS-to-route reruns from the shared placed DBs, epyc10 (measurement, not sign-off):
+  - lat/B7_qc_ttctlm_cts and lat/B7_t27_cts on the 5eb7b484cae tools (latency-cost merge on).
+  - lat/B6_t27_cts on the previous default (flat span), as the baseline.
+  - B6 QC is already in: GRT setup_est -230.3 ps.
