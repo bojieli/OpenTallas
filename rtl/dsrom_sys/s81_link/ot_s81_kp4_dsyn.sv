@@ -12,6 +12,9 @@
 //   hd_serdes GRT RC TT -55.9: ldr[u][g] -> 3 buffer stages (fanout 14/21/32/41) -> load mux / upd -> GF multiply; one ldr /
 //   gm / dz / kc copy drove 12 PEs.  NGB0 12 = 4 PEs a copy (the kept-copy form of SYN_LOCAL NG 8 / PE_LOCAL 46 without
 //   their pin cycles).  Identical values in every cycle: PIN CYCLES +0.
+//   OT_S81_KP4_SYN_NG12 (opt-in define, S81-SERDESRC 11-30) sets the NGB0 default to 12 for parents that do not pass it
+//   (ot_s81_kp4_dec_native_flat_lp, S81 serdes): c085 serdes__t12 post-CTS u_syn.ldr -> u_bm TT -265 at zero skew.
+//   Gate: tools/s81_link/run_kp4_dsyn_ng12_bench.sh.
 // BMTHC (opt-in, default 0): ot_s81_kp4_bm THC (theta_45 reachable form) in the RiBM units.
 // SPCYC (opt-in, default 0; S81-TYPES-9-RCK 11-08, COORD +1 pin cycle on the sc_q -> sp tree): the two syndrome window
 //   matrices are computed as FOUR registered partial products sq0..3 (ot_s81_kp4_syn_mat_q4.svh = the exact mask split of
@@ -26,7 +29,12 @@
 //   the tile is the AMPIPE=0 tile delayed by one clock (bench tb_s81_kp4_dsyn_ampipe.sv).
 // ---------------------------------------------------------------------------------------------------------------
 module ot_s81_kp4_dsyn #(parameter integer MUT = 0, parameter integer NBM = 3, parameter integer BMTHC = 0, parameter integer PIN_X = 0,
-    parameter integer SPCYC = 0, parameter integer NGB0 = 4,
+    parameter integer SPCYC = 0,
+`ifdef OT_S81_KP4_SYN_NG12
+    parameter integer NGB0 = 12,
+`else
+    parameter integer NGB0 = 4,
+`endif
 `ifdef OT_S81_KP4_AMOK_PIPE
     parameter integer AMPIPE = 1
 `else
