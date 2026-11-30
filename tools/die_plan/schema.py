@@ -1788,6 +1788,8 @@ SCHEMA["properties"]["clock"]["properties"]["core_input_lockup"] = {
                    "types": {"type": "array", "uniqueItems": True, "items": _name},
                    "pipe": {"type": "integer", "minimum": 0, "maximum": 4},
                    "anchor_latch": {"type": "boolean"},   # C-LOCKUP-NET-UNREPAIRED: latch-only core_input_anchor (gen_phys.core_input_latch_anchor)
+                   # C-NK-LOCKUP-HALF-CYCLE (bind.core_input_latch_dropped): true | [types] = no lockup latch on any listed port
+                   "no_latch": {"type": ["boolean", "array"], "items": _name},
                    "pipe_except": {"type": "array", "uniqueItems": True, "items": _name},
                    # r541 latch_except (bind.core_input_latch: "<port>" = port-wide, "<port>[<bit>]" = one bit) and the explicit
                    # pad latch_except_hb4 (bind.core_input_latch_except_hb4): the code read the keys, the schema refused them

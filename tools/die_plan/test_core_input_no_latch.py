@@ -30,3 +30,13 @@ def test_true_and_bad_value():
     assert B.core_input_latch_dropped(plan(no_latch=True), "x")
     with pytest.raises(ValueError):
         B.core_input_latch_dropped(plan(no_latch="cbn"), "x")
+
+
+def test_schema_accepts_the_key():
+    import schema
+    node = schema.SCHEMA["properties"]["clock"]["properties"]["core_input_lockup"]
+    assert "no_latch" in node["properties"]
+    for value, ok in ((True, True), (["cbn_q11__cl5cc92dfe"], True), ("cbn_q11", False)):
+        errs = []
+        schema._check(plan(no_latch=value)["clock"]["core_input_lockup"], node, "$", errs)
+        assert (not errs) is ok, (value, errs)
