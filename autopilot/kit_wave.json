@@ -727,7 +727,8 @@
     },
     "kv3_hub_Ei": {
      "OT_GRT_TRANSITION_MODE": "edge_outline",
-     "OT_GEN_M8_GRANT": "1"
+     "OT_GEN_M8_GRANT": "1",
+     "OT_TOOLPLACE": "0"
     },
     "kv3_hub_Eo": {
      "OT_GEN_M8_GRANT": "1"
@@ -828,7 +829,8 @@
     },
     "kv3_pv_v5": {
      "OT_GEN_M8_GRANT": "1",
-     "OT_PLACE_MAX_FANOUT": "32"
+     "OT_PLACE_MAX_FANOUT": "32",
+     "OT_TOOLPLACE": "0"
     },
     "kv3_pv_v5n": {
      "OT_LAND_RESERVE": "1",
@@ -1017,7 +1019,8 @@
     "kv3_hg_v1__r889141819": {
      "OT_GEN_M8_GRANT": "1",
      "OT_GRT_TRANSITION_MODE": "edge_outline",
-     "OT_LAND_RESERVE": 1
+     "OT_LAND_RESERVE": 1,
+     "OT_TOOLPLACE": "0"
     },
     "kv3_hg_v1__r88f4bfb40": {
      "OT_GEN_M8_GRANT": "1",
@@ -1054,7 +1057,8 @@
      "OT_GEN_M8_GRANT": "1"
     },
     "kv3_pc__cl5a95b461__r882954158": {
-     "OT_GEN_M8_GRANT": "1"
+     "OT_GEN_M8_GRANT": "1",
+     "OT_TOOLPLACE": "0"
     },
     "kv3_pc_v1__cl4ea58a5c__r828e1c2a5": {
      "OT_GEN_M8_GRANT": "1"
@@ -1122,7 +1126,8 @@
     },
     "kv3_pv_v2e": {
      "OT_GEN_M8_GRANT": "1",
-     "OT_PLACE_MAX_FANOUT": "32"
+     "OT_PLACE_MAX_FANOUT": "32",
+     "OT_TOOLPLACE": "0"
     },
     "kv3_pv_v2ne": {
      "OT_GEN_M8_GRANT": "1",
@@ -1130,7 +1135,8 @@
     },
     "kv3_pv_v3e": {
      "OT_GEN_M8_GRANT": "1",
-     "OT_PLACE_MAX_FANOUT": "32"
+     "OT_PLACE_MAX_FANOUT": "32",
+     "OT_TOOLPLACE": "0"
     },
     "kv3_pv_v3ne": {
      "OT_GEN_M8_GRANT": "1",
@@ -1139,7 +1145,8 @@
     },
     "kv3_pv_v4e": {
      "OT_GEN_M8_GRANT": "1",
-     "OT_PLACE_MAX_FANOUT": "32"
+     "OT_PLACE_MAX_FANOUT": "32",
+     "OT_TOOLPLACE": "0"
     },
     "kv3_pv_v4ne": {
      "OT_GEN_M8_GRANT": "1",
