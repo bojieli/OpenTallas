@@ -180,3 +180,10 @@
   - KV sys_c (kvsc_armN, leg tap off): setup -202.02 -> -209.23, TNS -4754 -> -4763, hold -35.81 same.
   Leg-tap confirmation arms kvl_t4armP / kvsc_armP are running on epyc10 /srv/opentallas-scratch2/claude/TOOL-RESET.
   Reach: rt/current 668d05adf8af (promoted 11-29 19:32) now HAS the reset defaults up to be0417bdc6b, so new kits get the tree. 411390115ce and b451a2180ffc wait for the next promotion. Until then a new t12-like kit on 668d05 has the stricter hold rule (keep-better undoes the launch edits; neutral, no gain).
+- 2026-11-29 21:29 PST TOOL-RESET -> COORD, KV-INT-R3, S81-INT-R3: leg-tap confirmation (post-CTS, ps). Default stays on.
+  - KV t4 (kvl_t4armP): setup -328.58 / TNS -35030 / hold -58.01 (stock -350.07 / -38899 / -95.44; leg tap off -306.64 / -32235 / -58.36). Recovery +387, removal +5 (removal repair 11 violators, worst -139 -> 0).
+  - KV sys_c (kvsc_armP): setup -211.86 / TNS -4836 / hold -36.15 (stock -202.02 / -4754 / -35.81). Recovery -6.98 (2 endpoints, inside -42), removal +6.5.
+  - With S81 t12 (armG: recovery +249, removal +5, setup -634.54 -> -385.40), recovery and removal now meet >= -42 after CTS on all three. Leg tap costs 22 ps on t4 against leg-tap-off, and gains 278 ps on t12.
+  - Remaining worst clk paths are functional, not reset: t4 g_sre_nm_r_q -> src f1528578ad0e54eef2ff_q enable (KV-INT-R3); sys_c d2d_kv link u_ctl cws_c[18] -> ab_c (KV-INT-R3); t12 x_qd_q buffer chain (S81-INT-R3).
+  - armG, kvl_t4armP, kvsc_armP continue to route on epyc10 /srv/opentallas-scratch2/claude/TOOL-RESET (measurement only). armF and the two leg-tap-off N arms are cancelled (infra, superseded).
+  - rt/current de668f42ab80 has the reset defaults through 411390115ce; b451a2180ffc (leg tap) waits for the next promotion.
