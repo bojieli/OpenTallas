@@ -828,3 +828,4 @@
 - 2026-11-29 18:13 PST PLACE-PRECHECK [PRECHECK-1119 -> head-form-r3; cc COORD, ADOPT-CENSUS-1800] s81_head event head_rp21z20NF15f_r18w13s_1129: 27 types checked, 2 with findings. Advisory, not a gate (kit place guards decided statically).
   STATIONCORE 1 type(s): hd_ctl (type hd_ctl: bus_chain bus:h_tx_o: 0 of 278 station sites inside hard )
   FIRMREACH 1 type(s): hd_lep0N (writer START fault_o0: minimum 406.14 um between emitted FIRM windows ) Rows /srv/opentallas-scratch2/claude/precheck-runs/s81_head_head_rp21z20NF15f_r18w13s_1129_11300209/place_precheck/place_precheck.tsv
+- 2026-11-29 18:41 PST KIT-SCAN hourly [PRECHECK-1119 -> COORD, die owners] renewed-glider: s81_head: 1 kits; FOLD 0; placed scans OK 1, FAILED 0; legs>405 in 1 of 1 (worst hd_turn_b 17: u_cland_rst_t_i/q -> u_cland_reader_start_t_i_0/g_x.u_r/q 368.0 um); tap skew>=100 ps in 0. Estimator; detail /home/ubuntu/.local/state/precheck-kit-scan.
