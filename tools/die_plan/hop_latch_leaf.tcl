@@ -122,6 +122,76 @@ proc hll_capture {li fi lim spread} {
   if {$net eq ""} { return {} }
   return [list $x $y $net]
 }
+# LATCH-REPEATER-STALE (KV-HOLD 11-29, C-LOCKUP-NET-UNREPAIRED pv u_fl_pd2): a latch moved above keeps the repeaters that
+# 3_4_place_resized put on its old D / Q nets, and repair_design only adds buffers.  The Q chain then runs back to the old seat
+# and out again to a capture flop 2 um from the latch (kv3_pv u_fl_pd2_..._p_372: latch (569,980), capture (569,978), 7 Q buffers
+# through y = 652; -128 ps CTS, -290 ps GRT on the half-cycle leg).  Before the repair, strip the repeaters that are private to a
+# moved latch (BUF cells only; never hold pads, dont_touch or FIRM cells) so repair_design re-buffers for the new seat.
+# OT_HOP_LATCH_STRIP=0 keeps the old repeaters.
+proc hll_strippable {inst} {
+  if {![regexp {^BUF} [[$inst getMaster] getName]]} { return 0 }
+  if {[regexp {u_hdly_|u_hb} [$inst getName]]} { return 0 }
+  if {[$inst getPlacementStatus] in {FIRM LOCKED COVER}} { return 0 }
+  if {![catch {$inst isDoNotTouch} dt] && $dt} { return 0 }
+  return 1
+}
+proc hll_loads {net} {
+  set n [llength [$net getBTerms]]
+  foreach it [$net getITerms] { if {[$it isInputSignal]} { incr n } }
+  return $n
+}
+# -> names of the repeaters private to latch li: the single-load BUF chain into D and the BUF tree under Q
+proc hll_repeaters {li} {
+  set out {}
+  foreach it [$li getITerms] {
+    set pin [[$it getMTerm] getName]
+    set net [$it getNet]
+    if {$net eq "NULL"} continue
+    if {$pin eq "D"} {
+      for {set d 0} {$d < 64} {incr d} {
+        if {[hll_loads $net] != 1} break
+        set drv ""
+        foreach t [$net getITerms] { if {[$t isOutputSignal]} { set drv [$t getInst] } }
+        if {$drv eq "" || ![hll_strippable $drv]} break
+        set next "NULL"
+        foreach t [$drv getITerms] { if {[$t isInputSignal] && [$t getNet] ne "NULL"} { set next [$t getNet] } }
+        lappend out [$drv getName]
+        if {$next eq "NULL"} break
+        set net $next
+      }
+    } elseif {$pin eq "Q"} {
+      set todo [list $net]
+      while {[llength $todo]} {
+        set net [lindex $todo 0]; set todo [lrange $todo 1 end]
+        foreach t [$net getITerms] {
+          if {![$t isInputSignal]} continue
+          set i [$t getInst]
+          if {![hll_strippable $i]} continue
+          lappend out [$i getName]
+          set n2 [hll_out $i]
+          if {$n2 ne "NULL"} { lappend todo $n2 }
+        }
+      }
+    }
+  }
+  return $out
+}
+proc hll_strip {tag latches} {
+  if {[info exists ::env(OT_HOP_LATCH_STRIP)] && $::env(OT_HOP_LATCH_STRIP) eq "0"} { return 0 }
+  set blk [ord::get_db_block]
+  array set seen {}
+  foreach ln $latches {
+    set li [$blk findInst $ln]
+    if {$li eq "NULL"} continue
+    foreach b [hll_repeaters $li] { set seen($b) 1 }
+  }
+  set insts {}
+  foreach b [lsort [array names seen]] { lappend insts [string map [list {[} {\[} {]} {\]} * {\*} ? {\?}] $b] }
+  if {![llength $insts]} { puts "OT_HOP_LATCH_STRIP $tag: 0 repeaters on [llength $latches] moved latch(es)"; return 0 }
+  remove_buffers $insts
+  puts "OT_HOP_LATCH_STRIP $tag: [llength $insts] repeaters removed from [llength $latches] moved latch(es)"
+  return [llength $insts]
+}
 proc hop_latch_leaf {tag} {
   set f /work/hop_latch_leaf.tsv
   ot_latch_restore leaf_$tag
@@ -133,6 +203,7 @@ proc hop_latch_leaf {tag} {
   set clim [expr {[hll_um OT_HOP_LATCH_CAPTURE_UM 150.0] * $dbu}]
   set cspread [expr {[hll_um OT_HOP_LATCH_CAPTURE_SPREAD_UM 150.0] * $dbu}]
   catch {unset ::hll_grid}
+  if {![info exists ::hll_moved_list]} { set ::hll_moved_list {} }
   set n 0; set same 0; set miss 0; set moved 0; set cap 0; set capmoved 0
   set h [open $f]
   while {[gets $h l] >= 0} {
@@ -150,6 +221,7 @@ proc hop_latch_leaf {tag} {
       if {[$li getPlacementStatus] ni {FIRM LOCKED COVER}} {
         lassign [$li getLocation] lx ly
         if {abs($cx - $lx) + abs($cy - $ly) > $lim} {
+          lappend ::hll_moved_list $ln
           $li setLocation [expr {int($cx)}] [expr {int($cy)}]
           $li setPlacementStatus PLACED
           incr capmoved
@@ -164,6 +236,7 @@ proc hop_latch_leaf {tag} {
     if {!$keep && [$li getPlacementStatus] ni {FIRM LOCKED COVER}} {
       lassign [$fi getLocation] fx fy; lassign [$li getLocation] lx ly
       if {abs($fx - $lx) + abs($fy - $ly) > $lim} {
+        lappend ::hll_moved_list $ln
         $li setLocation [expr {$fx + [[$fi getMaster] getWidth]}] $fy
         $li setPlacementStatus PLACED
         incr moved
@@ -187,6 +260,8 @@ proc hop_latch_leaf {tag} {
   if {($::hll_moved_all || $cap) && $tag eq "after_leaf_affinity" && (![info exists ::env(OT_HOP_LATCH_LEAF_REPAIR)] || $::env(OT_HOP_LATCH_LEAF_REPAIR) ne "0")} {
     set ot_mt [expr {[info exists ::env(OT_PLACE_MAX_TRANSITION)] ? $::env(OT_PLACE_MAX_TRANSITION) : 320}]
     set_max_transition $ot_mt [current_design]
+    hll_strip $tag [lsort -unique $::hll_moved_list]
+    set ::hll_moved_list {}
     estimate_parasitics -placement
     repair_design -verbose -cap_margin 20 -slew_margin 50
     detailed_placement

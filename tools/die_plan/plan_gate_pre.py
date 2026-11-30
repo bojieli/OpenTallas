@@ -2071,6 +2071,20 @@ def fork_map(fn, items, jobs=None):
     finally:
         _FORK_FN[:] = []
 
+def tapoff_norow(raw):
+    """TAPOFF-NOROW (KV-HOLD 11-29, C-XTAP-HOLD): on a die with a clock.tap_offset.per_port_ps table, the clocked partition
+    types with NO offsets row and NO window row.  The census judges only listed types, so these passed unseen: KV core8n had 15
+    mirrored kv3_pv*e types, their kits charged the blanket die window on every cross-tap pair (pv_v6ne 16,123 FF hold ends
+    before repair, 6,783 with measured rows)."""
+    ck = raw.get("clock") or {}
+    off = (ck.get("tap_offset") or {}).get("per_port_ps") or {}
+    if not off:
+        return []
+    win = (ck.get("tap_window") or {}).get("per_port_ps") or {}
+    return sorted(t for t, v in (raw.get("partition_types") or {}).items()
+                  if (v.get("clock") or {}).get("taps") and t not in off and t not in win)
+
+
 def check_tapoff(plan, max_list=6):
     """FAIL TAPOFF-MISSING per type whose per-port clock row (clock.tap_offset.per_port_ps, or clock.tap_window.per_port_ps
     for a type without an offsets row) misses a tap port, in EVERY tap mode (tap_offset_cover census; see TAPOFF-1123)."""
@@ -2089,6 +2103,11 @@ def check_tapoff(plan, max_list=6):
     except Exception as e:                                  # an unloadable plan is SCHEMA-LOAD's finding, not this one
         return [f"WARN TAPOFF-UNCHECKED {type(e).__name__}: {str(e)[:200]}"]
     out, warn = [], []
+    norow = [t for t in tapoff_norow(raw) if _in_scope(t)]
+    if norow:
+        warn.append(f"WARN TAPOFF-NOROW {len(norow)} type(s) with taps but no clock.tap_offset / tap_window per_port_ps row "
+                    f"(their kits charge the whole die window on cross-tap pairs): {','.join(norow[:max_list])}"
+                    f"{' ...' if len(norow) > max_list else ''}")
     for r in rows:
         if r["status"] == "OK":
             continue
