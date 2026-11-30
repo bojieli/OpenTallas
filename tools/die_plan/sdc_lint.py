@@ -395,7 +395,7 @@ def lint(text, *, period_ps, insertion_ps, insertion_tol_ps, clock_ports, inputs
          ft_require_characterised=False, tap_window_ps=None, forwarded_clock_outputs=None, ring_clock_ports=None,
          landed_clock_inputs=None, edge_clock_latency_ps=None, pad_clock_inputs=None, pad_clock_outputs=None,
          pad_clock_cdc=None, edge_clock_cdc=None, pad_clock_data_inputs=None, pad_clock_data_outputs=None, root_reset_hier=None, tap_window_port_ps=None, tap_window_in_ps=None, tap_offset_ps=None, source_sync_inputs=None, hard_clock_sources=None,
-         root_async_start=False):
+         root_async_start=False, const_false_path_pins=None):
     """lint an SDC.  inputs / outputs: non-clock port (bus) names; clock_ports: the tap ports.  io_floor_ps
     {port: (min_max_delay_ps)}: the declared IO budget per port (max delay must not be below it).  port_latency_ps
     {tap port: ps}: the plan's CP2 early core taps (source latency = -early on exactly those ports).
@@ -550,6 +550,7 @@ def lint(text, *, period_ps, insertion_ps, insertion_tol_ps, clock_ports, inputs
     hard_sources = hard_clock_sources or {}
     hard_seen = set()
     pad_l, pad_fp = list(reset_pad_pins or []), []
+    const_l, const_fp = list(const_false_path_pins or []), 0
     root_fp = 0
     cdc_ex = {}                       # (max|hold, from clock, to clock) -> ps (hold: 0) : declared pad cdc exceptions
     edge_cdc = dict(edge_clock_cdc or {})   # DIE-KV-84 11-06 (COORD 16:2x(b)): edge clock port -> max delay ps (peer clk)
@@ -607,6 +608,15 @@ def lint(text, *, period_ps, insertion_ps, insertion_tol_ps, clock_ports, inputs
                 if w == _words(root_exception):
                     root_fp += 1
                     continue
+            if c == "set_false_path" and const_l and "-through" in w:
+                # KV-IDSTRAP 11-30: exactly 'set_false_path -through [get_pins {<declared constant-driven pins>}]'
+                a = _words(w[2][1:-1]) if len(w) == 3 and w[1] == "-through" and w[2].startswith("[") else []
+                pins = [x for y in a[1:] for x in (y[1:-1].split() if y.startswith("{") else [y])]
+                if a[:1] != ["get_pins"] or sorted(pins) != sorted(const_l):
+                    err.append("const false path: only 'set_false_path -through [get_pins {<the plan's const_false_path "
+                               f"pins>}}]' is allowed (fail-closed): {cmd[:200]}")
+                const_fp += 1
+                continue
             if c == "set_false_path" and pad_l and "-to" in w:
                 # PATH-KV-POR 10-25: the reset ROOT type of a die reset pad plan -- exactly
                 # set_false_path -from [get_ports arst_n] -to [get_pins {<reset_pad_pins>}], nothing wider
@@ -961,6 +971,8 @@ def lint(text, *, period_ps, insertion_ps, insertion_tol_ps, clock_ports, inputs
     for x in strap_l:
         if x not in strap_fp:
             err.append(f"straps: declared strap {x} has no set_false_path -from (quasi-static ID input)")
+    if const_l and const_fp != 1:
+        err.append(f"const false path: {const_fp} commands for {len(const_l)} declared constant-driven pins (want exactly one)")
     if pad_l and len(pad_fp) != 1:
         err.append(f"reset pad: {len(pad_fp)} raw-pad false paths (want exactly one, to {pad_l})")
     for ck in refs:
@@ -1213,6 +1225,7 @@ def kit_context(P, tn):
                 **_tap_offset_ctx(P, tn),
                 **({"ring_clock_ports": sorted(gen_phys.ring_writer_clocks(P, tn))} if gen_phys.ring_writer_clocks(P, tn) else {}),
                 **({"root_async_reset": True} if gen_phys.root_async_reset(P, tn) else {}),
+                **({"const_false_path_pins": gen_phys.const_false_path_pins(t)} if t.get("const_false_path") else {}),
                 **({"root_async_start": True} if gen_phys.root_async_start(P, tn) else {}),
                 **({"root_reset_hier": RT.bound_native_contract(P, tn)["entry_path"]}
                    if RT.bound_native_contract(P, tn) and gen_phys.root_async_reset(P, tn) else {}),

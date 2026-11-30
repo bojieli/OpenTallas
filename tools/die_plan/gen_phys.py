@@ -1521,6 +1521,12 @@ def rck_early_exports(P, tn):
     return ["export OT_RCK_EARLY = rck_early.txt"] if PC.early_rows(P, tn) else []
 
 
+def const_false_path_pins(t):
+    """plan partition_types.<t>.const_false_path: hard-core input pins whose driver cone const_id_legs proved constant"""
+    return [f"{r['inst']}/{r['port']}" + (f"[{i}]" if r["width"] > 1 else "")
+            for r in t.get("const_false_path") or [] for i in range(r["width"])]
+
+
 def logical_strap_names(t):
     """Declared logical strap buses exist independently of optional physical pin sites."""
     from straps import checked
@@ -5513,6 +5519,10 @@ def sdc(P, tn, pins):
     if straps:
         out += ("# OWNER 10-25 option B: declared quasi-static inputs tied at the parent\n"
                 f"set_false_path -from [get_ports {{{' '.join(straps)}}}]\n")
+    cfp = const_false_path_pins(P.types[tn])
+    if cfp:
+        out += ("# KV-IDSTRAP 11-30: hard-core ID pins proven constant-driven (const_id_legs.py), quasi-static\n"
+                f"set_false_path -through [get_pins {{{' '.join(cfp)}}}]\n")
     out += (f"set_load {IO_LOAD_FF / LIB_CAP_UNIT_FF:g} [all_outputs]\n"
             "set_driving_cell -lib_cell BUFx4_ASAP7_75t_R -pin Y $non_clk_in\n")
     out += edge_cdc_sdc(P, tn)

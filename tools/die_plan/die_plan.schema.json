@@ -7166,6 +7166,32 @@
        }
       }
      },
+     "const_false_path": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "inst",
+        "port",
+        "width"
+       ],
+       "properties": {
+        "inst": {
+         "type": "string",
+         "pattern": "^u_[A-Za-z0-9_]+$"
+        },
+        "port": {
+         "type": "string",
+         "pattern": "^[A-Za-z0-9_]+$"
+        },
+        "width": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      }
+     },
      "pad_ram": {
       "type": "object",
       "additionalProperties": false,

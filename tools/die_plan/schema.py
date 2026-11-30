@@ -1876,6 +1876,12 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["r
 # bind.relay_depth_map: D (1..4) extra relay-named register stages (u_y_xd_*) after the named source leaf's output port, declared
 # in bind_core_input_pipe.json.  Written by relay_depth.py from the bound module + plan geometry.
 # FIX-KV-PV-MESOFIFO 11-23 (kit_dly_ram.py): landing-pad trunks of the type held in SRAM rings at GEN; absent = unchanged kits
+# KV-IDSTRAP 11-30 (rows_kv_idfalse.py): hard-core input pins whose bound driver cone const_id_legs.py proved constant;
+# gen_phys writes set_false_path -through on exactly these pins (sdc_lint accepts no other form)
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["const_false_path"] = {
+    "type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["inst", "port", "width"],
+        "properties": {"inst": {"type": "string", "pattern": "^u_[A-Za-z0-9_]+$"},
+                       "port": {"type": "string", "pattern": "^[A-Za-z0-9_]+$"}, "width": {"type": "integer", "minimum": 1}}}}
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["pad_ram"] = {
     "type": "object", "additionalProperties": False, "properties": {
         "min_d": {"type": "integer", "minimum": 4}, "min_flops": {"type": "integer", "minimum": 1},
