@@ -98,8 +98,8 @@ REMOTE_PY = (_PROFILE_PY + '\njudge_minimal = judge\n'
              + '\n')
 
 
-def index_record_counts(listing, row, store=None):
-    """Resolve a measured record by its immutable index ID or exact meta path."""
+def index_record(listing, row, store=None):
+    """-> the measured record of an index row (immutable index ID or exact meta path), or None."""
     import signed_store
 
     meta = row.get('meta')
@@ -113,5 +113,10 @@ def index_record_counts(listing, row, store=None):
             record = signed_store.unblob(entry.get('signoff_json'))
         except (OSError, EOFError, ValueError):
             pass
+    return record
+
+
+def index_record_counts(listing, row, store=None):
+    record = index_record(listing, row, store)
     declared_minimal = re.search(r'\bR-MINIMAL\b', row.get('src') or '') is not None
     return archive_record_counts(record, declared_minimal)

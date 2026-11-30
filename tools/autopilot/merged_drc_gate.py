@@ -1,0 +1,62 @@
+"""OWNER 11-30: a block that contains macros counts as signed off only after the full merged-layout (merged-GDS) DRC PASSes.
+
+Which records: hard-core macros (our own hardened blocks; generated SRAM/ROM models and hard-IP PHY abstracts have no layout to
+merge, so there is nothing to check).  Records signed off before SINCE stay counted until they have a verdict; records with a
+real violation are held by mark-only KNOWN-DEFECT rows in lanes/COUNT-DO-NOT-COUNT.tsv.  Records signed off from SINCE on count
+only with a PASS row in lanes/MERGED-DRC.tsv (tools/autopilot/merged_drc_queue.py writes it):
+
+  odb_sha <tab> record_sha <tab> host:signoff_dir <tab> die <tab> element <tab> PASS|FAIL|UNVERIFIABLE|ERROR <tab> detail <tab> date
+
+Pure functions without imports from the checkout: the counter's remote record scan embeds them as source (REMOTE_PY).
+"""
+import re
+
+GENERATED = r"^(ot_sram_|ot_rom_4096|ctl_sram_|d2d_sram_|ot_rf_|fakeram|qkd_hbm3e_phy|ot_qfd_serdes_112g)"
+SINCE = "2026-11-30T09:30:00"          # UTC, the record's `generated` stamp
+VERDICTS = "lanes/MERGED-DRC.tsv"
+
+
+def mgd_hard_macros(record):
+    """hard-core macro masters the record's STA loaded a Liberty model for"""
+    import re
+    names = set()
+    corners = record.get("corners") if isinstance(record, dict) else None
+    for corner in (corners or {}).values():
+        if isinstance(corner, dict):
+            for lib in corner.get("macro_libs") or []:
+                names.add(re.sub(r"(_(tt|ff|ss))?\.lib(\.gz)?$", "", str(lib).rsplit("/", 1)[-1]))
+    generated = r"^(ot_sram_|ot_rom_4096|ctl_sram_|d2d_sram_|ot_rf_|fakeram|qkd_hbm3e_phy|ot_qfd_serdes_112g)"
+    return sorted(n for n in names if not re.match(generated, n))
+
+
+def mgd_needed(record, since="2026-11-30T09:30:00"):
+    """True when this record counts only with a merged-DRC PASS"""
+    return str((record or {}).get("generated") or "")[:19] >= since and bool(mgd_hard_macros(record))
+
+
+def load_passed(path):
+    """-> set of identities (odb sha, record sha, host:signoff_dir/) with a PASS and no later FAIL of the same ODB"""
+    rows = []
+    try:
+        with open(path) as fh:
+            for line in fh:
+                f = line.rstrip("\n").split("\t")
+                if len(f) >= 6 and not line.startswith("#"):
+                    rows.append(f)
+    except OSError:
+        return set()
+    failed = {f[0] for f in rows if f[5] == "FAIL" and f[0]}
+    out = set()
+    for f in rows:
+        if f[5] == "PASS" and f[0] not in failed:
+            out.update(x for x in (f[0], f[1]) if x)
+            if ":" in f[2]:
+                out.add(f[2].rstrip("/") + "/")
+    return out
+
+
+def passed(identities, done):
+    return any(i and i in done for i in identities)
+
+
+assert re.match(GENERATED, "ot_sram_1r1w_32x64_m1")

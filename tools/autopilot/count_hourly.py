@@ -23,7 +23,8 @@ from pathlib import Path
 tools = Path(__file__).resolve().parent
 fleet_tools = tools.parent / "fleet"
 sys.path.insert(0, str(fleet_tools if fleet_tools.is_dir() else tools))
-from count_signoff import index_record_counts
+from count_signoff import index_record, index_record_counts
+import merged_drc_gate
 from signed_store import revoked_odb_shas
 
 HOME = Path.home()
@@ -116,6 +117,7 @@ def archived_index_rows(index_json, honour_holds=True):
     head = lines[0].split("\t")
     revoked = revoked_odb_shas(COORD)
     held = dnc_held_units(COORD, lines[1:]) if honour_holds else set()      # COORD ruling 11-29
+    done = merged_drc_gate.load_passed(COORD / merged_drc_gate.VERDICTS)     # OWNER 11-30: new macro blocks need a PASS
     for ln in lines[1:]:
         row = dict(zip(head, ln.split("\t")))
         if row.get("record") in held:
@@ -124,8 +126,12 @@ def archived_index_rows(index_json, honour_holds=True):
             continue
         if not row.get("status", "").startswith(("ARCHIVED", "RTX-FULL-AGI-META")):
             continue
-        if index_record_counts(a, row):
-            yield row
+        if not index_record_counts(a, row):
+            continue
+        if (merged_drc_gate.mgd_needed(index_record(a, row))
+                and not merged_drc_gate.passed((row.get("sha256"), row.get("record")), done)):
+            continue
+        yield row
 
 
 def index_rows(index_json):

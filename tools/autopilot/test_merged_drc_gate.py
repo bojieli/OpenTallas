@@ -1,0 +1,74 @@
+import inspect
+import json
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parent / "fleet"))
+sys.path.insert(0, str(HERE.parent / "die_plan"))
+import count_hourly as C  # noqa: E402
+import merged_drc_gate as G  # noqa: E402
+import merged_drc_queue as Q  # noqa: E402
+
+NEW, OLD = "2026-12-01T00:00:00+00:00", "2026-11-29T00:00:00+00:00"
+
+
+def rec(generated, *libs):
+    return {"generated": generated, "verdict": "SIGNED", "corners": {"tt": {"macro_libs": ["/k/macros/%s_tt.lib" % n for n in libs]}}}
+
+
+def test_only_hard_core_macros_need_the_check():
+    assert G.mgd_hard_macros(rec(NEW, "ot_sram_1r1w_32x64_m1", "ot_rom_4096x274_m8", "qkd_hbm3e_phy_pc4")) == []
+    assert G.mgd_hard_macros(rec(NEW, "ot_sram_1r1w_32x64_m1", "ot_nhb_zh")) == ["ot_nhb_zh"]
+    assert G.mgd_needed(rec(NEW, "ot_nhb_zh"))
+    assert not G.mgd_needed(rec(OLD, "ot_nhb_zh"))          # already counted records stay until they have a verdict
+    assert not G.mgd_needed(rec(NEW))
+    assert not G.mgd_needed(None)
+
+
+def test_functions_are_self_contained_for_remote_scans():
+    ns = {}
+    exec(inspect.getsource(G.mgd_hard_macros) + inspect.getsource(G.mgd_needed), ns)
+    assert ns["mgd_needed"](rec(NEW, "ot_nhb_zh"))
+
+
+def test_passed_rows_and_a_fail_wins(tmp_path):
+    p = tmp_path / "v.tsv"
+    p.write_text("# h\no1\tr1\th:/a/signoff\td\te\tPASS\t\tx\no2\tr2\t-\td\te\tPASS\t\tx\no2\tr3\t-\td\te\tFAIL\t\tx\n"
+                 "o4\tr4\t-\td\te\tUNVERIFIABLE\t\tx\n")
+    done = G.load_passed(p)
+    assert G.passed(["o1"], done) and G.passed(["r1"], done) and "h:/a/signoff/" in done
+    assert not G.passed(["o2", "r2"], done) and not G.passed(["o4", "r4", ""], done)
+
+
+def index(tmp_path, record):
+    head = "die\telement\tkind\trecord\tdb\trtx_db\tsize\tsha256\tpack\tmeta\tstatus\tsrc"
+    row = "s81\tx\tt\t\t/db\t/rtx\t1\todsha\tp\t/m/signoff.json\tARCHIVED-BOTH\texplorer"
+    p = tmp_path / "idx.json"
+    p.write_text(json.dumps({"agidock_index_tsv": head + "\n" + row + "\n", "agidock_signoffs": {"/m/signoff.json": record}}))
+    return p
+
+
+def test_any_plan_count_waits_for_a_pass(tmp_path, monkeypatch):
+    (tmp_path / "lanes").mkdir()
+    monkeypatch.setattr(C, "COORD", tmp_path)
+    new = rec(NEW, "ot_nhb_zh")
+    assert C.index_rows(index(tmp_path, new)) == []
+    (tmp_path / "lanes" / "MERGED-DRC.tsv").write_text("odsha\t\t-\ts81\tx\tPASS\t\td\n")
+    assert C.index_rows(index(tmp_path, new)) == [("s81", "x", "t")]
+    (tmp_path / "lanes" / "MERGED-DRC.tsv").unlink()
+    assert C.index_rows(index(tmp_path, rec(OLD, "ot_nhb_zh"))) == [("s81", "x", "t")]
+    assert C.index_rows(index(tmp_path, rec(NEW, "ot_sram_1r1w_32x64_m1"))) == [("s81", "x", "t")]
+
+
+def test_queue_pending_rows_and_holds():
+    u = dict(die="s81", element="x", odb_sha="odsha000", record="r", where="h:/a/signoff", signoff=rec(NEW, "ot_nhb_zh"))
+    assert Q.pending([u, dict(u)], []) == [u]
+    assert Q.pending([u], [["odsha000", "", "-", "s81", "x", "UNVERIFIABLE"]]) == []
+    assert Q.pending([dict(u, signoff=rec(OLD, "ot_nhb_zh"))], []) == []
+    assert Q.row_of(u, {"verdict": "NA", "why": "a\tb"}, "d")[5:7] == ["PASS", "a b"]
+    assert Q.dnc_line(u, {"verdict": "PASS"}, "d") is None
+    assert Q.dnc_line(u, {"verdict": "UNVERIFIABLE"}, "d") is None
+    line = Q.dnc_line(u, {"verdict": "FAIL", "why": "5 new markers"}, "d").split("\t")
+    assert line[0] == "h:/a/signoff/" and line[1] == "HOLD" and line[2].startswith("KNOWN-DEFECT[C-MERGED-DRC]")
