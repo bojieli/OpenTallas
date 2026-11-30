@@ -40,12 +40,6 @@ PROBE = r'''
 import os, re, json, time, subprocess
 now = time.time()
 MAXN = 40000
-def stage_age(now, stage_start, job_start):
-    """seconds the current ORFS stage has run in THIS job.  STALL-AGE-1129 (P-STALLWATCH-AGE-WRONG): a kit that starts from a copied / forked DB keeps the
-    old mtimes of the earlier stage logs (TOOL-RESET armD showed '4_1_cts 55h' minutes after its 18:21 launch), so the stage never starts before the job."""
-    return now - max(stage_start, job_start or 0)
-
-
 def walk_newest(root, maxdepth=5, maxn=MAXN):
     best = (0.0, None); n = 0
     root = root.rstrip('/') or '/'
@@ -302,6 +296,12 @@ def hm(sec):
         return '-'
     m = int(sec // 60)
     return '%dh%02d' % (m // 60, m % 60) if m >= 60 else '%dm' % m
+
+
+def stage_age(now, stage_start, job_start):
+    """seconds the current ORFS stage has run in THIS job.  STALL-AGE-1129 (P-STALLWATCH-AGE-WRONG): a kit that starts from a copied / forked DB keeps the
+    old mtimes of the earlier stage logs (TOOL-RESET armD showed '4_1_cts 55h' minutes after its 18:21 launch), so the stage never starts before the job."""
+    return now - max(stage_start, job_start or 0)
 
 
 def analyse(probes, lanes, a, now):
