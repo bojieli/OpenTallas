@@ -7141,9 +7141,12 @@ def clock_phase_tcl(P, tn, before_cts=False):
                    + tap_window_tcl(P, tn) if tap_window_ps(P, tn) else "") +
                 "source /work/clock_taps.tcl\n"
                 + ("source /work/clock_edge_split.tcl\n" if edge_split_ports(P, tn) else ""))
+    # PRECTS-INSERTION (PATHCENSUS-S81 11-29): the estimate is the type's BOUND pin-register insertion, the number vclk
+    # (OT_VCLK_TT) and the CTS tap target carry, not the die budget.  With the die budget (250) against a 450 ps vclk every
+    # input path was timed 200 ps worse than it is and every output path 200 ps better during placement.
     return ("# Pre-CTS ideal LOCAL tree insertion, matching the virtual neighbour clock budget.\n"
             "# Stage-only: pre_cts.tcl removes it before tree construction. Golden SDC stays unchanged.\n"
-            f"set_clock_latency -clock clk {t_lib(P.clock['insertion_ps']):.4f} [get_ports {{{ports}}}]\n"
+            f"set_clock_latency -clock clk {t_lib(insertion_binding(P, tn)['tt']):.4f} [get_ports {{{ports}}}]\n"
             + ("# plan clock.tap_window: ideal clocks get no CRPR, so the window is zeroed until pre_cts.tcl\n"
                + tap_window_tcl(P, tn, value_ps=0.0) if tap_window_ps(P, tn) else ""))
 
