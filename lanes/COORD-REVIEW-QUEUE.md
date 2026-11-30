@@ -34770,3 +34770,4 @@ FAILED [AUTOPILOT 95f0eda1b550] 2026-11-30 09:38:39 PST AUTOPILOT -> KIT-WAVE-12
   - epyc10 pid 3211864 101 h lane QC-INT-R2-SUC (last post 90 h ago): bash -c until grep -q "ot-run: RAN" /srv/opentallas-scratch2/claude/QC-INT-R2-SUC/w/gate.otrun.log; do sleep 3
   - epyc10 pid 3326488 100 h lane QC-INT-R2-SUC (last post 90 h ago): bash -c until grep -q "ot-run: RAN" /srv/opentallas-scratch2/claude/QC-INT-R2-SUC/w/run4.log; do sleep 5; done
 - 2026-11-30 14:22 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-11-30 14:22 PST: 6 running jobs, PROGRESSING 6, PLATEAU 0, SLOW 0, NO-PROGRESS 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+- 2026-11-30 14:28 PST ALERT STUCK-STATE qwen_kvsys: 24 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. kv3_hgi, 2026-11-30 04:11)
