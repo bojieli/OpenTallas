@@ -203,6 +203,65 @@ proc sb_seed {blk re} {
   }
   return $gone
 }
+# C-STAGEBAL-STALE-CHAIN (QC-R3-NKIF 11-30, cbx_q10 _h u_st.tap_d -> u_t30): timing-driven GPL buffers a flop's legs at its
+# pre-balance seat and repair_design never removes buffers, so a moved flop kept its old chain as a serpentine (11 um span,
+# 558 um path, 10 stages, TT -420).  For every flop moved more than OT_STAGEBAL_UNCHAIN_MIN_UM (20): the 1-load BUF / INV
+# chain on its D side and on its Q / QN side is taken apart: buffers are removed (repair_design re-buffers the real leg),
+# inverters (polarity) are re-seated next to the flop.  HB hold pads, dont_touch cells / nets, port nets, branch points and
+# seeded stage flops end the chain.  OT_STAGEBAL_UNCHAIN=0 turns it off.
+proc sb_chain_cell {inst} {
+  set m [[$inst getMaster] getName]
+  if {![string match "BUF*" $m] && ![string match "INV*" $m]} { return 0 }
+  return [expr {![dict exists $::sb_grp [$inst getName]] && ![$inst isDoNotTouch]}]
+}
+proc sb_pin_net {inst dir} {
+  foreach it [$inst getITerms] { if {[$it $dir]} { return [$it getNet] } }
+  return NULL
+}
+# -> the 1-load BUF / INV cells hanging on flop i, D side (backward) then Q / QN side (forward)
+proc sb_chain {i} {
+  set out {}
+  foreach it [$i getITerms] {
+    set mt [[$it getMTerm] getName]
+    if {$mt ne "D" && $mt ne "Q" && $mt ne "QN"} continue
+    set net [$it getNet]
+    for {set d 0} {$d < $::sb_depth && $net ne "NULL" && $net ne ""} {incr d} {
+      if {[$net isDoNotTouch] || [llength [$net getBTerms]] || [sb_nload $net] != 1} break
+      set far ""
+      foreach t [$net getITerms] { if {[expr {$mt eq "D" ? [$t isOutputSignal] : [$t isInputSignal]}]} { set far $t } }
+      if {$far eq ""} break
+      set c [$far getInst]
+      if {![sb_chain_cell $c]} break
+      lappend out $c
+      set net [sb_pin_net $c [expr {$mt eq "D" ? "isInputSignal" : "isOutputSignal"}]]
+    }
+  }
+  return $out
+}
+# -> {buffers removed, inverters re-seated}
+proc sb_unchain {moved} {
+  set nb 0; set ni 0
+  foreach i $moved {
+    set b [$i getBBox]
+    foreach c [sb_chain $i] {
+      if {[string match "INV*" [[$c getMaster] getName]]} {
+        $c setPlacementStatus PLACED
+        $c setLocation [$b xMax] [$b yMin]
+        incr ni
+        continue
+      }
+      set an [sb_pin_net $c isInputSignal]; set yn [sb_pin_net $c isOutputSignal]
+      if {$an eq "NULL" || $yn eq "NULL" || [llength [$yn getBTerms]] || [$yn isDoNotTouch] || [$an isDoNotTouch]} continue
+      set loads {}
+      foreach t [$yn getITerms] { if {[$t isInputSignal]} { lappend loads $t } }
+      foreach t $loads { $t disconnect; $t connect $an }
+      odb::dbInst_destroy $c
+      odb::dbNet_destroy $yn
+      incr nb
+    }
+  }
+  return [list $nb $ni]
+}
 proc stage_balance_run {} {
   set mode [sb_env OT_STAGEBAL ""]
   if {$mode ne "report" && $mode ne "move"} { return }
@@ -319,7 +378,8 @@ proc stage_balance_run {} {
   puts $out
   if {$mode ne "move"} { puts "STAGEBAL report-only: DB unchanged ($rp)"; return }
   set fh [open $mv r]
-  set n 0; set nerr 0
+  set n 0; set nerr 0; set far {}
+  set umin [expr {[sb_env OT_STAGEBAL_UNCHAIN_MIN_UM 20] * $::sb_dbu}]
   foreach ln [split [read $fh] "\n"] {
     set f [split $ln "\t"]
     if {[llength $f] < 3} continue
@@ -328,6 +388,7 @@ proc stage_balance_run {} {
     set i [lindex [dict get $::sb_grp $nm] 0]
     set b [$i getBBox]
     set w [expr {[$b xMax] - [$b xMin]}]; set hh [expr {[$b yMax] - [$b yMin]}]
+    set ox [$b xMin]; set oy [$b yMin]   ;# numbers: the box object follows the move
     # PLACED (FABLE review A1): repair_design sees the new seat, DPL legalises it whatever face_flops_release keeps FIRM.
     # Status first: odb refuses to move a FIRM origin (ODB-0359; kv3_pv B arm 11-29: 2,304 of 2,439 seats refused)
     if {[catch {
@@ -335,8 +396,14 @@ proc stage_balance_run {} {
       $i setLocation [expr {int(round($x * $::sb_dbu - $w / 2.0))}] [expr {int(round($y * $::sb_dbu - $hh / 2.0))}]
     } err]} { incr nerr; if {$nerr <= 3} { puts "STAGEBAL move refused $nm: $err" }; continue }
     incr n
+    set nb [$i getBBox]
+    if {abs([$nb xMin] - $ox) + abs([$nb yMin] - $oy) > $umin} { lappend far $i }
   }
   close $fh
+  if {[sb_env OT_STAGEBAL_UNCHAIN 1] eq "1"} {
+    lassign [sb_unchain $far] ub ui
+    puts "STAGEBAL unchain: [llength $far] flops moved far; $ub stale leg buffers removed, $ui leg inverters re-seated"
+  }
   puts "STAGEBAL move: $n stage flops moved to their balance points ($nerr refused by odb) ([expr {[clock seconds] - $t0}] s); DPL legalises after face_flops_release"
 }
 if {![info exists ::sb_no_run]} { stage_balance_run }
