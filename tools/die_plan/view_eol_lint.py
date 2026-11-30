@@ -1,22 +1,10 @@
 #!/usr/bin/env python3
 """view_eol_lint: view-publish-time abstract QA (TOOL-VIEWLINT, FABLE-TOOLING-R2 N1, COORD 11-28).
-
-Commercial abstract / LEF QA runs when the abstract is WRITTEN: every signal pin shape must clear same-layer OBS by the line-end
-keep-out (the DRT Lef58EolKeepOut class).  Here the same check used to run only at kit preflight (kit_preflight.col_view_eol), after
-gen, so a bad view reached 60 plan types before a kit refused it (C-POROUS-VIEW-EOL-STALL).  This module is the one shared rule:
-
-  PREDICATE (settled 11-29, S81-INT-R3-T31): `lint()` is abstract_exact.pin_eol_findings (own-wire OBS stub ending < EOL_CLEAR past the pin
-  line end, or a separate same-layer OBS inside EOL_CLEAR beyond a line end; EOL_CLEAR M4/M5 0.048 um, M6/M7 0.064 um).  The ACCEPTANCE
-  metric is the kit_preflight col_view_eol count = that predicate restricted to M5 (`m5_count`).  The two disagreed on 11 of 107 c085 views
-  only because pin_eol_findings reports M4-M7 while the preflight counts M5; M5 counts are equal on every view (crs4 1179, ba0 217, ba1 134,
-  xrt3 79, xrt1 35, capc5r 3, su_smc 2, seq_bfp 1).  M4/M6/M7 findings are reported, never gating (no DRT evidence yet).
-  REPAIR: abstract_exact.pin_eol_fix (the stub is that pin's own metal: moved from OBS into the pin).  A separate-OBS finding is not
-  touched (it may be real foreign metal) and keeps the view out: verdict EOL-REMAINS.
-
-    lint(path)                  -> {layer: {pins, shapes, example}}
-    m5_count(path)              -> int (acceptance metric)
-    enforce(path, gate=("M5",)) -> {verdict OK|FIXED|EOL-REMAINS, before, after, moved, changed}; rewrites `path` in place only when a
-                                   repair is needed and applied.  Never touches a view that is already clean (byte-identical).
+Commercial abstract / LEF QA runs when the abstract is WRITTEN.  The predicate and the repair are view_eol_rule's (the same rule kit_preflight col_view_eol
+applies to every staged macro view), on M4 and M5.
+    lint(path)                  -> {layer: {pins}}
+    m5_count(path)              -> int
+    enforce(path)               -> {verdict OK|FIXED|EOL-REMAINS, before, after, moved (rects added), changed}; rewrites `path` only when the repair clears it
   python3 -I view_eol_lint.py check LEF...      rc 1 when any LEF has gate-layer findings
   python3 -I view_eol_lint.py enforce LEF...    in place repair + verdict rows
   python3 -I view_eol_lint.py extend IN OUT     opt-in: own-wire OBS chains of any length move into their signal pin (M4/M5)
@@ -29,16 +17,19 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import abstract_exact as AE  # noqa: E402
+import view_eol_rule as VR  # noqa: E402
 
-GATE = ("M5",)
+GATE = ("M4", "M5")
 
 
 def lint(path, layers=None):
-    return AE.pin_eol_findings(path) if layers is None else AE.pin_eol_findings(path, layers)
+    """view_eol_rule per layer: {layer: {pins: n}}"""
+    got = VR.summary(Path(path).read_text(errors="replace"))
+    return {L: dict(pins=n) for L, n in got.items() if layers is None or L in layers}
 
 
 def m5_count(path):
-    return sum(v["pins"] for L, v in lint(path, ("M5",)).items())
+    return sum(v["pins"] for v in lint(path, ("M5",)).values())
 
 
 def _gate_n(f, gate):
@@ -46,27 +37,20 @@ def _gate_n(f, gate):
 
 
 def enforce(path, gate=GATE):
-    """check `path`; repair own-wire stubs in place; -> report.  OT_VIEWEOL=off disables (verdict OK, nothing read)."""
+    """check `path`; repair it in place with view_eol_rule.fix_text (obstruction rects added, no pin or existing rect touched); -> report.
+    OT_VIEWEOL=off disables (verdict OK, nothing read).  A view that still fails after the repair is left byte-identical (EOL-REMAINS)."""
     if os.environ.get("OT_VIEWEOL", "") == "off":
         return dict(verdict="OK", before={}, after={}, moved=0, changed=False, note="OT_VIEWEOL=off")
     path = Path(path)
     before = lint(path)
     if not _gate_n(before, gate):
         return dict(verdict="OK", before=before, after=before, moved=0, changed=False)
-    fd, tmp = tempfile.mkstemp(prefix=path.name + ".", suffix=".viewlint", dir=str(path.parent))
-    os.close(fd)
-    try:
-        rep = AE.pin_eol_fix(path, tmp, tuple(AE.STALE_LAYERS))
-        after = rep["after"]
-        changed = rep["moved"] > 0
-        if changed:
-            os.replace(tmp, path)
-            tmp = None
-    finally:
-        if tmp and os.path.exists(tmp):
-            os.unlink(tmp)
-    verdict = "EOL-REMAINS" if _gate_n(after, gate) else "FIXED"
-    return dict(verdict=verdict, before=before, after=after, moved=rep["moved"], changed=changed)
+    new, rep = VR.fix_text(path.read_text())
+    after = {L: dict(pins=n) for L, n in rep["after"].items()}
+    if _gate_n(after, gate):
+        return dict(verdict="EOL-REMAINS", before=before, after=after, moved=0, changed=False)
+    path.write_text(new)
+    return dict(verdict="FIXED", before=before, after=after, moved=rep["added"], changed=True)
 
 
 def extend(lef_in, lef_out, layers=("M4", "M5")):
@@ -130,11 +114,9 @@ def main(argv):
     rc = 0
     for f in argv[1:]:
         if argv[0] == "check":
-            import kit_preflight as KP      # lazy: one implementation of the free-stub rule (kit_preflight is self contained)
-            n = m5_count(f)
-            bad, sig = KP.lef_free_stub_pins(Path(f).read_text(errors="replace"))
-            print(json.dumps(dict(lef=f, m5_eol_pins=n, free_stub_pins=bad, signal_pins=sig, findings=lint(f))))
-            rc |= 1 if n or KP.free_stub_refused(bad, sig) else 0
+            got = lint(f)
+            print(json.dumps(dict(lef=f, findings=got)))
+            rc |= 1 if got else 0
         else:
             r = enforce(f)
             print(json.dumps(dict(lef=f, **r)))

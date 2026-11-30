@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """view-alone DRT probe: one macro at its kit track phase, every signal pin wired to a die-edge port.
 
-  python3 -I view_probe.py LEF OUTDIR ORIGIN_X ORIGIN_Y      (ORIGIN = the macro's place_macro location in a kit, for the track phase)
+  python3 -I view_probe.py LEF OUTDIR ORIGIN_X ORIGIN_Y [R0|MY|MX|R180]   (the macro's place_macro location and orientation in a kit: track phase and pin side)
   cp <kit>/make_tracks.tcl OUTDIR/
   docker run --rm -v OUTDIR:/w <orfs image> openroad -no_splash -exit /w/run.tcl      -> OUTDIR/drc.rpt
 
 Measures abstract pin-access defects (EOL keep-out, shorts) in minutes instead of a full route.  Positive control: run the unfixed LEF
 first; it must show the class the kit showed (S81 col_h9_r2 11-29: cfg7_seq 155 EOL in the probe vs the in-kit stall)."""
 import re,sys,os
-def gen(lef, out, ox, oy):
+def gen(lef, out, ox, oy, orient="R0"):
+    flip_x, flip_y, code = {"R0": (False, False, "N"), "MY": (True, False, "FN"), "MX": (False, True, "FS"), "R180": (True, True, "S")}[orient]
     os.makedirs(out,exist_ok=True)
     t=open(lef).read(); body=t.split('\n  OBS',1)[0]
     name=re.search(r'\nMACRO (\S+)',t).group(1)
@@ -24,6 +25,8 @@ def gen(lef, out, ox, oy):
         lay=re.search(r'LAYER (\S+)',b).group(1)
         r=[n(v) for v in re.search(r'RECT\s+(?:MASK \d+\s+)?([-\d.]+) ([-\d.]+) ([-\d.]+) ([-\d.]+)',b).groups()]
         d=re.search(r'DIRECTION (\w+)',b).group(1)
+        if flip_x: r=[W-r[2],r[1],W-r[0],r[3]]
+        if flip_y: r=[r[0],H-r[3],r[2],H-r[1]]
         pins.append((pn,lay,r,d))
     used=set(); P=[]
     for pn,lay,(a,b,c,d),dr in pins:
@@ -36,7 +39,7 @@ def gen(lef, out, ox, oy):
             P.append((pn,lay,(-w//2,0),(w//2,200),x,y,dr))
     esc=lambda s:s.replace('[','\\[').replace(']','\\]')
     L=['VERSION 5.8 ;','DIVIDERCHAR "/" ;','BUSBITCHARS "[]" ;','DESIGN vp ;','UNITS DISTANCE MICRONS 1000 ;',f'DIEAREA ( 0 0 ) ( {DW} {DH} ) ;',
-       'COMPONENTS 1 ;',f'- u0 {name} + FIXED ( {X} {Y} ) N ;','END COMPONENTS',f'PINS {len(P)} ;']
+       'COMPONENTS 1 ;',f'- u0 {name} + FIXED ( {X} {Y} ) {code} ;','END COMPONENTS',f'PINS {len(P)} ;']
     for i,(pn,lay,p0,p1,x,y,dr) in enumerate(P):
         L.append(f'- p{i} + NET p{i} + DIRECTION {"OUTPUT" if dr=="OUTPUT" else "INPUT"} + USE SIGNAL + LAYER {lay} ( {p0[0]} {p0[1]} ) ( {p1[0]} {p1[1]} ) + PLACED ( {x} {y} ) N ;')
     L+=['END PINS',f'NETS {len(P)} ;']
@@ -60,6 +63,6 @@ detailed_route -output_drc /w/drc.rpt -droute_end_iter 12 -verbose 1
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 5:
+    if len(sys.argv) not in (5, 6):
         sys.exit(__doc__)
-    gen(sys.argv[1], sys.argv[2], float(sys.argv[3]), float(sys.argv[4]))
+    gen(sys.argv[1], sys.argv[2], float(sys.argv[3]), float(sys.argv[4]), *sys.argv[5:6])

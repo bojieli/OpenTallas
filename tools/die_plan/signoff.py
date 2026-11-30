@@ -432,7 +432,7 @@ def require_signoff_bundle():
 # Dependencies of standalone kit hooks.  Existing custom hooks stay byte-identical;
 # their missing shared helpers are shipped by the same bundle as the sign-off tool.
 KIT_TOOL_DEPENDENCIES = {
-    "abstract_exact.py": ("view_eol_lint.py",),   # VIEWEOL 11-29 (TOOL-VIEWLINT): form() lints the view it writes
+    "abstract_exact.py": ("view_eol_lint.py", "view_eol_rule.py"),   # VIEWEOL 11-29 (TOOL-VIEWLINT): form() lints the view it writes
     "pin_audit.py": ("native_pin_contract.py",),
     "rtl_lint.py": ("hhp_clock_mesh_role.py",),
     "ft_ports.py": ("hhp_clock_mesh_role.py",),
@@ -442,7 +442,7 @@ KIT_TOOL_DEPENDENCIES = {
     "die_sta.py": ("netlist_alias_check.py", "multivt.py"),
     "multivt.py": ("nomcap.py",),
     "kit_preflight.py": ("sdc_lint.py", "rtl_lint.py", "master_slice.py", "core_infra.py", "core_infra.tcl", "ft_ports.py",
-                         "kit_contract.py", "die_sta_related.py", "data_droop.py", "cap_estimate.py"),
+                         "kit_contract.py", "die_sta_related.py", "data_droop.py", "cap_estimate.py", "view_eol_rule.py"),
     "postcts_gate.tcl": ("pinreg_measure.tcl", "clock_family.tcl"),
     "pinreg_pad.tcl": ("pinreg_measure.tcl", "clock_family.tcl"),
     "tap_balance.tcl": ("clock_family.tcl", "clk_obs_halo.tcl"),

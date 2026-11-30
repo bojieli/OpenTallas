@@ -15,6 +15,7 @@ from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import sdc_lint
+import view_eol_rule
 import rtl_lint
 import kit_contract
 import re
@@ -537,200 +538,32 @@ def retired_grt_stop(kit):
     return errors
 
 
-# C-LEGACY-VIEW-EOL (S81-COL-EOL 11-26, FABLE-INDEP 10:05/10:11): 33 of 34 col_h9_r1 / col_h9_r2 kits were built with OT_POROUS_VIEWS=all and carry porous
-# M4/M5 views (dsfd_qbank_N 6e387979 ...) whose OBS ends inside the line-end keep-out of signal pins; DRT stalls on 358-388 M5 Lef58EolKeepOut.  The plain legacy
-# view routed clean (H9 P4, H10 R2).  A COL kit (DESIGN_NAME col_*) is refused when a staged macro LEF has a known stalling porous sha, or when its staged macro LEFs
-# carry more than EOL_M5_MAX signal pins with an M5 OBS stub / OBS inside the keep-out (static count, same predicate as abstract_exact.pin_eol_findings; self
-# contained because kit staging does not copy abstract_exact).  Legacy kits count 0-3; the porous set counts 59+.  OT_KIT_EOL_M5_MAX overrides the limit.
-EOL_STALL_SHA8 = {'6e387979': 'dsfd_qbank_N', '3d4bea94': 'dsfd_qbank_S', '37a8c80c': 'dsfd_node_NNfd', '9df7a432': 'dsfd_node_NNfu',
-                  'b5ff37d0': 'ot_s81_sstn_base566', '63b8a7f6': 'dsfd_bf_front_roots'}
-# measured view-alone stallers that are plan views, not porous rows (S81-COLUMN 11-29): pin_eol_fix_views_1125d cfg7 / NNfu
-MEASURED_STALL_SHA8 = {'0c675aa4': 'ot_s81_cfg7_seq', 'a3dd39be': 'ot_s81_cfg7_seq', '802ae8b7': 'dsfd_node_NNfu'}
-EOL_M5_MAX = 16
-_EOL_RECT = re.compile(r'^\s*RECT\s+(?:MASK\s+\d+\s+)?(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s*;')
-_EOL_CLEAR_UM = 0.048
-
-
-def lef_m5_eol_pins(text, layer='M5'):
-    """number of signal pins of a LEF with a `layer` (M4/M5) shape whose own-wire OBS stub ends < 0.048 um past the pin line end, or with a separate OBS of that
-    layer inside the line-end zone"""
-    pins, obs, cur, sig, lay, in_obs = [], [], None, False, None, False
-    size = re.findall(r'SIZE\s+([\d.]+)\s+BY\s+([\d.]+)', text)
-    big = float(size[-1][0]) * float(size[-1][1]) / 2 if size else float('inf')
-    for ln in text.splitlines():
-        s = ln.strip()
-        if s == 'OBS':
-            in_obs = True
-            continue
-        m = re.match(r'PIN\s+(\S+)', s)
-        if m:
-            cur, sig, in_obs = m.group(1), False, False
-        elif s.startswith('USE '):
-            sig = s.rstrip(' ;').split()[1] == 'SIGNAL'
-        m = re.match(r'LAYER\s+(\w+)', s)
-        if m:
-            lay = m.group(1)
-        m = _EOL_RECT.match(ln)
-        if m and lay == layer:
-            r = tuple(round(float(v) * 1000) for v in m.groups())
-            if in_obs:
-                if (r[2] - r[0]) * (r[3] - r[1]) <= big * 1e6:
-                    obs.append(r)
-            elif cur and sig:
-                pins.append((cur, r))
-    e = round(_EOL_CLEAR_UM * 1000)
-    hit = set()
-    # OBS binned on a 2 um grid: the porous leaf views have ~1e5 OBS rects, a pin x OBS scan takes many minutes per view
-    cell, grid = 2000, {}
-    for i, q in enumerate(obs):
-        for bx in range(q[0] // cell, q[2] // cell + 1):
-            for by in range(q[1] // cell, q[3] // cell + 1):
-                grid.setdefault((bx, by), []).append(i)
-    for pin, r in pins:
-        horiz = (r[2] - r[0]) >= (r[3] - r[1])
-        zones = [(r[0] - e, r[1], r[0], r[3]), (r[2], r[1], r[2] + e, r[3])] if horiz else [(r[0], r[1] - e, r[2], r[1]), (r[0], r[3], r[2], r[3] + e)]
-        a0, a1, n0, n1 = (0, 2, 1, 3) if horiz else (1, 3, 0, 2)
-        ext = [0, 0]
-        bad = False
-        near = set()
-        for bx in range((r[0] - e) // cell, (r[2] + e) // cell + 1):
-            for by in range((r[1] - e) // cell, (r[3] + e) // cell + 1):
-                near.update(grid.get((bx, by), ()))
-        for i in near:
-            q = obs[i]
-            if q[0] <= r[2] and q[2] >= r[0] and q[1] <= r[3] and q[3] >= r[1]:      # touches the pin
-                if q[n0] < r[n1] and q[n1] > r[n0]:
-                    ext[0] = max(ext[0], r[a0] - q[a0])
-                    ext[1] = max(ext[1], q[a1] - r[a1])
-                continue
-            if any(q[0] < z[2] and q[2] > z[0] and q[1] < z[3] and q[3] > z[1] for z in zones):
-                bad = True
-        if bad or any(0 < x < e for x in ext):
-            hit.add(pin)
-    return len(hit)
-
-
-# C-POROUS-VIEW-EOL-STALL (S81-COLUMN 11-29, FABLE-RC-S81): the M5 count above passes a pin that abuts a short own-wire OBS stub with a FREE end
-# (stub longer than the keep-out, M4 not read), and DRT stalled on those: ot_s81_cfg7_seq 1125d 155 and dsfd_node_NNfu 1125d 249 view-alone
-# Lef58EolKeepOut (tools/die_plan/view_probe.py).  A stub that runs into a wide obstruction (>= FREE_WALL_NM) is clean (ref_tile cfg7 view: 356
-# abutting pins, 0 DRC), as is a long own wire (>= FREE_STUB_MAX_NM).  Static approximation, so a view is refused only when the free-stub pins
-# exceed FREE_MIN_PINS and FREE_MIN_FRAC of its signal pins.  It is ADVISORY only (some flagged views probe 0 DRC); refusal is by measured sha.
-FREE_WALL_NM, FREE_STUB_MAX_NM, FREE_MIN_PINS, FREE_MIN_FRAC = 100, 200, 16, 0.05
-
-
-def lef_free_stub_pins(text, layers=('M4', 'M5')):
-    """-> (signal pins with a free short own-wire OBS stub past a line end, signal pins)"""
-    body, _, tail = text.partition('\n  OBS')
-    obs, lay = {}, None
-    for ln in tail.splitlines():
-        s = ln.split()
-        if s[:1] == ['LAYER']:
-            lay = s[1]
-        m = _EOL_RECT.match(ln)
-        if m and lay in layers:
-            r = tuple(round(float(v) * 1000) for v in m.groups())
-            for bx in range(r[0] // 2000, r[2] // 2000 + 1):
-                for by in range(r[1] // 2000, r[3] // 2000 + 1):
-                    obs.setdefault((lay, bx, by), []).append(r)
-    pins, cur, sig, lay = {}, None, False, None
-    for ln in body.splitlines():
-        s = ln.split()
-        if s[:1] == ['PIN']:
-            cur, sig = s[1], False
-        elif s[:1] == ['USE']:
-            sig = s[1] in ('SIGNAL', 'CLOCK')
-            if sig:
-                pins.setdefault(cur, [])
-        elif s[:1] == ['LAYER']:
-            lay = s[1]
-        m = _EOL_RECT.match(ln)
-        if m and sig:
-            pins[cur].append((lay, tuple(round(float(v) * 1000) for v in m.groups())))
-    bad = 0
-    for shapes in pins.values():
-        hit = False
-        for L, r in shapes:
-            if hit or L not in layers:
-                continue
-            horiz = (r[2] - r[0]) >= (r[3] - r[1])
-            a0, a1, n0, n1 = (0, 2, 1, 3) if horiz else (1, 3, 0, 2)
-            for end, other, sgn in ((a1, a0, 1), (a0, a1, -1)):
-                tip, wall = r[end], False
-                while not wall and (tip - r[end]) * sgn < FREE_STUB_MAX_NM:
-                    box = [r[0], r[1], r[2], r[3]]
-                    box[a0], box[a1] = tip, tip
-                    near = [q for bx in range((box[0] - 1) // 2000, (box[2] + 1) // 2000 + 1)
-                            for by in range((box[1] - 1) // 2000, (box[3] + 1) // 2000 + 1) for q in obs.get((L, bx, by), ())]
-                    ahead = [q for q in near if q[n0] < r[n1] and q[n1] > r[n0] and (q[other] - tip) * sgn <= 0 and (q[end] - tip) * sgn > 0]
-                    if not ahead:
-                        break
-                    wall = any(q[n1] - q[n0] >= FREE_WALL_NM for q in ahead)
-                    tip = max((q[end] for q in ahead), key=lambda v: v * sgn)
-                if not wall and 0 < (tip - r[end]) * sgn < FREE_STUB_MAX_NM:
-                    hit = True
-        bad += hit
-    return bad, len(pins)
-
-
-def free_stub_refused(bad, total):
-    return bad > FREE_MIN_PINS and bad > FREE_MIN_FRAC * total
-
-
-def leaf_porous_view_eol(kit):
-    """C-POROUS-VIEW-EOL-STALL (leaf, FABLE-RC-S81 11-29): leaf t12/t27 DRT stalled at ~460 with 454/458 and 460/465 markers Lef58EolKeepOut on macro pins (M5 and
-    M4) of the porous views.  Refuse an S81 leaf kit whose porous-applied macro LEFs (porous_views.json rows) carry more than EOL_M5_MAX such signal pins on M4+M5.
-    Plan LEFs that took no porous view are not counted (dsfd_su_t_rxsf has M4 findings and did not stall)."""
-    pj = kit / 'porous_views.json'
-    if not pj.is_file():
-        return []
-    total, detail = 0, []
-    for row in json.loads(pj.read_text()).get('rows') or []:
-        lef = kit / 'macros' / row.get('lef', '')
-        if not row.get('lef') or not lef.is_file():
-            continue
-        text = lef.read_text(errors='replace')
-        n4, n5 = lef_m5_eol_pins(text, 'M4'), lef_m5_eol_pins(text, 'M5')
-        if n4 + n5:
-            total += n4 + n5
-            detail.append(f'{lef.name}=M4:{n4},M5:{n5}')
-    limit = int(os.environ.get('OT_KIT_EOL_M5_MAX', EOL_M5_MAX))
-    if total > limit:
-        return [f'{total} signal pins with an M4/M5 OBS line-end stub in the porous macro views (> {limit}: Lef58EolKeepOut DRT stall class '
-                f'C-POROUS-VIEW-EOL-STALL; repair with porous_views.py eolfix): ' + ' '.join(detail)]
-    return []
+# C-POROUS-VIEW-EOL-STALL (OWNER-approved static check, 11-29): EVERY staged macro LEF of EVERY kit is judged by view_eol_rule (an obstruction line end of
+# the merged OBS within the 48 nm keep-out of a M4/M5 signal pin end: DRT can never clear it).  It replaces the col / leaf pin counts and the measured-sha
+# lists: those refused views that route clean (crs4 daea3c41, 1182 "pins") and missed views that stall.  Fails every measured staller (M5 counts equal half
+# the in-kit marker counts) and is silent on all 56 macro views found in routed-clean kits on the fleet.
+VIEW_EOL_PINS_TOLERATED = 2          # per kit: up to 2 failing pins (<= 4 marks, not a stall; S81 sstn 564bcdbc: 1 pin, 2 marks) are reported, not refused;
+                                     # every measured staller has 3 or more
 
 
 def col_view_eol(kit):
-    """C-LEGACY-VIEW-EOL: refuse a COL kit that stages a known stalling porous view or too many M5 pin line-end OBS stubs (see EOL_M5_MAX)"""
-    import hashlib
-    cfg = rtl_lint.config(kit)
-    design = (cfg.get('DESIGN_NAME') or [''])[0]
-    if 'ot_s81sl_leaf' in design:
-        return leaf_porous_view_eol(kit)
-    if not design.startswith('col_'):
+    """refuse a kit that stages macro views with more than VIEW_EOL_PINS_TOLERATED failing pins (OT_KIT_VIEW_EOL_MAX overrides)"""
+    kit = Path(kit)
+    if not (kit / 'macros').is_dir():
         return []
-    errors, total, detail = [], 0, []
-    for lef in sorted((kit / 'macros').glob('*.lef')) if (kit / 'macros').is_dir() else []:
-        sha8 = hashlib.sha256(lef.read_bytes()).hexdigest()[:8]
-        if sha8 in EOL_STALL_SHA8:
-            errors.append(f'macros/{lef.name}: porous view {sha8} ({EOL_STALL_SHA8[sha8]}) is the known Lef58EolKeepOut DRT staller (C-LEGACY-VIEW-EOL); '
-                          f'regenerate the kit without OT_POROUS_VIEWS (or with the pin_eol-fixed view)')
-        if sha8 in MEASURED_STALL_SHA8:
-            errors.append(f'macros/{lef.name}: view {sha8} ({MEASURED_STALL_SHA8[sha8]}) measured to stall DRT on Lef58EolKeepOut (C-POROUS-VIEW-EOL-STALL); '
-                          f'bind the clean sibling view')
-        text = lef.read_text(errors='replace')
-        bad, sig = lef_free_stub_pins(text)
-        if free_stub_refused(bad, sig):                 # ADVISORY (11-29): views flagged here also probe clean (NNfd 25fa95f1, crs4 3a4093b7 0 DRC)
-            print(f'KIT_PREFLIGHT ADVISORY col_view_eol: macros/{lef.name}: {bad} of {sig} signal pins abut a free OBS stub (M4/M5); measure with view_probe.py', flush=True)
-        n = lef_m5_eol_pins(text)
-        if n:
-            total += n
-            detail.append(f'{lef.name}={n}')
-    limit = int(os.environ.get('OT_KIT_EOL_M5_MAX', EOL_M5_MAX))
-    if total > limit:
-        errors.append(f'staged macro LEFs carry {total} M5 signal pins with OBS inside the line-end keep-out (limit {limit}; {", ".join(detail)}): '
-                      f'DRT stalls on Lef58EolKeepOut (C-LEGACY-VIEW-EOL); bind the plain legacy or pin_eol-fixed views')
-    return errors
+    total, detail = 0, []
+    for lef in sorted((kit / 'macros').glob('*.lef')):
+        got = view_eol_rule.summary(lef.read_text(errors='replace'))
+        if got:
+            total += sum(got.values())
+            detail.append(f'macros/{lef.name}=' + ','.join(f'{L}:{n}' for L, n in got.items()))
+    if 0 < total <= int(os.environ.get('OT_KIT_VIEW_EOL_MAX', VIEW_EOL_PINS_TOLERATED)):
+        print(f'KIT_PREFLIGHT ADVISORY col_view_eol: {total} signal pins with a line end in the keep-out, not refused: {" ".join(detail)}', flush=True)
+    elif total:
+        return [f'{total} signal pins of the staged macro views have an obstruction line end inside the pin keep-out (Lef58EolKeepOut, detailed route cannot '
+                f'reach DRC 0): {" ".join(detail)}; write a corrected view with tools/die_plan/view_eol_rule.py fix IN OUT (porous rows: porous_views.py eolfix) '
+                f'or bind a view that passes view_eol_rule.py check (C-POROUS-VIEW-EOL-STALL)']
+    return []
 
 
 # HOOK-SIBLINGS-1124 (COORD: kv3_hub_Wo_1124080816 died at CTS, clock_taps.tcl could not read /work/tap_landing_seam.tcl after hours of synth

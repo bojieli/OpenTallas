@@ -122,6 +122,14 @@ def select(lef, resolve, log=print):
     raw = gzip.decompress((DATA / row["file"]).read_bytes())
     if _sha(raw) != row["sha256"]:
         raise ValueError(f"porous view {name}: {row['file']} does not match its recorded sha256 {row['sha256']}")
+    if os.environ.get(ALLOW_EOL_ENV, "").strip() != "1":
+        import view_eol_rule as VR              # never apply a porous view that fails the static line-end rule (kit_preflight would refuse the kit)
+        bad = VR.summary(raw.decode(errors="replace"))
+        if bad:
+            why = "C-POROUS-VIEW-EOL-STALL: porous view %s fails view_eol_rule %s; the plan LEF is bound" % (row["sha256"][:8], bad)
+            SKIPPED[name] = dict(lef=name, module=mod, plan_lef=str(lef), reason=why)
+            log("OT_POROUS_VIEW " + json.dumps(dict(lef=name, action="not applied: " + why)))
+            return lef
     d = Path(tempfile.gettempdir()) / f"ot_porous_{os.getuid()}" / row["sha256"][:16]
     d.mkdir(parents=True, exist_ok=True)
     out = d / name                       # same basename: the kit stages macros/<name>, ADDITIONAL_LEFS unchanged
@@ -758,29 +766,24 @@ def refresh_eol(name, out_dir, data=DATA):
 
 
 def eol_fix(name, out_dir, data=DATA):
-    """C-POROUS-VIEW-EOL-STALL: a stored row whose own-wire OBS stubs end inside the M4/M5 line-end keep-out of their pins -> OUT_DIR/<name> (the stored LEF with
-    abstract_exact.pin_eol_fix: each stub moved from OBS into its pin; the metal union is unchanged) + its receipt.  Then probe + add, as for refresh.
-    -> dict, or None when the row has no finding.  Refuses when an M4/M5 finding remains (a separate OBS that may be foreign metal)."""
-    sys.path.insert(0, str(HERE))
-    import abstract_exact as AE
+    """C-POROUS-VIEW-EOL-STALL: a stored row that fails view_eol_rule -> OUT_DIR/<name> (the stored LEF + the rule's obstruction rects; pins and every stored
+    line unchanged) + its receipt.  Then probe + add, as for refresh.  -> dict, or None when the row passes.  Refuses when pins still fail."""
+    import view_eol_rule as VR
     row = json.loads((data / "map.json").read_text())[name]
+    raw = gzip.decompress((data / row["file"]).read_bytes()).decode()
+    if not VR.failures(raw):
+        return None
+    new, fix = VR.fix_text(raw)
+    if fix["after"]:
+        raise SystemExit(f"{name}: eolfix REFUSED, pins still fail: {fix['after']}")
     out = Path(out_dir) / name
     out.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory() as td:
-        src = Path(td) / name
-        src.write_bytes(gzip.decompress((data / row["file"]).read_bytes()))
-        if not AE.pin_eol_findings(src, ("M4", "M5")):
-            return None
-        fix = AE.pin_eol_fix(src, out, ("M4", "M5"), drop_duplicates=False)
-    if fix["after"]:
-        out.unlink()
-        raise SystemExit(f"{name}: eolfix REFUSED, findings remain: {({L: v['pins'] for L, v in fix['after'].items()})}")
+    out.write_text(new)
     r = json.loads((data / row["receipt"]).read_text())
-    counts = {L: v["pins"] for L, v in fix["before"].items()}
     r.update(out=str(out), out_sha256=sha_file(out), refreshed_from=dict(sha256=row["sha256"], file=row["file"]),
-             eol_fix=dict(before_pins=counts, moved=fix["moved"], after_pins={}))
+             eol_fix=dict(before_pins=fix["before"], added=fix["added"], after_pins={}))
     (Path(out_dir) / (name + ".receipt.json")).write_text(json.dumps(r, indent=1, sort_keys=True) + "\n")
-    return dict(name=name, module=row["module"], die=row["die"], before=counts, moved=fix["moved"], out_sha256=r["out_sha256"])
+    return dict(name=name, module=row["module"], die=row["die"], before=fix["before"], added=fix["added"], out_sha256=r["out_sha256"])
 
 
 def probe_verdict(probe_dir, out_sha256):
