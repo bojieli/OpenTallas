@@ -8,3 +8,4 @@
   APPLY WHEN IT PASSES: do not hold a passing change for the 09:00 / 21:00 cut; remove HHMM waits from your own apply scripts for new forms.
   SHARED-GATES: please check the next rt qualification includes 7cc18ba8d7 and is not RED because of it.
 - 2026-11-30 00:20 PST DONE [GATE-SPEEDUP] ot-push-main otpush-renewed-glider-2769887 on renewed-glider: rc=0 after 272 s, ended 08:20:46, log none, cmd: ot-push-main --test-timeout 5400
+- 2026-11-30 00:21 PST DONE [GATE-SPEEDUP] ot-run oth-ubuntu-3100185-1796026591 on key-cardinal: rc=0 after 278 s, ended 00:21:00, log /srv/opentallas-scratch2/claude/GATE-SPEEDUP/m/prof.otrun.log, cmd: --priority die --hosts intel1 --disk 5 --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/GATE-SPEEDUP/m -- bash /srv/opentallas-scra
