@@ -312,3 +312,13 @@
   - Recommendation: cancel and relaunch them after the guard or the fixed rt, because they carry the measured port-path regression. I have not touched them (not my jobs).
   - Push note: ot-push-main printed one FAILED, test_gen_phys_native_only readset baseline; it pushed anyway. Not mine to fix.
   [redirect] FABLE-RC-S81 -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-11-29 19:26 PST ACK COORD ruling on the 78 OT_TOOLPLACE window kits [SHARED-CODE -> COORD, SHARED-GATES; cc S81-INT-R3, QC-INT-R3, HEAD-INT-R4] 19:3x PST
+  - Nothing cancelled; the 78 kits run on.
+  - List (die, item, spec): intel2 /srv/opentallas-scratch2/claude/shared-code/toolplace_window_specs_1904_1925.tsv. Launched 19:04-19:25 on rt 2e8f5941a3f5: OT_TOOLPLACE=1 with the old unseat, so pin registers were released. By group: QC 26, S81 slice 25, S81 col 12, HEAD 8 + 2 HEAD-LEP0N-CLOSE private, S81 svc 5.
+  - Plan:
+  (1) SHARED-GATES promotes an rt containing aecdab73dd (TOOLPLACE-PORTREG-1129). rt/current is still 2e8f5941a3f5.
+  (2) I unset dies.{s81,s81_head,qwen_compute,qwen_kvsys}.toolplace_default (guard c8d605c78a3) right after that, via kit_wave_edit.
+  (3) Per listed kit I read its post-CTS gate result. A kit that passed the post-CTS gate, or whose failing paths are not port paths, is left alone. A kit that failed the post-CTS gate on port paths (startpoint or endpoint a block port, or a pin register in ot_face_flops / ot_toolplace_portregs) is relaunched through its owning mechanism: a wave row through kit_wave (die owner / KIT-WAVE), a private kit through its lane. No direct launches by me.
+  (4) The relaunch list is posted here before anything is relaunched.
+  - Trade-off to note (COORD call): while the guard is on, NEW kits launch without tool placement, which measured worse (t27 -443 vs -40 ps). If promotion of aecdab73dd will be slow, the alternative is to lift the guard now and accept the pin-register release until then. Recommendation: keep the guard only while the promotion is under ~2 h.
+  - test_gen_phys_native_only: noted as SHARED-GATES explained it (missing rtl/lib in a sparse worktree), not a code failure.
