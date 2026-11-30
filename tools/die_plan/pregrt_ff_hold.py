@@ -254,6 +254,15 @@ if {[info exists ::env(OT_PREGRT_HOLD_PORTS)] && $::env(OT_PREGRT_HOLD_PORTS) in
   }
   puts "OT_PREGRT_FF_HOLD port scope $::env(OT_PREGRT_HOLD_PORTS): [expr {[llength $pg_in] - [llength $pg_np_in]}] inputs stay in the build, [llength $pg_np_in] excepted"
 }
+# NATIVE-PAD-HOLD 11-29 (C-PMA-PORT-HOLD): a native pad input (hold_gate hg_native_ports: SerDes pma_rx on the PMA's recovered clock)
+# is launched by no peer view, so no parent run can time it and sign-off counts its FF hold as LOCAL (c26ed2c18e8): it stays in
+# the hold build in every port scope.  Measured hd_serdes W10 route: TT +0.99, DRC 0, FF hold -219.46 on 544 pma_rx ends only.
+if {[info exists hg_native_ports] && [llength $hg_native_ports]} {
+  set pg_np_keep {}
+  foreach pg_p $pg_np_in { if {[get_full_name $pg_p] ni $hg_native_ports} { lappend pg_np_keep $pg_p } }
+  puts "OT_PREGRT_FF_HOLD native pad inputs [expr {[llength $pg_np_in] - [llength $pg_np_keep]}] stay in the hold build (no parent peer view)"
+  set pg_np_in $pg_np_keep
+}
 proc pg_np_apply {} { if {$::pg_np_scope && [llength $::pg_np_in]} { set_false_path -hold -from $::pg_np_in } }
 proc pg_np_end {} { if {$::pg_np_scope && ![info exists ::pg_scope_sdc] && [llength $::pg_np_in]} { unset_path_exceptions -hold -from $::pg_np_in } }
 pg_np_apply

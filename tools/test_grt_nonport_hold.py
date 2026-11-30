@@ -15,7 +15,7 @@ OPENROAD=os.environ.get("OPENROAD_BIN")or shutil.which("openroad")
 
 @unittest.skipUnless(OPENROAD,"OpenROAD required")
 class GrtNonportSTA(unittest.TestCase):
-    def run_graph(self,enabled=True,body_error=False,mm=False):
+    def run_graph(self,enabled=True,body_error=False,mm=False,native=False):
         with tempfile.TemporaryDirectory(prefix="grt-nonport-sta-")as td:
             d=Path(td)
             (d/"fixture.lib").write_text(fixture.LIB)
@@ -65,6 +65,9 @@ set_false_path -hold -from [get_ports DIN] -to [get_pins u_macro/D]
                 invoke="repair_timing_helper -hold -hold_margin 0"
                 script+="set old_body [info body repair_timing_helper]\n"
             script+=f"snapshot {{{d}/before.rpt}}\nsource {{{HERE}/grt_nonport_hold.tcl}}\n"
+            if native:   # NATIVE-PAD-HOLD: DIN is declared a native pad input by the kit's golden SDC
+                (d/"golden.sdc").write_text("# OT_NATIVE_PAD_INPUT clk DIN -0.020 0.100\n")
+                script+=f"set ::ot_grt_native_sdc {{{d}/golden.sdc}}\nset ::env(SDC_FILE) {{{d}/golden.sdc}}\n"
             script+="set rc [catch {"+invoke+"} msg]\n"
             if body_error:script+='if {!$rc || $msg ne "expected-body-error"} {error "wrong error: $rc $msg"}\n'
             else:script+='if {$rc || $msg ne "helper-ok"} {error "wrong return: $rc $msg"}\n'
@@ -87,7 +90,8 @@ set_false_path -hold -from [get_ports DIN] -to [get_pins u_macro/D]
             self.assertEqual(setups[0],setups[2],"setup timing changed after hold scope")
             if enabled:
                 self.assertRegex(reports[0],r"Startpoint: DIN\b")
-                self.assertNotRegex(reports[1],r"Startpoint: DIN\b")
+                if native:self.assertRegex(reports[1],r"Startpoint: DIN\b")
+                else:self.assertNotRegex(reports[1],r"Startpoint: DIN\b")
                 self.assertRegex(reports[1],r"Endpoint: R2O\b")
                 self.assertRegex(reports[1],r"Startpoint: u_macro\b")
                 self.assertRegex(reports[1],r"Endpoint: u_macro_capture\b")
@@ -96,6 +100,8 @@ set_false_path -hold -from [get_ports DIN] -to [get_pins u_macro/D]
 
     def test_native_ff_paths_and_hb4_wrapper(self):self.run_graph()
     def test_native_ff_error_restores_constraints(self):self.run_graph(body_error=True)
+    def test_native_pad_input_stays_in_the_repair(self):self.run_graph(native=True)
+    def test_mm_native_pad_input_stays_in_the_repair(self):self.run_graph(mm=True,native=True)
     def test_default_is_inert(self):self.run_graph(enabled=False)
     def test_mm_reuses_exact_ff_scope_and_restores_entry_mode(self):self.run_graph(mm=True)
     def test_mm_error_restores_scope_and_mode(self):self.run_graph(mm=True,body_error=True)

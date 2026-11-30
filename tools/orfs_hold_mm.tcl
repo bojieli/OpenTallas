@@ -703,6 +703,21 @@ proc ot_hold_scope_read {path} {
   set fh [open $path r]
   try { return [read $fh] } finally { close $fh }
 }
+# NATIVE-PAD-HOLD 11-29 (C-PMA-PORT-HOLD): full names of the input ports the kit's golden SDC declares as native pad inputs
+# ("# OT_NATIVE_PAD_INPUT <clock> <selector> <min> <max>", pad_clock.py).  No parent peer view launches them, so their FF hold
+# is local: they are never excepted from a hold repair.  No file or no declaration: empty (unchanged behaviour).
+proc ot_hold_native_pads {sdc} {
+  set out [dict create]
+  if {$sdc eq "" || ![file exists $sdc]} { return $out }
+  set fh [open $sdc r]; set text [read $fh]; close $fh
+  foreach line [split $text "\n"] {
+    if {![string match {# OT_NATIVE_PAD_INPUT *} $line]} continue
+    set ports [get_ports -quiet [lindex $line 3]]
+    if {![llength $ports]} { error "native pad hold: empty OT_NATIVE_PAD_INPUT selector: $line" }
+    foreach port $ports { dict set out [get_full_name $port] 1 }
+  }
+  return $out
+}
 set ::ot_hold_scope_supported_modes {reg2reg nonport}
 # FLOW-LATEECO 11-15 (R-MINIMAL: hold >= 0 applies to non-port paths only; port hold is the parent's).  kv3_phy_v1 paid
 # TT setup -34 -> -248 ps for a port-start hold of -204 ps that belongs to the parent.  With OT_HOLD_REPAIR_SCOPE UNSET the
@@ -736,9 +751,12 @@ proc ot_hold_repair_scope {body} {
       foreach source [get_property $clock sources] { dict set clock_sources [get_full_name $source] 1 }
     }
     set inputs {}
+    set native [ot_hold_native_pads [expr {[info exists ::env(SDC_FILE)] ? $::env(SDC_FILE) : ""}]]
     foreach port [all_inputs] {
-      if {![dict exists $clock_sources [get_full_name $port]]} { lappend inputs $port }
+      set name [get_full_name $port]
+      if {![dict exists $clock_sources $name] && ![dict exists $native $name]} { lappend inputs $port }
     }
+    if {[dict size $native]} { puts "OT_HOLD_SCOPE native pad inputs [dict size $native] stay in the repair" }
     set outputs {}
     if {$scope eq "reg2reg"} { set outputs [all_outputs] }
     puts "OT_HOLD_SCOPE begin scope=$scope full_ff=[ot_hold_stats] input_ports=[llength $inputs] excluded_output_ports=[llength $outputs]"

@@ -356,3 +356,21 @@ def test_rr_pass_chunk_limit_and_setup_guard(tmp_path):
     assert '$pg_ps <= ($pg_tag eq "rr" ? $pg_rr_chunks : 6)' in t
     assert "[pg_setup] < min($pg_s0, $pg_rr_guard)" in t
     assert "-max_buffer_percent 100" in t.split("proc pg_repair_hold")[1].split("set budget")[0]
+
+
+def test_native_pad_inputs_stay_in_the_build():
+    """NATIVE-PAD-HOLD (C-PMA-PORT-HOLD): the declared native pad inputs are removed from the excepted list in every scope."""
+    import shutil
+    import subprocess
+    from pathlib import Path
+    src = (Path(__file__).with_name("pregrt_ff_hold.py")).read_text()
+    block = src[src.index("if {[info exists hg_native_ports] && [llength $hg_native_ports]} {\n  set pg_np_keep"):src.index("proc pg_np_apply {}")]
+    assert src.index("set pg_np_in $pg_in") < src.index(block) < src.index("proc pg_np_apply {}")
+    tclsh = shutil.which("tclsh")
+    if not tclsh:
+        return
+    run = lambda head: subprocess.run([tclsh], input="proc get_full_name {p} {return $p}\n" + head + block + "puts \"OUT $pg_np_in\"\n",
+                                      capture_output=True, text=True, check=True).stdout
+    assert "OUT arst_n i0\n" in run("set pg_np_in {arst_n rx0 i0 rx1}\nset hg_native_ports {rx0 rx1}\n")
+    assert "native pad inputs 2 stay" in run("set pg_np_in {rx0 rx1}\nset hg_native_ports {rx0 rx1}\n")
+    assert "OUT arst_n rx0\n" in run("set pg_np_in {arst_n rx0}\nset hg_native_ports {}\n")
