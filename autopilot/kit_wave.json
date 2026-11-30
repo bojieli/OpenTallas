@@ -42003,7 +42003,8 @@
      "OT_PG_PIN_CHECK": "warn",
      "OT_CLAND_STRIP_DENS": "1.5",
      "OT_PG_FACE_CUT": "1",
-     "OT_GRT_CONG_ITERS": "60"
+     "OT_GRT_CONG_ITERS": "60",
+     "OT_TOOLPLACE": "0"
     },
     "hd_host_w": {
      "OT_GEN_M8_GRANT": "1",
