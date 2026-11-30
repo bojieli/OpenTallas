@@ -49,7 +49,9 @@
 #   KEEP-BETTER (COORD 506f8ff, OT_RST_TREE_KEEP_BETTER default 1): every source edit runs inside an OpenDB ECO; the worst
 #   setup (slack_max) and the worst hold / removal (slack_min) over the edit's scope pins (S's pins, its leaves, every driver the
 #   edit made) are measured on placement parasitics before and after.  An edit that makes either worse by more than
-#   OT_RST_TREE_KEEP_EPS_PS (1 ps) is undone.  The "after" side is judged REPAIRED (OT_RST_TREE_LOCAL_REPAIR, default 1):
+#   OT_RST_TREE_KEEP_EPS_PS (1 ps) is undone; on the hold / removal side only when it also ends below -OT_RST_TREE_KEEP_HOLD_FLOOR_PS
+#   (100 ps): pre-CTS hold/removal of a few tens of ps is what the post-CTS removal repair and hold repair fix, setup is not
+#   (t12 c085: the q[0] edit took setup -664 -> -587 and removal +103 -> -84, and the old rule undid it and every launch stage).  The "after" side is judged REPAIRED (OT_RST_TREE_LOCAL_REPAIR, default 1):
 #   rsz::repair_net_cmd on the edit's own nets inside the ECO, so a copy net is not judged as an unbuffered wire.  An undone
 #   edit prints an OT_RST_TREE keep_stock line: that net keeps the stock netlist and the stock repair.
 #   (KV t4 B8: the tree without this rule took the u_rrl half-cycle relay paths from GRT clk -9.37 to -79.73.)
@@ -655,6 +657,7 @@ namespace eval ::ot_rst_tree {
   set treed {}
   set keepb [expr {[env OT_RST_TREE_KEEP_BETTER 1] eq "1" && !$ronly}]
   set keps [env OT_RST_TREE_KEEP_EPS_PS 1]
+  set khf [env OT_RST_TREE_KEEP_HOLD_FLOOR_PS 100]
   set stock {}; set nstock 0; set nlrep 0; set nlfail 0
   if {$keepb} {estimate_parasitics -placement}
   # ROUNDS: the census is re-taken on the edited netlist, so a source that only became wide through this pass's own copies
@@ -733,7 +736,7 @@ namespace eval ::ot_rst_tree {
       }
       odb::dbDatabase_endEco $blk
       set a_max [worst $sn max]; set a_min [worst $sn min]
-      if {[worse $b_max $a_max $keps] || [worse $b_min $a_min $keps]} {
+      if {[worse $b_max $a_max $keps] || ([worse $b_min $a_min $keps] && $a_min < -$khf)} {
        odb::dbDatabase_undoEco $blk
        lassign $st taken drivers newnets
        estimate_parasitics -placement
@@ -813,7 +816,7 @@ namespace eval ::ot_rst_tree {
    puts "OT_RST_TREE latch_async $ln async_loads $c LOCKUP_FALSE (bind: a latch may not be the final driver of an async fan-out)"
    lappend ljs [format {{"latch":"%s","async_loads":%d}} [string map {\\ \\\\ \" \\\"} $ln] $c]
   }
-  puts "OT_RST_TREE_KEEP_BETTER enabled $keepb stock $nstock eps_ps $keps local_repair_nets $nlrep local_repair_failed $nlfail"
+  puts "OT_RST_TREE_KEEP_BETTER enabled $keepb stock $nstock eps_ps $keps hold_floor_ps $khf local_repair_nets $nlrep local_repair_failed $nlfail"
   puts [format "OT_RST_TREE_SUMMARY candidates %d sources %d launch %d copies %d invs %d bufs_removed %d skipped %d depth_need %d depth_need_d %d xtap_d %d rounds %d order_fallback %d fanout %d radius_um %s report_only %d launch_depth %d launch_fanout %d latch_async %d" \
     $ncand [dict get $tot sources] [dict get $tot launch] [dict get $tot copies] [dict get $tot invs] [dict get $tot removed] [expr {[dict get $tot skipped] + $nineligible}] [dict get $tot depth_need] $ndn $xtap [dict get $tot rounds] [dict get $tot order_fallback] $fan [env OT_RST_TREE_RADIUS_UM 150] $ronly $ldepth $lfan [dict size $lat]]
   set jp [env OT_RST_TREE_JSON [expr {[info exists ::env(REPORTS_DIR)] ? "$::env(REPORTS_DIR)/rst_tree.json" : ""}]]

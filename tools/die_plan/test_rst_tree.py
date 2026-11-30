@@ -61,6 +61,7 @@ proc unrep_pen {i} {
 # slack model: 0 everywhere; with ::SLACKPEN a pin of a copy (<src>_rtap_* / *_rt<k>) is ::SLACKPEN ps worse
 proc get_property {p prop} {
   if {[info exists ::SLACKPEN] && [string match *_rt* [$::ITI($p) getName]]} {return [expr {-$::SLACKPEN}]}
+  if {[info exists ::SLACKPEN_MIN] && $prop eq "slack_min" && [string match *_rt* [$::ITI($p) getName]]} {return [expr {-$::SLACKPEN_MIN}]}
   if {[info exists ::SLACKPEN_UNREP] && [string match *_rt* [$::ITI($p) getName]]} {return [expr {-[unrep_pen $::ITI($p)]}]}
   return 0
 }
@@ -587,6 +588,25 @@ def keep_ok(tmp_path, hook=None):
     return rc == 0 and "SAME 1" in out and "UNDOS 0" not in out and "keep_stock" in out, out
 
 
+def hold_floor_ok(tmp_path, hook=None):
+    """HOLD FLOOR: an edit that only costs hold/removal down to -60 ps is kept (repairable); down to -150 ps it is undone"""
+    outs = []
+    for pen, want in ((60, False), (150, True)):
+        body = (f"set ::env(OT_RST_TREE) 1\nset ::env(OT_RST_TREE_REPAIR) 0\nset ::SLACKPEN_MIN {pen}\n"
+                "set before [snapshot]\nproc wrap {} {uplevel #0 {source @HOOK@}}\nwrap\n"
+                "puts \"SAME [expr {[snapshot] eq $before}] UNDOS $::UNDOS\"\n")
+        rc, out = run_tcl(body, tmp_path, hook or HOOK)
+        outs.append(out)
+        if rc != 0 or (("SAME 1" in out and "keep_stock" in out) != want) or (not want and "UNDOS 0" not in out):
+            return False, "\n".join(outs)
+    return True, "\n".join(outs)
+
+
+def test_hold_only_loss_within_floor_is_kept(tmp_path):
+    ok, out = hold_floor_ok(tmp_path)
+    assert ok, out
+
+
 def test_tree_never_makes_a_net_worse(tmp_path):
     ok, out = keep_ok(tmp_path)
     assert ok, out
@@ -935,6 +955,8 @@ SPECIAL = {
     "no_taper": taper_ok,
     "no_reseat": reseat_ok,
     "no_latch": latch_ok,
+    "no_hold_floor": hold_floor_ok,
+    "hold_floor_ignored": hold_floor_ok,
 }
 
 
@@ -983,6 +1005,8 @@ MUTANTS = {
     "no_taper": ("[analyse $blk $S $taps $lfan [expr {max($hp, $reach)}] 1]", "[analyse $blk $S $taps $fan [expr {max($hp, $reach)}] 1]"),
     "no_reseat": ("($ronly || ![reseat_far $S $a $lv $dbu])", "1"),
     "legtap_on": ('if {[env OT_RST_TREE_LEG_TAP 0] ne "1"', 'if {[env OT_RST_TREE_LEG_TAP 1] ne "1"'),
+    "no_hold_floor": ("([worse $b_min $a_min $keps] && $a_min < -$khf)", "[worse $b_min $a_min $keps]"),
+    "hold_floor_ignored": ("([worse $b_min $a_min $keps] && $a_min < -$khf)", "0"),
     "no_latch": ("[regexp {^(DHL|DLL)} [mname $u]]", "0"),
     "firm_launch": ("if {[$S getPlacementStatus] in {FIRM LOCKED COVER}} {return \"fixed source ([$S getPlacementStatus])\"}", ""),
 }
