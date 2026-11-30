@@ -11,6 +11,7 @@ systemctl and the journal show it; a gap in the file stays a true gap.  The row 
 'auto' at the end; an hour already holding the same counts gets no new row.  Reads only; it credits nothing.
 """
 import fcntl
+import gzip
 import json
 import os
 import re
@@ -38,7 +39,51 @@ VARIANT = re.compile(r"__(a\d+_\d{4}|legalrows_\d+)$")   # AUTO-EXPORT / re-sign
 INDEX_DIES = {die for die, _ in DIES}
 
 
-def index_rows(index_json):
+def dnc_held_units(coord, index_lines, ledger=None):
+    """COORD ruling 11-29: the any-plan count honours lanes/COUNT-DO-NOT-COUNT.tsv HOLD rows, like the current-plan count.  -> the INDEX
+    record ids that are held: a HOLD dir covers any copy of the record (signed-store aliases, the INDEX src, the export ledger entry).
+    Nothing is deleted; a PENDING / CLEARED row holds nothing."""
+    holds = []
+    try:
+        for ln in (Path(coord) / "lanes" / "COUNT-DO-NOT-COUNT.tsv").read_text().splitlines():
+            f = ln.split("\t")
+            if not ln.startswith("#") and len(f) >= 2 and f[1].strip() == "HOLD" and ":" in f[0]:
+                h, _, d = f[0].strip().partition(":")
+                holds.append((h, d.rstrip("/") + "/"))
+    except OSError:
+        return set()
+    by_host = {}
+    for h, d in holds:
+        by_host.setdefault(h, []).append(d)
+    units = {}
+    try:
+        doc = json.loads(Path(ledger or HOME / ".local/state/ot-auto-export/ledger.json").read_text()).get("units") or {}
+        units = {u["odb_sha"]: (u.get("host"), u.get("signoff")) for u in doc.values() if isinstance(u, dict) and u.get("odb_sha")}
+    except (OSError, ValueError, AttributeError):
+        pass
+    out = set()
+    for ln in index_lines:
+        f = ln.split("\t")
+        if len(f) < 8:
+            continue
+        rid, places = f[3], []
+        try:
+            with gzip.open(Path(coord) / "signed-store" / "records" / rid[:2] / (rid + ".json.gz"), "rt") as fh:
+                e = json.load(fh)
+            places += [str(a).partition(":")[::2] for a in (e.get("aliases") or []) + [e.get("origin")] if a]
+        except (OSError, EOFError, ValueError):
+            pass
+        if f[7] in units and all(units[f[7]]):
+            places.append(units[f[7]])
+        m = re.search(r"(?:^|\s)([\w.-]+):(/\S+)", f[11] if len(f) > 11 else "")
+        if m:
+            places.append((m.group(1), m.group(2)))
+        if any(path.startswith(d) for h, path in places for d in by_host.get(h, ())):
+            out.add(rid)
+    return out
+
+
+def index_rows(index_json, honour_holds=True):
     """-> [(die, element, kind)] of the ARCHIVED rows of the AGIdock INDEX.tsv the counter mirrored in agidock_archive_index.json"""
     try:
         a = json.loads(Path(index_json).read_text())
@@ -46,9 +91,11 @@ def index_rows(index_json):
         return []
     rows = []
     revoked = revoked_odb_shas(COORD)
-    for ln in (a.get("agidock_index_tsv") or "").splitlines()[1:]:
+    lines = (a.get("agidock_index_tsv") or "").splitlines()[1:]
+    held = dnc_held_units(COORD, lines) if honour_holds else set()
+    for ln in lines:
         f = ln.split("\t")
-        if len(f) > 10 and f[0] in INDEX_DIES and f[7] not in revoked and f[10].startswith(("ARCHIVED", "RTX-FULL-AGI-META")):
+        if len(f) > 10 and f[0] in INDEX_DIES and f[7] not in revoked and f[3] not in held and f[10].startswith(("ARCHIVED", "RTX-FULL-AGI-META")):
             rows.append((f[0], f[1], f[2]))
     return rows
 
