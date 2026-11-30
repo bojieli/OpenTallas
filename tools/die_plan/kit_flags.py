@@ -31,6 +31,12 @@ KIT_FLAGS = {
         "budgets": (), "config": "OT_REGDUP", "consumer": "regdup.tcl",   # knobs RD_CAP / RD_RADIUS / RD_FANOUT / RD_BBOX_UM / RD_REFUSE_RE
         # sourced first in pre_cts.tcl: register duplication before clock taps / TritonCTS; merge record /work/regdup.merge.json
         "default": "on (export OT_REGDUP = 1 + pre_cts.tcl hook); OT_REGDUP=0 / regdup false -> kit byte-identical to pre-regdup"},
+    "OT_GPL_SPARSE_DENSITY": {
+        "set": "opt-in: kit-wave item_env or a private-spec --ab (gen_phys.gpl_sparse_spread_cfg)",
+        "budgets": (), "config": "OT_GPL_SPARSE_DENSITY", "consumer": "face_flops.tcl", "default": "unset (density unchanged)"},
+    "OT_GPL_SPARSE_PAD": {
+        "set": "opt-in: kit-wave item_env or a private-spec --ab (gen_phys.gpl_sparse_spread_cfg)",
+        "budgets": (), "config": "OT_GPL_SPARSE_PAD", "consumer": "face_flops.tcl", "default": "unset (padding unchanged)"},
     "OT_RC_WIRE_CAL": {
         "set": "DEFAULT ON per die entry of rc_wire_cal.json (TOOL-RCCAL, ab record rccal-default-1129); item_env OT_RC_WIRE_CAL=0 turns it off, "
                "=1 without a die entry is refused",

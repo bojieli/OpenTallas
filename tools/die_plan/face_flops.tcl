@@ -1477,6 +1477,7 @@ proc ot_gpl_exit_args {argl v} {
 # 585 10-um bins at 0.40-0.65 holding 52 % of the cell area (247k XOR cells of the KP4 encoder / syndrome), detail route
 # 176,457 violations at iteration 0 and DRT-0255.  OT_GPL_SPARSE_DENSITY caps the target density and OT_GPL_SPARSE_PAD
 # raises the GPL cell padding (sites) of a call the SPARSE rule judges sparse; unset / empty / 0 = unchanged.
+# Both arrive from config.mk (gen_phys.gpl_sparse_spread_cfg): $::env(OT_GPL_SPARSE_DENSITY), $::env(OT_GPL_SPARSE_PAD).
 proc ot_gpl_spread_value {name} {
  if {![info exists ::env($name)] || $::env($name) eq ""} { return 0 }
  if {![string is double -strict $::env($name)] || $::env($name) < 0} { error "$name must be a number >= 0, got $::env($name)" }

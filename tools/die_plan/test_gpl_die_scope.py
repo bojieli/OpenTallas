@@ -35,3 +35,16 @@ def test_s81_sparse_exit_default_is_for_strip_leaves_only(monkeypatch):
     assert G.gpl_sparse_overflow("s81_head", "ot_s81sl_leaf__t75") is None
     monkeypatch.setenv("OT_GPL_SPARSE_OVERFLOW", "0.3")                          # an explicit value still reaches any type
     assert G.gpl_sparse_overflow("s81", "slice_station__t23") == 0.3
+
+
+def test_sparse_spread_knobs_reach_config_mk(monkeypatch):
+    """KV-STREET 11-29: face_flops.tcl reads OT_GPL_SPARSE_DENSITY / _PAD, so the generator must export them"""
+    assert G.gpl_sparse_spread_cfg({}) == [] and G.gpl_sparse_spread_cfg({"OT_GPL_SPARSE_PAD": ""}) == []
+    c = G.gpl_sparse_spread_cfg({"OT_GPL_SPARSE_DENSITY": "0.2", "OT_GPL_SPARSE_PAD": "2"})
+    assert c[1:] == ["export OT_GPL_SPARSE_DENSITY = 0.2", "export OT_GPL_SPARSE_PAD = 2"]
+    for bad in ("x", "-1", "nan", "inf"):
+        try:
+            G.gpl_sparse_spread_cfg({"OT_GPL_SPARSE_DENSITY": bad})
+        except ValueError:
+            continue
+        raise AssertionError(bad)

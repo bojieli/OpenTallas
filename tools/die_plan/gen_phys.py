@@ -9190,6 +9190,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     cfg += install_gp_noconverge_gate(kd, cfg, P.name)
     cfg += install_place_regions(kd, P.types[tn].get("place_regions"))
     cfg += gpl_sparse_overflow_cfg(P.name, tn)
+    cfg += gpl_sparse_spread_cfg()
     if skip_ir:
         # opt-in gen.py phys --skip-kit-ir (CODEX-LOG 10-24 root practice): ORFS 6_report's per-kit PDNSim (PSM) IR
         # analysis is skipped (station405: it pushed 6_report past 36 GB, exit 247); PG geometry is unchanged and IR
@@ -10354,6 +10355,26 @@ def gpl_sparse_overflow_cfg(die=None, tn=None):
     v = gpl_sparse_overflow(die, tn)
     return [f"# SPARSE EXIT (FABLE-FIX-S81-STRIP): a sparse kit leaves global placement at overflow {v:g}, before the die-scale drift",
             f"export OT_GPL_SPARSE_OVERFLOW = {v:g}"] if v else []
+
+
+def gpl_sparse_spread_cfg(env=None):
+    """SPARSE SPREAD (face_flops.tcl OT_GPL_GUARD, opt-in): config.mk exports of OT_GPL_SPARSE_DENSITY / OT_GPL_SPARSE_PAD from the gen env.
+    face_flops.tcl reads both from $::env, so without the export a kit-wave item_env / A-B key never reached the flow (KV-STREET 11-29:
+    the arm was refused ENV-EFFECT KNOB-NOT-REACHED).  Unset or empty -> no line (kit unchanged)."""
+    env = os.environ if env is None else env
+    out = []
+    for k, line in (("OT_GPL_SPARSE_DENSITY", "export OT_GPL_SPARSE_DENSITY = {}"), ("OT_GPL_SPARSE_PAD", "export OT_GPL_SPARSE_PAD = {}")):
+        v = str(env.get(k, "")).strip()
+        if not v:
+            continue
+        try:
+            r = float(v)
+        except ValueError:
+            raise ValueError(f"{k} must be a number >= 0, got {v!r}") from None
+        if not 0 <= r < float("inf"):
+            raise ValueError(f"{k} must be a number >= 0, got {v!r}")
+        out.append(line.format(v))
+    return ["# SPARSE SPREAD (opt-in): density cap / cell padding of a sparse kit global placement"] + out if out else []
 
 
 def gpl_hpwl_ratio(die=None):
