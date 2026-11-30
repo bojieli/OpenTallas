@@ -44,3 +44,12 @@ def test_names():
     assert not TS.die_ok({"K": "/a/kit-wave/hbm/e/items/x"}, "s81")
     assert TS.kit_name("/c/ot-jobs/hd_turn_b-route-civil-redfish-1-2/work") == "hd_turn_b"
     assert TS.kit_name("/c/private/L/hd_lep0N_1129194241/gen/hd_lep0N") == "hd_lep0N"
+
+
+def test_known_defect():
+    r = TS.apply_holds(run([kit("signoff", so=so(1, 0, 0))]), ["C-X"], [])
+    assert r["cause_class"] == "KNOWN-DEFECT"
+    r = TS.apply_holds(run([kit("signoff", so=so(-100, 0, 0))]), ["C-X"], [])
+    assert r["cause_class"] == "SETUP" and "C-X" in r["cause"]
+    r = TS.apply_holds(run([kit("signoff", so=so(1, 0, 0))]), [], [("epyc7", "/x/kit-wave/", "KNOWN-DEFECT[C-Y]: z")])
+    assert r["cause_class"] == "KNOWN-DEFECT"

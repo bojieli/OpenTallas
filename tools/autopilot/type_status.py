@@ -5,7 +5,7 @@ the per-type list replaces the problem-class count).  Read-only apart from the T
 Run on the coord hub (intel2): python3 -I tools/autopilot/type_status.py [--commit] [--out PATH] [--top 10]
   universe     the release counter's current-plan types and hard-core designs (release_tree_plan_cache.json), signed set as
                count_hourly counts it (INDEX credit included): counted rule = exported viewable detailed routing plus
-               passing timing (TT setup >= -42 ps, internal FF hold >= 0, DRC 0)
+               passing timing (TT setup >= -42 ps, internal FF hold >= 0, DRC 0) and no known defect (owner 11-29)
   evidence     final-stage files in the kit run dirs of every live host (this script runs itself there with --probe):
                signoff.json, stage ODBs, 6_report / 5_2_route / 5_1_grt metrics, GRT congestion table, error lines
   context      kit_wave.json holds, kit_wave_state.json, NOPROG.tsv (running jobs), OWNERS*.tsv, *-LANES.tsv
@@ -375,12 +375,32 @@ def classify(kits, current, running, hold, wave, now, index_hit, cancelled=None)
         elif wave and wave.get("status") == "CANCELLED" and wave.get("class") not in ("SUPERSEDED", None, "") and wave.get("reason"):
             r.update(cause_class="STOPPED", cause="cancelled: " + clean(wave["reason"], 220) + " | " + last[:80])
         elif not ev.get("route_run") and RANK[st] <= RANK["place"]:
-            r.update(cause_class="ROUTE-NOT-LAUNCHED", cause="%s-only run, route never launched (%s)" % (st, last))
+            what = "run dir with no stage result" if st == "none" else "%s-only run" % st
+            r.update(cause_class="ROUTE-NOT-LAUNCHED", cause="%s, route never launched (%s)" % (what, last))
         else:
             r.update(cause_class="UNKNOWN", cause="stopped after %s with no failing measurement or error line, reason unknown (%s)" % (st, last))
         return r
     r.update(blocker_stage="none", cause_class="NEVER-LAUNCHED", cause="never launched (no run dir on any live host, no wave launch record)")
     return r
+
+
+def apply_holds(c, defect, held_dirs):
+    """the known-defect rule on top of the evidence: a measured failure or a live run stays the cause (the defect is appended); anything else
+    (passing record, never routed, unknown) is blocked by the defect.  A passing kit under a COUNT-DO-NOT-COUNT HOLD dir says so."""
+    ev = c.get("ev")
+    if ev and c["cause_class"] == "PASS-NOT-COUNTED":
+        for h, d, why in held_dirs:
+            if h == ev["host"] and (ev["K"] + "/").startswith(d):
+                c.update(cause_class="KNOWN-DEFECT" if why.startswith("KNOWN-DEFECT") else "COUNT-HOLD",
+                         cause="passing record held in COUNT-DO-NOT-COUNT: " + why[:200])
+                return c
+    if defect:
+        text = "KNOWN-DEFECT[%s] record held (owner 11-29: signed off needs no known defect)" % ",".join(defect)
+        if c["cause_class"] in ("SETUP", "HOLD", "DRC", "OVERFLOW", "STAGE-FAIL", "RUNNING"):
+            c["cause"] += "; also " + text
+        else:
+            c.update(cause_class="KNOWN-DEFECT", cause=text)
+    return c
 
 
 def closeness(row):
@@ -415,6 +435,11 @@ def load_universe(here, coord, state_dir):
     records = set()
     for r in cache.get("signed_records") or []:
         records |= {r.get("name"), r.get("top")}
+    defects = {}                                                   # OWNER 11-29 22:40: a record with a known defect is not signed off
+    for r in cache.get("retired_records") or []:
+        if r.get("known_defect"):
+            for n in (r.get("name"), r.get("top")):
+                defects.setdefault(n, set()).add(r["known_defect"])
     rows = []
     for e in (cache.get("plans") or {}).values():
         die = e.get("die")
@@ -433,7 +458,8 @@ def load_universe(here, coord, state_dir):
                 anyp = "other-block"
             else:
                 anyp = "no"
-            rows.append(dict(die=die, type=name, kind=kind, names=names, signed=signed, any="yes" if signed else anyp, index_hit=bool(names & ix)))
+            rows.append(dict(die=die, type=name, kind=kind, names=names, signed=signed, any="yes" if signed else anyp, index_hit=bool(names & ix),
+                             defect=sorted(set().union(*[defects.get(n, set()) for n in names]))))
     return rows, cache
 
 
@@ -486,6 +512,11 @@ def build(coord, state_dir, here, now=None, hosts=HOSTS):
         if len(f) >= 8:
             die = short_die.get(f[4].split()[0].upper() if f[4] else "", f[4].split()[0] if f[4] else "")
             cancelled.setdefault((die, f[3]), {})[f[2]] = f[7]
+    held_dirs = []
+    for f in tsv_rows(os.path.join(coord, "lanes/COUNT-DO-NOT-COUNT.tsv"), header=False):
+        if len(f) >= 3 and f[1].strip() == "HOLD" and ":" in f[0]:
+            h, _, p = f[0].strip().partition(":")
+            held_dirs.append((h, p.rstrip("/") + "/", f[2]))
     out = []
     for r in todo:
         die, name = r["die"], r["type"]
@@ -498,7 +529,7 @@ def build(coord, state_dir, here, now=None, hosts=HOSTS):
         hold = next((str(holds[n]) for n in [name] + sorted(r["names"]) if n in holds), "")
         w = next((wave[(die, n)][1] for n in [name] + sorted(r["match"]) if (die, n) in wave), None)
         canc = next((cancelled[(die, n)] for n in [name] + sorted(r["match"]) if (die, n) in cancelled), None)
-        c = classify(mine, current, run, hold, w, now, r["index_hit"], canc)
+        c = apply_holds(classify(mine, current, run, hold, w, now, r["index_hit"], canc), r.get("defect"), held_dirs)
         if die == "hbm" and d.get("parked"):
             c["cause"] += " [HBM parked by owner]"
         ev = c["ev"]
@@ -590,7 +621,7 @@ def main(argv=None):
         print("type_status: %d hosts did not answer (%s): no file written" % (len(bad), ",".join(bad)), file=sys.stderr)
         return 1
     text = ["# TYPE-STATUS (tools/autopilot/type_status.py) %s PST: one row per current-plan type / hard-core design NOT signed off; counting rule = "
-            "exported viewable routing + TT setup >= -42, internal FF hold >= 0, DRC 0" % time.strftime("%Y-%m-%d %H:%M")]
+            "exported viewable routing + TT setup >= -42, internal FF hold >= 0, DRC 0, no known defect" % time.strftime("%Y-%m-%d %H:%M")]
     if bad:
         text.append("# INCOMPLETE: no answer from %s; their run dirs are missing below" % ",".join(bad))
     summ = summary(rows, out, a.top)
