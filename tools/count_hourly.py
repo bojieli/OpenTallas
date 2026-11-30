@@ -39,6 +39,29 @@ VARIANT = re.compile(r"__(a\d+_\d{4}|legalrows_\d+)$")   # AUTO-EXPORT / re-sign
 INDEX_DIES = {die for die, _ in DIES}
 
 
+def _mdrc():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('merged_drc_gate', Path(__file__).resolve().parent / 'merged_drc_gate.py')
+    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+    return m
+merged_drc_gate = _mdrc()
+
+
+def merged_drc_pending(listing, f, done):
+    """OWNER 11-30: True when the INDEX row f is a new block with hard-core macros and has no merged-layout DRC PASS"""
+    meta, rec = f[9] if len(f) > 9 else "", None
+    for key in ("agidock_count_signoffs", "agidock_signoffs"):
+        rec = rec or (listing.get(key) or {}).get(meta)
+    if rec is None and len(f[3]) == 64:
+        try:
+            with gzip.open(Path(COORD) / "signed-store" / "records" / f[3][:2] / (f[3] + ".json.gz"), "rt") as fh:
+                import signed_store
+                rec = signed_store.unblob(json.load(fh).get("signoff_json"))
+        except Exception:  # noqa: BLE001 - no record: nothing known about its macros
+            rec = None
+    return merged_drc_gate.mgd_needed(rec) and not merged_drc_gate.passed((f[7], f[3]), done)
+
+
 def dnc_held_units(coord, index_lines, ledger=None):
     """COORD ruling 11-29: the any-plan count honours lanes/COUNT-DO-NOT-COUNT.tsv HOLD rows, like the current-plan count.  -> the INDEX
     record ids that are held: a HOLD dir covers any copy of the record (signed-store aliases, the INDEX src, the export ledger entry).
@@ -100,8 +123,11 @@ def index_rows(index_json, honour_holds=True):
     revoked = revoked_odb_shas(COORD)
     lines = (a.get("agidock_index_tsv") or "").splitlines()[1:]
     held = dnc_held_units(COORD, lines) if honour_holds else set()
+    done = merged_drc_gate.load_passed(Path(COORD) / merged_drc_gate.VERDICTS)
     for ln in lines:
         f = ln.split("\t")
+        if len(f) > 10 and merged_drc_pending(a, f, done):
+            continue
         if len(f) > 10 and f[0] in INDEX_DIES and f[7] not in revoked and (f[3] or "%s/%s" % (f[0], f[1])) not in held and f[10].startswith(("ARCHIVED", "RTX-FULL-AGI-META")):
             rows.append((f[0], f[1], f[2]))
     return rows

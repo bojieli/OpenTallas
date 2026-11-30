@@ -27,7 +27,13 @@ release-tree-render.timer calls this through release_tree_render.py). On any fai
 kept and the error is reported (the page keeps rendering).
 Run alone: python3 tools/release_tree_plan.py [--force] [--print]
 """
-import argparse, hashlib, json, os, pathlib, re, shutil, subprocess, sys, tempfile, time, concurrent.futures as cf
+import argparse, hashlib, inspect, json, os, pathlib, re, shutil, subprocess, sys, tempfile, time, concurrent.futures as cf
+def _mdrc():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('merged_drc_gate', pathlib.Path(__file__).resolve().parent / 'merged_drc_gate.py')
+    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+    return m
+merged_drc_gate = _mdrc()
 
 REPO = pathlib.Path(os.environ.get('OT_COUNT_REPO') or '/home/ubuntu/OpenTallas')
 NO_FETCH = bool(os.environ.get('OT_COUNT_NO_FETCH'))   # private proof runs: never fetch in the repo (tags come from OT_COUNT_TAGS)
@@ -656,6 +662,20 @@ def split_dnc(recs, rows):
     return kept, gone
 
 
+def split_mgd(recs, done):
+    """OWNER 11-30: -> (kept, pending). A record that needs the merged-layout DRC counts only when lanes/MERGED-DRC.tsv passes its
+    sign-off sha, or its host:dir."""
+    kept, gone = [], []
+    for r in recs:
+        need = r.get('mgd_need')
+        here = '%s:%s/' % (r.get('scan_host'), os.path.dirname(str(r.get('path') or '')))
+        if need and not merged_drc_gate.passed((need, here), done):
+            gone.append(dict(r, retired='MERGED-DRC-PENDING (no full merged-layout DRC PASS yet)'))
+        else:
+            kept.append(r)
+    return kept, gone
+
+
 def revoked_module(m, rows):
     """an unreachable host's credit of a revoked name is not carried: its netlist cannot be checked on this refresh"""
     return any(row['name'] == m for row in rows)
@@ -839,7 +859,7 @@ def prov(p, d, load):
 '''
 SCAN_PY = r'''
 import json, os, sys
-''' + PROV_PY + r'''
+''' + PROV_PY + inspect.getsource(merged_drc_gate.mgd_hard_macros) + inspect.getsource(merged_drc_gate.mgd_needed) + r'''
 out = []
 walk_rc, seen = None, set()
 for p in sys.stdin.read().split():
@@ -861,6 +881,9 @@ for p in sys.stdin.read().split():
     r = dict(path=p, name=d.get('name'), top=fg.get('top') if isinstance(fg, dict) else None,
              generated=d.get('generated'), host=d.get('host'), pins_path=fg.get('pins') if isinstance(fg, dict) else None)
     if d.get('signed_period_ps') is not None: r['signed_period_ps'] = d.get('signed_period_ps')
+    if mgd_needed(d):   # OWNER 11-30: a new block with hard-core macros counts only with a full merged-layout DRC PASS
+        import hashlib
+        r['mgd_need'] = hashlib.sha256(open(p, 'rb').read()).hexdigest()
     r.update(prov(p, d, lambda f: json.load(open(f))))
     # SIGNOFF-SPRINT-19 11-01: an INTERNAL_CORE face_guard (endpoint census, signoff 9242a82) names no pins file, so the
     # record was never pin-fetched ('pins not readable', HEAD kp4_dchn e13a).  Key it on <record>/../pins.json: the
@@ -1069,6 +1092,7 @@ def read_archive_local(paths):
         out.append(dict(path=p, name=d.get('name'), top=fg.get('top'), generated=d.get('generated'), host='AGIdock', pins_path=None,
                         versioned=False, scan_host='AGIdock', direct=True, hard_ip=d.get('verdict') == 'HARD-IP'))
         if d.get('signed_period_ps') is not None: out[-1]['signed_period_ps'] = d.get('signed_period_ps')
+        if merged_drc_gate.mgd_needed(d): out[-1]['mgd_need'] = 'AGIdock'
     return out
 
 
@@ -2122,6 +2146,8 @@ def refresh(log=lambda *a: None, old=None):
         recs, res['retired_records'] = split_retired(recs, retired_refs())
         recs, gone = split_revoked(recs, revoked_rows()); res['retired_records'] += gone
         recs, gone = split_dnc(recs, dnc_rows()); res['retired_records'] += gone
+        recs, gone = split_mgd(recs, merged_drc_gate.load_passed(pathlib.Path(__file__).resolve().parent.parent / merged_drc_gate.VERDICTS))
+        res['retired_records'] += gone
         names = retired_names()
         res['signed_records'] = recs; res['scanned'] = scanned
         ledger = load_ledger()
