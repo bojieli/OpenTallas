@@ -1,0 +1,44 @@
+types 39, with data 38
+
+## worst path per type, class
+a-FAR	31
+d-SKEW	4
+f-HALFCYC-LATCH	1
+f-MACRO-SETUP	1
+e-LOGIC	1
+
+## worst path per type, class/sub
+a-FAR/far-endpoints	19
+d-SKEW/cross-tap	4
+a-FAR/detour	4
+a-FAR/reset-far-endpoints	4
+a-FAR/reset-detour	3
+f-HALFCYC-LATCH/unrepaired-Q	1
+f-MACRO-SETUP/macro	1
+a-FAR/long-route	1
+e-LOGIC/depth	1
+
+## violating paths (unique endpoints, <=1500 per group), class/sub
+f-MACRO-SETUP/macro	23917	15 types
+a-FAR/far-endpoints	20211	33 types
+d-SKEW/cross-tap	8590	20 types
+a-FAR/detour	7461	27 types
+f-HALFCYC-LATCH/logic	5462	11 types
+a-FAR/reset-far-endpoints	2937	29 types
+a-FAR/reset-long-route	2657	12 types
+a-FAR/reset-detour	2160	19 types
+a-FAR/short-wire	2125	10 types
+a-FAR/long-route	1967	23 types
+b-UNBUF/long-unbuffered	1508	10 types
+f-HALFCYC-LATCH/unrepaired-Q	1039	5 types
+f-HALFCYC-LATCH/long-leg	680	13 types
+e-LOGIC/depth	672	4 types
+f-OTHER/budget	325	6 types
+b-UNBUF/reset-fanout	3	1 types
+b-UNBUF/reset-long-unbuffered	1	1 types
+
+## repeater loops over 200 um extra length: 21977 paths, 33 types; worst-path types 23
+
+## repeater loops over 500 um extra length: 9543 paths, 28 types; worst-path types 12
+
+## repeater loops over 1000 um extra length: 1681 paths, 17 types; worst-path types 4
