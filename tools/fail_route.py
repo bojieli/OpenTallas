@@ -283,6 +283,7 @@ def run(coord, state_f, post_sh, window_h=3.0, live_h=3.0, ack_min=30, dry=False
     except (OSError, ValueError, AssertionError, AttributeError):
         st = {"classes": {}}
     status = lane_status(coord)
+    live = live_lanes(posts, now, live_h, status)
     classes = build_classes(coord, kw, posts, now, window_h, live_h, status)
     sent = []
     fail = []
@@ -305,6 +306,10 @@ def run(coord, state_f, post_sh, window_h=3.0, live_h=3.0, ack_min=30, dry=False
             succ = live_end(prev_owner, status)
             if succ and succ != prev_owner:
                 c["owner"] = succ                      # the class stays with the successor of the lane that had it, not a new pick
+        elif prev and prev_owner != c["owner"] and prev_owner != "COORD" and prev_owner in live and not c.get("forced"):
+            # P-FAILROUTE-HANDOVER-LOOP 11-29: the pick follows whoever last wrote about the items, so one class went round six live lanes in an
+            # hour.  A live owner keeps its class; it moves only when that owner stands down or goes silent (or an explicit die rule names one).
+            c["owner"] = prev_owner
         rec_k = f"{c['owner']}|{c['cid']}"
         rec = st["classes"].get(rec_k, {})
         if not rec and prev and prev_k != rec_k:      # HANDOVER: carry the record (first seen, ack / NEEDS-LANE flags, owner chain) to the new owner
