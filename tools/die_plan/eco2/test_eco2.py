@@ -352,3 +352,23 @@ def test_routed_db_written_before_the_in_session_rcx():
     loop = s[s.index("for {set ::round 1}"):]
     assert loop.index("write_db $out/5_2_route.odb") < loop.index("extract_parasitics -ext_model_file")
     assert "$::db_written != $::last_routed_round" in s
+
+
+def test_eco2_runs_in_the_kit_image_and_signs_off_in_stock(tmp_path, so_tools, monkeypatch):
+    """P-ECO-IMAGE-NOT-KIT-IMAGE 11-29: a TOOL-ORPATCH kit (K/orfs_image) keeps its image for every OpenROAD step"""
+    for v in ("OT_KIT_ORFS_IMAGE", "OT_GRT_TRANSITION_MODE", "OT_GRT_IMAGE", "OT_ECO_IMAGE"):
+        monkeypatch.delenv(v, raising=False)
+    orp = "openroad/orfs:asap7lock-ot5"
+    k = mk_kit(tmp_path)
+    (k / "orfs_image").write_text(orp + "\n")
+    fake = Fake([so_rec(-20, 2)])
+    it = X.iterate(1, k, tmp_path / "root", k, None, so_tools, 48, 8, run=fake)
+    assert it["status"] == "SIGNED" and it["image"] == orp
+    by = dict(zip(names(fake), [c for c, _ in fake.calls if c[0] != "rsync"]))
+    sess = [kw for cmd, kw in fake.calls if str(cmd[1]).endswith("eco2_run.sh")][0]
+    assert sess["env"]["OT_ECO_IMAGE"] == orp
+    for n in ("finish", "mgd"):
+        assert f" {orp} bash -lc" in str(by[n][2]), n
+    assert str(by["clk"][3]) == orp and str(by["abstract"][7]) == orp
+    so = [str(x) for x in by["signoff"]]
+    assert so[so.index("--image") + 1] == EL.IMAGE

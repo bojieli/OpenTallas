@@ -18,7 +18,16 @@ set -uo pipefail
 trap '' PIPE
 D0=$(cd "$1" && pwd); CPUS=${2:-8}; MEM=${3:-32}; MAXP=${4:-2}
 HERE=$(cd "$(dirname "$0")" && pwd)
-IMAGE=${OT_ORFS_IMAGE:-openroad/orfs:asap7lock}
+# P-ECO-IMAGE-NOT-KIT-IMAGE 11-29 (COORD): OpenROAD runs in the image the kit's ORFS main run used, the run_kit.sh GIMAGE pick:
+# env OT_KIT_ORFS_IMAGE or K/orfs_image (TOOL-ORPATCH image), else a GRT transition mode (env OT_GRT_TRANSITION_MODE or
+# K/grt_transition_mode) -> OT_GRT_IMAGE or the grtoff image, else the stock image.  OT_ECO_IMAGE (eco_loop.py / eco2.py
+# pass their eco_loop.kit_image pick) wins.  A DB written by a patched OpenROAD is never re-opened by the stock one.
+kit_image() {
+  local i=${OT_KIT_ORFS_IMAGE:-$(head -1 "$1/orfs_image" 2>/dev/null)} m=${OT_GRT_TRANSITION_MODE:-$(head -1 "$1/grt_transition_mode" 2>/dev/null)}
+  if [ -n "$i" ]; then echo "$i"; elif [ -n "$m" ]; then echo "${OT_GRT_IMAGE:-opentallas/orfs:asap7lock-grtoff}"
+  else echo "${OT_ORFS_IMAGE:-openroad/orfs:asap7lock}"; fi
+}
+IMAGE=${OT_ECO_IMAGE:-$(kit_image "$D0")}
 DK=docker; docker ps >/dev/null 2>&1 || DK="sudo docker"
 # KW-FIX-44 11-10 (COORD): the pass / finish containers run as root (they patch ORFS inside the image) and chown /work
 # when they end; a prd_run.sh stopped mid-pass left their outputs root-owned (HEAD-92 hd_spn_end i1t).  On EXIT / TERM /

@@ -166,6 +166,8 @@ def iterate(n, src, root, kit, runner, so, mem, cpus, run=subprocess.call, image
     t0 = time.time()
     it = dict(n=n, dir=str(d), source=str(src), mode="eco2", engine="eco2", variant="+".join(phases), started=t0,
               commands=[], rc={}, pass_dirs=[str(d)], vt=vt or None)
+    eimg = EL.kit_image(kit, image)   # P-ECO-IMAGE-NOT-KIT-IMAGE: session/finish/clock/abstract/mgd in the kit's image
+    it["image"] = eimg
 
     def end(status, reason=""):
         it.update(status=status, reason=reason, finished=time.time(), wall_s=round(time.time() - t0, 1))
@@ -205,7 +207,8 @@ def iterate(n, src, root, kit, runner, so, mem, cpus, run=subprocess.call, image
         return end("ERROR", f"{src}: no signoff/tt/sdcdir/golden.sdc (the session times the sign-off's own SDC)")
     db = base_of(d)
     env = dict(os.environ, OT_ECO2_PHASES=" ".join(phases), OT_ECO2_TOOLDIR=str(d / "eco2_tools"),
-               OT_ECO2_LOG=str(d / "eco2.log"), OT_ECO2_CLK_FREEZE=str(Path(so) / "tools" / "die_plan" / "clk_freeze.tcl"))
+               OT_ECO2_LOG=str(d / "eco2.log"), OT_ECO2_CLK_FREEZE=str(Path(so) / "tools" / "die_plan" / "clk_freeze.tcl"),
+               OT_ECO_IMAGE=eimg)
     if vt:
         env["OT_ECO2_VT"] = vt
     if prev and int(prev.get("drc") or 0) > 0:
@@ -260,12 +263,12 @@ def iterate(n, src, root, kit, runner, so, mem, cpus, run=subprocess.call, image
             it["route_record"] = refresh_route_record(d)
         except (OSError, ValueError) as e:
             return end("ERROR", f"route record refresh: {e}")
-    rc = step("finish", finish_sh(d, cpus, mem, image, EL.docker()))
+    rc = step("finish", finish_sh(d, cpus, mem, eimg, EL.docker()))
     if rc:
         if EL.oom_evidence(rc, d / "run_eco2_finish.log"):
             return end("ECO_OOM", f"eco2 finish OOM-killed at {mem} GB")
         return end("ERROR", f"eco2 fill/finish rc {rc} (run_eco2_finish.log)")
-    rc = step("clk_check", ["bash", d / "clk_freeze_check.sh", d, image],
+    rc = step("clk_check", ["bash", d / "clk_freeze_check.sh", d, eimg],
               stdout=open(d / "clk_freeze_check.log", "w"), stderr=subprocess.STDOUT)
     if rc:
         return end("ERROR", f"clk_freeze_check.sh rc {rc}: the ECO changed the clock network (clk_geom_diff.json)")
@@ -275,13 +278,13 @@ def iterate(n, src, root, kit, runner, so, mem, cpus, run=subprocess.call, image
         aside = EL.set_aside_stage_resume(d)
         step("signoff", ["bash", pr, d, "post", mem, cpus], **({"env": dict(os.environ, OT_ALLOW_RESYNTH="1")} if aside else {}))
     else:
-        rc = step("abstract", ["bash", "-c", EL.ABSTRACT_SH, "eco_abstract", d, cpus, mem, image, EL.docker(),
+        rc = step("abstract", ["bash", "-c", EL.ABSTRACT_SH, "eco_abstract", d, cpus, mem, eimg, EL.docker(),
                                "1" if EL.hold_mm(kit) else "0"])
         if rc:
             return end("ERROR", "do-generate_abstract failed (run_eco_abstract.log)")
         # the kit flow's merged-GDS DRC step (gen_phys run_kit: after finish + abstract, inside the ORFS image); the
         # sign-off gates its verdict for kits that bind an exact-abstract view (NOT-REQUIRED otherwise)
-        step("mgd", mgd_sh(d, so, cpus, mem, image, EL.docker()))
+        step("mgd", mgd_sh(d, so, cpus, mem, eimg, EL.docker()))
         step("signoff", [sys.executable, "-I", d / "signoff.py", "run", "--run-dir", d / "run", "--kit", d,
                          "--out", d / "signoff", "--image", image, "--corners", "tt,ff"],
              env=dict(os.environ, SIGNOFF_DOCKER=os.environ.get("SIGNOFF_DOCKER", "docker")))

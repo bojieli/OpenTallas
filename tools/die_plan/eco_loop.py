@@ -826,6 +826,30 @@ def docker():
                                        stderr=subprocess.DEVNULL) == 0 else "sudo docker"
 
 
+GRT_IMAGE = "opentallas/orfs:asap7lock-grtoff"
+
+
+def kit_image(kit, default=None, env=None):
+    """P-ECO-IMAGE-NOT-KIT-IMAGE 11-29 (COORD; KV sys_c hold ECO died on it): the image the kit's ORFS main run used, the
+    same pick as run_kit.sh GIMAGE: env OT_KIT_ORFS_IMAGE or K/orfs_image (TOOL-ORPATCH image), else a GRT transition mode
+    (env OT_GRT_TRANSITION_MODE or K/grt_transition_mode) -> OT_GRT_IMAGE or the grtoff image, else default (the stock
+    image).  Every ECO OpenROAD step (session / prd_run / finish / clock check / abstract / merged-GDS DRC) runs in it: a
+    DB written by a patched OpenROAD is never re-opened by the stock one.  Sign-off keeps the stock image, as run_kit.sh."""
+    env = os.environ if env is None else env
+
+    def first(name):
+        try:
+            return (Path(kit, name).read_text(errors="replace").splitlines() or [""])[0].strip()
+        except OSError:
+            return ""
+    img = (env.get("OT_KIT_ORFS_IMAGE") or "").strip() or first("orfs_image")
+    if img:
+        return img
+    if (env.get("OT_GRT_TRANSITION_MODE") or "").strip() or first("grt_transition_mode"):
+        return (env.get("OT_GRT_IMAGE") or "").strip() or GRT_IMAGE
+    return default or IMAGE
+
+
 ABSTRACT_SH = r'''set -uo pipefail
 D=$1; CPUS=$2; MEM=$3; IMAGE=$4; DK=$5; MM=$6
 # COUNT-AUDIT-1700: a kit that lists a BC library set gets both abstract corners (<mod>_tc.lib + <mod>_bc.lib), else only _typ.lib (no FF view)
@@ -970,6 +994,8 @@ def iterate(n, src, root, kit, runner, so, mode, hm, mem, cpus, run, image=IMAGE
     vs = ["b" + str(hm)] if residual else passes(kit, prev or {}, hm)
     it = dict(n=n, dir=str(d), source=str(src), mode=mode, variant="+".join(vs), started=t0, commands=[], rc={},
               pass_dirs=[], repair_rc=repair_rc or "auto")
+    eimg = kit_image(kit, image)   # P-ECO-IMAGE-NOT-KIT-IMAGE: ECO OpenROAD steps in the kit's main-run image; sign-off: image
+    it["image"] = eimg
     if residual:
         it["residual"] = True
 
@@ -1003,7 +1029,7 @@ def iterate(n, src, root, kit, runner, so, mode, hm, mem, cpus, run, image=IMAGE
         # the first pass of the iteration keeps / re-routes per the DRC count; a later one starts from a fresh ECO route
         # keep_route=False (GRT-hang class retry): every pass is a full ECO route (OT_PRD_FROM=grt), never route-keep
         env = dict(os.environ, OT_PRD_FROM=mode if i == 0 else ("route" if keep_route else "grt"), OT_PRD_POST="0",
-                   OT_PRD_FINISH="1")
+                   OT_PRD_FINISH="1", OT_ECO_IMAGE=eimg)
         if "OT_HOLD_REPAIR_SCOPE" not in env and hold_scope():
             env["OT_HOLD_REPAIR_SCOPE"] = hold_scope()
         if (Path(kit) / "kwrs_busfit.py").is_file():  # KW-FIX-5: the kit's LEF-only pins (prd_run.sh busfit_prep)
@@ -1093,7 +1119,7 @@ def iterate(n, src, root, kit, runner, so, mode, hm, mem, cpus, run, image=IMAGE
         # RESYNTH-GUARD is skipped while resume.json exists; keep that for this post, which runs no make chain
         step("signoff", ["bash", pr, d, "post", mem, cpus], **({"env": dict(os.environ, OT_ALLOW_RESYNTH="1")} if aside else {}))
     else:
-        rc = step("abstract", ["bash", "-c", ABSTRACT_SH, "eco_abstract", d, cpus, mem, image, docker(),
+        rc = step("abstract", ["bash", "-c", ABSTRACT_SH, "eco_abstract", d, cpus, mem, eimg, docker(),
                                "1" if hold_mm(kit) else "0"])
         if rc:
             hit = oom(rc, "ECO abstract", d / "run_eco_abstract.log")

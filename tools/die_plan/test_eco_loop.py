@@ -1581,3 +1581,68 @@ def test_loop_continues_when_gain_is_real(tmp_path, three_iter):
     f = Fake([rec(-7.0, -13.0), rec(1, 2)])
     r = E.run_loop(k, b, run=f, mem=8, cpus=2, **three_iter)
     assert r["verdict"] == "PASS" and len(r["iterations"]) == 2 and "eco_verdict" not in r
+
+
+ORP = "openroad/orfs:asap7lock-ot5"
+IMAGE_ENV = ("OT_KIT_ORFS_IMAGE", "OT_GRT_TRANSITION_MODE", "OT_GRT_IMAGE", "OT_ECO_IMAGE")
+
+
+def test_kit_image_follows_the_run_kit_pick(tmp_path, monkeypatch):
+    """P-ECO-IMAGE-NOT-KIT-IMAGE 11-29: the ECO image = run_kit.sh GIMAGE (env / K/orfs_image, GRT mode, stock)"""
+    for v in IMAGE_ENV:
+        monkeypatch.delenv(v, raising=False)
+    k = kit(tmp_path)
+    assert E.kit_image(k) == E.IMAGE and E.kit_image(k, "stock:x") == "stock:x"
+    (k / "grt_transition_mode").write_text("edge\n")
+    assert E.kit_image(k, "stock:x") == E.GRT_IMAGE
+    assert E.kit_image(k, env={"OT_GRT_IMAGE": "g:1"}) == "g:1"
+    (k / "orfs_image").write_text(ORP + "\n")
+    assert E.kit_image(k, "stock:x") == ORP                                    # ORPATCH replaces the GRTM image too
+    assert E.kit_image(k, env={"OT_KIT_ORFS_IMAGE": "o:9"}) == "o:9"           # host env wins, as in run_kit.sh
+
+
+def test_prd_eco_runs_in_the_kit_image_and_signs_off_in_stock(tmp_path, monkeypatch):
+    for v in IMAGE_ENV:
+        monkeypatch.delenv(v, raising=False)
+    k = kit(tmp_path)
+    (k / "orfs_image").write_text(ORP + "\n")
+    b = base_rec(k, rec(-12, -13))
+    f = Fake([rec(1, 2)])
+    r = E.run_loop(k, b, run=f, mem=8, cpus=2)
+    assert r["verdict"] == "PASS" and r["iterations"][0]["image"] == ORP
+    prd = [e for c, e in f.calls if c[0] == "bash" and c[1].endswith("prd_run.sh")]
+    assert prd and all(e["OT_ECO_IMAGE"] == ORP for e in prd)
+    ab = [c for c, _ in f.calls if c[0] == "bash" and c[1] == "-c" and c[3] == "eco_abstract"]
+    assert ab and ab[0][7] == ORP
+    so = [c for c, _ in f.calls if "--out" in c and "--image" in c]
+    assert so and so[0][so[0].index("--image") + 1] == E.IMAGE                # sign-off: the stock image, as run_kit.sh
+
+
+@pytest.mark.parametrize("script", ["eco2/eco2_run.sh", "post_route_drv/prd_run.sh"])
+@pytest.mark.parametrize("files,env,want", [
+    ({}, {}, "openroad/orfs:asap7lock"),
+    ({}, {"OT_ORFS_IMAGE": "s:1"}, "s:1"),
+    ({"grt_transition_mode": "edge\n"}, {}, "opentallas/orfs:asap7lock-grtoff"),
+    ({"grt_transition_mode": "edge\n"}, {"OT_GRT_IMAGE": "g:1"}, "g:1"),
+    ({"orfs_image": ORP + "\n", "grt_transition_mode": "edge\n"}, {}, ORP),
+    ({"orfs_image": ORP + "\n"}, {"OT_KIT_ORFS_IMAGE": "o:9"}, "o:9"),
+    ({"orfs_image": ORP + "\n"}, {"OT_ECO_IMAGE": "e:2"}, "e:2"),
+])
+def test_runner_scripts_pick_the_kit_image(tmp_path, script, files, env, want):
+    """the shell runners (also run standalone) resolve the same image as eco_loop.kit_image; OT_ECO_IMAGE (the loop's pick) wins"""
+    src = (E.HERE / script).read_text()
+    i = src.index("kit_image() {")
+    fn = src[i:src.index("\n}\n", i) + 3]
+    line = next(x for x in src.splitlines() if x.startswith("IMAGE=${OT_ECO_IMAGE:-$(kit_image "))
+    assert line.endswith('"$KIT")}' if "eco2_run" in script else '"$D0")}')
+    k = tmp_path / "k"
+    k.mkdir()
+    for n, t in files.items():
+        (k / n).write_text(t)
+    base = {x: y for x, y in os.environ.items() if x not in IMAGE_ENV + ("OT_ORFS_IMAGE",)}
+    out = subprocess.run(["bash", "-c", fn + line.replace('"$KIT"', '"$1"').replace('"$D0"', '"$1"') + '\necho "$IMAGE"',
+                          "x", str(k)], env=dict(base, **env), capture_output=True, text=True, check=True).stdout.strip()
+    assert out == want
+    if "OT_ECO_IMAGE" not in env:
+        py = E.kit_image(k, env.get("OT_ORFS_IMAGE") or "openroad/orfs:asap7lock", env=env)
+        assert py == want

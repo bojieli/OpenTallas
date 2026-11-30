@@ -8,7 +8,16 @@
 set -uo pipefail
 KIT=$(cd "$1" && pwd -P); OUT=$2; TH=${3:-8}; MEM=${4:-48}
 HERE=$(cd "$(dirname "$0")" && pwd)
-IMAGE=${OT_ORFS_IMAGE:-openroad/orfs:asap7lock}
+# P-ECO-IMAGE-NOT-KIT-IMAGE 11-29 (COORD): OpenROAD runs in the image the kit's ORFS main run used, the run_kit.sh GIMAGE pick:
+# env OT_KIT_ORFS_IMAGE or K/orfs_image (TOOL-ORPATCH image), else a GRT transition mode (env OT_GRT_TRANSITION_MODE or
+# K/grt_transition_mode) -> OT_GRT_IMAGE or the grtoff image, else the stock image.  OT_ECO_IMAGE (eco_loop.py / eco2.py
+# pass their eco_loop.kit_image pick) wins.  A DB written by a patched OpenROAD is never re-opened by the stock one.
+kit_image() {
+  local i=${OT_KIT_ORFS_IMAGE:-$(head -1 "$1/orfs_image" 2>/dev/null)} m=${OT_GRT_TRANSITION_MODE:-$(head -1 "$1/grt_transition_mode" 2>/dev/null)}
+  if [ -n "$i" ]; then echo "$i"; elif [ -n "$m" ]; then echo "${OT_GRT_IMAGE:-opentallas/orfs:asap7lock-grtoff}"
+  else echo "${OT_ORFS_IMAGE:-openroad/orfs:asap7lock}"; fi
+}
+IMAGE=${OT_ECO_IMAGE:-$(kit_image "$KIT")}
 DK=docker; docker ps >/dev/null 2>&1 || DK="sudo docker"
 B=$(ls -d $KIT/run/results/asap7/*/base | head -1)
 SEED=${OT_ECO2_SEED:-6_final.odb}; SPEF=${OT_ECO2_SPEF_NAME:-6_final.spef}
