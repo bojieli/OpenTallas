@@ -5645,13 +5645,36 @@ def tap_assign_default(cfg, die, item):
     return {"OT_TAP_ASSIGN": TAP_ASSIGN_DEFAULT}
 
 
+# SHARED-CODE 11-29 (COORD 11-29 15:53 task, OWNER 11-29 07:20 "a tool becomes the default as long as its basic checks pass, no A/B"):
+# tool-placed relays (PILOT-TOOLPLACE, face_flops.tcl ff_toolplace_unseat: generator FIRM seats of stations / relays / reset relays are
+# released to the placer, face / landing rows stay FIRM) are the default of every unclosed type: OT_TOOLPLACE=1.  Same signal and
+# exclusions as multivt_default: die listed (hbm is a separate target), die option toolplace_default not false, item (or its
+# strip-piece base) not in counted_items, and neither die_gen_env nor the item's item_env names OT_TOOLPLACE (OT_TOOLPLACE=0 opts out).
+TOOLPLACE_DEFAULT_DIES = MULTIVT_DEFAULT_DIES
+TOOLPLACE_DEFAULT = "1"
+
+
+def toolplace_default(cfg, die, item):
+    """{"OT_TOOLPLACE": TOOLPLACE_DEFAULT} when the die default applies to die/item, else {}"""
+    d = ((cfg or {}).get("dies") or {}).get(die)
+    if die not in TOOLPLACE_DEFAULT_DIES or not isinstance(d, dict) or d.get("toolplace_default", True) is False:
+        return {}
+    counted = set(d.get("counted_items") or [])
+    if item in counted or piece_base(item) in counted:
+        return {}
+    if "OT_TOOLPLACE" in (d.get("die_gen_env") or {}) or "OT_TOOLPLACE" in item_env_entry(d, item):
+        return {}
+    return {"OT_TOOLPLACE": TOOLPLACE_DEFAULT}
+
+
 def wave_gen_env(cfg, die, item):
     """the gen env a wave attempt of die/item gets now: die flow_tag -> OT_FLOW_TAG, die_gen_env + item_env (validated), stops_off cell waiver,
-    the multi-VT die default (multivt_default), the tap_assign default (tap_assign_default).  spec_for and private-spec / run-item's
+    the multi-VT die default (multivt_default), the tap_assign default (tap_assign_default), the tool-placed relay default (toolplace_default).  spec_for and private-spec / run-item's
     ENV-PROVENANCE use this one function (FLOW-PROC-A)"""
     d = cfg["dies"][die]
     return stops_off_cell_env(cfg, die, ({"OT_FLOW_TAG": str(d["flow_tag"])} if d.get("flow_tag") else {}) | item_env(d, item)
-                              | multivt_default(cfg, die, item) | tap_assign_default(cfg, die, item))
+                              | multivt_default(cfg, die, item) | tap_assign_default(cfg, die, item)
+                              | toolplace_default(cfg, die, item))
 
 
 def spec_for(cfg, die, item, hub, parent=None, kind="type"):
@@ -9569,7 +9592,8 @@ def private_spec_stale(sp, cfg=None, loader=None):
     # TOOL-MULTIVT 11-29: the multi-VT die default arriving does not make a private spec captured before it stale (that
     # spec runs as captured: an in-flight private kit is never refused for it); a spec captured with it compares as usual
     # TOOL-TAPASSIGN 11-29: the same holds for the tap_assign die default (OT_TAP_ASSIGN)
-    _mvt = (multivt_default(c, die, item) | tap_assign_default(c, die, item)) if isinstance(c, dict) else {}
+    # SHARED-CODE 11-29: and for the tool-placed relay default (OT_TOOLPLACE)
+    _mvt = (multivt_default(c, die, item) | tap_assign_default(c, die, item) | toolplace_default(c, die, item)) if isinstance(c, dict) else {}
     now = {k: v for k, v in now.items() if k not in _mvt or k in (pv.get("wave_env") or {})}
     diff = EP.env_diff(pv.get("wave_env"), now)
     if diff:
