@@ -44956,7 +44956,8 @@
      "OT_GRT_TRANSITION_MODE": "edge_outline",
      "OT_GEN_M8_GRANT": "1",
      "OT_KW45_PW": "781ab754df73",
-     "OT_CLAND_STRIP_DENS": "1.0"
+     "OT_CLAND_STRIP_DENS": "1.0",
+     "OT_PAD_CHAIN_SITE": "auto"
     },
     "slw_su_l1__clcc9d0155": {
      "OT_KW40_LANDING_EV": "dd955394dd0",
@@ -44979,13 +44980,15 @@
      "OT_KW41_CLAND": "aa8acb1988e",
      "OT_GRT_TRANSITION_MODE": "edge_outline",
      "OT_GEN_M8_GRANT": "1",
-     "OT_CLAND_STRIP_DENS": "1.0"
+     "OT_CLAND_STRIP_DENS": "1.0",
+     "OT_PAD_CHAIN_SITE": "auto"
     },
     "cbn_q01__cldd6ea846": {
      "OT_KW41_CLAND": "aa8acb1988e",
      "OT_GRT_TRANSITION_MODE": "edge_outline",
      "OT_GEN_M8_GRANT": "1",
-     "OT_CLAND_STRIP_DENS": "1.0"
+     "OT_CLAND_STRIP_DENS": "1.0",
+     "OT_PAD_CHAIN_SITE": "auto"
     },
     "slw_fe_v1__clfe325744__cldb4efe33": {
      "OT_KW41_CLAND": "aa8acb1988e",
