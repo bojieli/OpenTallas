@@ -2174,14 +2174,14 @@ def tap_check(Q, names, plan_path):
     return bad
 
 
-def _tap_legalize_table(PQ, tn, table, fixed_pts, extra_boxes=()):
+def _tap_legalize_table(PQ, tn, table, fixed_pts, extra_boxes=(), clear=None):
     """move every illegal tap of `table` (in order) to the nearest legal site (outline - clear, halo-grown placement
-    boxes, keepouts, TAP_CLEAR spacing to fixed_pts and to the taps before it).  Returns [(name, old, new)]."""
+    boxes, keepouts, `clear` (default TAP_CLEAR) spacing to fixed_pts and to the taps before it).  Returns [(name, old, new)]."""
     import schema as SC
     from placement_obstacles import placement_boxes
     t = PQ.types[tn]
     w, h = map(float, t["outline_um"])
-    clear = SC.TAP_CLEAR_UM
+    clear = SC.TAP_CLEAR_UM if clear is None else float(clear)
     eps = 1e-8
     boxes = list(placement_boxes(t, halo=clear).values()) + list(extra_boxes)
     taken = list(fixed_pts)
@@ -2215,8 +2215,9 @@ def tap_repair(Q, names, plan_path, log=print):
     """re-derive the clock taps of legalized types that fail the export tap rule (COORD 11-12):
     grid+explicit -- renumber clock.added_taps after the (outline-dependent) R4 grid, move illegal added taps to the
     nearest legal site, then added_tap_recentre.fix_type (minimal move of a failing tap, else ONE added light tap,
-    reset contract guarded); explicit -- legal-site move + fix_type; density / grid -- derived at export from the
-    remapped sinks (nothing stored to fix).  Returns {type: record}."""
+    reset contract guarded); explicit -- legal-site move + fix_type; density -- the density taps are derived at export
+    from the remapped sinks, but clock.added_taps are STORED sites: an illegal one is moved to the nearest legal site
+    (names untouched: density_taps renumbers); grid -- nothing stored to fix.  Returns {type: record}."""
     import schema as SC
     import added_tap_recentre as ATR
     try:
@@ -2242,6 +2243,15 @@ def tap_repair(Q, names, plan_path, log=print):
                 clear = SC.TAP_CLEAR_UM
                 ko = [(a - clear, b - clear, c + clear, d + clear) for a, b, c, d in ck.get("keepouts_um", [])]
                 rec["legal_moves"] = _tap_legalize_table(PQ, n, tbl, [(x, y) for _, x, y, _ in SC.core_taps(PQ, n)], ko)
+            elif mode == "density" and ck.get("added_taps"):
+                # same legality as taps.density_taps: per-type tap clear, halo-grown boxes and keepouts, spacing to the
+                # early core taps and the (re-solved) density taps (tt_ctlm clk_t66 under a moved core, 11-29)
+                import taps
+                clear = SC.type_tap_clear(PQ.types[n])
+                fixed = [(x, y) for _, x, y, _ in SC.core_taps(PQ, n)]
+                fixed += [(x, y) for _, x, y, _, _ in taps._density_base(PQ, n)]
+                ko = [(a - clear, b - clear, c + clear, d + clear) for a, b, c, d in ck.get("keepouts_um", [])]
+                rec["legal_moves"] = _tap_legalize_table(PQ, n, ck["added_taps"], fixed, ko, clear=clear)
             ATR.S_reset_cache(PQ)
             if mode in ("grid+explicit", "explicit"):
                 r = ATR.fix_type(PQ, Q, n, 0.054, 8, add=True)

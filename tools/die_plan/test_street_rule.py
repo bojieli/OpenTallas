@@ -1581,3 +1581,40 @@ def test_resite_under_cores_abutting_cores_and_off():
     x, y = t["ft_slots"][0]["regs_um"][0]
     assert not (49.5 < x < 130.5 and 49.5 < y < 150.5)
     assert SR.DEFAULTS["resite_under"] == 1
+
+
+def test_tap_repair_density_mode_moves_a_covered_added_tap(monkeypatch, tmp_path):
+    """tt_ctlm class (11-29): a density-mode type stores clock.added_taps; a legalize core move that covers one refused
+    the whole type (taps.py "density added tap ... violates outline/halo/tap spacing").  tap_repair moves it off the
+    macro halo and off the density taps; a legal added tap stays byte-identical and no name changes."""
+    import added_tap_recentre as ATR
+    import schema as SC
+    import taps
+    from placement_obstacles import placement_boxes
+    t = {"outline_um": [300.0, 300.0],
+         "hard_cores": [{"inst": "c0", "origin_um": [100.0, 100.0], "outline_um": [80.0, 80.0], "orient": "R0"}],
+         "clock": {"tap_mode": "density", "added_taps": [{"name": "clk_t1", "xy": [104.0, 140.0]},
+                                                        {"name": "clk_t2", "xy": [250.0, 250.0]}]}}
+    Q = {"partition_types": {"toy": t}}
+
+    class FakePlan:
+        def __init__(self, q, path):
+            self.types = q["partition_types"]
+
+    def tap_grid(P, tn):
+        return []
+
+    monkeypatch.setattr(SC, "Plan", FakePlan)
+    monkeypatch.setattr(SC, "core_taps", lambda P, tn: [])
+    monkeypatch.setattr(SC, "tap_grid", tap_grid)
+    monkeypatch.setattr(ATR, "S_reset_cache", lambda P: None)
+    base = (90.0, 140.0)                                     # a density tap right where the nearest exit would be
+    monkeypatch.setattr(taps, "_density_base", lambda P, tn, control=True: [("clk", base[0], base[1], 10, 1.0)])
+    rec = SR.tap_repair(Q, ["toy"], tmp_path / "plan.json")["toy"]
+    assert rec["after"] is None and [m[0] for m in rec["legal_moves"]] == ["clk_t1"]
+    clear = SC.type_tap_clear(t)
+    (x, y), keep = t["clock"]["added_taps"][0]["xy"], t["clock"]["added_taps"][1]["xy"]
+    assert keep == [250.0, 250.0]
+    assert not any(a < x < c and b < y < d for a, b, c, d in placement_boxes(t, halo=clear).values())
+    assert abs(x - base[0]) >= clear - 1e-6 or abs(y - base[1]) >= clear - 1e-6
+    assert [e["name"] for e in t["clock"]["added_taps"]] == ["clk_t1", "clk_t2"]
