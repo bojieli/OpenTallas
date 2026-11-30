@@ -171,6 +171,18 @@ def plain_def(src, dst):
     return dst
 
 
+def write_def(odb, out):
+    odb = Path(odb).resolve()
+    (out / "def.tcl").write_text("read_db /db/%s\nwrite_def /o/parent.def\n" % odb.name)
+    with open(out / "def.log", "w") as fh:
+        subprocess.call(["docker", "run", "--rm", "--memory", "48g", "--user", "%d:%d" % (os.getuid(), os.getgid()),
+                         "-v", "%s:/o" % out, "-v", "%s:/db:ro" % odb.parent, IMAGE, OPENROAD, "-no_init", "-exit", "/o/def.tcl"],
+                        stdout=fh, stderr=subprocess.STDOUT)
+    if not (out / "parent.def").is_file():
+        raise RuntimeError("DEF export failed: %s" % (out / "def.log"))
+    return out / "parent.def"
+
+
 def candidates(master, core_dirs):
     out = []
     for root in core_dirs:
@@ -235,7 +247,10 @@ def main(argv=None):
         if not chosen:
             return done("UNVERIFIABLE", why="no matching core layout for %s: regenerate the core GDS from the core DB that built the view"
                         % ", ".join(sorted(missing)))
-        pdef = plain_def(a.def_, out / "parent.def")
+        if a.def_ and Path(a.def_).is_file():
+            pdef = plain_def(a.def_, out / "parent.def")
+        else:                                       # old exports carry only the database
+            pdef = write_def(a.odb, out)
         lefs = {m: out / "p" / "lef" / (m + ".lef") for m in views}
         cores = []
         for m, d in sorted(chosen.items()):
