@@ -1,0 +1,15 @@
+{
+ "id": "MIG-PHASEBIND-DEFER-1129",
+ "classes": [
+  "ADV-PHASE-BIND"
+ ],
+ "commit": "none: the typed deferral of the 22 HEAD RESET-ENTRY MISBOUND rows in the sealed w13s tree expired at 2026-11-29 21:00 PST",
+ "summary": "PRE ADV-PHASE-BIND on the qualification's sealed HEAD snapshot (w13s vs w12) reads 22 FAIL instead of WARN DEFERRED since 21:00 because the deferral eta passed, not because of a candidate change; the reference result was cached from before 21:00.",
+ "action": "HEAD-INT-R4 re-dated the same 22 deferrals for live cuts (autopilot/head-int-r4/phase_bind_deferred.v4.json 98660d163ffe); the rows still need the phase derive",
+ "owner": "HEAD-INT-R4",
+ "dies": [
+  "s81_head"
+ ],
+ "written": "2026-11-29 SHARED-GATES (release gate rt 93afa2cf09ad TIGHTEN-NO-NOTE)",
+ "expires": "2026-12-06T00:00:00-08:00"
+}
