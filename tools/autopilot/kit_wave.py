@@ -11799,6 +11799,44 @@ def runitem_reexec(spec_path, argv):
     os.execvp(r["argv"][0], r["argv"])
 
 
+LAUNCH_ENV = "launch_env.json"                           # next to a private spec: the first launch's OT_/KW_/AP_ env and --goal
+_PROCESS_ENV = {"KW_RUNITEM_UNIT", "KW_DRIVER_FROM", "KW_RELOADED", "KW_LOCK_HELD", "KW_RUNITEM_NO_UNIT", "OT_RUN_UNIT", "OT_RUN_STAGE"}
+
+
+def launch_env_of(env=None):
+    """the env keys a launch carries (same prefixes as runitem_unit_argv), without per-process markers and secrets"""
+    env = os.environ if env is None else env
+    return {k: v for k, v in env.items() if k.startswith(("OT_", "KW_", "AP_")) and k not in _PROCESS_ENV
+            and not re.search(r"TOKEN|SECRET|PASSW|_KEY$", k)}
+
+
+def save_launch_env(spec_path, goal):
+    """RESUME-ENV-1129: record how a private run-item was started; --resume-reviewed restores it."""
+    try:
+        if not json.loads(Path(spec_path).read_bytes()).get("private"):
+            return
+        p = Path(spec_path).absolute().parent / LAUNCH_ENV
+        tmp = p.with_name(p.name + ".new")
+        tmp.write_text(json.dumps({"env": launch_env_of(), "goal": goal}, indent=1, sort_keys=True) + "\n")
+        os.replace(tmp, p)
+    except (OSError, ValueError, AttributeError) as e:
+        print(f"KW_LAUNCH_ENV not saved: {type(e).__name__}: {e}", flush=True)
+
+
+def restore_launch_env(spec_path):
+    """RESUME-ENV-1129 (kv3_sys_c 11-29: the reviewed resume starts from a bare systemd-run, lost OT_KPG_FULL=1 and the KNOWN-PROBLEM gate cut a
+    full sign-off kit to a place probe): put the first launch's env back (a key already set by the resumer wins) -> the original --goal."""
+    try:
+        d = json.loads((Path(spec_path).absolute().parent / LAUNCH_ENV).read_text())
+        added = {k: str(v) for k, v in launch_env_of(d.get("env") or {}).items() if k not in os.environ}
+        os.environ.update(added)
+        print(f"KW_LAUNCH_ENV restored {','.join(sorted(added)) or 'nothing'} goal={d.get('goal')}", flush=True)
+        return d.get("goal")
+    except (OSError, ValueError, AttributeError):
+        print(f"KW_LAUNCH_ENV none recorded next to {spec_path} (launched before RESUME-ENV-1129): resume runs in the resumer's env", flush=True)
+        return None
+
+
 def interim_record(res):
     """FLOW-FLEET-R2 (COORD 11-22): a result.json written MID-run (seal record, ...) must not say FAIL: res starts as FAIL so an exit that forgets to set a verdict reads
     as a failure, but waiters (FAM-S81-MISC-R4, FAM-KV-IOPC-R4) took the early 'stage src_manifest, verdict FAIL' for a real failure.  -> a copy with verdict RUNNING
@@ -25296,6 +25334,10 @@ def main(argv=None):
                 print("KW_PRIVATE_VISUAL refused: the prepared or held goal cannot be overridden", flush=True)
                 return 2
             RUN_ITEM_GOAL = a.goal
+            if a.resume_reviewed:
+                restore_launch_env(a.spec)
+            elif not prepared and not os.environ.get("KW_DRIVER_FROM"):
+                save_launch_env(a.spec, a.goal)
             drv = runitem_driver(a.spec)
             argv = ["python3", str(drv), "run-item", a.spec] + (["--goal", a.goal] if a.goal else [])
             if a.resume_reviewed:
