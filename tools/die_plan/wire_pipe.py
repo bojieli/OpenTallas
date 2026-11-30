@@ -1418,7 +1418,33 @@ def ingress_repo(plan_path, repo=None):
     return a[:k] if k > 0 else str(HERE.parents[1])
 
 
-def ingress_reports(plan_path, type_re, bound_dir, limit=None, pin_w=None, repo=None, plan_dir=None, with_relay=True):
+def ingress_equal_ports(reports, ports):
+    """one stage count per named sink port across ALL reports (every core, every type): a port whose arrival the receiver
+    expects together (kv pc cores' PHY return pc__pi: unequal per-core D would skew the four PCs) takes the largest D, also on
+    bit runs that measured 0.  Rewrites each report's ingress rows in rows_data, extra_cycles and bus_cycles.  -> {port: D}"""
+    top = {}
+    for rep in reports:
+        for it in rep.get("legs") or []:
+            if it["port"] in ports:
+                top[it["port"]] = max(top.get(it["port"], 0), it["D"])
+    for rep in reports:
+        legs = [it for it in rep.get("legs") or [] if top.get(it["port"], 0) > 0]
+        if not legs:
+            continue
+        keep = [r for r in rep["rows_data"] if not ("ingress_bus" in r and r.get("port") in top)]
+        for it in legs:
+            it["D_own_measured"], it["D"] = it["D"], top[it["port"]]
+            rep["bus_cycles"][it["bus"]] = max(rep["bus_cycles"].get(it["bus"], 0), it["D"])
+            for lo, hi in it["bit_ranges"]:
+                keep.append(dict(inst=it["core"], port=it["port"], side="sink", bits=[lo, hi], D=it["D"], path_um=it["path_um"],
+                                 stages_existing=it["stages_existing"], ingress_bus=it["bus"]))
+        rep["rows_data"] = keep
+        rep["extra_cycles"] = max([rep.get("extra_cycles") or 0] + [it["D"] for it in legs])
+    return top
+
+
+def ingress_reports(plan_path, type_re, bound_dir, limit=None, pin_w=None, repo=None, plan_dir=None, with_relay=True,
+                    equal_ports=()):
     """per matching type: the core-pin ingress rows UNION relay_depth.type_rows (core-to-core) rows, as one relay_depth report
     (relay_depth.py merge replaces a type's whole relay_depth set, so ingress rows must travel with the core-to-core ones).
     A sink bit run claimed by both is an error row in `overlap`.  -> [report]"""
@@ -1459,6 +1485,8 @@ def ingress_reports(plan_path, type_re, bound_dir, limit=None, pin_w=None, repo=
         rep["overlap"] = overlap
         rep["rows_data"] = [dict(q) for q in rrows] + [dict(r) for r in rows]
         out.append(rep)
+    if equal_ports:
+        ingress_equal_ports(out, set(equal_ports))
     return out
 
 
@@ -1558,7 +1586,7 @@ def cmd_solve(a):
            "columns": colrep, "ft_restage": ftled.get("ft")}
     if a.bound:                                  # C-PC-INGRESS: core-pin ingress legs (bound module needed)
         ing = ingress_reports(a.plan, a.types or ".", a.bound, a.ingress_limit, a.pin_w, a.repo, a.plan_dir,
-                              not a.ingress_only)
+                              not a.ingress_only, equal_ports=a.ingress_equal_port)
         led["ingress"] = [{k: v for k, v in r.items() if k != "rows_data"} for r in ing]
         s0 = led["summary"]
         s0["ingress_types"] = len(ing)
@@ -1633,6 +1661,7 @@ def main(argv=None):
     s.add_argument("--bound", help="C-PC-INGRESS: bind out/rtl dir (<type>.sv): also measure core-pin ingress legs (face bus "
                                    "-> hard-core input) and emit relay_depth sink rows (with the core-to-core rows) to --ingress-report")
     s.add_argument("--ingress-report", help="relay_depth-format report (relay_depth.py merge PLAN OUT REPORT applies it)")
+    s.add_argument("--ingress-equal-port", action="append", default=[], help="sink port that takes ONE ingress D across all cores / types (repeatable)")
     s.add_argument("--ingress-limit", type=float, help="hop limit for ingress legs (default relay_depth.LIMIT)")
     s.add_argument("--ingress-only", action="store_true", help="omit relay_depth's core-to-core rows from the report")
     s.add_argument("--pin-w", type=float, help="core-pin seat weight (default plan budgets.core_pin_relay)")

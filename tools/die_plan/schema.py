@@ -1896,6 +1896,8 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["r
                        # RESET-RELAY-GEN-1530 11-21 (COORD): up to 16 (a reset release leg; rst_n held >= 64 clocks)
                        "D": {"type": "integer", "minimum": 1, "maximum": 16}, "path_um": {"type": "number"},
                        "stages_existing": {"type": "integer", "minimum": 0}, "note": {"type": "string"},
+                       # wire_pipe core-pin ingress rows (KV-PCIN 11-29): the face bus whose leg the row stages
+                       "ingress_bus": {"type": "string"},
                        # RESET-RELAY-GEN-R2 11-21 (FABLE-CLOSURE-1930 lever 2): a negative-level lockup latch (ot_dp_lk) after
                        # every stage of this row: a same-edge stage pair across clock taps is a zero-logic hold pair
                        "lockup": {"type": "boolean"},

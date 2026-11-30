@@ -7283,6 +7283,9 @@
         "note": {
          "type": "string"
         },
+        "ingress_bus": {
+         "type": "string"
+        },
         "lockup": {
          "type": "boolean"
         },
