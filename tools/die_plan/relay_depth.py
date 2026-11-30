@@ -43,6 +43,7 @@ sys.path.insert(0, str(HERE))
 import os as _os_cbc, sys as _sys_cbc
 _sys_cbc.path.insert(0, _os_cbc.path.dirname(_os_cbc.path.abspath(__file__)))
 import cbc_rules as _CBC  # noqa: E402  OWNER 11-20 #6: generator hop default (300 um), one knob for every die
+from bound_modfile import bound_file  # C-RELAYDEPTH-MODNAME
 LIMIT = _CBC.REACH_UM_PER_HOP
 GRID_UM = 4.0
 PAD_UM = 6.5
@@ -442,19 +443,6 @@ def apply_reports(plan, reports, equalise=False):
         elif "relay_depth" in pt[tn]:
             del pt[tn]["relay_depth"]             # a type the report measured clean must not keep stale rows
     return n
-
-
-def bound_file(bound_dir, tn, t):
-    """C-RELAYDEPTH-MODNAME: the bound module file of plan type `tn` in a bind out/rtl.  bind emits one file per MODULE
-    (the plan type's `module`, e.g. kv3_pc_v3 -> kv3_pc_v3_part.sv), so try <type>_bound.sv, <type>.sv, <module>.sv and
-    <type>_part.sv in that order; no hit returns <type>.sv (the caller reports it as missing)."""
-    d = Path(bound_dir)
-    names = [f"{tn}_bound.sv", f"{tn}.sv"]
-    mod = (t or {}).get("module")
-    if mod:
-        names += [f"{mod}_bound.sv", f"{mod}.sv"]
-    names.append(f"{tn}_part.sv")
-    return next((d / n for n in names if (d / n).is_file()), d / f"{tn}.sv")
 
 
 def main(argv):

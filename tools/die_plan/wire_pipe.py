@@ -71,6 +71,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
+import bound_modfile as BMF  # noqa: E402  C-RELAYDEPTH-MODNAME (not a pinned generator)
 
 CALIB = {
     "period_ps": 833.0,
@@ -1458,7 +1459,7 @@ def ingress_reports(plan_path, type_re, bound_dir, limit=None, pin_w=None, repo=
     for tn in sorted(raw["partition_types"]):
         if not re.search(type_re, tn):
             continue
-        f = RD.bound_file(bound_dir, tn, raw["partition_types"][tn])     # C-RELAYDEPTH-MODNAME: kv3_pc_v3 -> kv3_pc_v3_part.sv
+        f = BMF.bound_file(bound_dir, tn, raw["partition_types"][tn])     # C-RELAYDEPTH-MODNAME: kv3_pc_v3 -> kv3_pc_v3_part.sv
         if not f.is_file():
             out.append(dict(type=tn, error=f"no bound module {f}"))
             continue
