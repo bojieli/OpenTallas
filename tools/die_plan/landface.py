@@ -1,34 +1,34 @@
 #!/usr/bin/env python3
-"""LANDFACE (QC-R3-STREET 11-29, class C-STREET, QC cbn_q00 landing pile): a dense hard-core pin window takes ONE landing bank.
+"""LANDFACE (QC-R3-STREET 11-29, class C-STREET, QC cbn_q00 landing pile): no landing-pad segment on a dense core pin window.
 
-Measured cause (cbn_q00__cld7bf7197, QC-R3-LOCKUP probe_cbn on rt/current, epyc13, 5_1_grt congestion.rpt):
-  * 40,936 of 45,231 GRT overflow (90.5 %; 93.0 % after repair_timing) sits in front of the u_t00 W-face n_a window
-    (x < 103.68, y 768.68-869.68, 514 pins = 5.1 pins/um), all of it 0-25 um from the face (10-25 um: 36,064).
+Measured cause (cbn_q00__cld7bf7197, QC-R3-LOCKUP probe_cbn on rt 59deba30ed38, epyc13, 5_1_grt congestion.rpt):
+  * 40,936 of 45,231 GRT overflow (90.5 %) sits 0-25 um in front of the u_t00 W-face n_a window (x < 103.68,
+    y 768.68-869.68, 514 pins = 5.1 pins/um).
   * The pile is the R8 landing pad of na_i00: bind emits 514 x `ot_dp_dly #(.W(1), .D(12)) u_pd12_na_i00_<j>` after the
-    lane's last station (u_lpad_na_i00, plan-sited at y 1397-2230).  kit_dly_lockup (budgets.r_dly_lockup cbn_, seg 8) splits
-    each line into 2 segments of 6 stages, and dly_spread's SEGMENT form puts one segment on one station: sg0 at the lpad end,
-    sg1 AT THE CAPTURE PINS.  b150 pile box x 75-100, y 750-875: 8,746 cells, util 0.505; 3,084 of them are sg1 DFFs
-    (514 bits x 6 stages, x 86-100) and 514 the sg1 lockup latches.
-  * Control cbf_q00__cl1b5a6458 (same core, same four 5.1 pins/um W windows, street 86.4 um vs 103.68): no u_pd chain in the
-    bound RTL, 0 overflow at the W face (677 total).  cbn_q00__cl622f65d2: no u_pd chain.  So the street depth is not the
-    cause (the pile sits 0-25 um deep in a 103.68 um street) and widening it fixes nothing.
+    lane's plan-sited stations (u_lpad_na_i00), read by the core-pin pipe register u_pc_nk_u_t_0_0_n_a (FIRM at the pins,
+    core_input_anchor; listed in ot_face_flops.txt).  kit_dly_lockup (budgets.r_dly_lockup cbn_, seg 8) cuts each line 6+6
+    with one hop latch; dly_spread's SEGMENT form (dly_spread.tcl, ga / gb) seats a latch-delimited group that touches an
+    anchor ON that anchor: sg0 on the last lpad station, sg1 on u_pc_nk at the window, one 684-um hop between them
+    (OT_DLY_SPREAD fail 514).  b150 dump: 3,084 sg1 DFFs + 514 pc_nk + 513 lk_nk in x 84-100, y 760-873.
+  * Control cbf_q00__cl1b5a6458 (same core and windows, street 86.4 um vs 103.68): no u_pd line, 0 overflow at the W face.
+    So the street depth is not the cause and widening it fixes nothing.
 
-Rule (by construction, 0 cycles, no RTL change):
-  LANDFACE          a non-tail landing-pad line u_pd<D>_<bus>_<j> whose lane has a plan station (internal_stations bus:<bus>)
-                    captured by a core pin window of >= DENSE_PPUM pins/um, and whose kit segment form puts more than
-                    LANDING_BANK stages per bit on the capture station (last segment of kit_dly_lockup's split of D under
-                    budgets.r_dly_lockup).  Fix: budgets.r_dly_lockup[<type>] = the type's current entry +
-                    pad_min_stations = max D, so every segment is one stage: dly_spread puts the D - 1 other banks at equal
-                    route fractions between the lane's last station and the window, and the window gets one bank per bit
-                    (the cbf / ordinary landed-bus form).
-  LANDFACE-FOREIGN  a plan site of ANOTHER station bus of the type (regs_um of another bus: entry, or a relay_sites row of
-                    u_lpad_ / u_bin_ / u_bout_ / u_ist_ / u_pd<D>_ of another station bus) inside the window's landing zone
-                    (delay pipes u_d<N>_* are not attributed: a core<->core link pipe ends at its own window): the window span x LANDING_DEPTH_UM (25, the measured overflow depth) in front of
-                    the face.  Fix: the site moves straight out of the zone, to LANDING_DEPTH_UM + 1 site pitch from the face.
-A type with no lockup form (no r_dly_lockup entry), or a line kit_dly_lockup leaves in one segment (D <= seg, no hop latch), is not a
-finding: dly_spread spreads an unsplit line one stage per site.
-Pins: route_supply.core_pins (the hard core's pins_file, plan dir + --ref-dirs + --repo).  Pad depths: the type's bound RTL
-(--bound-rtl DIR: <module>.sv or <type>.sv, e.g. a row gate's bind/rtl).
+Rule (by construction, 0 cycles, no bind change):
+  LANDFACE  a non-tail landing-pad line u_pd<D>_<bus>_<j> of a station bus captured by a core pin window of >= DENSE_PPUM
+            pins/um, read by a FIRM core-pin pipe register (u_pc_nk_*), and cut by the kit's lockup form into >= 2 segments
+            with no out latch: its last segment sits on the window.  Fix: budgets.r_dly_lockup.<family base>.out_latch_re
+            += that reader (kit_dly_lockup core_re): the line gets the out latch u_fl_<base>_o, so no group touches the
+            anchor; the segments spread between the last station and the window (sg1 at half the route under seg 8) and
+            the window keeps only the pipe register + its pin latch, the cbf form.  +1 latch per bit (514 per type),
+            not +(D-1).
+Not findings: a type with no r_dly_lockup entry; a line kit_dly_lockup leaves in one segment (no hop latch: dly_spread
+spreads it); a line read directly by the core pin (no anchor: the last group floats).  Lines of a type that a reader
+regex already covers are reported as fixed.  The key is written on the family entry (one op per family entry), so the
+family's seg / inst_seg / r2r_margin_ps keep reaching the type, and a type name never becomes a prefix key.
+Pins: route_supply.core_pins (pins_file via plan dir + --ref-dirs + --repo).  Pad lines and readers: the type's bound RTL
+(--bound-rtl DIR: <module>__<type>.sv, <module>.sv or <type>.sv, e.g. a row gate's bind/rtl).
+Open (not modelled here): tail copies under tail_groups > 0 (tail_copy_anchor puts the last group at the pin); unsplit
+lines next to other u_fl_ latches (clock.zl_lockup).
 
   landface.py check PLAN --bound-rtl DIR [--types RE] [--ref-dirs D ...] [--repo DIR] [--out JSON]
   landface.py fix   PLAN --bound-rtl DIR --types T1,T2 --out-plan P --ops OPS [--ledger L] [--ref-dirs ...] [--repo DIR]
@@ -46,23 +46,29 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import route_supply as RS  # noqa: E402
-from kit_dly_lockup import PAD_RE as _PAD_RE, TAIL_MARK, seg_sizes  # noqa: E402,F401
+from kit_dly_lockup import TAIL_MARK, seg_sizes  # noqa: E402
 
 DENSE_PPUM = 3.0          # pins/um: the n_a / n_b / t_out / n_y windows of the A0 nk core are 5.1
-LANDING_BANK = 1          # stages per bit a dense window takes (one capture bank, as a landed bus without a pad)
-LANDING_DEPTH_UM = 25.0   # measured: 99.8 % of the W-face overflow of cbn_q00__cld7bf7197 lies 0-25 um from the face
-SITE_UM = 0.216           # ASAP7 placement site pitch (x)
+READER_RE = re.compile(r"u_pc_nk_\w+")     # FIRM core-pin pipe registers (core_input_anchor)
 PAD_LINE = re.compile(r"^\s*ot_dp_dly(?:_keep)?\s+#\(\s*\.W\(\s*(\d+)\s*\)\s*,\s*\.D\(\s*(\d+)\s*\)\s*\)\s+"
-                      r"(u_pd\d+_\w+)\s*\(\s*\.clk\([^)]*\)\s*,\s*\.d\(\s*(\w+)_q\[(\d+)\]\s*\)(.*)$", re.M)
+                      r"(u_pd\d+_\w+)\s*\(\s*\.clk\([^)]*\)\s*,\s*\.d\(\s*(\w+)_q\[(\d+)\]\s*\)\s*,\s*\.q\(\s*(\w+)\s*\)(.*)$", re.M)
+DLY_INST = re.compile(r"^\s*ot_dp_dly(?:_keep)?\s+#\([^;]*?\)\s+(\w+)\s*\((.*?)\);", re.M | re.S)
 
 
 def pad_lines(txt):
-    """{in-bus name: [(inst, D)]} of the bound RTL's non-tail landing pads (bind: `.d(<bus>_q[j])`, comment 'landing pad')."""
+    """{in-bus: [(inst, D, reader)]} of the bound RTL's non-tail landing pads `.d(<bus>_q[j])`; reader = the u_pc_nk_*
+    register whose .d reads the pad's q wire (None when the q goes elsewhere, e.g. straight to a core pin or a tail copy)"""
+    readers = {}
+    for m in DLY_INST.finditer(txt):
+        if READER_RE.fullmatch(m.group(1)):
+            d = re.search(r"\.d\((.*?)\)\s*,\s*\.q\(", m.group(2), re.S)
+            for w in re.findall(r"[A-Za-z_]\w*", d.group(1) if d else ""):
+                readers.setdefault(w, m.group(1))
     out = defaultdict(list)
     for m in PAD_LINE.finditer(txt):
-        if TAIL_MARK in m.group(6):
+        if TAIL_MARK in m.group(7):
             continue
-        out[m.group(4)].append((m.group(3), int(m.group(2))))
+        out[m.group(4)].append((m.group(3), int(m.group(2)), readers.get(m.group(6))))
     return out
 
 
@@ -76,19 +82,22 @@ def lockup_cfg(budgets, tn):
     return b, dict(v[b] or {})
 
 
-def end_stages(D, entry):
-    """stages per bit that dly_spread's SEGMENT form puts on the capture station: the LAST segment kit_dly_lockup cuts from a
-    D-stage non-tail u_pd line under `entry`; an unsplit line (one segment, no hop latch) keeps the per-stage spread -> 1"""
-    seg = int(entry.get("seg", 8))
+def segments(name, D, entry):
+    """kit_dly_lockup's segment sizes of a non-tail u_pd line under `entry` (seg, inst_seg, pad_min_stations)"""
+    seg = min(int(entry.get("seg", 8)), int((entry.get("inst_seg") or {}).get(name, 10 ** 9)))
     pms = int(entry.get("pad_min_stations") or 0)
     if pms > 0:
         seg = min(seg, max(1, D // pms))
-    sizes = seg_sizes(D, seg)
-    return sizes[-1] if len(sizes) > 1 else 1
+    return seg_sizes(D, seg)
+
+
+def out_latched(reader, entry):
+    rx = entry.get("out_latch_re")
+    return bool(rx and reader and re.fullmatch(rx, reader))
 
 
 def windows(t, die_dir, repo):
-    """{(core inst, pin bus): dict(face, lo, hi, n, ppum, face_um)} of every hard core of the type (pins in the type frame)"""
+    """{(core inst, pin bus): dict(face, lo, hi, n, ppum)} of every hard core of the type (pins in the type frame)"""
     out = {}
     for h in t.get("hard_cores") or []:
         pl = RS.core_pins(h, die_dir, repo)
@@ -103,121 +112,72 @@ def windows(t, die_dir, repo):
             fb[(f, bus)].append(y if f in "EW" else x)
         for (f, bus), v in fb.items():
             lo, hi = min(v), max(v)
-            face_um = {"W": x0, "E": x0 + w, "S": y0, "N": y0 + hh}[f]
             cur = out.get((h["inst"], bus))
             if cur is None or len(v) > cur["n"]:
-                out[(h["inst"], bus)] = dict(face=f, lo=lo, hi=hi, n=len(v), ppum=len(v) / max(hi - lo, 1.0), face_um=face_um)
+                out[(h["inst"], bus)] = dict(face=f, lo=lo, hi=hi, n=len(v), ppum=len(v) / max(hi - lo, 1.0))
     return out
 
 
-def zone(win, depth=LANDING_DEPTH_UM):
-    """(x0, y0, x1, y1) of the landing zone in front of a window"""
-    f, a, lo, hi = win["face"], win["face_um"], win["lo"], win["hi"]
-    return {"W": (a - depth, lo, a, hi), "E": (a, lo, a + depth, hi),
-            "S": (lo, a - depth, hi, a), "N": (lo, a, hi, a + depth)}[f]
-
-
-def _inside(z, p):
-    return z[0] <= p[0] <= z[2] and z[1] <= p[1] <= z[3]
-
-
-def push_out(win, p, depth=LANDING_DEPTH_UM):
-    """p moved straight out of the window's zone, to depth + one site from the face"""
-    f, a = win["face"], win["face_um"]
-    d = depth + SITE_UM
-    return {"W": [round(a - d, 4), p[1]], "E": [round(a + d, 4), p[1]], "S": [p[0], round(a - d, 4)], "N": [p[0], round(a + d, 4)]}[f]
-
-
-def _bus_of_relay(key):
-    m = re.match(r"^(?:u_bound\.)?u_(?:lpad|bin|bout|ist|pd\d+)_(\w+?)(?:_\d+)?[./\[]", key)
-    return m.group(1) if m else None
-
-
 def findings(raw, tn, t, rtl_txt, die_dir, repo):
-    """LANDFACE / LANDFACE-FOREIGN findings of one type (rtl_txt None: no pad read, foreign sites only)"""
+    """LANDFACE findings of one type (+ LANDFACE-NO-PINS when a station's capture core has no pins file)"""
     out = []
     W = windows(t, die_dir, repo)
     pads = pad_lines(rtl_txt) if rtl_txt else {}
     base, entry = lockup_cfg(raw.get("budgets") or {}, tn)
-    dense = []
+    cores = {h["inst"] for h in t.get("hard_cores") or []}
+    nopins = set()
     for e in t.get("internal_stations") or []:
         conn, cap = e.get("conn", ""), str(e.get("capture", ""))
         if not conn.startswith("bus:") or "." not in cap:
             continue
         core, pin = cap.split(".", 1)
         win = W.get((core, pin))
-        if win is None or win["ppum"] < DENSE_PPUM:
+        if win is None:
+            if core in cores and not any(k[0] == core for k in W):
+                nopins.add(core)
+            continue
+        if win["ppum"] < DENSE_PPUM or entry is None:
             continue
         bus = conn[4:]
-        dense.append((bus, core, pin, win))
-        pl = pads.get(bus) or []
-        if not pl or entry is None:
+        hit = [(n, d, r) for n, d, r in pads.get(bus) or [] if r and len(segments(n, d, entry)) > 1 and not out_latched(r, entry)]
+        if not hit:
             continue
-        D = max(d for _n, d in pl)
-        end = max(end_stages(d, entry) for _n, d in pl)
-        if end <= LANDING_BANK:
-            continue
+        rd = sorted({r for _n, _d, r in hit})
         out.append(dict(rule="LANDFACE", bus=bus, core=core, pin=pin, face=win["face"], window=[round(win["lo"], 3), round(win["hi"], 3)],
-                        ppum=round(win["ppum"], 2), lines=len(pl), D=D, lockup_base=base, seg=int(entry.get("seg", 8)),
-                        pad_min_stations=int(entry.get("pad_min_stations") or 0), end_stages=end, end_flops=end * len(pl),
-                        need_pad_min_stations=D))
-    sbus = {e["conn"][4:] for e in t.get("internal_stations") or [] if e.get("conn", "").startswith("bus:")}
-    seen = set()
-    for bus, core, pin, win in dense:
-        if (core, pin) in seen:
-            continue
-        seen.add((core, pin))
-        z = zone(win)
-        for i, e in enumerate(t.get("internal_stations") or []):
-            if e.get("conn") == f"bus:{bus}":
-                continue
-            for k, p in enumerate(e.get("regs_um") or []):
-                if _inside(z, p):
-                    out.append(dict(rule="LANDFACE-FOREIGN", bus=bus, window_of=f"{core}.{pin}", zone=[round(c, 3) for c in z],
-                                    where=f"internal_stations/{i}/regs_um/{k}", owner=e.get("conn"), site=p))
-        for key, p in sorted((t.get("relay_sites") or {}).items()):
-            ob = _bus_of_relay(key)
-            if ob in sbus and ob != bus and isinstance(p, (list, tuple)) and len(p) == 2 and _inside(z, p):
-                out.append(dict(rule="LANDFACE-FOREIGN", bus=bus, window_of=f"{core}.{pin}", zone=[round(c, 3) for c in z],
-                                where=f"relay_sites/{key}", owner=key, site=list(p)))
+                        ppum=round(win["ppum"], 2), lines=len(hit), D=max(d for _n, d, _r in hit), readers=rd, lockup_base=base,
+                        seg=int(entry.get("seg", 8)), end_stages=max(segments(n, d, entry)[-1] for n, d, _r in hit),
+                        end_flops=sum(segments(n, d, entry)[-1] for n, d, _r in hit)))
+    for c in sorted(nopins):
+        out.append(dict(rule="LANDFACE-NO-PINS", core=c, why="capture core has no resolvable pins_file (--ref-dirs / --repo)"))
     return out
 
 
 def fix_type(raw, tn, t, rtl_txt, die_dir, repo, log):
-    """apply both rules to raw (budgets) and t (sites) in place; -> plan_ops.v1 replace ops"""
-    ops = []
-    f = findings(raw, tn, t, rtl_txt, die_dir, repo)
-    lf = [x for x in f if x["rule"] == "LANDFACE"]
-    if lf:
-        B = raw["budgets"]
-        old = copy.deepcopy(B["r_dly_lockup"])
-        base, entry = lockup_cfg(B, tn)
-        new_entry = dict(entry)
-        new_entry["pad_min_stations"] = max(new_entry.get("pad_min_stations") or 0, max(x["need_pad_min_stations"] for x in lf))
-        B["r_dly_lockup"][tn] = new_entry
-        ops.append(dict(op="replace", path="/budgets/r_dly_lockup", old=old, value=copy.deepcopy(B["r_dly_lockup"])))
-        for x in lf:
-            log.append(dict(rule="LANDFACE", bus=x["bus"], D=x["D"], end_stages_before=x["end_stages"],
-                            end_stages_after=end_stages(x["D"], new_entry), pad_min_stations=new_entry["pad_min_stations"]))
-    W = windows(t, die_dir, repo)
-    for x in [x for x in f if x["rule"] == "LANDFACE-FOREIGN"]:
-        core, pin = x["window_of"].split(".", 1)
-        win = W[(core, pin)]
-        np_ = push_out(win, x["site"])
-        parts = x["where"].split("/", 1)
-        if parts[0] == "relay_sites":
-            k = parts[1]
-            old = list(t["relay_sites"][k])
-            t["relay_sites"][k] = np_
-            ops.append(dict(op="replace", path=f"/partition_types/{tn}/relay_sites/{k.replace('~', '~0').replace('/', '~1')}",
-                            old=old, value=np_))
+    """LANDFACE fix in place on raw: the readers join budgets.r_dly_lockup.<base>.out_latch_re -> plan_ops.v1 replace ops"""
+    lf = [x for x in findings(raw, tn, t, rtl_txt, die_dir, repo) if x["rule"] == "LANDFACE"]
+    if not lf:
+        return []
+    B = raw["budgets"]
+    base = lf[0]["lockup_base"]
+    old = copy.deepcopy(B["r_dly_lockup"][base])
+    e = B["r_dly_lockup"][base]
+    have = [x for x in (e.get("out_latch_re") or "").split("|") if x]
+    names = sorted(set(have) | {r for x in lf for r in x["readers"]})
+    e["out_latch_re"] = "|".join(names)
+    for x in lf:
+        log.append(dict(rule="LANDFACE", bus=x["bus"], D=x["D"], lines=x["lines"], end_stages_before=x["end_stages"],
+                        base=base, out_latch_re=e["out_latch_re"], latches_added=x["lines"]))
+    return [dict(op="replace", path=f"/budgets/r_dly_lockup/{base.replace('~', '~0').replace('/', '~1')}", old=old, value=copy.deepcopy(e))]
+
+
+def merge_ops(ops, new):
+    """one op per path: the first old (base plan), the last value"""
+    for o in new:
+        hit = next((p for p in ops if p["path"] == o["path"]), None)
+        if hit is None:
+            ops.append(o)
         else:
-            _, i, _, k = x["where"].split("/")
-            e = t["internal_stations"][int(i)]
-            old = copy.deepcopy(e)
-            e["regs_um"][int(k)] = np_
-            ops.append(dict(op="replace", path=f"/partition_types/{tn}/internal_stations/{i}", old=old, value=copy.deepcopy(e)))
-        log.append(dict(rule="LANDFACE-FOREIGN", where=x["where"], old=x["site"], new=np_))
+            hit["value"] = o["value"]
     return ops
 
 
@@ -263,10 +223,9 @@ def cmd_check(a):
         print(f"{tn}: " + " ".join(f"{k}={v}" for k, v in sorted(Counter(x["rule"] for x in f).items())))
         for x in f:
             if x["rule"] == "LANDFACE":
-                print(f"   LANDFACE {x['bus']} -> {x['core']}.{x['pin']} {x['face']} {x['window']} {x['ppum']}/um: {x['lines']} x D{x['D']}, "
-                      f"{x['end_stages']} stages/bit at the window ({x['end_flops']} flops), seg {x['seg']} pms {x['pad_min_stations']}")
-            elif x["rule"] == "LANDFACE-FOREIGN":
-                print(f"   LANDFACE-FOREIGN {x['where']} {x['site']} in zone of {x['window_of']} {x['zone']}")
+                print(f"   LANDFACE {x['bus']} -> {x['core']}.{x['pin']} {x['face']} {x['window']} {x['ppum']}/um: {x['lines']} x D{x['D']} "
+                      f"read by {','.join(x['readers'])}; last segment {x['end_stages']} stages/bit on the window ({x['end_flops']} flops), "
+                      f"base {x['lockup_base']} seg {x['seg']}")
     if a.out:
         Path(a.out).write_text(json.dumps(dict(schema="opentallas.landface.check.v1", plan=a.plan,
                                                plan_sha256=hashlib.sha256(Path(a.plan).read_bytes()).hexdigest(),
@@ -281,20 +240,16 @@ def cmd_fix(a):
     for tn in [x for x in a.types.split(",") if x]:
         t = raw["partition_types"][tn]
         txt = _rtl(a.bound_rtl, tn, t)
+        if txt is None:
+            raise SystemExit(f"landface fix: no bound RTL for {tn} in {a.bound_rtl}")
         pre = findings(raw, tn, t, txt, die_dir, repo)
         log = []
-        o = fix_type(raw, tn, t, txt, die_dir, repo, log)
+        merge_ops(ops, fix_type(raw, tn, t, txt, die_dir, repo, log))
         post = findings(raw, tn, t, txt, die_dir, repo)
-        ops += o
-        ledger[tn] = dict(log=log, before=Counter(x["rule"] for x in pre), after=Counter(x["rule"] for x in post),
-                          after_findings=post, ops=len(o), rtl=txt is not None)
-        print(f"{tn}: {len(o)} ops; before {dict(Counter(x['rule'] for x in pre))} after {dict(Counter(x['rule'] for x in post))}")
+        ledger[tn] = dict(log=log, before=Counter(x["rule"] for x in pre), after=Counter(x["rule"] for x in post), after_findings=post)
+        print(f"{tn}: before {dict(Counter(x['rule'] for x in pre))} after {dict(Counter(x['rule'] for x in post))}")
         for r in log:
             print("   ", r)
-    # one budgets op: collapse to the first old and the last value
-    bud = [o for o in ops if o["path"] == "/budgets/r_dly_lockup"]
-    if len(bud) > 1:
-        ops = [o for o in ops if o["path"] != "/budgets/r_dly_lockup"] + [dict(bud[0], value=bud[-1]["value"])]
     Path(a.out_plan).write_text(json.dumps(raw) + "\n")
     Path(a.ops).write_text(json.dumps(dict(schema="plan_ops.v1", tool="tools/die_plan/landface.py", base=a.plan,
                                            base_sha256=hashlib.sha256(Path(a.plan).read_bytes()).hexdigest(), ops=ops)) + "\n")
@@ -303,7 +258,7 @@ def cmd_fix(a):
     return 0
 
 
-def add_args(p, fix=False):
+def add_args(p):
     p.add_argument("--bound-rtl", help="dir of the bound type RTL (<module>.sv), e.g. a row gate's bind/rtl")
     p.add_argument("--ref-dirs", nargs="*", default=[], help="extra dirs the hard cores' pins_file resolves against")
     p.add_argument("--repo", help="repo root for pins_file (default: this tree)")

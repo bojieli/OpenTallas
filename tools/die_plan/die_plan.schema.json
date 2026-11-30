@@ -11564,6 +11564,10 @@
         "type": "number",
         "minimum": 0,
         "maximum": 100
+       },
+       "out_latch_re": {
+        "type": "string",
+        "minLength": 1
        }
       }
      }

@@ -1379,6 +1379,8 @@ def dly_lockup_cfg(budgets, tn):
         out["pad_min_stations"] = int(c["pad_min_stations"])
     if c.get("inst_seg"):
         out["inst_seg"] = dict(c["inst_seg"])
+    if c.get("out_latch_re"):              # LANDFACE 11-29: these reader registers count as hard-core reads (u_fl_<base>_o latch)
+        out["core_re"] = str(c["out_latch_re"])
     return out
 
 

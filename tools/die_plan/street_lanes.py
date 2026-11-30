@@ -43,9 +43,9 @@ Rules (all distances are plan constants, no per-type numbers):
   MOVE      (fix --move T:RE:DX) shift the hard cores of T whose inst matches RE by DX um (grid-preserving multiple of
             4.32), refused when a moved core (+ halo) leaves the outline or meets another core (+ halo); relay sites,
             station regs and explicit sites inside a moved footprint are projected out (RE_PROTECT names refuse).
-  LANDFACE  (opt-in, check / fix --landface --bound-rtl DIR; landface.py) a dense core pin window takes one landing bank: a
-            landing-pad line whose kit segment form puts more than one stage per bit on the capture station gets
-            budgets.r_dly_lockup.<type>.pad_min_stations; other station buses' sites leave the window's 25-um landing zone.
+  LANDFACE  (opt-in, check / fix --landface --bound-rtl DIR; landface.py) no landing-pad segment on a dense core pin window:
+            a lockup-split pad line read by a FIRM u_pc_nk_* pipe register gets the out latch (the reader joins
+            budgets.r_dly_lockup.<family base>.out_latch_re), so its last segment no longer sits on the window.
 
     street_lanes.py check PLAN [--types RE] [--out JSON] [--landface --bound-rtl DIR [--ref-dirs D ..] [--repo DIR]]
     street_lanes.py fix   PLAN --types T1,T2 --out-plan NEW.json --ops OPS.json [--ledger L.json] [--no-destack] [--landface ...]
@@ -2104,13 +2104,11 @@ def cmd_fix(a):
         die_dir, repo = LF._setup(a)
         for tn in a.types.split(","):
             t, log = raw["partition_types"][tn], []
-            lo = LF.fix_type(raw, tn, t, LF._rtl(a.bound_rtl, tn, t), die_dir, repo, log)
-            for o in lo:                          # one op per path: the first old (base plan), the last value
-                hit = next((p_ for p_ in ops if p_["path"] == o["path"]), None)
-                if hit is None:
-                    ops.append(o)
-                else:
-                    hit["value"] = o["value"]
+            txt = LF._rtl(a.bound_rtl, tn, t)
+            if txt is None:
+                raise SystemExit(f"street_lanes fix --landface: no bound RTL for {tn} in {a.bound_rtl}")
+            lo = LF.fix_type(raw, tn, t, txt, die_dir, repo, log)
+            LF.merge_ops(ops, lo)
             ledger.setdefault(tn, {})["landface"] = log
             print(f"{tn}: landface {len(lo)} ops", *log, sep="\n    ")
     Path(a.out_plan).write_text(json.dumps(raw) + "\n")

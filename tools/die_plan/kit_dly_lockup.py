@@ -230,9 +230,12 @@ def apply(txt, seg=8, inst_re=DEFAULT_RE, cores=(), core_re=None, guard=None, ta
     return txt[:hdr_end] + body, lat, stats
 
 
-def apply_kit(rtl_dir, seg=8, tail_groups=0, core_types=(), cores=(), unchain=True, pad_min_stations=0, inst_seg=None):
+def apply_kit(rtl_dir, seg=8, tail_groups=0, core_types=(), cores=(), unchain=True, pad_min_stations=0, inst_seg=None, core_re=None):
     """gen_phys entry (budgets.r_dly_lockup): the post-pass on every staged *_bound.sv of the kit that instantiates a delay cell.
     inst_seg gives smaller segment limits for exact bound instance names, retaining the type default for all other lines.
+    core_re (plan key out_latch_re, LANDFACE 11-29): instances whose name fullmatches it read like a hard core, so a delay line
+    they read gets the out latch u_fl_<base>_o; e.g. u_pc_nk_u_t_0_0_n_a, the FIRM core-pin pipe register: without the latch the last
+    segment joins that anchor and sits on the core pins (cbn_q00 u_t00 n_a: 3,084 pad flops on a 5.1 pins/um window).
     Returns {file: stats}; writes each file in place (tmp + rename)."""
     out = {}
     for f in sorted(Path(rtl_dir).glob("*_bound.sv")):
@@ -240,7 +243,7 @@ def apply_kit(rtl_dir, seg=8, tail_groups=0, core_types=(), cores=(), unchain=Tr
         if "ot_dp_dly" not in src:
             continue
         txt, lat, stats = apply(src, seg=seg, tail_groups=tail_groups, core_types=core_types, cores=cores, unchain=unchain,
-                                pad_min_stations=pad_min_stations, inst_seg=inst_seg)
+                                pad_min_stations=pad_min_stations, inst_seg=inst_seg, core_re=core_re)
         if txt != src:
             tmp = f.with_name(f.name + ".dlk_tmp")
             tmp.write_text(txt)
