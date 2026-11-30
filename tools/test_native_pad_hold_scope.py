@@ -6,7 +6,8 @@ import tempfile
 import unittest
 
 HERE = Path(__file__).resolve().parent
-FILES = (("grt_nonport_hold.tcl", "ot_grt_native_pads"), ("orfs_hold_mm.tcl", "ot_hold_native_pads"))
+FILES = (("grt_nonport_hold.tcl", "ot_grt_native_pads"), ("orfs_hold_mm.tcl", "ot_hold_native_pads"),
+         ("die_plan/hold_guard_grt.tcl", "ot_hg_native_pads"), ("die_plan/post_route_drv/prd_hook.tcl", "ot_prd_native_pads"))
 SDC = """set pad_native_inputs [get_ports {pma_rx[*]}]
 # OT_NATIVE_PAD_INPUT pma_rck pma_rx[*] -265.0000 166.6000
 """
@@ -45,7 +46,9 @@ class NativePads(unittest.TestCase):
 
     def test_the_exception_lists_skip_the_native_ports(self):
         for name, _ in FILES:
-            self.assertIn("![dict exists $clock_sources $name] && ![dict exists $native $name]", (HERE / name).read_text(), name)
+            text = (HERE / name).read_text()
+            self.assertIn("![dict exists $clock_sources $name] && ![dict exists $native $name]", text, name)
+        self.assertIn("[get_full_name $pg_p] ni $::hg_native_ports", (HERE / "die_plan/pregrt_ff_hold.py").read_text())
 
 
 if __name__ == "__main__":

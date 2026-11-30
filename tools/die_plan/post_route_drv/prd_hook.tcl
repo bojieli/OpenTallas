@@ -451,6 +451,21 @@ if {$::env(OT_SETUP_MARGIN) ne ""} {
 # the non-clock inputs / to the outputs around the repair, then the exact SDC replay + write-back compare of that proc.
 # OWNER 11-07: nonport excludes only input-port starts; register-to-output and macro/internal hold remains core work.
 # Env unset (or any other value): the body runs exactly as before. Legacy reg2reg semantics are unchanged.
+set ::ot_prd_native_sdc [file join [file dirname [file normalize [info script]]] constraint.sdc]
+# NATIVE-PAD-HOLD (C-PMA-PORT-HOLD): input ports the golden SDC declares as native pad inputs ("# OT_NATIVE_PAD_INPUT <clock>
+# <selector> <min> <max>"): no parent peer view launches them, so they are never excepted from a hold repair.
+proc ot_prd_native_pads {sdc} {
+  set out [dict create]
+  if {$sdc eq "" || ![file exists $sdc]} { return $out }
+  set fh [open $sdc r]; set text [read $fh]; close $fh
+  foreach line [split $text "\n"] {
+    if {![string match {# OT_NATIVE_PAD_INPUT *} $line]} continue
+    set ports [get_ports -quiet [lindex $line 3]]
+    if {![llength $ports]} { error "native pad hold: empty OT_NATIVE_PAD_INPUT selector: $line" }
+    foreach port $ports { dict set out [get_full_name $port] 1 }
+  }
+  return $out
+}
 proc ot_prd_hold_scope {body} {
   if {[info exists ::ot_prd_expected_hold_scope] &&
       (![info exists ::env(OT_HOLD_REPAIR_SCOPE)] || $::env(OT_HOLD_REPAIR_SCOPE) ne $::ot_prd_expected_hold_scope)} {
@@ -501,8 +516,11 @@ proc ot_prd_hold_scope {body} {
     foreach source [get_property $clock sources] { dict set clock_sources [get_full_name $source] 1 }
   }
   set inputs {}
+  set native [dict create]
+  if {[llength [info commands ot_prd_native_pads]]} { set native [ot_prd_native_pads $::ot_prd_native_sdc] }
   foreach port [all_inputs] {
-    if {![dict exists $clock_sources [get_full_name $port]]} { lappend inputs $port }
+    set name [get_full_name $port]
+    if {![dict exists $clock_sources $name] && ![dict exists $native $name]} { lappend inputs $port }
   }
   set outputs {}
   if {$scope eq "reg2reg"} { set outputs [all_outputs] }

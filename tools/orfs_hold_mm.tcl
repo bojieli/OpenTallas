@@ -751,7 +751,8 @@ proc ot_hold_repair_scope {body} {
       foreach source [get_property $clock sources] { dict set clock_sources [get_full_name $source] 1 }
     }
     set inputs {}
-    set native [ot_hold_native_pads [expr {[info exists ::env(SDC_FILE)] ? $::env(SDC_FILE) : ""}]]
+    set native [dict create]
+    if {[llength [info commands ot_hold_native_pads]]} { set native [ot_hold_native_pads [expr {[info exists ::env(SDC_FILE)] ? $::env(SDC_FILE) : ""}]] }
     foreach port [all_inputs] {
       set name [get_full_name $port]
       if {![dict exists $clock_sources $name] && ![dict exists $native $name]} { lappend inputs $port }

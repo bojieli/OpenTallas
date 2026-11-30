@@ -232,7 +232,7 @@ set pg_dg [expr {$pg_guard - $pg_pm}]
 # OT_PREGRT_HOLD_PORTS=1 restores the old all-paths behaviour.
 set pg_np_scope [expr {![info exists ::env(OT_PREGRT_HOLD_PORTS)] || $::env(OT_PREGRT_HOLD_PORTS) ne "1"}]
 # KV-CTLPORT 11-23 (FABLE-UNC-KV, DIE-FIX-LEDGER rc114/rc126): OT_PREGRT_HOLD_PORTS=vclk excepts ONLY the forwarded ring inputs (hold_gate
-# hg_fwd_ports: timed on their own fclk, a die eye check) and the native pad inputs.  Every other input is a vclk-timed seam input (start_i,
+# hg_fwd_ports: timed on their own fclk, a die eye check; native pad inputs are always built, NATIVE-PAD-HOLD below).  Every other input is a vclk-timed seam input (start_i,
 # arst_n, cland_tstart_in, reset-spine ri_*, plain bins) whose seam contract the receiver has to BUILD (in_min is a receiver obligation: die
 # slack >= kit slack + seam_ps - die tap skew).  Measured KV 11-23: 1-5 such ends per type at -33..-165 ps (kv3_hroot start_i -105, arst_n
 # -104.5; kv3_hgi_v2 ri_head2 -165; kv3_pc_v3 ri_kvpc0 -106), a handful of delay cells each, while the ring bulk (5-10k ends) stays excepted.
@@ -456,7 +456,9 @@ proc pg_scope_begin {} {
   # Save the actual FF mode, including existing exceptions; restore it before reporting.
   set ::pg_scope_sdc [file join $::pg_grt_dir pregrt_ff_hold_scope.sdc]
   write_sdc -no_timestamp $::pg_scope_sdc
-  set ::pg_scope_in [all_inputs -no_clocks];set ::pg_scope_out [all_outputs]
+  set ::pg_scope_in {};set ::pg_scope_out [all_outputs]
+  # NATIVE-PAD-HOLD: native pad inputs stay in this scope too
+  foreach pg_p [all_inputs -no_clocks] { if {![info exists ::hg_native_ports] || [get_full_name $pg_p] ni $::hg_native_ports} { lappend ::pg_scope_in $pg_p } }
   if {[llength $::pg_scope_in]} {set_false_path -hold -from $::pg_scope_in}
   if {[llength $::pg_scope_out]} {set_false_path -hold -to $::pg_scope_out}
 }

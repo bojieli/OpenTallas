@@ -218,12 +218,15 @@ def _pop_clock_physical(a, b):
       clock.tap_group                       kit CTS tap cohorts (OT_TAP_GROUP_*): which die-clock tap a flop hangs on; no RTL.
       clock.landing_reader_start xy_um      the plan seat of an existing reader-START relay stage.  Only xy_um of a stage that
                                             exists on BOTH sides, and only [x, y] finite numbers; depth, the branch set, the
-                                            stage count, raw_reset and every other key must stay identical."""
+                                            stage count, raw_reset and every other key must stay identical.  With share_trunk the seats key the relay
+                                            instances, so nothing is exempt."""
     for x in (a, b):
         x.get("clock", {}).pop("tap_group", None)
     ra, rb = [x.get("clock", {}).get("landing_reader_start") for x in (a, b)]
     if not isinstance(ra, dict) or not isinstance(rb, dict):
         return
+    if ra.get("share_trunk") or rb.get("share_trunk"):
+        return    # share_trunk keys relay instances on (xy_um, raw_reset): a seat move would change the netlist
     ba, bb = ra.get("branches"), rb.get("branches")
     if not isinstance(ba, dict) or not isinstance(bb, dict):
         return
