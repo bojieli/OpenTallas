@@ -370,7 +370,8 @@ def test_apply_starts_the_post_apply_bind_in_a_copy_and_names_it(tmp_path):
     calls.clear()
     a.no_post_bind = True
     assert PA.cmd_apply(a, run=run, apply_fn=apply_fn, commit_fn=lambda C, r: "ok") == 0
-    assert not [x for x in calls if x[0] == "systemd-run"]
+    started = [x[x.index("--unit") + 1] for x in calls if x[0] == "systemd-run"]             # only the report-only full-die check
+    assert len(started) == 1 and started[0].startswith("pubgate-")
 
 
 def test_postbind_unit_prep_line_really_makes_the_copy(tmp_path):

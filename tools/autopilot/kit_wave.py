@@ -12346,6 +12346,11 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
             return 1
     logs = []
     plan_review = "" if (resume_reviewed or sp.get("private")) else plan_visual_refusal(sp, out, hub)
+    if plan_review and sp.get("dry_gen") and sp.get("plan_visual_report_only") and not sp.get("publish_place_prepare"):
+        # publish gate dry gen (OWNER 11-29): the review wait is recorded; it generates on.  A launch still has its own review check.
+        print(f"KW_STAGE plan_visual {now_s()} :: REPORT-ONLY {plan_review}", flush=True)
+        res["plan_visual_report"] = plan_review
+        plan_review = ""
     if plan_review:
         print(f"KW_STAGE plan_visual {now_s()} :: {plan_review}", flush=True)
         res.update(stage="plan_visual", verdict="FAIL", cls="PLAN-VISUAL", tail=plan_review)

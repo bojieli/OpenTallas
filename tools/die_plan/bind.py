@@ -9205,6 +9205,8 @@ def _plan_gate_pre(a):
         print("bind: plan_gate_pre explicit skip RELAYSINK")
     if os.environ.get("OT_PLAN_GATE_ADVISORY", "off") != "on":
         skip += ("ADVISORY",)            # PRE-REUSE-1125 (F-18): estimator lines (WARN ADV-*, never a FAIL) belong to the standalone PRE
+    # GATE-SPEEDUP (OWNER 11-29): the in-bind PRE runs the blocking classes only, so it can also reuse a block-tier PRE record
+    skip += tuple(c for c in getattr(getattr(G, "GP", None), "SKIP_IN_BLOCK", ()) if c not in skip)
     try:
         blob = Path(a.plan).read_bytes() + (Path(a.asbuilt).read_bytes() if a.asbuilt else b"") + str(base).encode()
         if "RELAYSINK" in requested:

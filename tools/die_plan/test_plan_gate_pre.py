@@ -86,8 +86,9 @@ def plan(tmp, keys=None, rows=None, asbuilt=None, name="plan.json"):
 
 
 def chk(*a, **k):
-    """FAIL findings only (WARN lines are advisory)"""
-    return [x for x in G.check(*a, **k) if x.startswith("FAIL")]
+    """what a check found: FAIL lines, and the report-only classes' lines (WARN REPORT-ONLY, GATE-SPEEDUP) read back as FAIL"""
+    fs = [x.replace("WARN REPORT-ONLY ", "FAIL ", 1) if x.startswith("WARN REPORT-ONLY ") else x for x in G.check(*a, **k)]
+    return [x for x in fs if x.startswith("FAIL")]
 
 
 def kinds(fs):

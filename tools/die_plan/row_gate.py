@@ -22,12 +22,15 @@ Steps (each timed in ROW-READY.seconds):
   2 APPLY    the rows on the base, in order -> DIR/tree/<plan dir>/plan_row_<lane>.json
   3 NORMALIZE row_normalize.py plan phase (reprice, bank legaliser, density tap names, retap)
   4 beside each other:
-      PRE-DIFF  plan_gate_pre.py check --base PLAN (base findings in a launch tree of TREE, cached; R8STALE is left to the R8
-                refresh + the strict bind, which is the authority on R8; ADVISORY runs in its own process beside, WARN only)
+      PRE-DIFF  plan_gate_pre.py check --tier block --base PLAN (base findings in a launch tree of TREE, cached): only the checks
+                that make a result wrong (gate_policy.py)
+      REPORT    the report-only PRE classes in their own process: the verdict never waits for them; ROW-READY.json is written
+                first and gets "advisories" added when they finish (GATE-SPEEDUP, OWNER 11-29)
       ELAB -> R8 -> BIND -> LAT
                 bind.py elab (always; its in-bind PRE off, PRE-DIFF is the PRE) -> bind.py r8-prepass (the bind head: bus_groups.json)
                 -> row_normalize.py tables (r8_refresh from it, ALWAYS before the bind; drift reported as fixed) -> bind.py bind --strict --all-gaps
-                --types T (auto = types the rows + normalize changed) -> LAT against probe_top for scoped geometry
+                --types T (auto = types the rows + normalize changed, plus their neighbours and types sharing a changed core or module,
+                gate_scope.py) -> LAT against probe_top for scoped geometry
                 or the full die top when a row changes planned lane prices
   5 ROW-READY DIR/ROW-READY.json (and DIR copy into --ledger): verdict READY only when apply, normalize, PRE-DIFF (0 new),
             elab, R8 refresh, strict bind (0 errors) and latency (0 FAIL) all pass; row / base / plan / as-built / changed tables
@@ -493,6 +496,59 @@ def apply_switch_knobs(env):
     os.environ.update({k: str(v) for k, v in env.items() if k.startswith(SWITCH_KNOBS)})
 
 
+def auto_scope(braw, raw):
+    """--types auto (GATE-SPEEDUP, OWNER 11-29): the changed types plus their neighbours and the types sharing a changed core / module
+    (gate_scope.py, bound types only).  A change that cannot be bounded to types (a global key) does not grow this gate into a
+    whole-die bind (its memory lease is for a scoped one): the changed types and their neighbours are bound, the record says
+    `unbounded` with the reasons, and the composed form's whole-die strict bind / publish gate (which check every type for such a
+    change) judge the rest.  -> (types, scope record)"""
+    import gate_scope as GS
+
+    used = {p.get("type") for p in raw.get("partitions") or []}
+    c = GS.closure(braw, raw)
+    rec = dict(unbounded=c["all"], why=c.get("why"), n_types=c.get("n_types"))
+    if not c["all"]:
+        rec.update(touched=c["touched"], shared=c["shared"], neighbours=c["neighbours"])
+        return [t for t in c["types"] if t in used], rec
+    seed = set(touched_bound_types(raw, braw)) | set(c.get("touched") or [])
+    near = {t for a in (GS.adjacency(braw), GS.adjacency(raw)) for x in seed for t in a.get(x, ())}
+    rec["note"] = "unbounded change: changed types + neighbours bound here; run --types all for a whole-die row gate"
+    return [t for t in sorted(seed | near) if t in used], rec
+
+
+def report_pre_cmd(L, prel, asbuilt, out_json):
+    """the report-only PRE classes alone (every blocking class skipped)"""
+    import gate_policy as GP
+    import plan_gate_pre as G
+
+    cmd = [sys.executable, "-I", "-B", "tools/die_plan/plan_gate_pre.py", "check", "--tree", str(L), "--plan", prel,
+           "--tier", "report", "--asbuilt", asbuilt, "--json", str(out_json)]
+    for c in G.CLASSES:
+        if c not in GP.REPORT_ONLY:
+            cmd += ["--skip", c]
+    return cmd
+
+
+def add_report(fa, out, ledger_file=None):
+    """wait for the report-only run and add its result to ROW-READY.json (and the ledger copy); the verdict is not touched"""
+    try:
+        _rc, s = fa.result()
+        rec = dict(n=len(json.loads((out / "pre_advisory.json").read_text()).get("advisories") or []), json=str(out / "pre_advisory.json"))
+    except Exception as e:  # noqa: BLE001 - report only
+        s, rec = None, dict(n=None, error=str(e)[:200], log=str(out / "logs/pre_advisory.log"))
+    for q in [out / "ROW-READY.json"] + ([Path(ledger_file)] if ledger_file else []):
+        try:
+            j = json.loads(q.read_text())
+            j["advisories"] = rec
+            j.setdefault("seconds", {})["pre_advisory"] = s
+            tmp = q.with_name(q.name + ".tmp")
+            tmp.write_text(json.dumps(j, indent=1, default=str) + "\n")
+            os.replace(tmp, q)
+        except (OSError, ValueError):
+            pass
+    print(f"ROW-GATE REPORT-ONLY done: {rec.get('n')} advisory line(s) in {s} s")
+
+
 # ------------------------------------------------------------------ the gate
 def gate(a):
     t_all = time.time()
@@ -733,7 +789,7 @@ def gate(a):
         done("NOT", f"normalize could not legalise {nfail}")
     R["plan"] = dict(path=str(plan), rel=os.path.relpath(plan, tree), sha256=sha(plan))
     if a.types == "auto":
-        types = touched_bound_types(raw, braw)
+        types, R["scope"] = auto_scope(braw, raw)
     elif a.types == "all":
         types = []
     else:
@@ -769,7 +825,7 @@ def gate(a):
     # 4 PRE-DIFF beside ELAB -> R8 -> BIND -> LAT
     def pre():
         cmd = [sys.executable, "-I", "-B", "tools/die_plan/plan_gate_pre.py", "check", "--tree", str(L), "--plan", prel,
-               "--base", a.base, "--asbuilt", a.asbuilt, "--skip", "R8STALE", "--skip", "ADVISORY",
+               "--tier", "block", "--base", a.base, "--asbuilt", a.asbuilt, "--skip", "R8STALE", "--skip", "ADVISORY",
                "--json", str(out / "pre.json")]
         for c in BOUND_PRE_CLASSES:                       # ROW-OWN-BIND (FABLE-FLOW-0247 1.11): run after the bind, on it (bound PRE below)
             cmd += ["--skip", c]
@@ -778,14 +834,9 @@ def gate(a):
         rc, s = run_logged(cmd, str(L), dict(base_env), str(out / "logs/pre.log"))
         return rc, s
 
-    def adv():                                            # ADVISORY (WARN only, ~400 s of a KV PRE) runs beside, off the gating path
-        import plan_gate_pre as G
-        cmd = [sys.executable, "-I", "-B", "tools/die_plan/plan_gate_pre.py", "check", "--tree", str(L), "--plan", prel,
-               "--asbuilt", a.asbuilt, "--json", str(out / "pre_advisory.json")]
-        for c in G.CLASSES:
-            if c != "ADVISORY":
-                cmd += ["--skip", c]
-        return run_logged(cmd, str(L), dict(base_env), str(out / "logs/pre_advisory.log"))
+    def adv():                                            # report-only classes (ADVISORY 44 min - 4 h on S81) run beside; the verdict never waits
+        return run_logged(report_pre_cmd(L, prel, a.asbuilt, out / "pre_advisory.json"), str(L), dict(base_env),
+                          str(out / "logs/pre_advisory.log"))
 
     def chain():
         B = out / "bind"
@@ -833,16 +884,14 @@ def gate(a):
             r["lat"], s["lat"] = run_logged(lat_cmd, str(L), dict(base_env), str(out / "logs/latency.log"))
         return r, s
 
-    with CF.ThreadPoolExecutor(3) as ex:
-        fp, fc, fa = ex.submit(pre), ex.submit(chain), ex.submit(adv)
+    report_ex = CF.ThreadPoolExecutor(1)
+    fa = report_ex.submit(adv)
+    report_ex.shutdown(wait=False)
+    with CF.ThreadPoolExecutor(2) as ex:
+        fp, fc = ex.submit(pre), ex.submit(chain)
         (pre_rc, sec["pre"]), (cr, cs) = fp.result(), fc.result()
-        _arc, sec["pre_advisory"] = fa.result()
     sec.update(cs)
-    try:
-        R["advisories"] = dict(n=len(json.loads((out / "pre_advisory.json").read_text()).get("advisories") or []),
-                               json=str(out / "pre_advisory.json"))
-    except (OSError, ValueError):
-        R["advisories"] = dict(n=None, log=str(out / "logs/pre_advisory.log"))
+    R["advisories"] = dict(n=None, running=True, log=str(out / "logs/pre_advisory.log"))
     try:
         pj = json.loads((out / "pre.json").read_text())
     except (OSError, ValueError):
@@ -908,6 +957,7 @@ def gate(a):
         R["bind_paths"] = relocate_bind_paths(out / "bind", gone, src, out / "bind_inputs")
         print(f"row_gate: bind paths re-pointed off the deleted fork: {R['bind_paths']}", flush=True)
     rc = finish()                                         # ROW-READY first: the 50 GB fork delete is not on the reader's path
+    add_report(fa, out, R.get("ledger_file"))             # the report-only run still reads the launch tree: wait here, after the verdict
     if not a.keep_tree and not getattr(a, "cow", False):
         for p in (L, tree) if not a.keep_fork else (L,):
             ot_delete(p, log)
@@ -1104,6 +1154,7 @@ def gendry_pre_cmd(L, prel, base, asbuilt, bind_dir, out_json, base_tree=None):
     for c in G.CLASSES:
         if c not in BOUND_PRE_CLASSES:
             cmd += ["--skip", c]
+    cmd += ["--tier", "block"]
     if base_tree:
         cmd += ["--base-tree", str(base_tree)]
     return cmd

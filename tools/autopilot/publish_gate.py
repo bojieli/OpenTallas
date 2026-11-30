@@ -1,6 +1,15 @@
 #!/usr/bin/env python3
 """publish_gate: the pre-apply gate every tree switch must pass (PUBLISH-GATE, FABLE-FLOW-2000 class B, third request).
 
+GATE-SPEEDUP (OWNER 11-29 ~23:00): the gate BLOCKS only on what makes a result wrong: schema (a plan that cannot bind), G0 (die
+rules), the blocking PRE classes (generation, netlist, latency; tools/die_plan/gate_policy.py), tree content (hashes, contained),
+dry_gen (generation), topology (kit netlist, every bound type), peer_abi MISMATCH (cross-die connectivity), apply_guard (the live
+plan: signed types, die off).  REPORT-ONLY: report-only PRE classes, plan / image review (dry_gen records the visual wait and
+generates on; an apply_guard that finds only visual waits is REPORT), foreign_tree, bound_params.  The cheap checks run first
+(schema, hashes); PRE, G0 and topology then run at the same time.  `run --full` (started in the
+background after an apply) repeats it with every PRE class against the plan the apply replaced, writes <manifest>.full.json and
+posts an ALERT when a blocking check fails or could not judge.
+
 Three KV trees (D3, D5, D8) failed only after the switch: D5 in pilot GEN (face_guard hash != provenance, 3 wrong frozen view
 files), D8 in PRE/G0 (advisory clock.die_tree unknown to the schema).  Publish checked that files were copied, not that gen and
 PRE/G0 accept them.  This gate runs, on the gen host that holds the tree and before apply_reviewed_tree_marker.py applies it:
@@ -62,6 +71,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent if "__file__" in globals() else Path(".")   # shipped inline to the gen host (-c): no file
@@ -70,6 +80,13 @@ if "__file__" in globals() and str(HERE) not in sys.path:      # python3 -I does
 SCHEMA_ID = "opentallas.publish_gate.v1"
 CHECKS = ("schema", "pre_g0", "hashes", "contained", "dry_gen")
 PEER_DIES = ("qwen_compute", "qwen_kvsys", "s81", "s81_head")      # dies with a cross-die ABI pair (peer_abi.DIE_ROLE)
+BLOCK_ON_FAIL = ("peer_abi", "topology", "apply_guard")           # judged only when they FAIL (UNKNOWN / ADVISORY / REPORT never block)
+
+
+def blocking_failures(checks):
+    """-> the names of the checks that block: a required check that is not PASS, or a FAIL of BLOCK_ON_FAIL"""
+    bad = [c for c in CHECKS if ((checks or {}).get(c) or {}).get("verdict") != "PASS"]
+    return bad + [c for c in BLOCK_ON_FAIL if ((checks or {}).get(c) or {}).get("verdict") == "FAIL"]
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
 
 
@@ -113,13 +130,7 @@ def require_pass(C, die, tree, want, plan_sha256):
     for k, v in (("schema", SCHEMA_ID), ("die", die), ("tree", tree), ("manifest_hash", want), ("plan_sha256", plan_sha256)):
         if r.get(k) != v:
             return f"publish gate: record {p.name} {k} {str(r.get(k))[:80]!r} != candidate {str(v)[:80]!r}"
-    bad = [c for c in CHECKS if ((r.get("checks") or {}).get(c) or {}).get("verdict") != "PASS"]
-    if ((r.get("checks") or {}).get("peer_abi") or {}).get("verdict") == "FAIL":
-        bad.append("peer_abi")
-    if ((r.get("checks") or {}).get("topology") or {}).get("verdict") == "FAIL":
-        bad.append("topology")
-    if ((r.get("checks") or {}).get("apply_guard") or {}).get("verdict") == "FAIL":
-        bad.append("apply_guard")
+    bad = blocking_failures(r.get("checks"))
     if r.get("verdict") != "PASS" or bad:
         return f"publish gate: record {p.name} is {r.get('verdict')}, checks not PASS: {','.join(bad) or '-'}"
     return ""
@@ -485,6 +496,17 @@ def peer_abi_check(tree, plan, bind_out, peers, tool_root=None, die=None):
     return rec
 
 
+def topology_jobs(environ=None, ncpu=None):
+    """parallel kit-rtl workers of the topology check: $OT_PUBGATE_TOPOLOGY_JOBS, else the admitted threads (8..32).  A kit-rtl of the
+    S81 die peaks under 1 GB (measured 11-29) and runs 1.5-3 min; 8 workers took 8510 s for 403 types."""
+    env = os.environ if environ is None else environ
+    if env.get("OT_PUBGATE_TOPOLOGY_JOBS"):
+        return str(env["OT_PUBGATE_TOPOLOGY_JOBS"])
+    t = env.get("OT_HEAVY_THREADS") or env.get("OT_RUN_THREADS") or ""
+    n = int(t) if t.isdigit() else (ncpu or os.cpu_count() or 8) // 4
+    return str(min(32, max(8, n)))
+
+
 def topology_check(tree, plan, asbuilt, bind_out, work, dp, topology_base=None):
     """C-ISTATION-PACKED-DELAY (COORD FLOW-1047 item 1, BLOCKING): kit_rtl + kit_topology on EVERY bound type of the candidate (tools/die_plan/
     kit_topology_dry.py, rt tools), so an adopted plan cannot hold a type whose kit chain dies before synthesis.  FAIL lists the types; UNKNOWN
@@ -502,9 +524,7 @@ def topology_check(tree, plan, asbuilt, bind_out, work, dp, topology_base=None):
     if topology_base:
         argv += ["--baseline-plan", str(topology_base["plan"]), "--baseline-bind", str(topology_base["bind_out"]),
                  "--baseline-tree", str(topology_base["tree"])] + (["--baseline-asbuilt", str(topology_base["asbuilt"])] if topology_base.get("asbuilt") else [])
-    jobs = os.environ.get("OT_PUBGATE_TOPOLOGY_JOBS")
-    if jobs:
-        argv += ["--jobs", jobs]
+    argv += ["--jobs", topology_jobs()]
     rc, txt = _sub(argv, tree)
     try:
         r = json.loads(Path(out).read_text())
@@ -585,8 +605,10 @@ def apply_guard_verdict(plan, die, only_items):
             flight.append(t)
         else:
             other[t] = ws[0][:200]
-    out = {"verdict": "FAIL" if bad else "PASS", "die": die, "n_only_items": len(only_items), "eligible": eligible, "in_flight": flight,
-           "other_skips": other, "findings": bad}
+    # OWNER 11-29: a plan / image review wait is report-only; anything else that keeps an only_item from launching still blocks
+    review_only = bool(bad) and all(b["reason"].startswith("WAIT-PLAN-VISUAL") for b in bad)
+    out = {"verdict": "REPORT" if review_only else "FAIL" if bad else "PASS", "die": die, "n_only_items": len(only_items), "eligible": eligible,
+           "in_flight": flight, "other_skips": other, "findings": bad}
     if not bad and plan.get("visual_error"):      # P-FALSE-GREEN: the plan-visual ledger could not be read, so no wait was judged: not a PASS
         out["verdict"], out["why"] = "UNKNOWN", "APPLY-GUARD: " + str(plan["visual_error"])[:300]
     if plan.get("visual_error"):
@@ -645,7 +667,7 @@ def apply_guard_check(cfg_text, die, only_items, coord, kit_wave=None, run=subpr
         if derive:
             items, extra = apply_guard_derived_items(pj, die, cfg_text)
             r = apply_guard_verdict(pj, die, items)
-            if r.get("verdict") in ("PASS", "FAIL"):
+            if r.get("verdict") in ("PASS", "FAIL", "REPORT"):
                 r["derived"] = True
                 r.update(extra)
             return r
@@ -674,7 +696,7 @@ def fail_tail(text, n=900, max_fail=12):
 
 
 def _run_static(tree, plan, asbuilt=None, plan_sha256=None, work=None, g0_baseline=None, rows_proofs=None, scan=None, scan_asbuilt=None,
-               bind_out=None, band_base=None, remap_base=None, native_reset_receipt=None, tool_root=None, pre_baseline=None, peers=None, die=None, die_ctree=None, topology_base=None):
+               bind_out=None, band_base=None, remap_base=None, native_reset_receipt=None, tool_root=None, pre_baseline=None, peers=None, die=None, die_ctree=None, topology_base=None, full=False):
     """-> {schema, pre_g0, hashes: {verdict, ...}}.  PRE/G0/schema run the rt tools (tool_root = the executing rt checkout, PUBGATE-PREG0 11-23) when
     it has them, else the TREE's own copy; python3 -I.  The tree copy is frozen at its cut, so rt fixes (FLOW-OPS fail-closed LANDREMAP) never reached it."""
     tree, plan = str(tree), str(plan)
@@ -688,6 +710,18 @@ def _run_static(tree, plan, asbuilt=None, plan_sha256=None, work=None, g0_baseli
     # schema.py imports its sibling modules; python3 -I drops the script directory from sys.path, so put the tree's in
     rc, txt = _sub([py, "-I", "-c", "import sys; sys.path.insert(0, %r); import schema; sys.exit(schema.main(['schema.py', 'validate', %r]))" % (dp, plan)], tree)
     res["schema"] = {"verdict": "PASS" if rc == 0 else "FAIL", "rc": rc, "tail": txt[-1500:]}
+    # cheap checks first (GATE-SPEEDUP): tree content, plan inside the tree, tool files.  A failure here stops before the long steps.
+    finds, n = check_hashes(tree, plan, plan_sha256)
+    res["hashes"] = {"verdict": "PASS" if not finds and n else "FAIL", "views": n, "findings": finds[:40],
+                     **({"why": "no landing_evidence view found under the tree"} if not n and not finds else {})}
+    cf = check_contained(tree, plan) + check_proofs_contained(tree, rows_proofs)
+    res["contained"] = {"verdict": "PASS" if not cf else "FAIL", "findings": cf}
+    stop = [c for c in ("schema",) if res[c]["verdict"] != "PASS"] + (["hashes"] if finds else [])
+    if stop and not full:
+        why = "SKIPPED: cheap check(s) failed first: " + ", ".join(stop)
+        res["pre_g0"] = {"verdict": "FAIL", "skipped": True, "why": why, "tools": tools_src, "tools_dir": dp}
+        res["topology"] = {"verdict": "UNKNOWN", "why": why}
+        return res
     Path(work).mkdir(parents=True, exist_ok=True)
     pre_tree, rc1, t1 = tree, 0, ""
     if tools_src == "rt":
@@ -721,8 +755,11 @@ def _run_static(tree, plan, asbuilt=None, plan_sha256=None, work=None, g0_baseli
     if (asbuilt and bind_out and os.path.isfile(os.path.join(str(bind_out), "asbuilt.json")) and pre_tool.is_file()
             and "--elab-dir" in pre_tool.read_text(errors="replace")):
         pre += ["--elab-dir", str(bind_out)]
-    if rc1 == 0:
-        rc1, t1 = _sub(pre, pre_tree)
+    pre_json = os.path.join(work, "pre_gate.json")
+    if "--tier" in pre_options:
+        pre += ["--tier", "all" if full else "block", "--json", pre_json]
+        if os.path.exists(pre_json):
+            os.unlink(pre_json)                            # never accept a stale record after a crashed checker
     g0_dir = tempfile.mkdtemp(prefix="g0-", dir=work)  # never accept a stale report after a crashed checker
     g0 = [py, "-I", os.path.join(dp, "check.py"), plan, "--quiet", "--out", g0_dir]
     # LANDING-BAND-CORE (COORD 11-22): the die's live plan of record is the base: its band x core overlaps are inherited (WARN), new ones ERROR.
@@ -740,7 +777,20 @@ def _run_static(tree, plan, asbuilt=None, plan_sha256=None, work=None, g0_baseli
         g0 += ["--die-ctree", str(die_ctree)]
     if tools_src == "rt" and g0_tool.is_file() and "--repo-root" in g0_tool.read_text(errors="replace"):
         g0 += ["--repo-root", tree]
-    rc2, t2 = _sub(g0, tree)
+
+    # PRE, G0 and the topology check read the same published tree and write separate dirs: they run at the same time
+    def timed(name, fn):
+        t0 = time.time()
+        try:
+            return fn()
+        finally:
+            secs[name] = round(time.time() - t0, 1)
+    secs = {}
+    with ThreadPoolExecutor(max_workers=3) as ex:
+        f_pre = ex.submit(timed, "pre", lambda: _sub(pre, pre_tree) if rc1 == 0 else (rc1, t1))
+        f_g0 = ex.submit(timed, "g0", lambda: _sub(g0, tree))
+        f_top = ex.submit(timed, "topology", lambda: topology_check(tree, plan, asbuilt, bind_out, work, dp, topology_base))
+        (rc1, t1), (rc2, t2), topo = f_pre.result(), f_g0.result(), f_top.result()
     try:
         g0_report = json.loads(Path(g0_dir, "g0_report.json").read_text())
     except (OSError, ValueError):
@@ -754,18 +804,20 @@ def _run_static(tree, plan, asbuilt=None, plan_sha256=None, work=None, g0_baseli
         pre_failure = pre_failure_record(t1, pre_tree, plan, plan_sha256)
         if pre_failure:
             res["pre_g0"]["pre_failure"] = pre_failure
-    finds, n = check_hashes(tree, plan, plan_sha256)
-    res["hashes"] = {"verdict": "PASS" if not finds and n else "FAIL", "views": n, "findings": finds[:40],
-                     **({"why": "no landing_evidence view found under the tree"} if not n and not finds else {})}
-    cf = check_contained(tree, plan) + check_proofs_contained(tree, rows_proofs)
-    res["contained"] = {"verdict": "PASS" if not cf else "FAIL", "findings": cf}
+    res["pre_g0"]["seconds"] = {k: secs.get(k) for k in ("pre", "g0")}
+    try:
+        warns = (json.loads(Path(pre_json).read_text()).get("pre_record") or {}).get("warns") or []
+        ro = [w for w in warns if w.startswith("WARN REPORT-ONLY ")]
+        res["pre_g0"]["report_only"] = {"n": len(ro), "lines": [w[:300] for w in ro[:40]]}
+    except (OSError, ValueError, AttributeError):
+        pass
     # ADVISORY (r693/r704: the gate is a report): not in CHECKS, so it never changes the verdict; the record's advisory list names it
     ft = check_foreign_trees(tree, [plan, asbuilt] + list(scan or []), [asbuilt] + list(scan_asbuilt or []), bind_out)
     res["foreign_tree"] = {"verdict": "PASS" if not ft else "ADVISORY", "advisory": True, "n": len(ft), "findings": ft[:40]}
     bp = check_bound_params(tree, bind_out)
     res["bound_params"] = {"verdict": "PASS" if not bp else "ADVISORY", "advisory": True, "n": len(bp), "findings": bp[:40]}
     res["peer_abi"] = peer_abi_check(tree, plan, bind_out, peers, tool_root, die)
-    res["topology"] = topology_check(tree, plan, asbuilt, bind_out, work, dp, topology_base)
+    res["topology"] = topo
     return res
 
 
@@ -805,7 +857,8 @@ def _admit_static_host(source, work, requested, wait, *args):
         command = [sys.executable, "-I", "-c", inline, str(script), "static", *args]
         if not live:
             # The PRE pool budgets 4 GiB per worker. Leave headroom for the parent process.
-            command = ["/usr/local/bin/ot-heavy", "--mem", str(8 + 4 * threads), "--max-wait", wait, "--", *command]
+            # + 64 GB: G0 and the topology kit-rtl workers (< 1 GB each) now run beside the PRE pool
+            command = ["/usr/local/bin/ot-heavy", "--mem", str(72 + 4 * threads), "--max-wait", wait, "--", *command]
         return subprocess.run(command, env=env).returncode
 
 
@@ -824,7 +877,7 @@ def static_kit_rtl_env(cfgd):
 
 
 def static_remote(host, work_dir, tree, plan, asbuilt, plan_sha256, runner=subprocess.run, hub_names=("localhost",), g0_baseline=None,
-                  rows_proofs=None, scan=None, scan_asbuilt=None, bind_out=None, band_base=None, remap_base=None, native_reset_receipt=None, tool_root=None, pre_baseline=None, peers=None, die=None, die_ctree=None, topology_base=None, extra_env=None):
+                  rows_proofs=None, scan=None, scan_asbuilt=None, bind_out=None, band_base=None, remap_base=None, native_reset_receipt=None, tool_root=None, pre_baseline=None, peers=None, die=None, die_ctree=None, topology_base=None, extra_env=None, full=False):
     """Run the exact static checker with local admission on the host holding its prepared inputs."""
     q = shlex.quote
     # PRE knobs the caller set, plus the candidate's script-mode kit_rtl (extra_env): the gate host has no kit_wave.json
@@ -852,6 +905,7 @@ def static_remote(host, work_dir, tree, plan, asbuilt, plan_sha256, runner=subpr
            + (f" --die-ctree {q(str(die_ctree))}" if die_ctree else "")
            + (f" --tool-root {q(str(tool_root))}" if tool_root else "")
            + (f" --die {q(str(die))}" if die else "")
+           + (" --full" if full else "")
            + "".join(f" --peer {q(d + '=' + str(t) + (':' + str(b) if b else ''))}" for d, (t, b) in sorted((peers or {}).items())))
     argv = ["bash", "-c", cmd] if host in hub_names else ["ssh", "-o", "ConnectTimeout=20", "-n", "-o", "BatchMode=yes", "-o", "ControlPath=none", host, "bash -c " + q(cmd)]
     p = runner(argv, capture_output=True, text=True, timeout=4 * STEP_TIMEOUT_S + 600)
@@ -919,6 +973,8 @@ def dry_gen(cfg_text, die, item, kind, work_root, hub, gen_host, run_unit=True, 
         if not sp.get("gen_tools_manifest_sha"):
             sp.update(KW.rt_tools_fields(cfg, die))
     sp.update(dry_gen=True, gen_host=gen_host)
+    if not prepare_place:
+        sp["plan_visual_report_only"] = True            # OWNER 11-29: a plan / image review wait is reported, the dry gen generates on
     jd.mkdir(parents=True, exist_ok=True)
     (jd / "spec.json").write_text(json.dumps(sp, indent=1))
     out = {"verdict": "FAIL", "item": item, "kind": kind, "gen_host": gen_host, "dir": str(jd), "spec_src": sp.get("src")}
@@ -939,6 +995,8 @@ def dry_gen(cfg_text, die, item, kind, work_root, hub, gen_host, run_unit=True, 
     except (OSError, ValueError):
         res = {}
     out.update(rc=p.returncode, stage=res.get("stage"), result=res.get("verdict"))
+    if res.get("plan_visual_report"):
+        out["plan_visual_report"] = str(res["plan_visual_report"])[:600]
     out.update(PGO.seal(jd, p.returncode))
     if res.get("verdict") == "DRY-PASS" and p.returncode == 0:
         out["verdict"] = "PASS"
@@ -957,6 +1015,8 @@ def write_record(C, rec, commit=False, runner=subprocess.run, scratch=None):
     """the coord record the apply reads.  A run without --commit never overwrites a COMMITTED coord record (11-29): it writes
     <scratch>/<die>/<manifest>.json instead and says so."""
     p = record_path(C, rec["die"], rec["manifest_hash"])
+    if rec.get("full"):                                   # the after-apply full check never overwrites the record the apply read
+        p = p.with_name(p.stem + ".full.json")
     if not commit and p.is_file() and subprocess.run(["git", "-C", str(C), "ls-files", "--error-unmatch", str(p.relative_to(C))],
                                                      capture_output=True).returncode == 0:
         p = Path(scratch or os.path.expanduser("~/.local/state/publish-gate/records")) / rec["die"] / p.name
@@ -975,7 +1035,7 @@ def write_record(C, rec, commit=False, runner=subprocess.run, scratch=None):
 
 
 def run_gate(C, obj, expect_source, expect_event, item=None, kind="type", work=None, hub=None, commit=False, run_unit=True, 
-             static_fn=None, dry_fn=None, TC=None, gen_host=None, static_host=None, prepare_place=False, guard_fn=None):
+             static_fn=None, dry_fn=None, TC=None, gen_host=None, static_host=None, prepare_place=False, guard_fn=None, full=False):
     marker = dict(obj.get("marker", obj))
     die, tree = marker["die"], marker["tree"]
     want = marker.get("manifest_hash") or marker["src_manifest_sha"]
@@ -983,6 +1043,8 @@ def run_gate(C, obj, expect_source, expect_event, item=None, kind="type", work=N
     hosts = list((marker.get("config") or {}).get("gen_hosts") or marker.get("hosts") or [])
     rec = {"schema": SCHEMA_ID, "die": die, "tree": tree, "manifest_hash": want, "plan": plan, "plan_sha256": plan_sha, "hosts": hosts,
            "t": time.time(), "checks": {}, "verdict": "FAIL"}
+    if full:
+        rec["full"] = True
     hub = hub or os.environ.get("OT_HUB_NAME") or socket.gethostname()
     work = work or os.path.expanduser("~/.local/state/publish-gate")
     try:
@@ -1010,11 +1072,17 @@ def run_gate(C, obj, expect_source, expect_event, item=None, kind="type", work=N
         pre_baseline = None
         if live.get("src") == expect_source and live.get("event") == expect_event and live.get("plan") != plan:
             pre_baseline = live.get("plan")
+        full_prior = (marker.get("full_prior") or obj.get("full_prior") or {}) if full else {}
+        if full_prior.get("plan") and full_prior.get("plan") != plan:      # after the switch the live plan IS the candidate
+            pre_baseline = band_base = full_prior["plan"]
+            rec["band_base"] = band_base
         rec["pre_baseline"] = pre_baseline
         # TOPOLOGY baseline: the live event's own kit_rtl / kit_topology results are the comparison for the candidate's failures (pre-existing ones are HELD)
         topology_base = None
-        if pre_baseline and (live.get("kit_rtl") or {}).get("bind_out") and live.get("src"):
-            topology_base = dict(plan=live["plan"], bind_out=live["kit_rtl"]["bind_out"], asbuilt=live["kit_rtl"].get("asbuilt"), tree=live["src"])
+        base_ev = full_prior if full_prior.get("plan") else live
+        if pre_baseline and (base_ev.get("kit_rtl") or {}).get("bind_out") and base_ev.get("src"):
+            topology_base = dict(plan=base_ev["plan"], bind_out=base_ev["kit_rtl"]["bind_out"], asbuilt=base_ev["kit_rtl"].get("asbuilt"),
+                                 tree=base_ev["src"])
         rec["topology_baseline"] = topology_base
         remap_base = marker.get("remap_base") or obj.get("remap_base")
         native_reset_receipt = marker.get("native_reset_receipt") or obj.get("native_reset_receipt")
@@ -1074,7 +1142,7 @@ def run_gate(C, obj, expect_source, expect_event, item=None, kind="type", work=N
                                                                        bind_out=bind_out, band_base=band_base, remap_base=remap_base,
                                                                        native_reset_receipt=native_reset_receipt, tool_root=rt_root(),
                                                                        pre_baseline=pre_baseline, peers=peers, die=die, die_ctree=die_ctree, topology_base=topology_base,
-                                                                       extra_env=static_kit_rtl_env(cfgd))))(
+                                                                       extra_env=static_kit_rtl_env(cfgd), **({"full": True} if full else {}))))(
                 pre_host, tree, plan, marker.get("asbuilt"), plan_sha)
             pre_failure = (st.get("pre_g0") or {}).get("pre_failure")
             if pre_failure:
@@ -1086,14 +1154,32 @@ def run_gate(C, obj, expect_source, expect_event, item=None, kind="type", work=N
             rec["gate_s"] = round(time.time() - t0, 1)
     except Exception as e:                         # a gate that cannot run is a FAIL, never a pass
         rec["checks"].setdefault("gate", {"verdict": "FAIL", "why": f"{type(e).__name__}: {e}"[:600]})
-    rec["verdict"] = ("PASS" if all((rec["checks"].get(c) or {}).get("verdict") == "PASS" for c in CHECKS)
-                      and (rec["checks"].get("peer_abi") or {}).get("verdict") != "FAIL"
-                      and (rec["checks"].get("topology") or {}).get("verdict") != "FAIL"
-                      and (rec["checks"].get("apply_guard") or {}).get("verdict") != "FAIL" else "FAIL")
+    rec["blocking"] = blocking_failures(rec["checks"]) + (["gate"] if "gate" in rec["checks"] else [])
+    rec["verdict"] = "PASS" if not rec["blocking"] else "FAIL"
     # COORD 11-18 (optimistic launch): the gate is advisory for an optimistic apply; the record lists what a reader should look at
     rec["advisory"] = sorted(c for c, v in rec["checks"].items() if (v or {}).get("verdict") != "PASS")
     write_record(C, rec, commit, scratch=os.path.join(str(work), "records"))
     return rec
+
+
+def not_judged(rec):
+    """checks of a full run that ended without a judgement: never a silent pass"""
+    out = []
+    for c, v in (rec.get("checks") or {}).items():
+        v = v or {}
+        if c in ("topology", "peer_abi") and v.get("verdict") in ("UNKNOWN", "ADVISORY"):
+            out.append(f"{c} {v.get('verdict')}")
+        elif v.get("skipped") or "no PG_STATIC line" in str(v.get("why", "")):
+            out.append(f"{c} NOT RUN")
+    return out
+
+
+def alert_text(rec):
+    why = "; ".join(f"{c}: {str((rec['checks'].get(c) or {}).get('why') or (rec['checks'].get(c) or {}).get('tail') or '')[-200:]}" for c in rec.get("blocking") or [])
+    nj = not_judged(rec)
+    return (f"ALERT FULL-DIE-CHECK [publish_gate] {rec['die']} tree {rec['tree']} (plan {str(rec['plan_sha256'])[:12]}): "
+            + (f"the after-apply full check found BLOCKING-class failure(s) {','.join(rec.get('blocking') or [])}. {why[:700]} " if rec.get("blocking") else "")
+            + (f"NOT JUDGED: {', '.join(nj)}. " if nj else "") + f"Record {rec.get('record_file')}")
 
 
 def main(argv=None):
@@ -1109,6 +1195,8 @@ def main(argv=None):
     r.add_argument("--commit", action="store_true", help="commit the record with bin/coord-commit.sh")
     r.add_argument("--work")
     r.add_argument("--hub")
+    r.add_argument("--full", action="store_true", help="check every type and every PRE class; record <manifest>.full.json")
+    r.add_argument("--alert-lane", help="with --full: post an ALERT to this lane when a blocking check fails")
     r.add_argument("--prepare-place", action="store_true", help="prepare the exact private placement kit during publication GEN")
     r.add_argument("--static-host", help="host for the static checks when the plan sidecars live only there (DEBUGGING only: a gate that needs it is a FAIL on `contained`; default: the gen host)")
     r.add_argument("--gen-host", help="run the static checks and the dry gen on this gen host of the die")
@@ -1127,6 +1215,7 @@ def main(argv=None):
     s.add_argument("--native-reset-receipt", help="HEAD native reset release receipt for G0 (candidate.native_reset_receipt)")
     s.add_argument("--die-ctree", help="die clock Verilog of the cut for the G0 START tap port check (candidate.die_ctree)")
     s.add_argument("--tool-root", help="rt checkout whose tools/die_plan runs PRE/G0 (default: the tree's own copy); ignored when it lacks them")
+    s.add_argument("--full", action="store_true", help="every type and every PRE class (the report-only background run after an apply)")
     s.add_argument("--die", help="candidate die name (default: from the plan path)")
     s.add_argument("--peer", action="append", default=[], help="live peer DIE=TREE[:BIND_OUT] for the P-PEER-ABI check (normally shipped by run from the coord config)")
     s.add_argument("--topology-base-json", help="live event {plan, bind_out, asbuilt, tree}: topology failures identical on it are HELD (normally shipped by run)")
@@ -1146,6 +1235,7 @@ def main(argv=None):
                                                    native_reset_receipt=a.native_reset_receipt, tool_root=a.tool_root,
                                                    pre_baseline=a.pre_baseline, die=a.die, die_ctree=a.die_ctree,
                                                    topology_base=json.loads(a.topology_base_json) if a.topology_base_json else None,
+                                                   full=a.full,
                                                    peers={d: tuple((v.partition(":")[0], v.partition(":")[2] or None)) for d, _, v in (x.partition("=") for x in a.peer)})))
         return 0
     if a.cmd == "check":
@@ -1153,7 +1243,11 @@ def main(argv=None):
         print(why or "PASS")
         return 1 if why else 0
     obj = json.loads(Path(a.candidate).read_text())
-    rec = run_gate(a.coord, obj, a.expect_source, a.expect_event, a.item, a.kind, a.work, a.hub, a.commit, gen_host=a.gen_host, static_host=a.static_host, prepare_place=a.prepare_place)
+    rec = run_gate(a.coord, obj, a.expect_source, a.expect_event, a.item, a.kind, a.work, a.hub, a.commit, gen_host=a.gen_host, static_host=a.static_host, prepare_place=a.prepare_place, full=a.full)
+    if a.full and a.alert_lane and (rec["verdict"] != "PASS" or not_judged(rec)):
+        r = subprocess.run(["bash", str(Path(a.coord) / "bin/post.sh"), a.alert_lane, alert_text(rec)], capture_output=True, text=True, timeout=600)
+        if r.returncode:
+            print(f"publish_gate: ALERT POST FAILED (rc {r.returncode}): {alert_text(rec)}", file=sys.stderr)
     summary = dict(rec, checks={c: (x or {}).get("verdict") for c, x in rec["checks"].items()})
     pre_failure = (rec["checks"].get("pre_g0") or {}).get("pre_failure")
     if pre_failure:

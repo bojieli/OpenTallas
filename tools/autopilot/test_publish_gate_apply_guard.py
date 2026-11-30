@@ -45,14 +45,15 @@ def test_state_outside_take_states_fails():
     assert r["verdict"] == "FAIL" and r["findings"] == [{"type": "b", "reason": STATE}]
 
 
-def test_wait_plan_visual_fails():
+def test_wait_plan_visual_reports():
+    """OWNER 11-29: a plan image review wait is report-only"""
     r = verdict(["a", "b"], picks=["a"], skip={PV: ["b"]})
-    assert r["verdict"] == "FAIL" and "WAIT-PLAN-VISUAL" in r["why"] and "b [" in r["why"]
+    assert r["verdict"] == "REPORT" and "WAIT-PLAN-VISUAL" in r["why"] and "b [" in r["why"]
 
 
-def test_picked_row_that_launch_would_park_at_plan_visual_fails():
+def test_picked_row_that_launch_would_park_at_plan_visual_reports():
     r = verdict(["a", "b"], picks=["a", "b"], waits={"b": PV})
-    assert r["verdict"] == "FAIL" and r["findings"] == [{"type": "b", "reason": PV}] and r["eligible"] == ["a"]
+    assert r["verdict"] == "REPORT" and r["findings"] == [{"type": "b", "reason": PV}] and r["eligible"] == ["a"]
 
 
 def test_missing_state_file_cannot_pass():
@@ -165,7 +166,7 @@ def test_derived_only_items_none_passes_on_a_clean_fixture(tmp_path):
 
 def test_derived_only_items_fails_when_a_derived_type_lacks_a_good_receipt(tmp_path):
     r = _derived(None, plan(["a", "b"], waits={"b": PV}), tmp=tmp_path)
-    assert r["verdict"] == "FAIL" and r["findings"] == [{"type": "b", "reason": PV}] and r["eligible"] == ["a"]
+    assert r["verdict"] == "REPORT" and r["findings"] == [{"type": "b", "reason": PV}] and r["eligible"] == ["a"]
 
 
 def test_derived_only_items_records_unpicked_resign_items_without_blocking(tmp_path):
@@ -173,7 +174,7 @@ def test_derived_only_items_records_unpicked_resign_items_without_blocking(tmp_p
     r = _derived(None, plan(["b"], {SIGNED: ["a"]}), cfg, tmp=tmp_path)        # a finished re-sign: signed off now, launches nothing
     assert r["verdict"] == "PASS" and r["resign_not_picked"]["a"].startswith("signed off") and "not listed" in r["resign_not_picked"]["stale"]
     r = _derived(None, plan(["a", "b"], waits={"a": PV}), cfg, tmp=tmp_path)    # a picked resign item is judged like any pick
-    assert r["verdict"] == "FAIL" and r["findings"][0]["type"] == "a"
+    assert r["verdict"] == "REPORT" and r["findings"][0]["type"] == "a"
     r = _derived(None, plan(["a__c1"]), cfg, tmp=tmp_path)                      # class split under the resign item counts as picked
     assert r["verdict"] == "PASS" and "a" not in r.get("resign_not_picked", {})
 

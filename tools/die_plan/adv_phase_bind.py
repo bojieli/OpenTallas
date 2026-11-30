@@ -8,8 +8,8 @@ PHASE-BIND class (skip PHASE-BIND / OT_PHASE_BIND_BLOCK=0 turns it off).  Unboun
   RESET-ENTRY MISBOUND / START-EDGE MISBOUND   a plan phase scoring below the guard where the routed clock has a choice above it
 Typed deferral: <plan dir>/phase_bind_deferred.json or $OT_PHASE_BIND_DEFERRED
 ({"deferred": [{"instance", "row", "class_id", "owner", "eta", "reason"}]}, eta "YYYY-MM-DD HH:MM" America/Los_Angeles) turns the
-RESET-ENTRY MISBOUND of a listed instance into WARN DEFERRED owner=.. eta=..; an entry with no owner, no reason, an unreadable eta or an eta
-in the past stays a FAIL.  Every other MISBOUND stays blocking; the derived bind is never edited.
+RESET-ENTRY MISBOUND of a listed instance into WARN DEFERRED owner=.. eta=..; an entry with no owner, no reason or an unreadable eta
+stays a FAIL.  An eta in the past is report-only (WARN DEFERRED-EXPIRED; OWNER 11-29: deferral expiry does not block).  Every other MISBOUND stays blocking; the derived bind is never edited.
 UNMEASURED instances, NO-WINDOW seams (structural rows) and COUNT-ALIGN-UNBOUND stay WARN unless OT_PHASE_BIND_STRICT=1.
 
 The plan's per-instance clock-phase choices (partitions[].reset_entry_phase + id_straps strap_rst_ph of pin_entry_phase
@@ -71,7 +71,7 @@ def _now():
 
 
 def _deferrals(pdir):
-    """{instance: (ok, text)} from the typed deferral file; ok False = invalid / expired (the MISBOUND stays a FAIL)"""
+    """{instance: (ok, text)} from the typed deferral file; ok False = invalid (the MISBOUND stays a FAIL); an expired eta is report-only (OWNER 11-29)"""
     from datetime import datetime
     from zoneinfo import ZoneInfo
     dp = os.environ.get("OT_PHASE_BIND_DEFERRED") or str(pdir / "phase_bind_deferred.json")
@@ -91,7 +91,8 @@ def _deferrals(pdir):
         elif t is None:
             out[inst] = (False, f"deferral eta {eta!r} unreadable (want YYYY-MM-DD HH:MM)")
         elif t < _now():
-            out[inst] = (False, f"deferral owner={owner} eta={eta} is past")
+            # OWNER 11-29: deferral expiry is report-only.  A complete deferral whose eta passed stays a deferral; the line says so
+            out[inst] = (True, f"DEFERRED-EXPIRED owner={owner} eta={eta} is past (report-only) class={e.get('class_id')} row={e.get('row')}: {why}")
         else:
             out[inst] = (True, f"DEFERRED owner={owner} eta={eta} class={e.get('class_id')} row={e.get('row')}: {why}")
     return out

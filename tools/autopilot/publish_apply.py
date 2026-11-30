@@ -50,10 +50,42 @@ def post(C, lane, text, run=subprocess.run):
     return run(["bash", str(Path(C) / "bin/post.sh"), lane, text], capture_output=True, text=True, timeout=600)
 
 
-def gate_argv(C, cand_path, tree, event):
-    """the advisory publish gate after the apply: the projection re-applies the SAME tree onto the live config, so it expects the new source/event"""
+def gate_argv(C, cand_path, tree, event, lane=""):
+    """the report-only FULL-die check after the apply (GATE-SPEEDUP, OWNER 11-29): every type, every PRE class; the projection re-applies the
+    SAME tree onto the live config, so it expects the new source/event.  A blocking-class failure posts an ALERT to `lane`."""
     return [sys.executable, "-I", str(HERE / "publish_gate.py"), "run", "--candidate", str(cand_path), "--expect-source", tree,
-            "--expect-event", str(event), "--coord", str(C), "--commit"]
+            "--expect-event", str(event), "--coord", str(C), "--commit", "--full", *(["--alert-lane", lane] if lane else [])]
+
+
+def full_check_script(C, lane, die, tree):
+    """the unit body (bash -c SCRIPT full-check CMD...): run the check; if it ends without printing its verdict line (killed, crashed,
+    no host), that is an ALERT too"""
+    q = shlex.quote
+    alert = (f"ALERT FULL-DIE-CHECK [publish_apply] {die} tree {tree}: the after-apply full check ended without a verdict; nothing is proven. "
+             "See the hub journal of the pubgate unit.")
+    return ('log=$(mktemp); "$@" 2>&1 | tee "$log"; grep -q \'"verdict"\' "$log" || '
+            f'bash {q(str(Path(C) / "bin/post.sh"))} {q(lane or "COORD")} {q(alert)}; rm -f "$log"')
+
+
+def start_full_check(C, obj, res, lane, live_new, previous_source, run=subprocess.run):
+    """start the report-only full-die check as a hub user unit -> unit name, or why not.  It never blocks and never fails the apply."""
+    try:
+        # the gate's projection must see the candidate as optimistic too (guard/smoke advisory); written next to the receipt
+        gc = Path(res["receipt"]).with_suffix(".gate_candidate.json")
+        candidate = advisory_gate_candidate(obj, live_new, previous_source, res.get("event"))
+        try:                                               # the replaced event is the comparator of the baseline-relative checks
+            candidate["full_prior"] = json.loads(Path(res["receipt"]).read_text()).get("prior") or {}
+        except (OSError, ValueError):
+            pass
+        gc.write_text(json.dumps(candidate, indent=1))
+        unit = "pubgate-%s-%d" % (res["applied"], int(time.time()))
+        tree = (obj.get("marker") or obj)["tree"]
+        r = run(["systemd-run", "--user", "--unit", unit, "--collect", "--quiet", "--nice=10", "bash", "-c",
+                 full_check_script(C, lane, res["applied"], tree), "full-check", *gate_argv(C, gc, tree, res.get("event"), lane)],
+                capture_output=True, text=True, timeout=120)
+    except Exception as e:  # noqa: BLE001 - report only
+        return "not started (%s: %s)" % (type(e).__name__, str(e)[:160])
+    return unit if r.returncode == 0 else "not started (rc %d: %s)" % (r.returncode, (r.stderr or r.stdout)[-160:])
 
 def advisory_gate_candidate(obj, live, previous_source, event):
     """An exact post-apply projection already contains the holds the apply installed."""
@@ -1027,17 +1059,6 @@ def cmd_apply(a, run=subprocess.run, apply_fn=None, commit_fn=None):
             r_ = run([sys.executable, "-I", str(HERE / "publish_apply.py"), "bind-fail", "--die", res["applied"], "--lane", a.lane, "--id", "bindfirst-" + time.strftime("%m%d%H%M%S"),
                       "--types", ",".join(stale_types), "--coord", str(C)], capture_output=True, text=True, timeout=600)
             res["bind_failed_types"] = stale_types
-    gate = "off"
-    if not a.no_gate:
-        # the gate's projection must see the candidate as optimistic too (guard/smoke advisory); written next to the receipt
-        gc = Path(res["receipt"]).with_suffix(".gate_candidate.json")
-        candidate = advisory_gate_candidate(obj, live_new, a.expect_source, res.get("event"))
-        gc.write_text(json.dumps(candidate, indent=1))
-        unit = "pubgate-%s-%d" % (res["applied"], int(time.time()))
-        r = run(["systemd-run", "--user", "--unit", unit, "--collect", "--quiet", "--nice=10", *gate_argv(C, gc, (obj.get("marker") or obj)["tree"], res.get("event"))],
-                capture_output=True, text=True, timeout=120)
-        gate = unit if r.returncode == 0 else "not started (rc %d: %s)" % (r.returncode, (r.stderr or r.stdout)[-160:])
-    res["advisory_gate"] = gate
     pc = "off"
     if not getattr(a, "no_precheck", False):
         pa = precheck_argv(obj, res, a.lane, prev=prev, tools_sha=live_new.get("tools_sha") or "")
@@ -1055,9 +1076,14 @@ def cmd_apply(a, run=subprocess.run, apply_fn=None, commit_fn=None):
     elif not getattr(a, "no_post_bind", False):
         unit, pb = (getattr(a, "postbind_fn", None) or start_postbind)(C, obj, a.lane, res["applied"], run=run)
         res["post_bind"] = unit
+    # --no-gate = the lane already ran the (scoped) gate before the apply; the full-die check still runs behind the apply
+    gate = "off"
+    if not getattr(a, "no_full_check", False):
+        gate = start_full_check(C, obj, res, a.lane, live_new, a.expect_source, run=run)
+    res["advisory_gate"] = gate
     w = res.get("warnings") or []
     post(C, a.lane, f"APPLIED-OPTIMISTIC [{a.lane} -> COORD; cc WAVE-FLOW-R2] {res['applied']} event {res.get('event')} tree {res.get('source')}: every type launches on the "
-                    f"next wave pass (no pilot); apply {res['apply_s']} s; advisory gate {gate}; precheck {pc}; gen_hosts {','.join(res.get('gen_hosts') or [])}; "
+                    f"next wave pass (no pilot); apply {res['apply_s']} s; full-die check (report only) {gate}; precheck {pc}; gen_hosts {','.join(res.get('gen_hosts') or [])}; "
                     f"{len(w)} advisory warning(s){': ' + ' | '.join(w)[:900] if w else ''}. Strict bind + LATCHECK stay blocking: {pb}; on a failure run "
                     f"publish_apply.py bind-fail (holds only the named types).", run=run)
     print(json.dumps(res))
@@ -1217,7 +1243,8 @@ def main(argv=None):
     p.add_argument("--lane", required=True)
     p.add_argument("--pilot-item")
     p.add_argument("--coord", default=os.path.expanduser("~/coord"))
-    p.add_argument("--no-gate", action="store_true", help="do not start the advisory publish gate")
+    p.add_argument("--no-gate", action="store_true", help="kept for callers that gated before the apply; the report-only full check still starts (--no-full-check)")
+    p.add_argument("--no-full-check", action="store_true", help="do not start the report-only full-die check after the apply")
     p.add_argument("--no-precheck", action="store_true", help="do not start the background PRECHECK-1119 estimator")
     p.add_argument("--skip-bind-check", action="store_true", help="apply although kit_topology.bind_matches says the bind does not match the candidate")
     p.add_argument("--skip-out-check", action="store_true", help="apply without comparing the selected bind output on the publish hosts")

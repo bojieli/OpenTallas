@@ -52,7 +52,7 @@ def test_static_host_budget_and_nested_lease(tmp_path, monkeypatch):
             assert command[0] == PG.sys.executable
             assert env["OT_RUN_THREADS"] == env["OT_HEAVY_THREADS"] == env["OT_RESET_POOL_J"] == "6"
         else:
-            assert command[:6] == ["/usr/local/bin/ot-heavy", "--mem", "56", "--max-wait", "600", "--"]
+            assert command[:6] == ["/usr/local/bin/ot-heavy", "--mem", "120", "--max-wait", "600", "--"]
             assert env["OT_RUN_THREADS"] == env["OT_HEAVY_THREADS"] == env["OT_RESET_POOL_J"] == "12"
             assert env["OT_HEAVY_PRIO"] == "die" and "OT_HEAVY_DIECLASS" not in env   # FABLE-FLOW-0247 1.14: die-class PRE
             assert "OT_HEAVY_DIRECT" not in env and "OT_HEAVY_UNIT" not in env
@@ -349,7 +349,7 @@ class RtToolsForPreG0(unittest.TestCase):
         orig = PG._sub
         PG._sub = lambda argv, cwd, timeout=None: (seen.append(argv), (0, ""))[1]
         try:
-            res = PG.run_static(self.tree, self.plan, None, "0" * 64, tempfile.mkdtemp(prefix="pgrtw-"), **kw)
+            res = PG.run_static(self.tree, self.plan, None, None, tempfile.mkdtemp(prefix="pgrtw-"), **kw)
         finally:
             PG._sub = orig
         pre = [a for a in seen if any(str(x).endswith("plan_gate_pre.py") for x in a)][0]
@@ -402,11 +402,11 @@ class RtToolsForPreG0(unittest.TestCase):
         PG._sub = lambda argv, cwd, timeout=None: (seen.setdefault("env", []).append(os.environ.get("OT_REPO_ROOT")), (0, ""))[1]
         os.environ.pop("OT_REPO_ROOT", None)
         try:
-            PG.run_static(self.tree, self.plan, None, "0" * 64, tempfile.mkdtemp(prefix="pgrte-"), tool_root=str(self.rt))
+            PG.run_static(self.tree, self.plan, None, None, tempfile.mkdtemp(prefix="pgrte-"), tool_root=str(self.rt))
             self.assertEqual(set(seen["env"]), {str(self.tree)})
             self.assertNotIn("OT_REPO_ROOT", os.environ)           # restored
             seen["env"] = []
-            PG.run_static(self.tree, self.plan, None, "0" * 64, tempfile.mkdtemp(prefix="pgrte-"))
+            PG.run_static(self.tree, self.plan, None, None, tempfile.mkdtemp(prefix="pgrte-"))
             self.assertEqual(set(seen["env"]), {None})              # tree tools: untouched
         finally:
             PG._sub = orig
@@ -458,7 +458,7 @@ class RowsProof(unittest.TestCase):
         orig = PG._sub
         PG._sub = lambda argv, cwd, timeout=None: (seen.append(argv), (0, ""))[1]
         try:
-            res = PG.run_static(self.tree, self.plan, None, "0" * 64, tempfile.mkdtemp(prefix="pgrpw-"), rows_proofs=proofs)
+            res = PG.run_static(self.tree, self.plan, None, None, tempfile.mkdtemp(prefix="pgrpw-"), rows_proofs=proofs)
         finally:
             PG._sub = orig
         pre = [a for a in seen if any(str(x).endswith("plan_gate_pre.py") for x in a)][0]
@@ -527,7 +527,7 @@ class RemapBaseAndNativeReceipt(unittest.TestCase):
         PG._sub = lambda argv, cwd, timeout=None: (seen.append(argv), (0, ""))[1]
         try:
             ab = kw.pop("asbuilt", None)
-            PG.run_static(self.tree, self.plan, ab, "0" * 64, tempfile.mkdtemp(prefix="pgrbw-"), **kw)
+            PG.run_static(self.tree, self.plan, ab, None, tempfile.mkdtemp(prefix="pgrbw-"), **kw)
         finally:
             PG._sub = orig
         pre = [a for a in seen if any(str(x).endswith("plan_gate_pre.py") for x in a)][0]
@@ -686,7 +686,7 @@ class ForeignTree(unittest.TestCase):
         orig = PG._sub
         PG._sub = lambda argv, cwd, timeout=None: (0, "")
         try:
-            return PG.run_static(self.tree, plan, None, "0" * 64, tempfile.mkdtemp(prefix="pgftw-"), **kw)
+            return PG.run_static(self.tree, plan, None, None, tempfile.mkdtemp(prefix="pgftw-"), **kw)
         finally:
             PG._sub = orig
 

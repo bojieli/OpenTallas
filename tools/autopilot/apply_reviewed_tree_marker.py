@@ -498,6 +498,15 @@ def start_plan_probe(res):
     return "started pid %d" % p.pid
 
 
+def start_full_check(coord, obj, res, previous_source):
+    """GATE-SPEEDUP (OWNER 11-29): a direct apply also starts the report-only full-die check (publish_apply.start_full_check)"""
+    try:
+        import publish_apply as PA
+        return PA.start_full_check(Path(coord), obj, res, os.environ.get("OT_LANE") or "COORD", PA.live_die_cfg(coord, res["applied"]), previous_source)
+    except Exception as e:  # noqa: BLE001 - report only, never fails a done apply
+        return "not started (%s: %s)" % (type(e).__name__, str(e)[:160])
+
+
 def main(argv=None):
     P = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     P.add_argument("--candidate", required=True, help="JSON marker or {marker: marker, hold_record: optional_record}")
@@ -508,6 +517,7 @@ def main(argv=None):
     P.add_argument("--keep-gen-hosts", action="store_true", help="keep the die's current gen_hosts (guard must cover exactly them)")
     P.add_argument("--coord", default="/home/ubuntu/coord")
     P.add_argument("--no-commit", action="store_true", help="leave the written files uncommitted (the caller commits)")
+    P.add_argument("--no-full-check", action="store_true", help="do not start the report-only full-die check after the apply")
     P.add_argument("--optimistic", action="store_true", help="COORD 11-18: gate record, source guard and smoke are advisory; no pilot hold unless --pilot-item")
     a = P.parse_args(argv)
     obj = json.loads(Path(a.candidate).read_text())
@@ -516,6 +526,8 @@ def main(argv=None):
     if not a.no_commit:
         res["commit"] = commit_apply(a.coord, res)
         res["plan_probe"] = start_plan_probe(res)
+        if not a.no_full_check:
+            res["full_check"] = start_full_check(a.coord, obj, res, a.expect_source)
     print(json.dumps(res))
 
 

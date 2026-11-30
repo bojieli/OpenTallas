@@ -49,6 +49,9 @@ SITE-OFF-OUTLINE (COORD K10 11-25): FAIL ADV-SITE-OFF-OUTLINE <type>, always blo
   (collector local source, reset tap), port pin or clock tap outside outline_um (adv_site_in_macro.off_outline_findings).  The
   ADV-SITE-IN-MACRO advisory no longer WARNs off-outline sites.  KV A5t8: 10 hg o_ectl station regs + kv3_pv_v1e port (GRT-0209 in D29).
 
+GATE-SPEEDUP (OWNER 11-29): only checks that make a result wrong BLOCK (gate_policy.py lists the report-only classes; their FAIL
+lines are WARN REPORT-ONLY).  `check` runs the blocking tier by default; `--tier all|report` runs the rest beside the builds.
+
 PRE-DIFF (COMPOSE-FAST 11-25): `check ... --base BASE [--base-tree T]` fails only on FAIL lines that are NEW (or CHANGED) against the
   same check on BASE; base lines the row repeats are LIST PRE-INHERITED.  The base check runs beside the row check, cached by
   base/as-built/tools sha (pre_diff.py has the rules).  The canonical row gate (row_gate.py) always passes --base.
@@ -288,10 +291,13 @@ import sys
 import warnings
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))      # -I drops the script dir
+import gate_policy as GP  # noqa: E402
+
 PROOF_SCHEMA = "opentallas.rows_proof.v1"
 ROWS_KEY = "consumer_localization"
 LIST_KEYS = ("files", "prefer", "netlist", "rtl_roots", "hard_params")
-CLASSES = ("SCHEMA", "INPUT", "TOOLS", "ROWS", "GEOM", "KITFIT", "FIXEDCYC", "ROWSINK", "MODULES", "TOOLSTALE", "LANDREMAP", "ABSPATH", "ISTCYC", "DEADIN", "TAPNAME", "R8STALE", "RELAYSINK", "EMITNAME", "RESETPUB", "MACROGHOST", "SEATMATCH", "ANCHORDRY", "TOOLROOT", "SITEGRID", "GENDRY", "DEPTH", "RSTREACH", "DERIVEDNAME", "ENTRYFOOT", "ISTPRICE", "RSTPIN", "RSTNAMES", "STNXREF", "LATPKG", "TREEPRE", "ADVISORY", "COMPOSEDROP", "FTSITE", "R8BOUND", "HALOCORNER", "MONLEG", "STRAPREACH", "CABIND", "INOUTLINE", "SITE-OFF-OUTLINE", "TAPREACH", "STALETABLE", "VIEWOBS", "PHASE-BIND", "LEAFPARAM", "FENCEGEOM", "CORETAPMEAN", "STNINV")
+CLASSES = ("SCHEMA", "INPUT", "TOOLS", "ROWS", "GEOM", "KITFIT", "FIXEDCYC", "ROWSINK", "MODULES", "TOOLSTALE", "LANDREMAP", "ABSPATH", "ISTCYC", "DEADIN", "TAPNAME", "R8STALE", "RELAYSINK", "EMITNAME", "RESETPUB", "MACROGHOST", "SEATMATCH", "ANCHORDRY", "TOOLROOT", "SITEGRID", "GENDRY", "DEPTH", "RSTREACH", "DERIVEDNAME", "ENTRYFOOT", "ISTPRICE", "RSTPIN", "RSTNAMES", "STNXREF", "LATPKG", "TREEPRE", "ADVISORY", "COMPOSEDROP", "FTSITE", "R8BOUND", "HALOCORNER", "MONLEG", "STRAPREACH", "CABIND", "INOUTLINE", "SITE-OFF-OUTLINE", "TAPREACH", "STALETABLE", "VIEWOBS", "PHASE-BIND", "LEAFPARAM", "FENCEGEOM", "CORETAPMEAN", "STNINV", "SOFTREACH", "ABSTRACT-BLANKET-OBS")
 # GEOM scope.  Stations of the adopted plans already lie over planned cores (KV 7u: 335 sites over head/pvg cores; S81 B6gE 51,
 # QC S4q7e 24: through-stations over native / lane cores), and G0 accepts them, so a plain "no site inside any core" would refuse
 # every adopted plan.  Default: refuse the overlaps with the landing ring cores the ring split adds (instance name cl_*), the
@@ -3391,7 +3397,7 @@ def _check_unscoped(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, b
             findings += DD.findings(raw, plan, tree, [c for c in DD.CLASSES if c not in skip],
                                     bind_rtl=DD.default_bind_rtl(plan, elab_dir), base=rb or baseline, **_ddkw)
         except Exception as e:  # noqa: BLE001 - a checker crash names itself, it never passes silently
-            findings.append(f"WARN RSTREACH not checked: {type(e).__name__}: {str(e)[:200]}")
+            findings += [f"WARN {c} not checked: {type(e).__name__}: {str(e)[:200]}" for c in DD.CLASSES if c not in skip]
     _pt.mark("STNXREF")
     if "STNXREF" not in skip:                            # STATION-MOVE-HELPER 11-24: station-derived records, report only (r703)
         sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -3555,14 +3561,17 @@ def promote_crashes(lines, env=None):
 
 def check(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, baseline=None, proofs=(), rows_files=(),
           skip=(), want_list=False, require_asbuilt=False, strict_cores=False, halo=0.0, elab_dir=None, ref_tools=None,
-          toolstale_level="FAIL", abspath_level=None, remap=None, gendry=False, types=None):
-    """_check_unscoped, restricted to the types of `types` (glob list / @file): the per-type classes only solve those types
+          toolstale_level="FAIL", abspath_level=None, remap=None, gendry=False, types=None, tier="all"):
+    """gate_policy (OWNER 11-29): FAIL lines of report-only classes are WARN REPORT-ONLY for every caller; tier "block" does not
+    run the report-only classes at all.  Then _check_unscoped, restricted to the types of `types` (glob list / @file): the per-type classes only solve those types
     (reset-tree prewarm, TAPOFF), every finding line naming only other types is dropped; whole-plan classes (SCHEMA, INPUT, TREEPRE,
     TOOLS ...) run in full.  types=None is the unscoped PRE."""
     global _SCOPE
+    if tier == "block":
+        skip = tuple(skip) + tuple(c for c in GP.SKIP_IN_BLOCK if c not in skip)
     if not types:
-        return _check_unscoped(tree, plan, sidecar, asbuilt, compose_tree, baseline, proofs, rows_files, skip, want_list,
-                               require_asbuilt, strict_cores, halo, elab_dir, ref_tools, toolstale_level, abspath_level, remap, gendry)
+        return GP.demote(_check_unscoped(tree, plan, sidecar, asbuilt, compose_tree, baseline, proofs, rows_files, skip, want_list,
+                                         require_asbuilt, strict_cores, halo, elab_dir, ref_tools, toolstale_level, abspath_level, remap, gendry))
     names = set((json.loads(Path(plan).read_text()).get("partition_types") or {}))
     scope = parse_types(types, names)
     _SCOPE = scope
@@ -3571,7 +3580,7 @@ def check(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, baseline=No
                             require_asbuilt, strict_cores, halo, elab_dir, ref_tools, toolstale_level, abspath_level, remap, gendry)
     finally:
         _SCOPE = None
-    return scope_lines(f, scope, names) + offscope_outline_lines(f, scope, names) + [f"LIST PRE-SCOPE {len(scope)} of {len(names)} types"]
+    return GP.demote(scope_lines(f, scope, names) + offscope_outline_lines(f, scope, names)) + [f"LIST PRE-SCOPE {len(scope)} of {len(names)} types"]
 
 
 def netlist_roots(ab, base, raw, idx):
@@ -4144,7 +4153,9 @@ def gate_levels_sig():
     """PREGAP 11-29: digest of every module-level <CLASS>_LEVEL setting.  A class promoted WARN -> FAIL changes it, so a bind's pass stamp and a
     reusable PRE record made under the old levels no longer vouch for the plan (77f2 passed bind as WARN START-SETTLE, was promoted to FAIL
     an hour later, and nothing re-judged the live plan)."""
-    return hashlib.sha256(json.dumps(sorted((k, v) for k, v in globals().items() if k.endswith("_LEVEL") and isinstance(v, str))).encode()).hexdigest()[:12]
+    levels = sorted((k, v) for k, v in globals().items() if k.endswith("_LEVEL") and isinstance(v, str))
+    policy = [sorted(GP.REPORT_ONLY), sorted(GP.SKIP_IN_BLOCK)]            # GATE-SPEEDUP: moving a class back to blocking voids old records
+    return hashlib.sha256(json.dumps([levels, policy]).encode()).hexdigest()[:12]
 
 
 def pre_record(plan, asbuilt, baseline, scope, skip, lines, seconds=None, tree=None):
@@ -4203,6 +4214,8 @@ def main(argv=None):
     c.add_argument("--list", action="store_true", help="print the resolved input paths (cleanup keep set)")
     c.add_argument("--json")
     c.add_argument("--quiet", action="store_true")
+    c.add_argument("--tier", choices=GP.TIERS, help="block (default, $OT_PRE_TIER): report-only classes are not run; report / all: they run, "
+                                                    "their findings are WARN REPORT-ONLY (gate_policy.py)")
     c.add_argument("--types", help="FP-CONVERGE-S81: judge only these types (fnmatch globs, comma list or @file); per-type classes solve only them, "
                                    "findings naming only other types are dropped, whole-plan classes run in full; with --base the base check is scoped the same")
     c.add_argument("--base", help="PRE-DIFF (COMPOSE-FAST 11-25): fail only on findings NEW against this base plan (pre_diff.py); "
@@ -4243,6 +4256,9 @@ def main(argv=None):
         Path(a.out).write_text(json.dumps(pr, indent=1) + "\n")
         print(f"{a.out}: {len(pr['types'])} types, result {a.result}")
         return 0
+    tier = GP.tier_of(a.tier)
+    if tier == "block":                              # explicit in the skip list, so the base cache key and the PRE record carry it
+        a.skip = list(a.skip) + [c for c in GP.SKIP_IN_BLOCK if c not in a.skip]
     lane_slot(a.tree)
     global _BASE_TREE
     _BASE_TREE = a.base_tree

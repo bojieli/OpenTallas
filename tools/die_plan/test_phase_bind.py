@@ -205,10 +205,11 @@ def test_deferral_only_covers_listed_instance(tmp_path, monkeypatch):
     assert any(x.startswith("FAIL ADV-PHASE-BIND RESET-ENTRY MISBOUND a ") for x in ADV.blocking(plan, str(pp)))
 
 
-def test_expired_eta_mutant_fails(tmp_path, monkeypatch):
+def test_expired_eta_is_report_only(tmp_path, monkeypatch):
+    """OWNER 11-29 (GATE-SPEEDUP): deferral expiry reports, it does not block; the line says it is expired"""
     plan, pp = _deferral_setup(tmp_path, monkeypatch, dict(GOOD, eta="2026-11-27 11:59"))
     got = [x for x in ADV.blocking(plan, str(pp)) if "MISBOUND a " in x]
-    assert got and got[0].startswith("FAIL") and "is past" in got[0]
+    assert got and got[0].startswith("WARN") and "DEFERRED-EXPIRED" in got[0] and "is past" in got[0]
 
 
 def test_missing_owner_and_bad_eta_mutants_fail(tmp_path, monkeypatch):
