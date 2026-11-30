@@ -700,7 +700,24 @@ def reloc(x, f):
         if i >= 0 and os.path.exists(q + x[i + len(n) - 1:]): return q + x[i + len(n) - 1:]
         q = os.path.dirname(q)
     return x
+def probe_record(d):
+    # COORD ruling 11-29 (QC glue PROBE record, TOOL-MULTIVT): a probe-through kit (OT_PROBE_THROUGH=1) never counts, whatever its numbers.
+    # Markers: signoff.py probe_guard (probe / checks.probe_through / reason), or the kit's own probe_through.on / config.mk export.
+    ch = d.get('checks') if isinstance(d.get('checks'), dict) else {}
+    pc = ch.get('probe_through')
+    if d.get('probe') is True or (isinstance(pc, dict) and pc.get('verdict') == 'FAIL'): return True
+    if any(str(x).startswith('probe_through: FAIL') for x in d.get('reasons') or []): return True
+    kit = d.get('inputs') if isinstance(d.get('inputs'), dict) else {}
+    kit = kit.get('kit')
+    if not kit: return False
+    if os.path.exists(os.path.join(str(kit), 'probe_through.on')): return True
+    try:
+        with open(os.path.join(str(kit), 'config.mk'), errors='replace') as f:
+            return any(ln.split() == ['export', 'OT_PROBE_THROUGH', '=', '1'] for ln in f)
+    except OSError:
+        return False
 def counts_signed(d):
+    if probe_record(d): return False
     # COORD 11-03 18:48 + OWNER 18:49 (standing, every die): LOCAL_PASS_NEEDS_PARENT counts SIGNED when the local
     # sign-off is SIGNED and the only open reason is io_hold_parent (that receipt moves to the die STA FF row).
     v = d.get('verdict')
