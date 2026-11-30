@@ -11612,7 +11612,7 @@ RUN_ITEM_GOAL = None                                     # FLOW-PRIVSPEC-R1: `ru
 def runitem_unit_argv(spec_path, sp, argv, env=None, cgroup=None, stdout_path=None, cwd=None, suffix=""):
     """FLOW-FLEET-R2 P1 (FABLE-FLOW-0350): a PRIVATE run-item driver started from a plain ssh shell (nohup / setsid) died with the shell's
     session or the ssh drop and posted nothing (53 such drivers on the hub, 6 supervised).  -> the `systemd-run --user --wait` argv that
-    re-executes this very command line as unit runitem-<item>, or None when it must run in place: not a private spec, already under systemd
+    re-executes this very command line as unit runitem-<item>-<hash of the spec path>, or None when it must run in place: not a private spec, already under systemd
     (INVOCATION_ID, or a .service cgroup) or ot-run, or KW_RUNITEM_NO_UNIT=1 (opt-out).  Same args; stdout/stderr go to the caller's own
     log file when it is a regular file, else to <spec dir>/run-item.log (a pipe would die with the ssh session)."""
     env = os.environ if env is None else env
@@ -11628,7 +11628,9 @@ def runitem_unit_argv(spec_path, sp, argv, env=None, cgroup=None, stdout_path=No
     if re.search(r"\.service(/|$|\s)", cgroup):
         return None
     base = re.sub(r"[^A-Za-z0-9_.-]", "_", str((sp or {}).get("item") or Path(spec_path).parent.name))[:60]
-    unit = f"runitem-{base}{suffix}"
+    # C-RUNITEM-UNITNAME 11-29: two arms of one item started together both passed the is-active test and asked for the same unit
+    arm = hashlib.sha256(str(Path(spec_path).resolve()).encode()).hexdigest()[:8]
+    unit = f"runitem-{base}-{arm}{suffix}"
     log = stdout_path or str(Path(spec_path).resolve().parent / "run-item.log")
     cmd = ["systemd-run", "--user", "--quiet", "--collect", "--wait", f"--unit={unit}", "--property=TimeoutStopSec=120",
            f"--property=StandardOutput=append:{log}", f"--property=StandardError=append:{log}",
@@ -12849,7 +12851,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
             try:
                 _rpc = route_preflight_cmd(AP, K, _rpr, hosts=(G,))
             except Exception as _e:                           # bundle staging is infra: the route chain still checks
-                _rpc = f"echo {q('ADMISSION_TOOLS FAIL: bundle not staged: ' + type(_e).__name__)}; exit 3"
+                _rpc = f"echo {q('ADMISSION_TOOLS FAIL: bundle not staged: ' + type(_e).__name__ + ': ' + ' '.join(str(_e).split())[:200])}; exit 3"
             rc, txt = run("preflight_route", otrun(8, 2, W, _rpc, gh, action="preflight_route"))
             if rc and not strict and ROUTE_PREFLIGHT_INFRA_RE.search(txt or ""):
                 print(f"KW_NOTE route-chain preflight not run (admission bundle transport, exit {rc}); the route chain checks it", flush=True)

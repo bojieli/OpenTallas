@@ -12,6 +12,7 @@ classify(rc, cmd, log_tail, secs) -> (CLASS, cause).  Classes, first match wins:
   INFRA-FAIL   the admission tool bootstrap failed (ADMISSION_TOOLS FAIL: transport or a bootstrap bug) -- no design was judged
   PREFLIGHT-FAIL kit_preflight refused the kit (KIT_PREFLIGHT FAIL issues N); cause = its first issue line
   PUSH-CONFLICT ot-push-main merge or conflict
+  RESUME-REFUSED the chain refused a reviewed-placement resume (REVIEWED PLACE REFUSED); cause = that line
   TOOL-TRACEBACK a Python/Tcl traceback or a tool Error line
   DESIGN-FAIL  a flow check reported a design failure (timing, route, bind, LEC, DRC, hold, structural)
   CHECKER-RC   the job ran to its end marker/verdict and exited nonzero (findings, not a crash)
@@ -115,6 +116,14 @@ def classify(rc, cmd="", log_tail="", secs=0):
     preflight = _last_line(t, r"^NOT-RUN PREFLIGHT\b")
     if rc and preflight:
         return _c("NOT-RUN", preflight)
+    # P-DEATH-CAUSE-MISLABEL (FABLE-FLOW-0647): the advisory 'KIT_PREFLIGHT SKIP' lines above the refusal were posted as the cause (CHECKER-RC)
+    refused = _first_line(t, r"^REVIEWED PLACE REFUSED\b")
+    if rc and refused:
+        return _c("RESUME-REFUSED", refused)
+    # HEAD-LAUNCHFAIL-R1 C: the missing path is the whole point of the line, do not cut it off
+    missing = re.search(r"^(?:ot-run: )?NOT[- ]RUN SETUP:? [^\n]*missing [^\n]*", t, re.M)
+    if rc and missing:
+        return "NOT-RUN", re.sub(r"\s+", " ", missing.group(0))[:300]
     if cmd.lstrip().startswith("ot-push-main") or re.search(r"^ot-push-main: rc \d+:", t, re.M):
         r = _push_class(rc, t)
         if r:

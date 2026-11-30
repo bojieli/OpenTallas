@@ -373,6 +373,19 @@ def current_review_allows(review):
             and all(request.get(name) and request.get(name) == approval.get(name) for name in fields))
 
 
+def gate_resume_file(kit):
+    """The kit_resume.py the reviewed-resume gate runs: the launching tool's copy, else the kit's.  The launching tool is a git tree
+    (beside this script) or the admission bundle, which carries it at die_plan/__flow__/ (stage_admission_tools).  P-RESUME-GATE-INERT 11-29:
+    only the first place was searched, so in every real chain the kit's old copy still ran and refused on .rt_pin_run.json.
+    OT_KIT_RESUME_FROM_KIT=1 takes the kit's copy."""
+    here = Path(__file__).resolve()
+    if os.environ.get("OT_KIT_RESUME_FROM_KIT") != "1":
+        for mine in (here.with_name("kit_resume.py"), here.parent / "die_plan/__flow__/kit_resume.py"):
+            if mine.is_file():
+                return mine
+    return Path(kit) / "kit_resume.py"
+
+
 def prepare_reviewed_place(kit, runner, goal, review):
     """Fail closed after tool refresh if ORFS would start before the reviewed placement."""
     paths = list(kit.glob("run/results/asap7/*/base/3_place.odb"))
@@ -388,8 +401,8 @@ def prepare_reviewed_place(kit, runner, goal, review):
     # Under RUN-BIND a kit placed on an old rt carries that rt's kit_resume.py, so a fix of the check (a48a2778ccc .rt_pin_run.json, the wider stamp set) never reached
     # runs in flight and every reviewed kit placed before it was refused on resume.  The check now runs from the copy beside this script (the launching tool: the
     # admission bundle of the driver, rt/current); the kit's own copy is the fallback when that one is absent.  OT_KIT_RESUME_FROM_KIT=1 restores the old behaviour.
-    mine = Path(__file__).resolve().with_name("kit_resume.py")
-    src = kit / "kit_resume.py" if os.environ.get("OT_KIT_RESUME_FROM_KIT") == "1" or not mine.is_file() else mine
+    src = gate_resume_file(kit)
+    print(f"REVIEWED_RESUME_GATE {src}", flush=True)
     helper = importlib.util.spec_from_file_location("kit_resume", src)
     if not helper or not helper.loader:
         raise ValueError("stock stage resume helper is missing")
