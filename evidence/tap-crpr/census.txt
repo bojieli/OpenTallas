@@ -1,0 +1,5 @@
+same_port endpoints 110 crpr min/max (97.82, 105.21) zero_credit 0 worst slack -134.22
+  top pairs [(('clk_t350', 'clk_t350'), 110)]
+cross_port endpoints 203 crpr min/max (0.0, 0.0) zero_credit 203 worst slack -182.16
+  top pairs [(('clk_t280', 'clk_t206'), 107), (('clk_t350', 'clk_c14'), 22), (('clk_t254', 'clk_c14'), 19), (('clk_t276', 'clk_c14'), 17)]
+f63e34d7df4a

@@ -1,0 +1,79 @@
+OpenROAD 6cb3f2b704604a8961573218e1c8adaae9fe9937 
+Features included (+) or not (-): +GPU +GUI +Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[WARNING STA-0450] virtual clock vclk can not be propagated.
+SP OK propagated placement libs 24 sdc /kit/run/results/asap7/dp_sle_ctl__cla4f6f12f/base/4_cts.sdc
+CRPR enabled=1 mode=same_pin
+npins 9444
+t350 sinks 701
+Startpoint: u_bound.u_r8b_strap_r8pad_u_rp_chd_q_1/r[0][527]$_DFF_P_
+            (rising edge-triggered flip-flop clocked by clk)
+Endpoint: u_bound.u_r8b_strap_r8pad_u_rp_chd_q_1/r[1][527]$_DFF_P_
+          (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout     Cap    Slew   Delay    Time   Description
+-----------------------------------------------------------------------------
+                          0.00    0.00   clock clk (rise edge)
+                          2.00    2.00   clock source latency
+     1    0.56    0.00    0.00    2.00 ^ clk_t350 (in)
+     1    0.64    9.00   19.29   21.29 ^ clk_t350_tb0_d0/Y (BUFx4_ASAP7_75t_R)
+     1    0.70    9.06   22.10   43.39 ^ clk_t350_tb0_d1/Y (BUFx4_ASAP7_75t_R)
+     1    0.69    9.05   22.12   65.51 ^ clk_t350_tb0_d2/Y (BUFx4_ASAP7_75t_R)
+     1    0.61    8.90   22.00   87.51 ^ clk_t350_tb0_d3/Y (BUFx4_ASAP7_75t_R)
+     1    0.65    8.98   22.00  109.51 ^ clk_t350_tb0_d4/Y (BUFx4_ASAP7_75t_R)
+     1    0.61    8.90   21.98  131.49 ^ clk_t350_tb0_d5/Y (BUFx4_ASAP7_75t_R)
+     1    5.12   19.39   27.58  159.07 ^ clk_t350_tb0_d6/Y (BUFx4_ASAP7_75t_R)
+     4   19.32   18.05   29.19  188.25 ^ clkbuf_0_clk_t350/Y (BUFx24_ASAP7_75t_R)
+    11   35.81   28.06   42.65  230.90 ^ clkbuf_2_1_0_clk_t350/Y (BUFx24_ASAP7_75t_R)
+    18   18.66   17.55   35.77  266.67 ^ clkbuf_leaf_2_clk_t350/Y (BUFx24_ASAP7_75t_R)
+                 17.77    1.00  267.67 ^ u_bound.u_r8b_strap_r8pad_u_rp_chd_q_1/r[0][527]$_DFF_P_/CLK (DFFHQNx3_ASAP7_75t_R)
+     1    2.29   29.65   72.80  340.47 v u_bound.u_r8b_strap_r8pad_u_rp_chd_q_1/r[0][527]$_DFF_P_/QN (DFFHQNx3_ASAP7_75t_R)
+     1   17.69   22.02   29.98  370.45 v u_bound.u_r8b_strap_r8pad_u_rp_chd_q_1/place170113/Y (BUFx6f_ASAP7_75t_R)
+     1   11.10   19.98   56.64  427.08 v u_bound.u_r8b_strap_r8pad_u_rp_chd_q_1/place170112/Y (BUFx6f_ASAP7_75t_R)
+     1    2.49    8.34   33.09  460.17 v u_bound.u_r8b_strap_r8pad_u_rp_chd_q_1/place170111/Y (BUFx6f_ASAP7_75t_R)
+     1   23.81   23.84   24.60  484.78 v u_bound.u_r8b_strap_r8pad_u_rp_chd_q_1/place170110/Y (BUFx6f_ASAP7_75t_R)
+     1   13.10   22.59   80.18  564.95 v u_bound.u_r8b_strap_r8pad_u_rp_chd_q_1/place170109/Y (BUFx6f_ASAP7_75t_R)
+     1    4.28   11.39   40.01  604.96 v u_bound.u_r8b_strap_r8pad_u_rp_chd_q_1/place170108/Y (BUFx6f_ASAP7_75t_R)
+     1   29.81   14.18   25.16  630.12 v u_bound.u_r8b_strap_r8pad_u_rp_chd_q_1/wire188009/Y (BUFx16f_ASAP7_75t_R)
+     2   20.12   18.91  107.32  737.44 v u_bound.u_r8b_strap_r8pad_u_rp_chd_q_1/wire188008/Y (BUFx16f_ASAP7_75t_R)
+     1    2.68   13.56   63.13  800.57 v u_bound.u_r8b_strap_r8pad_u_rp_chd_q_1/place170107/Y (BUFx3_ASAP7_75t_R)
+     1    8.80   24.18   14.05  814.62 ^ u_bound.u_r8b_strap_r8pad_u_rp_chd_q_1/_08510_/Y (INVx4_ASAP7_75t_R)
+     1   12.38   23.30   31.93  846.56 ^ u_bound.u_r8b_strap_r8pad_u_rp_chd_q_1/place148599/Y (BUFx6f_ASAP7_75t_R)
+     1   30.62   17.20   41.43  887.98 ^ u_bound.u_r8b_strap_r8pad_u_rp_chd_q_1/wire187549/Y (BUFx16f_ASAP7_75t_R)
+     1   12.59   26.27  101.54  989.53 ^ u_bound.u_r8b_strap_r8pad_u_rp_chd_q_1/place148598/Y (BUFx6f_ASAP7_75t_R)
+     1   11.66   22.83   40.15 1029.68 ^ u_bound.u_r8b_strap_r8pad_u_rp_chd_q_1/place148597/Y (BUFx6f_ASAP7_75t_R)
+     1   25.17   15.51   38.64 1068.32 ^ u_bound.u_r8b_strap_r8pad_u_rp_chd_q_1/wire187246/Y (BUFx16f_ASAP7_75t_R)
+     1   12.48   25.02   78.21 1146.53 ^ u_bound.u_r8b_strap_r8pad_u_rp_chd_q_1/place148596/Y (BUFx6f_ASAP7_75t_R)
+     1    1.37    7.63   34.23 1180.76 ^ u_bound.u_r8b_strap_r8pad_u_rp_chd_q_1/place148595/Y (BUFx6f_ASAP7_75t_R)
+     1    8.47   17.84   18.60 1199.36 ^ u_bound.u_r8b_strap_r8pad_u_rp_chd_q_1/place148594/Y (BUFx6f_ASAP7_75t_R)
+     1    2.14    7.87   25.04 1224.40 ^ u_bound.u_r8b_strap_r8pad_u_rp_chd_q_1/place148593/Y (BUFx6f_ASAP7_75t_R)
+                  7.93    0.38 1224.77 ^ u_bound.u_r8b_strap_r8pad_u_rp_chd_q_1/r[1][527]$_DFF_P_/D (DFFHQNx3_ASAP7_75t_R)
+                               1224.77   data arrival time
+
+                        833.00  833.00   clock clk (rise edge)
+                        -92.60  740.40   clock source latency
+     1    0.42    0.00    0.00  740.40 ^ clk_t350 (in)
+     1    0.51    8.73   19.11  759.51 ^ clk_t350_tb0_d0/Y (BUFx4_ASAP7_75t_R)
+     1    0.56    8.79   21.82  781.33 ^ clk_t350_tb0_d1/Y (BUFx4_ASAP7_75t_R)
+     1    0.55    8.78   21.84  803.17 ^ clk_t350_tb0_d2/Y (BUFx4_ASAP7_75t_R)
+     1    0.47    8.62   21.73  824.90 ^ clk_t350_tb0_d3/Y (BUFx4_ASAP7_75t_R)
+     1    0.51    8.70   21.72  846.62 ^ clk_t350_tb0_d4/Y (BUFx4_ASAP7_75t_R)
+     1    0.47    8.62   21.70  868.32 ^ clk_t350_tb0_d5/Y (BUFx4_ASAP7_75t_R)
+     1    4.53   18.08   26.80  895.12 ^ clk_t350_tb0_d6/Y (BUFx4_ASAP7_75t_R)
+     4   16.98   16.61   28.31  923.44 ^ clkbuf_0_clk_t350/Y (BUFx24_ASAP7_75t_R)
+    11   29.36   24.07   39.55  962.98 ^ clkbuf_2_1_0_clk_t350/Y (BUFx24_ASAP7_75t_R)
+    18   14.91   15.41   32.95  995.93 ^ clkbuf_leaf_2_clk_t350/Y (BUFx24_ASAP7_75t_R)
+                 15.44    0.34  996.27 ^ u_bound.u_r8b_strap_r8pad_u_rp_chd_q_1/r[1][527]$_DFF_P_/CLK (DFFHQNx3_ASAP7_75t_R)
+                        103.74 1100.01   clock reconvergence pessimism
+                         -9.46 1090.55   library setup time
+                               1090.55   data required time
+-----------------------------------------------------------------------------
+                               1090.55   data required time
+                               -1224.77   data arrival time
+-----------------------------------------------------------------------------
+                               -134.22   slack (VIOLATED)
+
+

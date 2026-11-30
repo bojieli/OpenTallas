@@ -1,0 +1,16 @@
+clock=ideal crpr=1 capture=f_s check=max | crpr 0.00 | slack 669.48
+clock=ideal crpr=1 capture=f_s check=min | crpr 0.00 | slack -55.53
+clock=ideal crpr=1 capture=f_x check=max | crpr 0.00 | slack 669.48
+clock=ideal crpr=1 capture=f_x check=min | crpr 0.00 | slack -55.53
+clock=ideal crpr=0 capture=f_s check=max | crpr none | slack 669.48
+clock=ideal crpr=0 capture=f_s check=min | crpr none | slack -55.53
+clock=ideal crpr=0 capture=f_x check=max | crpr none | slack 669.48
+clock=ideal crpr=0 capture=f_x check=min | crpr none | slack -55.53
+clock=propagated crpr=1 capture=f_s check=max | crpr 95.25 | slack 768.02
+clock=propagated crpr=1 capture=f_s check=min | crpr -95.25 | slack 38.91
+clock=propagated crpr=1 capture=f_x check=max | crpr 0.00 | slack 650.46
+clock=propagated crpr=1 capture=f_x check=min | crpr 0.00 | slack -33.47
+clock=propagated crpr=0 capture=f_s check=max | crpr none | slack 672.77
+clock=propagated crpr=0 capture=f_s check=min | crpr none | slack -56.34
+clock=propagated crpr=0 capture=f_x check=max | crpr none | slack 650.46
+clock=propagated crpr=0 capture=f_x check=min | crpr none | slack -33.47
