@@ -717,7 +717,7 @@ def probe_record(d):
     except OSError:
         return False
 def counts_signed(d):
-    if probe_record(d): return False
+    # OWNER rule 11-29 ~22:20: exported routing + passing timing counts.  probe_record() is metadata only; it no longer excludes.
     # COORD 11-03 18:48 + OWNER 18:49 (standing, every die): LOCAL_PASS_NEEDS_PARENT counts SIGNED when the local
     # sign-off is SIGNED and the only open reason is io_hold_parent (that receipt moves to the die STA FF row).
     v = d.get('verdict')
