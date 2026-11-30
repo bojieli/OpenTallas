@@ -2282,7 +2282,8 @@ def plan_entry_block(d, item, kind=None):
 # kit_wave_stages.tsv and in the skip-free launch path; it never blocks a launch except a missing planned core view
 # (planned/noview flags = WAIT-DEP).  dies.<die>.prelint false: no report; dies.<die>.prelint_block true: block.
 PRELINT_HISTORY = (
-    ("memory", re.compile(r"memory_bits|SYNTH_MEMORY_MAX_BITS"),
+    # MEMCAP-FALSE-1129: every GEN_LINT FAIL reason lists all checks, so "memory_bits=PASS" must not read as a memory verdict
+    ("memory", re.compile(r"memory_bits(?!=(?:PASS|NA|WARN))|SYNTH_MEMORY_MAX_BITS"),
      "memory over SYNTH_MEMORY_MAX_BITS is not a macro (GEN_LINT memory_bits on this block): make it a generated memory macro"),
     ("strap", re.compile(r"undeclared top-level ID|straps: duplicate names"),
      "leaked / duplicate strap ports (gen verdict on this block): declare them in the plan (parent_id_straps)"),
