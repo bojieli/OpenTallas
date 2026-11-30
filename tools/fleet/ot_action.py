@@ -1030,6 +1030,17 @@ def ref_trees(f):
     return sorted(out)
 
 
+def ref_files(f):
+    """-> the existing regular files named by an absolute path in file f.  A stage may compare such a file tolerantly (kit_rtl
+    records same_bytes null for an absent recorded source), so under DECLARED it must be mounted and keyed, not discovered."""
+    try:
+        with open(f, encoding="utf-8", errors="replace") as fh:
+            text = fh.read(64 << 20)
+    except OSError:
+        return []
+    return sorted({p for p in map(os.path.normpath, set(_REF_PATH.findall(text))) if os.path.isfile(p)})
+
+
 def _sealed_root(p):
     for r, rr in SEALED:
         if under(p, r) or under(p, rr):
@@ -1415,6 +1426,9 @@ def main(argv=None):
     ap.add_argument("--refs", action="append", default=[], help="a file (JSON or text; a missing one names nothing) whose absolute paths name "
                                                                 "source trees the stage reads through it (a bind's provenance): each "
                                                                 "named path's snap root (the dir holding .src-manifest.sha256) is --sealed")
+    ap.add_argument("--ref-files", action="append", default=[], help="DECLARED: a file (a bind's asbuilt_sources.json) whose absolute "
+                                                                     "paths name files the stage reads through it: each existing one "
+                                                                     "is an --input")
     ap.add_argument("--sealed", action="append", default=[], help="a sealed read-only source tree: its reads are keyed by its manifest digest")
     ap.add_argument("--env-key", action="append", default=[], help="a variable keyed and passed although the default rules drop it")
     ap.add_argument("--cache-rc", default="0", help="comma list of exit codes that are a deterministic result and are cached (a gate: 0,1 = READY / NOT READY)")
@@ -1438,6 +1452,11 @@ def main(argv=None):
             print(f"OT-ACTION NOTE: {r} is not a sealed read-only tree; its reads are keyed file by file", file=sys.stderr)
             if a.declared and os.path.exists(r) and r not in a.input:
                 a.input.append(r)                     # DECLARED: still visible (read-only) and keyed by content
+    if a.declared:
+        covered = [os.path.abspath(x).rstrip("/") for x in a.input + a.immutable + a.sealed + refs] + [W]
+        for x in sorted({p for f in a.ref_files for p in ref_files(f)}):
+            if not any(under(x, c) for c in covered):
+                a.input.append(x)
     try:
         cache_rc = {int(x) for x in a.cache_rc.split(",") if x.strip()}
     except ValueError:

@@ -670,6 +670,25 @@ def test_refs_file_names_a_tree_that_is_mounted_and_keyed(env):
 
 
 @need_bwrap
+def test_ref_files_mounts_and_keys_a_tolerantly_compared_source(env):
+    src = env["tmp"] / "rfs" / "postbind" / "rtl" / "a.sv"          # an unsealed tree named only inside the bind's file list
+    mk(src, "S1")
+    bind = env["tmp"] / "rfs" / "bind"
+    mk(bind / "asbuilt_sources.json", json.dumps({"lib": [str(src), str(src) + ".gone"]}))
+    d = ["--declared", "--input", str(bind), "--ref-files", str(bind / "asbuilt_sources.json")]
+    scr = lambda w: f"if [ -f {src} ]; then cat {src} > {w}/o; else echo null > {w}/o; fi"  # noqa: E731
+    w1 = bare(env, "rfs1")
+    p = sh(env, w1, scr(w1), extra=d)
+    assert "STORED" in p.stderr and (w1 / "o").read_text() == "S1", p.stderr
+    w2 = bare(env, "rfs2")
+    assert "OT-ACTION HIT" in sh(env, w2, scr(w2), extra=d).stderr
+    src.write_text("S2")
+    w3 = bare(env, "rfs3")
+    p = sh(env, w3, scr(w3), extra=d)
+    assert "OT-ACTION MISS" in p.stderr and (w3 / "o").read_text() == "S2", p.stderr
+
+
+@need_bwrap
 def test_link_to_an_undeclared_tree_reruns_plain(env):
     hid = env["tmp"] / "undecl" / "tree"
     mk(hid / "a.json", "A")
