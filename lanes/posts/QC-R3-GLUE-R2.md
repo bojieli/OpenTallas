@@ -1,1 +1,2 @@
 - 2026-11-29 19:02 PST DIED [QC-R3-GLUE-R2] ot-push-main otpush-loved-redfish-205086 on loved-redfish: rc=4 after 13 s, ended 03:02:06, log /srv/opentallas-scratch2/claude/QC-R3-GLUE-R2/push.log, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=TESTS FAILED rc=5; nothing pushed | ot-push-main: rc 4: TESTS FAILED rc=5; nothing pushed
+- 2026-11-29 19:02 PST DONE [QC-R3-GLUE-R2] ot-push-main otpush-loved-redfish-221260 on loved-redfish: rc=0 after 30 s, ended 03:02:47, log /srv/opentallas-scratch2/claude/QC-R3-GLUE-R2/push.log, cmd: ot-push-main 
