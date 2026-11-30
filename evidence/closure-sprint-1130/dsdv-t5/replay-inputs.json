@@ -1,0 +1,23 @@
+{
+  "base_plan": {
+    "path": "epyc8:/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2_hp_1130/physical/die_plan/s81/plan_s81_formG2_1130.json",
+    "sha256": "1875caac14b77e2427c6a8048dca4dd97954d87b6952ee86c184f0fe41246aa4"
+  },
+  "bound_wrapper_proxy": {
+    "path": "epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/S81-DSDVDENS/dsdv_slice_c1x_C__t5_1130110113/rtl/s81p_dsdv_slice_c1x_C__t5_bound.sv",
+    "sha256": "f465ca449cbfd21a876d573e82bd598e48374e4bad10d6ef75ed7dc885967916"
+  },
+  "xr_pin_table": {
+    "path": "epyc8:/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2_hp_1130/physical/die_plan/s81/inputs/core_pins/ot_s81sl_xrt1_rf1.json",
+    "sha256": "d8490fe45d59304e367c237688b1b40f5dc80793c833c5b35358cf3165139a68"
+  },
+  "ops": {
+    "path": "t5-xr-reseat.ops.json",
+    "sha256": "d2d282fcf71d4517bb482346dda4a631ff8058d4fa8ee99f742b3f072d41e9a6"
+  },
+  "model_scope": "leafdown directions only; bound proxy from earlier sealed DSDV measure, requiring candidate rebind",
+  "runtime": "9cd17f1bc9fc3552a09d10422bcd477ad57568f9",
+  "source_manifest": "47de5ed38927f97d2a50187815ed8c1ef2dc7e92bbc0eed9ccc3b8c815e8579c",
+  "gate_unit": "s81-dsdv-t5-xr-reseat-gate-1130",
+  "conditional_grt_unit": "s81-dsdv-t5-xr-reseat-grt-1130"
+}
