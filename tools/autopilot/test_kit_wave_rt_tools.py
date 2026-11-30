@@ -29,6 +29,13 @@ class SchedulerRt(unittest.TestCase):
     def test_checkout_is_not_an_rt_snapshot(self):
         self.assertEqual(KW.scheduler_rt(Path("/x/OpenTallas")), (None, None))
 
+    def test_sha_named_checkout_is_not_an_rt_snapshot(self):
+        with tempfile.TemporaryDirectory() as t:
+            checkout = Path(t) / SHA[:12]
+            checkout.mkdir()
+            self.assertEqual(KW.scheduler_rt(checkout), (None, None))
+            self.assertEqual(KW.scheduler_rt(Path(t) / "rt" / SHA[:12]), (str(Path(t) / "rt" / SHA[:12]), SHA[:12]))
+
     def test_fields_and_opt_out(self):
         cfg = {"dies": {"s81": {}, "qc": {"tools_from_rt": False}}}
         with mock.patch.object(KW, "scheduler_rt", return_value=("/r/rt/0d6591bd9617", SHA)):

@@ -16960,11 +16960,16 @@ def scheduler_rt(root=None):
     root = Path(root) if root else Path(__file__).resolve().parents[2]
     if not RT_NAME_RE.fullmatch(root.name):
         return None, None
+    manifest = root.with_suffix(".manifest.json")
     full = root.name
     try:
-        full = str(json.loads((root.parent / f"{root.name}.manifest.json").read_text()).get("sha") or full)
+        full = str(json.loads(manifest.read_text()).get("sha") or full)
     except (OSError, ValueError, AttributeError):
-        pass
+        # Merge-queue checkouts also use 12-hex directory names. The
+        # installed runtime directories still carry their identity if a
+        # manifest is temporarily unavailable, so admission stays guarded.
+        if root.parent.name not in {"rt", "rt-data"}:
+            return None, None
     return str(root), full
 
 
