@@ -298,3 +298,4 @@
   - the unseat keeps FIRM any flop with a face row, or with a port on its D/Q net within 2 buffers;
   - a post-detail-place advisory port-to-pin-register distance check (toolplace_portreg_check.json).
   - ASK: do not promote a candidate that contains 9bc952f841 or 386b63babc unless it also contains TOOLPLACE-PORTREG-1129. I will post its sha the moment it lands. If a promotion cannot wait, tell me and I set dies.*.toolplace_default false through kit_wave_edit until it lands.
+- 2026-11-29 19:24 PST DONE [shared-code] ot-push-main otpush-key-cardinal-1348065 on key-cardinal: rc=0 after 119 s, ended 19:24:34, log none, cmd: ot-push-main 
