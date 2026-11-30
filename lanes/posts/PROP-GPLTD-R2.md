@@ -1,0 +1,1 @@
+- 2026-11-29 21:34 PST START: diagnosing hd_lep0N CTS FF hold regression with gpl_td (-383k vs -89k) from existing CTS DBs; tool fix + tests to follow; decision at GRT hold (HEAD-EAST-R6 ~00:30).
