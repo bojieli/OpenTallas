@@ -3765,6 +3765,7 @@ def wait_child_summary(AP, cfg, st):
 
 
 _LIVE_PRIV_CACHE = {"t": 0.0, "txt": ""}
+_LIVE_PRIV_SPEC_CACHE = {"t": 0.0, "items": set()}
 
 
 def _live_private_job(item):
@@ -3781,6 +3782,46 @@ def _live_private_job(item):
         return item in _LIVE_PRIV_CACHE["txt"]
     except Exception:
         return True
+
+
+def _private_resign_claim(die, item, event):
+    """Recognize a running controller or its unchanged placement awaiting review."""
+    try:
+        if time.time() - _LIVE_PRIV_SPEC_CACHE["t"] > 60:
+            out = subprocess.run(["ps", "-eo", "args"], capture_output=True, text=True, timeout=20, check=True).stdout
+            items = set()
+            for path in set(re.findall(r"(?:^|\s)\S*kit_wave\.py\s+run-item\s+(/\S+\.json)(?:\s|$)", out, re.M)):
+                try:
+                    spec = json.loads(Path(path).read_text())
+                except (OSError, ValueError):
+                    continue
+                if isinstance(spec, dict) and spec.get("private"):
+                    identity = (spec.get("die"), spec.get("item"), spec.get("event"))
+                    if all(isinstance(value, str) for value in identity):
+                        items.add(identity)
+            _LIVE_PRIV_SPEC_CACHE.update(t=time.time(), items=items)
+        if (die, item, event) in _LIVE_PRIV_SPEC_CACHE["items"]:
+            return True
+    except (OSError, subprocess.SubprocessError):
+        return True
+    for path in (AP_DIR / "private_specs").glob(f"*/{die}_{item}_*/spec.json"):
+        result = PPV.load(path.with_name("result.json"))
+        if result.get("stage") != "visual_review" or result.get("verdict") != "WAIT-VISUAL":
+            continue
+        try:
+            raw = path.read_bytes()
+            spec = json.loads(raw)
+        except (OSError, ValueError):
+            continue
+        if (not isinstance(spec, dict) or not spec.get("private")
+                or (spec.get("die"), spec.get("item"), spec.get("event")) != (die, item, event)):
+            continue
+        request = result.get("visual_request") or {}
+        if (request == PPV.load(path.with_name(PPV.REQUEST)) and request.get("kit") == result.get("kit")
+                and request.get("spec_sha256") == hashlib.sha256(raw).hexdigest()
+                and result.get("goal") in PPV.ROUTING_GOALS):
+            return True
+    return False
 
 
 def only_items_has(d, item):
@@ -4042,16 +4083,29 @@ def plan_type_rows(cfg, die, d, rows, plan_types):
     """COORD 11-19 (HEAD-CROSSING: variant types hd_ctl_e, hd_spn_eshim_rx, hd_st_n3_turn ... 18 rows never relaunched on a new event, the HEAD builder took types only from the ownership table
     that lists base names): under stops_off (not hbm) EVERY type of the current plan (partition_types) is a wave row, whether or not OWNERS names it.  Not rows already known (an OWNERS row, or a
     parent that expands into <parent>__<class> variants), not plan cores, not template members (they share a representative's kit).  The synthesized rows are exempt from the owner's only_items
-    list (_plan_row).  Die option rows_from_plan false opts out.  -> [row]"""
+    list (_plan_row). An exact re-sign class can also inherit a legacy-credited parent that `take_states` filters out.
+    Those classes keep the normal allowlist. Die option rows_from_plan false opts out. -> [row]"""
     if not isinstance(plan_types, dict) or d.get("rows_from_plan") is False or not FG.stops_off_die(cfg, die):
         return []
-    known = {r["item"] for r in rows if r["die"] == die}
+    known = {r["item"]: r for r in rows if r["die"] == die}
+    states = set(opt(cfg, die, "take_states"))
     cores = set(d.get("plan_core_items") or [])
     part = d.get("_plan_part_types")                    # the plan's real partition types: names / blocks that are not partition types (kv_cland_*, bound children, macros) get no row
     out = []
     for item in sorted(plan_types):
-        if item in known or item in cores or any(item.startswith(k + "__") for k in known):
+        if item in known or item in cores:
             continue
+        parents = [name for name in known if item.startswith(name + "__")]
+        credited = None
+        if parents:
+            # A filtered legacy credit applies to the parent only. An explicitly named re-sign class needs its own row.
+            parent = max(parents, key=len)
+            if ("*" in states or "CREDITED-UNVERSIONED" in states or parent in plan_types
+                    or any(known[name]["state"] != "CREDITED-UNVERSIONED" or known[name]["kind"] != "type" for name in parents)
+                    or resign_since(cfg, die, item) is None
+                    or any(fnmatch.fnmatchcase(name, pat) for name in parents for pat in (d.get("hold_items") or {}))):
+                continue
+            credited = known[parent]
         if not part or item not in part:                 # FLOW-2155 class 2: ONLY the plan's partition-type table decides; no table read (probe failed) = no synthesized rows, never a name guess
             continue
         if template_member(d, item):
@@ -4059,9 +4113,12 @@ def plan_type_rows(cfg, die, d, rows, plan_types):
         # 20:31 first tick: HEAD synthesized rows for the generated memory macros (ot_sram_* : 8 FLOW kit_rtl fails): a macro master is a plan block with no kit of its own
         if any(fnmatch.fnmatchcase(item, g) for g in (d.get("plan_row_exclude") or PLAN_ROW_EXCLUDE)):
             continue
-        out.append(dict(die=die, item=item, kind="type", state="NEEDS-KIT", owner="KIT-WAVE", live_job="none", last_activity="",
-                        next_step="plan type with no OWNERS row (rows_from_plan)", evidence=d.get("plan", ""),
-                        default_owner=d.get("owner_lane", ""), replicas="1", members="", _plan_row=True))
+        if credited:
+            out.append(dict(credited, item=item, parent_item=parent, _credited_resign=True))
+        else:
+            out.append(dict(die=die, item=item, kind="type", state="NEEDS-KIT", owner="KIT-WAVE", live_job="none", last_activity="",
+                            next_step="plan type with no OWNERS row (rows_from_plan)", evidence=d.get("plan", ""),
+                            default_owner=d.get("owner_lane", ""), replicas="1", members="", _plan_row=True))
     d["_plan_rows_n"] = len(out)
     return out
 
@@ -4170,6 +4227,8 @@ def select(rows, cfg, die, state, plan_types=None):
             why = "die clock not PASS: cores only (core_kit, 12.22 item 4)"
         elif rec and rec.get("status") in ("RUNNING", "LAUNCHING", "ROUTE-HELD"):
             why = "wave item in flight"
+        elif r.get("_credited_resign") and _private_resign_claim(die, r["item"], ev):
+            why = "private re-sign in progress (current plan)"
         elif prov_predecessor(d, die, state, r["item"], rec):
             why = ("PROV-RESIGN: the PROVISIONAL kit of this type re-signs (STA only, no re-route) on the signed child "
                    "views (KW-PROV-1)")
