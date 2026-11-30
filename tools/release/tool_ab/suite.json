@@ -5,10 +5,10 @@
  "types": [
   {"id": "s81_leaf", "die": "s81", "item": "ot_s81sl_leaf__t12", "host": "epyc9", "why": "S81 leaf: long relay / reset paths; tap assignment harmed S81 hold"},
   {"id": "s81_station", "die": "s81", "item": "slice_station__t26", "host": "epyc13", "why": "S81 slice_station: harmed by station seat release"},
-  {"id": "head_serdes", "die": "s81_head", "item": "hd_serdes", "host": "epyc10", "why": "HEAD hd_serdes: register duplication harmed CTS setup -45 -> -547 ps"},
-  {"id": "head_lep", "die": "s81_head", "item": "hd_lep0N_w", "host": "epyc8", "why": "HEAD LEP: GRT congestion (tap assignment 4768 -> 15080)"},
+  {"id": "head_serdes", "die": "s81_head", "item": "hd_serdes", "host": "epyc10", "spec_args": ["--src-manifest", "seal"], "why": "HEAD hd_serdes: register duplication harmed CTS setup -45 -> -547 ps"},
+  {"id": "head_lep", "die": "s81_head", "item": "hd_lep0N_w", "host": "epyc13", "spec_args": ["--src-manifest", "seal"], "why": "HEAD LEP: GRT congestion (tap assignment 4768 -> 15080)"},
   {"id": "kv_pv", "die": "qwen_kvsys", "item": "kv3_pv_v4", "host": "epyc9", "why": "KV pv: wire pipelining broke KV latency; long landing reach"},
-  {"id": "qc_station", "die": "qwen_compute", "item": "sle_st_a_v2__pv30dda31f__pvd2ec7769", "host": "epyc7", "why": "QC station type"}
+  {"id": "qc_station", "die": "qwen_compute", "item": "sle_st_a_v2__pv30dda31f__pvd2ec7769", "host": "epyc9", "why": "QC station type"}
  ],
  "knobs": {
   "toolplace": {"on": {}, "off": {"OT_TOOLPLACE": "0"}, "default_env": "OT_TOOLPLACE"},

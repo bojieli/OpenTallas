@@ -79,7 +79,7 @@ def arms(suite, knobs=None, types=None):
                 key = json.dumps(env, sort_keys=True)
                 if key not in seen:
                     seen[key] = f"{t['id']}__{arm_name(env, k if side == 'off' else k + '_on')}"
-                    out[seen[key]] = dict(type=t["id"], die=t["die"], item=t["item"], host=t["host"], env=env)
+                    out[seen[key]] = dict(type=t["id"], die=t["die"], item=t["item"], host=t["host"], env=env, spec_args=t.get("spec_args") or [])
                 ids.append(seen[key])
             pairs[k].append((t["id"], ids[0], ids[1]))
     return out, pairs
@@ -100,7 +100,7 @@ def spec_argv(rt_dir, a, aid, rt, goal, out):
         ab += ["--ab", f"{k}={v}"]
     return ["python3", "-I", f"{rt_dir}/tools/autopilot/kit_wave.py", "private-spec", a["die"], a["item"], *ab,
             "--why", f"TOOL-AB default comparison arm {aid} (measurement probe, early stages only)", "--lane", "TOOL-AB",
-            "--rt", rt, "--goal", goal, "--probe-only", "--host", a["host"], "--out", str(out)]
+            "--rt", rt, *(a.get("spec_args") or []), "--goal", goal, "--probe-only", "--host", a["host"], "--out", str(out)]
 
 
 def alive(pid):
@@ -112,7 +112,7 @@ def alive(pid):
         return False
 
 
-def launch(run, suite, rt, knobs, types, rt_base=RT_BASE, dry=False):
+def launch(run, suite, rt, knobs, types, rt_base=RT_BASE, dry=False, redo=False):
     amap, _ = arms(suite, knobs, types)
     run.mkdir(parents=True, exist_ok=True)
     state = read_json(run / "arms.json") or {"rt": rt, "goal": suite.get("goal", "grt"), "arms": {}}
@@ -123,6 +123,12 @@ def launch(run, suite, rt, knobs, types, rt_base=RT_BASE, dry=False):
     env.update(OT_LANE="TOOL-AB", OT_KPG_FULL="1", KW_RUNITEM_NO_UNIT="1")
     for aid, a in sorted(amap.items()):
         rec = state["arms"].get(aid) or {}
+        if redo and rec and not alive(rec.get("pid")):      # --redo with --types / --knobs: dead arms start over, the old dir is kept
+            if (run / aid).exists():
+                (run / aid).rename(run / f"{aid}.redo-{int(time.time())}")
+            (run / "metrics" / f"{aid}.json").unlink(missing_ok=True)
+            state["arms"].pop(aid, None)
+            rec = {}
         if alive(rec.get("pid")) or rec.get("pid") and (run / aid / "result.json").exists() and not rec.get("relaunch"):
             continue
         d = run / aid
@@ -335,6 +341,7 @@ def main(argv=None):
     ap.add_argument("--ot-run", default=os.path.expanduser("~/.local/bin/ot-run"))
     ap.add_argument("--record", action="store_true")
     ap.add_argument("--dry", action="store_true")
+    ap.add_argument("--redo", action="store_true", help="launch: restart the finished / failed arms of --types / --knobs")
     a = ap.parse_args(argv)
     suite = load_suite(a.suite)
     knobs = a.knobs.split(",") if a.knobs else None
@@ -350,7 +357,7 @@ def main(argv=None):
     if a.cmd == "launch":
         if not a.rt:
             ap.error("--rt is required")
-        launch(a.run, suite, a.rt, knobs, types, a.rt_base, a.dry)
+        launch(a.run, suite, a.rt, knobs, types, a.rt_base, a.dry, a.redo)
     elif a.cmd == "status":
         for aid, rec in sorted((read_json(a.run / "arms.json") or {"arms": {}})["arms"].items()):
             print(aid, *arm_state(a.run, aid, rec), "measured" if (a.run / "metrics" / f"{aid}.json").exists() else "")
