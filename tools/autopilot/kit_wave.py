@@ -5719,6 +5719,8 @@ def pad_chain_site_default(cfg, die, item):
     return {"OT_PAD_CHAIN_SITE": PAD_CHAIN_SITE_DEFAULT}
 
 
+# TOOL-AB 11-29 (OWNER): turning any <x>_default die default on (new, widened to a die, opt-in -> on) needs a no-measured-harm verdict of
+# tools/release/tool_ab/tool_ab.py (checked by release probe default_flip).  It gates the default change only, never a die plan or kit.
 def wave_gen_env(cfg, die, item):
     """the gen env a wave attempt of die/item gets now: die flow_tag -> OT_FLOW_TAG, die_gen_env + item_env (validated), stops_off cell waiver,
     the multi-VT die default (multivt_default), the tap_assign die opt-in (tap_assign_default, off by default), the tool-placed relay default (toolplace_default), the QC pad-chain siting default (pad_chain_site_default).  spec_for and private-spec / run-item's

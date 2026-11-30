@@ -49,7 +49,7 @@
    "args": {
     "ref": "{ref}"
    },
-   "class": "a changed OT_* tool default must cite passing tool tests + a crash-free smoke kit to CTS on one type (COORD ruling 506f8ff; no A/B requirement)"
+   "class": "a changed OT_* tool default must cite passing tool tests + a crash-free smoke kit to CTS on one type (COORD ruling 506f8ff; no A/B requirement); turning one ON also needs a TOOL-AB early-stage no-measured-harm verdict (OWNER 11-29, tools/release/tool_ab)"
   },
   {
    "id": "KITRTL:qwen_compute:glue",

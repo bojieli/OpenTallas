@@ -10133,6 +10133,7 @@ STAGE_BALANCE_KNOBS = ("OT_STAGEBAL_PS_PER_UM", "OT_STAGEBAL_AUTO", "OT_STAGEBAL
 # generates types that are not signed off, so signed types are never touched) on all dies.  Applied only when the gen env leaves
 # OT_STAGEBAL unset; OT_STAGEBAL=0 / off opts a kit out, report / move choose explicitly.  The default knobs are the B-arm set
 # of the 11-29 A/B (TOOL-STAGEBAL specs2..7); an explicitly set knob wins.
+# TOOL-AB 11-29: a gen_phys default turned on needs a tools/release/tool_ab/tool_ab.py no-harm verdict (release probe default_flip)
 STAGE_BALANCE_DEFAULT = {"OT_STAGEBAL": "move", "OT_STAGEBAL_AUTO": "1", "OT_STAGEBAL_PS_PER_UM": "0.62"}
 
 

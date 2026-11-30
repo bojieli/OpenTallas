@@ -1,0 +1,36 @@
+{
+ "schema": "opentallas.tool_ab_suite.v1",
+ "note": "Fixed representative types of the default-change comparison (tool_ab.py). One arm per knob side, shared base arm per type; same --rt, same host per type, goal grt, probe kits. Types include families a default harmed (S81 leaf and slice_station, HEAD hd_serdes, KV pv, QC station). Edit only through main.",
+ "goal": "grt",
+ "types": [
+  {"id": "s81_leaf", "die": "s81", "item": "ot_s81sl_leaf__t12", "host": "epyc9", "why": "S81 leaf: long relay / reset paths; tap assignment harmed S81 hold"},
+  {"id": "s81_station", "die": "s81", "item": "slice_station__t26", "host": "epyc13", "why": "S81 slice_station: harmed by station seat release"},
+  {"id": "head_serdes", "die": "s81_head", "item": "hd_serdes", "host": "epyc10", "why": "HEAD hd_serdes: register duplication harmed CTS setup -45 -> -547 ps"},
+  {"id": "head_lep", "die": "s81_head", "item": "hd_lep0N_w", "host": "epyc8", "why": "HEAD LEP: GRT congestion (tap assignment 4768 -> 15080)"},
+  {"id": "kv_pv", "die": "qwen_kvsys", "item": "kv3_pv_v4", "host": "epyc9", "why": "KV pv: wire pipelining broke KV latency; long landing reach"},
+  {"id": "qc_station", "die": "qwen_compute", "item": "sle_st_a_v2__pv30dda31f__pvd2ec7769", "host": "epyc7", "why": "QC station type"}
+ ],
+ "knobs": {
+  "toolplace": {"on": {}, "off": {"OT_TOOLPLACE": "0"}, "default_env": "OT_TOOLPLACE"},
+  "toolplace_cts_repair": {"on": {}, "off": {"OT_TOOLPLACE_CTS_REPAIR": "0"}, "default_env": "OT_TOOLPLACE_CTS_REPAIR"},
+  "multivt": {"on": {}, "off": {"OT_MULTIVT": ""}, "default_env": "OT_MULTIVT"},
+  "rst_tree": {"on": {}, "off": {"OT_RST_TREE": "0"}, "default_env": "OT_RST_TREE"},
+  "rst_removal": {"on": {}, "off": {"OT_RST_REMOVAL": "0"}, "default_env": "OT_RST_REMOVAL"},
+  "hold_after_tt": {"on": {}, "off": {"OT_HOLD_AFTER_TT": "0"}, "default_env": "OT_HOLD_AFTER_TT", "judge_stages": ["grt"], "why_stages": "the step runs after the GRT TT setup repair only"},
+  "rccal": {"on": {}, "off": {"OT_RC_WIRE_CAL": "0"}, "default_env": "OT_RC_WIRE_CAL", "judge_stages": ["grt"], "why_stages": "the knob changes the placement-RC basis: only global-route parasitics are a neutral basis for both arms"},
+  "stagebal": {"on": {}, "off": {"OT_STAGEBAL": "off"}, "default_env": "OT_STAGEBAL"},
+  "fwdclk_balance": {"on": {}, "off": {"OT_FWDCLK_BALANCE": "0"}, "default_env": "OT_FWDCLK_BALANCE", "dies": ["s81_head"]},
+  "ft_lane_mono": {"on": {}, "off": {"OT_FT_LANE_MONO": "0"}, "default_env": "OT_FT_LANE_MONO", "dies": ["s81"]},
+  "pad_chain_site": {"on": {}, "off": {"OT_PAD_CHAIN_SITE": "unsited"}, "default_env": "OT_PAD_CHAIN_SITE", "dies": ["qwen_compute"]}
+ },
+ "noise": {
+  "note": "Chosen tolerances, not measured run-to-run noise. A metric is worse only when it is beyond BOTH the absolute and the relative figure (rel of the off value). Slack above 0 ps counts as 0.",
+  "setup_wns_ps": {"abs": 15.0, "rel": 0.05},
+  "setup_tns_ps": {"abs": 500.0, "rel": 0.10},
+  "hold_wns_ps": {"abs": 10.0, "rel": 0.05},
+  "hop_um": {"abs": 50.0, "rel": 0.10},
+  "max_net_um": {"abs": 50.0, "rel": 0.10},
+  "nets_over_405um": {"abs": 10, "rel": 0.10},
+  "overflow": {"abs": 100, "rel": 0.10}
+ }
+}

@@ -315,7 +315,7 @@ def test_default_flip_probe_needs_a_per_die_ab_record(tmp_path):
     (flip / "tools/release/ab").mkdir(parents=True)
     (flip / "tools/release/ab/AB-MS.json").write_text(json.dumps({"id": "AB-MS", "knob": "OT_CTS_MULTISCENE", "to": "1", "evidence": {}}))
     assert run(flip, ref)["status"] == "FAIL"                                       # no per-die evidence: not a record
-    (flip / "tools/release/ab/AB-MS.json").write_text(json.dumps({"id": "AB-MS", "knob": "OT_CTS_MULTISCENE", "to": "1",
+    (flip / "tools/release/ab/AB-MS.json").write_text(json.dumps({"id": "AB-MS", "knob": "OT_CTS_MULTISCENE", "to": "1", "tool_ab": {"exempt": "test"},
                                                                   "evidence": {"s81": "PILOT-TOOLPLACE routed A/B t12: B DRC0, hold +"}}))
     r = run(flip, ref)
     assert r["status"] == "PASS" and "AB-MS" in r["detail"]
@@ -340,7 +340,8 @@ def test_default_flip_probe_needs_tests_and_a_crash_free_smoke_not_an_ab_record(
     assert run(flip, ref)["status"] == "FAIL"                                       # nothing cited
     (flip / "tools/release/flips").mkdir(parents=True)
     rec = {"id": "F1", "knob": "OT_CTS_MULTISCENE", "to": "1", "owner": "TOOL-X", "tests": "ot-push-main PUSHED abc, test_cts.py 12 passed",
-           "smoke": {"die": "s81", "type": "slice_station__t12", "stage": "cts", "crash": False, "evidence": "hub post TOOL-X 07:10"}}
+           "smoke": {"die": "s81", "type": "slice_station__t12", "stage": "cts", "crash": False, "evidence": "hub post TOOL-X 07:10"},
+           "tool_ab": {"exempt": "test"}}
     path = flip / "tools/release/flips/F1.json"
     for bad in (dict(rec, tests=""), dict(rec, smoke=dict(rec["smoke"], crash=True)), dict(rec, smoke=dict(rec["smoke"], stage="place")),
                 dict(rec, smoke=dict(rec["smoke"], type="")), dict(rec, knob="OT_OTHER")):
@@ -384,7 +385,7 @@ def test_default_flip_probe_sees_a_no_fallback_read_gain_a_default(tmp_path):
     assert r["status"] == "FAIL" and "OT_HAT ->1" in r["detail"], r
     (flip / "tools/release/ab").mkdir(parents=True)
     (flip / "tools/release/ab/AB-HAT.json").write_text(json.dumps({"id": "AB-HAT", "knob": "OT_HAT", "to": "1",
-                                                                   "evidence": {"s81_head": "pilot KEEP"}, "owner": "X"}))
+                                                                   "evidence": {"s81_head": "pilot KEEP"}, "owner": "X", "tool_ab": {"exempt": "test"}}))
     r = run(flip, ref)
     assert r["status"] == "PASS" and "AB-HAT" in r["detail"], r
 
@@ -423,3 +424,42 @@ def test_repo_ab_and_migration_notes_for_layout_render_and_rstreach_are_valid():
     assert ab["knob"] == "OT_LAYOUT_RENDER_TOTAL_S" and ab["to"] == "10800" and ab["evidence"] and all(v.strip() for v in ab["evidence"].values())
     cover, notes = Q.migrations(HERE.parents[1])
     assert "RSTREACH" in cover and notes["MIG-RSTREACH-1129"]["owner"] == "KV-INT-R3" and "qwen_kvsys" in notes["MIG-RSTREACH-1129"]["dies"]
+
+
+def test_default_flip_turning_a_tool_on_needs_a_tool_ab_no_harm_verdict(tmp_path):
+    """TOOL-AB (OWNER 11-29): turn-on = no measured harm on the early-stage on / off comparison; switch-off needs nothing; die plans are not read"""
+    import subprocess
+    probe = Path(Q.__file__).with_name("probes") / "default_flip.py"
+    kw = ('X_DEFAULT_DIES = ("s81",)\n\ndef x_default(cfg, die, item):\n    d = cfg["dies"][die]\n'
+          '    if die not in X_DEFAULT_DIES or d.get("x_default", True) is False:\n        return {}\n    return {"OT_X": "1"}\n')
+
+    def tree(name, gen, kit=""):
+        t = tmp_path / name
+        (t / "tools/die_plan").mkdir(parents=True)
+        (t / "tools/autopilot").mkdir(parents=True)
+        (t / "tools/die_plan/gen_phys.py").write_text("import os\n" + gen)
+        (t / "tools/autopilot/kit_wave.py").write_text(kit)
+        return t
+
+    def run(cand, ref):
+        p = subprocess.run([sys.executable, "-I", str(probe), "--rt", str(cand), "--args", json.dumps({"ref": str(ref)})], capture_output=True, text=True)
+        return json.loads(p.stdout.strip().splitlines()[-1])
+
+    ref = tree("ref", "")
+    # a new opt-out tool (also through a name), a new die default, and an opt-in die default
+    for name, gen, kit, knob in (("opt", 'def f():\n    return os.environ.get("OT_T", "").strip() == "0"\n', "", "OT_T"),
+                                 ("var", 'def f():\n    v = os.environ.get("OT_V", "").strip()\n    return v != "0"\n', "", "OT_V"),
+                                 ("die", "", kw, "OT_X"), ("dct", 'S_DEFAULT = {"OT_S": "move", "OT_S_K": "2"}\n', "", "OT_S")):
+        r = run(tree(name, gen, kit), ref)
+        assert r["status"] == "FAIL" and "TOOL-AB" in r["detail"] and knob in r["detail"], (name, r)
+    assert run(tree("optin", "", kw.replace('d.get("x_default", True) is False', 'd.get("x_default") is not True')), ref)["status"] == "PASS"
+    assert run(ref, tree("was_on", "", kw))["status"] == "PASS"                          # switch-off
+    cand = tree("cov", "", kw)
+    (cand / "tools/release/flips").mkdir(parents=True)
+    (cand / "tools/release/tool_ab/verdicts").mkdir(parents=True)
+    rec = cand / "tools/release/flips/F.json"
+    v = cand / "tools/release/tool_ab/verdicts/x-1130.json"
+    rec.write_text(json.dumps({"id": "F", "knob": "OT_X (die default)", "tool_ab": "tools/release/tool_ab/verdicts/x-1130.json"}))
+    for status, knob, want in (("HARM", "OT_X", "FAIL"), ("INCOMPLETE", "OT_X", "FAIL"), ("NO-HARM", "OT_Y", "FAIL"), ("NO-HARM", "OT_X", "PASS")):
+        v.write_text(json.dumps({"knob": knob, "status": status}))
+        assert run(cand, ref)["status"] == want, (status, knob)

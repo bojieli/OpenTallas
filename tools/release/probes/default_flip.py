@@ -17,6 +17,15 @@ record in the CANDIDATE's tools/release/flips/*.json:
 (legacy tools/release/ab/*.json A/B records still cover a flip, they are just no longer required).  Uncovered flips -> FAIL DEFAULT-FLIP; a knob that
 only appears or disappears is not a flip (a new knob defaults to its own behaviour).
 
+TURNING A DEFAULT ON also needs the early-stage on/off comparison (TOOL-AB, OWNER 11-29; tools/release/tool_ab/tool_ab.py): "no measured
+harm" on the suite types, post-place / CTS / GRT only.  It is not a routed-win A/B (ruling 506f8ff stands) and it gates only the default
+change, never die plans or kits; switching a default OFF needs nothing here.  A turn-on is: an OT_* fallback literal going from off values
+to an on value; a kit_wave <x>_default die default added, widened to a die, or changed from opt-in to on; a gen_phys *_DEFAULT env dict
+entry; a rc_wire_cal.json die entry gaining "default": true; a new opt-out read (== / != "0" / "off") of a knob the reference never read.
+It is covered by "tool_ab" in a flips/ or ab/ record of that knob:
+  "tool_ab": "tools/release/tool_ab/verdicts/<knob>-<MMDD>.json"  (status NO-HARM for this knob), or
+  "tool_ab": {"exempt": "<why this knob does not change a physical result>"}
+
   --args {"ref": "<ref rt dir>"}
 """
 import argparse
@@ -166,6 +175,161 @@ def flip_records(rt):
     return recs
 
 
+OFF_VALUES = {"", "0", "off", "false", "no", "none", "unsited", "report", "None", "False"}
+
+
+def _tree(p):
+    try:
+        return ast.parse(Path(p).read_text(errors="replace"))
+    except (OSError, SyntaxError, ValueError):
+        return None
+
+
+def die_defaults(rt):
+    """-> {(knob, die)} on by default through a kit_wave `def <x>_default(cfg, die, item)` function (opt-in ones, `is not True`, excluded)"""
+    tree = _tree(Path(rt) / "tools/autopilot/kit_wave.py")
+    if tree is None:
+        return set()
+    const = {}
+    for n in tree.body:
+        if isinstance(n, ast.Assign) and len(n.targets) == 1 and isinstance(n.targets[0], ast.Name):
+            v = n.value
+            if isinstance(v, ast.Constant):
+                const[n.targets[0].id] = v.value
+            elif isinstance(v, (ast.Tuple, ast.List)):
+                const[n.targets[0].id] = [e.value for e in v.elts if isinstance(e, ast.Constant)]
+            elif isinstance(v, ast.Name) and v.id in const:
+                const[n.targets[0].id] = const[v.id]
+    out = set()
+    for f in tree.body:
+        if not (isinstance(f, ast.FunctionDef) and f.name.endswith("_default")):
+            continue
+        nodes = list(ast.walk(f))
+        if any(isinstance(n, ast.Compare) and isinstance(n.ops[0], ast.IsNot) and isinstance(n.comparators[0], ast.Constant)
+               and n.comparators[0].value is True for n in nodes):
+            continue                                            # opt-in: off by default
+        dies = [d for n in nodes if isinstance(n, ast.Name) and n.id.endswith("_DIES") for d in const.get(n.id, [])]
+        for n in nodes:
+            if not isinstance(n, ast.Dict):
+                continue
+            for k, v in zip(n.keys, n.values):
+                val = v.value if isinstance(v, ast.Constant) else const.get(v.id) if isinstance(v, ast.Name) else None
+                if isinstance(k, ast.Constant) and str(k.value).startswith("OT_") and val is not None and str(val) not in OFF_VALUES:
+                    out.update((k.value, d) for d in (dies or ["*"]))
+    return out
+
+
+def dict_defaults(rt):
+    """-> {knob} of gen_phys module-level *_DEFAULT env dicts: the first OT_ key is the switch (the rest are its settings)"""
+    tree = _tree(Path(rt) / "tools/die_plan/gen_phys.py")
+    out = set()
+    for n in (tree.body if tree else []):
+        if isinstance(n, ast.Assign) and isinstance(n.value, ast.Dict) and any(isinstance(t, ast.Name) and t.id.endswith("_DEFAULT") for t in n.targets):
+            for k, v in zip(n.value.keys, n.value.values):
+                if isinstance(k, ast.Constant) and str(k.value).startswith("OT_"):
+                    if isinstance(v, ast.Constant) and str(v.value) not in OFF_VALUES:
+                        out.add(k.value)
+                    break
+    return out
+
+
+def rc_cal_defaults(rt):
+    try:
+        d = json.loads((Path(rt) / "tools/die_plan/rc_wire_cal.json").read_text())["dies"]
+        return {k for k, v in d.items() if isinstance(v, dict) and v.get("default") is True}
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return set()
+
+
+OPTOUT_LIT = re.compile(r"""[=!]=\s*["'](0|off)["']""")
+
+
+def _read_knob(node):
+    """the OT_ knob an expression reads (env.get / getenv / environ[...] inside it), else None"""
+    for c in ast.walk(node):
+        if isinstance(c, ast.Call) and c.args and isinstance(c.args[0], ast.Constant) and str(c.args[0].value).startswith("OT_"):
+            return c.args[0].value
+    return None
+
+
+def optout_reads(tree):
+    """-> {knob} compared == / != with "0" / "off", directly or through a name assigned from the read in the same function"""
+    out = set()
+    for scope in [tree] + [n for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))]:
+        names = {}
+        for n in ast.walk(scope):
+            if isinstance(n, ast.Assign) and len(n.targets) == 1 and isinstance(n.targets[0], ast.Name) and _read_knob(n.value):
+                names[n.targets[0].id] = _read_knob(n.value)
+        for n in ast.walk(scope):
+            if not (isinstance(n, ast.Compare) and isinstance(n.ops[0], (ast.Eq, ast.NotEq))
+                    and isinstance(n.comparators[0], ast.Constant) and n.comparators[0].value in ("0", "off")):
+                continue
+            k = _read_knob(n.left)
+            if not k and scope is not tree:
+                k = next((names[c.id] for c in ast.walk(n.left) if isinstance(c, ast.Name) and c.id in names), None)
+            if k:
+                out.add(k)
+    return out
+
+
+def knob_reads(rt):
+    """-> {knob} the judged dirs read with an opt-out test (on unless set to 0 / off)"""
+    optout = set()
+    for d in DIRS:
+        root = Path(rt) / d
+        for p in (root.rglob("*.py") if root.is_dir() else []):
+            # kit_wave: infrastructure switches; its die defaults are judged by die_defaults
+            if not p.is_file() or p.is_symlink() or "test_" in p.name or p.name == "kit_wave.py":
+                continue
+            try:
+                src = p.read_text(errors="replace")
+            except OSError:
+                continue
+            if "OT_" not in src or not OPTOUT_LIT.search(src):       # prefilter: 4000 files in the 300 s probe budget
+                continue
+            tree = _tree(p)
+            if tree:
+                optout |= optout_reads(tree)
+    return optout
+
+
+def turned_on(ref, rt, flips):
+    """-> {knob: why} of the defaults the candidate turns on (see the module doc)"""
+    out = {}
+    for k, (old, new) in flips.items():
+        if set(old) <= OFF_VALUES and set(new) - OFF_VALUES:
+            out[k] = f"literal {'|'.join(old) or '(unset)'}->{'|'.join(new)}"
+    for k, die in sorted(die_defaults(rt) - die_defaults(ref)):
+        out.setdefault(k, f"kit_wave die default for {die}")
+    for k in sorted(dict_defaults(rt) - dict_defaults(ref)):
+        out.setdefault(k, "gen_phys *_DEFAULT env dict")
+    for die in sorted(rc_cal_defaults(rt) - rc_cal_defaults(ref)):
+        out.setdefault("OT_RC_WIRE_CAL", f"rc_wire_cal.json default for {die}")
+    for k in sorted(knob_reads(rt) - knob_reads(ref)):
+        out.setdefault(k, "new opt-out read (on unless set to 0 / off)")
+    return out
+
+
+def tool_ab_cover(rt, knob):
+    """-> '' text of the cover of a turned-on knob, or None"""
+    for d in ("flips", "ab"):
+        for f in sorted((Path(rt) / "tools/release" / d).glob("*.json")):
+            try:
+                r = json.loads(f.read_text())
+                if (str(r.get("knob", "")).split() or [""])[0] != knob:
+                    continue
+                t = r.get("tool_ab")
+                if isinstance(t, dict) and str(t.get("exempt") or "").strip():
+                    return f"{f.stem}: exempt ({str(t['exempt'])[:80]})"
+                if isinstance(t, str) and t.startswith("tools/release/tool_ab/verdicts/") and ".." not in t:
+                    v = json.loads((Path(rt) / t).read_text())
+                    if v.get("knob") == knob and v.get("status") == "NO-HARM":
+                        return f"{f.stem}: {Path(t).name} NO-HARM"
+            except (OSError, ValueError, AttributeError):
+                continue
+    return None
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--rt", required=True)
@@ -201,6 +365,21 @@ def main():
     for k, (old, new) in flips.items():
         rec = next((x for x in recs if x["knob"] == k and (not x.get("to") or str(x["to"]) in new)), None)
         (ok if rec else bad).append(f"{k} {'|'.join(old)}->{'|'.join(new)}" + (f" (record {rec.get('id')}: {', '.join(sorted(rec['evidence']))})" if rec else ""))
+    try:
+        on = turned_on(ref, a.rt, flips)
+    except Exception as e:                  # noqa: BLE001
+        return emit("FAIL", f"probe error in the turn-on scan: {type(e).__name__}: {e}")
+    unmeasured = []
+    for k, why in sorted(on.items()):
+        got = tool_ab_cover(a.rt, k)
+        if got:
+            ok.append(f"{k} turn-on measured ({got})")
+        else:
+            unmeasured.append(f"{k} ({why})")
+    if unmeasured:
+        return emit("FAIL", "FAIL DEFAULT-FLIP turned on without a TOOL-AB no-harm verdict (run tools/release/tool_ab/tool_ab.py, cite it as \"tool_ab\" in "
+                    "tools/release/flips/<id>.json): " + "; ".join(unmeasured) + (("; also without a flip record: " + "; ".join(bad)) if bad else ""),
+                    flips=bad, turned_on=unmeasured, covered=ok, unjudged=cov, knobs=len({k for _, k in c}))
     if bad:
         return emit("FAIL", "FAIL DEFAULT-FLIP without a flip record (tools/release/flips/<id>.json {knob, to, tests, smoke{die, type, stage cts|grt|route|signoff, crash false, evidence}}): "
                     + "; ".join(bad), flips=bad, covered=ok, unjudged=cov, knobs=len({k for _, k in c}))
