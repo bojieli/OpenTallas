@@ -15258,3 +15258,15 @@ Reuse completed early stages on retries and host moves. Reuse is mandatory when 
 ## OWNER?
 
 2026-11-27 02:59 PST. May the QC parent change physical ownership of unused corridor area around fixed-pin FTc and its sparse sibling partitions, while preserving the actual seam, neighboring design capacity and PG? The required FTc pin envelope is about 848,781 square micrometers and the measured 32,437 square micrometers of standard cells could only fill 15 percent of 216,247 square micrometers. The current reviewed, correctly placed boundary pins make ordinary local compaction insufficient. The lane continues the independently owned pin, clock and native cut work. Routing remains held under the standing review and qualification rules.
+
+## Codex resume from Claude, 2026-11-30 03:44 PST
+
+- Canonical handoff HANDOFF-COORD-1130.md; S81, HEAD, QC, KV, tools, hub, export and coordinator work resumed in parallel. HBM remains owner-parked.
+- Owner-authorized archive disk 15000 -> 16000 GB, guest ext4 grown online. Provider capped 20000 GB request; ticket tkt_01M8P3Y0SEWQWMT0NCYG8XCWMK open. AUTO-EXPORT resumed sixteen spool candidates. Verified well-formed append-only replacements for three records affected by previous short INDEX writes.
+- epyc7 public weights cache reclaimed with authorization, 475.24 GiB freed; 83 W17 hashes reverified, marker and pinned restore script preserved. L0-FIXTURES post d9521231e3f7.
+- Restored intel2 launch floor via scratch ext4 root reserve 5% -> 3%; actual launch recovery logged 03:39. Intel1 safe retention/offload and pinned RT fallback in flight. QC live 77f2 replica identity verified; RT qualification relocation receipt lanes/handoff/RT-QC-77F2-RELOCATION-1130.md.
+- Last official census 03:05: 491 current, 630 any. Twenty-one routed sign-off receipts in 22:40–03:40 PST interval (HEAD 8, S81 8, QC 5). 03:41 per-type blocker snapshot d334e9e7995: S81 356, HEAD 2, QC 42, KV 83 and parked HBM 105. Ranked issue groups at lanes/BLOCKERS.tsv.
+- S81 formG2 1875caac14b7/ f896987d7bae bind/apply chain in flight; exact R0HOP waiter corrected. S81 t26, t43, t50__cld84c9e24 placement accepts in f91f2d5c5b5f. Exact three LL routed layouts published.
+- HEAD W14a 24ed59fea755 exact form gates pass and guarded replica/publish waiter active. W13v hd_mesh and hd_serdes enqueued for routing at 03:43. W14b sink-bin recovered; matched lep0N A/B pending.
+- QC r002i current and adopted strict bind, LATCHECK 1922/1922; r002j eight-type package/gate recovered. Exact historical x1 record waits for merged-layout DRC. UTC cutoff fix approved and merged main 919b3bd4c78.
+- KV automatic placement reviewer live, precise cancellation of 31 harmful attempts and clean wave rescheduling begun. Preserve clean doubles. C2 + KV-LOCKUP gate in flight. Shared reset_chain_hold.tcl staging fix main 6ef4f5936fce.
