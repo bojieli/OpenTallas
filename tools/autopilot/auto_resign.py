@@ -276,7 +276,7 @@ def wave_candidates(jobs, kits, core_module=lambda x: x):
             continue
         out.append(dict(die=j.get("die"), name=j.get("type"), module=core_module(j.get("type")),
                         host=j.get("probe") or j.get("host"), path=os.path.dirname(os.path.dirname(so["path"])),
-                        record=so["path"], src=j.get("src"), lane=j.get("lane") or "", note="wave job %s" % j.get("id"),
+                        record=so["path"], src=j.get("src"), wave_kit=j.get("kit"), lane=j.get("lane") or "", note="wave job %s" % j.get("id"),
                         source="wave-eco" if eco else "wave", build_commit="", miss=miss_size(so) if eco else None))
     out.sort(key=lambda c: ((1, c["miss"]) if c.get("miss") else (0, ())))      # re-sign rows first, then the ECO candidates smallest miss first
     return out
@@ -1046,7 +1046,14 @@ def try_eco(AP, c, ctx, it, cid, ap_dir, eco_running, notices):
     if not e.get("root"):
         it.update(status="WAIT", why="near miss, no scratch root with %d GB free on %s" % (ECO_DISK_GB, c["host"]))
         return False
-    tag = ctx["tag"](c["die"])
+    latest = (Path(ap_dir) / "LATEST-ONLY").is_file()
+    if latest:
+        tag, issue = AP.latest_eco_runtime(c, e["kit"])
+        if issue:
+            it.update(status="WAIT", why="LATEST-ONLY: " + issue)
+            return False
+    else:
+        tag = ctx["tag"](c["die"])
     ctx["tool_key"](tag) if tag else None
     shas = ctx["shas"].get(tag) or {}
     if not shas:
@@ -1063,6 +1070,9 @@ def try_eco(AP, c, ctx, it, cid, ap_dir, eco_running, notices):
     logf = Path(ap_dir) / "auto_resign_jobs" / (unit + ".log")
     _stt = getattr(AP, "_otrun_status_cache", None) or otrun_status(AP)
     anyhost = (wave_eco and (AP.ssh_host(c["host"]) == "localhost" or host_overloaded(_stt, c["host"]))) or host_draining(_stt, c["host"])   # never pinned to the hub or a draining host
+    if latest and AP.KW.promoted_rt_sha() != tag:
+        it.update(status="WAIT", why="LATEST-ONLY: the runtime was promoted while staging ECO tools")
+        return False
     if not AP.launch_unit(unit, logf, eco_argv(AP, c, e, d, out, mem, anyhost)):
         it.update(status="WAIT", why="systemd-run failed")
         return False
