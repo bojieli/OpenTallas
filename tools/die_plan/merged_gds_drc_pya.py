@@ -253,7 +253,10 @@ elif mode == "window":
         c.name = "WIN%d" % n
         c.flatten(-1, True)
         o = pya.SaveLayoutOptions()
-        o.format = "GDS2"
+        # OASIS content under the .gds name (readers detect the format): a flat window of a 250 x 500 um core is 7 GB as GDS2
+        o.format = "OASIS"
+        o.oasis_compression_level = 2
+        o.oasis_write_cblocks = True
         o.select_all_cells = False
         o.add_this_cell(ci)
         ly.write("%s_%d.gds" % (out_prefix, n), o)  # noqa: F821
