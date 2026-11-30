@@ -1,0 +1,1 @@
+- 2026-11-29 19:13 PST DONE [QC-R3-OVERSIZE-R2] ot-push-main otpush-key-cardinal-987715 on key-cardinal: rc=0 after 30 s, ended 19:13:33, log /srv/opentallas-scratch2/claude/QC-R3-OVERSIZE-R2/push.out, cmd: ot-push-main 
