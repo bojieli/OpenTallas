@@ -541,7 +541,7 @@ def lint(kd, plan_dir=None, yosys=True, image=IMAGE, mem_gb=8, probe_only=False)
     if hier.is_file():
         try:
             import key_resolve
-            kr = key_resolve.run(kd, hier, apply=os.environ.get("OT_KEY_RESOLVE", "1") != "0", verified=verified)
+            kr = key_resolve.run(kd, hier, apply=os.environ.get("OT_KEY_RESOLVE", "0") == "1", verified=verified)   # opt-in: no TOOL-AB verdict yet
             keys_warn = key_resolve.lines(kr)
             checks["key_resolve"] = dict(verdict="WARN" if keys_warn else "PASS", errors=[], n_errors=0,
                                          **({"warnings": keys_warn} if keys_warn else {}))
