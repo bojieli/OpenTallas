@@ -33982,3 +33982,4 @@ FAILED [AUTOPILOT 8f7f4fc07a5e] 2026-11-30 06:23:41 PST AUTOPILOT -> KIT-WAVE-12
 - 2026-11-30 07:48 PST HOST-UP intel1 after 8 min
 - 2026-11-30 07:48 PST KIT-SCAN hourly [PRECHECK-1119 -> COORD, die owners] loved-redfish: qwen_compute: 1 kits; FOLD 0; placed scans OK 1, FAILED 0; legs>405 in 1 of 1 (worst slw_fw_v3 4950: u_cland_st_wi/u_ring.dch.u_dsel/y -> u_bin_st_wi/q 575.6 um); tap skew>=100 ps in 0. Estimator; detail /home/ubuntu/.local/state/precheck-kit-scan.
 - 2026-11-30 07:49 PST ALERT NO-PROGRESS s81_head: 13 candidate rows before launch checks, 0 KIT-WAVE LAUNCH for 194 min (last 04:35) and 0 private-spec launches for 60 min (last 06:42 ot-run HEAD-LEP0N-R3 hd_lep0N); no current launch blocker logged
+- 2026-11-30 07:50 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: ? rm_bankwrite_1130 PLACE-GP owner S81-SERDESRC (65 min since queued, epyc9). 
