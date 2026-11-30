@@ -24,7 +24,7 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent / "autopilot"))
-from reset_leg_plan import key, l1  # noqa: E402
+from reset_leg_plan import l1  # noqa: E402
 import rst_spread_placed as spread  # noqa: E402
 
 SAFE_TYPE = re.compile(r"[A-Za-z0-9_]+")
@@ -109,9 +109,18 @@ def score_regions(row, by_name, grid, loads):
     return groups
 
 
+def split_aliases(name):
+    # rs_split_all indexes both full and one-prefix-short names.
+    name = re.sub(r"\$_[A-Za-z0-9_]*$", "", name.replace("\\", ""))
+    name = re.sub(r"^(u_(?:y|lk)_xd_.*)_k([0-9]+)_([0-9]+)([.]|$)", r"\1_\2_\3\4", name)
+    full = name.replace("/", ".")
+    short = re.sub(r"^[^./]*[./]", "", name).replace("/", ".")
+    return full, short
+
+
 def split_key(name):
-    # Match rs_split_all's synthesized stage alias.
-    return re.sub(r"^(u_(?:y|lk)_xd_.*)_k([0-9]+)_([0-9]+)([.]|$)", r"\1_\2_\3\4", key(name)).replace("/", ".")
+    full, short = split_aliases(name)
+    return short if full.startswith("u_bound.") else full
 
 
 def guarded_copy(row, source, probe, by_name, grid, typ, type_name, root_counts, reach):
@@ -179,7 +188,7 @@ def evaluate(plan, type_name, geom, rows, odb_probe, reach=spread.REACH_UM):
     grid = spread.Grid(geom)
     outcomes, candidates = [], []
     by_name = {x[6]: x for x in geom["cells"].values()}
-    root_counts = Counter(split_key(n) for n in by_name)
+    root_counts = Counter(k for n in by_name for k in set(split_aliases(n)))
     reset_roots = {(net, driver) for net, driver, *_ in spread.reset_nets(geom)}
     sources = Counter(row["driver"] for row in rows)
     for row in rows:
