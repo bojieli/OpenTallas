@@ -44553,7 +44553,10 @@
     "slw_stm_v3": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]",
     "slw_su_l0__cl1a1c1f8f": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]",
     "slw_su_l0__cl1e5219ea": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]",
-    "slw_su_l0__cl76fb247e": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+    "slw_su_l0__cl76fb247e": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]",
+    "sle_hc2__clcc5e3e61": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-30 RESIGN-DEFER, OWNER any-plan count: already signed; r002i re-sign deferred to last]",
+    "sle_su_l1__clc6d66f5b": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-30 RESIGN-DEFER, OWNER any-plan count: already signed; r002i re-sign deferred to last]",
+    "slw_hc0__cl1bc59e1c": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-30 RESIGN-DEFER, OWNER any-plan count: already signed; r002i re-sign deferred to last]"
    },
    "work_root": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave",
    "plan_note": "QC explicitly approved combined d90/event1131_fixed override. Preserve all existing37 exact SU/CB/cap holds and existing prototype gates; no new die-clock/current START freeze PASS asserted. Original5271/profile3_pad sources/jobs untouched. This source/recipe is pre-D13; do not mix with later no-patch recipes.",
