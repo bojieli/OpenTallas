@@ -295,7 +295,18 @@ module ot_qfd_xs_leaf #(
     parameter integer READ_PIN_PIPE = 0, // opt-in raw read boundary capture (+1 read edge; writes unchanged)
     parameter integer BANK_PIPE = 0,     // opt-in: four local32-entry banks, registered before final4:1 (+1 read edge)
     parameter integer NCH = 4,           // leaves in a chain
-    parameter integer MUT = 0            // 2: tile 1's reads return tile 0's data (swapped tile) -- must FAIL
+    parameter integer MUT = 0,           // 2: tile 1's reads return tile 0's data (swapped tile) -- must FAIL
+    // QC-HCDEPTH 11-29 (C-HC-XL-CORE-PATH), opt-in, off by default (define OT_QC_HC_RDBANK or the parameter): for a leaf
+    // built with READ_PIN_PIPE 1 / BANK_PIPE 0, move that one read register from the pins into the middle of the tree:
+    // select registers load from the pins, four 32:1 banks are registered, the 4:1 + element logic follows.  Same answer
+    // edge (0 added cycles).  Storage is sampled one edge EARLIER than with the pin register (the original
+    // READ_PIN_PIPE 0 sample edge): a write must be one edge older.  The column bench measures that margin.
+    parameter integer HC_RDBANK =
+`ifdef OT_QC_HC_RDBANK
+        1
+`else
+        0
+`endif
 ) (
     input  wire          clk,
     input  wire          rst_n,
@@ -323,9 +334,12 @@ module ot_qfd_xs_leaf #(
     output reg  [63:0]   q,
     output reg           q_bad
 );
+    localparam integer HC_SWAP = (HC_RDBANK != 0 && READ_PIN_PIPE != 0 && BANK_PIPE == 0) ? 1 : 0;
+    localparam integer RPP_E = (HC_SWAP != 0) ? 0 : READ_PIN_PIPE;      // effective pin / bank pipe
+    localparam integer BNK_E = (HC_SWAP != 0) ? 1 : BANK_PIPE;
     wire rp_v, rp_t, rp_ep;
     wire [27:0] rp_p;
-    generate if (READ_PIN_PIPE != 0) begin : g_read_pin
+    generate if (RPP_E != 0) begin : g_read_pin
         // Exactly one raw pin capture. No read decoding or muxing precedes it.
         reg v, t, ep;
         reg [27:0] p;
@@ -465,7 +479,7 @@ module ot_qfd_xs_leaf #(
         wire [1:0] nel   = req ? 2'd0 : el + 1'b1;
         wire [6:0] nsel  = req ? {rp_ep, rp_p[5:0]} : {hep, hp[7*nel +: 6]};
         localparam integer SRC = (MUT == 2 && gt == 1) ? 0 : gt;
-        if (BANK_PIPE == 0) begin : g_flat
+        if (BNK_E == 0) begin : g_flat
             wire [RSW-1:0] sr;
             for (lv = 0; lv < 7; lv = lv + 1) begin : g_lv
                 localparam integer NR = ot_qfd_xs_nrep(17, 7, lv);
@@ -485,7 +499,7 @@ module ot_qfd_xs_leaf #(
             genvar bk;
             for(bk=0;bk<4;bk=bk+1)begin : g_bank
                 ot_qfd_xs_local_bank #(.BANK(bk)) u_bank (
-                    .clk(clk),.wv(wv),.wep(wep),.woff(woff),
+                    .clk(clk),.wv(wv),.wep(HC_SWAP!=0 ? wep_f[gt*4+bk] : wep),.woff(woff),
                     .wm(wm[32*(bk%2)+:32]),.wd(wd[512*(bk%2)+:512]),
                     .cv(cv),.cep(cep),.en(en),.dd(dd),.wo(wo),
                     .r_sel(nsel[4:0]),.q(bank_q[17*bk+:17]));
@@ -515,7 +529,7 @@ module ot_qfd_xs_leaf #(
                 ae[ael] <= een;
             end
         assign asm_d[gt] = ad; assign asm_v[gt] = av; assign asm_e[gt] = ae;
-        assign l_en[gt] = BANK_PIPE!=0 ? aen : hp[27];
+        assign l_en[gt] = BNK_E!=0 ? aen : hp[27];
     end endgenerate
     // A tile is requested once per tuple (the head's TDM): a request while its previous read is in flight is a
     // collision and answers bad (fail-loud).  The two tiles' requests come on different edges, so they finish on
@@ -532,7 +546,7 @@ module ot_qfd_xs_leaf #(
     always @(posedge clk or negedge rst_n)
         if (!rst_n) begin q_v <= 1'b0; q_bad <= 1'b0; coll_q <= 1'b0; end
         else begin
-            coll_q <= BANK_PIPE!=0 ? coll_pipe : |coll;
+            coll_q <= BNK_E!=0 ? coll_pipe : |coll;
             q_v <= fin;
             q_bad <= fin && (bad3 || badx || (done[0] && done[1]) || coll_q);
         end
