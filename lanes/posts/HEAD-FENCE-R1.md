@@ -1,0 +1,1 @@
+- 2026-11-29 18:52 PST RENAME: HEAD-EAST-R6 (the INT-R4 launch) is now HEAD-FENCE-R1 (INT-R4 lane split). Arms and lep0N_w fences go to East r6; I launched no arm or lep0N_w probe, nothing to stop. My earlier HEAD-EAST-R6 INTERIM census (arm1 vs arm2/stock, lep0N_w 37 paths none in coll_i1/i2, GPLTD baseline caution) stays as input for East r6.
