@@ -247,6 +247,33 @@ def row_declared(s, before, after, plan_out, report, intend=()):
     return [p for p in step if CDG.intended("DROP", p, pats)], step
 
 
+def row_tap_types(work, n):
+    """types whose tap table a script row changed: the "tap_types" list of each row report (tap_density_ports)."""
+    out = set()
+    for i in range(n):
+        try:
+            out |= {str(x) for x in json.loads((Path(work) / f"row_{i}_report.json").read_text()).get("tap_types") or []}
+        except (OSError, ValueError, AttributeError):
+            pass
+    return sorted(out)
+
+
+def derived_drop_lines(tap_types, row_types=()):
+    """C-TAP-LOAD: what a tap change drops on its own, which no row op can name.  A tap_derive re-solves the taps of its types (stale
+    clock.added_taps and per-port tap_offset rows keyed on the old names); any tap change re-solves the type's reset tree, so entries
+    of its published collector_tree snapshot go too (the strict bind checks the new tree)."""
+    out = []
+    for tn in tap_types:
+        out += [f"clock.tap_offset.per_port_ps.{tn}.* # tap_derive re-solved the taps",
+                f"partition_types.{tn}.clock.added_taps* # tap_derive replaces stale added_taps",
+                f"partition_types.{tn}.clock # tap_derive replaces stale added_taps"]
+    for tn in sorted(set(tap_types) | set(row_types)):
+        out.append(f"partition_types.{tn}.clock.landing_contract.collector_tree* # the reset tree is re-solved for the new taps")
+    for tn in sorted(set(row_types) - set(tap_types)):
+        out.append(f"clock.tap_offset.per_port_ps.{tn}.* # the taps of this type changed")
+    return out
+
+
 def apply_rows(specs, plan_in, plan_out, work, cwd, env, drop_failed=False, writes_out=None, declared_out=None, intend=None):
     """apply every row in order -> (rc, [per-row record]); rc != 0 at the first row that fails or conflicts, or, with drop_failed
     (rolling compose), that row is recorded dropped=True, the running plan stays as before it, and rc != 0 only when no row applied.
@@ -570,6 +597,19 @@ def gate(a):
             (out / "tap_reach.json").write_text(json.dumps(reach_report, indent=1) + "\n")
             R["tap_reach"] = {"types": reach_types, "report": str(out / "tap_reach.json")}
         nrep = RN.normalize_plan(braw, raw, str(L), (tree / a.base).resolve(), plan.resolve(), a.skip_normalize)
+        row_types = [tn for tn in row_tap_types(work, len(specs)) if tn not in tap_types]
+        if row_types:                            # ports a script row added: the same follow-up as a derive, minus the density check
+            with RN.in_tree(L):
+                repick = RN.step_raw_repick(braw, raw, str(L), plan.resolve(), row_types)
+            bad = {tn: v for tn, v in repick.items() if isinstance(v, dict)}
+            if bad:
+                raise ValueError(f"raw-branch repick failed: {json.dumps(bad)[:300]}")
+            import tap_offset_cover
+
+            row_pattern = "^(?:" + "|".join(re.escape(tn) for tn in row_types) + ")$"
+            with RN.in_tree(L):
+                cover = tap_offset_cover.fill(raw, plan.resolve(), types=row_pattern)
+            R["row_taps"] = {"types": row_types, "raw_repick": repick, "tap_offset_cover": cover}
         if tap_types:
             with RN.in_tree(L):                  # C-TAPDERIVE-RAWBRANCH-REPICK: last normalize step, derive-touched types only
                 repick = RN.step_raw_repick(braw, raw, str(L), plan.resolve(), tap_types)
@@ -607,9 +647,7 @@ def gate(a):
     # PRE COMPOSEDROP then fails only on undeclared ones, and an undeclared drop stops the gate here, before a multi-hour bind
     # C-TAP-LOAD: a tap_derive re-solves the taps of its types, so their stale clock.added_taps and per-port tap_offset rows (keyed on the
     # old tap names) are dropped by the derive itself: it declares them, no row op can.
-    derived_drops = [f"clock.tap_offset.per_port_ps.{tn}.* # tap_derive re-solved the taps" for tn in tap_types] \
-        + [f"partition_types.{tn}.clock.added_taps* # tap_derive replaces stale added_taps" for tn in tap_types] \
-        + [f"partition_types.{tn}.clock # tap_derive replaces stale added_taps" for tn in tap_types]
+    derived_drops = derived_drop_lines(tap_types, row_tap_types(work, len(specs)))
     named, unnamed = CDG.seal(braw, raw, CDG.declared_pats(declared) + CDG.load_drop_list_lines([x for v in intend.values() for x in v] + derived_drops))
     R["compose_drops"] = dict(declared=len(named), undeclared=len(unnamed), first_undeclared=unnamed[:20])
     RN.dump(raw, plan)
@@ -633,7 +671,7 @@ def gate(a):
     elif a.types == "all":
         types = []
     else:
-        types = sorted({t for t in a.types.split(",") if t} | set(tap_types) | set(reach_types))
+        types = sorted({t for t in a.types.split(",") if t} | set(tap_types) | set(reach_types) | set(row_tap_types(work, len(specs))))
     R["types"] = types or "all"
     if a.types == "auto" and not types:
         done("NOT", "the rows changed no bound partition type (nothing to bind; use --types)")
