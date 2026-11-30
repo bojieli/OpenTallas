@@ -1,7 +1,6 @@
 {
  "advisory": [
   "apply_guard",
-  "dry_gen",
   "foreign_tree",
   "pre_g0",
   "topology"
@@ -9,14 +8,15 @@
  "band_base": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree/physical/die_plan/qwen_kvsys/plan_of_record/plan_a5t9_g6v6r3_c2100f_core8n_1127.json",
  "blocking": [
   "pre_g0",
-  "dry_gen",
-  "topology",
-  "apply_guard"
+  "topology"
  ],
  "checks": {
   "apply_guard": {
+   "derived": true,
    "die": "qwen_kvsys",
    "eligible": [
+    "kv3_head_eighth_e2__v022fbf675862",
+    "kv3_head_eighth_e2__vee578a2521c9",
     "kv3_hg",
     "kv3_hg_v1__r889141819",
     "kv3_hg_v1__r88f4bfb40",
@@ -79,62 +79,27 @@
     "kv3_pve",
     "kv3_sys_SD",
     "kv3_sys_SD_v1",
-    "kv3_sys_c"
+    "kv3_sys_c",
+    "ot_qwen_tp8_pv_join_t__v5ebb1b850396",
+    "ot_qwen_tp8_pv_join_t__vde688492fadf"
    ],
    "findings": [
-    {
-     "reason": "counted by the sign-off counter",
-     "type": "kv3_hroot"
-    },
-    {
-     "reason": "SKIP state SIGNED not in take_states",
-     "type": "kv3_io_cor"
-    },
-    {
-     "reason": "SKIP state SIGNED not in take_states",
-     "type": "kv3_io_cor_v1"
-    },
-    {
-     "reason": "SKIP state SIGNED not in take_states",
-     "type": "kv3_io_ft"
-    },
-    {
-     "reason": "SKIP state SIGNED not in take_states",
-     "type": "kv3_io_ft_v1"
-    },
     {
      "reason": "WAIT-PLAN-VISUAL: missing fresh plan image verdict for qwen_kvsys/kv3_pc_v1__cl7f648944__r8e7d31598 form 67f79cceae0eaf24769061d54f234f343e0711d800c9dbe74e52a4e5945d223b; request (request not written ",
      "type": "kv3_pc_v1__cl7f648944__r8e7d31598"
     }
    ],
    "in_flight": [],
-   "n_only_items": 91,
-   "other_skips": {
-    "kv3_hg_v1p6": "LAUNCH-HELD STRUCT-CARRIED FABLE-STOP [owner KV-D29]: FABLE-RC-ALL e47aa7e5 D29 typed hold (stopped on plan block 6b3239d14963, carried to block 6a4bf35fa421: the stop follows the type across plan eve",
-    "kv3_hgi_v1__cl141fc26e": "LAUNCH-HELD STRUCT-CARRIED FABLE-STOP [owner KV-D29]: FABLE-RC-ALL e47aa7e5 D29 typed hold (seal-gate kit_rtl fail:  /srv/opentallas-scratch2/claude/kv-plan-r6/d29/apply/seal_gate/kt_kv3_hgi_v1__cl141",
-    "kv3_hgi_v1__cl42bc8b12": "LAUNCH-HELD STRUCT-CARRIED FABLE-STOP [owner KV-D29]: FABLE-RC-ALL e47aa7e5 D29 typed hold (seal-gate kit_rtl fail:  /srv/opentallas-scratch2/claude/kv-plan-r6/d29/apply/seal_gate/kt2_kv3_hgi_v1__cl42",
-    "kv3_hgi_v2__cl2862d491": "LAUNCH-HELD STRUCT-CARRIED STRUCTURAL [owner die-owner]: design:grt_flat_overflow: GRT-LABEL DESIGN-FAIL: overflow 2912 at round 10 > 1000; grt rounds 2 overflow 5:8290 -> 10:2912; die owner: plan fix",
-    "kv3_hgi_v3": "LAUNCH-HELD STRUCT-CARRIED STRUCTURAL [owner die-owner]: design:grt_flat_overflow: GRT-LABEL DESIGN-FAIL: overflow 14588 at round 10 > 1000; grt rounds 2 overflow 5:22063 -> 10:14588; die owner: plan ",
-    "kv3_hub_C": "LAUNCH-HELD STRUCT-CARRIED FABLE-STOP [owner KV-D29]: FABLE-RC-ALL e47aa7e5 D29 typed hold (stopped on plan block 473077704935, carried to block 6bff84a5ed87: the stop follows the type across plan eve",
-    "kv3_pc_v1__cl23f6a148": "LAUNCH-HELD STRUCT-CARRIED FABLE-STOP [owner KV-D29]: FABLE-RC-ALL e47aa7e5 D29 typed hold (stopped on plan block d01362ca3078, carried to block 286c0ffef93e: the stop follows the type across plan eve",
-    "kv3_pc_v1__cl7f648944__r817e6c402": "LAUNCH-HELD STRUCT-CARRIED STRUCTURAL [owner KV-OWN-RSTREACH]: FABLE-RC-KV ruling 11-25 00:3x: pc_v1 cl7f fails place on exact packed bank vs explicit reservation (u_lpad_i_kvs_emb_px_tok 1104.246 131",
-    "kv3_pc_v1__cl7f648944__r825eb3cd0": "LAUNCH-HELD STRUCT-CARRIED STRUCTURAL [owner KV-OWN-RSTREACH]: FABLE-RC-KV ruling 11-25 00:3x: pc_v1 cl7f fails place on exact packed bank vs explicit reservation (u_lpad_i_kvs_emb_px_tok 1104.246 131",
-    "kv3_pc_v1__cl7f648944__r87bd89c1f": "LAUNCH-HELD STRUCT-CARRIED STRUCTURAL [owner KV-OWN-RSTREACH]: FABLE-RC-KV ruling 11-25 00:3x: pc_v1 cl7f fails place on exact packed bank vs explicit reservation (u_lpad_i_kvs_emb_px_tok 1104.246 131",
-    "kv3_pc_v1__cl7f648944__r8898d69cf": "LAUNCH-HELD STRUCT-CARRIED STRUCTURAL [owner KV-OWN-RSTREACH]: FABLE-RC-KV ruling 11-25 00:3x: pc_v1 cl7f fails place on exact packed bank vs explicit reservation (u_lpad_i_kvs_emb_px_tok 1104.246 131",
-    "kv3_pc_v1__cl7f648944__r8b2213035": "LAUNCH-HELD STRUCT-CARRIED STRUCTURAL [owner KV-OWN-RSTREACH]: FABLE-RC-KV ruling 11-25 00:3x: pc_v1 cl7f fails place on exact packed bank vs explicit reservation (u_lpad_i_kvs_emb_px_tok 1104.246 131",
-    "kv3_pc_v1__cl7f648944__r8c6505067": "LAUNCH-HELD STRUCT-CARRIED STRUCTURAL [owner KV-OWN-RSTREACH]: FABLE-RC-KV ruling 11-25 00:3x: pc_v1 cl7f fails place on exact packed bank vs explicit reservation (u_lpad_i_kvs_emb_px_tok 1104.246 131",
-    "kv3_pc_v1__cl7f648944__r8d9b5d53e": "LAUNCH-HELD STRUCT-CARRIED STRUCTURAL [owner KV-OWN-RSTREACH]: FABLE-RC-KV ruling 11-25 00:3x: pc_v1 cl7f fails place on exact packed bank vs explicit reservation (u_lpad_i_kvs_emb_px_tok 1104.246 131",
-    "kv3_pc_v1__cl7f648944__r8e08b358d": "LAUNCH-HELD STRUCT-CARRIED STRUCTURAL [owner KV-OWN-RSTREACH]: FABLE-RC-KV ruling 11-25 00:3x: pc_v1 cl7f fails place on exact packed bank vs explicit reservation (u_lpad_i_kvs_emb_px_tok 1104.246 131",
-    "kv3_pc_v3": "LAUNCH-HELD STRUCT-CARRIED FABLE-STOP [owner KV-D29]: FABLE-RC-ALL e47aa7e5 D29 typed hold (stopped on plan block 49dff072c237, carried to block dcf08ce3de1d: the stop follows the type across plan eve",
-    "kv3_pv": "LAUNCH-HELD STRUCT-CARRIED FABLE-STOP [owner KV-D29]: FABLE-RC-ALL e47aa7e5 D29 typed hold (stopped on plan block f86f7d3cf9a2, carried to block 5f824876478e: the stop follows the type across plan eve",
-    "kv3_pv_v1": "LAUNCH-HELD STRUCT-CARRIED FABLE-STOP [owner KV-D29]: FABLE-RC-ALL e47aa7e5 D29 typed hold (stopped on plan block 0b8326a762f9, carried to block 019f25639731: the stop follows the type across plan eve",
-    "kv3_pv_v12": "LAUNCH-HELD STRUCT-CARRIED FABLE-STOP [owner KV-D29]: FABLE-RC-ALL e47aa7e5 D29 typed hold (stopped on plan block 9e0e3fd42d93, carried to block af57b1cbbb00: the stop follows the type across plan eve",
-    "kv3_pv_v1n": "LAUNCH-HELD STRUCT-CARRIED FABLE-STOP [owner KV-D29]: FABLE-RC-ALL e47aa7e5 D29 typed hold (stopped on plan block ?, carried to block 6436f514ca05: the stop follows the type across plan events; lifted",
-    "kv3_pv_v3n": "LAUNCH-HELD STRUCT-CARRIED FABLE-STOP [owner KV-D29]: FABLE-RC-ALL e47aa7e5 D29 typed hold (stopped on plan block eda3d977b0b2, carried to block 3fad479dd102: the stop follows the type across plan eve",
-    "kv3_pv_v5ne": "LAUNCH-HELD STRUCT-CARRIED FABLE-STOP [owner KV-D29]: FABLE-RC-ALL e47aa7e5 D29 typed hold (stopped on plan block ?, carried to block 2fd9f041393e: the stop follows the type across plan events; lifted"
+   "n_only_items": 68,
+   "other_skips": {},
+   "resign_not_picked": {
+    "kv3_io_cor": "SKIP state SIGNED not in take_states",
+    "kv3_io_cor_v1": "SKIP state SIGNED not in take_states",
+    "kv3_io_ft": "SKIP state SIGNED not in take_states",
+    "kv3_io_ft_v1": "SKIP state SIGNED not in take_states"
    },
-   "verdict": "FAIL",
-   "why": "APPLY-GUARD: only_items that cannot launch: kv3_hroot [counted by the sign-off counter]; kv3_io_cor [SKIP state SIGNED not in take_states]; kv3_io_cor_v1 [SKIP state SIGNED not in take_states]; kv3_io_ft [SKIP state SIGNED not in take_states]; kv3_io_ft_v1 [SKIP state SIGNED not in take_states]; kv3_pc_v1__cl7f648944__r8e7d31598 [WAIT-PLAN-VISUAL: missing fresh plan image verdict for qwen_kvsys/kv3_pc_v1__cl7f648944__r8e7d31598 form 67f79cceae0eaf24769061d54f234f343e0711d800c9dbe74e52a4e5945d223b; request (request not written ]"
+   "verdict": "REPORT",
+   "why": "APPLY-GUARD: only_items that cannot launch: kv3_pc_v1__cl7f648944__r8e7d31598 [WAIT-PLAN-VISUAL: missing fresh plan image verdict for qwen_kvsys/kv3_pc_v1__cl7f648944__r8e7d31598 form 67f79cceae0eaf24769061d54f234f343e0711d800c9dbe74e52a4e5945d223b; request (request not written ]"
   },
   "bound_params": {
    "advisory": true,
@@ -147,20 +112,22 @@
    "verdict": "PASS"
   },
   "dry_gen": {
-   "dir": "/home/ubuntu/.local/state/publish-gate/qwen_kvsys/f027f06e7b5c/kv3_hg_v1",
+   "dir": "/home/ubuntu/.local/state/publish-gate/qwen_kvsys/f027f06e7b5c/kv3_sys_c",
    "gen_host": "epyc10",
-   "item": "kv3_hg_v1",
+   "item": "kv3_sys_c",
    "kind": "type",
-   "origin": "/home/ubuntu/.local/state/publish-gate/qwen_kvsys/f027f06e7b5c/kv3_hg_v1/published_gen_origin.json",
-   "origin_sha256": "c62b3efc68e8dad270bab35b7149e089cbb6eceb2d6e59e80ad0b6d33c971f03",
-   "published_gen_import_declined": "dry GEN did not finish",
-   "rc": 1,
-   "result": "FAIL",
-   "spec_sha256": "332ef07bcd334d1e4384426c156d78409af21604708c82b3d480a9a4cdfe6308",
+   "origin": "/home/ubuntu/.local/state/publish-gate/qwen_kvsys/f027f06e7b5c/kv3_sys_c/published_gen_origin.json",
+   "origin_sha256": "a0e5a9a5bbe78b2f1f636bc502f2de89288b63c9670d83e877f328ef3fbb369c",
+   "preflight_fail_advisory": null,
+   "proof_kind": "published-gen",
+   "rc": 0,
+   "result": "DRY-PASS",
+   "result_sha256": "f08531bcaba965068a2add08af7013457f32dfc6c0993a9ace63e8b3525cb38c",
+   "spec_sha256": "72534bcf1ba5ed1b53497e223f24561d5bda847cde95086ac7bfd4af3071edca",
    "spec_src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree",
-   "stage": "kit_rtl",
-   "verdict": "FAIL",
-   "why": "stage kit_rtl: NOT-RUN-REPEAT SETUP key=kw43-wave-1109:ddde102fee cause=SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/kit-store/snaps/H/root/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_postbind_N/rtl count=2: fix the cause or pass --force-repeat"
+   "stage": "preflight",
+   "unit_log_sha256": "b30eb97d2115f3812af807587ffbb86f06eb6a8df2939f614d6f3c0f7d079faa",
+   "verdict": "PASS"
   },
   "foreign_tree": {
    "advisory": true,
@@ -1332,7 +1299,7 @@
     "verdict": "PASS"
    },
    "g0_rc": 0,
-   "g0_report": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/pubgate/g0-8u7vpasw/g0_report.json",
+   "g0_report": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/pubgate/g0-3s3v3pjl/g0_report.json",
    "pre_failure": {
     "finding_count": 7,
     "findings": [
@@ -1343,7 +1310,7 @@
      "FAIL COMPOSEDROP DROP partition_types.kv3_pv_v2n.clock x130: partition_types.kv3_pv_v2n.clock.landing_contract.collector_tree.relays[name=u_rrl_11].tap, partition_types.kv3_pv_v2n.clock.landing_contract.collector_tree.relays[name=u_rrl_12].tap, partition_types.kv3_pv_v2n.clock.landing_contract.collector_tree.relays[name=u_rrl_13].tap"
     ],
     "host": "epyc10",
-    "record": "/srv/opentallas-scratch2/claude/.cache/pre-record/ccc01476b45a5100/b6ae7b73680802e7.json"
+    "record": "/srv/opentallas-scratch2/claude/.cache/pre-record/ccc01476b45a5100/00f3a90d11241881.json"
    },
    "pre_rc": 1,
    "report_only": {
@@ -1352,8 +1319,8 @@
    },
    "reset_solved": false,
    "seconds": {
-    "g0": 329.9,
-    "pre": 548.3
+    "g0": 261.7,
+    "pre": 369.1
    },
    "tail": "PRE: not blocking; routed timing decides)\nTAP-LIMIT-INFO kv3_io_cor: grid+explicit tap clk_t47 load=0/1500, radius=0/200.0, empty=True (info: not blocking; routed timing decides)\nTAP-LIMIT-INFO kv3_io_ft: grid+explicit tap clk_t34 load=0/1500, radius=0/200.0, empty=True (info: not blocking; routed timing decides)\nTAP-LIMIT-INFO kv3_io_ft_v1: grid+explicit tap clk_t35 load=0/1500, radius=0/200.0, empty=True (info: not blocking; routed timing decides)\nTAP-LIMIT-INFO kv3_pc__cl254f2e73__r872e39b5a: grid+explicit tap clk_t76 load=0/1200, radius=0/200.0, empty=True (info: not blocking; routed timing decides)\nTAP-LIMIT-INFO kv3_pc__cl254f2e73__r8b421e514: grid+explicit tap clk_t76 load=0/1200, radius=0/200.0, empty=True (info: not blocking; routed timing decides)\nTAP-LIMIT-INFO kv3_sys_c: grid+explicit tap clk_t107 load=0/1200, radius=0/200.0, empty=True (info: not blocking; routed timing decides)\n\nG0: not blocking; routed timing decides)\nTAP-LIMIT-INFO kv3_io_cor: grid+explicit tap clk_t47 load=0/1500, radius=0/200.0, empty=True (info: not blocking; routed timing decides)\nTAP-LIMIT-INFO kv3_io_ft: grid+explicit tap clk_t34 load=0/1500, radius=0/200.0, empty=True (info: not blocking; routed timing decides)\nTAP-LIMIT-INFO kv3_io_ft_v1: grid+explicit tap clk_t35 load=0/1500, radius=0/200.0, empty=True (info: not blocking; routed timing decides)\nTAP-LIMIT-INFO kv3_pc__cl254f2e73__r872e39b5a: grid+explicit tap clk_t76 load=0/1200, radius=0/200.0, empty=True (info: not blocking; routed timing decides)\nTAP-LIMIT-INFO kv3_pc__cl254f2e73__r8b421e514: grid+explicit tap clk_t76 load=0/1200, radius=0/200.0, empty=True (info: not blocking; routed timing decides)\nTAP-LIMIT-INFO kv3_sys_c: grid+explicit tap clk_t107 load=0/1200, radius=0/200.0, empty=True (info: not blocking; routed timing decides)\n",
    "tools": "rt",
@@ -1376,12 +1343,12 @@
    ],
    "held_preexisting": [],
    "kit_rtl_unverified": [],
-   "n_cached": 0,
+   "n_cached": 92,
    "n_failed": 1,
    "n_pass": 92,
    "n_types": 93,
    "result": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/pubgate/topology_dry.json",
-   "seconds": 300.4,
+   "seconds": 43.7,
    "types_failed": [
     "kv3_pc_v3"
    ],
@@ -1401,7 +1368,7 @@
    "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_postbind_1130054808/_postbind/out/asbuilt_manifest_injected.json"
   ]
  },
- "gate_s": 599.8,
+ "gate_s": 1464.7,
  "hosts": [
   "epyc10",
   "epyc8",
@@ -1410,7 +1377,7 @@
   "epyc9",
   "epyc13"
  ],
- "item": "kv3_hg_v1",
+ "item": "kv3_sys_c",
  "manifest_hash": "f027f06e7b5c897283a7f6a3a653ba6078608c4623d8997df6b90990dc15c493",
  "peer_abi_peers": {
   "qwen_compute": [
@@ -1434,8 +1401,8 @@
  "remap_base": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree/physical/die_plan/qwen_kvsys/plan_of_record/plan_a5t9_g6v6r3_c2100g_c2_1130.json",
  "rows_proofs": [],
  "schema": "opentallas.publish_gate.v1",
- "static_s": 599.8,
- "t": 1796047615.1651669,
+ "static_s": 415.6,
+ "t": 1796048595.5237749,
  "topology_baseline": {
   "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100f_core8n_1127/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126.json",
   "bind_out": "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100f_core8n_1127_bind_1129215235",
