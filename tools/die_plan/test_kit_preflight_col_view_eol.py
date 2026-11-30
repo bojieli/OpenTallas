@@ -80,3 +80,20 @@ def test_every_listed_stall_sha_is_a_porous_row_and_select_skips_it(tmp_path, mo
     logs = []
     assert PV.select(str(plan), lambda p: p, log=logs.append) == str(plan)
     assert PV.SKIPPED[name]["reason"].startswith("C-LEGACY-VIEW-EOL")
+
+
+def _free_lef(n, obs_extra=""):
+    pins = "".join(f"  PIN p{i}\n    USE SIGNAL ;\n    PORT\n      LAYER M4 ;\n        RECT 0 {i}.0 0.084 {i}.024 ;\n    END\n  END p{i}\n" for i in range(n))
+    stubs = "".join(f"      RECT 0.084 {i}.0 0.179 {i}.024 ;\n" for i in range(n))
+    return f"MACRO m\n  SIZE 10 BY 100 ;\n{pins}  OBS\n    LAYER M4 ;\n{stubs}{obs_extra}  END\nEND m\n"
+
+
+def test_free_stub_abut_is_refused_and_wall_or_long_wire_is_not(tmp_path):
+    assert KP.lef_free_stub_pins(_free_lef(40)) == (40, 40) and KP.lef_m5_eol_pins(_free_lef(40)) == 0
+    assert KP.lef_free_stub_pins(_free_lef(40, "      RECT 0.179 0 1.5 99 ;\n")) == (0, 40)           # the stubs run into a wall
+    longer = _free_lef(40).replace("0.179", "0.5")
+    assert KP.lef_free_stub_pins(longer) == (0, 40)
+    kit = _kit(tmp_path, "col_h9_r2__t1", {"c.lef": _free_lef(40)})
+    assert any("40 of 40 signal pins abut a free OBS stub" in e for e in KP.col_view_eol(kit))
+    assert not KP.free_stub_refused(13, 1172)
+

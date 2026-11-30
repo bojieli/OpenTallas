@@ -130,9 +130,11 @@ def main(argv):
     rc = 0
     for f in argv[1:]:
         if argv[0] == "check":
+            import kit_preflight as KP      # lazy: one implementation of the free-stub rule (kit_preflight is self contained)
             n = m5_count(f)
-            print(json.dumps(dict(lef=f, m5_eol_pins=n, findings=lint(f))))
-            rc |= 1 if n else 0
+            bad, sig = KP.lef_free_stub_pins(Path(f).read_text(errors="replace"))
+            print(json.dumps(dict(lef=f, m5_eol_pins=n, free_stub_pins=bad, signal_pins=sig, findings=lint(f))))
+            rc |= 1 if n or KP.free_stub_refused(bad, sig) else 0
         else:
             r = enforce(f)
             print(json.dumps(dict(lef=f, **r)))
