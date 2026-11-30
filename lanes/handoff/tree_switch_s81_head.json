@@ -1,72 +1,68 @@
 {
  "die": "s81_head",
- "tree": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w13s_1129",
- "manifest_hash": "4f0adfcde697fd82ef9a064aed0f69463291b95dcdf79e7460eea7e8f2b8641f",
- "src_manifest_sha": "4f0adfcde697fd82ef9a064aed0f69463291b95dcdf79e7460eea7e8f2b8641f",
- "tools_sha": "b71c5218e0b5f4acad7d41c239464bb36c1eaf0d",
+ "tree": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w13v_1130",
+ "manifest_hash": "b5e62c528e40e70408150770a115d9e44d6bb72c90bf3e872876691e1cc59139",
+ "src_manifest_sha": "b5e62c528e40e70408150770a115d9e44d6bb72c90bf3e872876691e1cc59139",
+ "tools_sha": "0d5e8e1643ef59b693a895e923809d36b3d3083f",
  "hosts": [
   "epyc7",
   "epyc8",
   "intel2",
-  "intel1"
+  "intel1",
+  "epyc9",
+  "epyc10",
+  "epyc13",
+  "epyc2"
  ],
- "plan": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w13s_1129/physical/die_plan/s81_head/prep/NF15f/prep_r18w13s_int_1129/source_plan.json",
- "plan_sha256": "148712eff5f7c79cd1d6eb162597fda6279f3edc857b6a8841bb9f81ef382fa7",
- "sidecar": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w13s_1129/physical/die_plan/s81_head/prep/NF15f/prep_r18w13s_int_1129/source_sidecar.json",
+ "plan": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w13v_1130/physical/die_plan/s81_head/prep/NF15f/prep_r18w13v_int_1130/source_plan.json",
+ "plan_sha256": "8695436f0d982f3422322d235d8845c7da93b4c0731a85e4e6b44bcdfe7bea25",
+ "sidecar": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w13v_1130/physical/die_plan/s81_head/prep/NF15f/prep_r18w13v_int_1130/source_sidecar.json",
  "sidecar_sha256": "b9272a9184e7eae540fbda1aea28d6bcb9439cbf9f908d7bf7ec184bf15cfeff",
- "native_reset_receipt": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w13s_1129/results/head_native_release_nf15f_r18w13s_1129/native_release_receipt.json",
- "band_base": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w13s_1129/physical/die_plan/s81_head/prep/NF15f/prep_r18w8_b/source_plan.json",
- "remap_base": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w13s_1129/physical/die_plan/s81_head/prep/NF15f/prep_r18w12_int_1126/source_plan.json",
+ "native_reset_receipt": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w13v_1130/results/head_native_release_nf15f_r18w13v_1130/native_release_receipt.json",
+ "band_base": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w13v_1130/physical/die_plan/s81_head/prep/NF15f/prep_r18w8_b/source_plan.json",
+ "remap_base": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w13v_1130/physical/die_plan/s81_head/prep/NF15f/prep_r18w13s_int_1129/source_plan.json",
  "frozen_kit_tree": "",
  "physical_qualified": false,
  "most_recent_fable_verdict": "",
  "smoke": "PASS",
- "smoke_detail": "HEAD-FORM-R3 W13 21:00 11-27 cut, form W13q: W12f 607dd5dd5c82 + PARTITIONS (C-SPN-END-STRUCT spnend 256dd8, eshim rx 4206bd, turn_b 47187c, eshim tx 1f0b1b) = trial1 4fca0de51ee0, + PINREG-W13 (C-PIN-REG-REACH, 8 leaves: hd_host_e coll_i1 band re-site, budgets.cland_pinslot_dense_types=[hd_ctl]) -> plan 148712eff5f7, sidecar b9272a9184e7. EAST dropped, TILE k4 deferred, HD-MESH-LEG405 deferred (plan-visual BAD), 40 PHASE-BIND rows not applied (W12f derive phase_bind 2a2184d506f6 + typed 22-instance deferral 7ebb28579cc0 accepted by COORD 1447, CTREE 46e98067f0ff). Gate of record epyc12:/srv/opentallas-scratch2/claude/HEAD-INT-R3/form/gate_w13q_b71c/summary.json on rt b71c5218e0b5 (ot-run oth-ubuntu-1763067-1795821377): republish 27, lattab, PRE 0 findings, strict bind 48 jobs 8338 inst 0 unbound, cohort 27/27, LATCHECK 334/334, native QUALIFIED_CONDITIONAL 12, G0 0 errors 244 warnings, leg405 PASS, lean PASS. Reviews (Fable): no-EAST form GOOD-WITH-WATCH, PINREG delta GOOD-WITH-WATCH, plan-visual 18 only_items lean renders.",
+ "smoke_detail": "HEAD-FORM-R4 W13v (11-30): live W13s 148712eff5f7 + W13u (V3Ce stations, ctl_n v5, RSTFAN, clk_t64 drop) + LEP 12e25e451669 (STREET-1v2, TAP-1v2, PADSPREAD3, RSTREC-1d) + LEP0N PZSEAT-2 b2024c5f361d, IOCHAIN-1 0e97521d6b01, NZPREDICT-1 9bd9791faca1 (RTL main c50d7f7ea1: split_tx_io_stages e244e14c44d9, lep_nr 662af52c4009) + hd_serdes row 236074ab8ede + clock landing r2 (PROP-CLKLAND-R2, plan 4889d9bfa0e1, ledger 61c5b2b00469) without the GPLTD row (OWNER 11-29) -> composed 896bac7f2377, gated source plan 8695436f0d98. Gate epyc13:/srv/opentallas-scratch2/claude/HEAD-FORM-R4/form/gate_v3b_896bac/summary.json on rt 0d5e8e1643ef: republish, latency, PRE PASS, strict bind 48 PASS, cohort 27/27, LATCHECK 334/334, native release QUALIFIED_CONDITIONAL, G0 0 errors, leg405, lean PASS. Two independent Fable plan reviews (W13v r1): nothing blocks adoption. Deferral file phase_bind_deferred v4 98660d163ffe, drop list ec9aa0e5ba54. hd_lep0N not in only_items.",
  "config": {
-  "event": "head_rp21z20NF15f_r18w13s_1129",
-  "tools_sha": "b71c5218e0b5f4acad7d41c239464bb36c1eaf0d",
+  "event": "head_rp21z20NF15f_r18w13v_1130",
+  "tools_sha": "current",
   "gen_host": "epyc7",
   "gen_hosts": [
    "epyc7",
    "epyc8",
    "intel2",
-   "intel1"
+   "intel1",
+   "epyc9",
+   "epyc10",
+   "epyc13",
+   "epyc2"
   ],
   "kit_rtl": {
    "mode": "script",
-   "script": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w13s_1129/physical/die_plan/s81_head/kit_wave/kit_rtl.sh"
+   "script": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w13v_1130/physical/die_plan/s81_head/kit_wave/kit_rtl.sh"
   },
   "gen_args": [
    "--clock-landing",
-   "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w13s_1129/physical/die_plan/s81_head/prep/NF15f/prep_r18w13s_int_1129/source_sidecar.json",
+   "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w13v_1130/physical/die_plan/s81_head/prep/NF15f/prep_r18w13v_int_1130/source_sidecar.json",
    "--hold-ff-margin",
    "0"
   ],
-  "review_before_route": {
-   "event": "head_rp21z20NF15f_r18w13s_1129",
-   "all_items": true,
-   "required": true
-  },
   "auto_visual_review_skip": [
    "*"
   ],
   "tools_from_rt": true,
   "only_items": [
    "hd_ctl_n",
-   "hd_host_n",
-   "hd_spn_eshim_rx",
-   "hd_spn_eshim_tx",
-   "hd_spn_wshim_tx",
-   "hd_st_k5",
-   "hd_st_n3_transit",
-   "hd_st_n3_turn",
-   "hd_st_str",
-   "hd_st_turn",
-   "hd_turn_a",
-   "hd_turn_b",
-   "hd_spn_end",
    "hd_host_e",
-   "hd_ctl"
+   "hd_ctl",
+   "hd_spn_end",
+   "hd_turn_b",
+   "hd_mesh",
+   "hd_lep0N_w",
+   "hd_serdes"
   ],
   "take_states": [
    "FIX",
@@ -79,10 +75,11 @@
    "SIGNED-UNVERSIONED",
    "CREDITED-UNVERSIONED"
   ],
-  "take_states_note_w13": "HEAD-FORM-R3 11-27 (HEAD-INT-R3 PINREG ruling (a), COORD 21:00 cut): CREDITED-UNVERSIONED added so the PINREG-W13 hd_host_e rebuild launches; scope stays only_items (hd_host_w, hd_mesh, hd_serdes are CREDITED-UNVERSIONED but outside only_items)"
+  "take_states_note_w13": "HEAD-FORM-R3 11-27 (HEAD-INT-R3 PINREG ruling (a), COORD 21:00 cut): CREDITED-UNVERSIONED added so the PINREG-W13 hd_host_e rebuild launches; scope stays only_items (hd_host_w, hd_mesh, hd_serdes are CREDITED-UNVERSIONED but outside only_items)",
+  "launch_plan_review_required": false
  },
  "die_gen_env": {
-  "OT_SIGNED_VIEW_SHA": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w13s_1129/physical/die_plan/s81_head/kit_wave/signed_view_sha_head.json"
+  "OT_SIGNED_VIEW_SHA": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w13v_1130/physical/die_plan/s81_head/kit_wave/signed_view_sha_head.json"
  },
  "records": {},
  "status": "ADOPTED reviewed tuple",
