@@ -88,12 +88,13 @@ def _free_lef(n, obs_extra=""):
     return f"MACRO m\n  SIZE 10 BY 100 ;\n{pins}  OBS\n    LAYER M4 ;\n{stubs}{obs_extra}  END\nEND m\n"
 
 
-def test_free_stub_abut_is_refused_and_wall_or_long_wire_is_not(tmp_path):
+def test_free_stub_abut_is_advised_and_wall_or_long_wire_is_not(tmp_path, capsys):
     assert KP.lef_free_stub_pins(_free_lef(40)) == (40, 40) and KP.lef_m5_eol_pins(_free_lef(40)) == 0
     assert KP.lef_free_stub_pins(_free_lef(40, "      RECT 0.179 0 1.5 99 ;\n")) == (0, 40)           # the stubs run into a wall
     longer = _free_lef(40).replace("0.179", "0.5")
     assert KP.lef_free_stub_pins(longer) == (0, 40)
     kit = _kit(tmp_path, "col_h9_r2__t1", {"c.lef": _free_lef(40)})
-    assert any("40 of 40 signal pins abut a free OBS stub" in e for e in KP.col_view_eol(kit))
+    assert KP.col_view_eol(kit) == []
+    assert "40 of 40 signal pins abut a free OBS stub" in capsys.readouterr().out
     assert not KP.free_stub_refused(13, 1172)
 

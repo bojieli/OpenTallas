@@ -545,7 +545,7 @@ def retired_grt_stop(kit):
 EOL_STALL_SHA8 = {'6e387979': 'dsfd_qbank_N', '3d4bea94': 'dsfd_qbank_S', '37a8c80c': 'dsfd_node_NNfd', '9df7a432': 'dsfd_node_NNfu',
                   'b5ff37d0': 'ot_s81_sstn_base566', '63b8a7f6': 'dsfd_bf_front_roots'}
 # measured view-alone stallers that are plan views, not porous rows (S81-COLUMN 11-29): pin_eol_fix_views_1125d cfg7 / NNfu
-MEASURED_STALL_SHA8 = {'0c675aa4': 'ot_s81_cfg7_seq', '802ae8b7': 'dsfd_node_NNfu'}
+MEASURED_STALL_SHA8 = {'0c675aa4': 'ot_s81_cfg7_seq', 'a3dd39be': 'ot_s81_cfg7_seq', '802ae8b7': 'dsfd_node_NNfu'}
 EOL_M5_MAX = 16
 _EOL_RECT = re.compile(r'^\s*RECT\s+(?:MASK\s+\d+\s+)?(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s*;')
 _EOL_CLEAR_UM = 0.048
@@ -602,7 +602,7 @@ def lef_m5_eol_pins(text):
 # (stub longer than the keep-out, M4 not read), and DRT stalled on those: ot_s81_cfg7_seq 1125d 155 and dsfd_node_NNfu 1125d 249 view-alone
 # Lef58EolKeepOut (tools/die_plan/view_probe.py).  A stub that runs into a wide obstruction (>= FREE_WALL_NM) is clean (ref_tile cfg7 view: 356
 # abutting pins, 0 DRC), as is a long own wire (>= FREE_STUB_MAX_NM).  Static approximation, so a view is refused only when the free-stub pins
-# exceed FREE_MIN_PINS and FREE_MIN_FRAC of its signal pins (measured bad views 13-25 %, clean views <= 1.2 %).  view_probe.py is the measurement.
+# exceed FREE_MIN_PINS and FREE_MIN_FRAC of its signal pins.  It is ADVISORY only (some flagged views probe 0 DRC); refusal is by measured sha.
 FREE_WALL_NM, FREE_STUB_MAX_NM, FREE_MIN_PINS, FREE_MIN_FRAC = 100, 200, 16, 0.05
 
 
@@ -681,9 +681,8 @@ def col_view_eol(kit):
                           f'bind the clean sibling view')
         text = lef.read_text(errors='replace')
         bad, sig = lef_free_stub_pins(text)
-        if free_stub_refused(bad, sig):
-            errors.append(f'macros/{lef.name}: {bad} of {sig} signal pins abut a free OBS stub (M4/M5): DRT stalls on Lef58EolKeepOut '
-                          f'(C-POROUS-VIEW-EOL-STALL); measure with view_probe.py, bind a clean view or view_eol_lint.py extend')
+        if free_stub_refused(bad, sig):                 # ADVISORY (11-29): views flagged here also probe clean (NNfd 25fa95f1, crs4 3a4093b7 0 DRC)
+            print(f'KIT_PREFLIGHT ADVISORY col_view_eol: macros/{lef.name}: {bad} of {sig} signal pins abut a free OBS stub (M4/M5); measure with view_probe.py', flush=True)
         n = lef_m5_eol_pins(text)
         if n:
             total += n
