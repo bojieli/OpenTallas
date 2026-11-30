@@ -42939,7 +42939,8 @@
     "hd_spn_wshim_tx",
     "hd_st_n3_transit",
     "hd_turn_a",
-    "hd_turn_b"
+    "hd_turn_b",
+    "hd_ctl_n"
    ],
    "plan_sha256": "8695436f0d982f3422322d235d8845c7da93b4c0731a85e4e6b44bcdfe7bea25",
    "note_plan_sha256": "WAVE-POR 11-12 (CORES-S81-1, COORD approved): sha256 of dies.s81_head.plan; the release-tree counter counts the origin/main plan with this sha. UPDATE IT ON EVERY REPOINT.",
@@ -44416,7 +44417,12 @@
     "event": "head_rp21z20NF15f_r18w13s_1129",
     "all_items": true,
     "required": true
-   }
+   },
+   "retry": [
+    "hd_ctl_n@1",
+    "hd_mesh@1",
+    "hd_serdes@1"
+   ]
   },
   "qwen_compute": {
    "private_retired_specs_qcglue_1125": [
