@@ -1,0 +1,447 @@
+{
+  "schema": "opentallas.academic_head_w14a_clock_run.v1",
+  "observed_at": "2026-11-30T17:27:22.024087+00:00",
+  "source_plan_sha256": "24ed59fea755d023de44bec76a3a61a2af34f73bb058298da4c9d63d9ffe5a56",
+  "sealed_source_manifest": "09871a954648da0fe0ba230e152903895fa3f00da71abdbcb07faa914a8bdc56",
+  "promoted_runtime": "9cd17f1bc9fc",
+  "image_id": "sha256:16470cea1d346bfa245e402108995a4f04a1e54fe7c7bb7441774d7f6a2ece29",
+  "role": "Private 565-bit HEAD academic rehearsal clock provider control, exact W14a tap seats and stock feed-region sp3 root. Off-path driven subtrees are excluded.",
+  "gen": {
+    "unit": "oth-ubuntu-2892122-1796046629",
+    "regions": 327,
+    "stock_gate": "PASS",
+    "geometry_reach_limit_um": 405.0,
+    "max_geometric_hop_um": 384.588,
+    "overlength_edges": 0,
+    "root_pin": "place_pin -pin_name root -layer M9 -location {8856.000 7742.520} -pin_size {0.04 0.32}",
+    "files": [
+      {
+        "host": "epyc13",
+        "path": "/srv/opentallas-scratch2/claude/academic-wide-1130/provider-w14a-9cd/clock_w14a.yaml",
+        "bytes": 10501,
+        "sha256": "da3e22657e8bc08c9a0360639ea166180165b05da1e83d662cf65d4d4caf86e4"
+      },
+      {
+        "host": "epyc13",
+        "path": "/srv/opentallas-scratch2/claude/academic-wide-1130/provider-w14a-9cd/run/ot_clk_argv.json",
+        "bytes": 11005,
+        "sha256": "d04459a0976e9f7e0d55e41c8c1f031e2db4af19fbc24fdabce11142beb63855"
+      },
+      {
+        "host": "epyc13",
+        "path": "/srv/opentallas-scratch2/claude/academic-wide-1130/provider-w14a-9cd/run/kit/clock/tree.json",
+        "bytes": 21221835,
+        "sha256": "72ca4260acfcd209214a1718eea9b84d86eb093f8352b2025e4d86ad0fece1ce"
+      },
+      {
+        "host": "epyc13",
+        "path": "/srv/opentallas-scratch2/claude/academic-wide-1130/provider-w14a-9cd/run/kit/clock/ctree.v",
+        "bytes": 5154598,
+        "sha256": "7731e532aa88013d2101b824f18fc90cbd35d041456a58f7c810e1832b9a3df7"
+      },
+      {
+        "host": "epyc13",
+        "path": "/srv/opentallas-scratch2/claude/academic-wide-1130/provider-w14a-9cd/run/kit/clock/actual_reach.json",
+        "bytes": 222,
+        "sha256": "640ddc4233c84c4c91da8ebc6ffeaa7be2fb7e7871a2d4066ec286348d573f97"
+      }
+    ]
+  },
+  "clock_scope": {
+    "inputs": {
+      "/srv/opentallas-scratch2/claude/academic-wide-1130/provider-w14a-9cd/run/kit/clock/ctree.v": "7731e532aa88013d2101b824f18fc90cbd35d041456a58f7c810e1832b9a3df7",
+      "/srv/opentallas-scratch2/claude/academic-wide-1130/provider-w14a-9cd/run/kit/clock/ctree.tcl": "aa867a43779fefecd0ebb369ce07fe0d112d384513e9f251878fef4a7c466f2e",
+      "/srv/opentallas-scratch2/claude/academic-wide-1130/provider-w14a-9cd/run/kit/grt/grt.tcl": "48dedca3a38c6610b7c628c7d72c331ae1172d1a522b902d5a6c3e82b3d5cd3f",
+      "/srv/opentallas-scratch2/claude/academic-wide-1130/provider-w14a-9cd/run/kit/grt/obs.tcl": "11d492858548dfe3f0f2172d817115ff600f344907f05a234a5653831e007c1f",
+      "/srv/opentallas-scratch2/claude/academic-wide-1130/provider-w14a-9cd/run/kit/grt/route.v": "23a6a8f4fef205dc5fb9c5923ed158f630321aa9f0ab595b41d7a4a9cb08ed92"
+    },
+    "required_tap_ports": [
+      "t_turnE0a__clk",
+      "t_turnE0a__clk_t1",
+      "t_turnE0a__clk_t2",
+      "t_turnE0a__clk_t3",
+      "t_turnE0a__clk_t4",
+      "t_turnE0a__clk_t5",
+      "t_turnE0a__clk_t6",
+      "t_turnE0b__clk",
+      "t_turnE0b__clk_t1",
+      "t_turnE0b__clk_t2",
+      "t_turnE0b__clk_t3",
+      "t_turnE0b__clk_t4"
+    ],
+    "retained_exact_clock_driver_cells": 295,
+    "retained_immediate_side_load_cells": 42,
+    "retained_macro_obstructions": 359,
+    "scope": "Exact turnE0a and turnE0b root-to-tap clock paths, immediate side loads, and stock abstract floorplan. Off-path signals and side subtrees are excluded."
+  },
+  "clock_grt": {
+    "unit": "oth-ubuntu-3070381-1796047330",
+    "routed_nets": 296,
+    "total_global_congestion": 0,
+    "global_wirelength_um": 38145,
+    "raw_pin_access_failure_count": 69,
+    "spef_scope": "GRT RC estimates. The stock adapter verified the complete scoped clock graph.",
+    "files": [
+      {
+        "host": "epyc13",
+        "path": "/srv/opentallas-scratch2/claude/academic-wide-1130/provider-w14a-9cd/scope/route.tcl",
+        "bytes": 40954,
+        "sha256": "a3c4ce48cbbb52a5040034f5dbaa09109a997341e8d3e934330fb8061d169309"
+      },
+      {
+        "host": "epyc13",
+        "path": "/srv/opentallas-scratch2/claude/academic-wide-1130/provider-w14a-9cd/scope/clock_scope_grt.odb",
+        "bytes": 172246639,
+        "sha256": "36b9bb31873b7c62ee54f33a87fa9cd877c7a8fc87e3d422ec1f2d5eb18cc886"
+      },
+      {
+        "host": "epyc13",
+        "path": "/srv/opentallas-scratch2/claude/academic-wide-1130/provider-w14a-9cd/scope/clock_scope.guide",
+        "bytes": 190306,
+        "sha256": "c5315e0c62b1769de007062196f9d871c0344ce11f571ffe912e4dbafa247c3b"
+      },
+      {
+        "host": "epyc13",
+        "path": "/srv/opentallas-scratch2/claude/academic-wide-1130/provider-w14a-9cd/scope/clock_scope_grt.spef",
+        "bytes": 225386,
+        "sha256": "f89d42a5c68f9d6b811937146edf7b32e3440079154e2a5d3d7740ef381615f9"
+      },
+      {
+        "host": "epyc13",
+        "path": "/srv/opentallas-scratch2/claude/academic-wide-1130/provider-w14a-9cd/scope/spine_grt/adapter.json",
+        "bytes": 643,
+        "sha256": "014d096b54d6e3d9ae5bd9208e7e7c989a9fd282b3bf24c4035ff5e3659f05a8"
+      },
+      {
+        "host": "epyc13",
+        "path": "/srv/opentallas-scratch2/claude/academic-wide-1130/provider-w14a-9cd/scope/spine_grt/ctree.v",
+        "bytes": 24009,
+        "sha256": "b5f14966dcf974bdb56d0ee8899c22890f0b8f9cd44b8640d3b8a0ead098e3f4"
+      },
+      {
+        "host": "epyc13",
+        "path": "/srv/opentallas-scratch2/claude/academic-wide-1130/provider-w14a-9cd/scope/spine_grt/ctree.spef",
+        "bytes": 238165,
+        "sha256": "fbcf9fc8575e3322cd7f0921130905b811cbd6bca5b06202e5cf88a64c9fb2b8"
+      }
+    ]
+  },
+  "detail": {
+    "stage_observed": "DRT_TRACK_ASSIGNMENT",
+    "pin_access_no_ap": "0",
+    "last_drc_violations": null,
+    "route_scope": "Recovered exact saved M8/M9 guides, stock detailed M1\u2013M3 tracks, upper routing range M9 for the clock-only replay.",
+    "files": [
+      {
+        "host": "epyc13",
+        "path": "/srv/opentallas-scratch2/claude/academic-wide-1130/provider-w14a-9cd/scope-ap-final/route.tcl",
+        "bytes": 1071,
+        "sha256": "46aa073ea5bda2cf2294329588ba40280c450cf8e90e73d3a71a493ddf687a8d"
+      },
+      {
+        "host": "epyc13",
+        "path": "/srv/opentallas-scratch2/claude/academic-wide-1130/provider-w14a-9cd/scope-ap-final/access_tracks.tcl",
+        "bytes": 693,
+        "sha256": "bcca12026c3f86329b464fdc88470d02bc1bcb1cbbfaa9f3298224addbcd48a2"
+      },
+      {
+        "host": "epyc13",
+        "path": "/srv/opentallas-scratch2/claude/academic-wide-1130/provider-w14a-9cd/scope-ap-final/launch.log",
+        "bytes": 410,
+        "sha256": "c19ed9b7a919fc6b9df65ecb3c22a0a3c25a8fa9147ffe27ad4fea48c28fd3c8"
+      },
+      {
+        "host": "epyc13",
+        "path": "/srv/opentallas-scratch2/claude/academic-wide-1130/provider-w14a-9cd/scope-ap-final/route.log",
+        "bytes": 9366,
+        "sha256": "ee14b3dbaecd1de075409b9ae21205dc418bd04eb97d530be28261af22f3ce2a"
+      }
+    ],
+    "disposition": "FULL_ROOT_CONTROL_STOPPED_AFTER_MAZE_FAILURES",
+    "details": {
+      "unit": "oth-ubuntu-3248726-1796048018",
+      "maze_incompatibilities": 17,
+      "affected_clock_nets": [
+        "n0",
+        "n3",
+        "n4",
+        "n83",
+        "rn28_1",
+        "rn28_2",
+        "rn28_3",
+        "rn28_4",
+        "rn28_5",
+        "rn4_4",
+        "rn4_5",
+        "rn84_0",
+        "rn84_1",
+        "rn84_2"
+      ],
+      "scope_locations_dbu": [
+        {
+          "net": "rn28_4",
+          "box": [
+            8920800,
+            11642400,
+            8996400,
+            11718000
+          ]
+        },
+        {
+          "net": "rn28_5",
+          "box": [
+            8920800,
+            11793600,
+            8996400,
+            11869200
+          ]
+        },
+        {
+          "net": "rn4_4",
+          "box": [
+            8920800,
+            9525600,
+            8996400,
+            9601200
+          ]
+        },
+        {
+          "net": "rn4_5",
+          "box": [
+            8920800,
+            9676800,
+            8996400,
+            9752400
+          ]
+        },
+        {
+          "net": "n83",
+          "box": [
+            8920800,
+            12852000,
+            8996400,
+            12927600
+          ]
+        },
+        {
+          "net": "rn28_3",
+          "box": [
+            8920800,
+            11491200,
+            8996400,
+            11566800
+          ]
+        },
+        {
+          "net": "rn28_2",
+          "box": [
+            8920800,
+            11340000,
+            8996400,
+            11415600
+          ]
+        },
+        {
+          "net": "rn84_2",
+          "box": [
+            8920800,
+            13456800,
+            8996400,
+            13532400
+          ]
+        },
+        {
+          "net": "rn28_1",
+          "box": [
+            8920800,
+            11188800,
+            8996400,
+            11264400
+          ]
+        },
+        {
+          "net": "rn84_1",
+          "box": [
+            8920800,
+            13305600,
+            8996400,
+            13381200
+          ]
+        },
+        {
+          "net": "rn84_0",
+          "box": [
+            8920800,
+            13154400,
+            8996400,
+            13230000
+          ]
+        },
+        {
+          "net": "n3",
+          "box": [
+            8920800,
+            8769600,
+            8996400,
+            8845200
+          ]
+        },
+        {
+          "net": "n83",
+          "box": [
+            8920800,
+            13003200,
+            8996400,
+            13078800
+          ]
+        },
+        {
+          "net": "n4",
+          "box": [
+            8920800,
+            9828000,
+            8996400,
+            9903600
+          ]
+        },
+        {
+          "net": "n0",
+          "box": [
+            8920800,
+            7711200,
+            8996400,
+            7786800
+          ]
+        },
+        {
+          "net": "n4",
+          "box": [
+            9072000,
+            9828000,
+            9147600,
+            9903600
+          ]
+        },
+        {
+          "net": "n4",
+          "box": [
+            8769600,
+            9828000,
+            8845200,
+            9903600
+          ]
+        }
+      ],
+      "note": "The local-grid replay cleared physical pin access. Maze failures arose before b84 in the shared clock source prefix. The owner-side worker was deliberately stopped after the reproducible failures.",
+      "files": {
+        "route.log": "96914ae9decdc765d4b875789ec3baae22829b2adefc8405979169519027a8e3",
+        "launch.log": "395a47ccc920b5395b120053eccf765457c0a9a89dd7da3af0608e32fa0a94cc",
+        "route.tcl": "46aa073ea5bda2cf2294329588ba40280c450cf8e90e73d3a71a493ddf687a8d",
+        "access_tracks.tcl": "bcca12026c3f86329b464fdc88470d02bc1bcb1cbbfaa9f3298224addbcd48a2"
+      }
+    }
+  },
+  "distinct_evidence_pending": [
+    "Matched latest endpoint timing and GDS evidence",
+    "Actual parent data, forwarded-clock and START/ready/fault companion route and extraction",
+    "Full interface timing and cycle measurement"
+  ],
+  "common_branch": {
+    "work": "epyc13:/srv/opentallas-scratch2/claude/academic-wide-1130/provider-w14a-9cd/scope-n84",
+    "gen_grt_unit": "oth-ubuntu-3413096-1796048869",
+    "drt_unit": "oth-ubuntu-3417393-1796048889",
+    "pin_count": 12,
+    "placed_driver_cells": 239,
+    "side_load_cells": 26,
+    "macro_shapes": 127,
+    "root_driver": "b84",
+    "root_m9_port_intent_um": [
+      8985.06,
+      14012.46
+    ],
+    "clip_box_um": [
+      103.68,
+      10851.84,
+      17712.0,
+      17634.24
+    ],
+    "grt_nets": 240,
+    "grt_overflow": 0,
+    "grt_wirelength_um": 29473,
+    "grt_checks_passed": true,
+    "detail_pin_access": "PASS",
+    "detail_stage": "DRT_MAZE_FAILURE_OBSERVED",
+    "last_detail_drc": null,
+    "table_scope": "Relative turnE0a/turnE0b clock distribution below an external source at their shared W14a driver b84. Each intended tap seat and downstream cell site remains the same. Shared upstream spine, actual data arc routing and complete endpoint load/timing are outside the fixture.",
+    "maze_failure_nets": [
+      "n176",
+      "n293",
+      "rn293_0",
+      "rn297_5"
+    ],
+    "raw_artifacts": {
+      "scope.json": "dea3df7619ee81dc699f9d87cd9d326c6fb15996ae47cef325548e70952396d3",
+      "ctree.v": "ea1fd0612e6c76e0a6e90be40fef53ea2fcd85c10e64e5ce6e252aed86ed7653",
+      "route_grt.tcl": "dea1a53f279cd32864f3adc1de2c12fb761d591711aa2b243f995aa2b72ca748",
+      "route_drt.tcl": "8c90f1001e51b5d36c8b2aef03eb3ae29233e55b35a55ff0bbe8367c65731ae4",
+      "access_tracks.tcl": "bcca12026c3f86329b464fdc88470d02bc1bcb1cbbfaa9f3298224addbcd48a2",
+      "grt.log": "72f6c3c31a4f1ffbb7105ede2934f01ea062d4105c44d716d456b255e2497600",
+      "drt.log": "2778fbc23d57eae98d956a3ed965469192c7be7cf0c98450940a0499beb71727",
+      "launch.log": "208757fd9cd888998468a96b343fef66008650cad6f608481c431893f68825fa",
+      "clock_scope_grt.spef": "c55dfd5469c99129e5ab54af4f0cbf397bb1c24db80c7c1f1cf248876431cd5b",
+      "clock_scope.guide": "a86587dd5978ecc5d2e1194d425e914180ad301ca1d54954c1273b2df81c3d98",
+      "spine_grt/adapter.json": "a30405c1c0c573ebb8521ed74cb64c364698ba83d8fb1cfdeb25439a137c9f58",
+      "spine_grt/ctree.spef": "51adb036b94ed2c45a018c82d793beb70d515501021ad5f89a4e7dc3b035d533"
+    },
+    "native_access_comparison": {
+      "work": "epyc13:/srv/opentallas-scratch2/claude/academic-wide-1130/provider-w14a-9cd/scope-n84-native-ap",
+      "unit": "oth-ubuntu-3478756-1796049219",
+      "exact_same_grt_guides": true,
+      "changed_constraint": "Use standard ASAP7 local M2 access in the analysis shell. The upstream clock transport guides remain M8/M9.",
+      "pin_access": "PASS",
+      "last_detailed_route_violations": 14,
+      "maze_errors": 0,
+      "status": "DETAIL_ROUTE_PENDING_OR_REFUSED",
+      "raw_artifacts": {
+        "route.tcl": "145b1856f24adb7172782982a18970fdcbbb520c8c5b71f7f05ff52fc6d9cbff",
+        "access_tracks.tcl": "bcca12026c3f86329b464fdc88470d02bc1bcb1cbbfaa9f3298224addbcd48a2",
+        "route.log": "d98ac5dfb4434a32a431a7dc49c3600f9329427d99fddf2668bb64ccb4c1031d",
+        "launch.log": "04b34320780d9161f15843deeb75abb16d219d89aeb1e2a27961fb091f20c6ef"
+      },
+      "terminal": {
+        "observed_at": "2026-11-30T17:27:22.024087+00:00",
+        "route_completes": false,
+        "scope_age": "Check adopted runtime and plan before further physical use.",
+        "wired_coverage_pass": false,
+        "wired_scope": null,
+        "extractor": "OpenRCX rcx_patterns.rules on the same detailed-routed clock scope. The adapter's legacy rc_basis field names GRT even for this explicit RCX input.",
+        "full_hierarchy": "Clock common-branch fixture only. Composed data route, actual endpoint loading and upstream spine closure remain pending.",
+        "last_route_messages": [
+          "[INFO DRT-0199]   Number of violations = 315.",
+          "[INFO DRT-0199]   Number of violations = 15.",
+          "[INFO DRT-0199]   Number of violations = 17.",
+          "[INFO DRT-0199]   Number of violations = 14.",
+          "[INFO DRT-0199]   Number of violations = 14."
+        ]
+      },
+      "physical_clock_scope_pass": false
+    },
+    "grt_readout_diagnostic": {
+      "source_load_assumptions": "External CKINVDCx16 source, uniform 3 fF on 12 outputs, known GRT-estimate SPEF only. No endpoint CTS loading or forwarded landing timing.",
+      "corners": {
+        "TT": {
+          "ports": 12,
+          "forward_clk_t1_minus_B_root_rise_ps": 361.716
+        },
+        "FF": {
+          "ports": 12,
+          "forward_clk_t1_minus_B_root_rise_ps": 314.126
+        }
+      },
+      "raw_artifacts": {
+        "diagnostic_TT.log": "4f1150ba4bb8ee2449b43e1300ae007c7a2fe47ce6dbf543c2504863bccda146",
+        "diagnostic_FF.log": "6883cbfd2bc6e3263118842b3af4c594079ffbc8e0f18c5cdfbc824144e2bfa9"
+      }
+    }
+  }
+}
