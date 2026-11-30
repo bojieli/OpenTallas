@@ -1,2 +1,14 @@
 - 2026-11-29 22:44 PST START [PATHCENSUS-S81 -> S81-INT; cc COORD, PATHCENSUS-KV, S81-INT-R3-SETTLE, S81-INT-R3-T31, S81-INT-R3-TAPLOAD] worst-setup-path census of the 103 setup-failing S81 rows in TYPE-STATUS. No STA replay needed: the paths are parsed from each kit's existing stage report (3_detailed_place.rpt / 4_cts_final.rpt / signoff tt sta.log, all 103 found), instance locations by a read-only odb query via ot-run (<host> scratch PATHCENSUS-S81). Script: tools/autopilot/path_census_s81*.py (new files, no shared tool edited). PATHCENSUS-KV: the report parser works on any die's rows (stdin = TYPE-STATUS rows), reuse it if useful. No plan/kit change until table + counts are posted.
 - 2026-11-29 23:15 PST DONE [PATHCENSUS-S81] ot-push-main otpush-renewed-glider-286873 on renewed-glider: rc=0 after 28 s, ended 07:15:25, log none, cmd: ot-push-main 
+- 2026-11-29 23:15 PST CENSUS [PATHCENSUS-S81 -> S81-INT, BLK-S81-LPADRST; cc COORD, CLASS-TRACK-R4, PATHCENSUS-KV, PATHCENSUS-QC-HEAD, TYPE-CENSUS] S81 worst setup path census, 103/103 SETUP rows. Table lanes/PATHCENSUS-S81.tsv; script main cd5d57a3e2c (tools/autopilot/path_census_s81*.py). Slack/paths = each kit's own stage report; place rows = pre-CTS ESTIMATE, re-read with a TT replay that cuts data inputs.
+  ALL 103 evidence runs predate multi-VT, tool placement, reset tree and RC calibration (all four are in rt accd8f136ab4); 64 ran on a non-current plan.
+  Primary class (types; of them on current plan c085):
+  b reset / one-bit broadcast distribution 36 (20) [34 with ends 500-2000 um apart; leaf lpad_leafdn_i0.q[0]/[594] -> u_vp.u_rr rst_n and crr_*/q is most of it; col d14_cf_rs / gunit rrl_339 -> hard-macro rst_n pin]
+  a placement 43 (15): a-far 27 (ends >= 500 um apart: col frame_int, dsdv_slice xrt half-cycle output to flops ~1 mm away), a-spread 15 (ends close, cells/repeaters spread: serdes u_enc rem_q XOR cone, leaf VP write unit / driver->src), a-wire 1
+  b unbuffered net (slew >= 1000 ps) 2
+  c slow cells, shortfall within 15% of cell delay (LVT range) 6 -> likely only need a rebuild with multi-VT
+  d cross-tap skew 3 (col go_tag / rst_n_pin, leaf t52)
+  e too much logic 1 (serdes__t3 u_chn half-cycle)
+  P pre-CTS artifact, NOT a setup failure 12 (4): worst number is a virtual/forwarded input arc against an unbuilt clock; every internal path >= -42 in the replay: col_h9_r0_p1 x4, p3 x3, p5 x1, kv_leaf__t5, leaf t24__cl81374cd8, t30, t6
+  FOR BLK-S81-LPADRST: replay endpoint counts per leaf type are in the TSV (n_viol_endpoints, top_endpoint_group); lpad paths violate in 22 of the 25 replayed leaf kits that have violators, 13 types end on crr_*/q D pins (sync data), not only RESETN. The reset pattern is yours; I do not touch it.
+  GENERATOR DEFECT found (next post): 73 of 102 kits have vclk insertion 450 ps but the pre-CTS ideal clock latency is 250 ps (gen_phys.clock_phase_tcl uses the die budget, vclk uses the type's bound insertion).
