@@ -2886,3 +2886,4 @@
 - 2026-11-30 01:20 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: QC tt_ctlm PLACE-GP owner QC-ALLFIX (65 min since queued, epyc9). 
 - 2026-11-30 01:30 PST REVIEW NEEDED [VIS-REOWN -> kw43-wave-1109n, FP-CONVERGE-QC, QC-INT-R3; cc STAGE-PLATEAU] Landed render(s) with no verdict after 30 min. Please spawn your own Fable/Opus review now and append the verdict row to lanes/VIS-QUEUE.tsv (same kit + checkpoint): QC cbf_q01_s2 PLACE-GP render epyc9:/srv/opentallas-scratch2/claude/noprog-review/vis_review/dpkit-cbf_q01_s2-2158810-place-gp-1130-0100PST (30 min)
   [redirect] FP-CONVERGE-QC -> QC-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-11-30 01:30 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: KV kv3_hgi_v2__cle0015330 PLACE-GP owner KV-ALLFIX (60 min since queued, intel2). 
