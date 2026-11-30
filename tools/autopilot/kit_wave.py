@@ -10959,7 +10959,7 @@ def cts_restart_refusal(sp, rs, res):
         return False
     info = res.get("resume") or {}
     why = (f"--restart-at cts refused: the stage resume would start at {rs or 'a full build'} "
-           f"({info.get('why') or 'no reusable placement'}; changed {', '.join((info.get('changed') or [])[:6]) or '-'}); "
+           f"({info.get('why') or 'no reusable placement'}; changed {', '.join(str(c) for c in (info.get('changed') or [])[:6]) or '-'}); "
            f"the placement of {rf.get('attempt') or 'the source'} is not reusable for this spec: use --restart-at place")
     res.update(stage="resume_cts_refused", verdict="FAIL", reason=why, tail=why, errors=why, **{"class": "FLOW"})
     return True

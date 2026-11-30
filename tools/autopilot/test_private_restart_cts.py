@@ -127,3 +127,11 @@ def test_cts_restart_refuses_a_resume_that_would_place_again():
     assert "PLACE_DENSITY" in res["reason"]
     assert not KW.cts_restart_refusal(sp, "cts", {})
     assert not KW.cts_restart_refusal({"resume_from": {"latest_start": "place"}}, "", {})
+
+
+def test_refusal_formats_structured_changed_entries():
+    """RESTART-CTS-1129: the resume decision's `changed` entries are lists, not strings; the refusal must name them, not crash (t27 r27c 11-29)"""
+    import kit_wave as KW
+    res = dict(resume=dict(why="first changed step place", changed=[["place", "x.tcl"], "flow"]))
+    assert KW.cts_restart_refusal(dict(resume_from=dict(latest_start="cts")), "place", res)
+    assert res["verdict"] == "FAIL" and "x.tcl" in res["reason"] and "flow" in res["reason"]
