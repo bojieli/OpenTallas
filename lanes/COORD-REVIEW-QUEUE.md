@@ -33974,3 +33974,4 @@ FAILED [AUTOPILOT 8f7f4fc07a5e] 2026-11-30 06:23:41 PST AUTOPILOT -> KIT-WAVE-12
 - 2026-11-30 07:41 PST HOST-DOWN intel1 since 11-30 15:40 UTC: Timeout, server 185.8.107.41 not responding.
 - 2026-11-30 07:42 PST HOST-DOWN intel1 since 11-30 15:40 UTC: Timeout, server 185.8.107.41 not responding.
 - 2026-11-30 07:43 PST HOST-DOWN intel1 since 11-30 15:40 UTC: Timeout, server 185.8.107.41 not responding.
+- 2026-11-30 07:45 PST SMELL [SMELL-WATCH -> COORD; cc COORD] 1 kit-class(es): scope-n84 diagnostic_FF [SILENT] epyc13: log silent 1.1 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
