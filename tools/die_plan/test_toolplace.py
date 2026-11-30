@@ -19,7 +19,7 @@ def test_gen_env_switch_and_opt_out_writes_nothing():
     # ONE-DEFAULT 11-29: the default is kit_wave.toolplace_default (gen env OT_TOOLPLACE=1 for unclosed types, counted excluded);
     # gen_phys writes the block only for OT_TOOLPLACE=1, so a counted type (no env) and OT_TOOLPLACE=0 keep the kit as before the flip
     assert GP.toolplace_lines({}) == []
-    assert "export OT_TOOLPLACE_UNSEAT = 1" in GP.toolplace_lines({"OT_TOOLPLACE": "1"})
+    assert "export OT_TOOLPLACE = 1" in GP.toolplace_lines({"OT_TOOLPLACE": "1"})
     assert GP.toolplace_lines({"OT_TOOLPLACE": "0"}) == []
     assert GP.toolplace_lines({"OT_TOOLPLACE": " 0 "}) == []
 
@@ -27,19 +27,27 @@ def test_gen_env_switch_and_opt_out_writes_nothing():
 def test_on_writes_the_override_block():
     out = GP.toolplace_lines({"OT_TOOLPLACE": "1", "OT_CTS_NO_NDR": "1"})
     t = "\n".join(out)
-    for line in ("export OT_TOOLPLACE = 1", "export OT_TOOLPLACE_UNSEAT = 1",
-                 "export OT_TAP_CAP_CASCADE = 1", "export OT_TAP_REASSIGN_UM = 400",
+    for line in ("export OT_TOOLPLACE = 1", "export OT_TAP_CAP_CASCADE = 1", "export OT_TAP_REASSIGN_UM = 400",
                  "export ENABLE_RESISTANCE_AWARE = 1", "export OT_TOOLPLACE_CTS_REPAIR = 1",
                  "export CTS_ARGS = -sink_clustering_enable -repair_clock_nets -apply_ndr none "
                  "-sink_clustering_size 30 -sink_clustering_max_diameter 60"):
         assert line in out, t
 
 
+def test_seat_release_is_opt_in_only():
+    # OWNER 11-29: released station seats left 620-1900 um stage buses; generator seats stay FIRM unless asked
+    for env in ({"OT_TOOLPLACE": "1"}, {"OT_TOOLPLACE": "1", "OT_TOOLPLACE_UNSEAT": "0"}):
+        assert not any("UNSEAT" in l for l in GP.toolplace_lines(env))
+        assert GP.toolplace_check_lines(GP.toolplace_lines(env), "/nonexistent") == []
+    assert "export OT_TOOLPLACE_UNSEAT = 1" in GP.toolplace_lines({"OT_TOOLPLACE": "1", "OT_TOOLPLACE_UNSEAT": "1"})
+    assert GP.toolplace_lines({"OT_TOOLPLACE_UNSEAT": "1"}) == []
+
+
 def test_kit_resistance_aware_off_is_kept():
     # M8 grant kits (HEAD-ROUTE-1, head_rp18 DRT-0255) write ENABLE_RESISTANCE_AWARE = 0; the default-on block must not undo it
     out = GP.toolplace_lines({"OT_TOOLPLACE": "1"}, cfg=["export MAX_ROUTING_LAYER = M8", "export ENABLE_RESISTANCE_AWARE = 0"])
     assert not any("ENABLE_RESISTANCE_AWARE" in l for l in out)
-    assert "export OT_TOOLPLACE_UNSEAT = 1" in out
+    assert "export OT_TOOLPLACE = 1" in out
     assert "export ENABLE_RESISTANCE_AWARE = 1" in GP.toolplace_lines({"OT_TOOLPLACE": "1"}, cfg=["export MAX_ROUTING_LAYER = M7"])
 
 
@@ -191,7 +199,7 @@ def test_pin_registers_stay_firm(tmp_path):
 
 def test_face_flops_carries_the_port_procs_and_check_is_staged(tmp_path):
     assert _procs().strip() in FF
-    cfg = list(GP.toolplace_lines({"OT_TOOLPLACE": "1"}))
+    cfg = list(GP.toolplace_lines({"OT_TOOLPLACE": "1", "OT_TOOLPLACE_UNSEAT": "1"}))
     out = GP.toolplace_check_lines(cfg, tmp_path)
     assert out == ["export POST_DETAIL_PLACE_TCL = /work/post_dpl_toolplace_chain.tcl"]
     assert (tmp_path / "toolplace_portreg_check.tcl").exists() and (tmp_path / "toolplace_portreg_procs.tcl").exists()

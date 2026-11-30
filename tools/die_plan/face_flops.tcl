@@ -1224,7 +1224,7 @@ ot_ff_tick hook_reset_taps
 # S81-P8 10-23: soft relay stations on their source-sink lines (kits with hard cores; gen_phys copies relay_mid.tcl)
 if {[file exists /work/relay_mid.tcl] && [info exists ::env(OT_RELAY_MID_RE)]} { source /work/relay_mid.tcl }
 ot_ff_tick hook_relay_mid
-# PILOT-TOOLPLACE 11-28 (owner pilot via COORD, opt-in OT_TOOLPLACE_UNSEAT=1, written by gen env OT_TOOLPLACE=1; unset = unchanged flow):
+# PILOT-TOOLPLACE 11-28 (owner pilot via COORD, opt-in OT_TOOLPLACE_UNSEAT=1 gen env; no default since 11-29: long stage buses; unset = unchanged flow):
 # the TOOLS place the relay / station / reset-relay flops.  Every FIRM seat the hooks above wrote (ot_face_flops.txt rows whose kind matches
 # OT_TOOLPLACE_UNSEAT_RE: ft stations st<j>/lst<j>, hop latches, internal / core stations ist:/cst:, relay_sites relay / rank rows, reset
 # relays rrl:, landing reset collectors; and every ot_relay_mid.txt row) goes back to PLACED before GPL, so timing-driven global placement

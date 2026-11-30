@@ -79,7 +79,10 @@ def toolplace_lines(env=None, cfg=()):
     506f8ff / OWNER 11-29 07:20 TOOL DEFAULTS).  The ONE default mechanism is kit_wave.toolplace_default: the wave / private gen env of
     every unclosed type carries OT_TOOLPLACE=1 (die counted_items excluded, so signed types are never re-placed even on a re-sign);
     here the block is written only for OT_TOOLPLACE=1, so a gen outside the wave and OT_TOOLPLACE=0 give the kit as before the flip.  Written last in config.mk ("export"), so it beats the generator's own lines:
-      OT_TOOLPLACE_UNSEAT = 1      face_flops.tcl ff_toolplace_unseat: relay / station / reset-relay seats -> PLACED before GPL
+      (OT_TOOLPLACE_UNSEAT = 1     OPT-IN only, gen env OT_TOOLPLACE_UNSEAT=1 (OWNER 11-29 "switch off the defaults with measured harm":
+                                   released station seats left stage buses 620-1900 um in S81 slice_station 18/18 and QC, setup -415..-1871 ps).
+                                   face_flops.tcl ff_toolplace_unseat: relay / station / reset-relay seats -> PLACED before GPL.  Default: the
+                                   generator seats stay FIRM)
       OT_TAP_CAP_CASCADE = 1       clock_taps.tcl ejection chains: an over-cap tap hands sinks on through full neighbours
       OT_TAP_REASSIGN_UM = R       reach of a re-assigned sink (OT_TOOLPLACE_TAP_REASSIGN_UM, default 400 um)
       CTS_ARGS + -sink_clustering_size S -sink_clustering_max_diameter D   (OT_TOOLPLACE_CTS_CLUSTER="S D", default "30 60"):
@@ -99,7 +102,7 @@ def toolplace_lines(env=None, cfg=()):
     ndr = " -apply_ndr none" if env.get("OT_CTS_NO_NDR") == "1" else ""
     out = ["# PILOT-TOOLPLACE 11-28, default on 11-29 (gen env OT_TOOLPLACE=0 opts out): tools place relays / buffers / clock trees",
            "export OT_TOOLPLACE = 1",
-           "export OT_TOOLPLACE_UNSEAT = 1",
+           *(["export OT_TOOLPLACE_UNSEAT = 1"] if env.get("OT_TOOLPLACE_UNSEAT", "0").strip() == "1" else []),
            "export OT_TAP_CAP_CASCADE = 1",
            f"export OT_TAP_REASSIGN_UM = {reach:g}",
            f"export CTS_ARGS = -sink_clustering_enable -repair_clock_nets{ndr} -sink_clustering_size {cl[0]} -sink_clustering_max_diameter {cl[1]}"]
