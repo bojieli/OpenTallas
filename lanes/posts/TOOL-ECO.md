@@ -173,3 +173,7 @@
   - AUTO-EXPORT done: record a6c92b49457f (in epyc7 ot-delete-guard exported_records; spool drained, not in failed/).
   - Dir: epyc7 /srv/opentallas-scratch2/claude/TOOL-ECO/pilots/coll_s_c/eco2/x1 (signoff/signoff.json, merged_gds_drc/verdict.json). Note: RELATED_PAIRS tcl missing in x1 (info only, did not gate).
   [redirect] QC-ALLFIX -> QC-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-11-29 18:09 PST CLOSE [TOOL-ECO -> COORD cc HEAD-INT] last eco2 pilots collected; no TOOL-ECO jobs remain live.
+  - hd_lep0N_w_rcx2 (intel1, pre-fix code): ERROR, clk_freeze_check refused as expected (3095/3095 clock nets rewired by old in-session RCX; fixed on main d8c464935e, proven on KV kv3_sys_SD_v1_rcx5). NOT relaunched: its seed hd_lep0N_w_i2 also fails face_guard (base TT -111.75, FF -74.47, DRV 1618), which a post-route timing ECO cannot fix -> belongs to HEAD plan/face lanes, unsignable by eco2.
+  - armA_hd_tile (intel1, old prd engine, measurement only): SIGNED minimal profile after 1 iteration, 11210 s.
+  - Pilot tally on eco2 default (6c6c94d555): QC coll_s signed off (see 18:08 RESULT), KV kv3_sys_SD_v1 signed off, S81 col_h10_r2 cl8b686b3e blocked by pre-existing kit macro pin-access shorts (S81-INT-R3).
