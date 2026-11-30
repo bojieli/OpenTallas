@@ -774,18 +774,85 @@ def read_learned(f):
         return []
 
 
-def learn_missing(text, visible, f):
-    """-> the input dirs newly learned from a failed declared run's output (paths reported missing that exist on the host)"""
-    vis = tuple(os.path.abspath(v).rstrip("/") for v in visible)
+_PATH_RX = re.compile(rb"/[A-Za-z0-9._+@=,-]+(?:/[A-Za-z0-9._+@=,-]+)+")
+_REF_SUFFIX = (".json", ".jsonl", ".txt", ".tcl", ".sdc", ".f", ".yaml", ".yml", ".cfg", ".tsv", ".csv", ".sh", ".mk", ".list")
+
+
+def _ref_texts(W, cap=1 << 20, budget=256 << 20):
+    """-> {path: bytes} of W's small text files (the files a stage takes indirect paths from)"""
+    out, used = {}, 0
+    for dp, dns, fns in os.walk(W):
+        dns[:] = [d for d in dns if d not in (".git", "__pycache__", ".cow-work")]
+        for fn in fns:
+            if not fn.endswith(_REF_SUFFIX):
+                continue
+            q = os.path.join(dp, fn)
+            try:
+                if os.path.islink(q) or os.path.getsize(q) > cap:
+                    continue
+                with open(q, "rb") as fh:
+                    out[q] = fh.read()
+            except OSError:
+                continue
+            used += len(out[q])
+            if used > budget:
+                return out
+    return out
+
+
+def learn_by_reference(missing, vis, W):
+    """Input discovery by reference.  A path missing inside the sandbox was usually named by a file in W (a landing kit's
+    provenance.json names its signed kit dir); its siblings of the same name name their own roots.  -> every such root: the
+    deepest ancestor of each missing path that a W file names verbatim, plus each absolute path that the same-named W files
+    name at the same depth under the same top dirs, when it exists here and is not already visible."""
+    if not W or not os.path.isdir(W) or not missing:
+        return []
+    texts = _ref_texts(W)
+    roots_, basenames = [], set()
+    for p in missing:
+        a = p
+        while a.count("/") >= 4:
+            hit = [q for q, t in texts.items() if a.encode() in t]
+            if hit:
+                roots_.append(a)
+                basenames.update(os.path.basename(q) for q in hit)
+                break
+            a = os.path.dirname(a)
     got = []
+    for r in roots_:
+        depth, top = r.count("/"), r.split("/")[:4]
+        if r not in got:
+            got.append(r)
+        for q, t in texts.items():
+            if os.path.basename(q) not in basenames:
+                continue
+            for m in _PATH_RX.findall(t):
+                c = os.path.normpath(m.decode("utf-8", "replace"))
+                if c.count("/") != depth or c.split("/")[:4] != top or c in got or any(under(c, v) for v in vis):
+                    continue
+                if os.path.isdir(c):
+                    got.append(c)
+    return got
+
+
+def learn_missing(text, visible, f, W=None):
+    """-> the input dirs newly learned from a failed declared run's output (paths reported missing that exist on the host, and with
+    W the roots the same-named W files name, see learn_by_reference, so a stage handed N kit dirs converges in one run, not N)"""
+    vis = tuple(os.path.abspath(v).rstrip("/") for v in visible)
+    got, missing = [], []
     for rx in _MISSING:
         for m in rx.findall(text or b""):
             p = os.path.normpath(m.decode("utf-8", "replace"))
             if not os.path.exists(p) or any(under(p, v) for v in vis):
                 continue
+            missing.append(p)
             d = p if os.path.isdir(p) else os.path.dirname(p)
             if d.count("/") >= 4 and d not in got:
                 got.append(d)
+    for d in learn_by_reference(missing, vis, W):
+        if d not in got:
+            got.append(d)
+    got = [d for d in got if not any(d != e and under(d, e) for e in got)]   # a learned root covers the dirs under it
     if not got:
         return []
     old = read_learned(f)
@@ -1474,7 +1541,7 @@ def main(argv=None):
                 return subprocess.run(cmd, cwd=cwd, env=stage_env(os.environ), stdin=subprocess.DEVNULL).returncode
             if a.declared and a.sandbox != "on" and (rc not in cache_rc or (rc != 0 and not changed_files(W, pre))):
                 if learned_f:
-                    new = learn_missing(out + b"\n" + err, vis + [W, tmpdir], learned_f)
+                    new = learn_missing(out + b"\n" + err, vis + [W, tmpdir], learned_f, W=W)
                     if new:
                         print(f"OT-ACTION LEARNED {a.stage}: undeclared input(s) {', '.join(new[:4])} -- declared from the next run on",
                               file=sys.stderr, flush=True)

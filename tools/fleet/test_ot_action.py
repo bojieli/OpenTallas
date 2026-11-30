@@ -730,3 +730,41 @@ def test_fetch_many_sends_the_member_list_on_stdin(tmp_path):
         return sp_.run(["bash", "-c", argv[-1]], input=input, stdout=sp_.PIPE, stderr=sp_.PIPE)
     assert A.CAS.fetch_many(str(dst), shas, "peer", remote_store=str(src), runner=runner) == 3000
     assert all(A.OS.have(str(dst), s) for s in shas)
+
+
+@need_bwrap
+def test_learning_by_reference_declares_every_sibling_root_in_one_run(env):
+    """TOOL-CAS: QC sle_ctl gen copies files from 14 landing kits that macros/landing/*/provenance.json name; learning one missing
+    path per run took 2 runs per kit.  The same-named W files are read for their roots, so run 2 stores and run 3 hits."""
+    base = env["tmp"] / "lref" / "rk2"
+    kits = [base / f"k{i}" / "kits" / f"k{i}_synth0" for i in range(4)]
+    for k in kits:
+        mk(k / "signoff" / "signoff.json", "S" + k.name)
+        mk(k / "face_guard.json", "F" + k.name)
+
+    def prep(w):
+        for i, k in enumerate(kits):
+            mk(w / "gen" / "landing" / f"l{i}" / "provenance.json", json.dumps({"kit": str(k)}))
+    scr = lambda w: "; ".join(f"cat {k}/signoff/signoff.json {k}/face_guard.json >> {w}/o" for k in kits)  # noqa: E731
+    w1 = bare(env, "lr1"); prep(w1)
+    p = sh(env, w1, scr(w1), extra=["--declared"])
+    assert "OT-ACTION LEARNED" in p.stderr, p.stderr
+    lf = sorted(str(x) for x in Path(env["tmp"]).rglob("learned/*.json"))
+    assert len(lf) == 1 and sorted(json.loads(open(lf[0]).read())) == sorted(str(k) for k in kits), lf
+    w2 = bare(env, "lr2"); prep(w2)
+    p = sh(env, w2, scr(w2), extra=["--declared"])
+    assert "STORED" in p.stderr and "DECLARED-FAIL" not in p.stderr, p.stderr
+    w3 = bare(env, "lr3"); prep(w3)
+    assert "OT-ACTION HIT" in sh(env, w3, scr(w3), extra=["--declared"]).stderr
+
+
+def test_learn_by_reference_ignores_unrelated_paths(tmp_path):
+    k = tmp_path / "a" / "b" / "kits" / "k0"
+    (k / "sub").mkdir(parents=True)
+    other = tmp_path / "zz"
+    other.mkdir()
+    W = tmp_path / "W"
+    (W / "x").mkdir(parents=True)
+    (W / "x" / "provenance.json").write_text(json.dumps({"kit": str(k), "tool": str(other)}))
+    got = A.learn_by_reference([str(k / "sub" / "f.json")], (str(W),), str(W))
+    assert got == [str(k)], got
