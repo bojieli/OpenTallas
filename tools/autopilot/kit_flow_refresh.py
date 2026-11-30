@@ -279,6 +279,7 @@ ALWAYS = (("kit", "stage_odb_cap.py", "tools/die_plan/stage_odb_cap.py"),
           ("kit+", "kit_resume.py", "tools/autopilot/kit_resume.py"),                 # in-place restart: run_kit.sh calls it (auto resume)
           ("kit+", "env_provenance.py", "tools/autopilot/env_provenance.py"),         # FLOW-PROC-A: run_kit.sh ENV-PROVENANCE check before place
           ("kit+", "kit_reports.py", "tools/die_plan/kit_reports.py"),      # "kit+" = created when missing, so legacy kits get the helper the refreshed run_kit.sh calls
+          ("kit+", "reset_chain_hold.tcl", "tools/die_plan/reset_chain_hold.tcl"),  # sourced by refreshed clock_taps.tcl
           # FLOW-OPS-1000 (FLOW-OBS-GCELL-R2, main f56d99cf55): the sliver-gcell GRT cap reaches kits generated before it (43 KV + 5 HEAD exposed
           # types, lanes/OBS-GCELL-EXPOSURE-1121.tsv); patch_obs_hook below sources it from the kit's grt_pre.tcl when that file predates it
           ("kit+", "obs_gcell_cap.tcl", "tools/die_plan/obs_gcell_cap.tcl"),
