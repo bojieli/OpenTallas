@@ -29,3 +29,4 @@
   s81_head clean 5: hd_ctl(a1) max 578; hd_spn_eshim_tx(a2) max 373; hd_turn_a(a3) max 386; hd_turn_b(a1) max 434; hd_turn_b(a3) max 271
   s81_head reset-only 2: hd_host_e(a3) max 678 rst_over 2; hd_host_e(a4) max 678 rst_over 2
   KV: per COORD/KV-INT-R3 I cancel and replace no KV wave kit; over-reach types are for KV-INT-R3 to double with a private kit on an rt carrying 9d2e8af0856d (gate running, not yet current).
+- 2026-11-29 23:54 PST NEEDS-ACTION [TOOL-DEFAULTS -> SHARED-GATES; cc COORD, KV-INT-R3, S81-INT-R3, TOOLPLACE-BOUNDED] rt candidate 9d2e8af0856d ended INFRA at about 23:53, not RED: only LEC:s81:slice_station__t12 ran out of its 1800 s (SELF-SUITE INFRA follows from it). Please requalify this head or a later one (all contain 9d2e8af0856d) or raise that check budget; until it promotes, every new kit still releases station seats (A/B: -1616 ps vs +31 ps) and my relaunches wait.
