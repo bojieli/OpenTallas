@@ -1,0 +1,936 @@
+{
+ "advisory": [
+  "apply_guard",
+  "foreign_tree",
+  "pre_g0"
+ ],
+ "band_base": "/srv/opentallas-scratch2/claude/s81-allfix-int/compose/c10b_r7_lpad_1125/r11_pineol_die_bind_1125/cut2100/source_c10b_r11_int_r2_cut2100_v6_1126_sixbins/physical/die_plan/s81/plan_c10b_r11_int_r2_cut2100v6_ack_1126.json",
+ "blocking": [
+  "pre_g0",
+  "apply_guard"
+ ],
+ "checks": {
+  "apply_guard": {
+   "die": "s81",
+   "eligible": [
+    "bk_sel__t2",
+    "dsdv_slice_c1x_C__t1",
+    "dsdv_slice_c1x_C__t10",
+    "dsdv_slice_c1x_C__t3",
+    "dsdv_slice_c1x_C__t4",
+    "dsdv_slice_c1x_C__t5",
+    "dsdv_slice_c1x_C__t6",
+    "dsdv_slice_c1x_C__t7",
+    "dsdv_slice_c1x_C__t8",
+    "dsdv_slice_c1x_C__t9",
+    "dsdv_slice_c3x_C__t1",
+    "dsdv_slice_iq_C__t1",
+    "dsdv_slice_kv512_C__t1",
+    "dsdv_slice_lepe_mu_C__t1",
+    "dsdv_slice_lepe_mu_LP__t2",
+    "dsdv_slice_lepe_nh_mus_C__t1",
+    "dsdv_slice_lepe_nh_mus_LP__t1",
+    "dsdv_slice_lepw_mu_C__t1",
+    "dsdv_slice_lepw_mus_C__t1",
+    "dsdv_slice_lepw_mus_LP__t2",
+    "eng__t1",
+    "gunit__t1",
+    "iqf__t1",
+    "ot_s81sl_kv_leaf__t5",
+    "ot_s81sl_leaf__t24__cl81374cd8",
+    "ot_s81sl_leaf__t32",
+    "ot_s81sl_leaf__t6",
+    "serdes__t12",
+    "serdes__t13",
+    "serdes__t14",
+    "serdes__t15__cla2127225",
+    "serdes__t15__cla3d02796",
+    "serdes__t16",
+    "serdes__t1__clb45db5be",
+    "serdes__t1__clfe1f0815",
+    "serdes__t2",
+    "slice_station__t12",
+    "slice_station__t22",
+    "slice_station__t24__cl64811a5d",
+    "slice_station__t24__cl66b71008",
+    "slice_station__t24__cleece78ec",
+    "slice_station__t25",
+    "slice_station__t26",
+    "slice_station__t27",
+    "slice_station__t28",
+    "slice_station__t29__cl2e5c855a",
+    "slice_station__t29__clc7772371",
+    "slice_station__t30__cl1653104c",
+    "slice_station__t30__cl6a190133",
+    "slice_station__t30__clcedefe91",
+    "slice_station__t36",
+    "slice_station__t37",
+    "slice_station__t38",
+    "slice_station__t40__clc8fb2c8c",
+    "slice_station__t41",
+    "slice_station__t42__cl4bd1432c",
+    "slice_station__t42__clcf44e680",
+    "slice_station__t43",
+    "slice_station__t44",
+    "slice_station__t45",
+    "slice_station__t47",
+    "slice_station__t48",
+    "slice_station__t49",
+    "slice_station__t50__cl39451317",
+    "slice_station__t50__cld84c9e24",
+    "slice_station__t51",
+    "slice_station__t52",
+    "slice_station__t6__cl0755c26e",
+    "slice_station__t6__cl54a9ceeb",
+    "slice_station__t7__cl362204c4",
+    "slice_station__t7__cl503f4913",
+    "slice_station__t7__cl945bc067",
+    "slice_station__t8",
+    "svc_hi_dsdv_svc_pvso_entry__t1_rs",
+    "svc_hi_dsdv_svc_pvso_entry__t2_rs",
+    "svc_hi_dsdv_svc_rs__t1",
+    "svc_hi_dsdv_svc_rs__t1_rs",
+    "svc_hi_dsdv_svc_rs__t2_att",
+    "svc_hi_dsdv_svc_rs__t4_att"
+   ],
+   "findings": [
+    {
+     "reason": "signed off on this plan block (terminal; a missing flow tag is bookkeeping, never a build)",
+     "type": "slice_station__t14"
+    },
+    {
+     "reason": "signed off on this plan block (terminal; a missing flow tag is bookkeeping, never a build)",
+     "type": "slice_station__t17"
+    },
+    {
+     "reason": "signed off on this plan block (terminal; a missing flow tag is bookkeeping, never a build)",
+     "type": "slice_station__t20"
+    },
+    {
+     "reason": "signed off on this plan block (terminal; a missing flow tag is bookkeeping, never a build)",
+     "type": "slice_station__t21"
+    },
+    {
+     "reason": "signed off on this plan block (terminal; a missing flow tag is bookkeeping, never a build)",
+     "type": "slice_station__t23"
+    },
+    {
+     "reason": "signed off on this plan block (terminal; a missing flow tag is bookkeeping, never a build)",
+     "type": "slice_station__t31"
+    }
+   ],
+   "in_flight": [],
+   "n_only_items": 403,
+   "other_skips": {
+    "col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97": "die-owned hold: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | FABLE-FLOW-0447 3.18 hold, no relaunch: C-LEGACY-VIEW-EOL / C-POROUS-VIEW-EOL-STALL. KIT_PREFLIGHT col_view_eol: staged macr",
+    "col_h10_r0_p1__t1__cl574cc59d__pv67036687": "die-owned hold: REVIEW-NOW-S81-COL c085ccb76d2e 11-28 BAD (probe): private place probe of col_h10_r0_p1 pvd7af8531 FAILED kit_preflight (FAIL_PREFLOOR) before place: col_view_eol: staged macro LEFs ca",
+    "col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f": "die-owned hold: REVIEW-NOW-S81-COL c085ccb76d2e 11-28 BAD (probe): private place probe of col_h10_r0_p1 pvd7af8531 FAILED kit_preflight (FAIL_PREFLOOR) before place: col_view_eol: staged macro LEFs ca",
+    "col_h10_r0_p1__t1__cl574cc59d__pvd7af8531": "die-owned hold: REVIEW-NOW-S81-COL c085ccb76d2e 11-28 BAD (probe): private place probe of col_h10_r0_p1 pvd7af8531 FAILED kit_preflight (FAIL_PREFLOOR) before place: col_view_eol: staged macro LEFs ca",
+    "col_h10_r0_p1__t1__cl574cc59d__pvf60ac9dc": "die-owned hold: REVIEW-NOW-S81-COL c085ccb76d2e 11-28 BAD (probe): private place probe of col_h10_r0_p1 pvd7af8531 FAILED kit_preflight (FAIL_PREFLOOR) before place: col_view_eol: staged macro LEFs ca",
+    "col_h10_r0_p1__t1__cl911743eb": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h10_r0_p4__t1__pv07945c1e": "die-owned hold: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | FABLE-FLOW-0447 3.18 hold, no relaunch: C-LEGACY-VIEW-EOL / C-POROUS-VIEW-EOL-STALL. KIT_PREFLIGHT col_view_eol: staged macr",
+    "col_h10_r0_p4__t1__pv5b623e07": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h10_r0_p4__t1__pvc9270d09": "die-owned hold: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | FABLE-FLOW-0447 3.18 hold, no relaunch: C-LEGACY-VIEW-EOL / C-POROUS-VIEW-EOL-STALL. KIT_PREFLIGHT col_view_eol: staged macr",
+    "col_h10_r0_p4__t1__pvcc166a6d": "die-owned hold: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | FABLE-FLOW-0447 3.18 hold, no relaunch: C-LEGACY-VIEW-EOL / C-POROUS-VIEW-EOL-STALL. KIT_PREFLIGHT col_view_eol: staged macr",
+    "col_h10_r0_p4__t1__pvd11cc58b": "die-owned hold: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | FABLE-FLOW-0447 3.18 hold, no relaunch: C-LEGACY-VIEW-EOL / C-POROUS-VIEW-EOL-STALL. KIT_PREFLIGHT col_view_eol: staged macr",
+    "col_h10_r0_p4__t1__pvd8c0565f": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h10_r1__t1__cl95b37463__pv0713a75a": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h10_r1__t1__cl95b37463__pv1a6ec9c2": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h10_r1__t1__cl95b37463__pv69c7e9a6": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h10_r1__t1__cl95b37463__pv6a7ae122": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h10_r1__t1__cl95b37463__pv74ebbc00": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h10_r1__t1__cl95b37463__pv799da6f8": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h10_r1__t1__cl95b37463__pv86f5e3b9": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h10_r1__t1__cl95b37463__pva3a8bfd1": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h10_r1__t1__cl95b37463__pvce76611c": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h10_r1__t1__cl95b37463__pve28d14fa": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h10_r1__t1__cl95b37463__pvf724da2a": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h10_r1__t1__cld01bb4ae": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h10_r2__t1__cl1f5d6c2a__pv0c1de895": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h10_r2__t1__cl1f5d6c2a__pv16277ca6": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h10_r2__t1__cl1f5d6c2a__pv418d3dc0": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h10_r2__t1__cl1f5d6c2a__pvcd889288": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h10_r2__t1__cl1f5d6c2a__pvec003743": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h10_r2__t1__cl1f5d6c2a__pvf1512c16": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h10_r2__t1__cl8b686b3e": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h10_r2__t1__cl99efd374__pv1619ecc6": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h10_r2__t1__cl99efd374__pv4c1f67ff": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h10_r2__t1__cl99efd374__pv7a8a5452": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h10_r2__t1__cl99efd374__pv9ae398c2": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h10_r2__t1__clac068e56": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 09:00 [RE-OWN S81-INT-R3-SETTLE 11-29 FABLE-FLOW-0447 3.19: dead owner S81-OWN-COLH10 (eta 2026-11-27 09:00); S81-INT-R3 re-judges at the formF cut, hel",
+    "col_h9_r0_p1__t1__pv697f40c9": "die-owned hold: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | FABLE-FLOW-0447 3.18 hold, no relaunch: C-LEGACY-VIEW-EOL / C-POROUS-VIEW-EOL-STALL. KIT_PREFLIGHT col_view_eol: staged macr",
+    "col_h9_r0_p1__t1__pv8c197f8e": "die-owned hold: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | FABLE-FLOW-0447 3.18 hold, no relaunch: C-LEGACY-VIEW-EOL / C-POROUS-VIEW-EOL-STALL. KIT_PREFLIGHT col_view_eol: staged macr",
+    "col_h9_r0_p1__t1__pva2e3974f": "die-owned hold: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | FABLE-FLOW-0447 3.18 hold, no relaunch: C-LEGACY-VIEW-EOL / C-POROUS-VIEW-EOL-STALL. KIT_PREFLIGHT col_view_eol: staged macr",
+    "col_h9_r0_p1__t1__pvb3e2a60a": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r0_p1__t1__pvb49c16c8": "die-owned hold: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | FABLE-FLOW-0447 3.18 hold, no relaunch: C-LEGACY-VIEW-EOL / C-POROUS-VIEW-EOL-STALL. KIT_PREFLIGHT col_view_eol: staged macr",
+    "col_h9_r0_p1__t1__pvf9acce4c": "die-owned hold: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | FABLE-FLOW-0447 3.18 hold, no relaunch: C-LEGACY-VIEW-EOL / C-POROUS-VIEW-EOL-STALL. KIT_PREFLIGHT col_view_eol: staged macr",
+    "col_h9_r0_p2__t1__cl0045af7b__pv622a6f97": "die-owned hold: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | FABLE-FLOW-0447 3.18 hold, no relaunch: C-LEGACY-VIEW-EOL / C-POROUS-VIEW-EOL-STALL. KIT_PREFLIGHT col_view_eol: staged macr",
+    "col_h9_r0_p2__t1__cl0045af7b__pv6882e5ea": "die-owned hold: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | FABLE-FLOW-0447 3.18 hold, no relaunch: C-LEGACY-VIEW-EOL / C-POROUS-VIEW-EOL-STALL. KIT_PREFLIGHT col_view_eol: staged macr",
+    "col_h9_r0_p2__t1__cl0045af7b__pva2793873": "die-owned hold: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | FABLE-FLOW-0447 3.18 hold, no relaunch: C-LEGACY-VIEW-EOL / C-POROUS-VIEW-EOL-STALL. KIT_PREFLIGHT col_view_eol: staged macr",
+    "col_h9_r0_p2__t1__cl0045af7b__pvd86cb19a": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r0_p2__t1__cl0045af7b__pve183b536": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r0_p2__t1__cl9f71e63d__pv11b73b67": "die-owned hold: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | FABLE-FLOW-0447 3.18 hold, no relaunch: C-LEGACY-VIEW-EOL / C-POROUS-VIEW-EOL-STALL. KIT_PREFLIGHT col_view_eol: staged macr",
+    "col_h9_r0_p2__t1__cl9f71e63d__pv2744f675": "die-owned hold: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | FABLE-FLOW-0447 3.18 hold, no relaunch: C-LEGACY-VIEW-EOL / C-POROUS-VIEW-EOL-STALL. KIT_PREFLIGHT col_view_eol: staged macr",
+    "col_h9_r0_p2__t1__cl9f71e63d__pv291547b4": "die-owned hold: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | FABLE-FLOW-0447 3.18 hold, no relaunch: C-LEGACY-VIEW-EOL / C-POROUS-VIEW-EOL-STALL. KIT_PREFLIGHT col_view_eol: staged macr",
+    "col_h9_r0_p2__t1__cl9f71e63d__pv5752c4ff": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r0_p2__t1__cl9f71e63d__pva4376595": "die-owned hold: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | FABLE-FLOW-0447 3.18 hold, no relaunch: C-LEGACY-VIEW-EOL / C-POROUS-VIEW-EOL-STALL. KIT_PREFLIGHT col_view_eol: staged macr",
+    "col_h9_r0_p2__t1__cl9f71e63d__pvabc9823e": "die-owned hold: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | FABLE-FLOW-0447 3.18 hold, no relaunch: C-LEGACY-VIEW-EOL / C-POROUS-VIEW-EOL-STALL. KIT_PREFLIGHT col_view_eol: staged macr",
+    "col_h9_r0_p2__t1__cl9f71e63d__pvef55eb84": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r0_p3__t1__cl0cd90c0e__pv110cabb8": "die-owned hold: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | FABLE-FLOW-0447 3.18 hold, no relaunch: C-LEGACY-VIEW-EOL / C-POROUS-VIEW-EOL-STALL. KIT_PREFLIGHT col_view_eol: staged macr",
+    "col_h9_r0_p3__t1__cl0cd90c0e__pv13474472": "die-owned hold: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | FABLE-FLOW-0447 3.18 hold, no relaunch: C-LEGACY-VIEW-EOL / C-POROUS-VIEW-EOL-STALL. KIT_PREFLIGHT col_view_eol: staged macr",
+    "col_h9_r0_p3__t1__cl0cd90c0e__pv4cfde03b": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r0_p3__t1__cl0cd90c0e__pv5b02e93b": "die-owned hold: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | FABLE-FLOW-0447 3.18 hold, no relaunch: C-LEGACY-VIEW-EOL / C-POROUS-VIEW-EOL-STALL. KIT_PREFLIGHT col_view_eol: staged macr",
+    "col_h9_r0_p3__t1__cl0cd90c0e__pv8d734760": "die-owned hold: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | FABLE-FLOW-0447 3.18 hold, no relaunch: C-LEGACY-VIEW-EOL / C-POROUS-VIEW-EOL-STALL. KIT_PREFLIGHT col_view_eol: staged macr",
+    "col_h9_r0_p3__t1__cl0cd90c0e__pvcb7f0079": "die-owned hold: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | FABLE-FLOW-0447 3.18 hold, no relaunch: C-LEGACY-VIEW-EOL / C-POROUS-VIEW-EOL-STALL. KIT_PREFLIGHT col_view_eol: staged macr",
+    "col_h9_r0_p3__t1__cl31d0dc4b": "die-owned hold: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | FABLE-FLOW-0447 3.18 hold, no relaunch: C-LEGACY-VIEW-EOL / C-POROUS-VIEW-EOL-STALL. KIT_PREFLIGHT col_view_eol: staged macr",
+    "col_h9_r0_p3__t1__cl8ce97bcb__pv1489a898": "die-owned hold: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | FABLE-FLOW-0447 3.18 hold, no relaunch: C-LEGACY-VIEW-EOL / C-POROUS-VIEW-EOL-STALL. KIT_PREFLIGHT col_view_eol: staged macr",
+    "col_h9_r0_p3__t1__cl8ce97bcb__pv625eef47": "die-owned hold: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | FABLE-FLOW-0447 3.18 hold, no relaunch: C-LEGACY-VIEW-EOL / C-POROUS-VIEW-EOL-STALL. KIT_PREFLIGHT col_view_eol: staged macr",
+    "col_h9_r0_p3__t1__cl8ce97bcb__pvc11684b5": "die-owned hold: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | FABLE-FLOW-0447 3.18 hold, no relaunch: C-LEGACY-VIEW-EOL / C-POROUS-VIEW-EOL-STALL. KIT_PREFLIGHT col_view_eol: staged macr",
+    "col_h9_r0_p3__t1__cl8ce97bcb__pvcd8810ba": "die-owned hold: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | FABLE-FLOW-0447 3.18 hold, no relaunch: C-LEGACY-VIEW-EOL / C-POROUS-VIEW-EOL-STALL. KIT_PREFLIGHT col_view_eol: staged macr",
+    "col_h9_r0_p3__t1__cl8ce97bcb__pvd2159f4a": "die-owned hold: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | FABLE-FLOW-0447 3.18 hold, no relaunch: C-LEGACY-VIEW-EOL / C-POROUS-VIEW-EOL-STALL. KIT_PREFLIGHT col_view_eol: staged macr",
+    "col_h9_r0_p4__t1__cl8ef405e8__pv70731479": "die-owned hold: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | FABLE-FLOW-0447 3.18 hold, no relaunch: C-LEGACY-VIEW-EOL / C-POROUS-VIEW-EOL-STALL. KIT_PREFLIGHT col_view_eol: staged macr",
+    "col_h9_r0_p4__t1__cl8ef405e8__pv775e5cef": "die-owned hold: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | FABLE-FLOW-0447 3.18 hold, no relaunch: C-LEGACY-VIEW-EOL / C-POROUS-VIEW-EOL-STALL. KIT_PREFLIGHT col_view_eol: staged macr",
+    "col_h9_r0_p4__t1__cl8ef405e8__pv89bf360c": "die-owned hold: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | FABLE-FLOW-0447 3.18 hold, no relaunch: C-LEGACY-VIEW-EOL / C-POROUS-VIEW-EOL-STALL. KIT_PREFLIGHT col_view_eol: staged macr",
+    "col_h9_r0_p4__t1__cl8ef405e8__pv91095415": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r0_p4__t1__clcb2fbfe8__pv3544fb31": "die-owned hold: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | FABLE-FLOW-0447 3.18 hold, no relaunch: C-LEGACY-VIEW-EOL / C-POROUS-VIEW-EOL-STALL. KIT_PREFLIGHT col_view_eol: staged macr",
+    "col_h9_r0_p4__t1__clcb2fbfe8__pvec137455": "die-owned hold: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | FABLE-FLOW-0447 3.18 hold, no relaunch: C-LEGACY-VIEW-EOL / C-POROUS-VIEW-EOL-STALL. KIT_PREFLIGHT col_view_eol: staged macr",
+    "col_h9_r0_p5__t1__pv35382794": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r0_p5__t1__pv5c8f2166": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r0_p5__t1__pv8995e794": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r0_p5__t1__pvb22875c0": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r0_p5__t1__pvbca8d846": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r0_p5__t1__pvc1b82625": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r0_p5__t1__pvc6e5797f": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r0_p5__t1__pvc93af856": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r0_p5__t1__pveda1ecc9": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r0_p5__t1__pvee6f8140": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r0_p5__t1__pvf71da13a": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r0_p5__t1__pvf731e6ec": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r0_p6__t1__pv0012ba28": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r0_p6__t1__pv082a7609": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r0_p6__t1__pv6398a5b7": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r0_p6__t1__pv7808008f": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r0_p6__t1__pv8241ebb8": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r0_p6__t1__pv87853a7e": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r0_p6__t1__pv8d617470": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r0_p6__t1__pv9da72aa7": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r0_p6__t1__pvb38a9d6c": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r0_p6__t1__pvbdbd69f2": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r0_p6__t1__pvde240d6d": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r0_p6__t1__pvea45abf3": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r1__t1__cl49d7a23e__pv047ea3b3": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r1__t1__cl49d7a23e__pv0a45e191": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r1__t1__cl49d7a23e__pv0bab1162": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r1__t1__cl49d7a23e__pv0bdbc3f3": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r1__t1__cl49d7a23e__pv11c696bc": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r1__t1__cl49d7a23e__pv11dcdcd2": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r1__t1__cl49d7a23e__pv152ea348": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r1__t1__cl49d7a23e__pv15cef3f7": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r1__t1__cl49d7a23e__pv1c15776f": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r1__t1__cl49d7a23e__pv2cabd9a9": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r1__t1__cl49d7a23e__pv2ec9c8a9": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r1__t1__cl49d7a23e__pv2f96c04f": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 09:00 [RE-OWN S81-INT-R3-SETTLE 11-29 FABLE-FLOW-0447 3.19: dead owner FP-CONVERGE-S81 (eta 2026-11-25 18:00); S81-INT-R3 re-judges at the formF cut, he",
+    "col_h9_r1__t1__cl49d7a23e__pv36da905c": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r1__t1__cl49d7a23e__pv3a0a8b60": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r1__t1__cl49d7a23e__pv4108910d": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r1__t1__cl49d7a23e__pv4593e8e5": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r1__t1__cl49d7a23e__pv461b5256": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r1__t1__cl49d7a23e__pv47efee8f": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r1__t1__cl49d7a23e__pv49636389": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r1__t1__cl49d7a23e__pv49f0ba38": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r1__t1__cl49d7a23e__pv4bd36c74": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r1__t1__cl49d7a23e__pv4ef1b59c": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r1__t1__cl49d7a23e__pv534ef85e": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r1__t1__cl49d7a23e__pv58f6356d": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r1__t1__cl49d7a23e__pv5bdf9f51": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r1__t1__cl49d7a23e__pv5ffbfb8b": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r1__t1__cl49d7a23e__pv62bca836": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r1__t1__cl49d7a23e__pv637e5d47": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r1__t1__cl49d7a23e__pv6c1e320a": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r1__t1__cl49d7a23e__pv70f04488": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r1__t1__cl49d7a23e__pv7466df46": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r1__t1__cl49d7a23e__pv87d52780": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r1__t1__cl49d7a23e__pv88891f20": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r1__t1__cl49d7a23e__pv8aaf8508": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r1__t1__cl49d7a23e__pv8ea75ee5": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r1__t1__cl49d7a23e__pv9a5bd576": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r1__t1__cl49d7a23e__pv9c5966b7": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r1__t1__cl49d7a23e__pva2370bfd": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 09:00 [RE-OWN S81-INT-R3-SETTLE 11-29 FABLE-FLOW-0447 3.19: dead owner FP-CONVERGE-S81 (eta 2026-11-25 18:00); S81-INT-R3 re-judges at the formF cut, he",
+    "col_h9_r1__t1__cl49d7a23e__pva7e46565": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r1__t1__cl49d7a23e__pvac06e607": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r1__t1__cl49d7a23e__pvadb6c679": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r1__t1__cl49d7a23e__pvadbd1880": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r1__t1__cl49d7a23e__pvafa6f454": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r1__t1__cl49d7a23e__pvb2dac3cf": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r1__t1__cl49d7a23e__pvbb600efe": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r1__t1__cl49d7a23e__pvc22584f3": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r1__t1__cl49d7a23e__pvc25aad1b": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r1__t1__cl49d7a23e__pvc382fb14": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r1__t1__cl49d7a23e__pvcb813ee7": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r1__t1__cl49d7a23e__pve273b259": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r1__t1__cl49d7a23e__pve3f8a86c": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r1__t1__cl49d7a23e__pvebe696ff": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r1__t1__cl49d7a23e__pvf0f1ccb2": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r1__t1__cl49d7a23e__pvfed9fee6": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r1__t1__clf32cde8d__pv387d6579": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r1__t1__clf32cde8d__pv3b9ba75c": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r1__t1__clf32cde8d__pv48cfde67": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r1__t1__clf32cde8d__pv63f488e9": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r1__t1__clf32cde8d__pvd9381c1d": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r1__t1__clf32cde8d__pvee46d7b8": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r2__t1__cl774acf45__pv11b6518d": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r2__t1__cl774acf45__pv858fb2ba": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r2__t1__cl774acf45__pve3ab90e7": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 09:00 [RE-OWN S81-INT-R3-SETTLE 11-29 FABLE-FLOW-0447 3.19: dead owner FP-CONVERGE-S81 (eta 2026-11-25 18:00); S81-INT-R3 re-judges at the formF cut, he",
+    "col_h9_r2__t1__cl774acf45__pvea45273b": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r2__t1__cl774acf45__pvf8d9f9e5": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r2__t1__cl87f3ff59": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r2__t1__clb8d86cd5__pv6a2b031b": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r2__t1__clb8d86cd5__pv8d57997d": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r2__t1__clb8d86cd5__pv982ec12c": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r2__t1__clb8d86cd5__pvb2cd22a7": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r2__t1__clb8d86cd5__pvf0595d0f": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r2__t1__clb8d86cd5__pvf1445dce": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r2__t1__clc9ad8f7e__pv45d0c698": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r2__t1__clc9ad8f7e__pv81a5dbf4": "die-owned hold: owner=S81-COLUMN eta=2026-11-30 09:00 C-POROUS-VIEW-EOL-STALL measured sign-off blocker: bound porous views pin_eol_fix_views_1125b/d stall DRT (~970 Lef58EolKeepOut). RELEASE when the",
+    "col_h9_r2__t1__clc9ad8f7e__pvcf44b14c": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r2__t1__clc9ad8f7e__pvf079625b": "die-owned hold: owner=S81-COLUMN eta=2026-11-30 09:00 C-POROUS-VIEW-EOL-STALL measured sign-off blocker: bound porous views pin_eol_fix_views_1125b/d stall DRT (~970 Lef58EolKeepOut). RELEASE when the",
+    "col_h9_r2__t1__clc9ad8f7e__pvfef7c177": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r2__t1__clce45cab5__pv06a1adf6": "die-owned hold: owner=S81-COLUMN eta=2026-11-30 09:00 C-POROUS-VIEW-EOL-STALL measured sign-off blocker: bound porous views pin_eol_fix_views_1125b/d stall DRT (~970 Lef58EolKeepOut). RELEASE when the",
+    "col_h9_r2__t1__clce45cab5__pv09b9967e": "die-owned hold: owner=S81-COLUMN eta=2026-11-30 09:00 C-POROUS-VIEW-EOL-STALL measured sign-off blocker: bound porous views pin_eol_fix_views_1125b/d stall DRT (~970 Lef58EolKeepOut). RELEASE when the",
+    "col_h9_r2__t1__clce45cab5__pv14626557": "die-owned hold: owner=S81-COLUMN eta=2026-11-30 09:00 C-POROUS-VIEW-EOL-STALL measured sign-off blocker: bound porous views pin_eol_fix_views_1125b/d stall DRT (~970 Lef58EolKeepOut). RELEASE when the",
+    "col_h9_r2__t1__clce45cab5__pv1aac64f0": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r2__t1__clce45cab5__pv22267ca0": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r2__t1__clce45cab5__pv2833ee2b": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r2__t1__clce45cab5__pv2f87774f": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r2__t1__clce45cab5__pv31e47bd5": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r2__t1__clce45cab5__pv37074264": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r2__t1__clce45cab5__pv40e9fb5a": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r2__t1__clce45cab5__pv467913cc": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r2__t1__clce45cab5__pv4754d912": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r2__t1__clce45cab5__pv4937edd4": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r2__t1__clce45cab5__pv6827937d": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r2__t1__clce45cab5__pv7a260fc0": "die-owned hold: owner=S81-COLUMN eta=2026-11-30 09:00 C-POROUS-VIEW-EOL-STALL measured sign-off blocker: bound porous views pin_eol_fix_views_1125b/d stall DRT (~970 Lef58EolKeepOut). RELEASE when the",
+    "col_h9_r2__t1__clce45cab5__pv7b8853b5": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r2__t1__clce45cab5__pv7c30fd4e": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r2__t1__clce45cab5__pv843b0fff": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r2__t1__clce45cab5__pv8b5a5980": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r2__t1__clce45cab5__pv9a22736e": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r2__t1__clce45cab5__pv9cc104a8": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r2__t1__clce45cab5__pv9e92407b": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r2__t1__clce45cab5__pva119e808": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r2__t1__clce45cab5__pva8c07948": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r2__t1__clce45cab5__pvaa9a1324": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r2__t1__clce45cab5__pvb11188eb": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r2__t1__clce45cab5__pvb3258867": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r2__t1__clce45cab5__pvb3f647ea": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r2__t1__clce45cab5__pvb6ec679e": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r2__t1__clce45cab5__pvb7e88dd2": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r2__t1__clce45cab5__pvc6132d1e": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r2__t1__clce45cab5__pvcd1d9f5f": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r2__t1__clce45cab5__pvd2454d1a": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r2__t1__clce45cab5__pvd60e699f": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r2__t1__clce45cab5__pvdc7d4221": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r2__t1__clce45cab5__pve0486b40": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r2__t1__clce45cab5__pve0bffaf8": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r2__t1__clce45cab5__pve171243a": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r2__t1__clce45cab5__pvf390b1f5": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r2__t1__clce45cab5__pvf57acd2b": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r2__t1__clce45cab5__pvf9c773d5": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r2__t1__clce45cab5__pvfb42a1ad": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "col_h9_r2__t1__clce45cab5__pvfd79e8b6": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core metal (merged GDS DRC FAIL 1215 old view, 0 new 53ac",
+    "dsdv_slice_lepw_mu_LP__t2": "LAUNCH-HELD STRUCT-CARRIED STRUCTURAL [owner die-owner]: design:grt_flat_overflow: NOPROG label DESIGN-FAIL: GRT-0273 (clock NDR dropped under congestion); grt rounds 2 overflow 5:99 -> 10:39; job 6.5",
+    "ot_s81sl_kv_leaf__t1": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_kv_leaf__t2": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_kv_leaf__t3": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_kv_leaf__t4": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t1": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t10": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t11": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t12": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t13": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t14": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t15": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t16": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t17": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t2": "LAUNCH-HELD STRUCT-CARRIED STRUCTURAL [owner die-owner]: design:grt_flat_overflow: GRT-LABEL DESIGN-FAIL: overflow 32932 at round 10 > 1000; grt rounds 2 overflow 5:53467 -> 10:32932; die owner: plan ",
+    "ot_s81sl_leaf__t21": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t22": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t23": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t24__cl2456157b": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t25__cl431c660f": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t25__cl55642d17": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t26": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t27": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t28": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t29": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t3": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t30": "LAUNCH-HELD STRUCT-CARRIED STRUCTURAL [owner die-owner]: design:grt_flat_overflow: GRT-LABEL DESIGN-FAIL: overflow 27226 at round 10 > 1000; grt rounds 2 overflow 5:30533 -> 10:27226; die owner: plan ",
+    "ot_s81sl_leaf__t31": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t33": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t34": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t35": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t36": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t37": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t38": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t39": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t4": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t40__cl86ea32b3": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t40__cl86ea32b3__sid5S": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t40__clf8bbdae1": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t41": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t42": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t43": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t44__clf4ea6d4b": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t44__clf6cf8492": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t45": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t46": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t47": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t5": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t50": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t51": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t52": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t53__cl958451dd": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t53__clb66fa5cb": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t54__cl501e5681": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t54__cl706d9749": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t55": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t56": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t57": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t58": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t59": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t60": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t61": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t62": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t65": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t66": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t67": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t68": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t69": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t7": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t70": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t71": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t72": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t73": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t74": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t75": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t8": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "ot_s81sl_leaf__t9": "die-owned hold: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafdn reset fan-out (t12 recovery -96 ps placed / -635",
+    "phy__t1": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 09:00 [RE-OWN S81-INT-R3-SETTLE 11-29 FABLE-FLOW-0447 3.19: dead owner S81-ALLFIX-INT (eta 2026-11-25 00:30); S81-INT-R3 re-judges at the formF cut, hel",
+    "seqhost__t1": "die-owned hold: c085ccb76d2e BAD placement review 11-29 (REVIEW-NOW-S81-LEAF Fable): post-repair setup WNS -363 ps, 17 chained wire buffers SRAM rd_out to cw_d, logic blob 600-1100 um from pins, 2766 ",
+    "serdes__t3": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 09:00 [RE-OWN S81-INT-R3-SETTLE 11-29 FABLE-FLOW-0447 3.19: dead owner S81-SERDES-TAPSKEW (eta 2026-11-25 00:30); S81-INT-R3 re-judges at the formF cut,",
+    "serdes__t4": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 09:00 [RE-OWN S81-INT-R3-SETTLE 11-29 FABLE-FLOW-0447 3.19: dead owner S81-SERDES-TAPSKEW (eta 2026-11-25 12:00); S81-INT-R3 re-judges at the formF cut,",
+    "slice_station__t18": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 09:00 [RE-OWN S81-INT-R3-SETTLE 11-29 FABLE-FLOW-0447 3.19: dead owner S81-ALLFIX-INT (eta 2026-11-25 00:30); S81-INT-R3 re-judges at the formF cut, hel",
+    "slice_station__t40__cl1ea9de02": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 09:00 [RE-OWN S81-INT-R3-SETTLE 11-29 FABLE-FLOW-0447 3.19: dead owner S81-ALLFIX-INT (eta 2026-11-25 12:00); S81-INT-R3 re-judges at the formF cut, hel",
+    "slice_station__t46": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 09:00 [RE-OWN S81-INT-R3-SETTLE 11-29 FABLE-FLOW-0447 3.19: dead owner S81-ALLFIX-INT (eta 2026-11-25 12:00); S81-INT-R3 re-judges at the formF cut, hel",
+    "svc_hi_dsdv_svc_pvso_entry__t1": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 09:00 [RE-OWN S81-INT-R3-SETTLE 11-29 FABLE-FLOW-0447 3.19: dead owner S81-SVC-TIED (eta 2026-11-25 03:00); S81-INT-R3 re-judges at the formF cut, held ",
+    "svc_hi_dsdv_svc_pvso_entry__t2": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 09:00 [RE-OWN S81-INT-R3-SETTLE 11-29 FABLE-FLOW-0447 3.19: dead owner S81-SVC-TIED (eta 2026-11-25 03:00); S81-INT-R3 re-judges at the formF cut, held ",
+    "svc_hi_dsdv_svc_rs__t2": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 09:00 [RE-OWN S81-INT-R3-SETTLE 11-29 FABLE-FLOW-0447 3.19: dead owner S81-SVC-TIED (eta 2026-11-25 03:00); S81-INT-R3 re-judges at the formF cut, held ",
+    "svc_hi_dsdv_svc_rs__t3": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 09:00 [RE-OWN S81-INT-R3-SETTLE 11-29 FABLE-FLOW-0447 3.19: dead owner S81-SVC-TIED (eta 2026-11-25 03:00); S81-INT-R3 re-judges at the formF cut, held ",
+    "svc_hi_dsdv_svc_rs__t3_rs": "die-owned hold: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | FABLE-FLOW-0447 3.18 hold, no relaunch: PLAN-SRC-MACRO (plan macro with no bound instance): physinst rows A+B (C-PHYSINST-PL",
+    "svc_hi_dsdv_svc_rs__t4": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 09:00 [RE-OWN S81-INT-R3-SETTLE 11-29 FABLE-FLOW-0447 3.19: dead owner S81-SVC-TIED (eta 2026-11-25 03:00); S81-INT-R3 re-judges at the formF cut, held ",
+    "svc_hi_dsdv_svc_rs__t5": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 09:00 [RE-OWN S81-INT-R3-SETTLE 11-29 FABLE-FLOW-0447 3.19: dead owner S81-SVC-TIED (eta 2026-11-25 03:00); S81-INT-R3 re-judges at the formF cut, held ",
+    "svc_hi_dsdv_svc_rs__t5_att": "die-owned hold: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | FABLE-FLOW-0447 3.18 hold, no relaunch: kit_rtl bind ERROR core clock clk_c0 on the att split (same att family as rs__t4_att",
+    "svc_hi_dsdv_svc_rs__t6": "die-owned hold: owner=S81-INT-R3 eta=2026-11-30 09:00 [RE-OWN S81-INT-R3-SETTLE 11-29 FABLE-FLOW-0447 3.19: dead owner S81-SVC-TIED (eta 2026-11-25 03:00); S81-INT-R3 re-judges at the formF cut, held ",
+    "svc_hi_dsdv_svc_rs__t6_rs": "die-owned hold: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | FABLE-FLOW-0447 3.18 hold, no relaunch: PLAN-SRC-MACRO (plan macro with no bound instance): physinst rows A+B (C-PHYSINST-PL",
+    "svc_lo_dsdv_svc_rs__t1": "die-owned hold: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | C-SVC-LO-LAND-FLOPS / P-HUNGWATCH-CANCELS-SLOW-ABC (FABLE-FLOW-0447 1.1/4.5): svc_lo bound carries native 640x256 att_land m",
+    "svc_lo_dsdv_svc_rs__t2": "die-owned hold: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | C-SVC-LO-LAND-FLOPS / P-HUNGWATCH-CANCELS-SLOW-ABC (FABLE-FLOW-0447 1.1/4.5): svc_lo bound carries native 640x256 att_land m",
+    "svc_lo_dsdv_svc_rs__t3": "die-owned hold: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | C-SVC-LO-LAND-FLOPS / P-HUNGWATCH-CANCELS-SLOW-ABC (FABLE-FLOW-0447 1.1/4.5): svc_lo bound carries native 640x256 att_land m",
+    "svc_lo_dsdv_svc_rs__t4": "die-owned hold: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | C-SVC-LO-LAND-FLOPS / P-HUNGWATCH-CANCELS-SLOW-ABC (FABLE-FLOW-0447 1.1/4.5): svc_lo bound carries native 640x256 att_land m",
+    "svc_lo_dsdv_svc_rs__t5": "die-owned hold: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | C-SVC-LO-LAND-FLOPS / P-HUNGWATCH-CANCELS-SLOW-ABC (FABLE-FLOW-0447 1.1/4.5): svc_lo bound carries native 640x256 att_land m",
+    "svc_lo_dsdv_svc_rs__t6": "die-owned hold: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | C-SVC-LO-LAND-FLOPS / P-HUNGWATCH-CANCELS-SLOW-ABC (FABLE-FLOW-0447 1.1/4.5): svc_lo bound carries native 640x256 att_land m",
+    "svc_lo_dsdv_svc_rs__t7": "die-owned hold: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | C-SVC-LO-LAND-FLOPS / P-HUNGWATCH-CANCELS-SLOW-ABC (FABLE-FLOW-0447 1.1/4.5): svc_lo bound carries native 640x256 att_land m",
+    "svc_lo_dsdv_svc_rs_w__t1": "die-owned hold: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | C-SVC-LO-LAND-FLOPS / P-HUNGWATCH-CANCELS-SLOW-ABC (FABLE-FLOW-0447 1.1/4.5): svc_lo bound carries native 640x256 att_land m"
+   },
+   "verdict": "FAIL",
+   "why": "APPLY-GUARD: only_items that cannot launch: slice_station__t14 [signed off on this plan block (terminal; a missing flow tag is bookkeeping, never a build)]; slice_station__t17 [signed off on this plan block (terminal; a missing flow tag is bookkeeping, never a build)]; slice_station__t20 [signed off on this plan block (terminal; a missing flow tag is bookkeeping, never a build)]; slice_station__t21 [signed off on this plan block (terminal; a missing flow tag is bookkeeping, never a build)]; slice_station__t23 [signed off on this plan block (terminal; a missing flow tag is bookkeeping, never a build)]; slice_station__t31 [signed off on this plan block (terminal; a missing flow tag is bookkeeping, never a build)]"
+  },
+  "bound_params": {
+   "advisory": true,
+   "findings": [],
+   "n": 0,
+   "verdict": "PASS"
+  },
+  "contained": {
+   "findings": [],
+   "verdict": "PASS"
+  },
+  "dry_gen": {
+   "dir": "/home/ubuntu/tmp/s81int_r3/pg_formG2_hp9cd/s81/47de5ed38927/slice_station__t18",
+   "gen_host": "epyc8",
+   "item": "slice_station__t18",
+   "kind": "type",
+   "origin_capture_error": "spec changed before origin capture",
+   "preflight_fail_advisory": null,
+   "published_gen_import_declined": "[Errno 2] No such file or directory: '/home/ubuntu/tmp/s81int_r3/pg_formG2_hp9cd/s81/47de5ed38927/slice_station__t18/published_gen_origin.json'",
+   "rc": 0,
+   "result": "DRY-PASS",
+   "spec_src": "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2_hp_1130",
+   "stage": "preflight",
+   "verdict": "PASS"
+  },
+  "foreign_tree": {
+   "advisory": true,
+   "findings": [
+    "FOREIGN-TREE kit_rtl.bind_out /srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2_hp_1130_bind_hp9cd is outside the candidate tree /srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2_hp_1130"
+   ],
+   "n": 1,
+   "verdict": "ADVISORY"
+  },
+  "hashes": {
+   "findings": [],
+   "verdict": "PASS",
+   "views": 31
+  },
+  "peer_abi": {
+   "descriptors": {
+    "head": {
+     "hdr_ot_pdie_serdes": "10b8a9f1c22e",
+     "hdr_ot_s81_kp4_dec": "112c03d7bab8",
+     "hdr_ot_s81_kp4_enc": "88591fc41677",
+     "known": true,
+     "kp4_common": "261a00d6db06",
+     "link_dir": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w14a_1130/rtl/dsrom_sys/s81_link",
+     "role": "head",
+     "serdes_header": "module ot_pdie_serdes #(parameter integer PMA_LAT = 4, parameter integer EMUT = 0, parameter integer DMUT = 0, parameter integer DNGB = 4,"
+    },
+    "kv": {
+     "OBS1_COMPAT": 1,
+     "file": "kv3_sys_c_part.sv",
+     "known": true,
+     "lanelat": {
+      "TXDP_K_bound": [
+       174,
+       162,
+       155,
+       3
+      ],
+      "TXDP_K_derived": [
+       174,
+       162,
+       155,
+       3
+      ],
+      "known": true,
+      "landing_table": "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100f_core8n_1127_bind_1129215235/bus_groups.json",
+      "legs": {
+       "EMB_RT": {
+        "ages": [
+         [
+          87
+         ],
+         [
+          65
+         ]
+        ],
+        "lanes": [
+         "L356",
+         "L1524",
+         "L1525"
+        ],
+        "sets": [
+         [
+          "d2d_kv",
+          "hub_Wi",
+          "kvs_emb"
+         ],
+         [
+          "kvs_emb",
+          "sys_c",
+          "d2d_kv"
+         ]
+        ],
+        "value": 152,
+        "why": null
+       },
+       "HOST_REC_RT": {
+        "ages": [
+         [
+          88
+         ],
+         [
+          70
+         ]
+        ],
+        "lanes": [
+         "L354",
+         "L751"
+        ],
+        "sets": [
+         [
+          "d2d_kv",
+          "hub_Wi",
+          "host"
+         ],
+         [
+          "host",
+          "sys_c",
+          "d2d_kv"
+         ]
+        ],
+        "value": 158,
+        "why": null
+       },
+       "KS_RXP": {
+        "ages": [
+         [
+          95
+         ]
+        ],
+        "lanes": [
+         "L345",
+         "L346",
+         "L351"
+        ],
+        "sets": [
+         [
+          "kvs_attn",
+          "sys_c",
+          "d2d_kv"
+         ]
+        ],
+        "value": 95,
+        "why": null
+       },
+       "KS_RXV": {
+        "ages": [
+         [
+          95
+         ]
+        ],
+        "lanes": [
+         "L351"
+        ],
+        "sets": [
+         [
+          "kvs_attn",
+          "sys_c",
+          "d2d_kv"
+         ]
+        ],
+        "value": 95,
+        "why": null
+       },
+       "KS_TXB": {
+        "ages": [
+         [
+          93
+         ]
+        ],
+        "lanes": [
+         "L341"
+        ],
+        "sets": [
+         [
+          "kvs_attn",
+          "sys_c",
+          "d2d_kv"
+         ]
+        ],
+        "value": 93,
+        "why": null
+       },
+       "KS_TXK": {
+        "ages": [
+         [
+          93
+         ]
+        ],
+        "lanes": [
+         "L342"
+        ],
+        "sets": [
+         [
+          "kvs_attn",
+          "sys_c",
+          "d2d_kv"
+         ]
+        ],
+        "value": 93,
+        "why": null
+       },
+       "KS_TXS": {
+        "ages": [
+         [
+          93
+         ]
+        ],
+        "lanes": [
+         "L343"
+        ],
+        "sets": [
+         [
+          "kvs_attn",
+          "sys_c",
+          "d2d_kv"
+         ]
+        ],
+        "value": 93,
+        "why": null
+       },
+       "RESULT_AT_HOST": {
+        "ages": [
+         [
+          88
+         ]
+        ],
+        "lanes": [
+         "L349",
+         "L350"
+        ],
+        "sets": [
+         [
+          "host",
+          "sys_c",
+          "d2d_kv"
+         ]
+        ],
+        "value": 88,
+        "why": null
+       },
+       "SK_TXP": {
+        "ages": [
+         [
+          77
+         ]
+        ],
+        "lanes": [
+         "L1427"
+        ],
+        "sets": [
+         [
+          "d2d_kv",
+          "hub_C",
+          "kvs_attn"
+         ]
+        ],
+        "value": 77,
+        "why": null
+       },
+       "SK_TXV": {
+        "ages": [
+         [
+          77
+         ]
+        ],
+        "lanes": [
+         "L1428"
+        ],
+        "sets": [
+         [
+          "d2d_kv",
+          "hub_C",
+          "kvs_attn"
+         ]
+        ],
+        "value": 77,
+        "why": null
+       }
+      },
+      "mode": "bound",
+      "plan": null
+     },
+     "module": "qkd_d2d_static_sfm",
+     "params": {
+      "FEG": "1",
+      "NL": "2",
+      "NTX": "3",
+      "OBS1_COMPAT": "1",
+      "SAFE_RC": "1",
+      "SRAMV": "2",
+      "TXDP": "32'h039ba2ae"
+     },
+     "role": "kv",
+     "status_rx_accepts": [
+      "legacy",
+      "v1"
+     ]
+    },
+    "qc": {
+     "file": "qfd_qc_glue_part.sv",
+     "known": true,
+     "lanelat": {
+      "CAL_OFS": -8,
+      "TXDP_C": [
+       19,
+       18,
+       1,
+       21
+      ],
+      "TXDP_K": [
+       174,
+       162,
+       155,
+       3
+      ],
+      "die_stages": {
+       "CS_RXP": 7,
+       "CS_RXV": 7,
+       "CS_TXS": 7,
+       "CS_X3S": 8,
+       "KS_RXP": 95,
+       "KS_RXV": 95,
+       "KS_TXB": 93,
+       "KS_TXK": 93,
+       "KS_TXS": 93,
+       "SC_TX": 8,
+       "SC_X3": 8,
+       "SK_TXP": 77,
+       "SK_TXV": 77
+      },
+      "how": "included by the QC calendar producer",
+      "image": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002j_1130/rtl/qwen_sys/d2d_static_20261015/d2d_cal_image_qc_pair.svh",
+      "image_sha": "14faef2260a2",
+      "k0_consistent": true,
+      "known": true,
+      "legs": {
+       "EMB_RT": 152,
+       "HOST_REC_RT": 158,
+       "KS_RXP": 95,
+       "KS_RXV": 95,
+       "KS_TXB": 93,
+       "KS_TXK": 93,
+       "KS_TXS": 93,
+       "RESULT_AT_HOST": 158,
+       "SK_TXP": 77,
+       "SK_TXV": 77
+      }
+     },
+     "module": "qfd_d2d_static_ovl_sf7_obs1",
+     "params": {
+      "HEAD_CONTEXT": "1",
+      "TXDP": "32'h15011213"
+     },
+     "role": "qc",
+     "status_tx": "v1"
+    },
+    "s81": {
+     "hdr_ot_pdie_serdes": "10b8a9f1c22e",
+     "hdr_ot_s81_kp4_dec": "112c03d7bab8",
+     "hdr_ot_s81_kp4_enc": "88591fc41677",
+     "known": true,
+     "kp4_common": "261a00d6db06",
+     "link_dir": "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2_hp_1130/rtl/dsrom_sys/s81_link",
+     "role": "s81",
+     "serdes_header": "module ot_pdie_serdes #(parameter integer PMA_LAT = 4, parameter integer EMUT = 0, parameter integer DMUT = 0, parameter integer DNGB = 4,"
+    }
+   },
+   "die": "s81",
+   "n": 1,
+   "pairs": [
+    {
+     "detail": "serdes header, KP4 enc/dec headers and kp4_common identical",
+     "fix_side": "",
+     "pair": "S81-HEAD:link",
+     "state": "MATCH"
+    }
+   ],
+   "verdict": "PASS"
+  },
+  "pre_g0": {
+   "baseline": {
+    "inherited": false,
+    "verdict": "PASS"
+   },
+   "g0_rc": 0,
+   "g0_report": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/pubgate/g0-dwxndlfs/g0_report.json",
+   "pre_failure": {
+    "finding_count": 2,
+    "findings": [
+     "FAIL GENDRY dsdv_slice_lepe_nh_mus_LP__t1: kit generator rc=1: core_clock_contract.ContractError: /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/pubgate/pre-9cd17f1bc9fc-a484918a84b5/physical/die_plan/s81/cores/views/ot_s81_mu72_lnland_nst_signed_1107/signoff.json: multiple clock pins need measured per-pin means (ck_k)",
+     "FAIL GENDRY dsdv_slice_lepw_mus_LP__t2: kit generator rc=1: core_clock_contract.ContractError: /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/pubgate/pre-9cd17f1bc9fc-a484918a84b5/physical/die_plan/s81/cores/views/ot_s81_mu72_lnland_nst_signed_1107/signoff.json: multiple clock pins need measured per-pin means (ck_k)"
+    ],
+    "host": "epyc8",
+    "record": "/srv/opentallas-scratch2/claude/.cache/pre-record/1875caac14b77e24/945e06cfe8447835.json"
+   },
+   "pre_rc": 1,
+   "report_only": {
+    "lines": [],
+    "n": 0
+   },
+   "reset_solved": false,
+   "seconds": {
+    "g0": 1514.0,
+    "pre": 8205.0
+   },
+   "tail": "PRE: (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO svc_lo_dsdv_svc_rs_w__t1: explicit tap clk_t213 load=0/800, radius=0/100.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO svc_lo_dsdv_svc_rs_w__t1: explicit tap clk_t214 load=0/800, radius=0/100.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO svc_lo_dsdv_svc_rs_w__t1: explicit tap clk_t216 load=0/800, radius=0/100.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO svc_lo_dsdv_svc_rs_w__t1: explicit tap clk_t218 load=0/800, radius=0/100.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO svc_lo_dsdv_svc_rs_w__t1: explicit tap clk_t219 load=0/800, radius=0/100.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO svc_lo_dsdv_svc_rs_w__t1: explicit tap clk_t220 load=0/800, radius=0/100.0, empty=True (info, LIMIT-BIND-1: not blocking)\nPRE-TIME DERIVED_DROP 50 s (PRE at 8175 s)\n\nG0: 212 load=0/800, radius=0/100.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO svc_lo_dsdv_svc_rs_w__t1: explicit tap clk_t213 load=0/800, radius=0/100.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO svc_lo_dsdv_svc_rs_w__t1: explicit tap clk_t214 load=0/800, radius=0/100.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO svc_lo_dsdv_svc_rs_w__t1: explicit tap clk_t216 load=0/800, radius=0/100.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO svc_lo_dsdv_svc_rs_w__t1: explicit tap clk_t218 load=0/800, radius=0/100.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO svc_lo_dsdv_svc_rs_w__t1: explicit tap clk_t219 load=0/800, radius=0/100.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO svc_lo_dsdv_svc_rs_w__t1: explicit tap clk_t220 load=0/800, radius=0/100.0, empty=True (info, LIMIT-BIND-1: not blocking)\n",
+   "tools": "rt",
+   "tools_dir": "/srv/opentallas-scratch2/claude/rt/9cd17f1bc9fc/tools/die_plan",
+   "verdict": "FAIL"
+  },
+  "schema": {
+   "rc": 0,
+   "tail": "clk_t34 load=25/1700, radius=223.492/200.0, empty=False (info: not blocking; routed timing decides)\nTAP-RADIUS-TARGET serdes__t2: grid+explicit tap clk_t34 radius=223.492/200.0 (advisory)\nTAP-RADIUS-TARGET serdes__t2: grid+explicit tap clk_t44 radius=216.34/200.0 (advisory)\nTAP-LIMIT-INFO serdes__t2: grid+explicit tap clk_t76 load=20/1700, radius=232.274/200.0, empty=False (info: not blocking; routed timing decides)\nTAP-RADIUS-TARGET serdes__t2: grid+explicit tap clk_t76 radius=232.274/200.0 (advisory)\nTAP-RADIUS-TARGET serdes__t2: grid+explicit tap clk_t80 radius=206.67/200.0 (advisory)\nTAP-RADIUS-TARGET serdes__t2: grid+explicit tap clk_t93 radius=212.692/200.0 (advisory)\nTAP-RADIUS-TARGET serdes__t2: grid+explicit tap clk_t94 radius=215.086/200.0 (advisory)\nTAP-RADIUS-TARGET serdes__t2: grid+explicit tap clk_t95 radius=217.202/200.0 (advisory)\nTAP-RADIUS-TARGET serdes__t3: grid+explicit tap clk_t58 radius=208.215/200.0 (advisory)\nTAP-LIMIT-INFO serdes__t4: grid+explicit tap clk_t79 load=6/1700, radius=249.412/200.0, empty=False (info: not blocking; routed timing decides)\nTAP-RADIUS-TARGET serdes__t4: grid+explicit tap clk_t79 radius=249.412/200.0 (advisory)\nTAP-RADIUS-TARGET serdes__t4: grid+explicit tap clk_t88 radius=219.379/200.0 (advisory)\nTAP-LIMIT-INFO serdes__t4: grid+explicit tap clk_t89 load=41/1700, radius=239.843/200.0, empty=False (info: not blocking; routed timing decides)\nTAP-RADIUS-TARGET serdes__t4: grid+explicit tap clk_t89 radius=239.843/200.0 (advisory)\n",
+   "verdict": "PASS"
+  },
+  "topology": {
+   "failed": [],
+   "held_preexisting": [],
+   "kit_rtl_unverified": [],
+   "n_cached": 0,
+   "n_failed": 0,
+   "n_pass": 403,
+   "n_types": 403,
+   "result": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/pubgate/topology_dry.json",
+   "seconds": 1002.0,
+   "types_failed": [],
+   "verdict": "PASS",
+   "why": ""
+  }
+ },
+ "die": "s81",
+ "foreign_tree_scan": {
+  "asbuilts": [
+   "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2_hp_1130_bind_hp9cd/asbuilt_manifest_injected.json"
+  ],
+  "bind_out": "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2_hp_1130_bind_hp9cd",
+  "files": [
+   "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2_hp_1130/physical/die_plan/s81/plan_of_record/native_bind/c10b_r11_rstreach2_landing_1128settle1245.json",
+   "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2_hp_1130_bind_hp9cd/bind.f",
+   "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2_hp_1130_bind_hp9cd/asbuilt_manifest_injected.json"
+  ]
+ },
+ "gate_s": 8318.9,
+ "hosts": [
+  "epyc8",
+  "epyc7",
+  "intel1",
+  "intel2",
+  "epyc9",
+  "epyc10",
+  "epyc13"
+ ],
+ "item": "slice_station__t18",
+ "manifest_hash": "47de5ed38927f97d2a50187815ed8c1ef2dc7e92bbc0eed9ccc3b8c815e8579c",
+ "peer_abi_peers": {
+  "qwen_compute": [
+   "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002j_1130",
+   "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002j_1130_bind_1130044835"
+  ],
+  "qwen_kvsys": [
+   "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100f_core8n_1127",
+   "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100f_core8n_1127_bind_1129215235"
+  ],
+  "s81_head": [
+   "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w14a_1130",
+   null
+  ]
+ },
+ "plan": "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2_hp_1130/physical/die_plan/s81/plan_s81_formG2_1130.json",
+ "plan_sha256": "1875caac14b77e2427c6a8048dca4dd97954d87b6952ee86c184f0fe41246aa4",
+ "policy": "slim-1129",
+ "pre_baseline": "/srv/opentallas-scratch2/claude/s81-allfix-int/compose/c10b_r7_lpad_1125/r11_pineol_die_bind_1125/cut2100/source_c10b_r11_int_r2_cut2100_v6_1126_sixbins/physical/die_plan/s81/plan_c10b_r11_int_r2_cut2100v6_ack_1126.json",
+ "record_file": "/home/ubuntu/coord/autopilot/publish_gate/s81/47de5ed38927f97d2a50187815ed8c1ef2dc7e92bbc0eed9ccc3b8c815e8579c.json",
+ "remap_base": "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2_hp_1130/physical/die_plan/s81/plan_c10b_r10_1125.json",
+ "rows_proofs": [],
+ "schema": "opentallas.publish_gate.v1",
+ "static_s": 8318.9,
+ "t": 1796052190.204758,
+ "topology_baseline": {
+  "asbuilt": "/srv/opentallas-scratch2/claude/s81-allfix-int/compose/c10b_r7_lpad_1125/r11_pineol_die_bind_1125/cut2100/source_c10b_r11_int_r2_cut2100_v6_1126_sixbins/physical/die_plan/s81/plan_of_record/native_bind/asbuilt_c10b_r11_rstreach2_1126.json",
+  "bind_out": "/srv/opentallas-scratch2/claude/s81-allfix-int/compose/c10b_r7_lpad_1125/r11_pineol_die_bind_1125/cut2100/source_c10b_r11_int_r2_cut2100_v6_1126_sixbins_bind_11261825sixbins",
+  "plan": "/srv/opentallas-scratch2/claude/s81-allfix-int/compose/c10b_r7_lpad_1125/r11_pineol_die_bind_1125/cut2100/source_c10b_r11_int_r2_cut2100_v6_1126_sixbins/physical/die_plan/s81/plan_c10b_r11_int_r2_cut2100v6_ack_1126.json",
+  "tree": "/srv/opentallas-scratch2/claude/s81-allfix-int/compose/c10b_r7_lpad_1125/r11_pineol_die_bind_1125/cut2100/source_c10b_r11_int_r2_cut2100_v6_1126_sixbins"
+ },
+ "tree": "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2_hp_1130",
+ "verdict": "FAIL"
+}
