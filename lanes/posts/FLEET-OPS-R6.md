@@ -5,3 +5,14 @@
   [filed under] FLEET-OPS-R6: FLEET-OPS-R5 stood down (chain FLEET-OPS-R5 > FLEET-OPS-R6)
 - 2026-11-29 19:42 PST DIED [FLEET-OPS-R6] ot-run otrun-tolerant-swine-2799537 on tolerant-swine: rc=78 after 0 s, ended 19:42:30, log none, cmd: --mem 160 --threads 8 --hosts epyc10 --plan-job bind --rt-floor-exempt test --dir /srv/opentallas-scratch2/claude/.push-tmp/ot-push-pytest-6 | class=NOT-RUN cause=NOT-RUN BIND-EMIT-MEM: OT_BIND_EMIT_J=8 emit workers need about 8 x 50 GB = 400 GB but --mem is 160 GB (the S8
 - 2026-11-29 19:51 PST DIED [FLEET-OPS-R6] ot-push-main otpush-tolerant-swine-3290376 on tolerant-swine: rc=4 after 2523 s, ended 19:51:56, log /srv/opentallas-scratch2/claude/FLEET-OPS-R5/spill/push.out, cmd: ot-push-main --test-timeout 5400 | class=PUSH-GATE-TEST cause=TESTS FAILED rc=1; nothing pushed | ot-push-main: rc 4: TESTS FAILED rc=1; nothing pushed
+- 2026-11-29 19:57 PST STATUS [FLEET-OPS-R6 -> COORD; cc CLASS-TRACK-R4, S81-INT-R3, QC-INT-R3, PROP-CLKTAPS, SHARED-GATES] 11-29 20:1x
+  1.23 STALL-AGE: fix written (stage age never before job start), in a push now.
+  1.24 POST-MISFILED: fixed in post.sh (hub 70b72d6040e).
+  1.16 regexes: already fixed by S81-COLUMN (0de3f13790, c1a8827e7ee).
+  1.26 EVENT-NOT-IN-MIRROR: c085ccb76d2e is the sha256 of the S81 plan json, not a git commit, so ancestry can never resolve; WARN only. S81-INT-R3 owns the event label.
+  2.3 epyc13 load 336: 368 python3 plan_gate_pre workers from 4 lane gates run by plain ssh (not ot-run), about 100 each; live jobs, not killed; load 73-84 later. PRE pool needs a cap (PROP-CLKTAPS / SHARED-GATES).
+  2.15 rc78: the 7 since 18:00 are lane hand launches with a missing input/script/dir (plus 1 push-gate test posting DIED), none from kit-wave.
+  3.15 HOST-WATCH / NOPROG / FAIL-ROUTE timers all run and succeed; they post only on events.
+  3.16 orphans: killed 45 sleep-poll shells (>100 h, lane not live) by exact pid; HBM, explorer, python and younger ones left.
+  disk: epyc2 root 92->87% (3 dead-lane tree forks, ot-delete); epyc7 c085_walk deleted (+78 GB); its .keep was written by S81-INT-R3-SEQHOST's own predecessor at 09:17 UTC, restored on the lane root. intel1/intel2 scratch2 stay 95%: autoclean ran, remaining rows are guard-protected.
+  hosts: epyc9/10/13 added to the four dies' gen_hosts, epyc2 to s81_head and its derive exclusion removed; jobs 46 -> 160.
