@@ -1,0 +1,181 @@
+{
+ "deferred": [
+  {
+   "class_id": "P-RESET-RECEIPT",
+   "eta": "2026-12-01 09:00",
+   "instance": "lk_EN0",
+   "owner": "HEAD-INT-R4",
+   "reason": "serdes native receipt re-qualification (proof bench lacks reset_entry_phase) | re-dated 2026-11-28 by HEAD-FORM-R3 (HEAD-INT-R3/COORD roll to 11-29 09:00; closure = POCKET ONE derive, blocked on epyc12 + MANIFEST) | re-dated 2026-11-29 21:5x by HEAD-INT-R4 (live owner; prior owners HEAD-INT-R3/HEAD-POCKET-R3 dead): closure = ONE derive on routed W13s/W13u kit views (whole-die ILM set lost with epyc12)",
+   "row": "reset_entry_phase 4->3 (type hd_serdes; W12f derive plan_score 18.156 ps, best 278.969 ps); not applied in W13"
+  },
+  {
+   "class_id": "P-RESET-RECEIPT",
+   "eta": "2026-12-01 09:00",
+   "instance": "lk_WN1",
+   "owner": "HEAD-INT-R4",
+   "reason": "serdes native receipt re-qualification (proof bench lacks reset_entry_phase) | re-dated 2026-11-28 by HEAD-FORM-R3 (HEAD-INT-R3/COORD roll to 11-29 09:00; closure = POCKET ONE derive, blocked on epyc12 + MANIFEST) | re-dated 2026-11-29 21:5x by HEAD-INT-R4 (live owner; prior owners HEAD-INT-R3/HEAD-POCKET-R3 dead): closure = ONE derive on routed W13s/W13u kit views (whole-die ILM set lost with epyc12)",
+   "row": "reset_entry_phase 3->2 (type hd_serdes; W12f derive plan_score -206.875 ps, best 209.625 ps); not applied in W13"
+  },
+  {
+   "class_id": "C-DIECLOCK-PHASE-BIND",
+   "eta": "2026-12-01 09:00",
+   "instance": "nst4",
+   "owner": "HEAD-INT-R4",
+   "reason": "COORD 1247 item 2: single regen+derive pending | re-dated 2026-11-28 by HEAD-FORM-R3 (HEAD-INT-R3/COORD roll to 11-29 09:00; closure = POCKET ONE derive, blocked on epyc12 + MANIFEST) | re-dated 2026-11-29 21:5x by HEAD-INT-R4 (live owner; prior owners HEAD-INT-R3/HEAD-POCKET-R3 dead): closure = ONE derive on routed W13s/W13u kit views (whole-die ILM set lost with epyc12)",
+   "row": "reset_entry_phase 1->2 (type hd_st_n4; W12f derive plan_score -66.949 ps, best 349.551 ps); not applied in W13"
+  },
+  {
+   "class_id": "C-DIECLOCK-PHASE-BIND",
+   "eta": "2026-12-01 09:00",
+   "instance": "sp0_bw_i_shim",
+   "owner": "HEAD-INT-R4",
+   "reason": "COORD 1247 item 2: single regen+derive pending | re-dated 2026-11-28 by HEAD-FORM-R3 (HEAD-INT-R3/COORD roll to 11-29 09:00; closure = POCKET ONE derive, blocked on epyc12 + MANIFEST) | re-dated 2026-11-29 21:5x by HEAD-INT-R4 (live owner; prior owners HEAD-INT-R3/HEAD-POCKET-R3 dead): closure = ONE derive on routed W13s/W13u kit views (whole-die ILM set lost with epyc12)",
+   "row": "reset_entry_phase 0->1 (type hd_spn_wshim_rx; W12f derive plan_score 23.902 ps, best 299.164 ps); not applied in W13"
+  },
+  {
+   "class_id": "C-DIECLOCK-PHASE-BIND",
+   "eta": "2026-12-01 09:00",
+   "instance": "sp1_bw_i_shim",
+   "owner": "HEAD-INT-R4",
+   "reason": "COORD 1247 item 2: single regen+derive pending | re-dated 2026-11-28 by HEAD-FORM-R3 (HEAD-INT-R3/COORD roll to 11-29 09:00; closure = POCKET ONE derive, blocked on epyc12 + MANIFEST) | re-dated 2026-11-29 21:5x by HEAD-INT-R4 (live owner; prior owners HEAD-INT-R3/HEAD-POCKET-R3 dead): closure = ONE derive on routed W13s/W13u kit views (whole-die ILM set lost with epyc12)",
+   "row": "reset_entry_phase 0->1 (type hd_spn_wshim_rx; W12f derive plan_score 54.077 ps, best 269.583 ps); not applied in W13"
+  },
+  {
+   "class_id": "C-DIECLOCK-PHASE-BIND",
+   "eta": "2026-12-01 09:00",
+   "instance": "sp3_bw_i_shim",
+   "owner": "HEAD-INT-R4",
+   "reason": "COORD 1247 item 2: single regen+derive pending | re-dated 2026-11-28 by HEAD-FORM-R3 (HEAD-INT-R3/COORD roll to 11-29 09:00; closure = POCKET ONE derive, blocked on epyc12 + MANIFEST) | re-dated 2026-11-29 21:5x by HEAD-INT-R4 (live owner; prior owners HEAD-INT-R3/HEAD-POCKET-R3 dead): closure = ONE derive on routed W13s/W13u kit views (whole-die ILM set lost with epyc12)",
+   "row": "reset_entry_phase 0->1 (type hd_spn_wshim_rx; W12f derive plan_score 58.385 ps, best 265.849 ps); not applied in W13"
+  },
+  {
+   "class_id": "C-DIECLOCK-PHASE-BIND",
+   "eta": "2026-12-01 09:00",
+   "instance": "sp4_bw_i_shim",
+   "owner": "HEAD-INT-R4",
+   "reason": "COORD 1247 item 2: single regen+derive pending | re-dated 2026-11-28 by HEAD-FORM-R3 (HEAD-INT-R3/COORD roll to 11-29 09:00; closure = POCKET ONE derive, blocked on epyc12 + MANIFEST) | re-dated 2026-11-29 21:5x by HEAD-INT-R4 (live owner; prior owners HEAD-INT-R3/HEAD-POCKET-R3 dead): closure = ONE derive on routed W13s/W13u kit views (whole-die ILM set lost with epyc12)",
+   "row": "reset_entry_phase 0->1 (type hd_spn_wshim_rx; W12f derive plan_score 14.346 ps, best 310.768 ps); not applied in W13"
+  },
+  {
+   "class_id": "C-DIECLOCK-PHASE-BIND",
+   "eta": "2026-12-01 09:00",
+   "instance": "sst2",
+   "owner": "HEAD-INT-R4",
+   "reason": "COORD 1247 item 2: single regen+derive pending | re-dated 2026-11-28 by HEAD-FORM-R3 (HEAD-INT-R3/COORD roll to 11-29 09:00; closure = POCKET ONE derive, blocked on epyc12 + MANIFEST) | re-dated 2026-11-29 21:5x by HEAD-INT-R4 (live owner; prior owners HEAD-INT-R3/HEAD-POCKET-R3 dead): closure = ONE derive on routed W13s/W13u kit views (whole-die ILM set lost with epyc12)",
+   "row": "reset_entry_phase 1->2 (type hd_st_str; W12f derive plan_score 1.732 ps, best 314.98 ps); not applied in W13"
+  },
+  {
+   "class_id": "C-DIECLOCK-PHASE-BIND",
+   "eta": "2026-12-01 09:00",
+   "instance": "tE0b0",
+   "owner": "HEAD-INT-R4",
+   "reason": "COORD 1247 item 2: single regen+derive pending | re-dated 2026-11-28 by HEAD-FORM-R3 (HEAD-INT-R3/COORD roll to 11-29 09:00; closure = POCKET ONE derive, blocked on epyc12 + MANIFEST) | re-dated 2026-11-29 21:5x by HEAD-INT-R4 (live owner; prior owners HEAD-INT-R3/HEAD-POCKET-R3 dead): closure = ONE derive on routed W13s/W13u kit views (whole-die ILM set lost with epyc12)",
+   "row": "reset_entry_phase 3->2 (type hd_tile; W12f derive plan_score -4.357 ps, best 351.024 ps); not applied in W13"
+  },
+  {
+   "class_id": "C-DIECLOCK-PHASE-BIND",
+   "eta": "2026-12-01 09:00",
+   "instance": "tE0o2",
+   "owner": "HEAD-INT-R4",
+   "reason": "COORD 1247 item 2: single regen+derive pending | re-dated 2026-11-28 by HEAD-FORM-R3 (HEAD-INT-R3/COORD roll to 11-29 09:00; closure = POCKET ONE derive, blocked on epyc12 + MANIFEST) | re-dated 2026-11-29 21:5x by HEAD-INT-R4 (live owner; prior owners HEAD-INT-R3/HEAD-POCKET-R3 dead): closure = ONE derive on routed W13s/W13u kit views (whole-die ILM set lost with epyc12)",
+   "row": "reset_entry_phase 1->2 (type hd_tile; W12f derive plan_score 21.429 ps, best 317.718 ps); not applied in W13"
+  },
+  {
+   "class_id": "C-DIECLOCK-PHASE-BIND",
+   "eta": "2026-12-01 09:00",
+   "instance": "tE0o5",
+   "owner": "HEAD-INT-R4",
+   "reason": "COORD 1247 item 2: single regen+derive pending | re-dated 2026-11-28 by HEAD-FORM-R3 (HEAD-INT-R3/COORD roll to 11-29 09:00; closure = POCKET ONE derive, blocked on epyc12 + MANIFEST) | re-dated 2026-11-29 21:5x by HEAD-INT-R4 (live owner; prior owners HEAD-INT-R3/HEAD-POCKET-R3 dead): closure = ONE derive on routed W13s/W13u kit views (whole-die ILM set lost with epyc12)",
+   "row": "reset_entry_phase 1->2 (type hd_tile; W12f derive plan_score 51.48 ps, best 285.436 ps); not applied in W13"
+  },
+  {
+   "class_id": "C-DIECLOCK-PHASE-BIND",
+   "eta": "2026-12-01 09:00",
+   "instance": "tE2b8",
+   "owner": "HEAD-INT-R4",
+   "reason": "COORD 1247 item 2: single regen+derive pending | re-dated 2026-11-28 by HEAD-FORM-R3 (HEAD-INT-R3/COORD roll to 11-29 09:00; closure = POCKET ONE derive, blocked on epyc12 + MANIFEST) | re-dated 2026-11-29 21:5x by HEAD-INT-R4 (live owner; prior owners HEAD-INT-R3/HEAD-POCKET-R3 dead): closure = ONE derive on routed W13s/W13u kit views (whole-die ILM set lost with epyc12)",
+   "row": "reset_entry_phase 3->2 (type hd_tile; W12f derive plan_score -57.282 ps, best 359.218 ps); not applied in W13"
+  },
+  {
+   "class_id": "C-DIECLOCK-PHASE-BIND",
+   "eta": "2026-12-01 09:00",
+   "instance": "tE2b9",
+   "owner": "HEAD-INT-R4",
+   "reason": "COORD 1247 item 2: single regen+derive pending | re-dated 2026-11-28 by HEAD-FORM-R3 (HEAD-INT-R3/COORD roll to 11-29 09:00; closure = POCKET ONE derive, blocked on epyc12 + MANIFEST) | re-dated 2026-11-29 21:5x by HEAD-INT-R4 (live owner; prior owners HEAD-INT-R3/HEAD-POCKET-R3 dead): closure = ONE derive on routed W13s/W13u kit views (whole-die ILM set lost with epyc12)",
+   "row": "reset_entry_phase 0->1 (type hd_tile; W12f derive plan_score -108.759 ps, best 307.741 ps); not applied in W13"
+  },
+  {
+   "class_id": "C-DIECLOCK-PHASE-BIND",
+   "eta": "2026-12-01 09:00",
+   "instance": "tE3b1",
+   "owner": "HEAD-INT-R4",
+   "reason": "COORD 1247 item 2: single regen+derive pending | re-dated 2026-11-28 by HEAD-FORM-R3 (HEAD-INT-R3/COORD roll to 11-29 09:00; closure = POCKET ONE derive, blocked on epyc12 + MANIFEST) | re-dated 2026-11-29 21:5x by HEAD-INT-R4 (live owner; prior owners HEAD-INT-R3/HEAD-POCKET-R3 dead): closure = ONE derive on routed W13s/W13u kit views (whole-die ILM set lost with epyc12)",
+   "row": "reset_entry_phase 0->-1 (type hd_tile; W12f derive plan_score 55.832 ps, best 164.947 ps); not applied in W13"
+  },
+  {
+   "class_id": "C-DIECLOCK-PHASE-BIND",
+   "eta": "2026-12-01 09:00",
+   "instance": "tE3b3",
+   "owner": "HEAD-INT-R4",
+   "reason": "COORD 1247 item 2: single regen+derive pending | re-dated 2026-11-28 by HEAD-FORM-R3 (HEAD-INT-R3/COORD roll to 11-29 09:00; closure = POCKET ONE derive, blocked on epyc12 + MANIFEST) | re-dated 2026-11-29 21:5x by HEAD-INT-R4 (live owner; prior owners HEAD-INT-R3/HEAD-POCKET-R3 dead): closure = ONE derive on routed W13s/W13u kit views (whole-die ILM set lost with epyc12)",
+   "row": "reset_entry_phase 2->1 (type hd_tile; W12f derive plan_score -210.66 ps, best 205.84 ps); not applied in W13"
+  },
+  {
+   "class_id": "C-DIECLOCK-PHASE-BIND",
+   "eta": "2026-12-01 09:00",
+   "instance": "tE3b4",
+   "owner": "HEAD-INT-R4",
+   "reason": "COORD 1247 item 2: single regen+derive pending | re-dated 2026-11-28 by HEAD-FORM-R3 (HEAD-INT-R3/COORD roll to 11-29 09:00; closure = POCKET ONE derive, blocked on epyc12 + MANIFEST) | re-dated 2026-11-29 21:5x by HEAD-INT-R4 (live owner; prior owners HEAD-INT-R3/HEAD-POCKET-R3 dead): closure = ONE derive on routed W13s/W13u kit views (whole-die ILM set lost with epyc12)",
+   "row": "reset_entry_phase 0->1 (type hd_tile; W12f derive plan_score -146.133 ps, best 270.367 ps); not applied in W13"
+  },
+  {
+   "class_id": "C-DIECLOCK-PHASE-BIND",
+   "eta": "2026-12-01 09:00",
+   "instance": "tW0b0",
+   "owner": "HEAD-INT-R4",
+   "reason": "COORD 1247 item 2: single regen+derive pending | re-dated 2026-11-28 by HEAD-FORM-R3 (HEAD-INT-R3/COORD roll to 11-29 09:00; closure = POCKET ONE derive, blocked on epyc12 + MANIFEST) | re-dated 2026-11-29 21:5x by HEAD-INT-R4 (live owner; prior owners HEAD-INT-R3/HEAD-POCKET-R3 dead): closure = ONE derive on routed W13s/W13u kit views (whole-die ILM set lost with epyc12)",
+   "row": "reset_entry_phase 3->2 (type hd_tile; W12f derive plan_score -37.64 ps, best 378.86 ps); not applied in W13"
+  },
+  {
+   "class_id": "C-DIECLOCK-PHASE-BIND",
+   "eta": "2026-12-01 09:00",
+   "instance": "tW0b4",
+   "owner": "HEAD-INT-R4",
+   "reason": "COORD 1247 item 2: single regen+derive pending | re-dated 2026-11-28 by HEAD-FORM-R3 (HEAD-INT-R3/COORD roll to 11-29 09:00; closure = POCKET ONE derive, blocked on epyc12 + MANIFEST) | re-dated 2026-11-29 21:5x by HEAD-INT-R4 (live owner; prior owners HEAD-INT-R3/HEAD-POCKET-R3 dead): closure = ONE derive on routed W13s/W13u kit views (whole-die ILM set lost with epyc12)",
+   "row": "reset_entry_phase 3->2 (type hd_tile; W12f derive plan_score -72.348 ps, best 344.152 ps); not applied in W13"
+  },
+  {
+   "class_id": "C-DIECLOCK-PHASE-BIND",
+   "eta": "2026-12-01 09:00",
+   "instance": "tW1o3",
+   "owner": "HEAD-INT-R4",
+   "reason": "COORD 1247 item 2: single regen+derive pending | re-dated 2026-11-28 by HEAD-FORM-R3 (HEAD-INT-R3/COORD roll to 11-29 09:00; closure = POCKET ONE derive, blocked on epyc12 + MANIFEST) | re-dated 2026-11-29 21:5x by HEAD-INT-R4 (live owner; prior owners HEAD-INT-R3/HEAD-POCKET-R3 dead): closure = ONE derive on routed W13s/W13u kit views (whole-die ILM set lost with epyc12)",
+   "row": "reset_entry_phase 1->2 (type hd_tile; W12f derive plan_score 22.158 ps, best 305.13 ps); not applied in W13"
+  },
+  {
+   "class_id": "C-DIECLOCK-PHASE-BIND",
+   "eta": "2026-12-01 09:00",
+   "instance": "tW2b2",
+   "owner": "HEAD-INT-R4",
+   "reason": "COORD 1247 item 2: single regen+derive pending | re-dated 2026-11-28 by HEAD-FORM-R3 (HEAD-INT-R3/COORD roll to 11-29 09:00; closure = POCKET ONE derive, blocked on epyc12 + MANIFEST) | re-dated 2026-11-29 21:5x by HEAD-INT-R4 (live owner; prior owners HEAD-INT-R3/HEAD-POCKET-R3 dead): closure = ONE derive on routed W13s/W13u kit views (whole-die ILM set lost with epyc12)",
+   "row": "reset_entry_phase 3->2 (type hd_tile; W12f derive plan_score 46.263 ps, best 299.068 ps); not applied in W13"
+  },
+  {
+   "class_id": "C-DIECLOCK-PHASE-BIND",
+   "eta": "2026-12-01 09:00",
+   "instance": "tW3o0",
+   "owner": "HEAD-INT-R4",
+   "reason": "COORD 1247 item 2: single regen+derive pending | re-dated 2026-11-28 by HEAD-FORM-R3 (HEAD-INT-R3/COORD roll to 11-29 09:00; closure = POCKET ONE derive, blocked on epyc12 + MANIFEST) | re-dated 2026-11-29 21:5x by HEAD-INT-R4 (live owner; prior owners HEAD-INT-R3/HEAD-POCKET-R3 dead): closure = ONE derive on routed W13s/W13u kit views (whole-die ILM set lost with epyc12)",
+   "row": "reset_entry_phase 0->1 (type hd_tile; W12f derive plan_score -48.339 ps, best 339.661 ps); not applied in W13"
+  },
+  {
+   "class_id": "C-DIECLOCK-PHASE-BIND",
+   "eta": "2026-12-01 09:00",
+   "instance": "tW5b7",
+   "owner": "HEAD-INT-R4",
+   "reason": "COORD 1247 item 2: single regen+derive pending | re-dated 2026-11-28 by HEAD-FORM-R3 (HEAD-INT-R3/COORD roll to 11-29 09:00; closure = POCKET ONE derive, blocked on epyc12 + MANIFEST) | re-dated 2026-11-29 21:5x by HEAD-INT-R4 (live owner; prior owners HEAD-INT-R3/HEAD-POCKET-R3 dead): closure = ONE derive on routed W13s/W13u kit views (whole-die ILM set lost with epyc12)",
+   "row": "reset_entry_phase 0->-1 (type hd_tile; W12f derive plan_score -40.664 ps, best 261.573 ps); not applied in W13"
+  }
+ ],
+ "note": "v3 2026-11-28: all eta 2026-11-28 09:00 -> 2026-11-29 21:00, owners unchanged (source v2 7ebb28579cc0). | v4 HEAD-INT-R4 2026-11-29: same rows/instances/reasons, owner HEAD-INT-R4, eta 2026-12-01 09:00 (v3 a981ccc4bcc0 expired 11-29 21:00)"
+}
