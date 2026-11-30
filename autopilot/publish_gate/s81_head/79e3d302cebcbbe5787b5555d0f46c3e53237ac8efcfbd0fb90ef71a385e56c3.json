@@ -1,0 +1,487 @@
+{
+ "advisory": [
+  "apply_guard",
+  "dry_gen",
+  "pre_g0",
+  "topology"
+ ],
+ "band_base": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w13u_1129/physical/die_plan/s81_head/prep/NF15f/prep_r18w8_b/source_plan.json",
+ "checks": {
+  "apply_guard": {
+   "die": "s81_head",
+   "eligible": [],
+   "findings": [
+    {
+     "reason": "WAIT-PLAN-VISUAL: missing fresh plan image verdict for s81_head/hd_ctl form 57f578361fadcbd707147ae2c493b7d5bbe575d258cea91ffd496019a2397b60; request (request not written by the dry plan)",
+     "type": "hd_ctl"
+    },
+    {
+     "reason": "WAIT-PLAN-VISUAL: missing fresh plan image verdict for s81_head/hd_ctl_n form 9dfab52cfc175cd194c8ce88169db7872b79db6a4bd0c215fb77240144ff0512; request (request not written by the dry plan)",
+     "type": "hd_ctl_n"
+    },
+    {
+     "reason": "WAIT-PLAN-VISUAL: missing fresh plan image verdict for s81_head/hd_host_n form 6f040fb1b1ba3f1311442d153028be35bd58d7faaf128cac30748379b4b2f350; request (request not written by the dry plan)",
+     "type": "hd_host_n"
+    },
+    {
+     "reason": "WAIT-PLAN-VISUAL: missing fresh plan image verdict for s81_head/hd_lep0N_w form 9a7fa07c368b4939282daaa108674f68deec9276ad461f97247707cd49d05be7; request (request not written by the dry plan)",
+     "type": "hd_lep0N_w"
+    },
+    {
+     "reason": "WAIT-PLAN-VISUAL: missing fresh plan image verdict for s81_head/hd_mesh form 6f040fb1b1ba3f1311442d153028be35bd58d7faaf128cac30748379b4b2f350; request (request not written by the dry plan)",
+     "type": "hd_mesh"
+    },
+    {
+     "reason": "WAIT-PLAN-VISUAL: missing fresh plan image verdict for s81_head/hd_spn_end form 57f578361fadcbd707147ae2c493b7d5bbe575d258cea91ffd496019a2397b60; request (request not written by the dry plan)",
+     "type": "hd_spn_end"
+    },
+    {
+     "reason": "WAIT-PLAN-VISUAL: missing fresh plan image verdict for s81_head/hd_spn_eshim_rx form 9dfab52cfc175cd194c8ce88169db7872b79db6a4bd0c215fb77240144ff0512; request (request not written by the dry plan)",
+     "type": "hd_spn_eshim_rx"
+    },
+    {
+     "reason": "WAIT-PLAN-VISUAL: missing fresh plan image verdict for s81_head/hd_spn_eshim_tx form 9dfab52cfc175cd194c8ce88169db7872b79db6a4bd0c215fb77240144ff0512; request (request not written by the dry plan)",
+     "type": "hd_spn_eshim_tx"
+    },
+    {
+     "reason": "WAIT-PLAN-VISUAL: missing fresh plan image verdict for s81_head/hd_spn_wshim_tx form 9dfab52cfc175cd194c8ce88169db7872b79db6a4bd0c215fb77240144ff0512; request (request not written by the dry plan)",
+     "type": "hd_spn_wshim_tx"
+    },
+    {
+     "reason": "WAIT-PLAN-VISUAL: missing fresh plan image verdict for s81_head/hd_st_n3_transit form 9dfab52cfc175cd194c8ce88169db7872b79db6a4bd0c215fb77240144ff0512; request (request not written by the dry plan)",
+     "type": "hd_st_n3_transit"
+    },
+    {
+     "reason": "WAIT-PLAN-VISUAL: missing fresh plan image verdict for s81_head/hd_st_n3_turn form 9dfab52cfc175cd194c8ce88169db7872b79db6a4bd0c215fb77240144ff0512; request (request not written by the dry plan)",
+     "type": "hd_st_n3_turn"
+    },
+    {
+     "reason": "WAIT-PLAN-VISUAL: missing fresh plan image verdict for s81_head/hd_turn_a form 6f040fb1b1ba3f1311442d153028be35bd58d7faaf128cac30748379b4b2f350; request (request not written by the dry plan)",
+     "type": "hd_turn_a"
+    },
+    {
+     "reason": "WAIT-PLAN-VISUAL: missing fresh plan image verdict for s81_head/hd_turn_b form 6f040fb1b1ba3f1311442d153028be35bd58d7faaf128cac30748379b4b2f350; request (request not written by the dry plan)",
+     "type": "hd_turn_b"
+    }
+   ],
+   "in_flight": [
+    "hd_host_e"
+   ],
+   "n_only_items": 17,
+   "other_skips": {
+    "hd_st_k5": "wave kit enqueued",
+    "hd_st_str": "live job (another lane)",
+    "hd_st_turn": "wave kit enqueued"
+   },
+   "verdict": "FAIL",
+   "why": "APPLY-GUARD: only_items that cannot launch: hd_ctl [WAIT-PLAN-VISUAL: missing fresh plan image verdict for s81_head/hd_ctl form 57f578361fadcbd707147ae2c493b7d5bbe575d258cea91ffd496019a2397b60; request (request not written by the dry plan)]; hd_ctl_n [WAIT-PLAN-VISUAL: missing fresh plan image verdict for s81_head/hd_ctl_n form 9dfab52cfc175cd194c8ce88169db7872b79db6a4bd0c215fb77240144ff0512; request (request not written by the dry plan)]; hd_host_n [WAIT-PLAN-VISUAL: missing fresh plan image verdict for s81_head/hd_host_n form 6f040fb1b1ba3f1311442d153028be35bd58d7faaf128cac30748379b4b2f350; request (request not written by the dry plan)]; hd_lep0N_w [WAIT-PLAN-VISUAL: missing fresh plan image verdict for s81_head/hd_lep0N_w form 9a7fa07c368b4939282daaa108674f68deec9276ad461f97247707cd49d05be7; request (request not written by the dry plan)]; hd_mesh [WAIT-PLAN-VISUAL: missing fresh plan "
+  },
+  "bound_params": {
+   "advisory": true,
+   "findings": [],
+   "n": 0,
+   "verdict": "PASS"
+  },
+  "contained": {
+   "findings": [],
+   "verdict": "PASS"
+  },
+  "dry_gen": {
+   "dir": "/home/ubuntu/.local/state/publish-gate/s81_head/79e3d302cebc/hd_lep0N",
+   "gen_host": "intel2",
+   "item": "hd_lep0N",
+   "kind": "type",
+   "origin": "/home/ubuntu/.local/state/publish-gate/s81_head/79e3d302cebc/hd_lep0N/published_gen_origin.json",
+   "origin_sha256": "c7187e7a0aff50584d1f119bd275e8c36c69cb2547d66b312d2a9a5791aabd85",
+   "published_gen_import_declined": "dry GEN did not finish",
+   "rc": 1,
+   "result": "FAIL",
+   "spec_sha256": "24499a1c1608277548461dff4ad0fe75d1c0d3467fab2a0707a73e322f097ef0",
+   "spec_src": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w13u_1129",
+   "stage": "plan_visual",
+   "verdict": "FAIL",
+   "why": "stage plan_visual: WAIT-PLAN-VISUAL: missing fresh plan image verdict for s81_head/hd_lep0N form bb2797f63685ef9127eeced9ac5737b8763679223d3c035efc67c79f806da295; request /home/ubuntu/.local/state/publish-gate/s81_head/79e3d302cebc/hd_lep0N/plan_visual_request.json"
+  },
+  "foreign_tree": {
+   "advisory": true,
+   "findings": [],
+   "n": 0,
+   "verdict": "PASS"
+  },
+  "hashes": {
+   "findings": [],
+   "verdict": "PASS",
+   "views": 31
+  },
+  "peer_abi": {
+   "descriptors": {
+    "head": {
+     "hdr_ot_pdie_serdes": "10b8a9f1c22e",
+     "hdr_ot_s81_kp4_dec": "112c03d7bab8",
+     "hdr_ot_s81_kp4_enc": "88591fc41677",
+     "known": true,
+     "kp4_common": "261a00d6db06",
+     "link_dir": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w13u_1129/rtl/dsrom_sys/s81_link",
+     "role": "head",
+     "serdes_header": "module ot_pdie_serdes #(parameter integer PMA_LAT = 4, parameter integer EMUT = 0, parameter integer DMUT = 0, parameter integer DNGB = 4,"
+    },
+    "kv": {
+     "OBS1_COMPAT": 0,
+     "file": "kv3_sys_c_part.sv",
+     "known": true,
+     "lanelat": {
+      "TXDP_K_bound": [
+       174,
+       162,
+       155,
+       3
+      ],
+      "TXDP_K_derived": [
+       174,
+       162,
+       155,
+       3
+      ],
+      "known": true,
+      "landing_table": "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100d_1126_bind_1126152300/bus_groups.json",
+      "legs": {
+       "EMB_RT": {
+        "ages": [
+         [
+          87
+         ],
+         [
+          65
+         ]
+        ],
+        "lanes": [
+         "L356",
+         "L1524",
+         "L1525"
+        ],
+        "sets": [
+         [
+          "d2d_kv",
+          "hub_Wi",
+          "kvs_emb"
+         ],
+         [
+          "kvs_emb",
+          "sys_c",
+          "d2d_kv"
+         ]
+        ],
+        "value": 152,
+        "why": null
+       },
+       "HOST_REC_RT": {
+        "ages": [
+         [
+          88
+         ],
+         [
+          70
+         ]
+        ],
+        "lanes": [
+         "L354",
+         "L751"
+        ],
+        "sets": [
+         [
+          "d2d_kv",
+          "hub_Wi",
+          "host"
+         ],
+         [
+          "host",
+          "sys_c",
+          "d2d_kv"
+         ]
+        ],
+        "value": 158,
+        "why": null
+       },
+       "KS_RXP": {
+        "ages": [
+         [
+          95
+         ]
+        ],
+        "lanes": [
+         "L345",
+         "L346",
+         "L351"
+        ],
+        "sets": [
+         [
+          "kvs_attn",
+          "sys_c",
+          "d2d_kv"
+         ]
+        ],
+        "value": 95,
+        "why": null
+       },
+       "KS_RXV": {
+        "ages": [
+         [
+          95
+         ]
+        ],
+        "lanes": [
+         "L351"
+        ],
+        "sets": [
+         [
+          "kvs_attn",
+          "sys_c",
+          "d2d_kv"
+         ]
+        ],
+        "value": 95,
+        "why": null
+       },
+       "KS_TXB": {
+        "ages": [
+         [
+          93
+         ]
+        ],
+        "lanes": [
+         "L341"
+        ],
+        "sets": [
+         [
+          "kvs_attn",
+          "sys_c",
+          "d2d_kv"
+         ]
+        ],
+        "value": 93,
+        "why": null
+       },
+       "KS_TXK": {
+        "ages": [
+         [
+          93
+         ]
+        ],
+        "lanes": [
+         "L342"
+        ],
+        "sets": [
+         [
+          "kvs_attn",
+          "sys_c",
+          "d2d_kv"
+         ]
+        ],
+        "value": 93,
+        "why": null
+       },
+       "KS_TXS": {
+        "ages": [
+         [
+          93
+         ]
+        ],
+        "lanes": [
+         "L343"
+        ],
+        "sets": [
+         [
+          "kvs_attn",
+          "sys_c",
+          "d2d_kv"
+         ]
+        ],
+        "value": 93,
+        "why": null
+       },
+       "RESULT_AT_HOST": {
+        "ages": [
+         [
+          88
+         ]
+        ],
+        "lanes": [
+         "L349",
+         "L350"
+        ],
+        "sets": [
+         [
+          "host",
+          "sys_c",
+          "d2d_kv"
+         ]
+        ],
+        "value": 88,
+        "why": null
+       },
+       "SK_TXP": {
+        "ages": [
+         [
+          77
+         ]
+        ],
+        "lanes": [
+         "L1427"
+        ],
+        "sets": [
+         [
+          "d2d_kv",
+          "hub_C",
+          "kvs_attn"
+         ]
+        ],
+        "value": 77,
+        "why": null
+       },
+       "SK_TXV": {
+        "ages": [
+         [
+          77
+         ]
+        ],
+        "lanes": [
+         "L1428"
+        ],
+        "sets": [
+         [
+          "d2d_kv",
+          "hub_C",
+          "kvs_attn"
+         ]
+        ],
+        "value": 77,
+        "why": null
+       }
+      },
+      "mode": "bound",
+      "plan": null
+     },
+     "module": "qkd_d2d_static_sfm",
+     "params": {
+      "FEG": "1",
+      "NL": "2",
+      "NTX": "3",
+      "SAFE_RC": "1",
+      "SRAMV": "2",
+      "TXDP": "32'h039ba2ae"
+     },
+     "role": "kv",
+     "status_rx_accepts": [
+      "legacy"
+     ]
+    },
+    "qc": {
+     "known": false,
+     "lanelat": {
+      "known": false,
+      "why": "no d2d_cal_image_qc_pair.svh (or producer-included d2d_cal_image*.svh) under ['/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126_bind_1127093611/rtl', '/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126/rtl/qwen_split', '/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126/rtl/qwen_sys/d2d_static_20261015']"
+     },
+     "role": "qc",
+     "why": "no bound rtl dir (bind_out/rtl or bind_of_record/rtl) readable"
+    },
+    "s81": {
+     "hdr_ot_pdie_serdes": "10b8a9f1c22e",
+     "hdr_ot_s81_kp4_dec": "112c03d7bab8",
+     "hdr_ot_s81_kp4_enc": "88591fc41677",
+     "known": true,
+     "kp4_common": "261a00d6db06",
+     "link_dir": "/srv/opentallas-scratch2/claude/s81-allfix-int/compose/c10b_r7_lpad_1125/r11_pineol_die_bind_1125/cut2100/source_c10b_r11_int_r2_cut2100_v6_1126_sixbins/rtl/dsrom_sys/s81_link",
+     "role": "s81",
+     "serdes_header": "module ot_pdie_serdes #(parameter integer PMA_LAT = 4, parameter integer EMUT = 0, parameter integer DMUT = 0, parameter integer DNGB = 4,"
+    }
+   },
+   "die": "s81_head",
+   "n": 1,
+   "pairs": [
+    {
+     "detail": "serdes header, KP4 enc/dec headers and kp4_common identical",
+     "fix_side": "",
+     "pair": "S81-HEAD:link",
+     "state": "MATCH"
+    }
+   ],
+   "verdict": "PASS"
+  },
+  "pre_g0": {
+   "baseline": {
+    "inherited": false,
+    "verdict": "PASS"
+   },
+   "g0_rc": 0,
+   "g0_report": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/pubgate/g0-rxf81zlm/g0_report.json",
+   "pre_failure": {
+    "finding_count": 1,
+    "findings": [
+     "FAIL GENDRY-SKIPPED 4 changed type(s) were NOT generated, so nothing is proven for them: hd_ctl, hd_ctl_n, hd_lep0N_w, hd_mesh (a kit-RTL type needs --elab-dir with a finished bind OUT; a timeout needs $OT_PRE_GENDRY_TIMEOUT_S or a rerun)"
+    ],
+    "host": "intel2",
+    "record": "/srv/opentallas-scratch2/claude/.cache/pre-record/d800d60e1df05191/08b8926095eb4551.json"
+   },
+   "pre_rc": 1,
+   "reset_solved": false,
+   "tail": "PRE: ocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t58 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t59 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t63 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t64 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t66 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t67 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t70 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nPRE-TIME ADVISORY 86 s (PRE at 166 s)\n\nG0: empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t58 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t59 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t63 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t64 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t66 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t67 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t70 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\n",
+   "tools": "rt",
+   "tools_dir": "/srv/opentallas-scratch2/claude/rt/59deba30ed38/tools/die_plan",
+   "verdict": "FAIL"
+  },
+  "schema": {
+   "rc": 0,
+   "tail": " (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t48 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t49 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t54 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t55 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t56 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t58 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t59 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t63 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t64 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t66 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t67 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO hd_serdes: explicit tap clk_t70 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\n",
+   "verdict": "PASS"
+  },
+  "topology": {
+   "verdict": "UNKNOWN",
+   "why": "no finished bind (bind_report.json) for the candidate: kit_topology not run per type"
+  }
+ },
+ "die": "s81_head",
+ "foreign_tree_scan": {
+  "asbuilts": [],
+  "bind_out": null,
+  "files": [
+   "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w13u_1129/physical/die_plan/s81_head/prep/NF15f/prep_r18w13u_int_1129/source_sidecar.json"
+  ]
+ },
+ "gate_s": 234.4,
+ "hosts": [
+  "intel2",
+  "epyc7",
+  "epyc8",
+  "intel1",
+  "epyc9",
+  "epyc10"
+ ],
+ "item": "hd_lep0N",
+ "manifest_hash": "79e3d302cebcbbe5787b5555d0f46c3e53237ac8efcfbd0fb90ef71a385e56c3",
+ "native_reset_receipt": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w13u_1129/results/head_native_release_nf15f_r18w13u_1129/native_release_receipt.json",
+ "peer_abi_peers": {
+  "qwen_compute": [
+   "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126",
+   "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126_bind_1127093611"
+  ],
+  "qwen_kvsys": [
+   "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100d_1126",
+   "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100d_1126_bind_1126152300"
+  ],
+  "s81": [
+   "/srv/opentallas-scratch2/claude/s81-allfix-int/compose/c10b_r7_lpad_1125/r11_pineol_die_bind_1125/cut2100/source_c10b_r11_int_r2_cut2100_v6_1126_sixbins",
+   "/srv/opentallas-scratch2/claude/s81-allfix-int/compose/c10b_r7_lpad_1125/r11_pineol_die_bind_1125/cut2100/source_c10b_r11_int_r2_cut2100_v6_1126_sixbins_bind_11261825sixbins"
+  ]
+ },
+ "plan": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w13u_1129/physical/die_plan/s81_head/prep/NF15f/prep_r18w13u_int_1129/source_plan.json",
+ "plan_sha256": "d800d60e1df05191a254cd4a583197a226e5abca28ded519bcb482db827ee98b",
+ "pre_baseline": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w13s_1129/physical/die_plan/s81_head/prep/NF15f/prep_r18w13s_int_1129/source_plan.json",
+ "remap_base": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w13u_1129/physical/die_plan/s81_head/prep/NF15f/prep_r18w13s_int_1129/source_plan.json",
+ "rows_proofs": [],
+ "schema": "opentallas.publish_gate.v1",
+ "static_s": 234.4,
+ "t": 1796005322.0867481,
+ "topology_baseline": null,
+ "tree": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w13u_1129",
+ "verdict": "FAIL"
+}
