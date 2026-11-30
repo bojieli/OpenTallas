@@ -204,7 +204,7 @@ GENDRY-1123 (COORD 17:25, FABLE flow review; HEAD E pin-move row cab67: every ga
   --rtl-root TREE, --clock-landing SIDECAR or <plan dir>/source_sidecar.json) into a temp dir; rc != 0 is FAIL GENDRY with the
   generator's error line.  $OT_PRE_GENDRY_TYPES=T1,T2 names the types (also without a baseline); EVERY such type is
   generated (no cap: P-FALSE-GREEN R3-GATEFAIL 11-27, 3 only_items skipped over a cap of 24 and the gate exited 0), $OT_PRE_GENDRY_J in
-  parallel (default min(32, CPUs)), $OT_PRE_GENDRY_TIMEOUT_S (1800) each.  A type that was NOT generated for any reason (kit-RTL type
+  parallel (default min(32, idle CPUs), at least 4: gendry_jobs), $OT_PRE_GENDRY_TIMEOUT_S (1800) each.  A type that was NOT generated for any reason (kit-RTL type
   without a finished bind OUT, timeout) ends FAIL GENDRY-SKIPPED naming the types.
   No baseline and no list: not run.  The plan_gate_pre CLI runs it by default ($OT_PRE_GENDRY=0 or --skip GENDRY: off);
   library callers pass gendry=True.  Minutes.
@@ -2848,6 +2848,20 @@ def gendry_sidecar(tree, plan, sidecar=None, asbuilt=None, raw=None):
     return None, "none"
 
 
+def gendry_jobs(env, ncpu=None, load=None):
+    """GENDRY generator processes in parallel: $OT_PRE_GENDRY_J, else min(32, CPUs) cut to the host's idle cores (CPUs - 1-minute
+    load), never under 4: several gates on one host otherwise each start 32 (epyc13 load 336/96, 11-29)."""
+    if env.get("OT_PRE_GENDRY_J"):
+        return max(1, int(env["OT_PRE_GENDRY_J"]))
+    ncpu = ncpu or os.cpu_count() or 8
+    if load is None:
+        try:
+            load = os.getloadavg()[0]
+        except OSError:
+            load = 0.0
+    return max(min(4, ncpu), min(32, ncpu, int(ncpu - load)))
+
+
 def check_gendry(tree, plan, baseline=None, sidecar=None, env=None, runner=None, elab_dir=None, asbuilt=None):
     """GENDRY-1123 lines (see the doc).  runner(cmd, cwd, timeout) -> (rc, text): injectable for tests."""
     import tempfile
@@ -2861,7 +2875,7 @@ def check_gendry(tree, plan, baseline=None, sidecar=None, env=None, runner=None,
     types = gendry_types(raw, base, env)
     if not types:
         return []
-    jobs = max(1, int(env.get("OT_PRE_GENDRY_J") or min(32, os.cpu_count() or 8)))
+    jobs = gendry_jobs(env)
     tmo = int(env.get("OT_PRE_GENDRY_TIMEOUT_S") or 1800)
     run, skipped = list(types), []                       # no cap; every type that does not run is named in FAIL GENDRY-SKIPPED
     kitrtl = set(gendry_kitrtl_types(raw, run))      # GENDRY-KITRTL-1123
