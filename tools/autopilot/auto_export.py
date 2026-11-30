@@ -206,6 +206,47 @@ def foreign_local_odb(rec, so):
         return True
     except (OSError, ValueError, AttributeError, TypeError):
         return False
+def known_defect(rec, sod, kit, dbd, sha_of):
+    """OWNER 11-29: signed off = routed, viewable, passing timing, NO KNOWN DEFECT.  The defect field of an export, from checks that already ran
+    (nothing is run here, nothing is blocked): open supply terminals of the PG census; a routed LEC of THIS netlist with proven differences
+    (NOT EQUIVALENT with differing points) or with kept registers missing (KEEP FAIL).  UNPROVEN / incomplete / absent LEC is not a defect, and an
+    EQUIVALENT proof of the same netlist clears an older failure.  -> (class or '', evidence)"""
+    pg = (rec.get("checks") or {}).get("pg") or {}
+    n = pg.get("open_terms") if isinstance(pg, dict) else None
+    if isinstance(n, int) and n > 0:
+        return "C-PG-OPEN-SUPPLY", "pg census: %%d open supply terminals (%%s)" %% (n, str(pg.get("first"))[:120])
+    gate = os.path.join(dbd, "6_final.v")
+    if not os.path.isfile(gate):
+        return "", ""
+    gm, gs, found = os.path.getmtime(gate), None, []
+    roots = [r for r in (sod, os.path.dirname(sod), kit, os.path.dirname(dbd)) if r and os.path.isdir(r)]
+    for q in sorted({p for r in roots for pat in ("lec.json", os.path.join("lec_routed*", "lec.json"), os.path.join("lec", "lec.json"))
+                     for p in glob.glob(os.path.join(r, pat))}):
+        try:
+            j = json.load(open(q))
+            ns = j.get("netlist_sha256")
+            if ns:
+                gs = gs or sha_of(gate)
+                if ns != gs:
+                    continue
+            elif os.path.getmtime(q) < gm or os.path.basename(os.path.dirname(q)).find("lec") != 0:
+                continue
+            if not j.get("partition"):
+                found.append((os.path.getmtime(q), j, q, bool(ns)))
+        except (OSError, ValueError, AttributeError):
+            continue
+    if not found or any(j.get("verdict") == "EQUIVALENT" for _t, j, _q, _s in found):
+        return "", ""
+    for _t, j, q, tied in sorted(found, key=lambda x: (x[3], x[0]), reverse=True):
+        c = j.get("counts") or {}
+        v = j.get("verdict")
+        if not tied:                      # a proof that does not name its netlist is no evidence against this record
+            continue
+        if v == "NOT EQUIVALENT" and isinstance(c.get("differs"), int) and c["differs"] > 0:
+            return "C-LEC-PROVEN-DIFF", "%%s: %%d of %%s compare points proven different" %% (q, c["differs"], c.get("compare_points"))
+        if v == "KEEP FAIL":
+            return "C-KEPT-REGISTER-MISSING", "%%s: KEEP FAIL (kept registers missing from the netlist)" %% q
+    return "", ""
 def unit(so, hint=None, counted=False):
     # counted=True: the release counter already credits this record (its pending-archive list, or a released hold), so the export judges only the
     # record's own numbers (OWNER 11-29: routed + viewable + passing timing; verdict string / probe-through / port hold / LEC are metadata).
@@ -352,6 +393,9 @@ def unit(so, hint=None, counted=False):
             except (OSError, ValueError, AttributeError):
                 continue
     o.update(lec_status=lec_status or "NONE", probe=bool(rec.get("probe")))
+    cls, why = known_defect(rec, sod, inp.get("kit"), dbd, lambda p: sha(p, {})[0])
+    if cls:
+        o.update(known_defect=cls, defect_evidence=why[:400])
     o.update(odb=os.path.realpath(odb), odb_size=os.path.getsize(odb), odb_mtime=os.path.getmtime(odb), files=files,
              display=disp, top=top_of(rec, so), tt=tt, ff=ff, drc=((rec.get("route") or {}).get("drc")), lec=lec_info, lec_status=lec_status)
     return o
