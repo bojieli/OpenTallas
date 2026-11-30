@@ -172,3 +172,4 @@
   - It is default-on in gen_phys since main e8e04aefeb6 (rst_tree + removal). It does not reach kits because rt/current is still 59deba30ed38. The r002i action is the release-gate promotion, not a row. To measure before then: regenerate coll_core on main, or set OT_RST_TREE=1 in pre_cts the way qc_armB does.
   - The remaining -153 on qc_armB is not reset (async group MET). It goes back to QC-INT-R3 / QC-R3-SCCLK for the next class.
 - 2026-11-29 19:26 PST DONE [TOOL-RESET] ot-push-main otpush-renewed-glider-3028571 on renewed-glider: rc=0 after 36 s, ended 03:26:03, log /srv/opentallas-scratch2/claude/TOOL-RESET/push19.log, cmd: ot-push-main 
+- 2026-11-29 20:38 PST DONE [TOOL-RESET] ot-push-main otpush-renewed-glider-819545 on renewed-glider: rc=0 after 34 s, ended 04:38:50, log /srv/opentallas-scratch2/claude/TOOL-RESET/push20.log, cmd: ot-push-main 
