@@ -26,3 +26,6 @@ s29q103S4Q9N46R6V4/items/slw_st_b_v2__pva66d0f22__pvb80e2003/
 s29q103S4Q9N46R6V4/items/slw_st_b_v2__pvc2ec5bfb/
 s29q103S4Q9N46R6V4/items/slw_hc2__cla3497502__cl16607c7a/
 s29q103S4Q9N46R6V4/items/sle_st_b_v2__clfde1249e/
+# QC-INT-R3c 11-29: sle_fe_v1 sign-off abstract_exact is silent for hours but cpu busy (old O(n*m) script); keep
+qc_2100_combined_77f2_1126/items/sle_fe_v1__cl1cbb7497/
+qc_2100_combined_77f2_1126/items/sle_fe_v1__cl8210183c/
