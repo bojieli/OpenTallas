@@ -766,6 +766,16 @@ def _esc(k):
     return str(k).replace("~", "~0").replace("/", "~1")
 
 
+def reprice_lane(row, add, crossings):
+    """`add` stations in a slot cost add cycles at EVERY crossing (KV L663: hgi_v7 ft4 six times + v8 ft4 + v6 ft8 = +8
+    live stations, priced +3 when each slot counted once: bind LANE_LATENCY 41 != table 36)"""
+    if row is None:
+        return
+    for f in ("stations", "cycles", "natural"):
+        if f in row:
+            row[f] = int(row[f]) + add * crossings
+
+
 def ft_restage(raw, plan_path, want, limit, max_add=3, freeze=(), freeze_limit=405.0, freeze_maxadd=0, freeze_allow=None,
                accept_um=0.0, min_add=None, log=None):
     """ft slot re-stage (C-LEG405; ported from PROP-LEG405's ft_restage380b.py, KV-INT-R3/HUB 11-27, with TOOL-WIREPIPE's
@@ -916,14 +926,10 @@ def ft_restage(raw, plan_path, want, limit, max_add=3, freeze=(), freeze_limit=4
             s["stations"] = k + add
             s["note"] = (s.get("note", "") + " | TOOL-WIREPIPE ft_restage (C-LEG405, PROP-LEG405 ft_restage380): every "
                          "planned per-bit station hop <= %g um (was %.1f), +%d station(s)" % (LIM, worst0, add)).strip(" |")
-            lids = SF.slot_lanes(S.Plan(raw, pp), tn, sn) if add else []
+            P2 = S.Plan(raw, pp) if add else None
+            lids = SF.slot_lanes(P2, tn, sn) if add else []
             for lid in lids:
-                r = raw["latency"]["lanes"].get(lid)
-                if r is None:
-                    continue
-                for f in ("stations", "cycles", "natural"):
-                    if f in r:
-                        r[f] = int(r[f]) + add
+                reprice_lane(raw["latency"]["lanes"].get(lid), add, SF.slot_crossings(P2, lid, tn, sn))
             rec.update(stations_after=k + add, added=add, worst_after=round(worst, 1), lanes=lids)
             led["slots"].append(rec)
             log(tn, sn, rec["worst_before"], "->", rec["worst_after"], "+%d" % add, "lanes", len(lids))

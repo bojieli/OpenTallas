@@ -96,6 +96,22 @@ def test_stage_sites_never_land_inside_a_hard_core():
     assert [x[0] for x in W.new_in_core(raw, bad)] == ["T"] and W.new_in_core(bad, bad) == []
 
 
+def test_ft_reprice_counts_every_crossing_of_the_slot():
+    """KV lane L663: one slot is crossed by six instances of its type; each added station is one cycle per crossing."""
+    class P:
+        parts = {f"v7_{i}": {"type": "hgi_v7"} for i in range(6)} | {"v8": {"type": "hgi_v8"}}
+
+        def lane_crossings(self, lid):
+            return [(f"v7_{i}", "ft4", None, None) for i in range(6)] + [("v8", "ft4", None, None), ("v8", "ft9", None, None)]
+    import ft_seam_fix as SF
+    assert SF.slot_crossings(P(), "L663", "hgi_v7", "ft4") == 6 and SF.slot_crossings(P(), "L663", "hgi_v8", "ft4") == 1
+    row = {"stations": 33, "cycles": 53, "natural": 53, "pad": 0}
+    W.reprice_lane(row, 1, 6)
+    W.reprice_lane(row, 1, 1)
+    W.reprice_lane(None, 1, 1)
+    assert row == {"stations": 40, "cycles": 60, "natural": 60, "pad": 0}
+
+
 def test_seed_sites_equal_arc():
     pts = [[0, 0], [300, 0], [300, 300]]
     s = W.seed_sites(pts, 2)
@@ -596,6 +612,7 @@ def _ft_patches(raw):
             patch("die_hop_scan.input_site", side_effect=lambda q: (q[0], q[1])),
             patch("ft_full_stage.load", return_value={}),
             patch("ft_seam_fix.slot_lanes", return_value=["L1"]),
+            patch("ft_seam_fix.slot_crossings", return_value=1),
             patch("ft_nudge.clock_points", return_value=[])]
 
 
