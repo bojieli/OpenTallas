@@ -2037,6 +2037,7 @@ DRT_FLAT_ITERS = 3
 DRT_FLAT_OVER = 1000      # (a) ... and the count is still over 1k
 DRT_HIGH = 10000          # (b) over 10k after iteration 6
 DRT_RISE = 3.0            # (c) more than 3x the best total so far
+DRT_NEAR = 20             # (c) never for a run whose best total is <= this: near zero, the post-route ECO finishes it (BLK-S81-DRC 11-29: col_h10_r2 pvec003743 cancelled at 2 left, best 3, transient 11)
 HOLD_STALL = "HOLD-STALL"
 DRT_PLATEAU = "DRT-PLATEAU"
 
@@ -2050,14 +2051,14 @@ def drt_plateau_at(vals):
     """-> evidence text when the detailed-route violation totals VALS (iteration 0 first) match DRT-PLATEAU, else ''.  Pure.
     (a) FLAT: after iteration 6, still > 1k and the total fell < 5 % over the last 3 iterations (v[n] > 0.95 v[n-3]);
     (b) HIGH: after iteration 6, > 10k, unless it fell >= 10 % over the last 3 iterations (the dry run showed 10k+ counts that went on to fall 60-90 %) or just rose / just fell > 5 % in the last step (a spike or its recovery is rule (c)'s);
-    (c) RISE: more than 3x the best total, on two consecutive totals (the dry run showed a one-iteration 4x spike that recovered below the best)."""
+    (c) RISE: more than 3x the best total, on two consecutive totals (the dry run showed a one-iteration 4x spike that recovered below the best); not when the best is <= DRT_NEAR."""
     n = len(vals) - 1
     if n < 2:
         return ""
     last = vals[-1]
     if n >= 2 and len(vals) >= 3:
         best = min(vals[:-2])
-        if best > 0 and last > DRT_RISE * best and vals[-2] > DRT_RISE * best:
+        if best > DRT_NEAR and last > DRT_RISE * best and vals[-2] > DRT_RISE * best:
             return f"DRT-PLATEAU rise: {vals[-2]} -> {last} violations at iteration {n} = {last / best:.1f}x the best {best} for 2 iterations (> {DRT_RISE:g}x)"
     if n > DRT_MIN_ITER:
         k = DRT_FLAT_ITERS
