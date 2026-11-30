@@ -432,9 +432,41 @@ module ot_s81_rate_match_rt #(parameter integer NRD = 8,
     always @(posedge wclk or negedge wrst_n)
         if (!wrst_n) begin wp <= 0; wp_g <= 0; flt <= 1'b0; end
         else begin
-            if (push) begin mem[wp[2:0]] <= w_d; wp <= wp + 1'b1; wp_g <= (wp + 1'b1) ^ ((wp + 1'b1) >> 1); end
+            if (push) begin
+`ifndef OT_S81_SERDES_RM_BANKWRITE
+                mem[wp[2:0]] <= w_d;
+`endif
+                wp <= wp + 1'b1;
+                wp_g <= (wp + 1'b1) ^ ((wp + 1'b1) >> 1);
+            end
             if (w_v && full && !idle) flt <= 1'b1;
         end
+`ifdef OT_S81_SERDES_RM_BANKWRITE
+    // Keep pointer advance/fault and both CDC synchronizers on their original logic. The memory port
+    // specializes that same push predicate for each fixed bank, removing the shared subtract/decode
+    // cone between the synchronized read pointer and all 4096 memory data muxes. No extra edge.
+    function automatic [31:0] occupancy_mask(input [2:0] bank, input near_full);
+        reg [3:0] occupancy;
+        integer key;
+        begin
+            for (key = 0; key < 32; key = key + 1) begin
+                occupancy = {key[4], bank} - g2b(key[3:0]);
+                occupancy_mask[key] = near_full ? (occupancy >= 4'd6) : (occupancy == 4'd8);
+            end
+        end
+    endfunction
+    wire [4:0] write_occupancy_key = {wp[3], rp_g2};
+    genvar write_bank;
+    generate for (write_bank = 0; write_bank < 8; write_bank = write_bank + 1) begin : g_write_bank
+        localparam [2:0] BANK = write_bank;
+        localparam [31:0] FULL = occupancy_mask(BANK, 1'b0);
+        localparam [31:0] NEAR_FULL = occupancy_mask(BANK, 1'b1);
+        wire bank_push = (wp[2:0] == BANK) && w_v && !FULL[write_occupancy_key] &&
+                         !(idle && NEAR_FULL[write_occupancy_key]);
+        always @(posedge wclk)
+            if (wrst_n && bank_push) mem[write_bank] <= w_d;
+    end endgenerate
+`endif
     wire [3:0] wp_rd;
     generate if (LOCAL_WP != 0) begin : g_wp3
         (* keep *) reg [3:0] wp_g3;
