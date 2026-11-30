@@ -1,0 +1,21 @@
+{
+  "attempt": "w13s_hd_st_n4",
+  "die": "s81_head",
+  "findings": [],
+  "image_sha256": {
+    "auto_geom.png": "96ea6c34b6d8f5adec08e703a17a3b787a0f6234ff393135be17af16008f1d5d",
+    "density.png": "45c02c52d3b05d18be3019cf5b143651460c4e78547f44ac769cf5b6684f1c49",
+    "layout.png": "80036f11dedbffc9cff9763f5ff3682a9f4ca84bfc0a30fa85a655bccf9ba553"
+  },
+  "item": "hd_st_n4",
+  "kit": "epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w13s_1129/private/HEAD-TAPMODEL-R3/hd_st_n4_1130022319/gen/hd_st_n4",
+  "observation": "959x994 feedthrough tile: cells inside outline, no macros, blocked 0, setup WNS/TNS 0, col_v 0.361 of 0.6, pin_reg_p90 24 um, r2r 400.7 um (none over 405), clock rooted, max tap 901. Advisory: fill 0.012, 23 max-slew pins up to 21 ps over before CTS/route repair. No sign-off blocker.",
+  "odb_sha256": "cae46b5b49d4d73dbe3ae8d9b1109993feb95368481c94016f8c56d262fc4b12",
+  "primary_sha256": "80036f11dedbffc9cff9763f5ff3682a9f4ca84bfc0a30fa85a655bccf9ba553",
+  "reviewed_at": "2026-11-29T18:48:23-0800",
+  "reviewer": "HEAD-TAPMODEL-R3 (self-review, images opened)",
+  "schema": "placement-visual-review.v1",
+  "sidecar": "autopilot/private_visual_requests/45604c77edb3400f87ff597916de40f190ffe37d6b73350432d7254c0ad19d53/visual_request.json",
+  "stage_fingerprint": "dc2eeb0f4959f2199aba4d82e5142159b2cc86a729592a0e9e0c61e9dd8d9318",
+  "verdict": "GOOD"
+}
