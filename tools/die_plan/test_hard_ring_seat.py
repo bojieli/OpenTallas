@@ -182,3 +182,29 @@ if __name__ == "__main__":
         if n.startswith("test_"):
             f()
             print("ok", n)
+
+
+def test_master_dir_seats_a_first_use_master_no_plan_donor():
+    """C-OVERSIZE 11-29: a master no type instantiates yet enters through --master-dir (cland_ring_master prep dir + signed view)."""
+    raw = plan()
+    del raw["partition_types"]["donor"]
+    with tempfile.TemporaryDirectory() as d:
+        md = Path(d) / "kv_cland_w300_ew_t"
+        (md / "view").mkdir(parents=True)
+        (md / "config.json").write_text(json.dumps(dict(master="kv_cland_w300_ew_t", base="ot_dp_clk_landing_cas", params=PARAMS,
+                                                        orient="ew", outline_um=[41.04, 67.824])))
+        (md / "pins.json").write_text(json.dumps(dict(pins=[dict(name="fclk", x=0.042, y=30.0), dict(name="clk", x=40.998, y=33.9)])))
+        (md / "view" / "kv_cland_w300_ew_t.lef").write_text("MACRO kv_cland_w300_ew_t\nEND kv_cland_w300_ew_t\n")
+        out0, rep0 = H.run(raw, "tgt", RTL, buses=["w_bus"], event="T", bases=(d,))
+        assert not rep0["seated"] and rep0["no_master"]                    # no donor, no --master-dir: stays soft
+        out1, rep1 = H.run(raw, "tgt", RTL, buses=["w_bus"], event="T", bases=(d,), master_dirs=[str(md)])
+        assert not rep1["seated"] and rep1["no_contract"]                  # unsigned (no contract beside the LEF): stays soft
+        (md / "view" / "clock_contract.json").write_text(json.dumps(dict(
+            signed=True, signoff_verdict="SIGNED", signoff_source="kv_cland_w300_ew_t/signoff.json sha256 cd",
+            pins=dict(clk=dict(tt=dict(mean_ps=250.0, n=10), ff=dict(mean_ps=190.0, n=10))))))
+        out, rep = H.run(raw, "tgt", RTL, buses=["w_bus"], event="T", bases=(d,), master_dirs=[str(md)])
+    assert [s["bus"] for s in rep["seated"]] == ["w_bus"], rep
+    h = {x["inst"]: x for x in out["partition_types"]["tgt"]["hard_cores"]}["cl_w_bus"]
+    assert h["module"] == "kv_cland_w300_ew_t" and h["param_wrap"]["params"] == PARAMS and h["lef"].endswith("view/kv_cland_w300_ew_t.lef")
+    t = {x["name"]: x for x in out["partition_types"]["tgt"]["clock"]["taps"]}["cl_w_bus.clk"]
+    assert t["insertion_ps"] == 250.0 and t["budget_owner"] == "SIGNED:kv_cland_w300_ew_t/signoff.json sha256 cd"

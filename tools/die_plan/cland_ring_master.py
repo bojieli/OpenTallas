@@ -14,6 +14,8 @@ One master per exact parameter set and face class:
 Kit tracks 0.012 + 0.048 k.  Each face's pin column is centred and snapped down to a kit track; the control pins sit in
 the middle of the column (after d[W//2 - 1] / q[W//2 - 1]).  Pinned dimension = ceil_0.432(pins * pitch + 6.0); the
 other dimension = max(41.04, ceil_0.432(8.93 um^2 * W / pinned)).
+--free-um X (C-OVERSIZE 11-29, narrow master for a strip between hard cores): the other dimension is X and the pinned one
+grows to max(its pin column, ceil_0.432(8.93 * W / X)); the master name gets suffix _f<X in 0.001 um>.
 The master RTL is exactly tools/die_plan/param_wrap.wrapper_sv(master, base, params): the module the parent kit-rtl step
 generates when it renames the bound instance, so the child and the parent bind the same wrapper (rst_xn is declared only
 when RSTREP > 0).
@@ -64,9 +66,10 @@ def param_text(params):
     return param_wrap.param_text(params)
 
 
-def master_name(prefix, params, orient):
+def master_name(prefix, params, orient, free_um=None):
     h = hashlib.sha1(f"{BASE} {param_text(params)} {orient}".encode()).hexdigest()[:5]
-    return f"{prefix}_cland_w{int(params['W'])}_{orient}_{h}"
+    n = f"{prefix}_cland_w{int(params['W'])}_{orient}_{h}"
+    return n if free_um is None else f"{n}_f{round(free_um * 1000)}"
 
 
 def face_ports(params):
@@ -81,11 +84,16 @@ def face_ports(params):
     return d, q
 
 
-def outline(params, orient):
+def outline(params, orient, free_um=None):
     pitch = FACE[orient][3]
     d, q = face_ports(params)
     pinned = ceil_lat(max(len(d), len(q)) * pitch + MARGIN_UM)
-    free = max(MIN_FREE_UM, ceil_lat(AREA_PER_BIT_UM2 * int(params["W"]) / pinned))
+    area = AREA_PER_BIT_UM2 * int(params["W"])
+    if free_um is None:
+        free = max(MIN_FREE_UM, ceil_lat(area / pinned))
+    else:
+        free = ceil_lat(free_um)
+        pinned = max(pinned, ceil_lat(area / free))
     return [free, pinned] if orient == "ew" else [pinned, free]
 
 
@@ -94,9 +102,9 @@ def _start(span, n, pitch):
     return _r(TRACK0 + math.floor(round((c - TRACK0) / TRACK, 6)) * TRACK)
 
 
-def pins(master, params, orient):
+def pins(master, params, orient, free_um=None):
     df, qf, layer, pitch, off = FACE[orient]
-    ol = outline(params, orient)
+    ol = outline(params, orient, free_um)
     span = ol[1] if orient == "ew" else ol[0]
     out = []
     dn, qn = face_ports(params)
@@ -176,7 +184,7 @@ def prep(g, rk_root, die="qwen_kvsys", item="kv3_hub_C"):
     m, p, orient = g["master"], g["params"], g["orient"]
     d = Path(rk_root) / m
     d.mkdir(parents=True, exist_ok=True)
-    pj = pins(m, p, orient)
+    pj = pins(m, p, orient, g.get("free_um"))
     ol = pj["outline_um"]
     (d / "pins.json").write_text(json.dumps(pj, indent=1) + "\n")
     (d / f"{m}.sv").write_text(param_wrap.wrapper_sv(m, BASE, p))
@@ -219,11 +227,15 @@ def main(argv=None):
     ap.add_argument("--die", default="qwen_kvsys")
     ap.add_argument("--item", default="kv3_hub_C")
     ap.add_argument("--gen", action="store_true")
+    ap.add_argument("--free-um", type=float, help="fix the non-pinned outline dimension (narrow / flat master)")
     a = ap.parse_args(argv)
     widths = {int(w) for w in a.widths.split(",") if w.strip()}
     gs = select(scan(Path(a.rtl).read_text()), bus_faces(a.pins), widths or None, a.prefix)
+    if a.free_um is not None:
+        for g in gs:
+            g["free_um"], g["master"] = a.free_um, master_name(a.prefix, g["params"], g["orient"], a.free_um)
     for g in gs:
-        print(f"{g['master']}\tW{g['params']['W']}\t{g['orient']}\t{len(g['uses'])}\t{outline(g['params'], g['orient'])}"
+        print(f"{g['master']}\tW{g['params']['W']}\t{g['orient']}\t{len(g['uses'])}\t{outline(g['params'], g['orient'], g.get('free_um'))}"
               f"\t{param_text(g['params'])}")
     if a.cmd == "prep":
         if not a.out:

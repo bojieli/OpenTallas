@@ -95,6 +95,20 @@ def master_catalogue(raw):
     return cat
 
 
+def master_dir_entry(d):
+    """C-OVERSIZE 11-29 (QC-R3-OVERSIZE): a catalogue record of a NEW ring master from its cland_ring_master.py prep dir (config.json,
+    pins.json) and, once signed, its view (lef / tt lib / clock_contract.json in DIR/view, else DIR).  The plan catalogue only knows masters
+    some type already instantiates; a first-use master enters through --master-dir.  No signed contract -> the ring reports NO-CONTRACT."""
+    d = Path(d)
+    c = json.loads((d / "config.json").read_text())
+    m = c["master"]
+    view = d / "view" if (d / "view").is_dir() else d
+    lef, lib = view / f"{m}.lef", view / f"{m}_tt.lib"
+    return dict(module=m, base=c["base"], params={k: int(v) for k, v in c["params"].items()}, face=c.get("orient"),
+                lef=str(lef.resolve()), lib=str(lib.resolve()) if lib.exists() else None, pins_file=str((d / "pins.json").resolve()),
+                outline_um=list(c["outline_um"]), cells=c.get("cells"), track_offset_um=[0.0, 0.0], from_type=f"master-dir {d}")
+
+
 def landing_pin(F, t, lc, bus):
     """the ring's landing pin: cland_band_fit.pin_xy (bus face window / monitor ready pin), else the forwarded clock entry
     pin fclk_in_<bus> of landing_contract.pins (ft-slot buses whose windows are inferred from the die ports carry no
@@ -251,7 +265,7 @@ def seat(band, cw, ch, W, H, obs, pxy, grid=GRID, halo=HALO, margin=MARGIN, reac
 
 
 def run(raw, tn, rtl_text, buses=None, auto=False, drop=("NARROW",), grid=GRID, halo=HALO, reach=REACH, event="HARD-RING-SEAT",
-        bases=(".",), resite_collector=False, resite_taps=False, plan_path=None, reseat=False, land_reach=0.0):
+        bases=(".",), resite_collector=False, resite_taps=False, plan_path=None, reseat=False, land_reach=0.0, master_dirs=()):
     import cland_band_fit as F
     out = copy.deepcopy(raw)
     t = out["partition_types"][tn]
@@ -260,6 +274,9 @@ def run(raw, tn, rtl_text, buses=None, auto=False, drop=("NARROW",), grid=GRID, 
     bands = lc.get("bands") or {}
     bound = bound_ring_params(rtl_text)
     cat = master_catalogue(raw)
+    for md in master_dirs:                              # first-use masters (cland_ring_master prep dirs); the plan's own win
+        e = master_dir_entry(md)
+        cat.setdefault(e["module"], e)
     hard_insts = {h.get("physical_inst") for h in t.get("hard_cores") or []}
     want = sorted(bands) if auto else list(buses or [])
     rep = dict(type=tn, seated=[], no_master=[], no_site=[], no_contract=[], skipped=[], soft_cells_removed_est=0, reseated_from={})
@@ -408,13 +425,15 @@ def main(argv=None):
                          "covered ADDED taps with added_tap_recentre.py; reset.local_taps_um stay fixed)")
     ap.add_argument("--root", action="append", default=[],
                     help="base dirs for master lef (repo-relative) / pins_file (plan-dir relative); default: plan dir + its tree")
+    ap.add_argument("--master-dir", action="append", default=[],
+                    help="a cland_ring_master.py prep dir of a first-use master (config.json, pins.json; signed view in DIR/view)")
     a = ap.parse_args(argv)
     raw = json.loads(Path(a.plan).read_text())
     out, rep = run(raw, a.type, Path(a.rtl).read_text(errors="replace"), buses=a.buses.split(",") if a.buses else None,
                    auto=a.auto, drop=tuple(x for x in a.drop_param.split(",") if x), grid=a.grid, halo=a.halo,
                    reach=a.reach, event=a.event, bases=tuple(a.root) or _default_bases(a.plan),
                    resite_collector=a.resite_collector, resite_taps=a.resite_taps, plan_path=a.plan,
-                   reseat=a.reseat, land_reach=a.land_reach)
+                   reseat=a.reseat, land_reach=a.land_reach, master_dirs=a.master_dir)
     Path(a.out).write_text(json.dumps(out, indent=1) + "\n")
     Path(a.report).write_text(json.dumps(rep, indent=1) + "\n")
     print(f"HARD-RING-SEAT {a.type}: seated {len(rep['seated'])}, no_master {len(rep['no_master'])}, no_site "
