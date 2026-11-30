@@ -332,6 +332,8 @@ def unit(so, hint=None, counted=False):
                         j = json.load(open(q))
                     except (OSError, ValueError):
                         continue
+                    if j.get("netlist_sha256") and os.path.isfile(os.path.join(dbd, "6_final.v")) and j["netlist_sha256"] != sha(os.path.join(dbd, "6_final.v"), {})[0]:
+                        continue                       # a proof of another netlist is no proof of this record
                     if j.get("verdict") == "EQUIVALENT" and os.path.getsize(q) < 20 << 20 and os.path.isfile(os.path.join(dbd, "6_final.v")) \
                             and os.path.getmtime(q) >= os.path.getmtime(os.path.join(dbd, "6_final.v")):
                         cands.append((os.path.getmtime(q), q, j, r))
