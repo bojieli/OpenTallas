@@ -177,3 +177,4 @@
   - hd_lep0N_w_rcx2 (intel1, pre-fix code): ERROR, clk_freeze_check refused as expected (3095/3095 clock nets rewired by old in-session RCX; fixed on main d8c464935e, proven on KV kv3_sys_SD_v1_rcx5). NOT relaunched: its seed hd_lep0N_w_i2 also fails face_guard (base TT -111.75, FF -74.47, DRV 1618), which a post-route timing ECO cannot fix -> belongs to HEAD plan/face lanes, unsignable by eco2.
   - armA_hd_tile (intel1, old prd engine, measurement only): SIGNED minimal profile after 1 iteration, 11210 s.
   - Pilot tally on eco2 default (6c6c94d555): QC coll_s signed off (see 18:08 RESULT), KV kv3_sys_SD_v1 signed off, S81 col_h10_r2 cl8b686b3e blocked by pre-existing kit macro pin-access shorts (S81-INT-R3).
+- 2026-11-29 19:19 PST DONE [TOOL-ECO] ot-push-main otpush-renewed-glider-2634493 on renewed-glider: rc=0 after 87 s, ended 03:19:51, log none, cmd: ot-push-main --test-timeout 5400
