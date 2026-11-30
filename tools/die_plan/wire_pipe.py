@@ -654,19 +654,55 @@ def solve(raw, plan_path, c, type_re=None, kinds=("ft", "ist", "relay"), placed=
     return P, legs, delta, sset, pm
 
 
-def split_longest(pts, n):
+def in_core(p, boxes):
+    """strictly inside a hard-core box (name, x0, y0, x1, y1): plan_gate_pre GEOM-STATION-IN-CORE"""
+    return any(x0 < p[0] < x1 and y0 < p[1] < y1 for _inst, x0, y0, x1, y1 in boxes)
+
+
+def hop_site(a, b, boxes=(), limit=None):
+    """seed point at the middle of the L route a -> b, outside every hard core.  Horizontal leg first, unless that point is
+    inside a core (a core pin sits just inside the core edge, so the horizontal-first corner runs through the core): then
+    vertical first, up the channel (same arc length).  Both inside: the nearest clear arc position that keeps the hops
+    within limit.  None clear: the horizontal-first midpoint, which check_plans / PRE refuse."""
+    L = abs(b[0] - a[0]) + abs(b[1] - a[1])
+    routes = ([a, [b[0], a[1]], b], [a, [a[0], b[1]], b])
+    reach = L / 2.0 if limit is None else max(0.0, min(L / 2.0, float(limit) - L / 2.0))
+    offs = [0.0] + [s * k for k in range(1, int(reach) + 1) for s in (-1.0, 1.0)]
+    for o in offs:
+        for route in routes:
+            p = point_at(route, L / 2.0 + o)
+            if not in_core(p, boxes):
+                return p
+    return point_at(routes[0], L / 2.0)
+
+
+def new_in_core(base_raw, new_raw):
+    """station sites new_raw puts inside their type's own hard cores that base_raw did not have (the gate's own rule)"""
+    import plan_gate_pre as PGP
+    had = {(tn, name, xy) for tn, name, xy, _i, _b in PGP.geom_overlaps(base_raw)}
+    return [(tn, name, xy, inst) for tn, name, xy, inst, _b in PGP.geom_overlaps(new_raw) if (tn, name, xy) not in had]
+
+
+def split_longest(pts, n, boxes=(), limit=None):
     """insert n stage sites into the chain pts (from, regs..., to): each goes at the L-route midpoint of the currently
-    longest hop.  Existing sites are kept (they were legal); new ones are seeds the balancer / legaliser moves."""
+    longest hop, outside the type's hard cores (hop_site).  Existing sites are kept (they were legal); new ones are seeds
+    the balancer / legaliser moves."""
     pts = [list(p[:2]) for p in pts]
     for _ in range(n):
         j = max(range(len(pts) - 1), key=lambda i: abs(pts[i + 1][0] - pts[i][0]) + abs(pts[i + 1][1] - pts[i][1]))
         a, b = pts[j], pts[j + 1]
-        mid = point_at([a, [b[0], a[1]], b], (abs(b[0] - a[0]) + abs(b[1] - a[1])) / 2.0)
-        pts.insert(j + 1, mid)
+        pts.insert(j + 1, hop_site(a, b, boxes, limit))
     return pts
 
 
 EMITTABLE = ("ops", "relay-D", "ft-restage")
+
+
+def _core_boxes(t):
+    if not t.get("hard_cores"):
+        return []
+    import plan_gate_pre as PGP
+    return PGP.core_boxes(t)
 
 
 def emit_ops(raw, legs, delta, kinds=("ist",), plan_path=None, limit=None, ledger=None):
@@ -699,7 +735,9 @@ def emit_ops(raw, legs, delta, kinds=("ist",), plan_path=None, limit=None, ledge
         tn, kind, ix = key
         e = raw["partition_types"][tn]["internal_stations"][r["index"]]
         regs = e.get("regs_um", [])
-        chain = split_longest([e["from_um"]] + [q[:2] for q in regs] + [e["to_um"]], d)
+        t = raw["partition_types"][tn]
+        boxes = [] if t.get("hard") else _core_boxes(t)
+        chain = split_longest([e["from_um"]] + [q[:2] for q in regs] + [e["to_um"]], d, boxes, limit)
         ops.append({"op": "replace", "path": f"/partition_types/{tn}/internal_stations/{r['index']}/regs_um",
                     "old": regs, "value": chain[1:-1]})
     if ft_min:
@@ -992,6 +1030,8 @@ def check_plans(base_raw, new_raw, base_path=None, new_path=None, frozen=(), str
         errs.append("LANDED " + m)
     for m in sorted(set(BD.check(new_raw)) - set(BD.check(base_raw))):
         errs.append(m)
+    for tn, name, xy, inst in new_in_core(base_raw, new_raw):
+        errs.append(f"IN-CORE type {tn}: {name} at ({xy[0]:g}, {xy[1]:g}) lies inside hard core {inst} (GEOM-STATION-IN-CORE)")
     moved = {l: r["d"] for l, r in lanes.items() if r["d"]}
     return errs, warns, moved, lags
 

@@ -74,6 +74,28 @@ def test_mutation_budget_sign():
     assert W.stages_needed(L, cal(period_ps=600)) > W.stages_needed(L, cal(period_ps=833))
 
 
+def test_stage_sites_never_land_inside_a_hard_core():
+    """QC cbf_q00 bc_i00: the core pin sits 0.1 um inside u_t00, so a horizontal-first walk put a station in the core."""
+    core = {"inst": "u_t00", "origin_um": [100.0, 300.0], "outline_um": [500.0, 400.0]}
+    boxes = [("u_t00", 100.0, 300.0, 600.0, 700.0)]
+    pts = [[20.0, 10.0], [100.1, 500.0]]                       # to = core pin just inside the west edge
+    assert not [p for p in W.split_longest(pts, 3, boxes)[1:-1] if W.in_core(p, boxes)]
+    h, v = [20.0, 100.0], [100.1, 600.0]                        # source in the channel, pin on the core's west edge
+    assert W.in_core(W.point_at([h, [v[0], h[1]], v], (v[0] - h[0] + v[1] - h[1]) / 2.0), boxes)   # the old walk
+    got = W.hop_site(h, v, boxes)
+    assert not W.in_core(got, boxes) and abs(W.chain_length([h, got]) - W.chain_length([h, v]) / 2.0) < 0.01
+    for n in (1, 2, 3, 5):
+        chain = W.split_longest([h, v], n, boxes)
+        assert len(chain) == n + 2 and not [p for p in chain[1:-1] if W.in_core(p, boxes)], chain
+    t = {"hard_cores": [core], "internal_stations": [{"conn": "bus:x", "from_um": h, "to_um": v, "regs_um": []}]}
+    raw = {"partition_types": {"T": t}}
+    legs = {("T", "ist", 0): {"emit": "ops", "need": 1, "index": 0}}
+    ops = W.emit_ops(raw, legs, {("T", "ist", 0): 1})
+    assert ops and not [p for p in ops[0]["value"] if W.in_core(p, boxes)]
+    bad = {"partition_types": {"T": dict(t, internal_stations=[dict(t["internal_stations"][0], regs_um=[[300.0, 370.0]])])}}
+    assert [x[0] for x in W.new_in_core(raw, bad)] == ["T"] and W.new_in_core(bad, bad) == []
+
+
 def test_seed_sites_equal_arc():
     pts = [[0, 0], [300, 0], [300, 300]]
     s = W.seed_sites(pts, 2)
