@@ -1,6 +1,7 @@
 """OPUS-FIX-S81-SVC-R9 11-22: hi4 att memory fit kit-RTL post step (s81_svc_hi4_att_fit.py), fail-closed."""
 import hashlib
 import json
+import re
 import subprocess
 from pathlib import Path
 
@@ -116,8 +117,24 @@ def test_att_bound_gets_the_fit(tmp_path):
         F.apply(out, plan, F.ATT, tree)
 
 
+def test_renumbered_and_restaged_net_names_still_match(tmp_path):
+    """C-SVC-HI4-ATT-WITNESS 11-29: yosys numbers and src_<hash> names move with the bind; the cone is matched by shape"""
+    t = re.sub(r'src_([0-9a-f]{20})_Y', lambda m: 'src_' + hashlib.sha1(m[1].encode()).hexdigest()[:20] + '_Y', bound_text())
+    for old in ('765_Y', '768_Y', '785_Y', '111_Y'):
+        assert old in t
+        t = t.replace(old, str(int(old[:3]) + 7) + '_Y')
+    tree, out, plan = make(tmp_path, t)
+    assert F.apply(out, plan, F.ATT, tree)['status'] == 'APPLIED'
+    s = (out / (F.BOUND + '.sv')).read_text()
+    assert f'.pstep({P}772_Y[1:0]), .owner({P}775_Y[0]), .push({E}118_Y[0])' in s and RD not in s
+
+
 @pytest.mark.parametrize('old,new', [
-    ('src_0f96741361b34e41097a_Y[511:0]));', 'src_0f96741361b34e41097b_Y[511:0]));'),   # other WR_EN net
+    ('driver_pw_Q[8:0]), .WR_CLK', 'driver_pq_Q[8:0]), .WR_CLK'),                        # other write address
+    ("+ 9'b000000001;", "+ 9'b000000010;"),                                                # other second read address
+    ("== 2'b10;", "== 2'b11;"),                                                            # other phase decode
+    (f'&& {E}driver_g_pskid_wp_Q[0];', f'&& {E}driver_g_pskid_wq_Q[0];'),                  # skid 1 not on the pointer
+    (f'= !{E}driver_g_pskid_wp_Q[0];', f'= {E}driver_g_pskid_wp_Q[0];'),                    # skid 0 not on its complement
     ("{1024{1'b0}}", "{1024{1'b1}}"),                                                      # other payload cone
     ('u_eng_g_stage2_u_stage1 (', 'u_eng_g_stage2_u_stageX ('),                            # staging instance gone
     ('.XOFF(16)', '.XOFF(17)'),                                                            # tr params differ from signed

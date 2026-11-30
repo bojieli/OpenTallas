@@ -52,51 +52,52 @@ def replace_stage(source):
         source = source.replace(row, row.replace('attn_staging', 'attn_staging_fit').replace("1'b0", "1'b1"), 1)
     return source
 
+NET = r'(w_\w+)'
+
+
+def _one(source, pattern, what):
+    """the single `assign` whose whole right/left side is `pattern` -> its captured nets"""
+    hits = re.findall(r'(?m)^\s*assign ' + pattern + r';', source)
+    assert len(hits) == 1, f'{what}: {len(hits)} matching assigns'
+    return hits[0] if isinstance(hits[0], tuple) else (hits[0],)
+
+
 def replace_pmem(source):
+    """The cone is matched by SHAPE, not by net name: yosys numbered nets (N_Y) and src_<hash>_Y names move whenever the
+    bind re-stages or renumbers dsdv_svc_att (C-SVC-HI4-ATT-WITNESS 11-29: every name of the 11-22 witness had moved, the
+    equations had not).  Every equation of the replaced cone must be found exactly once with its operands in the same
+    positions; the capture child is wired to whatever nets occupy those positions."""
     raw_inst = 'ot_bind_native_193c9bdc13b0c4251a5bbbc4 ' + GENERATE + 'pmem'
     original = next(line for line in source.splitlines() if raw_inst + ' (' in line)
     ports = dict(re.findall(r'\.(\w+)\((.*?)\)(?=,|\);)',original))
-    expected = {
-        'RD_ADDR':'{' + PREFIX + 'driver_pr_Q[8:0], ' + PREFIX + 'src_1651537f0099f5e8b296_Y[8:0]}',
-        'RD_DATA':PREFIX+'pmem_RD_DATA',
-        'WR_ADDR':PREFIX+'driver_pw_Q[8:0]',
-        'WR_CLK':'clk',
-        'WR_DATA':'w_u_rsv_u_att_src_a522b67e2f8d4c0856fd_Q[511:0]',
-        'WR_EN':PREFIX+'src_0f96741361b34e41097a_Y[511:0]',
-    }
-    assert ports == expected
     pr = PREFIX + 'driver_pr_Q[8:0]'
-    phase = PREFIX + '765_Y[1:0]'
-    owner = PREFIX + '768_Y[0]'
-    push = ENGINE + '111_Y[0]'
+    assert set(ports) == {'RD_ADDR', 'RD_DATA', 'WR_ADDR', 'WR_CLK', 'WR_DATA', 'WR_EN'}, ports
+    assert ports['RD_DATA'] == PREFIX + 'pmem_RD_DATA' and ports['WR_CLK'] == 'clk'
+    assert ports['WR_ADDR'] == PREFIX + 'driver_pw_Q[8:0]'
+    assert re.fullmatch(r'w_u_rsv_u_att_src_[0-9a-f]{20}_Q\[511:0\]', ports['WR_DATA']), ports['WR_DATA']
+    assert re.fullmatch(r'w_\w+\[511:0\]', ports['WR_EN']), ports['WR_EN']
+    next_addr = re.fullmatch(r'\{' + re.escape(pr) + r', (w_\w+)\[8:0\]\}', ports['RD_ADDR'])
+    assert next_addr, ports['RD_ADDR']
+    e = re.escape
+    rd = ports['RD_DATA']
+    _one(source, f"({e(next_addr[1])}) = {e(pr)} \\+ 9'b000000001", 'second read address = pr + 1')
     wptr = ENGINE + 'driver_g_pskid_wp_Q[0]'
     skid_out = [ENGINE + f'driver_g_pskid_sk{i}_Q' for i in range(2)]
     skid_reg = [GENERATE + f'u_eng_driver_g_pskid_sk{i}_q' for i in range(2)]
-    mux_0 = ENGINE + 'src_82dbfb880ff11832511c_Y'
-    mux_1 = ENGINE + 'src_78b0a765f0fe2c615f5d_Y'
-    payload = PREFIX + '785_Y'
-    packed = PREFIX + 'src_fbec4fd5cfde05d7eac1_Y'
-    second = PREFIX + 'src_5877571a652d7724a45d_Y'
-    phase2 = PREFIX + 'src_64bef01d53623389636d_Y'
-    select0 = ENGINE + 'src_bafb416dc3650d88b313_Y'
-    select1 = ENGINE + 'src_b3fd49500983f7d3ad57_Y'
-    not_wptr = ENGINE + 'src_9b63422bdfff6b0a1f85_Y'
-    witness = [
-        f"assign {PREFIX}src_1651537f0099f5e8b296_Y = {pr} + 9'b000000001;",
-        f"assign {phase2} = {phase} == 2'b10;",
-        f"assign {not_wptr} = !{wptr};",
-        f"assign {select0} = {push} && {not_wptr}[0];",
-        f"assign {select1} = {push} && {wptr};",
-        f"assign {second} = {phase2}[0] ? {ports['RD_DATA']}[511:0] : {{512{{1'b1}}}};",
-        f"assign {packed} = {owner} ? {{{second}[511:0], {ports['RD_DATA']}[1023:512]}} : {{1024{{1'b0}}}};",
-        f"assign {payload} = {packed}[1023:0];",
-        f"assign {mux_0} = {select0}[0] ? {payload}[1023:0] : {skid_out[0]}[1023:0];",
-        f"assign {mux_1} = {select1}[0] ? {payload}[1023:0] : {skid_out[1]}[1023:0];",
-    ]
+    second, phase2 = _one(source, NET + r' = ' + NET + r'\[0\] \? ' + e(rd) + r"\[511:0\] : \{512\{1'b1\}\}", 'second word select')
+    phase = _one(source, e(phase2) + r' = (w_\w+\[1:0\]) == ' + "2'b10", 'phase == 2')[0]
+    packed, owner = _one(source, NET + r' = (w_\w+\[0\]) \? \{' + e(second) + r'\[511:0\], ' + e(rd)
+                         + r"\[1023:512\]\} : \{1024\{1'b0\}\}", 'owner select')
+    payload = _one(source, NET + r' = ' + e(packed) + r'\[1023:0\]', 'payload')[0]
+    muxes = [_one(source, NET + r' = ' + NET + r'\[0\] \? ' + e(payload) + r'\[1023:0\] : ' + e(skid_out[i]) + r'\[1023:0\]',
+                  f'skid {i} mux') for i in range(2)]
+    (mux_0, select0), (mux_1, select1) = muxes
+    push = _one(source, e(select1) + r' = (w_\w+\[0\]) && ' + e(wptr), 'skid 1 write select')[0]
+    not_wptr = _one(source, e(select0) + r' = ' + e(push) + r' && ' + NET + r'\[0\]', 'skid 0 write select')[0]
+    _one(source, f'({e(not_wptr)}) = !{e(wptr)}', 'skid pointer complement')
     for i, mux in enumerate((mux_0, mux_1)):
-        witness += [f"always @(posedge clk) {skid_reg[i]} <= {mux}[1023:0];",
-                    f"assign {skid_out[i]} = {skid_reg[i]};"]
-    assert all(s in source for s in witness), [s for s in witness if s not in source]
+        for s in (f"always @(posedge clk) {skid_reg[i]} <= {mux}[1023:0];", f"assign {skid_out[i]} = {skid_reg[i]};"):
+            assert s in source, s
     cut = set((ports['RD_DATA'], payload, packed, second, mux_0, mux_1, *skid_reg))
     remove = re.compile(r'(^\s*(?:wire|assign) (?:\[.*?\] )?(?:' + '|'.join(cut-set(skid_reg)) + r')\b)|'
                         +r'\b(?:'+'|'.join(skid_reg)+r')\b', re.M)
