@@ -1,0 +1,21 @@
+{
+  "attempt": "w13s_hd_spn_wshim_rx",
+  "die": "s81_head",
+  "findings": [],
+  "image_sha256": {
+    "auto_geom.png": "f41bb68efd3b5f5ea73423be46d0e1d1f6ed11b61409f41cf7806571b7f1e84e",
+    "density.png": "f6896d56164b8471555ead4f13c8dcc5180d24993045d26ed915eb6eabded96d",
+    "layout.png": "2d9f9a99a1fe4acadc361be71688abec6427c978f6b1a0405818d532549652b0"
+  },
+  "item": "hd_spn_wshim_rx",
+  "kit": "epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w13s_1129/private/HEAD-TAPMODEL-R3/hd_spn_wshim_rx_1130022346/gen/hd_spn_wshim_rx",
+  "observation": "Cells inside outline, no macros, blocked 0, setup WNS/TNS 0, max slew/cap/fanout violations 0, col_v 0.159, pin_unreg 0, clock rooted. Advisory: fill 0.004 (feedthrough tile), pin_reg_max 182 um (cland_fstart_in_link_i), 9 reg-to-reg legs up to 468 um (timing met at place). No sign-off blocker.",
+  "odb_sha256": "3cd040c74fd76d17a648c495577b4195a7dba5ccaeef35d64a22b74f81c42517",
+  "primary_sha256": "2d9f9a99a1fe4acadc361be71688abec6427c978f6b1a0405818d532549652b0",
+  "reviewed_at": "2026-11-29T18:46:52-0800",
+  "reviewer": "HEAD-TAPMODEL-R3 (self-review, images opened)",
+  "schema": "placement-visual-review.v1",
+  "sidecar": "autopilot/private_visual_requests/108e6653d5f931a1bbb0dc9b3d0be5a39aaff084b8a191317c8a35d32f8ed857/visual_request.json",
+  "stage_fingerprint": "6c9def089fe7ade5c96213648163f6ea29dfa8f7e2be42dd0a936004f6ec1bb1",
+  "verdict": "GOOD"
+}
