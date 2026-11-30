@@ -54,6 +54,12 @@ if [ -f "$W/clk_leaf_repeat_default.tcl" ]; then
     else echo "OT_CLK_LEAF_REPEAT grt inactive: no estimate_parasitics -global_routing in $S"; fi
   fi
 fi
+# CHECK-ROUTECUT (OWNER 11-29): routing supply-versus-demand check of the placed DB right before CTS loads it (routecut.tcl; report
+# only unless the kit says OT_ROUTECUT = stop; OT_ROUTECUT = 0 skips).  Disposable container copy of cts.tcl; inert without the kit file.
+if [ -f "$W/routecut.tcl" ] && [ -f "$SD/cts.tcl" ] && ! grep -qF "OT_ROUTECUT" "$SD/cts.tcl"; then
+  if grep -q '^ *load_design 3_place\.odb' "$SD/cts.tcl"; then sed -i "s|^\( *\)load_design 3_place\.odb.*|\1source $W/routecut.tcl ;# OT_ROUTECUT\n&|" "$SD/cts.tcl"
+  else echo "OT_ROUTECUT inactive: no load_design 3_place.odb in $SD/cts.tcl"; fi
+fi
 # S81-COL-FLOW-1118 (COORD; S81 leaf t25_ns2 pilot + wave t51 a6 DPL-0033): repair_design / repair_timing inside the GRT stage
 # legalize through the negotiation legalizer, which can leave a few overlapping buffers; nothing in the stage repaired them.
 # Disposable global_route.tcl copy: right before 'source_step_tcl POST GLOBAL_ROUTE', only when check_placement fails, one diamond
