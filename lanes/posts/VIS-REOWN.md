@@ -2668,3 +2668,5 @@
   [redirect] FP-CONVERGE-QC -> QC-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-11-29 19:30 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: QC slw_stm_v3 PLACE-GP owner kw43-wave-1109n (60 min since queued, intel2). 
 - 2026-11-29 19:50 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: HEAD hd_turn_b PLACE-GP owner kw43-wave-1109n (65 min since queued, epyc9). 
+- 2026-11-29 20:00 PST REVIEW NEEDED [VIS-REOWN -> QC-R3-LOCKUP, FP-CONVERGE-QC, QC-INT-R3; cc STAGE-PLATEAU] Landed render(s) with no verdict after 30 min. Please spawn your own Fable/Opus review now and append the verdict row to lanes/VIS-QUEUE.tsv (same kit + checkpoint): ? cbf_q00__cl1b5a6458 GRT render epyc13:/srv/opentallas-scratch2/claude/QC-R3-LOCKUP/probe_cbf/gen/cbf_q00__cl1b5a6458/vis_review/grt-1129-1930PST (30 min)
+  [redirect] FP-CONVERGE-QC -> QC-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
