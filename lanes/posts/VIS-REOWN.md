@@ -2807,3 +2807,5 @@
 - 2026-11-29 23:30 PST REVIEW NEEDED [VIS-REOWN -> BLK-KV-SOFTRST, FP-CONVERGE-KV, KV-INT-R3; cc STAGE-PLATEAU] Landed render(s) with no verdict after 30 min. Please spawn your own Fable/Opus review now and append the verdict row to lanes/VIS-QUEUE.tsv (same kit + checkpoint): KV kit PLACE-GP render intel2:/srv/opentallas-scratch2/claude/BLK-KV-SOFTRST/c/kit/vis_review/place-gp-1129-2300PST (30 min)
   [redirect] FP-CONVERGE-KV -> KV-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-11-29 23:30 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: QC sle_sc_v1 PLACE-GP owner kw43-wave-1109n (60 min since queued, intel2). 
+- 2026-11-29 23:50 PST REVIEW NEEDED [VIS-REOWN -> PATHCENSUS-QC-HEAD, FP-CONVERGE-HEAD, HEAD-INT-R4; cc STAGE-PLATEAU] Landed render(s) with no verdict after 30 min. Please spawn your own Fable/Opus review now and append the verdict row to lanes/VIS-QUEUE.tsv (same kit + checkpoint): ? work PLACE-GP render epyc9:/srv/opentallas-scratch2/claude/noprog-review/vis_review/otc-207928-29974-place-gp-1129-2315PST (35 min)
+  [redirect] FP-CONVERGE-HEAD -> HEAD-INT-R4 (dead lane per LIVE-LANES.tsv; die integrator)
