@@ -2625,3 +2625,4 @@
 - 2026-11-29 18:30 PST REVIEW NEEDED [VIS-REOWN -> kw43-wave-1109n, FP-CONVERGE-S81, COORD, S81-INT-R3; cc STAGE-PLATEAU] Landed render(s) with no verdict after 30 min. Please spawn your own Fable/Opus review now and append the verdict row to lanes/VIS-QUEUE.tsv (same kit + checkpoint): S81 col_h10_r2__t1__cl1f5d6c2a__pvec003743 GRT render intel2:/srv/opentallas-scratch2/claude/noprog-review/vis_review/dpkit-col_h10_r2__t1__cl1f5d6c2a__pvec00-grt-1129-1800PST (30 min)
   [redirect] kw43-wave-1109n -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
   [redirect] FP-CONVERGE-S81 -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-11-29 18:30 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: S81 col_h10_r2__t1__cl1f5d6c2a__pvec003743 PLACE-GP owner kw43-wave-1109n (60 min since queued, intel2). 
