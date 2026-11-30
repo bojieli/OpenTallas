@@ -52,7 +52,10 @@ def test_registered_flags_are_wired_end_to_end():
         cfg = f["config"]
         assert ("export " + cfg) in GEN or (chr(34) + cfg + chr(34)) in GEN, name
         reader = (HERE / f["consumer"]).read_text()
-        assert re.search(r"::env\(%s\)" % re.escape(f["config"]), reader), (name, f["consumer"])
+        if f["consumer"].endswith(".py"):                 # a python lint stage reads it from the kit's recorded env
+            assert f["config"] in reader, (name, f["consumer"])
+        else:
+            assert re.search(r"::env\(%s\)" % re.escape(f["config"]), reader), (name, f["consumer"])
 
 
 def test_flow_script_readers_of_lane_mono_are_registered():

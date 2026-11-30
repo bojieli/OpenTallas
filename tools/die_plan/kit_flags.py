@@ -42,6 +42,9 @@ KIT_FLAGS = {
                "=1 without a die entry is refused",
         "budgets": (), "config": "OT_RC_WIRE_CAL_TCL", "consumer": "tt_setup_repair.tcl",
         "default": "on for dies whose rc_wire_cal.json entry sets default true"},
+    "OT_KEY_RESOLVE": {
+        "set": "kit-wave item_env OT_KEY_RESOLVE=1 (opt-in until a tool_ab verdict); gen records it in kit_effective_env.json",
+        "budgets": (), "config": "OT_KEY_RESOLVE", "consumer": "key_resolve.py", "default": "off (report only)"},
     "OT_FWDCLK_BALANCE": {
         "set": "DEFAULT ON 11-29 (C-FWDCLK-PHASE-BALANCE, ef75a602027; ab record tools/release/ab/fwdclk-balance-default-1129.json); "
                "kit-wave item_env OT_FWDCLK_BALANCE=0 turns it off; OT_FWB_HI / LO / GAIN / MAX / BUFS / CLOCK / WIN_HI / WIN_LO "
