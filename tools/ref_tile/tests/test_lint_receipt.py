@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import sys
+import shutil
 import tarfile
 import tempfile
 import unittest
@@ -128,6 +129,12 @@ class FreshKitGeneration(unittest.TestCase):
         for write in (False, True):
             with self.subTest(write=write), tempfile.TemporaryDirectory() as d:
                 root, yosys = make_root(d, kit=False)
+                # kit generation loads helpers from the root (KIT-COMMON-1117 list, hold_sdc_guard.tcl, orfs_hold_mm.py, ...): give it the repository's tools
+                tools = Path(__file__).resolve().parents[2]                     # top-level tools files + die_plan only (small)
+                shutil.copytree(tools, root / 'tools', dirs_exist_ok=True,
+                                ignore=lambda d, names: [n for n in names if n == '__pycache__' or n.startswith('test_')
+                                                         or (Path(d) == tools and (tools / n).is_dir() and n != 'die_plan')])
+                shutil.copytree(Path(__file__).resolve().parents[3] / 'physical/common_flow', root / 'physical/common_flow', dirs_exist_ok=True)
                 raw = json.loads(template.read_text())
                 raw.update(name='kit_a', top='a', sources=['rtl/a.v'])
                 io_fixture = root / RT.QDM / 'io_ref_skew.sdc'

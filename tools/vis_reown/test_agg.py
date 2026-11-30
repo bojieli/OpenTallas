@@ -154,7 +154,7 @@ class DieResolve(unittest.TestCase):
 
     def test_name_guess_last_fallback(self):
         q = self.q("kv3_pv_v3n", "?", "-", "h:/p/zzz", "/k")
-        self.assertEqual(agg.resolve_die(q), (None, ""))
+        self.assertEqual(agg.resolve_die(q, table={}), (None, ""))   # empty type table: the host's live tracker must not decide
         self.assertEqual(agg.vq_die_any(q), "KV")                  # old name guess still answers when nothing else does
         self.assertEqual(agg.vq_die_any(self.q("slice_station__t1", "?", "-", "h:/p", "/k")), "S81")
 
