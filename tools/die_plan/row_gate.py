@@ -258,6 +258,36 @@ def row_tap_types(work, n):
     return sorted(out)
 
 
+def fork_sidecar(tree, asbuilt):
+    """the as-built's clock_landing_table inside the fork TREE (the collector sources the strict bind reads), or None.  A table that
+    resolves outside the fork is refused: it is the shared source tree."""
+    ab = json.loads(Path(asbuilt).read_text())
+    t = ab.get("clock_landing_table")
+    if not isinstance(t, str) or not t:
+        return None
+    root = Path(tree).resolve()
+    cands = [Path(t)] if os.path.isabs(t) else [root / t, Path(asbuilt).resolve().parent / t]
+    for c in cands:
+        if c.is_file():
+            if not c.resolve().is_relative_to(root):
+                raise ValueError(f"collector sidecar {c} is outside the fork {root}")
+            return c.resolve()
+    raise ValueError(f"collector sidecar {t} not found")
+
+
+def reattach_collectors(base, plan, types, tree, asbuilt, report):
+    """C-TAPDERIVE-COLLSRC: a tap_derive renumbers the reset nodes, so collector_local_sources / collector_children (plan and as-built
+    sidecar) still name the old ones and the strict bind fails "reset tap <node> absent".  collector_reattach, scoped to the derived
+    types whose tree changed -> its exit code."""
+    import collector_reattach
+
+    argv = [str(base), str(plan), str(plan), str(report), "--types", ",".join(sorted(types)), "--only-changed"]
+    sc = fork_sidecar(tree, asbuilt)
+    if sc:
+        argv += ["--sidecar", str(sc), str(sc)]
+    return collector_reattach.main(argv) or 0
+
+
 def derived_drop_lines(tap_types, row_types=()):
     """C-TAP-LOAD: what a tap change drops on its own, which no row op can name.  A tap_derive re-solves the taps of its types (stale
     clock.added_taps and per-port tap_offset rows keyed on the old names); any tap change re-solves the type's reset tree, so entries
@@ -614,6 +644,14 @@ def gate(a):
             with RN.in_tree(L):                  # C-TAPDERIVE-RAWBRANCH-REPICK: last normalize step, derive-touched types only
                 repick = RN.step_raw_repick(braw, raw, str(L), plan.resolve(), tap_types)
             R["tap_derive"]["raw_repick"] = repick
+            bad_repick = any(isinstance(v, dict) for v in repick.values())
+            if not bad_repick:
+                with RN.in_tree(L):
+                    rc_ = reattach_collectors((tree / a.base).resolve(), plan.resolve(), tap_types, tree, tree / a.asbuilt,
+                                              out / "collector_reattach.json")
+                if rc_:
+                    raise ValueError(f"collector_reattach rc {rc_} (see {out / 'collector_reattach.json'})")
+                R["tap_derive"]["collector_reattach"] = str(out / "collector_reattach.json")
             bad = {tn: v for tn, v in repick.items() if isinstance(v, dict)}
             if bad:
                 raise ValueError(f"raw-branch repick failed: {json.dumps(bad)[:300]}")
