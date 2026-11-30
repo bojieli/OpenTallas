@@ -36,3 +36,11 @@ def test_no_table_means_plan_only_and_a_shared_sidecar_is_refused(tmp_path):
     ab.write_text(json.dumps({"clock_landing_table": str(shared)}))
     with pytest.raises(ValueError, match="outside the fork"):
         G.fork_sidecar(tree, ab)
+
+
+def test_gate_writes_the_plan_before_the_reattach_and_reloads_it_after():
+    """the tool edits the plan file; without the dump / reload the gate's later dump undoes it (kv3_pv gate18)."""
+    src = Path(G.__file__).read_text()
+    call = src.index("rc_ = reattach_collectors(")
+    assert "RN.dump(raw, plan)" in src[src.rindex('R["tap_derive"]["raw_repick"]', 0, call):call]
+    assert "raw.update(json.loads(plan.read_text()))" in src[call:src.index('R["tap_derive"]["collector_reattach"]', call)]

@@ -646,11 +646,14 @@ def gate(a):
             R["tap_derive"]["raw_repick"] = repick
             bad_repick = any(isinstance(v, dict) for v in repick.values())
             if not bad_repick:
+                RN.dump(raw, plan)                # reattach reads and rewrites the plan FILE
                 with RN.in_tree(L):
                     rc_ = reattach_collectors((tree / a.base).resolve(), plan.resolve(), tap_types, tree, tree / a.asbuilt,
                                               out / "collector_reattach.json")
                 if rc_:
                     raise ValueError(f"collector_reattach rc {rc_} (see {out / 'collector_reattach.json'})")
+                raw.clear()                      # or the later dump of the in-memory plan undoes the reattach
+                raw.update(json.loads(plan.read_text()))
                 R["tap_derive"]["collector_reattach"] = str(out / "collector_reattach.json")
             bad = {tn: v for tn, v in repick.items() if isinstance(v, dict)}
             if bad:
