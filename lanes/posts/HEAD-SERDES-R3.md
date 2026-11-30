@@ -1,0 +1,1 @@
+- 2026-11-29 19:00 PST DONE [HEAD-SERDES-R3] ot-run oth-ubuntu-1640895-1796007511 on outgoing-giraffe: rc=0 after 135 s, ended 03:00:40, log none, cmd: --priority die --hosts epyc8 --mem 32 --threads 8 --disk 4 --dir /srv/opentallas-scratch2/claude/HEAD-SERDES-R3/census -- bash /srv/opentall
