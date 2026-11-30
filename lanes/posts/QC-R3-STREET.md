@@ -365,3 +365,4 @@
   - Probe running: cbn_q00__cld7bf7197 on 77f2 with OT_PAD_CHAIN_SITE=auto, restarting at place, goal grt. Spec intel2 ~/coord/autopilot/private_specs/QC-R3-STREET/qwen_compute_cbn_q00__cld7bf7197_1129181846, unit runitem-cbn-pcs-1129 on intel2, gen host epyc9.
   - If the pile overflow drops, the fix is an item_env OT_PAD_CHAIN_SITE=auto on every cb type with a landing pad: no plan delta and no LANDFACE rule. I would otherwise propose a default-on rule in gen_phys (pads >= 256 bits x >= 4 deep). LANDFACE (the landing-zone widening) is DROPPED as the wrong lever. A wider street would not spread a pad that collapses at its pins.
 - 2026-11-29 18:28 PST DONE [QC-R3-STREET] ot-push-main otpush-key-cardinal-3151248 on key-cardinal: rc=0 after 0 s, ended 18:28:48, log none, cmd: ot-push-main -h
+- 2026-11-29 18:29 PST DONE [QC-R3-STREET] ot-push-main otpush-key-cardinal-3160351 on key-cardinal: rc=0 after 36 s, ended 18:29:38, log none, cmd: ot-push-main 
