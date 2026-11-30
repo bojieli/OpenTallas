@@ -20,3 +20,4 @@
   HBM (39): not attempted (parked).
   DIE-CLOCK ITEM (needs owner): die_clock.py default tree misses the 80 ps target: S81 c085 tap skew 1556 / 1339 ps (TT/FF), formF 680 / 610, KV 154 / 174, HEAD 111 / 127; S81 local seam pairs still time close to ideal.
   CAVEAT: where a name's best-FF record has no view on a live host the checked record is another counted record of that name (columns checked_record, checked_kit_ff).
+- 2026-11-30 00:14 PST DONE [PARENT-HOLD] ot-run oth-ubuntu-953816-1796023920 on renewed-glider: rc=0 after 2577 s, ended 08:14:50, log /srv/opentallas-scratch2/claude/PARENT-HOLD/qc3_TT.log, cmd: --hosts epyc9 --mem 120 --threads 8 --disk 60 --dir /srv/opentallas-scratch2/claude/PARENT-HOLD --max-wait 900 --priority die -- bash /srv/o
