@@ -676,3 +676,8 @@ cut_local	die	class_id	count	basis	source	prev_count	prev_basis	move
 2026-11-29 18:12 PST	QC	OPEN-CLASSES	77	pre-2100	catch-up sweep before the 11-29 21:00 cut; items 878; no review round ran 08:47-18:00, so a low new count is not convergence	75	0900-cut	RISE
 2026-11-29 18:12 PST	KV	OPEN-CLASSES	74	pre-2100	catch-up sweep before the 11-29 21:00 cut; items 867; no review round ran 08:47-18:00, so a low new count is not convergence	70	0900-cut	RISE
 2026-11-29 18:12 PST	FLEET	OPEN-CLASSES	66	pre-2100	catch-up sweep before the 11-29 21:00 cut; items 2467; no review round ran 08:47-18:00, so a low new count is not convergence	62	0900-cut	RISE
+2026-11-29 18:55 PST	S81	OPEN-CLASSES	90	fable-1847	FABLE-FLOW-1847 registered (26 candidates, closes, false class); items 2733	89	pre-2100	RISE
+2026-11-29 18:55 PST	HEAD	OPEN-CLASSES	64	fable-1847	FABLE-FLOW-1847 registered (26 candidates, closes, false class); items 496	61	pre-2100	RISE
+2026-11-29 18:55 PST	QC	OPEN-CLASSES	84	fable-1847	FABLE-FLOW-1847 registered (26 candidates, closes, false class); items 862	77	pre-2100	RISE
+2026-11-29 18:55 PST	KV	OPEN-CLASSES	75	fable-1847	FABLE-FLOW-1847 registered (26 candidates, closes, false class); items 932	74	pre-2100	RISE
+2026-11-29 18:55 PST	FLEET	OPEN-CLASSES	71	fable-1847	FABLE-FLOW-1847 registered (26 candidates, closes, false class); items 589	66	pre-2100	RISE
