@@ -358,7 +358,18 @@ def apply_marker(C, obj, expect_source, expect_event, pilot_item=None, no_pilot=
         # The die's CURRENT values survive the apply (APPLY-KEPT line in the warnings when the candidate carried another value)
         _fleet = {k: json.loads(json.dumps(d[k])) for k in FLEET_KEYS if k in d}
         _cand_fleet = {k: mc[k] for k in FLEET_KEYS if k in mc and k not in ("gen_hosts", "gen_host")}
+        _prev_tools_sha = d.get("tools_sha")
         HR._deep_set(d, mc)
+        # SHARED-CODE 11-29 (OWNER 11-28 "no pinned versions, one shared code base"; the 18:09 HEAD W13s apply re-pinned s81_head to its
+        # seal rt b71c5218e0b5): a candidate's tools_sha is the rt its tree was sealed / gated on, not a die pin.  The die keeps following
+        # rt/current; the seal rt is recorded as tools_sha_sealed.  Running kits keep their launch snapshot, and a bind made on another
+        # rt keeps its generators through kit_wave.bind_rt_follow.  A candidate that must pin sets config.tools_sha_pin true.
+        _seal = mc.get("tools_sha")
+        if (isinstance(_seal, str) and re.fullmatch(r"[0-9a-f]{12,40}", _seal) and mc.get("tools_sha_pin") is not True):
+            d["tools_sha"] = "current"
+            d["tools_sha_sealed"] = _seal
+            warnings.append(f"APPLY-KEPT tools_sha: the die follows rt/current (was {_prev_tools_sha!r}); the candidate seal rt {_seal[:12]} "
+                            "is kept as tools_sha_sealed (config.tools_sha_pin true pins it)")
         for _k, _v in _fleet.items():
             if _k in ("gen_hosts", "gen_host"):
                 continue
