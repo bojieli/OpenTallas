@@ -2895,6 +2895,28 @@ def pad_abut_strip_config(mk, kd):
     return mk[:m.start()] + m.group(1) + "/work/pre_final_chain.tcl" + mk[m.end():]
 
 
+def macro_port_chain_place(kd, t, macros):
+    """MACRO-PORT-CHAIN (QC-R3-PHYSB-F 11-30), opt-in plan partition_types.<t>.macro_port_chain {cell, port_cell,
+    pitch_um}: a hard-wrapper tile whose only cell area is a strip beside its one macro.  The resizer puts the repair
+    buffers of a block-port <-> macro-pin net over the macro (DPL-0033; legalised with a wide window: TT -613 ps), so
+    macro_port_chain.tcl, appended to face_flops.tcl (PRE_GLOBAL_PLACE, before buffer_ports / repair_design), seats
+    each such net's buffer chain along the strip.  Non-inverting buffers only.  Absent = byte-identical kit."""
+    c = t.get("macro_port_chain")
+    if not c:
+        return False
+    if not macros:
+        raise ValueError("macro_port_chain: the type places no macro")
+    for name in ("macro_port_chain.tcl", "macro_port_chain_reseat.tcl"):
+        shutil.copyfile(Path(__file__).with_name(name), kd / name)
+    release = kd / "face_flops_release.tcl"
+    release.write_text(release.read_text() + "\nuplevel #0 {source /work/macro_port_chain_reseat.tcl}\n")
+    hook = kd / "face_flops.tcl"
+    hook.write_text(hook.read_text() + "\n# MACRO-PORT-CHAIN (QC-R3-PHYSB-F)\n"
+                    f"set ::mpc_cfg_cell {c['cell']}\nset ::mpc_cfg_port_cell {c['port_cell']}\n"
+                    f"set ::mpc_cfg_pitch_um {float(c['pitch_um']):g}\nuplevel #0 {{source /work/macro_port_chain.tcl}}\n")
+    return True
+
+
 def pad_bump_dt_tcl(bumps):
     """S81-PMATX-DT: PRE_GLOBAL_PLACE Tcl marking the nets of the macro_pin pads dont_touch.  A marked net must be
     the direct pad net (its port BTerm + exactly one ITerm of the pad's macro master, an output for an output pad and an
@@ -5609,6 +5631,16 @@ MACRO_HALO_PROC = """proc ot_macro_halo {name h_um} {
   }
   puts "OT_MACRO_HALO $name ${h_um}um placement blockages $n"
 }"""
+
+
+def macro_rows_halo_cfg(t):
+    """partition_types.<t>.macro_rows_halo_um [x, y] (um): ORFS MACRO_ROWS_HALO_X/Y of this kit (tapcell cut_rows keep-off
+    round macros; asap7 default 2 2).  QC-R3-PHYSB-F 11-30: a hard-wrapper kit whose only cell area is a thin strip beside
+    the macro loses half its rows to the default (phy_serdes_b: 7 rows, 14 at 0.27).  Absent = byte-identical kit."""
+    h = t.get("macro_rows_halo_um")
+    if h is None:
+        return []
+    return [f"export MACRO_ROWS_HALO_X = {float(h[0]):g}", f"export MACRO_ROWS_HALO_Y = {float(h[1]):g}"]
 
 
 def macro_halo_ring(t):
@@ -9239,7 +9271,8 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
            *(["export POST_GLOBAL_PLACE_TCL = /work/forest_recluster.tcl"] if forest else []),
            *([f"export ADDITIONAL_LEFS = {' '.join(mlef)}", f"export ADDITIONAL_LIBS = {' '.join(mlib)}",
               "export MACRO_PLACEMENT_TCL = /work/macro_place.tcl"] if macros else []),
-           *(["export PRE_MACRO_PLACE_TCL = /work/macro_skip_rtlmp.tcl"] if macros and _macros_all_plan_fixed(t) else [])]
+           *(["export PRE_MACRO_PLACE_TCL = /work/macro_skip_rtlmp.tcl"] if macros and _macros_all_plan_fixed(t) else []),
+           *(macro_rows_halo_cfg(t) if macros else [])]
     if macros:
         macro_script = "\n".join(mplace) + "\n"
         if os.environ.get("OT_S81_SVC_LIVE_SITES") == "1":
@@ -9663,6 +9696,7 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
         (kd / "config.mk").write_text(mk.rstrip("\n") + "\nexport OT_R8_CORE_SEAT = 1\n")
     tail_copy_place(kd)
     pad_chain_site_place(kd, cap_um=pad_chain_pitch_cap_um(P.budgets))
+    macro_port_chain_place(kd, t, macros)
     if core_link_pipe_place(P.raw, tn):
         shutil.copyfile(Path(__file__).with_name("lp_even.tcl"), kd / "lp_even.tcl")
         mk = (kd / "config.mk").read_text()

@@ -7687,6 +7687,39 @@
       "type": "number",
       "minimum": 0
      },
+     "macro_rows_halo_um": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+       "type": "number",
+       "minimum": 0
+      }
+     },
+     "macro_port_chain": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "cell",
+       "port_cell",
+       "pitch_um"
+      ],
+      "properties": {
+       "cell": {
+        "type": "string",
+        "pattern": "^BUFx[0-9A-Za-z_]+$"
+       },
+       "port_cell": {
+        "type": "string",
+        "pattern": "^BUFx[0-9A-Za-z_]+$"
+       },
+       "pitch_um": {
+        "type": "number",
+        "minimum": 20,
+        "maximum": 400
+       }
+      }
+     },
      "hard_cores_deferred": {
       "type": "array"
      },

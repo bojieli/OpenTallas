@@ -1997,6 +1997,15 @@ SCHEMA["properties"]["partitions"]["items"]["properties"]["spare_ends"] = {
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["ft_spread"] = {"type": "boolean"}
 # FT-HOP-M2-WIRE 11-12 (GEN-CLASS-1): per-type repeater pitch of the ft-station hop nets (gen_phys FT_HOP_MAXWIRE_UM; 0 = off)
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["ft_hop_maxwire_um"] = {"type": "number", "minimum": 0}
+# QC-R3-PHYSB-F 11-30: per-type ORFS MACRO_ROWS_HALO_X/Y (gen_phys.macro_rows_halo_cfg); absent = platform 2 2
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["macro_rows_halo_um"] = {
+    "type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number", "minimum": 0}}
+# QC-R3-PHYSB-F 11-30: seated buffer chains port <-> macro pin along the strip beside a wrapper's macro
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["macro_port_chain"] = {
+    "type": "object", "additionalProperties": False, "required": ["cell", "port_cell", "pitch_um"],
+    "properties": {"cell": {"type": "string", "pattern": "^BUFx[0-9A-Za-z_]+$"},
+                   "port_cell": {"type": "string", "pattern": "^BUFx[0-9A-Za-z_]+$"},
+                   "pitch_um": {"type": "number", "minimum": 20, "maximum": 400}}}
 # Explicit source-synchronous data pads retain declared budgets on their actual PHY clock.
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["clock"]["properties"]["pad_clock"]["properties"]["pins"]["items"]["properties"]["data_inputs"] = {
     "type": "array", "minItems": 1, "items": {"type": "object", "additionalProperties": False,
