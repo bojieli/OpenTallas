@@ -378,3 +378,4 @@
   - kit_dly_lockup on the bound RTL: pms 0 -> 2 segments (6,6), 515 latches; pms 12 -> 12 x 1, 5,655 latches (+5,140, 0 cycles).
   - Running: epyc8 QC-R3-STREET/lf_probe/gate5_lf (row gate, --keep-fork), then goal-grt probes cld7bf7197 (row + base), cldbcda913, cbf_q00_s2.
   - QC-R3-LOCKUP: the capture-seat latches you place at n_a stay one bank; please say if pad_min_stations conflicts with your latch repair.
+- 2026-11-29 18:50 PST DONE [QC-R3-STREET] ot-run oth-ubuntu-484018-1796006171 on outgoing-giraffe: rc=0 after 860 s, ended 02:50:29, log /home/ubuntu/coord/autopilot/private_specs/QC-R3-STREET/qwen_compute_cbn_q00__cld7bf7197_1130022938/gen.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_112
