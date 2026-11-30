@@ -40824,7 +40824,7 @@
    "derive_exclude_hosts": [
     "epyc2"
    ],
-   "launch_plan_review_required": true,
+   "launch_plan_review_required": false,
    "reviewed_station_floorplan": {
     "col_h10_r2__t1__clac068e56": {
      "event": "c085ccb76d",
@@ -41279,7 +41279,8 @@
      "ot_s81sl_leaf__t17": "u_lf.u_vn.u_b:725.76:881.28,u_lf.u_vs:216.0:604.8,u_lf.u_vn.u_a:734.4:699.84,u_lf.u_vq:397.44:622.08,u_lf.u_vsw:190.08:371.52",
      "ot_s81sl_leaf__t50": "u_lf.u_vp.u_b0:302.4:920.16,u_lf.u_vp.u_b1:302.4:868.32"
     }
-   }
+   },
+   "launch_plan_review_required_prev_intr3_1129": true
   },
   "s81_head": {
    "enabled": true,
