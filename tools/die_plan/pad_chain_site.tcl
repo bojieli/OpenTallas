@@ -167,6 +167,14 @@ proc pcs_cap_need {len rb cap} {
 proc pcs_cap_ok {len rb n cap} {
   return [expr {$rb <= $cap * (1 + 1e-9) && [pcs_cap_need $len $rb $cap] <= $n}]
 }
+# PAD-CHAIN-ZERO (QC-R3-CBPILE 11-30): a kit that has pad chains and sites none says so.  fail = no chain has an anchored launch
+# (every one is no_launch / broken): the siting was disabled by something upstream (OT_TOOLPLACE_UNSEAT released the launch seats:
+# cbf_q00_s2, cbn_q00 0 of 514, the 515 x 12 pad collapsed onto its capture window, GRT overflow 148k / 45k).  warn = 0 sited with
+# other causes too (captures GPL still owns: st_b, hc, glue, su_c today), report only.  OT_PAD_CHAIN_ZERO=warn never fails.
+proc pcs_zero_verdict {total sited kept nolaunch broken} {
+  if {$total == 0 || $sited > 0 || $kept > 0} { return ok }
+  return [expr {$nolaunch + $broken == $total ? "fail" : "warn"}]
+}
 proc pcs_run {} {
   set mode [expr {[info exists ::env(OT_PAD_CHAIN_SITE)] ? $::env(OT_PAD_CHAIN_SITE) : "unsited"}]
   if {$mode eq "off" || $mode eq "0"} { puts "OT_PAD_CHAIN_SITE off"; return }
@@ -299,6 +307,14 @@ proc pcs_run {} {
   set bb {}; dict for {bus w} $bybus { lappend bb [format "%s %.0f" $bus $w] }
   puts [format "OT_PAD_CHAIN_SITE mode %s%s chains %d of %d sited (%d cells, %d stale plan-sited re-sited) kept_plan_sited %d broken %d no_launch %d no_capture %d (soft only %d) max_hop %.1f um over_%g %d in_halo %d | worst hop per bus: %s" \
           $mode [expr {$dry ? " DRY" : ""}] $nchain [dict size $cff] $ncell $stale $kept $broken $nolaunch $nocap $softonly $maxhop $hop_um $over $inside [join $bb ", "]]
+  set zv [pcs_zero_verdict [dict size $cff] $nchain $kept $nolaunch $broken]
+  if {!$dry && $zv ne "ok"} {
+    set zm "OT_PAD_CHAIN_ZERO [string toupper $zv]: [dict size $cff] pad chains, 0 sited (no_launch $nolaunch broken $broken no_capture $nocap)"
+    puts $zm
+    if {$zv eq "fail" && !([info exists ::env(OT_PAD_CHAIN_ZERO)] && $::env(OT_PAD_CHAIN_ZERO) eq "warn")} {
+      error "$zm: no chain has a FIRM launch (released launch seats? OT_TOOLPLACE_UNSEAT); OT_PAD_CHAIN_ZERO=warn overrides"
+    }
+  }
   if {$cap_um > 0} {
     set cbb {}; dict for {bus r} $capbus { lassign $r span d need; lappend cbb [format "%s span %.0f D %d needs %d" $bus $span $d $need] }
     puts [format "OT_PAD_CHAIN_PITCH_CAP %g um: %d chains over the cap at their depth (kept, +pad stages on the latency group) %d sited chains with a hop over the cap after snap | %s" \

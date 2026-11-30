@@ -151,3 +151,17 @@ foreach n {{u_bound.u_pd12_na_i00_57_sg1.r\[0\]$_DFF_P_} {u_bound.u_pd12_na_i00_
 def test_capture_walk_passes_hop_lockup_latches():
     body = proc("pcs_captures")
     assert "[pcs_isseq $c] && ![tcs_isrep $c]" in body          # a u_fl_* latch is walked through, not counted as a soft capture
+
+
+@needs_tclsh
+def test_zero_sited_chains_fail_only_when_no_launch_is_anchored(tmp_path):
+    """total sited kept no_launch broken: the released-seat kits (cbf_q00_s2 / cbn_q00 0 of 514, all no_launch) fail; soft-capture
+    zeros (glue 926, slw_su_c 1043 + 543) only warn; a kit with no chains, or with sited / plan-kept chains, is ok."""
+    out = tcl(tmp_path, ["pcs_zero_verdict"], """
+foreach c {{514 0 0 514 0} {10 0 0 6 4} {926 0 0 0 0} {1586 0 0 1043 0} {0 0 0 0 0} {514 514 0 0 0} {20 0 20 0 0}} { puts [pcs_zero_verdict {*}$c] }""")
+    assert out == ["fail", "fail", "warn", "warn", "ok", "ok", "ok"]
+
+
+def test_zero_verdict_is_applied_to_real_runs_only():
+    body = proc("pcs_run")
+    assert "if {!$dry && $zv ne \"ok\"}" in body and "error \"$zm" in body
