@@ -44,3 +44,11 @@ def test_skew_decides():
     r = dict(data=300, wire=100, buf_ps=0, skew=-250, avail=833, slack=-200, latch=False, levels=0, logic_ps=0, maxslew=10,
              stage_ps=100, maxfan=1, stage_fan=1, length=100, span=100, maxhop=100, macro_end=False, setup=0, reset=False)
     assert pc.classify(r) == ("d-SKEW", "cross-tap")
+
+
+def test_time_borrowing_table_is_not_path_data(tmp_path):
+    f = tmp_path / "r.rpt"
+    f.write_text(REPORT.replace("Path Type: max\n", "Path Type: max\n\nTime Borrowing Information\n  clock network delay   1.00\n"
+                                "  library setup time    -5.00\n"))
+    (p,) = list(pc.parse_paths(str(f)))
+    assert p["setup"] == -20 and p["slack"] == -357

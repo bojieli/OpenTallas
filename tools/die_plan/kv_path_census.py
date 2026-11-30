@@ -40,6 +40,9 @@ def parse_block(b):
     sec = 'launch'
     for line in b:
         s = line.strip()
+        # the time-borrowing table of a latch endpoint repeats these labels with the number last: not part of the path
+        if s.startswith(('library ', 'clock reconvergence', 'time given', 'clock network')):
+            continue
         if s.startswith('Endpoint:'):
             p['end'] = s.split(None, 1)[1]
         elif s.startswith('Path Group:'):
