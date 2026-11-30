@@ -245,6 +245,13 @@ def unit(so, hint=None, counted=False):
             d = os.path.dirname(d)
             if os.path.isfile(os.path.join(d, "base", "6_final.odb")):
                 odb = os.path.join(d, "base", "6_final.odb"); break
+    if (not odb or not os.path.isfile(odb)) and inp.get("design"):
+        # a sealed job: the record names paths inside its sandbox; the DB lies beside the sign-off directory, <work>/run/results/<platform>/<design>/base,
+        # and was written before the record
+        found = [q for q in glob.glob(os.path.join(os.path.dirname(os.path.dirname(so)), "run", "results", "*", glob.escape(str(inp["design"])), "base", "6_final.odb"))
+                 if os.path.getmtime(q) <= os.path.getmtime(so) + 2]
+        if len(found) == 1:
+            odb = found[0]
     if not odb or not os.path.isfile(odb) or os.path.getsize(odb) < 1 << 20:
         o["err"] = "no routed DB %%s" %% odb; return o
     dbd, sod = os.path.dirname(os.path.realpath(odb)), os.path.dirname(so)

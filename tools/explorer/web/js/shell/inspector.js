@@ -20,6 +20,18 @@ function metricTiles(m) {
   if (!T.length) return null;
   return h('div.metrics', T.map(([k, v, u, good]) => h('div.metric' + (good ? (good(v) ? '.good' : '.bad') : ''), h('small', k), h('b', typeof v === 'number' ? (k === 'Cells' ? fmtCount(v) : fmt(v, /Setup|Hold/.test(k) ? 1 : 0)) : String(v), u ? ' ' + u : ''))));
 }
+// The record as exported: numbers and statuses are shown as recorded; probe-through, port hold and LEC never hide a record.
+function recordSection(s) {
+  if (!s) return sec('Sign-off record', null, h('p.note', { style: { margin: 0 }, dataset: { testid: 'record-none' } }, 'No exported sign-off record carries figures for this design.'));
+  const ps = (v) => (v == null ? 'not recorded' : fmt(v, 1) + ' ps');
+  const defects = s.known_defect || [];
+  return sec('Sign-off record', null,
+    defects.length ? h('div.banner.bad', { dataset: { testid: 'record-defect' } }, h('div', h('b', 'Known defect. '), defects.map((d) => d.class + (d.text ? ': ' + d.text : '')).join(' · '))) : null,
+    kv([['known defect', defects.length ? defects.map((d) => d.class).join(', ') : 'none recorded'], ['setup TT (WNS)', ps(s.tt_setup_wns_ps)], ['hold FF (WNS)', ps(s.ff_hold_wns_ps)],
+      ['internal hold', s.internal_hold_wns_ps == null ? null : ps(s.internal_hold_wns_ps)], ['port hold', s.port_hold || 'not recorded'], ['parent check', s.parent_check || 'not run'],
+      ['DRC', s.drc == null ? 'not recorded' : String(s.drc)], ['probe-through', s.probe_through ? 'yes (estimate mode past triage stops)' : 'no'], ['LEC', s.lec || 'none exported'],
+      ['record verdict', s.verdict || 'not recorded'], ['export unit', h('span.mono', s.unit)], ['record', s.record ? h('span.mono', s.record.slice(0, 16) + '…') : null]]));
+}
 function actions(n, view) {
   const A = [];
   const lvl = n.level, pack = n.layout && n.layout.store;
@@ -70,7 +82,8 @@ function nodeDetails(R, view, inst) {
     st.reason ? h('p.note', st.reason) : null,
     st.state === 'pending archive' ? h('div.banner', { dataset: { testid: 'pending-archive' } }, h('div', h('b', R.signoff_basis === 'deferred' ? 'Current archive pending. ' : 'Current archive status. '), `The count credits this design, but the AGIdock archive does not hold all of it: missing ${((st.pending || {}).missing || []).join(', ')}${(st.pending || {}).path ? ' in ' + st.pending.path : ''}. The current-plan archive requires its database, view files and signoff.json.`)) : null,
     st.archive && !n.superseded ? h('p.note', { dataset: { testid: 'archived-at' } }, `Counted from the AGIdock archive: ${st.archive.path || st.archive.basis}`) : null, actions(n, view))];
-  const mt = metricTiles(st.metrics); if (mt) out.push(sec('Sign-off metrics', null, mt));
+  const mt = metricTiles(st.metrics); if (mt) out.push(sec(R.signoff_basis ? 'Sign-off metrics' : 'Current build metrics', null, mt));
+  if (R.signoff_basis || R.signoff_record) out.push(recordSection(R.signoff_record));
   out.push(sec('Routed layout', null, layoutFacts(n.layout, R.sources), R.packs && R.packs.history.length > 1 ? h('p.note', `${R.packs.history.length} closures in the store; newest ${R.packs.latest}.`) : null));
   if (isType) {
     const places = R.placements || [];

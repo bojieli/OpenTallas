@@ -74,3 +74,20 @@ def test_release_held_follows_the_central_hold_list(tmp_path):
     L = dict(units={n: dict(state='meta', host='epyc7', signoff='/k/%s/signoff/signoff.json' % n) for n in 'abc'})
     assert AE.release_held(L, str(tsv)) == 1
     assert [bool(L['units'][n].get('counted')) for n in 'abc'] == [True, False, False]
+
+
+def test_sealed_job_record_finds_the_database_beside_its_signoff_directory(tmp_path):
+    work = tmp_path / 'claude' / 'job' / 'work'
+    base = work / 'run' / 'results' / 'asap7' / 'dp_x' / 'base'
+    base.mkdir(parents=True)
+    (base / '6_final.odb').write_bytes(b'\0' * (2 << 20))
+    os.utime(base / '6_final.odb', (1, 1))
+    (work / 'signoff').mkdir()
+    so = work / 'signoff' / 'signoff.json'
+    so.write_text(json.dumps(dict(_rec(), inputs=dict(design='dp_x', base='/gone/base'))))
+    u, = _probe(tmp_path, 'counted', dict(paths=[str(so)]))
+    assert 'err' not in u and u['odb'] == str(base / '6_final.odb')
+    os.utime(base / '6_final.odb', None)                    # newer than the record: not the database it signed
+    os.utime(so, (1, 1))
+    u, = _probe(tmp_path, 'counted', dict(paths=[str(so)]))
+    assert u['err'].startswith('no routed DB')
