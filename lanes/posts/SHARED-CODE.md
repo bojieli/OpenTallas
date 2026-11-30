@@ -281,3 +281,4 @@
   - Lane job done. Open for others:
   - the bind.f raw-text readers (kit_wave source staging, kit_store, source_follow, publish_apply) still use the original absolute paths (BINDF-PORTABLE follow-up, not started);
   - integrator scripts that import rt/<sha> directly are lane-owned.
+- 2026-11-29 18:32 PST DONE [shared-code] ot-push-main otpush-key-cardinal-3236784 on key-cardinal: rc=0 after 71 s, ended 18:32:05, log none, cmd: ot-push-main 
