@@ -47,6 +47,7 @@ import re
 import socket
 import subprocess
 import sys
+import tempfile
 import time
 
 RT = os.path.realpath(os.environ.get("OT_RT_CURRENT", "/srv/opentallas-scratch2/claude/rt/current"))   # FLOW-NOADV-R3: pinned sha dir
@@ -394,15 +395,20 @@ def patch_rc_wire_cal(kit, rtr, rec, dry=False, roots=None):
         e = doc.get("dies", {}).get(die)
         if not e or not e.get("default"):
             return False
-        r = subprocess.run([sys.executable, "-I", "-B", mod, "emit", "--cal", cal, "--die", die, "--kit-rc", rc_kit, "--out", "/dev/stdout"],
-                           capture_output=True, timeout=120)
-        if r.returncode or b"set_wire_rc -signal" not in r.stdout:
-            raise ValueError((r.stderr or r.stdout).decode(errors="replace").strip()[-200:])
+        # emit to a scratch file (the CLI also prints a status line, which must never land in the Tcl)
+        with tempfile.TemporaryDirectory() as tmp:
+            f = os.path.join(tmp, "rc_wire_cal.tcl")
+            r = subprocess.run([sys.executable, "-I", "-B", mod, "emit", "--cal", cal, "--die", die, "--kit-rc", rc_kit, "--out", f],
+                               capture_output=True, timeout=120)
+            if r.returncode or not os.path.isfile(f):
+                raise ValueError((r.stderr or r.stdout).decode(errors="replace").strip()[-200:])
+            with open(f, "rb") as fh:
+                new = fh.read()
+        if b"set_wire_rc -signal" not in new:
+            raise ValueError("emit wrote no set_wire_rc")
     except Exception as exc:                             # noqa: BLE001 - never stops a stage; the kit keeps its table
         rec.setdefault("kept_old", []).append(f"rc_wire_cal.tcl: {type(exc).__name__}: {exc}")
         return False
-    new = r.stdout[r.stdout.index(b"# rc_wire_cal.tcl"):]
-    new = new[:new.rindex(b"\n") + 1]
     rec["replaced"].append({"file": "rc_wire_cal.tcl", "src": f"tools/die_plan/rc_wire_cal.json v{doc.get('version')} die {die}", "old": "", "new": blob_id(new)[:12], "from": "always-patch"})
     if not dry:
         _put(out, new)

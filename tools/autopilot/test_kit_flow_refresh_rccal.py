@@ -35,6 +35,7 @@ def test_added_and_scaled(tmp_path):
     s = json.loads((REPO / "tools/die_plan/rc_wire_cal.json").read_text())["dies"]["qwen_kvsys"]["scales"]
     t = (k / "rc_wire_cal.tcl").read_text()
     assert f"-signal -resistance {0.02 * s['r_signal']:.6E} -capacitance {0.1 * s['c_signal']:.6E}" in t
+    assert all(ln.startswith(("#", "set_wire_rc ")) for ln in t.splitlines() if ln)   # sourceable Tcl only
     assert run(k)[0] is False                      # never replaced
 
 
