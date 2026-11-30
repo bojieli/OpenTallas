@@ -1,3 +1,5 @@
+import base64
+import gzip
 import json
 import pathlib
 import sys
@@ -51,3 +53,19 @@ def test_server_prefers_the_clean_export_and_shows_the_defect(tmp_path, monkeypa
     only = server.signoff_record(dict(die='s81', name='x', archive=dict(units=['x__ax_9'])))
     assert only['known_defect'][0]['class'] == 'C-FUNC'
     assert server.signoff_record(dict(die='s81', name='absent', archive={})) is None
+
+
+def test_legacy_export_takes_its_figures_from_the_signed_store(tmp_path, monkeypatch):
+    rid = 'a' * 64
+    arch = tmp_path / 'a.json'
+    arch.write_text(json.dumps(dict(export=[], agidock_index_tsv='die\telement\tkind\trecord\tdb\trtx_db\ns81\tx\tc\t%s\t\t/r/s81/x/6_final.odb' % rid)))
+    (tmp_path / 'records' / 'aa').mkdir(parents=True)
+    blob = base64.b64encode(gzip.compress(json.dumps(_rec()).encode())).decode()
+    with gzip.open(tmp_path / 'records' / 'aa' / (rid + '.json.gz'), 'wt') as f:
+        json.dump(dict(signoff_json=blob), f)
+    monkeypatch.setattr(server, 'ARCHIVE_INDEX', arch)
+    monkeypatch.setattr(server, 'DEFECTS', tmp_path / 'none.json')
+    monkeypatch.setattr(server, 'SIGNED_STORE', tmp_path)
+    monkeypatch.setattr(server, '_SIG', dict(key=None, by_unit={}, by_name={}, defects={}))
+    got = server.signoff_record(dict(die='s81', name='x', archive=dict(units=['x'])))
+    assert got['record'] == rid and got['tt_setup_wns_ps'] == 12.5 and got['unit'] == 'x'

@@ -8,7 +8,7 @@ layout_store, die_compose, coverage) and the token / data-flow records.  Environ
 explorer2.env): FLEET_VIZ_STATE, FLEET_VIZ_REPO, LV_STORE, DESIGN_INDEX, TOKEN_DESIGN_MAP; optional EXPLORER_STATE (own
 cache dir for composition manifests), DATAFLOW_DATA, TOKEN_DATA.  No pollers, no ssh, standard library + brotli.
 """
-import argparse, gzip, hashlib, json, os, pathlib, re, subprocess, sys, threading, time
+import argparse, base64, gzip, hashlib, json, os, pathlib, re, subprocess, sys, threading, time
 from collections import Counter, defaultdict
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs, unquote
@@ -18,6 +18,8 @@ FV = HERE.parent / 'fleet_viz'
 sys.path.insert(0, str(FV))
 import design_service, layout_service, coverage, die_compose   # noqa: E402  (the engines)
 import any_plan_records as APR, design_index   # noqa: E402  (EXPLORER-STORE-R1: signed records of every plan)
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / 'tools'))
+import record_meta   # noqa: E402
 sys.path.insert(0, str(HERE))
 import refresh_data   # noqa: E402
 
@@ -680,6 +682,7 @@ def census_records(census, nodes, layouts, source_archives=None, bodies_by_unit=
 # are fields of the record, shown as recorded.  Figures: the archive host's listing (archive_index.py signoff_summary); known defects:
 # tools/record_defects.py (the count's own hold / revoke lists).
 DEFECTS = pathlib.Path(os.environ.get('RECORD_DEFECTS', OWN / 'record_defects.json'))
+SIGNED_STORE = pathlib.Path(os.environ.get('OT_SIGNED_STORE', os.path.expanduser('~/coord/signed-store')))
 _SIG = dict(key=None, by_unit={}, by_name={}, defects={})
 _DIE_DIRS = dict(qwen_compute=('qwen_compute', 'Qwen_ROM'), qwen_kvsys=('qwen_kvsys', 'Qwen_ROM'), s81=('s81', 'DeepSeek_ROM'),
                  s81_head=('s81_head', 'DeepSeek_ROM'), hbm=('hbm', 'HBM_accelerator'))
@@ -697,6 +700,25 @@ def _signoff_tables():
     return _SIG
 
 
+def _stored_summaries(die, units):
+    """older exports carry a manifest.json and no signoff.json: take the same record from the signed store (INDEX record sha)"""
+    wanted = set(units)
+    out = []
+    for row in APR.parse_index((_json_file(ARCHIVE_INDEX) or {}).get('agidock_index_tsv')) if wanted else ():
+        path = row.get('rtx_db') or row.get('db') or ''
+        rid = row.get('record') or ''
+        if row.get('die') != die or path.count('/') < 2 or path.rsplit('/', 2)[-2] not in wanted or not re.fullmatch('[a-f0-9]{64}', rid):
+            continue
+        try:
+            with gzip.open(SIGNED_STORE / 'records' / rid[:2] / (rid + '.json.gz'), 'rt') as f:
+                entry = json.load(f)
+            rec = json.loads(gzip.decompress(base64.b64decode(entry['signoff_json'])))
+        except (OSError, EOFError, ValueError, KeyError, TypeError):
+            continue
+        out.append(dict(die=die, name=path.rsplit('/', 2)[-2], mtime=0, signoff_summary=record_meta.summarize(rec, rid)))
+    return out
+
+
 def signoff_record(r):
     """the sign-off fields of a record: the exported unit it stands on (clean before defective, then newest), or None when no export
     carries a signoff.json.  known_defect is [] when the count's lists name none."""
@@ -705,6 +727,8 @@ def signoff_record(r):
     found = [T['by_unit'][die, u] for u in units if (die, u) in T['by_unit']]
     if not found:
         found = [e for dd in _DIE_DIRS.get(die, (die,)) for e in T['by_name'].get((dd, r.get('name')), [])]
+    if not found:
+        found = _stored_summaries(die, units)
     if not found:
         return None
     bad = lambda e: (T['defects'].get('%s/%s' % (e['die'], e['name'])) or {}).get('defects') or []
