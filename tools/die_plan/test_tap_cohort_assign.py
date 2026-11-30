@@ -647,3 +647,20 @@ def test_new_mutants_are_killed():
                 killed = True
                 break
         assert killed, f"mutant survived: {old!r}"
+
+
+def test_as_built_follower_relay_moves_to_the_tap_of_its_flops(tmp_path):
+    """P-TAP-MODEL-UNDERREAD follower miss: a relay seated by tap clk but resetting flops on clk_t1 stretches the clk_t1 box (CTS ct_follow)"""
+    sinks = [("u_g/q0", 390.0, 0.0), ("u_rrl_7/q", 5.0, 0.0), ("a", 395.0, 0.0), ("b", 380.0, 0.0), ("c", 10.0, 0.0)]
+    f = tmp_path / "f.tsv"
+    f.write_text("u_rrl_7/q\ta\nu_rrl_7/q\tb\nu_rrl_7/q\tc\n")
+    follow = T.read_followers(f)
+    assert follow == [("u_rrl_7/q", ["a", "b", "c"])]
+    group = "^(u_g)[/.]"
+    base = T.as_built(sinks, TAPS2, group, {"u_g": "clk_t1"})
+    assert base["per_tap"]["clk_t1"]["box_wh"] == 15.0 and base["followers_moved"] == 0
+    r = T.as_built(sinks, TAPS2, group, {"u_g": "clk_t1"}, follow)
+    assert r["followers"] == 1 and r["followers_moved"] == 1 and r["per_tap"]["clk_t1"]["box_wh"] == 390.0 and r["per_tap"]["clk_t1"]["load"] == 4, r
+    # no group mode -> clock_taps.tcl runs no follower pass; a relay that is itself a group member never follows
+    assert T.as_built(sinks, TAPS2, "", None, follow)["followers_moved"] == 0
+    assert T.as_built(sinks, TAPS2, "^(u_g|u_rrl_7)[/.]", {"u_g": "clk_t1", "u_rrl_7": "clk"}, follow)["followers_moved"] == 0

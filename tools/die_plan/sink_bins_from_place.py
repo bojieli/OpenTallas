@@ -9,6 +9,8 @@ fclk_in* ring flops are not on those nets), and writes the bins file in the exis
 {bin_um, n, bins: [[x_centre, y_centre, count]], type, placed_kit, source}.
 
   dump  ODB OUT.tsv [--image openroad/orfs:latest]   (docker OpenROAD; one line per sink: net inst master x y, um)
+        [--follow OUT.follow.tsv [--follow-re RE]]: also the follower edges clock_taps.tcl ct_follow votes on (relay, register reached
+        through its output buf/inv tree), in instance order, for tap_cohort_assign.py --as-built --followers (P-TAP-MODEL-UNDERREAD)
   bins  TSV --type T --out FILE [--bin-um 10.8] [--placed-kit K] [--source S] [--native-only]
         --native-only: drop the plan-row instances (sink_bins_compose.ROW_INST_RE: stations, lane pads, hop lockups, landing
         rings), so the file holds native logic only and sink_bins_compose.py adds the rows at their sites (FABLE-CBC-QK-0130 s7)
@@ -26,6 +28,7 @@ import tempfile
 from pathlib import Path
 
 NET_RE = r"^clk(_t[0-9]+)?$"
+FOLLOW_RE = r"(?:^|[/.])(u_rrl_[0-9]+)[/.]"      # clock_taps.tcl default OT_TAP_FOLLOW_RE
 
 TCL = r"""read_db /in/db.odb
 set blk [ord::get_db_block]
@@ -46,10 +49,53 @@ close $f
 """ % NET_RE
 
 
-def dump(odb, out, image="openroad/orfs:latest"):
+# clock_taps.tcl ct_follow, as a read-only dump: for every instance matching the follow regex that has a die-clock input pin, walk its
+# output nets through BUF / INV / HB cells and write one line per die-clock-clocked instance input reached (one vote each).
+FOLLOW_TCL = r"""proc clk_pin {inst} {
+  foreach it [$inst getITerms] {
+    set n [$it getNet]
+    if {$n ne "NULL" && $n ne "" && [regexp {%s} [$n getName]] && [[$it getMTerm] getIoType] eq "INPUT"} { return $it }
+  }
+  return ""
+}
+set fre {@FOLLOW_RE@}
+set f [open /out/follow.tsv w]
+foreach inst [$blk getInsts] {
+  if {![regexp -- $fre [$inst getName]] || [clk_pin $inst] eq ""} continue
+  set seen {}; set todo {}
+  foreach it [$inst getITerms] { if {[[$it getMTerm] getIoType] eq "OUTPUT" && [$it getNet] ne "NULL"} { lappend todo [$it getNet] } }
+  while {[llength $todo]} {
+    set n [lindex $todo 0]; set todo [lrange $todo 1 end]
+    if {[dict exists $seen [$n getName]]} continue
+    dict set seen [$n getName] 1
+    foreach it [$n getITerms] {
+      if {[[$it getMTerm] getIoType] ne "INPUT"} continue
+      set li [$it getInst]
+      if {[regexp {^(BUF|INV|HB)} [[$li getMaster] getName]]} {
+        foreach o [$li getITerms] { if {[[$o getMTerm] getIoType] eq "OUTPUT" && [$o getNet] ne "NULL"} { lappend todo [$o getNet] } }
+        continue
+      }
+      if {[clk_pin $li] ne ""} { puts $f "[$inst getName]\t[$li getName]" }
+    }
+  }
+}
+close $f
+""" % NET_RE
+
+
+def dump_tcl(follow_re=None):
+    """the dump script; follow_re (None / "" = off) appends the follower-edge dump"""
+    if not follow_re:
+        return TCL
+    if follow_re.count("{") != follow_re.count("}"):
+        raise SystemExit("follow regex has unbalanced braces: " + follow_re)
+    return TCL + FOLLOW_TCL.replace("@FOLLOW_RE@", follow_re)
+
+
+def dump(odb, out, image="openroad/orfs:latest", follow=None, follow_re=FOLLOW_RE):
     odb = Path(odb).resolve(); out = Path(out).resolve()
     with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR")) as td:
-        Path(td, "dump.tcl").write_text(TCL)
+        Path(td, "dump.tcl").write_text(dump_tcl(follow_re if follow else None))
         cmd = ["docker", "run", "--rm", "-v", f"{odb}:/in/db.odb:ro", "-v", f"{td}:/out", image, "bash", "-lc",
                "source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; openroad -no_init -exit /out/dump.tcl > /out/log 2>&1; "
                "rc=$?; chown -R %d:%d /out; exit $rc" % (os.getuid(), os.getgid())]
@@ -58,6 +104,10 @@ def dump(odb, out, image="openroad/orfs:latest"):
             sys.stderr.write(Path(td, "log").read_text()[-2000:] if Path(td, "log").exists() else "")
             raise SystemExit(f"openroad dump rc {rc}")
         out.write_text(Path(td, "sinks.tsv").read_text())
+        if follow and follow_re:
+            Path(follow).write_text(Path(td, "follow.tsv").read_text())
+        elif follow:
+            Path(follow).write_text("")              # follow_re "": the follower pass is off in this form
     return out
 
 
@@ -102,6 +152,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     d = sub.add_parser("dump"); d.add_argument("odb"); d.add_argument("out"); d.add_argument("--image", default="openroad/orfs:latest")
+    d.add_argument("--follow", metavar="OUT.follow.tsv"); d.add_argument("--follow-re", default=FOLLOW_RE, help="OT_TAP_FOLLOW_RE of the form")
     b = sub.add_parser("bins"); b.add_argument("tsv"); b.add_argument("--type", required=True); b.add_argument("--out", required=True)
     b.add_argument("--bin-um", type=float, default=10.8); b.add_argument("--placed-kit", default=""); b.add_argument("--source", default="")
     b.add_argument("--native-only", action="store_true")
@@ -117,7 +168,7 @@ def main(argv=None):
         print("APPLY bins", len(a.bins), "retap types", len(rep), "refs", sum(len(c) for c in rep.values()))
         return 0
     if a.cmd == "dump":
-        dump(a.odb, a.out, a.image); print("DUMP", a.out, len(read_tsv(a.out)))
+        dump(a.odb, a.out, a.image, a.follow, a.follow_re); print("DUMP", a.out, len(read_tsv(a.out)))
         return 0
     rows = read_tsv(a.tsv, a.native_only)
     if not rows:

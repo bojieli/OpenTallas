@@ -29,6 +29,9 @@ Compose with tap_reach_fix (adds taps for seats beyond the radius) when the repo
 on 7 HEAD types against their kit's CTS OT_TAP_SPAN max (as_built / CTS um): hd_host_n 748.0/748, hd_st_k5 483.0/482, hd_st_n3_transit
 438.9/439, hd_st_str 425.2/425, hd_st_n3_turn 389.2/390, hd_st_turn 482.9/485, hd_spn_wshim_tx 311.6/312 (radius models 188-568 on the same
 kits); max_box_wh + DRIFT_UM reads >= CTS on all of them.  Per tap the later CTS passes can still move sinks (hd_st_str clk_t10 312.8 vs 360).
+Group mode also runs the follower pass (reset relays move to the tap of the flops they reset): pass --followers (sink_bins_from_place.py dump
+--follow) or the box under-reads.  W13s-form kits, as_built without -> with followers / CTS um: hd_st_str 423 -> 960 / 960, hd_st_n3_turn
+390 -> 881 / 881, hd_spn_wshim_tx 416 -> 916 / 916 (ungrouped hd_host_n 750 / 750, hd_st_n3_transit 437 / 438, hd_turn_a 314 / 314).
 --freeze-density (C-TAP-DENSITY-GROUPED-NOLEVER): density types (also with clock.tap_group, which tap_derive refuses) are frozen to their
 explicit density sites with clock.tap_recipe "density", so the cohort pins and --add-taps apply to them.
 """
@@ -171,40 +174,81 @@ def assign(sinks, taps, reach=250.0, span=300.0, cap=1200, min_cohort=2, pinned=
 DRIFT_UM = 10.0     # P-TAP-MODEL-UNDERREAD calibration (HEAD-TAPMODEL-R3 11-28): as_built vs CTS OT_TAP_SPAN on 7 types, worst type-level under-read 2.1 um
 
 
-def as_built(sinks, taps, group_re="", fixed=None):
+def read_followers(path):
+    """sink_bins_from_place.py dump --follow: lines "relay<TAB>reached register" -> [(relay, [register, ...])] in file (instance) order"""
+    out = {}
+    for line in Path(path).read_text().splitlines():
+        p = line.split("\t")
+        if len(p) == 2:
+            out.setdefault(p[0], []).append(p[1])
+    return list(out.items())
+
+
+def as_built(sinks, taps, group_re="", fixed=None, followers=None):
     """P-TAP-MODEL-UNDERREAD: the tap boxes clock_taps.tcl builds, measured the way CTS measures them (OT_TAP_SPAN = W + H of the box of
     a tap's register sinks).  The radius models (taps.assign / tap_split.nearest `far`, tap_derive max_span) report the farthest sink-to-tap
     distance instead, which reads ~1.4-2.3x below the box on the same assignment: that is the under-read.
     Order (clock_taps.tcl): (1) a sink whose name matches group_re (OT_TAP_GROUP_RE = clock.tap_group.re, Tcl `regexp` = search, capture 1
     = key) goes with its whole group to its fixed tap (OT_TAP_GROUP_FIXED) or else to the tap nearest the group centroid; (2) every other
-    sink to its true nearest tap.  The later passes (cap move, min-merge, chain / pair / reset affinity, hop latches) are not modelled; the
-    calibration margin DRIFT_UM covers them on the measured types.
-    -> dict(per_tap {tap: dict(load, box_wh, radius)}, max_box_wh, max_radius, groups, fixed_unknown)"""
+    sink to its true nearest tap; (3) in group mode only (group_re set), each follower (reset relay, `followers` from read_followers) that is
+    not itself a group member moves to the tap that clocks most of the registers it resets (clock_taps.tcl ct_follow; run again after the cap
+    pass, so twice here).  A relay seated far from its flops stretches that tap's box: without this step the model read 0.45x of CTS on the
+    grouped HEAD types.  The other later passes (cap move, min-merge, chain / pair / reset affinity, hop latches, OT_TAP_ASSIGN) are not
+    modelled; the calibration margin DRIFT_UM covers them on the measured types.
+    -> dict(per_tap {tap: dict(load, box_wh, radius)}, max_box_wh, max_radius, groups, fixed_unknown, followers, followers_moved)"""
     tapxy = {n: (x, y) for n, x, y in taps}
 
     def nearest(x, y):
         return min(tapxy, key=lambda t: (abs(tapxy[t][0] - x) + abs(tapxy[t][1] - y), tap_order(t)))
     rx = re.compile(group_re) if group_re else None
-    groups, asg = collections.defaultdict(list), collections.defaultdict(list)
-    for inst, x, y in sinks:
+    groups, where = collections.defaultdict(list), [None] * len(sinks)
+    for i, (inst, x, y) in enumerate(sinks):
         m = rx.search(inst) if rx else None
         if m and m.group(1):
-            groups[m.group(1)].append((x, y))
+            groups[m.group(1)].append(i)
         else:
-            asg[nearest(x, y)].append((x, y))
+            where[i] = nearest(x, y)
     unknown = []
-    for key, pts in sorted(groups.items()):
+    for key, members in sorted(groups.items()):
+        pts = [(sinks[i][1], sinks[i][2]) for i in members]
         tap = (fixed or {}).get(key)
         if tap is not None and tap not in tapxy:
             unknown.append(key)              # clock_taps.tcl errors on it (OT_TAP_GROUP_FIXED unknown port); modelled as unpinned
             tap = None
         if tap is None:
             tap = nearest(sum(x for x, _ in pts) / len(pts), sum(y for _, y in pts) / len(pts))
-        asg[tap].extend(pts)
+        for i in members:
+            where[i] = tap
+    moved, followed = set(), 0
+    if rx and followers:
+        index = collections.defaultdict(list)
+        for i, s in enumerate(sinks):
+            index[s[0]].append(i)
+        owned = {i for members in groups.values() for i in members}
+        for _ in range(2):
+            followed = 0
+            for relay, reached in followers:
+                mine = [i for i in index.get(relay, ()) if i not in owned]
+                votes = {}                    # insertion order = traversal order: the first tap with the most votes wins, as in ct_follow
+                for name in reached:
+                    for i in index.get(name, ())[:1]:
+                        votes[where[i]] = votes.get(where[i], 0) + 1
+                if not mine or not votes:
+                    continue
+                followed += 1
+                win = max(votes, key=votes.get)
+                for i in mine:
+                    if where[i] != win:
+                        where[i] = win
+                        moved.add(i)
+    asg = collections.defaultdict(list)
+    for i, (_, x, y) in enumerate(sinks):
+        asg[where[i]].append((x, y))
     per_tap = {n: dict(load=len(p), box_wh=round(box_wh(p), 1),
                        radius=round(max(abs(x - tapxy[n][0]) + abs(y - tapxy[n][1]) for x, y in p), 1)) for n, p in asg.items() if p}
     return dict(per_tap=per_tap, max_box_wh=max((v["box_wh"] for v in per_tap.values()), default=0.0),
-                max_radius=max((v["radius"] for v in per_tap.values()), default=0.0), groups=len(groups), fixed_unknown=unknown)
+                max_radius=max((v["radius"] for v in per_tap.values()), default=0.0), groups=len(groups), fixed_unknown=unknown,
+                followers=followed, followers_moved=len(moved))
 
 
 def pins_taps(path):
@@ -334,6 +378,7 @@ def main(argv=None):
     ap.add_argument("--as-built", action="store_true",
                     help="report only (P-TAP-MODEL-UNDERREAD): print the CTS-order tap boxes of the CURRENT form (clock.tap_group as the kit exports it, "
                          "singles on their true nearest tap) in the OT_TAP_SPAN metric, plus max_box_wh + DRIFT_UM; writes nothing, exit 0")
+    ap.add_argument("--followers", help="with --as-built: sink_bins_from_place.py dump --follow file; grouped forms need it (follower relays)")
     ap.add_argument("--pins", help="with --as-built: take the tap sites from a kit plan_pins.json (clk / clk_t<n>) instead of the plan")
     ap.add_argument("--freeze-density", action="store_true",
                     help="C-TAP-DENSITY-GROUPED-NOLEVER: a density type is frozen to an explicit tap table (its current density sites, clock.tap_recipe "
@@ -363,10 +408,20 @@ def main(argv=None):
             print("REFUSED: the type has no taps", file=sys.stderr)
             return 4
         tg0 = clock.get("tap_group") or {}
-        m = as_built(sinks, taps, tg0.get("re", ""), tg0.get("fixed_taps") or {})
+        follow_re = tg0.get("follow_re", r"(?:^|[/.])(u_rrl_[0-9]+)[/.]")
+        grouped = bool(tg0.get("re"))
+        follow = read_followers(a.followers) if a.followers and grouped and follow_re else []
+        m = as_built(sinks, taps, tg0.get("re", ""), tg0.get("fixed_taps") or {}, follow)
+        unmodelled = 0
+        if grouped and follow_re and not a.followers:
+            unmodelled = sum(1 for s in sinks if re.search(follow_re, s[0]))
+            if unmodelled:
+                print(f"WARN {a.type}: group mode runs the follower pass on {unmodelled} relay sinks; without --followers the box can UNDER-READ",
+                      file=sys.stderr)
         rep = dict(type=a.type, mode=mode, model="as_built (clock_taps.tcl order, OT_TAP_SPAN metric W+H)", taps=len(taps), sinks=len(sinks),
                    tap_source=a.pins or "plan", groups=m["groups"], fixed_unknown=m["fixed_unknown"], max_box_wh=m["max_box_wh"],
                    max_box_wh_calibrated=round(m["max_box_wh"] + DRIFT_UM, 1), drift_um=DRIFT_UM, max_radius=m["max_radius"], span=a.span,
+                   followers=m["followers"], followers_moved=m["followers_moved"], followers_unmodelled=unmodelled,
                    over_span={n: v["box_wh"] for n, v in sorted(m["per_tap"].items(), key=lambda kv: tap_order(kv[0])) if v["box_wh"] > a.span},
                    per_tap=m["per_tap"])
         if a.report:
