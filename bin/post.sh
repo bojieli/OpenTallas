@@ -25,7 +25,14 @@ if [ -f "$C/tools/post_redirect.py" ] && [ "${POST_NO_RESOLVE:-0}" != 1 ]; then
   lv=$(python3 -I "$C/tools/post_redirect.py" --live "$lane" "$C" 2>/dev/null) || lv=""
   live=${lv%%$'\t'*}; chainx=${lv#*$'\t'}
   if [[ "$live" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] && [ "$live" != "$lane" ]; then
-    via="  [filed under] $live: $lane stood down (chain $chainx)"; lane="$live"
+    # POST-SENDER-1129 (P-POST-MISFILED): the post header names its sender ("TAG [SENDER ... -> TO]").  When the lane argument is a stood-down lane that is
+    # NOT the sender (a relaunched lane reusing another lane's command), the post is filed under the sender, not down the argument lane's successor chain.
+    sender=$(printf '%s\n' "$text" | sed -n '1s/^[^[]\{0,80\}\[\([A-Za-z0-9][A-Za-z0-9._-]*\)[^]]*->.*/\1/p')
+    if [ -n "$sender" ] && [ "$sender" != "$lane" ] && [ -f "$C/lanes/posts/$sender.md" ]; then
+      lane="$sender"
+    else
+      via="  [filed under] $live: $lane stood down (chain $chainx)"; lane="$live"
+    fi
   fi
 fi
 f="lanes/posts/$lane.md"
