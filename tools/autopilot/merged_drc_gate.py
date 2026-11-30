@@ -31,7 +31,20 @@ def mgd_hard_macros(record):
 
 def mgd_needed(record, since="2026-11-30T09:30:00"):
     """True when this record counts only with a merged-DRC PASS"""
-    return str((record or {}).get("generated") or "")[:19] >= since and bool(mgd_hard_macros(record))
+    from datetime import datetime, timezone
+
+    def as_utc(timestamp):
+        stamp = datetime.fromisoformat(str(timestamp).replace("Z", "+00:00"))
+        if stamp.tzinfo is None:
+            return stamp.replace(tzinfo=timezone.utc)
+        return stamp.astimezone(timezone.utc)
+
+    try:
+        generated = as_utc((record or {}).get("generated"))
+        cutoff = as_utc(since)
+    except ValueError:
+        return False
+    return generated >= cutoff and bool(mgd_hard_macros(record))
 
 
 def load_passed(path):
