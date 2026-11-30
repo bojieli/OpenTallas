@@ -101,6 +101,29 @@ def test_autopilot_retries_cannot_submit_stale_placement(tmp_path, monkeypatch):
     assert AP.latest_submit_allowed({}, {"id": "fresh", "kit_runtime": CURRENT})
 
 
+def test_late_eco_checks_exact_plan_and_checkpoint_runtime(tmp_path, monkeypatch):
+    (tmp_path / "spec.json").write_text(json.dumps(SPEC))
+    kit = "/kit"
+    location = "owner:" + kit
+    rows = {(DIE, ITEM, SPEC["event"], location): {"dir": str(tmp_path)}}
+    monkeypatch.setattr(KW, "promoted_rt_sha", lambda: CURRENT)
+    monkeypatch.setattr(AP, "latest_wave_snapshot", lambda: (CONFIG, rows))
+    candidate = {"die": DIE, "name": ITEM, "host": "route-host", "wave_kit": location}
+    probe = {"kit_runtime": CURRENT}
+
+    def read_stamp(host, script, args, timeout):
+        assert (host, script, args) == ("route-host", AP.PROBE_KIT_RT, {"kit": kit})
+        return probe
+    monkeypatch.setattr(AP, "rpy", read_stamp)
+
+    assert AP.latest_eco_runtime(candidate, kit) == (CURRENT, "")
+    assert "selected ECO kit differs" in AP.latest_eco_runtime(candidate, "/other")[1]
+    probe["kit_runtime"] = PREVIOUS
+    assert "ECO kit runtime" in AP.latest_eco_runtime(candidate, kit)[1]
+    (tmp_path / "spec.json").write_text(json.dumps(dict(SPEC, event="old", grt_arm={"candidate": True})))
+    assert "event changed" in AP.latest_eco_runtime(candidate, kit)[1]
+
+
 
 def test_running_standalone_job_is_stopped_on_promotion(tmp_path, monkeypatch):
     (tmp_path / "LATEST-ONLY").touch()

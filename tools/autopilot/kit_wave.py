@@ -17010,12 +17010,12 @@ def latest_spec_issue(cfg, sp, rt, *, candidate=False):
     return ""
 
 
-def row_latest_issue(AP, cfg, rec):
+def row_latest_issue(AP, cfg, rec, *, allow_candidate=True):
     try:
         spec = json.loads((Path(rec["dir"]) / "spec.json").read_text())
     except (OSError, ValueError, KeyError):
         return None
-    return latest_spec_issue(cfg, spec, promoted_rt_sha(), candidate=bool(spec.get("grt_arm")))
+    return latest_spec_issue(cfg, spec, promoted_rt_sha(), candidate=allow_candidate and bool(spec.get("grt_arm")))
 
 
 def rt_tools_fields(cfg, die, root=None, bind_out=None):
