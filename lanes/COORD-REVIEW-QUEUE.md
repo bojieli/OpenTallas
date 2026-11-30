@@ -33536,3 +33536,4 @@ FAILED [AUTOPILOT ddbe20d84d1a] 2026-11-30 03:48:16 PST AUTOPILOT -> KIT-WAVE-3:
   - epyc10 pid 3211864 92 h lane QC-INT-R2-SUC (last post 81 h ago): bash -c until grep -q "ot-run: RAN" /srv/opentallas-scratch2/claude/QC-INT-R2-SUC/w/gate.otrun.log; do sleep 3
   - epyc10 pid 3326488 92 h lane QC-INT-R2-SUC (last post 81 h ago): bash -c until grep -q "ot-run: RAN" /srv/opentallas-scratch2/claude/QC-INT-R2-SUC/w/run4.log; do sleep 5; done
   - epyc10 pid 3683219 91 h lane QC-INT-R2-TOOLS (last post 83 h ago): bash -c cd /srv/opentallas-scratch2/claude/QC-INT-R2-TOOLS/wt && until grep -q "^rc=" /srv/opentallas-scratch2
+- 2026-11-30 05:17 PST ALERT STUCK-STATE s81: 3 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. ot_s81sl_kv_leaf__t5, 2026-11-30 04:11)

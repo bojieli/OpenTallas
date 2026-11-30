@@ -672,3 +672,4 @@
 - 2026-11-30 04:18 PST ALERT [PROGRESS-WATCH -> COORD] TICK-DEAD: no autopilot TICK-TIMES line since 03:54:34 (23 min; no launch or classify meanwhile) running tick started 04:09:27, last mark 'after under_use'. Look: systemctl --user status autopilot.service; autopilot/tick_stack.log
 - 2026-11-30 05:05 PST ALERT NO-PROGRESS qwen_kvsys: 24 candidate rows before launch checks, 0 KIT-WAVE LAUNCH for 73 min (last 03:51) and 0 private-spec launches for 60 min (last 04:04 ot-run KV-INT-R3 kv3_pc_v1__cl4ea58a5c__r828e1c2a5); NO-LAUNCH x1
 - 2026-11-30 05:15 PST ALERT STUCK-STATE qwen_kvsys: 24 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. kv3_hgi, 2026-11-30 04:11)
+- 2026-11-30 05:17 PST ALERT STUCK-STATE s81: 3 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. ot_s81sl_kv_leaf__t5, 2026-11-30 04:11)
