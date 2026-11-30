@@ -67,7 +67,11 @@ fi
 # reach with no station on the matched group.  Names the group; its AP_PLACED_SCAN line is read by kit_wave.  Missing
 # script or any error = skipped.  OT_PLACED_SCAN=0 turns it off.
 if [ "${OT_PLACED_SCAN:-1}" = 1 ] && [ -f "$TOOLS/placed_scan.py" ]; then
-  timeout 600 python3 -I "$TOOLS/placed_scan.py" "$OUT/geom.tsv" --kit "$KIT" --out "$OUT" --top 0 2>&1 | head -2 | cut -c1-900 \
+  SCAN_PIN=()
+  if [ "${OT_PLACED_RELAY_EVIDENCE:-0}" = 1 ] && [ -f "$KIT/.rt_pin_run.json" ]; then
+    SCAN_PIN=(--checkpoint "$ODB" --runtime-pin "$KIT/.rt_pin_run.json")
+  fi
+  timeout 600 python3 -I "$TOOLS/placed_scan.py" "$OUT/geom.tsv" --kit "$KIT" --out "$OUT" --top 0 "${SCAN_PIN[@]}" 2>&1 | head -2 | cut -c1-900 \
     || echo "AP_PLACED_SCAN_ERROR"
 fi
 # FP-CONVERGE-S81 PLACED-REACH (FABLE-RC-S81): opt-in stop of a ROUTE-goal kit when the placed scan shows bits over one cycle
