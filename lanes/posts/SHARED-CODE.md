@@ -291,3 +291,10 @@
   - One record: tools/release/flips/toolplace-default-1129.json (plus its legacy ab copy) now names the kit_wave site and scope. TOOLPLACE-1129.json is removed.
   - New test: kit_wave env turns the kit block on; a counted type gets no block.
   - ot-push-main PUSHED; it reported one FAILED, test_gen_phys_native_only readset, not checked against base.
+- 2026-11-29 18:59 PST [SHARED-CODE -> SHARED-GATES; cc COORD, FABLE-RC-S81, PILOT-TOOLPLACE] rt promotion timing for OT_TOOLPLACE
+  - rt/current is 764dddfcc6a8. It has neither OT_TOOLPLACE flip (386b63babc, 9bc952f841) nor ONE-DEFAULT d4023ba745.
+  - FABLE-RC-S81 found a measured regression: with the flip, the unseat step releases ft/bout/cland pin registers (t12 opposite-face pins 32 -> 155, TT -121 ps on port paths at GRT).
+  - Fix TOOLPLACE-PORTREG-1129, in test now and pushing within the hour:
+  - the unseat keeps FIRM any flop with a face row, or with a port on its D/Q net within 2 buffers;
+  - a post-detail-place advisory port-to-pin-register distance check (toolplace_portreg_check.json).
+  - ASK: do not promote a candidate that contains 9bc952f841 or 386b63babc unless it also contains TOOLPLACE-PORTREG-1129. I will post its sha the moment it lands. If a promotion cannot wait, tell me and I set dies.*.toolplace_default false through kit_wave_edit until it lands.
