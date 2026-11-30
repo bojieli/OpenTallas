@@ -24,9 +24,12 @@ def run(tmp, lecs=(), pg=None):
         d = tmp / "kit" / ("lec_routed_%d" % i)
         d.mkdir()
         j = dict(verdict=v, counts=dict(compare_points=10, differs=differs))
-        if tied:
+        if tied in ("this", "other"):
             j["netlist_sha256"] = sha if tied == "this" else "0" * 64
+        elif tied == "path":
+            j["netlist"] = str(base / "6_final.v")
         (d / "lec.json").write_text(json.dumps(j))
+        os.utime(d / "lec.json", (2e9 + i, 2e9 + i))
     rec = {"checks": {"pg": pg or {"open_terms": 0, "verdict": "PASS"}}}
     return NS["known_defect"](rec, str(sod), str(tmp / "kit"), str(base), lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest())[0]
 
@@ -44,3 +47,5 @@ def test_proven_difference_and_missing_registers_only(tmp_path):
     assert run(tmp_path / "f", [("NOT EQUIVALENT", 4, "")]) == ""            # proof names no netlist
     assert run(tmp_path / "g", [("NOT EQUIVALENT", 4, "this"), ("EQUIVALENT", 0, "this")]) == ""   # a later proof of the same netlist clears it
     assert run(tmp_path / "h") == ""
+    assert run(tmp_path / "i", [("NOT EQUIVALENT", 4, "path")]) == "C-LEC-PROVEN-DIFF"        # older LEC names the netlist by path
+    assert run(tmp_path / "j", [("NOT EQUIVALENT", 4, "this"), ("UNPROVEN", 9, "this")]) == ""  # the newest proof decides

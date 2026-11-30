@@ -225,27 +225,25 @@ def known_defect(rec, sod, kit, dbd, sha_of):
         try:
             j = json.load(open(q))
             ns = j.get("netlist_sha256")
-            if ns:
+            if ns:                        # the proof names its netlist by sha ...
                 gs = gs or sha_of(gate)
                 if ns != gs:
                     continue
-            elif os.path.getmtime(q) < gm or os.path.basename(os.path.dirname(q)).find("lec") != 0:
-                continue
+            elif not (j.get("netlist") and os.path.realpath(str(j["netlist"])) == os.path.realpath(gate) and os.path.getmtime(q) >= gm):
+                continue                  # ... or (older LEC) by path, not older than the netlist; anything else is no evidence against this record
             if not j.get("partition"):
-                found.append((os.path.getmtime(q), j, q, bool(ns)))
+                found.append((os.path.getmtime(q), j, q))
         except (OSError, ValueError, AttributeError):
             continue
-    if not found or any(j.get("verdict") == "EQUIVALENT" for _t, j, _q, _s in found):
+    if not found or any(j.get("verdict") == "EQUIVALENT" for _t, j, _q in found):
         return "", ""
-    for _t, j, q, tied in sorted(found, key=lambda x: (x[3], x[0]), reverse=True):
-        c = j.get("counts") or {}
-        v = j.get("verdict")
-        if not tied:                      # a proof that does not name its netlist is no evidence against this record
-            continue
-        if v == "NOT EQUIVALENT" and isinstance(c.get("differs"), int) and c["differs"] > 0:
-            return "C-LEC-PROVEN-DIFF", "%%s: %%d of %%s compare points proven different" %% (q, c["differs"], c.get("compare_points"))
-        if v == "KEEP FAIL":
-            return "C-KEPT-REGISTER-MISSING", "%%s: KEEP FAIL (kept registers missing from the netlist)" %% q
+    _t, j, q = max(found, key=lambda x: x[0])      # the newest proof of this netlist decides: a later UNPROVEN supersedes an older difference
+    c = j.get("counts") or {}
+    v = j.get("verdict")
+    if v == "NOT EQUIVALENT" and isinstance(c.get("differs"), int) and c["differs"] > 0:
+        return "C-LEC-PROVEN-DIFF", "%%s: %%d of %%s compare points proven different" %% (q, c["differs"], c.get("compare_points"))
+    if v == "KEEP FAIL":
+        return "C-KEPT-REGISTER-MISSING", "%%s: KEEP FAIL (kept registers missing from the netlist)" %% q
     return "", ""
 def unit(so, hint=None, counted=False):
     # counted=True: the release counter already credits this record (its pending-archive list, or a released hold), so the export judges only the
