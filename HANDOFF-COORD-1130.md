@@ -49,3 +49,10 @@ HEAD (W13v applied 02:16): hd_lep0N_w full sign-off kit launched 02:24 (u_dsel -
 - Checks (report-only until calibrated): routecut.py (CHECK-ROUTECUT), kit_regcap.py, view_eol_rule.py, plan-key vs netlist (KEY_RESOLVE). TOOL-AB suite on epyc9 TOOL-AB/runA, finisher posts VERDICT lines to hub; commit verdict records.
 
 ## Lane ids (Claude session d4c6ed1a, resumable via SendMessage only from that session): see hub posts by lane name; Codex should take over by lane name from hub posts.
+
+## OWNER DECISIONS 11-30 ~03:35 PST (owner's words to Claude COORD, quoted)
+"1. enlarge the volume by 5TB. 2. what not move the fixtures to agidock archive or simply delete them? switch to automatic reviewer. cancel and restart them clean."
+1. AGIdock /archive: grow by 5 TB (infrastructure action; Claude did not do it). After growth: re-queue the failed exports and let the INDEX fix (937bf74a62) re-append the hidden rows.
+2. epyc7 l0-fixtures (510 G): owner asks why not move to the AGIdock archive or delete. COORD answer: the archive was full; it is a DeepSeek checkpoint used for ROM-weight exactness tests. Recommended: after the archive grows, copy to the archive with sha256 verify, then delete from epyc7 and repoint users. Await owner's choice.
+3. KV: switch to the automatic placement reviewer (set KV auto_visual_review_skip to [] as QC; accepts legal placements better than -300 ps, holds the rest).
+4. KV 22:45 core8n wave kits carrying harmful defaults (OT_TOOLPLACE_UNSEAT / regdup / tap assign; list hub lanes/KV-WAVE-ENV-1130.tsv): cancel those exact jobs and restart them clean on current rt (no seat release, no regdup, no tap assign). Keep the clean doubles already running; skip types whose clean double is already past placement.
