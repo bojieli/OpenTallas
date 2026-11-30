@@ -450,8 +450,8 @@ def test_default_flip_turning_a_tool_on_needs_a_tool_ab_no_harm_verdict(tmp_path
     for name, gen, kit, knob in (("opt", 'def f():\n    return os.environ.get("OT_T", "").strip() == "0"\n', "", "OT_T"),
                                  ("var", 'def f():\n    v = os.environ.get("OT_V", "").strip()\n    return v != "0"\n', "", "OT_V"),
                                  ("die", "", kw, "OT_X"), ("dct", 'S_DEFAULT = {"OT_S": "move", "OT_S_K": "2"}\n', "", "OT_S")):
-        r = run(tree(name, gen, kit), ref)
-        assert r["status"] == "FAIL" and "TOOL-AB" in r["detail"] and knob in r["detail"], (name, r)
+        r = run(tree(name, gen, kit), ref)                     # the release only reports: unrelated fixes are never held back
+        assert r["status"] == "PASS" and "UNMEASURED TURN-ON" in r["detail"] and knob in r["detail"], (name, r)
     assert run(tree("optin", "", kw.replace('d.get("x_default", True) is False', 'd.get("x_default") is not True')), ref)["status"] == "PASS"
     assert run(ref, tree("was_on", "", kw))["status"] == "PASS"                          # switch-off
     cand = tree("cov", "", kw)
@@ -460,6 +460,42 @@ def test_default_flip_turning_a_tool_on_needs_a_tool_ab_no_harm_verdict(tmp_path
     rec = cand / "tools/release/flips/F.json"
     v = cand / "tools/release/tool_ab/verdicts/x-1130.json"
     rec.write_text(json.dumps({"id": "F", "knob": "OT_X (die default)", "tool_ab": "tools/release/tool_ab/verdicts/x-1130.json"}))
-    for status, knob, want in (("HARM", "OT_X", "FAIL"), ("INCOMPLETE", "OT_X", "FAIL"), ("NO-HARM", "OT_Y", "FAIL"), ("NO-HARM", "OT_X", "PASS")):
+    for status, knob, left in (("HARM", "OT_X", 1), ("INCOMPLETE", "OT_X", 1), ("NO-HARM", "OT_Y", 1), ("NO-HARM", "OT_X", 0)):
         v.write_text(json.dumps({"knob": knob, "status": status}))
-        assert run(cand, ref)["status"] == want, (status, knob)
+        assert len(run(cand, ref)["data"]["turned_on"]) == left, (status, knob)
+    # opt-in reads are not turn-ons (OT_TOOLPLACE_BOUND_UM shape; a name that is also a truth test)
+    optin = ('def f(env):\n    bound = env.get("OT_B", "").strip()\n    bound = "" if bound == "0" else bound\n    return [bound] if bound else []\n'
+             'def g():\n    name = (os.environ.get("OT_N", "") or "").strip()\n    if not name or name == "off":\n        return 1\n')
+    assert not run(tree("optin_read", optin), ref)["data"]["turned_on"]
+
+
+def test_default_on_push_check_judges_only_the_pushed_delta(tmp_path):
+    import subprocess
+    sys.path.insert(0, str(Path(Q.__file__).with_name("probes")))
+    import default_flip as D
+    r = tmp_path / "repo"
+    (r / "tools/die_plan").mkdir(parents=True)
+
+    def git(*a):
+        subprocess.run(["git", "-C", str(r), "-c", "user.name=t", "-c", "user.email=t@t", *a], check=True, capture_output=True)
+
+    def commit(path, text):
+        (r / path).parent.mkdir(parents=True, exist_ok=True)
+        (r / path).write_text(text)
+        git("add", path)
+        git("commit", "-qm", path)
+        return subprocess.run(["git", "-C", str(r), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+
+    git("init", "-q")
+    read = 'import os\ndef f():\n    return os.environ.get("OT_K", "1") != "0"\n'
+    c0 = commit("tools/die_plan/a.py", "x = 1\n")
+    c1 = commit("tools/die_plan/a.py", read)                       # lane A turns a tool on: refused for A
+    assert D.push_check(r, c0, c1) and "OT_K" in D.push_check(r, c0, c1)[0]
+    c2 = commit("tools/die_plan/b.py", "y = 2\n")                  # a later unrelated fix on top: its delta is clean
+    assert D.push_check(r, c1, c2) == []
+    c3 = commit("tools/die_plan/b.py", read)                       # a second read of an already-on knob is no turn-on
+    assert D.push_check(r, c2, c3) == []
+    c4 = commit("tools/die_plan/c.py", read.replace("OT_K", "OT_Z"))
+    assert D.push_check(r, c3, c4)
+    c5 = commit("tools/release/flips/z.json", '{"id": "z", "knob": "OT_Z", "tool_ab": {"exempt": "test"}}')
+    assert D.push_check(r, c3, c5) == []

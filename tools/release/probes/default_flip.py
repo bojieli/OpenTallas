@@ -22,7 +22,9 @@ harm" on the suite types, post-place / CTS / GRT only.  It is not a routed-win A
 change, never die plans or kits; switching a default OFF needs nothing here.  A turn-on is: an OT_* fallback literal going from off values
 to an on value; a kit_wave <x>_default die default added, widened to a die, or changed from opt-in to on; a gen_phys *_DEFAULT env dict
 entry; a rc_wire_cal.json die entry gaining "default": true; a new opt-out read (== / != "0" / "off") of a knob the reference never read.
-It is covered by "tool_ab" in a flips/ or ab/ record of that knob:
+A missing verdict refuses only the PUSH that introduces the
+turn-on (ot-push-main calls push_check on its own delta); the release probe only reports it (WARN), so it never holds back unrelated
+fixes in a release.  It is covered by "tool_ab" in a flips/ or ab/ record of that knob (in the same push):
   "tool_ab": "tools/release/tool_ab/verdicts/<knob>-<MMDD>.json"  (status NO-HARM for this knob), or
   "tool_ab": {"exempt": "<why this knob does not change a physical result>"}
 
@@ -33,7 +35,9 @@ import ast
 import json
 import os
 import re
+import subprocess
 import sys
+import tempfile
 import warnings
 from pathlib import Path
 
@@ -253,20 +257,27 @@ def _read_knob(node):
 
 
 def optout_reads(tree):
-    """-> {knob} compared == / != with "0" / "off", directly or through a name assigned from the read in the same function"""
+    """-> {knob} compared == / != with "0" / "off", directly or through a name assigned from the read in the same function.  Opt-in reads
+    are not opt-outs: a name whose bare value is also a truth test (`if bound:`, `bound and ...`, `not name`) is off when unset
+    (OT_TOOLPLACE_BOUND_UM: `bound = "" if bound == "0" else bound` ... `if bound and ...`)."""
     out = set()
     for scope in [tree] + [n for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))]:
         names = {}
         for n in ast.walk(scope):
             if isinstance(n, ast.Assign) and len(n.targets) == 1 and isinstance(n.targets[0], ast.Name) and _read_knob(n.value):
                 names[n.targets[0].id] = _read_knob(n.value)
+        truthy = set()
+        for n in ast.walk(scope):
+            tests = [n.test] if isinstance(n, (ast.If, ast.IfExp, ast.While)) else n.values if isinstance(n, ast.BoolOp) else \
+                [n.operand] if isinstance(n, ast.UnaryOp) and isinstance(n.op, ast.Not) else n.ifs if isinstance(n, ast.comprehension) else []
+            truthy.update(t.id for t in tests if isinstance(t, ast.Name))
         for n in ast.walk(scope):
             if not (isinstance(n, ast.Compare) and isinstance(n.ops[0], (ast.Eq, ast.NotEq))
                     and isinstance(n.comparators[0], ast.Constant) and n.comparators[0].value in ("0", "off")):
                 continue
             k = _read_knob(n.left)
             if not k and scope is not tree:
-                k = next((names[c.id] for c in ast.walk(n.left) if isinstance(c, ast.Name) and c.id in names), None)
+                k = next((names[c.id] for c in ast.walk(n.left) if isinstance(c, ast.Name) and c.id in names and c.id not in truthy), None)
             if k:
                 out.add(k)
     return out
@@ -330,18 +341,9 @@ def tool_ab_cover(rt, knob):
     return None
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--rt", required=True)
-    ap.add_argument("--work", default="")
-    ap.add_argument("--args", default="{}")
-    a = ap.parse_args()
-    ref = json.loads(a.args).get("ref") or ""
-    if not ref or not os.path.isdir(ref):
-        return emit("PASS", "no reference tree: nothing to compare")
-    if os.path.realpath(ref) == os.path.realpath(a.rt):
-        return emit("PASS", "reference run")
-    (c, cb), (r, rb) = defaults(a.rt), defaults(ref)
+def flips_of(ref, rt):
+    """-> ({knob: (old literals, new literals)} between the two trees, the candidate's {(file, knob): literals})"""
+    (c, cb), (r, rb) = defaults(rt), defaults(ref)
     flips = {}
     for fk in sorted(set(c) & set(r)):
         if c[fk] != r[fk]:
@@ -355,7 +357,64 @@ def main():
         if r[fk] - {""}:
             o, n = flips.setdefault(fk[1], (set(), set()))
             o.update(r[fk]); n.add("")
-    flips = {k: (sorted(o), sorted(n)) for k, (o, n) in flips.items()}
+    return {k: (sorted(o), sorted(n)) for k, (o, n) in flips.items()}, c
+
+
+def push_check(repo, base, head):
+    """-> [unmeasured turn-ons that base..head of the git repo introduces] (ot-push-main).  Only the pushed delta is judged, so a missing
+    verdict refuses the push that introduces it and never another lane's fix.  Reads git objects: works in a sparse lane clone."""
+    def git(*a):
+        return subprocess.run(["git", "-C", str(repo), *a], capture_output=True, timeout=600)
+
+    def judged(p):
+        return p.startswith(tuple(d + "/" for d in DIRS)) and p.endswith((".py", ".sh", ".tcl", "rc_wire_cal.json"))
+
+    def lines(*a):
+        return git(*a).stdout.decode(errors="replace").split("\n")
+
+    changed = [p for p in lines("diff", "--name-only", "--no-renames", base, head) if p and judged(p)]
+    if not changed:
+        return []
+    with tempfile.TemporaryDirectory() as tmp:
+        trees = {base: Path(tmp) / "ref", head: Path(tmp) / "cand"}
+
+        def put(rev, path, to):
+            r = git("cat-file", "blob", f"{rev}:{path}")
+            if r.returncode == 0:
+                (to / path).parent.mkdir(parents=True, exist_ok=True)
+                (to / path).write_bytes(r.stdout)
+
+        for rev, to in trees.items():
+            to.mkdir()
+            for p in changed:
+                put(rev, p, to)
+        ref, cand = trees[base], trees[head]
+        # a knob newly read in a changed file may already be read in an unchanged one: bring those files into both trees
+        for k in sorted(knob_reads(cand) - knob_reads(ref)):
+            for ln in lines("grep", "-l", "-F", k, base, "--", *DIRS):
+                p = ln.partition(":")[2]
+                if p and p not in changed and judged(p):
+                    put(base, p, ref)
+                    put(head, p, cand)
+        for p in lines("ls-tree", "-r", "--name-only", head, "--", "tools/release/flips", "tools/release/ab", "tools/release/tool_ab/verdicts"):
+            if p.endswith(".json"):
+                put(head, p, cand)
+        flips, _ = flips_of(ref, cand)
+        return [f"{k} ({why})" for k, why in sorted(turned_on(ref, cand, flips).items()) if not tool_ab_cover(cand, k)]
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--rt", required=True)
+    ap.add_argument("--work", default="")
+    ap.add_argument("--args", default="{}")
+    a = ap.parse_args()
+    ref = json.loads(a.args).get("ref") or ""
+    if not ref or not os.path.isdir(ref):
+        return emit("PASS", "no reference tree: nothing to compare")
+    if os.path.realpath(ref) == os.path.realpath(a.rt):
+        return emit("PASS", "reference run")
+    flips, c = flips_of(ref, a.rt)
     recs = flip_records(a.rt) + ab_records(a.rt)
     try:                                    # coverage record only: never changes the status
         cov = unjudged(ref, a.rt)
@@ -376,16 +435,14 @@ def main():
             ok.append(f"{k} turn-on measured ({got})")
         else:
             unmeasured.append(f"{k} ({why})")
-    if unmeasured:
-        return emit("FAIL", "FAIL DEFAULT-FLIP turned on without a TOOL-AB no-harm verdict (run tools/release/tool_ab/tool_ab.py, cite it as \"tool_ab\" in "
-                    "tools/release/flips/<id>.json): " + "; ".join(unmeasured) + (("; also without a flip record: " + "; ".join(bad)) if bad else ""),
-                    flips=bad, turned_on=unmeasured, covered=ok, unjudged=cov, knobs=len({k for _, k in c}))
+    # report only here: a release is one tree, and a FAIL would hold back every unrelated fix in it.  The refusal is at push (push_check).
+    warn = f"; WARN UNMEASURED TURN-ON (report only; ot-push-main refuses the push that introduces one): {'; '.join(unmeasured)}" if unmeasured else ""
     if bad:
         return emit("FAIL", "FAIL DEFAULT-FLIP without a flip record (tools/release/flips/<id>.json {knob, to, tests, smoke{die, type, stage cts|grt|route|signoff, crash false, evidence}}): "
-                    + "; ".join(bad), flips=bad, covered=ok, unjudged=cov, knobs=len({k for _, k in c}))
+                    + "; ".join(bad) + warn, flips=bad, turned_on=unmeasured, covered=ok, unjudged=cov, knobs=len({k for _, k in c}))
     note = f"; {len(cov)} env-injected / constant default change(s) not judged (data.unjudged): {'; '.join(cov[:3])}" if cov else ""
-    return emit("PASS", ((f"{len(ok)} default flip(s) cite a flip record: " + "; ".join(ok)) if ok else f"no default flips ({len({k for _, k in c})} OT_ knobs)") + note,
-                covered=ok, unjudged=cov, knobs=len({k for _, k in c}))
+    return emit("PASS", ((f"{len(ok)} default flip(s) cite a flip record: " + "; ".join(ok)) if ok else f"no default flips ({len({k for _, k in c})} OT_ knobs)") + warn + note,
+                turned_on=unmeasured, covered=ok, unjudged=cov, knobs=len({k for _, k in c}))
 
 
 if __name__ == "__main__":

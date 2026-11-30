@@ -50,7 +50,10 @@ def load_suite(path=SUITE):
     return json.loads(Path(path).read_text())
 
 
-def applies(knob, t):
+def applies(knob, t, name=None):
+    """a knob with "types" runs on those only; a type with "only" serves those knobs only (a fix knob's affected types)"""
+    if t.get("only") and name not in t["only"]:
+        return False
     return (not knob.get("dies") or t["die"] in knob["dies"]) and (not knob.get("types") or t["id"] in knob["types"])
 
 
@@ -71,7 +74,7 @@ def arms(suite, knobs=None, types=None):
         seen = {}
         for k in names:
             kn = suite["knobs"][k]
-            if not applies(kn, t):
+            if not applies(kn, t, k):
                 continue
             ids = []
             for side in ("on", "off"):
@@ -259,6 +262,8 @@ def compare_arms(on, off, noise, judge_stages=None):
         return "NO-EFFECT", [], ["the knob changed nothing in this kit"]
     so, sf = on.get("stages") or {}, off.get("stages") or {}
     common = [s for s in STAGES if s in so and s in sf]
+    if so and not sf:                                    # the off arm builds nothing (a fix knob: the failure is the off side's)
+        return "NO-HARM", [], [f"off arm reaches no stage ({off.get('run_tail')}), on arm reaches {sorted(so)}"]
     if not common:
         return "INCOMPLETE", [], [f"no common stage (on {sorted(so)}, off {sorted(sf)})"]
     reach = lambda m: max([STAGES.index(s) for s in m] or [-1])
@@ -315,7 +320,7 @@ def verdict(run, suite, knobs=None, types=None):
             rows[tid] = {"status": st, "harm": harm, "notes": notes, "on_arm": on, "off_arm": off,
                          "kits": [(metrics.get(x) or {}).get("kit") for x in (on, off)]}
         got = {r["status"] for r in rows.values()}
-        full = {t["id"] for t in suite["types"] if applies(suite["knobs"][k], t)}
+        full = {t["id"] for t in suite["types"] if applies(suite["knobs"][k], t, k)}
         if "HARM" in got:
             status = "HARM"
         elif "INCOMPLETE" in got or set(rows) != full or "NO-HARM" not in got:
