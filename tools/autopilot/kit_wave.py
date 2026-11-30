@@ -18108,7 +18108,10 @@ def lbl_enforced(cfg, die):
 # (a second identical one waits INFRA_REPEAT_WAIT_S, sle_su_c ran 28 INFRA-VIEW-MISSING attempts in 5 h).  Released by any digest change, an
 # `unblock <item> *` queue line, or a retry key added after the failure.
 DESIGN_CLASSES = ("PLAN", "ROUTING", "TIMING", "RTL", "STRUCTURAL", "DESIGN", "STRUCT-STOP", "CANCEL-UNSIGNABLE", "CANCEL-DESIGN")
-DESIGN_REASON_RE = re.compile(r"PLACE-SETUP-STOP|GRT-LABEL|DESIGN-FAIL|CANCEL-UNSIGNABLE|CANCEL-DESIGN|design:grt_flat|--reason design|cancel reason design", re.I)
+# S81 integrator via COORD 11-29 19:2x (7 S81 col rows refused DESIGN-SAME-INPUT): a bare `ot-run --cancel <unit> --reason design` measures nothing and is no
+# design verdict.  Only a measured cause counts: the watchdogs' cancel marks (CANCEL-UNSIGNABLE / CANCEL-DESIGN / CANCEL-PLATEAU: <evidence>), a place
+# setup stop, a GRT label, design:grt_flat, or a stored design class.
+DESIGN_REASON_RE = re.compile(r"PLACE-SETUP-STOP|GRT-LABEL|DESIGN-FAIL|CANCEL-UNSIGNABLE|CANCEL-DESIGN|CANCEL-PLATEAU|design:grt_flat", re.I)
 INFRA_REPEAT_WAIT_S = 2 * 3600
 # only a deterministic infra cause (a missing input / view the next attempt will miss the same way) repeats; host kills, OOM and guard kills keep their free retries
 INFRA_DETERMINISTIC_RE = re.compile(r"missing_input|INFRA-VIEW-MISSING|not on any host|No such file|missing /", re.I)
