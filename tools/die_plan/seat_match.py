@@ -132,7 +132,7 @@ def bound_instances(text, macros=()):
     return out
 
 
-def reg_ok(mod, par, rest):
+def reg_ok(mod, par, rest, macros=()):
     """True / False / None (not judged): does the primitive hold register path `rest` (without the leading separator)"""
     W, D = par.get("W", 1), par.get("D", par.get("DMAX"))
     m = re.fullmatch(r"(r|q|eq)(?:\[(\d+)\])?(?:\[(\d+)\])?", rest)
@@ -154,7 +154,11 @@ def reg_ok(mod, par, rest):
     if reg == "r":
         if i is None:
             return None
-        return i < D - 1 and (b or 0) < W
+        # C-SEATMATCH-CPL-EVEN (QC-R3-FW 11-29): without OT_DLY_CPL q = r[D-1], so the last stage's flop is named q.  Under
+        # OT_DLY_CPL with D even, q = ~r[D-1] is an inverter and r[D-1] stays a register of that name (QC fw synth netlists:
+        # D=2/4/6 hold r[0..D-1]; odd D holds r[0..D-2] + q).  Reading it as dead failed slw_fw_v1 on 1068 live seats.
+        cpl_even = mod == "ot_dp_dly" and D % 2 == 0 and "OT_DLY_CPL" in macro_names(macros)
+        return i < (D if cpl_even else D - 1) and (b or 0) < W
     return False
 
 
@@ -316,7 +320,7 @@ def child_ok(mod, rest, modules, depth=0, macros=()):
         if m2 in PAD_PRIM:
             return True if re.sub(r"\[[^\]]*\]", "", nxt) in PAD_PORTS else None
         if m2 in PRIM:
-            return True if reg_ok(m2, par, nxt.replace("/", ".")) else None
+            return True if reg_ok(m2, par, nxt.replace("/", "."), macros) else None
         return child_ok(m2, nxt, modules, depth + 1, macros)
     if c in set(re.findall(r"[A-Za-z_]\w*", body)):
         return True if not nxt else child_ok(mod, nxt, modules, depth + 1, macros)
@@ -389,7 +393,7 @@ def judge(relay_sites, text, ist_buses=None, modules=None, clones=None, macros=(
                 # an instance of another module: read that module's definition when the RTL dir has it (C-RELAY-SEAT-KEYMISS 11-27, UNKNOWN fails)
                 out[k] = "OK" if not rest else ("OK" if modules and child_ok(mod, rest, modules, macros=macros) else "UNKNOWN")
                 continue
-            ok = reg_ok(mod, par, rest.replace("/", "."))
+            ok = reg_ok(mod, par, rest.replace("/", "."), macros)
             out[k] = "UNKNOWN" if ok is None else ("OK-CNT" if ok == "CNT" else ("OK" if ok else "DEAD-REG"))
         elif base in ident:
             out[k] = "UNKNOWN"
