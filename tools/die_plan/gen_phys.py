@@ -63,6 +63,43 @@ def cts_ndr_lines(env=None):
             if env.get("OT_CTS_NO_NDR") == "1" else [])
 
 
+STN_REACH_KNOBS = ("OT_STNREACH_HARD_UM", "OT_STNREACH_SOLVE_FRAC", "OT_STNREACH_LEVEL_UM", "OT_STNREACH_REPAIR_ROUNDS")
+
+
+def install_stn_reach(kd):
+    """TOOLPLACE-BOUNDED 11-29 (OWNER: hops guaranteed within reach, as an algorithm; stn_reach.py / stn_reach.tcl).  Every
+    OT_TOOLPLACE=1 kit gets the post-detailed-place hop-length check (report: RESULTS_DIR/stn_reach_check.json, advisory).
+    A kit with OT_TOOLPLACE_BOUND_UM (bounded seat release) also projects the released stations after global placement and the
+    stage balancer (PRE_RESIZE, appended last) and repairs / re-legalises residual station hops after detailed placement.
+    A kit without the toolplace block is byte-identical.  Returns True when installed."""
+    kd = Path(kd)
+    mk = (kd / "config.mk").read_text()
+    if not re.search(r"^export OT_TOOLPLACE = 1\s*$", mk, re.M):
+        return False
+    for f in ("stn_reach.tcl", "stn_reach.py"):
+        shutil.copyfile(Path(__file__).with_name(f), kd / f)
+    cfg = mk.rstrip("\n").split("\n")
+    (kd / "stn_reach_dpl.tcl").write_text("source /work/stn_reach.tcl\not_stn_reach dpl\n")
+    cfg += stage_hook_lines(cfg, kd, "POST_DETAIL_PLACE_TCL", ["stn_reach_dpl.tcl"], "post_dpl_stnreach_chain.tcl")
+    if re.search(r"^export OT_TOOLPLACE_BOUND_UM = ", mk, re.M):
+        hook = "\n# TOOLPLACE-BOUNDED 11-29: released stations projected to the hop limit (after GPL and the stage balancer)\nsource /work/stn_reach.tcl\not_stn_reach resize\n"
+        m = re.search(r"^export PRE_RESIZE_TCL = /work/(\S+)\s*$", mk, re.M)
+        if m and (kd / m.group(1)).is_file():
+            if m.group(1) == "stage_balance.tcl":       # the balancer is the hook itself: chain, never append to the tool
+                cfg += stage_hook_lines(cfg, kd, "PRE_RESIZE_TCL", ["stn_reach_resize.tcl"], "pre_resize_stnreach_chain.tcl")
+                (kd / "stn_reach_resize.tcl").write_text(hook.lstrip("\n"))
+            else:
+                with (kd / m.group(1)).open("a") as f_:
+                    f_.write(hook)
+        elif m:
+            raise ValueError(f"stn_reach: PRE_RESIZE_TCL {m.group(1)} is not a kit file")
+        else:
+            (kd / "stn_reach_resize.tcl").write_text(hook.lstrip("\n"))
+            cfg.append("export PRE_RESIZE_TCL = /work/stn_reach_resize.tcl")
+    (kd / "config.mk").write_text("\n".join(cfg) + "\n")
+    return True
+
+
 def toolplace_check_lines(cfg, kd):
     """TOOLPLACE-PORTREG-1129: a kit whose toolplace block releases seats (OT_TOOLPLACE_UNSEAT = 1) gets the post-detailed-place
     port-to-pin-register distance check (toolplace_portreg_check.tcl, advisory) chained on POST_DETAIL_PLACE_TCL; else no lines, no file"""
@@ -100,9 +137,15 @@ def toolplace_lines(env=None, cfg=()):
     if len(cl) != 2 or not all(re.fullmatch(r"[0-9]+(\.[0-9]+)?", v) for v in cl):
         raise SystemExit(f"OT_TOOLPLACE_CTS_CLUSTER must be 'SIZE DIAMETER_UM', got {env.get('OT_TOOLPLACE_CTS_CLUSTER')!r}")
     ndr = " -apply_ndr none" if env.get("OT_CTS_NO_NDR") == "1" else ""
+    bound = env.get("OT_TOOLPLACE_BOUND_UM", "").strip()
+    bound = "" if bound == "0" else bound
+    if bound and not re.fullmatch(r"[0-9]+(\.[0-9]+)?", bound):
+        raise SystemExit(f"OT_TOOLPLACE_BOUND_UM must be a distance in um, got {bound!r}")
     out = ["# PILOT-TOOLPLACE 11-28, default on 11-29 (gen env OT_TOOLPLACE=0 opts out): tools place relays / buffers / clock trees",
            "export OT_TOOLPLACE = 1",
-           *(["export OT_TOOLPLACE_UNSEAT = 1"] if env.get("OT_TOOLPLACE_UNSEAT", "0").strip() == "1" else []),
+           *(["export OT_TOOLPLACE_UNSEAT = 1"] if env.get("OT_TOOLPLACE_UNSEAT", "0").strip() == "1" or bound else []),
+           *([f"export OT_TOOLPLACE_BOUND_UM = {bound}"] if bound else []),
+           *[f"export {k} = {env[k].strip()}" for k in STN_REACH_KNOBS if bound and env.get(k, "").strip()],
            "export OT_TAP_CAP_CASCADE = 1",
            f"export OT_TAP_REASSIGN_UM = {reach:g}",
            f"export CTS_ARGS = -sink_clustering_enable -repair_clock_nets{ndr} -sink_clustering_size {cl[0]} -sink_clustering_max_diameter {cl[1]}"]
@@ -9612,6 +9655,7 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
         reset_relay_full(kd / "rtl")
     install_reset_chain_spread(kd, t)
     install_stage_balance(kd)   # TOOL-STAGEBAL: default move for kit-wave kits (COORD 506f8ff); OT_STAGEBAL=0|off|report|move
+    install_stn_reach(kd)   # TOOLPLACE-BOUNDED 11-29: hop-length check; OT_TOOLPLACE_BOUND_UM projects (after the stage balancer)
     install_tap_assign(kd)      # TOOL-TAPASSIGN 11-28, opt-in gen env OT_TAP_ASSIGN=report|apply
     if "frame_data_reseat" in t:
         import frame_reseat
