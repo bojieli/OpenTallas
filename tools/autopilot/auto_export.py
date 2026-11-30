@@ -540,6 +540,32 @@ def probe(host, mode, arg, timeout=1800):
 
 
 # ---- INDEX ------------------------------------------------------------------------------------------------------------
+def garbled_shas(text):
+    """ODB sha256 values that appear only inside a malformed INDEX line (an interrupted append joined with the next one)"""
+    lines = text.splitlines()
+    if not lines:
+        return set()
+    n = len(lines[0].split('\t'))
+    good, bad = set(), set()
+    for line in lines[1:]:
+        c = line.split('\t')
+        if len(c) == n:
+            good.add(c[7])
+        elif len(c) > n:
+            bad.update(x for x in c if re.fullmatch('[a-f0-9]{64}', x))
+    return bad - good
+
+
+def requeue_garbled(L, bad):
+    """a 'done' split unit whose INDEX row was garbled goes back to 'meta': rtx confirms it holds it, then the row is appended again"""
+    n = 0
+    for u in L['units'].values():
+        if u.get('state') == 'done' and u.get('how_stored') == SPLIT_STATUS and u.get('odb_sha') in bad:
+            u['state'] = 'meta'
+            n += 1
+    return n
+
+
 def parse_index(text):
     rows = []
     for line in text.splitlines()[1:]:
@@ -557,6 +583,7 @@ def agi_index():
     r = agi('cat %s/INDEX.tsv' % AGI_ROOT)
     if r.returncode:
         raise RuntimeError('AGIdock INDEX unreadable: ' + r.stderr[-200:])
+    agi_index.garbled = garbled_shas(r.stdout)
     return parse_index(r.stdout)
 
 
@@ -705,13 +732,31 @@ def export_agi_meta(u):
     return None if mv.returncode == 0 else 'rename failed: %s' % mv.stderr[-200:]
 
 
+# the INDEX append, run on the archive host.  11-29: a full volume left half a row behind and the next append joined it into one garbled
+# line, hiding both records.  A row is written whole or not at all (our own partial bytes are taken back), always starts on a new line,
+# and only a well-formed line counts as HAVE.
+INDEX_APPEND = (
+    'import sys,fcntl,os\n'
+    'root=sys.argv[1];sha=sys.argv[2];row=sys.stdin.buffer.read()\n'
+    'l=open(root+"/INDEX.tsv.lock","a");fcntl.flock(l,fcntl.LOCK_EX)\n'
+    'p=root+"/INDEX.tsv";data=open(p,"rb").read();lines=data.split(b"\\n");n=len(lines[0].split(b"\\t"))\n'
+    'if any(len(c)==n and c[7:8]==[sha.encode()] for c in (x.split(b"\\t") for x in lines)):\n'
+    '    print("HAVE");sys.exit()\n'
+    'out=(b"" if not data or data.endswith(b"\\n") else b"\\n")+row\n'
+    'fd=os.open(p,os.O_WRONLY|os.O_APPEND)\n'
+    'try:\n'
+    '    if os.write(fd,out)!=len(out): raise OSError("short INDEX write (volume full?)")\n'
+    '    os.fsync(fd)\n'
+    'except OSError:\n'
+    '    os.ftruncate(fd,len(data));raise\n'
+    'print("APPENDED")\n')
+
+
 def append_agi_index(row, sha):
-    """append under the INDEX lock unless the ODB sha is already a row; -> True when this call appended."""
-    script = ('import sys,fcntl\nroot=%r\nsha=%r\nrow=sys.stdin.read()\n'
-              'l=open(root+"/INDEX.tsv.lock","a");fcntl.flock(l,fcntl.LOCK_EX)\n'
-              'if any(len(c)>7 and c[7]==sha for c in (x.split("\\t") for x in open(root+"/INDEX.tsv"))):print("HAVE")\n'
-              'else:\n f=open(root+"/INDEX.tsv","a");f.write(row);f.flush();print("APPENDED")\n') % (AGI_ROOT, sha)
-    r = subprocess.run(AGI + ['python3 -I -c %s' % shlex.quote(script)], input=row, capture_output=True, text=True, timeout=120)
+    """append under the INDEX lock unless the ODB sha is already a well-formed row; -> True when this call appended."""
+    script = INDEX_APPEND
+    r = subprocess.run(AGI + ['python3 -I -c %s %s %s' % (shlex.quote(script), shlex.quote(AGI_ROOT), shlex.quote(sha))], input=row,
+                       capture_output=True, text=True, timeout=120)
     if r.returncode:
         raise RuntimeError('AGIdock INDEX append: ' + r.stderr[-200:])
     return 'APPENDED' in r.stdout
@@ -897,6 +942,7 @@ def finish(L, have):
     t0 = time.time()
     done = []
     rp = os.path.join(STATE, 'rtx_done.jsonl')
+    failed = False
     if os.path.isfile(rp):
         for line in open(rp):
             try:
@@ -905,14 +951,20 @@ def finish(L, have):
                 continue
             u = L['units'].get(d.get('key'))
             if u and u.get('state') in ('agi', 'meta') and d.get('ok'):
-                if append_agi_index(index_row(u), u['odb_sha']):
-                    have.add(u['odb_sha'])
+                try:
+                    if append_agi_index(index_row(u), u['odb_sha']):
+                        have.add(u['odb_sha'])
+                except (RuntimeError, OSError, subprocess.SubprocessError) as e:    # volume full / unreachable: keep for the next tick
+                    say('INDEX append deferred', u['die'], u['unit'], str(e)[-200:])
+                    failed = True
+                    continue
                 u['how_stored'] = SPLIT_STATUS if u['state'] == 'meta' else 'ARCHIVED-BOTH'
                 u['state'], u['done'] = 'done', time.strftime('%Y-%m-%dT%H:%M:%S%z')
                 done.append(u)
             elif u and u.get('state') in ('agi', 'meta') and not d.get('ok'):
                 u['rtx_err'] = d.get('err')
-        os.replace(rp, rp + '.%d' % int(t0))
+        if not failed:
+            os.replace(rp, rp + '.%d' % int(t0))
         for old in os.listdir(STATE):          # F9: rotated rtx_done files are already merged into the ledger above; keep 3 days
             if old.startswith('rtx_done.jsonl.') and old.rsplit('.', 1)[-1].isdigit() and t0 - int(old.rsplit('.', 1)[-1]) > 3 * 86400:
                 try:
@@ -1309,6 +1361,8 @@ def drain(a):
     rows = agi_index()
     have = {r[7] for r in rows}
     hosts = a.hosts.split(',') if a.hosts else HOSTS
+    if not a.list_only and requeue_garbled(L, getattr(agi_index, 'garbled', set())):
+        save_ledger(L)
     finish(L, have)
     try:
         write_guard_exported(L, rows, HOSTS)

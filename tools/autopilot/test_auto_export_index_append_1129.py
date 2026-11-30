@@ -1,0 +1,45 @@
+"""a full archive volume must not leave half an INDEX row, and a garbled line must not count as the record being indexed"""
+import os
+import subprocess
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import auto_export as AE   # noqa: E402
+
+HEAD = 'die\telement\tkind\trecord\tdb\trtx_db\tsize\tsha256\tpack\tmeta\tstatus\tsrc\n'
+
+
+def row(name, sha):
+    return '\t'.join(['s81', name, 't', 'r', '', '/r/%s/6_final.odb' % name, '1', sha, 'p', 'm', 'RTX-FULL-AGI-META', 's']) + '\n'
+
+
+def append(root, text, sha, prelude=''):
+    return subprocess.run([sys.executable, '-I', '-c', prelude + AE.INDEX_APPEND, str(root), sha], input=text, text=True, capture_output=True)
+
+
+def test_append_starts_a_new_line_and_ignores_a_garbled_line(tmp_path):
+    a, b = 'a' * 64, 'b' * 64
+    half = row('x', a)[:-20].rstrip('\t')
+    (tmp_path / 'INDEX.tsv').write_text(HEAD + half)
+    assert append(tmp_path, row('y', b), b).stdout.strip() == 'APPENDED'
+    assert (tmp_path / 'INDEX.tsv').read_text().splitlines()[-1].split('\t')[1] == 'y'
+    assert append(tmp_path, row('y', b), b).stdout.strip() == 'HAVE'
+    merged = HEAD + row('x', a)[:60] + row('y', b)
+    assert AE.garbled_shas(merged) == {b}
+    (tmp_path / 'INDEX.tsv').write_text(merged)
+    assert append(tmp_path, row('y', b), b).stdout.strip() == 'APPENDED'
+    assert AE.garbled_shas((tmp_path / 'INDEX.tsv').read_text()) == set()
+
+
+def test_failed_write_leaves_the_file_unchanged(tmp_path):
+    (tmp_path / 'INDEX.tsv').write_text(HEAD)
+    short = 'import os\n_w=os.write\nos.write=lambda fd,b:_w(fd,b[:10])\n'
+    r = append(tmp_path, row('y', 'b' * 64), 'b' * 64, prelude=short)
+    assert r.returncode and (tmp_path / 'INDEX.tsv').read_text() == HEAD
+
+
+def test_requeue_only_done_split_units_with_a_garbled_row():
+    L = dict(units=dict(g=dict(state='done', how_stored=AE.SPLIT_STATUS, odb_sha='g'), k=dict(state='done', how_stored=AE.SPLIT_STATUS, odb_sha='k'),
+                        s=dict(state='skip', odb_sha='g')))
+    assert AE.requeue_garbled(L, {'g'}) == 1
+    assert [L['units'][x]['state'] for x in 'gks'] == ['meta', 'done', 'skip']
