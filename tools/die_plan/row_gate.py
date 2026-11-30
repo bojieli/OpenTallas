@@ -46,6 +46,7 @@ The bind env is the die's (coord autopilot/kit_wave.json dies[DIE] die_gen_env +
 Outside an ot-run job the command re-runs itself under `ot-run --die --mem GB --dir TREE` (the die slice); --local runs here.
 Exit 0 READY, 1 NOT READY, 2 usage / input error."""
 import argparse
+import contextlib
 import concurrent.futures as CF
 import copy
 import hashlib
@@ -469,6 +470,29 @@ def whole_cow_r8_pin(src, asbuilt, pre, pre_sha, extra):
     return dict(pin_pre=pin, pin_extra=extra)
 
 
+# ------------------------------------------------------------------ in-process knobs
+# TOOL-DEFAULTS 11-29 (KV integrator: OT_WIREPIPE=0 given as --env never reached the in-process normalize, which restaged 20 types):
+# NORMALIZE and the other in-process steps read os.environ, while --env / the die bind env only went to the subprocess env.
+SWITCH_KNOBS = ("OT_WIREPIPE", "OT_REGDUP", "OT_TAP_ASSIGN", "OT_GPL_TD")     # the die bind env's tool switches apply in-process too
+
+
+@contextlib.contextmanager
+def in_process_env(kvs):
+    """os.environ with the --env K=V overrides for the duration of a gate; restored after"""
+    saved = dict(os.environ)
+    try:
+        os.environ.update(light_env(kvs, environ={}))
+        yield
+    finally:
+        os.environ.clear()
+        os.environ.update(saved)
+
+
+def apply_switch_knobs(env):
+    """the tool switches of the resolved bind env (die env, then --env on top) -> os.environ, as the subprocesses see them"""
+    os.environ.update({k: str(v) for k, v in env.items() if k.startswith(SWITCH_KNOBS)})
+
+
 # ------------------------------------------------------------------ the gate
 def gate(a):
     t_all = time.time()
@@ -536,6 +560,7 @@ def gate(a):
         if r8_pin:
             R["r8_pin"] = dict(pre=str(a.r8_pin_pre), sha256=a.r8_pin_pre_sha256, extra=a.r8_pin_extra)
     env, how = die_env(a.die, a.env)
+    apply_switch_knobs(env)
     R["bind_env"] = dict(env, _source=how)
     base_env = dict(os.environ, **env, PYTHONDONTWRITEBYTECODE="1", OT_LANE=lane, TMPDIR=str(work))
 
@@ -1167,7 +1192,8 @@ def main(argv=None):
                 return COW.run([str(Path(__file__).resolve()), *argv, *local], src, out, a.ledger)
         except (OSError, ValueError) as e:
             g.error(str(e))
-    return gate(a)
+    with in_process_env(a.env):
+        return gate(a)
 
 
 if __name__ == "__main__":
