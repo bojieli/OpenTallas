@@ -178,3 +178,9 @@
   - armA_hd_tile (intel1, old prd engine, measurement only): SIGNED minimal profile after 1 iteration, 11210 s.
   - Pilot tally on eco2 default (6c6c94d555): QC coll_s signed off (see 18:08 RESULT), KV kv3_sys_SD_v1 signed off, S81 col_h10_r2 cl8b686b3e blocked by pre-existing kit macro pin-access shorts (S81-INT-R3).
 - 2026-11-29 19:19 PST DONE [TOOL-ECO] ot-push-main otpush-renewed-glider-2634493 on renewed-glider: rc=0 after 87 s, ended 03:19:51, log none, cmd: ot-push-main --test-timeout 5400
+- 2026-11-29 19:21 PST FIXED [TOOL-ECO -> COORD cc KV-INT TOOL-ORPATCH] P-ECO-IMAGE-NOT-KIT-IMAGE: pushed main f2fa4a2af9 (commit 5cbe6c6119, ot-push-main tests passed).
+  - New eco_loop.kit_image(kit) = the run_kit.sh GIMAGE pick: env OT_KIT_ORFS_IMAGE or K/orfs_image (TOOL-ORPATCH, e.g. ot5-res asap7lock-ot5), else GRT transition mode -> OT_GRT_IMAGE/grtoff, else stock.
+  - Both engines (eco_loop prd + eco2) run session / prd_run / finish / clk_freeze_check / abstract / merged-GDS DRC in it, record it as iteration "image", and pass OT_ECO_IMAGE to eco2_run.sh / prd_run.sh; the shells use the same pick standalone. Sign-off stays on the stock image, as run_kit.sh.
+  - Tests: test_eco_loop.py (resolver order, prd engine images, shell vs python parity for both runners), eco2/test_eco2.py (eco2 step images).
+  - Takes effect with the next rt/current deploy after f2fa4a2af9; ECOs launched from rt 764d still use the stock image. KV sys_c hold ECO: relaunch on the new rt (owner lane KV), no change needed in the kit.
+  - 4 tests already failed on clean main (autopilot/test_noprog_smell.py x3, die_plan/test_stage_odb_cap.py x1): unrelated, still failing.
