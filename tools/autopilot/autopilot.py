@@ -2784,7 +2784,7 @@ def latest_eco_runtime(candidate, kit):
     die = canonical_die(candidate["die"])
     event = (cfg.get("dies") or {}).get(die, {}).get("event")
     rec = rows.get((die, candidate["name"], event, location)) if event else None
-    if not rec or (issue := KW.row_latest_issue(sys.modules[__name__], cfg, rec)) is None:
+    if not rec or (issue := KW.row_latest_issue(sys.modules[__name__], cfg, rec, allow_candidate=False)) is None:
         return "", "the ECO kit has no verifiable specification for the active plan"
     if issue:
         return "", issue

@@ -92,7 +92,7 @@ def test_late_eco_checks_exact_plan_and_checkpoint_runtime(tmp_path, monkeypatch
     assert "selected ECO kit differs" in AP.latest_eco_runtime(candidate, "/other")[1]
     probe["kit_runtime"] = PREVIOUS
     assert "ECO kit runtime" in AP.latest_eco_runtime(candidate, kit)[1]
-    (tmp_path / "spec.json").write_text(json.dumps(dict(SPEC, event="old")))
+    (tmp_path / "spec.json").write_text(json.dumps(dict(SPEC, event="old", grt_arm={"candidate": True})))
     assert "event changed" in AP.latest_eco_runtime(candidate, kit)[1]
 
 
