@@ -147,6 +147,10 @@ if {$ot_postplace} {
   } ot_pp_err]} { puts "OT_POSTPLACE_CLOCKS all ideal (port-direct macro clock read failed: $ot_pp_err)" }
 }
 if {[info exists ::env(LAYER_PARASITICS_FILE)] && [file exists $::env(LAYER_PARASITICS_FILE)]} { source $::env(LAYER_PARASITICS_FILE) } else { source /OpenROAD-flow-scripts/flow/platforms/asap7/setRC.tcl }
+# BLK-CTSGRT 11-29: a kit generated before the calibration gets only the file (kit_flow_refresh.patch_rc_wire_cal, no config line)
+if {![info exists ::env(OT_RC_WIRE_CAL_TCL)] && [file exists /work/rc_wire_cal.tcl] && !([info exists ::env(OT_RC_WIRE_CAL)] && $::env(OT_RC_WIRE_CAL) eq "0")} {
+  set ::env(OT_RC_WIRE_CAL_TCL) /work/rc_wire_cal.tcl
+}
 # TOOL-RCCAL 11-29 (C-CTS-TT-OPTIMISTIC-VS-GRT): OT_RC_WIRE_CAL_TCL = a calibrated set_wire_rc overlay (rc_wire_cal.py emit) for the
 # placement-RC basis; sourced after the kit table so it replaces only the set_wire_rc values (the GRT per-layer table is untouched).
 if {[info exists ::env(OT_RC_WIRE_CAL_TCL)] && $::env(OT_RC_WIRE_CAL_TCL) ne ""} {
