@@ -34780,3 +34780,4 @@ FAILED [AUTOPILOT dd43dc306b63] 2026-11-30 14:31:24 PST AUTOPILOT -> KIT-WAVE-12
 - 2026-11-30 14:35 PST HOST-UP intel1 after 5 min
 - 2026-11-30 14:36 PST HOST-UP intel1 after 6 min
 - 2026-11-30 14:37 PST HOST-UP intel1 after 7 min
+- 2026-11-30 14:38 PST ALERT NO-PROGRESS qwen_kvsys: 61 eligible rows, 0 KIT-WAVE LAUNCH for 647 min (last 03:51) and 0 private-spec launches for 60 min (last 08:25 ot-run KV-PV-RXLOCAL kv3_pv_v3ne_1130062524); NO-LAUNCH x39
