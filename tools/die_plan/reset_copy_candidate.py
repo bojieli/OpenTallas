@@ -123,6 +123,17 @@ def split_key(name):
     return short if full.startswith("u_bound.") else full
 
 
+def row_gate_ops(typ, type_name, split, sites):
+    path = "/partition_types/" + type_name.replace("~", "~0").replace("/", "~1")
+    updates = {"relay_split": split, "relay_sites": sites}
+    if updates.keys() <= typ.keys():
+        return [dict(op="replace", path=f"{path}/{name}", old=typ[name], value=value)
+                for name, value in updates.items()]
+    # Stock row_gate has replacement semantics. Guard the existing type when
+    # adding optional keys so a stale row cannot insert them into a changed type.
+    return [dict(op="replace", path=path, old=typ, value={**typ, **updates})]
+
+
 def guarded_copy(row, source, probe, by_name, grid, typ, type_name, root_counts, reach):
     if "reason" in probe:
         raise ValueError(probe["reason"])
@@ -167,11 +178,9 @@ def guarded_copy(row, source, probe, by_name, grid, typ, type_name, root_counts,
     old_split = typ.get("relay_split")
     return dict(
         kind="reset-copy", identifier=row["net"], cycles_added=0, storage_added=len(clones),
-        ops=[
-            dict(path=f"partition_types.{type_name}.relay_split", old=old_split,
-                 value=[*(old_split or []), {"flop": flop, "clones": clones}]),
-            dict(path=f"partition_types.{type_name}.relay_sites", old=old_sites, value=dict(sorted(new_sites.items()))),
-        ],
+        automatic_launch=False,
+        ops=row_gate_ops(typ, type_name, [*(old_split or []), {"flop": flop, "clones": clones}],
+                         dict(sorted(new_sites.items()))),
         evidence=dict(original=raw, original_site=list(at), worst_reset_before_um=round(before, 2),
                       worst_new_leg_um=round(after, 2), reach_um=reach, copies=evidence,
                       clone_input_signature=probe["inputs"], clone_master=probe["master"],
@@ -219,15 +228,27 @@ def main(argv=None):
         ap.add_argument(f"--{key}", type=Path, required=True)
     ap.add_argument("--type", required=True)
     ap.add_argument("--source-commit", required=True)
+    ap.add_argument("--runtime-commit", required=True, help="full SHA of the promoted runtime")
+    ap.add_argument("--runtime-pin", type=Path, required=True, help="ordinary KIT/.rt_pin_run.json receipt")
     ap.add_argument("--openroad", default="openroad")
     args = ap.parse_args(argv)
     try:
-        if not SHA.fullmatch(args.source_commit) or not SAFE_TYPE.fullmatch(args.type):
-            raise ValueError("use the full source commit and a valid partition type")
-        paths = {k: getattr(args, k) for k in ("plan", "geom", "rows", "odb", "freeze")}
+        if not all(SHA.fullmatch(c) for c in (args.source_commit, args.runtime_commit)) or not SAFE_TYPE.fullmatch(args.type):
+            raise ValueError("use full source and runtime commits and a valid partition type")
+        kit = args.runtime_pin.resolve().parent
+        if (args.runtime_pin.name != ".rt_pin_run.json" or args.freeze.resolve() != kit / "freeze.json"
+                or args.odb.name != "3_place.odb" or not args.odb.resolve().is_relative_to(kit / "run" / "results")):
+            raise ValueError("runtime pin, partition freeze and 3_place.odb must belong to the same kit")
+        paths = {k: getattr(args, k) for k in ("plan", "geom", "rows", "odb", "freeze", "runtime_pin")}
+        paths["kit_plan"] = kit / "kit_plan.json"
         if args.out.resolve() in {p.resolve() for p in paths.values()}:
             raise ValueError("output must differ from all inputs")
         hashes = {k: sha256(p) for k, p in paths.items()}
+        if hashes["plan"] != hashes["kit_plan"]:
+            raise ValueError("generated kit plan differs from the requested live plan")
+        runtime_pin = json.loads(args.runtime_pin.read_bytes())
+        if runtime_pin.get("sha") != args.runtime_commit or runtime_pin.get("sha12") != args.runtime_commit[:12]:
+            raise ValueError("placed kit runtime differs from the promoted runtime")
         plan = json.loads(args.plan.read_bytes())
         freeze = json.loads(args.freeze.read_bytes())
         if freeze.get("schema") != "opentallas.partition_freeze.v1" or freeze.get("type") != args.type:
@@ -262,7 +283,7 @@ def main(argv=None):
                       reset_copy_probe=sha256(HERE / "reset_copy_probe.tcl"),
                       producer=sha256(Path(__file__)), readback=hashlib.sha256(json.dumps(probe, sort_keys=True).encode()).hexdigest())
         report = dict(schema_version=1, die=die["name"], type=args.type, source_commit=args.source_commit,
-                      inputs=hashes, rows=outcomes, candidates=candidates)
+                      runtime_commit=args.runtime_commit, inputs=hashes, rows=outcomes, candidates=candidates)
         with args.out.open("x") as out:
             out.write(json.dumps(report, indent=2, sort_keys=True) + "\n")
     except (OSError, ValueError, TypeError, KeyError, subprocess.CalledProcessError) as error:
