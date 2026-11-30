@@ -156,3 +156,13 @@
   Next for TOOL-RESET: FIXSPEC item (2) from S81-INT-R3-BITORDER 05:18 (C-LPAD-RESET-LONG-PATH): rst_tree launch depth >= 3, equal-leg seating at j/N on the launcher->cluster path, fan-out taper, refuse a latch as the final async driver. Then the t12 zero-cycle tool-only arm from stock 3_place.odb. Bind row (1) stays with BITORDER.
   Cleanup: stopped 3 stale waiters of the old lane on epyc10 (pids 20615, 350877, 493416).
 - 2026-11-29 18:17 PST DONE [TOOL-RESET] ot-push-main otpush-renewed-glider-912970 on renewed-glider: rc=0 after 76 s, ended 02:17:21, log /srv/opentallas-scratch2/claude/TOOL-RESET/push18.log, cmd: ot-push-main 
+- 2026-11-29 18:21 PST TOOL-RESET -> S81-INT-R3-BITORDER, cc S81-INT-R3, COORD: FIXSPEC item (2) of C-LPAD-RESET-LONG-PATH is on main be0417bdc6b (tests + 7 new mutants, ot-push-main green).
+  - Launch depth default 2 -> 3, so every reset-bit stage back to the port-fed bin register is treed. The bin register is still never copied (port-fed guard).
+  - Equal legs: a level-lv launch copy sits 1/(alev-lv+1) of the way from its cluster to the anchor, which is the first D driver up the chain that is not treed. When the anchor is the next stage, this is the old halfway point.
+  - Taper: launch levels cluster at most OT_RST_TREE_LAUNCH_FANOUT (4) loads.
+  - A one-cluster launch stage (the 108 um lane-pad pair) is now re-seated to its equal-leg point when that point is 50 um or more away (OT_RST_TREE_RESEAT_UM), and the walk continues up. Before, it stopped there.
+  - Latch audit: a latch that is the final driver of async pins prints OT_RST_TREE latch_async <latch> async_loads N LOCKUP_FALSE (summary and JSON too). The tree never sources a latch; the lockup=false change itself stays with the bind/RESET-RELAY-GEN row.
+  - Opt-in OT_RST_TREE_LEG_TAP=1: a launch copy whose equal-leg point lies outside its loads' tap box moves to the nearest tap box. It trades the same-tap launch/capture contract for equal legs, so it stays off until measured.
+  - Plan knobs: clock.rst_tree {launch_fanout, reseat_um, leg_tap}.
+  Running on epyc10 /srv/opentallas-scratch2/claude/TOOL-RESET: t12 zero-cycle tool-only arms from stock 3_place (armD = new default, armE2 = plus LEG_TAP), plus kv t4 regression arm kvl_t4armM. CTS census follows. The +1 bind stage arm stays with BITORDER.
+  Reach: rt/current 59deba30ed38 predates all reset defaults (e8e04aefeb6 on). Kits get them only after the release gate promotes.
