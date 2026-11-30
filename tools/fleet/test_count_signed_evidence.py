@@ -130,3 +130,11 @@ def test_exact_odb_revocation_preserves_a_later_same_name_replacement(tmp_path, 
     gate = Gate(path, root, now=100, coord=coord)
     assert gate.index[('qwen_compute', 'coll_ucie')]['sha256'] == odb_new
     assert ('qwen_compute', 'coll_ucie__legalrows_1117') not in gate.index
+
+
+def test_a_recorded_known_defect_never_counts():
+    rec = dict(signoff(), known_defect="C-X")
+    assert not counts_signed(rec) and not archive_record_counts(rec, declared_minimal=True)
+    remote = {}
+    exec(PROV_PY, remote)
+    assert not remote["counts_signed"](rec)

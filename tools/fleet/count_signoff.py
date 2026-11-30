@@ -17,6 +17,8 @@ probe_signoff = _profile['probe_signoff']
 
 def measured_minimal(d):
     try:
+        if d.get("known_defect"):
+            return False
         return judge_minimal(d)['verdict'] == 'SIGNED'
     except (AttributeError, TypeError, ValueError, OverflowError):
         return False
@@ -62,6 +64,8 @@ def legacy_rminimal(d):
     except Exception:
         return False
 def counts_signed(d):
+    if d.get("known_defect"):   # OWNER 11-29 ~22:40: signed off = routed, viewable, passing timing, no known defect
+        return False
     # OWNER rule 11-29 ~22:20: exported routing + passing timing counts; probe_signoff(d) is metadata only.
     # Minimal verdict stamps can be written by older callers. Always replay
     # their evidence, including the complete internal FF census.
