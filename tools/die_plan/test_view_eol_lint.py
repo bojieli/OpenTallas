@@ -94,3 +94,16 @@ def test_form_hook_fails_view_with_remaining_m5_eol(tmp_path, monkeypatch):
     monkeypatch.setattr(AE, "pin_eol_fix", lambda a, b_, layers=None: {"moved": 0, "before": {}, "after": {"M5": {"pins": 2}}})
     assert AE.form(b, d, o, r, "M4,M5", None) == 2
     assert json.loads(r.read_text())["view_eol_lint"]["verdict"] == "EOL-REMAINS"
+
+
+def test_extend_moves_the_whole_own_track_chain_only(tmp_path):
+    src, out = tmp_path / "v.lef", tmp_path / "o.lef"
+    # a 0.115 um stub (passes the predicate), a half-width jog after it, and foreign metal on the next track
+    src.write_text(lef(["0.084 20 0.199 20.024", "0.199 20.012 0.269 20.036", "0.084 20.048 0.5 20.072", "0.269 19.9 0.4 20.1"]))
+    assert VL.m5_count(src) == 0
+    assert VL.extend(src, out) == {"moved": 2, "pins": 1}          # stub + jog; next track and wide blockage stay
+    pin, obs = out.read_text().split("  OBS")
+    assert "0.084 20.000 0.199 20.024" in pin and "0.199 20.012 0.269 20.036" in pin
+    assert "0.084 20 0.199" not in obs and "0.199 20.012" not in obs
+    assert "0.084 20.048 0.5 20.072" in obs and "0.269 19.9 0.4 20.1" in obs
+

@@ -19,6 +19,7 @@ gen, so a bad view reached 60 plan types before a kit refused it (C-POROUS-VIEW-
                                    repair is needed and applied.  Never touches a view that is already clean (byte-identical).
   python3 -I view_eol_lint.py check LEF...      rc 1 when any LEF has gate-layer findings
   python3 -I view_eol_lint.py enforce LEF...    in place repair + verdict rows
+  python3 -I view_eol_lint.py extend IN OUT     opt-in: own-wire OBS chains of any length move into their signal pin (M4/M5)
 """
 import json
 import os
@@ -68,7 +69,61 @@ def enforce(path, gate=GATE):
     return dict(verdict=verdict, before=before, after=after, moved=rep["moved"], changed=changed)
 
 
+def extend(lef_in, lef_out, layers=("M4", "M5")):
+    """PIN-EXTEND 11-29 (S81 col_h9_r2 DRT stall: 960+ constant M4/M5 Lef58EolKeepOut on ot_s81_cfg7_seq / dsfd_node_NNfu, own-wire OBS
+    stubs 0.095-0.115 um long, i.e. longer than EOL_CLEAR so pin_eol_findings passes them): move into each signal pin the whole
+    chain of same-layer OBS rects that continue it (touch along the track, overlap it in the narrow axis including 12 nm jogs, no wider than the pin).  Exact metal only:
+    rects move from OBS to PIN, none is added or removed.  Opt-in (a view row); the lint predicate and the gates are unchanged.
+    Measured with view_probe.py: cfg7_seq 155 EOL + 4 short -> 0..4, NNfu 249 EOL -> 0.  -> report"""
+    lines = Path(lef_in).read_text().split("\n")
+    _, obs_start, obs, _, (W, H) = AE.K._parse("\n".join(lines))
+    big = W * H * 1e6 / 2
+    pins, cur, sig, lay = [], None, False, None
+    for i, ln in enumerate(lines[:obs_start]):
+        s = ln.strip()
+        if s.startswith("PIN "):
+            cur, sig = s.split()[1], False
+        elif s.startswith("USE "):
+            sig = s.rstrip(" ;").split()[1] == "SIGNAL"
+        elif s.startswith("LAYER "):
+            lay = s.split()[1]
+        m = AE._RECT.match(ln)
+        if m and cur and sig and lay in layers:
+            pins.append((cur, lay, tuple(AE._nm(v) for v in m.groups()), i))
+    free = {L: {q for q in obs.get(L, []) if (q[2] - q[0]) * (q[3] - q[1]) <= big} for L in layers}
+    moved, ins, owners = set(), {}, set()
+    for pin, L, r, i in pins:
+        horiz = (r[2] - r[0]) >= (r[3] - r[1])
+        n0, n1 = (1, 3) if horiz else (0, 2)
+        wire = [q for q in free[L] if q[n1] - q[n0] <= r[n1] - r[n0]]      # wire-like: no wider than the pin (blockage stays)
+        chain = [r]
+        for c in chain:                                  # grows while iterating: transitive closure
+            for q in wire:
+                if (L, q) not in moved and q[n0] < c[n1] and q[n1] > c[n0] and q[n0 ^ 1] <= c[n1 ^ 1] and q[n1 ^ 1] >= c[n0 ^ 1]:
+                    moved.add((L, q))
+                    owners.add(pin)
+                    chain.append(q)
+                    ins.setdefault(i, []).append(q)
+    out, lay = [], None
+    for j, ln in enumerate(lines):
+        if j > obs_start:
+            s = ln.strip()
+            if s.startswith("LAYER "):
+                lay = s.split()[1]
+            m = AE._RECT.match(ln)
+            if m and (lay, tuple(AE._nm(v) for v in m.groups())) in moved:
+                continue
+        out.append(ln)
+        for q in ins.get(j, []):
+            out.append("        RECT  %.3f %.3f %.3f %.3f ;" % tuple(v / 1000 for v in q))
+    Path(lef_out).write_text("\n".join(out))
+    return dict(moved=len(moved), pins=len(owners))
+
+
 def main(argv):
+    if len(argv) == 3 and argv[0] == "extend":
+        print(json.dumps(dict(lef=argv[2], **extend(argv[1], argv[2]))))
+        return 0
     if len(argv) < 2 or argv[0] not in ("check", "enforce"):
         print(__doc__)
         return 2
