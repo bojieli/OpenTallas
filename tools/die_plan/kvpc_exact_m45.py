@@ -142,11 +142,46 @@ def _area(rs):
     return sum((r[2] - r[0]) * (r[3] - r[1]) for r in rs) / 1e6
 
 
+class RectIndex:
+    """binned index of integer rects so per-rect queries do not scan the whole list (slice_station__t41 11-29: 15k pins x
+    millions of OBS rects ran for hours).  Cells are inclusive on both edges, so touching rects share a cell."""
+
+    def __init__(self, rects, cell=1000):
+        self.rects, self.cell, self.idx = list(rects), cell, {}
+        for i, r in enumerate(self.rects):
+            for k in self._keys(r):
+                self.idx.setdefault(k, []).append(i)
+
+    def _keys(self, r):
+        c = self.cell
+        return ((x, y) for x in range(r[0] // c, r[2] // c + 1) for y in range(r[1] // c, r[3] // c + 1))
+
+    def near(self, r):
+        """indices, in list order, of every rect that overlaps or touches r (superset)"""
+        out = set()
+        for k in self._keys(r):
+            out.update(self.idx.get(k, ()))
+        return sorted(out)
+
+    def overlaps(self, q):
+        """any rect overlaps the interior of q"""
+        rs = self.rects
+        return any(q[0] < rs[i][2] and q[2] > rs[i][0] and q[1] < rs[i][3] and q[3] > rs[i][1]
+                   for k in self._keys(q) for i in self.idx.get(k, ()))
+
+    def contains(self, r):
+        """any rect contains r"""
+        c, rs = self.cell, self.rects
+        return any(rs[i][0] <= r[0] and rs[i][1] <= r[1] and rs[i][2] >= r[2] and rs[i][3] >= r[3]
+                   for i in self.idx.get((r[0] // c, r[1] // c), ()))
+
+
 def fix_slivers(res, clear, minw, bbox):
     """regrow every rect narrower than minw (nm) to minw in place (overlapping its neighbours is fine in a LEF OBS): symmetric,
     else to one side, never over a pin shape in `clear` and never outside bbox; a sliver that cannot grow is dropped (it is
     the residue of a pin cut).  -> (rects, dict(slivers_found, regrown, dropped))"""
     out, found, regrown, dropped = [], 0, 0, 0
+    pinned = RectIndex(clear)
     for r in res:
         r = list(r)
         bad = [ax for ax in (0, 1) if r[ax + 2] - r[ax] < minw]
@@ -169,7 +204,7 @@ def fix_slivers(res, clear, minw, bbox):
         for q in cand:
             if q[0] < bbox[0] or q[1] < bbox[1] or q[2] > bbox[2] or q[3] > bbox[3]:
                 continue
-            if any(q[0] < p[2] and q[2] > p[0] and q[1] < p[3] and q[3] > p[1] for p in clear):
+            if pinned.overlaps(q):
                 continue
             ok = q
             break

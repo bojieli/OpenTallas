@@ -144,3 +144,23 @@ def test_splice_args_fixed():
 def test_union_minus():
     r = K.union_minus([(0, 0, 10, 10), (5, 0, 20, 10)], [(8, 0, 12, 10)])
     assert sorted(r) == [(0, 0, 8, 10), (12, 0, 20, 10)]
+
+
+def test_rect_index_matches_brute_force():
+    """RectIndex (slice_station__t41 speed fix) answers exactly like the full scans it replaced, incl. cell boundaries"""
+    import random
+    import kvpc_exact_m45 as K
+    rnd = random.Random(7)
+
+    def rect():
+        x, y = rnd.choice((0, 999, 1000, 1001, rnd.randrange(0, 6000))), rnd.randrange(0, 6000)
+        return (x, y, x + rnd.choice((1, 24, 1000, 2500)), y + rnd.choice((1, 24, 1000)))
+
+    rs = [rect() for _ in range(300)]
+    ix = K.RectIndex(rs)
+    for q in [rect() for _ in range(600)] + rs[:50]:
+        assert ix.overlaps(q) == any(q[0] < p[2] and q[2] > p[0] and q[1] < p[3] and q[3] > p[1] for p in rs)
+        assert ix.contains(q) == any(c[0] <= q[0] and c[1] <= q[1] and c[2] >= q[2] and c[3] >= q[3] for c in rs)
+        touching = [i for i, p in enumerate(rs) if p[0] <= q[2] and p[2] >= q[0] and p[1] <= q[3] and p[3] >= q[1]]
+        near = ix.near(q)
+        assert near == sorted(near) and set(touching) <= set(near)

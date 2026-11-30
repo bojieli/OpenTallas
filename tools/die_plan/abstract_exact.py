@@ -26,6 +26,7 @@ import json
 import os
 import re
 import sys
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -270,12 +271,15 @@ def pin_eol_fix(lef_in, lef_out, layers=STALE_LAYERS, drop_duplicates=True):
     for pin, L, r, _ in pins:
         pin_owners.setdefault((L, r), set()).add(pin)
     duplicates = {(L, r) for (L, r), owners in pin_owners.items() if len(owners) == 1}
+    near = {L: K.RectIndex([q for q in rs if (q[2] - q[0]) * (q[3] - q[1]) <= big]) for L, rs in obs.items()
+            if L in layers}
     for pin, L, r, i in pins:
         e = _nm(EOL_CLEAR[L])
         horiz = (r[2] - r[0]) >= (r[3] - r[1])
         a0, a1, n0, n1 = (0, 2, 1, 3) if horiz else (1, 3, 0, 2)
-        for q in obs.get(L, []):
-            if (q[2] - q[0]) * (q[3] - q[1]) > big or (L, q) in move:
+        ix = near.get(L)
+        for q in ([ix.rects[k] for k in ix.near(r)] if ix else []):
+            if (L, q) in move:
                 continue
             if not (q[0] <= r[2] and q[2] >= r[0] and q[1] <= r[3] and q[3] >= r[1]):
                 continue
@@ -342,8 +346,8 @@ def regrow(lef_in, lef_out, layers, extra=None):
         # slivers regrow only outside the keep-out band; one that cannot grow is dropped, and the exact foreign metal is put
         # back afterwards so a dropped piece never exposes real metal (overlapping OBS rects are fine in a LEF)
         res, sl = K.fix_slivers(K.union_minus(K.union_minus(grown, zone) + real, clear), zone, _nm(MIN_WIDTH.get(L, 0.024)), (0, 0, Wn, Hn))
-        res = sorted(set(res) | {r for r in real if not any(c[0] <= r[0] and c[1] <= r[1] and c[2] >= r[2] and c[3] >= r[3]
-                                                            for c in clear)})
+        pinned = K.RectIndex(clear)
+        res = sorted(set(res) | {r for r in real if not pinned.contains(r)})
         if res:
             blocks.append(f"    LAYER {L} ;")
             blocks += [f"     RECT  {a / 1000:.3f} {b / 1000:.3f} {c / 1000:.3f} {d / 1000:.3f} ;" for a, b, c, d in res]
@@ -376,9 +380,15 @@ def add_pin_stack(lines, stack, layers):
     return out, n
 
 
+def _stage(msg):
+    """one progress line on stderr: a large view takes many minutes and must not look hung (slice_station__t41 11-29)"""
+    print("AE_STAGE %s %s" % (time.strftime("%H:%M:%S"), msg), file=sys.stderr, flush=True)
+
+
 def form(base, detail, out, receipt=None, layers="auto", pin_stack=None):
     """splice exact OBS of the blanket or stale routing layers (M4-M7), regrow, check -> rc (0 ok, 1 nothing to do, 2 refused)"""
     base, detail, out = Path(base), Path(detail), Path(out)
+    _stage("census %s (%d MB detail)" % (out.name, detail.stat().st_size >> 20))
     st = {}
     if layers == "auto":
         bl = blanket_layers(base, detail)
@@ -396,6 +406,7 @@ def form(base, detail, out, receipt=None, layers="auto", pin_stack=None):
             Path(receipt).write_text(json.dumps(rec, indent=1))
         return 1
     tmp = out.with_name(out.name + ".exact.tmp")
+    _stage("splice %s" % ",".join(sel))
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
         rc = A.main(["splice", "--base", str(base), "--detail", str(detail), "--layers", ",".join(sel), "--bloat-factor", "0",
@@ -418,6 +429,7 @@ def form(base, detail, out, receipt=None, layers="auto", pin_stack=None):
         lns, rec["pin_stack_rects"] = add_pin_stack(lns, json.load(open(pin_stack)), set(sel))
     lns, rec["pin_wire_merge"] = A.merge_pin_wires(lns, set(sel))
     tmp.write_text("".join(lns))
+    _stage("regrow")
     # PIN-METAL 11-25: exact BTerm metal the bound pins do not cover (a bound view whose pin shapes differ from the signed DB,
     # e.g. LL*/hcpost/elemA/B) is real metal of that net: it becomes OBS so no foreign wire is routed onto it
     _, _, _, xp0 = layer_rects(detail)
@@ -426,6 +438,7 @@ def form(base, detail, out, receipt=None, layers="auto", pin_stack=None):
     rec["pin_metal_to_obs"] = {L: len(v) for L, v in extra.items() if v}
     rec["regrow"] = regrow(tmp, out, sel, extra)
     tmp.unlink()
+    _stage("check")
     # the check compares against the base with the same merged pin rects (only RECT lines added inside PIN sections)
     bh, bb, bt = A._split(base.read_text().splitlines(keepends=True))
     nh, _, _ = A._split(Path(out).read_text().splitlines(keepends=True))
@@ -442,6 +455,7 @@ def form(base, detail, out, receipt=None, layers="auto", pin_stack=None):
     base_pm.unlink()
     if not pins_ok:
         crc = 2
+    _stage("real-metal exposure")
     # every exact metal rect of a replaced layer is still OBS or PIN (the keep-out cut and sliver drops never expose metal)
     _, _, xo, xp = layer_rects(detail)
     _, _, no, np_ = layer_rects(out)
