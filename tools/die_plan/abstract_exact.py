@@ -241,7 +241,7 @@ def pin_eol_findings(path, layers=STALE_LAYERS):
     return {L: dict(pins=len(d["pins"]), shapes=d["shapes"], example=d["example"]) for L, d in out.items()}
 
 
-def pin_eol_fix(lef_in, lef_out, layers=STALE_LAYERS):
+def pin_eol_fix(lef_in, lef_out, layers=STALE_LAYERS, drop_duplicates=True):
     """PIN-EOL repair of an existing view (any generator): each own-wire OBS stub that touches a signal pin on its track, has
     the pin's exact width and ends < EOL_CLEAR past the pin end (pin_eol_findings 'stub') is moved from OBS into that pin
     (it IS that pin's metal: same layer, same track, same width, touching).  Nothing else changes; separate-OBS findings are
@@ -285,7 +285,9 @@ def pin_eol_fix(lef_in, lef_out, layers=STALE_LAYERS):
             if 0 < ext < e:
                 move.add((L, q))
                 ins.setdefault(i, []).append(q)
-    redundant = move | duplicates
+    # drop_duplicates=False: only the stubs move.  On a view with a full M3 blanket, removing an OBS that duplicates a pin left TritonRoute without an access
+    # point (ot_s81sl_vn_a hq_d[140], vn_b hq_d[124]), so porous_views.eol_fix keeps them.
+    redundant = move | duplicates if drop_duplicates else move
     out, lay = [], None
     for j, ln in enumerate(lines):
         if j > obs_start:

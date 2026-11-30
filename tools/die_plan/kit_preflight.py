@@ -551,8 +551,9 @@ _EOL_RECT = re.compile(r'^\s*RECT\s+(?:MASK\s+\d+\s+)?(-?[\d.]+)\s+(-?[\d.]+)\s+
 _EOL_CLEAR_UM = 0.048
 
 
-def lef_m5_eol_pins(text):
-    """number of signal pins of a LEF with an M5 shape whose own-wire OBS stub ends < 0.048 um past the pin line end, or with a separate M5 OBS inside the line-end zone"""
+def lef_m5_eol_pins(text, layer='M5'):
+    """number of signal pins of a LEF with a `layer` (M4/M5) shape whose own-wire OBS stub ends < 0.048 um past the pin line end, or with a separate OBS of that
+    layer inside the line-end zone"""
     pins, obs, cur, sig, lay, in_obs = [], [], None, False, None, False
     size = re.findall(r'SIZE\s+([\d.]+)\s+BY\s+([\d.]+)', text)
     big = float(size[-1][0]) * float(size[-1][1]) / 2 if size else float('inf')
@@ -570,7 +571,7 @@ def lef_m5_eol_pins(text):
         if m:
             lay = m.group(1)
         m = _EOL_RECT.match(ln)
-        if m and lay == 'M5':
+        if m and lay == layer:
             r = tuple(round(float(v) * 1000) for v in m.groups())
             if in_obs:
                 if (r[2] - r[0]) * (r[3] - r[1]) <= big * 1e6:
@@ -579,13 +580,24 @@ def lef_m5_eol_pins(text):
                 pins.append((cur, r))
     e = round(_EOL_CLEAR_UM * 1000)
     hit = set()
+    # OBS binned on a 2 um grid: the porous leaf views have ~1e5 OBS rects, a pin x OBS scan takes many minutes per view
+    cell, grid = 2000, {}
+    for i, q in enumerate(obs):
+        for bx in range(q[0] // cell, q[2] // cell + 1):
+            for by in range(q[1] // cell, q[3] // cell + 1):
+                grid.setdefault((bx, by), []).append(i)
     for pin, r in pins:
         horiz = (r[2] - r[0]) >= (r[3] - r[1])
         zones = [(r[0] - e, r[1], r[0], r[3]), (r[2], r[1], r[2] + e, r[3])] if horiz else [(r[0], r[1] - e, r[2], r[1]), (r[0], r[3], r[2], r[3] + e)]
         a0, a1, n0, n1 = (0, 2, 1, 3) if horiz else (1, 3, 0, 2)
         ext = [0, 0]
         bad = False
-        for q in obs:
+        near = set()
+        for bx in range((r[0] - e) // cell, (r[2] + e) // cell + 1):
+            for by in range((r[1] - e) // cell, (r[3] + e) // cell + 1):
+                near.update(grid.get((bx, by), ()))
+        for i in near:
+            q = obs[i]
             if q[0] <= r[2] and q[2] >= r[0] and q[1] <= r[3] and q[3] >= r[1]:      # touches the pin
                 if q[n0] < r[n1] and q[n1] > r[n0]:
                     ext[0] = max(ext[0], r[a0] - q[a0])
@@ -664,11 +676,38 @@ def free_stub_refused(bad, total):
     return bad > FREE_MIN_PINS and bad > FREE_MIN_FRAC * total
 
 
+def leaf_porous_view_eol(kit):
+    """C-POROUS-VIEW-EOL-STALL (leaf, FABLE-RC-S81 11-29): leaf t12/t27 DRT stalled at ~460 with 454/458 and 460/465 markers Lef58EolKeepOut on macro pins (M5 and
+    M4) of the porous views.  Refuse an S81 leaf kit whose porous-applied macro LEFs (porous_views.json rows) carry more than EOL_M5_MAX such signal pins on M4+M5.
+    Plan LEFs that took no porous view are not counted (dsfd_su_t_rxsf has M4 findings and did not stall)."""
+    pj = kit / 'porous_views.json'
+    if not pj.is_file():
+        return []
+    total, detail = 0, []
+    for row in json.loads(pj.read_text()).get('rows') or []:
+        lef = kit / 'macros' / row.get('lef', '')
+        if not row.get('lef') or not lef.is_file():
+            continue
+        text = lef.read_text(errors='replace')
+        n4, n5 = lef_m5_eol_pins(text, 'M4'), lef_m5_eol_pins(text, 'M5')
+        if n4 + n5:
+            total += n4 + n5
+            detail.append(f'{lef.name}=M4:{n4},M5:{n5}')
+    limit = int(os.environ.get('OT_KIT_EOL_M5_MAX', EOL_M5_MAX))
+    if total > limit:
+        return [f'{total} signal pins with an M4/M5 OBS line-end stub in the porous macro views (> {limit}: Lef58EolKeepOut DRT stall class '
+                f'C-POROUS-VIEW-EOL-STALL; repair with porous_views.py eolfix): ' + ' '.join(detail)]
+    return []
+
+
 def col_view_eol(kit):
     """C-LEGACY-VIEW-EOL: refuse a COL kit that stages a known stalling porous view or too many M5 pin line-end OBS stubs (see EOL_M5_MAX)"""
     import hashlib
     cfg = rtl_lint.config(kit)
-    if not (cfg.get('DESIGN_NAME') or [''])[0].startswith('col_'):
+    design = (cfg.get('DESIGN_NAME') or [''])[0]
+    if 'ot_s81sl_leaf' in design:
+        return leaf_porous_view_eol(kit)
+    if not design.startswith('col_'):
         return []
     errors, total, detail = [], 0, []
     for lef in sorted((kit / 'macros').glob('*.lef')) if (kit / 'macros').is_dir() else []:

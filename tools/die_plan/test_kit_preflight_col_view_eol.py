@@ -98,3 +98,35 @@ def test_free_stub_abut_is_advised_and_wall_or_long_wire_is_not(tmp_path, capsys
     assert "40 of 40 signal pins abut a free OBS stub" in capsys.readouterr().out
     assert not KP.free_stub_refused(13, 1172)
 
+
+def test_leaf_porous_view_m4_stub_refused(tmp_path, monkeypatch):
+    """C-POROUS-VIEW-EOL-STALL (leaf): a porous-applied view with an M4 pin line-end stub is refused; the same LEF without porous_views.json is not counted"""
+    monkeypatch.setenv("OT_KIT_EOL_M5_MAX", "0")
+    kit = _kit(tmp_path, "s81p_ot_s81sl_leaf__t27", {"v.lef": LEF_STUB.replace("M5", "M4")})
+    assert KP.col_view_eol(kit) == []
+    (kit / "porous_views.json").write_text(json.dumps(dict(rows=[dict(lef="v.lef", module="v")])))
+    err = KP.col_view_eol(kit)
+    assert err and "v.lef=M4:1,M5:0" in err[0]
+    (kit / "macros" / "v.lef").write_text(LEF_CLEAN)
+    assert KP.col_view_eol(kit) == []
+
+
+def test_eolfix_moves_stub_into_pin(tmp_path):
+    data = tmp_path / "data"
+    data.mkdir()
+    (data / "v.gz").write_bytes(gzip.compress(LEF_STUB.replace("M5", "M4").encode(), mtime=0))
+    (data / "v.receipt.json").write_text(json.dumps(dict(check_ok=True)))
+    (data / "map.json").write_text(json.dumps({"v.lef": dict(file="v.gz", receipt="v.receipt.json", module="v", die="s81", sha256="0" * 64)}))
+    r = PV.eol_fix("v.lef", tmp_path / "out", data=data)
+    assert r["moved"] == 1 and r["before"] == {"M4": 1}
+    assert KP.lef_m5_eol_pins((tmp_path / "out" / "v.lef").read_text(), "M4") == 0
+    assert json.loads((tmp_path / "out" / "v.lef.receipt.json").read_text())["out_sha256"] == r["out_sha256"]
+
+
+def test_stored_leaf_views_are_eol_clean():
+    """the eight S81 leaf porous rows stay free of M4/M5 pin line-end stubs"""
+    m = json.loads((HERE / "porous_views_data" / "map.json").read_text())
+    for n in ("dsfd_su_t_rxsb.lef", "ot_s81sl_vn_a_tpl.lef", "ot_s81sl_vn_b_tpl.lef", "ot_s81sl_vs.lef", "ot_s81sl_ve_m_tpl.lef",
+              "ot_s81sl_ve_s_tpl_w1728.lef", "ot_s81sl_vq_tpl.lef", "ot_dsrom_su_hcpost_lane_pr.lef"):
+        text = gzip.decompress((HERE / "porous_views_data" / m[n]["file"]).read_bytes()).decode()
+        assert (KP.lef_m5_eol_pins(text, "M4"), KP.lef_m5_eol_pins(text, "M5")) == (0, 0), n

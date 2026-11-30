@@ -757,6 +757,32 @@ def refresh_eol(name, out_dir, data=DATA):
                 out_sha256=r["out_sha256"])
 
 
+def eol_fix(name, out_dir, data=DATA):
+    """C-POROUS-VIEW-EOL-STALL: a stored row whose own-wire OBS stubs end inside the M4/M5 line-end keep-out of their pins -> OUT_DIR/<name> (the stored LEF with
+    abstract_exact.pin_eol_fix: each stub moved from OBS into its pin; the metal union is unchanged) + its receipt.  Then probe + add, as for refresh.
+    -> dict, or None when the row has no finding.  Refuses when an M4/M5 finding remains (a separate OBS that may be foreign metal)."""
+    sys.path.insert(0, str(HERE))
+    import abstract_exact as AE
+    row = json.loads((data / "map.json").read_text())[name]
+    out = Path(out_dir) / name
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory() as td:
+        src = Path(td) / name
+        src.write_bytes(gzip.decompress((data / row["file"]).read_bytes()))
+        if not AE.pin_eol_findings(src, ("M4", "M5")):
+            return None
+        fix = AE.pin_eol_fix(src, out, ("M4", "M5"), drop_duplicates=False)
+    if fix["after"]:
+        out.unlink()
+        raise SystemExit(f"{name}: eolfix REFUSED, findings remain: {({L: v['pins'] for L, v in fix['after'].items()})}")
+    r = json.loads((data / row["receipt"]).read_text())
+    counts = {L: v["pins"] for L, v in fix["before"].items()}
+    r.update(out=str(out), out_sha256=sha_file(out), refreshed_from=dict(sha256=row["sha256"], file=row["file"]),
+             eol_fix=dict(before_pins=counts, moved=fix["moved"], after_pins={}))
+    (Path(out_dir) / (name + ".receipt.json")).write_text(json.dumps(r, indent=1, sort_keys=True) + "\n")
+    return dict(name=name, module=row["module"], die=row["die"], before=counts, moved=fix["moved"], out_sha256=r["out_sha256"])
+
+
 def probe_verdict(probe_dir, out_sha256):
     """the TritonRoute probe of exactly this LEF passed: probe.json names its sha, probe.log reached the end marker with
     no DRT-0073 and no Error -> summary dict, else SystemExit"""
@@ -849,6 +875,9 @@ def main(argv=None):
     rf = sub.add_parser("refresh", help="stored rows without step-4 EOL stubs -> OUT/<name> + receipt (then probe + add)")
     rf.add_argument("--out", required=True)
     rf.add_argument("--name", action="append", default=None, help="map row (kit LEF name); default every row")
+    ef = sub.add_parser("eolfix", help="stored rows with M4/M5 pin line-end OBS stubs -> OUT/<name> + receipt (then probe + add)")
+    ef.add_argument("--out", required=True)
+    ef.add_argument("--name", action="append", required=True, help="map row (kit LEF name)")
     pr = sub.add_parser("probe", help="write DIR/probe.def + DIR/probe.tcl: TritonRoute pin_access of the view alone "
                                       "(run: openroad -no_init -exit probe.tcl; pass = PV_PROBE_PIN_ACCESS_DONE, no DRT-0073)")
     pr.add_argument("--lef", required=True)
@@ -857,6 +886,10 @@ def main(argv=None):
     pr.add_argument("--lef-path", default=None, help="view LEF path as openroad sees it (default --lef)")
     pr.add_argument("--def-path", default=None, help="probe.def path as openroad sees it (default DIR/probe.def)")
     a = ap.parse_args(argv)
+    if a.cmd == "eolfix":
+        for n in a.name:
+            print(json.dumps(eol_fix(n, a.out) or dict(name=n, unchanged=True)))
+        return 0
     if a.cmd == "probe":
         lines = Path(a.lef).read_text().splitlines(keepends=True)
         d = Path(a.dir)

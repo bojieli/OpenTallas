@@ -977,6 +977,26 @@ def _same_band(row_band, band, xy):
     return r[0] - e <= xy[0] <= r[2] + e and r[1] - e <= xy[1] <= r[3] + e
 
 
+def _child_status_site(tn, type_row, child, published):
+    """C-CLAND-STATUS-SITE-OUTLINE, seam children (slice_station__t47 11-29: sidecar child gunit at y 1218.208 in a 319.68 outline, published
+    collector_children row at 317.42): a sidecar seam point outside the outline (+ the 17.28 um status reach) follows the published row of the
+    same child (every field but xy_um equal).  The sidecar keeps the node and reset-source identity; only the status seat moves."""
+    x, y = child['xy_um']
+    w, h = type_row['outline_um']
+    reach = 17.28
+    if isfinite(x) and isfinite(y) and -reach < x < w + reach and -reach < y < h + reach:
+        return x, y
+    same = lambda row: {k: v for k, v in row.items() if k != 'xy_um'}
+    matches = [row for row in published
+               if same(row) == same(child) and row.get('xy_um') and 0 <= row['xy_um'][0] <= w and 0 <= row['xy_um'][1] <= h]
+    if len(matches) == 1:
+        return tuple(matches[0]['xy_um'])
+    raise ValueError(
+        f"CLAND-STATUS-SITE {tn}.{child.get('part')}[{child.get('index')}]: seam child point {child['xy_um']} outside the "
+        f'{w:g}x{h:g} outline with no matching current collector_children row'
+    )
+
+
 def _soft_status_site(tn, type_row, source, published, band):
     """Recover an impossible stale sidecar seat from its exact current physical alias.
 
@@ -1344,7 +1364,7 @@ def tcl(P,tn,macro_moves=None):
             if n!='rst_root_n':groups.append(('u_cland_reset_'+safe(n),near(xy[n],n),'raw-copy-optional'))
         for s in ev.get('children',[]):
             if s['seam']:
-                x,y=s['xy_um'];i=s['index']
+                x,y=_child_status_site(tn,P.types[tn],s,c.get('collector_children',[]));i=s['index']
                 status.extend([(f'cland_dn_trained_{i}',x,y),(f'cland_dn_guard_{i}',x,y)])
     groups, override_check = _group_rect_overrides(P.types[tn], groups, stale)
     groups, native_check = _native_stage_groups(P.types[tn], groups)
