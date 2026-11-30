@@ -2092,7 +2092,8 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["c
               {"type": "object", "additionalProperties": False,
                "properties": {"fanout": {"type": "integer", "minimum": 2}, "radius_um": {"type": "number", "exclusiveMinimum": 0},
                               "min_span_um": {"type": "number", "minimum": 0}, "reach_um": {"type": "number", "exclusiveMinimum": 0},
-                              "launch_depth": {"type": "integer", "minimum": 0}, "rounds": {"type": "integer", "minimum": 1}, "repair_wire_um": {"type": "number", "exclusiveMinimum": 0}}}]}
+                              "launch_depth": {"type": "integer", "minimum": 0}, "rounds": {"type": "integer", "minimum": 1}, "repair_wire_um": {"type": "number", "exclusiveMinimum": 0},
+                              "launch_fanout": {"type": "integer", "minimum": 2}, "reseat_um": {"type": "number", "minimum": 0}, "leg_tap": {"type": "boolean"}}}]}
 # QC-COLL RST-LAUNCH 11-23 (opt-in, with tap_reset_split): every moved/copied last reset stage also gets its launching
 # synchroniser stage(s) on its own tap (tap_reset_split.tcl, OT_TAP_RESET_SPLIT_LAUNCH): no zero-logic tap-to-tap shift.
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["clock"]["properties"]["tap_reset_split_launch"] = {"type": "boolean"}

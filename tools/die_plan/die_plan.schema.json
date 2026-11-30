@@ -3928,6 +3928,17 @@
            "repair_wire_um": {
             "type": "number",
             "exclusiveMinimum": 0
+           },
+           "launch_fanout": {
+            "type": "integer",
+            "minimum": 2
+           },
+           "reseat_um": {
+            "type": "number",
+            "minimum": 0
+           },
+           "leg_tap": {
+            "type": "boolean"
            }
           }
          }

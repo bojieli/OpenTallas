@@ -80,6 +80,7 @@ array set ::MPINS {
   TIEHIx1_ASAP7_75t_R {H out}
   HB4xp67_ASAP7_75t_R {A in Y out}
   NAND2xp33_ASAP7_75t_R {A in B in Y out}
+  DHLx1_ASAP7_75t_R {D in CLK in Q out}
   MACRO_X {}
 }
 set ::MBLOCK(MACRO_X) 1
@@ -492,6 +493,91 @@ def test_port_fed_register_is_never_copied(tmp_path):
     assert rc == 0 and "R0COPIES 0" not in out, out   # without the port the same register IS a launch stage
 
 
+# C-LPAD-RESET-LONG-PATH (S81-INT-R3-BITORDER FIXSPEC 11-29): a third launch stage M between the pin register P and L, seated
+# next to P (t12: the two lane-pad stages sat 108 um apart).  Chain per S copy: P -> M family -> L family -> S family.
+EQ_BODY = ("set M [mkinst lpad.rm DFFHQNx1_ASAP7_75t_R 700000 1310000]\n[pin $::IBYN(lpad.r1) D] disconnect\n"
+           "con $M D $::NBYN(lpad.r0_q); con $M CLK $::NBYN(clk_t2)\nset nm [mknet lpad.rm_qn]; con $M QN $nm\n"
+           "set im [mkinst _im_ INVx1_ASAP7_75t_R 700000 1300000]; con $im A $nm\nset nmi [mknet lpad.rm_q]; con $im Y $nmi\n"
+           "con $::IBYN(lpad.r1) D $nmi\n@EXTRA@"
+           "set ::env(OT_RST_TREE) 1\nset ::env(OT_RST_TREE_REPAIR) 0\nsource @HOOK@\n"
+           "proc nld {i} {set n 0; foreach t $::II($i) {if {$::ITD($t) eq \"out\" && $::ITN($t) ne \"NULL\"} {foreach x $::MEM($::ITN($t)) "
+           "{if {$::ITD($x) eq \"in\"} {set j $::ITI($x); if {[string match DFF* [[$j getMaster] getName]]} {incr n} else {incr n [nld $j]}}}}}; return $n}\n"
+           "set P $::IBYN(lpad.r0); set worst 0; set nch 0; set mf 0; set bad 0\n"
+           "foreach i $::INSTS {set n [$i getName]; if {[fam $n lpad.r1] || [fam $n lpad.rm]} {set f [nld $i]; if {$f > $mf} {set mf $f}}\n"
+           " if {![fam $n lpad.q0]} continue\n"
+           " lassign [back [$i findITerm D]] l lp; if {![fam $l lpad.r1] || $lp != 1} {incr bad; continue}\n"
+           " lassign [back [$::IBYN($l) findITerm D]] m mp; if {![fam $m lpad.rm] || $mp != 1} {incr bad; continue}\n"
+           " if {[lindex [back [$::IBYN($m) findITerm D]] 0] ne \"lpad.r0\"} {incr bad; continue}\n"
+           " set legs [list [dist $P $::IBYN($m)] [dist $::IBYN($m) $::IBYN($l)] [dist $::IBYN($l) $i]]; incr nch\n"
+           " set mx [tcl::mathfunc::max {*}$legs]; if {$mx > $worst} {set worst $mx}}\n"
+           "puts \"NCH $nch BADCHAIN $bad WORSTLEG [expr {$worst/1000}] MAXLFAN $mf MLOC [join $::LOC($::IBYN(lpad.rm)) ,]\"\n")
+
+
+def eq_run(tmp_path, hook=None, extra=""):
+    rc, out = run_tcl(EQ_BODY.replace("@EXTRA@", extra), tmp_path, hook or HOOK)
+    m = re.search(r"NCH (\d+) BADCHAIN (\d+) WORSTLEG (\d+) MAXLFAN (\d+) MLOC (\S+)", out)
+    return rc, out, m
+
+
+def eq_ok(tmp_path, hook=None):
+    """EQUAL LEGS + LEG TAP (opt-in): anchor P, 3 launch legs; halfway seating gives a 769 um leg, the tap-box clamp alone 859"""
+    rc, out, m = eq_run(tmp_path, hook, "set ::env(OT_RST_TREE_LEG_TAP) 1\n")
+    return (rc == 0 and m is not None and int(m[1]) >= 15 and m[2] == "0" and int(m[3]) <= 650
+            and "OT_RST_TREE src lpad.rm level 2" in out and "launch_depth 3 launch_fanout 4" in out), out
+
+
+def test_launch_legs_are_equal_up_to_the_anchor(tmp_path):
+    ok, out = eq_ok(tmp_path)
+    assert ok, out
+
+
+def taper_ok(tmp_path, hook=None):
+    """TAPER: with the reach out of the way, every launch-stage driver feeds at most OT_RST_TREE_LAUNCH_FANOUT (4) registers"""
+    rc, out, m = eq_run(tmp_path, hook, "set ::env(OT_RST_TREE_REACH_UM) 5000\n")
+    return (rc == 0 and m is not None and m[2] == "0" and 1 <= int(m[4]) <= 4), out
+
+
+def test_launch_stages_taper(tmp_path):
+    ok, out = taper_ok(tmp_path)
+    assert ok, out
+
+
+def reseat_ok(tmp_path, hook=None):
+    """a one-cluster launch stage (M, 3 loads) is not split but re-seated off the pin register toward its loads"""
+    rc, out, m = eq_run(tmp_path, hook, "set ::env(OT_RST_TREE_LAUNCH_FANOUT) 64\nset ::env(OT_RST_TREE_REACH_UM) 5000\nset ::env(OT_RST_TREE_LEG_TAP) 1\n")
+    if m is None:
+        return False, out
+    x, y = (int(v) for v in m[5].split(","))
+    return (rc == 0 and m[2] == "0" and re.search(r"OT_RST_TREE src lpad.rm level 2 round 1 leaves \d+ async 0 clusters 1 ", out) is not None
+            and abs(x - 700000) + abs(y - 1310000) >= 100000), out
+
+
+def test_one_cluster_launch_stage_is_reseated(tmp_path):
+    ok, out = reseat_ok(tmp_path)
+    assert ok, out
+
+
+def latch_ok(tmp_path, hook=None):
+    """LATCH: a latch driving 3 async pins (through an INV) is reported for the bind (lockup false), never treed"""
+    body = ("set lk [mkinst u_lk.rst DHLx1_ASAP7_75t_R 300000 200000]\ncon $lk CLK $::NBYN(clk_t1); con $lk D $::NBYN(tie_h)\n"
+            "set nk [mknet u_lk.q]; con $lk Q $nk\nset iv [mkinst _ilk_ INVx1_ASAP7_75t_R 300000 190000]; con $iv A $nk\n"
+            "set nki [mknet u_lk.qn]; con $iv Y $nki\n"
+            "for {set k 0} {$k < 3} {incr k} {set f [mkinst w.reg$k DFFASRHQNx1_ASAP7_75t_R [expr {100000+$k*400000}] 150000]; "
+            "con $f CLK $::NBYN(clk_t1); con $f D $::NBYN(tie_h); con $f RESETN $nki; set q [mknet w.reg${k}_qn]; con $f QN $q}\n"
+            f"set ::env(OT_RST_TREE) 1\nset ::env(OT_RST_TREE_REPAIR) 0\nset ::env(OT_RST_TREE_JSON) {tmp_path}/lk.json\nsource @HOOK@\n")
+    rc, out = run_tcl(body, tmp_path, hook or HOOK)
+    ok = rc == 0 and "OT_RST_TREE latch_async u_lk.rst async_loads 3 LOCKUP_FALSE" in out and "latch_async 1" in out
+    if ok:
+        j = json.loads((tmp_path / "lk.json").read_text())
+        ok = j.get("latch_async") == [{"latch": "u_lk.rst", "async_loads": 3}]
+    return ok, out
+
+
+def test_latch_driving_async_pins_is_reported(tmp_path):
+    ok, out = latch_ok(tmp_path)
+    assert ok, out
+
+
 def keep_ok(tmp_path, hook=None):
     """KEEP-BETTER (COORD 506f8ff): with every copy pin 100 ps worse, every source edit is undone and the netlist is the stock one"""
     body = (f"set ::env(OT_RST_TREE) 1\nset ::env(OT_RST_TREE_REPAIR) 0\nset ::SLACKPEN 100\n"
@@ -843,6 +929,12 @@ SPECIAL = {
     "repair_after_eco": local_ok,
     "no_undo": keep_ok,
     "keep_no_new_pins": keep_ok,
+    "half_leg": eq_ok,
+    "no_legtap": eq_ok,
+    "depth2": eq_ok,
+    "no_taper": taper_ok,
+    "no_reseat": reseat_ok,
+    "no_latch": latch_ok,
 }
 
 
@@ -868,7 +960,7 @@ MUTANTS = {
     "no_rounds": ("for {set round 1} {$round <= $nrounds} {incr round} {", "for {set round 1} {$round <= 1} {incr round} {"),
     "no_sanitize": ("regsub -all {[^A-Za-z0-9_]} $k _ ks", "set ks $k"),
     "no_stuck": ("  if {[ploads $net $par $depth leaves tree whys]} {return 0}", "  ploads $net $par $depth leaves tree whys"),
-    "launch_notap": ("[analyse $blk $S $taps $fan [expr {max($hp, $reach)}] 1]", "[analyse $blk $S $taps $fan [expr {max($hp, $reach)}] 0]"),
+    "launch_notap": ("[analyse $blk $S $taps $lfan [expr {max($hp, $reach)}] 1]", "[analyse $blk $S $taps $lfan [expr {max($hp, $reach)}] 0]"),
     "no_dleg": ("   if {$len > $reach} {\n    incr ndn", "   if {0} {\n    incr ndn"),
     "seat_center": ("set lx [expr {$x - $w/2}]; set ly [expr {$y - $h/2}]", "set lx $x; set ly $y"),
     "no_macro": ("if {$x > $mx0 && $x < $mx1 && $y > $my0 && $y < $my1} {", "if {0} {"),
@@ -885,6 +977,13 @@ MUTANTS = {
     "no_pin": ("    lappend leaves [list $it $par]\n   }\n  }\n  return $stuck\n }", "    lappend leaves {}\n   }\n  }\n  return $stuck\n }"),
     "no_cleanup": ("    if {$loads == 0} {", "    if {0} {"),
     "no_split": ("if {[llength $items] <= $fan && ($x1-$x0)+($y1-$y0) <= $hp} {return [list $items]}", "return [list $items]"),
+    "half_leg": ("set nleg [expr {max(2, $al - $lv + 1)}]", "set nleg 2"),
+    "no_legtap": ("if {$lv > 0} {set k [legtap $k $m]}", ""),
+    "depth2": ("set ldepth [env OT_RST_TREE_LAUNCH_DEPTH 3]", "set ldepth [env OT_RST_TREE_LAUNCH_DEPTH 2]"),
+    "no_taper": ("[analyse $blk $S $taps $lfan [expr {max($hp, $reach)}] 1]", "[analyse $blk $S $taps $fan [expr {max($hp, $reach)}] 1]"),
+    "no_reseat": ("($ronly || ![reseat_far $S $a $lv $dbu])", "1"),
+    "legtap_on": ('if {[env OT_RST_TREE_LEG_TAP 0] ne "1"', 'if {[env OT_RST_TREE_LEG_TAP 1] ne "1"'),
+    "no_latch": ("[regexp {^(DHL|DLL)} [mname $u]]", "0"),
     "firm_launch": ("if {[$S getPlacementStatus] in {FIRM LOCKED COVER}} {return \"fixed source ([$S getPlacementStatus])\"}", ""),
 }
 

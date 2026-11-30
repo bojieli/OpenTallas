@@ -21,8 +21,17 @@
 #      S as a duplicate register), plus one INV when the cluster has inverted leaves.  Seat = the cluster's medoid leaf
 #      (a legal std-cell area, not a plan point), stepped by whole sites to a unique origin (native CTS one-sink-per-xy).
 #   4. the old transparent tree is deleted once it has no loads (buffers only; no register, no cycle change).
-#   5. LAUNCH (OT_RST_TREE_LAUNCH_DEPTH, default 2): S's D net now feeds S and its copies (clusters here: geometry only, on L's
-#      own clock, half-perimeter up to OT_RST_TREE_REACH_UM; each copy halfway between its own launcher and its cluster).  When S's D driver L is a DFF that
+#   5. LAUNCH (OT_RST_TREE_LAUNCH_DEPTH, default 3): S's D net now feeds S and its copies (clusters here: on L's own clock tap,
+#      half-perimeter up to OT_RST_TREE_REACH_UM, at most OT_RST_TREE_LAUNCH_FANOUT (4) loads, so the tree TAPERS: the fixed
+#      launcher drives 2-4 first-stage copies, x3-4 per level, the last stage one copy per tap cluster).  EQUAL LEGS
+#      (C-LPAD-RESET-LONG-PATH, S81-INT-R3-BITORDER 11-29): the ANCHOR is the first D driver up the chain that is not treed
+#      (guard-stopped, e.g. the port-fed bin register, or beyond the launch depth); a level-lv copy sits at 1/(alev-lv+1) of the
+#      Manhattan path from its cluster toward the anchor, so the legs anchor -> ... -> cluster come out equal (halfway when the
+#      anchor is the next stage up).  A launch stage with one cluster is not split but RE-SEATED to that point when it is
+#      OT_RST_TREE_RESEAT_UM (50) or more away (t12: two lane-pad stages 108 um apart covered none of 1,375 um), and the walk
+#      goes on up either way.  LATCH: a latch as the final driver of async pins (lockup-on reset relay rows, t27 -442 ps) is
+#      never a tree source and is reported (OT_RST_TREE latch_async ... LOCKUP_FALSE, summary latch_async) for the bind.
+#      When S's D driver L is a DFF that
 #      is not FIRM/LOCKED (pin registers stay), whose D is not a TIE (synchroniser first stages stay) and whose D does not come
 #      from a port through INV/BUF (boundary capture registers stay, their port leg must not grow), L is treated as a
 #      source of the same kind with its own loads as leaves (async or not), so the copies' D legs are re-clustered too.
@@ -270,6 +279,54 @@ namespace eval ::ot_rst_tree {
   dict set taken "$lx,$ly" 1
   $inst setLocation $lx $ly; $inst setPlacementStatus PLACED
  }
+ # EQUAL LEGS: the anchor of a level-lv stage S = the first D driver up its chain that this pass does not tree (a register the
+ # guard stops, a register beyond the launch depth, or a non-register driver) -> {inst level} ({} = none, e.g. a port)
+ proc anchor {S lv} {
+  variable ldepth
+  set X $S; set k $lv
+  for {set g 0} {$g < 64} {incr g} {
+   lassign [back_through [$X findITerm D]] kd u
+   if {$kd ni {dff logic} || $u eq {}} {return {}}
+   if {$kd ne "dff" || $k >= $ldepth || [guard $u] ne ""} {return [list $u [expr {$k+1}]]}
+   set X $u; incr k
+  }
+  return {}
+ }
+ # seat point of a level-lv driver for cluster point m: 1/(alev-lv+1) of the way from m to the anchor (lv 0: m itself)
+ proc legpt {S lv m} {
+  if {$lv == 0} {return $m}
+  set an [anchor $S $lv]
+  if {$an eq {}} {return $m}
+  lassign $an A al
+  set nleg [expr {max(2, $al - $lv + 1)}]
+  set up [ctr $A]
+  return [list [expr {[lindex $m 0] + ([lindex $up 0]-[lindex $m 0])/$nleg}] [expr {[lindex $m 1] + ([lindex $up 1]-[lindex $m 1])/$nleg}]]
+ }
+ # LEG TAP (OT_RST_TREE_LEG_TAP, default 0 = opt-in): a launch copy whose equal-leg point lies outside its loads' tap box goes
+ # on the tap whose sink box is nearest that point, so the seat stays inside a tap box (kv t4 B4 rule) AND the legs stay equal;
+ # without it the box clamp pulls an upper stage back into its loads' tap and the anchor leg keeps that distance.  It breaks
+ # the same-tap launch/capture contract (the D leg to its loads becomes tap-to-tap, counted in xtap_d), so it stays off until a
+ # routed arm shows the trade pays (t12 tool-only arm).
+ proc legtap {k p} {
+  variable tapbox
+  if {[env OT_RST_TREE_LEG_TAP 0] ne "1" || ![dict exists $tapbox $k]} {return $k}
+  if {[boxd [dict get $tapbox $k] $p] == 0} {return $k}
+  set best $k; set bd [boxd [dict get $tapbox $k] $p]
+  dict for {tn b} $tapbox { set d [boxd $b $p]; if {$d < $bd} {set bd $d; set best $tn} }
+  return $best
+ }
+ proc boxd {b p} {
+  lassign $b x0 y0 x1 y1; lassign $p x y
+  return [expr {max(0, $x0-$x, $x-$x1) + max(0, $y0-$y, $y-$y1)}]
+ }
+ # one-cluster launch stage: re-seat only when it is PLACED and its equal-leg point is >= OT_RST_TREE_RESEAT_UM away
+ proc reseat_far {S a lv dbu} {
+  if {[$S getPlacementStatus] ne "PLACED"} {return 0}
+  lassign [lindex [dict get $a clusters] 0] k items
+  set m [legpt $S $lv [medoid $items]]
+  set m [inbox [legtap $k $m] $m]
+  return [expr {[dist $m [ctr $S]] >= [env OT_RST_TREE_RESEAT_UM 50] * $dbu}]
+ }
  # edit S: returns {copies invs removed maxleg_before maxleg_after}
  proc build {blk db S a taps lv} {
   variable seq
@@ -290,15 +347,13 @@ namespace eval ::ot_rst_tree {
    incr i
   }
   set im [inv_master $db $tree]
-  # LAUNCH levels (lv > 0): the copy sits halfway between its own D launcher and its cluster, so both legs shrink
-  set up {}
-  if {$lv > 0} { set U [d_driver $S]; if {$U ne {}} {set up [ctr $U]} }
+  # LAUNCH levels (lv > 0): the copy sits on the equal-leg point between its cluster and the chain's anchor (legpt)
   set ncopy 0; set ninv 0; set after 0; set i 0; set oldnets {}; variable drivers; variable newnets
   set movable [expr {[$S getPlacementStatus] eq "PLACED"}]
   foreach c $cls {
    lassign $c k items
-   set m [medoid $items]
-   if {$up ne {}} { set m [list [expr {([lindex $m 0]+[lindex $up 0])/2}] [expr {([lindex $m 1]+[lindex $up 1])/2}]] }
+   set m [legpt $S $lv [medoid $items]]
+   if {$lv > 0} {set k [legtap $k $m]}
    if {$i == $home} {
     set drv $S
     set m [inbox $k $m]
@@ -575,7 +630,7 @@ namespace eval ::ot_rst_tree {
  }
  proc worse {b a eps} { return [expr {$b ne "" && $a ne "" && $a < $b - $eps}] }
  proc run {} {
-  variable taken; variable sw; variable drivers {}; variable newnets {}
+  variable taken; variable sw; variable drivers {}; variable newnets {}; variable ldepth
   set blk [ord::get_db_block]; set db [ord::get_db]
   set dbu [$blk getDefUnits]
   set fan [env OT_RST_TREE_FANOUT 16]
@@ -583,7 +638,8 @@ namespace eval ::ot_rst_tree {
   set hp [expr {2 * $rad}]
   set minspan [expr {round([env OT_RST_TREE_MIN_SPAN_UM 300] * $dbu)}]
   set reach [expr {round([env OT_RST_TREE_REACH_UM 405] * $dbu)}]
-  set ldepth [env OT_RST_TREE_LAUNCH_DEPTH 2]
+  set ldepth [env OT_RST_TREE_LAUNCH_DEPTH 3]
+  set lfan [env OT_RST_TREE_LAUNCH_FANOUT 4]
   set nrounds [env OT_RST_TREE_ROUNDS 3]
   set ronly [expr {[env OT_RST_TREE_REPORT_ONLY 0] eq "1"}]
   if {$ronly} {set nrounds 1}
@@ -636,14 +692,18 @@ namespace eval ::ot_rst_tree {
     if {$S eq "NULL"} continue
     # async level: local clusters (fan-out and radius caps); launch levels feed D pins, a synchronous leg: clusters up to the
     # reach.  Both group by the loads' clock tap, so every copy launches and captures on one tap tree.
-    set a [expr {$lv == 0 ? [analyse $blk $S $taps $fan $hp 1] : [analyse $blk $S $taps $fan [expr {max($hp, $reach)}] 1]}]
+    set a [expr {$lv == 0 ? [analyse $blk $S $taps $fan $hp 1] : [analyse $blk $S $taps $lfan [expr {max($hp, $reach)}] 1]}]
     if {![dict get $a ok]} {
      puts "OT_RST_TREE skip $n level $lv: [dict get $a reason]"
      dict incr tot skipped; continue
     }
     set ncl [llength [dict get $a clusters]]
     set nl [llength [dict get $a leaves]]
-    if {$lv > 0 && $ncl <= 1} continue
+    # one-cluster launch stage: re-seated to its equal-leg point only when that is far (reseat_far); the walk goes on up
+    if {$lv > 0 && $ncl <= 1 && ($ronly || ![reseat_far $S $a $lv $dbu])} {
+     if {!$ronly && $lv < $ldepth} { set L1 [d_driver $S]; if {$L1 ne {} && [guard $L1] eq ""} {lappend work [list [$L1 getName] [expr {$lv+1}]]} }
+     continue
+    }
     # a later round only rebuilds a source that would actually split, unless it is new to the pass
     if {$round > 1 && $ncl <= 1 && ([dict exists $treed $n] || [dict exists $made $n])} continue
     if {$ronly} {
@@ -738,12 +798,27 @@ namespace eval ::ot_rst_tree {
    }
    lappend djs [format {{"src":"%s","max_d_leg_um":%.1f,"depth_need":%d}} [string map {\\ \\\\ \" \\\"} $src] [expr {$len/double($dbu)}] [expr {$len > $reach}]]
   }
+  # LATCH AUDIT: async pins whose final driver (through INV/BUF/HB) is a latch; the tree never sources a latch, the bind must
+  # (reset relay rows lockup=false: a lockup latch launches at the half cycle, t27 -442.52 ps recovery)
+  set lat {}
+  foreach inst [$blk getInsts] {
+   foreach it [$inst getITerms] {
+    if {[[$it getMTerm] getName] ni {RESETN SETN} || [$it getNet] eq "NULL"} continue
+    lassign [back_through $it] k u
+    if {$k eq "logic" && $u ne {} && [regexp {^(DHL|DLL)} [mname $u]]} {dict incr lat [$u getName]}
+   }
+  }
+  set ljs {}
+  dict for {ln c} $lat {
+   puts "OT_RST_TREE latch_async $ln async_loads $c LOCKUP_FALSE (bind: a latch may not be the final driver of an async fan-out)"
+   lappend ljs [format {{"latch":"%s","async_loads":%d}} [string map {\\ \\\\ \" \\\"} $ln] $c]
+  }
   puts "OT_RST_TREE_KEEP_BETTER enabled $keepb stock $nstock eps_ps $keps local_repair_nets $nlrep local_repair_failed $nlfail"
-  puts [format "OT_RST_TREE_SUMMARY candidates %d sources %d launch %d copies %d invs %d bufs_removed %d skipped %d depth_need %d depth_need_d %d xtap_d %d rounds %d order_fallback %d fanout %d radius_um %s report_only %d" \
-    $ncand [dict get $tot sources] [dict get $tot launch] [dict get $tot copies] [dict get $tot invs] [dict get $tot removed] [expr {[dict get $tot skipped] + $nineligible}] [dict get $tot depth_need] $ndn $xtap [dict get $tot rounds] [dict get $tot order_fallback] $fan [env OT_RST_TREE_RADIUS_UM 150] $ronly]
+  puts [format "OT_RST_TREE_SUMMARY candidates %d sources %d launch %d copies %d invs %d bufs_removed %d skipped %d depth_need %d depth_need_d %d xtap_d %d rounds %d order_fallback %d fanout %d radius_um %s report_only %d launch_depth %d launch_fanout %d latch_async %d" \
+    $ncand [dict get $tot sources] [dict get $tot launch] [dict get $tot copies] [dict get $tot invs] [dict get $tot removed] [expr {[dict get $tot skipped] + $nineligible}] [dict get $tot depth_need] $ndn $xtap [dict get $tot rounds] [dict get $tot order_fallback] $fan [env OT_RST_TREE_RADIUS_UM 150] $ronly $ldepth $lfan [dict size $lat]]
   set jp [env OT_RST_TREE_JSON [expr {[info exists ::env(REPORTS_DIR)] ? "$::env(REPORTS_DIR)/rst_tree.json" : ""}]]
   if {$jp ne ""} {
-   set f [open $jp w]; puts $f "\{\"schema\":\"opentallas.rst_tree.v2\",\"report_only\":$ronly,\"sources\":\[[join $js ,]\],\"d_legs\":\[[join $djs ,]\]\}"; close $f
+   set f [open $jp w]; puts $f "\{\"schema\":\"opentallas.rst_tree.v2\",\"report_only\":$ronly,\"sources\":\[[join $js ,]\],\"d_legs\":\[[join $djs ,]\],\"latch_async\":\[[join $ljs ,]\]\}"; close $f
   }
   # BUFNETS: a net that drives >= OT_RST_TREE_BUFNET_MIN (default 8) reset-tap copies (tap_reset_split _rtap_ flops) on
   # D/RESETN/SETN joins the repair scope, so it is buffered even when no source here was treed (QC coll_core 77f2:

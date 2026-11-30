@@ -96,7 +96,8 @@ def toolplace_lines(env=None):
 
 
 RST_TREE_KEYS = {"fanout": "OT_RST_TREE_FANOUT", "radius_um": "OT_RST_TREE_RADIUS_UM", "min_span_um": "OT_RST_TREE_MIN_SPAN_UM",
-                 "reach_um": "OT_RST_TREE_REACH_UM", "launch_depth": "OT_RST_TREE_LAUNCH_DEPTH", "repair_wire_um": "OT_RST_TREE_REPAIR_WIRE_UM", "rounds": "OT_RST_TREE_ROUNDS"}
+                 "reach_um": "OT_RST_TREE_REACH_UM", "launch_depth": "OT_RST_TREE_LAUNCH_DEPTH", "repair_wire_um": "OT_RST_TREE_REPAIR_WIRE_UM", "rounds": "OT_RST_TREE_ROUNDS",
+                 "launch_fanout": "OT_RST_TREE_LAUNCH_FANOUT", "reseat_um": "OT_RST_TREE_RESEAT_UM", "leg_tap": "OT_RST_TREE_LEG_TAP"}
 
 
 def rst_tree_cfg(t, env=None):
@@ -104,7 +105,8 @@ def rst_tree_cfg(t, env=None):
     reset_taps.tcl) + removal repair (rst_removal.tcl, POST_CTS from cts_post.tcl).  DEFAULT ON (COORD ruling 506f8ff 11-29: the
     tree with its KEEP-BETTER rule and the removal repair are the default for the types still being built; a signed kit is not
     regenerated).  Off: partition_types.<t>.clock.rst_tree false, or gen env OT_RST_TREE=0; gen env OT_RST_REMOVAL=0 drops only
-    the removal repair.  Per type knobs: clock.rst_tree {fanout, radius_um, min_span_um, reach_um, launch_depth, repair_wire_um}.
+    the removal repair.  Per type knobs: clock.rst_tree {fanout, radius_um, min_span_um, reach_um, launch_depth, repair_wire_um,
+    launch_fanout, reseat_um, leg_tap}.
     -> (config.mk lines, pre_cts.tcl hook text); off -> ([], "") so config.mk and pre_cts.tcl stay byte-identical."""
     env = os.environ if env is None else env
     v = (t.get("clock") or {}).get("rst_tree")
@@ -116,7 +118,8 @@ def rst_tree_cfg(t, env=None):
     if isinstance(v, dict):
         for k, var in RST_TREE_KEYS.items():
             if v.get(k) is not None:
-                cfg.append(f"export {var} = {v[k]:g}" if isinstance(v[k], float) else f"export {var} = {v[k]}")
+                x = v[k]
+                cfg.append(f"export {var} = {int(x)}" if isinstance(x, bool) else f"export {var} = {x:g}" if isinstance(x, float) else f"export {var} = {x}")
     return cfg, "\n# TOOL-RESET T2 reset tree synthesiser (OT_RST_TREE=1)\nuplevel #0 {source /work/rst_tree.tcl}\n"
 
 
