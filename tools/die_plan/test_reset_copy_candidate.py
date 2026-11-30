@@ -78,3 +78,10 @@ def test_rejects_alias_conflict_with_preexisting_seat():
     plan["partition_types"]["tile"]["relay_sites"]["u_bound/rst_q__rs1"] = [40, 40]
     verdicts, candidates = rc.evaluate(plan, "tile", geom, [row], probe)
     assert not candidates and "collide" in verdicts[0]["reason"]
+
+
+def test_rejects_colliding_stock_short_alias():
+    plan, geom, row, probe = fixture()
+    geom["cells"][4] = ("S", "DFF", 1, 1, 2, 2, "unrelated.rst_q")
+    verdicts, candidates = rc.evaluate(plan, "tile", geom, [row], probe)
+    assert not candidates and "ambiguous plan key" in verdicts[0]["reason"]
