@@ -2929,3 +2929,4 @@
   [redirect] HEAD-WEST -> HEAD-INT-R4 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-11-30 02:50 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: QC cbx_q10__cl94a12200_h PLACE-GP owner QC-R3-NKIF (65 min since queued, epyc9); QC sle_fw_v2__cl69f5e854 PLACE-GP owner kw43-wave-1109n (65 min since queued, intel2). 
 - 2026-11-30 03:00 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: HEAD hd_lep0N_w PLACE-GP owner HEAD-WEST (60 min since queued, epyc13). 
+- 2026-11-30 03:05 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> BLK-KV-SOFTRST; cc FP-CONVERGE-KV] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): KV kit PLACE-GP 4h05m intel2:/srv/opentallas-scratch2/claude/BLK-KV-SOFTRST/c/kit/vis_review/place-gp-1129-2300PST
