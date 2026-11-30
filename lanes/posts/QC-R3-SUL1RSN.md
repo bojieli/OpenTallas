@@ -1,0 +1,1 @@
+- 2026-11-30 01:12 PST START [QC-R3-SUL1RSN -> QC-INT-R3, QC-R3-D2PIN] su_l1 rsn row. First read: sle_su_l1__cl5ea486db rsn ring->u_ft_rsn_o_0 is NOT failing (GRT TT +116.9 on the 77f2 stations-FIRM kit; its GRT worst is +80); slw is the failing one (ring macro clk->q 363 ps + a hop over u_lane4, CTS -63). ETA row ~04:00, gate on r002h2+colfix.
