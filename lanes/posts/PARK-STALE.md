@@ -8,3 +8,4 @@
 - 2026-11-29 23:17 PST PARK-STALE 0 stale: all parked/held owners live and ETAs current
 - 2026-11-30 01:17 PST PARK-STALE 1 stale: qwen_compute:phy_serdes_b owner QC-R3-PHYSB-F (dead)
 - 2026-11-30 02:17 PST PARK-STALE 0 stale: all parked/held owners live and ETAs current
+- 2026-11-30 06:17 PST PARK-STALE 6 stale: qwen_compute:sle_hc1__cl22c1ff36__pve230954c owner QC-R3-SCCLK (dead); qwen_compute:sle_hc1__cl7d360508__pv77c16c8a owner QC-R3-SCCLK (dead); s81:col_h10_r0_p1__t1__cl574cc59d__pv67036687 owner S81-INT-R3 (ETA +12h); s81:col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f owner S81-INT-R3 (ETA +12h); s81:col_h10_r0_p1__t1__cl574cc59d__pvd7af8531 owner S81-INT-R3 (ETA +12h); s81:col_h10_r0_p1__t1__cl574cc59d__pvf60ac9dc owner S81-INT-R3 (ETA +12h)
