@@ -50,7 +50,11 @@ Rules (all distances are plan constants, no per-type numbers):
     street_lanes.py check PLAN [--types RE] [--out JSON] [--landface --bound-rtl DIR [--ref-dirs D ..] [--repo DIR]]
     street_lanes.py fix   PLAN --types T1,T2 --out-plan NEW.json --ops OPS.json [--ledger L.json] [--no-destack] [--landface ...]
     street_lanes.py colcheck PLAN [--types RE] [--out JSON]          (C-STREET-COL plan-level col_v / channel_h proxy)
-    street_lanes.py colfix   PLAN --types T1,T2 --out-plan NEW.json --ops OPS.json [--ledger L.json]
+    street_lanes.py colfix   PLAN --types T1,T2 --out-plan NEW.json --ops OPS.json [--ledger L.json] [--pins-dir D] [--bound-rtl D]
+             (places through col_occupancy.py; exit 1 when a type is REVERTED by the fail-closed occupancy audit)
+    street_lanes.py colaudit PLAN --types T1,T2 [--base BASE] [--out JSON]   (occupancy audit; exit 1 on a reject vs BASE)
+    street_lanes.py colgrow  PLAN --types T1,T2 [--steps UM,..] [--out JSON] (dry run: E-strip widening the kept items need)
+    street_lanes.py colslots PLAN --types T1,T2 [--out JSON]                 (read only: relocation slots of landing ring children)
 exit 0; `check` lists findings per type (rule, slot/hub, overlap um).  Never a gate.
 """
 import argparse
@@ -72,6 +76,7 @@ import schema as S  # noqa: E402
 from gen_phys import type_pins  # noqa: E402
 import ft_corridor as FC  # noqa: E402
 import istation_channel as IC  # noqa: E402
+import col_occupancy as CO  # noqa: E402
 import landface as LF  # noqa: E402
 from tools.die_trial.legal_sites import RowAllocator  # noqa: E402
 
@@ -1032,8 +1037,7 @@ COL_CAP = 0.75 / 0.036 + 0.75 / 0.048      # geom_rules V tracks / um (M3 + M5, 
 COL_CAPH = 0.75 / 0.036 + 0.75 / 0.048     # H (M2 + M4)
 COL_WIN = 10.0
 COL_CUT = 5.0
-KIT_HOP = 403.0
-COL_FT_HOP = 385.0         # an ft re-site may lengthen a hop up to 385 um (18 um margin to the kit 403 limit)
+KIT_HOP = CO.KIT_HOP       # (D7) the one hop limit; colfix places and audits at CO.HOP_LIMIT = KIT_HOP - 3
 
 
 def _kit():
@@ -1166,54 +1170,55 @@ def col_metric(t, polys):
     return res
 
 
-def _boxes(t, halo=0.0):
-    return [(c[0] - halo, c[1] - halo, c[2] + halo, c[3] + halo) for c in core_rects(t)]
+def _ft_movable(stn, strip):
+    """(D8 / U11) ONE strip-membership test for an ft station: every x cluster (block) of its bit sites lies inside the
+    strip.  A split station with a cluster outside the strip is never re-sited (it stays fixed geometry)"""
+    return all(strip[0] - 1e-6 <= b["lo"] and b["hi"] <= strip[1] + 1e-6 for b in _ftblks("x", stn))
 
 
-def col_items(P, tn, t, face, strip):
-    """vertical-running per-bit chains of the face bus side and N/S ft bundles with stations in the strip"""
-    pins = _pins(P, tn)
-    at = pins_by_bus(P, tn)
-    buses = {b["name"]: b for b in t.get("buses", [])}
+def col_items(ctx, face, strip, any_face=False):
+    """the items colfix may place in the strip of a face: vertical-running per-bit chains of the face buses and N/S ft
+    bundles with a movable station in the strip.  Names are the occupancy owners (unique by index, D1).  Every other
+    chain / slot is fixed geometry of the occupancy model (U5)."""
+    t = ctx.t
     items = []
     for i, e in enumerate(t.get("internal_stations", []) or []):
-        b = buses.get(str(e.get("conn", ""))[4:])
+        b = ctx.buses.get(str(e.get("conn", ""))[4:])
         if b is None or b.get("face") != face or e.get("bit_route") != "per_bit" or not e.get("leaf_um"):
             continue
         if e.get("bit_sites_um") or e.get("face_bit_sites_um"):
             continue
-        try:
-            st, nb = chain_starts(P, tn, t, e, b, pins)
-        except SystemExit:
+        st = ctx.starts(i, e)
+        if isinstance(st, str):
             continue
+        ks, xy, nb, std = st
         lx, ly = e["leaf_um"]
-        ys = [y for _, y in st.values()]
-        ylo, yhi = min(min(ys), ly), max(max(ys), ly)
+        ylo, yhi = min(float(xy[:, 1].min()), ly), max(float(xy[:, 1].max()), ly)
         if yhi - ylo < COL_MIN_DY:
             continue
-        xs = [x for x, _ in st.values()]
-        # any strip column is a legal channel (kit chain_macro_hits + hop decide); pref = the chain's current legs
-        hull = strip
-        legs = [p for pts in [bit_path(e, b, x, y, k, nb) for k, (x, y) in sorted(st.items())]
-                for p, q in zip(pts, pts[1:]) if abs(p[0] - q[0]) < 1e-6 and abs(p[1] - q[1]) > COL_MIN_DY / 2]
-        # pref: straddle the leaf (the tail from the band to the leaf runs on ONE row: keep it short); a leaf beyond
-        # the strip (in a lane gap) prefers the strip edge facing it
-        pref = min(max(lx, strip[0]), strip[1])
-        old_x = [p[0] for p in legs]
-        # IC.column spreads bit k over (k + .5) / nb of the band: the chain's own bits fill span / nb of it
-        span = (max(st) - min(st) + 1) / max(1, nb)
-        items.append(dict(kind="is", idx=i, name=f"{e['conn'][4:]}>{'+'.join(_kit().core_list(e)) if e.get('core') else 'leaf'}",
-                          bits=len(st), ylo=ylo, yhi=yhi, hull=hull, pref=pref, starts=st, nb=nb, bus=b, span=span,
-                          ly=float(ly), lx=float(lx), old_lo=min(old_x) if old_x else None, old_hi=max(old_x) if old_x else None))
+        # IC.column puts bit k at (k + .5) / nb of the band [lo, hi]: a chain that carries a slice of its bus (+ the epoch
+        # bit at the top of the bus) fills only that slice of the band.  The band width that gives the slice the wanted
+        # pitch is um_per_bit x nb x rho, rho = the densest run of the chain's bits on the bus index (1 = contiguous).
+        # (11-29 kept-reason census: the width was taken over kmin..kmax, epoch bit included, so an 85-bit slice of a
+        # 456-bit bus got a 4.3-um band and put its 85 legs in 0.8 um: 'vdem CAPACITY' at every candidate.)
+        pay = ks[:-1] if len(ks) > 2 and int(ks[-1]) - int(ks[-2]) > COL_EPOCH_GAP else ks
+        m_ = min(16, len(pay))
+        rho = float(max(m_ / (int(pay[j + m_ - 1]) - int(pay[j]) + 1) for j in range(len(pay) - m_ + 1)))
+        span = len(ks) / max(1.0, nb * rho)
+        items.append(dict(kind="is", idx=i, name=ctx.chain_name(i), bits=len(ks), ylo=ylo, yhi=yhi, hull=strip, strip=strip,
+                          pref=min(max(lx, strip[0]), strip[1]), starts=std, nb=nb, bus=b, span=span, face=face,
+                          f0=int(pay.min()) / max(1, nb), f1=(int(pay.max()) + 1) / max(1, nb)))
     for j, s in enumerate(t.get("ft_slots", []) or []):
-        if {s.get("in_face"), s.get("out_face")} != {"N", "S"} or not s.get("bit_sites_um"):
+        # any_face (FT-LANE orders): an ft slot of any faces with a station wholly in the strip (sle_su_l1 x_st_a_fe N -> E:
+        # its one block stands on the lane-core pin fans)
+        if (not any_face and {s.get("in_face"), s.get("out_face")} != {"N", "S"}) or not s.get("bit_sites_um"):
             continue
-        cw, ch = s.get("bit_site_cell_um") or CELL
-        cx = [float(np.mean([p[0] for p in stn])) for stn in s["bit_sites_um"]]
-        if not any(strip[0] <= x <= strip[1] for x in cx):
+        mv = [k for k, stn in enumerate(s["bit_sites_um"]) if _ft_movable(stn, strip)]
+        if not mv:
             continue
-        items.append(dict(kind="ft", idx=j, name=f"ft:{s['name']}", bits=len(s["bit_sites_um"][0]), ylo=0.0,
-                          yhi=float(t["outline_um"][1]), hull=strip, pref=float(np.mean(cx)), slot=s))
+        cx = [float(np.mean([p[0] for p in s["bit_sites_um"][k]])) for k in mv]
+        items.append(dict(kind="ft", idx=j, name=ctx.ft_name(j), bits=len(s["bit_sites_um"][0]), ylo=0.0,
+                          yhi=float(t["outline_um"][1]), hull=strip, pref=float(np.mean(cx)), slot=s, movable=mv, face=face))
     return items
 
 
@@ -1254,97 +1259,11 @@ def _ft_respace_y(s, a, b, lo, hi, strip):
     return ys
 
 
-def _ft_band_sites(t, s, at, lo, hi, reserved, macro_boxes, strip=None, respace=False):
-    """re-site every station of slot s inside the band [lo, hi] at its station y (respace: at equal arclength along the
-    band path, _ft_respace_y): same count, same order of bits by pin x; -> (regs, bit_sites, worst hop) or None"""
-    W, H = t["outline_um"]
-    cw, ch = CELL
-    a, b = at.get(s["name"] + "_i", {}), at.get(s["name"] + "_o", {})
-    nbit = len(s["bit_sites_um"][0])
-    if any(k not in a or k not in b for k in range(nbit)):
-        return None
-    order = sorted(range(nbit), key=lambda k: (a[k][0], k))
-    new, kept = [], set()
-    ry = _ft_respace_y(s, np.array([a[k][:2] for k in range(nbit)], float), np.array([b[k][:2] for k in range(nbit)], float),
-                       lo, hi, strip) if respace else {}
-    for stn in s["bit_sites_um"]:
-        if strip is not None and not (strip[0] <= float(np.mean([p[0] for p in stn])) + cw / 2 <= strip[1]):
-            kept.add(len(new))
-            new.append(np.asarray(stn, float) + np.array([cw / 2, ch / 2]))     # a station outside the strip stays
-            continue
-        yc = ry.get(len(new), float(np.mean([p[1] for p in stn])) + ch / 2)
-        rows = int(math.ceil(nbit / max(1, int((hi - lo) / 2.16)))) + 2
-        half = rows * 0.27 / 2 + 1.0
-        for grow in (1.0, 1.5, 2.5, 4.0):
-            alloc = RowAllocator((lo, max(4.32, yc - half * grow), hi, min(H - 4.32, yc + half * grow)), blocked=macro_boxes,
-                                 cell_size=CELL, column_pitch=2.16, row_pitch=.27, origin=(4.32, 4.32))
-            alloc.used |= set()
-            for r in reserved:
-                alloc.reserve_rectangle(r)
-            try:
-                sites, _ = alloc.allocate(((lo + hi) / 2, yc), nbit, max_radius_um=max(hi - lo, half * grow * 2) + 20)
-            except (ValueError, RuntimeError):
-                sites = None
-            if sites is not None and len(sites) == nbit:
-                break
-            sites = None
-        if sites is None:
-            return None
-        sites = np.asarray(sites, float)
-        srt = sites[np.lexsort((sites[:, 1], sites[:, 0]))]          # x-major: bit order by pin x -> site columns
-        st = np.zeros_like(srt)
-        for r, k in enumerate(order):
-            st[k] = srt[r]
-        new.append(st)
-        for x, y in st:
-            reserved.append((x - cw / 2, y - ch / 2, x + cw / 2, y + ch / 2))
-    ain = np.array([a[k][:2] for k in range(nbit)], float)
-    bout = np.array([b[k][:2] for k in range(nbit)], float)
-    band_y = [float(st[:, 1].mean()) for j, st in enumerate(new) if j not in kept]
-    if band_y and any(rect_hit((lo, min(band_y) - 12, hi, max(band_y) + 12), m) for m in macro_boxes):
-        return None                 # station-to-station legs in the band never cross a macro
-    chain = [ain, *new, bout]
-    worst = max(float(np.abs(q - p).sum(axis=1).max()) for p, q in zip(chain, chain[1:]))
-    reps = [st[np.argmin(np.abs(st - st.mean(axis=0)).sum(axis=1))] for st in new]
-    regs = [list(s["regs_um"][0])] + [list(s["regs_um"][j + 1]) if j in kept else r.round(4).tolist() for j, r in enumerate(reps)]
-    return regs, [(st - np.array([cw / 2, ch / 2])).round(6).tolist() for st in new], worst
-
-
-COL_FT_HALO = 4.32    # ft station blocks keep the full placement halo off every core (review su_l A B2)
-
-
-def _ft_blocked(t, sl, at, sites, cell=None):
-    """number of (bit, leg) of slot sl (sites = bit_sites_um, cell origins) whose BOTH L routes cross a hard core:
-    pin -> station 0 -> .. -> pin.  A band move never raises it (review su_l A B2 / B B2)"""
-    cw, ch = cell or sl.get("bit_site_cell_um") or CELL
-    nb_ = len(sites[0])
-    a = np.array([at[sl["name"] + "_i"][k][:2] for k in range(nb_)], float)
-    b = np.array([at[sl["name"] + "_o"][k][:2] for k in range(nb_)], float)
-    chain = [a] + [np.asarray(st, float) + np.array([cw / 2, ch / 2]) for st in sites] + [b]
-    boxes = core_rects(t)
-
-    def hseg(y, xa, xb):
-        x0, x1 = np.minimum(xa, xb), np.maximum(xa, xb)
-        m = np.zeros(len(y), bool)
-        for c in boxes:
-            m |= (c[1] < y) & (y < c[3]) & (x0 < c[2]) & (c[0] < x1)
-        return m
-
-    def vseg(x, ya, yb):
-        y0, y1 = np.minimum(ya, yb), np.maximum(ya, yb)
-        m = np.zeros(len(x), bool)
-        for c in boxes:
-            m |= (c[0] < x) & (x < c[2]) & (y0 < c[3]) & (c[1] < y1)
-        return m
-    n = 0
-    for p, q in zip(chain, chain[1:]):
-        r1 = hseg(p[:, 1], p[:, 0], q[:, 0]) | vseg(q[:, 0], p[:, 1], q[:, 1])      # H then V
-        r2 = vseg(p[:, 0], p[:, 1], q[:, 1]) | hseg(q[:, 1], p[:, 0], q[:, 0])      # V then H
-        n += int((r1 & r2).sum())
-    return n
-
-
 FT_BLK_SPLIT = 10.0   # um: a station's bit sites split into separate blocks at an x gap wider than this
+FT_COL_PITCH = 2.16
+FT_ROW_PITCH = 0.27
+FT_Y_SEARCH = 150.0   # um a station block may slide along the band to find a clear seat
+FT_SEAT_CLASSES = ("core", "halo", "soft", "ft", "sta", "pt", "vband", "row", "pinwin")   # CO.RULES FORBID objects of "ft"
 
 
 def _ftblks(name, st):
@@ -1360,307 +1279,570 @@ def _ftblks(name, st):
     return out
 
 
-def _tail(p):
-    """(x0, x1, y) of the H tail a column chain runs on its leaf row: from the far side of its band (or kept legs) to the leaf"""
-    return min(p["lx"], p["lo"]), max(p["lx"], p["hi"]), p["ly"]
+def _ft_seat(ctx, occ, it, lo, hi, strip, respace=False):
+    """re-site every movable station of an ft item inside the band [lo, hi] as one full-row block on the site grid, at
+    the clear seat (occ.site_mask of every class an ft cell may not meet + no foreign bit leg) nearest its station y
+    (respace: its equal-arclength y).  Same count, bits by pin x -> site columns.  -> slot copy or None"""
+    s = it["slot"]
+    H = ctx.H
+    cw, ch = CELL
+    a, b = ctx.at.get(s["name"] + "_i", {}), ctx.at.get(s["name"] + "_o", {})
+    nbit = len(s["bit_sites_um"][0])
+    if any(k not in a or k not in b for k in range(nbit)):
+        return None
+    c0 = int(math.ceil((lo - 4.32) / FT_COL_PITCH - 1e-9))
+    ncol = int(math.floor((hi - cw - 4.32) / FT_COL_PITCH + 1e-9)) - c0 + 1
+    if ncol < 1:
+        return None
+    nrow = int(math.ceil(nbit / ncol))
+    x0 = 4.32 + c0 * FT_COL_PITCH
+    bh = nrow * FT_ROW_PITCH
+    order = sorted(range(nbit), key=lambda k: (a[k][0], k))
+    ry = _ft_respace_y(s, np.array([a[k][:2] for k in range(nbit)], float), np.array([b[k][:2] for k in range(nbit)], float),
+                       lo, hi, strip) if respace else {}
+    new = [list(map(list, stn)) for stn in s["bit_sites_um"]]
+    taken = []
+    xr = (x0, x0 + (ncol - 1) * FT_COL_PITCH + cw)
+    blocked = occ.row_profile(xr[0], xr[1], FT_SEAT_CLASSES, legs=True)       # per site row (raster rows = site rows)
+    need = nrow + 2
+    cs = np.concatenate([[0], np.cumsum(blocked)])
+    free0 = np.flatnonzero(cs[need:] - cs[:-need] == 0)                        # first raster row of every clear seat
+    for k in it["movable"]:
+        yc = ry.get(k, float(np.mean([p[1] for p in s["bit_sites_um"][k]])) + ch / 2)
+        seat = None
+        want = int(round((yc - bh / 2) / FT_ROW_PITCH)) - 1
+        for j in free0[np.argsort(np.abs(free0 - want), kind="stable")]:
+            y0 = (int(j) + 1) * FT_ROW_PITCH
+            if abs(int(j) - want) * FT_ROW_PITCH > FT_Y_SEARCH:
+                break
+            if y0 < 4.32 or y0 + bh > H - 4.32:
+                continue
+            rect = (xr[0], y0 - FT_ROW_PITCH, xr[1], y0 + bh + FT_ROW_PITCH)
+            if any(rect[1] < q[3] and q[1] < rect[3] for q in taken):
+                continue
+            seat = (y0, rect)
+            break
+        if seat is None:
+            return None
+        taken.append(seat[1])
+        xs = x0 + np.arange(ncol) * FT_COL_PITCH
+        ys = seat[0] + np.arange(nrow) * FT_ROW_PITCH
+        grid = np.array([(x, y) for x in xs for y in ys])[:nbit]          # x-major: bit order by pin x -> site columns
+        st = np.zeros((nbit, 2))
+        for r, kbit in enumerate(order):
+            st[kbit] = grid[r]
+        new[k] = st.round(6).tolist()
+    s2 = dict(s, bit_sites_um=new, bit_site_cell_um=list(CELL))
+    regs = [list(s["regs_um"][0])]
+    for k, stn in enumerate(new):
+        c = np.asarray(stn, float) + np.array([cw / 2, ch / 2])
+        regs.append(list(s["regs_um"][k + 1]) if k not in it["movable"] else c[np.argmin(np.abs(c - c.mean(axis=0)).sum(axis=1))].round(4).tolist())
+    regs += [list(r) for r in s["regs_um"][len(new) + 1:]]
+    s2["regs_um"] = regs
+    return s2
 
 
-COL_ORDERS = ("ft", "wide")   # packing orders cmd_colfix tries per type: ft bundles first / widest item first
+# packing orders cmd_colfix tries per type: chains only (ft bundles keep their seats; a chain may take a denser pitch by
+# itself) / FT-LANE (ft lane on the stack side, chains first in the chain zone; lane-n: narrow lanes) / ft bundles first /
+# widest item first / chains first
+COL_ORDERS = ("chains", "lane", "lane-n", "ft", "wide", "is")
+# core moves cmd_colfix tries (abut, landing reshape anchor): every variant is audited on the final plan
+COL_MOVES = ((True, "stack"), (True, "face"), (False, "stack"), (False, "face"), (True, None), (False, None))
+COL_GAP_MAX = 130.0        # um: a street between two vertically stacked cores is a gap up to this height
+COL_GUARD_MAX = 6          # chains the PROXY-GUARD may hold back per order before the order is given up
+COL_LEAF_SLIDE = 43.2      # um a leaf may slide to a clear row
+COL_LEAF_STEPS = (-6.0, 6.0, -10.0, 10.0, -14.0, 14.0, -20.0, 20.0)   # um: plain leaf slides a wide chain also tries
+COL_FAN_PREF = 20.0        # um: a gap row that lengthens the leaf -> core-pin leg by more is tried after the unmoved leaf
 
 
-def col_fix(P, tn, t, log, faces=("E", "W"), order="ft", abut=True):
-    """assign the strip bands; returns the number of changed entries (t edited in place).  order: "ft" packs the ft
-    bundles first, "wide" the widest item first (a wide chain whose leaf sits at the stack edge keeps that edge)"""
+def col_gap_rows(ctx):
+    """{chain index: leaf y} proposal for the per-bit chains whose leaf sits in the street between two vertically
+    stacked hard cores and all run their H leg on about one y (77f2 slw_su_l1 y 1058.4: 950 bits in one 10-um window).
+    Each chain gets its own row of its thickness (bits / (FILL x H tracks per um)); the rows keep the order of the
+    current leaf y and move the least that un-stacks them (review su_l r3 A B2 / B adv b: a row is seated by its
+    distance to the pin face it feeds, never widest-first; a leaf that need not move does not).  Proposal only: the
+    chain is placed through the occupancy model with this leaf first, its own leaf second."""
+    t = ctx.t
+    cores = sorted(core_rects(t), key=lambda c: c[1])
+    out = {}
+    for a in cores:
+        for b in cores:
+            if not (b[1] > a[3] and b[1] - a[3] <= COL_GAP_MAX and min(a[2], b[2]) - max(a[0], b[0]) > 100.0):
+                continue
+            g = (max(a[0], b[0]), a[3], min(a[2], b[2]), b[1])
+            mem = []
+            for i, e in enumerate(t.get("internal_stations", []) or []):
+                if e.get("bit_route") != "per_bit" or not e.get("leaf_um") or str(e.get("conn", ""))[4:] not in ctx.buses:
+                    continue
+                lx, ly = e["leaf_um"]
+                if not (g[1] < ly < g[3]) or any(c[0] < lx < c[2] and c[1] < ly < c[3] for c in cores):
+                    continue
+                mem.append((ly, i, (int(e.get("bits", 1)) + 1) / (CO.FILL * COL_CAPH) + COL_GAP))
+            if len(mem) < 2 or sum(int(t["internal_stations"][i].get("bits", 1)) + 1 for _, i, _ in mem) < 64:
+                continue
+            # the row BANDS may use the whole street (a row over a core halo is wiring); the row centre lines, where the
+            # stations ride, stay clear of the halos ('sta x halo'): slw_su_l1 gap y 1019.5-1062.7, 925 bits = 37.3 um of
+            # rows in a 43.2-um street did not fit COL_EDGE margins and stayed stacked on one line (channel_h 2.54)
+            lo, hi = g[1] + COL_GAP, g[3] - COL_GAP
+            clo, chi = g[1] + CO.HALO + COL_GAP, g[3] - CO.HALO - COL_GAP
+            mem.sort()
+            pos, cur = [], lo
+            for ly, i, th in mem:                      # forward pass: no overlap, never below the wanted y
+                y = max(ly - th / 2, cur)
+                pos.append(y)
+                cur = y + th
+            cur = hi
+            for k in range(len(mem) - 1, -1, -1):      # backward pass: back inside the gap
+                y = min(pos[k], cur - mem[k][2])
+                pos[k] = y
+                cur = y
+            if pos and pos[0] < lo - 1e-6:
+                continue                               # the rows do not fit the gap: no proposal
+            for (ly, i, th), y in zip(mem, pos):
+                ny = round(min(max(y + th / 2, clo), chi), 4)
+                if abs(ny - ly) > 0.05:
+                    out[i] = ny
+    return out
+
+
+FT_LANE_NEAR = 60.0        # um: a fixed ft block this near the stack edge of the strip belongs to the ft lane
+FT_LANE_GAP = 2.16
+COL_EPOCH_GAP = 8          # bus indices: a top bit this far above the rest of a chain's bits is the epoch bit, not payload
+COL_BAY_MIN_BITS = 128     # a chain this wide may take the bay (FT-LANE)
+FT_LANE_UM_PER_BIT = (CH_FLOOR_PER_BIT, 0.03)     # lane width per ft item bit: order "lane" / "lane-n" (narrow lanes, taller blocks)
+
+
+def col_lanes(ctx, face, strip, items, um_per_bit=CH_FLOOR_PER_BIT, bay=True):
+    """FT-LANE (QC-R3-SUL1ST 11-29 kept-reason census: the N/S ft station blocks stand scattered across the strip, so
+    every chain channel meets one ('leg x ft') and no block can be re-seated between the pin rows ('no clear seat')).
+    The strip is split by construction: the ft lane on the stack side holds every N/S ft bundle (its own columns, V
+    legs and station blocks), the chain zone on the face side holds every chain channel.  Pin rows (face -> channel)
+    then never cross an ft block; only leaf rows and fans cross the lane, and the blocks are seated clear of them.
+    The lane starts past the fixed (non-item) ft blocks that stand at the stack edge and is one band per ft item wide.
+    BAY: a chain whose leaf lies at the stack edge beside its own pin rows (sle_su_l1 is20, 696 bits, leaf y 328 = top of
+    its pin rows y 168-328) is local to the stack side: in a channel there its station ranks ride its pin rows; in the
+    chain zone they would all sit on its leaf row (density).  Such chains get the bay, between the stack edge and the
+    lane, CH_FLOOR_PER_BIT wide per bit.
+    -> (ft hull, chain hull, bay hull or None, bay chain names) or None (no ft item on this face / no room)"""
+    fts = [it for it in items if it["kind"] == "ft" and it["face"] == face]
+    if not fts:
+        return None
+    east = face == "E"
+    mine = {it["idx"] for it in fts}
+    edge = strip[0] if east else strip[1]
+    for j, s in enumerate(ctx.t.get("ft_slots", []) or []):
+        if j in mine:
+            continue
+        for stn in s.get("bit_sites_um") or []:
+            for b in _ftblks("x", stn):
+                if b["hi"] <= strip[0] or b["lo"] >= strip[1]:
+                    continue
+                if east and b["lo"] - strip[0] < FT_LANE_NEAR:
+                    edge = max(edge, b["hi"] + FT_LANE_GAP)
+                elif not east and strip[1] - b["hi"] < FT_LANE_NEAR:
+                    edge = min(edge, b["lo"] - FT_LANE_GAP)
+    wid = sum(max(4.32, it["bits"] * um_per_bit) + FT_LANE_GAP for it in fts)
+    wid = math.ceil(wid / FT_COL_PITCH - 1e-9) * FT_COL_PITCH
+    bay_names, bw = [], 0.0
+    if bay:
+        for it in items:
+            if it["kind"] != "is" or it["face"] != face:
+                continue
+            lx, ly = ctx.t["internal_stations"][it["idx"]]["leaf_um"]
+            ys = [p[1] for p in it["starts"].values()]
+            near = (strip[0] <= lx < strip[0] + FT_LANE_NEAR) if east else (strip[1] - FT_LANE_NEAR < lx <= strip[1])
+            if near and min(ys) - COL_FAN_PREF <= ly <= max(ys) + COL_FAN_PREF and it["bits"] >= COL_BAY_MIN_BITS:
+                bay_names.append(it["name"])
+                bw += it["bits"] * CH_FLOOR_PER_BIT
+        bw = math.ceil(bw / FT_COL_PITCH - 1e-9) * FT_COL_PITCH + (FT_LANE_GAP if bw else 0.0)
+    if east:
+        bay_hull, ft_hull, ch_hull = (edge, edge + bw), (edge + bw, edge + bw + wid), (edge + bw + wid + COL_GAP, strip[1])
+    else:
+        bay_hull, ft_hull, ch_hull = (edge - bw, edge), (edge - bw - wid, edge - bw), (strip[0], edge - bw - wid - COL_GAP)
+    if ch_hull[1] - ch_hull[0] < 21.6 or ft_hull[0] < strip[0] - 1e-6 or ft_hull[1] > strip[1] + 1e-6:
+        return None
+    return ft_hull, ch_hull, (bay_hull if bay_names else None), bay_names
+
+
+def _set_pinwin(occ, rects):
+    """replace the pin-entry windows of the model (col_occupancy.Ctx.pinwin_rects)"""
+    for n in [n for n in occ.geoms if n.startswith("pinwin:")]:
+        occ.free_site(n)
+    for bn, r in rects.items():
+        g = CO.Geom("pinwin:" + bn)
+        g.add("pinwin", [r])
+        occ.pin(g)
+
+
+_ROOM = ("vdem", "hdem", "density", "ft x vband", "ft x row", "ft x sta", "vband x ft", "row x ft", "sta x ft", "leg x ft", "no clear seat")
+
+
+def _chain_trial(e, lo, hi, leaf_y=None):
+    e2 = dict(e, leg_order="channel", channel_um=[round(lo, 3), round(hi, 3)])
+    if leaf_y is not None:
+        e2["leaf_um"] = [e["leaf_um"][0], leaf_y]
+    return e2
+
+
+def _place_chain(ctx, occ, it, dpb, gap_y, why):
+    """the first legal channel of a chain item (occupancy model: no FORBID, no capacity overflow, every hop including
+    the leaf -> core-pin leg <= CO.HOP_LIMIT, kit chain_macro_hits clean) -> (trial entry, Geom) or None"""
     KI = _kit()
-    at = pins_by_bus(P, tn)
-    macro = _boxes(t, 2.0)
-    changed = 0
+    t = ctx.t
+    e = t["internal_stations"][it["idx"]]
+    strip = it["hull"]
+    leafs = [None]
+    if gap_y is not None:
+        g0 = ctx.chain_geom(it["idx"], e)
+        g1 = ctx.chain_geom(it["idx"], dict(e, leaf_um=[e["leaf_um"][0], gap_y]))
+        l0, l1 = g0.info.get("lp"), g1.info.get("lp")
+        leafs = [gap_y, None] if (l0 is None or l1 is None or l1 <= l0 + COL_FAN_PREF) else [None, gap_y]
+    # a leaf row that grazes a fixed block (an ft station block, a core): the leaf slides to the nearest clear rows of
+    # its thickness between leaf and strip (occ.row_profile), least displacement first, up to COL_LEAF_SLIDE; the hop
+    # limit and the model decide (the fan to the core pins is part of every candidate)
+    th = it["bits"] / (CO.FILL * COL_CAPH)
+    lx0, ly0 = e["leaf_um"]
+    need = int(math.ceil(th / CO.GY)) + 2
+    # ... and clear of core halos too (a station on a leaf row inside a halo is 'sta x halo')
+    for classes in (("ft", "corein"), ("ft", "corein", "halo")):
+        blocked = occ.row_profile(min(lx0, strip[0]), max(lx0, strip[1]), classes, legs=False)
+        if len(blocked) <= need:
+            continue
+        cs = np.concatenate([[0], np.cumsum(blocked)])
+        free0 = np.flatnonzero(cs[need:] - cs[:-need] == 0)
+        want = int(round((ly0 - th / 2) / CO.GY)) - 1
+        seats = []
+        for j in free0[np.argsort(np.abs(free0 - want), kind="stable")]:
+            yc = round((int(j) + need / 2) * CO.GY, 4)
+            if abs(yc - ly0) > COL_LEAF_SLIDE:
+                break
+            if abs(yc - ly0) > 0.3 and all(abs(yc - q) > th / 2 for q in seats):
+                seats.append(yc)
+            if len(seats) >= (4 if len(classes) == 2 else 3):
+                break
+        leafs += [q for q in seats if all(abs(q - (p if p is not None else ly0)) > 0.3 for p in leafs)]
+    # a wide chain (the peak of its column) also tries plain steps: the profile above asks for the whole row thickness
+    # clear from the leaf to the strip, the model below judges the real row
+    if it["bits"] >= COL_BAY_MIN_BITS:
+        for dy in COL_LEAF_STEPS:
+            q = round(ly0 + dy, 4)
+            if all(abs(q - (p if p is not None else ly0)) > 1.0 for p in leafs):
+                leafs.append(q)
+    fn = it["name"] + CO.FAN
+    fan_bad = set()
+    # the pass pitch first; an item that finds no room at it may take a denser one by itself (FT-LANE orders: the big
+    # chains then need not starve the small ones of a whole pass)
+    pitches = [dpb] + ([d for d in COL_DPB if d < dpb - 1e-9] if it.get("own_pitch") else [])
+    for d_, ly in [(d_, ly) for d_ in pitches for ly in leafs]:
+        # the band [lo, lo + w] lies in the strip; the chain's payload slice of it lies in the item's hull (the epoch
+        # leg at the top of the band may stand outside the hull: one leg)
+        w = max(1.08, it["bits"] * d_ / max(1e-3, it["span"]))
+        full = it.get("strip") or strip
+        f0, f1 = it.get("f0", 0.0), it.get("f1", 1.0)
+        cands = []
+        x = max(full[0], strip[0] - w * f0)
+        x = full[0] + math.ceil((x - full[0]) / (COL_STEP * 4) - 1e-9) * COL_STEP * 4
+        while x + w <= full[1] + 1e-9 and x + w * f1 <= strip[1] + 1e-9:
+            cands.append(x)
+            x += COL_STEP * 4
+        cands.sort(key=lambda v: abs(v + w * (f0 + f1) / 2 - it["pref"]))
+        moved_leaf = ly is not None and abs(ly - ly0) > 1e-6
+        if ly in fan_bad:
+            continue
+        swap = None
+        if moved_leaf and cands:
+            # a moved leaf has a new fan (leaf -> core pins): it must be clean by itself, whatever the channel, and the
+            # channel candidates are judged with the new fan in the model in place of the old one (their tracks add up)
+            gf = ctx.chain_geom(it["idx"], _chain_trial(e, cands[0], cands[0] + w, ly)).fan
+            if gf is not None:
+                f0 = occ.free_site(fn)
+                vf = occ.try_geom(gf, first=True)
+                if vf:
+                    if f0 is not None:
+                        occ.pin(f0)
+                    fan_bad.add(ly)
+                    for (rl, kind, other), n in vf.items():
+                        why[f"fan of a moved leaf: {rl} {other.split(':')[0] if kind == CO.FORBID else kind}"] += 1
+                    continue
+                occ.pin(gf)
+                swap = (f0,)
+        for lo in cands:
+            e2 = _chain_trial(e, lo, lo + w, ly)
+            g = ctx.chain_geom(it["idx"], e2)
+            tot = g.info.get("hop_total")
+            if tot is None:
+                why["core pins unresolved"] += 1
+                if swap is not None:
+                    occ.free_site(fn)
+                    if swap[0] is not None:
+                        occ.pin(swap[0])
+                return None
+            if tot > CO.HOP_LIMIT:
+                why[f"hop>{CO.HOP_LIMIT:g}"] += 1
+                continue
+            v = occ.try_geom(g, first=True)
+            if v:
+                for (rl, kind, other), n in v.items():
+                    why[f"{rl} {other.split(':')[0] if kind == CO.FORBID else kind}"] += 1
+                continue
+            if KI.chain_macro_hits(t, e2, it["bus"], it["starts"], nbits=it["nb"]):
+                why["macro hit"] += 1
+                continue
+            g.info["leaf_moved"] = moved_leaf
+            g.info["um_per_bit"] = d_
+            return e2, g
+        if swap is not None:                           # no channel for this leaf: the old fan back
+            occ.free_site(fn)
+            if swap[0] is not None:
+                occ.pin(swap[0])
+    return None
+
+
+def _place_ft(ctx, occ, it, dpb, why):
+    """the first legal band of an ft item -> (slot copy, Geom, band) or None"""
+    strip = it["hull"]
+    for wf in ((1.0,) if it.get("lane_um_per_bit") else (1.0, 1.5, 2.25)):
+        w = max(4.32, it["bits"] * (it.get("lane_um_per_bit") or min(dpb, CH_FLOOR_PER_BIT)) * wf)
+        cands = []
+        x = strip[0]
+        while x + w <= strip[1] + 1e-9:
+            cands.append(x)
+            x += COL_STEP * 4
+        cands.sort(key=lambda v: abs(v + w / 2 - it["pref"]))
+        for lo in cands[:120]:
+            for respace in (False, True):
+                s2 = _ft_seat(ctx, occ, it, lo, lo + w, strip, respace)
+                if s2 is None:
+                    why["no clear seat"] += 1
+                    continue
+                g = ctx.ft_geom(it["idx"], s2)
+                if g.info.get("hop") is None or g.info["hop"] > CO.HOP_LIMIT:
+                    why[f"hop>{CO.HOP_LIMIT:g}"] += 1
+                    continue
+                v = occ.try_geom(g, first=True)
+                if v:
+                    for (rl, kind, other), n in v.items():
+                        why[f"{rl} {other.split(':')[0] if kind == CO.FORBID else kind}"] += 1
+                    continue
+                return s2, g, (lo, lo + w)
+    return None
+
+
+def col_core_moves(P, tn, t, log, faces=("E", "W"), abut=True, reshape="face", ctx=None):
+    """the core moves of a colfix variant (col_reshape, then col_abut), each checked on the full occupancy model with
+    the strip items freed; True when a core moved"""
+    ctx = ctx or CO.Ctx(sys.modules[__name__], P, tn, t)
+    moved_core = False
     for face in faces:
         strip = col_strip(t, face)
-        if strip is None:
+        if strip is None or not (reshape or abut):
             continue
-        if abut:
-            col_reshape(t, face, strip, log)
-            col_abut(t, face, strip, log)        # the closed strips are verified on the final routes (cmd_colfix)
-        macro = _boxes(t, 2.0)
-        macro_ft = _boxes(t, COL_FT_HALO)
-        items = col_items(P, tn, t, face, strip)
-        if not items:
-            continue
-        reserved0 = []
-        for s_ in t.get("ft_slots", []) or []:
-            cw_, ch_ = s_.get("bit_site_cell_um") or CELL
-            for st in s_.get("bit_sites_um") or []:
-                for x, y in st:
-                    reserved0.append((x, y, x + cw_, y + ch_))
-        for k, v in (t.get("relay_sites") or {}).items():
-            reserved0.append((v[0] - 0.7, v[1] - 0.135, v[0] + 0.7, v[1] + 0.135))
-        best = None
-        blk0 = []
-        band_ft = {it["slot"]["name"] for it in items if it["kind"] == "ft"}
-        for s_ in t.get("ft_slots", []) or []:
-            if s_["name"] in band_ft:
-                continue
-            for st in s_.get("bit_sites_um") or []:
-                blk0 += _ftblks("ft:" + s_["name"], st)
-        def keep_obst(it):
-            """obstacles of an item that keeps its route: its current vertical legs / bundle x range + station blocks"""
-            out = []
-            if it["kind"] == "is" and it.get("old_lo") is not None:
-                out.append(dict(it, kind="obst", lo=it["old_lo"] - 0.5, hi=it["old_hi"] + 0.5, hop=None, w=0, ftr=None))
-            if it["kind"] == "ft":
-                xs = [p[0] for st in it["slot"]["bit_sites_um"] for p in st if strip[0] <= p[0] <= strip[1]]
-                if xs:
-                    out.append(dict(it, kind="obst", lo=min(xs), hi=max(xs) + CELL[0], hop=None, w=0, ftr=None))
-                for st in it["slot"]["bit_sites_um"]:
-                    out += _ftblks(it["name"], st)
-            return out
-        ft_base = {}
-        for it in items:
-            if it["kind"] == "ft":
-                ft_base[it["name"]] = _ft_blocked(t, it["slot"], at, it["slot"]["bit_sites_um"])
-        # (review su_l A B3 / B B1) an item that cannot fit keeps its route: it is pinned as an obstacle BEFORE packing
-        # and the packing is redone, until the unfit set is stable
-        pinned = []
-        for _round in range(6):
-            best = None
-            pin0 = [o for it in items if it["name"] in pinned for o in keep_obst(it)]
-            for dpb in COL_DPB:
-                whyu = {}
-                placed, unfit = list(blk0) + list(pin0), []
-                resv = list(reserved0)
-                # most constrained first: narrowest hull per bit (the start_core chains are pinned between their landing
-                # macro and the stack), then the widest bundles
-                okey = (lambda x: (x["kind"] != "ft", -x["bits"], x["name"])) if order == "ft" else (lambda x: (-x["bits"], x["kind"] != "ft", x["name"]))
-                for it in sorted([x for x in items if x["name"] not in pinned], key=okey):
-                    w = max(1.08, it["bits"] * (min(dpb, CH_FLOOR_PER_BIT) if it["kind"] == "ft" else dpb / max(0.05, it.get("span", 1.0))))
-                    cands = []
-                    x = it["hull"][0]
-                    while x + w <= it["hull"][1] + 1e-9:
-                        cands.append(x)
-                        x += COL_STEP
-                    cands.sort(key=lambda v: abs(v + w / 2 - it["pref"]))
-                    ok = None
-                    ft_tries = 0
-                    why = Counter()
-                    for lo in cands:
-                        hi = lo + w
-                        if any(p["ylo"] < it["yhi"] and it["ylo"] < p["yhi"] and lo < p["hi"] + COL_GAP and p["lo"] < hi + COL_GAP
-                               for p in placed):
-                            why["band overlap"] += 1
-                            continue
-                        if it["kind"] == "is":
-                            tx0, tx1 = min(it["lx"], lo), max(it["lx"], hi)      # the whole tail: far band side -> leaf
-                            if any(p["kind"] == "ftblk" and p["blo"] - 1.0 < it["ly"] < p["bhi"] + 1.0 and
-                                   tx0 < p["hi"] and p["lo"] < tx1 for p in placed):
-                                why["tail through ft block"] += 1
-                                continue
-                            if any(p["kind"] == "ftblk" and p["blo"] - 1.0 < it["yhi"] and it["ylo"] < p["bhi"] + 1.0 and
-                                   lo < p["hi"] + COL_GAP and p["lo"] < hi + COL_GAP for p in placed):
-                                why["band over ft station cells"] += 1
-                                continue
-                            e = t["internal_stations"][it["idx"]]
-                            trial = dict(e, leg_order="channel", channel_um=[round(lo, 3), round(hi, 3)])
-                            if KI.chain_macro_hits(t, trial, it["bus"], it["starts"], nbits=it["nb"]):
-                                why["macro hit"] += 1
-                                continue
-                            n = len(e["regs_um"])
-                            lx, ly = e["leaf_um"]
-                            hop = max(IC.worst_hop(px, py, lx, ly, it["bus"]["face"], "in", lo, hi, k, it["nb"], n)
-                                      for k, (px, py) in it["starts"].items())
-                            if hop > KIT_HOP - 3.0:
-                                why[f"hop>{KIT_HOP - 3.0:g}"] += 1
-                                continue
-                            ok = (lo, hi, hop)
-                        else:
-                            sl = it["slot"]
-                            ys = [float(np.mean([p[1] for p in st])) for st in sl["bit_sites_um"] if
-                                  strip[0] <= float(np.mean([p[0] for p in st])) <= strip[1]]
-                            if not ys:
-                                break
-                            ft_tries += 1
-                            if ft_tries > 400:
-                                break
-                            nb_ = len(sl["bit_sites_um"][0])
-                            own = {(round(x, 4), round(y, 4)) for st in sl["bit_sites_um"] for x, y in st}
-                            res = [r for r in resv if (round(r[0], 4), round(r[1], 4)) not in own]
-                            base_hop = base_worst_hop(sl, np.array([at[sl["name"] + "_i"][k][:2] for k in range(nb_)], float),
-                                                      np.array([at[sl["name"] + "_o"][k][:2] for k in range(nb_)], float))
-                            tails = [_tail(p) for p in placed if p["kind"] in ("is", "obst") and "ly" in p]
-                            # (review su_l r2 A) chains not placed yet: their leaf row across the whole strip (any band)
-                            done = {p["name"] for p in placed if p["kind"] in ("is", "obst")}
-                            tails += [(min(x["lx"], strip[0]), max(x["lx"], strip[1]), x["ly"]) for x in items
-                                      if x["kind"] == "is" and x["name"] not in done]
+        occ = ctx.build()
+        skip = [it["name"] for it in col_items(ctx, face, strip)]
+        if reshape and col_reshape(t, face, strip, log, anchor=reshape, occ=occ, ctx=ctx, skip=skip):
+            moved_core = True
+            ctx.refresh()
+            occ = ctx.build()
+        if abut and col_abut(t, face, strip, log, occ=occ, ctx=ctx, skip=skip):
+            moved_core = True
+    ctx.refresh()
+    return moved_core
 
-                            def ft_ok(r):
-                                if r is None or r[2] > max(base_hop, COL_FT_HOP) + 1e-6:
-                                    return False
-                                for st in r[1]:
-                                    a_ = np.asarray(st, float)
-                                    bx = (a_[:, 0].min(), a_[:, 1].min() - 1.0, a_[:, 0].max() + CELL[0], a_[:, 1].max() + CELL[1] + 1.0)
-                                    if any(bx[1] < ty < bx[3] and tx0 < bx[2] and bx[0] < tx1 for tx0, tx1, ty in tails):
-                                        return False          # a placed / kept chain's leaf tail runs through this block
-                                return _ft_blocked(t, sl, at, r[1], CELL) <= ft_base[it["name"]]
-                            r = _ft_band_sites(t, sl, at, lo, hi, list(res), macro_ft, strip)
-                            if not ft_ok(r):
-                                r = _ft_band_sites(t, sl, at, lo, hi, list(res), macro_ft, strip, respace=True)
-                            if not ft_ok(r):
-                                why["ft seat/hop/tail/blockage"] += 1
-                                continue          # the next band (by distance from the bundle's current x) is tried
-                            resv = res + [(x, y, x + CELL[0], y + CELL[1]) for st in r[1] for x, y in st]
-                            ok = (lo, hi, None, r, base_hop)
-                            for st in r[1]:
-                                placed += _ftblks(it["name"], st)
-                        break
-                    if ok is None:
-                        unfit.append(it["name"])
-                        whyu[it["name"]] = dict(why, width_um=round(w, 2), cands=len(cands))
-                        placed += keep_obst(it)          # this round still packs around it; the next round pins it first
+
+def col_fix(P, tn, t, log, faces=("E", "W"), order="ft", abut=True, reshape="face", ctx=None, base=None, core_moves=True, keep=()):
+    """place the strip items through the occupancy model (col_occupancy); returns the number of changed entries (t
+    edited in place).  order: "ft" places the ft bundles first, "wide" the widest item first, "is" the chains first.
+      1. core moves (col_reshape / col_abut) are checked on the full model (free_site + legs-in-rect);
+      2. the model holds the fixed geometry, every non-item chain / slot and every item that keeps its route;
+         position-independent geometry of the items not placed yet is reserved (the leaf row with its thickness from a
+         leaf outside the strip to the strip edge; pin-entry windows are fixed geometry of the model; the leaf -> pin fan
+         is part of every candidate);
+      3. each item takes its first legal candidate; an item with none KEEPS its whole base entry (leaf included) and
+         the placement is redone with it in the model, until the kept set is stable (no round limit: it only grows);
+      4. nothing is accepted here: cmd_colfix audits the result from the plan alone."""
+    KI = _kit()
+    ctx = ctx or CO.Ctx(sys.modules[__name__], P, tn, t)
+    moved_core = col_core_moves(P, tn, t, log, faces, abut, reshape, ctx) if core_moves else False
+    ctx.refresh()
+    items = []
+    for face in faces:
+        strip = col_strip(t, face)
+        if strip is not None:
+            items += col_items(ctx, face, strip, any_face=order in ("lane", "lane-n"))
+    if order == "chains":                              # the ft bundles keep their seats (fixed geometry of the model)
+        items = [it for it in items if it["kind"] == "is"]
+        for it in items:
+            it["own_pitch"] = True
+    if not items:
+        return int(moved_core)
+    gap_y = col_gap_rows(ctx)
+    occ = ctx.build()
+    if base is not None:
+        occ.lim_v, occ.lim_h, occ.lim_d = base["vdem"], base["hdem"], base["dens"]
+        occ.self_pk = base["self_pk"]
+    G0 = {it["name"]: occ.geoms[it["name"]] for it in items}
+    F0 = {it["name"] + CO.FAN: occ.geoms.get(it["name"] + CO.FAN) for it in items if it["kind"] == "is"}   # base fans stay in the model
+    lane_mode = order in ("lane", "lane-n")
+    okey = {"ft": lambda x: (x["kind"] != "ft", -x["bits"], x["name"]), "wide": lambda x: (-x["bits"], x["kind"] != "ft", x["name"]),
+            "is": lambda x: (x["kind"] == "ft", -x["bits"], x["name"]), "lane": lambda x: (x["kind"] == "ft", -x["bits"], x["name"]),
+            "chains": lambda x: (-x["bits"], x["name"]),
+            "lane-n": lambda x: (x["kind"] == "ft", -x["bits"], x["name"])}[order]
+    seq = sorted(items, key=okey)
+    strips = {it["face"]: it["hull"] for it in items}
+    # keep: chains (internal_stations index) that keep their whole base entry from the start (cmd_colfix PROXY-GUARD)
+    pinned, final = [it["name"] for it in items if it["kind"] == "is" and it["idx"] in keep], None
+    if pinned:
+        log.append(dict(rule="COLUMN", result="PINNED", why="PROXY-GUARD: the channel route of these chains made a proxy worse than the base; they keep their base entry",
+                        items=list(pinned), reasons={n: {"proxy worse": 1} for n in pinned}))
+    for _round in range(len(items) + 1):
+        best = None
+        lanes = {}
+        for it in items:                               # hulls of this round
+            it["hull"] = strips[it["face"]]
+            it["pref"] = it["pref0"] = it.get("pref0", it["pref"])
+            it.pop("lane_um_per_bit", None)
+        if lane_mode:
+            upb = FT_LANE_UM_PER_BIT[order == "lane-n"]
+            for face, strip in strips.items():
+                # the lane holds only while an ft item of the face is still to be placed (all kept: the whole strip again)
+                ln = col_lanes(ctx, face, strip, [it for it in items if it["name"] not in pinned], upb)
+                if ln is None:
+                    continue
+                lanes[face] = ln
+                for it in items:
+                    if it["face"] != face:
                         continue
-                    placed.append(dict(it, lo=ok[0], hi=ok[1], hop=ok[2], w=w, ftr=ok[3] if len(ok) > 3 else None,
-                                       base_hop=ok[4] if len(ok) > 4 else None))
-                score = (len(unfit), -dpb)
-                if best is None or score < best[0]:
-                    best = (score, dpb, placed, unfit, whyu)
-                if not unfit:
-                    break
-            new_unfit = [u for u in best[3] if u not in pinned]
-            if not new_unfit:
+                    it["hull"] = ln[0] if it["kind"] == "ft" else (ln[2] if it["name"] in ln[3] else ln[1])
+                    if it["kind"] == "ft":
+                        it["pref"], it["lane_um_per_bit"] = (ln[0][0] if face == "E" else ln[0][1]), upb
+                    else:
+                        lx = t["internal_stations"][it["idx"]]["leaf_um"][0]
+                        it["pref"] = min(max(lx, it["hull"][0]), it["hull"][1])
+            for it in items:
+                it["own_pitch"] = True
+            if _round == 0 or lanes:
+                log.append(dict(rule="FT-LANE", round=_round, lanes={f: dict(ft_um=[round(v, 3) for v in ln[0]], chain_um=[round(v, 3) for v in ln[1]],
+                                                                             bay_um=[round(v, 3) for v in ln[2]] if ln[2] else None, bay_chains=ln[3])
+                                                                      for f, ln in lanes.items()}))
+        chain_idx = {it["idx"]: it["name"] for it in items if it["kind"] == "is"}
+        for dpb in COL_DPB:
+            # pin-entry windows while placing: lane orders place the chains first, the windows follow the placed channels
+            # (below); the other orders hold the whole span to the stack as a reservation for the chains not placed yet
+            _set_pinwin(occ, ctx.pinwin_rects(skip=[i for i, n in chain_idx.items() if n not in pinned]) if lanes else ctx.pinwin_rects(full=True))
+            win_set = not lanes
+            for it in items:                           # the model back to: fixed + kept items + base fans; the others reserved
+                occ.free_site(it["name"])
+                occ.free_site("resv:" + it["name"])
+                fn = it["name"] + CO.FAN
+                if F0.get(fn) is not None and occ.geoms.get(fn) is not F0[fn]:
+                    occ.free_site(fn)
+                    occ.pin(F0[fn])
+            for it in items:
+                if it["name"] in pinned:
+                    occ.pin(G0[it["name"]])
+                elif it["kind"] == "is":
+                    e = t["internal_stations"][it["idx"]]
+                    lx = e["leaf_um"][0]
+                    # position-independent part of its leaf row: from a leaf outside the strip to the strip edge
+                    x0, x1 = (lx, it["hull"][0]) if lx < it["hull"][0] else ((it["hull"][1], lx) if lx > it["hull"][1] else (lx, lx))
+                    if x1 - x0 > 0.5:
+                        th = it["bits"] / (CO.FILL * COL_CAPH)
+                        lo_, hi_ = CO._free_span(ctx.cores, 1, e["leaf_um"][1], x0, x1, 0.0, ctx.H)
+                        yc = min(max(e["leaf_um"][1], lo_ + th / 2), hi_ - th / 2) if hi_ - lo_ > th else (lo_ + hi_) / 2
+                        occ.reserve_row("resv:" + it["name"], yc, min(th, hi_ - lo_), x0, x1)
+            placed, unfit, whyu = {}, [], {}
+            for it in seq:
+                if it["name"] in pinned:
+                    continue
+                occ.free_site("resv:" + it["name"])
+                why = Counter()
+                if it["kind"] == "ft" and not win_set:     # every chain is placed or kept: the windows of the plan as it will be
+                    _set_pinwin(occ, ctx.pinwin_rects(over={q["idx"]: r_[0] for q, r_ in placed.values() if q["kind"] == "is"}))
+                    win_set = True
+                r = _place_chain(ctx, occ, it, dpb, gap_y.get(it["idx"]), why) if it["kind"] == "is" else _place_ft(ctx, occ, it, dpb, why)
+                if r is None:
+                    unfit.append(it["name"])
+                    whyu[it["name"]] = dict(why.most_common(8))
+                    # it keeps its base route; whether that is legal beside what is placed is decided by the next round
+                    occ.pin(G0[it["name"]])
+                    continue
+                occ.pin(r[1])
+                if it["kind"] == "is" and r[1].info.get("leaf_moved"):      # the fan follows a moved leaf
+                    occ.free_site(it["name"] + CO.FAN)
+                    if r[1].fan is not None:
+                        occ.pin(r[1].fan)
+                placed[it["name"]] = (it, r)
+            score = (len(unfit), -dpb)
+            if best is None or score < best[0]:
+                best = (score, dpb, placed, unfit, whyu)
+            # a denser pitch only helps an item that lost on room (another band / row / track capacity in its way)
+            if not any(any(k.startswith(_ROOM) for k in whyu[u]) for u in unfit):
                 break
-            pinned += new_unfit
-            log.append(dict(rule="COLUMN", face=face, result="PINNED", why="unfit items keep their routes; packing redone", items=new_unfit,
-                            reasons={u: best[4].get(u) for u in new_unfit}))
-        _, dpb, placed, unfit, _w = best
-        unfit = pinned + unfit
-        log.append(dict(rule="COLUMN", face=face, strip=[round(v, 2) for v in strip], um_per_bit=dpb,
-                        bands=[(p["name"], p["bits"], round(p["lo"], 2), round(p["hi"], 2)) for p in placed if p["kind"] in ("is", "ft")],
-                        kept_obstacles=[(p["name"], round(p["lo"], 2), round(p["hi"], 2)) for p in placed if p["kind"] == "obst"],
-                        unfit=unfit))
-        for p in placed:
-            if p["kind"] != "ft":
-                continue
-            s_ = p["slot"]
-            regs, sites, worst = p["ftr"]
-            s_["regs_um"], s_["bit_sites_um"], s_["bit_site_cell_um"] = regs, sites, list(CELL)
+        if not best[3]:
+            final = best
+            break
+        pinned += best[3]
+        log.append(dict(rule="COLUMN", result="PINNED", why="items with no legal candidate keep their whole base entry; placement redone with them in the model",
+                        items=best[3], reasons=best[4]))
+    if final is None:
+        log.append(dict(rule="COLUMN", result="KEPT-ALL", why="the kept set did not stabilise", kept=pinned))
+        return int(moved_core)
+    _, dpb, placed, _u, _w = final
+    _set_pinwin(occ, ctx.pinwin_rects())
+    log.append(dict(rule="COLUMN", order=order, um_per_bit=dpb, placed=sorted(placed), kept=sorted(pinned),
+                    non_items=sorted(n for n in occ.geoms if n.startswith(("is", "ft:")) and n not in G0 and not n.endswith(CO.FAN))))
+    changed = int(moved_core)
+    relay = t.get("relay_sites") or {}
+    for name, (it, r) in placed.items():
+        if it["kind"] == "ft":
+            s_, (s2, g, band) = it["slot"], r
+            s_["regs_um"], s_["bit_sites_um"], s_["bit_site_cell_um"] = s2["regs_um"], s2["bit_sites_um"], s2["bit_site_cell_um"]
             changed += 1
-            log.append(dict(rule="COLUMN", slot=s_["name"], result="BAND", band=[round(p["lo"], 2), round(p["hi"], 2)],
-                            worst_hop_um=round(worst, 1), base_worst_hop_um=round(p["base_hop"], 1)))
-        relay = t.get("relay_sites") or {}
-        for p in placed:
-            if p["kind"] != "is":
-                continue
-            e = t["internal_stations"][p["idx"]]
-            bus = p["bus"]
-            cur = IC.entry_channel(e) if e.get("leg_order") == "channel" else None
-            if cur is not None and abs(cur[0] - p["lo"]) < 0.01 and abs(cur[1] - p["hi"]) < 0.01:
-                continue
-            lo, hi = round(p["lo"], 3), round(p["hi"], 3)
-            lx, ly = e["leaf_um"]
-            n = len(e["regs_um"])
-            acc = np.zeros((n, 2))
-            d_io = "in" if bus.get("dir") == "in" else "out"
-            for k, (px, py) in p["starts"].items():
-                acc += np.asarray(IC.sites(px, py, lx, ly, bus["face"], d_io, lo, hi, k, p["nb"], n))
-            regs = (acc / max(1, len(p["starts"]))).round(4).tolist()
-            e["leg_order"], e["channel_um"], e["regs_um"] = "channel", [lo, hi], regs
-            # FIRM relay sites of this chain's stations sit on its old route: the kit re-seats them on the channel
-            gi = [x for x in t["internal_stations"] if x.get("conn") == e["conn"] and x.get("core")].index(e) if e.get("core") else None
-            drop = []
-            if gi is not None:
-                import gen_rtl
-                tag = f"u_ist_{gen_rtl.sv_id(bus['name'])}__" + "_".join(gen_rtl.sv_id(c) for c in KI.core_list(e)) + f"_{gi}_"
-                drop = [k for k in relay if k.startswith(tag)]
-                for k in drop:
-                    relay.pop(k)
-            changed += 1
-            log.append(dict(rule="COLUMN", chain=p["name"], bits=p["bits"], result="CHANNEL", channel_um=[lo, hi],
-                            worst_hop_um=round(p["hop"], 1), relay_sites_dropped=len(drop)))
+            log.append(dict(rule="COLUMN", slot=s_["name"], result="BAND", band=[round(band[0], 2), round(band[1], 2)],
+                            worst_hop_um=round(g.info["hop"], 1), base_worst_hop_um=round(G0[name].info.get("hop") or 0.0, 1)))
+            continue
+        e, (e2, g) = t["internal_stations"][it["idx"]], r
+        bus = it["bus"]
+        lo, hi = e2["channel_um"]
+        old_leaf = list(e["leaf_um"])
+        lx, ly = e2["leaf_um"]
+        n = len(e["regs_um"])
+        acc = np.zeros((n, 2))
+        d_io = "in" if bus.get("dir") == "in" else "out"
+        for k, (px, py) in it["starts"].items():
+            acc += np.asarray(IC.sites(px, py, lx, ly, bus["face"], d_io, lo, hi, k, it["nb"], n)) if n else 0.0
+        e["leg_order"], e["channel_um"], e["regs_um"] = "channel", [lo, hi], (acc / max(1, len(it["starts"]))).round(4).tolist()
+        if [lx, ly] != old_leaf:
+            e["leaf_um"] = [lx, ly]
+            for k in ("from_um", "to_um"):             # (D2) every endpoint that equalled the moved leaf moves with it
+                if e.get(k) and abs(e[k][0] - old_leaf[0]) + abs(e[k][1] - old_leaf[1]) < 0.01:
+                    e[k] = [lx, ly]
+        # FIRM relay sites of this chain's stations sit on its old route: the kit re-seats them on the channel
+        gi = [x for x in t["internal_stations"] if x.get("conn") == e["conn"] and x.get("core")].index(e) if e.get("core") else None
+        drop = []
+        if gi is not None:
+            import gen_rtl
+            tag = f"u_ist_{gen_rtl.sv_id(bus['name'])}__" + "_".join(gen_rtl.sv_id(c) for c in KI.core_list(e)) + f"_{gi}_"
+            drop = [k for k in relay if k.startswith(tag)]
+            for k in drop:
+                relay.pop(k)
+        changed += 1
+        log.append(dict(rule="COLUMN", chain=name, bits=it["bits"], result="CHANNEL", channel_um=[lo, hi],
+                        leaf_y=[old_leaf[1], ly] if ly != old_leaf[1] else None, hop_um=round(g.info["hop"], 1),
+                        leaf_pin_um=round(g.info["lp"], 1), hop_total_um=round(g.info["hop_total"], 1), pins=g.info.get("lp_source"),
+                        um_per_bit=g.info.get("um_per_bit"),
+                        relay_sites_dropped=len(drop)))
     return changed
 
 
-COL_GAP_DPB = 0.05         # um per bit of an H run spread across an inter-core gap
-
-
-def col_gap_spread(P, tn, t, log):
-    """the per-bit chains whose leaf sits in the street between two vertically stacked hard cores all run their H leg
-    on the one leaf y (77f2 slw_su_l1 y 1058.4: 950 bits in one 10-um window, channel_h peak 2.09). Each chain gets
-    its own y band across the gap (bits x COL_GAP_DPB, the widest nearest the core the chain feeds), the leaf y moves
-    to the band centre; leaf x, stations count, pins unchanged. A chain whose worst hop would exceed the kit limit keeps
-    its leaf."""
-    pins = _pins(P, tn)
-    buses = {b["name"]: b for b in t.get("buses", [])}
-    cores = sorted(core_rects(t), key=lambda c: c[1])
-    hc = {h["inst"]: h for h in t.get("hard_cores", []) or []}
-    gaps = []
-    for a in cores:
-        for b in cores:
-            if b[1] > a[3] and b[1] - a[3] <= 130.0 and min(a[2], b[2]) - max(a[0], b[0]) > 100.0:
-                gaps.append((max(a[0], b[0]), a[3], min(a[2], b[2]), b[1]))
-    n = 0
-    for g in gaps:
-        mem = []
-        for i, e in enumerate(t.get("internal_stations", []) or []):
-            if e.get("bit_route") != "per_bit" or not e.get("leaf_um"):
-                continue
-            lx, ly = e["leaf_um"]
-            # leaf in the gap's y span, in front of it (the free column) or inside it, never inside a core
-            if not (g[1] < ly < g[3]) or any(c[0] < lx < c[2] and c[1] < ly < c[3] for c in cores):
-                continue
-            b = buses.get(str(e.get("conn", ""))[4:])
-            if b is None:
-                continue
-            mem.append((i, e, b))
-        tot = sum(int(e.get("bits", 1)) + 1 for _, e, _ in mem)
-        if len(mem) < 2 or tot < 64:
-            continue
-        lo, hi = g[1] + COL_EDGE / 2, g[3] - COL_EDGE / 2
-        dpb = min(COL_GAP_DPB * 2, (hi - lo) / tot)
-        top, bot = hi, lo
-        # chains feeding the core above the gap fill from the top, the others from the bottom
-        for i, e, b in sorted(mem, key=lambda m: -int(m[1].get("bits", 1))):
-            cl = _kit().core_list(e) if e.get("core") else []
-            above = any(c in hc and abs(hc[c]["origin_um"][1] - g[3]) < 1.0 for c in cl)
-            w = (int(e.get("bits", 1)) + 1) * dpb
-            if above:
-                ny, top = top - w / 2, top - w
-            else:
-                ny, bot = bot + w / 2, bot + w
-            lx, ly = e["leaf_um"]
-            try:
-                st, nb = chain_starts(P, tn, t, e, b, pins)
-            except SystemExit:
-                continue
-            nr = len(e.get("regs_um") or [])
-            ch = IC.entry_channel(e) if e.get("leg_order") == "channel" else None
-
-            def hop(yy):
-                if ch is not None:
-                    return max(IC.worst_hop(px, py, lx, yy, b["face"], "in", ch[0], ch[1], k, nb, nr) for k, (px, py) in st.items())
-                return max(IC.length(bit_path(dict(e, leaf_um=[lx, yy]), b, px, py, k, nb)) / (nr + 1) for k, (px, py) in st.items())
-            # (review su_l r2 B adv 1) the leaf move also lengthens the leg from the leaf back to the core pins, which the
-            # kit hop model does not see: guard the worst hop plus the leaf displacement
-            h0, h1 = hop(ly), hop(ny) + abs(ny - ly)
-            if h1 > KIT_HOP - 3.0 and h1 > h0:
-                log.append(dict(rule="COL-GAP", chain=i, result="KEPT", why=f"worst hop {h1:.1f}"))
-                continue
-            e["leaf_um"] = [lx, round(ny, 4)]
-            if nr:
-                # regs follow the kit's arclength stations of the mean bit route (launch side first)
-                acc = np.zeros((nr, 2))
-                d_io = "in" if b.get("dir") == "in" else "out"
-                for k, (px, py) in st.items():
-                    if ch is not None:
-                        acc += np.asarray(IC.sites(px, py, lx, ny, b["face"], d_io, ch[0], ch[1], k, nb, nr))
-                    else:
-                        pts = bit_path(e, b, px, py, k, nb)
-                        L = IC.length(pts)
-                        q = [IC.point_at(pts, L * (j + 1) / (nr + 1)) for j in range(nr)]
-                        acc += np.array(q if d_io == "in" else q[::-1])
-                e["regs_um"] = (acc / len(st)).round(4).tolist()
-            n += 1
-            log.append(dict(rule="COL-GAP", chain=i, conn=e["conn"], bits=e.get("bits"), gap=[round(g[1], 2), round(g[3], 2)],
-                            leaf_y=[ly, round(ny, 4)], worst_hop_um=[round(h0, 1), round(h1, 1)]))
-    return n
+def _tap_move(t, tp, xy):
+    """move a clock tap; (D11) its from_root_um follows by the change of its L1 distance to the type's root tap"""
+    root = (t.get("clock") or {}).get("tap_um")
+    if root and tp.get("from_root_um") is not None:
+        d0 = abs(tp["xy"][0] - root[0]) + abs(tp["xy"][1] - root[1])
+        d1 = abs(xy[0] - root[0]) + abs(xy[1] - root[1])
+        tp["from_root_um"] = round(tp["from_root_um"] + d1 - d0, 3)
+    tp["xy"] = xy
 
 
 def core_tap_nudge(t, log):
@@ -1695,12 +1877,12 @@ def core_tap_nudge(t, log):
                         break
                     log.append(dict(rule="CLOCK-ENTRY", tap=tp["name"], old=[x, y], new=[round(best[1], 6), round(best[2], 6)],
                                     inside_um=round(d[f], 4), moved_um=round(best[0], 2)))
-                    tp["xy"] = [round(best[1], 6), round(best[2], 6)]
+                    _tap_move(t, tp, [round(best[1], 6), round(best[2], 6)])
                     n += 1
                     break
                 nx, ny = {"S": (x, y0 - 0.108), "N": (x, y1 + 0.108), "W": (x0 - 0.108, y), "E": (x1 + 0.108, y)}[f]
                 log.append(dict(rule="CLOCK-ENTRY", tap=tp["name"], old=[x, y], new=[round(nx, 6), round(ny, 6)], inside_um=round(d[f], 4)))
-                tp["xy"] = [round(nx, 6), round(ny, 6)]
+                _tap_move(t, tp, [round(nx, 6), round(ny, 6)])
                 n += 1
                 break
     return n
@@ -1722,86 +1904,166 @@ def cmd_colcheck(a):
     return 0
 
 
-def cmd_colfix(a):
-    raw, P = load(a.plan)
-    ops, ledger = [], {}
-    for tn in a.types.split(","):
-        t = P.types[tn]
-        keys = ("internal_stations", "ft_slots", "relay_sites", "clock", "hard_cores", "relay_rank_sites")
-        before = copy.deepcopy({k: t.get(k) for k in keys})
-        m0 = col_metric(t, col_polys(P, tn, t))
-        g0 = set(_kit().core_chain_geometry_errors(P, tn))
+_CF = {}
 
-        def restore():
-            for k in keys:
-                if before.get(k) is None:
-                    t.pop(k, None)
-                else:
-                    t[k] = copy.deepcopy(before[k])
 
-        # acceptance (Opus review B6): a packing order is kept only with no new kit core-chain geometry error and no
-        # proxy metric worse than before; of the accepted orders the lowest max(col_v, channel_h) wins
-        best, log = None, []
-        for order, abut in [(o, ab) for ab in (True, False) for o in COL_ORDERS]:
-            restore()
-            lg = []
-            col_gap_spread(P, tn, t, lg)
-            col_fix(P, tn, t, lg, order=order, abut=abut)
-            core_tap_nudge(t, lg)
-            order = f"{order}{'' if abut else '/no-abut'}"
-            mv = [r for r in lg if r.get("rule") in ("COL-ABUT", "COL-RESHAPE") and r.get("result") == "MOVED"]
-            if mv:
-                legs = col_legs(P, tn, t)
-                thru = {r["core"]: Counter(n for n, sc, x, ylo, yhi in legs if sc != r["core"] and r["closed"][0] < x <= r["closed"][2]
-                                           and ylo < r["closed"][3] and r["closed"][1] < yhi) for r in mv}
-                thru = {k: v for k, v in thru.items() if v}
-                if thru:
-                    log.append(dict(rule="COLUMN", order=order, result="REJECTED", why="bit legs run in the strip a core move closes",
-                                    legs={k: v.most_common(4) for k, v in thru.items()}))
-                    continue
-            g1 = set(_kit().core_chain_geometry_errors(P, tn))
-            m1 = col_metric(t, col_polys(P, tn, t))
-            worse = [k for k in ("col_v", "channel_h") if m1[k] > m0[k] + 0.02]
-            if g1 - g0:
-                log.append(dict(rule="COLUMN", order=order, result="REJECTED", why="new kit core-chain geometry errors", errors=sorted(g1 - g0)[:6]))
-                continue
-            if worse:
-                log.append(dict(rule="COLUMN", order=order, result="REJECTED", why=f"proxy worse on {worse}: {[(m0[k], m1[k]) for k in worse]}"))
-                continue
-            sc = max(m1["col_v"], m1["channel_h"])
-            log.append(dict(rule="COLUMN", order=order, result="ACCEPTABLE", score=sc))
-            if best is None or sc < best[0] - 1e-9:
-                best = (sc, order, copy.deepcopy({k: t.get(k) for k in keys}), lg)
-        if best is None:
-            restore()
-            log.append(dict(rule="COLUMN", result="REVERTED", why="no packing order accepted"))
-        else:
-            for k in keys:
-                if best[2].get(k) is None:
-                    t.pop(k, None)
-                else:
-                    t[k] = best[2][k]
-            log = [dict(rule="COLUMN", result="KEPT", order=best[1])] + log + best[3]
+def _colfix_type(tn):
+    """colfix of one type (cmd_colfix worker; the plan and options are in _CF) -> (tn, type dict, ops, ledger, text, rc)"""
+    P, a, pins_dirs, orders, moves = _CF["P"], _CF["a"], _CF["pins_dirs"], _CF["orders"], _CF["moves"]
+    me = sys.modules[__name__]
+    text, rc_ = [], 0
+    say = text.append
+    t = P.types[tn]
+    keys = ("internal_stations", "ft_slots", "relay_sites", "clock", "hard_cores", "relay_rank_sites")
+    before = copy.deepcopy({k: t.get(k) for k in keys})
+    ctx = CO.Ctx(me, P, tn, t, pins_dirs=pins_dirs, rtl_dirs=a.bound_rtl or [])
+    m0 = col_metric(t, col_polys(P, tn, t))
+    g0 = set(_kit().core_chain_geometry_errors(P, tn))
+    base = CO.audit(ctx)
+    unres = sorted(n for n, h in base["hops"].items() if n.startswith("is") and h.get("modelled") and h.get("lp") is None)
+
+    def restore():
+        for k in keys:
+            if before.get(k) is None:
+                t.pop(k, None)
+            else:
+                t[k] = copy.deepcopy(before[k])
+        ctx.refresh()
+
+    best, log, seen = None, [], set()
+    if unres:
+        log.append(dict(rule="COLUMN", result="NOTE", why="core pins file not found: these core chains cannot be placed (kept)", chains=unres))
+    variants = [(o, ab, rs, frozenset()) for ab, rs in moves for o in orders]
+    vi = 0
+    while vi < len(variants):
+        order, abut, rs, keep = variants[vi]
+        vi += 1
+        restore()
+        lg = []
+        col_core_moves(P, tn, t, lg, abut=abut, reshape=rs, ctx=ctx)
+        csig = (order, json.dumps(t.get("hard_cores"), sort_keys=True), tuple(sorted(keep)))
+        name = f"{order}{'' if abut else '/no-abut'}{'/reshape-' + rs if rs else ''}{'/keep-' + '+'.join(f'is{i}' for i in sorted(keep)) if keep else ''}"
+        order0 = order
+        if csig in seen:
+            log.append(dict(rule="COLUMN", order=name, result="SAME", why="same core moves and order as an earlier variant"))
+            continue
+        seen.add(csig)
+        col_fix(P, tn, t, lg, order=order, ctx=ctx, base=base, core_moves=False, keep=keep)
+        core_tap_nudge(t, lg)
+        order = name
+        sig = hashlib.sha1(json.dumps({k: t.get(k) for k in keys}, sort_keys=True).encode()).hexdigest()
+        if sig in seen:
+            log.append(dict(rule="COLUMN", order=order, result="SAME", why="same plan as an earlier order"))
+            continue
+        seen.add(sig)
+        ctx.refresh()
+        cmp_ = CO.compare(base, CO.audit(ctx, base))
+        if not cmp_["ok"]:
+            log.append(dict(rule="COLUMN", order=order, result="REJECTED", why="occupancy audit: FORBID / capacity / hop new, worse or on a moved owner",
+                            n=len(cmp_["reject"]), first=cmp_["reject"][:8]))
+            continue
+        g1 = set(_kit().core_chain_geometry_errors(P, tn))
         m1 = col_metric(t, col_polys(P, tn, t))
-        o = entry_ops(tn, before, t)
-        for k in ("hard_cores",):
-            for i, (a_, b_) in enumerate(zip(before.get(k) or [], t.get(k) or [])):
-                if a_ != b_:
-                    o.append(dict(op="replace", path=f"/partition_types/{tn}/{k}/{i}", old=a_, value=b_))
-        if before.get("relay_rank_sites") != t.get("relay_rank_sites"):
-            o.append(dict(op="replace", path=f"/partition_types/{tn}/relay_rank_sites", old=before["relay_rank_sites"], value=t["relay_rank_sites"]))
-        if before.get("relay_sites") != t.get("relay_sites"):
-            o.append(dict(op="replace", path=f"/partition_types/{tn}/relay_sites", old=before["relay_sites"], value=t["relay_sites"]))
-        if before.get("clock") != t.get("clock"):
-            for ck in before["clock"]:
-                if before["clock"][ck] != t["clock"].get(ck):
-                    o.append(dict(op="replace", path=f"/partition_types/{tn}/clock/{ck}", old=before["clock"][ck], value=t["clock"][ck]))
+        worse = [k for k in ("col_v", "channel_h") if m1[k] > m0[k] + 0.02]
+        if g1 - g0:
+            log.append(dict(rule="COLUMN", order=order, result="REJECTED", why="new kit core-chain geometry errors", errors=sorted(g1 - g0)[:6]))
+            continue
+        if worse:
+            # PROXY-GUARD: the chains this order re-routed that stand on the worse peak keep their base entry and the
+            # order runs again without them (a chain whose base route spreads its bits and whose channel brings them to
+            # one leaf-row line can cost more channel_h than its column gains)
+            off = set()
+            for k in worse:
+                for nm, _n in m1.get(k + "_top") or []:
+                    p_ = nm.split(":")
+                    if p_[0] == "is" and p_[1].isdigit() and int(p_[1]) not in keep and t["internal_stations"][int(p_[1])] != before["internal_stations"][int(p_[1])]:
+                        off.add(int(p_[1]))
+            log.append(dict(rule="COLUMN", order=order, result="REJECTED", why=f"proxy worse on {worse}: {[(m0[k], m1[k]) for k in worse]}",
+                            proxy_guard=sorted(off) if off and len(keep) < COL_GUARD_MAX else None))
+            if off and len(keep) < COL_GUARD_MAX:
+                variants.insert(vi, (order0, abut, rs, keep | frozenset(off)))
+            continue
+        sc = max(m1["col_v"], m1["channel_h"])
+        log.append(dict(rule="COLUMN", order=order, result="ACCEPTABLE", score=sc, moved=len(cmp_["moved"])))
+        if best is None or sc < best[0] - 1e-9:
+            best = (sc, order, copy.deepcopy({k: t.get(k) for k in keys}), lg, cmp_)
+    if best is None:
+        restore()
+        rc_ = 1
+        log.append(dict(rule="COLUMN", result="REVERTED", why="no packing order passed the occupancy audit"))
+        cmp_ = CO.compare(base, base)
+    else:
+        for k in keys:
+            if best[2].get(k) is None:
+                t.pop(k, None)
+            else:
+                t[k] = best[2][k]
+        ctx.refresh()
+        cmp_ = best[4]
+        log = [dict(rule="COLUMN", result="KEPT", order=best[1])] + log + best[3]
+    m1 = col_metric(t, col_polys(P, tn, t))
+    o = entry_ops(tn, before, t)
+    if before.get("relay_rank_sites") != t.get("relay_rank_sites"):
+        o.append(dict(op="replace", path=f"/partition_types/{tn}/relay_rank_sites", old=before["relay_rank_sites"], value=t["relay_rank_sites"]))
+    if before.get("relay_sites") != t.get("relay_sites"):
+        o = [x for x in o if "/relay_sites/" not in x["path"]]
+        o.append(dict(op="replace", path=f"/partition_types/{tn}/relay_sites", old=before["relay_sites"], value=t["relay_sites"]))
+    if before.get("clock") != t.get("clock"):
+        for ck in before["clock"]:
+            if before["clock"][ck] != t["clock"].get(ck):
+                o.append(dict(op="replace", path=f"/partition_types/{tn}/clock/{ck}", old=before["clock"][ck], value=t["clock"][ck]))
+    mv = set(cmp_["moved"])
+    kept_rows = [r for r in cmp_["kept"] if r["kind"] != CO.CAPACITY]
+    led = dict(log=log, before=m0, after=m1, ops=len(o), reverted=best is None,
+                      audit=dict(summary=cmp_["summary"], moved=cmp_["moved"], base_by_rule=CO.by_rule(base),
+                                 table=[r for r in cmp_["table"] if r["base"] or r["out"]], kept_violations=kept_rows,
+                                 hops={n: h for n, h in sorted(base["hops"].items()) if n in mv}))
+    s = cmp_["summary"]
+    say(f"{tn}: {len(o)} ops; model col_v {m0['col_v']} -> {m1['col_v']} channel_h {m0['channel_h']} -> {m1['channel_h']}"
+          f"{' REVERTED' if best is None else ''}")
+    say(f"    audit: FORBID {s['forbid_base']} -> {s['forbid_out']} (new / worse / on a moved owner: {s['new_or_moved']}); capacity over bins "
+          f"{s['cap_over_bins']} new {s['cap_new']}; moved owners {s['moved']}; kept-item violation rows {len(kept_rows)}; worst hop {s['worst_hop']}")
+    for r in log:
+        say("    " + str(r))
+    say(f"    after top {m1.get('col_v_top')} {m1.get('channel_h_top')}")
+    return tn, t, o, led, text, rc_
+
+
+def cmd_colfix(a):
+    """fail closed: an order is accepted only when the occupancy audit of the OUTPUT plan (rebuilt from the plan alone)
+    shows no FORBID pair and no capacity overflow that is new or worse than the base audit or that involves a moved
+    owner, every hop (leaf -> core-pin leg included) of a moved owner <= CO.HOP_LIMIT, no new kit core-chain geometry
+    error and no proxy metric worse.  No accepted order: the type is REVERTED and the exit code is 1.
+    --orders / --moves pick the packing orders (COL_ORDERS) and core-move variants (abut:anchor of COL_MOVES, "none")
+    tried; --jobs N runs the types in N processes (the types are independent; the result is the same as with 1)."""
+    raw, P = load(a.plan)
+    ops, ledger, rc = [], {}, 0
+    pins_dirs = list(a.pins_dir or []) + [str(Path(a.plan).resolve().parent)] + \
+                [str(p) for p in (HERE.parents[1] / "physical" / "die_plan").glob("*/plan_of_record")]
+    orders = tuple(a.orders.split(",")) if getattr(a, "orders", None) else COL_ORDERS
+    for o_ in orders:
+        if o_ not in COL_ORDERS:
+            raise SystemExit(f"colfix: unknown order {o_} (of {COL_ORDERS})")
+    moves = COL_MOVES
+    if getattr(a, "moves", None):
+        names = {f"{'abut' if ab else 'no-abut'}:{rs or 'none'}": (ab, rs) for ab, rs in COL_MOVES}
+        names["none"] = (False, None)
+        moves = tuple(names[m] for m in a.moves.split(","))
+    _CF.update(P=P, a=a, pins_dirs=pins_dirs, orders=orders, moves=moves)
+    types = a.types.split(",")
+    jobs = max(1, min(int(getattr(a, "jobs", 1) or 1), len(types)))
+    if jobs > 1:
+        import multiprocessing as mp
+        with mp.get_context("fork").Pool(jobs) as pool:
+            res = pool.map(_colfix_type, types, chunksize=1)
+    else:
+        res = [_colfix_type(tn) for tn in types]
+    for tn, t, o, led, text, rc_ in res:
+        P.types[tn] = t
         ops += o
-        ledger[tn] = dict(log=log, before=m0, after=m1, ops=len(o))
-        print(f"{tn}: {len(o)} ops; model col_v {m0['col_v']} -> {m1['col_v']} channel_h {m0['channel_h']} -> {m1['channel_h']}")
-        for r in log:
-            print("   ", r)
-        print("    after top", m1.get("col_v_top"), m1.get("channel_h_top"))
+        ledger[tn] = led
+        rc |= rc_
+        print("\n".join(text), flush=True)
     for tn in a.types.split(","):
         raw["partition_types"][tn] = P.types[tn]
     Path(a.out_plan).write_text(json.dumps(raw) + "\n")
@@ -1809,7 +2071,173 @@ def cmd_colfix(a):
                                            base_sha256=hashlib.sha256(Path(a.plan).read_bytes()).hexdigest(), ops=ops)) + "\n")
     if a.ledger:
         Path(a.ledger).write_text(json.dumps(ledger, indent=1, default=list) + "\n")
+    return rc
+
+
+def cmd_colaudit(a):
+    """occupancy audit of PLAN (against --base when given): the violation table per type, read-only"""
+    raw, P = load(a.plan)
+    Pb = load(a.base)[1] if a.base else None
+    me = sys.modules[__name__]
+    rep, rc = {}, 0
+    for tn in a.types.split(","):
+        dirs = dict(pins_dirs=list(a.pins_dir or []) + [str(Path(a.plan).resolve().parent)], rtl_dirs=a.bound_rtl or [])
+        base = CO.audit(CO.Ctx(me, Pb if Pb is not None else P, tn, **dirs))
+        out = CO.audit(CO.Ctx(me, P, tn, **dirs), base) if Pb is not None else base
+        c = CO.compare(base, out)
+        rc |= 0 if c["ok"] else 1
+        s = c["summary"]
+        rep[tn] = dict(summary=s, ok=c["ok"], reject=c["reject"], base_by_rule=CO.by_rule(base), out_by_rule=CO.by_rule(out),
+                       moved=c["moved"], kept_violations=[r for r in c["kept"] if r["kind"] != CO.CAPACITY],
+                       hops={n: h for n, h in out["hops"].items()})
+        over = sorted(((h.get("hop_total") or h.get("hop") or 0.0), n) for n, h in out["hops"].items() if (h.get("hop_total") or h.get("hop") or 0.0) > CO.HOP_LIMIT)
+        if over:
+            print(f"    hops over {CO.HOP_LIMIT:g} um ({'moved owners reject' if Pb is not None else 'as planned'}):",
+                  [(n, round(v, 1), "MOVED" if n in c["moved"] else "kept") for v, n in over])
+        print(f"{tn}: {'OK' if c['ok'] else 'REJECT'} FORBID {s['forbid_base']} -> {s['forbid_out']} new/worse/moved {s['new_or_moved']} "
+              f"cap over bins {s['cap_over_bins']} new {s['cap_new']} moved {s['moved']} hop rejects {s['hop_rejects']} worst hop {s['worst_hop']}")
+        for r in c["reject"][:12]:
+            print("    REJECT", r)
+    if a.out:
+        Path(a.out).write_text(json.dumps(rep, indent=1, default=list) + "\n")
+    return rc
+
+
+COL_GROW_STEPS = (8.64, 21.6, 43.2, 86.4, 129.6)      # um on the 0.432 lattice (multiples of the 4.32 placement site)
+
+
+def cmd_colgrow(a):
+    """DRY RUN, nothing is written to a plan: the E-strip widening at which the items colfix keeps would place legally
+    under the same RULES.  The type outline grows east by g (E-face pins follow the edge, every other coordinate stays:
+    the new columns are empty street); the placement is redone per g and the kept items / proxy are listed.  The first
+    g of --steps with no kept chain (or col_v <= --col-v) is the reported growth; a chain kept at every g is not a
+    width problem (its reasons are listed)."""
+    raw, P = load(a.plan)
+    me = sys.modules[__name__]
+    steps = [float(x) for x in a.steps.split(",")] if a.steps else list(COL_GROW_STEPS)
+    rep = {}
+    for tn in a.types.split(","):
+        t = P.types[tn]
+        keys = ("internal_stations", "ft_slots", "relay_sites", "clock", "hard_cores", "relay_rank_sites", "outline_um")
+        before = copy.deepcopy({k: t.get(k) for k in keys})
+        rows = []
+        for g in [0.0] + steps:
+            for k in keys:
+                if before.get(k) is None:
+                    t.pop(k, None)
+                else:
+                    t[k] = copy.deepcopy(before[k])
+            t["outline_um"][0] = round(before["outline_um"][0] + g, 3)
+            ctx = CO.Ctx(me, P, tn, t, pins_dirs=list(a.pins_dir or []) + [str(Path(a.plan).resolve().parent)], rtl_dirs=a.bound_rtl or [])
+            base = CO.audit(ctx)
+            lg = []
+            col_fix(P, tn, t, lg, faces=("E",), order=a.order, ctx=ctx, base=base, core_moves=False)
+            ctx.refresh()
+            c = CO.compare(base, CO.audit(ctx, base))
+            m = col_metric(t, col_polys(P, tn, t))
+            fin = next((r for r in lg if "placed" in r), dict(placed=[], kept=[]))
+            why = {}
+            for r in lg:
+                if r.get("result") == "PINNED":
+                    why.update(r["reasons"])
+            row = dict(grow_um=g, strip=col_strip(t, "E"), placed=len(fin["placed"]), kept=fin["kept"], audit_ok=c["ok"], col_v=m["col_v"],
+                       channel_h=m["channel_h"], reasons={k: why.get(k) for k in fin["kept"]}, worst_hop=c["summary"]["worst_hop"])
+            rows.append(row)
+            print(f"{tn} grow E {g:g} um: placed {row['placed']} kept {len(row['kept'])} audit {'OK' if c['ok'] else 'REJECT'} col_v {m['col_v']} "
+                  f"channel_h {m['channel_h']} kept {[k.split(':')[0] for k in row['kept']]}", flush=True)
+            if g and not [k for k in row["kept"] if k.startswith("is")] and c["ok"]:
+                break
+        for k in keys:
+            t[k] = copy.deepcopy(before[k]) if before.get(k) is not None else t.pop(k, None)
+        ok = [r for r in rows if r["grow_um"] and r["audit_ok"] and (not [k for k in r["kept"] if k.startswith("is")] or r["col_v"] <= a.col_v)]
+        always = sorted(set.intersection(*[set(r["kept"]) for r in rows])) if rows else []
+        rep[tn] = dict(rows=rows, min_grow_um=ok[0]["grow_um"] if ok else None, kept_at_every_width=always)
+        print(f"{tn}: min E growth {rep[tn]['min_grow_um']} um (of steps {steps}); kept at every width: {always}")
+        for k in always:
+            print("    ", k, rows[-1]["reasons"].get(k))
+    if a.out:
+        Path(a.out).write_text(json.dumps(rep, indent=1, default=list) + "\n")
     return 0
+
+
+def cmd_colslots(a):
+    """READ ONLY: relocation slots for the landing ring children (clock landing_contract bands with hard_core) outside
+    the E column.  For every child and every free street (the gaps between vertically stacked cores, the S / N edge
+    rows, the W street) the child footprint (as is, and rotated to lie along the street) is slid on the 4.32 lattice;
+    each position is measured on the occupancy model with the core freed (free_site) and the legs-in-rect query.
+    Listed per child: the best positions by blocked legs / owners, and whether a fully clear one exists."""
+    raw, P = load(a.plan)
+    me = sys.modules[__name__]
+    rep = {}
+    for tn in a.types.split(","):
+        t = P.types[tn]
+        ctx = CO.Ctx(me, P, tn, t, pins_dirs=list(a.pins_dir or []) + [str(Path(a.plan).resolve().parent)], rtl_dirs=a.bound_rtl or [])
+        occ = ctx.build()
+        W, H = t["outline_um"]
+        bands = ((t.get("clock") or {}).get("landing_contract") or {}).get("bands") or {}
+        kids = [(bd["hard_core"], bn) for bn, bd in bands.items() if isinstance(bd, dict) and bd.get("hard_core")]
+        cores = core_rects(t)
+        big = [c for c in cores if (c[2] - c[0]) >= 0.3 * W]
+        strip = col_strip(t, "E")
+        streets = []
+        ys = sorted(big, key=lambda c: c[1])
+        for lo, hi, nm in [(0.0, ys[0][1], "S edge row")] + [(p[3], q[1], f"gap y {p[3]:.0f}-{q[1]:.0f}") for p, q in zip(ys, ys[1:])] + [(ys[-1][3], H, "N edge row")]:
+            if hi - lo > 2 * COL_EDGE + 8.0:
+                streets.append((nm, (COL_EDGE, lo + COL_EDGE, (strip[0] if strip else W) - COL_EDGE, hi - COL_EDGE)))
+        x0w = min(c[0] for c in big)
+        if x0w > 2 * COL_EDGE + 8.0:
+            streets.append(("W street", (COL_EDGE, COL_EDGE, x0w - COL_EDGE, H - COL_EDGE)))
+        out = {}
+        for inst, bn in kids:
+            h = next(x for x in t["hard_cores"] if x["inst"] == inst)
+            w0, h0 = h["outline_um"]
+            cand = []
+            for nm, (sx0, sy0, sx1, sy1) in streets:
+                for (cw_, ch_) in {(w0, h0), (h0, w0)}:
+                    if cw_ > sx1 - sx0 or ch_ > sy1 - sy0:
+                        continue
+                    nx = int((sx1 - sx0 - cw_) / 4.32) + 1
+                    ny = int((sy1 - sy0 - ch_) / 4.32) + 1
+                    for ix in range(0, nx, max(1, nx // 40)):
+                        for iy in range(0, ny, max(1, ny // 6)):
+                            x = round(math.ceil((sx0 + ix * 4.32) / LAT_G - 1e-9) * LAT_G, 3)
+                            y = round(math.ceil((sy0 + iy * 4.32) / LAT_G - 1e-9) * LAT_G, 3)
+                            nb = (x, y, x + cw_, y + ch_)
+                            hits = _core_move_hits(occ, ctx, inst, nb)
+                            legs = sum(n for o, n in hits.items() if o.startswith(("is", "ft:")))
+                            cand.append((len(hits), legs, nm, [round(v, 2) for v in nb], "rotated" if (cw_, ch_) != (w0, h0) else "as is",
+                                         [(o, round(n, 1)) for o, n in hits.most_common(5)]))
+            cand.sort(key=lambda c: (c[0], c[1]))
+            clear = [c for c in cand if c[0] == 0]
+            out[inst] = dict(band=bn, size=[w0, h0], streets=[s[0] for s in streets], positions_tried=len(cand), clear=len(clear),
+                             best=[dict(owners_hit=c[0], legs_blocked=c[1], street=c[2], rect=c[3], form=c[4], first=c[5]) for c in cand[:6]])
+            print(f"{tn} {inst} ({w0:g} x {h0:g}): {len(cand)} positions in {len(streets)} streets, {len(clear)} clear")
+            for c in cand[:4]:
+                print(f"     owners {c[0]} legs {c[1]} {c[2]} {c[3]} {c[4]} {c[5][:3]}")
+        rep[tn] = out
+    if a.out:
+        Path(a.out).write_text(json.dumps(rep, indent=1, default=list) + "\n")
+    return 0
+
+
+def _core_move_hits(occ, ctx, inst, nb, own_pts=(), skip=()):
+    """FORBID owners the new footprint nb of hard core inst would meet, on the occupancy model: the core, its clock tap,
+    the chains it starts and the strip items colfix places afterwards (skip: an item that then keeps its base route is
+    judged against the moved core by the final audit) are freed (free_site), then every site class a core may not cover and every bit leg in
+    the footprint (legs_in_rect) is collected.  The model is left as it was."""
+    own = ["core:" + inst, "pt:ctap:" + inst + ".clk"] + list(own_pts) + \
+          [ctx.chain_name(i) for i, e in enumerate(ctx.t.get("internal_stations", []) or []) if e.get("start_core") == inst] + list(skip)
+    saved = [g for g in (occ.free_site(o) for o in own) if g is not None]
+    bad = Counter()
+    for cls in ("core", "soft", "ft", "sta", "pt", "vband", "row"):
+        r = (nb[0] - 2.16, nb[1] - 2.16, nb[2] + 2.16, nb[3] + 2.16) if cls == "core" else nb
+        for k, n in occ._hits(cls, [r]).items():
+            bad[occ.names[k]] += n
+    for o, n in occ.legs_in_rect(nb).items():
+        bad[o] += n
+    for g in saved:
+        occ.pin(g)
+    return bad
 
 
 def _plan_points(t, skip_inst):
@@ -1839,19 +2267,6 @@ def _plan_points(t, skip_inst):
     return pts
 
 
-def col_legs(P, tn, t):
-    """[(item name, start_core or None, x, ylo, yhi)] every planned vertical bit leg (per-bit chains + ft bundles)"""
-    out = []
-    ist = t.get("internal_stations", []) or []
-    for name, lines in col_polys(P, tn, t):
-        sc = ist[int(name.split(":")[1])].get("start_core") if name.startswith("is:") else None
-        for pts in lines:
-            for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
-                if abs(x1 - x0) < 1e-6 and abs(y1 - y0) > 1e-6:
-                    out.append((name, sc, x0, min(y0, y1), max(y0, y1)))
-    return out
-
-
 COL_RESHAPE_W = 25.92     # um: a landing ring child standing in the column is re-shaped to this width (same area), face-anchored
 LAT_G = 0.432
 
@@ -1860,10 +2275,13 @@ def _ceil_lat(v):
     return round(math.ceil(round(v / LAT_G, 6)) * LAT_G, 3)
 
 
-def col_reshape(t, face, strip, log, width=COL_RESHAPE_W):
+def col_reshape(t, face, strip, log, width=COL_RESHAPE_W, anchor="face", occ=None, ctx=None, skip=()):
     """C-STREET-COL lever 'move or split the small cores out of the column' for landing ring children (clock
     landing_contract band with hard_core): the child is re-shaped to a tall thin form of the same area (>= its face-pin
-    minimum span), anchored on the face edge (COL_EDGE off the outline), its y centre kept (slid clear of other cores).
+    minimum span), anchored on the face edge (COL_EDGE off the outline; anchor="face") or on its own stack-side edge
+    (anchor="stack": the face side of the strip opens, legs east of the old core keep their x), its y centre kept (slid
+    clear of other cores).  The closed rect is the new footprint + HALO: only legs the new footprint meets are refused
+    (the old footprint opens).
     The band records the plan-driven shape (band['shape']) that the ring-child generator honours; band rect, clock tap,
     chain starts (start_um / from_um) and rank lines move with the centred q-pin column.  The new master is UNSIGNED
     until its own kit signs off.  Refused when the new footprint meets another core or planned point."""
@@ -1885,7 +2303,7 @@ def col_reshape(t, face, strip, log, width=COL_RESHAPE_W):
         Wb = int(((h.get("param_wrap") or {}).get("params") or {}).get("W", 0))
         hmin = _ceil_lat((Wb + 16) * 0.096 + 4.32) if Wb else 0.0
         nh = max(_ceil_lat(w0 * h0 / width), hmin)
-        nx = round(math.floor((W - COL_EDGE - width) / LAT_G + 1e-9) * LAT_G, 3)
+        nx = round(math.floor((W - COL_EDGE - width) / LAT_G + 1e-9) * LAT_G, 3) if anchor == "face" else round(math.ceil(x0 / LAT_G - 1e-9) * LAT_G, 3)
         cy = y0 + h0 / 2
         others = [o for o in t["hard_cores"] if o is not h]
         best = None
@@ -1901,20 +2319,25 @@ def col_reshape(t, face, strip, log, width=COL_RESHAPE_W):
             best = (ny, nb)
             break
         if best is None:
-            log.append(dict(rule="COL-RESHAPE", core=h["inst"], result="KEPT", why="no free face-anchored slot"))
+            log.append(dict(rule="COL-RESHAPE", core=h["inst"], result="KEPT", why=f"no free {anchor}-anchored slot"))
             continue
         ny, nb = best
-        bad = [p for p in _plan_points(t, h["inst"]) if nb[0] - 0.5 < p[1] < nb[2] + 0.5 and nb[1] - 0.5 < p[2] < nb[3] + 0.5
-               and not p[0].startswith(("tap:" + h["inst"], "reg:bus:" + bn))]
+        if occ is not None:          # on the occupancy model: any FORBID owner under the new footprint refuses the reshape
+            rk = [f"pt:rank:{k}" for k in (t.get("relay_rank_sites") or {}) if k.startswith((f"u_lpad_{bn[:-2] if bn.endswith('_i') else bn}.", f"u_lpad_{bn}."))]
+            hits = _core_move_hits(occ, ctx, h["inst"], nb, rk, skip)
+            bad = [(o, n) for o, n in hits.most_common()]
+        else:
+            bad = [p for p in _plan_points(t, h["inst"]) if nb[0] - 0.5 < p[1] < nb[2] + 0.5 and nb[1] - 0.5 < p[2] < nb[3] + 0.5
+                   and not p[0].startswith(("tap:" + h["inst"], "reg:bus:" + bn))]
         if bad:
-            log.append(dict(rule="COL-RESHAPE", core=h["inst"], result="KEPT", why=f"{len(bad)} planned points under the new footprint", first=bad[:3]))
+            log.append(dict(rule="COL-RESHAPE", core=h["inst"], result="KEPT", why=f"{len(bad)} planned points / owners under the new footprint", first=bad[:4]))
             continue
         # the q / clk column is centred on the face span: everything on it moves by (dx, dy of the centres)
         dx, dy = nx - x0, (ny + nh / 2) - cy
         h["origin_um"], h["outline_um"] = [nx, ny], [round(width, 3), nh]
-        h["note"] = (h.get("note") or "") + f" | C-STREET-COL col_reshape 11-29: {w0:g}x{h0:g} -> {width:g}x{nh:g} um face-anchored (same area); new master UNSIGNED until its kit signs off"
+        h["note"] = (h.get("note") or "") + f" | C-STREET-COL col_reshape 11-29: {w0:g}x{h0:g} -> {width:g}x{nh:g} um {anchor}-anchored (same area); new master UNSIGNED until its kit signs off"
         bd["rect_um"] = [nx, ny, round(nx + width, 3), round(ny + nh, 3)]
-        bd["shape"] = dict(outline_um=[round(width, 3), nh], anchor=face, source="street_lanes col_reshape")
+        bd["shape"] = dict(outline_um=[round(width, 3), nh], anchor=f"{face}:{anchor}", source="street_lanes col_reshape")
         for tp in ck.get("taps", []) or []:
             if tp.get("name") == h["inst"] + ".clk":
                 tp["xy"] = [round(tp["xy"][0] + dx, 6), round(tp["xy"][1] + dy, 6)]
@@ -1931,13 +2354,13 @@ def col_reshape(t, face, strip, log, width=COL_RESHAPE_W):
                 v["line_um"] = [[round(p[0] + dx, 6), round(p[1] + dy, 6)] for p in v["line_um"]]
                 nrk += 1
         out.append(h["inst"])
-        log.append(dict(rule="COL-RESHAPE", core=h["inst"], result="MOVED", band=bn, old=[x0, y0, w0, h0], new=[nx, ny, width, nh],
+        log.append(dict(rule="COL-RESHAPE", core=h["inst"], result="MOVED", band=bn, anchor=anchor, old=[x0, y0, w0, h0], new=[nx, ny, width, nh],
                         dx_um=round(dx, 3), dy_um=round(dy, 3), chains=nst, rank_lines=nrk,
-                        closed=[round(min(x0, nx) - 0.5, 3), round(min(y0, ny) - 4.32, 3), round(W + 1e-6, 6), round(max(y0 + h0, ny + nh) + 4.32, 3)]))
+                        closed=[round(nx - CO.HALO, 3), round(ny - CO.HALO, 3), round(nx + width + CO.HALO, 3), round(ny + nh + CO.HALO, 3)]))
     return out
 
 
-def col_abut(t, face, strip, log, legs=()):
+def col_abut(t, face, strip, log, legs=(), occ=None, ctx=None, skip=()):
     """legs (col_legs) non-empty: refuse a move whose closed strip carries foreign bit legs now; cmd_colfix also checks
     the closed strips against the FINAL routes after packing (review su_l A B1)"""
     """move every small hard core standing in the strip with a 4.32..43.2-um sliver to the face onto the face edge
@@ -1970,10 +2393,16 @@ def col_abut(t, face, strip, log, legs=()):
             log.append(dict(rule="COL-ABUT", core=h["inst"], result="KEPT", why=f"{sum(thru.values())} bit legs run in the strip the move closes",
                             first=thru.most_common(4)))
             continue
-        bad = [p for p in _plan_points(t, h["inst"]) if nb[0] - 0.5 < p[1] < nb[2] + 0.5 and nb[1] - 0.5 < p[2] < nb[3] + 0.5]
+        if occ is not None:          # on the occupancy model: the new footprint and the strip the move closes
+            bn_ = next((bn for bn, bd in bands.items() if isinstance(bd, dict) and bd.get("hard_core") == h["inst"]), None)
+            rk = [f"pt:rank:{k}" for k in (t.get("relay_rank_sites") or {}) if bn_ and k.startswith(f"u_lpad_{bn_[:-2] if bn_.endswith('_i') else bn_}.")]
+            hits = _core_move_hits(occ, ctx, h["inst"], (nb[0], nb[1], W, nb[3]), rk, skip)
+            bad = [(o, n) for o, n in hits.most_common()]
+        else:
+            bad = [p for p in _plan_points(t, h["inst"]) if nb[0] - 0.5 < p[1] < nb[2] + 0.5 and nb[1] - 0.5 < p[2] < nb[3] + 0.5]
         if bad:
-            log.append(dict(rule="COL-ABUT", core=h["inst"], result="KEPT", why=f"{len(bad)} planned points under the new footprint",
-                            first=bad[:3]))
+            log.append(dict(rule="COL-ABUT", core=h["inst"], result="KEPT", why=f"{len(bad)} planned points / owners under the new footprint",
+                            first=bad[:4]))
             continue
         h["origin_um"] = [round(x0 + dx, 6), y0]
         bus = None
@@ -2136,8 +2565,19 @@ def main(argv=None):
     cc = sub.add_parser("colcheck"); cc.add_argument("plan"); cc.add_argument("--types"); cc.add_argument("--out")
     cf = sub.add_parser("colfix"); cf.add_argument("plan"); cf.add_argument("--types", required=True)
     cf.add_argument("--out-plan", required=True); cf.add_argument("--ops", required=True); cf.add_argument("--ledger")
+    cf.add_argument("--orders", help=f"comma list of packing orders to try (default {','.join(COL_ORDERS)})")
+    cf.add_argument("--moves", help="comma list of core-move variants: none, abut:stack, abut:face, no-abut:stack, no-abut:face, abut:none (default all)")
+    cf.add_argument("--jobs", type=int, default=1, help="types run in this many processes")
+    ca = sub.add_parser("colaudit"); ca.add_argument("plan"); ca.add_argument("--types", required=True); ca.add_argument("--base"); ca.add_argument("--out")
+    cg = sub.add_parser("colgrow"); cg.add_argument("plan"); cg.add_argument("--types", required=True); cg.add_argument("--out")
+    cg.add_argument("--steps", help="comma list of E growths in um (default 8.64,21.6,43.2,86.4,129.6)"); cg.add_argument("--order", default="is")
+    cg.add_argument("--col-v", type=float, default=1.3)
+    cs = sub.add_parser("colslots"); cs.add_argument("plan"); cs.add_argument("--types", required=True); cs.add_argument("--out")
+    for c_ in (cf, ca, cg, cs):
+        c_.add_argument("--pins-dir", action="append", help="plan_of_record directory the hard_cores pins_file paths resolve in (repeatable)")
+        c_.add_argument("--bound-rtl", action="append", help="directory with <type>.sv bound RTL: bit-exact leaf -> core-pin legs (repeatable)")
     a = ap.parse_args(argv)
-    return dict(check=cmd_check, fix=cmd_fix, colcheck=cmd_colcheck, colfix=cmd_colfix)[a.cmd](a)
+    return dict(check=cmd_check, fix=cmd_fix, colcheck=cmd_colcheck, colfix=cmd_colfix, colaudit=cmd_colaudit, colgrow=cmd_colgrow, colslots=cmd_colslots)[a.cmd](a)
 
 
 if __name__ == "__main__":
