@@ -1354,6 +1354,19 @@ def ingress_type(P, plan, tn, text, plan_dir, limit=None, pin_w=None, repo=None)
     return rows, rep
 
 
+def ingress_repo(plan_path, repo=None):
+    """the tree whose physical/ LEFs give the hard-core pin directions: --repo, else OT_REPO_ROOT, else the tree that holds the
+    plan (<tree>/physical/die_plan/...).  A sparse tools clone has no LEFs, and the trace then measures nothing."""
+    import os
+    if repo:
+        return str(repo)
+    if os.environ.get("OT_REPO_ROOT"):
+        return os.environ["OT_REPO_ROOT"]
+    a = os.path.abspath(str(plan_path))
+    k = a.find(os.sep + "physical" + os.sep)
+    return a[:k] if k > 0 else str(HERE.parents[1])
+
+
 def ingress_reports(plan_path, type_re, bound_dir, limit=None, pin_w=None, repo=None, plan_dir=None, with_relay=True):
     """per matching type: the core-pin ingress rows UNION relay_depth.type_rows (core-to-core) rows, as one relay_depth report
     (relay_depth.py merge replaces a type's whole relay_depth set, so ingress rows must travel with the core-to-core ones).
@@ -1363,13 +1376,19 @@ def ingress_reports(plan_path, type_re, bound_dir, limit=None, pin_w=None, repo=
     raw = json.loads(Path(plan_path).read_text())
     P = S.Plan(raw, Path(plan_path))
     pdir = Path(plan_dir or Path(plan_path).resolve().parent)
+    repo = ingress_repo(plan_path, repo)
     out = []
     for tn in sorted(raw["partition_types"]):
         if not re.search(type_re, tn):
             continue
-        f = next((q for q in (Path(bound_dir) / f"{tn}_bound.sv", Path(bound_dir) / f"{tn}.sv") if q.is_file()), None)
-        if f is None:
-            out.append(dict(type=tn, error=f"no bound module in {bound_dir}"))
+        f = RD.bound_file(bound_dir, tn, raw["partition_types"][tn])     # C-RELAYDEPTH-MODNAME: kv3_pc_v3 -> kv3_pc_v3_part.sv
+        if not f.is_file():
+            out.append(dict(type=tn, error=f"no bound module {f}"))
+            continue
+        nolef = [h["inst"] for h in raw["partition_types"][tn].get("hard_cores", [])
+                 if h.get("lef") and not (Path(h["lef"]) if Path(h["lef"]).is_absolute() else Path(repo) / h["lef"]).is_file()]
+        if nolef:                                # no LEF -> no pin directions -> the trace sees 0 legs (KV-PCIN 11-29: 0 rows, no error)
+            out.append(dict(type=tn, error=f"hard-core LEF not under repo {repo}: {', '.join(nolef[:4])} (give --repo <plan tree>)"))
             continue
         text = f.read_text()
         rows, rep = ingress_type(P, raw, tn, text, pdir, limit, pin_w, repo)

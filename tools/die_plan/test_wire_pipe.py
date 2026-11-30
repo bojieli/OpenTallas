@@ -1,5 +1,6 @@
 """tests of wire_pipe.py (TOOL-WIREPIPE, FABLE-TOOLING T7): timing stage counts, sibling sets, lag legality, ops."""
 import copy
+import json
 import sys
 from pathlib import Path
 
@@ -593,3 +594,25 @@ def test_s81_leaf_internal_chains_are_count_only():
     cs = {"from_um": [0, 0], "to_um": [900, 0], "regs_um": [], "conn": "core:u_lf.u_vn.u_a.c_s|core:u_lf.u_vn.u_b",
           "launch": "core:u_lf.u_vn.u_a.c_s", "capture": "u_lf.u_vn.u_b.c_s"}
     assert "core placement" in W.lfcs_reason(cs)
+
+
+def test_ingress_repo_and_missing_lef_is_an_error(tmp_path, monkeypatch):
+    # KV-PCIN 11-29: a sparse tools clone has no LEFs; the trace then saw 0 legs and the ingress run wrote 0 rows, no error
+    monkeypatch.delenv("OT_REPO_ROOT", raising=False)
+    tree = tmp_path / "tree"
+    pp = tree / "physical" / "die_plan" / "x" / "plan_of_record" / "plan.json"
+    assert W.ingress_repo(str(pp)) == str(tree)
+    assert W.ingress_repo(str(pp), "/r") == "/r"
+    monkeypatch.setenv("OT_REPO_ROOT", "/env")
+    assert W.ingress_repo(str(pp)) == "/env"
+    monkeypatch.delenv("OT_REPO_ROOT")
+    pp.parent.mkdir(parents=True)
+    pp.write_text(json.dumps({"partition_types": {"T": {"module": "T_part", "hard_cores": [
+        {"inst": "c0", "module": "C", "lef": "physical/lef/C.lef"}]}}}))
+    bd = tmp_path / "bound"
+    bd.mkdir()
+    (bd / "T_part.sv").write_text("module T_part(); endmodule\n")
+    from unittest.mock import patch
+    with patch("schema.Plan", lambda r, p: None):
+        rep = W.ingress_reports(str(pp), "^T$", str(bd))
+    assert len(rep) == 1 and "hard-core LEF not under repo" in rep[0]["error"] and "c0" in rep[0]["error"]

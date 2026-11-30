@@ -24,6 +24,9 @@ RSTREACH (FAIL; generic, every die, plan-only):
        co-sited chain (all stages on one site) is named.
   The generator default is 300 um (cbc_rules.reset_hop_cap_um); the FAIL line is the CHECK reach 405 (cbc REACH_GATE_UM), so a
   bound plan's recorded reach keeps passing.
+  d. SOFTRST (WARN, KV-PCIN 11-29, soft_reset_reach.py): a soft instance whose module re-times its reset input in ONE register
+     (qkd_host_pc_slice_die host_rn / hbm_rn) must fit that register's reach: footprint L1 radius <= 405 um (pc / pc_v1 u_hsl*
+     456-708 um; CTS recovery -318 / -519 ps on the two measured kits).
   c. RRDRV (QC-RRDRV-FIX 11-25, broadcast START plans): every START stage raw rr_t<N> names a point of the solved reset tree
      (N < len(tree taps) = consumer taps + rst_o outs + core resets; else the bind EMIT 'has no registered wavefront driver'),
      and its hop to that point's planned relay site is <= 405 um (FAIL) / <= 300 um (WARN).  See rrdrv_type.
@@ -456,6 +459,19 @@ def rstreach_type(tn, t, S, bind_rtl=None, reach=REACH_UM):
                    f"{what} (e.g. {ex}); if they are face flops on the one cland_start_raw relay, no single site reaches "
                    f"them -- give PRE --elab-dir <bind of this or the base plan> to decide (FAIL), or re-derive the branches")
     return out
+
+
+def softrst_type(tn, t, S, bind_rtl):
+    """RSTREACH SOFTRST (WARN, report-only; KV-PCIN 11-29): a soft instance that drives all its async resets from ONE capture
+    register must fit the reset reach (soft_reset_reach.py).  Needs the bound module (--elab-dir / bind_of_record) and the
+    plan object (pin frames); a test solver without one judges nothing."""
+    if not bind_rtl or not hasattr(S, "_plan") or not t.get("hard_cores"):
+        return []
+    try:
+        import soft_reset_reach as SR
+        return SR.type_lines(tn, t, bind_rtl, S._plan(), Path(S.plan_path).parent)
+    except Exception as e:  # noqa: BLE001 - report-only: never costs the type its other RSTREACH lines
+        return [f"WARN RSTREACH {tn}: SOFTRST not checked ({type(e).__name__}: {str(e)[:160]})"]
 
 
 def rstnode_stale(tn, t, S, base_raw=None, BS=None):
@@ -901,7 +917,7 @@ def findings(raw, plan_path, tree=None, classes=CLASSES, bind_rtl=None, solver=N
             break
         done += 1
         for cls, fn in (("DERIVEDNAME", lambda: derivedname_type(tn, t, S, base_raw, BS)),
-                        ("RSTREACH", lambda: rstreach_type(tn, t, S, bind_rtl))):
+                        ("RSTREACH", lambda: rstreach_type(tn, t, S, bind_rtl) + softrst_type(tn, t, S, bind_rtl))):
             if cls not in want:
                 continue
             try:
