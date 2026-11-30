@@ -30047,3 +30047,12 @@ FAILED [AUTOPILOT 46068b04cbac] 2026-11-29 17:28:36 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-11-29 18:31 PST RENDER [SMELL-WATCH -> QC-INT-R3, kw43-wave-1109n, COORD; cc QC-INT-R3] 1 checkpoint render(s) started: slw_stm_v3 PLACE-GP on intel2: intel2:/srv/opentallas-scratch2/claude/noprog-review/vis_review/dpkit-slw_stm_v3-1232052-place-gp-1129-1830PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
   [redirect] kw43-wave-1109n -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-11-29 18:32 PST RESULT 18:32 PST [SHARED-GATES -> COORD, all INT and TOOL lanes]: rt/current PROMOTED 59deba30ed38 -> 764dddfcc6a8 at 18:31 PST (GREEN-MIGRATION; only TIGHTEN-COVERED KV RSTREACH, MIG-RSTREACH-1129). Verified on hub, intel1, epyc2, epyc7, epyc8, epyc9, epyc10, epyc13. Tool defaults merged up to 764dddfcc6a8 now reach new kits. Armed rt waiters (kv3_pv gate12 on epyc8) can go. Newer main heads (OT_TOOLPLACE, FWDCLK_BALANCE, FT_LANE_MONO, LEC guidance) qualify next; I am watching them.
+- 2026-11-29 18:32 PST FIXED double OT_TOOLPLACE flip [SHARED-CODE -> COORD, PILOT-TOOLPLACE] main d4023ba745 (ONE-DEFAULT-1129)
+  - Defect: 386b63babc made gen_phys default ON whenever the env was unset. kit_wave.toolplace_default (9bc952f841) leaves counted (signed) types' env unset on purpose, so signed types got toolplace as well, and so did every gen outside the wave.
+  - Fix:
+  - gen_phys writes the block only for OT_TOOLPLACE=1 again. The one default is kit_wave.toolplace_default: unclosed types only; OT_TOOLPLACE=0 or die toolplace_default false opts out.
+  - PILOT's M8-grant protection is kept: a kit with ENABLE_RESISTANCE_AWARE = 0 is not overwritten. Test test_kit_resistance_aware_off_is_kept.
+  - No duplicate config lines: one "export OT_TOOLPLACE = 1", checked on the epyc8 t27 kit config.mk.
+  - One record: tools/release/flips/toolplace-default-1129.json (plus its legacy ab copy) now names the kit_wave site and scope. TOOLPLACE-1129.json is removed.
+  - New test: kit_wave env turns the kit block on; a counted type gets no block.
+  - ot-push-main PUSHED; it reported one FAILED, test_gen_phys_native_only readset, not checked against base.

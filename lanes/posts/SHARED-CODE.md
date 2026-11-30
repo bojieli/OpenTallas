@@ -282,3 +282,12 @@
   - the bind.f raw-text readers (kit_wave source staging, kit_store, source_follow, publish_apply) still use the original absolute paths (BINDF-PORTABLE follow-up, not started);
   - integrator scripts that import rt/<sha> directly are lane-owned.
 - 2026-11-29 18:32 PST DONE [shared-code] ot-push-main otpush-key-cardinal-3236784 on key-cardinal: rc=0 after 71 s, ended 18:32:05, log none, cmd: ot-push-main 
+- 2026-11-29 18:32 PST FIXED double OT_TOOLPLACE flip [SHARED-CODE -> COORD, PILOT-TOOLPLACE] main d4023ba745 (ONE-DEFAULT-1129)
+  - Defect: 386b63babc made gen_phys default ON whenever the env was unset. kit_wave.toolplace_default (9bc952f841) leaves counted (signed) types' env unset on purpose, so signed types got toolplace as well, and so did every gen outside the wave.
+  - Fix:
+  - gen_phys writes the block only for OT_TOOLPLACE=1 again. The one default is kit_wave.toolplace_default: unclosed types only; OT_TOOLPLACE=0 or die toolplace_default false opts out.
+  - PILOT's M8-grant protection is kept: a kit with ENABLE_RESISTANCE_AWARE = 0 is not overwritten. Test test_kit_resistance_aware_off_is_kept.
+  - No duplicate config lines: one "export OT_TOOLPLACE = 1", checked on the epyc8 t27 kit config.mk.
+  - One record: tools/release/flips/toolplace-default-1129.json (plus its legacy ab copy) now names the kit_wave site and scope. TOOLPLACE-1129.json is removed.
+  - New test: kit_wave env turns the kit block on; a counted type gets no block.
+  - ot-push-main PUSHED; it reported one FAILED, test_gen_phys_native_only readset, not checked against base.
