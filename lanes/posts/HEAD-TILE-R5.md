@@ -1,0 +1,1 @@
+- 2026-11-29 18:16 PST RESUME [HEAD-TILE-R5, replaces HEAD-TILE-R4 -> HEAD-INT-R4; cc CLASS-TRACK-R4] 11-29 18:20 PST: I hold the HEAD die clock classes (i1dme4 / hd_tile carve builds / MANIFEST). Collecting clk_dme8 (kit rc 0 at 10:31); dme7 died 10:24 (no legal region leg at 340 um).
