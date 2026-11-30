@@ -229,8 +229,11 @@ def known_defect(rec, sod, kit, dbd, sha_of):
                 gs = gs or sha_of(gate)
                 if ns != gs:
                     continue
-            elif not (j.get("netlist") and os.path.realpath(str(j["netlist"])) == os.path.realpath(gate) and os.path.getmtime(q) >= gm):
-                continue                  # ... or (older LEC) by path, not older than the netlist; anything else is no evidence against this record
+            else:                         # ... or (older LEC) by path, not older than the netlist; anything else is no evidence against this record
+                nl = str(j.get("netlist") or "")
+                cand = [nl] if not nl.startswith("/work/") else [os.path.join(k, nl[6:]) for k in (os.path.dirname(os.path.dirname(q)), kit) if k]
+                if not (nl and os.path.getmtime(q) >= gm and os.path.realpath(gate) in [os.path.realpath(c) for c in cand]):
+                    continue              # /work is the kit directory inside the LEC container
             if not j.get("partition"):
                 found.append((os.path.getmtime(q), j, q))
         except (OSError, ValueError, AttributeError):

@@ -28,6 +28,8 @@ def run(tmp, lecs=(), pg=None):
             j["netlist_sha256"] = sha if tied == "this" else "0" * 64
         elif tied == "path":
             j["netlist"] = str(base / "6_final.v")
+        elif tied == "work":
+            j["netlist"] = "/work/base/6_final.v"
         (d / "lec.json").write_text(json.dumps(j))
         os.utime(d / "lec.json", (2e9 + i, 2e9 + i))
     rec = {"checks": {"pg": pg or {"open_terms": 0, "verdict": "PASS"}}}
@@ -49,3 +51,4 @@ def test_proven_difference_and_missing_registers_only(tmp_path):
     assert run(tmp_path / "h") == ""
     assert run(tmp_path / "i", [("NOT EQUIVALENT", 4, "path")]) == "C-LEC-PROVEN-DIFF"        # older LEC names the netlist by path
     assert run(tmp_path / "j", [("NOT EQUIVALENT", 4, "this"), ("UNPROVEN", 9, "this")]) == ""  # the newest proof decides
+    assert run(tmp_path / "k", [("KEEP FAIL", 5, "work")]) == "C-KEPT-REGISTER-MISSING"      # container path of the kit
