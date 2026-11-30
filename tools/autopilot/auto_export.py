@@ -809,6 +809,9 @@ def queue_view_packs(units, state=None):
     return len(jobs)
 
 
+TERMINATED_HOSTS = ('epyc11', 'epyc12')     # removed by the provider (tools/fleet/host_caps.TERMINATED_HOSTS): their odb copies are gone
+
+
 def view_pack_pending(state=None):
     """queued jobs not yet published (newest record per node wins; a job that failed twice is left out)"""
     state = state or STATE
@@ -834,6 +837,8 @@ def view_pack_pending(state=None):
                 continue
             k = (j.get('node'), j.get('sha') or j.get('label'))
             if k in done or tries[k] >= 2:
+                continue
+            if j.get('host') in TERMINATED_HOSTS:     # P-TERMINATED-HOST-STILL-PROBED (5f84f94549, dropped by 2843dc363c): ot-run would block on the dead probe
                 continue
             q[j['node']] = j
     return list(q.values())
