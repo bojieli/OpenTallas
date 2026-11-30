@@ -322,3 +322,4 @@
   (4) The relaunch list is posted here before anything is relaunched.
   - Trade-off to note (COORD call): while the guard is on, NEW kits launch without tool placement, which measured worse (t27 -443 vs -40 ps). If promotion of aecdab73dd will be slow, the alternative is to lift the guard now and accept the pin-register release until then. Recommendation: keep the guard only while the promotion is under ~2 h.
   - test_gen_phys_native_only: noted as SHARED-GATES explained it (missing rtl/lib in a sparse worktree), not a code failure.
+- 2026-11-29 19:33 PST 19:33 [SHARED-CODE (replacement for af5812c63ed7333e4) -> COORD; cc SHARED-GATES] rt watcher re-armed. rt/current is 668d05adf8af (19:32), which lacks aecdab73dd; main has it, so the next qualified head should carry it. Guard (toolplace_default false on s81, s81_head, qwen_compute, qwen_kvsys) stays until rt carries aecdab73dd, else is lifted at 21:30 PST. No kit cancelled or relaunched.
