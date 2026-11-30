@@ -1,12 +1,12 @@
 {
  "id": "toolplace-default-1129",
- "knob": "gen env OT_TOOLPLACE (gen_phys.toolplace_lines)",
+ "knob": "OT_TOOLPLACE (kit_wave.toolplace_default -> gen env -> gen_phys.toolplace_lines)",
  "from": "off (OT_TOOLPLACE=1 opt-in)",
  "to": "on by default; OT_TOOLPLACE=0 opts out",
- "site": "tools/die_plan/gen_phys.py toolplace_lines: config.mk block written last (OT_TOOLPLACE_UNSEAT=1 relay/station/reset-relay seats PLACED before GPL, OT_TAP_CAP_CASCADE=1, OT_TAP_REASSIGN_UM=400, CTS_ARGS sink clustering 30/60 um, ENABLE_RESISTANCE_AWARE=1 unless the kit already sets 0 (M8 grant), OT_TOOLPLACE_CTS_REPAIR=1 -> run_kit.sh stock CTS repair_timing)",
+ "site": "tools/autopilot/kit_wave.py toolplace_default (the one default: gen env OT_TOOLPLACE=1 for unclosed types) -> tools/die_plan/gen_phys.py toolplace_lines (writes only for OT_TOOLPLACE=1): config.mk block written last (OT_TOOLPLACE_UNSEAT=1 relay/station/reset-relay seats PLACED before GPL, OT_TAP_CAP_CASCADE=1, OT_TAP_REASSIGN_UM=400, CTS_ARGS sink clustering 30/60 um, ENABLE_RESISTANCE_AWARE=1 unless the kit already sets 0 (M8 grant), OT_TOOLPLACE_CTS_REPAIR=1 -> run_kit.sh stock CTS repair_timing)",
  "class": "C-SEATED-RELAY-LONG-PATH / C-LPAD-RESET-LONG-PATH / C-TAP-OVERCAP (S81 leaf t12/t27)",
- "scope": "unclosed types of every die; signed off types are not rebuilt by a default change (kit_wave.counted_now)",
- "tests": "tools/die_plan/test_toolplace.py + test_m8_grant.py + test_cts_no_ndr.py + test_kit_modes.py + test_kit_preflight.py + test_core_final_repair.py: 90 passed (epyc9 worktree); ot-push-main suite for this flip",
+ "scope": "unclosed types of s81, s81_head, qwen_compute, qwen_kvsys: die counted_items (and piece bases) get no OT_TOOLPLACE, so signed types are untouched even on a re-sign; OT_TOOLPLACE=0 in die_gen_env / item_env or die option toolplace_default false opts out (merged record: was also TOOLPLACE-1129.json, SHARED-CODE)",
+ "tests": "tools/die_plan/test_toolplace.py + test_m8_grant.py + test_cts_no_ndr.py + test_kit_modes.py + test_kit_preflight.py + test_core_final_repair.py: 90 passed (epyc9 worktree); ot-push-main suite for this flip; tools/autopilot/test_toolplace_default.py (SHARED-CODE 9bc952f841)",
  "smoke": {
   "die": "s81",
   "type": "ot_s81sl_leaf__t12 / ot_s81sl_leaf__t27",

@@ -66,9 +66,9 @@ def cts_ndr_lines(env=None):
 def toolplace_lines(env=None, cfg=()):
     """PILOT-TOOLPLACE 11-28 (owner pilot via COORD: "do all the tooling"; question: do S81 leaf failures go away when the TOOLS place
     relays, buffers and clock taps instead of the generator seating them at plan coordinates?).  DEFAULT ON since 11-29 (COORD ruling
-    506f8ff / OWNER 11-29 07:20 TOOL DEFAULTS: tests pass + rt gate GREEN -> default for unclosed types; signed types untouched because
-    the wave never rebuilds a counted design, kit_wave.counted_now); OT_TOOLPLACE=0 in the gen env opts out (-> [], kit as before the
-    flip).  Written last in config.mk ("export"), so it beats the generator's own lines:
+    506f8ff / OWNER 11-29 07:20 TOOL DEFAULTS).  The ONE default mechanism is kit_wave.toolplace_default: the wave / private gen env of
+    every unclosed type carries OT_TOOLPLACE=1 (die counted_items excluded, so signed types are never re-placed even on a re-sign);
+    here the block is written only for OT_TOOLPLACE=1, so a gen outside the wave and OT_TOOLPLACE=0 give the kit as before the flip.  Written last in config.mk ("export"), so it beats the generator's own lines:
       OT_TOOLPLACE_UNSEAT = 1      face_flops.tcl ff_toolplace_unseat: relay / station / reset-relay seats -> PLACED before GPL
       OT_TAP_CAP_CASCADE = 1       clock_taps.tcl ejection chains: an over-cap tap hands sinks on through full neighbours
       OT_TAP_REASSIGN_UM = R       reach of a re-assigned sink (OT_TOOLPLACE_TAP_REASSIGN_UM, default 400 um)
@@ -80,7 +80,7 @@ def toolplace_lines(env=None, cfg=()):
     cfg = the kit's config.mk lines so far: a kit that already turns resistance-aware layer assignment OFF (the M8 grant,
     HEAD-ROUTE-1 head_rp18 DRT-0255) keeps it off; the toolplace block does not write ENABLE_RESISTANCE_AWARE = 1 over it."""
     env = os.environ if env is None else env
-    if env.get("OT_TOOLPLACE", "1").strip() == "0":
+    if env.get("OT_TOOLPLACE", "").strip() != "1":     # ONE-DEFAULT 11-29: the default lives in kit_wave.toolplace_default (counted types excluded)
         return []
     reach = float(env.get("OT_TOOLPLACE_TAP_REASSIGN_UM", "400") or 400)
     cl = (env.get("OT_TOOLPLACE_CTS_CLUSTER", "30 60") or "30 60").split()
@@ -9313,7 +9313,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     cfg += hop_latch_leaf_lines(kd, zlk_spec, ft=_GRL.ft_hop_lockup(getattr(P, "raw", None), tn))
     cfg += latch_restore_hook_lines(cfg, kd)
     cfg += rst_tree_cfg(P.types[tn])[0]   # TOOL-RESET T2, default on (COORD 506f8ff; clock.rst_tree false / OT_RST_TREE=0 = off)
-    cfg += toolplace_lines(cfg=cfg)   # PILOT-TOOLPLACE 11-28, default on 11-29 (COORD 506f8ff; OT_TOOLPLACE=0 = off; last: overrides)
+    cfg += toolplace_lines(cfg=cfg)   # PILOT-TOOLPLACE 11-28; default on 11-29 via kit_wave.toolplace_default (gen env OT_TOOLPLACE=1; last: overrides)
     cfg += orpatch_lines()     # TOOL-ORPATCH 11-28, opt-in patched-image knobs (OT_GRT_NET_LAYERS, OT_GPL_TD_OVERFLOW)
     cfg += _multivt_cfg(kd)    # TOOL-MULTIVT 11-29, opt-in OT_MULTIVT=lvt|lvt+slvt (LVT/SLVT for STA + resizer; synth stays RVT)
     cfg += orpatch_post_gpl_lines(cfg, kd)   # TOOL-ORPATCH O2 11-29, opt-in OT_EST_NET_LAYERS=1 (last: chains the kit's POST_GLOBAL_PLACE_TCL)

@@ -15,10 +15,11 @@ FF = (HERE / "face_flops.tcl").read_text()
 GPS = (HERE / "gen_phys.py").read_text()
 
 
-def test_on_by_default_and_opt_out_writes_nothing():
-    # 11-29 default flip (COORD 506f8ff TOOL DEFAULTS): unset = on, OT_TOOLPLACE=0 = off (kit as before the flip)
-    assert GP.toolplace_lines({}) == GP.toolplace_lines({"OT_TOOLPLACE": "1"})
-    assert "export OT_TOOLPLACE_UNSEAT = 1" in GP.toolplace_lines({})
+def test_gen_env_switch_and_opt_out_writes_nothing():
+    # ONE-DEFAULT 11-29: the default is kit_wave.toolplace_default (gen env OT_TOOLPLACE=1 for unclosed types, counted excluded);
+    # gen_phys writes the block only for OT_TOOLPLACE=1, so a counted type (no env) and OT_TOOLPLACE=0 keep the kit as before the flip
+    assert GP.toolplace_lines({}) == []
+    assert "export OT_TOOLPLACE_UNSEAT = 1" in GP.toolplace_lines({"OT_TOOLPLACE": "1"})
     assert GP.toolplace_lines({"OT_TOOLPLACE": "0"}) == []
     assert GP.toolplace_lines({"OT_TOOLPLACE": " 0 "}) == []
 
@@ -36,10 +37,10 @@ def test_on_writes_the_override_block():
 
 def test_kit_resistance_aware_off_is_kept():
     # M8 grant kits (HEAD-ROUTE-1, head_rp18 DRT-0255) write ENABLE_RESISTANCE_AWARE = 0; the default-on block must not undo it
-    out = GP.toolplace_lines({}, cfg=["export MAX_ROUTING_LAYER = M8", "export ENABLE_RESISTANCE_AWARE = 0"])
+    out = GP.toolplace_lines({"OT_TOOLPLACE": "1"}, cfg=["export MAX_ROUTING_LAYER = M8", "export ENABLE_RESISTANCE_AWARE = 0"])
     assert not any("ENABLE_RESISTANCE_AWARE" in l for l in out)
     assert "export OT_TOOLPLACE_UNSEAT = 1" in out
-    assert "export ENABLE_RESISTANCE_AWARE = 1" in GP.toolplace_lines({}, cfg=["export MAX_ROUTING_LAYER = M7"])
+    assert "export ENABLE_RESISTANCE_AWARE = 1" in GP.toolplace_lines({"OT_TOOLPLACE": "1"}, cfg=["export MAX_ROUTING_LAYER = M7"])
 
 
 def test_knobs_and_cts_repair_off():
@@ -134,3 +135,13 @@ def test_lines_are_plain_exports_env_effect_reads():
     out = GP.toolplace_lines({"OT_TOOLPLACE": "1"})
     assert not any(l.startswith("override") for l in out)
     assert any(a.match(l) and a.match(l).group(1) == "OT_TOOLPLACE" for l in out)
+
+
+def test_one_default_mechanism_kit_wave_env_to_kit_block():
+    """the wave env of an unclosed type turns the block on; a counted type gets no env and no block (signed types untouched)"""
+    import sys
+    sys.path.insert(0, str(HERE.parent / "autopilot"))
+    import kit_wave as KW
+    c = {"dies": {"s81": {"event": "e", "counted_items": ["t_signed"]}}}
+    assert GP.toolplace_lines(KW.toolplace_default(c, "s81", "t_open"))[1] == "export OT_TOOLPLACE = 1"
+    assert GP.toolplace_lines(KW.toolplace_default(c, "s81", "t_signed")) == []
