@@ -154,12 +154,19 @@ def entry_top(raw_or_P):
 
 
 def macros(t, top, roots=()):
-    """-> [(x0, y0, x1, y1, halo, name, obstructs)] hard_cores + contents with lef; obstructs = metal reaches top-1"""
+    """-> [(x0, y0, x1, y1, halo, name, obstructs, view)] hard_cores + contents with lef, PLACED rects; obstructs = metal reaches top-1.
+    A hard core is placed at origin_um + track_offset_um (gen_phys.type_macros, die_trial.core_obs); a content takes no offset, and
+    a content that a placed hard core of the same inst realises is not a second macro."""
     out = []
-    for h in list(t.get("hard_cores") or []) + [c for c in (t.get("contents") or []) if isinstance(c, dict) and c.get("lef")]:
+    cores = [h for h in (t.get("hard_cores") or []) if isinstance(h, dict)]
+    placed = {h["inst"] for h in cores if h.get("inst") and "origin_um" in h and "outline_um" in h}
+    items = [(h, h.get("track_offset_um") or (0.0, 0.0)) for h in cores]
+    items += [(c, (0.0, 0.0)) for c in (t.get("contents") or []) if isinstance(c, dict) and c.get("lef") and c.get("inst") not in placed]
+    for h, tr in items:
         try:
             (x0, y0), (w, hh) = h["origin_um"], h["outline_um"]
-        except (KeyError, TypeError, ValueError):
+            x0, y0 = float(x0) + float(tr[0]), float(y0) + float(tr[1])
+        except (KeyError, TypeError, ValueError, IndexError):
             continue
         if str(h.get("orient", "R0")) in ROT:
             w, hh = hh, w
@@ -168,9 +175,8 @@ def macros(t, top, roots=()):
         if mt is None:
             m = re.fullmatch(r"M(\d+)", str(h.get("obs_max") or ""))
             mt = int(m.group(1)) if m else top
-        tr = h.get("track_offset_um") or [0.0, 0.0]
-        out.append((float(x0), float(y0), float(x0) + float(w), float(y0) + float(hh), halo, h.get("inst") or h.get("name") or "core", mt >= top - 1,
-                    (h.get("lef"), float(x0) + float(tr[0]), float(y0) + float(tr[1]), str(h.get("orient", "R0")), tuple(map(str, roots)),
+        out.append((x0, y0, x0 + float(w), y0 + float(hh), halo, h.get("inst") or h.get("name") or "core", mt >= top - 1,
+                    (h.get("lef"), x0, y0, str(h.get("orient", "R0")), tuple(map(str, roots)),
                      (float(w), float(hh)), h.get("clock_entry_access"))))
     return out
 

@@ -184,6 +184,66 @@ class TreeRoot(unittest.TestCase):
             A.classify = orig
         self.assertEqual(seen["roots"], [self.tree])
 
+class TrackOffset(unittest.TestCase):
+    """hard_cores[].track_offset_um: body / halo are judged on the PLACED rect (origin + offset).  Core origin (50, 50) 300 x 300,
+    offset (-40, -30) -> placed (10, 20)-(310, 320); (50, 50)-(350, 350) is the rect the offset-less test used."""
+    PLACED = (10.0, 20.0, 310.0, 320.0)
+    ONLY_ORIGIN = [330.0, 200.0]      # inside the offset-less rect, clear of the placed macro
+    ONLY_PLACED = [30.0, 200.0]       # inside the placed macro, outside the offset-less rect
+
+    def _plan(self, **kw):
+        raw = plan(**kw)
+        raw["partition_types"]["t"]["hard_cores"][0]["track_offset_um"] = [-40.0, -30.0]
+        return raw
+
+    def _clear(self, raw):
+        types = copy.deepcopy(raw["partition_types"])
+        led = C.apply(types, dict(raw, clk_land_clear={"enable": 1}))
+        return types["t"], led
+
+    def test_macros_are_placed_rects(self):
+        m = A.macros(self._plan()["partition_types"]["t"], 7)[0]
+        self.assertEqual(m[:4], self.PLACED)
+        self.assertEqual(m[7][1:3], self.PLACED[:2])
+
+    def test_content_of_a_hard_core_is_not_a_second_macro(self):
+        t = self._plan()["partition_types"]["t"]
+        t["contents"] = [dict(t["hard_cores"][0], track_offset_um=None),
+                         dict(inst="u_x", module="m", origin_um=[400, 400], outline_um=[10, 10], lef="x.lef")]
+        self.assertEqual([m[5] for m in A.macros(t, 7)], ["u_cap", "u_x"])
+
+    def test_clean_site_is_not_flagged_or_moved(self):
+        raw = self._plan(relay={"a": list(self.ONLY_ORIGIN)}, tap=tuple(self.ONLY_ORIGIN))
+        self.assertEqual(A.counts(raw), {})
+        t, led = self._clear(raw)
+        self.assertEqual(led, [])
+        self.assertEqual(t["relay_sites"]["a"], self.ONLY_ORIGIN)
+        self.assertEqual(t["clock"]["taps"][0]["xy"], self.ONLY_ORIGIN)
+
+    def test_real_hit_is_found_and_moved_clear_of_the_placed_rect(self):
+        raw = self._plan(relay={"a": list(self.ONLY_PLACED)}, tap=(30.0, 100.0))
+        self.assertEqual(A.counts(raw)["t"]["n"], 2)
+        t, led = self._clear(raw)
+        self.assertEqual({r["cls"] for r in led if r["new"] is not None}, {"relay", "tap"})
+        x0, y0, x1, y1 = self.PLACED
+        for p in (t["relay_sites"]["a"], t["clock"]["taps"][0]["xy"]):
+            self.assertFalse(x0 - 2.16 < p[0] < x1 + 2.16 and y0 - 2.16 < p[1] < y1 + 2.16, p)
+
+    def test_reserved_rect_moves_off_the_placed_halo(self):
+        rect = [310.5, 200.0, 312.66, 201.35]      # in the placed halo, deep inside the offset-less body
+        raw = self._plan(reserved=[dict(rect_um=rect, kind="die_clock_tree", route_layers="M1-M2", stack_layers="M3-M7", stack_um=[rect])])
+        self.assertEqual(A.counts(raw)["t"]["by_cls"]["reserved"], {"body": 0, "halo": 1})
+        t, led = self._clear(raw)
+        e = t["clock"]["reserved_sites_um"][0]
+        self.assertLess(led[0]["move_um"], 5.0)
+        self.assertGreaterEqual(e["rect_um"][0], 310.0 + 2.16)
+        self.assertEqual(e["stack_um"][0], e["rect_um"])
+
+    def test_clksite_points_cores_are_placed(self):
+        import clksite_points as CP
+        self.assertEqual(CP._cores(self._plan()["partition_types"]["t"]), [self.PLACED])
+
+
 class TapSpacing(unittest.TestCase):
     def test_moved_taps_keep_tap_clear_box_spacing(self):
         # PROP-CLKLAND: a moved tap meets the bind explicit-tap rule: >= tap_clear (8.64) from the outline, macros and other taps
