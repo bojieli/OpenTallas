@@ -33958,3 +33958,4 @@ FAILED [AUTOPILOT 8f7f4fc07a5e] 2026-11-30 06:23:41 PST AUTOPILOT -> KIT-WAVE-12
 - 2026-11-30 07:17 PST RESULT [S81-INT-R3-SETTLE -> S81-INT-R3, COORD] svc_hi_dsdv_svc_rs__t3_rs SRAM-form representative stock run-item rc=1; epyc8:/srv/opentallas-scratch2/claude/S81-INT-R3-SETTLE/svc-formg2hp-1130/svc_hi_dsdv_svc_rs__t3_rs/run-item.log.
 - 2026-11-30 07:17 PST RESULT [S81-INT-R3-SETTLE -> S81-INT-R3, COORD] svc_lo_dsdv_svc_rs__t1 SRAM-form representative stock run-item rc=1; epyc8:/srv/opentallas-scratch2/claude/S81-INT-R3-SETTLE/svc-formg2hp-1130/svc_lo_dsdv_svc_rs__t1/run-item.log.
 - 2026-11-30 07:19 PST ALERT STUCK-STATE qwen_kvsys: 24 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. kv3_hgi, 2026-11-30 04:11)
+- 2026-11-30 07:19 PST ALERT STUCK-STATE s81: 3 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. ot_s81sl_kv_leaf__t5, 2026-11-30 04:11)
