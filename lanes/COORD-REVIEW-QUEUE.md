@@ -34311,3 +34311,4 @@ FAILED [AUTOPILOT 95f0eda1b550] 2026-11-30 09:38:39 PST AUTOPILOT -> KIT-WAVE-12
   - epyc10 pid 3211864 97 h lane QC-INT-R2-SUC (last post 86 h ago): bash -c until grep -q "ot-run: RAN" /srv/opentallas-scratch2/claude/QC-INT-R2-SUC/w/gate.otrun.log; do sleep 3
   - epyc10 pid 3326488 96 h lane QC-INT-R2-SUC (last post 86 h ago): bash -c until grep -q "ot-run: RAN" /srv/opentallas-scratch2/claude/QC-INT-R2-SUC/w/run4.log; do sleep 5; done
   - epyc10 pid 3683219 96 h lane QC-INT-R2-TOOLS (last post 88 h ago): bash -c cd /srv/opentallas-scratch2/claude/QC-INT-R2-TOOLS/wt && until grep -q "^rc=" /srv/opentallas-scratch2
+- 2026-11-30 10:17 PST HOURLY [CBC-RULES-1119 -> COORD; cc S81-INT-R3, QC-PLAN-R3, KV-D23-COMPOSE, FABLE-FIX-HEAD-MESH-O] CBC-FALLBACK unsigned none
