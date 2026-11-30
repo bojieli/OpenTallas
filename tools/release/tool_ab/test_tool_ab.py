@@ -19,11 +19,13 @@ def arm(**stages):
 def test_suite_arms_share_one_base_per_type_and_respect_die_scope():
     amap, pairs = T.arms(SUITE)
     bases = [a for a in amap if a.endswith("__base")]
-    assert len(bases) == len(SUITE["types"])
+    assert len(bases) == len([t for t in SUITE["types"] if not t.get("only")])
     assert {t for t, _, _ in pairs["pad_chain_site"]} == {"qc_station"}
     assert {t for t, _, _ in pairs["ft_lane_mono"]} == {"s81_leaf", "s81_station"}
-    assert all(on.endswith("__base") for v in pairs.values() for _, on, _ in v)
+    assert all(on.endswith("__base") for k, v in pairs.items() if k != "key_resolve" for _, on, _ in v)
     assert amap["s81_leaf__multivt"]["env"] == {"OT_MULTIVT": ""}
+    assert {t for t, _, _ in pairs["key_resolve"]} == {"kr_s81_col", "kr_kv_hg", "kr_control"}   # affected types only
+    assert not any(a.startswith("kr_") and not a.endswith(("__key_resolve", "__key_resolve_on")) for a in amap)
     dies = {t["die"] for t in SUITE["types"]}
     assert dies == {"s81", "s81_head", "qwen_compute", "qwen_kvsys"}
 

@@ -28,6 +28,7 @@ USE (on a build host, from a checkout or an rt tree):
 A NEW tool is added to suite.json knobs with "on": {"OT_X": "1"}, "off": {} (base = off today) and its types.
 """
 import argparse
+import fcntl
 import hashlib
 import json
 import os
@@ -82,7 +83,7 @@ def arms(suite, knobs=None, types=None):
                 key = json.dumps(env, sort_keys=True)
                 if key not in seen:
                     seen[key] = f"{t['id']}__{arm_name(env, k if side == 'off' else k + '_on')}"
-                    out[seen[key]] = dict(type=t["id"], die=t["die"], item=t["item"], host=t["host"], env=env, spec_args=t.get("spec_args") or [])
+                    out[seen[key]] = dict(type=t["id"], die=t["die"], item=t["item"], host=t["host"], env=env, goal=kn.get("goal"), pin=bool(kn.get("pin")), spec_args=t.get("spec_args") or [])
                 ids.append(seen[key])
             pairs[k].append((t["id"], ids[0], ids[1]))
     return out, pairs
@@ -103,7 +104,7 @@ def spec_argv(rt_dir, a, aid, rt, goal, out):
         ab += ["--ab", f"{k}={v}"]
     return ["python3", "-I", f"{rt_dir}/tools/autopilot/kit_wave.py", "private-spec", a["die"], a["item"], *ab,
             "--why", f"TOOL-AB default comparison arm {aid} (measurement probe, early stages only)", "--lane", "TOOL-AB",
-            "--rt", rt, *(a.get("spec_args") or []), "--goal", goal, "--probe-only", "--host", a["host"], "--out", str(out)]
+            "--rt", rt, *(a.get("spec_args") or []), *(["--pin-flow-refresh"] if a.get("pin") else []), "--goal", a.get("goal") or goal, "--probe-only", "--host", a["host"], "--out", str(out)]
 
 
 def alive(pid):
@@ -116,6 +117,16 @@ def alive(pid):
 
 
 def launch(run, suite, rt, knobs, types, rt_base=RT_BASE, dry=False, redo=False):
+    """one launcher per run dir at a time (arms.json is rewritten whole: two launchers would drop each other's arms)"""
+    if dry:
+        return _launch(run, suite, rt, knobs, types, rt_base, dry, redo)
+    run.mkdir(parents=True, exist_ok=True)
+    with open(run / ".lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        return _launch(run, suite, rt, knobs, types, rt_base, dry, redo)
+
+
+def _launch(run, suite, rt, knobs, types, rt_base, dry, redo):
     amap, _ = arms(suite, knobs, types)
     run.mkdir(parents=True, exist_ok=True)
     state = read_json(run / "arms.json") or {"rt": rt, "goal": suite.get("goal", "grt"), "arms": {}}
@@ -149,7 +160,9 @@ def launch(run, suite, rt, knobs, types, rt_base=RT_BASE, dry=False, redo=False)
                 state["arms"][aid] = dict(a, error=f"private-spec rc {p.returncode}")
                 continue
         with open(d / "run.log", "ab") as log:
-            q = subprocess.Popen(["python3", "-I", f"{rt_base}/current/tools/autopilot/kit_wave.py", "run-item", str(d / "spec.json")],
+            # a pinned arm (knob "pin": place goal only) is driven by its own rt: a knob newer than rt/current is judged by code that knows it
+            driver = rt_dir if a.get("pin") else f"{rt_base}/current"
+            q = subprocess.Popen(["python3", "-I", f"{driver}/tools/autopilot/kit_wave.py", "run-item", str(d / "spec.json")],
                                  cwd="/", env=env, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
         state["arms"][aid] = dict(a, pid=q.pid, launched=time.strftime("%m-%d %H:%M"))
         (run / "arms.json").write_text(json.dumps(state, indent=1))

@@ -9,8 +9,13 @@
   {"id": "head_lep", "die": "s81_head", "item": "hd_lep0N_w", "host": "epyc13", "spec_args": ["--src-manifest", "seal"], "why": "HEAD LEP: GRT congestion (tap assignment 4768 -> 15080)"},
   {"id": "kv_pv", "die": "qwen_kvsys", "item": "kv3_pv_v4", "host": "epyc9", "why": "KV pv: wire pipelining broke KV latency; long landing reach"},
   {"id": "qc_station", "die": "qwen_compute", "item": "sle_st_a_v2__pv30dda31f__pvd2ec7769", "host": "epyc9", "why": "QC station type"}
+ ,
+  {"id": "kr_s81_col", "die": "s81", "item": "col_h10_r1__t1__cld01bb4ae", "host": "epyc9", "only": ["key_resolve"], "why": "one dead seat key (gen_lint FAIL with it)"},
+  {"id": "kr_kv_hg", "die": "qwen_kvsys", "item": "kv3_hg", "host": "epyc9", "only": ["key_resolve"], "why": "12 dead seat keys inside a hard macro"},
+  {"id": "kr_control", "die": "qwen_compute", "item": "slw_fe_v1__cl95cd1d0c", "host": "epyc9", "only": ["key_resolve"], "why": "control: no dead key, the kit must not change"}
  ],
  "knobs": {
+  "key_resolve": {"on": {"OT_KEY_RESOLVE": "1"}, "off": {"OT_KEY_RESOLVE": "0"}, "default_env": "OT_KEY_RESOLVE", "types": ["kr_s81_col", "kr_kv_hg", "kr_control"], "goal": "place", "pin": true},
   "toolplace": {"on": {}, "off": {"OT_TOOLPLACE": "0"}, "default_env": "OT_TOOLPLACE"},
   "toolplace_cts_repair": {"on": {}, "off": {"OT_TOOLPLACE_CTS_REPAIR": "0"}, "default_env": "OT_TOOLPLACE_CTS_REPAIR"},
   "multivt": {"on": {}, "off": {"OT_MULTIVT": ""}, "default_env": "OT_MULTIVT"},
