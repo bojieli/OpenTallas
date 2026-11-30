@@ -1,5 +1,4 @@
 # STRAP-EVIDENCE-COUNT: <scan_host>:<kit dir> verification kit_plan_sha256 bind_plan_sha256 date (signed_store_ingest strap_sweep)
-epyc10:/srv/opentallas-scratch2/claude/abstract-exact/probe_qc4/gen/slw_st_a_v2__clf4365a62	VERIFIED	64729ba8d8bb1542f6e4823cf3f47a9a59c89581b5f3adce5433bb716ef2154a		2026-11-30
 epyc10:/srv/opentallas-scratch2/claude/auto-resign/eco/s81_head/hd_turn_b__8a94d734/i1	VERIFIED	148712eff5f7c79cd1d6eb162597fda6279f3edc857b6a8841bb9f81ef382fa7		2026-11-30
 epyc10:/srv/opentallas-scratch2/claude/autopilot/closed/s81_head/hd_spn_wshim_rx__2dd0d8c9fd/kit	NO-VERDICT			2026-11-30
 epyc10:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_1126/private/TOOL-MULTIVT/glue_1129141626/gen/glue	VERIFIED	77f2cc98f6622fc1b719174e674ae63be97d8ca85f64cd643250527f3cb96f6c		2026-11-30
