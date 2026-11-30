@@ -2772,6 +2772,30 @@ def latest_job_issue(job):
     return ("WAIT-RT", why) if why else ("", "")
 
 
+def latest_eco_runtime(candidate, kit):
+    """Verify the exact routed kit and its source before admitting physical ECO work."""
+    current = KW.promoted_rt_sha()
+    if not current:
+        return "", "the promoted runtime could not be verified"
+    host = candidate["host"]
+    location = candidate.get("wave_kit") or f"{host}:{kit}"
+    if location.split(":", 1)[-1] != kit:
+        return "", "the selected ECO kit differs from the wave kit"
+    cfg, rows = latest_wave_snapshot()
+    die = canonical_die(candidate["die"])
+    event = (cfg.get("dies") or {}).get(die, {}).get("event")
+    rec = rows.get((die, candidate["name"], event, location)) if event else None
+    if not rec or (issue := KW.row_latest_issue(sys.modules[__name__], cfg, rec)) is None:
+        return "", "the ECO kit has no verifiable specification for the active plan"
+    if issue:
+        return "", issue
+    probe = rpy(host, PROBE_KIT_RT, {"kit": kit}, timeout=20)
+    runtime = probe.get("kit_runtime")
+    if runtime != current:
+        return "", f"ECO kit runtime {runtime or 'unverified'} differs from promoted {current}"
+    return current, ""
+
+
 def latest_submit_allowed(st, job):
     if not latest_only(AP_DIR):
         return True
