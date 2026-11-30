@@ -33,3 +33,18 @@ def test_row():
     assert lat["coll_s__serdes_tx_tx_flit_2"] == {"cycles": 24, "stations": 16, "fixed": 0, "natural": 24}
     assert lat["io_serdes_2__rx_flit_serdes_rx"] == {"cycles": 27, "stations": 18, "fixed": 1, "natural": 27}
     assert lat["coll_s__serdes_tx_tx_flit_2"]["cycles"] == lat["coll_s__serdes_tx_valid_tx_v_2"]["cycles"]
+
+
+def test_bank_taps_follow_the_chain():
+    q = mk()
+    t = q["partition_types"]["cbf_q01_s2"]
+    banks = ["u_ft_%s_o_%d" % (s["name"], k) for s in t["ft_slots"] for k in range(s["stations"])]
+    t["reset"] = {"bank_taps": [{"tap": 100 + i, "sinks": [b]} for i, b in enumerate(banks)] + [{"tap": 7, "sinks": ["u_bin_x"]}]}
+    R.apply(q)
+    got = [b for row in t["reset"]["bank_taps"] for b in row["sinks"]]
+    assert sorted(got) == sorted(["u_ft_%s_o_%d" % (s["name"], k) for s in t["ft_slots"] for k in range(s["stations"])] + ["u_bin_x"])
+    assert all(row["sinks"] for row in t["reset"]["bank_taps"])
+    tap = {b: row["tap"] for row in t["reset"]["bank_taps"] for b in row["sinks"]}
+    # tx keeps its first stations, so their taps; rx keeps its last stations under new names
+    assert tap["u_ft_serdes_tx_tx_flit_o_0"] == 100 + banks.index("u_ft_serdes_tx_tx_flit_o_0")
+    assert tap["u_ft_rx_flit_serdes_rx_o_2"] == 100 + banks.index("u_ft_rx_flit_serdes_rx_o_3")

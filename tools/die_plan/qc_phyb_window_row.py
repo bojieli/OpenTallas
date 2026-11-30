@@ -21,6 +21,7 @@ usage: qc_phyb_window_row.py IN OUT REPORT [--limit UM] [--no-reset-tap]"""
 import argparse
 import hashlib
 import json
+import re
 
 D = 238 * 8.64
 HY = 2540.16            # c_W5_bf_01 outline height (MX at die y 0): local y = HY - die y
@@ -97,6 +98,37 @@ def price(q, lid, dropped, pad):
     return {k: r[k] for k in ("cycles", "stations", "fixed", "natural")}
 
 
+def retap_banks(t, old_regs):
+    """reset.bank_taps names one bank per ft station (u_ft_<slot>_o_<k> at regs_um[k]); the shortened chains rename and drop
+    stations.  Every new station takes the tap of the nearest old station of its slot (a kept station keeps its own tap).
+    -> (banks before, banks after)"""
+    rows = t["reset"].get("bank_taps") or []
+    new_regs = {x["name"]: x["regs_um"] for x in t["ft_slots"] if x["name"] in old_regs}
+    old_tap = {}
+    for row in rows:
+        keep = []
+        for sink in row["sinks"]:
+            m = re.fullmatch(r"u_ft_(\w+?)_o_(\d+)", sink)
+            if m and m.group(1) in old_regs:
+                old_tap[(m.group(1), int(m.group(2)))] = row["tap"]
+            else:
+                keep.append(sink)
+        row["sinks"] = keep
+    bytap = {row["tap"]: row for row in rows}
+    n = 0
+    for name, regs in new_regs.items():
+        have = [k for sl, k in old_tap if sl == name]
+        if not have:
+            continue
+        for j, xy in enumerate(regs):
+            i = min(have, key=lambda k: (l1(old_regs[name][k], xy), k))
+            bytap[old_tap[(name, i)]]["sinks"].append("u_ft_%s_o_%d" % (name, j))
+            n += 1
+    if rows:
+        t["reset"]["bank_taps"] = [row for row in rows if row["sinks"]]
+    return len(old_tap), n
+
+
 def apply(q, limit=380.0, reset_tap=True, pad=True):
     pt = q["partition_types"]
     rep = {"D_um": D, "limit_um": limit, "slots": {}, "buses": {}}
@@ -112,6 +144,7 @@ def apply(q, limit=380.0, reset_tap=True, pad=True):
         rep["reset_tap"] = {"old": old, "new": p["reset"]["tap_um"]}
     got = set()
     rep["latency"] = {}
+    old_regs = {s["name"]: [list(x) for x in s["regs_um"]] for s in pt[NB]["ft_slots"] if s["name"] in SLOTS}
     for s in pt[NB]["ft_slots"]:
         if s["name"] in SLOTS:
             got.add(s["name"])
@@ -120,6 +153,8 @@ def apply(q, limit=380.0, reset_tap=True, pad=True):
             rep["slots"][s["name"]] = {"stations_old": o, "stations_new": n, "worst_hop_um": wh,
                                        "out_window_um": s["out_window_um"], "in_pin": s["regs_um"][0]}
     assert got == set(SLOTS), got
+    if "reset" in pt[NB]:
+        rep["bank_taps_old_new"] = retap_banks(pt[NB], old_regs)
     return rep
 
 
