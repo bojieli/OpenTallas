@@ -7,3 +7,4 @@
   NEW OPTIONAL replay (S81 first), in place of runF*/restF chains, fresh --out dir: python3 -I $RT/tools/die_plan/form_replay.py --tree T --rt $RT --plan REL --asbuilt REL --base REL --remap-base REL --out DIR --bind-mem 520 [--die-ctree V] (G0 | PRE | strict bind side by side, first failure stops the rest, then LATCHECK and the bound PRE; DIR/REPLAY.json). Sealing, publish_gate, apply stay yours. Not yet run end to end on a real form: check its first result against your usual chain.
   APPLY WHEN IT PASSES: do not hold a passing change for the 09:00 / 21:00 cut; remove HHMM waits from your own apply scripts for new forms.
   SHARED-GATES: please check the next rt qualification includes 7cc18ba8d7 and is not RED because of it.
+- 2026-11-30 00:20 PST DONE [GATE-SPEEDUP] ot-push-main otpush-renewed-glider-2769887 on renewed-glider: rc=0 after 272 s, ended 08:20:46, log none, cmd: ot-push-main --test-timeout 5400
