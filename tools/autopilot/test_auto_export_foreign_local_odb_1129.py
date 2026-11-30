@@ -32,6 +32,7 @@ def build(tmp, host='other-host', carried=None, odb_inside=True, odb_present=Tru
     rec = dict(name='x', generated='2026-11-17T00:00:00+00:00', host=host, profile='minimal', verdict='SIGNED', inputs=inputs,
                checks=dict(setup_tt=dict(wns_ps=-1.0), hold_ff=dict(wns_ps=0.0)))
     so.write_text(json.dumps(rec))
+    (so.parent / 'lec.json').write_text('{"verdict": "EQUIVALENT"}')
     t = 1_700_000_000
     os.utime(so, (t, t))
     if odb_present and not symlink:

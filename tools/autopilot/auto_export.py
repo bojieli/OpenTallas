@@ -281,6 +281,8 @@ def unit(so, hint=None):
                         j = json.load(open(q))
                     except (OSError, ValueError):
                         continue
+                    if j.get("netlist_sha256") and os.path.isfile(os.path.join(dbd, "6_final.v")) and j["netlist_sha256"] != sha(os.path.join(dbd, "6_final.v"), {})[0]:
+                        continue                       # a proof of another netlist is no proof of this record
                     if j.get("verdict") == "EQUIVALENT" and os.path.getsize(q) < 20 << 20 and os.path.isfile(os.path.join(dbd, "6_final.v")) \
                             and os.path.getmtime(q) >= os.path.getmtime(os.path.join(dbd, "6_final.v")):
                         cands.append((os.path.getmtime(q), q, j, r))
@@ -290,6 +292,15 @@ def unit(so, hint=None):
             same = bool(nl) and any(os.path.getsize(x) == os.path.getsize(os.path.join(dbd, "6_final.v")) for x in nl)
             files.append((os.path.dirname(q), "lec.json")); have_f.add("lec.json")
             lec_info = dict(src=q, verdict="EQUIVALENT", counts=j.get("counts"), identity="size" if same else "mtime")
+    # COORD 11-29: no export without an EQUIVALENT routed LEC (slw_hc3__cld86a7ad4__pvfd488b8f went out as signed with an UNPROVEN one).  A unit
+    # whose LEC has not finished is left on the host; the next scan takes it once the proof is there.
+    if lec_info is None:
+        try:
+            own = json.load(open(os.path.join(sod, "lec.json"))).get("verdict")
+        except (OSError, ValueError, AttributeError):
+            own = None
+        if own != "EQUIVALENT":
+            o["err"] = "no EQUIVALENT routed LEC (%%s)" %% (own or "none found"); return o
     vt = 0
     for vr in [x for x in (os.path.join(sod, "view"), os.path.join(sod, "views"), os.path.join(os.path.dirname(sod), "view"), os.path.join(os.path.dirname(sod), "views"),
                            os.path.join(dbd, "view"), os.path.join(dbd, "views"), os.path.join(inp.get("kit") or "/nonexistent", "views")) if os.path.isdir(x)]:

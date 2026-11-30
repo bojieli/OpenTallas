@@ -50,7 +50,7 @@ def test_probe_scan_spool_hash(tmp_path):
     sod = tmp_path / 'claude' / 'fable-fix-s81-x' / 'signoff'
     sod.mkdir()
     (sod / 'signoff.json').write_text(json.dumps(rec(odb=str(base / '6_final.odb'), kit=str(kit))))
-    (sod / 'lec.json').write_text('{}')
+    (sod / 'lec.json').write_text('{"verdict": "EQUIVALENT"}')
     env = dict(os.environ, HOME=str(home))
 
     def run(mode, arg):
@@ -118,6 +118,7 @@ def test_unit_carries_landing_evidence_and_view_pack(tmp_path):
     sod = tmp_path / 'claude' / 'k' / 'signoff'
     (sod / 'views' / 'm').mkdir(parents=True)
     (sod / 'views' / 'm' / 'gates.json').write_text('{}')
+    (sod / "lec.json").write_text('{"verdict": "EQUIVALENT"}')
     (sod / 'signoff.json').write_text(json.dumps(rec(odb=str(base / '6_final.odb'), kit=str(kit))))
     env = dict(os.environ, HOME=str(tmp_path / 'home'))
     r = subprocess.run([sys.executable, '-I', '-', 'scan', json.dumps(dict(hours=1, roots=[str(tmp_path / 'claude')]))], input=AE.PROBE, text=True, capture_output=True, env=env, check=True)
@@ -161,12 +162,13 @@ def test_unit_carries_kit_routed_lec_and_sidecar_row(tmp_path, monkeypatch):
 
     def scan():
         r = subprocess.run([sys.executable, '-I', '-', 'scan', json.dumps(dict(hours=1, roots=[str(tmp_path / 'claude')]))], input=AE.PROBE, text=True, capture_output=True, env=env, check=True)
-        return [json.loads(l) for l in r.stdout.splitlines() if l.startswith('{')][0]
+        return next((json.loads(l) for l in r.stdout.splitlines() if l.startswith('{')), None)
+    assert scan() is None                                   # COORD 11-29: no EQUIVALENT routed LEC, no export
     time.sleep(0.05)
     (kit / 'lec_routed_relec1122').mkdir()
     bad = kit / 'lec_routed_relec1122' / 'lec.json'
     bad.write_text(json.dumps(dict(verdict='NOT EQUIVALENT')))
-    assert scan()['lec'] is None and 'lec.json' not in {f for _, f in scan()['files']}        # only EQUIVALENT travels
+    assert scan() is None                                   # a non-EQUIVALENT proof never exports
     body = json.dumps(dict(verdict='EQUIVALENT', counts=dict(compare_points=7, proved=7)))
     bad.write_text(body)
     u = scan()
@@ -184,7 +186,7 @@ def test_unit_carries_kit_routed_lec_and_sidecar_row(tmp_path, monkeypatch):
     assert c[0] == u['record'] and c[1] == u['odb_sha'] and c[2] == u['shas']['lec.json'] and c[3] == 'EQUIVALENT' and c[4] == '7' and c[5] == 'size'
     assert AE.lec_index_row(dict(u, lec=None)) == ''
     os.utime(bad, (1, 1))                                                                       # older than 6_final.v: not picked up
-    assert scan()['lec'] is None
+    assert scan() is None
 
 
 def test_pending_late_lec_probe_checks_exact_routed_identity(tmp_path):
@@ -309,6 +311,7 @@ def test_private_marker_blocks_canonical_report_at_every_export_entry(tmp_path, 
     for report in (marked_output, ordinary_output):
         report.parent.mkdir(parents=True)
         report.write_text(json.dumps(payload))
+        (report.parent / 'lec.json').write_text('{"verdict": "EQUIVALENT"}')
 
     # A record left by an old bundle must also be excluded by the host probe.
     queued = Path(AE.enqueue(str(marked_output)))
