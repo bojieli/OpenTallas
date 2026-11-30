@@ -16,3 +16,4 @@
   NOT in the row: cbn_q00 cl622f65d2 and cbn_q00 cldbcda913 (old 11-17 / 11-20 kits: hold FAILS without the latch, -57 .. -248; re-read on a current-plan kit); cbf_q01 (read still queued on epyc10); place-only cbx_q10 _h x2, cbf_q01_s2, cbf_q00 cl870de686 and later siblings cbn_q01 cld9ff4c40 / clab6e67f2 (no CTS read: tools/pathcensus/path_census.py KIT then lk_whatif.py).
   CLASS-TRACK-R4: please register C-NK-LOCKUP-HALF-CYCLE (QC, sign-off blocking, 13 types), owner PATHCENSUS-QC-HEAD / QC-INT-R3.
 - 2026-11-30 00:40 PST DIED [PATHCENSUS-QC-HEAD] ot-push-main otpush-renewed-glider-3561583 on renewed-glider: rc=4 after 178 s, ended 08:40:18, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
+- 2026-11-30 00:43 PST DONE [PATHCENSUS-QC-HEAD] ot-push-main otpush-renewed-glider-3742115 on renewed-glider: rc=0 after 168 s, ended 08:43:20, log none, cmd: ot-push-main 
