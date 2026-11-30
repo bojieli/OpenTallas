@@ -543,6 +543,87 @@ dict for {g inf} $rm_info {
     set rm_pc $c
   }
 }
+# TREE (S81-R0HOP 11-30, FABLE-RC-S81 problem 4; default on, OT_RELAY_MID_TREE=0 = the old behaviour): a FORKED relay chain
+# (S81 col xb: u_y_xb_1_bs0_0 feeds the u_y_xd chains of bs0.i_x1 AND t1.xbi) has a stage with two sink groups, so the chain walk
+# above drops it and GPL places every stage of the tree (col_h9_r0_p4 routed: fork flop between its sinks, hops 654 / 671 um,
+# TT -342).  A tree whose root has only fixed sources, whose other stages each have exactly one source group and no fixed source,
+# and whose ends all have fixed sinks is seated with the stages it already has (0 cycles): sink ends are taken longest hop first,
+# and the not yet seated stages of an end sit evenly between its last seated ancestor (or the source) and that end's sinks.
+# Linear chains are not touched (byte-identical).
+set rm_ntree 0; set rm_ntnode 0
+if {!([info exists ::env(OT_RELAY_MID_TREE)] && $::env(OT_RELAY_MID_TREE) eq "0")} {
+  dict for {g inf} $rm_info {
+    lassign $inf sp sg kp kg soft
+    if {[dict exists $rm_station $g] || [llength $sp] == 0 || [llength $sg] > 0 || $soft > $rm_softf * ([llength $sp] + [llength $kp])} continue
+    # walk: path(node) = stages from the root to the node; ends = {path sink_x sink_y}
+    set rm_tpath [dict create $g [list $g]]
+    set rm_tq [list $g]; set rm_tends {}; set rm_tfork 0; set rm_tok 1
+    while {$rm_tok && [llength $rm_tq]} {
+      set cur [lindex $rm_tq 0]; set rm_tq [lrange $rm_tq 1 end]
+      lassign [dict get $rm_info $cur] csp csg ckp ckg csoft
+      if {$cur ne $g && ([llength $csp] > 0 || [llength $csg] != 1 || $csoft > $rm_softf * ([llength $ckp] + 1))} { set rm_tok 0; break }
+      if {[llength $ckg] > 1 || ([llength $ckg] && [llength $ckp])} { set rm_tfork 1 }
+      if {[llength $ckp]} { lappend rm_tends [list [dict get $rm_tpath $cur] {*}[rm_cent $ckp]] } elseif {![llength $ckg]} { set rm_tok 0; break }
+      foreach nx $ckg {
+        if {[dict exists $rm_tpath $nx] || [dict exists $rm_station $nx]} { set rm_tok 0; break }
+        dict set rm_tpath $nx [concat [dict get $rm_tpath $cur] [list $nx]]
+        lappend rm_tq $nx
+      }
+    }
+    if {!$rm_tok || !$rm_tfork || ![llength $rm_tends]} continue
+    lassign [rm_cent $sp] ax ay
+    set span 0; set rm_tord {}
+    foreach e $rm_tends {
+      lassign $e p ex ey
+      set d [expr {abs($ex - $ax) + abs($ey - $ay)}]
+      if {$d > $span} { set span $d }
+      lappend rm_tord [list [expr {$d / ([llength $p] + 1.0)}] $e]
+    }
+    if {$span < $rm_min * $rm_dbu} continue
+    set rm_tseat [dict create]; set rm_tworst 0
+    foreach o [lsort -real -decreasing -index 0 $rm_tord] {
+      lassign [lindex $o 1] p ex ey
+      set i 0; set px $ax; set py $ay; set pg ""
+      while {$i < [llength $p] && [dict exists $rm_tseat [lindex $p $i]]} {
+        set pg [lindex $p $i]; lassign [dict get $rm_tseat $pg] px py; incr i
+      }
+      set rest [lrange $p $i end]; set n [llength $rest]
+      if {!$n} continue
+      set pts {}
+      if {$rm_poly} { set pts [rm_polyline [lindex $rest 0] $px $py $ex $ey] }
+      set len [expr {$pts ne {} ? [lindex $pts end] : abs($ex - $px) + abs($ey - $py)}]
+      set j 0
+      foreach c $rest {
+        incr j
+        if {$pts ne {}} {
+          set at [rm_along $pts [expr {$len * double($j) / ($n + 1)}]]
+        } else {
+          set at [list [expr {int($px + ($ex - $px) * double($j) / ($n + 1))}] [expr {int($py + ($ey - $py) * double($j) / ($n + 1))}]]
+        }
+        dict set rm_tseat $c $at
+        dict set rm_station $c $at
+        set seg [list $px $py $ex $ey $j $n 1.0 [expr {$n + 1.0}]]
+        if {$pts ne {}} { lappend seg $pts }
+        if {$pts eq {} || $rm_fit_poly} { dict set rm_seg $c $seg }
+        if {$pg ne ""} { dict set rm_prev $c $pg }
+        set pg $c
+      }
+      if {$len / ($n + 1.0) > $rm_tworst} { set rm_tworst [expr {$len / ($n + 1.0)}] }
+    }
+    # every end's last leg (a branch end that is also an ancestor was seated by a longer path: its own sinks are checked here)
+    foreach e $rm_tends {
+      lassign $e p ex ey
+      lassign [dict get $rm_tseat [lindex $p end]] lx ly
+      set d [expr {abs($ex - $lx) + abs($ey - $ly)}]
+      if {$d > $rm_tworst} { set rm_tworst $d }
+    }
+    incr rm_ntree; incr rm_ntnode [dict size $rm_tseat]
+    set w [format %.0f [expr {$rm_tworst / double($rm_dbu)}]]
+    puts "OT_RELAY_MID_TREE $g ([dict size $rm_tseat] stations, [llength $rm_tends] sink ends): source span [format %.0f [expr {$span / double($rm_dbu)}]] um, worst hop $w um"
+    if {$rm_tworst > 405.0 * $rm_dbu} { puts "OT_RELAY_MID_TREE WARN $g worst hop $w um > 405 um (too few stages on a branch)" }
+  }
+}
+if {$rm_ntree} { puts "OT_RELAY_MID_TREE seated $rm_ntnode stations of $rm_ntree forked relay trees" }
 # place: nearest point outside every halo (rings of 2.16 um), compact cluster, clusters at one spot stack upward
 proc rm_free {x y} {
   global rm_mac rm_x0 rm_y0 rm_x1 rm_y1
