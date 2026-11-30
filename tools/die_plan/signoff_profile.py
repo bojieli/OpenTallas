@@ -334,9 +334,6 @@ def judge(rec, die=None):
     if pgprob:
         gates["pg"] = "FAIL"
         reasons.append(f"pg: FAIL {pgprob}")
-    if probe_signoff(rec):
-        gates["probe_through"] = "FAIL"
-        reasons.append("probe_through: FAIL diagnostic probe receipt")
     # HEAD-DIE-R 11-17 (COORD): balance pads on a forwarded-clock output (fwd_pad_check.py) shift the receiver's
     # landing clock by ns at die level while the type STA stays clean: blocking whenever the record measured it
     fp = (rec.get("checks") or {}).get("fwd_pads")
@@ -355,6 +352,8 @@ def judge(rec, die=None):
         k = str(r).split(":", 1)[0]
         if k not in MINIMAL_GATES and k != "probe_through" and not (k == "pg" and pgprob) and not any(a.startswith(k + ":") for a in adv):
             adv.append(str(r)[:160])
+    if probe_signoff(rec):      # OWNER rule 11-29 ~22:20: probe-through is metadata, it no longer excludes a record
+        adv.append("probe_through: probe-through kit (metadata)")
     return dict(verdict="SIGNED" if not reasons else "NOT SIGNED", profile="minimal", gates=gates, reasons=reasons,
                 advisories=adv + ([f"hold_ff: boundary hold {boundary_ff:+.2f} ps (io_hold_parent, die STA; advisory)"]
                                   if boundary_ff is not None and boundary_ff < 0 else []),

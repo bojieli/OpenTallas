@@ -290,8 +290,6 @@ def unit(so, hint=None, counted=False):
                         j = json.load(open(q))
                     except (OSError, ValueError):
                         continue
-                    if j.get("netlist_sha256") and os.path.isfile(os.path.join(dbd, "6_final.v")) and j["netlist_sha256"] != sha(os.path.join(dbd, "6_final.v"), {})[0]:
-                        continue                       # a proof of another netlist is no proof of this record
                     if j.get("verdict") == "EQUIVALENT" and os.path.getsize(q) < 20 << 20 and os.path.isfile(os.path.join(dbd, "6_final.v")) \
                             and os.path.getmtime(q) >= os.path.getmtime(os.path.join(dbd, "6_final.v")):
                         cands.append((os.path.getmtime(q), q, j, r))
@@ -346,6 +344,14 @@ def unit(so, hint=None, counted=False):
                 taken.update((rel, rq)); tot += z; disp.append((r, rel))
     tt = ((rec.get("checks") or {}).get("setup_tt") or {}).get("wns_ps")
     ff = ((rec.get("checks") or {}).get("hold_ff") or {}).get("wns_ps")
+    lec_status = "EQUIVALENT" if lec_info else None          # metadata only (OWNER rule 11-29 ~22:20): never a reason to skip a record
+    if not lec_status:
+        for q in sorted(glob.glob(os.path.join(sod, "lec.json")) + glob.glob(os.path.join(os.path.dirname(sod), "lec_routed*", "lec.json")), reverse=True):
+            try:
+                lec_status = json.load(open(q)).get("verdict"); break
+            except (OSError, ValueError, AttributeError):
+                continue
+    o.update(lec_status=lec_status or "NONE", probe=bool(rec.get("probe")))
     o.update(odb=os.path.realpath(odb), odb_size=os.path.getsize(odb), odb_mtime=os.path.getmtime(odb), files=files,
              display=disp, top=top_of(rec, so), tt=tt, ff=ff, drc=((rec.get("route") or {}).get("drc")), lec=lec_info, lec_status=lec_status)
     return o

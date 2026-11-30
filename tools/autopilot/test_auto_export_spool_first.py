@@ -54,7 +54,6 @@ def test_probe_exports_autopilot_closed_copy_of_another_host(tmp_path):
         (d / 'base').mkdir(parents=True)
         (d / 'base' / '6_final.odb').write_bytes(b'\0' * (2 << 20))
         (d / 'kit' / 'signoff').mkdir(parents=True)
-        (d / 'kit' / 'signoff' / 'lec.json').write_text('{"verdict": "EQUIVALENT"}')
         (d / 'kit' / 'signoff' / 'signoff.json').write_text(json.dumps(dict(name='x', generated='2026-11-21T12:00:00+00:00', host='some-other-host',
                                                                          profile='minimal', verdict='SIGNED', inputs=dict(odb='/gone/6_final.odb'))))
     r = subprocess.run([sys.executable, '-I', '-', 'scan', json.dumps(dict(hours=1, roots=[str(tmp_path)]))], input=AE.PROBE, text=True,

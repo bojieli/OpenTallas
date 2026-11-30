@@ -62,8 +62,7 @@ def legacy_rminimal(d):
     except Exception:
         return False
 def counts_signed(d):
-    if probe_signoff(d):
-        return False
+    # OWNER rule 11-29 ~22:20: exported routing + passing timing counts; probe_signoff(d) is metadata only.
     # Minimal verdict stamps can be written by older callers. Always replay
     # their evidence, including the complete internal FF census.
     if d.get('profile') == 'minimal':

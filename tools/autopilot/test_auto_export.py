@@ -50,7 +50,7 @@ def test_probe_scan_spool_hash(tmp_path):
     sod = tmp_path / 'claude' / 'fable-fix-s81-x' / 'signoff'
     sod.mkdir()
     (sod / 'signoff.json').write_text(json.dumps(rec(odb=str(base / '6_final.odb'), kit=str(kit))))
-    (sod / 'lec.json').write_text('{"verdict": "EQUIVALENT"}')
+    (sod / 'lec.json').write_text('{}')
     env = dict(os.environ, HOME=str(home))
 
     def run(mode, arg):
@@ -118,7 +118,6 @@ def test_unit_carries_landing_evidence_and_view_pack(tmp_path):
     sod = tmp_path / 'claude' / 'k' / 'signoff'
     (sod / 'views' / 'm').mkdir(parents=True)
     (sod / 'views' / 'm' / 'gates.json').write_text('{}')
-    (sod / "lec.json").write_text('{"verdict": "EQUIVALENT"}')
     (sod / 'signoff.json').write_text(json.dumps(rec(odb=str(base / '6_final.odb'), kit=str(kit))))
     env = dict(os.environ, HOME=str(tmp_path / 'home'))
     r = subprocess.run([sys.executable, '-I', '-', 'scan', json.dumps(dict(hours=1, roots=[str(tmp_path / 'claude')]))], input=AE.PROBE, text=True, capture_output=True, env=env, check=True)
@@ -312,7 +311,6 @@ def test_private_marker_blocks_canonical_report_at_every_export_entry(tmp_path, 
     for report in (marked_output, ordinary_output):
         report.parent.mkdir(parents=True)
         report.write_text(json.dumps(payload))
-        (report.parent / 'lec.json').write_text('{"verdict": "EQUIVALENT"}')
 
     # A record left by an old bundle must also be excluded by the host probe.
     queued = Path(AE.enqueue(str(marked_output)))
