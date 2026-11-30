@@ -20,6 +20,8 @@ def test_wave_decision_keeps_exact_inputs_and_refuses_stale_versions():
     assert "event" in KW.latest_spec_issue(CONFIG, dict(SPEC, event="old"), CURRENT)
     assert "src changed" in KW.latest_spec_issue(CONFIG, dict(SPEC, src="/old"), CURRENT)
     assert "generator overlay" in KW.latest_spec_issue(CONFIG, dict(SPEC, gen_pins=["older"]), CURRENT)
+    same_runtime = {"sha": CURRENT, "rt": f"/rt/{CURRENT}", "files": {"relay_bay.py": "same"}}
+    assert not KW.latest_spec_issue(CONFIG, dict(SPEC, gen_pins=same_runtime), CURRENT)
     assert not KW.latest_spec_issue(CONFIG, dict(SPEC, event="new-candidate"), CURRENT, candidate=True)
 
 
@@ -47,8 +49,12 @@ def test_retiring_running_wave_targets_exact_units_and_keeps_signed(tmp_path, mo
     ap = SimpleNamespace(DRY=False, log=lambda *_: None, sh=lambda argv, **kwargs: units.append(argv[-1]))
     running = {"status": "RUNNING", "die": DIE, "item": ITEM, "dir": str(tmp_path), "unit": "exact-gen.service"}
     queued = dict(running, status="ENQUEUED", q_id="queued", unit=None)
-    signed = dict(running, status="ENQUEUED", q_status="SIGNED", unit="completed")
-    KW.retire_stale_versions(ap, CONFIG, {"items": {"running": running, "queued": queued, "signed": signed}}, {}, tmp_path)
+    completed_root = tmp_path / "completed"
+    completed_root.mkdir()
+    (completed_root / "spec.json").write_text(json.dumps(dict(SPEC, tools_sha=PREVIOUS)))
+    signed = dict(running, dir=str(completed_root), status="ENQUEUED", q_status="SIGNED", unit="completed")
+    alias = dict(signed, q_status=None, unit="shared-completed-root")
+    KW.retire_stale_versions(ap, CONFIG, {"items": {"running": running, "queued": queued, "signed": signed, "alias": alias}}, {}, tmp_path)
     assert set(units) == {"exact-gen.service", "exact-place.service", "exact-route.service"}
     assert set(roots) == {str(tmp_path)}
     assert running["status"] == queued["status"] == "CANCELLED"

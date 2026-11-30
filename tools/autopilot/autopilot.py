@@ -613,7 +613,7 @@ for name in (".rt_pin_run.json",):
         with open(os.path.join(K, name)) as handle:
             stamp = json.load(handle)
         sha = stamp.get("sha12") or stamp.get("sha") or stamp.get("tools_sha") or ""
-        if re.fullmatch(r"[0-9a-f]{12,40}", sha):
+        if re.fullmatch(r"[0-9a-f]{12,40}", sha) and stamp.get("bound_at_stage") in ("gen", "place"):
             runtime = sha[:12]
             break
     except (OSError, ValueError, AttributeError):
