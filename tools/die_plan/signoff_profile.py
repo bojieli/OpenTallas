@@ -9,8 +9,11 @@ ONE switch, env OT_SIGNOFF_PROFILE:
                        4. bind + LATCHECK lane latency: checked when the kit is generated (strict bind) and at die
                           level (token pass); a routed record that exists came from a bound kit
                      everything else (LEC pre/post, antenna, DRV slew/cap/fanout, clock insertion band, sdc_lint,
-                     face_guard, PG census, G0/G0C, preflight, visual verdict, io_hold_parent receipts, kit-window
+                     face_guard, G0/G0C, preflight, visual verdict, io_hold_parent receipts, kit-window
                      contract, no-blind-retry, route-hold / visual-wait states) is ADVISORY: reported, never blocking.
+                     EXCEPT a MEASURED open supply: checks.pg FAIL (a master POWER/GROUND terminal unbound in the signed
+                     ODB) is a known defect and blocks (COORD 11-27 09:22; OWNER 11-29 "no known defect").  A PG census
+                     that did not run stays advisory.
   legacy             the previous behaviour, unchanged (every BLOCKING check of signoff.py, io_hold_parent obligation,
                      routed LEC in signoff_chain, visual gate in the autopilot ...).
 
@@ -294,6 +297,16 @@ def probe_signoff(rec):
             or any(str(reason).startswith("probe_through: FAIL") for reason in rec.get("reasons") or []))
 
 
+def pg_open_problem(rec):
+    """the reason a record has a MEASURED open supply, else None (census absent / NOT RUN is not a measurement)"""
+    pg = (rec.get("checks") or {}).get("pg")
+    if isinstance(pg, dict) and pg.get("verdict") == "FAIL":
+        n = pg.get("open_terms")
+        return "open supply terminals" + ("" if n is None else f" {n}") + (f" first {pg['first']}" if pg.get("first") else "")
+    return next((str(r)[len("pg: FAIL"):].strip() or "open supply terminals" for r in rec.get("reasons") or []
+                 if str(r).startswith("pg: FAIL")), None)
+
+
 def judge(rec, die=None):
     """R-MINIMAL judgement of one record (does not modify it).
     -> dict(verdict SIGNED|NOT SIGNED, gates, reasons (blocking), advisories, tt_wns_ps, ff_hold_wns_ps, drc,
@@ -317,6 +330,10 @@ def judge(rec, die=None):
                                                             + (f"at signed period {sp:g} ps" if sp is not None else f"(P_die {die_period_ps(die):g} ps)")))
     if gates["hold_ff"] != "PASS":
         reasons.append(f"hold_ff: {gates['hold_ff']}" + ("" if ff is None else f" WNS {ff:+.2f} ps < {HOLD_MIN_PS:g}"))
+    pgprob = pg_open_problem(rec)
+    if pgprob:
+        gates["pg"] = "FAIL"
+        reasons.append(f"pg: FAIL {pgprob}")
     if probe_signoff(rec):
         gates["probe_through"] = "FAIL"
         reasons.append("probe_through: FAIL diagnostic probe receipt")
@@ -330,13 +347,13 @@ def judge(rec, die=None):
                            f"delaybuf_otstb > {fp.get('limit')} on fclk_out")
     adv = []
     for k, v in sorted((rec.get("checks") or {}).items()):
-        if k in MINIMAL_GATES or k in ("fwd_pads", "probe_through") or not isinstance(v, dict):
+        if k in MINIMAL_GATES or k in ("fwd_pads", "probe_through") or (k == "pg" and pgprob) or not isinstance(v, dict):
             continue
         if v.get("verdict") not in ("PASS", "REPORT", "WARN", None):
             adv.append(f"{k}: {v.get('verdict')}")
     for r in rec.get("reasons") or []:          # summary-only records (autopilot job 'signoff')
         k = str(r).split(":", 1)[0]
-        if k not in MINIMAL_GATES and k != "probe_through" and not any(a.startswith(k + ":") for a in adv):
+        if k not in MINIMAL_GATES and k != "probe_through" and not (k == "pg" and pgprob) and not any(a.startswith(k + ":") for a in adv):
             adv.append(str(r)[:160])
     return dict(verdict="SIGNED" if not reasons else "NOT SIGNED", profile="minimal", gates=gates, reasons=reasons,
                 advisories=adv + ([f"hold_ff: boundary hold {boundary_ff:+.2f} ps (io_hold_parent, die STA; advisory)"]

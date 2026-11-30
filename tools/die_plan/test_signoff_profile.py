@@ -287,3 +287,20 @@ def test_native_generated_clock_cannot_replace_the_measured_primary():
     row["corners"]["ff"]["periods"]["vclk"] = 833
     row["corners"]["ff"]["vclks"] = ["vclk"]
     assert SP.judge(row)["verdict"] == "NOT SIGNED"
+
+
+def test_measured_open_supply_blocks_unrun_census_does_not():
+    # P-PG-OPEN-INSERTED-CELLS: hd_tile eco 11-24 signed minimal with 1545410 unbound PG terminals (fillers after the ECO)
+    bad = rec(extra=dict(pg=dict(verdict="FAIL", open_terms=1545410, pg_terms=1807102, first="FILLER_1_1/VDD")))
+    j = SP.judge(bad)
+    assert j["verdict"] == "NOT SIGNED" and j["gates"]["pg"] == "FAIL"
+    assert j["reasons"] == ["pg: FAIL open supply terminals 1545410 first FILLER_1_1/VDD"]
+    assert not any(a.startswith("pg:") for a in j["advisories"])
+    SP.apply(bad)
+    assert bad["verdict"] == "NOT SIGNED"
+    assert SP.judge(bad)["verdict"] == "NOT SIGNED"                       # re-judging an applied record holds
+    for pg in (dict(verdict="PASS", open_terms=0), dict(verdict="NOT RUN")):
+        assert SP.judge(rec(extra=dict(pg=pg)))["verdict"] == "SIGNED"
+    summary = dict(drc=0, tt_wns=1.0, reasons=["pg: FAIL open_terms 2"],
+                   internal_hold=dict(schema="opentallas.internal_ff_hold.v1", complete=True, wns_ps=0.0, violators=0))
+    assert SP.judge(summary)["verdict"] == "NOT SIGNED"
