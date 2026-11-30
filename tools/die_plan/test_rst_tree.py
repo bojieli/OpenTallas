@@ -60,6 +60,17 @@ proc unrep_pen {i} {
 }
 # slack model: 0 everywhere; with ::SLACKPEN a pin of a copy (<src>_rtap_* / *_rt<k>) is ::SLACKPEN ps worse
 proc get_property {p prop} {
+  # ::CHAINPEN (chain move): stock far sinks are 50 ps late until lpad.q0 has copies near them; those copies' D legs are
+  # 100 ps late for as long as the launcher lpad.r1 stays where it was, so level 0 alone loses and level 0 + launcher wins
+  if {[info exists ::CHAINPEN]} {
+    set i $::ITI($p); set nm [$i getName]; set mt [$::ITM($p) getName]
+    if {[string match u_rr.rst* $nm] && $mt eq "RESETN"} {
+      foreach c $::INSTS {if {[string match lpad.q0_rtap_* [$c getName]]} {return 0}}
+      return -50
+    }
+    if {[string match lpad.q0_rtap_* $nm] && $mt eq "D" && [$::IBYN(lpad.r1) getLocation] eq {700000 1000000}} {return -100}
+    return 0
+  }
   if {[info exists ::SLACKPEN] && [string match *_rt* [$::ITI($p) getName]]} {return [expr {-$::SLACKPEN}]}
   if {[info exists ::SLACKPEN_MIN] && $prop eq "slack_min" && [string match *_rt* [$::ITI($p) getName]]} {return [expr {-$::SLACKPEN_MIN}]}
   if {[info exists ::SLACKPEN_UNREP] && [string match *_rt* [$::ITI($p) getName]]} {return [expr {-[unrep_pen $::ITI($p)]}]}
@@ -649,6 +660,35 @@ def test_repair_runs_once_after_edits(tmp_path):
     body = "set ::env(OT_RST_TREE) 1\nsource @HOOK@\nputs \"REPAIRS $::REPAIRS\"\n"
     rc, out = run_tcl(body, tmp_path)
     assert rc == 0 and "REPAIRS 1" in out and "OT_RST_TREE_REPAIR buffers" in out, out
+
+
+def chain_run(tmp_path, extra="", hook=None):
+    body = (f"set ::env(OT_RST_TREE) 1\nset ::env(OT_RST_TREE_REPAIR) 0\nset ::CHAINPEN 1\n{extra}"
+            "set L0 [$::IBYN(lpad.r1) getLocation]\n"
+            "proc wrap {} {uplevel #0 {source @HOOK@}}\nwrap\n"
+            "set n 0; foreach i $::INSTS {if {[string match lpad.q0_rtap_* [$i getName]]} {incr n}}\n"
+            "puts \"SCOPIES $n LMOVED [expr {[$::IBYN(lpad.r1) getLocation] ne $L0}]\"\n")
+    return run_tcl(body, tmp_path, hook or HOOK)
+
+
+def test_chain_move_commits_when_level0_alone_loses(tmp_path):
+    rc, out = chain_run(tmp_path)
+    assert rc == 0, out
+    assert "keep_stock lpad.q0 level 0" in out and "OT_RST_TREE chain lpad.q0 kept" in out, out
+    assert re.search(r"SCOPIES [1-9]\d* LMOVED 1", out) and "OT_RST_TREE_CHAIN committed 1" in out, out
+
+
+def test_chain_move_off_keeps_stock(tmp_path):
+    rc, out = chain_run(tmp_path, extra="set ::env(OT_RST_TREE_CHAIN) 0\n")
+    assert rc == 0 and "chain lpad.q0" not in out and "SCOPIES 0" in out, out
+
+
+def test_chain_move_without_gain_is_undone(tmp_path):
+    body = ("set ::env(OT_RST_TREE) 1\nset ::env(OT_RST_TREE_REPAIR) 0\nset ::SLACKPEN 100\n"
+            "set before [snapshot]\nproc wrap {} {uplevel #0 {source @HOOK@}}\nwrap\n"
+            "puts \"SAME [expr {[snapshot] eq $before}]\"\n")
+    rc, out = run_tcl(body, tmp_path)
+    assert rc == 0 and "SAME 1" in out and "chain lpad.q0 undone" in out, out
 
 
 # Each mutant breaks one property; the functional check must catch it.

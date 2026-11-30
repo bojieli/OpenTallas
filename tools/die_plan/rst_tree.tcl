@@ -632,6 +632,61 @@ namespace eval ::ot_rst_tree {
   return [list $ok $bad]
  }
  proc worse {b a eps} { return [expr {$b ne "" && $a ne "" && $a < $b - $eps}] }
+ # CHAIN MOVE (OT_RST_TREE_CHAIN, default 1; BLK-KV-SOFTRST 11-29, C-SOFTRST-REACH): a level-0 edit the keep-better rule
+ # undid is tried once more TOGETHER with its launch chain, as one ECO and one before/after comparison over the pins of
+ # every member.  A reset source whose loads sit far from its D launcher (kv3_pv_v1n u_vport_E/W rst_q: rtail stages and
+ # rst_q within 3 um of the synchroniser, 113 of 120 async loads 1.7 mm away) cannot improve by level 0 alone: moving the
+ # capture copies to the loads lengthens the D leg until the launch stages move too (equal legs).  Same stage count, no
+ # register added to a path; synchroniser / FIRM / port-fed / dont-touch stages end the chain (guard).
+ # -> {1 members b_max a_max b_min a_min} committed, {0 ...} undone, {} when there is no movable launcher
+ proc chain_try {blk db S a taps fan hp lfan rad_launch keps khf dbu} {
+  variable taken; variable drivers; variable newnets; variable ldepth
+  set members {}; set X $S
+  for {set k 1} {$k <= $ldepth} {incr k} {
+   set L [d_driver $X]
+   if {$L eq {} || [guard $L] ne ""} break
+   lappend members $L; set X $L
+  }
+  if {![llength $members]} {return {}}
+  set sn [scope_names $S $a]
+  foreach L $members {
+   set al [analyse $blk $L $taps $lfan $rad_launch 1]
+   if {[dict get $al ok]} {lappend sn {*}[scope_names $L $al]}
+  }
+  set b_max [worst $sn max]; set b_min [worst $sn min]
+  set st [list $taken $drivers $newnets]
+  odb::dbDatabase_beginEco $blk
+  build $blk $db $S $a $taps 0
+  set moved {}; set lv 0
+  foreach L $members {
+   incr lv
+   set al [analyse $blk $L $taps $lfan $rad_launch 1]
+   if {![dict get $al ok]} break
+   if {[llength [dict get $al clusters]] <= 1 && ![reseat_far $L $al $lv $dbu]} continue
+   build $blk $db $L $al $taps $lv
+   lappend moved [$L getName]
+  }
+  foreach dd [lrange $drivers [llength [lindex $st 1]] end] {lappend sn {*}[inst_names [lindex $dd 1]]}
+  estimate_parasitics -placement
+  if {[env OT_RST_TREE_LOCAL_REPAIR 1] ne "0"} {
+   set en {}
+   foreach k [dict keys $newnets] { if {![dict exists [lindex $st 2] $k]} {dict set en $k 1} }
+   foreach m [concat [list $S] $members] {
+    foreach it [$m getITerms] { if {[$it isOutputSignal] && [$it getNet] ne "NULL"} {dict set en [[$it getNet] getName] 1} }
+   }
+   local_repair [dict keys $en]
+   estimate_parasitics -placement
+  }
+  odb::dbDatabase_endEco $blk
+  set a_max [worst $sn max]; set a_min [worst $sn min]
+  if {![llength $moved] || ![worse $a_max $b_max $keps] || ([worse $b_min $a_min $keps] && $a_min < -1.0*$khf)} {
+   odb::dbDatabase_undoEco $blk ;# chain undone
+   lassign $st taken drivers newnets
+   estimate_parasitics -placement
+   return [list 0 $moved $b_max $a_max $b_min $a_min]
+  }
+  return [list 1 $moved $b_max $a_max $b_min $a_min]
+ }
  proc run {} {
   variable taken; variable sw; variable drivers {}; variable newnets {}; variable ldepth
   set blk [ord::get_db_block]; set db [ord::get_db]
@@ -660,6 +715,7 @@ namespace eval ::ot_rst_tree {
   set keps [env OT_RST_TREE_KEEP_EPS_PS 1]
   set khf [env OT_RST_TREE_KEEP_HOLD_FLOOR_PS 100]
   set stock {}; set nstock 0; set nlrep 0; set nlfail 0
+  set nchain 0
   if {$keepb} {estimate_parasitics -placement}
   # ROUNDS: the census is re-taken on the edited netlist, so a source that only became wide through this pass's own copies
   # (an upstream reset driver now feeding N copies, a launcher re-seated after its driver clustered it) is treed as well
@@ -741,8 +797,19 @@ namespace eval ::ot_rst_tree {
        odb::dbDatabase_undoEco $blk
        lassign $st taken drivers newnets
        estimate_parasitics -placement
-       dict set stock $n 1; incr nstock
        puts "OT_RST_TREE keep_stock $n level $lv: setup $b_max -> $a_max hold/removal $b_min -> $a_min (ps; edit undone)"
+       set ch {}
+       if {$lv == 0 && [env OT_RST_TREE_CHAIN 1] eq "1"} {
+        set S [$blk findInst $n]
+        set a [analyse $blk $S $taps $fan $hp 1]
+        if {[dict get $a ok]} {set ch [chain_try $blk $db $S $a $taps $fan $hp $lfan [expr {max($hp, $reach)}] $keps $khf $dbu]}
+       }
+       if {![llength $ch]} { dict set stock $n 1; incr nstock; continue }
+       lassign $ch cok cmem cb ca cbm cam
+       puts "OT_RST_TREE chain $n [expr {$cok ? {kept} : {undone}}]: moved launch [llength $cmem] ($cmem) setup $cb -> $ca hold/removal $cbm -> $cam (ps)"
+       if {!$cok} { dict set stock $n 1; incr nstock; continue }
+       dict set treed $n 1; foreach m $cmem {dict set seen $m 1; dict set treed $m 1}
+       incr redits; dict incr tot sources; incr nchain
        continue
       }
      }
@@ -817,6 +884,7 @@ namespace eval ::ot_rst_tree {
    puts "OT_RST_TREE latch_async $ln async_loads $c LOCKUP_FALSE (bind: a latch may not be the final driver of an async fan-out)"
    lappend ljs [format {{"latch":"%s","async_loads":%d}} [string map {\\ \\\\ \" \\\"} $ln] $c]
   }
+  puts "OT_RST_TREE_CHAIN committed $nchain"
   puts "OT_RST_TREE_KEEP_BETTER enabled $keepb stock $nstock eps_ps $keps hold_floor_ps $khf local_repair_nets $nlrep local_repair_failed $nlfail"
   puts [format "OT_RST_TREE_SUMMARY candidates %d sources %d launch %d copies %d invs %d bufs_removed %d skipped %d depth_need %d depth_need_d %d xtap_d %d rounds %d order_fallback %d fanout %d radius_um %s report_only %d launch_depth %d launch_fanout %d latch_async %d" \
     $ncand [dict get $tot sources] [dict get $tot launch] [dict get $tot copies] [dict get $tot invs] [dict get $tot removed] [expr {[dict get $tot skipped] + $nineligible}] [dict get $tot depth_need] $ndn $xtap [dict get $tot rounds] [dict get $tot order_fallback] $fan [env OT_RST_TREE_RADIUS_UM 150] $ronly $ldepth $lfan [dict size $lat]]
