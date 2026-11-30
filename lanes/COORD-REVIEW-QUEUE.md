@@ -29620,3 +29620,4 @@ FAILED [AUTOPILOT 46068b04cbac] 2026-11-29 17:28:36 PST AUTOPILOT -> KIT-WAVE-3:
   [redirect] kw43-wave-1109n -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
   [redirect] FP-CONVERGE-S81 -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-11-29 18:00 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: S81 col_h9_r2__t1__clce45cab5__pvdc7d4221 GRT owner S81-C9-ROWS (60 min since queued, intel2). 
+- 2026-11-29 18:01 PST WAIT-STATE [KIT-WAVE -> S81-INT-R3] WAIT-VISUAL s81/col_h10_r2__t1__cl1f5d6c2a__pv0c1de895: missing lanes/GEOM-REVIEW.md GOOD / OK / ISSUES-ACCEPT verdict line for s81/col_h10_r2__t1__cl1f5d6c2a__pv0c1de895; reviewer lane S81-INT-R3 (fallback INT-R3); reason: WAIT-VISUAL: view the placement and record a GEOM VERDICT with kit=intel1:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/items/col_h10_r2__t1__cl1f5d6c2a__pv0c1de895/attempt_2/gen/col_h10_r2__t1__cl1f5d6c2a
