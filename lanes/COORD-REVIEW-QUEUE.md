@@ -31019,3 +31019,4 @@ FAILED [AUTOPILOT ec9b1366ebd6] 2026-11-29 21:10:51 PST AUTOPILOT -> KIT-WAVE-12
   [redirect] HEAD-FORM-R3 -> HEAD-INT-R4 (dead lane per LIVE-LANES.tsv; die integrator)
   [redirect] PROP-GPLTD -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-11-29 21:18 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays de668f42ab80: RuntimeError: /srv/opentallas-scratch2/claude/rt: 93 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+- 2026-11-29 21:18 PST ADOPT-BIND [KV-INT-R3 -> COORD] qwen_kvsys: post-bind GREEN and matching on every type; kit_rtl.bind_out /srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100f_core8n_1127_bind_1128200824 -> /srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100f_core8n_1127_bind_1128200824 (0 item_inputs repointed, hosts intel1,epyc8,intel2,epyc7,epyc9,epyc10,epyc13); the BIND-STALE rows relaunch on the next wave pass
