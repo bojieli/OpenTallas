@@ -381,3 +381,4 @@
 - 2026-11-29 18:50 PST DONE [QC-R3-STREET] ot-run oth-ubuntu-484018-1796006171 on outgoing-giraffe: rc=0 after 860 s, ended 02:50:29, log /home/ubuntu/coord/autopilot/private_specs/QC-R3-STREET/qwen_compute_cbn_q00__cld7bf7197_1130022938/gen.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_112
 - 2026-11-29 18:53 PST DIED [QC-R3-STREET] ot-push-main otpush-key-cardinal-5518 on key-cardinal: rc=4 after 226 s, ended 18:53:13, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
 - 2026-11-29 18:54 PST DONE [QC-R3-STREET] ot-push-main otpush-key-cardinal-205235 on key-cardinal: rc=0 after 39 s, ended 18:54:55, log none, cmd: ot-push-main 
+- 2026-11-29 18:57 PST DONE [QC-R3-STREET] ot-push-main otpush-key-cardinal-175424 on key-cardinal: rc=0 after 257 s, ended 18:57:48, log none, cmd: ot-push-main 
