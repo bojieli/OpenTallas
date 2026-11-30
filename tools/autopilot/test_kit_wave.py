@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """tests for kit_wave.py (no ssh, no ot-run, no systemd: the autopilot host layer is faked)"""
 import json
+import hashlib
 import re
 import sys
 import tempfile
@@ -186,6 +187,75 @@ class InfraKillRetry(unittest.TestCase):
 
 
 class Select(unittest.TestCase):
+    def credited_class_fixture(self):
+        die = "qwen_kvsys"
+        parent = "kv3_fw"
+        target = parent + "__clnew"
+        sibling = parent + "__clother"
+        plan = {target: "a" * 64, sibling: "b" * 64}
+        rows = [dict(KW.parse_owners(OWN)[0], item=parent, state="CREDITED-UNVERSIONED")]
+        c = cfg(take_states=["NEEDS-KIT"], _plan_part_types=set(plan))
+        c["stops_off"] = True
+        c["_counter_signed"] = {die: {parent}}
+        return die, parent, target, sibling, plan, rows, c
+
+    def test_exact_resign_can_expand_filtered_credited_parent(self):
+        die, parent, target, sibling, plan, rows, c = self.credited_class_fixture()
+        d = c["dies"][die]
+        with mock.patch.object(KW, "_private_resign_claim", return_value=False):
+            self.assertEqual(KW.select(rows, c, die, {}, plan)[0], [])
+            d["resign_items"] = {parent + "__*": {"since": 1}}
+            self.assertEqual(KW.select(rows, c, die, {}, plan)[0], [])
+            d["resign_items"] = {target: {"since": 1}}
+            picked, _ = KW.select(rows, c, die, {}, plan)
+            self.assertEqual([r["item"] for r in picked], [target])
+            self.assertEqual(picked[0]["parent_item"], parent)
+            self.assertTrue(picked[0]["_resign"])
+            d["only_items"] = [sibling]
+            self.assertEqual(KW.select(rows, c, die, {}, plan)[0], [])
+            d["only_items"] = [target]
+            for held in (parent, target):
+                d["hold_items"] = {held: "manual hold"}
+                self.assertEqual(KW.select(rows, c, die, {}, plan)[0], [])
+
+    def test_credited_resign_does_not_duplicate_current_builds(self):
+        die, _, target, _, plan, rows, c = self.credited_class_fixture()
+        d = c["dies"][die]
+        d["resign_items"] = {target: {"since": 1}}
+        event = d["event"]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "spec.json"
+            command = f"python3 -I /worker/kit_wave.py run-item {path}\n"
+            for run_event in ("previous", event):
+                path.write_text(json.dumps(dict(private={"lane": "near-miss"}, die=die, item=target, event=run_event)))
+                with (mock.patch.object(KW, "_LIVE_PRIV_SPEC_CACHE", {"t": 0, "items": set()}),
+                      mock.patch.object(KW.subprocess, "run", return_value=mock.Mock(stdout=command))):
+                    picked, skip = KW.select(rows, c, die, {}, plan)
+                if run_event == event:
+                    self.assertEqual(picked, [])
+                    self.assertEqual(skip["private re-sign in progress (current plan)"], [target])
+                else:
+                    self.assertEqual([r["item"] for r in picked], [target])
+            attempt = Path(tmp) / "private_specs/lane" / f"{die}_{target}_fixture"
+            attempt.mkdir(parents=True)
+            (attempt / "spec.json").write_bytes(path.read_bytes())
+            req = {"spec_sha256": hashlib.sha256(path.read_bytes()).hexdigest(), "kit": "host:/placed-kit"}
+            (attempt / KW.PPV.REQUEST).write_text(json.dumps(req))
+            result = dict(verdict="WAIT-VISUAL", stage="visual_review", goal="route", kit=req["kit"], visual_request=req)
+            (attempt / "result.json").write_text(json.dumps(result))
+            with (mock.patch.object(KW, "AP_DIR", Path(tmp)),
+                  mock.patch.object(KW, "_LIVE_PRIV_SPEC_CACHE", {"t": time.time(), "items": set()})):
+                picked, skip = KW.select(rows, c, die, {}, plan)
+                self.assertEqual(picked, [])
+                self.assertEqual(skip["private re-sign in progress (current plan)"], [target])
+                (attempt / "spec.json").write_bytes(path.read_bytes() + b"\n")
+                self.assertEqual([r["item"] for r in KW.select(rows, c, die, {}, plan)[0]], [target])
+        key = KW.item_key(die, event, target, plan[target])
+        with mock.patch.object(KW, "_private_resign_claim", return_value=False):
+            for rec in (dict(status="RUNNING"), dict(status="ENQUEUED", q_status="SIGNED")):
+                st = {"items": {key: dict(rec, die=die, event=event, item=target, started=2)}}
+                self.assertEqual(KW.select(rows, c, die, st, plan)[0], [])
+
     def test_pilot_first_caps_unproven_class(self):
         # OWNER 12.27a: an unproven die x kit class has at most 3 kits in flight (WAVE-PILOT-FIX 11-17); in-flight kits count, none killed
         own = OWN + "".join(f"qwen_kvsys\tkv3_st_t{i}\ttype\tNEEDS-KIT\tKV-PLAN\tnone\t999m\tkit it\t\tKV-PLAN\t1\t\n"
