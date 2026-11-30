@@ -263,3 +263,4 @@
   - OT_TOOLPLACE=1 default for unclosed types (COORD 15:53 task, OWNER 07:20 rule): toolplace_default beside multivt/tap_assign (counted_items untouched, OT_TOOLPLACE=0 or die toolplace_default false opts out), record tools/release/flips/TOOLPLACE-1129.json, smoke = epyc8 PILOT-TOOLPLACE ot_s81sl_leaf__t27_1129090538 + t12_1129090512 (OT_TOOLPLACE=1, crash-free through CTS + 5_1_grt). In the same ot-push-main; shas follow.
   - SHARED-GATES: the flip is a kit_wave dict default, not an env fallback literal, so DEFAULT-FLIP does not see it; the flips/ record is bookkeeping only. I am not touching the release gate (764dddfcc6 action-cache ab record is yours/landed).
   - TOOL-SCHED drive_v3: review running now (applies 3-way clean on main 84d38d0068); verdict follows.
+- 2026-11-29 18:25 PST DONE [shared-code] ot-push-main otpush-key-cardinal-2798406 on key-cardinal: rc=0 after 431 s, ended 18:25:24, log none, cmd: ot-push-main 
