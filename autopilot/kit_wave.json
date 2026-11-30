@@ -44437,7 +44437,7 @@
     "qwen_compute_native59_1125013549"
    ],
    "enabled": true,
-   "event": "qwen_compute_qc_r002h2_1129",
+   "event": "qwen_compute_qc_r002i_1130",
    "coord_enable": "COORD 00:43 + 01:0x ruling (1) to KIT-WAVE-12: QC on at the collector-fix merge 5346b95c915 (claude/die-qc-58-coll-1031@00452027cbe, strict bind 0)",
    "gate": {
     "g0c": "PASS",
@@ -44445,15 +44445,15 @@
     "clock": "PASS",
     "evidence": "DIE-QC-58 00:35/00:36: G0C PASS 0 err (die-qc-58/g0c_base); strict bind errors 0 unbound 0 (die-qc-58/bindC; KIT-WAVE-12 smoke intel1 kit-wave-12/smoke_qc on wt/kit-wave-12-qc @5346b95c915: 377 partitions, 1921 crossings, errors 0 unbound 0 CHECKED); clock = 12.25 die gate BLOCKED(kits) only (contracts 0, TT +156.79, CA 0; DIE-QC-57 staA2d) -> PASS for types per the structural reading (DIE-QC-58 00:36) | CODEX canonical read-only bind profile3_pad:377parts119types,0errors/undriven/unbound,201closedfiles. This source update does not assert a new physical clock PASS; exact SU/CB and cap holds retained. | QC1131 d90 strict119types0errors and201closedfiles; source/recipe matching pre-D13, metadata Q4 hints included. No new die-clock/current START freeze receipt claimed; existing physical/view holds unchanged. | QC4 existing-source release: explicit cached strictRC0 2026-11-07 01:31:36,119types377parts1921crossings790393bits0errors. Planv4 d6f2098a5d1a/asbuilt131abb5d4c5b, source compoundbase02909+overlayee1/tree661bf2. No new die timing claim."
    },
-   "plan": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002h2_1129/physical/die_plan/qwen_compute/plan_of_record/plan_roll_qwen_compute_r002h2.json",
+   "plan": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002i_1130/physical/die_plan/qwen_compute/plan_of_record/plan_roll_qwen_compute_r002i.json",
    "gen_host": "intel1",
-   "src": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002h2_1129",
+   "src": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002i_1130",
    "src_sha": "eb1e73448bd042684261a13c50cd0fb5ce21a513",
    "kit_rtl": {
     "mode": "bind",
-    "asbuilt": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002h2_1129/physical/die_plan/qwen_compute/qc_start_1106/runtime/asbuilt_c1p_1125.json",
-    "bind_out": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002h2_1129_bind_1130000359",
-    "note": "QC-R3-D2PIN D r002h2 (plan a7d4afc1fb3e) strict bind re-homed and sealed into the snapshot bind.",
+    "asbuilt": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002i_1130/physical/die_plan/qwen_compute/qc_start_1106/runtime/asbuilt_c1p_1125.json",
+    "bind_out": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002i_1130_bind",
+    "note": "QC-R3-D2PIN r002i (plan 65a44d7b99c0) strict bind re-homed and sealed.",
     "note_codex_qc4": "Exact cached-asbuilt strict bind replay --strict RC0 01:31:36 PST,377parts119types1921crossings790393bits,n_errors0/unbound0/undriven0; no verify/elab rerun. Fresh output /srv/opentallas-scratch2/claude/codex-watch-qc-1107/bind_strict. Compound private assembly base main0290971a0fd + approved overlayee1cea45f143; resulting tree661bf2ad9c. Branch pin identifies approved event, not entire assembly. Type/module AUTO-RESIGN holds enforce uncredited status until integration/current-tag re-sign/source qualification.",
     "note_kvbr1": "KV-BIND-REGEN-1 2026-11-12 03:06 PST: kit asbuilt -> runtime/asbuilt_sw2_pv_bound5ef1.json = byte copy of the manifest the s27 bind was made with (kw43/src_qcsw2_hc0_por15c asbuilt_sw2_pv.json sha 5ef173b0f491, the s25/s26 manifest), placed in the s27 tree so the clock table resolves to sidecar 27b0eca895ef; bind_matches 123/123. The tree's asbuilt_sw2_pv.json (ad39098247af, + DIE-QC-97 st_b substitute_inst) does NOT bind strictly: rebind kw45/qcs27in/bind_s27_ab27 RC 1, 30 R8_STALE on dvs_W5 (land_r8 table depth 10 vs bound 11 after the mrep substitution). Revert: kit_rtl_prev_kvbr1."
    },
@@ -52567,7 +52567,7 @@
     "note": "KW-FIX-45 11-12 QC s27 plan_qc99_s27 820f14a689b7 (qc-s27-vis-1111@9024de9d66 on s26), sidecar 27b0eca895ef, DIE-QC-99 strict bind rc 0 (bind_report 58f59cff32bb); bind.f srcs27 paths rewritten to src_qc_s27_9024de9d66 (identical bytes)",
     "note_codex_qc4": "Exact cached-asbuilt strict bind replay --strict RC0 01:31:36 PST,377parts119types1921crossings790393bits,n_errors0/unbound0/undriven0; no verify/elab rerun. Fresh output /srv/opentallas-scratch2/claude/codex-watch-qc-1107/bind_strict. Compound private assembly base main0290971a0fd + approved overlayee1cea45f143; resulting tree661bf2ad9c. Branch pin identifies approved event, not entire assembly. Type/module AUTO-RESIGN holds enforce uncredited status until integration/current-tag re-sign/source qualification."
    },
-   "plan_sha256": "a7d4afc1fb3e51ad9305175a134e190509f72adf68c2701a0f0d274e2aee422f",
+   "plan_sha256": "65a44d7b99c0b70a140713f040f4b6bbff54fadf02b033cee30eb2f1b91281ff",
    "note_plan_sha256": "WAVE-POR 11-12 (CORES-S81-1, COORD approved): sha256 of dies.qwen_compute.plan; the release-tree counter counts the origin/main plan with this sha. UPDATE IT ON EVERY REPOINT.",
    "die_gen_env": {
     "OT_PLACE_MAX_FANOUT": "64",
@@ -53294,7 +53294,8 @@
     "qc_c1q_cut3_1125",
     "qc_c9_integrated_1126",
     "qc_2100_combined_77f2_1126",
-    "qwen_compute_qc_r002h2_1129"
+    "qwen_compute_qc_r002h2_1129",
+    "qwen_compute_qc_r002i_1130"
    ],
    "hold_items_lifted_kitops3_qcs29": {
     "sle_sc_v3": "WAIT DIE-QC-97 core-west plan event, COORD 21:3x: 21:29 relaunch at the old core position (GRT overflow 151,554 in a 19 um channel). Revert: delete this key.",
@@ -55052,7 +55053,7 @@
     "s29q103S4Q9N1B",
     "s29q103S4Q9N3"
    ],
-   "src_manifest_hash": "bbe95ab85cb1ce5249cff086967c50be1807dee143b32785f6ee81b512c367d4",
+   "src_manifest_hash": "b51b66d292744594d614665df424fd53b555e14913b1c38d62a336fefab9612f",
    "tools_sha": "current",
    "only_items_prev_qcpin": [
     "cbf_q01",
@@ -55297,9 +55298,10 @@
     "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_v4c4",
     "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_c1p_r6_1125",
     "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_c1q_cut3_1125",
-    "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_c9_integrated_next_1126"
+    "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_c9_integrated_next_1126",
+    "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126"
    ],
-   "rollback_tree": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126",
+   "rollback_tree": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002h2_1129",
    "prev_gen_hosts_derive": [
     "epyc8",
     "epyc7",
@@ -55338,7 +55340,8 @@
     "qc_c1p_coll_a_rows_r6_1125",
     "qc_c1q_cut3_1125",
     "qc_c9_integrated_1126",
-    "qc_2100_combined_77f2_1126"
+    "qc_2100_combined_77f2_1126",
+    "qwen_compute_qc_r002h2_1129"
    ],
    "breaker_fix": "QC-TYPES-R3 11-18: OWNER r703 removed all class breakers (stops_off not in code yet): probe window reopened for every open class of this die, COORD 11-18; rt_tools: TOOLS-DECOUPLE aed901b rt mirror",
    "note_only_items_qcplanr3_1118": "11-18 07:1x QC-PLAN-R3: + sle_st_a_v2__pv30dda31f__pv88773f93,sle_st_a_v2__pv30dda31f__pvd2ec7769,slw_st_b_v2__pva66d0f22__pv3d7bec84,slw_st_b_v2__pva66d0f22__pvb80e2003,sle_ctl__cl503337ff__padE0,sle_ctl__cl503337ff__padE4,sle_ctl__cl67434795__padW5 (N3 plan split children; parents in only_items are pre-split names, never selected)",
@@ -55376,6 +55379,36 @@
     "cbn_q00__cld7bf7197@1:fix=e41514cf89b4"
    ],
    "bound_trees": [
+    {
+     "src": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002h2_1129",
+     "plan": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002h2_1129/physical/die_plan/qwen_compute/plan_of_record/plan_roll_qwen_compute_r002h2.json",
+     "plan_sha256": "a7d4afc1fb3e51ad9305175a134e190509f72adf68c2701a0f0d274e2aee422f",
+     "src_sha": "eb1e73448bd042684261a13c50cd0fb5ce21a513",
+     "queue_src": "main@eb1e73448bd042684261a13c50cd0fb5ce21a513",
+     "src_manifest_hash": "bbe95ab85cb1ce5249cff086967c50be1807dee143b32785f6ee81b512c367d4",
+     "kit_rtl": {
+      "mode": "bind",
+      "asbuilt": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002h2_1129/physical/die_plan/qwen_compute/qc_start_1106/runtime/asbuilt_c1p_1125.json",
+      "bind_out": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002h2_1129_bind_1130000359"
+     },
+     "event": "qwen_compute_qc_r002h2_1129",
+     "gen_env": {
+      "OT_PLACE_MAX_FANOUT": "64",
+      "OT_GRT_NONPORT_HOLD": "1",
+      "OT_CORE_TAP_REACH_UM": "0",
+      "OT_PREGRT_FF_HOLD_AUTO": "-1",
+      "OT_MAX_BUFFER_PERCENT": "100",
+      "OT_GRT_POST_MAX_S": "0",
+      "OT_HOLD_STOP_PS": "-1000000",
+      "OT_GRT_ALLOW_CONGESTION": "1",
+      "OT_TT_SETUP_REPAIR": "both",
+      "OT_PG_DIE_PHASE": "1",
+      "OT_PGCAP": "1",
+      "OT_PG_TRACK_TRUTH": "1",
+      "OT_PG_PIN_CHECK": "1",
+      "OT_GPL_SPARSE_UTIL": "0.10"
+     }
+    },
     {
      "src": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126",
      "plan": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126/physical/die_plan/qwen_compute/plan_of_record/zz_qc_forms_e_next_1126.json",
@@ -55465,136 +55498,26 @@
       "OT_PG_PIN_CHECK": "1",
       "OT_GPL_SPARSE_UTIL": "0.10"
      }
-    },
-    {
-     "src": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_c1p_r6_1125",
-     "plan": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_c1p_r6_1125/physical/die_plan/qwen_compute/plan_of_record/zz_c1p_colla_sitemacro_1125.json",
-     "plan_sha256": "de1cef5cf59dced2ead68635a96c2b31673b0eb2f47bc607d584ad9126450bdf",
-     "src_sha": "eb1e73448bd042684261a13c50cd0fb5ce21a513",
-     "queue_src": "main@eb1e73448bd042684261a13c50cd0fb5ce21a513",
-     "src_manifest_hash": "5cd2bbeafcf66b8827795bc826a86b8aa863922b09187f9450bfc23aaa551617",
-     "kit_rtl": {
-      "mode": "bind",
-      "asbuilt": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_c1p_r6_1125/physical/die_plan/qwen_compute/qc_start_1106/runtime/asbuilt_c1p_1125.json",
-      "bind_out": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_c1p_r6_1125_bind_1125234952"
-     },
-     "event": "qc_c1p_coll_a_rows_r6_1125",
-     "gen_env": {
-      "OT_PLACE_MAX_FANOUT": "64",
-      "OT_GRT_NONPORT_HOLD": "1",
-      "OT_CORE_TAP_REACH_UM": "0",
-      "OT_PREGRT_FF_HOLD_AUTO": "-1",
-      "OT_MAX_BUFFER_PERCENT": "100",
-      "OT_GRT_POST_MAX_S": "0",
-      "OT_HOLD_STOP_PS": "-1000000",
-      "OT_GRT_ALLOW_CONGESTION": "1",
-      "OT_TT_SETUP_REPAIR": "both",
-      "OT_PG_DIE_PHASE": "1",
-      "OT_PGCAP": "1",
-      "OT_PG_TRACK_TRUTH": "1",
-      "OT_PG_PIN_CHECK": "1",
-      "OT_GPL_SPARSE_UTIL": "0.10"
-     }
     }
    ],
    "review_before_route": {
-    "event": "qwen_compute_qc_r002h2_1129",
+    "event": "qwen_compute_qc_r002i_1130",
     "all_items": true,
     "required": true,
     "wait_plan_visual": {
-     "note": "WAIT-PLAN-VISUAL: the 91 D-changed types (vs 77f2 base zz_qc_forms_e_next_1126) need a fresh plan image verdict before launch",
+     "note": "WAIT-PLAN-VISUAL: the 11 types changed vs r002h2",
      "items": [
-      "cbf_q00__cl1b5a6458",
-      "cbf_q00_s2",
       "cbf_q01_s2",
-      "coll_core",
-      "coll_ft__cl78c7b300",
-      "coll_ftc",
-      "coll_ftn",
-      "coll_s",
-      "coll_ucie",
-      "glue",
-      "native59",
-      "sle_ctl__cla4f6f12f",
-      "sle_fe_v1__cl1cbb7497",
-      "sle_fe_v1__cl8210183c",
-      "sle_fe_v2",
-      "sle_fe_v3",
-      "sle_fw_v1__cl9d029624",
-      "sle_fw_v1__clf58b4dfb",
-      "sle_fw_v2__cl6740750e",
-      "sle_fw_v2__cl69f5e854",
-      "sle_fw_v3",
-      "sle_hc0__cl929603c0__cl38badc56",
-      "sle_hc1__cl22c1ff36__pve230954c",
-      "sle_hc1__cl22c1ff36__pve289215f",
-      "sle_hc1__cl7d360508__pv77c16c8a",
-      "sle_hc1__cl7d360508__pv97423966",
-      "sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b",
-      "sle_sc_v1__cl115da35f",
-      "sle_sc_v1__cl7479a5ec",
-      "sle_sc_v2",
-      "sle_sc_v3",
-      "sle_st_a_v1__cl67389ecd",
-      "sle_st_a_v1__cl989804f6__cl18eece69",
-      "sle_st_a_v1__cl989804f6__cled3c1d7b",
-      "sle_st_a_v2__pv30dda31f__pv88773f93",
-      "sle_st_a_v2__pv30dda31f__pvd2ec7769",
-      "sle_st_a_v2__pv4242de79",
-      "sle_st_b_v1__pv0e7b1dcc",
-      "sle_st_b_v1__pvc5a85fd4__pv7b7fafb4",
-      "sle_st_b_v2__cl14c98df5__pv41c959f3",
-      "sle_st_b_v2__cl14c98df5__pvcd986c42",
-      "sle_st_b_v2__clfde1249e",
-      "sle_stm_v1__clbe630b9c",
-      "sle_stm_v2__cl55be2264",
-      "sle_stm_v2__cl7b3062fa",
-      "sle_stm_v3",
-      "sle_su_c",
-      "sle_su_l0__cl086d85ba",
-      "sle_su_l0__cl7a55c676",
+      "phy_serdes_b",
+      "sle_hc2__clcc5e3e61",
       "sle_su_l1__cl5ea486db",
       "sle_su_l1__clc6d66f5b",
-      "slw_fe_v1__cl95cd1d0c",
-      "slw_fe_v1__clfe325744__cl08d14f0d",
-      "slw_fe_v1__clfe325744__cldb4efe33",
-      "slw_fe_v2__cle312294d",
-      "slw_fw_v1__clf51c11d8__cl592e3d37",
-      "slw_fw_v2__cl8537f156",
-      "slw_fw_v2__cl8f84514c",
-      "slw_fw_v3",
+      "slw_hc0__cl1bc59e1c",
       "slw_hc1__cl3449ea95",
       "slw_hc1__cl68f9248e__cl144ee7b3",
-      "slw_hc1__cl68f9248e__cle683a076",
-      "slw_hc3__cld86a7ad4__pv6c2c33ed",
-      "slw_hc3__cld86a7ad4__pvfd488b8f",
-      "slw_sc_v1__cl63e5a7a2",
-      "slw_sc_v1__cl64543eaf__cl4590432d",
-      "slw_sc_v1__cl64543eaf__cl5e017c6f",
-      "slw_sc_v2",
-      "slw_sc_v3",
-      "slw_st_a_v1__clb036e152",
-      "slw_st_a_v1__clfc5867a6__pvdf8e5ca4",
-      "slw_st_a_v1__clfc5867a6__pvf82a6c28",
-      "slw_st_a_v2__cl9f076a5c",
-      "slw_st_a_v2__clf4365a62",
-      "slw_st_b_v1__cl6357f1cc__pvffd43fdc",
-      "slw_st_b_v1__cle6023ec2",
-      "slw_st_b_v2__pva66d0f22__pv3d7bec84",
-      "slw_st_b_v2__pva66d0f22__pvb80e2003",
-      "slw_st_b_v2__pvc2ec5bfb",
-      "slw_stm_v1__cle34a73c3",
-      "slw_stm_v2__cl1ca9c415",
-      "slw_stm_v2__cl9beb65e6",
-      "slw_stm_v3",
-      "slw_su_c__cl19bb38ef",
-      "slw_su_c__cl92142dac",
-      "slw_su_l0__cl1a1c1f8f",
-      "slw_su_l0__cl1e5219ea",
-      "slw_su_l0__cl76fb247e",
+      "slw_hc2__cl6bcaba89",
       "slw_su_l1__cla2a78701",
-      "slw_su_l1__clcc9d0155",
-      "tt_ctlm"
+      "slw_su_l1__clcc9d0155"
      ]
     }
    },
@@ -55654,8 +55577,8 @@
      "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
     },
     "slw_hc1__cl68f9248e__cl144ee7b3": {
-     "since": 1796019480,
-     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+     "since": 1796034468,
+     "why": "r002i changes the type (QC-R3-D2PIN, plan 65a44d7b99c0)"
     },
     "slw_hc2__cla3497502__cl16607c7a": {
      "since": 1795519396.0,
@@ -55682,12 +55605,12 @@
      "why": "TYPE-CONTRACT-SPEC SDC audit 11-24 (COORD ruling): kept row carried onto the current plan; its kit SDC differs from a fresh current-plan generation (or kit+plan gone while counted): UNMEASURED@2 COUNTED"
     },
     "slw_su_l1__cla2a78701": {
-     "since": 1795519396.0,
-     "why": "TYPE-CONTRACT-SPEC SDC audit 11-24 (COORD ruling): kept row carried onto the current plan; its kit SDC differs from a fresh current-plan generation (or kit+plan gone while counted): SDC-DIFF@2 LIVE"
+     "since": 1796034468,
+     "why": "r002i changes the type (QC-R3-D2PIN, plan 65a44d7b99c0)"
     },
     "slw_su_l1__clcc9d0155": {
-     "since": 1795519396.0,
-     "why": "TYPE-CONTRACT-SPEC SDC audit 11-24 (COORD ruling): kept row carried onto the current plan; its kit SDC differs from a fresh current-plan generation (or kit+plan gone while counted): SDC-DIFF@2 LIVE"
+     "since": 1796034468,
+     "why": "r002i changes the type (QC-R3-D2PIN, plan 65a44d7b99c0)"
     },
     "cbf_q00__cl1b5a6458": {
      "since": 1796019480,
@@ -55698,8 +55621,8 @@
      "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
     },
     "cbf_q01_s2": {
-     "since": 1796019480,
-     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+     "since": 1796034468,
+     "why": "r002i changes the type (QC-R3-D2PIN, plan 65a44d7b99c0)"
     },
     "coll_core": {
      "since": 1796019480,
@@ -55882,12 +55805,12 @@
      "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
     },
     "sle_su_l1__cl5ea486db": {
-     "since": 1795971600,
-     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+     "since": 1796034468,
+     "why": "r002i changes the type (QC-R3-D2PIN, plan 65a44d7b99c0)"
     },
     "sle_su_l1__clc6d66f5b": {
-     "since": 1795971600,
-     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+     "since": 1796034468,
+     "why": "r002i changes the type (QC-R3-D2PIN, plan 65a44d7b99c0)"
     },
     "slw_fe_v1__cl95cd1d0c": {
      "since": 1796019480,
@@ -55922,16 +55845,16 @@
      "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
     },
     "slw_hc1__cl3449ea95": {
-     "since": 1796019480,
-     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+     "since": 1796034468,
+     "why": "r002i changes the type (QC-R3-D2PIN, plan 65a44d7b99c0)"
     },
     "slw_hc1__cl68f9248e__cle683a076": {
      "since": 1796019480,
      "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
     },
     "slw_hc2__cl6bcaba89": {
-     "since": 1795971600,
-     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+     "since": 1796034468,
+     "why": "r002i changes the type (QC-R3-D2PIN, plan 65a44d7b99c0)"
     },
     "slw_hc3__cld86a7ad4__pv6c2c33ed": {
      "since": 1796019480,
@@ -56028,6 +55951,18 @@
     "tt_ctlm": {
      "since": 1796019480,
      "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "phy_serdes_b": {
+     "since": 1796034468,
+     "why": "r002i changes the type (QC-R3-D2PIN, plan 65a44d7b99c0)"
+    },
+    "sle_hc2__clcc5e3e61": {
+     "since": 1796034468,
+     "why": "r002i changes the type (QC-R3-D2PIN, plan 65a44d7b99c0)"
+    },
+    "slw_hc0__cl1bc59e1c": {
+     "since": 1796034468,
+     "why": "r002i changes the type (QC-R3-D2PIN, plan 65a44d7b99c0)"
     }
    },
    "pregrt_refresh": true,
