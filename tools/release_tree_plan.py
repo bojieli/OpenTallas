@@ -638,7 +638,9 @@ def split_dnc(recs, rows):
     kept, gone = [], []
     for r_ in recs:
         row = hit.get(key(r_))
-        if row: gone.append(dict(r_, retired='DO_NOT_COUNT %s:%s %s %s' % (row['host'], row['dir'], row['date'], row['reason'])))
+        if row:
+            kd = re.match(r'KNOWN-DEFECT\[([^\]]+)\]', row['reason'] or '')   # the defect stays visible as a record field
+            gone.append(dict(r_, retired='DO_NOT_COUNT %s:%s %s %s' % (row['host'], row['dir'], row['date'], row['reason']), **({'known_defect': kd.group(1)} if kd else {})))
         else: kept.append(r_)
     return kept, gone
 
@@ -717,6 +719,7 @@ def probe_record(d):
     except OSError:
         return False
 def counts_signed(d):
+    if d.get('known_defect'): return False   # OWNER 11-29 ~22:40: signed off = routed, viewable, passing timing, no known defect
     # OWNER rule 11-29 ~22:20: exported routing + passing timing counts.  probe_record() is metadata only; it no longer excludes.
     # COORD 11-03 18:48 + OWNER 18:49 (standing, every die): LOCAL_PASS_NEEDS_PARENT counts SIGNED when the local
     # sign-off is SIGNED and the only open reason is io_hold_parent (that receipt moves to the die STA FF row).
