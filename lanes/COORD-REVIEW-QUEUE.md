@@ -34865,3 +34865,4 @@ FAILED [AUTOPILOT dd43dc306b63] 2026-11-30 14:31:24 PST AUTOPILOT -> KIT-WAVE-12
   [redirect] FP-CONVERGE-QC -> QC-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-11-30 15:50 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: QC slw_fw_v1__clf51c11d8__cl592e3d37 GRT owner kw43-wave-1109n (65 min since queued, epyc13). 
 - 2026-11-30 15:51 PST ALERT NO-PROGRESS qwen_compute: 1 candidate rows before launch checks, 0 KIT-WAVE LAUNCH for 369 min (last 09:41) and 0 private-spec launches for 60 min (last 07:00 ot-run NEAR-MISS sle_fw_v1__cl9d029624_1130054343); 70 hold(s): 0 without eta, 13 overdue, next eta 12-07 09:00
+- 2026-11-30 15:51 PST ALERT NO-PROGRESS s81_head: 13 candidate rows before launch checks, 0 KIT-WAVE LAUNCH for 378 min (last 09:33) and 0 private-spec launches for 60 min (last 06:42 ot-run HEAD-LEP0N-R3 hd_lep0N); no current launch blocker logged
