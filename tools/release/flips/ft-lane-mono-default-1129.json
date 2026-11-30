@@ -3,7 +3,7 @@
  "knob": "OT_FT_LANE_MONO",
  "to": "1",
  "owner": "S81-INT-R3-BITORDER",
- "scope": "s81 types with ft_slots (gen_phys.FT_LANE_MONO_DEFAULT_DIES); off: OT_FT_LANE_MONO=0 or plan budgets.ft_lane_mono false; signed off types are not rebuilt",
+ "scope": "s81 ot_s81sl_kv_leaf types with ft_slots (gen_phys.FT_LANE_MONO_DEFAULT_TYPES; leaf t33 measured worse, 11-30); off: OT_FT_LANE_MONO=0 or plan budgets.ft_lane_mono false; signed off types are not rebuilt",
  "ruling": "COORD hub 506f8ff (OWNER 11-29): default on once the tool tests and the rt gate pass, no A/B",
  "tests": "tools/die_plan/test_face_flops_lane_mono.py + test_ft_lane_mono_plan.py + test_kit_flag_registry.py pass; ot-push-main suite",
  "smoke": {

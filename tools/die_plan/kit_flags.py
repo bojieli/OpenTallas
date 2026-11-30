@@ -12,10 +12,10 @@ the gen env as "env", the exported value as "config_ot".
 
 KIT_FLAGS = {
     "OT_FT_LANE_MONO": {
-        "set": "DEFAULT ON for S81 ft_slots types (11-29); off: item_env OT_FT_LANE_MONO=0 or plan budgets.ft_lane_mono false; "
+        "set": "DEFAULT ON for S81 kv_leaf ft_slots types (11-30); off: item_env OT_FT_LANE_MONO=0 or plan budgets.ft_lane_mono false; "
                "elsewhere opt-in: item_env =1 or plan budgets.ft_lane_mono / budgets.ft_lane_mono_types",
         "budgets": ("ft_lane_mono", "ft_lane_mono_types"), "config": "OT_FT_LANE_MONO",
-        "consumer": "face_flops.tcl", "default": "on for s81 ft_slots types; off elsewhere (byte-identical placement)"},
+        "consumer": "face_flops.tcl", "default": "on for s81 kv_leaf ft_slots types; off elsewhere (byte-identical placement)"},
     "OT_FT_LANE_MONO_SLOTS": {
         "set": "plan ft_slots[].lane_mono true (gen_phys.ft_lane_mono_exports); OT_FT_LANE_MONO=0 in the gen env suppresses it",
         "budgets": (), "config": "OT_FT_LANE_MONO_SLOTS", "consumer": "face_flops.tcl", "default": "unset (no slot listed)"},
