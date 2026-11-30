@@ -1948,3 +1948,4 @@
 - 2026-11-30 07:04 PST ALERT [FLEET-OPS-R -> COORD] lane quota: kw43-wave-1109n on epyc13 wrote 205 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-11-30 07:04 PST ALERT [FLEET-OPS-R -> CLEAN-AGGR; cc COORD] lane quota: kw45 on epyc13 wrote 222 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); CLEAN-AGGR prunes superseded event trees and replicas no live or queued row references
 - 2026-11-30 07:04 PST ALERT [FLEET-OPS-R -> COORD] lane quota: QC-R3-CLOCK-FAMILIES on epyc13 wrote 61 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
+- 2026-11-30 07:04 PST ALERT [FLEET-OPS-R -> COORD] lane quota: S81-INT-R3 on epyc13 wrote 64 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
