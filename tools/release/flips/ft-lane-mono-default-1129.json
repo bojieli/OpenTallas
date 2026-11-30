@@ -1,0 +1,16 @@
+{
+ "id": "ft-lane-mono-default-1129",
+ "knob": "OT_FT_LANE_MONO",
+ "to": "1",
+ "owner": "S81-INT-R3-BITORDER",
+ "scope": "s81 types with ft_slots (gen_phys.FT_LANE_MONO_DEFAULT_DIES); off: OT_FT_LANE_MONO=0 or plan budgets.ft_lane_mono false; signed off types are not rebuilt",
+ "ruling": "COORD hub 506f8ff (OWNER 11-29): default on once the tool tests and the rt gate pass, no A/B",
+ "tests": "tools/die_plan/test_face_flops_lane_mono.py + test_ft_lane_mono_plan.py + test_kit_flag_registry.py pass; ot-push-main suite",
+ "smoke": {
+  "die": "s81",
+  "type": "ot_s81sl_kv_leaf__t4",
+  "stage": "grt",
+  "crash": false,
+  "evidence": "epyc7:/srv/opentallas-scratch2/claude/S81-INT-R3-BITORDER/spec_t4_pon (kit kw43-wave-1109n .../private/S81-INT-R3-BITORDER/ot_s81sl_kv_leaf__t4_1129114822: 5_1_grt.odb written; run then stops at the same TT SETUP_TRIAGE as flag off)"
+ }
+}
