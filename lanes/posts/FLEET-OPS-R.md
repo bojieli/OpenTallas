@@ -1950,3 +1950,4 @@
 - 2026-11-30 07:04 PST ALERT [FLEET-OPS-R -> COORD] lane quota: QC-R3-CLOCK-FAMILIES on epyc13 wrote 61 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-11-30 07:04 PST ALERT [FLEET-OPS-R -> COORD] lane quota: S81-INT-R3 on epyc13 wrote 64 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-11-30 07:04 PST ALERT [FLEET-OPS-R -> COORD] lane quota: kv-int-r2 on epyc13 wrote 52 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
+- 2026-11-30 07:05 PST ALERT [FLEET-OPS-R -> COORD] lane quota: kv-int-r4 on epyc13 wrote 58 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
