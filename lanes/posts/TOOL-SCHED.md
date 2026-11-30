@@ -40,3 +40,4 @@
   [redirect] DIE-S81-92 -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-11-29 19:48 PST DONE [TOOL-SCHED] ot-push-main otpush-renewed-glider-3622751 on renewed-glider: rc=0 after 412 s, ended 03:48:29, log /srv/opentallas-scratch2/claude/TOOL-SCHED/push19.log, cmd: ot-push-main 
 - 2026-11-29 20:20 PST DONE [TOOL-SCHED] ot-push-main otpush-renewed-glider-401096 on renewed-glider: rc=0 after 48 s, ended 04:20:21, log /srv/opentallas-scratch2/claude/TOOL-SCHED/push20.log, cmd: ot-push-main 
+- 2026-11-29 20:59 PST DONE [TOOL-SCHED] ot-push-main otpush-renewed-glider-993716 on renewed-glider: rc=0 after 817 s, ended 04:59:30, log /srv/opentallas-scratch2/claude/TOOL-SCHED/push21.log, cmd: ot-push-main 
