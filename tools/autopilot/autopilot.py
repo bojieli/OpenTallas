@@ -2788,10 +2788,24 @@ def retire_stale_running(st):
     """Stop known stale standalone Autopilot jobs after collecting terminal results."""
     if not KW.latest_only(AP_DIR):
         return
-    decided = [(job, *latest_job_issue(job)) for job in st["jobs"].values()
-               if job.get("status") == "RUNNING" and not queued_wave_event(job)]
-    protected = {os.path.normpath(job["path"]) for job, status, _ in decided
-                 if job.get("path") and status != "CANCELLED"}
+    decided, protected = [], set()
+    for job in st["jobs"].values():
+        if not job.get("path"):
+            continue
+        if str(job.get("status") or "").startswith(("SIGNED", "ARCHIVED", "TRIAL-SIGNED", "DONE", "REVIEW")):
+            protected.add(os.path.normpath(job["path"]))
+        if job.get("status") != "RUNNING":
+            continue
+        if event := queued_wave_event(job):
+            _cfg, rows = latest_wave_snapshot()
+            row = rows.get((canonical_die(job["die"]), job["type"], event, job["kit"])) or {}
+            if row.get("q_id") == job["id"]:
+                protected.add(os.path.normpath(job["path"]))
+                continue  # The wave retires this exact owned queue job.
+        status, why = latest_job_issue(job)
+        if status != "CANCELLED":
+            protected.add(os.path.normpath(job["path"]))
+        decided.append((job, status, why))
     for job, status, why in decided:
         if status != "CANCELLED" or not job.get("path") or os.path.normpath(job["path"]) in protected:
             continue
