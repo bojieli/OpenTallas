@@ -43928,7 +43928,8 @@
     "sle_hc1__cl22c1ff36__pve230954c": "[QC-INT-R3b 11-29 18:13 KEPT measured sign-off blocker: -1086 ps (>1 cycle) on the 77f2 build + VIS:C14-LEC-FAIL] owner=QC-R3-SCCLK eta=2026-11-30 09:00 [QC-R3-PVREV3 11-29 18:15 re-stamp (P-HOLD-OVERDUE, absorbs QC-R3-HOLDS) from QC-R3-SCCLK eta 2026-11-29 18:00: owner lane relaunched 11-29 18:0x; eta = its next cut/row gate] [QC-R3-HOLDS 11-29 08:15 NEW hold: measured sign-off blocker, post-placement setup -1086 ps (PP-REVIEW 07:09 on attempt 1; attempt 1 withdrawn 07:54 by AUTO-GEOM FAIL and relaunched fresh 08:03 on the same 77f2 form, so the number will recur) plus proven flags SMELL:SILENT, VIS:C14-LEC-FAIL; sle_hc1 tap-split class] hold route; place-only until the tap-split row is in a bound plan",
     "sle_hc1__cl7d360508__pv77c16c8a": "[QC-INT-R3b 11-29 18:13 KEPT measured sign-off blocker: 13,617-sink tap (cap 1500) at CTS] owner=QC-R3-SCCLK eta=2026-11-30 09:00 [QC-R3-PVREV3 11-29 18:15 re-stamp (P-HOLD-OVERDUE, absorbs QC-R3-HOLDS) from QC-R3-SCCLK eta 2026-11-29 18:00: owner lane relaunched 11-29 18:0x; eta = its next cut/row gate] [QC-R3-HOLDS 11-29 08:15 NEW hold at QC-INT-R3 request: 13,617-sink tap (measured), released by launch_gate.kpg=off at 07:43 and relaunched 08:03; sle_hc1 tap-split class] hold route until the tap-split row is in a bound plan",
     "slw_su_c__cl19bb38ef": "owner=QC-R3-SUL1ST eta=2026-11-30 09:00 [QC-INT-R3b 11-29 19:03 FABLE-RC-QC-1857 re-measure] NEW HOLD, measured on 77f2: 618207 cells, GRT overflow 84178 final, TT -473.50 at GRT (C-OVERSIZE: su_c is the one type that needs the split / ring seat; OVERSIZE-R2 row bb15585da3b6)",
-    "slw_su_c__cl92142dac": "owner=QC-R3-SUL1ST eta=2026-11-30 09:00 [QC-INT-R3b 11-29 19:03 FABLE-RC-QC-1857 re-measure] NEW HOLD, same su_c form as cl19bb38ef (GRT ovf 84178, TT -473.50, 618k cells measured on 77f2); release with the su_c row"
+    "slw_su_c__cl92142dac": "owner=QC-R3-SUL1ST eta=2026-11-30 09:00 [QC-INT-R3b 11-29 19:03 FABLE-RC-QC-1857 re-measure] NEW HOLD, same su_c form as cl19bb38ef (GRT ovf 84178, TT -473.50, 618k cells measured on 77f2); release with the su_c row",
+    "glue": "owner=QC-INT-R3 eta=2026-11-30 09:00 [QC-INT-R3b 11-29 19:05 COORD: no duplicate of the multi-VT arm] TOOL-MULTIVT non-probe glue rebuild spec_qcglue_mv5 (epyc9/epyc10) is the glue build of record; release this hold if that run fails for infra or is withdrawn. Wave setting fixed: dead marker OT_KW43_FIX removed (ENV-EFFECT KNOB-NOT-REACHED refused the 18:40 wave launch at 19:00)."
    },
    "work_root": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave",
    "plan_note": "QC explicitly approved combined d90/event1131_fixed override. Preserve all existing37 exact SU/CB/cap holds and existing prototype gates; no new die-clock/current START freeze PASS asserted. Original5271/profile3_pad sources/jobs untouched. This source/recipe is pre-D13; do not mix with later no-patch recipes.",
@@ -44852,7 +44853,6 @@
     "cbx_q10__cl89936551": {
      "OT_CONS_KIT": "1",
      "OT_KW41_CLAND": "0b305f2395",
-     "OT_KW43_FIX": "pvschema-0409748de8de",
      "OT_GRT_TRANSITION_MODE": "edge_outline",
      "OT_GEN_M8_GRANT": "1",
      "OT_CLAND_STRIP_DENS": "1.0"
@@ -44904,7 +44904,6 @@
     },
     "glue": {
      "OT_FSM_NONE_WIRES": "st",
-     "OT_KW43_FIX": "64db1baf83bf",
      "OT_GEN_M8_GRANT": "1",
      "OT_CLAND_STRIP_DENS": "1.0",
      "OT_TT_SETUP_DESIGN": "1",
@@ -44954,7 +44953,6 @@
     },
     "cbn_q00__cldbcda913": {
      "OT_KW40_LANDING_EV": "dd955394dd0",
-     "OT_KW43_FIX": "ccf792c10b63",
      "OT_GRT_TRANSITION_MODE": "edge_outline",
      "OT_GEN_M8_GRANT": "1",
      "OT_KW45_PW": "781ab754df73",
@@ -45045,7 +45043,6 @@
     },
     "cbx_q10__cl94a12200": {
      "OT_KW41_CLAND": "0b305f2395",
-     "OT_KW43_FIX": "pvnlck-b1de436a870a",
      "OT_KW44_LEF_OVERRIDE": "qfd_tile_nl_a0c-c0a1da19",
      "OT_GRT_TRANSITION_MODE": "edge_outline",
      "OT_GEN_M8_GRANT": "1",
@@ -45100,21 +45097,18 @@
      "OT_CLAND_STRIP_DENS": "1.0"
     },
     "slw_su_c__cl19bb38ef": {
-     "OT_KW43_FIX": "ccf792c10b63",
      "OT_GRT_TRANSITION_MODE": "edge_outline",
      "OT_GEN_M8_GRANT": "1",
      "OT_CLAND_STRIP_DENS": "1.0",
      "OT_PAD_CHAIN_SITE": "auto"
     },
     "sle_su_c": {
-     "OT_KW43_FIX": "ccf792c10b63",
      "OT_GRT_TRANSITION_MODE": "edge_outline",
      "OT_GEN_M8_GRANT": "1",
      "OT_CLAND_STRIP_DENS": "1.0",
      "OT_PAD_CHAIN_SITE": "auto"
     },
     "slw_st_a_v1__clb036e152": {
-     "OT_KW43_FIX": "pvschema-0409748de8de",
      "OT_GEN_M8_GRANT": "1",
      "OT_CONS_KIT": "1",
      "OT_CONS_UTIL": "0.25",
@@ -55253,7 +55247,17 @@
     "slw_su_c__cl19bb38ef": null,
     "slw_su_c__cl92142dac": null
    },
-   "note_qcintr3b_1857": "QC-INT-R3b 11-29 19:03: FABLE-RC-QC-1857 items 4/6/12: slw_hc2 cl6bcaba89 route cancelled (DRT pass 1 492977, ot-run --cancel oth-ubuntu-3317896-1795969621); retry keys with MULTIVT fix 8bee7f17203e for 4 hc xl-tile items (C-HC-XL-CORE-PATH, C-CONE-DEPTH) so their relaunch is multi-VT; tt_ctlm/coll_core hold texts re-measured; slw_su_c x2 held on measured 77f2 GRT; 21:00 etas -> 11-30 09:00"
+   "note_qcintr3b_1857": "QC-INT-R3b 11-29 19:03: FABLE-RC-QC-1857 items 4/6/12: slw_hc2 cl6bcaba89 route cancelled (DRT pass 1 492977, ot-run --cancel oth-ubuntu-3317896-1795969621); retry keys with MULTIVT fix 8bee7f17203e for 4 hc xl-tile items (C-HC-XL-CORE-PATH, C-CONE-DEPTH) so their relaunch is multi-VT; tt_ctlm/coll_core hold texts re-measured; slw_su_c x2 held on measured 77f2 GRT; 21:00 etas -> 11-30 09:00",
+   "item_env_OT_KW43_FIX_removed_qcintr3b": {
+    "cbx_q10__cl89936551": "pvschema-0409748de8de",
+    "glue": "64db1baf83bf",
+    "cbn_q00__cldbcda913": "ccf792c10b63",
+    "cbx_q10__cl94a12200": "pvnlck-b1de436a870a",
+    "slw_su_c__cl19bb38ef": "ccf792c10b63",
+    "sle_su_c": "ccf792c10b63",
+    "slw_st_a_v1__clb036e152": "pvschema-0409748de8de"
+   },
+   "note_qcintr3b_kw43fix": "QC-INT-R3b 11-29 19:05: OT_KW43_FIX is a marker no config.mk/generator/tool reads; ENV-EFFECT refuses any kit carrying it (glue 19:00). Removed from 7 QC item_env entries: cbx_q10__cl89936551, glue, cbn_q00__cldbcda913, cbx_q10__cl94a12200, slw_su_c__cl19bb38ef, sle_su_c, slw_st_a_v1__clb036e152. Old values in item_env_OT_KW43_FIX_removed_qcintr3b."
   },
   "hbm": {
    "enabled": true,
