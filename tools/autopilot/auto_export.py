@@ -643,16 +643,21 @@ def load_ledger():
         return dict(units={}, last_scan=0)
 
 
+def archive_full(u):
+    """the export failed only because the archive volume is full: the record waits (retried, never set aside) and its full copy still goes to rtx-pro"""
+    return u.get('state') == 'err' and 'No space left' in str(u.get('err') or '')
+
+
 def save_ledger(L):
     p = os.path.join(STATE, 'ledger.json')
     tmp = p + '.tmp'
     with open(tmp, 'w') as f:
         json.dump(L, f, indent=1)
     os.replace(tmp, p)
-    pend = [dict(key=k, mode='host' if u['state'] == 'meta' else 'agidock',
+    pend = [dict(key=k, mode='host' if u['state'] != 'agi' else 'agidock', **({'stage_only': True} if u['state'] == 'err' else {}),
                  **{x: u[x] for x in ('die', 'unit', 'element', 'kind', 'record', 'odb_sha', 'odb_size', 'shas', 'src', 'bytes',
                                       'host', 'files', 'display', 'lec', 'counted') if x in u})
-            for k, u in L['units'].items() if u.get('state') in ('agi', 'meta')]
+            for k, u in L['units'].items() if u.get('state') in ('agi', 'meta') or (archive_full(u) and u.get('shas') and u.get('unit'))]
     tmp = os.path.join(STATE, 'pending_rtx.json.tmp')
     with open(tmp, 'w') as f:
         json.dump(pend, f, indent=1)
@@ -903,6 +908,9 @@ def spool_triage(L, cands, now=None):
             keep.append(u)
             continue
         if now - e['at'] < SPOOL_ASIDE_AFTER_S:
+            keep.append(u)
+            continue
+        if archive_full(prev):      # not the record's fault: keep the spool until the archive takes it
             keep.append(u)
             continue
         why = (u.get('err') or prev.get('err') or prev.get('rtx_err')
@@ -1425,7 +1433,7 @@ def drain(a):
                 continue
             key = '%s:%s' % (u['host'], u['odb'])
             prev = L['units'].get(key, {})
-            if key in seen or prev.get('state') in ('agi', 'meta', 'done', 'skip') or prev.get('tries', 0) >= 3:
+            if key in seen or prev.get('state') in ('agi', 'meta', 'done', 'skip') or (prev.get('tries', 0) >= 3 and not archive_full(prev)):
                 continue
             seen.add(key)
             todo.append(u)
@@ -1631,6 +1639,8 @@ def rtx_pull(a):
             reports.append(dict(key=u['key'], ok=True, note='already in rtx INDEX'))
             continue
         needs_copy = not os.path.exists(dest)
+        if u.get('stage_only') and not needs_copy:
+            continue                      # full copy already staged; it is indexed when the archive can take the record
         if needs_copy:
             st = os.statvfs(RTX_ROOT)
             free = st.f_bavail * st.f_frsize
@@ -1685,6 +1695,9 @@ def rtx_pull(a):
                 bad.append(f)
         if bad:
             reports.append(dict(key=u['key'], ok=False, err='rtx sha mismatch %s' % bad[:5]))
+            continue
+        if u.get('stage_only'):           # archive full: the verified full copy is kept here, no INDEX row and no report yet
+            say('rtx staged %s (archive full)' % k)
             continue
         with open(os.path.join(RTX_ROOT, 'INDEX.tsv.lock'), 'a') as l:
             fcntl.flock(l, fcntl.LOCK_EX)

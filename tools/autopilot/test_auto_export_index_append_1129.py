@@ -43,3 +43,14 @@ def test_requeue_only_done_split_units_with_a_garbled_row():
                         s=dict(state='skip', odb_sha='g')))
     assert AE.requeue_garbled(L, {'g'}) == 1
     assert [L['units'][x]['state'] for x in 'gks'] == ['meta', 'done', 'skip']
+
+
+def test_archive_full_unit_is_retried_and_staged_to_rtx(tmp_path, monkeypatch):
+    monkeypatch.setattr(AE, 'STATE', str(tmp_path))
+    u = dict(state='err', err='mkdir failed: mkdir: No space left on device', tries=3, unit='x__ax_1', shas={'6_final.odb': 'a'}, die='s81')
+    other = dict(state='err', err='stream failed', tries=3, unit='y', shas={}, die='s81')
+    AE.save_ledger(dict(units={'h:/x': u, 'h:/y': other}))
+    import json
+    pend = json.loads((tmp_path / 'pending_rtx.json').read_text())
+    assert [(p['key'], p['mode'], p['stage_only']) for p in pend] == [('h:/x', 'host', True)]
+    assert AE.archive_full(u) and not AE.archive_full(other)
