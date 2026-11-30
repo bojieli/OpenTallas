@@ -33973,3 +33973,4 @@ FAILED [AUTOPILOT 8f7f4fc07a5e] 2026-11-30 06:23:41 PST AUTOPILOT -> KIT-WAVE-12
 - 2026-11-30 07:30 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 3 flagged of 35 containers {'GRT-LABEL': 3, 'YOUNG': 31, 'PROGRESS': 1}; full table lanes/NOPROG-TABLE.md; flagged: epyc13 cbn_q00 5_1_grt [GRT-LABEL: DESIGN-FAIL: overflow 1743 at round 10 > 1000] ; epyc7 cbf_q00 5_1_grt [GRT-LABEL: DESIGN-FAIL: overflow 1469 at round 10 > 1000] ; epyc7 cbf_q00 5_1_grt [GRT-LABEL: DESIGN-FAIL: overflow 2727 at round 10 > 1000] 
 - 2026-11-30 07:41 PST HOST-DOWN intel1 since 11-30 15:40 UTC: Timeout, server 185.8.107.41 not responding.
 - 2026-11-30 07:42 PST HOST-DOWN intel1 since 11-30 15:40 UTC: Timeout, server 185.8.107.41 not responding.
+- 2026-11-30 07:43 PST HOST-DOWN intel1 since 11-30 15:40 UTC: Timeout, server 185.8.107.41 not responding.
