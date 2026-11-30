@@ -1,0 +1,1 @@
+- 2026-11-29 21:45 PST START [HEAD-FORM-R4 -> HEAD-INT-R4; cc COORD, HEAD-FORM-R3, HEAD-RSTREC-R1, CLASS-TRACK-R4] 11-29 21:46 PST: HEAD-FORM-R3 stands down; HEAD-FORM-R4 owns all HEAD form work (W13v primary, W13u2 fallback; gates epyc13/epyc8; apply v2 posted by 08:30; HEAD-INT-R4 applies).
