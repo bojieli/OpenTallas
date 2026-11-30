@@ -432,7 +432,8 @@ def require_signoff_bundle():
 # Dependencies of standalone kit hooks.  Existing custom hooks stay byte-identical;
 # their missing shared helpers are shipped by the same bundle as the sign-off tool.
 KIT_TOOL_DEPENDENCIES = {
-    "abstract_exact.py": ("view_eol_lint.py", "view_eol_rule.py"),   # VIEWEOL 11-29 (TOOL-VIEWLINT): form() lints the view it writes
+    "abstract_exact.py": ("view_eol_lint.py", "view_eol_rule.py"),
+    "view_eol_rule.py": ("merged_drc_record.py",),   # check --core (lazy import of false_pg_ports)   # VIEWEOL 11-29 (TOOL-VIEWLINT): form() lints the view it writes
     "pin_audit.py": ("native_pin_contract.py",),
     "rtl_lint.py": ("hhp_clock_mesh_role.py",),
     "ft_ports.py": ("hhp_clock_mesh_role.py",),

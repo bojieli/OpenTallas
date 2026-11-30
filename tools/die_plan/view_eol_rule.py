@@ -16,6 +16,9 @@ M6 / M7 use the same predicate with their tech-LEF widths (S81 ot_s81sl_xrt1: 21
   python3 -I view_eol_rule.py fix IN OUT          corrected view: for each failing pin end add one obstruction rect = the pin footprint extended
                                                   PAD past that end (no pin or foreign metal moves; rc 1 when pins still fail, e.g. a neighbour's
                                                   line end, or when the pad would reach another pin)
+  python3 -I view_eol_rule.py check LEF --core self.json    also the stale / false PG port check against the core DB (merged_drc_record.false_pg_ports;
+                                    self.json from: MDRC_ODB=core.odb MDRC_OUT=DIR openroad -python -exit mdrc_extract.py).  A publish-time check:
+                                    kit preflight has no core DB.
 Pure python, no OpenROAD: kit_preflight stages it into kits.  Measured proof: tools/die_plan/view_probe.py (view-alone DRT)."""
 import re
 import sys
@@ -246,14 +249,58 @@ def fix_text(text):
     return new, dict(before=count(before), after=count(failures(new)), added=sum(len(v) for v in add.values()), blocked=len(blocked))
 
 
+def lef_view(text):
+    """a view LEF as the geometry dict of mdrc_extract.py (size, origin, pins {name: use, rects [layer, x1, y1, x2, y2]}), for merged_drc_record"""
+    size = re.findall(r"SIZE\s+([\d.]+)\s+BY\s+([\d.]+)", text)
+    origin = re.search(r"^\s*ORIGIN\s+(-?[\d.]+)\s+(-?[\d.]+)", text, re.M)
+    pins, cur, lay = {}, None, None
+    for ln in text.split("\n  OBS")[0].splitlines():
+        s = ln.split()
+        if s[:1] == ["PIN"]:
+            cur = pins[s[1]] = dict(use="SIGNAL", rects=[])
+            lay = None
+        elif cur is None:
+            continue
+        elif s[:1] == ["USE"]:
+            cur["use"] = s[1]
+        elif s[:1] == ["LAYER"]:
+            lay = s[1]
+        elif s[:1] == ["RECT"] and lay:
+            m = _RECT.match(ln)
+            if m:
+                cur["rects"].append([lay] + [float(v) for v in m.groups()])
+    return dict(size=[float(v) for v in size[-1]], origin=[float(v) for v in origin.groups()] if origin else [0.0, 0.0], pins=pins)
+
+
+def false_pg(text, core_self_json):
+    """C-PG-PORT-FALSE (MERGED-DRC 11-30): PG port rects of the view with no same-class metal in the core DB (parent PDN straps would short the core's
+    signal metal there; route DRC reads 0).  The check is merged_drc_record.false_pg_ports; the core side is mdrc_extract.py's self.json."""
+    import json
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import merged_drc_record as MDR
+    return MDR.false_pg_ports(lef_view(text), json.loads(Path(core_self_json).read_text()))
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     if len(argv) >= 2 and argv[0] == "check":
+        argv = list(argv)
+        core = None
+        if "--core" in argv:                       # also judge the view's PG ports against the core DB (one view per call)
+            i = argv.index("--core")
+            core = argv[i + 1]
+            del argv[i:i + 2]
+            if len(argv) != 2:
+                sys.exit("--core takes exactly one view")
         rc = 0
         for p in argv[1:]:
             got = summary(Path(p).read_text(errors="replace"))
             rc |= bool(got)
             print("VIEW_EOL_RULE %s %s %s" % ("FAIL" if got else "PASS", p, " ".join("%s:%d" % kv for kv in got.items())))
+            if core:
+                pg = false_pg(Path(p).read_text(errors="replace"), core)
+                rc |= bool(pg["false"])
+                print("VIEW_PG_PORTS %s %s false %d of %d %s" % ("FAIL" if pg["false"] else "PASS", p, pg["false"], pg["ports"], pg["by_layer"]))
         return rc
     if len(argv) == 3 and argv[0] == "fix":
         new, rep = fix_text(Path(argv[1]).read_text())

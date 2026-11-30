@@ -159,3 +159,18 @@ def test_preflight_still_imports_without_the_rule_beside_it(tmp_path, monkeypatc
     monkeypatch.setattr(KP, "view_eol_rule", None)
     assert KP.col_view_eol(tmp_path) == []
     assert "try:\n    import view_eol_rule\nexcept ImportError:" in (HERE / "kit_preflight.py").read_text()
+
+
+def test_check_with_core_flags_a_power_port_without_core_metal(tmp_path, capsys):
+    """sstn_base566 99e0e97e class: VDD port rects where the core DB has no same-net metal"""
+    view = ("MACRO m\n  ORIGIN 0 0 ;\n  SIZE 10 BY 10 ;\n  PIN VDD\n    USE POWER ;\n    PORT\n      LAYER M5 ;\n        RECT 1.0 1.0 1.024 9.0 ;\n"
+            "        RECT 3.0 1.0 3.024 9.0 ;\n    END\n  END VDD\n  OBS\n  END\nEND m\n")
+    (tmp_path / "v.lef").write_text(view)
+    core = dict(die=[0, 0, 10, 10], pg=dict(POWER=[["M5", 1.0, 1.0, 1.024, 9.0]]), bterms={})
+    (tmp_path / "self.json").write_text(json.dumps(core))
+    assert V.main(["check", str(tmp_path / "v.lef")]) == 0
+    assert V.main(["check", str(tmp_path / "v.lef"), "--core", str(tmp_path / "self.json")]) == 1
+    assert "VIEW_PG_PORTS FAIL" in capsys.readouterr().out
+    core["pg"]["POWER"].append(["M5", 3.0, 1.0, 3.024, 9.0])
+    (tmp_path / "self.json").write_text(json.dumps(core))
+    assert V.main(["check", str(tmp_path / "v.lef"), "--core", str(tmp_path / "self.json")]) == 0
