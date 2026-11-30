@@ -129,7 +129,11 @@ def _module_names(t):
     return [m.group(1) for m in MOD_RE.finditer(_strip(t))]
 
 
-_BODY_TEXT = {}             # BIND-SPEED-1124: path -> (stat key, comment-stripped text, {name: body})
+_BODY_TEXT = {}             # BIND-SPEED-1124: path -> (stat key, comment-stripped text, {name: body}, names declared in the file)
+# GATE-SPEEDUP 11-30: pick() asks every preferred file for every module name; a name the file does not declare used to cost a full-text
+# search each (kit-rtl of one S81 type: 92 of 265 s).  The declarations are read once per file; the same prefix as the body search.
+_DECL_RE = re.compile(r"^\s*(?:\(\*[^\n]*?\*\)\s*)?module\s+([A-Za-z_]\w*)\b", re.M)
+_PLAIN_NAME = re.compile(r"[A-Za-z_]\w*")
 _BODY_BYTES = [0]
 BODY_CACHE_MAX = 4 << 30    # characters of stripped text kept; past it the oldest files are dropped (re-read on the next call)
 
@@ -144,13 +148,16 @@ def module_body(path, name):
     if hit is None or hit[0] != sk:
         if hit is not None:
             _BODY_BYTES[0] -= len(hit[1])
-        hit = (sk, _strip(Path(p).read_text(errors="replace")), {})
+        text = _strip(Path(p).read_text(errors="replace"))
+        hit = (sk, text, {}, frozenset(_DECL_RE.findall(text)))
         _BODY_TEXT[p] = hit
         _BODY_BYTES[0] += len(hit[1])
         while _BODY_BYTES[0] > BODY_CACHE_MAX and len(_BODY_TEXT) > 1:
             old = next(iter(_BODY_TEXT))
             _BODY_BYTES[0] -= len(_BODY_TEXT.pop(old)[1])
     bodies = hit[2]
+    if name not in bodies and _PLAIN_NAME.fullmatch(name) and name not in hit[3]:
+        bodies[name] = ""
     if name not in bodies:
         m = re.search(r"^\s*(?:\(\*[^\n]*?\*\)\s*)?module\s+" + re.escape(name) + r"\b(.*?)\bendmodule\b", hit[1], re.S | re.M)
         bodies[name] = m.group(1) if m else ""
