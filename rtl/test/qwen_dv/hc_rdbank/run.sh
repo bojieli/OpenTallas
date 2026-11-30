@@ -7,6 +7,10 @@
 # +noise=1 are expected to FAIL.
 #   bash rtl/test/qwen_dv/hc_rdbank/run.sh OUT sweep     trail 0..8 margin sweep with the parameter path (report only)
 #   bash rtl/test/qwen_dv/hc_rdbank/run.sh OUT mut       +1 edge control, must FAIL (script exits 0 when it fails)
+#   bash rtl/test/qwen_dv/hc_rdbank/run.sh OUT late      injected late x write (trail 1): the x-after-go assertion must
+#                                                        fire and the run must FAIL (script exits 0 when it does)
+# The programme-level order check is tools/qwen_layerbench/check_x_after_go.py (the real schedule does write x after go
+# on some slices: see its header).
 set -uo pipefail
 O=$1; MODE=${2:-pass}; CYC=${CYC:-60000}; mkdir -p "$O"
 V=${VERILATOR:-$HOME/.local/opentallas-tools/verilator-5.050/bin/verilator}
@@ -17,6 +21,7 @@ D=()
 case "$MODE" in
   pass) D=(-DOT_HC_TB_BY_DEFINE -DOT_QC_HC_RDBANK) ;;
   sweep) ;;
+  late) D=(-DOT_HC_TB_BY_DEFINE -DOT_QC_HC_RDBANK) ;;
   mut) D=(-DOT_HC_TB_MUT_LAT) ;;
   *) echo "unknown mode $MODE"; exit 2 ;;
 esac
@@ -30,12 +35,15 @@ case "$MODE" in
       "$B" +seed=$seed +cid=$cid +trail=0 +cycles=$CYC > "$O/run_${cid}_s$seed.log" 2>&1 &
     done; done
     wait
-    for f in "$O"/run_*_s*.log; do grep -E 'HC_RDBANK_(COVER|EQ)' "$f"; grep -q 'HC_RDBANK_EQ PASS' "$f" || rc=1; done ;;
+    for f in "$O"/run_*_s*.log; do grep -E 'HC_RDBANK_(COVER|EQ|ASSERT)' "$f"; grep -q 'HC_RDBANK_EQ PASS' "$f" || rc=1; grep -q 'HC_RDBANK_ASSERT x_after_go 0$' "$f" || rc=1; done ;;
   sweep)
     for trail in 0 1 2 3 4 5 6 8; do "$B" +seed=11 +cid=22 +trail=$trail +cycles=$CYC > "$O/sweep_t$trail.log" 2>&1 & done
     "$B" +seed=11 +cid=22 +noise=1 +cycles=$CYC > "$O/sweep_noise.log" 2>&1 &
     wait
     for f in "$O"/sweep_*.log; do grep -E 'HC_RDBANK_(COVER|EQ)' "$f"; done ;;
+  late)
+    "$B" +seed=11 +cid=22 +trail=1 +cycles=$CYC > "$O/late.log" 2>&1; r=$?; grep -E 'ASSERT|MISMATCH|HC_RDBANK' "$O/late.log" | head -8
+    if [ $r -ne 0 ] && grep -qE 'HC_RDBANK_ASSERT x_after_go [1-9]' "$O/late.log" && grep -q 'HC_RDBANK_EQ FAIL' "$O/late.log"; then echo "LATE WRITE CAUGHT AS REQUIRED"; else echo "LATE WRITE NOT CAUGHT"; rc=1; fi ;;
   mut)
     "$B" +seed=7 +cid=22 +cycles=$CYC > "$O/mut.log" 2>&1; r=$?; grep -E 'MISMATCH|HC_RDBANK' "$O/mut.log" | head -6
     if [ $r -ne 0 ] && grep -q 'HC_RDBANK_EQ FAIL' "$O/mut.log"; then echo "MUTANT FAILED AS REQUIRED"; else echo "MUTANT NOT DETECTED"; rc=1; fi ;;

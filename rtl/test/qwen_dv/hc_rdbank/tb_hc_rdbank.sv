@@ -169,7 +169,9 @@ module tb_hc_rdbank;
     endtask
 
 
-    integer seed, cycles, cyc, n_ops, n_rst, trail, reuse, trail_left, n_trail, n_qv, n_qnz, n_qbad, n_cmp, mm, pass_from, k;
+    integer seed, cycles, cyc, n_ops, n_rst, trail, reuse, trail_left, n_trail, n_qv, n_qnz, n_qbad, n_cmp, mm, pass_from, k, n_late;
+    // assertion: no x data beat of an epoch after that epoch's go (until its next descriptor)
+    reg [1:0] gone; reg go_ep;
     always #5 ck = ~ck;
     initial begin
         if (!$value$plusargs("seed=%d", seed)) seed = 1;
@@ -180,7 +182,7 @@ module tb_hc_rdbank;
         if (!$value$plusargs("reuse=%d", reuse)) reuse = 24;
         void'($urandom(seed));
         ph_state = 0; gap = 4; beats = 0; ep_cur = 0; next_go_min = 0; noise = 0; quiet = 0; n_ops = 0; n_rst = 0;
-        trail_left = 0; n_trail = 0; n_qv = 0; n_qnz = 0; n_qbad = 0; n_cmp = 0; mm = 0; pass_from = 60; ex_ep = 0;
+        trail_left = 0; n_trail = 0; n_qv = 0; n_qnz = 0; n_qbad = 0; n_cmp = 0; mm = 0; pass_from = 60; ex_ep = 0; n_late = 0; gone = 2'b00; go_ep = 1'b0;
         rst_n = 1'b0;
         repeat (4) @(negedge ck);
         rst_n = 1'b1;
@@ -252,11 +254,21 @@ module tb_hc_rdbank;
                     end
                 endcase
             end
+            if (!rst_n) begin gone = 2'b00; go_ep = 1'b0; end
+            else begin
+                if (w[1 + IBW]) gone[w[1 + IBW + 1]] = 1'b0;
+                if (w[1 + IBW + DESC] && gone[w[1 + IBW + DESC + 1]]) begin
+                    n_late = n_late + 1;
+                    if (n_late <= 2) $display("ASSERT_X_AFTER_GO cyc %0d epoch %0d", cyc, w[1 + IBW + DESC + 1]);
+                end
+                if (w[0]) begin gone[go_ep] = 1'b1; go_ep = ~go_ep; end
+            end
             a_d = w;
         end
         $display("HC_RDBANK_COVER ops %0d compares %0d q_valid %0d q_nonzero %0d qbad_cycles %0d trail_beats %0d resets %0d fault %0d",
                  n_ops, n_cmp, n_qv, n_qnz, n_qbad, n_trail, n_rst, flt);
-        if (mm == 0 && n_qv > 1000 && n_qnz > 100) $display("HC_RDBANK_EQ PASS seed %0d cid %0d trail %0d noise %0d", seed, cid, trail, noise_on);
+        $display("HC_RDBANK_ASSERT x_after_go %0d", n_late);
+        if (mm == 0 && (n_late == 0 || noise_on != 0) && n_qv > 1000 && n_qnz > 100) $display("HC_RDBANK_EQ PASS seed %0d cid %0d trail %0d noise %0d", seed, cid, trail, noise_on);
         else begin $display("HC_RDBANK_EQ FAIL %0d mismatches seed %0d cid %0d trail %0d noise %0d", mm, seed, cid, trail, noise_on); $fatal(1, "FAIL"); end
         $finish;
     end
