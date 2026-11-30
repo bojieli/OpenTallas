@@ -276,7 +276,9 @@
    "die_max_inflight": 100000,
    "live_claim_h": 0.25,
    "pilot_mode": "queue",
-   "hold_items": {},
+   "hold_items": {
+    "kv3_sys_c": "owner=KV-INT-R3 eta=2026-11-30 06:00 | Avoid duplicate core8n wave build while the existing clean private route oth-ubuntu-1424712-1796031309 finishes. Exact clean kit passed seat_miss; release this scheduling exclusion when that exact route exits."
+   },
    "work_root": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave",
    "retry_fix": {
     "kv3_io_cor@2": "604304bb7f2 (KV-032 DPL-0033 / cland status-window class: CLAND_RELEASE_GROWN_TCL + per-type diamond DPL + cland_fit_resize_off_types; proof V3 0 viol on the wave kit 3_4 DB) in source-follow src 08542fa9d7d; relaunched 07:03 as a3 (resume from a2)",
@@ -5767,19 +5769,7 @@
     "kv3_hg_v1p6@17"
    ],
    "src_manifest": true,
-   "hold_records": [
-    {
-     "id": "KV-C2100F-SYSC-SEATKEY",
-     "owner": "KV-INT-R3",
-     "cause": "SEATKEY6 reset-region relay re-seat on kv3_sys_c not yet proven at kit gen_lint (seat_miss)",
-     "plan_sha": "e87c759f3a230d3f3de94e95e65bebe9f4c695f57191828ce9447f9cdc50fda4",
-     "items": [
-      "kv3_sys_c"
-     ],
-     "reason": "owner=KV-INT-R3 eta=2026-11-29 21:00 | Hold kv3_sys_c from kit volume until the first sys_c kit passes gen_lint seat_miss.",
-     "release": []
-    }
-   ],
+   "hold_records": [],
    "planned_events": [
     "KV-7uh",
     "KV-7y",
