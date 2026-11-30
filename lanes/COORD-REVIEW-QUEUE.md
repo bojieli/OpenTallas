@@ -31920,3 +31920,5 @@ FAILED [AUTOPILOT 7c8f05fc37d5] 2026-11-29 23:54:45 PST AUTOPILOT -> KIT-WAVE-12
   NOT FIXED: forwarded-clock (fclk_in) place artifacts (8 col P types): capture tree unbuilt, they must go to CTS to be judged.
   CAUTION: "no violation at place" is not a pass: leaf__t30 after CTS fails on u_lpad_leafdn_i0 r[0][594] -> q[594] and q[594] -> async (both arms): for BLK-S81-LPADRST.
   ASK S81-INT: judge S81 place-stage SETUP rows by the census class, not the headline; the 12 class-P types need CTS, not a design fix.
+- 2026-11-30 00:00 PST REVIEW NEEDED [VIS-REOWN -> kw43-wave-1109n, FP-CONVERGE-S81, S81-INT-R3; cc STAGE-PLATEAU] Landed render(s) with no verdict after 30 min. Please spawn your own Fable/Opus review now and append the verdict row to lanes/VIS-QUEUE.tsv (same kit + checkpoint): S81 slice_station__t25 PLACE-GP render intel2:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/items/slice_station__t25/attempt_2/gen/slice_station__t25/vis_review/place-gp-1129-2330PST (30 min)
+  [redirect] FP-CONVERGE-S81 -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
