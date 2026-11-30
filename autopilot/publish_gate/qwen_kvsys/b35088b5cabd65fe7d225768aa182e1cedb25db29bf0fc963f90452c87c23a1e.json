@@ -1,0 +1,1384 @@
+{
+ "advisory": [
+  "apply_guard",
+  "foreign_tree"
+ ],
+ "band_base": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130/physical/die_plan/qwen_kvsys/plan_of_record/plan_a5t9_g6v6r3_c2100f_core8n_1127.json",
+ "blocking": [],
+ "checks": {
+  "apply_guard": {
+   "derived": true,
+   "die": "qwen_kvsys",
+   "eligible": [
+    "kv3_head_eighth_e2__v022fbf675862",
+    "kv3_head_eighth_e2__vee578a2521c9",
+    "kv3_hg",
+    "kv3_hg_v1__r889141819",
+    "kv3_hg_v1__r88f4bfb40",
+    "kv3_hg_v1__r8dffc461a",
+    "kv3_hg_v1p2",
+    "kv3_hg_v1p3__r81da466fe",
+    "kv3_hg_v1p3__r838481cd7",
+    "kv3_hg_v1p3__r8c662a835",
+    "kv3_hg_v1p4",
+    "kv3_hg_v1p5",
+    "kv3_hg_v3",
+    "kv3_hgi",
+    "kv3_hgi_v2__cle0015330",
+    "kv3_hgi_v4",
+    "kv3_hgi_v5",
+    "kv3_hgi_v6",
+    "kv3_hgi_v7",
+    "kv3_hgi_v8",
+    "kv3_hub_Ei",
+    "kv3_hub_Eo",
+    "kv3_hub_Wi",
+    "kv3_hub_Wo",
+    "kv3_pc__cl254f2e73__r872e39b5a",
+    "kv3_pc__cl254f2e73__r8b421e514",
+    "kv3_pc__cl5a95b461__r85c02c25c",
+    "kv3_pc__cl5a95b461__r882954158",
+    "kv3_pc_v1__cl4ea58a5c__r828e1c2a5",
+    "kv3_pc_v1__cl4ea58a5c__r877307f5d",
+    "kv3_pc_v1__cl4ea58a5c__r884969661",
+    "kv3_pc_v1__cl4ea58a5c__r8afe1e027",
+    "kv3_pc_v1__cl4ea58a5c__r8c9cba7ae",
+    "kv3_pc_v1__cl4ea58a5c__r8ef700d7c",
+    "kv3_pc_v1__cl7f648944__r8422a4b86",
+    "kv3_pc_v1__cl7f648944__r8f64f1de3",
+    "kv3_pv_v12e",
+    "kv3_pv_v1e",
+    "kv3_pv_v2",
+    "kv3_pv_v2n",
+    "kv3_pv_v2ne",
+    "kv3_pv_v3",
+    "kv3_pv_v3e",
+    "kv3_pv_v4",
+    "kv3_pv_v4n",
+    "kv3_pv_v4ne",
+    "kv3_pv_v5",
+    "kv3_pv_v5e",
+    "kv3_pv_v5n",
+    "kv3_pv_v6",
+    "kv3_pv_v6n",
+    "kv3_pv_v6ne",
+    "kv3_pv_v7",
+    "kv3_pv_v7e",
+    "kv3_pv_v8",
+    "kv3_pv_v8e",
+    "kv3_pve",
+    "kv3_sys_SD",
+    "kv3_sys_SD_v1",
+    "kv3_sys_c",
+    "ot_qwen_tp8_pv_join_t__v5ebb1b850396",
+    "ot_qwen_tp8_pv_join_t__vde688492fadf"
+   ],
+   "findings": [
+    {
+     "reason": "WAIT-PLAN-VISUAL: missing fresh plan image verdict for qwen_kvsys/kv3_pc_v1__cl7f648944__r8e7d31598 form 27c785e356a3fc15884220c819d87d772b808571d9af696c358fc425cf7d90a2; request (request not written ",
+     "type": "kv3_pc_v1__cl7f648944__r8e7d31598"
+    }
+   ],
+   "in_flight": [],
+   "n_only_items": 63,
+   "other_skips": {},
+   "resign_not_picked": {
+    "kv3_io_cor": "SKIP state SIGNED not in take_states",
+    "kv3_io_cor_v1": "SKIP state SIGNED not in take_states",
+    "kv3_io_ft": "SKIP state SIGNED not in take_states",
+    "kv3_io_ft_v1": "SKIP state SIGNED not in take_states"
+   },
+   "verdict": "REPORT",
+   "why": "APPLY-GUARD: only_items that cannot launch: kv3_pc_v1__cl7f648944__r8e7d31598 [WAIT-PLAN-VISUAL: missing fresh plan image verdict for qwen_kvsys/kv3_pc_v1__cl7f648944__r8e7d31598 form 27c785e356a3fc15884220c819d87d772b808571d9af696c358fc425cf7d90a2; request (request not written ]"
+  },
+  "bound_params": {
+   "advisory": true,
+   "findings": [],
+   "n": 0,
+   "verdict": "PASS"
+  },
+  "contained": {
+   "findings": [],
+   "verdict": "PASS"
+  },
+  "dry_gen": {
+   "dir": "/home/ubuntu/.local/state/publish-gate/qwen_kvsys/b35088b5cabd/kv3_sys_c",
+   "gen_host": "epyc10",
+   "item": "kv3_sys_c",
+   "kind": "type",
+   "origin": "/home/ubuntu/.local/state/publish-gate/qwen_kvsys/b35088b5cabd/kv3_sys_c/published_gen_origin.json",
+   "origin_sha256": "1129bc4b9b8118dcb887e3c023c8a7c58422657e2f6b36ed48f85c0ff1cf44e3",
+   "preflight_fail_advisory": null,
+   "proof_kind": "published-gen",
+   "rc": 0,
+   "result": "DRY-PASS",
+   "result_sha256": "bf7059c4506cc2562e0a91754a69a4876748d2bdc881223878136d259a1530f5",
+   "spec_sha256": "02694610b48b0983c4293b608b4ba63b50543b667a86d585cbab3679a3d03c41",
+   "spec_src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130",
+   "stage": "preflight",
+   "unit_log_sha256": "6a2f71f5631ea5c408b50ac1dc14f6dcd280cda6cff720f626171ae2218e3c59",
+   "verdict": "PASS"
+  },
+  "foreign_tree": {
+   "advisory": true,
+   "findings": [
+    "FOREIGN-TREE /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/bind.f names /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/rtl/bind_cells.sv (published tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402, not the candidate tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130)",
+    "FOREIGN-TREE /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/bind.f names /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/rtl/kv3_hg_part.sv (published tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402, not the candidate tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130)",
+    "FOREIGN-TREE /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/bind.f names /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/rtl/kv3_hg_v1__r889141819.sv (published tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402, not the candidate tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130)",
+    "FOREIGN-TREE /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/bind.f names /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/rtl/kv3_hg_v1__r88f4bfb40.sv (published tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402, not the candidate tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130)",
+    "FOREIGN-TREE /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/bind.f names /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/rtl/kv3_hg_v1__r8dffc461a.sv (published tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402, not the candidate tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130)",
+    "FOREIGN-TREE /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/bind.f names /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/rtl/kv3_hg_v1p2.sv (published tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402, not the candidate tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130)",
+    "FOREIGN-TREE /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/bind.f names /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/rtl/kv3_hg_v1p3__r81da466fe.sv (published tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402, not the candidate tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130)",
+    "FOREIGN-TREE /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/bind.f names /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/rtl/kv3_hg_v1p3__r838481cd7.sv (published tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402, not the candidate tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130)",
+    "FOREIGN-TREE /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/bind.f names /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/rtl/kv3_hg_v1p3__r8c662a835.sv (published tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402, not the candidate tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130)",
+    "FOREIGN-TREE /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/bind.f names /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/rtl/kv3_hg_v1p4.sv (published tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402, not the candidate tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130)",
+    "FOREIGN-TREE /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/bind.f names /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/rtl/kv3_hg_v1p5.sv (published tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402, not the candidate tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130)",
+    "FOREIGN-TREE /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/bind.f names /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/rtl/kv3_hg_v1p6.sv (published tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402, not the candidate tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130)",
+    "FOREIGN-TREE /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/bind.f names /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/rtl/kv3_hg_v3_part.sv (published tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402, not the candidate tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130)",
+    "FOREIGN-TREE /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/bind.f names /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/rtl/kv3_hgi_part.sv (published tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402, not the candidate tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130)",
+    "FOREIGN-TREE /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/bind.f names /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/rtl/kv3_hgi_v1__cl141fc26e.sv (published tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402, not the candidate tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130)",
+    "FOREIGN-TREE /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/bind.f names /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/rtl/kv3_hgi_v1__cl42bc8b12.sv (published tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402, not the candidate tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130)",
+    "FOREIGN-TREE /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/bind.f names /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/rtl/kv3_hgi_v2__cl2862d491.sv (published tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402, not the candidate tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130)",
+    "FOREIGN-TREE /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/bind.f names /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/rtl/kv3_hgi_v2__cle0015330.sv (published tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402, not the candidate tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130)",
+    "FOREIGN-TREE /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/bind.f names /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/rtl/kv3_hgi_v3_part.sv (published tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402, not the candidate tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130)",
+    "FOREIGN-TREE /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/bind.f names /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/rtl/kv3_hgi_v4_part.sv (published tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402, not the candidate tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130)",
+    "FOREIGN-TREE /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/bind.f names /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/rtl/kv3_hgi_v5_part.sv (published tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402, not the candidate tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130)",
+    "FOREIGN-TREE /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/bind.f names /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/rtl/kv3_hgi_v6_part.sv (published tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402, not the candidate tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130)",
+    "FOREIGN-TREE /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/bind.f names /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/rtl/kv3_hgi_v7_part.sv (published tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402, not the candidate tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130)",
+    "FOREIGN-TREE /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/bind.f names /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/rtl/kv3_hgi_v8_part.sv (published tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402, not the candidate tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130)",
+    "FOREIGN-TREE /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/bind.f names /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/rtl/kv3_hroot_part.sv (published tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402, not the candidate tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130)",
+    "FOREIGN-TREE /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/bind.f names /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/rtl/kv3_hub_C_part.sv (published tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402, not the candidate tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130)",
+    "FOREIGN-TREE /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/bind.f names /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/rtl/kv3_hub_Ei_part.sv (published tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402, not the candidate tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130)",
+    "FOREIGN-TREE /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/bind.f names /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/rtl/kv3_hub_Eo_part.sv (published tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402, not the candidate tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130)",
+    "FOREIGN-TREE /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/bind.f names /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/rtl/kv3_hub_Wi_part.sv (published tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402, not the candidate tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130)",
+    "FOREIGN-TREE /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/bind.f names /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/rtl/kv3_hub_Wo_part.sv (published tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402, not the candidate tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130)",
+    "FOREIGN-TREE /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/bind.f names /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/rtl/kv3_io_cor_part.sv (published tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402, not the candidate tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130)",
+    "FOREIGN-TREE /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/bind.f names /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/rtl/kv3_io_cor_v1_part.sv (published tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402, not the candidate tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130)",
+    "FOREIGN-TREE /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/bind.f names /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/rtl/kv3_io_ft_part.sv (published tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402, not the candidate tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130)",
+    "FOREIGN-TREE /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/bind.f names /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/rtl/kv3_io_ft_v1_part.sv (published tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402, not the candidate tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130)",
+    "FOREIGN-TREE /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/bind.f names /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/rtl/kv3_pc__cl254f2e73__r872e39b5a.sv (published tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402, not the candidate tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130)",
+    "FOREIGN-TREE /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/bind.f names /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/rtl/kv3_pc__cl254f2e73__r8b421e514.sv (published tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402, not the candidate tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130)",
+    "FOREIGN-TREE /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/bind.f names /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/rtl/kv3_pc__cl5a95b461__r85c02c25c.sv (published tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402, not the candidate tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130)",
+    "FOREIGN-TREE /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/bind.f names /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/rtl/kv3_pc__cl5a95b461__r882954158.sv (published tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402, not the candidate tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130)",
+    "FOREIGN-TREE /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/bind.f names /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/rtl/kv3_pc_v1__cl23f6a148.sv (published tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402, not the candidate tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130)",
+    "FOREIGN-TREE /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/bind.f names /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/rtl/kv3_pc_v1__cl4ea58a5c__r828e1c2a5.sv (published tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402, not the candidate tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130)"
+   ],
+   "n": 96,
+   "verdict": "ADVISORY"
+  },
+  "hashes": {
+   "findings": [],
+   "verdict": "PASS",
+   "views": 83
+  },
+  "peer_abi": {
+   "descriptors": {
+    "head": {
+     "hdr_ot_pdie_serdes": "10b8a9f1c22e",
+     "hdr_ot_s81_kp4_dec": "112c03d7bab8",
+     "hdr_ot_s81_kp4_enc": "88591fc41677",
+     "known": true,
+     "kp4_common": "261a00d6db06",
+     "link_dir": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w14a_1130/rtl/dsrom_sys/s81_link",
+     "role": "head",
+     "serdes_header": "module ot_pdie_serdes #(parameter integer PMA_LAT = 4, parameter integer EMUT = 0, parameter integer DMUT = 0, parameter integer DNGB = 4,"
+    },
+    "kv": {
+     "OBS1_COMPAT": 1,
+     "file": "kv3_sys_c_part.sv",
+     "known": true,
+     "lanelat": {
+      "TXDP_K_bound": [
+       174,
+       162,
+       155,
+       3
+      ],
+      "TXDP_K_derived": [
+       174,
+       162,
+       155,
+       3
+      ],
+      "known": true,
+      "landing_table": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/bus_groups.json",
+      "legs": {
+       "EMB_RT": {
+        "ages": [
+         [
+          87
+         ],
+         [
+          65
+         ]
+        ],
+        "lanes": [
+         "L356",
+         "L1524",
+         "L1525"
+        ],
+        "sets": [
+         [
+          "d2d_kv",
+          "hub_Wi",
+          "kvs_emb"
+         ],
+         [
+          "kvs_emb",
+          "sys_c",
+          "d2d_kv"
+         ]
+        ],
+        "value": 152,
+        "why": null
+       },
+       "HOST_REC_RT": {
+        "ages": [
+         [
+          88
+         ],
+         [
+          70
+         ]
+        ],
+        "lanes": [
+         "L354",
+         "L751"
+        ],
+        "sets": [
+         [
+          "d2d_kv",
+          "hub_Wi",
+          "host"
+         ],
+         [
+          "host",
+          "sys_c",
+          "d2d_kv"
+         ]
+        ],
+        "value": 158,
+        "why": null
+       },
+       "KS_RXP": {
+        "ages": [
+         [
+          95
+         ]
+        ],
+        "lanes": [
+         "L345",
+         "L346",
+         "L351"
+        ],
+        "sets": [
+         [
+          "kvs_attn",
+          "sys_c",
+          "d2d_kv"
+         ]
+        ],
+        "value": 95,
+        "why": null
+       },
+       "KS_RXV": {
+        "ages": [
+         [
+          95
+         ]
+        ],
+        "lanes": [
+         "L351"
+        ],
+        "sets": [
+         [
+          "kvs_attn",
+          "sys_c",
+          "d2d_kv"
+         ]
+        ],
+        "value": 95,
+        "why": null
+       },
+       "KS_TXB": {
+        "ages": [
+         [
+          93
+         ]
+        ],
+        "lanes": [
+         "L341"
+        ],
+        "sets": [
+         [
+          "kvs_attn",
+          "sys_c",
+          "d2d_kv"
+         ]
+        ],
+        "value": 93,
+        "why": null
+       },
+       "KS_TXK": {
+        "ages": [
+         [
+          93
+         ]
+        ],
+        "lanes": [
+         "L342"
+        ],
+        "sets": [
+         [
+          "kvs_attn",
+          "sys_c",
+          "d2d_kv"
+         ]
+        ],
+        "value": 93,
+        "why": null
+       },
+       "KS_TXS": {
+        "ages": [
+         [
+          93
+         ]
+        ],
+        "lanes": [
+         "L343"
+        ],
+        "sets": [
+         [
+          "kvs_attn",
+          "sys_c",
+          "d2d_kv"
+         ]
+        ],
+        "value": 93,
+        "why": null
+       },
+       "RESULT_AT_HOST": {
+        "ages": [
+         [
+          88
+         ]
+        ],
+        "lanes": [
+         "L349",
+         "L350"
+        ],
+        "sets": [
+         [
+          "host",
+          "sys_c",
+          "d2d_kv"
+         ]
+        ],
+        "value": 88,
+        "why": null
+       },
+       "SK_TXP": {
+        "ages": [
+         [
+          77
+         ]
+        ],
+        "lanes": [
+         "L1427"
+        ],
+        "sets": [
+         [
+          "d2d_kv",
+          "hub_C",
+          "kvs_attn"
+         ]
+        ],
+        "value": 77,
+        "why": null
+       },
+       "SK_TXV": {
+        "ages": [
+         [
+          77
+         ]
+        ],
+        "lanes": [
+         "L1428"
+        ],
+        "sets": [
+         [
+          "d2d_kv",
+          "hub_C",
+          "kvs_attn"
+         ]
+        ],
+        "value": 77,
+        "why": null
+       }
+      },
+      "mode": "bound",
+      "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130/physical/die_plan/qwen_kvsys/plan_of_record/plan_C2_LOCKUP_CLOSEGATE.json"
+     },
+     "module": "qkd_d2d_static_sfm",
+     "params": {
+      "FEG": "1",
+      "NL": "2",
+      "NTX": "3",
+      "OBS1_COMPAT": "1",
+      "SAFE_RC": "1",
+      "SRAMV": "2",
+      "TXDP": "32'h039ba2ae"
+     },
+     "role": "kv",
+     "status_rx_accepts": [
+      "legacy",
+      "v1"
+     ]
+    },
+    "qc": {
+     "file": "qfd_qc_glue_part.sv",
+     "known": true,
+     "lanelat": {
+      "CAL_OFS": -8,
+      "TXDP_C": [
+       19,
+       18,
+       1,
+       21
+      ],
+      "TXDP_K": [
+       174,
+       162,
+       155,
+       3
+      ],
+      "die_stages": {
+       "CS_RXP": 7,
+       "CS_RXV": 7,
+       "CS_TXS": 7,
+       "CS_X3S": 8,
+       "KS_RXP": 95,
+       "KS_RXV": 95,
+       "KS_TXB": 93,
+       "KS_TXK": 93,
+       "KS_TXS": 93,
+       "SC_TX": 8,
+       "SC_X3": 8,
+       "SK_TXP": 77,
+       "SK_TXV": 77
+      },
+      "how": "included by the QC calendar producer",
+      "image": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002j_1130/rtl/qwen_sys/d2d_static_20261015/d2d_cal_image_qc_pair.svh",
+      "image_sha": "14faef2260a2",
+      "k0_consistent": true,
+      "known": true,
+      "legs": {
+       "EMB_RT": 152,
+       "HOST_REC_RT": 158,
+       "KS_RXP": 95,
+       "KS_RXV": 95,
+       "KS_TXB": 93,
+       "KS_TXK": 93,
+       "KS_TXS": 93,
+       "RESULT_AT_HOST": 158,
+       "SK_TXP": 77,
+       "SK_TXV": 77
+      }
+     },
+     "module": "qfd_d2d_static_ovl_sf7_obs1",
+     "params": {
+      "HEAD_CONTEXT": "1",
+      "TXDP": "32'h15011213"
+     },
+     "role": "qc",
+     "status_tx": "v1"
+    },
+    "s81": {
+     "hdr_ot_pdie_serdes": "10b8a9f1c22e",
+     "hdr_ot_s81_kp4_dec": "112c03d7bab8",
+     "hdr_ot_s81_kp4_enc": "88591fc41677",
+     "known": true,
+     "kp4_common": "261a00d6db06",
+     "link_dir": "/srv/opentallas-scratch2/claude/s81-allfix-int/compose/c10b_r7_lpad_1125/r11_pineol_die_bind_1125/cut2100/source_c10b_r11_int_r2_cut2100_v6_1126_sixbins/rtl/dsrom_sys/s81_link",
+     "role": "s81",
+     "serdes_header": "module ot_pdie_serdes #(parameter integer PMA_LAT = 4, parameter integer EMUT = 0, parameter integer DMUT = 0, parameter integer DNGB = 4,"
+    }
+   },
+   "die": "qwen_kvsys",
+   "n": 2,
+   "pairs": [
+    {
+     "detail": "QC qfd_d2d_static_ovl_sf7_obs1 status_tx=v1; KV qkd_d2d_static_sfm OBS1_COMPAT=1 accepts=['legacy', 'v1']",
+     "fix_side": "",
+     "pair": "QC-KV:status",
+     "state": "MATCH"
+    },
+    {
+     "detail": "KV bound legs vs QC image d2d_cal_image_qc_pair.svh@14faef2260a2: KS_RXV=95/95:MATCH, KS_RXP=95/95:MATCH, KS_TXS=93/93:MATCH, KS_TXK=93/93:MATCH, KS_TXB=93/93:MATCH, SK_TXV=77/77:MATCH, SK_TXP=77/77:MATCH, HOST_REC_RT=158/158:MATCH, EMB_RT=152/152:MATCH, RESULT_AT_HOST=88/158:MATCH; TXDP_K bound [174, 162, 155, 3] image [174, 162, 155, 3]",
+     "fix_side": "",
+     "lanes": {
+      "L1427": {
+       "aligned_with": [
+        "SK_TXV"
+       ],
+       "bound": [
+        72
+       ],
+       "headroom": 5,
+       "landed": [
+        77
+       ],
+       "member_of": [
+        "SK_TXP"
+       ],
+       "sinks": [
+        "d2d_kv.att_tx_payload"
+       ],
+       "state": "MATCH"
+      },
+      "L1428": {
+       "aligned_with": [
+        "SK_TXP"
+       ],
+       "bound": [
+        77
+       ],
+       "headroom": -5,
+       "landed": [
+        77
+       ],
+       "member_of": [
+        "SK_TXV"
+       ],
+       "sinks": [
+        "d2d_kv.att_tx_v"
+       ],
+       "state": "MATCH"
+      },
+      "L1445": {
+       "aligned_with": [],
+       "bound": [
+        78
+       ],
+       "headroom": null,
+       "landed": [
+        80
+       ],
+       "member_of": [],
+       "sinks": [
+        "d2d_kv.kvn_compiled_generation",
+        "d2d_kv.kvn_compiled_identity"
+       ],
+       "state": "LOCAL"
+      },
+      "L1451": {
+       "aligned_with": [],
+       "bound": [
+        78
+       ],
+       "headroom": null,
+       "landed": [
+        78
+       ],
+       "member_of": [],
+       "sinks": [
+        "d2d_kv.kv_active_local"
+       ],
+       "state": "LOCAL"
+      },
+      "L1452": {
+       "aligned_with": [],
+       "bound": [
+        78
+       ],
+       "headroom": null,
+       "landed": [
+        78
+       ],
+       "member_of": [],
+       "sinks": [
+        "d2d_kv.kv_drained_local"
+       ],
+       "state": "LOCAL"
+      },
+      "L1453": {
+       "aligned_with": [],
+       "bound": [
+        78
+       ],
+       "headroom": null,
+       "landed": [
+        78
+       ],
+       "member_of": [],
+       "sinks": [
+        "d2d_kv.kv_flush_local"
+       ],
+       "state": "LOCAL"
+      },
+      "L1524": {
+       "aligned_with": [],
+       "bound": [
+        60
+       ],
+       "headroom": null,
+       "landed": [
+        65
+       ],
+       "member_of": [
+        "EMB_RT"
+       ],
+       "sinks": [
+        "d2d_kv.emb_tx_payload"
+       ],
+       "state": "MATCH"
+      },
+      "L1525": {
+       "aligned_with": [],
+       "bound": [
+        65
+       ],
+       "headroom": null,
+       "landed": [
+        65
+       ],
+       "member_of": [
+        "EMB_RT"
+       ],
+       "sinks": [
+        "d2d_kv.emb_tx_v"
+       ],
+       "state": "MATCH"
+      },
+      "L2047": {
+       "aligned_with": [
+        "HOST_REC_RT",
+        "EMB_RT",
+        "RESULT_AT_HOST"
+       ],
+       "bound": [
+        88
+       ],
+       "headroom": -1,
+       "landed": [
+        88,
+        90
+       ],
+       "member_of": [],
+       "sinks": [
+        "host.abort_drained",
+        "kvs_emb.d2d__svc"
+       ],
+       "state": "MATCH"
+      },
+      "L341": {
+       "aligned_with": [
+        "KS_RXV",
+        "KS_RXP",
+        "KS_TXS",
+        "KS_TXK"
+       ],
+       "bound": [
+        87
+       ],
+       "headroom": 6,
+       "landed": [
+        93
+       ],
+       "member_of": [
+        "KS_TXB"
+       ],
+       "sinks": [
+        "kvs_attn.d2d__att_tx_beat"
+       ],
+       "state": "MATCH"
+      },
+      "L342": {
+       "aligned_with": [
+        "KS_RXV",
+        "KS_RXP",
+        "KS_TXS",
+        "KS_TXB"
+       ],
+       "bound": [
+        87
+       ],
+       "headroom": 6,
+       "landed": [
+        93
+       ],
+       "member_of": [
+        "KS_TXK"
+       ],
+       "sinks": [
+        "kvs_attn.d2d__att_tx_kind"
+       ],
+       "state": "MATCH"
+      },
+      "L343": {
+       "aligned_with": [
+        "KS_RXV",
+        "KS_RXP",
+        "KS_TXK",
+        "KS_TXB"
+       ],
+       "bound": [
+        87
+       ],
+       "headroom": 6,
+       "landed": [
+        93
+       ],
+       "member_of": [
+        "KS_TXS"
+       ],
+       "sinks": [
+        "kvs_attn.d2d__att_tx_slot"
+       ],
+       "state": "MATCH"
+      },
+      "L344": {
+       "aligned_with": [
+        "HOST_REC_RT",
+        "EMB_RT",
+        "RESULT_AT_HOST"
+       ],
+       "bound": [
+        75
+       ],
+       "headroom": 13,
+       "landed": [
+        88,
+        90
+       ],
+       "member_of": [],
+       "sinks": [
+        "host.abort_drained",
+        "kvs_emb.d2d__svc"
+       ],
+       "state": "MATCH"
+      },
+      "L345": {
+       "aligned_with": [
+        "KS_RXV",
+        "KS_TXS",
+        "KS_TXK",
+        "KS_TXB"
+       ],
+       "bound": [
+        90
+       ],
+       "headroom": 5,
+       "landed": [
+        95
+       ],
+       "member_of": [
+        "KS_RXP"
+       ],
+       "sinks": [
+        "kvs_attn.d2d__rx_payload"
+       ],
+       "state": "MATCH"
+      },
+      "L346": {
+       "aligned_with": [
+        "KS_RXV",
+        "KS_TXS",
+        "KS_TXK",
+        "KS_TXB"
+       ],
+       "bound": [
+        95
+       ],
+       "headroom": 0,
+       "landed": [
+        95
+       ],
+       "member_of": [
+        "KS_RXP"
+       ],
+       "sinks": [
+        "kvs_attn.d2d__rx_payload"
+       ],
+       "state": "MATCH"
+      },
+      "L347": {
+       "aligned_with": [
+        "HOST_REC_RT",
+        "EMB_RT",
+        "RESULT_AT_HOST"
+       ],
+       "bound": [
+        75
+       ],
+       "headroom": 13,
+       "landed": [
+        88,
+        90
+       ],
+       "member_of": [],
+       "sinks": [
+        "host.abort_drained",
+        "kvs_emb.d2d__svc"
+       ],
+       "state": "MATCH"
+      },
+      "L348": {
+       "aligned_with": [
+        "HOST_REC_RT",
+        "EMB_RT",
+        "RESULT_AT_HOST"
+       ],
+       "bound": [
+        75
+       ],
+       "headroom": 13,
+       "landed": [
+        88,
+        90
+       ],
+       "member_of": [],
+       "sinks": [
+        "host.abort_drained",
+        "host.crom_fault",
+        "kvs_emb.d2d__svc"
+       ],
+       "state": "MATCH"
+      },
+      "L349": {
+       "aligned_with": [
+        "HOST_REC_RT",
+        "EMB_RT"
+       ],
+       "bound": [
+        74
+       ],
+       "headroom": 14,
+       "landed": [
+        88,
+        90
+       ],
+       "member_of": [
+        "RESULT_AT_HOST"
+       ],
+       "sinks": [
+        "host.engine_result_cause",
+        "host.engine_result_cycles",
+        "kvs_emb.d2d__svc"
+       ],
+       "state": "MATCH"
+      },
+      "L350": {
+       "aligned_with": [
+        "HOST_REC_RT",
+        "EMB_RT"
+       ],
+       "bound": [
+        82
+       ],
+       "headroom": 5,
+       "landed": [
+        87,
+        88,
+        90
+       ],
+       "member_of": [
+        "RESULT_AT_HOST"
+       ],
+       "sinks": [
+        "host.engine_result_cycles",
+        "host.engine_result_done",
+        "host.engine_result_fault",
+        "host.engine_result_gen",
+        "host.engine_result_tag",
+        "host.engine_result_token"
+       ],
+       "state": "MATCH"
+      },
+      "L351": {
+       "aligned_with": [
+        "KS_TXS",
+        "KS_TXK",
+        "KS_TXB"
+       ],
+       "bound": [
+        94
+       ],
+       "headroom": 1,
+       "landed": [
+        95
+       ],
+       "member_of": [
+        "KS_RXV",
+        "KS_RXP"
+       ],
+       "sinks": [
+        "kvs_attn.d2d__rx_payload",
+        "kvs_attn.d2d__srx",
+        "kvs_ctl.d2d__srx"
+       ],
+       "state": "MATCH"
+      },
+      "L352": {
+       "aligned_with": [
+        "KS_RXV",
+        "KS_RXP",
+        "KS_TXS",
+        "KS_TXK",
+        "KS_TXB"
+       ],
+       "bound": [
+        91
+       ],
+       "headroom": 4,
+       "landed": [
+        95
+       ],
+       "member_of": [],
+       "sinks": [
+        "kvs_attn.d2d__srx",
+        "kvs_ctl.d2d__srx"
+       ],
+       "state": "MATCH"
+      },
+      "L353": {
+       "aligned_with": [
+        "KS_RXV",
+        "KS_RXP",
+        "KS_TXS",
+        "KS_TXK",
+        "KS_TXB"
+       ],
+       "bound": [
+        95
+       ],
+       "headroom": 0,
+       "landed": [
+        95,
+        97
+       ],
+       "member_of": [],
+       "sinks": [
+        "kvs_attn.d2d__srx",
+        "kvs_ctl.d2d__kvn_word_generation",
+        "kvs_ctl.d2d__kvn_word_identity",
+        "kvs_ctl.d2d__skw",
+        "kvs_ctl.d2d__srx",
+        "seq__u_core.kvn_word_tag"
+       ],
+       "state": "MATCH"
+      },
+      "L354": {
+       "aligned_with": [
+        "EMB_RT",
+        "RESULT_AT_HOST"
+       ],
+       "bound": [
+        84
+       ],
+       "headroom": 4,
+       "landed": [
+        88,
+        90
+       ],
+       "member_of": [
+        "HOST_REC_RT"
+       ],
+       "sinks": [
+        "host.record_rx",
+        "host.record_rx_v",
+        "host.record_send_kind",
+        "host.record_witness_slot",
+        "host.transport_fault",
+        "kvs_emb.d2d__svc"
+       ],
+       "state": "MATCH"
+      },
+      "L355": {
+       "aligned_with": [],
+       "bound": [
+        90
+       ],
+       "headroom": null,
+       "landed": [
+        90,
+        93
+       ],
+       "member_of": [],
+       "sinks": [
+        "kvs_ctl.d2d__svc",
+        "seq__u_core.svc_h"
+       ],
+       "state": "LOCAL"
+      },
+      "L356": {
+       "aligned_with": [
+        "HOST_REC_RT",
+        "RESULT_AT_HOST"
+       ],
+       "bound": [
+        87
+       ],
+       "headroom": 1,
+       "landed": [
+        87,
+        88,
+        90
+       ],
+       "member_of": [
+        "EMB_RT"
+       ],
+       "sinks": [
+        "host.transport_fault",
+        "kvs_emb.d2d__emb_tx_slot",
+        "kvs_emb.d2d__svc"
+       ],
+       "state": "MATCH"
+      },
+      "L643": {
+       "aligned_with": [
+        "HOST_REC_RT"
+       ],
+       "bound": [
+        70
+       ],
+       "headroom": 7,
+       "landed": [
+        77
+       ],
+       "member_of": [],
+       "sinks": [
+        "d2d_kv.host_boot_begin"
+       ],
+       "state": "MATCH"
+      },
+      "L708": {
+       "aligned_with": [
+        "HOST_REC_RT"
+       ],
+       "bound": [
+        65
+       ],
+       "headroom": 5,
+       "landed": [
+        70
+       ],
+       "member_of": [],
+       "sinks": [
+        "d2d_kv.host_drained_local"
+       ],
+       "state": "MATCH"
+      },
+      "L746": {
+       "aligned_with": [
+        "HOST_REC_RT"
+       ],
+       "bound": [
+        75
+       ],
+       "headroom": null,
+       "landed": [
+        75
+       ],
+       "member_of": [],
+       "sinks": [
+        "d2d_kv.rst_n"
+       ],
+       "state": "MATCH"
+      },
+      "L749": {
+       "aligned_with": [
+        "HOST_REC_RT"
+       ],
+       "bound": [
+        70
+       ],
+       "headroom": -2,
+       "landed": [
+        70
+       ],
+       "member_of": [],
+       "sinks": [
+        "d2d_kv.host_link_reset_req",
+        "d2d_kv.host_recovery_clear"
+       ],
+       "state": "MATCH"
+      },
+      "L751": {
+       "aligned_with": [],
+       "bound": [
+        68
+       ],
+       "headroom": null,
+       "landed": [
+        70
+       ],
+       "member_of": [
+        "HOST_REC_RT"
+       ],
+       "sinks": [
+        "d2d_kv.record_tx",
+        "d2d_kv.record_tx_observed_v"
+       ],
+       "state": "MATCH"
+      },
+      "L752": {
+       "aligned_with": [
+        "HOST_REC_RT"
+       ],
+       "bound": [
+        70
+       ],
+       "headroom": 2,
+       "landed": [
+        72
+       ],
+       "member_of": [],
+       "sinks": [
+        "d2d_kv.status_epoch16"
+       ],
+       "state": "MATCH"
+      }
+     },
+     "legs": [
+      {
+       "image": 95,
+       "kv": 95,
+       "lanes": [
+        "L351"
+       ],
+       "law": "seam: anchor + landed - as-built of the d2d_kv <-> kvs_attn bundle (QC image die stages, K half)",
+       "leg": "KS_RXV",
+       "state": "MATCH",
+       "why": "equal"
+      },
+      {
+       "image": 95,
+       "kv": 95,
+       "lanes": [
+        "L345",
+        "L346",
+        "L351"
+       ],
+       "law": "seam: anchor + landed - as-built of the d2d_kv <-> kvs_attn bundle (QC image die stages, K half)",
+       "leg": "KS_RXP",
+       "state": "MATCH",
+       "why": "equal"
+      },
+      {
+       "image": 93,
+       "kv": 93,
+       "lanes": [
+        "L343"
+       ],
+       "law": "seam: anchor + landed - as-built of the d2d_kv <-> kvs_attn bundle (QC image die stages, K half)",
+       "leg": "KS_TXS",
+       "state": "MATCH",
+       "why": "equal"
+      },
+      {
+       "image": 93,
+       "kv": 93,
+       "lanes": [
+        "L342"
+       ],
+       "law": "seam: anchor + landed - as-built of the d2d_kv <-> kvs_attn bundle (QC image die stages, K half)",
+       "leg": "KS_TXK",
+       "state": "MATCH",
+       "why": "equal"
+      },
+      {
+       "image": 93,
+       "kv": 93,
+       "lanes": [
+        "L341"
+       ],
+       "law": "seam: anchor + landed - as-built of the d2d_kv <-> kvs_attn bundle (QC image die stages, K half)",
+       "leg": "KS_TXB",
+       "state": "MATCH",
+       "why": "equal"
+      },
+      {
+       "image": 77,
+       "kv": 77,
+       "lanes": [
+        "L1428"
+       ],
+       "law": "seam: anchor + landed - as-built of the d2d_kv <-> kvs_attn bundle (QC image die stages, K half)",
+       "leg": "SK_TXV",
+       "state": "MATCH",
+       "why": "equal"
+      },
+      {
+       "image": 77,
+       "kv": 77,
+       "lanes": [
+        "L1427"
+       ],
+       "law": "seam: anchor + landed - as-built of the d2d_kv <-> kvs_attn bundle (QC image die stages, K half)",
+       "leg": "SK_TXP",
+       "state": "MATCH",
+       "why": "equal"
+      },
+      {
+       "image": 158,
+       "kv": 158,
+       "lanes": [
+        "L354",
+        "L751"
+       ],
+       "law": "landed d2d_kv.record_send_kind/witness_slot -> HOST + HOST.record_tx(_observed_v) -> d2d_kv; image: TXDP_K[1] - 2 - PR 2 (QC WITNESS slots move with it)",
+       "leg": "HOST_REC_RT",
+       "state": "MATCH",
+       "why": "equal"
+      },
+      {
+       "image": 152,
+       "kv": 152,
+       "lanes": [
+        "L356",
+        "L1524",
+        "L1525"
+       ],
+       "law": "landed d2d_kv.emb_tx_slot -> kvs_emb + kvs_emb.rowtx__emb_tx_v/payload -> d2d_kv; image: TXDP_K[2] - 1 - PR 2",
+       "leg": "EMB_RT",
+       "state": "MATCH",
+       "why": "equal"
+      },
+      {
+       "image": 158,
+       "kv": 88,
+       "lanes": [
+        "L349",
+        "L350"
+       ],
+       "law": "landed d2d_kv.engine_result_* -> HOST <= image host_stages (= HOST_REC_RT): the QC CONTEXT slot assumes RESULT(n) at the KV HOST by then (d2d_link_calendar.context_slot)",
+       "leg": "RESULT_AT_HOST",
+       "state": "MATCH",
+       "why": "88 <= 158 (slack 70)"
+      },
+      {
+       "image": [
+        174,
+        162,
+        155,
+        3
+       ],
+       "kv": [
+        174,
+        162,
+        155,
+        3
+       ],
+       "lanes": [],
+       "leg": "TXDP_K_bound",
+       "state": "MATCH",
+       "why": "KV u_d2d_kv TXDP parameter vs the QC-held image D2D_TXDP_K (both dies must bind one image)"
+      }
+     ],
+     "pair": "QC-KV:lanelat",
+     "slack_legs": [],
+     "state": "MATCH"
+    }
+   ],
+   "verdict": "PASS"
+  },
+  "pre_g0": {
+   "baseline": {
+    "inherited": false,
+    "verdict": "PASS"
+   },
+   "g0_rc": 0,
+   "g0_report": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/pubgate/g0-i0hoh8kq/g0_report.json",
+   "pre_rc": 0,
+   "report_only": {
+    "lines": [],
+    "n": 0
+   },
+   "reset_solved": false,
+   "seconds": {
+    "g0": 222.7,
+    "pre": 356.3
+   },
+   "tail": "PRE: not blocking; routed timing decides)\nTAP-LIMIT-INFO kv3_io_cor: grid+explicit tap clk_t47 load=0/1500, radius=0/200.0, empty=True (info: not blocking; routed timing decides)\nTAP-LIMIT-INFO kv3_io_ft: grid+explicit tap clk_t34 load=0/1500, radius=0/200.0, empty=True (info: not blocking; routed timing decides)\nTAP-LIMIT-INFO kv3_io_ft_v1: grid+explicit tap clk_t35 load=0/1500, radius=0/200.0, empty=True (info: not blocking; routed timing decides)\nTAP-LIMIT-INFO kv3_pc__cl254f2e73__r872e39b5a: grid+explicit tap clk_t76 load=0/1200, radius=0/200.0, empty=True (info: not blocking; routed timing decides)\nTAP-LIMIT-INFO kv3_pc__cl254f2e73__r8b421e514: grid+explicit tap clk_t76 load=0/1200, radius=0/200.0, empty=True (info: not blocking; routed timing decides)\nTAP-LIMIT-INFO kv3_sys_c: grid+explicit tap clk_t107 load=0/1200, radius=0/200.0, empty=True (info: not blocking; routed timing decides)\n\nG0: not blocking; routed timing decides)\nTAP-LIMIT-INFO kv3_io_cor: grid+explicit tap clk_t47 load=0/1500, radius=0/200.0, empty=True (info: not blocking; routed timing decides)\nTAP-LIMIT-INFO kv3_io_ft: grid+explicit tap clk_t34 load=0/1500, radius=0/200.0, empty=True (info: not blocking; routed timing decides)\nTAP-LIMIT-INFO kv3_io_ft_v1: grid+explicit tap clk_t35 load=0/1500, radius=0/200.0, empty=True (info: not blocking; routed timing decides)\nTAP-LIMIT-INFO kv3_pc__cl254f2e73__r872e39b5a: grid+explicit tap clk_t76 load=0/1200, radius=0/200.0, empty=True (info: not blocking; routed timing decides)\nTAP-LIMIT-INFO kv3_pc__cl254f2e73__r8b421e514: grid+explicit tap clk_t76 load=0/1200, radius=0/200.0, empty=True (info: not blocking; routed timing decides)\nTAP-LIMIT-INFO kv3_sys_c: grid+explicit tap clk_t107 load=0/1200, radius=0/200.0, empty=True (info: not blocking; routed timing decides)\n",
+   "tools": "rt",
+   "tools_dir": "/srv/opentallas-scratch2/claude/rt/9cd17f1bc9fc/tools/die_plan",
+   "verdict": "PASS"
+  },
+  "schema": {
+   "rc": 0,
+   "tail": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130/physical/die_plan/qwen_kvsys/plan_of_record/plan_C2_LOCKUP_CLOSEGATE.json: PASS (0 errors)\n",
+   "verdict": "PASS"
+  },
+  "topology": {
+   "failed": [],
+   "held_preexisting": [],
+   "kit_rtl_unverified": [],
+   "n_cached": 92,
+   "n_failed": 0,
+   "n_pass": 93,
+   "n_types": 93,
+   "result": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/pubgate/topology_dry.json",
+   "seconds": 49.1,
+   "types_failed": [],
+   "verdict": "PASS",
+   "why": ""
+  }
+ },
+ "die": "qwen_kvsys",
+ "foreign_tree_scan": {
+  "asbuilts": [
+   "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/asbuilt_manifest_injected.json"
+  ],
+  "bind_out": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out",
+  "files": [
+   "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130/physical/die_plan/qwen_kvsys/plan_of_record/sidecar_a5t9_g6_static_io_pc_pv_1126.json",
+   "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/bind.f",
+   "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130064402/_postbind/out/asbuilt_manifest_injected.json"
+  ]
+ },
+ "gate_s": 889.3,
+ "hosts": [
+  "epyc10",
+  "epyc8",
+  "intel1",
+  "epyc7",
+  "epyc9",
+  "epyc13",
+  "intel2"
+ ],
+ "item": "kv3_sys_c",
+ "manifest_hash": "b35088b5cabd65fe7d225768aa182e1cedb25db29bf0fc963f90452c87c23a1e",
+ "peer_abi_peers": {
+  "qwen_compute": [
+   "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002j_1130",
+   "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002j_1130_bind_1130044835"
+  ],
+  "s81": [
+   "/srv/opentallas-scratch2/claude/s81-allfix-int/compose/c10b_r7_lpad_1125/r11_pineol_die_bind_1125/cut2100/source_c10b_r11_int_r2_cut2100_v6_1126_sixbins",
+   "/srv/opentallas-scratch2/claude/s81-allfix-int/compose/c10b_r7_lpad_1125/r11_pineol_die_bind_1125/cut2100/source_c10b_r11_int_r2_cut2100_v6_1126_sixbins_bind_11261825sixbins"
+  ],
+  "s81_head": [
+   "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w14a_1130",
+   null
+  ]
+ },
+ "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130/physical/die_plan/qwen_kvsys/plan_of_record/plan_C2_LOCKUP_CLOSEGATE.json",
+ "plan_sha256": "c0d7e4edb5e93ef141f007d536ac906e77906e2ce0b764c028aeedbb648c6c38",
+ "policy": "slim-1129",
+ "pre_baseline": "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100f_core8n_1127/physical/die_plan/qwen_kvsys/plan_of_record/plan_a5t9_g6v6r3_c2100f_core8n_1127.json",
+ "record_file": "/home/ubuntu/coord/autopilot/publish_gate/qwen_kvsys/b35088b5cabd65fe7d225768aa182e1cedb25db29bf0fc963f90452c87c23a1e.json",
+ "remap_base": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130/physical/die_plan/qwen_kvsys/plan_of_record/plan_a5t9_g6v6r3_c2100g_c2_1130.json",
+ "rows_proofs": [],
+ "schema": "opentallas.publish_gate.v1",
+ "static_s": 409.1,
+ "t": 1796050814.4678373,
+ "topology_baseline": {
+  "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100f_core8n_1127/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126.json",
+  "bind_out": "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100f_core8n_1127_bind_1129215235",
+  "plan": "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100f_core8n_1127/physical/die_plan/qwen_kvsys/plan_of_record/plan_a5t9_g6v6r3_c2100f_core8n_1127.json",
+  "tree": "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100f_core8n_1127"
+ },
+ "tree": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130",
+ "verdict": "PASS"
+}
