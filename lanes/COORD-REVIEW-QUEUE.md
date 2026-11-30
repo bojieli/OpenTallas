@@ -34778,3 +34778,4 @@ FAILED [AUTOPILOT dd43dc306b63] 2026-11-30 14:31:24 PST AUTOPILOT -> KIT-WAVE-12
 - 2026-11-30 14:32 PST HOST-DOWN intel1 since 11-30 22:30 UTC: Timeout, server 185.8.107.41 not responding.
 - 2026-11-30 14:34 PST KIT-WAVE [qwen_compute] -> QC die owner (QC-INT-R3): 1 event(s): cbf_q01 route FAIL ROUTING (drt-nopath: drc 0 DRT-NOPATH net u_bound.u_cland_bc_i02/net229264: FAIL_route [ERROR DRT-0255] Maze Route cannot find path of net u_bound.u_cland_bc_i02/net2292) job dd43dc306b63
 - 2026-11-30 14:35 PST HOST-UP intel1 after 5 min
+- 2026-11-30 14:36 PST HOST-UP intel1 after 6 min
