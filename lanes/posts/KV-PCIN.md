@@ -2,3 +2,4 @@
 - 2026-11-29 19:14 PST DIED [kv-pcin] ot-run oth-ubuntu-2359475-1796008483 on outgoing-giraffe: rc=4 after 7 s, ended 03:14:45, log none, cmd: --mem 4 --threads 4 --disk 1 --priority die --hosts epyc8 --dir /srv/opentallas-scratch2/claude/kv-pcin -- python3 -m pytest -q -x test_core | class=NO-PATTERN cause=rc 4 after 7 s, no log
 - 2026-11-29 19:17 PST DONE [kv-pcin] ot-push-main otpush-outgoing-giraffe-2450774 on outgoing-giraffe: rc=0 after 35 s, ended 03:17:23, log none, cmd: ot-push-main 
 - 2026-11-29 19:30 PST DONE [kv-pcin] ot-run oth-ubuntu-3158040-1796009279 on outgoing-giraffe: rc=0 after 135 s, ended 03:30:07, log none, cmd: --mem 24 --threads 2 --disk 2 --priority die --hosts epyc8 --dir /srv/opentallas-scratch2/claude/kv-pcin -- bash sr1.sh
+- 2026-11-29 19:32 PST DONE [kv-pcin] ot-push-main otpush-outgoing-giraffe-3323404 on outgoing-giraffe: rc=0 after 40 s, ended 03:32:31, log none, cmd: ot-push-main 
