@@ -666,3 +666,13 @@ cut_local	die	class_id	count	basis	source	prev_count	prev_basis	move
 2026-11-28 21:58 PST	QC	OPEN-CLASSES	48	2205-owner-sweep	CLASS-TRACK-R3 owner/overdue sweep; items 501	48	2100-cut	FLAT
 2026-11-28 21:58 PST	KV	OPEN-CLASSES	39	2205-owner-sweep	CLASS-TRACK-R3 owner/overdue sweep; items 555	39	2100-cut	FLAT
 2026-11-28 21:58 PST	FLEET	OPEN-CLASSES	26	2205-owner-sweep	CLASS-TRACK-R3 owner/overdue sweep; items 169	26	2100-cut	FLAT
+2026-11-29 09:00 PST	S81	OPEN-CLASSES	86	0900-cut	recorded late 18:12 from the table at 08:36 (095e7edcf76); nothing applied at 09:00; items 2706; LOOP: no fall on any die; rises are registrations from new coverage	58	2100-cut	RISE
+2026-11-29 09:00 PST	HEAD	OPEN-CLASSES	62	0900-cut	recorded late 18:12 from the table at 08:36 (095e7edcf76); nothing applied at 09:00; items 483; LOOP: no fall on any die; rises are registrations from new coverage	46	2100-cut	RISE
+2026-11-29 09:00 PST	QC	OPEN-CLASSES	75	0900-cut	recorded late 18:12 from the table at 08:36 (095e7edcf76); nothing applied at 09:00; items 837; LOOP: no fall on any die; rises are registrations from new coverage	48	2100-cut	RISE
+2026-11-29 09:00 PST	KV	OPEN-CLASSES	70	0900-cut	recorded late 18:12 from the table at 08:36 (095e7edcf76); nothing applied at 09:00; items 858; LOOP: no fall on any die; rises are registrations from new coverage	39	2100-cut	RISE
+2026-11-29 09:00 PST	FLEET	OPEN-CLASSES	62	0900-cut	recorded late 18:12 from the table at 08:36 (095e7edcf76); nothing applied at 09:00; items 1967; LOOP: no fall on any die; rises are registrations from new coverage	26	2100-cut	RISE
+2026-11-29 18:12 PST	S81	OPEN-CLASSES	89	pre-2100	catch-up sweep before the 11-29 21:00 cut; items 2715; no review round ran 08:47-18:00, so a low new count is not convergence	86	0900-cut	RISE
+2026-11-29 18:12 PST	HEAD	OPEN-CLASSES	63	pre-2100	catch-up sweep before the 11-29 21:00 cut; items 497; no review round ran 08:47-18:00, so a low new count is not convergence	62	0900-cut	RISE
+2026-11-29 18:12 PST	QC	OPEN-CLASSES	77	pre-2100	catch-up sweep before the 11-29 21:00 cut; items 878; no review round ran 08:47-18:00, so a low new count is not convergence	75	0900-cut	RISE
+2026-11-29 18:12 PST	KV	OPEN-CLASSES	74	pre-2100	catch-up sweep before the 11-29 21:00 cut; items 867; no review round ran 08:47-18:00, so a low new count is not convergence	70	0900-cut	RISE
+2026-11-29 18:12 PST	FLEET	OPEN-CLASSES	66	pre-2100	catch-up sweep before the 11-29 21:00 cut; items 2467; no review round ran 08:47-18:00, so a low new count is not convergence	62	0900-cut	RISE
