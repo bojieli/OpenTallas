@@ -145,30 +145,30 @@
    "id": "PRE:qwen_compute:live-77f2",
    "kind": "die",
    "die": "qwen_compute",
-   "host": "intel1",
+   "host": "epyc10",
    "tier": "full",
    "timeout_s": 2400,
-   "cmd": "mkdir -p {work} && {qual}/../fleet/ot-run --priority plan --plan-job g0 --mem 8 --threads 4 --hosts intel1 --dir {work} -- bash {qual}/probes/die_compat.sh pre {rt} /srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126 physical/die_plan/qwen_compute/plan_of_record/zz_qc_forms_e_next_1126.json physical/die_plan/qwen_compute/qc_start_1106/runtime/zz_sidecar_n46r4_final_preview.json physical/die_plan/qwen_compute/qc_start_1106/runtime/asbuilt_c1p_1125.json - - {work} -",
+   "cmd": "mkdir -p {work} && {qual}/../fleet/ot-run --priority plan --plan-job g0 --mem 8 --threads 4 --hosts epyc10 --dir {work} -- bash {qual}/probes/die_compat.sh pre {rt} /srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126 physical/die_plan/qwen_compute/plan_of_record/zz_qc_forms_e_next_1126.json physical/die_plan/qwen_compute/qc_start_1106/runtime/zz_sidecar_n46r4_final_preview.json physical/die_plan/qwen_compute/qc_start_1106/runtime/asbuilt_c1p_1125.json - - {work} -",
    "class": "PRE on the live QC plan"
   },
   {
    "id": "G0:qwen_compute:live-77f2",
    "kind": "die",
    "die": "qwen_compute",
-   "host": "intel1",
+   "host": "epyc10",
    "tier": "full",
    "timeout_s": 2400,
-   "cmd": "mkdir -p {work} && {qual}/../fleet/ot-run --priority plan --plan-job g0 --mem 8 --threads 4 --hosts intel1 --dir {work} -- bash {qual}/probes/die_compat.sh g0 {rt} /srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126 physical/die_plan/qwen_compute/plan_of_record/zz_qc_forms_e_next_1126.json - - - - {work} -",
+   "cmd": "mkdir -p {work} && {qual}/../fleet/ot-run --priority plan --plan-job g0 --mem 8 --threads 4 --hosts epyc10 --dir {work} -- bash {qual}/probes/die_compat.sh g0 {rt} /srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126 physical/die_plan/qwen_compute/plan_of_record/zz_qc_forms_e_next_1126.json - - - - {work} -",
    "class": "G0 on the live QC plan"
   },
   {
    "id": "LAT:qwen_compute:live-77f2",
    "kind": "die",
    "die": "qwen_compute",
-   "host": "intel1",
+   "host": "epyc10",
    "tier": "full",
    "timeout_s": 1200,
-   "cmd": "mkdir -p {work} && {qual}/../fleet/ot-run --priority plan --plan-job latcheck --mem 8 --threads 4 --hosts intel1 --dir {work} -- bash {qual}/probes/die_compat.sh lat {rt} /srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126 physical/die_plan/qwen_compute/plan_of_record/zz_qc_forms_e_next_1126.json - physical/die_plan/qwen_compute/qc_start_1106/runtime/asbuilt_c1p_1125.json - /srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126_bind_1127093611 {work} -",
+   "cmd": "mkdir -p {work} && {qual}/../fleet/ot-run --priority plan --plan-job latcheck --mem 8 --threads 4 --hosts epyc10 --dir {work} -- bash {qual}/probes/die_compat.sh lat {rt} /srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126 physical/die_plan/qwen_compute/plan_of_record/zz_qc_forms_e_next_1126.json - physical/die_plan/qwen_compute/qc_start_1106/runtime/asbuilt_c1p_1125.json - /srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126_bind_1127093611 {work} -",
    "class": "LATCHECK on the QC bind of record"
   },
   {
