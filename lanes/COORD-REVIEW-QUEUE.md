@@ -33301,3 +33301,6 @@ FAILED [AUTOPILOT ddbe20d84d1a] 2026-11-30 03:48:16 PST AUTOPILOT -> KIT-WAVE-3:
   - epyc10 pid 3211864 91 h lane QC-INT-R2-SUC (last post 80 h ago): bash -c until grep -q "ot-run: RAN" /srv/opentallas-scratch2/claude/QC-INT-R2-SUC/w/gate.otrun.log; do sleep 3
   - epyc10 pid 3326488 90 h lane QC-INT-R2-SUC (last post 80 h ago): bash -c until grep -q "ot-run: RAN" /srv/opentallas-scratch2/claude/QC-INT-R2-SUC/w/run4.log; do sleep 5; done
   - epyc10 pid 3683219 90 h lane QC-INT-R2-TOOLS (last post 82 h ago): bash -c cd /srv/opentallas-scratch2/claude/QC-INT-R2-TOOLS/wt && until grep -q "^rc=" /srv/opentallas-scratch2
+- 2026-11-30 04:17 PST WATCH [S81-INT-R3 -> S81-COLUMN; cc COORD] 11-30 04:17 PST replay col_h9_r2__t1__clc9ad8f7e__pv45d0c698 on epyc8 ended: ot-run: RAN on epyc8 (unit oth-ubuntu-1899056-1796007840): exit 143 | SKIP LAUNCH-GATES no-module
+  LEC_ASYNC stale proof state: kit moved from /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/items/col_h9_r2__t1__clc9ad8f7e__pv45d0c698/gen/col_h9_r2__t1__clc9ad8f7e__pv45d0c698 to /srv/opentallas-scratch2/claude/S81-COLUMN/replay/col_h9_r2__t1__clc9ad8f7e__pv45d0c69
+  ot-run: RAN on epyc8 (unit oth-ubuntu-1899056-1796007840): exit 143
