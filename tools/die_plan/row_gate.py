@@ -725,6 +725,22 @@ def gate(a):
     prel = os.path.relpath(plan, tree)
     benv = dict(base_env, OT_PLAN_GATE_PRE="off")              # PRE-DIFF below is this gate's PRE
 
+    # 3b G0 on the composed plan, before the long bind / LAT
+    t0 = time.time()
+    base_spec = getattr(a, "g0_baseline", None)
+    if base_spec:
+        bp, _, bh = base_spec.rpartition(":")
+        base_spec = dict(path=bp, sha256=bh)
+    try:
+        R["g0"] = g0_stage(L, tree, plan, tree / a.base, out, env=base_env, baseline=base_spec,
+                           receipt=getattr(a, "native_reset_receipt", None), die_ctree=getattr(a, "die_ctree", None))
+    except (OSError, ValueError) as e:
+        R["g0"] = dict(verdict="FAIL", errors=None, findings=[], why=f"G0 did not run: {type(e).__name__}: {str(e)[:300]}")
+    sec["g0"] = round(time.time() - t0, 1)
+    if R["g0"]["verdict"] != "PASS":
+        done("NOT", f"G0: {R['g0'].get('errors')} error(s): {'; '.join(R['g0']['findings'][:3]) or R['g0'].get('why')}"[:900])
+        return finish()
+
     # 4 PRE-DIFF beside ELAB -> R8 -> BIND -> LAT
     def pre():
         cmd = [sys.executable, "-I", "-B", "tools/die_plan/plan_gate_pre.py", "check", "--tree", str(L), "--plan", prel,
@@ -1006,6 +1022,43 @@ def cached_gate_cmd(a, argv, src, rt, environ=None):
     return cmd
 
 
+NATIVE_PENDING = "native release qualification PENDING"
+
+
+def g0_stage(L, tree, plan, base, out, env=None, baseline=None, receipt=None, die_ctree=None, runner=None):
+    """G0 on the composed plan, as publish_gate runs it (QC integrator 11-29: r002g / r002h were ROW-READY and publish_gate G0 then gave 8
+    errors).  check.py of the launch tree with --band-base = the base plan; the same baseline rule (publish_gate.g0_baseline_check: rc 0, or only
+    the errors of a pinned reviewed record).  -> dict(verdict PASS|FAIL, errors, findings, why).  One difference: with no native reset receipt the
+    HEAD "native release qualification PENDING" error cannot be cleared before the cut has its receipt, so it alone is recorded, not refused."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "autopilot"))
+    import publish_gate as PG
+    out = Path(out)
+    g0_dir = out / "g0"
+    cmd = [sys.executable, "-I", "-B", str(Path(L) / "tools/die_plan/check.py"), str(plan), "--quiet", "--out", str(g0_dir),
+           "--repo-root", str(L)]
+    if base and Path(base).is_file():
+        cmd += ["--band-base", str(base)]
+    if receipt:
+        cmd += ["--native-reset-receipt", str(receipt)]
+    if die_ctree:
+        cmd += ["--die-ctree", str(die_ctree)]
+    (out / "logs").mkdir(parents=True, exist_ok=True)
+    rc, _s = (runner or run_logged)(cmd, str(L), dict(env if env is not None else os.environ), str(out / "logs/g0.log"))
+    try:
+        report = json.loads((g0_dir / "g0_report.json").read_text())
+    except (OSError, ValueError):
+        return dict(verdict="FAIL", rc=rc, errors=None, findings=[], why=f"G0 wrote no report (rc {rc}; {out / 'logs/g0.log'})")
+    errs = [x for x in report.get("findings", []) if isinstance(x, dict) and x.get("level") == "ERROR"]
+    rec = PG.load_g0_baseline(baseline)
+    res = PG.g0_baseline_check(str(plan), report, rec, rc)
+    pending = [x for x in errs if NATIVE_PENDING in str(x.get("msg"))]
+    if res["verdict"] != "PASS" and rec is None and not receipt and pending and len(pending) == len(errs):
+        res = dict(verdict="PASS", native_pending=True)
+    return dict(verdict=res["verdict"], rc=rc, errors=len(errs), report=str(g0_dir / "g0_report.json"),
+                findings=[f"{x.get('check')}: {str(x.get('msg'))[:300]}" for x in errs[:40]], native_pending=res.get("native_pending", False),
+                inherited=res.get("inherited", False), why=res.get("why", ""))
+
+
 def under_ot_run():
     return bool(os.environ.get("OT_HEAVY_PRIO") or os.environ.get("OT_HEAVY_THREADS") or os.environ.get("OT_ROW_GATE_LOCAL"))
 
@@ -1056,6 +1109,9 @@ def main(argv=None):
     g.add_argument("--bind-mem", type=int, default=48)
     g.add_argument("--tap-manifest", type=Path, help="native placed sink bins manifest for per-cut tap derivation")
     g.add_argument("--skip-normalize", action="append", default=[], choices=RN.STEPS)
+    g.add_argument("--g0-baseline", help="PATH:SHA256 of a pinned reviewed G0 record (publish_gate g0_baseline); without it G0 must be clean")
+    g.add_argument("--native-reset-receipt", help="HEAD native reset release receipt for G0")
+    g.add_argument("--die-ctree", help="die clock Verilog of the cut for the G0 START tap port check")
     g.add_argument("--no-r8", action="store_true", help="do not refresh R8 tables (the strict bind still checks them)")
     g.add_argument("--r8-pin-pre", type=Path, help="source-relative pre-derive R8 table (required when the source R8 table is a deliberate pin)")
     g.add_argument("--r8-pin-pre-sha256", help="expected SHA-256 of the sealed pre-derive R8 table")

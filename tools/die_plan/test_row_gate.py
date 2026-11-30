@@ -278,3 +278,24 @@ def test_cow_gate_runs_as_a_cached_declared_action_by_default(tmp_path, monkeypa
     assert cmd[-1] == "--local" and cmd[cmd.index("--") + 4:-1] == argv
     assert RG.cached_gate_cmd(ns, argv, "/srv/s", "/srv/rt/abc123", environ={"OT_ROW_GATE_CACHE": "0"}) is None
     assert RG.cached_gate_cmd(ns, argv, "/srv/s", "/srv/rt/abc123", environ={RG.GATE_CACHED_ENV: "1"}) is None
+
+
+def test_g0_stage_refuses_errors_before_the_bind_and_keeps_the_publish_baseline_rule(tmp_path):
+    """11-29: a ROW-READY cannot carry G0 errors (QC r002g / r002h)"""
+    plan = tmp_path / "plan.json"
+    plan.write_text("{}")
+
+    def g0(errs, rc):
+        def run(cmd, cwd, env, log):
+            d = Path(cmd[cmd.index("--out") + 1])
+            d.mkdir(parents=True, exist_ok=True)
+            (d / "g0_report.json").write_text(json.dumps(dict(schema="opentallas.die_plan.g0.v1", verdict="FAIL" if errs else "PASS", errors=len(errs),
+                                                              findings=[dict(level="ERROR", check=c, msg=m) for c, m in errs])))
+            return rc, 0.0
+        return RG.g0_stage(tmp_path, tmp_path, plan, plan, tmp_path / str(len(errs)) / str(rc), env={}, runner=run)
+    assert g0([], 0)["verdict"] == "PASS"
+    bad = g0([("abutment", "undeclared 77.76 um seam")], 1)
+    assert bad["verdict"] == "FAIL" and bad["errors"] == 1 and "seam" in bad["findings"][0]
+    pend = ("reset", "reset wavefront: FULL native release qualification PENDING: [x]")
+    assert g0([pend], 1)["verdict"] == "PASS" and g0([pend], 1)["native_pending"]
+    assert g0([pend, ("abutment", "y")], 1)["verdict"] == "FAIL"
