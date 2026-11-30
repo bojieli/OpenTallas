@@ -758,13 +758,32 @@ def test_learning_by_reference_declares_every_sibling_root_in_one_run(env):
     assert "OT-ACTION HIT" in sh(env, w3, scr(w3), extra=["--declared"]).stderr
 
 
+def test_learn_by_reference_follows_one_hop_into_a_named_view_dir(tmp_path):
+    """the QC case: W/rtl/kit_rtl.json names views_n4/<kit>/ (visible, sealed); its provenance.json names the kit root"""
+    views = tmp_path / "snap" / "views_n4"
+    kits = []
+    for i in range(3):
+        name = f"sle_cland_k{i}"
+        k = tmp_path / "rk2" / name / "kits" / f"{name}_synth0"
+        (k / "signoff").mkdir(parents=True)
+        kits.append(str(k))
+        (views / name).mkdir(parents=True)
+        (views / name / "provenance.json").write_text(json.dumps({"src": str(k), "export": {"signoff": str(k / "signoff" / "s.json")}}))
+    W = tmp_path / "W"
+    (W / "rtl").mkdir(parents=True)
+    (W / "rtl" / "kit_rtl.json").write_text(json.dumps({"views": [str(views / "sle_cland_k0")]}))
+    got = A.learn_by_reference([kits[0] + "/face_guard.json"], (str(W), str(tmp_path / "snap")), str(W))
+    got = [d for d in got if not any(d != e and A.under(d, e) for e in got)]
+    assert sorted(got) == sorted(kits), got
+
+
 def test_learn_by_reference_ignores_unrelated_paths(tmp_path):
     k = tmp_path / "a" / "b" / "kits" / "k0"
     (k / "sub").mkdir(parents=True)
-    other = tmp_path / "zz"
-    other.mkdir()
     W = tmp_path / "W"
     (W / "x").mkdir(parents=True)
-    (W / "x" / "provenance.json").write_text(json.dumps({"kit": str(k), "tool": str(other)}))
+    (W / "x" / "provenance.json").write_text(json.dumps({"kit": str(k)}))
+    (W / "y.json").write_text(json.dumps({"tool": str(tmp_path / "zz")}))
+    (tmp_path / "zz").mkdir()
     got = A.learn_by_reference([str(k / "sub" / "f.json")], (str(W),), str(W))
     assert got == [str(k)], got

@@ -800,38 +800,78 @@ def _ref_texts(W, cap=1 << 20, budget=256 << 20):
     return out
 
 
+def _small_texts(d, cap=1 << 20):
+    """-> {path: bytes} of the small text files directly in dir d"""
+    out = {}
+    try:
+        names = os.listdir(d)
+    except OSError:
+        return out
+    for fn in names:
+        q = os.path.join(d, fn)
+        if not fn.endswith(_REF_SUFFIX):
+            continue
+        try:
+            if os.path.isfile(q) and os.path.getsize(q) <= cap:
+                with open(q, "rb") as fh:
+                    out[q] = fh.read()
+        except OSError:
+            continue
+    return out
+
+
 def learn_by_reference(missing, vis, W):
-    """Input discovery by reference.  A path missing inside the sandbox was usually named by a file in W (a landing kit's
-    provenance.json names its signed kit dir); its siblings of the same name name their own roots.  -> every such root: the
-    deepest ancestor of each missing path that a W file names verbatim, plus each absolute path that the same-named W files
-    name at the same depth under the same top dirs, when it exists here and is not already visible."""
+    """Input discovery by reference.  A path missing inside the sandbox was named by a file (a landing view's provenance.json in
+    the sealed snap names its signed kit dir); the files of the same name beside it name their own roots.  The naming file is
+    looked for in W's small text files, then in the dirs W's files name whose basename is a component of the missing path (one
+    hop: W/rtl/kit_rtl.json names views_n4/<kit>/, whose provenance.json names the kit).  -> each existing, not yet visible dir
+    (a named file: its dir) that the naming file and its same-named siblings (<parent>/*/<name>) name."""
     if not W or not os.path.isdir(W) or not missing:
         return []
     texts = _ref_texts(W)
-    roots_, basenames = [], set()
+    namers = set()
     for p in missing:
-        a = p
-        while a.count("/") >= 4:
-            hit = [q for q, t in texts.items() if a.encode() in t]
-            if hit:
-                roots_.append(a)
-                basenames.update(os.path.basename(q) for q in hit)
-                break
-            a = os.path.dirname(a)
-    got = []
-    for r in roots_:
-        depth, top = r.count("/"), r.split("/")[:4]
-        if r not in got:
-            got.append(r)
-        for q, t in texts.items():
-            if os.path.basename(q) not in basenames:
-                continue
+        comps = {c for c in p.split("/") if len(c) >= 6}
+        hop = {}
+        for t in texts.values():
             for m in _PATH_RX.findall(t):
                 c = os.path.normpath(m.decode("utf-8", "replace"))
-                if c.count("/") != depth or c.split("/")[:4] != top or c in got or any(under(c, v) for v in vis):
-                    continue
-                if os.path.isdir(c):
-                    got.append(c)
+                if os.path.basename(c) in comps and c.count("/") >= 4 and c not in hop and os.path.isdir(c):
+                    hop[c] = None
+        pool = dict(texts)
+        for d in list(hop)[:64]:
+            pool.update(_small_texts(d))
+        a = p
+        while a.count("/") >= 4:
+            hit = [q for q, t in pool.items() if a.encode() in t]
+            if hit:
+                namers.update(hit)
+                break
+            a = os.path.dirname(a)
+    files = set(namers)
+    for q in namers:                                  # the same-named files beside it (views_n4/*/provenance.json)
+        par, fn = os.path.dirname(os.path.dirname(q)), os.path.basename(q)
+        try:
+            for sib in os.listdir(par)[:4096]:
+                f2 = os.path.join(par, sib, fn)
+                if os.path.isfile(f2) and os.path.getsize(f2) <= 1 << 20:
+                    files.add(f2)
+        except OSError:
+            pass
+    got = []
+    for q in sorted(files):
+        try:
+            with open(q, "rb") as fh:
+                t = fh.read()
+        except OSError:
+            continue
+        for m in _PATH_RX.findall(t):
+            c = os.path.normpath(m.decode("utf-8", "replace"))
+            if not os.path.exists(c) or any(under(c, v) for v in vis):
+                continue
+            d = c if os.path.isdir(c) else os.path.dirname(c)
+            if d.count("/") >= 4 and d not in got:
+                got.append(d)
     return got
 
 
