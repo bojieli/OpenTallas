@@ -43889,60 +43889,17 @@
    "note": "KW-FIX-21 05:3x: src -> kw21/src_c926f @c92647a2155 = FULL tree (Codex src_2c705 base + git delta 846 files); the 05:17 batch failed kit_rtl on the sparse D3-based src_c926 (bind: preferred HDL source missing physical/rom_host_ingest/rtl/dsfd_host.sv) and KV kit_topology (faecd src lacks tools/die_plan/kit_topology.py which the hub's canonical_topology_prepare specs need); relaunch the same rows | KW-FIX-21 05:1x (COORD 04:40/04:43): src kw21/src_c926 @c92647a2155 (main: 8dc1 ot_run capture, e6ce finite Slang gen_env, busfit 7d0631b1015; delta from codex D3 src_d3c267 = 4 tool files; results/qc_ringfall_1105 copied from src_2c705) on epyc5+epyc6; work_root -> root scratch3 lane kw21-wave-1106 (epyc5 scratch2 1 GB free); cfg ot_run = kw21 wrapper (kw10 wait logic) on fleet 230e562aa5c. INFRA relaunch: ENOSPC/ROOT-fs geom/no-dir kit_rtl/PLACE_LOST; native-C SIG11 rows @3 with OT_LEC_SLANG_UNROLL_LIMIT=32912 | KW-FIX-19 21:0x: src kw11/src_730 @7305773106e (main: I178 prdfo, I180 rootscr, I181 classretry, prdguard; kit diff vs 16b4 = prd_hook guard only); gen_hosts [epyc5, epyc6] (epyc4 scratch2 11 GB); GEN-HOST-DEPS relaunch 53 rows | KW-FIX-18 19:4x: tag flow-20261106-m-qc 16b4ea85026 (I177 ev76 HBM d44v, I178 prdfo, I179 q3e RXPRE) -> src kw11/src_16b; referenced files byte-same (8/8 sha256) | KW-FIX-17 18:4x: tag flow-20261106-l-qc e920ea3c22b (grtstall + leafitems + S81 TAPWIN-PORT plan ef4d951b60bf) -> src kw11/src_e92; referenced files byte-same except S81 plan_h2_2249.json (clock.tap_window per_port_ps only, COORD 18:20) | KW-FIX-17 18:2x: tag flow-20261106-k-qc 77b4b069dc3 (holdgaterr + ev75 + romq + wbqhd) -> src kw11/src_77b; referenced plan/sidecar/asbuilt/kit_rtl files byte-same | KW-FIX-17 17:3x: tag flow-20261106-j-qc 17dcf533a38 (resignlib + ev74f + provobs) -> src kw11/src_17d; referenced plan/sidecar/asbuilt/kit_rtl files byte-same | KW-FIX-17 17:1x: tag flow-20261106-i-qc 556ee1c5557 (dplfb + leafslew) -> src kw11/src_556; referenced plan/sidecar/asbuilt/kit_rtl files byte-same | KW-FIX-17 16:5x: tag flow-20261106-h-qc 76201bc074c (holdrr reg2reg hold stop, grtpost, placeretry) -> src kw11/src_m76; every referenced plan/sidecar/asbuilt/kit_rtl file byte-same (cmp CHECKED) | KW-FIX-16 13:5x tags e-head/g-qc/g-s81 = main a201f608d85 (I139 ecotrim + I140 g2setup, tools only vs src_r): src_t; plan/sidecar/asbuilt bytes unchanged [CHECKED cmp]. | KW-FIX-12 08:4x hold stop 7f4f20064d5: src_k main 714dd1ea120 (S81/HEAD plan bytes same; QC I102 coll_ft 2 keys). | KW-FIX-8 19:1x I57 writer guard class relaunch, src_w on epyc4+intel1. KW-FIX-8 17:0x I52 + opt-in flag: src_v 86bdf758742 (main b54e4943154 + GRT flag, off by default). KW-FIX-8 16:4x COORD stale bind: hold hc1-3, stm, coll_ftm, su until DIE-QC-71 tip bind passes; then bind_out in one change | KW-FIX-8 14:1x I46 tag w-qc: src_s, W1 + R8 straps + coll_ucie event efdb36e864; W1 list from q70/ws_report.json added to only_items | KW-FIX-8 10:0x: src wt-qc2 488b89796f3 (common_flow class fix); 3 rows outside the event now; 13 of the 22 + su_c at event tag (COORD 09:59) | KW-FIX-8 09:1x COORD I35: src kw-fix-8/wt-qc 1a4f626d4a8 = rtl + physical 46029291c7f, tools main d3001422956 + reset dot ccb4065691e (not on main yet). QC 19 prov batch. | KW-FIX-8 08:3x COORD 08:34: PLACE steer epyc2 (admits 416 GB, 0 waiters; epyc4 memory-full, 32 waiters): hosts + epyc2, place_prefer epyc2, admit-gated; I take it out if epyc2 scratch < 60 GB. | KW-FIX-6 05:4x COORD 05:36 disk: place on epyc4 only; gen stays intel2 (plan + src there). | KW-FIX-6 05:1x COORD 05:07: src = rtl + physical of 46029291c7f + whole tools/ at main a4b44ffeac1 (I25, flow-20261104-d-qc), 28 type rows dq68-types-coreinst 780e4a72f74. | KW-FIX-5 01:2x COORD 01:20: overlay 66c713ed6a on src (46029291c7f); 12 SU + 14 CB holds lifted same tick; CB at gen is an honest class row | KW-FIX-5 00:1x: relay_bay 4 launched 23:58, one-tick allowlist removed | KW-FIX-5 23:5x: one-tick allowlist of the 4 relay_bay classes (parents ROUTING/REVIEW in OWNERS, outside take_states); restored after launch | KW-FIX-5: DPL class port f0ed37ff9a5 in fl-qc2, row predates it | KW-FIX-5: INFRA ENOSPC/no-host remainder (disks freed 20:54) | KW-FIX-5: relay_bay class a77a6d08a5c on main I10 bdc3e312436 (tool staged from hub) | KW-FIX-4 20:3x: fl-qc2 d85db82cddb = + bo",
    "pilot_mode": "queue",
    "hold_items": {
-    "cbx_q10__cl89936551_h": "owner=QC-R3-CBREACH eta=2026-11-29 14:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-INT-R3 eta 2026-11-27 21:00: cb leg/overflow cause live: CBREACH 04:16 legs real per bit, row not built, type_relay_sites --pipes queued epyc8; row ETA 08:00->14:00 (FLOW-0447 4.11); old owner QC-INT-R3 is not the working lane] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] GRT overflow channel pile (FABLE-RC-QC cb x17 WONT-CLOSE: E strip carries 5661-6178 through-wires; iter-10 overflow 54k-149k), V4-era lockup n_b/q[372] class superseded by C1p rows; open rows VISQC-CB-1/VISQC-CB-STREET (DEFERRED C1p); C1q cut 21:00 11-25 (QC-C1Q-CUT) [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
-    "cbn_q01__cldd6ea846": "owner=QC-R3-CBREACH eta=2026-11-29 14:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-INT-R3 eta 2026-11-27 21:00: cb leg/overflow cause live: CBREACH 04:16 legs real per bit, row not built, type_relay_sites --pipes queued epyc8; row ETA 08:00->14:00 (FLOW-0447 4.11); old owner QC-INT-R3 is not the working lane] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] GRT overflow channel pile (FABLE-RC-QC cb x17 WONT-CLOSE: E strip carries 5661-6178 through-wires; iter-10 overflow 54k-149k), V4-era lockup n_b/q[372] class superseded by C1p rows; open rows VISQC-CB-1/VISQC-CB-STREET (DEFERRED C1p); C1q cut 21:00 11-25 (QC-C1Q-CUT) [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
-    "slw_su_c__cl92142dac": "owner=QC-R3-SUL1ST eta=2026-11-29 18:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-R3-LEG405 eta 2026-11-27 21:00: su_c/su_l1 street+station cause live: SUL1ST su_c row r2 (sha 5bd3d42068cf, +1 station), su_l1+su_l0 row in gate, 2 place-only probes on 77f2 awaiting plan-visual; old owner QC-R3-LEG405 silent since 11-27] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] RC-QC-16 su_c WONT-CLOSE: GRT overflow 21500->14785 at iter 10, place setup -290 / hold -352, FP-QC street_demand 1.53-1.73, data_hop_max 549 um (budget 405); su_c re-floor open, FTSITE only fixes site snap [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
-    "slw_su_c__cl19bb38ef": "owner=QC-R3-SUL1ST eta=2026-11-29 18:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-R3-LEG405 eta 2026-11-27 21:00: su_c/su_l1 street+station cause live: SUL1ST su_c row r2 (sha 5bd3d42068cf, +1 station), su_l1+su_l0 row in gate, 2 place-only probes on 77f2 awaiting plan-visual; old owner QC-R3-SULANE silent since 11-27] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] RC-QC-16 su_c WONT-CLOSE: GRT overflow 21500->14785 at iter 10, place setup -290 / hold -352, FP-QC street_demand 1.53-1.73, data_hop_max 549 um (budget 405); su_c re-floor open, FTSITE only fixes site snap [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
-    "cbf_q00__cl1b5a6458": "owner=QC-R3-CBREACH eta=2026-11-29 14:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-INT-R3 eta 2026-11-27 21:00: cb leg/overflow cause live: CBREACH 04:16 legs real per bit, row not built, type_relay_sites --pipes queued epyc8; row ETA 08:00->14:00 (FLOW-0447 4.11); old owner QC-INT-R3 is not the working lane] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] cb GRT overflow (54k at iter 10) plus RC-QC-13 reset tree placed past hop limit (planned 275.0 um, placed 300.8 um, 2 hops >300 um) on cbf_q00_s2; ALLFIX-QC RC-QC-13 UNCOVERED [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
-    "cbf_q00__cl870de686": "owner=QC-R3-CBREACH eta=2026-11-29 14:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-INT-R3 eta 2026-11-27 21:00: cb leg/overflow cause live: CBREACH 04:16 legs real per bit, row not built, type_relay_sites --pipes queued epyc8; row ETA 08:00->14:00 (FLOW-0447 4.11); old owner QC-INT-R3 is not the working lane] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] cb GRT overflow (54k at iter 10) plus RC-QC-13 reset tree placed past hop limit (planned 275.0 um, placed 300.8 um, 2 hops >300 um) on cbf_q00_s2; ALLFIX-QC RC-QC-13 UNCOVERED [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
-    "cbf_q00_s2": "owner=QC-R3-CBREACH eta=2026-11-29 14:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-INT-R3 eta 2026-11-27 21:00: cb leg/overflow cause live: CBREACH 04:16 legs real per bit, row not built, type_relay_sites --pipes queued epyc8; row ETA 08:00->14:00 (FLOW-0447 4.11); old owner QC-INT-R3 is not the working lane] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] cb GRT overflow (54k at iter 10) plus RC-QC-13 reset tree placed past hop limit (planned 275.0 um, placed 300.8 um, 2 hops >300 um) on cbf_q00_s2; ALLFIX-QC RC-QC-13 UNCOVERED [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
-    "cbf_q01": "owner=QC-R3-CBREACH eta=2026-11-29 14:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-INT-R3 eta 2026-11-27 21:00: cb leg/overflow cause live: CBREACH 04:16 legs real per bit, row not built, type_relay_sites --pipes queued epyc8; row ETA 08:00->14:00 (FLOW-0447 4.11); old owner QC-INT-R3 is not the working lane] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] GRT overflow channel pile (FABLE-RC-QC cb x17 WONT-CLOSE: E strip carries 5661-6178 through-wires; iter-10 overflow 54k-149k), V4-era lockup n_b/q[372] class superseded by C1p rows; open rows VISQC-CB-1/VISQC-CB-STREET (DEFERRED C1p); C1q cut 21:00 11-25 (QC-C1Q-CUT) [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
-    "cbf_q01_s2": "owner=QC-R3-CBREACH eta=2026-11-29 14:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-INT-R3 eta 2026-11-27 21:00: cb leg/overflow cause live: CBREACH 04:16 legs real per bit, row not built, type_relay_sites --pipes queued epyc8; row ETA 08:00->14:00 (FLOW-0447 4.11); old owner QC-INT-R3 is not the working lane] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] GRT overflow channel pile (FABLE-RC-QC cb x17 WONT-CLOSE: E strip carries 5661-6178 through-wires; iter-10 overflow 54k-149k), V4-era lockup n_b/q[372] class superseded by C1p rows; open rows VISQC-CB-1/VISQC-CB-STREET (DEFERRED C1p); C1q cut 21:00 11-25 (QC-C1Q-CUT) [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
-    "cbf_q11": "owner=QC-R3-CBREACH eta=2026-11-29 14:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-INT-R3 eta 2026-11-27 21:00: cb leg/overflow cause live: CBREACH 04:16 legs real per bit, row not built, type_relay_sites --pipes queued epyc8; row ETA 08:00->14:00 (FLOW-0447 4.11); old owner QC-INT-R3 is not the working lane] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] GRT overflow channel pile (FABLE-RC-QC cb x17 WONT-CLOSE: E strip carries 5661-6178 through-wires; iter-10 overflow 54k-149k), V4-era lockup n_b/q[372] class superseded by C1p rows; open rows VISQC-CB-1/VISQC-CB-STREET (DEFERRED C1p); C1q cut 21:00 11-25 (QC-C1Q-CUT) [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
-    "cbn_q00__cl622f65d2": "owner=QC-R3-CBREACH eta=2026-11-29 14:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-INT-R3 eta 2026-11-27 21:00: cb leg/overflow cause live: CBREACH 04:16 legs real per bit, row not built, type_relay_sites --pipes queued epyc8; row ETA 08:00->14:00 (FLOW-0447 4.11); old owner QC-INT-R3 is not the working lane] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] GRT overflow channel pile (FABLE-RC-QC cb x17 WONT-CLOSE: E strip carries 5661-6178 through-wires; iter-10 overflow 54k-149k), V4-era lockup n_b/q[372] class superseded by C1p rows; open rows VISQC-CB-1/VISQC-CB-STREET (DEFERRED C1p); C1q cut 21:00 11-25 (QC-C1Q-CUT) [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
-    "cbn_q00__cld7bf7197": "owner=QC-R3-CBREACH eta=2026-11-29 14:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-INT-R3 eta 2026-11-27 21:00: cb leg/overflow cause live: CBREACH 04:16 legs real per bit, row not built, type_relay_sites --pipes queued epyc8; row ETA 08:00->14:00 (FLOW-0447 4.11); old owner QC-INT-R3 is not the working lane] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] GRT overflow channel pile (FABLE-RC-QC cb x17 WONT-CLOSE: E strip carries 5661-6178 through-wires; iter-10 overflow 54k-149k), V4-era lockup n_b/q[372] class superseded by C1p rows; open rows VISQC-CB-1/VISQC-CB-STREET (DEFERRED C1p); C1q cut 21:00 11-25 (QC-C1Q-CUT) [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
-    "cbn_q00__cldbcda913": "owner=QC-R3-CBREACH eta=2026-11-29 14:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-INT-R3 eta 2026-11-27 21:00: cb leg/overflow cause live: CBREACH 04:16 legs real per bit, row not built, type_relay_sites --pipes queued epyc8; row ETA 08:00->14:00 (FLOW-0447 4.11); old owner QC-INT-R3 is not the working lane] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] GRT overflow channel pile (FABLE-RC-QC cb x17 WONT-CLOSE: E strip carries 5661-6178 through-wires; iter-10 overflow 54k-149k), V4-era lockup n_b/q[372] class superseded by C1p rows; open rows VISQC-CB-1/VISQC-CB-STREET (DEFERRED C1p); C1q cut 21:00 11-25 (QC-C1Q-CUT) [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
-    "cbn_q01__clab6e67f2": "owner=QC-R3-CBREACH eta=2026-11-29 14:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-INT-R3 eta 2026-11-27 21:00: cb leg/overflow cause live: CBREACH 04:16 legs real per bit, row not built, type_relay_sites --pipes queued epyc8; row ETA 08:00->14:00 (FLOW-0447 4.11); old owner QC-INT-R3 is not the working lane] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] GRT overflow channel pile (FABLE-RC-QC cb x17 WONT-CLOSE: E strip carries 5661-6178 through-wires; iter-10 overflow 54k-149k), V4-era lockup n_b/q[372] class superseded by C1p rows; open rows VISQC-CB-1/VISQC-CB-STREET (DEFERRED C1p); C1q cut 21:00 11-25 (QC-C1Q-CUT) [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
-    "cbn_q01__cld9ff4c40": "owner=QC-R3-CBREACH eta=2026-11-29 14:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-INT-R3 eta 2026-11-27 21:00: cb leg/overflow cause live: CBREACH 04:16 legs real per bit, row not built, type_relay_sites --pipes queued epyc8; row ETA 08:00->14:00 (FLOW-0447 4.11); old owner QC-INT-R3 is not the working lane] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] GRT overflow channel pile (FABLE-RC-QC cb x17 WONT-CLOSE: E strip carries 5661-6178 through-wires; iter-10 overflow 54k-149k), V4-era lockup n_b/q[372] class superseded by C1p rows; open rows VISQC-CB-1/VISQC-CB-STREET (DEFERRED C1p); C1q cut 21:00 11-25 (QC-C1Q-CUT) [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
-    "cbn_q11__cl49ae4555": "owner=QC-R3-CBREACH eta=2026-11-29 14:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-INT-R3 eta 2026-11-27 21:00: cb leg/overflow cause live: CBREACH 04:16 legs real per bit, row not built, type_relay_sites --pipes queued epyc8; row ETA 08:00->14:00 (FLOW-0447 4.11); old owner QC-INT-R3 is not the working lane] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] GRT overflow channel pile (FABLE-RC-QC cb x17 WONT-CLOSE: E strip carries 5661-6178 through-wires; iter-10 overflow 54k-149k), V4-era lockup n_b/q[372] class superseded by C1p rows; open rows VISQC-CB-1/VISQC-CB-STREET (DEFERRED C1p); C1q cut 21:00 11-25 (QC-C1Q-CUT) [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
-    "cbn_q11__cl5cc92dfe": "owner=QC-R3-CBREACH eta=2026-11-29 14:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-INT-R3 eta 2026-11-27 21:00: cb leg/overflow cause live: CBREACH 04:16 legs real per bit, row not built, type_relay_sites --pipes queued epyc8; row ETA 08:00->14:00 (FLOW-0447 4.11); old owner QC-INT-R3 is not the working lane] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] GRT overflow channel pile (FABLE-RC-QC cb x17 WONT-CLOSE: E strip carries 5661-6178 through-wires; iter-10 overflow 54k-149k), V4-era lockup n_b/q[372] class superseded by C1p rows; open rows VISQC-CB-1/VISQC-CB-STREET (DEFERRED C1p); C1q cut 21:00 11-25 (QC-C1Q-CUT) [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
-    "cbx_q10__cl89936551": "owner=QC-R3-CBREACH eta=2026-11-29 14:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-INT-R3 eta 2026-11-27 21:00: cb leg/overflow cause live: CBREACH 04:16 legs real per bit, row not built, type_relay_sites --pipes queued epyc8; row ETA 08:00->14:00 (FLOW-0447 4.11); old owner QC-INT-R3 is not the working lane] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] GRT overflow channel pile (FABLE-RC-QC cb x17 WONT-CLOSE: E strip carries 5661-6178 through-wires; iter-10 overflow 54k-149k), V4-era lockup n_b/q[372] class superseded by C1p rows; open rows VISQC-CB-1/VISQC-CB-STREET (DEFERRED C1p); C1q cut 21:00 11-25 (QC-C1Q-CUT) [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
-    "cbx_q10__cl94a12200_h": "owner=QC-R3-CBREACH eta=2026-11-29 14:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-INT-R3 eta 2026-11-27 21:00: cb leg/overflow cause live: CBREACH 04:16 legs real per bit, row not built, type_relay_sites --pipes queued epyc8; row ETA 08:00->14:00 (FLOW-0447 4.11); old owner QC-INT-R3 is not the working lane] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] GRT overflow channel pile (FABLE-RC-QC cb x17 WONT-CLOSE: E strip carries 5661-6178 through-wires; iter-10 overflow 54k-149k), V4-era lockup n_b/q[372] class superseded by C1p rows; open rows VISQC-CB-1/VISQC-CB-STREET (DEFERRED C1p); C1q cut 21:00 11-25 (QC-C1Q-CUT) [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
-    "coll_core": "owner=QC-R3-SCCLK eta=2026-11-29 12:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-INT-R3 eta 2026-11-27 21:00: coll_core CTS -602/macro_channel_min cause live: SCCLK gates the C-FWDCLK repoint row on r002g3 (READY 05:10, D2PIN); sweep 05:48 maps coll_core to SCCLK] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] RC-QC-32 coll_core: CTS setup -602, GRT overflow 441->42, macro_channel_min 4.32 FAIL; rows coll_core A/B/C + tbc[33] early-tap DEFERRED [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
-    "slw_st_a_v2__clf4365a62": "owner=QC-R3-STREET eta=2026-11-29 12:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-R3-STA eta 2026-11-27 21:00: st_a_v2 street cause live: STREET row3 place probe running on epyc8 (placed ETA 09:00, plan sha 228317283531), review after; old owner QC-R3-STA dead] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] SMELL-STRUCTURAL slw_st_a_v2 clf4365a62: SRAM wall on E side, empty west third, run_in/rst_in fanout ~700, 11 problems, DRC 72 old form; ALLFIX-QC SMELL-STRUCTURAL row DEFERRED (ETA 11:00 passed, no new owner post); structural floorplan fix first, place probes only [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
-    "sle_st_a_v1__cl67389ecd": "owner=QC-R3-STAV1 eta=2026-11-29 18:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-R3-STA eta 2026-11-27 21:00: st_a btab read-path cause live (setup -125..-296 ps, row STA-BTRESP in gate on r002d); old owner QC-R3-STA silent since 11-27 16:15] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] RC-QC-10/11 st_a: btab read-path setup -125..-296 ps (81-176 ep) NOT-IN-PLAN (STA-BTAB/CORE-TAP-EARLY-STA DEFERRED), data_hop_max 651 um (budget 405) on all 11 st_a, hold/RRL residue; supersedes the V4/C4 STA-2 release rule [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
-    "sle_st_a_v1__cl989804f6__cl18eece69": "owner=QC-R3-STAV1 eta=2026-11-29 18:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-R3-STA eta 2026-11-27 21:00: st_a btab read-path cause live (setup -125..-296 ps, row STA-BTRESP in gate on r002d); old owner QC-R3-STA silent since 11-27 16:15] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] RC-QC-10/11 st_a: btab read-path setup -125..-296 ps (81-176 ep) NOT-IN-PLAN (STA-BTAB/CORE-TAP-EARLY-STA DEFERRED), data_hop_max 651 um (budget 405) on all 11 st_a, hold/RRL residue; supersedes the V4/C4 STA-2 release rule [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
-    "sle_st_a_v1__cl989804f6__cled3c1d7b": "owner=QC-R3-STAV1 eta=2026-11-29 18:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-R3-STA eta 2026-11-27 21:00: st_a btab read-path cause live (setup -125..-296 ps, row STA-BTRESP in gate on r002d); old owner QC-R3-STA silent since 11-27 16:15] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] RC-QC-10/11 st_a: btab read-path setup -125..-296 ps (81-176 ep) NOT-IN-PLAN (STA-BTAB/CORE-TAP-EARLY-STA DEFERRED), data_hop_max 651 um (budget 405) on all 11 st_a, hold/RRL residue; supersedes the V4/C4 STA-2 release rule [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
-    "sle_st_a_v2__pv30dda31f__pvd2ec7769": "owner=QC-R3-STAV1 eta=2026-11-29 18:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-R3-STA eta 2026-11-27 21:00: st_a btab read-path cause live (setup -125..-296 ps, row STA-BTRESP in gate on r002d); old owner QC-R3-STA silent since 11-27 16:15] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] RC-QC-10/11 st_a: btab read-path setup -125..-296 ps (81-176 ep) NOT-IN-PLAN (STA-BTAB/CORE-TAP-EARLY-STA DEFERRED), data_hop_max 651 um (budget 405) on all 11 st_a, hold/RRL residue; supersedes the V4/C4 STA-2 release rule [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
-    "sle_st_a_v2__pv30dda31f__pv88773f93": "owner=QC-R3-STAV1 eta=2026-11-29 18:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-R3-STA eta 2026-11-27 21:00: st_a btab read-path cause live (setup -125..-296 ps, row STA-BTRESP in gate on r002d); old owner QC-R3-STA silent since 11-27 16:15] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] RC-QC-10/11 st_a: btab read-path setup -125..-296 ps (81-176 ep) NOT-IN-PLAN (STA-BTAB/CORE-TAP-EARLY-STA DEFERRED), data_hop_max 651 um (budget 405) on all 11 st_a, hold/RRL residue; supersedes the V4/C4 STA-2 release rule [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
-    "sle_su_c": "owner=QC-R3-SUL1ST eta=2026-11-29 18:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-R3-LEG405 eta 2026-11-27 21:00: su_c/su_l1 street+station cause live: SUL1ST su_c row r2 (sha 5bd3d42068cf, +1 station), su_l1+su_l0 row in gate, 2 place-only probes on 77f2 awaiting plan-visual; old owner QC-R3-LEG405 silent since 11-27] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] RC-QC-16 su_c WONT-CLOSE: GRT overflow 21500->14785 at iter 10, place setup -290 / hold -352, FP-QC street_demand 1.53-1.73, data_hop_max 549 um (budget 405); su_c re-floor open, FTSITE only fixes site snap [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
-    "phy_serdes_b": "owner=QC-R3-PHYSB eta=2026-11-30 12:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-INT-R3 eta 2026-11-27 21:00: structural cause live (wrapper hierarchy growth, 4.8 mm nets need stations, -2871 ps = 3.45 periods); no live lane; needs plan/LAT decision] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] RC-QC-36 phy_serdes_b: wrapper hierarchy / PHY-PHYSINST growth + 4.8 mm nets need stations (-2871 ps = 3.45 periods at place), WONT-CLOSE [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
-    "glue": "owner=QC-R3-GLUE eta=2026-11-29 12:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-INT-R3 eta 2026-11-27 21:00: cause live and no live QC lane owns it (fw: no row for face_guard/arf_cnt, FWV2-CHANNEL deferred; coll_s: hold -0.27 ps + LEC g_face_4; glue: TT -73..-82 depth 18; native59: DRT 234004 at iter 0, paired regeneration); REVIEW-NOW-QC dead 03:04, QC-ALLFIX dead 11-27] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] RC-QC-30 glue: TT -72.9..-81.97 (mu_head_context depth 18, record_port_n32 at 14 cap); GLUE-CLUSTER + OBS-STAGE rows DEFERRED OVERDUE; needs un-keep/resynth run, not another ECO [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
-    "sle_st_a_v2__pv4242de79": "owner=QC-R3-STAV1 eta=2026-11-29 18:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-R3-STA eta 2026-11-27 21:00: st_a btab read-path cause live (setup -125..-296 ps, row STA-BTRESP in gate on r002d); old owner QC-R3-STA silent since 11-27 16:15] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] RC-QC-10/11 st_a: btab read-path setup -125..-296 ps (81-176 ep) NOT-IN-PLAN (STA-BTAB/CORE-TAP-EARLY-STA DEFERRED), data_hop_max 651 um (budget 405) on all 11 st_a, hold/RRL residue; supersedes the V4/C4 STA-2 release rule [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
-    "slw_st_a_v1__clb036e152": "owner=QC-R3-STAV1 eta=2026-11-29 18:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-R3-STA eta 2026-11-27 21:00: st_a btab read-path cause live (setup -125..-296 ps, row STA-BTRESP in gate on r002d); old owner QC-R3-STA silent since 11-27 16:15] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] RC-QC-10/11 st_a: btab read-path setup -125..-296 ps (81-176 ep) NOT-IN-PLAN (STA-BTAB/CORE-TAP-EARLY-STA DEFERRED), data_hop_max 651 um (budget 405) on all 11 st_a, hold/RRL residue; supersedes the V4/C4 STA-2 release rule [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
-    "slw_st_a_v1__clfc5867a6__pvdf8e5ca4": "owner=QC-R3-STAV1 eta=2026-11-29 18:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-R3-STA eta 2026-11-27 21:00: st_a btab read-path cause live (setup -125..-296 ps, row STA-BTRESP in gate on r002d); old owner QC-R3-STA silent since 11-27 16:15] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] RC-QC-10/11 st_a: btab read-path setup -125..-296 ps (81-176 ep) NOT-IN-PLAN (STA-BTAB/CORE-TAP-EARLY-STA DEFERRED), data_hop_max 651 um (budget 405) on all 11 st_a, hold/RRL residue; supersedes the V4/C4 STA-2 release rule [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
-    "slw_st_a_v1__clfc5867a6__pvf82a6c28": "owner=QC-R3-STAV1 eta=2026-11-29 18:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-R3-STA eta 2026-11-27 21:00: st_a btab read-path cause live (setup -125..-296 ps, row STA-BTRESP in gate on r002d); old owner QC-R3-STA silent since 11-27 16:15] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] RC-QC-10/11 st_a: btab read-path setup -125..-296 ps (81-176 ep) NOT-IN-PLAN (STA-BTAB/CORE-TAP-EARLY-STA DEFERRED), data_hop_max 651 um (budget 405) on all 11 st_a, hold/RRL residue; supersedes the V4/C4 STA-2 release rule [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
-    "slw_st_a_v2__cl9f076a5c": "owner=QC-R3-STREET eta=2026-11-29 12:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-R3-STA eta 2026-11-27 21:00: st_a_v2 street cause live: STREET row3 place probe running on epyc8 (placed ETA 09:00, plan sha 228317283531), review after; old owner QC-R3-STA dead] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] RC-QC-10/11 st_a: btab read-path setup -125..-296 ps (81-176 ep) NOT-IN-PLAN (STA-BTAB/CORE-TAP-EARLY-STA DEFERRED), data_hop_max 651 um (budget 405) on all 11 st_a, hold/RRL residue; supersedes the V4/C4 STA-2 release rule [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
-    "sle_su_l1__cl5ea486db": "owner=QC-R3-SUL1ST eta=2026-11-29 18:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-R3-LEG405 eta 2026-11-27 21:00: su_c/su_l1 street+station cause live: SUL1ST su_c row r2 (sha 5bd3d42068cf, +1 station), su_l1+su_l0 row in gate, 2 place-only probes on 77f2 awaiting plan-visual; old owner QC-R3-LEG405 silent since 11-27] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] RC-QC-15 su_l1 sle: stage-0 RSN stations sited inside hard cores (setup -187.67, 697 slew violations); SUL1-SLE-LAND row DEFERRED (QC-SUL1-PLACE) [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
-    "sle_ctl__cla4f6f12f": "owner=QC-R3-SLECTL eta=2026-11-29 12:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-INT-R3 eta 2026-11-27 21:00: sle_ctl cause live: SLECTL 04:04 showed the 3 GATE legs are checker artefacts but s5_ctl_repair4 depth 19 still needs a resynth/cone row; SUL1ST 04:23 handed it the cone_src method] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] RC-QC-35 sle_ctl: GRT overflow 17977->2858 at iter 10, CTS -119, s5_ctl_repair4 depth 19 needs resynth row; SLECTL-CHDQ1-FACE not a ledger row [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
-    "sle_fw_v2__cl69f5e854": "owner=QC-R3-FW eta=2026-11-29 12:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-INT-R3 eta 2026-11-27 21:00: cause live and no live QC lane owns it (fw: no row for face_guard/arf_cnt, FWV2-CHANNEL deferred; coll_s: hold -0.27 ps + LEC g_face_4; glue: TT -73..-82 depth 18; native59: DRT 234004 at iter 0, paired regeneration); REVIEW-NOW-QC dead 03:04, QC-ALLFIX dead 11-27] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] RC-QC-21 fw: sle_fw_v2 -81.23 / slw_fw_v3 -71.38 (core arf_cnt depth, no row); FWV2-CHANNEL v2 DEFERRED; pre-synth STA first [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
-    "slw_su_l1__cla2a78701": "owner=QC-R3-SUL1ST eta=2026-11-29 18:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-R3-SULANE eta 2026-11-27 21:00: su_c/su_l1 street+station cause live: SUL1ST su_c row r2 (sha 5bd3d42068cf, +1 station), su_l1+su_l0 row in gate, 2 place-only probes on 77f2 awaiting plan-visual; old owner QC-R3-SULANE silent since 11-27] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] RC-QC-14 su_l1 slw WONT-CLOSE: DRT does not converge (43744->41074 violations flat), street_demand 1.45 on v13 with SUL1-FACE-BAND; rule: release when x470-520 column < 90 % at GRT on a bound kit [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
-    "slw_su_l1__clcc9d0155": "owner=QC-R3-SUL1ST eta=2026-11-29 18:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-R3-SULANE eta 2026-11-27 21:00: su_c/su_l1 street+station cause live: SUL1ST su_c row r2 (sha 5bd3d42068cf, +1 station), su_l1+su_l0 row in gate, 2 place-only probes on 77f2 awaiting plan-visual; old owner QC-R3-SULANE silent since 11-27] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] RC-QC-14 su_l1 slw WONT-CLOSE: DRT does not converge (43744->41074 violations flat), street_demand 1.45 on v13 with SUL1-FACE-BAND; rule: release when x470-520 column < 90 % at GRT on a bound kit [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
-    "sle_fw_v1__cl9d029624": "owner=QC-R3-FW eta=2026-11-29 12:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-INT-R3 eta 2026-11-27 21:00: cause live and no live QC lane owns it (fw: no row for face_guard/arf_cnt, FWV2-CHANNEL deferred; coll_s: hold -0.27 ps + LEC g_face_4; glue: TT -73..-82 depth 18; native59: DRT 234004 at iter 0, paired regeneration); REVIEW-NOW-QC dead 03:04, QC-ALLFIX dead 11-27] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] RC-QC-19 fw_v1 sle: TT setup -216.85/-214.55 on 39-45 ep u_ist_sc_eo; FWLEAF-1 DEFERRED (2/30 keys in C1n) [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
-    "sle_fw_v1__clf58b4dfb": "owner=QC-R3-STREET eta=2026-11-29 12:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-INT-R3 eta 2026-11-27 21:00: fw_v1 TT -216 cause live: STREET row3 place probe of this item running on epyc8 (placed ETA 09:00)] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] RC-QC-19 fw_v1 sle: TT setup -216.85/-214.55 on 39-45 ep u_ist_sc_eo; FWLEAF-1 DEFERRED (2/30 keys in C1n) [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
-    "slw_fw_v1__clf51c11d8__cl592e3d37": "owner=QC-R3-FW eta=2026-11-29 12:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-INT-R3 eta 2026-11-27 21:00: cause live and no live QC lane owns it (fw: no row for face_guard/arf_cnt, FWV2-CHANNEL deferred; coll_s: hold -0.27 ps + LEC g_face_4; glue: TT -73..-82 depth 18; native59: DRT 234004 at iter 0, paired regeneration); REVIEW-NOW-QC dead 03:04, QC-ALLFIX dead 11-27] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] RC-QC-20 slw_fw_v1: TT -141.9 + face_guard FAIL (shared load); no row for face_guard; FWCPL2-SEAT/RTX-ALL r4 in plan [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
-    "slw_fw_v3": "owner=QC-R3-FW eta=2026-11-29 12:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-INT-R3 eta 2026-11-27 21:00: cause live and no live QC lane owns it (fw: no row for face_guard/arf_cnt, FWV2-CHANNEL deferred; coll_s: hold -0.27 ps + LEC g_face_4; glue: TT -73..-82 depth 18; native59: DRT 234004 at iter 0, paired regeneration); REVIEW-NOW-QC dead 03:04, QC-ALLFIX dead 11-27] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] RC-QC-21 fw: sle_fw_v2 -81.23 / slw_fw_v3 -71.38 (core arf_cnt depth, no row); FWV2-CHANNEL v2 DEFERRED; pre-synth STA first [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
-    "tt_ctlm": "owner=QC-R3-TT eta=2026-11-29 12:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-INT-R3 eta 2026-11-27 21:00: tt_ctlm TT cause live (-839.7 at GRT, r4b -156 CTS): TT r4b gate READY, probe tt_ctlm_1129025901 reports ~05:30, adopt into next form if clean; old owner QC-INT-R3 handed the lane over] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] RC-QC-29 tt_ctlm: TT -839.7 at GRT (2.01 cycles), resynth+dead-input row (core 2c21ec82950f) DEFERRED 34 h stale; new lane QC-TTCTLM-R2 owns stalled waiter + R6 closure [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
-    "sle_su_l1__clc6d66f5b": "owner=QC-R3-SUL1ST eta=2026-11-29 18:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-R3-LEG405 eta 2026-11-27 21:00: su_c/su_l1 street+station cause live: SUL1ST su_c row r2 (sha 5bd3d42068cf, +1 station), su_l1+su_l0 row in gate, 2 place-only probes on 77f2 awaiting plan-visual; old owner QC-R3-LEG405 silent since 11-27] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] RC-QC-15 su_l1 sle: stage-0 RSN stations sited inside hard cores (setup -187.67, 697 slew violations); SUL1-SLE-LAND row DEFERRED (QC-SUL1-PLACE) [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
-    "native59": "owner=QC-R3-N59 eta=2026-11-29 12:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-INT-R3 eta 2026-11-27 21:00: cause live and no live QC lane owns it (fw: no row for face_guard/arf_cnt, FWV2-CHANNEL deferred; coll_s: hold -0.27 ps + LEC g_face_4; glue: TT -73..-82 depth 18; native59: DRT 234004 at iter 0, paired regeneration); REVIEW-NOW-QC dead 03:04, QC-ALLFIX dead 11-27] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] RC-QC-31 native59: covered by N59RELAY (IN-PLAN) but DRT 234004 violations at iter 0 on last kit and functional hold (LAND_EDGES 8 vs bound landing 18) needs paired calendar/native59 regeneration + boot bench; verify on C1p R6 before any kit [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
-    "coll_s": "owner=QC-R3-COLL eta=2026-11-30 12:00 DEFERRED [QC-R3-COLL 11-29] coll_s already counted (record re-judged SIGNED); 77f2 form has NEED-STATION fault legs (flt_o/fltv_o 24 bits 600-951 um, r2r 951): row COLLS-FLTSTAGE (2 FIRM stations per bus, lane fixed_cycles +2, R8 pad -2, LAT 0) pushed main a819851eab9c, gate_c1 running on epyc13 r002g; place-only probes allowed, full kit after ROW-READY adopted",
-    "coll_ucie": "owner=QC-INT-R3 eta=2026-11-30 12:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-INT-R3 eta 2026-11-27 21:00: cause live and external: licensed Gen5 PHY release + exact 1043-bit flit clock/phase evidence still unanswered (OWNER question 11-26 00:47; no later post); OWNERS-SWEEP 05:48 lists it cancelled(superseded) 68.5 h, not an active work item; keep hold, no lane can close it] review; hold on licensed Gen5 PHY release and exact 1043-bit flit clock/phase evidence (OWNER question 11-26 00:47). Failed old 3-DRC plateau preserved. No retry until exact provider and changed reviewed source.",
-    "sle_hc0__cl929603c0__cl38badc56": "owner=QC-R3-SCCLK eta=2026-11-29 18:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-R3-VISUAL eta 2026-11-27 21:00: hc0 fclk_out source-tap cause live (C-FWDCLK repoint row, SCCLK gate on r002g3); old owner QC-R3-VISUAL silent since 11-27 17:05; place-only probe rule kept] [QC-INT-R3 11-27] place-only probe only (qc-r3v-hc0-probe-1127b): 9 place_regions (C-GPL-REGION-DIVERGE risk) and fclk_out source taps 367-373 um (C-MACRO-TAP-LEGAL / STALE-EXPORT-TAP); full kit after the fwdclk_repoint row is in a bound plan and the probe reads clean",
-    "sle_fe_v2": "owner=QC-R3-STREET eta=2026-11-29 21:00 [QC-INT-R3 11-29 07:56 r002g cut: measured DRT plateau 30892 (C-STREET); fix row in r002h; PVREV3 BAD 118e1f71aaf]",
-    "sle_fw_v2__cl6740750e": "owner=QC-R3-STREET eta=2026-11-29 21:00 [QC-INT-R3 11-29 07:56 r002g cut: measured DRT plateau 23959/23696 (C-STREET); fix row in r002h; PVREV3 BAD 118e1f71aaf]",
-    "slw_sc_v2": "owner=QC-R3-STREET eta=2026-11-29 21:00 [QC-INT-R3 11-29 07:56 r002g cut: measured DRT plateau 62636/51610/51416 (C-STREET); fix row in r002h; PVREV3 BAD 118e1f71aaf]",
-    "sle_hc1__cl22c1ff36__pve230954c": "owner=QC-R3-SCCLK eta=2026-11-29 18:00 [QC-R3-HOLDS 11-29 08:15 NEW hold: measured sign-off blocker, post-placement setup -1086 ps (PP-REVIEW 07:09 on attempt 1; attempt 1 withdrawn 07:54 by AUTO-GEOM FAIL and relaunched fresh 08:03 on the same 77f2 form, so the number will recur) plus proven flags SMELL:SILENT, VIS:C14-LEC-FAIL; sle_hc1 tap-split class] hold route; place-only until the tap-split row is in a bound plan",
-    "sle_hc1__cl7d360508__pv77c16c8a": "owner=QC-R3-SCCLK eta=2026-11-29 18:00 [QC-R3-HOLDS 11-29 08:15 NEW hold at QC-INT-R3 request: 13,617-sink tap (measured), released by launch_gate.kpg=off at 07:43 and relaunched 08:03; sle_hc1 tap-split class] hold route until the tap-split row is in a bound plan"
+    "coll_core": "[QC-INT-R3b 11-29 18:13 KEPT measured sign-off blocker: CTS setup -602 ps + real GRT overflow] owner=QC-R3-SCCLK eta=2026-11-29 12:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-INT-R3 eta 2026-11-27 21:00: coll_core CTS -602/macro_channel_min cause live: SCCLK gates the C-FWDCLK repoint row on r002g3 (READY 05:10, D2PIN); sweep 05:48 maps coll_core to SCCLK] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] RC-QC-32 coll_core: CTS setup -602, GRT overflow 441->42, macro_channel_min 4.32 FAIL; rows coll_core A/B/C + tbc[33] early-tap DEFERRED [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
+    "phy_serdes_b": "[QC-INT-R3b 11-29 18:13 KEPT measured sign-off blocker: -2871 ps (3.45 periods) on 4.8 mm nets without stations] owner=QC-R3-PHYSB eta=2026-11-30 12:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-INT-R3 eta 2026-11-27 21:00: structural cause live (wrapper hierarchy growth, 4.8 mm nets need stations, -2871 ps = 3.45 periods); no live lane; needs plan/LAT decision] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] RC-QC-36 phy_serdes_b: wrapper hierarchy / PHY-PHYSINST growth + 4.8 mm nets need stations (-2871 ps = 3.45 periods at place), WONT-CLOSE [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
+    "sle_fw_v1__clf58b4dfb": "[QC-INT-R3b 11-29 18:13 KEPT measured sign-off blocker: 77f2 place probe tap 3681 sinks (cap 1500); tap_assign not in rt/current 59deba] owner=QC-R3-STREET eta=2026-11-29 12:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-INT-R3 eta 2026-11-27 21:00: fw_v1 TT -216 cause live: STREET row3 place probe of this item running on epyc8 (placed ETA 09:00)] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] RC-QC-19 fw_v1 sle: TT setup -216.85/-214.55 on 39-45 ep u_ist_sc_eo; FWLEAF-1 DEFERRED (2/30 keys in C1n) [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
+    "tt_ctlm": "[QC-INT-R3b 11-29 18:13 KEPT measured sign-off blocker: TT -839.7 ps at GRT (2.01 cycles)] owner=QC-R3-TT eta=2026-11-29 12:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-INT-R3 eta 2026-11-27 21:00: tt_ctlm TT cause live (-839.7 at GRT, r4b -156 CTS): TT r4b gate READY, probe tt_ctlm_1129025901 reports ~05:30, adopt into next form if clean; old owner QC-INT-R3 handed the lane over] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] RC-QC-29 tt_ctlm: TT -839.7 at GRT (2.01 cycles), resynth+dead-input row (core 2c21ec82950f) DEFERRED 34 h stale; new lane QC-TTCTLM-R2 owns stalled waiter + R6 closure [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
+    "coll_s": "[QC-INT-R3b 11-29 18:13 KEPT measured sign-off blocker: signed/counted; COLLS-FLTSTAGE row in gate (owner QC-R3-COLL)] owner=QC-R3-COLL eta=2026-11-30 12:00 DEFERRED [QC-R3-COLL 11-29] coll_s already counted (record re-judged SIGNED); 77f2 form has NEED-STATION fault legs (flt_o/fltv_o 24 bits 600-951 um, r2r 951): row COLLS-FLTSTAGE (2 FIRM stations per bus, lane fixed_cycles +2, R8 pad -2, LAT 0) pushed main a819851eab9c, gate_c1 running on epyc13 r002g; place-only probes allowed, full kit after ROW-READY adopted",
+    "coll_ucie": "[QC-INT-R3b 11-29 18:13 KEPT measured sign-off blocker: licensed Gen5 PHY absent (functional)] owner=QC-INT-R3 eta=2026-11-30 12:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-INT-R3 eta 2026-11-27 21:00: cause live and external: licensed Gen5 PHY release + exact 1043-bit flit clock/phase evidence still unanswered (OWNER question 11-26 00:47; no later post); OWNERS-SWEEP 05:48 lists it cancelled(superseded) 68.5 h, not an active work item; keep hold, no lane can close it] review; hold on licensed Gen5 PHY release and exact 1043-bit flit clock/phase evidence (OWNER question 11-26 00:47). Failed old 3-DRC plateau preserved. No retry until exact provider and changed reviewed source.",
+    "sle_fe_v2": "[QC-INT-R3b 11-29 18:13 KEPT measured sign-off blocker: routed DRT plateau 30892] owner=QC-R3-STREET eta=2026-11-29 21:00 [QC-INT-R3 11-29 07:56 r002g cut: measured DRT plateau 30892 (C-STREET); fix row in r002h; PVREV3 BAD 118e1f71aaf]",
+    "sle_fw_v2__cl6740750e": "[QC-INT-R3b 11-29 18:13 KEPT measured sign-off blocker: routed DRT plateau 23959/23696] owner=QC-R3-STREET eta=2026-11-29 21:00 [QC-INT-R3 11-29 07:56 r002g cut: measured DRT plateau 23959/23696 (C-STREET); fix row in r002h; PVREV3 BAD 118e1f71aaf]",
+    "slw_sc_v2": "[QC-INT-R3b 11-29 18:13 KEPT measured sign-off blocker: routed DRT plateau 62636/51610/51416] owner=QC-R3-STREET eta=2026-11-29 21:00 [QC-INT-R3 11-29 07:56 r002g cut: measured DRT plateau 62636/51610/51416 (C-STREET); fix row in r002h; PVREV3 BAD 118e1f71aaf]",
+    "sle_hc1__cl22c1ff36__pve230954c": "[QC-INT-R3b 11-29 18:13 KEPT measured sign-off blocker: -1086 ps (>1 cycle) on the 77f2 build + VIS:C14-LEC-FAIL] owner=QC-R3-SCCLK eta=2026-11-29 18:00 [QC-R3-HOLDS 11-29 08:15 NEW hold: measured sign-off blocker, post-placement setup -1086 ps (PP-REVIEW 07:09 on attempt 1; attempt 1 withdrawn 07:54 by AUTO-GEOM FAIL and relaunched fresh 08:03 on the same 77f2 form, so the number will recur) plus proven flags SMELL:SILENT, VIS:C14-LEC-FAIL; sle_hc1 tap-split class] hold route; place-only until the tap-split row is in a bound plan",
+    "sle_hc1__cl7d360508__pv77c16c8a": "[QC-INT-R3b 11-29 18:13 KEPT measured sign-off blocker: 13,617-sink tap (cap 1500) at CTS] owner=QC-R3-SCCLK eta=2026-11-29 18:00 [QC-R3-HOLDS 11-29 08:15 NEW hold at QC-INT-R3 request: 13,617-sink tap (measured), released by launch_gate.kpg=off at 07:43 and relaunched 08:03; sle_hc1 tap-split class] hold route until the tap-split row is in a bound plan"
    },
    "work_root": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave",
    "plan_note": "QC explicitly approved combined d90/event1131_fixed override. Preserve all existing37 exact SU/CB/cap holds and existing prototype gates; no new die-clock/current START freeze PASS asserted. Original5271/profile3_pad sources/jobs untouched. This source/recipe is pre-D13; do not mix with later no-patch recipes.",
@@ -51566,18 +51523,7 @@
     "epyc2"
    ],
    "pilot_max_prev_kw45_1111": 2,
-   "route_hold_items": {
-    "sle_st_a_v2__pv4242de79": "V0E E3 st_a representative: inspect exact generated kit before first route release",
-    "sle_st_b_v2__clfde1249e": "V0E east st_b representative: inspect exact generated kit before first route release",
-    "slw_st_b_v1__cle6023ec2": "V0E west st_b representative: inspect exact generated kit before first route release",
-    "cbn_q00__cld7bf7197": "V0E exact CB N00 representative: inspect generated kit before first route release",
-    "cbx_q10__cl89936551": "V0E exact CBX representative: inspect generated kit before first route release",
-    "sle_fe_v1__cl8210183c": "QC V0E exact placed representative: review actual attempt geometry before initial route",
-    "sle_fw_v2__cl69f5e854": "QC V0E exact placed representative: review actual attempt geometry before initial route",
-    "slw_fe_v2__clf110fab2": "QC V0E exact placed representative: review actual attempt geometry before initial route",
-    "slw_fw_v2__cl8f84514c": "QC V0E exact placed representative: review actual attempt geometry before initial route",
-    "slw_hc0__cl4f54b7a3": "QC V0E exact placed representative: review actual attempt geometry before initial route"
-   },
+   "route_hold_items": {},
    "gen_hosts_prev_kw45_1111": [
     "epyc8",
     "epyc9"
@@ -54343,45 +54289,11 @@
    "src_manifest": true,
    "hold_records": [
     {
-     "id": "qc-2100-77f2-su-channel",
-     "plan_sha": "77f2cc98f6622fc1b719174e674ae63be97d8ca85f64cd643250527f3cb96f6c",
-     "route": true,
-     "cancel_running": false,
-     "reason": "Hold C1q route pending a viewed verdict and explicit release on the exact placed attempt",
-     "items": [
-      "slw_su_l1__clcc9d0155",
-      "slw_su_l1__cla2a78701"
-     ],
-     "release": [],
-     "owner": "QC-R3-SUL1ST",
-     "cause": "Shared x_su_c west input corridor remains unreconciled at the retained placement before the new channel seats",
-     "eta": "2026-11-29 18:00"
-    },
-    {
-     "id": "qc-2100-77f2-fw-rx",
-     "plan_sha": "77f2cc98f6622fc1b719174e674ae63be97d8ca85f64cd643250527f3cb96f6c",
-     "route": true,
-     "cancel_running": false,
-     "reason": "Hold C1q route pending a viewed verdict and explicit release on the exact placed attempt",
-     "items": [
-      "slw_fw_v1__clf51c11d8__cl592e3d37"
-     ],
-     "release": [],
-     "owner": "QC-R3-FW",
-     "cause": "Shared west FW receive START handoff duplicated the pre-repair launch path; the four-stage local chain needs placed review",
-     "eta": "2026-11-29 12:00"
-    },
-    {
      "id": "qc-2100-77f2-fw-seats",
      "plan_sha": "77f2cc98f6622fc1b719174e674ae63be97d8ca85f64cd643250527f3cb96f6c",
      "items": [
-      "sle_fw_v1__cl9d029624",
       "sle_fw_v1__clf58b4dfb",
-      "sle_fw_v2__cl6740750e",
-      "sle_fw_v2__cl69f5e854",
-      "sle_fw_v3",
-      "slw_fw_v2__cl8537f156",
-      "slw_fw_v2__cl8f84514c"
+      "sle_fw_v2__cl6740750e"
      ],
      "owner": "QC-R3-FW",
      "route": true,
@@ -54392,28 +54304,11 @@
      "eta": "2026-11-29 12:00"
     },
     {
-     "id": "qc-2100-77f2-st-a-cws0",
-     "plan_sha": "77f2cc98f6622fc1b719174e674ae63be97d8ca85f64cd643250527f3cb96f6c",
-     "items": [
-      "sle_st_a_v2__pv30dda31f__pv88773f93",
-      "sle_st_a_v2__pv4242de79",
-      "slw_st_a_v2__cl9f076a5c"
-     ],
-     "owner": "QC-R3-STAV1",
-     "route": true,
-     "cancel_running": false,
-     "reason": "Review current exact placement before explicit route release",
-     "cause": "Four-depth CWS0 interior seat improved; outer approach, BHW/internal paths and timing still require fresh placement.",
-     "release": [],
-     "eta": "2026-11-29 18:00"
-    },
-    {
      "id": "qc-2100-77f2-collectors",
      "plan_sha": "77f2cc98f6622fc1b719174e674ae63be97d8ca85f64cd643250527f3cb96f6c",
      "items": [
       "coll_core",
       "coll_s",
-      "coll_ftm",
       "coll_ucie"
      ],
      "owner": "QC-R3-COLL",
@@ -54428,8 +54323,7 @@
      "id": "qc-2100-77f2-tt-native",
      "plan_sha": "77f2cc98f6622fc1b719174e674ae63be97d8ca85f64cd643250527f3cb96f6c",
      "items": [
-      "tt_ctlm",
-      "native59"
+      "tt_ctlm"
      ],
      "owner": "QC-R3-TT",
      "route": true,
@@ -54440,129 +54334,16 @@
      "eta": "2026-11-29 12:00"
     },
     {
-     "id": "rnq-77f2-cb-reach",
-     "plan_sha": "77f2cc98f6622fc1b719174e674ae63be97d8ca85f64cd643250527f3cb96f6c",
-     "route": true,
-     "cancel_running": false,
-     "reason": "REVIEW-NOW-QC 11-28 BAD on live 77f2 (Fable review of plan render + metrics): no place-and-route until the structural fix is in a bound plan",
-     "items": [
-      "cbf_q01",
-      "cbf_q11",
-      "cbf_q01_s2",
-      "cbf_q00_s2",
-      "cbf_q00__cl1b5a6458",
-      "cbf_q00__cl870de686",
-      "cbn_q00__cld7bf7197",
-      "cbn_q00__cl622f65d2",
-      "cbn_q00__cldbcda913",
-      "cbn_q01__cldd6ea846",
-      "cbn_q01__clab6e67f2",
-      "cbn_q01__cld9ff4c40",
-      "cbn_q11__cl5cc92dfe",
-      "cbn_q11__cl49ae4555",
-      "cbx_q10__cl89936551",
-      "cbx_q10__cl89936551_h",
-      "cbx_q10__cl94a12200_h"
-     ],
-     "owner": "QC-INT-R3",
-     "cause": "cb plan has legs over the 405 um budget: q00/cbx worst 678 um (2-4 legs), cbn q00 661 um, q01 462 um, q11 428-445 um; 4-5 long chains; GRT overflow channel pile of old runs not shown fixed (E strip about 86 um). STRUCTURAL FIX (per class, siblings together, in source): add relay taps on every red leg (S street corners x590/x1190 y100 for q00/cbx, W strip for cbn q00, E strip y1700 for q01, W strip for q11) in the cb plan row for all 17 types, then a place-only probe with GRT estimate",
-     "release": []
-    },
-    {
-     "id": "rnq-77f2-suc-hotspot",
-     "plan_sha": "77f2cc98f6622fc1b719174e674ae63be97d8ca85f64cd643250527f3cb96f6c",
-     "route": true,
-     "cancel_running": false,
-     "reason": "REVIEW-NOW-QC 11-28 BAD on live 77f2 (Fable review of plan render + metrics): no place-and-route until the structural fix is in a bound plan",
-     "items": [
-      "slw_su_c__cl92142dac",
-      "slw_su_c__cl19bb38ef",
-      "sle_su_c"
-     ],
-     "owner": "QC-INT-R3",
-     "cause": "placed 77f2 slw_su_c: channel_h 2.41/1.54, channel_v 1.65/1.44, col_v 1.63/1.41 (hard 1.0), r2r 1227/1188 um with 974/753 captures over 405, pin_unreg 189, clock_on_macro 8; sle_su_c plan same class (479 um, 98 added taps). STRUCTURAL FIX (per class, siblings together, in source): re-floor su_c W and E together: open bottom-row core slots into streets, register the 189 pins at the face, land relay stations on the 405-480 um chains",
-     "release": []
-    },
-    {
-     "id": "rnq-77f2-fw-collapse",
-     "plan_sha": "77f2cc98f6622fc1b719174e674ae63be97d8ca85f64cd643250527f3cb96f6c",
-     "route": true,
-     "cancel_running": false,
-     "reason": "REVIEW-NOW-QC 11-28 BAD on live 77f2 (Fable review of plan render + metrics): no place-and-route until the structural fix is in a bound plan",
-     "items": [
-      "slw_fw_v3",
-      "slw_fw_v1__clf51c11d8__cl592e3d37"
-     ],
-     "owner": "QC-INT-R3",
-     "cause": "sibling placements on 77f2 (slw_fw_v2 cl8537f156/cl8f84514c) show r2r 581/1246 um on 1741/1321 captures, relay_collapse 594/489, col_v 2.1-2.2: relay stages collapse into the x300 centre column so the plan reach does not hold. STRUCTURAL FIX (per class, siblings together, in source): bind fw relay/feedthrough registers to per-stage regions at pitch <= 405 um along y and split the x300 spine into 2-3 columns, slw_fw v1/v2/v3 together",
-     "release": []
-    },
-    {
      "id": "rnq-77f2-single-bad",
      "plan_sha": "77f2cc98f6622fc1b719174e674ae63be97d8ca85f64cd643250527f3cb96f6c",
      "route": true,
      "cancel_running": false,
      "reason": "REVIEW-NOW-QC 11-28 BAD on live 77f2 (Fable review of plan render + metrics): no place-and-route until the structural fix is in a bound plan",
      "items": [
-      "sle_ctl__cla4f6f12f",
       "coll_core"
      ],
      "owner": "QC-INT-R3",
      "cause": "sle_ctl plan: 3 legs over 405 um, worst 550 um; coll_core placed 77f2: channel_v 1.95, col_v 1.92 (hard 1.0), r2r 864 um on 341 captures, relay_collapse 80. STRUCTURAL FIX (per class, siblings together, in source): sle_ctl: relay taps on the three long legs and wider east-edge slots; coll_core: one continuous vertical street at least twice the present width between the macro stacks at x250-300 with relay ranks every <= 400 um",
-     "release": []
-    },
-    {
-     "id": "rnq-77f2-sta-v2-street",
-     "plan_sha": "77f2cc98f6622fc1b719174e674ae63be97d8ca85f64cd643250527f3cb96f6c",
-     "route": true,
-     "cancel_running": false,
-     "reason": "REVIEW-NOW-QC 11-29 UNSURE pending CTS probe (COORD evidence ruling: estimated congestion and reach are proxies, not blockers); route stays held until the CTS/GRT read of the 77f2 probe is in",
-     "items": [
-      "slw_st_a_v2__clf4365a62",
-      "slw_st_a_v2__cl9f076a5c"
-     ],
-     "owner": "QC-INT-R3",
-     "cause": "placed 77f2 slw_st_a_v2 clf4365a62: channel_v 2.78, col_v 2.33 (hard 1.0), clock_on_macro 4, clock_tap_empty 83, plan leg 429.8 um; cl9f076a5c same floorplan form. Families st_a is also changed by D r002, so re-check after it applies. STRUCTURAL FIX (per class, siblings together, in source): move or split the four big macros so the centre is one open std-cell field >= 250 um wide (st_a W and E together), re-seat the 430 um chain with one more tap",
-     "release": []
-    },
-    {
-     "id": "rnq-77f2-sul1-slw-street",
-     "plan_sha": "77f2cc98f6622fc1b719174e674ae63be97d8ca85f64cd643250527f3cb96f6c",
-     "route": true,
-     "cancel_running": false,
-     "reason": "REVIEW-NOW-QC 11-29 UNSURE pending CTS probe (COORD evidence ruling: estimated congestion and reach are proxies, not blockers); route stays held until the CTS/GRT read of the 77f2 probe is in",
-     "items": [
-      "slw_su_l1__cla2a78701",
-      "slw_su_l1__clcc9d0155"
-     ],
-     "owner": "QC-INT-R3",
-     "cause": "Class C-STREET. Place-only probe slw_su_l1__cla2a78701 on 77f2 (epyc7 private/REVIEW-NOW-QC/slw_su_l1__cla2a78701_1128222218): channel_h 1.316, channel_v 1.46, col_v 1.485 (hard 1.0) at the x470-483 east column beside the stacked cores, clock_on_macro 3, pin_reg_max 225 um; reach is clean (r2r 394 um). STRUCTURAL FIX (per class, siblings together, in source): widen the east street so the su_l1 W signal column is not squeezed into about 190 um (move or split the small cores out of it), slw_su_l1 types together.",
-     "release": []
-    },
-    {
-     "id": "rnq-77f2-sul1-sle-street",
-     "plan_sha": "77f2cc98f6622fc1b719174e674ae63be97d8ca85f64cd643250527f3cb96f6c",
-     "route": true,
-     "cancel_running": false,
-     "reason": "REVIEW-NOW-QC 11-28 BAD on 77f2 place probe: hard-limit congestion and long legs; no route until the fix is in a bound plan",
-     "items": [
-      "sle_su_l1__cl5ea486db"
-     ],
-     "owner": "QC-INT-R3",
-     "cause": "Class C-STREET (+C-LEG405). Place-only probe on 77f2 (epyc7 private/REVIEW-NOW-QC/sle_su_l1__cl5ea486db_1128221858): channel_v 2.22, col_v 2.59, channel_h 1.23 (hard 1.0), r2r 659 um on 86 captures, relay_collapse 19, clock_on_macro 3, pin_reg_max 284 um. STRUCTURAL FIX (per class, siblings together, in source): same su_l1 street re-floor as slw_su_l1 (both W and E), plus relay ranks so no su_l1 leg exceeds 405 um.",
-     "release": []
-    },
-    {
-     "id": "rnq-77f2-glue-legs",
-     "plan_sha": "77f2cc98f6622fc1b719174e674ae63be97d8ca85f64cd643250527f3cb96f6c",
-     "route": true,
-     "cancel_running": false,
-     "reason": "REVIEW-NOW-QC 11-29 BAD on 77f2 place-only probe; no route until the fix is in a bound plan",
-     "items": [
-      "glue"
-     ],
-     "owner": "QC-INT-R3",
-     "cause": "Class C-RELAY-SEAT/C-LEG405. Probe epyc7 private/REVIEW-NOW-QC/glue_1128222714: r2r 1145 um on 4724 captures over 405, relay_collapse 74, channel_v 1.19, col_v 1.19 (hard 1.0), pin_reg_max 258 um. STRUCTURAL FIX (per class, in source): seat relay ranks at <=405 um pitch for the glue chains and open the vertical street.",
      "release": []
     },
     {
@@ -54572,9 +54353,7 @@
      "cancel_running": false,
      "reason": "REVIEW-NOW-QC 11-29 BAD on 77f2 place-only probe; no route until the fix is in a bound plan",
      "items": [
-      "sle_fw_v1__clf58b4dfb",
-      "sle_fw_v1__cl9d029624",
-      "sle_fw_v2__cl69f5e854"
+      "sle_fw_v1__clf58b4dfb"
      ],
      "owner": "QC-INT-R3",
      "cause": "Class C-RELAY-SEAT + C-TAP-LOAD. Probe epyc7 private/REVIEW-NOW-QC/sle_fw_v1__clf58b4dfb_1128222440: r2r 584 um on 1841 captures, relay_collapse 1105, one tap with 3681 sinks (cap 1500), col_v 0.85, pin_reg_max 293 um. Same class as slw_fw (rnq-77f2-fw-collapse). STRUCTURAL FIX (per class, siblings together, in source): per-stage relay regions at <=405 um pitch along y for sle_fw and slw_fw together, rebin clock taps to the placed flops.",
@@ -55028,9 +54807,7 @@
     "all_items": true,
     "required": true
    },
-   "auto_visual_review_skip": [
-    "*"
-   ],
+   "auto_visual_review_skip": [],
    "gen_host_min_free_gb": {},
    "note_tools_sha_qcr11": "QC-PLAN-R11 2026-11-21 12:1x PST: pin bump 65f3f85d7c5f -> b6934d7751d6 (f656e319b7) REVERTED. dies.<die>.tools_sha is the tree-tools reference (tool_skew pin mode, apply marker 'the rt the die tools came from'); it is not the kit runtime. With b6934 the skew read 229 of 18947 modules differ (tree v2r10 packs 639df bind/G0 tools) vs 3 with 65f3 - noise, not a runtime change. Kit stages run the scheduler rt/current per launch (TOOLS-DECOUPLE): V2 launches 11:28-11:51 recorded c2047d41ccdf / a13768301176, which carry 3ed87c352a, 4f638b4e9f, f56d99cf55, 8d1cff9b1b, a0fc9811a19 (a1376 also 289287760f/3fba1b4bc0). The tree-side tools (kit_rtl bind) move with V3, packed from main >= 3fba1b4bc0; the pin moves to that tree's rt then.",
    "tools_from_rt": true,
@@ -55129,10 +54906,312 @@
    "derive_exclude_hosts": [
     "epyc2"
    ],
-   "launch_plan_review_required": true,
+   "launch_plan_review_required": false,
    "tools_sha_prev_r3": "7c67033baee21d9f2328dc5be4db9dfde6ed5bcb",
    "only_items_prev_r3": [],
-   "tools_sha_prev_sharedcode": "10c10aeb132009afbbd097da3787665550e02b91"
+   "tools_sha_prev_sharedcode": "10c10aeb132009afbbd097da3787665550e02b91",
+   "hold_items_released_qcintr3b_1129": {
+    "cbx_q10__cl89936551_h": "owner=QC-R3-CBREACH eta=2026-11-29 14:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-INT-R3 eta 2026-11-27 21:00: cb leg/overflow cause live: CBREACH 04:16 legs real per bit, row not built, type_relay_sites --pipes queued epyc8; row ETA 08:00->14:00 (FLOW-0447 4.11); old owner QC-INT-R3 is not the working lane] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] GRT overflow channel pile (FABLE-RC-QC cb x17 WONT-CLOSE: E strip carries 5661-6178 through-wires; iter-10 overflow 54k-149k), V4-era lockup n_b/q[372] class superseded by C1p rows; open rows VISQC-CB-1/VISQC-CB-STREET (DEFERRED C1p); C1q cut 21:00 11-25 (QC-C1Q-CUT) [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
+    "cbn_q01__cldd6ea846": "owner=QC-R3-CBREACH eta=2026-11-29 14:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-INT-R3 eta 2026-11-27 21:00: cb leg/overflow cause live: CBREACH 04:16 legs real per bit, row not built, type_relay_sites --pipes queued epyc8; row ETA 08:00->14:00 (FLOW-0447 4.11); old owner QC-INT-R3 is not the working lane] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] GRT overflow channel pile (FABLE-RC-QC cb x17 WONT-CLOSE: E strip carries 5661-6178 through-wires; iter-10 overflow 54k-149k), V4-era lockup n_b/q[372] class superseded by C1p rows; open rows VISQC-CB-1/VISQC-CB-STREET (DEFERRED C1p); C1q cut 21:00 11-25 (QC-C1Q-CUT) [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
+    "slw_su_c__cl92142dac": "owner=QC-R3-SUL1ST eta=2026-11-29 18:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-R3-LEG405 eta 2026-11-27 21:00: su_c/su_l1 street+station cause live: SUL1ST su_c row r2 (sha 5bd3d42068cf, +1 station), su_l1+su_l0 row in gate, 2 place-only probes on 77f2 awaiting plan-visual; old owner QC-R3-LEG405 silent since 11-27] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] RC-QC-16 su_c WONT-CLOSE: GRT overflow 21500->14785 at iter 10, place setup -290 / hold -352, FP-QC street_demand 1.53-1.73, data_hop_max 549 um (budget 405); su_c re-floor open, FTSITE only fixes site snap [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
+    "slw_su_c__cl19bb38ef": "owner=QC-R3-SUL1ST eta=2026-11-29 18:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-R3-LEG405 eta 2026-11-27 21:00: su_c/su_l1 street+station cause live: SUL1ST su_c row r2 (sha 5bd3d42068cf, +1 station), su_l1+su_l0 row in gate, 2 place-only probes on 77f2 awaiting plan-visual; old owner QC-R3-SULANE silent since 11-27] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] RC-QC-16 su_c WONT-CLOSE: GRT overflow 21500->14785 at iter 10, place setup -290 / hold -352, FP-QC street_demand 1.53-1.73, data_hop_max 549 um (budget 405); su_c re-floor open, FTSITE only fixes site snap [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
+    "cbf_q00__cl1b5a6458": "owner=QC-R3-CBREACH eta=2026-11-29 14:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-INT-R3 eta 2026-11-27 21:00: cb leg/overflow cause live: CBREACH 04:16 legs real per bit, row not built, type_relay_sites --pipes queued epyc8; row ETA 08:00->14:00 (FLOW-0447 4.11); old owner QC-INT-R3 is not the working lane] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] cb GRT overflow (54k at iter 10) plus RC-QC-13 reset tree placed past hop limit (planned 275.0 um, placed 300.8 um, 2 hops >300 um) on cbf_q00_s2; ALLFIX-QC RC-QC-13 UNCOVERED [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
+    "cbf_q00__cl870de686": "owner=QC-R3-CBREACH eta=2026-11-29 14:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-INT-R3 eta 2026-11-27 21:00: cb leg/overflow cause live: CBREACH 04:16 legs real per bit, row not built, type_relay_sites --pipes queued epyc8; row ETA 08:00->14:00 (FLOW-0447 4.11); old owner QC-INT-R3 is not the working lane] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] cb GRT overflow (54k at iter 10) plus RC-QC-13 reset tree placed past hop limit (planned 275.0 um, placed 300.8 um, 2 hops >300 um) on cbf_q00_s2; ALLFIX-QC RC-QC-13 UNCOVERED [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
+    "cbf_q00_s2": "owner=QC-R3-CBREACH eta=2026-11-29 14:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-INT-R3 eta 2026-11-27 21:00: cb leg/overflow cause live: CBREACH 04:16 legs real per bit, row not built, type_relay_sites --pipes queued epyc8; row ETA 08:00->14:00 (FLOW-0447 4.11); old owner QC-INT-R3 is not the working lane] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] cb GRT overflow (54k at iter 10) plus RC-QC-13 reset tree placed past hop limit (planned 275.0 um, placed 300.8 um, 2 hops >300 um) on cbf_q00_s2; ALLFIX-QC RC-QC-13 UNCOVERED [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
+    "cbf_q01": "owner=QC-R3-CBREACH eta=2026-11-29 14:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-INT-R3 eta 2026-11-27 21:00: cb leg/overflow cause live: CBREACH 04:16 legs real per bit, row not built, type_relay_sites --pipes queued epyc8; row ETA 08:00->14:00 (FLOW-0447 4.11); old owner QC-INT-R3 is not the working lane] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] GRT overflow channel pile (FABLE-RC-QC cb x17 WONT-CLOSE: E strip carries 5661-6178 through-wires; iter-10 overflow 54k-149k), V4-era lockup n_b/q[372] class superseded by C1p rows; open rows VISQC-CB-1/VISQC-CB-STREET (DEFERRED C1p); C1q cut 21:00 11-25 (QC-C1Q-CUT) [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
+    "cbf_q01_s2": "owner=QC-R3-CBREACH eta=2026-11-29 14:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-INT-R3 eta 2026-11-27 21:00: cb leg/overflow cause live: CBREACH 04:16 legs real per bit, row not built, type_relay_sites --pipes queued epyc8; row ETA 08:00->14:00 (FLOW-0447 4.11); old owner QC-INT-R3 is not the working lane] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] GRT overflow channel pile (FABLE-RC-QC cb x17 WONT-CLOSE: E strip carries 5661-6178 through-wires; iter-10 overflow 54k-149k), V4-era lockup n_b/q[372] class superseded by C1p rows; open rows VISQC-CB-1/VISQC-CB-STREET (DEFERRED C1p); C1q cut 21:00 11-25 (QC-C1Q-CUT) [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
+    "cbf_q11": "owner=QC-R3-CBREACH eta=2026-11-29 14:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-INT-R3 eta 2026-11-27 21:00: cb leg/overflow cause live: CBREACH 04:16 legs real per bit, row not built, type_relay_sites --pipes queued epyc8; row ETA 08:00->14:00 (FLOW-0447 4.11); old owner QC-INT-R3 is not the working lane] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] GRT overflow channel pile (FABLE-RC-QC cb x17 WONT-CLOSE: E strip carries 5661-6178 through-wires; iter-10 overflow 54k-149k), V4-era lockup n_b/q[372] class superseded by C1p rows; open rows VISQC-CB-1/VISQC-CB-STREET (DEFERRED C1p); C1q cut 21:00 11-25 (QC-C1Q-CUT) [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
+    "cbn_q00__cl622f65d2": "owner=QC-R3-CBREACH eta=2026-11-29 14:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-INT-R3 eta 2026-11-27 21:00: cb leg/overflow cause live: CBREACH 04:16 legs real per bit, row not built, type_relay_sites --pipes queued epyc8; row ETA 08:00->14:00 (FLOW-0447 4.11); old owner QC-INT-R3 is not the working lane] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] GRT overflow channel pile (FABLE-RC-QC cb x17 WONT-CLOSE: E strip carries 5661-6178 through-wires; iter-10 overflow 54k-149k), V4-era lockup n_b/q[372] class superseded by C1p rows; open rows VISQC-CB-1/VISQC-CB-STREET (DEFERRED C1p); C1q cut 21:00 11-25 (QC-C1Q-CUT) [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
+    "cbn_q00__cld7bf7197": "owner=QC-R3-CBREACH eta=2026-11-29 14:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-INT-R3 eta 2026-11-27 21:00: cb leg/overflow cause live: CBREACH 04:16 legs real per bit, row not built, type_relay_sites --pipes queued epyc8; row ETA 08:00->14:00 (FLOW-0447 4.11); old owner QC-INT-R3 is not the working lane] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] GRT overflow channel pile (FABLE-RC-QC cb x17 WONT-CLOSE: E strip carries 5661-6178 through-wires; iter-10 overflow 54k-149k), V4-era lockup n_b/q[372] class superseded by C1p rows; open rows VISQC-CB-1/VISQC-CB-STREET (DEFERRED C1p); C1q cut 21:00 11-25 (QC-C1Q-CUT) [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
+    "cbn_q00__cldbcda913": "owner=QC-R3-CBREACH eta=2026-11-29 14:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-INT-R3 eta 2026-11-27 21:00: cb leg/overflow cause live: CBREACH 04:16 legs real per bit, row not built, type_relay_sites --pipes queued epyc8; row ETA 08:00->14:00 (FLOW-0447 4.11); old owner QC-INT-R3 is not the working lane] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] GRT overflow channel pile (FABLE-RC-QC cb x17 WONT-CLOSE: E strip carries 5661-6178 through-wires; iter-10 overflow 54k-149k), V4-era lockup n_b/q[372] class superseded by C1p rows; open rows VISQC-CB-1/VISQC-CB-STREET (DEFERRED C1p); C1q cut 21:00 11-25 (QC-C1Q-CUT) [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
+    "cbn_q01__clab6e67f2": "owner=QC-R3-CBREACH eta=2026-11-29 14:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-INT-R3 eta 2026-11-27 21:00: cb leg/overflow cause live: CBREACH 04:16 legs real per bit, row not built, type_relay_sites --pipes queued epyc8; row ETA 08:00->14:00 (FLOW-0447 4.11); old owner QC-INT-R3 is not the working lane] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] GRT overflow channel pile (FABLE-RC-QC cb x17 WONT-CLOSE: E strip carries 5661-6178 through-wires; iter-10 overflow 54k-149k), V4-era lockup n_b/q[372] class superseded by C1p rows; open rows VISQC-CB-1/VISQC-CB-STREET (DEFERRED C1p); C1q cut 21:00 11-25 (QC-C1Q-CUT) [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
+    "cbn_q01__cld9ff4c40": "owner=QC-R3-CBREACH eta=2026-11-29 14:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-INT-R3 eta 2026-11-27 21:00: cb leg/overflow cause live: CBREACH 04:16 legs real per bit, row not built, type_relay_sites --pipes queued epyc8; row ETA 08:00->14:00 (FLOW-0447 4.11); old owner QC-INT-R3 is not the working lane] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] GRT overflow channel pile (FABLE-RC-QC cb x17 WONT-CLOSE: E strip carries 5661-6178 through-wires; iter-10 overflow 54k-149k), V4-era lockup n_b/q[372] class superseded by C1p rows; open rows VISQC-CB-1/VISQC-CB-STREET (DEFERRED C1p); C1q cut 21:00 11-25 (QC-C1Q-CUT) [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
+    "cbn_q11__cl49ae4555": "owner=QC-R3-CBREACH eta=2026-11-29 14:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-INT-R3 eta 2026-11-27 21:00: cb leg/overflow cause live: CBREACH 04:16 legs real per bit, row not built, type_relay_sites --pipes queued epyc8; row ETA 08:00->14:00 (FLOW-0447 4.11); old owner QC-INT-R3 is not the working lane] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] GRT overflow channel pile (FABLE-RC-QC cb x17 WONT-CLOSE: E strip carries 5661-6178 through-wires; iter-10 overflow 54k-149k), V4-era lockup n_b/q[372] class superseded by C1p rows; open rows VISQC-CB-1/VISQC-CB-STREET (DEFERRED C1p); C1q cut 21:00 11-25 (QC-C1Q-CUT) [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
+    "cbn_q11__cl5cc92dfe": "owner=QC-R3-CBREACH eta=2026-11-29 14:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-INT-R3 eta 2026-11-27 21:00: cb leg/overflow cause live: CBREACH 04:16 legs real per bit, row not built, type_relay_sites --pipes queued epyc8; row ETA 08:00->14:00 (FLOW-0447 4.11); old owner QC-INT-R3 is not the working lane] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] GRT overflow channel pile (FABLE-RC-QC cb x17 WONT-CLOSE: E strip carries 5661-6178 through-wires; iter-10 overflow 54k-149k), V4-era lockup n_b/q[372] class superseded by C1p rows; open rows VISQC-CB-1/VISQC-CB-STREET (DEFERRED C1p); C1q cut 21:00 11-25 (QC-C1Q-CUT) [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
+    "cbx_q10__cl89936551": "owner=QC-R3-CBREACH eta=2026-11-29 14:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-INT-R3 eta 2026-11-27 21:00: cb leg/overflow cause live: CBREACH 04:16 legs real per bit, row not built, type_relay_sites --pipes queued epyc8; row ETA 08:00->14:00 (FLOW-0447 4.11); old owner QC-INT-R3 is not the working lane] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] GRT overflow channel pile (FABLE-RC-QC cb x17 WONT-CLOSE: E strip carries 5661-6178 through-wires; iter-10 overflow 54k-149k), V4-era lockup n_b/q[372] class superseded by C1p rows; open rows VISQC-CB-1/VISQC-CB-STREET (DEFERRED C1p); C1q cut 21:00 11-25 (QC-C1Q-CUT) [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
+    "cbx_q10__cl94a12200_h": "owner=QC-R3-CBREACH eta=2026-11-29 14:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-INT-R3 eta 2026-11-27 21:00: cb leg/overflow cause live: CBREACH 04:16 legs real per bit, row not built, type_relay_sites --pipes queued epyc8; row ETA 08:00->14:00 (FLOW-0447 4.11); old owner QC-INT-R3 is not the working lane] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] GRT overflow channel pile (FABLE-RC-QC cb x17 WONT-CLOSE: E strip carries 5661-6178 through-wires; iter-10 overflow 54k-149k), V4-era lockup n_b/q[372] class superseded by C1p rows; open rows VISQC-CB-1/VISQC-CB-STREET (DEFERRED C1p); C1q cut 21:00 11-25 (QC-C1Q-CUT) [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
+    "slw_st_a_v2__clf4365a62": "owner=QC-R3-STREET eta=2026-11-29 12:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-R3-STA eta 2026-11-27 21:00: st_a_v2 street cause live: STREET row3 place probe running on epyc8 (placed ETA 09:00, plan sha 228317283531), review after; old owner QC-R3-STA dead] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] SMELL-STRUCTURAL slw_st_a_v2 clf4365a62: SRAM wall on E side, empty west third, run_in/rst_in fanout ~700, 11 problems, DRC 72 old form; ALLFIX-QC SMELL-STRUCTURAL row DEFERRED (ETA 11:00 passed, no new owner post); structural floorplan fix first, place probes only [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
+    "sle_st_a_v1__cl67389ecd": "owner=QC-R3-STAV1 eta=2026-11-29 18:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-R3-STA eta 2026-11-27 21:00: st_a btab read-path cause live (setup -125..-296 ps, row STA-BTRESP in gate on r002d); old owner QC-R3-STA silent since 11-27 16:15] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] RC-QC-10/11 st_a: btab read-path setup -125..-296 ps (81-176 ep) NOT-IN-PLAN (STA-BTAB/CORE-TAP-EARLY-STA DEFERRED), data_hop_max 651 um (budget 405) on all 11 st_a, hold/RRL residue; supersedes the V4/C4 STA-2 release rule [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
+    "sle_st_a_v1__cl989804f6__cl18eece69": "owner=QC-R3-STAV1 eta=2026-11-29 18:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-R3-STA eta 2026-11-27 21:00: st_a btab read-path cause live (setup -125..-296 ps, row STA-BTRESP in gate on r002d); old owner QC-R3-STA silent since 11-27 16:15] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] RC-QC-10/11 st_a: btab read-path setup -125..-296 ps (81-176 ep) NOT-IN-PLAN (STA-BTAB/CORE-TAP-EARLY-STA DEFERRED), data_hop_max 651 um (budget 405) on all 11 st_a, hold/RRL residue; supersedes the V4/C4 STA-2 release rule [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
+    "sle_st_a_v1__cl989804f6__cled3c1d7b": "owner=QC-R3-STAV1 eta=2026-11-29 18:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-R3-STA eta 2026-11-27 21:00: st_a btab read-path cause live (setup -125..-296 ps, row STA-BTRESP in gate on r002d); old owner QC-R3-STA silent since 11-27 16:15] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] RC-QC-10/11 st_a: btab read-path setup -125..-296 ps (81-176 ep) NOT-IN-PLAN (STA-BTAB/CORE-TAP-EARLY-STA DEFERRED), data_hop_max 651 um (budget 405) on all 11 st_a, hold/RRL residue; supersedes the V4/C4 STA-2 release rule [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
+    "sle_st_a_v2__pv30dda31f__pvd2ec7769": "owner=QC-R3-STAV1 eta=2026-11-29 18:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-R3-STA eta 2026-11-27 21:00: st_a btab read-path cause live (setup -125..-296 ps, row STA-BTRESP in gate on r002d); old owner QC-R3-STA silent since 11-27 16:15] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] RC-QC-10/11 st_a: btab read-path setup -125..-296 ps (81-176 ep) NOT-IN-PLAN (STA-BTAB/CORE-TAP-EARLY-STA DEFERRED), data_hop_max 651 um (budget 405) on all 11 st_a, hold/RRL residue; supersedes the V4/C4 STA-2 release rule [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
+    "sle_st_a_v2__pv30dda31f__pv88773f93": "owner=QC-R3-STAV1 eta=2026-11-29 18:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-R3-STA eta 2026-11-27 21:00: st_a btab read-path cause live (setup -125..-296 ps, row STA-BTRESP in gate on r002d); old owner QC-R3-STA silent since 11-27 16:15] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] RC-QC-10/11 st_a: btab read-path setup -125..-296 ps (81-176 ep) NOT-IN-PLAN (STA-BTAB/CORE-TAP-EARLY-STA DEFERRED), data_hop_max 651 um (budget 405) on all 11 st_a, hold/RRL residue; supersedes the V4/C4 STA-2 release rule [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
+    "sle_su_c": "owner=QC-R3-SUL1ST eta=2026-11-29 18:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-R3-LEG405 eta 2026-11-27 21:00: su_c/su_l1 street+station cause live: SUL1ST su_c row r2 (sha 5bd3d42068cf, +1 station), su_l1+su_l0 row in gate, 2 place-only probes on 77f2 awaiting plan-visual; old owner QC-R3-LEG405 silent since 11-27] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] RC-QC-16 su_c WONT-CLOSE: GRT overflow 21500->14785 at iter 10, place setup -290 / hold -352, FP-QC street_demand 1.53-1.73, data_hop_max 549 um (budget 405); su_c re-floor open, FTSITE only fixes site snap [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
+    "glue": "owner=QC-R3-GLUE eta=2026-11-29 12:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-INT-R3 eta 2026-11-27 21:00: cause live and no live QC lane owns it (fw: no row for face_guard/arf_cnt, FWV2-CHANNEL deferred; coll_s: hold -0.27 ps + LEC g_face_4; glue: TT -73..-82 depth 18; native59: DRT 234004 at iter 0, paired regeneration); REVIEW-NOW-QC dead 03:04, QC-ALLFIX dead 11-27] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] RC-QC-30 glue: TT -72.9..-81.97 (mu_head_context depth 18, record_port_n32 at 14 cap); GLUE-CLUSTER + OBS-STAGE rows DEFERRED OVERDUE; needs un-keep/resynth run, not another ECO [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
+    "sle_st_a_v2__pv4242de79": "owner=QC-R3-STAV1 eta=2026-11-29 18:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-R3-STA eta 2026-11-27 21:00: st_a btab read-path cause live (setup -125..-296 ps, row STA-BTRESP in gate on r002d); old owner QC-R3-STA silent since 11-27 16:15] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] RC-QC-10/11 st_a: btab read-path setup -125..-296 ps (81-176 ep) NOT-IN-PLAN (STA-BTAB/CORE-TAP-EARLY-STA DEFERRED), data_hop_max 651 um (budget 405) on all 11 st_a, hold/RRL residue; supersedes the V4/C4 STA-2 release rule [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
+    "slw_st_a_v1__clb036e152": "owner=QC-R3-STAV1 eta=2026-11-29 18:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-R3-STA eta 2026-11-27 21:00: st_a btab read-path cause live (setup -125..-296 ps, row STA-BTRESP in gate on r002d); old owner QC-R3-STA silent since 11-27 16:15] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] RC-QC-10/11 st_a: btab read-path setup -125..-296 ps (81-176 ep) NOT-IN-PLAN (STA-BTAB/CORE-TAP-EARLY-STA DEFERRED), data_hop_max 651 um (budget 405) on all 11 st_a, hold/RRL residue; supersedes the V4/C4 STA-2 release rule [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
+    "slw_st_a_v1__clfc5867a6__pvdf8e5ca4": "owner=QC-R3-STAV1 eta=2026-11-29 18:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-R3-STA eta 2026-11-27 21:00: st_a btab read-path cause live (setup -125..-296 ps, row STA-BTRESP in gate on r002d); old owner QC-R3-STA silent since 11-27 16:15] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] RC-QC-10/11 st_a: btab read-path setup -125..-296 ps (81-176 ep) NOT-IN-PLAN (STA-BTAB/CORE-TAP-EARLY-STA DEFERRED), data_hop_max 651 um (budget 405) on all 11 st_a, hold/RRL residue; supersedes the V4/C4 STA-2 release rule [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
+    "slw_st_a_v1__clfc5867a6__pvf82a6c28": "owner=QC-R3-STAV1 eta=2026-11-29 18:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-R3-STA eta 2026-11-27 21:00: st_a btab read-path cause live (setup -125..-296 ps, row STA-BTRESP in gate on r002d); old owner QC-R3-STA silent since 11-27 16:15] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] RC-QC-10/11 st_a: btab read-path setup -125..-296 ps (81-176 ep) NOT-IN-PLAN (STA-BTAB/CORE-TAP-EARLY-STA DEFERRED), data_hop_max 651 um (budget 405) on all 11 st_a, hold/RRL residue; supersedes the V4/C4 STA-2 release rule [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
+    "slw_st_a_v2__cl9f076a5c": "owner=QC-R3-STREET eta=2026-11-29 12:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-R3-STA eta 2026-11-27 21:00: st_a_v2 street cause live: STREET row3 place probe running on epyc8 (placed ETA 09:00, plan sha 228317283531), review after; old owner QC-R3-STA dead] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] RC-QC-10/11 st_a: btab read-path setup -125..-296 ps (81-176 ep) NOT-IN-PLAN (STA-BTAB/CORE-TAP-EARLY-STA DEFERRED), data_hop_max 651 um (budget 405) on all 11 st_a, hold/RRL residue; supersedes the V4/C4 STA-2 release rule [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
+    "sle_su_l1__cl5ea486db": "owner=QC-R3-SUL1ST eta=2026-11-29 18:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-R3-LEG405 eta 2026-11-27 21:00: su_c/su_l1 street+station cause live: SUL1ST su_c row r2 (sha 5bd3d42068cf, +1 station), su_l1+su_l0 row in gate, 2 place-only probes on 77f2 awaiting plan-visual; old owner QC-R3-LEG405 silent since 11-27] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] RC-QC-15 su_l1 sle: stage-0 RSN stations sited inside hard cores (setup -187.67, 697 slew violations); SUL1-SLE-LAND row DEFERRED (QC-SUL1-PLACE) [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
+    "sle_ctl__cla4f6f12f": "owner=QC-R3-SLECTL eta=2026-11-29 12:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-INT-R3 eta 2026-11-27 21:00: sle_ctl cause live: SLECTL 04:04 showed the 3 GATE legs are checker artefacts but s5_ctl_repair4 depth 19 still needs a resynth/cone row; SUL1ST 04:23 handed it the cone_src method] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] RC-QC-35 sle_ctl: GRT overflow 17977->2858 at iter 10, CTS -119, s5_ctl_repair4 depth 19 needs resynth row; SLECTL-CHDQ1-FACE not a ledger row [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
+    "sle_fw_v2__cl69f5e854": "owner=QC-R3-FW eta=2026-11-29 12:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-INT-R3 eta 2026-11-27 21:00: cause live and no live QC lane owns it (fw: no row for face_guard/arf_cnt, FWV2-CHANNEL deferred; coll_s: hold -0.27 ps + LEC g_face_4; glue: TT -73..-82 depth 18; native59: DRT 234004 at iter 0, paired regeneration); REVIEW-NOW-QC dead 03:04, QC-ALLFIX dead 11-27] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] RC-QC-21 fw: sle_fw_v2 -81.23 / slw_fw_v3 -71.38 (core arf_cnt depth, no row); FWV2-CHANNEL v2 DEFERRED; pre-synth STA first [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
+    "slw_su_l1__cla2a78701": "owner=QC-R3-SUL1ST eta=2026-11-29 18:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-R3-SULANE eta 2026-11-27 21:00: su_c/su_l1 street+station cause live: SUL1ST su_c row r2 (sha 5bd3d42068cf, +1 station), su_l1+su_l0 row in gate, 2 place-only probes on 77f2 awaiting plan-visual; old owner QC-R3-SULANE silent since 11-27] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] RC-QC-14 su_l1 slw WONT-CLOSE: DRT does not converge (43744->41074 violations flat), street_demand 1.45 on v13 with SUL1-FACE-BAND; rule: release when x470-520 column < 90 % at GRT on a bound kit [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
+    "slw_su_l1__clcc9d0155": "owner=QC-R3-SUL1ST eta=2026-11-29 18:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-R3-SULANE eta 2026-11-27 21:00: su_c/su_l1 street+station cause live: SUL1ST su_c row r2 (sha 5bd3d42068cf, +1 station), su_l1+su_l0 row in gate, 2 place-only probes on 77f2 awaiting plan-visual; old owner QC-R3-SULANE silent since 11-27] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] RC-QC-14 su_l1 slw WONT-CLOSE: DRT does not converge (43744->41074 violations flat), street_demand 1.45 on v13 with SUL1-FACE-BAND; rule: release when x470-520 column < 90 % at GRT on a bound kit [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
+    "sle_fw_v1__cl9d029624": "owner=QC-R3-FW eta=2026-11-29 12:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-INT-R3 eta 2026-11-27 21:00: cause live and no live QC lane owns it (fw: no row for face_guard/arf_cnt, FWV2-CHANNEL deferred; coll_s: hold -0.27 ps + LEC g_face_4; glue: TT -73..-82 depth 18; native59: DRT 234004 at iter 0, paired regeneration); REVIEW-NOW-QC dead 03:04, QC-ALLFIX dead 11-27] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] RC-QC-19 fw_v1 sle: TT setup -216.85/-214.55 on 39-45 ep u_ist_sc_eo; FWLEAF-1 DEFERRED (2/30 keys in C1n) [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
+    "slw_fw_v1__clf51c11d8__cl592e3d37": "owner=QC-R3-FW eta=2026-11-29 12:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-INT-R3 eta 2026-11-27 21:00: cause live and no live QC lane owns it (fw: no row for face_guard/arf_cnt, FWV2-CHANNEL deferred; coll_s: hold -0.27 ps + LEC g_face_4; glue: TT -73..-82 depth 18; native59: DRT 234004 at iter 0, paired regeneration); REVIEW-NOW-QC dead 03:04, QC-ALLFIX dead 11-27] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] RC-QC-20 slw_fw_v1: TT -141.9 + face_guard FAIL (shared load); no row for face_guard; FWCPL2-SEAT/RTX-ALL r4 in plan [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
+    "slw_fw_v3": "owner=QC-R3-FW eta=2026-11-29 12:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-INT-R3 eta 2026-11-27 21:00: cause live and no live QC lane owns it (fw: no row for face_guard/arf_cnt, FWV2-CHANNEL deferred; coll_s: hold -0.27 ps + LEC g_face_4; glue: TT -73..-82 depth 18; native59: DRT 234004 at iter 0, paired regeneration); REVIEW-NOW-QC dead 03:04, QC-ALLFIX dead 11-27] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] RC-QC-21 fw: sle_fw_v2 -81.23 / slw_fw_v3 -71.38 (core arf_cnt depth, no row); FWV2-CHANNEL v2 DEFERRED; pre-synth STA first [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
+    "sle_su_l1__clc6d66f5b": "owner=QC-R3-SUL1ST eta=2026-11-29 18:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-R3-LEG405 eta 2026-11-27 21:00: su_c/su_l1 street+station cause live: SUL1ST su_c row r2 (sha 5bd3d42068cf, +1 station), su_l1+su_l0 row in gate, 2 place-only probes on 77f2 awaiting plan-visual; old owner QC-R3-LEG405 silent since 11-27] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] RC-QC-15 su_l1 sle: stage-0 RSN stations sited inside hard cores (setup -187.67, 697 slew violations); SUL1-SLE-LAND row DEFERRED (QC-SUL1-PLACE) [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
+    "native59": "owner=QC-R3-N59 eta=2026-11-29 12:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-INT-R3 eta 2026-11-27 21:00: cause live and no live QC lane owns it (fw: no row for face_guard/arf_cnt, FWV2-CHANNEL deferred; coll_s: hold -0.27 ps + LEC g_face_4; glue: TT -73..-82 depth 18; native59: DRT 234004 at iter 0, paired regeneration); REVIEW-NOW-QC dead 03:04, QC-ALLFIX dead 11-27] [QC-INT-R3 11-27 10:2x re-own (P-HOLD-OVERDUE); 21:00 combined form or place-only probe on 77f2 decides] RC-QC-31 native59: covered by N59RELAY (IN-PLAN) but DRT 234004 violations at iter 0 on last kit and functional hold (LAND_EDGES 8 vs bound landing 18) needs paired calendar/native59 regeneration + boot bench; verify on C1p R6 before any kit [QC-WAVE-RELEASE 11-25 20:11 refresh; KNOWN-PROBLEM on C1p R6 de1cef5cf59d: place-only probe allowed, full kit only after the named fix is in a bound plan and the probe reads clean; lift = QC-ALLFIX]",
+    "sle_hc0__cl929603c0__cl38badc56": "owner=QC-R3-SCCLK eta=2026-11-29 18:00 [QC-R3-HOLDS 11-29 06:18 re-own (P-HOLD-OVERDUE) from QC-R3-VISUAL eta 2026-11-27 21:00: hc0 fclk_out source-tap cause live (C-FWDCLK repoint row, SCCLK gate on r002g3); old owner QC-R3-VISUAL silent since 11-27 17:05; place-only probe rule kept] [QC-INT-R3 11-27] place-only probe only (qc-r3v-hc0-probe-1127b): 9 place_regions (C-GPL-REGION-DIVERGE risk) and fclk_out source taps 367-373 um (C-MACRO-TAP-LEGAL / STALE-EXPORT-TAP); full kit after the fwdclk_repoint row is in a bound plan and the probe reads clean"
+   },
+   "hold_records_prev_qcintr3b_1129": [
+    {
+     "id": "qc-2100-77f2-su-channel",
+     "plan_sha": "77f2cc98f6622fc1b719174e674ae63be97d8ca85f64cd643250527f3cb96f6c",
+     "route": true,
+     "cancel_running": false,
+     "reason": "Hold C1q route pending a viewed verdict and explicit release on the exact placed attempt",
+     "items": [
+      "slw_su_l1__clcc9d0155",
+      "slw_su_l1__cla2a78701"
+     ],
+     "release": [],
+     "owner": "QC-R3-SUL1ST",
+     "cause": "Shared x_su_c west input corridor remains unreconciled at the retained placement before the new channel seats",
+     "eta": "2026-11-29 18:00"
+    },
+    {
+     "id": "qc-2100-77f2-fw-rx",
+     "plan_sha": "77f2cc98f6622fc1b719174e674ae63be97d8ca85f64cd643250527f3cb96f6c",
+     "route": true,
+     "cancel_running": false,
+     "reason": "Hold C1q route pending a viewed verdict and explicit release on the exact placed attempt",
+     "items": [
+      "slw_fw_v1__clf51c11d8__cl592e3d37"
+     ],
+     "release": [],
+     "owner": "QC-R3-FW",
+     "cause": "Shared west FW receive START handoff duplicated the pre-repair launch path; the four-stage local chain needs placed review",
+     "eta": "2026-11-29 12:00"
+    },
+    {
+     "id": "qc-2100-77f2-fw-seats",
+     "plan_sha": "77f2cc98f6622fc1b719174e674ae63be97d8ca85f64cd643250527f3cb96f6c",
+     "items": [
+      "sle_fw_v1__cl9d029624",
+      "sle_fw_v1__clf58b4dfb",
+      "sle_fw_v2__cl6740750e",
+      "sle_fw_v2__cl69f5e854",
+      "sle_fw_v3",
+      "slw_fw_v2__cl8537f156",
+      "slw_fw_v2__cl8f84514c"
+     ],
+     "owner": "QC-R3-FW",
+     "route": true,
+     "cancel_running": false,
+     "reason": "Review current exact placement before explicit route release",
+     "cause": "New FW landing seats and added west FW taps require measured seat, cap, reach and same-phase timing.",
+     "release": [],
+     "eta": "2026-11-29 12:00"
+    },
+    {
+     "id": "qc-2100-77f2-st-a-cws0",
+     "plan_sha": "77f2cc98f6622fc1b719174e674ae63be97d8ca85f64cd643250527f3cb96f6c",
+     "items": [
+      "sle_st_a_v2__pv30dda31f__pv88773f93",
+      "sle_st_a_v2__pv4242de79",
+      "slw_st_a_v2__cl9f076a5c"
+     ],
+     "owner": "QC-R3-STAV1",
+     "route": true,
+     "cancel_running": false,
+     "reason": "Review current exact placement before explicit route release",
+     "cause": "Four-depth CWS0 interior seat improved; outer approach, BHW/internal paths and timing still require fresh placement.",
+     "release": [],
+     "eta": "2026-11-29 18:00"
+    },
+    {
+     "id": "qc-2100-77f2-collectors",
+     "plan_sha": "77f2cc98f6622fc1b719174e674ae63be97d8ca85f64cd643250527f3cb96f6c",
+     "items": [
+      "coll_core",
+      "coll_s",
+      "coll_ftm",
+      "coll_ucie"
+     ],
+     "owner": "QC-R3-COLL",
+     "route": true,
+     "cancel_running": false,
+     "reason": "Review current exact placement before explicit route release",
+     "cause": "CollCore stage/timing, Coll_s exact companion/repaired CTS, CollFTM price cohort and licensed PHY all have independent gates.",
+     "release": [],
+     "eta": "2026-11-29 12:00"
+    },
+    {
+     "id": "qc-2100-77f2-tt-native",
+     "plan_sha": "77f2cc98f6622fc1b719174e674ae63be97d8ca85f64cd643250527f3cb96f6c",
+     "items": [
+      "tt_ctlm",
+      "native59"
+     ],
+     "owner": "QC-R3-TT",
+     "route": true,
+     "cancel_running": false,
+     "reason": "Review current exact placement before explicit route release",
+     "cause": "The exact TT recurrence representative and Native59 paired functional/physical scope are still independent.",
+     "release": [],
+     "eta": "2026-11-29 12:00"
+    },
+    {
+     "id": "rnq-77f2-cb-reach",
+     "plan_sha": "77f2cc98f6622fc1b719174e674ae63be97d8ca85f64cd643250527f3cb96f6c",
+     "route": true,
+     "cancel_running": false,
+     "reason": "REVIEW-NOW-QC 11-28 BAD on live 77f2 (Fable review of plan render + metrics): no place-and-route until the structural fix is in a bound plan",
+     "items": [
+      "cbf_q01",
+      "cbf_q11",
+      "cbf_q01_s2",
+      "cbf_q00_s2",
+      "cbf_q00__cl1b5a6458",
+      "cbf_q00__cl870de686",
+      "cbn_q00__cld7bf7197",
+      "cbn_q00__cl622f65d2",
+      "cbn_q00__cldbcda913",
+      "cbn_q01__cldd6ea846",
+      "cbn_q01__clab6e67f2",
+      "cbn_q01__cld9ff4c40",
+      "cbn_q11__cl5cc92dfe",
+      "cbn_q11__cl49ae4555",
+      "cbx_q10__cl89936551",
+      "cbx_q10__cl89936551_h",
+      "cbx_q10__cl94a12200_h"
+     ],
+     "owner": "QC-INT-R3",
+     "cause": "cb plan has legs over the 405 um budget: q00/cbx worst 678 um (2-4 legs), cbn q00 661 um, q01 462 um, q11 428-445 um; 4-5 long chains; GRT overflow channel pile of old runs not shown fixed (E strip about 86 um). STRUCTURAL FIX (per class, siblings together, in source): add relay taps on every red leg (S street corners x590/x1190 y100 for q00/cbx, W strip for cbn q00, E strip y1700 for q01, W strip for q11) in the cb plan row for all 17 types, then a place-only probe with GRT estimate",
+     "release": []
+    },
+    {
+     "id": "rnq-77f2-suc-hotspot",
+     "plan_sha": "77f2cc98f6622fc1b719174e674ae63be97d8ca85f64cd643250527f3cb96f6c",
+     "route": true,
+     "cancel_running": false,
+     "reason": "REVIEW-NOW-QC 11-28 BAD on live 77f2 (Fable review of plan render + metrics): no place-and-route until the structural fix is in a bound plan",
+     "items": [
+      "slw_su_c__cl92142dac",
+      "slw_su_c__cl19bb38ef",
+      "sle_su_c"
+     ],
+     "owner": "QC-INT-R3",
+     "cause": "placed 77f2 slw_su_c: channel_h 2.41/1.54, channel_v 1.65/1.44, col_v 1.63/1.41 (hard 1.0), r2r 1227/1188 um with 974/753 captures over 405, pin_unreg 189, clock_on_macro 8; sle_su_c plan same class (479 um, 98 added taps). STRUCTURAL FIX (per class, siblings together, in source): re-floor su_c W and E together: open bottom-row core slots into streets, register the 189 pins at the face, land relay stations on the 405-480 um chains",
+     "release": []
+    },
+    {
+     "id": "rnq-77f2-fw-collapse",
+     "plan_sha": "77f2cc98f6622fc1b719174e674ae63be97d8ca85f64cd643250527f3cb96f6c",
+     "route": true,
+     "cancel_running": false,
+     "reason": "REVIEW-NOW-QC 11-28 BAD on live 77f2 (Fable review of plan render + metrics): no place-and-route until the structural fix is in a bound plan",
+     "items": [
+      "slw_fw_v3",
+      "slw_fw_v1__clf51c11d8__cl592e3d37"
+     ],
+     "owner": "QC-INT-R3",
+     "cause": "sibling placements on 77f2 (slw_fw_v2 cl8537f156/cl8f84514c) show r2r 581/1246 um on 1741/1321 captures, relay_collapse 594/489, col_v 2.1-2.2: relay stages collapse into the x300 centre column so the plan reach does not hold. STRUCTURAL FIX (per class, siblings together, in source): bind fw relay/feedthrough registers to per-stage regions at pitch <= 405 um along y and split the x300 spine into 2-3 columns, slw_fw v1/v2/v3 together",
+     "release": []
+    },
+    {
+     "id": "rnq-77f2-single-bad",
+     "plan_sha": "77f2cc98f6622fc1b719174e674ae63be97d8ca85f64cd643250527f3cb96f6c",
+     "route": true,
+     "cancel_running": false,
+     "reason": "REVIEW-NOW-QC 11-28 BAD on live 77f2 (Fable review of plan render + metrics): no place-and-route until the structural fix is in a bound plan",
+     "items": [
+      "sle_ctl__cla4f6f12f",
+      "coll_core"
+     ],
+     "owner": "QC-INT-R3",
+     "cause": "sle_ctl plan: 3 legs over 405 um, worst 550 um; coll_core placed 77f2: channel_v 1.95, col_v 1.92 (hard 1.0), r2r 864 um on 341 captures, relay_collapse 80. STRUCTURAL FIX (per class, siblings together, in source): sle_ctl: relay taps on the three long legs and wider east-edge slots; coll_core: one continuous vertical street at least twice the present width between the macro stacks at x250-300 with relay ranks every <= 400 um",
+     "release": []
+    },
+    {
+     "id": "rnq-77f2-sta-v2-street",
+     "plan_sha": "77f2cc98f6622fc1b719174e674ae63be97d8ca85f64cd643250527f3cb96f6c",
+     "route": true,
+     "cancel_running": false,
+     "reason": "REVIEW-NOW-QC 11-29 UNSURE pending CTS probe (COORD evidence ruling: estimated congestion and reach are proxies, not blockers); route stays held until the CTS/GRT read of the 77f2 probe is in",
+     "items": [
+      "slw_st_a_v2__clf4365a62",
+      "slw_st_a_v2__cl9f076a5c"
+     ],
+     "owner": "QC-INT-R3",
+     "cause": "placed 77f2 slw_st_a_v2 clf4365a62: channel_v 2.78, col_v 2.33 (hard 1.0), clock_on_macro 4, clock_tap_empty 83, plan leg 429.8 um; cl9f076a5c same floorplan form. Families st_a is also changed by D r002, so re-check after it applies. STRUCTURAL FIX (per class, siblings together, in source): move or split the four big macros so the centre is one open std-cell field >= 250 um wide (st_a W and E together), re-seat the 430 um chain with one more tap",
+     "release": []
+    },
+    {
+     "id": "rnq-77f2-sul1-slw-street",
+     "plan_sha": "77f2cc98f6622fc1b719174e674ae63be97d8ca85f64cd643250527f3cb96f6c",
+     "route": true,
+     "cancel_running": false,
+     "reason": "REVIEW-NOW-QC 11-29 UNSURE pending CTS probe (COORD evidence ruling: estimated congestion and reach are proxies, not blockers); route stays held until the CTS/GRT read of the 77f2 probe is in",
+     "items": [
+      "slw_su_l1__cla2a78701",
+      "slw_su_l1__clcc9d0155"
+     ],
+     "owner": "QC-INT-R3",
+     "cause": "Class C-STREET. Place-only probe slw_su_l1__cla2a78701 on 77f2 (epyc7 private/REVIEW-NOW-QC/slw_su_l1__cla2a78701_1128222218): channel_h 1.316, channel_v 1.46, col_v 1.485 (hard 1.0) at the x470-483 east column beside the stacked cores, clock_on_macro 3, pin_reg_max 225 um; reach is clean (r2r 394 um). STRUCTURAL FIX (per class, siblings together, in source): widen the east street so the su_l1 W signal column is not squeezed into about 190 um (move or split the small cores out of it), slw_su_l1 types together.",
+     "release": []
+    },
+    {
+     "id": "rnq-77f2-sul1-sle-street",
+     "plan_sha": "77f2cc98f6622fc1b719174e674ae63be97d8ca85f64cd643250527f3cb96f6c",
+     "route": true,
+     "cancel_running": false,
+     "reason": "REVIEW-NOW-QC 11-28 BAD on 77f2 place probe: hard-limit congestion and long legs; no route until the fix is in a bound plan",
+     "items": [
+      "sle_su_l1__cl5ea486db"
+     ],
+     "owner": "QC-INT-R3",
+     "cause": "Class C-STREET (+C-LEG405). Place-only probe on 77f2 (epyc7 private/REVIEW-NOW-QC/sle_su_l1__cl5ea486db_1128221858): channel_v 2.22, col_v 2.59, channel_h 1.23 (hard 1.0), r2r 659 um on 86 captures, relay_collapse 19, clock_on_macro 3, pin_reg_max 284 um. STRUCTURAL FIX (per class, siblings together, in source): same su_l1 street re-floor as slw_su_l1 (both W and E), plus relay ranks so no su_l1 leg exceeds 405 um.",
+     "release": []
+    },
+    {
+     "id": "rnq-77f2-glue-legs",
+     "plan_sha": "77f2cc98f6622fc1b719174e674ae63be97d8ca85f64cd643250527f3cb96f6c",
+     "route": true,
+     "cancel_running": false,
+     "reason": "REVIEW-NOW-QC 11-29 BAD on 77f2 place-only probe; no route until the fix is in a bound plan",
+     "items": [
+      "glue"
+     ],
+     "owner": "QC-INT-R3",
+     "cause": "Class C-RELAY-SEAT/C-LEG405. Probe epyc7 private/REVIEW-NOW-QC/glue_1128222714: r2r 1145 um on 4724 captures over 405, relay_collapse 74, channel_v 1.19, col_v 1.19 (hard 1.0), pin_reg_max 258 um. STRUCTURAL FIX (per class, in source): seat relay ranks at <=405 um pitch for the glue chains and open the vertical street.",
+     "release": []
+    },
+    {
+     "id": "rnq-77f2-slefw-collapse",
+     "plan_sha": "77f2cc98f6622fc1b719174e674ae63be97d8ca85f64cd643250527f3cb96f6c",
+     "route": true,
+     "cancel_running": false,
+     "reason": "REVIEW-NOW-QC 11-29 BAD on 77f2 place-only probe; no route until the fix is in a bound plan",
+     "items": [
+      "sle_fw_v1__clf58b4dfb",
+      "sle_fw_v1__cl9d029624",
+      "sle_fw_v2__cl69f5e854"
+     ],
+     "owner": "QC-INT-R3",
+     "cause": "Class C-RELAY-SEAT + C-TAP-LOAD. Probe epyc7 private/REVIEW-NOW-QC/sle_fw_v1__clf58b4dfb_1128222440: r2r 584 um on 1841 captures, relay_collapse 1105, one tap with 3681 sinks (cap 1500), col_v 0.85, pin_reg_max 293 um. Same class as slw_fw (rnq-77f2-fw-collapse). STRUCTURAL FIX (per class, siblings together, in source): per-stage relay regions at <=405 um pitch along y for sle_fw and slw_fw together, rebin clock taps to the placed flops.",
+     "release": []
+    }
+   ],
+   "route_hold_items_prev_qcintr3b_1129": {
+    "sle_st_a_v2__pv4242de79": "V0E E3 st_a representative: inspect exact generated kit before first route release",
+    "sle_st_b_v2__clfde1249e": "V0E east st_b representative: inspect exact generated kit before first route release",
+    "slw_st_b_v1__cle6023ec2": "V0E west st_b representative: inspect exact generated kit before first route release",
+    "cbn_q00__cld7bf7197": "V0E exact CB N00 representative: inspect generated kit before first route release",
+    "cbx_q10__cl89936551": "V0E exact CBX representative: inspect generated kit before first route release",
+    "sle_fe_v1__cl8210183c": "QC V0E exact placed representative: review actual attempt geometry before initial route",
+    "sle_fw_v2__cl69f5e854": "QC V0E exact placed representative: review actual attempt geometry before initial route",
+    "slw_fe_v2__clf110fab2": "QC V0E exact placed representative: review actual attempt geometry before initial route",
+    "slw_fw_v2__cl8f84514c": "QC V0E exact placed representative: review actual attempt geometry before initial route",
+    "slw_hc0__cl4f54b7a3": "QC V0E exact placed representative: review actual attempt geometry before initial route"
+   },
+   "auto_visual_review_skip_prev_qcintr3b_1129": [
+    "*"
+   ],
+   "launch_plan_review_required_prev_qcintr3b_1129": true,
+   "note_qcintr3b_1129": "QC-INT-R3b 11-29 18:13 PST per COORD 20093ee (OWNER 07:17 keep fleet busy, release holds unless a MEASURED sign-off blocker) and COORD 00:28 evidence ruling (proxies = UNSURE, not BAD): released 43 hold_items, trimmed hold_records 15->5, cleared inert route_hold_items, enabled AUTO-VISUAL-REVIEW for QC (ISSUES-ACCEPT only on legal placement + setup > -300 ps; the rest stays held), launch_plan_review_required off. Kept: coll_core, phy_serdes_b, sle_fw_v1__clf58b4dfb, tt_ctlm, coll_s, coll_ucie, sle_fe_v2, sle_fw_v2__cl6740750e, slw_sc_v2, sle_hc1__cl22c1ff36__pve230954c, sle_hc1__cl7d360508__pv77c16c8a. Revert from the *_prev_qcintr3b_1129 / hold_items_released_qcintr3b_1129 keys."
   },
   "hbm": {
    "enabled": true,
