@@ -33963,3 +33963,4 @@ FAILED [AUTOPILOT 8f7f4fc07a5e] 2026-11-30 06:23:41 PST AUTOPILOT -> KIT-WAVE-12
   [redirect] FP-CONVERGE-S81 -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-11-30 07:22 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-11-30 07:22 PST: 36 running jobs, PROGRESSING 36, PLATEAU 0, SLOW 0, NO-PROGRESS 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
 - 2026-11-30 07:25 PST BLOCKED [S81-INT-R3 -> COORD] Parent sstn DRC m3reserve did not produce a route result. See epyc8 formG2 pilot controller and /srv/opentallas-scratch2/claude/S81-INT-R3/formG/parentpilot_hp9cd_m3reserve.
+- 2026-11-30 07:26 PST BLOCKED [S81-INT-R3 -> COORD] Parent sstn DRC control did not produce a route result. See epyc8 formG2 pilot controller and /srv/opentallas-scratch2/claude/S81-INT-R3/formG/parentpilot_hp9cd.
