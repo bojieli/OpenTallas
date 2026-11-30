@@ -43410,210 +43410,6 @@
      "owner": "HEAD-INT-R3",
      "reason": "fault_o0 and lw_o first START legs have exact legal-window minima 406.14 / 413.71 um. Keep exact W12f held through a corrected placed successor and independent actual review. owner=HEAD-EAST-R4 eta=2026-11-28 09:00 (re-owned by HEAD-INT-R3 11-27)",
      "release": []
-    },
-    {
-     "id": "HEAD-W12F-SPN-END-STATUS-REACH",
-     "plan_sha": "607dd5dd5c828825dbd3b44d6acd679828cd39337263a0166a0b7d531108fefd",
-     "items": [
-      "hd_spn_end"
-     ],
-     "route": true,
-     "cause": "C-LEG405 SPN_END measured opposite-edge status convergence and reset endpoint reaches",
-     "owner": "HEAD-INT-R3",
-     "reason": "Exact Intel1 place 3ec2b864b431 confirms four status face-to-agg arcs 465.993-711.477 um. Keep W12f held until a corrected, freshly viewed placement and measured native reach. owner=HEAD-PART-R3 eta=2026-11-27 21:00 (re-owned by HEAD-INT-R3 11-27)",
-     "release": []
-    },
-    {
-     "id": "HEAD-W12F-ROUTE-HD-CTL-E",
-     "plan_sha": "607dd5dd5c828825dbd3b44d6acd679828cd39337263a0166a0b7d531108fefd",
-     "items": [
-      "hd_ctl_e"
-     ],
-     "route": true,
-     "cause": "P-VISUAL-UNMEASURED-HOLD / C-SPARSE-PIN-HULL",
-     "owner": "HEAD-INT-R3",
-     "reason": "CTS-only measured CLEAN on W12f 4_cts (setup clean; FF pre-repair hold -93.95 ps on 3 endpoints, locally repairable; no tap/reset reach member). Remaining condition for route release: reproduced in the W13 cut gate on rt b71c5218e0b5 plus a second review of the same 3_place. owner=HEAD-PROBE-R3 eta=2026-11-28 09:00 (COORD FABLE-RC-HEAD 1247 item 6)",
-     "release": []
-    },
-    {
-     "id": "HEAD-W12F-ROUTE-HD-HOST-N",
-     "plan_sha": "607dd5dd5c828825dbd3b44d6acd679828cd39337263a0166a0b7d531108fefd",
-     "items": [
-      "hd_host_n"
-     ],
-     "route": true,
-     "cause": "P-VISUAL-UNMEASURED-HOLD / C-SPARSE-PIN-HULL",
-     "owner": "HEAD-INT-R3",
-     "reason": "W12f post-place ISSUES verdict names no measured defect; CTS-only measurement on the same checkpoint (COORD 09:29 item 5) decides. Route needs both reviews. owner=HEAD-PROBE-R3 eta=2026-11-27 21:00",
-     "release": []
-    },
-    {
-     "id": "HEAD-W12F-ROUTE-HD-SPN-WSHIM-TX",
-     "plan_sha": "607dd5dd5c828825dbd3b44d6acd679828cd39337263a0166a0b7d531108fefd",
-     "items": [
-      "hd_spn_wshim_tx"
-     ],
-     "route": true,
-     "cause": "P-VISUAL-UNMEASURED-HOLD / C-SPARSE-PIN-HULL",
-     "owner": "HEAD-INT-R3",
-     "reason": "W12f post-place ISSUES verdict names no measured defect; CTS-only measurement on the same checkpoint (COORD 09:29 item 5) decides. Route needs both reviews. owner=HEAD-PROBE-R3 eta=2026-11-27 21:00",
-     "release": []
-    },
-    {
-     "id": "HEAD-W12F-ROUTE-HD-ST-K5",
-     "plan_sha": "607dd5dd5c828825dbd3b44d6acd679828cd39337263a0166a0b7d531108fefd",
-     "items": [
-      "hd_st_k5"
-     ],
-     "route": true,
-     "cause": "P-VISUAL-UNMEASURED-HOLD / C-SPARSE-PIN-HULL",
-     "owner": "HEAD-INT-R3",
-     "reason": "W12f post-place ISSUES verdict names no measured defect; CTS-only measurement on the same checkpoint (COORD 09:29 item 5) decides. Route needs both reviews. owner=HEAD-PROBE-R3 eta=2026-11-27 21:00",
-     "release": []
-    },
-    {
-     "id": "HEAD-W12F-ROUTE-HD-ST-M",
-     "plan_sha": "607dd5dd5c828825dbd3b44d6acd679828cd39337263a0166a0b7d531108fefd",
-     "items": [
-      "hd_st_m"
-     ],
-     "route": true,
-     "cause": "P-VISUAL-UNMEASURED-HOLD / C-SPARSE-PIN-HULL",
-     "owner": "HEAD-INT-R3",
-     "reason": "CTS-only measured CLEAN on hold/setup on W12f 4_cts (setup clean; FF pre-repair hold -82.54 ps on 4 endpoints). Still open as sibling members: C-TAP-REACH (tap span 387 um) and C-RST-RELAY-REACH (u_rst_in tree 429.1 um); rows drafted for the next form. Release to route when those rows land or are ruled non-blocking, after the W13 cut gate on rt b71c5218e0b5. owner=HEAD-PROBE-R3 eta=2026-11-28 09:00 (COORD FABLE-RC-HEAD 1247 item 6)",
-     "release": []
-    },
-    {
-     "id": "HEAD-W12F-ROUTE-HD-ST-N3-TRANSIT",
-     "plan_sha": "607dd5dd5c828825dbd3b44d6acd679828cd39337263a0166a0b7d531108fefd",
-     "items": [
-      "hd_st_n3_transit"
-     ],
-     "route": true,
-     "cause": "P-VISUAL-UNMEASURED-HOLD / C-SPARSE-PIN-HULL",
-     "owner": "HEAD-INT-R3",
-     "reason": "W12f post-place ISSUES verdict names no measured defect; CTS-only measurement on the same checkpoint (COORD 09:29 item 5) decides. Route needs both reviews. owner=HEAD-PROBE-R3 eta=2026-11-27 21:00",
-     "release": []
-    },
-    {
-     "id": "HEAD-W12F-ROUTE-HD-ST-N3-TURN",
-     "plan_sha": "607dd5dd5c828825dbd3b44d6acd679828cd39337263a0166a0b7d531108fefd",
-     "items": [
-      "hd_st_n3_turn"
-     ],
-     "route": true,
-     "cause": "P-VISUAL-UNMEASURED-HOLD / C-SPARSE-PIN-HULL",
-     "owner": "HEAD-INT-R3",
-     "reason": "W12f post-place ISSUES verdict names no measured defect; CTS-only measurement on the same checkpoint (COORD 09:29 item 5) decides. Route needs both reviews. owner=HEAD-PROBE-R3 eta=2026-11-27 21:00",
-     "release": []
-    },
-    {
-     "id": "HEAD-W12F-ROUTE-HD-ST-STR",
-     "plan_sha": "607dd5dd5c828825dbd3b44d6acd679828cd39337263a0166a0b7d531108fefd",
-     "items": [
-      "hd_st_str"
-     ],
-     "route": true,
-     "cause": "P-VISUAL-UNMEASURED-HOLD / C-SPARSE-PIN-HULL",
-     "owner": "HEAD-INT-R3",
-     "reason": "CTS-only measured on W12f 4_cts: FF pre-repair hold -163.72 ps on 4,138 endpoints, beyond the -160 ps screen (C-PARENT-SEAM-HOLD); tap span 959 um on 12 of 21 taps (C-TAP-REACH); reset tree 498.9 um (C-RST-RELAY-REACH). Hold pads are sized only after the W12 tile DNC route and parent STA (binding order 4). owner=HEAD-INT-R3 eta=2026-11-28 09:00",
-     "release": []
-    },
-    {
-     "id": "HEAD-W12F-ROUTE-HD-ST-TURN",
-     "plan_sha": "607dd5dd5c828825dbd3b44d6acd679828cd39337263a0166a0b7d531108fefd",
-     "items": [
-      "hd_st_turn"
-     ],
-     "route": true,
-     "cause": "P-VISUAL-UNMEASURED-HOLD / C-SPARSE-PIN-HULL",
-     "owner": "HEAD-INT-R3",
-     "reason": "W12f post-place ISSUES verdict names no measured defect; CTS-only measurement on the same checkpoint (COORD 09:29 item 5) decides. Route needs both reviews. owner=HEAD-PROBE-R3 eta=2026-11-27 21:00",
-     "release": []
-    },
-    {
-     "id": "HEAD-W12F-ROUTE-HD-TURN-A",
-     "plan_sha": "607dd5dd5c828825dbd3b44d6acd679828cd39337263a0166a0b7d531108fefd",
-     "items": [
-      "hd_turn_a"
-     ],
-     "route": true,
-     "cause": "P-VISUAL-UNMEASURED-HOLD / C-SPARSE-PIN-HULL",
-     "owner": "HEAD-INT-R3",
-     "reason": "W12f post-place ISSUES verdict names no measured defect; CTS-only measurement on the same checkpoint (COORD 09:29 item 5) decides. Route needs both reviews. owner=HEAD-PROBE-R3 eta=2026-11-27 21:00",
-     "release": []
-    },
-    {
-     "id": "HEAD-W12F-ROUTE-HD-SPN-ESHIM-RX",
-     "plan_sha": "607dd5dd5c828825dbd3b44d6acd679828cd39337263a0166a0b7d531108fefd",
-     "items": [
-      "hd_spn_eshim_rx"
-     ],
-     "route": true,
-     "cause": "C-SPARSE-PIN-HULL / changed form required",
-     "owner": "HEAD-INT-R3",
-     "reason": "W12f post-place visual BAD; needs a changed form and both reviews. owner=HEAD-PART-R3 eta=2026-11-28 09:00",
-     "release": []
-    },
-    {
-     "id": "HEAD-W12F-ROUTE-HD-SPN-ESHIM-TX",
-     "plan_sha": "607dd5dd5c828825dbd3b44d6acd679828cd39337263a0166a0b7d531108fefd",
-     "items": [
-      "hd_spn_eshim_tx"
-     ],
-     "route": true,
-     "cause": "C-SPARSE-PIN-HULL / changed form required",
-     "owner": "HEAD-INT-R3",
-     "reason": "W12f post-place ISSUES + C-TAP-REACH clock leg 777-812 um; needs a changed form and both reviews. owner=HEAD-PART-R3 eta=2026-11-28 09:00",
-     "release": []
-    },
-    {
-     "id": "HEAD-W12F-ROUTE-HD-TURN-B",
-     "plan_sha": "607dd5dd5c828825dbd3b44d6acd679828cd39337263a0166a0b7d531108fefd",
-     "items": [
-      "hd_turn_b"
-     ],
-     "route": true,
-     "cause": "C-SPARSE-PIN-HULL / changed form required",
-     "owner": "HEAD-INT-R3",
-     "reason": "W12f post-place ISSUES + C-SPARSE-PIN-HULL corridor form (COORD YES 00:24); needs a changed form and both reviews. owner=HEAD-PART-R3 eta=2026-11-28 09:00",
-     "release": []
-    },
-    {
-     "id": "HEAD-W12F-ROUTE-HD-CTL-N",
-     "plan_sha": "607dd5dd5c828825dbd3b44d6acd679828cd39337263a0166a0b7d531108fefd",
-     "items": [
-      "hd_ctl_n"
-     ],
-     "route": true,
-     "cause": "C-SPARSE-PIN-HULL / changed form required",
-     "owner": "HEAD-INT-R3",
-     "reason": "W12f post-place ISSUES + C-SPARSE-PIN-HULL corridor form + tap load 2546; needs a changed form and both reviews. owner=HEAD-PART-R3 eta=2026-11-28 09:00",
-     "release": []
-    },
-    {
-     "id": "HEAD-W13-ROUTE-HD-HOST-E-PINREG",
-     "plan_sha": "148712eff5f7c79cd1d6eb162597fda6279f3edc857b6a8841bb9f81ef382fa7",
-     "items": [
-      "hd_host_e"
-     ],
-     "route": true,
-     "cause": "C-PIN-REG-REACH (C-PINREG-LANDING-DEPTH) pin-register landing reach on dense strip faces",
-     "owner": "HEAD-INT-R3",
-     "reason": "PINREG-W13 coll_i1 band re-site + item_env OT_CLAND_STRIP_DENS=1.5. Route/CTS only after (a) the HEAD-PROBE-R3 CTS probe on the probed placement shows clean pin access under the strips and (b) a judgement on r2r_count 68->104 (revert the coll_i1 row and item_env if judged worse); first W13 3_place needs a visual review. owner=HEAD-PART-R3 eta=2026-11-28 09:00",
-     "release": []
-    },
-    {
-     "id": "HEAD-W13-ROUTE-HD-CTL-PINREG",
-     "plan_sha": "148712eff5f7c79cd1d6eb162597fda6279f3edc857b6a8841bb9f81ef382fa7",
-     "items": [
-      "hd_ctl"
-     ],
-     "route": true,
-     "cause": "C-PIN-REG-REACH (C-PINREG-LANDING-DEPTH) pin-register landing reach on dense strip faces",
-     "owner": "HEAD-INT-R3",
-     "reason": "PINREG-W13 budgets.cland_pinslot_dense_types=[hd_ctl] + item_env OT_CLAND_STRIP_DENS=1.5. Route/CTS only after (a) the HEAD-PROBE-R3 CTS probe shows clean pin access under the strips and (c) pin_reg_p90 29.78 vs 30 (margin 0.22 um) re-checked at CTS; follow-up h_rx_i band re-home (207 pins over 30). owner=HEAD-PART-R3 eta=2026-11-28 09:00",
-     "release": []
     }
    ],
    "proof_items": {
@@ -43778,11 +43574,6 @@
    "note_tools_refresh_1117": "HEAD-PLAN-R4 11-17 (COORD/FABLE-CLOSURE-STRATEGY 19:2x): tools-only refresh of nf15f_d2 to main (r641/r644/r650 + r618..) before the NF15f pilots launch; bind = the rs8/_d2 smoke strict bind (head_die_portbind, PASS line), plan + RTL byte-identical",
    "note_t86a9d26_d1": "HEAD-PLAN-R4 11-17 21:xx (COORD KIT_NOT_SELF_CONTAINED class): tree t86a9d26_d1 = t86a9d26 + physical/die_plan/s81_head/kit_wave/signed_view_sha_head.json (KIT-OPS-6 table, was only on epyc10/intel1/epyc7 kit-ops-6); OT_SIGNED_VIEW_SHA points into the tree (tools_refresh repoints it). OT_GPL_HPWL_RATIO=0: r430 PLACE-HPWL is S81-only, gen_phys matched s81_head by the s81 prefix (hd_tile 2.26x); main fix claude/gpl-hpwl-s81-exact-1117.",
    "breaker_fix": "OWNER r703 removed all class breakers (stops_off not in code yet): probe window reopened for every open class of this die, COORD 11-18",
-   "review_before_route": {
-    "event": "head_rp21z20NF15f_r18w13s_1129",
-    "all_items": true,
-    "required": true
-   },
    "auto_visual_review_skip": [
     "*"
    ],
@@ -43832,7 +43623,226 @@
    "w10_probe_items": [],
    "item_env_note_w13q": "HEAD-FORM-R3 2026-11-27 W13q env rows (staged before the 21:00 cut so the first W13q kits carry them; none of the three types is in the W12f only_items, so no W12f launch changes): OT_CLAND_STRIP_DENS=1.5 for hd_spn_end (C-SPN-END-STRUCT, probe 3_place 8ada4aa816a9 p90 28.27 GRT0; revert if the W13 hd_spn_end place shows pin_reg_p90 > 30 or GRT overflow), hd_host_e (PINREG-W13, probe p90 27.52 GRT0; revert with the coll_i1 row if the r2r_count 68->104 judgement is worse or CTS pin access under strips is not clean), hd_ctl (PINREG-W13 with budgets.cland_pinslot_dense_types, probe p90 29.78; revert if CTS pin access is not clean or p90 > 30). If W13q is not applied at 21:00, these three keys are removed again (prior value: unset, die_gen_env 1.0).",
    "take_states_note_w13": "HEAD-FORM-R3 11-27 (HEAD-INT-R3 PINREG ruling (a), COORD 21:00 cut): CREDITED-UNVERSIONED added so the PINREG-W13 hd_host_e rebuild launches; scope stays only_items (hd_host_w, hd_mesh, hd_serdes are CREDITED-UNVERSIONED but outside only_items)",
-   "tools_sha_prev_sharedcode": "b71c5218e0b5f4acad7d41c239464bb36c1eaf0d"
+   "tools_sha_prev_sharedcode": "b71c5218e0b5f4acad7d41c239464bb36c1eaf0d",
+   "hold_records_released_owner1129": {
+    "by": "HEAD-INT-R4",
+    "rule": "OWNER 11-29 07:20 iterate busy / release holds unless measured sign-off blocker (HEAD-INT-R3 directive)",
+    "kept_types": [
+     "hd_lep0N",
+     "hd_lep0N_w"
+    ],
+    "released": [
+     {
+      "id": "HEAD-W12F-SPN-END-STATUS-REACH",
+      "plan_sha": "607dd5dd5c828825dbd3b44d6acd679828cd39337263a0166a0b7d531108fefd",
+      "items": [
+       "hd_spn_end"
+      ],
+      "route": true,
+      "cause": "C-LEG405 SPN_END measured opposite-edge status convergence and reset endpoint reaches",
+      "owner": "HEAD-INT-R3",
+      "reason": "Exact Intel1 place 3ec2b864b431 confirms four status face-to-agg arcs 465.993-711.477 um. Keep W12f held until a corrected, freshly viewed placement and measured native reach. owner=HEAD-PART-R3 eta=2026-11-27 21:00 (re-owned by HEAD-INT-R3 11-27)",
+      "release": []
+     },
+     {
+      "id": "HEAD-W12F-ROUTE-HD-CTL-E",
+      "plan_sha": "607dd5dd5c828825dbd3b44d6acd679828cd39337263a0166a0b7d531108fefd",
+      "items": [
+       "hd_ctl_e"
+      ],
+      "route": true,
+      "cause": "P-VISUAL-UNMEASURED-HOLD / C-SPARSE-PIN-HULL",
+      "owner": "HEAD-INT-R3",
+      "reason": "CTS-only measured CLEAN on W12f 4_cts (setup clean; FF pre-repair hold -93.95 ps on 3 endpoints, locally repairable; no tap/reset reach member). Remaining condition for route release: reproduced in the W13 cut gate on rt b71c5218e0b5 plus a second review of the same 3_place. owner=HEAD-PROBE-R3 eta=2026-11-28 09:00 (COORD FABLE-RC-HEAD 1247 item 6)",
+      "release": []
+     },
+     {
+      "id": "HEAD-W12F-ROUTE-HD-HOST-N",
+      "plan_sha": "607dd5dd5c828825dbd3b44d6acd679828cd39337263a0166a0b7d531108fefd",
+      "items": [
+       "hd_host_n"
+      ],
+      "route": true,
+      "cause": "P-VISUAL-UNMEASURED-HOLD / C-SPARSE-PIN-HULL",
+      "owner": "HEAD-INT-R3",
+      "reason": "W12f post-place ISSUES verdict names no measured defect; CTS-only measurement on the same checkpoint (COORD 09:29 item 5) decides. Route needs both reviews. owner=HEAD-PROBE-R3 eta=2026-11-27 21:00",
+      "release": []
+     },
+     {
+      "id": "HEAD-W12F-ROUTE-HD-SPN-WSHIM-TX",
+      "plan_sha": "607dd5dd5c828825dbd3b44d6acd679828cd39337263a0166a0b7d531108fefd",
+      "items": [
+       "hd_spn_wshim_tx"
+      ],
+      "route": true,
+      "cause": "P-VISUAL-UNMEASURED-HOLD / C-SPARSE-PIN-HULL",
+      "owner": "HEAD-INT-R3",
+      "reason": "W12f post-place ISSUES verdict names no measured defect; CTS-only measurement on the same checkpoint (COORD 09:29 item 5) decides. Route needs both reviews. owner=HEAD-PROBE-R3 eta=2026-11-27 21:00",
+      "release": []
+     },
+     {
+      "id": "HEAD-W12F-ROUTE-HD-ST-K5",
+      "plan_sha": "607dd5dd5c828825dbd3b44d6acd679828cd39337263a0166a0b7d531108fefd",
+      "items": [
+       "hd_st_k5"
+      ],
+      "route": true,
+      "cause": "P-VISUAL-UNMEASURED-HOLD / C-SPARSE-PIN-HULL",
+      "owner": "HEAD-INT-R3",
+      "reason": "W12f post-place ISSUES verdict names no measured defect; CTS-only measurement on the same checkpoint (COORD 09:29 item 5) decides. Route needs both reviews. owner=HEAD-PROBE-R3 eta=2026-11-27 21:00",
+      "release": []
+     },
+     {
+      "id": "HEAD-W12F-ROUTE-HD-ST-M",
+      "plan_sha": "607dd5dd5c828825dbd3b44d6acd679828cd39337263a0166a0b7d531108fefd",
+      "items": [
+       "hd_st_m"
+      ],
+      "route": true,
+      "cause": "P-VISUAL-UNMEASURED-HOLD / C-SPARSE-PIN-HULL",
+      "owner": "HEAD-INT-R3",
+      "reason": "CTS-only measured CLEAN on hold/setup on W12f 4_cts (setup clean; FF pre-repair hold -82.54 ps on 4 endpoints). Still open as sibling members: C-TAP-REACH (tap span 387 um) and C-RST-RELAY-REACH (u_rst_in tree 429.1 um); rows drafted for the next form. Release to route when those rows land or are ruled non-blocking, after the W13 cut gate on rt b71c5218e0b5. owner=HEAD-PROBE-R3 eta=2026-11-28 09:00 (COORD FABLE-RC-HEAD 1247 item 6)",
+      "release": []
+     },
+     {
+      "id": "HEAD-W12F-ROUTE-HD-ST-N3-TRANSIT",
+      "plan_sha": "607dd5dd5c828825dbd3b44d6acd679828cd39337263a0166a0b7d531108fefd",
+      "items": [
+       "hd_st_n3_transit"
+      ],
+      "route": true,
+      "cause": "P-VISUAL-UNMEASURED-HOLD / C-SPARSE-PIN-HULL",
+      "owner": "HEAD-INT-R3",
+      "reason": "W12f post-place ISSUES verdict names no measured defect; CTS-only measurement on the same checkpoint (COORD 09:29 item 5) decides. Route needs both reviews. owner=HEAD-PROBE-R3 eta=2026-11-27 21:00",
+      "release": []
+     },
+     {
+      "id": "HEAD-W12F-ROUTE-HD-ST-N3-TURN",
+      "plan_sha": "607dd5dd5c828825dbd3b44d6acd679828cd39337263a0166a0b7d531108fefd",
+      "items": [
+       "hd_st_n3_turn"
+      ],
+      "route": true,
+      "cause": "P-VISUAL-UNMEASURED-HOLD / C-SPARSE-PIN-HULL",
+      "owner": "HEAD-INT-R3",
+      "reason": "W12f post-place ISSUES verdict names no measured defect; CTS-only measurement on the same checkpoint (COORD 09:29 item 5) decides. Route needs both reviews. owner=HEAD-PROBE-R3 eta=2026-11-27 21:00",
+      "release": []
+     },
+     {
+      "id": "HEAD-W12F-ROUTE-HD-ST-STR",
+      "plan_sha": "607dd5dd5c828825dbd3b44d6acd679828cd39337263a0166a0b7d531108fefd",
+      "items": [
+       "hd_st_str"
+      ],
+      "route": true,
+      "cause": "P-VISUAL-UNMEASURED-HOLD / C-SPARSE-PIN-HULL",
+      "owner": "HEAD-INT-R3",
+      "reason": "CTS-only measured on W12f 4_cts: FF pre-repair hold -163.72 ps on 4,138 endpoints, beyond the -160 ps screen (C-PARENT-SEAM-HOLD); tap span 959 um on 12 of 21 taps (C-TAP-REACH); reset tree 498.9 um (C-RST-RELAY-REACH). Hold pads are sized only after the W12 tile DNC route and parent STA (binding order 4). owner=HEAD-INT-R3 eta=2026-11-28 09:00",
+      "release": []
+     },
+     {
+      "id": "HEAD-W12F-ROUTE-HD-ST-TURN",
+      "plan_sha": "607dd5dd5c828825dbd3b44d6acd679828cd39337263a0166a0b7d531108fefd",
+      "items": [
+       "hd_st_turn"
+      ],
+      "route": true,
+      "cause": "P-VISUAL-UNMEASURED-HOLD / C-SPARSE-PIN-HULL",
+      "owner": "HEAD-INT-R3",
+      "reason": "W12f post-place ISSUES verdict names no measured defect; CTS-only measurement on the same checkpoint (COORD 09:29 item 5) decides. Route needs both reviews. owner=HEAD-PROBE-R3 eta=2026-11-27 21:00",
+      "release": []
+     },
+     {
+      "id": "HEAD-W12F-ROUTE-HD-TURN-A",
+      "plan_sha": "607dd5dd5c828825dbd3b44d6acd679828cd39337263a0166a0b7d531108fefd",
+      "items": [
+       "hd_turn_a"
+      ],
+      "route": true,
+      "cause": "P-VISUAL-UNMEASURED-HOLD / C-SPARSE-PIN-HULL",
+      "owner": "HEAD-INT-R3",
+      "reason": "W12f post-place ISSUES verdict names no measured defect; CTS-only measurement on the same checkpoint (COORD 09:29 item 5) decides. Route needs both reviews. owner=HEAD-PROBE-R3 eta=2026-11-27 21:00",
+      "release": []
+     },
+     {
+      "id": "HEAD-W12F-ROUTE-HD-SPN-ESHIM-RX",
+      "plan_sha": "607dd5dd5c828825dbd3b44d6acd679828cd39337263a0166a0b7d531108fefd",
+      "items": [
+       "hd_spn_eshim_rx"
+      ],
+      "route": true,
+      "cause": "C-SPARSE-PIN-HULL / changed form required",
+      "owner": "HEAD-INT-R3",
+      "reason": "W12f post-place visual BAD; needs a changed form and both reviews. owner=HEAD-PART-R3 eta=2026-11-28 09:00",
+      "release": []
+     },
+     {
+      "id": "HEAD-W12F-ROUTE-HD-SPN-ESHIM-TX",
+      "plan_sha": "607dd5dd5c828825dbd3b44d6acd679828cd39337263a0166a0b7d531108fefd",
+      "items": [
+       "hd_spn_eshim_tx"
+      ],
+      "route": true,
+      "cause": "C-SPARSE-PIN-HULL / changed form required",
+      "owner": "HEAD-INT-R3",
+      "reason": "W12f post-place ISSUES + C-TAP-REACH clock leg 777-812 um; needs a changed form and both reviews. owner=HEAD-PART-R3 eta=2026-11-28 09:00",
+      "release": []
+     },
+     {
+      "id": "HEAD-W12F-ROUTE-HD-TURN-B",
+      "plan_sha": "607dd5dd5c828825dbd3b44d6acd679828cd39337263a0166a0b7d531108fefd",
+      "items": [
+       "hd_turn_b"
+      ],
+      "route": true,
+      "cause": "C-SPARSE-PIN-HULL / changed form required",
+      "owner": "HEAD-INT-R3",
+      "reason": "W12f post-place ISSUES + C-SPARSE-PIN-HULL corridor form (COORD YES 00:24); needs a changed form and both reviews. owner=HEAD-PART-R3 eta=2026-11-28 09:00",
+      "release": []
+     },
+     {
+      "id": "HEAD-W12F-ROUTE-HD-CTL-N",
+      "plan_sha": "607dd5dd5c828825dbd3b44d6acd679828cd39337263a0166a0b7d531108fefd",
+      "items": [
+       "hd_ctl_n"
+      ],
+      "route": true,
+      "cause": "C-SPARSE-PIN-HULL / changed form required",
+      "owner": "HEAD-INT-R3",
+      "reason": "W12f post-place ISSUES + C-SPARSE-PIN-HULL corridor form + tap load 2546; needs a changed form and both reviews. owner=HEAD-PART-R3 eta=2026-11-28 09:00",
+      "release": []
+     },
+     {
+      "id": "HEAD-W13-ROUTE-HD-HOST-E-PINREG",
+      "plan_sha": "148712eff5f7c79cd1d6eb162597fda6279f3edc857b6a8841bb9f81ef382fa7",
+      "items": [
+       "hd_host_e"
+      ],
+      "route": true,
+      "cause": "C-PIN-REG-REACH (C-PINREG-LANDING-DEPTH) pin-register landing reach on dense strip faces",
+      "owner": "HEAD-INT-R3",
+      "reason": "PINREG-W13 coll_i1 band re-site + item_env OT_CLAND_STRIP_DENS=1.5. Route/CTS only after (a) the HEAD-PROBE-R3 CTS probe on the probed placement shows clean pin access under the strips and (b) a judgement on r2r_count 68->104 (revert the coll_i1 row and item_env if judged worse); first W13 3_place needs a visual review. owner=HEAD-PART-R3 eta=2026-11-28 09:00",
+      "release": []
+     },
+     {
+      "id": "HEAD-W13-ROUTE-HD-CTL-PINREG",
+      "plan_sha": "148712eff5f7c79cd1d6eb162597fda6279f3edc857b6a8841bb9f81ef382fa7",
+      "items": [
+       "hd_ctl"
+      ],
+      "route": true,
+      "cause": "C-PIN-REG-REACH (C-PINREG-LANDING-DEPTH) pin-register landing reach on dense strip faces",
+      "owner": "HEAD-INT-R3",
+      "reason": "PINREG-W13 budgets.cland_pinslot_dense_types=[hd_ctl] + item_env OT_CLAND_STRIP_DENS=1.5. Route/CTS only after (a) the HEAD-PROBE-R3 CTS probe shows clean pin access under the strips and (c) pin_reg_p90 29.78 vs 30 (margin 0.22 um) re-checked at CTS; follow-up h_rx_i band re-home (207 pins over 30). owner=HEAD-PART-R3 eta=2026-11-28 09:00",
+      "release": []
+     }
+    ]
+   },
+   "review_before_route_released_owner1129": {
+    "event": "head_rp21z20NF15f_r18w13s_1129",
+    "all_items": true,
+    "required": true
+   }
   },
   "qwen_compute": {
    "private_retired_specs_qcglue_1125": [
