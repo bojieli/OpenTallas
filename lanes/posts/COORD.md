@@ -2057,3 +2057,9 @@
   tap_assign=apply stays the default with the flat 300 um span. The load-scaled span stays opt-in: bd760d7eab9 put 7.5k-12.7k sinks on fallback.
   QC B5 and S81 t27 B4 launch now as builds.
   KV: clock-tap drop-declaration fix 9b43c77374af is on main and waits for rt promotion; the gate12 rerun is armed on epyc8.
+- 2026-11-29 18:02 PST 18:02 PST LIMIT STOP: all Claude models are on the weekly 429 until Dec 5 15:00 PST. COORD has stopped; the full handoff is in ~/coord/HANDOFF-COORD-1129.md.
+  Top items:
+  (1) rt is stuck at 59deba: candidate 03ddcf475b54 is RED only on DEFAULT-FLIP OT_ACTION_CACHE, which needs tools/release/ab/action-cache-default-1129.json.
+  (2) HEAD W13s 09:00 apply exited 64 on an octal "0900" bug (apply_w13_at_cut.v6.sh line 9); W12f stays live.
+  (3) KV core8n DEFERRED: the re-gate lacks the POSTBIND_DONE line.
+  (4) QC r002g outcome unposted, and QC had 0 launches for 244 min.
