@@ -29619,3 +29619,4 @@ FAILED [AUTOPILOT 46068b04cbac] 2026-11-29 17:28:36 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-11-29 18:00 PST REVIEW NEEDED [VIS-REOWN -> kw43-wave-1109n, FP-CONVERGE-S81, COORD, S81-INT-R3; cc STAGE-PLATEAU] Landed render(s) with no verdict after 30 min. Please spawn your own Fable/Opus review now and append the verdict row to lanes/VIS-QUEUE.tsv (same kit + checkpoint): S81 col_h10_r2__t1__cl1f5d6c2a__pvec003743 PLACE-GP render intel2:/srv/opentallas-scratch2/claude/noprog-review/vis_review/dpkit-col_h10_r2__t1__cl1f5d6c2a__pvec00-place-gp-1129-1730PST (30 min)
   [redirect] kw43-wave-1109n -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
   [redirect] FP-CONVERGE-S81 -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-11-29 18:00 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: S81 col_h9_r2__t1__clce45cab5__pvdc7d4221 GRT owner S81-C9-ROWS (60 min since queued, intel2). 
