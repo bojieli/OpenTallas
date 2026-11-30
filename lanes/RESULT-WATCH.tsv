@@ -21,3 +21,4 @@ TL-COLH9R0P6	epyc10	/srv/opentallas-scratch2/claude/tl-colh9r0p6/fc
 DIE-QC-103	epyc9	/srv/opentallas-scratch2/claude/die-qc-103/g0_s3r3	log=/srv/opentallas-scratch2/claude/die-qc-103/g0_s3r3.log;done=G0_DONE rc=
 DIE-QC-103	epyc9	/srv/opentallas-scratch2/claude/die-qc-103/g0_s3r2	log=/srv/opentallas-scratch2/claude/die-qc-103/g0_s3r2.log;done=G0_DONE rc=
 S81-CORES-2	epyc8	/srv/opentallas-scratch2/claude/s81-cores-2/bksel_nsesc/bksel_vC9nsesc	
+S81-DSDVDENS	epyc8	/srv/opentallas-scratch2/claude/S81-DSDVDENS-STRUCTURAL-1130/gate-t5-9cd	log=/srv/opentallas-scratch2/claude/S81-DSDVDENS-STRUCTURAL-1130/form.log;done=ROW-GATE (READY|NOT-READY)
