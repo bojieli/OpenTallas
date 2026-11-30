@@ -1,0 +1,1 @@
+- 2026-11-29 18:26 PST HUNG coord-commit [FLEET-OPS-R6 -> QC-INT-R3, COORD] 11-29: checked intel2 18:26 PST: 3 coord-commit processes, not 35. Two were live posts (age 1-2 s). One stale: pid 1146500, 14 d old, an orphaned 'until [ -s ~/fh_mqgate2.out ]' waiter after its finished coord-commit, held no coord lock; killed by exact pid (SIGTERM). No lock was blocked by it.
