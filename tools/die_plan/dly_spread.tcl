@@ -19,6 +19,7 @@
 #                        T/2 setup after it).  A chain with a latch is always placed, also when its GPL hops are within
 #                        reach (GPL spreads the stages of one segment over taps).  A run without a latch keeps the forms above.
 #   OT_DLY_SPREAD_MAX_STAGES  (64; 1024 in SEGMENT form)  longest chain walked
+#   OT_DLY_SPREAD_JUMP_UM  (100; 0 = off)  longest macro crossing a route may take (MACRO-JUMP below)
 #   STATION reach (KV-PLAN-R1 11-20, CBC 300 um rule): with OT_DLY_SPREAD_STATION_UM set, a chain counts as inside the reach only
 #                        when every hop is within min(::ot_dly_min_hop_um, S): the station form also re-spreads 300-405 um
 #                        chains instead of leaving them at their GPL hops (kv3_pv D25e3: 15/16 types kept hops up to 406 um).
@@ -150,14 +151,35 @@ proc ds_lines {lo hi ivals} {
 set ds_xs [ds_lines [$ds_core xMin] [$ds_core xMax] $ds_xi]
 set ds_ys [ds_lines [$ds_core yMin] [$ds_core yMax] $ds_yi]
 set ds_rcache {}
+# MACRO-JUMP (PATHCENSUS-KV 11-29): a wire jumps a small macro (an SRAM, a landing ring) with a repeater on each side; only a
+# crossing longer than OT_DLY_SPREAD_JUMP_UM (100) blocks a segment, macros less than 5 um apart counting as one crossing.  A
+# segment that ends or turns inside a macro is blocked as before.
+# Without it every macro was a wall: kv3_pv_v3n flop -> flop 385 um across a column of 41-um SRAMs routed 2,163 um round the die
+# edge (-561 ps), and the repeater anchor moved the placed repeaters onto that loop.  OT_DLY_SPREAD_JUMP_UM=0 = old behaviour.
+set ds_jump [expr {round(([info exists ::env(OT_DLY_SPREAD_JUMP_UM)] && [string is double -strict $::env(OT_DLY_SPREAD_JUMP_UM)] ? $::env(OT_DLY_SPREAD_JUMP_UM) : 100.0) * $ds_dbu)}]
 proc ds_hit {x1 y1 x2 y2} {
-  global ds_mac ds_halo
+  global ds_mac ds_halo ds_jump
   set e 2000
+  set cross {}
   foreach m $ds_mac {
     lassign $m a b c d
     set a [expr {$a + $ds_halo}]; set b [expr {$b + $ds_halo}]; set c [expr {$c - $ds_halo}]; set d [expr {$d - $ds_halo}]
-    if {$y1 == $y2} { if {$y1 > $b+$e && $y1 < $d-$e && max($x1,$x2) > $a+$e && min($x1,$x2) < $c-$e} { return 1 } } \
-    else { if {$x1 > $a+$e && $x1 < $c-$e && max($y1,$y2) > $b+$e && min($y1,$y2) < $d-$e} { return 1 } }
+    if {$y1 == $y2} {
+      if {$y1 > $b+$e && $y1 < $d-$e && max($x1,$x2) > $a+$e && min($x1,$x2) < $c-$e} {
+        if {$ds_jump <= 0 || min($x1,$x2) > $a+$e || max($x1,$x2) < $c-$e} { return 1 }
+        lappend cross [list $a $c]
+      }
+    } elseif {$x1 > $a+$e && $x1 < $c-$e && max($y1,$y2) > $b+$e && min($y1,$y2) < $d-$e} {
+      if {$ds_jump <= 0 || min($y1,$y2) > $b+$e || max($y1,$y2) < $d-$e} { return 1 }
+      lappend cross [list $b $d]
+    }
+  }
+  if {![llength $cross]} { return 0 }
+  set lo {}; set hi {}
+  foreach v [lsort -real -index 0 $cross] {
+    lassign $v p q
+    if {$lo eq {} || $p > $hi + 5000} { set lo $p; set hi $q } elseif {$q > $hi} { set hi $q }
+    if {$hi - $lo > $ds_jump} { return 1 }
   }
   return 0
 }
@@ -195,7 +217,7 @@ proc ds_out {p} {
   return $p
 }
 proc ds_route {A B} {
-  global ds_xs ds_ys ds_rcache
+  global ds_xs ds_ys ds_rcache ds_jump
   set A [ds_out $A]; set B [ds_out $B]
   set q [expr {20 * 1000}]
   lassign $A hx hy; lassign $B tx ty
@@ -234,6 +256,14 @@ proc ds_route {A B} {
   # MAZE fallback (KV-PV-FANOUT 11-24): no street-line route of <= 4 bends clears the macros (an end in a pocket between abutted
   # cores: kv3_pv_v4e A5t3 probe, 59 chains, ends outside every macro) -> shortest 4-neighbour path on a grid round the macros
   if {$best eq {}} { set best [ds_maze $A $B] }
+  # LONG-STREET (PATHCENSUS-KV 11-29): the street lines are gaps of the union of all macro intervals, so a pocket route often
+  # exists only round the die edge although a short way round the blocking macro is open (kv3_pv_v3n vport_W chain: 407 um span,
+  # 1,440 um street route round a 43 x 217 um ring).  A street route over OT_DLY_SPREAD_JUMP_UM longer than the span is
+  # compared with the grid path and the shorter one wins (off with OT_DLY_SPREAD_JUMP_UM=0).
+  if {$best ne {} && $ds_jump > 0 && [ds_plen $best] > [ds_md $A $B] + $ds_jump} {
+    set mz [ds_maze $A $B]
+    if {$mz ne {} && [ds_plen $mz] < [ds_plen $best]} { set best $mz }
+  }
   # DLY-REPAIR-1 (2): no clear route -> {} (the caller keeps the GPL sites); never a straight line through a core
   dict set ds_rcache $key $best
   return $best

@@ -586,3 +586,81 @@ eval [string map [list "\nds_main\n" "\nsource /w/chk.tcl\n"] $script]
     assert m.group(4) == "200000 300000" and m.group(5) == "1600000 300000", m.group(0)
     assert 1400000 <= float(m.group(3)) <= 1400000 + 2 * 230000, m.group(0)    # straight 1400 um + a detour of <= ~2 x 220 um
     assert "MAZE_RECT 1" in out and "MAZE_OFF 0" in out, out[-2000:]
+
+
+def test_dly_spread_jumps_small_macros_only():
+    """MACRO-JUMP (PATHCENSUS-KV 11-29): a segment may cross a macro (or a stack of macros) up to OT_DLY_SPREAD_JUMP_UM wide from
+    side to side; a longer crossing, or an end inside the macro, is blocked; 0 = every macro blocks."""
+    if not shutil.which("docker"):
+        pytest.skip("no docker")
+    checks = r"""
+proc box {x0 y0 x1 y1} { global ds_halo; return [list [expr {$x0*1000 - $ds_halo}] [expr {$y0*1000 - $ds_halo}] [expr {$x1*1000 + $ds_halo}] [expr {$y1*1000 + $ds_halo}]] }
+set ds_mac [list [box 1000 280 1095 321] [box 2000 200 2380 390]]
+puts "SMALL_V [ds_hit 1050000 100000 1050000 500000]"
+puts "SMALL_H [ds_hit 900000 300000 1200000 300000]"
+puts "BIG [ds_hit 1900000 300000 2500000 300000] [ds_hit 2100000 100000 2100000 500000]"
+puts "END_IN [ds_hit 900000 300000 1050000 300000]"
+set ds_mac [list [box 1000 200 1095 260] [box 1000 262 1095 322]]
+puts "STACK [ds_hit 1050000 100000 1050000 500000]"
+set ds_mac [list [box 1000 200 1095 260] [box 1000 300 1095 360]]
+puts "APART [ds_hit 1050000 100000 1050000 500000]"
+set ds_jump 0
+puts "OFF [ds_hit 1050000 100000 1050000 500000]"
+"""
+    with tempfile.TemporaryDirectory() as d:
+        (Path(d) / "t.v").write_text(_netlist())
+        tcl = TCL.split("source /w/dly_spread.tcl")[0] + r"""
+set hook [open /w/dly_spread.tcl r]
+set script [read $hook]
+close $hook
+eval [string map [list "\nds_main\n" "\nsource /w/chk.tcl\n"] $script]
+"""
+        (Path(d) / "t.tcl").write_text(tcl)
+        (Path(d) / "chk.tcl").write_text(checks)
+        shutil.copy(HERE / "dly_spread.tcl", d)
+        cmd = "source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; openroad -exit /w/t.tcl; chmod -R a+rwX /w"
+        r = subprocess.run(["docker", "run", "--rm", "--memory=4g", "--memory-swap=4g", "-v", f"{d}:/w",
+                            "openroad/orfs:asap7lock", "bash", "-lc", cmd], capture_output=True, text=True, timeout=600)
+        if r.returncode and "Unable to find image" in r.stderr:
+            pytest.skip("image missing")
+        out = r.stdout
+    for line in ("SMALL_V 0", "SMALL_H 0", "BIG 1 1", "END_IN 1", "STACK 1", "APART 0", "OFF 1"):
+        assert line in out.splitlines(), (line, out[-2000:])
+
+
+def test_dly_spread_prefers_grid_path_over_long_street_route():
+    """LONG-STREET (PATHCENSUS-KV 11-29): a street route much longer than the span loses to the shorter grid path round the
+    blocking macro; OT_DLY_SPREAD_JUMP_UM=0 keeps the street route."""
+    if not shutil.which("docker"):
+        pytest.skip("no docker")
+    checks = r"""
+proc box {x0 y0 x1 y1} { global ds_halo; return [list [expr {$x0*1000 - $ds_halo}] [expr {$y0*1000 - $ds_halo}] [expr {$x1*1000 + $ds_halo}] [expr {$y1*1000 + $ds_halo}]] }
+set ds_mac [list [box 1000 100 1400 500]]
+set ds_xs {20000}; set ds_ys {590000}; set ds_rcache {}; set ds_mz_built 0
+set ds_xs {}; set ds_ys {20000}; set ds_rcache {}
+set r [ds_route {1200000 560000} {1200000 40000}]
+puts "NEW [ds_plen $r] [ds_pok $r]"
+set ds_jump 0; set ds_rcache {}; set ds_xs {2900000}
+puts "OLD [ds_plen [ds_route {1200000 560000} {1200000 40000}]]"
+"""
+    with tempfile.TemporaryDirectory() as d:
+        (Path(d) / "t.v").write_text(_netlist())
+        tcl = TCL.split("source /w/dly_spread.tcl")[0] + r"""
+set hook [open /w/dly_spread.tcl r]
+set script [read $hook]
+close $hook
+eval [string map [list "\nds_main\n" "\nsource /w/chk.tcl\n"] $script]
+"""
+        (Path(d) / "t.tcl").write_text(tcl)
+        (Path(d) / "chk.tcl").write_text(checks)
+        shutil.copy(HERE / "dly_spread.tcl", d)
+        cmd = "source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; openroad -exit /w/t.tcl; chmod -R a+rwX /w"
+        r = subprocess.run(["docker", "run", "--rm", "--memory=4g", "--memory-swap=4g", "-v", f"{d}:/w",
+                            "openroad/orfs:asap7lock", "bash", "-lc", cmd], capture_output=True, text=True, timeout=600)
+        if r.returncode and "Unable to find image" in r.stderr:
+            pytest.skip("image missing")
+        out = r.stdout
+    new = re.search(r"NEW ([\d.]+) 1", out)
+    old = re.search(r"OLD ([\d.]+)", out)
+    assert new and old, out[-2000:]
+    assert float(new.group(1)) < 1100000 < float(old.group(1)), (new.group(1), old.group(1))   # round the macro 920 um, not the edge
