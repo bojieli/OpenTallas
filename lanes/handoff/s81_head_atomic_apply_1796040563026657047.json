@@ -1,0 +1,108 @@
+{
+ "die": "s81_head",
+ "prior": {
+  "src": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w13v_1130",
+  "event": "head_rp21z20NF15f_r18w13v_1130",
+  "plan": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w13v_1130/physical/die_plan/s81_head/prep/NF15f/prep_r18w13v_int_1130/source_plan.json",
+  "plan_sha256": "8695436f0d982f3422322d235d8845c7da93b4c0731a85e4e6b44bcdfe7bea25",
+  "kit_rtl": {
+   "mode": "script",
+   "script": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w14a_1130/physical/die_plan/s81_head/kit_wave/kit_rtl.sh",
+   "note": "KIT-OPS-5 HEAD NF13a (HEAD-100 READY+ADOPT 19:00 (COORD r206 ADOPT-OK, per-family kit_rtl smoke 8/8 PASS): G0 1 info, bind PASS, cohort 26/26, LATCHECK 329/329; plan 810a66fa536a; wave_prepare.json republished for the edited plan) | KIT-OPS-5 HEAD NF12 (HEAD-100 READY+ADOPT 17:42: G0 1 info, bind PASS, cohort 26/26, LATCHECK 329/329; plan 129319e1cb0b; wave_prepare.json republished for the edited plan) | KIT-OPS-5 HEAD NF6 (HEAD-100 READY+ADOPT 08:10, COORD r109: G0 1 info error, bind PASS, cohort 26/26, LATCHECK 329/329; plan c7d50e195bdc, tree head-99/prep21z20NF6/prep; la300 rides in the die clock run) | HEAD-98 11-13 rp21z4 FINAL event: snapshot of epyc7 wt/head-97-rp20 @fb5f5a8 (main + REACH-TOOL-3 + head-97-xohop + rules-flow-1), prepared tree head-98/prep21z4/prep"
+  }
+ },
+ "marker": {
+  "die": "s81_head",
+  "tree": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w14a_1130",
+  "manifest_hash": "09871a954648da0fe0ba230e152903895fa3f00da71abdbcb07faa914a8bdc56",
+  "src_manifest_sha": "09871a954648da0fe0ba230e152903895fa3f00da71abdbcb07faa914a8bdc56",
+  "tools_sha": "d8c502953ec98374d0cab828630b3179ba8d4df2",
+  "hosts": [
+   "epyc7",
+   "epyc8",
+   "intel2",
+   "epyc9",
+   "epyc10",
+   "epyc13",
+   "epyc2"
+  ],
+  "plan": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w14a_1130/physical/die_plan/s81_head/prep/NF15f/prep_r18w14a_int_1130/source_plan.json",
+  "plan_sha256": "24ed59fea755d023de44bec76a3a61a2af34f73bb058298da4c9d63d9ffe5a56",
+  "sidecar": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w14a_1130/physical/die_plan/s81_head/prep/NF15f/prep_r18w14a_int_1130/source_sidecar.json",
+  "sidecar_sha256": "b9272a9184e7eae540fbda1aea28d6bcb9439cbf9f908d7bf7ec184bf15cfeff",
+  "native_reset_receipt": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w14a_1130/results/head_native_release_nf15f_r18w14a_1130/native_release_receipt.json",
+  "band_base": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w14a_1130/physical/die_plan/s81_head/prep/NF15f/prep_r18w8_b/source_plan.json",
+  "remap_base": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w14a_1130/physical/die_plan/s81_head/prep/NF15f/prep_r18w13v_int_1130/source_plan.json",
+  "frozen_kit_tree": "",
+  "physical_qualified": false,
+  "most_recent_fable_verdict": "",
+  "smoke": "PASS",
+  "smoke_detail": "W14a exact sealed plan 24ed59fea755 on rt d8c502953ec9: republish, PRE, strict bind, gen cohort and G0 PASS. LATCHECK 334/334, 0 failed; native release qualified (12 targets). Evidence: epyc13:/srv/opentallas-scratch2/claude/HEAD-FORM-R4/form/gate_w14a_24ed/summary.json. KRX3SEAT and ctl-sp0 hold-demand only.",
+  "config": {
+   "event": "head_rp21z20NF15f_r18w14a_1130",
+   "tools_sha": "current",
+   "gen_host": "epyc7",
+   "gen_hosts": [
+    "epyc7",
+    "epyc8",
+    "intel2",
+    "epyc9",
+    "epyc10",
+    "epyc13",
+    "epyc2"
+   ],
+   "kit_rtl": {
+    "mode": "script",
+    "script": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w14a_1130/physical/die_plan/s81_head/kit_wave/kit_rtl.sh"
+   },
+   "gen_args": [
+    "--clock-landing",
+    "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w14a_1130/physical/die_plan/s81_head/prep/NF15f/prep_r18w14a_int_1130/source_sidecar.json",
+    "--hold-ff-margin",
+    "0"
+   ],
+   "auto_visual_review_skip": [
+    "*"
+   ],
+   "tools_from_rt": true,
+   "only_items": [
+    "hd_ctl_n",
+    "hd_host_e",
+    "hd_ctl",
+    "hd_spn_end",
+    "hd_mesh",
+    "hd_lep0N_w",
+    "hd_serdes"
+   ],
+   "take_states": [
+    "FIX",
+    "GEOM-REQ",
+    "KIT-PLACED",
+    "NEEDS-KIT",
+    "REVIEW",
+    "ROUTING",
+    "SIGNED",
+    "SIGNED-UNVERSIONED",
+    "CREDITED-UNVERSIONED"
+   ],
+   "take_states_note_w13": "HEAD-FORM-R3 11-27 (HEAD-INT-R3 PINREG ruling (a), COORD 21:00 cut): CREDITED-UNVERSIONED added so the PINREG-W13 hd_host_e rebuild launches; scope stays only_items (hd_host_w, hd_mesh, hd_serdes are CREDITED-UNVERSIONED but outside only_items)",
+   "launch_plan_review_required": false
+  },
+  "die_gen_env": {
+   "OT_SIGNED_VIEW_SHA": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w14a_1130/physical/die_plan/s81_head/kit_wave/signed_view_sha_head.json"
+  },
+  "records": {},
+  "status": "ADOPTED reviewed tuple",
+  "written_by": "root-authorized lane atomic apply"
+ },
+ "published_gen_import": {
+  "status": "NORMAL-GEN"
+ },
+ "pilot": "NONE",
+ "guard": "/home/ubuntu/coord/autopilot/tree_checks/a191776cc88167e26797c52546f1faa4211f8c6d20785f0969e43ac12849e5a3/result.json",
+ "candidate": "/home/ubuntu/tmp/codex-head-w14a/candidate_seven.json",
+ "optimistic": true,
+ "warnings": [
+  "ADVISORY source guard not ready: {'state': None, 'full_ok': None, 'running': None}"
+ ]
+}
