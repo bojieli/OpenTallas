@@ -23,8 +23,8 @@ Report only by default (owner: estimators are not die-plan gates); a FAIL concer
 
 CALIBRATION 11-29/30 (placed DBs of the kits whose GRT overflow was reviewed that night, and of routed kits with GRT overflow 0):
   FAIL on KV pv / pve / v6ne / v4e (GRT 0.12-3.8M), QC slw_su_c (84k) and sle_ctl, S81 dsdv c1x t9 / lepw (116-223k); 73-100 % of
-  the GRT report's overflow lies within 25 um of an estimated overflowed edge.  No routed zero-overflow kit reads FAIL (one WARN,
-  slw_su_l0).  WARN (cuts below the FAIL thresholds, e.g. the cbn_q00 pad pile, GRT 6.9k) is a where-to-look note."""
+  the GRT report's overflow lies within 25 um of an estimated overflowed edge.  49 routed zero-overflow kits: 48 PASS, 1 WARN
+  (slw_su_l0), no FAIL.  WARN (cuts below the FAIL thresholds, e.g. the cbn_q00 pad pile, GRT 6.9k) is a where-to-look note."""
 import argparse
 import json
 import os
@@ -43,7 +43,7 @@ SCHEMA = "opentallas.routecut.v1"
 LAYERS = {"M2": ("H", 0.036, 14.3), "M3": ("V", 0.036, 15.7), "M4": ("H", 0.048, 15.5), "M5": ("V", 0.048, 13.5),
           "M6": ("H", 0.064, 9.1), "M7": ("V", 0.064, 9.7), "M8": ("H", 0.080, 8.6), "M9": ("V", 0.080, 0.0)}
 ORDER = list(LAYERS)
-GCELL_UM = 0.81             # GRT gcell of the ASAP7 flow
+GCELL_UM = 0.81             # length of track one obstruction rect cuts at least (calibrated)
 T0 = time.time()
 
 
@@ -446,7 +446,7 @@ def name_fix(c, die, macros, mnames, max_layer, dens):
 
 
 # ---------------------------------------------------------------- analysis
-def analyse(dump, G=5.0, margin_um=60.0, iters=40, max_layer=None, grt_log=None, min_excess=60.0, min_ratio=1.05,
+def analyse(dump, G=5.0, margin_um=150.0, iters=80, max_layer=None, grt_log=None, min_excess=60.0, min_ratio=1.05,
             fail_excess=150.0, fail_total=1500.0, png=None, save_maps=None):
     z = np.load(dump)
     die = z["die"]
@@ -543,8 +543,8 @@ def main(argv=None):
     ap.add_argument("--openroad")
     ap.add_argument("--image", default=os.environ.get("OT_ORFS_IMAGE", "openroad/orfs:asap7lock"))
     ap.add_argument("--bin", type=float, default=5.0)
-    ap.add_argument("--margin", type=float, default=60.0)
-    ap.add_argument("--iters", type=int, default=40)
+    ap.add_argument("--margin", type=float, default=150.0)
+    ap.add_argument("--iters", type=int, default=80)
     ap.add_argument("--mode", choices=("report", "stop"), default=os.environ.get("OT_ROUTECUT", "report"))
     ap.add_argument("--no-png", action="store_true")
     ap.add_argument("--maps", action="store_true", help="also write maps.npz (demand and capacity per bin edge)")
