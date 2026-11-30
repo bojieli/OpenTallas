@@ -69,12 +69,24 @@ def python_consumers(root=ROOT):
     return _PYREAD[root]
 
 
+class _Declared(dict):
+    """KNOB_CONSUMERS plus its KNOB_CONSUMER_PATTERNS (full-match regexes of label families)"""
+
+    def __init__(self, names, patterns):
+        super().__init__(names)
+        self.patterns = [re.compile(p) for p in patterns]
+
+    def __contains__(self, k):
+        return super().__contains__(k) or any(p.fullmatch(str(k)) for p in self.patterns)
+
+
 def declared_consumers(root=ROOT):
     """-> {OT_key: reference} of tools/autopilot/knob_consumers.py KNOB_CONSUMERS (read as data, never imported from a pinned tree)"""
     try:
         ns = {}
         exec(compile(open(f"{root}/tools/autopilot/knob_consumers.py", errors="replace").read(), "knob_consumers.py", "exec"), ns)
-        return {k: str(v) for k, v in (ns.get("KNOB_CONSUMERS") or {}).items() if str(v).strip()}
+        return _Declared({k: str(v) for k, v in (ns.get("KNOB_CONSUMERS") or {}).items() if str(v).strip()},
+                         [p for p, v in (ns.get("KNOB_CONSUMER_PATTERNS") or {}).items() if str(v).strip()])
     except (OSError, SyntaxError, ValueError):
         return {}
 

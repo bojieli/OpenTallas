@@ -74,3 +74,15 @@ def test_check_cli_reports_unreached_with_rc_3(tmp_path, capsys):
     cfg.write_text("export DESIGN_NAME = x\n")
     assert EE.main(["check", "--spec", str(spec), "--config", str(cfg)]) == 3
     assert "KNOB-NOT-REACHED" in capsys.readouterr().out
+
+
+def test_kit_wave_identity_tags_are_declared_and_no_flow_script_reads_one():
+    """11-29: OT_KW43_FIX / OT_KW40_LANDING_EV refused wave launches although they are labels"""
+    import re
+    d = EE.declared_consumers()
+    assert "OT_KW43_FIX" in d and "OT_KW40_LANDING_EV" in d and "OT_KW43_FIX_" in d and "OT_KWX" not in d
+    assert EE.unreached({"OT_KW43_FIX": "lep-7c45adfab1d"}, "", known=set(), declared=d, pyread=set()) == []
+    root = Path(__file__).resolve().parents[2]
+    read = re.compile(r"env(?:iron)?(?:\(|\[|\.get\(|::env\()\s*['\"]?OT_KW\d+_|\$\{?OT_KW\d+_")
+    bad = [str(p) for d_ in ("physical/common_flow", "tools/die_plan") for p in (root / d_).rglob("*.tcl") if read.search(p.read_text(errors="replace"))]
+    assert not bad, bad

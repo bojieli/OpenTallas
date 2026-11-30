@@ -13,3 +13,9 @@ KNOB_CONSUMERS = {
     "OT_POROUS_VIEWS": "gen-time: tools/die_plan/porous_views.py:54 ENV = OT_POROUS_VIEWS, read from the gen env (env.get(ENV))",
     "OT_FLOW_TAG": "label: flow tag stamped into the env record (tools/autopilot/env_provenance.py); excluded from every form key",
 }
+
+# Label families (full-match regex -> reference).  P-KNOB-MARKER-REFUSED 11-29: item_env OT_KW43_FIX / OT_KW40_LANDING_EV refused HEAD LEP and
+# QC glue wave kits.  OT_KW<wave>_<NAME> are form-identity tags the integrators write into item_env; no flow script reads one (test_knob_reach.py).
+KNOB_CONSUMER_PATTERNS = {
+    r"OT_KW\d+_[A-Z0-9_]*": "label: kit-wave identity tag carried in the env record (kit_wave.json item_env form identity); no flow consumer",
+}
