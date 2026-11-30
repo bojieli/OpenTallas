@@ -6171,9 +6171,7 @@
     "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100d_1126_postbind_1126150600",
     "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_pcstrap_1126_postbind_1126112214"
    ],
-   "auto_visual_review_skip": [
-    "*"
-   ],
+   "auto_visual_review_skip": [],
    "review_before_route": {
     "event": "KV-A5t9-g6v6r3-c2100f-1127",
     "items": [
