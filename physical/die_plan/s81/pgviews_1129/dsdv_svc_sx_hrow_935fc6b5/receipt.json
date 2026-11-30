@@ -1,0 +1,16 @@
+{
+ "schema": "opentallas.pgviews.v1",
+ "lane": "S81-PGVIEWS",
+ "defect": "P-PG-OPEN-INSERTED-CELLS",
+ "module": "dsdv_svc_sx_hrow",
+ "signed_record": "b5f82e19f410",
+ "odb_sha256": "18c4522527f315b4b1e218116131ce4c919a2ce996b6517991c8714438b2b7d5",
+ "kit": "epyc7:/srv/opentallas-scratch2/claude/S81-INT-R3-VIEWS/kits/dsdv_svc_sx_hrow_c",
+ "method": "from the fixed 6_final.odb: write_abstract_lef -bloat_occupied_layers (base) and -bloat_factor 0 (detail); tools/die_plan/abstract_exact.py form --pin-stack (pinstack_odb.py; DRT-0073 repair, view_probe failed without it) (M1-M3 blanket, exact M4/M5); libs = signoff TT/FF ETM of the same record",
+ "core_gds": "epyc13:/srv/opentallas-scratch2/claude/S81-PGVIEWS/sx_hrow/gds/dsdv_svc_sx_hrow.gds (not committed)",
+ "files": {
+  "dsdv_svc_sx_hrow_ff.lib": "6a73a4948a8a93e974e2266e6744575d2f23f7de0f7dbedefd9597e7e720ce7e",
+  "dsdv_svc_sx_hrow_tt.lib": "617fbc1db6a47fa4306701ab697f2a9925f160a60993f76af5b10d87cfa8770a",
+  "dsdv_svc_sx_hrow.lef": "935fc6b5f6e02c68e03da20e74e2f40489cbe4acab2f7268eff9c6a47101b997"
+ }
+}
