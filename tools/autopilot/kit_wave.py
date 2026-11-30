@@ -16452,9 +16452,18 @@ def drt_nopath_held(cfg, st, die, prev, now=None):
             + (f" (generated before {DRT_RESERVED_SNAP_FIX}: {item}@{prev.get('attempt')}:fix={DRT_RESERVED_SNAP_FIX} is allowed)" if old else ""))
 
 
+def cause_infra(rec):
+    """COORD 11-29 evening (QC slw_hc1__cl3449ea95 held by CAUSE-CAP after 'infra-stopped: exit 143'): the queue classified the attempt INFRA
+    (q_class INFRA or an infra-<kind>: queue reason) while the stored class stayed empty, so is_infra_fail did not see it and the host stop
+    counted as a design cause.  An INFRA end never counts toward a cause cap: the infra budget has its own cap."""
+    if str(rec.get("q_class") or "").upper() == "INFRA":
+        return True
+    return bool(re.match(r"\s*infra-[a-z]+:", str(rec.get("q_reason") or "")))
+
+
 def cause_key(rec):
     """FLOW-FIX-0400: class + stage + first error text of a failed attempt with digits folded; '' for an INFRA failure (the infra budget has its own cap)"""
-    if is_infra_fail(rec):
+    if is_infra_fail(rec) or cause_infra(rec):
         return ""
     txt = re.sub(r"\s+", " ", str(rec.get("q_reason") or rec.get("reason") or ""))
     # FLOW-PROC-A 11-21: a Tcl error line ("Error: cts.tcl, 89 can't read "tb_cdirect"") is a cause of its own (it read as the route make exit before)
