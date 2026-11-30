@@ -6249,9 +6249,7 @@
    "plan_event": "KV-A5t9-g6v6r3-c2100d-1126",
    "tools_from_rt": true,
    "only_items_regen": false,
-   "derive_exclude_hosts": [
-    "epyc2"
-   ],
+   "derive_exclude_hosts": [],
    "launch_plan_review_required": true,
    "tools_sha_prev_sharedcode": "7a4ba2b79cffa74a220ba47006895232093b7d80",
    "toolplace_default": false
@@ -40828,9 +40826,7 @@
      "svc_lo_dsdv_svc_rs_w__t1"
     ]
    },
-   "derive_exclude_hosts": [
-    "epyc2"
-   ],
+   "derive_exclude_hosts": [],
    "launch_plan_review_required": false,
    "reviewed_station_floorplan": {
     "col_h10_r2__t1__clac068e56": {
@@ -43644,9 +43640,7 @@
    ],
    "only_items_regen": false,
    "note_gen_hosts_w10_epyc2": "W10 exact epyc2 source replica retained. No new HEAD kits while epyc2 root above 90%; measured 93% at 21:39 PST. Existing builds remain.",
-   "derive_exclude_hosts": [
-    "epyc2"
-   ],
+   "derive_exclude_hosts": [],
    "launch_plan_review_required": false,
    "w10_probe_items": [],
    "item_env_note_w13q": "HEAD-FORM-R3 2026-11-27 W13q env rows (staged before the 21:00 cut so the first W13q kits carry them; none of the three types is in the W12f only_items, so no W12f launch changes): OT_CLAND_STRIP_DENS=1.5 for hd_spn_end (C-SPN-END-STRUCT, probe 3_place 8ada4aa816a9 p90 28.27 GRT0; revert if the W13 hd_spn_end place shows pin_reg_p90 > 30 or GRT overflow), hd_host_e (PINREG-W13, probe p90 27.52 GRT0; revert with the coll_i1 row if the r2r_count 68->104 judgement is worse or CTS pin access under strips is not clean), hd_ctl (PINREG-W13 with budgets.cland_pinslot_dense_types, probe p90 29.78; revert if CTS pin access is not clean or p90 > 30). If W13q is not applied at 21:00, these three keys are removed again (prior value: unset, die_gen_env 1.0).",
@@ -54947,9 +54941,7 @@
    "pregrt_refresh_pad": "rr",
    "bind_preflight": false,
    "only_items_regen": false,
-   "derive_exclude_hosts": [
-    "epyc2"
-   ],
+   "derive_exclude_hosts": [],
    "launch_plan_review_required": false,
    "tools_sha_prev_r3": "7c67033baee21d9f2328dc5be4db9dfde6ed5bcb",
    "only_items_prev_r3": [],
