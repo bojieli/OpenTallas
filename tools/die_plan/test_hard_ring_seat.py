@@ -228,3 +228,17 @@ def test_reseat_without_a_site_keeps_the_old_core_and_failed_bands_are_obstacles
     assert [r["bus"] for r in rep["no_master"]] == ["odd_bus"] and [s["bus"] for s in rep["seated"]] == ["w_bus"]
     x, y = rep["seated"][0]["origin_um"]
     assert not _overlap([x, y, x + 41.04, y + 67.824], bands["odd_bus"]["rect_um"])
+
+
+def test_station_sites_are_obstacles():
+    """C-OVERSIZE 11-29: a seat never covers a station register or relay site (GEOM-STATION-IN-CORE) or a station bit-site box."""
+    raw = plan()
+    with tempfile.TemporaryDirectory() as d:
+        b = _views(d)
+        out0, rep0 = H.run(raw, "tgt", RTL, buses=["w_bus"], event="T", bases=b)
+        o, w = rep0["seated"][0]["origin_um"], rep0["seated"][0]["outline_um"]
+        mid = [o[0] + w[0] / 2, o[1] + w[1] / 2]
+        raw["partition_types"]["tgt"]["internal_stations"] = [dict(name="s", conn="c", regs_um=[mid])]
+        out1, rep1 = H.run(raw, "tgt", RTL, buses=["w_bus"], event="T", bases=b)
+    (x, y), (cw, ch) = rep1["seated"][0]["origin_um"], rep1["seated"][0]["outline_um"]
+    assert not (x < mid[0] < x + cw and y < mid[1] < y + ch), rep1["seated"]

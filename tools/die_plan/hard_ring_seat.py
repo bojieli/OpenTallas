@@ -95,6 +95,13 @@ def master_catalogue(raw):
     return cat
 
 
+def _kit_cells(d):
+    """std cell count of a master's kit (native_cell_count.json); a hard_cores row needs an integer `cells` (schema)."""
+    for f in sorted(Path(d).glob("kits/*/native_cell_count.json")):
+        return int(json.loads(f.read_text())["stdcells"])
+    return None
+
+
 def master_dir_entry(d):
     """C-OVERSIZE 11-29 (QC-R3-OVERSIZE): a catalogue record of a NEW ring master from its cland_ring_master.py prep dir (config.json,
     pins.json) and, once signed, its view (lef / tt lib / clock_contract.json in DIR/view, else DIR).  The plan catalogue only knows masters
@@ -106,7 +113,38 @@ def master_dir_entry(d):
     lef, lib = view / f"{m}.lef", view / f"{m}_tt.lib"
     return dict(module=m, base=c["base"], params={k: int(v) for k, v in c["params"].items()}, face=c.get("orient"),
                 lef=str(lef.resolve()), lib=str(lib.resolve()) if lib.exists() else None, pins_file=str((d / "pins.json").resolve()),
-                outline_um=list(c["outline_um"]), cells=c.get("cells"), track_offset_um=[0.0, 0.0], from_type=f"master-dir {d}")
+                outline_um=list(c["outline_um"]), cells=c.get("cells") or _kit_cells(d), track_offset_um=[0.0, 0.0], from_type=f"master-dir {d}")
+
+
+def station_obstacles(t, eps=0.1, tile=4.32):
+    """the sites a seated core must not cover: every station register / relay site GEOM-STATION-IN-CORE checks
+    (plan_gate_pre.type_sites) and every internal-station bit site (cland_band_fit covers ft_slots only), the latter as
+    horizontal runs of occupied tile x tile squares (a stage's bounding box blocks free area its bits never use)."""
+    import plan_gate_pre as PGP
+    obs = []
+    for _name, p in PGP.type_sites(t):
+        try:
+            x, y = float(p[0]), float(p[1])
+        except (TypeError, ValueError, IndexError):
+            continue
+        obs.append([x - eps, y - eps, x + eps, y + eps])
+    rows = {}
+    for s in t.get("internal_stations") or []:
+        cw, ch = s.get("bit_site_cell_um") or [1.404, 0.27]
+        for st in s.get("bit_sites_um") or []:
+            for x, y in st or []:
+                for i in range(int(x // tile), int((x + cw - 1e-6) // tile) + 1):
+                    for j in range(int(y // tile), int((y + ch - 1e-6) // tile) + 1):
+                        rows.setdefault(j, set()).add(i)
+    for j, cols in sorted(rows.items()):
+        run = []
+        for i in sorted(cols) + [None]:
+            if run and (i is None or i != run[-1] + 1):
+                obs.append([run[0] * tile, j * tile, (run[-1] + 1) * tile, (j + 1) * tile])
+                run = []
+            if i is not None:
+                run.append(i)
+    return obs
 
 
 def landing_pin(F, t, lc, bus):
@@ -348,7 +386,7 @@ def _seat_pass(raw, tn, rtl_text, buses=None, auto=False, drop=("NARROW",), grid
         lc_obs["collector_tree"] = dict(ct, relays=fixed)
     seated_boxes = []
     for _w, bus, m, pxy, face in picks:
-        obs = F.obstacles(t, tn, None, None, lc_obs, bus) + seated_boxes
+        obs = F.obstacles(t, tn, None, None, lc_obs, bus) + station_obstacles(t) + seated_boxes
         if bus in rep["reseated_from"]:
             own = own_corridor(t, pxy, face, W, H)
             if own:
