@@ -161,9 +161,10 @@ def fix_type(raw, tn, t, rtl_txt, die_dir, repo, log):
     base = lf[0]["lockup_base"]
     old = copy.deepcopy(B["r_dly_lockup"][base])
     e = B["r_dly_lockup"][base]
-    have = [x for x in (e.get("out_latch_re") or "").split("|") if x]
-    names = sorted(set(have) | {r for x in lf for r in x["readers"]})
-    e["out_latch_re"] = "|".join(names)
+    have = e.get("out_latch_re") or ""
+    add = sorted({r for x in lf for r in x["readers"]} - ({r for x in lf for r in x["readers"] if have and re.fullmatch(have, r)}))
+    e["out_latch_re"] = "|".join(([f"(?:{have})"] if have else []) + [re.escape(r) for r in add])   # a hand-written key stays one alternative
+    re.compile(e["out_latch_re"])
     for x in lf:
         log.append(dict(rule="LANDFACE", bus=x["bus"], D=x["D"], lines=x["lines"], end_stages_before=x["end_stages"],
                         base=base, out_latch_re=e["out_latch_re"], latches_added=x["lines"]))

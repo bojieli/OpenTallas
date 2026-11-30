@@ -100,7 +100,10 @@ def test_fix_keeps_family_keys_and_existing_readers():
     raw["budgets"]["r_dly_lockup"]["cbn_"]["out_latch_re"] = "u_pc_nk_u_t_9_9_n_b"
     fix(raw, rtl())
     e = raw["budgets"]["r_dly_lockup"]["cbn_"]
-    assert e["seg"] == 8 and e["out_latch_re"] == f"{READER}|u_pc_nk_u_t_9_9_n_b"
+    assert e["seg"] == 8 and e["out_latch_re"] == f"(?:u_pc_nk_u_t_9_9_n_b)|{READER}"
+    raw = plan()
+    raw["budgets"]["r_dly_lockup"]["cbn_"]["out_latch_re"] = "u_pc_nk_u_t_(0_0_n_a|9_9_n_b)"
+    assert F(raw, rtl()) == [] and fix(raw, rtl()) == []                                     # already covered: no op
 
 
 def test_kit_round_trip_moves_the_last_segment_off_the_anchor():
