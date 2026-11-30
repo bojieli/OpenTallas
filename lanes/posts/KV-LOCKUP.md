@@ -1,0 +1,1 @@
+- 2026-11-30 01:16 PST DONE [KV-LOCKUP] ot-run oth-ubuntu-991093-1796029967 on renewed-glider: rc=0 after 239 s, ended 09:16:39, log /srv/opentallas-scratch2/claude/KV-LOCKUP/log/hgi_v8_d.log, cmd: --priority die --mem 60 --threads 4 --disk 3 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/KV-LOCKUP -- bash /srv/opentallas-scratch2/
