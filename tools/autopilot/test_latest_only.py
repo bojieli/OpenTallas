@@ -25,6 +25,17 @@ def test_wave_decision_keeps_exact_inputs_and_refuses_stale_versions():
     assert not KW.latest_spec_issue(CONFIG, dict(SPEC, event="new-candidate"), CURRENT, candidate=True)
 
 
+def test_latest_bind_recovery_excludes_cores_and_item_input_overrides(monkeypatch):
+    rows = [{"item": "baseline"}, {"item": "override"}, {"item": "core", "kind": "core"}]
+    cfg = {"dies": {DIE: {"kit_rtl": {"mode": "bind"}, "item_inputs": {"override": {"plan": "/other/plan"}}}}}
+    previous = {"tools_rt": f"/rt/{CURRENT}", "tools_sha": CURRENT,
+                "gen_pins": {"rt": f"/rt/{PREVIOUS}", "sha": PREVIOUS}}
+    monkeypatch.setattr(KW, "rt_tools_fields", lambda *_: previous)
+    assert set(KW.latest_bind_stale(cfg, DIE, rows, CURRENT)) == {"baseline"}
+    previous.pop("gen_pins")
+    assert KW.latest_bind_stale(cfg, DIE, rows, CURRENT) == {}
+
+
 def test_stale_exact_placement_is_retired_without_enqueue(tmp_path, monkeypatch):
     (tmp_path / "LATEST-ONLY").touch()
     (tmp_path / "spec.json").write_text(json.dumps(dict(SPEC, tools_sha=PREVIOUS)))

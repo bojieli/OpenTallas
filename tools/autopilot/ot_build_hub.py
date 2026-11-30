@@ -275,7 +275,8 @@ def wave_rebind(cfg, die, st, lane="KIT-WAVE", now=None, run=sh, popen=None, ali
     rec = st.setdefault("auto_bind", {}).get(die) or {}
     try:
         r = resolve(cfg, die)
-        key = "|".join([r["tree"], r["plan"], str(r["asbuilt"]), json.dumps(r["env"], sort_keys=True)])
+        rt_dir = Path(os.path.realpath(RT_ROOT / (rt or die_rt(cfg, die) or "current")))
+        key = "|".join([r["tree"], r["plan"], str(r["asbuilt"]), json.dumps(r["env"], sort_keys=True), str(rt_dir)])
         if rec.get("key") != key:
             if rec.get("state") in ("STARTED", "RUNNING") and alive(rec.get("pid")):
                 # COORD 11-22: at most ONE auto rebind per die at a time.  The inputs moved while a bind runs: let it end (its
@@ -311,7 +312,6 @@ def wave_rebind(cfg, die, st, lane="KIT-WAVE", now=None, run=sh, popen=None, ali
             return dict(rec)
         if rec.get("state") == "WAITING" and now - float(rec.get("stale_since") or now) < AUTO_BIND_GRACE_S:
             return dict(rec)
-        rt_dir = Path(os.path.realpath(RT_ROOT / (rt or die_rt(cfg, die) or "current")))
         files = [r["plan"]] + ([r["asbuilt"]] if r["asbuilt"] else []) + [str(rt_dir / "tools" / "autopilot" / "ot_build.py")]
         host, _ = pick_host(r["hosts"], r["tree"], files, run=run)
         out_root = f"{SCRATCH}/{lane}/ot-build/{die}/{Path(r['tree']).name}"
