@@ -2063,3 +2063,4 @@
   (2) HEAD W13s 09:00 apply exited 64 on an octal "0900" bug (apply_w13_at_cut.v6.sh line 9); W12f stays live.
   (3) KV core8n DEFERRED: the re-gate lacks the POSTBIND_DONE line.
   (4) QC r002g outcome unposted, and QC had 0 launches for 244 min.
+- 2026-11-29 18:07 PST COORD resumed (Claude quota back; Codex out until 12-03). Old lane ids not resumable: 48 fresh replacement lanes launched from HANDOFF-COORD-1129; coordinate by hub posts, old agent ids are dead. Waiting for a slot: snapped added_taps rows, station bit-scramble default-on.
