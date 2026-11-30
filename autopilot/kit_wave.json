@@ -42059,7 +42059,8 @@
      "OT_PG_PIN_CHECK": "warn",
      "OT_TT_SETUP_MARGIN": "40",
      "OT_GRT_ALLOW_CONGESTION": "1",
-     "OT_REGDUP": "0"
+     "OT_REGDUP": "0",
+     "OT_TAP_ASSIGN": "apply"
     },
     "hd_spn": {
      "OT_IO_HOLD": "sender_min",
@@ -42187,7 +42188,9 @@
      "OT_PG_TRACK_TRUTH": "1",
      "OT_PG_TRACK_TRUTH_WIDE_SPACING": "1",
      "OT_PG_CELL_KEEPOUT": "0",
-     "OT_PG_PIN_CHECK": "warn"
+     "OT_PG_PIN_CHECK": "warn",
+     "OT_TAP_ASSIGN": "off",
+     "OT_GRT_CONG_ITERS": "60"
     }
    },
    "item_env_note": "KW-FIX-4 17:52 (DIE-HEAD-58 ruling, item_env merged abf51d0c72): every HEAD type moves from the legacy seam_hold min -90 exception to OT_IO_HOLD=sender_min at its next (re)launch; hd_mesh_e relaunched now (m_rx_ft_i, 73-ps window).",
