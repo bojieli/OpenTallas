@@ -87,6 +87,46 @@ def gap(s):
     return (sum(1 for p in parts if p > 0), sum(parts))
 
 
+def terminal_cause(tail, fail_text=""):
+    """why a run STOPPED, from the END of its newest run log: (kind, text) or None when the log ends without a stop.  An [ERROR] line is not a
+    cause by itself: RSZ-0060 'Max buffer count reached' is the caught hold-buffer chunk cap and the run goes on (REGISTER-CLEAN 11-29), and an
+    earlier GRT-0116 is retried; a tool error counts only when the make / Tcl failure follows it at the end of the log.
+    tail = last lines of the log, fail_text = FAIL_* / PROBE_STOPS marker text written by this run."""
+    last = lambda n, pat: next((l for l in reversed(tail[-n:]) if re.search(pat, l)), None)
+    hit = last(40, r"OT_\w*NO_PROGRESS") or last(40, r"OT_GRT_STOP")
+    if hit:
+        return "GUARD-STOP", hit.strip()[:220]
+    end = "\n".join(tail[-25:])
+    if re.search(r"FAIL_POSTCTS|SETUP_TRIAGE setup_est .*PLAN-TRIAGE\) FAIL", end):
+        m = re.search(r"SETUP_TRIAGE[^\n]*?setup_est (-?[\d.]+)", end) or re.search(r"SETUP_TRIAGE[^\n]*?setup_est (-?[\d.]+)", fail_text)
+        if m and float(m.group(1)) < 0:
+            return "SETUP-TRIAGE", m.group(1)
+        gate = last(25, r"OT_LEGACY_GATE \w+ FAIL|OT_POSTCTS_GATE .* FAIL\b") or last(25, r"FAIL_POSTCTS")
+        return "FAIL", gate.strip()[:220]
+    fatal = [i for i, l in enumerate(tail) if re.match(r"make(\[\d+\])?: \*\*\*", l) and i >= len(tail) - 40]
+    tcl = last(15, r"^Error: .*\b[A-Z]{3}-\d{4}")
+    if fatal or tcl:
+        before = tail[max(0, (fatal[0] if fatal else len(tail)) - 80):]
+        code = re.search(r"\b([A-Z]{3}-\d{4})", tcl).group(1) if tcl else None
+        errs = [l for l in before if l.startswith("[ERROR") and ("RSZ-0060" not in l or code == "RSZ-0060")]
+        pick = next((l for l in reversed(errs) if code and code in l), errs[-1] if errs else None)
+        return "ERROR", (pick or tcl or next((l for l in reversed(before) if l.startswith(("Error", "FAIL"))), tail[fatal[0]])).strip()[:220]
+    hit = last(8, r"^FAIL[_ A-Z-]*[: ]")
+    if hit:
+        return "FAIL", hit.strip()[:220]
+    hit = last(6, r"^(Terminated|Killed)|out of memory")
+    if hit:
+        during = next((l for l in reversed(tail[-400:]) if re.search(r"with \d+ violations|optimization iteration|GRT-010[1-3]", l)), "")
+        n = re.search(r"with (\d+) violations", during)
+        where = "detailed route at %s violations" % n.group(1) if n else "detailed route" if "optimization iteration" in during else \
+                "global route iterations" if during else ""
+        return "TERMINATED", where
+    hit = last(4, r"^(\[ERROR|ERROR[: ])")
+    if hit and "RSZ-0060" not in hit:
+        return "ERROR", hit.strip()[:220]
+    return None
+
+
 def probe_kit(rundir, design, base):
     K = os.path.dirname(rundir) if os.path.basename(rundir) == "run" else rundir
     logs = os.path.join(rundir, "logs/asap7", design, "base")
@@ -130,19 +170,24 @@ def probe_kit(rundir, design, base):
         out["so"] = sorted(got, key=lambda s: (gap(s), -s["t"]))[0]
         out["stage"] = "signoff"
         out["t"] = max(out["t"], max(s["t"] for s in got))
+    runlogs = sorted(glob.glob(os.path.join(K, "run_*.log")), key=_mtime)
+    stage_logs = glob.glob(os.path.join(logs, "*"))
+    newest = max([_mtime(f) for f in runlogs + stage_logs] or [0.0])
     if out["stage"] != "signoff":
-        err = ""
-        cands = sorted(glob.glob(os.path.join(logs, NEXT_LOG.get(out["stage"], "*.log"))), key=_mtime, reverse=True)[:2]
-        cands += sorted(glob.glob(os.path.join(K, "run_*.log")), key=_mtime, reverse=True)[:1]
-        for pat in (r"^(?:\[ERROR[^\n]*|Error: [^\n]*|ERROR[: ][^\n]*)", r"^FAIL[_ A-Z-]*[: ][^\n]*"):     # the tool error before the FAIL marker
-            for fn in cands:
-                hits = re.findall(pat, _tail(fn), re.M)
-                if hits and not err:
-                    err = os.path.basename(fn) + ": " + hits[0][:220]
-        for fn in glob.glob(os.path.join(K, "FAIL*"))[:1]:
-            err = err or os.path.basename(fn) + ": " + _tail(fn, 600).strip().split("\n")[0][:220]
-        out["err"] = err
-        out["route_run"] = any(os.path.exists(os.path.join(K, f)) for f in ("run_route.log", "run_grt.log", "run_cts.log"))
+        out["goal"] = os.path.basename(runlogs[-1])[4:-4] if runlogs else ""
+        log = runlogs[-1] if runlogs else (sorted(glob.glob(os.path.join(logs, NEXT_LOG.get(out["stage"], "*.log"))), key=_mtime) or [""])[-1]
+        started = max([_mtime(os.path.join(base, o)) for o, st in ODB_STAGE if st == out["stage"]] or [0.0]) - 60
+        marks = [f for f in glob.glob(os.path.join(K, "FAIL*")) + [os.path.join(K, "PROBE_STOPS.log")] if os.path.isfile(f) and _mtime(f) >= started]
+        fail_text = "\n".join(_tail(f, 4000) for f in sorted(marks, key=_mtime, reverse=True))
+        tail = _tail(log, 1 << 17).splitlines()
+        term = terminal_cause(tail, fail_text)
+        out["term"] = term
+        hits = re.findall(r"OT_POSTCTS_GATE TT \(global_routing\)[^\n]*?setup_est (-?[\d.]+)", "\n".join(tail[-400:]))
+        if hits and out["stage"] == "grt":
+            m["grt_tt_est"] = float(hits[-1])
+        # a log written in the last 45 min that has not ended in a stop belongs to a run still going (sealed ot-job copies are not in NOPROG)
+        out["recent"] = not term and time.time() - newest < 2700
+    m.pop("grt_setup", None)     # the kit's GRT report is the FF corner: never a TT setup number
     rev = _json(os.path.join(K, "tools_rev.json")) or {}
     out["rt"] = os.path.basename(str(rev.get("rt") or "")) if rev.get("rt") else ""
     return out
@@ -280,25 +325,39 @@ def signoff_cause(s):
 
 def stage_cause(k):
     """(class, text) of a measured blocker in a kit without a sign-off record, or None"""
-    m, st, err = k.get("m", {}), k["stage"], k.get("err", "")
+    m, st, term = k.get("m", {}), k["stage"], k.get("term")
+    last = next(("; TT setup %s %s" % (num(m[k]), n) for k, n in (("grt_tt_est", "after GRT"), ("cts_setup", "at cts"), ("place_setup", "at place"))
+                 if m.get(k) is not None), "")
     if st == "route":
         if m.get("drc", 0) > 0:
             return "DRC", "route DRC %s violations, no sign-off record" % num(m["drc"])
         if m.get("fin_setup") is not None and m["fin_setup"] < SETUP_LIMIT:
             return "SETUP", "finish-stage TT setup %s ps, no sign-off record" % num(m["fin_setup"])
         return "NO-SIGNOFF", "routed (finish setup %s, DRC %s), sign-off record missing%s" % (
-            num(m.get("fin_setup")), num(m.get("drc")), ("; " + err) if err else "")
-    last = next(("; %s setup %s" % (n, num(m[k])) for k, n in (("grt_setup", "grt"), ("cts_setup", "cts"), ("place_setup", "place")) if m.get(k) is not None), "")
-    if st in ("cts", "grt") and re.search(r"GRT-0(?:116|118|183)|ongestion", err):
-        return "OVERFLOW", "global route congestion, overflow %s%s: %s" % (num(m.get("grt_overflow")), last, err[:140])
-    if err:
-        return "STAGE-FAIL", "failed after %s%s: %s" % (st, last, err)
+            num(m.get("fin_setup")), num(m.get("drc")), ("; " + term[1]) if term else "")
+    if term:
+        kind, text = term
+        if kind == "SETUP-TRIAGE":
+            return "SETUP", "TT setup estimate %s ps after GRT: stopped by the pre-route triage (limit -150), not routed" % text
+        if kind == "GUARD-STOP":
+            if re.search(r"drt_|DRT_|stage=route", text):
+                return "DRC", "detailed route stopped on no progress: %s" % text
+            if "congested" in text:
+                return "OVERFLOW", "global route stopped as congested, overflow %s%s" % (num(m.get("grt_overflow")), last)
+            if "hold_structural" in text:
+                return "HOLD", "stopped by the structural-hold guard after %s%s" % (st, last)
+            return "STOPPED", "stopped by a run guard after %s%s: %s" % (st, last, text[:140])
+        if kind == "TERMINATED":
+            return "STOPPED", "run killed (SIGTERM / kill: cancel or watchdog) %safter %s%s, no tool error" % ("during " + text + ", " if text else "", st, last)
+        if re.search(r"GRT-0(?:116|118|183)|ongestion", text):
+            return "OVERFLOW", "global route congestion, overflow %s%s: %s" % (num(m.get("grt_overflow")), last, text[:140])
+        return "STAGE-FAIL", "failed after %s%s: %s" % (st, last, text)
     if st == "grt":
         if m.get("drc_running"):
             return "DRC", "detailed route unfinished at %d violations" % m["drc_running"]
         if m.get("grt_overflow"):
             return "OVERFLOW", "GRT overflow %d" % m["grt_overflow"]
-    for key, name in (("grt_setup", "grt"), ("cts_setup", "cts"), ("place_setup", "place")):
+    for key, name in (("grt_tt_est", "grt"), ("cts_setup", "cts"), ("place_setup", "place")):
         if m.get(key) is not None:
             return ("SETUP", "TT setup %s ps at %s (not routed)" % (num(m[key]), name)) if m[key] < SETUP_LIMIT else None
     return None
@@ -317,7 +376,7 @@ def classify(kits, current, running, hold, wave, now, index_hit, cancelled=None)
     r = {"stage": "none", "ev": None, "cause_class": "", "cause": "", "blocker_stage": ""}
     live = {(h, d.rstrip("/")) for h, d, _ in running}
     for k in kits:
-        k["live"] = (k["host"], k["K"]) in live
+        k["live"] = (k["host"], k["K"]) in live or bool(k.get("recent"))
     if kits:
         ev = choose(kits, current, now)
         r["ev"], r["stage"] = ev, ev["stage"]
@@ -343,8 +402,8 @@ def classify(kits, current, running, hold, wave, now, index_hit, cancelled=None)
                 if hold and c[0] not in ("DRC", "SETUP", "OVERFLOW"):
                     r.update(cause_class="HELD", cause="held: " + clean(hold, 220) + " | last: " + c[1][:120])
                 return r
-    if running:
-        h, d, st = running[0]
+    if running or (r["ev"] and r["ev"]["live"]):
+        st = running[0][2] if running else r["ev"]["stage"]
         m = r["ev"].get("m", {}) if r["ev"] else {}
         last = ", ".join("%s %s" % (k, num(v)) for k, v in sorted(m.items()))
         r.update(blocker_stage=st or r["stage"], cause_class="RUNNING", cause="running (%s), no result%s" % (st or "stage unknown", "; so far " + last if last else ""))
@@ -374,8 +433,8 @@ def classify(kits, current, running, hold, wave, now, index_hit, cancelled=None)
             r.update(cause_class="STOPPED", cause="stopped by watchdog: " + clean(cancelled[ev["host"]], 220))
         elif wave and wave.get("status") == "CANCELLED" and wave.get("class") not in ("SUPERSEDED", None, "") and wave.get("reason"):
             r.update(cause_class="STOPPED", cause="cancelled: " + clean(wave["reason"], 220) + " | " + last[:80])
-        elif not ev.get("route_run") and RANK[st] <= RANK["place"]:
-            what = "run dir with no stage result" if st == "none" else "%s-only run" % st
+        elif ev.get("goal") != "route" and RANK[st] <= (RANK["grt"] if ev.get("goal") else RANK["place"]):
+            what = "run dir with no stage result" if st == "none" else "%s-goal run ended after %s" % (ev["goal"], st) if ev.get("goal") else "%s-only run" % st
             r.update(cause_class="ROUTE-NOT-LAUNCHED", cause="%s, route never launched (%s)" % (what, last))
         else:
             r.update(cause_class="UNKNOWN", cause="stopped after %s with no failing measurement or error line, reason unknown (%s)" % (st, last))
@@ -416,7 +475,7 @@ def closeness(row):
     if s:
         return (3, gap(s)[0], gap(s)[1])
     pen = (ev or {}).get("m", {})
-    return (4, -RANK[st], max(0.0, SETUP_LIMIT - pen.get("grt_setup", pen.get("cts_setup", pen.get("place_setup", -1e6)))))
+    return (4, -RANK[st], max(0.0, SETUP_LIMIT - pen.get("grt_tt_est", pen.get("cts_setup", pen.get("place_setup", -1e6)))))
 
 
 def load_universe(here, coord, state_dir):

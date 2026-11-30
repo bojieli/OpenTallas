@@ -30,7 +30,7 @@ def test_one_cause_per_type():
     r = run([kit("signoff", so=so(-100, -3, 4))])
     assert (r["cause_class"], r["blocker_stage"]) == ("DRC", "signoff") and "setup -100" in r["cause"]
     assert run([kit("signoff", so=so(1, 0, 0))])["cause_class"] == "PASS-NOT-COUNTED"
-    assert run([kit("cts", err="5_1_grt.log: [ERROR GRT-0116] Global routing finished with congestion.", m={"grt_overflow": 7})])["cause_class"] == "OVERFLOW"
+    assert run([kit("cts", term=("ERROR", "[ERROR GRT-0116] Global routing finished with congestion."), m={"grt_overflow": 7})])["cause_class"] == "OVERFLOW"
     assert run([kit("place", m={"place_setup": -347.0})])["cause_class"] == "SETUP"
     assert run([kit("place", m={"place_setup": 5.0})])["cause_class"] == "ROUTE-NOT-LAUNCHED"
     assert run([kit("place", m={"place_setup": 5.0})], hold="owner=X eta=2026-11-30 09:00 r")["cause_class"] == "HELD"
@@ -53,3 +53,46 @@ def test_known_defect():
     assert r["cause_class"] == "SETUP" and "C-X" in r["cause"]
     r = TS.apply_holds(run([kit("signoff", so=so(1, 0, 0))]), [], [("epyc7", "/x/kit-wave/", "KNOWN-DEFECT[C-Y]: z")])
     assert r["cause_class"] == "KNOWN-DEFECT"
+
+
+CAP = "[ERROR RSZ-0060] Max buffer count reached."
+MAKE = "make: *** [Makefile:603: do-grt] Error 2"
+
+
+def test_caught_buffer_cap_is_not_the_stop_cause():
+    """RSZ-0060 is the caught hold-buffer chunk cap; the run goes on (REGISTER-CLEAN 11-29)"""
+    log = [CAP, "OT_HOLD_BUDGET added 200 logic_cells 1 pct 0.07", "OT_GRT_NONPORT restored exact FF SDC"] + ["x"] * 50
+    assert TS.terminal_cause(log) is None
+    assert TS.terminal_cause([CAP, "OT_HOLD_BUDGET added 200"]) is None
+    assert TS.terminal_cause([CAP]) is None
+    gate = log + ["OT_POSTCTS_GATE TT (global_routing) n 4 setup_est -175.82 hold_est -46 SETUP_TRIAGE setup_est -175.82 < -150 ps (PLAN-TRIAGE) FAIL",
+                  "FAIL_POSTCTS final GRT released TT/FF policy (grt_policy.json)"]
+    assert TS.terminal_cause(gate) == ("SETUP-TRIAGE", "-175.82")
+    r = run([kit("grt", term=TS.terminal_cause(gate))])
+    assert r["cause_class"] == "SETUP" and "-175.82" in r["cause"] and "RSZ" not in r["cause"]
+    stall = log + ["OT_DRT_NO_PROGRESS stage=route class=DRT_STALL: iteration 11 has 1390 violations", "Terminated",
+                   "OT_GRT_STOP drt_no_progress: stage rc 143 -> 21 (no re-run)"]
+    assert TS.terminal_cause(stall)[0] == "GUARD-STOP"
+    assert run([kit("grt", term=TS.terminal_cause(stall))])["cause_class"] == "DRC"
+    # a real failure after the cap names the real error, not the cap
+    dead = [CAP, "y", "[ERROR DPL-0033] detailed placement checks failed", "Error: grt.tcl, 12 DPL-0033", MAKE]
+    assert "DPL-0033" in TS.terminal_cause(dead)[1]
+    # the cap is the cause only when Tcl itself dies of it
+    assert "RSZ-0060" in TS.terminal_cause([CAP, "Error: repair.tcl, 3 RSZ-0060", MAKE])[1]
+    # an earlier, retried GRT-0116 is not the stop
+    assert TS.terminal_cause(["[ERROR GRT-0116] Global routing finished with congestion.", MAKE] + ["z"] * 200) is None
+
+
+def test_guard_stops_and_kills():
+    line = lambda c: ["OT_GRT_STOP %s: stage rc 143 -> 21 (no re-run)" % c]
+    for c, cls in (("congested", "OVERFLOW"), ("hold_structural", "HOLD"), ("timecap", "STOPPED"), ("drt_no_progress", "DRC")):
+        assert run([kit("cts", term=TS.terminal_cause(line(c)))])["cause_class"] == cls
+    killed = ["[INFO GRT-0102] Start extra iteration 28/50", "Terminated                 wait $_cp"]
+    assert TS.terminal_cause(killed) == ("TERMINATED", "global route iterations")
+    assert run([kit("cts", term=TS.terminal_cause(killed))])["cause_class"] == "STOPPED"
+
+
+def test_recent_log_is_running():
+    assert run([kit("grt", recent=True, m={"grt_tt_est": -11.0})])["cause_class"] == "RUNNING"
+    assert run([kit("grt", goal="grt")])["cause_class"] == "ROUTE-NOT-LAUNCHED"
+    assert run([kit("grt", goal="route")])["cause_class"] == "UNKNOWN"
