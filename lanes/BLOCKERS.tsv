@@ -1,0 +1,247 @@
+section	rank	blocker	die	types_blocked	evidence	measured	owner	owner_state	live_runs_on_these_types	type_names
+DESIGN	1	C-LPAD-RESET-LONG-PATH	S81	79	measured on family rep	leaf BAD review c085: lpad leafdn reset fan-out, t12 recovery -96 ps placed / -635 ps post-CTS, 2090 um; vp driver	UNOWNED	UNOWNED	none seen	ot_s81sl_kv_leaf__t1,ot_s81sl_kv_leaf__t2,ot_s81sl_kv_leaf__t3,ot_s81sl_kv_leaf__t4,ot_s81sl_kv_leaf__t5,ot_s81sl_leaf__t1,ot_s81sl_leaf__t10,ot_s81sl_leaf__t11,ot_s81sl_leaf__t13,ot_s81sl_leaf__t14,ot_s81sl_leaf__t15,ot_s81sl_leaf__t16,ot_s81sl_leaf__t17,ot_s81sl_leaf__t2,ot_s81sl_leaf__t21,ot_s81sl_leaf__t22,ot_s81sl_leaf__t23,ot_s81sl_leaf__t24__cl2456157b,ot_s81sl_leaf__t24__cl81374cd8,ot_s81sl_leaf__t25__cl431c660f,ot_s81sl_leaf__t25__cl55642d17,ot_s81sl_leaf__t26,ot_s81sl_leaf__t27,ot_s81sl_leaf__t28,ot_s81sl_leaf__t29,ot_s81sl_leaf__t3,ot_s81sl_leaf__t30,ot_s81sl_leaf__t31,ot_s81sl_leaf__t32,ot_s81sl_leaf__t33,ot_s81sl_leaf__t34,ot_s81sl_leaf__t35,ot_s81sl_leaf__t36,ot_s81sl_leaf__t37,ot_s81sl_leaf__t38,ot_s81sl_leaf__t39,ot_s81sl_leaf__t4,ot_s81sl_leaf__t40__cl86ea32b3,ot_s81sl_leaf__t40__cl86ea32b3__sid5S,ot_s81sl_leaf__t40__clf8bbdae1,ot_s81sl_leaf__t41,ot_s81sl_leaf__t42,ot_s81sl_leaf__t43,ot_s81sl_leaf__t44__clf4ea6d4b,ot_s81sl_leaf__t44__clf6cf8492,ot_s81sl_leaf__t45,ot_s81sl_leaf__t46,ot_s81sl_leaf__t47,ot_s81sl_leaf__t5,ot_s81sl_leaf__t50,ot_s81sl_leaf__t51,ot_s81sl_leaf__t52,ot_s81sl_leaf__t53__cl958451dd,ot_s81sl_leaf__t53__clb66fa5cb,ot_s81sl_leaf__t54__cl501e5681,ot_s81sl_leaf__t54__cl706d9749,ot_s81sl_leaf__t55,ot_s81sl_leaf__t56,ot_s81sl_leaf__t57,ot_s81sl_leaf__t58,ot_s81sl_leaf__t59,ot_s81sl_leaf__t6,ot_s81sl_leaf__t60,ot_s81sl_leaf__t61,ot_s81sl_leaf__t62,ot_s81sl_leaf__t65,ot_s81sl_leaf__t66,ot_s81sl_leaf__t67,ot_s81sl_leaf__t68,ot_s81sl_leaf__t69,ot_s81sl_leaf__t7,ot_s81sl_leaf__t70,ot_s81sl_leaf__t71,ot_s81sl_leaf__t72,ot_s81sl_leaf__t73,ot_s81sl_leaf__t74,ot_s81sl_leaf__t75,ot_s81sl_leaf__t8,ot_s81sl_leaf__t9
+DESIGN	2	C-POROUS-VIEW-EOL-STALL	S81	39	measured	t27 460 EolKeepOut DRT stall; col_h10_r0_p1 probe 1182 M5 pins with OBS in line-end keep-out (limit 16); col porous views ~970 Lef58EolKeepOut	S81-INT-R3-T31	live	none seen	col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97,col_h10_r0_p4__t1__pv07945c1e,col_h10_r0_p4__t1__pvc9270d09,col_h10_r0_p4__t1__pvcc166a6d,col_h10_r0_p4__t1__pvd11cc58b,col_h9_r0_p1__t1__pv697f40c9,col_h9_r0_p1__t1__pv8c197f8e,col_h9_r0_p1__t1__pva2e3974f,col_h9_r0_p1__t1__pvb49c16c8,col_h9_r0_p1__t1__pvf9acce4c,col_h9_r0_p2__t1__cl0045af7b__pv622a6f97,col_h9_r0_p2__t1__cl0045af7b__pv6882e5ea,col_h9_r0_p2__t1__cl0045af7b__pva2793873,col_h9_r0_p2__t1__cl9f71e63d__pv11b73b67,col_h9_r0_p2__t1__cl9f71e63d__pv2744f675,col_h9_r0_p2__t1__cl9f71e63d__pv291547b4,col_h9_r0_p2__t1__cl9f71e63d__pva4376595,col_h9_r0_p2__t1__cl9f71e63d__pvabc9823e,col_h9_r0_p3__t1__cl0cd90c0e__pv110cabb8,col_h9_r0_p3__t1__cl0cd90c0e__pv13474472,col_h9_r0_p3__t1__cl0cd90c0e__pv5b02e93b,col_h9_r0_p3__t1__cl0cd90c0e__pv8d734760,col_h9_r0_p3__t1__cl0cd90c0e__pvcb7f0079,col_h9_r0_p3__t1__cl31d0dc4b,col_h9_r0_p3__t1__cl8ce97bcb__pv1489a898,col_h9_r0_p3__t1__cl8ce97bcb__pv625eef47,col_h9_r0_p3__t1__cl8ce97bcb__pvc11684b5,col_h9_r0_p3__t1__cl8ce97bcb__pvcd8810ba,col_h9_r0_p3__t1__cl8ce97bcb__pvd2159f4a,col_h9_r0_p4__t1__cl8ef405e8__pv70731479,col_h9_r0_p4__t1__cl8ef405e8__pv775e5cef,col_h9_r0_p4__t1__cl8ef405e8__pv89bf360c,col_h9_r0_p4__t1__clcb2fbfe8__pv3544fb31,col_h9_r0_p4__t1__clcb2fbfe8__pvec137455,col_h9_r2__t1__clc9ad8f7e__pv81a5dbf4,col_h9_r2__t1__clc9ad8f7e__pvf079625b,col_h9_r2__t1__clce45cab5__pv06a1adf6,col_h9_r2__t1__clce45cab5__pv09b9967e,col_h9_r2__t1__clce45cab5__pv14626557
+DESIGN	3	C-SOFTRST-REACH	KV	25	named (census, causality per type not isolated)	24 pc types + pv_v1n, 456-1565 um, recovery -318/-519 ps [CTS]; generator fix not taken	KV-LANDREACH	live	none seen	kv3_pc__cl254f2e73__r872e39b5a,kv3_pc__cl254f2e73__r8b421e514,kv3_pc__cl5a95b461__r85c02c25c,kv3_pc__cl5a95b461__r882954158,kv3_pc_v1__cl23f6a148,kv3_pc_v1__cl4ea58a5c__r828e1c2a5,kv3_pc_v1__cl4ea58a5c__r84d0332e1,kv3_pc_v1__cl4ea58a5c__r877307f5d,kv3_pc_v1__cl4ea58a5c__r884969661,kv3_pc_v1__cl4ea58a5c__r8afe1e027,kv3_pc_v1__cl4ea58a5c__r8c9cba7ae,kv3_pc_v1__cl4ea58a5c__r8ef700d7c,kv3_pc_v1__cl7f648944__r817e6c402,kv3_pc_v1__cl7f648944__r825eb3cd0,kv3_pc_v1__cl7f648944__r8422a4b86,kv3_pc_v1__cl7f648944__r87bd89c1f,kv3_pc_v1__cl7f648944__r8898d69cf,kv3_pc_v1__cl7f648944__r8b2213035,kv3_pc_v1__cl7f648944__r8c6505067,kv3_pc_v1__cl7f648944__r8d9b5d53e,kv3_pc_v1__cl7f648944__r8e08b358d,kv3_pc_v1__cl7f648944__r8e7d31598,kv3_pc_v1__cl7f648944__r8f64f1de3,kv3_pc_v3,kv3_pv_v1n
+DESIGN	4	C-SVC-LO-LAND-FLOPS	S81	8	measured	~164k att_land flops in yosys, synth fails/hangs; SRAM form exists under OT_SVC_ATT_LAND_SRAM	S81-INT-R3	live	none seen	svc_lo_dsdv_svc_rs__t1,svc_lo_dsdv_svc_rs__t2,svc_lo_dsdv_svc_rs__t3,svc_lo_dsdv_svc_rs__t4,svc_lo_dsdv_svc_rs__t5,svc_lo_dsdv_svc_rs__t6,svc_lo_dsdv_svc_rs__t7,svc_lo_dsdv_svc_rs_w__t1
+DESIGN	5	C-PV-CLKRST-WNS	KV	6	measured (CTS: pv, pv_v8); place only on the other four	kv3_pv clk group -970, pv_v8 -1100 ps at core8n CTS; same endpoint pair at place -328..	KV-INT-R3	live	TOOL-ORPATCH:1	kv3_pv,kv3_pv_v2n,kv3_pv_v6,kv3_pv_v6n,kv3_pv_v7,kv3_pv_v8
+DESIGN	6	C-GRT-LOCAL-HOTSPOT-LOWUSE	S81	5	measured (indicative GRT)	GRT overflow 1998-5097 at 6-8% usage (u_vp guide-stage buses)	S81-INT-R3-T31	live	none seen	bk_sel__t2,ot_s81sl_kv_leaf__t3,ot_s81sl_leaf__t17,ot_s81sl_leaf__t50,ot_s81sl_leaf__t7
+DESIGN	7	C-STATION-BIT-SCRAMBLE	S81	4	named (census)	station bits sited out of lane order, 4 types reproduce	S81-INT-R3-BITORDER	live	none seen	ot_s81sl_kv_leaf__t1,ot_s81sl_kv_leaf__t3,ot_s81sl_kv_leaf__t4,ot_s81sl_leaf__t33
+DESIGN	8	C-CTS-TT-OPTIMISTIC-VS-GRT	QC	4	measured	GRT TT 76-140 ps worse than CTS: tt_ctlm -130 -> -270, coll_core -139 -> -271, cbf_q00 -10 -> -86; rc cal v6 default on, effect unmeasured	TOOL-RCCAL	not in LIVE-LANES	TOOL-TAPASSIGN:1,QC-R3-LOCKUP:1,KIT-WAVE:1	cbf_q00__cl1b5a6458,cbf_q00__cl870de686,coll_core,tt_ctlm
+DESIGN	9	C-PAD-PILE-AT-CAPTURE	QC	4	measured before fix	90-92% of GRT overflow 0-25 um before n_a window; fix e41514cf89b4 in rt, not re-measured	QC-R3-STREET	live	QC-INT-R3:1,KIT-WAVE:1	cbf_q00_s2,cbn_q00__cl622f65d2,cbn_q00__cld7bf7197,cbn_q00__cldbcda913
+DESIGN	10	C-CS-BANK-UNSEATED	S81	3	named (placement census)	CS source banks 682-857+ um from lane macros; no fix in flight	S81-INT-R3	live	none seen	ot_s81sl_kv_leaf__t1,ot_s81sl_kv_leaf__t3,ot_s81sl_kv_leaf__t4
+DESIGN	11	C-CTS-TT-OPTIMISTIC-VS-GRT	KV	3	measured	kv3_pv CTS -231 -> GRT -530; pv_v4e -1045 -> -1186; sys_c median gap 69 ps	KV-INT-R3	live	KV-INT-R3:1,TOOL-ORPATCH:1,kv-hold-1129:1,KV-STREET:1	kv3_pv,kv3_pv_v4e,kv3_sys_c
+DESIGN	12	C-OVERSIZE	QC	2	measured	cl19bb38ef: 618,207 cells, GRT overflow 84,178, TT -473 ps; cl92142dac held on same	QC-R3-OVERSIZE-R2	live	none seen	slw_su_c__cl19bb38ef,slw_su_c__cl92142dac
+DESIGN	13	C-LAND-REACH	KV	1	measured (+hgi_v1 cl42bc8b12, hgi_v4 pending probe)	kv3_pv ft5_i -108 ps, astk_E -302 ps on core8n	KV-LANDREACH	live	TOOL-ORPATCH:1	kv3_pv
+DESIGN	14	C-LOCKUP-NET-UNREPAIRED	KV	1	measured	hg_v1p5 -1118 ps (latch D slew 1731, Q slew 2353 ps); fix in rt, unmeasured	KV-INT-R3	live	none seen	kv3_hg_v1p5
+DESIGN	15	C-GPL-SPARSE-BLOB	KV	1	measured	84% of GRT overflow in one 240x160 um blob	KV-STREET	live	TOOL-ORPATCH:1	kv3_pv
+DESIGN	16	C-GPL-SPARSE-BLOB	S81	1	named	same mechanism as kv3_pv; TT -132.7 ps	S81-INT-R3	live	none seen	serdes__t13
+DESIGN	17	C-LOCKUP-NET-UNREPAIRED	QC	1	measured (same defect as C-CB-CTS-SETUP, folded)	cbn_q00 CTS -488 ps, -151 after TT repair; unbuffered lockup latch net 68 fF, slew 1152 ps	QC-R3-LOCKUP	not in LIVE-LANES	QC-INT-R3:1	cbn_q00__cld7bf7197
+DESIGN	18	C-TAP-LOAD	QC	1	measured	place probe tap 3681 sinks (cap 1500); tap_assign now opt-in (TOOL-DEFAULTS)	QC-R3-STREET	live	QC-R3-FW:1	sle_fw_v1__clf58b4dfb
+DESIGN	19	C-R8PAD-BANK-FAR-SEAT	QC	1	measured	313 endpoints, FFs 680 um from mux, hotspot 9863 [CTS]	QC-R3-SLECTL	live	QC-R3-SLECTL:1	sle_ctl__cla4f6f12f
+DESIGN	20	C-EXT-CONTRACT-MISSING	QC	1	measured	licensed Gen5 PHY view absent (functional); DRT 3 viol	UNOWNED	UNOWNED	none seen	coll_ucie
+DESIGN	21	C-CONE-DEPTH	QC	1	named	tt_ctlm TT -98 ps; share due to depth/bcast not isolated	QC-HCDEPTH	live	TOOL-TAPASSIGN:1	tt_ctlm
+DESIGN	22	C-FWDCLK-RX-SPREAD	QC	1	named	fclk_in_dh receivers spread over 791 sinks	UNOWNED	UNOWNED	TOOL-TAPASSIGN:1	tt_ctlm
+DESIGN	23	C-LEP0N-RX-POP-LOOP	HEAD	1	measured	CTS setup -130 ps without, -1.0 ps with fix; in W13v final form (11-30 09:00)	HEAD-LEP0N-CLOSE	live	HEAD-LEP0N-CLOSE:1,HEAD-RSTREC-R1:1,HEAD-EAST-R5:1	hd_lep0N
+DESIGN	24	C-LEP0N-ROUTE-DEMAND	HEAD	1	measured	GRT overflow 669k (probe) to 1.46M (W13s full GRT)	HEAD-LEP0N-CLOSE	live	HEAD-LEP0N-CLOSE:1,HEAD-RSTREC-R1:1,HEAD-EAST-R5:1	hd_lep0N
+DESIGN	25	C-SEQHOST-LOGIC-DEPTH	S81	1	measured	post-repair setup -363 ps; u_eng st_act cone -114 ps at place	S81-INT-R3	live	none seen	seqhost__t1
+DESIGN	26	C-CLAND-RING-SITE-DENSITY	S81	1	measured	TT -173 ps, 125 overflow gcells in u_cland_xo_i0 ring site, 76% density [GRT]	S81-INT-R3-SETTLE	live	none seen	col_h9_r0_p5__t1__pvbca8d846
+DESIGN	27	C-TAP-INTERNAL-INSERTION	KV	1	measured	clk_t116 (1145 sinks) launches 290-320 ps late [CTS]	TOOL-TAPASSIGN	live	none seen	kv3_pv_v4
+DESIGN	28	C-PVCUT-RCV-STAGE	KV	1	named	receiver-side legs 1.0-2.2 mm; kve GRT overflow 328,618	KV-INT-R3	live	none seen	kv3_pve
+DESIGN	29	C-LANDING-STATUS-UNDRIVEN	KV	1	measured	floorplan fails: OT_CLAND missing status net landing_ready_ft22_i	KV-INT-R3	live	none seen	kv3_hub_C
+DESIGN	30	C-FENCE-GEOM-ILLEGAL	KV	1	named (PRE blocking)	8 FENCEGEOM SINGLETON findings	KV-INT-R3	live	none seen	kv3_hub_Eo
+DESIGN	31	C-SYNTH-REG-DROP	S81	1	measured; may be stale (marker lifted 22:29)	TYPE-STATUS KNOWN-DEFECT; S81-INT-R3-SETTLE lifted DO_NOT_COUNT after LEC EQ 11797/11797	S81-INT-R3-SETTLE	live	none seen	dsdv_gunit_l5f
+UNATTRIBUTED	1	NOCLASS: S81 GRT overflow	S81	47	measured symptom	global route ends congested (GRT)	S81-INT-R3	live	KIT-WAVE:1	col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f,col_h10_r1__t1__cl95b37463__pv0713a75a,col_h10_r1__t1__cl95b37463__pv6a7ae122,col_h10_r1__t1__cl95b37463__pv74ebbc00,col_h10_r1__t1__cl95b37463__pva3a8bfd1,col_h10_r1__t1__cl95b37463__pve28d14fa,col_h10_r1__t1__cl95b37463__pvf724da2a,col_h10_r1__t1__cld01bb4ae,col_h9_r0_p5__t1__pv5c8f2166,col_h9_r0_p5__t1__pvb22875c0,col_h9_r0_p5__t1__pvc6e5797f,col_h9_r1__t1__cl49d7a23e__pv047ea3b3,col_h9_r1__t1__cl49d7a23e__pv0bab1162,col_h9_r1__t1__cl49d7a23e__pv11c696bc,col_h9_r1__t1__cl49d7a23e__pv1c15776f,col_h9_r1__t1__cl49d7a23e__pv2cabd9a9,col_h9_r1__t1__cl49d7a23e__pv2f96c04f,col_h9_r1__t1__cl49d7a23e__pv36da905c,col_h9_r1__t1__cl49d7a23e__pv3a0a8b60,col_h9_r1__t1__cl49d7a23e__pv4108910d,col_h9_r1__t1__cl49d7a23e__pv4593e8e5,col_h9_r1__t1__cl49d7a23e__pv461b5256,col_h9_r1__t1__cl49d7a23e__pv47efee8f,col_h9_r1__t1__cl49d7a23e__pv49636389,col_h9_r1__t1__cl49d7a23e__pv4bd36c74,col_h9_r1__t1__cl49d7a23e__pv4ef1b59c,col_h9_r1__t1__cl49d7a23e__pv534ef85e,col_h9_r1__t1__cl49d7a23e__pv58f6356d,col_h9_r1__t1__cl49d7a23e__pv5bdf9f51,col_h9_r1__t1__cl49d7a23e__pv5ffbfb8b,col_h9_r1__t1__cl49d7a23e__pv7466df46,col_h9_r1__t1__cl49d7a23e__pv9c5966b7,col_h9_r1__t1__cl49d7a23e__pva2370bfd,col_h9_r1__t1__cl49d7a23e__pva7e46565,col_h9_r1__t1__cl49d7a23e__pvadb6c679,col_h9_r1__t1__cl49d7a23e__pvb2dac3cf,col_h9_r1__t1__cl49d7a23e__pvbb600efe,col_h9_r1__t1__cl49d7a23e__pve273b259,col_h9_r1__t1__cl49d7a23e__pvfed9fee6,col_h9_r1__t1__clf32cde8d__pv387d6579,col_h9_r1__t1__clf32cde8d__pv63f488e9,col_h9_r1__t1__clf32cde8d__pvd9381c1d,col_h9_r2__t1__clc9ad8f7e__pvcf44b14c,dsdv_slice_c1x_C__t5,dsdv_slice_c1x_C__t9,dsdv_slice_iq_C__t1,dsdv_slice_lepw_mu_C__t1
+UNATTRIBUTED	2	NOCLASS: S81 placed only, route never launched	S81	29	measured state	place-only runs; no design failure shown	S81-INT-R3 / TOOL-SCHED	live	none seen	col_h10_r1__t1__cl95b37463__pvce76611c,col_h10_r2__t1__cl1f5d6c2a__pvcd889288,col_h10_r2__t1__cl1f5d6c2a__pvf1512c16,col_h10_r2__t1__cl99efd374__pv7a8a5452,col_h9_r0_p2__t1__cl9f71e63d__pvef55eb84,col_h9_r0_p6__t1__pv7808008f,col_h9_r0_p6__t1__pv87853a7e,col_h9_r0_p6__t1__pv9da72aa7,col_h9_r0_p6__t1__pvbdbd69f2,col_h9_r0_p6__t1__pvea45abf3,col_h9_r1__t1__cl49d7a23e__pv11dcdcd2,col_h9_r1__t1__cl49d7a23e__pv15cef3f7,col_h9_r1__t1__cl49d7a23e__pv637e5d47,col_h9_r1__t1__cl49d7a23e__pv70f04488,col_h9_r1__t1__cl49d7a23e__pv87d52780,col_h9_r1__t1__cl49d7a23e__pv9a5bd576,col_h9_r1__t1__cl49d7a23e__pvac06e607,col_h9_r1__t1__cl49d7a23e__pvadbd1880,col_h9_r1__t1__cl49d7a23e__pvc22584f3,col_h9_r1__t1__clf32cde8d__pvee46d7b8,col_h9_r2__t1__clb8d86cd5__pvf0595d0f,col_h9_r2__t1__clce45cab5__pv22267ca0,col_h9_r2__t1__clce45cab5__pv2f87774f,col_h9_r2__t1__clce45cab5__pv37074264,col_h9_r2__t1__clce45cab5__pv4937edd4,col_h9_r2__t1__clce45cab5__pvaa9a1324,col_h9_r2__t1__clce45cab5__pve0bffaf8,col_h9_r2__t1__clce45cab5__pvf390b1f5,col_h9_r2__t1__clce45cab5__pvf9c773d5
+UNATTRIBUTED	3	FALSE-CAUSE: RSZ-0060 reported as failure (hold-buffer cap, caught per chunk)	S81/QC/KV	25	cause WRONG on the sample checked	sle_st_a_v1__cl989804f6__cled3c1d7b log: "chunk buffer caps reached (RSZ-0060 caught per chunk); continuing"; kit goes on. Real cause of these types is not recorded	TYPE-CENSUS (type_status.py)	not in LIVE-LANES	-	KV:kv3_hg_v1p3__r838481cd7,KV:kv3_hg_v1p6,KV:kv3_hgi_v2__cl2862d491,KV:kv3_hgi_v6,KV:kv3_hub_Wo,QC:cbf_q01,QC:cbf_q11,QC:cbn_q01__cldd6ea846,QC:cbn_q11__cl5cc92dfe,QC:cbx_q10__cl89936551,QC:sle_st_a_v1__cl989804f6__cl18eece69,QC:sle_st_a_v1__cl989804f6__cled3c1d7b,QC:sle_st_a_v2__pv30dda31f__pvd2ec7769,QC:sle_st_a_v2__pv4242de79,QC:slw_st_a_v1__clb036e152,QC:slw_st_a_v1__clfc5867a6__pvdf8e5ca4,S81:col_h10_r0_p1__t1__cl574cc59d__pv67036687,S81:col_h10_r0_p1__t1__cl574cc59d__pvf60ac9dc,S81:col_h10_r0_p4__t1__pv5b623e07,S81:col_h10_r0_p4__t1__pvd8c0565f,S81:col_h10_r1__t1__cl95b37463__pv86f5e3b9,S81:col_h9_r0_p5__t1__pvc93af856,S81:dsdv_slice_lepe_nh_mus_LP__t1,S81:dsdv_slice_lepw_mu_LP__t2,S81:serdes__t2
+UNATTRIBUTED	4	NOCLASS: S81 TT setup fail at place, not routed	S81	24	measured symptom	TT setup beyond -42 ps at place	S81-INT-R3	live	none seen	col_h10_r0_p1__t1__cl911743eb,col_h9_r0_p1__t1__pvb3e2a60a,col_h9_r0_p3__t1__cl0cd90c0e__pv4cfde03b,col_h9_r0_p5__t1__pv35382794,col_h9_r1__t1__cl49d7a23e__pvc25aad1b,col_h9_r1__t1__cl49d7a23e__pvcb813ee7,col_h9_r2__t1__clce45cab5__pvb11188eb,col_h9_r2__t1__clce45cab5__pvcd1d9f5f,dsdv_slice_c1x_C__t10,dsdv_slice_c1x_C__t4,dsdv_slice_c1x_C__t6,dsdv_slice_c1x_C__t7,dsdv_slice_c3x_C__t1,dsdv_slice_kv512_C__t1,dsdv_slice_lepe_mu_C__t1,dsdv_slice_lepw_mus_C__t1,dsdv_slice_lepw_mus_LP__t2,serdes__t14,serdes__t15__cla2127225,serdes__t15__cla3d02796,serdes__t16,serdes__t1__clb45db5be,serdes__t3,serdes__t4
+UNATTRIBUTED	5	NOCLASS: S81 detail route DRC unfinished	S81	24	measured symptom	DRT violations left (part may be the porous-view EOL class)	S81-INT-R3	live	KIT-WAVE:3	col_h9_r0_p5__t1__pvee6f8140,col_h9_r0_p5__t1__pvf71da13a,col_h9_r0_p6__t1__pv082a7609,col_h9_r2__t1__cl774acf45__pv858fb2ba,col_h9_r2__t1__cl87f3ff59,col_h9_r2__t1__clb8d86cd5__pv6a2b031b,col_h9_r2__t1__clb8d86cd5__pv8d57997d,col_h9_r2__t1__clb8d86cd5__pv982ec12c,col_h9_r2__t1__clb8d86cd5__pvb2cd22a7,col_h9_r2__t1__clb8d86cd5__pvf1445dce,col_h9_r2__t1__clc9ad8f7e__pvfef7c177,col_h9_r2__t1__clce45cab5__pv2833ee2b,col_h9_r2__t1__clce45cab5__pv31e47bd5,col_h9_r2__t1__clce45cab5__pv467913cc,col_h9_r2__t1__clce45cab5__pv4754d912,col_h9_r2__t1__clce45cab5__pv7c30fd4e,col_h9_r2__t1__clce45cab5__pv843b0fff,col_h9_r2__t1__clce45cab5__pv9e92407b,col_h9_r2__t1__clce45cab5__pvc6132d1e,col_h9_r2__t1__clce45cab5__pvd2454d1a,col_h9_r2__t1__clce45cab5__pvd60e699f,col_h9_r2__t1__clce45cab5__pvdc7d4221,col_h9_r2__t1__clce45cab5__pve0486b40,col_h9_r2__t1__clce45cab5__pvfd79e8b6
+UNATTRIBUTED	6	NOCLASS: KV TT setup fail at CTS	KV	18	measured symptom	TT setup beyond -42 ps at CTS	KV-INT-R3	live	none seen	kv3_hg_v1__r889141819,kv3_hg_v1__r88f4bfb40,kv3_hg_v1__r8dffc461a,kv3_hg_v1p2,kv3_hg_v1p3__r81da466fe,kv3_hg_v3,kv3_hgi_v1__cl42bc8b12,kv3_hgi_v2__cle0015330,kv3_hgi_v4,kv3_hgi_v5,kv3_hgi_v7,kv3_hgi_v8,kv3_pv_v12,kv3_pv_v2e,kv3_pv_v5n,kv3_pv_v5ne,kv3_pv_v6e,kv3_pv_v8e
+UNATTRIBUTED	7	NOCLASS: S81 TT setup fail at CTS	S81	14	measured symptom	TT setup beyond -42 ps at CTS	S81-INT-R3	live	none seen	col_h10_r2__t1__cl1f5d6c2a__pv16277ca6,col_h10_r2__t1__cl1f5d6c2a__pv418d3dc0,col_h10_r2__t1__cl99efd374__pv4c1f67ff,col_h10_r2__t1__cl99efd374__pv9ae398c2,col_h9_r0_p2__t1__cl0045af7b__pvd86cb19a,col_h9_r0_p6__t1__pv8d617470,col_h9_r1__t1__cl49d7a23e__pv62bca836,col_h9_r2__t1__cl774acf45__pve3ab90e7,col_h9_r2__t1__clce45cab5__pv1aac64f0,dsdv_slice_c1x_C__t3,dsdv_slice_c1x_C__t8,dsdv_slice_lepe_nh_mus_C__t1,gunit__t1,serdes__t12
+UNATTRIBUTED	8	NOCLASS: KV TT setup fail at place	KV	14	measured symptom	TT setup beyond -42 ps at place	KV-INT-R3	live	KIT-WAVE:1	kv3_hg_v1p4,kv3_hgi_v3,kv3_hub_Wi,kv3_pv_v1,kv3_pv_v12e,kv3_pv_v1e,kv3_pv_v2,kv3_pv_v3,kv3_pv_v3e,kv3_pv_v3n,kv3_pv_v3ne,kv3_pv_v5,kv3_pv_v5e,kv3_pv_v7e
+UNATTRIBUTED	9	NOCLASS: QC TT setup fail (place/CTS/route)	QC	7	measured symptom	TT setup -54 to -1350 ps	QC-INT-R3	live	KIT-WAVE:2,QC-R3-FW:1,QC-R3-N59:1	cbf_q01_s2,cbn_q11__cl49ae4555,cbx_q10__cl89936551_h,native59,sle_fw_v1__cl9d029624,sle_su_c,slw_fw_v1__clf51c11d8__cl592e3d37
+UNATTRIBUTED	10	NOCLASS: HEAD lep0N_w TT setup	HEAD	1	measured	TT setup -111.8 ps	HEAD-EAST-R6	live	TOOL-TAPASSIGN:1,HEAD-EAST-R5:1	hd_lep0N_w
+PROCESS/FLOW (not design)	1	P-MERGED-GDS-NOT-RUN	S81	5	measured	col_h10_r2 pass timing/DRC, not exported: merged_gds_drc NOT RUN (exact-abstract view)	S81-INT-R3 (TOOL-ECO f)	live	KIT-WAVE:3	col_h10_r2__t1__cl1f5d6c2a__pv0c1de895,col_h10_r2__t1__cl1f5d6c2a__pvec003743,col_h10_r2__t1__cl8b686b3e,col_h10_r2__t1__cl99efd374__pv1619ecc6,col_h10_r2__t1__clac068e56
+PROCESS/FLOW (not design)	2	NOCLASS: probe-through passing records not exported (owner rule says they count)	QC	4	measured	4 pass timing and DRC 0, not in AGIdock index	AUTO-EXPORT / SHARED-GATES	live	KIT-WAVE:3,QC-R3-GLUE-R2:2,TOOL-MULTIVT:1	glue,sle_st_a_v1__cl67389ecd,sle_st_a_v2__pv30dda31f__pv88773f93,slw_st_a_v2__clf4365a62
+DESIGN-UNKNOWN		C-BANK-PILE	QC	unknown	not shown	register count 3 (census, not blocked types)	QC-INT-R3b	not in LIVE-LANES		
+DESIGN-UNKNOWN		C-CA-FARSTRAP-UNSEEN	HEAD	unknown	not shown	register count 3 (census, not blocked types)	HEAD-INT-R4	live		
+DESIGN-UNKNOWN		C-CA-FARSTRAP-UNSEEN	KV	unknown	not shown	register count 2 (census, not blocked types)	KV-INT-R3	live		
+DESIGN-UNKNOWN		C-CELLCAP-NATIVE	KV	unknown	not shown	register count 36 (census, not blocked types)	KV-INT-R3	live		
+DESIGN-UNKNOWN		C-CLK-LAND-OBS	S81	unknown	not shown	register count 12 (census, not blocked types)	S81-INT-R3	live		
+DESIGN-UNKNOWN		C-CLK-LAND-OBS	HEAD	unknown	not shown	register count 3 (census, not blocked types)	HEAD-INT-R4	live		
+DESIGN-UNKNOWN		C-CLK-LAND-OBS	QC	unknown	not shown	register count 9 (census, not blocked types)	QC-INT-R3b	not in LIVE-LANES		
+DESIGN-UNKNOWN		C-CLKSITE-LANDPIN	KV	unknown	not shown	register count 29 (census, not blocked types)	KV-INT-R3	live		
+DESIGN-UNKNOWN		C-DIECLOCK-PHASE-BIND	HEAD	unknown	not shown	register count 26 (census, not blocked types)	HEAD-INT-R4	live		
+DESIGN-UNKNOWN		C-DRV-RESIDUE	S81	unknown	not shown	register count 1 (census, not blocked types)	S81-INT-R3	live		
+DESIGN-UNKNOWN		C-ENC-CONE-DETOUR	S81	unknown	not shown	register count 2 (census, not blocked types)	S81-INT-R3	live		
+DESIGN-UNKNOWN		C-FACE-SHARED-LOAD	QC	unknown	not shown	register count 4 (census, not blocked types)	QC-INT-R3b	not in LIVE-LANES		
+DESIGN-UNKNOWN		C-FSTART-HALFCYCLE	KV	unknown	not shown	register count 19 (census, not blocked types)	KV-INT-R3 / KV-RSPRING sub-lane	live		
+DESIGN-UNKNOWN		C-FT-CROSSES-CORE	S81	unknown	not shown	register count 272 (census, not blocked types)	S81-INT-R3	live		
+DESIGN-UNKNOWN		C-FT-CROSSES-CORE	HEAD	unknown	not shown	register count 1 (census, not blocked types)	HEAD-INT-R4	live		
+DESIGN-UNKNOWN		C-FT-CROSSES-CORE	QC	unknown	not shown	register count 50 (census, not blocked types)	QC-INT-R3b	not in LIVE-LANES		
+DESIGN-UNKNOWN		C-FT-CROSSES-CORE	KV	unknown	not shown	register count 78 (census, not blocked types)	KV-INT-R3 / KV-RSPRING + KV-HGI sub-lanes	live		
+DESIGN-UNKNOWN		C-FWDCLK-WRONG-TAP	KV	unknown	not shown	register count 72 (census, not blocked types)	KV-INT-R3	live		
+DESIGN-UNKNOWN		C-GPL-TD-INFLATION	S81	unknown	not shown	register count 3 (census, not blocked types)	S81-INT-R3	live		
+DESIGN-UNKNOWN		C-GPL-TD-INFLATION	HEAD	unknown	not shown	register count 2 (census, not blocked types)	HEAD-INT-R4	live		
+DESIGN-UNKNOWN		C-GPL-TD-INFLATION	KV	unknown	not shown	register count 24 (census, not blocked types)	KV-INT-R3 / KV-TYPESPLIT sub-lane	live		
+DESIGN-UNKNOWN		C-GRT-EST-OPTIMISTIC	QC	unknown	not shown	register count 5 (census, not blocked types)	QC-INT-R3b	not in LIVE-LANES		
+DESIGN-UNKNOWN		C-GRT-GUIDE-GAP	S81	unknown	not shown	register count 1 (census, not blocked types)	S81-INT-R3	live		
+DESIGN-UNKNOWN		C-HIFANOUT-SELECT	HEAD	unknown	not shown	register count 3 (census, not blocked types)	HEAD-EAST-R6	live		
+DESIGN-UNKNOWN		C-ISTATION-ORDER	S81	unknown	not shown	register count 16 (census, not blocked types)	S81-INT-R3-SEQHOST, TOOL-WIREPIPE	not in LIVE-LANES		
+DESIGN-UNKNOWN		C-LAND-REACH	S81	unknown	not shown	register count 0 (census, not blocked types)	S81-INT-R3 / S81-INT-R3	live		
+DESIGN-UNKNOWN		C-LAND-REACH	HEAD	unknown	not shown	register count 0 (census, not blocked types)	HEAD-INT-R3 / HEAD-INT-R3	not in LIVE-LANES		
+DESIGN-UNKNOWN		C-LAND-REACH	QC	unknown	not shown	register count 1 (census, not blocked types)	QC-INT-R3b	not in LIVE-LANES		
+DESIGN-UNKNOWN		C-LEG405	S81	unknown	not shown	register count 46 (census, not blocked types)	S81-INT-R3	live		
+DESIGN-UNKNOWN		C-LEG405	HEAD	unknown	not shown	register count 13 (census, not blocked types)	HEAD-INT-R4	live		
+DESIGN-UNKNOWN		C-LEG405	QC	unknown	not shown	register count 20 (census, not blocked types)	QC-INT-R3b	not in LIVE-LANES		
+DESIGN-UNKNOWN		C-LEG405	KV	unknown	not shown	register count 40 (census, not blocked types)	KV-INT-R3 / KV-LEG405 sub-lane	live		
+DESIGN-UNKNOWN		C-LEG405/SRC-NOT-AT-LEAF	QC	unknown	not shown	register count 5 (census, not blocked types)	QC-INT-R3b	not in LIVE-LANES		
+DESIGN-UNKNOWN		C-LOGIC-PILE	S81	unknown	not shown	register count 10 (census, not blocked types)	S81-INT-R3	live		
+DESIGN-UNKNOWN		C-MACRO-TAP-LEGAL	QC	unknown	not shown	register count 1 (census, not blocked types)	QC-INT-R3b	not in LIVE-LANES		
+DESIGN-UNKNOWN		C-NEWROOT-TAPOFFSET	KV	unknown	not shown	register count 3 (census, not blocked types)	KV-INT-R3	live		
+DESIGN-UNKNOWN		C-OVERSIZE	S81	unknown	not shown	register count 6 (census, not blocked types)	S81-INT-R3 / S81-KVLEAF-T2-ARCH	live		
+DESIGN-UNKNOWN		C-OVERSIZE	HEAD	unknown	not shown	register count 0 (census, not blocked types)	HEAD-INT-R3	not in LIVE-LANES		
+DESIGN-UNKNOWN		C-OVERSIZE	KV	unknown	not shown	register count 1 (census, not blocked types)	KV-INT-R3	live		
+DESIGN-UNKNOWN		C-PARENT-SEAM-HOLD	S81	unknown	not shown	register count 19 (census, not blocked types)	PARENT-HOLD	live		
+DESIGN-UNKNOWN		C-PARENT-SEAM-HOLD	HEAD	unknown	not shown	register count 7 (census, not blocked types)	PARENT-HOLD	live		
+DESIGN-UNKNOWN		C-PARENT-SEAM-HOLD	KV	unknown	not shown	register count 29 (census, not blocked types)	PARENT-HOLD	live		
+DESIGN-UNKNOWN		C-PC-PHY-INGRESS	KV	unknown	not shown	register count 9 (census, not blocked types)	KV-INT-R3	live		
+DESIGN-UNKNOWN		C-PIN-ENTRY-HOLD	KV	unknown	not shown	register count 4 (census, not blocked types)	KV-INT-R3	live		
+DESIGN-UNKNOWN		C-PIN-FACE-BUNCH	S81	unknown	not shown	register count 4 (census, not blocked types)	S81-INT-R3	live		
+DESIGN-UNKNOWN		C-PIN-REG-REACH	S81	unknown	not shown	register count 6 (census, not blocked types)	S81-INT-R3	live		
+DESIGN-UNKNOWN		C-PIN-REG-REACH	QC	unknown	not shown	register count 13 (census, not blocked types)	QC-INT-R3b	not in LIVE-LANES		
+DESIGN-UNKNOWN		C-PIN-TRACK-PG	S81	unknown	not shown	register count 2 (census, not blocked types)	S81-INT-R3	live		
+DESIGN-UNKNOWN		C-PIN-TRACK-PG	HEAD	unknown	not shown	register count 2 (census, not blocked types)	HEAD-INT-R4	live		
+DESIGN-UNKNOWN		C-PIN-TRACK-PG	QC	unknown	not shown	register count 5 (census, not blocked types)	QC-INT-R3b	not in LIVE-LANES		
+DESIGN-UNKNOWN		C-PMA-PORT-HOLD	HEAD	unknown	not shown	register count 1 (census, not blocked types)	HEAD-INT-R4	live		
+DESIGN-UNKNOWN		C-PV1N-SPLIT	KV	unknown	not shown	register count 1 (census, not blocked types)	KV-INT-R3	live		
+DESIGN-UNKNOWN		C-RCK-HALFCYCLE-MACRO	S81	unknown	not shown	register count 1 (census, not blocked types)	S81-INT-R3	live		
+DESIGN-UNKNOWN		C-RELAY-NEARCORE	KV	unknown	not shown	register count 20 (census, not blocked types)	KV-INT-R3	live		
+DESIGN-UNKNOWN		C-RELAY-SEAT	S81	unknown	not shown	register count 1 (census, not blocked types)	S81-INT-R3	live		
+DESIGN-UNKNOWN		C-RELAY-SEAT	HEAD	unknown	not shown	register count 0 (census, not blocked types)	HEAD-INT-R3	not in LIVE-LANES		
+DESIGN-UNKNOWN		C-RELAY-SEAT	QC	unknown	not shown	register count 1 (census, not blocked types)	QC-INT-R3b	not in LIVE-LANES		
+DESIGN-UNKNOWN		C-RELAY-SEAT	KV	unknown	not shown	register count 6 (census, not blocked types)	KV-INT-R3	live		
+DESIGN-UNKNOWN		C-RELAY-SEAT-KEYMISS	KV	unknown	not shown	register count 16 (census, not blocked types)	KV-SYSC, KV-INT-R3	not in LIVE-LANES		
+DESIGN-UNKNOWN		C-RESERVED-POCKET	HEAD	unknown	not shown	register count 1 (census, not blocked types)	HEAD-INT-R4	live		
+DESIGN-UNKNOWN		C-RING-LUMP	S81	unknown	not shown	register count 1 (census, not blocked types)	S81-INT-R3	live		
+DESIGN-UNKNOWN		C-RST-PINREG-DROPPED	S81	unknown	not shown	register count 3 (census, not blocked types)	S81-INT-R3	live		
+DESIGN-UNKNOWN		C-RST-RELAY-REACH	S81	unknown	not shown	register count 80 (census, not blocked types)	S81-INT-R3	live		
+DESIGN-UNKNOWN		C-RST-RELAY-REACH	HEAD	unknown	not shown	register count 10 (census, not blocked types)	HEAD-RSTREC-R1	live		
+DESIGN-UNKNOWN		C-RST-RELAY-REACH	QC	unknown	not shown	register count 82 (census, not blocked types)	QC-INT-R3b	not in LIVE-LANES		
+DESIGN-UNKNOWN		C-RST-RELAY-REACH	KV	unknown	not shown	register count 16 (census, not blocked types)	KV-LANDREACH	live		
+DESIGN-UNKNOWN		C-SDC-UNCONSTRAINED-OUT	KV	unknown	not shown	register count 2 (census, not blocked types)	KV-INT-R3	live		
+DESIGN-UNKNOWN		C-START-RAWRST-SETUP	HEAD	unknown	not shown	register count 4 (census, not blocked types)	HEAD-INT-R4	live		
+DESIGN-UNKNOWN		C-STRAP-REACH	HEAD	unknown	not shown	register count 0 (census, not blocked types)	HEAD-INT-R3	not in LIVE-LANES		
+DESIGN-UNKNOWN		C-STRAP-REACH	KV	unknown	not shown	register count 7 (census, not blocked types)	KV-INT-R3	live		
+DESIGN-UNKNOWN		C-STREET	S81	unknown	not shown	register count 256 (census, not blocked types)	S81-INT-R3	live		
+DESIGN-UNKNOWN		C-STREET	HEAD	unknown	not shown	register count 9 (census, not blocked types)	HEAD-FORM-R3	not in LIVE-LANES		
+DESIGN-UNKNOWN		C-STREET	QC	unknown	not shown	register count 19 (census, not blocked types)	QC-INT-R3b / QC-R3-STREET	not in LIVE-LANES		
+DESIGN-UNKNOWN		C-STREET	KV	unknown	not shown	register count 16 (census, not blocked types)	KV-INT-R3 / KV-HGSTREET sub-lane	live		
+DESIGN-UNKNOWN		C-TAP-LOAD	S81	unknown	not shown	register count 12 (census, not blocked types)	S81-INT-R3	live		
+DESIGN-UNKNOWN		C-TAP-LOAD	HEAD	unknown	not shown	register count 3 (census, not blocked types)	TOOL-TAPASSIGN / HEAD-INT-R4	live		
+DESIGN-UNKNOWN		C-TAP-LOAD	KV	unknown	not shown	register count 13 (census, not blocked types)	KV-INT-R3	live		
+DESIGN-UNKNOWN		C-TAP-REACH	S81	unknown	not shown	register count 1 (census, not blocked types)	S81-INT-R3	live		
+DESIGN-UNKNOWN		C-TAP-REACH	HEAD	unknown	not shown	register count 15 (census, not blocked types)	HEAD-INT-R4	live		
+DESIGN-UNKNOWN		C-TAP-REACH	QC	unknown	not shown	register count 30 (census, not blocked types)	QC-INT-R3b	not in LIVE-LANES		
+DESIGN-UNKNOWN		C-TAP-REACH	KV	unknown	not shown	register count 7 (census, not blocked types)	KV-INT-R3	live		
+DESIGN-UNKNOWN		C-TDREPAIR-REGION-MEAN	HEAD	unknown	not shown	register count 2 (census, not blocked types)	HEAD-INT-R4	live		
+DESIGN-UNKNOWN		C-VIEW-NO-OBS	S81	unknown	not shown	register count 1 (census, not blocked types)	S81-INT-R3	live		
+DESIGN-UNKNOWN		C-VIEW-OBS-PIN-ABUT	S81	unknown	not shown	register count 216 (census, not blocked types)	S81-COLUMN	not in LIVE-LANES		
+DESIGN-UNKNOWN		C-XTAP-HOLD	S81	unknown	not shown	register count 2 (census, not blocked types)	S81-INT-R3	live		
+DESIGN-UNKNOWN		C-XTAP-HOLD	HEAD	unknown	not shown	register count 6 (census, not blocked types)	HEAD-INT-R4	live		
+DESIGN-UNKNOWN		C-XTAP-HOLD	QC	unknown	not shown	register count 3 (census, not blocked types)	QC-INT-R3b	not in LIVE-LANES		
+DESIGN-UNKNOWN		C-XTAP-HOLD	KV	unknown	not shown	register count 4 (census, not blocked types)	KV-INT-R3	live		
+DESIGN-UNKNOWN		C-XTAP-SETUP	QC	unknown	not shown	register count 3 (census, not blocked types)	QC-INT-R3b	not in LIVE-LANES		
+DESIGN-UNKNOWN		C-FILL-RULE-STRUCTURAL	HEAD	unknown	not shown	register count 23 (census, not blocked types)	HEAD-INT-R4	live		
+DESIGN-UNKNOWN		C-FILL-RULE-STRUCTURAL	QC	unknown	not shown	register count 15 (census, not blocked types)	QC-INT-R3b	not in LIVE-LANES		
+DESIGN-UNKNOWN		C-FILL-RULE-STRUCTURAL	S81	unknown	not shown	register count 7 (census, not blocked types)	S81-INT-R3	live		
+DESIGN-UNKNOWN		C-EXT-CONTRACT-MISSING	S81	unknown	not shown	register count 1 (census, not blocked types)	S81-INT-R3	live		
+DESIGN-UNKNOWN		C-EXT-CONTRACT-MISSING	KV	unknown	not shown	register count 2 (census, not blocked types)	KV-INT-R3	live		
+DESIGN-UNKNOWN		C-FENCE-GEOM-ILLEGAL	HEAD	unknown	not shown	register count 2 (census, not blocked types)	HEAD-INT-R4	live		
+DESIGN-UNKNOWN		C-FENCE-GEOM-ILLEGAL	QC	unknown	not shown	register count 1 (census, not blocked types)	QC-INT-R3b	not in LIVE-LANES		
+DESIGN-UNKNOWN		C-FENCE-GEOM-ILLEGAL	S81	unknown	not shown	register count 1 (census, not blocked types)	S81-INT-R3	live		
+DESIGN-UNKNOWN		C-XDIE-ABI-MISMATCH	KV	unknown	not shown	register count 2 (census, not blocked types)	KV-INT-R3	live		
+DESIGN-UNKNOWN		C-RESET-SEAM-ORDER	KV	unknown	not shown	register count 4 (census, not blocked types)	KV-INT-R3	live		
+DESIGN-UNKNOWN		C-STATION-OUTSIDE-OUTLINE	KV	unknown	not shown	register count 2 (census, not blocked types)	KV-INT-R3	live		
+DESIGN-UNKNOWN		C-VIEW-PG-PORT-STALE	S81	unknown	not shown	register count 3 (census, not blocked types)	S81-INT-R3	live		
+DESIGN-UNKNOWN		C-ISTATION-PACKED-DELAY	S81	unknown	not shown	register count 9 (census, not blocked types)	S81-INT-R3	live		
+DESIGN-UNKNOWN		C-REPAIR-BUF-OVER-MACRO	KV	unknown	not shown	register count 19 (census, not blocked types)	KV-INT-R3	live		
+DESIGN-UNKNOWN		C-RST-TAP-REPOINT	HEAD	unknown	not shown	register count 5 (census, not blocked types)	HEAD-INT-R4	live		
+DESIGN-UNKNOWN		C-PIN-REG-REACH	HEAD	unknown	not shown	register count 16 (census, not blocked types)	HEAD-INT-R4	live		
+DESIGN-UNKNOWN		C-RELAY-SEAT-KEYMISS	S81	unknown	not shown	register count 20 (census, not blocked types)	S81-COLUMN, S81-INT-R3	not in LIVE-LANES		
+DESIGN-UNKNOWN		C-FWDCLK-WRONG-TAP	QC	unknown	not shown	register count 72 (census, not blocked types)	QC-INT-R3b	not in LIVE-LANES		
+DESIGN-UNKNOWN		C-HOLDCHAIN-NET-NOT-DNT	S81	unknown	not shown	register count 1 (census, not blocked types)	S81-INT-R3	live		
+DESIGN-UNKNOWN		C-HOLDCHAIN-NET-NOT-DNT	HEAD	unknown	not shown	register count 0 (census, not blocked types)	S81-INT-R3	live		
+DESIGN-UNKNOWN		C-HOLDCHAIN-NET-NOT-DNT	QC	unknown	not shown	register count 0 (census, not blocked types)	S81-INT-R3	live		
+DESIGN-UNKNOWN		C-HOLDCHAIN-NET-NOT-DNT	KV	unknown	not shown	register count 0 (census, not blocked types)	S81-INT-R3	live		
+DESIGN-UNKNOWN		C-RST-WAVEFRONT-UNPINNED	HEAD	unknown	not shown	register count 1 (census, not blocked types)	HEAD-INT-R4	live		
+DESIGN-UNKNOWN		C-SEAM-GAP-UNDECLARED	QC	unknown	not shown	register count 1 (census, not blocked types)	QC-INT-R3b	not in LIVE-LANES		
+DESIGN-UNKNOWN		C-PORT-NO-PLAN-PIN	KV	unknown	not shown	register count 0 (census, not blocked types)	KV-INT-R3	live		
+DESIGN-UNKNOWN		C-STRAP-REACH	S81	unknown	not shown	register count 2 (census, not blocked types)	S81-INT-R3	live		
+DESIGN-UNKNOWN		C-HIFANOUT-SELECT	S81	unknown	not shown	register count 1 (census, not blocked types)	S81-INT-R3	live		
+DESIGN-UNKNOWN		C-GPL-POSTTD-TAIL-SPARSE	HEAD	unknown	not shown	register count 2 (census, not blocked types)	HEAD-EAST-R6	live		
+DESIGN-UNKNOWN		C-DIECLOCK-TRUNK-UNPINNED	HEAD	unknown	not shown	register count 1 (census, not blocked types)	HEAD-INT-R4	live		
+DESIGN-UNKNOWN		C-TDREPAIR-REGION-MEAN	KV	unknown	not shown	register count 1 (census, not blocked types)	KV-INT-R3	live		
+DESIGN-UNKNOWN		C-CONE-DEPTH	KV	unknown	not shown	register count 7 (census, not blocked types)	KV-INT-R3	live		
+DESIGN-UNKNOWN		C-CLK-LAND-OBS	KV	unknown	not shown	register count 0 (census, not blocked types)	KV-INT-R3	live		
+DESIGN-UNKNOWN		C-PERBIT-STATION-MODEL-GAP	HEAD	unknown	not shown	register count 2 (census, not blocked types)	HEAD-PERBIT-R3	not in LIVE-LANES		
+DESIGN-UNKNOWN		C-GPLTD-DROPS-LOGIC-CLUSTER	HEAD	unknown	not shown	register count 1 (census, not blocked types)	HEAD-EAST-R6	live		
+DESIGN-UNKNOWN		C-FWDCLK-PHASE-BALANCE	KV	unknown	not shown	register count 53 (census, not blocked types)	KV-INT-R3	live		
+DESIGN-UNKNOWN		C-FWDCLK-PHASE-BALANCE	QC	unknown	not shown	register count 2 (census, not blocked types)	QC-INT-R3b	not in LIVE-LANES		
+DESIGN-UNKNOWN		C-FWDCLK-WRONG-TAP	S81	unknown	not shown	register count 23 (census, not blocked types)	S81-INT-R3	live		
+DESIGN-UNKNOWN		C-FWDCLK-WRONG-TAP	HEAD	unknown	not shown	register count 0 (census, not blocked types)	HEAD-INT-R3	not in LIVE-LANES		
+DESIGN-UNKNOWN		C-START-SETTLE-BOOT-ORDER	S81	unknown	not shown	register count 1 (census, not blocked types)	S81-INT-R3	live		
+DESIGN-UNKNOWN		C-TAPSPLIT-RELAY-UNBUFFERED	QC	unknown	not shown	register count 1 (census, not blocked types)	TOOL-RESET	live		
+DESIGN-UNKNOWN		C-COLLSRC-INDEX-DRIFT	QC	unknown	not shown	register count 1 (census, not blocked types)	QC-R3-SCCLK	not in LIVE-LANES		
+DESIGN-UNKNOWN		C-BIND-RELOC-COW-SKIP	QC	unknown	not shown	register count 49 (census, not blocked types)	QC-INT-R3b	not in LIVE-LANES		
+DESIGN-UNKNOWN		C-PHY-HARDTAP-REACH	KV	unknown	not shown	register count 2 (census, not blocked types)	KV-INT-R3	live		
+DESIGN-UNKNOWN		C-HEAD-LEP-NOLANE	HEAD	unknown	not shown	register count 2 (census, not blocked types)	COORD	live		
+DESIGN-UNKNOWN		C-CORETAP-MEAN-STALE	S81	unknown	not shown	register count 16 (census, not blocked types)	S81-INT-R3	live		
+DESIGN-UNKNOWN		C-FIRM-RESIZE-ORIGIN	KV	unknown	not shown	register count 1 (census, not blocked types)	KV-INT-R3	live		
+DESIGN-UNKNOWN		C-PVCUT-SEAM-ORDER	KV	unknown	not shown	register count 80 (census, not blocked types)	KV-LANDREACH	live		
+DESIGN-UNKNOWN		C-PV-SOFTSEAT	KV	unknown	not shown	register count 59 (census, not blocked types)	KV-LANDREACH	live		
+DESIGN-UNKNOWN		C-TAP-ADDED-RESHAPE	KV	unknown	not shown	register count 1 (census, not blocked types)	PROP-CLKTAPS	live		
+DESIGN-UNKNOWN		C-SIDECAR-TAPNUM	KV	unknown	not shown	register count 2 (census, not blocked types)	KV-INT-R3	live		
+DESIGN-UNKNOWN		C-TXRAW-REACH	QC	unknown	not shown	register count 11 (census, not blocked types)	QC-R3-SCCLK	not in LIVE-LANES		
+DESIGN-UNKNOWN		C-RELAY-SEAT-KEYMISS	QC	unknown	not shown	register count 37 (census, not blocked types)	QC-INT-R3b	not in LIVE-LANES		
+DESIGN-UNKNOWN		C-TT-REPAIR-AFTER-HOLD	HEAD	unknown	not shown	register count 1 (census, not blocked types)	HEAD-TILE-R5	not in LIVE-LANES		
+DESIGN-UNKNOWN		C-RANK-SAME-LANE-PILEUP	QC	unknown	not shown	register count 1 (census, not blocked types)	TOOL-STAGEBAL	live		
+DESIGN-UNKNOWN		C-M7-THROUGHBUS-NO-LAYER	QC	unknown	not shown	register count 1 (census, not blocked types)	QC-R3-SUL1ST	live		
+DESIGN-UNKNOWN		C-LEG405-BOUND-PAD	S81	unknown	not shown	register count 123 (census, not blocked types)	S81-INT-R3	live		
+DESIGN-UNKNOWN		C-SVC-NO-WAVE-ROW	S81	unknown	not shown	register count 5 (census, not blocked types)	S81-INT-R3-SETTLE	live		
+DESIGN-UNKNOWN		C-CORE-NO-WAVE-ROW	S81	unknown	not shown	register count 5 (census, not blocked types)	S81-INT-R3	live		
+DESIGN-UNKNOWN		C-GEOM-ONLY-STALE	S81	unknown	not shown	register count 1 (census, not blocked types)	S81-INT-R3-SETTLE	live		
+DESIGN-UNKNOWN		C-RAWFSTART-GENBASE	KV	unknown	not shown	register count 18 (census, not blocked types)	KV-LANDREACH	live		
+DESIGN-UNKNOWN		C-RSTFAN-COPY-UNSEATED	HEAD	unknown	not shown	register count 1 (census, not blocked types)	HEAD-EAST-R6	live		
+DESIGN-UNKNOWN		C-COLLECTOR-SRC-REACH	KV	unknown	not shown	register count 5 (census, not blocked types)	PROP-RSTRELAY	not in LIVE-LANES		
+DESIGN-UNKNOWN		C-REACH-REPRICE-LANE-MISS	S81	unknown	not shown	register count 1 (census, not blocked types)	S81-INT-R3	live		
+DESIGN-UNKNOWN		C-ECO2-GRT-NOGUIDE	HEAD	unknown	not shown	register count 1 (census, not blocked types)	TOOL-ECO	not in LIVE-LANES		
+DESIGN-UNKNOWN		C-CB-CTS-SETUP	QC	unknown	not shown	register count 1 (census, not blocked types)	QC-INT-R3b	not in LIVE-LANES		
+DESIGN-UNKNOWN		C-PC-INTERCORE-LEG	KV	unknown	not shown	register count 24 (census, not blocked types)	KV-INT-R3	live		
+DESIGN-UNKNOWN		C-TAPDERIVE-RAWBRANCH-REPICK	KV	unknown	not shown	register count 2 (census, not blocked types)	KV-INT-R3	live		
+DESIGN-UNKNOWN		C-ROWG-NATIVE-ISTATION	KV	unknown	not shown	register count 1 (census, not blocked types)	KV-INT-R3	live		
+DESIGN-UNKNOWN		C-FSTART-RAW-BRANCHCOPY	KV	unknown	not shown	register count 15 (census, not blocked types)	KV-INT-R3	live		
+DESIGN-UNKNOWN		C-SEAM-TRACK	KV	unknown	not shown	register count 1 (census, not blocked types)	KV-LANDREACH	live		
+DESIGN-UNKNOWN		C-RST-RECOVERY-FP	KV	unknown	not shown	register count 1 (census, not blocked types)	KV-INT-R3	live		
+DESIGN-UNKNOWN		C-L5F-KNOWNSTAGE-SRC	S81	unknown	not shown	register count 1 (census, not blocked types)	S81-INT-R3-SETTLE	live		
+DESIGN-UNKNOWN		C-ROUTE-STREET-HUBWI	KV	unknown	not shown	register count 1 (census, not blocked types)	KV-INT-R3	live		
+DESIGN-UNKNOWN		C-RELAYDEPTH-MODNAME	KV	unknown	not shown	register count 1 (census, not blocked types)	KV-INT-R3	live		
+DESIGN-UNKNOWN		C-SPLITREF-RECEIPT-STALE	KV	unknown	not shown	register count 31 (census, not blocked types)	KV-INT-R3	live		
+DESIGN-UNKNOWN		C-PLACE-NONDETERMINISM	FLEET	unknown	not shown	register count 6 (census, not blocked types)	SHARED-CODE	live		
+DESIGN-UNKNOWN		C-MACRO-MOVES-OVERLAP	S81	unknown	not shown	register count 2 (census, not blocked types)	S81-INT-R3	live		
+DESIGN-UNKNOWN		C-GENDRY-SIDECAR-EVENT	KV	unknown	not shown	register count 3 (census, not blocked types)	KV-INT-R3	live		
+DESIGN-UNKNOWN		C-RST-REACH-TWO-MODELS	KV	unknown	not shown	register count 1 (census, not blocked types)	TOOL-RESET	live		
+DESIGN-UNKNOWN		C-CLAND-STATUS-SITE-OUTLINE	S81	unknown	not shown	register count 2 (census, not blocked types)	S81-INT-R3	live		
+DESIGN-UNKNOWN		C-CLKECO-PART-TARGET-NULL	HEAD	unknown	not shown	register count 1 (census, not blocked types)	HEAD-TILE-R5	not in LIVE-LANES		
+DESIGN-UNKNOWN		C-STREET-MX-PINS	HEAD	unknown	not shown	register count 1 (census, not blocked types)	QC-R3-STREET	live		
+DESIGN-UNKNOWN		C-WIREPIPE-ALL	S81	unknown	not shown	register count 6 (census, not blocked types)	S81-INT-R3	live		
+DESIGN-UNKNOWN		C-RST-DEPENDENT-STALE	HEAD	unknown	not shown	register count 1 (census, not blocked types)	HEAD-INT-R4	live		
+DESIGN-UNKNOWN		C-CLAND-RING-LOGIC-SCATTER	HEAD	unknown	not shown	register count 6 (census, not blocked types)	HEAD-EAST-R6	live		
+DESIGN-UNKNOWN		C-CORE-ARF-DEPTH	QC	unknown	not shown	register count 1 (census, not blocked types)	QC-INT-R3b	not in LIVE-LANES		
+DESIGN-UNKNOWN		C-L0-DECODE	S81	unknown	not shown	register count 1 (census, not blocked types)	S81-INT-R3	live		
+DESIGN-UNKNOWN		C-STN-MISS	S81	unknown	not shown	register count 2 (census, not blocked types)	S81-INT-R3	live		
+DESIGN-UNKNOWN		C-RELAY-COLLAPSE	S81	unknown	not shown	register count 0 (census, not blocked types)	S81-INT-R3	live		
+DESIGN-UNKNOWN		C-LEC-L5F-FDIV	S81	unknown	not shown	register count 1 (census, not blocked types)	S81-INT-R3-SETTLE	live		
+DESIGN-UNKNOWN		C-LEAF-CS-DEPTH	S81	unknown	not shown	register count 1 (census, not blocked types)	S81-INT-R3	live		
+DESIGN-UNKNOWN		C-PLACE-SLEW-INFLATE	KV	unknown	not shown	register count 1 (census, not blocked types)	KV-INT-R3	live		
+DESIGN-UNKNOWN		C-FACE-SELFLOOP-SXHROW	S81	unknown	not shown	register count 1 (census, not blocked types)	S81-INT-R3-FORME	live		
+DESIGN-UNKNOWN		C-PIN-ORIGIN-REACH	KV	unknown	not shown	register count 23 (census, not blocked types)	KV-INT-R3	live		
+DESIGN-UNKNOWN		C-COREPLACE-LINK-MODEL	KV	unknown	not shown	register count 1 (census, not blocked types)	KV-INT-R3	live		
+DESIGN-UNKNOWN		C-DIECLOCK-CARVE-SLEW	HEAD	unknown	not shown	register count 14 (census, not blocked types)	HEAD-TILE-R5	not in LIVE-LANES		
+DESIGN-UNKNOWN		C-WIREPIPE-ALL	QC	unknown	not shown	register count 20 (census, not blocked types)	QC-INT-R3b	not in LIVE-LANES		
+DESIGN-UNKNOWN		C-WIREPIPE-ALL	KV	unknown	not shown	register count 5 (census, not blocked types)	KV-INT-R3	live		
+DESIGN-UNKNOWN		C-TAP-SPACING-DENSITY-ADDED	KV	unknown	not shown	register count 12 (census, not blocked types)	KV-INT-R3	live		
+DESIGN-UNKNOWN		C-TAP-SPACING-DENSITY-ADDED	QC	unknown	not shown	register count 1 (census, not blocked types)	QC-R3-TTPLACE	not in LIVE-LANES		
+DESIGN-UNKNOWN		C-TAPASSIGN-MERGE-CONGESTION	FLEET	unknown	not shown	register count 2 (census, not blocked types)	TOOL-TAPASSIGN	live		
+DESIGN-UNKNOWN		C-FENCE-DPO-ILLEGAL	HEAD	unknown	not shown	register count 2 (census, not blocked types)	HEAD-EAST-R6	live		
+DESIGN-UNKNOWN		C-FT-STATION-COSITE	QC	unknown	not shown	register count 5 (census, not blocked types)	QC-R3-STREET	live		
+DESIGN-UNKNOWN		C-HC-XL-CORE-PATH	QC	unknown	not shown	register count 3 (census, not blocked types)	QC-INT-R3	live		
+DESIGN-UNKNOWN		C-SVC-HI4-ATT-WITNESS	S81	unknown	not shown	register count 1 (census, not blocked types)	S81-INT-R3-SETTLE	live		
+DESIGN-UNKNOWN		C-FENCE-DPL-BLOCKAGE	HEAD	unknown	not shown	register count 1 (census, not blocked types)	HEAD-FENCE-R1	not in LIVE-LANES		
+DESIGN-UNKNOWN		C-TAPASSIGN-OVERCAP-COHORT	HEAD	unknown	not shown	register count 1 (census, not blocked types)	TOOL-TAPASSIGN	live		
+DESIGN-UNKNOWN		C-WIREPIPE-STATION-IN-CORE	QC	unknown	not shown	register count 18 (census, not blocked types)	QC-R3-CBREACH-R2	not in LIVE-LANES		
+DESIGN-UNKNOWN		C-ENV-INHERIT-MISS	KV	unknown	not shown	register count 43 (census, not blocked types)	KV-INT-R3	live		
+DESIGN-UNKNOWN		C-TAPOFF-NOROW	KV	unknown	not shown	register count 15 (census, not blocked types)	KV-HOLD	live		
+DESIGN-UNKNOWN		C-PARENT-SEAM-HOLD	QC	unknown	not shown	register count 67 (census, not blocked types)	PARENT-HOLD	live		
+DESIGN-UNKNOWN		C-POROUS-VIEW-EOL-STALL	QC	unknown	not shown	register count 5 (census, not blocked types)	UNOWNED	UNOWNED		
+DESIGN-UNKNOWN		C-POROUS-VIEW-EOL-STALL	KV	unknown	not shown	register count 1 (census, not blocked types)	UNOWNED	UNOWNED		
+DESIGN-UNKNOWN		C-GENDRY-SIDECAR-EVENT	S81	unknown	not shown	register count 1 (census, not blocked types)	S81-INT-R3	live		
