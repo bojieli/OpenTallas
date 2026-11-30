@@ -29,4 +29,4 @@ COORD authorized moving these nine execution checks and the companion QC glue ki
 
 Main candidate `9cd17f1bc9fc` changes only these ten checks’ host fields and corresponding scheduler host arguments. The existing temporary follower drop-in now references `~/.local/state/ot-rt-relocation-1130-epyc13/rt_qualify.py`, which delegates to the immutable reference qualifier and preserves the complete check list. The candidate runs its own full suite. The successor cleanup unit retires the drop-in after the epyc13 suite reaches rt/current.
 
-At 04:23 PST the canonical full suite finished GREEN, 19/19 checks, and the candidate self-suite finished GREEN, 18/18 checks. The normal follower promoted  and updated the fleet by 04:23:54. The temporary qualifier drop-in retired at 04:23:55.
+At 04:23 PST the canonical full suite finished GREEN, 19/19 checks, and the candidate self-suite finished GREEN, 18/18 checks. The normal follower promoted 9cd17f1bc9fc and updated the fleet by 04:23:54. The temporary qualifier drop-in retired at 04:23:55.
