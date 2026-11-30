@@ -277,52 +277,97 @@
    "live_claim_h": 0.25,
    "pilot_mode": "queue",
    "hold_items": {
-    "kv3_hgi": "owner=KV-ALLFIX eta=2026-11-24 11:00 | A5t4 TAPSPLIT-HGPV row changes this type; held until the KV event carries A5t4, then lifted (COORD 09:1x). Prior: KV-D25e3 retained e50e0f9be689 geometry fails and exact corrected post-place TT -349.66 ps below -300. Hold new picks until D26 or changed geometry review. | Current KV-D28 disposition owner=OPUS-FIX-KV-HG-R8 eta=2026-11-23 14:00 (KV-D29 cut review). D29 A needs the changed HG street and reset-seat form in the exact integrated bind, then a new rendered placement with the failed reach corrected.",
-    "kv3_hgi_v7": "owner=KV-ALLFIX eta=2026-11-24 11:00 | A5t4 TAPSPLIT-HGPV row changes this type; held until the KV event carries A5t4, then lifted (COORD 09:1x). Prior: KV-D25e3 attempt 5 repeats captured collector_tree reset identity mismatch at gen. Hold new picks until coherent D26 bind. | Current KV-D28 disposition owner=OPUS-FIX-KV-HG-R8 eta=2026-11-23 14:00 (KV-D29 cut review). D29 A needs an exact current collector_tree bind and a clean reset identity at GEN for v7 or its successor; use the changed placed review before route.",
-    "kv3_hg_v1p3__r8c662a835": "owner=KV-ALLFIX eta=2026-11-25 12:00 | COORD 18:0x anti-churn: live kit can still sign off (wave A5t5 a1 ENQUEUED route); A5t6 relaunch only if that kit FAILs",
-    "kv3_hg_v1p4": "owner=KV-ALLFIX eta=2026-11-25 12:00 | COORD 18:0x anti-churn: live kit can still sign off (wave A5t5 a3 ENQUEUED route); A5t6 relaunch only if that kit FAILs",
-    "kv3_hgi_v6": "owner=KV-ALLFIX eta=2026-11-25 12:00 | COORD 18:0x anti-churn: live kit can still sign off (wave A5t5 a2 ENQUEUED route); A5t6 relaunch only if that kit FAILs",
-    "kv3_hgi_v8": "owner=KV-ALLFIX eta=2026-11-25 12:00 | COORD 18:0x anti-churn: live kit can still sign off (wave A5t5 a1 ENQUEUED route); A5t6 relaunch only if that kit FAILs",
-    "kv3_hroot": "owner=KV-ALLFIX eta=2026-11-25 12:00 | COORD 18:0x anti-churn: live kit can still sign off (wave A5t5 a1 ENQUEUED route); A5t6 relaunch only if that kit FAILs",
-    "kv3_hub_Eo": "owner=KV-ALLFIX eta=2026-11-25 12:00 | COORD 18:0x anti-churn: live kit can still sign off (wave A5t5 a2 RUNNING); A5t6 relaunch only if that kit FAILs",
-    "kv3_hg_v1p6": "owner=KV-ALLFIX eta=2026-11-25 12:00 | COORD 18:0x anti-churn: live kit can still sign off (KV-ALLFIX private A5t3 kit running); A5t6 relaunch only if that kit FAILs",
-    "kv3_pv_v1": "owner=KV-ALLFIX eta=2026-11-25 12:00 | COORD 18:0x anti-churn: live kit can still sign off (KV-ALLFIX private A5t3 kit running); A5t6 relaunch only if that kit FAILs",
-    "kv3_pv_v5ne": "owner=KV-ALLFIX eta=2026-11-25 12:00 | COORD 18:0x anti-churn: live kit can still sign off (KV-ALLFIX private A5t3 kit running); A5t6 relaunch only if that kit FAILs",
-    "kv3_hub_C": "owner=KV-ALLFIX eta=2026-11-25 12:00 | COORD 18:0x anti-churn: live kit can still sign off (KV-ALLFIX private A5t5 kit qwen_kvsys_kv3_hub_C_1124144556 running (rt 9fb45997, seam file)); A5t6 relaunch only if that kit FAILs",
-    "kv3_hgi_v2__cl2862d491": "owner=KV-ALLFIX eta=2026-11-25 12:00 | COORD 18:0x anti-churn: live kit can still sign off (KV-RSTREACH combo kit (HEADLEG2+HGI-LEAF = A5t6 rows) running); A5t6 relaunch only if that kit FAILs",
-    "kv3_phy_v1": "owner=KV-ALLFIX eta=2026-11-25 12:00 | A5t6 gate PRE GENDRY: clock landing observer cannot find qkd_seq_core_static_s in kv3_hub_C sources (COORD: hold only the GENDRY type); phy_v1 already counted signed",
-    "kv3_hub_Wo": "owner=KV-OWN-HUB-R2 eta=2026-11-25 12:00 | COORD 18:5x: hub_Wo relaunch gates on a placement probe of HUB-EPZO + ECH/PINS (KV-OWN-HUB-R2); live A5t5 hub_Wo kits keep going",
-    "kv3_pc_v1__cl23f6a148": "owner=KV-OWN-RSTREACH eta=2026-11-25 06:00 | COORD 21:00 look-before-launch: PRECHECK OVERLAP>0 on A5t6 (packed bank u_lpad_i_ectl_Q_N_kf overlaps hard macro kvpc1_f); fix in A5t7 pc family row PC-SPINE+OVERLAP",
-    "kv3_pc_v1__cl4ea58a5c__r828e1c2a5": "owner=KV-OWN-RSTREACH eta=2026-11-25 06:00 | COORD 21:00 look-before-launch: PRECHECK OVERLAP>0 on A5t6 (packed bank u_lpad_i_ectl_Q_N_kf overlaps hard macro kvpc1_f); fix in A5t7 pc family row PC-SPINE+OVERLAP",
-    "kv3_pc_v1__cl4ea58a5c__r84d0332e1": "owner=KV-OWN-RSTREACH eta=2026-11-25 06:00 | COORD 21:00 look-before-launch: PRECHECK OVERLAP>0 on A5t6 (packed bank u_lpad_i_ectl_Q_N_kf overlaps hard macro kvpc1_f); fix in A5t7 pc family row PC-SPINE+OVERLAP",
-    "kv3_pc_v1__cl4ea58a5c__r877307f5d": "owner=KV-OWN-RSTREACH eta=2026-11-25 06:00 | COORD 21:00 look-before-launch: PRECHECK OVERLAP>0 on A5t6 (packed bank u_lpad_i_ectl_Q_N_kf overlaps hard macro kvpc1_f); fix in A5t7 pc family row PC-SPINE+OVERLAP",
-    "kv3_pc_v1__cl4ea58a5c__r884969661": "owner=KV-OWN-RSTREACH eta=2026-11-25 06:00 | COORD 21:00 look-before-launch: PRECHECK OVERLAP>0 on A5t6 (packed bank u_lpad_i_ectl_Q_N_kf overlaps hard macro kvpc1_f); fix in A5t7 pc family row PC-SPINE+OVERLAP",
-    "kv3_pc_v1__cl4ea58a5c__r8afe1e027": "owner=KV-OWN-RSTREACH eta=2026-11-25 06:00 | COORD 21:00 look-before-launch: PRECHECK OVERLAP>0 on A5t6 (packed bank u_lpad_i_ectl_Q_N_kf overlaps hard macro kvpc1_f); fix in A5t7 pc family row PC-SPINE+OVERLAP",
-    "kv3_pc_v1__cl4ea58a5c__r8c9cba7ae": "owner=KV-OWN-RSTREACH eta=2026-11-25 06:00 | COORD 21:00 look-before-launch: PRECHECK OVERLAP>0 on A5t6 (packed bank u_lpad_i_ectl_Q_N_kf overlaps hard macro kvpc1_f); fix in A5t7 pc family row PC-SPINE+OVERLAP",
-    "kv3_pc_v1__cl4ea58a5c__r8ef700d7c": "owner=KV-OWN-RSTREACH eta=2026-11-25 06:00 | COORD 21:00 look-before-launch: PRECHECK OVERLAP>0 on A5t6 (packed bank u_lpad_i_ectl_Q_N_kf overlaps hard macro kvpc1_f); fix in A5t7 pc family row PC-SPINE+OVERLAP",
-    "kv3_hgi_v5": "owner=KV-RSTREACH eta=2026-11-25 06:00 | A5t6 plan unchanged for hgi_v5; D29 kit 1124042059 GRT overflow 22308 flat at it 60 (DESIGN); waits A5t7 HGI-FAM row",
-    "kv3_pc__cl254f2e73__r872e39b5a": "owner=KV-OWN-RSTREACH eta=2026-11-25 06:00 | COORD 18:0x anti-churn: live A5t5 private kit (epyc10 *_11241711xx) can still sign off; A5t6 same spine form (PC-SPINE A5t7 row); relaunch only if that kit FAILs",
-    "kv3_pc__cl254f2e73__r8b421e514": "owner=KV-OWN-RSTREACH eta=2026-11-25 06:00 | COORD 18:0x anti-churn: live A5t5 private kit (epyc10 *_11241711xx) can still sign off; A5t6 same spine form (PC-SPINE A5t7 row); relaunch only if that kit FAILs",
-    "kv3_pc__cl5a95b461__r85c02c25c": "owner=KV-OWN-RSTREACH eta=2026-11-25 06:00 | COORD 18:0x anti-churn: live A5t5 private kit (epyc10 *_11241711xx) can still sign off; A5t6 same spine form (PC-SPINE A5t7 row); relaunch only if that kit FAILs",
-    "kv3_pc__cl5a95b461__r882954158": "owner=KV-OWN-RSTREACH eta=2026-11-25 06:00 | COORD 18:0x anti-churn: live A5t5 private kit (epyc10 *_11241711xx) can still sign off; A5t6 same spine form (PC-SPINE A5t7 row); relaunch only if that kit FAILs",
-    "kv3_pv_v3": "owner=KV-ALLFIX eta=2026-11-25 12:00 | COORD anti-churn: live private A5t5 kit kv3_pv_v3_1124133023 at goal route (runitem-kv3_pv_v3, CTS); A5t6 relaunch only if it FAILs",
-    "kv3_pc_v1__cl7f648944__r8e7d31598": "owner=KV-OWN-RSTREACH eta=2026-11-25 08:00 | FABLE-RC-KV 11-25: cl7f fails place on packed bank vs explicit reservation; no new cl7f launches until PCFIX-ALL (A5t8 row 1) lands",
-    "kv3_pc_v1__cl7f648944__r8f64f1de3": "owner=KV-OWN-RSTREACH eta=2026-11-25 08:00 | FABLE-RC-KV 11-25: cl7f fails place on packed bank vs explicit reservation; no new cl7f launches until PCFIX-ALL (A5t8 row 1) lands",
-    "kv3_hg": "owner=KV-OWN-HG-R2 eta=2026-11-25 10:00 | COORD flow review 11-25 01:0x: no new hg launches on A5t6/A5t7 base (GRT overflow flat 42-43k) until A5t8 carries HEAD-WGATE; live kits keep running",
-    "kv3_hg_v1": "owner=KV-OWN-HG-R2 eta=2026-11-25 10:00 | COORD flow review 11-25 01:0x: no new hg launches on A5t6/A5t7 base (GRT overflow flat 42-43k) until A5t8 carries HEAD-WGATE; live kits keep running",
-    "kv3_hg_v1__r889141819": "owner=KV-OWN-HG-R2 eta=2026-11-25 10:00 | COORD flow review 11-25 01:0x: no new hg launches on A5t6/A5t7 base (GRT overflow flat 42-43k) until A5t8 carries HEAD-WGATE; live kits keep running",
-    "kv3_hg_v1__r88f4bfb40": "owner=KV-OWN-HG-R2 eta=2026-11-25 10:00 | COORD flow review 11-25 01:0x: no new hg launches on A5t6/A5t7 base (GRT overflow flat 42-43k) until A5t8 carries HEAD-WGATE; live kits keep running",
-    "kv3_hg_v1__r8dffc461a": "owner=KV-OWN-HG-R2 eta=2026-11-25 10:00 | COORD flow review 11-25 01:0x: no new hg launches on A5t6/A5t7 base (GRT overflow flat 42-43k) until A5t8 carries HEAD-WGATE; live kits keep running",
-    "kv3_hg_v1p2": "owner=KV-OWN-HG-R2 eta=2026-11-25 10:00 | COORD flow review 11-25 01:0x: no new hg launches on A5t6/A5t7 base (GRT overflow flat 42-43k) until A5t8 carries HEAD-WGATE; live kits keep running",
-    "kv3_hg_v1p3": "owner=KV-OWN-HG-R2 eta=2026-11-25 10:00 | COORD flow review 11-25 01:0x: no new hg launches on A5t6/A5t7 base (GRT overflow flat 42-43k) until A5t8 carries HEAD-WGATE; live kits keep running",
-    "kv3_hg_v1p3__r81da466fe": "owner=KV-OWN-HG-R2 eta=2026-11-25 10:00 | COORD flow review 11-25 01:0x: no new hg launches on A5t6/A5t7 base (GRT overflow flat 42-43k) until A5t8 carries HEAD-WGATE; live kits keep running",
-    "kv3_hg_v1p3__r838481cd7": "owner=KV-OWN-HG-R2 eta=2026-11-25 10:00 | COORD flow review 11-25 01:0x: no new hg launches on A5t6/A5t7 base (GRT overflow flat 42-43k) until A5t8 carries HEAD-WGATE; live kits keep running",
-    "kv3_hg_v1p5": "owner=KV-OWN-HG-R2 eta=2026-11-25 10:00 | COORD flow review 11-25 01:0x: no new hg launches on A5t6/A5t7 base (GRT overflow flat 42-43k) until A5t8 carries HEAD-WGATE; live kits keep running",
-    "kv3_hg_v3": "owner=KV-OWN-HG-R2 eta=2026-11-25 10:00 | COORD flow review 11-25 01:0x: no new hg launches on A5t6/A5t7 base (GRT overflow flat 42-43k) until A5t8 carries HEAD-WGATE; live kits keep running",
-    "kv3_pv_v8": "owner=FP-CONVERGE-KV eta=2026-11-25 09:00 reason=known-structural | COORD 03:5x OWNERS-SWEEP: street_lane_demand 1.16 on A5t8 dry (>1.0); fix ESTRIP+VODCH 07:00; place-only probe on the A5t8 bind",
-    "kv3_pv_v1n": "owner=FP-CONVERGE-KV eta=2026-11-25 09:00 reason=known-structural | COORD 03:5x OWNERS-SWEEP: street_lane_demand 2.68; fix V1NSITE + 267.84um growth die-row (A5t9); place-only probe on the A5t8 bind",
-    "kv3_pv_v3n": "owner=FP-CONVERGE-KV eta=2026-11-25 09:00 reason=known-structural | COORD 03:5x OWNERS-SWEEP: street_lane_demand 3.54; fix A5t7+row probe / ESTRIP+VODCH; place-only probe on the A5t8 bind",
-    "kv3_pv_v7e": "owner=FP-CONVERGE-KV eta=2026-11-25 09:00 reason=known-structural | COORD 03:5x OWNERS-SWEEP: place PLAN AUTO-GEOM fail on A5t6, not in clean census; place-only probe on A5t8 decides; place-only probe on the A5t8 bind"
+    "kv3_hg": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_hg_v1__r889141819": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_hg_v1__r88f4bfb40": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_hg_v1__r8dffc461a": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_hg_v1p2": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_hg_v1p3__r81da466fe": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_hg_v1p3__r838481cd7": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_hg_v1p3__r8c662a835": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_hg_v1p4": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_hg_v1p5": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_hg_v1p6": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_hg_v3": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_hgi": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_hgi_v1__cl141fc26e": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_hgi_v1__cl42bc8b12": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_hgi_v2__cl2862d491": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_hgi_v2__cle0015330": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_hgi_v3": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_hgi_v4": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_hgi_v5": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_hgi_v6": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_hgi_v7": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_hgi_v8": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_hroot": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_hub_C": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_hub_Ei": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_hub_Eo": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_hub_Wi": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_hub_Wo": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_io_cor": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_io_cor_v1": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_io_ft": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_io_ft_v1": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_pc__cl254f2e73__r872e39b5a": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_pc__cl254f2e73__r8b421e514": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_pc__cl5a95b461__r85c02c25c": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_pc__cl5a95b461__r882954158": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_pc_v1__cl23f6a148": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_pc_v1__cl4ea58a5c__r828e1c2a5": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_pc_v1__cl4ea58a5c__r84d0332e1": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_pc_v1__cl4ea58a5c__r877307f5d": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_pc_v1__cl4ea58a5c__r884969661": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_pc_v1__cl4ea58a5c__r8afe1e027": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_pc_v1__cl4ea58a5c__r8c9cba7ae": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_pc_v1__cl4ea58a5c__r8ef700d7c": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_pc_v1__cl7f648944__r817e6c402": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_pc_v1__cl7f648944__r825eb3cd0": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_pc_v1__cl7f648944__r8422a4b86": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_pc_v1__cl7f648944__r87bd89c1f": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_pc_v1__cl7f648944__r8898d69cf": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_pc_v1__cl7f648944__r8b2213035": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_pc_v1__cl7f648944__r8c6505067": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_pc_v1__cl7f648944__r8d9b5d53e": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_pc_v1__cl7f648944__r8e08b358d": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_pc_v1__cl7f648944__r8e7d31598": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_pc_v1__cl7f648944__r8f64f1de3": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_pc_v3": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_pv": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_pv_v1": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_pv_v12": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_pv_v12e": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_pv_v1e": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_pv_v1n": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_pv_v2": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_pv_v2e": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_pv_v2n": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_pv_v2ne": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_pv_v3": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_pv_v3e": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_pv_v3n": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_pv_v3ne": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_pv_v4": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_pv_v4e": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_pv_v4n": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_pv_v4ne": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_pv_v5": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_pv_v5e": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_pv_v5n": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_pv_v5ne": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_pv_v6": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_pv_v6e": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_pv_v6n": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_pv_v6ne": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_pv_v7": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_pv_v7e": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_pv_v8": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_pv_v8e": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_pve": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_sys_SD": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_sys_SD_v1": "owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted",
+    "kv3_sys_c": "owner=KV-INT-R3 eta=2026-11-30 09:00 | SYSC-SEATKEY measured: gen_lint seat_miss FAIL, 8 UNKNOWN u_d2d_kv.u_core.u_reset_regions.rst_n[4]__rs* keys (REVIEW-NOW-KV relaunch 18:20); fix in the 11-30 09:00 compose. + owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted"
    },
    "work_root": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave",
    "retry_fix": {
@@ -1059,6 +1104,169 @@
      "OT_GEN_M8_GRANT": "1"
     },
     "qkd_kvs_pc_h_head_p": {
+     "OT_GEN_M8_GRANT": "1"
+    },
+    "kv3_hg_v1__r889141819": {
+     "OT_GEN_M8_GRANT": "1",
+     "OT_GRT_TRANSITION_MODE": "edge_outline",
+     "OT_LAND_RESERVE": 1
+    },
+    "kv3_hg_v1__r88f4bfb40": {
+     "OT_GEN_M8_GRANT": "1",
+     "OT_GRT_TRANSITION_MODE": "edge_outline",
+     "OT_LAND_RESERVE": 1
+    },
+    "kv3_hg_v1__r8dffc461a": {
+     "OT_GEN_M8_GRANT": "1",
+     "OT_GRT_TRANSITION_MODE": "edge_outline",
+     "OT_LAND_RESERVE": 1
+    },
+    "kv3_hg_v1p3__r81da466fe": {
+     "OT_GEN_M8_GRANT": "1",
+     "OT_GRT_TRANSITION_MODE": "edge_outline",
+     "OT_LAND_RESERVE": 1
+    },
+    "kv3_hg_v1p3__r838481cd7": {
+     "OT_GEN_M8_GRANT": "1",
+     "OT_GRT_TRANSITION_MODE": "edge_outline",
+     "OT_LAND_RESERVE": 1
+    },
+    "kv3_hg_v1p3__r8c662a835": {
+     "OT_GEN_M8_GRANT": "1",
+     "OT_GRT_TRANSITION_MODE": "edge_outline",
+     "OT_LAND_RESERVE": 1
+    },
+    "kv3_pc__cl254f2e73__r872e39b5a": {
+     "OT_GEN_M8_GRANT": "1"
+    },
+    "kv3_pc__cl254f2e73__r8b421e514": {
+     "OT_GEN_M8_GRANT": "1"
+    },
+    "kv3_pc__cl5a95b461__r85c02c25c": {
+     "OT_GEN_M8_GRANT": "1"
+    },
+    "kv3_pc__cl5a95b461__r882954158": {
+     "OT_GEN_M8_GRANT": "1"
+    },
+    "kv3_pc_v1__cl4ea58a5c__r828e1c2a5": {
+     "OT_GEN_M8_GRANT": "1"
+    },
+    "kv3_pc_v1__cl4ea58a5c__r84d0332e1": {
+     "OT_GEN_M8_GRANT": "1"
+    },
+    "kv3_pc_v1__cl4ea58a5c__r877307f5d": {
+     "OT_GEN_M8_GRANT": "1"
+    },
+    "kv3_pc_v1__cl4ea58a5c__r884969661": {
+     "OT_GEN_M8_GRANT": "1"
+    },
+    "kv3_pc_v1__cl4ea58a5c__r8afe1e027": {
+     "OT_GEN_M8_GRANT": "1"
+    },
+    "kv3_pc_v1__cl4ea58a5c__r8c9cba7ae": {
+     "OT_GEN_M8_GRANT": "1"
+    },
+    "kv3_pc_v1__cl4ea58a5c__r8ef700d7c": {
+     "OT_GEN_M8_GRANT": "1"
+    },
+    "kv3_pc_v1__cl7f648944__r817e6c402": {
+     "OT_GEN_M8_GRANT": "1"
+    },
+    "kv3_pc_v1__cl7f648944__r825eb3cd0": {
+     "OT_GEN_M8_GRANT": "1"
+    },
+    "kv3_pc_v1__cl7f648944__r8422a4b86": {
+     "OT_GEN_M8_GRANT": "1"
+    },
+    "kv3_pc_v1__cl7f648944__r87bd89c1f": {
+     "OT_GEN_M8_GRANT": "1"
+    },
+    "kv3_pc_v1__cl7f648944__r8898d69cf": {
+     "OT_GEN_M8_GRANT": "1"
+    },
+    "kv3_pc_v1__cl7f648944__r8b2213035": {
+     "OT_GEN_M8_GRANT": "1"
+    },
+    "kv3_pc_v1__cl7f648944__r8c6505067": {
+     "OT_GEN_M8_GRANT": "1"
+    },
+    "kv3_pc_v1__cl7f648944__r8d9b5d53e": {
+     "OT_GEN_M8_GRANT": "1"
+    },
+    "kv3_pc_v1__cl7f648944__r8e08b358d": {
+     "OT_GEN_M8_GRANT": "1"
+    },
+    "kv3_pc_v1__cl7f648944__r8e7d31598": {
+     "OT_GEN_M8_GRANT": "1"
+    },
+    "kv3_pc_v1__cl7f648944__r8f64f1de3": {
+     "OT_GEN_M8_GRANT": "1"
+    },
+    "kv3_pv_v12e": {
+     "OT_GEN_M8_GRANT": "1",
+     "OT_LAND_RESERVE": "1",
+     "OT_PLACE_MAX_FANOUT": "32"
+    },
+    "kv3_pv_v1e": {
+     "OT_GEN_M8_GRANT": "1",
+     "OT_LAND_RESERVE": "1",
+     "OT_PLACE_MAX_FANOUT": "32"
+    },
+    "kv3_pv_v2e": {
+     "OT_GEN_M8_GRANT": "1",
+     "OT_PLACE_MAX_FANOUT": "32"
+    },
+    "kv3_pv_v2ne": {
+     "OT_GEN_M8_GRANT": "1",
+     "OT_PLACE_MAX_FANOUT": "32"
+    },
+    "kv3_pv_v3e": {
+     "OT_GEN_M8_GRANT": "1",
+     "OT_PLACE_MAX_FANOUT": "32"
+    },
+    "kv3_pv_v3ne": {
+     "OT_GEN_M8_GRANT": "1",
+     "OT_LAND_RESERVE": "1",
+     "OT_PLACE_MAX_FANOUT": "32"
+    },
+    "kv3_pv_v4e": {
+     "OT_GEN_M8_GRANT": "1",
+     "OT_PLACE_MAX_FANOUT": "32"
+    },
+    "kv3_pv_v4ne": {
+     "OT_GEN_M8_GRANT": "1",
+     "OT_LAND_RESERVE": "1",
+     "OT_PLACE_MAX_FANOUT": "32"
+    },
+    "kv3_pv_v5e": {
+     "OT_GEN_M8_GRANT": "1",
+     "OT_PLACE_MAX_FANOUT": "32"
+    },
+    "kv3_pv_v5ne": {
+     "OT_GEN_M8_GRANT": "1",
+     "OT_LAND_RESERVE": "1",
+     "OT_PLACE_MAX_FANOUT": "32"
+    },
+    "kv3_pv_v6e": {
+     "OT_GEN_M8_GRANT": "1",
+     "OT_PLACE_MAX_FANOUT": "32"
+    },
+    "kv3_pv_v6ne": {
+     "OT_GEN_M8_GRANT": "1",
+     "OT_LAND_RESERVE": "1",
+     "OT_PLACE_MAX_FANOUT": "32"
+    },
+    "kv3_pv_v7e": {
+     "OT_GEN_M8_GRANT": "1",
+     "OT_PLACE_MAX_FANOUT": "32"
+    },
+    "kv3_pv_v8e": {
+     "OT_GEN_M8_GRANT": "1",
+     "OT_GRT_TRANSITION_MODE": "edge_outline",
+     "OT_PLACE_MAX_FANOUT": "32",
+     "OT_POROUS_VIEWS": "all"
+    },
+    "kv3_pve": {
      "OT_GEN_M8_GRANT": "1"
     }
    },
@@ -5645,31 +5853,6 @@
    "src_manifest": true,
    "hold_records": [
     {
-     "id": "KV-C2100D-HUB-WI-PLACE",
-     "owner": "KV-INT-R2",
-     "cause": "Native cell-cap and blocked southeast macro corridor",
-     "plan_sha": "5bee15cebae2954460d596d7f85af41cac82fc7db1a8fbc5bd7f1a4be012e5f6",
-     "items": [
-      "kv3_hub_Wi"
-     ],
-     "reason": "owner=KV-INT-R2 eta=2026-11-27 09:00 | Preserve the confirmed native cell-cap and southeast core_peer/re_tx choke hold until the X743 source ages and exact placement review close.",
-     "release": []
-    },
-    {
-     "id": "KV-C2100D-OUTER-HUBS-ROUTE",
-     "owner": "KV-INT-R2",
-     "route": true,
-     "cause": "Measured outer-hub macro-side access and routing demand",
-     "plan_sha": "5bee15cebae2954460d596d7f85af41cac82fc7db1a8fbc5bd7f1a4be012e5f6",
-     "items": [
-      "kv3_hub_Eo",
-      "kv3_hub_Wi",
-      "kv3_hub_Wo"
-     ],
-     "reason": "owner=KV-INT-R2 eta=2026-11-27 09:00 | Eo/Wi placed BAD and Wo aisle burden remain. Require exact changed checkpoint, independent geometry review and applicable propagated timing.",
-     "release": []
-    },
-    {
      "id": "KV-C2100F-SYSC-SEATKEY",
      "owner": "KV-INT-R3",
      "cause": "SEATKEY6 reset-region relay re-seat on kv3_sys_c not yet proven at kit gen_lint (seat_miss)",
@@ -5678,17 +5861,6 @@
       "kv3_sys_c"
      ],
      "reason": "owner=KV-INT-R3 eta=2026-11-29 21:00 | Hold kv3_sys_c from kit volume until the first sys_c kit passes gen_lint seat_miss.",
-     "release": []
-    },
-    {
-     "id": "KV-C2100F-HROOT-VISUAL",
-     "owner": "KV-INT-R3",
-     "cause": "kv3_hroot plan visual verdict BAD",
-     "plan_sha": "e87c759f3a230d3f3de94e95e65bebe9f4c695f57191828ce9447f9cdc50fda4",
-     "items": [
-      "kv3_hroot"
-     ],
-     "reason": "owner=KV-INT-R3 eta=2026-11-29 21:00 | Hold kv3_hroot on the BAD plan-visual verdict until a structural fix and a fresh GOOD review.",
      "release": []
     }
    ],
@@ -6394,6 +6566,92 @@
      "since": 1795971600.0,
      "why": "P-APPLY-GUARD-SIGNED-TYPE (KV-INT-R3 11-28): signed on D, core8n changes its clock/reset block (PV-RESET, R-TAPREACH); take_states excludes SIGNED, so a current-plan re-sign is needed"
     }
+   },
+   "hold_records_released_kvintr3_1129": [
+    {
+     "id": "KV-C2100D-HUB-WI-PLACE",
+     "owner": "KV-INT-R2",
+     "cause": "Native cell-cap and blocked southeast macro corridor",
+     "plan_sha": "5bee15cebae2954460d596d7f85af41cac82fc7db1a8fbc5bd7f1a4be012e5f6",
+     "items": [
+      "kv3_hub_Wi"
+     ],
+     "reason": "owner=KV-INT-R2 eta=2026-11-27 09:00 | Preserve the confirmed native cell-cap and southeast core_peer/re_tx choke hold until the X743 source ages and exact placement review close.",
+     "release": []
+    },
+    {
+     "id": "KV-C2100D-OUTER-HUBS-ROUTE",
+     "owner": "KV-INT-R2",
+     "route": true,
+     "cause": "Measured outer-hub macro-side access and routing demand",
+     "plan_sha": "5bee15cebae2954460d596d7f85af41cac82fc7db1a8fbc5bd7f1a4be012e5f6",
+     "items": [
+      "kv3_hub_Eo",
+      "kv3_hub_Wi",
+      "kv3_hub_Wo"
+     ],
+     "reason": "owner=KV-INT-R2 eta=2026-11-27 09:00 | Eo/Wi placed BAD and Wo aisle burden remain. Require exact changed checkpoint, independent geometry review and applicable propagated timing.",
+     "release": []
+    },
+    {
+     "id": "KV-C2100F-HROOT-VISUAL",
+     "owner": "KV-INT-R3",
+     "cause": "kv3_hroot plan visual verdict BAD",
+     "plan_sha": "e87c759f3a230d3f3de94e95e65bebe9f4c695f57191828ce9447f9cdc50fda4",
+     "items": [
+      "kv3_hroot"
+     ],
+     "reason": "owner=KV-INT-R3 eta=2026-11-29 21:00 | Hold kv3_hroot on the BAD plan-visual verdict until a structural fix and a fresh GOOD review.",
+     "release": []
+    }
+   ],
+   "hold_items_released_kvintr3_1129": {
+    "kv3_hgi": "owner=KV-ALLFIX eta=2026-11-24 11:00 | A5t4 TAPSPLIT-HGPV row changes this type; held until the KV event carries A5t4, then lifted (COORD 09:1x). Prior: KV-D25e3 retained e50e0f9be689 geometry fails and exact corrected post-place TT -349.66 ps below -300. Hold new picks until D26 or changed geometry review. | Current KV-D28 disposition owner=OPUS-FIX-KV-HG-R8 eta=2026-11-23 14:00 (KV-D29 cut review). D29 A needs the changed HG street and reset-seat form in the exact integrated bind, then a new rendered placement with the failed reach corrected.",
+    "kv3_hgi_v7": "owner=KV-ALLFIX eta=2026-11-24 11:00 | A5t4 TAPSPLIT-HGPV row changes this type; held until the KV event carries A5t4, then lifted (COORD 09:1x). Prior: KV-D25e3 attempt 5 repeats captured collector_tree reset identity mismatch at gen. Hold new picks until coherent D26 bind. | Current KV-D28 disposition owner=OPUS-FIX-KV-HG-R8 eta=2026-11-23 14:00 (KV-D29 cut review). D29 A needs an exact current collector_tree bind and a clean reset identity at GEN for v7 or its successor; use the changed placed review before route.",
+    "kv3_hg_v1p3__r8c662a835": "owner=KV-ALLFIX eta=2026-11-25 12:00 | COORD 18:0x anti-churn: live kit can still sign off (wave A5t5 a1 ENQUEUED route); A5t6 relaunch only if that kit FAILs",
+    "kv3_hg_v1p4": "owner=KV-ALLFIX eta=2026-11-25 12:00 | COORD 18:0x anti-churn: live kit can still sign off (wave A5t5 a3 ENQUEUED route); A5t6 relaunch only if that kit FAILs",
+    "kv3_hgi_v6": "owner=KV-ALLFIX eta=2026-11-25 12:00 | COORD 18:0x anti-churn: live kit can still sign off (wave A5t5 a2 ENQUEUED route); A5t6 relaunch only if that kit FAILs",
+    "kv3_hgi_v8": "owner=KV-ALLFIX eta=2026-11-25 12:00 | COORD 18:0x anti-churn: live kit can still sign off (wave A5t5 a1 ENQUEUED route); A5t6 relaunch only if that kit FAILs",
+    "kv3_hroot": "owner=KV-ALLFIX eta=2026-11-25 12:00 | COORD 18:0x anti-churn: live kit can still sign off (wave A5t5 a1 ENQUEUED route); A5t6 relaunch only if that kit FAILs",
+    "kv3_hub_Eo": "owner=KV-ALLFIX eta=2026-11-25 12:00 | COORD 18:0x anti-churn: live kit can still sign off (wave A5t5 a2 RUNNING); A5t6 relaunch only if that kit FAILs",
+    "kv3_hg_v1p6": "owner=KV-ALLFIX eta=2026-11-25 12:00 | COORD 18:0x anti-churn: live kit can still sign off (KV-ALLFIX private A5t3 kit running); A5t6 relaunch only if that kit FAILs",
+    "kv3_pv_v1": "owner=KV-ALLFIX eta=2026-11-25 12:00 | COORD 18:0x anti-churn: live kit can still sign off (KV-ALLFIX private A5t3 kit running); A5t6 relaunch only if that kit FAILs",
+    "kv3_pv_v5ne": "owner=KV-ALLFIX eta=2026-11-25 12:00 | COORD 18:0x anti-churn: live kit can still sign off (KV-ALLFIX private A5t3 kit running); A5t6 relaunch only if that kit FAILs",
+    "kv3_hub_C": "owner=KV-ALLFIX eta=2026-11-25 12:00 | COORD 18:0x anti-churn: live kit can still sign off (KV-ALLFIX private A5t5 kit qwen_kvsys_kv3_hub_C_1124144556 running (rt 9fb45997, seam file)); A5t6 relaunch only if that kit FAILs",
+    "kv3_hgi_v2__cl2862d491": "owner=KV-ALLFIX eta=2026-11-25 12:00 | COORD 18:0x anti-churn: live kit can still sign off (KV-RSTREACH combo kit (HEADLEG2+HGI-LEAF = A5t6 rows) running); A5t6 relaunch only if that kit FAILs",
+    "kv3_phy_v1": "owner=KV-ALLFIX eta=2026-11-25 12:00 | A5t6 gate PRE GENDRY: clock landing observer cannot find qkd_seq_core_static_s in kv3_hub_C sources (COORD: hold only the GENDRY type); phy_v1 already counted signed",
+    "kv3_hub_Wo": "owner=KV-OWN-HUB-R2 eta=2026-11-25 12:00 | COORD 18:5x: hub_Wo relaunch gates on a placement probe of HUB-EPZO + ECH/PINS (KV-OWN-HUB-R2); live A5t5 hub_Wo kits keep going",
+    "kv3_pc_v1__cl23f6a148": "owner=KV-OWN-RSTREACH eta=2026-11-25 06:00 | COORD 21:00 look-before-launch: PRECHECK OVERLAP>0 on A5t6 (packed bank u_lpad_i_ectl_Q_N_kf overlaps hard macro kvpc1_f); fix in A5t7 pc family row PC-SPINE+OVERLAP",
+    "kv3_pc_v1__cl4ea58a5c__r828e1c2a5": "owner=KV-OWN-RSTREACH eta=2026-11-25 06:00 | COORD 21:00 look-before-launch: PRECHECK OVERLAP>0 on A5t6 (packed bank u_lpad_i_ectl_Q_N_kf overlaps hard macro kvpc1_f); fix in A5t7 pc family row PC-SPINE+OVERLAP",
+    "kv3_pc_v1__cl4ea58a5c__r84d0332e1": "owner=KV-OWN-RSTREACH eta=2026-11-25 06:00 | COORD 21:00 look-before-launch: PRECHECK OVERLAP>0 on A5t6 (packed bank u_lpad_i_ectl_Q_N_kf overlaps hard macro kvpc1_f); fix in A5t7 pc family row PC-SPINE+OVERLAP",
+    "kv3_pc_v1__cl4ea58a5c__r877307f5d": "owner=KV-OWN-RSTREACH eta=2026-11-25 06:00 | COORD 21:00 look-before-launch: PRECHECK OVERLAP>0 on A5t6 (packed bank u_lpad_i_ectl_Q_N_kf overlaps hard macro kvpc1_f); fix in A5t7 pc family row PC-SPINE+OVERLAP",
+    "kv3_pc_v1__cl4ea58a5c__r884969661": "owner=KV-OWN-RSTREACH eta=2026-11-25 06:00 | COORD 21:00 look-before-launch: PRECHECK OVERLAP>0 on A5t6 (packed bank u_lpad_i_ectl_Q_N_kf overlaps hard macro kvpc1_f); fix in A5t7 pc family row PC-SPINE+OVERLAP",
+    "kv3_pc_v1__cl4ea58a5c__r8afe1e027": "owner=KV-OWN-RSTREACH eta=2026-11-25 06:00 | COORD 21:00 look-before-launch: PRECHECK OVERLAP>0 on A5t6 (packed bank u_lpad_i_ectl_Q_N_kf overlaps hard macro kvpc1_f); fix in A5t7 pc family row PC-SPINE+OVERLAP",
+    "kv3_pc_v1__cl4ea58a5c__r8c9cba7ae": "owner=KV-OWN-RSTREACH eta=2026-11-25 06:00 | COORD 21:00 look-before-launch: PRECHECK OVERLAP>0 on A5t6 (packed bank u_lpad_i_ectl_Q_N_kf overlaps hard macro kvpc1_f); fix in A5t7 pc family row PC-SPINE+OVERLAP",
+    "kv3_pc_v1__cl4ea58a5c__r8ef700d7c": "owner=KV-OWN-RSTREACH eta=2026-11-25 06:00 | COORD 21:00 look-before-launch: PRECHECK OVERLAP>0 on A5t6 (packed bank u_lpad_i_ectl_Q_N_kf overlaps hard macro kvpc1_f); fix in A5t7 pc family row PC-SPINE+OVERLAP",
+    "kv3_hgi_v5": "owner=KV-RSTREACH eta=2026-11-25 06:00 | A5t6 plan unchanged for hgi_v5; D29 kit 1124042059 GRT overflow 22308 flat at it 60 (DESIGN); waits A5t7 HGI-FAM row",
+    "kv3_pc__cl254f2e73__r872e39b5a": "owner=KV-OWN-RSTREACH eta=2026-11-25 06:00 | COORD 18:0x anti-churn: live A5t5 private kit (epyc10 *_11241711xx) can still sign off; A5t6 same spine form (PC-SPINE A5t7 row); relaunch only if that kit FAILs",
+    "kv3_pc__cl254f2e73__r8b421e514": "owner=KV-OWN-RSTREACH eta=2026-11-25 06:00 | COORD 18:0x anti-churn: live A5t5 private kit (epyc10 *_11241711xx) can still sign off; A5t6 same spine form (PC-SPINE A5t7 row); relaunch only if that kit FAILs",
+    "kv3_pc__cl5a95b461__r85c02c25c": "owner=KV-OWN-RSTREACH eta=2026-11-25 06:00 | COORD 18:0x anti-churn: live A5t5 private kit (epyc10 *_11241711xx) can still sign off; A5t6 same spine form (PC-SPINE A5t7 row); relaunch only if that kit FAILs",
+    "kv3_pc__cl5a95b461__r882954158": "owner=KV-OWN-RSTREACH eta=2026-11-25 06:00 | COORD 18:0x anti-churn: live A5t5 private kit (epyc10 *_11241711xx) can still sign off; A5t6 same spine form (PC-SPINE A5t7 row); relaunch only if that kit FAILs",
+    "kv3_pv_v3": "owner=KV-ALLFIX eta=2026-11-25 12:00 | COORD anti-churn: live private A5t5 kit kv3_pv_v3_1124133023 at goal route (runitem-kv3_pv_v3, CTS); A5t6 relaunch only if it FAILs",
+    "kv3_pc_v1__cl7f648944__r8e7d31598": "owner=KV-OWN-RSTREACH eta=2026-11-25 08:00 | FABLE-RC-KV 11-25: cl7f fails place on packed bank vs explicit reservation; no new cl7f launches until PCFIX-ALL (A5t8 row 1) lands",
+    "kv3_pc_v1__cl7f648944__r8f64f1de3": "owner=KV-OWN-RSTREACH eta=2026-11-25 08:00 | FABLE-RC-KV 11-25: cl7f fails place on packed bank vs explicit reservation; no new cl7f launches until PCFIX-ALL (A5t8 row 1) lands",
+    "kv3_hg": "owner=KV-OWN-HG-R2 eta=2026-11-25 10:00 | COORD flow review 11-25 01:0x: no new hg launches on A5t6/A5t7 base (GRT overflow flat 42-43k) until A5t8 carries HEAD-WGATE; live kits keep running",
+    "kv3_hg_v1": "owner=KV-OWN-HG-R2 eta=2026-11-25 10:00 | COORD flow review 11-25 01:0x: no new hg launches on A5t6/A5t7 base (GRT overflow flat 42-43k) until A5t8 carries HEAD-WGATE; live kits keep running",
+    "kv3_hg_v1__r889141819": "owner=KV-OWN-HG-R2 eta=2026-11-25 10:00 | COORD flow review 11-25 01:0x: no new hg launches on A5t6/A5t7 base (GRT overflow flat 42-43k) until A5t8 carries HEAD-WGATE; live kits keep running",
+    "kv3_hg_v1__r88f4bfb40": "owner=KV-OWN-HG-R2 eta=2026-11-25 10:00 | COORD flow review 11-25 01:0x: no new hg launches on A5t6/A5t7 base (GRT overflow flat 42-43k) until A5t8 carries HEAD-WGATE; live kits keep running",
+    "kv3_hg_v1__r8dffc461a": "owner=KV-OWN-HG-R2 eta=2026-11-25 10:00 | COORD flow review 11-25 01:0x: no new hg launches on A5t6/A5t7 base (GRT overflow flat 42-43k) until A5t8 carries HEAD-WGATE; live kits keep running",
+    "kv3_hg_v1p2": "owner=KV-OWN-HG-R2 eta=2026-11-25 10:00 | COORD flow review 11-25 01:0x: no new hg launches on A5t6/A5t7 base (GRT overflow flat 42-43k) until A5t8 carries HEAD-WGATE; live kits keep running",
+    "kv3_hg_v1p3": "owner=KV-OWN-HG-R2 eta=2026-11-25 10:00 | COORD flow review 11-25 01:0x: no new hg launches on A5t6/A5t7 base (GRT overflow flat 42-43k) until A5t8 carries HEAD-WGATE; live kits keep running",
+    "kv3_hg_v1p3__r81da466fe": "owner=KV-OWN-HG-R2 eta=2026-11-25 10:00 | COORD flow review 11-25 01:0x: no new hg launches on A5t6/A5t7 base (GRT overflow flat 42-43k) until A5t8 carries HEAD-WGATE; live kits keep running",
+    "kv3_hg_v1p3__r838481cd7": "owner=KV-OWN-HG-R2 eta=2026-11-25 10:00 | COORD flow review 11-25 01:0x: no new hg launches on A5t6/A5t7 base (GRT overflow flat 42-43k) until A5t8 carries HEAD-WGATE; live kits keep running",
+    "kv3_hg_v1p5": "owner=KV-OWN-HG-R2 eta=2026-11-25 10:00 | COORD flow review 11-25 01:0x: no new hg launches on A5t6/A5t7 base (GRT overflow flat 42-43k) until A5t8 carries HEAD-WGATE; live kits keep running",
+    "kv3_hg_v3": "owner=KV-OWN-HG-R2 eta=2026-11-25 10:00 | COORD flow review 11-25 01:0x: no new hg launches on A5t6/A5t7 base (GRT overflow flat 42-43k) until A5t8 carries HEAD-WGATE; live kits keep running",
+    "kv3_pv_v8": "owner=FP-CONVERGE-KV eta=2026-11-25 09:00 reason=known-structural | COORD 03:5x OWNERS-SWEEP: street_lane_demand 1.16 on A5t8 dry (>1.0); fix ESTRIP+VODCH 07:00; place-only probe on the A5t8 bind",
+    "kv3_pv_v1n": "owner=FP-CONVERGE-KV eta=2026-11-25 09:00 reason=known-structural | COORD 03:5x OWNERS-SWEEP: street_lane_demand 2.68; fix V1NSITE + 267.84um growth die-row (A5t9); place-only probe on the A5t8 bind",
+    "kv3_pv_v3n": "owner=FP-CONVERGE-KV eta=2026-11-25 09:00 reason=known-structural | COORD 03:5x OWNERS-SWEEP: street_lane_demand 3.54; fix A5t7+row probe / ESTRIP+VODCH; place-only probe on the A5t8 bind",
+    "kv3_pv_v7e": "owner=FP-CONVERGE-KV eta=2026-11-25 09:00 reason=known-structural | COORD 03:5x OWNERS-SWEEP: place PLAN AUTO-GEOM fail on A5t6, not in clean census; place-only probe on A5t8 decides; place-only probe on the A5t8 bind"
    }
   },
   "s81": {
