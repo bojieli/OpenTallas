@@ -55,6 +55,22 @@ def test_merge_record_escapes_bus_bit_names(tmp_path):
     assert json.loads('"' + out + '"') == name
 
 
+def test_every_trial_repairs_its_inputs_and_is_undone_when_worse():
+    """C-REGDUP-INPUT-UNBUFFERED (hd_serdes, CTS setup -45 -> -547 ps): clones loaded unbuffered input nets."""
+    import re
+    rd = (HERE / "regdup.tcl").read_text()
+    loop = rd[rd.index("foreach f $rd_sel {"):]
+    assert loop.index("drives async set / reset pins") < loop.index("dbDatabase_beginEco")
+    assert loop.index("dbDatabase_beginEco") < loop.index("odb::dbInst_destroy $b")
+    assert loop.index("foreach nn [rd_in_nets $f] { lappend fix") < loop.index("rd_repair_nets") < loop.index("rd_worse $before $after")
+    assert loop.index("rd_worse $before $after") < loop.index("lappend rd_records")
+    body = loop[loop.index("dbDatabase_beginEco"):loop.index("odb::dbDatabase_endEco $rd_block\n  puts [format \"REGDUP ACCEPT")]
+    assert body.count("rd_undo") == 3                     # port refusal, under-threshold skip, rejection
+    refuse = next(l for l in rd.splitlines() if l.startswith("set rd_refuse "))
+    pat = refuse[refuse.index("{(") + 1:refuse.rindex("}]")]
+    assert re.search(pat, r"u_phy.u_link.rs_r\[1\]$_DFF_PN0_") and not re.search(pat, r"u_core.users_r\[1\]$_DFF_P_")
+
+
 def test_plan_schema_accepts_the_regdup_key():
     """gen phys refused partition_types.<t>.regdup as an unknown key (HEAD-EAST-R5 11-29 08:09), so no plan could tune it."""
     import schema as S

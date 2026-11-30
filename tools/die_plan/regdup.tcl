@@ -7,6 +7,11 @@
 #      radius <= RD_RADIUS um);
 #   3. the flop (and its QN inverter) is cloned once per extra cluster: same master, same D / CLK / reset / scan nets, the
 #      cluster's loads move to the clone's output net, the clone sits at the cluster centroid (PLACED; DPL legalises);
+#   Guard (C-REGDUP-INPUT-UNBUFFERED 11-29, hd_serdes CTS -45 -> -547 ps): a clone adds a load to every input net of its
+#   original, and nothing later in the kit buffers them.  So the clones' input and output nets are repaired here, and each
+#   flop is a trial: it is kept only if TT setup TNS or worst slack (placement RC) improves and neither they nor the
+#   slew-violation count get worse, else it is put back (odb ECO undo).  Reset sources (any load on an async set / reset pin) are refused
+#   outright (TOOL-RESET's).
 #   4. a merge record (JSON) lists original -> clones for LEC guidance (TOOL-LECGUIDE): every clone is the same function of
 #      the same input nets, so sequential equivalence holds with the clones merged into the original.
 # Refused: dont_touch flops or nets, names of stations / relays / reset relays / synchronisers / keep registers
@@ -17,7 +22,7 @@ set rd_cap [rd_env RD_CAP 32]
 set rd_radius [rd_env RD_RADIUS 150]
 set rd_fanout [rd_env RD_FANOUT 64]
 set rd_bbox [rd_env RD_BBOX_UM 300]
-set rd_refuse [rd_env RD_REFUSE_RE {(^|[./])(u_ist_|u_y_|u_lk_|u_rr|rrl|u_lpad|lpad_|u_rs|u_rst|rst_|reset|sync|u_sync|meta|u_bin_|u_bout_|u_fl_|relay|u_st_|u_lst_|_st[0-9]|keep)}]
+set rd_refuse [rd_env RD_REFUSE_RE {(^|[./])(u_ist_|u_y_|u_lk_|u_rr|rrl|u_lpad|lpad_|u_rs|u_rst|rst_|reset|sync|u_sync|meta|u_bin_|u_bout_|u_fl_|relay|u_st_|u_lst_|_st[0-9]|keep)|(^|[./])rs_[a-z](\\|\[|\$)}]
 # in-kit (gen_phys regdup_cfg, pre_cts.tcl): runs only while config.mk exports OT_REGDUP = 1
 if {[rd_env RD_INKIT 0] eq "1" && !([info exists ::env(OT_REGDUP)] && $::env(OT_REGDUP) eq "1")} {
   puts "OT_REGDUP skip: OT_REGDUP is not 1 in this kit"
@@ -175,6 +180,43 @@ proc rd_clone_inst {inst name x y} {
   return $c
 }
 
+proc rd_is_async_pin {it} { return [regexp {^(RESET|SET)N?$} [[$it getMTerm] getName]] }
+# non-clock signal input nets of a flop: what every clone loads a second time
+proc rd_in_nets {inst} {
+  set out {}
+  foreach it [$inst getITerms] {
+    if {[$it getSigType] ne "SIGNAL" || ![$it isInputSignal] || [$it isClocked]} continue
+    set n [$it getNet]
+    if {$n ne "NULL" && [$n getSigType] ne "CLOCK"} { lappend out $n }
+  }
+  return $out
+}
+proc rd_repair_nets {names} {
+  # rsz wants STA net handles; the map is rebuilt each call (trials create and undo nets, a cached one goes stale)
+  set map [dict create]
+  foreach s [get_nets -hierarchical *] { dict set map [[sta::sta_to_db_net $s] getName] $s }
+  set wl [rsz::check_max_wire_length [sta::distance_ui_sta 0] false]
+  foreach nm $names {
+    if {![dict exists $map $nm]} { error "REGDUP: net $nm not found for repair" }
+    rsz::repair_net_cmd [dict get $map $nm] $wl 0.0 0.0
+  }
+}
+proc rd_score {} {
+  estimate_parasitics -placement
+  return [list [sta::total_negative_slack -max] [sta::worst_slack -max] [sta::max_slew_violation_count]]
+}
+proc rd_worse {before after} {
+  lassign $before t0 w0 s0
+  lassign $after t1 w1 s1
+  if {$t1 < $t0 - 1.0 || $w1 < $w0 - 1.0 || $s1 > $s0} { return 1 }   ;# ps (asap7 time unit)
+  # no measurable gain: keep the netlist as it was rather than carry clones for nothing
+  return [expr {!($t1 > $t0 + 1.0 || $w1 > $w0 + 1.0)}]   ;# a slew count alone is not a gain
+}
+proc rd_undo {} {
+  odb::dbDatabase_endEco $::rd_block
+  odb::dbDatabase_undoEco $::rd_block
+}
+set rd_rejected {}
 set rd_records {}
 set rd_added 0
 set rd_cells0 [llength [$rd_block getInsts]]
@@ -232,6 +274,15 @@ foreach f $rd_sel {
     if {[rd_env RD_AUTO 0] ne "1"} { puts [format "REGDUP SKIP %s: final loads %d bbox %.0f um under threshold (%d / %d), untouched" $fn $pn $php $rd_fanout $rd_bbox] }
     continue
   }
+  set async 0
+  foreach it $pl { if {[rd_is_async_pin $it]} { set async 1; break } }
+  if {$async} { puts "REGDUP REFUSE $fn: drives async set / reset pins (reset source, TOOL-RESET)"; continue }
+  set in_dnt 0
+  foreach n [rd_in_nets $f] { if {[$n isDoNotTouch]} { set in_dnt 1 } }
+  if {$in_dnt} { puts "REGDUP REFUSE $fn: input net dont_touch (its extra clone loads could not be buffered)"; continue }
+  set before [rd_score]
+  odb::dbDatabase_beginEco $rd_block
+  set added0 $rd_added
   # 1. flatten repair trees below the flop output and below a single QN inverter
   set inv ""
   set qs [rd_sinks $qn]
@@ -263,7 +314,7 @@ foreach f $rd_sel {
   set inv ""
   if {[llength $qs] == 1 && [rd_is_inv [[lindex $qs 0] getInst]]} { set inv [[lindex $qs 0] getInst] }
   set lnet [expr {$inv ne "" ? [[lindex [rd_out_iterm $inv] 0] getNet] : $qn}]
-  if {[llength [$lnet getBTerms]]} { puts "REGDUP REFUSE $fn: load net reaches a port"; continue }
+  if {[llength [$lnet getBTerms]]} { puts "REGDUP REFUSE $fn: load net reaches a port"; rd_undo; continue }
   set loads [rd_sinks $lnet]
   set n [llength $loads]
   set pts {}
@@ -273,6 +324,7 @@ foreach f $rd_sel {
   set hp [expr {$n ? ([tcl::mathfunc::max {*}$xs] - [tcl::mathfunc::min {*}$xs] + [tcl::mathfunc::max {*}$ys] - [tcl::mathfunc::min {*}$ys]) : 0}]
   if {$n < $rd_fanout || $hp < $rd_bbox} {
     if {[rd_env RD_AUTO 0] ne "1"} { puts [format "REGDUP SKIP %s: loads %d bbox %.0f um under threshold (%d / %d)" $fn $n $hp $rd_fanout $rd_bbox] }
+    rd_undo
     continue
   }
   lassign [rd_cluster $pts $rd_cap $rd_radius] cs asg worst
@@ -307,6 +359,26 @@ foreach f $rd_sel {
     lappend clones $cn
     incr rd_added
   }
+  # repair what the trial loaded (the original's inputs) and created (clone output nets), then judge it
+  set fix {}
+  foreach it [$lnet getITerms] { if {[$it isOutputSignal]} { lappend fix [$lnet getName] } }
+  foreach c $clones { foreach o [rd_out_iterm [$rd_block findInst $c]] { lappend fix [[$o getNet] getName] } }
+  foreach c $invs { foreach o [rd_out_iterm [$rd_block findInst $c]] { lappend fix [[$o getNet] getName] } }
+  foreach nn [rd_in_nets $f] { lappend fix [$nn getName] }
+  estimate_parasitics -placement
+  rd_repair_nets [lsort -unique $fix]
+  set after [rd_score]
+  if {[rd_worse $before $after]} {
+    puts [format "REGDUP REJECT %s: %d clones are worse or gain nothing (tns %.4g -> %.4g, wns %.4g -> %.4g, slew violations %d -> %d), undone" \
+      $fn [llength $clones] [lindex $before 0] [lindex $after 0] [lindex $before 1] [lindex $after 1] [lindex $before 2] [lindex $after 2]]
+    rd_undo
+    set rd_added $added0
+    lappend rd_rejected [format {"%s"} [rd_js $fn]]
+    continue
+  }
+  odb::dbDatabase_endEco $rd_block
+  puts [format "REGDUP ACCEPT %s: tns %.4g -> %.4g, wns %.4g -> %.4g, slew violations %d -> %d" \
+    $fn [lindex $before 0] [lindex $after 0] [lindex $before 1] [lindex $after 1] [lindex $before 2] [lindex $after 2]]
   puts [format "REGDUP %s loads %d bbox %.0f um -> %d clusters (radius <= %.0f um), %d clones%s" $fn $n $hp $k $worst [llength $clones] [expr {$inv ne "" ? " + inverters" : ""}]]
   lappend rd_records [format {{"orig": "%s", "orig_inv": "%s", "loads": %d, "bbox_um": %.1f, "clusters": %d, "clones": [%s], "inv_clones": [%s]}} \
     [rd_js $fn] [expr {$inv ne "" ? [rd_js [$inv getName]] : ""}] $n $hp $k [join [lmap c $clones {format {"%s"} [rd_js $c]}] ", "] [join [lmap c $invs {format {"%s"} [rd_js $c]}] ", "]]
@@ -324,8 +396,8 @@ set rd_cells1 [llength [$rd_block getInsts]]
 puts [format "REGDUP added %d cells (%d -> %d, +%.3f%%), %d flops duplicated" $rd_added $rd_cells0 $rd_cells1 [expr {100.0 * ($rd_cells1 - $rd_cells0) / max(1, $rd_cells0)}] [llength $rd_records]]
 if {[rd_env RD_RECORD ""] ne ""} {
   set fh [open [rd_env RD_RECORD ""] w]
-  puts $fh [format {{"schema": "regdup.merge.v1", "equivalence": "each clone (and its inverter clone) has the master and every input net of its original; merge clones into the original for LEC", "cells_before": %d, "cells_after": %d, "census": {"flops": %d, "few_loads": %d, "clustered": %d, "name_refused": %d, "fanout": %d, "bbox_um": %g, "top": [%s]}, "merges": [%s]}} \
-    $rd_cells0 $rd_cells1 [dict get $rd_cn flops] [dict get $rd_cn few_loads] [dict get $rd_cn clustered] [dict get $rd_cn name_refused] $rd_fanout $rd_bbox [join $rd_topj ", "] [join $rd_records ",\n  "]]
+  puts $fh [format {{"schema": "regdup.merge.v1", "equivalence": "each clone (and its inverter clone) has the master and every input net of its original; merge clones into the original for LEC", "cells_before": %d, "cells_after": %d, "rejected": [%s], "census": {"flops": %d, "few_loads": %d, "clustered": %d, "name_refused": %d, "fanout": %d, "bbox_um": %g, "top": [%s]}, "merges": [%s]}} \
+    $rd_cells0 $rd_cells1 [join $rd_rejected ", "] [dict get $rd_cn flops] [dict get $rd_cn few_loads] [dict get $rd_cn clustered] [dict get $rd_cn name_refused] $rd_fanout $rd_bbox [join $rd_topj ", "] [join $rd_records ",\n  "]]
   close $fh
 }
 if {[llength $rd_records]} {
