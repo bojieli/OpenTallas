@@ -163,12 +163,13 @@ def test_unit_carries_kit_routed_lec_and_sidecar_row(tmp_path, monkeypatch):
     def scan():
         r = subprocess.run([sys.executable, '-I', '-', 'scan', json.dumps(dict(hours=1, roots=[str(tmp_path / 'claude')]))], input=AE.PROBE, text=True, capture_output=True, env=env, check=True)
         return next((json.loads(l) for l in r.stdout.splitlines() if l.startswith('{')), None)
-    assert scan() is None                                   # COORD 11-29: no EQUIVALENT routed LEC, no export
+    assert scan()['lec_status'] == 'NONE'                   # OWNER 11-29: LEC status is metadata, never an exclusion
     time.sleep(0.05)
     (kit / 'lec_routed_relec1122').mkdir()
     bad = kit / 'lec_routed_relec1122' / 'lec.json'
     bad.write_text(json.dumps(dict(verdict='NOT EQUIVALENT')))
-    assert scan() is None                                   # a non-EQUIVALENT proof never exports
+    u = scan()
+    assert u['lec_status'] == 'NOT EQUIVALENT' and u['lec'] is None and 'lec.json' not in {f for _, f in u['files']}
     body = json.dumps(dict(verdict='EQUIVALENT', counts=dict(compare_points=7, proved=7)))
     bad.write_text(body)
     u = scan()
@@ -186,7 +187,7 @@ def test_unit_carries_kit_routed_lec_and_sidecar_row(tmp_path, monkeypatch):
     assert c[0] == u['record'] and c[1] == u['odb_sha'] and c[2] == u['shas']['lec.json'] and c[3] == 'EQUIVALENT' and c[4] == '7' and c[5] == 'size'
     assert AE.lec_index_row(dict(u, lec=None)) == ''
     os.utime(bad, (1, 1))                                                                       # older than 6_final.v: not picked up
-    assert scan() is None
+    assert scan()['lec'] is None
 
 
 def test_pending_late_lec_probe_checks_exact_routed_identity(tmp_path):

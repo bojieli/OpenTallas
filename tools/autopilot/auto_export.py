@@ -206,8 +206,10 @@ def foreign_local_odb(rec, so):
         return True
     except (OSError, ValueError, AttributeError, TypeError):
         return False
-def unit(so, hint=None):
-    if private_report(so):
+def unit(so, hint=None, counted=False):
+    # counted=True: the release counter already credits this record (its pending-archive list, or a released hold), so the export judges only the
+    # record's own numbers (OWNER 11-29: routed + viewable + passing timing; verdict string / probe-through / port hold / LEC are metadata).
+    if not counted and private_report(so):
         return dict(signoff=so, err="DO_NOT_COUNT sign-off")
     try:
         raw = open(so, "rb").read(); rec = json.loads(raw)
@@ -215,9 +217,9 @@ def unit(so, hint=None):
         return dict(signoff=so, err="unreadable: %%s" %% str(e)[:120])
     o = dict(signoff=so, record=hashlib.sha256(raw).hexdigest(), name=rec.get("name"), generated=rec.get("generated"),
              rec_host=rec.get("host"), profile=rec.get("profile"), verdict=rec.get("verdict"), hint=hint or {})
-    if os.path.basename(so) == "diagnostic_signoff.json" or diagnostic_signoff(so, o["record"]):
+    if not counted and (os.path.basename(so) == "diagnostic_signoff.json" or diagnostic_signoff(so, o["record"])):
         o["err"] = "diagnostic sign-off receipt"; return o
-    if not (rec.get("profile") == "minimal" and rec.get("verdict") == "SIGNED"):
+    if not counted and not (rec.get("profile") == "minimal" and rec.get("verdict") == "SIGNED"):
         o["err"] = "not R-MINIMAL SIGNED"; return o
     _why = r_minimal_measured(rec)
     if _why:
@@ -292,15 +294,21 @@ def unit(so, hint=None):
             same = bool(nl) and any(os.path.getsize(x) == os.path.getsize(os.path.join(dbd, "6_final.v")) for x in nl)
             files.append((os.path.dirname(q), "lec.json")); have_f.add("lec.json")
             lec_info = dict(src=q, verdict="EQUIVALENT", counts=j.get("counts"), identity="size" if same else "mtime")
-    # COORD 11-29: no export without an EQUIVALENT routed LEC (slw_hc3__cld86a7ad4__pvfd488b8f went out as signed with an UNPROVEN one).  A unit
-    # whose LEC has not finished is left on the host; the next scan takes it once the proof is there.
-    if lec_info is None:
-        try:
-            own = json.load(open(os.path.join(sod, "lec.json"))).get("verdict")
-        except (OSError, ValueError, AttributeError):
-            own = None
-        if own != "EQUIVALENT":
-            o["err"] = "no EQUIVALENT routed LEC (%%s)" %% (own or "none found"); return o
+    # OWNER 11-29 ~22:20 (supersedes the COORD 11-29 EQUIVALENT-only export gate): the LEC status is metadata of the record, never an exclusion and
+    # never overwritten.  lec_status = the proof beside the record, else the newest routed lec.json of the kit, else NONE.
+    lec_status = "EQUIVALENT" if lec_info else None
+    if lec_status is None:
+        own = [os.path.join(sod, "lec.json")] + [q for r in (inp.get("kit"), os.path.dirname(sod)) if r and os.path.isdir(r)
+               for pat in ("lec_routed*", "lec") for q in glob.glob(os.path.join(r, pat, "lec.json"))]
+        own = [q for q in own if os.path.isfile(q)]
+        if own:
+            q = own[0] if own[0] == os.path.join(sod, "lec.json") else max(own, key=os.path.getmtime)
+            try:
+                lec_status = str(json.load(open(q)).get("verdict") or "NO-VERDICT")
+            except (OSError, ValueError, AttributeError):
+                lec_status = "UNREADABLE"
+        else:
+            lec_status = "NONE"
     vt = 0
     for vr in [x for x in (os.path.join(sod, "view"), os.path.join(sod, "views"), os.path.join(os.path.dirname(sod), "view"), os.path.join(os.path.dirname(sod), "views"),
                            os.path.join(dbd, "view"), os.path.join(dbd, "views"), os.path.join(inp.get("kit") or "/nonexistent", "views")) if os.path.isdir(x)]:
@@ -332,7 +340,7 @@ def unit(so, hint=None):
     tt = ((rec.get("checks") or {}).get("setup_tt") or {}).get("wns_ps")
     ff = ((rec.get("checks") or {}).get("hold_ff") or {}).get("wns_ps")
     o.update(odb=os.path.realpath(odb), odb_size=os.path.getsize(odb), odb_mtime=os.path.getmtime(odb), files=files,
-             display=disp, top=top_of(rec, so), tt=tt, ff=ff, drc=((rec.get("route") or {}).get("drc")), lec=lec_info)
+             display=disp, top=top_of(rec, so), tt=tt, ff=ff, drc=((rec.get("route") or {}).get("drc")), lec=lec_info, lec_status=lec_status)
     return o
 def sha(p, cache):
     st = os.stat(p); k = "%%s|%%d|%%d" %% (p, st.st_size, int(st.st_mtime))
@@ -351,6 +359,10 @@ if mode == "spool":
         u["spool"] = f
         try: u["spool_age_s"] = round(time.time() - os.path.getmtime(os.path.join(SPOOL, f)), 1)
         except OSError: pass
+        print(json.dumps(u), flush=True)
+elif mode == "counted":
+    for so in arg["paths"]:
+        u = unit(so, counted=True) if os.path.isfile(so) else dict(signoff=so, err="signoff.json gone")
         print(json.dumps(u), flush=True)
 elif mode == "scan":
     cut = time.time() - arg["hours"] * 3600
@@ -434,7 +446,8 @@ elif mode == "late-lec":
             print(json.dumps(evidence), flush=True)
 elif mode == "signoff-source":
     so = arg["signoff"]
-    if private_report(so):
+    released = bool(arg.get("counted"))     # the counter credits it: a DO_NOT_COUNT / diagnostic marker no longer holds the copy
+    if not released and private_report(so):
         print(json.dumps(dict(state="diagnostic")))
         sys.exit()
     if os.path.isfile(so):
@@ -443,7 +456,7 @@ elif mode == "signoff-source":
         state = "ready" if actual_record == arg["record"] else "changed"
     else:
         state = "missing"
-    if state != "changed" and diagnostic_signoff(so, arg["record"], arg["odb_sha256"]):
+    if not released and state != "changed" and diagnostic_signoff(so, arg["record"], arg["odb_sha256"]):
         state = "diagnostic"
     print(json.dumps(dict(state=state)))
 elif mode == "evidence":
@@ -558,7 +571,7 @@ def save_ledger(L):
     os.replace(tmp, p)
     pend = [dict(key=k, mode='host' if u['state'] == 'meta' else 'agidock',
                  **{x: u[x] for x in ('die', 'unit', 'element', 'kind', 'record', 'odb_sha', 'odb_size', 'shas', 'src', 'bytes',
-                                      'host', 'files', 'display', 'lec') if x in u})
+                                      'host', 'files', 'display', 'lec', 'counted') if x in u})
             for k, u in L['units'].items() if u.get('state') in ('agi', 'meta')]
     tmp = os.path.join(STATE, 'pending_rtx.json.tmp')
     with open(tmp, 'w') as f:
@@ -675,6 +688,86 @@ def collect(hosts, scan, spool=True):
         return out
     with cf.ThreadPoolExecutor(len(hosts)) as ex:
         return [u for part in ex.map(one, hosts) for u in part]
+
+
+COUNT_CACHE = os.environ.get('OT_COUNT_CACHE', os.path.join(HOME, '.local/state/fleet-viz/release_tree_plan_cache.json'))
+DNC_TSV = os.environ.get('OT_COUNT_DNC', os.path.join(HOME, 'coord/lanes/COUNT-DO-NOT-COUNT.tsv'))
+COUNTED_REF = re.compile(r'^([A-Za-z0-9_.-]+):(/\S+/signoff\.json)(?:\s|$)')
+
+
+def counted_refs(path=None):
+    """-> {(die, element, kind): [(host, signoff), ...]} of the names the release counter credits as signed but no archive holds yet
+    (its pending_archive_types / pending_archive_cores, in the counter's order).  Missing / unreadable cache -> {}."""
+    try:
+        with open(path or COUNT_CACHE) as fh:
+            plans = json.load(fh).get('plans') or {}
+    except (OSError, ValueError, AttributeError):
+        return {}
+    out = {}
+    for e in plans.values():
+        for key, kind in (('pending_archive_types', 't'), ('pending_archive_cores', 'c')):
+            for name, refs in (e.get(key) or {}).items():
+                got = out.setdefault((e.get('die'), name, kind), [])
+                for ref in refs or ():
+                    m = COUNTED_REF.match(ref)
+                    if m and (m[1], m[2]) not in got and not NOT_RECORD.search(m[2]):
+                        got.append((m[1], m[2]))
+    return out
+
+
+def collect_counted(L, hosts, refs=None, probe_fn=None):
+    """one candidate unit per counted-but-unarchived name: the first of the counter's records whose routed DB still exists.  A name with a
+    ledger unit already queued (meta / agi) is left alone."""
+    refs = counted_refs() if refs is None else refs
+    probe_fn = probe_fn or probe
+    queued = {(u.get('die'), u.get('element')) for u in L['units'].values() if u.get('state') in ('agi', 'meta')}
+    refs = {k: v for k, v in refs.items() if (k[0], k[1]) not in queued}
+    by_host = {}
+    for v in refs.values():
+        for h, so in v:
+            if h in hosts:
+                by_host.setdefault(h, []).append(so)
+    got = {}
+    for h, paths in by_host.items():
+        try:
+            for u in probe_fn(h, 'counted', dict(paths=paths)):
+                got[(h, u.get('signoff'))] = dict(u, host=h, via='count', counted=True)
+        except Exception as e:      # noqa: BLE001 -- an unreachable host is retried next tick
+            say('host %s: %s' % (h, e))
+    out = []
+    for (die, name, kind), v in sorted(refs.items()):
+        for ref in v:
+            u = got.get(ref)
+            if u and 'err' not in u:
+                out.append(dict(u, hint=dict(die=die, element=name, kind=kind)))
+                break
+    return out
+
+
+def release_held(L, tsv=None):
+    """a queued unit that a DO_NOT_COUNT marker holds back is released once the central hold list says so: a CLEARED row for its sign-off
+    directory and no HOLD row for it (the count owner's list is the one rule).  -> number of units newly released"""
+    state = collections.defaultdict(set)
+    try:
+        with open(tsv or DNC_TSV) as fh:
+            for ln in fh:
+                f = ln.split('\t')
+                if not ln.startswith('#') and len(f) >= 2 and ':' in f[0]:
+                    state[f[0].strip().rstrip('/')].add(f[1].strip())
+    except OSError:
+        return 0
+    n = 0
+    for u in L['units'].values():
+        if u.get('state') not in ('agi', 'meta') or u.get('counted') or not u.get('signoff') or not u.get('host'):
+            continue
+        d = os.path.dirname(u['signoff'])
+        seen = set()
+        for x in (d, os.path.dirname(d)):
+            seen |= state.get('%s:%s' % (u['host'], x), set())
+        if 'CLEARED' in seen and 'HOLD' not in seen:
+            u['counted'] = True
+            n += 1
+    return n
 
 
 def spool_triage(L, cands, now=None):
@@ -799,7 +892,9 @@ VP_STORE_PY = os.environ.get('OT_VIEWPACK_STORE_PY', '/srv/opentallas-scratch2/c
 VIEWPACK_PER_HOST = 2
 # the hub timer runs with the systemd user PATH (no ~/.local/bin): name ot-run by its path (11-23: every cut failed 'No such file: ot-run')
 OT_RUN = os.environ.get('OT_VIEWPACK_OT_RUN') or shutil.which('ot-run') or os.path.join(HOME, '.local/bin/ot-run')
-VP_ENV_FAIL = ("No such file or directory: 'ot-run'",)   # a hub environment failure, not the job's: never counted as a try
+# environment failures, not the job's: never counted as a try.  11-29: the per-host cut runtime had been cleaned off every build host but the store
+# host, so every cut there ended "exit 127" and two such failures dropped the record from the queue for good.
+VP_ENV_FAIL = ("No such file or directory: 'ot-run'", 'exit 127', 'NOT RUN: SETUP: --dir', 'load cap:')
 VP_VARIANT = re.compile(r"__(a\d+_\d{4}|legalrows_\d+)$")
 
 
@@ -872,8 +967,27 @@ def view_pack_cmds(j):
     return run, pub, w, inc
 
 
+def ensure_vp_runtime(host):
+    """the cut runtime (VP_ROOT/venv + bin/node) of a build host; restored from the store host when it is missing (cleaned scratch, new host).
+    -> None or error text"""
+    test = 'test -x %s/venv/bin/python3 && test -x %s/bin/node' % (shlex.quote(VP_ROOT), shlex.quote(VP_ROOT))
+    if subprocess.run(SSH + [host, test], capture_output=True, timeout=120, stdin=subprocess.DEVNULL).returncode == 0:
+        return None
+    src = subprocess.Popen(SSH + [VP_STORE_HOST, 'tar -C %s -cz venv bin' % shlex.quote(VP_ROOT)], stdout=subprocess.PIPE, stdin=subprocess.DEVNULL)
+    dst = subprocess.run(SSH + [host, 'mkdir -p %s && tar -C %s -xz --skip-old-files && %s' % (shlex.quote(VP_ROOT), shlex.quote(VP_ROOT), test)],
+                         stdin=src.stdout, capture_output=True, timeout=1800)
+    src.stdout.close()
+    src.wait()
+    if src.returncode or dst.returncode:
+        return 'cut runtime restore on %s failed: rc %s/%s (exit 127)' % (host, src.returncode, dst.returncode)
+    return None
+
+
 def view_pack_one(j, state=None):
     """cut one pack on its build host, copy it to the store host, publish; -> (ok, message)"""
+    err = ensure_vp_runtime(j['host'])
+    if err:
+        return False, err
     run, pub, w, inc = view_pack_cmds(j)
     r = subprocess.run(run, capture_output=True, text=True, timeout=12 * 3600, stdin=subprocess.DEVNULL)
     if r.returncode:
@@ -1235,7 +1349,10 @@ def drain(a):
             return
         die, el, kind, how = infer(u, rows)
         u.update(die=die, element=el, kind=kind, how=how, odb_sha=osha, shas=shas, unit='%s__ax_%s' % (el, osha[:10]),
-                 src='%s %s:%s (%s, die by %s) R-MINIMAL SIGNED TT %s FF %s' % (SRC_TAG, u['host'], u['signoff'], u['via'], how, u.get('tt'), ff_text(u)))
+                 src='%s %s:%s (%s, die by %s) R-MINIMAL %s TT %s FF %s LEC %s' % (
+            SRC_TAG, u['host'], u['signoff'], u['via'], how,
+            'SIGNED' if u.get('verdict') in (None, 'SIGNED') else 'COUNTED (record verdict %s)' % u['verdict'], u.get('tt'), ff_text(u),
+            u.get('lec_status') or '-'))
         listed.append(u)
         if a.list_only:
             return
@@ -1250,7 +1367,10 @@ def drain(a):
         L['units'][key] = dict(u, state='meta', agi_at=time.strftime('%Y-%m-%dT%H:%M:%S%z'))
         save_ledger(L)
         finish(L, have)
+    if not a.list_only and release_held(L):
+        save_ledger(L)
     process(collect(hosts, False), 'spool')
+    process(collect_counted(L, hosts), 'counted')   # OWNER 11-29: every counted name is exported, whatever its verdict string
     if scan:
         while not stop[0] and not scan_done.wait(SPOOL_POLL_S):
             last_poll[0] = 0
@@ -1415,7 +1535,7 @@ def rtx_pull(a):
             if signoff:
                 try:
                     state = probe(u['host'], 'signoff-source',
-                                  dict(signoff=signoff, record=u['record'], odb_sha256=u['odb_sha']), timeout=30)
+                                  dict(signoff=signoff, record=u['record'], odb_sha256=u['odb_sha'], counted=bool(u.get('counted'))), timeout=30)
                     if len(state) != 1 or state[0].get('state') != 'ready':
                         say('SIGNOFF SOURCE HOLD', k, state)
                         continue
