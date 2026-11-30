@@ -208,3 +208,23 @@ def test_master_dir_seats_a_first_use_master_no_plan_donor():
     assert h["module"] == "kv_cland_w300_ew_t" and h["param_wrap"]["params"] == PARAMS and h["lef"].endswith("view/kv_cland_w300_ew_t.lef")
     t = {x["name"]: x for x in out["partition_types"]["tgt"]["clock"]["taps"]}["cl_w_bus.clk"]
     assert t["insertion_ps"] == 250.0 and t["budget_owner"] == "SIGNED:kv_cland_w300_ew_t/signoff.json sha256 cd"
+
+
+def test_reseat_without_a_site_keeps_the_old_core_and_failed_bands_are_obstacles():
+    with tempfile.TemporaryDirectory() as d:
+        b = _views(d)
+        first, rep = H.run(plan(), "tgt", RTL, buses=["e_bus"], event="T", bases=b)
+        assert rep["seated"]
+        old = [h for h in first["partition_types"]["tgt"]["hard_cores"] if h["inst"] == "cl_e_bus"]
+        out, rep = H.run(first, "tgt", RTL, buses=["e_bus"], event="R", bases=b, reseat=True, reach=1.0)
+        assert [r["bus"] for r in rep["no_site"]] == ["e_bus"] and not rep["seated"]
+        assert out["partition_types"]["tgt"] == first["partition_types"]["tgt"]        # old core, tap and band kept
+        assert [h for h in out["partition_types"]["tgt"]["hard_cores"] if h["inst"] == "cl_e_bus"] == old
+        # a bus that cannot be seated (odd_bus: no master) keeps its soft band clear of the other seats
+        raw = plan()
+        bands = raw["partition_types"]["tgt"]["clock"]["landing_contract"]["bands"]
+        bands["odd_bus"]["rect_um"] = [30.0, 100.0, 90.0, 180.0]                     # exactly where w_bus wants to sit
+        out, rep = H.run(raw, "tgt", RTL, buses=["w_bus", "odd_bus"], event="T", bases=b)
+    assert [r["bus"] for r in rep["no_master"]] == ["odd_bus"] and [s["bus"] for s in rep["seated"]] == ["w_bus"]
+    x, y = rep["seated"][0]["origin_um"]
+    assert not _overlap([x, y, x + 41.04, y + 67.824], bands["odd_bus"]["rect_um"])

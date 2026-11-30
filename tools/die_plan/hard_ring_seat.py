@@ -264,7 +264,27 @@ def seat(band, cw, ch, W, H, obs, pxy, grid=GRID, halo=HALO, margin=MARGIN, reac
     return None
 
 
-def run(raw, tn, rtl_text, buses=None, auto=False, drop=("NARROW",), grid=GRID, halo=HALO, reach=REACH, event="HARD-RING-SEAT",
+def run(raw, tn, rtl_text, buses=None, auto=False, **kw):
+    """KEEP-UNSEATED (KV-LANDREACH 11-29): a requested ring that ends with no master / site / contract is left EXACTLY as the
+    input plan has it (its hard core under --reseat, else its soft band), and that core / band is an obstacle for the others:
+    the pass reruns without those buses until none fails.  Before, --reseat removed the old core of a ring it then could not
+    place, and other rings were seated over its soft band (KV row L: 22 G0 landing_band_core errors)."""
+    bands = (((raw["partition_types"][tn].get("clock") or {}).get("landing_contract") or {}).get("bands") or {})
+    want = sorted(bands) if auto else list(buses or [])
+    kept = dict(no_master=[], no_site=[], no_contract=[])
+    while True:
+        out, rep = _seat_pass(raw, tn, rtl_text, buses=want, **kw)
+        bad = {r["bus"] for k in kept for r in rep[k]}
+        if not bad:
+            break
+        for k in kept:
+            kept[k] += [r for r in rep[k] if not (auto and k == "no_master" and not r.get("masters_same_params"))]
+        want = [b for b in want if b not in bad]
+    rep.update(kept)
+    return out, rep
+
+
+def _seat_pass(raw, tn, rtl_text, buses=None, auto=False, drop=("NARROW",), grid=GRID, halo=HALO, reach=REACH, event="HARD-RING-SEAT",
         bases=(".",), resite_collector=False, resite_taps=False, plan_path=None, reseat=False, land_reach=0.0, master_dirs=()):
     import cland_band_fit as F
     out = copy.deepcopy(raw)
