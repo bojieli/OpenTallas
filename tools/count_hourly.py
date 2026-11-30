@@ -59,6 +59,11 @@ def dnc_held_units(coord, index_lines, ledger=None):
     try:
         doc = json.loads(Path(ledger or HOME / ".local/state/ot-auto-export/ledger.json").read_text()).get("units") or {}
         units = {u["odb_sha"]: (u.get("host"), u.get("signoff")) for u in doc.values() if isinstance(u, dict) and u.get("odb_sha")}
+        holds += [(u["host"], os.path.dirname(u["signoff"]).rstrip("/") + "/") for u in doc.values()
+                  if isinstance(u, dict) and u.get("known_defect") and u.get("host") and u.get("signoff")]      # OWNER 11-29: auto defect field
+        by_host = {}
+        for h, d in holds:
+            by_host.setdefault(h, []).append(d)
     except (OSError, ValueError, AttributeError):
         pass
     out = set()

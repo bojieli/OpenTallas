@@ -556,6 +556,17 @@ def split_revoked(recs, rows, sha=rec_netlist_sha):
 COUNT_DNC = pathlib.Path(__file__).resolve().parent.parent / 'lanes' / 'COUNT-DO-NOT-COUNT.tsv'
 
 
+def ledger_defect_rows(path=None):
+    """OWNER 11-29: AUTO-EXPORT sets known_defect on a unit from checks that already ran; such a record is held like a KNOWN-DEFECT row."""
+    try:
+        units = json.loads(pathlib.Path(path or pathlib.Path.home() / '.local/state/ot-auto-export/ledger.json').read_text()).get('units') or {}
+    except Exception:
+        return []
+    return [dict(host=u['host'], dir=os.path.dirname(u['signoff']) + '/', state='HOLD', date=str(u.get('generated') or '')[:10],
+                 reason='KNOWN-DEFECT[%s]: set by AUTO-EXPORT: %s' % (u['known_defect'], str(u.get('defect_evidence') or '')[:300]))
+            for u in units.values() if isinstance(u, dict) and u.get('known_defect') and u.get('host') and u.get('signoff')]
+
+
 def dnc_rows(path=None):
     try: lines = pathlib.Path(path or COUNT_DNC).read_text().splitlines()
     except Exception: return []
@@ -566,7 +577,7 @@ def dnc_rows(path=None):
         if len(f) >= 2 and ':' in f[0]:
             h, _, d = f[0].partition(':')
             out.append(dict(host=h, dir=d.rstrip('/') + '/', state=f[1], reason=f[2] if len(f) > 2 else '', date=f[3] if len(f) > 3 else ''))
-    return out
+    return out + ([] if path else ledger_defect_rows())
 
 
 def dnc_hit(r, rows):

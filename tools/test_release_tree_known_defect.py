@@ -18,3 +18,10 @@ def test_defect_hold_keeps_the_class_on_the_retired_record():
     rows = [dict(host="h", dir="/d/", state="HOLD", reason="KNOWN-DEFECT[C-X]: why", date="11-29")]
     kept, gone = p.split_dnc(recs, rows)
     assert not kept and gone[0]["known_defect"] == "C-X"
+
+
+def test_auto_export_defect_field_is_held(tmp_path):
+    led = tmp_path / "ledger.json"
+    led.write_text('{"units": {"a": {"host": "h", "signoff": "/d/signoff.json", "known_defect": "C-PG-OPEN-SUPPLY"}, "b": {"host": "h", "signoff": "/e/signoff.json"}}}')
+    rows = p.ledger_defect_rows(led)
+    assert len(rows) == 1 and rows[0]["dir"] == "/d/" and rows[0]["state"] == "HOLD" and rows[0]["reason"].startswith("KNOWN-DEFECT[C-PG-OPEN-SUPPLY]")
