@@ -2,3 +2,5 @@ order	row	state	note
 1	hg_ft3_notch_fam.py	ADOPTED scoped (KV-HGHI 4e6bb070ccb, plan 441ea60218f6, 11 hg_v types)	imports hg_ft3_notch_fam_types.py; row-meta intended_drops epyc9:KV-HGHI-CLOSURE-1130/fam/row-meta-fam.json
 2	rows_kv_pv_rx_local_v2.py	ADOPTED scoped (KV-INT-R4 0407b696005, plan 724aadca548e, kv3_pv_v2e,v3ne,v4e,v6e)	env KV_PV_RX_RTL_ROOT=<base bind>/rtl
 3	join_strip_row.py	PENDING row gate (epyc7 kv-street-v4e-c2live3b-1201); NOT adopted	after row 2; row-meta epyc7:kv-street-r3-v4e/c2live_1130/row-meta-v4e.json; compose only if the gate is READY
+4	clock.spine.tree_of_record	ADD in the next composition (DIE-TIMING e26a tree; die clock rows only, no type input)	intel2:/srv/opentallas-scratch2/claude/kv-int-r4/next_compose_1201/tor_kv_c0d7.tar.zst -> plan_of_record/clock_tor_c0d7/ (sha12 tree 6ba553b36867, ctree 0040bce7488a, spef 8a4c257c2575); value in TREE_OF_RECORD.json
+5	tap_offset/tap_window-recut	DEFERRED (KV-INT-R4 12-01): not in the next composition	would re-sign 78 types; measured die gap in hub_Wi is block/core (-86.4 ps, clock damage 9.3 ps). Recut once, after the KV kit wave has signed results, for the types whose arrival then fails
