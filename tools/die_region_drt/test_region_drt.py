@@ -29,6 +29,13 @@ class FullDieRoute(unittest.TestCase):
         self.assertIn('set_routing_layers -signal M2-M9', t)
         self.assertNotIn('extract_parasitics', t)
 
+    def test_only_clock_reservations_are_removed(self):
+        rects = [('M8', 0, 10, 1000, 11),      # PG stripe
+                 ('M8', 100, 20, 300, 21),     # clock reservation, horizontal
+                 ('M9', 50, 100, 51, 400),     # clock reservation, vertical
+                 ('M7', 5, 5, 13, 40)]         # band share on a signal layer
+        self.assertEqual(r.clock_reservations(rects, 1000, 1000), [1, 2])
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -21,6 +21,12 @@ them no standard-cell pin of the die clock has an access point (DRT-0073). Both 
 `run.sh` also writes router-gcell guides (below). The M1 access guides of the die GRT move to M3 (same direction), so
 that DRT's bottom routing layer can stay M2 (DRT-0155 for M1 guides below it; DRT-0218 if they are lifted to M2).
 
+## Clock reservations
+
+The die GRT blocks the clock tree's own M8/M9 tracks (`die_trial.reserve_rects`) so signals avoid them. Those pieces are
+not metal and they block the clock net in detailed route, so both routes remove the M8/M9 obstructions that are not
+die-spanning PG stripes. Consequence: the detailed route does not apply the clock's non-default spacing.
+
 ## Router gcell and memory
 
 DRT takes its gcell from the guides / the database gcell grid and sizes each worker (7 x 7 gcells) by it. The die GRT

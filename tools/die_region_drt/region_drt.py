@@ -277,6 +277,30 @@ def guide_strips(box, horizontal, g):
     return [(x0, a, x1, b) if along_x else (a, y0, b, y1) for a, b in zip(edges, edges[1:])]
 
 
+def clock_reservations(rects, die_w, die_h):
+    """indices of the die clock's track reservations among (layer, x0, y0, x1, y1) die obstructions: the M8/M9 pieces
+    that are not die-spanning PG stripes (die_trial.reserve_rects, the clock wire's own NDR footprint)"""
+    return [i for i, (l, x0, y0, x1, y1) in enumerate(rects)
+            if l in ('M8', 'M9') and x1 - x0 < die_w / 2 and y1 - y0 < die_h / 2]
+
+
+def drop_clock_reservations(odb, block):
+    """The reservations keep signals off the clock's tracks in the GRT.  They are not metal: in detailed route they
+    block the clock net itself (shorts / spacing against 'obstruction' at its taps and cells), so remove them."""
+    if not any(i.getName().startswith('ck_') for i in block.getInsts()):
+        return 0
+    obs = list(block.getObstructions())
+    rects = []
+    for o in obs:
+        b = o.getBBox()
+        rects.append((b.getTechLayer().getName(), b.xMin(), b.yMin(), b.xMax(), b.yMax()))
+    die = block.getDieArea()
+    drop = clock_reservations(rects, die.dx(), die.dy())
+    for i in drop:
+        odb.dbObstruction_destroy(obs[i])
+    return len(drop)
+
+
 def set_gcell_grid(odb, block, g):
     """replace the die GRT's gcell grid (DRT reads it from the database) by a g pitch from the die origin"""
     die = block.getDieArea()
@@ -301,6 +325,7 @@ def prep():
     restore_pin_tracks(odb, block, db.getTech(), dbu)
     g = int(round(DRT_GCELL * dbu))
     set_gcell_grid(odb, block, g)
+    print('DRD_PREP clock reservation obstructions removed', drop_clock_reservations(odb, block), flush=True)
     tech = db.getTech()
     m2, m3 = tech.findLayer('M2'), tech.findLayer('M3')
     n0 = n1 = nets = 0
@@ -347,6 +372,7 @@ def cut():
     x0, y0, x1, y1 = max(x0, die.xMin()), max(y0, die.yMin()), min(x1, die.xMax()), min(y1, die.yMax())
     tech = db.getTech()
     restore_pin_tracks(odb, block, tech, dbu)
+    print('DRD clock reservation obstructions removed', drop_clock_reservations(odb, block), flush=True)
     layers = {l.getName(): l for l in tech.getLayers() if l.getType() == 'ROUTING'}
     hdir = {n: l.getDirection() == 'HORIZONTAL' for n, l in layers.items()}
     lvl = {n: l.getRoutingLevel() for n, l in layers.items()}
