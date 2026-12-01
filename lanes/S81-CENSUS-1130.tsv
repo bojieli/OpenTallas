@@ -1,0 +1,356 @@
+type	family	cause_class	hold_owner	lane_now	running_job	cause
+bk_sel__t2	misc	OVERFLOW		NONE		global route congestion, overflow 5097; TT setup -83.6 at cts: [ERROR GRT-0116] Global routing finished with congestion. Check the congestio
+col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97	col-crs4	SETUP	S81-CRS4	S81-CRS4		TT setup estimate -277.35 ps after GRT: stopped by the pre-route triage (limit -150), not routed
+col_h10_r0_p1__t1__cl574cc59d__pv67036687	col-crs4	SETUP	die-hold	S81-CRS4		TT setup estimate -343.81 ps after GRT: stopped by the pre-route triage (limit -150), not routed
+col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f	col-crs4	OVERFLOW	die-hold	S81-CRS4		global route congestion, overflow 1; TT setup 56.6 at cts: [ERROR GRT-0232] Routing congestion too high. Check the congestion heatmap in the
+col_h10_r0_p1__t1__cl574cc59d__pvd7af8531	col-crs4	SETUP	die-hold	S81-CRS4		TT setup -144.4 ps at grt (not routed)
+col_h10_r0_p1__t1__cl574cc59d__pvf60ac9dc	col-crs4	SETUP	die-hold	S81-CRS4		TT setup estimate -404.44 ps after GRT: stopped by the pre-route triage (limit -150), not routed
+col_h10_r0_p1__t1__cl911743eb	col-crs4	SETUP	S81-INT-R3	S81-CRS4		TT setup -634.2 ps at place (not routed)
+col_h10_r0_p4__t1__pv07945c1e	col-crs4	SETUP	S81-CRS4	S81-CRS4		TT setup estimate -196.15 ps after GRT: stopped by the pre-route triage (limit -150), not routed
+col_h10_r0_p4__t1__pv5b623e07	col-crs4	SETUP	S81-INT-R3	S81-CRS4		TT setup estimate -175.60 ps after GRT: stopped by the pre-route triage (limit -150), not routed
+col_h10_r0_p4__t1__pvc9270d09	col-crs4	SETUP	S81-CRS4	S81-CRS4		TT setup estimate -182.86 ps after GRT: stopped by the pre-route triage (limit -150), not routed
+col_h10_r0_p4__t1__pvcc166a6d	col-crs4	SETUP	S81-CRS4	S81-CRS4		TT setup estimate -161.21 ps after GRT: stopped by the pre-route triage (limit -150), not routed
+col_h10_r0_p4__t1__pvd11cc58b	col-crs4	SETUP	S81-CRS4	S81-CRS4		TT setup -289.9 ps at cts (not routed)
+col_h10_r0_p4__t1__pvd8c0565f	col-crs4	SETUP	S81-INT-R3	S81-CRS4		TT setup estimate -171.61 ps after GRT: stopped by the pre-route triage (limit -150), not routed
+col_h10_r1__t1__cl95b37463__pv0713a75a	col	OVERFLOW	S81-INT-R3	S81-CRS4		global route congestion, overflow 44569; TT setup -957.5 at cts: [ERROR GRT-0116] Global routing finished with congestion. Check the congest
+col_h10_r1__t1__cl95b37463__pv1a6ec9c2	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h10_r1__t1__cl95b37463__pv69c7e9a6	col	SETUP	S81-INT-R3	S81-CRS4		TT setup -147.4 ps (limit -42); also FF internal hold -3.0 ps
+col_h10_r1__t1__cl95b37463__pv6a7ae122	col	OVERFLOW	S81-INT-R3	S81-CRS4		global route congestion, overflow 3040; TT setup -36.7 at cts: [ERROR GRT-0116] Global routing finished with congestion. Check the congestio
+col_h10_r1__t1__cl95b37463__pv74ebbc00	col	OVERFLOW	S81-INT-R3	S81-CRS4		global route congestion, overflow 44569; TT setup -957.5 at cts: [ERROR GRT-0116] Global routing finished with congestion. Check the congest
+col_h10_r1__t1__cl95b37463__pv799da6f8	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h10_r1__t1__cl95b37463__pv86f5e3b9	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h10_r1__t1__cl95b37463__pva3a8bfd1	col	OVERFLOW	S81-INT-R3	S81-CRS4		global route congestion, overflow 2660; TT setup -7.3 at cts: [ERROR GRT-0116] Global routing finished with congestion. Check the congestion
+col_h10_r1__t1__cl95b37463__pvce76611c	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h10_r1__t1__cl95b37463__pve28d14fa	col	OVERFLOW	S81-INT-R3	S81-CRS4		global route congestion, overflow 42103; TT setup -980.1 at cts: [ERROR GRT-0116] Global routing finished with congestion. Check the congest
+col_h10_r1__t1__cl95b37463__pvf724da2a	col	OVERFLOW	S81-INT-R3	S81-CRS4		global route congestion, overflow 44569; TT setup -957.5 at cts: [ERROR GRT-0116] Global routing finished with congestion. Check the congest
+col_h10_r1__t1__cld01bb4ae	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h10_r2__t1__cl1f5d6c2a__pv0c1de895	col	KNOWN-DEFECT	S81-INT-R3	S81-CRS4	epyc8 s81crs4-parent-bind-chain-1130 (M3 pair)	KNOWN-DEFECT[C-HIDDEN-MACRO-SHORT] record held (owner 11-29: signed off needs no known defect)
+col_h10_r2__t1__cl1f5d6c2a__pv16277ca6	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h10_r2__t1__cl1f5d6c2a__pv418d3dc0	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h10_r2__t1__cl1f5d6c2a__pvcd889288	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h10_r2__t1__cl1f5d6c2a__pvec003743	col	KNOWN-DEFECT	S81-INT-R3	S81-CRS4		KNOWN-DEFECT[C-HIDDEN-MACRO-M3-SHORT] record held (owner 11-29: signed off needs no known defect)
+col_h10_r2__t1__cl1f5d6c2a__pvf1512c16	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h10_r2__t1__cl8b686b3e	col	KNOWN-DEFECT	S81-INT-R3	S81-CRS4		KNOWN-DEFECT[C-HIDDEN-MACRO-SHORT] record held (owner 11-29: signed off needs no known defect)
+col_h10_r2__t1__cl99efd374__pv4c1f67ff	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h10_r2__t1__cl99efd374__pv7a8a5452	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h10_r2__t1__cl99efd374__pv9ae398c2	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h10_r2__t1__clac068e56	col	KNOWN-DEFECT	S81-INT-R3	S81-CRS4		KNOWN-DEFECT[C-HIDDEN-MACRO-M3-SHORT] record held (owner 11-29: signed off needs no known defect)
+col_h9_r0_p1__t1__pv697f40c9	col-crs4	DRC	S81-CRS4	S81-CRS4		route DRC 28 violations, no sign-off record
+col_h9_r0_p1__t1__pv8c197f8e	col-crs4	SETUP	S81-CRS4	S81-CRS4		TT setup -95.2 ps at place (not routed)
+col_h9_r0_p1__t1__pva2e3974f	col-crs4	HELD	S81-CRS4	S81-CRS4		held: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | FABLE-FLOW-0447 3.18 hold, no relaunch: C-LEGACY-VIEW-EOL / C-POROUS-VIEW-
+col_h9_r0_p1__t1__pvb3e2a60a	col-crs4	SETUP	S81-INT-R3	S81-CRS4		TT setup -98.5 ps at place (not routed)
+col_h9_r0_p1__t1__pvb49c16c8	col-crs4	SETUP	S81-CRS4	S81-CRS4		TT setup -79.1 ps at place (not routed)
+col_h9_r0_p1__t1__pvf9acce4c	col-crs4	SETUP	S81-CRS4	S81-CRS4		TT setup -95.1 ps at place (not routed)
+col_h9_r0_p2__t1__cl0045af7b__pv622a6f97	col-crs4	SETUP	S81-CRS4	S81-CRS4		TT setup -1009.0 ps at cts (not routed)
+col_h9_r0_p2__t1__cl0045af7b__pv6882e5ea	col-crs4	HELD	S81-CRS4	S81-CRS4		held: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | FABLE-FLOW-0447 3.18 hold, no relaunch: C-LEGACY-VIEW-EOL / C-POROUS-VIEW-
+col_h9_r0_p2__t1__cl0045af7b__pva2793873	col-crs4	DRC	S81-CRS4	S81-CRS4	epyc9 codex-s81-crs4-lgate-pilot-11f-1130	route DRC 7 violations, no sign-off record
+col_h9_r0_p2__t1__cl0045af7b__pvd86cb19a	col-crs4	SETUP	S81-INT-R3	S81-CRS4		TT setup -1090.9 ps at cts (not routed)
+col_h9_r0_p2__t1__cl0045af7b__pve183b536	col-crs4	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r0_p2__t1__cl9f71e63d__pv11b73b67	col-crs4	SETUP	S81-CRS4	S81-CRS4		TT setup estimate -185.10 ps after GRT: stopped by the pre-route triage (limit -150), not routed
+col_h9_r0_p2__t1__cl9f71e63d__pv2744f675	col-crs4	HELD	S81-CRS4	S81-CRS4		held: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | FABLE-FLOW-0447 3.18 hold, no relaunch: C-LEGACY-VIEW-EOL / C-POROUS-VIEW-
+col_h9_r0_p2__t1__cl9f71e63d__pv291547b4	col-crs4	HELD	S81-CRS4	S81-CRS4		held: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | FABLE-FLOW-0447 3.18 hold, no relaunch: C-LEGACY-VIEW-EOL / C-POROUS-VIEW-
+col_h9_r0_p2__t1__cl9f71e63d__pv5752c4ff	col-crs4	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r0_p2__t1__cl9f71e63d__pva4376595	col-crs4	DRC	S81-CRS4	S81-CRS4		DRC 5 violations; also TT setup -224.9 ps (limit -42)
+col_h9_r0_p2__t1__cl9f71e63d__pvabc9823e	col-crs4	HELD	S81-CRS4	S81-CRS4		held: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | FABLE-FLOW-0447 3.18 hold, no relaunch: C-LEGACY-VIEW-EOL / C-POROUS-VIEW-
+col_h9_r0_p2__t1__cl9f71e63d__pvef55eb84	col-crs4	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r0_p3__t1__cl0cd90c0e__pv110cabb8	col-crs4	SETUP	S81-CRS4	S81-CRS4		TT setup estimate -179.37 ps after GRT: stopped by the pre-route triage (limit -150), not routed
+col_h9_r0_p3__t1__cl0cd90c0e__pv13474472	col-crs4	DRC	S81-CRS4	S81-CRS4		route DRC 22 violations, no sign-off record
+col_h9_r0_p3__t1__cl0cd90c0e__pv4cfde03b	col-crs4	SETUP	S81-INT-R3	S81-CRS4		TT setup -86.7 ps at place (not routed)
+col_h9_r0_p3__t1__cl0cd90c0e__pv5b02e93b	col-crs4	HELD	S81-CRS4	S81-CRS4		held: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | FABLE-FLOW-0447 3.18 hold, no relaunch: C-LEGACY-VIEW-EOL / C-POROUS-VIEW-
+col_h9_r0_p3__t1__cl0cd90c0e__pv8d734760	col-crs4	SETUP	S81-CRS4	S81-CRS4		TT setup -87.9 ps at place (not routed)
+col_h9_r0_p3__t1__cl0cd90c0e__pvcb7f0079	col-crs4	SETUP	S81-CRS4	S81-CRS4		TT setup -153.1 ps at place (not routed)
+col_h9_r0_p3__t1__cl31d0dc4b	col-crs4	HELD	S81-CRS4	S81-CRS4		held: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | FABLE-FLOW-0447 3.18 hold, no relaunch: C-LEGACY-VIEW-EOL / C-POROUS-VIEW-
+col_h9_r0_p3__t1__cl8ce97bcb__pv1489a898	col-crs4	DRC	S81-CRS4	S81-CRS4		detailed route unfinished at 19 violations
+col_h9_r0_p3__t1__cl8ce97bcb__pv625eef47	col-crs4	SETUP	S81-CRS4	S81-CRS4		TT setup -539.6 ps at place (not routed)
+col_h9_r0_p3__t1__cl8ce97bcb__pvc11684b5	col-crs4	SETUP	S81-CRS4	S81-CRS4		TT setup estimate -180.76 ps after GRT: stopped by the pre-route triage (limit -150), not routed
+col_h9_r0_p3__t1__cl8ce97bcb__pvcd8810ba	col-crs4	SETUP	S81-CRS4	S81-CRS4		TT setup -537.6 ps at place (not routed)
+col_h9_r0_p3__t1__cl8ce97bcb__pvd2159f4a	col-crs4	SETUP	S81-CRS4	S81-CRS4		TT setup -1175.8 ps at cts (not routed)
+col_h9_r0_p4__t1__cl8ef405e8__pv70731479	col-crs4	SETUP	S81-CRS4	S81-CRS4		TT setup -55.2 ps at place (not routed)
+col_h9_r0_p4__t1__cl8ef405e8__pv775e5cef	col-crs4	HELD	S81-CRS4	S81-CRS4		held: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | FABLE-FLOW-0447 3.18 hold, no relaunch: C-LEGACY-VIEW-EOL / C-POROUS-VIEW-
+col_h9_r0_p4__t1__cl8ef405e8__pv89bf360c	col-crs4	SETUP	S81-CRS4	S81-CRS4		TT setup -299.9 ps (limit -42); also FF internal hold -24.9 ps
+col_h9_r0_p4__t1__cl8ef405e8__pv91095415	col-crs4	SETUP	S81-INT-R3	S81-CRS4		TT setup -342.3 ps (limit -42); also FF internal hold -12.4 ps
+col_h9_r0_p4__t1__clcb2fbfe8__pv3544fb31	col-crs4	HELD	S81-CRS4	S81-CRS4		held: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | FABLE-FLOW-0447 3.18 hold, no relaunch: C-LEGACY-VIEW-EOL / C-POROUS-VIEW-
+col_h9_r0_p4__t1__clcb2fbfe8__pvec137455	col-crs4	HELD	S81-CRS4	S81-CRS4		held: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | FABLE-FLOW-0447 3.18 hold, no relaunch: C-LEGACY-VIEW-EOL / C-POROUS-VIEW-
+col_h9_r0_p5__t1__pv35382794	col-crs4	SETUP	S81-INT-R3	S81-CRS4		TT setup -105.0 ps at place (not routed)
+col_h9_r0_p5__t1__pv5c8f2166	col-crs4	OVERFLOW	S81-INT-R3	S81-CRS4		global route congestion, overflow 2986; TT setup -306.8 at cts: [ERROR GRT-0116] Global routing finished with congestion. Check the congesti
+col_h9_r0_p5__t1__pv8995e794	col-crs4	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r0_p5__t1__pvb22875c0	col-crs4	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r0_p5__t1__pvbca8d846	col-crs4	SETUP	S81-INT-R3	S81-CRS4		TT setup estimate -173.32 ps after GRT: stopped by the pre-route triage (limit -150), not routed
+col_h9_r0_p5__t1__pvc1b82625	col-crs4	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r0_p5__t1__pvc6e5797f	col-crs4	OVERFLOW	S81-INT-R3	S81-CRS4		global route congestion, overflow 117612; TT setup -211.1 at cts: [ERROR GRT-0116] Global routing finished with congestion. Check the conges
+col_h9_r0_p5__t1__pvc93af856	col-crs4	DRC	S81-INT-R3	S81-CRS4		detailed route unfinished at 1997 violations
+col_h9_r0_p5__t1__pveda1ecc9	col-crs4	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r0_p5__t1__pvee6f8140	col-crs4	DRC	S81-INT-R3	S81-CRS4		detailed route unfinished at 396 violations
+col_h9_r0_p5__t1__pvf71da13a	col-crs4	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r0_p5__t1__pvf731e6ec	col-crs4	DRC	S81-INT-R3	S81-CRS4		detailed route stopped on no progress: OT_DRT_NO_PROGRESS stage=route class=DRT_STALL: iteration 40 has 427 violations and none of the last 
+col_h9_r0_p6__t1__pv0012ba28	col-crs4	DRC	S81-INT-R3	S81-CRS4		detailed route stopped on no progress: OT_DRT_NO_PROGRESS stage=route class=DRT_NO_PROGRESS: iteration 26 has 20144 violations > 10000 and t
+col_h9_r0_p6__t1__pv082a7609	col-crs4	DRC	S81-INT-R3	S81-CRS4		detailed route unfinished at 6662 violations
+col_h9_r0_p6__t1__pv6398a5b7	col-crs4	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r0_p6__t1__pv7808008f	col-crs4	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r0_p6__t1__pv8241ebb8	col-crs4	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r0_p6__t1__pv87853a7e	col-crs4	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r0_p6__t1__pv8d617470	col-crs4	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r0_p6__t1__pv9da72aa7	col-crs4	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r0_p6__t1__pvb38a9d6c	col-crs4	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r0_p6__t1__pvbdbd69f2	col-crs4	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r0_p6__t1__pvde240d6d	col-crs4	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r0_p6__t1__pvea45abf3	col-crs4	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r1__t1__cl49d7a23e__pv047ea3b3	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r1__t1__cl49d7a23e__pv0a45e191	col	DRC	S81-INT-R3	S81-CRS4		detailed route unfinished at 4951 violations
+col_h9_r1__t1__cl49d7a23e__pv0bab1162	col	OVERFLOW	S81-INT-R3	S81-CRS4		global route congestion, overflow 26909; TT setup -562.5 at cts: [ERROR GRT-0116] Global routing finished with congestion. Check the congest
+col_h9_r1__t1__cl49d7a23e__pv0bdbc3f3	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r1__t1__cl49d7a23e__pv11c696bc	col	OVERFLOW	S81-INT-R3	S81-CRS4		global route congestion, overflow 11583; TT setup -80.0 at cts: [ERROR GRT-0116] Global routing finished with congestion. Check the congesti
+col_h9_r1__t1__cl49d7a23e__pv11dcdcd2	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r1__t1__cl49d7a23e__pv152ea348	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r1__t1__cl49d7a23e__pv15cef3f7	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r1__t1__cl49d7a23e__pv1c15776f	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r1__t1__cl49d7a23e__pv2cabd9a9	col	OVERFLOW	S81-INT-R3	S81-CRS4		global route congestion, overflow 26909; TT setup -562.5 at cts: [ERROR GRT-0116] Global routing finished with congestion. Check the congest
+col_h9_r1__t1__cl49d7a23e__pv2ec9c8a9	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r1__t1__cl49d7a23e__pv2f96c04f	col	OVERFLOW	S81-INT-R3	S81-CRS4		global route congestion, overflow 8360; TT setup 53.9 at cts: [ERROR GRT-0116] Global routing finished with congestion. Check the congestion
+col_h9_r1__t1__cl49d7a23e__pv36da905c	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r1__t1__cl49d7a23e__pv3a0a8b60	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r1__t1__cl49d7a23e__pv4108910d	col	OVERFLOW	S81-INT-R3	S81-CRS4		global route congestion, overflow 11583; TT setup -80.0 at cts: [ERROR GRT-0116] Global routing finished with congestion. Check the congesti
+col_h9_r1__t1__cl49d7a23e__pv4593e8e5	col	OVERFLOW	S81-INT-R3	S81-CRS4		global route congestion, overflow 11832; TT setup -80.3 at cts: [ERROR GRT-0116] Global routing finished with congestion. Check the congesti
+col_h9_r1__t1__cl49d7a23e__pv461b5256	col	OVERFLOW	S81-INT-R3	S81-CRS4		global route congestion, overflow 26909; TT setup -562.5 at cts: [ERROR GRT-0116] Global routing finished with congestion. Check the congest
+col_h9_r1__t1__cl49d7a23e__pv47efee8f	col	OVERFLOW	S81-INT-R3	S81-CRS4		global route congestion, overflow 26909; TT setup -562.5 at cts: [ERROR GRT-0116] Global routing finished with congestion. Check the congest
+col_h9_r1__t1__cl49d7a23e__pv49636389	col	OVERFLOW	S81-INT-R3	S81-CRS4		global route congestion, overflow 26909; TT setup -562.5 at cts: [ERROR GRT-0116] Global routing finished with congestion. Check the congest
+col_h9_r1__t1__cl49d7a23e__pv49f0ba38	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r1__t1__cl49d7a23e__pv4bd36c74	col	OVERFLOW	S81-INT-R3	S81-CRS4		global route congestion, overflow 26909; TT setup -562.5 at cts: [ERROR GRT-0116] Global routing finished with congestion. Check the congest
+col_h9_r1__t1__cl49d7a23e__pv4ef1b59c	col	OVERFLOW	S81-INT-R3	S81-CRS4		global route congestion, overflow 11832; TT setup -80.3 at cts: [ERROR GRT-0116] Global routing finished with congestion. Check the congesti
+col_h9_r1__t1__cl49d7a23e__pv534ef85e	col	OVERFLOW	S81-INT-R3	S81-CRS4		global route congestion, overflow 26909; TT setup -562.5 at cts: [ERROR GRT-0116] Global routing finished with congestion. Check the congest
+col_h9_r1__t1__cl49d7a23e__pv58f6356d	col	OVERFLOW	S81-INT-R3	S81-CRS4		global route congestion, overflow 26909; TT setup -562.5 at cts: [ERROR GRT-0116] Global routing finished with congestion. Check the congest
+col_h9_r1__t1__cl49d7a23e__pv5bdf9f51	col	OVERFLOW	S81-INT-R3	S81-CRS4		global route congestion, overflow 11583; TT setup -80.0 at cts: [ERROR GRT-0116] Global routing finished with congestion. Check the congesti
+col_h9_r1__t1__cl49d7a23e__pv5ffbfb8b	col	OVERFLOW	S81-INT-R3	S81-CRS4		global route congestion, overflow 44; TT setup -571.1 at cts: [ERROR GRT-0232] Routing congestion too high. Check the congestion heatmap in 
+col_h9_r1__t1__cl49d7a23e__pv62bca836	col	SETUP	S81-INT-R3	S81-CRS4		TT setup -571.1 ps at cts (not routed)
+col_h9_r1__t1__cl49d7a23e__pv637e5d47	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r1__t1__cl49d7a23e__pv6c1e320a	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r1__t1__cl49d7a23e__pv70f04488	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r1__t1__cl49d7a23e__pv7466df46	col	OVERFLOW	S81-INT-R3	S81-CRS4		global route congestion, overflow 26909; TT setup -562.5 at cts: [ERROR GRT-0116] Global routing finished with congestion. Check the congest
+col_h9_r1__t1__cl49d7a23e__pv87d52780	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r1__t1__cl49d7a23e__pv88891f20	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r1__t1__cl49d7a23e__pv8aaf8508	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r1__t1__cl49d7a23e__pv8ea75ee5	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r1__t1__cl49d7a23e__pv9a5bd576	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r1__t1__cl49d7a23e__pv9c5966b7	col	OVERFLOW	S81-INT-R3	S81-CRS4		global route congestion, overflow 26909; TT setup -562.5 at cts: [ERROR GRT-0116] Global routing finished with congestion. Check the congest
+col_h9_r1__t1__cl49d7a23e__pva2370bfd	col	OVERFLOW	S81-INT-R3	S81-CRS4		global route congestion, overflow 246; TT setup -5.4 at cts: [ERROR GRT-0116] Global routing finished with congestion. Check the congestion 
+col_h9_r1__t1__cl49d7a23e__pva7e46565	col	OVERFLOW	S81-INT-R3	S81-CRS4		global route congestion, overflow 26909; TT setup -562.5 at cts: [ERROR GRT-0116] Global routing finished with congestion. Check the congest
+col_h9_r1__t1__cl49d7a23e__pvac06e607	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r1__t1__cl49d7a23e__pvadb6c679	col	OVERFLOW	S81-INT-R3	S81-CRS4		global route congestion, overflow 26909; TT setup -562.5 at cts: [ERROR GRT-0116] Global routing finished with congestion. Check the congest
+col_h9_r1__t1__cl49d7a23e__pvadbd1880	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r1__t1__cl49d7a23e__pvafa6f454	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r1__t1__cl49d7a23e__pvb2dac3cf	col	OVERFLOW	S81-INT-R3	S81-CRS4		global route congestion, overflow 8814; TT setup 47.2 at cts: [ERROR GRT-0116] Global routing finished with congestion. Check the congestion
+col_h9_r1__t1__cl49d7a23e__pvbb600efe	col	OVERFLOW	S81-INT-R3	S81-CRS4		global route congestion, overflow 26909; TT setup -562.5 at cts: [ERROR GRT-0116] Global routing finished with congestion. Check the congest
+col_h9_r1__t1__cl49d7a23e__pvc22584f3	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r1__t1__cl49d7a23e__pvc25aad1b	col	SETUP	S81-INT-R3	S81-CRS4		TT setup -68.7 ps at place (not routed)
+col_h9_r1__t1__cl49d7a23e__pvc382fb14	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r1__t1__cl49d7a23e__pvcb813ee7	col	SETUP	S81-INT-R3	S81-CRS4		TT setup -68.7 ps at place (not routed)
+col_h9_r1__t1__cl49d7a23e__pve273b259	col	OVERFLOW	S81-INT-R3	S81-CRS4		global route congestion, overflow 26909; TT setup -562.5 at cts: [ERROR GRT-0116] Global routing finished with congestion. Check the congest
+col_h9_r1__t1__cl49d7a23e__pve3f8a86c	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r1__t1__cl49d7a23e__pvebe696ff	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r1__t1__cl49d7a23e__pvf0f1ccb2	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r1__t1__cl49d7a23e__pvfed9fee6	col	OVERFLOW	S81-INT-R3	S81-CRS4		global route congestion, overflow 26909; TT setup -562.5 at cts: [ERROR GRT-0116] Global routing finished with congestion. Check the congest
+col_h9_r1__t1__clf32cde8d__pv387d6579	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r1__t1__clf32cde8d__pv3b9ba75c	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r1__t1__clf32cde8d__pv48cfde67	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r1__t1__clf32cde8d__pv63f488e9	col	OVERFLOW	S81-INT-R3	S81-CRS4		global route congestion, overflow 1830; TT setup 88.3 at cts: [ERROR GRT-0116] Global routing finished with congestion. Check the congestion
+col_h9_r1__t1__clf32cde8d__pvd9381c1d	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r1__t1__clf32cde8d__pvee46d7b8	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r2__t1__cl774acf45__pv11b6518d	col	DRC	S81-INT-R3	S81-CRS4		DRC 2 violations; also TT setup -46.9 ps (limit -42), FF (incl. input-port starts) hold -62.5 ps
+col_h9_r2__t1__cl774acf45__pv858fb2ba	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r2__t1__cl774acf45__pve3ab90e7	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 09:00 [RE-OWN S81-INT-R3-SETTLE 11-29 FABLE-FLOW-0447 3.19: dead owner FP-CONVERGE-S81 (eta 2026-11-25
+col_h9_r2__t1__cl774acf45__pvea45273b	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r2__t1__cl774acf45__pvf8d9f9e5	col	DRC	S81-INT-R3	S81-CRS4		detailed route stopped on no progress: OT_DRT_NO_PROGRESS stage=route class=DRT_STALL: iteration 44 has 394 violations and none of the last 
+col_h9_r2__t1__cl87f3ff59	col	DRC	S81-INT-R3	S81-CRS4		detailed route unfinished at 1447 violations
+col_h9_r2__t1__clb8d86cd5__pv6a2b031b	col	DRC	S81-INT-R3	S81-CRS4		detailed route stopped on no progress: OT_DRT_NO_PROGRESS stage=route class=DRT_STALL: iteration 40 has 963 violations and none of the last 
+col_h9_r2__t1__clb8d86cd5__pv8d57997d	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r2__t1__clb8d86cd5__pv982ec12c	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r2__t1__clb8d86cd5__pvb2cd22a7	col	DRC	S81-INT-R3	S81-CRS4		DRC 277 violations; also TT setup not measured, FF hold not measured
+col_h9_r2__t1__clb8d86cd5__pvf0595d0f	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r2__t1__clb8d86cd5__pvf1445dce	col	DRC	S81-INT-R3	S81-CRS4		detailed route unfinished at 100259 violations
+col_h9_r2__t1__clc9ad8f7e__pv45d0c698	col	DRC	S81-INT-R3	S81-CRS4		detailed route stopped on no progress: OT_DRT_NO_PROGRESS stage=route class=DRT_STALL: iteration 40 has 963 violations and none of the last 
+col_h9_r2__t1__clc9ad8f7e__pv81a5dbf4	col	HELD	S81-COLUMN	S81-CRS4		held: owner=S81-COLUMN eta=2026-11-30 09:00 C-POROUS-VIEW-EOL-STALL measured sign-off blocker: bound porous views pin_eol_fix_views_1125b/d 
+col_h9_r2__t1__clc9ad8f7e__pvcf44b14c	col	OVERFLOW	S81-INT-R3	S81-CRS4		global route congestion, overflow 0; TT setup -794.3 at cts: [ERROR GRT-0183] Net net122658: the 3D maze router ran out of legal paths (heap
+col_h9_r2__t1__clc9ad8f7e__pvf079625b	col	OVERFLOW	S81-COLUMN	S81-CRS4		global route congestion, overflow 160; TT setup -2.8 at cts: [ERROR GRT-0116] Global routing finished with congestion. Check the congestion 
+col_h9_r2__t1__clc9ad8f7e__pvfef7c177	col	DRC	S81-INT-R3	S81-CRS4		detailed route unfinished at 17447 violations
+col_h9_r2__t1__clce45cab5__pv06a1adf6	col	DRC	S81-COLUMN	S81-CRS4		detailed route stopped on no progress: OT_DRT_NO_PROGRESS stage=route class=DRT_STALL: iteration 11 has 1390 violations and none of the last
+col_h9_r2__t1__clce45cab5__pv09b9967e	col	DRC	S81-COLUMN	S81-CRS4		detailed route stopped on no progress: OT_DRT_NO_PROGRESS stage=route class=DRT_STALL: iteration 40 has 369 violations and none of the last 
+col_h9_r2__t1__clce45cab5__pv14626557	col	HELD	S81-COLUMN	S81-CRS4		held: owner=S81-COLUMN eta=2026-11-30 09:00 C-POROUS-VIEW-EOL-STALL measured sign-off blocker: bound porous views pin_eol_fix_views_1125b/d 
+col_h9_r2__t1__clce45cab5__pv1aac64f0	col	SETUP	S81-INT-R3	S81-CRS4		TT setup -610.4 ps at cts (not routed)
+col_h9_r2__t1__clce45cab5__pv22267ca0	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r2__t1__clce45cab5__pv2833ee2b	col	DRC	S81-INT-R3	S81-CRS4		DRC 276 violations; also TT setup not measured, FF hold not measured
+col_h9_r2__t1__clce45cab5__pv2f87774f	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r2__t1__clce45cab5__pv31e47bd5	col	DRC	S81-INT-R3	S81-CRS4		detailed route unfinished at 162562 violations
+col_h9_r2__t1__clce45cab5__pv37074264	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r2__t1__clce45cab5__pv40e9fb5a	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r2__t1__clce45cab5__pv467913cc	col	DRC	S81-INT-R3	S81-CRS4		DRC 382 violations; also FF internal hold -4.8 ps
+col_h9_r2__t1__clce45cab5__pv4754d912	col	DRC	S81-INT-R3	S81-CRS4		detailed route unfinished at 5226 violations
+col_h9_r2__t1__clce45cab5__pv4937edd4	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r2__t1__clce45cab5__pv6827937d	col	DRC	S81-INT-R3	S81-CRS4		detailed route stopped on no progress: OT_DRT_NO_PROGRESS stage=route class=DRT_STALL: iteration 40 has 367 violations and none of the last 
+col_h9_r2__t1__clce45cab5__pv7a260fc0	col	DRC	S81-COLUMN	S81-CRS4		detailed route unfinished at 16088 violations; also KNOWN-DEFECT[C-HIDDEN-MACRO-M3-SHORT] record held (owner 11-29: signed off needs no know
+col_h9_r2__t1__clce45cab5__pv7b8853b5	col	DRC	S81-INT-R3	S81-CRS4		detailed route stopped on no progress: OT_DRT_NO_PROGRESS stage=route class=DRT_STALL: iteration 44 has 370 violations and none of the last 
+col_h9_r2__t1__clce45cab5__pv7c30fd4e	col	DRC	S81-INT-R3	S81-CRS4		detailed route unfinished at 5720 violations
+col_h9_r2__t1__clce45cab5__pv843b0fff	col	DRC	S81-INT-R3	S81-CRS4		detailed route unfinished at 1323 violations
+col_h9_r2__t1__clce45cab5__pv8b5a5980	col	DRC	S81-INT-R3	S81-CRS4		detailed route stopped on no progress: OT_DRT_NO_PROGRESS stage=route class=DRT_STALL: iteration 40 has 368 violations and none of the last 
+col_h9_r2__t1__clce45cab5__pv9a22736e	col	DRC	S81-INT-R3	S81-CRS4		detailed route stopped on no progress: OT_DRT_NO_PROGRESS stage=route class=DRT_STALL: iteration 44 has 370 violations and none of the last 
+col_h9_r2__t1__clce45cab5__pv9cc104a8	col	DRC	S81-INT-R3	S81-CRS4		detailed route stopped on no progress: OT_DRT_NO_PROGRESS stage=route class=DRT_STALL: iteration 40 has 376 violations and none of the last 
+col_h9_r2__t1__clce45cab5__pv9e92407b	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r2__t1__clce45cab5__pva119e808	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r2__t1__clce45cab5__pva8c07948	col	DRC	S81-INT-R3	S81-CRS4		detailed route stopped on no progress: OT_DRT_NO_PROGRESS stage=route class=DRT_STALL: iteration 44 has 370 violations and none of the last 
+col_h9_r2__t1__clce45cab5__pvaa9a1324	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r2__t1__clce45cab5__pvb11188eb	col	SETUP	S81-INT-R3	S81-CRS4		TT setup -387.1 ps at place (not routed)
+col_h9_r2__t1__clce45cab5__pvb3258867	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r2__t1__clce45cab5__pvb3f647ea	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r2__t1__clce45cab5__pvb6ec679e	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r2__t1__clce45cab5__pvb7e88dd2	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r2__t1__clce45cab5__pvc6132d1e	col	DRC	S81-INT-R3	S81-CRS4		detailed route unfinished at 377 violations
+col_h9_r2__t1__clce45cab5__pvcd1d9f5f	col	SETUP	S81-INT-R3	S81-CRS4		TT setup -410.6 ps at place (not routed)
+col_h9_r2__t1__clce45cab5__pvd2454d1a	col	DRC	S81-INT-R3	S81-CRS4		detailed route unfinished at 370 violations
+col_h9_r2__t1__clce45cab5__pvd60e699f	col	DRC	S81-INT-R3	S81-CRS4		detailed route unfinished at 896 violations
+col_h9_r2__t1__clce45cab5__pvdc7d4221	col	DRC	S81-INT-R3	S81-CRS4		detailed route unfinished at 1158 violations
+col_h9_r2__t1__clce45cab5__pve0486b40	col	DRC	S81-INT-R3	S81-CRS4		detailed route unfinished at 14240 violations
+col_h9_r2__t1__clce45cab5__pve0bffaf8	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r2__t1__clce45cab5__pve171243a	col	DRC	S81-INT-R3	S81-CRS4		detailed route stopped on no progress: OT_DRT_NO_PROGRESS stage=route class=DRT_STALL: iteration 45 has 372 violations and none of the last 
+col_h9_r2__t1__clce45cab5__pvf390b1f5	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r2__t1__clce45cab5__pvf57acd2b	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r2__t1__clce45cab5__pvf9c773d5	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r2__t1__clce45cab5__pvfb42a1ad	col	HELD	S81-INT-R3	S81-CRS4		held: owner=S81-INT-R3 eta=2026-11-30 06:00 C-VIEW-OBS-PIN-ABUT measured sign-off blocker: bound ot_s81_sstn_base566 views hide real core me
+col_h9_r2__t1__clce45cab5__pvfd79e8b6	col	DRC	S81-INT-R3	S81-CRS4		detailed route unfinished at 1571 violations
+dsdv_slice_c1x_C__t1	dsdv	STAGE-FAIL	S81-INT-R3	S81 dsdv lane		failed after place; TT setup -800.3 at place: FAIL_POSTPLACE PLACE-SETUP-STOP wns -752.67 ps < -300 ps (TT, post-place; routing cannot close
+dsdv_slice_c1x_C__t10	dsdv	SETUP	S81-INT-R3	S81 dsdv lane		TT setup -847.8 ps at place (not routed)
+dsdv_slice_c1x_C__t3	dsdv	STAGE-FAIL	S81-INT-R3	S81 dsdv lane		failed after cts; TT setup -6341.6 at cts: make[1]: *** [Makefile:585: do-5_1_grt] Error 241
+dsdv_slice_c1x_C__t4	dsdv	SETUP	S81-INT-R3	S81 dsdv lane		TT setup -758.4 ps at place (not routed)
+dsdv_slice_c1x_C__t5	dsdv	STAGE-FAIL	S81-INT-R3	S81 dsdv lane		FAIL at gen: plan contract metadata missing for this type @gen: core_clock_contract.ContractError: dsdv_slice_c1x_C__t5/u_bound.u_u_s_4N_u_l
+dsdv_slice_c1x_C__t6	dsdv	SETUP		S81 dsdv lane		TT setup -598.0 ps at place (not routed)
+dsdv_slice_c1x_C__t7	dsdv	SETUP		S81 dsdv lane		TT setup -435.7 ps at place (not routed)
+dsdv_slice_c1x_C__t8	dsdv	SETUP		S81 dsdv lane		TT setup -436.7 ps at cts (not routed)
+dsdv_slice_c1x_C__t9	dsdv	OVERFLOW		S81 dsdv lane		global route congestion, overflow 222971; TT setup -714.0 at cts: [ERROR GRT-0116] Global routing finished with congestion. Check the conges
+dsdv_slice_c3x_C__t1	dsdv	STAGE-FAIL		S81 dsdv lane		FAIL at gen: plan contract metadata missing for this type @gen: core_clock_contract.ContractError: dsdv_slice_c3x_C__t1/u_bound.u_u_s_4S_u_l
+dsdv_slice_iq_C__t1	dsdv	STAGE-FAIL	S81-INT-R3	S81 dsdv lane		FAIL at gen: plan contract metadata missing for this type @gen: core_clock_contract.ContractError: dsdv_slice_iq_C__t1/u_bound.u_u_s_3S_u_sl
+dsdv_slice_kv512_C__t1	dsdv	STAGE-FAIL	S81-INT-R3	S81 dsdv lane		FAIL at gen: plan contract metadata missing for this type @gen: core_clock_contract.ContractError: dsdv_slice_kv512_C__t1/u_bound.u_u_s_3N_u
+dsdv_slice_lepe_mu_C__t1	dsdv	SETUP		S81 dsdv lane		TT setup -1329.7 ps at cts (not routed)
+dsdv_slice_lepe_mu_LP__t2	dsdv	STAGE-FAIL		S81 dsdv lane		failed after cts; TT setup -265.9 at cts: make[1]: *** [Makefile:585: do-5_1_grt] Error 247
+dsdv_slice_lepe_nh_mus_C__t1	dsdv	STAGE-FAIL		S81 dsdv lane		failed after floorplan: Error: global_place.tcl, 5 OT_PLACE_REGION lp_xf_driver: inst_re 'u_lp_u_xf[._]' matches no movable standard cell
+dsdv_slice_lepe_nh_mus_LP__t1	dsdv	SETUP		S81 dsdv lane		TT setup estimate -181.68 ps after GRT: stopped by the pre-route triage (limit -150), not routed
+dsdv_slice_lepw_mu_C__t1	dsdv	STAGE-FAIL	S81-INT-R3	S81 dsdv lane		FAIL at gen: plan contract metadata missing for this type @gen: core_clock_contract.ContractError: dsdv_slice_lepw_mu_C__t1/u_bound.u_u_s_0N
+dsdv_slice_lepw_mu_LP__t2	dsdv	SETUP		S81 dsdv lane		TT setup estimate -305.81 ps after GRT: stopped by the pre-route triage (limit -150), not routed
+dsdv_slice_lepw_mus_C__t1	dsdv	STAGE-FAIL	S81-INT-R3	S81 dsdv lane		FAIL at gen: plan contract metadata missing for this type @gen: core_clock_contract.ContractError: dsdv_slice_lepw_mus_C__t1/u_bound.u_u_s_0
+dsdv_slice_lepw_mus_LP__t2	dsdv	SETUP		S81 dsdv lane		TT setup -200.9 ps at place (not routed)
+eng__t1	misc	OVERFLOW		NONE		global route congestion, overflow 968; TT setup -292.2 at cts: [ERROR GRT-0116] Global routing finished with congestion. Check the congestio
+gunit__t1	misc	SETUP	S81-INT-R3	NONE		TT setup -1300.6 ps at cts (not routed)
+iqf__t1	misc	SETUP	S81-INT-R3	NONE		TT setup -113.5 ps (limit -42)
+ot_s81sl_kv_leaf__t1	leaf	SETUP	die-hold	S81 leaf lanes		TT setup -150.2 ps at place (not routed)
+ot_s81sl_kv_leaf__t2	leaf	HELD	die-hold	S81 leaf lanes		held: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafd
+ot_s81sl_kv_leaf__t3	leaf	OVERFLOW	die-hold	S81 leaf lanes		GRT overflow 4567
+ot_s81sl_kv_leaf__t4	leaf	SETUP	die-hold	S81 leaf lanes		TT setup estimate -169.01 ps after GRT: stopped by the pre-route triage (limit -150), not routed
+ot_s81sl_kv_leaf__t5	leaf	SETUP	S81-INT-R3	S81 leaf lanes		TT setup -110.5 ps at place (not routed)
+ot_s81sl_leaf__t1	leaf	SETUP	die-hold	S81 leaf lanes		TT setup estimate -251.63 ps after GRT: stopped by the pre-route triage (limit -150), not routed
+ot_s81sl_leaf__t10	leaf	SETUP	die-hold	S81 leaf lanes		TT setup -390.4 ps at place (not routed)
+ot_s81sl_leaf__t11	leaf	SETUP	die-hold	S81 leaf lanes		TT setup -180.8 ps at place (not routed)
+ot_s81sl_leaf__t12	leaf	SETUP	die-hold	S81 leaf lanes		TT setup estimate -305.56 ps after GRT: stopped by the pre-route triage (limit -150), not routed
+ot_s81sl_leaf__t13	leaf	SETUP	die-hold	S81 leaf lanes		TT setup -745.9 ps at cts (not routed)
+ot_s81sl_leaf__t14	leaf	SETUP	die-hold	S81 leaf lanes		TT setup -669.0 ps at place (not routed)
+ot_s81sl_leaf__t15	leaf	SETUP	die-hold	S81 leaf lanes		TT setup -177.0 ps at place (not routed)
+ot_s81sl_leaf__t16	leaf	SETUP	die-hold	S81 leaf lanes		TT setup -276.1 ps at place (not routed)
+ot_s81sl_leaf__t17	leaf	SETUP	die-hold	S81 leaf lanes		TT setup -173.9 ps at place (not routed)
+ot_s81sl_leaf__t2	leaf	SETUP	S81-INT-R3	S81 leaf lanes		TT setup -141.9 ps at place (not routed)
+ot_s81sl_leaf__t21	leaf	SETUP	die-hold	S81 leaf lanes		TT setup -318.1 ps at place (not routed)
+ot_s81sl_leaf__t22	leaf	SETUP	die-hold	S81 leaf lanes		TT setup -135.5 ps at place (not routed)
+ot_s81sl_leaf__t23	leaf	SETUP	die-hold	S81 leaf lanes		TT setup -505.5 ps at place (not routed)
+ot_s81sl_leaf__t24__cl2456157b	leaf	SETUP	die-hold	S81 leaf lanes	epyc8 claude-s81leaf-t24-route4-1130	TT setup -728.2 ps at place (not routed)
+ot_s81sl_leaf__t24__cl81374cd8	leaf	SETUP		S81 leaf lanes	epyc8 claude-s81leaf-t24-route4-1130	TT setup -85.8 ps at place (not routed)
+ot_s81sl_leaf__t25__cl431c660f	leaf	SETUP	die-hold	S81 leaf lanes		TT setup -75.5 ps at place (not routed)
+ot_s81sl_leaf__t25__cl55642d17	leaf	SETUP	die-hold	S81 leaf lanes		TT setup estimate -185.78 ps after GRT: stopped by the pre-route triage (limit -150), not routed
+ot_s81sl_leaf__t26	leaf	DRC	die-hold	S81 leaf lanes	epyc9 s81ownleaf-t26probe (probe)	detailed route unfinished at 1932 violations
+ot_s81sl_leaf__t27	leaf	SETUP	die-hold	S81 leaf lanes		TT setup estimate -175.82 ps after GRT: stopped by the pre-route triage (limit -150), not routed
+ot_s81sl_leaf__t28	leaf	HELD	die-hold	S81 leaf lanes		held: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafd
+ot_s81sl_leaf__t29	leaf	SETUP	die-hold	S81 leaf lanes		TT setup -262.6 ps at place (not routed)
+ot_s81sl_leaf__t3	leaf	SETUP	die-hold	S81 leaf lanes		TT setup -134.9 ps at place (not routed)
+ot_s81sl_leaf__t30	leaf	SETUP		S81 leaf lanes		TT setup -73.7 ps at place (not routed)
+ot_s81sl_leaf__t31	leaf	HELD	die-hold	S81 leaf lanes		held: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafd
+ot_s81sl_leaf__t32	leaf	STOPPED		S81 leaf lanes		cancelled: CANCEL [owner COORD]: Owner 11-30 latest-only: old-rt confirmed; physical stop verified across the fleet; retain evidence | place
+ot_s81sl_leaf__t33	leaf	HELD	die-hold	S81 leaf lanes		held: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafd
+ot_s81sl_leaf__t34	leaf	SETUP	die-hold	S81 leaf lanes		TT setup -204.1 ps at place (not routed)
+ot_s81sl_leaf__t35	leaf	HELD	die-hold	S81 leaf lanes		held: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafd
+ot_s81sl_leaf__t36	leaf	OVERFLOW	die-hold	S81 leaf lanes		global route congestion, overflow 41072; TT setup -547.7 at cts: [ERROR GRT-0116] Global routing finished with congestion. Check the congest
+ot_s81sl_leaf__t37	leaf	SETUP	die-hold	S81 leaf lanes		TT setup -156.8 ps at place (not routed)
+ot_s81sl_leaf__t38	leaf	SETUP	die-hold	S81 leaf lanes		TT setup -152.4 ps at place (not routed)
+ot_s81sl_leaf__t39	leaf	SETUP	die-hold	S81 leaf lanes		TT setup estimate -178.56 ps after GRT: stopped by the pre-route triage (limit -150), not routed
+ot_s81sl_leaf__t4	leaf	SETUP	die-hold	S81 leaf lanes		TT setup -92.2 ps at place (not routed)
+ot_s81sl_leaf__t40__cl86ea32b3	leaf	SETUP	die-hold	S81 leaf lanes		TT setup -164.3 ps at cts (not routed)
+ot_s81sl_leaf__t40__cl86ea32b3__sid5S	leaf	SETUP	die-hold	S81 leaf lanes		TT setup -71.4 ps at place (not routed)
+ot_s81sl_leaf__t40__clf8bbdae1	leaf	SETUP	die-hold	S81 leaf lanes		TT setup -78.0 ps at place (not routed)
+ot_s81sl_leaf__t41	leaf	HELD	die-hold	S81 leaf lanes		held: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafd
+ot_s81sl_leaf__t42	leaf	SETUP	die-hold	S81 leaf lanes		TT setup -137.2 ps at place (not routed)
+ot_s81sl_leaf__t43	leaf	SETUP	die-hold	S81 leaf lanes		TT setup -142.9 ps at place (not routed)
+ot_s81sl_leaf__t44__clf4ea6d4b	leaf	HELD	die-hold	S81 leaf lanes		held: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafd
+ot_s81sl_leaf__t44__clf6cf8492	leaf	HELD	die-hold	S81 leaf lanes		held: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafd
+ot_s81sl_leaf__t45	leaf	SETUP	die-hold	S81 leaf lanes		TT setup -755.7 ps at cts (not routed)
+ot_s81sl_leaf__t46	leaf	HELD	die-hold	S81 leaf lanes		held: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafd
+ot_s81sl_leaf__t47	leaf	HELD	die-hold	S81 leaf lanes		held: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafd
+ot_s81sl_leaf__t5	leaf	SETUP	die-hold	S81 leaf lanes		TT setup -62.1 ps at place (not routed)
+ot_s81sl_leaf__t50	leaf	SETUP	die-hold	S81 leaf lanes		TT setup -78.0 ps at place (not routed)
+ot_s81sl_leaf__t51	leaf	SETUP	die-hold	S81 leaf lanes		TT setup -109.7 ps at place (not routed)
+ot_s81sl_leaf__t52	leaf	SETUP	die-hold	S81 leaf lanes		TT setup -335.5 ps at cts (not routed)
+ot_s81sl_leaf__t53__cl958451dd	leaf	SETUP	die-hold	S81 leaf lanes		TT setup -415.1 ps at place (not routed)
+ot_s81sl_leaf__t53__clb66fa5cb	leaf	SETUP	die-hold	S81 leaf lanes		TT setup estimate -202.69 ps after GRT: stopped by the pre-route triage (limit -150), not routed
+ot_s81sl_leaf__t54__cl501e5681	leaf	HELD	die-hold	S81 leaf lanes		held: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafd
+ot_s81sl_leaf__t54__cl706d9749	leaf	OVERFLOW	die-hold	S81 leaf lanes		global route congestion, overflow 6000; TT setup -117.4 at cts: [ERROR GRT-0116] Global routing finished with congestion. Check the congesti
+ot_s81sl_leaf__t55	leaf	SETUP	die-hold	S81 leaf lanes		TT setup -218.8 ps at place (not routed)
+ot_s81sl_leaf__t56	leaf	SETUP	die-hold	S81 leaf lanes		TT setup -414.7 ps at cts (not routed)
+ot_s81sl_leaf__t57	leaf	HELD	die-hold	S81 leaf lanes		held: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafd
+ot_s81sl_leaf__t58	leaf	SETUP	die-hold	S81 leaf lanes		TT setup -152.7 ps at place (not routed)
+ot_s81sl_leaf__t59	leaf	HELD	die-hold	S81 leaf lanes		held: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafd
+ot_s81sl_leaf__t6	leaf	SETUP		S81 leaf lanes		TT setup -74.7 ps at place (not routed)
+ot_s81sl_leaf__t60	leaf	HELD	die-hold	S81 leaf lanes		held: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafd
+ot_s81sl_leaf__t61	leaf	SETUP	die-hold	S81 leaf lanes		TT setup -245.9 ps at place (not routed)
+ot_s81sl_leaf__t62	leaf	SETUP	die-hold	S81 leaf lanes		TT setup -201.8 ps at place (not routed)
+ot_s81sl_leaf__t65	leaf	SETUP	die-hold	S81 leaf lanes		TT setup -468.5 ps at place (not routed)
+ot_s81sl_leaf__t66	leaf	SETUP	die-hold	S81 leaf lanes		TT setup -153.0 ps at place (not routed)
+ot_s81sl_leaf__t67	leaf	HELD	die-hold	S81 leaf lanes		held: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafd
+ot_s81sl_leaf__t68	leaf	SETUP	die-hold	S81 leaf lanes		TT setup -267.7 ps at place (not routed)
+ot_s81sl_leaf__t69	leaf	SETUP	die-hold	S81 leaf lanes		TT setup -280.8 ps at place (not routed)
+ot_s81sl_leaf__t7	leaf	SETUP	die-hold	S81 leaf lanes		TT setup -188.0 ps at place (not routed)
+ot_s81sl_leaf__t70	leaf	SETUP	die-hold	S81 leaf lanes		TT setup -195.2 ps at place (not routed)
+ot_s81sl_leaf__t71	leaf	SETUP	die-hold	S81 leaf lanes		TT setup -83.6 ps at place (not routed)
+ot_s81sl_leaf__t72	leaf	HELD	die-hold	S81 leaf lanes		held: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafd
+ot_s81sl_leaf__t73	leaf	SETUP	die-hold	S81 leaf lanes		TT setup -136.1 ps at place (not routed)
+ot_s81sl_leaf__t74	leaf	SETUP	die-hold	S81 leaf lanes		TT setup -381.9 ps at place (not routed)
+ot_s81sl_leaf__t75	leaf	OVERFLOW	die-hold	S81 leaf lanes		global route congestion, overflow 230261; TT setup -265.9 at cts: [ERROR GRT-0116] Global routing finished with congestion. Check the conges
+ot_s81sl_leaf__t8	leaf	HELD	die-hold	S81 leaf lanes		held: c085ccb76d2e BAD review 11-28 (REVIEW-NOW-S81-LEAF, Fable): leaf family placed on c085 fails structure shared by all types: lpad leafd
+ot_s81sl_leaf__t9	leaf	SETUP	die-hold	S81 leaf lanes		TT setup -169.0 ps at place (not routed)
+seqhost__t1	misc	HELD	die-hold	NONE		held: c085ccb76d2e BAD placement review 11-29 (REVIEW-NOW-S81-LEAF Fable): post-repair setup WNS -363 ps, 17 chained wire buffers SRAM rd_ou
+serdes__t12	serdes	OVERFLOW		S81 serdes lane		global route congestion, overflow 8019; TT setup -122.3 at cts: [ERROR GRT-0116] Global routing finished with congestion. Check the congesti
+serdes__t13	serdes	SETUP		S81 serdes lane		TT setup -132.7 ps (limit -42)
+serdes__t14	serdes	SETUP		S81 serdes lane		TT setup -219.3 ps at place (not routed)
+serdes__t15__cla2127225	serdes	SETUP		S81 serdes lane		TT setup -487.8 ps at place (not routed)
+serdes__t15__cla3d02796	serdes	SETUP		S81 serdes lane		TT setup -234.5 ps at place (not routed)
+serdes__t16	serdes	SETUP		S81 serdes lane		TT setup -226.3 ps at place (not routed)
+serdes__t1__clb45db5be	serdes	SETUP		S81 serdes lane		TT setup -256.2 ps at place (not routed)
+serdes__t1__clfe1f0815	serdes	SETUP		S81 serdes lane		TT setup -234.9 ps at place (not routed)
+serdes__t2	serdes	SETUP		S81 serdes lane		TT setup estimate -283.87 ps after GRT: stopped by the pre-route triage (limit -150), not routed
+serdes__t3	serdes	SETUP	S81-INT-R3	S81 serdes lane		TT setup -236.7 ps at place (not routed)
+serdes__t4	serdes	SETUP	S81-INT-R3	S81 serdes lane		TT setup -351.9 ps at place (not routed)
+svc_hi_dsdv_svc_pvso_entry__t1	svc	HELD	S81-INT-R3	S81 svc lane		held: owner=S81-INT-R3 eta=2026-11-30 09:00 [RE-OWN S81-INT-R3-SETTLE 11-29 FABLE-FLOW-0447 3.19: dead owner S81-SVC-TIED (eta 2026-11-25 03
+svc_hi_dsdv_svc_pvso_entry__t1_rs	svc	STAGE-FAIL		S81 svc lane		FAIL at place: PLAN-SRC-MACRO: plan macro with no bound instance (plan item for the die owner) @place: - macro_instances: PLAN-SRC-MACRO pla
+svc_hi_dsdv_svc_pvso_entry__t2	svc	HELD	S81-INT-R3	S81 svc lane		held: owner=S81-INT-R3 eta=2026-11-30 09:00 [RE-OWN S81-INT-R3-SETTLE 11-29 FABLE-FLOW-0447 3.19: dead owner S81-SVC-TIED (eta 2026-11-25 03
+svc_hi_dsdv_svc_pvso_entry__t2_rs	svc	STAGE-FAIL		S81 svc lane		FAIL at place: PLAN-SRC-MACRO: plan macro with no bound instance (plan item for the die owner) @place: - macro_instances: PLAN-SRC-MACRO pla
+svc_hi_dsdv_svc_rs__t1	svc	STAGE-FAIL		S81 svc lane		FAIL at kit_rtl: unclassified failure @kit_rtl (see log): bind: ERROR kit-rtl svc_hi_dsdv_svc_rs__t1: core clock clk_c0: expected one bound 
+svc_hi_dsdv_svc_rs__t1_rs	svc	STAGE-FAIL		S81 svc lane		FAIL at place: PLAN-SRC-MACRO: plan macro with no bound instance (plan item for the die owner) @place: - macro_instances: PLAN-SRC-MACRO pla
+svc_hi_dsdv_svc_rs__t2	svc	HELD	S81-INT-R3	S81 svc lane		held: owner=S81-INT-R3 eta=2026-11-30 09:00 [RE-OWN S81-INT-R3-SETTLE 11-29 FABLE-FLOW-0447 3.19: dead owner S81-SVC-TIED (eta 2026-11-25 03
+svc_hi_dsdv_svc_rs__t2_att	svc	STAGE-FAIL		S81 svc lane		FAIL at kit_rtl: unclassified failure @kit_rtl (see log): bind: ERROR kit-rtl svc_hi_dsdv_svc_rs__t2_att: core clock clk_c0: expected one bo
+svc_hi_dsdv_svc_rs__t3	svc	HELD	S81-INT-R3	S81 svc lane		held: owner=S81-INT-R3 eta=2026-11-30 09:00 [RE-OWN S81-INT-R3-SETTLE 11-29 FABLE-FLOW-0447 3.19: dead owner S81-SVC-TIED (eta 2026-11-25 03
+svc_hi_dsdv_svc_rs__t3_rs	svc	HELD	S81-INT-R3-SETTLE	S81 svc lane		held: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | FABLE-FLOW-0447 3.18 hold, no relaunch: PLAN-SRC-MACRO (plan macro with no
+svc_hi_dsdv_svc_rs__t4	svc	HELD	S81-INT-R3	S81 svc lane		held: owner=S81-INT-R3 eta=2026-11-30 09:00 [RE-OWN S81-INT-R3-SETTLE 11-29 FABLE-FLOW-0447 3.19: dead owner S81-SVC-TIED (eta 2026-11-25 03
+svc_hi_dsdv_svc_rs__t4_att	svc	STAGE-FAIL		S81 svc lane		FAIL at kit_rtl: unclassified failure @kit_rtl (see log): S81_SVC_HI4_ATT_FIT FAIL netlist differs from the proved hi4 att cone witness: Ass
+svc_hi_dsdv_svc_rs__t5	svc	HELD	S81-INT-R3	S81 svc lane		held: owner=S81-INT-R3 eta=2026-11-30 09:00 [RE-OWN S81-INT-R3-SETTLE 11-29 FABLE-FLOW-0447 3.19: dead owner S81-SVC-TIED (eta 2026-11-25 03
+svc_hi_dsdv_svc_rs__t5_att	svc	HELD	S81-INT-R3-SETTLE	S81 svc lane		held: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | FABLE-FLOW-0447 3.18 hold, no relaunch: kit_rtl bind ERROR core clock clk_
+svc_hi_dsdv_svc_rs__t6	svc	HELD	S81-INT-R3	S81 svc lane		held: owner=S81-INT-R3 eta=2026-11-30 09:00 [RE-OWN S81-INT-R3-SETTLE 11-29 FABLE-FLOW-0447 3.19: dead owner S81-SVC-TIED (eta 2026-11-25 03
+svc_hi_dsdv_svc_rs__t6_rs	svc	HELD	S81-INT-R3-SETTLE	S81 svc lane		held: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | FABLE-FLOW-0447 3.18 hold, no relaunch: PLAN-SRC-MACRO (plan macro with no
+svc_lo_dsdv_svc_rs__t1	svc	HELD	S81-INT-R3-SETTLE	S81 svc lane	epyc8 s81svc	held: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | C-SVC-LO-LAND-FLOPS / P-HUNGWATCH-CANCELS-SLOW-ABC (FABLE-FLOW-0447 1.1/4.
+svc_lo_dsdv_svc_rs__t2	svc	HELD	S81-INT-R3-SETTLE	S81 svc lane		held: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | C-SVC-LO-LAND-FLOPS / P-HUNGWATCH-CANCELS-SLOW-ABC (FABLE-FLOW-0447 1.1/4.
+svc_lo_dsdv_svc_rs__t3	svc	HELD	S81-INT-R3-SETTLE	S81 svc lane		held: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | C-SVC-LO-LAND-FLOPS / P-HUNGWATCH-CANCELS-SLOW-ABC (FABLE-FLOW-0447 1.1/4.
+svc_lo_dsdv_svc_rs__t4	svc	HELD	S81-INT-R3-SETTLE	S81 svc lane		held: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | C-SVC-LO-LAND-FLOPS / P-HUNGWATCH-CANCELS-SLOW-ABC (FABLE-FLOW-0447 1.1/4.
+svc_lo_dsdv_svc_rs__t5	svc	HELD	S81-INT-R3-SETTLE	S81 svc lane		held: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | C-SVC-LO-LAND-FLOPS / P-HUNGWATCH-CANCELS-SLOW-ABC (FABLE-FLOW-0447 1.1/4.
+svc_lo_dsdv_svc_rs__t6	svc	HELD	S81-INT-R3-SETTLE	S81 svc lane		held: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | C-SVC-LO-LAND-FLOPS / P-HUNGWATCH-CANCELS-SLOW-ABC (FABLE-FLOW-0447 1.1/4.
+svc_lo_dsdv_svc_rs__t7	svc	HELD	S81-INT-R3-SETTLE	S81 svc lane		held: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | C-SVC-LO-LAND-FLOPS / P-HUNGWATCH-CANCELS-SLOW-ABC (FABLE-FLOW-0447 1.1/4.
+svc_lo_dsdv_svc_rs_w__t1	svc	HELD	S81-INT-R3-SETTLE	S81 svc lane		held: owner=S81-INT-R3-SETTLE eta=2026-11-30 09:00 [formF bind] | C-SVC-LO-LAND-FLOPS / P-HUNGWATCH-CANCELS-SLOW-ABC (FABLE-FLOW-0447 1.1/4.
