@@ -3,6 +3,7 @@ import contextlib
 import io
 import json
 import re
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -106,6 +107,9 @@ class ClockRule(unittest.TestCase):
         self.assertEqual(r.wide_via_box((-27, -20, 27, 20), 40, 7520, True), (-48, -40, 48, 40))
         self.assertEqual(r.wide_via_box((-20, -20, 20, 20), 40, 7520, False), (-40, -48, 40, 48))
         self.assertIn('[$l getArea]', r.ndr_tcl())
+        self.assertIn('if {"$base/[$l getName]" eq "VIA89/M8"}', r.ndr_tcl())
+        with self.assertRaises(SystemExit):          # 47-mm via metal: area scaled by dbu^2 twice (2026-12-01)
+            r.wide_via_box((-20, -20, 20, 20), 40, 7520 * 1000 * 1000, True)
         # 2W, spacing 160: a default wire needs 220 between centres -> tracks +-1, +-2 stay free; 2S: +-1
         self.assertEqual(r.terminal_clearance(80, 160, 40, 40, 80), (140, 2))
         self.assertEqual(r.terminal_clearance(80, 80, 40, 40, 80), (60, 1))
@@ -133,6 +137,15 @@ class ClockRule(unittest.TestCase):
         self.assertEqual(r.patch_rects(codes), [(-40, -20, 40, 20)])
         with self.assertRaises(SystemExit):
             r.patch_rects(codes[:4])
+
+    def test_window_script_is_valid_bash(self):
+        with tempfile.TemporaryDirectory() as td, contextlib.redirect_stdout(io.StringIO()):
+            r.stage(argparse.Namespace(out=Path(td) / 'w', win='0,0,10,10', ckpt='/x/ckpt.odb', spef='', libs='',
+                                       clock_lat='', threads=4, mem=8, drt_iters=2, clock_ndr='footprint'))
+            sh = (Path(td) / 'w' / 'start_region.sh').read_text()
+            self.assertNotIn('${{', sh)                       # 'bad substitution': every window cut failed
+            self.assertIn('${DRD_ABUT_MERGE:-0}', sh)
+            self.assertEqual(subprocess.run(['bash', '-n', str(Path(td) / 'w' / 'start_region.sh')]).returncode, 0)
 
     def test_report_carries_the_measurement(self):
         with tempfile.TemporaryDirectory() as td:

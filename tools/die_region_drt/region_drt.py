@@ -313,6 +313,7 @@ NDR_NAME = 'OT_DIECK_NDR'
 NDR_TRACKS = 5
 NDR_LAYERS = ('M8', 'M9')
 NDR_VIAS = ('VIA78', 'VIA89')          # default vias that land on an NDR layer: widened copies go into the rule
+NDR_LONG_METAL = ('VIA89', 'M8')       # the one via metal made long enough for min area (README: Min Step)
 
 
 def ndr_rule(width_min, pitch, spec='footprint'):
@@ -359,11 +360,13 @@ if {[dict size $ot_ck]} {
       set l [$q getTechLayer]
       set x0 [$q xMin]; set y0 [$q yMin]; set x1 [$q xMax]; set y1 [$q yMax]
       if {[$l getName] in {%LAYERS%}} {
-        # half width h across; along the preferred direction long enough that the metal alone meets the layer's min area
-        set h [$l getWidth]
-        set a [expr {int(ceil([$l getArea] * $ot_dbu * $ot_dbu / (4.0 * $h) / 4.0)) * 4}]
-        set a [expr {max($a, $h)}]
-        if {[$l getDirection] eq "HORIZONTAL"} { set ax $a; set ay $h } else { set ax $h; set ay $a }
+        # half width h across; %LONG% also gets the length (along M8) at which that metal meets M8 min area on its own
+        set h [$l getWidth]; set ax $h; set ay $h
+        if {"$base/[$l getName]" eq "%LONG%"} {
+          # dbTechLayer getArea is in database units squared (ASAP7 M8: 7520), not um2
+          set ax [expr {max(int(ceil([$l getArea] / (4.0 * $h) / 4.0)) * 4, $h)}]
+          if {$ax > 8 * $h} { error "DRD_FAIL: min-area via metal half length $ax on [$l getName]" }
+        }
         set x0 [expr {min($x0, -$ax)}]; set y0 [expr {min($y0, -$ay)}]; set x1 [expr {max($x1, $ax)}]; set y1 [expr {max($y1, $ay)}]
       }
       odb::dbBox_create $v $l $x0 $y0 $x1 $y1
@@ -410,7 +413,8 @@ if {[dict size $ot_ck]} {
   puts "OT_CLOCK_NDR %NAME% width=$ot_w spacing=$ot_s nets=$ot_n kept_own_rule=$ot_kept reservations_removed=$ot_drop ports_widened=$ot_wide"
 }
 """.replace('%LAYERS%', ' '.join(NDR_LAYERS)).replace('%SPACE%', s).replace('%NAME%', NDR_NAME) \
-        .replace('%VIAS%', ' '.join(NDR_VIAS))
+        .replace('%VIAS%', ' '.join(NDR_VIAS)) \
+        .replace('%LONG%', '/'.join(NDR_LONG_METAL))
 
 
 def wide_via_box(box, layer_width, min_area=0.0, horizontal=True):
@@ -420,6 +424,8 @@ def wide_via_box(box, layer_width, min_area=0.0, horizontal=True):
     wire (Min Step on both edges; HEAD window 15552,16200, 2026-12-01)."""
     h = layer_width
     a = max(h, -(-min_area // (4 * h) // 4) * 4)
+    if a > 8 * h:
+        raise SystemExit(f'DRD_FAIL: min-area via metal half length {a} for width {2 * h} (area in the wrong unit?)')
     ax, ay = (a, h) if horizontal else (h, a)
     return int(min(box[0], -ax)), int(min(box[1], -ay)), int(max(box[2], ax)), int(max(box[3], ay))
 
@@ -437,9 +443,8 @@ def add_wide_vias(odb, tech, rule):
                 lay = q.getTechLayer()
                 b = (q.xMin(), q.yMin(), q.xMax(), q.yMax())
                 if lay.getName() in NDR_LAYERS:
-                    dbu = tech.getDbUnitsPerMicron()
-                    b = wide_via_box(b, lay.getWidth(), lay.getArea() * dbu * dbu,
-                                     lay.getDirection() == 'HORIZONTAL')
+                    area = lay.getArea() if (base, lay.getName()) == NDR_LONG_METAL else 0     # dbu^2
+                    b = wide_via_box(b, lay.getWidth(), area, lay.getDirection() == 'HORIZONTAL')
                 odb.dbBox.create(v, lay, *b)
         rule.addUseVia(v)
 
@@ -1539,7 +1544,7 @@ S() {{ echo "$(date '+%F %T %Z') $*" >> STATUS.log; }}
 S start
 mkdir -p libs; {libs_sh} {lat}
 ln -f {a.ckpt} ckpt_grt.odb 2>/dev/null || cp -f {a.ckpt} ckpt_grt.odb
-[ -s region.odb ] || {{ {run('cut', 'openroad -python -exit /work/region_drt.py', a.mem, 8).replace('docker run', 'docker run -e DRD_ABUT_MERGE=${{DRD_ABUT_MERGE:-0}} -e DRD_IN=/work/ckpt_grt.odb -e DRD_OUT=/work/region.odb -e DRD_REGION_JSON=/work/region.json')}; }}
+[ -s region.odb ] || {{ {run('cut', 'openroad -python -exit /work/region_drt.py', a.mem, 8).replace('docker run', 'docker run -e DRD_ABUT_MERGE=${DRD_ABUT_MERGE:-0} -e DRD_IN=/work/ckpt_grt.odb -e DRD_OUT=/work/region.odb -e DRD_REGION_JSON=/work/region.json')}; }}
 rm -f ckpt_grt.odb
 [ -s region.odb ] || {{ S cut FAILED; exit 1; }}
 CLK() {{ {run('clk', 'openroad -python -exit /work/region_drt.py', a.mem, 8).replace('docker run', f'docker run -e DRD_CLK=/work/routed.odb -e DRD_CLK_OUT=/work/clock_ndr.json -e DRD_CLK_NDR={a.clock_ndr}')}; }}
