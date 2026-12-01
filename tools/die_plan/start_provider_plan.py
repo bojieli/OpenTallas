@@ -411,6 +411,15 @@ def check(P, contract):
         n=todo.pop()
         if n not in seen:seen.add(n);todo.extend(adj[n])
     if seen!={n for n,x in by.items() if x.get('kind')!='reset_relay'}:errors.append('START provider has unreachable physical stages')
+    # HEADSTART3 12-01: the die route netlist (landing_route._start_provider) gives a stage ONE start_o anchor pin, so every part
+    # START pin a stage drives is ONE route net, while the bound die top keeps a pst_<part> net per part (landing contract: one
+    # origin per net).  Two part pins on one stage are therefore a short in the abut netlist gate (route_pair_not_one_bound_net).
+    fan={}
+    for e in edges:
+        if e.get('pin')=='cland_tstart_in' and 'src_stage' in e:fan.setdefault(e['src_stage'],set()).add(e.get('part'))
+    for st_,ps in sorted(fan.items()):
+        if len(ps)>1:errors.append(f"START stage {st_} drives {len(ps)} part START pins {sorted(ps)}: one stage start_o pin is one route net, "
+                                   "the bound top keeps one net per part")
     declared={(u['part'],u['pin'],u['net']) for u in P.clock['landing_network']['start_tree'].get('uses',[])}
     if boundary!=declared:errors.append('physical START provider boundary differs from declared START uses')
     return dict(errors=errors,stages=len(nodes),edges=len(edges),max_hop_um=maximum,max_clock_access_um=clock_access,physical_qualified=False,

@@ -20,8 +20,17 @@ n_new(v) = A_v + D with one die-wide D (boot latency only: ring latency, K, stra
 Result is physical-arrival dependent: re-run on the die clock of record (same command, new --arr); stage count and sites
 stay, only die PAD / EDGE_FALL (and D) move.  --keep-sites does that.
 
+  4. one START net per stage (HEADSTART3 12-01): the die route netlist gives a stage ONE start_o anchor pin, so every part
+     START pin a stage drives is one route net, while the bound die top keeps a pst_<part> net per part: two part pins on
+     one stage are a "route_pair_not_one_bound_net" short in the abut netlist gate.  A stage that would feed several parts
+     gets a sibling final stage per extra part (same parent, same origin: no cycle change, +1 stage).
+  5. flop bays (HEADSTART3): with --bays-dir every flop of a stage in a mapped type sits on a free flop-sized bay of the
+     signed type (3 clear via columns with --block-metal) that no other flop, reset relay or --blocked clock cell uses;
+     types without a bay map and die channels use plain legal die sites and are listed in the report.
+
   resolve --plan P --sidecar S --stages start_stages.json --arr TT=tap_arrivals_TT.json [--arr FF=...] --out DIR
-          [--bays TYPE=map.json.gz] [--keep-sites OUT/start_stages.json]
+          [--bays TYPE=map.json.gz | --bays-dir DIR] [--block-metal DIR] [--blocked clock_tree.json]
+          [--keep-sites OUT/start_stages.json]
 """
 import argparse
 import bisect
@@ -174,6 +183,7 @@ class Node:
     def __init__(self, nid, region, parent, pos, src=None, root=False):
         self.id, self.region, self.parent, self.pos, self.src, self.root = nid, region, parent, pos, src, root
         self.kids, self.parts, self.neg = [], [], set()
+        self.geo = None                 # the geometric optimum of the stage centre before legal seating (move statistics)
         self.pad, self.fall, self.flops = 0, False, 4
         self.rect, self.sites, self.reset, self.rrel = None, None, None, []
 
@@ -261,6 +271,25 @@ class Tree:
         d = md(u.pos, pin)
         f = max(0.0, 1.0 - 0.9 * self.reach / d) if d else 0.0
         n.pos = (u.pos[0] + f * (pin[0] - u.pos[0]), u.pos[1] + f * (pin[1] - u.pos[1]))
+
+    def separate_part_outputs(self):
+        """at most one part START pin per stage (the die route netlist has one start_o pin per stage): the 2nd, 3rd ...
+        part of a stage moves to a sibling final stage under the same parent (same origin, no cycle change); a root with
+        several parts splits them under itself instead.  -> [(stage id, part, new stage id)]"""
+        out = []
+        for r in sorted(self.N):
+            u = self.N[r]
+            for q in sorted(u.parts)[1:]:
+                if u.parent is None:
+                    self.split_output(r, q)
+                    n = self.N[u.kids[-1]]
+                else:
+                    n = self.new_node(u.parent, "d", u.pos)
+                    u.parts.remove(q)
+                    n.parts = [q]
+                    self.N[u.parent].kids.append(n.region)
+                out.append((u.id, q, n.id))
+        return out
 
     def order(self):
         root = [r for r, n in self.N.items() if n.parent is None]
@@ -405,8 +434,9 @@ class Tree:
 class Placer:
     """legal sites: die points accepted by `legal` (die_trial SiteMap); flop bays for types with a bay map"""
 
-    def __init__(self, parts_rects, legal=None, bays=None, to_type=None, to_die=None):
+    def __init__(self, parts_rects, legal=None, bays=None, to_type=None, to_die=None, blocked=(), cols=None):
         self.legal, self.bays, self.to_type, self.to_die = legal, bays or {}, to_type, to_die
+        self.cols = cols or {}          # {type: Columns} clear via columns a bay must offer (map criterion columns)
         self.rects = collections.defaultdict(list)
         for name, ty, r in parts_rects:
             for i in range(int(r[0] // 500), int(r[2] // 500) + 1):
@@ -414,6 +444,8 @@ class Placer:
                     self.rects[i, j].append((name, ty, r))
         self.taken = collections.defaultdict(list)
         self._ok = {}
+        for r in blocked:               # die clock cells (and anything else) a flop must stay clear of
+            self.take(r)
 
     def site_ok(self, xy, n=4):
         """geometry only (no occupancy): a stage of n flops can sit at xy (die sites legal; a bay nearby in a mapped type)"""
@@ -465,12 +497,21 @@ class Placer:
             flops = [[round(r[0] + (i % ROW_FLOPS) * FLOP_W, 4), round(r[1] + (i // ROW_FLOPS) * ROW, 4),
                       round(r[0] + (i % ROW_FLOPS + 1) * FLOP_W, 4), round(r[1] + (i // ROW_FLOPS + 1) * ROW, 4)]
                      for i in range(n)]
+            # a plain row (type without a bay map, or a die channel) stays inside the part (or channel) of its point: a row
+            # that reaches into a bay-mapped block would put flops on unproven bays
+            if any(self.part_at((f[0] + f[2]) / 2, (f[1] + f[3]) / 2)[0] != name for f in flops):
+                return None
             return r, flops, None
         tx, ty_ = self.to_type(name, xy)
         got, used = [], []
         bw, bh = m.body[0], m.body[1]
 
+        cols = self.cols.get(ty)
+        need = m.d["criterion"]["columns"] if cols is not None else 0
+
         def accept(x, y):
+            if cols is not None and len(cols(x, y)) < need:
+                return False
             a = self.to_die(name, (x / 1000, y / 1000))
             b = self.to_die(name, ((x + bw) / 1000, (y + bh) / 1000))
             r = [round(min(a[0], b[0]), 4), round(min(a[1], b[1]), 4), round(max(a[0], b[0]), 4), round(max(a[1], b[1]), 4)]
@@ -607,6 +648,7 @@ def flops_of(n, settle=SETTLE):
 
 def solve(tree, placer_factory, cyc, A, log):
     """iterate geometry -> cycles -> splits -> pads -> legal placement until stable"""
+    log.append(dict(part_output_split=[dict(stage=a, part=q, sibling=b) for a, q, b in tree.separate_part_outputs()]))
     for outer in range(10):
         glog = []
         tree.solve_geometry(log=glog)
@@ -652,6 +694,8 @@ def legalise(tree, placer_factory, cyc, A, log):
             n.rect = None
         for x in tree.order():
             n = tree.N[x]
+            if n.geo is None:
+                n.geo = n.pos
             fixed = []
             if n.parent is not None:
                 fixed.append(tree.N[n.parent].rect)
@@ -782,6 +826,73 @@ def reset_feed(tree, placer, reach=REACH):
         if k:
             rows.append(dict(stage=n.id, part=part, port=port, hop_um=round(h, 1), relays=k))
     return rows
+
+
+def seating(doc, pl, blocked=()):
+    """independent census + proof of the flop seating of a manifest (stage flops and die reset relays): in a type with a bay
+    map every flop is a free flop bay with the map's clear via columns; no two flops overlap and none overlaps a blocked cell.
+    pl: a Placer with the bay maps / columns and the part rectangles.  -> report dict (errors listed, not raised)"""
+    chk = Placer([], None, None, None, None, blocked)
+    chk.rects = pl.rects
+    per = collections.defaultdict(lambda: collections.Counter())
+    errors = collections.Counter()
+    first = collections.defaultdict(list)
+    rows = []
+    for s in doc["stages"]:
+        rows += [(s["id"], f) for f in s["flop_rects_um"]] + [(r["id"], r["rect_um"]) for r in s.get("reset_relays", ())]
+    for name, r in rows:
+        cx, cy = (r[0] + r[2]) / 2, (r[1] + r[3]) / 2
+        part, ty = pl.part_at(cx, cy)
+        m = pl.bays.get(ty)
+        k = per[ty or "(die channel)"]
+        k["flops"] += 1
+        bad = []
+        if chk.hit(r):
+            bad.append("overlap")
+        chk.take(r)
+        if m is None:
+            k["no_bay_map"] += 1
+        else:
+            a, b = pl.to_type(part, (r[0], r[1])), pl.to_type(part, (r[2], r[3]))
+            at = (round(min(a[0], b[0]) * 1000), round(min(a[1], b[1]) * 1000))
+            cols = pl.cols.get(ty)
+            if not m.free(*at):
+                bad.append("off_bay")
+            elif cols is not None and len(cols(*at)) < m.d["criterion"]["columns"]:
+                bad.append("columns")
+            else:
+                k["on_bay"] += 1
+        for e in bad:
+            errors[e] += 1
+            k[e] += 1
+            if len(first[e]) < 5:
+                first[e].append(name)
+    return dict(flops=len(rows), errors=dict(errors), first=dict(first), per_type={t: dict(v) for t, v in sorted(per.items())},
+                no_bay_map=sum(v["no_bay_map"] for v in per.values()), on_bay=sum(v["on_bay"] for v in per.values()))
+
+
+def pct(v, q):
+    v = sorted(v)
+    return round(v[min(len(v) - 1, int(q * len(v)))], 3) if v else None
+
+
+def move_stats(tree):
+    """stage centre displacement from the geometric optimum caused by legal seating (um), stage bbox half perimeter"""
+    mv = [md(n.geo, centre(n.rect)) for n in tree.N.values() if n.geo is not None and n.rect]
+    hp = [(n.rect[2] - n.rect[0]) + (n.rect[3] - n.rect[1]) for n in tree.N.values() if n.rect]
+    return dict(stages=len(mv), centre_move_um=dict(p50=pct(mv, .5), p95=pct(mv, .95), max=pct(mv, 1.0)),
+                bbox_half_perimeter_um=dict(p50=pct(hp, .5), p95=pct(hp, .95), max=pct(hp, 1.0)))
+
+
+def blocked_cells(path):
+    """die-frame rects (um) of cells a flop must stay clear of: a die clock tree.json (every site is a clock cell lower left,
+    clock_bay_legal.BODY) or {"rects_um": [[x0, y0, x1, y1]]}"""
+    d = json.loads(Path(path).read_text())
+    if "rects_um" in d:
+        return [tuple(float(v) for v in r) for r in d["rects_um"]]
+    import clock_bay_legal as BL
+    w, h = BL.BODY
+    return [(x, y, round(x + w, 4), round(y + h, 4)) for x, y in d["sites"].values()]
 
 
 def start_pid(a, b):
@@ -1000,9 +1111,27 @@ def run(a):
     if not a.no_sitemap:
         import die_trial as DT
         legal = DT.SiteMap(P).legal
-    if a.bays:
+    cols = {}
+    if a.bays or a.bays_dir:
         import clock_free_bays as CFB
-        bays = {t: CFB.BayMap(CFB.load_json(f), f) for t, f in (x.split("=", 1) for x in a.bays)}
+        bays = {}
+        if a.bays_dir:
+            bays.update(CFB.load_maps(a.bays_dir))
+        bays.update({t: CFB.BayMap(CFB.load_json(f), f) for t, f in (x.split("=", 1) for x in a.bays or [])})
+        import clock_bay_openings as BO
+        import block_metal as BM
+        for t, m in bays.items():
+            if not m.cols or m.d.get("criterion", {}).get("columns") is None:
+                continue
+            rects = None
+            f = BM.find_map(a.block_metal, t) if a.block_metal else None
+            if f is not None:
+                d = BM.load_map(f)
+                if d["odb_sha256"] != (m.d.get("source") or {}).get("sha256"):
+                    raise ResolveError(f"{t}: the bay map and the block-metal map describe different databases")
+                rects = {L: BM.layer_rects(d, L) for L in BM.LAYERS}
+            cols[t] = BO.Columns(m, rects, n=m.d["criterion"]["columns"])
+    blocked = blocked_cells(a.blocked) if a.blocked else []
     prects = []
     for pn, p in P.parts.items():
         w, h = P.types[p["type"]]["outline_um"]
@@ -1010,7 +1139,7 @@ def run(a):
         prects.append((pn, p["type"], (ox, oy, ox + w, oy + h)))
 
     def placer():
-        return Placer(prects, legal, bays, P.to_type, P.to_die)
+        return Placer(prects, legal, bays, P.to_type, P.to_die, blocked, cols)
     log = []
     keep = a.keep_sites is not None
     if keep:
@@ -1030,7 +1159,15 @@ def run(a):
     ver, n, got = verify(tree, cyc, A, D)
     if ver["origin_errors"] or ver["max_start_hop_um"] > REACH:
         raise ResolveError(f"verification failed: {ver}")
+    multi = {n.id: sorted(n.parts) for n in tree.N.values() if len(n.parts) > 1}
+    if multi:
+        raise ResolveError(f"stages with several part START pins (one route net, several bound nets): {dict(list(multi.items())[:5])}")
     doc = manifest(tree, stages, D, cyc)
+    seat = seating(doc, placer(), blocked)
+    if bays and seat["errors"]:
+        raise ResolveError(f"flop seating failed: {seat['errors']} first {seat['first']}")
+    seat["blocked_cells"] = len(blocked)
+    seat["moves"] = move_stats(tree)
     nside = new_sidecar(side, tree, D)
     used = rewrite_uses(base, doc, exports)
     mat = SP.materialize(base, doc, path)
@@ -1074,7 +1211,9 @@ def run(a):
         part_start_cycle_added={"all_parts": D},
         falling_edge_start_outputs=sum(len(n.neg) for n in tree.N.values()), data_window_recheck=window,
         stages_by_block_type=dict(sorted(types.items())), flops_by_block_type=dict(sorted(tflops.items())),
-        bay_maps=sorted(bays or {}), arrivals={c: f for c, f in (x.split("=", 1) for x in a.arr)},
+        bay_maps=sorted(bays or {}), bay_seating=seat,
+        part_output_split=next((e["part_output_split"] for e in log if "part_output_split" in e), []),
+        arrivals={c: f for c, f in (x.split("=", 1) for x in a.arr)},
         arrival_model="a stage's own built tap when the proof has it, else the nearest built clock tap of its site; the "
                       "part's tap next to its START pin; re-run with --keep-sites on the die clock of record",
         stage_taps_measured={c: sum(1 for n in tree.N.values() if tap_of(n) in x.port) for c, x in cyc.corners.items()},
@@ -1099,6 +1238,10 @@ def main(argv=None):
                    "t_st_<id>__clk on the die clock of record ('T port late early' lines; F = falling edge)")
     r.add_argument("--crossings", help="count_align_plan --out document of the same arrivals (ring window re-check of the frozen K)")
     r.add_argument("--bays", action="append", metavar="TYPE=bay_map.json.gz")
+    r.add_argument("--bays-dir", help="DIR of <type>.json.gz flop-sized bay maps: every type of the directory is bay-seated")
+    r.add_argument("--block-metal", help="DIR of block-metal maps: a bay must also keep the map's clear via columns clear of the "
+                   "type's block metal (die_trial --block-metal; maps must describe the bay map's database)")
+    r.add_argument("--blocked", help="die clock tree.json (or {rects_um}) whose cells no flop may overlap")
     r.add_argument("--keep-sites", help="start_stages.json of a previous run: keep sites, recompute die EDGE_FALL / PAD")
     r.add_argument("--no-sitemap", action="store_true")
     r.add_argument("--out", required=True)

@@ -121,3 +121,18 @@ def test_output_stage_is_moved_toward_its_pin_instead_of_relayed(monkeypatch):
     out, s2, rep = SP.relay_over_reach(dict(clock=dict(landing_network=p.clock['landing_network'])), side)
     assert rep['moved_leaf_stages'] == 1 and rep['output_relays'] == rep['stage_relays'] == 0
     assert rep['provider_check']['errors'] == 0 and s2 == side and rep['start_cycles_added_max_part'] == 0
+
+
+def test_stage_driving_two_part_start_pins_is_refused():
+    """HEADSTART3: one stage start_o anchor pin is ONE die route net; two part START pins on it are a route/bound short"""
+    p,c=fixture()
+    assert not SP.check(p,c)['errors']
+    p.clock['landing_network']['start_tree']['uses'].append(dict(part='real2',pin='cland_tstart_in',net='pst_r2'))
+    c['edges'].append(dict(c['edges'][-1],part='real2',net='pst_r2'))
+    errors=SP.check(p,c)['errors']
+    assert any('drives 2 part START pins' in e for e in errors)
+    # a sibling stage per part is fine
+    c['nodes'].append(dict(c['nodes'][1],id='b2',region='st:b2',clock_port='cb2'))
+    c['edges'].append(dict(c['edges'][0],dst_stage='b2',dst_rect_um=c['nodes'][1]['rect_um']))
+    c['edges'][-2]=dict(c['edges'][-2],src_stage='b2')
+    assert not SP.check(p,c)['errors']

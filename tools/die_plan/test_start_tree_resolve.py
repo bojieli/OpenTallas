@@ -122,3 +122,91 @@ def test_raw_span_over_settle_refused():
     R.reset_feed(tree, R.Placer([('grid', 'g', (0, -50, 5000, 50))]))
     with pytest.raises(R.ResolveError, match='raw reset span'):
         R.manifest(tree, stages(), 0, cyc)
+
+
+def three_parts():
+    def s(i, reg, parent, x, root=False):
+        return dict(id=i, region=reg, parent=parent, rect_um=[x, 0, x + 4.32, 0.27], root=root)
+    return dict(stages=[s('b0', 'st:h', None, 100, True), s('b1', 'st:ha', 'st:h', 300)],
+                die_outputs=[dict(stage='b1', dst_part=q) for q in ('r', 'p', 'q')])
+
+
+def test_one_part_start_pin_per_stage():
+    """HEADSTART3: a stage feeding several parts gets a sibling final stage per extra part (same parent: same origin)"""
+    pins = {'p': (2500.0, 0.0), 'q': (900.0, 0.0), 'r': (950.0, 0.0)}
+    tree = R.Tree(three_parts(), pins, [('p', f'rst{i}', (i * 100.0, 5.0), 3) for i in range(41)])
+    sep = tree.separate_part_outputs()
+    assert [(a, q) for a, q, _ in sep] == [('b1', 'q'), ('b1', 'r')]
+    assert all(len(n.parts) <= 1 for n in tree.N.values())
+    assert sorted(q for n in tree.N.values() for q in n.parts) == ['p', 'q', 'r']
+    first = tree.N['st:ha']
+    assert first.parts == ['p'] and len(tree.N['st:h'].kids) == 3
+    for _, q, nid in sep:
+        n = next(x for x in tree.N.values() if x.id == nid)
+        assert n.parent == 'st:h' and n.parts == [q] and n.pos == first.pos
+    assert tree.separate_part_outputs() == []          # idempotent
+
+
+def test_root_with_several_parts_splits_under_itself():
+    st = dict(stages=[dict(id='b0', region='st:h', parent=None, rect_um=[100, 0, 104.32, 0.27], root=True)],
+              die_outputs=[dict(stage='b0', dst_part='p'), dict(stage='b0', dst_part='q')])
+    tree = R.Tree(st, {'p': (150.0, 0.0), 'q': (160.0, 0.0)}, [])
+    sep = tree.separate_part_outputs()
+    assert len(sep) == 1 and all(len(n.parts) <= 1 for n in tree.N.values())
+    assert tree.N['st:h'].kids and tree.N[tree.N['st:h'].kids[0]].parts == ['q']
+
+
+def bay_map(free):
+    import clock_free_bays as CFB
+    runs = [[x * 1080, x * 1080] for x in free]
+    row = lambda y: [y, 0, runs, [[0, [[0, 100000]]]]]
+    return CFB.BayMap(dict(schema=CFB.SCHEMA, type='t', site_nm=1080, body_nm=[1080, 270], outline_nm=[100000, 100000],
+                           criterion=dict(columns=3, column_nm=[20, 20], raster_nm=[20, 20]), rows=[row(0), row(270)]), 'm')
+
+
+def seat_placer(blocked=(), cols=None, free=(0, 1, 2, 3, 5, 6, 9, 10)):
+    ident = lambda n, xy: xy
+    return R.Placer([('t0', 't', (0, 0, 100, 100))], None, {'t': bay_map(free)}, ident, ident, blocked, cols)
+
+
+def test_flops_seat_on_free_bays_clear_of_blocked_cells_and_each_other():
+    # free bays at x = 0..3, 5, 6, 9, 10 (um = 1.08 * k) in two rows; clock cells block x 1.08-3.24 on row 0
+    pl = seat_placer(blocked=[(1.08, 0.0, 3.24, 0.27)])
+    got = pl.place((2.0, 0.1), 4)
+    assert got is not None
+    rect, flops, ty = got
+    assert ty == 't' and len(flops) == 4
+    ks = {(round(f[0] / 1.08), round(f[1] / 0.27)) for f in flops}
+    assert len(ks) == 4 and all(k[0] in (0, 1, 2, 3, 5, 6, 9, 10) for k in ks)
+    assert not any(k[1] == 0 and k[0] in (1, 2) for k in ks)             # blocked bays untouched
+    for f in flops:
+        pl.take(f)
+    again = pl.place((2.0, 0.1), 4)                                       # the taken bays are not reused
+    assert again is None or not {(round(f[0] / 1.08), round(f[1] / 0.27)) for f in again[1]} & ks
+
+
+def test_columns_requirement_skips_bays_without_three_clear_columns():
+    pl = seat_placer(cols={'t': lambda x, y: [1, 2, 3] if x not in (0, 1080) else [1, 2]}, free=(0, 1, 2, 3))
+    rect, flops, _ = pl.place((0.5, 0.1), 2)
+    assert all(round(f[0] / 1.08) in (2, 3) for f in flops)
+
+
+def test_seating_check_counts_off_bay_overlap_blocked_and_unmapped():
+    pl = seat_placer(free=(0, 1, 2, 3))
+    doc = dict(stages=[dict(id='s', flop_rects_um=[[0.0, 0.0, 1.08, 0.27], [1.08, 0.0, 2.16, 0.27]]),
+                       dict(id='u', flop_rects_um=[[500.0, 0.0, 501.08, 0.27]])])
+    ok = R.seating(doc, pl)
+    assert ok['errors'] == {} and ok['on_bay'] == 2 and ok['no_bay_map'] == 1 and ok['per_type']['(die channel)']['flops'] == 1
+    bad = dict(stages=[dict(id='s', flop_rects_um=[[0.5, 0.0, 1.58, 0.27], [0.0, 0.0, 1.08, 0.27], [0.0, 0.0, 1.08, 0.27]])])
+    r = R.seating(bad, pl, blocked=[(0.0, 0.0, 1.08, 0.27)])
+    assert r['errors']['off_bay'] == 1 and r['errors']['overlap'] >= 2
+
+
+def test_plain_row_stays_inside_its_part():
+    """a stage in a type without a bay map (or a channel) never reaches into a neighbouring bay-mapped block"""
+    ident = lambda n, xy: xy
+    rects = [('chan_side', 'u', (0, 0, 10, 100)), ('mapped', 't', (10, 0, 100, 100))]
+    pl = R.Placer(rects, None, {'t': bay_map((0, 1, 2, 3))}, ident, ident)
+    assert pl.place((9.0, 5.0), 8) is None              # an 8-flop row (8.64 um) centred 1 um before the boundary crosses it
+    got = pl.place((4.0, 5.0), 8)
+    assert got is not None and got[2] is None and got[0][2] <= 10.0
