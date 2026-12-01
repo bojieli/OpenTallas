@@ -679,7 +679,7 @@ def split_mgd(recs, done, failed=frozenset()):
         here = '%s:%s/' % (r.get('scan_host'), os.path.dirname(str(r.get('path') or '')))
         if r.get('odb_sha') in failed:
             gone.append(dict(r, retired='KNOWN-DEFECT[C-MERGED-DRC] (full merged-layout DRC FAIL of this routed database)'))
-        elif need and not merged_drc_gate.passed((need, here), done):
+        elif need and not merged_drc_gate.passed((need, here, r.get('odb_sha')), done):     # a PASS is of the routed database
             gone.append(dict(r, retired='MERGED-DRC-PENDING (no full merged-layout DRC PASS yet)'))
         else:
             kept.append(r)

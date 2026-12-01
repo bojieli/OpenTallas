@@ -65,3 +65,9 @@ def test_stored_records_carry_the_merged_drc_need():
     assert S.stored_mgd_need(entry(new)) == "sha"
     assert S.stored_mgd_need(entry(old)) is None
     assert S.stored_mgd_need(entry(rec("2026-12-01T00:00:00", "ot_sram_1r1w_32x64_m1"))) is None
+
+
+def test_a_pass_of_the_database_covers_its_later_records():
+    P = load("release_tree_plan")
+    r = dict(path="/c/signoff_final/signoff.json", scan_host="h", mgd_need="newrec", odb_sha="odb1")
+    assert P.split_mgd([r], {"odb1"})[0] and not P.split_mgd([r], {"odb2"})[0]
