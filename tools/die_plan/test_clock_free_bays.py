@@ -164,3 +164,13 @@ def test_clear_columns_inside_a_bay_avoid_the_metal(tmp_path):
     assert all(6480 <= x0 and x1 <= 6480 + 1620 and 0 <= y0 and y1 <= 270 for x0, y0, x1, y1 in cols)
     two = m.two_columns(6480, 0)
     assert len(two) == 2 and two[0][2] <= two[1][0] and two[0][0] == 6480
+
+
+def test_flop_sized_body(tmp_path):
+    # a 1.08 um die DFF bay (3 via columns) fits left of the INV where the 1.62 um clock cell does not
+    build = make(tmp_path)
+    clock, flop = build("stack"), build("stack", columns=3, body_w=1080)
+    assert flop.body == (1080, 270)
+    assert flop.free(2700 - 1080, 0) and not clock.free(2700 - 1080, 0)
+    assert not flop.free(2700 - 1080 + 54, 0)
+

@@ -88,5 +88,62 @@ def test_hubwi_parent_current():
     assert ps.main(["--dir", str(HUB), "--check"]) == 0
     rec = json.loads((HUB / "parent_stations.json").read_text())
     kinds = [r["kind"] for r in rec["rows"]]
-    assert kinds.count("latch") == 5 and kinds.count("station") >= 30
-    assert not any(ps.NEVER.search(r["port"]) for r in rec["rows"])
+    # KVT-HUBWI 12-01: the lockup latches make the ingest / order inputs half-cycle paths (-163 ps with zero wire): removed
+    assert kinds.count("latch") == 0 and kinds.count("station") >= 30 and kinds.count("input_station") == 2
+    assert not any(ps.NEVER.search(r["port"]) for r in rec["rows"] if r["kind"] in ("station", "latch"))
+    assert kinds.count("fifo_pipe") == 3 and kinds.count("reset_relay") == 4 and kinds.count("follow") == 1
+
+
+FPWRAP = """module qkd_hr_f (ck, f_rd, f_rdata, f_rempty, f_rrst_n, o_rst_n);
+    input  wire ck;
+    input  wire [0:0] f_rd;
+    output wire [3:0] f_rdata;
+    output wire [0:0] f_rempty;
+    input  wire [0:0] f_rrst_n;
+    output wire [0:0] o_rst_n;
+endmodule
+"""
+FPPARENT = """module top (ck_a, rn);
+  output rn;
+  wire rn;
+  wire _1_;
+  wire _2_;
+  wire pop;
+  wire empty;
+  wire bad;
+  wire q;
+  wire [3:0] \\g.w ;
+  assign _1_ = empty  && _2_;
+  assign bad = \\g.w [3] && \\g.w [0];
+  always @(posedge ck_a, negedge rn)
+    if (!rn) \\g_mu.u_qm.r  <= 1'h0;
+    else \\g_mu.u_qm.r  <= bad;
+  qkd_hr_f host__qkd_hr_f (
+    .ck(ck_a),
+    .f_rd(pop),
+    .f_rdata(\\g.w ),
+    .f_rempty(empty),
+    .f_rrst_n(rn),
+    .o_rst_n(rn)
+  );
+endmodule
+"""
+
+
+def test_fifo_pipe_and_reset_relay():
+    spec = {"fifo_pipes": [{"inst": "host__qkd_hr_f", "prefix": "f_", "side": "read",
+                            "precompute": {"net": "bad"}, "quiet": ["_1_"]}],
+            "reset_relays": [{"inst": "host__qkd_hr_f", "port": "o_rst_n", "stages": 3}]}
+    out, rec = ps.generate_text(FPPARENT, {"qkd_hr_f": FPWRAP}, spec)
+    assert ".f_rd(kvhw_fpr_f_rd)" in out and ".f_rempty(kvhw_fpr_f_rempty)" in out
+    assert "assign bad = kvhw_fpr_f_pre_q;" in out and "module kvhw_pre_f (" in out
+    assert "assign _1_ = kvhw_fpr_f_all_empty  && _2_;" in out
+    assert ".o_rst_n(kvhw_rr_rn_raw)" in out
+    assert "negedge kvhw_rr_rn_s_u_qm" in out and "negedge rn)" not in out
+    assert [r["kind"] for r in rec["rows"]] == ["fifo_pipe", "reset_relay"]
+
+
+def test_fifo_pipe_fail_closed():
+    spec = {"fifo_pipes": [{"inst": "host__qkd_hr_f", "prefix": "f_", "side": "read", "quiet": ["_9_"]}]}
+    with pytest.raises(ps.GenError, match="quiet _9_"):
+        ps.generate_text(FPPARENT, {"qkd_hr_f": FPWRAP}, spec)

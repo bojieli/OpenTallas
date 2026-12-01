@@ -77,7 +77,39 @@ def lane_table(plan, repo):
         rows.append(dict(idx=li, id=l['id'], src=s['part'], sbus=s['bus'], dst=d['part'], dbus=d['bus'],
                          cycles=cyc - fx + lv, plan_cycles_total=cyc, fixed=fx, live_stations=lv,
                          width=ports[l['ports'][-1]]['width']))
-    return rows, mism
+    return compose_feeds(plan, rows), mism
+
+
+def compose_feeds(plan, rows):
+    """a type split leaves wire legs (contents module ot_dp_feed, bus d -> bus q): the lane ending at the feed input and
+    the lane leaving the feed output are one transport, checked end to end (first source -> last destination, cycles
+    summed).  The die hardware is unchanged: the stubs have no checker or word source on a feed."""
+    ptype = {p['name']: p['type'] for p in plan.get('partitions', [])}
+    feeds = {}
+    for tn, t in plan.get('partition_types', {}).items():
+        for c in t.get('contents', []):
+            if str(c.get('module', '')) == 'ot_dp_feed':
+                feeds[(tn, c['bind']['q'].split(':', 1)[1])] = c['bind']['d'].split(':', 1)[1]
+    if not feeds:
+        return rows
+    into = {(r['dst'], r['dbus']): r for r in rows}
+    used = set()
+    out = []
+    for r in rows:
+        up = []
+        x = r
+        while (ptype.get(x['src']), x['sbus']) in feeds:
+            key = (x['src'], feeds[(ptype[x['src']], x['sbus'])])
+            if key not in into or into[key]['idx'] in [u['idx'] for u in up]:
+                raise SystemExit('lane %s: feed input %s.%s has no single feeding lane' % (x['id'], key[0], key[1]))
+            x = into[key]
+            up.append(x)
+        if up:
+            used |= {u['idx'] for u in up}
+            r = dict(r, src=x['src'], sbus=x['sbus'], cycles=r['cycles'] + sum(u['cycles'] for u in up),
+                     composed=[u['id'] for u in reversed(up)] + [r['id']])
+        out.append(r)
+    return [r for r in out if r['idx'] not in used]
 
 
 INST_RE = r'^    (?P<mod>[A-Za-z_]\w*)\s*(?P<par>#\([^\n]*\))?\s+(?P<inst>%s)\s*\(\n(?P<body>.*?)\n    \);'
@@ -151,7 +183,8 @@ def gen(args):
             raise SystemExit('wrapper already parameterised: ' + mod)
         text = re.sub(r'module\s+%s\s*\(' % re.escape(mod), 'module %s #(parameter integer PUID = 0) (' % mod, text, count=1)
         my_parts = [p['name'] for p in parts if p['type'] == tn]
-        leafs = [c['inst'] for c in t.get('contents', []) if c.get('inst')]
+        # library cells listed as contents (ot_dp_feed: the wire leg of a type split) are real RTL, never stubbed
+        leafs = [c['inst'] for c in t.get('contents', []) if c.get('inst') and not str(c.get('module', '')).startswith('ot_dp_')]
         cover['types'][tn] = dict(module=mod, leaves=[], parts=len(my_parts))
         for inst in leafs:
             m = find_inst(text, inst)
@@ -162,6 +195,13 @@ def gen(args):
             sname = 'stub__%s__%s' % (tn, inst)
             leafbus = {b['leaf'].split('.', 1)[1]: b for b in t.get('buses', [])
                        if b.get('leaf', '').split('.', 1)[0] == inst}
+            # a bus added by a type split can name its leaf pin only in the contents bind ({pin: 'bus:<name>'})
+            named = {b['name']: b for b in t.get('buses', [])}
+            for c in t.get('contents', []):
+                if c.get('inst') == inst:
+                    for pin, v in (c.get('bind') or {}).items():
+                        if str(v).startswith('bus:') and v[4:] in named:
+                            leafbus.setdefault(pin, named[v[4:]])
             decl, body, nchk = [], [], 0
             for pname, net in conns:
                 b = leafbus.get(pname)
@@ -414,6 +454,8 @@ def phases(args):
     clocks, dev, bad = {}, [], []
     for s in st['stages']:
         clocks[s['clock_port']] = ph[s['region']] - lo
+        for r in s.get('reset_relays', ()):  # die reset relay flops of a stage (start_tree_resolve): the stage's phase
+            clocks['t_st_%s__clk' % r['id']] = ph[s['region']] - lo
     for pn, pv in bd['parts'].items():
         clocks['clk_region_' + pn] = ph[pv['region']] - lo
     for k, v in bd['ports'].items():

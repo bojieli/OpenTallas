@@ -13,6 +13,20 @@ wire + margin budget (signed hr libs, early-tap credit) get a structural fix her
            receipt for LEC and the compiler).
   latch    listed input ports of a core instance: a negative-level lockup latch (kvhw_lk, transparent while the core
            clock is low, 0 cycles) between the net and the pin: the glue -> core hold check gains T/2.
+  input_station  listed input ports of a core instance get a D-stage register in front of the pin (+cycles declared).
+  fifo_pipe (KVT-HUBWI 12-01) elastic register stages on a FIFO port pair of a core, for handshakes that fail with zero
+           wire.  Two-entry FIFOs (kvhw_fifo2) with registered full / empty: no combinational path from one side of a stage
+           to the other, so back-pressure stays exact (one spare entry).  side "read": core FIFO head -> stage A -> stage B
+           -> glue; core rd = !A.full; an optional glue decode ("precompute") is evaluated between A and B and carried as
+           one extra bit.  side "write": glue -> stage T -> core FIFO write port; core wr = !T.empty (the core FIFO pushes
+           only on wr && !wfull; T pops only on !wfull).  "quiet" assigns that test emptiness / no write in flight also see
+           the stage contents.
+  reset_relay (KVT-HUBWI 12-01) a core reset output: assertion stays asynchronous, release goes through a root flop, mid
+           flops and one leaf flop per load group (each core instance, each soft-logic block, the module output), so the
+           release slips `stages` clocks.  "follow" delays a control output by the same count, cleared while the named reset
+           is asserted.
+
+Every inserted module is a plain wire under +define+KVHW_WIRE: that form is combinationally equivalent to parent_src.sv.
 
 The generator reads the pristine parent (parent_src.sv, the KV-HOST-WI step-4 output) and the wrapper port directions
 (wrappers_s/<module>/<module>.sv), and writes parent.sv + parent_stations.json.  Fail closed: unknown instance, a prefix
@@ -35,6 +49,9 @@ NEVER = re.compile(r"(^|_)(rdy|ready|rst_n|rst)$")
 MODS = """
 // KV-HR-DEEPCLK: D reset-less register stages (boundary station, +D cycles declared in parent_stations.json)
 module kvhw_dly #(parameter integer W = 1, parameter integer D = 1) (input wire clk, input wire [W-1:0] d, output wire [W-1:0] q);
+`ifdef KVHW_WIRE
+  assign q = d;
+`else
   (* keep *) reg [W-1:0] r [0:D-1];
   integer k;
   always @(posedge clk) begin
@@ -42,10 +59,71 @@ module kvhw_dly #(parameter integer W = 1, parameter integer D = 1) (input wire 
     for (k = 1; k < D; k = k + 1) r[k] <= r[k-1];
   end
   assign q = r[D-1];
+`endif
 endmodule
 // KV-HR-DEEPCLK: negative-level lockup latch (transparent while clk is low; 0 cycles)
 module kvhw_lk #(parameter integer W = 1) (input wire clk, input wire [W-1:0] d, output reg [W-1:0] q);
+`ifdef KVHW_WIRE
+  always @* q = d;
+`else
   always @* if (!clk) q = d;
+`endif
+endmodule
+"""
+
+FIFO_MOD = """// KVT-HUBWI: two-entry elastic stage, registered full / empty, data written into the free slot whenever not full
+module kvhw_fifo2 #(parameter integer W = 1) (
+  input wire clk, input wire rst_n, input wire wr, input wire [W-1:0] d, output wire full, output wire ready,
+  input wire rd, output wire empty, output wire [W-1:0] q);
+`ifdef KVHW_WIRE
+  assign full = !rd;
+  assign ready = !full;
+  assign empty = !wr;
+  assign q = d;
+`else
+  // control copy 0 owns the flags; every 48-bit data slice has its own kept copy of the write enable state and of the
+  // read pointer (same next-state function, same edge), so no control flop drives more than one slice of data muxes
+  localparam integer SW = 48, NS = (W + SW - 1) / SW;
+  reg wp, rp, full_q, empty_q;
+  (* keep *) reg ready_q;
+  reg [1:0] n;
+  wire push = wr && !full_q;
+  wire pop = rd && !empty_q;
+  wire [1:0] n_next = n + {1'b0, push} - {1'b0, pop};
+  assign full = full_q;
+  assign ready = ready_q;
+  assign empty = empty_q;
+  always @(posedge clk or negedge rst_n)
+    if (!rst_n) begin wp <= 1'b0; rp <= 1'b0; n <= 2'd0; full_q <= 1'b0; ready_q <= 1'b1; empty_q <= 1'b1; end
+    else begin n <= n_next; full_q <= n_next == 2'd2; ready_q <= n_next != 2'd2; empty_q <= n_next == 2'd0; wp <= wp ^ push; rp <= rp ^ pop; end
+  genvar g;
+  generate for (g = 0; g < NS; g = g + 1) begin : g_s
+    localparam integer LO = g * SW, HW = ((g + 1) * SW > W) ? W - g * SW : SW;
+    (* keep *) reg wp_c, full_c, rp_c;
+    reg [HW-1:0] m0, m1;
+    always @(posedge clk or negedge rst_n)
+      if (!rst_n) begin wp_c <= 1'b0; full_c <= 1'b0; rp_c <= 1'b0; end
+      else begin wp_c <= wp ^ push; full_c <= n_next == 2'd2; rp_c <= rp ^ pop; end
+    always @(posedge clk) begin
+      if (!full_c && !wp_c) m0 <= d[LO +: HW];
+      if (!full_c && wp_c) m1 <= d[LO +: HW];
+    end
+    assign q[LO +: HW] = rp_c ? m1 : m0;
+  end endgenerate
+`endif
+endmodule
+"""
+RELAY_MOD = """// KVT-HUBWI: reset-relay flop: cleared asynchronously by arst_n, loads d on the clock (release = one clock per flop)
+module kvhw_rflop (input wire clk, input wire arst_n, input wire d, output wire q);
+`ifdef KVHW_WIRE
+  assign q = d;
+`else
+  (* keep *) reg r;
+  always @(posedge clk or negedge arst_n)
+    if (!arst_n) r <= 1'b0;
+    else r <= d;
+  assign q = r;
+`endif
 endmodule
 """
 
@@ -67,6 +145,244 @@ NET = r"(?:\\\S+\s*|[A-Za-z_][\w$]*\s*)(?:\[\d+(?::\d+)?\]\s*)?"
 LVALUE = re.compile(rf"^\s*(?:{NET}|\{{\s*{NET}(?:,\s*{NET})*\}})\s*$")
 
 
+IDENT = re.compile(r"\\\S+ |(?<![\w'$.\\])[A-Za-z_]\w*")
+
+
+def idents(expr):
+    return [m.group(0) for m in IDENT.finditer(expr)]
+
+
+def cone_module(src, name, target, word, width):
+    """-> text of module kvhw_pre_<name>(input [width-1:0] w, output y): the parent's own assign cone of net `target`,
+    cut at the nets of the FIFO word expression `word` (which w drives)."""
+    decl = {}
+    for m in re.finditer(r"^  wire\s*(\[\d+:\d+\])?\s*(\\\S+ |\w+)\s*;", src, re.M):
+        decl[m.group(2)] = m.group(1) or ""
+    single, concat = {}, []
+    for m in re.finditer(r"^  assign (.*?) = (.*);$", src, re.M):
+        lhs, rhs = m.group(1), m.group(2)
+        if lhs.startswith("{"):
+            concat.append((m.group(0), idents(lhs), idents(rhs)))
+        elif lhs in decl:
+            single[lhs] = (m.group(0), idents(rhs))
+    sources = set(idents(word))
+    need, seen, lines, order = [target], set(), [], []
+    while need:
+        n = need.pop()
+        if n in seen:
+            continue
+        seen.add(n)
+        hits = [c for c in concat if n in c[1]]
+        if n in single:
+            hits.append((single[n][0], [n], single[n][1]))
+        if not hits and n not in sources:
+            raise GenError(f"precompute {name}: net {n!r} in the cone has no assign and is not part of the FIFO word")
+        for line, lhs, rhs in hits:
+            if line not in lines:
+                lines.append(line)
+                need += [x for x in rhs if x in decl] + [x for x in lhs if x in decl]
+    used = sorted(seen | sources)
+    body = [f"  wire {decl[n]} {n};" if decl[n] else f"  wire {n};" for n in used]
+    return (f"// KVT-HUBWI: the parent's decode cone of {target.strip()} on a FIFO word (copied by the generator)\n"
+            f"module kvhw_pre_{name} (input wire [{width - 1}:0] w, output wire y);\n" + "\n".join(body) +
+            f"\n  assign {word} = w;\n" + "\n".join(lines) + f"\n  assign y = {target};\nendmodule\n")
+
+
+def core_insts(src):
+    return {m.group(3): (m.group(2), m.start(4), m.end(4))
+            for m in re.finditer(r"\n(\s*)(qkd_hr_\w+)\s+(host__\w+)\s*\((.*?)\n\s*\);", src, re.S)}
+
+
+def core_conns(src, insts, inst):
+    if inst not in insts:
+        raise GenError(f"{inst}: no such core instance in the parent")
+    mod, a, b = insts[inst]
+    return mod, a, {m.group(1): m for m in re.finditer(r"\.(\w+)\((.*?)\)(?=,?\s*$)", src[a:b], re.M)}
+
+
+def edit_assign(out, lhs, old, new):
+    """replace net `old` by `new` in the one assign of `lhs`"""
+    hits = list(re.finditer(rf"^  assign {re.escape(lhs)} = (.*);$", out, re.M))
+    if len(hits) != 1 or hits[0].group(1).count(old) != 1:
+        raise GenError(f"quiet {lhs}: expected exactly one assign using {old!r} once")
+    m = hits[0]
+    return out[:m.start(1)] + m.group(1).replace(old, new) + out[m.end(1):]
+
+
+def fifo_pipes(src, load, items):
+    """-> (new text, declarations, cells, modules, rows)"""
+    out, decl, cells, mods, rows = src, [], [], [], []
+    for it in items:
+        inst, p, side = it["inst"], it["prefix"], it["side"]
+        insts = core_insts(out)
+        mod, a, conns = core_conns(out, insts, inst)
+        ports = wrapper_ports(load(mod))
+        names = ("rd", "rdata", "rempty") if side == "read" else ("wr", "wdata", "wfull")
+        want = ("input", "output", "output") if side == "read" else ("input", "input", "output")
+        expr = []
+        for n, d in zip(names, want):
+            if ports.get(p + n, ("?",))[0] != d or p + n not in conns:
+                raise GenError(f"fifo_pipe {inst}.{p}{n}: missing or not an {d}")
+            expr.append(conns[p + n].group(2).strip() + (" " if conns[p + n].group(2).strip().startswith("\\") else ""))
+        rst = conns.get(p + ("rrst_n" if side == "read" else "wrst_n"))
+        ck = conns.get("ck")
+        if rst is None or ck is None:
+            raise GenError(f"fifo_pipe {inst}: no clock / FIFO reset connection")
+        rst, clk = rst.group(2).strip() + " ", ck.group(2).strip()
+        W = ports[p + names[1]][1]
+        t = f"kvhw_fp{side[0]}_{p.strip('_').replace('u_', '')}"
+        new = {}
+        if side == "read":
+            rd, word, empty = expr
+            pre = it.get("precompute")
+            D = int(it.get("stages", 2))
+            if D not in (1, 2) or (pre and D != 2):
+                raise GenError(f"fifo_pipe {inst}.{p}: stages 1 or 2 (2 with a precompute)")
+            decl += [f"  wire {t}_rd, {t}_rempty, {t}_b_full;", f"  wire [{W - 1}:0] {t}_rdata;"]
+            new = {"rd": f"{t}_rd", "rdata": f"{t}_rdata", "rempty": f"{t}_rempty"}
+            if D == 2:
+                decl += [f"  wire {t}_a_full, {t}_a_empty;", f"  wire [{W - 1}:0] {t}_a_q;"]
+                cells += [f"  assign {t}_rd = !{t}_a_full;",
+                          f"  kvhw_fifo2 #(.W({W})) u_{t}_a (.clk({clk}), .rst_n({rst}), .wr(!{t}_rempty), .d({t}_rdata), "
+                          f".full({t}_a_full), .ready(), .rd(!{t}_b_full), .empty({t}_a_empty), .q({t}_a_q));"]
+                bwr, bd = f"!{t}_a_empty", f"{t}_a_q"
+            else:
+                cells.append(f"  assign {t}_rd = !{t}_b_full;")
+                bwr, bd = f"!{t}_rempty", f"{t}_rdata"
+            bw, bq = W, word
+            if pre:
+                target = pre["net"]
+                mods.append(cone_module(src, p.strip("_"), target, word, W))
+                decl.append(f"  wire {t}_pre_d, {t}_pre_q;")
+                hits = list(re.finditer(rf"^  assign {re.escape(target)} = (.*);$", out, re.M))
+                if len(hits) != 1:
+                    raise GenError(f"precompute: {target!r} needs exactly one assign")
+                out = out[:hits[0].start(1)] + f"{t}_pre_q" + out[hits[0].end(1):]
+                cells.append(f"  kvhw_pre_{p.strip('_')} u_{t}_pre (.w({t}_a_q), .y({t}_pre_d));")
+                bw, bd, bq = W + 1, f"{{{t}_pre_d, {t}_a_q}}", f"{{{t}_pre_q, {word}}}"
+            cells.append(f"  kvhw_fifo2 #(.W({bw})) u_{t}_b (.clk({clk}), .rst_n({rst}), .wr({bwr}), .d({bd}), "
+                         f".full({t}_b_full), .ready(), .rd({rd}), .empty({empty}), .q({bq}));")
+            decl.append(f"  wire {t}_all_empty;")
+            mid = f" && {t}_a_empty" if D == 2 else ""
+            cells.append(f"  assign {t}_all_empty = {empty}{mid} && {t}_rempty;")
+            for q in it.get("quiet", []):
+                out = edit_assign(out, q, empty, f"{t}_all_empty")
+            cycles, stages = D, D
+        else:
+            wr, word, full = expr
+            decl += [f"  wire {t}_wr, {t}_wfull, {t}_t_empty;", f"  wire [{W - 1}:0] {t}_wdata;"]
+            new = {"wr": f"{t}_wr", "wdata": f"{t}_wdata", "wfull": f"{t}_wfull"}
+            cells += [f"  assign {t}_wr = !{t}_t_empty;",
+                      f"  kvhw_fifo2 #(.W({W})) u_{t}_t (.clk({clk}), .rst_n({rst}), .wr({wr}), .d({word}), .full({full}), "
+                      f".ready({t + '_ready' if it.get('ready') else ''}), .rd(!{t}_wfull), .empty({t}_t_empty), .q({t}_wdata));"]
+            if it.get("ready"):
+                # the producer's ready pin gets its own flop (one load) instead of ! of the full flag
+                decl.append(f"  wire {t}_ready;")
+                hits = list(re.finditer(rf"^  assign {re.escape(it['ready'])} = (.*);$", out, re.M))
+                if len(hits) != 1 or hits[0].group(1).replace(" ", "") != ("!" + full).replace(" ", ""):
+                    raise GenError(f"fifo_pipe ready {it['ready']!r}: not the single assign ! {full!r}")
+                out = out[:hits[0].start(1)] + f"{t}_ready" + out[hits[0].end(1):]
+            decl.append(f"  wire {t}_busy;")
+            cells.append(f"  assign {t}_busy = {wr} || !{t}_t_empty;")
+            for q in it.get("quiet", []):
+                out = edit_assign(out, q, wr, f"{t}_busy")
+            cycles, stages = 1, 1
+        insts = core_insts(out)
+        mod, a, conns = core_conns(out, insts, inst)
+        for n in sorted(names, key=lambda n: -conns[p + n].start(2)):
+            m = conns[p + n]
+            out = out[:a + m.start(2)] + new[n] + out[a + m.end(2):]
+        rows.append(dict(kind="fifo_pipe", inst=inst, prefix=p, side=side, width=W, stages=stages, min_latency_cycles=cycles,
+                         clk=clk, rst=rst.strip(), nets=[e.strip() for e in expr], quiet=it.get("quiet", []),
+                         precompute=(it.get("precompute") or {}).get("net", "").strip()))
+    return out, decl, cells, mods, rows
+
+
+SOFT_BLOCK = re.compile(r"(?:g_mu\.)?(?:u_rank\.)?(?:g_mu\.)?((?:u_\w+)(?:\.g_mu\.u_\w+)?)")
+
+
+def reset_relays(out, load, items):
+    decl, cells, rows = [], [], []
+    for it in items:
+        inst, p, D = it["inst"], it["port"], int(it.get("stages", 3))
+        if D < 2:
+            raise GenError(f"reset_relay {inst}.{p}: stages must be >= 2")
+        insts = core_insts(out)
+        mod, a, conns = core_conns(out, insts, inst)
+        if wrapper_ports(load(mod)).get(p, ("?", 0)) != ("output", 1) or p not in conns:
+            raise GenError(f"reset_relay {inst}.{p}: not a connected 1-bit output")
+        net = conns[p].group(2).strip()
+        if not re.fullmatch(r"\w+", net):
+            raise GenError(f"reset_relay {inst}.{p}: connection {net!r} is not a plain net")
+        clk = conns["ck"].group(2).strip()
+        t = f"kvhw_rr_{net}"
+        m = conns[p]
+        out = out[:a + m.start(2)] + f"{t}_raw" + out[a + m.end(2):]
+        groups = {}
+
+        def leaf(g):
+            groups.setdefault(g, f"{t}_{g}")
+            return groups[g]
+
+        # 1. asynchronous uses in always blocks, grouped by the soft block of the reset flop
+        def block(mm):
+            body = mm.group(0)
+            reg = re.search(r"if \(!%s\) (\\\S+|\w+)" % net, body)
+            name = reg.group(1).lstrip("\\") if reg else "flat"
+            g = SOFT_BLOCK.match(name)
+            n = leaf("s_" + re.sub(r"\W", "_", g.group(1)) if g else "s_flat")
+            return re.sub(rf"(?<![\w.\\]){net}(?![\w.])", n, body)
+
+        out = re.sub(rf"^  always @\([^)]*negedge {net}\b[^)]*\)\n    if \(!{net}\) [^\n]*", block, out, flags=re.M)
+        # 2. core input pins, one leaf per core instance
+        insts = core_insts(out)
+        for name in sorted(insts, key=lambda k: -insts[k][1]):
+            _mod, x, y = insts[name]
+            body, k = re.subn(rf"(\.\w+\(){net}(\)(?=,?\s*$))", lambda mm: mm.group(1) + leaf("c_" + name[len("host__"):]) + mm.group(2),
+                              out[x:y], flags=re.M)
+            if k:
+                out = out[:x] + body + out[y:]
+        # 3. combinational uses (assign right-hand sides)
+        out = re.sub(rf"^(  assign .*? = )(.*(?<![\w.\\]){net}(?![\w.]).*);$",
+                     lambda mm: mm.group(1) + re.sub(rf"(?<![\w.\\]){net}(?![\w.])", leaf("comb"), mm.group(2)) + ";", out, flags=re.M)
+        # 4. whatever still reads `net` (module output and any other form) is driven by the port leaf
+        decl.append(f"  wire {t}_raw;")
+        prev = f"{t}_raw"
+        cells.append(f"  // KVT-HUBWI reset relay {net}: release through {D} flops, assertion asynchronous")
+        for k in range(D - 1):
+            q = f"{t}_m{k}"
+            decl.append(f"  wire {q};")
+            cells.append(f"  kvhw_rflop u_{q} (.clk({clk}), .arst_n({prev}), .d({prev}), .q({q}));")
+            prev = q
+        for g, q in sorted(groups.items()):
+            decl.append(f"  wire {q};")
+            cells.append(f"  kvhw_rflop u_{q} (.clk({clk}), .arst_n({prev}), .d({prev}), .q({q}));")
+        cells.append(f"  kvhw_rflop u_{t}_port (.clk({clk}), .arst_n({prev}), .d({prev}), .q({net}));")
+        rows.append(dict(kind="reset_relay", inst=inst, port=p, net=net, stages=D, release_cycles=D, clk=clk,
+                         leaves=sorted(groups) + ["port"]))
+        for f in it.get("follow", []):
+            insts = core_insts(out)
+            mod2, a2, c2 = core_conns(out, insts, f["inst"])
+            if f["port"] not in c2:
+                raise GenError(f"follow {f['port']}: unconnected")
+            fn = c2[f["port"]].group(2).strip()
+            if not re.fullmatch(r"\w+", fn):
+                raise GenError(f"follow {f['port']}: {fn!r} is not a plain net")
+            m2 = c2[f["port"]]
+            ft = f"kvhw_fl_{fn}"
+            out = out[:a2 + m2.start(2)] + f"{ft}_raw" + out[a2 + m2.end(2):]
+            decl.append(f"  wire {ft}_raw;")
+            prev = f"{ft}_raw"
+            for k in range(D):
+                q = f"{ft}_m{k}" if k < D - 1 else fn
+                if k < D - 1:
+                    decl.append(f"  wire {q};")
+                cells.append(f"  kvhw_rflop u_{ft}_{k} (.clk({clk}), .arst_n({t}_raw), .d({prev}), .q({q}));")
+                prev = q
+            rows.append(dict(kind="follow", inst=f["inst"], port=f["port"], net=fn, cycles=D, reset=net, clk=clk))
+    return out, decl, cells, rows
+
+
 def generate(src, wrappers_dir, spec):
     """wrappers from DIR/<module>/<module>.sv"""
     return generate_text(src, lambda mod: (Path(wrappers_dir) / mod / f"{mod}.sv").read_text(), spec)
@@ -81,7 +397,8 @@ def generate_text(src, wrappers, spec):
     for m in re.finditer(r"\n(\s*)(qkd_hr_\w+)\s+(host__\w+)\s*\((.*?)\n\s*\);", src, re.S):
         insts[m.group(3)] = (m.group(2), m.start(4), m.end(4))
     rows, edits, decl, cells = [], [], [], []
-    plan = [(s, "station") for s in spec.get("stations", [])] + [(l, "latch") for l in spec.get("latches", [])]
+    plan = ([(s, "station") for s in spec.get("stations", [])] + [(l, "latch") for l in spec.get("latches", [])]
+            + [(l, "input_station") for l in spec.get("input_stations", [])])
     for item, kind in plan:
         inst = item["inst"]
         if inst not in insts:
@@ -104,7 +421,7 @@ def generate_text(src, wrappers, spec):
                 raise GenError(f"station {inst}: stages must be >= 1")
         else:
             names = list(item["ports"])
-            D = 0
+            D = int(item.get("stages", 1)) if kind == "input_station" else 0
         for p in names:
             if p not in ports:
                 raise GenError(f"{kind} {inst}.{p}: not a port of {mod}")
@@ -120,28 +437,41 @@ def generate_text(src, wrappers, spec):
             if kind == "station" and not LVALUE.match(expr):
                 raise GenError(f"station {inst}.{p}: connection {expr!r} is not a net / slice / concatenation of nets")
             tag = f"{inst[len('host__'):]}__{p}"
-            wire = f"kvhw_{'st' if kind == 'station' else 'lk'}_{tag}"
+            wire = f"kvhw_{dict(station='st', latch='lk', input_station='is')[kind]}_{tag}"
             decl.append(f"  wire [{w - 1}:0] {wire};")
             if kind == "station":
                 cells.append(f"  kvhw_dly #(.W({w}), .D({D})) u_{wire} (.clk({clk}), .d({wire}), .q({expr} ));")
+            elif kind == "input_station":
+                cells.append(f"  kvhw_dly #(.W({w}), .D({D})) u_{wire} (.clk({clk}), .d({expr} ), .q({wire}));")
             else:
                 cells.append(f"  kvhw_lk #(.W({w})) u_{wire} (.clk({clk}), .d({expr} ), .q({wire}));")
             edits.append((a + m.start(2), a + m.end(2), wire))
             rows.append(dict(kind=kind, inst=inst, module=mod, port=p, dir=d, width=w, cycles=D, clk=clk, net=expr,
                              cell=f"u_{wire}"))
-    if not rows:
+    if not rows and not spec.get("fifo_pipes") and not spec.get("reset_relays"):
         raise GenError("empty spec")
     out = src
     for s, e, wire in sorted(edits, reverse=True):
         out = out[:s] + wire + out[e:]
+    out, fdecl, fcells, fmods, frows = fifo_pipes(out, load, spec.get("fifo_pipes", []))
+    out, rdecl, rcells, rrows = reset_relays(out, load, spec.get("reset_relays", []))
+    nst = sum(r["kind"] == "station" for r in rows)
+    nlk = sum(r["kind"] == "latch" for r in rows)
+    nis = sum(r["kind"] == "input_station" for r in rows)
+    mods = MODS + ("".join(fmods) + FIFO_MOD if frows else "") + (RELAY_MOD if rrows else "")
+    # declarations go before the first use (module body start), cells before endmodule
+    if fdecl or rdecl:
+        at = out.index("\n  wire ") + 1
+        out = out[:at] + "  // KVT-HUBWI stage / relay nets\n" + "\n".join(fdecl + rdecl) + "\n" + out[at:]
     end = out.rindex("endmodule")
-    out = (out[:end] + f"{MARK} {len(rows)} ports ({sum(r['kind'] == 'station' for r in rows)} stationed, "
-           f"{sum(r['kind'] == 'latch' for r in rows)} latched)\n" + "\n".join(decl + cells) + "\n" + out[end:])
-    out = out.rstrip("\n") + "\n" + MODS
+    out = (out[:end] + f"{MARK} {len(rows)} ports ({nst} stationed, {nlk} latched, {nis} input-stationed)\n"
+           + "\n".join(decl + cells + fcells + rcells) + "\n" + out[end:])
+    out = out.rstrip("\n") + "\n" + mods
+    rows = rows + frows + rrows
     rec = dict(schema="kv-hubwi.parent_stations.v1", spec=spec,
                source_sha256=hashlib.sha256(src.encode()).hexdigest(),
                parent_sha256=hashlib.sha256(out.encode()).hexdigest(), rows=rows,
-               declared_cycles={f"{r['inst']}.{r['port']}": r["cycles"] for r in rows if r["kind"] == "station"})
+               declared_cycles={f"{r['inst']}.{r['port']}": r["cycles"] for r in rows if r["kind"] in ("station", "input_station")})
     return out, rec
 
 

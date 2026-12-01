@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """rows_kv_pvv6_rekey.py IN OUT REPORT : kv3_pv_v6 piece-3 response-data seats name stage _49, the bound netlist names _50
-(gen_lint SEAT-MISS 128 of 424).  Re-key the 128 seats; sites, netlist and latency unchanged.  With KV_PV_RX_RTL_ROOT set,
+(gen_lint SEAT-MISS 128 of 424).  Re-key the 128 seats and the dly_latch_sites names
+of the same chains; sites, netlist and latency unchanged.  With KV_PV_RX_RTL_ROOT set,
 every new key must name an instance of that bound RTL and no old key may."""
 import json, os, re, sys
 from pathlib import Path
 
 TYPE = "kv3_pv_v6"
+REF = re.compile(r"(pd2_i_astk_E_u_strip_g_er_chain_u_er_g_owner_N_u_owner_response_data_p_2_(?:5[1-9]\d|6[0-3]\d)_pvg2_p3_)49(?!\d)")
 OLD = re.compile(r"(u_pd2_i_astk_E_u_strip_g_er_chain_u_er_g_owner_N_u_owner_response_data_p_2_(\d+)_pvg2_p3_)49(\.q)")
 
 
@@ -17,11 +19,17 @@ def rekey(plan):
         raise ValueError(f"expected the 128 stale seats 512..639, found {len(old)}")
     if set(new.values()) & set(sites):
         raise ValueError("re-keyed seat already present")
-    text = json.dumps(plan["partition_types"][TYPE])
-    stray = sum(text.count(k[:-2]) for k in old) - len(old)
-    if stray:
-        raise ValueError(f"{stray} further references to the stale seat names outside relay_sites")
-    plan["partition_types"][TYPE]["relay_sites"] = {new.get(k, k): v for k, v in sites.items()}
+    t = plan["partition_types"][TYPE]
+    t["relay_sites"] = {new.get(k, k): v for k, v in sites.items()}
+    latches = 0
+    for row in t.get("dly_latch_sites") or []:
+        for field, text in row.items():
+            if isinstance(text, str) and REF.search(text):
+                row[field] = REF.sub(r"\g<1>50", text)
+                latches += 1
+    left = REF.search(json.dumps(t))
+    if left:
+        raise ValueError(f"stale seat name outside relay_sites and dly_latch_sites: {left[0]}")
     return new
 
 
