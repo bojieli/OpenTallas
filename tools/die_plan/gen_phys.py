@@ -8489,6 +8489,9 @@ def txl_mid_exports(cfg, kd, env=None, defines=()):
     names = {(d[2:] if d.startswith("-D") else d).split("=", 1)[0] for d in defines}
     rck4 = "OT_S81_RCK_RELAY4" in names
     am_clock = env.get("OT_S81_RCK_AM_COHORT") == "1"
+    chn_pad = env.get("OT_S81_CHN_CK_PAD") == "1"
+    assert not chn_pad or "OT_S81_DCHN_KLOCK" in names, "OT_S81_CHN_CK_PAD serves the OT_S81_DCHN_KLOCK lockups into u_dec.u_chn only"
+    assert not (chn_pad and SERDES_DEC_CORE in names), "OT_S81_CHN_CK_PAD: u_dec.u_chn is inside the OT_S81_SERDES_DEC_CORE hard core"
     rm_local = env.get("OT_SERDES_RM_LOCAL") == "1"
     assert not rm_local or rck4, "S81 RM locality requires the actual RCK4 native source profile"
     assert not (rm_local and "OT_S81_SERDES_RM_WPL8" in names), "S81 RM locality helper has no RM_WPL8 scope (58-FF selector)"
@@ -8524,6 +8527,8 @@ def txl_mid_exports(cfg, kd, env=None, defines=()):
         post_gpl = "serdes_post_gpl.tcl"
     if am_clock:
         shutil.copyfile(Path(__file__).with_name("rck_am_cohort.tcl"), Path(kd) / "rck_am_cohort.tcl")
+    if chn_pad:
+        shutil.copyfile(Path(__file__).with_name("chn_ck_pad.tcl"), Path(kd) / "chn_ck_pad.tcl")
     serdes_h = rck4 and serdes_phy_region(kd) and env.get("OT_SERDES_H_FORM") != "0"
     if serdes_h:
         post_gpl = serdes_h_post_gpl(kd, names, post_gpl)
@@ -8540,6 +8545,8 @@ def txl_mid_exports(cfg, kd, env=None, defines=()):
               ["# S81 RCK4 DEC_CORE shell: decoder transport placed in its hard core; shell keeps the rck leaf affinity",
                "export OT_LEAF_AFF_DEPTH = 12"] if rck4 else []),
             *(["export OT_S81_RCK_AM_COHORT = 1"] if am_clock else []),
+            # S81-SERDES 12-01: u_dec.u_chn clock pin delayed to its falling-edge lockups (chn_ck_pad.tcl, last in cts_post.tcl)
+            *(["export OT_S81_CHN_CK_PAD = 1"] if chn_pad else []),
             # S81 serdes family default (FABLE-FIX-S81-SERDES2 11-17): rck depth balance on every RCK4 kit, 16 rounds (8 rounds stop
             # at span 214 ps, 16 reach 70-75 ps on serdes__t13); gen env OT_S81_RCK_BALANCE=0 opts out, =1 forces it on other kits
             *(["export OT_S81_RCK_BALANCE = 1", "export OT_STB_ROUNDS = 16"]
