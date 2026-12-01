@@ -6550,13 +6550,56 @@ def closed_view_candidates(P, views):
     return ok, refused
 
 
+# ------------------------------------------------------------------------------------------- real block metal (ABSOBS)
+def block_metal_obs(directory, tn, text, rec, merge_nm=None):
+    """--block-metal DIR: `text` plus OBS for the type's real routed metal (block_metal.py map DIR/<type>.bm.json.gz);
+    no directory or no map for the type: `text` unchanged (the gate records the type as unverified)."""
+    if not directory:
+        return text
+    import block_metal as BM
+    f = BM.find_map(directory, tn)
+    if f is None:
+        return text
+    m = BM.load_map(f)
+    text, st = BM.add_obs(text, m, merge_nm)
+    rec.setdefault(tn, {})["block_metal_obs"] = dict(map=f, odb=m["odb"], odb_sha256=m["odb_sha256"], rects=st)
+    return text
+
+
+def block_metal_check(P, out, smod, directory, require=False):
+    """the abstract-truth gate: for every placed type with a map, the written abstract must cover (OBS or pin, outside
+    the min-spacing window of its own pins) all real block metal on M4..M9.  status PASS / FAIL / UNVERIFIED (no maps,
+    or maps for only some types and not required)."""
+    placed = sorted({p["type"] for p in P.parts.values()})
+    if not directory:
+        return dict(status="FAIL" if require else "UNVERIFIED", types=len(placed), checked=0,
+                    why="no --block-metal maps: the abstracts do not describe the blocks' real routing metal")
+    import block_metal as BM
+    res, missing, bad = {}, [], []
+    for tn in placed:
+        f = BM.find_map(directory, tn)
+        if f is None:
+            missing.append(tn)
+            continue
+        r = BM.gate((Path(out) / "abstracts" / f"{smod[tn]}.lef").read_text(), BM.load_map(f))
+        res[tn] = r
+        if not r["ok"]:
+            bad.append(tn)
+    status = "FAIL" if bad or (require and missing) else "UNVERIFIED" if missing else "PASS"
+    why = (f"{len(bad)} type(s) leave real block metal uncovered (e.g. {bad[:3]}); " if bad else "") + \
+          (f"{len(missing)} of {len(placed)} placed types have no map (e.g. {missing[:3]})" if missing else "")
+    return dict(status=status, why=why or "all placed types covered", maps=str(directory), types=len(placed),
+                checked=len(res), failed=bad, missing=missing, per_type=res)
+
+
 def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.72, density=0.15, island_sites=None,
               island_margin=ISLAND_MARGIN_UM, full_depth=False, site_legal=False, site_slide=False, regions=None,
               tree_form="htree", tree_opts=None, slice_spine=False, spine_top_leaf_um=50.0, slice_rows=None, tap_pad=None,
               clock_rc="ndr", slice_balance=False, region_dme=False, region_dme_only=None, region_dme_early=None,
               region_dme_early_ff=None, region_dme_snake=None, clock_cell="buf", region_dme_early_mode="hang",
               cell_paths=False, region_dme_early_merge_only=None, rep_actual_max=None, landing_infra=None, reset_infra=None,
-              cut_abstracts=None, cut_max_boxes=None, route_netlist_form=None, bound_top=None):
+              cut_abstracts=None, cut_max_boxes=None, route_netlist_form=None, bound_top=None, block_metal=None,
+              block_metal_gate="fail", block_metal_require=False, block_metal_merge_nm=None):
     _kit_stage("plan load")
     netlist_form = route_form(route_netlist_form)
     raw = S.load(plan_path)
@@ -6633,10 +6676,14 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
                 found = set(re.findall(r'^\s*PIN\s+(\S+)',txt,re.M))
                 if expected-found:
                     raise ValueError(f'{tn}: closed view omits landing pins: {sorted(expected-found)[:8]}')
+            txt = block_metal_obs(block_metal, tn, txt, ab, block_metal_merge_nm)
             (out / "abstracts" / f"{smod[tn]}.lef").write_text(txt)
             ab.setdefault(tn, {}).update(source="closed view", path=str(v))
         else:
             txt, st = _abs[tn]
+            bm = {}
+            txt = block_metal_obs(block_metal, tn, txt, bm, block_metal_merge_nm)
+            st.update(bm.get(tn, {}))
             (out / "abstracts" / f"{smod[tn]}.lef").write_text(txt)
             ab[tn] = dict(source="plan abstract", **st)
         ab[tn]["physical_module"] = smod[tn]
@@ -6811,7 +6858,16 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
             basis="bare diagnostic input flops; real-view parent FF hold/CPPR required")
     for x in ("run_grt.sh", "run_clock.sh", "run_psm.sh"):
         os.chmod(out / x, 0o755)
+    # ABSOBS 12-01 gate on the FINAL abstract files (after any cut): real block metal must be OBS or pin
+    _kit_stage("block metal gate")
+    meta["block_metal"] = block_metal_check(P, out, smod, block_metal, block_metal_require)
     (out / "kit.json").write_text(json.dumps(meta, indent=1) + "\n")
+    bm = meta["block_metal"]
+    if bm["status"] != "PASS":
+        print(f"BLOCK_METAL_GATE {bm['status']}: {bm['why']}", flush=True)
+        if bm["status"] == "FAIL" and block_metal_gate == "fail":
+            raise SystemExit(f"die_trial kit: block metal gate FAIL ({bm['why']}); see kit.json block_metal "
+                             "(--block-metal-gate report keeps the kit as a diagnostic)")
     _kit_stage("done")
     return meta
 
@@ -7319,6 +7375,13 @@ def main(argv=None):
     k.add_argument("plan")
     k.add_argument("--out", required=True)
     k.add_argument("--views")
+    k.add_argument("--block-metal", metavar="DIR",
+                   help="ABSOBS: block_metal.py maps <type>.bm.json.gz of the blocks' routed views; every mapped type's "
+                        "abstract gets OBS for its real M4-M9 metal, and the abstract-truth gate checks the final LEFs")
+    k.add_argument("--block-metal-gate", choices=("fail", "report"), default="fail",
+                   help="what a gate FAIL (uncovered real metal) does when maps are given or required (default: fail)")
+    k.add_argument("--block-metal-require", action="store_true", help="a placed type without a map fails the gate")
+    k.add_argument("--block-metal-merge-nm", type=int, help="coarser OBS: close along-track gaps up to this length")
     k.add_argument("--plan-root", action="append", default=[],
                    help="extra folder (repeatable) for plan-relative inputs (core pins_file, native_domains census files): "
                         "looked up after the plan's own folder, before the tree root (plan_inputs.py; HEAD-CROSSING-1119)")
@@ -7778,6 +7841,8 @@ def main(argv=None):
                       a.island_margin_um, full_depth=a.htree_full_depth, site_legal=a.tree_site_legal,
                       site_slide=a.tree_site_slide, regions=a.region_trees, landing_infra=a.landing_infra,
                       reset_infra=a.reset_infra, cut_abstracts=a.cut_abstracts_under_clock, cut_max_boxes=a.cut_max_boxes,
+                      block_metal=a.block_metal, block_metal_gate=a.block_metal_gate,
+                      block_metal_require=a.block_metal_require, block_metal_merge_nm=a.block_metal_merge_nm,
                       route_netlist_form=a.route_netlist, bound_top=a.bound_top,
                       tree_form=a.tree_form,
                       tree_opts={**{k: float(v) for k, v in (o.split("=") for o in a.tree_opt)},
