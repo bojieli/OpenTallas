@@ -20,6 +20,53 @@ def put(p, data):
     return p
 
 
+class IndexLock(unittest.TestCase):
+    """DBLOCK_1201: the ino cache never holds a write lock while a file is hashed, and a locked cache is a miss, not a failure"""
+    def setUp(self):
+        self.t = os.path.realpath(tempfile.mkdtemp(prefix="kil"))
+        self.root = os.path.join(self.t, "kit-store")
+        self.f = put(os.path.join(self.t, "src", "a.txt"), "payload")
+        os.environ["OT_KIT_STORE_BUSY_S"] = "0.2"
+
+    def tearDown(self):
+        os.environ.pop("OT_KIT_STORE_BUSY_S", None)
+
+    def test_no_transaction_stays_open_between_calls(self):
+        import sqlite3
+        s = KS.Store(self.root)
+        sha = s.file_sha(self.f, os.stat(self.f))
+        other = sqlite3.connect(os.path.join(self.root, "index", "ino.sqlite"), timeout=0.2, isolation_level=None)
+        other.execute("begin immediate")                       # would raise 'database is locked' while the store held a transaction
+        other.execute("rollback")
+        s.commit()
+        self.assertEqual(sha, KS.sha256_file(self.f))
+
+    def test_a_foreign_long_writer_degrades_to_a_cache_miss(self):
+        import sqlite3
+        s0 = KS.Store(self.root)
+        s0.commit()
+        other = sqlite3.connect(os.path.join(self.root, "index", "ino.sqlite"), timeout=1, isolation_level=None)
+        other.execute("begin immediate")                       # an old-code snapshot holding the write lock for an hour
+        try:
+            t0 = time.time()
+            s = KS.Store(self.root)
+            st = os.stat(self.f)
+            self.assertEqual(s.file_sha(self.f, st), KS.sha256_file(self.f))
+            self.assertEqual(s.file_sha(self.f, st), KS.sha256_file(self.f))
+            self.assertLess(time.time() - t0, 5)
+            s.commit()
+        finally:
+            other.execute("rollback")
+            other.close()
+
+    def test_two_stores_write_concurrently(self):
+        a, b = KS.Store(self.root), KS.Store(self.root)
+        st = os.stat(self.f)
+        self.assertEqual(a.file_sha(self.f, st), b.file_sha(self.f, st))
+        a.commit()
+        b.commit()
+
+
 class StreamSnap(unittest.TestCase):
     """BIND-STREAM-SNAP 11-24: a running bind's OUT snapshots per type (its final record + fixed inputs), sealed by sha"""
     def setUp(self):

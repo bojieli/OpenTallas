@@ -95,13 +95,28 @@ def sha256_file(path):
 
 
 class Store:
+    """DBLOCK_1201 (epyc13: a snapshot held ino.sqlite's write transaction for 64 min -- sqlite3's implicit BEGIN after the first insert lasted
+    until commit() at the end of the snapshot -- and every other snapshot on the host died 'database is locked' after the 600 s busy wait,
+    killing KV pc probes).  ino.sqlite is only a (dev, ino, size, mtime) -> sha CACHE: every statement now autocommits (no transaction is ever
+    held while a file is hashed or copied), the journal is WAL when it can be switched, the busy wait is short (OT_KIT_STORE_BUSY_S, 30 s) and a
+    busy / locked cache degrades to a miss (the file is hashed again) instead of failing the snapshot."""
     def __init__(self, root):
         self.root = root
         for d in ("blobs", "paths", "manifests", "index", "tmp"):
             os.makedirs(os.path.join(root, d), exist_ok=True)
-        self.db = sqlite3.connect(os.path.join(root, "index", "ino.sqlite"), timeout=600)
-        self.db.execute("create table if not exists ino (dev int, ino int, size int, mtime int, sha text, "
-                        "primary key (dev, ino, size, mtime))")
+        busy = float(os.environ.get("OT_KIT_STORE_BUSY_S") or 30)
+        self.db = None
+        try:
+            self.db = sqlite3.connect(os.path.join(root, "index", "ino.sqlite"), timeout=busy, isolation_level=None)
+            try:
+                self.db.execute("pragma journal_mode=wal")           # needs no other connection for an instant; stays as is when busy
+                self.db.execute("pragma synchronous=normal")
+            except sqlite3.OperationalError:
+                pass
+            self.db.execute("create table if not exists ino (dev int, ino int, size int, mtime int, sha text, "
+                            "primary key (dev, ino, size, mtime))")
+        except sqlite3.OperationalError:
+            self.db = None                                            # cache unavailable: hash every file
         self.dev = os.stat(os.path.join(root, "blobs")).st_dev
         self.bytes_copied = 0
         self.files_new = 0
@@ -111,12 +126,21 @@ class Store:
 
     def file_sha(self, path, st):
         k = (st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns)
-        r = self.db.execute("select sha from ino where dev=? and ino=? and size=? and mtime=?", k).fetchone()
+        r = self._cache("select sha from ino where dev=? and ino=? and size=? and mtime=?", k)
         if r:
-            return r[0]
+            return r[0][0]
         sha = sha256_file(path)
-        self.db.execute("insert or replace into ino values (?,?,?,?,?)", k + (sha,))
+        self._cache("insert or replace into ino values (?,?,?,?,?)", k + (sha,))
         return sha
+
+    def _cache(self, sql, args):
+        """rows of one autocommitted statement on the ino cache; a busy / locked / broken cache answers nothing (a miss)"""
+        if self.db is None:
+            return []
+        try:
+            return self.db.execute(sql, args).fetchall()
+        except sqlite3.OperationalError:
+            return []
 
     def ingest(self, path):
         """Copy source into CAS; only CAS-to-snapshot links may share inodes.
@@ -138,8 +162,7 @@ class Store:
         os.chmod(tmp, 0o444)
         self.bytes_copied += st.st_size
         ts = os.stat(tmp)
-        self.db.execute("insert or replace into ino values (?,?,?,?,?)",
-                        (ts.st_dev, ts.st_ino, ts.st_size, ts.st_mtime_ns, sha))
+        self._cache("insert or replace into ino values (?,?,?,?,?)", (ts.st_dev, ts.st_ino, ts.st_size, ts.st_mtime_ns, sha))
         os.replace(tmp, b)
         self.files_new += 1
         return sha, st.st_size
@@ -194,8 +217,8 @@ class Store:
         return None
 
     def commit(self):
-        self.db.commit()
-        self.db.close()
+        if self.db is not None:
+            self.db.close()
 
 
 def link_into(store, sha, dest):
