@@ -1,0 +1,43 @@
+type	owner	state	live_containers	wave_current_plan	queue_jobs	last_cause
+cbf_q00__cl1b5a6458	QC-CB	RUNNING	epyc7	r002j ENQUEUED/geom a7	RUNNING@epyc7	KNOWN-DEFECT: KNOWN-DEFECT[C-STALE-CHILD-FF-LIB] record held (owner 11-29: signed off needs no known defect)
+slw_st_a_v2__clf4365a62	QC-STA	RUNNING	intel1	r002j ENQUEUED/geom a8	RUNNING@intel1	KNOWN-DEFECT: KNOWN-DEFECT[C-MERGED-DRC] record held (owner 11-29: signed off needs no known defect)
+sle_st_a_v2__pv30dda31f__pvd2ec7769	QC-STA	RUNNING	epyc7	r002j ENQUEUED/geom a10	RUNNING@epyc7	HOLD: FF internal hold -2.7 ps
+slw_fw_v1__clf51c11d8__cl592e3d37	QC-FW	RUNNING	epyc9	r002j ENQUEUED/geom a10	RUNNING@epyc9	HOLD: FF internal hold -6.1 ps
+slw_fw_v3	QC-FW	RUNNING	epyc2	r002j ENQUEUED/geom a7	RUNNING@epyc10	HOLD: FF internal hold -10.4 ps
+sle_fw_v1__cl9d029624	QC-FW	RUNNING	intel1	r002j ENQUEUED/geom a2	RUNNING@intel1	SETUP: TT setup -53.6 ps (limit -42)
+native59	QC-INT-R3	RUNNING	epyc9	r002j ENQUEUED/geom a12	RUNNING@epyc9	SETUP: TT setup -73.7 ps (limit -42)
+tt_ctlm	QC-INT-R3	RUNNING	epyc13	r002l FAIL/place a6		SETUP: TT setup -98.4 ps (limit -42)
+cbf_q11	QC-CB	RUNNING	epyc7,epyc7,epyc7	r002k ENQUEUED/geom a1	RUNNING@epyc7;RUNNING@epyc7	RUNNING: running (5_2_route), no result; so far cts_setup 7.9, drc_running 4566, grt_overflow 3385, place_setup -137.9
+cbn_q00__cld7bf7197	QC-CB	RUNNING	epyc13	r002j ENQUEUED/geom a6	RUNNING@epyc13	RUNNING: running (5_1_grt), no result; so far cts_setup 75.2, grt_overflow 352, place_setup -104.4
+cbn_q11__cl5cc92dfe	QC-CB	RUNNING	epyc9	r002j ENQUEUED/geom a8	RUNNING@epyc9	RUNNING: running (5_2_route), no result; so far cts_setup -115.5, drc_running 40423, grt_overflow 1381, grt_tt_est -127.8, place_setup -138.
+sle_fw_v1__clf58b4dfb	QC-FW	RUNNING	intel2	r002j ENQUEUED/geom a1	RUNNING@epyc7	RUNNING: running (4_1_cts), no result; so far cts_setup 137.9, grt_overflow 0, grt_tt_est 68.6, place_setup 27.2
+sle_fw_v2__cl69f5e854	QC-FW	RUNNING	epyc9	r002j ENQUEUED/geom a11	RUNNING@epyc9	RUNNING: running (4_1_cts), no result; so far cts_setup 128.9, grt_overflow 0, grt_tt_est 15.5, place_setup 43.6
+sle_st_a_v1__cl989804f6__cl18eece69	QC-STA	RUNNING	epyc7	r002j ENQUEUED/geom a8	RUNNING@epyc7	RUNNING: running (hat_gate_before_TT), no result; so far cts_setup -6.1, grt_overflow 0, place_setup -138.0
+sle_st_a_v1__cl989804f6__cled3c1d7b	QC-STA	RUNNING	intel1,epyc8	r002j ENQUEUED/geom a10	RUNNING@epyc10;RUNNING@intel1	RUNNING: running (5_1_grt), no result; so far cts_setup -4.2, grt_overflow 0, grt_tt_est -7.3, place_setup -143.3
+slw_su_l1__cla2a78701	QC-INT-R3	RUNNING	epyc7,epyc9,epyc13	r002k ENQUEUED/geom a1	RUNNING@epyc9;RUNNING@epyc7;RUNNING@epyc13	RUNNING: running (4_1_cts), no result; so far cts_setup -4.3, drc_running 110978, grt_overflow 344, grt_tt_est -31.8, place_setup 11
+sle_su_l1__cl5ea486db	QC-INT-R3	RUNNING	epyc7	r002j ENQUEUED/geom a1	RUNNING@epyc7	DRC: detailed route stopped on no progress: OT_DRT_NO_PROGRESS stage=route class=DRT_NO_PROGRESS: iteration 26 has 24743 violations > 10000 
+slw_su_l1__clcc9d0155	QC-INT-R3	RUNNING	epyc9	r002k ENQUEUED/geom a1	RUNNING@epyc9	STAGE-FAIL: failed after grt; TT setup -6.2 at cts: FAIL_POSTCTS FF structural hold gate: NOT RUN (no OT_HOLD_GATE verdict, see hold_gate.lo
+cbf_q01	QC-CB	RUNNING	epyc10	r002k ENQUEUED/geom a6	RUNNING@epyc10	DRC: detailed route unfinished at 93980 violations
+cbx_q10__cl89936551	QC-CB	RUNNING	epyc7	r002j ENQUEUED/geom a11	RUNNING@epyc7	SETUP: TT setup estimate -153.46 ps after GRT: stopped by the pre-route triage (limit -150), not routed
+cbn_q01__cldd6ea846	QC-CB	RUNNING	epyc10	r002j ENQUEUED/geom a9	RUNNING@epyc10	SETUP: TT setup estimate -164.84 ps after GRT: stopped by the pre-route triage (limit -150), not routed
+cbx_q10__cl89936551_h	QC-CB	RUNNING	epyc8	r002j ENQUEUED/geom a9	RUNNING@epyc13	SETUP: TT setup estimate -169.26 ps after GRT: stopped by the pre-route triage (limit -150), not routed
+slw_su_c__cl19bb38ef	QC-INT-R3	RUNNING	epyc13	r002l RUNNING/bind_fetch a2		SETUP: TT setup estimate -199.68 ps after GRT: stopped by the pre-route triage (limit -150), not routed
+coll_core	QC-INT-R3	RUNNING	epyc2	r002k ENQUEUED/geom a1	RUNNING@intel1	SETUP: TT setup estimate -383.88 ps after GRT: stopped by the pre-route triage (limit -150), not routed
+cbf_q00_s2	QC-CB	RUNNING	epyc7	r002j ENQUEUED/geom a8	RUNNING@epyc7	RUNNING: running (3_3_place_gp), no result; so far cts_setup 40.9, place_setup -138.6
+sle_sc_v1__cl115da35f	QC-INT-R3	RUNNING	epyc9	r002j ENQUEUED/geom a1	RUNNING@epyc9	RUNNING: running (5_1_grt), no result; so far cts_setup 110.9, grt_overflow 0, place_setup -180.8; also KNOWN-DEFECT[C-MERGED-DRC] record he
+sle_st_a_v2__pv4242de79	QC-STA	RUNNING	epyc9	r002j ENQUEUED/geom a9	RUNNING@epyc9	RUNNING: running (hat_gate_before_TT), no result; so far cts_setup -4.3, grt_overflow 0, place_setup -48.2
+slw_fe_v1__clfe325744__cl08d14f0d	QC-INT-R3	RUNNING	intel1,epyc2,epyc9	r002k ENQUEUED/geom a1	RUNNING@epyc10;RUNNING@epyc9;RUNNING@intel1	RUNNING: running (4_1_cts), no result; so far cts_setup 118.0, grt_overflow 79, place_setup 4.0
+slw_st_a_v1__clb036e152	QC-STA	RUNNING	intel2	r002j ENQUEUED/geom a9	RUNNING@epyc7	RUNNING: running (5_1_grt), no result; so far cts_setup -6.0, grt_overflow 0, place_setup -13.3
+slw_st_a_v1__clfc5867a6__pvdf8e5ca4	QC-STA	RUNNING	intel1	r002j ENQUEUED/geom a9	RUNNING@intel1	RUNNING: running (5_1_grt), no result; so far cts_setup -6.1, grt_overflow 0, place_setup -167.7
+slw_st_a_v2__cl9f076a5c	QC-STA	RUNNING	epyc9	r002j ENQUEUED/geom a8	RUNNING@epyc9	RUNNING: running (5_1_grt), no result; so far cts_setup -6.3, grt_overflow 56, place_setup -166.0
+cbf_q01_s2	QC-CB	RUNNING	intel2,epyc10	r002k RUNNING/place a8	RUNNING@epyc10	SETUP: TT setup -65.0 ps at cts (not routed)
+cbn_q01__cld9ff4c40	QC-CB	RUNNING	epyc2,epyc7	r002j ENQUEUED/geom a8	RUNNING@epyc7;RUNNING@epyc7	RUNNING: running (2_1_floorplan), no result; so far cts_setup -76.1, grt_overflow 816, place_setup -279.7
+sle_ctl__cla4f6f12f	QC-INT-R3	QUEUED-NEXT-TICK		r002j CANCELLED/geom a10		SETUP: TT setup -138.9 ps at cts (not routed)
+cbn_q11__cl49ae4555	QC-CB	RUNNING	epyc10	r002k ENQUEUED/geom a1	RUNNING@epyc10	SETUP: TT setup -220.6 ps at cts (not routed)
+cbx_q10__cl94a12200_h	QC-CB	RUNNING	intel1	r002k ENQUEUED/geom a7	RUNNING@intel1	RUNNING: running (place), no result; so far place_setup -134.7
+slw_su_c__cl92142dac	QC-INT-R3	RUNNING	intel1	r002l RUNNING/place a1		SETUP: TT setup -269.6 ps at place (not routed)
+cbn_q00__cldbcda913	QC-CB	RUNNING	intel2	r002l RUNNING/place a2		RUNNING: running (place), no result; so far place_setup -278.8
+cbf_q00__cl870de686	QC-CB	QUEUED-NEXT-TICK		r002j CANCELLED/geom a6		STAGE-FAIL: failed after place; TT setup -279.0 at place: FAIL_POSTPLACE PLACE-SETUP-STOP wns -1930.31 ps < -300 ps (TT, post-place; routing
+cbn_q01__clab6e67f2	QC-CB	RUNNING	intel2,epyc7	r002k RUNNING/place a10	RUNNING@epyc7	RUNNING: running (4_1_cts), no result; so far place_setup -279.9
+cbn_q00__cl622f65d2	QC-CB	QUEUED-NEXT-TICK		r002k ENQUEUED/geom a14		STAGE-FAIL: failed after place; TT setup -413.2 at place: FAIL_POSTPLACE PLACE-SETUP-STOP wns -413.16 ps < -300 ps (TT, post-place; routing 
+sle_su_c	QC-INT-R3	RUNNING	intel1	r002l RUNNING/place a1		STAGE-FAIL: failed after place; TT setup -417.4 at place: FAIL_POSTPLACE PLACE-SETUP-STOP wns -417.43 ps < -300 ps (TT, post-place; routing 
