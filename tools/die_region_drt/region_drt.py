@@ -302,6 +302,80 @@ def drop_clock_reservations(odb, block):
     return len(drop)
 
 
+def touching_groups(shapes):
+    """net groups joined by abutment: shapes = [(layer, x0, y0, x1, y1, net, direction)]; two shapes of different nets
+    on one layer that overlap or share an edge are one wire on silicon.  Returns (groups of >= 2 nets, stats)."""
+    par, st = {}, dict(touching_pairs=0, driver_pairs=0)
+
+    def find(a):
+        while par.get(a, a) != a:
+            par[a] = par.get(par[a], par[a])
+            a = par[a]
+        return a
+    by = {}
+    for s in shapes:
+        by.setdefault(s[0], []).append(s[1:])
+    for v in by.values():
+        v.sort()
+        act = []
+        for x0, y0, x1, y1, n, d in v:
+            act = [q for q in act if q[2] >= x0]
+            for _, b0, _, b1, m, e in act:
+                if m != n and b0 <= y1 and y0 <= b1:
+                    st['touching_pairs'] += 1
+                    st['driver_pairs'] += d == 'OUTPUT' and e == 'OUTPUT'
+                    a, b = find(n), find(m)
+                    if a != b:
+                        par[max(a, b)] = min(a, b)
+            act.append((x0, y0, x1, y1, n, d))
+    groups = {}
+    for n in list(par):
+        groups.setdefault(find(n), set()).add(n)
+    return [sorted(g | {r}) for r, g in sorted(groups.items())], st
+
+
+def merge_abutted_nets(odb, block):
+    """The die route netlist gives every block feedthrough its own net, and neighbours' feedthrough pins touch at the
+    shared face: one wire on silicon, two nets in the database -> unfixable EOL / short markers between the pin shapes
+    (HEAD cong window 2026-12-01: 2478 of 2494).  Join them (terminals and guides).  The GRT netlist is unchanged."""
+    shapes = []
+    for n in block.getNets():
+        if n.isSpecial() or n.getName().startswith('ck_') or n.getSigType() in ('POWER', 'GROUND'):
+            continue
+        for it in n.getITerms():
+            i, m = it.getInst(), it.getInst().getMaster()
+            b, w, h, o = i.getBBox(), m.getWidth(), m.getHeight(), str(i.getOrient())
+            for mp in it.getMTerm().getMPins():
+                for q in mp.getGeometry():
+                    if q.getTechLayer() is None:
+                        continue
+
+                    def f(x, y):
+                        return {'R0': (x, y), 'MY': (w - x, y), 'MX': (x, h - y), 'R180': (w - x, h - y),
+                                'R90': (h - y, x), 'R270': (y, w - x), 'MXR90': (y, x), 'MYR90': (h - y, w - x)}[o]
+                    (ax, ay), (cx, cy) = f(q.xMin(), q.yMin()), f(q.xMax(), q.yMax())
+                    shapes.append((q.getTechLayer().getName(), b.xMin() + min(ax, cx), b.yMin() + min(ay, cy),
+                                   b.xMin() + max(ax, cx), b.yMin() + max(ay, cy), n.getName(),
+                                   str(it.getMTerm().getIoType())))
+    groups, st = touching_groups(shapes)
+    gone = 0
+    for names in groups:
+        root = block.findNet(names[0])
+        for nm in names[1:]:
+            n = block.findNet(nm)
+            for it in list(n.getITerms()):
+                it.connect(root)
+            for bt in list(n.getBTerms()):
+                bt.connect(root)
+            for g in list(n.getGuides()):
+                odb.dbGuide_create(root, g.getLayer(), g.getViaLayer(), g.getBox(), g.isCongested())
+                odb.dbGuide_destroy(g)
+            odb.dbNet_destroy(n)
+            gone += 1
+    st.update(merged_groups=len(groups), nets_removed=gone, largest_group=max((len(g) for g in groups), default=0))
+    return st
+
+
 def set_gcell_grid(odb, block, g):
     """replace the die GRT's gcell grid (DRT reads it from the database) by a g pitch from the die origin"""
     die = block.getDieArea()
@@ -325,6 +399,7 @@ def prep():
     dbu = block.getDbUnitsPerMicron()
     restore_pin_tracks(odb, block, db.getTech(), dbu)
     g = int(round(DRT_GCELL * dbu))
+    print('DRD_PREP abutted nets', json.dumps(merge_abutted_nets(odb, block)), flush=True)
     set_gcell_grid(odb, block, g)
     print('DRD_PREP clock reservation obstructions removed', drop_clock_reservations(odb, block), flush=True)
     tech = db.getTech()
@@ -374,6 +449,7 @@ def cut():
     tech = db.getTech()
     restore_pin_tracks(odb, block, tech, dbu)
     print('DRD clock reservation obstructions removed', drop_clock_reservations(odb, block), flush=True)
+    print('DRD abutted nets', json.dumps(merge_abutted_nets(odb, block)), flush=True)
     layers = {l.getName(): l for l in tech.getLayers() if l.getType() == 'ROUTING'}
     hdir = {n: l.getDirection() == 'HORIZONTAL' for n, l in layers.items()}
     lvl = {n: l.getRoutingLevel() for n, l in layers.items()}

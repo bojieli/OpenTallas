@@ -36,6 +36,15 @@ class FullDieRoute(unittest.TestCase):
                  ('M7', 5, 5, 13, 40)]         # band share on a signal layer
         self.assertEqual(r.clock_reservations(rects, 1000, 1000), [1, 2])
 
+    def test_abutted_pins_join_their_nets_only(self):
+        shapes = [('M4', 0, 0, 10, 2, 'a', 'OUTPUT'), ('M4', 10, 0, 20, 2, 'b', 'INPUT'),     # end to end
+                  ('M4', 20, 5, 30, 7, 'c', 'INPUT'),                                          # apart
+                  ('M6', 10, 0, 20, 2, 'd', 'INPUT'),                                          # other layer
+                  ('M4', 19, 1, 25, 3, 'e', 'INPUT')]                                          # overlaps b
+        groups, st = r.touching_groups(shapes)
+        self.assertEqual(groups, [['a', 'b', 'e']])
+        self.assertEqual((st['touching_pairs'], st['driver_pairs']), (2, 0))
+
 
 if __name__ == '__main__':
     unittest.main()

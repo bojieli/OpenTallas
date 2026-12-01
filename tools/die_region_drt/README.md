@@ -21,6 +21,12 @@ them no standard-cell pin of the die clock has an access point (DRT-0073). Both 
 `run.sh` also writes router-gcell guides (below). The M1 access guides of the die GRT move to M3 (same direction), so
 that DRT's bottom routing layer can stay M2 (DRT-0155 for M1 guides below it; DRT-0218 if they are lifted to M2).
 
+## Abutted feedthrough pins
+
+`die_trial.route_netlist` gives each block feedthrough its own net; neighbouring blocks' feedthrough pins touch at the
+shared face. Detailed route joins nets whose pin shapes touch on one layer (same wire on silicon) and prints the counts
+(`DRD(_PREP) abutted nets`; `driver_pairs` = two outputs touching, a plan defect to report).
+
 ## Clock cells under blocks
 
 Die clock cells sit inside block outlines, where the plan abstracts block M1-M7. Detailed route needs abstracts opened
