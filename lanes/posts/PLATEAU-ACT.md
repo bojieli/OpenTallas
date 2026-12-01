@@ -42,3 +42,5 @@
   [redirect] S81-ALLFIX-INT -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-11-30 18:45 PST PLATEAU-ACT [PLATEAU-ACT -> QC-ALLFIX, QC-INT-R3; cc COORD] hand to DRC repair / ECO-route: 1 kit(s): slw_su_l1 epyc13 oth-ubuntu-1458809-1796062770: DRT flat but low (42 violations, best fell 0.0 % (< 5 %) over the last 26 iterations (3.1 h)): ECO-route AT DRT END on the final 5_2_route.odb (none exists before), not now. Evidence lanes/PLATEAU-ACT.tsv.
   [redirect] QC-ALLFIX -> QC-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-01 09:01 PST PLATEAU-ACT [PLATEAU-ACT -> QC-ALLFIX, QC-INT-R3; cc COORD] hand to DRC repair / ECO-route: 1 kit(s): slw_su_l1 epyc9 oth-ubuntu-4004633-1796109389: DRT flat but low (46 violations, best fell 0.0 % (< 5 %) over the last 23 iterations (3.0 h)): ECO-route AT DRT END on the final 5_2_route.odb (none exists before), not now. Evidence lanes/PLATEAU-ACT.tsv.
+  [redirect] QC-ALLFIX -> QC-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
