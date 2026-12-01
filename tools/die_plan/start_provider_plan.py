@@ -94,18 +94,18 @@ def rehome_reset(raw, stages, plan_path=None, reach=405.0):
 
 
 def move_output_stages(pv, limit=404.0):
-    """a leaf stage (no stage children) whose START output is over reach is re-sited between its parent stage and the
-    part pin(s) when every one of its hops (parent, outputs, reset feed) then fits `limit`: no relay, no cycle, no
-    sidecar change; only the die clock leg to the stage gets longer (the clock-tree owner's tap).  -> report rows."""
+    """a stage whose START output is over reach is re-sited between its parent stage and the part pin(s) when every
+    one of its hops (parent, child stages, outputs, reset feed) then fits `limit`: no relay, no cycle, no sidecar
+    change; only the die clock leg to the stage gets longer (the clock-tree owner's tap).  -> report rows."""
     import reach_relay_plan as RR
 
     by = {n['id']: n for n in pv['nodes']}
-    kids, into, outs, resets = set(), {}, {}, {}
+    kids, into, outs, resets = {}, {}, {}, {}
     for e in pv['edges']:
         if e.get('signal') == 'reset':
             resets.setdefault(e.get('dst_stage'), []).append(e)
         elif 'src_stage' in e and 'dst_stage' in e:
-            kids.add(e['src_stage'])
+            kids.setdefault(e['src_stage'], []).append(e)
             into[e['dst_stage']] = e
         elif 'src_stage' in e:
             outs.setdefault(e['src_stage'], []).append(e)
@@ -114,13 +114,14 @@ def move_output_stages(pv, limit=404.0):
     taken = RR.Grid([tuple(n['rect_um']) for n in pv['nodes']])
     rows = []
     for sid, es in sorted(outs.items()):
-        if sid in kids or sid not in into or max(hop(e['src_rect_um'], e['dst_rect_um']) for e in es) <= 405:
+        if sid not in into or max(hop(e['src_rect_um'], e['dst_rect_um']) for e in es) <= 405:
             continue
         s, up = by[sid], into[sid]
         w = s['rect_um'][2] - s['rect_um'][0]
         n = int(math.ceil(w / RR.FLOP_W - 1e-6))
         src = up['src_rect_um']
-        fixed = [src] + [e['dst_rect_um'] for e in es] + [e['src_rect_um'] for e in resets.get(sid, [])]
+        fixed = ([src] + [e['dst_rect_um'] for e in es + kids.get(sid, [])]
+                 + [e['src_rect_um'] for e in resets.get(sid, [])])
         ok = lambda r: all(hop(q, r) <= limit for q in fixed)
         a = RR.centre(src)
         far = max(es, key=lambda e: hop(src, e['dst_rect_um']))
