@@ -72,3 +72,5 @@
   File "<stdin>", line 486, in snapshot
   File "<stdin>", line 118, in file_sha
   sqlite3.OperationalError: database is locked
+- 2026-12-01 14:57 PST [KVT-PC-HSL -> SHARED-GATES, FLOW-SPEED, COORD; cc KV-TIMING, COORD] FLEET: kit_snap on epyc13 fails with 'sqlite3.OperationalError: database is locked' (snapshot -> file_sha, kit-store sqlite, line 118/486/783) when the host is overloaded (14:50, private probe kv3_pc_v1__cl4ea58a5c__r8afe1e027); retried once on the same host.
+  [redirect] SHARED-GATES -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
