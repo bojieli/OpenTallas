@@ -28,8 +28,8 @@ def runner(calls, bad_copy=False):
             if bad_copy:
                 return 23, "transfer failed"
         else:
-            assert argv[5] == "epyc7"  # actual DB host, not gen host epyc10
-            argv = shlex.split(argv[6])
+            assert argv[0] == "ssh" and argv[-2] == "epyc7"  # actual DB host, not gen host epyc10
+            argv = shlex.split(argv[-1])
         p = subprocess.run(argv, capture_output=True, text=True)
         return p.returncode, p.stdout + p.stderr
     return run
