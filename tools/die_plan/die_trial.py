@@ -7597,27 +7597,30 @@ def main(argv=None):
         globals()["ROW_SITES"] = row_sites_default(a.clock_row_sites, a.tree_json)
         import plan_inputs
         plan_inputs.set_roots(a.plan_root)
-        m = write_kit(a.plan, a.out, a.views, a.leaf_um, a.rep_um, a.coarse_um, a.density, a.island_sites,
-                      a.island_margin_um, full_depth=a.htree_full_depth, site_legal=a.tree_site_legal,
-                      site_slide=a.tree_site_slide, regions=a.region_trees, landing_infra=a.landing_infra,
-                      reset_infra=a.reset_infra, cut_abstracts=a.cut_abstracts_under_clock, cut_max_boxes=a.cut_max_boxes,
-                      route_netlist_form=a.route_netlist, bound_top=a.bound_top,
-                      tree_form=a.tree_form,
-                      tree_opts={**{k: float(v) for k, v in (o.split("=") for o in a.tree_opt)},
-                                 **({"feed": a.feed} if a.tree_form in ("link_fishbone", "link_htree") else {})},
-                      slice_spine=a.slice_spine, spine_top_leaf_um=a.spine_top_leaf_um, slice_rows=a.slice_rows,
-                      tap_pad=load_tap_pad(a.tap_pad) if a.tap_pad else None,
-                      clock_rc=a.clock_rc, slice_balance=a.slice_balance, region_dme=a.region_dme,
-                      region_dme_only=[r for r in a.region_dme_only.split(",") if r] if a.region_dme_only else None,
-                      region_dme_early=a.region_dme_early, region_dme_early_ff=a.region_dme_early_ff,
-                      **({"rep_actual_max": a.rep_actual_max} if a.rep_actual_max is not None else {}),
-                      **({"clock_cell": a.clock_cell} if a.clock_cell != "buf" else {}),
-                      **({"region_dme_early_mode": a.region_dme_early_mode} if a.region_dme_early_mode != "hang" else {}),
-                      **({"cell_paths": True} if a.cell_paths else {}),
-                      **({"region_dme_early_merge_only": [r for r in a.region_dme_early_merge_only.split(",") if r]}
-                         if a.region_dme_early_merge_only else {}),
-                      region_dme_snake=(a.region_dme_snake if a.region_dme_snake == "all" else
-                                        set(r for r in a.region_dme_snake.split(",") if r)) if a.region_dme_snake else None)
+        try:
+            m = write_kit(a.plan, a.out, a.views, a.leaf_um, a.rep_um, a.coarse_um, a.density, a.island_sites,
+                          a.island_margin_um, full_depth=a.htree_full_depth, site_legal=a.tree_site_legal,
+                          site_slide=a.tree_site_slide, regions=a.region_trees, landing_infra=a.landing_infra,
+                          reset_infra=a.reset_infra, cut_abstracts=a.cut_abstracts_under_clock, cut_max_boxes=a.cut_max_boxes,
+                          route_netlist_form=a.route_netlist, bound_top=a.bound_top,
+                          tree_form=a.tree_form,
+                          tree_opts={**{k: float(v) for k, v in (o.split("=") for o in a.tree_opt)},
+                                     **({"feed": a.feed} if a.tree_form in ("link_fishbone", "link_htree") else {})},
+                          slice_spine=a.slice_spine, spine_top_leaf_um=a.spine_top_leaf_um, slice_rows=a.slice_rows,
+                          tap_pad=load_tap_pad(a.tap_pad) if a.tap_pad else None,
+                          clock_rc=a.clock_rc, slice_balance=a.slice_balance, region_dme=a.region_dme,
+                          region_dme_only=[r for r in a.region_dme_only.split(",") if r] if a.region_dme_only else None,
+                          region_dme_early=a.region_dme_early, region_dme_early_ff=a.region_dme_early_ff,
+                          **({"rep_actual_max": a.rep_actual_max} if a.rep_actual_max is not None else {}),
+                          **({"clock_cell": a.clock_cell} if a.clock_cell != "buf" else {}),
+                          **({"region_dme_early_mode": a.region_dme_early_mode} if a.region_dme_early_mode != "hang" else {}),
+                          **({"cell_paths": True} if a.cell_paths else {}),
+                          **({"region_dme_early_merge_only": [r for r in a.region_dme_early_merge_only.split(",") if r]}
+                             if a.region_dme_early_merge_only else {}),
+                          region_dme_snake=(a.region_dme_snake if a.region_dme_snake == "all" else
+                                            set(r for r in a.region_dme_snake.split(",") if r)) if a.region_dme_snake else None)
+        finally:                        # one kit per call: a second caller of this process starts from the module defaults
+            globals()["BAY_MAPS"], globals()["ROW_SITES"] = None, False
         print(json.dumps({k: m[k] for k in ("die", "parts", "types", "closed_views", "hard_cores", "clock_tree", "grt",
                                              "psm", "sta")}, indent=1))
     elif a.cmd == "report":
