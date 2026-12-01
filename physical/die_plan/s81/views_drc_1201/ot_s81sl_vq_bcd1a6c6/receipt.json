@@ -1,0 +1,17 @@
+{
+ "lane": "VIEWS-DRC",
+ "date": "2026-12-01",
+ "module": "ot_s81sl_vq",
+ "lef_sha12": "bcd1a6c6d1a9",
+ "replaces_lef_sha12": "7f2c6cb19dd5",
+ "producer_odb_sha12": "9e4df6ba54ba",
+ "change": "POWER/GROUND port rects replaced by the producer database BTerm shapes; signals, OBS, outline byte-identical; Liberty unchanged (keep the bound .lib paths)",
+ "check": {
+  "pins": "all signal pins match",
+  "false_pg_ports": 0,
+  "hidden_core_metal_M2_M5_um2": 0,
+  "view_eol_rule": "PASS"
+ },
+ "old_view_false_pg_ports": "all PG ports off the producer metal",
+ "parent": "regenerate the die PDN over the macro (PG strap positions change)"
+}
