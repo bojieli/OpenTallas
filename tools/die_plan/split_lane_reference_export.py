@@ -3,7 +3,7 @@
 
     python3 tools/die_plan/split_lane_reference_export.py REF_OUT.json GROUPS.json -- bind PLAN --out DIR --asbuilt AB ...
     python3 tools/die_plan/split_lane_reference_export.py --rereceipt REF.json --old-tree OLD --new-tree NEW --out REF_NEW.json
-                                                         [--modules M,M] [--define-set A,B]...
+                                                         [--modules M,M] [--define-set A,B]... [--interface-modules M,M]
 
 Runs the ordinary bind of the UNSPLIT plan up to build_buses (same arguments as bind.py after "--"), then writes the
 opentallas.split_lane_reference.v1 file that split_bind_routes.prefill / split_source_guard.validate_guard read
@@ -160,14 +160,56 @@ def prove_module_equivalent(old_file, new_file, module, defines=(), yosys=None, 
         raise ReceiptRefused(f"module {module}: not proven equivalent (defines {list(defines)}): {' | '.join(tail)[:300]}")
 
 
-def rereceipt(ref_path, old_tree, new_tree, out_path, modules=None, define_sets=None, yosys=None):
+INTERFACE = "interface-identical"
+
+
+def module_interface(path, module, defines=(), yosys=None, timeout=600):
+    """Ports (name, direction, width, signedness) in declaration order and parameter defaults of one module, read by yosys as
+    a library module (children are not needed)."""
+    import subprocess
+    import tempfile
+    path = Path(path).resolve()
+    with tempfile.TemporaryDirectory(prefix="rereceipt_if_") as td:
+        out = Path(td) / "lib.json"
+        flags = " ".join(f"-D{d}" for d in defines)
+        script = f"read_verilog -sv -lib {flags} -I{path.parent} {path}\nwrite_json {out}\n"
+        (Path(td) / "if.ys").write_text(script)
+        try:
+            r = subprocess.run([yosys or _yosys(), "-q", "-s", str(Path(td) / "if.ys")], capture_output=True, text=True, timeout=timeout)
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            raise ReceiptRefused(f"module {module}: interface read failed to start/finish: {exc}") from exc
+        if r.returncode:
+            raise ReceiptRefused(f"module {module}: interface read failed: {(r.stderr or r.stdout).strip()[-300:]}")
+        mod = json.loads(out.read_text())["modules"].get(module)
+    if not mod or not mod.get("ports"):
+        raise ReceiptRefused(f"module {module}: no port list in {path} (defines {list(defines)})")
+    return dict(ports=[[n, v["direction"], len(v["bits"]), v.get("signed", 0), v.get("offset", 0), v.get("upto", 0)]
+                       for n, v in mod["ports"].items()],
+                parameters=mod.get("parameter_default_values", {}))
+
+
+def prove_interface_identical(old_file, new_file, module, defines=(), yosys=None):
+    old = module_interface(old_file, module, defines, yosys)
+    new = module_interface(new_file, module, defines, yosys)
+    if old != new:
+        raise ReceiptRefused(f"module {module}: interface differs (defines {list(defines)})")
+    return INTERFACE
+
+
+def rereceipt(ref_path, old_tree, new_tree, out_path, modules=None, define_sets=None, yosys=None, interface_modules=()):
     """New split-lane-reference file whose module receipts follow RTL edits that are PROVEN not to change the module.
 
     A receipt (kind module) whose body in NEW_TREE differs from the receipt is rewritten only when (1) the body in OLD_TREE
     still has exactly the receipt sha (OLD_TREE is the tree the reference was frozen from), and (2) old and new bodies are
     sequentially equivalent for every define set (no define set given = no defines).  Anything else raises ReceiptRefused and
     nothing is written.  payload_sha256 / lanes / cells are copied untouched; the output is a NEW file (never in place) and the
-    proof record goes beside it as OUT.rereceipt.json.  include receipts are never rewritten."""
+    proof record goes beside it as OUT.rereceipt.json.  include receipts are never rewritten.
+
+    INTERFACE_MODULES (C-SPLITREF-IFACE 12-01): for a module named there, a deliberate design change (added stages, never
+    sequentially equivalent) needs condition (1) and an identical port list / parameter set instead of (2).  The frozen
+    payload orders cell port bits on lanes; the strict bind still requires source_rules_sha256 and source_graph_sha256
+    (every cell's interface fingerprint and every connection) to match the reference, so a lane change still refuses.  The
+    behaviour change itself is the design owner's to verify."""
     import bind_elab as E
     ref_path, out_path = Path(ref_path), Path(out_path)
     if out_path.exists() or out_path.resolve() == ref_path.resolve():
@@ -194,10 +236,16 @@ def rereceipt(ref_path, old_tree, new_tree, out_path, modules=None, define_sets=
         if nsha == osha:
             same += 1
             continue
-        tags = [prove_module_equivalent(op, np_, e["module"], ds, yosys, trees=(old_tree, new_tree)) for ds in sets]
+        if e["module"] in interface_modules:
+            tags = [prove_interface_identical(op, np_, e["module"], ds, yosys) for ds in sets]
+        else:
+            tags = [prove_module_equivalent(op, np_, e["module"], ds, yosys, trees=(old_tree, new_tree)) for ds in sets]
         proof[e["module"]] = dict(file=rel, old_sha256=osha, new_sha256=nsha, proof=tags[0], define_sets=[list(s) for s in sets])
         e["sha256"] = nsha
         changed += 1
+    unused = sorted(set(interface_modules) - set(proof))
+    if unused:
+        raise ReceiptRefused(f"interface module(s) with no changed receipt: {', '.join(unused)}")
     out_path.write_text(json.dumps(ref, separators=(",", ":")) + "\n")
     Path(str(out_path) + ".rereceipt.json").write_text(json.dumps(dict(
         from_reference=str(ref_path), payload_sha256=ref.get("payload_sha256"), unchanged=same, rewritten=changed,
@@ -214,10 +262,12 @@ def _rereceipt_main(argv):
     ap.add_argument("--out", required=True)
     ap.add_argument("--modules", default="")
     ap.add_argument("--define-set", action="append", default=[], help="comma list of defines; repeat for several sets")
+    ap.add_argument("--interface-modules", default="", help="modules changed on purpose: require an identical interface instead of equivalence")
     a = ap.parse_args(argv)
     sets = [[d for d in s.split(",") if d] for s in a.define_set] or None
     try:
-        rep = rereceipt(a.rereceipt, a.old_tree, a.new_tree, a.out, [m for m in a.modules.split(",") if m] or None, sets)
+        rep = rereceipt(a.rereceipt, a.old_tree, a.new_tree, a.out, [m for m in a.modules.split(",") if m] or None, sets,
+                        interface_modules=[m for m in a.interface_modules.split(",") if m])
     except ReceiptRefused as exc:
         print(f"SPLIT_LANE_REFERENCE_REReceipt REFUSED {exc}; use the full exporter (bind of the unsplit plan)")
         return 3
