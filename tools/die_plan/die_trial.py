@@ -3981,10 +3981,16 @@ def _leg_layout0(i, nd, p, site, rep_um, even):
 # CLKBAY (DIE-INTEG 12-01, clock_bay_legal): opt-in legalisation of the die clock cells onto block-compatible sites.
 #   BAY_MAPS (--bay-maps DIR): {type: free-bay map}: in a mapped type a clock cell sits only on a free bay of the signed /
 #   routed view.  ROW_SITES (--clock-row-sites): every other cell inside a partition sits on the block row grid.  BAY_CTX
-#   (set by clock_kit) carries the plan and the reach bound.  Defaults None / False: byte-identical trees.
+#   (set by clock_kit) carries the plan and the reach bound.  Module defaults None / False (library callers unchanged); the
+#   `kit` command turns ROW_SITES on for built trees (row_sites_default).
 BAY_MAPS = None
 ROW_SITES = False
 BAY_CTX = None
+
+
+def row_sites_default(flag, tree_json=None):
+    """kit --clock-row-sites: explicit flag wins; unset = on for a tree this run builds, off for a stamped tree"""
+    return bool(flag) if flag is not None else not tree_json
 
 
 def bay_legalize(nodes, place, parent_of, node_buf, tap_ports, site):
@@ -7188,9 +7194,11 @@ def main(argv=None):
                    help="CLKBAY opt-in: ot_clock_bay_map/1 files (clock_free_bays.py): in a mapped partition type a die clock "
                         "cell sits only on a free bay of that routed view, one per bay per instance, reach evaluated on the "
                         "chosen site; types without a map unchanged")
-    k.add_argument("--clock-row-sites", action="store_true",
-                   help="CLKBAY opt-in: every die clock cell inside an unmapped partition sits on the block's site / row grid "
-                        "(matching rail polarity), so clock.reserved_sites_um windows hold it")
+    k.add_argument("--clock-row-sites", action=argparse.BooleanOptionalAction, default=None,
+                   help="every die clock cell inside an unmapped partition sits on the block's site / row grid (matching rail "
+                        "polarity), so clock.reserved_sites_um windows hold it.  Default ON for a built tree (a HEAD kit is "
+                        "cell-for-cell identical with and without it; KV / QC trees are off the block grid without it), off "
+                        "for a stamped tree (--tree-json); --no-clock-row-sites replays an older tree")
     k.add_argument("--rep-actual-max", type=float, default=None, metavar="UM",
                    help="opt-in: reject actual cell-to-cell and final-tap Manhattan hops over UM after legal snapping; "
                         "write actual_reach.json, default off; re-run clock_reach.py after any later clock overlay")
@@ -7586,7 +7594,7 @@ def main(argv=None):
         if a.bay_maps:
             import clock_free_bays
             globals()["BAY_MAPS"] = clock_free_bays.load_maps(a.bay_maps)
-        globals()["ROW_SITES"] = a.clock_row_sites
+        globals()["ROW_SITES"] = row_sites_default(a.clock_row_sites, a.tree_json)
         import plan_inputs
         plan_inputs.set_roots(a.plan_root)
         m = write_kit(a.plan, a.out, a.views, a.leaf_um, a.rep_um, a.coarse_um, a.density, a.island_sites,

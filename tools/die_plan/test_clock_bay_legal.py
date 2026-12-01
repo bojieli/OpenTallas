@@ -126,3 +126,15 @@ def test_retcl_and_body_rules():
             return [(0, 0, 10, 10, "core")] if 0 < q[0] < 10 and 0 < q[1] < 10 else []
     legal, bay_ok = L.body_rules(Site())
     assert not legal((9.0, 5.0)) and legal((10.5, 5.0)) and bay_ok((9.0, 5.0))
+
+
+def test_kit_command_row_sites_default():
+    """CLKBAY 12-01: on for a built tree (HEAD W14a regenerated cell-for-cell identical: 47,466 sites, netlist, GRT inputs),
+    off for a stamped tree, explicit flag wins"""
+    import die_trial as D
+    assert D.row_sites_default(None, None) is True
+    assert D.row_sites_default(None, "stamped.json") is False
+    assert D.row_sites_default(False, None) is False and D.row_sites_default(True, "stamped.json") is True
+    assert D.ROW_SITES is False                       # the module default stays off for library callers
+    out = __import__("subprocess").run([__import__("sys").executable, D.__file__, "kit", "--help"], capture_output=True, text=True)
+    assert "--no-clock-row-sites" in out.stdout
