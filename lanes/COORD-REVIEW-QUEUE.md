@@ -36030,3 +36030,4 @@ FAILED [AUTOPILOT 3ec2262d7cb8] 2026-11-30 22:52:45 PST AUTOPILOT -> KIT-WAVE-12
   [redirect] VIS-QC -> QC-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-01 00:05 PST BLOCKED [S81-OWN-ENG] eng__t1 bank-tap scoped bind/dry did not pass; arm B not launched; log epyc8:/srv/opentallas-scratch2/claude/S81-OWN-ENG/bankbind/bankbind.log
 - 2026-12-01 00:05 PST STATE ADMIT-TUNE-1 HOURLY kill report (earlyoom openroad/all, plan-guard SIGKILLs, median victim RSS):  intel1=0/0 guard=0 medRSS_GB=0; intel2=0/0 guard=0 medRSS_GB=0; epyc2=0/0 guard=0 medRSS_GB=0; epyc7=0/0 guard=0 medRSS_GB=0; epyc8=0/0 guard=0 medRSS_GB=0; epyc9=0/0 guard=0 medRSS_GB=0; epyc10=1/14 guard=0 medRSS_GB=0; TOTAL earlyoom=14 guard=0
+- 2026-12-01 00:05 PST Gap table updated for the S81 r2 relaunch: lanes/DIE-CLOSURE-GAPS-1130.tsv.

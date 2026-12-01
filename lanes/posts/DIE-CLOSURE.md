@@ -32,3 +32,4 @@
   REAL_VIEWS REAL_VIEWS cores 58/82 types 0/93 (per-port 0; type views without per-port arrivals are an in-type range BOUND) (rest on contract; reasons in /srv/opentallas-scratch2/claude/DIE-CLOSURE-1130/proto/qwen_kvsys/c0d7/real_views/real_views.json) 2026-12-01 07:14:57
   STA_DROOP 0 2026-12-01 08:01:35
   CHAIN_DONE 2026-12-01 08:01:35
+- 2026-12-01 00:05 PST Gap table updated for the S81 r2 relaunch: lanes/DIE-CLOSURE-GAPS-1130.tsv.
