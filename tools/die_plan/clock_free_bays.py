@@ -4,7 +4,8 @@ METHODOLOGY 12.2a: infra island = top-owned placement hole + M9->M1 via stack). 
 is read, never written.
 
   clock_free_bays.py map --def 6_final.def[.gz|.zst] --type T --lef-dir DIR [--macro-lef F ...] [--plan PLAN.json] --out MAP.json[.gz]
-  clock_free_bays.py map --odb 6_final.odb ...            (writes a temporary DEF with OpenROAD in --image first)
+  clock_free_bays.py map --odb 6_final.odb --type T [--plan PLAN.json] --out MAP   (preferred: temporary DEF, masters and
+                                                           vias from the database, with OpenROAD in --image)
   clock_free_bays.py show MAP.json[.gz]
 
 FOOTPRINT ASSUMPTION (criterion "stack", the default; proof of the assumption is separate, see ot_clock_bay_proof):
@@ -536,13 +537,54 @@ def load_maps(directory):
     return out
 
 
+ODB_DUMP = """import json
+import odb
+from openroad import Design, Tech
+t = Tech(); d = Design(t); d.readDb('/db/@ODB@'); b = d.getBlock(); db = b.getDb()
+size, cls, vias = {}, {}, {}
+for lib in db.getLibs():
+    for m in lib.getMasters():
+        size[m.getName()] = [m.getWidth(), m.getHeight()]
+        cls[m.getName()] = str(m.getType()).split()[0]
+for v in db.getTech().getVias():
+    vias[v.getName()] = [[x.getTechLayer().getName(), x.xMin(), x.yMin(), x.xMax(), x.yMax()] for x in v.getBoxes()
+                         if x.getTechLayer() is not None and x.getTechLayer().getName().startswith('M')]
+assert b.getDbUnitsPerMicron() == 1000
+json.dump(dict(size=size, cls=cls, vias=vias, obstructions=len(list(b.getObstructions()))), open('/o/lib.json', 'w'))
+d.evalTclString('write_def /o/block.def')
+"""
+
+
 def odb_to_def(odb, work, image=IMAGE):
+    """OpenROAD on the database (read-only mount): -> (DEF path, {size, cls, vias, obstructions} of its own libraries)"""
     odb, work = Path(odb).resolve(), Path(work).resolve()
-    (work / "def.tcl").write_text(f"read_db /db/{odb.name}\nwrite_def /o/block.def\n")
+    (work / "dump.py").write_text(ODB_DUMP.replace("@ODB@", odb.name))
     cmd = ["docker", "run", "--rm", "--user", f"{os.getuid()}:{os.getgid()}", "-v", f"{work}:/o", "-v", f"{odb.parent}:/db:ro",
-           image, OPENROAD, "-no_splash", "-exit", "/o/def.tcl"]
-    subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL)
-    return work / "block.def"
+           image, OPENROAD, "-python", "-no_splash", "-exit", "/o/dump.py"]
+    with open(work / "dump.log", "w") as fh:
+        rc = subprocess.run(cmd, stdout=fh, stderr=subprocess.STDOUT).returncode
+    if rc or not (work / "block.def").is_file() or not (work / "lib.json").is_file():
+        raise SystemExit(f"{odb}: OpenROAD dump failed (rc {rc}): {(work / 'dump.log').read_text()[-800:]}")
+    return work / "block.def", json.loads((work / "lib.json").read_text())
+
+
+def map_odb(odb, tname, out, criterion="stack", col_w=COL_W, col_h=COL_H, columns=COLUMNS, outline_um=None, image=IMAGE):
+    """bay map of a routed database written to `out`; masters and tech vias come from the database itself"""
+    tmp = tempfile.mkdtemp(prefix="bays_", dir=str(Path(out).resolve().parent))
+    try:
+        path, lib = odb_to_def(odb, tmp, image)
+        size = {k: tuple(v) for k, v in lib["size"].items()}
+        vias = {k: [tuple(r) for r in v] for k, v in lib["vias"].items()}
+        d = build_map(path, tname, size, lib["cls"], vias, criterion, col_w, col_h, columns, outline_um)
+        if lib["obstructions"] and not d["stats"]["obstructions"] and d["stats"].get("def_layer_blockages", 0) == 0:
+            d["stats"]["warning"] = f"database holds {lib['obstructions']} obstructions, none on M2-M7 in the written DEF"
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    source = Path(odb).resolve()
+    d["source"] = dict(path=str(source), format="odb", sha256=sha256_file(source), bytes=source.stat().st_size)
+    d["tool_sha256"] = sha256_file(__file__)
+    write_json(out, d)
+    return d
 
 
 def build_map(def_path, tname, size, cls, vias, criterion="stack", col_w=COL_W, col_h=COL_H, columns=COLUMNS, outline_um=None):
@@ -573,7 +615,7 @@ def main(argv=None):
     src.add_argument("--def", dest="def_")
     src.add_argument("--odb")
     m.add_argument("--type", required=True)
-    m.add_argument("--lef-dir", required=True, help="platform LEF dir (asap7 tech + sc7p5t LEFs)")
+    m.add_argument("--lef-dir", help="with --def: platform LEF dir (asap7 tech + sc7p5t LEFs); --odb reads the database's own")
     m.add_argument("--macro-lef", nargs="*", default=[])
     m.add_argument("--plan", help="die plan: DIEAREA must equal the type outline")
     m.add_argument("--criterion", default="stack", choices=CRITERIA)
@@ -588,31 +630,27 @@ def main(argv=None):
         d = load_json(a.map)
         print(json.dumps({k: v for k, v in d.items() if k != "rows"}, indent=1))
         return 0
-    lefs = sorted(glob.glob(str(Path(a.lef_dir) / "*sc7p5t*.lef")))
-    tech = sorted(glob.glob(str(Path(a.lef_dir) / "*tech*.lef")))
-    if not lefs or not tech:
-        raise SystemExit(f"--lef-dir {a.lef_dir}: needs the tech LEF and the sc7p5t LEFs")
-    size, cls = read_lef_sizes(lefs + a.macro_lef)
     outline = None
     if a.plan:
         P = json.loads(Path(a.plan).read_text())
         types = P.get("partition_types") or P["types"]
         outline = types[a.type]["outline_um"]
     cw, ch = (COL_W, COL_H) if not a.column_um else (-(-round(a.column_um[0] * 1000) // PX), -(-round(a.column_um[1] * 1000) // PY))
-    tmp = None
-    try:
-        path = a.def_
-        if a.odb:
-            tmp = tempfile.mkdtemp(prefix="bays_", dir=str(Path(a.out).resolve().parent))
-            path = odb_to_def(a.odb, tmp, a.image)
-        d = build_map(path, a.type, size, cls, read_lef_vias(tech), a.criterion, cw, ch, a.columns, outline)
-    finally:
-        if tmp:
-            shutil.rmtree(tmp, ignore_errors=True)
-    source = Path(a.odb or a.def_).resolve()
-    d["source"] = dict(path=str(source), format="odb" if a.odb else "def", sha256=sha256_file(source), bytes=source.stat().st_size)
-    d["tool_sha256"] = sha256_file(__file__)
-    write_json(a.out, d)
+    if a.odb:
+        d = map_odb(a.odb, a.type, a.out, a.criterion, cw, ch, a.columns, outline, a.image)
+    else:
+        if not a.lef_dir:
+            raise SystemExit("--def needs --lef-dir")
+        lefs = sorted(glob.glob(str(Path(a.lef_dir) / "*sc7p5t*.lef")))
+        tech = sorted(glob.glob(str(Path(a.lef_dir) / "*tech*.lef")))
+        if not lefs or not tech:
+            raise SystemExit(f"--lef-dir {a.lef_dir}: needs the tech LEF and the sc7p5t LEFs")
+        size, cls = read_lef_sizes(lefs + a.macro_lef)
+        d = build_map(a.def_, a.type, size, cls, read_lef_vias(tech), a.criterion, cw, ch, a.columns, outline)
+        source = Path(a.def_).resolve()
+        d["source"] = dict(path=str(source), format="def", sha256=sha256_file(source), bytes=source.stat().st_size)
+        d["tool_sha256"] = sha256_file(__file__)
+        write_json(a.out, d)
     print(json.dumps(dict(type=a.type, out=a.out, **d["stats"])))
     return 0
 

@@ -4138,10 +4138,16 @@ def _leg_layout0(i, nd, p, site, rep_um, even):
 # CLKBAY (DIE-INTEG 12-01, clock_bay_legal): opt-in legalisation of the die clock cells onto block-compatible sites.
 #   BAY_MAPS (--bay-maps DIR): {type: free-bay map}: in a mapped type a clock cell sits only on a free bay of the signed /
 #   routed view.  ROW_SITES (--clock-row-sites): every other cell inside a partition sits on the block row grid.  BAY_CTX
-#   (set by clock_kit) carries the plan and the reach bound.  Defaults None / False: byte-identical trees.
+#   (set by clock_kit) carries the plan and the reach bound.  Module defaults None / False (library callers unchanged); the
+#   `kit` command turns ROW_SITES on for built trees (row_sites_default).
 BAY_MAPS = None
 ROW_SITES = False
 BAY_CTX = None
+
+
+def row_sites_default(flag, tree_json=None):
+    """kit --clock-row-sites: explicit flag wins; unset = on for a tree this run builds, off for a stamped tree"""
+    return bool(flag) if flag is not None else not tree_json
 
 
 def bay_legalize(nodes, place, parent_of, node_buf, tap_ports, site):
@@ -7431,9 +7437,11 @@ def main(argv=None):
                    help="CLKBAY opt-in: ot_clock_bay_map/1 files (clock_free_bays.py): in a mapped partition type a die clock "
                         "cell sits only on a free bay of that routed view, one per bay per instance, reach evaluated on the "
                         "chosen site; types without a map unchanged")
-    k.add_argument("--clock-row-sites", action="store_true",
-                   help="CLKBAY opt-in: every die clock cell inside an unmapped partition sits on the block's site / row grid "
-                        "(matching rail polarity), so clock.reserved_sites_um windows hold it")
+    k.add_argument("--clock-row-sites", action=argparse.BooleanOptionalAction, default=None,
+                   help="every die clock cell inside an unmapped partition sits on the block's site / row grid (matching rail "
+                        "polarity), so clock.reserved_sites_um windows hold it.  Default ON for a built tree (a HEAD kit is "
+                        "cell-for-cell identical with and without it; KV / QC trees are off the block grid without it), off "
+                        "for a stamped tree (--tree-json); --no-clock-row-sites replays an older tree")
     k.add_argument("--rep-actual-max", type=float, default=None, metavar="UM",
                    help="opt-in: reject actual cell-to-cell and final-tap Manhattan hops over UM after legal snapping; "
                         "write actual_reach.json, default off; re-run clock_reach.py after any later clock overlay")
@@ -7834,32 +7842,35 @@ def main(argv=None):
         if a.bay_maps:
             import clock_free_bays
             globals()["BAY_MAPS"] = clock_free_bays.load_maps(a.bay_maps)
-        globals()["ROW_SITES"] = a.clock_row_sites
+        globals()["ROW_SITES"] = row_sites_default(a.clock_row_sites, a.tree_json)
         import plan_inputs
         plan_inputs.set_roots(a.plan_root)
-        m = write_kit(a.plan, a.out, a.views, a.leaf_um, a.rep_um, a.coarse_um, a.density, a.island_sites,
-                      a.island_margin_um, full_depth=a.htree_full_depth, site_legal=a.tree_site_legal,
-                      site_slide=a.tree_site_slide, regions=a.region_trees, landing_infra=a.landing_infra,
-                      reset_infra=a.reset_infra, cut_abstracts=a.cut_abstracts_under_clock, cut_max_boxes=a.cut_max_boxes,
-                      block_metal=a.block_metal, block_metal_gate=a.block_metal_gate,
-                      block_metal_require=a.block_metal_require, block_metal_merge_nm=a.block_metal_merge_nm,
-                      route_netlist_form=a.route_netlist, bound_top=a.bound_top,
-                      tree_form=a.tree_form,
-                      tree_opts={**{k: float(v) for k, v in (o.split("=") for o in a.tree_opt)},
-                                 **({"feed": a.feed} if a.tree_form in ("link_fishbone", "link_htree") else {})},
-                      slice_spine=a.slice_spine, spine_top_leaf_um=a.spine_top_leaf_um, slice_rows=a.slice_rows,
-                      tap_pad=load_tap_pad(a.tap_pad) if a.tap_pad else None,
-                      clock_rc=a.clock_rc, slice_balance=a.slice_balance, region_dme=a.region_dme,
-                      region_dme_only=[r for r in a.region_dme_only.split(",") if r] if a.region_dme_only else None,
-                      region_dme_early=a.region_dme_early, region_dme_early_ff=a.region_dme_early_ff,
-                      **({"rep_actual_max": a.rep_actual_max} if a.rep_actual_max is not None else {}),
-                      **({"clock_cell": a.clock_cell} if a.clock_cell != "buf" else {}),
-                      **({"region_dme_early_mode": a.region_dme_early_mode} if a.region_dme_early_mode != "hang" else {}),
-                      **({"cell_paths": True} if a.cell_paths else {}),
-                      **({"region_dme_early_merge_only": [r for r in a.region_dme_early_merge_only.split(",") if r]}
-                         if a.region_dme_early_merge_only else {}),
-                      region_dme_snake=(a.region_dme_snake if a.region_dme_snake == "all" else
-                                        set(r for r in a.region_dme_snake.split(",") if r)) if a.region_dme_snake else None)
+        try:
+            m = write_kit(a.plan, a.out, a.views, a.leaf_um, a.rep_um, a.coarse_um, a.density, a.island_sites,
+                          a.island_margin_um, full_depth=a.htree_full_depth, site_legal=a.tree_site_legal,
+                          site_slide=a.tree_site_slide, regions=a.region_trees, landing_infra=a.landing_infra,
+                          reset_infra=a.reset_infra, cut_abstracts=a.cut_abstracts_under_clock, cut_max_boxes=a.cut_max_boxes,
+                          block_metal=a.block_metal, block_metal_gate=a.block_metal_gate,
+                          block_metal_require=a.block_metal_require, block_metal_merge_nm=a.block_metal_merge_nm,
+                          route_netlist_form=a.route_netlist, bound_top=a.bound_top,
+                          tree_form=a.tree_form,
+                          tree_opts={**{k: float(v) for k, v in (o.split("=") for o in a.tree_opt)},
+                                     **({"feed": a.feed} if a.tree_form in ("link_fishbone", "link_htree") else {})},
+                          slice_spine=a.slice_spine, spine_top_leaf_um=a.spine_top_leaf_um, slice_rows=a.slice_rows,
+                          tap_pad=load_tap_pad(a.tap_pad) if a.tap_pad else None,
+                          clock_rc=a.clock_rc, slice_balance=a.slice_balance, region_dme=a.region_dme,
+                          region_dme_only=[r for r in a.region_dme_only.split(",") if r] if a.region_dme_only else None,
+                          region_dme_early=a.region_dme_early, region_dme_early_ff=a.region_dme_early_ff,
+                          **({"rep_actual_max": a.rep_actual_max} if a.rep_actual_max is not None else {}),
+                          **({"clock_cell": a.clock_cell} if a.clock_cell != "buf" else {}),
+                          **({"region_dme_early_mode": a.region_dme_early_mode} if a.region_dme_early_mode != "hang" else {}),
+                          **({"cell_paths": True} if a.cell_paths else {}),
+                          **({"region_dme_early_merge_only": [r for r in a.region_dme_early_merge_only.split(",") if r]}
+                             if a.region_dme_early_merge_only else {}),
+                          region_dme_snake=(a.region_dme_snake if a.region_dme_snake == "all" else
+                                            set(r for r in a.region_dme_snake.split(",") if r)) if a.region_dme_snake else None)
+        finally:                        # one kit per call: a second caller of this process starts from the module defaults
+            globals()["BAY_MAPS"], globals()["ROW_SITES"] = None, False
         print(json.dumps({k: m[k] for k in ("die", "parts", "types", "closed_views", "hard_cores", "clock_tree", "grt",
                                              "psm", "sta")}, indent=1))
     elif a.cmd == "report":
