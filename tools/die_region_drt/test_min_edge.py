@@ -1,4 +1,6 @@
+import random
 import sys
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -24,3 +26,34 @@ def test_a_fill_stays_local_on_a_long_wire():
     r = [(0, 0, 100000, 80), (-8, 0, 72, 80), (0, 0, 80, 200), (-8, 40, 72, 120)]
     add, left = M.fills(r)
     assert left == [] and all(f[2] <= 200 for f in add)
+
+
+def test_sweep_matches_a_unit_grid_reference():
+    def reference(rects, n):
+        cells = {(x, y) for x0, y0, x1, y1 in rects for x in range(x0, x1) for y in range(y0, y1)}
+        out = []
+        for swap in (False, True):
+            for a in range(31):
+                start, side = 0, None
+                for b in range(32):
+                    lo, hi = (((b, a - 1), (b, a)) if swap else ((a - 1, b), (a, b)))
+                    now = (lo in cells) if (lo in cells) != (hi in cells) else None
+                    if now != side:
+                        if side is not None and b - start < n:
+                            out.append((start, a, b, a) if swap else (a, start, a, b))
+                        start, side = b, now
+        return sorted(out)
+
+    rng = random.Random(7)
+    for _ in range(400):
+        rects = []
+        for _ in range(rng.randint(1, 8)):
+            x, y = rng.randrange(24), rng.randrange(24)
+            rects.append((x, y, x + rng.randint(1, 6), y + rng.randint(1, 6)))
+        assert M.short_edges(rects, 4) == reference(rects, 4), rects
+
+
+def test_a_long_net_with_thousands_of_shapes_is_quick():
+    rects = [(i * 100, 0, i * 100 + 180, 80) for i in range(5000)]
+    t = time.time()
+    assert M.short_edges(rects) == [] and time.time() - t < 5

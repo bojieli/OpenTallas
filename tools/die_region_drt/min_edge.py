@@ -7,32 +7,49 @@ MIN_EDGE = 40
 REACH = 120
 
 
-def short_edges(rects, min_len=MIN_EDGE):
-    """[(x0, y0, x1, y1)] boundary edges of the union of rects shorter than min_len"""
-    xs = sorted({v for r in rects for v in (r[0], r[2])})
-    ys = sorted({v for r in rects for v in (r[1], r[3])})
-    ix = {v: i for i, v in enumerate(xs)}
-    iy = {v: i for i, v in enumerate(ys)}
-    inside = set()
-    for x0, y0, x1, y1 in rects:
-        for i in range(ix[x0], ix[x1]):
-            for j in range(iy[y0], iy[y1]):
-                inside.add((i, j))
+def _union(iv):
     out = []
-    for swap, a, b in ((False, xs, ys), (True, ys, xs)):
-        cell = (lambda i, j: (j, i) in inside) if swap else (lambda i, j: (i, j) in inside)
-        for i in range(len(a)):
-            start, side = 0, None
-            for j in range(len(b)):
-                now = None
-                if j < len(b) - 1:
-                    lo, hi = i > 0 and cell(i - 1, j), i < len(a) - 1 and cell(i, j)
-                    if lo != hi:
-                        now = lo
-                if now != side:
-                    if side is not None and b[j] - b[start] < min_len:
-                        out.append((b[start], a[i], b[j], a[i]) if swap else (a[i], b[start], a[i], b[j]))
-                    start, side = j, now
+    for lo, hi in sorted(iv):
+        if out and lo <= out[-1][1]:
+            out[-1][1] = max(out[-1][1], hi)
+        else:
+            out.append([lo, hi])
+    return out
+
+
+def _minus(a, b):
+    """parts of the merged intervals a not covered by the merged intervals b"""
+    out, k = [], 0
+    for lo, hi in a:
+        while k < len(b) and b[k][1] <= lo:
+            k += 1
+        j = k
+        while j < len(b) and b[j][0] < hi:
+            if b[j][0] > lo:
+                out.append((lo, b[j][0]))
+            lo = max(lo, b[j][1])
+            j += 1
+        if lo < hi:
+            out.append((lo, hi))
+    return out
+
+
+def short_edges(rects, min_len=MIN_EDGE):
+    """[(x0, y0, x1, y1)] boundary edges of the union of rects shorter than min_len (one sweep per direction)"""
+    out = []
+    for swap in (False, True):
+        rs = sorted((r[1], r[0], r[3], r[2]) if swap else tuple(r) for r in rects)
+        active, k = [], 0
+        for a in sorted({v for r in rs for v in (r[0], r[2])}):
+            while k < len(rs) and rs[k][0] <= a:
+                active.append(rs[k])
+                k += 1
+            active = [r for r in active if r[2] >= a]
+            before = _union([(r[1], r[3]) for r in active if r[0] < a])
+            after = _union([(r[1], r[3]) for r in active if r[2] > a])
+            for lo, hi in _minus(before, after) + _minus(after, before):
+                if hi - lo < min_len:
+                    out.append((lo, a, hi, a) if swap else (a, lo, a, hi))
     return sorted(out)
 
 
