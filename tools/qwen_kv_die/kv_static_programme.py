@@ -590,7 +590,7 @@ def plan_pc_landing_extra(plan_path=None):
     return n
 
 
-GROUP_PORTS = ('i_grp_c', 'i_grp_f')
+GROUP_PORTS = ('i_grp', 'i_grp_c', 'i_grp_f')    # i_grp = the logical core port (row PC-OPC-STAGE); _c / _f = the physical split views
 
 
 def plan_pc_group_extra(plan_path=None):

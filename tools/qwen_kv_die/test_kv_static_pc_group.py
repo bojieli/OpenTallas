@@ -39,3 +39,8 @@ def test_unequal_depths_refused():
 def test_cal_pin_edges_adds_the_extra_and_component_keeps_two():
     assert P.cal_pin_edges({}) == P.CAL_PIN_EDGES == 2
     assert P.cal_pin_edges({'cal_pin_edges': P.CAL_PIN_EDGES + 1}) == 3
+
+
+def test_logical_port_rows_count():
+    rows = [dict(inst=f'kvpc{q}', port='i_grp', side='sink', bits=[0, 127], D=1) for q in range(4)]
+    assert P.plan_pc_group_extra(_plan({'kv3_pc_x': {'relay_depth': rows}})) == 1
