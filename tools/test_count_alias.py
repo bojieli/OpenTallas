@@ -41,4 +41,6 @@ def test_owner_retired_type_is_never_counted():
 
 def test_the_twelve_owner_aliases():
     A = load("count_alias").aliases()
-    assert len(A) == 12 and sorted(d for d, _ in A).count("s81_head") == 8
+    owner = {k: v for k, v in A.items() if not k[1].endswith("_part")}
+    assert len(owner) == 12 and sorted(d for d, _ in owner).count("s81_head") == 8
+    assert A[("s81_head", "hd_lep0N_w_part")] == "hd_lep0N_w"

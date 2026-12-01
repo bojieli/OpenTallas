@@ -56,3 +56,12 @@ def test_failed_database_is_held_in_every_directory(tmp_path):
             dict(path="/c/signoff.json", scan_host="h")]
     kept, gone = P.split_mgd(recs, set(), failed)
     assert [r["path"] for r in kept] == ["/b/signoff.json", "/c/signoff.json"] and gone[0]["retired"].startswith("KNOWN-DEFECT")
+
+
+def test_stored_records_carry_the_merged_drc_need():
+    S = load("signed_store")
+    new, old = rec("2026-12-01T00:30:20-08:00"), rec("2026-11-29T00:00:00")
+    entry = lambda r: dict(id="sha", generated=r["generated"], signoff_json=S.blob(r))
+    assert S.stored_mgd_need(entry(new)) == "sha"
+    assert S.stored_mgd_need(entry(old)) is None
+    assert S.stored_mgd_need(entry(rec("2026-12-01T00:00:00", "ot_sram_1r1w_32x64_m1"))) is None

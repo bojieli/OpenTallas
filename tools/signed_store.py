@@ -120,6 +120,23 @@ def _alias_split(a):
     return h, p
 
 
+def stored_mgd_need(e):
+    """OWNER 11-30: the record sha of a stored sign-off that counts only with a merged-DRC PASS, else None.  The store's scan fields never carried
+    it, so every stored record of a new macro block counted without the check (RECORDS 12-01).  Only records generated since the rule are decoded."""
+    gen = str((e.get("scan") or {}).get("generated") or e.get("generated") or "")
+    if gen < "2026-11-29":
+        return None
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("merged_drc_gate", os.path.join(os.path.dirname(os.path.abspath(__file__)), "merged_drc_gate.py"))
+    gate = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(gate)
+    try:
+        record = unblob(e.get("signoff_json"))
+    except (OSError, ValueError):
+        record = None
+    return e["id"] if record and gate.mgd_needed(record) else None
+
+
 def load_records(store=None):
     """-> (records, pins): one scan-format record per alias (the same dicts scan_host returned, so RETIRED / COUNT-REVOKED /
     COUNT-CREDIT keep working on their host:path keys) and pins {(scan_host, pins_path): stored pin table}.  No host is read."""
@@ -131,11 +148,14 @@ def load_records(store=None):
         p = e.get("pins")
         odb_shas = {f[2] for f in e.get("files", []) if len(f) >= 3 and os.path.basename(f[0]) == "6_final.odb"}
         odb_sha = next(iter(odb_shas)) if len(odb_shas) == 1 else None
+        need = stored_mgd_need(e)
         for a in e.get("aliases") or [e["origin"]]:
             h, ap = _alias_split(a)
             r = dict(s, path=ap, scan_host=h, store_id=e["id"], archive=e.get("archive"), netlist_sha=e.get("netlist_sha"))
             if odb_sha:
                 r["odb_sha"] = odb_sha
+            if need:
+                r["mgd_need"] = need
             r.setdefault("versioned", bool(r.get("src_commit") and r.get("flow_tag")))
             recs.append(r)
             if p is not None and r.get("pins_path"):
