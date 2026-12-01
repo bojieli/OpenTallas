@@ -3982,6 +3982,7 @@ def plain_seam_split(P):
     sender only where the sender bus is an ft slot output (registered: its last station) and every die port of that
     sender type bus is a plain lane: output max = T - the largest receiver input max of those ports.  Any other sender
     keeps its budget, so O + I <= T holds on every seam.  -> {"in": {type: {port: ps}}, "out": {type: {port: ps}}}."""
+    shift = {}
     cfg = P.clock.get("plain_seam_split")
     if not cfg:
         return {"in": {}, "out": {}}
@@ -4005,7 +4006,9 @@ def plain_seam_split(P):
             ring[rt] = {x.split("[")[0] for _c, sel in LC.ring_input_ports(P, rt) for x in sel}
         plain = db.endswith("_i") and db[:-2] in slots[rt] and db not in ring[rt]
         if plain:
-            v = round(min(full, cap_r, cap_w - tap_window_io_shift(P, rt)[0]), 4)
+            if rt not in shift:                      # S81-FORMG2 12-01: a per-type value; per bus it re-ran the tap grid
+                shift[rt] = tap_window_io_shift(P, rt)[0]
+            v = round(min(full, cap_r, cap_w - shift[rt]), 4)
             if v < full - 1e-6:
                 rin.setdefault(rt, {})[db] = v
         if sb.endswith("_o") and sb[:-2] in slots[st]:
