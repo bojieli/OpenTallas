@@ -1557,6 +1557,9 @@ def main(argv):
         prefixes = tuple(x for x in a.lanes.split(",") if x)
         dc = default_core_of(t)
         pins = resolve_core_pins(t, a.plan, a.pins, a.pins_root, only=None if dc is None else {dc})
+        if dc is not None and dc not in pins and leaf_buses(t, prefixes):
+            # a wrong --pins-root used to drop every u_xr endpoint and report "0 bits over" (S81-DSDVDENS 11-30)
+            raise LeafLegError(a.type, None, "no pin table for default core %s: pass --pins-root <dir holding its pins_file> (or --pins FILE)" % dc)
         if not a.ft and not leaf_buses(t, prefixes):
             raise NoLeafLanes(a.type, None, "no bus named %s* (no leaf lanes here)" % "*/".join(prefixes))
         bm = bit_map_for_type(t, a.rtl, pins, prefixes) if leaf_buses(t, prefixes) else {"lanes": {}}
