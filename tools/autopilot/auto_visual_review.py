@@ -19,6 +19,7 @@ in lanes/AUTO-REVIEW-HELD.tsv with its reason.  The remote read is a few greps o
 import fnmatch
 import json
 import re
+import socket
 import subprocess
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -52,13 +53,22 @@ import sys, json, os, re, glob
 kit = sys.argv[1].rstrip("/")
 X = kit.rsplit("/gen/", 1)[0]
 out = {}
+G = sys.argv[2] if len(sys.argv) > 2 else os.path.join(X, "geom")      # private kits keep AUTO-GEOM under geom/place-<checkpoint>
+import hashlib
+out["images"] = {}
+for n, f in (("layout.png", os.path.join(kit, "run/layout_review/place/layout.png")),
+             ("density.png", os.path.join(kit, "run/layout_review/place/density.png")), ("auto_geom.png", os.path.join(G, "auto_geom.png"))):
+    try:
+        out["images"][n] = hashlib.sha256(open(f, "rb").read()).hexdigest()
+    except OSError:
+        pass
 def rd(p):
     try:
         return open(p, errors="replace").read()
     except OSError:
         return None
 try:
-    j = json.load(open(os.path.join(X, "geom", "auto_geom.json")))
+    j = json.load(open(os.path.join(G, "auto_geom.json")))
     line = j.get("line", "")
     m = re.search(r"cells_on_macros=(\w+)\(([^)]*)\)", line)
     out["cells_on_macros"] = None if not m else (0 if m.group(1) == "ok" else m.group(2))
@@ -74,7 +84,7 @@ try:
 except Exception as e:
     out["geom_err"] = str(e)[:80]
 try:
-    j = json.load(open(os.path.join(X, "geom", "placed_scan.json")))
+    j = json.load(open(os.path.join(G, "placed_scan.json")))
     gs = j.get("groups", [])
     out["scan"] = dict(over_reach=j.get("groups_over_reach"), need_station=j.get("groups_need_station"),
                        bits_over_cycle=j.get("bits_over_cycle"),
@@ -154,11 +164,18 @@ def port_into_cland(block_lines):
     macro tree (kv_cland_*: -275 ps at zero wire) and the kit pads the clock at POST_CTS (cland_fclk_target.tcl), so the
     placed estimate says nothing about signability (FABLE-PD-KV-1500 11-20: KV hgi v3-v8 -315..-353, clk group -5 ps)."""
     sp = ep = ""
+    cur = None                           # OpenSTA wraps a long name's "(input port clocked by ...)" onto the next line
     for c in block_lines:
         if c.startswith("Startpoint:"):
-            sp = c
+            cur, sp = "s", c
         elif c.startswith("Endpoint:"):
-            ep = c
+            cur, ep = "e", c
+        elif c.startswith("Path Group:"):
+            break
+        elif cur == "s":
+            sp += " " + c.strip()
+        elif cur == "e":
+            ep += " " + c.strip()
     return "input port" in sp and "cland" in ep
 
 
@@ -191,14 +208,14 @@ def decide(info):
     return "SETUP", f"post-place setup {setup:.0f} ps worse than {SETUP_FLOOR_PS:.0f}: cannot sign", facts
 
 
-def remote_info(kit_loc, timeout=120):
-    """kit_loc 'host:/path' -> remote JSON dict or None"""
+def remote_info(kit_loc, timeout=120, geom=None):
+    """kit_loc 'host:/path' (geom: the AUTO-GEOM directory when it is not <item>/geom) -> remote JSON dict or None"""
     host, _, path = kit_loc.partition(":")
     if not host or not path.startswith("/"):
         return None
     try:
         p = subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15", "-o", "ControlPath=none", host,
-                            "python3", "-I", "-", path], input=REMOTE_SCRIPT, capture_output=True, text=True, timeout=timeout)
+                            "python3", "-I", "-", path] + ([geom] if geom else []), input=REMOTE_SCRIPT, capture_output=True, text=True, timeout=timeout)
         out = json.loads(p.stdout.strip().splitlines()[-1])
     except (OSError, subprocess.TimeoutExpired, ValueError, IndexError):
         return None
@@ -324,3 +341,178 @@ def _publish(coord, lines, held):
                        capture_output=True, timeout=180, cwd=str(coord))
     except (OSError, subprocess.TimeoutExpired):
         pass
+
+
+# ---- private placements -------------------------------------------------------------------------------------------------
+# OWNER 12-01: the image-model reviewer (rtx-pro opentallas-placement-review.timer) is retired.  It was the only writer of the
+# private kits' visual_review.json and the only resumer of the held controller; this pass does both, from the same measured rule
+# as the wave rows (decide()), with a lane's own GEOM VERDICT naming the exact kit taking precedence.
+PRIVATE_MAX_AGE_H = 24.0
+PRIVATE_DIES = ("s81", "s81_head", "qwen_compute", "qwen_kvsys")
+IDENTITY = ("die", "item", "attempt", "kit", "stage_fingerprint", "odb_sha256")
+_LANE_LINE = re.compile(r"^- (\d{4}-\d\d-\d\d \d\d:\d\d) .*?GEOM VERDICT \[([^\]]*)\].*?: (ISSUES-ACCEPT|GOOD|OK|BAD|ISSUES)\b")
+
+# runs on the controller host: python3 -I - <request json> ; schedules the held private placement's --resume-reviewed
+RESUME_SCRIPT = r'''
+import hashlib, json, re, subprocess, sys
+from pathlib import Path
+q = json.loads(__REQUEST__)
+spec, out = Path(q["spec_path"]), Path(q["request_dir"])
+try:
+    res = json.loads((out / "result.json").read_text())
+    ok = (res.get("stage") == "visual_review" and res.get("verdict") in ("WAIT-VISUAL", "WAIT-FORM")
+          and res.get("goal") in ("auto", "grt", "route", "finish")
+          and (res.get("visual_request") or {}).get("request_id") == q["request_id"]
+          and hashlib.sha256(spec.read_bytes()).hexdigest() == q["spec_sha256"])
+except (KeyError, OSError, ValueError):
+    ok = False
+if not ok:
+    print("NOT-WAITING")
+    sys.exit(0)
+try:
+    saved = json.loads((spec.parent / "launch_env.json").read_text())["env"]
+    env = ["--setenv=%s=%s" % kv for kv in sorted(saved.items()) if re.fullmatch(r"(OT|KW|AP)_[A-Za-z0-9_]+", kv[0])]
+except (OSError, KeyError, TypeError, AttributeError, ValueError):
+    env = []
+unit = "private-visual-resume-" + q["request_id"][:24]
+run = subprocess.run(["systemd-run", "--user", "--collect", "--unit", unit, *env, "python3", "-I",
+                      "/srv/opentallas-scratch2/claude/rt/current/tools/autopilot/kit_wave.py", "run-item", str(spec),
+                      "--resume-reviewed"], text=True, capture_output=True, timeout=30)
+print("QUEUED " + unit if not run.returncode else "FAILED " + run.stderr.strip()[:160])
+'''
+
+
+def controller_resume(req, host_alias, timeout=90):
+    """-> 'QUEUED <unit>' | 'NOT-WAITING' | 'FAILED ...' ; host_alias None = this host"""
+    script = RESUME_SCRIPT.replace("__REQUEST__", repr(json.dumps(req)))
+    argv = ["python3", "-I", "-"]
+    if host_alias:
+        argv = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15", "-o", "ControlPath=none", host_alias] + argv
+    try:
+        p = subprocess.run(argv, input=script, capture_output=True, text=True, timeout=timeout)
+        return (p.stdout.strip().splitlines() or ["FAILED " + p.stderr.strip()[-160:]])[-1]
+    except (OSError, subprocess.TimeoutExpired) as e:
+        return "FAILED " + type(e).__name__
+
+
+def controller_alias(name, st, hosts):
+    """ssh alias of the host whose hostname is NAME (None = this host, '' = unknown); the hostname map is cached in st"""
+    if name == socket.gethostname():
+        return None
+    known = st.setdefault("host_names", {})
+    if name not in known.values():
+        for h in sorted(set(hosts) - set(known)):
+            try:
+                p = subprocess.run(["ssh", "-n", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8", "-o", "ControlPath=none", h,
+                                    "hostname"], capture_output=True, text=True, timeout=20)
+                if p.returncode == 0 and p.stdout.strip():
+                    known[h] = p.stdout.strip()
+            except (OSError, subprocess.TimeoutExpired):
+                pass
+    return next((h for h, n in known.items() if n == name), "")
+
+
+def lane_verdict(text, kit, since):
+    """latest (verdict, reviewer) a lane recorded for the exact kit at or after SINCE (epoch); automatic and image-model lines excluded"""
+    floor = time.strftime("%Y-%m-%d %H:%M", time.localtime(since))
+    found = None
+    for ln in text.splitlines():
+        m = _LANE_LINE.match(ln)
+        if (m and "kit=" + kit in ln.split() and m[1] >= floor and not m[2].startswith("AUTO-VISUAL-REVIEW")
+                and not m[2].startswith("CODEX-PLACEMENT-AGENT")):
+            found = (m[3], m[2])
+    return found
+
+
+def _write_json(path, doc):
+    tmp = path.with_name(path.name + ".new")
+    tmp.write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
+    tmp.replace(path)
+
+
+def private_review_pass(cfg, st, log=None, info_fn=None, resume_fn=None, alias_fn=None, coord=None, now=None, commit=True):
+    """Judge every fresh private placement review request and resume the held controller of every GOOD one.  -> counts"""
+    coord = Path(coord) if coord else Path.home() / "coord"
+    now = now or time.time()
+    done = st.setdefault("auto_review_private", {})
+    counts = dict(GOOD=0, BAD=0, HELD=0, NODATA=0, RESUMED=0)
+    try:
+        geom_text = (coord / "lanes" / "GEOM-REVIEW.md").read_text(errors="replace")
+    except OSError:
+        geom_text = ""
+    held, hosts = [], set()
+    for d in ((cfg.get("dies") or {}).values()):
+        hosts.update(d.get("gen_hosts") or [])
+    todo = []
+    for path in sorted((coord / "autopilot" / "private_visual_requests").glob("*/visual_request.json")):
+        try:
+            q = json.loads(path.read_text())
+            since = float(q.get("ready_at") or path.stat().st_mtime)
+        except (OSError, ValueError, TypeError):
+            continue
+        if (q.get("schema") != "placement-visual-request.v1" or q.get("die") not in PRIVATE_DIES or now - since > PRIVATE_MAX_AGE_H * 3600
+                or not all(q.get(k) for k in IDENTITY + ("request_id", "request_dir", "spec_path", "spec_sha256", "controller"))):
+            continue
+        hosts.add(q["kit"].partition(":")[0])
+        todo.append((path.parent, q, since))
+    for directory, q, since in todo:
+        side = directory / "visual_review.json"
+        try:
+            review = json.loads(side.read_text()) if side.exists() else None
+        except (OSError, ValueError):
+            review = None
+        lane = lane_verdict(geom_text, q["kit"], since - 60)
+        # a sidecar without a "reviewer" field came from the retired image model: its rejection no longer counts
+        retired = bool(review) and not review.get("reviewer") and review.get("verdict") != "GOOD"
+        accept = lane and lane[0] in ("GOOD", "OK", "ISSUES-ACCEPT")
+        if review is None or retired or (accept and review.get("verdict") != "GOOD"):
+            kit = q["kit"]
+            key = "%s|%s|%s" % (q["request_id"], lane, retired)
+            if key in done:
+                continue
+            geom = str(q.get("auto_geom") or "").partition(":")[2].rsplit("/", 1)[0] or None
+            info = (info_fn or (lambda k, g: remote_info(k, geom=g)))(kit, geom)
+            cls, reason, facts = decide(info) if info else ("NODATA", "kit host not readable", {})
+            images = (info or {}).get("images") or {}
+            if lane and lane[0] == "BAD":
+                verdict, who = "BAD", lane[1]
+            elif accept and images:
+                verdict, who = "GOOD", lane[1]
+            elif cls == "ACCEPT" and images:
+                verdict, who = "GOOD", "AUTO-VISUAL-REVIEW measured placement"
+            elif cls == "NODATA" or not images:
+                counts["NODATA"] += 1
+                continue
+            else:
+                counts["HELD"] += 1
+                done[key] = cls
+                held.append("\t".join([q["die"], q["item"], str(q["attempt"]), cls, "private: " + reason,
+                                       "" if facts.get("wns") is None else "%.0f" % facts["wns"],
+                                       "" if facts.get("worst_slew") is None else "%.0f" % facts["worst_slew"], kit,
+                                       owner_for(q["die"], q["item"], cls, cfg)]))
+                continue
+            if review is not None:
+                side.replace(directory / "visual_review.superseded.json")
+            review = {k: q[k] for k in IDENTITY}
+            review.update(schema="placement-visual-review.v1", verdict=verdict, reviewer=who, image_sha256=images,
+                          observation=reason, findings=[], reviewed_at=time.strftime("%Y-%m-%dT%H:%M:%S%z", time.localtime(now)))
+            _write_json(side, review)
+            counts[verdict] += 1
+            done[key] = verdict
+        marker = directory / "resume-scheduled.json"
+        if review.get("verdict") != "GOOD" or marker.exists() or any(review.get(k) != q[k] for k in IDENTITY):
+            continue
+        alias = (alias_fn or (lambda n: controller_alias(n, st, hosts)))(q["controller"])
+        if alias == "":
+            continue
+        got = (resume_fn or controller_resume)(q, alias)
+        if got.startswith("QUEUED "):
+            _write_json(marker, {"unit": got.split()[1], "request_id": q["request_id"]})
+            counts["RESUMED"] += 1
+        if log and got != "NOT-WAITING":
+            log("KIT-WAVE PRIVATE-VISUAL-RESUME %s/%s %s: %s" % (q["die"], q["item"], q["controller"], got))
+    if commit and held:
+        _publish(coord, [], held)
+    if log and any(counts.values()):
+        log("KIT-WAVE PRIVATE-VISUAL-REVIEW %s" % counts)
+    return counts
