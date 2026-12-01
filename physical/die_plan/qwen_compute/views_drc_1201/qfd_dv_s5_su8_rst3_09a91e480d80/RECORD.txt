@@ -1,0 +1,6 @@
+QC-BIND-VIEWS 11-11: counted signed view of qfd_dv_s5_su8_rst3
+source intel2:/srv/opentallas-scratch2/claude/dq93/su8_rst3_views/qfd_dv_s5_su8_rst3
+job qfd_dv_s5_su8_rst3 dq93 export_view
+shape check vs plan_qc99_s23_nkl: outline equal, pins equal (names, layers, positions within 0.02 um)
+QC-INT-R3 12-01: LEF recut from the signed record DB db3f2140b672 (record 429b350f9cd2); the 11-11 LEF e56fadd2a9e7 was the abstract of an earlier run (false PG ports,
+hidden metal).  libs / core.json / gates.json / provenance.json are byte copies (provenance.json pins_contract_lef_sha256 records the kit's input pin contract, unchanged).
