@@ -2496,7 +2496,129 @@
    "note_work_root_kw43": "KW-FIX-43 11-09 10:4x COORD 10:4x: new attempts in lane kw43-wave-1109. On epyc2 (scratch2 40 GB < floor 50) and epyc4 the lane is ONE symlink /srv/opentallas-scratch2/claude/kw43-wave-1109 -> real dir /srv/opentallas-scratch3/claude/kw43-wave-1109 (root fs, all-disks rule, root floor 150; no link back); a real scratch2 dir on epyc7/intel1/intel2. ot-run backend kw43-rootreal authorizes such dirs by real path. Revert: work_root <- work_root_prev_kw43",
    "queue_src_prev_kw43kv": "claude/die-kv-97-zbadd-1109@e273bd37e4ee",
    "note_kw43_kvqs": "KW-FIX-43 2026-11-09 12:2x COORD 12:1x (3): KV QUEUE_SRC kvrtt-wave 6d044488624b (= src_sha e273bd37 + kv_kvrtt hook file, KV-PLAN-2 12:04; on GitHub 6d044488624bf9cd). Revert: queue_src = queue_src_prev_kw43kv.",
-   "item_inputs": {},
+   "item_inputs": {
+    "kv3_hg_v1__r889141819": {
+     "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_notch_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-HGHI.json",
+     "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_notch_pub_1201",
+     "src_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
+     "src_manifest_hash": "1491154ea4c1ca714b1becab807b892baf98be561316e73f46dd84b586ccae7f",
+     "kit_rtl": {
+      "bind_out": "/srv/opentallas-scratch2/claude/KV-HGHI-CLOSURE-1130/fam/gate-fam3/bind",
+      "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_notch_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
+      "note": "KV-HGHI west FT3/EX0 notch +8.64 um; row gate READY plan 441ea60218f6 (bind 0 errors, G0 0, latency fail 0)"
+     }
+    },
+    "kv3_hg_v1__r88f4bfb40": {
+     "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_notch_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-HGHI.json",
+     "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_notch_pub_1201",
+     "src_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
+     "src_manifest_hash": "1491154ea4c1ca714b1becab807b892baf98be561316e73f46dd84b586ccae7f",
+     "kit_rtl": {
+      "bind_out": "/srv/opentallas-scratch2/claude/KV-HGHI-CLOSURE-1130/fam/gate-fam3/bind",
+      "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_notch_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
+      "note": "KV-HGHI west FT3/EX0 notch +8.64 um; row gate READY plan 441ea60218f6 (bind 0 errors, G0 0, latency fail 0)"
+     }
+    },
+    "kv3_hg_v1__r8dffc461a": {
+     "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_notch_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-HGHI.json",
+     "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_notch_pub_1201",
+     "src_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
+     "src_manifest_hash": "1491154ea4c1ca714b1becab807b892baf98be561316e73f46dd84b586ccae7f",
+     "kit_rtl": {
+      "bind_out": "/srv/opentallas-scratch2/claude/KV-HGHI-CLOSURE-1130/fam/gate-fam3/bind",
+      "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_notch_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
+      "note": "KV-HGHI west FT3/EX0 notch +8.64 um; row gate READY plan 441ea60218f6 (bind 0 errors, G0 0, latency fail 0)"
+     }
+    },
+    "kv3_hg_v1p2": {
+     "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_notch_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-HGHI.json",
+     "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_notch_pub_1201",
+     "src_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
+     "src_manifest_hash": "1491154ea4c1ca714b1becab807b892baf98be561316e73f46dd84b586ccae7f",
+     "kit_rtl": {
+      "bind_out": "/srv/opentallas-scratch2/claude/KV-HGHI-CLOSURE-1130/fam/gate-fam3/bind",
+      "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_notch_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
+      "note": "KV-HGHI west FT3/EX0 notch +8.64 um; row gate READY plan 441ea60218f6 (bind 0 errors, G0 0, latency fail 0)"
+     }
+    },
+    "kv3_hg_v1p3__r81da466fe": {
+     "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_notch_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-HGHI.json",
+     "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_notch_pub_1201",
+     "src_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
+     "src_manifest_hash": "1491154ea4c1ca714b1becab807b892baf98be561316e73f46dd84b586ccae7f",
+     "kit_rtl": {
+      "bind_out": "/srv/opentallas-scratch2/claude/KV-HGHI-CLOSURE-1130/fam/gate-fam3/bind",
+      "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_notch_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
+      "note": "KV-HGHI west FT3/EX0 notch +8.64 um; row gate READY plan 441ea60218f6 (bind 0 errors, G0 0, latency fail 0)"
+     }
+    },
+    "kv3_hg_v1p3__r838481cd7": {
+     "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_notch_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-HGHI.json",
+     "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_notch_pub_1201",
+     "src_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
+     "src_manifest_hash": "1491154ea4c1ca714b1becab807b892baf98be561316e73f46dd84b586ccae7f",
+     "kit_rtl": {
+      "bind_out": "/srv/opentallas-scratch2/claude/KV-HGHI-CLOSURE-1130/fam/gate-fam3/bind",
+      "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_notch_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
+      "note": "KV-HGHI west FT3/EX0 notch +8.64 um; row gate READY plan 441ea60218f6 (bind 0 errors, G0 0, latency fail 0)"
+     }
+    },
+    "kv3_hg_v1p3__r8c662a835": {
+     "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_notch_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-HGHI.json",
+     "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_notch_pub_1201",
+     "src_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
+     "src_manifest_hash": "1491154ea4c1ca714b1becab807b892baf98be561316e73f46dd84b586ccae7f",
+     "kit_rtl": {
+      "bind_out": "/srv/opentallas-scratch2/claude/KV-HGHI-CLOSURE-1130/fam/gate-fam3/bind",
+      "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_notch_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
+      "note": "KV-HGHI west FT3/EX0 notch +8.64 um; row gate READY plan 441ea60218f6 (bind 0 errors, G0 0, latency fail 0)"
+     }
+    },
+    "kv3_hg_v1p4": {
+     "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_notch_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-HGHI.json",
+     "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_notch_pub_1201",
+     "src_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
+     "src_manifest_hash": "1491154ea4c1ca714b1becab807b892baf98be561316e73f46dd84b586ccae7f",
+     "kit_rtl": {
+      "bind_out": "/srv/opentallas-scratch2/claude/KV-HGHI-CLOSURE-1130/fam/gate-fam3/bind",
+      "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_notch_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
+      "note": "KV-HGHI west FT3/EX0 notch +8.64 um; row gate READY plan 441ea60218f6 (bind 0 errors, G0 0, latency fail 0)"
+     }
+    },
+    "kv3_hg_v1p5": {
+     "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_notch_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-HGHI.json",
+     "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_notch_pub_1201",
+     "src_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
+     "src_manifest_hash": "1491154ea4c1ca714b1becab807b892baf98be561316e73f46dd84b586ccae7f",
+     "kit_rtl": {
+      "bind_out": "/srv/opentallas-scratch2/claude/KV-HGHI-CLOSURE-1130/fam/gate-fam3/bind",
+      "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_notch_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
+      "note": "KV-HGHI west FT3/EX0 notch +8.64 um; row gate READY plan 441ea60218f6 (bind 0 errors, G0 0, latency fail 0)"
+     }
+    },
+    "kv3_hg_v1p6": {
+     "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_notch_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-HGHI.json",
+     "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_notch_pub_1201",
+     "src_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
+     "src_manifest_hash": "1491154ea4c1ca714b1becab807b892baf98be561316e73f46dd84b586ccae7f",
+     "kit_rtl": {
+      "bind_out": "/srv/opentallas-scratch2/claude/KV-HGHI-CLOSURE-1130/fam/gate-fam3/bind",
+      "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_notch_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
+      "note": "KV-HGHI west FT3/EX0 notch +8.64 um; row gate READY plan 441ea60218f6 (bind 0 errors, G0 0, latency fail 0)"
+     }
+    },
+    "kv3_hg_v3": {
+     "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_notch_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-HGHI.json",
+     "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_notch_pub_1201",
+     "src_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
+     "src_manifest_hash": "1491154ea4c1ca714b1becab807b892baf98be561316e73f46dd84b586ccae7f",
+     "kit_rtl": {
+      "bind_out": "/srv/opentallas-scratch2/claude/KV-HGHI-CLOSURE-1130/fam/gate-fam3/bind",
+      "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_notch_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
+      "note": "KV-HGHI west FT3/EX0 notch +8.64 um; row gate READY plan 441ea60218f6 (bind 0 errors, G0 0, latency fail 0)"
+     }
+    }
+   },
    "item_inputs_prev_kw43sd": {
     "kv3_sys_SD": null,
     "kv3_sys_SD_v1": null
@@ -6095,7 +6217,10 @@
     "kv3_hub_Eo@1:fix=b987bc73993",
     "kv3_hgi_v6@1:fix=9fb459974f68",
     "kv3_hg_v1p4@1:fix=9fb459974f68",
-    "kv3_hub_Ei@1:fix=c1aa46bbbd8"
+    "kv3_hub_Ei@1:fix=c1aa46bbbd8",
+    "kv3_hg_v1__r889141819@1:fix=7cbd616dbbc",
+    "kv3_hg_v1__r8dffc461a@1:fix=7cbd616dbbc",
+    "kv3_hg_v1p5@1:fix=7cbd616dbbc"
    ],
    "hold_release_on": {
     "kv3_hg*": "event_adopt:KV-D28",
