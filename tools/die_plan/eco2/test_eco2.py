@@ -142,7 +142,7 @@ def test_iteration_order_and_signed_record(tmp_path, so_tools):
     assert it["eco2"]["changes"]["resize"] == 3
     assert it["eco_changes"].endswith("eco_changes.jsonl")
     sess = [kw for cmd, kw in fake.calls if str(cmd[1]).endswith("eco2_run.sh")][0]
-    assert sess["env"]["OT_ECO2_PHASES"] == "vt size hold buf" and "OT_ECO2_VT" not in sess["env"]
+    assert sess["env"]["OT_ECO2_PHASES"] == "vt vtpath size hold buf" and "OT_ECO2_VT" not in sess["env"]
 
 
 def test_vt_flag_reaches_the_session(tmp_path, so_tools):

@@ -2,6 +2,8 @@
 # ONE OpenROAD session on a ROUTED DB, both sign-off corners at once (TT setup, FF hold; the sign-off's own libraries,
 # golden SDC, routed RCX SPEF and uncertainty policy: setup 0 / hold 25), moves in rising order of disturbance:
 #   vt    VT swap on setup-critical cells (same footprint: no legalisation, no reroute)          [OT_ECO2_VT=lvt|lvt+slvt]
+#   vtpath  direct VT swap of every cell on every TT data path below the target (the resizer's vt_swap move changed
+#         nothing on hd_lep0N_w, 62 failing endpoints): same footprint, routed wires and clock wires kept
 #   size  sizing in place (sizeup / pin swap; footprint may change -> legalise + reroute touched nets)
 #   hold  hold buffers, setup-guarded in the same session (no -allow_setup_violations)
 #   buf   setup buffering / gate cloning
@@ -159,11 +161,52 @@ foreach {k e} {tt_setup OT_ECO2_REF_TT ff_hold OT_ECO2_REF_FF} {
   }
 }
 say "CORRELATION [expr {[llength $corr] ? $corr : {no reference}}]"
-set phases [env_or OT_ECO2_PHASES "vt size hold buf"]
-if {$vt eq ""} { set phases [lsearch -all -inline -not $phases vt] }
+set phases [env_or OT_ECO2_PHASES "vt vtpath size hold buf"]
+if {$vt eq ""} { foreach x {vt vtpath} { set phases [lsearch -all -inline -not $phases $x] } }
 if {"hold" ni $::gates} { set phases [lsearch -all -inline -not $phases hold] }
-if {"setup" ni $::gates} { foreach x {vt size buf} { set phases [lsearch -all -inline -not $phases $x] } }
+if {"setup" ni $::gates} { foreach x {vt vtpath size buf} { set phases [lsearch -all -inline -not $phases $x] } }
 say "gates $::gates phases $phases"
+# vtpath: swap to the fastest allowed flavour every standard cell on the TT setup paths below target + margin.  Cells
+# that drive a clock net are never touched.  Re-times on the routed SPEF after each pass; a path that becomes critical
+# only after the first pass is swapped in the next one.  Returns the number of instances swapped.
+proc ot_eco2_vtpath {limit} {
+  set to [expr {$::vt eq "lvt" ? "L" : "SL"}]
+  set db [ord::get_db]; set total 0
+  for {set pass 1} {$pass <= [env_or OT_ECO2_VTPATH_PASSES 6]} {incr pass} {
+    set_mode tt; set_scene tt
+    set todo [dict create]
+    foreach e [find_timing_paths -path_delay max -slack_max $limit -sort_by_slack \
+               -group_path_count [env_or OT_ECO2_VTPATH_PATHS 5000] -endpoint_path_count 1] {
+      foreach pin [[$e path] pins] {
+        if {[$pin is_top_level_port]} continue
+        set inst [$pin instance]
+        dict set todo [get_full_name $inst] [sta::sta_to_db_inst $inst]
+      }
+    }
+    set n 0
+    dict for {name i} $todo {
+      if {$i eq "NULL" || $i eq ""} continue
+      set m [[$i getMaster] getName]
+      if {![regsub "_ASAP7_75t_(R|[expr {$to eq {SL} ? {L} : {R}}])\$" $m "_ASAP7_75t_$to" m2] || $m2 eq $m} continue
+      set clk 0
+      foreach t [$i getITerms] {
+        if {![$t isOutputSignal]} continue
+        set net [$t getNet]
+        if {$net ne "NULL" && $net ne "" && [dict exists $::clk_names [$net getName]]} { set clk 1 }
+      }
+      if {$clk} continue
+      set mm [$db findMaster $m2]
+      if {$mm eq "NULL" || $mm eq ""} continue
+      if {![$i swapMaster $mm]} { error "OT_ECO2 vtpath: swapMaster refused $name $m -> $m2" }
+      incr n
+    }
+    foreach sc $::corners { read_spef -corner $sc $::env(OT_ECO2_SPEF) }
+    incr total $n
+    say "vtpath pass $pass limit $limit paths_instances [dict size $todo] swapped $n tt_setup [wns tt setup]"
+    if {!$n || [wns tt setup] >= $limit} break
+  }
+  return $total
+}
 # ---- ECO rounds (FABLE-FLOW-0447 1.5, commercial ECO timer): repair -> legalise -> incremental GRT/DRT of the touched
 # nets -> RCX re-extraction in this session -> re-time both scenes on the extracted RC.  The repairs see Steiner RC on the
 # nets they touch, which the routed result need not keep (hd_lep0N_w: session -63.84, routed -116.96): only the
@@ -203,10 +246,11 @@ for {set ::round 1} {$::round <= $rounds} {incr ::round} {
       size { repair_timing -setup -setup_margin $sm -sequence "sizeup,swap" -skip_last_gasp -verbose }
       hold { repair_timing -hold -hold_margin $hm -verbose }
       buf  { repair_timing -setup -setup_margin $sm -repair_tns 100 -skip_buffer_removal -skip_gate_cloning -verbose }
+      vtpath { ot_eco2_vtpath [expr {$tgt_s + $sm}] }
       default { error "OT_ECO2 unknown phase $ph" }
     }
     # a VT swap / same-place change keeps the routed wires: give its nets back their routed RCX before measuring
-    if {$ph eq "vt"} { foreach sc $::corners { read_spef -corner $sc $::env(OT_ECO2_SPEF) } }
+    if {$ph in {vt vtpath}} { foreach sc $::corners { read_spef -corner $sc $::env(OT_ECO2_SPEF) } }
     measure $ph
     # a phase that touched a frozen clock net is refused at once (not after all phases)
     foreach nm [ot_eco_dirty_nets [ot_eco_changes $ref]] { if {[dict exists $::clk_names $nm]} { error "OT_ECO2 phase $ph touched frozen clock net $nm" } }

@@ -11,7 +11,7 @@ sign-off and the record schema are eco_loop's.  What differs is one iteration:
                        b<N> pass (FF hold: the same again) -> two DRT runs, measured 1.2 .. 27 h per type
   eco2 iterate():      ONE OpenROAD session on the routed DB, BOTH corners (TT setup + FF hold, routed RCX SPEF, golden
                        SDC, uncertainty setup 0 / hold 25) with moves in rising order of disturbance
-                       vt -> size -> hold (setup-guarded) -> buf, stopping at the first phase that meets the target;
+                       vt -> vtpath -> size -> hold (setup-guarded) -> buf, stopping at the first phase that meets the target;
                        VT-only = no reroute; otherwise only the ECO's dirty nets are ripped and re-routed (GRT
                        set_nets_to_route + DRT with every other net kept); clock network frozen (clk_freeze.tcl);
                        every change written to eco_changes.jsonl (opentallas.eco_change.v1, LEC guidance)
@@ -41,7 +41,7 @@ import eco_loop as EL  # noqa: E402
 
 SCHEMA = "opentallas.eco2.v1"
 RUN_SH = HERE / "eco2_run.sh"
-PHASES = ("vt", "size", "hold", "buf")
+PHASES = ("vt", "vtpath", "size", "hold", "buf")
 FINISH_TARGETS = "do-5_3_fillcell do-5_route do-5_route.sdc do-finish"
 CLK_FILES = ("clk_freeze.tcl", "clk_dump_db.tcl", "clk_geom_diff.py", "clk_freeze_check.sh")
 # run/ is copied without the big stage DBs: the session reads the seed read-only from the source dir
