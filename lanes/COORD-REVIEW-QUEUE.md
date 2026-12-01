@@ -37067,3 +37067,23 @@ FAILED [AUTOPILOT a00b140970bc] 2026-12-01 03:51:34 PST AUTOPILOT -> KIT-WAVE-12
   STA_C 0 COUNT-ALIGN TT: nominal CA interval (routed arrivals + CPPR, no AOCV/droop term, OWNER 12.24b) COUNT-ALIGN SS-INFO (TT x 1.27) worst lo -457.3 hi -564.9 fail 673 slot_read fail 174 guard fail 345 start-skew fail 695/736 FAIL (INFO, never gates) COUNT-ALIGN TT crossings 2995 (sta 2995, tree 0
   CHAIN_DONE 2026-12-01 12:02:25
   FileNotFoundError: [Errno 2] No such file or directory: '/srv/opentallas-scratch2/claude/DIE-TIMING-1130/seam_qc.json'
+- 2026-12-01 04:03 PST RESULT chain-qwen_compute (advisory die job, adopted plan, epyc7:/srv/opentallas-scratch2/claude/DIE-CLOSURE-1130/qc_clk/chain/qc/r002j_7b32) [DIE-CLOSURE -> COORD, die owners]
+  GRT grt_FF: exit 0 maxH/V/total ? nets 651401
+  GRT grt_TT: exit 0 maxH/V/total ? nets 651401
+  gate/sta: gate BLOCKED(kits) TT setup 361.96 FF hold None; intra TT 361.96 FF all-pair -277.14 kit-contract -236.51 measured 0/unmeasured 10918276; seam TT None FAIL; landed PASS; skew max 2674.83
+  COUNT-ALIGN TT crossings 2995 (sta 2995, tree 0, no taps 0, key part unbound 0) worst lo 105.4 hi 105.0 fail 0 slot_read fail 0 guard fail 0 start-skew fail 0/736 <100 0 ocv none max lo/hi None/None PASS
+  COUNT-ALIGN FF crossings 2995 (sta 2995, tree 0, no taps 0, key part unbound 0) worst lo 118.6 hi 146.5 fail 0 slot_read fail 0 guard fail 0 start-skew fail 0/736 <100 0 ocv none max lo/hi None/None PASS
+  TAP-OFFSET-GATE FAIL: 112884 tap checks, 47244 outside [o-u, o+u]; STA re-sign types: cbf_q00__cl1b5a6458 cbf_q00__cl870de686 cbf_q00_s2 cbf_q01 cbf_q01_s2 cbf_q11 cbn_q00__cl622f65d2 cbn_q00__cld7bf7197 cbn_q00__cldbcda913 cbn_q01__clab6e67f2 cbn_q01__cld9ff4
+  proof TT landed             pairs 29687500 setup -1853.76 (neg 3639267) hold -2660.48 (neg 15067679) skew 2674.83 landing {'window_ps': 416.5, 'setup_margin_ps': -2116.79, 'hold_margin_ps': -2232.4, '
+  proof FF landed             pairs 29687500 setup -1518.04 (neg 3123765) hold -2361.29 (neg 15463190) skew 2366.25 landing {'window_ps': 416.5, 'setup_margin_ps': -1849.2, 'hold_margin_ps': -1949.75, '
+  reg/sta: gate BLOCKED(kits) TT setup 361.96 FF hold None; intra TT 361.96 FF all-pair -277.14 kit-contract -236.51 measured 0/unmeasured 10918276; seam TT 557.25 FAIL; landed FAIL; skew max 2674.83
+  TAP-OFFSET-GATE FAIL: 112884 tap checks, 47244 outside [o-u, o+u]; STA re-sign types: cbf_q00__cl1b5a6458 cbf_q00__cl870de686 cbf_q00_s2 cbf_q01 cbf_q01_s2 cbf_q11 cbn_q00__cl622f65d2 cbn_q00__cld7bf7197 cbn_q00__cldbcda913 cbn_q01__clab6e67f2 cbn_q01__cld9ff4
+  proof TT landed             pairs 26814729 setup -1853.76 (neg 3639267) hold -2660.48 (neg 14130071) skew 2674.83 landing {'window_ps': 416.5, 'setup_margin_ps': -2116.79, 'hold_margin_ps': -2232.4, '
+  proof FF landed             pairs 26814729 setup -1518.04 (neg 3123765) hold -2361.29 (neg 14215540) skew 2366.25 landing {'window_ps': 416.5, 'setup_margin_ps': -1849.2, 'hold_margin_ps': -1949.75, '
+  START clock proof r002j_7b32 (FABLE-DIE-QC chain_clk) host loved-redfish plan /srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002j_1130/physical/die_plan/qwen_compute/plan_of_record/plan_roll_qwen_compute_r002j.json sha 7b32cc67155f tree /srv/opentallas-scratch2/claude/kw45/s
+  LPO 0 FF_droop-same_corelat202.5 {"crossings": 2995, "worst_margin_ps": -1405.57, "nominal_worst_abs_d_ps": 1742.75, "under_100": 1674, "under_0": 1540, "max_unshared_ps": 4504.1, "lca_root_crossings": 79} FF_droop-same_corelat0 {"crossings": 2995, "worst_margin_ps": -1395.79, "nominal_worst_abs_d_p
+  CA_C crossings 2995 FAIL 0 depth {4: 2914, 8: 81} worst_lo 105.4 worst_hi 105.0 start_edges 736 clean 736 AMB 0 fall 483 mc {'chips': 300, 'violations': 0, 'worst_lo_to_guard_ps': 105.7, 'worst_hi_to_guard_ps': 105.3} 2026-12-01 11:09:37
+  CA_D crossings 2995 FAIL 0 depth {4: 2914, 8: 81} worst_lo 105.4 worst_hi 105.0 start_edges 736 clean 736 AMB 0 fall 483 mc {'chips': 300, 'violations': 0, 'worst_lo_to_guard_ps': 105.7, 'worst_hi_to_guard_ps': 105.3} 2026-12-01 11:09:37
+  BIND_C 0   "overridden": {}  } }  2026-12-01 11:09:41
+  STA_C 0 COUNT-ALIGN TT: nominal CA interval (routed arrivals + CPPR, no AOCV/droop term, OWNER 12.24b) COUNT-ALIGN SS-INFO (TT x 1.27) worst lo -457.3 hi -564.9 fail 673 slot_read fail 174 guard fail 345 start-skew fail 695/736 FAIL (INFO, never gates) COUNT-ALIGN TT crossings 2995 (sta 2995, tree 0
+  CHAIN_DONE 2026-12-01 12:02:25
