@@ -41,6 +41,26 @@ def boundaries(lo, hi, tile, offset):
     return out + [hi]
 
 
+def clear_seams(seams, blocked, reach):
+    """move every inner seam to the nearest coordinate within `reach` that lies strictly inside none of the intervals
+    `blocked` [(a, b)] (the die clock cells: a seam through a cell leaves its pins in neither tile).  -> (seams, number
+    left blocked)"""
+    iv = merge_intervals(blocked)
+    starts = [a for a, _ in iv]
+    out, stuck = list(seams), 0
+    for k in range(1, len(seams) - 1):
+        s = seams[k]
+        i = bisect.bisect_left(starts, s) - 1
+        if i < 0 or s >= iv[i][1]:
+            continue
+        near = [c for c in (iv[i][0], iv[i][1]) if abs(c - s) <= reach]
+        if near:
+            out[k] = min(near, key=lambda c: (abs(c - s), c))
+        else:
+            stuck += 1
+    return out, stuck
+
+
 def tile_of(x, y, xs, ys):
     return (min(max(bisect.bisect_right(xs, x) - 1, 0), len(xs) - 2),
             min(max(bisect.bisect_right(ys, y) - 1, 0), len(ys) - 2))
@@ -242,8 +262,8 @@ def plan_seams(block, layers, xs, ys):
         for it in net.getITerms():
             p = pin_boxes(it)
             if p:
-                b = p[0][1]
-                pts.append(((b[0] + b[2]) // 2, (b[1] + b[3]) // 2))
+                pts.append(((min(q[1][0] for q in p) + max(q[1][2] for q in p)) // 2,
+                            (min(q[1][1] for q in p) + max(q[1][3] for q in p)) // 2))
         for bt in net.getBTerms():
             for _, b in bterm_boxes(bt)[:1]:
                 pts.append(((b[0] + b[2]) // 2, (b[1] + b[3]) // 2))
@@ -371,7 +391,13 @@ def plan():
         rx0, ry0, rx1, ry1 = die.xMin(), die.yMin(), die.xMax(), die.yMax()
     off = int(round(cfg['offset_um'] * dbu))
     xs, ys = boundaries(die.xMin(), die.xMax(), T, off), boundaries(die.yMin(), die.yMax(), T, off)
+    cells = [i.getBBox() for i in block.getInsts() if i.getName().startswith('ck_')]
+    pad = int(0.1 * dbu)
+    xs, bx = clear_seams(xs, [(b.xMin() - pad, b.xMax() + pad) for b in cells], 10 * dbu)
+    ys, by = clear_seams(ys, [(b.yMin() - pad, b.yMax() + pad) for b in cells], 10 * dbu)
+    print('DRD_SEAM_LINES through a clock cell: x', bx, 'y', by, flush=True)
     terms, seams, st, work = plan_seams(block, layers, xs, ys)
+    st['seam_lines_through_cells'] = bx + by
     pick = [t for t in work if xs[t[0]] < rx1 and xs[t[0] + 1] > rx0 and ys[t[1]] < ry1 and ys[t[1] + 1] > ry0]
     man = dict(ckpt=cfg['ckpt'], clock_ndr=cfg['clock_ndr'], dbu=dbu, xs=xs, ys=ys, region=cfg.get('region'),
                stats=st, tiles=[f't{i}_{j}' for i, j in pick], tiles_with_work=len(work))

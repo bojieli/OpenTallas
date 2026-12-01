@@ -90,6 +90,11 @@ def test_work_queue_claims_each_tile_once(tmp_path, monkeypatch):
     assert (tmp_path / 'claims' / 't2.done').exists() and not (tmp_path / 'claims' / 't0.done').exists()
 
 
+def test_seams_move_off_the_clock_cells():
+    xs, stuck = T.clear_seams([0, 1000, 2000, 3000], [(990, 1040), (1030, 1100), (1850, 2600)], 100)
+    assert xs == [0, 990, 2000, 3000] and stuck == 1
+
+
 def test_report_is_clean_only_with_every_check(tmp_path):
     import argparse
     import json
