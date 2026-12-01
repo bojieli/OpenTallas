@@ -23,3 +23,9 @@
 - 2026-12-01 00:13 PST DIED [mq-gate] ot-push-main otpush-dear-crayfish-3928660 on dear-crayfish: rc=3 after 0 s, ended 00:13:50, log none, cmd: ot-push-main  | class=PUSH-CONFLICT cause=ot-push-main rc 3, no log line
 - 2026-12-01 00:13 PST DONE [mq-gate] ot-push-main otpush-dear-crayfish-3928757 on dear-crayfish: rc=0 after 1 s, ended 00:13:51, log none, cmd: ot-push-main 
 - 2026-12-01 00:13 PST DIED [mq-gate] ot-push-main otpush-dear-crayfish-3928814 on dear-crayfish: rc=4 after 0 s, ended 00:13:51, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
+- 2026-12-01 00:13 PST DONE [mq-gate] ot-push-main otpush-dear-crayfish-3929396 on dear-crayfish: rc=0 after 0 s, ended 00:13:52, log none, cmd: ot-push-main 
+- 2026-12-01 00:13 PST DONE [mq-gate] ot-push-main otpush-dear-crayfish-3928881 on dear-crayfish: rc=0 after 1 s, ended 00:13:52, log none, cmd: ot-push-main --dry-run
+- 2026-12-01 00:13 PST DIED [mq-gate] ot-push-main otpush-dear-crayfish-3929356 on dear-crayfish: rc=4 after 1 s, ended 00:13:52, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
+- 2026-12-01 00:13 PST DONE [mq-gate] ot-push-main otpush-dear-crayfish-3929282 on dear-crayfish: rc=0 after 1 s, ended 00:13:52, log none, cmd: ot-push-main 
+- 2026-12-01 00:13 PST DONE [mq-gate] ot-push-main otpush-dear-crayfish-3930153 on dear-crayfish: rc=0 after 1 s, ended 00:13:54, log none, cmd: ot-push-main 
+- 2026-12-01 00:13 PST DONE [mq-gate] ot-push-main otpush-dear-crayfish-3929882 on dear-crayfish: rc=0 after 1 s, ended 00:13:54, log none, cmd: ot-push-main 
