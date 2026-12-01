@@ -8,7 +8,11 @@ as qkh_head_tstage ti_b <= ti_a, qkd_seq_fan_s qd <= q / qd2 <= qd, ot_sram_oldr
 Two copies fed by the same signals are then identical flops and opt_merge folds them into one that drives loads far
 apart.  The keep is declared per MODULE ('Mod:reg' entries of OT_KEEP_WIRES, ot_keep_regs.tcl), so a register named `q`
 elsewhere is untouched.  Function is unchanged: keep only stops the folding.
-usage: replica_keep.py RTL_DIR [--stations ISTATIONS.tcl] [--json]    prints one 'Mod:reg' per line.
+RELAY-KEEP (opt-in, KVT-REPLKEEP 12-01; gen_phys: env OT_RELAY_KEEP=1 or plan / per-type `relay_keep`): the default rule
+above never sees a staging register assigned under a procedural `for` (ot_dp_dly: `r[0] <= d; for (i ..) r[i] <= r[i-1];`,
+and its OT_DLY_CPL branch `r[i] <= ~r[i-1]`),
+so the plan's per-consumer relay copies of those modules are folded into one flop.  loop_regs() derives them.
+usage: replica_keep.py RTL_DIR [--stations ISTATIONS.tcl] [--relay] [--json]    prints one 'Mod:reg' per line.
 """
 import re, sys, json
 from pathlib import Path
@@ -79,8 +83,49 @@ def _ids(s):
     return set(re.findall(r"[A-Za-z_]\w*", s))
 
 
-def staging_regs(body):
-    """Names of registers of this module whose every assignment is a pure input-port delay stage."""
+_CLK_HEAD = re.compile(r"\balways(?:_ff)?\s*@\s*\(\s*posedge\s+\w+\s*\)")
+_FOR_HEAD = re.compile(r"\bfor\s*\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)")
+_BE = re.compile(r"\b(begin|end)\b(?:\s*:\s*\w+)?")
+
+
+def _stmt_end(t, i):
+    """End offset of the one statement starting at t[i]: a balanced begin..end block, a for-loop with its statement, or
+    everything up to the next `;`.  None when it does not close."""
+    i = re.compile(r"\s*").match(t, i).end()
+    f = _FOR_HEAD.match(t, i)
+    if f:
+        return _stmt_end(t, f.end())
+    if re.compile(r"begin\b").match(t, i):
+        depth = 0
+        for m in _BE.finditer(t, i):
+            depth += 1 if m.group(1) == "begin" else -1
+            if depth == 0:
+                return m.end()
+        return None
+    e = t.find(";", i)
+    return e + 1 if e >= 0 else None
+
+
+def loop_spans(body):
+    """(start, end) of every `always @(posedge ck)` block that holds a for-loop and no other control flow: every statement
+    in it runs on every clock, so a loop only repeats unconditional stage moves."""
+    spans = []
+    for m in _CLK_HEAD.finditer(body):
+        e = _stmt_end(body, m.end())
+        if e is None:
+            continue
+        blk = body[m.end():e]
+        if not _FOR_HEAD.search(blk) or re.search(r"\b(?:if|else|case|casez|casex|while|repeat|forever)\b|\?", _FOR_HEAD.sub(" ", blk)):
+            continue
+        spans.append((m.start(), e))
+    return spans
+
+
+def staging_regs(body, loops=False):
+    """Names of registers of this module whose every assignment is a pure input-port delay stage.  loops=True (RELAY-KEEP)
+    also takes assignments under an unconditional for-loop, and a stage that reads another element of its own array
+    (r[i] <= r[i-1], or its complement in the OT_DLY_CPL branch) counts as neutral, so the chain is judged by its
+    input-fed element."""
     hdr_and_body = body
     inputs = set()
     for m in re.finditer(r"\binput\s+(?:wire\s+|reg\s+|logic\s+)*(?:signed\s+)?(?:\[[^\]]*\]\s*)?([\w\s,]+?)(?=[;)]|\binput\b|\boutput\b|\binout\b)", hdr_and_body):
@@ -105,6 +150,8 @@ def staging_regs(body):
         if re.search(r"\b(?:case|casez|casex|for|while)\b", blk) or len(conds) != 1 or not re.fullmatch(r"\s*[!~]\s*\w+\s*", conds[0]):
             continue
         pure_spans.append((m.start(), m.end()))
+    if loops:
+        pure_spans += loop_spans(hdr_and_body)
     for m in re.finditer(r"(?<![<=!>])\b([A-Za-z_]\w*)\s*(?:\[[^\]]*\]\s*)*<=\s*([^;]*);", hdr_and_body):
         n = m.group(1)
         if n not in regs:
@@ -117,7 +164,7 @@ def staging_regs(body):
         asg.pop(n, None)
     ok = {}
 
-    def qual(rhs, depth=0):
+    def qual(rhs, depth=0, me=None):
         r = re.sub(r"\s+", " ", rhs.strip())
         if re.fullmatch(r"(?:\d+)?'[sS]?[bdhBDH]\s*[0-9a-fA-FxzXZ_]+|\d+", r):
             return None                      # constant (reset value)
@@ -145,22 +192,26 @@ def staging_regs(body):
             a, b = rest[:colon], rest[colon + 1:]
             if not _ids(cond) <= params:
                 return False
-            ra, rb = qual(a, depth + 1), qual(b, depth + 1)
+            ra, rb = qual(a, depth + 1, me), qual(b, depth + 1, me)
             return False if (ra is False or rb is False) else (True if (ra or rb) else None)
         if re.fullmatch(r"\{\s*[\w\s+\-*()]+\{\s*(?:\d+)?'[sS]?[bdhBDH]\s*[0-9a-fA-FxzXZ_]+\s*\}\s*\}", r):
             return None                      # replicated constant {W{1'b0}} (reset value)
         if r.startswith("{") and r.endswith("}"):
             parts = re.split(r",(?![^\[\]{}()]*[\]\}\)])", r[1:-1])
-            res = [qual(p, depth + 1) for p in parts]
+            res = [qual(p, depth + 1, me) for p in parts]
             return False if any(x is False for x in res) else (True if any(res) else None)
         if r.startswith("(") and r.endswith(")"):
-            return qual(r[1:-1], depth + 1)
+            return qual(r[1:-1], depth + 1, me)
+        if loops and me and re.fullmatch(r"~\s*" + re.escape(me) + r"\s*(?:\[[^\]]*\]\s*)*", r):
+            return None                      # store-complement stage (OT_DLY_CPL r[i] <= ~r[i-1]): still its own stage
         m = re.fullmatch(r"([A-Za-z_]\w*)\s*(?:\[[^\]]*\]\s*)*", r)
         if not m:
             return False
         n = m.group(1)
         if n in inputs:
             return True
+        if loops and n == me:
+            return None                      # its own earlier stage (r[i] <= r[i-1], {r[W-2:0], d}): no new source
         if n in regs and n in asg and depth < 8:
             return True if n in staged_cache else (False if n in bad else None if False else _chain(n, depth))
         return False
@@ -171,7 +222,7 @@ def staging_regs(body):
         if n in ok:
             return ok[n]
         ok[n] = False                         # cycle guard
-        res = [qual(x, depth + 1) for x in asg[n]]
+        res = [qual(x, depth + 1, n) for x in asg[n]]
         ok[n] = (not any(x is False for x in res)) and any(res)
         return ok[n]
     out = []
@@ -181,16 +232,31 @@ def staging_regs(body):
     return out
 
 
-def derive(rtl_dir):
+def derive(rtl_dir, loops=False):
     mods = parse(rtl_dir)
     mult = multiplicity(mods)
     res = []
     for m, body in sorted(mods.items()):
         if mult.get(m, 0) < 2:
             continue
-        for r in staging_regs(body):
+        for r in staging_regs(body, loops):
             res.append(f"{m}:{r}")
     return res
+
+
+# RELAY-KEEP: the transport modules that exist only to be placed apart.  A for-loop staging register of any other module
+# (an engine pipeline) is left to synthesis even with the switch on; name more modules in the switch value if needed.
+# ot_dp_dly_ap is the same relay after kit_dly_ap (plan dly_alt_pol).  ot_dp_dly_keep(_ap) and ot_dp_dly_cnt carry their own
+# (* keep *) and need nothing.  Cost on a QN-only library: a kept stage wire is a flop Q, so a complemented chain (_ap /
+# OT_DLY_CPL) gets its inverters back on the kept stages.
+RELAY_MODS = ("ot_dp_dly", "ot_dp_dly_ap")
+
+
+def loop_regs(rtl_dir, modules=RELAY_MODS):
+    """`Module:reg` the for-loop-aware rule adds to derive() for the named modules (and only for multiply instantiated
+    ones, as derive).  Function and cycles unchanged (keep only stops the folding)."""
+    base = set(derive(rtl_dir))
+    return [x for x in derive(rtl_dir, loops=True) if x not in base and x.split(":", 1)[0] in set(modules)]
 
 
 _IS_PLACE = re.compile(r"^\s*is_place(?:_alt)?\s+\{\*([A-Za-z_]\w*)\*\}", re.M)
@@ -292,6 +358,8 @@ def main(argv):
         print(__doc__)
         return 2
     res = derive(argv[0])
+    if "--relay" in argv:
+        res += loop_regs(argv[0])
     if "--class" in argv:
         res += class_regs(argv[0])
     if "--stations" in argv:
