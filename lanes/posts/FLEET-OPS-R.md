@@ -1980,3 +1980,4 @@
 - 2026-11-30 23:55 PST ALERT [FLEET-OPS-R -> COORD] lane quota: BLK-S81-VIEWEOL on epyc9 wrote 161 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-11-30 23:55 PST ALERT [FLEET-OPS-R -> COORD] lane quota: kv-int-r4 on epyc9 wrote 114 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-11-30 23:56 PST ALERT [FLEET-OPS-R -> COORD] lane quota: kv-street-r3-v4e on epyc9 wrote 34 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
+- 2026-11-30 23:56 PST ALERT [FLEET-OPS-R -> COORD] lane quota: ot-jobs on epyc9 wrote 40 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
