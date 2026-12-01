@@ -2633,6 +2633,50 @@
       "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_notch_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
       "note": "KV-HGHI west FT3/EX0 notch +8.64 um; row gate READY plan 441ea60218f6 (bind 0 errors, G0 0, latency fail 0)"
      }
+    },
+    "kv3_pv_v2e": {
+     "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_pvrx_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-PV-RXLOCAL.json",
+     "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_pvrx_pub_1201",
+     "src_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
+     "src_manifest_hash": "6d2674e6d98781841bd378f5bb3ec361c9ea3498521c9e5410182b2c0157fb8a",
+     "kit_rtl": {
+      "bind_out": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/rx_local_1130/c2live_1130/fullbind/_postbind/out",
+      "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_pvrx_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
+      "note": "KV-PV-RXLOCAL receiver-local reset branches; row gate READY plan 724aadca548e on live C2; full strict bind 175/93 errors 0 + LATCHECK 2746/2746 PASS (epyc9 12-01)"
+     }
+    },
+    "kv3_pv_v3ne": {
+     "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_pvrx_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-PV-RXLOCAL.json",
+     "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_pvrx_pub_1201",
+     "src_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
+     "src_manifest_hash": "6d2674e6d98781841bd378f5bb3ec361c9ea3498521c9e5410182b2c0157fb8a",
+     "kit_rtl": {
+      "bind_out": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/rx_local_1130/c2live_1130/fullbind/_postbind/out",
+      "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_pvrx_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
+      "note": "KV-PV-RXLOCAL receiver-local reset branches; row gate READY plan 724aadca548e on live C2; full strict bind 175/93 errors 0 + LATCHECK 2746/2746 PASS (epyc9 12-01)"
+     }
+    },
+    "kv3_pv_v4e": {
+     "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_pvrx_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-PV-RXLOCAL.json",
+     "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_pvrx_pub_1201",
+     "src_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
+     "src_manifest_hash": "6d2674e6d98781841bd378f5bb3ec361c9ea3498521c9e5410182b2c0157fb8a",
+     "kit_rtl": {
+      "bind_out": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/rx_local_1130/c2live_1130/fullbind/_postbind/out",
+      "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_pvrx_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
+      "note": "KV-PV-RXLOCAL receiver-local reset branches; row gate READY plan 724aadca548e on live C2; full strict bind 175/93 errors 0 + LATCHECK 2746/2746 PASS (epyc9 12-01)"
+     }
+    },
+    "kv3_pv_v6e": {
+     "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_pvrx_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-PV-RXLOCAL.json",
+     "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_pvrx_pub_1201",
+     "src_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
+     "src_manifest_hash": "6d2674e6d98781841bd378f5bb3ec361c9ea3498521c9e5410182b2c0157fb8a",
+     "kit_rtl": {
+      "bind_out": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/rx_local_1130/c2live_1130/fullbind/_postbind/out",
+      "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_pvrx_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
+      "note": "KV-PV-RXLOCAL receiver-local reset branches; row gate READY plan 724aadca548e on live C2; full strict bind 175/93 errors 0 + LATCHECK 2746/2746 PASS (epyc9 12-01)"
+     }
     }
    },
    "item_inputs_prev_kw43sd": {
