@@ -250,6 +250,18 @@ class Select(unittest.TestCase):
                 self.assertEqual(skip["private re-sign in progress (current plan)"], [target])
                 (attempt / "spec.json").write_bytes(path.read_bytes() + b"\n")
                 self.assertEqual([r["item"] for r in KW.select(rows, c, die, {}, plan)[0]], [target])
+            # LATEST-ONLY: an unchanged held placement of an older runtime cannot be resumed, so it holds no claim
+            stale = dict(json.loads(path.read_text()), tools_sha="a" * 40)
+            (attempt / "spec.json").write_text(json.dumps(stale))
+            req["spec_sha256"] = hashlib.sha256((attempt / "spec.json").read_bytes()).hexdigest()
+            (attempt / KW.PPV.REQUEST).write_text(json.dumps(req))
+            (attempt / "result.json").write_text(json.dumps(dict(result, visual_request=req)))
+            (Path(tmp) / "LATEST-ONLY").write_text("on")
+            for promoted, claimed in (("a" * 12, True), ("b" * 12, False)):
+                with (mock.patch.object(KW, "AP_DIR", Path(tmp)),
+                      mock.patch.object(KW, "promoted_rt_sha", return_value=promoted),
+                      mock.patch.object(KW, "_LIVE_PRIV_SPEC_CACHE", {"t": time.time(), "items": set()})):
+                    self.assertEqual(KW._private_resign_claim(die, target, event), claimed)
         key = KW.item_key(die, event, target, plan[target])
         with mock.patch.object(KW, "_private_resign_claim", return_value=False):
             for rec in (dict(status="RUNNING"), dict(status="ENQUEUED", q_status="SIGNED")):

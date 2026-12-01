@@ -3816,6 +3816,9 @@ def _private_resign_claim(die, item, event):
         if (not isinstance(spec, dict) or not spec.get("private")
                 or (spec.get("die"), spec.get("item"), spec.get("event")) != (die, item, event)):
             continue
+        # run-item refuses to resume a placement built on an older runtime (KW_LATEST_ONLY): it can never finish, so it claims nothing
+        if latest_only(AP_DIR) and promoted_rt_sha() and latest_spec_issue({}, spec, promoted_rt_sha(), candidate=True):
+            continue
         request = result.get("visual_request") or {}
         if (request == PPV.load(path.with_name(PPV.REQUEST)) and request.get("kit") == result.get("kit")
                 and request.get("spec_sha256") == hashlib.sha256(raw).hexdigest()
