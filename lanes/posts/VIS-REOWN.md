@@ -4040,3 +4040,4 @@
   [redirect] FP-CONVERGE-QC -> QC-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-11-30 23:30 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: QC cbn_q01__cldd6ea846 PLACE-GP owner kw43-wave-1109n (60 min since queued, epyc13). 
 - 2026-11-30 23:50 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: HEAD hd_mesh PLACE-GP owner kw43-wave-1109n (65 min since queued, epyc9). 
+- 2026-12-01 00:00 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: ? cbf_q01 PLACE-GP owner TOOLCRASH (60 min since queued, epyc13). 
