@@ -87,8 +87,13 @@ class Parts:
 
 
 class Occupied:
-    def __init__(self, bucket=8.64):
+    def __init__(self, bucket=8.64, blocked=()):
         self.b, self.idx = bucket, collections.defaultdict(list)
+        self.rects = collections.defaultdict(list)          # other die cells (x0, y0, x1, y1) no clock cell may overlap
+        for r in blocked:
+            for i in range(math.floor(r[0] / self.b), math.floor((r[2] - 1e-8) / self.b) + 1):
+                for j in range(math.floor(r[1] / self.b), math.floor((r[3] - 1e-8) / self.b) + 1):
+                    self.rects[i, j].append(tuple(r))
 
     def _keys(self, q):
         for i in range(math.floor(q[0] / self.b), math.floor((q[0] + BODY[0] - 1e-8) / self.b) + 1):
@@ -96,8 +101,13 @@ class Occupied:
                 yield i, j
 
     def clear(self, q):
-        return not any(abs(q[0] - p[0]) < BODY[0] - 1e-6 and abs(q[1] - p[1]) < BODY[1] - 1e-6
-                       for k in self._keys(q) for p in self.idx.get(k, ()))
+        for k in self._keys(q):
+            if any(abs(q[0] - p[0]) < BODY[0] - 1e-6 and abs(q[1] - p[1]) < BODY[1] - 1e-6 for p in self.idx.get(k, ())):
+                return False
+            if any(q[0] < r[2] - 1e-6 and q[0] + BODY[0] > r[0] + 1e-6 and q[1] < r[3] - 1e-6 and q[1] + BODY[1] > r[1] + 1e-6
+                   for r in self.rects.get(k, ())):
+                return False
+        return True
 
     def add(self, q):
         for k in self._keys(q):
@@ -268,8 +278,8 @@ def retcl(text, sites):
 
 
 def legalize(P, place, parent_of, tap_pins=None, maps=None, row_sites=False, reach_um=405.0, legal=None,
-             max_move_um=MAX_MOVE_UM, types=None, bay_ok=None, reuse_um=0.0, bay_check=None):
-    """place [(cell, x, y)] -> (place', report).  tap_pins {cell: [(x, y)]}; legal(point) optional extra die geometry rule
+             max_move_um=MAX_MOVE_UM, types=None, bay_ok=None, reuse_um=0.0, bay_check=None, blocked=()):
+    """place [(cell, x, y)] -> (place', report).  blocked [(x0, y0, x1, y1)] die rectangles of other die cells.  tap_pins {cell: [(x, y)]}; legal(point) optional extra die geometry rule
     for row-grid candidates (bay-map candidates are bound by the view's real occupancy instead); bay_ok(point) optional die rule
     that still binds bay candidates (PHY supply domain, die-clock keepouts)."""
     maps = maps or {}
@@ -280,7 +290,7 @@ def legalize(P, place, parent_of, tap_pins=None, maps=None, row_sites=False, rea
     for c, p in parent_of.items():
         if c in xy and p in xy:
             kids[p].append(c)
-    occ = Occupied()
+    occ = Occupied(blocked=blocked)
     home, rule = {}, {}
     for c, x, y in place:
         n = parts.at(x, y)
@@ -391,7 +401,7 @@ def legalize(P, place, parent_of, tap_pins=None, maps=None, row_sites=False, rea
     rep = dict(schema="ot_clock_bay_legal/1", cells=len(place), fixed=sum(1 for r in rule.values() if r == "fixed"),
                bay=q(moves["bay"]), row=q(moves["row"]), reach_um=reach_um, worst_edge_um=round(longest, 3), edges_over=over,
                edge_ends_over_before=over_before, over_edge_cells_relaxed=relaxed, row_sites=bool(row_sites),
-               reuse_um=reuse_um, bays_reused=reused, union_bays={t: len(u.all) for t, u in sorted(used.items())},
+               reuse_um=reuse_um, bays_reused=reused, blocked_die_cells=len(blocked), union_bays={t: len(u.all) for t, u in sorted(used.items())},
                maps={t: dict(path=str(m.path), sha256=(m.d.get("source") or {}).get("sha256")) for t, m in maps.items()})
     return [(c, *xy[c]) for c, _, _ in place], rep
 

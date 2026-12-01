@@ -1,0 +1,85 @@
+#!/usr/bin/env python3
+"""die_owned.py -- die-owned clocked cells in a die kit (DIE-INTEG CLKBAY): clock taps and cell rectangles that belong to
+no plan partition (the die START tree's stage and reset-relay flops).
+
+  die_trial kit --extra-taps clock_taps.tsv    every row (tap_port, x_um, y_um, flops) becomes an ordinary clock tree tap
+                                              named exactly tap_port (t_<id>__<pin>), in the clock region of the nearest
+                                              block tap
+  die_trial kit --die-cells start_stages.json  the flop rectangles those taps clock: no die clock cell may overlap them,
+                                              and with --die-cell-bays DIR (flop-sized bay maps) the abstracts are opened
+                                              at them like at the clock bays
+"""
+import csv
+import json
+import re
+from pathlib import Path
+
+
+def load_extra_taps(path, P):
+    """[dict(part, tap, port, x, y, flops)] in file order; part is the die-owned pseudo name (never a plan partition)"""
+    lines = [l for l in Path(path).read_text().splitlines() if l.strip() and not l.startswith("#")]
+    out, seen = [], set()
+    for r in csv.DictReader(lines, delimiter="\t", quoting=csv.QUOTE_NONE):
+        port = r["tap_port"]
+        m = re.fullmatch(r"t_(\w+?)__(\w+)", port)
+        if not m:
+            raise ValueError(f"--extra-taps: {port!r} is not t_<id>__<pin>")
+        part, tap = m.groups()
+        if part in P.parts:
+            raise ValueError(f"--extra-taps: {port}: {part} is a plan partition, not a die-owned name")
+        if port in seen:
+            raise ValueError(f"--extra-taps: duplicate tap {port}")
+        seen.add(port)
+        x, y = float(r["x_um"]), float(r["y_um"])
+        if not (0 <= x <= P.W and 0 <= y <= P.H):
+            raise ValueError(f"--extra-taps: {port} at ({x}, {y}) is off the die")
+        out.append(dict(part=part, tap=tap, port=port, x=round(x, 3), y=round(y, 3), flops=int(r.get("flops") or 1)))
+    if not out:
+        raise ValueError(f"--extra-taps: no tap rows in {path}")
+    return out
+
+
+def tap_tuples(extra):
+    return [(e["part"], e["tap"], e["x"], e["y"]) for e in extra]
+
+
+def assign_regions(block_taps, extra, regions, cell=200.0):
+    """regions {part: region} extended with every die-owned part: the region of the nearest block tap (Manhattan)"""
+    grid = {}
+    for part, _, x, y in block_taps:
+        if part in regions:
+            grid.setdefault((int(x // cell), int(y // cell)), []).append((x, y, part))
+    if not grid:
+        raise ValueError("--extra-taps: no block tap has a clock region")
+    res = dict(regions)
+    for e in extra:
+        i, j = int(e["x"] // cell), int(e["y"] // cell)
+        best, r = None, 0
+        while best is None or best[0] > (r - 1) * cell:
+            for a in range(i - r, i + r + 1):
+                for b in range(j - r, j + r + 1):
+                    if max(abs(a - i), abs(b - j)) == r:
+                        for x, y, part in grid.get((a, b), ()):
+                            c = (abs(x - e["x"]) + abs(y - e["y"]), part)
+                            best = c if best is None or c < best else best
+            r += 1
+        res[e["part"]] = regions[best[1]]
+    return res
+
+
+def load_die_cells(path):
+    """[(name, x0, y0, x1, y1)] um of every die-owned flop of a START stage manifest (stages[].flop_rects_um and the reset
+    relays)"""
+    d = json.loads(Path(path).read_text())
+    out = []
+    for s in d["stages"]:
+        for k, r in enumerate(s["flop_rects_um"]):
+            out.append((f"{s['id']}/{k}", *map(float, r)))
+        for q in s.get("reset_relays", ()):
+            out.append((str(q["id"]), *map(float, q["rect_um"])))
+    for q in d.get("reset_relays", []) if isinstance(d.get("reset_relays"), list) else []:
+        if "rect_um" in q and not any(n == str(q.get("id")) for n, *_ in out):
+            out.append((str(q["id"]), *map(float, q["rect_um"])))
+    if not out:
+        raise ValueError(f"--die-cells: no flop rectangles in {path}")
+    return out
