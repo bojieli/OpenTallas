@@ -21,6 +21,12 @@ them no standard-cell pin of the die clock has an access point (DRT-0073). Both 
 `run.sh` also writes router-gcell guides (below). The M1 access guides of the die GRT move to M3 (same direction), so
 that DRT's bottom routing layer can stay M2 (DRT-0155 for M1 guides below it; DRT-0218 if they are lifted to M2).
 
+## Clock cells under blocks
+
+Die clock cells sit inside block outlines, where the plan abstracts block M1-M7. Detailed route needs abstracts opened
+over each cell (`die_plan/abstract_cutout.py`: die_trial `--cut-abstracts-under-clock`, or `full --cut-plan PLAN`;
+`full` refuses an uncut kit). This assumes every block reserves those clock bays: signed block views do not yet.
+
 ## Clock reservations
 
 The die GRT blocks the clock tree's own M8/M9 tracks (`die_trial.reserve_rects`) so signals avoid them. Those pieces are

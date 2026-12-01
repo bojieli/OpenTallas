@@ -24,6 +24,7 @@ die GRT checkpoint) and are not routed here.
 import json
 import os
 import re
+import sys
 
 from pathlib import Path
 
@@ -1052,12 +1053,32 @@ step write_spef { write_spef /work/routed.spef }
     return t + 'puts OT_FLOW_DONE\n'
 
 
+def cut_kit(plan, kit, dst):
+    """a copy of the kit whose partition abstracts are opened over the die clock cells (tools/die_plan/abstract_cutout)"""
+    import shutil
+    for d in ('abstracts', 'grt'):
+        shutil.copytree(kit / d, dst / d, dirs_exist_ok=True)
+    (dst / 'clock').mkdir(parents=True, exist_ok=True)
+    shutil.copy2(kit / 'clock' / 'tree.json', dst / 'clock' / 'tree.json')
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'die_plan'))
+    import abstract_cutout
+    rep = abstract_cutout.run(plan, dst, 0.25, max_boxes=16)
+    print('DRD abstract cutout', json.dumps({k: v for k, v in rep.items() if k != 'per_type'}))
+    return dst
+
+
 def full(a):
     """full-die detailed route of a die GRT (grt dir holding combo.tcl + combo.v) on its kit; writes run.sh (run it
     through ot-run on the host that holds both)"""
     out = a.out.resolve()
     (out / 'ck').mkdir(parents=True, exist_ok=True)
     grt, kit = a.grt.resolve(), a.kit.resolve()
+    if not any((kit / 'abstracts').glob('*.precut')):
+        if not a.cut_plan:
+            raise SystemExit('DRD_FAIL: the kit abstracts are not opened over the die clock cells (blocks own M1-M7 over '
+                             'their whole body: a clock cell under a block shorts against it): give --cut-plan PLAN, or '
+                             'build the kit with die_trial --cut-abstracts-under-clock')
+        kit = cut_kit(a.cut_plan, kit, out / 'kit')
     (out / 'ck' / 'combo.tcl').write_text(ckpt_tcl((grt / 'combo.tcl').read_text()))
     (out / 'ck' / 'combo.v').write_bytes((grt / 'combo.v').read_bytes())
     (out / 'drt.tcl').write_text(full_tcl(a.threads, a.drt_iters, not a.no_rcx))
@@ -1386,6 +1407,7 @@ def main():
     u.add_argument('--mem', type=int, default=300)
     u.add_argument('--drt-iters', type=int, default=64)
     u.add_argument('--no-rcx', action='store_true')
+    u.add_argument('--cut-plan', default='', help='die plan JSON: open the kit abstracts over the die clock cells first')
     r = sub.add_parser('report')
     r.add_argument('--dir', required=True)
     f = sub.add_parser('spef')
