@@ -311,6 +311,20 @@ def materialize(raw, stages, plan_path=None):
         key=(src['part'],src['port'])
         edges.append(dict(signal='reset',part=key[0],pin=key[1],dst_stage=s['id'],src_rect_um=pin_rect(P,*key),
             dst_rect_um=s['rect_um'],**(dict(net=uses[key]) if key in uses else dict(existing=True))))
+    # start_tree_resolve manifests: die reset relays (1 flop, own clock tap) between a raw export and a stage
+    for s in stages['stages']:
+        chain=s.get('reset_relays')
+        if not chain:continue
+        feed=next(e for e in edges if e.get('signal')=='reset' and e.get('dst_stage')==s['id'])
+        edges.remove(feed)
+        for i,r in enumerate(chain):
+            nodes.append(dict(id=r['id'],region=f"{s['region']}#rr{i+1}",kind='reset_relay',relay_for_reset=s['region'],
+                rect_um=r['rect_um'],clock_node=s['node_cell'],clock_node_xy_um=s['node_xy_um'],
+                clock_port=f"t_st_{r['id']}__clk",module='ot_dp_rrelay',flops=1,parent=None,root=False))
+        edges.append(dict(feed,dst_stage=chain[0]['id'],dst_rect_um=chain[0]['rect_um']))
+        path=[dict(id=r['id'],rect_um=r['rect_um']) for r in chain]+[dict(id=s['id'],rect_um=s['rect_um'])]
+        for u,v in zip(path,path[1:]):
+            edges.append(dict(signal='reset',src_stage=u['id'],dst_stage=v['id'],src_rect_um=u['rect_um'],dst_rect_um=v['rect_um']))
     for e in edges:
         e.update(max_hop_um=405,source_registered=True,capture_registered=True)
     st['provider']=dict(form='emitted_start_stage_rows',nodes=nodes,edges=edges,

@@ -38,6 +38,8 @@ def test_resume_restores_env_and_goal(tmp_path, monkeypatch):
     monkeypatch.setattr(KPG, "tables", lambda *a, **k: {})
     assert KPG.private_goal("d", "i", "route", log=lambda m: None) == "route"
     del os.environ["OT_KPG_FULL"]
+    assert KPG.private_goal("d", "i", "route", log=lambda m: None) == "route"          # KPG-REPORT-1201: never lowered by default
+    os.environ["OT_KPG_DEMOTE"] = "1"
     assert KPG.private_goal("d", "i", "route", log=lambda m: None) == "place"
 
 

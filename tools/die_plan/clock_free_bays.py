@@ -24,7 +24,9 @@ FOOTPRINT ASSUMPTION (criterion "stack", the default; proof of the assumption is
   NONDEFAULTRULES width on nets that name a rule.
 
 MAP schema ot_clock_bay_map/1: type frame = DEF frame (DIEAREA must equal the plan outline when --plan is given).
-  rows: [[y_nm, row_orient ("N" | "FS"), [[x_first_nm, x_last_nm], ...]]] -- inclusive runs of legal lower-left x, step site_nm.
+  rows: [[y_nm, row_orient ("N" | "FS"), [[x_first_nm, x_last_nm], ...], [[dy_nm, [[cx_first, cx_last], ...]], ...]]] --
+  inclusive runs of legal lower-left x, step site_nm; then (criterion stack) runs, step raster x, of the clear via columns at
+  height dy inside those bodies.
 BayMap (this module) answers free(x, y) / candidates near a point; it needs no numpy.
 """
 import argparse
@@ -355,12 +357,13 @@ class Occupancy:
             raise SystemExit(f"vias without a definition: {sorted(self.unknown_vias)[:20]}")
 
     # ------------------------------------------------------------ bays
-    def free_rows(self, criterion="stack", col_w=COL_W, col_h=COL_H, columns=COLUMNS):
-        """-> [(y_nm, orient, numpy array of legal lower-left x in nm)]"""
+    def free_rows(self, criterion="stack", col_w=COL_W, col_h=COL_H, columns=COLUMNS, body_w=BODY_W, cols=None):
+        """-> [(y_nm, orient, numpy array of legal lower-left x in nm)] for a body_w-wide cell.  cols (dict, criterion
+        stack): filled with {y_nm: [(dy_px, numpy array of clear-column lower-left x in nm)]}"""
         if criterion not in CRITERIA:
             raise ValueError(f"criterion {criterion!r}: one of {CRITERIA}")
         np = self.np
-        rpx, wp = ROW // PY, BODY_W // PX
+        rpx, wp = ROW // PY, body_w // PX
 
         def anyw(v, w):
             c = np.concatenate(([0], np.cumsum(v, dtype=np.int32)))
@@ -386,10 +389,13 @@ class Occupancy:
             if criterion == "full":
                 ok &= ~anyw((col & (SUP | S8 | PGUP | PG8)) != 0, wp)
             if criterion == "stack" and ok.any():
-                blk = (band & (S12 | SUP | S8 | PGUP | PG12)) != 0
+                blk = (band & (S12 | SUP | S8 | PGUP | PG12 | PG8)) != 0
                 clear = np.zeros(self.NX - col_w + 1, bool)
                 for dy in range(rpx - col_h + 1):
-                    clear |= ~anyw(blk[dy:dy + col_h].any(axis=0), col_w)
+                    here = ~anyw(blk[dy:dy + col_h].any(axis=0), col_w)
+                    clear |= here
+                    if cols is not None:
+                        cols.setdefault(y, []).append((dy, np.flatnonzero(here) * PX))
                 pos = np.flatnonzero(clear)
                 cand = np.flatnonzero(ok)
                 good = np.zeros(len(cand), bool)
@@ -451,7 +457,8 @@ class BayMap:
         self.d, self.path = d, path
         self.type, self.site, self.body = d["type"], int(d["site_nm"]), tuple(d["body_nm"])
         self.outline = tuple(d["outline_nm"])
-        self.rows = {int(y): (o, r, [a for a, _ in r]) for y, o, r in d["rows"] if r}
+        self.rows = {int(row[0]): (row[1], row[2], [a for a, _ in row[2]]) for row in d["rows"] if row[2]}
+        self.cols = {int(row[0]): row[3] for row in d["rows"] if len(row) > 3}
         self.ys = sorted(self.rows)
 
     def free(self, x, y):
@@ -461,6 +468,37 @@ class BayMap:
         _, r, starts = row
         k = bisect.bisect_right(starts, x) - 1
         return k >= 0 and x <= r[k][1] and (x - r[k][0]) % self.site == 0
+
+    def columns(self, x, y):
+        """clear via columns inside the body of bay (x, y): [(x0, y0, x1, y1)] type frame nm -- metal-free on M2..M8 and on
+        the block's routing obstructions M2..M7 in the source database"""
+        row = self.cols.get(y)
+        if row is None:
+            raise ValueError(f"{self.type}: this bay map carries no clear columns (rebuild it with the current tool)")
+        cw, ch = self.d["criterion"]["column_nm"]
+        out = []
+        for dy, rs in row:
+            for a, b in rs:
+                a = max(a, x)
+                a += -(a - x) % self.d["criterion"]["raster_nm"][0]
+                while a <= min(b, x + self.body[0] - cw):
+                    out.append((a, y + dy, a + cw, y + dy + ch))
+                    a += self.d["criterion"]["raster_nm"][0]
+        return out
+
+    def two_columns(self, x, y):
+        """two non-overlapping clear columns of the bay (the A and the Y stack), left-most and right-most, merged vertically
+        when the same x is clear at several heights"""
+        by_x = {}
+        for a, b, c, d in self.columns(x, y):
+            lo, hi = by_x.get(a, (b, d))
+            by_x[a] = (min(lo, b), max(hi, d)) if b <= hi and d >= lo else (lo, hi)
+        if not by_x:
+            return []
+        xs = sorted(by_x)
+        cw = self.d["criterion"]["column_nm"][0]
+        pick = [xs[0]] + ([xs[-1]] if xs[-1] >= xs[0] + cw else [])
+        return [(a, by_x[a][0], a + cw, by_x[a][1]) for a in pick]
 
     def row_candidates(self, y, x):
         """legal x of row y in order of |x' - x| (generator)"""
@@ -568,14 +606,15 @@ def odb_to_def(odb, work, image=IMAGE):
     return work / "block.def", json.loads((work / "lib.json").read_text())
 
 
-def map_odb(odb, tname, out, criterion="stack", col_w=COL_W, col_h=COL_H, columns=COLUMNS, outline_um=None, image=IMAGE):
+def map_odb(odb, tname, out, criterion="stack", col_w=COL_W, col_h=COL_H, columns=COLUMNS, outline_um=None, image=IMAGE,
+            body_w=BODY_W):
     """bay map of a routed database written to `out`; masters and tech vias come from the database itself"""
     tmp = tempfile.mkdtemp(prefix="bays_", dir=str(Path(out).resolve().parent))
     try:
         path, lib = odb_to_def(odb, tmp, image)
         size = {k: tuple(v) for k, v in lib["size"].items()}
         vias = {k: [tuple(r) for r in v] for k, v in lib["vias"].items()}
-        d = build_map(path, tname, size, lib["cls"], vias, criterion, col_w, col_h, columns, outline_um)
+        d = build_map(path, tname, size, lib["cls"], vias, criterion, col_w, col_h, columns, outline_um, body_w)
         if lib["obstructions"] and not d["stats"]["obstructions"] and d["stats"].get("def_layer_blockages", 0) == 0:
             d["stats"]["warning"] = f"database holds {lib['obstructions']} obstructions, none on M2-M7 in the written DEF"
     finally:
@@ -587,7 +626,8 @@ def map_odb(odb, tname, out, criterion="stack", col_w=COL_W, col_h=COL_H, column
     return d
 
 
-def build_map(def_path, tname, size, cls, vias, criterion="stack", col_w=COL_W, col_h=COL_H, columns=COLUMNS, outline_um=None):
+def build_map(def_path, tname, size, cls, vias, criterion="stack", col_w=COL_W, col_h=COL_H, columns=COLUMNS, outline_um=None,
+              body_w=BODY_W):
     occ = Occupancy(size, cls, vias)
     with open_text(def_path) as fh:
         occ.parse(fh)
@@ -595,11 +635,24 @@ def build_map(def_path, tname, size, cls, vias, criterion="stack", col_w=COL_W, 
         want = tuple(round(v * 1000) for v in outline_um)
         if any(abs(a - b) > 1 for a, b in zip(want, occ.die)):
             raise SystemExit(f"{tname}: DEF DIEAREA {occ.die} nm != plan outline {want} nm: this view is not the plan type")
-    free = occ.free_rows(criterion, col_w, col_h, columns)
-    rows = [[y, o, runs(xs.tolist())] for y, o, xs in free]
+    cols = {}
+    free = occ.free_rows(criterion, col_w, col_h, columns, body_w, cols)
+    rows = []
+    for y, o, xs in free:
+        r = [y, o, runs(xs.tolist())]
+        if r[2] and y in cols:
+            # clear via columns that lie inside some legal body of the row (what a die abstract may open above M2)
+            keep = []
+            for dy, cx in cols[y]:
+                if len(cx):
+                    i = occ.np.searchsorted(xs, cx, side="right") - 1
+                    inside = (i >= 0) & (cx + col_w * PX <= xs[occ.np.maximum(i, 0)] + body_w)
+                    keep.append([dy * PY, runs(cx[inside].tolist(), PX)])
+            r.append(keep)
+        rows.append(r)
     n = int(sum(len(xs) for _, _, xs in free))
     sites = sum(r[3] for r in occ.rows)
-    return dict(schema=SCHEMA, type=tname, frame="type (DEF) frame, nm", site_nm=SITE, row_nm=ROW, body_nm=[BODY_W, BODY_H],
+    return dict(schema=SCHEMA, type=tname, frame="type (DEF) frame, nm", site_nm=SITE, row_nm=ROW, body_nm=[body_w, BODY_H],
                 outline_nm=list(occ.die),
                 criterion=dict(name=criterion, raster_nm=[PX, PY], column_nm=[col_w * PX, col_h * PY], columns=columns,
                                removable_prefixes=list(FILLER)),
@@ -621,6 +674,8 @@ def main(argv=None):
     m.add_argument("--criterion", default="stack", choices=CRITERIA)
     m.add_argument("--column-um", type=float, nargs=2, default=None, metavar=("W", "H"))
     m.add_argument("--columns", type=int, default=COLUMNS)
+    m.add_argument("--body-um", type=float, default=BODY_W / 1000, help="cell width (default the 1.62 um clock cell; a "
+                   "die DFF is 1.08 with --columns 3: D, Q, CLK)")
     m.add_argument("--image", default=IMAGE)
     m.add_argument("--out", required=True)
     s = sub.add_parser("show")
@@ -637,7 +692,7 @@ def main(argv=None):
         outline = types[a.type]["outline_um"]
     cw, ch = (COL_W, COL_H) if not a.column_um else (-(-round(a.column_um[0] * 1000) // PX), -(-round(a.column_um[1] * 1000) // PY))
     if a.odb:
-        d = map_odb(a.odb, a.type, a.out, a.criterion, cw, ch, a.columns, outline, a.image)
+        d = map_odb(a.odb, a.type, a.out, a.criterion, cw, ch, a.columns, outline, a.image, round(a.body_um * 1000))
     else:
         if not a.lef_dir:
             raise SystemExit("--def needs --lef-dir")
@@ -646,7 +701,8 @@ def main(argv=None):
         if not lefs or not tech:
             raise SystemExit(f"--lef-dir {a.lef_dir}: needs the tech LEF and the sc7p5t LEFs")
         size, cls = read_lef_sizes(lefs + a.macro_lef)
-        d = build_map(a.def_, a.type, size, cls, read_lef_vias(tech), a.criterion, cw, ch, a.columns, outline)
+        d = build_map(a.def_, a.type, size, cls, read_lef_vias(tech), a.criterion, cw, ch, a.columns, outline,
+                      round(a.body_um * 1000))
         source = Path(a.def_).resolve()
         d["source"] = dict(path=str(source), format="def", sha256=sha256_file(source), bytes=source.stat().st_size)
         d["tool_sha256"] = sha256_file(__file__)

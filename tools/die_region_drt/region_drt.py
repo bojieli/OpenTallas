@@ -1664,6 +1664,15 @@ step write_spef { write_spef /work/routed.spef }
     return t + 'puts OT_FLOW_DONE\n'
 
 
+def opened_kit(kit):
+    """True when the kit's partition abstracts are already open over the die clock cells: abstract_cutout (*.precut) or
+    die_trial --bay-openings (kit.json bay_openings; cutting such a kit again would re-open the blocks' real metal)"""
+    if any((kit / 'abstracts').glob('*.precut')):
+        return True
+    f = kit / 'kit.json'
+    return f.is_file() and bool(json.loads(f.read_text()).get('bay_openings'))
+
+
 def cut_kit(plan, kit, dst):
     """a copy of the kit whose partition abstracts are opened over the die clock cells (tools/die_plan/abstract_cutout)"""
     import shutil
@@ -1684,7 +1693,7 @@ def full(a):
     out = a.out.resolve()
     (out / 'ck').mkdir(parents=True, exist_ok=True)
     grt, kit = a.grt.resolve(), a.kit.resolve()
-    if not any((kit / 'abstracts').glob('*.precut')):
+    if not opened_kit(kit):
         if not a.cut_plan:
             raise SystemExit('DRD_FAIL: the kit abstracts are not opened over the die clock cells (blocks own M1-M7 over '
                              'their whole body: a clock cell under a block shorts against it): give --cut-plan PLAN, or '
