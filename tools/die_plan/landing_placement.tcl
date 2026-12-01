@@ -439,15 +439,17 @@ proc cland_put_grow {i rect tag kind} {
 # placed FIRM ft-station flops (u_ft_x_fw_fe_p1_o_2/q[*]) over all of it before the landing groups; plan-time windows
 # cannot see station sites.  A reader/writer START relay whose window centre lies inside the core and has no site
 # takes the same grow as status, collector and local-reset cells (cland_put_grow: x2..x32 about the same centre, same
-# fail-closed error).  A window centred outside the core takes the plain path (slide or fail closed) unchanged.
+# fail-closed error).  A window wholly outside the core takes the plain path (fail closed) unchanged.
+# KV-HUB 11-30 (kv3_pv_v4n writer-start:o_vport_E_N_vo_d2: pin on the S face, window y 0.496..4.816 centred in the core
+# margin below 4.32, its one usable row between the pin's own FIRM face-flop columns): the old centre-inside-core test
+# denied the grow to every START window of a face pin; the test is now that the window touches the core (the status rule).
 # Windows on a hard macro were moved out at plan time (landing_place.py, 0b305f2395) before this runs.
 # OT_CLAND_START_GROW=0 restores the plain path for every START window.
 proc cland_put_start {i rect tag} {
  global ff_x0 ff_y0 ff_x1 ff_y1 ff_dbu
  lassign $rect ax ay bx by
- set x [expr {($ax+$bx)/2.0*$ff_dbu}]; set y [expr {($ay+$by)/2.0*$ff_dbu}]
  if {!([info exists ::env(OT_CLAND_START_GROW)] && $::env(OT_CLAND_START_GROW) eq "0") &&
-     $x >= $ff_x0-1 && $x <= $ff_x1+1 && $y >= $ff_y0-1 && $y <= $ff_y1+1} {
+     $bx*$ff_dbu > $ff_x0 && $ax*$ff_dbu < $ff_x1 && $by*$ff_dbu > $ff_y0 && $ay*$ff_dbu < $ff_y1} {
   cland_put_grow $i $rect $tag start
  } else { cland_put $i $rect $tag }
 }

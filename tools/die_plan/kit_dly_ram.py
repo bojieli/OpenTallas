@@ -232,7 +232,23 @@ def type_geom(t, pins=(), clock_sites=()):
         a[1] += y
         a[2] += 1
     pin = {k: (v[0] / v[2], v[1] / v[2]) for k, v in acc.items()}
-    return dict(outline=tuple(t["outline_um"]), obstacles=obs + _seat_obstacles(t, clock_sites), centre=centre, pins=pin)
+    return dict(outline=tuple(t["outline_um"]), obstacles=obs + _seat_obstacles(t, clock_sites), centre=centre, pins=pin,
+                bands=_band_obstacles(t))
+
+
+# a macro's row cut reaches about 2.12 um past its box (kv3_hub_Wo: macro x 282.16, rows taken from 280.04)
+BAND_CLEAR_UM = 2.16
+
+
+def _band_obstacles(t):
+    """KV-HUB 11-30 (kv3_hub_Wo place 'no legal ... (ring:monitor_0)'): the soft clock-landing ring bands.  The plan sizes and
+    re-sites them clear of its own macros (cland_band_fit), but these RAMs are sited at kit generation: u_pdramw_1 landed
+    on monitor_0 and cut 18 of its 26 um of rows.  A band realised as a hard child (hard_core) is already a macro."""
+    lc = ((t.get("clock") or {}).get("landing_contract") or {})
+    hard = {c.get("inst") for c in t.get("hard_cores", [])}
+    return [tuple(r) for name, b in (lc.get("bands") or {}).items()
+            if not b.get("hard_core") and "cl_" + name not in hard
+            for r in (b.get("rects_um") or ([b["rect_um"]] if b.get("rect_um") else []))]
 
 
 def _bus_pin(geom, bus):
@@ -276,7 +292,8 @@ def site(geom, target, placed, c):
             d = dx + abs(y + mh / 2 - ty)
             if best and d >= best[0]:
                 break
-            if _free((x, y, x + mw, y + mh), obs, cl):
+            box = (x, y, x + mw, y + mh)
+            if _free(box, obs, cl) and _free(box, geom.get("bands") or (), BAND_CLEAR_UM):
                 best = (d, x, y)
                 break
     return None if best is None else (best[1], best[2])

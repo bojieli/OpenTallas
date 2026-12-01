@@ -11408,13 +11408,14 @@ def install_collector_event(P, tn, lands, rtl_files, plan_tree=None):
     contract = P.types[tn].get("clock", {}).get("landing_contract")
     if not info or not contract or not info["mask"].get("active") or lands.dataflow:
         return
+    sources = _live_local_sources(tn, info["local_sources"], contract, rtl_files)
     trees = [info["tree"]]
     if plan_tree is not None:
         bind_tree = LC.effective_tree(dict(clock=dict(landing_contract=dict(collector_tree=plan_tree))), info["tree"])
         if bind_tree is not info["tree"]:
             trees.insert(0, bind_tree)
     events = [dict(tree=tr, collector_root_node=info.get("collector_root_node", "rst_root_n"),
-                   local_sources=info["local_sources"], children=info["children"],
+                   local_sources=sources, children=info["children"],
                    collector_egress_um=contract.get("collector_egress_um")) for tr in trees]
     pat = re.compile(r"\bot_dp_landing_collect\b[^;]*?\b(u_cland_collect_\w+)\s*\(")
     bound = set()
@@ -11435,6 +11436,30 @@ def install_collector_event(P, tn, lands, rtl_files, plan_tree=None):
     contract["collector_event"] = event
     src = "the plan collector_tree (bind effective tree)" if len(events) > 1 and k == 0 else "the sidecar event"
     print(f"gen phys: type {tn}: collector placement from {src}, {len(expected)} collectors = bound RTL", flush=True)
+
+
+def _live_local_sources(tn, sources, contract, rtl_files):
+    """KV-HUB 11-30 (kv3_hub_C ft22_i, kv3_hub_Ei ft50_i, kv3_hroot i_host_die_rst_n on plan C2): a plan row removed the
+    bus from the type, the as-built sidecar kept its collector local source, and global place died after floorplan with
+    'OT_CLAND missing actual status net landing_ready_<bus>'.  A sidecar source is stale, and gets no status seat, only when
+    BOTH the plan contract's collector_local_sources and the bound RTL lack it; a source either of them still holds is
+    kept (placement fails closed as before).  No published plan rows or no bound landing status RTL: all kept."""
+    planned = {s.get("name") for s in contract.get("collector_local_sources") or []}
+    extra = [s for s in sources if s.get("name") not in planned]
+    if not planned or not extra:
+        return sources
+    wired = set()
+    for f in rtl_files:
+        if Path(f).suffix in (".sv", ".v"):
+            wired.update(re.findall(r"\blanding_(?:ready|fault)_(\w+)", Path(f).read_text(errors="replace")))
+    if not wired:
+        return sources
+    stale = [s.get("name") for s in extra if s.get("name") not in wired]
+    if not stale:
+        return sources
+    print(f"gen phys: type {tn}: CLAND-STALE-SOURCE {len(stale)} sidecar collector source(s) absent from the plan contract "
+          f"and the bound RTL, no status seat: {stale}", flush=True)
+    return [s for s in sources if s.get("name") not in stale]
 
 
 HEAD_RAW_EXPORT_PAIR_CELL = """module ot_dp_head_raw_export_pair (
