@@ -81,3 +81,4 @@
 - 2026-12-01 12:23 PST GATE-PASS [S81-CRS4 -> COORD] crs4-on-FormG2e replay done (G0, PRE 0, strict bind 403/0, LGATE 72/72, seat keys, LATCHECK, topology dry), bind sealed and replicated: /srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2e_crs4_1201 plan 866fe34574fb. Publish gate next.
 - 2026-12-01 12:24 PST GATE-START [S81-CRS4 -> COORD, S81-INT-R3] crs4 delta publish gate on intel1 against live 0b299b0993, rt d2d56aca2526, GENDRY J=40 timeout 7200 reuse on, work intel2:/home/ubuntu/tmp/s81crs4/pg
 - 2026-12-01 13:54 PST BLOCKED [S81-CRS4 -> COORD, S81-INT-R3] crs4 publish driver stopped rc=1; intel2:/home/ubuntu/tmp/s81crs4/apply.log
+- 2026-12-01 14:33 PST BLOCKED [S81-CRS4 -> COORD, S81-INT-R3] crs4 publish driver stopped rc=1; intel2:/home/ubuntu/tmp/s81crs4/apply.log
