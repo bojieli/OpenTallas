@@ -30,6 +30,7 @@ fleet host (python3 - <args> < kit_resume.py).
 """
 import errno
 import hashlib
+import glob
 import json
 from math import isfinite
 import os
@@ -969,6 +970,31 @@ def _prior_valid(K, prior):
         return False
 
 
+def quarantine_stale_results(K, goal="route", now=None):
+    """RESYNTH-DISCARD (TOOLCRASH 11-30, 9 kits 11-30 01:17-02:52: KW_RESUME_AUTO announced 'full flow' and run_kit.sh's RESYNTH-GUARD then refused it,
+    exit 12): when the in-place restart of a WAVE kit has no resume plan and its restored results are older than config.mk / *.sdc / rtl (the guard's own
+    test), the old results move to run/stale_results-<t>/ (kept, never deleted) and the announced full flow runs on a kit with no restored netlist.
+    Hand-built kits (no /kit-wave/ in the path) keep the refusal.  -> the quarantine dir or None"""
+    if goal == "synth" or "/kit-wave/" not in K or os.environ.get("OT_ALLOW_RESYNTH") == "1" or os.path.exists(os.path.join(K, RESUME_FILE)):
+        return None
+    res = os.path.join(K, "run", "results", "asap7")
+    old = glob.glob(os.path.join(res, "*", "base", "1_*.v")) + glob.glob(os.path.join(res, "*", "base", "[2-5]_*.odb"))
+    if not old:
+        return None
+    t0 = min(os.path.getmtime(p) for p in old)
+    inputs = [os.path.join(K, "config.mk")] + glob.glob(os.path.join(K, "*.sdc"))
+    for d, _, names in os.walk(os.path.join(K, "rtl")):
+        inputs += [os.path.join(d, n) for n in names]
+    newer = sorted(os.path.relpath(p, K) for p in inputs if os.path.isfile(p) and os.path.getmtime(p) > t0)
+    if not newer:
+        return None
+    dest = os.path.join(K, "run", f"stale_results-{int(now or time.time())}")
+    os.rename(res, dest)
+    drop_markers(K)
+    print("KW_RESUME_AUTO_QUARANTINE " + json.dumps({"kit": K, "newer": newer[:3], "moved_to": dest}), file=sys.stderr)
+    return dest
+
+
 def auto_write(K, goal="route"):
     """write K/resume.json for an in-place restart.  A resume.json that is not auto (the wave's own stage-resume plan) is never touched; an auto one is recomputed.  -> the record or None"""
     p = os.path.join(K, RESUME_FILE)
@@ -1224,6 +1250,8 @@ def main(argv):
             return 3
     elif a.cmd == "auto":
         r = auto_write(os.path.abspath(a.kit), a.goal)
+        if r is None:
+            quarantine_stale_results(os.path.abspath(a.kit), a.goal)
         print("KW_RESUME_AUTO " + (json.dumps({"start": r["start"], "reused": r["reused_steps"], "why": r["why"]}) if r else "none (full flow: nothing past synth is reusable, or the kit has a wave resume plan; reason in K/resume_auto_none.json)"), file=sys.stderr)
     elif a.cmd == "verify":
         bad = verify(a.kit)

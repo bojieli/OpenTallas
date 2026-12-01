@@ -3867,6 +3867,7 @@ def main():
                     say(f"ot-run: NOT RUN: SETUP: {'; '.join(_rf)}")
                     not_run("SETUP: " + "; ".join(_rf))
         _bn = []                                     # BLOCK-NOTE-1123: the rail notes of this pass
+        raw = drop_missing_stage(raw, d, STAGE if not job else [], PLACE_NOTES)
         ok = drop_low_disk(raw, die, disk, (say if first else _bn.append), explicit=disk_explicit)
         _el_b = time.time() - t0
         if not first and _el_b >= BLOCK_NOTE_S and time.time() - _block["last"] >= BLOCK_NOTE_S:
@@ -5724,6 +5725,22 @@ def replicate_dirs(dirs, hosts, probe=None, run=None):
                 rc = run(["bash", "-c", f"ssh -o ConnectTimeout=20 -o BatchMode=yes {shlex.quote(src)} 'tar -C / -cf - {shlex.quote(dr.lstrip('/'))}' | ssh -o ConnectTimeout=20 -o BatchMode=yes {shlex.quote(h)} 'tar -C / -xf - --keep-old-files'"])
                 out.append((src, h, rc))
     return out
+
+
+def drop_missing_stage(rows, d, stage, notes, probe=None):
+    """STAGE-PRESENT (TOOLCRASH 11-30, kv3_io_cor / col_h10_r2 exit 127 'run_kit.sh: No such file'): a re-placement admitted the job on a host that held
+    --dir (a copy still arriving) but not the --stage runner beside it; the SETUP preflight checks only the first pass.  Every pass: a qualifying host
+    that lacks a --stage path outside --dir, one that another host holds, does not run the job in place.  -> rows without those hosts"""
+    if not d or not stage or not rows:
+        return rows
+    dn = os.path.normpath(d)
+    need = [x for x in stage if os.path.isabs(x) and os.path.normpath(x) != dn and not os.path.normpath(x).startswith(dn + "/")]
+    if not need:
+        return rows
+    _, missing = hosts_with_needs(list(rows), [], need, probe=probe)
+    for h, m in missing.items():
+        notes[h] = "no stage path " + m[0]
+    return {h: r for h, r in rows.items() if h not in missing}
 
 
 def place(hosts, d, disk, mem, quiet=False):
