@@ -129,11 +129,14 @@ def worker(job, out):
     rec = dict(type=job["type"], odb=job["odb"], host=job["host"], record=job.get("record"), archived=job.get("archived"))
     try:
         sha = B.sha256_file(job["odb"])
+        body = int(round(float(job.get("body_um", B.BODY_W / 1000)) * 1000))      # die-cell maps: another footprint
+        columns = int(job.get("columns", B.COLUMNS))
         if f.is_file() and (B.load_json(f).get("source") or {}).get("sha256") == sha and \
+                B.load_json(f)["body_nm"][0] == body and B.load_json(f)["criterion"]["columns"] == columns and \
                 B.load_json(f).get("tool_sha256") == B.sha256_file(B.__file__):
             d = B.load_json(f)
         else:
-            d = B.map_odb(job["odb"], job["type"], f, outline_um=job["outline_um"])
+            d = B.map_odb(job["odb"], job["type"], f, outline_um=job["outline_um"], body_w=body, columns=columns)
         rec.update(verdict="OK", odb_sha256=sha, map_sha256=B.sha256_file(f), free_frac=d["stats"]["free_frac"],
                    obstructions=d["stats"]["obstructions"], seconds=int(time.time() - t0))
     except BaseException as e:  # noqa: BLE001  (SystemExit of the map tool is a per-type failure, recorded)

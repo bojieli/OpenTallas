@@ -4163,6 +4163,8 @@ def _leg_layout0(i, nd, p, site, rep_um, even):
 #   `kit` command turns ROW_SITES on for built trees (row_sites_default).
 BAY_MAPS = None
 BAY_COLUMNS = {}         # --bay-openings + --block-metal: {type: clock_bay_openings.Columns} the legaliser and the cut share
+EXTRA_TAPS_MODE = "late"  # --extra-taps-mode: late (die-owned taps never take part in the tree solve) | solve (ordinary sinks)
+EXTRA_PART_REGION = None  # {die-owned part: region} of the late attach
 EXTRA_TAPS = None        # --extra-taps FILE: die-owned clock taps (die_owned.load_extra_taps)
 DIE_CELLS = []           # --die-cells: [(name, x0, y0, x1, y1)] um of die-owned cells (die_owned.load_die_cells)
 DIE_CELL_MAPS = None     # --die-cell-bays DIR: {type: flop-sized BayMap}
@@ -4699,7 +4701,10 @@ def clock_kit(P, out, leaf_um, rep_um, full_depth=False, site_legal=False, site_
         extra = die_owned.load_extra_taps(EXTRA_TAPS, P)
         if regions:
             regions = die_owned.assign_regions(taps, extra, regions)
-        taps = taps + die_owned.tap_tuples(extra)
+        if EXTRA_TAPS_MODE == "solve":
+            taps = taps + die_owned.tap_tuples(extra)
+        else:
+            globals()["EXTRA_PART_REGION"] = {e["part"]: regions[e["part"]] for e in extra} if regions else None
     dme_early = None
     if region_dme_early:    # DIE-QC-8 opt-in: declared core early (TT) in DME model ps = early / measured-over-model ratio
         dme_early = {}
@@ -4857,6 +4862,10 @@ def clock_kit(P, out, leaf_um, rep_um, full_depth=False, site_legal=False, site_
         nodes, taps = load_stamped_tree(STAMPED_TREE_JSON, locals().get("site"), rep_um)
         pin_rec = STAMPED_INFO.get("trunk_pin")
     pin_nodes = {int(k) for k in (pin_rec or {}).get("nodes", {})} & set(nodes)
+    late = None
+    if extra and EXTRA_TAPS_MODE != "solve":      # die-owned taps: late leaves of the finished tree, nothing else changes
+        import die_owned
+        late, _ = die_owned.attach_late(nodes, extra, EXTRA_PART_REGION, rep_actual_max or DME_ACTUAL_MAX_UM or 405.0)
     global BAY_CTX
     if BAY_MAPS is not None or ROW_SITES:
         if site is None:
@@ -4988,7 +4997,7 @@ def clock_kit(P, out, leaf_um, rep_um, full_depth=False, site_legal=False, site_
         missing = sorted(set(owned) - {t[0] for t in tap_ports})
         if missing:
             raise ValueError(f"--extra-taps: {len(missing)} die-owned taps are not in the built tree, e.g. {missing[:4]}")
-        meta["extra_taps"] = dict(file=str(EXTRA_TAPS), sha256=hashlib.sha256(Path(EXTRA_TAPS).read_bytes()).hexdigest(),
+        meta["extra_taps"] = dict(mode=EXTRA_TAPS_MODE, **({"late": late} if late else {}), file=str(EXTRA_TAPS), sha256=hashlib.sha256(Path(EXTRA_TAPS).read_bytes()).hexdigest(),
                                   taps=len(extra), flops=sum(e["flops"] for e in extra))
     tree = dict(meta=meta, nodes={i: {k: v for k, v in n.items() if k != "taps"} | dict(ntaps=len(n["taps"]))
                                   for i, n in nodes.items()},
@@ -7603,6 +7612,9 @@ def main(argv=None):
     k.add_argument("--extra-taps", metavar="TSV",
                    help="CLKBAY: die-owned clock taps (tap_port t_<id>__<pin>, x_um, y_um, flops) as ordinary tree taps of the "
                         "region of the nearest block tap; tree.json marks them die_owned")
+    k.add_argument("--extra-taps-mode", choices=("late", "solve"), default="late",
+                   help="CLKBAY: late (default) = die-owned taps never take part in the region tree solve; they hang afterwards "
+                        "from the nearest leaf node of their region within the reach guard.  solve = ordinary sinks (old)")
     k.add_argument("--die-cells", metavar="JSON",
                    help="CLKBAY: die-owned flop rectangles (START stage manifest): no die clock cell overlaps them")
     k.add_argument("--die-cell-bays", metavar="DIR",
@@ -8024,6 +8036,7 @@ def main(argv=None):
         globals()["BAY_DME"] = a.bay_dme
         if a.extra_taps:
             globals()["EXTRA_TAPS"] = a.extra_taps
+            globals()["EXTRA_TAPS_MODE"] = a.extra_taps_mode
         if a.die_cells:
             import die_owned
             globals()["DIE_CELLS"] = die_owned.load_die_cells(a.die_cells)
@@ -8060,6 +8073,7 @@ def main(argv=None):
             globals()["BAY_MAPS"], globals()["ROW_SITES"], globals()["BAY_REUSE_UM"] = None, False, 0.0
             globals()["BAY_COLUMNS"], globals()["BAY_DME"] = {}, False
             globals()["EXTRA_TAPS"], globals()["DIE_CELLS"], globals()["DIE_CELL_MAPS"] = None, [], None
+            globals()["EXTRA_TAPS_MODE"], globals()["EXTRA_PART_REGION"] = "late", None
         print(json.dumps({k: m[k] for k in ("die", "parts", "types", "closed_views", "hard_cores", "clock_tree", "grt",
                                              "psm", "sta")}, indent=1))
     elif a.cmd == "report":

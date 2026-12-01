@@ -83,3 +83,47 @@ def load_die_cells(path):
     if not out:
         raise ValueError(f"--die-cells: no flop rectangles in {path}")
     return out
+
+
+def node_regions(nodes):
+    """{node id: region of the tree it hangs in}: the region_root of the nearest ancestor-or-self that carries one"""
+    out = {}
+    for i in nodes:
+        j, chain = i, []
+        while j is not None and j not in out and nodes[j].get("region_root") is None:
+            chain.append(j)
+            j = nodes[j]["parent"]
+        r = out[j] if j in out else (None if j is None else nodes[j]["region_root"])
+        for k in chain + ([j] if j is not None and j not in out else []):
+            out[k] = r
+    return out
+
+
+def attach_late(nodes, extra, part_region=None, reach_um=405.0, margin_um=15.0):
+    """die-owned taps as late leaves: every tap hangs from the nearest leaf node (a node that drives block taps and no node)
+    of ITS region, by Manhattan distance node -> tap pin, within reach_um - margin_um.  The tree itself (centroid, stage
+    count, merge order) is untouched; only nodes[i]["taps"] grows.  -> (stats, {tap port: node id})"""
+    reg = node_regions(nodes)
+    leaves = [i for i, n in sorted(nodes.items()) if n["taps"] and not n["kids"]]
+    if not leaves:
+        raise ValueError("--extra-taps: the tree has no leaf node to hang die-owned taps from")
+    by_region = {}
+    for i in leaves:
+        by_region.setdefault(reg.get(i), []).append(i)
+    limit, at, dist, fallback = reach_um - margin_um, {}, [], 0
+    for e in extra:
+        want = (part_region or {}).get(e["part"])
+        pool = by_region.get(want) if want is not None and by_region.get(want) else None
+        if pool is None:
+            pool, fallback = leaves, fallback + (want is not None)
+        best = min(pool, key=lambda i: (abs(nodes[i]["x"] - e["x"]) + abs(nodes[i]["y"] - e["y"]), i))
+        d = abs(nodes[best]["x"] - e["x"]) + abs(nodes[best]["y"] - e["y"])
+        if d > limit:
+            raise ValueError(f"--extra-taps: {e['port']} is {d:.0f} um from the nearest leaf node of region {want} "
+                             f"(limit {limit:g} um): it needs its own leg, not a late leaf")
+        nodes[best]["taps"].append((e["part"], e["tap"], e["x"], e["y"]))
+        at[e["port"]] = best
+        dist.append(d)
+    dist.sort()
+    return dict(mode="late", taps=len(extra), leaves_used=len(set(at.values())), region_fallbacks=fallback, limit_um=limit,
+                dist_um=dict(p50=round(dist[len(dist) // 2], 1), p95=round(dist[int(.95 * (len(dist) - 1))], 1), max=round(dist[-1], 1))), at
