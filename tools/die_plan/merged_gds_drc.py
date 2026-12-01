@@ -512,6 +512,7 @@ def kit_plan(kit):
         g = Path(l).with_suffix(".gds")
         if g.is_file():
             cores.append((m, str(g)))
+            empty += [re.escape(c) for c in nested_memories(g)]
         else:
             empty.append(re.escape(m))
     design = None
@@ -520,8 +521,18 @@ def kit_plan(kit):
         mm = re.search(r"^export\s+DESIGN_NAME\s*\??=\s*(\S+)", cfg.read_text(), re.M)
         design = mm.group(1) if mm else None
     defs = sorted(kit.glob("run/results/asap7/*/base/6_final.def"))
-    return dict(required=bool(gated), gated=gated, cores=cores, lefs=lefs, allow_empty="|".join(empty) or "",
+    return dict(required=bool(gated), gated=gated, cores=cores, lefs=lefs, allow_empty="|".join(sorted(set(empty), key=empty.index)) or "",
                 parent_def=str(defs[-1]) if defs else None, design=design)
+
+
+def nested_memories(gds):
+    """generated memory macros (ot_sram_* / ot_rom_*, no GDS of their own) that the core GDS carries as empty cells, from
+    the <core>.gds.json that core-gds writes; they are UNCHECKED like top-level generated memories.  Other empty cells
+    stay missing (gate FAIL)."""
+    meta = Path(str(gds) + ".json")
+    if not meta.is_file():
+        return []
+    return sorted(c for c in json.loads(meta.read_text()).get("empty_cells") or [] if re.match(r"ot_(sram|rom)_", c))
 
 
 def macro_name(lef):

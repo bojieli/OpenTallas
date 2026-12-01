@@ -299,6 +299,12 @@ def unit(so, hint=None, counted=False):
     dbd, sod = os.path.dirname(os.path.realpath(odb)), os.path.dirname(so)
     VLIB = re.compile(r"_(tt|ff)\.lib$")
     files = [(dbd, f) for f in DB if os.path.isfile(os.path.join(dbd, f))]
+    # VIEWS-DRC 11-30: the SDC and SPEF the record was timed with travel with it (signed units timed with the kit's constraint.sdc carried no SDC, so
+    # their views could not be requalified once the kit was pruned: ot_s81_mu72_lnland_nst, 164 exports)
+    for k in ("sdc", "spef"):
+        q = inp.get(k)
+        if isinstance(q, str) and os.path.isabs(q) and os.path.isfile(q) and os.path.basename(q) not in [x[1] for x in files]:
+            files.append((os.path.dirname(q), os.path.basename(q)))
     for f in sorted(os.listdir(sod)):
         p = os.path.join(sod, f)
         if f.endswith(".json") and os.path.isfile(p) and os.path.getsize(p) < 20 << 20 and f not in [x[1] for x in files]:
@@ -695,7 +701,7 @@ def lec_index_row(u):
 
 def meta_files(u):
     """the AGIdock share of a unit: the sign-off json (not the 6_final.* DB files)."""
-    return [(d, f) for d, f in u['files'] if not f.startswith('6_final.') and f != '1_synth.v' and '/' not in f]   # the big evidence (1_synth.v, view packs) stays rtx-pro only
+    return [(d, f) for d, f in u['files'] if not f.startswith('6_final.') and f != '1_synth.v' and not f.endswith('.spef') and '/' not in f]   # the big evidence (1_synth.v, view packs) stays rtx-pro only
 
 
 def export_agi_meta(u):

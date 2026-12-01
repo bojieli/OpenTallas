@@ -37,8 +37,8 @@
  },
  "ot_s81hd_he_epc.lef": {
   "base_sha256": "749af4baf9cb24ecdb3bdcf45e4dd66cd452b50e7069507756775f3b0660b04c",
-  "sha256": "9b7305f547947fde711c66a43ecc78e4cdca450263ec0ecb0e9fd81169335e8d",
-  "md5": "3afb715e9c2009545bcabeb1a6edd8a5",
-  "source": "FLOW-OBS-GCELL-R2 11-21 DRT-0073 + u_epc M7 EOL class (hd_host_e: 26 eolKeepOut od[*] vs u_epc + 3 spacing at the macro edge, residual after the DRT-0255 fix): every M7 signal pin (555 edge pins 0.032 x 0.192) is abutted by its own conductor as M7 OBS, and TritonRoute finds no access point for in_data[238] in the view alone. abstract_detail.py splice --layers M7 --pin-clear-um 0.048 --pin-clear-layers M7: M7 OBS = exact metal of the bloat-0 export of the signed routed ODB (signed-export-1114/s81_head/ot_s81hd_he_epc/6_final.odb) with each pin's own conductor (555 overlaps, 1.14 um2) out of the OBS; pins, SIZE, PG and M1-M6 OBS byte-identical. Probe of the corrected view: PASS. Netlist, Liberty, LEC untouched; receipt ot_s81hd_he_epc.splice.json"
+  "sha256": "892df89f87fd133ec733c2d2e0b9e3cce74f3ec84612bde7ad29c0afdcb343f5",
+  "md5": "4bb5e30cd1bf0ecfa8e7a4ae9ae13132",
+  "source": "HEAD-C 11-30 C-MERGED-DRC (hd_host_e demoted: 585 real-GDS markers): the plan view and the 11-21 M7 correction carry M6 OBS from another build (20397 rects vs 9842 in the signed core ODB sha 63bb24d399d3), so the parent routed over core metal it could not see. This is the ABSTRACT-EXACT v4 form (receipt ot_s81hd_he_epc.splice.json: M5-M7 OBS from the bloat-0 export of that ODB, pin stacks as PIN, pins_without_access [], pin_eol {}) plus porous_views access windows on M5-M7 (exact metal near every signal pin; the pin_access probe fails DRT-0073 without them, PASS with them, macroNoAp 0), published with the core's real GDS (ot_s81hd_he_epc.gds.gz) so the kit's merged-GDS DRC gate runs on it. Netlist, Liberty, LEC untouched."
  }
 }

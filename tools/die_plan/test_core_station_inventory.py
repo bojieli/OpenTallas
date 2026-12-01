@@ -41,7 +41,7 @@ def test_bad_manifest_refuses(mutant):
 def test_absent_metadata_legacy_noop():
     assert prepare({},'irrelevant')==([],set()) and emit([])==[]
 
-@pytest.mark.parametrize('mode',['ok','count','footprint','offrow','overlap','edge'])
+@pytest.mark.parametrize('mode',['ok','count','merged','footprint','offrow','overlap','edge'])
 def test_actual_tcl_atomic_preflight(tmp_path,mode):
     import shutil, subprocess
     from soft_cs_placement import TCL
@@ -62,8 +62,8 @@ proc ff_hits_explicit {args} {return 0}
 '''
     setup=setup.replace('CELL0','cellw' if mode in ('edge','footprint') else 'cell')
     if mode=='footprint':setup=setup.replace('{} cell g_u_cst_ve_gd_s_0_u_q1','{} cellw g_u_cst_ve_gd_s_0_u_q1')
-    count=1 if mode=='count' else 2
-    sites=['{0 0}','{2 0}'][:count]
+    count=1 if mode=='count' else 3 if mode=='merged' else 2
+    sites=['{0 0}','{2 0}','{4 0}'][:count]
     if mode=='offrow':sites[1]='{2 0.1}'
     if mode=='overlap':sites[1]='{0.5 0}'
     # SOFTCS-EDGE-1122: a wider master (async-reset valid) goes to a site with no bank site under its width;
@@ -73,7 +73,7 @@ proc ff_hits_explicit {args} {return 0}
     call='is_soft_cs_banks {{bank {*g_u_cst_ve_gd_s_0_u_*} {'+' '.join(sites)+'} '+str(width)+' .27}}'
     script=tmp_path/'probe.tcl';script.write_text(setup+TCL+'\nset rc [catch {'+call+'} msg]\nputs "RESULT $rc $writes $is_n $msg"\n')
     run=subprocess.run(['tclsh',str(script)],text=True,capture_output=True,check=True)
-    if mode in ('ok','edge'):assert 'RESULT 0 2 2' in run.stdout, run.stdout
+    if mode in ('ok','edge','merged'):assert 'RESULT 0 2 2' in run.stdout, run.stdout
     else:assert 'RESULT 1 0 0' in run.stdout
 
 

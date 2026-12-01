@@ -168,8 +168,13 @@ proc is_soft_cs_banks {banks} {
       }
       set names [lsort -dictionary $names]
     }
-    if {[llength $names] != [llength $sites]} {error "soft CS bank $id actual mapped count [llength $names] != allocation [llength $sites]"}
+    # SOFTCS-MERGE-1130: synthesis may merge equal native replica flops, so a bank can map to fewer flops than sites (the
+    # spare sites stay free); more flops than sites, or none, is still refused
+    set alloc [llength $sites]
+    if {![llength $names] || [llength $names] > $alloc} {error "soft CS bank $id actual mapped count [llength $names] != allocation $alloc"}
+    if {[llength $names] < $alloc} {puts "OT_SOFT_CS_MERGED $id mapped [llength $names] of $alloc sites"}
     lassign [is_cs_edge_reorder $names $sites $insts $adjuncts $fw $ff_dbu] sites edges
+    set sites [lrange $sites 0 [expr {[llength $names]-1}]]
     foreach nm $names site $sites {
       set i [dict get $insts $nm]; set m [$i getMaster]
       lassign $site x y
@@ -290,8 +295,13 @@ proc is_soft_cs_banks {banks} {
       dict set insts $nm $i; lappend names $nm
     }
     set names [lsort -dictionary $names]
-    if {[llength $names] != [llength $sites]} {error "soft CS bank $id actual mapped count [llength $names] != allocation [llength $sites]"}
+    # SOFTCS-MERGE-1130: synthesis may merge equal native replica flops, so a bank can map to fewer flops than sites (the
+    # spare sites stay free); more flops than sites, or none, is still refused
+    set alloc [llength $sites]
+    if {![llength $names] || [llength $names] > $alloc} {error "soft CS bank $id actual mapped count [llength $names] != allocation $alloc"}
+    if {[llength $names] < $alloc} {puts "OT_SOFT_CS_MERGED $id mapped [llength $names] of $alloc sites"}
     lassign [is_cs_edge_reorder $names $sites $insts {} $fw $ff_dbu] sites edges
+    set sites [lrange $sites 0 [expr {[llength $names]-1}]]
     foreach nm $names site $sites {
       set i [dict get $insts $nm]; set m [$i getMaster]
       lassign $site x y
