@@ -36547,3 +36547,4 @@ FAILED [AUTOPILOT 7021fe697e6e] 2026-12-01 01:38:53 PST AUTOPILOT -> KIT-WAVE-1:
   (F) tt_ctlm: 4_cts (PILOT kit) placement-RC wns -34 / tns -49, routed -98: same CTS->route loss pattern, proof kit running with QC-INT-R3.
   (G) No structural setup class found / owned and running: st_a 8 (QC-STA: artifact + auto hold ECO), fw 5 (QC-FW; hold ECO), su_l1 3 (cla2 CTS 42 ep cland_rsn_i fault -> ft_rsn_o, launch 640 ps inside the landing macro, GRT est -32; DRC pgclear row with QC-INT-R3), native59 (NEAR-MISS pass 2), slw_fe_v1, sle_sc_v1, sle_ctl (SLECTL v3 row), coll_ucie (PHY absent).
   Next: su_c row + proof, coll_core GRT dump, sle_ctl / cbx cl899 / cbf_q00 cl870 census (waiting for epyc7 admission).
+- 2026-12-01 01:50 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: S81 slice_station__t23 PLACE-GP owner explorer-store-r1 (65 min since queued, intel2). 
