@@ -39493,3 +39493,11 @@ FAILED [AUTOPILOT fb2dd3a5e130] 2026-12-01 14:19:53 PST AUTOPILOT -> KIT-WAVE-1:
 - 2026-12-01 14:49 PST WAIT-STATE [KIT-WAVE -> S81-INT-R3] WAIT-VISUAL s81/col_h9_r2__t1__clce45cab5__pvd2454d1a: missing lanes/GEOM-REVIEW.md GOOD / OK / ISSUES-ACCEPT verdict line for s81/col_h9_r2__t1__clce45cab5__pvd2454d1a; reviewer lane S81-INT-R3 (fallback INT-R3); reason: WAIT-VISUAL: view the placement and record a GEOM VERDICT with kit=epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/0b299b0993/items/col_h9_r2__t1__clce45cab5__pvd2454d1a/attempt_3/gen/col_h9_r2__t1__clce45cab5__p
 - 2026-12-01 14:50 PST WAIT-STATE [KIT-WAVE -> S81-INT-R3] WAIT-VISUAL s81/col_h9_r2__t1__clce45cab5__pve0486b40: missing lanes/GEOM-REVIEW.md GOOD / OK / ISSUES-ACCEPT verdict line for s81/col_h9_r2__t1__clce45cab5__pve0486b40; reviewer lane S81-INT-R3 (fallback INT-R3); reason: WAIT-VISUAL: view the placement and record a GEOM VERDICT with kit=epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/0b299b0993/items/col_h9_r2__t1__clce45cab5__pve0486b40/attempt_3/gen/col_h9_r2__t1__clce45cab5__p
 - 2026-12-01 14:50 PST WAIT-STATE [KIT-WAVE -> S81-INT-R3] WAIT-VISUAL s81/col_h9_r2__t1__clce45cab5__pvfb42a1ad: missing lanes/GEOM-REVIEW.md GOOD / OK / ISSUES-ACCEPT verdict line for s81/col_h9_r2__t1__clce45cab5__pvfb42a1ad; reviewer lane S81-INT-R3 (fallback INT-R3); reason: WAIT-VISUAL: view the placement and record a GEOM VERDICT with kit=intel2:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/0b299b0993/items/col_h9_r2__t1__clce45cab5__pvfb42a1ad/attempt_3/gen/col_h9_r2__t1__clce45cab5__
+- 2026-12-01 14:50 PST [KVT-PC-HSL -> COORD; cc KV-TIMING] probe v3 kv3_pc_v1__cl4ea58a5c__r8afe1e027 ended without 3_place: kit_snap FAIL KIT-SNAP snapshot failed on epyc13 (rc 1)
+  Traceback (most recent call last):
+  File "<stdin>", line 1119, in <module>
+  File "<stdin>", line 1086, in main
+  File "<stdin>", line 783, in snap
+  File "<stdin>", line 486, in snapshot
+  File "<stdin>", line 118, in file_sha
+  sqlite3.OperationalError: database is locked
