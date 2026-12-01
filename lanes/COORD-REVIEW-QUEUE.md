@@ -39466,3 +39466,4 @@ FAILED [AUTOPILOT fb2dd3a5e130] 2026-12-01 14:19:53 PST AUTOPILOT -> KIT-WAVE-1:
   [redirect] S81-SERDES-PHY-1116 -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-01 14:38 PST NEEDS-LANE [FAIL-ROUTE-1115 -> COORD] FAIL-CLASS 4e7795d293 s81/place/FLOW tool / Tcl error @place: Error: resize.tcl, N PLACE-HPWL: gl: 1 item(s), no RESULT/ACK from DIE-S81-92 in 39 min: svc_hi_dsdv_svc_pvso_entry__t2_rs. COORD: start or assign a lane for this class; this relay does not repeat (class 4e7795d293).
 - 2026-12-01 14:39 PST HOST-UP epyc13 after 7 min
+- 2026-12-01 14:39 PST KIT-SCAN hourly [PRECHECK-1119 -> COORD, die owners] outgoing-giraffe: s81: 6 kits; FOLD 0; placed scans OK 5, FAILED 1; legs>405 in 5 of 5 (worst dsdv_slice_lepw_mus_LP__t2 14904: u_u_lnlN -> u_u_lep.u.g_rx.dq 1075.8 um); tap skew>=100 ps in 2. Estimator; detail /home/ubuntu/.local/state/precheck-kit-scan.
