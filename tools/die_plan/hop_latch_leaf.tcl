@@ -196,6 +196,11 @@ proc hll_strip {tag latches} {
     puts "OT_HOP_LATCH_STRIP WARN $tag: $found of [llength $insts] repeater names resolve; strip skipped, old repeaters kept"
     return 0
   }
+  # EST-0104-STALE (TOOLCRASH 12-01, kv3_pve CTS control: the crash is inside this remove_buffers, after 'OT_HOP_LATCH_LEAF after_leaf_affinity: 479
+  # latch(es) re-hung' and with no OT_HOP_LATCH_STRIP line; OT_HOP_LATCH_STRIP=0 passes): the latch re-hang, the moves and the tap / leaf passes edit nets
+  # and cell locations through odb, and the resizer's remove_buffers refuses the parasitics those edits left behind ([ERROR EST-0104] inconsistent
+  # parasitics state).  Re-estimate at placement RC first, as the repair_design after this step does.
+  estimate_parasitics -placement
   set before [llength [$blk getInsts]]
   remove_buffers {*}$insts
   set gone [expr {$before - [llength [$blk getInsts]]}]

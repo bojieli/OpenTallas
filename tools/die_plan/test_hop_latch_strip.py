@@ -22,7 +22,11 @@ proc get_cells {args} {
   return $out
 }
 # OpenROAD remove_buffers: rsz::remove_buffers_cmd [get_cells $args]; an empty list removes all buffers
+set ::est_fresh 0
+proc estimate_parasitics {args} { set ::est_fresh 1; lappend ::calls est }
+# the resizer refuses to remove buffers on parasitics older than the netlist edits that preceded it (the re-hang, the latch moves)
 proc remove_buffers {args} {
+  if {!$::est_fresh} { error "\[ERROR EST-0104\] inconsistent parasitics state" }
   lappend ::calls $args
   set c [get_cells $args]
   if {![llength $c]} { set c $::design }
@@ -42,7 +46,7 @@ def run(script):
 
 
 def test_only_the_named_repeaters_are_removed():
-    out = run("proc hll_repeaters {li} { return {b1 b2 b3} }\nputs [hll_strip t {L}]\nputs $::design\nputs [llength [lindex $::calls 0]]\n")
+    out = run("proc hll_repeaters {li} { return {b1 b2 b3} }\nputs [hll_strip t {L}]\nputs $::design\nputs [llength [lindex $::calls 1]]\n")
     assert out[-3:] == ["3", "other1 other2", "3"]
 
 
@@ -55,3 +59,12 @@ def test_unresolved_name_skips_the_strip():
 def test_opt_out():
     out = run("proc hll_repeaters {li} { return {b1} }\nset ::env(OT_HOP_LATCH_STRIP) 0\nputs [hll_strip t {L}]\nputs [llength $::calls]\n")
     assert out == ["0", "0"]
+
+
+def test_parasitics_are_re_estimated_before_the_removal():
+    """EST-0104-STALE: remove_buffers on a netlist edited since the last estimate is an error in the resizer"""
+    out = run("proc hll_repeaters {li} { return {b1 b2} }\nputs [hll_strip t {L}]\nputs $::calls\n")
+    assert out[-2] == "2" and out[-1].split()[0] == "est"
+    src = TCL.read_text()
+    body = src[src.index("proc hll_strip {"):src.index("proc hop_latch_leaf")]
+    assert body.index("estimate_parasitics -placement") < body.index("remove_buffers {*}$insts")
