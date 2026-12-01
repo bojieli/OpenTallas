@@ -2238,6 +2238,8 @@ def cell_cap_block(d, item):
 
 def plan_entry_block(d, item, kind=None):
     """plan-entry kit preflight from the plan probe flags; hard_wrappers opt a hard type back in"""
+    if kind == "core" and item in (d.get("_supplied_core_items") or ()):
+        return "core view already supplied by the adopted plan"
     if item in (d.get("_identity_holds") or {}):
         return "plan block identity held: " + d["_identity_holds"][item]
     f = (d.get("_plan_flags") or {}).get(item)
@@ -14570,7 +14572,7 @@ def _descends(AP):
     return f
 
 
-PROBE_V = 13   # 13 = die_ctx v3 (type-name lists: own membership only); 12 = die_ctx v2 (TYPE-CONTRACT-SPEC 11-24: owned per-port rows whole, provenance text out); DIE-KV-62/types 11-02: bump when the probe output changes (a cached older probe is re-run); 3 = KW-FIX-4 lint
+PROBE_V = 14   # 14 = supplied core views; 13 = die_ctx v3 (type-name lists: own membership only); 12 = die_ctx v2 (TYPE-CONTRACT-SPEC 11-24: owned per-port rows whole, provenance text out); DIE-KV-62/types 11-02: bump when the probe output changes (a cached older probe is re-run); 3 = KW-FIX-4 lint
 #              4 = KW-PROV-1 prov_deps (every planned + noview child of a type) + bound (signed lef/lib per module)
 #              5 = DIE-HBM-89-TGEN unbound (plan buses with no leaf binding: the plan-wrapper gen cannot bind them)
 PROBE_PLAN = Path(BI.__file__).read_text().rsplit("\nif __name__", 1)[0] + f"\nPROBE_V = {PROBE_V}\n" + r'''
@@ -14733,14 +14735,25 @@ try:
            "unbound": unbound, "templates": templates, "templates_error": templates_error, "cell_budget": cell_budget}
     if a.get("core_views"):
         # AUTOBUILD-PIPE-2: pin tables per hard-core module (sha256[:12] of the plan pins_file = views_b2r2 view key)
-        cv = {}
+        cv, supplied = {}, {}
+        source = a.get("supplied_core_source")
         for v in pt.values():
             for c in (v.get("hard_cores") or []) if isinstance(v, dict) else []:
                 if isinstance(c, dict) and c.get("module") and c.get("pins_file"):
                     f = os.path.join(os.path.dirname(a["plan"]), c["pins_file"])
                     h = hashlib.sha256(open(f, "rb").read()).hexdigest()[:12] if os.path.isfile(f) else "missing"
-                    cv.setdefault(c["module"], set()).add(h)
+                    module = c["module"]
+                    cv.setdefault(module, set()).add(h)
+                    if source and h != "missing":
+                        # The KV core builder creates recipes for unresolved plan children.
+                        # Suppress only a pin form supplied at every occurrence.
+                        ready = all(isinstance(c.get(k), str) and c[k] and os.path.isfile(os.path.join(source, c[k]))
+                                    for k in ("lef", "lib"))
+                        key = (module, h)
+                        supplied[key] = supplied.get(key, True) and ready
         out["core_views"] = {m: sorted(x) for m, x in cv.items()}
+        out["supplied_core_items"] = sorted(
+            f"{m}__v{h}" for (m, h), ready in supplied.items() if ready and len(cv[m]) > 1)
     if mode != "raw":
         out.update(block_identity=mode, identities=ids, baseline_identities=baseline)
 except Exception as e:
@@ -14885,6 +14898,8 @@ def plan_names(AP, st, d):
     args = {"plan": d["plan"], "core_views": bool(d.get("core_kit")), "cells_max": SPLIT_CELLS, "cells_dir": str(Path(__file__).resolve().parents[1] / "die_plan"),
             "block_ignore": d.get("block_ignore"), "tt_dir": str(Path(__file__).resolve().parents[1] / "fleet"),
             "bind_rtl": template_bind_rtl(d)}
+    if "kv_core_wave.py" in str((d.get("core_kit") or {}).get("views_cmd", "")):
+        args["supplied_core_source"] = d.get("src")
     if mode != "raw":
         args.update(block_identity=mode, identity_baseline_plan=d.get("identity_baseline_plan"))
     p = AP.rpy(d["gen_host"], PROBE_PLAN, args, timeout=600)
@@ -15705,6 +15720,7 @@ def ensure_plan_view(AP, st, d):
     d["_prov_deps"] = pn.get("prov_deps") or {}
     d["_prov_keys"] = pn.get("prov_keys") or {}
     d["_prov_bound"] = pn.get("bound") or {}
+    d["_supplied_core_items"] = pn.get("supplied_core_items") or []
     d["_plan_dir"] = pn.get("plan_dir") or ""
     d["_plan_types"] = pn.get("types") or []
     return True
@@ -15805,6 +15821,7 @@ def plan_dies(AP, cfg, st, owners, status, hub, probe=True, log=print):
                     d["_prov_deps"] = pn.get("prov_deps") or {}
                     d["_prov_keys"] = pn.get("prov_keys") or {}
                     d["_prov_bound"] = pn.get("bound") or {}
+                    d["_supplied_core_items"] = pn.get("supplied_core_items") or []
                     d["_plan_dir"] = pn.get("plan_dir") or ""
                     names = core_view_names(names, pn.get("core_views"))
                     d["_identity_holds"] = {}
