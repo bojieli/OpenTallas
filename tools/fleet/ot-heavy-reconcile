@@ -1374,6 +1374,21 @@ def peak_history(path=None):
     return h
 
 
+def die_cap(mem, cls, hist=None, floor=None, total=None):
+    """DIECAP_1201: GB cap of a die-class container = max(--mem, DIE_CAP_FLOOR_GB (192: 1.5 x the largest completed kit route, 125 GB,
+    11-25..12-01), 1.25 x the class's largest COMPLETED peak), never above RAM - 64.  Generic wrapper classes carry no measurement."""
+    floor = float(os.environ.get("DIE_CAP_FLOOR_GB") or 192) if floor is None else floor
+    hist = peak_history() if hist is None else hist
+    named = cls and cls not in ("?", "cd") and not cls.startswith("ot-heavy-exit")
+    peaks = hist.get(cls) if named else None
+    cap = max(float(mem), floor, 1.25 * peaks[-1] if peaks else 0)
+    if total is None:
+        total = next((int(l.split()[1]) / 1048576 for l in rd("/proc/meminfo").splitlines() if l.startswith("MemTotal:")), 0)
+    if total > 128:
+        cap = min(cap, total - 64)
+    return math.ceil(cap)
+
+
 # REQ-CHARGE-1122 (COORD 11-23: S81-BKSEL-R7 asked --mem 110, was charged 7 GB from the past peaks of other runs with the same script name,
 # yosys elab OOM-killed rc 137 on epyc10 with 54 GB free): a class (script basename) mixes jobs of very different size.  Only runs launched
 # at >= PEAK_REQ_CMP (default 0.5) x this request describe this job; with fewer than min_n of them the job is charged its request.  So an
@@ -2918,6 +2933,8 @@ if __name__ == "__main__":
         if e and e["n"] + e["live"] and mem > 2 * max(e["peak_gb"], 2):
             print(f"WARN request {mem}G is {mem / max(e['peak_gb'], 0.1):.1f}x the measured peak {e['peak_gb']}G of class "
                   f"'{cls}' (n={e['n']}+{e['live']} live); --mem {e['suggest_gb']} is enough")
+    elif sys.argv[1:2] == ["--die-cap"]:
+        print(die_cap(float(sys.argv[2]), classify(sys.argv[4:])))
     elif sys.argv[1:2] == ["--is-proof"]:
         sys.exit(0 if proof_like(sys.argv[3:], os.getcwd(), ["OT_HEAVY_PRIO=" + os.environ.get("OT_HEAVY_PRIO", "")]) else 1)
     elif sys.argv[1:2] == ["--gate"]:

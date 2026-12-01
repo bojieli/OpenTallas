@@ -138,7 +138,7 @@ def victim_adj(cmdline, age_s, rss_gb):
 
 
 PLAN_DIR = "/var/tmp/ot-heavy"
-PLAN_ADJ = -1000
+PLAN_ADJ = -999     # DIECAP_1201: plan containers are capped; -1000 would livelock at the cap
 PLAN_EXTRA = {"python3", "python"}      # PLANBYPASS_1114: a plan job's helper processes are protected too
 
 
