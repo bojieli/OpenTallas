@@ -77,6 +77,21 @@ def test_digest_reads_compressed_def_strips_export_suffix_and_reuses_pins(tmp_pa
     assert json.loads(out.read_text())["elements"] == first["elements"]
 
 
+def test_digest_carries_related_pairs_to_the_type(tmp_path, monkeypatch):
+    el = tmp_path / "exp" / "dz" / "fa"
+    el.mkdir(parents=True)
+    corner = {"insertion_pinflops": {"min": 50.0, "max": 260.0, "n": 3}}
+    (el / "signoff.json").write_text(json.dumps({"verdict": "SIGNED", "corners": {"tt": corner, "ff": corner}}))
+    (el / "6_final.def").write_text(DEF)
+    (el / "related_pairs.json").write_text(json.dumps({"related_pairs": {"fa_block": [["clk_a", "clk_b"]]}}))
+    out = tmp_path / "digest.json"
+    V.digest(tmp_path / "exp", "dz", out)
+    monkeypatch.setattr(G, "type_pins", lambda P, t: [("d", 0, "M5", 10.0, 0.0, "S")])
+    args, st = V.resolve_types(_plan(early=False), None, tmp_path / "rv", False, [json.loads(out.read_text())])
+    assert st["fa"]["related_pairs"] == 1
+    assert json.loads((tmp_path / "rv" / "related_pairs" / "fa.json").read_text()) == {"related_pairs": {"fa": [["clk_a", "clk_b"]]}}
+
+
 def _plan_tree(tmp_path, view_pins, plan_pins, signed=True):
     raw = _plan(early=False)
     raw["partition_types"]["fa"]["hard_cores"][0]["pins_file"] = "pins/cmod.json"
