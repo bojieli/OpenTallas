@@ -1,0 +1,37 @@
+# Closure sprint handback to Claude, 2026-11-30 22:14 PST
+
+Owner requested the handback. Codex lanes have stopped initiating edits and launches. Admitted stock jobs, exact continuation services, artifacts, and holds are available for pickup. Use the live coordination repository on intel2. The [sprint ledger](../lanes/CLOSURE-SPRINT-1130.tsv) records the family split, and ownership changes start at coordination commit `af5d131b88a`.
+
+## Current release and priorities
+
+- Promoted runtime `11f6dea6835c`. Adopted plans are S81 `c085ccb76d2e`, HEAD W14a `24ed59fea755`, QC r002j `7b32cc67155f`, and KV C2+LOCKUP `c0d7e4edb5e9`. KV applied at 21:36 in `d50b34b53ad`. HBM remains parked.
+- The 22:05 ledger had 492 current-plan and 634 any-plan sign-offs. The latest per-type census had S81 355, HEAD 2, QC 42, and KV 83 unsigned. Preserve 833 ps and the existing publication, timing, detailed-route, merged-layout, and export criteria.
+- At 22:10 the fleet had 85 worker scopes on seven hosts and about 16% aggregate CPU busy in a two-second sample. Epyc2 had zero scopes and 240 GiB scratch, epyc13 had about 3.1 TiB scratch. Admission and scratch floors still apply. Priority is removing the current-runtime S81 bind blocker and staging qualified representative proofs.
+- Latest-only and bind recovery merged. The old hub systemd bridge still overrides Autopilot with `~/.local/state/ot-latest-guard-1130/driver.py` from `zzzzzzz-latest-only-1130.conf`. Inspect the actual worker and guard marker before replacing the bridge. The late-ECO pause was set in `02d4f1122a5`. Verify promotion and ordinary receipt checks before changing it.
+- Relay/reset candidate tooling merged in `ae8e0b0f5cd`. The read-only automation audit and planned four-die scale are under [academic evidence](../evidence/academic-wide-1130). Separate HEAD routed clock diagnostics are in `d086334208c2`. Neither the 565-bit rehearsal nor 1,104-bit bidirectional seam has a composed sign-off yet.
+
+## S81
+
+- One stock c085 rebind was waiting on epyc7 until **22:14 PST** at the final S81 owner check. It gates 66 eligible rows. Inspect intel2 `~/coord/autopilot/log.txt` and the newest `~/coord/autopilot/auto_bind/s81_*.log`. Prior attempt ended under systemd SIGTERM. No manual duplicate was launched.
+- FormG2 HP plan `1875caac14b7`, source `47de5ed38927`, passed strict bind 403/403, LATCHECK 947/947, and topology 330/330 on 9cd. Publication failed at two DSDV GENDRY rows, `dsdv_slice_lepe_nh_mus_LP__t1` and `dsdv_slice_lepw_mus_LP__t2`, because the selected signed `ot_s81_mu72_lnland_nst` view lacks measured `ck_k` insertion. Gate log intel2 `~/tmp/s81int_r3/pg_formG2_hp9cd.out`. Exact signed ODB `epyc7:/srv/opentallas-scratch2/claude/die-s81-51/sign/lnland_nst_h2P/eco_m0/i3/run/results/asap7/kl_ot_s81_mu72_lnland_nst_h2P/base/6_final.odb`, SHA `394a4bcc32e74b0ed852ef8bfa7f1c74c9f1edbe90b1691e82ad9a7ce7ab55f3`. Local SPEF/SDC pruned. Recover matching archive evidence or extract from exact ODB and use stock per-clock-pin measurement before current-runtime requalification. The 144 crs4-independent columns are separate from the 72 crs4-bearing types.
+- Crs4 r3 epyc9 `codex-s81-crs4-lgate-pilot-11f-1130` and its merged-layout follower are active. Native DEADIN reproof matched 36 declarations and four dependencies, and the signed parameter form `LFACE=0/LGATE=1` was traced to the signed ODB. Strict bind, latency and route pending. Canonical `a7197f8042a1`.
+- DSDV t5 stock repair and GRT continuation are recorded in `86e1cd00fad`. Separate LPAD, leaf broadcast, SVC, and SerDes lanes retain receipts. Of the 45 silent SETTLE holds, 34 are columns, eight svc_lo and three svc_hi. SVC owns the service rows. Avoid re-running the superseded d8 probes.
+
+## QC and HEAD
+
+- `tt_ctlm` full gate LAT 1922/1922. New exact GRT controller `qc-tt-r002j-11f6-proof` is running on epyc13, reaching gen_lint at handback. Candidate `e6019e6cec72`. Byte-compared launch tools confirmed the release change is controller-only for this proof. Record `72c10df6512d`.
+- Four formerly unowned QC types now have owners. FW east `sle_fw_v1__cl9d029624` held at exact placement with 679 collapsed relay legs and a 4,938-sink tap, west `slw_fw_v1__clf51c11d8__cl592e3d37` attempt 7 active. Claim `88328383f08b`. East is still skipped under its credited base. Rebased selector `c017d42a10b1` is unpublished. Patch preserved at intel2 `~/tmp/codex-claude-handoff-1130/qc-resign-credited-current-1130-handoff.patch`, SHA `3a54107363ab57d9c5d3ba524f8e3b4b79c642d5f4a98cadd5d2d7728e24f055`. Round out the sparse test checkout before review.
+- QC-INT-R3 owns `sle_ctl__cla4f6f12f` a9 progressing GPL on epyc7 and `slw_fe_v1__clfe325744__cl08d14f0d` a7 held at placement. SLECTL v3 row `c7628ba65d82` passed on r002h2 and is absent from r002j. FEV1 three zero-cycle seat ops are in epyc10 `QC-R3-FEV1/recovery_1130`. Both new gate wrappers need a verified native `OT_BIND_YOSYS` or the stock materialized fork. Preserve existing attempts.
+- QC CB claim `d3abaa8cddd`. Exact `cbx_q10__cl94a12200_h` in-memory latch/pad repair measured TT core violations 20→0 and WNS −128.18→+29.26 ps, FF core still clean and design FF −65.71 ps unchanged. Two guarded ops `343eb6c44623` in epyc13 `QC-R3-NKIF/resume_cl94_1130`, pending physical gate. Separate bc_i32 gate Ready but GRT generation misses plan-relative feed/region files. CBF/CBN joint rows and physical receipts stay in epyc7 `codex-qc-cb-structural-1130`.
+- HEAD 21:14 wave already launched seven exact W14a kits. All seven now require a revised form after placement review. No eligible unstarted dispatch at handback. Only `hd_lep0N` and `hd_lep0N_w` are unsigned, with independent structural proof lanes. Admission record `071c7978e6e`.
+
+## KV
+
+- C2 live with 63 running and 4 generation failures at 22:07. Fixed obsolete full-check pilot name to exact `kv3_sys_c` in `92bb9cf58da`. Hub unit `codex-kv-c2-current-full-pilot-1130` active, final verdict pending. The four false generation requests are supplied LEF+Liberty variants of `kv3_head_eighth_e2` and `ot_qwen_tp8_pv_join_t`, 110 placements total. Narrow selector fix `1bf8da3f4e0` passed 27 tests, local unpublished intel2 worktree `/srv/opentallas-scratch2/claude/kv-int-r4/codex-kv-supplied-cores-1130`. The HOPS_300 census had 28 findings, its hold command returned rc1 and live hold_items is empty. 23 have current running rows.
+- Independent HG/HGI notch r3 gate epyc9 `kv-hg-ft3-notch-gate-r3-1130`, worker `oth-ubuntu-2266579-1796105598`, and one conditional `kv-hg-ft3-notch-grt-r3-1130`. Work dir `/srv/opentallas-scratch2/claude/KV-HGHI-CLOSURE-1130`. Exact 73 declared generated tap-annotation changes are checked against 136 unchanged release assignments, 96 landing-clock records and 24 reset branches. READY and GRT pending. Record `7aa77db2621`.
+- Of 24 silent PC reset rows, KV-INT-R3 owns 22 operational rows, and BLK-KV-SOFTRST owns two exact reset proofs, record `cd2babeb3e2`. Calibrated cl7f r8e7d31598 plan visual GOOD `782eb88daf9`, still prelint at last read. v3 remains on D29 hold. PV reset and KV-STREET remain separate.
+
+## Infrastructure
+
+- AGIdock expanded 15,000→16,000 GB and online ext4 resize verified. Billing ticket `tkt_01M8P3Y0SEWQWMT0NCYG8XCWMK` requests project quota 20,000 GB. Exporter resumed. Verify ticket before further resize.
+- Owner-approved epyc7 public DeepSeek weights cache reclaim freed 475.24 GiB. The 83 W17 golden files were byte-verified. Pinned restore instructions and fixture disposition are in `d9521231e3f7`.
