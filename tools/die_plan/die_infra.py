@@ -803,7 +803,7 @@ def strip_route(v, keep_reset=False):
     """route.v with every die signal connection removed (clock-alone kit) or only the legacy reset spine removed."""
     if keep_reset:
         return v
-    return re.sub(r"\(\s*\.arst_n\(rst_n\)[^;]*\);", "();", v)
+    return re.sub(r"(?m)^(\s*[\w$]+\s+[\w$]+\s*)\(\s*\.[^;]*\);", r"\1();", v)   # every instance, any netlist form
 
 
 def cmd_clockkit(a):

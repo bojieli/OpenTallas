@@ -67,3 +67,24 @@ def test_relay_chain_mutants_fail(mutant):
     if mutant=='no_fed_by':c['nodes'][1].pop('fed_by')
     if mutant=='relay_root':c['nodes'][2]['root']=True
     assert SP.check(p,c)['errors']
+
+
+def test_rehome_feeds_each_stage_from_the_nearest_declared_raw_export(monkeypatch):
+    p, c = fixture()
+    uses = p.clock['landing_network']['start_tree']['uses']
+    uses.append(dict(part='old', pin='rst_start_raw_9', net='wr_old__rst_start_raw_9'))
+    p.parts = {'near': dict(type='T'), 'old': dict(type='T')}
+    raw = dict(clock=dict(landing_network=dict(start_tree=dict(uses=uses, open=[]))))
+    monkeypatch.setattr(SP.S, 'Plan', lambda *a: p)
+    monkeypatch.setattr(SP, 'declared_raw_exports', lambda P: [('near', 'rst_start_raw_0', [60, 0, 60, 0], 7),
+                                                               ('old', 'rst_start_raw_9', [900, 0, 900, 0], 3)])
+    stages = dict(root_settle=88, stages=[dict(id='a', root=True, rect_um=[0, 0, 4, 1]),
+                                          dict(id='b', root=False, rect_um=[50, 0, 54, 1])])
+    out, doc, rep = SP.rehome_reset(raw, stages)
+    st = out['clock']['landing_network']['start_tree']
+    assert [s['reset_source']['part'] for s in doc['stages']] == ['near', 'near']
+    assert {(u['part'], u['pin']) for u in st['uses']} == {('real', 'cland_tstart_in'), ('near', 'rst_start_raw_0')}
+    assert st['open'] == [dict(part='old', pin='rst_start_raw_9')]
+    assert rep['exports_used'] == 1 and rep['over_reach'] == 0 and rep['max_hop_um'] <= 405
+    assert rep['settle_guard_ok'] and rep['raw_release_span'] == 0 and not rep['phase_timing_qualified']
+    assert 'reset_source' not in stages['stages'][0] and len(raw['clock']['landing_network']['start_tree']['uses']) == 2
