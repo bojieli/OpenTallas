@@ -6427,7 +6427,10 @@
     "kv3_hg_v1p5@1:fix=7cbd616dbbc",
     "kv3_pv_v3ne@3:fix=f0618be58984",
     "kv3_pv_v4e@4:fix=f0618be58984",
-    "kv3_pv_v6e@5:fix=f0618be58984"
+    "kv3_pv_v6e@5:fix=f0618be58984",
+    "kv3_hg@2:fix=a66f248cdac1",
+    "kv3_hgi@2:fix=a66f248cdac1",
+    "kv3_hgi_v2__cle0015330@2:fix=a66f248cdac1"
    ],
    "hold_release_on": {
     "kv3_hg*": "event_adopt:KV-D28",
