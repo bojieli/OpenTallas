@@ -1143,7 +1143,8 @@
     "kv3_pv_v2e": {
      "OT_GEN_M8_GRANT": "1",
      "OT_PLACE_MAX_FANOUT": "32",
-     "OT_TOOLPLACE": "0"
+     "OT_TOOLPLACE": "0",
+     "OT_SIGNED_VIEW_SHA": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_pvrx_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/signed_view_sha_kv.json"
     },
     "kv3_pv_v2ne": {
      "OT_GEN_M8_GRANT": "1",
@@ -1157,12 +1158,14 @@
     "kv3_pv_v3ne": {
      "OT_GEN_M8_GRANT": "1",
      "OT_LAND_RESERVE": "1",
-     "OT_PLACE_MAX_FANOUT": "32"
+     "OT_PLACE_MAX_FANOUT": "32",
+     "OT_SIGNED_VIEW_SHA": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_pvrx_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/signed_view_sha_kv.json"
     },
     "kv3_pv_v4e": {
      "OT_GEN_M8_GRANT": "1",
      "OT_PLACE_MAX_FANOUT": "32",
-     "OT_TOOLPLACE": "0"
+     "OT_TOOLPLACE": "0",
+     "OT_SIGNED_VIEW_SHA": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_pvrx_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/signed_view_sha_kv.json"
     },
     "kv3_pv_v4ne": {
      "OT_GEN_M8_GRANT": "1",
@@ -1180,7 +1183,8 @@
     },
     "kv3_pv_v6e": {
      "OT_GEN_M8_GRANT": "1",
-     "OT_PLACE_MAX_FANOUT": "32"
+     "OT_PLACE_MAX_FANOUT": "32",
+     "OT_SIGNED_VIEW_SHA": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_pvrx_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/signed_view_sha_kv.json"
     },
     "kv3_pv_v6ne": {
      "OT_GEN_M8_GRANT": "1",
