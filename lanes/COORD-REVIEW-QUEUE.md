@@ -38778,3 +38778,4 @@ FAILED [AUTOPILOT f35909c7fd51] 2026-12-01 10:48:05 PST AUTOPILOT -> KIT-WAVE-5:
 - 2026-12-01 11:18 PST NEEDS-ACTION [OT-TOOLS-SYNC -> Bojie Li] rt/current replay FAILED on main c34823bf04d3, current stays 01258f42be85 (attempt 1/3): tools/autopilot/test_publish_apply.py::test_bind_first_observes_remote_scope_and_still_stops_stalled_launch[False]
 - 2026-12-01 11:18 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 01258f42be85: exit 6 (see /home/ubuntu/merge-queue/log)
 - 2026-12-01 11:20 PST KIT-SCAN hourly [PRECHECK-1119 -> COORD, die owners] civil-redfish: s81: 1 kits; FOLD 1 (ot_s81sl_leaf__t24__cl81374cd8); placed scans OK 0, FAILED 0; legs>405 in 0 of 0; tap skew>=100 ps in 0. Estimator; detail /home/ubuntu/.local/state/precheck-kit-scan.
+- 2026-12-01 11:21 PST STATE [OT-TOOLS-SYNC] replay ok after 1 failures: main c34823bf04d3 passes (earlier failing: c34823bf04d3)
