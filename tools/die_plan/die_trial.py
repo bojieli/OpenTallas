@@ -4977,6 +4977,27 @@ def regen_route_netlist(plan_path, kit, out, bound_top=None, landing_infra=None,
     return rec
 
 
+def clear_start_anchors(P, abstracts, anchors):
+    """imported START provider anchors that would touch a block pin (a short in the die route) are moved to the nearest
+    clear spot: sets anchors[name]['origin_um'] for those.  -> number moved."""
+    import abut_netlist as AN
+    import landing_route
+    smod = standin_module_names(P)
+    macros = AN.lef_macros(landing_route.start_route_lef(anchors.values()))
+    for m in set(smod.values()):
+        f = Path(abstracts) / f"{m}.lef"
+        if f.is_file():
+            macros.update(AN.lef_macros(f.read_text()))
+    blocks = {n: (smod[p["type"]], tuple(round(v * 1000) for v in p["origin_um"]), p.get("orient", "R0"))
+              for n, p in P.parts.items() if smod[p["type"]] in macros}
+    rows = {n: (landing_route.start_macro(a["rect_um"]), tuple(round(v * 1000) for v in a["rect_um"][:2]))
+            for n, a in anchors.items()}
+    moved = AN.clear_anchor_origins(rows, macros, blocks)
+    for n, o in moved.items():
+        anchors[n]["origin_um"] = [o[0] / 1000, o[1] / 1000]
+    return len(moved)
+
+
 def abutted_pin_check(P, type_pin_xy=None, tol=1e-3):
     """INFRA-FIRST-QC-R21: every bit of every ABUTTED partition<->partition port (no die channel) must land on the
     SAME die point and layer from both sides, using the TYPE pin tables (gen_phys.type_pins, taken from each type's
@@ -5721,7 +5742,8 @@ def grt_tcl(P, out, coarse, lefs, reserve, adjust, monitor_relays=None, start_an
             x, y = monitor_route_origin(relay)
             t.append(f'ot_place {inst} {gen_phys._um(x)} {gen_phys._um(y)} R0')
     for inst, a in sorted((start_anchors or {}).items()):
-        t.append(f"ot_place {inst} {gen_phys._um(a['rect_um'][0])} {gen_phys._um(a['rect_um'][1])} R0")
+        x, y = a.get('origin_um') or a['rect_um'][:2]
+        t.append(f"ot_place {inst} {gen_phys._um(x)} {gen_phys._um(y)} R0")
     if reset_relays:
         from reset_route import relay_origin
         for inst, relay in sorted(reset_relays.items()):
@@ -6481,6 +6503,7 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
         meta['landing_infra']['monitor_scope'] = 'route-only access anchors; actual timed relay cells and PDN required'
     anchors = landing.get('start_anchors', {}) if landing else {}
     if anchors:
+        meta['landing_infra']['start_anchors_moved_off_block_pins'] = clear_start_anchors(P, out / 'abstracts', anchors)
         (out / 'abstracts' / 'landing_start_anchors.lef').write_text(landing_route.start_route_lef(anchors.values()))
         (out / 'grt' / 'landing_start_anchors.json').write_text(json.dumps(anchors, indent=1) + '\n')
         meta['landing_infra'].update(start_route_anchors=len(anchors), start_edges=landing['start_edges'],
