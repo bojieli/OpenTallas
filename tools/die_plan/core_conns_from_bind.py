@@ -270,12 +270,21 @@ def parse(txt):
     return assigns, insts
 
 
-def trace(plan, tn, text, repo=None):
+ID_CELLS = ('ot_dp_id_add', 'ot_dp_id_rot')
+
+
+def trace(plan, tn, text, repo=None, id_cells=False):
     """Trace every actual port bit through wiring/known transport only.
 
     Physical LEF directions determine hard-core producers and consumers; an
     unknown or ambiguous core stays unresolved rather than acquiring false
     connections from its name or another core's input.
+
+    id_cells (C-PC-PHY-INGRESS, KV-PCIN 11-29): also pass through the position-ID plan cells of rtl/lib/ot_dp_id.sv
+    (ot_dp_id_add y = a + K, ot_dp_id_rot y = rotate(a) / o = a[W-1:0]; pure wiring / constant adders, no state) as
+    0-stage transport, bit-positional (an adder's carry is local logic; every bit comes from the same bus).  Off by
+    default: only the core-pin ingress measure (wire_pipe ingress) needs the lane pad -> ID cell -> core pin legs
+    (pc_v1 u_lpad_i_idpc_Q_N_y -> u_u_id_pc3 -> u_kvpc3.pc__pc, -1166 ps at CTS, invisible to the trace before).
     """
     t = plan['partition_types'][tn]
     sections = _module_sections(text)
@@ -315,6 +324,20 @@ def trace(plan, tn, text, repo=None):
     core_outputs = defaultdict(set)
     unknown = []
     for mod, inst, ports, D in insts:
+        if id_cells and mod in ID_CELLS:
+            a,_ = bits(ports['a'], inst+'.a') if ports.get('a') else ([], False)
+            pairs = []
+            if mod == 'ot_dp_id_add':
+                if ports.get('y'): pairs = align_bits(bits(ports['y'], inst+'.y')[0], a)
+            else:
+                wm = re.search(r'\.W\s*\(\s*(\d+)\s*\)', params.get(inst, ''))
+                w = int(wm[1]) if wm else 1
+                if 0 < w <= len(a):
+                    if ports.get('y'): pairs += align_bits(bits(ports['y'], inst+'.y')[0], a[-w:] + a[:-w])   # MSB-first
+                    if ports.get('o'): pairs += align_bits(bits(ports['o'], inst+'.o')[0], a[-w:])
+            for q_, d_ in pairs:
+                if q_ is not None and d_ is not None: producers[q_].append((d_, 0, inst))
+            continue
         relay = mod=='ot_s81_rly' or bool(re.fullmatch(r'dsfd_rly_\d+_(SN|SW|WS)',mod))
         seam = mod=='ot_pl_seam_r_plq'
         # DIE-S81-92 r228: seam WRITE sides are wiring to the out face flop: ot_pl_seam_w_pl = per-chunk AND gate

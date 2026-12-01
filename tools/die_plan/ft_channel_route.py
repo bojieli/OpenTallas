@@ -387,7 +387,7 @@ def attempt(P, raw, tn, a, sel, order, ban, add):
         if not place_slot(P, raw, tn, s, g, path, add, lim_touch, r, ban):
             return False, slots, added, [], s["name"]
         if r.get("added"):
-            added.append((r["added"], r["lane_rows"]))
+            added.append((r["added"], r["lane_rows"], r["slot"]))
     left = over(t, a.per_um, a.max)
     return not left, slots, added, left, None
 
@@ -418,16 +418,17 @@ def fix_type(P, raw, tn, a, rec):
                 tried.add(tuple(order))
                 ok, slots, added, left, bad = attempt(P, raw, tn, a, sel, order, ban, add)
                 if ok:
-                    for n, lids in added:
+                    for n, lids, sn in added:
                         for lid in lids:
                             row = raw["latency"]["lanes"][lid]
                             for fld in ("stations", "cycles", "natural"):
-                                row[fld] = int(row[fld]) + n
+                                row[fld] = int(row[fld]) + n * SF.slot_crossings(P, lid, tn, sn)
                     for s in sel:
                         s["note"] = (s.get("note", "") + " | ft_channel_route 11-17: re-slotted by channel capacity").strip(" |")
                     rec.update(ok=True, slots=slots, rerouted=names, over_after=0, passes=it + 1,
                                worst_after=round(max(u for _, _, u in all_channels(t, a.per_um)), 3),
-                               stations_added=sum(n for n, _ in added), cycles_added=sum(n * len(l) for n, l in added))
+                               stations_added=sum(n for n, _l, _s in added),
+                               cycles_added=sum(n * SF.slot_crossings(P, lid, tn, s_) for n, l, s_ in added for lid in l))
                     return True
                 rec.setdefault("attempts", []).append(dict(rerouted=names, add=add, order=list(order), slots=slots, over_left=[
                     dict(x=[round(r[0], 2), round(r[2], 2)], y=[round(r[1], 2), round(r[3], 2)], bits=b, util=round(u, 3))

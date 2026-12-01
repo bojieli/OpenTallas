@@ -538,6 +538,19 @@ def test_grt_bal_restores_latency_harmful_legal_repeat(tmp_path):
     assert "OT_CLK_LEAF_REPEAT grt done: 1 nets repeated, 0 repeaters" in out
 
 
+def test_grt_bal_restore_skipped_when_names_do_not_resolve(tmp_path):
+    # P-REMOVE-BUFFERS-EMPTY-WIPES: an unresolved selection would make stock remove_buffers remove every buffer
+    global BAL_MOCK
+    saved = BAL_MOCK
+    BAL_MOCK = saved.replace("proc get_cells {args} { return [lindex $args end] }", "proc get_cells {args} { return {} }")
+    try:
+        out, log = bal(tmp_path, 140.0, slew=300.0)
+    finally:
+        BAL_MOCK = saved
+    assert "grt bal restore SKIPPED: 0 of 2 repeaters resolve" in out
+    assert not any(x.startswith("remove_buffers") for x in log)
+
+
 def test_grt_bal_keeps_drv_forced_repeat(tmp_path):
     # unrepeated slew 358 > 320: the repeat is a DRV fix, kept even though later (its tree goes to the sibling balance)
     out, log = bal(tmp_path, 140.0, slew=358.0)

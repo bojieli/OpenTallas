@@ -35,7 +35,7 @@ Never modifies or deletes an existing archive file: new units only, <unit>.parti
   auto_export.py rtx-pull [--hub intel2]                                        (rtx-pro)
   auto_export.py view-packs                                                     (hub; started by finish(), one at a time)
 """
-import argparse, collections, fcntl, hashlib, json, os, re, shlex, shutil, socket, subprocess, sys, time
+import argparse, collections, datetime, fcntl, hashlib, json, os, re, shlex, shutil, socket, subprocess, sys, time
 
 HOME = os.path.expanduser('~')
 STATE = os.environ.get('OT_AUTO_EXPORT_STATE', os.path.join(HOME, '.local/state/ot-auto-export'))
@@ -47,7 +47,7 @@ AGI = ['ssh', '-i', os.path.join(HOME, '.ssh/agidock_ot'), '-o', 'IdentitiesOnly
        '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=20', 'ubuntu@155.103.253.53']
 SSH = ['ssh', '-o', 'ControlPath=none', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=20']
 # FLOW-FLEET-R1 11-22 (FABLE-FLOW-0000 F9): intel2 is a build host too (capped); its own spool was never read (45 files, oldest 10:40)
-HOSTS = ('intel1', 'intel2', 'epyc2', 'epyc7', 'epyc8', 'epyc9', 'epyc10', 'epyc11', 'epyc12')
+HOSTS = ('intel1', 'intel2', 'epyc2', 'epyc7', 'epyc8', 'epyc9', 'epyc10', 'epyc13')
 SPOOL_RETRY_AGE_S = float(os.environ.get('OT_AUTO_EXPORT_SPOOL_RETRY_H', 2)) * 3600   # F9: older -> retried once, then set aside
 SPOOL_ASIDE_AFTER_S = 600                                                               # the retry gets at least one more drain
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "fleet"))
@@ -65,8 +65,39 @@ def say(*a):
 
 
 # ---- 1. hook / enqueue (build host) -----------------------------------------------------------------------------------
+def r_minimal_measured(rec):
+    """-> '' or the reason a record's own numbers fail R-MINIMAL (SHARED-GATES 11-29, FABLE-FLOW 2.25).  In an INDEX row FF is checks.hold_ff.wns_ps, the
+    HOLD slack at the FF corner (TT is checks.setup_tt.wns_ps, setup).  R-MINIMAL: route DRC 0, TT setup >= -42 ps, INTERNAL FF hold >= 0.  A hold
+    miss that starts only at input ports is deferred to the parent (hold_ff.verdict PASS + port_only_needs_parent, tools/fleet/count_signoff.py
+    legacy_rminimal), so a negative hold_ff.wns_ps is refused unless the record itself says it is port-only and passed.  Unmeasured numbers do not
+    refuse here (the sign-off judge already stamped the verdict); a definite violation does.  Same text is inside PROBE (remote unit())."""
+    ch = rec.get('checks') or {}
+    def num(x):
+        try:
+            x = float(x)
+        except (TypeError, ValueError):
+            return None
+        return x if abs(x) < 1e6 else None
+    st, hf = ch.get('setup_tt') or {}, ch.get('hold_ff') or {}
+    tt, ff = num(st.get('wns_ps')), num(hf.get('wns_ps'))
+    drc = (ch.get('drc') or {}).get('count') if isinstance(ch.get('drc'), dict) else (rec.get('route') or {}).get('drc')
+    if drc is not None and num(drc) not in (None, 0.0):
+        return 'DRC %s != 0' % drc
+    if tt is not None and tt < -42.0:
+        return 'TT setup %s < -42 ps' % tt
+    if ff is not None and ff < 0.0 and not (hf.get('verdict') == 'PASS' and hf.get('port_only_needs_parent') is True):
+        return 'FF hold %s < 0 (internal)' % ff
+    return ''
+
+
+def ff_text(u):
+    """FF hold figure of a unit for INDEX / post lines; a negative figure that is port-start only says so (FF is the hold slack, input-port starts included)"""
+    ff = u.get('ff')
+    return '%s (hold, input-port starts only; internal >= 0)' % ff if isinstance(ff, (int, float)) and ff < 0 else ff
+
+
 def r_minimal_pass(rec):
-    return rec.get('profile') == 'minimal' and rec.get('verdict') == 'SIGNED'
+    return rec.get('profile') == 'minimal' and rec.get('verdict') == 'SIGNED' and not r_minimal_measured(rec)
 
 
 def private_report(signoff):
@@ -138,8 +169,89 @@ def diagnostic_signoff(so, record, odb_sha=None):
         return False
 
 
-def unit(so, hint=None):
-    if private_report(so):
+def r_minimal_measured(rec):
+    ch = rec.get("checks") or {}
+    def num(x):
+        try: x = float(x)
+        except (TypeError, ValueError): return None
+        return x if abs(x) < 1e6 else None
+    st, hf = ch.get("setup_tt") or {}, ch.get("hold_ff") or {}
+    tt, ff = num(st.get("wns_ps")), num(hf.get("wns_ps"))
+    drc = (ch.get("drc") or {}).get("count") if isinstance(ch.get("drc"), dict) else (rec.get("route") or {}).get("drc")
+    if drc is not None and num(drc) not in (None, 0.0): return "DRC %%s != 0" %% drc
+    if tt is not None and tt < -42.0: return "TT setup %%s < -42 ps" %% tt
+    if ff is not None and ff < 0.0 and not (hf.get("verdict") == "PASS" and hf.get("port_only_needs_parent") is True): return "FF hold %%s < 0 (internal)" %% ff
+    return ""
+def foreign_local_odb(rec, so):
+    """True when a foreign-host record's inputs.odb is a local, unmodified-since-the-record 6_final.odb inside the record's own tree (guard rule, see unit())"""
+    try:
+        inp = rec.get("inputs")
+        odb = inp.get("odb") if isinstance(inp, dict) else None
+        if (not isinstance(odb, str) or not os.path.isabs(odb) or os.path.basename(odb) != "6_final.odb"
+                or os.path.islink(odb) or not os.path.isfile(odb)):
+            return False
+        ro = os.path.realpath(odb)
+        kit = inp.get("kit") if isinstance(inp.get("kit"), str) and os.path.isdir(inp["kit"]) else os.path.dirname(os.path.dirname(os.path.realpath(so)))
+        rk = os.path.realpath(kit)
+        if rk == "/" or os.path.commonpath((rk, ro)) != rk:
+            return False
+        if os.path.getmtime(odb) > os.path.getmtime(so) + 2:
+            return False
+        carried = rec.get("odb_sha256") or inp.get("odb_sha256")
+        if carried:
+            h = hashlib.sha256()
+            with open(odb, "rb") as f:
+                for b in iter(lambda: f.read(1 << 22), b""): h.update(b)
+            if h.hexdigest() != carried: return False
+        return True
+    except (OSError, ValueError, AttributeError, TypeError):
+        return False
+def known_defect(rec, sod, kit, dbd, sha_of):
+    """OWNER 11-29: signed off = routed, viewable, passing timing, NO KNOWN DEFECT.  The defect field of an export, from checks that already ran
+    (nothing is run here, nothing is blocked): open supply terminals of the PG census; a routed LEC of THIS netlist with proven differences
+    (NOT EQUIVALENT with differing points) or with kept registers missing (KEEP FAIL).  UNPROVEN / incomplete / absent LEC is not a defect, and an
+    EQUIVALENT proof of the same netlist clears an older failure.  -> (class or '', evidence)"""
+    pg = (rec.get("checks") or {}).get("pg") or {}
+    n = pg.get("open_terms") if isinstance(pg, dict) else None
+    if isinstance(n, int) and n > 0:
+        return "C-PG-OPEN-SUPPLY", "pg census: %%d open supply terminals (%%s)" %% (n, str(pg.get("first"))[:120])
+    gate = os.path.join(dbd, "6_final.v")
+    if not os.path.isfile(gate):
+        return "", ""
+    gm, gs, found = os.path.getmtime(gate), None, []
+    roots = [r for r in (sod, os.path.dirname(sod), kit, os.path.dirname(dbd)) if r and os.path.isdir(r)]
+    for q in sorted({p for r in roots for pat in ("lec.json", os.path.join("lec_routed*", "lec.json"), os.path.join("lec", "lec.json"))
+                     for p in glob.glob(os.path.join(r, pat))}):
+        try:
+            j = json.load(open(q))
+            ns = j.get("netlist_sha256")
+            if ns:                        # the proof names its netlist by sha ...
+                gs = gs or sha_of(gate)
+                if ns != gs:
+                    continue
+            else:                         # ... or (older LEC) by path, not older than the netlist; anything else is no evidence against this record
+                nl = str(j.get("netlist") or "")
+                cand = [nl] if not nl.startswith("/work/") else [os.path.join(k, nl[6:]) for k in (os.path.dirname(os.path.dirname(q)), kit) if k]
+                if not (nl and os.path.getmtime(q) >= gm and os.path.realpath(gate) in [os.path.realpath(c) for c in cand]):
+                    continue              # /work is the kit directory inside the LEC container
+            if not j.get("partition"):
+                found.append((os.path.getmtime(q), j, q))
+        except (OSError, ValueError, AttributeError):
+            continue
+    if not found or any(j.get("verdict") == "EQUIVALENT" for _t, j, _q in found):
+        return "", ""
+    _t, j, q = max(found, key=lambda x: x[0])      # the newest proof of this netlist decides: a later UNPROVEN supersedes an older difference
+    c = j.get("counts") or {}
+    v = j.get("verdict")
+    if v == "NOT EQUIVALENT" and isinstance(c.get("differs"), int) and c["differs"] > 0:
+        return "C-LEC-PROVEN-DIFF", "%%s: %%d of %%s compare points proven different" %% (q, c["differs"], c.get("compare_points"))
+    if v == "KEEP FAIL":
+        return "C-KEPT-REGISTER-MISSING", "%%s: KEEP FAIL (kept registers missing from the netlist)" %% q
+    return "", ""
+def unit(so, hint=None, counted=False):
+    # counted=True: the release counter already credits this record (its pending-archive list, or a released hold), so the export judges only the
+    # record's own numbers (OWNER 11-29: routed + viewable + passing timing; verdict string / probe-through / port hold / LEC are metadata).
+    if not counted and private_report(so):
         return dict(signoff=so, err="DO_NOT_COUNT sign-off")
     try:
         raw = open(so, "rb").read(); rec = json.loads(raw)
@@ -147,15 +259,24 @@ def unit(so, hint=None):
         return dict(signoff=so, err="unreadable: %%s" %% str(e)[:120])
     o = dict(signoff=so, record=hashlib.sha256(raw).hexdigest(), name=rec.get("name"), generated=rec.get("generated"),
              rec_host=rec.get("host"), profile=rec.get("profile"), verdict=rec.get("verdict"), hint=hint or {})
-    if os.path.basename(so) == "diagnostic_signoff.json" or diagnostic_signoff(so, o["record"]):
+    if not counted and (os.path.basename(so) == "diagnostic_signoff.json" or diagnostic_signoff(so, o["record"])):
         o["err"] = "diagnostic sign-off receipt"; return o
-    if not (rec.get("profile") == "minimal" and rec.get("verdict") == "SIGNED"):
+    if not counted and not (rec.get("profile") == "minimal" and rec.get("verdict") == "SIGNED"):
         o["err"] = "not R-MINIMAL SIGNED"; return o
+    _why = r_minimal_measured(rec)
+    if _why:
+        o["err"] = "R-MINIMAL measured: " + _why; return o     # SHARED-GATES 11-29 (2.25): never exported as signed
     if rec.get("host") and rec.get("host") != HN:
         # FLOW-FLEET-R1 11-22: the autopilot RELOCATES a signed kit to <host>:.../autopilot/closed/<die>/<item>__<sha>/ (record written on the build host it
         # ran on, often the hub); the original is then gone, and skipping every copy left those sign-offs unexported (pending_archive for 14-19 h).
         # A closed relocation is authoritative: export it; duplicates are still dropped by the ODB sha256 (INDEX / ledger).
-        if "/autopilot/closed/" not in so:
+        # FLEET-OPS-R5 11-29 (COORD, job 38ac7c6f1e1c): a foreign-host record whose producer kit is gone but whose exact final DB sits on THIS host is
+        # the only copy of a signed result (epyc10 kit of slice_station__t42__clcf44e680, producer key-cardinal/intel1 deleted); skipping it left it
+        # unexported and the delete guard held the kit.  Accepted by the same rule the delete guard's sealed-return branch uses
+        # (ot_delete_guard.own_signed_records: inputs.odb absolute, basename 6_final.odb, not a symlink, a local file, inside the record's own tree), plus
+        # (1) the DB is not newer than the record (written before it), (2) a sha256 the record carries for its DB (odb_sha256) must equal the local file's.
+        # A record whose DB is not local, is outside its kit, or whose sha does not match is still skipped as a copy.
+        if "/autopilot/closed/" not in so and not foreign_local_odb(rec, so):
             o["err"] = "record of host %%s (copy)" %% rec.get("host"); return o
         o["copy_of"] = rec.get("host")
     inp = rec.get("inputs") or {}
@@ -166,11 +287,24 @@ def unit(so, hint=None):
             d = os.path.dirname(d)
             if os.path.isfile(os.path.join(d, "base", "6_final.odb")):
                 odb = os.path.join(d, "base", "6_final.odb"); break
+    if (not odb or not os.path.isfile(odb)) and inp.get("design"):
+        # a sealed job: the record names paths inside its sandbox; the DB lies beside the sign-off directory, <work>/run/results/<platform>/<design>/base,
+        # and was written before the record
+        found = [q for q in glob.glob(os.path.join(os.path.dirname(os.path.dirname(so)), "run", "results", "*", glob.escape(str(inp["design"])), "base", "6_final.odb"))
+                 if os.path.getmtime(q) <= os.path.getmtime(so) + 2]
+        if len(found) == 1:
+            odb = found[0]
     if not odb or not os.path.isfile(odb) or os.path.getsize(odb) < 1 << 20:
         o["err"] = "no routed DB %%s" %% odb; return o
     dbd, sod = os.path.dirname(os.path.realpath(odb)), os.path.dirname(so)
     VLIB = re.compile(r"_(tt|ff)\.lib$")
     files = [(dbd, f) for f in DB if os.path.isfile(os.path.join(dbd, f))]
+    # VIEWS-DRC 11-30: the SDC and SPEF the record was timed with travel with it (signed units timed with the kit's constraint.sdc carried no SDC, so
+    # their views could not be requalified once the kit was pruned: ot_s81_mu72_lnland_nst, 164 exports)
+    for k in ("sdc", "spef"):
+        q = inp.get(k)
+        if isinstance(q, str) and os.path.isabs(q) and os.path.isfile(q) and os.path.basename(q) not in [x[1] for x in files]:
+            files.append((os.path.dirname(q), os.path.basename(q)))
     for f in sorted(os.listdir(sod)):
         p = os.path.join(sod, f)
         if f.endswith(".json") and os.path.isfile(p) and os.path.getsize(p) < 20 << 20 and f not in [x[1] for x in files]:
@@ -204,6 +338,8 @@ def unit(so, hint=None):
                         j = json.load(open(q))
                     except (OSError, ValueError):
                         continue
+                    if j.get("netlist_sha256") and os.path.isfile(os.path.join(dbd, "6_final.v")) and j["netlist_sha256"] != sha(os.path.join(dbd, "6_final.v"), {})[0]:
+                        continue                       # a proof of another netlist is no proof of this record
                     if j.get("verdict") == "EQUIVALENT" and os.path.getsize(q) < 20 << 20 and os.path.isfile(os.path.join(dbd, "6_final.v")) \
                             and os.path.getmtime(q) >= os.path.getmtime(os.path.join(dbd, "6_final.v")):
                         cands.append((os.path.getmtime(q), q, j, r))
@@ -213,6 +349,21 @@ def unit(so, hint=None):
             same = bool(nl) and any(os.path.getsize(x) == os.path.getsize(os.path.join(dbd, "6_final.v")) for x in nl)
             files.append((os.path.dirname(q), "lec.json")); have_f.add("lec.json")
             lec_info = dict(src=q, verdict="EQUIVALENT", counts=j.get("counts"), identity="size" if same else "mtime")
+    # OWNER 11-29 ~22:20 (supersedes the COORD 11-29 EQUIVALENT-only export gate): the LEC status is metadata of the record, never an exclusion and
+    # never overwritten.  lec_status = the proof beside the record, else the newest routed lec.json of the kit, else NONE.
+    lec_status = "EQUIVALENT" if lec_info else None
+    if lec_status is None:
+        own = [os.path.join(sod, "lec.json")] + [q for r in (inp.get("kit"), os.path.dirname(sod)) if r and os.path.isdir(r)
+               for pat in ("lec_routed*", "lec") for q in glob.glob(os.path.join(r, pat, "lec.json"))]
+        own = [q for q in own if os.path.isfile(q)]
+        if own:
+            q = own[0] if own[0] == os.path.join(sod, "lec.json") else max(own, key=os.path.getmtime)
+            try:
+                lec_status = str(json.load(open(q)).get("verdict") or "NO-VERDICT")
+            except (OSError, ValueError, AttributeError):
+                lec_status = "UNREADABLE"
+        else:
+            lec_status = "NONE"
     vt = 0
     for vr in [x for x in (os.path.join(sod, "view"), os.path.join(sod, "views"), os.path.join(os.path.dirname(sod), "view"), os.path.join(os.path.dirname(sod), "views"),
                            os.path.join(dbd, "view"), os.path.join(dbd, "views"), os.path.join(inp.get("kit") or "/nonexistent", "views")) if os.path.isdir(x)]:
@@ -243,8 +394,12 @@ def unit(so, hint=None):
                 taken.update((rel, rq)); tot += z; disp.append((r, rel))
     tt = ((rec.get("checks") or {}).get("setup_tt") or {}).get("wns_ps")
     ff = ((rec.get("checks") or {}).get("hold_ff") or {}).get("wns_ps")
+    o.update(probe=bool(rec.get("probe")))
+    cls, why = known_defect(rec, sod, inp.get("kit"), dbd, lambda p: sha(p, {})[0])
+    if cls:
+        o.update(known_defect=cls, defect_evidence=why[:400])
     o.update(odb=os.path.realpath(odb), odb_size=os.path.getsize(odb), odb_mtime=os.path.getmtime(odb), files=files,
-             display=disp, top=top_of(rec, so), tt=tt, ff=ff, drc=((rec.get("route") or {}).get("drc")), lec=lec_info)
+             display=disp, top=top_of(rec, so), tt=tt, ff=ff, drc=((rec.get("route") or {}).get("drc")), lec=lec_info, lec_status=lec_status)
     return o
 def sha(p, cache):
     st = os.stat(p); k = "%%s|%%d|%%d" %% (p, st.st_size, int(st.st_mtime))
@@ -263,6 +418,10 @@ if mode == "spool":
         u["spool"] = f
         try: u["spool_age_s"] = round(time.time() - os.path.getmtime(os.path.join(SPOOL, f)), 1)
         except OSError: pass
+        print(json.dumps(u), flush=True)
+elif mode == "counted":
+    for so in arg["paths"]:
+        u = unit(so, counted=True) if os.path.isfile(so) else dict(signoff=so, err="signoff.json gone")
         print(json.dumps(u), flush=True)
 elif mode == "scan":
     cut = time.time() - arg["hours"] * 3600
@@ -327,7 +486,11 @@ elif mode == "late-lec":
                 n = os.path.join(kit, n.removeprefix("/work/")) if n.startswith("/work/") else n
                 if os.path.realpath(n) != os.path.realpath(gate):
                     continue
-                if sha(gate, {})[0] != row["gate_sha"] or sha(odb, {})[0] != row["odb_sha"]:
+                gate_sha = sha(gate, {})[0]
+                # identity="sha256" is true only when the proof itself recorded the sha256 of the netlist it read.
+                if j.get("netlist_sha256") != gate_sha:
+                    continue
+                if gate_sha != row["gate_sha"] or sha(odb, {})[0] != row["odb_sha"]:
                     return
                 return dict(key=row["key"], size=len(evidence), sha=hashlib.sha256(evidence).hexdigest(),
                             lec=dict(src=q, verdict="EQUIVALENT", counts=counts, identity="sha256"))
@@ -342,7 +505,8 @@ elif mode == "late-lec":
             print(json.dumps(evidence), flush=True)
 elif mode == "signoff-source":
     so = arg["signoff"]
-    if private_report(so):
+    released = bool(arg.get("counted"))     # the counter credits it: a DO_NOT_COUNT / diagnostic marker no longer holds the copy
+    if not released and private_report(so):
         print(json.dumps(dict(state="diagnostic")))
         sys.exit()
     if os.path.isfile(so):
@@ -351,7 +515,7 @@ elif mode == "signoff-source":
         state = "ready" if actual_record == arg["record"] else "changed"
     else:
         state = "missing"
-    if state != "changed" and diagnostic_signoff(so, arg["record"], arg["odb_sha256"]):
+    if not released and state != "changed" and diagnostic_signoff(so, arg["record"], arg["odb_sha256"]):
         state = "diagnostic"
     print(json.dumps(dict(state=state)))
 elif mode == "evidence":
@@ -382,6 +546,32 @@ def probe(host, mode, arg, timeout=1800):
 
 
 # ---- INDEX ------------------------------------------------------------------------------------------------------------
+def garbled_shas(text):
+    """ODB sha256 values that appear only inside a malformed INDEX line (an interrupted append joined with the next one)"""
+    lines = text.splitlines()
+    if not lines:
+        return set()
+    n = len(lines[0].split('\t'))
+    good, bad = set(), set()
+    for line in lines[1:]:
+        c = line.split('\t')
+        if len(c) == n:
+            good.add(c[7])
+        elif len(c) > n:
+            bad.update(x for x in c if re.fullmatch('[a-f0-9]{64}', x))
+    return bad - good
+
+
+def requeue_garbled(L, bad):
+    """a 'done' split unit whose INDEX row was garbled goes back to 'meta': rtx confirms it holds it, then the row is appended again"""
+    n = 0
+    for u in L['units'].values():
+        if u.get('state') == 'done' and u.get('how_stored') == SPLIT_STATUS and u.get('odb_sha') in bad:
+            u['state'] = 'meta'
+            n += 1
+    return n
+
+
 def parse_index(text):
     rows = []
     for line in text.splitlines()[1:]:
@@ -399,6 +589,7 @@ def agi_index():
     r = agi('cat %s/INDEX.tsv' % AGI_ROOT)
     if r.returncode:
         raise RuntimeError('AGIdock INDEX unreadable: ' + r.stderr[-200:])
+    agi_index.garbled = garbled_shas(r.stdout)
     return parse_index(r.stdout)
 
 
@@ -458,16 +649,25 @@ def load_ledger():
         return dict(units={}, last_scan=0)
 
 
+ARCHIVE_FULL = ('No space left', 'Wrote only ')
+
+
+def archive_full(u):
+    """the export failed only because the archive volume is full: the record waits (retried, never set aside) and its full copy still goes to rtx-pro.
+    tar reports a full volume either as 'No space left' or as a short write ('Wrote only N of M bytes')."""
+    return u.get('state') == 'err' and any(x in str(u.get('err') or '') for x in ARCHIVE_FULL)
+
+
 def save_ledger(L):
     p = os.path.join(STATE, 'ledger.json')
     tmp = p + '.tmp'
     with open(tmp, 'w') as f:
         json.dump(L, f, indent=1)
     os.replace(tmp, p)
-    pend = [dict(key=k, mode='host' if u['state'] == 'meta' else 'agidock',
+    pend = [dict(key=k, mode='host' if u['state'] != 'agi' else 'agidock', **({'stage_only': True} if u['state'] == 'err' else {}),
                  **{x: u[x] for x in ('die', 'unit', 'element', 'kind', 'record', 'odb_sha', 'odb_size', 'shas', 'src', 'bytes',
-                                      'host', 'files', 'display', 'lec') if x in u})
-            for k, u in L['units'].items() if u.get('state') in ('agi', 'meta')]
+                                      'host', 'files', 'display', 'lec', 'counted') if x in u})
+            for k, u in L['units'].items() if u.get('state') in ('agi', 'meta') or (archive_full(u) and u.get('shas') and u.get('unit'))]
     tmp = os.path.join(STATE, 'pending_rtx.json.tmp')
     with open(tmp, 'w') as f:
         json.dump(pend, f, indent=1)
@@ -501,7 +701,7 @@ def lec_index_row(u):
 
 def meta_files(u):
     """the AGIdock share of a unit: the sign-off json (not the 6_final.* DB files)."""
-    return [(d, f) for d, f in u['files'] if not f.startswith('6_final.') and f != '1_synth.v' and '/' not in f]   # the big evidence (1_synth.v, view packs) stays rtx-pro only
+    return [(d, f) for d, f in u['files'] if not f.startswith('6_final.') and f != '1_synth.v' and not f.endswith('.spef') and '/' not in f]   # the big evidence (1_synth.v, view packs) stays rtx-pro only
 
 
 def export_agi_meta(u):
@@ -547,13 +747,31 @@ def export_agi_meta(u):
     return None if mv.returncode == 0 else 'rename failed: %s' % mv.stderr[-200:]
 
 
+# the INDEX append, run on the archive host.  11-29: a full volume left half a row behind and the next append joined it into one garbled
+# line, hiding both records.  A row is written whole or not at all (our own partial bytes are taken back), always starts on a new line,
+# and only a well-formed line counts as HAVE.
+INDEX_APPEND = (
+    'import sys,fcntl,os\n'
+    'root=sys.argv[1];sha=sys.argv[2];row=sys.stdin.buffer.read()\n'
+    'l=open(root+"/INDEX.tsv.lock","a");fcntl.flock(l,fcntl.LOCK_EX)\n'
+    'p=root+"/INDEX.tsv";data=open(p,"rb").read();lines=data.split(b"\\n");n=len(lines[0].split(b"\\t"))\n'
+    'if any(len(c)==n and c[7:8]==[sha.encode()] for c in (x.split(b"\\t") for x in lines)):\n'
+    '    print("HAVE");sys.exit()\n'
+    'out=(b"" if not data or data.endswith(b"\\n") else b"\\n")+row\n'
+    'fd=os.open(p,os.O_WRONLY|os.O_APPEND)\n'
+    'try:\n'
+    '    if os.write(fd,out)!=len(out): raise OSError("short INDEX write (volume full?)")\n'
+    '    os.fsync(fd)\n'
+    'except OSError:\n'
+    '    os.ftruncate(fd,len(data));raise\n'
+    'print("APPENDED")\n')
+
+
 def append_agi_index(row, sha):
-    """append under the INDEX lock unless the ODB sha is already a row; -> True when this call appended."""
-    script = ('import sys,fcntl\nroot=%r\nsha=%r\nrow=sys.stdin.read()\n'
-              'l=open(root+"/INDEX.tsv.lock","a");fcntl.flock(l,fcntl.LOCK_EX)\n'
-              'if any(len(c)>7 and c[7]==sha for c in (x.split("\\t") for x in open(root+"/INDEX.tsv"))):print("HAVE")\n'
-              'else:\n f=open(root+"/INDEX.tsv","a");f.write(row);f.flush();print("APPENDED")\n') % (AGI_ROOT, sha)
-    r = subprocess.run(AGI + ['python3 -I -c %s' % shlex.quote(script)], input=row, capture_output=True, text=True, timeout=120)
+    """append under the INDEX lock unless the ODB sha is already a well-formed row; -> True when this call appended."""
+    script = INDEX_APPEND
+    r = subprocess.run(AGI + ['python3 -I -c %s %s %s' % (shlex.quote(script), shlex.quote(AGI_ROOT), shlex.quote(sha))], input=row,
+                       capture_output=True, text=True, timeout=120)
     if r.returncode:
         raise RuntimeError('AGIdock INDEX append: ' + r.stderr[-200:])
     return 'APPENDED' in r.stdout
@@ -583,6 +801,86 @@ def collect(hosts, scan, spool=True):
         return out
     with cf.ThreadPoolExecutor(len(hosts)) as ex:
         return [u for part in ex.map(one, hosts) for u in part]
+
+
+COUNT_CACHE = os.environ.get('OT_COUNT_CACHE', os.path.join(HOME, '.local/state/fleet-viz/release_tree_plan_cache.json'))
+DNC_TSV = os.environ.get('OT_COUNT_DNC', os.path.join(HOME, 'coord/lanes/COUNT-DO-NOT-COUNT.tsv'))
+COUNTED_REF = re.compile(r'^([A-Za-z0-9_.-]+):(/\S+/signoff\.json)(?:\s|$)')
+
+
+def counted_refs(path=None):
+    """-> {(die, element, kind): [(host, signoff), ...]} of the names the release counter credits as signed but no archive holds yet
+    (its pending_archive_types / pending_archive_cores, in the counter's order).  Missing / unreadable cache -> {}."""
+    try:
+        with open(path or COUNT_CACHE) as fh:
+            plans = json.load(fh).get('plans') or {}
+    except (OSError, ValueError, AttributeError):
+        return {}
+    out = {}
+    for e in plans.values():
+        for key, kind in (('pending_archive_types', 't'), ('pending_archive_cores', 'c')):
+            for name, refs in (e.get(key) or {}).items():
+                got = out.setdefault((e.get('die'), name, kind), [])
+                for ref in refs or ():
+                    m = COUNTED_REF.match(ref)
+                    if m and (m[1], m[2]) not in got and not NOT_RECORD.search(m[2]):
+                        got.append((m[1], m[2]))
+    return out
+
+
+def collect_counted(L, hosts, refs=None, probe_fn=None):
+    """one candidate unit per counted-but-unarchived name: the first of the counter's records whose routed DB still exists.  A name with a
+    ledger unit already queued (meta / agi) is left alone."""
+    refs = counted_refs() if refs is None else refs
+    probe_fn = probe_fn or probe
+    queued = {(u.get('die'), u.get('element')) for u in L['units'].values() if u.get('state') in ('agi', 'meta')}
+    refs = {k: v for k, v in refs.items() if (k[0], k[1]) not in queued}
+    by_host = {}
+    for v in refs.values():
+        for h, so in v:
+            if h in hosts:
+                by_host.setdefault(h, []).append(so)
+    got = {}
+    for h, paths in by_host.items():
+        try:
+            for u in probe_fn(h, 'counted', dict(paths=paths)):
+                got[(h, u.get('signoff'))] = dict(u, host=h, via='count', counted=True)
+        except Exception as e:      # noqa: BLE001 -- an unreachable host is retried next tick
+            say('host %s: %s' % (h, e))
+    out = []
+    for (die, name, kind), v in sorted(refs.items()):
+        for ref in v:
+            u = got.get(ref)
+            if u and 'err' not in u:
+                out.append(dict(u, hint=dict(die=die, element=name, kind=kind)))
+                break
+    return out
+
+
+def release_held(L, tsv=None):
+    """a queued unit that a DO_NOT_COUNT marker holds back is released once the central hold list says so: a CLEARED row for its sign-off
+    directory and no HOLD row for it (the count owner's list is the one rule).  -> number of units newly released"""
+    state = collections.defaultdict(set)
+    try:
+        with open(tsv or DNC_TSV) as fh:
+            for ln in fh:
+                f = ln.split('\t')
+                if not ln.startswith('#') and len(f) >= 2 and ':' in f[0]:
+                    state[f[0].strip().rstrip('/')].add(f[1].strip())
+    except OSError:
+        return 0
+    n = 0
+    for u in L['units'].values():
+        if u.get('state') not in ('agi', 'meta') or u.get('counted') or not u.get('signoff') or not u.get('host'):
+            continue
+        d = os.path.dirname(u['signoff'])
+        seen = set()
+        for x in (d, os.path.dirname(d)):
+            seen |= state.get('%s:%s' % (u['host'], x), set())
+        if 'CLEARED' in seen and 'HOLD' not in seen:
+            u['counted'] = True
+            n += 1
+    return n
 
 
 def spool_triage(L, cands, now=None):
@@ -622,6 +920,9 @@ def spool_triage(L, cands, now=None):
         if now - e['at'] < SPOOL_ASIDE_AFTER_S:
             keep.append(u)
             continue
+        if archive_full(prev):      # not the record's fault: keep the spool until the archive takes it
+            keep.append(u)
+            continue
         why = (u.get('err') or prev.get('err') or prev.get('rtx_err')
                or ('exported, rtx-pro has not verified it' if prev.get('state') in ('agi', 'meta') else '')
                or 'not exported after one retry')
@@ -659,6 +960,7 @@ def finish(L, have):
     t0 = time.time()
     done = []
     rp = os.path.join(STATE, 'rtx_done.jsonl')
+    failed = False
     if os.path.isfile(rp):
         for line in open(rp):
             try:
@@ -667,14 +969,20 @@ def finish(L, have):
                 continue
             u = L['units'].get(d.get('key'))
             if u and u.get('state') in ('agi', 'meta') and d.get('ok'):
-                if append_agi_index(index_row(u), u['odb_sha']):
-                    have.add(u['odb_sha'])
+                try:
+                    if append_agi_index(index_row(u), u['odb_sha']):
+                        have.add(u['odb_sha'])
+                except (RuntimeError, OSError, subprocess.SubprocessError) as e:    # volume full / unreachable: keep for the next tick
+                    say('INDEX append deferred', u['die'], u['unit'], str(e)[-200:])
+                    failed = True
+                    continue
                 u['how_stored'] = SPLIT_STATUS if u['state'] == 'meta' else 'ARCHIVED-BOTH'
                 u['state'], u['done'] = 'done', time.strftime('%Y-%m-%dT%H:%M:%S%z')
                 done.append(u)
             elif u and u.get('state') in ('agi', 'meta') and not d.get('ok'):
                 u['rtx_err'] = d.get('err')
-        os.replace(rp, rp + '.%d' % int(t0))
+        if not failed:
+            os.replace(rp, rp + '.%d' % int(t0))
         for old in os.listdir(STATE):          # F9: rotated rtx_done files are already merged into the ledger above; keep 3 days
             if old.startswith('rtx_done.jsonl.') and old.rsplit('.', 1)[-1].isdigit() and t0 - int(old.rsplit('.', 1)[-1]) > 3 * 86400:
                 try:
@@ -690,7 +998,7 @@ def finish(L, have):
         lines = ['AUTO-EXPORT %s/%s (%s %s:%s) %s %s/%s (%s), ODB sha %s, record %s, TT %s FF %s, INDEX rows on both'
                  % (u['die'], u['element'], u['via'], u['host'], u['signoff'], u['how_stored'], u['die'], u['unit'],
                     'full record rtx-pro, metadata+display AGIdock' if u['how_stored'] == SPLIT_STATUS else 'full record both stores',
-                    u['odb_sha'][:12], u['record'][:12], u.get('tt'), u.get('ff')) for u in done]
+                    u['odb_sha'][:12], u['record'][:12], u.get('tt'), ff_text(u)) for u in done]
         post('\n'.join(lines))
         if queue_view_packs(done):   # 5. the routed-layout pack of every new sign-off (EXPLORER-STORE-R1)
             start_view_packs()
@@ -707,7 +1015,9 @@ VP_STORE_PY = os.environ.get('OT_VIEWPACK_STORE_PY', '/srv/opentallas-scratch2/c
 VIEWPACK_PER_HOST = 2
 # the hub timer runs with the systemd user PATH (no ~/.local/bin): name ot-run by its path (11-23: every cut failed 'No such file: ot-run')
 OT_RUN = os.environ.get('OT_VIEWPACK_OT_RUN') or shutil.which('ot-run') or os.path.join(HOME, '.local/bin/ot-run')
-VP_ENV_FAIL = ("No such file or directory: 'ot-run'",)   # a hub environment failure, not the job's: never counted as a try
+# environment failures, not the job's: never counted as a try.  11-29: the per-host cut runtime had been cleaned off every build host but the store
+# host, so every cut there ended "exit 127" and two such failures dropped the record from the queue for good.
+VP_ENV_FAIL = ("No such file or directory: 'ot-run'", 'exit 127', 'NOT RUN: SETUP: --dir', 'load cap:')
 VP_VARIANT = re.compile(r"__(a\d+_\d{4}|legalrows_\d+)$")
 
 
@@ -728,6 +1038,9 @@ def queue_view_packs(units, state=None):
     return len(jobs)
 
 
+TERMINATED_HOSTS = ('epyc11', 'epyc12')     # removed by the provider (tools/fleet/host_caps.TERMINATED_HOSTS): their odb copies are gone
+
+
 def view_pack_pending(state=None):
     """queued jobs not yet published (newest record per node wins; a job that failed twice is left out)"""
     state = state or STATE
@@ -744,18 +1057,23 @@ def view_pack_pending(state=None):
                 done.add(k)
             elif not any(x in str(d.get('msg') or '') for x in VP_ENV_FAIL):
                 tries[k] += 1
-    q, qp = {}, os.path.join(state, 'viewpack_queue.jsonl')
+    newest, qp = {}, os.path.join(state, 'viewpack_queue.jsonl')
     if os.path.isfile(qp):
         for line in open(qp):
             try:
                 j = json.loads(line)
             except ValueError:
                 continue
-            k = (j.get('node'), j.get('sha') or j.get('label'))
-            if k in done or tries[k] >= 2:
-                continue
-            q[j['node']] = j
-    return list(q.values())
+            newest[j.get('node')] = j
+    q = []
+    for j in newest.values():     # only the newest record of a node: an older one must never be published over it
+        k = (j.get('node'), j.get('sha') or j.get('label'))
+        if k in done or tries[k] >= 2:
+            continue
+        if j.get('host') in TERMINATED_HOSTS:     # P-TERMINATED-HOST-STILL-PROBED (5f84f94549, dropped by 2843dc363c): ot-run would block on the dead probe
+            continue
+        q.append(j)
+    return q
 
 
 def view_pack_cmds(j):
@@ -775,8 +1093,44 @@ def view_pack_cmds(j):
     return run, pub, w, inc
 
 
+def ensure_vp_runtime(host):
+    """the cut runtime (VP_ROOT/venv + bin/node) of a build host; restored from the store host when it is missing (cleaned scratch, new host).
+    -> None or error text"""
+    test = 'test -x %s/venv/bin/python3 && test -x %s/bin/node' % (shlex.quote(VP_ROOT), shlex.quote(VP_ROOT))
+    if subprocess.run(SSH + [host, test], capture_output=True, timeout=120, stdin=subprocess.DEVNULL).returncode == 0:
+        return None
+    src = subprocess.Popen(SSH + [VP_STORE_HOST, 'tar -C %s -cz venv bin' % shlex.quote(VP_ROOT)], stdout=subprocess.PIPE, stdin=subprocess.DEVNULL)
+    dst = subprocess.run(SSH + [host, 'mkdir -p %s && tar -C %s -xz --skip-old-files && %s' % (shlex.quote(VP_ROOT), shlex.quote(VP_ROOT), test)],
+                         stdin=src.stdout, capture_output=True, timeout=1800)
+    src.stdout.close()
+    src.wait()
+    if src.returncode or dst.returncode:
+        return 'cut runtime restore on %s failed: rc %s/%s (exit 127)' % (host, src.returncode, dst.returncode)
+    return None
+
+
+def newer_pack(index_text, queued):
+    """True when the store's pack index of a node was updated after the job was queued: that pack is of this record or a later one"""
+    try:
+        fmt = '%Y-%m-%dT%H:%M:%S%z'
+        return datetime.datetime.strptime(json.loads(index_text)['updated'], fmt) > datetime.datetime.strptime(queued, fmt)
+    except (ValueError, KeyError, TypeError):
+        return False
+
+
+def store_has_newer_pack(j):
+    cmd = 'set -a; . %s; set +a; cat "$LV_STORE"/elements/%s/index.json 2>/dev/null' % (VP_STORE_ENV, shlex.quote(j['node']))
+    r = subprocess.run(SSH + [VP_STORE_HOST, cmd], capture_output=True, text=True, timeout=120, stdin=subprocess.DEVNULL)
+    return newer_pack(r.stdout, j.get('queued'))
+
+
 def view_pack_one(j, state=None):
     """cut one pack on its build host, copy it to the store host, publish; -> (ok, message)"""
+    if store_has_newer_pack(j):     # never cut an old backlog entry over a pack published since
+        return True, 'superseded: the store pack of this node is newer than the queued job'
+    err = ensure_vp_runtime(j['host'])
+    if err:
+        return False, err
     run, pub, w, inc = view_pack_cmds(j)
     r = subprocess.run(run, capture_output=True, text=True, timeout=12 * 3600, stdin=subprocess.DEVNULL)
     if r.returncode:
@@ -824,12 +1178,38 @@ def view_packs(a=None, state=None, one=view_pack_one):
     return 0
 
 
+def _detach_popen(argv, **kw):
+    """detach.Popen: its own systemd unit when this process is a service (whose cgroup is killed when it ends); a copied-out file uses Popen"""
+    import subprocess
+    here = os.path.dirname(os.path.abspath(__file__))
+    if here not in sys.path:
+        sys.path.append(here)
+    try:
+        import detach
+    except ImportError:
+        return subprocess.Popen(argv, **kw)
+    return detach.Popen(argv, **kw)
+
+
 def start_view_packs():
     """detached worker (the drain never waits for a cut); off with OT_VIEWPACK=0 and under pytest"""
     if os.environ.get('OT_VIEWPACK', '1') == '0' or 'PYTEST_CURRENT_TEST' in os.environ:
         return None
-    return subprocess.Popen([sys.executable, '-I', os.path.abspath(__file__), 'view-packs'], start_new_session=True, stdin=subprocess.DEVNULL,
+    return _detach_popen([sys.executable, '-I', os.path.abspath(__file__), 'view-packs'], start_new_session=True, stdin=subprocess.DEVNULL,
                             stdout=open(os.path.join(STATE, 'viewpack.log'), 'a'), stderr=subprocess.STDOUT)
+
+
+def kick_view_packs(state=None):
+    """every drain: start the worker when jobs are pending and none runs (a worker that died leaves its queue for the next new export otherwise)"""
+    state = state or STATE
+    if not view_pack_pending(state):
+        return None
+    with open(os.path.join(state, 'viewpack.lock'), 'a') as lk:
+        try:
+            fcntl.flock(lk, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            return None
+    return start_view_packs()
 
 
 def evidence_backfill(L, budget_s=1500):
@@ -938,6 +1318,59 @@ def legacy_record_shas(root=None, cache_path=None):
     return sorted(out)
 
 
+def _num(x):
+    try:
+        return float(str(x).split()[0])
+    except (ValueError, IndexError, TypeError):
+        return None
+
+
+def indexed_tt_ff(row):
+    """(TT, FF) the INDEX row's src column recorded ('... R-MINIMAL SIGNED TT <n> FF <n> ...'); (None, None) for a legacy row without them"""
+    m = re.search(r'\bTT (\S+) FF (\S+)', row[11] if len(row) > 11 else '')
+    return (_num(m.group(1)), _num(m.group(2))) if m else (None, None)
+
+
+def claim_equivalent_record(L, key, u, osha, rows):
+    """FLEET-OPS-R5 11-29 (COORD, GUARD/EXPORTER MISMATCH): a record whose ODB sha is already a genuine INDEX row is skipped (no second export), but the
+    delete guard looks up the RECORD sha (signoff.json sha256) in exported_records.txt, so the kit that holds it stayed refused for ever (5 epyc10 kits,
+    jobs 012eb2cdb6d4 2282f46a1c17 4d7031b5d791 9d19e99235cb b5c1eec28c1f).  The record is an equivalent copy of the indexed export when (1) the ODB sha256
+    is an INDEX row the exporter read this drain (the rtx-pro/AGIdock INDEX; a ledger-only sighting does not count) and (2) the record's TT and FF equal
+    the figures the indexed row carries (same routed DB, same measured result; a row without figures or a differing figure is not equivalent).  The
+    sha goes into the ledger unit (equiv_records) and write_guard_exported lists it, so the list stays right after every rebuild.  -> True when listed."""
+    rec = u.get('record')
+    if not rec or not re.fullmatch(r'[0-9a-f]{64}', rec):
+        return False
+    row = next((r for r in rows if r[7] == osha), None)
+    if row is None:
+        return False
+    itt, iff = indexed_tt_ff(row)
+    tt, ff = _num(u.get('tt')), _num(u.get('ff'))
+    if None in (itt, iff, tt, ff) or abs(itt - tt) > 1e-6 or abs(iff - ff) > 1e-6:
+        return False
+    cur = L['units'].get(key, {})
+    if rec in cur.get('equiv_records', ()):
+        return False
+    L['units'][key] = dict(cur, state='skip', odb_sha=osha, why='ODB sha already in INDEX / ledger', signoff=cur.get('signoff') or u.get('signoff'),
+                           equiv_records=sorted(set(cur.get('equiv_records', ())) | {rec}), equiv_index_row=row[0] + '/' + row[1])
+    return True
+
+
+def backfill_equivalent(L, cands, rows):
+    """units skipped before the claim existed (state skip, no equiv_records): re-evaluate every candidate record that maps to one; -> number newly listed"""
+    have = {r[7] for r in rows}
+    n = 0
+    for u in cands:
+        if 'err' in u or not u.get('odb') or not u.get('record'):
+            continue
+        key = '%s:%s' % (u['host'], u['odb'])
+        prev = L['units'].get(key) or {}
+        if prev.get('state') == 'skip' and prev.get('odb_sha') in have and claim_equivalent_record(L, key, u, prev['odb_sha'], rows):
+            n += 1
+            say('equivalent record %s of %s listed for the delete guard (ODB sha %s in INDEX, TT/FF equal)' % (u['record'][:12], key, prev['odb_sha'][:12]))
+    return n
+
+
 def write_guard_exported(L, rows, hosts, push=True, git_dir=None):
     """CLEAN-AGGR-R2 (COORD / FABLE-FLOW-2000 item 5): the delete guard keeps a signed result until it is exported.  Write every exported sign-off record
     sha (INDEX 'record' column + ledger units in state done) and every exported ODB sha to ~/.local/state/ot-delete-guard/exported_records.txt and push it
@@ -952,6 +1385,9 @@ def write_guard_exported(L, rows, hosts, push=True, git_dir=None):
             for c in (u.get('record'), u.get('odb_sha')):
                 if isinstance(c, str) and re.fullmatch(r'[0-9a-f]{64}', c):
                     shas.add(c)
+    for u in L.get('units', {}).values():     # equivalent copies of an indexed export (claim_equivalent_record)
+        if isinstance(u, dict) and u.get('state') == 'skip':
+            shas |= {c for c in u.get('equiv_records') or () if isinstance(c, str) and re.fullmatch(r'[0-9a-f]{64}', c)}
     shas |= main_record_shas(git_dir)
     try:      # legacy INDEX rows (empty record column): their stored signoff.json shas, reported by the rtx-pro cron (legacy_record_shas)
         shas |= {x.strip() for x in open(os.path.join(STATE, 'rtx_record_shas.txt')) if re.fullmatch(r'[0-9a-f]{64}', x.strip())}
@@ -989,7 +1425,11 @@ def drain(a):
     rows = agi_index()
     have = {r[7] for r in rows}
     hosts = a.hosts.split(',') if a.hosts else HOSTS
+    if not a.list_only and requeue_garbled(L, getattr(agi_index, 'garbled', set())):
+        save_ledger(L)
     finish(L, have)
+    if not a.list_only:
+        kick_view_packs()
     try:
         write_guard_exported(L, rows, HOSTS)
     except Exception as e:
@@ -1013,6 +1453,7 @@ def drain(a):
     t1 = time.time()
     seen, listed = set(), []
     stop = [False]
+    guard_dirty = [False]
     last_poll = [time.time()]
 
     def poll_spool():
@@ -1024,6 +1465,9 @@ def drain(a):
     def process(cands, what, repoll=False):
         if stop[0]:
             return
+        if not a.list_only and backfill_equivalent(L, cands, rows):
+            guard_dirty[0] = True
+            save_ledger(L)
         if what.startswith('spool'):
             cands = apply_spool_triage(L, cands)
         todo = pick(cands)
@@ -1047,7 +1491,7 @@ def drain(a):
                 continue
             key = '%s:%s' % (u['host'], u['odb'])
             prev = L['units'].get(key, {})
-            if key in seen or prev.get('state') in ('agi', 'meta', 'done', 'skip') or prev.get('tries', 0) >= 3:
+            if key in seen or prev.get('state') in ('agi', 'meta', 'done', 'skip') or (prev.get('tries', 0) >= 3 and not archive_full(prev)):
                 continue
             seen.add(key)
             todo.append(u)
@@ -1072,10 +1516,16 @@ def drain(a):
         key = '%s:%s' % (u['host'], u['odb'])
         if osha in have or any(x.get('odb_sha') == osha and x.get('state') in ('agi', 'meta', 'done') for x in L['units'].values()):
             L['units'][key] = dict(state='skip', odb_sha=osha, why='ODB sha already in INDEX / ledger', signoff=u['signoff'])
+            if not a.list_only and claim_equivalent_record(L, key, u, osha, rows):
+                guard_dirty[0] = True
+                save_ledger(L)
             return
         die, el, kind, how = infer(u, rows)
         u.update(die=die, element=el, kind=kind, how=how, odb_sha=osha, shas=shas, unit='%s__ax_%s' % (el, osha[:10]),
-                 src='%s %s:%s (%s, die by %s) R-MINIMAL SIGNED TT %s FF %s' % (SRC_TAG, u['host'], u['signoff'], u['via'], how, u.get('tt'), u.get('ff')))
+                 src='%s %s:%s (%s, die by %s) R-MINIMAL %s TT %s FF %s LEC %s' % (
+            SRC_TAG, u['host'], u['signoff'], u['via'], how,
+            'SIGNED' if u.get('verdict') in (None, 'SIGNED') else 'COUNTED (record verdict %s)' % u['verdict'], u.get('tt'), ff_text(u),
+            u.get('lec_status') or '-'))
         listed.append(u)
         if a.list_only:
             return
@@ -1090,7 +1540,10 @@ def drain(a):
         L['units'][key] = dict(u, state='meta', agi_at=time.strftime('%Y-%m-%dT%H:%M:%S%z'))
         save_ledger(L)
         finish(L, have)
+    if not a.list_only and release_held(L):
+        save_ledger(L)
     process(collect(hosts, False), 'spool')
+    process(collect_counted(L, hosts), 'counted')   # OWNER 11-29: every counted name is exported, whatever its verdict string
     if scan:
         while not stop[0] and not scan_done.wait(SPOOL_POLL_S):
             last_poll[0] = 0
@@ -1104,6 +1557,11 @@ def drain(a):
         for u in listed:
             print('\t'.join([u['die'], u['element'], u['kind'], u['host'], u['signoff'], u['odb_sha'][:12], u['how']]))
     save_ledger(L)
+    if guard_dirty[0]:
+        try:
+            write_guard_exported(L, rows, HOSTS)
+        except Exception as e:
+            say('guard exported list: %s' % e)
     return 0
 
 
@@ -1179,7 +1637,8 @@ def rtx_pull(a):
         if u.get('mode') == 'host' and not u.get('lec') and not os.path.lexists(dest) and not os.path.lexists(dest + '.partial'):
             refresh.append(u['key'])
     if refresh:
-        hub_tool = '/srv/opentallas-scratch2/claude/rt/current/tools/autopilot/auto_export.py'
+        hub_tool = os.environ.get('OT_AUTO_EXPORT_HUB_TOOL',
+                                  '/srv/opentallas-scratch2/claude/rt/current/tools/autopilot/auto_export.py')
         try:
             refreshed = subprocess.run(
                 SSH + [a.hub, 'python3 -I %s refresh-pending-lec' % shlex.quote(hub_tool)],
@@ -1238,6 +1697,8 @@ def rtx_pull(a):
             reports.append(dict(key=u['key'], ok=True, note='already in rtx INDEX'))
             continue
         needs_copy = not os.path.exists(dest)
+        if u.get('stage_only') and not needs_copy:
+            continue                      # full copy already staged; it is indexed when the archive can take the record
         if needs_copy:
             st = os.statvfs(RTX_ROOT)
             free = st.f_bavail * st.f_frsize
@@ -1249,7 +1710,7 @@ def rtx_pull(a):
             if signoff:
                 try:
                     state = probe(u['host'], 'signoff-source',
-                                  dict(signoff=signoff, record=u['record'], odb_sha256=u['odb_sha']), timeout=30)
+                                  dict(signoff=signoff, record=u['record'], odb_sha256=u['odb_sha'], counted=bool(u.get('counted'))), timeout=30)
                     if len(state) != 1 or state[0].get('state') != 'ready':
                         say('SIGNOFF SOURCE HOLD', k, state)
                         continue
@@ -1292,6 +1753,9 @@ def rtx_pull(a):
                 bad.append(f)
         if bad:
             reports.append(dict(key=u['key'], ok=False, err='rtx sha mismatch %s' % bad[:5]))
+            continue
+        if u.get('stage_only'):           # archive full: the verified full copy is kept here, no INDEX row and no report yet
+            say('rtx staged %s (archive full)' % k)
             continue
         with open(os.path.join(RTX_ROOT, 'INDEX.tsv.lock'), 'a') as l:
             fcntl.flock(l, fcntl.LOCK_EX)

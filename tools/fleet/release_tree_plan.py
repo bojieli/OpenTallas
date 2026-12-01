@@ -399,7 +399,7 @@ def fetch_results_refs(root, plan_path, rev='origin/main'):
     return have
 
 
-HOSTS = ['local', 'epyc2', 'intel1', 'intel2', 'epyc7', 'epyc8', 'epyc9', 'epyc10', 'epyc11', 'epyc12']   # ONBOARD-4 11-10: epyc8. ONBOARD-4 11-09: epyc7. ONBOARD-2 11-05: epyc5/epyc6 rented (same SCAN_ROOTS)
+HOSTS = ['local', 'epyc2', 'intel1', 'intel2', 'epyc7', 'epyc8', 'epyc9', 'epyc10', 'epyc13']   # ONBOARD-4 11-10: epyc8. ONBOARD-4 11-09: epyc7. ONBOARD-2 11-05: epyc5/epyc6 rented (same SCAN_ROOTS)
 # DIE-KV-64 11-03 (COORD 10:5x KV 17->14): PRUNE-1103D moved intel2 scratch2 dirs (die-kv-49 pv/tx, die-kv-51 ectl, ...) to
 # epyc4:/srv/opentallas-scratch3/claude/from-intel2-1103d and left symlinks (find -xdev does not follow them), so their SIGNED
 # records (kv3_pv_pair pv_bkv_eA b-kv re-sign, ...) left the scan. Scan epyc4 (rented 11-03) and every host's scratch3.
@@ -555,7 +555,8 @@ def split_revoked(recs, rows, sha=rec_netlist_sha):
 # DO_NOT_COUNT (COORD 11-09 01:1x): the marker a lane leaves in a kit or sign-off dir.  The counter reads no host, so the
 # hourly ingest (signed_store_ingest.py) copies each marker of a counted record to lanes/COUNT-DO-NOT-COUNT.tsv:
 # '<scan_host>:<dir>\t<HOLD|PENDING|CLEARED>\t<marker text>\t<date>'.  Only HOLD stops a record; PENDING is a marker found by
-# the 11-09 audit that waits for COORD's ruling, CLEARED a marker ruled stale.  A hit drops every alias of the record.
+# the 11-09 audit that waits for COORD's ruling, CLEARED a marker ruled stale, CLEARED-SUPERSEDED (COORD 11-29) a marker whose type a newer
+# signed job covers (no rebuild).  A hit drops every alias of the record.
 COUNT_DNC = pathlib.Path(__file__).resolve().parent.parent / 'lanes' / 'COUNT-DO-NOT-COUNT.tsv'
 
 

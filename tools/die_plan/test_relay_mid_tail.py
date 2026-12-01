@@ -77,7 +77,8 @@ def test_soft_frac_selection(monkeypatch):
 def test_tcl_soft_frac_default_unchanged():
     s = open(os.path.join(HERE, "relay_mid.tcl")).read()
     assert "double($::env(OT_RELAY_MID_SOFT_FRAC)) : 0.02}]" in s
-    assert s.count("$rm_softf * (") == 2 and "0.02 * (" not in s
+    # 2 in the linear chain walk + 2 in the TREE walk (S81-R0HOP)
+    assert s.count("$rm_softf * (") == 4 and "0.02 * (" not in s
 
 
 def test_tcl_tail_law_also_on_a_polyline():

@@ -43,7 +43,7 @@ class Tiers(unittest.TestCase):
         self.assertIn("laneA", got); self.assertTrue(any(k == "scratch3:laneB" for k in got), got)
         coord = tempfile.mkdtemp(); posts = []
         def run(cmd, **kw):
-            if cmd[0] == "ssh" and cmd[6] == "bad": raise TimeoutError("slow host")
+            if cmd[0] == "ssh" and "bad" in cmd: raise TimeoutError("slow host")
             if cmd[0] == "ssh": return types.SimpleNamespace(stdout=json.dumps({"laneX": 40.0}) + "\n")
             posts.append(cmd[-1]); return types.SimpleNamespace(stdout="")
         out = Q.hub(["bad", "good"], coord, run=run, state=os.path.join(coord, "s.json"))

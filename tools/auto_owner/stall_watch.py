@@ -33,7 +33,7 @@ from concurrent.futures import ThreadPoolExecutor
 LOCAL_NAME = os.environ.get('OT_HUB_NAME', 'epyc1')            # EPYC1-RETIRE 2026-10-26: hub host name (epyc1 -> intel2)
 # COORD 11-25 item 42: the probe list is the live fleet (STALLS.txt probed terminated epyc4 and left out epyc7-12); never ssh epyc3/4/5/6.  OT_LIVE_HOSTS is the
 # same override tools/autopilot/live_tree.py reads.  The hub itself is probed as 'localhost'.
-LIVE_HOSTS = os.environ.get('OT_LIVE_HOSTS', 'intel1 intel2 epyc2 epyc7 epyc8 epyc9 epyc10 epyc11 epyc12').split()
+LIVE_HOSTS = os.environ.get('OT_LIVE_HOSTS', 'intel1 intel2 epyc2 epyc7 epyc8 epyc9 epyc10 epyc13').split()
 DEFAULT_HOSTS = ['localhost'] + [h for h in LIVE_HOSTS if h != LOCAL_NAME]
 
 PROBE = r'''
@@ -298,6 +298,12 @@ def hm(sec):
     return '%dh%02d' % (m // 60, m % 60) if m >= 60 else '%dm' % m
 
 
+def stage_age(now, stage_start, job_start):
+    """seconds the current ORFS stage has run in THIS job.  STALL-AGE-1129 (P-STALLWATCH-AGE-WRONG): a kit that starts from a copied / forked DB keeps the
+    old mtimes of the earlier stage logs (TOOL-RESET armD showed '4_1_cts 55h' minutes after its 18:21 launch), so the stage never starts before the job."""
+    return now - max(stage_start, job_start or 0)
+
+
 def analyse(probes, lanes, a, now):
     rows = []
     for host, r in probes.items():
@@ -348,8 +354,8 @@ def analyse(probes, lanes, a, now):
                 row['lane'] = row['ot_lane']           # FLOW-OPS-1000: the job's own OT_LANE beats the path guess
             if idle > lim:
                 row['verdict'] = 'STALLED'
-            elif o.get('running') and o.get('stage_start') and now - o['stage_start'] > a.stage_hours * 3600 and idle < lim:
-                row['verdict'] = 'RUNAWAY'; row['stage_age_s'] = now - o['stage_start']
+            elif o.get('running') and o.get('stage_start') and stage_age(now, o['stage_start'], j['start']) > a.stage_hours * 3600 and idle < lim:
+                row['verdict'] = 'RUNAWAY'; row['stage_age_s'] = stage_age(now, o['stage_start'], j['start'])
             else:
                 row['verdict'] = 'OK'
             rows.append(row)

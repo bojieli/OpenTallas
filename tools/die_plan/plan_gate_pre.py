@@ -35,6 +35,11 @@ overlay.  Five classes, each finding line starts `FAIL <CLASS> ...`:
            the --baseline-plan (the adopted plan) need none.  QC-SC-ROWS' reset rows had never been dry-run: 9/9 types
            rejected at bind, after 1-2 h.
 
+STNINV (C-ISTATION-ORDER, S81-INT-R3-SEQHOST 11-29, COORD FABLE-FLOW-0247 2.20): station_lint INVERTED chains -- an internal_station on a
+face bus whose kit stage order (kit_istations: out bus regs_um from the leaf, reversed only for launch 'face bus ...') runs against the
+data flow, so the routed chain zig-zags (S81 seqhost__t1 unit_o4 1012 / 1124 um legs, WNS -363 ps).  One line per chain, keyed by type +
+bus (no coordinates) so PRE-DIFF inherits lines the --base already has.  WARN STNINV by default, FAIL STNINV when $OT_PRE_STNINV_BLOCK=1;
+NONMONOTONE stays advisory (station_lint.py).  Fix: store the row launch-first (swap from_um/to_um, reverse regs_um).  Seconds.
 INOUTLINE (FP-CONVERGE-S81 11-25, COORD): WARN INOUTLINE by default, FAIL INOUTLINE when $OT_PRE_INOUTLINE_BLOCK=1 (set for the c11 cut only; a live cut's PRE
   never blocks on it) <type> when a planned coordinate (station regs / bit-site footprints, ft slots, relay sites,
   reach/sink sites, added taps, landing bands, landing-contract collector root / outs / relays / local sources / pins) lies > 1 um outside outline_um.
@@ -44,6 +49,9 @@ SITE-OFF-OUTLINE (COORD K10 11-25): FAIL ADV-SITE-OFF-OUTLINE <type>, always blo
   (collector local source, reset tap), port pin or clock tap outside outline_um (adv_site_in_macro.off_outline_findings).  The
   ADV-SITE-IN-MACRO advisory no longer WARNs off-outline sites.  KV A5t8: 10 hg o_ectl station regs + kv3_pv_v1e port (GRT-0209 in D29).
 
+GATE-SPEEDUP (OWNER 11-29): only checks that make a result wrong BLOCK (gate_policy.py lists the report-only classes; their FAIL
+lines are WARN REPORT-ONLY).  `check` runs the blocking tier by default; `--tier all|report` runs the rest beside the builds.
+
 PRE-DIFF (COMPOSE-FAST 11-25): `check ... --base BASE [--base-tree T]` fails only on FAIL lines that are NEW (or CHANGED) against the
   same check on BASE; base lines the row repeats are LIST PRE-INHERITED.  The base check runs beside the row check, cached by
   base/as-built/tools sha (pre_diff.py has the rules).  The canonical row gate (row_gate.py) always passes --base.
@@ -52,6 +60,11 @@ BIND-SPEED-1118 adds four classes (bind_rowcheck.py; run inside `bind` after the
   FIXEDCYC lane fixed_cycles vs its latency row (double-counted / stale table); ROWSINK R8 table rows whose sink / port is no leaf of
   the elaborated die (names compared in u_r0_u_x instance form too; --elab-dir OUT); MODULES modules named by asbuilt.substitute_inst /
   substitute / sub_core_leaf that exist nowhere; TOOLSTALE tools/die_plan files older than the live tree (--ref-tools, $OT_RT_CURRENT).
+
+CORETAPMEAN-1129 (S81-INT-R3-BITORDER, C-CORE-TAP-MEAN-STALE): FAIL CORETAPMEAN <type> when an early core tap row (clock.taps kind core) of a
+  mean-contract type has an insertion_ps that differs by > 0.01 ps from the signed TT mean of the view its core lib currently points to (the gen
+  refuses it: "planned early core tap does not match selected TT mean"); FF mismatch is a WARN; a view with no measured mean is LIST, not judged.
+  coretap_mean.py (`ops PLAN TREE OUT` writes the apply_ops re-base).  --skip CORETAPMEAN.
 
 TOOLROOT-1123 (COORD 16:1x, FABLE flow review): when an rt sha is declared ($OT_TOOLS_SHA, else the rt/<sha> $OT_RT_CURRENT
   names after rt_pin.py --export), the repo root this PRE runs from must BE that sha (rt/<sha> dir or git HEAD) and hash equal to
@@ -71,7 +84,10 @@ ABSPATH-1122 (FLOW-OPS-R2, COORD): an absolute path in the plan json (or its --s
   is an input that dies with its snapshot (HEAD r16/r17: sink censuses into the deleted s81_head_r4_s0 -> kit_rtl /
   abs_inputs).  ABSPATH-MISSING (target gone) and ABSPATH-OUTSIDE (target present): WARN before ABSPATH_STRICT_FROM (live
   plans keep cutting), FAIL from it; $OT_PLAN_ABSPATH=fail (composers / new plans) or =warn overrides; a bind always warns.
-  Keys provenance / source* / note* / comment* / receipt* / evidence* / proof* / report* / history / *_log are records.  Fix: `plan_gate_pre.py localize --plan P --out P2` copies each present outside
+  Keys provenance / source* / note* / comment* / receipt* / evidence* / proof* / report* / history / *_log are records.
+  P-ABSPATH-WAVEPREP-LINEAGE 11-28 (COORD 21:10): in <plan dir>/wave_prepare.json a top-level record carrying an "event" string
+  (l48h0 / l48rc ... : base_prepared, rf_plan, switch_receipt, lec_hints of past events) is event lineage, provenance only;
+  kit gen never reads it, so its paths are not inputs (HEAD W13q: 18 such paths into deleted dirs).  Plan and sidecar unchanged.  Fix: `plan_gate_pre.py localize --plan P --out P2` copies each present outside
   file into <plan dir>/inputs/ and rewrites the reference tree-relative (composers run it before G0).
 
 PIN-REACH-1124 (S81-RSTSOLVE, FABLE-RC-ALL): WARN RSTPIN (report only) per reset.parent_pins entry whose pinned parent is farther than the
@@ -95,6 +111,13 @@ ISTCYC-1122 (FLOW-OPS-R2, COORD): with --baseline-plan, every lane whose end-bus
   lane, the depths and the required cycles (the bind refuses it later: native_istations "fixed_cycles must equal source +
   destination").  Only lanes on types whose stations changed are read.  Fix: `plan_gate_pre.py reprice --plan P
   --baseline-plan B --out P2` sets exactly those lanes (fixed_cycles and latency fixed / cycles / natural by the same delta).
+  ISTCYC-KIT-1129 (S81 formE up_s_3N_L1, LANE_ASBUILT 6 != table 4): a lane whose source KIT station depth moved
+  (native_istations.kit_source_depth: a regroup such as leaf_reach_ops 4 one-stage rows -> one 2-stage row) and that the bind
+  prices as kit source stations (asbuilt kit_source_station_pricing selects the source type, the type is not native, BASE
+  fixed_cycles >= BASE source depth: native_istations.annotate_kit) keeps its receiver delay D = fixed + pad - source only when
+  fixed_cycles moves by the source delta; else D shrinks, and at D 0 the receiver IN stations fall back to the kit (delivered >
+  table).  Lanes whose new D is < 1 (receiver IN stations) / < 0 (none) are required BASE fixed + the source delta (rule "kit");
+  a D that shrinks but stays there delivers the table and is left alone.  No as-built known: the rule is assumed on.
 
 DEADIN-1122 (FLOW-OPS-R2, COORD): with an as-built that names dead_input_proofs, the bind's own dead_inputs.ProvenDead
   validation (repository-relative paths, PASS verdict, defines / re-proofs, dependency module hashes, selected source) runs here,
@@ -123,7 +146,9 @@ R8STALE-1122 (FLOW-OPS-R2, COORD; FAM-KV-IOPC-R4 pc_v3: +5 stations on 32 pi bun
   in the as-built's R8 tables (land_r8 + land_r8_extra, member "lane").  A table that is byte-identical to the base tree's copy
   (same tree-relative path) was not re-derived after the change: FAIL R8STALE with the members and the regeneration recipe (one
   strict bind stops at R8_FAIL_FAST and writes OUT/r8_derived.json; install it, or r8_refresh.py, then bind).  Base copy not found:
-  WARN with the same recipe.
+  WARN with the same recipe.  P-R8STALE-INTREE-BASE 11-28 (QC D r001): a base plan in the SAME tree has no copy of its own (the
+  "base copy" is the table itself, always byte-identical): the base copy is then taken in --base-tree / $OT_PLAN_BASE_TREE (the
+  base snapshot, e.g. the die's live tree); with neither, WARN (base copy unavailable), never a FAIL.
 
 R8BOUND-1124 (COORD flow review #2, report-only WARN per r703): every DIRECT R8 table member (its lane runs from its src_part to its
   sink_part) must carry bound == the plan's latency.lanes[<lane>].cycles (the bind's bound depth); a mismatch is a strict-bind
@@ -180,8 +205,10 @@ GENDRY-1123 (COORD 17:25, FABLE flow review; HEAD E pin-move row cab67: every ga
   clock_landings.py:1808 "writer START raw reset rst_rl_334 has no registered wavefront driver"): every partition type whose
   plan entry differs from the --baseline-plan runs the kit generator dry (gen.py phys --types T --trial, tools of this PRE,
   --rtl-root TREE, --clock-landing SIDECAR or <plan dir>/source_sidecar.json) into a temp dir; rc != 0 is FAIL GENDRY with the
-  generator's error line.  $OT_PRE_GENDRY_TYPES=T1,T2 names the types (also without a baseline); at most $OT_PRE_GENDRY_MAX
-  (24) types, $OT_PRE_GENDRY_J (8) in parallel, $OT_PRE_GENDRY_TIMEOUT_S (1800) each; the rest are WARN GENDRY-UNCHECKED.
+  generator's error line.  $OT_PRE_GENDRY_TYPES=T1,T2 names the types (also without a baseline); EVERY such type is
+  generated (no cap: P-FALSE-GREEN R3-GATEFAIL 11-27, 3 only_items skipped over a cap of 24 and the gate exited 0), $OT_PRE_GENDRY_J in
+  parallel (default min(32, idle CPUs), at least 4: gendry_jobs), $OT_PRE_GENDRY_TIMEOUT_S (1800) each.  A type that was NOT generated for any reason (kit-RTL type
+  without a finished bind OUT, timeout) ends FAIL GENDRY-SKIPPED naming the types.
   No baseline and no list: not run.  The plan_gate_pre CLI runs it by default ($OT_PRE_GENDRY=0 or --skip GENDRY: off);
   library callers pass gendry=True.  Minutes.
   GENDRY-KITRTL-1123 (KV-ALLFIX A3e/A3d: 24/24 kv3_hg*/hgi*/hroot FAIL GENDRY "bus o_ectl_Q_N_eN is not bound to any leaf
@@ -206,6 +233,13 @@ SITEGRID-1123 (ADV-SITEGRID-1123, FLOW-OPS-R3, COORD 16:1x; KV D29 HGFORM: 70,20
   kit_fit.kit_core_area): else FAIL SITEGRID per type with the count, bank rows, examples and the nearest legal origin.  Macro
   origins (origin + track_offset) off the manufacturing grid are WARN SITEGRID-MACRO; off the site column / row and plan cell
   hints the kit legalises are counted in WARN SITEGRID-SUMMARY only (adopted kits place with them).  Seconds.
+
+FENCEGEOM-1127 (C-FENCE-GEOM-ILLEGAL, FABLE-FLOW-0910 a8; QC TT compact GPL-0304 at iteration 0 on six singleton-FF fences, HEAD East
+  nine-flop zero-area band, S81 shares the generators): every plan fence / region box (place_regions[].box_um, logic_cluster_rects_um,
+  rck_island) that is zero-area, under one row / one site, or outside the type outline, and every fence / soft place_region with cone
+  between / exact whose inst_re names ONE instance, is FAIL FENCEGEOM <type>: <region> <reason> box [..] snapped [..] before place
+  (kind fixed reservations: zero-area and outline only).  Off-grid edges are WARN FENCEGEOM-UNSNAPPED: the generators snap outward.
+  adv_fence_geom.pre_findings; seconds.
 
 SEATMATCH-1124 (SEAT-MATCH-AUDIT): with a finished bind OUT of this plan (--elab-dir), every relay_sites key is judged against the bound
   RTL text (seat_match.py: instance present, stage / bit inside the primitive's W, D / DMAX, no '/' vs '.' twin at another site).  A key that
@@ -239,7 +273,7 @@ ADVISORY (PRECHECK-R2, COORD 11-22; owner 11-19: an estimator, never a gate): pl
 
 COMPOSEDROP (COMPOSE-GUARD-1124, QC-COMPOSE-GUARD / COORD 11-24; QC C1k lost the QC-OPEN-STA r10 st_a row): with --baseline-plan
   (the previous event's plan), every plan path the baseline carries and this plan lacks or holds null (dict keys; list elements with a
-  unique name / conn / inst / id) is listed by group: compose_drop_guard.py.  WARN only (r703 report-only); OT_COMPOSE_DROP=fail makes
+  unique name / conn / inst / id) is listed by group: compose_drop_guard.py.  FAIL by default since 11-27 (P-COMPOSE-DROP, COORD FABLE-RC-QC: a drop the plan's compose_drop_list / <plan>.drop_list / $OT_COMPOSE_DROP_LIST does not name fails); OT_COMPOSE_DROP=warn relaxes; formerly: OT_COMPOSE_DROP=fail makes
   it a FAIL; $OT_COMPOSE_DROP_LIST names the intended drops (fnmatch patterns over the dotted path).  Reverts to an older plan and lost
   private rows need the full tool: compose_drop_guard.py PREV NEW --history OLDER... --row NAME=BASE:ROW --drop-list FILE (rc 1).
 Exit 0 = clean, 1 = at least one FAIL, 2 = usage / unreadable input.  Library: check(...) returns (findings, info).
@@ -257,10 +291,13 @@ import sys
 import warnings
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))      # -I drops the script dir
+import gate_policy as GP  # noqa: E402
+
 PROOF_SCHEMA = "opentallas.rows_proof.v1"
 ROWS_KEY = "consumer_localization"
 LIST_KEYS = ("files", "prefer", "netlist", "rtl_roots", "hard_params")
-CLASSES = ("SCHEMA", "INPUT", "TOOLS", "ROWS", "GEOM", "KITFIT", "FIXEDCYC", "ROWSINK", "MODULES", "TOOLSTALE", "LANDREMAP", "ABSPATH", "ISTCYC", "DEADIN", "TAPNAME", "R8STALE", "RELAYSINK", "EMITNAME", "RESETPUB", "MACROGHOST", "SEATMATCH", "ANCHORDRY", "TOOLROOT", "SITEGRID", "GENDRY", "DEPTH", "RSTREACH", "DERIVEDNAME", "ENTRYFOOT", "ISTPRICE", "RSTPIN", "RSTNAMES", "STNXREF", "LATPKG", "TREEPRE", "ADVISORY", "COMPOSEDROP", "FTSITE", "R8BOUND", "HALOCORNER", "MONLEG", "STRAPREACH", "CABIND", "INOUTLINE", "SITE-OFF-OUTLINE", "TAPREACH", "STALETABLE", "VIEWOBS", "PHASE-BIND")
+CLASSES = ("SCHEMA", "INPUT", "TOOLS", "ROWS", "GEOM", "KITFIT", "FIXEDCYC", "ROWSINK", "MODULES", "TOOLSTALE", "LANDREMAP", "ABSPATH", "ISTCYC", "DEADIN", "TAPNAME", "R8STALE", "RELAYSINK", "EMITNAME", "RESETPUB", "MACROGHOST", "SEATMATCH", "ANCHORDRY", "TOOLROOT", "SITEGRID", "GENDRY", "DEPTH", "RSTREACH", "DERIVEDNAME", "ENTRYFOOT", "ISTPRICE", "RSTPIN", "RSTNAMES", "STNXREF", "LATPKG", "TREEPRE", "ADVISORY", "COMPOSEDROP", "FTSITE", "R8BOUND", "HALOCORNER", "MONLEG", "STRAPREACH", "CABIND", "INOUTLINE", "SITE-OFF-OUTLINE", "TAPREACH", "STALETABLE", "VIEWOBS", "PHASE-BIND", "LEAFPARAM", "FENCEGEOM", "CORETAPMEAN", "STNINV", "SOFTREACH", "ABSTRACT-BLANKET-OBS")
 # GEOM scope.  Stations of the adopted plans already lie over planned cores (KV 7u: 335 sites over head/pvg cores; S81 B6gE 51,
 # QC S4q7e 24: through-stations over native / lane cores), and G0 accepts them, so a plain "no site inside any core" would refuse
 # every adopted plan.  Default: refuse the overlaps with the landing ring cores the ring split adds (instance name cl_*), the
@@ -1078,6 +1115,13 @@ def abs_refs(obj, path=""):
     return out
 
 
+def lineage_records(doc):
+    """P-ABSPATH-WAVEPREP-LINEAGE: top-level keys of a wave_prepare doc whose record carries an "event" string (event lineage, provenance only)"""
+    if not isinstance(doc, dict):
+        return set()
+    return {k for k, v in doc.items() if isinstance(v, dict) and isinstance(v.get("event"), str) and v.get("event")}
+
+
 def _inside(p, roots):
     cands = {Path(p).absolute()}
     try:
@@ -1114,8 +1158,9 @@ def abspath_findings(plan, tree=None, sidecar=None, level=None, today=None, max_
             doc = json.loads(f.read_text())
         except (OSError, ValueError):
             continue
+        lin = tuple(f"/{k}/" for k in lineage_records(doc)) if f.name == "wave_prepare.json" else ()
         for jp, v in abs_refs(doc):
-            if _inside(v, roots) or v in already:
+            if _inside(v, roots) or v in already or (lin and jp.startswith(lin)):
                 continue
             (outside if Path(v).exists() else miss).append(f"{f.name}:{jp} = {v}")
     out = []
@@ -1213,6 +1258,91 @@ def istcyc_lanes(raw, braw):
     return out
 
 
+def _kit_priced(ab, tn, t):
+    """ISTCYC-KIT-1129: does the bind price type tn's OUT kit stations as lane cycles (native_istations.annotate_kit)?
+    No as-built (None) -> assumed yes; a native type (internal_stations_types) -> no (its lanes follow the native rule)."""
+    if ab is None:
+        return True
+    names = {tn, (t or {}).get("split_of", tn)}
+    if names & set(ab.get("internal_stations_types") or []):
+        return False
+    sel = ab.get("kit_source_station_pricing")
+    if not sel:
+        return False
+    return sel is True or bool(names & set(sel))
+
+
+def istcyc_required(raw, braw, ab=None):
+    """ISTCYC-1122 + ISTCYC-KIT-1129: every lane whose fixed_cycles must move after a station change vs BASE ->
+    [dict(lane, rule, src, dst, base, new, base_fixed, fixed, required)].
+    rule "native": BASE fixed_cycles == BASE source + destination depth -> required = new source + destination (istcyc_lanes).
+    rule "kit": any other lane whose source KIT depth (native_istations.kit_source_depth, + declared core out cycles) moved,
+    on a kit-priced source type (_kit_priced) with BASE fixed_cycles >= BASE source depth, whose receiver delay
+    D = fixed + pad - source fell below 1 (receiver IN stations present: they fall back to the kit, delivered > table) or
+    below 0 (none) -> required = BASE fixed + the source delta (BASE D restored).  Native lanes already at required are listed."""
+    import native_istations as NI
+    out, seen = [], set()
+    for lid, s, d, db, dn, bfx, nfx in istcyc_lanes(raw, braw):
+        seen.add(lid)
+        out.append(dict(lane=lid, rule="native", src=s, dst=d, base=db, new=dn, base_fixed=bfx, fixed=nfx, required=dn))
+    bt, nt = braw.get("partition_types") or {}, raw.get("partition_types") or {}
+    changed = {tn for tn, t in nt.items() if isinstance(t, dict) and tn in bt
+               and (t.get("internal_stations") or []) != ((bt.get(tn) or {}).get("internal_stations") or [])}
+    if not changed:
+        return out
+    ports = {p.get("id"): p for p in raw.get("ports") or []}
+    parts = {p.get("name"): p for p in raw.get("partitions") or []}
+    blanes = {L.get("id"): L for L in braw.get("lanes") or []}
+    for L in raw.get("lanes") or []:
+        lid = L.get("id")
+        if lid in seen:
+            continue
+        ps = [ports.get(x) for x in L.get("ports") or []]
+        if not ps or not ps[0] or not ps[-1]:
+            continue
+        try:
+            src = (parts[ps[0]["src"]["part"]]["type"], ps[0]["src"]["bus"])
+            dst = (parts[ps[-1]["dst"]["part"]]["type"], ps[-1]["dst"]["bus"])
+        except (KeyError, TypeError):
+            continue
+        b = blanes.get(lid)
+        if src[0] not in changed or b is None or not _kit_priced(ab, src[0], nt.get(src[0])):
+            continue
+        sb, sn = NI.kit_source_depth(bt.get(src[0]) or {}, src[1]), NI.kit_source_depth(nt.get(src[0]) or {}, src[1])
+        bfx, nfx = int(b.get("fixed_cycles", 0) or 0), int(L.get("fixed_cycles", 0) or 0)
+        if sb == sn or bfx < sb:
+            continue                                   # depth unchanged, or the source stations are not priced in fixed_cycles
+        # receiver delay D = fixed + pad - source: >= 1 while the receiver has IN stations to pack, >= 0 otherwise; a D that
+        # only shrinks but stays there delivers the table (S81 c085: up_s_3N_L2 / up_s_6N_L3 D 2 -> 1, no bind finding)
+        pad = int((((raw.get("latency") or {}).get("lanes") or {}).get(lid) or {}).get("pad", 0) or 0)
+        need = 1 if _bus_depth(raw, *dst) else 0
+        if nfx + pad - sn >= need:
+            continue
+        out.append(dict(lane=lid, rule="kit", src=src, dst=dst, base=sb, new=sn, base_fixed=bfx, fixed=nfx,
+                        required=max(bfx + sn - sb, sn - pad + need)))
+    return out
+
+
+def apply_reprice(raw, req):
+    """set fixed_cycles = required on the given istcyc_required rows; the latency row (fixed / cycles / natural) moves by the
+    same delta.  -> {lane: (old, new)} (rows already at required are left alone)"""
+    lat = (raw.get("latency") or {}).get("lanes") or {}
+    byid = {L.get("id"): L for L in raw.get("lanes") or []}
+    done = {}
+    for x in req:
+        lid, nfx, want = x["lane"], x["fixed"], x["required"]
+        if nfx == want:
+            continue
+        byid[lid]["fixed_cycles"] = want
+        r = lat.get(lid)
+        if r is not None:
+            for f in ("fixed", "cycles", "natural"):
+                if f in r:
+                    r[f] = int(r[f]) + (want - nfx)
+        done[lid] = (nfx, want)
+    return done
+
+
 def depth_changed_lanes(raw, braw):
     """{lane id: (base depth, new depth)} for lanes on types whose internal_stations changed, whose source OUT + destination IN
     station depth differs from the base (no fixed_cycles rule: every bound depth that moves)"""
@@ -1242,7 +1372,17 @@ def depth_changed_lanes(raw, braw):
     return out
 
 
-def check_r8stale(tree, plan, baseline, asbuilt=None, max_list=6):
+_BASE_TREE = None      # P-R8STALE-INTREE-BASE: check --base-tree (the base snapshot), set by main
+
+
+def _same_file(a, b):
+    try:
+        return os.path.samefile(a, b)
+    except OSError:
+        return False
+
+
+def check_r8stale(tree, plan, baseline, asbuilt=None, max_list=6, base_tree=None):
     """FAIL / WARN R8STALE (see R8STALE-1122)"""
     if not baseline:
         return []
@@ -1265,6 +1405,9 @@ def check_r8stale(tree, plan, baseline, asbuilt=None, max_list=6):
         tabs.append(ab["land_r8"])
     tabs += list(ab.get("land_r8_extra") or [])
     root, broot = plan_tree_root(plan, tree).absolute(), plan_tree_root(baseline).absolute()
+    bt = base_tree or _BASE_TREE or os.environ.get("OT_PLAN_BASE_TREE")
+    if bt and Path(bt).is_dir() and not _same_file(bt, root):
+        broot = Path(bt).absolute()                      # P-R8STALE-INTREE-BASE: the base snapshot holds the base's own copy
     out = []
     recipe = (f"regenerate: one strict bind of this plan stops at R8_FAIL_FAST and writes OUT/r8_derived.json (OUT/bus_groups.json); "
               f"install it as the table (or python3 -I tools/die_plan/r8_refresh.py {plan} OUT/bus_groups.json TABLE --asbuilt AB), then bind")
@@ -1283,7 +1426,11 @@ def check_r8stale(tree, plan, baseline, asbuilt=None, max_list=6):
             bcopy = None
         ex = ", ".join(f"{x} {lanes[x][0]}->{lanes[x][1]}" for x in hit[:max_list])
         nm = sum(1 for m in members if m.get("lane") in lanes)
-        if bcopy is not None and bcopy.is_file() and bcopy.read_bytes() == tp.read_bytes():
+        if bcopy is not None and bcopy.is_file() and _same_file(bcopy, tp):
+            out.append(f"WARN R8STALE {tp}: {nm} member(s) on {len(hit)} lane(s) whose station depth changed vs the base ({ex}); "
+                       f"base copy unavailable: the base plan is in this tree, so its copy is this table (P-R8STALE-INTREE-BASE; pass "
+                       f"--base-tree <base snapshot> to judge); if not re-derived: {recipe}")
+        elif bcopy is not None and bcopy.is_file() and bcopy.read_bytes() == tp.read_bytes():
             out.append(f"FAIL R8STALE {tp}: {nm} member(s) on {len(hit)} lane(s) whose station depth changed vs the base ({ex}), "
                        f"but the table is byte-identical to the base copy {bcopy} (not re-derived); {recipe}")
         else:
@@ -1674,44 +1821,64 @@ def check_cabind(plan, sidecar, raw=None):
     return out
 
 
-def check_istcyc(plan, baseline, max_list=8):
-    """FAIL ISTCYC per touched lane whose fixed_cycles was not re-priced (see ISTCYC-1122 in the doc)"""
+def _istcyc_line(x):
+    s, d = x["src"], x["dst"]
+    if x["rule"] == "native":
+        return (f"FAIL ISTCYC lane {x['lane']}: stations {s[0]}.{s[1]} -> {d[0]}.{d[1]} source+destination {x['base']} -> "
+                f"{x['new']}, fixed_cycles {x['fixed']} (base {x['base_fixed']}), required {x['required']}")
+    return (f"FAIL ISTCYC lane {x['lane']}: kit source stations {s[0]}.{s[1]} {x['base']} -> {x['new']} (-> {d[0]}.{d[1]}; "
+            f"kit_source_station_pricing keeps the receiver delay only with the source delta), fixed_cycles {x['fixed']} "
+            f"(base {x['base_fixed']}), required {x['required']}")
+
+
+def check_istcyc(plan, baseline, max_list=8, asbuilt=None, tree=None):
+    """FAIL ISTCYC per touched lane whose fixed_cycles was not re-priced (see ISTCYC-1122 / ISTCYC-KIT-1129 in the doc)"""
     if not baseline:
         return []
     raw, braw = _load(plan), _load(baseline)
     if not raw or not braw:
         return []
-    bad = [x for x in istcyc_lanes(raw, braw) if x[6] != x[4]]
+    ab, _how = resolve_asbuilt(plan, raw, tree, asbuilt)
+    bad = [x for x in istcyc_required(raw, braw, ab if isinstance(ab, dict) else None) if x["fixed"] != x["required"]]
     if not bad:
         return []
-    out = [f"FAIL ISTCYC lane {lid}: stations {s[0]}.{s[1]} -> {d[0]}.{d[1]} source+destination {db} -> {dn}, fixed_cycles "
-           f"{nfx} (base {bfx}), required {dn}" for lid, s, d, db, dn, bfx, nfx in bad[:max_list]]
+    out = [_istcyc_line(x) for x in bad[:max_list]]
     if len(bad) > max_list:
         out.append(f"FAIL ISTCYC ... {len(bad) - max_list} more lane(s)")
     out.append(f"FAIL ISTCYC fix: python3 -I tools/die_plan/plan_gate_pre.py reprice --plan {plan} --baseline-plan {baseline} "
-               f"--out PLAN2.json   ({len(bad)} lane(s): " + ",".join(str(x[0]) for x in bad[:20]) + ")")
+               f"[--asbuilt AB.json] --out PLAN2.json   ({len(bad)} lane(s): " + ",".join(str(x["lane"]) for x in bad[:20]) + ")")
     return out
 
 
-def reprice(plan, baseline, out):
-    """set fixed_cycles = new source + destination on exactly the ISTCYC lanes; the latency row (fixed / cycles / natural)
-    moves by the same delta.  -> {lane: (old, new)}"""
+def reprice(plan, baseline, out, asbuilt=None, tree=None):
+    """set fixed_cycles = required on exactly the ISTCYC lanes (native rule: new source + destination; kit rule: base fixed +
+    the source kit delta); the latency row (fixed / cycles / natural) moves by the same delta.  -> {lane: (old, new)}"""
     raw, braw = json.loads(Path(plan).read_text()), json.loads(Path(baseline).read_text())
-    lat = (raw.get("latency") or {}).get("lanes") or {}
-    byid = {L.get("id"): L for L in raw.get("lanes") or []}
-    done = {}
-    for lid, _s, _d, _db, dn, _bfx, nfx in istcyc_lanes(raw, braw):
-        if nfx == dn:
-            continue
-        byid[lid]["fixed_cycles"] = dn
-        r = lat.get(lid)
-        if r is not None:
-            for f in ("fixed", "cycles", "natural"):
-                if f in r:
-                    r[f] = int(r[f]) + (dn - nfx)
-        done[lid] = (nfx, dn)
+    ab, _how = resolve_asbuilt(plan, raw, tree, asbuilt)
+    done = apply_reprice(raw, istcyc_required(raw, braw, ab if isinstance(ab, dict) else None))
     Path(out).write_text(json.dumps(raw, indent=1, ensure_ascii=False) + "\n")
     return done
+
+
+def resolve_asbuilt(plan, raw, tree=None, asbuilt=None):
+    """-> (as-built dict or None, how): --asbuilt, else the plan's own asbuilt section, else <plan dir>/{plan_of_record/native_bind,
+    plan_inputs/run,native_bind,.}/asbuilt_run*.json (newest), else the same under <tree>/physical/die_plan/*/"""
+    if isinstance(asbuilt, dict):
+        return asbuilt, "given"
+    if asbuilt:
+        return _load(asbuilt), f"--asbuilt {asbuilt}"
+    if isinstance((raw or {}).get("asbuilt"), dict):
+        return raw["asbuilt"], "the plan's own asbuilt section"
+    pd = Path(plan).resolve().parent
+    cands = []
+    for rel in ("plan_of_record/native_bind", "plan_inputs/run", "native_bind", "."):
+        cands += sorted((pd / rel).glob("asbuilt_run*.json"), key=lambda q: q.stat().st_mtime, reverse=True)
+    if not cands and tree:      # a composed plan outside the tree (c8/..json): the tree's own plan_of_record asbuilt_run
+        for g in ("physical/die_plan/*/plan_of_record/native_bind/asbuilt_run*.json", "physical/die_plan/*/plan_inputs/run/asbuilt_run*.json"):
+            cands += sorted(Path(tree).glob(g), key=lambda q: q.stat().st_mtime, reverse=True)
+    if cands:
+        return _load(cands[0]), str(cands[0])
+    return None, ""
 
 
 def check_istprice(tree, plan, asbuilt=None, max_list=10):
@@ -1722,21 +1889,7 @@ def check_istprice(tree, plan, asbuilt=None, max_list=10):
     except ImportError as e:
         return [f"FAIL ISTPRICE cannot run: {e}"]
     raw = _load(plan) or {}
-    ab, how = None, ""
-    if asbuilt:
-        ab, how = _load(asbuilt), f"--asbuilt {asbuilt}"
-    elif isinstance(raw.get("asbuilt"), dict):
-        ab, how = raw["asbuilt"], "the plan's own asbuilt section"
-    else:
-        pd = Path(plan).resolve().parent
-        cands = []
-        for rel in ("plan_of_record/native_bind", "plan_inputs/run", "native_bind", "."):
-            cands += sorted((pd / rel).glob("asbuilt_run*.json"), key=lambda q: q.stat().st_mtime, reverse=True)
-        if not cands and tree:      # a composed plan outside the tree (c8/..json): the tree's own plan_of_record asbuilt_run
-            for g in ("physical/die_plan/*/plan_of_record/native_bind/asbuilt_run*.json", "physical/die_plan/*/plan_inputs/run/asbuilt_run*.json"):
-                cands += sorted(Path(tree).glob(g), key=lambda q: q.stat().st_mtime, reverse=True)
-        if cands:
-            ab, how = _load(cands[0]), str(cands[0])
+    ab, how = resolve_asbuilt(plan, raw, tree, asbuilt)
     if not raw.get("lanes") or not raw.get("partition_types"):
         return []                                         # nothing to price (fixtures, type-only plans)
     types = raw.get("partition_types") or {}
@@ -1781,7 +1934,7 @@ def pre_mode(elab_dir, skip=()):
     return f"LIST PRE-MODE plan-only: {len(names)} bound checks downgraded ({', '.join(names)})"
 
 
-START_SETTLE_LEVEL = "WARN"   # START-SETTLE-1124 (COORD r703): report-only; COORD promotes it to FAIL by an explicit ruling (edit this constant), never by date
+START_SETTLE_LEVEL = "FAIL"   # START-SETTLE-1124 (COORD r703) report-only -> FAIL by COORD FABLE-RC-QC ruling 11-27 (P-STALE-TABLE: QC root_settle 64 < bound 1734)
 
 
 def start_settle_bound(sidecar_doc, max_release):
@@ -1835,7 +1988,7 @@ def check_startsettle(tree, plan, sidecar=None, asbuilt=None, today=None, max_re
     """START-SETTLE-1124: the die START is ot_dp_landing_root #(SETTLE = count_aligned.root_settle_cycles) and every child
     origin leaves reset at its wavefront release, so SETTLE must be >= the collector ready bound at the plan's actual max
     release (raw release + 21 ring training + chain depths), and the sidecar boot_budget must carry that release.
-    Always START_SETTLE_LEVEL (WARN: report-only until COORD rules otherwise).  No sidecar / no collector: WARN, not run."""
+    Always START_SETTLE_LEVEL (FAIL since 11-27; a pass returns one named PASS line with its numbers).  No sidecar / no collector: WARN, not run."""
     lvl = START_SETTLE_LEVEL
     sc = startsettle_sidecar(tree, sidecar, asbuilt)
     if not sc:
@@ -1850,7 +2003,7 @@ def check_startsettle(tree, plan, sidecar=None, asbuilt=None, today=None, max_re
             # from --tree like the other reset classes; wf_plan's per-type trees come from the reset-tree cache
             P = _shared_plan(plan, _load(plan))
             if not _RT.wavefront(P):
-                return []
+                return ["PASS START-SETTLE n/a: plan reset.release is not wavefront (no START settle bound applies)"]
             max_release = int(_in_tree(tree, lambda: _RT.wf_plan(P))["max_release"])
         need = start_settle_bound(doc, max_release)
         have = int(((doc.get("count_aligned") or {}).get("root_settle_cycles")) or 64)
@@ -1863,10 +2016,13 @@ def check_startsettle(tree, plan, sidecar=None, asbuilt=None, today=None, max_re
     if have < need:
         out.append(f"{lvl} START-SETTLE root_settle_cycles {have} < ready bound {need} (max release {max_release} + ring train + chain "
                    f"depths): START (ot_dp_landing_root SETTLE) can fire before the last partition leaves reset; set "
-                   f"count_aligned.root_settle_cycles >= {need} in {sc} (report-only: {lvl})")
+                   f"count_aligned.root_settle_cycles >= {need} in {sc} ({lvl})")
     if int(bud.get("raw_reset_release_max_cycles", -1)) != max_release:
         out.append(f"{lvl} START-SETTLE boot_budget raw_reset_release_max_cycles {bud.get('raw_reset_release_max_cycles')} != plan max "
                    f"release {max_release} in {sc}")
+    if not out:                                          # PREGAP 11-29: a pass names its numbers, so receipts can cite it (pre.json passes)
+        out.append(f"PASS START-SETTLE root_settle_cycles {have} >= ready bound {need}; boot_budget raw_reset_release_max_cycles "
+                   f"{bud.get('raw_reset_release_max_cycles')} == plan max release {max_release}; sidecar {sc}")
     return out
 
 
@@ -1921,6 +2077,20 @@ def fork_map(fn, items, jobs=None):
     finally:
         _FORK_FN[:] = []
 
+def tapoff_norow(raw):
+    """TAPOFF-NOROW (KV-HOLD 11-29, C-XTAP-HOLD): on a die with a clock.tap_offset.per_port_ps table, the clocked partition
+    types with NO offsets row and NO window row.  The census judges only listed types, so these passed unseen: KV core8n had 15
+    mirrored kv3_pv*e types, their kits charged the blanket die window on every cross-tap pair (pv_v6ne 16,123 FF hold ends
+    before repair, 6,783 with measured rows)."""
+    ck = raw.get("clock") or {}
+    off = (ck.get("tap_offset") or {}).get("per_port_ps") or {}
+    if not off:
+        return []
+    win = (ck.get("tap_window") or {}).get("per_port_ps") or {}
+    return sorted(t for t, v in (raw.get("partition_types") or {}).items()
+                  if (v.get("clock") or {}).get("taps") and t not in off and t not in win)
+
+
 def check_tapoff(plan, max_list=6):
     """FAIL TAPOFF-MISSING per type whose per-port clock row (clock.tap_offset.per_port_ps, or clock.tap_window.per_port_ps
     for a type without an offsets row) misses a tap port, in EVERY tap mode (tap_offset_cover census; see TAPOFF-1123)."""
@@ -1939,6 +2109,11 @@ def check_tapoff(plan, max_list=6):
     except Exception as e:                                  # an unloadable plan is SCHEMA-LOAD's finding, not this one
         return [f"WARN TAPOFF-UNCHECKED {type(e).__name__}: {str(e)[:200]}"]
     out, warn = [], []
+    norow = [t for t in tapoff_norow(raw) if _in_scope(t)]
+    if norow:
+        warn.append(f"WARN TAPOFF-NOROW {len(norow)} type(s) with taps but no clock.tap_offset / tap_window per_port_ps row "
+                    f"(their kits charge the whole die window on cross-tap pairs): {','.join(norow[:max_list])}"
+                    f"{' ...' if len(norow) > max_list else ''}")
     for r in rows:
         if r["status"] == "OK":
             continue
@@ -2381,6 +2556,22 @@ def seat_bind_is_of_plan(plan, bind_dir):
     return False
 
 
+def check_softreach(plan, bind_dir):
+    """C-SOFTCELL-FANOUT-REACH 11-29 (KV-LANDREACH softseat_census.py): every first register of a staged leg (u_bout_<B>, u_ist_<B>_0)
+    driven by a soft plan cell; a leg > 405 um from the cell's best single site (its seat, else the L1 median of its destinations)
+    is REACH-FAIL.  ADVISORY: WARN ADV-SOFTREACH lines only, never a FAIL (fewer-rules: blocking once the generator fix exists).
+    No finished bind RTL = not run."""
+    out = gendry_bind_out(bind_dir)
+    if not out or not (Path(out) / "rtl").is_dir():
+        return []
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import softseat_census as SSC
+    try:
+        return SSC.findings(_load(plan) or {}, Path(out) / "rtl")
+    except Exception as e:  # noqa: BLE001 - a checker crash names itself, it never passes silently
+        return [f"WARN ADV-SOFTREACH not checked: {type(e).__name__}: {str(e)[:200]}"]
+
+
 def check_seatmatch(plan, bind_dir, baseline=None):
     """SEATMATCH-1124 lines (see the doc); no finished bind RTL = not run"""
     out = gendry_bind_out(bind_dir)
@@ -2395,6 +2586,22 @@ def check_seatmatch(plan, bind_dir, baseline=None):
         return [f"WARN SEATMATCH not checked: {type(e).__name__}: {str(e)[:200]}"]
 
 
+def _explicit_phys_paths(t):
+    """[(where, path)] of a plan type's explicit physical identities under the kit wrapper (u_bound.<first>...): hard_cores[].physical_inst and
+    clock.landing_contract.collector_tree.core_resets[].physical_inst (C-PLAN-PHYS-INST-STALE)"""
+    out = []
+    for h in t.get("hard_cores") or []:
+        v = h.get("physical_inst") if isinstance(h, dict) else None
+        if isinstance(v, str) and v.startswith("u_bound.") and len(v) > 8:
+            out.append(("hard_cores.physical_inst", v))
+    ct = (((t.get("clock") or {}).get("landing_contract") or {}).get("collector_tree") or {})
+    for c in ct.get("core_resets") or [] if isinstance(ct, dict) else []:
+        v = c.get("physical_inst") if isinstance(c, dict) else None
+        if isinstance(v, str) and v.startswith("u_bound.") and len(v) > 8:
+            out.append(("core_resets.physical_inst", v))
+    return out
+
+
 def check_macroghost(plan, bind_dir, max_list=4):
     """MACROGHOST-1122 (OPUS-FIX-S81-SVC-R9, COORD 18:0x): placed macro rows (contents with a lef, path u_bound.<inst>...)
     with no instance in the bound the kit will build.  Checked against the per-type RTL of the bind in BIND_DIR/rtl
@@ -2403,7 +2610,12 @@ def check_macroghost(plan, bind_dir, max_list=4):
     after bind: those rows count as bound when the closure step of their group applies to that bound
     (s81_svc_mem_cones.predict_steps: all four T7 helpers = class port, else the structural per-helper steps), else
     FAIL (ghost: e.g. pvq_capture rows on a narrow-pvq bound).  Any other row whose first component is no instance of
-    the bound is a WARN (another kit-RTL step may create it).  No BIND_DIR/rtl = not run."""
+    the bound is a WARN (another kit-RTL step may create it).  No BIND_DIR/rtl = not run.
+    C-PLAN-PHYS-INST-STALE 11-29 (S81 c085: 14 svc_hi types, kit place PLAN-SRC-MACRO on t3_rs/t6_rs and kit-rtl 'core clock
+    clk_c0: expected one bound leaf' on t5_att): an explicit physical identity -- hard_cores[].physical_inst and
+    clock.landing_contract.collector_tree.core_resets[].physical_inst, path u_bound.<inst>... -- whose first component is no
+    instance of the bound is a FAIL (MACROGHOST-PHYS): no kit step creates a hard core instance, and bound_macro_paths never
+    overrides an explicit physical_inst, so the kit fails for certain."""
     if not bind_dir or not (Path(bind_dir) / "rtl").is_dir():
         return []
     sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -2413,13 +2625,25 @@ def check_macroghost(plan, bind_dir, max_list=4):
     fails, warns = [], []
     for tn, t in sorted((raw.get("partition_types") or {}).items()):
         rows = [r for r in t.get("contents") or [] if r.get("lef") is not None and str(r.get("inst", "")).startswith("u_bound.")]
-        if not rows:
+        phys = _explicit_phys_paths(t)
+        if not rows and not phys:
             continue
         f = _bind_type_rtl(rtl, tn)
         if f is None:
             continue
         text = f.read_text(errors="replace")
         insts = set(re.findall(r"(\w+)\s+\(", text))
+        pg = {}
+        for where, path in phys:
+            first = re.sub(r"(\[[^\]]*\])+$", "", path.split(".")[1])
+            if first not in insts:
+                pg.setdefault(where, []).append(path)
+        if pg:
+            fails.append(f"FAIL MACROGHOST-PHYS {tn}: " + "; ".join(f"{len(v)} {k} with no bound instance in {f.name}" for k, v in sorted(pg.items()))
+                         + " (explicit physical identity names a path the bound does not have; kit place PLAN-SRC-MACRO / kit-rtl core clock leaf): "
+                         + "; ".join(sorted({x for v in pg.values() for x in v})[:max_list]))
+        if not rows:
+            continue
         steps = CONES.predict_steps(text)
         ghost, other = [], []
         for r in rows:
@@ -2518,6 +2742,7 @@ def gendry_kitrtl_types(plan_raw, types):
 
 
 GENDRY_WAVE_MODES = ("bind", "script", "plan")
+GENDRY_SCRIPT_DIES = ("s81_head",)          # kit_rtl mode "script": used when kit_wave.json is not readable (it lives on the hub only)
 
 
 def gendry_wave_mode(raw, env):
@@ -2542,7 +2767,47 @@ def gendry_wave_mode(raw, env):
         kr = dies[die].get("kit_rtl") if isinstance(dies[die].get("kit_rtl"), dict) else {}
         m = kr.get("mode") if kr.get("mode") in ("bind", "script") else "plan"
         return m, f"kit_wave.json dies.{die}.kit_rtl.mode"
-    return "bind", f"default for die {die} (kit_wave.json not readable here; every live wave die runs kit_rtl bind/script)"
+    mode = "script" if die in GENDRY_SCRIPT_DIES else "bind"
+    return mode, f"default for die {die} (kit_wave.json not readable here; every live wave die runs kit_rtl bind/script)"
+
+
+def gendry_script(tree, raw, env):
+    """P-GENDRY-SCRIPT-MODE (HEAD-INT-R4 ruling 11-29): -> the die's kit_rtl.sh a script-mode wave runs, else None: $OT_PRE_KIT_RTL_SCRIPT
+    (publish_gate forwards the candidate config's kit_rtl.script), else the TREE's physical/die_plan/<die>/kit_wave/kit_rtl.sh, else
+    kit_wave.json dies.<die>.kit_rtl.script."""
+    v = (env.get("OT_PRE_KIT_RTL_SCRIPT") or "").strip()
+    if v:
+        return v if Path(v).is_file() else None
+    die = (raw.get("die") or {}).get("name") if isinstance(raw.get("die"), dict) else None
+    if not die:
+        return None
+    f = Path(tree).absolute() / "physical/die_plan" / die / "kit_wave/kit_rtl.sh"
+    if f.is_file():
+        return str(f)
+    kw = env.get("OT_KIT_WAVE_JSON") or os.path.expanduser("~/coord/autopilot/kit_wave.json")
+    try:
+        v = json.loads(Path(kw).read_text())["dies"][die]["kit_rtl"]["script"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    return v if isinstance(v, str) and Path(v).is_file() else None
+
+
+def gendry_script_cmd(script, plan, tn, out):
+    """the wave's script-mode kit_rtl call (kit_wave.py): cwd = tree, TYPE / OUT / PLAN in the env"""
+    return ["env", f"TYPE={tn}", f"OUT={out}", f"PLAN={Path(plan).absolute()}", "bash", str(script)]
+
+
+def gendry_script_empty(out):
+    """-> '' when OUT/kit_rtl.f names at least one file and every named file exists and is not empty, else the reason"""
+    f = Path(out) / "kit_rtl.f"
+    try:
+        names = [x.strip() for x in f.read_text().splitlines() if x.strip()]
+    except OSError:
+        return "kit_rtl.sh wrote no kit_rtl.f"
+    if not names:
+        return "kit_rtl.f is empty"
+    bad = [n for n in names if not (Path(n).is_file() and Path(n).stat().st_size)]
+    return f"kit_rtl.f names a missing or empty file: {bad[0]}" if bad else ""
 
 
 def gendry_plan_unbound_pads(t):
@@ -2649,6 +2914,20 @@ def gendry_sidecar(tree, plan, sidecar=None, asbuilt=None, raw=None):
     return None, "none"
 
 
+def gendry_jobs(env, ncpu=None, load=None):
+    """GENDRY generator processes in parallel: $OT_PRE_GENDRY_J, else min(32, CPUs) cut to the host's idle cores (CPUs - 1-minute
+    load), never under 4: several gates on one host otherwise each start 32 (epyc13 load 336/96, 11-29)."""
+    if env.get("OT_PRE_GENDRY_J"):
+        return max(1, int(env["OT_PRE_GENDRY_J"]))
+    ncpu = ncpu or os.cpu_count() or 8
+    if load is None:
+        try:
+            load = os.getloadavg()[0]
+        except OSError:
+            load = 0.0
+    return max(min(4, ncpu), min(32, ncpu, int(ncpu - load)))
+
+
 def check_gendry(tree, plan, baseline=None, sidecar=None, env=None, runner=None, elab_dir=None, asbuilt=None):
     """GENDRY-1123 lines (see the doc).  runner(cmd, cwd, timeout) -> (rc, text): injectable for tests."""
     import tempfile
@@ -2662,10 +2941,9 @@ def check_gendry(tree, plan, baseline=None, sidecar=None, env=None, runner=None,
     types = gendry_types(raw, base, env)
     if not types:
         return []
-    cap = int(env.get("OT_PRE_GENDRY_MAX") or 24)
-    jobs = max(1, int(env.get("OT_PRE_GENDRY_J") or 8))
+    jobs = gendry_jobs(env)
     tmo = int(env.get("OT_PRE_GENDRY_TIMEOUT_S") or 1800)
-    run, rest = types[:cap], types[cap:]
+    run, skipped = list(types), []                       # no cap; every type that does not run is named in FAIL GENDRY-SKIPPED
     kitrtl = set(gendry_kitrtl_types(raw, run))      # GENDRY-KITRTL-1123
     sc, sc_how = gendry_sidecar(tree, plan, sidecar, asbuilt, raw)                 # the sidecar gendry_cmd passes (GENDRY-STOPITER-1124)
     sidecar = sc
@@ -2680,12 +2958,31 @@ def check_gendry(tree, plan, baseline=None, sidecar=None, env=None, runner=None,
         kitrtl = set(run)
     elif wmode == "plan":                                # a die without kit_rtl: the wave uses the plan wrapper for every type
         kitrtl = set()
+    # P-GENDRY-SCRIPT-MODE: a script-mode die has no bind_report.json (head_die_portbind writes none); its wave builds kit RTL with the die
+    # kit_rtl.sh, so that export, per changed type, is the dry proof
+    script = gendry_script(tree, raw, env) if wmode == "script" else None
+    if script:
+        kitrtl = set()
     bind_out = gendry_bind_out(elab_dir) if kitrtl else None
     out = []
+    if bind_out:
+        # C-GENDRY-SIDECAR-EVENT 11-29: refuse at once, with the class, when the bind's tools predate collector plan-keying
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import bind_tool_stamp as _BTS
+        _chg = None
+        try:                                         # narrow: only when plan-keying re-keys a source of a type this GENDRY generates
+            if sc and Path(sc).is_file():
+                _chg = _BTS.collkey_changes(raw, json.loads(Path(sc).read_text()), set(run))
+        except (OSError, ValueError, ImportError, AttributeError):
+            _chg = None
+        _why = _BTS.collkey_check(bind_out, Path(__file__).resolve().parents[2], _chg if _chg is not None else {})
+        if _why:
+            return [f"FAIL GENDRY {_why}"]
     if kitrtl and not bind_out:
         for tn in sorted(kitrtl):
             out.append(f"WARN GENDRY-KITRTL {tn}: kit-RTL type (no bus.leaf / contents[].bind, a pad no contents[].bind names, or the landing observer is not a "
                        f"plan leaf: the kit builds it from the bound RTL via bind.py kit-rtl); not generated dry without a finished error-free bind OUT (--elab-dir with bind_report.json)")
+        skipped += sorted(kitrtl)
         run = [tn for tn in run if tn not in kitrtl]
 
     def _run(cmd, cwd, timeout):
@@ -2701,6 +2998,16 @@ def check_gendry(tree, plan, baseline=None, sidecar=None, env=None, runner=None,
     runner = runner or _run
     with tempfile.TemporaryDirectory(prefix="pre_gendry_") as td:
         def one(tn):
+            if script:
+                k = Path(td) / f"{tn}.kit_rtl"
+                rc, text = runner(gendry_script_cmd(script, plan, tn, k), str(Path(tree).absolute()), tmo)
+                if rc == 0:
+                    why = gendry_script_empty(k)
+                    rc, text = (1, f"ERROR {why}") if why else (0, text)
+                elif rc is not None:
+                    ln = [x for x in (text or "").splitlines() if x.strip()]
+                    text = f"kit_rtl.sh ERROR: {ln[-1].strip() if ln else 'no output'}"
+                return tn, (rc, text)
             o = Path(td) / tn
             o.mkdir()
             kf = None
@@ -2723,17 +3030,21 @@ def check_gendry(tree, plan, baseline=None, sidecar=None, env=None, runner=None,
         err = next((x for x in reversed(lines) if "ERROR" in x or "Error" in x), lines[-1] if lines else "")
         unm = next((x for x in lines if "LANDING-SOURCE-UNMODELED" in x), None)
         if rc is None:
+            skipped.append(tn)
             out.append(f"WARN GENDRY-UNCHECKED {tn}: kit generator {err}")
         elif unm:                                        # GENDRY-STOPITER-1124: a modelling gap of the dry run, report only
             out.append(f"WARN GENDRY-UNMODELED {tn}: {unm.strip()[unm.strip().find('LANDING-SOURCE-UNMODELED'):][:400]}")
         else:
             out.append(f"FAIL GENDRY {tn}: kit generator rc={rc}: {err.strip()[:400]}")
-    if rest:
-        out.append(f"WARN GENDRY-UNCHECKED {len(rest)} changed type(s) over the cap {cap} ($OT_PRE_GENDRY_MAX): {', '.join(rest[:12])}")
+    if skipped:
+        sk = sorted(set(skipped))
+        out.append(f"FAIL GENDRY-SKIPPED {len(sk)} changed type(s) were NOT generated, so nothing is proven for them: {', '.join(sk)} "
+                   f"(a kit-RTL type needs --elab-dir with a finished bind OUT; a timeout needs $OT_PRE_GENDRY_TIMEOUT_S or a rerun)")
     nk = len(kitrtl) if not bind_out else 0
     out.append(f"WARN GENDRY-SUMMARY {len(run)} changed type(s) generated dry ({len(kitrtl) - nk} kit-RTL from the bound RTL), "
                f"{nk} kit-RTL classified not generated, {sum(1 for x in out if x.startswith('FAIL'))} failed; "
-               f"wave kit_rtl mode {wmode or 'per-type'} ({whow}); clock-landing {sc or '-'} ({sc_how})")
+               f"wave kit_rtl mode {wmode or 'per-type'} ({whow}); clock-landing {sc or '-'} ({sc_how})"
+               + (f"; dry proof = kit_rtl script export {script}" if script else ""))
     return out
 
 
@@ -2921,7 +3232,7 @@ def _check_unscoped(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, b
         try:
             import compose_drop_guard as CDG
             findings += CDG.findings_for_pre(_load(baseline), _load(plan), os.environ.get("OT_COMPOSE_DROP_LIST") or None,
-                                             "FAIL" if os.environ.get("OT_COMPOSE_DROP") == "fail" else "WARN")
+                                             "WARN" if os.environ.get("OT_COMPOSE_DROP") == "warn" else "FAIL", plan_path=plan)
         except Exception as e:  # noqa: BLE001 - a checker crash names itself
             findings.append(f"WARN COMPOSEDROP not checked: {type(e).__name__}: {str(e)[:200]}")
     _pt.mark("LANDREMAP")
@@ -2936,7 +3247,7 @@ def _check_unscoped(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, b
         findings += check_tapname(plan, tree=tree, base=_base, solve_all=os.environ.get("OT_TAPNAME_ALL") == "1")
     _pt.mark("TAPOFF")
     if "TAPOFF" not in skip:                             # TAPOFF-1123: appended taps with no tap_offset row, seconds
-        findings += check_tapoff(plan)
+        findings += _in_tree(tree, lambda: check_tapoff(plan))   # REPO-ROOT: plan-relative sink_bins from --tree, not the rt checkout
     _pt.mark("FTSITE")
     if "FTSITE" not in skip:                             # FTSITE-1124: off-core / colliding explicit FT bit sites, WARN only
         findings += check_ftsite(plan)
@@ -2961,7 +3272,7 @@ def _check_unscoped(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, b
         findings += check_deadin(tree, plan, asbuilt)
     _pt.mark("ISTCYC")
     if "ISTCYC" not in skip:                             # ISTCYC-1122: touched lanes only, seconds
-        findings += check_istcyc(plan, rb)
+        findings += check_istcyc(plan, rb, asbuilt=asbuilt, tree=tree)
     _pt.mark("ISTPRICE")
     if "ISTPRICE" in skip:
         findings.append("WARN ISTPRICE --skip ignored: ISTPRICE is not skippable (FABLE FLOW REVIEW 11-23 22:50)")
@@ -2974,6 +3285,13 @@ def _check_unscoped(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, b
     _pt.mark("R8STALE")
     if "R8STALE" not in skip:                            # R8STALE-1122: R8 table not re-derived after a station change
         findings += check_r8stale(tree, plan, rb, asbuilt)
+    _pt.mark("CORETAPMEAN")
+    if "CORETAPMEAN" not in skip:                        # CORETAPMEAN-1129 (C-CORE-TAP-MEAN-STALE): early core tap vs the signed mean of its core view, seconds
+        try:
+            import coretap_mean as _CM
+            findings += _CM.findings(plan, tree)
+        except Exception as e:  # noqa: BLE001 - a checker crash names itself, never fails PRE
+            findings.append(f"WARN CORETAPMEAN not checked: {type(e).__name__}: {str(e)[:200]}")
     _pt.mark("R8BOUND")
     if "R8BOUND" not in skip:                            # R8BOUND-1124: table bound vs plan lane cycles, report-only
         try:
@@ -3021,6 +3339,9 @@ def _check_unscoped(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, b
     _pt.mark("SEATMATCH")
     if "SEATMATCH" not in skip:                          # SEATMATCH-1124: relay_sites keys vs the bound RTL (needs --elab-dir bind)
         findings += check_seatmatch(plan, elab_dir, rb or baseline)
+    _pt.mark("SOFTREACH")
+    if "SOFTREACH" not in skip:                          # C-SOFTCELL-FANOUT-REACH 11-29: REACH-FAIL soft-cell legs, ADVISORY (never a FAIL)
+        findings += check_softreach(plan, elab_dir)
     _pt.mark("RESETPUB")
     if "RESETPUB" not in skip:                           # RESETPUB-1122: published reset tree vs the tree the bind emits
         findings += check_resetpub(tree, plan, base=_base,
@@ -3037,6 +3358,11 @@ def _check_unscoped(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, b
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         import site_grid as SG
         findings += SG.findings(_load(plan) or {})
+    _pt.mark("FENCEGEOM")
+    if "FENCEGEOM" not in skip:                          # FENCEGEOM-1127: zero-area / sub-row / outside / singleton fences, seconds
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import adv_fence_geom as FG
+        findings += FG.pre_findings(_load(plan) or {})
     _pt.mark("DEPTH")
     if "DEPTH" not in skip:                              # DEPTH-PRE-1123: generated constructor netlists within the logic-depth budget
         findings += check_depth(tree, plan, asbuilt)
@@ -3071,7 +3397,7 @@ def _check_unscoped(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, b
             findings += DD.findings(raw, plan, tree, [c for c in DD.CLASSES if c not in skip],
                                     bind_rtl=DD.default_bind_rtl(plan, elab_dir), base=rb or baseline, **_ddkw)
         except Exception as e:  # noqa: BLE001 - a checker crash names itself, it never passes silently
-            findings.append(f"WARN RSTREACH not checked: {type(e).__name__}: {str(e)[:200]}")
+            findings += [f"WARN {c} not checked: {type(e).__name__}: {str(e)[:200]}" for c in DD.CLASSES if c not in skip]
     _pt.mark("STNXREF")
     if "STNXREF" not in skip:                            # STATION-MOVE-HELPER 11-24: station-derived records, report only (r703)
         sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -3081,6 +3407,9 @@ def _check_unscoped(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, b
             findings += SX.findings(_load(plan) or {}, _load(_sb) if _sb else None, plan)
         except Exception as e:  # noqa: BLE001 - a checker crash names itself
             findings.append(f"WARN STNXREF not checked: {type(e).__name__}: {str(e)[:200]}")
+    _pt.mark("STNINV")
+    if "STNINV" not in skip:                             # C-ISTATION-ORDER 11-29: reversed station chains (station_lint INVERTED)
+        findings += stninv_findings(plan)
     _pt.mark("LATPKG")
     if "LATPKG" not in skip:                             # STATION-MOVE-HELPER 11-24: copied-forward latency packages, report only
         sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -3232,14 +3561,17 @@ def promote_crashes(lines, env=None):
 
 def check(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, baseline=None, proofs=(), rows_files=(),
           skip=(), want_list=False, require_asbuilt=False, strict_cores=False, halo=0.0, elab_dir=None, ref_tools=None,
-          toolstale_level="FAIL", abspath_level=None, remap=None, gendry=False, types=None):
-    """_check_unscoped, restricted to the types of `types` (glob list / @file): the per-type classes only solve those types
+          toolstale_level="FAIL", abspath_level=None, remap=None, gendry=False, types=None, tier="all"):
+    """gate_policy (OWNER 11-29): FAIL lines of report-only classes are WARN REPORT-ONLY for every caller; tier "block" does not
+    run the report-only classes at all.  Then _check_unscoped, restricted to the types of `types` (glob list / @file): the per-type classes only solve those types
     (reset-tree prewarm, TAPOFF), every finding line naming only other types is dropped; whole-plan classes (SCHEMA, INPUT, TREEPRE,
     TOOLS ...) run in full.  types=None is the unscoped PRE."""
     global _SCOPE
+    if tier == "block":
+        skip = tuple(skip) + tuple(c for c in GP.SKIP_IN_BLOCK if c not in skip)
     if not types:
-        return _check_unscoped(tree, plan, sidecar, asbuilt, compose_tree, baseline, proofs, rows_files, skip, want_list,
-                               require_asbuilt, strict_cores, halo, elab_dir, ref_tools, toolstale_level, abspath_level, remap, gendry)
+        return GP.demote(_check_unscoped(tree, plan, sidecar, asbuilt, compose_tree, baseline, proofs, rows_files, skip, want_list,
+                                         require_asbuilt, strict_cores, halo, elab_dir, ref_tools, toolstale_level, abspath_level, remap, gendry))
     names = set((json.loads(Path(plan).read_text()).get("partition_types") or {}))
     scope = parse_types(types, names)
     _SCOPE = scope
@@ -3248,7 +3580,7 @@ def check(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, baseline=No
                             require_asbuilt, strict_cores, halo, elab_dir, ref_tools, toolstale_level, abspath_level, remap, gendry)
     finally:
         _SCOPE = None
-    return scope_lines(f, scope, names) + offscope_outline_lines(f, scope, names) + [f"LIST PRE-SCOPE {len(scope)} of {len(names)} types"]
+    return GP.demote(scope_lines(f, scope, names) + offscope_outline_lines(f, scope, names)) + [f"LIST PRE-SCOPE {len(scope)} of {len(names)} types"]
 
 
 def netlist_roots(ab, base, raw, idx):
@@ -3555,6 +3887,29 @@ def _lc_points(lc):
     return out
 
 
+def stninv_findings(plan, block=None):
+    """C-ISTATION-ORDER (S81-INT-R3-SEQHOST 11-29): station_lint INVERTED internal_station / ft_slot chains as PRE lines (see STNINV in
+    the module doc).  Lines carry no coordinates, so a --base plan's own inversions are inherited by PRE-DIFF and only new ones count."""
+    if block is None:
+        block = os.environ.get("OT_PRE_STNINV_BLOCK") == "1"
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    try:
+        import station_lint as SL
+    except ImportError as e:
+        return [f"WARN STNINV-UNCHECKED {e}"]
+    try:
+        raw = _load(plan) or {}
+        hits = SL.lint_plan(raw)
+    except Exception as e:  # noqa: BLE001 - a checker crash names itself, it never passes silently
+        return [f"WARN STNINV-UNCHECKED {type(e).__name__}: {str(e)[:120]}"]
+    sev = "FAIL" if block else "WARN"
+    out = []
+    for h in sorted((h for h in hits if h.get("kind") == "INVERTED"), key=lambda h: (h["type"], h["chain"], str(h["name"]))):
+        out.append(f"{sev} STNINV {h['type']} {h['chain']} {h['name']}: stage order runs against the data flow "
+                   f"(launch '{h.get('launch')}', {h.get('regs')} regs); store launch-first (swap from_um/to_um, reverse regs_um)")
+    return out
+
+
 def inoutline_findings(plan, block=None):
     """FP-CONVERGE-S81 11-25 (COORD 06:2x, Fable flow review): BLOCKING.  One FAIL INOUTLINE line per type whose planned coordinates
     lie outside its outline_um by more than 1 um: station regs / bit-site footprints, relay sites, reach/sink sites, added taps, landing
@@ -3763,7 +4118,7 @@ def lane_slot(tree, env=None, out=None):
 # runs only the classes that read its own elab (ELAB_CLASSES).
 PRE_RECORD = "PRE-RECORD-1125"
 RECORD_STORE = "/srv/opentallas-scratch2/claude/.cache/pre-record"
-ELAB_CLASSES = ("FIXEDCYC", "ROWSINK", "MODULES", "TOOLSTALE", "RELAYSINK")
+ELAB_CLASSES = ("FIXEDCYC", "ROWSINK", "MODULES", "TOOLSTALE", "RELAYSINK", "LEAFPARAM")
 
 
 def file_sha(p):
@@ -3794,11 +4149,21 @@ def reset_forms_of(plan, scope=None):
         return {}
 
 
+def gate_levels_sig():
+    """PREGAP 11-29: digest of every module-level <CLASS>_LEVEL setting.  A class promoted WARN -> FAIL changes it, so a bind's pass stamp and a
+    reusable PRE record made under the old levels no longer vouch for the plan (77f2 passed bind as WARN START-SETTLE, was promoted to FAIL
+    an hour later, and nothing re-judged the live plan)."""
+    levels = sorted((k, v) for k, v in globals().items() if k.endswith("_LEVEL") and isinstance(v, str))
+    policy = [sorted(GP.REPORT_ONLY), sorted(GP.SKIP_IN_BLOCK)]            # GATE-SPEEDUP: moving a class back to blocking voids old records
+    return hashlib.sha256(json.dumps([levels, policy]).encode()).hexdigest()[:12]
+
+
 def pre_record(plan, asbuilt, baseline, scope, skip, lines, seconds=None, tree=None):
     """the PRE-RECORD-1125 dict of one check's final lines (after PRE-DIFF)"""
     fails = [x for x in lines if x.startswith("FAIL ")]
     warns = [x for x in lines if x.startswith("WARN ") and not x.startswith("WARN ADV")]
-    return {"record": PRE_RECORD, "tree": str(tree) if tree else None, "plan": str(plan), "plan_sha256": file_sha(plan),
+    passes = [x for x in lines if x.startswith("PASS ")]
+    return {"record": PRE_RECORD, "passes": passes, "levels": gate_levels_sig(), "tree": str(tree) if tree else None, "plan": str(plan), "plan_sha256": file_sha(plan),
             "asbuilt": str(asbuilt) if asbuilt else None, "asbuilt_sha256": file_sha(asbuilt),
             "baseline": str(baseline) if baseline else None, "baseline_sha256": file_sha(baseline),
             "types": sorted(scope) if scope is not None else None, "skip": sorted({s.upper() for s in skip or ()}),
@@ -3849,6 +4214,8 @@ def main(argv=None):
     c.add_argument("--list", action="store_true", help="print the resolved input paths (cleanup keep set)")
     c.add_argument("--json")
     c.add_argument("--quiet", action="store_true")
+    c.add_argument("--tier", choices=GP.TIERS, help="block (default, $OT_PRE_TIER): report-only classes are not run; report / all: they run, "
+                                                    "their findings are WARN REPORT-ONLY (gate_policy.py)")
     c.add_argument("--types", help="FP-CONVERGE-S81: judge only these types (fnmatch globs, comma list or @file); per-type classes solve only them, "
                                    "findings naming only other types are dropped, whole-plan classes run in full; with --base the base check is scoped the same")
     c.add_argument("--base", help="PRE-DIFF (COMPOSE-FAST 11-25): fail only on findings NEW against this base plan (pre_diff.py); "
@@ -3865,6 +4232,8 @@ def main(argv=None):
     rp.add_argument("--plan", required=True)
     rp.add_argument("--baseline-plan", required=True)
     rp.add_argument("--out", required=True)
+    rp.add_argument("--asbuilt", help="ISTCYC-KIT-1129: the bind as-built (kit_source_station_pricing scope); default: as PRE resolves it")
+    rp.add_argument("--tree")
     m = sub.add_parser("mkproof")
     m.add_argument("--plan", required=True)
     m.add_argument("--baseline-plan")
@@ -3874,7 +4243,7 @@ def main(argv=None):
     m.add_argument("--result", default="pass", choices=("pass", "fail", "withdrawn"))
     a = ap.parse_args(argv)
     if a.cmd == "reprice":
-        d = reprice(a.plan, a.baseline_plan, a.out)
+        d = reprice(a.plan, a.baseline_plan, a.out, asbuilt=a.asbuilt, tree=a.tree)
         print(f"reprice: {len(d)} lane(s) re-priced; wrote {a.out}" + "".join(f"\n  {k}: fixed_cycles {o} -> {n}" for k, (o, n) in sorted(d.items())))
         return 0
     if a.cmd == "localize":
@@ -3887,7 +4256,12 @@ def main(argv=None):
         Path(a.out).write_text(json.dumps(pr, indent=1) + "\n")
         print(f"{a.out}: {len(pr['types'])} types, result {a.result}")
         return 0
+    tier = GP.tier_of(a.tier)
+    if tier == "block":                              # explicit in the skip list, so the base cache key and the PRE record carry it
+        a.skip = list(a.skip) + [c for c in GP.SKIP_IN_BLOCK if c not in a.skip]
     lane_slot(a.tree)
+    global _BASE_TREE
+    _BASE_TREE = a.base_tree
     _t0 = time.time()
     brun = None
     if a.base:                                           # PRE-DIFF: the base check runs beside the row check (or comes from the cache)
@@ -3928,7 +4302,7 @@ def main(argv=None):
     warns = [x for x in f if x.startswith("WARN ")]
     adv = [x for x in warns if x.startswith("WARN ADV")]
     if not a.quiet:
-        for x in lst + fails + warns:
+        for x in lst + fails + warns + [x for x in f if x.startswith("PASS ")]:
             print(x)
     else:
         for x in adv:                                    # PRECHECK-R2: advisories reach the plan lanes even from --quiet callers
@@ -3949,7 +4323,7 @@ def main(argv=None):
           + (f" base={a.base} inherited={len(pdiff['inherited'])} gone={len(pdiff['gone'])}" if pdiff is not None else ""))
     if a.json:
         rec = {"tree": a.tree, "plan": a.plan, "plan_sha256": prec["plan_sha256"], "result": prec["result"], "findings": fails,
-               "advisories": adv, "pre_record": prec, "reset_forms": prec["reset_forms"],
+               "advisories": adv, "passes": prec["passes"], "pre_record": prec, "reset_forms": prec["reset_forms"],
                "reset_receipt": {"resign_required": sorted(k for k, v in resign.items() if v["verdict"] == "RE-SIGN-REQUIRED"),
                                  "no_receipt": sorted(k for k, v in resign.items() if v["verdict"] == "NO-RECEIPT")}}
         if pdiff is not None:

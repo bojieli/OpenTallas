@@ -47,7 +47,7 @@ STATION_RE = re.compile(r"(^|[./\\])u_(bin|bout|lpad|cland)_|(^|[._])(pinreg|fts
 STRAP_RE = re.compile(r"(^|[._/:])(strap|tie|TIEHI|TIELO|count_strap)", re.I)      # as cbc_rules.STRAP_TIE
 RESET_RE = re.compile(r"(^|[._/:\\])(rst|reset|raw_reset|arst|rstn|rst_n)(?![a-z])|u_cland_rst|u_rstr|rst_ft|reset_ring|rstring", re.I)     # reset-ring / reset-tree legs: their own class r
 VARIANT_RE = re.compile(r"__(cl|pv)[0-9a-f]{8}")
-GEN_HOSTS = ["epyc2", "intel1", "epyc7", "epyc8", "epyc9", "epyc10", "epyc11", "epyc12"]
+GEN_HOSTS = ["epyc2", "intel1", "epyc7", "epyc8", "epyc9", "epyc10", "epyc13"]
 CLEAN_IDX = re.compile(r"\\?\[\d+\\?\]|(?<=[a-zA-Z_])\d+$|_\d+(?=[./]|$)")
 
 
@@ -603,7 +603,7 @@ def cmd_fleet(a):
     roots = ",".join(f"/srv/opentallas-scratch{s}/claude/ot-jobs" for s in ("", "2", "3"))
 
     def host(h):
-        sh = lambda c: subprocess.run(["timeout", "900", "ssh", "-n", "-o", "ControlPath=none", h, c], capture_output=True, text=True)  # noqa: E731
+        sh = lambda c: subprocess.run(["timeout", "900", "ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-n", "-o", "ControlPath=none", h, c], capture_output=True, text=True)  # noqa: E731
         sh(f"mkdir -p {stage}/out")
         for f in (HERE / "long_leg_census.py", OR_SCRIPT):
             subprocess.run(["timeout", "300", "scp", "-o", "ControlPath=none", str(f), f"{h}:{stage}/{f.name}"], capture_output=True)

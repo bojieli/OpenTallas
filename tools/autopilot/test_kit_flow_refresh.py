@@ -37,6 +37,27 @@ def test_replaces_only_verbatim_old_copies():
     assert json.loads((kit / "flow_refresh.jsonl").read_text().splitlines()[-1])["replaced"] == []
 
 
+def test_legacy_kit_stages_reset_hold_hook_for_refreshed_clock_taps(tmp_path):
+    rt, kit = setup(tmp_path)
+    old_taps = b"puts old clock taps\n"
+    new_taps = old_taps + b"source [file join [file dirname [info script]] reset_chain_hold.tcl]\n"
+    helper = b"puts reset hold hook\n"
+    (kit / "clock_taps.tcl").write_bytes(old_taps)
+    (rt / "tools/die_plan/clock_taps.tcl").write_bytes(new_taps)
+    (rt / "tools/die_plan/reset_chain_hold.tcl").write_bytes(helper)
+    index = rt / "tools/.flow_blobs.json"
+    blobs = json.loads(index.read_text())
+    blobs["blobs"]["tools/die_plan/clock_taps.tcl"] = [K.blob_id(old_taps)]
+    index.write_text(json.dumps(blobs))
+
+    argv = ["--kit", str(kit), "--stage", "place", "--rt", str(rt)]
+    assert K.main(argv) == 0
+    assert (kit / "clock_taps.tcl").read_bytes() == new_taps
+    assert (kit / "reset_chain_hold.tcl").read_bytes() == helper
+    assert K.main(argv) == 0
+    rec = json.loads((kit / "flow_refresh.jsonl").read_text().splitlines()[-1])
+    assert rec["replaced"] == []
+
 def test_no_index_and_opt_out_touch_nothing(monkeypatch):
     rt, kit = setup(tempfile.mkdtemp())
     (rt / "tools/.flow_blobs.json").unlink()

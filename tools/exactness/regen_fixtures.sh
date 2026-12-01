@@ -40,7 +40,7 @@ fleet sweeper deleted the originals on 2026-10-07; every file verified against t
 stage_src() {   # generator + verifier source on the bench hosts (tools only; pinned export)
   for h in $HOSTS; do
     tar -C "$SRC" -c tools compiler/models/qwen3-8b results/rtl/qwen_hbmacc_p8191_20261004 results/rtl/qwen_rom_combined_p0_20261005/linked_expected \
-      | ssh "$h" "rm -rf $F/gen-src.part && mkdir -p $F/gen-src.part && tar -x -C $F/gen-src.part && rm -rf $F/gen-src && mv $F/gen-src.part $F/gen-src && echo $COMMIT > $F/gen-src/SOURCE_COMMIT" \
+      | ssh -o ConnectTimeout=20 -o BatchMode=yes "$h" "rm -rf $F/gen-src.part && mkdir -p $F/gen-src.part && tar -x -C $F/gen-src.part && rm -rf $F/gen-src && mv $F/gen-src.part $F/gen-src && echo $COMMIT > $F/gen-src/SOURCE_COMMIT" \
       || die "stage gen-src on $h"
   done
 }
@@ -64,7 +64,7 @@ prep() {   # $1 = 2|4 ; decode the pinned W12 stage images on EPYC1 (no torch), 
   if [ "$tp" = 2 ]; then st=st6144_sw64; img=img6144; pins=$W/gold/oracle6144/oracle.json
   else st=st_tp4_sw64; img=img_tp4; pins=$W/w12/oracle_tp4/oracle.json; fi
   if [ ! -f "$L/prep/tp$tp/prep.json" ]; then
-    ssh $GEN "mkdir -p $F/pins && cp $pins $F/pins/tp$tp.json && cd $F/gen-src && \
+    ssh -o ConnectTimeout=20 -o BatchMode=yes $GEN "mkdir -p $F/pins && cp $pins $F/pins/tp$tp.json && cd $F/gen-src && \
       /srv/opentallas-scratch/admit.sh 48 -- env $(envtp $tp) $PY tools/qwen_hbmacc_position_oracle_gpu.py --prep \
       --stages /home/ubuntu/w12/$st/stages.txt --pins $F/pins/tp$tp.json \
       --layout-manifest '/home/ubuntu/w12/$img/L0-d{die}/layer0_rom.json' \
@@ -95,12 +95,12 @@ verify_local() {   # $1 name $2 committed ref
 publish() {   # $1 = relative path under L (gold/<name> or history) ; $2 = committed ref for remote re-verify (or "")
   local rel=$1 ref=${2:-} h
   for h in $HOSTS; do
-    ssh "$h" "mkdir -p $F/$rel" && rsync -a "$L/$rel/" "$h:$F/$rel/" || die "rsync $rel -> $h"
+    ssh -o ConnectTimeout=20 -o BatchMode=yes "$h" "mkdir -p $F/$rel" && rsync -a "$L/$rel/" "$h:$F/$rel/" || die "rsync $rel -> $h"
     if [ -n "$ref" ]; then
-      ssh "$h" "cd $F/gen-src && $PY tools/exactness/fixtures.py verify --gold $F/$rel --ref $F/gen-src/${ref#$SRC/} --out $F/$rel/verify.$h.json" \
+      ssh -o ConnectTimeout=20 -o BatchMode=yes "$h" "cd $F/gen-src && $PY tools/exactness/fixtures.py verify --gold $F/$rel --ref $F/gen-src/${ref#$SRC/} --out $F/$rel/verify.$h.json" \
         >> "$L/regen.log" 2>&1 || die "remote verify $rel on $h"
     fi
-    ssh "$h" "cd $F/gen-src && $PY tools/exactness/fixtures.py keep --root $F --note '$NOTE' && \
+    ssh -o ConnectTimeout=20 -o BatchMode=yes "$h" "cd $F/gen-src && $PY tools/exactness/fixtures.py keep --root $F --note '$NOTE' && \
       for d in $FX $FX/build; do [ -d \$d ] && [ ! -f \$d/STATUS.md ] && printf '# KEEP -- exactness fixtures (do not sweep)\nSee $F/STATUS.md and tools/exactness/benches.json.\n' > \$d/STATUS.md; done; \
       [ -d $FX/hbm_ds_joint ] && $PY tools/exactness/fixtures.py keep --root $FX/hbm_ds_joint --note 'HBM-DS SM PQ/XMAP P1+P6 fixtures (sha-equal to results/rtl/dshbm_hbm_opt_20261005/joint_r2/retained_layouts.json)'" \
       >> "$L/regen.log" 2>&1 || die "keep markers on $h"
@@ -111,7 +111,7 @@ publish() {   # $1 = relative path under L (gold/<name> or history) ; $2 = commi
 compat() {   # old absolute paths used by staged source snapshots -> the durable tree (only replace links / absent paths)
   local h
   for h in $HOSTS; do
-    ssh "$h" "set -e; S=/srv/opentallas-scratch
+    ssh -o ConnectTimeout=20 -o BatchMode=yes "$h" "set -e; S=/srv/opentallas-scratch
       p=\$S/codex/qwen-P8191-full36-history-r1; if [ -L \$p ] || [ ! -e \$p ]; then ln -sfn $F \$p; fi
       mkdir -p \$S/claude/qwen-hbmacc-8k
       for n in gold:gold runs:hbmq_runs; do p=\$S/claude/qwen-hbmacc-8k/\${n%%:*}; if [ -L \$p ] || [ ! -e \$p ]; then ln -sfn $F/\${n#*:} \$p; fi; done
@@ -120,7 +120,7 @@ compat() {   # old absolute paths used by staged source snapshots -> the durable
 }
 
 hbmq_plan() {   # $1 plan subdir $2 gold name $3 stage ; stage fixtures for the HBM-Qwen bench
-  ssh $GEN "cd $F/gen-src && $PY tools/qwen_hbmacc_layer_parallel.py --plan --plan-dir $F/hbmq_runs/$1 \
+  ssh -o ConnectTimeout=20 -o BatchMode=yes $GEN "cd $F/gen-src && $PY tools/qwen_hbmacc_layer_parallel.py --plan --plan-dir $F/hbmq_runs/$1 \
     --stages /home/ubuntu/w12/st6144_sw64/stages.txt --oracle-dir $F/gold/$2/P8191 \
     --layout /home/ubuntu/w12/img6144/L0-d0/layer0_rom.json --build-dir unused --pos 8191 --token 24 --only $3" \
     >> "$L/regen.log" 2>&1 || die "plan $1/$3"
@@ -135,7 +135,7 @@ launch_bench() {   # exactness harness bench on THIS source (its tools/exactness
 
 relaunch_qwen_split() {   # qwen-split-exact d58eb1634 (base/s0/s22/s13/s22neg L0, s22 full) + qwen-rtl-finish 4b111850a
   local O=/srv/opentallas-scratch/claude/qwen-split-exact/runs/d58eb1634
-  ssh $GEN "cat > $O/rerun_fixtures.sh" <<EOF
+  ssh -o ConnectTimeout=20 -o BatchMode=yes $GEN "cat > $O/rerun_fixtures.sh" <<EOF
 #!/bin/bash
 # rerun on the existing builds after the KV-history / gold regeneration (tools/exactness/regen_fixtures.sh)
 set -u
@@ -154,11 +154,11 @@ run() {
 for n in base s0 s22 s13 s22neg; do run \$n & done
 wait; echo "fixtures rerun done" >> \$O/STATUS
 EOF
-  ssh $GEN "chmod +x $O/rerun_fixtures.sh && setsid -f nohup $O/rerun_fixtures.sh > $O/rerun_fixtures.nohup 2>&1 < /dev/null" \
+  ssh -o ConnectTimeout=20 -o BatchMode=yes $GEN "chmod +x $O/rerun_fixtures.sh && setsid -f nohup $O/rerun_fixtures.sh > $O/rerun_fixtures.nohup 2>&1 < /dev/null" \
     && flog "LAUNCHED qwen-split-exact rerun (EPYC1 $O/rerun_fixtures.sh: L0fx_{base,s0,s22,s13,s22neg}, fullfx_s22; STATUS)" \
     || flog "FAIL launching qwen-split-exact rerun"
   local R=/srv/opentallas-scratch/claude/qwen-rtl-finish/runs/4b111850a
-  ssh $GEN "cd $R && setsid -f nohup bash $R/rerun.sh 4b111850a > $R/rerun.log 2>&1 < /dev/null" \
+  ssh -o ConnectTimeout=20 -o BatchMode=yes $GEN "cd $R && setsid -f nohup bash $R/rerun.sh 4b111850a > $R/rerun.log 2>&1 < /dev/null" \
     && flog "LAUNCHED qwen-rtl-finish rerun (EPYC1 $R/rerun.sh 4b111850a: L0_s22ml4, L0_s0ml4; STATUS)" \
     || flog "FAIL launching qwen-rtl-finish rerun"
 }

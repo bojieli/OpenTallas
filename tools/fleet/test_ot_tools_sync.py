@@ -182,6 +182,50 @@ class Guard(unittest.TestCase):
         self.assertIn(names[2], self.load().private_spec_text(roots=[sp]))
         self.assertEqual(self.load().private_spec_text(roots=[sp], now=10**12), "")
 
+    def test_pins_live_names_keep_rt_and_fail_open(self):
+        m = self.load(); names = ["%012x" % ((0x9e3779b97f4a * (i + 3)) % 2**48) for i in range(1, 9)]
+        d = self.mk(names)
+        m.live_reference_text = lambda *a, **k: ""
+        co = pathlib.Path(tempfile.mkdtemp()); (co / "autopilot").mkdir()
+        f = co / "autopilot/rt_pins_live.json"
+        self.assertEqual(m.pins_live_text(roots=[co]), "")                               # no file: nothing pinned, nothing skipped
+        f.write_text(json.dumps({"t": 123456789012, "rts": [names[0], "zz", names[3]], "reasons": {names[5]: ["x"]}}))
+        txt = m.pins_live_text(roots=[co])
+        self.assertEqual(txt.split(), sorted([names[0], names[3]]))                      # only "rts", valid names; reasons / stamps do not pin
+        gone = m.prune_snapshots(d, keep=3, text=txt)
+        self.assertNotIn(names[0], gone); self.assertNotIn(names[3], gone); self.assertIn(names[4], gone)
+        self.assertEqual(m.pins_live_text(roots=[co], now=time.time() + 3 * 3600), "")   # older than 2 h: ignored
+        self.assertIn("stale", m.PINS_LIVE_NOTE[0])
+        m.pins_live_text(roots=[co])
+        self.assertRegex(m.PINS_LIVE_NOTE[0], r"^2 rts \(file age \d+s\)$")
+        import io, contextlib
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):
+            m.pins_live_log()
+        self.assertIn("PRUNE pins_live 2 rts (file age", buf.getvalue())
+        self.assertEqual(m.pins_live_text(roots=[co / "nowhere"]), ""); self.assertEqual(m.PINS_LIVE_NOTE[0], "none")
+        f.write_text("{not json")
+        bad = m.pins_live_text(roots=[co])
+        self.assertEqual(bad, m.RT_PINS_UNREADABLE)
+        left = sorted(p.name for p in d.iterdir() if p.is_dir())
+        self.assertEqual(m.prune_snapshots(d, keep=3, text=bad), [])                     # unreadable: the run prunes nothing
+        self.assertEqual(left, sorted(p.name for p in d.iterdir() if p.is_dir()))
+        f.write_text(json.dumps({"rts": "nope"}))
+        self.assertEqual(m.pins_live_text(roots=[co]), m.RT_PINS_UNREADABLE)
+
+    def test_staged_permit_names_keep_rt(self):
+        m = self.load(); names = ["%012x" % ((0x9e3779b97f4a * (i + 3)) % 2**48) for i in range(1, 9)]
+        d = self.mk(names)
+        m.recent_launch_text = lambda *a, **k: ""
+        sp = pathlib.Path(tempfile.mkdtemp())
+        (sp / "autopilot/head-int-r2-w12/permit_w12f").mkdir(parents=True)
+        (sp / "autopilot/head-int-r2-w12/permit_w12f/apply.sh").write_text("python3 /srv/x/rt/%s/tools/a.py\n" % names[5])
+        txt = m.permit_text(roots=[sp])
+        self.assertIn(names[5], txt)
+        self.assertEqual(m.permit_text(roots=[sp], now=10**12), "")      # an old permit no longer pins
+        gone = m.prune_snapshots(d, keep=3, text=txt)
+        self.assertNotIn(names[5], gone)
+
     def test_prune_off_and_in_use_untouched(self):
         m = self.load(); names = ["%012x" % i for i in range(1, 6)]
         m.live_reference_text = lambda: ""
@@ -466,7 +510,7 @@ class DiskReclaimWindows(unittest.TestCase):
         m = self.load(); c = pathlib.Path(tempfile.mkdtemp()); (c / "autopilot").mkdir(); (c / "lanes/handoff").mkdir(parents=True)
         (c / "autopilot/kit_wave.json").write_text("rt/aaaaaaaaaaaa"); (c / "autopilot/flow_manifest_cache.json").write_text("rt/bbbbbbbbbbbb")
         (c / "autopilot/kit_wave_state.json").write_text("rt/cccccccccccc"); (c / "lanes/handoff/tree_switch_x.json").write_text("rt/dddddddddddd")
-        m.COORD = c; m.live_reference_text = lambda *a, **k: ""; m.private_spec_text = lambda *a, **k: ""
+        m.COORD = c; m.live_reference_text = lambda *a, **k: ""; m.private_spec_text = lambda *a, **k: ""; m.refs_text = lambda *a, **k: ""
         t = m.names_in_use_text()
         self.assertIn("aaaaaaaaaaaa", t); self.assertIn("dddddddddddd", t)
         self.assertNotIn("bbbbbbbbbbbb", t); self.assertNotIn("cccccccccccc", t)

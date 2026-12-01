@@ -61,16 +61,16 @@ def _inside(g, b):
     return b[0] < g[0] < b[2] and b[1] < g[1] < b[3]
 
 
-def _legal(c, boxes, outline, occupied, margin_out):
+def _legal(c, boxes, outline, occupied, margin_out, sep=SEP_UM):
     w, h = outline
     if not (margin_out <= c[0] <= w - margin_out and margin_out <= c[1] <= h - margin_out):
         return False
     if any(_inside(c, b) for b in boxes):
         return False
-    return not any(abs(c[0] - o[0]) < SEP_UM and abs(c[1] - o[1]) < SEP_UM for o in occupied)
+    return not any(abs(c[0] - o[0]) < sep and abs(c[1] - o[1]) < sep for o in occupied)
 
 
-def clear_point(p, boxes, outline, occupied=(), max_move=MAX_MOVE_UM, margin_out=0.5):
+def clear_point(p, boxes, outline, occupied=(), max_move=MAX_MOVE_UM, margin_out=0.5, sep=SEP_UM):
     """nearest legal point (axis-aligned exit of a containing box, then slides along the edge) or None.  boxes: grown rects"""
     x, y = p
     cands = []
@@ -96,7 +96,7 @@ def clear_point(p, boxes, outline, occupied=(), max_move=MAX_MOVE_UM, margin_out
     best = None
     for c in cands:
         d = abs(c[0] - x) + abs(c[1] - y)
-        if d > max_move + EPS or not _legal(c, boxes, outline, occupied, margin_out):
+        if d > max_move + EPS or not _legal(c, boxes, outline, occupied, margin_out, sep):
             continue
         k = (round(d, 6), c)
         if best is None or k < best:
@@ -113,13 +113,18 @@ def _tap_ledger(tn, t, top, roots, o, led):
     obsm = [m for m in ms if m[6]]
     if not obsm:
         return
-    boxes = _grown_all(obsm, o["clear"])
+    # PROP-CLKLAND: a moved tap must meet the bind's explicit-tap rule (taps.explicit_tap_sites): >= tap_clear from the outline,
+    # from every placement box (all macros) and keepout, and a >= tap_clear box from every other tap
+    import schema
+    tclr = max(float(schema.type_tap_clear(t)), o["clear"])
+    boxes = _grown_all(ms, tclr)
+    boxes += [(a - tclr, b - tclr, c + tclr, d + tclr) for a, b, c, d in (t.get("clock") or {}).get("keepouts_um", [])]
     occ = [g for c, _l, g, _s in A.landings(t) if c == "tap"]
     for cls, lab, g, setter in A.landings(t):
         if cls != "tap" or A.hit("tap", g, ms, lab) is None:
             continue
         occ.remove(g)
-        n = clear_point(g, boxes, t["outline_um"], occ, o["max_move"])
+        n = clear_point(g, boxes, t["outline_um"], occ, o["max_move"], tclr, tclr)
         macro = A.hit("tap", g, ms, lab)[0]
         if n is None:
             occ.append(g)
@@ -202,11 +207,13 @@ def _reserved_ledger(tn, t, top, roots, o, led):
         led.append(row)
 
 
-def apply(types, raw, plan_path=None, P=None, root=None, only=None):
+def apply(types, raw, plan_path=None, P=None, root=None, only=None, strict_root=False):
     """re-site the landings of `types` (dict name -> type, replaced in place by private copies where a value changes) -> ledger rows.
-    P (schema.Plan over `types`) enables the clksite_pinclear pass after the reserved-site re-site."""
+    P (schema.Plan over `types`) enables the clksite_pinclear pass after the reserved-site re-site.  strict_root: `root` is the
+    only LEF root (the CLI: a row run inside a gate / compose must read the tree it works on, never the rt it runs from)."""
     o = _opts(raw)
-    top, roots = A.entry_top(raw), A._roots(plan_path, root)
+    top = A.entry_top(raw)
+    roots = [Path(root)] if (strict_root and root) else A._roots(plan_path, root)
     led = []
     only = (set(only) if only else set()) | o["types"] or None      # flag option "types": [..] limits the step to those types
     for tn in sorted(types):
@@ -249,15 +256,65 @@ def _pinclear(types, raw, P, only, land_clear=8.0):
     return led
 
 
+class TreeAmbiguous(Exception):
+    pass
+
+
+def _tree_of(path):
+    """the checkout / sealed tree that holds `path` (the part before /physical/ or /tools/), else None"""
+    s = str(Path(path).resolve())
+    for seg in ("/physical/", "/tools/"):
+        i = s.find(seg)
+        if i > 0:
+            return Path(s[:i])
+    return None
+
+
+def _is_tree(d):
+    return d is not None and (Path(d) / "physical").is_dir()
+
+
+def resolve_tree(rt=None, plan_path=None, cwd=None, env=None):
+    """C-CLK-LAND-OBS (QC-INT-R3 11-27 15:52): the LEF tree of a CLI run.  --rt, else OT_REPO_ROOT, else the cwd tree and the
+    plan's own tree, which must agree.  Before, --rt defaulted to the rt root the tool runs from (and was never used): a row run
+    in a gate / compose read the rt's LEFs, not the tree's (77f2: 16 spurious core-tap moves, +7 on su_c).  Raises TreeAmbiguous."""
+    import os
+    env = os.environ if env is None else env
+    if rt:
+        if not _is_tree(rt):
+            raise TreeAmbiguous(f"--rt {rt} is not a tree (no physical/)")
+        return Path(rt).resolve()
+    if env.get("OT_REPO_ROOT"):
+        if not _is_tree(env["OT_REPO_ROOT"]):
+            raise TreeAmbiguous(f"OT_REPO_ROOT {env['OT_REPO_ROOT']} is not a tree (no physical/)")
+        return Path(env["OT_REPO_ROOT"]).resolve()
+    c = Path(cwd or os.getcwd()).resolve()
+    ct = c if _is_tree(c) else _tree_of(c)
+    ct = ct if _is_tree(ct) else None
+    pt = _tree_of(plan_path) if plan_path else None
+    pt = pt if _is_tree(pt) else None
+    if ct and pt and ct.resolve() != pt.resolve():
+        raise TreeAmbiguous(f"cwd tree {ct} and the plan's tree {pt} differ: pass --rt")
+    t = ct or pt
+    if t is None:
+        raise TreeAmbiguous("no tree: run from the tree (cwd with physical/), keep the plan inside one, or pass --rt / OT_REPO_ROOT")
+    return t.resolve()
+
+
 def main(argv=None):
     import argparse
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("plan"); ap.add_argument("-o", required=True); ap.add_argument("--ledger", required=True)
     ap.add_argument("--types"); ap.add_argument("--clear-um", type=float, default=CLEAR_UM)
     ap.add_argument("--max-move-um", type=float, default=MAX_MOVE_UM)
-    ap.add_argument("--rt", default=str(Path(__file__).resolve().parents[2]))
+    ap.add_argument("--rt", default=None, help="tree whose LEFs are read (default: the cwd tree / the plan's own tree; fails when ambiguous)")
     ap.add_argument("--no-pinclear", action="store_true")
     a = ap.parse_args(argv)
+    try:
+        tree = resolve_tree(a.rt, a.plan)
+    except TreeAmbiguous as e:
+        print(f"clk_land_clear: FAIL tree: {e}", file=sys.stderr)
+        return 2
     raw = json.loads(Path(a.plan).read_text())
     raw["clk_land_clear"] = {"enable": 1, "clear_um": a.clear_um, "max_move_um": a.max_move_um}
     only = set(a.types.split(",")) if a.types else None
@@ -270,7 +327,7 @@ def main(argv=None):
         types = dict(raw["partition_types"])       # rows are written to the plan's own types; P.types (landing pins separated at load) only prices pins
     else:
         types = raw["partition_types"]
-    led = apply(types, raw, a.plan, P=P, only=only)
+    led = apply(types, raw, a.plan, P=P, root=tree, only=only, strict_root=True)
     raw["partition_types"] = dict(types)
     raw.pop("clk_land_clear", None)
     json.dump(raw, open(a.o, "w"), indent=1, ensure_ascii=False)

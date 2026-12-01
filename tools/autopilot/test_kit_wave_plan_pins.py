@@ -63,5 +63,33 @@ class PlanPins(unittest.TestCase):
                                             "ValueError: bad pins q_hub_ne"), calls[0][:200])
 
 
+def test_supplied_kv_core_views_cover_only_complete_pin_forms(tmp_path):
+    import hashlib
+    import sys
+
+    for name in ("pinsA.json", "pinsB.json", "core.lef", "core.lib"):
+        (tmp_path / name).write_text(name)
+    complete = {"lef": "core.lef", "lib": "core.lib"}
+    plan = tmp_path / "plan.json"
+    plan.write_text(json.dumps({"partition_types": {"t": {"hard_cores": [
+        dict(module="mixed", pins_file="pinsA.json", **complete),
+        dict(module="mixed", pins_file="pinsB.json", **complete),
+        dict(module="mixed", pins_file="pinsB.json", lef="core.lef"),
+        dict(module="covered", pins_file="pinsA.json", **complete),
+        dict(module="missing", pins_file="pinsA.json", lef="core.lef", lib="absent.lib"),
+    ]}}}))
+    args = {"plan": str(plan), "core_views": True, "supplied_core_source": str(tmp_path)}
+    result = subprocess.check_output([sys.executable, "-c", KW.PROBE_PLAN, json.dumps(args)], text=True)
+    facts = json.loads(result.removeprefix("AP_JSON "))
+    digest = hashlib.sha256((tmp_path / "pinsA.json").read_bytes()).hexdigest()[:12]
+    variant = f"mixed__v{digest}"
+    assert facts["supplied_core_items"] == [variant]
+    assert len(facts["core_views"]["mixed"]) == 2
+    config = {"_supplied_core_items": facts["supplied_core_items"]}
+    assert KW.plan_entry_block(config, variant, "core") == "core view already supplied by the adopted plan"
+    assert KW.plan_entry_block(config, "missing", "core") is None
+    assert KW.plan_entry_block(config, variant, "type") is None
+
+
 if __name__ == "__main__":
     unittest.main()

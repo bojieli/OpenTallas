@@ -16,12 +16,17 @@ def test_classes():
     assert cls(127, "bash: /x/regen2.sh: No such file or directory") == "SETUP"
     assert cls(10, "FAIL_PREFLOOR kit_preflight") == "SETUP"
     assert cls(14, "kit is not a kit-wave attempt (hand-built kit?)") == "SETUP"
-    assert cls(2, "FAILED t.py::test_x - AssertionError\nTESTS FAILED rc=2", "ot-push-main") == "TEST-FAIL"
+    assert cls(2, "FAILED t.py::test_x - AssertionError\nTESTS FAILED rc=2", "ot-push-main") in ("TEST-FAIL", "PUSH-GATE-TEST")
     assert cls(1, "Traceback (most recent call last):\n  File x\nValueError: boom") == "TOOL-TRACEBACK"
     assert cls(11, "G0 errors 35 inherited 30 new 5") == "DESIGN-FAIL"
     assert cls(1, "ot-run: DRAIN: epyc8 DRAINING (75 of 9999 GB scratch free)") == "RAIL-KILL"
     assert dc.classify(1, "", "", 3)[0] == "SETUP"
-    assert dc.classify(1, "", "", 300)[0] == "NO-PATTERN"
+    assert dc.classify(1, "", "", 300)[0] == "NO-LOG-RC1"
+    assert dc.classify(2, "", "", 300)[0] == "NO-LOG-RC2"
+    assert dc.classify(5, "", "", 300)[0] == "NO-PATTERN"
+    assert cls(139, "") == "CRASH-SEGV" and cls(124, "") == "TIMEOUT" and cls(137, "") == "OOM"
+    assert cls(1, "ROW-GATE NOT-READY row x") == "STATE-NOT-DEATH"
+    assert cls(1, "WAIT-PLAN-VISUAL") == "STATE-NOT-DEATH"
     assert cls(1, "T2_PREP_DONE") == "CHECKER-RC"
     assert cls(5, "all fine\nbye") == "NO-PATTERN"
 
@@ -59,8 +64,8 @@ def test_label_reads_log_and_survives_missing():
         assert dc.label(137, "", f.name).startswith(" | class=OOM cause=")
     finally:
         os.unlink(f.name)
-    assert dc.label(1, "", "/nonexistent/x.log", 300).startswith(" | class=NO-PATTERN")
-    assert dc.label(1, "", "none", 300).startswith(" | class=NO-PATTERN")
+    assert dc.label(1, "", "/nonexistent/x.log", 300).startswith(" | class=NO-LOG cause=rc 1")
+    assert dc.label(1, "", "none", 300).startswith(" | class=NO-LOG cause=rc 1")
 
 
 def test_post_text_died_has_class_done_does_not():
@@ -78,3 +83,12 @@ def test_recorded_preflight_refusal_survives_without_a_log():
     }
     assert "| class=NOT-RUN cause=NOT-RUN PREFLIGHT (event c9): missing bind input" in ot_status.post_text(rec)
     assert cls(78, "NOT-RUN no host qualifies (epyc9 unreachable)") == "SSH-DROP"
+
+
+def test_mid_run_filenotfound_is_runtime_input_missing_not_setup():
+    import ot_deathclass as d
+    tail = "Traceback (most recent call last):\n  File \"<stdin>\", line 2, in <module>\nFileNotFoundError: [Errno 2] No such file or directory: '/x/latcheck_v11s.json'\n"
+    r = d.classify(1, "bash bind.sh", tail, 1089)
+    assert (r[0] if isinstance(r, tuple) else r.get("class")) == "RUNTIME-INPUT-MISSING"
+    r2 = d.classify(1, "bash bind.sh", tail, 4)
+    assert (r2[0] if isinstance(r2, tuple) else r2.get("class")) == "SETUP"

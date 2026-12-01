@@ -101,6 +101,35 @@ def test_registered_dir_launches_with_die_priority_on_db_host(ap, tmp_path, monk
     assert argv[argv.index("--dir") + 1] == "/tools/" + TAG    # a spill-marked kit is no --dir ot-run would place on
 
 
+@pytest.mark.parametrize("issue", ["", "old checkpoint"])
+def test_latest_gate_only_admits_physical_eco_with_current_provenance(ap, tmp_path, monkeypatch, issue):
+    roots_ok(monkeypatch, tmp_path)
+    monkeypatch.setattr(AR, "ECO_DISK_GB", 0)
+    kit = eco_kit(tmp_path)
+    register(ap, kit)
+    current = "a" * 12
+    (ap.apd / "LATEST-ONLY").touch()
+    ap.latest_eco_runtime = lambda c, path: (current, issue)
+    ap.KW = SimpleNamespace(promoted_rt_sha=lambda: current)
+    AR.step(ap)
+    if issue:
+        assert "LATEST-ONLY: old checkpoint" == only_item(ap)["why"]
+        assert not ap.launched
+    else:
+        assert only_item(ap)["status"] == "ECO"
+        assert "/tools/%s/tools/die_plan/eco_loop.py" % current in ap.launched[0][1]
+
+
+def test_latest_marker_and_eco_bridge_leave_tagged_resign_active(ap, tmp_path, monkeypatch):
+    roots_ok(monkeypatch, tmp_path)
+    register(ap, make_kit(tmp_path))
+    (ap.apd / "LATEST-ONLY").touch()
+    (ap.apd / "kit_wave.json").write_text(json.dumps({"late_eco": False}))
+    AR.step(ap)
+    assert only_item(ap)["status"] == "RUNNING"
+    assert "/tools/%s/resign_driver.py" % TAG in ap.launched[0][1]
+
+
 def test_needs_parent_only_is_a_candidate(ap, tmp_path, monkeypatch):
     roots_ok(monkeypatch, tmp_path)
     register(ap, make_kit(tmp_path, verdict="LOCAL_PASS_NEEDS_PARENT", reasons=["io_hold_parent: NEEDS_PARENT"]))

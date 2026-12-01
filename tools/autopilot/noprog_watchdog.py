@@ -50,7 +50,7 @@ def step_window(log):
     return WINDOW_S, False
 MIN_IMPROVE = 0.02
 HUB = os.environ.get("OT_HUB_NAME", "intel2")
-HOSTS = ["intel1", "intel2", "epyc2", "epyc7", "epyc8", "epyc9", "epyc10", "epyc11", "epyc12"]
+HOSTS = ["intel1", "intel2", "epyc2", "epyc7", "epyc8", "epyc9", "epyc10", "epyc13"]
 STATE_DIR = os.path.expanduser(os.environ.get("NOPROG_DIR", "~/.local/state/noprog"))
 COORD = os.path.expanduser(os.environ.get("OT_COORD_DIR", "~/coord"))
 MAX_SAMPLES = 80
@@ -337,14 +337,37 @@ def grt_rounds(report_dir):
         names = os.listdir(report_dir)
     except OSError:
         return out
+    found = []
     for nm in names:
         m = CONG_RPT.match(nm)
         if m:
+            p = os.path.join(report_dir, nm)
             try:
-                out.append((int(m.group(1)), sum(int(x) for x in CONG_VAL.findall(read_text(os.path.join(report_dir, nm))))))
+                found.append((int(m.group(1)), os.path.getmtime(p), p))
             except OSError:
                 pass
-    return sorted(out)
+    # BLK-S81-GRTOVF 11-29: a GRT re-run in the same kit (FLOW-GRT-RESID attempt 2) overwrites congestion-5/10/... while the previous
+    # attempt's higher rounds stay on disk; read as one series they showed "4 -> 8, flat" on a run that was at round 10 and falling, and
+    # six S81 col_h9_r1 kits were cancelled.  A report older than a lower-numbered one belongs to an earlier attempt: drop it.
+    newest = 0.0
+    for n, mt, p in sorted(found):
+        if mt < newest:
+            continue
+        newest = mt
+        try:
+            out.append((n, sum(int(x) for x in CONG_VAL.findall(read_text(p)))))
+        except OSError:
+            pass
+    return out
+
+
+GRT_RESID_MAX = 500           # = grt183_make.sh OT_GRT_RESID_MAX: this much residual overflow continues to detail route (FLOW-GRT-RESID)
+
+
+def grt_resid_range(rounds):
+    """True when the latest overflow is within the flow's own residual allowance.  GRT ends by its round limit and grt183_make.sh then
+    continues with -allow_congestion, so such a run is never a congestion failure (no label, no flat / stuck cancel).  Pure."""
+    return bool(rounds) and rounds[-1][1] <= GRT_RESID_MAX
 
 
 GRT_FLAT_ITERS = 5            # FLEET-WATCH-2000: overflow not lower by MIN_IMPROVE over the last 5 extra iterations = flat
@@ -986,6 +1009,21 @@ def cpu_usec(cg):
     return int(m[1]) if m else None
 
 
+def slow_abc_note(cg, key, now):
+    """FLEET-OPS-R5 1.1: 'SLOW-ABC running (cpu +X s in Y s)' while the abc processes of the container's cgroup gained CPU since the stored sample
+    (~/.local/state/slow_abc.json, >= 60 s apart), else None.  slow_abc.py beside this file; without it (host not refreshed) nothing changes."""
+    try:
+        if os.path.dirname(os.path.abspath(__file__)) not in sys.path:
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import slow_abc as SA
+        pids = [int(x) for x in cg_read(cg, "cgroup.procs").split()] if cg else []
+        procs = SA.all_procs()
+        cpu, n = SA.abc_cpu(pids, procs)
+        return SA.judge("noprog|" + str(key), float(now), cpu, n)
+    except Exception:
+        return None
+
+
 def mem_gb(cg):
     try:
         return int(cg_read(cg, "memory.current").strip() or 0) / 2**30 if cg else 0.0
@@ -1206,12 +1244,13 @@ def scan(now=None, act=False, probe_s=4):
             if kind == "grt" and log:
                 rdir = os.path.dirname(log).replace("/logs/", "/reports/")
                 rounds_ = grt_rounds(rdir)
-                row["grt_flat"] = grt_flat(rounds_)
+                resid_ = grt_resid_range(rounds_)             # FLOW-GRT-RESID range: the flow takes this residual to detail route
+                row["grt_flat"] = "" if resid_ else grt_flat(rounds_)
                 if rounds_:
                     row["grt_ovf"] = rounds_[-1][1]       # GRT-LABEL-NOTICE-1122: latest total overflow (hub tracks it over time)
                 row["grt_falling"] = grt_falling(rounds_)      # NOPROG-GRTFALL-1124: a falling overflow is progress, never a design cancel
                 row["grt_round_s"] = round(grt_round_interval(rdir, rounds_))
-                special = judge_grt_rounds(rounds_, log_text)
+                special = None if resid_ else judge_grt_rounds(rounds_, log_text)
                 if special:
                     # OWNER rule 11-14 deleted the GRT early stop: the round metric is a LABEL (class + trend + NEEDS-LANE), never a cancel
                     special = (GRT_LABEL, f"{special[0]}: {special[1]}", special[2], "GRT-CONGESTION")
@@ -1219,8 +1258,16 @@ def scan(now=None, act=False, probe_s=4):
                 special = synth_mem_stall(read_text(log) if os.path.isfile(log) else "", now - mt)
             if special:
                 v, why, detail, row["klass"] = special
+            if kind == "yosys":
+                # FLEET-OPS-R5 1.1 (P-HUNGWATCH-CANCELS-SLOW-ABC): an abc process of this container that gains CPU is a slow synthesis, RUNNING: a NO-PROGRESS
+                # label from the silent yosys log becomes PROGRESS (never the other way: this check can only spare a job)
+                sa = slow_abc_note(cg, c["Id"][:12], now)
+                if sa:
+                    row["slow_abc"] = sa
+                    if v == "NO-PROGRESS" and not special:
+                        v, why = "PROGRESS", sa
             if kind == "grt" and log:
-                ev = grt_stuck(rounds_, (now - max(birth(log) or started, started)) / 3600)
+                ev = "" if grt_resid_range(rounds_) else grt_stuck(rounds_, (now - max(birth(log) or started, started)) / 3600)
                 if ev and grt_repair_progress(row):
                     row["grt_stuck_spared"] = "post-route repair is progressing: " + row["grt_repair"][:100]
                 elif ev:
@@ -1990,6 +2037,7 @@ DRT_FLAT_ITERS = 3
 DRT_FLAT_OVER = 1000      # (a) ... and the count is still over 1k
 DRT_HIGH = 10000          # (b) over 10k after iteration 6
 DRT_RISE = 3.0            # (c) more than 3x the best total so far
+DRT_NEAR = 20             # (c) never for a run whose best total is <= this: near zero, the post-route ECO finishes it (BLK-S81-DRC 11-29: col_h10_r2 pvec003743 cancelled at 2 left, best 3, transient 11)
 HOLD_STALL = "HOLD-STALL"
 DRT_PLATEAU = "DRT-PLATEAU"
 
@@ -2003,14 +2051,14 @@ def drt_plateau_at(vals):
     """-> evidence text when the detailed-route violation totals VALS (iteration 0 first) match DRT-PLATEAU, else ''.  Pure.
     (a) FLAT: after iteration 6, still > 1k and the total fell < 5 % over the last 3 iterations (v[n] > 0.95 v[n-3]);
     (b) HIGH: after iteration 6, > 10k, unless it fell >= 10 % over the last 3 iterations (the dry run showed 10k+ counts that went on to fall 60-90 %) or just rose / just fell > 5 % in the last step (a spike or its recovery is rule (c)'s);
-    (c) RISE: more than 3x the best total, on two consecutive totals (the dry run showed a one-iteration 4x spike that recovered below the best)."""
+    (c) RISE: more than 3x the best total, on two consecutive totals (the dry run showed a one-iteration 4x spike that recovered below the best); not when the best is <= DRT_NEAR."""
     n = len(vals) - 1
     if n < 2:
         return ""
     last = vals[-1]
     if n >= 2 and len(vals) >= 3:
         best = min(vals[:-2])
-        if best > 0 and last > DRT_RISE * best and vals[-2] > DRT_RISE * best:
+        if best > DRT_NEAR and last > DRT_RISE * best and vals[-2] > DRT_RISE * best:
             return f"DRT-PLATEAU rise: {vals[-2]} -> {last} violations at iteration {n} = {last / best:.1f}x the best {best} for 2 iterations (> {DRT_RISE:g}x)"
     if n > DRT_MIN_ITER:
         k = DRT_FLAT_ITERS
@@ -2092,7 +2140,7 @@ def plateau_route_pass(rows, seen, now, post=True):
         groups = {}
         for k, cls, txt, r in out:
             die = DIE_TAG.get(die_of(" ".join(str(r.get(x) or "") for x in ("container", "kit", "work", "ident"))), "?")
-            to = smell_recipients(die, owner_of([r])) if cls != "REPAIR" else ", ".join(x for x in (owner_of([r]), "QC-DRT-TAIL") if x and x != "COORD") or "QC-DRT-TAIL"
+            to = smell_recipients(die, owner_of([r])) if cls != "REPAIR" else ", ".join(dict.fromkeys(live_lane(x) for x in (owner_of([r]), "QC-DRT-TAIL") if x and x != "COORD")) or "QC-DRT-TAIL"
             groups.setdefault((cls, to), []).append(f"{r.get('type', '')} {r.get('host')} {r.get('unit') or r.get('container')}: {txt}")
         for (cls, to), items in sorted(groups.items()):
             _post(os.environ.get("NOPROG_SMELL_LANE", "SMELL-WATCH"), f"PLATEAU-{cls} [SMELL-WATCH -> {to}; cc COORD] {len(items)} kit(s), report-only: " + " | ".join(items[:25]))
@@ -2106,7 +2154,7 @@ PLATEAU2_FALL = 0.05               # best violations fell >= 5 % in the window =
 PLATEAU2_LOW = 50                  # R2: flat and <= 50 = LOW (ECO-route at DRT end), flat and > 50 = DEAD
 PLATEAU2_ECO_MAX = 20              # R9 (QC-DRT-ECO-R2 11-26): at or under this many violations the kit is an ECO-route hand-off candidate; a silent log is a long stubborn-tile iteration, never DEAD
 ECO_HANDOFF_LIVE_FILE = "lanes/ECO-HANDOFF.live"    # COORD 11-26: absent = the ECO-HANDOFF line stays report-only; present = the watchdog arms one waiter per kit
-ECO_KIT_HOSTS = ("epyc7", "epyc8", "epyc10", "epyc11", "intel1")     # kit hosts only (CLAUDE-LANE-BRIEF-1126); never intel2, epyc9, epyc12, epyc2
+ECO_KIT_HOSTS = ("epyc7", "epyc8", "epyc10", "epyc13", "intel1")     # kit hosts only (CLAUDE-LANE-BRIEF-1126); never intel2, epyc9, epyc2
 ECO_WAITER_DIR = "/srv/opentallas-scratch2/claude/QC-DRT-ECO"
 ECO_WAITER_SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "eco_handoff_waiter.sh")
 PLATEAU2_SILENT_H = 3.0            # R3: log silent this long while openroad burns CPU = no trend = DEAD
@@ -2558,7 +2606,7 @@ SMELL_DENSITY_RE = re.compile(r"(?i)target[ _]?density\s*[:=]?\s*([0-9]*\.[0-9]+
 SMELL_TD_RE = re.compile(r"(?i)timing-driven(?:\s+(?:iteration|pass|overflow)|:\s*(?:repair|resiz))")
 CTS_POST_RE = re.compile(r"(?m)^OT_CTS_POST_TIMING .*?setup_ws (-?[0-9.]+)(?:.*?hold_ws (-?[0-9.]+))?")
 DIE_TAG = {"qwen_compute": "QC", "qwen_kvsys": "KV", "s81": "S81", "s81_head": "HEAD", "hbm": "HBM"}
-DIE_INT = {"QC": "QC-ALLFIX", "KV": "KV-ALLFIX", "S81": "S81-ALLFIX-INT", "HEAD": "HEAD-ALLFIX"}
+DIE_INT = {"QC": "QC-INT-R3", "KV": "KV-INT-R3", "S81": "S81-INT-R3", "HEAD": "HEAD-INT-R3"}   # P-DEAD-LANE-ROUTING 11-27: live successors
 
 
 def low_layer_share(drc_text):
@@ -2696,7 +2744,20 @@ def fallback_review_root(tag, roots=None):
     return os.path.join(STATE_DIR, tag)
 
 
-def smell_render(work, kit, stage, image, rid, summary, now=None, popen=subprocess.Popen, tools_roots=None, odb=None, tag="smell_review", nice=False, snapshot=False):
+def _detach_popen(argv, **kw):
+    """detach.Popen: its own systemd unit when this process is a service (whose cgroup is killed when it ends); a copied-out file uses Popen"""
+    import subprocess
+    for here in (os.path.dirname(os.path.abspath(__file__)), os.path.expanduser("~/.local/lib/noprog")):   # the action copy runs from ~/.local/bin
+        if here not in sys.path:
+            sys.path.append(here)
+    try:
+        import detach
+    except ImportError:
+        return subprocess.Popen(argv, **kw)
+    return detach.Popen(argv, **kw)
+
+
+def smell_render(work, kit, stage, image, rid, summary, now=None, popen=None, tools_roots=None, odb=None, tag="smell_review", nice=False, snapshot=False):
     """HOST half of (a): render the kit's CURRENT DB through the existing render_review.sh (an ot-run --direct job, 2 threads, read-only on the kit).
     Review output lives next to the kit, or on the same scratch volume outside an ephemeral spill job.  -> (status, review_dir).
     The existing tool draws floorplan + density and, when the kit has a sign-off STA log, the failing-path overlay; it has no congestion heatmap, so the GRT
@@ -2768,7 +2829,7 @@ def smell_render(work, kit, stage, image, rid, summary, now=None, popen=subproce
         argv = ["nice", "-n", "10"] + argv
     try:
         with open(os.path.join(rev, "render.log"), "w") as lg:
-            popen(argv, stdout=lg, stderr=subprocess.STDOUT, start_new_session=True, stdin=subprocess.DEVNULL)
+            (popen or _detach_popen)(argv, stdout=lg, stderr=subprocess.STDOUT, start_new_session=True, stdin=subprocess.DEVNULL)
     except OSError as e:
         return f"launch-failed: {e}", rev
     return "rendering", rev
@@ -2972,7 +3033,7 @@ def host_unfit(paths=("/", "/srv/opentallas-scratch2"), statvfs=os.statvfs, drai
     return ""
 
 
-def pp_launch(item, state_dir, now, popen=subprocess.Popen, roots=None):
+def pp_launch(item, state_dir, now, popen=None, roots=None):
     """HOST: run the post-placement review kit (post_place_review.py: ideal-clock top-50 paths, density, RUDY, flight lines, macro/PG overlay -> <kit>/review/) for one queued item,
     nice 10, only while no other render of this host runs.  -> 'launched' | 'no-driver' | 'failed: ...'"""
     bad = host_unfit()
@@ -2983,7 +3044,7 @@ def pp_launch(item, state_dir, now, popen=subprocess.Popen, roots=None):
         return "no-driver"
     argv = ["nice", "-n", "10", "python3", "-I", drv, "--kit", item["kit"], "--odb", item["odb"], "--image", item.get("image", ""), "--id", item.get("id", "x")]
     try:
-        pr = popen(argv, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True, stdin=subprocess.DEVNULL)
+        pr = (popen or _detach_popen)(argv, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True, stdin=subprocess.DEVNULL)
     except OSError as e:
         return f"failed: {e}"
     os.makedirs(state_dir, exist_ok=True)
@@ -3045,7 +3106,7 @@ def vis_pass(rows, state, state_dir, now, render=smell_render, pp=None):
         for cp, odb, key in vis_candidates(r["work"], done):
             box = {}
             def popen(argv, **kw):
-                pr = subprocess.Popen(argv, **kw)
+                pr = _detach_popen(argv, **kw)
                 box["pid"] = pr.pid
                 return pr
             status, rev = render(r["work"], r.get("kit") or r["work"], cp.lower(), r.get("image", ""), (r.get("container") or "x")[:40], [f"checkpoint {cp}"], now=now,
@@ -3101,14 +3162,25 @@ def smell_tsv_append(recs, path=None):
     return len(out)
 
 
+# P-DEAD-LANE-ROUTING (FABLE-FLOW-1247, COORD 11-27): timer posts must reach LIVE lanes.  Dead lane -> its live successor.
+DEAD_TO_LIVE = {"FP-CONVERGE-QC": "QC-INT-R3", "FP-CONVERGE-KV": "KV-INT-R3", "FP-CONVERGE-S81": "S81-INT-R3", "FP-CONVERGE-HEAD": "HEAD-INT-R3",
+                "KV-ALLFIX": "KV-INT-R3", "QC-ALLFIX": "QC-INT-R3", "S81-ALLFIX-INT": "S81-INT-R3", "HEAD-ALLFIX": "HEAD-INT-R3",
+                "S81-DIE-R3": "S81-INT-R3", "KV-OWN-PV-R2": "KV-INT-R3", "KV-OWN-RSTREACH": "KV-INT-R3"}
+INT_R3 = {"QC": "QC-INT-R3", "KV": "KV-INT-R3", "S81": "S81-INT-R3", "HEAD": "HEAD-INT-R3"}
+
+
+def live_lane(name):
+    return DEAD_TO_LIVE.get(name, name)
+
+
 def smell_recipients(tag, owner):
-    """lanes a SMELL / RENDER post is addressed to: the die's FP-CONVERGE lane first, then the type owner unless that is COORD (wave kits have no OT_LANE and resolved to COORD:
-    29 SMELL rows went to COORD, 06:2x).  A kit of an unknown die falls back to COORD, the only lane left."""
+    """lanes a SMELL / RENDER post is addressed to: the die's INT-R3 lane first (successor of FP-CONVERGE-<DIE>), then the type owner (mapped to its live successor)
+    unless that is COORD (wave kits have no OT_LANE and resolved to COORD: 29 SMELL rows went to COORD, 06:2x).  A kit of an unknown die falls back to COORD."""
     to = []
-    if tag in ("QC", "KV", "S81", "HEAD"):
-        to.append(f"FP-CONVERGE-{tag}")
-    if owner and owner != "COORD":
-        to.append(owner)
+    if tag in INT_R3:
+        to.append(INT_R3[tag])
+    if owner and owner != "COORD" and live_lane(owner) not in to:
+        to.append(live_lane(owner))
     return ", ".join(to) or "COORD"
 
 

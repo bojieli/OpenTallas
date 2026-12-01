@@ -52,12 +52,22 @@ if {[info exists ::env(OT_RESET_PAIR_FIXED)] && $::env(OT_RESET_PAIR_FIXED) eq "
   uplevel #0 [list source [file join $cp_dir reset_pair_place.tcl]]
   ot_reset_pair_verify_hops [ord::get_db_block] 405
 }
+# C-FWDCLK-PHASE-BALANCE 11-29 (default on via gen_phys; gen env OT_FWDCLK_BALANCE=0 opts out): early forwarded-clock export branches padded at their port until
+# data minus forwarded clock at the export pins is inside the target (fwdclk_balance.tcl), after the tap balance, before PG connect
+if {[info exists ::env(OT_FWDCLK_BALANCE)] && $::env(OT_FWDCLK_BALANCE) eq "1"} {
+  if {[file exists [file join $cp_dir fwdclk_balance.tcl]]} { uplevel #0 [list source [file join $cp_dir fwdclk_balance.tcl]] } else { puts "OT_FWB WARN: fwdclk_balance.tcl is not in the kit" }
+}
 # WAVE-FLOW-R2 11-17 (COORD lever 6): per-tap insertion after the tap balance, ADVISORY (OT_TAP_INSERTION lines; never an edit, never a gate)
 if {[file exists [file join $cp_dir tap_insertion.tcl]]} { uplevel #0 [list source [file join $cp_dir tap_insertion.tcl]] }
 # LATCH-SWAP-0045: resizer latch -> flop swaps of this stage's repair passes go back to latches before PG connect (latch_restore.tcl)
 if {[file exists [file join $cp_dir latch_restore.tcl]]} { set ::ot_lr_tag post_cts; uplevel #0 [list source [file join $cp_dir latch_restore.tcl]] }
 # FLOW 2026-10-26 PG: every clock/pad/leaf cell created up to here gets its supplies before 4_1_cts.odb is written
 # (global_connect skips dont_touch cells: s8b ot_ms_* spine buffers), then a hard check (OT_PG_OPEN fails CTS).
+# TOOL-RESET T2b (COORD 506f8ff, default on with the reset tree): removal repair on the async group after CTS (rst_removal.tcl:
+# one HB cell per violating net group, only where recovery has room); the kit ships rst_removal.tcl and OT_RST_REMOVAL = 1
+if {[info exists ::env(OT_RST_REMOVAL)] && $::env(OT_RST_REMOVAL) eq "1" && [file exists [file join $cp_dir rst_removal.tcl]]} {
+  uplevel #0 [list source [file join $cp_dir rst_removal.tcl]]
+}
 uplevel #0 [list source [file join $cp_dir pg_connect.tcl]]
 ot_pg_connect_all cts_post
 ot_pg_require_bound cts_post

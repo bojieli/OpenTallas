@@ -16,7 +16,7 @@ from concurrent.futures import ThreadPoolExecutor
 # WAVE-LONGRUN-1 11-15: the default named intel2,epyc2,intel1,epyc4: epyc7/8/9/10 were never probed or stopped (the scopes of
 # CANCELLED rows kept running there) and the terminated epyc4 timed out every call ("epyc4 not checked"), so every REAP-DEAD probe
 # was "unreadable (reported only)".  kit_wave._step now sets the list from kit_wave.json (set_fleet / fleet_from_cfg).
-FLEET = [h for h in os.environ.get('OT_FLEET_HOSTS', 'intel2,intel1,epyc2,epyc7,epyc8,epyc9,epyc10,epyc11,epyc12').split(',') if h]
+FLEET = [h for h in os.environ.get('OT_FLEET_HOSTS', 'intel2,intel1,epyc2,epyc7,epyc8,epyc9,epyc10,epyc13').split(',') if h]
 
 
 def fleet_from_cfg(cfg, hub):
@@ -392,6 +392,19 @@ def orphan_scopes(sh, hub, rows, hosts=None, dry=False, min_age=1800, cap=40):
         return dict(ex.map(one, hosts))
 
 
+def _detach_popen(argv, **kw):
+    """detach.Popen: its own systemd unit when this process is a service (whose cgroup is killed when it ends); a copied-out file uses Popen"""
+    import subprocess
+    here = os.path.dirname(os.path.abspath(__file__))
+    if here not in sys.path:
+        sys.path.append(here)
+    try:
+        import detach
+    except ImportError:
+        return subprocess.Popen(argv, **kw)
+    return detach.Popen(argv, **kw)
+
+
 def stop_bg_spawn(hub, roots, log_path, tag=""):
     """COORD 11-20 (tick poll_running 140 s: one fleet-wide ssh stop per cancelled job inside the tick): fire and forget; the detached process appends `<time> stop-bg [<tag>] ...` to log_path.
     -> True when started"""
@@ -400,7 +413,7 @@ def stop_bg_spawn(hub, roots, log_path, tag=""):
     if not roots:
         return False
     try:
-        _sp.Popen([sys.executable, "-I", os.path.abspath(__file__), "stop-bg", str(hub), json.dumps(roots), str(log_path), str(tag)],
+        _detach_popen([sys.executable, "-I", os.path.abspath(__file__), "stop-bg", str(hub), json.dumps(roots), str(log_path), str(tag)],
                   stdin=_sp.DEVNULL, stdout=_sp.DEVNULL, stderr=_sp.DEVNULL, start_new_session=True)
         return True
     except OSError:

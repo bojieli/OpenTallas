@@ -1419,11 +1419,11 @@ def remote(g: Gate, kd: Path, spec: dict, host: str, cap: int, mem: int, cts: bo
     def ship(h):
         binding["remote_host"] = h
         local_snapshot.write_text(json.dumps(binding, indent=1) + "\n")
-        up = subprocess.run(["ssh", h, f"cat > {script}"], input=sh.encode(), capture_output=True)
+        up = subprocess.run(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", h, f"cat > {script}"], input=sh.encode(), capture_output=True)
         if not up.returncode:
-            up = subprocess.run(["ssh", h, f"mkdir -p {Path(R).parent} && cat > {R}.tgz"], input=data, capture_output=True)
+            up = subprocess.run(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", h, f"mkdir -p {Path(R).parent} && cat > {R}.tgz"], input=data, capture_output=True)
         if not up.returncode:
-            up = subprocess.run(["ssh", h, f"cat > {R}.source_snapshot.json"],
+            up = subprocess.run(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", h, f"cat > {R}.source_snapshot.json"],
                                 input=(json.dumps(binding, indent=1) + "\n").encode(), capture_output=True)
         return up
     up = ship(host)
@@ -1448,7 +1448,7 @@ def remote(g: Gate, kd: Path, spec: dict, host: str, cap: int, mem: int, cts: bo
             continue
         if ship(nxt).returncode:
             continue
-        subprocess.run(["ssh", host, f"rm -f {script} {R}.tgz {R}.source_snapshot.json"], capture_output=True)
+        subprocess.run(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", host, f"rm -f {script} {R}.tgz {R}.source_snapshot.json"], capture_output=True)
         g.add("INFO", "remote", f"{host} did not admit the gate within {RELAUNCH_WAIT_S} s; same archive re-shipped to {nxt}")
         host = nxt
     out = p.stdout.decode(errors="replace")

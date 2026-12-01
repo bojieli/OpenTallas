@@ -238,26 +238,26 @@ def main():
         if record.get('ok') and record.get('host'):
             hosts.add(record['host'])
     for h in sorted(hosts):
-        out = subprocess.run(['ssh', h, f'cd {a.remote_root}/syn 2>/dev/null && ls -d */ | tr -d /'], capture_output=True,
+        out = subprocess.run(['ssh', '-o', 'ConnectTimeout=20', '-o', 'BatchMode=yes', h, f'cd {a.remote_root}/syn 2>/dev/null && ls -d */ | tr -d /'], capture_output=True,
                              text=True).stdout.split()
         for c in out:
             w = V.get(c, {}).get('wrapper')
             if not w or (a.cells and c not in a.cells):
                 continue
-            ok = subprocess.run(['ssh', h, f'test -s {a.remote_root}/syn/{c}/{w}_synth_ff.lib && '
+            ok = subprocess.run(['ssh', '-o', 'ConnectTimeout=20', '-o', 'BatchMode=yes', h, f'test -s {a.remote_root}/syn/{c}/{w}_synth_ff.lib && '
                                 f'grep -qx OT_ETM_DONE_ff {a.remote_root}/syn/{c}/etm.log && echo y'],
                                 capture_output=True, text=True).stdout.strip()
             if ok == 'y':
                 found[c] = (h, w, False)
             elif a.allow_direct_master and V[c]['params'] == {}:
                 top = V[c]['master']
-                ok = subprocess.run(['ssh', h, f'test -s {a.remote_root}/syn/{c}/{top}_synth_ff.lib && '
+                ok = subprocess.run(['ssh', '-o', 'ConnectTimeout=20', '-o', 'BatchMode=yes', h, f'test -s {a.remote_root}/syn/{c}/{top}_synth_ff.lib && '
                                      f'grep -qx OT_ETM_DONE_ff {a.remote_root}/syn/{c}/etm.log && echo y'],
                                      capture_output=True, text=True).stdout.strip()
                 if ok == 'y':
                     found[c] = (h, top, True)
     for c, (h, w, direct) in sorted(found.items()):
-        meta = subprocess.run(['ssh', h, 'python3', '-', a.remote_root, src, c, w,
+        meta = subprocess.run(['ssh', '-o', 'ConnectTimeout=20', '-o', 'BatchMode=yes', h, 'python3', '-', a.remote_root, src, c, w,
                                'direct' if direct else 'wrapper', expected_src], input=REMOTE_PY,
                               capture_output=True, text=True)
         if meta.returncode:

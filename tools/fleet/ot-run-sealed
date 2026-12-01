@@ -136,8 +136,10 @@ def ap_spec(runner, K, goal, meta, children=(), bundle_ok=True):
     """route/finish job: work = K; inputs = runner (outside K), the sha-pinned tool bundle, child records"""
     s = spec_for(runner, K, children, goal)
     b = {"path": meta["dir"].rstrip("/"), "at": meta["dir"].rstrip("/")}
-    if not bundle_ok:           # not (or not this sha) on the host: fetched from the hub into the job store
-        b["host"] = meta.get("source_host") or "hub"
+    # TOOLCRASH 11-30 (QC slw_st_a_v2 11-30 03:30 exit 99): the bundle lives on the hub and on the hosts that already ran one.  It always names the
+    # hub as its source: ot-job reads the local copy when the job host has it and fetches it otherwise.  Without a source, fetched() below named the
+    # kit's holder (or a re-placed job host had none) and the job died on 'fetch <holder>:.../admission_tools/<sha> failed'.
+    b["host"] = meta.get("source_host") or "hub"
     s["inputs"].insert(0, b)
     s["publish"].append({"name": f"kit-wave/{os.path.basename(K)}/{goal}-signoff", "path": "signoff", "when": "always"})
     s["tools_sha256"] = meta["sha256"]
@@ -222,8 +224,8 @@ def on(host, sh, n=True, timeout_flag=True):
     """argv that runs shell `sh` on host; the hub runs it itself (it cannot ssh to its own name)"""
     if host in HUB_LOCAL:
         return ["bash", "-c", sh]
-    return (["ssh"] + (["-n"] if n else []) + ["-o", "ControlPath=none", "-o", "BatchMode=yes"]
-            + (["-o", "ConnectTimeout=20"] if timeout_flag else []) + [host, sh])
+    # SSH-TIMEOUT-1129: ConnectTimeout bounds only the connect, so every call carries it, streaming transfers (timeout_flag=False) included
+    return ["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes"] + (["-n"] if n else []) + ["-o", "ControlPath=none", host, sh]
 
 
 def otrun_host(host):

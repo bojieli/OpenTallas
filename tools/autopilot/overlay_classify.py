@@ -172,7 +172,7 @@ def ssh_read(host, tree):
         listing = "\n".join(paths) + "\n"
         cmd = f"cd {tree} && tar cf - -T -"
         argv = ["bash", "-c", cmd] if host in (None, "", "localhost", "hub") else \
-            ["ssh", "-o", "ControlPath=none", "-o", "BatchMode=yes", host, cmd]
+            ["ssh", "-o", "ConnectTimeout=20", "-o", "ControlPath=none", "-o", "BatchMode=yes", host, cmd]
         r = subprocess.run(argv, input=listing.encode(), capture_output=True, timeout=600)
         out = {p: None for p in paths}
         try:
@@ -188,7 +188,7 @@ def ssh_read(host, tree):
 
 def tree_manifest(host, tree):
     argv = ["bash", "-c", f"cat {tree}/.src-manifest.json"] if host in (None, "", "localhost", "hub") else \
-        ["ssh", "-n", "-o", "ControlPath=none", "-o", "BatchMode=yes", host, f"cat {tree}/.src-manifest.json"]
+        ["ssh", "-o", "ConnectTimeout=20", "-n", "-o", "ControlPath=none", "-o", "BatchMode=yes", host, f"cat {tree}/.src-manifest.json"]
     r = subprocess.run(argv, capture_output=True, text=True, timeout=120)
     if r.returncode:
         raise ValueError("manifest unreadable: " + r.stderr.strip()[:200])

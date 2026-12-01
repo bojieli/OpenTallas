@@ -164,3 +164,25 @@ endmodule"""
     result = C.trace(p, "top", text)
     assert result["matched_cores"] == ["dst", "src"]
     assert result["core_conns"]["top"]["dst"]["x"] == ["core:src.q"]
+
+
+def test_id_cells_pass_through_only_when_asked(tmp_path):
+    # C-PC-PHY-INGRESS (KV-PCIN 11-29): lane pad -> ot_dp_id_add / ot_dp_id_rot -> core pin is a bus ingress leg when
+    # id_cells=True (wire_pipe ingress); the default trace still stops at the plan cell
+    p=plan(tmp_path, dst_ports={'x':('INPUT',4),'y':('INPUT',2),'z':('INPUT',4)})
+    text='''module top(input wire [3:0] in_bus);
+wire [3:0] iq, lq, s, r;
+wire [1:0] o;
+ot_dp_st u_bin_in_bus (.d(in_bus),.q(iq));
+ot_dp_dly #(.W(4), .D(2)) u_lpad_in_bus (.clk(clk), .d(iq), .q(lq));
+ot_dp_id_add #(.K(3), .W(4)) u_u_id_pc3 (.a(lq), .y(s));
+ot_dp_id_rot #(.N(2), .W(2)) u_u_rot (.a(lq), .o(o), .y(r));
+HT u_dst (.x(s),.y(o),.z(r));
+endmodule'''
+    assert 'x' not in C.trace(p,'top',text)['core_conns']['top'].get('dst', {})
+    r=C.trace(p,'top',text,id_cells=True)
+    cc=r['core_conns']['top']['dst']
+    assert cc['x']==['bus:in_bus'] and cc['y']==['bus:in_bus'] and cc['z']==['bus:in_bus']
+    x=next(q for q in r['paths'] if q['port']=='x')
+    assert x['stages_existing']==2 and x['via'][-1]=='u_lpad_in_bus' and 'u_u_id_pc3' in x['via']
+    assert x['bit_ranges']==[[0,3]]

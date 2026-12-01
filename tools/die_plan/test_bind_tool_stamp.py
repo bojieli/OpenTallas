@@ -56,3 +56,42 @@ def test_bind_py_stamps_and_kit_prep_checks():
     assert "bind_tool_stamp" in (here / "bind.py").read_text()
     kw = (here.parent / "autopilot" / "kit_wave.py").read_text()
     assert "bind_tool_stamp.py" in kw and "check --bind-out" in kw and "bind_toolskew" in kw
+
+
+def _pk_tree(tmp_path, sha, plankey=True):
+    root = tree(tmp_path, sha)
+    d = root / "tools" / "die_plan"
+    (d / "landing_collector.py").write_text("def plan_keyed_collector(plan, c):\n    return c, {}\n" if plankey else "x = 1\n")
+    (d / "clock_landings.py").write_text("_LCK.plan_keyed_collector(plan, c)\n" if plankey else "y = 1\n")
+    return root
+
+
+def test_stamp_records_collector_plankey_feature(tmp_path):
+    """C-GENDRY-SIDECAR-EVENT 11-29"""
+    assert BS.stamp(tmp_path / "n", _pk_tree(tmp_path, "a" * 40, True))["features"] == {"collector_plankey": True}
+    assert BS.stamp(tmp_path / "o", _pk_tree(tmp_path, "b" * 40, False))["features"] == {"collector_plankey": False}
+
+
+def test_collkey_refuses_a_bind_whose_tools_predate_plan_keying(tmp_path):
+    old = _pk_tree(tmp_path, "a" * 40, False)
+    BS.stamp(tmp_path / "b", old)                                   # bind on tools without plan-keying: marker false
+    new = _pk_tree(tmp_path, "b" * 40, True)
+    why = BS.collkey_check(tmp_path / "b", new)
+    assert why.startswith("C-GENDRY-SIDECAR-EVENT: bind tools predate collector plan-keying") and "rebind on rt/current" in why
+    assert BS.main(["collkey", "--bind-out", str(tmp_path / "b"), "--tools", str(new)]) == 3
+
+
+def test_collkey_missing_marker_is_old_missing_stamp_is_not_judged(tmp_path):
+    new = _pk_tree(tmp_path, "b" * 40, True)
+    assert BS.collkey_check(tmp_path / "nostamp", new) == ""
+    (tmp_path / "legacy").mkdir()
+    (tmp_path / "legacy" / BS.STAMP).write_text('{"tools_sha": "c", "generators": {}}')      # stamped before the marker existed
+    assert BS.collkey_check(tmp_path / "legacy", new).startswith("C-GENDRY-SIDECAR-EVENT")
+
+
+def test_collkey_passes_when_bind_plankeyed_or_gate_tools_do_not_key(tmp_path):
+    new = _pk_tree(tmp_path, "b" * 40, True)
+    BS.stamp(tmp_path / "b", new)
+    assert BS.collkey_check(tmp_path / "b", new) == ""
+    old = _pk_tree(tmp_path, "a" * 40, False)
+    assert BS.collkey_check(tmp_path / "nostamp", old) == ""          # gate tools without plan-keying: nothing to disagree with

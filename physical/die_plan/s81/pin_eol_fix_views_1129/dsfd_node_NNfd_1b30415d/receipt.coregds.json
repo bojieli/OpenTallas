@@ -1,0 +1,19 @@
+{
+ "schema": "opentallas.view_receipt.v1",
+ "master": "dsfd_node_NNfd",
+ "lane": "S81-COREGDS",
+ "date": "2026-11-30",
+ "source_db": {
+  "sha256": "7446189f8a77f8fb8c03b0e3b72bfb3a25fc1d72f77d12691c02e096f003d552",
+  "signed_record": "ca96825bdeba4033b73f78becc00845196afe166ff5151a403c9a35a164ba832"
+ },
+ "gds_sha256": "031f08a0fc636ccb8ce6eab22d0d797a327f28bd49d0e116c75dc70aef219184",
+ "lef_sha256": "1b30415d940a3de6a71888b2a6e02d5fd410efb20283798745a998067322034b",
+ "checks": {
+  "hidden_real_metal": "0 on M1-M9",
+  "pg_ports_false": "0 of 16",
+  "signal_pins": "202/202",
+  "view_eol_rule": "PASS",
+  "bound_views_failing": "ref_tile 240fb5cd7c05 and 25fa95f1a7b2: 30/30 PG ports false, hidden M4/M5 metal"
+ }
+}

@@ -958,6 +958,45 @@ def collector_event(c):
                 local_sources=c.get('collector_local_sources',[]),children=c.get('collector_children',[]))
 
 
+def _same_band(row_band, band, xy):
+    """C-CLAND-STATUS-SITE-OUTLINE (S81-INT-R3-T31 11-29): the published collector_local_sources row and clock.bands[name] describe the
+    same landing band; after a band re-site the two rect_um differ (slice_station t46/t47/t48 and svc rs t5/t7/rs_w t1: published row
+    on the current pin, bands[] rect from the earlier seat) while every other field is equal.  The alias still has to be the SAME band
+    (all fields but rect_um equal) and its status point has to lie in the published row's own band rect + the 17.28 um status reach."""
+    if row_band == band:
+        return True
+    if not isinstance(row_band, dict) or not isinstance(band, dict) or not xy:
+        return False
+    if {k: v for k, v in row_band.items() if k != 'rect_um'} != {k: v for k, v in band.items() if k != 'rect_um'}:
+        return False
+    r = row_band.get('rect_um')
+    if not r or len(r) != 4:
+        return False
+    reach = 17.28
+    e = reach + 1e-6
+    return r[0] - e <= xy[0] <= r[2] + e and r[1] - e <= xy[1] <= r[3] + e
+
+
+def _child_status_site(tn, type_row, child, published):
+    """C-CLAND-STATUS-SITE-OUTLINE, seam children (slice_station__t47 11-29: sidecar child gunit at y 1218.208 in a 319.68 outline, published
+    collector_children row at 317.42): a sidecar seam point outside the outline (+ the 17.28 um status reach) follows the published row of the
+    same child (every field but xy_um equal).  The sidecar keeps the node and reset-source identity; only the status seat moves."""
+    x, y = child['xy_um']
+    w, h = type_row['outline_um']
+    reach = 17.28
+    if isfinite(x) and isfinite(y) and -reach < x < w + reach and -reach < y < h + reach:
+        return x, y
+    same = lambda row: {k: v for k, v in row.items() if k != 'xy_um'}
+    matches = [row for row in published
+               if same(row) == same(child) and row.get('xy_um') and 0 <= row['xy_um'][0] <= w and 0 <= row['xy_um'][1] <= h]
+    if len(matches) == 1:
+        return tuple(matches[0]['xy_um'])
+    raise ValueError(
+        f"CLAND-STATUS-SITE {tn}.{child.get('part')}[{child.get('index')}]: seam child point {child['xy_um']} outside the "
+        f'{w:g}x{h:g} outline with no matching current collector_children row'
+    )
+
+
 def _soft_status_site(tn, type_row, source, published, band):
     """Recover an impossible stale sidecar seat from its exact current physical alias.
 
@@ -976,7 +1015,7 @@ def _soft_status_site(tn, type_row, source, published, band):
     name = source['name']
     matches = [
         row for row in published
-        if row['name'] == name and row.get('band') == band
+        if row['name'] == name and _same_band(row.get('band'), band, row.get('xy_um'))
         and all(row.get(role) == source.get(role) == f'landing_{role}_{name}'
                 for role in ('ready', 'fault'))
         and row.get('xy_um') is not None and row['xy_um'] == row.get('pin_xy_um')
@@ -1325,7 +1364,7 @@ def tcl(P,tn,macro_moves=None):
             if n!='rst_root_n':groups.append(('u_cland_reset_'+safe(n),near(xy[n],n),'raw-copy-optional'))
         for s in ev.get('children',[]):
             if s['seam']:
-                x,y=s['xy_um'];i=s['index']
+                x,y=_child_status_site(tn,P.types[tn],s,c.get('collector_children',[]));i=s['index']
                 status.extend([(f'cland_dn_trained_{i}',x,y),(f'cland_dn_guard_{i}',x,y)])
     groups, override_check = _group_rect_overrides(P.types[tn], groups, stale)
     groups, native_check = _native_stage_groups(P.types[tn], groups)

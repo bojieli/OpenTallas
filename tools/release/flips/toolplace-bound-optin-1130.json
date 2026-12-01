@@ -1,0 +1,9 @@
+{
+ "id": "toolplace-bound-optin-1130",
+ "knob": "OT_TOOLPLACE_BOUND_UM",
+ "to": "",
+ "owner": "SHARED-GATES",
+ "tool_ab": {
+  "exempt": "opt-in: gen_phys.toolplace_lines reads it with an empty fallback and writes nothing unless a distance is given; the == '0' test only maps '0' to unset. stn_reach.tcl's 405 is the limit of its report-only hop check."
+ }
+}

@@ -213,7 +213,7 @@ def remote(policy, spec, root, key, error):
         host = picked.stdout.strip().splitlines()[-1] if picked.returncode == 0 and picked.stdout.strip() else ''
         if not host:
             raise error(f'{policy} lint: fleet admission could not choose a host: {picked.stderr[-400:]}')
-        up = subprocess.run(['ssh', host, f'mkdir -p {run_dir} && tar -xzf - -C {run_dir}'], input=data,
+        up = subprocess.run(['ssh', '-o', 'ConnectTimeout=20', '-o', 'BatchMode=yes', host, f'mkdir -p {run_dir} && tar -xzf - -C {run_dir}'], input=data,
                             capture_output=True)
         if up.returncode:
             raise error(f'{policy} lint: cannot ship to {host}: {up.stderr[-300:]!r}')
@@ -224,7 +224,7 @@ def remote(policy, spec, root, key, error):
                            capture_output=True, text=True)
         tried.append(host)
         if p.returncode == 75 and 'NOT RUN' in p.stderr:
-            subprocess.run(['ssh', host, f'rm -rf {run_dir}'], capture_output=True)
+            subprocess.run(['ssh', '-o', 'ConnectTimeout=20', '-o', 'BatchMode=yes', host, f'rm -rf {run_dir}'], capture_output=True)
             continue
         if f'ot-run: RAN on {host}' not in p.stderr:
             raise error(f'{policy} lint: fleet run on {host} did not complete: {p.stderr[-400:]}')

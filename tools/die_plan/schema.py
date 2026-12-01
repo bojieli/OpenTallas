@@ -104,6 +104,9 @@ _name = {"type": "string", "minLength": 1}
 _early_late = {"type": "object", "required": ["early", "late"], "additionalProperties": False,
                "properties": {"early": {"type": "number", "minimum": 0}, "late": {"type": "number", "minimum": 0}}}
 _layer = {"type": "string", "pattern": "^M[1-9]$"}
+# C-DIECLOCK-TRUNK-UNPINNED: one plan-relative file of the die clock tree of record, pinned by sha12 (sha256 hex, first 12)
+_tor_file = {"type": "object", "additionalProperties": False, "required": ["path", "sha12"],
+             "properties": {"path": {"type": "string", "minLength": 1}, "sha12": {"type": "string", "pattern": "^[0-9a-f]{12}$"}}}
 _win = {"type": "array", "items": _num, "minItems": 2, "maxItems": 2}
 _lays = {"type": "array", "items": _layer, "minItems": 1, "maxItems": 3}   # 3 only on a face_layers face (G0 faces)
 _order = {"enum": ["lsb_low", "lsb_high"]}
@@ -490,6 +493,8 @@ SCHEMA = {
                     # S81-SVCRS-3 11-10 (COORD): gen_phys opt-in -- output-port BUF/INV/HB drivers placed on their pin
                     # face before DPL (physical/common_flow/port_buf_at_pin.tcl); absent = off
                     "port_buf_at_pin": {"type": "boolean"},
+                    # C-REPAIR-BUF-OVER-MACRO (KV-INT-R3/FIRM 11-27) opt-in: repair repeaters over hard macros / blockages move to the nearest exit before DPL
+                    "repair_macro_clear": {"type": "boolean"},
                     # estimated std cells of one instance (synth / census); COORD 10-23 CORE-KS: a type over
                     # CORE_CELLS_MAX (400k) must list hard_cores[] (G0 ERROR).  Else the sum of contents[].cells.
                     "cells": {"type": "integer", "minimum": 0},
@@ -617,6 +622,7 @@ SCHEMA = {
                                        "regs_um": {"type": "array", "items": _xy},   # station sites, type frame
                                        "explicit_stage0": {"type": "boolean"},  # opt-in consumer of planned station0
                                        "keep_firm": {"type": "boolean"},  # opt-in preserve FT sites through DPL
+                                       "lane_mono": {"type": "boolean"},  # QC-R3-STA 11-27: monotone core exits for this regs-only slot (OT_FT_LANE_MONO_SLOTS)
                                        "buffer_corridor_stages": {"type": "array", "minItems": 2, "maxItems": 2,
                                                                   "items": {"type": "integer", "minimum": 0}},
                                        "bit_sites_um": {"type": "array", "items": {"type": "array", "items": _xy}},
@@ -646,6 +652,10 @@ SCHEMA = {
                         # output changes earlier = contract guarantee + worst output-hold slack; absent = contract
                         "out_hold_guarantee_ps": {"type": "number"},
                         "keepouts_um": {"type": "array", "items": _rect},
+                        # DIE-CLOCK-KEEPOUT 11-29: type-frame rects no die clock cell may take (die_trial SiteMap only)
+                        "die_clock_keepouts_um": {"type": "array", "items": _rect},
+                        # DIE-FEED-END 11-29: type-frame point where the die clock feed of a one-partition region ends
+                        "die_feed_end_um": _xy,
                         # Die clock driver islands are uniform physical reservations, not extra tile IO.
                         "die_islands_um": {"type": "array", "items": _rect},
                         # FALLBACK-HEAD-2 (opt-in): reserved site rectangles in the type frame (gen_phys
@@ -697,6 +707,8 @@ SCHEMA = {
                         "tap_mode": {"enum": ["grid", "grid+sinks", "sinks", "density", "explicit", "grid+explicit"]}, "tap_radius_um": _pos,
                         # opt-in per type: density taps as frozen plans solved them (pre-0ddc1ccd8c8 anchor lattice, see taps.density_taps)
                         "tap_model": {"enum": ["consumed", "frozen_anchor"]},
+                        # C-TAP-DENSITY-GROUPED-NOLEVER: a density type frozen to explicit taps keeps the density kit recipe (gen_phys._density)
+                        "tap_recipe": {"enum": ["density"]},
                         # "grid+explicit" (DIE-S81-39 10-31, COORD 00:2x): the R4 grid unchanged + these ADDED light taps
                         # (names clk_t<n_grid+i> in order; taps.grid_explicit_taps validates each one)
                         "added_taps": {"type": "array", "items": {
@@ -1057,6 +1069,8 @@ SCHEMA = {
                                             "items": {"type": "string", "pattern": "^rst_n_t[0-9]+$"}}}},
                         # Local synchronous reset/START consumers; clock entry pins are unchanged.
                         "local_taps_um": {"type": "array", "items": _xy},
+                        # FACE-SITE-KEEP-1127: {"<S|E|N|W><j>": [x, y]} pins face site j (reset_tree._kept_site; key checked there)
+                        "face_sites_um": {"type": "object", "additionalProperties": _xy},
                         # LEAF-CLUSTERS (FAM-KV-HROOT-R1 11-23): per-bus-group reset leaf: the bin/bout/ft flops of the listed buses take
                         # the rst_n_t<k> of the consumer tap nearest leaf_um instead of the type's single leaf (reset_tree.pick_cluster_taps)
                         "leaf_clusters": {"type": "array", "items": {"type": "object", "additionalProperties": False,
@@ -1454,7 +1468,15 @@ SCHEMA = {
                 "trunk": {"type": "object", "additionalProperties": False,
                           "required": ["layer", "node_x_um", "lane_x_um", "riser_um"],
                           "properties": {"layer": _layer, "node_x_um": {"type": "number"},
-                                         "lane_x_um": {"type": "number"}, "riser_um": {"type": "number", "minimum": 0}}}}}}},
+                                         "lane_x_um": {"type": "number"}, "riser_um": {"type": "number", "minimum": 0}}},
+                # C-DIECLOCK-TRUNK-UNPINNED (HEAD-TILE-R3 11-27): the die clock tree of record (kit tree.json, ctree.v, routed
+                # TT spef), plan-relative paths + sha12.  tools/clk/ot_clk.py seeds every die clock regen from tree_json
+                # (tree_eco, trunk nodes pinned); a plan with a bound trunk and no tree_of_record is refused unless the
+                # ot_clk config opts out (eco: {base_tree: none, reason}).
+                "tree_of_record": {"type": "object", "additionalProperties": False,
+                                   "required": ["tree_json", "ctree_v", "spef_tt"],
+                                   "properties": {"tree_json": _tor_file, "ctree_v": _tor_file, "spef_tt": _tor_file,
+                                                  "note": {"type": "string"}}}}}}},
         "reset": {"type": "object", "additionalProperties": False, "properties": {
             "source": _reset_source, "sync_stages": {"type": "integer", "minimum": 2},
             "data_reset": {"const": False}, "epoch_bit": {"const": True},
@@ -1510,6 +1532,10 @@ SCHEMA = {
             # ALL hard cores / macro leaves of the type, not only outside the walls (G2 kv3_pc: rrl_13 -> rrl_14
             # through kvpc0 gave 1272 M3 overflow)
             "relay_avoid_cores": {"type": "boolean"},
+            # PAD-SPREAD-TYPES 11-29 (HEAD-EAST-R5; reset_tree.pad_spread): latency-neutral pad sites on the root -> tap path
+            # instead of at the tap.  true = every type; {"types": regex} = only the matching types (re.search); absent = off
+            "relay_pad_spread": {"type": ["boolean", "object"], "additionalProperties": False, "required": ["types"],
+                                 "properties": {"types": {"type": "string", "minLength": 1}}},
             # RAW-TAP-HOLD (QC-GEOM-UNITS C1o 11-25, opt-in; reset_tree.raw_tap_hold): N kept HB4xp67 after each raw START
             # tap relay (rr_t<i> -> ot_dp_landing_relay rst_raw_n sync reset); types absent = every type; absent = unchanged
             "raw_tap_hold": {"type": "object", "additionalProperties": False, "required": ["n"],
@@ -1761,6 +1787,9 @@ SCHEMA["properties"]["clock"]["properties"]["core_input_lockup"] = {
                    "all": {"type": "boolean"}, "except": {"type": "array", "uniqueItems": True, "items": _name},
                    "types": {"type": "array", "uniqueItems": True, "items": _name},
                    "pipe": {"type": "integer", "minimum": 0, "maximum": 4},
+                   "anchor_latch": {"type": "boolean"},   # C-LOCKUP-NET-UNREPAIRED: latch-only core_input_anchor (gen_phys.core_input_latch_anchor)
+                   # C-NK-LOCKUP-HALF-CYCLE (bind.core_input_latch_dropped): true | [types] = no lockup latch on any listed port
+                   "no_latch": {"type": ["boolean", "array"], "items": _name},
                    "pipe_except": {"type": "array", "uniqueItems": True, "items": _name},
                    # r541 latch_except (bind.core_input_latch: "<port>" = port-wide, "<port>[<bit>]" = one bit) and the explicit
                    # pad latch_except_hb4 (bind.core_input_latch_except_hb4): the code read the keys, the schema refused them
@@ -1847,6 +1876,12 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["r
 # bind.relay_depth_map: D (1..4) extra relay-named register stages (u_y_xd_*) after the named source leaf's output port, declared
 # in bind_core_input_pipe.json.  Written by relay_depth.py from the bound module + plan geometry.
 # FIX-KV-PV-MESOFIFO 11-23 (kit_dly_ram.py): landing-pad trunks of the type held in SRAM rings at GEN; absent = unchanged kits
+# KV-IDSTRAP 11-30 (rows_kv_idfalse.py): hard-core input pins whose bound driver cone const_id_legs.py proved constant;
+# gen_phys writes set_false_path -through on exactly these pins (sdc_lint accepts no other form)
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["const_false_path"] = {
+    "type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["inst", "port", "width"],
+        "properties": {"inst": {"type": "string", "pattern": "^u_[A-Za-z0-9_]+$"},
+                       "port": {"type": "string", "pattern": "^[A-Za-z0-9_]+$"}, "width": {"type": "integer", "minimum": 1}}}}
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["pad_ram"] = {
     "type": "object", "additionalProperties": False, "properties": {
         "min_d": {"type": "integer", "minimum": 4}, "min_flops": {"type": "integer", "minimum": 1},
@@ -1869,6 +1904,8 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["r
                        # RESET-RELAY-GEN-1530 11-21 (COORD): up to 16 (a reset release leg; rst_n held >= 64 clocks)
                        "D": {"type": "integer", "minimum": 1, "maximum": 16}, "path_um": {"type": "number"},
                        "stages_existing": {"type": "integer", "minimum": 0}, "note": {"type": "string"},
+                       # wire_pipe core-pin ingress rows (KV-PCIN 11-29): the face bus whose leg the row stages
+                       "ingress_bus": {"type": "string"},
                        # RESET-RELAY-GEN-R2 11-21 (FABLE-CLOSURE-1930 lever 2): a negative-level lockup latch (ot_dp_lk) after
                        # every stage of this row: a same-edge stage pair across clock taps is a zero-logic hold pair
                        "lockup": {"type": "boolean"},
@@ -1960,6 +1997,15 @@ SCHEMA["properties"]["partitions"]["items"]["properties"]["spare_ends"] = {
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["ft_spread"] = {"type": "boolean"}
 # FT-HOP-M2-WIRE 11-12 (GEN-CLASS-1): per-type repeater pitch of the ft-station hop nets (gen_phys FT_HOP_MAXWIRE_UM; 0 = off)
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["ft_hop_maxwire_um"] = {"type": "number", "minimum": 0}
+# QC-R3-PHYSB-F 11-30: per-type ORFS MACRO_ROWS_HALO_X/Y (gen_phys.macro_rows_halo_cfg); absent = platform 2 2
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["macro_rows_halo_um"] = {
+    "type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number", "minimum": 0}}
+# QC-R3-PHYSB-F 11-30: seated buffer chains port <-> macro pin along the strip beside a wrapper's macro
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["macro_port_chain"] = {
+    "type": "object", "additionalProperties": False, "required": ["cell", "port_cell", "pitch_um"],
+    "properties": {"cell": {"type": "string", "pattern": "^BUFx[0-9A-Za-z_]+$"},
+                   "port_cell": {"type": "string", "pattern": "^BUFx[0-9A-Za-z_]+$"},
+                   "pitch_um": {"type": "number", "minimum": 20, "maximum": 400}}}
 # Explicit source-synchronous data pads retain declared budgets on their actual PHY clock.
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["clock"]["properties"]["pad_clock"]["properties"]["pins"]["items"]["properties"]["data_inputs"] = {
     "type": "array", "minItems": 1, "items": {"type": "object", "additionalProperties": False,
@@ -2058,6 +2104,15 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["c
 # QC-COLL RST-COTAP 11-22 (default off): every async sink of a last reset stage gets a copy of that stage on its own clock tap
 # (tap_reset_split.tcl, after tap_reset_affinity.tcl; true also turns the affinity pass on).
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["clock"]["properties"]["tap_reset_split"] = {"type": "boolean"}
+# TOOL-RESET T2 11-28 (opt-in): placement-driven reset tree synthesiser (rst_tree.tcl, PRE_CTS): each wide async reset source
+# is re-clustered by THIS placement into local copies of the same stage (same depth, LEC duplicate registers), launch stages too.
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["clock"]["properties"]["rst_tree"] = {
+    "oneOf": [{"type": "boolean"},
+              {"type": "object", "additionalProperties": False,
+               "properties": {"fanout": {"type": "integer", "minimum": 2}, "radius_um": {"type": "number", "exclusiveMinimum": 0},
+                              "min_span_um": {"type": "number", "minimum": 0}, "reach_um": {"type": "number", "exclusiveMinimum": 0},
+                              "launch_depth": {"type": "integer", "minimum": 0}, "rounds": {"type": "integer", "minimum": 1}, "repair_wire_um": {"type": "number", "exclusiveMinimum": 0},
+                              "launch_fanout": {"type": "integer", "minimum": 2}, "reseat_um": {"type": "number", "minimum": 0}, "leg_tap": {"type": "boolean"}}}]}
 # QC-COLL RST-LAUNCH 11-23 (opt-in, with tap_reset_split): every moved/copied last reset stage also gets its launching
 # synchroniser stage(s) on its own tap (tap_reset_split.tcl, OT_TAP_RESET_SPLIT_LAUNCH): no zero-logic tap-to-tap shift.
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["clock"]["properties"]["tap_reset_split_launch"] = {"type": "boolean"}
@@ -2195,16 +2250,33 @@ SCHEMA["properties"]["tap_reach"] = {"type": "object", "additionalProperties": F
 # 11-26: the flag-ready probes used private plan copies and never met the schema check).  Value rules stay in gpl_td.spec.
 SCHEMA["properties"]["gpl_td"] = {"type": "object", "additionalProperties": False, "properties": {
     "top_overflow_trigger": {"type": ["integer", "number", "boolean"]}, "firm_small_clusters": {"type": ["integer", "boolean"]},
-    "cell_growth_gate": {"type": ["integer", "boolean"]}}}
+    "cell_growth_gate": {"type": ["integer", "boolean"]},
+    "post_td_exit": {"type": ["integer", "number", "boolean"]},   # C-GPL-POSTTD-TAIL-SPARSE 11-27 (gpl_td.py)
+    "types": {"type": "string", "minLength": 1}}}   # FLAG-SCOPE 11-27: optional type-name regex (absent = every type)
 SCHEMA["properties"]["pin_track_pg"] = {"type": "object", "additionalProperties": False, "properties": {
     "pg": {"anyOf": [{"type": "boolean"}, {"type": "integer", "enum": [0, 1]}]},
 }}
 # P-FLAG-SCHEMA-UNREGISTERED 11-27 (test_schema_generator_keys.py): top-level plan inputs the tools already read but the schema did not list.
+# C-COMPOSE-DROP-FORM-SCHEMA (QC-R3-TT 11-29): row_gate seals the declared drops of its rows INTO the plan (P-COMPOSE-DROP-FORM,
+# compose_drop_guard.SEALED_KEY); undeclared, PRE stopped every gate whose rows drop anything with SCHEMA-UNKNOWN-KEY 'compose_drop_list'.
+SCHEMA["properties"]["compose_drop_list"] = {"type": "array", "items": {"type": "string", "pattern": "^DROP "}}
+# TOOL-REGDUP Y1 (gen_phys.keep_duplicate_modules): modules whose registers are all kept from opt_merge (replica banks).
+# gen_phys read the key at plan level and per type, but schema refused both as unknown keys, so no plan could set it (KV Row G).
+_KEEP_DUP = {"type": "array", "items": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_$]*$"}}
+SCHEMA["properties"]["keep_duplicate_modules"] = _KEEP_DUP
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["keep_duplicate_modules"] = _KEEP_DUP
+# TOOL-REGDUP N3 (gen_phys.regdup_cfg): false turns it off for a type; an object tunes the automatic selection.
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["regdup"] = {
+    "type": ["boolean", "object"], "additionalProperties": False,
+    "properties": {"cap": {"type": "integer", "minimum": 1}, "radius_um": {"type": "number", "exclusiveMinimum": 0},
+                   "fanout": {"type": "integer", "minimum": 2}, "bbox_um": {"type": "number", "minimum": 0},
+                   "refuse_re": {"type": "string", "minLength": 1}}}
 SCHEMA["properties"]["rtl_local_allow"] = {"type": ["array", "object"]}      # adv_tree_drift: deliberate private RTL edits (paths or {path: why})
 SCHEMA["properties"]["census_fork_modules"] = {"type": "string", "minLength": 1}   # census_cov: regex of broadcast fork / relaunch leaf modules
 SCHEMA["properties"]["plan_root"] = {"type": ["string", "array"], "items": {"type": "string"}}   # plan_inputs / pin_track_pg / reset_tree: extra input roots
 SCHEMA["properties"]["street_sizing"] = {"type": "object", "additionalProperties": False, "properties": {
-    "pg": {"type": ["integer", "boolean"]}, "pg_track_loss": {"type": "number", "minimum": 0}}}
+    "pg": {"type": ["integer", "boolean"]}, "pg_track_loss": {"type": "number", "minimum": 0},
+    "types": {"type": "string", "minLength": 1}}}   # FLAG-SCOPE 11-27: optional type-name regex (absent = every type)
 
 # Exact native launch group for a slot-local polarity inverter placement hook.
 FT_POLARITY_GROUP_PATTERN = r"(?:[A-Za-z0-9_]+[./])*u_ft_[A-Za-z0-9_]+_(?:s[0-9]+|[io]_[0-9]+)"
@@ -2256,7 +2328,8 @@ _B["rank_line_types"] = {"type": "object", "additionalProperties": {"type": "obj
 _B["r_dly_lockup"] = {"type": "object", "additionalProperties": {"type": "object", "additionalProperties": False, "properties": {
     "seg": {"type": "integer", "minimum": 1}, "tail_groups": {"type": "integer", "minimum": 0}, "pad_min_stations": {"type": "integer", "minimum": 0},
     "inst_seg": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 1}},
-    "r2r_margin_ps": {"type": "number", "minimum": 0, "maximum": 100}}}}   # XTAP-C 11-20 (gen_phys dly_lockup_cfg, kit_dly_lockup.py)
+    "r2r_margin_ps": {"type": "number", "minimum": 0, "maximum": 100},
+    "out_latch_re": {"type": "string", "minLength": 1}}}}   # XTAP-C 11-20 (gen_phys dly_lockup_cfg, kit_dly_lockup.py); out_latch_re: LANDFACE 11-29
 _B["pad_chain_pitch_cap_um"] = {"type": "number", "exclusiveMinimum": 0}   # PAD-PITCH-CAP 11-20 (FABLE-CBC-QK-0130 s3, gen_phys pad_chain_pitch_cap_um, pad_chain_site.tcl)
 _B["relay_mid_tail"] = {"type": "boolean"}
 # QC-PLAN-R8 11-20 (cbc_rules.ft_in_budget_ps): per receiver ft input port ("<slot>_i" or "<type>/<slot>_i") registered-

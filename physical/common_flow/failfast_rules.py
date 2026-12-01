@@ -436,6 +436,30 @@ def resid_work(work, t0=0.0, env=None):
         return None
 
 
+def single_pass_gate(work, t0=0.0, env=None):
+    """BLK-S81-GRTOVF 11-29 (OT_GRT_RESID_SINGLE): the first full route already ran with -allow_congestion; judge it right there instead
+    of failing it and routing again (about 5 h per S81 col kit).  -> ("clean", None) no congestion in this run's GRT log, ("accept", d) the
+    FLOW-GRT-RESID rule holds on the final report, ("refuse", total or None) otherwise."""
+    config_text = ""
+    try:
+        config_text = open(os.path.join(work, "config.mk"), errors="replace").read()
+    except OSError:
+        pass
+    c = config_values(env, config_text)
+    lg, rp = _dirs(work)
+    log = os.path.join(lg or "/nonexistent", "5_1_grt.tmp.log")
+    with open(log, errors="replace") as f:                       # missing log: raise, the Tcl caller fails the stage
+        if not any("GRT-0115]" in ln for ln in f):
+            return "clean", None
+    final = os.path.join(rp or "/nonexistent", "congestion.rpt")
+    reps = _fresh([final], t0) or [p for _n, _m, p in reports_now(rp, t0, -10 ** 9)][-1:]
+    if not reps:
+        return "refuse", None
+    text = open(reps[0], errors="replace").read()
+    d = resid_decide(text, c)
+    return ("accept", d) if d else ("refuse", parse_report(text)["total"])
+
+
 def resid_marker(work):
     """True when this kit finished GRT in residual mode (grt183_make.sh wrote 5_1_grt.resid_allow.json)"""
     return bool(glob.glob(os.path.join(work, "run", "results", "asap7", "*", "base", "5_1_grt.resid_allow.json")))
@@ -560,6 +584,19 @@ def main(argv=None):
         # failfast_rules.py judge WORK T0_EPOCH [STATE_FILE]
         for ln in judge(a[1], float(a[2]), a[3] if len(a) > 3 else None):
             print(ln)
+        return 0
+    if len(a) >= 2 and a[0] == "gate":
+        # failfast_rules.py gate WORK [T0_EPOCH]: single-pass residual rule right after the first full route; exit 1 = refuse
+        verdict, d = single_pass_gate(a[1], float(a[2]) if len(a) > 2 else 0.0)
+        if verdict == "accept":
+            line = resid_line(d)
+            print(line)
+            for base in glob.glob(os.path.join(a[1], "run", "results", "asap7", "*", "base")):
+                with open(os.path.join(base, "5_1_grt.resid_allow.json"), "w") as f:
+                    json.dump({"schema": "opentallas.grt_resid.v1", "by": "failfast_rules.py gate", "rc_attempt1": 0, "resid_max": d["max"], "line": line[:200]}, f)
+        elif verdict == "refuse":
+            print("OT_GRT_RESID_REFUSE total overflow %s is above the residual rule (FLOW-GRT-RESID)" % ("unreported" if d is None else d))
+            return 1
         return 0
     if len(a) >= 2 and a[0] == "resid":
         # failfast_rules.py resid WORK [T0_EPOCH]: print the OT_GRT_RESID class line and exit 0 when the residual rule applies, else exit 1

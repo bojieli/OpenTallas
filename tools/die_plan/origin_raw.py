@@ -61,7 +61,7 @@ def band_face_xy(t, b, geom_fallback=None):
         geom = geom_fallback.get(b)
     if geom is None:
         slot = next((x for x in t.get("ft_slots", []) if x["name"] + "_i" == b), None)
-        if slot:
+        if slot and "in_window_um" in slot:      # in_window_um is optional (schema): no window -> no face geometry (None), never KeyError
             geom = dict(face=slot["in_face"], window_um=slot["in_window_um"])
     if geom is None:
         return None

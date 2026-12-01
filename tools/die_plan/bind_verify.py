@@ -39,6 +39,8 @@ VERIFY_RULES = {
         {"module": "ot_dp_rrelay_nl", "map": {"q": "d"}, "drop_in": ["clk"], "stages": 1},
         # TYPE-SAFE-1 11-06 ft hop lockup latch (bind.ft_hop_lockup): transparent-low after a station flop = 0 cycles
         {"module": "ot_dp_lk", "map": {"q": "d"}, "drop_in": ["clk"], "stages": 0},
+        # HOLDFORM-1 hold pad (gen_rtl.ot_dp_hd: N kept HB4 per bit): a wire, 0 cycles
+        {"module": "ot_dp_hd", "map": {"y": "a"}, "drop_in": [], "stages": 0},
         # decision 13c consumer-tap relay: reset traced through d; the START (run) leg is checked by the lockstep tests
         {"module": "ot_dp_rgate", "map": {"q": "d"}, "drop_in": ["clk", "run"], "stages": 1},
     ],
@@ -83,7 +85,7 @@ DIRECTIVES = {"define", "undef", "undefineall", "ifdef", "ifndef", "elsif", "els
               "endprotect", "verilator_config", "systemc_header", "systemc_interface", "systemc_imp_header",
               "systemc_implementation", "systemc_ctor", "systemc_dtor"}
 BIND_CELLS = {"ot_dp_st", "ot_dp_dly", "ot_dp_dly_keep", "ot_dp_or", "ot_dp_and", "ot_dp_rsync", "ot_reset_sync", "ot_dp_rrelay", "ot_dp_rrelay_nl", "ot_dp_rgate",
-              "ot_dp_rsync_s2", "ot_dp_rsync_s3", "ot_dp_lockq", "ot_dp_rtail"}
+              "ot_dp_rsync_s2", "ot_dp_rsync_s3", "ot_dp_lockq", "ot_dp_rtail", "ot_dp_hd"}
 
 
 def declared_missing(ab0, base):
@@ -688,6 +690,21 @@ def core_split_stubs(raw_ab, rep, stub_text, vdir):
     return [str(f)]
 
 
+TECH_CELL_STUBS = {"HB4xp67_ASAP7_75t_R": "module HB4xp67_ASAP7_75t_R(input A, output Y);\nendmodule\n"}
+
+
+def tech_cell_stubs(files, vdir):
+    """Interface stubs for the technology cells the bind cells instantiate under `ifdef SYNTHESIS (Yosys defines it): the HB4 of
+    ot_dp_hd has no source in the bind, and hierarchy -check stopped on it (C-VERIFY-HB4-STUB, S81 formF replay f3)."""
+    used = sorted(n for n in TECH_CELL_STUBS if any(re.search(rf"\b{n}\s+\w", Path(f).read_text(errors="replace"))
+                                                    for f in files if Path(f).name == "bind_cells.sv"))
+    if not used:
+        return []
+    f = vdir / "tech_cell_stubs.sv"
+    f.write_text("".join(TECH_CELL_STUBS[n] for n in used))
+    return [str(f)]
+
+
 def cmd_verify(a):
     import bind as _b
     _b._AB_OVERRIDE["path"] = getattr(a, "asbuilt", None)
@@ -720,6 +737,7 @@ def cmd_verify(a):
     js = vdir / "bound.json"
     ylib = native_lib_stubs(lib, vdir)
     ylib += core_split_stubs(raw["asbuilt"], rep, (vdir / "lib_stubs.sv").read_text() if lib else "", vdir)
+    ylib += tech_cell_stubs(full, vdir)
     sc.write_text(E.yosys_script(ab, ab["netlist"], full, ylib, js, check=True, inc_files=lib))
     mounts = [out, E.REPO] + [Path(f).parent for f in lib]
     roots = sorted({str(Path(m).resolve()) for m in mounts}, key=len)

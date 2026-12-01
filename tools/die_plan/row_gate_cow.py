@@ -31,6 +31,28 @@ def publish_pre_baselines(pending, shared):
             continue
 
 
+def root_mounts(environ=None):
+    """the namespace root: the whole host read-only, or -- when the gate runs as a DECLARED action (tools/fleet/ot_action.py --declared,
+    OT_DECLARED_INPUTS) -- only the system, ~/.local and the declared paths, so an undeclared read fails instead of going unkeyed (TOOL-CAS)"""
+    env = os.environ if environ is None else environ
+    try:
+        declared = json.loads(env.get("OT_DECLARED_INPUTS") or "null")
+    except ValueError:
+        declared = None
+    if not isinstance(declared, list):
+        return ["--ro-bind", "/", "/"]
+    home = os.path.expanduser("~")
+    m = ["--proc", "/proc"]
+    for d in ("/usr", "/bin", "/sbin", "/lib", "/lib32", "/lib64", "/libx32", "/etc", "/opt", "/sys", "/snap", "/var/lib", home + "/.local"):
+        m += ["--ro-bind-try", d, d]
+    for d in ("/var/tmp", home + "/.cache"):
+        m += ["--bind-try", d, d]
+    for d in declared:
+        if isinstance(d, str) and d.startswith("/"):
+            m += ["--ro-bind", d, d]
+    return m
+
+
 def run(argv, src, out, ledger=None):
     """Invoke the same gate in a private mount namespace with writable OUT."""
     bwrap = shutil.which("bwrap")
@@ -63,7 +85,7 @@ def run(argv, src, out, ledger=None):
         mounts += ["--overlay-src", str(SHARED_PRE_CACHE), "--tmp-overlay", str(cache)]
     try:
         rc = subprocess.run([
-            bwrap, "--unshare-user", "--die-with-parent", "--ro-bind", "/", "/",
+            bwrap, "--unshare-user", "--die-with-parent", *root_mounts(),
             "--dev-bind", "/dev", "/dev", "--tmpfs", "/tmp", *mounts,
             "--overlay-src", str(src), "--overlay", str(upper), str(work), str(view),
             "--setenv", INNER, str(view), "--setenv", "OT_PRE_BASE_CACHE", str(cache),
@@ -105,8 +127,12 @@ def light_choice(src, rt, types, keep, env=None):
         ident = fleet["src_identity"](str(src))
     except Exception as e:  # noqa: BLE001
         return False, f"source identity unreadable: {e}"
-    if not ident.get("src_manifest_hash") or not ident.get("src_sealed") or (Path(src) / ".fork.json").exists():
+    if not ident.get("src_manifest_hash") or not ident.get("src_sealed"):
         return False, "source is not an immutable sealed manifest tree"
+    if (Path(src) / ".fork.json").exists():          # P-FORK-QUEUE-TIMEOUT (COORD 11-29): a published fork (root read-only, every listed file
+        why = fleet["same_manifest"](str(src), ident["src_manifest_hash"])   # read-only and present) is as immutable as a snap: gates of
+        if why:                                       # the same base share it through the overlay instead of queueing for a full fork
+            return False, f"source is a fork that is not sealed read-only ({why})"
     return True, "bwrap-overlay"
 
 
@@ -124,7 +150,7 @@ def prepare(src, tree, rt, base, asbuilt, lane, table_paths):
     fleet = runpy.run_path(str(Path(rt) / "tools/fleet/ot-tree-fork"))
     identity = fleet["src_identity"](str(src))
     digest = identity.get("src_manifest_hash")
-    if not digest or not identity["src_sealed"] or (src / ".fork.json").exists():
+    if not digest or not identity["src_sealed"]:      # a fork is accepted when sealed: same_manifest below checks every file read-only
         raise ValueError("copy-on-write requires an immutable sealed source tree")
     why = fleet["same_manifest"](str(src), digest)
     if why:
@@ -157,6 +183,11 @@ def prepare(src, tree, rt, base, asbuilt, lane, table_paths):
     for path in (tree / base, tree / asbuilt):
         owned(path)
     allow_write((tree / base).parent)
+    # TOOL-CAS 11-29 (PROP-CLKTAPS gate on a sealed 0555 snap): a row script writes beside the plan (plan_of_record/sink_bins/tap_derive/...),
+    # not only the plan itself.  Every directory under the plan dir gets owner write (overlay metadata copy-up only, no file data).
+    for d in sorted((tree / base).parent.rglob("*")):
+        if d.is_dir() and not d.is_symlink():
+            allow_write(d)
     main, extra = table_paths(tree, asbuilt)
     for path in ([main] + extra if main is not None else ()):
         allow_write(owned(path).parent)

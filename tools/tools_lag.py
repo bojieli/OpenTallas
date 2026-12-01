@@ -37,10 +37,19 @@ def run_git(repo, *args, timeout=120):
     return r.stdout
 
 
+def _rt_resolve(v):
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent / "autopilot"))
+        import rt_current
+        return rt_current.resolve(v) or v
+    except ImportError:
+        return v
+
+
 def pin_of(d):
     """the main sha a die's tree pins its tools at: tools_sha, else the tree's v2 marker main_sha, else src_sha 'main@<sha>'; '' when unknown"""
     if d.get("tools_sha"):
-        return str(d["tools_sha"])
+        return str(_rt_resolve(d["tools_sha"]))          # SHARED-CODE 11-28: "current" = rt/current now
     tree = d.get("src")
     if tree:
         try:

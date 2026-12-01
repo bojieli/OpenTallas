@@ -23,6 +23,7 @@ It requires the base plan digest and preserves every bound bit selector and its 
 What a positions-only delta may touch (and nothing else; every other key is REJECTED):
     partition_types[T].hard_cores[*].{origin_um, orient, track_offset_um}
     partition_types[T].contents[*].{origin_um, orient}
+    partition_types[T].relay_sites[key] coordinates of existing keys (key "relay_sites": {key: [x, y]})
     partition_types[T].internal_stations[i].{regs_um, bit_sites_um, leaf_um}   (same number of stations and banks)
     partition_types[T] clock.tap_um, reset.tap_um, clock.taps[i].xy, clock.edge_clocks[i].tap_um, collector relay xy,
       count_straps[i].sites_um, ft_slots[i].regs_um / bit_sites_um (key "type_positions": {dotted path: value}; same shape, inside the outline)
@@ -52,7 +53,7 @@ import schema as S  # noqa: E402
 
 FORMAT = "type-overlay-1"
 TOP_KEYS = {"format", "type", "base_plan_sha256", "hard_cores", "contents", "internal_stations", "type_positions", "note", "place_regions",
-            "ft_polarity_sites"}
+            "ft_polarity_sites", "relay_sites"}
 # Type-local site coordinates (dotted path inside partition_types[T]); every one is physical only, and the rtl_projection
 # check proves the bind inputs derived from them (reset tree incl. relay names, tap names, gate taps) did not move.
 import re  # noqa: E402
@@ -270,6 +271,20 @@ def apply_overlay(raw, ov):
             t["place_regions"] = copy.deepcopy(pr)
         else:
             t.pop("place_regions", None)
+    # RELAY-SITES (S81-OWN-BKSEL 11-30): "relay_sites": {key: [x, y]} moves existing FIRM seats of existing registers
+    # (kit_istations rs_place_all).  No key is added or removed; reset-relay seats stay under the rtl_projection check.
+    rsv = ov.get("relay_sites", {})
+    if not isinstance(rsv, dict):
+        errs.append("relay_sites: expected {key: [x, y]}")
+        rsv = {}
+    for key, val in sorted(rsv.items()):
+        if key not in (t.get("relay_sites") or {}):
+            errs.append(f"relay_sites {key!r}: the plan has no such seat (adding one is a plan event)")
+        elif _xy(val, f"relay_sites {key!r}", errs):
+            if not (-EPS <= val[0] <= W + EPS and -EPS <= val[1] <= H + EPS):
+                errs.append(f"relay_sites {key!r}: point outside the type outline {W:g}x{H:g}")
+            else:
+                t["relay_sites"][key] = list(val)
     sts = ov.get("internal_stations") or {}
     if not isinstance(sts, dict):
         errs.append("internal_stations: expected {index: {...}}")
@@ -394,7 +409,7 @@ def overlay_from_plans(base, new, tn):
     """The overlay equivalent to `new` against `base`; OverlayError listing every changed path outside the allowlist."""
     errs, hc, ct, st, tp = [], {}, {}, {}, {}
     prx = None
-    ft_indices = set()
+    ft_indices, rs = set(), {}
     for path in _diff(base, new):
         ok = False
         if _is_note(path, tn):           # the plan's free-text note: documentation, no kit input
@@ -404,6 +419,11 @@ def overlay_from_plans(base, new, tn):
             continue
         if _is_ft_site_position(path, tn):
             ft_indices.add(path[3])
+            continue
+        if len(path) >= 4 and path[:3] == ("partition_types", tn, "relay_sites") \
+                and path[3] in base["partition_types"][tn]["relay_sites"] \
+                and path[3] in new["partition_types"][tn]["relay_sites"]:
+            rs[path[3]] = new["partition_types"][tn]["relay_sites"][path[3]]
             continue
         pk = pos_key(path, tn)
         if pk:
@@ -429,6 +449,8 @@ def overlay_from_plans(base, new, tn):
     for k, v in (("hard_cores", hc), ("contents", ct), ("internal_stations", st), ("type_positions", tp)):
         if v:
             ov[k] = v
+    if rs:
+        ov["relay_sites"] = rs
     if prx is not None:
         ov["place_regions"] = prx
     if ft_indices:
@@ -664,6 +686,8 @@ def apply_validated(raw, ov, g0_full=False, plan_path=None):
     changed = {k: sorted(ov[k]) for k in ("hard_cores", "contents", "internal_stations", "type_positions") if ov.get(k)}
     if "ft_polarity_sites" in ov:
         changed["ft_polarity_sites"] = sorted(row[0] for row in ov["ft_polarity_sites"]["sites"])
+    if ov.get("relay_sites"):
+        changed["relay_sites"] = [f"{len(ov['relay_sites'])} seats"]
     if "place_regions" in ov:
         changed["place_regions"] = sorted(r.get("name", "?") for r in ov["place_regions"])
     return new, {"format": FORMAT, "type": tn, "base_plan_sha256": plan_sha(raw), "overlaid_plan_sha256": plan_sha(new),

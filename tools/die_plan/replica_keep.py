@@ -221,6 +221,24 @@ def station_regs(rtl_dir, ist_files):
     return res
 
 
+_CS_LANE = re.compile(r"_g_ln_\d+_u_cst_h[io]_\w*_q$")
+
+
+def cs_lane_regs(rtl_dir, ist_files):
+    """C-CS-BANK-UNSEATED (11-29): `Module:reg` of every per-lane CS stage bank of a bound module
+    (g_<path>_g_ln_<N>_u_cst_h[io]_gd_s_<k>_u_src_<hash>_q), whether or not the lane has a plan station.  station_regs keeps
+    only the stationed lanes, so the equal-data banks of every other lane fold INTO a stationed one (the h rows / y word repeat
+    every 4 lanes, the coefficients across each group of 4): on kv_leaf t3 lanes 1-4 and 10-14 keep 2 of 258 flops and the lane 9
+    bank drives the lane 1 / 5 / 13 macros across the die (857 um).  A seat row cannot fix that.  Function and cycles are
+    unchanged (keep only stops the folding).  Same scope as station_regs: a kit without an is_place sidecar gets []."""
+    if not any(Path(f).is_file() and _IS_PLACE.search(Path(f).read_text(errors="replace")) for f in ist_files or []):
+        return []
+    res = []
+    for m, body in sorted(parse(rtl_dir).items()):
+        res.extend(f"{m}:{r}" for r in sorted(set(_REG_DECL.findall(body))) if _CS_LANE.search(r))
+    return res
+
+
 # FLOW-OPS-1300 item 6 / FABLE-CLOSURE-1320 lever 2 (no-merge default): yosys opt_merge folds the registers of relay /
 # station / landing / reset-sync cells whose copies see the same D -- S81 col xo: 8 stations -> 1 rq flop driving 2,210
 # pins (552 of 980 failing col ends, -169 ps); QC coll_core ot_reset_sync reset_pipe -> 1 flop on 719 pins; QC st_a

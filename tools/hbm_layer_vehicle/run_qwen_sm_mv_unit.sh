@@ -15,9 +15,9 @@ if [ "$MODE" = capture ]; then
   SNAP=${SNAP:-/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218}
   IMG=${IMG:-/srv/opentallas-scratch/claude/veh-att3/qcap/img}
   WT=$(git -C "$(dirname "$0")" rev-parse --show-toplevel); SHA=$(git -C "$WT" rev-parse "$REV")
-  ssh "$HOST" "mkdir -p $OUT/src $OUT/out && rm -rf $OUT/src/*" || exit 2
+  ssh -o ConnectTimeout=20 -o BatchMode=yes "$HOST" "mkdir -p $OUT/src $OUT/out && rm -rf $OUT/src/*" || exit 2
   git -C "$WT" archive "$SHA" tools compiler results/arch/hbm_generic_iface_20261009 \
-    results/rtl/hbm_qwen_layer_tput_1018/static_schedule.json | ssh "$HOST" "tar -x -C $OUT/src" || exit 2
+    results/rtl/hbm_qwen_layer_tput_1018/static_schedule.json | ssh -o ConnectTimeout=20 -o BatchMode=yes "$HOST" "tar -x -C $OUT/src" || exit 2
   echo "$SHA" | ssh "$HOST" "cat > $OUT/src/REV"
   /home/ubuntu/bin/ot-run --mem ${MEM:-24} --threads 2 --dir "$OUT" -- bash -c "cd $OUT/src && \
     python3 tools/hbm_layer_vehicle/qwen_sm_mv_kv.py --snapshot $SNAP --cache $IMG --stage $STAGE --ranks 0 --out $OUT/out \
@@ -27,12 +27,12 @@ fi
 REV=$1; KV=$2; BUNDLE=$3; OUT=$4; L=${5:-0}; HOST=${HOST:-ot-epyc5}
 DSFIX=${DSFIX:-}; DSSMW=${DSSMW:-}
 WT=$(git -C "$(dirname "$0")" rev-parse --show-toplevel); SHA=$(git -C "$WT" rev-parse "$REV")
-ssh "$HOST" "mkdir -p $OUT/src $OUT/out && rm -rf $OUT/src/*" || exit 2
+ssh -o ConnectTimeout=20 -o BatchMode=yes "$HOST" "mkdir -p $OUT/src $OUT/out && rm -rf $OUT/src/*" || exit 2
 git -C "$WT" archive "$SHA" tools/hbm_layer_vehicle tools/hgi_sim tools/hdc_golden_v41.py tools/hdc_golden.py \
   tools/rtl_gpu_sm_exact.py tools/rtl_hdc_v41_blockdot_campaign.py rtl/test/hbm_accel/sm_attn/tb_hbm_smh_attn.sv \
   rtl/hbm_accel/sm/attn/ot_hbm_accel_smh_attn.sv rtl/hbm_accel/sm/ot_hbm_accel_int8_line.sv \
   rtl/hbm_accel/sm/static/ot_smh_static_int8.sv rtl/hbm_accel/sm/static/ot_smh_int8_tile.sv results/rtl/hbm_ds_layer_tput_1018/fixtures/L00 \
-  | ssh "$HOST" "tar -x -C $OUT/src" || exit 2
+  | ssh -o ConnectTimeout=20 -o BatchMode=yes "$HOST" "tar -x -C $OUT/src" || exit 2
 echo "$SHA" | ssh "$HOST" "cat > $OUT/src/REV"
 T="cd $OUT/src && $VL HDC_V41_ARITH=chunk8 python3 tools/hbm_layer_vehicle/qwen_sm_mv_unit.py run --kv $KV --L $L --bundle $BUNDLE"
 /home/ubuntu/bin/ot-run --mem ${MEM:-64} --threads 16 --dir "$OUT" -- bash -c "\

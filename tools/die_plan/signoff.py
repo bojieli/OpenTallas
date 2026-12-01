@@ -432,15 +432,18 @@ def require_signoff_bundle():
 # Dependencies of standalone kit hooks.  Existing custom hooks stay byte-identical;
 # their missing shared helpers are shipped by the same bundle as the sign-off tool.
 KIT_TOOL_DEPENDENCIES = {
+    "abstract_exact.py": ("view_eol_lint.py", "view_eol_rule.py"),
+    "view_eol_rule.py": ("merged_drc_record.py",),   # check --core (lazy import of false_pg_ports)   # VIEWEOL 11-29 (TOOL-VIEWLINT): form() lints the view it writes
     "pin_audit.py": ("native_pin_contract.py",),
     "rtl_lint.py": ("hhp_clock_mesh_role.py",),
     "ft_ports.py": ("hhp_clock_mesh_role.py",),
     "hhp_clock_mesh_role.py": ("ft_ports.py", "sdc_lint.py"),
     "orfs_hold_mm.tcl": ("macro_cts_cluster.tcl",),
     "die_sta_related.py": ("clock_components.py", "data_droop.py", "pair_slack_gate.py", "die_sta.py"),
-    "die_sta.py": ("netlist_alias_check.py",),
+    "die_sta.py": ("netlist_alias_check.py", "multivt.py"),
+    "multivt.py": ("nomcap.py",),
     "kit_preflight.py": ("sdc_lint.py", "rtl_lint.py", "master_slice.py", "core_infra.py", "core_infra.tcl", "ft_ports.py",
-                         "kit_contract.py", "die_sta_related.py", "data_droop.py", "cap_estimate.py"),
+                         "kit_contract.py", "die_sta_related.py", "data_droop.py", "cap_estimate.py", "view_eol_rule.py"),
     "postcts_gate.tcl": ("pinreg_measure.tcl", "clock_family.tcl"),
     "pinreg_pad.tcl": ("pinreg_measure.tcl", "clock_family.tcl"),
     "tap_balance.tcl": ("clock_family.tcl", "clk_obs_halo.tcl"),
@@ -2987,18 +2990,12 @@ def merged_gds_guard(rec):
 
 
 def probe_guard(rec):
-    """PROBE-THROUGH-1122 (COORD 18:5x): a full-depth probe kit (gen OT_PROBE_THROUGH=1, K/probe_through.on) ran past the triage stops in
-    estimate mode: it is never a sign-off, under any profile.  Applied after the profile hook, so it is the last word on the verdict."""
+    """Mark the record of a probe-through kit (gen OT_PROBE_THROUGH=1, K/probe_through.on).  OWNER rule 11-29 ~22:20: probe-through status is
+    metadata (rec["probe"], checks.probe_through REPORT); it never changes a verdict."""
     kit = (rec.get("inputs") or {}).get("kit")
     if not kit or not os.path.exists(os.path.join(str(kit), "probe_through.on")):
         return rec
-    why = "probe_through: FAIL probe kit (OT_PROBE_THROUGH=1): estimate mode past triage stops, never a sign-off"
-    rec.setdefault("checks", {})["probe_through"] = {"verdict": "FAIL", "reason": why}
-    rec["reasons"] = [r for r in (rec.get("reasons") or []) if not str(r).startswith("probe_through:")] + [why]
-    rec["verdict"] = "NOT SIGNED"
-    for k in ("local_verdict", "release_qualified"):
-        if k in rec:
-            rec[k] = "NOT SIGNED" if k == "local_verdict" else False
+    rec.setdefault("checks", {})["probe_through"] = {"verdict": "REPORT", "reason": "probe-through kit (OT_PROBE_THROUGH=1): estimate mode past triage stops"}
     rec["probe"] = True
     return rec
 

@@ -35,3 +35,13 @@ def _no_bind_landing_ssh(monkeypatch):
     (test_kit_wave_bindout_landing.py injects BIND_LANDING_REMOTE)"""
     import kit_wave as _KW
     monkeypatch.setattr(_KW, "BIND_LANDING_REMOTE", lambda host, hub, bind_out, src: {})
+
+
+@pytest.fixture(autouse=True)
+def _no_real_apply_guard(monkeypatch, request):
+    """P-APPLY-GUARD-SIGNED-TYPE: publish_gate.run_gate runs the dry kit_wave plan --probe (ssh to the gen host); the existing gate tests inject their checks.
+    test_publish_gate_apply_guard.py exercises the real function with a fake runner."""
+    import publish_gate as _PG
+    if request.module.__name__ == "test_publish_gate_apply_guard":
+        return
+    monkeypatch.setattr(_PG, "apply_guard_check", lambda *a, **k: {"verdict": "PASS", "stub": True})

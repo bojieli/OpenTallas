@@ -2342,6 +2342,10 @@ def main(recipe_overrides=None, source_overrides=None, source_profile=None):
     # folding the copies into one flop (sfustore_hw B2n: relay_q[1..3] merged -> one reset flop for 4 SRAM regions,
     # LEC NOT EQUIVALENT 97 points + reset rule decision 2 broken).  Every route flow (run_abi3_physical.py) sets it.
     shutil.copyfile(REPO / "physical/common_flow/ot_keep_regs.tcl", kd / "ot_keep_regs.tcl")
+    # TOOL-LECGUIDE 11-29 (COORD 506f8ff): guidance LEC is the default -- the synthesis-side record emitter rides
+    # with the hook (ot_keep_regs.tcl sources it when present; it writes lec_guidance_synth.jsonl beside 6_final.v)
+    for _lsg in ("ot_lec_synth_guidance.tcl", "ot_lec_synth_guidance.py"):
+        shutil.copyfile(REPO / "physical/common_flow" / _lsg, kd / _lsg)
     tb = (TOOL / "tap_balance.tcl").read_text()
     tb = tb.replace("set tb_port_re {^clk(_t[0-9]+|_c[0-9]+)?$}", "set tb_port_re {^(" + "|".join(re.escape(c) for c in sorted(set(clks))) + ")$}")
     (kd / "tap_balance.tcl").write_text(tb)

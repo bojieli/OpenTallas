@@ -24,6 +24,9 @@ RSTREACH (FAIL; generic, every die, plan-only):
        co-sited chain (all stages on one site) is named.
   The generator default is 300 um (cbc_rules.reset_hop_cap_um); the FAIL line is the CHECK reach 405 (cbc REACH_GATE_UM), so a
   bound plan's recorded reach keeps passing.
+  d. SOFTRST (WARN, KV-PCIN 11-29, soft_reset_reach.py): a soft instance whose module re-times its reset input in ONE register
+     (qkd_host_pc_slice_die host_rn / hbm_rn) must fit that register's reach: footprint L1 radius <= 405 um (pc / pc_v1 u_hsl*
+     456-708 um; CTS recovery -318 / -519 ps on the two measured kits).
   c. RRDRV (QC-RRDRV-FIX 11-25, broadcast START plans): every START stage raw rr_t<N> names a point of the solved reset tree
      (N < len(tree taps) = consumer taps + rst_o outs + core resets; else the bind EMIT 'has no registered wavefront driver'),
      and its hop to that point's planned relay site is <= 405 um (FAIL) / <= 300 um (WARN).  See rrdrv_type.
@@ -56,6 +59,9 @@ import sys
 import time
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import reset_reach as RR  # noqa: E402  C-RST-REACH-TWO-MODELS: the one raw-reset reach model kv_start_corridor_event raw uses too
+
 HERE = Path(__file__).resolve().parent
 REACH_UM = 405.0             # cbc_rules.REACH_GATE_UM / reach_rules.REACH_UM: the CHECK reach of a registered hop
 GEN_UM = 300.0               # cbc_rules.RESET_HOP_CAP_UM: generator default (reported, not judged)
@@ -85,9 +91,7 @@ def l1_radius(pts):
 
 
 def fstart_pins(t):
-    lc = ((t.get("clock") or {}).get("landing_contract") or {})
-    return {p["name"][len(FS):]: tuple(p["xy_um"]) for p in lc.get("pins") or []
-            if isinstance(p, dict) and str(p.get("name", "")).startswith(FS) and isinstance(p.get("xy_um"), list)}
+    return RR.fstart_pins(t)
 
 
 def name_refs(t):
@@ -223,9 +227,12 @@ class Solver:
 NOFACE = "noface"
 
 
-def bound_start_raw(bind_rtl, tn):
-    """(raw relay q, [(q, (x, y))] chain root->raw) of cland_start_raw in the bound RTL; NOFACE when the bound type has no
-    FSTART face flops (cland_fstart_out_* = cland_start wires: a relay-origin / split variant, e.g. KV kv3_pv*e); None = unknown"""
+def bound_start_raw(bind_rtl, tn, t=None):
+    """(raw relay q, [(q, (x, y))] chain root->raw, by_q) of cland_start_raw in the bound RTL; NOFACE when the bound type has no
+    FSTART face flops (cland_fstart_out_* = cland_start wires: a relay-origin / split variant, e.g. KV kv3_pv*e); None = unknown.
+    Sites are reset_reach.relay_table's (exact reset_tree.json over the .sv comments); a bound branch copy net cland_raw_<b>_<i>
+    is mapped to the original relay its plan stage names (reset_reach.original_raw), so the source of un-branched consumers is
+    decided by reset_reach.unbranched_source exactly as kv_start_corridor_event raw decides it."""
     if not bind_rtl:
         return None
     for f in (Path(bind_rtl) / f"{tn}_part.sv", Path(bind_rtl) / f"{tn}.sv"):
@@ -236,14 +243,14 @@ def bound_start_raw(bind_rtl, tn):
             m = re.search(r"assign cland_start_raw = (\w+);", text)
             if not m:
                 return None
-            by_q = {q: (d, (float(x), float(y))) for _, d, q, _dep, x, y in BOUND_REL.findall(text)}
-            raw = m.group(1)
+            by_q = RR.relay_table(text, bind_rtl, tn)
+            raw = RR.original_raw(t or {}, m.group(1))
             if raw not in by_q:
                 return None
             chain = [raw]
-            while by_q[chain[-1]][0] in by_q and len(chain) < 256:
-                chain.append(by_q[chain[-1]][0])
-            return raw, [(q, by_q[q][1]) for q in chain[::-1]]
+            while by_q[chain[-1]]["d"] in by_q and len(chain) < 256:
+                chain.append(by_q[chain[-1]]["d"])
+            return raw, [(q, tuple(by_q[q]["xy"])) for q in chain[::-1]], by_q
     return None
 
 
@@ -379,7 +386,7 @@ def rstreach_type(tn, t, S, bind_rtl=None, reach=REACH_UM):
     fs = fstart_pins(t)
     if not fs:
         return out
-    bound = bound_start_raw(bind_rtl, tn)
+    bound = bound_start_raw(bind_rtl, tn, t)
     if bound == NOFACE:
         return out
     branches = [b for b in ((t.get("clock") or {}).get("landing_raw_branches") or []) if isinstance(b, dict)]
@@ -427,9 +434,13 @@ def rstreach_type(tn, t, S, bind_rtl=None, reach=REACH_UM):
     if not rest:
         return out
     if bound:
-        raw, chain = bound
-        src = chain[-1][1]
-        d = sorted(((man(src, xy), k) for k, xy in rest.items()), reverse=True)
+        raw, chain, by_q = bound
+        # ONE REACH MODEL (reset_reach): the un-branched FSTART flops sit on what THIS plan's branches bind cland_start_raw to
+        # (origin's last copy, else the original relay) -- the same source kv_start_corridor_event raw judged 'direct' from
+        sname, src = RR.unbranched_source(branches, by_q, raw)
+        if sname != raw:
+            raw = sname
+        d = sorted(((RR.hop_um(src, xy), k) for k, xy in rest.items()), reverse=True)
         cos = sum(1 for _, xy in chain if (round(xy[0], 2), round(xy[1], 2)) == (round(src[0], 2), round(src[1], 2)))
         if d[0][0] > reach + EPS:
             n = sum(1 for h, _ in d if h > reach + EPS)
@@ -448,6 +459,19 @@ def rstreach_type(tn, t, S, bind_rtl=None, reach=REACH_UM):
                    f"{what} (e.g. {ex}); if they are face flops on the one cland_start_raw relay, no single site reaches "
                    f"them -- give PRE --elab-dir <bind of this or the base plan> to decide (FAIL), or re-derive the branches")
     return out
+
+
+def softrst_type(tn, t, S, bind_rtl):
+    """RSTREACH SOFTRST (WARN, report-only; KV-PCIN 11-29): a soft instance that drives all its async resets from ONE capture
+    register must fit the reset reach (soft_reset_reach.py).  Needs the bound module (--elab-dir / bind_of_record) and the
+    plan object (pin frames); a test solver without one judges nothing."""
+    if not bind_rtl or not hasattr(S, "_plan") or not t.get("hard_cores"):
+        return []
+    try:
+        import soft_reset_reach as SR
+        return SR.type_lines(tn, t, bind_rtl, S._plan(), Path(S.plan_path).parent)
+    except Exception as e:  # noqa: BLE001 - report-only: never costs the type its other RSTREACH lines
+        return [f"WARN RSTREACH {tn}: SOFTRST not checked ({type(e).__name__}: {str(e)[:160]})"]
 
 
 def rstnode_stale(tn, t, S, base_raw=None, BS=None):
@@ -530,6 +554,10 @@ def derivedname_type(tn, t, S, base_raw=None, BS=None):
     #    29d2fff35c): run its reset-node pass on a copy of the type; anything it would change is STALE
     if branches:
         out += rstnode_stale(tn, t, S, base_raw, BS)
+        # C-RST-DEPENDENT-STALE (TOOL-RESET 11-29, KV q3): the origin node is a dependent table too -- the finals must end on the
+        # recorded clock.landing_origin_raw (the node the bind takes by rule; reset_refresh step 2 records it)
+        import reset_refresh as RF
+        out += RF.origin_stale(tn, t)
     # c. consumers / START keys / bands
     fs = fstart_pins(t)
     lc = ck.get("landing_contract") or {}
@@ -889,7 +917,7 @@ def findings(raw, plan_path, tree=None, classes=CLASSES, bind_rtl=None, solver=N
             break
         done += 1
         for cls, fn in (("DERIVEDNAME", lambda: derivedname_type(tn, t, S, base_raw, BS)),
-                        ("RSTREACH", lambda: rstreach_type(tn, t, S, bind_rtl))):
+                        ("RSTREACH", lambda: rstreach_type(tn, t, S, bind_rtl) + softrst_type(tn, t, S, bind_rtl))):
             if cls not in want:
                 continue
             try:

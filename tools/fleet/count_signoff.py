@@ -17,6 +17,8 @@ probe_signoff = _profile['probe_signoff']
 
 def measured_minimal(d):
     try:
+        if d.get("known_defect"):
+            return False
         return judge_minimal(d)['verdict'] == 'SIGNED'
     except (AttributeError, TypeError, ValueError, OverflowError):
         return False
@@ -62,8 +64,9 @@ def legacy_rminimal(d):
     except Exception:
         return False
 def counts_signed(d):
-    if probe_signoff(d):
+    if d.get("known_defect"):   # OWNER 11-29 ~22:40: signed off = routed, viewable, passing timing, no known defect
         return False
+    # OWNER rule 11-29 ~22:20: exported routing + passing timing counts; probe_signoff(d) is metadata only.
     # Minimal verdict stamps can be written by older callers. Always replay
     # their evidence, including the complete internal FF census.
     if d.get('profile') == 'minimal':
@@ -95,8 +98,8 @@ REMOTE_PY = (_PROFILE_PY + '\njudge_minimal = judge\n'
              + '\n')
 
 
-def index_record_counts(listing, row, store=None):
-    """Resolve a measured record by its immutable index ID or exact meta path."""
+def index_record(listing, row, store=None):
+    """-> the measured record of an index row (immutable index ID or exact meta path), or None."""
     import signed_store
 
     meta = row.get('meta')
@@ -110,5 +113,10 @@ def index_record_counts(listing, row, store=None):
             record = signed_store.unblob(entry.get('signoff_json'))
         except (OSError, EOFError, ValueError):
             pass
+    return record
+
+
+def index_record_counts(listing, row, store=None):
+    record = index_record(listing, row, store)
     declared_minimal = re.search(r'\bR-MINIMAL\b', row.get('src') or '') is not None
     return archive_record_counts(record, declared_minimal)

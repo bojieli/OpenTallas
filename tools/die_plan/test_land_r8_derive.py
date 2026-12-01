@@ -93,3 +93,17 @@ def test_check_refuses_pinned_table_without_pin(tmp_path, capsys):
     bg.write_text(json.dumps(bus_groups()))
     assert D.main(["check", str(plan), str(bg), "--table", str(t)]) == 2
     assert "PIN MISSING" in capsys.readouterr().out
+
+
+def test_derive_refuses_pinned_table_without_pin(tmp_path, capsys):
+    """P-ROLL-R8-PIN-DROP (QC D r001 11-28): derive on a pinned --like table without --pin-pre exits 2 and writes nothing"""
+    import pin_r8_v2 as P
+    t = tmp_path / "t.json"
+    body = json.dumps({"note": f"x | DIE-QC-102 {P.PIN_MARK} extra=0", "members": []})
+    t.write_text(body)
+    plan = tmp_path / "p.json"
+    plan.write_text(json.dumps(RAW))
+    bg = tmp_path / "bg.json"
+    bg.write_text(json.dumps(bus_groups()))
+    assert D.main(["derive", str(plan), str(bg), "--like", str(t), "--out", str(t), "--root", str(tmp_path)]) == 2
+    assert "PIN MISSING" in capsys.readouterr().out and t.read_text() == body

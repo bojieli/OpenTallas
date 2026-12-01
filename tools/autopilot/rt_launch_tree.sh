@@ -2,7 +2,8 @@
 # rt_launch_tree.sh SRC RT L -- TOOLS-DECOUPLE-1118 (OWNER via COORD, FABLE-WORKFLOW-0400 do-now 1).
 # Compose the launch tree L of a kit: the tools of the rt snapshot RT (rt/<sha12>, immutable, on every host) with the design data of
 # the die tree SRC.  L/tools and L/physical/common_flow are hardlinks of RT's (rt files always win; tool files only the die tree has
-# are hardlinked in after them and listed in L/.rt_launch_filled); every other entry of SRC and of SRC/physical is a symlink into SRC.
+# are COPIED in after them and listed in L/.rt_launch_filled; never linked: a link into a
+# sealed die tree is a write partner and fails its seal check, C-RTLAUNCH-HARDLINK-PARTNER 11-29); every other entry of SRC and of SRC/physical is a symlink into SRC.
 # A tool run from L finds its repo root at L (parents of its own file), so its tools are RT's and its design inputs are SRC's.
 # Idempotent and cheap once made (L/.rt_launch_ok); made under a flock in L.tmp.<pid> and renamed, so a reader never sees half a tree.
 # L is never changed after the rename: a new rt sha is a new L.  Exit 97 = cannot compose (missing tree / rt snapshot).
@@ -74,7 +75,7 @@ fill() {
   [ -d "$S/$1" ] && [ -d "$T/$1" ] && [ ! -L "$T/$1" ] || return 0
   (cd "$S/$1" && find . -name __pycache__ -prune -o \( -type f -o -type l \) -print) | while IFS= read -r f; do
     { [ -e "$T/$1/$f" ] || [ -L "$T/$1/$f" ]; } && continue
-    mkdir -p "$T/$1/$(dirname "$f")" && { ln "$S/$1/$f" "$T/$1/$f" 2>/dev/null || cp -a "$S/$1/$f" "$T/$1/$f"; } && echo "$1/${f#./}"
+    mkdir -p "$T/$1/$(dirname "$f")" && cp -a --reflink=auto "$S/$1/$f" "$T/$1/$f" && echo "$1/${f#./}"
   done
 }
 { fill tools; fill physical/common_flow; } > "$T/.rt_launch_filled" || exit 97

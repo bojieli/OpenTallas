@@ -148,6 +148,34 @@ class ChainTest(unittest.TestCase):
         self.assertEqual(continue_kit(k, "runner.sh", "grt", 48, 8, run3, preflight=old), 0)
         self.assertNotIn("--no-emit", calls3[0])
 
+    def test_chain_preflight_gets_the_kit_plan_so_no_plan_check_is_skipped(self):
+        # P-PREFLIGHT-NOPLAN-RC3 11-29 (FABLE-FLOW-0447 1.17): 7 chain deaths printed 'KIT_PREFLIGHT SKIP macro_pin_grid ... no plan contents'
+        k, b = self.vehicle()
+        source = k / "shared/kit_preflight.py"
+        source.parent.mkdir()
+        source.write_text("ap.add_argument('--no-emit')\nap.add_argument('--plan-dir')\nap.add_argument('--plan')\n")
+        (k / "preflight.json").write_text("{}")
+        (k / "kit_plan.json").write_text("{}")
+        run, calls = self.runner(k, b)
+        self.assertEqual(continue_kit(k, "runner.sh", "route", 48, 8, run, preflight=source), 0)
+        self.assertEqual(calls[0][calls[0].index("--plan") + 1], str(k / "kit_plan.json"))
+        self.assertNotIn("--plan-dir", calls[0])
+        # an explicit plan dir wins; a preflight that has no --plan flag is called as before; a kit without the copy gets none
+        k2, b2 = self.vehicle()
+        (k2 / "kit_plan.json").write_text("{}")
+        run2, calls2 = self.runner(k2, b2)
+        self.assertEqual(continue_kit(k2, "runner.sh", "route", 48, 8, run2, preflight=source, plan_dir="/p/plandir"), 0)
+        self.assertNotIn("--plan", calls2[0])
+        old = k / "shared/old_preflight.py"
+        old.write_text("ap.add_argument('--out')\n")
+        run3, calls3 = self.runner(*self.vehicle())
+        self.assertEqual(continue_kit(k, "runner.sh", "grt", 48, 8, run3, preflight=old), 0)
+        self.assertNotIn("--plan", calls3[0])
+        k4, b4 = self.vehicle()
+        run4, calls4 = self.runner(k4, b4)
+        self.assertEqual(continue_kit(k4, "runner.sh", "route", 48, 8, run4, preflight=source), 0)
+        self.assertNotIn("--plan", calls4[0])
+
     def test_missing_explicit_shared_preflight_stops_before_runner(self):
         k, _ = self.vehicle()
         self.assertEqual(continue_kit(k, "runner.sh", "route", 48, 8,
@@ -322,7 +350,8 @@ def test_reviewed_chain_never_runs_a_changed_placement(tmp_path):
     assert result == 3 and calls == []
 
 
-def test_reviewed_chain_uses_only_stock_resume_after_place(tmp_path):
+def test_reviewed_chain_uses_only_stock_resume_after_place(tmp_path, monkeypatch):
+    monkeypatch.setenv("OT_KIT_RESUME_FROM_KIT", "1")          # this test drives the KIT's copy (the old behaviour, kept as an opt-out)
     import hashlib
     import json
     import signoff_chain as SC
@@ -361,3 +390,47 @@ def test_worker_requires_current_canonical_approval(monkeypatch):
         return SC.current_review_allows(review)
     assert check("GOOD")
     assert not check("BAD")
+
+
+def test_reviewed_resume_gate_runs_from_the_launching_tool_not_the_kits_old_rt(tmp_path, monkeypatch):
+    """P-RESUME-GATE-FROM-LAUNCHER 11-29 (COORD, TOOL-STAGEBAL): a kit placed on an old rt carries that rt's kit_resume.py (here: refuses, as the stamp bug did);
+    the gate is the launching tool's copy beside signoff_chain.py, so the fix reaches runs already in flight"""
+    import hashlib
+    import json
+    import signoff_chain as SC
+    monkeypatch.delenv("OT_KIT_RESUME_FROM_KIT", raising=False)
+    odb = tmp_path / "kit/run/results/asap7/t/base/3_place.odb"
+    odb.parent.mkdir(parents=True)
+    odb.write_bytes(b"reviewed")
+    kit = tmp_path / "kit"
+    runner = kit / "runner.sh"
+    runner.write_text("# OT_STAGE_RESUME_V1")
+    review = {"odb": str(odb.relative_to(kit)), "odb_sha256": hashlib.sha256(b"reviewed").hexdigest()}
+    (kit / "kit_resume.py").write_text("def auto_plan(*a, why_out=None, **kw):\n    why_out['why'] = 'inputs newer than synth: .rt_pin_run.json'\n    return None\n")
+    launcher = tmp_path / "launcher_tools"
+    launcher.mkdir()
+    (launcher / "kit_resume.py").write_text("def auto_plan(*a, **kw): return {'start': 'cts', 'reused_steps': ['place']}\n")
+    (launcher / "signoff_chain.py").write_text("")
+    monkeypatch.setattr(SC, "__file__", str(launcher / "signoff_chain.py"))
+    calls = []
+    opts = dict(run=lambda a: calls.append(a) or 0, refresh=None, so_tool=None, reviewed_place=review)
+    assert SC.continue_kit(kit, str(runner), "grt", 10, 2, **opts) == 0                       # the launcher's gate allows it
+    assert json.loads((kit / "resume.json").read_text())["start"] == "cts" and calls
+    monkeypatch.setenv("OT_KIT_RESUME_FROM_KIT", "1")
+    calls.clear()
+    assert SC.continue_kit(kit, str(runner), "grt", 10, 2, **opts) == 3 and not calls         # opt-out: the kit's own (old) check refuses
+    monkeypatch.delenv("OT_KIT_RESUME_FROM_KIT")
+    (launcher / "kit_resume.py").unlink()                                                      # no launcher copy: the kit's copy is the fallback
+    assert SC.continue_kit(kit, str(runner), "grt", 10, 2, **opts) == 3
+
+
+def test_flow_refresh_prefers_the_launching_tools_kit_resume(tmp_path, monkeypatch):
+    import kit_flow_refresh as KFR
+    monkeypatch.delenv("OT_KIT_RESUME_FROM_KIT", raising=False)
+    kit = tmp_path / "kit"
+    kit.mkdir()
+    (kit / "kit_resume.py").write_text("WHO = 'kit'\n")
+    mod = KFR._kit_resume(str(kit))
+    assert mod is not None and getattr(mod, "WHO", "") != "kit"                                # the copy beside kit_flow_refresh.py
+    monkeypatch.setenv("OT_KIT_RESUME_FROM_KIT", "1")
+    assert KFR._kit_resume(str(kit)).WHO == "kit"

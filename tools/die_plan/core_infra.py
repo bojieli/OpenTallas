@@ -26,7 +26,8 @@ def _common_flow_file(name, repo):
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1] if len(HERE.parents) > 1 else HERE   # core_forest sinks_file paths are repo-relative (a kit-staged copy in /work has no repo root)
-BUFFER = re.compile(r"BUFx(?:2|3|4|5|6|8|10|12|16|20|24)(?:f)?_ASAP7_75t_R\Z")
+# TOOL-MULTIVT 11-29: any ASAP7 VT (R / L / SL); a multi-VT kit (OT_MULTIVT) may swap a buffer to L/SL, which must not drop it from this match
+BUFFER = re.compile(r"BUFx(?:2|3|4|5|6|8|10|12|16|20|24)(?:f)?_ASAP7_75t_(?:R|L|SL)\Z")
 IDENT = re.compile(r"[A-Za-z_][A-Za-z0-9_$]*\Z")
 ICG = re.compile(r"ICGx(?:1|2|3|4|5|6|8|10|12|16)(?:p\d+)?(?:DC)?_ASAP7_75t_[RLS]\Z")
 # ASAP7 7.5T RVT BUF footprint widths (um, asap7sc7p5t_28_R_1x_220121a.lef) and the placement site width.  Parallel

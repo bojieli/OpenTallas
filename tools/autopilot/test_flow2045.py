@@ -241,7 +241,7 @@ def test_kit_flow_refresh_always_replaces_the_listed_flow_files_at_every_stage(t
     assert sorted(r["file"] for r in rec["replaced"] if r["from"] == "always") == [
         "env_provenance.py", "hold_cap.tcl", "kit_reports.py", "kit_resume.py",
         "obs_gcell_cap.tcl", "repair_bound.tcl", "run_kit.sh", "stage_odb_cap.py",
-        "tt_setup_repair.tcl",
+        "tt_corr.py", "tt_path_dump.tcl", "tt_setup_repair.tcl",
     ]
     assert "EARLY_RULES" in (kit / "stage_odb_cap.py").read_text() and "ot_bounded_repair" in (kit / "hold_cap.tcl").read_text()
     assert "[ $GOAL = finish ]; }; then" in runner.read_text() and stat.S_IMODE(runner.stat().st_mode) == 0o755
@@ -330,9 +330,10 @@ def test_stage_refresh_in_a_sealed_job_finds_the_flow_files_through_the_bundle_r
 
 def test_the_wave_stage_refresh_runs_from_rt_current_not_the_launch_pin():
     src = open(KW.__file__).read()
-    i = src.index("def flow_refresh(stage):")
+    i = src.index("def flow_refresh(stage, resume=False):")
     body = src[i:i + 3200]
-    assert "_rtc = RT_CURRENT" in body and "--rt {q(_rtc)}" in body and body.index("--rt {q(_rtc)}") < body.index("--rt {q(tsrc)}")
+    assert "_rtc, _pinned = flow_refresh_root(sp, tsrc)" in body and "--rt {q(_rtc)}" in body and body.index("--rt {q(_rtc)}") < body.index("--rt {q(tsrc)}")
+    assert KW.flow_refresh_root({}, "/launch") == (KW.RT_CURRENT, False)          # CONFOUND-CTL: unpinned specs keep rt/current
     assert KW.RT_CURRENT == "/srv/opentallas-scratch2/claude/rt/current"
     bundle = open(os.path.join(os.path.dirname(KW.__file__), "signoff_chain.py")).read()
     assert '"--src", f"tools/autopilot={fl}"' in bundle

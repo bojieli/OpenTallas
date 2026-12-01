@@ -1725,7 +1725,8 @@ def wrapper_verilog(top, ports, params=(), ties=None):
     o += [f"  wire {rng(w, lo)}{esc('lec_o_' + p)};" for p, w, lo in outs]
     par = (" #(" + ", ".join(f".{k}({v})" for k, v in params) + ")") if params else ""
     ties = ties or {}
-    con = [f".{esc(p)}({esc(ties.get(p, p))})" for p, w, lo in ins] + \
+    tie = lambda p: ties[p] if re.fullmatch(r"\d+'d\d+", str(ties.get(p, ""))) else esc(ties.get(p, p))
+    con = [f".{esc(p)}({tie(p)})" for p, w, lo in ins] + \
         [f".{esc(p)}({esc('lec_o_' + p)})" for p, w, lo in outs]
     o.append(f"  \\{top} {par} u_dut ({', '.join(con)});")
     for p, w, lo in outs:
@@ -3224,12 +3225,32 @@ def relayout(L, log, words=4, trials=64, packed=frozenset()):
 IDXK = re.compile(r"^(.*)\[(\d+)\]$")
 
 
+def seed_relay_hints(L, work, conflicts, log):
+    """Propose the structural relay-class hints (LEC-RELAYHINT-1, L.relay_pre) BEFORE renamed() decides which vectors
+    to re-key.  Proposal only (propose_only): no proof runs here, every hint is proved by the induction afterwards
+    exactly as before.  OT_LEC_RENAMED_AFTER_HINTS=0 restores the old order.  -> number seeded."""
+    pre = getattr(L, "relay_pre", None)
+    if not pre or os.environ.get("OT_LEC_RENAMED_AFTER_HINTS", "1") == "0":
+        return 0
+    seed = apply_hints(L, pre, work, conflicts, log, propose_only=True)
+    L.relay_seeded = seed["applied"]
+    log.append(f"relay classes seeded before renamed(): {seed['applied']} of {len(pre)} hints applied")
+    return seed["applied"]
+
+
 def renamed(L, log, words=4, packed=frozenset()):
     """a register vector synthesis narrowed (constant low bits dropped: r256 = {res_q, 8'd0}) keeps names that start
     at bit 0, so the gate's r[1][10] is the RTL's r[1][18]: when the matched bits of a vector disagree in simulation
     and most of the disagreeing gold bits simulate like a different gate bit of the same vector, the vector's gate
     names are not trusted (re-keyed base#t, paired by function like a re-laid array)."""
-    m, kind = plain_build(L)
+    # RENAMED-BEFORE-HINTS (LEC-R3 11-27, hd_mesh 22dcfc2f): the relay classes seeded by seed_relay_hints() bind the
+    # relays of one class together, so a counter whose gate tap was re-pointed to another relay of its class no longer
+    # simulates as disagreeing; without them the by-name relays are independent random inputs and the counter bits look
+    # renamed (re-keyed base#t, 478 differs).  Hypotheses are only assumptions here: the induction still proves them.
+    if getattr(L, "relay_seeded", 0):
+        m, kind = L.build(with_compare=False, with_hyp=True)
+    else:
+        m, kind = plain_build(L)
     val, mask = m.simulate(words, seed=5151)
     sv = lambda side, k: lit_val(val, mask, L.dlit[(side, k)])
     bases = collections.defaultdict(list)
@@ -6863,6 +6884,7 @@ def correspond(L, work, conflicts, log, rounds=24, sim_iters=12, words=16):
     alias_arrays(L, log, work=work)
     packed = slang_packed_vectors(Path(work) / "gold.aliases.json")
     relayout(L, log, packed=packed)
+    seed_relay_hints(L, work, conflicts, log)
     renamed(L, log, packed=packed)
     replica_cohort_closure(L, log, collections.Counter())
     replica_proposals(L, log)
@@ -8033,10 +8055,12 @@ def apply_hints(L, hints, work, conflicts, log, rounds=40, propose_only=False):
             continue
         try:
             sd, k, h = e[0], e[1], tuple(e[2])
-            ok = (sd in ("gold", "gate", "both") and k.startswith("ff:") and "__" not in k and k in keys(sd)
-                  and (sd != "both" or k in L.matched) and
+            # an explicit hint may name any real register ('__' inside a name: regdup clones x___rd<j>, relay_split
+            # __rs<j>); only the tool's own anonymous keys ff:__<side>_anon_<var> are never hinted
+            ok = (sd in ("gold", "gate", "both") and k.startswith("ff:") and not k.startswith("ff:__")
+                  and k in keys(sd) and (sd != "both" or k in L.matched) and
                   ((h[0] == "const" and h[1] in (0, 1)) or
-                   (h[0] == "eq" and h[1] in ("gold", "gate") and h[3] in (0, 1) and "__" not in h[2]
+                   (h[0] == "eq" and h[1] in ("gold", "gate") and h[3] in (0, 1) and not h[2].startswith("ff:__")
                     and h[2] in keys(h[1]))))
         except (IndexError, TypeError, AttributeError):
             ok = False
@@ -8427,6 +8451,45 @@ _VKEY = {"module", "endmodule", "input", "output", "inout", "wire", "reg", "assi
 _VID = r"(?:\\\S+|[A-Za-z_][\w$]*)"
 
 
+PHYS_CELL = re.compile(r"^[ \t]*\\?((?:TAPCELL|FILLER|DECAP|ENDCAP|WELLTAP)[A-Za-z0-9_]*)\s")
+PHYS_PINS = {"VDD", "VSS", "VPWR", "VGND", "VPB", "VNB"}
+
+
+def physical_cell_strip(netlist, out, rec):
+    """Physical-only cells (well taps, fillers, decaps; no logic function, no signal pin) are not part of the logic
+    and are ignored, as commercial LEC does: a write_verilog of the odb keeps them (t12 regdup export: 131442) and the
+    gate read would stop at 'TAPCELL_ASAP7_75t_R is not part of the design'.  Each such instance is dropped in a copy
+    under out (rec['physical_cells_ignored']); one with a signal pin connected is an error, never dropped.  No such
+    instance -> the netlist unchanged."""
+    op = gzip.open if str(netlist).endswith(".gz") else open
+    with op(netlist, "rt", errors="replace") as f:
+        lines = f.readlines()
+    keep, stmt, n, types = [], None, 0, collections.Counter()
+    for ln in lines:
+        if stmt is None:
+            m = PHYS_CELL.match(ln)
+            if not m:
+                keep.append(ln)
+                continue
+            stmt, cell = [], m.group(1)
+        stmt.append(ln)
+        if ";" not in ln:
+            continue
+        pins = set(re.findall(r"\.\s*\\?([A-Za-z_][\w$]*)\s*\(\s*[^)\s]", "".join(stmt)))
+        if pins - PHYS_PINS:
+            raise LecError(f"physical-only cell {cell} has signal pins connected {sorted(pins - PHYS_PINS)[:4]}: "
+                           f"not ignored")
+        n += 1
+        types[cell] += 1
+        stmt = None
+    if not n:
+        return netlist
+    dst = Path(out) / "gate_nophys.v"
+    dst.write_text("".join(keep))
+    rec["physical_cells_ignored"] = dict(n=n, types=dict(types.most_common(8)))
+    return str(dst)
+
+
 def instance_net_clash_normalise(netlist, out, rec):
     """Yosys refuses a netlist whose cell has the name of a net of the same module ('Re-definition of cell'), which
     OpenROAD writes for forwarded-clock buffers (HEAD hd_turn_a 6_final.v: cell cland_fwd_fclk_out_t_o driving the
@@ -8657,7 +8720,7 @@ class _RelayHints:
             if kind == "rgate" and "run" not in pins:
                 continue
             rows[m.group(2)] = dict(kind=kind, d=pins["d"], run=pins.get("run"), q=pins["q"],
-                                    export=pins.get("export_q"), reg=reg)
+                                    export=pins.get("export_q"), reg=reg, cell=m.group(1))
         return rows
 
 
@@ -8750,6 +8813,953 @@ def _relay_hints():
     return _RelayHints
 
 
+# ======================================================================================== LEC GUIDANCE (TOOL-LECGUIDE)
+# OWNER 11-29 (via COORD): the commercial mapping architecture (Synopsys Formality SVF guidance, Cadence Conformal
+# mapping flow) instead of name pairing plus patched-in relay hints.  Every netlist-changing step of the generator / kit
+# flow writes what it did, as a side effect, into KIT/lec_guidance.jsonl (tools/die_plan/lec_guidance.py is the writer
+# API).  lec.py maps key points in stages and reports which stage mapped each point:
+#   G  guidance     records -> register correspondences (relay classes, merges, inversions, constants), gate renames,
+#                   port ties, seat / buffer identity claims, pipeline stages (latency-shifted, see below);
+#   N  name         the existing name normalisation (flop_key, GENBLK, aliases, port map);
+#   S  signature    the existing simulation-signature / structural discovery for what is left (correspond());
+#   U  unmapped     every key point no stage mapped, listed in mapping_unmapped.tsv (never guessed silently).
+# Guidance is UNTRUSTED like every hint: each derived hypothesis is proved by the same simultaneous induction.  Unlike a
+# user hint, a guidance record that the proof refutes is a generator bug, so it is never dropped quietly: lec.json
+# 'guidance' lists it and the verdict becomes GUIDANCE FAIL (exit 1; OT_LEC_GUIDANCE_STRICT=0 only reports it).
+# Sequential: a pipeline_stage_added record (lag n) is checked as a latency-shifted equivalence: every stage register
+# must be an exact n-cycle delay of its source (one SAT obligation per bit and stage, on each side that has the
+# stage); when the gold RTL predates the stage (the gate has it, the gold does not) the gold gets the same n ghost
+# registers spliced between the source and exactly the consumers the gate stage feeds, and the whole design is then
+# compared in lockstep, so the consumers are proved equal to the gold delayed by n.  'retime' regions need a full SEC
+# and are UNPROVEN (fail closed) until that engine exists.
+# No KIT/lec_guidance.jsonl: lec.py derives the relay records itself from the top RTL (the producer of record for kits
+# built before the writer existed: lec_guidance.derive_relays), recorded as guidance.source = "derived".
+GUIDANCE_SCHEMA = "opentallas.lec_guidance.v1"
+GUIDANCE_FILE = "lec_guidance.jsonl"
+# synthesis-recorded guidance (physical/common_flow/ot_lec_synth_guidance.tcl, the SVF equivalent): written by the
+# synthesis run into its results directory beside 1_2_yosys.v, read with the netlist it describes.  Its records
+# (step "synth") are synthesis predictions: one the compared netlist does not bear out is not applied (counted in
+# lec.json guidance.synth), every applied one is proved like any other record.
+SYNTH_GUIDANCE_FILE = "lec_guidance_synth.jsonl"
+# kind -> (required fields, optional fields).  References: 'reg:<hier name>' (or a bare name) = the RTL register bit
+# under the kit top, 'port:<name>[<bit>]' = a top port bit; 'ff:' / 'pi:' lec keys pass through unchanged.
+GUIDANCE_KINDS = {
+    "insert_relay": (("inst", "cell", "d", "q"), ("run", "export", "chain", "depth")),
+    "rename": (("from", "to"), ("side",)),
+    "merge": (("keep", "merged"), ("inv",)),
+    "constant": (("reg", "value"), ()),
+    "tie": (("port", "value"), ()),
+    "duplicate": (("orig", "clones"), ("orig_inv", "inv_clones", "loads", "bbox_um", "clusters")),
+    "seat_station": (("inst",), ("site", "bus")),
+    "insert_buffer": (("inst",), ("net",)),
+    "pipeline_stage_added": (("bus", "n", "stages", "src"), ("reset", "consumers")),
+    "retime": (("regs",), ()),
+}
+GUIDANCE_COMMON = ("schema", "kind", "step", "tool", "id", "rtl_sha256", "note", "scope")
+# scope: the module the record's references are relative to (a producer that edits one module before the kit top
+# exists: kit_istations on the bound module); lec.py prefixes them with that module's instance path under the top
+
+
+def guidance_ref(x):
+    """record reference -> lec key ('reg:a.b[3]' / 'a.b[3]' -> 'ff:u_dut.a.b[3]', 'port:p[2]' -> 'pi:p[2]')."""
+    if not isinstance(x, str) or not x:
+        raise LecError(f"guidance: bad reference {x!r}")
+    if x.startswith(("ff:", "pi:")):
+        return x
+    if x.startswith("net:"):                  # a net of the top: the register driving it (resolved via gold aliases)
+        return "net:u_dut." + x[4:]
+    if x.startswith("port:"):
+        p = x[5:]
+        return "pi:" + (p if re.search(r"\[\d+\]$", p) else p + "[0]")
+    if x.startswith("reg:"):
+        x = x[4:]
+    return "ff:u_dut." + x
+
+
+def _guidance_check(r, where):
+    """validate one record (fail closed: a malformed record is a tool error, never skipped)"""
+    bad = lambda why: LecError(f"guidance {where}: {why}")
+    if not isinstance(r, dict):
+        raise bad("not a JSON object")
+    if r.get("schema", GUIDANCE_SCHEMA) != GUIDANCE_SCHEMA:
+        raise bad(f"schema {r.get('schema')!r} is not {GUIDANCE_SCHEMA}")
+    k = r.get("kind")
+    if k not in GUIDANCE_KINDS:
+        raise bad(f"unknown kind {k!r}")
+    req, opt = GUIDANCE_KINDS[k]
+    miss = [f for f in req if f not in r]
+    extra = sorted(set(r) - set(req) - set(opt) - set(GUIDANCE_COMMON))
+    if miss or extra:
+        raise bad(f"{k}: missing {miss} unknown {extra}")
+    if not isinstance(r.get("step", ""), str) or not r.get("step"):
+        raise bad(f"{k}: no producer step")
+    ints01 = lambda v: v in (0, 1) and not isinstance(v, bool)
+    strs = [r[f] for f in ("inst", "d", "q", "run", "export", "from", "to", "keep", "reg", "port", "bus")
+            if f in r and r[f] is not None]
+    if not all(isinstance(x, str) and x for x in strs):
+        raise bad(f"{k}: names must be non-empty strings")
+    if k == "duplicate" and not (isinstance(r["clones"], list) and r["clones"] and
+                                 all(isinstance(x, str) and x and x != r["orig"] for x in r["clones"])
+                                 and len(set(r["clones"])) == len(r["clones"])):
+        raise bad("duplicate: clones = distinct netlist instance names, none the original")
+    if k == "insert_relay" and "." in r["inst"]:
+        raise bad("insert_relay: inst is an instance of the top module (no hierarchy)")
+    if k == "insert_relay":
+        if r["cell"] not in _RelayHints.KINDS:
+            raise bad(f"insert_relay: cell {r['cell']!r} is not a relay cell {sorted(_RelayHints.KINDS)}")
+        if _RelayHints.KINDS[r["cell"]][0] == "rgate" and not r.get("run"):
+            raise bad("insert_relay: a gate relay needs 'run'")
+    elif k == "rename" and r.get("side", "gate") not in ("gate", "gold"):
+        raise bad("rename: side must be gate or gold")
+    elif k in ("merge", "constant") and any(str(x).startswith(("net:", "port:", "pi:"))
+                                            for x in ([r.get("keep"), r.get("reg")] + list(r.get("merged") or []))):
+        raise bad(f"{k}: references must be registers")
+    elif k == "merge" and not (isinstance(r["merged"], list) and r["merged"] and ints01(r.get("inv", 0))):
+        raise bad("merge: merged must be a non-empty list, inv 0/1")
+    elif k == "constant" and not ints01(r["value"]):
+        raise bad("constant: value must be 0 or 1")
+    elif k == "tie" and not (isinstance(r["value"], int) and not isinstance(r["value"], bool) and r["value"] >= 0):
+        raise bad("tie: value must be a non-negative integer")
+    elif k == "pipeline_stage_added":
+        n, st, src = r["n"], r["stages"], r["src"]
+        if any(not isinstance(x, str) or x.startswith(("port:", "pi:", "net:")) for s_ in st for x in s_):
+            raise bad("pipeline_stage_added: stage references must be registers")
+        cs = r.get("consumers", "all")
+        if not (cs == "all" or (isinstance(cs, list) and cs and all(isinstance(x, str) for x in cs))):
+            raise bad("pipeline_stage_added: consumers = 'all' or a list of compare-point references")
+        if not (isinstance(n, int) and not isinstance(n, bool) and n >= 1 and isinstance(st, list) and len(st) == n and isinstance(src, list)
+                and src and all(isinstance(s, list) and len(s) == len(src) for s in st)):
+            raise bad("pipeline_stage_added: n >= 1 stages of len(src) bits each")
+        rs = r.get("reset")
+        if rs is not None and not (isinstance(rs, dict) and set(rs) == {"ref", "active", "value"}
+                                   and ints01(rs["active"]) and ints01(rs["value"])):
+            raise bad("pipeline_stage_added: reset = {ref, active 0|1, value 0|1}")
+    elif k == "retime" and not (isinstance(r["regs"], list) and r["regs"]):
+        raise bad("retime: regs must be a non-empty list")
+
+
+def load_guidance(paths):
+    """JSONL guidance files -> records (each gets '_id' = file:line).  Blank lines and '#' lines are ignored."""
+    recs = []
+    for p in paths:
+        p = Path(p)
+        for i, line in enumerate(p.read_text().splitlines(), 1):
+            s = line.strip()
+            if not s or s.startswith("#"):
+                continue
+            try:
+                r = json.loads(s)
+            except ValueError as e:
+                raise LecError(f"guidance {p.name}:{i}: not JSON ({e})")
+            _guidance_check(r, f"{p.name}:{i}")
+            r["_id"] = r.get("id") or (f"{p.name}:{i}" if sum(q.name == p.name for q in map(Path, paths)) == 1
+                                       else f"{p}:{i}")
+            recs.append(r)
+    return recs
+
+
+def derive_relay_guidance(env, kit, top):
+    """the derived producer for kits without a guidance file: one insert_relay record per relay cell of the top
+    module (the same structural rows LEC-RELAYHINT-1 parsed; lec_guidance.py derive writes them to a file)."""
+    rows = relay_class_rows(env, kit, top, {})
+    cell = {v: k for k, v in _RelayHints.KINDS.items()}
+    out = []
+    for inst, v in sorted(rows.items(), key=lambda x: _RelayHints._num(x[0])):
+        r = dict(schema=GUIDANCE_SCHEMA, kind="insert_relay", step="derived:lec.py", inst=inst,
+                 cell=v.get("cell") or cell[(v["kind"], v["reg"])], d=v["d"], q=v["q"])
+        if v.get("run"):
+            r["run"] = v["run"]
+        if v.get("export"):
+            r["export"] = v["export"]
+        r["_id"] = f"derived:{inst}"
+        out.append(r)
+    return out
+
+
+def compile_guidance(recs):
+    """records -> dict(relay_rows, hints [[side, key, hyp]], hint_src {(side, key): record id}, renames, ties, seats,
+    buffers, stages, retime, by_kind).  Duplicate or contradictory records are tool errors."""
+    g = dict(relay_rows={}, hints=[], hint_src={}, renames=[], ties={}, seats=[], buffers=[], stages=[], retime=[],
+             dups=[],
+             by_kind=dict(collections.Counter(r["kind"] for r in recs)), records=len(recs))
+    rid, seen, uniq = {}, set(), []
+    for r in recs:                     # identical records (a producer re-run appending again) count once
+        sig = json.dumps({x: v for x, v in r.items() if x not in ("_id", "id", "note", "rtl_sha256", "tool")},
+                         sort_keys=True)
+        if sig not in seen:
+            seen.add(sig)
+            uniq.append(r)
+    g["duplicates_dropped"] = len(recs) - len(uniq)
+    g["records"] = len(uniq)
+    g["resolve"] = set()               # (side, key) of record hints whose side is fixed on the key roles (merge / const)
+    g["synth"] = set()                 # (side, key) of step "synth" constant hints: applied where the netlist agrees
+    g["synth_merges"] = []             # (record id, [keep] + merged) of step "synth" merges: classes, sided in
+                                       # guidance_sides on the netlist (the flop it kept is the survivor)
+    g["synth_renames"] = set()         # record ids of step "synth" renames
+    g["synth_yield"] = 0               # synth hints dropped because another producer's record binds the key
+    for r in uniq:
+        k = r["kind"]
+        if k == "insert_relay":
+            if r["inst"] in g["relay_rows"]:
+                raise LecError(f"guidance {r['_id']}: relay {r['inst']} inserted twice")
+            kind, reg = _RelayHints.KINDS[r["cell"]]
+            g["relay_rows"][r["inst"]] = dict(kind=kind, d=r["d"], run=r.get("run"), q=r["q"], export=r.get("export"),
+                                              reg=reg, cell=r["cell"])
+            rid[r["inst"]] = r["_id"]
+        elif k == "merge" and r["step"] == "synth" and not r.get("inv"):
+            g["synth_merges"].append((r["_id"], [guidance_ref(r["keep"])] + [guidance_ref(x) for x in r["merged"]]))
+        elif k in ("merge", "constant"):
+            hs = ([(guidance_ref(x), ["eq", "gold", guidance_ref(r["keep"]), r.get("inv", 0)]) for x in r["merged"]]
+                  if k == "merge" else [(guidance_ref(r["reg"]), ["const", r["value"]])])
+            syn = r["step"] == "synth"
+            for key, h in hs:
+                if ("both", key) in g["hint_src"]:
+                    if ("both", key) in g["synth"] and not syn:      # a producer's record outranks a synth prediction
+                        g["hints"] = [e for e in g["hints"] if (e[0], e[1]) != ("both", key)]
+                        g["synth"].discard(("both", key))
+                        g["synth_yield"] += 1
+                    elif syn:
+                        g["synth_yield"] += 1
+                        continue
+                    else:
+                        raise LecError(f"guidance {r['_id']}: {key} already bound by {g['hint_src'][('both', key)]}")
+                g["hints"].append(["both", key, h])
+                g["hint_src"][("both", key)] = r["_id"]
+                g["resolve"].add(("both", key))
+                if syn:
+                    g["synth"].add(("both", key))
+        elif k == "duplicate":
+            g["dups"].append(dict(id=r["_id"], orig=r["orig"], clones=list(r["clones"])))
+        elif k == "rename":
+            a_, b_ = guidance_ref(r["from"]), guidance_ref(r["to"])
+            if not (a_.startswith("ff:") and b_.startswith("ff:")):
+                raise LecError(f"guidance {r['_id']}: rename maps registers to registers only ({a_} -> {b_})")
+            g["renames"].append((r.get("side", "gate"), a_, b_, r["_id"]))
+            if r["step"] == "synth":
+                g["synth_renames"].add(r["_id"])
+        elif k == "tie":
+            if r["port"] in g["ties"] and g["ties"][r["port"]][0] != r["value"]:
+                raise LecError(f"guidance {r['_id']}: port {r['port']} tied to two values")
+            g["ties"][r["port"]] = (r["value"], r["_id"])
+        elif k == "seat_station":
+            g["seats"].append((r["inst"], r["_id"]))
+        elif k == "insert_buffer":
+            g["buffers"].append((r["inst"], r["_id"]))
+        elif k == "pipeline_stage_added":
+            g["stages"].append(dict(bus=r["bus"], n=r["n"], id=r["_id"], src=[guidance_ref(x) for x in r["src"]],
+                                    consumers=(r.get("consumers", "all") if r.get("consumers", "all") == "all" else
+                                               [guidance_ref(x) if not x.startswith(("po:", "bb:")) else x
+                                                for x in r["consumers"]]),
+                                    stages=[[guidance_ref(x) for x in s] for s in r["stages"]],
+                                    reset=(dict(r["reset"], ref=guidance_ref(r["reset"]["ref"]))
+                                           if r.get("reset") else None)))
+        elif k == "retime":
+            g["retime"].append((r["regs"], r["_id"]))
+    if g["relay_rows"]:
+        rel = _RelayHints.hints(g["relay_rows"])
+        g["relay_hints"] = len(rel)
+        for h in rel:
+            inst = _RelayHints.KEY.match(h[1]).group(1)
+            g["hint_src"][(h[0], h[1])] = rid.get(inst)
+        g["hints"] = rel + g["hints"]
+    return g
+
+
+def guidance_paths(kit, explicit=None, netlist=None):
+    """KIT/lec_guidance.jsonl plus --guidance files (in order), then the synthesis records beside the netlist
+    (SYNTH_GUIDANCE_FILE; OT_LEC_SYNTH_GUIDANCE=0 skips them).  OT_LEC_GUIDANCE=0: no guidance at all (old flow).
+    DEFAULT (COORD 506f8ff 11-29): guidance LEC -- producer records, synthesis records and the physical-only cell
+    filter -- is on for every sign-off LEC; the two switches above are debug opt-outs only."""
+    if os.environ.get("OT_LEC_GUIDANCE", "1") == "0":
+        return []
+    ps = [Path(kit) / GUIDANCE_FILE] if (Path(kit) / GUIDANCE_FILE).is_file() else []
+    extra = [x for x in os.environ.get("OT_LEC_GUIDANCE_FILES", "").split(os.pathsep) if x]   # --guidance (main)
+    for p in list(explicit or ()) + extra:
+        if not Path(p).is_file():
+            raise LecError(f"guidance file {p} not found")
+        ps.append(Path(p))
+    sp = Path(netlist).parent / SYNTH_GUIDANCE_FILE if netlist else None
+    if sp is not None and sp.is_file() and os.environ.get("OT_LEC_SYNTH_GUIDANCE", "1") != "0" and \
+            all(q.resolve() != sp.resolve() for q in ps):
+        ps.append(sp)
+    return ps
+
+
+def guidance_setup(env, kit, top, rec, explicit=None, netlist=None):
+    """load (or derive) and compile the guidance -> compiled dict; rec['guidance'] gets the header."""
+    ps = guidance_paths(kit, explicit, netlist)
+    if ps:
+        recs, source = load_guidance(ps), "file"
+        if not any(r["kind"] == "insert_relay" and r["step"] != "synth" for r in recs) and \
+                os.environ.get("OT_LEC_RELAY_HINTS", "1") != "0":
+            der = derive_relay_guidance(env, kit, top)      # no kit_rtl step wrote the file: relays still come in
+            if der:
+                recs, source = recs + der, "file+derived"
+    elif os.environ.get("OT_LEC_GUIDANCE", "1") == "0":
+        recs, source = [], "disabled"
+    else:
+        recs, source = derive_relay_guidance(env, kit, top), "derived"
+    recs = guidance_scopes(recs, env, kit, top)
+    g = compile_guidance(recs)
+    g["source"] = source
+    rec["guidance"] = dict(schema=GUIDANCE_SCHEMA, source=source, files=[str(p) for p in ps],
+                           sha256=[hashlib.sha256(Path(p).read_bytes()).hexdigest() for p in ps],
+                           records=len(recs), by_kind=g["by_kind"], hints=len(g["hints"]), errors=[])
+    if g["relay_rows"]:
+        rec["relay_cells"] = len(g["relay_rows"])
+    if g["retime"]:
+        raise Unproven(f"guidance marks {len(g['retime'])} retimed region(s) ({g['retime'][0][1]}): retiming needs a "
+                       f"sequential equivalence engine this lec.py does not have; never mapped by guessing")
+    return g
+
+
+GUIDANCE_REF_FIELDS = ("inst", "d", "q", "run", "export", "from", "to", "keep", "reg", "orig")
+GUIDANCE_REF_LISTS = ("merged", "src", "clones", "regs")
+
+
+def _scope_record(r, pfx):
+    """-> the record with every reference prefixed by pfx ('' = the scope is the top)"""
+    if not pfx:
+        return {k: v for k, v in r.items() if k != "scope"}
+    P = lambda x: (x[:4] + pfx + x[4:]) if x.startswith(("reg:", "net:")) else x if x.startswith(("port:", "po:",
+                                                                                                  "bb:")) else pfx + x
+    o = {k: v for k, v in r.items() if k != "scope"}
+    for f in GUIDANCE_REF_FIELDS:
+        if isinstance(o.get(f), str) and not (r["kind"] == "insert_relay" and f in ("d", "q", "run", "export")):
+            o[f] = P(o[f])
+    for f in GUIDANCE_REF_LISTS:
+        if isinstance(o.get(f), list):
+            o[f] = [P(x) for x in o[f]]
+    if r["kind"] == "pipeline_stage_added":
+        o["stages"] = [[P(x) for x in st] for st in r["stages"]]
+        if r.get("reset"):
+            o["reset"] = dict(r["reset"], ref=P(r["reset"]["ref"]))
+        if isinstance(r.get("consumers"), list):
+            o["consumers"] = [P(x) for x in r["consumers"]]
+    if r["kind"] == "insert_relay" and pfx:
+        raise LecError(f"guidance {r['_id']}: insert_relay names a cell of the kit top (scope must be the top)")
+    return o
+
+
+def guidance_scopes(recs, env, kit, top):
+    """resolve 'scope' records: the scope module's single instance path under the top (one level: the top
+    instantiates it exactly once) -> prefix; an unresolvable scope is an error (never guessed)"""
+    if not any(r.get("scope") for r in recs):
+        return recs
+    pre = {top: ""}
+    out = []
+    for r in recs:
+        sc = r.get("scope")
+        if not sc:
+            out.append(r)
+            continue
+        if sc not in pre:
+            hits = []
+            for f in env.get("VERILOG_FILES", "").split():
+                try:
+                    t = Path(kpath(kit, f)).read_text(errors="replace")
+                except OSError:
+                    continue
+                for m in re.finditer(rf"\bmodule\s+{re.escape(top)}\b(.*?)\bendmodule\b", t, re.S):
+                    hits += re.findall(rf"\b{re.escape(sc)}\s+(?:#\s*\([^;]*?\)\s*)?(\w+)\s*\(", m.group(1))
+            if len(hits) != 1:
+                raise LecError(f"guidance {r['_id']}: scope {sc}: {len(hits)} instance(s) in the top {top} (need one)")
+            pre[sc] = hits[0] + "."
+        out.append(_scope_record(r, pre[sc]))
+    return out
+
+
+def _guidance_err(rec, rid, why):
+    rec["guidance"]["errors"].append(dict(record=rid, why=why))
+
+
+def guidance_ties(g, ports):
+    """tie records -> {port: verilog constant} for wrapper_verilog (both sides: the parent drives the constant)"""
+    widths = {p: w for p, d, w, lo in ports if d == "input"}
+    out = {}
+    for p, (v, rid) in sorted(g["ties"].items()):
+        if RESET_PORT.match(p) or re.match(r"^(?:\w+_)?clk(?:_\w+)?$|^clock", p, re.I):
+            raise LecError(f"guidance {rid}: tie on {p}: a reset / clock port is never tied by guidance")
+        if p not in widths:
+            raise LecError(f"guidance {rid}: tie on {p}, which is not an input port of the top")
+        if v >> widths[p]:
+            raise LecError(f"guidance {rid}: tie value {v} does not fit {p} ({widths[p]} bits)")
+        out[p] = f"{widths[p]}'d{v}"
+    return out
+
+
+def guidance_renames(L, g, rec):
+    """rename records: a gate (or gold) key renamed by a netlist step, applied before any matching"""
+    n = 0
+    syn = _synth_stat(g, rec) if g.get("synth_renames") else None
+    keep = []
+    for side, a, b, rid in g["renames"]:
+        P, C = (L.tp, L.tc) if side == "gate" else (L.gp, L.gc)
+        if rid in g.get("synth_renames", ()):
+            a, b = _synth_key(L, a), _synth_key(L, b)
+        if rid in g.get("synth_renames", ()) and (a not in P or b in P or b not in (L.gp if side == "gate" else L.tp)):
+            syn["not_applied"]["rename: netlist does not bear it out"] += 1
+            continue
+        keep.append((side, a, b, rid))
+        if rid in g.get("synth_renames", ()):
+            syn["applied"] += 1
+        if a not in P:
+            _guidance_err(rec, rid, f"rename: {side} has no key {a}")
+            continue
+        if b in P:
+            _guidance_err(rec, rid, f"rename: {side} already has {b}")
+            continue
+        P[b] = P.pop(a)
+        if a in C:
+            C[b] = C.pop(a)
+        n += 1
+    g["renames"] = keep
+    if n:
+        L.matched = sorted(set(L.gp) & set(L.tp))
+        L.gonly = sorted(set(L.gp) - set(L.tp))
+        L.tonly = sorted(set(L.tp) - set(L.gp))
+    return n
+
+
+def _synth_key(L, k):
+    """a synthesis record names registers as the synthesis frontend did ('u.genblk1.g.q[0]'); lec.py keys drop unnamed
+    generate scopes (key_points GENBLK) and re-key a gold register to the alias the gate flop was named after
+    (Lec.aliased) -> the key as lec.py has it"""
+    am = getattr(L, "_synth_alias", None)
+    if am is None:                    # Lec re-keyed a gold register to the alias name the gate flop carries
+        am = L._synth_alias = dict(x.split("->", 1) for x in getattr(L, "aliased", ()))
+    for c in (k, GENBLK.sub("", k)):
+        c = am.get(c, c)
+        if c in L.gp or c in L.tp:
+            return c
+    return k
+
+
+def _synth_stat(g, rec):
+    """rec['guidance']['synth']: synthesis-recorded hints applied / not applied (by reason)"""
+    if "synth_stat" not in g:
+        g["synth_stat"] = dict(applied=0, not_applied=collections.Counter(), yielded=g.get("synth_yield", 0))
+        rec.setdefault("guidance", {})["synth"] = g["synth_stat"]
+    return g["synth_stat"]
+
+
+def guidance_sides(L, g, rec):
+    """merge / constant records name registers, not a side: a register the gate dropped is gold-only, so its hint is
+    a gold hint (a 'both' hint would be skipped and a wrong record would escape as not applicable); a reference that
+    is on neither side is an error"""
+    out = []
+    for e in g["hints"]:
+        sd, k, h = e
+        if (sd, k) not in g["resolve"]:
+            out.append(e)
+            continue
+        rid = g["hint_src"].pop((sd, k))
+        refs = [k] + ([h[2]] if h[0] == "eq" else [])
+        if (sd, k) in g.get("synth", ()):
+            k = _synth_key(L, k)
+            refs = [k]
+            why = ("register on neither side" if k not in L.gp and k not in L.tp else
+                   "the netlist kept the flop" if k in L.tp else None)
+            syn = _synth_stat(g, rec)
+            if why:
+                syn["not_applied"][f"constant: {why}"] += 1
+                continue
+            syn["applied"] += 1
+        miss = [x for x in refs if x not in L.gp and x not in L.tp]
+        if miss:
+            _guidance_err(rec, rid, f"references on neither side: {miss}")
+            continue
+        nsd = "both" if k in L.matched else "gold" if k in L.gp else "gate"
+        if h[0] == "eq" and nsd == "gate" and h[2] not in L.gp:
+            _guidance_err(rec, rid, f"merge survivor {h[2]} is not an RTL register")
+            continue
+        out.append([nsd, k, h])
+        g["hint_src"][(nsd, k)] = rid
+    for rid, mem in g.get("synth_merges", ()):     # synthesis merge classes: survivor = the member the netlist kept
+        syn = _synth_stat(g, rec)
+        mem = [_synth_key(L, x) for x in mem]
+        nowhere = [x for x in mem if x not in L.gp and x not in L.tp]
+        if nowhere:
+            syn["not_applied"]["merge: register on neither side"] += len(nowhere)
+        live = [x for x in mem if x in L.gp]
+        surv = [x for x in live if x in L.tp]
+        if not surv:
+            syn["not_applied"]["merge: no member is a netlist flop"] += max(len(live) - 1, 0)
+            continue
+        s_ = surv[0]
+        for x in live:
+            if x == s_:
+                continue
+            if x in L.tp:
+                syn["not_applied"]["merge: the netlist kept the flop"] += 1
+            elif ("gold", x) in g["hint_src"] or ("both", x) in g["hint_src"]:
+                syn["yielded"] += 1               # another producer's record binds it
+            else:
+                out.append(["gold", x, ["eq", "gold", s_, 0]])
+                g["hint_src"][("gold", x)] = rid
+                syn["applied"] += 1
+    g["hints"] = out
+
+
+def _inst_key(P, inst):
+    """a netlist flop instance name (regdup clone / original, '/' or '.' hierarchy, with or without the yosys cell type
+    suffix) -> its gate key in P, or None"""
+    n = inst.replace("\\", "").replace("/", ".")
+    for c in (n, TYPE_SFX.sub("", n), re.sub(r"\$_[A-Z]+(?:_[A-Z0-9]+)?_(?=__)", "", n)):
+        if "ff:u_dut." + c in P:
+            return "ff:u_dut." + c
+    return None
+
+
+def guidance_duplicates(L, g, rec):
+    """duplicate records (register duplication after synthesis: TOOL-REGDUP clones; Formality guide_reg_duplication):
+    every clone must be a gate flop whose next state is literally the original's (same master, every input net shared:
+    the AIG node is the same) -> clone == original in every reachable state, proved here structurally; the clone is
+    then preseeded to the original's gold partner (the induction proves it again).  Any other clone is an error."""
+    if not g["dups"]:
+        return
+    n_ok = 0
+    g.setdefault("dup_keys", set())
+    for d in g["dups"]:
+        o = _inst_key(L.tp, d["orig"])
+        if o is None:
+            _guidance_err(rec, d["id"], f"duplicate: original {d['orig']} is not a netlist flop")
+            continue
+        for c in d["clones"]:
+            ck = _inst_key(L.tp, c)
+            if ck is None:
+                _guidance_err(rec, d["id"], f"duplicate: clone {c} is not a netlist flop")
+                continue
+            if ck in L.gp:
+                _guidance_err(rec, d["id"], f"duplicate: clone {ck} names an RTL register (a clone is gate-only)")
+                continue
+            if L.tc.get(ck) != L.tc.get(o):
+                _guidance_err(rec, d["id"], f"duplicate: clone {ck} does not load the original's next state (not a "
+                                            f"pure copy: different master, data or enable net)")
+                continue
+            n_ok += 1
+            g["dup_keys"].add(ck)
+            if o in L.matched and ("gate", ck) not in g["hint_src"]:
+                g["hints"].append(["gate", ck, ["eq", "gold", o, 0]])
+                g["hint_src"][("gate", ck)] = d["id"]
+    rec["guidance"]["duplicates"] = dict(records=len(g["dups"]), clones_checked=n_ok)
+
+
+def guidance_identity(L, g, rec):
+    """seat_station / insert_buffer: placement-only and combinational steps claim the register set is unchanged.  A
+    seated station must keep registers of its own name on both sides; a buffer / hold pad instance must own none."""
+    under = lambda keys, inst: [k for k in keys if k.startswith(f"ff:u_dut.{inst}.")]
+    for inst, rid in g["seats"]:
+        a, b = under(L.gp, inst), under(L.tp, inst)
+        if not a or not b:
+            _guidance_err(rec, rid, f"seat_station {inst}: registers gold {len(a)} gate {len(b)} (a seat changes no "
+                                    f"netlist; both sides must keep the station's named registers)")
+    for inst, rid in g["buffers"]:
+        a, b = under(L.gp, inst), under(L.tp, inst)
+        if a or b:
+            _guidance_err(rec, rid, f"insert_buffer {inst}: owns registers (gold {len(a)} gate {len(b)}); a buffer / "
+                                    f"hold pad is combinational")
+
+
+def _raw_cone(aig, lits):
+    """the AND variables of the cone of `lits` in a raw AIGER dict (sorted) and the leaf variables (inputs/latches)"""
+    nl = aig["I"] + aig["L"]
+    seen, leaves, stack = set(), set(), [l >> 1 for l in lits]
+    ands = aig["ands"]
+    while stack:
+        v = stack.pop()
+        if v == 0 or v in seen:
+            continue
+        seen.add(v)
+        if v <= nl:
+            leaves.add(v)
+        else:
+            k = v - nl - 1
+            stack += (ands[2 * k] >> 1, ands[2 * k + 1] >> 1)
+    return sorted(v for v in seen if v > nl), sorted(leaves)
+
+
+def _raw_import(aig, lits, m, leaf):
+    """copy the cone of `lits` (raw AIG literals) into Aig m; leaf {var: m literal} must hold every leaf -> m lits"""
+    nl = aig["I"] + aig["L"]
+    nodes, _ = _raw_cone(aig, lits)
+    mp = dict(leaf)
+    mp[0] = 0
+    lit = lambda x: mp[x >> 1] ^ (x & 1)
+    ands = aig["ands"]
+    for v in nodes:
+        k = v - nl - 1
+        mp[v] = m.AND(lit(ands[2 * k]), lit(ands[2 * k + 1]))
+    return [lit(x) for x in lits]
+
+
+def _alias_index(galias):
+    """gold alias names -> register key (key_points' alias map: other public wires on a register's Q net)"""
+    idx = {}
+    for k, al in galias.items():
+        for a in al:
+            idx.setdefault(a, k)
+    return idx
+
+
+def _resolve(nets, key):
+    """'net:u_dut.X' -> the key of the register driving net X (or the key itself); None when no register drives it"""
+    if not key.startswith("net:"):
+        return key
+    n = "ff:" + key[4:]
+    return nets.get(n) or nets.get(n + "[0]")
+
+
+def _resolved_stage(s, nets):
+    """a stage record with its source / reset references resolved (net: -> register key); None entries stay None"""
+    r = dict(s, src=[_resolve(nets, k) for k in s["src"]])
+    if s["reset"]:
+        r["reset"] = dict(s["reset"], ref=_resolve(nets, s["reset"]["ref"]))
+    return r
+
+
+def _side_next(L, side, key):
+    """(raw literal of the register value, raw literal of its next state), polarity normalised"""
+    P, C = (L.gp, L.gc) if side == "gold" else (L.tp, L.tc)
+    return P.get(key), C.get(key)
+
+
+def guidance_stage_checks(L, g, rec, work, conflicts, log):
+    """pipeline_stage_added: the stage registers must exist on each side that has any of them (a partial stage is an
+    error, a gate without them is an error); on the gold (the RTL the producer changed, or the spliced ghost chain)
+    every stage bit's next state must be the previous stage bit (stage 1: the source bit), or the declared reset value
+    while the reset reference is active: an exact n-cycle delay line, one SAT obligation per bit and stage (prove); any
+    failure refutes the record.  The gate is then proved equal to that gold in lockstep by the main miter, which makes
+    the whole check a latency-shifted equivalence."""
+    res = []
+    nets = _alias_index(L.galias)
+    for s0 in g["stages"]:
+        s = _resolved_stage(s0, nets)
+        if None in s["src"] or (s["reset"] and s["reset"]["ref"] is None):
+            _guidance_err(rec, s["id"], "a net: reference (source / reset) is driven by no register")
+            continue
+        for side in ("gold", "gate"):
+            P = L.gp if side == "gold" else L.tp
+            regs = [k for st in s["stages"] for k in st]
+            have = [k for k in regs if k in P]
+            if not have:
+                if side == "gate" and not os.environ.get("OT_LEC_PART_RE"):
+                    _guidance_err(rec, s["id"], f"gate: none of the {len(regs)} stage registers is in the netlist")
+                continue
+            if len(have) != len(regs):
+                if os.environ.get("OT_LEC_PART_RE"):
+                    continue                  # a cone partition cut part of the stage: judged in the whole design
+                _guidance_err(rec, s["id"], f"{side}: {len(regs) - len(have)} of {len(regs)} stage registers missing "
+                                            f"(first {[k for k in regs if k not in P][:4]})")
+                continue
+            if side == "gold" and set(regs) <= set(g.get("ghost_keys", ())):
+                res.append(dict(record=s["id"], bus=s["bus"], side=side, n=s["n"], bits=len(s["src"]), obligations=0,
+                                failed=0, note="ghost chain spliced by lec.py: checked by the lockstep proof"))
+                continue
+            if side == "gate":
+                # the netlist side is covered by the lockstep proof against the gold (or the gold's ghost chain): its
+                # reset net may be driven by a merged / re-pointed relay copy, equal to the ref only modulo the proved
+                # correspondence, so a per-side obligation there would refute a correct record
+                continue
+            prev = list(s["src"])
+            aig = L.gold if side == "gold" else L.gate
+            want, names = [], []
+            refs = set(prev) | set(regs) | ({s["reset"]["ref"]} if s["reset"] else set())
+            miss = [k for k in refs if k not in P]
+            if miss:
+                _guidance_err(rec, s["id"], f"{side}: source / reset key(s) absent: {sorted(miss)[:4]}")
+                continue
+            for j, st in enumerate(s["stages"]):
+                for i, k in enumerate(st):
+                    want.append((k, prev[i]))
+                    names.append(f"{s['bus']}.s{j + 1}[{i}]")
+                prev = st
+            lits = []
+            for k, p in want:
+                lits += [_side_next(L, side, k)[1], P[p]]
+            rs = P[s["reset"]["ref"]] if s["reset"] else None
+            if rs is not None:
+                lits.append(rs)
+            _, leaves = _raw_cone(aig, lits)
+            m = Aig()
+            leaf = {v: m.add_input(f"v{v}") for v in leaves}
+            ml = _raw_import(aig, lits, m, leaf)
+            act = None
+            if rs is not None:
+                r = ml[-1]
+                act = r if s["reset"]["active"] else r ^ 1
+            for t in range(len(want)):
+                nxt, exp = ml[2 * t], ml[2 * t + 1]
+                if act is not None:          # exp = act ? value : prev
+                    exp = _mux(m, act, s["reset"]["value"], exp)
+                m.outs.append(m.XOR(nxt, exp))
+                m.onames.append(names[t])
+            st = prove(m, work, conflicts, log, tag=f"guidance_stage_{side}_{len(res)}")
+            bad = sorted(n for n, v in st.items() if v != "proved")
+            res.append(dict(record=s["id"], bus=s["bus"], side=side, n=s["n"], bits=len(s["src"]), obligations=len(st),
+                            failed=len(bad)))
+            if bad:
+                _guidance_err(rec, s["id"], f"{side}: stage registers are not an exact {s['n']}-cycle delay of the "
+                                            f"source: {len(bad)} of {len(st)} bit obligations fail (first {bad[:4]})")
+    rec["guidance"]["stage_checks"] = res
+    return res
+
+
+def _mux(m, sel, c, x):
+    """sel ? constant c : x"""
+    return m.AND(sel ^ 1, x) if c == 0 else m.AND(sel ^ 1, x ^ 1) ^ 1
+
+
+def _taint(aig, seeds):
+    """forward cone marks: bytearray over the variables, 1 where an AND (transitively) reads a seed variable"""
+    nl = aig["I"] + aig["L"]
+    a = aig["ands"]
+    t = bytearray(nl + len(a) // 2 + 1)
+    for v in seeds:
+        t[v] = 1
+    for k in range(len(a) // 2):
+        if t[a[2 * k] >> 1] or t[a[2 * k + 1] >> 1]:
+            t[nl + k + 1] = 1
+    return t
+
+
+def guidance_ghosts(g, gold, gmap, gate, tmap, rec):
+    """splice the ghost stages in dependency order: a record whose source is another record's stage (a chain of
+    pipeline steps) is spliced after it, on the gold that already has that ghost chain; one splice per level."""
+    g["ghost_keys"] = []
+    stage_of = {}
+    for i, s in enumerate(g["stages"]):
+        for st in s["stages"]:
+            for k in st:
+                stage_of[k] = i
+    level = {}
+
+    def lv(i, seen=()):
+        if i not in level:
+            if i in seen:
+                raise LecError(f"guidance {g['stages'][i]['id']}: pipeline stage records form a cycle")
+            dep = {stage_of[k] for k in g["stages"][i]["src"] if k in stage_of and stage_of[k] != i}
+            level[i] = 1 + max((lv(j, seen + (i,)) for j in dep), default=-1)
+        return level[i]
+
+    for i in range(len(g["stages"])):
+        lv(i)
+    for L_ in sorted(set(level.values())):
+        batch = [s for i, s in enumerate(g["stages"]) if level[i] == L_]
+        later = {k for i, s in enumerate(g["stages"]) if level[i] > L_ for st in s["stages"] for k in st}
+        gold, gmap = _ghost_splice(dict(g, stages=batch), gold, gmap, gate, tmap, rec, later)
+    return gold, gmap
+
+
+def _ghost_splice(g, gold, gmap, gate, tmap, rec, later=frozenset()):
+    """latency-shifted gold for the pipeline stages the gold RTL does not have: for each such record, n ghost latches
+    per source bit (named like the gate stage registers, so they match by name) are appended to the gold AIG; the
+    ghost chain is the exact delay line the record declares (stage 1 <- source, stage k <- stage k-1, reset value while
+    the reset reference is active); in exactly the gold compare points whose GATE counterpart reads the last stage, the
+    source bit is replaced by the last ghost.  A consumer that reads the source directly in the gate as well is
+    ambiguous (refused, a guidance error).  -> (gold, gmap); unchanged when no record applies."""
+    gk, tk = {}, {}
+    gp, _, _, _, galias = key_points(gold, gmap, gk)
+    tp, _, _, _, _ = key_points(gate, tmap, tk)
+    nets = _alias_index(galias)
+    todo = []
+    for s0 in g["stages"]:
+        s = _resolved_stage(s0, nets)
+        if None in s["src"] or (s["reset"] and s["reset"]["ref"] is None):
+            continue                      # reported by guidance_stage_checks
+        regs = [k for st in s["stages"] for k in st]
+        ing, int_ = [k for k in regs if k in gp], [k for k in regs if k in tp]
+        if ing or len(int_) != len(regs):
+            continue                      # gold has the stage (lockstep + stage check) or the gate lacks it (error)
+        miss = [k for k in s["src"] + ([s["reset"]["ref"]] if s["reset"] else []) if k not in gp or k not in tp]
+        if miss:
+            _guidance_err(rec, s["id"], f"ghost: source / reset key(s) absent on a side: {miss[:4]}")
+            continue
+        todo.append(s)
+    if not todo:
+        return gold, gmap
+    I, L0 = gold["I"], gold["L"]
+    G = sum(s["n"] * len(s["src"]) for s in todo)
+    nl_old, nl = I + L0, I + L0 + G
+    sh = lambda x: x + 2 * G if (x >> 1) > nl_old else x
+    ands = array("q", (sh(x) for x in gold["ands"]))
+    new = dict(I=I, L=L0 + G, O=gold["O"], A=0, latches=[sh(x) for x in gold["latches"]],
+               outputs=[sh(x) for x in gold["outputs"]], ands=ands)
+    nmap = {"input": gmap["input"], "output": gmap["output"], "latch": dict(gmap["latch"])}
+    top = [nl + len(ands) // 2]                  # last AND variable
+
+    def AND(a, b):
+        if a < b:
+            a, b = b, a
+        if b == 0 or a == (b ^ 1):
+            return 0
+        if b == 1 or a == b:
+            return a
+        ands.append(a)
+        ands.append(b)
+        top[0] += 1
+        return 2 * top[0]
+
+    mux = lambda sel, c, x: AND(sel ^ 1, x) if c == 0 else AND(sel ^ 1, x ^ 1) ^ 1     # sel ? c : x
+    gidx = {k: i for i, k in gk.items() if k}
+    slot, ghost_keys = L0, []
+    for s in todo:
+        w = len(s["src"])
+        stage_set = {k for st in s["stages"] for k in st}
+        seeds = {tp[k] >> 1 for k in s["stages"][-1]}
+        kidx = {key: idx for idx, key in tk.items() if key}
+        while True:                       # a later record's stage registers are transparent: its readers are ours
+            tl = _taint(gate, seeds)
+            more = {tp[k] >> 1 for k in later if k in kidx and tl[gate["latches"][kidx[k]] >> 1]} - seeds
+            if not more:
+                break
+            seeds |= more
+        ts = _taint(gate, {tp[k] >> 1 for k in s["src"]})
+        cons = []
+        for idx, key in tk.items():
+            if not key or key in stage_set or key in later:   # a later record's stage reads it (chained records)
+                continue
+            v = gate["latches"][idx] >> 1
+            if not tl[v]:
+                continue
+            if ts[v]:
+                _guidance_err(rec, s["id"], f"ghost: gate point {key} reads both the source and the last stage")
+                continue
+            if key not in gidx:
+                _guidance_err(rec, s["id"], f"ghost: gate consumer {key} has no gold point of that name")
+                continue
+            cons.append(key)
+        # the declared consumer set: 'all' = every gold compare point that reads the source (no reader may stay
+        # undelayed), else the listed points exactly; a block-interface latency change is never silent
+        gsrc = _taint(gold, {gp[k] >> 1 for k in s["src"]})
+        greaders = sorted(key for idx, key in gk.items() if key and gsrc[gold["latches"][idx] >> 1])
+        want = greaders if s["consumers"] == "all" else sorted(s["consumers"])
+        if sorted(cons) != want:
+            _guidance_err(rec, s["id"], f"ghost: the gate delays {len(cons)} consumer(s), the record declares "
+                                        f"{len(want)} (first difference "
+                                        f"{sorted(set(cons) ^ set(want))[:4]}); every reader of the source is listed")
+        rlit = gp[s["reset"]["ref"]] if s["reset"] else None
+        act = None if rlit is None else (rlit if s["reset"]["active"] else rlit ^ 1)
+        prev = [gp[k] for k in s["src"]]
+        for st in s["stages"]:
+            cur = []
+            for i, k in enumerate(st):
+                slot += 1
+                d = prev[i] if act is None else mux(act, s["reset"]["value"], prev[i])
+                new["latches"].append(d)
+                nmap["latch"][slot - 1] = [(k[3:] + "$_DFF_P_.lecq", 0)]
+                cur.append(2 * (I + slot))
+                ghost_keys.append(k)
+            prev = cur
+        # the consumers' next states read the last ghost instead of the source: rebuild only the ANDs that depend on
+        # a source variable (one forward pass), keep every other node
+        mp = {gp[s["src"][i]] >> 1: prev[i] ^ (gp[s["src"][i]] & 1) for i in range(w)}
+        lit = lambda x: (mp[x >> 1] ^ (x & 1)) if (x >> 1) in mp else x
+        n0 = len(ands) // 2
+        for k2 in range(n0):
+            a0, a1 = ands[2 * k2], ands[2 * k2 + 1]
+            if (a0 >> 1) in mp or (a1 >> 1) in mp:
+                mp[nl + k2 + 1] = AND(lit(a0), lit(a1))
+        for key in cons:
+            gi = gidx[key]
+            root = new["latches"][gi]
+            nr = lit(root)
+            if nr == root:
+                _guidance_err(rec, s["id"], f"ghost: gold point {key} does not read the stage source")
+                continue
+            new["latches"][gi] = nr
+        rec["guidance"].setdefault("ghosts", []).append(dict(record=s["id"], bus=s["bus"], n=s["n"], bits=w,
+                                                             consumers=len(cons), consumer_points=sorted(cons),
+                                                             ghost_keys=[k for st in s["stages"] for k in st]))
+    new["A"] = len(ands) // 2
+    if len(new["latches"]) != new["L"]:
+        raise LecError("ghost splice: latch count mismatch")
+    g["ghost_keys"].extend(ghost_keys)
+    return new, nmap
+
+
+def guidance_outcomes(L, g, rec):
+    """per guidance hint: held (the final proved hypothesis set contains it), not_applicable (the register is absent on
+    that side: removed by synthesis), superseded (another proved hypothesis binds it) or refuted (dropped by the
+    induction).  Refuted records are guidance errors."""
+    keys = lambda sd: L.gp if sd in ("gold", "both") else L.tp
+    out = collections.Counter()
+    refuted = []
+    per, rkeys = {}, {}                   # record id -> its strongest outcome (refuted > held > superseded > n/a)
+    rank = dict(not_applicable=0, superseded=1, held=2, refuted=3)
+    for sd, k, h in g["hints"]:
+        h = tuple(h)
+        before = dict(out)
+        try:
+            ok = (k in keys(sd) and (sd != "both" or k in L.matched) and
+                  (h[0] == "const" or h[2] in keys(h[1])))
+        except (IndexError, TypeError):
+            ok = False
+        if not ok:
+            out["not_applicable"] += 1
+            rid = g["hint_src"].get((sd, k))
+            if rid is not None:
+                per.setdefault(rid, "not_applicable")
+                rkeys.setdefault(rid, k)
+            continue
+        eff = (sd, k, h)
+        if h[0] == "eq" and k in L.matched and h[1] == "gold" and h[2] in L.gonly:
+            eff = ("gold", h[2], ("eq", "gold", k, h[3]))
+        cur = L.hyp.get((eff[0], eff[1]))
+        if cur is not None and tuple(cur) == eff[2]:
+            out["held"] += 1
+            g.setdefault("held_keys", set()).add((eff[0], eff[1]))
+        elif cur is not None and (eff[0], eff[1]) not in g.get("dropped", set()):
+            out["superseded"] += 1
+        else:
+            out["refuted"] += 1
+            refuted.append((g["hint_src"].get((sd, k)), sd, k, list(h)))
+        # the bucket this hint went to (the counter that grew)
+        oc = next(x for x in out if out[x] != before.get(x, 0))
+        rid = g["hint_src"].get((sd, k))
+        if rid is not None and rank[oc] >= rank.get(per.get(rid, "not_applicable"), 0):
+            per[rid] = oc
+            rkeys.setdefault(rid, k)
+    for rid, sd, k, h in refuted:
+        _guidance_err(rec, rid, f"refuted by the induction: {sd}:{k} {h}")
+    rec["guidance"]["hint_outcomes"] = dict(out)
+    rec["guidance"]["record_outcomes"] = per
+    rec["guidance"]["record_keys"] = rkeys
+    return out
+
+
+def mapping_census(L, g, rec, out, live_g, live_t):
+    """stage that mapped every key point -> rec['mapping'] counts, OUT/mapping_unmapped.tsv (the leftovers)."""
+    gsrc = g.get("held_keys", set())          # hypotheses a guidance record stated and the induction kept
+    renamed = {b for side, a, b, rid in g["renames"]}
+    ghosts = set(g.get("ghost_keys", ()))
+    cnt = collections.Counter()
+    for k in L.matched:
+        if not k.startswith("ff:"):
+            cnt["name:ports_bb"] += 1
+            continue
+        h = L.hyp.get(("both", k))
+        if k in renamed or k in ghosts or (h is not None and ("both", k) in gsrc):
+            cnt["guidance"] += 1
+        elif h is not None:
+            cnt["signature"] += 1
+        else:
+            cnt["name"] += 1
+    for (sd, k), h in L.hyp.items():
+        if sd == "both":
+            continue
+        cnt["guidance" if (sd, k) in gsrc else "signature"] += 1
+    cnt["unmapped_gold"], cnt["unmapped_gate"] = len(live_g), len(live_t)
+    # of which anonymous gate flops (no name: keyed __gate_anon_<lit> only when explicit hints are given), each
+    # proved unobservable as a free input -- a sound over-approximation, not a missed register
+    cnt["unmapped_gate_anon"] = sum(1 for k in live_t if k.startswith("ff:__gate_anon_"))
+    with open(Path(out) / "mapping_unmapped.tsv", "w") as f:
+        f.write("side\tkey\n" + "".join(f"gold\t{k}\n" for k in live_g) + "".join(f"gate\t{k}\n" for k in live_t))
+    rec["mapping"] = dict(stages=["guidance", "name", "signature", "unmapped"], counts=dict(cnt),
+                          unmapped_file="mapping_unmapped.tsv")
+    return cnt
+
+
 def relay_class_rows(env, kit, top, rec):
     """LEC-RELAYHINT-1 (COORD 11-25): the reset / start relay cells of the top module (relay_hints.py), default on
     (OT_LEC_RELAY_HINTS=0 disables).  Their structural classes become 'both' eq hints, each proved by the induction;
@@ -8786,7 +9796,37 @@ def output_compare_gate(cpg, cpt, rec):
                        f"(first: {(gold_po + gate_po)[:6]}); an EQUIVALENT over the other points would be vacuous on these outputs")
 
 
-def check(kit, netlist=None, out=None, gold_frontend=None, conflicts=1000, port_map=None, reuse=False, hints=None):
+def netlist_present(path, top):
+    """P-LEC-PROOF-GAP/EMPTY-NETLIST (RELEC-Q9: 46 staged dirs with a 0-byte 6_final.v died as UNPROVEN 'module not part
+    of the design'): the gate netlist must exist, be non-empty and define the top module, else a LecError naming the
+    input (an input fault, never a proof verdict)"""
+    if not path or not os.path.isfile(path):
+        raise LecError(f"EMPTY NETLIST: gate netlist {path} does not exist")
+    if os.path.getsize(path) == 0:
+        raise LecError(f"EMPTY NETLIST: gate netlist {path} is 0 bytes (an empty copy; restore the signed netlist)")
+    if str(path).endswith(".gz"):
+        return
+    pat = re.compile(rb"\bmodule\s+\\?" + re.escape(top.encode()) + rb"\b")
+    tail = b""
+    with open(path, "rb") as f:
+        for b in iter(lambda: f.read(1 << 22), b""):
+            if pat.search(tail + b):
+                return
+            tail = b[-4096:]
+    raise LecError(f"EMPTY NETLIST: gate netlist {path} does not define module {top}")
+
+
+def netlist_sha256(path):
+    """sha256 of the netlist file bytes (what the late-LEC export reader compares with the routed 6_final.v sha)."""
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for b in iter(lambda: f.read(1 << 22), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+def check(kit, netlist=None, out=None, gold_frontend=None, conflicts=1000, port_map=None, reuse=False, hints=None,
+          guidance=None):
     kit = str(Path(kit).resolve())
     out = Path(out or Path(kit) / "lec")
     out.mkdir(parents=True, exist_ok=True)
@@ -8805,8 +9845,12 @@ def check(kit, netlist=None, out=None, gold_frontend=None, conflicts=1000, port_
         gate_fe = env.get("SYNTH_HDL_FRONTEND", "") or "verilog"
         gold_fe = gold_frontend or ("verilog" if gate_fe == "slang" else "slang")
         rec.update(top=top, netlist=netlist, synth_frontend=gate_fe, gold_frontend=gold_fe)
+        netlist_present(netlist, top)          # P-LEC-PROOF-GAP/EMPTY-NETLIST: refuse before any proof work
+        if os.path.isfile(netlist):
+            rec["netlist_sha256"] = netlist_sha256(netlist)
         if gold_fe == gate_fe:
             rec["warning"] = "gold frontend == synthesis frontend (frontend bugs are not independent)"
+        netlist = physical_cell_strip(netlist, out, rec)       # tap / filler / decap: no function (odb exports)
         netlist = ft_parallel_normalise(kit, top, netlist, out, rec)
         netlist = instance_net_clash_normalise(netlist, out, rec)
         types = netlist_cell_types(netlist)
@@ -8898,6 +9942,17 @@ def check(kit, netlist=None, out=None, gold_frontend=None, conflicts=1000, port_
                             outputs=sum(w for p, d, w, lo in tops[top] if d == "output"))
         taps = clock_tap_ties(kit, tops[top])
         ties = {p: taps["root"] for p in taps["ports"]} if taps else {}
+        G = guidance_setup(env, kit, top, rec, guidance, rec["netlist"])    # TOOL-LECGUIDE stage G (LEC GUIDANCE)
+        gties = guidance_ties(G, tops[top])
+        if gties:
+            clash = sorted(set(gties) & set(ties))
+            if clash:
+                raise LecError(f"guidance ties {clash[:4]} are clock-tap ties too")
+            ties.update(gties)
+            # an ASSUMPTION (the parent drives these constants), like Formality set_constant: listed in full and named
+            # in the verdict note; the strap values themselves are checked by straps.py / strap_lec.py at the parent
+            rec["guidance"]["ties"] = dict(n=len(gties), assumptions=[dict(port=p, value=G["ties"][p][0],
+                                                                           record=G["ties"][p][1]) for p in sorted(gties)])
         if taps:
             rec["clock_tap_ties"] = dict(taps, n=len(ties))
         (out / "wrap_gold.v").write_text(wrapper_verilog(top, tops[top], top_params(env) if gold_fe == "verilog"
@@ -8906,9 +9961,18 @@ def check(kit, netlist=None, out=None, gold_frontend=None, conflicts=1000, port_
         (out / "lecff.v").write_text(LECFF_V)
         # 2. gold and gate AIGs (two yosys processes in parallel)
         t1 = time.time()
-        if reuse and all((out / f).is_file() for f in ("gold.aig", "gold.map", "gate.aig", "gate.map")):
+        import hashlib as _hl
+        stamp = _hl.sha256((out / "wrap_gold.v").read_bytes() + b"\0" + (out / "wrap_gate.v").read_bytes()).hexdigest()
+        sf = out / "aig_inputs.sha256"
+        if reuse and all((out / f).is_file() for f in ("gold.aig", "gold.map", "gate.aig", "gate.map")) and \
+                not (sf.is_file() and sf.read_text().strip() != stamp):
             log.append("reusing gold / gate AIGs")
+            rec["aig_reuse"] = dict(stamp=stamp, stamped=sf.is_file())
         else:
+            if reuse:
+                log.append("not reusing the AIGs: the wrappers (guidance ties / clock-tap ties) changed since they "
+                           "were built")
+            sf.unlink(missing_ok=True)
             from concurrent.futures import ThreadPoolExecutor
             with ThreadPoolExecutor(2) as ex:
                 fg = ex.submit(run_gold, env, kit, gold_fe, lib_bbs, out, log, rec)
@@ -8916,6 +9980,7 @@ def check(kit, netlist=None, out=None, gold_frontend=None, conflicts=1000, port_
                                                           out / "lecff.v", out / "gate"), out, "gate", log, rec)
                 fg.result()
                 ft.result()
+            sf.write_text(stamp + "\n")
         rec["t_aig_s"] = round(time.time() - t1, 1)
         if os.environ.get("OT_LEC_AIG_ONLY") == "1":      # LEC-PART-1 driver pre-pass: AIGs for the partitions only
             raise Unproven("AIG-only pre-pass (OT_LEC_AIG_ONLY=1): no proof run")
@@ -8930,6 +9995,8 @@ def check(kit, netlist=None, out=None, gold_frontend=None, conflicts=1000, port_
         if os.environ.get("OT_LEC_MEM_LANES") == "1":   # LEC-IQN-1 proof option (default off)
             rec["gold_memory_lanes"] = gold_lane_rename(gmap, out / "gold.ys.log", log)
         gold_aig, gate_aig, tmap = read_aig(out / "gold.aig"), read_aig(out / "gate.aig"), read_map(out / "gate.map")
+        if G["stages"]:                  # latency-shifted gold for stages the gold RTL predates (guidance_ghosts)
+            gold_aig, gmap = guidance_ghosts(G, gold_aig, gmap, gate_aig, tmap, rec)
         part_inc = os.environ.get("OT_LEC_PART_RE")
         if part_inc:                     # LEC-PART-1: prove only the cone of a point subset (see coi_partition)
             part_exc = os.environ.get("OT_LEC_PART_EXCLUDE_RE") or None
@@ -8943,6 +10010,13 @@ def check(kit, netlist=None, out=None, gold_frontend=None, conflicts=1000, port_
                        f"{gi['latches_kept']}/{gi['latches_total']}, gate {ti['latches_kept']}/{ti['latches_total']}")
         L = Lec(gold_aig, gmap, gate_aig, tmap, port_map)
         L.kit_reset_ports = kit_reset_ports(kit)
+        rec["guidance"]["renamed"] = guidance_renames(L, G, rec)
+        guidance_sides(L, G, rec)
+        guidance_duplicates(L, G, rec)
+        if not part_inc:                  # identity / presence claims are judged on the whole design only
+            guidance_identity(L, G, rec)
+        if G["stages"]:
+            guidance_stage_checks(L, G, rec, out, conflicts, log)
         L.async_reset_regs = {s: read_async_resets(out / f"{s}.ys.log", out / f"{s}_b.ys.log") for s in ("gold", "gate")}
         rec["async_reset_regs"] = {s: len(v) for s, v in L.async_reset_regs.items()}
         rec["kit_reset_ports"] = L.kit_reset_ports
@@ -8950,7 +10024,8 @@ def check(kit, netlist=None, out=None, gold_frontend=None, conflicts=1000, port_
         discovery_rounds = 24
         if hints and not hf.is_file():
             raise LecError(f"hints file {hints} not found")
-        supplied, relay = [], relay_class_rows(env, kit, top, rec)
+        # LEC-RELAYHINT-1 relay classes now come from the guidance (insert_relay records; derived when the kit has none)
+        supplied, relay = [], G["relay_rows"]
         if hf.is_file():
             preseed, supplied, discovery_rounds = decode_hint_plan(json.loads(hf.read_text()))
             if relay and preseed is not None:
@@ -8972,14 +10047,22 @@ def check(kit, netlist=None, out=None, gold_frontend=None, conflicts=1000, port_
                        f"classes of {rec['relay_hints']['relays']} relays); supplied relay hints replaced "
                        f"{rec['relay_hints']['supplied_relay']}, of them wrong-phase "
                        f"{rec['relay_hints']['supplied_wrong_phase']}")
+        if G["hints"]:                    # stage G: guidance correspondences, proposed before discovery, proved after
+            L.relay_pre = list(G["hints"])
+            gsup = {(e[0], e[1]) for e in G["hints"]}
+            supplied = [e for e in supplied if not (isinstance(e, (list, tuple)) and len(e) == 3 and
+                                                    (e[0], e[1]) in gsup)] + list(G["hints"])
+            log.append(f"guidance: {len(G['hints'])} correspondence hints from {G['records']} records ({G['source']})")
         correspond(L, out, conflicts, log, rounds=discovery_rounds)
         if hasattr(L, "early_compare"):
             rec["early_compare"] = L.early_compare
-        if hf.is_file() or (relay and rec["relay_hints"]["structural"]):
+        if hf.is_file() or (relay and rec["relay_hints"]["structural"]) or G["hints"]:
             import hashlib
             rec["hints"] = dict(file=str(hf) if hf.is_file() else None,
                                 sha256=hashlib.sha256(hf.read_bytes()).hexdigest() if hf.is_file() else None)
             rec["hints"].update(apply_hints(L, supplied, out, conflicts, log))
+            dk = set(rec["hints"]["dropped"]) if isinstance(rec["hints"]["dropped"], list) else set()
+            G["dropped"] = {(e[0], e[1]) for e in G["hints"] if e[1] in dk or (e[2][0] == "eq" and e[2][2] in dk)}
             rec["hints"]["skipped"] = len(rec["hints"]["skipped"])
             rec["hints"]["dropped"] = dict(n=len(rec["hints"]["dropped"]), first=rec["hints"]["dropped"][:40])
         if os.environ.get("OT_LEC_AUTO_TWINS", "1") != "0":
@@ -9012,6 +10095,8 @@ def check(kit, netlist=None, out=None, gold_frontend=None, conflicts=1000, port_
             gold_unmatched_live=lst(live_g), gate_unmatched=lst(live_t),
             gold_x_sources=len(L.gx), gold_unwritten_x=lst(getattr(L, "unwritten", [])), gate_x_sources=len(L.tx),
             gold_only_compare=lst(cpg), gate_only_compare=lst(cpt))
+        guidance_outcomes(L, G, rec)
+        mapping_census(L, G, rec, out, live_g, live_t)
         output_compare_gate(cpg, cpt, rec)
         if not m.outs:
             raise Unproven("no matched compare points")
@@ -9019,6 +10104,14 @@ def check(kit, netlist=None, out=None, gold_frontend=None, conflicts=1000, port_
         t1 = time.time()
         esc = {}
         status = prove(m, out, conflicts, log, tag="miter", escalate=esc)
+        for side_, a_, b_, rid_ in (G["renames"] if G else ()):  # a rename the compare refutes is a wrong record
+            if status.get(b_, "proved") != "proved":
+                _guidance_err(rec, rid_, f"rename {side_}:{a_} -> {b_}: the renamed point does not compare equal")
+        for gh in rec.get("guidance", {}).get("ghosts", []):      # a latency claim the lockstep proof refutes
+            bad = [n for n in gh["ghost_keys"] + gh["consumer_points"] if status.get(n, "proved") != "proved"]
+            if bad:
+                _guidance_err(rec, gh["record"], f"latency-shifted compare fails on {len(bad)} ghost / consumer "
+                                                 f"point(s) (first {bad[:4]})")
         rec["t_prove_s"] = round(time.time() - t1, 1)
         rec["escalated_cones"] = {k: (dict(n=len(v), first=v[:40]) if isinstance(v, list) else v)
                                   for k, v in esc.items()}
@@ -9120,6 +10213,22 @@ def check(kit, netlist=None, out=None, gold_frontend=None, conflicts=1000, port_
             if rec["x_dont_care_points"]["n"]:
                 rec["note"] += (f"; {rec['x_dont_care_points']['n']} of them reach an RTL X (don't care: equal "
                                 f"wherever the RTL is not X)")
+            gt = rec.get("guidance", {}).get("ties")
+            if gt:
+                rec["note"] += f"; under {gt['n']} guidance tie assumption(s) (parent-driven constant inputs)"
+            for gh in rec.get("guidance", {}).get("ghosts", []):
+                rec["note"] += f"; latency-shifted: {gh['bus']} +{gh['n']} cycle(s) at {gh['consumers']} point(s)"
+        gerr = rec["guidance"]["errors"]
+        if gerr:
+            msg = (f"{len(gerr)} guidance record(s) refuted or inconsistent (first: " +
+                   "; ".join(f"{e['record']}: {e['why']}" for e in gerr[:4]) + ")")
+            if os.environ.get("OT_LEC_GUIDANCE_STRICT", "1") != "0":
+                rec["verdict_without_guidance_errors"] = rec["verdict"]
+                rec["verdict"] = "GUIDANCE FAIL"
+                rec["reason"] = msg + (f"; {rec['reason']}" if rec.get("reason") else "")
+            else:
+                rec["guidance"]["strict"] = False
+                rec["guidance_warning"] = msg
         if os.environ.get("OT_LEC_SUPERSET_VEC") == "1":
             rec["superset_vec"] = superset_report(L, m, kind, rec["verdict"])
             if rec["verdict"] == "EQUIVALENT" and not rec["superset_vec"]["all_shown"]:
@@ -9205,6 +10314,9 @@ def via_docker(args, image, mem):
     for k in ("OT_LEC_RAWPREFIX_S", "OT_LEC_RAWPREFIX_ANDS"):
         if k in os.environ:
             cmd += ["-e", f"{k}={os.environ[k]}"]
+    for k in ("OT_LEC_GUIDANCE", "OT_LEC_GUIDANCE_STRICT"):     # TOOL-LECGUIDE switches
+        if os.environ.get(k):
+            cmd += ["-e", f"{k}={os.environ[k]}"]
     for k in ("OT_LEC_LATCH", "OT_LEC_RESET_CYCLES", "OT_LEC_TAP_TIE"):   # model switches (reset contract: KIT/reset_contract.json)
         if os.environ.get(k):
             cmd += ["-e", f"{k}={os.environ[k]}"]
@@ -9228,6 +10340,9 @@ def via_docker(args, image, mem):
     if args.port_map:
         shutil.copyfile(args.port_map, Path(out) / "port_map.json")
         inner += ["--port-map", "/lecout/port_map.json"]
+    for i, gfile in enumerate(getattr(args, "guidance", None) or ()):       # TOOL-LECGUIDE: extra guidance files ride in the out dir
+        shutil.copyfile(gfile, Path(out) / f"guidance_{i}.jsonl")
+        inner += ["--guidance", f"/lecout/guidance_{i}.jsonl"]
     sh = " ".join(shlex.quote(x) for x in inner) + "; rc=$?; chown -R $HUID:$HGID /lecout; exit $rc"
     return subprocess.run(cmd + [sh]).returncode
 
@@ -9330,7 +10445,8 @@ def _provenance(kit=None):
 
 PROOF_OPTIONS = ("OT_LEC_HINTS_PRESEED", "OT_LEC_SUPERSET_VEC", "OT_LEC_EARLY_COMPARE",
                  "OT_LEC_ENABLE_FILL_GUARD", "OT_LEC_REPLICA_MATCH",
-                 "OT_LEC_MEM_LANES", "OT_LEC_PARITY_TERMS", "OT_LEC_PART_RE", "OT_LEC_RELAY_HINTS")
+                 "OT_LEC_MEM_LANES", "OT_LEC_PARITY_TERMS", "OT_LEC_PART_RE", "OT_LEC_RELAY_HINTS",
+                 "OT_LEC_GUIDANCE", "OT_LEC_GUIDANCE_STRICT", "OT_LEC_GUIDANCE_FILES")
 
 
 def nowiden_retry(r, out, run):
@@ -9382,7 +10498,7 @@ def commonshape_retry(r, out, run):
 # (the ot-run-per-partition driver); this copy lives in lec.py because kits stage lec.py alone.
 AUTOPART_BYTES = int(os.environ.get("OT_LEC_AUTOPART_BYTES", str(8 * 2 ** 20)))
 AUTOPART_POINTS = int(os.environ.get("OT_LEC_AUTOPART_POINTS", "20000"))
-AUTOPART_RANK = {"EQUIVALENT": 0, "UNPROVEN": 1, "NOT EQUIVALENT": 2, "KEEP FAIL": 2, "LINT FAIL": 2}
+AUTOPART_RANK = {"EQUIVALENT": 0, "UNPROVEN": 1, "NOT EQUIVALENT": 2, "KEEP FAIL": 2, "LINT FAIL": 2, "GUIDANCE FAIL": 2}
 AUTOPART_KEEP = ("lec.json", "lec.log", "miter.aig", "miter_swept.aig", "partition_points.json")
 
 
@@ -9462,11 +10578,52 @@ def autopart_merge(points, parts, template):
                 seen.add(e.get("point"))
                 unproven.append(e)
     rec["failing"], rec["unproven_points"] = failing[:500], unproven[:500]
+    autopart_guidance(rec, parts, allp)
     rec["autopart"] = dict(points=len(allp), covered=len(allp) - len(gap), gap=len(gap), verdict=rec["verdict"],
                            parts=[{k: r.get(k) for k in ("name", "include", "exclude", "verdict", "counts", "reason",
                                                            "t_total_s", "t_cpu_s")} | dict(points=len(r["selected"]))
                                   for r in parts])
     return rec
+
+
+def autopart_guidance(rec, parts, points=frozenset()):
+    """guidance across cone partitions: a record refuted in any child is a guidance error; a hint record judged
+    (held / superseded) in no child although some child saw it applicable is not proved by the partitioned run (an
+    error, the record was never checked); stage / ghost / rename errors of every child are kept (union)."""
+    gs = [r["_rec"].get("guidance") for r in parts if isinstance(r.get("_rec"), dict) and r["_rec"].get("guidance")]
+    if not gs:
+        return
+    m = {k: v for k, v in gs[0].items() if k not in ("errors", "hint_outcomes", "record_outcomes", "ghosts",
+                                                      "stage_checks")}
+    errs, seen = [], set()
+    for g in gs:
+        for e in g.get("errors", []):
+            key = (e.get("record"), e.get("why"))
+            if key not in seen:
+                seen.add(key)
+                errs.append(e)
+    per, rkeys = collections.defaultdict(set), {}
+    for g in gs:
+        for rid, oc in (g.get("record_outcomes") or {}).items():
+            per[rid].add(oc)
+        rkeys.update(g.get("record_keys") or {})
+    outcomes = collections.Counter()
+    for rid, ocs in sorted(per.items()):
+        oc = ("refuted" if "refuted" in ocs else "held" if "held" in ocs else "superseded" if "superseded" in ocs
+              else "not_applicable")
+        if oc == "not_applicable" and rkeys.get(rid) in points:
+            oc = "unjudged"
+            errs.append(dict(record=rid, why=f"{rkeys[rid]} is a compare point of the design but no cone partition "
+                                             f"judged the record (cut out of every child)"))
+        outcomes[oc] += 1
+    m["errors"], m["record_outcomes_merged"] = errs, dict(outcomes)
+    m["ghosts"] = [x for g in gs for x in g.get("ghosts", [])]
+    m["partitions"] = len(gs)
+    rec["guidance"] = m
+    if errs and rec.get("verdict") == "EQUIVALENT" and os.environ.get("OT_LEC_GUIDANCE_STRICT", "1") != "0":
+        rec["verdict_without_guidance_errors"] = rec["verdict"]
+        rec["verdict"] = "GUIDANCE FAIL"
+        rec["reason"] = f"{len(errs)} guidance record error(s) across partitions (first: {errs[0]})"
 
 
 def autopart_mem_gb():
@@ -9596,6 +10753,8 @@ def main(argv=None):
     ap.add_argument("--port-map", help="JSON {gate port bit: gold port bit} (renamed packed buses)")
     ap.add_argument("--hints", help="untrusted correspondence hints JSON, each proved by induction (default: "
                     "KIT/lec_hints.json when present)")
+    ap.add_argument("--guidance", action="append", help="extra LEC guidance JSONL (opentallas.lec_guidance.v1; "
+                    "KIT/lec_guidance.jsonl is always read when present); repeatable")
     ap.add_argument("--conflicts", type=int, default=1000)
     ap.add_argument("--reuse", action="store_true", help="reuse OUT/gold|gate.aig from an earlier run (debug)")
     ap.add_argument("--image", default=None, help="run inside this docker image (default when not in the ORFS image)")
@@ -9614,6 +10773,8 @@ def main(argv=None):
                   f"({r.get('t_total_s')} s)")
         return rc
     pm = json.loads(Path(a.port_map).read_text()) if a.port_map else None
+    if a.guidance:                # read by guidance_paths (also in autopart children, which inherit the environment)
+        os.environ["OT_LEC_GUIDANCE_FILES"] = os.pathsep.join(str(Path(x).resolve()) for x in a.guidance)
     run = lambda: check(a.kit, a.netlist, a.out, a.gold_frontend, a.conflicts, pm, a.reuse, a.hints)
     out = Path(a.out or Path(a.kit) / "lec")
     r, attempted = None, autopart_eligible(a, out)
@@ -9631,7 +10792,8 @@ def main(argv=None):
     print(f"LEC {r['verdict']}: {r.get('top')} cp={c.get('compare_points')} proved={c.get('proved')} "
           f"differs={c.get('differs')} undecided={c.get('undecided')} {r.get('reason', r.get('note', ''))} "
           f"({r['t_total_s']} s)")
-    return {"EQUIVALENT": 0, "NOT EQUIVALENT": 1, "LINT FAIL": 1, "KEEP FAIL": 1, "UNPROVEN": 2}.get(r["verdict"], 3)
+    return {"EQUIVALENT": 0, "NOT EQUIVALENT": 1, "LINT FAIL": 1, "KEEP FAIL": 1, "GUIDANCE FAIL": 1,
+            "UNPROVEN": 2}.get(r["verdict"], 3)
 
 
 def _pin_hash_seed():

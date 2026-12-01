@@ -218,9 +218,24 @@ def describe(r):
     return f"{r['type']}: {r['define']} KIT+PORTS (guards a leaf port list in {[Path(f).name for f in r['leaf_readers'] + r['other_readers']][:4]})"
 
 
-def load_sources(elab_out):
+class SourcesMissing(Exception):
+    """ASBUILT-SRC-PORTABLE-1129: elab record sources not readable here (classify would read them as empty)"""
+
+    def __init__(self, missing, record):
+        self.missing, self.record = list(missing), str(record)
+        super().__init__(f"{len(self.missing)} elab source file(s) named by {self.record} are not readable on this host "
+                         f"and not found under the bind tree with the recorded content (first: {self.missing[:3]})")
+
+
+def load_sources(elab_out, base=None):
+    """the elab source record, paths mapped onto this host's tree (bind_elab.portable_sources); a source that cannot be
+    read raises SourcesMissing: a missing reader file would otherwise classify as NOT_SELECTED / DEAD (false finding)"""
+    import bind_elab as E
     p = Path(elab_out) / "asbuilt_sources.json"
-    return json.loads(p.read_text())
+    rec, missing = E.portable_sources(json.loads(p.read_text()), base)
+    if missing:
+        raise SourcesMissing(missing, p)
+    return rec
 
 
 # ------------------------------------------------------------------------------------------------ bind: realize + assert
@@ -474,7 +489,7 @@ def _elab_pass(plan, ab, base, out, mem, part_of, elab_fn, load_fn, flatten_fn, 
     current_mode = mode()
     rows = []
     if current_mode != "off" and has_defines(plan):
-        srcs = load_sources(out)
+        srcs = load_sources(out, base)
         pref = [str(Path(base) / f) if not Path(f).is_absolute() else f for f in ab.get("prefer", [])]
         rows = classify(plan, ab, srcs, roots or [str(Path(base) / "rtl")], prefer=pref)
     ignored = [r for r in rows if r["verdict"] == "BIND_IGNORED"]
@@ -556,7 +571,12 @@ def bind_check(plan, ab, out, base, roots=None):
         else:
             notes.append("TYPE_DEFINE_RECEIPT_STALE: plan define scope or bound elaboration changed")
     pref = [str(Path(base) / f) if not Path(f).is_absolute() else f for f in ab.get("prefer", [])]
-    rows = classify(plan, ab, load_sources(out), roots or [str(Path(base) / "rtl")], prefer=pref)
+    try:
+        sources = load_sources(out, base)
+    except SourcesMissing as e:       # an error in every mode: the check cannot run, and a guess would be a false verdict
+        return [f"TYPE_DEFINE_SOURCES_MISSING {e} (the reused ELAB names host-local paths: bind on the host that has "
+                f"them, or re-run the elab here)"], []
+    rows = classify(plan, ab, sources, roots or [str(Path(base) / "rtl")], prefer=pref)
     msgs = [f"TYPE_DEFINE_NOEFFECT {describe(r)}" for r in failures(rows, realized)]
     if rec.get("verdict") == "CONFLICT":
         msgs.append(f"TYPE_DEFINE_CONFLICT added {rec.get('added')} changes types outside at least one requesting scope: "

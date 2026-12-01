@@ -1,0 +1,50 @@
+# C-HC-XL-CORE-PATH evidence, QC-HCDEPTH 2026-11-29 (verilator 5.050, epyc10)
+## OT_QC_HC_RDBANK column lockstep (rtl/test/qwen_dv/hc_rdbank/run.sh): contract = no x data word after its go
+-- pass (define path, 4 cid x 2 seeds, trail 0)
+HC_RDBANK_COVER ops 283 compares 59782 q_valid 106004 q_nonzero 105733 qbad_cycles 22729 trail_beats 0 resets 2 fault 1
+HC_RDBANK_EQ PASS seed 1 cid 0 trail 0 noise 0
+HC_RDBANK_COVER ops 292 compares 59624 q_valid 105152 q_nonzero 105020 qbad_cycles 23384 trail_beats 0 resets 4 fault 1
+HC_RDBANK_EQ PASS seed 2 cid 0 trail 0 noise 0
+HC_RDBANK_COVER ops 283 compares 59782 q_valid 106004 q_nonzero 105723 qbad_cycles 22696 trail_beats 0 resets 2 fault 1
+HC_RDBANK_EQ PASS seed 1 cid 22 trail 0 noise 0
+HC_RDBANK_COVER ops 292 compares 59624 q_valid 105152 q_nonzero 105034 qbad_cycles 23373 trail_beats 0 resets 4 fault 1
+HC_RDBANK_EQ PASS seed 2 cid 22 trail 0 noise 0
+HC_RDBANK_COVER ops 283 compares 59782 q_valid 106004 q_nonzero 105730 qbad_cycles 22581 trail_beats 0 resets 2 fault 1
+HC_RDBANK_EQ PASS seed 1 cid 5 trail 0 noise 0
+HC_RDBANK_COVER ops 292 compares 59624 q_valid 105152 q_nonzero 105043 qbad_cycles 23333 trail_beats 0 resets 4 fault 1
+HC_RDBANK_EQ PASS seed 2 cid 5 trail 0 noise 0
+HC_RDBANK_COVER ops 283 compares 59782 q_valid 106004 q_nonzero 105742 qbad_cycles 22574 trail_beats 0 resets 2 fault 1
+HC_RDBANK_EQ PASS seed 1 cid 63 trail 0 noise 0
+HC_RDBANK_COVER ops 292 compares 59624 q_valid 105152 q_nonzero 105005 qbad_cycles 23335 trail_beats 0 resets 4 fault 1
+HC_RDBANK_EQ PASS seed 2 cid 63 trail 0 noise 0
+-- mutant (+1 edge) must fail
+HC_RDBANK_COVER ops 311 compares 59545 q_valid 104184 q_nonzero 102772 qbad_cycles 23256 trail_beats 0 resets 5 fault 1
+HC_RDBANK_EQ FAIL 120455 mismatches seed 7 cid 22 trail 0 noise 0
+-- sweep (cid 22 seed 11): trail 0 equal; trail >= 1 and noise differ (outside the contract)
+HC_RDBANK_EQ FAIL 1 mismatches seed 11 cid 22 trail 0 noise 1
+HC_RDBANK_EQ PASS seed 11 cid 22 trail 0 noise 0
+HC_RDBANK_EQ FAIL 82 mismatches seed 11 cid 22 trail 1 noise 0
+HC_RDBANK_EQ FAIL 157 mismatches seed 11 cid 22 trail 2 noise 0
+HC_RDBANK_EQ FAIL 317 mismatches seed 11 cid 22 trail 3 noise 0
+HC_RDBANK_EQ FAIL 354 mismatches seed 11 cid 22 trail 4 noise 0
+HC_RDBANK_EQ FAIL 442 mismatches seed 11 cid 22 trail 5 noise 0
+HC_RDBANK_EQ FAIL 569 mismatches seed 11 cid 22 trail 6 noise 0
+HC_RDBANK_EQ FAIL 743 mismatches seed 11 cid 22 trail 8 noise 0
+## default build (HC_RDBANK 0) vs pre-change leaf, yosys equiv (NCH 4, FILL_PIPE 1, READ_PIN_PIPE 1), default_eq.sh
+Found 26841 unproven $equiv cells (1253 groups) in equiv:
+Proved 26841 previously unproven $equiv cells.
+No selected unproven $equiv cells found in equiv.
+Proved 0 previously unproven $equiv cells.
+Found 26841 $equiv cells in equiv:
+  Of those cells 26841 are proven and 0 are unproven.
+  Equivalence successfully proven!
+## OT_QC_XH_SPLIT_FAULT re-run on current sources (tools/qwen_fault_split run.sh, run_full.sh)
+Induction step proven: SUCCESS!
+mutant:
+ERROR: Called with -verify and proof did fail!
+S5_XH3_EQ PASS 149297 compares seed 1 cid 0
+S5_XH3_EQ PASS 149297 compares seed 1 cid 22
+S5_XH3_EQ PASS 149297 compares seed 1 cid 5
+S5_XH3_EQ PASS 149297 compares seed 1 cid 63
+043ecbee4ebbac2c92342308e9c532f1454b68c487a79633318aac0883afba6e  rtl/qwen_sys/dvm_20261014/ot_qfd_xslice.sv
+2793be6cf909e2fc14000e3bc62fd5f79e5fcde9b65bdb2fffcbf42444a5e222  rtl/qwen_dv/s5/qfd_dv_s5_xhead3.sv

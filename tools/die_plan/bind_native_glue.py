@@ -41,7 +41,7 @@ class NativeGlue:
         self.cache = {}
         self._pending = None
         self._batch_image = (E.yosys_image_id() if os.environ.get("OT_BIND_NATIVE_GLUE_BATCH") == "1"
-                             and not os.environ.get("OT_BIND_YOSYS") else None)
+                             and not E.bind_yosys() else None)
         self._batch_id = uuid.uuid4().hex if self._batch_image else None
         self._merge_memwr = os.environ.get("OT_NATIVE_MEMWR_MERGE", "1") != "0"
 

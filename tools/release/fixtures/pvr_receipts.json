@@ -1,0 +1,2086 @@
+{
+ "captured_with": "current",
+ "forms": [
+  {
+   "expect": "GOOD",
+   "ledger": [
+    "2026-11-27T12:58:46-08:00\tqwen_compute\tslw_st_a_v2__clf4365a62\t6dfc5ccd1e0907cd98bfdfc2a8c55def01046a3dac32726de188a8d2f1157875\tGOOD\tepyc8:/srv/opentallas-scratch2/claude/QC-R3-VISUAL/sta_ov/ov_slw_st_a_v2__clf4365a62.png\t0ad8b8df67043112dc8002059f38dc2eb7c616e4fe16faa7d4e8e385d13a1792\tQC-R3-VISUAL\tPLACE-ONLY PROBE SCOPE, independent of QC-R3-STA. Opened my overlay of the exact STA gate1 form (plan b7b9ffca04b7 = 77f2 + ft_slots.lane_mono; this type differs from 77f2 only in ft_slots: cws0 and x_ctl_fw get lane_mono, no geometry moved). 622x1339 um, 14 macros (4 W cores, 4 E, landing-ring macros under their bands), 399 taps, 0 on macro. hc0 explicit-site chain b_hw_ctl_hc0: 5 stations x 1574 per-bit sites, 0 outside, 0 on macro, 0 duplicate, per-bit hop max 363.8/393.8/335.3/327.1 um (all under 405); x_fw_ctl 298.9, rs_s0 358.6, rs_s1 364.1, x_fe_o 288.6. FINDINGS, not blockers for place-only: C-LEG405 SRC-NOT-AT-LEAF x_ctl_o first leg 429.8 um (stock REACH GATE 1 + AIM 1; QC-R3-LEG405 row 1); STALE-EXPORT-TAP 4 fclk_out on a source tap 568-668 um from the pin (repoint row READY, not in this plan); ADV-SLOT-GAP 5; station 2 of the hc0 chain sits in the 128 um channel between the two lower W cores (watch density there).",
+    "2026-11-29T00:34:53-08:00\tqwen_compute\tslw_st_a_v2__clf4365a62\t4037bba3ccc7ce6ddde79aa897d9fb2c5341e46beeaf83b76e63074c30dac1ef\tGOOD\tepyc7:/srv/opentallas-scratch2/claude/REVIEW-NOW-QC/pl/type_slw_st_a_v2__clf4365a62.png\t965ab2aaca8911cf608bd7207dbec11db06a70fa81d04f1a02f9ae13f236924a\tREVIEW-NOW-QC\t77f2 plan_lean render viewed; place-only probe scope only: reach gate 0 legs over 405 um, no overlaps, no out-of-outline. Placed geometry, GRT and timing remain to be read from the probe.",
+    "2026-11-29T00:36:21-08:00\tqwen_compute\tslw_st_a_v2__clf4365a62\tf9b9f72e759147212a28d64f53c72905a9843d2ab37f775bc7dacd50f65b22f0\tGOOD\tepyc7:/srv/opentallas-scratch2/claude/REVIEW-NOW-QC/pl/type_slw_st_a_v2__clf4365a62.png\t965ab2aaca8911cf608bd7207dbec11db06a70fa81d04f1a02f9ae13f236924a\tREVIEW-NOW-QC\t77f2 plan_lean render viewed (run-item refreshed form); place-only probe scope only: reach gate 0 legs over 405 um, no overlaps, no out-of-outline; placed geometry/GRT/timing read from the probe."
+   ],
+   "name": "qwen_compute/slw_st_a_v2__clf4365a62/qwen_compute_slw_st_a_v2__clf4365a62_1129003531",
+   "overlay_sha256": "",
+   "plan_sha256": "77f2cc98f6622fc1b719174e674ae63be97d8ca85f64cd643250527f3cb96f6c",
+   "respell": [
+    [
+     "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126/",
+     "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126_postbind_1127090641/"
+    ]
+   ],
+   "spec": {
+    "bind_mem_gb": 48,
+    "bind_stream_launch": true,
+    "canonical_topology_prepare": true,
+    "cell_check": true,
+    "cland_pinslot": "all",
+    "core_kit": {},
+    "crit": false,
+    "dedup_group": "",
+    "die": "qwen_compute",
+    "event": "qc_2100_combined_77f2_1126",
+    "gen_args": [
+     "--hold-ff-margin",
+     "0",
+     "--max-wire-um",
+     "120",
+     "--clock-landing",
+     "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126/physical/die_plan/qwen_compute/qc_start_1106/runtime/zz_sidecar_n46r4_final_preview.json",
+     "--gpl-plain",
+     "slw_st_a_v2__clf4365a62",
+     "--dpl-diamond",
+     "slw_st_a_v2__clf4365a62"
+    ],
+    "gen_env": {
+     "OT_CELL_WAIVER": "r703",
+     "OT_CLAND_STRIP_DENS": "1.0",
+     "OT_CONS_KIT": "1",
+     "OT_CONS_MAX_LAYER": "M9",
+     "OT_CONS_STRIP_ROWS": "1",
+     "OT_CONS_UTIL": "0.25",
+     "OT_CORE_TAP_REACH_UM": "0",
+     "OT_CTS_NO_NDR": "1",
+     "OT_FLOW_TAG": "flow-20261108-ef-qc",
+     "OT_GEN_M8_GRANT": "1",
+     "OT_GPL_SPARSE_UTIL": "0.10",
+     "OT_GRT_ALLOW_CONGESTION": "1",
+     "OT_GRT_NONPORT_HOLD": "1",
+     "OT_GRT_POST_MAX_S": "0",
+     "OT_HOLD_STOP_PS": "-1000000",
+     "OT_MAX_BUFFER_PERCENT": "100",
+     "OT_PGCAP": "1",
+     "OT_PG_DIE_PHASE": "1",
+     "OT_PG_PIN_CHECK": "1",
+     "OT_PG_TRACK_TRUTH": "1",
+     "OT_PLACE_MAX_FANOUT": "64",
+     "OT_PREGRT_FF_HOLD_AUTO": "-1",
+     "OT_TT_SETUP_REPAIR": "both"
+    },
+    "gen_host": "epyc7",
+    "gen_mem_gb": 16,
+    "geom_advisory": true,
+    "geom_grt_wall_s": 600,
+    "geom_mem_gb": 24,
+    "geom_waivers": {},
+    "goal": "grt",
+    "host_caps": {},
+    "hosts": [
+     "epyc7",
+     "intel1",
+     "epyc8"
+    ],
+    "hub": "intel2",
+    "item": "slw_st_a_v2__clf4365a62",
+    "kind": "type",
+    "kit_rtl": {
+     "asbuilt": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126/physical/die_plan/qwen_compute/qc_start_1106/runtime/asbuilt_c1p_1125.json",
+     "bind_out": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126_bind_1127093611",
+     "mode": "bind",
+     "note": "Strict exact 77f2 bind with unchanged retained elaboration, E8 QC-INT-R2 publication scope.",
+     "note_codex_qc4": "Exact cached-asbuilt strict bind replay --strict RC0 01:31:36 PST,377parts119types1921crossings790393bits,n_errors0/unbound0/undriven0; no verify/elab rerun. Fresh output /srv/opentallas-scratch2/claude/codex-watch-qc-1107/bind_strict. Compound private assembly base main0290971a0fd + approved overlayee1cea45f143; resulting tree661bf2ad9c. Branch pin identifies approved event, not entire assembly. Type/module AUTO-RESIGN holds enforce uncredited status until integration/current-tag re-sign/source qualification.",
+     "note_kvbr1": "KV-BIND-REGEN-1 2026-11-12 03:06 PST: kit asbuilt -> runtime/asbuilt_sw2_pv_bound5ef1.json = byte copy of the manifest the s27 bind was made with (kw43/src_qcsw2_hc0_por15c asbuilt_sw2_pv.json sha 5ef173b0f491, the s25/s26 manifest), placed in the s27 tree so the clock table resolves to sidecar 27b0eca895ef; bind_matches 123/123. The tree's asbuilt_sw2_pv.json (ad39098247af, + DIE-QC-97 st_b substitute_inst) does NOT bind strictly: rebind kw45/qcs27in/bind_s27_ab27 RC 1, 30 R8_STALE on dvs_W5 (land_r8 table depth 10 vs bound 11 after the mrep substitution). Revert: kit_rtl_prev_kvbr1."
+    },
+    "kit_rtl_mem_gb": 8,
+    "kit_self_contained": "copy",
+    "launch_plan_review_required": true,
+    "lint_mem_gb": 8,
+    "ot_run": "/home/ubuntu/.local/lib/kw44/ot-run-wave",
+    "place_mem_gb": 48,
+    "place_prefer": [
+     "epyc7",
+     "epyc8",
+     "intel1"
+    ],
+    "place_spill": true,
+    "place_spill_hosts": [
+     "epyc7"
+    ],
+    "place_threads": 8,
+    "plan": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126/physical/die_plan/qwen_compute/plan_of_record/zz_qc_forms_e_next_1126.json",
+    "preflight_args": [
+     "--contract"
+    ],
+    "private": {
+     "bind_landing_repair": {
+      "asbuilt": {
+       "bind": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126/physical/die_plan/qwen_compute/qc_start_1106/runtime/asbuilt_c1p_1125.json",
+       "wave": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126/physical/die_plan/qwen_compute/qc_start_1106/runtime/asbuilt_c1p_1125.json"
+      },
+      "bind_out": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126_bind_1127093611",
+      "clock_landing": {
+       "bind": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126/physical/die_plan/qwen_compute/qc_start_1106/runtime/zz_sidecar_n46r4_final_preview.json",
+       "wave": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_c9_integrated_next_1126/physical/die_plan/qwen_compute/qc_start_1106/runtime/zz_sidecar_n46r4_final_preview.json"
+      },
+      "read_on": "epyc7"
+     },
+     "created": "2026-11-29 00:35 PST",
+     "lane": "REVIEW-NOW-QC",
+     "of": "qwen_compute/slw_st_a_v2__clf4365a62",
+     "plan_derived": [],
+     "rt_floor": {
+      "exempt": "",
+      "floor": "6d2e187f0d65",
+      "floor_source": "kit_wave.json min_rt",
+      "sha": "7c67033baee21d9f2328dc5be4db9dfde6ed5bcb",
+      "verdict": "OK",
+      "why": "made after the floor"
+     },
+     "wave_env": {
+      "OT_CELL_WAIVER": "r703",
+      "OT_CLAND_STRIP_DENS": "1.0",
+      "OT_CONS_KIT": "1",
+      "OT_CONS_MAX_LAYER": "M9",
+      "OT_CONS_STRIP_ROWS": "1",
+      "OT_CONS_UTIL": "0.25",
+      "OT_CORE_TAP_REACH_UM": "0",
+      "OT_CTS_NO_NDR": "1",
+      "OT_FLOW_TAG": "flow-20261108-ef-qc",
+      "OT_GEN_M8_GRANT": "1",
+      "OT_GPL_SPARSE_UTIL": "0.10",
+      "OT_GRT_ALLOW_CONGESTION": "1",
+      "OT_GRT_NONPORT_HOLD": "1",
+      "OT_GRT_POST_MAX_S": "0",
+      "OT_HOLD_STOP_PS": "-1000000",
+      "OT_MAX_BUFFER_PERCENT": "100",
+      "OT_PGCAP": "1",
+      "OT_PG_DIE_PHASE": "1",
+      "OT_PG_PIN_CHECK": "1",
+      "OT_PG_TRACK_TRUTH": "1",
+      "OT_PLACE_MAX_FANOUT": "64",
+      "OT_PREGRT_FF_HOLD_AUTO": "-1",
+      "OT_TT_SETUP_REPAIR": "both"
+     },
+     "wave_env_sha": "02492d8d427f1323",
+     "wave_gen_args": [
+      "--hold-ff-margin",
+      "0",
+      "--max-wire-um",
+      "120",
+      "--clock-landing",
+      "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_c9_integrated_next_1126/physical/die_plan/qwen_compute/qc_start_1106/runtime/zz_sidecar_n46r4_final_preview.json",
+      "--gpl-plain",
+      "slw_st_a_v2__clf4365a62",
+      "--dpl-diamond",
+      "slw_st_a_v2__clf4365a62"
+     ],
+     "wave_plan": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126/physical/die_plan/qwen_compute/plan_of_record/zz_qc_forms_e_next_1126.json",
+     "wave_src": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126"
+    },
+    "prov_first_re": "",
+    "queue_src": "main@eb1e73448bd042684261a13c50cd0fb5ce21a513",
+    "relay_bay_re": "^sl[ew]_(?:stm|fw|fe)_v\\d",
+    "roam_hosts": [
+     "epyc7"
+    ],
+    "root": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_1126",
+    "src": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126",
+    "src_base": "",
+    "src_manifest": "True",
+    "src_manifest_hash": "fef5070a135ad62b5d25217171f0d769e8e7ff7ab232060f4eafa02125db14d1",
+    "src_overlay": "",
+    "src_sha": "eb1e73448bd042684261a13c50cd0fb5ce21a513",
+    "tools_rt": "/srv/opentallas-scratch2/claude/rt/7c67033baee2",
+    "tools_sha": "7c67033baee21d9f2328dc5be4db9dfde6ed5bcb",
+    "work": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_1126/private/REVIEW-NOW-QC/slw_st_a_v2__clf4365a62_1129003509"
+   }
+  },
+  {
+   "expect": "GOOD",
+   "ledger": [
+    "2026-11-27T12:58:46-08:00\tqwen_compute\tslw_st_a_v2__clf4365a62\t6dfc5ccd1e0907cd98bfdfc2a8c55def01046a3dac32726de188a8d2f1157875\tGOOD\tepyc8:/srv/opentallas-scratch2/claude/QC-R3-VISUAL/sta_ov/ov_slw_st_a_v2__clf4365a62.png\t0ad8b8df67043112dc8002059f38dc2eb7c616e4fe16faa7d4e8e385d13a1792\tQC-R3-VISUAL\tPLACE-ONLY PROBE SCOPE, independent of QC-R3-STA. Opened my overlay of the exact STA gate1 form (plan b7b9ffca04b7 = 77f2 + ft_slots.lane_mono; this type differs from 77f2 only in ft_slots: cws0 and x_ctl_fw get lane_mono, no geometry moved). 622x1339 um, 14 macros (4 W cores, 4 E, landing-ring macros under their bands), 399 taps, 0 on macro. hc0 explicit-site chain b_hw_ctl_hc0: 5 stations x 1574 per-bit sites, 0 outside, 0 on macro, 0 duplicate, per-bit hop max 363.8/393.8/335.3/327.1 um (all under 405); x_fw_ctl 298.9, rs_s0 358.6, rs_s1 364.1, x_fe_o 288.6. FINDINGS, not blockers for place-only: C-LEG405 SRC-NOT-AT-LEAF x_ctl_o first leg 429.8 um (stock REACH GATE 1 + AIM 1; QC-R3-LEG405 row 1); STALE-EXPORT-TAP 4 fclk_out on a source tap 568-668 um from the pin (repoint row READY, not in this plan); ADV-SLOT-GAP 5; station 2 of the hc0 chain sits in the 128 um channel between the two lower W cores (watch density there).",
+    "2026-11-29T00:34:53-08:00\tqwen_compute\tslw_st_a_v2__clf4365a62\t4037bba3ccc7ce6ddde79aa897d9fb2c5341e46beeaf83b76e63074c30dac1ef\tGOOD\tepyc7:/srv/opentallas-scratch2/claude/REVIEW-NOW-QC/pl/type_slw_st_a_v2__clf4365a62.png\t965ab2aaca8911cf608bd7207dbec11db06a70fa81d04f1a02f9ae13f236924a\tREVIEW-NOW-QC\t77f2 plan_lean render viewed; place-only probe scope only: reach gate 0 legs over 405 um, no overlaps, no out-of-outline. Placed geometry, GRT and timing remain to be read from the probe.",
+    "2026-11-29T00:36:21-08:00\tqwen_compute\tslw_st_a_v2__clf4365a62\tf9b9f72e759147212a28d64f53c72905a9843d2ab37f775bc7dacd50f65b22f0\tGOOD\tepyc7:/srv/opentallas-scratch2/claude/REVIEW-NOW-QC/pl/type_slw_st_a_v2__clf4365a62.png\t965ab2aaca8911cf608bd7207dbec11db06a70fa81d04f1a02f9ae13f236924a\tREVIEW-NOW-QC\t77f2 plan_lean render viewed (run-item refreshed form); place-only probe scope only: reach gate 0 legs over 405 um, no overlaps, no out-of-outline; placed geometry/GRT/timing read from the probe."
+   ],
+   "name": "qwen_compute/slw_st_a_v2__clf4365a62/qwen_compute_slw_st_a_v2__clf4365a62_1129003436",
+   "overlay_sha256": "",
+   "plan_sha256": "77f2cc98f6622fc1b719174e674ae63be97d8ca85f64cd643250527f3cb96f6c",
+   "respell": [],
+   "spec": {
+    "bind_mem_gb": 48,
+    "bind_stream_launch": true,
+    "canonical_topology_prepare": true,
+    "cell_check": true,
+    "cland_pinslot": "all",
+    "core_kit": {},
+    "crit": false,
+    "dedup_group": "",
+    "die": "qwen_compute",
+    "event": "qc_2100_combined_77f2_1126",
+    "gen_args": [
+     "--hold-ff-margin",
+     "0",
+     "--max-wire-um",
+     "120",
+     "--clock-landing",
+     "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_c9_integrated_next_1126/physical/die_plan/qwen_compute/qc_start_1106/runtime/zz_sidecar_n46r4_final_preview.json",
+     "--gpl-plain",
+     "slw_st_a_v2__clf4365a62",
+     "--dpl-diamond",
+     "slw_st_a_v2__clf4365a62"
+    ],
+    "gen_env": {
+     "OT_CELL_WAIVER": "r703",
+     "OT_CLAND_STRIP_DENS": "1.0",
+     "OT_CONS_KIT": "1",
+     "OT_CONS_MAX_LAYER": "M9",
+     "OT_CONS_STRIP_ROWS": "1",
+     "OT_CONS_UTIL": "0.25",
+     "OT_CORE_TAP_REACH_UM": "0",
+     "OT_CTS_NO_NDR": "1",
+     "OT_FLOW_TAG": "flow-20261108-ef-qc",
+     "OT_GEN_M8_GRANT": "1",
+     "OT_GPL_SPARSE_UTIL": "0.10",
+     "OT_GRT_ALLOW_CONGESTION": "1",
+     "OT_GRT_NONPORT_HOLD": "1",
+     "OT_GRT_POST_MAX_S": "0",
+     "OT_HOLD_STOP_PS": "-1000000",
+     "OT_MAX_BUFFER_PERCENT": "100",
+     "OT_PGCAP": "1",
+     "OT_PG_DIE_PHASE": "1",
+     "OT_PG_PIN_CHECK": "1",
+     "OT_PG_TRACK_TRUTH": "1",
+     "OT_PLACE_MAX_FANOUT": "64",
+     "OT_PREGRT_FF_HOLD_AUTO": "-1",
+     "OT_TT_SETUP_REPAIR": "both"
+    },
+    "gen_host": "epyc7",
+    "gen_mem_gb": 16,
+    "geom_advisory": true,
+    "geom_grt_wall_s": 600,
+    "geom_mem_gb": 24,
+    "geom_waivers": {},
+    "goal": "grt",
+    "host_caps": {},
+    "hosts": [
+     "epyc7",
+     "intel1",
+     "epyc8"
+    ],
+    "hub": "intel2",
+    "item": "slw_st_a_v2__clf4365a62",
+    "kind": "type",
+    "kit_rtl": {
+     "asbuilt": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126/physical/die_plan/qwen_compute/qc_start_1106/runtime/asbuilt_c1p_1125.json",
+     "bind_out": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126_bind_1127093611",
+     "mode": "bind",
+     "note": "Strict exact 77f2 bind with unchanged retained elaboration, E8 QC-INT-R2 publication scope.",
+     "note_codex_qc4": "Exact cached-asbuilt strict bind replay --strict RC0 01:31:36 PST,377parts119types1921crossings790393bits,n_errors0/unbound0/undriven0; no verify/elab rerun. Fresh output /srv/opentallas-scratch2/claude/codex-watch-qc-1107/bind_strict. Compound private assembly base main0290971a0fd + approved overlayee1cea45f143; resulting tree661bf2ad9c. Branch pin identifies approved event, not entire assembly. Type/module AUTO-RESIGN holds enforce uncredited status until integration/current-tag re-sign/source qualification.",
+     "note_kvbr1": "KV-BIND-REGEN-1 2026-11-12 03:06 PST: kit asbuilt -> runtime/asbuilt_sw2_pv_bound5ef1.json = byte copy of the manifest the s27 bind was made with (kw43/src_qcsw2_hc0_por15c asbuilt_sw2_pv.json sha 5ef173b0f491, the s25/s26 manifest), placed in the s27 tree so the clock table resolves to sidecar 27b0eca895ef; bind_matches 123/123. The tree's asbuilt_sw2_pv.json (ad39098247af, + DIE-QC-97 st_b substitute_inst) does NOT bind strictly: rebind kw45/qcs27in/bind_s27_ab27 RC 1, 30 R8_STALE on dvs_W5 (land_r8 table depth 10 vs bound 11 after the mrep substitution). Revert: kit_rtl_prev_kvbr1."
+    },
+    "kit_rtl_mem_gb": 8,
+    "kit_self_contained": "copy",
+    "launch_plan_review_required": true,
+    "lint_mem_gb": 8,
+    "ot_run": "/home/ubuntu/.local/lib/kw44/ot-run-wave",
+    "place_mem_gb": 48,
+    "place_prefer": [
+     "epyc7",
+     "epyc8",
+     "intel1"
+    ],
+    "place_spill": true,
+    "place_spill_hosts": [
+     "epyc7"
+    ],
+    "place_threads": 8,
+    "plan": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126/physical/die_plan/qwen_compute/plan_of_record/zz_qc_forms_e_next_1126.json",
+    "preflight_args": [
+     "--contract"
+    ],
+    "private": {
+     "created": "2026-11-29 00:34 PST",
+     "lane": "REVIEW-NOW-QC",
+     "of": "qwen_compute/slw_st_a_v2__clf4365a62",
+     "plan_derived": [],
+     "rt_floor": {
+      "exempt": "",
+      "floor": "6d2e187f0d65",
+      "floor_source": "kit_wave.json min_rt",
+      "sha": "7c67033baee21d9f2328dc5be4db9dfde6ed5bcb",
+      "verdict": "OK",
+      "why": "made after the floor"
+     },
+     "wave_env": {
+      "OT_CELL_WAIVER": "r703",
+      "OT_CLAND_STRIP_DENS": "1.0",
+      "OT_CONS_KIT": "1",
+      "OT_CONS_MAX_LAYER": "M9",
+      "OT_CONS_STRIP_ROWS": "1",
+      "OT_CONS_UTIL": "0.25",
+      "OT_CORE_TAP_REACH_UM": "0",
+      "OT_CTS_NO_NDR": "1",
+      "OT_FLOW_TAG": "flow-20261108-ef-qc",
+      "OT_GEN_M8_GRANT": "1",
+      "OT_GPL_SPARSE_UTIL": "0.10",
+      "OT_GRT_ALLOW_CONGESTION": "1",
+      "OT_GRT_NONPORT_HOLD": "1",
+      "OT_GRT_POST_MAX_S": "0",
+      "OT_HOLD_STOP_PS": "-1000000",
+      "OT_MAX_BUFFER_PERCENT": "100",
+      "OT_PGCAP": "1",
+      "OT_PG_DIE_PHASE": "1",
+      "OT_PG_PIN_CHECK": "1",
+      "OT_PG_TRACK_TRUTH": "1",
+      "OT_PLACE_MAX_FANOUT": "64",
+      "OT_PREGRT_FF_HOLD_AUTO": "-1",
+      "OT_TT_SETUP_REPAIR": "both"
+     },
+     "wave_env_sha": "02492d8d427f1323",
+     "wave_gen_args": [
+      "--hold-ff-margin",
+      "0",
+      "--max-wire-um",
+      "120",
+      "--clock-landing",
+      "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_c9_integrated_next_1126/physical/die_plan/qwen_compute/qc_start_1106/runtime/zz_sidecar_n46r4_final_preview.json",
+      "--gpl-plain",
+      "slw_st_a_v2__clf4365a62",
+      "--dpl-diamond",
+      "slw_st_a_v2__clf4365a62"
+     ],
+     "wave_plan": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126/physical/die_plan/qwen_compute/plan_of_record/zz_qc_forms_e_next_1126.json",
+     "wave_src": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126"
+    },
+    "prov_first_re": "",
+    "queue_src": "main@eb1e73448bd042684261a13c50cd0fb5ce21a513",
+    "relay_bay_re": "^sl[ew]_(?:stm|fw|fe)_v\\d",
+    "roam_hosts": [
+     "epyc7"
+    ],
+    "root": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_1126",
+    "src": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126",
+    "src_base": "",
+    "src_manifest": "True",
+    "src_manifest_hash": "fef5070a135ad62b5d25217171f0d769e8e7ff7ab232060f4eafa02125db14d1",
+    "src_overlay": "",
+    "src_sha": "eb1e73448bd042684261a13c50cd0fb5ce21a513",
+    "tools_rt": "/srv/opentallas-scratch2/claude/rt/7c67033baee2",
+    "tools_sha": "7c67033baee21d9f2328dc5be4db9dfde6ed5bcb",
+    "work": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_1126/private/REVIEW-NOW-QC/slw_st_a_v2__clf4365a62_1129003412"
+   }
+  },
+  {
+   "expect": "GOOD",
+   "ledger": [
+    "2026-11-27T12:31:55-08:00\tqwen_compute\tslw_su_c__cl19bb38ef\t5603e15f68b1f3a739137402260289a6cd0bf19c0951f859ac8e462d92cda953\tGOOD\tintel2:/home/ubuntu/QC-R3-SULANE-img/p9_native_taps.png\t24faea0c608eb07138a366ecace3740b85eb05e33db4313fb598a678db529d48\tQC-R3-SULANE-REVIEW1\tIndependent opus review of p9 tap geometry (25b7 lineage): West loads 966/951 sinks, span 152/184 um within 1000/200, no tap clearly inside macro body; caveats: cl19bb38ef tap near bt east edge (~1140,610) needs numeric check, cl92142dac span 92pct of limit, no West station-chain plot reviewed; place-only probe only",
+    "2026-11-29T00:33:46-08:00\tqwen_compute\tslw_su_c__cl19bb38ef\t8fd4f25a00541aa87d91f06edf33950111426d2fd642ab487a82c0d48a5e8ea6\tGOOD\tepyc7:/srv/opentallas-scratch2/claude/REVIEW-NOW-QC/pl/type_slw_su_c__cl19bb38ef.png\t823285743a50010fc921be40d285552ed0cf5af077e36a2cd494ae625e3ad17d\tREVIEW-NOW-QC\t77f2 plan_lean render viewed; place-only probe scope only: reach gate 0 legs over 405 um, no overlaps, no out-of-outline. Placed geometry, GRT and timing remain to be read from the probe.",
+    "2026-11-29T00:36:24-08:00\tqwen_compute\tslw_su_c__cl19bb38ef\td21aea69eee0f9813f08fcb75fbd3ad99813f7f9d44ff711e9ffb392bd9fcc0d\tGOOD\tepyc7:/srv/opentallas-scratch2/claude/REVIEW-NOW-QC/pl/type_slw_su_c__cl19bb38ef.png\t823285743a50010fc921be40d285552ed0cf5af077e36a2cd494ae625e3ad17d\tREVIEW-NOW-QC\t77f2 plan_lean render viewed (run-item refreshed form); place-only probe scope only: reach gate 0 legs over 405 um, no overlaps, no out-of-outline; placed geometry/GRT/timing read from the probe."
+   ],
+   "name": "qwen_compute/slw_su_c__cl19bb38ef/qwen_compute_slw_su_c__cl19bb38ef_1129003422",
+   "overlay_sha256": "",
+   "plan_sha256": "77f2cc98f6622fc1b719174e674ae63be97d8ca85f64cd643250527f3cb96f6c",
+   "respell": [
+    [
+     "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126_postbind_1127090641/",
+     "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126/"
+    ]
+   ],
+   "spec": {
+    "bind_mem_gb": 48,
+    "bind_stream_launch": true,
+    "canonical_topology_prepare": true,
+    "cell_check": true,
+    "cland_pinslot": "all",
+    "core_kit": {},
+    "crit": false,
+    "dedup_group": "",
+    "die": "qwen_compute",
+    "event": "qc_2100_combined_77f2_1126",
+    "gen_args": [
+     "--hold-ff-margin",
+     "0",
+     "--max-wire-um",
+     "120",
+     "--clock-landing",
+     "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126_postbind_1127090641/physical/die_plan/qwen_compute/qc_start_1106/runtime/zz_sidecar_n46r4_final_preview.json"
+    ],
+    "gen_env": {
+     "OT_CELL_WAIVER": "r703",
+     "OT_CLAND_STRIP_DENS": "1.0",
+     "OT_CORE_TAP_REACH_UM": "0",
+     "OT_FLOW_TAG": "flow-20261108-ef-qc",
+     "OT_GEN_M8_GRANT": "1",
+     "OT_GPL_SPARSE_UTIL": "0.10",
+     "OT_GRT_ALLOW_CONGESTION": "1",
+     "OT_GRT_NONPORT_HOLD": "1",
+     "OT_GRT_POST_MAX_S": "0",
+     "OT_GRT_TRANSITION_MODE": "edge_outline",
+     "OT_HOLD_STOP_PS": "-1000000",
+     "OT_KW43_FIX": "ccf792c10b63",
+     "OT_MAX_BUFFER_PERCENT": "100",
+     "OT_PAD_CHAIN_SITE": "auto",
+     "OT_PGCAP": "1",
+     "OT_PG_DIE_PHASE": "1",
+     "OT_PG_PIN_CHECK": "1",
+     "OT_PG_TRACK_TRUTH": "1",
+     "OT_PLACE_MAX_FANOUT": "64",
+     "OT_PREGRT_FF_HOLD_AUTO": "-1",
+     "OT_TT_SETUP_REPAIR": "both"
+    },
+    "gen_host": "epyc8",
+    "gen_mem_gb": 16,
+    "geom_advisory": true,
+    "geom_grt_wall_s": 600,
+    "geom_mem_gb": 24,
+    "geom_waivers": {},
+    "goal": "grt",
+    "host_caps": {},
+    "hosts": [
+     "epyc8",
+     "intel1",
+     "epyc7"
+    ],
+    "hub": "intel2",
+    "item": "slw_su_c__cl19bb38ef",
+    "kind": "type",
+    "kit_rtl": {
+     "asbuilt": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126_postbind_1127090641/physical/die_plan/qwen_compute/qc_start_1106/runtime/asbuilt_c1p_1125.json",
+     "bind_out": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126_bind_1127093611",
+     "mode": "bind",
+     "note": "Strict exact 77f2 bind with unchanged retained elaboration, E8 QC-INT-R2 publication scope.",
+     "note_codex_qc4": "Exact cached-asbuilt strict bind replay --strict RC0 01:31:36 PST,377parts119types1921crossings790393bits,n_errors0/unbound0/undriven0; no verify/elab rerun. Fresh output /srv/opentallas-scratch2/claude/codex-watch-qc-1107/bind_strict. Compound private assembly base main0290971a0fd + approved overlayee1cea45f143; resulting tree661bf2ad9c. Branch pin identifies approved event, not entire assembly. Type/module AUTO-RESIGN holds enforce uncredited status until integration/current-tag re-sign/source qualification.",
+     "note_kvbr1": "KV-BIND-REGEN-1 2026-11-12 03:06 PST: kit asbuilt -> runtime/asbuilt_sw2_pv_bound5ef1.json = byte copy of the manifest the s27 bind was made with (kw43/src_qcsw2_hc0_por15c asbuilt_sw2_pv.json sha 5ef173b0f491, the s25/s26 manifest), placed in the s27 tree so the clock table resolves to sidecar 27b0eca895ef; bind_matches 123/123. The tree's asbuilt_sw2_pv.json (ad39098247af, + DIE-QC-97 st_b substitute_inst) does NOT bind strictly: rebind kw45/qcs27in/bind_s27_ab27 RC 1, 30 R8_STALE on dvs_W5 (land_r8 table depth 10 vs bound 11 after the mrep substitution). Revert: kit_rtl_prev_kvbr1."
+    },
+    "kit_rtl_mem_gb": 8,
+    "kit_self_contained": "copy",
+    "launch_plan_review_required": true,
+    "lint_mem_gb": 8,
+    "ot_run": "/home/ubuntu/.local/lib/kw44/ot-run-wave",
+    "place_mem_gb": 48,
+    "place_prefer": [
+     "epyc8",
+     "intel1"
+    ],
+    "place_spill": true,
+    "place_spill_hosts": [
+     "epyc8"
+    ],
+    "place_threads": 8,
+    "plan": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126/physical/die_plan/qwen_compute/plan_of_record/zz_qc_forms_e_next_1126.json",
+    "preflight_args": [
+     "--contract"
+    ],
+    "private": {
+     "bind_landing_repair": {
+      "asbuilt": {
+       "bind": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126_postbind_1127090641/physical/die_plan/qwen_compute/qc_start_1106/runtime/asbuilt_c1p_1125.json",
+       "wave": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126/physical/die_plan/qwen_compute/qc_start_1106/runtime/asbuilt_c1p_1125.json"
+      },
+      "bind_out": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126_bind_1127093611",
+      "clock_landing": {
+       "bind": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126_postbind_1127090641/physical/die_plan/qwen_compute/qc_start_1106/runtime/zz_sidecar_n46r4_final_preview.json",
+       "wave": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_c9_integrated_next_1126/physical/die_plan/qwen_compute/qc_start_1106/runtime/zz_sidecar_n46r4_final_preview.json"
+      },
+      "read_on": "epyc8"
+     },
+     "created": "2026-11-29 00:34 PST",
+     "lane": "REVIEW-NOW-QC",
+     "of": "qwen_compute/slw_su_c__cl19bb38ef",
+     "plan_derived": [],
+     "prov_views": {
+      "from": "wave launch rule (prov_item + prov_spec) on plan /srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126/physical/die_plan/qwen_compute/plan_of_record/zz_qc_forms_e_next_1126.json",
+      "modules": [
+       "qfd_dv_s8x_btab",
+       "qfd_dv_s8x_prog"
+      ]
+     },
+     "rt_floor": {
+      "exempt": "",
+      "floor": "6d2e187f0d65",
+      "floor_source": "kit_wave.json min_rt",
+      "sha": "7c67033baee21d9f2328dc5be4db9dfde6ed5bcb",
+      "verdict": "OK",
+      "why": "made after the floor"
+     },
+     "wave_env": {
+      "OT_CELL_WAIVER": "r703",
+      "OT_CLAND_STRIP_DENS": "1.0",
+      "OT_CORE_TAP_REACH_UM": "0",
+      "OT_FLOW_TAG": "flow-20261108-ef-qc",
+      "OT_GEN_M8_GRANT": "1",
+      "OT_GPL_SPARSE_UTIL": "0.10",
+      "OT_GRT_ALLOW_CONGESTION": "1",
+      "OT_GRT_NONPORT_HOLD": "1",
+      "OT_GRT_POST_MAX_S": "0",
+      "OT_GRT_TRANSITION_MODE": "edge_outline",
+      "OT_HOLD_STOP_PS": "-1000000",
+      "OT_KW43_FIX": "ccf792c10b63",
+      "OT_MAX_BUFFER_PERCENT": "100",
+      "OT_PAD_CHAIN_SITE": "auto",
+      "OT_PGCAP": "1",
+      "OT_PG_DIE_PHASE": "1",
+      "OT_PG_PIN_CHECK": "1",
+      "OT_PG_TRACK_TRUTH": "1",
+      "OT_PLACE_MAX_FANOUT": "64",
+      "OT_PREGRT_FF_HOLD_AUTO": "-1",
+      "OT_TT_SETUP_REPAIR": "both"
+     },
+     "wave_env_sha": "84470ddc2fc64de3",
+     "wave_gen_args": [
+      "--hold-ff-margin",
+      "0",
+      "--max-wire-um",
+      "120",
+      "--clock-landing",
+      "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_c9_integrated_next_1126/physical/die_plan/qwen_compute/qc_start_1106/runtime/zz_sidecar_n46r4_final_preview.json"
+     ],
+     "wave_plan": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126/physical/die_plan/qwen_compute/plan_of_record/zz_qc_forms_e_next_1126.json",
+     "wave_src": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126"
+    },
+    "prov_first_re": "",
+    "prov_views": {
+     "cands": {
+      "qfd_dv_s8x_btab": [
+       {
+        "dir": "/srv/opentallas-scratch2/claude/qct13/views/qfd_dv_s8x_btab",
+        "host": "intel2",
+        "job": "COUNTED qfd_dv_s8x_btab dq92 resign_ed QC-TYPES-13 export_view"
+       }
+      ],
+      "qfd_dv_s8x_prog": [
+       {
+        "dir": "/srv/opentallas-scratch2/claude/qct13/views/qfd_dv_s8x_prog",
+        "host": "intel2",
+        "job": "COUNTED qfd_dv_s8x_prog dq92 resign_ed QC-TYPES-13 export_view"
+       }
+      ]
+     },
+     "modules": [
+      "qfd_dv_s8x_btab",
+      "qfd_dv_s8x_prog"
+     ]
+    },
+    "queue_src": "main@eb1e73448bd042684261a13c50cd0fb5ce21a513",
+    "relay_bay_re": "^sl[ew]_(?:stm|fw|fe)_v\\d",
+    "roam_hosts": [
+     "epyc8"
+    ],
+    "root": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_1126",
+    "src": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126",
+    "src_base": "",
+    "src_manifest": "True",
+    "src_manifest_hash": "fef5070a135ad62b5d25217171f0d769e8e7ff7ab232060f4eafa02125db14d1",
+    "src_overlay": "",
+    "src_sha": "eb1e73448bd042684261a13c50cd0fb5ce21a513",
+    "tools_rt": "/srv/opentallas-scratch2/claude/rt/7c67033baee2",
+    "tools_sha": "7c67033baee21d9f2328dc5be4db9dfde6ed5bcb",
+    "work": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_1126/private/REVIEW-NOW-QC/slw_su_c__cl19bb38ef_1129003403"
+   }
+  },
+  {
+   "expect": "GOOD",
+   "ledger": [
+    "2026-11-28T22:25:38-08:00\tqwen_compute\tsle_fw_v2__cl69f5e854\tbc815f3311bddb54fd518c6cad9f1f8ea63a11f1a92b34c8bc363a0efb724d8b\tGOOD\tepyc7:/srv/opentallas-scratch2/claude/REVIEW-NOW-QC/pl/type_sle_fw_v2__cl69f5e854.png\tb229b041c15d6bd1db6528a5557a8955a078e01abe846cd939a255726b7b91cd\tREVIEW-NOW-QC\t77f2 plan_lean render viewed; place-only probe scope only: reach gate 0 legs over 405 um, no overlaps, no out-of-outline. Placed geometry, GRT and timing remain to be read from the probe.",
+    "2026-11-28T22:26:21-08:00\tqwen_compute\tsle_fw_v2__cl69f5e854\tcb172ed69a37541620412101921ab53ca2b9dd6dd62b3d2e8d6e8f8def974dfd\tGOOD\tepyc7:/srv/opentallas-scratch2/claude/REVIEW-NOW-QC/pl/type_sle_fw_v2__cl69f5e854.png\tb229b041c15d6bd1db6528a5557a8955a078e01abe846cd939a255726b7b91cd\tREVIEW-NOW-QC\t77f2 plan_lean render viewed (run-item refreshed form); place-only probe scope only: reach gate 0 legs over 405 um, no overlaps, no out-of-outline; placed geometry/GRT/timing read from the probe.",
+    "2026-11-28T22:26:22-08:00\tqwen_compute\tsle_fw_v2__cl69f5e854\tcb172ed69a37541620412101921ab53ca2b9dd6dd62b3d2e8d6e8f8def974dfd\tGOOD\tepyc7:/srv/opentallas-scratch2/claude/REVIEW-NOW-QC/pl/type_sle_fw_v2__cl69f5e854.png\tb229b041c15d6bd1db6528a5557a8955a078e01abe846cd939a255726b7b91cd\tREVIEW-NOW-QC\t77f2 plan_lean render viewed (run-item refreshed form); place-only probe scope only: reach gate 0 legs over 405 um, no overlaps, no out-of-outline; placed geometry/GRT/timing read from the probe.",
+    "2026-11-28T23:08:17-08:00\tqwen_compute\tsle_fw_v2__cl69f5e854\ta2ecc8b5a5528e02cbc7b21ab64bb078944b605a7295c5003b48a782b15d180e\tGOOD\tepyc7:/srv/opentallas-scratch2/claude/REVIEW-NOW-QC/pl/type_sle_fw_v2__cl69f5e854.png\tb229b041c15d6bd1db6528a5557a8955a078e01abe846cd939a255726b7b91cd\tREVIEW-NOW-QC\t77f2 plan_lean render viewed (run-item refreshed form); place-only probe scope only: reach gate 0 legs over 405 um, no overlaps, no out-of-outline; placed geometry/GRT/timing read from the probe."
+   ],
+   "name": "qwen_compute/sle_fw_v2__cl69f5e854/qwen_compute_sle_fw_v2__cl69f5e854_1128230718",
+   "overlay_sha256": "",
+   "plan_sha256": "77f2cc98f6622fc1b719174e674ae63be97d8ca85f64cd643250527f3cb96f6c",
+   "respell": [
+    [
+     "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126/",
+     "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126_postbind_1127090641/"
+    ]
+   ],
+   "spec": {
+    "bind_mem_gb": 48,
+    "bind_stream_launch": true,
+    "canonical_topology_prepare": true,
+    "cell_check": true,
+    "cland_pinslot": "all",
+    "core_kit": {},
+    "crit": false,
+    "dedup_group": "",
+    "die": "qwen_compute",
+    "event": "qc_2100_combined_77f2_1126",
+    "gen_args": [
+     "--hold-ff-margin",
+     "0",
+     "--max-wire-um",
+     "120",
+     "--clock-landing",
+     "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126/physical/die_plan/qwen_compute/qc_start_1106/runtime/zz_sidecar_n46r4_final_preview.json",
+     "--gpl-plain",
+     "sle_fw_v2__cl69f5e854"
+    ],
+    "gen_env": {
+     "OT_CELL_WAIVER": "r703",
+     "OT_CLAND_STRIP_DENS": "1.0",
+     "OT_CORE_TAP_REACH_UM": "0",
+     "OT_FLOW_TAG": "flow-20261108-ef-qc",
+     "OT_GEN_M8_GRANT": "1",
+     "OT_GPL_SPARSE_UTIL": "0.10",
+     "OT_GRT_ALLOW_CONGESTION": "1",
+     "OT_GRT_NONPORT_HOLD": "1",
+     "OT_GRT_POST_MAX_S": "0",
+     "OT_HOLD_STOP_PS": "-1000000",
+     "OT_MAX_BUFFER_PERCENT": "100",
+     "OT_PGCAP": "1",
+     "OT_PG_DIE_PHASE": "1",
+     "OT_PG_PIN_CHECK": "1",
+     "OT_PG_TRACK_TRUTH": "1",
+     "OT_PLACE_MAX_FANOUT": "64",
+     "OT_PREGRT_FF_HOLD_AUTO": "-1",
+     "OT_TT_SETUP_REPAIR": "both"
+    },
+    "gen_host": "epyc7",
+    "gen_mem_gb": 16,
+    "geom_advisory": true,
+    "geom_grt_wall_s": 600,
+    "geom_mem_gb": 24,
+    "geom_waivers": {},
+    "goal": "geom",
+    "host_caps": {},
+    "hosts": [
+     "epyc7",
+     "intel1",
+     "epyc8"
+    ],
+    "hub": "intel2",
+    "item": "sle_fw_v2__cl69f5e854",
+    "kind": "type",
+    "kit_rtl": {
+     "asbuilt": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126/physical/die_plan/qwen_compute/qc_start_1106/runtime/asbuilt_c1p_1125.json",
+     "bind_out": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126_bind_1127093611",
+     "mode": "bind",
+     "note": "Strict exact 77f2 bind with unchanged retained elaboration, E8 QC-INT-R2 publication scope.",
+     "note_codex_qc4": "Exact cached-asbuilt strict bind replay --strict RC0 01:31:36 PST,377parts119types1921crossings790393bits,n_errors0/unbound0/undriven0; no verify/elab rerun. Fresh output /srv/opentallas-scratch2/claude/codex-watch-qc-1107/bind_strict. Compound private assembly base main0290971a0fd + approved overlayee1cea45f143; resulting tree661bf2ad9c. Branch pin identifies approved event, not entire assembly. Type/module AUTO-RESIGN holds enforce uncredited status until integration/current-tag re-sign/source qualification.",
+     "note_kvbr1": "KV-BIND-REGEN-1 2026-11-12 03:06 PST: kit asbuilt -> runtime/asbuilt_sw2_pv_bound5ef1.json = byte copy of the manifest the s27 bind was made with (kw43/src_qcsw2_hc0_por15c asbuilt_sw2_pv.json sha 5ef173b0f491, the s25/s26 manifest), placed in the s27 tree so the clock table resolves to sidecar 27b0eca895ef; bind_matches 123/123. The tree's asbuilt_sw2_pv.json (ad39098247af, + DIE-QC-97 st_b substitute_inst) does NOT bind strictly: rebind kw45/qcs27in/bind_s27_ab27 RC 1, 30 R8_STALE on dvs_W5 (land_r8 table depth 10 vs bound 11 after the mrep substitution). Revert: kit_rtl_prev_kvbr1."
+    },
+    "kit_rtl_mem_gb": 8,
+    "kit_self_contained": "copy",
+    "launch_plan_review_required": true,
+    "lint_mem_gb": 8,
+    "ot_run": "/home/ubuntu/.local/lib/kw44/ot-run-wave",
+    "place_mem_gb": 48,
+    "place_prefer": [
+     "epyc7",
+     "epyc8",
+     "intel1"
+    ],
+    "place_spill": true,
+    "place_spill_hosts": [
+     "epyc7"
+    ],
+    "place_threads": 8,
+    "plan": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126/physical/die_plan/qwen_compute/plan_of_record/zz_qc_forms_e_next_1126.json",
+    "preflight_args": [
+     "--contract"
+    ],
+    "private": {
+     "bind_landing_repair": {
+      "asbuilt": {
+       "bind": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126/physical/die_plan/qwen_compute/qc_start_1106/runtime/asbuilt_c1p_1125.json",
+       "wave": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126/physical/die_plan/qwen_compute/qc_start_1106/runtime/asbuilt_c1p_1125.json"
+      },
+      "bind_out": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126_bind_1127093611",
+      "clock_landing": {
+       "bind": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126/physical/die_plan/qwen_compute/qc_start_1106/runtime/zz_sidecar_n46r4_final_preview.json",
+       "wave": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_c9_integrated_next_1126/physical/die_plan/qwen_compute/qc_start_1106/runtime/zz_sidecar_n46r4_final_preview.json"
+      },
+      "read_on": "epyc7"
+     },
+     "created": "2026-11-28 23:06 PST",
+     "lane": "REVIEW-NOW-QC",
+     "of": "qwen_compute/sle_fw_v2__cl69f5e854",
+     "plan_derived": [],
+     "rt_floor": {
+      "exempt": "",
+      "floor": "6d2e187f0d65",
+      "floor_source": "kit_wave.json min_rt",
+      "sha": "7c67033baee21d9f2328dc5be4db9dfde6ed5bcb",
+      "verdict": "OK",
+      "why": "made after the floor"
+     },
+     "wave_env": {
+      "OT_CELL_WAIVER": "r703",
+      "OT_CLAND_STRIP_DENS": "1.0",
+      "OT_CORE_TAP_REACH_UM": "0",
+      "OT_FLOW_TAG": "flow-20261108-ef-qc",
+      "OT_GEN_M8_GRANT": "1",
+      "OT_GPL_SPARSE_UTIL": "0.10",
+      "OT_GRT_ALLOW_CONGESTION": "1",
+      "OT_GRT_NONPORT_HOLD": "1",
+      "OT_GRT_POST_MAX_S": "0",
+      "OT_HOLD_STOP_PS": "-1000000",
+      "OT_MAX_BUFFER_PERCENT": "100",
+      "OT_PGCAP": "1",
+      "OT_PG_DIE_PHASE": "1",
+      "OT_PG_PIN_CHECK": "1",
+      "OT_PG_TRACK_TRUTH": "1",
+      "OT_PLACE_MAX_FANOUT": "64",
+      "OT_PREGRT_FF_HOLD_AUTO": "-1",
+      "OT_TT_SETUP_REPAIR": "both"
+     },
+     "wave_env_sha": "a4afb6d5c62725a9",
+     "wave_gen_args": [
+      "--hold-ff-margin",
+      "0",
+      "--max-wire-um",
+      "120",
+      "--clock-landing",
+      "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_c9_integrated_next_1126/physical/die_plan/qwen_compute/qc_start_1106/runtime/zz_sidecar_n46r4_final_preview.json",
+      "--gpl-plain",
+      "sle_fw_v2__cl69f5e854"
+     ],
+     "wave_plan": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126/physical/die_plan/qwen_compute/plan_of_record/zz_qc_forms_e_next_1126.json",
+     "wave_src": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126"
+    },
+    "prov_first_re": "",
+    "queue_src": "main@eb1e73448bd042684261a13c50cd0fb5ce21a513",
+    "relay_bay_re": "^sl[ew]_(?:stm|fw|fe)_v\\d",
+    "roam_hosts": [
+     "epyc7"
+    ],
+    "root": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_1126",
+    "src": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126",
+    "src_base": "",
+    "src_manifest": "True",
+    "src_manifest_hash": "fef5070a135ad62b5d25217171f0d769e8e7ff7ab232060f4eafa02125db14d1",
+    "src_overlay": "",
+    "src_sha": "eb1e73448bd042684261a13c50cd0fb5ce21a513",
+    "tools_rt": "/srv/opentallas-scratch2/claude/rt/7c67033baee2",
+    "tools_sha": "7c67033baee21d9f2328dc5be4db9dfde6ed5bcb",
+    "work": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_1126/private/REVIEW-NOW-QC/sle_fw_v2__cl69f5e854_1128230636"
+   }
+  },
+  {
+   "expect": "GOOD",
+   "ledger": [
+    "2026-11-28T22:25:38-08:00\tqwen_compute\tsle_fw_v2__cl69f5e854\tbc815f3311bddb54fd518c6cad9f1f8ea63a11f1a92b34c8bc363a0efb724d8b\tGOOD\tepyc7:/srv/opentallas-scratch2/claude/REVIEW-NOW-QC/pl/type_sle_fw_v2__cl69f5e854.png\tb229b041c15d6bd1db6528a5557a8955a078e01abe846cd939a255726b7b91cd\tREVIEW-NOW-QC\t77f2 plan_lean render viewed; place-only probe scope only: reach gate 0 legs over 405 um, no overlaps, no out-of-outline. Placed geometry, GRT and timing remain to be read from the probe.",
+    "2026-11-28T22:26:21-08:00\tqwen_compute\tsle_fw_v2__cl69f5e854\tcb172ed69a37541620412101921ab53ca2b9dd6dd62b3d2e8d6e8f8def974dfd\tGOOD\tepyc7:/srv/opentallas-scratch2/claude/REVIEW-NOW-QC/pl/type_sle_fw_v2__cl69f5e854.png\tb229b041c15d6bd1db6528a5557a8955a078e01abe846cd939a255726b7b91cd\tREVIEW-NOW-QC\t77f2 plan_lean render viewed (run-item refreshed form); place-only probe scope only: reach gate 0 legs over 405 um, no overlaps, no out-of-outline; placed geometry/GRT/timing read from the probe.",
+    "2026-11-28T22:26:22-08:00\tqwen_compute\tsle_fw_v2__cl69f5e854\tcb172ed69a37541620412101921ab53ca2b9dd6dd62b3d2e8d6e8f8def974dfd\tGOOD\tepyc7:/srv/opentallas-scratch2/claude/REVIEW-NOW-QC/pl/type_sle_fw_v2__cl69f5e854.png\tb229b041c15d6bd1db6528a5557a8955a078e01abe846cd939a255726b7b91cd\tREVIEW-NOW-QC\t77f2 plan_lean render viewed (run-item refreshed form); place-only probe scope only: reach gate 0 legs over 405 um, no overlaps, no out-of-outline; placed geometry/GRT/timing read from the probe.",
+    "2026-11-28T23:08:17-08:00\tqwen_compute\tsle_fw_v2__cl69f5e854\ta2ecc8b5a5528e02cbc7b21ab64bb078944b605a7295c5003b48a782b15d180e\tGOOD\tepyc7:/srv/opentallas-scratch2/claude/REVIEW-NOW-QC/pl/type_sle_fw_v2__cl69f5e854.png\tb229b041c15d6bd1db6528a5557a8955a078e01abe846cd939a255726b7b91cd\tREVIEW-NOW-QC\t77f2 plan_lean render viewed (run-item refreshed form); place-only probe scope only: reach gate 0 legs over 405 um, no overlaps, no out-of-outline; placed geometry/GRT/timing read from the probe."
+   ],
+   "name": "qwen_compute/sle_fw_v2__cl69f5e854/qwen_compute_sle_fw_v2__cl69f5e854_1128222600",
+   "overlay_sha256": "",
+   "plan_sha256": "77f2cc98f6622fc1b719174e674ae63be97d8ca85f64cd643250527f3cb96f6c",
+   "respell": [
+    [
+     "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126_postbind_1127090641/",
+     "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126/"
+    ]
+   ],
+   "spec": {
+    "bind_mem_gb": 48,
+    "bind_stream_launch": true,
+    "canonical_topology_prepare": true,
+    "cell_check": true,
+    "cland_pinslot": "all",
+    "core_kit": {},
+    "crit": false,
+    "dedup_group": "",
+    "die": "qwen_compute",
+    "event": "qc_2100_combined_77f2_1126",
+    "gen_args": [
+     "--hold-ff-margin",
+     "0",
+     "--max-wire-um",
+     "120",
+     "--clock-landing",
+     "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126_postbind_1127090641/physical/die_plan/qwen_compute/qc_start_1106/runtime/zz_sidecar_n46r4_final_preview.json",
+     "--gpl-plain",
+     "sle_fw_v2__cl69f5e854"
+    ],
+    "gen_env": {
+     "OT_CELL_WAIVER": "r703",
+     "OT_CLAND_STRIP_DENS": "1.0",
+     "OT_CORE_TAP_REACH_UM": "0",
+     "OT_FLOW_TAG": "flow-20261108-ef-qc",
+     "OT_GEN_M8_GRANT": "1",
+     "OT_GPL_SPARSE_UTIL": "0.10",
+     "OT_GRT_ALLOW_CONGESTION": "1",
+     "OT_GRT_NONPORT_HOLD": "1",
+     "OT_GRT_POST_MAX_S": "0",
+     "OT_HOLD_STOP_PS": "-1000000",
+     "OT_MAX_BUFFER_PERCENT": "100",
+     "OT_PGCAP": "1",
+     "OT_PG_DIE_PHASE": "1",
+     "OT_PG_PIN_CHECK": "1",
+     "OT_PG_TRACK_TRUTH": "1",
+     "OT_PLACE_MAX_FANOUT": "64",
+     "OT_PREGRT_FF_HOLD_AUTO": "-1",
+     "OT_TT_SETUP_REPAIR": "both"
+    },
+    "gen_host": "epyc8",
+    "gen_mem_gb": 16,
+    "geom_advisory": true,
+    "geom_grt_wall_s": 600,
+    "geom_mem_gb": 24,
+    "geom_waivers": {},
+    "goal": "geom",
+    "host_caps": {},
+    "hosts": [
+     "epyc8",
+     "intel1",
+     "epyc7"
+    ],
+    "hub": "intel2",
+    "item": "sle_fw_v2__cl69f5e854",
+    "kind": "type",
+    "kit_rtl": {
+     "asbuilt": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126_postbind_1127090641/physical/die_plan/qwen_compute/qc_start_1106/runtime/asbuilt_c1p_1125.json",
+     "bind_out": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126_bind_1127093611",
+     "mode": "bind",
+     "note": "Strict exact 77f2 bind with unchanged retained elaboration, E8 QC-INT-R2 publication scope.",
+     "note_codex_qc4": "Exact cached-asbuilt strict bind replay --strict RC0 01:31:36 PST,377parts119types1921crossings790393bits,n_errors0/unbound0/undriven0; no verify/elab rerun. Fresh output /srv/opentallas-scratch2/claude/codex-watch-qc-1107/bind_strict. Compound private assembly base main0290971a0fd + approved overlayee1cea45f143; resulting tree661bf2ad9c. Branch pin identifies approved event, not entire assembly. Type/module AUTO-RESIGN holds enforce uncredited status until integration/current-tag re-sign/source qualification.",
+     "note_kvbr1": "KV-BIND-REGEN-1 2026-11-12 03:06 PST: kit asbuilt -> runtime/asbuilt_sw2_pv_bound5ef1.json = byte copy of the manifest the s27 bind was made with (kw43/src_qcsw2_hc0_por15c asbuilt_sw2_pv.json sha 5ef173b0f491, the s25/s26 manifest), placed in the s27 tree so the clock table resolves to sidecar 27b0eca895ef; bind_matches 123/123. The tree's asbuilt_sw2_pv.json (ad39098247af, + DIE-QC-97 st_b substitute_inst) does NOT bind strictly: rebind kw45/qcs27in/bind_s27_ab27 RC 1, 30 R8_STALE on dvs_W5 (land_r8 table depth 10 vs bound 11 after the mrep substitution). Revert: kit_rtl_prev_kvbr1."
+    },
+    "kit_rtl_mem_gb": 8,
+    "kit_self_contained": "copy",
+    "launch_plan_review_required": true,
+    "lint_mem_gb": 8,
+    "ot_run": "/home/ubuntu/.local/lib/kw44/ot-run-wave",
+    "place_mem_gb": 48,
+    "place_prefer": [
+     "epyc8",
+     "intel1"
+    ],
+    "place_spill": true,
+    "place_spill_hosts": [
+     "epyc8"
+    ],
+    "place_threads": 8,
+    "plan": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126/physical/die_plan/qwen_compute/plan_of_record/zz_qc_forms_e_next_1126.json",
+    "preflight_args": [
+     "--contract"
+    ],
+    "private": {
+     "bind_landing_repair": {
+      "asbuilt": {
+       "bind": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126_postbind_1127090641/physical/die_plan/qwen_compute/qc_start_1106/runtime/asbuilt_c1p_1125.json",
+       "wave": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126/physical/die_plan/qwen_compute/qc_start_1106/runtime/asbuilt_c1p_1125.json"
+      },
+      "bind_out": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126_bind_1127093611",
+      "clock_landing": {
+       "bind": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126_postbind_1127090641/physical/die_plan/qwen_compute/qc_start_1106/runtime/zz_sidecar_n46r4_final_preview.json",
+       "wave": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_c9_integrated_next_1126/physical/die_plan/qwen_compute/qc_start_1106/runtime/zz_sidecar_n46r4_final_preview.json"
+      },
+      "read_on": "epyc8"
+     },
+     "created": "2026-11-28 22:25 PST",
+     "lane": "REVIEW-NOW-QC",
+     "of": "qwen_compute/sle_fw_v2__cl69f5e854",
+     "plan_derived": [],
+     "rt_floor": {
+      "exempt": "",
+      "floor": "6d2e187f0d65",
+      "floor_source": "kit_wave.json min_rt",
+      "sha": "7c67033baee21d9f2328dc5be4db9dfde6ed5bcb",
+      "verdict": "OK",
+      "why": "made after the floor"
+     },
+     "wave_env": {
+      "OT_CELL_WAIVER": "r703",
+      "OT_CLAND_STRIP_DENS": "1.0",
+      "OT_CORE_TAP_REACH_UM": "0",
+      "OT_FLOW_TAG": "flow-20261108-ef-qc",
+      "OT_GEN_M8_GRANT": "1",
+      "OT_GPL_SPARSE_UTIL": "0.10",
+      "OT_GRT_ALLOW_CONGESTION": "1",
+      "OT_GRT_NONPORT_HOLD": "1",
+      "OT_GRT_POST_MAX_S": "0",
+      "OT_HOLD_STOP_PS": "-1000000",
+      "OT_MAX_BUFFER_PERCENT": "100",
+      "OT_PGCAP": "1",
+      "OT_PG_DIE_PHASE": "1",
+      "OT_PG_PIN_CHECK": "1",
+      "OT_PG_TRACK_TRUTH": "1",
+      "OT_PLACE_MAX_FANOUT": "64",
+      "OT_PREGRT_FF_HOLD_AUTO": "-1",
+      "OT_TT_SETUP_REPAIR": "both"
+     },
+     "wave_env_sha": "a4afb6d5c62725a9",
+     "wave_gen_args": [
+      "--hold-ff-margin",
+      "0",
+      "--max-wire-um",
+      "120",
+      "--clock-landing",
+      "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_c9_integrated_next_1126/physical/die_plan/qwen_compute/qc_start_1106/runtime/zz_sidecar_n46r4_final_preview.json",
+      "--gpl-plain",
+      "sle_fw_v2__cl69f5e854"
+     ],
+     "wave_plan": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126/physical/die_plan/qwen_compute/plan_of_record/zz_qc_forms_e_next_1126.json",
+     "wave_src": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126"
+    },
+    "prov_first_re": "",
+    "queue_src": "main@eb1e73448bd042684261a13c50cd0fb5ce21a513",
+    "relay_bay_re": "^sl[ew]_(?:stm|fw|fe)_v\\d",
+    "roam_hosts": [
+     "epyc8"
+    ],
+    "root": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_1126",
+    "src": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126",
+    "src_base": "",
+    "src_manifest": "True",
+    "src_manifest_hash": "fef5070a135ad62b5d25217171f0d769e8e7ff7ab232060f4eafa02125db14d1",
+    "src_overlay": "",
+    "src_sha": "eb1e73448bd042684261a13c50cd0fb5ce21a513",
+    "tools_rt": "/srv/opentallas-scratch2/claude/rt/7c67033baee2",
+    "tools_sha": "7c67033baee21d9f2328dc5be4db9dfde6ed5bcb",
+    "work": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_1126/private/REVIEW-NOW-QC/sle_fw_v2__cl69f5e854_1128222545"
+   }
+  },
+  {
+   "expect": "GOOD",
+   "ledger": [
+    "2026-11-26T02:40:32-08:00\ts81_head\thd_lep0N_w\t684bc233892616ab8a51e616d80ab9f54e4d2100478842bca2294119433d90fb\tGOOD\tepyc7:/srv/opentallas-scratch2/claude/head-west/west_w10_place_1126/west_composite_review.png\t901002f501deeb2d28dc2efa4a9ef6fc8803e6cbfbe36e1d241989e88e992828\tCODEX-HEAD-WEST\tViewed exact W10 composite with new C20b mux, C49 WDATA2 seats, C50 paired t54 flops, and C51 reset copies. Scope is fresh E7 place only. Actual placed geometry and CTS remain gated.",
+    "2026-11-26T03:03:13-08:00\ts81_head\thd_lep0N\t94bae9c36aad0175f6597b4c23345332b99e43adfb6110258737fb7abcb55936\tGOOD\tepyc7:/srv/opentallas-scratch2/claude/head-east-r2/east_rx_complete_1126/lean/type_hd_lep0N.png\tf177fcac2df34b4f3b9585e3171d178d13412186369035082117151c4fb33604\tCODEX-HEAD-EAST-R2\tViewed exact b884 native lean, RX row overlay, and scoped unit_i0 corridor witnesses. Zero hard-core overlaps and zero gated reach over 405 um. Area permits the bound local helpers; analyze actual placed macro channels and timing before any route.",
+    "2026-11-26T03:22:08-08:00\ts81_head\thd_lep0N\t94bae9c36aad0175f6597b4c23345332b99e43adfb6110258737fb7abcb55936\tBAD\tepyc7:/srv/opentallas-scratch2/claude/head-east-r2/east_rx_complete_1126/lean/type_hd_lep0N.png\tf177fcac2df34b4f3b9585e3171d178d13412186369035082117151c4fb33604\tCODEX-HEAD-EAST-R2\tExact generated RX fence regexes contained literal question marks and missed the mapped naming structure. Source controller stood down before place. Corrected recipe has a separate exact review.",
+    "2026-11-26T03:22:12-08:00\ts81_head\thd_lep0N\t95c970f3cb0cc2eb378cd51a96c199fcefe30b4867aa68fd3a69978c473e4904\tGOOD\tepyc7:/srv/opentallas-scratch2/claude/head-east-r2/east_rx_regex_1126/lean/type_hd_lep0N.png\tf177fcac2df34b4f3b9585e3171d178d13412186369035082117151c4fb33604\tCODEX-HEAD-EAST-R2\tViewed fresh 7c6de full plan and RX overlay. Same 14 clear row boxes, writer and DSEL corridor. The native emitted Tcl matches all 15 intended RX patterns for bare and escaped names. Review again when actual placement exists.",
+    "2026-11-26T05:03:41-08:00\ts81_head\thd_lep0N\t852cb68351e3684d62eaa633e7edbee51fb5bae7c8d89edce49518e6de279b5e\tGOOD\tepyc7:/srv/opentallas-scratch2/claude/head-east-r2/east_rx_capacity_profile_1126/lean/type_hd_lep0N.png\t2a7d9eb52224ff923c761116417751912fe8df9ef07e8a7d8b047212e3437a09\tCODEX-HEAD-EAST-R2\tViewed exact 40e523 stock lean, combined local plan, and retained-data profile overlay. Zero gated paths over 405um and no hard-core overlaps. RX1 B3 mouth opens to 52.104um, LEPK ranks and 12 parent-tied M5 seats clear. Southeast original rows and five WEN guard sites yield projected max149.255um for all 281 START branches. Approved one E7 detailed placement only, no spill. Review the actual placed layout before later stages.",
+    "2026-11-26T05:08:43-08:00\ts81_head\thd_lep0N\t852cb68351e3684d62eaa633e7edbee51fb5bae7c8d89edce49518e6de279b5e\tBAD\tepyc7:/srv/opentallas-scratch2/claude/head-east-r2/east_rx_capacity_profile_1126/lean/type_hd_lep0N.png\t2a7d9eb52224ff923c761116417751912fe8df9ef07e8a7d8b047212e3437a09\tCODEX-HEAD-EAST-R2\tExact submitted recipe referenced a sidecar path missing in sealed source. Controller stopped at abs_inputs before GEN or any placement. Corrected sidecar recipe has a new form.",
+    "2026-11-26T05:08:46-08:00\ts81_head\thd_lep0N\t7988a6158a9773f695fdd3c5f7829e92a37e4794d5b3427941a54b2515398cb4\tGOOD\tepyc7:/srv/opentallas-scratch2/claude/head-east-r2/east_rx_capacity_profile_1126/lean/type_hd_lep0N.png\t2a7d9eb52224ff923c761116417751912fe8df9ef07e8a7d8b047212e3437a09\tCODEX-HEAD-EAST-R2\tSame exact personally viewed 40e523 plan and image hash as previous review. Only the gen argument now references its sealed sibling sidecar, proved byte-identical. Stock pre-gen absolute-input and nested JSON probe all four paths pass. The narrow southeast profile has all 281 projected START branches at or under 149.255um. One E7 place-only; re-review actual.",
+    "2026-11-26T05:58:47-08:00\ts81_head\thd_lep0N_w\td8c6385feb50fc6b5772deddb891dbbddf6880539422a1d3c2843531f88d74a4\tGOOD\tepyc7:/srv/opentallas-scratch2/claude/head-west/west_w10_combined_271_265_ck5_1126/west_b1e41_combined_source_review.png\tdbe931871bb25af284c189efad8ecbf33b09bfb5c051fbd36eb4b8533657fb95\tCODEX-HEAD-WEST\tOpened exact b1e41 combined source and whole type. Scoped FCLK alignment, sibling 271, two reset buffers and five same-tap receiver moves fit the source layout, with fresh actual guard and timing checks required. Exact E7 place-only form is held.",
+    "2026-11-26T06:49:40-08:00\ts81_head\thd_lep0N\t8473a0ee1493361959da28714326a809260e5664e39269b2c89a213c28fbb427\tGOOD\tepyc7:/srv/opentallas-scratch2/claude/head-east-r2/east_channel_pg_1126/lean/type_hd_lep0N.png\t195b72f3f1fbacc0b31992878aa56f599da91b11abb74b562935bdb8137c0c71\tCODEX-HEAD-EAST-R2\tPersonally viewed exact fed00 stock whole plan and combined corridor and PG detail. RX0 RX1 RX2 and TX3 source edits clear exact macro and reserved-region checks. Measured projection of all channel mouths max 0.944, TX3 1.222 to 0.936 and all changed direct legs max 246.453um. Native read-only reproduction verified four exact isolated M5/M6 stripe shapes and stock removal. E7 normal place only. Fresh placed PG, capacity and automated plus independently viewed exact review remain required.",
+    "2026-11-26T07:09:21-08:00\ts81_head\thd_lep0N_w\tee6c2255ce7e17a0248ae278389a0a125db0ce50fec04a4a4d7535d6c37f4616\tGOOD\tepyc7:/srv/opentallas-scratch2/claude/head-west/west_w10_pg_ck5_preparation_1126/west_pg_ck5_source_review.png\td20ea8e39b22bed336e3bcfcc2e0868b7686021b9430dcfe5d94abea654d8934\tCODEX-HEAD-WEST\tOpened the exact sealed West whole-plan and power and clock overlays. Four guarded orphan stripe cuts fit within the three reviewed windows. Same-tap receiver seats fit the retained projection. Stock PRE zero findings. One E7-only place checkpoint, with native power, exact tap census and independent actual review required.",
+    "2026-11-26T08:47:44-08:00\ts81_head\thd_lep0N\t102819d6498632b3737b749938cec829264e249fb2a5bf123e1598ddccb2f589\tGOOD\tepyc7:/srv/opentallas-scratch2/claude/head-east-r2/east_channel_rail_writer_static_1126/lean/type_hd_lep0N.png\t195b72f3f1fbacc0b31992878aa56f599da91b11abb74b562935bdb8137c0c71\tHEAD-INT-R2\tOpened exact f797 lean hd_lep0N render and the strap/WEN detail figure. Plan diff vs fed00: 30 leaves only: reserve_guard_resize=True with three lepk_i0 WEN guard seat moves (+0.108..0.216um), 12 M5 count-strap sites in two vectors (coll_i3 and lepk_i0 rows, x978-1032 y365-1007). Layout of 2 SRAM cores, stage rows and LEP column unchanged vs fed00, 0 GATE reach over 405, worst 354, 0 core overlaps, 0 ft outside outline. PG and channel fixes inherited from fed00; GPL .20/1.15 is gen_env. Approved one E7 place-only no spill.",
+    "2026-11-26T11:10:14-08:00\ts81_head\thd_lep0N_w\tdbcb4b77da4c16a4363f043da04d6f06a2aa249f218251e7618c62ab8f0f8042\tGOOD\tepyc7:/srv/opentallas-scratch2/claude/HEAD-INT-R2/west_w11/lean/type_hd_lep0N_w.png\t775e4533bac1e642688e10cc4666d798f15352f38f09642e0c7a2054d78ab7da\tHEAD-INT-R2\thd_lep0N_w ffbe77 rebased on W11 4bd6164aeb1e (plan e087653b5fcc), PROBE ONLY goal place: two hard-core pairs top/bottom with mid band, 10 SRAM slots, reach 0 GATE, 0 core overlaps, 0 out of outline, ft long 0; carried open items from FABLE-INDEP BAD on ffbe77 (FSTART/WEN cone seats, RP seat) are expected to reproduce and are not claimed fixed; no CTS/route",
+    "2026-11-26T11:38:44-08:00\ts81_head\thd_lep0N_w\t5cf0c265a4d263ae2a776905ba47e79346807dab14cd4d4fb1d19c3bbdf06312\tGOOD\tepyc7:/srv/opentallas-scratch2/claude/HEAD-INT-R2/west_w11/lean/type_hd_lep0N_w.png\t775e4533bac1e642688e10cc4666d798f15352f38f09642e0c7a2054d78ab7da\tHEAD-INT-R2\tsame plan e087653b5fcc and render as form dbcb4b77da4c; only env differs (FIRM freeze off after RSZ-3006 in run 1); probe only goal place",
+    "2026-11-26T11:48:49-08:00\ts81_head\thd_lep0N_w\t5cf0c265a4d263ae2a776905ba47e79346807dab14cd4d4fb1d19c3bbdf06312\tGOOD\tepyc7:/srv/opentallas-scratch2/claude/HEAD-INT-R2/west_w11/lean/type_hd_lep0N_w.png\t775e4533bac1e642688e10cc4666d798f15352f38f09642e0c7a2054d78ab7da\tHEAD-INT-R2\tsame plan e087653b5fcc and render as form dbcb4b77da4c; env/tools differ only (rt 526374f64b43, freeze unset); probe only goal place",
+    "2026-11-26T15:33:08-08:00\ts81_head\thd_lep0N\t2ee904dd7a16e32fb37696f6f0fed172514f68b893bebba37366d09aa66a7caa\tGOOD\tepyc11:/srv/opentallas-scratch2/claude/HEAD-EAST-R3/pv_x3/type_hd_lep0N.png\t2847167f270f98c070b0e195ee176fb66cf0f8c8f0dc37145bce591f317413be\tHEAD-EAST-R3\tx3 077286cca24d: 0 core overlaps, 0 outside outline, streets uniform >=15.38um after 27 SRAM moves, reset seats out of SRAM, worst reach 354um; G0 landing_band_core 0; watch tap crowd near (760,590) and east pinch x930-960 at probe RUDY",
+    "2026-11-26T16:18:36-08:00\ts81_head\thd_lep0N\ta47dbab12d7f7223e8a2770541bb8425718ce9bf0d5cc1550f08f7f92c8a3fe8\tGOOD\tepyc11:/srv/opentallas-scratch2/claude/HEAD-EAST-R3/pv_x3/type_hd_lep0N.png\t2847167f270f98c070b0e195ee176fb66cf0f8c8f0dc37145bce591f317413be\tCODEX-HEAD-INT-R2\tOpened exact x3 source geometry 077286cca24d. Widened SRAM aisles remain continuous, zero overlap, zero outside and no precheck gated path beyond 405um; same previously reviewed native render SHA 2847167f270f. Recomputed exact seal 9c7066d4e3df and wave_prepare/native sidecar after the prior pre-kit stale receipt. Stock path preflight 4/4. Good for one E11 no-spill placement only. Independent exact placement review and parent seam timing are still required.",
+    "2026-11-26T18:23:40-08:00\ts81_head\thd_lep0N\t7efc6dfe06227d997256a80e7ae57a93a5927b13ed98bbe14d5644f0a15c8b12\tGOOD\tepyc12:/srv/opentallas-scratch2/claude/HEAD-EAST-R3/east_writer_all_1126/east_writer_all_source.png\t8c7fb61aa4f2c2271da860ff9802d4d901b119550b391b9388b334a9e9ad9aa5\tCODEX-HEAD-EAST\tViewed complete type and exact central aisle. Three START windows clear the macro and cluster rectangles; all ten branch FIRM bounds at or below 405 um. NW tap load is a planned-bin advisory for the exact placement census. Place-only.",
+    "2026-11-26T18:32:14-08:00\ts81_head\thd_lep0N\t78530380a871c0d87f6b1bf144d49f9394b2be24efec94b2e95a0a0be6b02419\tGOOD\tepyc12:/srv/opentallas-scratch2/claude/HEAD-EAST-R3/east_wstart_1126/x3_writer_firm_source.png\t9912e22a980c4ba31dfcfecbfe56b0a1e48666fd53bf6cf6cfb695ba4bd17cb4\tCODEX-HEAD\tOpened exact 13ac full type and local overlay. FSTART fault and lightweight three-hop paths fit locked windows with measured START origin, same-depth k1 reset is within both source and load reach, packed DSEL binding emits native width 64. Eligible for one fresh E11 place-only review.",
+    "2026-11-26T18:38:42-08:00\ts81_head\thd_lep0N\t5a4856c802d32864c7ea78dfd4ade53583dce2f834aae0fa42151ab0a53b698f\tGOOD\tepyc12:/srv/opentallas-scratch2/claude/HEAD-EAST-R3/east_writer_all_1126/east_writer_all_source.png\t8c7fb61aa4f2c2271da860ff9802d4d901b119550b391b9388b334a9e9ad9aa5\tCODEX-HEAD-EAST\tSame exact reviewed e731 plan. Complete prepared data includes both M8 guide assets. Exact strict native tie proof verified all six straps. Retained stock cap recheck cleared all five post-affinity overages, final 183 taps at or below 800. Actual spread and reach remain for fresh placement. Place-only.",
+    "2026-11-26T19:41:49-08:00\ts81_head\thd_lep0N\t28a43949625df7bf489027798ab097dff87646893aafad681c5ffd4310b25776\tGOOD\tepyc12:/srv/opentallas-scratch2/claude/HEAD-EAST-R3/east_cluster_r1_1126/cluster_source_review.png\tf3970d3fa45b85b6cbdfd0e8cd939ce5b29475aa4a6df192318bf1a6fe302ed5\tCODEX-HEAD-EAST\tOpened whole corrected plan and east pocket. UNIT existing rectangle is outside adjacent macro, tap and landing windows. Exact donor census found all 20 rows and 27 patterns match, all 12 banked write decoders in 24 cells, no overlap or area issue. Place-only, new actual review required.",
+    "2026-11-26T22:11:29-08:00\ts81_head\thd_lep0N\te2ac9517f262c095e19479673a10dd83c2019c4d5af006a3983907864e6adfd1\tGOOD\tepyc8:/srv/opentallas-scratch2/claude/HEAD-EAST-R3/east_all_class_r4/exact_complete/source_visual_e3dae366.png\t22c0115241502122ce686e3854b3ed7c8f892c601155f121334541ff173f21a1\tCODEX-HEAD-EAST\tTwo connected source reviews opened the exact e3dae366 geometry. New seats occupy open channels with no macro or other new-seat rectangle overlap. All 6773 prior over-reach direct legs close in the retained native projection, and 8946 moved or new sinks fit the 800/tap supply witness. Central pair mouth and East landing density require actual post-placement review. Place-only authorized.",
+    "2026-11-26T23:08:34-08:00\ts81_head\thd_lep0N\t91d9faec2de62898bd060307b6c449dfe87d8cba6b66b58065f303ceef6f4889\tGOOD\tepyc7:/srv/opentallas-scratch2/claude/HEAD-EAST-R3/east_native_capacity_r6/east_native_capacity_r6.png\ta96513cf9f7b1bfb6d12dfe54f2f126ee9577853f02f003e6a98d8fc98d1ec3c\tCODEX-HEAD-EAST\tIndependent source inspection of combined geometry and detailed revised TX0 slice64 seat. Its nine cells occupy clear rows above COLL, with all 18 incident source legs within 366.605 um and no known new over-length direct paths; remains place-only.",
+    "2026-11-27T09:56:45-08:00\ts81_head\thd_lep0N_w\tec498f60c64c5dafbde93fb3b24705d6c7b9f6b2c479428cee04b117d5349abc\tGOOD\tepyc12:/srv/opentallas-scratch2/claude/head-int-r2/w12cut_1126/gate_w12f/lean/type_hd_lep0N_w.png\t775e4533bac1e642688e10cc4666d798f15352f38f09642e0c7a2054d78ab7da\tHEAD-PROBE-R3\tlean plan render viewed (pre-place admit only): 855x1408, two macros + SRAM banks, 67 taps, 1 planned >1000 tap, ADV-SLOT-GAP 10 advisory, 0 core overlaps, ft outside outline 0; known-problem type, probe measures it",
+    "2026-11-27T12:05:29-08:00\ts81_head\thd_lep0N_w\tede781049c9a588346ab60e482bf7d8d219ce7e886c99f2e1869cff549c620a1\tGOOD\tepyc12:/srv/opentallas-scratch2/claude/HEAD-INT-R3/rows_2100/PARTITIONS/C-PINREG-LANDING-DEPTH/facehome/lean_hd_lep0N_w/type_hd_lep0N_w.png\t775e4533bac1e642688e10cc4666d798f15352f38f09642e0c7a2054d78ab7da\tHEAD-PART-R3\tOpened lean plan render hd_lep0N_w (855x1408): two big macros W-E with a free west corridor x<70, SRAM stacks centre, 1 red marker as in W12f, byte-identical to the W12f render. Plan delta = band coll_i1 re-homed from x17-30 y760-1080 to x17-41 y640-846 (its W pin hull y640-846) in the free corridor; undoes LEP-WBAND-1 recentre (owner review pending). Plan 1b5b136731e7; A/B OT_CLAND_STRIP_DENS=1.5, OT_CLAND_PINSLOT_DENSE=1.",
+    "2026-11-27T12:13:07-08:00\ts81_head\thd_lep0N\tf4758e3eba21aec750d0ad212d293843130ec711a26ddd1a1c2b14a714168987\tGOOD\tepyc12:/srv/opentallas-scratch2/claude/HEAD-INT-R3/HEAD-EAST-R4/gate_c1d_rtefc/lean/type_hd_lep0N.png\t40696784e5c9d0fa3114382949203f20a0dc6952acf3c607684dc652c4bb9e33\tHEAD-EAST-R4\tOpened C1d lean type render: macros/streets identical to r6 floorplan (placement-only delta), 185 taps, reach worst 354 um, 0 core overlaps, 0 ft outside; seat delta separately opened (c1b_source_delta.png) and independently reviewed GOOD (review_src2/VERDICT-C1d.md 7ce0c8ada8fe)",
+    "2026-11-27T12:15:24-08:00\ts81_head\thd_lep0N_w\t7c29aa1c00d2a9960fed6a50bb2e39b2ddbfd68337e633557e6414585e11e4be\tGOOD\tepyc12:/srv/opentallas-scratch2/claude/HEAD-INT-R3/rows_2100/PARTITIONS/C-PINREG-LANDING-DEPTH/facehome/lean_hd_lep0N_w/type_hd_lep0N_w.png\t775e4533bac1e642688e10cc4666d798f15352f38f09642e0c7a2054d78ab7da\tHEAD-PART-R3\tOpened lean render hd_lep0N_w (855x1408, two macros, free west corridor x<70), same picture as W12f. Plan delta coll_i1 band x17-30 y760-1080 -> x17-41 y640-846 at its pin hull (undoes LEP-WBAND-1; HEAD-EAST-R4 review pending), plan 1b5b136731e7; A/B OT_CLAND_STRIP_DENS=1.5 and OT_CLAND_PINSLOT_DENSE=1 (the latter inert via env, see note).",
+    "2026-11-27T12:34:39-08:00\ts81_head\thd_lep0N_w\t161bf2d0db729c4d30743698de92f6b7b1932816afd72986a5390401a5d44a23\tGOOD\tepyc12:/srv/opentallas-scratch2/claude/HEAD-INT-R3/rows_2100/PARTITIONS/C-PINREG-LANDING-DEPTH/facehome/lean_hd_lep0N_w/type_hd_lep0N_w.png\t775e4533bac1e642688e10cc4666d798f15352f38f09642e0c7a2054d78ab7da\tHEAD-PART-R3\tOpened lean render hd_lep0N_w (855x1408, two macros with free west corridor x<70), same picture as W12f. Combined plan 911e9d161b5e: coll_i1 band x17-30 y760-1080 -> x17-41 y640-846 at its W pin hull (undoes LEP-WBAND-1; HEAD-EAST-R4 review pending) + dense budget; A/B OT_CLAND_STRIP_DENS=1.5.",
+    "2026-11-27T14:10:39-08:00\ts81_head\thd_lep0N\tdbdc1e8e207d8c068d9120f1fe4c6515b8f07eb9b38067dd070b1557510bdb5c\tGOOD\tepyc12:/srv/opentallas-scratch2/claude/HEAD-INT-R3/form/gate_w12f_rt32f2/lean/type_hd_lep0N.png\t6d242d6fe2e40a6f7e501d5cf1dfafa12dd3dabbf250cce5c40994e678d30c05\tHEAD-EAST-R4\tGOOD for a place-only BASELINE probe only (does not clear route). Live W12f plan 607dd5dd5c82 hd_lep0N 1071x1408 as adopted: lean render shows 0 GATE >405 um (worst 354), 0 ft outside outline, 0 core overlaps, 1 planned tap bin >1000 (top-left t, 1029), 48 slots<28um; two big macros + SRAM bank stacks with orange keep-out strips, pins on E/W faces. Purpose: measure W12f r2r/channels as the comparison base for the next EAST source (HEAD-INT-R3 ruling).",
+    "2026-11-27T14:58:02-08:00\ts81_head\thd_lep0N\t617a594f8cfb555578363abc1a69c0b980b5cac0b940e5fdf9c4ba25126b9d07\tGOOD\tepyc12:/srv/opentallas-scratch2/claude/HEAD-INT-R3/HEAD-EAST-R4/gate_c1d_rtefc/lean/type_hd_lep0N.png\t40696784e5c9d0fa3114382949203f20a0dc6952acf3c607684dc652c4bb9e33\tHEAD-EAST-R4\tA/B arm of the reviewed C1d form (plan b0c48cc69ce0, same geometry; only gpl_td.post_td_exit differs): channels, seats and pins as in the C1d plan-visual receipt; C1d 3_place census FABLE-C1D-3PLACE-CENSUS 36f6dde31c7a",
+    "2026-11-27T15:01:08-08:00\ts81_head\thd_lep0N\tefb9f2687c77f7679c5a62ecf933ee4366a0774332449e4c843409164009e2b1\tGOOD\tepyc12:/srv/opentallas-scratch2/claude/HEAD-INT-R3/HEAD-EAST-R4/gate_c1d_rtefc/lean/type_hd_lep0N.png\t40696784e5c9d0fa3114382949203f20a0dc6952acf3c607684dc652c4bb9e33\tHEAD-EAST-R4\tA/B arm A = the reviewed C1d form (plan b0c48cc69ce0 unchanged), pinned rt d771b42b1602: channels, seats and pins as in the C1d plan-visual receipt; C1d 3_place census FABLE-C1D-3PLACE-CENSUS 36f6dde31c7a",
+    "2026-11-27T16:16:43-08:00\ts81_head\thd_lep0N\t2873762505dafe3166aa4c8347ea5ba576200e3890fa678fc65b8ca21d82706b\tGOOD\tepyc12:/srv/opentallas-scratch2/claude/HEAD-INT-R3/form/gate_w13q_b71c/lean/type_hd_lep0N.png\t6d242d6fe2e40a6f7e501d5cf1dfafa12dd3dabbf250cce5c40994e678d30c05\tFABLE-HEAD-FORM-R3\tW13q 148712eff5f7 exact source, render byte-identical to W12f, placement scope only; route stays HELD (HEAD-W12F-EAST-WSTART-REACH fault_o0 406.14 / lw_o 413.71). Cores, SRAM banks, 185 taps inside, 0 core overlaps, channels clear of macros; watch ADV-FP-STREET-BUS lepk_i0/lepk_o0 demand 5.45 on H cut 536 um (report-only).",
+    "2026-11-27T17:02:38-08:00\ts81_head\thd_lep0N\t6a0b90de13abfb8ba3c0abe6d273fda234934bff5704b17f8eb5b431d1a4b88a\tGOOD\tepyc12:/srv/opentallas-scratch2/claude/HEAD-INT-R3/HEAD-EAST-R4/gate_w13q_e3_b71c_noflag_v2/lean/type_hd_lep0N.png\t40696784e5c9d0fa3114382949203f20a0dc6952acf3c607684dc652c4bb9e33\tHEAD-EAST-R4\tPLACE-ONLY probe of EAST row of record v2 da41b965ea71 (gate PASS 9817b54a4199, rt b71c). Viewed the exact lean render: 185 taps, REACH 0 >405um (worst 354), 0 core overlaps, 0 ft outside; 48 slots<28um advisory as before. Macro/tap geometry is identical to the reviewed C1d render (same image sha 40696784e5c9); the rev3 deltas (7 groups, 10 seats, START e3, W12f straps, g_group[33] legalized) are not drawn by lean and are checked by seatcheck/gate. Does not clear route.",
+    "2026-11-28T19:44:01-08:00\ts81_head\thd_lep0N\t41a5dcbbe2a5e2416887886fe819769481a30c8a4b66f780a63e43952da5ec3e\tGOOD\tepyc7:/srv/opentallas-scratch2/claude/HEAD-INT-R3/HEAD-EAST-R4/x3_lean/type_hd_lep0N.png\t6d242d6fe2e40a6f7e501d5cf1dfafa12dd3dabbf250cce5c40994e678d30c05\tHEAD-EAST-R4\tPLACE-ONLY diagnostic arm X3 (W13q 148712eff5f7 hd_lep0N unmodified, no EAST rev3). Viewed the exact lean render (rt b71c plan_lean_render): 185 taps, REACH 0 >405 (worst 354), 0 overlaps, 0 ft outside, 48 slots<28um advisory. Image sha 6d242d6fe2e4 = the W12f baseline receipt image (same hd_lep0N geometry). Does not clear route.",
+    "2026-11-28T20:46:52-08:00\ts81_head\thd_lep0N\tb55ecdd3eb4298e6b1d2e4244dae23868719f0d3e7469b9851bfc1eb5a9c89b1\tGOOD\tintel1:/srv/opentallas-scratch2/claude/HEAD-INT-R3/form_i1/gate_w13s_b71c/lean/type_hd_lep0N.png\t6d242d6fe2e40a6f7e501d5cf1dfafa12dd3dabbf250cce5c40994e678d30c05\tHEAD-FORM-R3\tW13s = W13q v4 rebuild, same plan 148712eff5f7, seal 4f0adfcde697. Viewed the exact gate_w13s_b71c lean render: image sha 6d242d6fe2e4 is byte-identical to the W13q FABLE-HEAD-FORM-R3 GOOD receipt and the W12f baseline. 185 taps, REACH 0 >405 um (worst 354), 0 core overlaps, 0 ft outside, 48 slots<28um advisory, SRAM banks and cores inside, channels clear. Placement scope only; route stays HELD (HEAD-W12F-EAST-WSTART-REACH).",
+    "2026-11-28T21:52:04-08:00\ts81_head\thd_lep0N\tcc8ccdbff30870518760c3a0353951a7b783c5ac3c1b30b2be572728f0014beb\tGOOD\tepyc7:/srv/opentallas-scratch2/claude/HEAD-INT-R3/HEAD-EAST-R4/c1d_lean/type_hd_lep0N.png\t40696784e5c9d0fa3114382949203f20a0dc6952acf3c607684dc652c4bb9e33\tHEAD-EAST-R4\tPLACE-ONLY diagnostic arm X1 on the reviewed C1d form (plan b0c48cc69ce0; X1 = same minus top-level gpl_td/street_sizing, no geometry change). Viewed the lean render (rt 004f plan_lean_render): image sha 40696784e5c9 = the C1d receipt image; 185 taps, REACH 0 >405 (worst 354), 0 overlaps. Does not clear route.",
+    "2026-11-28T21:52:08-08:00\ts81_head\thd_lep0N\tc3ef1817cc98fb85d593054047b6cf8b7a7a9500c2fd61e8f0181cfe5cdd9224\tGOOD\tepyc7:/srv/opentallas-scratch2/claude/HEAD-INT-R3/HEAD-EAST-R4/c1d_lean/type_hd_lep0N.png\t40696784e5c9d0fa3114382949203f20a0dc6952acf3c607684dc652c4bb9e33\tHEAD-EAST-R4\tPLACE-ONLY diagnostic arm X2 on the reviewed C1d form (plan b0c48cc69ce0; X1 = same minus top-level gpl_td/street_sizing, no geometry change). Viewed the lean render (rt 004f plan_lean_render): image sha 40696784e5c9 = the C1d receipt image; 185 taps, REACH 0 >405 (worst 354), 0 overlaps. Does not clear route."
+   ],
+   "name": "s81_head/hd_lep0N/s81_head_hd_lep0N_1127141002",
+   "overlay_sha256": "",
+   "plan_sha256": "607dd5dd5c828825dbd3b44d6acd679828cd39337263a0166a0b7d531108fefd",
+   "respell": [
+    [
+     "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w12_1126/",
+     "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w12_1126_postbind_1127090641/"
+    ]
+   ],
+   "spec": {
+    "bind_mem_gb": 24,
+    "canonical_topology_prepare": false,
+    "cell_check": true,
+    "cland_pinslot": "all",
+    "core_kit": {},
+    "crit": false,
+    "dedup_group": "",
+    "die": "s81_head",
+    "event": "head_rp21z20NF15f_r18w12_1126",
+    "gen_args": [
+     "--clock-landing",
+     "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w12_1126/physical/die_plan/s81_head/prep/NF15f/prep_r18w12_int_1126/source_sidecar.json",
+     "--hold-ff-margin",
+     "0"
+    ],
+    "gen_env": {
+     "OT_CELL_WAIVER": "r703",
+     "OT_CLAND_STRIP_DENS": "1.0",
+     "OT_CORE_TAP_REACH_UM": "0",
+     "OT_FLOW_TAG": "flow-20261109-fm-head",
+     "OT_GEN_M8_GRANT": "1",
+     "OT_GPL_HPWL_RATIO": "0",
+     "OT_GPL_SPARSE_UTIL": "0.10",
+     "OT_GRT_NONPORT_HOLD": "1",
+     "OT_GRT_POST_MAX_S": "0",
+     "OT_HOLD_STOP_PS": "-1000000",
+     "OT_IO_HOLD": "sender_min",
+     "OT_KW43_FIX": "lep-7c45adfab1d",
+     "OT_MAX_BUFFER_PERCENT": "100",
+     "OT_PGCAP": "1",
+     "OT_PG_CELL_KEEPOUT": "0",
+     "OT_PG_DIE_PHASE": "1",
+     "OT_PG_PIN_CHECK": "warn",
+     "OT_PG_TRACK_TRUTH": "1",
+     "OT_PG_TRACK_TRUTH_WIDE_SPACING": "1",
+     "OT_PLACE_MAX_FANOUT": "64",
+     "OT_PREGRT_FF_HOLD_AUTO": "-1",
+     "OT_RFLOW": "0",
+     "OT_SIGNED_VIEW_SHA": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w12_1126/physical/die_plan/s81_head/kit_wave/signed_view_sha_head.json",
+     "OT_TAP_GRT_PRE_ITERS": "5",
+     "OT_TT_SETUP_REPAIR": "both"
+    },
+    "gen_host": "epyc11",
+    "gen_mem_gb": 16,
+    "geom_advisory": true,
+    "geom_grt_wall_s": 600,
+    "geom_mem_gb": 24,
+    "geom_waivers": {
+     "aspect": "COORD 11-01 09:2x: aspect = plan slot shape, granted by exception (12.28b), no reshape; DIE-HEAD-53"
+    },
+    "goal": "place",
+    "host_caps": {},
+    "hosts": [
+     "epyc11",
+     "epyc7",
+     "intel1",
+     "epyc8",
+     "intel2"
+    ],
+    "hub": "intel2",
+    "item": "hd_lep0N",
+    "kind": "type",
+    "kit_rtl": {
+     "mode": "script",
+     "note": "KIT-OPS-5 HEAD NF13a (HEAD-100 READY+ADOPT 19:00 (COORD r206 ADOPT-OK, per-family kit_rtl smoke 8/8 PASS): G0 1 info, bind PASS, cohort 26/26, LATCHECK 329/329; plan 810a66fa536a; wave_prepare.json republished for the edited plan) | KIT-OPS-5 HEAD NF12 (HEAD-100 READY+ADOPT 17:42: G0 1 info, bind PASS, cohort 26/26, LATCHECK 329/329; plan 129319e1cb0b; wave_prepare.json republished for the edited plan) | KIT-OPS-5 HEAD NF6 (HEAD-100 READY+ADOPT 08:10, COORD r109: G0 1 info error, bind PASS, cohort 26/26, LATCHECK 329/329; plan c7d50e195bdc, tree head-99/prep21z20NF6/prep; la300 rides in the die clock run) | HEAD-98 11-13 rp21z4 FINAL event: snapshot of epyc7 wt/head-97-rp20 @fb5f5a8 (main + REACH-TOOL-3 + head-97-xohop + rules-flow-1), prepared tree head-98/prep21z4/prep",
+     "script": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w12_1126/physical/die_plan/s81_head/kit_wave/kit_rtl.sh"
+    },
+    "kit_rtl_mem_gb": 8,
+    "kit_self_contained": "copy",
+    "kit_snap": true,
+    "kit_snap_view_refs": "strict",
+    "launch_plan_review_required": true,
+    "lint_mem_gb": 8,
+    "ot_run": "/home/ubuntu/.local/lib/kw44/ot-run-wave",
+    "place_mem_gb": 48,
+    "place_prefer": [
+     "epyc11",
+     "epyc7",
+     "epyc8",
+     "intel1"
+    ],
+    "place_spill": true,
+    "place_spill_hosts": [
+     "epyc11"
+    ],
+    "place_threads": 8,
+    "plan": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w12_1126/physical/die_plan/s81_head/prep/NF15f/prep_r18w12_int_1126/source_plan.json",
+    "preflight_args": [],
+    "private": {
+     "created": "2026-11-27 14:09 PST",
+     "lane": "HEAD-EAST-R4",
+     "of": "s81_head/hd_lep0N",
+     "plan_derived": [],
+     "rt": {
+      "from": "--rt",
+      "rt": "/srv/opentallas-scratch2/claude/rt/efc6b92330fa",
+      "sha": "efc6b92330fa0d7420bae50ea5911d0ec79347cb",
+      "wave_gen_tools_manifest_sha": "",
+      "wave_tools_rt": "/srv/opentallas-scratch2/claude/rt/efc6b92330fa",
+      "wave_tools_sha": "efc6b92330fa0d7420bae50ea5911d0ec79347cb"
+     },
+     "rt_floor": {
+      "exempt": "",
+      "floor": "6d2e187f0d65",
+      "floor_source": "kit_wave.json min_rt",
+      "sha": "efc6b92330fa0d7420bae50ea5911d0ec79347cb",
+      "verdict": "OK",
+      "why": "made after the floor"
+     },
+     "wave_env": {
+      "OT_CELL_WAIVER": "r703",
+      "OT_CLAND_STRIP_DENS": "1.0",
+      "OT_CORE_TAP_REACH_UM": "0",
+      "OT_FLOW_TAG": "flow-20261109-fm-head",
+      "OT_GEN_M8_GRANT": "1",
+      "OT_GPL_HPWL_RATIO": "0",
+      "OT_GPL_SPARSE_UTIL": "0.10",
+      "OT_GRT_NONPORT_HOLD": "1",
+      "OT_GRT_POST_MAX_S": "0",
+      "OT_HOLD_STOP_PS": "-1000000",
+      "OT_IO_HOLD": "sender_min",
+      "OT_KW43_FIX": "lep-7c45adfab1d",
+      "OT_MAX_BUFFER_PERCENT": "100",
+      "OT_PGCAP": "1",
+      "OT_PG_CELL_KEEPOUT": "0",
+      "OT_PG_DIE_PHASE": "1",
+      "OT_PG_PIN_CHECK": "warn",
+      "OT_PG_TRACK_TRUTH": "1",
+      "OT_PG_TRACK_TRUTH_WIDE_SPACING": "1",
+      "OT_PLACE_MAX_FANOUT": "64",
+      "OT_PREGRT_FF_HOLD_AUTO": "-1",
+      "OT_RFLOW": "0",
+      "OT_SIGNED_VIEW_SHA": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w12_1126/physical/die_plan/s81_head/kit_wave/signed_view_sha_head.json",
+      "OT_TAP_GRT_PRE_ITERS": "5",
+      "OT_TT_SETUP_REPAIR": "both"
+     },
+     "wave_env_sha": "f5a5fe1e46f3b779",
+     "wave_gen_args": [
+      "--clock-landing",
+      "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w12_1126/physical/die_plan/s81_head/prep/NF15f/prep_r18w12_int_1126/source_sidecar.json",
+      "--hold-ff-margin",
+      "0"
+     ],
+     "wave_plan": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w12_1126/physical/die_plan/s81_head/prep/NF15f/prep_r18w12_int_1126/source_plan.json",
+     "wave_src": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w12_1126"
+    },
+    "prov_first_re": "",
+    "queue_src": "main@6d2e187f0d65645adccddd12e68fc4f763dcf556",
+    "relay_bay_re": "",
+    "roam_hosts": [
+     "epyc11"
+    ],
+    "root": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w12_1126",
+    "src": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w12_1126",
+    "src_base": "",
+    "src_manifest": "True",
+    "src_manifest_hash": "938ce0d9079320d5047274ebea9185875e6194c6ef9825d97ce9e0226e8ac131",
+    "src_overlay": "",
+    "src_sha": "6d2e187f0d65645adccddd12e68fc4f763dcf556",
+    "tools_rt": "/srv/opentallas-scratch2/claude/rt/efc6b92330fa",
+    "tools_sha": "efc6b92330fa0d7420bae50ea5911d0ec79347cb",
+    "work": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w12_1126/private/HEAD-EAST-R4/hd_lep0N_1127140959"
+   }
+  },
+  {
+   "expect": "GOOD",
+   "ledger": [
+    "2026-11-27T10:10:44-08:00\tqwen_kvsys\tkv3_io_cor\t2958df12fb38dbf78729fc2697e8cdb1a2b8896400c182db8b65b8eb7437da8f\tGOOD\tepyc8:/srv/opentallas-scratch2/claude/kv-int-r2/c2100/rD/type_kv3_io_cor.png\tde963191ef54bef8593e5be0d0bfc0a983b0d9436311df2bcaae65ce90b72f90\tKV-INT-R3-PLANVIS-FABLE\tE-to-S corner turn: 19 ft slots enter on E, turn down the x300-320 column and exit S; no macros, all regs/stations/relays/pins inside the outline, worst hop 385.8 um (0 over 405), 22 bands non-overlapping, taps within 186 um of every band. Advisory: S-face landing pins at x302-320 are packed to 0.19 um spacing (pin_sites duplicate check clean) and the x305-315 turn column is dense; stock-render red segments are the missing-window artifact.",
+    "2026-11-27T12:17:16-08:00\tqwen_kvsys\tkv3_io_cor\t3769ee0a57f991459693492ecb8839da115b5236cc895757fa37ea3ee3e05ca0\tGOOD\tepyc8:/srv/opentallas-scratch2/claude/kv-int-r3/pinentry/rend/pin_entry_zoom.png\td97f893b01dfc1e286197ca6ec987a552977b64f529f26f01eb87dc6ad049b0b\tKV-INT-R3-PINENTRY-OPUS\tC-PIN-ENTRY-HOLD-r3 (plan 721956765d53): io_cor START chain lifted to y>=8.64 clear of u_run_in FIRM seat (803.52,8.37); io_ft both chains lifted one row; io_cor_v1 and sys_SD_v1 new rows clear of flop seats; 0 footprint overlaps, hops <4.5um, chains in outline; independent Opus review GOOD (note: reset/START same colour, sys_SD_v1 lean render empty)"
+   ],
+   "name": "qwen_kvsys/kv3_io_cor/qwen_kvsys_kv3_io_cor_1127095310",
+   "overlay_sha256": "",
+   "plan_sha256": "5bee15cebae2954460d596d7f85af41cac82fc7db1a8fbc5bd7f1a4be012e5f6",
+   "respell": [
+    [
+     "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100d_1126/",
+     "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100d_1126_postbind_1127090641/"
+    ]
+   ],
+   "spec": {
+    "bind_mem_gb": 24,
+    "bind_stream_launch": true,
+    "canonical_topology_prepare": true,
+    "cell_check": true,
+    "cland_pinslot": "all",
+    "core_kit": {
+     "args": [],
+     "args_prev_kw43rs": [
+      "--fp-root",
+      "/srv/opentallas-scratch2/claude/kit-wave-11/fp",
+      "--fp-root",
+      "/srv/opentallas-scratch2/claude/die-kv-59/fp",
+      "--fp-root",
+      "/srv/opentallas-scratch2/claude/codex-kv-norecipe-1101/fp"
+     ],
+     "gen_cmd": "python3 physical/die_plan/qwen_kvsys/cores/harden/kv_core_wave.py gen --views {views} --view {view} --out {out} --plan {plan} {args}",
+     "runner": "{kit}/run_kit_kv.sh",
+     "views_cmd": "python3 physical/die_plan/qwen_kvsys/cores/harden/kv_core_wave.py views --plan {plan} --out {views}"
+    },
+    "crit": false,
+    "dedup_group": "",
+    "die": "qwen_kvsys",
+    "event": "KV-A5t9-g6v6r3-c2100d-1126",
+    "gen_args": [
+     "--hold-ff-margin",
+     "0",
+     "--clock-landing",
+     "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100d_1126/physical/die_plan/qwen_kvsys/plan_of_record/sidecar_a5t9_g6_static_io_pc_pv_1126.json",
+     "--gpl-plain",
+     "kv3_io_cor",
+     "--slew-margin",
+     "50",
+     "--cap-margin",
+     "20",
+     "--max-wire-um",
+     "120"
+    ],
+    "gen_env": {
+     "OT_CELL_WAIVER": "r703",
+     "OT_CLAND_STRIP_DENS": "1.0",
+     "OT_CORE_TAP_REACH_UM": "0",
+     "OT_FLOW_TAG": "flow-20261108-dv-kv",
+     "OT_GEN_M8_GRANT": "1",
+     "OT_GRT_ALLOW_CONGESTION": "1",
+     "OT_GRT_NONPORT_HOLD": "1",
+     "OT_GRT_POST_MAX_S": "0",
+     "OT_HOLD_STOP_PS": "-1000000",
+     "OT_KV_HEAD_KST": "2",
+     "OT_LAND_RESERVE": "1",
+     "OT_MAX_BUFFER_PERCENT": "100",
+     "OT_PGCAP": "1",
+     "OT_PG_DIE_PHASE": "1",
+     "OT_PG_PIN_CHECK": "1",
+     "OT_PG_TRACK_TRUTH": "1",
+     "OT_PLACE_MAX_FANOUT": "32",
+     "OT_PLACE_MAX_TRANSITION": "320",
+     "OT_PREGRT_FF_HOLD_AUTO": "-1",
+     "OT_PREGRT_HOLD_PORTS_SCOPE": "ctl",
+     "OT_SIGNED_VIEW_SHA": "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100d_1126/physical/die_plan/qwen_kvsys/plan_of_record/signed_view_sha_kv.json",
+     "OT_TT_SETUP_REPAIR": "both"
+    },
+    "gen_host": "intel1",
+    "gen_mem_gb": 16,
+    "geom_advisory": true,
+    "geom_grt_wall_s": 600,
+    "geom_mem_gb": 24,
+    "geom_waivers": {},
+    "goal": "cts",
+    "host_caps": {},
+    "hosts": [
+     "intel1",
+     "intel2",
+     "epyc8"
+    ],
+    "hub": "intel2",
+    "item": "kv3_io_cor",
+    "kind": "type",
+    "kit_rtl": {
+     "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100d_1126/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126.json",
+     "bind_out": "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100d_1126_bind_1126152300",
+     "mode": "bind",
+     "note": "KIT-OPS-5 KV kvgeom7uh (KV-102 READY+ADOPT 23:13: plan_c 68a458bd5824, strict bind 0 with OT_HCPARAM_ALL=1, R8 0, LATCHECK 2404/2404; src/plan/asbuilt/landing/bind all on the c1 tree: the old kvbind_kvgeom7u/out + src_kv_kvgeom7u paths named kv102t18 files = fail classes 4a41d4597f/54b807b7fa) | WAVE-HOLDS-1115 2026-11-15 15:19 PST KV kvgeom7u (KV-102 READY+ADOPT 14:47, COORD r168: plan_c b7156937f334, G0 0, pinned strict bind 0, LATCHECK 2404/2404, 56 types CHANGED; src = kv102t18_kvgeom7u + main replica_keep.py/gen_phys.py/ot_keep_regs.tcl + kvgeom7q_views). Revert: dies.qwen_kvsys.prev_wavehold1115_kvgeom6 | KIT-OPS-5 KV kvgeom6 (KV-102 READY+ADOPT 22:10: G0 0, strict bind 0 160/56/2545, LATCHECK 2404/2404; kvgeom5 + early core taps on 7 kv3_pc types + tap_pair_affinity on kv3_io_ft,"
+    },
+    "kit_rtl_mem_gb": 8,
+    "kit_self_contained": "copy",
+    "kit_snap": true,
+    "launch_plan_review_required": true,
+    "lint_mem_gb": 8,
+    "ot_run": "/home/ubuntu/.local/lib/kw44/ot-run-wave",
+    "place_mem_gb": 48,
+    "place_prefer": [
+     "intel1",
+     "intel2"
+    ],
+    "place_spill": true,
+    "place_spill_hosts": [
+     "intel1"
+    ],
+    "place_threads": 8,
+    "plan": "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100d_1126/physical/die_plan/qwen_kvsys/plan_of_record/plan_a5t9_g6v6r3_c2100d_1126.json",
+    "preflight_args": [
+     "--contract"
+    ],
+    "private": {
+     "created": "2026-11-27 09:52 PST",
+     "lane": "KV-INT-R3",
+     "of": "qwen_kvsys/kv3_io_cor",
+     "plan_derived": [],
+     "rt_floor": {
+      "exempt": "",
+      "floor": "6d2e187f0d65",
+      "floor_source": "kit_wave.json min_rt",
+      "sha": "7a4ba2b79cffa74a220ba47006895232093b7d80",
+      "verdict": "OK",
+      "why": "made after the floor"
+     },
+     "wave_env": {
+      "OT_CELL_WAIVER": "r703",
+      "OT_CLAND_STRIP_DENS": "1.0",
+      "OT_CORE_TAP_REACH_UM": "0",
+      "OT_FLOW_TAG": "flow-20261108-dv-kv",
+      "OT_GEN_M8_GRANT": "1",
+      "OT_GRT_ALLOW_CONGESTION": "1",
+      "OT_GRT_NONPORT_HOLD": "1",
+      "OT_GRT_POST_MAX_S": "0",
+      "OT_HOLD_STOP_PS": "-1000000",
+      "OT_KV_HEAD_KST": "2",
+      "OT_LAND_RESERVE": "1",
+      "OT_MAX_BUFFER_PERCENT": "100",
+      "OT_PGCAP": "1",
+      "OT_PG_DIE_PHASE": "1",
+      "OT_PG_PIN_CHECK": "1",
+      "OT_PG_TRACK_TRUTH": "1",
+      "OT_PLACE_MAX_FANOUT": "32",
+      "OT_PLACE_MAX_TRANSITION": "320",
+      "OT_PREGRT_FF_HOLD_AUTO": "-1",
+      "OT_PREGRT_HOLD_PORTS_SCOPE": "ctl",
+      "OT_SIGNED_VIEW_SHA": "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100d_1126/physical/die_plan/qwen_kvsys/plan_of_record/signed_view_sha_kv.json",
+      "OT_TT_SETUP_REPAIR": "both"
+     },
+     "wave_env_sha": "faff6b1316b3cd97",
+     "wave_gen_args": [
+      "--hold-ff-margin",
+      "0",
+      "--clock-landing",
+      "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100d_1126/physical/die_plan/qwen_kvsys/plan_of_record/sidecar_a5t9_g6_static_io_pc_pv_1126.json",
+      "--gpl-plain",
+      "kv3_io_cor",
+      "--slew-margin",
+      "50",
+      "--cap-margin",
+      "20",
+      "--max-wire-um",
+      "120"
+     ],
+     "wave_plan": "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100d_1126/physical/die_plan/qwen_kvsys/plan_of_record/plan_a5t9_g6v6r3_c2100d_1126.json",
+     "wave_src": "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100d_1126"
+    },
+    "prov_first_re": "^(kv3_pc|kv3_hub_C)",
+    "queue_src": "main@7a4ba2b79cffa74a220ba47006895232093b7d80",
+    "relay_bay_re": "",
+    "roam_hosts": [
+     "intel1"
+    ],
+    "root": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100d-1126",
+    "src": "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100d_1126",
+    "src_base": "",
+    "src_manifest": "True",
+    "src_manifest_hash": "121aa2c4217fa7a88cb2f9a93ce9973be6cb4d5884c82f56893cc017d25ed366",
+    "src_overlay": "",
+    "src_sha": "7a4ba2b79cffa74a220ba47006895232093b7d80",
+    "tools_rt": "/srv/opentallas-scratch2/claude/rt/7a4ba2b79cff",
+    "tools_sha": "7a4ba2b79cffa74a220ba47006895232093b7d80",
+    "work": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100d-1126/private/KV-INT-R3/kv3_io_cor_1127095253"
+   }
+  },
+  {
+   "expect": "GOOD",
+   "ledger": [
+    "2026-11-26T02:21:31-08:00\tqwen_kvsys\tkv3_io_ft\t84728d252addbf1bb04376f0799491a34cd0df932aa91e6d682a0553f1842287\tGOOD\tintel1:/srv/opentallas-scratch2/claude/KV-NOROW/visual_reown_ioft_1126/gate_g4/review/kv3_io_ft.png\t0e02f158efb43152284444062397ce5a0d50e05ec352f72c6ffa4dc85994fcd8\tcodex-visual-kv\tOpened exact G4 plan d9ff87c0fd6f and CA projection. The 12 IO_FT sites sit on two West strip lanes and shorten projected access legs without added cycles. Four planned chains reach 215 um max. Local projected heat 1.04 will be checked at actual place. Intel1 place only.",
+    "2026-11-26T17:05:41-08:00\tqwen_kvsys\tkv3_io_ft\tf59e118548abdad63bbb63714971dca331bf529268ee3585ad8dd46358cf0ccb\tGOOD\tintel2:/srv/opentallas-scratch2/claude/flow-canary/plan_visual_requests/qwen_kvsys/codex_1710/kv3_io_ft.png\ta742026d13d1b07d17b8685403d0033212e93c53f4e19ae528b16fa1b6d2429d\tCODEX-COORD\tViewed four separated straight banks, longest planned hop 213.1 um, 5260 unique explicit sites inside the outline, and no hard macro. Source scope is eligible for canary placement. Native pin/clock/density and independent actual review remain required.",
+    "2026-11-27T10:10:43-08:00\tqwen_kvsys\tkv3_io_ft\t8153503735ccb3db93a77090185060175ae18d605817c388ada7c71b1ec89ea4\tGOOD\tepyc8:/srv/opentallas-scratch2/claude/kv-int-r2/c2100/rD/type_kv3_io_ft.png\t22054ce6884f3d937b28b62ce0a5ac4a98e9c60c455b2410da428754970540e2\tKV-INT-R3-PLANVIS-FABLE\tFour straight W/E feedthrough rows at y 220/433/647/860 with stations every 150-215 um and a tap on each station column; no macros, nothing outside the outline, worst planned hop 327 um (start chain), bands within 58 um of a tap. Red segments in the stock render are an artifact (ft slots carry no in/out window so the renderer draws to the corner), not real >405 hops."
+   ],
+   "name": "qwen_kvsys/kv3_io_ft/qwen_kvsys_kv3_io_ft_1127095245",
+   "overlay_sha256": "",
+   "plan_sha256": "5bee15cebae2954460d596d7f85af41cac82fc7db1a8fbc5bd7f1a4be012e5f6",
+   "respell": [
+    [
+     "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100d_1126/",
+     "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100d_1126_postbind_1127090641/"
+    ]
+   ],
+   "spec": {
+    "bind_mem_gb": 24,
+    "bind_stream_launch": true,
+    "canonical_topology_prepare": true,
+    "cell_check": true,
+    "cland_pinslot": "all",
+    "core_kit": {
+     "args": [],
+     "args_prev_kw43rs": [
+      "--fp-root",
+      "/srv/opentallas-scratch2/claude/kit-wave-11/fp",
+      "--fp-root",
+      "/srv/opentallas-scratch2/claude/die-kv-59/fp",
+      "--fp-root",
+      "/srv/opentallas-scratch2/claude/codex-kv-norecipe-1101/fp"
+     ],
+     "gen_cmd": "python3 physical/die_plan/qwen_kvsys/cores/harden/kv_core_wave.py gen --views {views} --view {view} --out {out} --plan {plan} {args}",
+     "runner": "{kit}/run_kit_kv.sh",
+     "views_cmd": "python3 physical/die_plan/qwen_kvsys/cores/harden/kv_core_wave.py views --plan {plan} --out {views}"
+    },
+    "crit": false,
+    "dedup_group": "",
+    "die": "qwen_kvsys",
+    "event": "KV-A5t9-g6v6r3-c2100d-1126",
+    "gen_args": [
+     "--hold-ff-margin",
+     "0",
+     "--clock-landing",
+     "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100d_1126/physical/die_plan/qwen_kvsys/plan_of_record/sidecar_a5t9_g6_static_io_pc_pv_1126.json",
+     "--gpl-plain",
+     "kv3_io_ft"
+    ],
+    "gen_env": {
+     "OT_CELL_WAIVER": "r703",
+     "OT_CLAND_STRIP_DENS": "1.0",
+     "OT_CORE_TAP_REACH_UM": "0",
+     "OT_FLOW_TAG": "flow-20261108-dv-kv",
+     "OT_GEN_M8_GRANT": "1",
+     "OT_GRT_ALLOW_CONGESTION": "1",
+     "OT_GRT_NONPORT_HOLD": "1",
+     "OT_GRT_POST_MAX_S": "0",
+     "OT_HOLD_STOP_PS": "-1000000",
+     "OT_KV_HEAD_KST": "2",
+     "OT_LAND_RESERVE": "1",
+     "OT_MAX_BUFFER_PERCENT": "100",
+     "OT_PGCAP": "1",
+     "OT_PG_DIE_PHASE": "1",
+     "OT_PG_PIN_CHECK": "1",
+     "OT_PG_TRACK_TRUTH": "1",
+     "OT_PLACE_MAX_TRANSITION": "320",
+     "OT_PREGRT_FF_HOLD_AUTO": "-1",
+     "OT_PREGRT_HOLD_PORTS_SCOPE": "ctl",
+     "OT_SIGNED_VIEW_SHA": "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100d_1126/physical/die_plan/qwen_kvsys/plan_of_record/signed_view_sha_kv.json",
+     "OT_TT_SETUP_REPAIR": "both"
+    },
+    "gen_host": "epyc7",
+    "gen_mem_gb": 16,
+    "geom_advisory": true,
+    "geom_grt_wall_s": 600,
+    "geom_mem_gb": 24,
+    "geom_waivers": {},
+    "goal": "cts",
+    "host_caps": {},
+    "hosts": [
+     "epyc7",
+     "intel1",
+     "intel2",
+     "epyc8"
+    ],
+    "hub": "intel2",
+    "item": "kv3_io_ft",
+    "kind": "type",
+    "kit_rtl": {
+     "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100d_1126/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126.json",
+     "bind_out": "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100d_1126_bind_1126152300",
+     "mode": "bind",
+     "note": "KIT-OPS-5 KV kvgeom7uh (KV-102 READY+ADOPT 23:13: plan_c 68a458bd5824, strict bind 0 with OT_HCPARAM_ALL=1, R8 0, LATCHECK 2404/2404; src/plan/asbuilt/landing/bind all on the c1 tree: the old kvbind_kvgeom7u/out + src_kv_kvgeom7u paths named kv102t18 files = fail classes 4a41d4597f/54b807b7fa) | WAVE-HOLDS-1115 2026-11-15 15:19 PST KV kvgeom7u (KV-102 READY+ADOPT 14:47, COORD r168: plan_c b7156937f334, G0 0, pinned strict bind 0, LATCHECK 2404/2404, 56 types CHANGED; src = kv102t18_kvgeom7u + main replica_keep.py/gen_phys.py/ot_keep_regs.tcl + kvgeom7q_views). Revert: dies.qwen_kvsys.prev_wavehold1115_kvgeom6 | KIT-OPS-5 KV kvgeom6 (KV-102 READY+ADOPT 22:10: G0 0, strict bind 0 160/56/2545, LATCHECK 2404/2404; kvgeom5 + early core taps on 7 kv3_pc types + tap_pair_affinity on kv3_io_ft,"
+    },
+    "kit_rtl_mem_gb": 8,
+    "kit_self_contained": "copy",
+    "kit_snap": true,
+    "launch_plan_review_required": true,
+    "lint_mem_gb": 8,
+    "ot_run": "/home/ubuntu/.local/lib/kw44/ot-run-wave",
+    "place_mem_gb": 48,
+    "place_prefer": [
+     "epyc7",
+     "intel2",
+     "intel1"
+    ],
+    "place_spill": true,
+    "place_spill_hosts": [
+     "epyc7"
+    ],
+    "place_threads": 8,
+    "plan": "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100d_1126/physical/die_plan/qwen_kvsys/plan_of_record/plan_a5t9_g6v6r3_c2100d_1126.json",
+    "preflight_args": [
+     "--contract"
+    ],
+    "private": {
+     "created": "2026-11-27 09:52 PST",
+     "lane": "KV-INT-R3",
+     "of": "qwen_kvsys/kv3_io_ft",
+     "plan_derived": [],
+     "rt_floor": {
+      "exempt": "",
+      "floor": "6d2e187f0d65",
+      "floor_source": "kit_wave.json min_rt",
+      "sha": "7a4ba2b79cffa74a220ba47006895232093b7d80",
+      "verdict": "OK",
+      "why": "made after the floor"
+     },
+     "wave_env": {
+      "OT_CELL_WAIVER": "r703",
+      "OT_CLAND_STRIP_DENS": "1.0",
+      "OT_CORE_TAP_REACH_UM": "0",
+      "OT_FLOW_TAG": "flow-20261108-dv-kv",
+      "OT_GEN_M8_GRANT": "1",
+      "OT_GRT_ALLOW_CONGESTION": "1",
+      "OT_GRT_NONPORT_HOLD": "1",
+      "OT_GRT_POST_MAX_S": "0",
+      "OT_HOLD_STOP_PS": "-1000000",
+      "OT_KV_HEAD_KST": "2",
+      "OT_LAND_RESERVE": "1",
+      "OT_MAX_BUFFER_PERCENT": "100",
+      "OT_PGCAP": "1",
+      "OT_PG_DIE_PHASE": "1",
+      "OT_PG_PIN_CHECK": "1",
+      "OT_PG_TRACK_TRUTH": "1",
+      "OT_PLACE_MAX_TRANSITION": "320",
+      "OT_PREGRT_FF_HOLD_AUTO": "-1",
+      "OT_PREGRT_HOLD_PORTS_SCOPE": "ctl",
+      "OT_SIGNED_VIEW_SHA": "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100d_1126/physical/die_plan/qwen_kvsys/plan_of_record/signed_view_sha_kv.json",
+      "OT_TT_SETUP_REPAIR": "both"
+     },
+     "wave_env_sha": "78eebd4745c2f81f",
+     "wave_gen_args": [
+      "--hold-ff-margin",
+      "0",
+      "--clock-landing",
+      "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100d_1126/physical/die_plan/qwen_kvsys/plan_of_record/sidecar_a5t9_g6_static_io_pc_pv_1126.json",
+      "--gpl-plain",
+      "kv3_io_ft"
+     ],
+     "wave_plan": "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100d_1126/physical/die_plan/qwen_kvsys/plan_of_record/plan_a5t9_g6v6r3_c2100d_1126.json",
+     "wave_src": "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100d_1126"
+    },
+    "prov_first_re": "^(kv3_pc|kv3_hub_C)",
+    "queue_src": "main@7a4ba2b79cffa74a220ba47006895232093b7d80",
+    "relay_bay_re": "",
+    "roam_hosts": [
+     "epyc7"
+    ],
+    "root": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100d-1126",
+    "src": "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100d_1126",
+    "src_base": "",
+    "src_manifest": "True",
+    "src_manifest_hash": "121aa2c4217fa7a88cb2f9a93ce9973be6cb4d5884c82f56893cc017d25ed366",
+    "src_overlay": "",
+    "src_sha": "7a4ba2b79cffa74a220ba47006895232093b7d80",
+    "tools_rt": "/srv/opentallas-scratch2/claude/rt/7a4ba2b79cff",
+    "tools_sha": "7a4ba2b79cffa74a220ba47006895232093b7d80",
+    "work": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100d-1126/private/KV-INT-R3/kv3_io_ft_1127095232"
+   }
+  },
+  {
+   "expect": "GOOD",
+   "ledger": [
+    "2026-11-26T11:08:39-08:00\tqwen_kvsys\tkv3_sys_c\t60b058fa14f2ce75cb59d6c34e1b6b719cc45b94dd5203a053baa5fa3a8aeddb\tGOOD\tintel2:/srv/opentallas-scratch2/claude/kv-int-r2/sysc/sysc2_combined_source_geometry.png\tdf83835c37b07e8e1ab2133454e28720483ba28a753182f33761e4fa891917ed\tKV-INT-R2\tkv3_sys_c combined source viewed: west abort compare fence sits in the clear gap above the PHY between SRAMs, 4 KVN identity fences in free NE area clear of macros/keepouts, 62 moved CA strap pins beside their landing bands, 13 WREG ring bands clear of macro bodies; no overlap",
+    "2026-11-27T10:10:41-08:00\tqwen_kvsys\tkv3_sys_c\t538657e322f857559ece90254d3abe79ce95b2a6a08a941b07d8e1e14b2edc1f\tGOOD\tepyc8:/srv/opentallas-scratch2/claude/kv-int-r2/c2100/rD/type_kv3_sys_c.png\t5e9ae31b6029d7bc3b663ae828ef3ed5b5a73af1efb045e8e4705dcf9c13c5b1\tKV-INT-R3-PLANVIS-FABLE\tUCIe PHY, 4 SRAMs and ROM do not overlap; all 161 stations, 12 ft regs, 524 reset relays, 91 taps and 94 pins are inside the outline and off macros, worst hop 401.8 um (0 over 405), taps within 145 um of every landing band. Advisory only: 6 narrow slots (12.1 um between SRAM pairs, 27.9 um SRAM-to-PHY), 6 reset-relay hops span the SRAM row at y866-934 (240-275 um, must route over/around), dense N corridor y830-1000; PRE ADV-PORT-PIN lists 4 bump_ucie_rom wrapper ports without a planned pin (bind risk, not geometry).",
+    "2026-11-27T14:19:24-08:00\tqwen_kvsys\tkv3_sys_c\t9f52a1e2304f881f5dda3c525f268f9e0c9fbc89af6b343958e3d0422d58c4d7\tGOOD\tepyc11:/srv/opentallas-scratch2/claude/kv-int-r2/gpltd/render/kv3_sys_c/type_kv3_sys_c.png\t5e9ae31b6029d7bc3b663ae828ef3ed5b5a73af1efb045e8e4705dcf9c13c5b1\tKV-INT-R3-GPLTD-FABLE\tFable raw verdict ISSUES (no overlap/outside): inherited core5 geometry (ft crowding top/west, ft_long on outline, y~944 trunk ~990um with few slots); plan differs from core5 only by top-level gpl_td; place-only measurement probe for C-GPL-TD-INFLATION, accepted as GOOD-for-probe by KV-INT-R3",
+    "2026-11-28T22:42:11-08:00\tqwen_kvsys\tkv3_sys_c\tf6d81272d43923070cf3ef86612b8294a1f4bd946ddee3f6826f5f720cfbe780\tGOOD\tepyc8:/srv/opentallas-scratch2/claude/kv-int-r3/planvis8n/type_kv3_sys_c.png\t5744f7b13a87c5ad35f62e7a11bc6e1f048fe516496ee973f3473d361ad45e8c\tKV-INT-R3\tGOOD (Fable review): 682 measured legs all <=405 (worst 401.8 AIM), FSTART chains clean with landing_ring_wreg, no station in a macro. Advisory: E-face lane band 2.67, SRAM slots 12 um"
+   ],
+   "name": "qwen_kvsys/kv3_sys_c/qwen_kvsys_kv3_sys_c_1127095225",
+   "overlay_sha256": "",
+   "plan_sha256": "5bee15cebae2954460d596d7f85af41cac82fc7db1a8fbc5bd7f1a4be012e5f6",
+   "respell": [
+    [
+     "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100d_1126/",
+     "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100d_1126_postbind_1127090641/"
+    ]
+   ],
+   "spec": {
+    "bind_mem_gb": 24,
+    "bind_stream_launch": true,
+    "canonical_topology_prepare": true,
+    "cell_check": true,
+    "cland_pinslot": "all",
+    "core_kit": {
+     "args": [],
+     "args_prev_kw43rs": [
+      "--fp-root",
+      "/srv/opentallas-scratch2/claude/kit-wave-11/fp",
+      "--fp-root",
+      "/srv/opentallas-scratch2/claude/die-kv-59/fp",
+      "--fp-root",
+      "/srv/opentallas-scratch2/claude/codex-kv-norecipe-1101/fp"
+     ],
+     "gen_cmd": "python3 physical/die_plan/qwen_kvsys/cores/harden/kv_core_wave.py gen --views {views} --view {view} --out {out} --plan {plan} {args}",
+     "runner": "{kit}/run_kit_kv.sh",
+     "views_cmd": "python3 physical/die_plan/qwen_kvsys/cores/harden/kv_core_wave.py views --plan {plan} --out {views}"
+    },
+    "crit": false,
+    "dedup_group": "",
+    "die": "qwen_kvsys",
+    "event": "KV-A5t9-g6v6r3-c2100d-1126",
+    "gen_args": [
+     "--hold-ff-margin",
+     "0",
+     "--clock-landing",
+     "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100d_1126/physical/die_plan/qwen_kvsys/plan_of_record/sidecar_a5t9_g6_static_io_pc_pv_1126.json"
+    ],
+    "gen_env": {
+     "OT_CELL_WAIVER": "r703",
+     "OT_CLAND_STRIP_DENS": "1.0",
+     "OT_CORE_TAP_REACH_UM": "0",
+     "OT_FLOW_TAG": "flow-20261108-dv-kv",
+     "OT_GEN_M8_GRANT": "1",
+     "OT_GRT_ALLOW_CONGESTION": "1",
+     "OT_GRT_NONPORT_HOLD": "1",
+     "OT_GRT_POST_MAX_S": "0",
+     "OT_HOLD_STOP_PS": "-1000000",
+     "OT_KV_HEAD_KST": "2",
+     "OT_LAND_RESERVE": "1",
+     "OT_MAX_BUFFER_PERCENT": "100",
+     "OT_PGCAP": "1",
+     "OT_PG_DIE_PHASE": "1",
+     "OT_PG_PIN_CHECK": "1",
+     "OT_PG_TRACK_TRUTH": "1",
+     "OT_PLACE_MAX_TRANSITION": "320",
+     "OT_PREGRT_FF_HOLD_AUTO": "-1",
+     "OT_PREGRT_HOLD_PORTS_SCOPE": "ctl",
+     "OT_SIGNED_VIEW_SHA": "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100d_1126/physical/die_plan/qwen_kvsys/plan_of_record/signed_view_sha_kv.json",
+     "OT_TT_SETUP_REPAIR": "both"
+    },
+    "gen_host": "epyc8",
+    "gen_mem_gb": 16,
+    "geom_advisory": true,
+    "geom_grt_wall_s": 600,
+    "geom_mem_gb": 24,
+    "geom_waivers": {},
+    "goal": "cts",
+    "host_caps": {},
+    "hosts": [
+     "epyc8",
+     "intel1",
+     "intel2"
+    ],
+    "hub": "intel2",
+    "item": "kv3_sys_c",
+    "kind": "type",
+    "kit_rtl": {
+     "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100d_1126/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126.json",
+     "bind_out": "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100d_1126_bind_1126152300",
+     "mode": "bind",
+     "note": "KIT-OPS-5 KV kvgeom7uh (KV-102 READY+ADOPT 23:13: plan_c 68a458bd5824, strict bind 0 with OT_HCPARAM_ALL=1, R8 0, LATCHECK 2404/2404; src/plan/asbuilt/landing/bind all on the c1 tree: the old kvbind_kvgeom7u/out + src_kv_kvgeom7u paths named kv102t18 files = fail classes 4a41d4597f/54b807b7fa) | WAVE-HOLDS-1115 2026-11-15 15:19 PST KV kvgeom7u (KV-102 READY+ADOPT 14:47, COORD r168: plan_c b7156937f334, G0 0, pinned strict bind 0, LATCHECK 2404/2404, 56 types CHANGED; src = kv102t18_kvgeom7u + main replica_keep.py/gen_phys.py/ot_keep_regs.tcl + kvgeom7q_views). Revert: dies.qwen_kvsys.prev_wavehold1115_kvgeom6 | KIT-OPS-5 KV kvgeom6 (KV-102 READY+ADOPT 22:10: G0 0, strict bind 0 160/56/2545, LATCHECK 2404/2404; kvgeom5 + early core taps on 7 kv3_pc types + tap_pair_affinity on kv3_io_ft,"
+    },
+    "kit_rtl_mem_gb": 8,
+    "kit_self_contained": "copy",
+    "kit_snap": true,
+    "launch_plan_review_required": true,
+    "lint_mem_gb": 8,
+    "ot_run": "/home/ubuntu/.local/lib/kw44/ot-run-wave",
+    "place_mem_gb": 48,
+    "place_prefer": [
+     "epyc8",
+     "intel2",
+     "intel1"
+    ],
+    "place_spill": true,
+    "place_spill_hosts": [
+     "epyc8"
+    ],
+    "place_threads": 8,
+    "plan": "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100d_1126/physical/die_plan/qwen_kvsys/plan_of_record/plan_a5t9_g6v6r3_c2100d_1126.json",
+    "preflight_args": [
+     "--contract"
+    ],
+    "private": {
+     "created": "2026-11-27 09:52 PST",
+     "lane": "KV-INT-R3",
+     "of": "qwen_kvsys/kv3_sys_c",
+     "plan_derived": [],
+     "rt_floor": {
+      "exempt": "",
+      "floor": "6d2e187f0d65",
+      "floor_source": "kit_wave.json min_rt",
+      "sha": "7a4ba2b79cffa74a220ba47006895232093b7d80",
+      "verdict": "OK",
+      "why": "made after the floor"
+     },
+     "wave_env": {
+      "OT_CELL_WAIVER": "r703",
+      "OT_CLAND_STRIP_DENS": "1.0",
+      "OT_CORE_TAP_REACH_UM": "0",
+      "OT_FLOW_TAG": "flow-20261108-dv-kv",
+      "OT_GEN_M8_GRANT": "1",
+      "OT_GRT_ALLOW_CONGESTION": "1",
+      "OT_GRT_NONPORT_HOLD": "1",
+      "OT_GRT_POST_MAX_S": "0",
+      "OT_HOLD_STOP_PS": "-1000000",
+      "OT_KV_HEAD_KST": "2",
+      "OT_LAND_RESERVE": "1",
+      "OT_MAX_BUFFER_PERCENT": "100",
+      "OT_PGCAP": "1",
+      "OT_PG_DIE_PHASE": "1",
+      "OT_PG_PIN_CHECK": "1",
+      "OT_PG_TRACK_TRUTH": "1",
+      "OT_PLACE_MAX_TRANSITION": "320",
+      "OT_PREGRT_FF_HOLD_AUTO": "-1",
+      "OT_PREGRT_HOLD_PORTS_SCOPE": "ctl",
+      "OT_SIGNED_VIEW_SHA": "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100d_1126/physical/die_plan/qwen_kvsys/plan_of_record/signed_view_sha_kv.json",
+      "OT_TT_SETUP_REPAIR": "both"
+     },
+     "wave_env_sha": "78eebd4745c2f81f",
+     "wave_gen_args": [
+      "--hold-ff-margin",
+      "0",
+      "--clock-landing",
+      "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100d_1126/physical/die_plan/qwen_kvsys/plan_of_record/sidecar_a5t9_g6_static_io_pc_pv_1126.json"
+     ],
+     "wave_plan": "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100d_1126/physical/die_plan/qwen_kvsys/plan_of_record/plan_a5t9_g6v6r3_c2100d_1126.json",
+     "wave_src": "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100d_1126"
+    },
+    "prov_first_re": "^(kv3_pc|kv3_hub_C)",
+    "queue_src": "main@7a4ba2b79cffa74a220ba47006895232093b7d80",
+    "relay_bay_re": "",
+    "roam_hosts": [
+     "epyc8"
+    ],
+    "root": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100d-1126",
+    "src": "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100d_1126",
+    "src_base": "",
+    "src_manifest": "True",
+    "src_manifest_hash": "121aa2c4217fa7a88cb2f9a93ce9973be6cb4d5884c82f56893cc017d25ed366",
+    "src_overlay": "",
+    "src_sha": "7a4ba2b79cffa74a220ba47006895232093b7d80",
+    "tools_rt": "/srv/opentallas-scratch2/claude/rt/7a4ba2b79cff",
+    "tools_sha": "7a4ba2b79cffa74a220ba47006895232093b7d80",
+    "work": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100d-1126/private/KV-INT-R3/kv3_sys_c_1127095222"
+   }
+  },
+  {
+   "expect": "GOOD",
+   "ledger": [
+    "2026-11-26T16:22:32-08:00\ts81_head\thd_spn_eshim_tx\t8de260998cf3a69287a7c6cd90dd44331dfb9f62b47d1ced3e857552ce4234f3\tGOOD\tepyc12:/srv/opentallas-scratch2/claude/head-int-r2/w12cut_1126/gate_w12f/lean/type_hd_spn_eshim_tx.png\t0d22db89bce540bd23e65b53a3922c67f448560fc8c66b0c1c41b056f3770f0b\tCODEX-CLOSURE-SWEEP\tW12f 607dd5dd5c82 exact source, placement scope only. Viewed one straight about 95um link and one declared station, no source overlap, escape or outside flags. Fresh actual gate still applies.",
+    "2026-11-26T23:57:21-08:00\ts81_head\thd_spn_eshim_tx\t2dbbe17da8eb2b7cc269547519524573a00a383fd5d31deea190e54a08ea0274\tGOOD\tepyc12:/srv/opentallas-scratch2/claude/head-int-r2/w12cut_1126/codex_eshim_tx_pair_1127/pin_bias_source.png\tda8714ade487aaf01376d8f64c46e1cbf9639cb157604d8b46673376db4fee06\tCOORD/HEAD-INT-R2\tIndependent COORD source review: bank pair follows its pin edges, bit 282 clears START, t3 feeds the two banks and the forwarded clock keeps its edge. Native placement review pending.",
+    "2026-11-27T15:21:00-08:00\ts81_head\thd_spn_eshim_tx\tbcfc180a7af985145d0c23de0f75f59f143d109c8bc3c3e59b50f20c9df46fa6\tGOOD\tepyc12:/srv/opentallas-scratch2/claude/head-int-r2/w12cut_1126/gate_w12f/lean/type_hd_spn_eshim_tx.png\t0d22db89bce540bd23e65b53a3922c67f448560fc8c66b0c1c41b056f3770f0b\tHEAD-PROBE-R3\tindependent reviewer: narrow 95x1037 strip, geometry clean, counters not fully legible (title small)",
+    "2026-11-27T16:16:08-08:00\ts81_head\thd_spn_eshim_tx\t64696aaf49b99e5677e757574d35c1fba2db407b37569bde4f5311ac96fd86fe\tGOOD\tepyc12:/srv/opentallas-scratch2/claude/HEAD-INT-R3/form/gate_w13q_b71c/lean/type_hd_spn_eshim_tx.png\t75af11900a03cc2186d27354e4ef383db25c318bd113459026387c1fd8cef95f\tFABLE-HEAD-FORM-R3\tW13q 148712eff5f7 exact source (render byte-identical to the opened gate_w13m_b71c render), placement scope only; route stays HELD. Differs from W12f: 4 added taps (about (17,18), (17,243), (60,567), (77,860)) and two station markers on the link line at y~860; all are inside the 95x1037 outline and nothing else moved. Watch: STNXREF-BITCOUNT 2 bit-site patterns for 2 stations (want 1), link_o 566 bits with no station within 50 um."
+   ],
+   "name": "s81_head/hd_spn_eshim_tx/hd_spn_eshim_tx_bias_r2_1127",
+   "overlay_sha256": "",
+   "plan_sha256": "1f0b1b6813c470c33d4b1cbb4a0d905771c95073c39fa5b6666b9213ff8b9f6a",
+   "respell": [
+    [
+     "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w12_eshim_tx_bias_private_r2_1127/",
+     "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w12_eshim_tx_bias_private_r2_1127_postbind_1127090641/"
+    ]
+   ],
+   "spec": {
+    "bind_mem_gb": 24,
+    "canonical_topology_prepare": false,
+    "cell_check": true,
+    "cland_pinslot": "all",
+    "core_kit": {},
+    "crit": false,
+    "dedup_group": "",
+    "die": "s81_head",
+    "event": "head_rp21z20NF15f_r18w12_1126",
+    "gen_args": [
+     "--clock-landing",
+     "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w12_eshim_tx_bias_private_r2_1127/physical/die_plan/s81_head/prep/NF15f/prep_r18w12_int_1126/source_sidecar.json",
+     "--hold-ff-margin",
+     "0"
+    ],
+    "gen_env": {
+     "OT_CELL_WAIVER": "r703",
+     "OT_CLAND_STRIP_DENS": "1.0",
+     "OT_CORE_TAP_REACH_UM": "0",
+     "OT_FLOW_TAG": "flow-20261109-fm-head",
+     "OT_GEN_M8_GRANT": "1",
+     "OT_GPL_HPWL_RATIO": "0",
+     "OT_GPL_SPARSE_UTIL": "0.10",
+     "OT_GRT_NONPORT_HOLD": "1",
+     "OT_GRT_POST_MAX_S": "0",
+     "OT_HOLD_STOP_PS": "-1000000",
+     "OT_IO_HOLD": "sender_min",
+     "OT_MAX_BUFFER_PERCENT": "100",
+     "OT_PGCAP": "1",
+     "OT_PG_DIE_PHASE": "1",
+     "OT_PG_PIN_CHECK": "1",
+     "OT_PG_TRACK_TRUTH": "1",
+     "OT_PLACE_MAX_FANOUT": "64",
+     "OT_PREGRT_FF_HOLD_AUTO": "-1",
+     "OT_RFLOW": "0",
+     "OT_SIGNED_VIEW_SHA": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w12_eshim_tx_bias_private_r2_1127/physical/die_plan/s81_head/kit_wave/signed_view_sha_head.json",
+     "OT_TT_SETUP_REPAIR": "both"
+    },
+    "gen_host": "epyc7",
+    "gen_mem_gb": 16,
+    "geom_advisory": true,
+    "geom_grt_wall_s": 600,
+    "geom_mem_gb": 24,
+    "geom_waivers": {
+     "aspect": "DIE-HEAD-53 CLASS TABLE H1 11-01 04:18; COORD approved adopted-slot exception",
+     "pin_reg_max": [
+      "GEOM-104/GEOM-103 joint RECONCILE 2026-11-01 09:10: existing l48x shims PASS-COND parallel route; actual GRT0/r2r<=371/0collapse, single START163-179 and native link_o90 across95um strip; CTS clock_leaf_reach remains gated; DIE-HEAD-53 19:54 matching eshim_rx single START179.15 inclusion",
+      180.0
+     ],
+     "pin_reg_p90": [
+      "GEOM-104/GEOM-103 joint RECONCILE 2026-11-01 09:10: existing l48x shims PASS-COND parallel route; actual GRT0/r2r<=371/0collapse, single START163-179 and native link_o90 across95um strip; CTS clock_leaf_reach remains gated; DIE-HEAD-53 19:54 matching eshim_rx single START179.15 inclusion",
+      90.0
+     ],
+     "r2r": [
+      "GEOM-104/GEOM-103 joint RECONCILE 2026-11-01 09:10: existing l48x shims PASS-COND parallel route; actual GRT0/r2r<=371/0collapse, single START163-179 and native link_o90 across95um strip; CTS clock_leaf_reach remains gated; DIE-HEAD-53 19:54 matching eshim_rx single START179.15 inclusion",
+      371.0
+     ]
+    },
+    "goal": "place",
+    "host_caps": {},
+    "hosts": [
+     "epyc7",
+     "intel1",
+     "epyc8",
+     "intel2"
+    ],
+    "hub": "intel2",
+    "item": "hd_spn_eshim_tx",
+    "kind": "type",
+    "kit_rtl": {
+     "mode": "script",
+     "note": "KIT-OPS-5 HEAD NF13a (HEAD-100 READY+ADOPT 19:00 (COORD r206 ADOPT-OK, per-family kit_rtl smoke 8/8 PASS): G0 1 info, bind PASS, cohort 26/26, LATCHECK 329/329; plan 810a66fa536a; wave_prepare.json republished for the edited plan) | KIT-OPS-5 HEAD NF12 (HEAD-100 READY+ADOPT 17:42: G0 1 info, bind PASS, cohort 26/26, LATCHECK 329/329; plan 129319e1cb0b; wave_prepare.json republished for the edited plan) | KIT-OPS-5 HEAD NF6 (HEAD-100 READY+ADOPT 08:10, COORD r109: G0 1 info error, bind PASS, cohort 26/26, LATCHECK 329/329; plan c7d50e195bdc, tree head-99/prep21z20NF6/prep; la300 rides in the die clock run) | HEAD-98 11-13 rp21z4 FINAL event: snapshot of epyc7 wt/head-97-rp20 @fb5f5a8 (main + REACH-TOOL-3 + head-97-xohop + rules-flow-1), prepared tree head-98/prep21z4/prep",
+     "script": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w12_eshim_tx_bias_private_r2_1127/physical/die_plan/s81_head/kit_wave/kit_rtl.sh"
+    },
+    "kit_rtl_mem_gb": 8,
+    "kit_self_contained": "copy",
+    "kit_snap": true,
+    "kit_snap_view_refs": "strict",
+    "launch_plan_review_required": true,
+    "lint_mem_gb": 8,
+    "ot_run": "/home/ubuntu/.local/lib/kw44/ot-run-wave",
+    "place_mem_gb": 48,
+    "place_prefer": [
+     "epyc7",
+     "epyc8",
+     "intel1"
+    ],
+    "place_spill": false,
+    "place_spill_hosts": [
+     "epyc7"
+    ],
+    "place_threads": 8,
+    "plan": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w12_eshim_tx_bias_private_r2_1127/physical/die_plan/s81_head/prep/NF15f/prep_r18w12_int_1126/source_plan.json",
+    "preflight_args": [],
+    "private": {
+     "created": "2026-11-26 23:56 PST",
+     "lane": "HEAD-INT-R2",
+     "of": "s81_head/hd_spn_eshim_tx",
+     "plan_derived": [],
+     "rt": {
+      "from": "--rt",
+      "rt": "/srv/opentallas-scratch2/claude/rt/21811c854dd8",
+      "sha": "21811c854dd84c25583452400525930cc373ce6e",
+      "wave_gen_tools_manifest_sha": "",
+      "wave_tools_rt": "/srv/opentallas-scratch2/claude/rt/21811c854dd8",
+      "wave_tools_sha": "21811c854dd84c25583452400525930cc373ce6e"
+     },
+     "rt_floor": {
+      "exempt": "",
+      "floor": "6d2e187f0d65",
+      "floor_source": "kit_wave.json min_rt",
+      "sha": "21811c854dd84c25583452400525930cc373ce6e",
+      "verdict": "OK",
+      "why": "made after the floor"
+     },
+     "wave_env": {
+      "OT_CELL_WAIVER": "r703",
+      "OT_CLAND_STRIP_DENS": "1.0",
+      "OT_CORE_TAP_REACH_UM": "0",
+      "OT_FLOW_TAG": "flow-20261109-fm-head",
+      "OT_GEN_M8_GRANT": "1",
+      "OT_GPL_HPWL_RATIO": "0",
+      "OT_GPL_SPARSE_UTIL": "0.10",
+      "OT_GRT_NONPORT_HOLD": "1",
+      "OT_GRT_POST_MAX_S": "0",
+      "OT_HOLD_STOP_PS": "-1000000",
+      "OT_IO_HOLD": "sender_min",
+      "OT_MAX_BUFFER_PERCENT": "100",
+      "OT_PGCAP": "1",
+      "OT_PG_DIE_PHASE": "1",
+      "OT_PG_PIN_CHECK": "1",
+      "OT_PG_TRACK_TRUTH": "1",
+      "OT_PLACE_MAX_FANOUT": "64",
+      "OT_PREGRT_FF_HOLD_AUTO": "-1",
+      "OT_RFLOW": "0",
+      "OT_SIGNED_VIEW_SHA": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w12_eshim_tx_bias_private_r2_1127/physical/die_plan/s81_head/kit_wave/signed_view_sha_head.json",
+      "OT_TT_SETUP_REPAIR": "both"
+     },
+     "wave_env_sha": "e7eef70aaa536c1a",
+     "wave_gen_args": [
+      "--clock-landing",
+      "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w12_eshim_tx_bias_private_r2_1127/physical/die_plan/s81_head/prep/NF15f/prep_r18w12_int_1126/source_sidecar.json",
+      "--hold-ff-margin",
+      "0"
+     ],
+     "wave_plan": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w12_eshim_tx_bias_private_r2_1127/physical/die_plan/s81_head/prep/NF15f/prep_r18w12_int_1126/source_plan.json",
+     "wave_src": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w12_eshim_tx_bias_private_r2_1127"
+    },
+    "prov_first_re": "",
+    "queue_src": "main@6d2e187f0d65645adccddd12e68fc4f763dcf556",
+    "relay_bay_re": "",
+    "roam_hosts": [
+     "epyc7"
+    ],
+    "root": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w12_1126",
+    "src": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w12_eshim_tx_bias_private_r2_1127",
+    "src_base": "",
+    "src_manifest": "require",
+    "src_manifest_hash": "68603def140344c4deaad2de71b9114292477da82bb3d5593e987569528077a0",
+    "src_overlay": "",
+    "src_sha": "6d2e187f0d65645adccddd12e68fc4f763dcf556",
+    "tools_rt": "/srv/opentallas-scratch2/claude/rt/21811c854dd8",
+    "tools_sha": "21811c854dd84c25583452400525930cc373ce6e",
+    "work": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w12_1126/private/HEAD-INT-R2/hd_spn_eshim_tx_1126235649"
+   }
+  },
+  {
+   "expect": "GOOD",
+   "ledger": [
+    "2026-11-26T16:22:28-08:00\ts81_head\thd_turn_b\t1858163ad9d2678b71f01a124cc4448bb53d4da242ef9c32d5e4293cd9e43b33\tGOOD\tepyc12:/srv/opentallas-scratch2/claude/head-int-r2/w12cut_1126/gate_w12f/lean/type_hd_turn_b.png\t164d2bcbbdc353707057daa987bdc41785e240b2990e544c053f20d37f7eb2bf\tCODEX-QC-HC3\tW12f 607dd5dd5c82 exact source, placement scope only. Single narrow N to W bend fits its outline, with two declared stations for the 565-bit slot. Native band/pin readback remains required.",
+    "2026-11-26T23:29:12-08:00\ts81_head\thd_turn_b\te08877c55eb71513124055d93bd1c77f5a688f2fd4307ef59eb3d56d33f395e0\tGOOD\tintel2:/srv/opentallas-scratch2/claude/HEAD-INT-R2/turnb_w12_raw_1126/ti_north_1126/turnb_north_source_review.png\t2afe4ffc5b94c54c25f80cf1e8e680eb0f62af0b660e1386f77b2c5f61058431\tCODEX-HEAD-WEST\tExact 47187 north ring has all 3352 native seats in clear boundary rows with no fallback. Independently opened paired reset view 29d1d21db870: the guarded midpoint site is clear, all three modeled data legs at most 336.042um. Both source views independently concurred by COORD. Intel2 placement only.",
+    "2026-11-27T15:21:17-08:00\ts81_head\thd_turn_b\tfa61effff19647ecc25f0b94eb0c2b27eb73db710cec12c9c5acdea20ad45300\tGOOD\tepyc12:/srv/opentallas-scratch2/claude/head-int-r2/w12cut_1126/gate_w12f/lean/type_hd_turn_b.png\t164d2bcbbdc353707057daa987bdc41785e240b2990e544c053f20d37f7eb2bf\tHEAD-PROBE-R3\tindependent reviewer: REACH 0, ft outside 0, overlaps 0, slots 0, empty outline with edge taps",
+    "2026-11-27T16:16:27-08:00\ts81_head\thd_turn_b\t9846b2b6dd6bfa882243ae30a13ffc6f4d7ca233c2a962d040f185ec9df18b71\tGOOD\tepyc12:/srv/opentallas-scratch2/claude/HEAD-INT-R3/form/gate_w13q_b71c/lean/type_hd_turn_b.png\t164d2bcbbdc353707057daa987bdc41785e240b2990e544c053f20d37f7eb2bf\tFABLE-HEAD-FORM-R3\tW13q 148712eff5f7 exact source (render byte-identical to the opened gate_w13m_b71c render), placement scope only; route stays HELD. Byte-identical to W12f although the Turn B row was added, so the render shows no sign of the change. 173x700 outline with a single slot traced on the N edge (x 0-87) and upper W edge, 0 red feedthroughs, no taps or macros. Watch: t_o 358 of 566 bits with no out-face station within 50 um; placed detours 412/426 um deferred."
+   ],
+   "name": "s81_head/hd_turn_b/turnb_w12_47187_1127",
+   "overlay_sha256": "",
+   "plan_sha256": "47187c5bae890f5a8ad4ce712d96765ddeaf8ee7b28da9086f9dd6e503c0974c",
+   "respell": [
+    [
+     "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w12_turnb47187_1127/",
+     "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w12_turnb47187_1127_postbind_1127090641/"
+    ]
+   ],
+   "spec": {
+    "bind_mem_gb": 24,
+    "canonical_topology_prepare": false,
+    "cell_check": true,
+    "cland_pinslot": "all",
+    "core_kit": {},
+    "crit": false,
+    "dedup_group": "",
+    "die": "s81_head",
+    "event": "head_rp21z20NF15f_r18w12_1126",
+    "gen_args": [
+     "--clock-landing",
+     "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w12_turnb47187_1127/physical/die_plan/s81_head/prep/NF15f/prep_r18w12_int_1126/source_sidecar.json",
+     "--hold-ff-margin",
+     "0"
+    ],
+    "gen_env": {
+     "OT_CELL_WAIVER": "r703",
+     "OT_CLAND_STRIP_DENS": "1.0",
+     "OT_CORE_TAP_REACH_UM": "0",
+     "OT_FLOW_TAG": "flow-20261109-fm-head",
+     "OT_GEN_M8_GRANT": "1",
+     "OT_GPL_HPWL_RATIO": "0",
+     "OT_GPL_SPARSE_UTIL": "0.10",
+     "OT_GRT_NONPORT_HOLD": "1",
+     "OT_GRT_POST_MAX_S": "0",
+     "OT_HOLD_STOP_PS": "-1000000",
+     "OT_IO_HOLD": "sender_min",
+     "OT_MAX_BUFFER_PERCENT": "100",
+     "OT_PGCAP": "1",
+     "OT_PG_CELL_KEEPOUT": "0",
+     "OT_PG_DIE_PHASE": "1",
+     "OT_PG_PIN_CHECK": "warn",
+     "OT_PG_TRACK_TRUTH": "1",
+     "OT_PG_TRACK_TRUTH_WIDE_SPACING": "1",
+     "OT_PLACE_MAX_FANOUT": "32",
+     "OT_PREGRT_FF_HOLD_AUTO": "-1",
+     "OT_RFLOW": "0",
+     "OT_SIGNED_VIEW_SHA": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w12_turnb47187_1127/physical/die_plan/s81_head/kit_wave/signed_view_sha_head.json",
+     "OT_TT_SETUP_REPAIR": "both"
+    },
+    "gen_host": "intel2",
+    "gen_mem_gb": 16,
+    "geom_advisory": true,
+    "geom_grt_deferred": true,
+    "geom_grt_wall_s": 600,
+    "geom_mem_gb": 24,
+    "geom_waivers": {
+     "aspect": "DIE-HEAD-53 CLASS TABLE H1 11-01 04:18; COORD approved adopted-slot exception",
+     "pin_reg_p90": [
+      "DIE-HEAD-53 CLASS TABLE H1 11-01 04:18; COORD approved adopted-slot exception",
+      31.0
+     ],
+     "r2r": [
+      "DIE-HEAD-53 CLASS TABLE H1 11-01 04:18; COORD approved adopted-slot exception",
+      431.0
+     ]
+    },
+    "goal": "place",
+    "host_caps": {},
+    "hosts": [
+     "intel2",
+     "epyc7",
+     "intel1",
+     "epyc8"
+    ],
+    "hub": "intel2",
+    "item": "hd_turn_b",
+    "kind": "type",
+    "kit_rtl": {
+     "mode": "script",
+     "note": "KIT-OPS-5 HEAD NF13a (HEAD-100 READY+ADOPT 19:00 (COORD r206 ADOPT-OK, per-family kit_rtl smoke 8/8 PASS): G0 1 info, bind PASS, cohort 26/26, LATCHECK 329/329; plan 810a66fa536a; wave_prepare.json republished for the edited plan) | KIT-OPS-5 HEAD NF12 (HEAD-100 READY+ADOPT 17:42: G0 1 info, bind PASS, cohort 26/26, LATCHECK 329/329; plan 129319e1cb0b; wave_prepare.json republished for the edited plan) | KIT-OPS-5 HEAD NF6 (HEAD-100 READY+ADOPT 08:10, COORD r109: G0 1 info error, bind PASS, cohort 26/26, LATCHECK 329/329; plan c7d50e195bdc, tree head-99/prep21z20NF6/prep; la300 rides in the die clock run) | HEAD-98 11-13 rp21z4 FINAL event: snapshot of epyc7 wt/head-97-rp20 @fb5f5a8 (main + REACH-TOOL-3 + head-97-xohop + rules-flow-1), prepared tree head-98/prep21z4/prep",
+     "script": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w12_turnb47187_1127/physical/die_plan/s81_head/kit_wave/kit_rtl.sh"
+    },
+    "kit_rtl_mem_gb": 8,
+    "kit_self_contained": "copy",
+    "kit_snap": true,
+    "kit_snap_view_refs": "strict",
+    "launch_plan_review_required": true,
+    "lint_mem_gb": 8,
+    "ot_run": "/home/ubuntu/.local/lib/kw44/ot-run-wave",
+    "place_mem_gb": 48,
+    "place_prefer": [
+     "intel2"
+    ],
+    "place_spill": false,
+    "place_spill_hosts": [],
+    "place_threads": 8,
+    "plan": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w12_turnb47187_1127/physical/die_plan/s81_head/prep/NF15f/prep_r18w12_int_1126/source_plan.json",
+    "preflight_args": [],
+    "private": {
+     "created": "2026-11-26 23:28 PST",
+     "lane": "HEAD-INT-R2",
+     "of": "s81_head/hd_turn_b",
+     "plan_derived": [
+      "OT_SIGNED_VIEW_SHA"
+     ],
+     "rt": {
+      "from": "--rt",
+      "rt": "/srv/opentallas-scratch2/claude/rt/4be3ce75c816",
+      "sha": "4be3ce75c81664c31109d9468ebe9a8c66bcb9ff",
+      "wave_gen_tools_manifest_sha": "",
+      "wave_tools_rt": "/srv/opentallas-scratch2/claude/rt/4be3ce75c816",
+      "wave_tools_sha": "4be3ce75c81664c31109d9468ebe9a8c66bcb9ff"
+     },
+     "rt_floor": {
+      "exempt": "",
+      "floor": "6d2e187f0d65",
+      "floor_source": "kit_wave.json min_rt",
+      "sha": "4be3ce75c81664c31109d9468ebe9a8c66bcb9ff",
+      "verdict": "OK",
+      "why": "made after the floor"
+     },
+     "tree_inputs": {
+      "bind_from": "none (kit_rtl mode script)",
+      "tree": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w12_turnb47187_1127"
+     },
+     "wave_env": {
+      "OT_CELL_WAIVER": "r703",
+      "OT_CLAND_STRIP_DENS": "1.0",
+      "OT_CORE_TAP_REACH_UM": "0",
+      "OT_FLOW_TAG": "flow-20261109-fm-head",
+      "OT_GEN_M8_GRANT": "1",
+      "OT_GPL_HPWL_RATIO": "0",
+      "OT_GPL_SPARSE_UTIL": "0.10",
+      "OT_GRT_NONPORT_HOLD": "1",
+      "OT_GRT_POST_MAX_S": "0",
+      "OT_HOLD_STOP_PS": "-1000000",
+      "OT_IO_HOLD": "sender_min",
+      "OT_MAX_BUFFER_PERCENT": "100",
+      "OT_PGCAP": "1",
+      "OT_PG_CELL_KEEPOUT": "0",
+      "OT_PG_DIE_PHASE": "1",
+      "OT_PG_PIN_CHECK": "warn",
+      "OT_PG_TRACK_TRUTH": "1",
+      "OT_PG_TRACK_TRUTH_WIDE_SPACING": "1",
+      "OT_PLACE_MAX_FANOUT": "32",
+      "OT_PREGRT_FF_HOLD_AUTO": "-1",
+      "OT_RFLOW": "0",
+      "OT_SIGNED_VIEW_SHA": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w12_1126/physical/die_plan/s81_head/kit_wave/signed_view_sha_head.json",
+      "OT_TT_SETUP_REPAIR": "both"
+     },
+     "wave_env_sha": "08390266b16af94e",
+     "wave_gen_args": [
+      "--clock-landing",
+      "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w12_1126/physical/die_plan/s81_head/prep/NF15f/prep_r18w12_int_1126/source_sidecar.json",
+      "--hold-ff-margin",
+      "0"
+     ],
+     "wave_plan": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w12_1126/physical/die_plan/s81_head/prep/NF15f/prep_r18w12_int_1126/source_plan.json",
+     "wave_src": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w12_1126"
+    },
+    "prov_first_re": "",
+    "queue_src": "",
+    "relay_bay_re": "",
+    "resume_from": {
+     "allow_nochange": true,
+     "attempt": null,
+     "attempt_dir": "/srv/opentallas-scratch2/claude/hub-coord/autopilot/kit_wave/s81_head_hd_turn_b_b483226442dfe/a1",
+     "candidates": [
+      [
+       "intel2",
+       "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w12_1126/items/hd_turn_b/gen/hd_turn_b"
+      ]
+     ],
+     "class": "",
+     "gen_end": 1795756527.080823,
+     "latest_start": "place"
+    },
+    "roam_hosts": [
+     "intel2"
+    ],
+    "root": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w12_1126",
+    "src": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w12_turnb47187_1127",
+    "src_base": "",
+    "src_manifest": "seal",
+    "src_manifest_hash": "99d3a445bd928e9e48a93d5a37bbb404cdd98d67a06a1632c6e50184f0181e1a",
+    "src_overlay": "",
+    "src_sha": "",
+    "tools_rt": "/srv/opentallas-scratch2/claude/rt/4be3ce75c816",
+    "tools_sha": "4be3ce75c81664c31109d9468ebe9a8c66bcb9ff",
+    "work": "/srv/opentallas-scratch2/claude/HEAD-INT-R2/turnb_w12_raw_1126/ti_north_1126/47187-stock"
+   }
+  }
+ ]
+}

@@ -1,0 +1,17 @@
+{
+ "id": "tapassign-latcost-default-1129",
+ "knob": "OT_TAP_ASSIGN_LAT_REF_BOX_UM",
+ "from": "unset (no merge cost; fallback ignored the span)",
+ "to": "110 (tap_assign.py --lat-ref-box default; merge cost on, span-keeping fallback)",
+ "site": "tools/die_plan/tap_assign.py --lat-ref-box (default 110 um W+H reference box at the target load); tap_assign_apply.tcl forwards OT_TAP_ASSIGN_LAT_REF_BOX_UM; gen_phys.py TAP_ASSIGN_KNOBS carries it; OT_TAP_ASSIGN_LAT_REF_BOX_UM=0 in the gen env opts out",
+ "class": "C-TAP-MERGE-LATENCY (COORD ruling d34f1750 item 1: latency-cost merge with span-respecting fallback, default once tests pass)",
+ "scope": "kits that run tap_assign (OT_TAP_ASSIGN=apply, the default for unclosed types since 055fdab5ded); flat 300 um span, apply mode and the advisory acceptance gate unchanged; signed off types are not rebuilt by a default change",
+ "tests": "tools/die_plan/test_tap_assign.py 58 run, 2 skipped (epyc9 TOOL-TAPASSIGN/lcm); ot-push-main suite PASS for 5eb7b484cae (tool)",
+ "evidence": {
+  "dry_run": "--kit replay of the kit clock_taps hook dumps, cost off -> on (over_cap 0 and over_span 0 on both): QC tt_ctlm (39,051 sinks, 70 plan ports, cap 1000, target 850) sink-weighted predicted insertion p50 268 -> 225 ps, max 281 -> 261, cross-tap endpoints 9,615 -> 11,295 (as built 20,835), fallback 56 -> 61; S81 leaf t27 (26,029 sinks, 118 ports) p50 270 -> 237, max 291 -> 278, endpoints 10,388 -> 12,259 (as built 18,989), fallback 25 -> 18",
+  "baseline_cts": "previous default (flat span, latency pass) on the QC tt_ctlm shared placed DB: epyc10:/srv/opentallas-scratch2/claude/TOOL-TAPASSIGN/lat/B6_qc_ttctlm_cts GRT setup_est -230.29 ps (B5 -284.37), hold_est -157.51; SETUP_TRIAGE FAIL either way (measurement only)",
+  "pending": "CTS-to-route reruns on the shared placed DBs with this default: epyc10 TOOL-TAPASSIGN/lat/B7_qc_ttctlm_cts and B7_t27_cts (posted under TOOL-TAPASSIGN when they land)"
+ },
+ "owner": "TOOL-TAPASSIGN",
+ "lane": "TOOL-TAPASSIGN"
+}

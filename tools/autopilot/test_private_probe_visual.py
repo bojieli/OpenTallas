@@ -1,0 +1,43 @@
+"""P-PRIVATE-CONT-VISUAL-REGATE: a private probe_only spec at or below grt skips the exact placement review with an automatic receipt;
+route / finish / auto stay gated (also on a probe_only spec)"""
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import private_place_review as PPV  # noqa: E402
+
+SPEC = {"private": {"lane": "X"}, "kind": "type", "die": "qwen_compute", "item": "slw_fe_v1"}
+
+
+@pytest.mark.parametrize("goal,probe,gated", [("grt", True, False), ("cts", True, False), ("grt", False, True), ("route", True, True),
+                                              ("finish", True, True), ("auto", True, True), ("route", False, True), ("cts", False, False)])
+def test_gate_matrix(goal, probe, gated):
+    sp = dict(SPEC, **({"probe_only": True} if probe else {}))
+    assert PPV.gated(sp, goal) is gated
+
+
+def test_non_private_or_inactive_die_never_gated():
+    assert PPV.gated(dict(SPEC, private=None), "route") is False
+    assert PPV.gated(dict(SPEC, die="hbm"), "route") is False
+
+
+def test_probe_receipt_bound_to_attempt_and_idempotent(tmp_path, capsys):
+    out = tmp_path / "qwen_compute_slw_fe_v1_1129"
+    out.mkdir()
+    res = {"die": "qwen_compute", "item": "slw_fe_v1", "kit": "epyc8:/k", "stage_fp": {"place": "f" * 64},
+           "visual_request": {"request_id": "r" * 64, "odb_sha256": "o" * 64}}
+    assert PPV.gated(dict(SPEC, probe_only=True), "grt", out, res) is False
+    doc = json.loads((out / PPV.PROBE_RECEIPT).read_text())
+    assert doc["verdict"] == "PROBE-ONLY" and doc["attempt"] == out.name and doc["request_id"] == "r" * 64 and doc["stage_fingerprint"] == "f" * 64
+    assert res["visual_review"].startswith("PROBE-ONLY")
+    at = doc["at"]
+    PPV.gated(dict(SPEC, probe_only=True), "grt", out, dict(res))
+    assert json.loads((out / PPV.PROBE_RECEIPT).read_text())["at"] == at          # unchanged identity: not rewritten
+    assert capsys.readouterr().out.count("KW_PRIVATE_VISUAL PROBE-ONLY") == 1
+
+
+def test_probe_only_must_be_true_not_truthy():
+    assert PPV.gated(dict(SPEC, probe_only="yes"), "grt") is True

@@ -116,7 +116,7 @@ def _remote_inventory(host, tree, mode, timeout=300):
     if os.environ.get("OT_TOOL_SKEW_REMOTE") == "0":
         return None                                      # tests / offline runs never ssh
     try:
-        p = subprocess.run(["ssh", "-T", "-o", "ControlPath=none", "-o", "BatchMode=yes", host,
+        p = subprocess.run(["ssh", "-o", "ConnectTimeout=20", "-T", "-o", "ControlPath=none", "-o", "BatchMode=yes", host,
                             "python3", "-I", "-", mode, str(tree)],
                            input=Path(__file__).read_bytes(), capture_output=True, timeout=timeout)
     except (OSError, subprocess.SubprocessError):

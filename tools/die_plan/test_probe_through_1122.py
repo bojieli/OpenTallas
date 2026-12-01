@@ -39,14 +39,13 @@ def test_stop_marker_target_follows_the_flag(tmp_path):
     assert run().endswith("PROBE_STOPS.log")
 
 
-def test_signoff_never_signs_a_probe_kit(tmp_path):
-    rec = {"inputs": {"kit": str(tmp_path)}, "verdict": "SIGNED", "reasons": [], "checks": {}, "local_verdict": "SIGNED"}
-    assert S.probe_guard(dict(rec))["verdict"] == "SIGNED"
+def test_signoff_marks_a_probe_kit_without_changing_its_verdict(tmp_path):
+    rec = dict(verdict="SIGNED", inputs=dict(kit=str(tmp_path)), checks={}, reasons=[])
+    assert "probe" not in S.probe_guard(dict(rec))
     (tmp_path / "probe_through.on").write_text("1\n")
     r = S.probe_guard(dict(rec, checks={}))
-    assert r["verdict"] == "NOT SIGNED" and r["local_verdict"] == "NOT SIGNED" and r["probe"] is True
-    assert r["reasons"][-1].startswith("probe_through: FAIL") and r["checks"]["probe_through"]["verdict"] == "FAIL"
-    assert len(S.probe_guard(r)["reasons"]) == 1                  # idempotent
+    assert r["verdict"] == "SIGNED" and r["probe"] is True and r["reasons"] == []
+    assert r["checks"]["probe_through"]["verdict"] == "REPORT"
 
 
 STA = """Startpoint: u_bound.u_a.q_reg (rising edge-triggered flip-flop clocked by clk)

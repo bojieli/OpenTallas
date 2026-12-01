@@ -1,0 +1,15 @@
+{
+ "id": "MIG-RSTREACH-1129",
+ "classes": [
+  "RSTREACH"
+ ],
+ "commit": "4dfffc6c2df (TOOL-RESET: reset_reach flags more START/reset chains over 405 um)",
+ "summary": "PRE RSTREACH now flags more reset chains on the live KV plan (qwen_kvsys live-c2100d 2 -> 12, core8n-vs-live 2 -> 9): the new reset_reach measures every FSTART flop pin against its bound landing_raw_branches, so chains the old check missed are named.",
+ "action": "KV reset-reach rows (KV-LANDREACH/KV-PV-RSTRELAY) close the flagged chains",
+ "owner": "KV-INT-R3",
+ "dies": [
+  "qwen_kvsys"
+ ],
+ "written": "2026-11-29 SHARED-GATES (release gate rt 738d68b6f496 / 2797a86203fc TIGHTEN-NO-NOTE)",
+ "expires": "2026-12-13T00:00:00-08:00"
+}

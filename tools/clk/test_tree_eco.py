@@ -243,3 +243,13 @@ def test_near_pass_same_region_only():
     cur = [("a", "clk_t1", 100.0, 50.0), ("a", "clk_t9", 150.5, 0.0), ("a", "clk_t3", 100.0, -50.0)]
     _, r = E.eco(b, cur, Site(), M, {"a": "r", "z": "s"}, near_um=2.0)
     assert r["counts"]["slid"] == 0
+
+
+def test_rederived_part_targets_its_base_arrival():
+    # ECO-PART-TARGET: every tap of part a re-derived (new names, new sites, nothing matches) -> no part / region median;
+    # the attach target is the part's base glue arrival median, never None
+    b = base_tree()
+    cur = [("a", "clk_t11", 120.0, 60.0), ("a", "clk_t12", 170.0, 10.0), ("a", "clk_t13", 120.0, -60.0)]
+    t, r = E.eco(b, cur, Site(), M, {"a": "r"})
+    assert r["counts"]["matched"] == 0
+    assert r["attached"] and all(a["target_ps"] is not None for a in r["attached"])

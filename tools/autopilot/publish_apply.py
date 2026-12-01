@@ -5,7 +5,8 @@ Measured 11-17 (lanes/LATENCY-1117.md): a plan event spent 1.5-3 h between "bind
 publish gate (static then dry gen), a separate apply step that waited on a person, gate-label misses, then a tick.  This tool is the one step a lane runs
 the moment its tree is PUBLISHED:
 
-  apply     optimistic atomic apply (apply_reviewed_tree_marker optimistic=True: publish gate, source guard and smoke are ADVISORY, no pilot hold, the
+  apply     optimistic atomic apply (apply_reviewed_tree_marker optimistic=True: publish gate, source guard and smoke are ADVISORY
+            -- except a gate record whose BLOCKING check failed, which refuses with rc 7 --, no pilot hold, the
             event joins gate_events_extra in the same write), commit through coord-commit.sh, then the publish gate is started in the background as a
             REPORT (its record lists advisory findings; it never blocks), and one post names the warnings.  The next wave pass launches every type.
             apply then starts the post-apply strict bind + LATCHECK itself (post-bind below) unless --no-post-bind.
@@ -41,6 +42,7 @@ import apply_reviewed_tree_marker as A  # noqa: E402
 import flow_guard as FG  # noqa: E402
 import hold_records as HR  # noqa: E402
 import publish_bind_receipt as PBR  # noqa: E402
+import rt_current as RC  # noqa: E402
 sys.path.insert(0, str(HERE.parent / "fleet"))
 import ot_event_env as EE  # noqa: E402
 
@@ -49,10 +51,42 @@ def post(C, lane, text, run=subprocess.run):
     return run(["bash", str(Path(C) / "bin/post.sh"), lane, text], capture_output=True, text=True, timeout=600)
 
 
-def gate_argv(C, cand_path, tree, event):
-    """the advisory publish gate after the apply: the projection re-applies the SAME tree onto the live config, so it expects the new source/event"""
+def gate_argv(C, cand_path, tree, event, lane=""):
+    """the report-only FULL-die check after the apply (GATE-SPEEDUP, OWNER 11-29): every type, every PRE class; the projection re-applies the
+    SAME tree onto the live config, so it expects the new source/event.  A blocking-class failure posts an ALERT to `lane`."""
     return [sys.executable, "-I", str(HERE / "publish_gate.py"), "run", "--candidate", str(cand_path), "--expect-source", tree,
-            "--expect-event", str(event), "--coord", str(C), "--commit"]
+            "--expect-event", str(event), "--coord", str(C), "--commit", "--full", *(["--alert-lane", lane] if lane else [])]
+
+
+def full_check_script(C, lane, die, tree):
+    """the unit body (bash -c SCRIPT full-check CMD...): run the check; if it ends without printing its verdict line (killed, crashed,
+    no host), that is an ALERT too"""
+    q = shlex.quote
+    alert = (f"ALERT FULL-DIE-CHECK [publish_apply] {die} tree {tree}: the after-apply full check ended without a verdict; nothing is proven. "
+             "See the hub journal of the pubgate unit.")
+    return ('log=$(mktemp); "$@" 2>&1 | tee "$log"; grep -q \'"verdict"\' "$log" || '
+            f'bash {q(str(Path(C) / "bin/post.sh"))} {q(lane or "COORD")} {q(alert)}; rm -f "$log"')
+
+
+def start_full_check(C, obj, res, lane, live_new, previous_source, run=subprocess.run):
+    """start the report-only full-die check as a hub user unit -> unit name, or why not.  It never blocks and never fails the apply."""
+    try:
+        # the gate's projection must see the candidate as optimistic too (guard/smoke advisory); written next to the receipt
+        gc = Path(res["receipt"]).with_suffix(".gate_candidate.json")
+        candidate = advisory_gate_candidate(obj, live_new, previous_source, res.get("event"))
+        try:                                               # the replaced event is the comparator of the baseline-relative checks
+            candidate["full_prior"] = json.loads(Path(res["receipt"]).read_text()).get("prior") or {}
+        except (OSError, ValueError):
+            pass
+        gc.write_text(json.dumps(candidate, indent=1))
+        unit = "pubgate-%s-%d" % (res["applied"], int(time.time()))
+        tree = (obj.get("marker") or obj)["tree"]
+        r = run(["systemd-run", "--user", "--unit", unit, "--collect", "--quiet", "--nice=10", "bash", "-c",
+                 full_check_script(C, lane, res["applied"], tree), "full-check", *gate_argv(C, gc, tree, res.get("event"), lane)],
+                capture_output=True, text=True, timeout=120)
+    except Exception as e:  # noqa: BLE001 - report only
+        return "not started (%s: %s)" % (type(e).__name__, str(e)[:160])
+    return unit if r.returncode == 0 else "not started (rc %d: %s)" % (r.returncode, (r.stderr or r.stdout)[-160:])
 
 def advisory_gate_candidate(obj, live, previous_source, event):
     """An exact post-apply projection already contains the holds the apply installed."""
@@ -154,7 +188,7 @@ def precheck_argv(obj, res, lane, now=None, prev=None, tools_sha=""):
     plan = plan if os.path.isabs(plan) else str(Path(tree) / plan)
     die = m.get("die") or res.get("applied")
     unit = "precheck-%s-%d" % (die, int(now or time.time()))
-    return ["timeout", "60", "ssh", "-n", "-o", "ControlPath=none", hosts[0], "systemd-run", "--user", "--unit", unit, "--collect", "--quiet",
+    return ["timeout", "60", "ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-n", "-o", "ControlPath=none", hosts[0], "systemd-run", "--user", "--unit", unit, "--collect", "--quiet",
             "--nice=15", "python3", "-I", PRECHECK_RT + "/tools/precheck/precheck_hook.py", "--die", str(die), "--plan", plan,
             "--tools", str(Path(tree) / "tools/die_plan"), "--event", str(res.get("event")), "--owner", lane,
             "--kit-hosts", ",".join(hosts)] + census_args(prev, plan, tools_sha)
@@ -371,8 +405,9 @@ def write_published_event_env(coord, applied, cfg):
     if dest.exists():
         return None
     pin = str(cfg.get("gen_tools_pin") or cfg.get("tools_sha") or "")
-    if not re.fullmatch(r"[0-9a-f]{12}([0-9a-f]{28})?", pin):
-        raise EE.EventEnvError(f"{event}: a versioned tools pin is required")
+    follow = RC.is_follow(pin)                    # SHARED-CODE 11-28: "current" = no OT_EVENT_RT; every unit pins rt/current at its own launch
+    if not follow and not re.fullmatch(r"[0-9a-f]{12}([0-9a-f]{28})?", pin):
+        raise EE.EventEnvError(f"{event}: a tools pin (rt sha or 'current') is required")
     args = [source]
     kit = cfg.get("kit_rtl") or {}
     bind = kit.get("bind_out") or cfg.get("bind_out")
@@ -380,8 +415,9 @@ def write_published_event_env(coord, applied, cfg):
         args.append(bind)
     values = {key: value for key, value in bind_env_of(cfg).items()
               if key not in EE.META and key != "OT_TOOLSTALE_RT"}
-    values.update(OT_EVENT=event, OT_EVENT_RT=pin[:12], OT_EVENT_INPUTS=",".join(dict.fromkeys(args)),
-                  OT_RUN_PREFLIGHT="fail")
+    values.update(OT_EVENT=event, OT_EVENT_INPUTS=",".join(dict.fromkeys(args)), OT_RUN_PREFLIGHT="fail")
+    if not follow:
+        values["OT_EVENT_RT"] = pin[:12]
     data = ("# Generated from the adopted wave configuration. The die owner may edit this file.\n"
             + "".join(f"{key}={value}\n" for key, value in sorted(values.items())))
     if EE.parse(data, where=str(dest)) != values:
@@ -420,6 +456,7 @@ def postbind_spec(obj, stamp, host="", live=None):
     pin = ""
     if cfg.get("tools_from_rt") is not False:
         pin = str(cfg.get("gen_tools_pin") or marker.get("tools_sha") or cfg.get("tools_sha") or "")
+        pin = str(RC.resolve(pin, cfg.get("tools_rt_root")) or "")     # SHARED-CODE 11-28: "current" -> rt/current now (the bind keeps that snapshot)
         if pin and not re.fullmatch(r"[0-9a-f]{12}([0-9a-f]{28})?", pin):
             raise ValueError(f"post-bind: invalid tools pin {pin!r}")
     spec = {"host": host or hosts[0], "tree": tree, "copy": f"{tree}_postbind_{stamp}", "plan": _rel(args["plan"], tree),
@@ -554,7 +591,7 @@ def start_postbind(C, obj, lane, die, run=subprocess.run, host="", stamp=None, l
     fail = (f"publish_apply.py bind-fail --die {die} --lane {lane} --id {unit} --log {log}")
     # the prep script goes over ssh STDIN: never `ssh -n` here (D8f 11-19: -n fed bash -s /dev/null, no copy, ot-run NOT RUN); the copy
     # counts as made only when the script's last line POSTBIND_COPY arrived
-    body = (f"cd /; {{ ssh -o BatchMode=yes -o ControlPath=none {q(s['host'])} 'bash -s' < {q(str(prep))} > {q(str(log))} 2>&1 && "
+    body = (f"cd /; {{ ssh -o ConnectTimeout=20 -o BatchMode=yes -o ControlPath=none {q(s['host'])} 'bash -s' < {q(str(prep))} > {q(str(log))} 2>&1 && "
             f"grep -q '^POSTBIND_COPY ' {q(str(log))}; }} || "
             f"{{ reason=$(grep -m1 '^POSTBIND_PARALLEL_REQUIRED ' {q(str(log))}) || reason='the bind copy could not be made'; "
             f"bash {q(str(Path(C) / 'bin/post.sh'))} {q(lane)} \"POST-APPLY-BIND [{lane} -> COORD] {die} on {s['host']}: $reason (log {log})\"; exit 3; }}\n"
@@ -594,8 +631,13 @@ def adopt_bind_plan(cfg, die, tree, copy, stamp, host):
     for item, ii in sorted((d.get("item_inputs") or {}).items()):
         if isinstance(ii, dict) and isinstance((ii.get("kit_rtl") or {}).get("bind_out"), str) and ii["kit_rtl"]["bind_out"] == old:
             ops.append({"op": "replace", "path": f"/dies/{die}/item_inputs/{item.replace('~', '~0').replace('/', '~1')}/kit_rtl/bind_out", "value": dest})
-    hosts = [h for h in (d.get("gen_hosts") or []) if h != host]
-    return dict(out=f"{copy.rstrip('/')}/{POSTBIND_DIR}/out", dest=dest, hosts=hosts, old_bind=old, patch=ops)
+    # P-POSTBIND-STAGING-PARTIAL (FABLE-FLOW-2250): kits and probes also run on the die's own hosts (dies.<die>.hosts), not only the gen hosts; a host that never got the copy
+    # read a bind.f naming files it did not have (KV D: 62/157 missing on epyc7).  gen hosts must take the copy; die-only hosts are best effort (warned and left out when unreachable)
+    retired = set(cfg.get("retired_hosts") or ())
+    gen = [h for h in (d.get("gen_hosts") or []) if h != host and h not in retired]
+    extra = [h for h in (d.get("hosts") or []) if h != host and h not in retired and h not in gen]
+    return dict(out=f"{copy.rstrip('/')}/{POSTBIND_DIR}/out", copy=copy.rstrip("/"), tree=tree.rstrip("/"), dest=dest, hosts=gen + extra, best_effort=extra,
+                old_bind=old, patch=ops)
 
 
 def adopt_bind_seal_sh(plan_):
@@ -604,6 +646,12 @@ def adopt_bind_seal_sh(plan_):
     o, d = q(plan_["out"]), q(plan_["dest"])
     return (f"set -euo pipefail\ntest -f {o}/native_topology.json\nif [ -e {d} ]; then echo ADOPT_SEAL exists {d}; exit 0; fi\ntest ! -e {d}.part\n"
             f"cp -a {o} {d}.part\nchmod -R a-w {d}.part\nmv {d}.part {d}\necho ADOPT_SEAL {d}\n")
+
+
+def bindf_complete_sh(dest):
+    """host side: every file the sealed bind's bind.f names is present on this host (a bind without bind.f passes; the topology test above still applies)"""
+    b = shlex.quote(dest.rstrip("/") + "/bind.f")
+    return f"{{ test ! -f {b} || ! awk 'NF' {b} | while read -r f; do test -f \"$f\" || echo \"BINDF-MISSING $f\"; done | grep -m3 BINDF-MISSING; }}"
 
 
 def bind_copy_of_record(cfg, copy):
@@ -629,19 +677,30 @@ def cmd_adopt_bind(a, run=subprocess.run, check_fn=None):
     if not plan_:
         print(f"ADOPT-BIND {a.die}: no bind-mode kit_rtl; nothing to adopt")
         return 2
-    sh = lambda host, script: run(["ssh", "-o", "BatchMode=yes", "-o", "ControlPath=none", host, "bash -s"], input=script, capture_output=True, text=True, timeout=1800)
+    sh = lambda host, script: run(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ControlPath=none", host, "bash -s"], input=script, capture_output=True, text=True, timeout=1800)
     r = sh(a.host, adopt_bind_seal_sh(plan_))
     if r.returncode or "ADOPT_SEAL" not in (r.stdout or ""):
         print(f"ADOPT-BIND {a.die}: sealing the bind output on {a.host} failed rc {r.returncode}: {(r.stderr or r.stdout)[-200:]}; nothing switched")
         return 2
     e = "ssh -o BatchMode=yes -o ControlPath=none -o ConnectTimeout=15"
     out_ = shlex.quote(plan_["out"] + "/")
-    for h in plan_["hosts"]:
+    skipped = []
+    for h in list(plan_["hosts"]):
         # SNAP-RO-1119 (FABLE-FLOW-0035): the kits name HDL files INSIDE the post-bind copy (<copy>/_postbind/out/rtl/...); the sealed bind alone left the copy on the bind host only
         # (QC n46_s1_postbind and KV D25e: SRC-INCOMPLETE on every other gen host).  Both travel, to the same paths.
-        r = run(["ssh", "-o", "BatchMode=yes", "-o", "ControlPath=none", a.host,
-                 f"ssh -n -o BatchMode=yes -o ControlPath=none {h} {shlex.quote('mkdir -p ' + shlex.quote(plan_['out']))} && rsync -a -e {shlex.quote(e)} {out_} {h}:{out_} && "
-                 f"rsync -a -e {shlex.quote(e)} {shlex.quote(plan_['dest'] + '/')} {h}:{shlex.quote(plan_['dest'] + '/')}"], capture_output=True, text=True, timeout=1800)
+        # P-POSTBIND-STAGING-PARTIAL: bind.f also names <copy>/rtl/... and <copy>/physical/... (the tree files the post-bind rewrote), so the WHOLE copy travels: everything outside
+        # _postbind hardlinked against the tree already on that host (--link-dest; unchanged files cost nothing), then _postbind/out, then the seal
+        cp_ = shlex.quote(plan_["copy"] + "/")
+        r = run(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ControlPath=none", a.host,
+                 f"ssh -o ConnectTimeout=20 -n -o BatchMode=yes -o ControlPath=none {h} {shlex.quote('mkdir -p ' + shlex.quote(plan_['out']))} && "
+                 f"rsync -a --exclude=/{POSTBIND_DIR}/ --link-dest={shlex.quote(plan_['tree'])} -e {shlex.quote(e)} {cp_} {h}:{cp_} && "
+                 f"rsync -a -e {shlex.quote(e)} {out_} {h}:{out_} && "
+                 f"rsync -a -e {shlex.quote(e)} {shlex.quote(plan_['dest'] + '/')} {h}:{shlex.quote(plan_['dest'] + '/')}"], capture_output=True, text=True, timeout=3600)
+        if r.returncode and h in plan_["best_effort"]:
+            print(f"ADOPT-BIND {a.die}: WARN die-only host {h} did not take the bind rc {r.returncode}: {(r.stderr or r.stdout)[-160:]}; left out (stage it before kits run there)")
+            plan_["hosts"].remove(h)
+            skipped.append(h)
+            continue
         if r.returncode:
             print(f"ADOPT-BIND {a.die}: replicating the bind to {h} failed rc {r.returncode}: {(r.stderr or r.stdout)[-200:]}; nothing switched")
             return 2
@@ -650,7 +709,8 @@ def cmd_adopt_bind(a, run=subprocess.run, check_fn=None):
     for h in [a.host] + list(plan_["hosts"]):
         r = run(["ssh", "-n", "-o", "BatchMode=yes", "-o", "ControlPath=none", "-o", "ConnectTimeout=15", h,
                  f"test -f {shlex.quote(plan_['dest'] + '/native_topology.json')} && test -d {shlex.quote(plan_['out'])} && "
-                 f"{{ test ! -d {shlex.quote(plan_['out'] + '/rtl')} || test -n \"$(ls -A {shlex.quote(plan_['out'] + '/rtl')} | head -1)\"; }}"], capture_output=True, text=True, timeout=300)
+                 f"{{ test ! -d {shlex.quote(plan_['out'] + '/rtl')} || test -n \"$(ls -A {shlex.quote(plan_['out'] + '/rtl')} | head -1)\"; }} && "
+                 + bindf_complete_sh(plan_["dest"])], capture_output=True, text=True, timeout=300)
         if r.returncode:
             bad.append(f"{h} (rc {r.returncode})")
     if bad:
@@ -758,7 +818,7 @@ def bind_first(C, obj, lane, die, run=subprocess.run, host="", stamp=None, log_d
     prep.write_text(postbind_prep_sh(s))
     q = shlex.quote
     otrun = HERE.parent / "fleet" / "ot-run"
-    body = (f"cd /; {{ ssh -o BatchMode=yes -o ControlPath=none {q(s['host'])} 'bash -s' < {q(str(prep))} > {q(str(log))} 2>&1 && grep -q '^POSTBIND_COPY ' {q(str(log))}; }} || exit 3\n"
+    body = (f"cd /; {{ ssh -o ConnectTimeout=20 -o BatchMode=yes -o ControlPath=none {q(s['host'])} 'bash -s' < {q(str(prep))} > {q(str(log))} 2>&1 && grep -q '^POSTBIND_COPY ' {q(str(log))}; }} || exit 3\n"
             f"{q(str(otrun))} --mem {POSTBIND_MEM} --threads 48 --hosts {q(s['host'])} --priority plan --plan-job bind --dir {q(s['copy'])} --stage {q(s['copy'])} "
             f"--stage {q(s['tree'])} -- bash {q(s['copy'] + '/' + POSTBIND_DIR + '/run.sh')} >> {q(str(log))} 2>&1 &\n"
             + postbind_wait_sh(s, log))
@@ -773,17 +833,17 @@ def bind_first(C, obj, lane, die, run=subprocess.run, host="", stamp=None, log_d
     fails = types_from_log(txt, set(item_names((json.loads((Path(C) / "autopilot/kit_wave.json").read_text()).get("dies") or {}).get(die) or {})))
     plan_ = dict(out=f"{s['copy']}/{POSTBIND_DIR}/out", dest=f"{s['tree'].rstrip('/')}{BIND_DEST_SUFFIX}{stamp}", hosts=list(((obj.get("marker") or obj).get("config") or {}).get("gen_hosts") or [])[:])
     plan_["hosts"] = [h for h in plan_["hosts"] if h != s["host"]]
-    sh = lambda host, script: run(["ssh", "-o", "BatchMode=yes", "-o", "ControlPath=none", host, "bash -s"], input=script, capture_output=True, text=True, timeout=1800)
+    sh = lambda host, script: run(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ControlPath=none", host, "bash -s"], input=script, capture_output=True, text=True, timeout=1800)
     seal = sh(s["host"], adopt_bind_seal_sh(plan_))
     if seal.returncode or "ADOPT_SEAL" not in (seal.stdout or ""):
         return "", f"bind-first: no bind output ({'bind rc ' + str(r.returncode)}; seal on {s['host']} failed): {(seal.stderr or seal.stdout)[-160:]}", fails
     e = "ssh -o BatchMode=yes -o ControlPath=none -o ConnectTimeout=15"
     for h in plan_["hosts"]:
-        rr = run(["ssh", "-o", "BatchMode=yes", "-o", "ControlPath=none", s["host"], f"rsync -a -e {q(e)} {q(plan_['dest'] + '/')} {h}:{q(plan_['dest'] + '/')}"], capture_output=True, text=True, timeout=1800)
+        rr = run(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ControlPath=none", s["host"], f"rsync -a -e {q(e)} {q(plan_['dest'] + '/')} {h}:{q(plan_['dest'] + '/')}"], capture_output=True, text=True, timeout=1800)
         if rr.returncode:
             return "", f"bind-first: replicating the bind to {h} failed rc {rr.returncode}", fails
     for h in [s["host"]] + plan_["hosts"]:                # FABLE-FLOW-0555 A: a tree never becomes the die's tree without a bind report on every gen host
-        rr = run(["ssh", "-o", "BatchMode=yes", "-o", "ControlPath=none", h, f"test -f {q(plan_['dest'] + '/bind_report.json')}"], capture_output=True, text=True, timeout=300)
+        rr = run(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ControlPath=none", h, f"test -f {q(plan_['dest'] + '/bind_report.json')}"], capture_output=True, text=True, timeout=300)
         if rr.returncode:
             return "", f"bind-first: no bind_report.json in {plan_['dest']} on {h}; the die keeps its tree", fails
     return plan_["dest"], f"bind-first: strict bind + LATCHECK rc {r.returncode}; output sealed as {plan_['dest']} on {s['host']},{','.join(plan_['hosts'])}", fails
@@ -899,6 +959,13 @@ def cmd_apply(a, run=subprocess.run, apply_fn=None, commit_fn=None):
     obj["optimistic"] = True
     obj["_path"] = a.candidate
     bound_dest, stale_types = "", []
+    m0 = obj.get("marker", obj)
+    # GATE-SPEEDUP: a judged blocking failure in this candidate's gate record refuses before any bind or transfer (apply_marker re-checks)
+    import publish_gate as PGATE
+    blocked = PGATE.refusal(C, m0.get("die"), m0.get("tree"), m0.get("manifest_hash") or m0.get("src_manifest_sha"), m0.get("plan_sha256"))
+    if blocked:
+        print(f"APPLY REFUSED, the die keeps its tree (nothing switched): {blocked}")
+        return 7
     # POSTBIND-FAILCLOSED 11-23 (COORD FABLE-FLOW-REVIEW item 4): HEAD s2 was applied with post_bind null (script-mode kit_rtl, no bind probe): no strict bind, no LATCHECK.
     # An apply without a post-apply strict bind + LATCHECK is refused (rc 6) unless --allow-no-post-bind names why; a post-bind that cannot start fails the apply AFTER the commit (rc 6, held).
     allow_nopb = getattr(a, "allow_no_post_bind", "") or ""
@@ -1000,17 +1067,6 @@ def cmd_apply(a, run=subprocess.run, apply_fn=None, commit_fn=None):
             r_ = run([sys.executable, "-I", str(HERE / "publish_apply.py"), "bind-fail", "--die", res["applied"], "--lane", a.lane, "--id", "bindfirst-" + time.strftime("%m%d%H%M%S"),
                       "--types", ",".join(stale_types), "--coord", str(C)], capture_output=True, text=True, timeout=600)
             res["bind_failed_types"] = stale_types
-    gate = "off"
-    if not a.no_gate:
-        # the gate's projection must see the candidate as optimistic too (guard/smoke advisory); written next to the receipt
-        gc = Path(res["receipt"]).with_suffix(".gate_candidate.json")
-        candidate = advisory_gate_candidate(obj, live_new, a.expect_source, res.get("event"))
-        gc.write_text(json.dumps(candidate, indent=1))
-        unit = "pubgate-%s-%d" % (res["applied"], int(time.time()))
-        r = run(["systemd-run", "--user", "--unit", unit, "--collect", "--quiet", "--nice=10", *gate_argv(C, gc, (obj.get("marker") or obj)["tree"], res.get("event"))],
-                capture_output=True, text=True, timeout=120)
-        gate = unit if r.returncode == 0 else "not started (rc %d: %s)" % (r.returncode, (r.stderr or r.stdout)[-160:])
-    res["advisory_gate"] = gate
     pc = "off"
     if not getattr(a, "no_precheck", False):
         pa = precheck_argv(obj, res, a.lane, prev=prev, tools_sha=live_new.get("tools_sha") or "")
@@ -1028,9 +1084,14 @@ def cmd_apply(a, run=subprocess.run, apply_fn=None, commit_fn=None):
     elif not getattr(a, "no_post_bind", False):
         unit, pb = (getattr(a, "postbind_fn", None) or start_postbind)(C, obj, a.lane, res["applied"], run=run)
         res["post_bind"] = unit
+    # --no-gate = the lane already ran the (scoped) gate before the apply; the full-die check still runs behind the apply
+    gate = "off"
+    if not getattr(a, "no_full_check", False):
+        gate = start_full_check(C, obj, res, a.lane, live_new, a.expect_source, run=run)
+    res["advisory_gate"] = gate
     w = res.get("warnings") or []
     post(C, a.lane, f"APPLIED-OPTIMISTIC [{a.lane} -> COORD; cc WAVE-FLOW-R2] {res['applied']} event {res.get('event')} tree {res.get('source')}: every type launches on the "
-                    f"next wave pass (no pilot); apply {res['apply_s']} s; advisory gate {gate}; precheck {pc}; gen_hosts {','.join(res.get('gen_hosts') or [])}; "
+                    f"next wave pass (no pilot); apply {res['apply_s']} s; full-die check (report only) {gate}; precheck {pc}; gen_hosts {','.join(res.get('gen_hosts') or [])}; "
                     f"{len(w)} advisory warning(s){': ' + ' | '.join(w)[:900] if w else ''}. Strict bind + LATCHECK stay blocking: {pb}; on a failure run "
                     f"publish_apply.py bind-fail (holds only the named types).", run=run)
     print(json.dumps(res))
@@ -1190,7 +1251,8 @@ def main(argv=None):
     p.add_argument("--lane", required=True)
     p.add_argument("--pilot-item")
     p.add_argument("--coord", default=os.path.expanduser("~/coord"))
-    p.add_argument("--no-gate", action="store_true", help="do not start the advisory publish gate")
+    p.add_argument("--no-gate", action="store_true", help="kept for callers that gated before the apply; the report-only full check still starts (--no-full-check)")
+    p.add_argument("--no-full-check", action="store_true", help="do not start the report-only full-die check after the apply")
     p.add_argument("--no-precheck", action="store_true", help="do not start the background PRECHECK-1119 estimator")
     p.add_argument("--skip-bind-check", action="store_true", help="apply although kit_topology.bind_matches says the bind does not match the candidate")
     p.add_argument("--skip-out-check", action="store_true", help="apply without comparing the selected bind output on the publish hosts")

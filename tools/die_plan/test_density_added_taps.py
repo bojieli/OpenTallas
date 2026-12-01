@@ -32,9 +32,19 @@ def test_added_taps_append_and_keep_density_rows(monkeypatch):
 
 def test_added_tap_names_continue_density_numbering(monkeypatch):
     P, base = _base(monkeypatch)
-    P.types["hd"]["clock"]["added_taps"] = [dict(name=f"clk_t{len(base) + 1}", xy=[352.0, 420.16])]
+    P.types["hd"]["clock"]["added_taps"] = [dict(name=f"clk_t{len(base)}", xy=[352.0, 420.16]),
+                                            dict(name=f"clk_t{len(base) + 2}", xy=[352.0, 460.16])]       # gap: still refused
     with pytest.raises(ValueError, match="names/order"):
         taps.density_taps(P, "hd")
+
+
+def test_added_taps_recounted_after_reshape(monkeypatch):
+    """C-TAP-ADDED-RESHAPE: a stale but contiguous numbering (base count moved by an outline change) is renumbered, sites kept."""
+    P, base = _base(monkeypatch)
+    P.types["hd"]["clock"]["added_taps"] = [dict(name=f"clk_t{len(base) + 1}", xy=[352.0, 420.16]),
+                                            dict(name=f"clk_t{len(base) + 2}", xy=[352.0, 460.16])]
+    got = taps.density_taps(P, "hd")
+    assert [r[:3] for r in got[len(base):]] == [(f"clk_t{len(base)}", 352.0, 420.16), (f"clk_t{len(base) + 1}", 352.0, 460.16)]
 
 
 @pytest.mark.parametrize("xy", [[100.0, 100.0],        # on hard core u_a

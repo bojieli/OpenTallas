@@ -87,3 +87,29 @@ def test_a_producer_that_names_a_hold_file_at_synth_still_wins(tmp_path):
     texts.pop("config.mk", None)
     st = KR.classify(texts, files, KR.parse_config((k / "config.mk").read_text()))
     assert st["hold_pad.tcl"] == "synth"
+
+
+def test_run_bind_stamp_is_never_an_input(tmp_path):
+    """TOOL-MULTIVT 11-29: K/.rt_pin_run.json (RUN-BIND) is rewritten by every stage; a recorded or walked input list must skip it"""
+    k = kit(tmp_path, "cts")
+    assert KR.auto_write(str(k), "route")["start"] == "grt"
+    stamp = k / KR.RUN_BIND_FILE
+    put(stamp, T0 + 9000, '{"sha12": "aaaaaaaaaaaa", "last_stage": "route"}\n')
+    rec = k / KR.INPUTS_FILE
+    if rec.exists():                                                             # a kit recorded before the fix lists the stamp
+        d = json.loads(rec.read_text()); d["files"][KR.RUN_BIND_FILE] = "0" * 64; rec.write_text(json.dumps(d))
+    assert KR.RUN_BIND_FILE not in KR.input_files(str(k))[0]
+    r = KR.auto_write(str(k), "route")
+    assert r and r["start"] == "grt" and r["reused_steps"][-1] == "cts"
+
+
+def test_every_flow_stamp_is_bookkeeping_never_an_input(tmp_path):
+    """2.14 (SHARED-LAUNCH 11-29): not only .rt_pin_run.json: .rt_launch_ok, rt_pin*, kit_env_provenance.json, *stamp* files, kit_plan.json"""
+    k = kit(tmp_path, "cts")
+    assert KR.auto_write(str(k), "route")["start"] == "grt"
+    for name in (".rt_launch_ok", ".rt_pin_run.json", "rt_pin_other.json", "kit_env_provenance.json", "x_stamp.json", "kit_plan.json"):
+        put(k / name, T0 + 9000, "{}\n")
+        assert KR.is_stamp(name) and name not in KR.input_files(str(k))[0]
+    assert not KR.is_stamp("config.mk") and not KR.is_stamp("sub/rt_pin_x.json")
+    r = KR.auto_write(str(k), "route")
+    assert r and r["start"] == "grt" and r["reused_steps"][-1] == "cts"

@@ -38,6 +38,9 @@ def test_sealed_source_launch_metadata_is_not_inherited(tmp_path):
     assert stamp["pins"] == {}
     assert (target / ".rt_launch_filled").read_text() == "tools/source-only.py\n"
     assert (target / "tools/clock.py").samefile(runtime / "tools/clock.py")
+    # C-RTLAUNCH-HARDLINK-PARTNER: a tree-only tool file is a copy, so the sealed source keeps link count 1
+    filled, origin = target / "tools/source-only.py", source / "tools/source-only.py"
+    assert origin.stat().st_nlink == 1 and not filled.samefile(origin) and filled.read_bytes() == origin.read_bytes()
     assert source_stamp.read_text() == '{"rt":"old runtime","src":"old source"}\n'
     assert (source / ".rt_launch_filled").read_text() == "stale source fill\n"
 

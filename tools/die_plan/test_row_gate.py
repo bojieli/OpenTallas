@@ -128,6 +128,7 @@ def test_whole_cow_cli_uses_the_existing_overlay_runner_without_a_publish_ledger
     seen = {}
     monkeypatch.setenv("OT_HEAVY_THREADS", "48")
     monkeypatch.setenv("OT_HEAVY_MEM_GB", "512")
+    monkeypatch.setenv("OT_ROW_GATE_CACHE", "0")                    # the overlay runner itself (the cached wrap is tested below)
     monkeypatch.setattr(RG.COW, "mounted", lambda out: False)
 
     def launch(argv, src, out, ledger):
@@ -146,7 +147,8 @@ def test_whole_cow_cli_uses_the_existing_overlay_runner_without_a_publish_ledger
     assert seen["argv"][1:] == argv + pins
     scoped = list(argv)
     scoped[scoped.index("all")] = "a"
-    for invalid in (scoped + pins, argv + pins[:-2], argv + pins[:-3] + ["deadbee", "--r8-pin-extra", "0"]):
+    assert RG.main(scoped + pins) == 0                              # P-ROLL-R8-PIN-DROP: a pin is not whole --cow only
+    for invalid in (argv + pins[:-2], argv + pins[:-3] + ["deadbee", "--r8-pin-extra", "0"]):
         with pytest.raises(SystemExit) as exc:
             RG.main(invalid)
         assert exc.value.code == 2
@@ -208,3 +210,92 @@ def test_normalize_tables_forwards_the_exact_pin_to_r8_refresh(tmp_path, monkeyp
     assert RG.RN.normalize_tables(*args, pin_pre=pre, pin_extra=0)["rc"] == 0
     assert RG.RN.normalize_tables(*args)["rc"] == 0
     assert seen[0] == seen[1] + ["--pin-pre", str(pre), "--pin-extra", "0"]
+
+
+def test_bind_paths_survive_the_fork_delete(tmp_path):
+    """P-RUNTIME-MANIFEST: bind.f / bind_report.json recorded absolute launch-tree paths; after the fork is deleted they still resolve"""
+    import shutil
+    src, L, tree, out = (tmp_path / n for n in ("src", "launch", "tree", "out"))
+    for r in (src, L):
+        (r / "rtl").mkdir(parents=True)
+    (src / "rtl/a.sv").write_text("module a; endmodule\n")
+    (L / "rtl/a.sv").write_text("module a; endmodule\n")          # identical -> the sealed path
+    (src / "rtl/b.sv").write_text("module b; endmodule\n")
+    (L / "rtl/b.sv").write_text("module b; // row edit\nendmodule\n")   # changed -> copied
+    (out / "bind").mkdir(parents=True)
+    paths = [str(L / "rtl/a.sv"), str(L / "rtl/b.sv")]
+    (out / "bind/bind.f").write_text("\n".join(paths) + "\n")
+    (out / "bind/bind_report.json").write_text(json.dumps(dict(files=paths, extra_lib=[], errors=[])))
+    st = RG.relocate_bind_paths(out / "bind", [str(L), str(tree)], src, out / "bind_inputs")
+    shutil.rmtree(L)
+    assert st["rewritten"] == 2 and st["copied"] == 1 and st["missing"] == 0
+    rep = json.loads((out / "bind/bind_report.json").read_text())
+    assert [Path(x).is_file() for x in rep["files"]] == [True, True]
+    assert rep["files"][0] == str(src / "rtl/a.sv")
+    assert "row edit" in Path(rep["files"][1]).read_text()
+    assert (out / "bind/bind.f").read_text().split() == rep["files"]
+    assert str(L) not in (out / "bind/bind.f").read_text()
+
+
+def test_ordinary_fork_gate_refuses_a_pinned_source_without_the_pin(tmp_path, monkeypatch):
+    """P-ROLL-R8-PIN-DROP (QC D r001 11-28): the ordinary-fork gate (the roll's path) reads the source R8 table before any fork:
+    a deliberate pin without --r8-pin-* is NOT-READY, nothing forked"""
+    from pin_r8_v2 import PIN_MARK
+    src = tmp_path / "src"
+    (src / "p").mkdir(parents=True)
+    (src / "p" / "base.json").write_text("{}")
+    (src / "ab.json").write_text(json.dumps({"land_r8": "r8.json"}))
+    (src / "r8.json").write_text(json.dumps({"note": f"x | DIE-QC-102 {PIN_MARK} extra=0: kept", "members": []}))
+    row = tmp_path / "r.ops"
+    row.write_text("{}")
+    out = tmp_path / "out"
+    monkeypatch.setenv("OT_ROW_GATE_LIGHT", "0")                  # the ordinary fork, as the roll (--keep-fork) runs
+    argv = ["gate", "--local", "--die", "qwen_compute", "--src", str(src), "--base", "p/base.json",
+            "--asbuilt", "ab.json", "--row", f"ops:{row}", "--out", str(out)]
+    rc = RG.main(argv)
+    rec = json.loads((out / "ROW-READY.json").read_text())
+    assert rc == 1 and rec["verdict"] == "NOT-READY" and "P-ROLL-R8-PIN-DROP" in " ".join(rec["why"])
+    assert not (out / "tree").exists()
+
+
+def test_cow_gate_runs_as_a_cached_declared_action_by_default(tmp_path, monkeypatch):
+    """COORD ruling 506f8ff: a copy-on-write gate is a declared ot_action action (sealed src, rt immutable, row/env inputs declared)"""
+    import shutil as _sh
+    monkeypatch.setattr(_sh, "which", lambda n, *a, **k: "/usr/bin/" + n)
+    row = tmp_path / "lane" / "PROP-X" / "die" / "rows" / "ROW_x.py"
+    row.parent.mkdir(parents=True)
+    row.write_text("")
+    man = tmp_path / "lane" / "PROP-X" / "die" / "manifest" / "m.json"
+    man.parent.mkdir(parents=True)
+    man.write_text("{}")
+    argv = ["gate", "--cow", "--types", "a", "--die", "qwen_compute", "--src", "/srv/s", "--base", "p.json", "--asbuilt", "a.json",
+            "--row", f"script:{row}", "--env", f"OT_TAPLOAD_MANIFEST={man}", "--out", str(tmp_path / "attempt")]
+    ns = type("A", (), {"row": [f"script:{row}"], "env": [f"OT_TAPLOAD_MANIFEST={man}"], "out": str(tmp_path / "attempt"), "local": False})()
+    cmd = RG.cached_gate_cmd(ns, argv, "/srv/s", "/srv/rt/abc123", environ={})
+    assert cmd and cmd[3] == "run" and "--declared" in cmd and "--inner-sandbox" in cmd
+    assert cmd[cmd.index("/srv/s") - 1] == "--sealed" and cmd[cmd.index("/srv/rt/abc123") - 1] == "--immutable"
+    assert cmd[cmd.index(str(row.parent)) - 1] == "--input" and cmd[cmd.index(str(man.parent)) - 1] == "--input"
+    assert cmd[-1] == "--local" and cmd[cmd.index("--") + 4:-1] == argv
+    assert RG.cached_gate_cmd(ns, argv, "/srv/s", "/srv/rt/abc123", environ={"OT_ROW_GATE_CACHE": "0"}) is None
+    assert RG.cached_gate_cmd(ns, argv, "/srv/s", "/srv/rt/abc123", environ={RG.GATE_CACHED_ENV: "1"}) is None
+
+
+def test_g0_stage_refuses_errors_before_the_bind_and_keeps_the_publish_baseline_rule(tmp_path):
+    """11-29: a ROW-READY cannot carry G0 errors (QC r002g / r002h)"""
+    plan = tmp_path / "plan.json"
+    plan.write_text("{}")
+
+    def g0(errs, rc):
+        def run(cmd, cwd, env, log):
+            d = Path(cmd[cmd.index("--out") + 1])
+            d.mkdir(parents=True, exist_ok=True)
+            (d / "g0_report.json").write_text(json.dumps(dict(schema="opentallas.die_plan.g0.v1", verdict="FAIL" if errs else "PASS", errors=len(errs),
+                                                              findings=[dict(level="ERROR", check=c, msg=m) for c, m in errs])))
+            return rc, 0.0
+        return RG.g0_stage(tmp_path, tmp_path, plan, plan, tmp_path / str(len(errs)) / str(rc), env={}, runner=run)
+    assert g0([], 0)["verdict"] == "PASS"
+    bad = g0([("abutment", "undeclared 77.76 um seam")], 1)
+    assert bad["verdict"] == "FAIL" and bad["errors"] == 1 and "seam" in bad["findings"][0]
+    pend = ("reset", "reset wavefront: FULL native release qualification PENDING: [x]")
+    assert g0([pend], 1)["verdict"] == "PASS" and g0([pend], 1)["native_pending"]
+    assert g0([pend, ("abutment", "y")], 1)["verdict"] == "FAIL"

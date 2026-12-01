@@ -100,7 +100,7 @@ def test_table_is_cached_for_five_minutes_and_unreadable_means_not_held(tmp_path
 
 # ---------------------------------------------------------------- kit_wave.launch gate (FIX 1)
 def cfg_(**die):
-    d = {"enabled": True, "event": "EV1", "src_sha": "src1"}
+    d = {"enabled": True, "event": "EV1", "src_sha": "src1", "lbl_gate": "refuse"}   # TICK-FAST 11-29: LBL is advisory unless a die opts back in
     d.update(die)
     return {"dies": {"s81": d, "qwen_kvsys": dict(d), "qwen_compute": dict(d)}}
 
@@ -134,6 +134,7 @@ def test_launch_calls_the_gate_before_any_build(monkeypatch):
 
 
 def test_private_run_item_sign_off_goal_is_refused_probe_goal_runs(monkeypatch, tmp_path):
+    monkeypatch.setenv("OT_LBL_GATE", "refuse")                                # TICK-FAST 11-29: advisory unless enforced
     monkeypatch.setattr(LBL, "CACHE", str(tmp_path / "lbl/c.tsv"))
     monkeypatch.setattr(LBL, "load", lambda **k: (LBL.parse(TABLE), "t"))
     sp = {"private": {"lane": "L"}, "die": "s81", "item": "ot_s81sl_leaf__t30", "gen_env": {}}
@@ -264,3 +265,57 @@ def test_an_older_design_failure_is_not_hidden_by_a_later_cancelled_attempt():
     c = cfg_(retry=["dsdv_slice_c1x_C__t10@3"])
     st["retry_seen"] = {"s81|EV1|dsdv_slice_c1x_C__t10@3": 2500.0}
     assert KW.same_input_repeat_refused(AP(), c, st, "s81", R) is False
+
+
+# ---------------------------------------------------------------- P-LBL-STALE-VERDICT (11-29): verdicts carry the form sha they judged
+def vis_sha(*rows):
+    return HDR + "".join(f"{d}\t{t}\t{f}\t{lane}\t-\tv\tc\tsr\t{s}\tu\t-\t{sha}\n" for d, t, f, s, sha, lane in rows)
+
+
+def test_stale_fail_with_no_sha_expires_to_probe_through():
+    rows = LBL.parse(vis_sha(("QC", "slw_hc0", "slw_hc0", "FAIL", "", "FP-CONVERGE-QC")))
+    assert LBL.check("slw_hc0__cl1bc59e1c", "qwen_compute", rows=rows)[:2] == (True, "LBL-FAIL")       # default: unchanged, refused
+    got = LBL.check("slw_hc0__cl1bc59e1c", "qwen_compute", rows=rows, form_sha="77f2cc98f662", expire_unsha=True, integrator="QC-INT-R3")
+    assert got[:2] == (False, "LBL-FAIL-EXPIRED") and "QC-INT-R3" in got[2] and "FP-CONVERGE-QC" in got[2]
+
+
+def test_fail_with_a_matching_sha_is_still_refused_and_a_different_sha_expires():
+    rows = LBL.parse(vis_sha(("QC", "slw_sc_v3", "slw_sc_v3", "DRAFT", "77f2cc98f6622fc1", "VIS-QC")))
+    got = LBL.check("slw_sc_v3", "qwen_compute", rows=rows, form_sha="77f2cc98f662", expire_unsha=True)
+    assert got[:2] == (True, "LBL-DRAFT")
+    assert LBL.check("slw_sc_v3", "qwen_compute", rows=rows, form_sha="d00000000000")[:2] == (False, "LBL-DRAFT-EXPIRED")
+    assert LBL.check("slw_sc_v3", "qwen_compute", rows=rows)[:2] == (True, "LBL-DRAFT")                 # live form unknown: refused
+
+
+def test_refusal_names_the_integrator_and_the_vis_lane():
+    rows = LBL.parse(vis_sha(("QC", "sle_sc_v1", "sle_sc_v1", "FAIL", "", "FP-CONVERGE-QC")))
+    got = LBL.check("sle_sc_v1__cl115da35f", "qwen_compute", rows=rows, integrator="QC-INT-R3")
+    assert got[0] is True and "vis_lane FP-CONVERGE-QC" in got[2] and "integrator QC-INT-R3" in got[2]
+    c = cfg_(owner_lane="QC die owner (QC-INT-R3)", plan_sha="77f2cc98f662")
+    ap, st = AP(vis_sha(("QC", "glue2", "glue2", "FAIL", "11112222aaaa", "VIS-QC"))), {}
+    assert KW.lbl_launch_refused(ap, c, st, "qwen_compute", {"item": "glue2"}) is False                # sha differs from the live plan: expired, admitted
+    LBL.reset_cache()
+    ap2 = AP(vis_sha(("QC", "glue3", "glue3", "FAIL", "77f2cc98f662", "VIS-QC")))
+    assert KW.lbl_launch_refused(ap2, c, {}, "qwen_compute", {"item": "glue3"}) is True
+    assert any("integrator QC-INT-R3" in l and "vis_lane VIS-QC" not in "" for l in ap2.lines)
+
+
+def test_unsha_rows_expire_when_the_die_opts_in_and_stay_refused_otherwise():
+    LBL.reset_cache()
+    c = cfg_(owner_lane="QC die owner (QC-INT-R3)", plan_sha256="77f2cc98f6622fc1", lbl_expire_unsha=True)
+    ap = AP(vis_sha(("QC", "glue4", "glue4", "FAIL", "", "VIS-QC")))
+    assert KW.lbl_launch_refused(ap, c, {}, "qwen_compute", {"item": "glue4"}) is False             # no judged_sha, die opted in: expired
+    LBL.reset_cache()
+    c2 = cfg_(owner_lane="QC die owner (QC-INT-R3)", plan_sha256="77f2cc98f6622fc1")
+    ap2 = AP(vis_sha(("QC", "glue5", "glue5", "FAIL", "", "VIS-QC")))
+    assert KW.lbl_launch_refused(ap2, c2, {}, "qwen_compute", {"item": "glue5"}) is True            # not opted in: refused as before
+
+
+def test_live_plan_sha256_key_is_the_form_compared():
+    LBL.reset_cache()
+    c = cfg_(owner_lane="QC die owner (QC-INT-R3)", plan_sha256="77f2cc98f6622fc1")
+    ap = AP(vis_sha(("QC", "glue6", "glue6", "FAIL", "77f2cc98f662", "VIS-QC")))
+    assert KW.lbl_launch_refused(ap, c, {}, "qwen_compute", {"item": "glue6"}) is True              # matching sha: still refused
+    LBL.reset_cache()
+    ap2 = AP(vis_sha(("QC", "glue7", "glue7", "FAIL", "0123456789ab", "VIS-QC")))
+    assert KW.lbl_launch_refused(ap2, c, {}, "qwen_compute", {"item": "glue7"}) is False            # sha differs from plan_sha256: expired

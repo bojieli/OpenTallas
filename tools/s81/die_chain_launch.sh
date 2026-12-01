@@ -7,5 +7,5 @@ set -euo pipefail
 C=$1; TAG=$2; H=${3:-ot-epyc1tb}; R=${4:-results/physical/die_iter_1012/s81/s81_layer1_v5.opts}
 D=/srv/opentallas-scratch/claude/s81-die-iter
 SHA=$(git -C "$(dirname "$0")/../.." rev-parse "$C"); S=$D/src_${SHA:0:4}
-ssh -o ControlPath=none "$H" "test -s $S/SOURCE_SHA" || git -C "$(dirname "$0")/../.." archive "$SHA" | ssh -o ControlPath=none "$H" "mkdir -p $S && tar x -C $S && echo $SHA > $S/SOURCE_SHA"
-ssh -o ControlPath=none "$H" "test ! -e $D/$TAG && cd $S && setsid nohup bash tools/s81/die_iter_chain.sh $S $R $D/$TAG $TAG 24 > $D/$TAG.out 2>&1 < /dev/null & echo launched $TAG on $H from $SHA"
+ssh -o ConnectTimeout=20 -o BatchMode=yes -o ControlPath=none "$H" "test -s $S/SOURCE_SHA" || git -C "$(dirname "$0")/../.." archive "$SHA" | ssh -o ConnectTimeout=20 -o BatchMode=yes -o ControlPath=none "$H" "mkdir -p $S && tar x -C $S && echo $SHA > $S/SOURCE_SHA"
+ssh -o ConnectTimeout=20 -o ControlPath=none "$H" "test ! -e $D/$TAG && cd $S && setsid nohup bash tools/s81/die_iter_chain.sh $S $R $D/$TAG $TAG 24 > $D/$TAG.out 2>&1 < /dev/null & echo launched $TAG on $H from $SHA"

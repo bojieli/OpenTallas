@@ -1,0 +1,18 @@
+{
+ "id": "MIG-COMPOSEDROP-1127",
+ "classes": [
+  "COMPOSEDROP"
+ ],
+ "commit": "68194089ef (P-COMPOSE-DROP, START-SETTLE + COMPOSE-DROP blocking)",
+ "summary": "PRE COMPOSEDROP (a baseline row the composed plan silently lost) is a FAIL, no longer a WARN.",
+ "action": "A form whose plan intentionally drops baseline rows lists them in compose_drop_list.txt beside source_plan.json (or OT_COMPOSE_DROP_LIST); HEAD W13s: dl_w12f/compose_drop_list.txt sha256 bf9e0ac0d904 (HEAD-SEAMNSTRIP-R3). Unintended drops are plan defects: restore the rows.",
+ "owner": "SHARED-CODE",
+ "dies": [
+  "s81",
+  "s81_head",
+  "qwen_compute",
+  "qwen_kvsys"
+ ],
+ "written": "2026-11-29 TOOL-RELEASE (retroactive note for the 11-27 change)",
+ "expires": "2026-12-13T00:00:00-08:00"
+}

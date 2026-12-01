@@ -64,12 +64,14 @@ import ownership as OWN  # noqa: E402
 import auto_geom as AG  # noqa: E402
 import fail_cause as FC  # noqa: E402
 import kit_wave as KW  # noqa: E402
+from kit_wave import latest_only  # noqa: E402
 import kit_resume as KR  # noqa: E402
 sys.path.insert(1, str(Path(__file__).resolve().parents[1] / "die_plan"))
 import signoff_profile as SP  # noqa: E402  (OWNER 11-13 R-MINIMAL; OT_SIGNOFF_PROFILE=legacy keeps the old gates)
 import wave_balance as WB  # noqa: E402
 import auto_resign as AR  # noqa: E402
 import wave_jobs as WJ  # noqa: E402
+import host_health as HH  # noqa: E402   P-TICK-HANG-DEAD-HOST: one ssh gate
 import lbl_gate as LBL  # noqa: E402
 import under_use as UU  # noqa: E402  (FABLE-FLOW-0445 #2: one UNDER-USE log line per tick)
 import bind_doom as BD  # noqa: E402  (BIND-DOOM-1122, FABLE-FLOW-0350 B1: live binds vs rt/current plan_gate_pre)
@@ -144,7 +146,7 @@ def tag_covers(tag, die=None):
     return die is None or m.group(1) is None or DIE_FLOW_TAG.get(die) == m.group(1)
 FLOW_TAGS_CHECKED = 30                                   # newest release tags compared with a src commit
 # queue/job states that are re-judged every tick (never submitted yet)
-WAITS = (None, "WAIT-GEOM", "WAIT-CANARY", "WAIT-PATH-GATE", "WAIT-PLAN-DELTA", "WAIT-LBL", "REJECTED", "WITHDRAWN")
+WAITS = (None, "WAIT-RT", "WAIT-GEOM", "WAIT-CANARY", "WAIT-PATH-GATE", "WAIT-PLAN-DELTA", "WAIT-LBL", "REJECTED", "WITHDRAWN")
 # closure order (owner 2026-10-25 18:45): release-tree die key -> path name in lanes/PATH-FREEZE.md
 DIE_PATH = {"s81": "S81", "s81_head": "S81", "cp1": "S81", "qwen_compute": "QC", "qwen_kvsys": "KV", "hbm": "HBM"}
 GATE_ITEMS = ("GRT0", "CLOCK-ROUTE", "PATH-STA")
@@ -207,11 +209,17 @@ def log(msg):
 
 
 def sh(cmd, timeout=300, input=None):
+    skip = HH.guard_argv(cmd)               # a host that already failed ssh (rc 255 / timeout) is skipped at once: 'not checked: rc 255'
+    if skip is not None:
+        return skip
+    cmd = HH.clamp(cmd)
     try:
         r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, input=input)
-        return r.returncode, r.stdout, r.stderr
+        res = r.returncode, r.stdout, r.stderr
     except subprocess.TimeoutExpired:
-        return 124, "", "timeout"
+        res = 124, "", "timeout"
+    HH.note_argv(cmd, *res)
+    return res
 
 
 def ssh_host(host):
@@ -597,6 +605,24 @@ def read_preplace_lec(kit):
 """
 
 
+PROBE_KIT_RT = r'''
+import json, os, re, sys
+K = json.loads(sys.argv[1])["kit"]
+runtime = ""
+for name in (".rt_pin_run.json",):
+    try:
+        with open(os.path.join(K, name)) as handle:
+            stamp = json.load(handle)
+        sha = stamp.get("sha12") or stamp.get("sha") or stamp.get("tools_sha") or ""
+        if re.fullmatch(r"[0-9a-f]{12,40}", sha) and stamp.get("bound_at_stage") in ("gen", "place"):
+            runtime = sha[:12]
+            break
+    except (OSError, ValueError, AttributeError):
+        continue
+print("AP_JSON " + json.dumps({"kit_runtime": runtime}))
+'''
+
+
 PROBE_KIT = PREPLACE_LEC_READER + r'''
 import json, os, sys, glob, re, time
 a = json.loads(sys.argv[1]); K = a["kit"]; out = {"kit": K, "exists": os.path.isdir(K)}
@@ -748,6 +774,8 @@ for i, line in enumerate(rt):
 out["signoff_goals"] = sorted(goals)
 out["route_runs_finish"] = any("do-finish" in l and "route" in l for l in rt)
 cfg = _txt(os.path.join(K, "config.mk"))
+# TOOL-MULTIVT 11-29: the multi-VT std-cell LEF / GDS lines (asap7sc7p5t_28_*) are not macro views -> not part of the gap check
+cfg = re.sub(r"(?m)^export ADDITIONAL_(?:LEFS|GDS) \+= \$\(PLATFORM_DIR\)/(?:lef|gds)/asap7sc7p5t_28_S?L_\S+\n?", "", cfg)
 out["gds_gap"] = (bool(re.search(r"^export ADDITIONAL_LEFS", cfg, re.M)) and "ADDITIONAL_GDS" not in cfg
                   and not re.search(r"^export GDS_ALLOW_EMPTY", cfg, re.M))
 # KW-RESUME-1: a kit-wave stage-resumed kit (K/resume.json: ORFS steps reused from the previous attempt) -> PROVENANCE
@@ -2370,7 +2398,7 @@ def push_admission_to_hub(dest, hub=None, run=None):
     """RT-PRUNE-REFS-1124c (COORD): a bundle is staged where this driver runs; a preflight / chain stage on another host fetches it from the hub, which never had
     it (silent rc 3).  Copy it to the hub at stage time: rsync into <dest>.part.<pid> there, then rename (a reader never sees half a bundle); a hub that
     already has BUNDLE.json is left alone.  Best effort: -> True when the hub holds it afterwards, never raises."""
-    run = run or subprocess.run
+    run = run or HH.run
     hub = hub or os.environ.get("AP_ADMISSION_HUB", "hub")
     dest = str(dest).rstrip("/")
     ssh = ["ssh", "-n", "-o", "BatchMode=yes", "-o", "ControlPath=none", "-o", "ConnectTimeout=20", hub]
@@ -2378,7 +2406,7 @@ def push_admission_to_hub(dest, hub=None, run=None):
         if run(ssh + ["test -f " + shlex.quote(dest + "/BUNDLE.json")], stdin=subprocess.DEVNULL, timeout=60).returncode == 0:
             return True
         part = f"{dest}.part.{os.getpid()}"
-        if run(["rsync", "-a", "-e", "ssh -o BatchMode=yes -o ControlPath=none", dest + "/", f"{hub}:{part}/"], stdin=subprocess.DEVNULL, timeout=600).returncode:
+        if run(["rsync", "-a", "-e", "ssh -o ConnectTimeout=20 -o BatchMode=yes -o ControlPath=none", dest + "/", f"{hub}:{part}/"], stdin=subprocess.DEVNULL, timeout=600).returncode:
             return False
         r = run(ssh + [f"test -f {shlex.quote(dest + '/BUNDLE.json')} && rm -rf {shlex.quote(part)} || mv -T {shlex.quote(part)} {shlex.quote(dest)}"],
                 stdin=subprocess.DEVNULL, timeout=60)
@@ -2688,6 +2716,54 @@ def resume_move(j, mem):
     j["resume_moves"] = int(j.get("resume_moves") or 0) + 1
     log(f"RESUME-MOVE {j['id']} {j.get('die')}/{j.get('type')}: checkpoint {','.join(odbs) or 'kit only'} copied {ro} -> {host} ({why}); resubmit pinned there")
     return host
+
+
+LATEST_WAVE_SNAPSHOT = {}
+
+
+def latest_wave_snapshot():
+    """Index exact wave specs once for each state and committed config revision."""
+    cfg_path = COORD / "autopilot" / "kit_wave.json"
+    state_path = AP_DIR / KW.STATE_FILE
+    try:
+        key = (cfg_path.stat().st_mtime_ns, state_path.stat().st_mtime_ns)
+        if LATEST_WAVE_SNAPSHOT.get("key") == key:
+            return LATEST_WAVE_SNAPSHOT["result"]
+        cfg = json.loads(KW.read_config_text(sys.modules[__name__]) or "{}")
+        rows = {}
+        for row in KW.load_state(AP_DIR).get("items", {}).values():
+            identity = (row.get("die"), row.get("item"), row.get("event"), KW.review_kit_location(row))
+            if identity not in rows or row.get("updated", 0) >= rows[identity].get("updated", 0):
+                rows[identity] = row
+        result = cfg, rows
+    except (OSError, ValueError):
+        return {}, {}
+    LATEST_WAVE_SNAPSHOT.update(key=key, result=result)
+    return result
+
+
+def latest_eco_runtime(candidate, kit):
+    """Verify the exact routed kit and its flow inputs before admitting physical ECO work (not its runtime id, COORD 11-30)."""
+    current = KW.promoted_rt_sha()
+    if not current:
+        return "", "the promoted runtime could not be verified"
+    host = candidate["host"]
+    location = candidate.get("wave_kit") or f"{host}:{kit}"
+    if location.split(":", 1)[-1] != kit:
+        return "", "the selected ECO kit differs from the wave kit"
+    cfg, rows = latest_wave_snapshot()
+    die = canonical_die(candidate["die"])
+    event = (cfg.get("dies") or {}).get(die, {}).get("event")
+    rec = rows.get((die, candidate["name"], event, location)) if event else None
+    try:
+        spec = json.loads((Path(rec["dir"]) / "spec.json").read_text()) if rec else None
+    except (OSError, ValueError, KeyError):
+        spec = None
+    if spec is None:
+        return "", "the ECO kit has no verifiable specification for the active plan"
+    if issue := KW.flow_input_issue(cfg, spec):
+        return "", issue
+    return current, ""
 
 
 def submit(st, j, attempt_note=""):
@@ -3385,6 +3461,78 @@ def write_provenance(host, dest, j):
     return rpy(host, PROBE_PROVENANCE, {"dest": dest, "prov": prov}, timeout=120)
 
 
+# 11-29 (FLEET-OPS-R5 -> COORD): 117 'PROVENANCE write failed ...; retry next tick' lines in 45 min were 117 jobs whose archive dir had been deleted
+# (ot-delete 11-21/22) or is owned by another job id; retry_unversioned logged and 'continue'd forever, archive() logged and carried on.
+# A failed write is now classified: permanent (archive gone / owned by another job) is marked on the job once and never retried; transient
+# (ssh, timeout, ENOSPC, permission) is retried with a per-job counter and marked + posted after PROV_WRITE_MAX_FAILS consecutive ticks.
+PROV_WRITE_MAX_FAILS = 3
+PROV_OWNER_RE = re.compile(r"does not own this archive")
+PROV_GONE_RE = re.compile(r"FileNotFoundError|No such file or directory|NotADirectoryError|\[Errno 2\]|\[Errno 20\]")
+
+
+def prov_error_class(err):
+    """-> 'owner' (AUTOPILOT.json of the archive names another job id: the same type@src was archived again), 'gone' (archive dir / AUTOPILOT.json
+    missing), 'transient' (anything else: ssh / timeout / ENOSPC / permission)"""
+    e = str(err or "")
+    if PROV_OWNER_RE.search(e):
+        return "owner"
+    if PROV_GONE_RE.search(e):
+        return "gone"
+    return "transient"
+
+
+def prov_write_skip(j):
+    """a job whose provenance write failed permanently is not retried"""
+    return j.get("prov_write_state") in ("archive-gone", "not-owner")
+
+
+def prov_write_ok(j):
+    for k in ("prov_write_fail_n", "prov_write_err", "prov_write_state"):
+        j.pop(k, None)
+
+
+def prov_write_failed(st, j, err, batch, where="retry"):
+    """record one failed provenance write on the job; append (class, job) to `batch` when this failure is the one to report (permanent: first
+    time; transient: on reaching PROV_WRITE_MAX_FAILS).  -> the class"""
+    cls = prov_error_class(err)
+    n = int(j.get("prov_write_fail_n") or 0) + 1
+    j["prov_write_fail_n"] = n
+    j["prov_write_err"] = str(err)[:300]
+    state = {"gone": "archive-gone", "owner": "not-owner"}.get(cls)
+    if state is None and n >= PROV_WRITE_MAX_FAILS:
+        state = "failing"
+    if state and j.get("prov_write_state") != state:
+        j["prov_write_state"] = state
+        why = {"archive-gone": "provenance not written: archive path gone (permanent): ",
+               "not-owner": "provenance not written: archive owned by another job id (permanent): ",
+               "failing": f"provenance write failed {n}x (transient, still retried): "}[state]
+        j.setdefault("history", []).append([now_s(), j.get("status", ""), (why + str(err))[:300]])
+        j["updated"] = time.time()
+        save_state(st)
+        batch.append((cls, j, state, where))
+    return cls
+
+
+def prov_flush_batch(batch):
+    """ONE NEEDS-LANE line per tick and (state, host, die) group, never one per job"""
+    if not batch:
+        return
+    groups = {}
+    for cls, j, state, where in batch:
+        host = str(j.get("archive") or "?").split(":", 1)[0]
+        groups.setdefault((state, host, j.get("die") or "?"), []).append(j)
+    for (state, host, die), js in sorted(groups.items()):
+        ids = ",".join(str(x.get("id")) for x in js[:12]) + (f",+{len(js) - 12}" if len(js) > 12 else "")
+        what = {"archive-gone": "archive dir gone (permanent, not retried)",
+                "not-owner": "archive AUTOPILOT.json belongs to another job id (permanent, not retried)",
+                "failing": "write failing for %d ticks (still retried)" % PROV_WRITE_MAX_FAILS}[state]
+        err = str(js[0].get("prov_write_err") or "")[-140:]
+        log(f"PROVENANCE WRITE FAILED {len(js)} job(s) {die}@{host}: {what}; ids {ids}")
+        coord_append("lanes/COORD-REVIEW-QUEUE.md",
+                     f"- {now_s()} NEEDS-LANE [AUTOPILOT -> COORD] PROVENANCE write failed for {len(js)} {die} job(s) on {host}: {what}; ids {ids}; "
+                     f"e.g. {err}; the signed record's export must be verified (rtx-pro INDEX) before the archive is considered lost")
+
+
 def record_signed(st, j, host, so):
     """signed.tsv only with src_commit + flow_tag (rule 3); else unversioned.tsv + SIGNED-UNVERSIONED"""
     if j.get("src_commit") and j.get("flow_tag"):
@@ -3508,32 +3656,126 @@ def retry_unversioned_spare(st, status_text=None):
     return True, why
 
 
+RETRY_UNVERSIONED_MEMO_S = 6 * 3600                     # a negative verdict is trusted this long while its key is unchanged
+RETRY_UNVERSIONED_GUARD_S = 25                          # stop starting new resolutions this long before the phase budget
+RETRY_NEGATIVE_PREFIXES = ("no flow release tag carries", "flow tag ")   # stable verdicts; "src commit ... not found", unreadable watch list etc. stay retried every tick
+
+
+def _ru_memo_path():
+    return AP_DIR / "retry_unversioned_memo.json"
+
+
+def _ru_memo_load():
+    try:
+        m = json.loads(_ru_memo_path().read_text())
+        return m if isinstance(m, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _ru_memo_save(m):
+    if DRY:
+        return
+    try:
+        AP_DIR.mkdir(parents=True, exist_ok=True)
+        tmp = AP_DIR / f".retry_unversioned_memo.json.{os.getpid()}"
+        tmp.write_text(json.dumps(m, indent=0, sort_keys=True))
+        os.replace(tmp, _ru_memo_path())
+    except OSError:
+        pass
+
+
+def _ru_fingerprint():
+    """everything resolve_provenance / apply_legacy / resign_carry read that is NOT a field of the job: the flow release tags on origin
+    (names + commits), the flow watch/exclude/die_plans of origin/main tools/flow_canary/canaries.json, and the RE-SIGN release cache.
+    A new origin/main commit that does not touch canaries.json leaves it unchanged: provenance depends on the job's own src commit
+    (manifest of that commit vs the manifests of the tags), not on main HEAD."""
+    h = hashlib.sha256()
+    h.update(json.dumps(_all_flow_tags()).encode())
+    h.update(json.dumps(sorted(_flow_tag_commits().items())).encode())
+    h.update((read_repo("tools/flow_canary/canaries.json") or "").encode())
+    try:
+        stt = RELEASE_CACHE.stat()
+        h.update(f"{stt.st_mtime_ns}:{stt.st_size}".encode())
+    except OSError:
+        h.update(b"nocache")
+    return h.hexdigest()[:20]
+
+
+def _ru_job_key(j, fp):
+    return "|".join(str(x) for x in (j.get("src"), j.get("flow", ""), j.get("die"), j.get("archive"), (j.get("signoff") or {}).get("odb"),
+                                     j.get("started"), j.get("ran_on"), j.get("host"), j.get("src_commit"), fp))
+
+
 def retry_unversioned(st):
     """an archived SIGNED-UNVERSIONED run is promoted once a flow release tag carries exactly its flow, or (KW-FIX-4
-    11-03) once a valid RE-SIGN of its same routed DB on a released flow tag exists (resign_carry)"""
+    11-03) once a valid RE-SIGN of its same routed DB on a released flow tag exists (resign_carry).
+    P-AUTOPILOT-TICK-OVERRUN 11-29: a job whose negative verdict (no tag carries its flow) is younger than 6 h and whose key (job id, src,
+    flow, die, archive, routed DB, start, + the tag/canaries/release-cache fingerprint) is unchanged is skipped; resolution is walked from a
+    round-robin cursor in small parallel batches and stops GUARD s before the phase budget, the rest resumes next tick."""
     # WF-1 11-14 (#4): resolve_provenance (git rev-parse / fetch / flow-tag diffs) is per (src, flow, die), not per job, and its
     # git calls are independent: resolve each distinct key once, on a small thread pool, then walk the jobs
-    from concurrent.futures import ThreadPoolExecutor
     t0 = time.time()
-    keys = sorted({(j["src"], j.get("flow", ""), j.get("die")) for j in st["jobs"].values()
-                   if j.get("status") == "SIGNED-UNVERSIONED" and j.get("archive")}, key=str)
+    limit = RETRY_UNVERSIONED_S - RETRY_UNVERSIONED_GUARD_S
+    memo = _ru_memo_load()
+    fp = _ru_fingerprint()
+    cands = sorted((j for j in st["jobs"].values() if j.get("status") == "SIGNED-UNVERSIONED" and j.get("archive")
+                    and not prov_write_skip(j)), key=lambda j: str(j.get("id")))
+    pbatch = []
+    cur = str(memo.get("_cursor") or "")
+    i0 = next((i for i, j in enumerate(cands) if str(j.get("id")) > cur), 0) if cur else 0
+    order = cands[i0:] + cands[:i0]
+    live = {j["id"] for j in cands}
+    for k in [k for k in memo if k != "_cursor" and k not in live]:
+        del memo[k]
+    todo, skipped = [], 0
+    for j in order:
+        m = memo.get(j["id"])
+        if m and m.get("key") == _ru_job_key(j, fp) and time.time() - float(m.get("t", 0)) < RETRY_UNVERSIONED_MEMO_S:
+            skipped += 1
+            continue
+        todo.append(j)
     provs = {}
-    if keys:
-        def _one(k):
-            try:
-                return k, resolve_provenance(*k)
-            except Exception as e:                      # a failed lookup is retried next tick
-                return k, {"src_commit": "", "flow_tag": "", "error": f"{type(e).__name__}: {e}"[:200]}
-        with ThreadPoolExecutor(max_workers=6) as ex:
-            provs = dict(ex.map(_one, keys))
+
+    def _one(k):
+        try:
+            return k, resolve_provenance(*k)
+        except Exception as e:                      # a failed lookup is retried next tick
+            return k, {"src_commit": "", "flow_tag": "", "error": f"{type(e).__name__}: {e}"[:200]}
+    pending = list(dict.fromkeys((j["src"], j.get("flow", ""), j.get("die")) for j in todo))
+    # 11-29 (COORD 4.14): one slow key (a missing src commit fetches origin for up to 300 s) must not hold the phase: every key goes to the
+    # pool at once, results are taken as they finish until the budget guard, and a key still running is left for the next tick (no wait).
+    import threading                                     # daemon workers: a key still running at the guard never holds the tick's exit
+    work = list(reversed(pending))
+    wlock = threading.Lock()
+
+    def _worker():
+        while True:
+            with wlock:
+                if not work:
+                    return
+                k = work.pop()
+            kk, r = _one(k)
+            provs[kk] = r
+    workers = [threading.Thread(target=_worker, daemon=True) for _ in range(min(6, len(pending)))]
+    for w in workers:
+        w.start()
+    for w in workers:
+        w.join(timeout=max(0.0, limit - (time.time() - t0)))
+    with wlock:
+        work.clear()                                     # keys not started by the guard: next tick
     done_n = 0
-    for j in st["jobs"].values():
-        if j.get("status") != "SIGNED-UNVERSIONED" or not j.get("archive"):
+    stopped = None
+    for j in todo:
+        k = (j["src"], j.get("flow", ""), j.get("die"))
+        if k not in provs:                               # still resolving (or cut by the guard): next tick, others go on
+            if stopped is None:
+                stopped = j
             continue
         if done_n >= RETRY_UNVERSIONED_MAX or time.time() - t0 > RETRY_UNVERSIONED_S:
-            log(f"RETRY-UNVERSIONED budget used ({done_n} promoted, {time.time() - t0:.0f} s): rest next tick")
+            stopped = stopped or j
             break
-        prov = dict(provs[(j["src"], j.get("flow", ""), j.get("die"))])
+        prov = dict(provs[k])
         if prov.get("error"):
             j["prov_error"] = prov["error"]
             if apply_legacy(j):
@@ -3541,6 +3783,10 @@ def retry_unversioned(st):
             else:
                 rc_ = resign_carry(j)
                 if not rc_:
+                    if str(prov["error"]).startswith(RETRY_NEGATIVE_PREFIXES):
+                        memo[j["id"]] = {"key": _ru_job_key(j, fp), "t": time.time(), "verdict": "no-promotion"}
+                    elif str(prov["error"]).startswith("src commit "):      # origin fetch of a missing commit costs up to 300 s: retry hourly, not every tick
+                        memo[j["id"]] = {"key": _ru_job_key(j, fp), "t": time.time() - RETRY_UNVERSIONED_MEMO_S + 3600, "verdict": "src-missing"}
                     continue
                 j["resign_carry"] = rc_
                 prov = {"src_commit": prov.get("src_commit") or j.get("src_commit", ""), "flow_tag": rc_["flow_tag"]}
@@ -3551,13 +3797,24 @@ def retry_unversioned(st):
             continue
         w = write_provenance(host, dest, j)
         if w.get("error"):
-            log(f"PROVENANCE write failed {j['id']}: {w['error'][:200]}; retry next tick")
+            cls = prov_write_failed(st, j, w["error"], pbatch)
+            log(f"PROVENANCE write failed {j['id']} ({cls}, x{j.get('prov_write_fail_n')}): {w['error'][:200]}"
+                + ("" if cls != "transient" else "; retry next tick"))
             continue
+        prov_write_ok(j)
         record_signed(st, j, host, j.get("signoff") or {})
         done_n += 1
         log(f"PROMOTE {j['id']} {j['die']}/{j['type']}: SIGNED-UNVERSIONED -> signed.tsv (src {j['src_commit'][:12]}, "
             f"flow {j['flow_tag']}" + (f" via RE-SIGN {j['resign_carry']['host']}:{j['resign_carry']['record']}"
                                        if j.get("resign_carry") else "") + ")")
+    if stopped is not None:
+        log(f"RETRY-UNVERSIONED budget used ({done_n} promoted, {time.time() - t0:.0f} s, {skipped} memo-skipped, {len(provs)}/{len(pending)} keys resolved): rest next tick from {stopped['id']}")
+    prov_flush_batch(pbatch)
+    memo["_cursor"] = str(stopped["id"]) if stopped is not None else ""
+    if memo["_cursor"]:                                  # resume AT the stopped job: cursor is "just before" it
+        prev = [str(x.get("id")) for x in cands if str(x.get("id")) < memo["_cursor"]]
+        memo["_cursor"] = prev[-1] if prev else ""
+    _ru_memo_save(memo)
 
 
 def canary_wave_gate(row):
@@ -4216,6 +4473,19 @@ def finish(st, j, c, client):
     released_cleanup()
 
 
+def _detach_popen(argv, **kw):
+    """detach.Popen: its own systemd unit when this process is a service (whose cgroup is killed when it ends); a copied-out file uses Popen"""
+    import subprocess
+    here = os.path.dirname(os.path.abspath(__file__))
+    if here not in sys.path:
+        sys.path.append(here)
+    try:
+        import detach
+    except ImportError:
+        return subprocess.Popen(argv, **kw)
+    return detach.Popen(argv, **kw)
+
+
 def released_cleanup():
     """Terminal notification only: owners explicitly queue exact file releases."""
     queue = Path(os.environ.get("OT_REAPER_RELEASE_QUEUE", "~/.local/state/ot-reaper/releases")).expanduser()
@@ -4224,7 +4494,7 @@ def released_cleanup():
         return
     try:
         with (queue.parent / "routine.log").open("a") as stream:
-            subprocess.Popen([sys.executable, str(runner), "--released-manifest", str(queue)],
+            _detach_popen([sys.executable, str(runner), "--released-manifest", str(queue)],
                              stdin=subprocess.DEVNULL, stdout=stream, stderr=subprocess.STDOUT, start_new_session=True)
     except OSError as error:
         log(f"released cleanup deferred to periodic pass: {error}")
@@ -4362,8 +4632,20 @@ def archive(st, j):
     j["mirror"] = mirror
     apply_legacy(j)
     w = write_provenance(host, dest, j)
+    for _ in range(PROV_WRITE_MAX_FAILS - 1):               # transient failures: retried here before the job moves on
+        if not w.get("error") or prov_error_class(w["error"]) != "transient":
+            break
+        time.sleep(2)
+        w = write_provenance(host, dest, j)
     if w.get("error"):
-        log(f"PROVENANCE write failed {j['id']}: {w['error'][:200]} (AUTOPILOT.json carries the same fields)")
+        # never dropped: the failure is counted on the job, the job history and one NEEDS-LANE post carry it (AUTOPILOT.json holds the same fields)
+        j["prov_write_fail_n"] = max(int(j.get("prov_write_fail_n") or 0), PROV_WRITE_MAX_FAILS - 1) if prov_error_class(w["error"]) == "transient" else 0
+        abatch = []
+        cls = prov_write_failed(st, j, w["error"], abatch, where="archive")
+        log(f"PROVENANCE write failed {j['id']} ({cls}, x{j.get('prov_write_fail_n')}): {w['error'][:200]} (AUTOPILOT.json carries the same fields)")
+        prov_flush_batch(abatch)
+    else:
+        prov_write_ok(j)
     versioned = record_signed(st, j, host, so)
     if versioned and j.get("chain_version", 1) >= 2:
         coord_append("lanes/SIGN-RATE.tsv",
@@ -4871,6 +5153,11 @@ def _tick_body(args, st, _t0, _ph, _mark):
         mark_bad_hosts()
     except Exception as _e:                            # a host-status read never stops the tick
         log(f"BAD-HOSTS skipped: {type(_e).__name__}: {_e}")
+    try:                                               # P-HOST-WATCH-EPYC12: HOST-DOWN / HOST-UP for hosts no die phase probes
+        if not DRY:
+            HH.probe_hosts()
+    except Exception as _e:
+        log(f"HEALTH-PROBE skipped: {type(_e).__name__}: {_e}")
     rows = parse_queue(read_queue_text())
     geom_text = read_coord("lanes/GEOM-REVIEW.md")
     _mark("load")

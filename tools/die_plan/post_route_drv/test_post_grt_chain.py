@@ -209,3 +209,10 @@ def test_eco_post_ends_with_clock_freeze_assert():
     t = (Path(__file__).with_name('prd_mk.sh')).read_text()
     last = t.index("{ot_clk_freeze_assert post_chain}")
     assert t.index("ot_pg_require_bound post_route_drv") < last < t.index("> $OUT/eco_post.tcl")
+
+
+def test_est_fallback_bodies_recognized():
+    """C-PGC-EST-FALLBACK: every legacy body with the WAVE-FRICTION-1 estimate fallback is a known repair body."""
+    for b in C.LEGACY_REPAIRS[:3]:
+        fb = [C.EST_FALLBACK if c == 'estimate_parasitics -global_routing' else c for c in b]
+        assert fb in C.LEGACY_REPAIRS and fb != b

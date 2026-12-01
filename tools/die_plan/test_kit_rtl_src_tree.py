@@ -114,6 +114,36 @@ def test_rebase_never_moves_bind_out_or_kit_files(tmp_path):
         str(staged_out / "rtl/bind_cells.sv")
 
 
+def test_rebase_keeps_postbind_copy_outputs(tmp_path):
+    """P-KIT-REBASE-POSTBIND 11-28 (77f2 glue/native59/sle_fw_v2/tt_ctlm on the bind host): the kit asbuilt lives in the
+    post-bind copy <tree>_postbind_<stamp> (old_base = the copy), src_tree = the tree, and bind.f names the copy's generated
+    <copy>/_postbind/out/rtl/*.sv.  Those must stay where they are; the copy's repository sources still map to the tree."""
+    tree = _tree(tmp_path / "qc_join_77f2", ["rtl/common/ot_dp_st.sv", "physical/die_plan/qc/x.sv"])
+    copy = _tree(tmp_path / "qc_join_77f2_postbind_1127090641",
+                 ["_postbind/out/rtl/bind_cells.sv", "_postbind/out/rtl/qfd_qc_glue_part.sv", "rtl/common/ot_dp_st.sv"])
+    sealed = _tree(tmp_path / "qc_join_77f2_bind_1127093611", ["rtl/bind_cells.sv"])
+    kd = _tree(tmp_path / "kit", ["rtl/w.sv"])
+    for rel in ("_postbind/out/rtl/bind_cells.sv", "_postbind/out/rtl/qfd_qc_glue_part.sv"):
+        got = B.kit_rebase_path(str(copy / rel), copy, tree, keep=(sealed, kd))
+        assert got == str(copy / rel) and Path(got).is_file()
+    # a kit-store staged copy of the generated output stays the staged path too
+    staged = tmp_path / "kit-store" / "snaps" / "c0ffee" / "root" / str(copy).lstrip("/") / "_postbind/out/rtl/bind_cells.sv"
+    _tree(staged.parent, [staged.name])
+    assert B.kit_rebase_path(str(staged), copy, tree, keep=(sealed, kd)) == str(staged)
+    # repository sources recorded under the copy still resolve in the kit tree
+    assert B.kit_rebase_path(str(copy / "rtl/common/ot_dp_st.sv"), copy, tree) == str(tree / "rtl/common/ot_dp_st.sv")
+    assert B.kit_rebase_path(str(copy / "physical/die_plan/qc/x.sv"), copy, tree) == str(tree / "physical/die_plan/qc/x.sv")
+
+
+def test_rebase_keep_wins_over_old_base(tmp_path):
+    """a bind out (keep) that lies INSIDE old_base is a generated output: never rebased into the kit tree"""
+    old = tmp_path / "copy"
+    out = _tree(old / "bind_out", ["rtl/bind_cells.sv"])
+    new = _tree(tmp_path / "tree", ["rtl/x.sv"])
+    assert B.kit_rebase_path(str(out / "rtl/bind_cells.sv"), old, new, keep=(out,)) == str(out / "rtl/bind_cells.sv")
+    assert B.kit_rebase_path(str(old / "rtl/x.sv"), old, new, keep=(out,)) == str(new / "rtl/x.sv")
+
+
 def test_moved_rows_record_bytes(tmp_path):
     other = _tree(tmp_path / "other" / "src", ["rtl/a.sv", "rtl/b.sv"])
     new = _tree(tmp_path / "new", ["rtl/a.sv"])

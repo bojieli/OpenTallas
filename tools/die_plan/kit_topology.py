@@ -247,7 +247,10 @@ def bind_matches(raw,tn,out,asbuilt=None,plan_path=None):
 
 # SOFTCS-STAMP-1122 (OPUS-FIX-S81-LEAF-R10): clock keys only KIT preparation reads (kit_istations / soft_cs_placement), never
 # the native binder; a change to them (e.g. a soft CS bank source re-stamp to the current bound body) must not make the bind stale.
-KIT_PREP_CLOCK_KEYS = frozenset({'soft_reg_banks'})
+# KV-HOLD-1129 (KV-INT-R3, C-PARENT-SEAM-HOLD / C-XTAP-HOLD): tap_landing_seam_before_reset and tap_relay_cohort only order the kit-time
+# clock_taps.tcl passes (gen_phys -> OT_TAP_RELAY_COHORT / tap pass order; clock pins only); the native binder never reads them, so they
+# must not stale a bind either (they did: kv3_hub_C / kv3_hub_Eo bind_matches True -> False on a one-key row).
+KIT_PREP_CLOCK_KEYS = frozenset({'soft_reg_banks', 'tap_landing_seam_before_reset', 'tap_relay_cohort'})
 
 
 def selected_reset_context(raw, tn):
@@ -573,6 +576,9 @@ def main():
     prepare.add_argument('--reviewed-station-source',help='reviewed source-only receipt for a captured native reset and physical station moves')
     stamp=sub.add_parser('stamp-bind');stamp.add_argument('plan');stamp.add_argument('bind_out');stamp.add_argument('--asbuilt')
     a=p.parse_args();raw=json.loads(Path(a.plan).read_text())
+    import taps                                    # P-RTROOT-RELPATH: plan-relative inputs (sink_bins_file) resolve against the plan's own folder / tree
+    if taps.PLAN_DIR is None:
+        taps.PLAN_DIR=str(Path(a.plan).resolve().parent)
     if a.command=='prepare-stations':
         result=prepare_stations(a.plan,a.type,a.rtl_dir,a.native_plan,a.asbuilt,a.reviewed_station_source)
         print(json.dumps(dict(type=a.type,required_instances=len(result['required_instances']),problems=result['problems'])))

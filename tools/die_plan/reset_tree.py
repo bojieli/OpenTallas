@@ -1319,6 +1319,54 @@ def _type_tree0(P, tn, depth, reach):
         return _type_tree00(P, tn, depth, reach)
 
 
+def pad_spread_scope(P):
+    """reset.relay_pad_spread validated once per plan: None (off), True (every type) or the compiled types regex.
+    Anything else (a bare string, a number, a list, a malformed dict) is refused: never coerced to on or off."""
+    v = (getattr(P, "reset", None) or {}).get("relay_pad_spread")
+    if v is None or v is False:
+        return None
+    if v is True:
+        return True
+    if isinstance(v, dict):
+        rx = v.get("types")
+        if set(v) != {"types"} or not isinstance(rx, str) or not rx:
+            raise ResetError(f"reset.relay_pad_spread must be true/false or {{\"types\": <non-empty regex>}}, got {v!r}")
+        try:
+            return re.compile(rx)
+        except re.error as e:
+            raise ResetError(f"reset.relay_pad_spread.types is not a valid regex {rx!r}: {e}") from None
+    raise ResetError(f"reset.relay_pad_spread must be true/false or {{\"types\": <non-empty regex>}}, got {v!r}")
+
+
+def pad_spread(P, tn):
+    """reset.relay_pad_spread for type tn (PAD-SPREAD-TYPES 11-29, HEAD-EAST-R5, class C-RSTFAN-COPY-UNSEATED item 2).
+
+    true = latency-neutral pad sites on the root -> tap L path for every type (the die-wide form, unchanged); absent /
+    false = pads at the tap (unchanged); {"types": "<regex>"} = only the types whose name matches (re.search, as
+    gpl_td.types / tap_reach.types), every other type keeps pads at its taps (byte-identical).  Why: a type whose
+    taps all need padding (wavefront_min_depth) gets one depth-1 pad per tap AT the tap, so its pin register
+    u_rst_in / u_run_in drives every tap's pad on one wide net (HEAD hd_lep0N_w W13s: 34 pads, half-perimeter ~1040 um);
+    spread pads sit along the path near the root instead, the same depth (no cycle change)."""
+    scope = pad_spread_scope(P)
+    if scope is None or scope is True:
+        return scope is True
+    return scope.search(tn or "") is not None
+
+
+def pad_spread_check(P):
+    """(errors, warnings) of reset.relay_pad_spread for the whole plan (check(): a malformed scope fails G0 even when
+    every type's tree comes from a bound native tree or a hard partition; a scope that matches no type warns)."""
+    try:
+        scope = pad_spread_scope(P)
+    except ResetError as e:
+        return [str(e)], []
+    if scope is None or scope is True:
+        return [], []
+    if not any(scope.search(tn) for tn in getattr(P, "types", {}) or {}):
+        return [], [f"reset.relay_pad_spread.types {scope.pattern!r} matches no partition type (no effect)"]
+    return [], []
+
+
 def _type_tree00(P, tn, depth, reach):
     cache = P.__dict__.setdefault("_reset_tree_cache", {})
     mg = plan_margin_um(P, tn)
@@ -1331,7 +1379,7 @@ def _type_tree00(P, tn, depth, reach):
                                                   avoid_cores=bool(P.reset.get("relay_avoid_cores")))
     t = P.types[tn]; w, h = t["outline_um"]
     T = assign(cache[("topo", tn, reach, mg)], depth,
-               pad_spread=bool(P.reset.get("relay_pad_spread")), boxes=blockages(t),
+               pad_spread=pad_spread(P, tn), boxes=blockages(t),
                box_out=(CLEAR_UM, CLEAR_UM, w-CLEAR_UM, h-CLEAR_UM), walls=walls(P, tn),
                site_names=t.get("reset_relay_names") == "site")
     T = resite_type(P, tn, T)
@@ -1896,9 +1944,15 @@ def face_sites(P, tn):
     box_out = (CLEAR_UM, CLEAR_UM, w - CLEAR_UM, h - CLEAR_UM)
     taken = [(x, y) for _, x, y in _plan_taps(P, tn)] + [tuple(c["xy"]) for c in line]
     out = list(line)
+    keep = dict((t.get("reset") or {}).get("face_sites_um") or {})
     for face, L in (("S", w), ("E", h), ("N", w), ("W", h)):
         m = max(1, math.ceil(L / sp))
         for j in range(m):
+            if f"{face}{j}" in keep:
+                x, y = _kept_site(P, tn, f"{face}{j}", keep.pop(f"{face}{j}"), taken)
+                taken.append((x, y))
+                out.append(dict(face=face, j=j, mid=(j == m // 2) and not line, xy=(x, y)))
+                continue
             s = (j + 0.5) * L / m
             x, y = {"S": (s, INSET_UM), "N": (s, h - INSET_UM), "W": (INSET_UM, s), "E": (w - INSET_UM, s)}[face]
             if boxes:
@@ -1911,6 +1965,8 @@ def face_sites(P, tn):
                 x, y = _snap(P, x + (8.64 if face in "SN" else 0.0), y + (8.64 if face in "EW" else 0.0))
             taken.append((x, y))
             out.append(dict(face=face, j=j, mid=(j == m // 2) and not line, xy=(x, y)))
+    if keep:
+        raise ResetError(f"{tn}: reset.face_sites_um names no face site: {sorted(keep)}")
     locked, _ = boundary_roles(P)
     if tn in locked:
         for k, record in enumerate(locked[tn]):
@@ -1932,6 +1988,30 @@ def face_sites(P, tn):
             out[j] = dict(out[j], xy=xy)
     cache[key] = out
     return out
+
+
+def _kept_site(P, tn, key, xy, taken):
+    """FACE-SITE-KEEP-1127 (HEAD-TILE-R3): partition_types[T].reset.face_sites_um {"<face><j>": [x, y]} pins face site j of
+    that face at a published xy (type frame) instead of the INSET / push_off / snap search, so a local re-form of T (hd_tile
+    60.48 um channel: eA1 / eA3 to 8.64 um off the E face) keeps the die wavefront and every other type's reset tree as
+    signed.  Opt-in; absent = unchanged.  The kept site must be on the snap grid, within 2 * INSET_UM of its own face, outside
+    every hard core's REAL outline (blockages at zero halo; the CLEAR_UM halo binds relay cells, not the top-layer pin) and
+    off every other pin site; else ResetError."""
+    t = P.types[tn]
+    w, h = t["outline_um"]
+    x0, y0 = float(xy[0]), float(xy[1])
+    x, y = _snap(P, x0, y0)
+    if abs(x - x0) > 1e-6 or abs(y - y0) > 1e-6:
+        raise ResetError(f"{tn}: reset.face_sites_um {key} {xy} is off the tap grid (snaps to {(x, y)})")
+    d = {"S": y, "N": h - y, "W": x, "E": w - x}[key[0]]
+    if not (0.0 < x < w and 0.0 < y < h and d <= 2 * INSET_UM + 1e-6):
+        raise ResetError(f"{tn}: reset.face_sites_um {key} {xy} is not within {2 * INSET_UM} um of the {key[0]} face")
+    for a, b, c, e in blockages(t, clear=0.0):
+        if a < x < c and b < y < e:
+            raise ResetError(f"{tn}: reset.face_sites_um {key} {xy} lies inside hard core / keepout {(a, b, c, e)}")
+    if any(abs(x - a) < 1.0 and abs(y - b) < 1.0 for a, b in taken):
+        raise ResetError(f"{tn}: reset.face_sites_um {key} {xy} collides with another pin site (GRT-0080)")
+    return x, y
 
 
 def corner_sites(P, tn):
@@ -2692,7 +2772,7 @@ def _wf_type_tree0(P, tn):
     topo = topology(pts, in_pin(P, tn), reach=relay_um(P, tn), margin=plan_margin_um(P, tn), boxes=blockages(t),
                     box_out=(CLEAR_UM, CLEAR_UM, w - CLEAR_UM, h - CLEAR_UM), walls=walls(P, tn),
                     avoid_cores=bool(P.reset.get("relay_avoid_cores")), column=column)
-    T = assign(topo, wavefront_min_depth(t), pad_spread=bool(P.reset.get("relay_pad_spread")), boxes=blockages(t),
+    T = assign(topo, wavefront_min_depth(t), pad_spread=pad_spread(P, tn), boxes=blockages(t),
                box_out=(CLEAR_UM, CLEAR_UM, w-CLEAR_UM, h-CLEAR_UM), walls=walls(P, tn),
                site_names=t.get("reset_relay_names") == "site")
     T = resite_type(P, tn, T)
@@ -4110,6 +4190,9 @@ def summary(T):
 def check(P):
     """(errors, warnings, info) of the reset rule for a plan (check.py G0)."""
     errs, warns = [], []
+    _pe, _pw = pad_spread_check(P)
+    errs += _pe
+    warns += _pw
     if wavefront(P):
         try:
             errs += check_pad(P)

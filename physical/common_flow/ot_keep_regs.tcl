@@ -75,6 +75,24 @@ foreach {ot_dt_v ot_dt_i} {true 1 TRUE 1 yes 1 false 0 FALSE 0 no 0} {
   yosys setattr -mod -set dont_touch $ot_dt_i A:dont_touch=$ot_dt_v
 }
 yosys proc
+# OT_KEEP_MODULES (TOOL-REGDUP Y1, FABLE-TOOLING-R2 3.3): DECLARED duplicate modules, from the plan (gen_phys: plan
+# keep_duplicate_modules, die level and per type) plus the env.  Every register of such a module (and of its $paramod
+# variants) keeps its own flip-flops: keep goes on each register output wire, so the ot_kw / ot_kc pass below maps the
+# cells per bit and marks them, and opt_merge never folds one copy into another (KV hg banks, qkh_head_tstage ti_b).
+# Unlike OT_KEEP_WIRES it needs no register names: a bank added to the module later is kept too.  Function unchanged.
+if {[info exists ::env(OT_KEEP_MODULES)] && [string trim $::env(OT_KEEP_MODULES)] ne ""} {
+  set ot_km_pats {}
+  foreach m $::env(OT_KEEP_MODULES) {
+    if {![regexp {^[A-Za-z_][A-Za-z0-9_]*$} $m]} { error "OT_KEEP_MODULES: not a module name: $m" }
+    foreach mp [list $m "\$paramod*?${m}" "\$paramod*?${m}?*"] { lappend ot_km_pats "$mp/t:\$*dff*" "$mp/t:\$*dlatch*" }
+  }
+  yosys select -set ot_kmc {*}$ot_km_pats
+  yosys select -set ot_kmw {*}{@ot_kmc %x:+[Q] w:* %i}
+  set ot_km_s [string trim [yosys tee -q -s result.string select -list {*}{@ot_kmw}]]
+  if {$ot_km_s ne ""} { yosys setattr -set keep 1 {*}{@ot_kmw} }
+  puts "OT_KEEP_MODULES: keep on [expr {$ot_km_s eq "" ? 0 : [llength [split $ot_km_s "\n"]]}] register wires of [join $::env(OT_KEEP_MODULES) {, }]"
+  yosys select -clear
+}
 # KIT-TRIAGE-1/LEC d247e85de53 hook, opt-in here (DIE-KV-67/HR 11-04): OT_FSM_KEEP=1 keeps FSM state registers in their RTL
 # encoding.  Yosys `fsm` (inside synth) re-encodes every detected state register (qkd_hr_core_prompt: 23 registers, among
 # them st_h_arvalid.state 2 -> 3 bits; lec.py NOT EQUIVALENT, 74 differ) so the netlist has no name or bit correspondence.
@@ -140,4 +158,12 @@ if {[info exists ::env(OT_LANDING_FF)] && $::env(OT_LANDING_FF) eq "1"} {
   set ot_lf_n 0
   foreach l [split $ot_lf_s "\n"] { if {[string trim $l] ne "" && [string first "/" $l] < 0} { incr ot_lf_n } }
   puts "OT_LANDING_FF: landing-ring memories mapped to flip-flops in $ot_lf_n landing module(s)"
+}
+# TOOL-LECGUIDE 2026-11-29 (OWNER via COORD): the synthesis-side LEC guidance emitter (the SVF equivalent: register merges,
+# constant registers, renames -> $RESULTS_DIR/lec_guidance_synth.jsonl for lec.py).  It works on a copy of the design, so
+# the canonical RTLIL is unchanged except the yosys autoidx counter line.  Runs only where the kit installed it beside
+# this hook (gen_phys KEEP_REGS_HOOK); OT_LEC_SYNTH_GUIDANCE=0 turns it off.
+set ot_lsg_tcl [file join [file dirname [file normalize [info script]]] ot_lec_synth_guidance.tcl]
+if {[file isfile $ot_lsg_tcl]} {
+  source $ot_lsg_tcl
 }

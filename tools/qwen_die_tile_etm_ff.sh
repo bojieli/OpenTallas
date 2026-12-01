@@ -33,15 +33,15 @@ export_one() {   # job -> echoes the ETM dir on $DIE_HOST
   B=$(field $n "j['spec']['block']"); SDC=$(field $n "' '.join(j['spec']['verdict'].get('post_sdc',[]))")
   MAC=$(field $n "' '.join(j['spec']['verdict'].get('macros',[]))")
   local W=$R/etm_gapsflow
-  ssh $H "mkdir -p $W/tree/tools/w18 $W/out" >&2
+  ssh -o ConnectTimeout=20 -o BatchMode=yes $H "mkdir -p $W/tree/tools/w18 $W/out" >&2
   scp -q $TOOLS/w18/export_view.py $TOOLS/w18/corner_sta.py $H:$W/tree/tools/w18/ >&2
-  ssh $H "set -e; cd $R/src; for p in $SDC $MAC; do mkdir -p $W/tree/\$(dirname \$p); cp -r \$p $W/tree/\$(dirname \$p)/; done
+  ssh -o ConnectTimeout=20 -o BatchMode=yes $H "set -e; cd $R/src; for p in $SDC $MAC; do mkdir -p $W/tree/\$(dirname \$p); cp -r \$p $W/tree/\$(dirname \$p)/; done
     O=\$(ls -d $R/routes/$L/work/orfs | head -1)
     cd $W/tree && python3 tools/w18/export_view.py --orfs-dir \$O --name $B --post-sdc $(echo $SDC | cut -d' ' -f1) \
       $(for m in $MAC; do echo -n " --macro $m"; done) --corners ss,tt,ff --out $W/out > $W/export.out 2>&1
     grep -c OT_EXPORT_DONE $W/out/export_*.log" >&2 || { say "EXPORT FAILED $n ($H:$W)" >&2; return 1; }
   local D=$DIE/tile_etm_$L
-  ssh $DIE_HOST "mkdir -p $D" >&2
+  ssh -o ConnectTimeout=20 -o BatchMode=yes $DIE_HOST "mkdir -p $D" >&2
   scp -q -3 $H:$W/out/${B}_ss.lib $H:$W/out/${B}_tt.lib $H:$W/out/${B}_ff.lib $H:$W/out/export.json $DIE_HOST:$D/ >&2 || return 1
   echo "$B $D"
 }
@@ -52,7 +52,7 @@ $BE" || say "qfd_tile_e export failed: stays assumed"; }
 say "ETMs: $(echo $BIND | tr '\n' ' ')"
 
 S=$DIE/sta_tile_ff
-ssh $DIE_HOST "set -e; cd $DIE; mkdir -p $S/libs; cp sta_v3_ff/libs/* $S/libs/; ln -f sta_v3_ff/ckpt_grt.odb sta_v3_ff/route.guide $S/
+ssh -o ConnectTimeout=20 -o BatchMode=yes $DIE_HOST "set -e; cd $DIE; mkdir -p $S/libs; cp sta_v3_ff/libs/* $S/libs/; ln -f sta_v3_ff/ckpt_grt.odb sta_v3_ff/route.guide $S/
   cp sta_v3_ff/grt_ff.tcl $S/
   echo '$BIND' | while read b d; do [ -n \"\$b\" ] || continue
     cp \$d/\${b}_ff.lib $S/libs/etm_\${b}_ff.lib

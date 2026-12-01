@@ -2,6 +2,7 @@
 """DIE-KV-16 10-28: KV PV V-word landing pads (V-D-H rule) as an R8 extra table, plus the check.
 
     kv_pv_v_pads.py pads  BIND_DIR R8_LANDING.json OUT.json     # table from a bind made WITHOUT this table
+    kv_pv_v_pads.py pads  BIND_DIR - OUT.json --from-bind       # same, rows from the bind (C-PVV-PADS-NATIVE: native-composite binds)
     kv_pv_v_pads.py check BIND_DIR [--json OUT]                 # PASS iff every bank meets the rule (exit 0)
 
 Why (RTL, not a new gate): ot_qwen_tp8_pv_wide_ctl_tbf_p checks the 8 vport headers (in_valid/in_t) at one age pa and issues
@@ -38,6 +39,46 @@ E_SRC = r"^astk_\w+_owner_\d+__u_owner\.response_data$"
 BANK = r"^pvw_\d__u_s\d+_b\d+$"
 
 
+NATIVE = re.compile(r"^native_composite_pv_([NS])_(\d+)e?_pvg(\d+)_p(\d+)$")
+NPORT = re.compile(r"^s(\d+)__(\w+)$")
+
+
+def legacy(m):
+    """C-PVV-PADS-NATIVE 11-29: a native-composite pv sink (native_composite_pv_<N|S>_<k>[e]_pvg<G>_p<P>, port s<I>__<X>) ->
+    the legacy bank member the R8 tables key on (pvw_<1|0>__u_s<k+8G>_b<2P+I>, port <X>).  Other members unchanged."""
+    g, p = NATIVE.match(m["sink"]), NPORT.match(m["port"])
+    if not (g and p):
+        return m
+    row, k, grp, pair = g.group(1), int(g.group(2)), int(g.group(3)), int(g.group(4))
+    return dict(m, sink=f"pvw_{1 if row == 'N' else 0}__u_s{k + 8 * grp}_b{2 * pair + int(p.group(1))}", port=p.group(2))
+
+
+def members(B, source=None, sink=None, port=None):
+    """B.members on legacy names, plus each member's sink_bits: native-composite sinks are mapped by legacy() before the
+    sink / port match.  (A native bind merges the bit ranges of one bank port that share a bound depth into ONE member; the
+    R8 tables keep one row per range, so pads() matches by range.)"""
+    rs, rk, rp = (re.compile(x) if x else None for x in (source, sink, port))
+    out = []
+    for gi, mi, g, m in B.M:
+        if rs and not rs.search(m["source"]):
+            continue
+        x = legacy(dict(source=m["source"], sink=g["sink"], port=m["sink_port"], sink_part=g.get("sink_part"),
+                        src_part=g.get("src_part"), asb=m["asbuilt_stages"], bound=m["bound_stages"],
+                        landed=m.get("landed_stages", m["bound_stages"]), lane=m.get("lane"),
+                        sink_bits=[list(r) for r in m.get("sink_bits", [[0, 0]])],
+                        bits=sum(b - a + 1 for a, b in m.get("sink_bits", [[0, 0]]))))
+        if (rk and not rk.search(x["sink"])) or (rp and not rp.search(x["port"])):
+            continue
+        B.used_m.add((gi, mi))
+        out.append(x)
+    return out
+
+
+def _within(rng, ranges):
+    a, b = sorted(rng)
+    return next((i for i, (lo, hi) in enumerate(sorted(r) for r in ranges) if lo <= a and b <= hi), None)
+
+
 def _bits(sb):
     return sum(abs(b - a) + 1 for a, b in sb)
 
@@ -46,25 +87,25 @@ def rule(B, e_min_pad=0):
     """per-member target landed depth from the bind (no pads applied by this table yet).  e_min_pad: the smallest
     landing pad (landed target - bound) a pe2 member may end with; a source below it is lifted as a whole."""
     cmd = {}
-    for m in B.members(source=r"^pvw_\d__u_ctl\.cmd$", sink=BANK, port=r"^bc$"):
+    for m in members(B, source=r"^pvw_\d__u_ctl\.cmd$", sink=BANK, port=r"^bc$"):
         d = m["landed"] - m["asb"]
         if cmd.setdefault(m["sink"], d) != d:
             raise SystemExit(f"{m['sink']}.bc: two command depths")
     hdr = collections.defaultdict(set)
-    for m in B.members(source=r"^vport_\w+\.out_(t|valid)$", sink=r"^pvw_\d__u_ctl$", port=r"^in_(t|valid)$"):
+    for m in members(B, source=r"^vport_\w+\.out_(t|valid)$", sink=r"^pvw_\d__u_ctl$", port=r"^in_(t|valid)$"):
         hdr[m["source"].rsplit(".", 1)[0]].add(m["landed"] - m["asb"])
     for vp, s in hdr.items():
         if len(s) != 1:
             raise SystemExit(f"{vp}: header out_t/out_valid land at different depths {sorted(s)}")
     rows = []
-    for m in B.members(source=V_SRC, sink=BANK, port=r"^pv2$"):
+    for m in members(B, source=V_SRC, sink=BANK, port=r"^pv2$"):
         vp = m["source"].rsplit(".", 1)[0]
         if m["sink"] not in cmd or vp not in hdr:
             raise SystemExit(f"{m['sink']}.pv2 <- {m['source']}: no command or header member")
         (dh,) = hdr[vp]
         vdh = (m["landed"] - m["asb"]) - cmd[m["sink"]] - dh
         rows.append(dict(m, kind="V", vdh=vdh, target=m["landed"] - vdh))
-    es = B.members(source=E_SRC, sink=BANK, port=r"^pe2$")
+    es = members(B, source=E_SRC, sink=BANK, port=r"^pe2$")
     emax = collections.defaultdict(lambda: -10 ** 9)
     for m in es:
         emax[m["source"]] = max(emax[m["source"]], (m["landed"] - m["asb"]) - cmd[m["sink"]])
@@ -93,12 +134,28 @@ def check(B):
     return s, dict(sorted(((f"{k}:{v}", n) for (k, v), n in by.items())))
 
 
+def bind_rows(rows):
+    """C-PVV-PADS-NATIVE: the R8 rows of the rule members, from the bind itself (no main or extra R8 table carries pvw
+    pv2 / pe2 rows on A5t9+ dies; pvx_regen took them from the old pv_v table).  One row per contiguous sink-bit range,
+    pad = landed - bound (the total landing pad), id as the bind's R8 member id."""
+    out = []
+    for m in rows:
+        for a, b in sorted(sorted(r) for r in m["sink_bits"]):
+            out.append(dict(id=f"{m['sink']}.{m['port']}[{a}:{b}]<-{m['source']}@{m['asb']}", sink=m["sink"], sink_part=m["sink_part"],
+                            src_part=m["src_part"], sink_port=m["port"], sink_bits=[[a, b]], source=m["source"], asbuilt=m["asb"],
+                            bound=m["bound"], pad=m["landed"] - m["bound"], landed=m["landed"], lane=m["lane"]))
+    return out
+
+
 def pads(bind_dir, r8, e_min_pad=0, allow_empty=False):
+    """r8 None (--from-bind): the rows come from bind_rows()."""
     B = RC.Bound(bind_dir)
     rows = rule(B, e_min_pad)
-    if not rows:     # EMPTY-GUARD-1125: a bind whose bank sinks this rule does not match (native_composite_pv_* names) gave members 0 / banks 0
+    if not rows:     # EMPTY-GUARD-1125: no bank members (legacy pvw_* or, mapped by legacy(), native_composite_pv_*) -> banks 0
         raise SystemExit(f"{bind_dir}: no pvw_<c>__u_s<k>_b<b> bank members in this bind (banks 0): refusing to write an empty pad table "
-                         "(native_composite_* binds: use `kv_pv_v_pads.py regen TREE R8_MAIN OUT_COL OUT_V`, i.e. pvx_regen.py)")
+                         "(or use `kv_pv_v_pads.py regen TREE R8_MAIN OUT_COL OUT_V`, i.e. pvx_regen.py)")
+    if r8 is None:
+        r8 = dict(members=bind_rows(rows))
     by_key = collections.defaultdict(list)
     for x in r8["members"]:
         by_key[(x["sink"], x["sink_port"], x["source"])].append(x)
@@ -107,17 +164,28 @@ def pads(bind_dir, r8, e_min_pad=0, allow_empty=False):
         add = m["target"] - m["landed"]
         if add < 0:
             raise SystemExit(f"{m['sink']}.{m['port']} <- {m['source']}: needs {add} stages (V after its command)")
-        cands = [x for x in by_key.get((m["sink"], m["port"], m["source"]), []) if _bits(x["sink_bits"]) == m["bits"] and x["lane"] == m["lane"]]
-        if len(cands) != 1:
-            raise SystemExit(f"{m['sink']}.{m['port']} <- {m['source']}: {len(cands)} R8 members (one expected)")
-        x = cands[0]
-        if x["landed"] != m["landed"] or x["bound"] != m["bound"] or x["asbuilt"] != m["asb"]:
-            raise SystemExit(f"{x['id']}: R8 table (asb {x['asbuilt']} bound {x['bound']} landed {x['landed']}) is not the "
-                             f"bind's (asb {m['asb']} bound {m['bound']} landed {m['landed']}): stale R8 table")
+        # one R8 row per bit range of the member (a legacy bind: the one row of the same width; a native bind: every row
+        # whose sink_bits lie inside the member's merged ranges); together they must cover the member's bits exactly
+        cands = []
+        for x in by_key.get((m["sink"], m["port"], m["source"]), []):
+            if x["lane"] != m["lane"] or len(x["sink_bits"]) != 1:
+                continue
+            i = _within(x["sink_bits"][0], m["sink_bits"])
+            if i is not None:
+                cands.append((i, x["sink_bits"][0][0], x))
+        if not cands or sum(_bits(x["sink_bits"]) for _, _, x in cands) != m["bits"]:
+            raise SystemExit(f"{m['sink']}.{m['port']}{m['sink_bits']} <- {m['source']}: R8 rows cover "
+                             f"{sum(_bits(x['sink_bits']) for _, _, x in cands)} of {m['bits']} bits (exact cover expected)")
+        for _, _, x in sorted(cands, key=lambda c: c[:2]):
+            if x["landed"] != m["landed"] or x["bound"] != m["bound"] or x["asbuilt"] != m["asb"]:
+                raise SystemExit(f"{x['id']}: R8 table (asb {x['asbuilt']} bound {x['bound']} landed {x['landed']}) is not the "
+                                 f"bind's (asb {m['asb']} bound {m['bound']} landed {m['landed']}): stale R8 table")
+            if add:
+                out.append(dict(x, pad=x["pad"] + add, landed=m["target"], pv_v_pad=add))
         if add:
-            out.append(dict(x, pad=x["pad"] + add, landed=m["target"], pv_v_pad=add))
             flops[m["kind"]] += add * m["bits"]
-            shared[(m["kind"], m["sink_part"], m["source"], x["lane"], add)] = add * m["bits"]
+            shared[(m["kind"], m["sink_part"], m["source"], m["lane"], add)] = shared.get(
+                (m["kind"], m["sink_part"], m["source"], m["lane"], add), 0) + add * m["bits"]
     sh = collections.Counter()
     for k, v in shared.items():
         sh[k[0]] += v
@@ -139,7 +207,9 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest="cmd", required=True)
     sp.add_parser("regen", help="composed binds (native_composite_pv_*): pvx_regen.py TREE R8_MAIN OUT_COL OUT_V [opts] (pass its args after 'regen')")
-    p = sp.add_parser("pads"); p.add_argument("bind_dir"); p.add_argument("r8"); p.add_argument("out")
+    p = sp.add_parser("pads"); p.add_argument("bind_dir"); p.add_argument("r8", help="R8 table with the pvw rows, or - with --from-bind")
+    p.add_argument("out")
+    p.add_argument("--from-bind", action="store_true", help="take the rows from the bind (native-composite dies: no table has them)")
     p.add_argument("--allow-empty", action="store_true", help="accept a table with 0 members (default: exit non-zero, EMPTY-GUARD-1125)")
     p.add_argument("--e-min-pad", type=int, default=0, help="smallest landing pad of any pe2 member (stages; default 0)")
     c = sp.add_parser("check"); c.add_argument("bind_dir"); c.add_argument("--json")
@@ -150,7 +220,9 @@ def main(argv=None):
         return pvx_regen.main(argv[1:])
     a = ap.parse_args(argv)
     if a.cmd == "pads":
-        t = pads(a.bind_dir, json.load(open(a.r8)), a.e_min_pad, a.allow_empty)
+        if a.from_bind != (a.r8 == "-"):
+            ap.error("pads: give R8 as - exactly when --from-bind")
+        t = pads(a.bind_dir, None if a.from_bind else json.load(open(a.r8)), a.e_min_pad, a.allow_empty)
         Path(a.out).write_text(json.dumps(t, indent=1) + "\n")
         print(json.dumps(t["summary"]))
         return 0

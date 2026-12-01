@@ -12,6 +12,23 @@ if {[info exists ::ot_grt_nonport_installed]} { return }
 # adapter then repaired every input-port end (1,491, hours).  Port inclusion now needs the explicit marker OT_GRT_PORT_HOLD_PORTS = 1 too, which gen writes only for the explicit opt-in.
 set ::ot_grt_port_include [expr {[info exists ::env(OT_GRT_PORT_HOLD_INCLUDE)] && $::env(OT_GRT_PORT_HOLD_INCLUDE) eq "1" && [info exists ::env(OT_GRT_PORT_HOLD_PORTS)] && $::env(OT_GRT_PORT_HOLD_PORTS) eq "1"}]
 
+set ::ot_grt_native_sdc [file join [file dirname [file normalize [info script]]] constraint.sdc]
+# NATIVE-PAD-HOLD 11-29 (C-PMA-PORT-HOLD): full names of the input ports the kit's golden SDC declares as native pad inputs
+# ("# OT_NATIVE_PAD_INPUT <clock> <selector> <min> <max>", pad_clock.py).  No parent peer view launches them, so their FF hold
+# is local: they are never excepted from a hold repair.  No file or no declaration: empty (unchanged behaviour).
+proc ot_grt_native_pads {sdc} {
+  set out [dict create]
+  if {$sdc eq "" || ![file exists $sdc]} { return $out }
+  set fh [open $sdc r]; set text [read $fh]; close $fh
+  foreach line [split $text "\n"] {
+    if {![string match {# OT_NATIVE_PAD_INPUT *} $line]} continue
+    set ports [get_ports -quiet [lindex $line 3]]
+    if {![llength $ports]} { error "native pad hold: empty OT_NATIVE_PAD_INPUT selector: $line" }
+    foreach port $ports { dict set out [get_full_name $port] 1 }
+  }
+  return $out
+}
+
 # Native FF scope follows ot_prd_hold_scope's full-precision SDC restoration.
 # Only input DATA starts are excluded; no output/internal/macro exception.
 proc ot_grt_nonport_native_scope {body} {
@@ -25,9 +42,12 @@ proc ot_grt_nonport_native_scope {body} {
     foreach source [get_property $clock sources] { dict set clock_sources [get_full_name $source] 1 }
   }
   set inputs {}
+  set native [ot_grt_native_pads $::ot_grt_native_sdc]
   foreach port [all_inputs] {
-    if {![dict exists $clock_sources [get_full_name $port]]} { lappend inputs $port }
+    set name [get_full_name $port]
+    if {![dict exists $clock_sources $name] && ![dict exists $native $name]} { lappend inputs $port }
   }
+  if {[dict size $native]} { puts "OT_GRT_NONPORT native pad inputs [dict size $native] stay in the hold repair (no parent peer view)" }
   puts "OT_GRT_NONPORT begin native_ff input_ports=[llength $inputs] excluded_output_ports=0"
   try {
     if {[llength $inputs] && !$::ot_grt_port_include} { set_false_path -hold -from $inputs }

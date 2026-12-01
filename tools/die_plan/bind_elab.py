@@ -37,6 +37,46 @@ AUTO_OUTPUT_DIRS = frozenset({"build", "obj_dir", ".cache", "coverage_probe", "m
 MOD_RE = re.compile(r"^\s*(?:\(\*[^\n]*?\*\)\s*)?module\s+([A-Za-z_][A-Za-z0-9_$]*)", re.M)
 INST_RE = re.compile(r"(?<![.\w$`])([A-Za-z_][A-Za-z0-9_$]*)(?![A-Za-z0-9_$])(?=\s*(?:#\s*\(|[A-Za-z_\\`]))")  # filtered by the index
 YOSYS_IMAGE = os.environ.get("OT_BIND_YOSYS_IMAGE", "openroad/orfs:asap7lock")
+# NATIVE-YOSYS-DEFAULT 11-29 (COORD native yosys decision; A/B kv / qc / s81 x3 types each on epyc7: elab json and emitted RTL byte-identical
+# to docker 0.67 16470cea1d34): with OT_BIND_YOSYS unset the bind runs the ONE qualified native Yosys 0.68 (git 38e001a6f) whose bytes hash to
+# QUALIFIED_YOSYS_SHA256; any other / missing binary -> docker.  Fallback knobs: OT_BIND_YOSYS=docker (this run) or
+# OT_BIND_YOSYS_DEFAULT=docker (env or host profile).  OT_BIND_YOSYS=<path> keeps its old meaning (explicit pin).
+QUALIFIED_YOSYS_SHA256 = "db403febed0daa473f15daa3bcc0f8eab7fcf5c242f79be070d656ba173d6373"
+QUALIFIED_YOSYS_PATHS = ("~/.local/opentallas-tools/yosys-0.68-db403feb/bin/yosys", "~/.local/opentallas-tools/yosys-0.68/bin/yosys")
+_QUALIFIED = {}
+
+
+def qualified_native_yosys(paths=QUALIFIED_YOSYS_PATHS, want=QUALIFIED_YOSYS_SHA256):
+    """the first existing binary of PATHS whose sha256 is WANT (memoized per path / size / mtime), else None"""
+    import hashlib
+    for p in paths:
+        p = os.path.expanduser(p)
+        try:
+            st = os.stat(p)
+        except OSError:
+            continue
+        key = (p, st.st_size, st.st_mtime_ns, want)
+        if key not in _QUALIFIED:
+            try:
+                with open(p, "rb") as f:
+                    _QUALIFIED[key] = hashlib.file_digest(f, "sha256").hexdigest() == want and os.access(p, os.X_OK)
+            except OSError:
+                _QUALIFIED[key] = False
+        if _QUALIFIED[key]:
+            return p
+    return None
+
+
+def bind_yosys():
+    """the Yosys executable of a bind elab, or None = the ORFS image in docker"""
+    v = os.environ.get("OT_BIND_YOSYS", "").strip()
+    if v.lower() == "docker":
+        return None
+    if v:
+        return v
+    if os.environ.get("OT_BIND_YOSYS_DEFAULT", "native").strip().lower() == "docker":
+        return None
+    return qualified_native_yosys()
 YOSYS_IN_IMAGE = "/OpenROAD-flow-scripts/tools/install/yosys/bin/yosys"
 
 
@@ -89,7 +129,11 @@ def _module_names(t):
     return [m.group(1) for m in MOD_RE.finditer(_strip(t))]
 
 
-_BODY_TEXT = {}             # BIND-SPEED-1124: path -> (stat key, comment-stripped text, {name: body})
+_BODY_TEXT = {}             # BIND-SPEED-1124: path -> (stat key, comment-stripped text, {name: body}, names declared in the file)
+# GATE-SPEEDUP 11-30: pick() asks every preferred file for every module name; a name the file does not declare used to cost a full-text
+# search each (kit-rtl of one S81 type: 92 of 265 s).  The declarations are read once per file; the same prefix as the body search.
+_DECL_RE = re.compile(r"^\s*(?:\(\*[^\n]*?\*\)\s*)?module\s+([A-Za-z_]\w*)\b", re.M)
+_PLAIN_NAME = re.compile(r"[A-Za-z_]\w*")
 _BODY_BYTES = [0]
 BODY_CACHE_MAX = 4 << 30    # characters of stripped text kept; past it the oldest files are dropped (re-read on the next call)
 
@@ -104,13 +148,16 @@ def module_body(path, name):
     if hit is None or hit[0] != sk:
         if hit is not None:
             _BODY_BYTES[0] -= len(hit[1])
-        hit = (sk, _strip(Path(p).read_text(errors="replace")), {})
+        text = _strip(Path(p).read_text(errors="replace"))
+        hit = (sk, text, {}, frozenset(_DECL_RE.findall(text)))
         _BODY_TEXT[p] = hit
         _BODY_BYTES[0] += len(hit[1])
         while _BODY_BYTES[0] > BODY_CACHE_MAX and len(_BODY_TEXT) > 1:
             old = next(iter(_BODY_TEXT))
             _BODY_BYTES[0] -= len(_BODY_TEXT.pop(old)[1])
     bodies = hit[2]
+    if name not in bodies and _PLAIN_NAME.fullmatch(name) and name not in hit[3]:
+        bodies[name] = ""
     if name not in bodies:
         m = re.search(r"^\s*(?:\(\*[^\n]*?\*\)\s*)?module\s+" + re.escape(name) + r"\b(.*?)\bendmodule\b", hit[1], re.S | re.M)
         bodies[name] = m.group(1) if m else ""
@@ -672,8 +719,8 @@ def run_yosys_batch(jobs, mounts, image, mem_gb=2):
 
 
 def run_yosys(script_path, log_path, mounts, mem_gb=32):
-    """Yosys >= 0.40: $OT_BIND_YOSYS, else the ORFS image in docker (memory capped, no swap)."""
-    exe = os.environ.get("OT_BIND_YOSYS")
+    """Yosys >= 0.40: bind_yosys() ($OT_BIND_YOSYS pin, else the qualified native build), else the ORFS image in docker (memory capped, no swap)."""
+    exe = bind_yosys()
     if exe:
         cmd = [exe, "-q", "-l", str(log_path), "-s", str(script_path)]
     else:
@@ -729,7 +776,7 @@ class ElabCache:
             return None
         try:
             outs = re.findall(r"^write_json\s+(\S+)\s*$", Path(script_path).read_text(), re.M)
-            exe = os.environ.get("OT_BIND_YOSYS")
+            exe = bind_yosys()
             if exe:
                 yid = "exe:" + cls._sha(shutil.which(exe) or exe)
             else:
@@ -1059,8 +1106,95 @@ def elab(ab, base, out_dir, mem_gb=32, idx=None, on_sources=None):
         except ValueError as e:
             raise ElabError(str(e)) from e
     rec.update(json=str(js), script=str(sc), top=ab["top"])
+    # ASBUILT-SRC-PORTABLE-1129: the record names its tree root and every source's content hash, so a reused ELAB read on
+    # another host / tree copy maps its absolute paths onto that tree and proves the content (portable_sources)
+    rec.update(base=str(Path(base).resolve()), sha256=_source_shas(tops + full + lib))
     (out / "asbuilt_sources.json").write_text(json.dumps(dict(rec, tops=tops, full=full, lib=lib), indent=1))
     return rec
+
+
+def _source_shas(paths):
+    import hashlib
+    out = {}
+    for f in dict.fromkeys(str(x) for x in paths):
+        try:
+            out[f] = hashlib.sha256(Path(f).read_bytes()).hexdigest()
+        except OSError:
+            pass
+    return out
+
+
+def portable_sources(rec, base=None, repo=None):
+    """ASBUILT-SRC-PORTABLE-1129 (S81 formE r7: the reused ELAB named s81-allfix-int/c9seal_tree, a tree only on intel1; on
+    epyc8 TYPE_DEFINE_NOEFFECT read the missing LEP files as empty: 15 false NOT_SELECTED).  An asbuilt_sources.json record
+    -> (record with tops / full / lib mapped to files readable here, [missing path]).  A path that does not exist is mapped
+    onto `base` (then the repo) through the record's own `base` root, else at its first /rtl/ or /physical/ component; a
+    mapped file counts only when the record's sha256 for it (newer records) matches.  Existing paths are kept as recorded."""
+    import hashlib
+    repo = REPO if repo is None else repo
+    old = str(rec.get("base") or "").rstrip("/")
+    shas = rec.get("sha256") or {}
+    roots = [str(r) for r in (base, repo) if r]
+    out, missing = dict(rec), []
+
+    def cands(p):
+        rels = []
+        if old and p.startswith(old + "/"):
+            rels.append(p[len(old) + 1:])
+        for marker in ("/rtl/", "/physical/"):
+            i = p.find(marker)
+            if i >= 0:
+                rels.append(p[i + 1:])
+        for r in roots:
+            for rel in dict.fromkeys(rels):
+                yield os.path.join(r, rel)
+
+    def one(p):
+        p = str(p)
+        if os.path.exists(p):
+            return p
+        want = shas.get(p)
+        for c in cands(p):
+            if not os.path.isfile(c):
+                continue
+            if want and hashlib.sha256(Path(c).read_bytes()).hexdigest() != want:
+                continue
+            return c
+        missing.append(p)
+        return p
+
+    for k in ("tops", "full", "lib"):
+        if isinstance(rec.get(k), list):
+            out[k] = [one(p) for p in rec[k]]
+    return out, missing
+
+
+BIND_SOURCES = "bind_sources.json"
+
+
+def bindf_record(out, base, paths):
+    """BINDF-PORTABLE-1129 (S81-INT-R3 D3: bind.f named 109 sources under s81-allfix-int/c9seal_tree/rtl, a tree later removed; every
+    bind.f line is an absolute host-local path): beside OUT/bind.f, record the tree root the bind read and each source's sha256, so a
+    reader on another host / tree copy maps the paths and proves the content (bindf_paths), as asbuilt_sources.json does."""
+    rec = {"schema": "bind-sources.v1", "base": str(Path(base).resolve()) if base else "", "sha256": _source_shas(paths)}
+    (Path(out) / BIND_SOURCES).write_text(json.dumps(rec, indent=1) + "\n")
+    return rec
+
+
+def bindf_paths(out, base=None, repo=None):
+    """BINDF-PORTABLE-1129: OUT/bind.f -> ([path readable here], [missing path]).  A line that exists is kept; a missing one maps onto
+    `base` / the repo through the recorded root (OUT/bind_sources.json) or its /rtl/ | /physical/ component, and counts only when the
+    recorded sha256 matches (portable_sources).  Relative lines are read under `base`.  A bind without bind.f -> ([], [])."""
+    f = Path(out) / "bind.f"
+    if not f.is_file():
+        return [], []
+    try:
+        rec = json.loads((Path(out) / BIND_SOURCES).read_text())
+    except (OSError, ValueError):
+        rec = {}
+    lines = [ln if Path(ln).is_absolute() or not base else str(Path(base) / ln) for ln in f.read_text(errors="replace").split()]
+    got, missing = portable_sources({"full": lines, "base": rec.get("base"), "sha256": rec.get("sha256") or {}}, base, repo)
+    return got["full"], missing
 
 
 # ------------------------------------------------------------------------------------------------ flatten

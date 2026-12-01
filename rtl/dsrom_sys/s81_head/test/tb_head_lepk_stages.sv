@@ -62,6 +62,10 @@ module tb_head_lepk_stages;
 `ifndef KCRED_DUT
 `define KCRED_DUT 12
 `endif
+// HEAD-EAST-R4 11-27: minimum idle cycles between an A and a B pair release (DIE-HEAD-85: >= 1)
+`ifndef GAP_MIN_DUT
+`define GAP_MIN_DUT 1
+`endif
   reg ck = 0; always #1 ck = ~ck;
   reg rs = 0;
   reg [1103:0] ro; reg [44:0] unit; reg lepf;
@@ -237,6 +241,13 @@ module tb_head_lepk_stages;
     rtt_report;
     $display("LEPK_STAGES release gap A<->B min ref=%0d dut=%0d (collisions dut %0d)", gmin_r, gmin_d, gcol_d);
     if (gcol_d != 0) begin $display("FAIL release gap: %0d dut cycles release both pairs", gcol_d); err = err + 1; end
+    // HEAD-EAST-R4 11-27: assert the declared requirement (>= GAP_MIN_DUT idle cycles between an A and a B pair
+    // release), not only print it.  gmin_d = 1 << 30: no dut A<->B handoff seen (a FAIL when the ref hands off);
+    // -1: a both-pairs cycle (also counted by gcol_d above).
+    if (gmin_r != (1 << 30) && gmin_d == (1 << 30)) begin
+      $display("FAIL release gap: ref hands off A<->B (min %0d) but the dut never does", gmin_r); err = err + 1; end
+    else if (gmin_d != (1 << 30) && gmin_d < int'(`GAP_MIN_DUT)) begin
+      $display("FAIL release gap: min %0d idle cycles < required %0d", gmin_d, int'(`GAP_MIN_DUT)); err = err + 1; end
     $display("LEPK_STAGES KTX=%h KRX=%h TXI=%h PIN=%0d POUT=%0d PLW=%0d sent=%0d landed=%0d ri ref=%0d dut=%0d rt ref=%0d dut=%0d lw ref=%0d dut=%0d",
       16'(`KTX_DUT), 16'(`KRX_DUT), 16'(`TXI_DUT), `PIN_DUT, `POUT_DUT, `PLW_DUT, sent, landed, n_ri_r, n_ri_d, n_rt_r, n_rt_d, n_lw_r, n_lw_d);
     $display("LEPK_STAGES first ri ref=%0d dut=%0d (+%0d)  last ri ref=%0d dut=%0d (+%0d)", first_r, first_d, first_d - first_r,

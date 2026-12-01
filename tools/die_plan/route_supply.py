@@ -507,11 +507,38 @@ def macro_view(h, die_dir, repo, cfg):
     return obs, kind, src, not src.startswith(("views:", "signed"))
 
 
+# STREET-MX-PINS (C-STREET, FABLE-RC-HEAD 06:47): a pin (x, y) of the unrotated macro frame (outline w x h) in the
+# placed frame whose lower-left corner is origin_um, for every orientation (OpenDB names, DEF aliases).  A rotated
+# macro (R90 / R270 / MXR90 / MYR90) occupies h x w.  Same convention as long_leg_census.py: MX = mirror about the
+# x axis, MXR90 = MX then R90 (DEF FW), MYR90 = MY then R90 (DEF FE).
+ORIENT_XY = {"R0": lambda w, h, x, y: (x, y), "MX": lambda w, h, x, y: (x, h - y),
+             "MY": lambda w, h, x, y: (w - x, y), "R180": lambda w, h, x, y: (w - x, h - y),
+             "R90": lambda w, h, x, y: (h - y, x), "R270": lambda w, h, x, y: (y, w - x),
+             "MXR90": lambda w, h, x, y: (y, x), "MYR90": lambda w, h, x, y: (h - y, w - x)}
+ORIENT_ALIAS = {"N": "R0", "S": "R180", "W": "R90", "E": "R270", "FN": "MY", "FS": "MX", "FW": "MXR90", "FE": "MYR90"}
+ROTATED = ("R90", "R270", "MXR90", "MYR90")
+
+
+def orient_name(o):
+    o = str(o or "R0").upper()
+    o = ORIENT_ALIAS.get(o, o)
+    if o not in ORIENT_XY:
+        raise ValueError("unknown macro orientation %r" % o)
+    return o
+
+
+def orient_xy(o, w, h, x, y):
+    """(x, y) of the unrotated w x h frame -> offset from the placed lower-left corner."""
+    return ORIENT_XY[orient_name(o)](w, h, x, y)
+
+
+def placed_dims(o, w, h):
+    return (h, w) if orient_name(o) in ROTATED else (w, h)
+
+
 def orient_pt(h, x, y):
-    w, hh = h["outline_um"]
-    o = h.get("orient", "R0")
-    X = w - x if o in ("MY", "R180") else x
-    Y = hh - y if o in ("MX", "R180") else y
+    w, hh = map(float, h["outline_um"][:2])
+    X, Y = orient_xy(h.get("orient", "R0"), w, hh, x, y)
     return h["origin_um"][0] + X, h["origin_um"][1] + Y
 
 

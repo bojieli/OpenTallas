@@ -12,8 +12,8 @@ ROOT=${ROOT:-/srv/opentallas-scratch/claude/layerbench-hbm/qfix}; HOST=${HOST:-o
 SNAP=${SNAP:-/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218}
 WT=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
 SHA=$(git -C "$WT" rev-parse "$REV")
-ssh "$HOST" "rm -rf $ROOT/src $ROOT/fix $ROOT/img && mkdir -p $ROOT/src $ROOT/out $ROOT/img" || exit 2
-git -C "$WT" archive "$SHA" tools compiler results/arch/hbm_generic_iface_20261009 results/rtl/hbm_qwen_layer_tput_1018/fixtures | ssh "$HOST" "tar -x -C $ROOT/src"
+ssh -o ConnectTimeout=20 "$HOST" "rm -rf $ROOT/src $ROOT/fix $ROOT/img && mkdir -p $ROOT/src $ROOT/out $ROOT/img" || exit 2
+git -C "$WT" archive "$SHA" tools compiler results/arch/hbm_generic_iface_20261009 results/rtl/hbm_qwen_layer_tput_1018/fixtures | ssh -o ConnectTimeout=20 -o BatchMode=yes "$HOST" "tar -x -C $ROOT/src"
 echo "$SHA" | ssh "$HOST" "cat > $ROOT/src/REV"
 for S in $STAGES; do
   /home/ubuntu/bin/ot-run --mem 16 --threads 2 --dir "$ROOT" -- bash -c "cd $ROOT/src && \

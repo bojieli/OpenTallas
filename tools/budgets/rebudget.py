@@ -533,7 +533,7 @@ def cmd_links(a):
         cfg = DIES[die]
         # every dump of this die (links_<c>.tsv = the full scope, links_cand_<c>.tsv = a candidate-only scope run, ...):
         # a link seen in several keeps its worst path
-        p = sh(['ssh', cfg['host'], f"cd {cfg['dump']} && for f in links_*tt.tsv links_*ff.tsv; do [ -s $f ] && "
+        p = sh(['ssh', '-o', 'ConnectTimeout=20', '-o', 'BatchMode=yes', cfg['host'], f"cd {cfg['dump']} && for f in links_*tt.tsv links_*ff.tsv; do [ -s $f ] && "
                                     f"{{ echo \"##FILE $f\"; cat $f; }}; done"], timeout=1800)
         P, E, L, files = [], [], {}, []
         for chunk in p.stdout.split('##FILE ')[1:]:

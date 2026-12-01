@@ -16,7 +16,7 @@ def run(cmd):
 
 def remote_sha(host, paths):
     command = "sha256sum " + " ".join(shlex.quote(str(p)) for p in paths)
-    lines = run(["ssh", "-o", "BatchMode=yes", host, command]).splitlines()
+    lines = run(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", host, command]).splitlines()
     if len(lines) != len(paths):
         raise RuntimeError("remote sha256sum did not return one digest per file")
     entries = [line.split(maxsplit=1) for line in lines]
@@ -74,7 +74,7 @@ def main():
     binary = work / "obj_ctx8192_w16384_lead32768_qd16_room4/Vtb_hdc_core"
     binary_digest = GATE.sha(binary)
     images = sorted(prepared["image_sha256"])
-    run(["ssh", "-o", "BatchMode=yes", args.host, "mkdir -p " + shlex.quote(args.remote_dir + "/img")])
+    run(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", args.host, "mkdir -p " + shlex.quote(args.remote_dir + "/img")])
     run(["rsync", "-a", str(binary), f"{args.host}:{args.remote_dir}/Vtb_hdc_core"])
     run(["rsync", "-a", str(work / "img") + "/", f"{args.host}:{args.remote_dir}/img/"])
     remote_paths = [args.remote_dir + "/Vtb_hdc_core", *(args.remote_dir + "/img/" + name for name in images)]
@@ -88,7 +88,7 @@ def main():
                 "run_args": (work / "img/run.args").read_text().strip()}
     (work / "remote_manifest.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
     print("remote binary/image hashes verified", flush=True)
-    has_session = subprocess.run(["ssh", "-o", "BatchMode=yes", args.host,
+    has_session = subprocess.run(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", args.host,
                                   "tmux has-session -t " + shlex.quote(args.session)],
                                  capture_output=True)
     if has_session.returncode == 0:
@@ -98,12 +98,12 @@ def main():
              " ".join(shlex.quote(arg) for arg in manifest["run_args"].split()) +
              " > remote_stdout.log 2> remote_stderr.log; " +
              "rc=$?; printf '%s\\n' \"$rc\" > remote_exitcode")
-    run(["ssh", "-o", "BatchMode=yes", args.host,
+    run(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", args.host,
          "tmux new-session -d -s " + shlex.quote(args.session) + " " + shlex.quote(inner)])
     print("remote tmux session launched:", args.session, flush=True)
     deadline = time.monotonic() + args.wait_seconds
     while time.monotonic() < deadline:
-        probe = subprocess.run(["ssh", "-o", "BatchMode=yes", args.host,
+        probe = subprocess.run(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", args.host,
                                 "test -f " + shlex.quote(args.remote_dir + "/remote_exitcode")],
                                capture_output=True)
         if probe.returncode == 0:

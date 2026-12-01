@@ -92,7 +92,7 @@ TSV_COLS = ("date", "design", "db_path", "mode", "nominal_setup_wns", "nominal_h
             "margins_hold_wns", "margins_pass", "min_period_ps", "notes")
 BUNDLE = ("margin_report.py", "signoff.py", "data_droop.py", "clk_aocv.py", "die_sta_related.py", "die_ci_margins.json",
           "clk_aocv_table_g021.json") + tuple(n for n in SO.SIGNOFF_BUNDLE if n not in ("signoff.py", "data_droop.py"))
-SSH = "ssh -o ControlPath=none -o BatchMode=yes"
+SSH = "ssh -o ConnectTimeout=20 -o ControlPath=none -o BatchMode=yes"
 
 
 # ---------------------------------------------------------------------------------------------------- margin values

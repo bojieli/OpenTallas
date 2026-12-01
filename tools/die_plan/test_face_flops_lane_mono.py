@@ -123,7 +123,7 @@ def _run(mono, fx=None):
         m = re.fullmatch(r"l?st(\d+)", p[1]) if len(p) >= 5 else None
         if m:
             seats.setdefault(int(p[4].rsplit("[", 1)[1][:-1]), {})[int(m.group(1))] = (float(p[2]), float(p[3]))
-    res = "\n".join(ln for ln in r.stdout.splitlines() if ln.startswith(("RESULT", "OT_FT_LANE_MONO WARNING", "OT_FT_LANE_MONO on:")))
+    res = "\n".join(ln for ln in r.stdout.splitlines() if ln.startswith(("RESULT", "OT_FT_LANE_MONO WARNING", "OT_FT_LANE_MONO on:", "OT_FT_LANE_MONO slot")))
     for b, (x, y) in (fx.get("st0") or {}).items():
         if int(b) in seats:
             seats[int(b)][0] = (x, y)
@@ -311,6 +311,25 @@ def test_channel_capacity_warning():
     assert m, loud
     assert (float(m.group(1)), float(m.group(2))) == (600.0, 615.0)
     assert int(m.group(4)) >= 1
+
+
+def test_kill_switch_zero_disables_the_plan_slot_list_too():
+    fx = _channel_fixture()
+    _, listed = _run(False, dict(fx, env={"OT_FT_LANE_MONO_SLOTS": "ft0"}))
+    assert "OT_FT_LANE_MONO on:" in listed, listed                       # the plan list alone turns the slot on
+    _, killed = _run(False, dict(fx, env={"OT_FT_LANE_MONO_SLOTS": "ft0", "OT_FT_LANE_MONO": "0"}))
+    assert "OT_FT_LANE_MONO" not in killed and "mono=0 bits=0" in killed, killed
+    _, forced_off = _run(True, dict(fx, env={"OT_FT_LANE_MONO": "0"}))   # explicit 0 beats everything
+    assert "OT_FT_LANE_MONO on:" not in forced_off, forced_off
+
+
+def test_landed_siteless_slot_is_bypassed_and_reported():
+    fx = dict(_one_unlanded(), landed=True, regs=[], boxes=[[400, 500, 600, 900]])
+    seats_off, res_off = _run(False, fx)
+    seats_on, res_on = _run(True, fx)
+    assert seats_on == seats_off                                          # nothing the chain plan could change survives ff_landed_line_place
+    assert "mono=0 bits=0" in res_on, res_on
+    assert "chain plan not applied" in res_on and "slot ft0" in res_on, res_on
 
 
 def test_channel_warning_off_without_the_flag():

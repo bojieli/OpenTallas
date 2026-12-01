@@ -23,6 +23,7 @@ writes OUT/placed_scan.tsv + OUT/placed_scan.json.
 """
 import argparse
 import collections
+import hashlib
 import json
 import os
 import re
@@ -60,16 +61,25 @@ def grp(n):
     return re.sub(r"_q$", "", n)
 
 
-def scan(C, P, drv, limit, cycle):
-    def pos(k, other=None):
-        if k[0] == "p":
-            p = P[k[1:]]
-            return (p[2], p[3])
-        c = C[k[1:]]
-        if c[0] == "M" and other:
-            return (min(max(other[0], c[1]), c[3]), min(max(other[1], c[2]), c[4]))
-        return ((c[1] + c[3]) / 2, (c[2] + c[4]) / 2)
+def position(C, P, k, other=None):
+    if k[0] == "p":
+        p = P[k[1:]]
+        return (p[2], p[3])
+    c = C[k[1:]]
+    if c[0] == "M" and other:
+        return (min(max(other[0], c[1]), c[3]), min(max(other[1], c[2]), c[4]))
+    return ((c[1] + c[3]) / 2, (c[2] + c[4]) / 2)
 
+
+def leg(C, P, source, end):
+    if end[0] == "i" and C[end[1:]][0] == "M":
+        ps = position(C, P, source)
+        return ps, position(C, P, end, ps)
+    pe = position(C, P, end)
+    return position(C, P, source, pe), pe
+
+
+def scan(C, P, drv, limit, cycle, witnesses=None):
     def name(k):
         return "PIN:" + re.sub(r"\[\d+\]", "", P[k[1:]][0]) if k[0] == "p" else grp(C[k[1:]][5])
 
@@ -94,16 +104,13 @@ def scan(C, P, drv, limit, cycle):
                 cur = ds[0]
             if not ok or k not in ("S", "M", "P"):
                 continue
-            if e[0] == "i" and C[e[1:]][0] == "M":
-                ps = pos(cur)
-                pe = pos(e, ps)
-            else:
-                pe = pos(e)
-                ps = pos(cur, pe)
+            ps, pe = leg(C, P, cur, e)
             dist = abs(ps[0] - pe[0]) + abs(ps[1] - pe[1])
             a, b = name(cur), name(e)
             if STRAP_RE.search(a) or STRAP_RE.search(b):
                 continue
+            if witnesses is not None and (a, b) in witnesses:
+                witnesses[a, b].append((cur, e))
             s = st[(a, b)]
             s["bits"] += 1
             s["sum"] += dist
@@ -212,11 +219,35 @@ def reach_decision(summ, goal=None, environ=None):
     return stop, line
 
 
+def sha256_file(path):
+    digest = hashlib.sha256()
+    with open(path, "rb") as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def summarize(st, rows, min_bits):
+    out = []
+    for (s, e), v in st.items():
+        if v["reach"] < min_bits:
+            continue
+        cls = "NEED-STATION" if v["cycle"] else "REACH"
+        out.append({"src": s, "end": e, "cls": cls, "bits": v["bits"], "over_reach": v["reach"], "over_cycle": v["cycle"],
+                    "max_um": round(v["max"]), "mean_um": round(v["sum"] / v["bits"]), "max_bufs": v["bufs"],
+                    "est_ps": round(v["max"] * PS_PER_UM), "row": row_for(rows, s, e),
+                    "_n": v["reach"], "_sx": v["sx"], "_sy": v["sy"], "_ex": v["ex"], "_ey": v["ey"]})
+    out.sort(key=lambda r: (r["cls"] != "NEED-STATION", -r["over_cycle"], -r["over_reach"], -r["max_um"]))
+    return out
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--goal", default="", help="kit goal (route/place); default $OT_KIT_GOAL")
     ap.add_argument("geom")
     ap.add_argument("--kit")
+    ap.add_argument("--checkpoint", help="placed ODB that produced geom, for candidate handoff")
+    ap.add_argument("--runtime-pin", help="kit .rt_pin_run.json, for candidate handoff")
     ap.add_argument("--plan")
     ap.add_argument("--type")
     ap.add_argument("--out")
@@ -232,16 +263,7 @@ def main(argv=None):
     tname = a.type or (os.path.basename(os.path.abspath(a.kit)) if a.kit else None)
     plan = find_plan(a.kit, a.plan)
     rows = plan_rows(plan, tname) if plan and tname else None
-    out = []
-    for (s, e), v in st.items():
-        if v["reach"] < a.min_bits:
-            continue
-        cls = "NEED-STATION" if v["cycle"] else "REACH"
-        out.append({"src": s, "end": e, "cls": cls, "bits": v["bits"], "over_reach": v["reach"], "over_cycle": v["cycle"],
-                    "max_um": round(v["max"]), "mean_um": round(v["sum"] / v["bits"]), "max_bufs": v["bufs"],
-                    "est_ps": round(v["max"] * PS_PER_UM), "row": row_for(rows, s, e),
-                    "_n": v["reach"], "_sx": v["sx"], "_sy": v["sy"], "_ex": v["ex"], "_ey": v["ey"]})
-    out.sort(key=lambda r: (r["cls"] != "NEED-STATION", -r["over_cycle"], -r["over_reach"], -r["max_um"]))
+    out = summarize(st, rows, a.min_bits)
     need = [r for r in out if r["cls"] == "NEED-STATION"]
     summ = {"geom": a.geom, "type": tname, "limit_um": a.limit, "cycle_um": a.cycle, "plan": plan,
             "groups_over_reach": len(out), "groups_need_station": len(need),
@@ -258,7 +280,10 @@ def main(argv=None):
     if a.out:
         os.makedirs(a.out, exist_ok=True)
         with open(os.path.join(a.out, "placed_scan_rows.json"), "w") as fh:
-            json.dump({"type": tname, "limit_um": a.limit, "rows": srows}, fh, indent=1)
+            json.dump({"type": tname, "limit_um": a.limit, "cycle_um": a.cycle, "min_bits": a.min_bits,
+                       "geom_sha256": sha256_file(a.geom), "plan_sha256": sha256_file(plan) if rows is not None else None,
+                       "checkpoint_sha256": sha256_file(a.checkpoint) if a.checkpoint else None,
+                       "runtime_pin_sha256": sha256_file(a.runtime_pin) if a.runtime_pin else None, "rows": srows}, fh, indent=1)
         with open(os.path.join(a.out, "placed_scan.json"), "w") as fh:
             json.dump(summ, fh, indent=1)
         with open(os.path.join(a.out, "placed_scan.tsv"), "w") as fh:

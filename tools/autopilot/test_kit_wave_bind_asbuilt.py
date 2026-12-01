@@ -106,3 +106,49 @@ def test_clock_landing_snapshot_rejects_live_fallback(tmp_path):
     (mirror / table.name).write_text("{}")
     manifest.write_text(json.dumps({"base": str(live), "clock_landing_table": str(table)}))
     assert KW.asbuilt_clock_landing(manifest, live) == str(mirror / table.name)
+
+
+def _same(c, tr):
+    return Path(c).is_file() and Path(tr).is_file() and Path(c).read_bytes() == Path(tr).read_bytes()
+
+
+def test_postbind_copy_asbuilt_reads_the_identical_tree_file(tmp_path, capsys):
+    """P-KIT-REBASE-POSTBIND-2 (cbx_q10__cl89936551 on epyc8): spec asbuilt in <tree>_postbind_<stamp>/ (bind provenance of a
+    publish_apply post-bind), tree = src; the copy file is the tree's (hardlink) -> the kit reads the tree path"""
+    rel = "physical/die_plan/qwen_compute/qc_start_1106/runtime/asbuilt_c1p_1125.json"
+    tree, copy = tmp_path / "qc_join_77f2", tmp_path / "qc_join_77f2_postbind_1127090641"
+    for r in (tree, copy):
+        (r / rel).parent.mkdir(parents=True)
+    (tree / rel).write_text('{"base": "../../../../.."}')
+    import os
+    os.link(tree / rel, copy / rel)
+    assert KW.postbind_copy_asbuilt(str(copy / rel), str(tree), _same) == str(tree / rel)
+    assert KW.postbind_copy_asbuilt(str(copy / rel), str(tree) + "/", _same) == str(tree / rel)
+    assert "KW_ASBUILT_TREE" in capsys.readouterr().out
+
+
+def test_postbind_copy_asbuilt_keeps_a_diverged_copy(tmp_path, capsys):
+    rel = "physical/die_plan/x/asbuilt.json"
+    tree, copy = tmp_path / "t", tmp_path / "t_postbind_1"
+    for r, txt in ((tree, "{}"), (copy, '{"rewritten": 1}')):
+        (r / rel).parent.mkdir(parents=True)
+        (r / rel).write_text(txt)
+    assert KW.postbind_copy_asbuilt(str(copy / rel), str(tree), _same) == str(copy / rel)
+    assert "ASBUILT-COPY-DIVERGED" in capsys.readouterr().out
+    # no content check available: never swap
+    assert KW.postbind_copy_asbuilt(str(copy / rel), str(tree)) == str(copy / rel)
+
+
+def test_postbind_copy_asbuilt_leaves_other_paths(tmp_path):
+    tree = str(tmp_path / "t")
+    never = lambda c, tr: (_ for _ in ()).throw(AssertionError("no check expected"))
+    for a in (f"{tree}/p/a.json", f"{tree}_postbind_1/_postbind/out/asbuilt.json", f"{tree}_bind_1/asbuilt.json",
+              str(tmp_path / "other" / "a.json"), "", None):
+        assert KW.postbind_copy_asbuilt(a, tree, never) == a
+    assert KW.postbind_copy_asbuilt(f"{tree}_postbind_1/p/a.json", "", never) == f"{tree}_postbind_1/p/a.json"
+
+
+def test_kit_rtl_bind_mode_uses_the_postbind_normalised_asbuilt():
+    import inspect
+    src = inspect.getsource(KW._run_item)
+    assert 'a = postbind_copy_asbuilt(kr["asbuilt"], src, ' in src and "cmp -s" in src

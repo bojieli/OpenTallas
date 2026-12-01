@@ -86,6 +86,9 @@ def test_driver_capability_api_does_not_enter_proof():
         "OT_LEC_PARITY_TERMS",
         "OT_LEC_PART_RE",
         "OT_LEC_RELAY_HINTS",
+        "OT_LEC_GUIDANCE",
+        "OT_LEC_GUIDANCE_STRICT",
+        "OT_LEC_GUIDANCE_FILES",
     }
     run=subprocess.run([sys.executable,"-I",str(driver),"--require-options","UNKNOWN"],capture_output=True,text=True)
     assert run.returncode==2 and "LEC CONFIG ERROR" in run.stderr

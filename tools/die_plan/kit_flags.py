@@ -12,15 +12,45 @@ the gen env as "env", the exported value as "config_ot".
 
 KIT_FLAGS = {
     "OT_FT_LANE_MONO": {
-        "set": "plan budgets.ft_lane_mono / budgets.ft_lane_mono_types, or kit-wave item_env OT_FT_LANE_MONO=1 (=0 forces off)",
+        "set": "DEFAULT ON for S81 kv_leaf ft_slots types (11-30); off: item_env OT_FT_LANE_MONO=0 or plan budgets.ft_lane_mono false; "
+               "elsewhere opt-in: item_env =1 or plan budgets.ft_lane_mono / budgets.ft_lane_mono_types",
         "budgets": ("ft_lane_mono", "ft_lane_mono_types"), "config": "OT_FT_LANE_MONO",
-        "consumer": "face_flops.tcl", "default": "off (byte-identical placement)"},
+        "consumer": "face_flops.tcl", "default": "on for s81 kv_leaf ft_slots types; off elsewhere (byte-identical placement)"},
+    "OT_FT_LANE_MONO_SLOTS": {
+        "set": "plan ft_slots[].lane_mono true (gen_phys.ft_lane_mono_exports); OT_FT_LANE_MONO=0 in the gen env suppresses it",
+        "budgets": (), "config": "OT_FT_LANE_MONO_SLOTS", "consumer": "face_flops.tcl", "default": "unset (no slot listed)"},
     "OT_FT_LANE_MONO_RING_UM": {
         "set": "kit-wave item_env, only with OT_FT_LANE_MONO on", "budgets": (), "config": "OT_FT_LANE_MONO_RING_UM",
         "consumer": "face_flops.tcl", "default": "20 um"},
     "OT_FT_LANE_MONO_FILL": {
         "set": "kit-wave item_env, only with OT_FT_LANE_MONO on", "budgets": (), "config": "OT_FT_LANE_MONO_FILL",
         "consumer": "face_flops.tcl", "default": "0.5 (channel-capacity warning threshold)"},
+    "OT_REGDUP": {
+        "set": "OPT-IN (OWNER 11-29): plan partition_types.<t>.regdup true / {cap, radius_um, fanout, bbox_um, refuse_re} or kit-wave "
+               "item_env OT_REGDUP=1; regdup false wins over the env (TOOL-REGDUP N3)",
+        "budgets": (), "config": "OT_REGDUP", "consumer": "regdup.tcl",   # knobs RD_CAP / RD_RADIUS / RD_FANOUT / RD_BBOX_UM / RD_REFUSE_RE
+        # sourced first in pre_cts.tcl: register duplication before clock taps / TritonCTS; merge record /work/regdup.merge.json
+        "default": "off (kit byte-identical to pre-regdup); opted in: export OT_REGDUP = 1 + pre_cts.tcl hook"},
+    "OT_GPL_SPARSE_DENSITY": {
+        "set": "opt-in: kit-wave item_env or a private-spec --ab (gen_phys.gpl_sparse_spread_cfg)",
+        "budgets": (), "config": "OT_GPL_SPARSE_DENSITY", "consumer": "face_flops.tcl", "default": "unset (density unchanged)"},
+    "OT_GPL_SPARSE_PAD": {
+        "set": "opt-in: kit-wave item_env or a private-spec --ab (gen_phys.gpl_sparse_spread_cfg)",
+        "budgets": (), "config": "OT_GPL_SPARSE_PAD", "consumer": "face_flops.tcl", "default": "unset (padding unchanged)"},
+    "OT_RC_WIRE_CAL": {
+        "set": "DEFAULT ON per die entry of rc_wire_cal.json (TOOL-RCCAL, ab record rccal-default-1129); item_env OT_RC_WIRE_CAL=0 turns it off, "
+               "=1 without a die entry is refused",
+        "budgets": (), "config": "OT_RC_WIRE_CAL_TCL", "consumer": "tt_setup_repair.tcl",
+        "default": "on for dies whose rc_wire_cal.json entry sets default true"},
+    "OT_KEY_RESOLVE": {
+        "set": "kit-wave item_env OT_KEY_RESOLVE=1 (opt-in until a tool_ab verdict); gen records it in kit_effective_env.json",
+        "budgets": (), "config": "OT_KEY_RESOLVE", "consumer": "key_resolve.py", "default": "off (report only)"},
+    "OT_FWDCLK_BALANCE": {
+        "set": "DEFAULT ON 11-29 (C-FWDCLK-PHASE-BALANCE, ef75a602027; ab record tools/release/ab/fwdclk-balance-default-1129.json); "
+               "kit-wave item_env OT_FWDCLK_BALANCE=0 turns it off; OT_FWB_HI / LO / GAIN / MAX / BUFS / CLOCK / WIN_HI / WIN_LO "
+               "pass through",
+        "budgets": (), "config": "OT_FWDCLK_BALANCE", "consumer": "cts_post.tcl",   # -> fwdclk_balance.tcl
+        "default": "on (export OT_FWDCLK_BALANCE = 1 + cts_post.tcl hook); OT_FWDCLK_BALANCE=0 -> no export branch balance"},
 }
 
 # generator keys that predate the registry (frozen 11-27): a NEW key is not added here, it gets a KIT_FLAGS entry.
@@ -37,7 +67,7 @@ LEGACY_GEN_ENV = (
     "OT_HEAD_WEST_CK5", "OT_HOLD_AFTER_TT", "OT_HOLD_FF_MARGIN_PS",
     "OT_HOLD_STOP_PS", "OT_HOOK_COVERAGE", "OT_HOOK_MANIFEST",
     "OT_HOP_CENSUS", "OT_HOP_LATCH_CAPTURE_TAP", "OT_IO_HOLD",
-    "OT_KEEP_THROUGH", "OT_KEEP_WIRES", "OT_LAND_RESERVE",
+    "OT_KEEP_MODULES", "OT_KEEP_THROUGH", "OT_KEEP_WIRES", "OT_LAND_RESERVE",
     "OT_LEAF_AFF_ASYNC", "OT_LOGIC_CLUSTER_POST_GPL", "OT_MAXWIRE_POST_SKIP",
     "OT_MERGE_CENSUS", "OT_MIDFLOP_RE", "OT_NATIVE_SRAM_PATHS",
     "OT_PGCAP", "OT_PG_CELL_KEEPOUT", "OT_PG_DIE_PHASE",

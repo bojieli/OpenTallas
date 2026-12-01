@@ -201,3 +201,25 @@ def test_scoped_advisory_runs_per_type_checks_on_view_and_lane_checks_on_whole_p
     monkeypatch.setenv("OT_PRE_ADV_SCOPE", "full")
     G.advisory_lines(None, str(p), scope={"A"})
     assert len(runs) == 1 and runs[0][0] == ["A", "B"]
+
+
+def test_record_made_under_other_gate_levels_is_not_reused(files):
+    """PREGAP 11-29: a WARN -> FAIL promotion (levels digest change) voids reusable records; a record without a digest is not reused either"""
+    plan, ab, base, d = files
+    p = _store(plan, ab, base)
+    rec = json.loads(p.read_text())
+    assert bind._pre_record_find(NS(plan, d / "o", ab), str(base), G) is not None
+    rec["levels"] = "0000deadbeef"
+    j = d / "old.json"
+    j.write_text(json.dumps(rec))
+    import os
+    os.environ["OT_PRE_RECORD_DIR"] = str(d / "empty")
+    os.environ["OT_PLAN_GATE_PRE_RECORD"] = str(j)
+    try:
+        assert bind._pre_record_find(NS(plan, d / "o", ab), str(base), G) is None
+        del rec["levels"]
+        j.write_text(json.dumps(rec))
+        assert bind._pre_record_find(NS(plan, d / "o", ab), str(base), G) is None
+    finally:
+        os.environ.pop("OT_PRE_RECORD_DIR", None)
+        os.environ.pop("OT_PLAN_GATE_PRE_RECORD", None)

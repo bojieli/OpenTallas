@@ -14,6 +14,15 @@ def digest(p):
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
 
+def loc_digest(p, kd):
+    """digest of a kit file with the kit's own location written as @KIT: kit_topology.json names files under the attempt dir, so a raw
+    digest changed with the attempt path alone and every cached later stage keyed on kit_rtl.json missed (TOOL-CAS 11-29)"""
+    b = p.read_bytes()
+    for r in sorted({str(kd), str(Path(kd).resolve())}, key=len, reverse=True):
+        b = b.replace(r.encode(), b'@KIT')
+    return hashlib.sha256(b).hexdigest()
+
+
 def _files(kd):
     return [Path(s) for s in (kd/'kit_rtl.f').read_text().splitlines() if s.strip()]
 
@@ -86,7 +95,7 @@ def seal(directory):
         t=json.loads(topo.read_text());s=json.loads(stamp.read_text());bound=kd/(meta['bound_module']+'.sv')
         if t.get('problems') or t.get('source_sha256')!=digest(bound) or s.get('source_sha256')!=digest(bound):
             raise ValueError('KIT_RTL_CLOSURE canonical preparation source receipt mismatch')
-        prepared=dict(topology_sha256=digest(topo),prepared_sha256=digest(stamp))
+        prepared=dict(topology_sha256=loc_digest(topo,kd),prepared_sha256=loc_digest(stamp,kd),form='kit-relative')
     for p in _files(kd):
         rel=str(p.relative_to(kd));old=origins.get(rel)
         if old is None:raise ValueError(f'KIT_RTL_CLOSURE unrecorded preparation input {p}')

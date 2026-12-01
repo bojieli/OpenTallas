@@ -54,6 +54,7 @@ import die_relay_stages as DRS   # noqa: E402
 import die_relay_check as DRC    # noqa: E402
 import d2d_link_calendar as L    # noqa: E402
 import record_bundles as RB      # noqa: E402
+import n59_land as N59L          # noqa: E402
 
 CONSUMER = 'tools/qwen_layerbench/layer_compile.py'
 # producer codec edges + PR = 1 pin flops: ONE definition, tools/qwen_split/d2d_link_calendar.py (QXF-LINK), the same the
@@ -602,8 +603,9 @@ def main(argv=None):
     ap.add_argument('--compute-lanes', help='compute fwd_lanes.json (default: next to --compute-die-v)')
     ap.add_argument('--compute-commit', default='0a9c93921'); ap.add_argument('--kv-commit', default='f05f9338f')
     ap.add_argument('--txl', type=int, default=6); ap.add_argument('--phy', type=int, default=5)
-    ap.add_argument('--n59-land-edges', type=int, default=8,
-                    help='qfd_native59_dv_service LAND_EDGES the die binds (dv2f14bn: default 8; see gaps)')
+    ap.add_argument('--n59-land-edges', type=int, default=None,
+                    help='native59 LAND_EDGES the die binds; default = the die master default (n59_land.die_land_edges: '
+                         'obs1 532 with OT_QWEN_STATUS_OBS=1, else 8)')
     ap.add_argument('--qslot-contract', help='opt-in actual aligned Q-bank source/GEN edge and identity receipts; '
                     'missing dates or mismatched source/parameters fail closed')
     ap.add_argument('--gz-over', type=int, default=4_000_000, help='write a compiled table gzipped above this many bytes')
@@ -727,7 +729,7 @@ def main(argv=None):
                                     pc['messages'])
         write_json(cpo / 'qslot_booking.json', qslot_booking)
     write_json(cpo / 'sys_face_events.json', sys_face_events(pc, d2d / 'd2d_cal_image.svh', S, ex, txd,
-                                                           a.n59_land_edges, qslot_booking))
+                                                           (a.n59_land_edges if a.n59_land_edges is not None else N59L.die_land_edges()), qslot_booking))
     land = tables['qwen_compute'].match(src_inst='native59', src_port='dr_o')
     if qslot_booking is None:
         gaps.append(dict(module='qfd_sys_face', port='L calendar class 2 QSLOT (q_slot / q_slot_beat to native59)',

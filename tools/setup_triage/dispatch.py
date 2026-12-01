@@ -14,7 +14,7 @@ def one(t):
     out = f"{BASE}/{job}"
     cmd = (f"mkdir -p {out} {BASE}/bin && cat > {out}/paths_tcl.tcl && "
            f"bash {BASE}/bin/remote_paths.sh {shlex.quote(job)} {orfs} {run}/src {out}; tail -1 {out}/paths.log")
-    r = subprocess.run(["ssh", host, cmd], input=open(f"{HERE}/paths_tcl.tcl").read(), capture_output=True, text=True, timeout=5400)
+    r = subprocess.run(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", host, cmd], input=open(f"{HERE}/paths_tcl.tcl").read(), capture_output=True, text=True, timeout=5400)
     os.makedirs(f"/tmp/setup-triage-local/{job}", exist_ok=True)
     subprocess.run(["scp", "-q", f"{host}:{out}/paths.log", f"{host}:{out}/sdc_all.txt", f"/tmp/setup-triage-local/{job}/"])
     return job, (r.stdout + r.stderr).strip()[-200:]
@@ -23,7 +23,7 @@ for t in T:
     if only and t["job"] not in only: continue
     byhost[t["host"]].append(t)
 for h in byhost:
-    subprocess.run(["ssh", h, f"mkdir -p {BASE}/bin"]); subprocess.run(["scp", "-q", f"{HERE}/remote_paths.sh", f"{h}:{BASE}/bin/"])
+    subprocess.run(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", h, f"mkdir -p {BASE}/bin"]); subprocess.run(["scp", "-q", f"{HERE}/remote_paths.sh", f"{h}:{BASE}/bin/"])
 def host_run(h):
     with ThreadPoolExecutor(2 if h == "ot-epyc3" else 4) as ex:
         for job, res in ex.map(one, byhost[h]):

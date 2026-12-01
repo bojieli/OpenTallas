@@ -237,7 +237,7 @@ print("AP_JSON " + json.dumps(out))
 '''
 
 SSH = ["ssh", "-n", "-o", "BatchMode=yes", "-o", "ConnectTimeout=20", "-o", "ControlPath=none"]
-RSYNC_E = "ssh -o BatchMode=yes -o ControlPath=none"
+RSYNC_E = "ssh -o ConnectTimeout=20 -o BatchMode=yes -o ControlPath=none"
 
 
 class Ops:
@@ -268,7 +268,7 @@ class Ops:
         parts = []
         for r in roots:
             r = r.rstrip("/")
-            parts.append(f"ssh -n -o BatchMode=yes -o ControlPath=none {q(dst)} mkdir -p {q(os.path.dirname(r))}")
+            parts.append(f"ssh -o ConnectTimeout=20 -n -o BatchMode=yes -o ControlPath=none {q(dst)} mkdir -p {q(os.path.dirname(r))}")
             parts.append(f"if [ -d {q(r)} ]; then rsync -aH --copy-unsafe-links -e {q(RSYNC_E)} {q(r)}/ {q(dst)}:{q(r)}/; "
                          f"else rsync -aH -e {q(RSYNC_E)} {q(r)} {q(dst)}:{q(r)}; fi")
         rc, out, err = self.AP.sh(SSH + [self.host(src), "set -e; " + "; ".join(parts)], timeout=3600)

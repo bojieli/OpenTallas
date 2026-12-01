@@ -178,6 +178,21 @@ if {[llength [info procs ::repair_timing_helper]] && ![llength [info procs ::ot_
   # added hours): the GRT hold repair of a kit that does NOT carry the grt_nonport_hold adapter (kits generated before it was default, or with it off) repairs internal FF-to-FF only.  The
   # input-port DATA starts get a temporary hold false path for the repair; the full original SDC is read back afterwards (the exact restore grt_nonport_hold.tcl does), so sign-off and every
   # report still see the port paths.  OT_HOLD_SKIP_PORTS=0 or OT_GRT_PORT_HOLD_INCLUDE=1 (an item that asks for port repair) turns it off.
+  set ::ot_hg_native_sdc [file join [file dirname [file normalize [info script]]] constraint.sdc]
+# NATIVE-PAD-HOLD (C-PMA-PORT-HOLD): input ports the golden SDC declares as native pad inputs ("# OT_NATIVE_PAD_INPUT <clock>
+# <selector> <min> <max>"): no parent peer view launches them, so they are never excepted from a hold repair.
+proc ot_hg_native_pads {sdc} {
+  set out [dict create]
+  if {$sdc eq "" || ![file exists $sdc]} { return $out }
+  set fh [open $sdc r]; set text [read $fh]; close $fh
+  foreach line [split $text "\n"] {
+    if {![string match {# OT_NATIVE_PAD_INPUT *} $line]} continue
+    set ports [get_ports -quiet [lindex $line 3]]
+    if {![llength $ports]} { error "native pad hold: empty OT_NATIVE_PAD_INPUT selector: $line" }
+    foreach port $ports { dict set out [get_full_name $port] 1 }
+  }
+  return $out
+}
   rename ::repair_timing_helper ::ot_hg_helper_inner
   proc ::ot_hg_skip_ports_on {} {
     if {[info exists ::ot_grt_nonport_installed] || [info exists ::ot_hg_skip_active]} { return 0 }
@@ -197,8 +212,10 @@ if {[llength [info procs ::repair_timing_helper]] && ![llength [info procs ::ot_
       foreach source [get_property $clock sources] { dict set clock_sources [get_full_name $source] 1 }
     }
     set inputs {}
+    set native [ot_hg_native_pads $::ot_hg_native_sdc]
     foreach port [all_inputs] {
-      if {![dict exists $clock_sources [get_full_name $port]]} { lappend inputs $port }
+      set name [get_full_name $port]
+      if {![dict exists $clock_sources $name] && ![dict exists $native $name]} { lappend inputs $port }
     }
     puts "OT_HOLD_SKIP_PORTS begin input_ports=[llength $inputs]: the GRT hold repair covers internal FF-to-FF paths only (port hold stays reported)"
     set ::ot_hg_skip_active 1

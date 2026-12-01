@@ -37,7 +37,7 @@ ROOT = Path(__file__).resolve().parents[2]
 REG = ROOT / "tools/comp_regress/runs.json"
 OUTD = ROOT / "results/rtl/comp_regress"
 COV = OUTD / "coverage.json"
-SSH = ["ssh", "-o", "ControlPath=none", "-o", "BatchMode=yes"]
+SSH = ["ssh", "-o", "ConnectTimeout=20", "-o", "ControlPath=none", "-o", "BatchMode=yes"]
 
 
 def reg():

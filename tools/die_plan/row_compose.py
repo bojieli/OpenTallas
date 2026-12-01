@@ -63,6 +63,12 @@ def read_ledger(d):
     return uniq
 
 
+def row_ids(r, spec=None):
+    """the names a later row's `overrides` can use for this ledger row: its row_id, lane, key (full and 8 chars), spec file name"""
+    return [x for x in (r.get("row_id"), r.get("lane"), r.get("_key"), (r.get("_key") or "")[:8],
+                        os.path.basename(spec["path"]) if spec else None) if x]
+
+
 def spec_of(rec):
     if rec["kind"] == "script":
         return f"script:{rec['path']}::{rec.get('args') or '{in} {out} {report}'}"
@@ -111,6 +117,15 @@ def gate_cmd(a, st, batch, out, plan_name):
         cmd += ["--rt", a.rt]
     if getattr(a, "tap_manifest", None):
         cmd += ["--tap-manifest", str(Path(a.tap_manifest).resolve())]
+    if getattr(a, "r8_pin_pre", None) is not None:      # P-ROLL-R8-PIN-DROP 11-28: the roll gates on the pinned R8 table, never an unpinned re-derive
+        cmd += ["--r8-pin-pre", str(a.r8_pin_pre), "--r8-pin-pre-sha256", a.r8_pin_pre_sha256, "--r8-pin-extra", str(a.r8_pin_extra)]
+    meta = [dict(group=gi, ids=row_ids(r, x), overrides=list(r.get("overrides") or []), intended_drops=list(r.get("intended_drops") or []))
+            for gi, r in enumerate(batch) for x in r["rows"]]
+    mp = Path(str(out) + ".rowmeta.json")
+    mp.parent.mkdir(parents=True, exist_ok=True)
+    mp.write_text(json.dumps(meta) + "\n")
+    wp = Path(a.pub) / "writers.json"
+    cmd += ["--row-meta", str(mp), "--prior-writes", str(wp)]
     for e in a.env:
         cmd += ["--env", e]
     for r in batch:
@@ -119,6 +134,25 @@ def gate_cmd(a, st, batch, out, plan_name):
     if a.local:
         cmd.append("--local")
     return cmd
+
+
+def compose_drops(prev, tree, rel, applied):
+    """-> dict(intended, unnamed): plan paths the composed plan lost against the current one; the rows' ledger field intended_drops
+    (drop-list lines) names the intended ones.  Writes <tree>/<rel>.drop_list (the list COMPOSEDROP reads next to the plan)"""
+    import compose_drop_guard as CDG
+    try:
+        pl = json.loads((Path(prev["tree"]) / prev["plan"]).read_text())
+        nw = json.loads((Path(tree) / rel).read_text())
+    except (OSError, ValueError, KeyError):
+        return dict(intended=[], unnamed=[])
+    lines = [str(x) for r in applied for x in (r.get("intended_drops") or [])]
+    # P-COMPOSE-DROP-FORM: row_gate sealed the rows' declared drops into the plan (compose_drop_list)
+    text, named, unnamed = CDG.emit_drop_list(pl, nw, CDG.load_drop_list_lines(lines) + CDG.plan_drop_pats(nw))
+    try:
+        (Path(str(Path(tree) / rel) + ".drop_list")).write_text(text)
+    except OSError:
+        pass
+    return dict(intended=named, unnamed=unnamed)
 
 
 def run_round(a, st, run=None):
@@ -158,6 +192,23 @@ def run_round(a, st, run=None):
         tree = out / "tree"
         rel = rr["plan"]["rel"]
         prev = dict(st["current"])
+        drops = compose_drops(prev, tree, rel, applied)       # P-COMPOSE-DROP: explicit drop list next to the plan
+        if drops["unnamed"] and os.environ.get("OT_COMPOSE_DROP") != "warn":
+            st["rejected"].update({r["_key"]: dict(plan_sha256=st["current"]["sha256"], round=n, lane=r.get("lane"),
+                                                   why=f"COMPOSEDROP {len(drops['unnamed'])} unnamed drop(s): {drops['unnamed'][:3]}") for r in applied})
+            st["batch_limit"] = None
+            save_state(a.pub, st)
+            print(f"ROLL r{n:03d} NOT PUBLISHED: {len(drops['unnamed'])} drop(s) no row names (intended_drops): {drops['unnamed'][:5]}", flush=True)
+            return "not-ready"
+        try:                                             # P-ROW-SILENT-OVERWRITE: later rounds check against the keys this round's rows wrote
+            wf = Path(a.pub) / "writers.json"
+            wd = json.loads(wf.read_text()) if wf.is_file() else {}
+            for rw in json.loads((out / "ROW-WRITES.json").read_text()).get("rows") or []:
+                for p in rw.get("writes") or []:
+                    wd.setdefault(p, []).append(rw.get("ids") or [])
+            wf.write_text(json.dumps(wd) + "\n")
+        except (OSError, ValueError):
+            pass
         st["current"] = dict(tree=str(tree), plan=rel, sha256=rr["plan"]["sha256"], round=n, published=RG.utc())
         st["included"] += [r["_key"] for r in applied]
         st["batch_limit"] = None
@@ -223,6 +274,9 @@ def main(argv=None):
     r.add_argument("--env", action="append", default=[])
     r.add_argument("--tap-manifest", type=Path, help="native placed sink bins manifest for per-cut tap derivation")
     r.add_argument("--mem", type=int, default=160)
+    r.add_argument("--r8-pin-pre", help="row_gate --r8-pin-pre (tree-relative pre-derive R8 table of a deliberately pinned die)")
+    r.add_argument("--r8-pin-pre-sha256", "--r8-pin-sha256", dest="r8_pin_pre_sha256", help="row_gate --r8-pin-pre-sha256")
+    r.add_argument("--r8-pin-extra", type=int, help="row_gate --r8-pin-extra")
     r.add_argument("--max-rows", type=int, default=0, help="at most N row sets per round (0 = all pending)")
     r.add_argument("--keep", type=int, default=2, help="published trees kept")
     r.add_argument("--local", action="store_true", help="gate here instead of under ot-run --die")
@@ -233,6 +287,9 @@ def main(argv=None):
     s.add_argument("--pub", required=True)
     s.add_argument("--ledger")
     a = ap.parse_args(argv)
+    if a.cmd == "roll" and any(v is not None for v in (a.r8_pin_pre, a.r8_pin_pre_sha256, a.r8_pin_extra)) \
+            and not all(v is not None for v in (a.r8_pin_pre, a.r8_pin_pre_sha256, a.r8_pin_extra)):
+        ap.error("--r8-pin-pre, --r8-pin-pre-sha256 and --r8-pin-extra go together")
     if a.cmd == "status":
         st = load_state(a.pub)
         if not st:

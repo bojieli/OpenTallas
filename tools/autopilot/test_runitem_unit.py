@@ -19,9 +19,9 @@ def unit(**kw):
 
 def test_plain_ssh_shell_gets_a_unit_with_same_args_and_log():
     r = unit(stdout_path="/w/driver.log")
-    assert r["unit"] == "runitem-slice_t5" and r["log"] == "/w/driver.log"
+    assert r["unit"].startswith("runitem-slice_t5-") and r["log"] == "/w/driver.log"
     c = r["argv"]
-    assert c[:3] == ["systemd-run", "--user", "--quiet"] and "--wait" in c and "--unit=runitem-slice_t5" in c
+    assert c[:3] == ["systemd-run", "--user", "--quiet"] and "--wait" in c and f"--unit={r['unit']}" in c
     assert "--property=StandardOutput=append:/w/driver.log" in c and "--setenv=OT_LANE=FAM-X" in c and "--setenv=KW_FOO=1" in c
     assert not any("SECRET" in x or "SSH_CONNECTION" in x for x in c)
     assert c[-len(ARGV):] == ARGV                      # the same command line, --goal included
@@ -40,4 +40,5 @@ def test_already_supervised_or_opted_out_runs_in_place():
 
 
 def test_duplicate_item_gets_a_distinct_unit():
-    assert unit(suffix="-123")["unit"] == "runitem-slice_t5-123"
+    assert unit(suffix="-123")["unit"] == unit()["unit"] + "-123"
+    assert KW.runitem_unit_argv("/other/spec.json", PRIV, ARGV, env=ENV, cgroup="")["unit"] != KW.runitem_unit_argv("/w/spec.json", PRIV, ARGV, env=ENV, cgroup="")["unit"]

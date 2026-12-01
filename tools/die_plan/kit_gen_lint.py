@@ -21,12 +21,17 @@ finding only at synth, place or CTS:
   memory_bits        every inferred memory (WIDTH x SIZE after memory_collect; with OT_LANDING_FF = 1 after the same
                      landing-ring flip-flop map synth applies) <= SYNTH_MEMORY_MAX_BITS (ORFS
                      default 4096) unless SYNTH_MOCK_LARGE_MEMORIES = 1: ORFS mem_dump.py fails synth otherwise
+  hook_rtl_net       REPORT-ONLY (P-HOOK-RTL-NET): a placement hook status net (cland_status) absent from / undriven in the RTL
+                     -> `hook_rtl_net` warning list in gen_lint.json and a GEN_LINT WARN line; verdict / rc unchanged
   src_skew           (kit_wave, on the hub, after gen; COORD 04:0x KIT-WAVE-5 03:47) the kit's source commit vs the
                      queue's: the queue admits a kit with ITS OWN lint (kit_preflight / kit_contract / sdc_lint, the
                      admission bundle), so a kit generated on a source whose copy of those files differs can fail there
                      after place + AUTO-GEOM (S81 t6/t29 'landed-crossing window 416.5 vs 356.5', src 1a34525e751 vs
                      main).  src_skew() lists the QUEUE_LINT_FILES that differ; when sdc_lint.py differs kit_wave runs
                      the queue's own sdc_lint on the kit (exact admission verdict, never a false fail).
+
+  regcap             (report-only; kit_regcap.py) ring bands, station banks and landing pads holding more flops than
+                     their place can: WARN lines naming the fix; OT_REGCAP=stop fails this type's kit only.
 
 The SDC landing window is checked by sdc_lint (kit_preflight sdc_and_ff_binding), which the wave runs right after
 this lint; it is not repeated here.
@@ -105,6 +110,25 @@ def _sources_text(kd):
     return "\n".join(out)
 
 
+def hdly_nets_dnt(kd):
+    """C-HOLDCHAIN-NET-NOT-DNT: a kit whose PRE_FLOORPLAN keeps HB4 hold-pad cells (u_hdly_*) dont_touch must run the net guard
+    (face_flops.tcl ff_hdly_nets_dnt, PRE_GLOBAL_PLACE) so every u_hdly_ chain net is dont_touch before GPL.  NA without such pads."""
+    pre = kd / "pre_floorplan_type.tcl"
+    if not pre.is_file() or "u_hdly_" not in pre.read_text(errors="replace") or "setDoNotTouch" not in pre.read_text(errors="replace"):
+        return [], False
+    errs = []
+    cfg = _cfg(kd)
+    if (cfg.get("OT_HDLY_NETS_DNT") or [""])[0] == "0":
+        errs.append("config.mk exports OT_HDLY_NETS_DNT = 0 on a kit with dont_touch u_hdly_ pads (RSZ-3006 on a chain net)")
+    ff = kd / "face_flops.tcl"
+    hook = " ".join(cfg.get("PRE_GLOBAL_PLACE_TCL") or [])
+    if not hook:
+        errs.append("kit keeps u_hdly_ pads dont_touch but has no PRE_GLOBAL_PLACE_TCL hook for the net guard")
+    elif not ff.is_file() or not re.search(r"(?m)^ff_hdly_nets_dnt\s*$", ff.read_text(errors="replace")):
+        errs.append("kit face_flops.tcl does not call ff_hdly_nets_dnt (u_hdly_ chain nets stay buffer-able before GPL)")
+    return errs, True
+
+
 def pins_vs_plan(kd, plan_dir=None):
     if not (kd / "freeze.json").is_file():
         return [], False
@@ -157,6 +181,7 @@ def macro_tcl(kd):
 
 LINT_TCL = r"""yosys -import
 script /work/gen_lint_elab.ys
+yosys write_json /work/gen_lint_hier.json
 tee -q -o /work/gen_lint_check.log check
 @LANDING_FF@memory_collect
 set f [open /work/gen_lint_mem.tsv w]
@@ -404,7 +429,7 @@ def _run_yosys(kd, image, mem_gb, flatten):
     if pre:
         tcl = tcl.replace("yosys -import\n", "yosys -import\n" + pre, 1)
     (kd / "gen_lint.tcl").write_text(tcl)
-    for f in ("gen_lint_check.log", "gen_lint_mem.tsv", "gen_lint_macros.tsv"):
+    for f in ("gen_lint_check.log", "gen_lint_mem.tsv", "gen_lint_macros.tsv", "gen_lint_hier.json"):
         (kd / f).unlink(missing_ok=True)
     cmd = ["docker", "run", "--rm", f"--memory={mem_gb}g", f"--memory-swap={mem_gb}g", "-v", f"{kd}:/work",
            "--user", f"{os.getuid()}:{os.getgid()}", image, "bash", "-lc",
@@ -422,7 +447,52 @@ def _run_yosys(kd, image, mem_gb, flatten):
     return parse_check(chk), rows, 0
 
 
-def lint(kd, plan_dir=None, yosys=True, image=IMAGE, mem_gb=8):
+def _hook_status_specs(kd):
+    """{net: [hook file, ...]}: status nets named by a kit placement hook (`set cland_status { {net x y} ... }`)."""
+    out = {}
+    for f in sorted(list(kd.glob("*.tcl")) + list(kd.glob("*/*.tcl"))):
+        try:
+            txt = f.read_text(errors="replace")
+        except OSError:
+            continue
+        m = re.search(r"^\s*set\s+cland_status\s*\{", txt, re.M)
+        if not m:
+            continue
+        depth, i = 1, m.end()
+        while i < len(txt) and depth:
+            depth += {"{": 1, "}": -1}.get(txt[i], 0)
+            i += 1
+        for spec in re.findall(r"\{\s*([^\s{}]+)\s+[-\d.eE+]+\s+[-\d.eE+]+\s*\}", txt[m.end():i - 1]):
+            out.setdefault(spec, []).append(f.name)
+    return out
+
+
+def hook_status_nets(kd, check_problems=None):
+    """P-HOOK-RTL-NET (R3-HOOKNET 11-27, REPORT-ONLY): -> (warnings, applies).  Every status net a placement hook names
+    (cland_status) must exist in the kit RTL (identifier match, tail of a hierarchical name) and must not be reported
+    undriven by the yosys `check` (a local source dropped by drop_undriven_local_sources removes the net at synth: KV hroot
+    probe 1126164111 passed rtl_check and died at global_place 'OT_CLAND missing actual status net
+    landing_ready_i_host_die_rst_n')."""
+    specs = _hook_status_specs(kd)
+    if not specs:
+        return [], False
+    text = _sources_text(kd)
+    und = {}
+    for ln in check_problems or ():
+        if "no driver" in ln or "undriven" in ln:
+            for w in re.findall(r"[\w$.\\\[\]]+", ln):
+                und.setdefault(re.split(r"[./\\]", re.sub(r"\[\d+\]$", "", w))[-1], ln.strip()[:160])
+    warns = []
+    for net, files in sorted(specs.items()):
+        tail = net.rsplit(".", 1)[-1]
+        if not re.search(r"(?<![\w$])" + re.escape(tail) + r"(?![\w$])", text):
+            warns.append(f"HOOK-RTL-NET {net} (hook {files[0]}): no such net in the kit RTL")
+        elif tail in und:
+            warns.append(f"HOOK-RTL-NET {net} (hook {files[0]}): net is undriven in the RTL ({und[tail]})")
+    return warns, True
+
+
+def lint(kd, plan_dir=None, yosys=True, image=IMAGE, mem_gb=8, probe_only=False):
     kd = Path(kd).resolve()
     checks = {}
 
@@ -444,10 +514,11 @@ def lint(kd, plan_dir=None, yosys=True, image=IMAGE, mem_gb=8):
     put("pins_vs_plan", lambda: pins_vs_plan(kd, plan_dir))
     put("clock_export_form", lambda: clock_export_form(kd))
     put("macro_tcl", lambda: macro_tcl(kd))
+    put("hdly_nets_dnt", lambda: hdly_nets_dnt(kd))
     put("kit_rtl_paths", lambda: kit_rtl_paths(kd))
     cfg = _cfg(kd)
+    res = {}
     if yosys and cfg.get("DESIGN_NAME"):
-        res = {}
 
         def ys():
             res["r"] = run_yosys(kd, image, mem_gb)
@@ -463,16 +534,54 @@ def lint(kd, plan_dir=None, yosys=True, image=IMAGE, mem_gb=8):
             else (["not measured: yosys elaboration failed (see rtl_check)"], True))
     else:
         checks["rtl_check"] = checks["memory_bits"] = checks["macro_site_count"] = dict(verdict="NA", errors=[], n_errors=0)
+    # KEY-RESOLVE (OWNER 11-29): every seat / tap / station / region key against the elaborated netlist, BEFORE seat_miss: a renamed
+    # seat key is re-mapped and one naming no instance is dropped from istations.tcl, loudly (key_resolve.json + WARN lines), never silently.
+    keys_warn, verified = [], set()
+    hier = kd / "gen_lint_hier.json"
+    if hier.is_file():
+        try:
+            import key_resolve
+            kr = key_resolve.run(kd, hier, apply=os.environ.get("OT_KEY_RESOLVE", "0") == "1", verified=verified)   # opt-in: no TOOL-AB verdict yet
+            keys_warn = key_resolve.lines(kr)
+            checks["key_resolve"] = dict(verdict="WARN" if keys_warn else "PASS", errors=[], n_errors=0,
+                                         **({"warnings": keys_warn} if keys_warn else {}))
+        except Exception as error:            # noqa: BLE001 - a checker fault never changes the kit and never passes silently
+            keys_warn = [f"KEY-RESOLVE not checked: {type(error).__name__}: {error}"]
+            checks["key_resolve"] = dict(verdict="WARN", errors=[], n_errors=0, warnings=keys_warn)
+        hier.unlink(missing_ok=True)
     try:                                  # SEAT-MATCH 11-24; BLOCKING since KV-INT-R3 11-27 (C-RELAY-SEAT-KEYMISS): a plan seat key no register can hold fails the kit
         import seat_match
-        seat = seat_match.kit_lines(kd)
+        seat = seat_match.kit_lines(kd, unknown_warn=probe_only, **({"verified": verified} if verified else {}))
     except Exception as error:            # noqa: BLE001
         seat = [f"SEAT-MISS WARN not checked: {type(error).__name__}: {error}"]
-    miss = [w.replace("SEAT-MISS WARN", "SEAT-MISS", 1) for w in seat if "not checked" not in w]
-    checks["seat_miss"] = dict(verdict="FAIL" if miss else ("PASS" if any((kd / f).is_file() for f in ("istations.tcl", "istations_post.tcl")) else "NA"), errors=miss, n_errors=len(miss))
+    probe_warn = [w for w in seat if w.startswith("SEAT-MISS-UNKNOWN WARN")]
+    branch_warn = [w for w in seat if w.startswith("SEAT-MISS-BRANCH WARN")]     # dead `ifdef branch key: recorded, not a failure
+    miss = [w.replace("SEAT-MISS WARN", "SEAT-MISS", 1) for w in seat if "not checked" not in w and w not in probe_warn + branch_warn]
+    checks["seat_miss"] = dict(verdict="FAIL" if miss else ("WARN" if probe_warn or branch_warn else ("PASS" if any((kd / f).is_file() for f in ("istations.tcl", "istations_post.tcl")) else "NA")),
+                               errors=miss, n_errors=len(miss), **({"warnings": probe_warn + branch_warn} if probe_warn or branch_warn else {}),
+                               **({"probe_only": True} if probe_warn else {}))
+    try:                                  # P-HOOK-RTL-NET 11-27, REPORT-ONLY: never in issues / verdict
+        hook, hook_on = hook_status_nets(kd, (res.get("r") or ([],))[0])
+    except Exception as error:            # noqa: BLE001
+        hook, hook_on = [f"HOOK-RTL-NET not checked: {type(error).__name__}: {error}"], True
+    # CHECK-REGCAP 11-29 (owner): flops pinned to a ring band / station bank / pad vs the room there (kit_regcap.py).
+    # REPORT-ONLY (OT_REGCAP unset / report); OT_REGCAP=stop stops THIS type's kit on a RING / PAD finding, the fix named
+    # (BANK is advisory); off skips it.
+    regcap, mode, kit_regcap = [], os.environ.get("OT_REGCAP", "report"), None
+    if mode != "off":
+        try:
+            kit_regcap = __import__("kit_regcap")
+            regcap = kit_regcap.findings(kd)
+        except Exception as error:        # noqa: BLE001 -- an estimator that cannot run never fails a kit
+            regcap = [f"WARN REGCAP not checked: {type(error).__name__}: {error}"]
+        if mode == "stop":
+            hits = [w.replace("WARN ", "", 1) for w in kit_regcap.stoppers(regcap)] if kit_regcap else []
+            if hits:
+                checks["regcap"] = dict(verdict="FAIL", errors=hits[:40], n_errors=len(hits))
     bad = [f"{n}: {e}" for n, row in checks.items() for e in row["errors"]]
     return dict(schema="opentallas.kit_gen_lint.v1", kit=str(kd), verdict="FAIL" if bad else "PASS",
-                checks=checks, issues=bad, seat_miss=seat, note="BUILD check (OWNER 12.27 d), not a sign-off check")
+                checks=checks, issues=bad, seat_miss=seat, hook_rtl_net=hook, hook_rtl_net_applies=hook_on, regcap=regcap,
+                note="BUILD check (OWNER 12.27 d), not a sign-off check")
 
 
 def main(argv=None):
@@ -482,15 +591,22 @@ def main(argv=None):
     ap.add_argument("--no-yosys", action="store_true", help="static checks only (unit tests / hosts without docker)")
     ap.add_argument("--image", default=IMAGE)
     ap.add_argument("--mem", type=int, default=8, help="yosys container memory cap, GB")
+    ap.add_argument("--probe-only", action="store_true", help="COORD 11-29: private probe_only kit (goal <= grt): seat_miss UNKNOWN-only is a typed WARN")
     a = ap.parse_args(argv)
-    rec = lint(a.kit, a.plan_dir, not a.no_yosys, a.image, a.mem)
+    rec = lint(a.kit, a.plan_dir, not a.no_yosys, a.image, a.mem, probe_only=a.probe_only)
     (Path(rec["kit"]) / "gen_lint.json").write_text(json.dumps(rec, indent=1) + "\n")
     print("GEN_LINT", rec["verdict"], "issues", len(rec["issues"]),
           " ".join(f"{n}={r['verdict']}" for n, r in rec["checks"].items()))
     for i in rec["issues"][:30]:
         print("  - GEN_LINT FAIL", i)          # FAIL on every issue line: kit_wave.error_lines/classify read them
-    for w in [w for w in rec.get("seat_miss") or [] if "not checked" in w]:
+    for w in [w for w in rec.get("seat_miss") or [] if "not checked" in w or w.startswith("SEAT-MISS-UNKNOWN WARN")]:
         print("  - GEN_LINT WARN", w)
+    for w in rec["checks"].get("key_resolve", {}).get("warnings") or []:
+        print("  - GEN_LINT WARN", w)
+    for w in rec.get("hook_rtl_net") or []:
+        print("  - GEN_LINT WARN", w)          # report-only (P-HOOK-RTL-NET): rc unchanged
+    for w in rec.get("regcap") or []:
+        print("  - GEN_LINT WARN", w)          # report-only (CHECK-REGCAP): rc unchanged unless OT_REGCAP=stop
     return int(rec["verdict"] != "PASS")
 
 

@@ -320,11 +320,11 @@ def run_docker(run: Path, mem_gb: int, tag: str, host: str = "") -> dict:
            f"'/usr/bin/time -v {OPENROAD} -exit -no_init /run/run.tcl > /run/openroad.log 2>&1; echo rc=$?'"]
     t = time.time()
     if host:
-        subprocess.run(["ssh", host, f"mkdir -p {run.parent}"], check=True)
+        subprocess.run(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", host, f"mkdir -p {run.parent}"], check=True)
         subprocess.run(["rsync", "-a", "--delete", f"{run}/", f"{host}:{run}/"], check=True)
-        r = subprocess.run(["ssh", host, " ".join(cmd)], capture_output=True, text=True)
+        r = subprocess.run(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", host, " ".join(cmd)], capture_output=True, text=True)
         subprocess.run(["rsync", "-a", f"{host}:{run}/", f"{run}/"], check=True)
-        img = subprocess.run(["ssh", host, f"docker image inspect {IMAGE} --format '{{{{.Id}}}}'"],
+        img = subprocess.run(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", host, f"docker image inspect {IMAGE} --format '{{{{.Id}}}}'"],
                              capture_output=True, text=True).stdout.strip()
     else:
         r = subprocess.run(" ".join(cmd), shell=True, capture_output=True, text=True)
@@ -381,7 +381,7 @@ def main(argv=None):
         p.add_argument("--pair-w", type=float, default=0.239, help="W per pair (p5 ORFS default activity)")
         p.add_argument("--memory-gb", type=int, default=60)
         p.add_argument("--no-run", action="store_true")
-        p.add_argument("--host", default="", help="run on this ssh host (run dir mirrored)")
+        p.add_argument("--host", default="", help="run on this ssh -o ConnectTimeout=20 -o BatchMode=yes host (run dir mirrored)")
         if m == "cluster":
             p.add_argument("--pair-lef", type=Path, required=True)
             p.add_argument("--rows", type=int, default=0)

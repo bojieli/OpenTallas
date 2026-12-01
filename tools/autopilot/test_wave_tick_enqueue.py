@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from test_kit_wave import KW, cfg
-from test_kit_wave_enqueue_retry import AP, EnqueueRetry, DENIED
+from test_kit_wave_enqueue_retry import AP, EnqueueRetry, DENIED, exact_placement_already_viewed  # noqa: F401  (autouse fixture: a class imported from another module does not bring it)
 
 
 class Batch(EnqueueRetry):

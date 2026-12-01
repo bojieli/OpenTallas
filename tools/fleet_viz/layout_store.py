@@ -207,7 +207,7 @@ def _cut_remote(el, host, odb, size, dst, meta, mark, stream=None):
         if chk.returncode or int(chk.stdout.strip() or 0) != size:
             dec = 'zstd -dcq' if stream.suffix == '.zst' else 'cat'
             with open(stream, 'rb') as fin:
-                r = subprocess.run(['ssh', '-o', 'BatchMode=yes', '-o', 'ControlPath=none', work_host,
+                r = subprocess.run(['ssh', '-o', 'ConnectTimeout=20', '-o', 'BatchMode=yes', '-o', 'ControlPath=none', work_host,
                                     '%s > %s.tmp && mv %s.tmp %s' % (dec, src_odb, src_odb, src_odb)], stdin=fin, capture_output=True, timeout=6 * 3600)
             if r.returncode: raise RuntimeError('stream to %s failed: %s' % (work_host, r.stderr[-300:]))
     elif work_host != host:   # relay: stream the DB through this host (fleet hosts have no ssh to each other)
@@ -215,7 +215,7 @@ def _cut_remote(el, host, odb, size, dst, meta, mark, stream=None):
         src_odb = '%s/6_final.odb' % store
         chk = ssh(work_host, 'stat -c %%s %s 2>/dev/null' % src_odb, timeout=60)
         if chk.returncode or int(chk.stdout.strip() or 0) != size:
-            cmd = 'ssh -o BatchMode=yes -o ControlPath=none %s "cat %s" | ssh -o BatchMode=yes -o ControlPath=none %s "cat > %s.tmp && mv %s.tmp %s"' % (
+            cmd = 'ssh -o ConnectTimeout=20 -o BatchMode=yes -o ControlPath=none %s "cat %s" | ssh -o BatchMode=yes -o ControlPath=none %s "cat > %s.tmp && mv %s.tmp %s"' % (
                 host, shlex.quote(odb), work_host, src_odb, src_odb, src_odb)
             r = subprocess.run(['bash', '-c', cmd], capture_output=True, text=True, timeout=6 * 3600)
             if r.returncode: raise RuntimeError('relay copy failed: %s' % r.stderr[-300:])

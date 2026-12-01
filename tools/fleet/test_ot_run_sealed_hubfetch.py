@@ -35,7 +35,7 @@ class HubFetch(unittest.TestCase):
         self.assertEqual(a[-2:], ["epyc7", "echo hi"])
         b = self.m.on("epyc7", "tar -xf -", n=False, timeout_flag=False)
         self.assertNotIn("-n", b)
-        self.assertNotIn("ConnectTimeout=20", b)
+        self.assertIn("ConnectTimeout=20", b)           # SSH-TIMEOUT-1129: no ssh without a connect timeout
 
     def test_otrun_host_names(self):
         self.assertEqual(self.m.otrun_host("intel2"), "localhost")

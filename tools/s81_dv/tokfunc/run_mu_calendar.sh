@@ -44,12 +44,12 @@ python3 tools/s81_dv/tokfunc/mu_hop_plan.py --links $OUT/links_rel241_G4.json --
 cp $OUT/plans/*.json $S/plans/
 HOPS=$(python3 -c "import json; print(' '.join('hop_'+x['name'] for x in json.load(open('$OUT/plans/index.json'))))")
 ( cd $S && sha256sum $(find . -type f ! -name SOURCES.txt | sort) > INPUTS.sha256 )
-ssh $HOST "mkdir -p $RD" && rsync -a $S/ $HOST:$RD/ || exit 3
+ssh -o ConnectTimeout=20 -o BatchMode=yes $HOST "mkdir -p $RD" && rsync -a $S/ $HOST:$RD/ || exit 3
 echo "STAGED $HOST:$RD ($(wc -l < $S/SOURCES.txt) pinned RTL files)"
 # ---- fleet: build + calibration, then every case in parallel (unpinned; inputs exist only under --dir)
 $OTR --mem 24 --threads 8 --dir $RD -- bash tools/s81_dv/tokfunc/mu_fleet.sh build > $LOC/client_build.log 2>&1
-ssh $HOST "test -f $RD/out/DONE_build" || { echo "BUILD/CAL FAILED (see $HOST:$RD/out/build_bG7.txt, cal.txt)"; collect; exit 3; }
-ssh $HOST "cat $RD/out/cal.txt"
+ssh -o ConnectTimeout=20 -o BatchMode=yes $HOST "test -f $RD/out/DONE_build" || { echo "BUILD/CAL FAILED (see $HOST:$RD/out/build_bG7.txt, cal.txt)"; collect; exit 3; }
+ssh -o ConnectTimeout=20 $HOST "cat $RD/out/cal.txt"
 for c in $CASES $HOPS; do
   $OTR --mem 3 --threads 1 --dir $RD -- bash tools/s81_dv/tokfunc/mu_fleet.sh run $c > $LOC/client_$c.log 2>&1 &
 done

@@ -145,6 +145,7 @@ class PastGeom(unittest.TestCase):
 
 
 class SshRetry(unittest.TestCase):
+    @mock.patch.dict("os.environ", {"OT_ACTION_CACHE": "0"})     # CAS default-on (3205fc31a5a) pushes its tools over ssh: not what this test counts
     def test_transport_drop_retried_design_error_not(self):
         calls = []
 

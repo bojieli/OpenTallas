@@ -410,7 +410,7 @@ def host_of(plan, name):
 
 
 def sh(host, script: str, check=True, capture=True):
-    cmd = ["bash", "-c", script] if not host.get("ssh") else ["ssh", host["ssh"], script]
+    cmd = ["bash", "-c", script] if not host.get("ssh") else ["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", host["ssh"], script]
     p = subprocess.run(cmd, capture_output=capture, text=True)
     if check and p.returncode:
         raise SystemExit(f"{host['name']}: {script[:200]}\n{p.stderr}")
@@ -477,7 +477,7 @@ def cmd_launch(a):
         files = {"stages.txt": stage_txt, "run.sh": run, "entry.hex": (pd / "jobs" / j["name"] / "entry.hex").read_text()}
         for fn, txt in files.items():
             if h.get("ssh"):
-                subprocess.run(["ssh", h["ssh"], f"cat > {jobdir}/{fn}"], input=txt, text=True, check=True)
+                subprocess.run(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", h["ssh"], f"cat > {jobdir}/{fn}"], input=txt, text=True, check=True)
             else:
                 Path(jobdir, fn).write_text(txt)
         sh(h, f"chmod +x {jobdir}/run.sh && cd {jobdir} && setsid -f nohup ./run.sh > run.out 2>&1 < /dev/null; echo ok")
@@ -531,7 +531,7 @@ def cmd_collect(a):
         out = pd / "jobs" / j["name"] / "out"
         out.mkdir(parents=True, exist_ok=True)
         pat = "launch.json exit.json time.txt token.log image_sha256.txt stages.txt run.sh entry.hex *_x.hex *_dep.txt"
-        src = (["ssh", h["ssh"], f"cd {jobdir} 2>/dev/null && tar -cf - $(ls {pat} 2>/dev/null)"] if h.get("ssh")
+        src = (["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", h["ssh"], f"cd {jobdir} 2>/dev/null && tar -cf - $(ls {pat} 2>/dev/null)"] if h.get("ssh")
                else ["bash", "-c", f"cd {jobdir} 2>/dev/null && tar -cf - $(ls {pat} 2>/dev/null)"])
         p1 = subprocess.Popen(src, stdout=subprocess.PIPE)
         subprocess.run(["tar", "-xf", "-", "-C", str(out)], stdin=p1.stdout, check=False)

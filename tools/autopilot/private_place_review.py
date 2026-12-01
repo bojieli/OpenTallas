@@ -15,6 +15,12 @@ import flow_health
 
 ACTIVE_DIES = {"s81", "s81_head", "qwen_compute", "qwen_kvsys"}
 ROUTING_GOALS = {"auto", "grt", "route", "finish"}
+# P-PRIVATE-CONT-VISUAL-REGATE (COORD 11-29; QC 9abeb76 / 61b49f4, HEAD): a private spec with probe_only=true and a goal at or below grt is a
+# measurement, not P&R toward sign-off: it skips the exact placement review and records an automatic probe-only receipt bound to the attempt.
+# route / finish / auto (sign-off goals) keep the gate, also on a probe_only spec.
+PROBE_GOALS = {"place", "geom", "cts", "grt"}
+PROBE_RECEIPT = "visual_probe_receipt.json"
+PROBE_SCHEMA = "placement-visual-probe-receipt.v1"
 REQUEST_SCHEMA = "placement-visual-request.v1"
 REVIEW_SCHEMA = "placement-visual-review.v1"
 IDENTITY = ("die", "item", "attempt", "kit", "stage_fingerprint", "odb_sha256")
@@ -88,6 +94,39 @@ def applies(spec):
     return bool(spec.get("private") and (spec.get("kind") or "type") == "type" and spec.get("die") in ACTIVE_DIES)
 
 
+def probe_exempt(spec, goal):
+    return spec.get("probe_only") is True and str(goal or "").strip().lower() in PROBE_GOALS
+
+
+def probe_receipt(out, res, goal):
+    """the automatic probe-only receipt (in place of a viewed review), bound to the attempt / kit / place fingerprint / request"""
+    req = res.get("visual_request") or {}
+    doc = {"schema": PROBE_SCHEMA, "die": res.get("die"), "item": res.get("item"), "attempt": Path(out).name, "kit": res.get("kit"),
+           "goal": goal, "stage_fingerprint": (res.get("stage_fp") or {}).get("place") or req.get("stage_fingerprint"),
+           "odb_sha256": req.get("odb_sha256"), "request_id": req.get("request_id"), "verdict": "PROBE-ONLY",
+           "why": "probe_only spec, goal at or below grt: measurement, not P&R toward sign-off (P-PRIVATE-CONT-VISUAL-REGATE)"}
+    old = load(Path(out) / PROBE_RECEIPT)
+    if {k: v for k, v in old.items() if k != "at"} != doc:
+        doc["at"] = time.time()
+        write(Path(out) / PROBE_RECEIPT, doc)
+        print(f"KW_PRIVATE_VISUAL PROBE-ONLY {doc['die']}/{doc['item']} goal {goal}: automatic probe receipt, no placement review", flush=True)
+    else:
+        doc = old
+    res["visual_review"] = "PROBE-ONLY (automatic receipt " + PROBE_RECEIPT + ")"
+    return doc
+
+
+def gated(spec, goal, out=None, res=None):
+    """True when this private run must wait for the exact viewed placement review before it continues to GOAL"""
+    if not (applies(spec) and goal in ROUTING_GOALS):
+        return False
+    if probe_exempt(spec, goal):
+        if out is not None and res is not None:
+            probe_receipt(out, res, goal)
+        return False
+    return True
+
+
 def load(path):
     try:
         value = json.loads(path.read_text())
@@ -157,6 +196,43 @@ if operation == 'write':
 elif operation == 'read':
     path=directory/'visual_review.json'
     print(path.read_text() if path.is_file() else '{}')
+elif operation == 'carry':
+    # RESTART-CTS-1129: a GOOD review of the SOURCE request carries to this request only for the same placement bytes
+    # (die, item, place stage fingerprint, odb path + sha256); never overwrites a review; records carried_from
+    import time
+    src=json.loads(sys.argv[3]).get('source','')
+    if not re.fullmatch('[0-9a-f]{64}',src):
+        raise ValueError('invalid source request identity')
+    ident_f=('die','item','attempt','kit','stage_fingerprint','odb_sha256')
+    sd=directory.parent/src
+    try:
+        nreq=json.loads((directory/'visual_request.json').read_text())
+        sreq=json.loads((sd/'visual_request.json').read_text())
+        srev=json.loads((sd/'visual_review.json').read_text())
+    except (OSError,ValueError):
+        print('{}'); sys.exit(0)
+    imgs=srev.get('image_sha256')
+    ok=(srev.get('schema')=='placement-visual-review.v1' and srev.get('verdict')=='GOOD' and isinstance(imgs,dict) and imgs
+        and all(srev.get(k) and srev.get(k)==sreq.get(k) for k in ident_f)
+        and all(sreq.get(k) and sreq.get(k)==nreq.get(k) for k in ('die','item','stage_fingerprint','odb','odb_sha256')))
+    path=directory/'visual_review.json'
+    if not ok or path.exists():
+        print(path.read_text() if path.is_file() else '{}'); sys.exit(0)
+    doc=dict(srev)
+    doc.update({k:nreq[k] for k in ident_f})
+    doc['carried_from']={'request_id':src,'attempt':sreq.get('attempt'),'kit':sreq.get('kit'),'reviewed_at':srev.get('reviewed_at')}
+    doc['carried_at']=time.time()
+    with tempfile.NamedTemporaryFile('w',dir=directory,delete=False) as fp:
+        temp=Path(fp.name)
+        json.dump(doc,fp,indent=1)
+    try:
+        try:
+            os.link(temp,path)
+        except FileExistsError:
+            pass
+    finally:
+        temp.unlink(missing_ok=True)
+    print(path.read_text())
 else:
     raise ValueError('invalid index operation')
 """
@@ -208,6 +284,43 @@ def request(out, res, spec_sha256, checkpoint, hub="", spec_path=None):
     if doc != old:
         write(out / REQUEST, doc)
     return doc
+
+
+CARRY_MATCH = ("die", "item", "stage_fingerprint", "odb", "odb_sha256")
+
+
+def source_good(path):
+    """RESTART-CTS-1129: (request, review) of a source attempt whose exact placement review is GOOD, else (request, None)"""
+    req = load(Path(path) / REQUEST)
+    if verdict(Path(path), req) != "GOOD":
+        return req, None
+    review = central(req["review_hub"], "read", req.get("request_id")) if req.get("review_hub") else load(Path(path) / REVIEW)
+    return req, review
+
+
+def carry(out, req, source):
+    """RESTART-CTS-1129 (PILOT-TOOLPLACE: A/B arms that differ only after place share one placement): a cts restart reuses
+    the source's placement bytes, so its own request names the same die / item / place fingerprint / odb / odb sha256.
+    Then the source's GOOD review is recorded for this request (central index when the request has a review hub, else
+    out/visual_review.json), with carried_from; an existing review is never replaced.  -> this request's verdict."""
+    sreq = (source or {}).get("request") or {}
+    if not req or not sreq or any(not req.get(k) or req.get(k) != sreq.get(k) for k in CARRY_MATCH):
+        return verdict(out, req)
+    if req.get("review_hub"):
+        central(req["review_hub"], "carry", req.get("request_id"), {"source": sreq.get("request_id")})
+        return verdict(out, req)
+    if (out / REVIEW).exists():
+        return verdict(out, req)
+    src = Path(source.get("dir") or "")
+    review = load(src / REVIEW)
+    if verdict(src, sreq) != "GOOD" or not review:
+        return verdict(out, req)
+    doc = dict(review, **{k: req[k] for k in IDENTITY})
+    doc["carried_from"] = {"request_id": sreq.get("request_id"), "attempt": sreq.get("attempt"), "kit": sreq.get("kit"),
+                           "reviewed_at": review.get("reviewed_at")}
+    doc["carried_at"] = time.time()
+    write(out / REVIEW, doc)
+    return verdict(out, req)
 
 
 def verdict(out, req):

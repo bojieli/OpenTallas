@@ -15,8 +15,8 @@ def test_build_and_resolve(tmp_path):
                      {"lane": "QC-INT-R2", "die": "QC"}], str(posts))
     assert [r["status"] for r in rows] == ["live", "dead", "dead"]
     assert rows[0]["last_post"] == "2026-11-26 09:10"
-    assert ll.resolve("QC-ALLFIX", rows) == "QC-INT-R2"
-    assert ll.resolve("S81-C9-ROWS", rows) == "S81-INT-R2"      # die inferred from the lane name
+    assert ll.resolve("QC-ALLFIX", rows) == "QC-INT-R3"
+    assert ll.resolve("S81-C9-ROWS", rows) == "S81-INT-R3"      # die inferred from the lane name
     assert ll.resolve("qc-int-r2", rows) == "QC-INT-R2" and ll.resolve("COORD", rows) == "COORD"
 
 
@@ -29,15 +29,38 @@ def test_active_lanes_added_case_insensitive(tmp_path):
     rows = ll.build([{"lane": "HEAD-INT-R2", "die": "HEAD", "classes": "", "agent": ""}], [], str(posts), "2026-11-26 06:00")
     by = {r["lane"]: r for r in rows}
     assert by["HEAD-INT-R2"]["last_post"] == "2026-11-26 10:23" and len(rows) == 3
-    assert by["QC-NEW"]["status"] == "live" and by["S81-OLD"]["status"] == "dead" and by["S81-OLD"]["integrator"] == "S81-INT-R2"
+    assert by["QC-NEW"]["status"] == "live" and by["S81-OLD"]["status"] == "dead" and by["S81-OLD"]["integrator"] == "S81-INT-R3"
 
 
 def test_quiet_spec_lane_pruned_integrator_kept(tmp_path):
     posts = tmp_path / "posts"
     posts.mkdir()
     (posts / "S81-OLD-SUB.md").write_text("- 2026-11-26 01:00 PST x\n")
-    (posts / "S81-INT-R2.md").write_text("- 2026-11-25 01:00 PST x\n")
-    spec = [{"lane": "S81-OLD-SUB", "die": "S81", "classes": "", "agent": ""}, {"lane": "S81-INT-R2", "die": "S81", "classes": "", "agent": ""}]
+    (posts / "S81-INT-R3.md").write_text("- 2026-11-25 01:00 PST x\n")
+    spec = [{"lane": "S81-OLD-SUB", "die": "S81", "classes": "", "agent": ""}, {"lane": "S81-INT-R3", "die": "S81", "classes": "", "agent": ""}]
     by = {r["lane"]: r for r in ll.build(spec, [], str(posts), "2026-11-26 06:00")}
-    assert by["S81-OLD-SUB"]["status"] == "dead" and by["S81-INT-R2"]["status"] == "live"
-    assert ll.INTEGRATOR["FLEET"] == "FLEET-OPS-R4"
+    assert by["S81-OLD-SUB"]["status"] == "dead" and by["S81-INT-R3"]["status"] == "live"
+    assert ll.INTEGRATOR["FLEET"] == "FLEET-OPS-R5"
+
+
+def test_stood_down_lane_that_posts_or_runs_a_job_is_live_again_fleet_ops_r5(tmp_path):
+    posts = tmp_path / "posts"
+    posts.mkdir()
+    (posts / "A-LANE.md").write_text("- 2026-11-29 04:00 PST x\n")
+    (posts / "B-LANE.md").write_text("- 2026-11-28 04:00 PST x\n")
+    (posts / "C-LANE.md").write_text("- 2026-11-28 04:00 PST x\n")
+    (posts / "D-LANE.md").write_text("- 2026-11-28 04:00 PST x\n")
+    dead = [{"lane": n, "die": "", "owns": ""} for n in ("A-LANE", "B-LANE", "C-LANE", "GHOST")]
+    rows = ll.build([], dead, str(posts), "2026-11-28 23:00", running={"c-lane", "ghost"})
+    st = {r["lane"]: r["status"] for r in rows}
+    assert st == {"A-LANE": "live", "B-LANE": "dead", "C-LANE": "live", "GHOST": "live", "D-LANE": "dead"}
+
+
+def test_running_job_lanes_reads_ot_run_dir(tmp_path):
+    for pid, argv in (("11", b"python3\0/x/ot-run\0--hosts\0e\0--dir\0/srv/opentallas-scratch2/claude/Kv-Int-R3/landreach\0--\0bash"),
+                      ("12", b"python3\0/x/other\0--dir\0/srv/opentallas-scratch2/claude/nope/x"),
+                      ("13", b"python3\0/x/ot-run\0--mem\0 8\0--\0bash")):
+        (tmp_path / pid).mkdir()
+        (tmp_path / pid / "cmdline").write_bytes(argv)
+    (tmp_path / "self").mkdir()
+    assert ll.running_job_lanes(str(tmp_path)) == {"kv-int-r3"}

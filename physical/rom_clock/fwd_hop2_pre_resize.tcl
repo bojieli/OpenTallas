@@ -7,4 +7,12 @@ foreach inst [[ord::get_db_block] getInsts] {
   if {[string match "place*" [$inst getName]]} { lappend gp [$inst getName] }
 }
 puts "OT_FWD: remove_buffers on [llength $gp] placement-inserted buffers before resize"
-if {[llength $gp]} { remove_buffers [get_cells $gp] }
+# names as SEPARATE arguments, and only when every name resolves: stock remove_buffers takes one list argument (or a
+# list that resolves to nothing) as an empty selection and removes EVERY buffer of the design (P-REMOVE-BUFFERS-EMPTY-WIPES;
+# patch 60 fixes the tool in asap7lock-ot3+, this guard keeps the stock image safe too)
+if {[llength $gp]} {
+  set hit [llength [get_cells -quiet $gp]]
+  if {$hit == [llength $gp]} { remove_buffers {*}$gp } else {
+    puts "OT_FWD: remove_buffers SKIPPED: $hit of [llength $gp] placement buffers resolve (an unresolved selection removes every buffer)"
+  }
+}

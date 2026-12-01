@@ -9,6 +9,10 @@ Apply plan_ops (JSON-pointer) ops to a plan.
             /partition_types/T/internal_stations/0 works on a type that has no internal_stations key (STN-ROWS 11-25: the
             old script raised KeyError there).  Re-applying an add whose value already sits at that index counts applied.
   remove  : {"op":"remove","path":P}  absent key / index is a no-op (counted applied).
+  test    : {"op":"test","path":P,"value":V} or {"op":"test","path":P,"len":N}  precondition (RFC 6902 test, plus the
+            tap_split "len" form): the path must hold V / a list of length N.  A failed or missing test counts stale and
+            the remaining ops still apply (stale rows are reported, as for old-value misses).  Before 11-29 a test op fell
+            through to the replace branch and raised KeyError 'value' on the len form (C-TESTOP-KEYERR).
 Exit 0; prints one OPS line.  Pointer tokens unescape ~1 -> / and ~0 -> ~.
 """
 import json
@@ -44,6 +48,9 @@ def walk(cur, parts, create):
     return cur
 
 
+_MISSING = object()
+
+
 def same(a, b):
     return json.dumps(a, sort_keys=True) == json.dumps(b, sort_keys=True)
 
@@ -73,6 +80,25 @@ def apply(P, ops, skip=None):
             else:
                 cur[k] = o["value"]
                 ap += 1
+        elif kind == "test":
+            cur = walk(P, parts, False)
+            k = parts[-1]
+            have = _MISSING
+            if isinstance(cur, list) and k.isdigit() and int(k) < len(cur):
+                have = cur[int(k)]
+            elif isinstance(cur, dict) and k in cur:
+                have = cur[k]
+            if "len" in o:
+                ok = have is not _MISSING and hasattr(have, "__len__") and len(have) == o["len"]
+            elif "value" in o:
+                ok = have is not _MISSING and same(have, o["value"])
+            else:
+                raise ValueError(f"test op {o['path']}: needs value or len")
+            if ok:
+                ap += 1
+            else:
+                st += 1
+                stale.append(o["path"])
         elif kind == "remove":
             cur = walk(P, parts, False)
             k = parts[-1]

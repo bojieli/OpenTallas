@@ -1,0 +1,16 @@
+{
+ "schema": "opentallas.pgviews.v1",
+ "lane": "S81-PGVIEWS",
+ "defect": "P-PG-OPEN-INSERTED-CELLS",
+ "module": "dsfd_su_t_rxsb",
+ "signed_record": "852aa0ff81a4",
+ "odb_sha256": "c0261b8e5891f94ca746fe37808a85ee865d19c1c6e420e659d3b1c59061bb66",
+ "kit": "intel1:/srv/opentallas-scratch2/claude/S81-INT-R3-VIEWS/kits/dsfd_su_t_rxsb_c",
+ "method": "from the fixed 6_final.odb: write_abstract_lef -bloat_occupied_layers (base) and -bloat_factor 0 (detail); tools/die_plan/abstract_exact.py form (M1-M3 blanket, exact M4/M5); libs = signoff TT/FF ETM of the same record",
+ "core_gds": "epyc13:/srv/opentallas-scratch2/claude/S81-PGVIEWS/rxsb/gds/dsfd_su_t_rxsb.gds (not committed)",
+ "files": {
+  "dsfd_su_t_rxsb_ff.lib": "e8950f74dfd02b5ec3236b6f086bcb1b46305cce69ccb5e5b8d0ebcf5cc7df4a",
+  "dsfd_su_t_rxsb_tt.lib": "c6e6fe0081d3e5fb5fd201be078bdc31327f69a737e5df5a77c2de4fae5d4dba",
+  "dsfd_su_t_rxsb.lef": "83d5aff862cea7e07a99a49d2c4e45231a244882b70de62d6264e2b0d8153e30"
+ }
+}

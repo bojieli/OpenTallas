@@ -228,7 +228,7 @@ def original_release(host,root,source_sha):
     script='from pathlib import Path\nimport hashlib,json\n'
     for fn in (read_json,digest,predecessor_released):script+=inspect.getsource(fn)+'\n'
     script+='print(json.dumps(predecessor_released('+repr(str(root))+','+repr(source_sha)+')))\n'
-    response=subprocess.run(['ssh',host,'python3','-'],input=script,text=True,capture_output=True)
+    response=subprocess.run(['ssh', '-o', 'ConnectTimeout=20', '-o', 'BatchMode=yes',host,'python3','-'],input=script,text=True,capture_output=True)
     if response.returncode:
         raise RuntimeError('original source owner remains held: '+response.stderr.strip())
     return dict(json.loads(response.stdout),owning_host=host)

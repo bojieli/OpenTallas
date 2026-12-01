@@ -171,7 +171,7 @@ def restore(rtl, receipt, donor, host):
         incoming = Path(path)
         source = (f"{host}:" if host else "") + f"{donor}/"
         subprocess.run(["rsync", "-a", "--files-from=-", "-e",
-                        "ssh -o BatchMode=yes -o ControlPath=none", source, str(incoming) + "/"],
+                        "ssh -o ConnectTimeout=20 -o BatchMode=yes -o ControlPath=none", source, str(incoming) + "/"],
                        input="".join(name + "\n" for name in receipt["files"]), text=True, check=True)
         checked(incoming, receipt, portable_from=(str(donor.parent) + "/").encode())
         (incoming / "closure" / "bind").mkdir(parents=True, exist_ok=True)

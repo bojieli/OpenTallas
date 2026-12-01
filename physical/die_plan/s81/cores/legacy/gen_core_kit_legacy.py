@@ -1823,6 +1823,9 @@ def main():
     ap.add_argument("--suffix", default=None, help="kit suffix (variant), default recipe suffix or c")
     ap.add_argument("--post-grt-drv", action="store_true",
                     help="KW-FIX-17 opt-in: chain the generated post_grt_drv.tcl repair pass after GRT (old form; default off: the GRT stage already repairs, DIE-QC-80 stall class)")
+    ap.add_argument("--seam-pad", default=None, metavar="SPEC.json",
+                    help="SEAM-PAD-R3 11-27 opt-in (recipe key seam_pad), default off: per-pin PORT-INGRESS HB4 pad chain sized from the "
+                         "measured parent seam slack (tools/die_plan/seam_pad_per_pin.py size); PRE_CTS hook, one chain per input port")
     ap.add_argument("--face-hold-pad", default=None, metavar="SPEC.json",
                     help="S81-CORES-1 11-11 opt-in (recipe key face_hold_pad): port-scope hold pad for forwarded-clock capture flops; "
                          "per-endpoint HB4 counts from the measured FF hold (tools/die_plan/face_hold_pad.py size); PRE_CTS hook")
@@ -2236,6 +2239,11 @@ def main():
         import face_hold_pad
         print("face_hold_pad: " + json.dumps(face_hold_pad.stage(kd, REPO / _fhp if not Path(str(_fhp)).is_absolute() else _fhp)),
               file=sys.stderr)
+    _sp = a.seam_pad or rec.get("seam_pad")
+    if _sp:                                     # SEAM-PAD-R3: per-pin parent-seam hold (LOCAL_PASS_NEEDS_PARENT cores)
+        import seam_pad_per_pin
+        print("seam_pad: " + json.dumps(seam_pad_per_pin.stage(kd, REPO / _sp if not Path(str(_sp)).is_absolute() else _sp)),
+              file=sys.stderr)
     land = rec.get("land_slots") or {}
     if land:
         payload,fgc=land_slot_contract(rec,buses_in)
@@ -2378,6 +2386,10 @@ def main():
             f"{ms} {{{' '.join('{%g %g %s}' % s for s in v)}}}" for ms, v in mplace.items()))
     # register-on-every-pin synthesis hook of the closed kits (keep_pin_regs: distinct pin registers are not folded)
     shutil.copyfile(REPO / "physical/common_flow/ot_keep_regs.tcl", kd / "ot_keep_regs.tcl")
+    # TOOL-LECGUIDE 11-29 (COORD 506f8ff): guidance LEC is the default -- the synthesis-side record emitter rides
+    # with the hook (ot_keep_regs.tcl sources it when present; it writes lec_guidance_synth.jsonl beside 6_final.v)
+    for _lsg in ("ot_lec_synth_guidance.tcl", "ot_lec_synth_guidance.py"):
+        shutil.copyfile(REPO / "physical/common_flow" / _lsg, kd / _lsg)
     extra = ["export SYNTH_CANONICALIZE_TCL = /work/ot_keep_regs.tcl", "export OT_KEEP_PIN_REGS = 1",
              # implemented-netlist face registers (output flop clones, unused-input captures) + 1_synth.v for the gates
              "export POST_SYNTH_TCL = /work/core_face_post_synth.tcl", f"export OT_CORE_CLK = {ckb}",

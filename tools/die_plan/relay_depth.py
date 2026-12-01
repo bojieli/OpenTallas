@@ -43,6 +43,7 @@ sys.path.insert(0, str(HERE))
 import os as _os_cbc, sys as _sys_cbc
 _sys_cbc.path.insert(0, _os_cbc.path.dirname(_os_cbc.path.abspath(__file__)))
 import cbc_rules as _CBC  # noqa: E402  OWNER 11-20 #6: generator hop default (300 um), one knob for every die
+from bound_modfile import bound_file  # C-RELAYDEPTH-MODNAME
 LIMIT = _CBC.REACH_UM_PER_HOP
 GRID_UM = 4.0
 PAD_UM = 6.5
@@ -473,8 +474,7 @@ def main(argv):
     for tn in sorted(plan["partition_types"]):
         if not re.search(a.type_re, tn):
             continue
-        f = next((q for q in (Path(a.bound_dir) / f"{tn}_bound.sv", Path(a.bound_dir) / f"{tn}.sv") if q.is_file()),
-                 Path(a.bound_dir) / f"{tn}.sv")
+        f = bound_file(a.bound_dir, tn, plan["partition_types"][tn])
         if not f.is_file():
             reports.append(dict(type=tn, error="no bound module " + str(f)))
             continue

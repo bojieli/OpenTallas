@@ -52,9 +52,9 @@ def test_static_host_budget_and_nested_lease(tmp_path, monkeypatch):
             assert command[0] == PG.sys.executable
             assert env["OT_RUN_THREADS"] == env["OT_HEAVY_THREADS"] == env["OT_RESET_POOL_J"] == "6"
         else:
-            assert command[:6] == ["/usr/local/bin/ot-heavy", "--mem", "56", "--max-wait", "600", "--"]
+            assert command[:6] == ["/usr/local/bin/ot-heavy", "--mem", "120", "--max-wait", "600", "--"]
             assert env["OT_RUN_THREADS"] == env["OT_HEAVY_THREADS"] == env["OT_RESET_POOL_J"] == "12"
-            assert env["OT_HEAVY_DIECLASS"] == "0"
+            assert env["OT_HEAVY_PRIO"] == "die" and "OT_HEAVY_DIECLASS" not in env   # FABLE-FLOW-0247 1.14: die-class PRE
             assert "OT_HEAVY_DIRECT" not in env and "OT_HEAVY_UNIT" not in env
 
 
@@ -349,7 +349,7 @@ class RtToolsForPreG0(unittest.TestCase):
         orig = PG._sub
         PG._sub = lambda argv, cwd, timeout=None: (seen.append(argv), (0, ""))[1]
         try:
-            res = PG.run_static(self.tree, self.plan, None, "0" * 64, tempfile.mkdtemp(prefix="pgrtw-"), **kw)
+            res = PG.run_static(self.tree, self.plan, None, None, tempfile.mkdtemp(prefix="pgrtw-"), **kw)
         finally:
             PG._sub = orig
         pre = [a for a in seen if any(str(x).endswith("plan_gate_pre.py") for x in a)][0]
@@ -368,7 +368,7 @@ class RtToolsForPreG0(unittest.TestCase):
         composer.parent.mkdir(parents=True)
         composer.write_text("#!/bin/bash\n")
         work = Path(self.td) / "gate-work"
-        launch = str(work / "pre-rt")
+        launch = PG.pre_launch_dir(work, self.rt, self.tree)
         calls = []
 
         def sub(argv, cwd, timeout=None):
@@ -402,11 +402,11 @@ class RtToolsForPreG0(unittest.TestCase):
         PG._sub = lambda argv, cwd, timeout=None: (seen.setdefault("env", []).append(os.environ.get("OT_REPO_ROOT")), (0, ""))[1]
         os.environ.pop("OT_REPO_ROOT", None)
         try:
-            PG.run_static(self.tree, self.plan, None, "0" * 64, tempfile.mkdtemp(prefix="pgrte-"), tool_root=str(self.rt))
+            PG.run_static(self.tree, self.plan, None, None, tempfile.mkdtemp(prefix="pgrte-"), tool_root=str(self.rt))
             self.assertEqual(set(seen["env"]), {str(self.tree)})
             self.assertNotIn("OT_REPO_ROOT", os.environ)           # restored
             seen["env"] = []
-            PG.run_static(self.tree, self.plan, None, "0" * 64, tempfile.mkdtemp(prefix="pgrte-"))
+            PG.run_static(self.tree, self.plan, None, None, tempfile.mkdtemp(prefix="pgrte-"))
             self.assertEqual(set(seen["env"]), {None})              # tree tools: untouched
         finally:
             PG._sub = orig
@@ -458,7 +458,7 @@ class RowsProof(unittest.TestCase):
         orig = PG._sub
         PG._sub = lambda argv, cwd, timeout=None: (seen.append(argv), (0, ""))[1]
         try:
-            res = PG.run_static(self.tree, self.plan, None, "0" * 64, tempfile.mkdtemp(prefix="pgrpw-"), rows_proofs=proofs)
+            res = PG.run_static(self.tree, self.plan, None, None, tempfile.mkdtemp(prefix="pgrpw-"), rows_proofs=proofs)
         finally:
             PG._sub = orig
         pre = [a for a in seen if any(str(x).endswith("plan_gate_pre.py") for x in a)][0]
@@ -527,7 +527,7 @@ class RemapBaseAndNativeReceipt(unittest.TestCase):
         PG._sub = lambda argv, cwd, timeout=None: (seen.append(argv), (0, ""))[1]
         try:
             ab = kw.pop("asbuilt", None)
-            PG.run_static(self.tree, self.plan, ab, "0" * 64, tempfile.mkdtemp(prefix="pgrbw-"), **kw)
+            PG.run_static(self.tree, self.plan, ab, None, tempfile.mkdtemp(prefix="pgrbw-"), **kw)
         finally:
             PG._sub = orig
         pre = [a for a in seen if any(str(x).endswith("plan_gate_pre.py") for x in a)][0]
@@ -613,6 +613,28 @@ class RemapBaseAndNativeReceipt(unittest.TestCase):
         self.assertEqual(seen.get("pre_baseline"), "/p0")
         self.assertEqual(rec["pre_baseline"], "/p0")
 
+    def test_source_or_event_mismatch_yields_no_pre_baseline(self):
+        """P-GEOM-INHERITED-MASK (COORD 11-27): the live plan is the PRE baseline (GEOM-INHERITED downgrade of cl_* overlaps the
+        live plan already has) only when the candidate names the live source AND event; any mismatch gives no baseline and no
+        topology baseline, so nothing is inherited; a candidate-supplied pre_baseline never counts"""
+        orig = PG.static_remote
+        try:
+            for src, ev in (("/x/other", "E0"), ("/x/old", "E9"), ("/x/other", "E9")):
+                c = mk_coord(Path(tempfile.mkdtemp(prefix="pgmm-", dir=str(self.td))))
+                seen = {}
+
+                def fake(host, work_dir, t, p, ab, ps, **kw):
+                    seen.update(kw)
+                    return {k: {"verdict": "FAIL", "why": "stub"} for k in ("schema", "pre_g0", "hashes", "contained")}
+                PG.static_remote = fake
+                obj = dict(cand(self.tree, self.plan), pre_baseline="/candidate.json")
+                rec = PG.run_gate(c, obj, src, ev, dry_fn=dry_must_not_run, TC=TC)
+                self.assertIsNone(seen.get("pre_baseline"), (src, ev, rec.get("error")))
+                self.assertIsNone(rec.get("pre_baseline"), (src, ev))
+                self.assertIsNone(seen.get("topology_base"), (src, ev))
+        finally:
+            PG.static_remote = orig
+
 
 class ForeignTree(unittest.TestCase):
     """FOREIGN-TREE (QC N1B 11-17, KV D22 11-18): kit_rtl.bind_out, asbuilt base / land_r8 or a named path outside the tree
@@ -664,7 +686,7 @@ class ForeignTree(unittest.TestCase):
         orig = PG._sub
         PG._sub = lambda argv, cwd, timeout=None: (0, "")
         try:
-            return PG.run_static(self.tree, plan, None, "0" * 64, tempfile.mkdtemp(prefix="pgftw-"), **kw)
+            return PG.run_static(self.tree, plan, None, None, tempfile.mkdtemp(prefix="pgftw-"), **kw)
         finally:
             PG._sub = orig
 
@@ -745,3 +767,16 @@ def test_inline_static_reads_bound_param_checker_from_candidate(tmp_path):
     assert results["bound_params"]["verdict"] == "ADVISORY"
     assert results["bound_params"]["n"] == 1
     assert "ring.LITE" in results["bound_params"]["findings"][0]
+
+
+
+def test_fail_tail_keeps_fail_lines_of_a_long_run():
+    """P-FALSE-GREEN 11-28: a long PRE pushed its FAIL line out of the 900-char tail (test_good_tree_passes_and_applies read
+    'pre_rc 1' with no reason); the tail now leads with every FAIL / ERROR line"""
+    text = "FAIL STRAP-REACH-UNCHECKED not checked: ModuleNotFoundError: No module named 'head_count_strap_reach'\n" + "WARN x\n" * 500
+    out = PG.fail_tail(text)
+    assert out.startswith("FAIL STRAP-REACH-UNCHECKED") and "No module named 'head_count_strap_reach'" in out
+    assert out.endswith("WARN x\n")
+    short = "WARN a\nFAIL B\n"
+    assert PG.fail_tail(short) == short                     # nothing hidden: unchanged
+    assert PG.fail_tail("") == ""

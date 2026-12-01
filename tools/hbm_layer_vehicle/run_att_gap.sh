@@ -12,13 +12,13 @@ set -uo pipefail
 REV=$1; KV=$2; BUNDLE=$3; OUT=$4; SUB=${5:-32}; L=${6:-2}; HOST=${HOST:-ot-epyc5}
 WT=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
 SHA=$(git -C "$WT" rev-parse "$REV")
-ssh "$HOST" "mkdir -p $OUT/src $OUT/out $OUT/work_pos && rm -rf $OUT/src/*" || exit 2
+ssh -o ConnectTimeout=20 -o BatchMode=yes "$HOST" "mkdir -p $OUT/src $OUT/out $OUT/work_pos && rm -rf $OUT/src/*" || exit 2
 git -C "$WT" archive "$SHA" tools/hbm_layer_vehicle tools/hbm_sm_attention tools/hgi_sim tools/hdc_golden_v41.py \
   tools/hdc_golden.py tools/hbm_static rtl/test/hbm_accel/sm_attn/tb_hbm_smh_attn.sv \
   rtl/hbm_accel/generic/adapters/static_su rtl/hbm_accel/generic/peers/ot_hgi_su_unit.sv rtl/hdc rtl/proto/ot_fp32_add_rne_pipe.sv \
-  physical/asap7_memory_macros/ot_sram_1r1w_128x256_m1_r2c2 | ssh "$HOST" "tar -x -C $OUT/src" || exit 2
+  physical/asap7_memory_macros/ot_sram_1r1w_128x256_m1_r2c2 | ssh -o ConnectTimeout=20 -o BatchMode=yes "$HOST" "tar -x -C $OUT/src" || exit 2
 echo "$SHA" | ssh "$HOST" "cat > $OUT/src/REV"
-if [ -n "${REUSE_OBJ:-}" ]; then ssh "$HOST" "[ -d $OUT/work_pos/obj_d0_p0 ] || cp -al $REUSE_OBJ $OUT/work_pos/obj_d0_p0"; fi
+if [ -n "${REUSE_OBJ:-}" ]; then ssh -o ConnectTimeout=20 -o BatchMode=yes "$HOST" "[ -d $OUT/work_pos/obj_d0_p0 ] || cp -al $REUSE_OBJ $OUT/work_pos/obj_d0_p0"; fi
 VL='VERILATOR=$HOME/.local/opentallas-tools/verilator-5.050/bin/verilator'
 T="cd $OUT/src && $VL HDC_V41_ARITH=chunk8 python3 tools/hbm_layer_vehicle/att_images.py unit --kv $KV --layer $L --bundle $BUNDLE --subrun $SUB"
 if [ -n "${SKIP_UNIT:-}" ]; then R1=0; else

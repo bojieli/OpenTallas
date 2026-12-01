@@ -14,8 +14,9 @@
 module ot_dsrom_exp_f12 #(
     parameter integer LM = 3,                   // multiplier latency (ot_hdc_qmul_lat)
     parameter integer LA = 3,                   // add latency (ot_hdc_qadd_lat: 3, or 4 input cut)
-    parameter integer ASUM = 0                  // S81-RERUN (default off): the six polynomial adds get the sum | LZC
+    parameter integer ASUM = 0,                  // S81-RERUN (default off): the six polynomial adds get the sum | LZC
                                                 //   cut (ot_hdc_fp32_add_f12_l5s, LA 4 -> 5): +6 cycles
+    parameter integer FIXED_LN2_LO_BIT30 = 0      // Table exponent bit is zero after pipeline fill.
 ) (
     input  wire        clk,
     input  wire        rst_n,
@@ -344,10 +345,11 @@ module ot_dsrom_exp_f12 #(
     reg [31:0] a_hi, a_lo;
     always @(posedge clk) {a_hi, a_lo} <= ln2_nk(nint[7:0]);
 
-    wire [31:0] r1, r, xc_d, lo_d;
+    wire [31:0] r1, r, xc_d, lo_d_raw;
+    wire [31:0] lo_d = FIXED_LN2_LO_BIT30 ? {lo_d_raw[31], 1'b0, lo_d_raw[29:0]} : lo_d_raw;
     ot_hdc_delay #(.W(32), .D(T_K - 1)) d_x (clk, rst_n, xc, xc_d);
     ot_dsrom_add_f12_l6 a_r1 (clk, rst_n, vd[T_K], xc_d, {~a_hi[31], a_hi[30:0]}, r1, f[1]);
-    ot_hdc_delay #(.W(32), .D(LR)) d_lo (clk, rst_n, a_lo, lo_d);
+    ot_hdc_delay #(.W(32), .D(LR)) d_lo (clk, rst_n, a_lo, lo_d_raw);
     ot_dsrom_add_f12_l6 a_r  (clk, rst_n, vd[T_R1], r1, {~lo_d[31], lo_d[30:0]}, r, f[2]);
 
     // Horner: p = C0; six times p = p*r + C[k]; r travels in (LM+LA)-cycle hops.
@@ -381,7 +383,9 @@ module ot_dsrom_exp_f12 #(
 endmodule
 
 
-module ot_dsrom_fdiv_f12 (
+module ot_dsrom_fdiv_f12 #(
+    parameter integer FIXED_NONZERO_NUMERATOR = 0
+) (
     input  wire        clk,
     input  wire        rst_n,
     input  wire        v,
@@ -564,9 +568,10 @@ module ot_dsrom_fdiv_f12 (
     end
     // ---- finish 3b: encode ---------------------------------------------------------------
     wire        ovf = f3_ovf || (f3_code[30:23] == 8'hFF);
+    wire        numerator_zero = FIXED_NONZERO_NUMERATOR ? 1'b0 : f3_zero;
     always @(posedge clk) begin
-        if (f3_bad || (ovf && !f3_zero)) begin y <= 32'd0; fault <= vd[DEPTH-1]; end
-        else if (f3_zero || f3_code == 31'd0) begin y <= 32'd0; fault <= 1'b0; end
+        if (f3_bad || (ovf && !numerator_zero)) begin y <= 32'd0; fault <= vd[DEPTH-1]; end
+        else if (numerator_zero || f3_code == 31'd0) begin y <= 32'd0; fault <= 1'b0; end
         else begin y <= {f3_sign, f3_code}; fault <= 1'b0; end
     end
 endmodule

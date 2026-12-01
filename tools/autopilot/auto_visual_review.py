@@ -21,6 +21,7 @@ import json
 import re
 import subprocess
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 try:                                   # RST-SPREAD-PLACED (report-only section, CLASS-OWNERS-R2 C-RST-PLACED)
@@ -29,11 +30,12 @@ except ImportError:                    # pragma: no cover
     RSP = None
 
 SETUP_FLOOR_PS = -300.0
+REVIEW_WORKERS = 8          # concurrent kit-host reads (under sshd MaxStartups 10)
 SLEW_LIMIT_PS = 1000.0
 HELD_TSV = "AUTO-REVIEW-HELD.tsv"
 HELD_HEAD = "die\ttype\tattempt\tclass\treason\twns_ps\tworst_slew_ps\tkit\towner\n"
 # default die owners for a row that is held (override per die: kit_wave.json dies.<die>.auto_visual_review_owner)
-DIE_OWNER = {"qwen_kvsys": "KV-PLAN-R2", "qwen_compute": "QC-PLAN-R5", "s81": "S81-DIE-R4"}
+DIE_OWNER = {"qwen_kvsys": "KV-INT-R3", "qwen_compute": "QC-INT-R3", "s81": "S81-BIND", "s81_head": "HEAD-INT-R4"}
 SLEW_OWNER = "CORE-LIB-LIMITS-1330"
 
 
@@ -239,15 +241,21 @@ def verdict_line(rec, kit_loc, reason, facts, now=None):
             f"never blocks) kit={kit_loc} . {reason}{scan}{('; ' + rst_line(facts)) if rst_line(facts) else ''}. Layout smells are improvements for the die owner, not route blockers.")
 
 
-def auto_review_pass(cfg, st, review_before_route, review_kit_location, hold_text="WAIT-VISUAL", max_rows=8, log=None,
+def needs_review(hold, hold_text):
+    """WAIT-VISUAL rows, plus WAIT-FORM rows held only by a non-blocking ISSUES verdict that landed before this reviewer read the kit
+    (without its exact-kit result the ISSUES-is-advisory route rule can never apply).  BAD holds are left to the reviewer who wrote them."""
+    return hold.startswith(hold_text) or (hold.startswith("WAIT-FORM") and "visual verdict ISSUES;" in hold)
+
+
+def auto_review_pass(cfg, st, review_before_route, review_kit_location, hold_text="WAIT-VISUAL", max_rows=None, log=None,
                      info_fn=None, coord=None, commit=True):
-    """One wave tick: review up to max_rows WAIT-VISUAL rows that have no verdict and were not judged yet.
+    """One wave tick: review every WAIT-VISUAL row (max_rows: at most that many) that has no verdict and was not judged yet.
     ACCEPT -> append an ISSUES-ACCEPT line to lanes/GEOM-REVIEW.md; else list in lanes/AUTO-REVIEW-HELD.tsv.  Returns counts."""
     coord = Path(coord) if coord else Path.home() / "coord"
     done = st.setdefault("auto_review", {})
     todo = []
     for rec in (st.get("items") or {}).values():
-        if rec.get("status") != "ROUTE-HELD" or not str(rec.get("route_hold") or "").startswith(hold_text):
+        if rec.get("status") != "ROUTE-HELD" or not needs_review(str(rec.get("route_hold") or ""), hold_text):
             continue
         if not review_before_route(cfg, rec):
             continue
@@ -261,8 +269,14 @@ def auto_review_pass(cfg, st, review_before_route, review_kit_location, hold_tex
         todo.append((key, rec, kit))
     counts = dict(ACCEPT=0, SLEW_LIMITED=0, SETUP=0, ILLEGAL=0, NODATA=0)
     lines, held = [], []
-    for key, rec, kit in todo[:max_rows]:
-        info = (info_fn or remote_info)(kit)
+    # TOOL-SCHED 11-29 (OWNER: no per-tick cap): 8 rows per pass left 95 ROUTE-HELD rows queued while the serial remote reads cost ~8 s
+    # each; the reads are independent greps on the kit hosts, so they run in parallel and every waiting row is judged in the same pass
+    batch = todo if max_rows is None else todo[:max_rows]
+    infos = []
+    if batch:
+        with ThreadPoolExecutor(max_workers=min(REVIEW_WORKERS, len(batch))) as ex:
+            infos = list(ex.map(info_fn or remote_info, [kit for _, _, kit in batch]))
+    for (key, rec, kit), info in zip(batch, infos):
         if info is None:
             counts["NODATA"] += 1
             continue

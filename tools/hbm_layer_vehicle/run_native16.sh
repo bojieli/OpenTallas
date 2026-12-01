@@ -27,14 +27,14 @@ done
 # Extract once per REV; a private tmp dir + member-count check makes concurrent runner invocations safe (10-18: two runs
 # sharing $SRC.tmp raced -> half-extracted tree).
 NMEM=$(git -C "$WT" archive "$SHA" $PATHS | tar -t | grep -vc '/$')
-if ! ssh "$HOST" "test -f $SRC/REV"; then
+if ! ssh -o ConnectTimeout=20 -o BatchMode=yes "$HOST" "test -f $SRC/REV"; then
   TMP=$SRC.tmp.$$
-  ssh "$HOST" "rm -rf $TMP && mkdir -p $TMP" || exit 2
-  git -C "$WT" archive "$SHA" $PATHS | ssh "$HOST" "tar -x -C $TMP && n=\$(find $TMP -type f | wc -l) && [ \$n -eq $NMEM ] && \
+  ssh -o ConnectTimeout=20 -o BatchMode=yes "$HOST" "rm -rf $TMP && mkdir -p $TMP" || exit 2
+  git -C "$WT" archive "$SHA" $PATHS | ssh -o ConnectTimeout=20 "$HOST" "tar -x -C $TMP && n=\$(find $TMP -type f | wc -l) && [ \$n -eq $NMEM ] && \
     echo $SHA > $TMP/REV && { [ -f $SRC/REV ] && rm -rf $TMP || { rm -rf $SRC && mv $TMP $SRC; }; }" \
     || { echo "run_native16: source extraction failed (expected $NMEM files)"; exit 2; }
 fi
-ssh "$HOST" "mkdir -p $OUT $ROOT/nat16/sched"
+ssh -o ConnectTimeout=20 -o BatchMode=yes "$HOST" "mkdir -p $OUT $ROOT/nat16/sched"
 NOAVX="AVX512F AVX512CD AVX512_KNL AVX512_KNM AVX512_SKX AVX512_CLX AVX512_CNL AVX512_ICL AVX512_SPR"
 RC=0
 for L in $LAYERS; do

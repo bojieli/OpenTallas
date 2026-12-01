@@ -197,17 +197,22 @@ def _base_module(tmp_path):
 
 
 def _repo_slices():
+    # TOOL-MULTIVT 11-29: in a blobless (partial) clone this grep lazily fetched every *.json blob of BASE_REF one by
+    # one and the ot-push-main gate timed out at 3000 s (cb42f0705c, core_infra.py touched).  Never lazy-fetch here:
+    # missing blobs end the grep (-> no repo slices; the fixtures still run) and a hard timeout bounds it.
+    import os
+    env = dict(os.environ, GIT_NO_LAZY_FETCH="1")
     try:
         names = subprocess.run(["git", "-C", str(HERE), "grep", "-l", '"pushdown"', BASE_REF, "--", ":(top)*.json"],
-                               capture_output=True, text=True, check=True).stdout.split()
-    except (OSError, subprocess.CalledProcessError):
+                               capture_output=True, text=True, check=True, env=env, timeout=300).stdout.split()
+    except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired):
         return []
     out = []
     for n in names:
         try:
             sl = json.loads(subprocess.run(["git", "-C", str(HERE), "show", n], capture_output=True, text=True,
-                                           check=True).stdout)
-        except (ValueError, subprocess.CalledProcessError):
+                                           check=True, env=env, timeout=60).stdout)
+        except (ValueError, subprocess.CalledProcessError, subprocess.TimeoutExpired):
             continue
         if isinstance(sl, dict) and sl.get("kind") in ("core", "partition") and sl.get("pushdown"):
             out.append((n, sl))

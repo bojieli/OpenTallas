@@ -833,7 +833,7 @@ def test_family_key_groups_generator_families_and_variants():
 
 def test_representatives_first_hold_siblings_while_the_representative_fails_and_release_on_a_new_attempt(monkeypatch, tmp_path):
     monkeypatch.setattr(KW, "FAMILY_TABLE_PATH", str(tmp_path / "none.json"))      # hermetic: name-key families
-    cfg = {"dies": {"s81": {"event": "E"}}, "stops_off": True}
+    cfg = {"dies": {"s81": {"event": "E", "family_pilot": True}}, "stops_off": True}    # TICK-FAST 11-29: piloting is opt-in
     mk = lambda i: {"die": "s81", "item": i, "kind": "type"}
     picks = [mk("ot_s81sl_leaf__t1"), mk("ot_s81sl_leaf__t2"), mk("ot_s81sl_leaf__t3"), mk("slice_station__t1")]
     st = {"items": {"a": {"die": "s81", "item": "ot_s81sl_leaf__t3", "status": "FAIL", "event": "OLD", "started": 1, "attempt": "1"}}}      # t3 failed most (on an old event)

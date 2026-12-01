@@ -621,7 +621,8 @@ def ring_taps(plan, tn):
     ck = plan["partition_types"][tn].get("clock", {})
     taps = ck.get("taps", [])
     generated_grid = (not taps and ("tap_um" in ck or "tap_mode" in ck)) or \
-        ck.get("tap_mode") in ("grid", "grid+explicit", "density")
+        ck.get("tap_mode") in ("grid", "grid+explicit", "density") or \
+        bool(plan["partition_types"][tn].get("reset", {}).get("consumer_sites_um"))   # RING-RESET-KEY-ANY-MODE: frozen consumers = the only relays, in every tap mode
     if not generated_grid and not any(x.get("kind") == "core" for x in taps):
         return [tuple(x["xy"]) for x in taps]
     import schema
@@ -837,6 +838,15 @@ def requirements(plan, table):
 
 
 LOCAL_RESET_REACH_UM = 405.0
+
+
+def tx_raw_stages(dist_um, reach_um):
+    """C-TXRAW-REACH: relay stages a raw-reset run of dist_um needs so every hop is <= reach_um: ceil(d / reach) - 1, 0 in reach."""
+    import math
+    if dist_um <= reach_um:
+        return 0
+    return max(1, math.ceil(dist_um / reach_um - 1e-9) - 1)
+
 _BOUND_RELAY_SITE = re.compile(r"\bot_dp_rrelay(?:_nl)?\s+\w+\s*\([^;]*?\.q\(\s*(rst_rl_\d+)\s*\)[^;]*\);[ \t]*//[^\n]*?"
                                r"depth\s+(\d+)\s+@\s+\(([-\d.]+),\s*([-\d.]+)\)")
 
@@ -1295,6 +1305,14 @@ class Landings:
             raise LandingError(f"clock landing: unknown monitor mode {self.collector.get('monitor')}")
         self.parts = {p["name"]: p for p in plan["partitions"]}
         self.types = plan["partition_types"]
+        if self.collector and not self.dataflow:
+            # C-COLLSRC-INDEX-DRIFT 11-29: the collector walks the plan tree (effective_tree), so a source whose sidecar
+            # node is out of reach there takes the in-reach plan node (landing_collector.plan_keyed_sources); the bind,
+            # gen_phys.install_collector_event and landing_place all read this one table
+            import landing_collector as _LCK
+            self.collector, self.collector_plankey = _LCK.plan_keyed_collector(plan, self.collector)
+        else:
+            self.collector_plankey = {}
         ports = {p["id"]: p for p in plan["ports"]}
         self.rows = []
         self.region = {}
@@ -2805,13 +2823,21 @@ class Landings:
         return chosen
 
     TX_RAW_WARN_UM = 800.0    # a generator-placed flop pair longer than this is reported (WARN, never blocking)
-    TX_RAW_RELAY_UM = 600.0   # FABLE-TYPES-QC-WEST cause A: one raw-reset wire may not run farther than this
+    # FABLE-TYPES-QC-WEST cause A: one raw-reset wire may not run farther than this.  C-TXRAW-REACH (QC-R3-SCCLK 11-29): was
+    # 600 um, so a tx flop whose nearest raw copy sat 405-600 um away got NO midpoint relay while its own RELAY-TX stages (same
+    # rule, limit LOCAL_RESET_REACH_UM) did: QC 77f2 bind 11 types direct 474-599 um (slw_sc_v3 576.7 um placed 602 um,
+    # AUTO-GEOM r2r u_cland_rst_x_fw_fe_p1_i/q -> u_cland_rstart_tx; slw_sc_v1 cl5e017c6f 598.7; hc2 x3, hc0 x6).  One reach rule.
+    TX_RAW_RELAY_UM = LOCAL_RESET_REACH_UM
 
     def _tx_raw(self, tn, key, raw, ca_raw, raw_logic, pin="cland_rstart_out", sfx="", at=None, limit=None):
         """FABLE-TYPES-QC-WEST cause A (-162..-276 ps): the tx flop u_cland_rstart_tx sits at the cland_rstart_out pin, and
         its raw reset used to be the FIRST raw copy in dict order (1.3-1.4 mm away).  Use the raw copy nearest to that pin;
-        when even that copy is over TX_RAW_RELAY_UM away add one ot_dp_rrelay at the midpoint (a reset level: one more
-        cycle of assertion/release, no lane effect).  Unknown pin or copy sites leave the raw unchanged."""
+        when even that copy is over TX_RAW_RELAY_UM away add a chain of ceil(d / TX_RAW_RELAY_UM) - 1 ot_dp_rrelay stages
+        evenly spaced between the copy and the pin, so every hop is <= TX_RAW_RELAY_UM (each stage is a reset level: one more
+        cycle of assertion/release, no lane effect).  The stage that drives the tx flop keeps the name u_cland_rst_tx<sfx>
+        (net cland_reset_tx<sfx>); the earlier stages are u_cland_rst_tx<sfx>_s<i> (C-TXRAW-REACH chain, QC-R3-SCCLK 11-29:
+        one midpoint relay left 810+ um runs over reach, st_a 934.8 um -> hop 467.4).  Unknown pin or copy sites leave the
+        raw unchanged."""
         pins = list(self.types.get(key, {}).get("pins", [])) + list(
             self.types.get(key, {}).get("clock", {}).get("landing_contract", {}).get("pins", []))
         tx = next((p.get("xy_um") for p in pins if p.get("name") == pin and p.get("xy_um")), None)
@@ -2839,14 +2865,24 @@ class Landings:
             best = raw
         d = dist(sites[best])
         rec = dict(raw=best, dist_um=round(d, 3), tx_xy=list(tx), first_copy=raw, relay=False)
-        if d > (limit if limit is not None else self.TX_RAW_RELAY_UM):
-            mid = [round((sites[best][0] + tx[0]) / 2, 3), round((sites[best][1] + tx[1]) / 2, 3)]
-            new = "cland_reset_tx" + sfx
-            raw_logic.extend([f"    wire {new};",
-                              f"    ot_dp_rrelay u_cland_rst_tx{sfx} (.clk(clk), .d({best}), .q({new}));"])
-            rec.update(relay=True, relay_xy_um=mid, relay_net=new)
-            best = new
-        hop = d / 2 if rec["relay"] else d
+        reach = limit if limit is not None else self.TX_RAW_RELAY_UM
+        nst = tx_raw_stages(d, reach)
+        if nst:
+            src = sites[best]
+            xys = [[round(src[0] + (tx[0] - src[0]) * i / (nst + 1), 3), round(src[1] + (tx[1] - src[1]) * i / (nst + 1), 3)]
+                   for i in range(1, nst + 1)]
+            prev = best
+            for i in range(1, nst + 1):
+                last = i == nst
+                inst = f"u_cland_rst_tx{sfx}" if last else f"u_cland_rst_tx{sfx}_s{i}"
+                net = f"cland_reset_tx{sfx}" if last else f"cland_reset_tx{sfx}_s{i}"
+                raw_logic.extend([f"    wire {net};", f"    ot_dp_rrelay {inst} (.clk(clk), .d({prev}), .q({net}));"])
+                prev = net
+            rec.update(relay=True, relay_xy_um=xys[-1] if nst > 1 else xys[0], relay_net=prev, relay_stages=nst,
+                       relay_chain_xy_um=xys)
+            best = prev
+        hop = d / (nst + 1)
+        rec["hop_um"] = round(hop, 3)
         if hop > (limit if limit is not None else self.TX_RAW_WARN_UM):   # WARN only (owner: no new blocking gates)
             rec["warn"] = f"{tn}: tx raw-reset hop {hop:.0f} um > {self.TX_RAW_WARN_UM:.0f} um"
             import sys

@@ -32,7 +32,7 @@ def test_clean_plan_passes():
 
 def test_street_mutant_fails():
     out = _lines(_type(bits=100000, gap=10.0))
-    assert any(x.startswith("WARN ADV-FP-STREET T:") for x in out)
+    assert any(x.startswith("WARN ADV-FP-STREET T") for x in out)        # PROP-STREET 11-28: default is the PG-adjusted reading
 
 
 def test_oversize_mutant_fails():

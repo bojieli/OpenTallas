@@ -237,8 +237,32 @@ def _sha(path):
         return "-"
 
 
-def signoff_tool_source(bundle=None):
-    """-> (die_plan dir, label): rt/current when visible, else the admission bundle this chain runs from (die_plan/), else None"""
+def run_bound_rt(kit):
+    """RUN-BIND (TOOL-RELEASE 11-29): the rt sha12 K/.rt_pin_run.json binds this run to (kit_flow_refresh writes it at the run's first stage), else ''"""
+    try:
+        b = json.loads((Path(kit) / ".rt_pin_run.json").read_text())
+        s = str(b.get("sha12") or "")
+        return s if re.fullmatch(r"[0-9a-f]{12}", s) and os.environ.get("OT_RT_RUN_BIND", "1") != "0" else ""
+    except (OSError, ValueError, AttributeError):
+        return ""
+
+
+def signoff_tool_source(bundle=None, kit=None):
+    """-> (die_plan dir, label): the run's bound rt snapshot (RUN-BIND) when visible, rt/current when visible, else the admission bundle this
+    chain runs from (die_plan/), else None.  A bound run whose snapshot is not visible keeps the kit's copy (None, 'run bound ...')."""
+    bound = run_bound_rt(kit) if kit else ""
+    if bound:
+        bd = Path(RT_ROOT) / bound / "tools" / "die_plan"
+        if (bd / "signoff.py").is_file():
+            return bd, f"rt {bound} (run bound)"
+        b = Path(bundle) if bundle else Path(__file__).resolve().parent
+        try:
+            bsha = str(json.loads((b / "die_plan" / "__flow__" / "flow_blobs.json").read_text()).get("sha") or "")[:12]
+        except (OSError, ValueError, AttributeError):
+            bsha = ""
+        if bsha == bound and (b / "die_plan" / "signoff.py").is_file():
+            return b / "die_plan", "admission bundle " + b.name[:20] + " (run bound)"
+        return None, f"run bound to rt {bound}, not visible here: the kit keeps that run's signoff family"
     cur = Path(RT_ROOT) / "current" / "tools" / "die_plan"
     if (cur / "signoff.py").is_file():
         return cur.resolve(), "rt " + os.path.basename(os.path.realpath(Path(RT_ROOT) / "current"))
@@ -258,7 +282,7 @@ def stage_signoff_tool(kit, bundle=None, source=None):
     if (kit / ".keep_kit_signoff").exists() or os.environ.get("OT_SIGNOFF_FROM_RT", "1") == "0":
         print(f"SIGNOFF_TOOL KIT copy kept (opt-out): signoff.py {_sha(kit / 'signoff.py')}", flush=True)
         return None
-    src, label = (Path(source), "given") if source else signoff_tool_source(bundle)
+    src, label = (Path(source), "given") if source else signoff_tool_source(bundle, kit)
     if src is None:
         print(f"SIGNOFF_TOOL SKIPPED ({label}): kit copy signoff.py {_sha(kit / 'signoff.py')}", flush=True)
         return None
@@ -349,6 +373,19 @@ def current_review_allows(review):
             and all(request.get(name) and request.get(name) == approval.get(name) for name in fields))
 
 
+def gate_resume_file(kit):
+    """The kit_resume.py the reviewed-resume gate runs: the launching tool's copy, else the kit's.  The launching tool is a git tree
+    (beside this script) or the admission bundle, which carries it at die_plan/__flow__/ (stage_admission_tools).  P-RESUME-GATE-INERT 11-29:
+    only the first place was searched, so in every real chain the kit's old copy still ran and refused on .rt_pin_run.json.
+    OT_KIT_RESUME_FROM_KIT=1 takes the kit's copy."""
+    here = Path(__file__).resolve()
+    if os.environ.get("OT_KIT_RESUME_FROM_KIT") != "1":
+        for mine in (here.with_name("kit_resume.py"), here.parent / "die_plan/__flow__/kit_resume.py"):
+            if mine.is_file():
+                return mine
+    return Path(kit) / "kit_resume.py"
+
+
 def prepare_reviewed_place(kit, runner, goal, review):
     """Fail closed after tool refresh if ORFS would start before the reviewed placement."""
     paths = list(kit.glob("run/results/asap7/*/base/3_place.odb"))
@@ -360,15 +397,24 @@ def prepare_reviewed_place(kit, runner, goal, review):
             raise ValueError("reviewed detailed placement bytes changed")
     if "OT_STAGE_RESUME_V1" not in Path(runner).read_text(errors="replace"):
         raise ValueError("runner cannot resume from the reviewed stage")
-    helper = importlib.util.spec_from_file_location("kit_resume", kit / "kit_resume.py")
+    # P-RESUME-GATE-FROM-LAUNCHER 11-29 (COORD, TOOL-STAGEBAL refusal post): the stale-placement check is a GATE of the launching tool, not of the run's pinned design.
+    # Under RUN-BIND a kit placed on an old rt carries that rt's kit_resume.py, so a fix of the check (a48a2778ccc .rt_pin_run.json, the wider stamp set) never reached
+    # runs in flight and every reviewed kit placed before it was refused on resume.  The check now runs from the copy beside this script (the launching tool: the
+    # admission bundle of the driver, rt/current); the kit's own copy is the fallback when that one is absent.  OT_KIT_RESUME_FROM_KIT=1 restores the old behaviour.
+    src = gate_resume_file(kit)
+    print(f"REVIEWED_RESUME_GATE {src}", flush=True)
+    helper = importlib.util.spec_from_file_location("kit_resume", src)
     if not helper or not helper.loader:
         raise ValueError("stock stage resume helper is missing")
     kr = importlib.util.module_from_spec(helper)
     helper.loader.exec_module(kr)
     prev = load(kit / "resume.json")
-    plan = kr.auto_plan(str(kit), goal, prior=prev) or {}
+    why = {}
+    plan = kr.auto_plan(str(kit), goal, why_out=why, prior=prev) or {}
     if plan.get("start") not in ("cts", "grt", "route") or "place" not in plan.get("reused_steps", ()):
-        raise ValueError("stock resume cannot reuse the reviewed detailed placement")
+        raise ValueError("stock resume cannot reuse the reviewed detailed placement (" + str(why.get("why") or "no reusable place step")[:300]
+                         + "); the placement is stale for this kit: rebuild it with kit_wave.py private-spec DIE ITEM --resume-from ATTEMPT_DIR "
+                           "--restart-at place (add --probe-only for a cts/grt probe)")
     if not current_review_allows(review):
         raise ValueError("canonical exact placement approval is missing, rejected or changed")
     after = paths[0].stat()
@@ -382,6 +428,9 @@ def prepare_reviewed_place(kit, runner, goal, review):
         temp.replace(kit / "resume.json")
     finally:
         temp.unlink(missing_ok=True)
+
+
+KIT_PLAN_FILE = "kit_plan.json"      # the plan this kit was generated from (kit_wave copies it at gen; kit_resume never counts it as an input)
 
 
 def continue_kit(kit, runner, goal, mem, threads, run=subprocess.call, preflight=None, proof_only=False, lec=None,
@@ -399,9 +448,17 @@ def continue_kit(kit, runner, goal, mem, threads, run=subprocess.call, preflight
         # KW-FIX-44 11-10 (DIE-KV-97): this run has no plan dir, so the plan-reading contract checks (macro_pin_grid
         # ...) FAIL 'no plan contents (pass --plan-dir)'; it then overwrote KIT/preflight.json, the gen-time --plan-dir
         # verdict.  Its own receipt is kept; KIT/preflight.json stays the gen-time one.
-        extra = ["--plan-dir", str(plan_dir)] if plan_dir else (
-            ["--no-emit"] if (kit / "preflight.json").is_file() and "--no-emit" in preflight.read_text(errors="replace")
-            else [])
+        # P-PREFLIGHT-NOPLAN-RC3 11-29 (SHARED-LAUNCH, FABLE-FLOW-0447 1.17): the plan-less chain run printed 'KIT_PREFLIGHT SKIP macro_channels /
+        # macro_pin_grid / ... no plan contents' and 'SKIP SEAT-ORIENT-PREFLIGHT no plan'.  The kit carries the plan it was generated from
+        # (KIT_PLAN_FILE, copied by the wave at gen); the chain hands exactly that file to the preflight (--plan), so no check is skipped.
+        tool_txt = preflight.read_text(errors="replace")
+        kit_plan = kit / KIT_PLAN_FILE
+        if plan_dir:
+            extra = ["--plan-dir", str(plan_dir)]
+        else:
+            extra = ["--no-emit"] if (kit / "preflight.json").is_file() and "--no-emit" in tool_txt else []
+            if kit_plan.is_file() and "'--plan'" in tool_txt:
+                extra += ["--plan", str(kit_plan)]
         rc = run([sys.executable, str(preflight), str(kit), "--out",
                   str(kit / ("preflight_autopilot_" + str(time.time_ns()) + ".json"))] + extra)
         if rc and minimal():

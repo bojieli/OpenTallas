@@ -1,0 +1,16 @@
+{
+ "schema": "opentallas.pgviews.v1",
+ "lane": "S81-PGVIEWS",
+ "defect": "P-PG-OPEN-INSERTED-CELLS",
+ "module": "dsdv_gunit_l5f",
+ "signed_record": "84cad3a6ba79",
+ "odb_sha256": "bf40b340c5f41fc96d12580ded736e5eb6ab7eba0597175368baaecc6b0f7841",
+ "kit": "epyc7:/srv/opentallas-scratch2/claude/S81-INT-R3-SETTLE/l5f/dsdv_gunit_l5f_known_stage",
+ "method": "from the fixed 6_final.odb: write_abstract_lef -bloat_occupied_layers (base) and -bloat_factor 0 (detail); tools/die_plan/abstract_exact.py form --pin-stack (pinstack_odb.py; DRT-0073 repair, view_probe failed without it) (M1-M3 blanket, exact M4/M5); libs = signoff TT/FF ETM of the same record",
+ "core_gds": "epyc13:/srv/opentallas-scratch2/claude/S81-PGVIEWS/l5f/gds/dsdv_gunit_l5f.gds (not committed)",
+ "files": {
+  "dsdv_gunit_l5f.lef": "1d1313c039eb8b1a334d271434fba9f25c357a95fe1eba8c59f9acdeb259ea78",
+  "dsdv_gunit_l5f_tt.lib": "4e9087c1e6915808f1d833d337903e58788b6a0edda72076c27bcb717af5228d",
+  "dsdv_gunit_l5f_ff.lib": "e8f6f57ad692f4ec0f7a29cf8f9e7fea73869c1ddc55550ebb6f336a3384b044"
+ }
+}

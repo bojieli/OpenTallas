@@ -32,3 +32,8 @@ ot_pg_require_bound grt_post
 if {[file exists [file join $gq_dir cell_census.tcl]]} {
   uplevel #0 [list source [file join $gq_dir cell_census.tcl]]; ot_cell_census grt
 } else { puts "OT_CELL_CENSUS WARN stage=grt: cell_census.tcl is not in the kit, no recount" }
+# MACRO-CROSS after GRT (TOOLCRASH 11-30, QC cbf_q01 a5): the pre-DPL check (face_flops_release) reads buffers that still sit
+# inside the macro, and the post-GRT repair_design adds more; the legalised long spans exist only here.  Advisory, reads only.
+if {[file exists [file join [file dirname [info script]] macro_cross_check.tcl]]} {
+  if {[catch {source [file join [file dirname [info script]] macro_cross_check.tcl]} ot_mc_err]} { puts "OT_MACRO_CROSS skipped: $ot_mc_err" }
+}

@@ -1,0 +1,139 @@
+--- a/src/est/include/est/EstimateParasitics.h
++++ b/src/est/include/est/EstimateParasitics.h
+@@ -133,6 +133,15 @@
+                     double& res,
+                     double& cap) const;
+   double wireSignalResistance(const sta::Scene* scene) const;
++  // OpenTallas TOOL-ORPATCH O2
++  bool otEstNetLayers() const;
++  bool otNetLayerRC(odb::dbNet* db_net,
++                    const sta::Scene* corner,
++                    double& h_res,
++                    double& h_cap,
++                    double& v_res,
++                    double& v_cap) const;
++  int otLayerRCNets() const { return ot_layer_rc_nets_; }
+   double wireSignalHResistance(const sta::Scene* scene) const;
+   double wireSignalVResistance(const sta::Scene* scene) const;
+   double wireClkResistance(const sta::Scene* scene) const;
+@@ -299,6 +308,8 @@
+ 
+   bool incremental_parasitics_enabled_ = false;
+ 
++  int ot_layer_rc_nets_ = 0;  // O2: Steiner estimates with per-net layer RC
++
+   // constants
+   const sta::MinMax* min_ = sta::MinMax::min();
+   const sta::MinMax* max_ = sta::MinMax::max();
+--- a/src/est/src/EstimateParasitics.cpp
++++ b/src/est/src/EstimateParasitics.cpp
+@@ -7,12 +7,14 @@
+ #include <cassert>
+ #include <cmath>
+ #include <cstddef>
++#include <cstdlib>
+ #include <exception>
+ #include <limits>
+ #include <map>
+ #include <memory>
+ #include <ostream>
+ #include <set>
++#include <string>
+ #include <utility>
+ #include <vector>
+ 
+@@ -156,6 +158,63 @@
+ 
+ ////////////////////////////////////////////////////////////////
+ 
++bool EstimateParasitics::otEstNetLayers() const
++{
++  const char* v = std::getenv("OT_EST_NET_LAYERS");
++  return v != nullptr && std::string(v) == "1";
++}
++
++bool EstimateParasitics::otNetLayerRC(odb::dbNet* db_net,
++                                      const sta::Scene* corner,
++                                      double& h_res,
++                                      double& h_cap,
++                                      double& v_res,
++                                      double& v_cap) const
++{
++  if (db_net == nullptr) {
++    return false;
++  }
++  odb::dbIntProperty* pmin = odb::dbIntProperty::find(db_net, "ot_grt_min_layer");
++  odb::dbIntProperty* pmax = odb::dbIntProperty::find(db_net, "ot_grt_max_layer");
++  if (pmin == nullptr || pmax == nullptr) {
++    return false;
++  }
++  odb::dbTech* tech = currentTech();
++  if (tech == nullptr) {
++    return false;
++  }
++  int nh = 0, nv = 0;
++  h_res = h_cap = v_res = v_cap = 0.0;
++  for (int l = pmin->getValue(); l <= pmax->getValue(); l++) {
++    odb::dbTechLayer* layer = tech->findRoutingLayer(l);
++    if (layer == nullptr) {
++      continue;
++    }
++    double r = 0.0, c = 0.0;
++    layerRC(layer, corner, r, c);
++    if (r <= 0.0 || c <= 0.0) {
++      continue;
++    }
++    if (layer->getDirection() == odb::dbTechLayerDir::HORIZONTAL) {
++      h_res += r;
++      h_cap += c;
++      nh++;
++    } else {
++      v_res += r;
++      v_cap += c;
++      nv++;
++    }
++  }
++  if (nh == 0 || nv == 0) {
++    return false;  // no set_layer_rc for both directions: keep the stock RC
++  }
++  h_res /= nh;
++  h_cap /= nh;
++  v_res /= nv;
++  v_cap /= nv;
++  return true;
++}
++
+ odb::dbTech* EstimateParasitics::currentTech() const
+ {
+   if (block_ != nullptr) {
+@@ -829,6 +888,19 @@
+       bool is_clk = global_router_->isNonLeafClock(db_network_->staToDb(net));
+       double wire_cap = 0.0;
+       double wire_res = 0.0;
++      // OpenTallas TOOL-ORPATCH O2 (opt-in OT_EST_NET_LAYERS=1): a net with a
++      // per-net layer range (dbNet int props ot_grt_min_layer/max_layer, set by
++      // set_net_routing_layers) is estimated with the mean set_layer_rc of the
++      // H and V layers in that range instead of the set_wire_rc signal RC.
++      bool ot_layer_rc = false;
++      double ot_hr = 0.0, ot_hc = 0.0, ot_vr = 0.0, ot_vc = 0.0;
++      if (!is_clk && otEstNetLayers()) {
++        ot_layer_rc = otNetLayerRC(
++            db_network_->staToDb(net), corner, ot_hr, ot_hc, ot_vr, ot_vc);
++        if (ot_layer_rc) {
++          ot_layer_rc_nets_++;
++        }
++      }
+       const int branch_count = tree->branchCount();
+       int max_node_index = tree->getMaxIndex();
+       size_t resistor_id = 1;
+@@ -848,6 +920,10 @@
+                        + dy * wireClkVCapacitance(corner);
+             wire_res = dx * wireClkHResistance(corner)
+                        + dy * wireClkVResistance(corner);
++          } else if (ot_layer_rc) {
++            // OpenTallas TOOL-ORPATCH O2: per-net layer range RC
++            wire_cap = dx * ot_hc + dy * ot_vc;
++            wire_res = dx * ot_hr + dy * ot_vr;
+           } else {
+             wire_cap = dx * wireSignalHCapacitance(corner)
+                        + dy * wireSignalVCapacitance(corner);

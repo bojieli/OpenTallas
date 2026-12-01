@@ -33,7 +33,7 @@
  "dsfd_cfifo_crs4.lef": {
   "base_sha256": "2274f4fb64feec52861bae446887416e9cb9f73b84d32715930c3dbd9d2b7503",
   "die": "s81",
-  "file": "dsfd_cfifo_crs4.lef.abc3a50da9a5.gz",
+  "file": "dsfd_cfifo_crs4.lef.09920559f69f.gz",
   "layers": [
    "M4",
    "M5"
@@ -42,7 +42,7 @@
   "pin_access_probe": {
    "def_sha256": "66b27321610864b230bcbc6b2a573cf26911ae9e2711cb435064b4cef02f8a93",
    "every_signal_pin_connected": true,
-   "log_sha256": "2e38180001397f13864dafc47856574d5e94aa4330e2696e63b3347e49d2970d",
+   "log_sha256": "049cfc04baff877a64b6b87e03f9b0dbc88b2f550310bd8e60c1e3077e7411cc",
    "phase_nm": [
     12,
     12
@@ -50,9 +50,9 @@
    "tool": "TritonRoute pin_access (openroad/orfs:asap7lock)",
    "verdict": "PASS"
   },
-  "receipt": "dsfd_cfifo_crs4.lef.abc3a50da9a5.receipt.json",
-  "receipt_sha256": "9c6ebd7860e5ffe7fe26d462dc2515753f7d2cda3a2c8caec2b43d22d641c139",
-  "sha256": "abc3a50da9a515afb3aa2fb7a90fcc313c4acc3af0ba6b852e1ca67e581f06c7",
+  "receipt": "dsfd_cfifo_crs4.lef.09920559f69f.receipt.json",
+  "receipt_sha256": "de7eb7c1f0798b3cb7952e21c8dd0dbc33ab6fb8529563e3b171b18801c77dc8",
+  "sha256": "09920559f69f250950d6409de0a51275c13145a47f851467d861b9f1c2a93e3a",
   "source": {
    "archive": "/archive/opentallas-signed-1106/intel2",
    "db_path": "srv/opentallas-scratch2/claude/s81ck13/crs4/crs4_k13A/run/results/asap7/kl_dsfd_cfifo_crs4_cfix4/base/6_final.odb",
@@ -65,7 +65,7 @@
  "dsfd_coll_lane_e_safe8_ntf.lef": {
   "base_sha256": "7dd372f620449413c670bf693fe160917de2f24f6d985ca14c7d21ebc409be63",
   "die": "s81",
-  "file": "dsfd_coll_lane_e_safe8_ntf.lef.22a4bd17bd61.gz",
+  "file": "dsfd_coll_lane_e_safe8_ntf.lef.f7485efe71eb.gz",
   "layers": [
    "M4",
    "M5",
@@ -75,7 +75,7 @@
   "pin_access_probe": {
    "def_sha256": "465e6f7fbe70b65a5799527077cf0d6a2266af38a1565d75bc081ccbd9d2ed4f",
    "every_signal_pin_connected": true,
-   "log_sha256": "48741b959d05d6bdd4ce4ca02aa2596090a90768c8e93f7bc565c95455ac910a",
+   "log_sha256": "ed624a03e2c8b1fb74940ccdb536da84fe042863f86c6a76eeebe68f5fdebec1",
    "phase_nm": [
     12,
     12
@@ -83,9 +83,9 @@
    "tool": "TritonRoute pin_access (openroad/orfs:asap7lock)",
    "verdict": "PASS"
   },
-  "receipt": "dsfd_coll_lane_e_safe8_ntf.lef.22a4bd17bd61.receipt.json",
-  "receipt_sha256": "a8d595ee962e2226363bea6048183f1ea675b599600a3448fc66f9ed2d67a0b8",
-  "sha256": "22a4bd17bd610948599ad55ac133ba8f532a84e4c71b12f926b50bcbef58737e",
+  "receipt": "dsfd_coll_lane_e_safe8_ntf.lef.f7485efe71eb.receipt.json",
+  "receipt_sha256": "b65b1b8bc3c18757d22dc807ed1f13f4e998fbf6dd6bc61411ac4b6da7dcf999",
+  "sha256": "f7485efe71eb973bee201cf263a961117e4ba51c85578e532760cee3150b0f07",
   "source": {
    "archive": "/archive/opentallas-signed-1106/epyc4",
    "db_path": "srv/opentallas-scratch2/claude/codex-colle-exact-hold-1106/e/cert_input1/run/results/asap7/kl_dsfd_coll_lane_e_safe8_ntf_compact_m6_pg6_vB/base/6_final.odb",
@@ -99,7 +99,7 @@
  "dsfd_coll_lane_w_safe8_ntf.lef": {
   "base_sha256": "5774eb26b80a8a599a63560deef08bdca8e9a50cc5085ab7459db17e998329bf",
   "die": "s81",
-  "file": "dsfd_coll_lane_w_safe8_ntf.lef.5073430023c1.gz",
+  "file": "dsfd_coll_lane_w_safe8_ntf.lef.44ef06cc6ce6.gz",
   "layers": [
    "M4",
    "M5",
@@ -109,7 +109,7 @@
   "pin_access_probe": {
    "def_sha256": "99b9dfddcca73dc19a5bb26cd7e2de4f9b2bcf5ec1ed097ee5d3e78cb84fc12b",
    "every_signal_pin_connected": true,
-   "log_sha256": "eaa644044d0b87a2a7280beb718cd70acfd6c2143cdedf7e90374b81fc365916",
+   "log_sha256": "32b5381c7899b3033264779300eb079d70f24e0d7f5ea9c314e99bcca2742fea",
    "phase_nm": [
     12,
     12
@@ -117,9 +117,9 @@
    "tool": "TritonRoute pin_access (openroad/orfs:asap7lock)",
    "verdict": "PASS"
   },
-  "receipt": "dsfd_coll_lane_w_safe8_ntf.lef.5073430023c1.receipt.json",
-  "receipt_sha256": "65f946d5a7da40bbd064a38e0471ec312ebf827bbc4e28e4e00eeaef8b15ece2",
-  "sha256": "5073430023c152aabeeef7cb89a28bf0c66347ec61bc46cd2f6ac16d83e2c623",
+  "receipt": "dsfd_coll_lane_w_safe8_ntf.lef.44ef06cc6ce6.receipt.json",
+  "receipt_sha256": "e9ae5d3c9bbcce5b4ee9cfeba2971166cc73a0f32298771c64dc481b7426add1",
+  "sha256": "44ef06cc6ce6840f038038320221e7d8928df336ec937aff9e94e911bc0f16cd",
   "source": {
    "archive": "/archive/opentallas-signed-1106/epyc4",
    "db_path": "srv/opentallas-scratch2/claude/codex-colle-exact-hold-1106/w/cert_input1/run/results/asap7/kl_dsfd_coll_lane_w_safe8_ntf_compact_m6_pg6_vB/base/6_final.odb",
@@ -133,7 +133,7 @@
  "dsfd_node_LLd.lef": {
   "base_sha256": "7515e8aedaff164377c59b4b9c352ef2ff1e438b61a86e08da26e7f0be3641e8",
   "die": "s81",
-  "file": "dsfd_node_LLd.lef.a5a84626686c.gz",
+  "file": "dsfd_node_LLd.lef.136951261be0.gz",
   "layers": [
    "M4",
    "M5"
@@ -142,7 +142,7 @@
   "pin_access_probe": {
    "def_sha256": "9eb954da419be810ef95fedd0fae2e0b83836f04958de2aa591989790bb83010",
    "every_signal_pin_connected": true,
-   "log_sha256": "c95d3f454b07d14faf1edb72fe388fabac3670e41e1f28dd8e915be50146291a",
+   "log_sha256": "ba786c25acbcf2de533aac25250e2d787600b8436803c042e83c3364444ea3db",
    "phase_nm": [
     12,
     12
@@ -150,9 +150,9 @@
    "tool": "TritonRoute pin_access (openroad/orfs:asap7lock)",
    "verdict": "PASS"
   },
-  "receipt": "dsfd_node_LLd.lef.a5a84626686c.receipt.json",
-  "receipt_sha256": "f72d387b55f14c65c848fed7aa912cd7b6189a8f964cadbabc550ba7d32bd393",
-  "sha256": "a5a84626686c4368ea4ab9db9d48a628fc7441e1778e5460afd96592dcf49278",
+  "receipt": "dsfd_node_LLd.lef.136951261be0.receipt.json",
+  "receipt_sha256": "e9f63366abc536cca2a2faa459ce33b8d978f9ef8b8c8f312f8c69d258c48fe5",
+  "sha256": "136951261be0175984b6555071117c648a947eeb7fd51461751b71aa99e03f31",
   "source": {
    "odb_sha256": "218b0171982b48ecc955b2eeb8f700f98dda23a5218d54df629acb5ac32004e9",
    "origin": "DS85 child sub-lane eco i1 export (a276df56f2a376803), signed store",
@@ -162,7 +162,7 @@
  "dsfd_node_LLfd.lef": {
   "base_sha256": "6dd0ecaebebfc88aa62753c7e54a46cda8306e69227d54c7fb351cbcc43a1dca",
   "die": "s81",
-  "file": "dsfd_node_LLfd.lef.f0ec40135da8.gz",
+  "file": "dsfd_node_LLfd.lef.1f754d01d029.gz",
   "layers": [
    "M4",
    "M5"
@@ -171,7 +171,7 @@
   "pin_access_probe": {
    "def_sha256": "180e7d69142b197512005a5ca5e3f3e696230b9edbf96eaf4ea2378625a3d34c",
    "every_signal_pin_connected": true,
-   "log_sha256": "016ff257e282192398923744f56a0bc9c5e7a37d001be5a44ff72954da4d7e87",
+   "log_sha256": "c231f74f31f51f66c569ebfae04fdc202f30bf016d6260229ae37c1c2d5d0771",
    "phase_nm": [
     12,
     12
@@ -179,9 +179,9 @@
    "tool": "TritonRoute pin_access (openroad/orfs:asap7lock)",
    "verdict": "PASS"
   },
-  "receipt": "dsfd_node_LLfd.lef.f0ec40135da8.receipt.json",
-  "receipt_sha256": "3f2175b1d8fd2a3cc114d248db036f1803753e87c47fdbda8711387eda2edfb3",
-  "sha256": "f0ec40135da8fbcda8698e72db57cdecd0adecb405487e3db295fae5729a6c51",
+  "receipt": "dsfd_node_LLfd.lef.1f754d01d029.receipt.json",
+  "receipt_sha256": "e3096c52c6cbe28e6acddbee9e0690987d658e6f127483ac0f0a11265bd92f0e",
+  "sha256": "1f754d01d02984b8e2bd65ded81a0b7fc17e11d9abf4c798c4ca9851867fd411",
   "source": {
    "odb_sha256": "6e611fdfc18b0b2d85410e845e27e1811b00451ae4d9a00584526eeba0966777",
    "origin": "DS85 child sub-lane eco i1 export (a276df56f2a376803), signed store",
@@ -376,7 +376,7 @@
  "dsfd_su_t_rxsb.lef": {
   "base_sha256": "7de0f6b23db58cead15c42a98c64dd6a0fbe8a315929c9829581fafc2ecf8e90",
   "die": "s81",
-  "file": "dsfd_su_t_rxsb.lef.01e1df85009a.gz",
+  "file": "dsfd_su_t_rxsb.lef.f0350b5b25e3.gz",
   "layers": [
    "M4",
    "M5"
@@ -385,7 +385,7 @@
   "pin_access_probe": {
    "def_sha256": "a5740f192ace83fde240e4257ec99552a2462cc7814efa4f460ece84a999e566",
    "every_signal_pin_connected": true,
-   "log_sha256": "44ab32d7d4ea88fbb9645582ab9bdde30b5d217b64e8b3c70c2267fde944ae1d",
+   "log_sha256": "4f97c2caba00187ad718f408c3ec5deea84a0ff864c5a30805b4a77896857573",
    "phase_nm": [
     12,
     12
@@ -393,9 +393,9 @@
    "tool": "TritonRoute pin_access (openroad/orfs:asap7lock)",
    "verdict": "PASS"
   },
-  "receipt": "dsfd_su_t_rxsb.lef.01e1df85009a.receipt.json",
-  "receipt_sha256": "abebc08b6533bdf40daa9d1fe8760a8dd00e79cdcedb681962c5044fe607c6dc",
-  "sha256": "01e1df85009a2fdd2ac9361cee5227fc94cb2f16b84a8de27501714b55e1f8c2",
+  "receipt": "dsfd_su_t_rxsb.lef.f0350b5b25e3.receipt.json",
+  "receipt_sha256": "db4c02eb7fda34850d578e1bcf5a1a241698ec5e0a178843ca34c96836190ad7",
+  "sha256": "f0350b5b25e36f4df492ccd2550b1e20711dfe6c20273700bf91920101b968cf",
   "source": {
    "db_path": "epyc8:/srv/opentallas-scratch2/claude/ds85-child/exp/out/dsfd_su_t_rxsb_eco/src/6_final.odb",
    "odb_sha256": "3bde4042b0a2124c82f2852d2cec6cac8bc2201b9483e0b119d6065cd0f60abe",
@@ -537,7 +537,7 @@
  "ot_dsrom_su_hcpost_lane_pr.lef": {
   "base_sha256": "6d30752d8cca3bd70a5f045cf5327ca4c2bc083cf3b21776251640b7e88764ec",
   "die": "s81",
-  "file": "ot_dsrom_su_hcpost_lane_pr.lef.e2bd3921a74a.gz",
+  "file": "ot_dsrom_su_hcpost_lane_pr.lef.4406c0fd72e9.gz",
   "layers": [
    "M4",
    "M5"
@@ -546,7 +546,7 @@
   "pin_access_probe": {
    "def_sha256": "491c9c6496460e4336d0d521d4c0db11db9373cc451d52453e76d6fbcc436592",
    "every_signal_pin_connected": true,
-   "log_sha256": "ca41ffec2cdb0bd1930d2c0c0620c66ff26476e040b055c9140c3fb415fb4f4f",
+   "log_sha256": "ba811b5b577311031c2b6d64589b092cfd7f591a864171512591e50e51563b6e",
    "phase_nm": [
     108,
     12
@@ -554,9 +554,9 @@
    "tool": "TritonRoute pin_access (openroad/orfs:asap7lock)",
    "verdict": "PASS"
   },
-  "receipt": "ot_dsrom_su_hcpost_lane_pr.lef.e2bd3921a74a.receipt.json",
-  "receipt_sha256": "487ddd366abcb33dc6468a23502bcb0a3a38599eb699c1c3ec82dce00b7f94d9",
-  "sha256": "e2bd3921a74a5cce10289841061f77ebab9ba14b6e7a07a9a7e481eec86a9252",
+  "receipt": "ot_dsrom_su_hcpost_lane_pr.lef.4406c0fd72e9.receipt.json",
+  "receipt_sha256": "02e13bedb183cf04480c2bd6805cbbd5f1bbac8fd64afddf6f1bb9647e02972b",
+  "sha256": "4406c0fd72e968d4aba23844e71a235004c2b58955a373a6d1d7aba077123975",
   "source": {
    "archive": "/archive/opentallas-signed-1106/intel1",
    "db_path": "srv/opentallas-scratch2/claude/s81ck5/kits/ot_dsrom_su_hcpost_lane_pr_s81ck8h/run/results/asap7/kl_ot_dsrom_su_hcpost_lane_pr_s81ck8/base/6_final.odb",
@@ -729,7 +729,7 @@
  "ot_s81_cfg7_seq.lef": {
   "base_sha256": "1e03ff7754b9f61a1bb9e35fb1773369280f5111ab51b43924c3dfa1af3917bd",
   "die": "s81",
-  "file": "ot_s81_cfg7_seq.lef.71b35254ef64.gz",
+  "file": "ot_s81_cfg7_seq.lef.fe02292fb024.gz",
   "layers": [
    "M4",
    "M5"
@@ -738,7 +738,7 @@
   "pin_access_probe": {
    "def_sha256": "2cd9c2d6767d3e175a80c77f6e413dc36d0d55ccabeaada5a08b77860d1110f8",
    "every_signal_pin_connected": true,
-   "log_sha256": "89ac7145ed840ac8935bfdf90d791a9bae31ce4dd04e7f790c3cc6fbfdadad47",
+   "log_sha256": "9c3a5c134ba1e6fcdbc8a198242c68ca164a3d3977e1f2edfc4400002b51038d",
    "phase_nm": [
     12,
     12
@@ -746,9 +746,9 @@
    "tool": "TritonRoute pin_access (openroad/orfs:asap7lock)",
    "verdict": "PASS"
   },
-  "receipt": "ot_s81_cfg7_seq.lef.71b35254ef64.receipt.json",
-  "receipt_sha256": "e4ec27b5af39364c9002a75f8bf4c8d7e1134fc8aef05040ffa88c24a5676d62",
-  "sha256": "71b35254ef64ab6812e9fc8eb71c60668a645be31f7152a610ee002af9d986ce",
+  "receipt": "ot_s81_cfg7_seq.lef.fe02292fb024.receipt.json",
+  "receipt_sha256": "792147b571f6864de5854a649edf8a365edf962d85d69f1cb4ff997972d70cb6",
+  "sha256": "fe02292fb0247bd7cae7dfaae3ecc140dcad8798005c37ca7e48e6e9d1e7a00d",
   "source": {
    "archive": "/archive/opentallas-signed-1106/intel1",
    "db_path": "srv/opentallas-scratch2/claude/codex-s81-cohort-1101/kits/ot_s81_cfg7_seq_cs7/run/results/asap7/kl_ot_s81_cfg7_seq_cs7/base/6_final.odb",
@@ -760,7 +760,7 @@
  "ot_s81_cfg7_seq_bfp.lef": {
   "base_sha256": "a9190358baf97bb53a865e9340f7a231feb59668c9f96750cfd1f1469fe59a49",
   "die": "s81",
-  "file": "ot_s81_cfg7_seq_bfp.lef.1ad16c3c6395.gz",
+  "file": "ot_s81_cfg7_seq_bfp.lef.d8b84d75e497.gz",
   "layers": [
    "M4",
    "M5"
@@ -769,7 +769,7 @@
   "pin_access_probe": {
    "def_sha256": "fbb38fef98ddd25f87eb0a660c9a094a184ca8872314fb5a3e9f2dd30954f9f0",
    "every_signal_pin_connected": true,
-   "log_sha256": "7c8ae3018339e98fc4dec0ded2e0875534513b024896e96c4c83f53c85b1968f",
+   "log_sha256": "cf320ba29db2046edceec1971d3b37608f7ba94e3220fa2d7d36933f207f0ab0",
    "phase_nm": [
     108,
     12
@@ -777,9 +777,9 @@
    "tool": "TritonRoute pin_access (openroad/orfs:asap7lock)",
    "verdict": "PASS"
   },
-  "receipt": "ot_s81_cfg7_seq_bfp.lef.1ad16c3c6395.receipt.json",
-  "receipt_sha256": "ef461bc4b11e86e639e16570d19e6a328a29271cefc4e2c1bb4e3d7518e5f576",
-  "sha256": "1ad16c3c63959b2345cc21a465ebcdee5d55553a52ef91e3067ac0af0d1afac2",
+  "receipt": "ot_s81_cfg7_seq_bfp.lef.d8b84d75e497.receipt.json",
+  "receipt_sha256": "1c308c6594531a37398c6fd1a8dc0796162eebb4d7fc635f57e6c716e2a4b9e4",
+  "sha256": "d8b84d75e4977bb6d97d221d82fe563bb871819ad8a2f102d23a7031348b028f",
   "source": {
    "archive": "/archive/opentallas-signed-1106/intel1",
    "db_path": "srv/opentallas-scratch2/claude/die-s81-51/sign/cfg7_seq_bfp/kitR/run/results/asap7/kl_ot_s81_cfg7_seq_bfp_g49/base/6_final.odb",
@@ -885,7 +885,7 @@
  "ot_s81sl_ve_m_tpl.lef": {
   "base_sha256": "d1253ccf988540e8ce501c584d745ebbb26de483e6fae81e03610bafa31da2b8",
   "die": "s81",
-  "file": "ot_s81sl_ve_m_tpl.lef.a8f90d00f349.gz",
+  "file": "ot_s81sl_ve_m_tpl.lef.44b69c9035b5.gz",
   "layers": [
    "M4",
    "M5"
@@ -894,7 +894,7 @@
   "pin_access_probe": {
    "def_sha256": "719a9d68260d73ac6e04e4adb4977c71950265901a32829d12e9b4fcd529927f",
    "every_signal_pin_connected": true,
-   "log_sha256": "01b942238eea390b599f1cc745235b8f24dfbe3658205c87ba989aa85a449661",
+   "log_sha256": "54c277880c075d05ad1c90ef312e46225853175e6362c87a9d69f556ae66bab2",
    "phase_nm": [
     12,
     12
@@ -902,9 +902,9 @@
    "tool": "TritonRoute pin_access (openroad/orfs:asap7lock)",
    "verdict": "PASS"
   },
-  "receipt": "ot_s81sl_ve_m_tpl.lef.a8f90d00f349.receipt.json",
-  "receipt_sha256": "27230c6bdca74149ede5f6986a3504c740fb82cdef2f8bda0d05b02d40658f64",
-  "sha256": "a8f90d00f3496b1ad0095e4487d468134c6560833255cc36f0a4d58e2f756bab",
+  "receipt": "ot_s81sl_ve_m_tpl.lef.44b69c9035b5.receipt.json",
+  "receipt_sha256": "062d4b942a89f67a8952b3a8914183360590c2f3e73ba4fc94358b7531199024",
+  "sha256": "44b69c9035b5b130b52197303f8cb3eff7598f6d900a0107aaaf47aa74d60304",
   "source": {
    "archive": "/archive/opentallas-signed-1106/epyc2",
    "db_path": "srv/opentallas-scratch2/claude/s81ck5/kits/ot_s81sl_ve_m_rt22m_hxh/run/results/asap7/kl_ot_s81sl_ve_m_rt22/base/6_final.odb",
@@ -916,7 +916,7 @@
  "ot_s81sl_ve_s_tpl_w1728.lef": {
   "base_sha256": "76b41f3caf7cd698b56b8a7a5544ffc19b3585123a8a7f2983ad1277b9388304",
   "die": "s81",
-  "file": "ot_s81sl_ve_s_tpl_w1728.lef.b6a43e935d5b.gz",
+  "file": "ot_s81sl_ve_s_tpl_w1728.lef.38d2d5c48534.gz",
   "layers": [
    "M4",
    "M5"
@@ -925,7 +925,7 @@
   "pin_access_probe": {
    "def_sha256": "77e7350bfd8021ed27fc9d486f62d94cabaaa536b74412f167d02e019fbd9e75",
    "every_signal_pin_connected": true,
-   "log_sha256": "b35b0298a572b1283f29d21ef4c1dd5b470e3905d1a9db423c441c19004fff52",
+   "log_sha256": "f6d722d62646b9b9c888308cb73dccc0d5479f32e0f26925828b7a27d3dbf6a2",
    "phase_nm": [
     12,
     12
@@ -933,9 +933,9 @@
    "tool": "TritonRoute pin_access (openroad/orfs:asap7lock)",
    "verdict": "PASS"
   },
-  "receipt": "ot_s81sl_ve_s_tpl_w1728.lef.b6a43e935d5b.receipt.json",
-  "receipt_sha256": "633d503e7c7798e846d697a5fc9d4d8b6150602972b2d6e8fd0c12b49502347e",
-  "sha256": "b6a43e935d5b273412b40de2361ac5b60e598c3a00a0deae797c6525059c9d20",
+  "receipt": "ot_s81sl_ve_s_tpl_w1728.lef.38d2d5c48534.receipt.json",
+  "receipt_sha256": "7beab26b018df1db9c571f0408f24c7d8462a94cb2c6c7b8a7784ce6d6caaae3",
+  "sha256": "38d2d5c48534b1540d9a93593cb624cb7fddaf6e57d88e7aa1b7fc3df7ad74cf",
   "source": {
    "archive": "/archive/opentallas-signed-1106/intel2",
    "db_path": "srv/opentallas-scratch2/claude/ss21-resign/ves_eco/i1/run/results/asap7/kl_ot_s81sl_ve_s_cw1728/base/6_final.odb",
@@ -947,7 +947,7 @@
  "ot_s81sl_vn_a_tpl.lef": {
   "base_sha256": "7e1999201817af45e0c1e4071c0f0598527ee9562a506d34fec810768845e204",
   "die": "s81",
-  "file": "ot_s81sl_vn_a_tpl.lef.0c6bd4355979.gz",
+  "file": "ot_s81sl_vn_a_tpl.lef.b296213bc829.gz",
   "layers": [
    "M4",
    "M5"
@@ -956,7 +956,7 @@
   "pin_access_probe": {
    "def_sha256": "c0967fde8ecccb9a58f0aa6a8c3fe638669731d6e8ec3923a1fc2c772f086af6",
    "every_signal_pin_connected": true,
-   "log_sha256": "ab687931139a2eff9b05e9c8174307bc1549073610c871cf44c2508835b9fd35",
+   "log_sha256": "c38ec4fba16ca14e34c071086404efc5e865fb72da827fba8dc650a4650a79f9",
    "phase_nm": [
     12,
     12
@@ -964,9 +964,9 @@
    "tool": "TritonRoute pin_access (openroad/orfs:asap7lock)",
    "verdict": "PASS"
   },
-  "receipt": "ot_s81sl_vn_a_tpl.lef.0c6bd4355979.receipt.json",
-  "receipt_sha256": "527f6d7672101ca3756f335a02e640c4765293399f79190e5b6bfaed71d6667f",
-  "sha256": "0c6bd4355979431becd9a30f6f7f088da412656ac7541a101765b060dfdef86d",
+  "receipt": "ot_s81sl_vn_a_tpl.lef.b296213bc829.receipt.json",
+  "receipt_sha256": "0f70b09d91141510d4d9506b3e46070020068668eb08690caaea39dc11a9a7df",
+  "sha256": "b296213bc829c150b3707a74456079ea10b50b8ccb7072f5f0aae37245d2ce70",
   "source": {
    "archive": "/archive/opentallas-signed-1106/epyc2",
    "db_path": "srv/opentallas-scratch2/claude/s81ck5/kits/ot_s81sl_vn_a_rt22p_hxh2/run/results/asap7/kl_ot_s81sl_vn_a_rt22/base/6_final.odb",
@@ -978,7 +978,7 @@
  "ot_s81sl_vn_b_tpl.lef": {
   "base_sha256": "866dd8bcfc9356653d65607fd90c899831d12277056dbe698b63ceaf3a4f8956",
   "die": "s81",
-  "file": "ot_s81sl_vn_b_tpl.lef.3904623a00f8.gz",
+  "file": "ot_s81sl_vn_b_tpl.lef.8596fd8ed679.gz",
   "layers": [
    "M4",
    "M5"
@@ -987,7 +987,7 @@
   "pin_access_probe": {
    "def_sha256": "2a4c5ba5ad03539db70ab5fa1bf93077bf52a81627adeaed4780f7f849f6c263",
    "every_signal_pin_connected": true,
-   "log_sha256": "35b4cadb5b64c0bb5d5db4b44a32b6cdab3afa72223cb81c55a2d5869f6afd40",
+   "log_sha256": "dace51b5930cdaa82818eeb9462e1d176e7425ea1d00cb13afb09d22b116877d",
    "phase_nm": [
     12,
     12
@@ -995,9 +995,9 @@
    "tool": "TritonRoute pin_access (openroad/orfs:asap7lock)",
    "verdict": "PASS"
   },
-  "receipt": "ot_s81sl_vn_b_tpl.lef.3904623a00f8.receipt.json",
-  "receipt_sha256": "37474761df634fcf23087a6e05e8dc98442590a2c87abcc25b801e189c98162a",
-  "sha256": "3904623a00f8ad471101f832d3211c9d1a881a9d7c9c23d21b3358e326cc81c4",
+  "receipt": "ot_s81sl_vn_b_tpl.lef.8596fd8ed679.receipt.json",
+  "receipt_sha256": "fde3f831ccb7bd478dedd1a01169eda3829540093cd1392a8007865f48fd3de6",
+  "sha256": "8596fd8ed679f28164c32aaa5cade8041fb7b777a92fde7d57f32382f7c30314",
   "source": {
    "archive": "/archive/opentallas-signed-1106/intel1",
    "db_path": "srv/opentallas-scratch2/claude/s81ck5/kits/ot_s81sl_vn_b_rt22p_hxh/run/results/asap7/kl_ot_s81sl_vn_b_rt22/base/6_final.odb",
@@ -1009,7 +1009,7 @@
  "ot_s81sl_vq_tpl.lef": {
   "base_sha256": "7f2c6cb19dd5f31d770cfd87563600823a0cabc198dd6760d6c05241d0c6e172",
   "die": "s81",
-  "file": "ot_s81sl_vq_tpl.lef.cd303108839a.gz",
+  "file": "ot_s81sl_vq_tpl.lef.d8391799f3f2.gz",
   "layers": [
    "M4",
    "M5"
@@ -1018,7 +1018,7 @@
   "pin_access_probe": {
    "def_sha256": "141ee9cb6cfc6422ff1de572c9ca333aa5eaf138a811d7a4d3325f812068b48c",
    "every_signal_pin_connected": true,
-   "log_sha256": "ecc8b915b9b37915038602d9268614cb0451fb15f01525367fca844cc1ae7804",
+   "log_sha256": "e9c8adbad357225aa167d6a7e5dc435472f1c5fa2e76d10dcf706f1886985752",
    "phase_nm": [
     12,
     12
@@ -1026,9 +1026,9 @@
    "tool": "TritonRoute pin_access (openroad/orfs:asap7lock)",
    "verdict": "PASS"
   },
-  "receipt": "ot_s81sl_vq_tpl.lef.cd303108839a.receipt.json",
-  "receipt_sha256": "7b9113a94700ac1c02285e00543b52cc1409e371b59dbd8b74400a435d3444d1",
-  "sha256": "cd303108839a2d65f9fbd02781d72bd1324fbea25e4e88edea1c132a8a8692e2",
+  "receipt": "ot_s81sl_vq_tpl.lef.d8391799f3f2.receipt.json",
+  "receipt_sha256": "80230622e2df80a47a07b8cb4445bafbac5d276f70bbf4cdcb9fa438d570d144",
+  "sha256": "d8391799f3f263f27f21d1c3350e427c8f5b21cd76fe94087fe0547c1da25364",
   "source": {
    "archive": "/archive/opentallas-signed-1106/intel1",
    "db_path": "srv/opentallas-scratch2/claude/s81ck5/kits/ot_s81sl_vq_rt6e_hx3/run/results/asap7/kl_ot_s81sl_vq_rt6/base/6_final.odb",
@@ -1040,7 +1040,7 @@
  "ot_s81sl_vs.lef": {
   "base_sha256": "95545c1475d73d0da43f0bdbd20fbf461a75915b92688e5c854fc5ebf53104e7",
   "die": "s81",
-  "file": "ot_s81sl_vs.lef.6f4582865b67.gz",
+  "file": "ot_s81sl_vs.lef.818d1c4d9952.gz",
   "layers": [
    "M4",
    "M5"
@@ -1049,7 +1049,7 @@
   "pin_access_probe": {
    "def_sha256": "d20bdccb72c59bcacdcbf42f0fc8bdf67dfbab2c678dd98c5ee690ca80ea3557",
    "every_signal_pin_connected": true,
-   "log_sha256": "2ed3ab5a59799bc3f59a2a7b9511ba552a8e396588cc2dcc99a59f73342727d4",
+   "log_sha256": "7befcc0a995a2d52d21db94cb6d445f475e11288149d6e7b21a60770f6dd9f44",
    "phase_nm": [
     12,
     12
@@ -1057,9 +1057,9 @@
    "tool": "TritonRoute pin_access (openroad/orfs:asap7lock)",
    "verdict": "PASS"
   },
-  "receipt": "ot_s81sl_vs.lef.6f4582865b67.receipt.json",
-  "receipt_sha256": "d0e023935b135add5d2cc2789e5ce11831f578b66da0932d9006ad6aa20075d2",
-  "sha256": "6f4582865b67522a853a92b9e5f33e32a5c4862660097a4f59f95036ebabc5d9",
+  "receipt": "ot_s81sl_vs.lef.818d1c4d9952.receipt.json",
+  "receipt_sha256": "340e9955a0210a5b4866ba6f700fa66fe3ba4c08fa808d8ca2a81c97c069712b",
+  "sha256": "818d1c4d9952b20ceec5860cfbf80b885cf6e88542e09cb073daa479272e1d9c",
   "source": {
    "archive": "/archive/opentallas-signed-1106/intel2",
    "db_path": "srv/opentallas-scratch2/claude/ss32/resign/kit_vs5/run/results/asap7/kl_ot_s81sl_vs_rf1s/base/6_final.odb",
@@ -1071,7 +1071,7 @@
  "ot_s81sl_vsw_tpl.lef": {
   "base_sha256": "1d76f8c9bc4cd1a7003f2665d4b45436fd0a89437573dfe30a459a252df1f005",
   "die": "s81",
-  "file": "ot_s81sl_vsw_tpl.lef.d4518d8b8a44.gz",
+  "file": "ot_s81sl_vsw_tpl.lef.f230048f9f21.gz",
   "layers": [
    "M4",
    "M5"
@@ -1080,7 +1080,7 @@
   "pin_access_probe": {
    "def_sha256": "b2b66b05bde0291d06360915be6d47d5b84c1d4a7a9582c826e0bdcb753ee4f7",
    "every_signal_pin_connected": true,
-   "log_sha256": "7ce56cc1507c22611f8b16ddfecc0b2d4adb54c40a5fc408f0b57ab938d898a1",
+   "log_sha256": "4feddaf0a596e67d911e536b972958f7cf6150e2fbd120252a325f85a51d1d13",
    "phase_nm": [
     12,
     12
@@ -1088,9 +1088,9 @@
    "tool": "TritonRoute pin_access (openroad/orfs:asap7lock)",
    "verdict": "PASS"
   },
-  "receipt": "ot_s81sl_vsw_tpl.lef.d4518d8b8a44.receipt.json",
-  "receipt_sha256": "2ce47e0f09f6aeb27e521506247121e8a86360daccd96944ce951cbc2b685b52",
-  "sha256": "d4518d8b8a446df55dcd0313f489ba648843635e614ee0f44deb1f38e3ab73d9",
+  "receipt": "ot_s81sl_vsw_tpl.lef.f230048f9f21.receipt.json",
+  "receipt_sha256": "6187c035d026547fa441b6f512e855ee365e566724818cf9f7c6c338b3707f0d",
+  "sha256": "f230048f9f21d4d041acfc11e7bba5f94646305075ed5becf641821cc9dfd721",
   "source": {
    "archive": "/archive/opentallas-signed-1106/epyc2",
    "db_path": "srv/opentallas-scratch2/claude/codex-s81-vsw-2302/eco/i1/run/results/asap7/kl_ot_s81sl_vsw_cvB/base/6_final.odb",
@@ -1133,7 +1133,7 @@
  "ot_v41_bf_col3_c.lef": {
   "base_sha256": "e4d242448770775b961e69ebac8449f17887f9420e2e8ddbaec992653c0227cd",
   "die": "s81",
-  "file": "ot_v41_bf_col3_c.lef.fa6b719beee8.gz",
+  "file": "ot_v41_bf_col3_c.lef.9307eb63596d.gz",
   "layers": [
    "M4",
    "M5",
@@ -1143,7 +1143,7 @@
   "pin_access_probe": {
    "def_sha256": "22cbc7a542ade49a8f56be7248544703ba170027fcdd8e66b51ad316cbe75bc2",
    "every_signal_pin_connected": true,
-   "log_sha256": "d25bc7d4039707e6184941abac13c5904a28c622615631dfe825947397e0ea22",
+   "log_sha256": "b0d9156ad8bfeed06836eb77060e9cac8bfe78ab2e1590255a8c29a437a4f722",
    "phase_nm": [
     12,
     12
@@ -1151,9 +1151,9 @@
    "tool": "TritonRoute pin_access (openroad/orfs:asap7lock)",
    "verdict": "PASS"
   },
-  "receipt": "ot_v41_bf_col3_c.lef.fa6b719beee8.receipt.json",
-  "receipt_sha256": "a63dbea33c2e9c0785348f5828c0770b6660fcc7ab57e7713ef03fa9a6babe31",
-  "sha256": "fa6b719beee8049751703c5670d9f2810eaa708d088e141ab37668c921b65e36",
+  "receipt": "ot_v41_bf_col3_c.lef.9307eb63596d.receipt.json",
+  "receipt_sha256": "dcc3389fc118e77ba090e5d98f5930d7bca4e1f0219685709a5c863e62f0f9dd",
+  "sha256": "9307eb63596d3670bd997f0843e001904a4bfb8634582e073a67fba6eaa066e9",
   "source": {
    "archive": "/archive/opentallas-signed-1106/intel1",
    "db_path": "srv/opentallas-scratch2/claude/die-s81-56/eco/run/col3c6/i1/run/results/asap7/kl_ot_v41_bf_col3_c_rfh6/base/6_final.odb",
@@ -1227,7 +1227,7 @@
  "qfd_dv_s5_red2_leaf.lef": {
   "base_sha256": "22f446d2ea27f728084dadd6bc9ff13e6614c7dfb4dd3bf6ec78e56445f62cf0",
   "die": "qwen_compute",
-  "file": "qfd_dv_s5_red2_leaf.lef.348ba5cd6479.gz",
+  "file": "qfd_dv_s5_red2_leaf.lef.28464935bdca.gz",
   "layers": [
    "M4",
    "M5"
@@ -1236,7 +1236,7 @@
   "pin_access_probe": {
    "def_sha256": "87065a0a45221da63dff5df232fbce0c3da98e312ae065d2ab90ae4abfffe16c",
    "every_signal_pin_connected": true,
-   "log_sha256": "588efad323ded20c2e75d9233f985e071476a1b765146bb5b8ba624e9800bb93",
+   "log_sha256": "bb7b0cfe6305ee2a993d39a073c6abd58b9ed298c7a84a9bee08bc912ba66c3f",
    "phase_nm": [
     12,
     12
@@ -1244,9 +1244,9 @@
    "tool": "TritonRoute pin_access (openroad/orfs:asap7lock)",
    "verdict": "PASS"
   },
-  "receipt": "qfd_dv_s5_red2_leaf.lef.348ba5cd6479.receipt.json",
-  "receipt_sha256": "5a9620d5e0efcd89af103cc14f2ec4931a8261ec5256ae95318ed90b699d1d18",
-  "sha256": "348ba5cd64795cd35f240cebaea502071766cc328a949340f0511241cb362563",
+  "receipt": "qfd_dv_s5_red2_leaf.lef.28464935bdca.receipt.json",
+  "receipt_sha256": "1a8bd162ce846e3a3386bd338ae59744bc0507774a1a1ded9e11157557fee472",
+  "sha256": "28464935bdcab2917f0706ddd976609f885fcb68526c122d78868316f47a6f7c",
   "source": {
    "archive": "/archive/opentallas-signed-1106/epyc2",
    "db_path": "home/ubuntu/scratch-root/claude/dq67-red/eco3/i1/run/results/asap7/kq_qfd_dv_s5_red2_leaf_pin1lat8/base/6_final.odb",
@@ -1259,7 +1259,7 @@
  "qfd_dv_s5_sc2_leaf.lef": {
   "base_sha256": "7a90ce8f7fc2f1b5ce51303467380693734256d5b563e576e5c6be08c202e425",
   "die": "qwen_compute",
-  "file": "qfd_dv_s5_sc2_leaf.lef.80a9b87d5b21.gz",
+  "file": "qfd_dv_s5_sc2_leaf.lef.c7473821fac9.gz",
   "layers": [
    "M4",
    "M5"
@@ -1268,7 +1268,7 @@
   "pin_access_probe": {
    "def_sha256": "f9b5517df525af1f0b954ee03f53e41b8adf7955d3647ec17bcb8200e1cfe7b1",
    "every_signal_pin_connected": true,
-   "log_sha256": "78cbae26fd9d9b7e2369803c5989aa636102358ca9a87257dd021a98f0d29ee2",
+   "log_sha256": "60ce41b6e775cfd52a95df183739b9c9098f5b4b0d4d0cb62d80beab18117d29",
    "phase_nm": [
     12,
     12
@@ -1276,9 +1276,9 @@
    "tool": "TritonRoute pin_access (openroad/orfs:asap7lock)",
    "verdict": "PASS"
   },
-  "receipt": "qfd_dv_s5_sc2_leaf.lef.80a9b87d5b21.receipt.json",
-  "receipt_sha256": "8bf04924046983a4739c759e8ab6ec9f9f336f3936d4f94aeb795ef5e54eb4b0",
-  "sha256": "80a9b87d5b211a098d8c04e5031bb9a0208a092cc02cd0b5ffdbbc26bbdd3e6e",
+  "receipt": "qfd_dv_s5_sc2_leaf.lef.c7473821fac9.receipt.json",
+  "receipt_sha256": "5d9d551e954b26e80412d58b78bf8541657bf2489e8bfb8bb45f083def51639a",
+  "sha256": "c7473821fac9759b337ef416a2d9a50582af70d8e3038a988a932da1ab690243",
   "source": {
    "archive": "/archive/opentallas-signed-1106/epyc4",
    "db_path": "srv/opentallas-scratch3/claude/dq71/sc_leaf/gen3_qfd_dv_s5_sc2_leaf/qfd_dv_s5_sc2_leaf_hab5fca/run/results/asap7/kq_qfd_dv_s5_sc2_leaf_hab5fca/base/6_final.odb",
@@ -1291,7 +1291,7 @@
  "qfd_dv_s5_su8_rst3.lef": {
   "base_sha256": "e56fadd2a9e778b425757ae897bf5de8c4b13bf8e83c94e610a1e3b7f24f4db4",
   "die": "qwen_compute",
-  "file": "qfd_dv_s5_su8_rst3.lef.5d46513256fb.gz",
+  "file": "qfd_dv_s5_su8_rst3.lef.6be318ebc27d.gz",
   "layers": [
    "M4",
    "M5"
@@ -1300,7 +1300,7 @@
   "pin_access_probe": {
    "def_sha256": "f8f408e54eb4a1c329f67caa82b538269b3ba5107eda2242ebbdf55a02b4d787",
    "every_signal_pin_connected": true,
-   "log_sha256": "0541b2d831c0e297442cfb267232e7c68989fd216bdfb771ef132571b7d6c332",
+   "log_sha256": "119b6aa2498672a58c7108c25e5ed7b7e9079f2f6c37cdb3866c09c8ccef7c9a",
    "phase_nm": [
     12,
     12
@@ -1308,9 +1308,9 @@
    "tool": "TritonRoute pin_access (openroad/orfs:asap7lock)",
    "verdict": "PASS"
   },
-  "receipt": "qfd_dv_s5_su8_rst3.lef.5d46513256fb.receipt.json",
-  "receipt_sha256": "6348ec2f3ab6c61fa9268024be05713e141e3fca39bdcabbfa85bd71515836dd",
-  "sha256": "5d46513256fb547e445b8416609ed9be5af4eedaafb041d1e5d79d47fd655a30",
+  "receipt": "qfd_dv_s5_su8_rst3.lef.6be318ebc27d.receipt.json",
+  "receipt_sha256": "8b51789afde15ce449f616881f2017c28f5f22894d74d5dfde108b08821eed6c",
+  "sha256": "6be318ebc27dabbe47f17a87015c58b8bd08a9237ada23167028430c42c7dcab",
   "source": {
    "archive": "/archive/opentallas-signed-1106/intel1",
    "db_path": "srv/opentallas-scratch/claude/counted/qwen_compute/qfd_dv_s5_su8_rst3/kit_recon/run/results/asap7/kq_qfd_dv_s5_su8_rst3_c/base/6_final.odb",
@@ -1323,7 +1323,7 @@
  "qfd_dv_s8x_btab.lef": {
   "base_sha256": "1e5397eedc8b9fb1522f2891616041e6b6e1e87a1fe160d553097e4de8903d51",
   "die": "qwen_compute",
-  "file": "qfd_dv_s8x_btab.lef.5547825d1761.gz",
+  "file": "qfd_dv_s8x_btab.lef.fdbceedfacbf.gz",
   "layers": [
    "M4",
    "M5"
@@ -1332,7 +1332,7 @@
   "pin_access_probe": {
    "def_sha256": "b3373c07de995b25ae3a471ce696223a3f22dd4e10dc2e5705f5b44d65f404e4",
    "every_signal_pin_connected": true,
-   "log_sha256": "0a5776668be674fb8818de1fd9deeb9cad5f3b5c6d68c0d4136efd3adf35f070",
+   "log_sha256": "bfc0d9303fbbe0e63eff3bacfcd87ec27cb16d999ef23ce8fe30d43f182c1196",
    "phase_nm": [
     12,
     12
@@ -1340,9 +1340,9 @@
    "tool": "TritonRoute pin_access (openroad/orfs:asap7lock)",
    "verdict": "PASS"
   },
-  "receipt": "qfd_dv_s8x_btab.lef.5547825d1761.receipt.json",
-  "receipt_sha256": "2baa487e66410d26f14f93524f5473d5932c77d77cc79ed1769f0c2e41dfea81",
-  "sha256": "5547825d17619b527685d10153dbe3b53a34b61dbc741edb21e45ac81680672f",
+  "receipt": "qfd_dv_s8x_btab.lef.fdbceedfacbf.receipt.json",
+  "receipt_sha256": "d5cc967f189fd5c893cd5dd81d088c01f641468254f2c9e3d8ced9035f22f731",
+  "sha256": "fdbceedfacbf787fb8cb96d278574a7021380e53d70e71347c5be1bebafb6b08",
   "source": {
    "archive": "/archive/opentallas-signed-1106/intel2",
    "db_path": "srv/opentallas-scratch2/claude/die-qc-51/btab/P8eco/run/results/asap7/codex_btab_mif1_1847/base/6_final.odb",
@@ -1355,7 +1355,7 @@
  "qfd_dv_s8x_prog.lef": {
   "base_sha256": "dec688ca053e04ce230c5eb1227a901e05fea673d2f2d3c815c499d3dcb40a85",
   "die": "qwen_compute",
-  "file": "qfd_dv_s8x_prog.lef.27e232249a57.gz",
+  "file": "qfd_dv_s8x_prog.lef.143787dcae5e.gz",
   "layers": [
    "M4",
    "M5"
@@ -1364,7 +1364,7 @@
   "pin_access_probe": {
    "def_sha256": "e6ac487ff03efa024be917e1fa08fc03132c92b52d76a226355376f724dc427d",
    "every_signal_pin_connected": true,
-   "log_sha256": "ec93b60255284718c022769d27eef5949e0fb899c45533e6d600c8761fac4d13",
+   "log_sha256": "d46039a110802ad3ab3208e4f0a8f2d702d4475053587f2fc110e5013e188c04",
    "phase_nm": [
     12,
     12
@@ -1372,9 +1372,9 @@
    "tool": "TritonRoute pin_access (openroad/orfs:asap7lock)",
    "verdict": "PASS"
   },
-  "receipt": "qfd_dv_s8x_prog.lef.27e232249a57.receipt.json",
-  "receipt_sha256": "0fed3c855726b2d781434d5536590ab232acfe1325b954fb14c1d387c3b0ba4a",
-  "sha256": "27e232249a5782603563ad4e1862a08ebbd845aff3f864739fbe67422d834bc0",
+  "receipt": "qfd_dv_s8x_prog.lef.143787dcae5e.receipt.json",
+  "receipt_sha256": "8d3f30017bb59bd6c56bd378b70e894f495664e86c8b30a0884bb3bd662e3db4",
+  "sha256": "143787dcae5e576158e885ac2694268ebd872d3d4e9e7af5358b6ef1be3baf62",
   "source": {
    "archive": "/archive/opentallas-signed-1106/intel2",
    "db_path": "srv/opentallas-scratch2/claude/die-qc-55/prog/kit_v2r/run/results/asap7/kq_qfd_dv_s8x_prog_pd40a0/base/6_final.odb",

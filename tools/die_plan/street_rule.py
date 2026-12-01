@@ -95,6 +95,7 @@ import gzip
 import hashlib
 import json
 import math
+import os
 import re
 import sys
 from pathlib import Path
@@ -114,19 +115,44 @@ DEFAULTS = dict(street_min_um=43.2, pin_pitch_um=0.048, street_layers=3.0, stree
                 add_regs=0, pin_reorder=0, x_pin_factor=1.0, band_file="", sliver_rule=0,
                 face_rule=1, face_depth_um=129.6, face_passes=5, dense_per_um=3.0, transit_rule=0, sparse_tier=1,
                 pin_relay=1, pin_relay_um=4.32,
+                # C-STREET-SPARSE-UNDERSIZE (11-29): the sparse tier's low floor (tap 17.28 / outline margin 8.64) holds only
+                # for strips with <= sparse_pin_cap counted pins; above it the floor is street_min_um (43.2).  Calibration:
+                # legal sparse faces measured at 43 (cfg ROM, FRAME-FORMS-1) and 81 pins (hd_tile elemA, HEAD-97); the
+                # hd_lep0N_w u_rg2 K face (479 pins at 2.83 / um under the g_tx[1] bank, 12.97 slot) carries ~2.1k GRT
+                # overflow (FABLE-RC-HEAD 06:47).  0 = the old tier (no cap).
+                sparse_pin_cap=128, resite_under=1, resite_margin_um=0.5,
                 # C-STREET-R2 (11-26): opt-in PG-adjusted sizing.  street_pg=1 (or plan top-level street_sizing.pg) scales the usable
                 # street fill by (1 - PG band blockage of the street layers, schema.PART_PG_BANDS); 0 = byte-identical.
-                street_pg=0, pg_track_loss=-1.0)
+                street_pg=0, pg_track_loss=-1.0,
+                # SLIVER FLOOR (QC-R3-TTPLACE 11-29, Fable tt_ctlm finding 8): a pinless core-core slot in [abut_um, sliver_floor_um)
+                # leaves no repair-buffer / tap room; it is kind sliver_floor (WARN in check / G0) and legalize opens it to
+                # up(sliver_floor_um) = 17.28.  0 = the old WARN-only sliver.
+                sliver_floor_um=15.0,
+                # EDGE ORIENT (QC-R3-TTPLACE 11-29, Fable tt_ctlm finding 2): mirror a single-core cluster (MY / MX / R180, box
+                # unchanged) when that turns >= pinface_min signal pins away from outline faces nearer than street_min_um.
+                edge_orient=1)
 RETICLE_UM = (26000.0, 33000.0)
 OPP = dict(N="S", S="N", E="W", W="E")
 # ERROR kinds; sliver / outline_sliver / tap_street are WARN.  face_street / station_alley: R-STREET (11-13)
 # transit_street is a WARN (measured on t28: widening the corridors to bits / K on top of the face / station rules cut
 # the M4-M8 overflow only 13% more for +7.7% area); --set transit_rule=1 makes legalize widen them too
 HARD = ("street", "wall", "outline_street", "face_street", "station_alley")
+# kinds legalize resolves: the HARD rule plus the sliver floor (a WARN in check / G0, so no gate changes verdict)
+LEGALIZE = HARD + ("sliver_floor",)
 # SLIVER RULE (COORD 11-12, VISLAYOUT3-S81-LEAF): --set sliver_rule=1 makes "no two facing core edges closer than one
 # street" a hard rule: a core-core gap in [abut_um, street) is a STREET violation even when (almost) no pins face it,
 # so check counts it as an error and legalize widens it to need_um (>= street_min_um).  Default 0 keeps the WARN class.
 
+
+
+def _jdefault(o):
+    """P-STREET-NUMPY-JSON (PROP-LEG405 11-28; COORD 11-29): the ONE json default of every street_rule output (event, plan, bins, --out,
+    sidecar): numpy scalars (bool_ / int64 / float64 ...) and 0-d arrays become their Python value.  Python-typed data is untouched, so
+    the bytes (and the bins file hash) do not change; anything else still raises TypeError (a real bug, never stringified)."""
+    item = getattr(o, "item", None)
+    if callable(item) and type(o).__module__ == "numpy" and getattr(o, "ndim", 0) == 0:
+        return item()
+    raise TypeError(f"Object of type {type(o).__name__} is not JSON serializable")
 
 def pg_loss(cfg):
     """fraction of street tracks lost to PG stripe bands (0 unless cfg street_pg).  pg_track_loss >= 0 overrides the derived
@@ -149,14 +175,52 @@ def need_um(pins, cfg):
 
 
 def plan_street_cfg(raw):
-    """opt-in plan flag: top-level `street_sizing` {pg: 1, pg_track_loss: x} (C-STREET-R2).  Absent / falsy pg -> {} (default off)."""
+    """plan flag, DEFAULT ON since PROP-STREET 11-28: top-level `street_sizing` {pg: 1, pg_track_loss: x, types: REGEX} (C-STREET-R2).  Explicit falsy pg -> {}
+    (opt-out; OT_STREET_PG=0 also).  FLAG-SCOPE 11-27: optional types (re.search on the type name) -> _pg_types; type_cfg / content_only then size the
+    streets of a non-matching type without PG (street_pg 0).  Absent types = every type (unchanged)."""
     f = (raw or {}).get("street_sizing") if isinstance(raw, dict) else None
-    if not isinstance(f, dict) or not f.get("pg"):
+    rx = street_types(f)
+    ev = os.environ.get("OT_STREET_PG")
+    # PROP-STREET 11-28: default ON (absent key or no "pg" reads as pg 1); street_sizing.pg 0 or OT_STREET_PG=0 opts out, OT_STREET_PG=1 forces on.
+    if ev == "0" or (ev != "1" and isinstance(f, dict) and not f.get("pg", 1)):
         return {}
+    f = f if isinstance(f, dict) else {}
     out = dict(street_pg=1)
     if isinstance(f.get("pg_track_loss"), (int, float)):
         out["pg_track_loss"] = float(f["pg_track_loss"])
+    if rx is not None:
+        out["_pg_types"] = rx
     return out
+
+
+def street_types(f):
+    """street_sizing.types (None when absent); ValueError on an empty / non-string / invalid regex, in every reading."""
+    if not isinstance(f, dict) or "types" not in f:
+        return None
+    rx = f["types"]
+    if not isinstance(rx, str) or not rx:
+        raise ValueError(f"street_sizing.types must be a non-empty regex string, got {rx!r}")
+    try:
+        re.compile(rx)
+    except re.error as e:
+        raise ValueError(f"street_sizing.types is not a valid regex {rx!r}: {e}") from None
+    return rx
+
+
+def public_cfg(cfg):
+    """the cfg as a record writes it: private keys dropped, the PG scope as street_pg_types (FLAG-SCOPE 11-27)."""
+    out = {k: v for k, v in cfg.items() if k not in ("_planwins", "_xnames", "_pg_types")}
+    if cfg.get("_pg_types"):
+        out["street_pg_types"] = cfg["_pg_types"]
+    return out
+
+
+def scope_cfg(cfg, name):
+    """cfg for type name under the street_sizing.types scope: street_pg 0 outside it; cfg itself when unscoped (byte-identical)."""
+    rx = cfg.get("_pg_types")
+    if not rx or not cfg.get("street_pg") or name is None or re.search(rx, name):
+        return cfg
+    return dict(cfg, street_pg=0)
 
 
 def up(v, q=G):
@@ -184,6 +248,9 @@ def sparse_need(pins, face_pins, span, floor, cfg, strip):
     nc = len(cols_in(cfg.get("_cols"), *strip))
     if nc:
         return None, nc
+    cap = cfg.get("sparse_pin_cap") or 0
+    if cap > 0 and pins > cap:
+        floor = max(floor, cfg["street_min_um"])      # C-STREET-SPARSE-UNDERSIZE: a many-pin sparse strip keeps the street floor
     return round(max(floor, up(pins / k_per_um(cfg))), 4), 0
 
 
@@ -284,6 +351,8 @@ def pair_rule(a, b, cfg):
             r["alley"] = True
         elif cfg.get("sliver_rule"):
             r["sliver"] = True        # sliver rule on: a sub-street slot between facing cores is a street violation
+        elif cfg.get("sliver_floor_um", 0) > EPS and gap < cfg["sliver_floor_um"] - EPS:
+            r.update(kind="sliver_floor", need=up(cfg["sliver_floor_um"]))   # no buffer room: legalize opens it
         else:
             r["kind"] = "sliver"      # (almost) no pins into it: WARN only (tap-illegal / wasted area), never widened
     return r
@@ -331,6 +400,61 @@ def outline_rule(c, W, H, cfg, windows=None):
             if nc:
                 out[-1]["columns_in_slot"] = nc
     return out
+
+
+def _outline_faces(c, W, H):
+    return (("W", c["x"], c["y"], c["y"] + c["h"]), ("E", W - c["x"] - c["w"], c["y"], c["y"] + c["h"]),
+            ("S", c["y"], c["x"], c["x"] + c["w"]), ("N", H - c["y"] - c["h"], c["x"], c["x"] + c["w"]))
+
+
+def edge_face_pins(c, W, H, cfg, windows=None):
+    """signal pins of core c on faces nearer than street_min_um to the type outline, minus pins inside a type bus / ft
+    window of that face (those go straight out): pins that face the die edge instead of the logic."""
+    return sum(face_count(c, f, lo, hi, windows=windows) for f, gap, lo, hi in _outline_faces(c, W, H)
+               if gap < cfg["street_min_um"] - EPS)
+
+
+def _legal_bad(W, H, cores, clusters, cfg, windows=None):
+    V, _ = analyze(W, H, cores, clusters, cfg, windows)
+    return sum(1 for v in V if v["kind"] in LEGALIZE and not v.get("same_cluster"))
+
+
+def edge_flips(M, cores, W, H, cfg, windows=None):
+    """EDGE ORIENT (QC-R3-TTPLACE 11-29; Fable tt_ctlm review finding 2, west SRAM pins facing the die edge): for every
+    movable single-core cluster, the mirror rel (MY / MX / R180: same box, pins never moved) that turns at least
+    pinface_min more signal pins away from outline faces nearer than street_min_um.  A flip is kept only when the type's
+    legalize count (HARD + sliver_floor) does not rise, so no pin face newly faces a neighbour core.
+    Returns ({cluster k: dict(inst, rel, before, after)}, cores with the kept flips)."""
+    out = {}
+    if not cfg.get("edge_orient"):
+        return out, cores
+    base = None
+    for k, g in enumerate(M.CL):
+        if len(g) != 1 or M.cfix[k] or M.ori0[g[0]] not in CP.FLIP:
+            continue
+        i = g[0]
+        c = cores[i]
+        n0 = edge_face_pins(c, W, H, cfg, windows)
+        if n0 < cfg["pinface_min"]:
+            continue
+        best = None
+        for rel in ("MY", "MX", "R180"):
+            c2 = dict(c, pins=flip_face_pins(c["pins"], rel, c["w"], c["h"]))
+            n1 = edge_face_pins(c2, W, H, cfg, windows)
+            if n1 <= n0 - cfg["pinface_min"] and (best is None or n1 < best[1]):
+                best = (rel, n1, c2)
+        if best is None:
+            continue
+        if base is None:
+            base = _legal_bad(W, H, cores, M.CL, cfg, windows)
+        trial = list(cores)
+        trial[i] = best[2]
+        nb = _legal_bad(W, H, trial, M.CL, cfg, windows)
+        if nb > base:
+            continue
+        cores, base = trial, nb
+        out[k] = dict(inst=c["inst"], rel=best[0], before=n0, after=best[1])
+    return out, cores
 
 
 def analyze(W, H, cores, clusters, cfg, windows=None):
@@ -485,7 +609,7 @@ def face_shadow_rule(W, H, boxes, wins, cfg):
             left = max([s for s in stops if s <= wl["lo"] + EPS] or [0.0])
             right = min([s for s in stops if s >= wl["hi"] - EPS] or [L])
             ends = int(wl["lo"] - left >= smin - EPS) + int(right - wl["hi"] >= smin - EPS)
-            dense = n / max(wl["hi"] - wl["lo"], 1e-9) >= cfg["dense_per_um"]
+            dense = bool(n / max(wl["hi"] - wl["lo"], 1e-9) >= cfg["dense_per_um"])
             floor = smin if dense else cfg["tap_street_um"]
             nd = D if ends == 0 else min(D, max(floor, up(n / (k * ends))))
             for lo, hi, gap, b in wl["m"]:
@@ -766,7 +890,7 @@ def station_alleys(t, cfg, boxes=None):
         cnt = dict(stations=d["stations"], relays=d["relays"], taps=d["taps"])
         if d["bits"] >= cfg["pinface_min"] and L >= smin - EPS:
             # (a notch shorter than one street is not an alley: open area is <= 21.6 um away)
-            dense = d["bits"] / L >= cfg["dense_per_um"]
+            dense = bool(d["bits"] / L >= cfg["dense_per_um"])   # numpy scalars in L/bits made this a numpy bool_ (json.dumps TypeError)
             nd = smin if dense else tmin
             if d["gap"] < nd - EPS:
                 V.append(dict(kind="station_alley", a=a, b=b, axis=axis, gap=round(d["gap"], 4), need=nd,
@@ -909,6 +1033,7 @@ def type_cfg(cfg, t, name=None, cores=None):
     """per-type cfg for analyze() and station_alleys(): the type pin windows (type buses / ft slots, else the plan
     port pins in cfg _planwins), the fixed LEF content boxes of the face rule, the pin registers of the cores
     (_pinregs, pin_registers) and the column points without them (_cols)."""
+    cfg = scope_cfg(cfg, name)                        # FLAG-SCOPE 11-27: street_sizing.types
     pr = pin_registers(t, cores, cfg)
     cols = [p[:2] for p in column_points(t, pr)]       # sparse tier: a strip holding a column is never sparse
     occupancy = column_boxes(t, pr)
@@ -924,6 +1049,7 @@ def content_only(t, cfg, name=None):
     xb = extra_boxes(t)
     if not cfg.get("face_rule") or not xb:
         return []
+    cfg = scope_cfg(cfg, name)                        # FLAG-SCOPE 11-27: street_sizing.types
     W, H = map(float, t["outline_um"][:2])
     c = type_cfg(cfg, t, name)
     return face_shadow_rule(W, H, xb, c.get("_fwins") or {}, cfg) + station_alleys(t, cfg, xb)
@@ -1113,24 +1239,51 @@ def face_anchor(tnew, M, WH0, WH1, fa, t0=None):
     return rec, errs
 
 
+def flip_face_pins(pins, rel, w, h):
+    """face pins {face: [(offset, bus)]} of a placed w x h core, after a further mirror rel (MX / MY / R180) of it."""
+    if rel in (None, "R0"):
+        return pins
+    out = {}
+    for f, lst in pins.items():
+        g, fl = f, False
+        if rel in ("MX", "R180"):
+            g = {"N": "S", "S": "N"}.get(g, g)
+            fl |= f in "EW"
+        if rel in ("MY", "R180"):
+            g = {"E": "W", "W": "E"}.get(g, g)
+            fl |= f in "NS"
+        L = (h if f in "EW" else w)
+        out[g] = sorted(((L - p if fl else p), b) for p, b in lst)
+    return out
+
+
 def core_models(M, partners):
-    """core dicts for analyze() from a core_place.TypeModel at its current state."""
+    """core dicts for analyze() from a core_place.TypeModel at its current state.  Pins and the box follow the
+    core's placed orientation (STREET-MX-PINS): a rotated core is h x w, a core mirrored since attach_pins (a
+    cluster flip) carries its pins to the mirrored faces."""
     cores = []
     for i in range(M.n):
         x0, y0 = M.core_origin(i)
-        w, h = M.dim[i]
-        cores.append(dict(inst=M.inst[i], x=float(x0), y=float(y0), w=float(w), h=float(h), pins=M._sr_pins[i],
+        o0 = M.ori0[i]
+        w, h = RS.placed_dims(o0, *M.dim[i])
+        pins = M._sr_pins[i]
+        o1 = M.core_orient(i) if o0 in CP.FLIP else o0      # rotated cores are fixed in core_place (no flips)
+        if o1 != o0:
+            pins = flip_face_pins(pins, CP.comp(o0, o1), w, h)
+        cores.append(dict(inst=M.inst[i], x=float(x0), y=float(y0), w=float(w), h=float(h), pins=pins,
                           partners=partners.get(M.inst[i], {}), has_conns=bool(partners.get("__conns__"))))
     return cores
 
 
 def attach_pins(M, die_dir, repo):
-    """per core: face -> [(offset along the face from the core origin, bus)] in the type frame (base orient)."""
+    """per core: face -> [(offset along the face from the core origin, bus)] in the type frame (base orient).
+    RS.core_pins already places every pin through the core's orient (all 8, route_supply.orient_xy); the faces are
+    those of the PLACED box (h x w for a rotated core)."""
     M._sr_pins = []
     for i, h in enumerate(M.C):
         pl = RS.core_pins(h, die_dir, repo)
         x0, y0 = M.org0[i]
-        w, hh = M.dim[i]
+        w, hh = RS.placed_dims(M.ori0[i], *M.dim[i])
         d = collections.defaultdict(list)
         for bus, x, y in pl:
             if "clk" in bus or bus.startswith("strap_"):
@@ -1644,9 +1797,11 @@ def _legalize_type(name, t, die_dir, repo, conns, cfg, rs_cfg, log=print):
         cfg = dict(cfg, _alley=ap_, _alley_faces=af_)
     row = dict(type=name, cores=M.n, clusters=M.m, outline_before=[W0, H0], violations_before=c0,
                worst_before=sorted(V0, key=lambda v: -(v["need"] - v["gap"]))[:6])
-    hard = [v for v in V0 if v["kind"] in HARD and not v.get("same_cluster")]
+    hard = [v for v in V0 if v["kind"] in LEGALIZE and not v.get("same_cluster")]
     cfg = dict(cfg, _bands=band_clear(cfg, name))
-    if not hard and not cfg["_bands"]:
+    flips, _ = edge_flips(M, core_models(M, partners), W0, H0, cfg, windows)
+    row["edge_flips"] = [dict(f) for f in flips.values()]
+    if not hard and not cfg["_bands"] and not flips:
         row.update(changed=False, applied=False, reason="clean")
         return row, None
     M.init_limits()
@@ -1663,6 +1818,8 @@ def _legalize_type(name, t, die_dir, repo, conns, cfg, rs_cfg, log=print):
     def attempt(fixed_k, fix_ft=False):
         grow_ax = cfg.get("grow_axes", "xy")
         M.reset_state()
+        for k_, f_ in flips.items():
+            M.cflip[k_] = f_["rel"]       # EDGE ORIENT: single-core cluster mirrored in place (cflip is R0 after reset)
         M.L[:] = list(L_base)
         M.W, M.H = W0, H0
         tnew = copy.deepcopy(t)
@@ -1693,7 +1850,7 @@ def _legalize_type(name, t, die_dir, repo, conns, cfg, rs_cfg, log=print):
                     H = newL
                 M.W, M.H = W, H
             V, c = analyze(W, H, core_models(M, partners), M.CL, cfg, windows)
-            if not [v for v in V if v["kind"] in HARD and not v.get("same_cluster")]:
+            if not [v for v in V if v["kind"] in LEGALIZE and not v.get("same_cluster")]:
                 break
         # ---- apply to the type copy: cores + riding coordinates + stations first (write_type resolves "on a core"
         # against the BASE core boxes), then the pushed non-core items
@@ -1746,6 +1903,7 @@ def _legalize_type(name, t, die_dir, repo, conns, cfg, rs_cfg, log=print):
             done_q = {d["link"] for d in added_ln}
             new_over = [q for q in new_over if q not in done_q]
         tviol = len(new_over)
+        resited = resite_under_cores(tnew, cfg) if cfg.get("resite_under") else []
         under = points_under_cores(tnew) + [("sink", p) for p in sinks_under_cores(tnew, repo)]
         fthop = ft_hop_check_added(t, tnew, cfg["reach_limit_um"]) if added_ft else ft_hop_check(t, tnew, cfg["reach_limit_um"])
         t_eq = t
@@ -1766,11 +1924,17 @@ def _legalize_type(name, t, die_dir, repo, conns, cfg, rs_cfg, log=print):
             # the remapped sink bins file (same sinks, moved with the cores) is an allowed change
             t_eq = copy.deepcopy(t_eq) if t_eq is t else t_eq
             t_eq["clock"]["sink_bins_file"] = bf1
+        if flips:
+            # EDGE ORIENT: the mirrored cores' orient is an allowed change (same box, same pins file)
+            t_eq = copy.deepcopy(t_eq) if t_eq is t else t_eq
+            for f_ in flips.values():
+                i_ = M.idx[f_["inst"]]
+                t_eq["hard_cores"][i_]["orient"] = M.core_orient(i_)
         eqbad = eq_struct(t_eq, tnew)
         moved = sum(1 for i in range(M.n) if tuple(M.core_origin(i)) != tuple(M.org0[i]))
         gW, gH = 100.0 * (W / W0 - 1), 100.0 * (H / H0 - 1)
         gA = 100.0 * (W * H / (W0 * H0) - 1)
-        left = [v for v in V1 if v["kind"] in HARD and not v.get("same_cluster")]
+        left = [v for v in V1 if v["kind"] in LEGALIZE and not v.get("same_cluster")]
         reasons = []
         if nov > nov0:
             reasons.append("overlaps %d (base %d)" % (nov, nov0))
@@ -1800,7 +1964,7 @@ def _legalize_type(name, t, die_dir, repo, conns, cfg, rs_cfg, log=print):
         relaxed = relaxed_n
         return dict(ok=ok, reasons=reasons, tnew=tnew, face_anchor=fa_rec, added_st=added_st, added_ft=added_ft, added_ln=added_ln, W=W, H=H, gW=gW, gH=gH, gA=gA, c1=c1, left=left, moved=moved,
                     srep=srep, nov=nov, new_over=new_over, longer=longer, under=under, fthop=fthop, eqbad=eqbad,
-                    acc=acc, items=items, blocked=blocked, relaxed=relaxed,
+                    acc=acc, items=items, blocked=blocked, relaxed=relaxed, resited=resited,
                     timing_over=[dict(kind=M.L[q][3], bits=M.L[q][2], len_um=round(M.llen(q), 1),
                                       base_um=round(len0[q], 1)) for q in new_over][:20])
 
@@ -1923,6 +2087,8 @@ def _remap_walk(x0, x1, f, R0, key=None):
             if k in CP.SKIP_KEYS or k in SIZE_KEYS or k not in x0:
                 continue
             x1[k] = _remap_walk(x0[k], x1[k], f, R0, k)
+        if "stack_um" in x1:
+            CP.carry_stack_windows(x1, x0.get("rect_um"), x0.get("stack_um"))
         return x1
     if isinstance(x0, list) and isinstance(x1, list):
         if x1 and all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in x1):
@@ -1984,7 +2150,7 @@ def free_remap(t0, tnew, M, WH0, WH1, cfg, repo):
         rows = remap_bins(js.get("bins") or [], CP.follow_fn(M), f, R0, R1, float(js.get("bin_um") or SINK_BIN_UM))
         if rows != js.get("bins"):
             nj = dict(js, bins=rows, source=bf, note="STREET-RULE-1 legalize: bins follow moved cores / stretched bands")
-            txt = json.dumps(nj, separators=(",", ":")) + "\n"
+            txt = json.dumps(nj, separators=(",", ":"), default=_jdefault) + "\n"
             h = hashlib.sha256(txt.encode()).hexdigest()[:10]
             rel = Path(cfg["_bins_dir"]) / ("%s__%s.json" % (Path(bf).stem, h))
             (Path(repo) / rel).parent.mkdir(parents=True, exist_ok=True)
@@ -2010,14 +2176,14 @@ def tap_check(Q, names, plan_path):
     return bad
 
 
-def _tap_legalize_table(PQ, tn, table, fixed_pts, extra_boxes=()):
+def _tap_legalize_table(PQ, tn, table, fixed_pts, extra_boxes=(), clear=None):
     """move every illegal tap of `table` (in order) to the nearest legal site (outline - clear, halo-grown placement
-    boxes, keepouts, TAP_CLEAR spacing to fixed_pts and to the taps before it).  Returns [(name, old, new)]."""
+    boxes, keepouts, `clear` (default TAP_CLEAR) spacing to fixed_pts and to the taps before it).  Returns [(name, old, new)]."""
     import schema as SC
     from placement_obstacles import placement_boxes
     t = PQ.types[tn]
     w, h = map(float, t["outline_um"])
-    clear = SC.TAP_CLEAR_UM
+    clear = SC.TAP_CLEAR_UM if clear is None else float(clear)
     eps = 1e-8
     boxes = list(placement_boxes(t, halo=clear).values()) + list(extra_boxes)
     taken = list(fixed_pts)
@@ -2051,8 +2217,9 @@ def tap_repair(Q, names, plan_path, log=print):
     """re-derive the clock taps of legalized types that fail the export tap rule (COORD 11-12):
     grid+explicit -- renumber clock.added_taps after the (outline-dependent) R4 grid, move illegal added taps to the
     nearest legal site, then added_tap_recentre.fix_type (minimal move of a failing tap, else ONE added light tap,
-    reset contract guarded); explicit -- legal-site move + fix_type; density / grid -- derived at export from the
-    remapped sinks (nothing stored to fix).  Returns {type: record}."""
+    reset contract guarded); explicit -- legal-site move + fix_type; density -- the density taps are derived at export
+    from the remapped sinks, but clock.added_taps are STORED sites: an illegal one is moved to the nearest legal site
+    (names untouched: density_taps renumbers); grid -- nothing stored to fix.  Returns {type: record}."""
     import schema as SC
     import added_tap_recentre as ATR
     try:
@@ -2078,6 +2245,15 @@ def tap_repair(Q, names, plan_path, log=print):
                 clear = SC.TAP_CLEAR_UM
                 ko = [(a - clear, b - clear, c + clear, d + clear) for a, b, c, d in ck.get("keepouts_um", [])]
                 rec["legal_moves"] = _tap_legalize_table(PQ, n, tbl, [(x, y) for _, x, y, _ in SC.core_taps(PQ, n)], ko)
+            elif mode == "density" and ck.get("added_taps"):
+                # same legality as taps.density_taps: per-type tap clear, halo-grown boxes and keepouts, spacing to the
+                # early core taps and the (re-solved) density taps (tt_ctlm clk_t66 under a moved core, 11-29)
+                import taps
+                clear = SC.type_tap_clear(PQ.types[n])
+                fixed = [(x, y) for _, x, y, _ in SC.core_taps(PQ, n)]
+                fixed += [(x, y) for _, x, y, _, _ in taps._density_base(PQ, n)]
+                ko = [(a - clear, b - clear, c + clear, d + clear) for a, b, c, d in ck.get("keepouts_um", [])]
+                rec["legal_moves"] = _tap_legalize_table(PQ, n, ck["added_taps"], fixed, ko, clear=clear)
             ATR.S_reset_cache(PQ)
             if mode in ("grid+explicit", "explicit"):
                 r = ATR.fix_type(PQ, Q, n, 0.054, 8, add=True)
@@ -2509,6 +2685,88 @@ def _core_rects(t):
             w, hh = hh, w
         out.append((x, y, x + w, y + hh))
     return out
+
+
+def resite_under_cores(t, cfg):
+    """QC-R3-STREET 11-29 (QC-INT-R3 leg 2): a legalize core move that covers a plan point (ft reg / ft bit site / non-core
+    clock tap) re-sites that point to the nearest spot outside every core box (+ resite_margin_um) inside the outline,
+    instead of refusing the type.  The hop guard (ft_hop_check), the station / link reach checks and points_under_cores
+    still run on the result, so a re-site that lengthens a hop past reach or cannot leave a core still refuses."""
+    import numpy as np
+    m = float(cfg.get("resite_margin_um", 0.5))
+    R = [(r[0] - m, r[1] - m, r[2] + m, r[3] + m) for r in _core_rects(t)]
+    W, H = t["outline_um"]
+    bounds = (4.32 + 1, 4.32 + 1, W - 4.32 - 1, H - 4.32 - 1)
+    refs = []
+    for f in t.get("ft_slots") or []:
+        refs += [r for r in f.get("regs_um") or [] if isinstance(r, list)]
+        for st in f.get("bit_sites_um") or []:
+            if st and isinstance(st[0], list):
+                refs += list(st)
+    ck = t.get("clock") or {}
+    for tp in (ck.get("taps") or []) + (ck.get("added_taps") or []):
+        if isinstance(tp, dict) and tp.get("kind") != "core" and isinstance(tp.get("xy"), list):
+            refs.append(tp["xy"])
+    hit = [p for p in refs if any(r[0] + 0.01 < p[0] < r[2] - 0.01 and r[1] + 0.01 < p[1] < r[3] - 0.01 for r in _core_rects(t))]
+    if not hit:
+        return []
+    proj = _project_out(np.array([p[:2] for p in hit], float), R, bounds)
+    out = []
+    for p, q in zip(hit, proj):
+        if not np.all(np.isfinite(q)):
+            continue
+        out.append(dict(before=[p[0], p[1]], after=[round(float(q[0]), 4), round(float(q[1]), 4)]))
+        p[0], p[1] = round(float(q[0]), 4), round(float(q[1]), 4)
+    return out
+
+
+def _project_out(pts, boxes, bounds):
+    """nearest point outside every box, inside bounds (rectangles: exit through one side, three passes for abutting boxes)."""
+    import numpy as np
+    x0, y0, x1, y1 = bounds
+    q = np.column_stack((np.clip(pts[:, 0], x0, x1), np.clip(pts[:, 1], y0, y1)))
+    for _ in range(4):
+        moved = False
+        for bx0, by0, bx1, by1 in boxes:
+            ins = (q[:, 0] > bx0) & (q[:, 0] < bx1) & (q[:, 1] > by0) & (q[:, 1] < by1)
+            if not ins.any():
+                continue
+            moved = True
+            p = q[ins]
+            opts = np.stack([np.column_stack((np.full(len(p), bx0 - .01), p[:, 1])),
+                             np.column_stack((np.full(len(p), bx1 + .01), p[:, 1])),
+                             np.column_stack((p[:, 0], np.full(len(p), by0 - .01))),
+                             np.column_stack((p[:, 0], np.full(len(p), by1 + .01)))])
+            d = np.abs(opts - p[None]).sum(axis=2)
+            d[0][opts[0][:, 0] < x0] = np.inf
+            d[1][opts[1][:, 0] > x1] = np.inf
+            d[2][opts[2][:, 1] < y0] = np.inf
+            d[3][opts[3][:, 1] > y1] = np.inf
+            q[ins] = opts[np.argmin(d, axis=0), np.arange(len(p))]
+        if not moved:
+            break
+    bad = np.zeros(len(q), bool)
+    for bx0, by0, bx1, by1 in boxes:
+        bad |= (q[:, 0] > bx0) & (q[:, 0] < bx1) & (q[:, 1] > by0) & (q[:, 1] < by1)
+    for i in np.where(bad)[0]:              # stacked / abutting boxes: nearest free exit over every box edge line and corner
+        px, py = pts[i]
+        xs = [px] + [v for b_ in boxes for v in (b_[0] - .01, b_[2] + .01)]
+        ys = [py] + [v for b_ in boxes for v in (b_[1] - .01, b_[3] + .01)]
+        best = None
+        for cx in xs:
+            for cy in ys:
+                if not (x0 <= cx <= x1 and y0 <= cy <= y1):
+                    continue
+                if any(b_[0] < cx < b_[2] and b_[1] < cy < b_[3] for b_ in boxes):
+                    continue
+                d = abs(cx - px) + abs(cy - py)
+                if best is None or d < best[0]:
+                    best = (d, cx, cy)
+        if best is not None:
+            q[i] = (best[1], best[2])
+            bad[i] = False
+    q[bad] = np.nan
+    return q
 
 
 def points_under_cores(t):
@@ -3015,8 +3273,11 @@ def setup(a):
             cfg[k] = v
         else:
             cfg[k] = type(DEFAULTS[k])(float(v)) if k in DEFAULTS else float(v)
+    sets = {kv.partition("=")[0] for kv in a.set or []}
     for k, v in plan_street_cfg(P).items():
-        if not any(kv.partition("=")[0] == k for kv in a.set or []):
+        if k == "_pg_types" and "street_pg" in sets:
+            continue                                   # FLAG-SCOPE 11-27: --set street_pg applies to every type
+        if k not in sets:
             cfg[k] = v
     if cfg.get("face_rule"):
         xn = [n for n, t in P["partition_types"].items() if not t.get("hard_cores") and extra_boxes(t)]
@@ -3042,6 +3303,9 @@ def cmd_check(a):
         tc = type_cfg(cfg, t, n, cm)
         V, c = analyze(M.W, M.H, cm, M.CL, tc, type_windows(t))
         V += station_alleys(t, tc)
+        fl, _ = edge_flips(M, cm, M.W, M.H, tc, type_windows(t))
+        V += [dict(kind="edge_orient", a=f["inst"], b="outline", gap=0.0, need=0.0, pins=[f["before"], f["after"]],
+                   flip=f["rel"]) for f in fl.values()]
         c = dict(collections.Counter(v["kind"] for v in V))
         rows.append(dict(type=n, cores=M.n, counts=c, worst=sorted(V, key=lambda v: -(v["need"] - v["gap"]))[:8],
                          face=[v for v in V if v["kind"] in ("face_street", "station_alley", "transit_street")],
@@ -3053,10 +3317,10 @@ def cmd_check(a):
         rows.append(dict(type=n, cores=0, counts=c, worst=sorted(V, key=lambda v: -(v["need"] - v["gap"]))[:8], face=V))
         print("%s\t%d\t%s" % (n, 0, json.dumps(c, sort_keys=True)), flush=True)
     rec = dict(schema=SCHEMA, mode="check", plan=str(plan), plan_sha256=sha, die=die,
-               cfg={k: v for k, v in cfg.items() if k not in ("_planwins", "_xnames")}, rows=rows,
+               cfg=public_cfg(cfg), rows=rows,
                types_with_violations=sum(1 for r in rows if any(k in HARD for k in r["counts"])))
     if a.out:
-        Path(a.out).write_text(json.dumps(rec, indent=1) + "\n")
+        Path(a.out).write_text(json.dumps(rec, indent=1, default=_jdefault) + "\n")
     print("types %d, with street-rule violations %d" % (len(rows), rec["types_with_violations"]))
     return 0
 
@@ -3099,6 +3363,8 @@ def cmd_legalize(a):
     global _JOB
     # --no-bins (R-STREET classification runs): nothing is written under --repo, the types keep their base bins file
     cfg["_bins_dir"] = "" if getattr(a, "no_bins", False) else "physical/die_plan/%s/street_rule_bins" % die
+    if getattr(a, "bins_dir", None):      # QC-R3-STREET 11-29: remapped bins outside a read-only --repo (absolute path kept in the plan)
+        cfg["_bins_dir"] = str(Path(a.bins_dir).resolve())
     if getattr(a, "face_anchor", None):
         cfg["_face_anchor"] = json.loads(Path(a.face_anchor).read_text())
         for n in cfg["_face_anchor"]:
@@ -3178,7 +3444,7 @@ def cmd_legalize(a):
                 r["applied"] = False
                 r["reason"] = "reset contract: %s" % reverted[n][:160]
     def write_plan():
-        txt = json.dumps(Q, indent=1) + "\n"
+        txt = json.dumps(Q, indent=1, default=_jdefault) + "\n"
         if a.out_plan.endswith(".gz"):
             Path(a.out_plan).write_bytes(gzip.compress(txt.encode()))
         else:
@@ -3217,14 +3483,14 @@ def cmd_legalize(a):
     rec = dict(schema=SCHEMA, mode="legalize", tool="tools/die_plan/street_rule.py", lane="STREET-RULE-1",
                advisory=True, base_plan=str(plan), base_plan_sha256=sha, plan_output=a.out_plan,
                plan_output_sha256=out_sha, die=die,
-               cfg={k: v for k, v in cfg.items() if k not in ("_planwins", "_xnames")}, die_estimate=die_est,
+               cfg=public_cfg(cfg), die_estimate=die_est,
                summary=dict(types=len(rows), violating=sum(1 for r in rows if r.get("changed")),
                             applied=len(grown),
                             cycles_added=sum((r.get("cycles_added") or {}).get("total", 0) for r in rows if r.get("applied")),
                             types_with_cycles_added=sorted(r["type"] for r in rows if r.get("applied")
                                                            and (r.get("cycles_added") or {}).get("total"))), rows=rows)
     if a.event:
-        Path(a.event).write_text(json.dumps(rec, indent=1) + "\n")
+        Path(a.event).write_text(json.dumps(rec, indent=1, default=_jdefault) + "\n")
     hdr = ["type", "applied", "W0", "H0", "W1", "H1", "growth_area_pct", "moved", "viol_before", "viol_after",
            "rs_p99_before", "rs_p99_after", "reason"]
     lines = ["\t".join(hdr)]
@@ -3267,6 +3533,8 @@ def main(argv=None):
             s.add_argument("--jobs", type=int, default=1)
             s.add_argument("--no-bins", action="store_true",
                            help="do not write remapped sink-bin files under --repo (read-only classification run)")
+            s.add_argument("--bins-dir", help="write remapped sink-bin files to this directory (absolute paths in the plan) "
+                           "instead of under --repo: a legalize run against a read-only snapshot")
             s.add_argument("--face-anchor", help="JSON {type: {grow: {x: E|W, y: N|S}, origin_shift_um: [dx, dy], "
                            "fixed_faces: [..]}}: faces abutting FIXED partitions keep die windows, others local")
     s = sub.add_parser("sidecar", help="carry a legalized plan's republished collector trees + reattached sources into "
@@ -3348,7 +3616,7 @@ def cmd_resetfix(a):
     moved = [n for n, t in Q["partition_types"].items()
              if n in P["partition_types"] and norm(t) != norm(P["partition_types"][n])]
     rr, rep, reverted = reset_contract(P, Q, moved, Path(a.base_plan))
-    txt = json.dumps(Q, indent=1) + "\n"
+    txt = json.dumps(Q, indent=1, default=_jdefault) + "\n"
     Path(a.out_plan).write_bytes(gzip.compress(txt.encode()) if a.out_plan.endswith(".gz") else txt.encode())
     print(json.dumps(dict(changed_types=len(moved), reverted=reverted,
                           sha256=hashlib.sha256(Path(a.out_plan).read_bytes()).hexdigest())))
@@ -3380,7 +3648,7 @@ def cmd_sidecar(a):
         st[tn]["tree"] = json.loads(json.dumps(lc["collector_tree"]))
         changed.append(tn)
     n = CRA.sync_sidecar(N, side, changed) if changed else {}
-    txt = json.dumps(side, separators=(",", ":"))
+    txt = json.dumps(side, separators=(",", ":"), default=_jdefault)
     Path(a.sidecar_out).write_bytes(gzip.compress(txt.encode()) if a.sidecar_out.endswith(".gz") else txt.encode())
     print(json.dumps(dict(trees_replaced=changed, sources_synced=n, refused_stale_sidecar=refused)))
     return 1 if refused else 0

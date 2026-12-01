@@ -1,0 +1,25 @@
+{
+ "schema": "opentallas.view_receipt.v1",
+ "master": "ot_s81_sstn_base566",
+ "lane": "BLK-S81-DRC",
+ "date": "2026-11-29",
+ "lef_sha256": "53ac564401c2e5e0692e468399e514f90d95155eb981bf22b6693196985694ea",
+ "gds_sha256": "827db9a8098dada6c910de74bdd0d490f4ab241bfc559de992104feb1c125f41",
+ "source_db": {
+  "sha256": "f13e2df909f5f71ceaa6ee667e2e0f619d425ea9297efb0f9a4b1e2603c4d771",
+  "signed_record": "93d5f534ad41eea6ee2d111c21a23984ea585f7dc1cd62b460987f52a5129597"
+ },
+ "base_view_sha256": "fda699ee3d70 (pin_eol_fix 1125d + signed PG ports)",
+ "steps": [
+  "pin_flank_clear fix --layers M3 --real real_M3 (566 strips)",
+  "OBS += box decomposition of real M2/M3 metal not covered by OBS+PIN (core GDS)",
+  "pin_eol_fix drop_duplicates=False (0 moved)"
+ ],
+ "checks": {
+  "uncovered_real_metal": "0 on M1-M9 (legacy 99e0: M2 0.41 M3 9.55 M4 22.5 M5 7.46 um2)",
+  "pin_flank_abut": 0,
+  "view_probe_drc": 0,
+  "view_pg_port": "ok",
+  "lib": "unchanged"
+ }
+}

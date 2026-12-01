@@ -151,7 +151,7 @@ def tar_fetch(host, path, dest, tries=None, sleep=time.sleep, popen=None, run=No
         if os.path.lexists(dest):
             shutil.rmtree(dest)
         os.makedirs(dest)
-        p1 = popen(["ssh", "-n", "-o", "ControlPath=none", "-o", "BatchMode=yes", host,
+        p1 = popen(["ssh", "-o", "ConnectTimeout=20", "-n", "-o", "ControlPath=none", "-o", "BatchMode=yes", host,
                     f"tar -C '{parent}'{excl} -cf - '{base}'"], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         p2 = run(["tar", "-C", dest, "-xf", "-"], stdin=p1.stdout)
         p1.stdout.close()

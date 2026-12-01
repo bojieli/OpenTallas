@@ -9,7 +9,7 @@ L=${L:-/srv/opentallas-scratch/claude/toksim-smhbm-1019}; HOST=${HOST:-ot-epyc5}
 MODE=$1; shift
 if [ "$MODE" = sync ]; then
   REV=$1; WT=$(git -C "$(dirname "$0")" rev-parse --show-toplevel); SHA=$(git -C "$WT" rev-parse "$REV")
-  ssh "$HOST" "mkdir -p $SRC $L/out $L/work && rm -rf $SRC/*" || exit 2
+  ssh -o ConnectTimeout=20 -o BatchMode=yes "$HOST" "mkdir -p $SRC $L/out $L/work && rm -rf $SRC/*" || exit 2
   git -C "$WT" archive "$SHA" tools/hbm_layer_vehicle tools/hdc_golden_v41.py tools/hdc_golden.py tools/rtl_gpu_sm_exact.py \
     tools/rtl_hdc_v41_blockdot_campaign.py tools/hbm_svc_packed136_image.py tools/w19_payload_loader.py tools/dshbm_matched_sm_seq.py tools/hgi_sim \
     rtl/hbm_accel rtl/lib rtl/model_ready_hbm_r14 rtl/gpu rtl/hdc rtl/v41rom rtl/dsrom_sys/s81_window_la/recovered_ctl_m2/ot_hdc_prefix.sv \
@@ -17,7 +17,7 @@ if [ "$MODE" = sync ]; then
     physical/asap7_memory_macros/ot_sram_1r1w_64x512_m1_r2c2 physical/asap7_memory_macros/ot_sram_1r1w_1024x256_m2_r2c2 \
     physical/asap7_memory_macros_v2/ot_sram_1r1w_256x256_m2_r2c2 physical/asap7_memory_macros_v2/ot_sram_1r1w2c_128x64_m1 physical/asap7_memory_macros/ot_sram_1r1w_128x64_m1_p192 results/rtl/hbm_ds_layer_tput_1018/fixtures/L00 \
     results/rtl/hbm_ds_layer_tput_1018/fixtures/L02 results/rtl/hbm_ds_layer_tput_1018/fixtures/L14 \
-    results/rtl/hbm_ds_layer_tput_1018/fixtures/head | ssh "$HOST" "tar -x -C $SRC" || exit 2
+    results/rtl/hbm_ds_layer_tput_1018/fixtures/head | ssh -o ConnectTimeout=20 -o BatchMode=yes "$HOST" "tar -x -C $SRC" || exit 2
   echo "$SHA" | ssh "$HOST" "cat > $SRC/REV"; echo "SYNC $SHA"; exit 0
 fi
 NAME=$1; LAYERS=$2; shift 2; ENVS="$*"

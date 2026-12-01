@@ -49,9 +49,12 @@ def test_missing_old_source_stages_complete_tools_at_checkpoint_host(tmp_path):
         assert (staged / name).read_bytes() == (source / name).read_bytes()
     assert actual_db.read_bytes() == b"placed DB must stay on epyc7"
     assert all("epyc10" not in " ".join(argv) for _, argv in calls)
-    body = Path(K.__file__).read_text().split("    def after_place(K, rc, txt):", 1)[1].split("    svc_file =", 1)[0]
+    # P-MAIN-TESTS-RED 11-29: the geometry command moved out of after_place into its own step (stage_geom_tools ... return "geom_run"); the rule is unchanged:
+    # it runs on the checkpoint host kh, never roamed, and no gen-host variable replaces it
+    full = Path(K.__file__).read_text()
+    body = full.split("geom_tools = stage_geom_tools(out, gd, kh, hub, run, control=control_root())", 1)[1].split('return "geom_run", rc, text', 1)[0]
     assert "[kh], roam=False" in body
-    assert "_gh = G" not in body
+    assert "_gh = G" not in full
 
 
 def test_transfer_failure_is_infra_without_missing_checkpoint_claim(tmp_path):

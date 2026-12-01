@@ -149,3 +149,32 @@ def test_status_without_an_exact_current_alias_fails_at_gen():
     c["collector_local_sources"][0]["fault"] = "other_fault"
     with pytest.raises(ValueError, match=r"CLAND-STATUS-SITE T\.b:.*outside"):
         LP.tcl(plan(c), "T")
+
+
+def test_soft_status_alias_follows_a_band_whose_rect_moved():
+    """C-CLAND-STATUS-SITE-OUTLINE: published row band differs from clock.bands only in rect_um; status point inside the row's own band"""
+    c = compact_status_plan()
+    moved = dict(c["bands"]["b"], rect_um=[70, 21, 99, 41])
+    c["collector_local_sources"][0]["band"] = moved
+    text = LP.tcl(plan(c), "T")
+    assert "{landing_ready_b 100.00000 25.00000}" in text
+
+
+def test_soft_status_alias_with_another_band_field_still_fails():
+    c = compact_status_plan()
+    c["collector_local_sources"][0]["band"] = dict(c["bands"]["b"], rect_um=[70, 211, 99, 231], width=2)
+    with pytest.raises(ValueError, match=r"CLAND-STATUS-SITE T\.b:.*outside"):
+        LP.tcl(plan(c), "T")
+
+
+def test_seam_child_status_site_follows_published_row():
+    """C-CLAND-STATUS-SITE-OUTLINE seam children: a stale off-outline sidecar point takes the published row's seat; any identity change refuses"""
+    import pytest
+    import landing_place as LP
+    row = dict(outline_um=[1442.88, 319.68])
+    child = dict(part='gunit', node='rst_n_t30', xy_um=[120.224, 1218.208], seam=True, index=0, ready='cland_dn_ready_0', fault='cland_dn_fault_0', tap=30)
+    cur = dict(child, xy_um=[120.224, 317.420394])
+    assert LP._child_status_site('t', row, child, [cur]) == (120.224, 317.420394)
+    assert LP._child_status_site('t', row, cur, []) == (120.224, 317.420394)
+    with pytest.raises(ValueError):
+        LP._child_status_site('t', row, child, [dict(cur, node='rst_n_t31')])

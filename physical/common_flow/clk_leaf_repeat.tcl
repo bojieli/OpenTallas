@@ -212,6 +212,12 @@ proc clr_bal_guard {} {
       if {$dr > $rise} { set r [clr_root $d]; if {$r ne "" && $r ni $late} { lappend late $r } }
     }
   }
+  # P-REMOVE-BUFFERS-EMPTY-WIPES: stock remove_buffers given names that resolve to nothing removes EVERY buffer of the
+  # design (patch 60 fixes the tool in asap7lock-ot3+); restore only when every repeater name resolves, else keep them
+  if {[llength $undo] && [llength [get_cells -quiet $undo]] != [llength $undo]} {
+    puts "OT_CLK_LEAF_REPEAT grt bal restore SKIPPED: [llength [get_cells -quiet $undo]] of [llength $undo] repeaters resolve; repeaters kept"
+    set undo {}
+  }
   if {[llength $undo]} {
     global_route -start_incremental
     remove_buffers {*}$undo

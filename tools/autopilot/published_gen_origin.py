@@ -119,7 +119,7 @@ def seal(jobdir, rc):
 # source manifest and actual tool/input hashes bind that same source here.
 OPERATIONAL = {"dry_gen", "event", "root", "work", "hub", "gen_host", "hosts", "roam_hosts",
                "ot_run", "start_delay_s", "crit", "place_prefer", "place_spill", "place_threads",
-               "place_mem_gb", "gen_mem_gb", "bind_mem_gb", "lint_mem_gb", "geom_mem_gb", "src_overlay"}
+               "place_mem_gb", "gen_mem_gb", "bind_mem_gb", "lint_mem_gb", "geom_mem_gb", "src_overlay", "plan_visual_report_only"}
 
 
 def semantic_spec(sp):

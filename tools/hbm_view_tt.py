@@ -29,7 +29,7 @@ SCR_DEF = '/srv/opentallas-scratch2/scratch/claude/hbm-die/tt'
 
 
 def sh(host, cmd, **kw):
-    return subprocess.run(['ssh', host, cmd], capture_output=True, text=True, **kw)
+    return subprocess.run(['ssh', '-o', 'ConnectTimeout=20', '-o', 'BatchMode=yes', host, cmd], capture_output=True, text=True, **kw)
 
 
 def one(j):
@@ -67,7 +67,7 @@ puts "OT_TT_WS setup_ns=[sta::worst_slack_cmd max] hold_ns=[sta::worst_slack_cmd
 write_timing_model -library_name {name}_tt /w/{name}_tt.lib
 puts OT_EXPORT_DONE
 """
-    p = subprocess.run(['ssh', host, f'cat > {w}/export_tt.tcl'], input=tcl, text=True)
+    p = subprocess.run(['ssh', '-o', 'ConnectTimeout=20', '-o', 'BatchMode=yes', host, f'cat > {w}/export_tt.tcl'], input=tcl, text=True)
     r = sh(host, f"cd {w} && docker run --rm --memory=64g -v {base}:/in:ro -v {w}:/w openroad/orfs:asap7lock "
                  f"/OpenROAD-flow-scripts/tools/install/OpenROAD/bin/openroad -no_init -exit /w/export_tt.tcl > {w}/export_tt.log 2>&1; "
                  f"grep -E 'OT_TT_WS|OT_EXPORT_DONE|ERROR|Error' {w}/export_tt.log | tail -5")

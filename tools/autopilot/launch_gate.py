@@ -406,12 +406,17 @@ def mode(cfg, key, now=None):
     return "enforce"
 
 
-def private_goal(die, item, goal, hub=None, reader=None, log=print):
+def private_goal(die, item, goal, hub=None, reader=None, log=print, probe=False):
     """run-item (private kit): a route / finish / auto goal on a type with proven flags -> 'place' (OT_KPG_FULL=1 keeps it: an explicit
-    lane pilot).  Never raises; unreadable tables keep the goal."""
+    lane pilot).  probe=True (P-KPG-DEMOTES-PROBE-ROUTE, FABLE-FLOW-0447 4.24: the spec's gen env has OT_PROBE_THROUGH=1, an estimate-mode
+    kit that never signs off) keeps the goal: a probe route is the measurement the gate would otherwise withhold.  Never raises;
+    unreadable tables keep the goal."""
     try:
         g = str(goal or "auto").lower()
         if g not in ("route", "finish", "auto") or os.environ.get("OT_KPG_FULL") == "1":
+            return goal
+        if probe:
+            log(f"KPG-PROBE-THROUGH {die}/{item}: goal {g} kept (OT_PROBE_THROUGH=1: estimate-mode probe, never a sign-off)")
             return goal
         fl = flags(die, item, tables(die, reader=reader, hub=hub))
         pr = [f["rule"] for f in fl if f["proven"]]

@@ -1470,6 +1470,10 @@ def main():
             mpf_halo_um=pch_depth, strips=pch_strips), indent=1) + "\n")
     # register-on-every-pin synthesis hook of the closed kits (keep_pin_regs: distinct pin registers are not folded)
     shutil.copyfile(REPO / "physical/common_flow/ot_keep_regs.tcl", kd / "ot_keep_regs.tcl")
+    # TOOL-LECGUIDE 11-29 (COORD 506f8ff): guidance LEC is the default -- the synthesis-side record emitter rides
+    # with the hook (ot_keep_regs.tcl sources it when present; it writes lec_guidance_synth.jsonl beside 6_final.v)
+    for _lsg in ("ot_lec_synth_guidance.tcl", "ot_lec_synth_guidance.py"):
+        shutil.copyfile(REPO / "physical/common_flow" / _lsg, kd / _lsg)
     extra = ["export SYNTH_CANONICALIZE_TCL = /work/ot_keep_regs.tcl", "export OT_KEEP_PIN_REGS = 1",
              # implemented-netlist face registers (output flop clones, unused-input captures) + 1_synth.v for the gates
              "export POST_SYNTH_TCL = /work/core_face_post_synth.tcl", f"export OT_CORE_CLK = {ckb}",

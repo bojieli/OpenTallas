@@ -29,12 +29,15 @@ def _rects(t):
 
 
 def _cores(t):
+    """placed hard-core boxes: origin_um + track_offset_um (gen_phys.type_macros, die_trial.core_obs)"""
     out = []
     for hc in t.get("hard_cores", []) or []:
         if "origin_um" in hc and "outline_um" in hc:
             (ox, oy), (w, h) = hc["origin_um"], hc["outline_um"]
             if str(hc.get("orient", "R0")) in ("R90", "R270", "MXR90", "MYR90"):
                 w, h = h, w
+            dx, dy = hc.get("track_offset_um") or (0.0, 0.0)
+            ox, oy = ox + dx, oy + dy
             out.append((ox, oy, ox + w, oy + h))
     return out
 

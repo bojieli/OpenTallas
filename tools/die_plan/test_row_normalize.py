@@ -285,3 +285,170 @@ def test_legacy_sink_trials_keep_first_feasible_result(monkeypatch):
 
     monkeypatch.setattr(reset_tree, "pool_size", unsafe_pool)
     assert taps._solve_sink_grid(*args, parallel=True) == serial
+
+
+def _wp_plan(L=3000.0, regs=None):
+    return {"partition_types": {"T": {"internal_stations": [
+        {"from_um": [0, 0], "to_um": [L, 0], "regs_um": regs if regs is not None else [[L / 2, 0]], "bits": 8,
+         "launch": "core:u_a.x_d", "capture": "u_b.y", "conn": "core:u_a.x_d|core:u_b.y"}]}}}
+
+
+@pytest.fixture(autouse=True)
+def _wirepipe_scope_touched(monkeypatch, request):
+    if "wirepipe" in request.node.name:              # opt-in step: only its own tests turn it on
+        monkeypatch.setenv("OT_WIREPIPE", "1")
+    else:
+        monkeypatch.delenv("OT_WIREPIPE", raising=False)
+
+
+def test_wirepipe_default_scope_leaves_untouched_types_alone(monkeypatch):
+    import wire_pipe as WP
+    c = WP.load_calib()
+    base = _wp_plan(L=4 * WP.reach_um(c))
+    raw = copy.deepcopy(base)                         # QC row gates 11-29: a row gate must not rewrite types the row never touched
+    monkeypatch.delenv("OT_WIREPIPE_SCOPE", raising=False)
+    rep = RN.normalize_plan(base, raw, hooks=dict(NOHOOK, signed=set()), skip=("reprice", "legal", "tapname", "landremap", "retap"))
+    assert raw == base and "wirepipe" not in rep["steps"]
+
+
+def test_wirepipe_refuses_a_type_whose_new_stations_land_in_its_hard_core():
+    import wire_pipe as WP
+    c = WP.load_calib()
+    L = 4 * WP.reach_um(c)
+    raw = _wp_plan(L=L)
+    ref = copy.deepcopy(raw)
+    assert "T" in RN.step_wirepipe(ref, ["T"])                          # control: without a core the chain is staged
+    old = {tuple(p) for p in raw["partition_types"]["T"]["internal_stations"][0]["regs_um"]}
+    x, y = next(tuple(p) for p in ref["partition_types"]["T"]["internal_stations"][0]["regs_um"] if tuple(p) not in old)
+    raw["partition_types"]["T"]["hard_cores"] = [{"inst": "u_c", "origin_um": [x - 5, y - 5], "outline_um": [10, 10]}]
+    keep = copy.deepcopy(raw)
+    out = RN.step_wirepipe(raw, ["T"])
+    assert out["_refused_in_core"] == ["T"] and "T" not in out and raw == keep
+
+
+def test_wirepipe_scope_all_is_opt_in(monkeypatch):
+    monkeypatch.setenv("OT_WIREPIPE_SCOPE", "all")
+    import wire_pipe as WP
+    c = WP.load_calib()
+    base = _wp_plan(L=4 * WP.reach_um(c))
+    raw = copy.deepcopy(base)                         # no row touched T: scope all still stages it
+    rep = RN.normalize_plan(base, raw, hooks=dict(NOHOOK, signed=set()), skip=("reprice", "legal", "tapname", "landremap", "retap"))
+    assert rep["wirepipe_scope"] == "all" and "T" in rep["steps"]["wirepipe"]
+
+
+def test_wirepipe_is_off_by_default(monkeypatch):
+    import wire_pipe as WP
+    c = WP.load_calib()
+    base, raw = _wp_plan(L=100.0), _wp_plan(L=4 * WP.reach_um(c))
+    keep = copy.deepcopy(raw)
+    monkeypatch.delenv("OT_WIREPIPE", raising=False)
+    rep = RN.normalize_plan(base, raw, hooks=dict(NOHOOK, signed=set()), skip=("reprice", "legal", "tapname", "landremap", "retap"))
+    assert raw == keep and "wirepipe" not in rep["steps"]
+
+
+def test_wirepipe_opt_in_stages_a_long_touched_chain():
+    import wire_pipe as WP
+    c = WP.load_calib()
+    base = _wp_plan(L=100.0)
+    raw = _wp_plan(L=4 * WP.reach_um(c))                         # the row lengthened the chain: it needs more stations
+    rep = RN.normalize_plan(base, raw, hooks=dict(NOHOOK, signed=set()), skip=("reprice", "legal", "tapname", "landremap", "retap"))
+    assert "T" in rep["steps"]["wirepipe"]
+    assert len(raw["partition_types"]["T"]["internal_stations"][0]["regs_um"]) == WP.stages_needed(4 * WP.reach_um(c), c)
+
+
+def test_wirepipe_skips_signed_and_env_off(monkeypatch):
+    import wire_pipe as WP
+    c = WP.load_calib()
+    base = _wp_plan(L=100.0)
+    raw = _wp_plan(L=4 * WP.reach_um(c))
+    keep = copy.deepcopy(raw)
+    rest = ("reprice", "legal", "tapname", "landremap", "retap")
+    rep = RN.normalize_plan(base, raw, hooks=dict(NOHOOK, signed={"T"}), skip=rest)
+    assert raw == keep and rep["steps"]["wirepipe"] == {} and rep["wirepipe_signed_skipped"] == ["T"]
+    monkeypatch.setenv("OT_WIREPIPE", "0")
+    rep = RN.normalize_plan(base, raw, hooks=dict(NOHOOK, signed=set()), skip=rest)
+    assert raw == keep and "wirepipe" not in rep["steps"]
+
+
+def test_signed_names_reads_counter_cache_for_the_die(tmp_path):
+    p = tmp_path / "c.json"
+    p.write_text(json.dumps({"plans": {"a": {"die": "kv", "signed_types": {"t1": []}}, "b": {"die": "qc", "signed_types": {"t2": []}}}}))
+    assert RN.signed_names({"die": "kv"}, p) == {"t1"}
+    assert RN.signed_names({"die": {"name": "kv", "outline_um": [1, 1]}}, p) == {"t1"}   # the plan form: die object
+    assert RN.signed_names({}, p) == {"t1", "t2"}
+    assert RN.signed_names({}, tmp_path / "missing.json") == set()
+
+
+# ------------------------------------------------------------------ APPLY-ROW 11-29: one entry point, the order is the code's
+def _apply_row_env(tmp_path, monkeypatch, fail=None):
+    calls = []
+    base = tmp_path / "base.json"
+    base.write_text(json.dumps({"partition_types": {"T": {"x": 1}}}))
+    ops = tmp_path / "row.ops.json"
+    ops.write_text(json.dumps({"ops": [{"op": "replace", "path": "/partition_types/T/x", "old": 1, "value": 2}]}))
+
+    def fake_norm(braw, raw, tree, base_path, plan_path, skip=()):
+        calls.append(("plan", raw["partition_types"]["T"]["x"]))
+        return dict(touched_types=["T"], changed=["reprice"], steps={}, seconds=0)
+
+    def fake_bind(tree, cmd, plan, bind_out, mem, asbuilt=None, extra=()):
+        calls.append((cmd, json.loads(Path(plan).read_text())["partition_types"]["T"]["x"], tuple(extra)))
+        return 3 if cmd == fail else 0
+
+    def fake_tables(plan, tree, asbuilt, bus_groups, **kw):
+        calls.append(("tables", Path(bus_groups).name))
+        return dict(rc=0, r8="R8 tables current (1)", fixed={})
+
+    monkeypatch.setattr(RN, "normalize_plan", fake_norm)
+    monkeypatch.setattr(RN, "run_bind", fake_bind)
+    monkeypatch.setattr(RN, "normalize_tables", fake_tables)
+    argv = ["apply-row", "--base", str(base), "--ops", str(ops), "--out", str(tmp_path / "plan.json"), "--tree", str(tmp_path),
+            "--asbuilt", "ab.json", "--bind-out", str(tmp_path / "b"), "--report", str(tmp_path / "rep.json")]
+    return calls, argv
+
+
+def test_apply_row_runs_every_stage_in_order(tmp_path, monkeypatch):
+    calls, argv = _apply_row_env(tmp_path, monkeypatch)
+    assert RN.main(argv) == 0
+    assert [c[0] for c in calls] == ["plan", "elab", "r8-prepass", "tables", "bind"]
+    assert calls[0][1] == 2                                                   # the row ops landed before NORMALIZE
+    assert calls[1][1] == calls[2][1] == 2                                    # the bind head reads the normalized plan
+    assert calls[3][1] == "bus_groups.json" and calls[4][2] == ("--strict", "--all-gaps")
+    rep = json.loads((tmp_path / "rep.json").read_text())
+    assert [s["stage"] for s in rep["stages"]] == list(RN.ROW_STAGES)
+
+
+def test_apply_row_stops_at_the_first_failed_stage(tmp_path, monkeypatch):
+    calls, argv = _apply_row_env(tmp_path, monkeypatch, fail="r8-prepass")
+    assert RN.main(argv) == 3
+    assert [c[0] for c in calls] == ["plan", "elab", "r8-prepass"]            # no tables / bind on a failed head
+
+
+def test_apply_row_no_bind_stops_after_tables(tmp_path, monkeypatch):
+    calls, argv = _apply_row_env(tmp_path, monkeypatch)
+    assert RN.main(argv + ["--no-bind"]) == 0
+    assert [c[0] for c in calls] == ["plan", "elab", "r8-prepass", "tables"]
+
+
+def test_r8_prepass_on_unnormalized_plan_names_apply_row(monkeypatch, capsys):
+    import argparse
+    import bind
+
+    def head(a, report_open_inputs=True):
+        raise ValueError("native stations sl_W5_hc0__cwn0: fixed_cycles must equal source 3 + destination 2 + receiver soft 0")
+
+    monkeypatch.setattr(bind, "_bind_through_landings", head)
+    monkeypatch.delenv("OT_APPLY_ROW", raising=False)
+    assert bind.cmd_r8_prepass(argparse.Namespace()) == 2
+    out = capsys.readouterr().out
+    assert "plan not normalized" in out and "row_normalize.py apply-row" in out
+    monkeypatch.setenv("OT_APPLY_ROW", "1")
+    assert bind.cmd_r8_prepass(argparse.Namespace()) == 2
+    assert "WAS normalized" in capsys.readouterr().out
+
+    def other(a, report_open_inputs=True):
+        raise ValueError("internal station references unknown bus x")
+
+    monkeypatch.setattr(bind, "_bind_through_landings", other)
+    with pytest.raises(ValueError):                                           # other head errors are not relabelled
+        bind.cmd_r8_prepass(argparse.Namespace())

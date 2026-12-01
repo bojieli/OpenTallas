@@ -110,3 +110,14 @@ class CoreLinkPipe(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_lp_even_never_moves_a_firm_seat():
+    # C-FIRM-RESIZE-ORIGIN (KV-HOLD 11-29): OT_RELAY_SITES places plan relay_sites FIRM; lp_put used to setLocation them -> ODB-0359
+    from pathlib import Path as _P
+    src = (_P(__file__).resolve().parent / "lp_even.tcl").read_text()
+    body = src[src.index("proc lp_put"):]
+    guard = body.index("getPlacementStatus")
+    assert "FIRM" in body[guard:guard + 80] and "LOCKED" in body[guard:guard + 80]
+    assert guard < body.index("$inst setLocation")                     # the status check comes before any move
+    assert "firm_kept" in src                                       # the count is logged

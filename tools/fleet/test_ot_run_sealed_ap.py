@@ -80,7 +80,7 @@ def test_route_is_sealed_with_declared_inputs(tmp_path, monkeypatch):
     assert out[out.index("--") + 1:] == ap_argv()[ap_argv().index("--") + 1:]           # the command is unchanged
     s = spec_of(out)
     assert s["name"] == "ot_s81sl_leaf__t25-route" and s["work"] == {"at": K, "seed": [{"path": K}]}
-    assert s["inputs"][0] == {"path": META["dir"], "at": META["dir"]}                    # bundle on the host: no fetch
+    assert s["inputs"][0] == {"path": META["dir"], "at": META["dir"], "host": "hub"}      # read locally when present, else fetched from the hub
     assert {"path": R} in s["inputs"] and {"path": "/srv/x/child_rec"} in s["inputs"]
     assert "BUNDLE_OK" not in json.dumps(s["inputs"])
     assert s["tools_sha256"] == META["sha256"] and s["return"] == {"to": K, "paths": ["."]}

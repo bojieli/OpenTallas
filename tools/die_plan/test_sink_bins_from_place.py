@@ -26,3 +26,9 @@ def test_only_die_clock_nets():
     r = re.compile(SB.NET_RE)
     assert r.match("clk") and r.match("clk_t12")
     assert not r.match("fclk_in_0") and not r.match("clk_c0") and not r.match("clk_t1_buf")
+
+
+def test_follow_dump_is_opt_in():
+    assert SB.dump_tcl() == SB.TCL and SB.dump_tcl("") == SB.TCL
+    t = SB.dump_tcl(SB.FOLLOW_RE)
+    assert t.startswith(SB.TCL) and "follow.tsv" in t and SB.FOLLOW_RE in t and "@FOLLOW_RE@" not in t and t.count("{") == t.count("}")

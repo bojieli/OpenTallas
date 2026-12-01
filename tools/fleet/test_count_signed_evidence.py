@@ -49,16 +49,18 @@ def test_local_and_remote_counter_measurement(record, want):
     {'checks': {'probe_through': {'verdict': 'FAIL'}}},
     {'reasons': ['probe_through: FAIL probe kit']},
 ])
-def test_probe_cannot_count_even_with_passing_measurements(marker):
+def test_probe_with_passing_measurements_counts(marker):
+    """OWNER rule 11-29 ~22:20: the probe mark is metadata; the record counts exactly as the unmarked one does."""
+    plain = signoff()
     record = signoff()
     record['checks'].update(marker.get('checks', {}))
     record.update({k: v for k, v in marker.items() if k != 'checks'})
-    assert not counts_signed(record)
-    assert not archive_record_counts(record, declared_minimal=True)
-    assert not counts_signed(dict(record, profile='legacy'))
+    assert counts_signed(record) is counts_signed(plain) is True
+    assert archive_record_counts(record, declared_minimal=True)
+    assert counts_signed(dict(record, profile='legacy')) is counts_signed(dict(plain, profile='legacy'))
     remote = {}
     exec(PROV_PY, remote)
-    assert not remote['counts_signed'](record)
+    assert remote['counts_signed'](record)
 
 
 def test_archive_counts_only_matching_measured_record(tmp_path, monkeypatch):
@@ -128,3 +130,11 @@ def test_exact_odb_revocation_preserves_a_later_same_name_replacement(tmp_path, 
     gate = Gate(path, root, now=100, coord=coord)
     assert gate.index[('qwen_compute', 'coll_ucie')]['sha256'] == odb_new
     assert ('qwen_compute', 'coll_ucie__legalrows_1117') not in gate.index
+
+
+def test_a_recorded_known_defect_never_counts():
+    rec = dict(signoff(), known_defect="C-X")
+    assert not counts_signed(rec) and not archive_record_counts(rec, declared_minimal=True)
+    remote = {}
+    exec(PROV_PY, remote)
+    assert not remote["counts_signed"](rec)

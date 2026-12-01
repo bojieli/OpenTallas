@@ -90,7 +90,7 @@ def main():
         dest = a.work / Path(p).name
         dest.write_bytes((ROOT/p).read_bytes()); sources.append(dest); pins[p] = sha(dest)
     assert len({s.name for s in sources}) == len(sources)
-    ssh = ['ssh','-i',str(a.ssh_key),a.host]
+    ssh = ['ssh', '-o', 'ConnectTimeout=20', '-o', 'BatchMode=yes','-i',str(a.ssh_key),a.host]
     scp = ['scp','-q','-i',str(a.ssh_key)]
     def remote(command):
         return subprocess.check_output(ssh+[command],text=True)

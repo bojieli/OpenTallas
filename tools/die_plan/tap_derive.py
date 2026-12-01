@@ -19,7 +19,7 @@ from placement_obstacles import placement_boxes
 import row_normalize
 import schema
 from sink_bins_compose import compose_bins
-from tap_class_census import largest_groups
+from tap_class_census import kit_gate, largest_groups
 import tap_split
 import taps
 
@@ -49,6 +49,18 @@ def _load_max(sites, bins):
     return points, float(load.max()), float(span.max())
 
 
+def _box_max(sites, points, bin_um):
+    """P-TAP-MODEL-UNDERREAD (report only): the max per-tap W + H box of the nearest-tap assignment, the OT_TAP_SPAN metric CTS reports.
+    max_span (above) is the farthest sink-to-tap DISTANCE, which reads 1.4-2.3x below the box on the same assignment.  Bins are bin
+    centres, so each axis may be up to one bin wider: + 2 * bin_um makes it an upper bound of the sink box."""
+    asg, _, _ = tap_split.nearest(sites, points)
+    best = 0.0
+    for j in np.unique(asg):
+        p = points[asg == j]
+        best = max(best, float(np.ptp(p[:, 0]) + np.ptp(p[:, 1])))
+    return round(best + 2.0 * float(bin_um), 1)
+
+
 def _split(plan, tn, points, cap, target, span):
     tile = plan.types[tn]
     clock = tile["clock"]
@@ -61,15 +73,23 @@ def _split(plan, tn, points, cap, target, span):
             return tap_split.explicit_legalize(tile, x, y, taken + core)
         return schema.tap_clear(tile, x, y, taken, strict=True)[:2]
 
-    return tap_split.split_type(sites, fixed, points, legalize, cap=cap, target=target,
-                                far_added=span, far_grid=span, split_above=cap)
+    new, info = tap_split.split_type(sites, fixed, points, legalize, cap=cap, target=target,
+                                     far_added=span, far_grid=span, split_above=cap)
+    if max(info["load"]) > cap:         # C-TAP-LOAD: hot taps in a macro slot: seat taps on legal sites the sinks choose
+        cur = list(sites) + [(f"@{i}", a, b) for i, (a, b) in enumerate(new)]
+        extra, info = tap_split.refine_blocked(cur, points, legalize, cap=cap)
+        new = list(new) + extra
+    return new, info
 
 
 def _plan_type(raw, plan, tn, manifest, entry, bins_dir, tree, cap, target, span):
     tile = raw["partition_types"][tn]
     clock = tile.get("clock") or {}
+    if cap is None:         # C-TAP-LOAD 11-27: the plan's own per-type tap cap (what the kit applies), never a tool constant
+        cap = kit_gate(tile)[0]
+        target = min(target, cap)
     mode = clock.get("tap_mode", "grid")
-    report = {"mode": mode}
+    report = {"mode": mode, "cap": cap}
     if tile.get("hard") or not clock or mode not in {"grid", "grid+explicit", "explicit", "density"}:
         return dict(report, status="unsupported clock form"), False
     if entry["footprint_sha256"] != footprint_digest(tile):
@@ -101,7 +121,8 @@ def _plan_type(raw, plan, tn, manifest, entry, bins_dir, tree, cap, target, span
     )[0]
     points, load_before, span_before = _load_max(sites, doc["bins"])
     report.update(placed_kit=native.get("placed_kit"), max_sinks_before=load_before,
-                  max_span_before_um=span_before, row_sinks=composition["added"])
+                  max_span_before_um=span_before, row_sinks=composition["added"],
+                  max_box_wh_before_um=_box_max(sites, points, doc.get("bin_um", 10.8)))
     if load_before <= cap and span_before <= span:
         return dict(report, status="within limits"), False
 
@@ -135,8 +156,12 @@ def _plan_type(raw, plan, tn, manifest, entry, bins_dir, tree, cap, target, span
     return dict(report, status="derive", new_taps=len(new_sites) if new_sites is not None else None), True
 
 
-def derive(raw, plan_path, tree, manifest, *, cap=5000, target=1000, span=300.0, bins_dir=None):
-    """Apply eligible tap derivations and return the types and per-type diagnostics."""
+def derive(raw, plan_path, tree, manifest, *, cap=None, target=1000, span=300.0, bins_dir=None):
+    """Apply eligible tap derivations and return the types and per-type diagnostics.
+
+    cap=None (default): each type is judged and re-solved against its OWN plan tap cap (kit_gate: OT_TAP_MAX_SINKS, else
+    clock.tap_max_sinks, else 1500 density / 3000 grid; 1000 on the QC types), the target clamped to it.  An int forces one
+    constant for every type (the old default was 5000, which called 3.9-4.6k taps 'within limits' on 1000-cap types)."""
     plan_path, tree, manifest = Path(plan_path), Path(tree).resolve(), Path(manifest).resolve()
     # a proof run may publish composed bins outside the (shared, read-only) tree; the plan then names them relative to it
     if bins_dir:
@@ -147,7 +172,7 @@ def derive(raw, plan_path, tree, manifest, *, cap=5000, target=1000, span=300.0,
     entries = json.loads(manifest.read_text())
     if not isinstance(entries, dict):
         raise ValueError("expected a type-to-placed-bins manifest")
-    if not 0 < target <= cap or span <= 0:
+    if cap is not None and not 0 < target <= cap or span <= 0:
         raise ValueError("target must be positive and within cap, with positive span")
     selected = []
     report = {}
@@ -168,7 +193,7 @@ def derive(raw, plan_path, tree, manifest, *, cap=5000, target=1000, span=300.0,
     return selected, report
 
 
-def density_results(raw, plan_path, tree, selected, *, cap=5000, span=300.0):
+def density_results(raw, plan_path, tree, selected, *, cap=None, span=300.0):
     """Check the final density sites after the standard name/geometry normalize."""
     plan_path = Path(plan_path).resolve()
     report = {}
@@ -179,8 +204,11 @@ def density_results(raw, plan_path, tree, selected, *, cap=5000, span=300.0):
             if clock.get("tap_mode") != "density":
                 continue
             path = taps.input_path(clock["sink_bins_file"], plan_path.parent, tree)
-            bins = json.loads(path.read_text())["bins"]
-            _, load, far = _load_max(schema.tap_grid(plan, tn), bins)
-            report[tn] = dict(max_sinks_after=load, max_span_after_um=far,
-                              within_limits=load <= cap and far <= span)
+            bdoc = json.loads(path.read_text())
+            sites = schema.tap_grid(plan, tn)
+            points, load, far = _load_max(sites, bdoc["bins"])
+            tcap = kit_gate(plan.types[tn])[0] if cap is None else cap
+            report[tn] = dict(max_sinks_after=load, max_span_after_um=far, cap=tcap,
+                              within_limits=load <= tcap and far <= span,
+                              max_box_wh_after_um=_box_max(sites, points, bdoc.get("bin_um", 10.8)))
     return report

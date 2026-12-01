@@ -63,14 +63,14 @@ def long_hops(P, lim, lane_rx=None, lids=None):
     return out
 
 
-def bump_latency(raw, lids, n):
+def bump_latency(raw, lids, n, crossings=lambda lid: 1):
     for lid in lids:
         r = raw["latency"]["lanes"].get(lid)
         if r is None:
             continue
         for f in ("stations", "cycles", "natural"):
             if f in r:
-                r[f] = int(r[f]) + n
+                r[f] = int(r[f]) + n * crossings(lid)
 
 
 def touching_hops(P, lids, tn, sn):
@@ -137,6 +137,9 @@ def fix_slot(P, raw, tn, sn, lim, max_add, rec):
     t = raw["partition_types"][tn]
     s = next(x for x in t["ft_slots"] if x["name"] == sn)
     lids = SF.slot_lanes(P, tn, sn)
+
+    def cross(lid):
+        return SF.slot_crossings(P, lid, tn, sn)
     k0 = int(s.get("stations", 1)); keep = json.dumps(s)
     lat_keep = {l: json.dumps(raw["latency"]["lanes"][l]) for l in lids if l in raw["latency"]["lanes"]}
 
@@ -185,7 +188,7 @@ def fix_slot(P, raw, tn, sn, lim, max_add, rec):
                 if not append_station(t, s, SF.out_point(P, tn, s)):
                     restore(); rec["why"] = "no legal site for an appended station"
                     return False
-                added += 1; bump_latency(raw, lids, 1)
+                added += 1; bump_latency(raw, lids, 1, cross)
                 continue
             else:                                                 # source / in pin -> station jb
                 j = None
@@ -196,9 +199,9 @@ def fix_slot(P, raw, tn, sn, lim, max_add, rec):
             if not insert_station(t, s, j):
                 restore(); rec["why"] = f"no legal site between stations {j} and {j + 1}"
                 return False
-            added += 1; bump_latency(raw, lids, 1)
+            added += 1; bump_latency(raw, lids, 1, cross)
     if not s.get("regs_um") and added:
-        bump_latency(raw, lids, added)
+        bump_latency(raw, lids, added, cross)
     th = touching_hops(P, lids, tn, sn)
     rec.update(stations_after=int(s["stations"]), added=int(s["stations"]) - k0,
                worst_after=round(max(h for h, *_ in th), 1) if th else 0.0, lane_rows=lids if s["stations"] != k0 else [])

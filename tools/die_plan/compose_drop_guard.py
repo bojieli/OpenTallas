@@ -171,14 +171,28 @@ def load_drop_list(fn):
         return load_drop_list_lines(f)
 
 
+def literal_pat(path):
+    """the fnmatch pattern that matches exactly `path` (flow review 1447: a path with '[' never matched itself, so 199 SU_C tap
+    drops stayed unnamed): every fnmatch special is wrapped in a one-character class"""
+    return "".join(f"[{c}]" if c in "*?[]" else c for c in path)
+
+
 def intended(kind, path, pats):
-    return any((k is None or k == kind or (k == "DROP" and kind == "ROW-DROP")) and fnmatch.fnmatchcase(path, p)
+    """a literal line equal to the path (drop lists emitted before the escape) or a fnmatch pattern matching it"""
+    return any((k is None or k == kind or (k == "DROP" and kind == "ROW-DROP")) and (path == p or fnmatch.fnmatchcase(path, p))
                for k, p in pats)
 
 
 def group(path):
     parts = path.replace("[", ".[").split(".")
     return ".".join(parts[:3] if parts[0] in ("partition_types", "sidecar:collector") else parts[:2])
+
+
+SEALED_KEY = "compose_drop_list"     # P-COMPOSE-DROP-FORM: the plan's own sealed drop list; compose rewrites it, so it is never a finding itself
+
+
+def _sealed(path):
+    return path == SEALED_KEY or path.startswith(SEALED_KEY + ".") or path.startswith(SEALED_KEY + "[")
 
 
 def guard(prev, new, history=(), rows=(), drop_pats=()):
@@ -189,7 +203,33 @@ def guard(prev, new, history=(), rows=(), drop_pats=()):
         found += [("REVERT", show(p), "to " + n) for p, n in reverts(pf, nf, [(n, flatten(h)) for n, h in history])]
     for name, base, row in rows:
         found += [(k, show(p), "row " + name) for k, p in row_check(base, row, new)]
-    return [(k, p, x, intended(k, p, drop_pats)) for k, p, x in found]
+    return [(k, p, x, intended(k, p, drop_pats)) for k, p, x in found if not _sealed(p)]
+
+
+def declared_pats(paths):
+    """drop-list patterns naming exactly these dotted paths and everything under them (a later row may re-add part of a container)"""
+    out = []
+    for p in paths:
+        lp = literal_pat(p)
+        out += [("DROP", lp), ("DROP", lp + ".*"), ("DROP", lp + "[[]*")]
+    return out
+
+
+def step_drops(before, after):
+    """dotted paths one compose step (a row) removed, at the highest missing level"""
+    return [show(p) for p in drops(before, after) if not _sealed(show(p))]
+
+
+def seal(prev, new, pats):
+    """P-COMPOSE-DROP-FORM: write NEW[compose_drop_list] = the declared drops of NEW vs PREV (drop-list lines, so the list is part of the
+    plan and its sha and travels with the sealed form) -> (named, unnamed).  Undeclared drops are never sealed: PRE COMPOSEDROP keeps
+    failing on them.  No declared drop -> the key is removed (a base plan's list never carries into the next compose)."""
+    new.pop(SEALED_KEY, None)
+    text, named, unnamed = emit_drop_list(prev, new, pats)
+    lines = [ln for ln in text.splitlines() if ln.startswith("DROP ")]
+    if lines:
+        new[SEALED_KEY] = lines
+    return named, unnamed
 
 
 SC_GROUPS = (("collector_local_sources", "local_sources", "name"), ("collector_children", "children", "index"))
@@ -300,9 +340,54 @@ def report(found, max_list=12):
     return lines, silent
 
 
-def findings_for_pre(prev, new, drop_list=None, level="WARN", max_list=6):
+def plan_drop_pats(new, plan_path=None):
+    """P-COMPOSE-DROP (QC-R3-TREERTL 11-27): intended drops a plan carries itself: plan key compose_drop_list (drop-list lines) and
+    the file <plan>.drop_list that compose emits next to the plan"""
+    pats = []
+    v = new.get("compose_drop_list") if isinstance(new, dict) else None
+    if isinstance(v, (list, tuple)):
+        pats += load_drop_list_lines([str(x) for x in v])
+    if plan_path:
+        cands = [str(plan_path) + s for s in (".drop_list", ".drop_list.txt")] + [os.path.join(os.path.dirname(str(plan_path)), "compose_drop_list.txt")]
+        for fp in cands:
+            if os.path.isfile(fp):
+                pats += load_drop_list(fp)
+    return pats
+
+
+def reanchored_types(prev, new):
+    """types whose reset_tree_anchor was re-derived (its inputs hashes changed) and still carries relays: a different relay set under the
+    new inputs is a re-solve, not a loss (QC 77f2: sle_ctl / slw_st_a_v2 / coll_ft relays renamed or re-picked by the new sink bins)"""
+    out = {}
+    if not isinstance(new, dict) or not isinstance(prev, dict):
+        return out
+    for tn, t in ((new or {}).get("partition_types") or {}).items():
+        a = (((prev or {}).get("partition_types") or {}).get(tn) or {}).get("clock", {}).get("reset_tree_anchor") if isinstance(t, dict) else None
+        b = (t.get("clock") or {}).get("reset_tree_anchor") if isinstance(t, dict) else None
+        if isinstance(a, dict) and isinstance(b, dict) and a.get("inputs") != b.get("inputs") and b.get("relays"):
+            out[tn] = {k: (a.get("inputs") or {}).get(k) for k in ("sink_bins", "ft_slots", "taps") if (a.get("inputs") or {}).get(k) != (b.get("inputs") or {}).get(k)}
+    return out
+
+
+def emit_drop_list(prev, new, intended_pats=()):
+    """-> (text, intended paths, unnamed paths): the explicit drop list of composing NEW from PREV.  Intended drops are drop-list lines
+    ('DROP <path>  # intended'); an unnamed drop is written as a comment ('#UNNAMED DROP <path>') so the list never names it and
+    COMPOSEDROP keeps failing until a row or a person names it"""
+    named, unnamed, why = [], [], {}
+    re_t = reanchored_types(prev, new)
+    for k, p, _x, ok in guard(prev, new, drop_pats=list(intended_pats)):
+        if k in ("DROP", "ROW-DROP"):
+            seg = p.split(".")
+            if not ok and len(seg) > 4 and seg[0] == "partition_types" and seg[1] in re_t and ".clock.reset_tree_anchor.relays." in p:
+                ok, why[p] = True, "re-anchored: inputs " + "/".join(sorted(re_t[seg[1]])) + " changed"
+            (named if ok else unnamed).append(p)
+    text = "".join(f"DROP {literal_pat(p)}  # {why.get(p, 'intended')}\n" for p in sorted(named)) + "".join(f"#UNNAMED DROP {p}\n" for p in sorted(unnamed))
+    return text, sorted(named), sorted(unnamed)
+
+
+def findings_for_pre(prev, new, drop_list=None, level="WARN", max_list=6, plan_path=None):
     """plan_gate_pre COMPOSEDROP: DROP findings of NEW vs the baseline plan, one line per group"""
-    found = guard(prev, new, drop_pats=load_drop_list(drop_list))
+    found = guard(prev, new, drop_pats=load_drop_list(drop_list) + plan_drop_pats(new, plan_path))
     lines, silent = report([f for f in found if not f[3]], max_list)
     if not silent:
         return []

@@ -88,3 +88,19 @@ def test_lane_hold_probe_lines_and_recovery_clears_the_file(tmp_path):
     D.HOSTS = ["epyc9"]
     D.main(post=False, now=NOW, pusher=lambda *a: None, stopper=lambda h: " X", clearer=lambda h: cleared.append(h))
     assert cleared == ["epyc9"]
+
+
+def test_die_class_is_exempt_from_the_fall_rate_hold_but_not_the_floor():
+    ok = {"a": row(100, 600), "b": row(400, 40)}
+    msgs = []
+    out, held = m.drop_eta(ok, 20, say=msgs.append, now=NOW, plan=True)       # plan=True: --priority plan/die or die_level_cmd (PREFER_DIE)
+    assert list(out) == ["a", "b"] and held == {}
+    assert any(x.startswith("ot-run: ADMIT die-class exempt from fall-rate hold") and "free 100 GB" in x and "600 GB/h" in x for x in msgs)
+    assert len(msgs) == 1                                                      # b is not falling into the floor: no line
+    out, held = m.drop_eta(ok, 20, now=NOW, plan=False)                        # other jobs still held
+    assert list(out) == ["b"] and list(held) == ["a"]
+
+
+def test_call_site_passes_the_die_class_flag():
+    src = open(os.path.join(os.path.dirname(__file__), "ot-run")).read()
+    assert "plan=bool(PREFER_DIE[0])" in src

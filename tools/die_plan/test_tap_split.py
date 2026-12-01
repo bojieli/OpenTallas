@@ -139,3 +139,44 @@ def test_explicit_legalize_leaves_obstacle_and_spacing(monkeypatch):
     x, y = TS.explicit_legalize(typ, 50.0, 50.0, [(20.0, 50.0)])
     assert TS.explicit_legal(typ, x, y, [(20.0, 50.0)]) and not (40 < x < 60 and 40 < y < 60)
     assert TS.explicit_legalize(typ, 80.0, 80.0, []) == (80.0, 80.0)
+
+
+# ---- C-TAP-LOAD 11-29: refine_blocked (tap-site legalizer for taps whose sinks sit in a macro slot)
+def slot_legalize(x, y, taken):
+    """a macro slot: x in [125, 700], y in [70, 130] is halo-blocked; a blocked point moves to the west end (125 side)."""
+    if 125 <= x <= 700 and 70 <= y <= 130:
+        return 120.0, y
+    return x, y
+
+
+def slot_pts(n=3000):
+    r = np.random.RandomState(3)
+    return np.column_stack([r.uniform(130, 690, n), np.full(n, 100.0), np.ones(n)])
+
+
+def test_refine_blocked_seats_taps_on_legal_sites_and_lowers_the_hot_tap():
+    taps = [("clk", 100.0, 100.0), ("clk_t1", 1500.0, 100.0)]
+    pts = slot_pts()
+    # split_type alone cannot lower the load: every centre inside the slot legalises to the west end
+    new0, info0 = TS.split_type(taps, 2, pts, slot_legalize, cap=1600, target=800, far_added=600, far_grid=900, split_above=1600)
+    assert max(info0["load"]) > 1600
+    cur = list(taps) + [(f"@{i}", a, b) for i, (a, b) in enumerate(new0)]
+    extra, info = TS.refine_blocked(cur, pts, slot_legalize, cap=1600)
+    assert extra and max(info["load"]) <= 1600
+    for x, y in extra:                 # every new tap is on a site the legalizer would not move
+        assert slot_legalize(x, y, []) == (x, y)
+
+
+def test_refine_blocked_leaves_a_tap_with_no_legal_improving_site():
+    taps = [("clk", 100.0, 100.0)]
+    pts = slot_pts(2000)
+    def all_blocked(x, y, taken):
+        return 0.0, 0.0
+    extra, info = TS.refine_blocked(taps, pts, all_blocked, cap=1000)
+    assert extra == [] and info["stuck"] == [0] and info["load"][0] == 2000.0
+
+
+def test_refine_blocked_noop_when_under_cap():
+    taps = [("clk", 100.0, 100.0)]
+    extra, info = TS.refine_blocked(taps, slot_pts(500), slot_legalize, cap=1000)
+    assert extra == [] and info["stuck"] == []

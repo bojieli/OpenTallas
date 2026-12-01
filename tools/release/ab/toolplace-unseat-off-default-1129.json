@@ -1,0 +1,12 @@
+{
+ "id": "toolplace-unseat-off-default-1129",
+ "knob": "OT_TOOLPLACE_UNSEAT",
+ "to": "0",
+ "scope": "gen_phys.toolplace_lines: OT_TOOLPLACE=1 no longer writes OT_TOOLPLACE_UNSEAT=1 (generator station / relay seats stay FIRM); opt in with gen env OT_TOOLPLACE_UNSEAT=1; the rest of the toolplace block is unchanged",
+ "ruling": "OWNER 11-29: switch off the defaults with measured harm; re-enable only after a measured improvement",
+ "evidence": {
+  "s81": "18/18 held slice_station kits with the release: stage buses 620-1026 um over the 580 um reach, post-place TT setup -415..-1871 ps; signed c085 siblings without it have none (HOLD-RELEASE 11-29 23:04)",
+  "qwen_compute": "5 of 6 new BAD kits carry the release with long buses (correlation, HOLD-RELEASE)"
+ },
+ "owner": "TOOL-DEFAULTS"
+}

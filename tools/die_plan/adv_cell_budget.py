@@ -16,6 +16,9 @@ projected synth cells of a soft type = max(content + slot overhead, retained kit
                                                                                    padded_data_storage_flops, else 5 x ring_width,
                                                                                    else 5 x (width + 64)  (t2 whole3: 19 landings
                                                                                    186,608 cells incl. their dsel / wen submodules)
+                      a band whose ring is a HARD child core (bands[].hard_core, a kv_cland / cl_* core) costs 0 here: its cells
+                      are in the core's own kit, not the soft top (KV-SPLIT 11-29: kv3_pv_v1n 16 of 30 bands hard, 196,800
+                      of the 199,720 landing cells; projected 460,106 vs 214,253 measured at pre_floorplan)
     relays            K_STAGE x sum(relay_depth[] bits x D)
   content: a measured whole-type content (cell_budget_modules.json "types", keyed by base type, slot terms excluded), else the
            soft contents[] (not a hard core instance) whose module has a measured count there ("modules": summed, "modules k/n"
@@ -26,8 +29,9 @@ projected synth cells of a soft type = max(content + slot overhead, retained kit
            only on a type without hard cores (with cores it counts their content).
   K_STAGE is 1.15 instead of 2 on types whose chains alternate polarity (dly_alt_pol, OT_DLY_CPL, OT_ST_QNALT).
 
-Flag: projected synth > FLAG_SYNTH (350k); place ~ synth x PLACE_GROWTH (1.28 measured floorplan -> place) against the 400k
-cap.  The line names the largest terms so the owner sees whether the slot (feed-through, landings) or the content is the lever.
+Flag: projected synth > FLAG_SYNTH (350k); place ~ synth x PLACE_GROWTH[die] against the 400k cap.  PLACE_GROWTH is the
+median stdcell-instance ratio 3_5_place_dp / 2_1_floorplan of the retained kits with > 100k floorplan cells (11-29 calibration,
+67 kits on epyc7/epyc8/intel1: KV 2.05 n6, QC 1.24 n21, S81 2.30 n31, HBM 2.60 n8, HEAD n1 -> pooled 2.06; the old 1.28 was low).  The line names the largest terms so the owner sees whether the slot (feed-through, landings) or the content is the lever.
 
     python3 -I tools/die_plan/adv_cell_budget.py PLAN.json [--types REGEX] [--all] [--json OUT]
 """
@@ -40,7 +44,8 @@ from pathlib import Path
 
 CHECK = "CELL-BUDGET"
 FLAG_SYNTH = 350_000
-PLACE_GROWTH = 1.28
+PLACE_GROWTH = 2.06          # pooled median place / floorplan instances, 67 retained kits > 100k (11-29); was 1.28
+PLACE_GROWTH_BY_DIE = {"qwen_kvsys": 2.05, "qwen_compute": 1.24, "s81": 2.30, "hbm": 2.60}   # per-die medians (n >= 6)
 CAP = 400_000
 K_STAGE = 2.0                 # DFF(QN) + INV per stage bit
 K_STAGE_ALT = 1.15            # alternating-polarity chains (KV dly_alt_pol, QC OT_DLY_CPL / OT_ST_QNALT): the INV per stage goes
@@ -113,10 +118,13 @@ def overhead(t):
             unsized += 1
     bands = (((t.get("clock") or {}).get("landing_contract") or {}).get("bands")) or {}
     narrow = bool((t.get("clock") or {}).get("landing_ring_narrow"))
-    land = sum(band_cells(b, narrow) for b in bands.values() if isinstance(b, dict)) if isinstance(bands, dict) else 0
+    bl = [b for b in bands.values() if isinstance(b, dict)] if isinstance(bands, dict) else []
+    hard_bands = [b for b in bl if b.get("hard_core")]            # the ring is a hard child core: its cells are not in this top
+    land = sum(band_cells(b, narrow) for b in bl if not b.get("hard_core"))
     rel = sum(_bits(r.get("bits")) * _i(r.get("D")) for r in t.get("relay_depth") or [] if isinstance(r, dict))
     return dict(ft_stations=round(k * ft), internal_stations=round(k * ist), landings=round(land),
-                relays=round(k * rel), stage_bits=ft + ist + rel, k_stage=k, n_landings=len(bands) if isinstance(bands, dict) else 0, unsized_ist=unsized)
+                relays=round(k * rel), stage_bits=ft + ist + rel, k_stage=k, n_landings=len(bl) - len(hard_bands),
+                n_hard_landings=len(hard_bands), unsized_ist=unsized)
 
 
 def load_modules(path=None):
@@ -179,7 +187,11 @@ def kit_cells(tn, cache_cells, now=None):
     return c, f"{name} {time.strftime('%m-%d %H:%M', time.localtime(t0))} {(last or {}).get('stage') or ''}".strip()
 
 
-def project(tn, t, modules, cache_cells=None, now=None):
+def growth(die=None):
+    return PLACE_GROWTH_BY_DIE.get(die or "", PLACE_GROWTH)
+
+
+def project(tn, t, modules, cache_cells=None, now=None, die=None):
     ov = overhead(t)
     slot = ov["ft_stations"] + ov["internal_stations"] + ov["landings"] + ov["relays"]
     cc, cword = content(tn, t, modules)
@@ -187,32 +199,73 @@ def project(tn, t, modules, cache_cells=None, now=None):
     kit, kit_name = kit_cells(tn, cache_cells, now)
     plan_cells = 0 if t.get("hard_cores") else _i(t.get("cells"))     # with hard cores type.cells counts their content too
     est, basis = struct, f"content {cc:,} ({cword}) + slot {slot:,}"
+    # content that no measurement covers (no type record, no module count) makes `struct` a slot-only LOWER BOUND: say so
+    unmeasured = (not cc) and any(isinstance(c, dict) and c.get("inst") not in {h.get("inst") for h in t.get("hard_cores") or [] if isinstance(h, dict)}
+                                  for c in t.get("contents") or [])
     if kit and kit > est:
         est, basis = kit, f"retained kit synth {kit:,} ({kit_name})"
     if plan_cells and plan_cells > est:
         est, basis = plan_cells, f"plan type.cells {plan_cells:,}"
-    return dict(type=tn, est=est, basis=basis, structural=struct, content=cc, content_basis=cword,
-                slot=slot, kit=kit, plan_cells=plan_cells or None, place=round(est * PLACE_GROWTH), **ov)
+    if unmeasured and est == struct:
+        basis += " [LOWER BOUND: soft content unmeasured, no kit synth count]"
+    return dict(type=tn, est=est, basis=basis, lower_bound=bool(unmeasured and est == struct), structural=struct, content=cc, content_basis=cword,
+                slot=slot, kit=kit, plan_cells=plan_cells or None, place=round(est * growth(die)), place_growth=growth(die), **ov)
+
+
+STATE_ENV = "OT_KIT_WAVE_STATE"
+STATE_DEFAULTS = ("~/coord/autopilot/kit_wave_state.json",)
+
+
+def state_cells(die, path=None):
+    """{type: {"last": {cells, t0, stage}}} of the newest measured synth count per type of this die, read from the kit-wave state
+    (the as-built counts every wave and private kit left: items[].cells = NATIVE_CELL_COUNT std cells excluding block macros).
+    The fallback of the estimator when the PRECHECK cells cache is absent (S81 c085 check: no cache on the host, module table
+    covers 0 of 38 modules, so content was 0 and kv_leaf t3 read 92.9k against a real 161.4k).  {} when the file is unreadable."""
+    cands = [path] if path else []
+    if os.environ.get(STATE_ENV):
+        cands.insert(0, os.environ[STATE_ENV])
+    cands += list(STATE_DEFAULTS)
+    for c in cands:
+        p = Path(os.path.expanduser(str(c))) if c else None
+        if not p or not p.is_file():
+            continue
+        try:
+            items = (json.loads(p.read_text()).get("items") or {})
+        except (OSError, ValueError):
+            continue
+        out = {}
+        for v in items.values():
+            if not isinstance(v, dict) or v.get("die") != die or not _i(v.get("cells")):
+                continue
+            ts = max([x for x in (v.get("t0"), v.get("t1"), v.get("ts"), v.get("updated"), v.get("t_end")) if isinstance(x, (int, float))] or [0])
+            cur = (out.get(v.get("item")) or {}).get("last") or {}
+            if not cur or ts >= cur.get("t0", 0):
+                out[v.get("item")] = {"last": {"cells": _i(v["cells"]), "t0": ts, "stage": str(v.get("status") or "state")}}
+        if out:
+            return out
+    return {}
 
 
 def _cache(cells_cache, die):
-    """{type: record} of this die from the PRECHECK cells cache (a path, a loaded cache dict, or None = the default file)."""
+    """{type: record} of this die from the PRECHECK cells cache (a path, a loaded cache dict, or None = the default file); when that
+    has nothing for the die, the kit-wave state counts (state_cells)."""
     if isinstance(cells_cache, dict):
         cache = cells_cache
     else:
         try:
             from adv_density import load_cache
         except ImportError:
-            return {}
+            return state_cells(die)
         cache, _ = load_cache(cells_cache)
-    return (((cache or {}).get("cells") or {}).get(die)) or {}
+    return (((cache or {}).get("cells") or {}).get(die)) or state_cells(die)
 
 
 def rows(raw, cells_cache=None, modules=None, types=None, everything=False, now=None):
     T = raw.get("partition_types") or {}
     placed = {p.get("type") for p in raw.get("partitions") or [] if isinstance(p, dict)}
     mods = load_modules() if modules is None else modules
-    cache = _cache(cells_cache, (raw.get("die") or {}).get("name"))
+    die = (raw.get("die") or {}).get("name")
+    cache = _cache(cells_cache, die)
     pat = re.compile(types) if types else None
     out = []
     for tn, t in T.items():
@@ -222,12 +275,13 @@ def rows(raw, cells_cache=None, modules=None, types=None, everything=False, now=
             continue
         if not everything and placed and tn not in placed:
             continue
-        out.append(project(tn, t, mods, cache, now))
+        out.append(project(tn, t, mods, cache, now, die))
     return out
 
 
 def _terms(r):
-    terms = [("ft stations", r["ft_stations"]), (f"{r['n_landings']} landings", r["landings"]),
+    hl = f" (+{r['n_hard_landings']} hard, 0)" if r.get("n_hard_landings") else ""
+    terms = [("ft stations", r["ft_stations"]), (f"{r['n_landings']} landings{hl}", r["landings"]),
              ("internal stations", r["internal_stations"]), ("relays", r["relays"]), ("content", r["content"])]
     return ", ".join(f"{k} {v:,}" for k, v in sorted(terms, key=lambda kv: -kv[1]) if v)
 
@@ -239,7 +293,11 @@ def findings(raw, plan_path, tree=None, cells_cache=None, **_kw):
     for r in hits:
         slot_word = f"; slot alone {r['slot']:,} ({_terms(r)})" if r["slot"] else ""
         out.append(f"WARN ADV-{CHECK} {r['type']}: projected {r['est']:,} synth cells > {FLAG_SYNTH:,} "
-                   f"(place ~{r['place']:,} vs {CAP:,} cap) from {r['basis']}{slot_word}")
+                   f"(place ~{r['place']:,} at x{r['place_growth']} vs {CAP:,} cap) from {r['basis']}{slot_word}")
+    lb = [r for r in rr if r.get("lower_bound")]
+    if lb:
+        out.append(f"WARN ADV-{CHECK} lower-bound: {len(lb)} of {len(rr)} soft types have soft content with no measured count and no kit synth count; "
+                   f"their estimates are slot-only lower bounds and cannot clear the {CAP:,} cap (measure one synth or extend cell_budget_modules.json)")
     if rr:
         slot_heavy = sum(1 for r in rr if r["slot"] > FLAG_SYNTH)
         out.append(f"WARN ADV-{CHECK} summary: {len(hits)} of {len(rr)} soft types projected over {FLAG_SYNTH:,} synth "

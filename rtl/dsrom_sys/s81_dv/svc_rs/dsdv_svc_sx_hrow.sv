@@ -336,5 +336,10 @@ module dsdv_svc_sx_hrow #(
     // -> the S-face fault pin flop was the worst reg->reg path, -64.7 ps); the sticky fault reports one cycle later.
     reg chk;
     always @(posedge ck or negedge rn) if (!rn) chk <= 1'b0; else chk <= mis || stray;
-    always @(posedge ck or negedge rn) if (!rn) fault <= 1'b0; else if (chk) fault <= 1'b1;
+    // FACE-SELFLOOP 11-29 (S81-INT-R3-SETTLE): the sticky state lives in an internal flop; the S-face fault pin flop only
+    // registers it (fault(t+1) = fault_s(t) | chk(t) = the old sticky fault, zero added cycles), so the port flop has no
+    // load besides the port chain (face_guard shared / self-loop).
+    reg fault_s;
+    always @(posedge ck or negedge rn) if (!rn) fault_s <= 1'b0; else if (chk) fault_s <= 1'b1;
+    always @(posedge ck or negedge rn) if (!rn) fault <= 1'b0; else fault <= fault_s | chk;
 endmodule

@@ -129,6 +129,11 @@ def test_drt_plateau_is_sticky_the_sle_fw_v2_jump_does_not_clear_it():
     assert nw.drt_plateau_evidence([9091, 7726, 31531, 11676, 8463]) == ""
 
 
+def test_drt_rise_spares_a_near_zero_run():
+    assert nw.drt_plateau_evidence([101705, 21496, 1128, 301, 41, 15, 10, 3, 11, 11]) == ""      # best 3: the ECO loop finishes it
+    assert nw.drt_plateau_evidence([101705, 21496, 1128, 301, 41, 21, 80, 80]).startswith("DRT-PLATEAU rise")   # best 21 > DRT_NEAR
+
+
 def test_lec_is_never_no_progress():
     assert nw.lec_exempt("lec", "NO-PROGRESS", "no new LEC file/log write for 7.0 h")[0] == "PROGRESS"
     assert nw.lec_exempt("lec", "PROGRESS", "x") == ("PROGRESS", "x")
@@ -160,6 +165,6 @@ def test_plateau_pass_posts_once_report_only(tmp_path, monkeypatch):
     out = nw.plateau_route_pass(rows, seen, NOW)
     assert sorted(c for _, c, _ in out) == ["RECOMMEND-CANCEL", "REPAIR"]
     p = posted(tmp_path)
-    assert any("PLATEAU-REPAIR [SMELL-WATCH -> QC-ALLFIX, QC-DRT-TAIL;" in x for x in p) and any("PLATEAU-RECOMMEND-CANCEL" in x and "FP-CONVERGE-QC" in x and "cancel recommended" in x for x in p)
+    assert any("PLATEAU-REPAIR [SMELL-WATCH -> QC-INT-R3, QC-DRT-TAIL;" in x for x in p) and any("PLATEAU-RECOMMEND-CANCEL" in x and "QC-INT-R3" in x and "cancel recommended" in x for x in p)
     assert nw.plateau_route_pass(rows, seen, NOW + 900) == []
     assert not (tmp_path / "autopilot/cancel_marks.tsv").exists()

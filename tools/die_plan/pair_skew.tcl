@@ -250,6 +250,23 @@ proc ot_ps_worst_role {pin role found} {
 # checks are disabled by constant). It is a capture endpoint, not a launch.
 # Require actual input/nonclock role, setup+hold checks and an EMPTY forward
 # edge report. A through arc, unknown report or reporter error remains held.
+# A latch D tied to a constant (QC-R3-LOCKUP 11-29: cbf_q00 lk tap q[379], TIELO)
+# still lists its "D -> Q Latch D to Q" arc, marked "Disabled by constant". It
+# launches nothing, so a report whose every forward arc carries that mark is
+# also capture-only. One enabled or otherwise disabled arc keeps it held.
+proc ot_ps_arcs_all_constant {report} {
+  set arcs 0; set dead 0; set open 0
+  foreach line [split $report \n] {
+    if {[string trim $line] eq ""} continue
+    if {![string match {[ \t]*} $line]} {
+      if {![string match {* -> *} $line]} {return 0}
+      incr arcs; set open 1
+    } elseif {$open && [string trim $line] eq "Disabled by constant"} {
+      incr dead; set open 0
+    }
+  }
+  return [expr {$arcs == $dead}]
+}
 proc ot_ps_capture_only_input {pin} {
   set name [get_full_name $pin]
   if {[dict exists $::ot_ps_nonlaunch_cache $name]} {return [dict get $::ot_ps_nonlaunch_cache $name]}
@@ -261,7 +278,7 @@ proc ot_ps_capture_only_input {pin} {
   if {$failed} {error "ot_ps_capture_only_input: report_edges failed for [get_full_name $pin]: $message"}
   # The pinned native reporter emits an empty string for no edges. Any
   # unrecognized nonempty output, including a possible through arc, is held.
-  set result [expr {[string trim $report] eq ""}]
+  set result [ot_ps_arcs_all_constant $report]
   dict set ::ot_ps_nonlaunch_cache $name $result
   return $result
 }

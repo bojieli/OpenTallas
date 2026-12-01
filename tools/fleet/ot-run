@@ -166,8 +166,17 @@ REMOTE_RUNNING_EXIT = 79   # OTRUN-ORPHAN 11-23: the client ended but its admitt
 NOTRUN_EXIT = 78   # FLOW-1700: every refusal before the unit starts ends with "NOT-RUN <reason>" on stderr and this status
 
 
+REPEAT_CTX = {}     # P-LAUNCH-SETUP-FAIL: set by main() once the command is known; a SETUP refusal then counts toward the repeat guard
+
+
 def not_run(reason, code=NOTRUN_EXIT):
     """one loud, greppable last line for a request that never started; ot_wait and lane scripts key on it"""
+    if REPEAT_CTX and str(reason).startswith("SETUP"):
+        try:
+            import ot_setup_repeat as _SR
+            _SR.record_death(REPEAT_CTX["key"], reason, REPEAT_CTX["rt"], _SR.signature(REPEAT_CTX["cmd"], REPEAT_CTX["d"], reason))
+        except Exception:
+            pass
     if _OTS is not None and hasattr(_OTS, "set_refusal"):
         _OTS.set_refusal(reason)
     print(f"NOT-RUN {reason}", file=sys.stderr, flush=True)
@@ -175,14 +184,14 @@ def not_run(reason, code=NOTRUN_EXIT):
 
 
 
-HOSTS = ["epyc2", "intel1", "localhost", "epyc7", "epyc8", "epyc9", "epyc10", "epyc11", "epyc12"]   # ONBOARD-EPYC10 11-13: epyc10 (Cherry 1062383 civil-redfish, 2x EPYC 7443 96T/1 TB). ONBOARD-4 11-10: epyc8 (Cherry 1058642 outgoing-giraffe, EPYC 7443 Zen 3, 96T/1 TB). KW-FIX-44 11-09 17:2x: epyc6 removed (terminated 17:17, Cherry DELETE 204; revert ot-run.bak-kw44-e6gone-1109). # KW-FIX-43 11-09: epyc5 removed (terminated 11:13). ONBOARD-4 11-09: epyc7 (Cherry 1058886 loved-redfish, EPYC 7443 Zen 3, 96T/1 TB). ONBOARD-2 11-05: epyc5 + epyc6 (EPYC 9554P, OWNER-rented). HUB_SELF_1101 (FLOW-21): the hub is intel2 = localhost; listing intel2 too made a second, unreachable copy of the hub (ssh intel2 from intel2 fails: "intel2 unreachable" in --status, 11-01 13:19). FLEET-NEW3 2026-10-24: new fleet after the rtx-pro coordinator loss (ssh aliases; measured in docs/FLEET.md).  Before: ["ot-epyc7", "ot-epyc9", "ot-gold2", "ot-gold1", "ot-pve1", "ot-agidock128"] (all gone 2026-10-23). ot-epyc5 added 2026-10-18 (FLEET-EPYC5); ot-epyc6/7 2026-10-19 (FLEET-NEW); ot-epyc8 2026-10-19 (FLEET-NEW2)
+HOSTS = ["epyc2", "intel1", "localhost", "epyc7", "epyc8", "epyc9", "epyc10", "epyc13"]   # ONBOARD-EPYC10 11-13: epyc10 (Cherry 1062383 civil-redfish, 2x EPYC 7443 96T/1 TB). ONBOARD-4 11-10: epyc8 (Cherry 1058642 outgoing-giraffe, EPYC 7443 Zen 3, 96T/1 TB). KW-FIX-44 11-09 17:2x: epyc6 removed (terminated 17:17, Cherry DELETE 204; revert ot-run.bak-kw44-e6gone-1109). # KW-FIX-43 11-09: epyc5 removed (terminated 11:13). ONBOARD-4 11-09: epyc7 (Cherry 1058886 loved-redfish, EPYC 7443 Zen 3, 96T/1 TB). ONBOARD-2 11-05: epyc5 + epyc6 (EPYC 9554P, OWNER-rented). HUB_SELF_1101 (FLOW-21): the hub is intel2 = localhost; listing intel2 too made a second, unreachable copy of the hub (ssh intel2 from intel2 fails: "intel2 unreachable" in --status, 11-01 13:19). FLEET-NEW3 2026-10-24: new fleet after the rtx-pro coordinator loss (ssh aliases; measured in docs/FLEET.md).  Before: ["ot-epyc7", "ot-epyc9", "ot-gold2", "ot-gold1", "ot-pve1", "ot-agidock128"] (all gone 2026-10-23). ot-epyc5 added 2026-10-18 (FLEET-EPYC5); ot-epyc6/7 2026-10-19 (FLEET-NEW); ot-epyc8 2026-10-19 (FLEET-NEW2)
 # HOST ROLES (FLEET-NEW 2026-10-19): ot-epyc7 is 2x EPYC 7443 (Zen 3, slower per thread).  A "throughput" host takes
 # tile gates / routes / benches FIRST (while its projected load <= 1.0 x cores); die-level jobs (--priority die / DIE_RE:
 # die chains, die STA) go to the other hosts and use a throughput host only when no other host admits them.
 # "smalldisk" (FLEET-NEW2 2026-10-19: ot-epyc8 has only 2x 1 TB NVMe in RAID1, ~820 GB): die-level jobs (huge die-chain
 # scratch) skip it while another host qualifies; other work places normally.  ot-epyc9 (2x EPYC 7543, Zen 3) joins as
 # "throughput" when it is provisioned.
-HOST_ROLE = {"epyc2": "normal", "epyc7": "normal", "epyc8": "normal", "epyc9": "normal", "epyc10": "normal", "epyc11": "normal", "epyc12": "normal", "intel1": "normal", "intel2": "normal", "localhost": "normal", "ot-epyc7": "throughput", "ot-epyc8": "smalldisk", "ot-epyc9": "throughput", "ot-gold1": "normal", "ot-gold2": "normal"}
+HOST_ROLE = {"epyc2": "normal", "epyc7": "normal", "epyc8": "normal", "epyc9": "normal", "epyc10": "normal", "epyc13": "normal", "intel1": "normal", "intel2": "normal", "localhost": "normal", "ot-epyc7": "throughput", "ot-epyc8": "smalldisk", "ot-epyc9": "throughput", "ot-gold1": "normal", "ot-gold2": "normal"}
 # 2026-10-24 COORD (owner order): old-fleet nvme0n1 wiped -> /srv/opentallas-scratch2 (intel1/intel2 3.4 TB, epyc2 879 GB); intel1/intel2 no longer smalldisk.
 # FLEET-NEW3 2026-10-24: epyc2 (2x EPYC 7543) / epyc3 (2x EPYC 7443; RETIRED by the owner 2026-10-25 ~20:15, removed from every table) are the die-level hosts (normal); intel1/intel2
 # (2x Xeon Gold 6330, ~400 GB root disk) are smalldisk; localhost (EPYC 9754, shared with ~10 agent sessions) is "coord":
@@ -433,6 +442,338 @@ if script and script.endswith(".py"):
                     miss.append(r)
             if miss:
                 out.append(["warn", "script %s imports %s: on no sys.path, beside the script or under --dir (ModuleNotFoundError unless it extends sys.path)" % (script, ", ".join(miss[:6]))])
+# P-LAUNCH-SETUP-FAIL b9: an absolute script path (bash/sh/python3, only the first script token) under --dir or /srv that does not exist and is
+# not written by an earlier part of the same shell line (> f, >> f, tee f, cp/mv/install ... f) is a SETUP death in waiting
+import re as _re
+_sh = None
+if toks and os.path.basename(toks[0]) in ("bash", "sh", "python3", "python"):
+    _isp = os.path.basename(toks[0]).startswith("python")
+    _rest = toks[1:]
+    if (not _isp) and len(_rest) >= 2 and _re.fullmatch(r"-[a-z]*c[a-z]*", _rest[0]):
+        _line = _rest[1]
+        _m = _re.search(r"(?:^|[;&|(]\s*)(?:bash|sh|python3?)\s+(?:-\S+\s+)*(/[^\s;&|)\"']+)", _line)
+        if _m:
+            _sh = (_m.group(1), _line[:_m.start(1)])
+    else:
+        for _t in _rest:
+            if _t in ("-c", "-m"):
+                break
+            if _t.startswith("-"):
+                continue
+            if os.path.isabs(_t):
+                _sh = (_t, "")
+            break
+if _sh:
+    _p, _before = _sh
+    _under = _p.startswith("/srv/") or (bool(d) and (_p == d or _p.startswith(d.rstrip("/") + "/")))
+    _made = bool(_before) and bool(_re.search(r"(?:>>?|\btee\b[^;&|]*|\b(?:cp|mv|install|ln)\b[^;&|]*)\s*" + _re.escape(_p) + r"(?:\s|;|&|$|\|)", _before))
+    if _under and not os.path.exists(_p) and not _made and not any(r[1].startswith("script %s missing" % _p) for r in out):
+        out.append(["refuse", "NOT-RUN SETUP missing script %s" % _p])
+# P-LAUNCH-SETUP-FAIL b10: EVERY absolute input path under the scratch roots (any argument, --flag=/abs, paths inside a bash -c line) must exist
+# when its parent does (or its parent is missing outside --dir); outputs, logs, dirs, paths made earlier in the line, --stage / --needs paths
+# (copied or checked by ot-run itself), globs, $vars, ~ and URLs are skipped
+import shlex as _shlex
+_ROOTS = ("/srv/opentallas-scratch2/", "/srv/opentallas-scratch/")
+_OUTFLAG = _re.compile(r"(?:^o$|out|log|dir|dest|prefix|save|tmp|work|report|result|root)", _re.I)
+_REDIR = (">", ">>", ">&", "&>", "&>>", "1>", "2>", "<<", "<<<")
+_OPS = (";", "&&", "||", "|", "(", ")", "&", "|&")
+# P-LAUNCH-SETUP VARPATH (S81-INT-R3-SEQHOST 11-29): `if ...; then v=/path/made/later; fi` made `then` the command and the assigned path an
+# input (kit_wave type_overlay overlay_receipt= -> false NOT-RUN SETUP missing input, rc 78).  Shell keywords keep the command position open and
+# NAME=value assignments are never input paths.
+_SHKW = ("then", "do", "else", "elif", "if", "while", "until", "!", "{", "}", "time", "fi", "done")
+_ASSIGN = _re.compile(r"[A-Za-z_][A-Za-z0-9_]*\+?=")
+_ASSIGNCMD = ("export", "local", "declare", "readonly", "typeset")
+_OUTCMD = ("mkdir", "tee", "touch", "rm", "rmdir", "ln", "cp", "mv", "install")
+_skip = [s.rstrip("/") for s in (a.get("skip") or []) if s]
+
+
+def _seqs(toks):
+    t0 = os.path.basename(toks[0]) if toks else ""
+    rest = toks[1:]
+    if t0 in ("bash", "sh") and len(rest) >= 2 and _re.fullmatch(r"-[a-z]*c[a-z]*", rest[0]):
+        try:
+            lx = _shlex.shlex(rest[1], posix=True, punctuation_chars=True)
+            lx.whitespace_split = True
+            return list(lx)
+        except Exception:
+            return list(toks[:1])
+    return list(toks)
+
+
+def _cands(seq):
+    made, cand, cmd, prev = [], [], None, ""
+    for t in seq:
+        if t in _OPS:
+            cmd, prev = None, ""
+            continue
+        if t in _REDIR or _re.fullmatch(r"\d*>>?&?\d*", t):
+            prev = ">"
+            continue
+        if t in _SHKW and cmd is None:
+            continue                     # shell keyword (then/do/...): the command is still to come
+        if (cmd is None or cmd in _ASSIGNCMD) and _ASSIGN.match(t):
+            # NAME=value prefix or export/local NAME=value: never an input path; an out-ish name (OUT=, LOG=, WORK=) marks
+            # its value made, as before (kit_rtl `OUT=<W>/rtl bash -c post.d` covers the earlier `--kit <W>/rtl`)
+            _n, _, _v = t.partition("=")
+            _v = _v.strip("\"',;")
+            if _OUTFLAG.search(_n.rstrip("+")) and _v.startswith(_ROOTS) and not _re.search(r"[*?\[\]{}$`~]|://", _v):
+                made.append(_v.rstrip("/"))
+            continue
+        if cmd is None:
+            cmd, prev = os.path.basename(t), ""
+            continue
+        flag, word = "", t
+        if "=" in t and (t.startswith("-") or not t.startswith("/")):
+            flag, _, word = t.partition("=")
+        elif t.startswith("-"):
+            prev = t
+            continue
+        isout = prev == ">" or bool(flag and _OUTFLAG.search(flag.lstrip("-"))) or bool(prev.startswith("-") and _OUTFLAG.search(prev.lstrip("-"))) or cmd in _OUTCMD
+        w = word.strip("\"',;")
+        if w.startswith(_ROOTS) and ":" in w:
+            w = w.split(":", 1)[0]       # docker -v SRC:DST[:ro] volume spec: only the host side is an input path
+        if w.startswith(_ROOTS) and not _re.search(r"[*?\[\]{}$`~]|://", w):
+            (made if isout else cand).append(w.rstrip("/"))
+        prev = "arg"
+    return made, cand
+
+
+made, cand = _cands(_seqs(toks))
+_dd = (d or "").rstrip("/")
+_under = lambda p, b: bool(b) and (p == b or p.startswith(b + "/"))
+for p in dict.fromkeys(cand):
+    if any(_under(p, m) or _under(m, p) for m in made) or any(_under(p, s) for s in _skip) or os.path.exists(p):
+        continue
+    if _dd and _under(p, _dd) and (not os.path.isdir(_dd) or not os.path.isdir(os.path.dirname(p))):
+        continue                      # --dir not here yet (spill / autostage copies it) or a parent the job creates
+    if any(p in r[1] for r in out):
+        continue
+    out.append(["refuse", "NOT-RUN SETUP missing input %s" % p])
+# P-LAUNCH-SETUP-FAIL b11 (COORD 11-27 patterns 2 and 4): (a) RELATIVE input files (file args of grep/cat/head/tail/sed/awk/python3/bash, redirect-in
+# sources, script args after input-ish flags) resolved against --dir (skipped when --dir is not here: spill / autostage), (b) `. FILE` / `source FILE`
+# (a `.` with no file is itself a setup error), (c) an absolute path whose first component is no known root (an empty $VAR expanded).  Files made
+# earlier in the same line (> tee touch cp mv mkdir, out-flag values), tested in [ ] and --stage / --needs paths are never reported; globs, $vars, ~, URLs skipped.
+_BARE = ("if", "then", "elif", "else", "do", "while", "until", "!", "{", "}")
+_WRAP = ("time", "exec", "command", "nohup", "env", "sudo", "nice", "timeout", "ionice", "stdbuf", "xargs")
+_KNOWN_ROOT = ("srv", "home", "tmp", "var", "usr", "opt", "etc", "proc", "sys", "dev", "mnt", "run", "root", "bin", "lib", "lib64", "sbin", "boot", "media", "work")
+_INFLAG = _re.compile(r"^-{1,2}(?:in|input|inputs|infile|cfg|config|file|src|from|manifest|list|census|rows|plan|data|script|source|tsv|csv|yaml)(?:[-_](?:file|path))?$", _re.I)
+_INEXT = _re.compile(r"\.(?:sh|py|tcl|sv|v|sdc|env|cfg|conf|yaml|yml|list|lef|def|lib|mk|ys)$")
+_RINEXT = _re.compile(r"\.[A-Za-z][A-Za-z0-9]{0,7}$")
+_RVAL = {"grep": ("-e", "-f", "-m", "-A", "-B", "-C", "--regexp", "--file", "--max-count", "--include", "--exclude", "--exclude-dir", "--color"),
+         "sed": ("-e", "-f", "--expression", "--file", "-l"), "awk": ("-f", "-v", "-F", "--file", "--assign"),
+         "head": ("-n", "-c"), "tail": ("-n", "-c"), "cut": ("-d", "-f", "-c", "-b"), "python": ("-W", "-X"), "bash": ("-o", "-O", "--rcfile", "--init-file")}
+_ALIAS = {"python3": "python", "python": "python", "sh": "bash", "bash": "bash", "zsh": "bash", "egrep": "grep", "fgrep": "grep", "rg": "grep", "gawk": "awk", "mawk": "awk"}
+_PATFLAGS = ("-e", "--regexp", "--expression", "-f", "--file")
+
+
+def _rl_special(t):
+    return (not t) or bool(_re.search(r"[\s*?\[\]{}$`~=:;|&<>()\\!\"']|://", t))
+
+
+def _rl_pathy(t):
+    if _rl_special(t) or t[0] in "-/" or t.endswith("/") or t in (".", ".."):
+        return False
+    return "/" in t or bool(_RINEXT.search(t))
+
+
+def _rl_lex(toks):
+    t0 = os.path.basename(toks[0]) if toks else ""
+    rest = toks[1:]
+    if t0 in ("bash", "sh") and len(rest) >= 2 and _re.fullmatch(r"-[a-z]*c[a-z]*", rest[0]):
+        line = rest[1]
+        m = _re.search(r"<<(?!<)", line)
+        if m:
+            line = line[:m.start()]
+        try:
+            lx = _shlex.shlex(line.replace("\n", " ; "), posix=True, punctuation_chars=True)
+            lx.whitespace_split = True
+            return list(lx), False
+        except Exception:
+            return [], False
+    return list(toks), True
+
+
+def _rl_cmds(seq):
+    cmds, cur, i = [], {"w": [], "in": [], "out": []}, 0
+    while i < len(seq):
+        t = seq[i]
+        if t in _OPS:
+            cmds.append(cur)
+            cur = {"w": [], "in": [], "out": []}
+        elif t == "<<":
+            break
+        elif t == "<<<":
+            i += 1
+        elif t == "<" and i + 1 < len(seq):
+            cur["in"].append(seq[i + 1])
+            i += 1
+        elif _re.fullmatch(r"(?:>>?|&>>?|>&|>\|)", t) and i + 1 < len(seq):
+            cur["out"].append(seq[i + 1])
+            i += 1
+        else:
+            cur["w"].append(t)
+        i += 1
+    cmds.append(cur)
+    return cmds
+
+
+def _rl_parse(w, valflags):
+    pos, fv, i = [], [], 0
+    while i < len(w):
+        t = w[i]
+        if t == "--":
+            pos += w[i + 1:]
+            break
+        if t.startswith("--") and "=" in t:
+            f, _, v = t.partition("=")
+            fv.append((f, v))
+        elif t.startswith("-") and len(t) > 1:
+            if (t in valflags or (t.startswith("--") and (_INFLAG.match(t) or _OUTFLAG.search(t.lstrip("-"))) and not w[i + 1:i + 2][:1] == ["--"])) and i + 1 < len(w) and not w[i + 1].startswith("-"):
+                fv.append((t, w[i + 1]))
+                i += 1
+            elif not t.startswith("--") and t[:2] in valflags and len(t) > 2:
+                fv.append((t[:2], t[2:]))
+        else:
+            pos.append(t)
+        i += 1
+    return pos, fv
+
+
+def _rl_pass():
+    seq, top = _rl_lex(toks)
+    cwd = d if (d and os.path.isdir(d)) else None
+    made, tested, reported = [], [], set()
+    skips = []
+    for s in _skip:
+        skips.append(s)
+        if d and not os.path.isabs(s):
+            skips.append(os.path.normpath(os.path.join(d, s)))
+
+    def under(p, b):
+        return bool(b) and (p == b or p.startswith(b.rstrip("/") + "/"))
+
+    def covered(ap):
+        return os.path.exists(ap) or any(under(ap, x) or under(x, ap) for x in skips + made + tested)
+
+    def absof(p):
+        if os.path.isabs(p):
+            return os.path.normpath(p)
+        return os.path.normpath(os.path.join(cwd, p)) if cwd else None
+
+    def miss(p, label):
+        ap = absof(p)
+        if ap is None or ap in reported or covered(ap) or any(p in r[1] for r in out):
+            return
+        reported.add(ap)
+        out.append(["refuse", "NOT-RUN SETUP missing %s %s%s" % (label, p, "" if os.path.isabs(p) else " (under %s)" % cwd)])
+
+    def empty(p):
+        m = _re.fullmatch(r"/([A-Za-z0-9_.+-]+)(?:/[A-Za-z0-9_.+/-]*)?", p)
+        if not m or m.group(1) in _KNOWN_ROOT:
+            return
+        ap = os.path.normpath(p)
+        if ap in reported or covered(ap) or under(ap, (d or "").rstrip("/")):
+            return
+        reported.add(ap)
+        out.append(["refuse", "NOT-RUN SETUP path %s looks like an empty variable expanded (no such top-level directory)" % p])
+
+    for c in _rl_cmds(seq):
+        w, k, wrapped, adds, cc = list(c["w"]), 0, False, [], []
+        while k < len(w):
+            t = w[k]
+            if t in _BARE or _re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", t):
+                k += 1
+            elif t in _WRAP:
+                wrapped = True
+                k += 1
+            elif wrapped and (t.startswith("-") or _re.fullmatch(r"[0-9.]+[smhd]?", t)):
+                k += 1
+            else:
+                break
+        for t in c["in"]:
+            if not t.startswith(("/", "-")) and not _rl_special(t):
+                miss(t, "input")
+        cc += c["out"]
+        adds += c["out"]
+        cmd = w[k] if k < len(w) else ""
+        args = w[k + 1:]
+        base = _ALIAS.get(os.path.basename(cmd), os.path.basename(cmd))
+        if cmd in (".", "source"):
+            if not args:
+                out.append(["refuse", "NOT-RUN SETUP source with no file"])
+            elif not _rl_special(args[0]) and not args[0].startswith("-"):
+                miss(args[0], "sourced file")
+            cc += args[:1]
+        elif cmd in ("cd", "pushd"):
+            tgt = absof(args[0]) if args and not _rl_special(args[0]) and cwd else None
+            cc += args[:1]
+            cwd = tgt if tgt and os.path.isdir(tgt) else None
+        elif cmd == "popd":
+            cwd = None
+        elif cmd in ("[", "[[", "test"):
+            for t in args:
+                ap = absof(t) if not _rl_special(t) and not t.startswith("-") else None
+                if ap:
+                    tested.append(ap)
+        elif base in ("python", "bash"):
+            a2 = args
+            for j, t in enumerate(args):
+                if _re.fullmatch(r"-[a-z]*c[a-z]*", t) or t == "-m":
+                    a2 = args[:j]
+                    break
+            pos, fv = _rl_parse(a2, _RVAL[base])
+            if pos:
+                if not top and (_rl_pathy(pos[0]) or (base == "bash" and not _rl_special(pos[0]))):
+                    miss(pos[0], "input")
+                adds.append(pos[0])
+            for p in pos[1:]:
+                if _rl_pathy(p) and _INEXT.search(p):
+                    miss(p, "input")
+                adds.append(p)
+            for f, v in fv:
+                if _OUTFLAG.search(f.lstrip("-")):
+                    adds.append(v)
+                elif _INFLAG.match(f) and _rl_pathy(v):
+                    miss(v, "input")
+            cc += pos + [v for f, v in fv if f not in _PATFLAGS] + [t for t in args[len(a2) + 2:] if not t.startswith("-")]
+        elif base in ("grep", "sed", "awk"):
+            pos, fv = _rl_parse(args, _RVAL[base])
+            if not any(f in _PATFLAGS for f, _ in fv) and pos:
+                pos = pos[1:]
+            for f, v in fv:
+                if f in ("-f", "--file") and _rl_pathy(v):
+                    miss(v, "input")
+            for p in pos:
+                if _rl_pathy(p):
+                    miss(p, "input")
+            cc += pos
+        elif base in ("cat", "head", "tail", "wc", "cut"):
+            pos, fv = _rl_parse(args, _RVAL.get(base, ()))
+            for p in pos:
+                if _rl_pathy(p):
+                    miss(p, "input")
+            cc += pos
+        else:
+            if cmd and not os.path.isabs(cmd) and "/" in cmd and _rl_pathy(cmd):
+                miss(cmd, "input")
+            pos, fv = _rl_parse(args, ())
+            cc += pos + [v for f, v in fv if f not in _PATFLAGS]
+            if base in ("touch", "mkdir", "tee"):
+                adds += pos
+            elif base in ("cp", "mv", "install", "ln") and pos:
+                adds.append(pos[-1])
+            else:
+                adds += [p for p in pos if _rl_pathy(p)]
+            adds += [v for f, v in fv if _OUTFLAG.search(f.lstrip("-"))]
+        for t in ([] if base in ("docker", "podman", "apptainer", "singularity", "ssh", "scp", "rsync") else cc):
+            empty(t)    # container / remote paths (docker run ... ls /r) are not host paths
+        for t in adds:
+            ap = absof(t) if not _rl_special(t) else None
+            if ap:
+                made.append(ap)
+
+
+_rl_pass()
 print(json.dumps(out))
 """
 
@@ -444,11 +785,51 @@ def deep_rows(text):
         return []
 
 
-def deep_preflight(host, d, cmd, run=None):
+def abs_input_hint(cmd):
+    """True when any command-line token (or bash -c text) names a path under the scratch roots: the deep preflight then also runs for jobs with no --stage / relative script"""
+    return any(("/srv/opentallas-scratch/" in str(t)) or ("/srv/opentallas-scratch2/" in str(t)) for t in cmd)
+
+
+def deep_input_hint(cmd):
+    """P-LAUNCH-SETUP-FAIL b11: relative inputs / sourced files / empty-variable roots live in shell lines and file-reading commands, so those jobs get the deep check too"""
+    if not cmd:
+        return False
+    b = os.path.basename(str(cmd[0]))
+    if b in ("bash", "sh", "zsh", "python3", "python", "grep", "cat", "head", "tail", "sed", "awk", "source", "."):
+        return True
+    return any(str(t).startswith("/") and str(t).split("/")[1] not in DEEP_ROOTS for t in cmd)
+
+
+DEEP_ROOTS = ("", "srv", "home", "tmp", "var", "usr", "opt", "etc", "proc", "sys", "dev", "mnt", "run", "root", "bin", "lib", "lib64", "sbin", "boot", "media", "work")
+
+
+def stage_skip_paths(stage, needs, cmd=None):
+    """paths ot-run itself copies (--stage) or checks (--needs): never judged by the deep input check (a spill host gets them from here);
+    plus the declared inputs of an ot_action --fetch-inputs action (TOOL-CAS acceptance 4: ot_action verifies them against copies it
+    fetches from the host that recorded the action, so their absence here is not a setup error)"""
+    out = []
+    for x in list(stage or []) + list(needs or []):
+        x = str(x)
+        out.append(x.split(":", 1)[1] if ":" in x and not x.startswith("/") else x)
+    return out + fetch_input_paths(cmd)
+
+
+_OTA_DECL = re.compile(r"--(?:input|sealed|immutable)(?:=|\s+)(/\S+)")
+
+
+def fetch_input_paths(cmd):
+    """the --input / --sealed / --immutable paths of an ot_action.py run ... --fetch-inputs command (any shell nesting), else []"""
+    text = " ".join(str(t) for t in (cmd or []))
+    if not re.search(r"ot_action\.py\b", text) or "--fetch-inputs" not in text:
+        return []
+    return sorted({m.strip("'\"").rstrip("/") for m in _OTA_DECL.findall(text)})
+
+
+def deep_preflight(host, d, cmd, run=None, skip=()):
     """-> [(severity, text)] from one host (severity refuse | warn); an unreachable host or an unreadable answer proves nothing (empty)"""
     try:
         r = (run or subprocess.run)(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", host, "python3 -I -c " + shlex.quote(DEEP_PREFLIGHT_PY)],
-                                    input=json.dumps({"d": d, "cmd": list(cmd)}) + "\n", capture_output=True, text=True, timeout=60)
+                                    input=json.dumps({"d": d, "cmd": list(cmd), "skip": list(skip)}) + "\n", capture_output=True, text=True, timeout=60)
     except Exception:
         return []
     return deep_rows(r.stdout)
@@ -461,7 +842,7 @@ def preflight_report(hosts, d, stage, cmd, deep=None):
     if pf:
         ref.append(pf)
     for host in hosts[:1]:
-        for sev, txt in (deep or deep_preflight)(host, d, cmd):
+        for sev, txt in (deep or deep_preflight)(host, d, cmd, skip=stage_skip_paths(stage, NEEDS, cmd)) if deep is None else deep(host, d, cmd):
             (ref if sev == "refuse" else warn).append(f"{host}: {txt}")
     return ref, warn
 
@@ -474,8 +855,38 @@ def retryable_queued_probe_failures(first, previously_qualified, notes):
     return [h for h in previously_qualified if transport.search(notes.get(h, ""))]
 
 
+# TERMINATED-HOSTS 11-29 (P-TERMINATED-HOST-STILL-PROBED): epyc11 / epyc12 were removed by the provider and epyc12's IP now answers with another host's key.  No stale env var
+# (OT_RUN_DIE_PREFER), --hosts pin or lane script may make ot-run ssh them: they are dropped with one line, and probe() refuses them as the last guard.  epyc13 is a live host.
+TERMINATED_HOSTS = ("epyc11", "epyc12")                     # same list as host_caps.TERMINATED_HOSTS
+
+
+def drop_terminated(hosts, where, say=True):
+    """-> hosts without TERMINATED_HOSTS; one `ot-run: dropped terminated host H from WHERE` line per dropped host (stderr) unless say is False"""
+    hosts = list(hosts)
+    keep = [h for h in hosts if h not in TERMINATED_HOSTS]
+    if say:
+        for h in dict.fromkeys(x for x in hosts if x in TERMINATED_HOSTS):
+            print(f"ot-run: dropped terminated host {h} from {where}", file=sys.stderr)
+    return keep
+
+
+def strip_terminated_args(a):
+    """-> argv with terminated hosts removed from the --hosts value (the option is dropped when nothing live is left: the normal choice then applies)"""
+    sep = a.index("--") if "--" in a else len(a)
+    if "--hosts" not in a[:sep] or a.index("--hosts") + 1 >= sep:
+        return a
+    i = a.index("--hosts")
+    hv = [h for h in a[i + 1].split(",") if h]
+    live = drop_terminated(hv, "--hosts")
+    if len(live) == len(hv):
+        return a
+    return a[:i] + (["--hosts", ",".join(live)] if live else []) + a[i + 2:]
+
+
 def probe(host, d, spill_ok=False):
     """spill_ok=False: a --dir that is a SPILL copy (marker in its lane root) does not qualify (stale data)"""
+    if host in TERMINATED_HOSTS:                 # last guard: never ssh a terminated host, whatever list named it
+        return host, {"error": f"terminated host {host}: not probed"}
     q = shlex.quote(d or "/")
     marks = " ".join(shlex.quote(a + "/" + SPILL_MARK) for a in mark_ancestors(d)) if d else "/nonexistent-ot-run-mark"
     # --dir carries source/build locality. A lane root or sibling run cannot stand in
@@ -536,7 +947,7 @@ ROOT_SCRATCH_ROOTS = tuple(x for x in os.environ.get("OT_RUN_ROOT_SCRATCH_ROOTS"
 # EPYC2-S3 11-15 (COORD, FABLE-FLOW-0815 item 2): epyc2 scratch2 (880 GB nvme) sat at 100% while its 3.5 TB root disk
 # (scratch3 bind) was idle.  Per-host authorized second roots, in addition to OT_RUN_ROOT_SCRATCH_ROOTS (every host):
 # "host=root;root,host=root".  OT_RUN_ROOT_SCRATCH_ROOTS_HOSTS= (empty) turns the default off.
-_RSH = os.environ.get("OT_RUN_ROOT_SCRATCH_ROOTS_HOSTS", ",".join(h + "=/srv/opentallas-scratch3" for h in ("epyc2", "intel1", "epyc7", "epyc8", "epyc9", "epyc10", "epyc11", "epyc12")))   # 11-17 COORD: scratch3 wherever it exists; usable = root free - root floor
+_RSH = os.environ.get("OT_RUN_ROOT_SCRATCH_ROOTS_HOSTS", ",".join(h + "=/srv/opentallas-scratch3" for h in ("epyc2", "intel1", "epyc7", "epyc8", "epyc9", "epyc10", "epyc13")))   # 11-17 COORD: scratch3 wherever it exists; usable = root free - root floor
 ROOT_SCRATCH_ROOTS_HOSTS = {k.strip(): tuple(r for r in v.split(";") if r) for k, _, v in (x.partition("=") for x in _RSH.split(","))
                             if k.strip() and v.strip()}
 
@@ -545,7 +956,7 @@ def second_roots(host=None):
     return ROOT_SCRATCH_ROOTS + tuple(r for r in ROOT_SCRATCH_ROOTS_HOSTS.get(host, ()) if r not in ROOT_SCRATCH_ROOTS)
 ROOT_SCRATCH_FLOOR_GB = int(os.environ.get("OT_RUN_ROOT_SCRATCH_FLOOR_GB", "150"))   # OWNER 11-06 22:4x "use 150GB for floor decisions" (was 500)
 ROOT_SCRATCH_FLOOR_GB_HOSTS = {k.strip(): int(v) for k, _, v in (x.partition("=") for x in os.environ.get(
-    "OT_RUN_ROOT_SCRATCH_FLOOR_GB_HOSTS", "intel1=150,intel2=150,localhost=150,epyc7=150,epyc8=150,epyc9=150,epyc10=150,epyc11=150,epyc12=150").split(",")) if k.strip() and v.strip()}
+    "OT_RUN_ROOT_SCRATCH_FLOOR_GB_HOSTS", "intel1=150,intel2=150,localhost=150,epyc7=150,epyc8=150,epyc9=150,epyc10=150,epyc13=150").split(",")) if k.strip() and v.strip()}
 
 
 def root_floor(host=None):
@@ -608,7 +1019,7 @@ ROOTFS_MAX_PCT_SCRATCH = int(os.environ.get("OT_RUN_ROOTFS_MAX_PCT_SCRATCH", "95
 # DISK-URGENT-4 11-08 (COORD 18:2x, owner floor 150 GB 11-06): a 3.5 TB root at 95 % still has 176 GB free, stricter than the
 # owner's root floor.  Hosts named here refuse on root fs FREE GB instead of the percentage: "host=gb,host=gb".
 ROOTFS_MIN_FREE_GB_HOSTS = {k.strip(): int(v) for k, _, v in (x.partition("=") for x in os.environ.get(
-    "OT_RUN_ROOTFS_MIN_FREE_GB_HOSTS", "epyc2=150,epyc7=150,epyc8=150,epyc9=150,epyc10=150,epyc11=150,epyc12=150").split(",")) if k.strip() and v.strip()}
+    "OT_RUN_ROOTFS_MIN_FREE_GB_HOSTS", "epyc2=150,epyc7=150,epyc8=150,epyc9=150,epyc10=150,epyc13=150").split(",")) if k.strip() and v.strip()}
 
 
 def scratch2_on():
@@ -1057,9 +1468,15 @@ def lane_hold_refusal(row, d, now=None):
 
 
 def drop_eta(ok, need_gb, say=None, now=None, d=None, plan=False):
-    """-> (hosts that stay, {host: why held}); --priority plan jobs are never held"""
+    """-> (hosts that stay, {host: why held}); --priority plan jobs and die-class jobs (plan=True: --priority plan/die, die_level_cmd) are never held by the
+    fall rate (OWNER 11-24 die-level work is never queued for load/memory/fall-rate; P-SCRATCH-FALL-HOLD 11-29: HEAD clk_tile4 --priority die, S81 formE, D3 gen
+    sat in this hold).  The absolute floors (drop_low_disk, place --disk, HARD_SCRATCH_FLOOR_GB) still apply to everybody."""
     out, held = dict(ok), {}
     if plan:
+        for h, r in ok.items():
+            why = lane_hold_refusal(r, d, now) or eta_refusal(r, need_gb, now)
+            if why and say:
+                say(f"ot-run: ADMIT die-class exempt from fall-rate hold ({h}: free {r.get('disk_gb')} GB, falling {float(r.get('disk_rate_gb_h') or 0):.0f} GB/h)")
         return out, held
     for h, r in ok.items():
         why = lane_hold_refusal(r, d, now) or eta_refusal(r, need_gb, now)
@@ -1155,6 +1572,37 @@ def gate_workdir(cmd, d):
 DIE_LEVEL_RE = re.compile(r"(?i)(plan_gate_pre\.py|bind_phases|die_plan/bind\.py\s+(?!kit-rtl\b)[a-z]|die_plan/check\.py|plan_census|"
                           r"(?:^|[/\s])[A-Za-z0-9_]*compose[A-Za-z0-9_]*\.(?:py|sh)\b|(?:^|[/\s])(?:run_)?gate_[A-Za-z0-9_]*\.sh\b|(?:^|[/\s])run_[A-Za-z0-9_]*_gate\.sh\b|"
                           r"(?:^|[/\s])bind[A-Za-z0-9_]*\.sh\b)")
+
+
+def pipe_lint(cmd, d=None):
+    """P-FALSE-GREEN (FLEET-OPS-R5): ot-run returns the exit status of the command's own shell, so a command whose last
+    pipeline stage is tee/tail/cat/head without pipefail/PIPESTATUS, or whose last command is `echo ...` after `;`, exits 0 although the
+    real step failed (unit oth-ubuntu-3140261-1795812984: gen.sh ended `echo GEN_RC=$?`, ot-run reported exit 0).  Returns a list of
+    reasons; main posts WARN lines, and OT_RUN_STRICT_PIPE=1 refuses (exit 2)."""
+    text = " ".join(cmd)
+    if re.search(r"pipefail|PIPESTATUS", text):
+        return []
+    why = []
+    if re.search(r"(?<![|])\|(?![|])\s*(tee|tail|cat|head)\b", text):
+        why.append("a pipe into tee/tail/cat/head without `set -o pipefail` or PIPESTATUS hides the status of the left side")
+    if re.search(r";\s*(echo|printf|true)\b[^;|&]*$", text) and not re.search(r"\bexit\b", text.rsplit(";", 1)[-1]):
+        why.append("the command ends with `; echo ...` / `; true`, so its exit status is the echo's (0)")
+    # `bash FILE` / `sh FILE`: the script is read when it is visible to the client
+    if len(cmd) >= 2 and os.path.basename(cmd[0]) in ("bash", "sh") and not cmd[1].startswith("-"):
+        for base in (d, os.getcwd()):
+            f = os.path.join(base or "", cmd[1])
+            try:
+                with open(f) as fh:
+                    body = fh.read()
+            except OSError:
+                continue
+            if re.search(r"pipefail|PIPESTATUS|^\s*set\s+-\w*e", body, re.M):
+                break
+            lines = [x.strip() for x in body.splitlines() if x.strip() and not x.strip().startswith("#")]
+            if lines and re.match(r"(echo|printf|true)\b", lines[-1]) and "exit" not in lines[-1]:
+                why.append(f"script {cmd[1]} ends with `{lines[-1][:40]}` and has no set -e / pipefail: its exit status is 0 whatever failed before")
+            break
+    return why
 
 
 def die_like(cmd, d):
@@ -1364,9 +1812,9 @@ def plan_job():
 
 
 # DIECLASS_1125 (COORD 11-25 00:3x): die-class jobs (--die / --priority die|plan / --plan-job, or a die-level command: the ot-heavy-reconcile DIE_LEVEL_RE
-# set) go to the first of OT_RUN_DIE_PREFER (default epyc12 = the host with the die slice, then epyc7, intel1) that qualifies (has --dir / inputs / disk);
+# set) go to the first of OT_RUN_DIE_PREFER (default epyc13, epyc10, epyc9: the live big hosts; terminated hosts in the variable are dropped) that qualifies (has --dir / inputs / disk);
 # ot-heavy admits die class at once there.  None qualifies -> the normal choice.  OT_RUN_DIE_PREFER= (empty) turns it off.
-DIE_PREFER = [h.strip() for h in os.environ.get("OT_RUN_DIE_PREFER", "epyc12,epyc7,intel1,epyc8,epyc10").split(",") if h.strip()]
+DIE_PREFER = drop_terminated([h.strip() for h in os.environ.get("OT_RUN_DIE_PREFER", "epyc13,epyc10,epyc9").split(",") if h.strip()], "OT_RUN_DIE_PREFER")
 DIE_LEVEL_RE = re.compile(r"(?i)(plan_gate_pre\.py|bind_phases|die_plan/bind\.py\s+(?!kit-rtl\b)[a-z]|die_plan/check\.py|plan_census|"
                           r"(?:^|[/\s])[A-Za-z0-9_]*compose[A-Za-z0-9_]*\.(?:py|sh)\b|(?:^|[/\s])(?:run_)?gate_[A-Za-z0-9_]*\.sh\b|(?:^|[/\s])run_[A-Za-z0-9_]*_gate\.sh\b|"
                           r"(?:^|[/\s])bind[A-Za-z0-9_]*\.sh\b)")
@@ -1419,7 +1867,7 @@ def die_disk_ask(cmd, die_class, explicit_die, path=None):
 def die_preferred(ok):
     """DIECLASS_1125: the first OT_RUN_DIE_PREFER host among the qualifying ones, or None"""
     # FLEET-OPS 11-25 (COORD: die jobs piled on epyc12 at load 233-304/96): die class is admitted at once on any host, but a host at more than OT_RUN_DIE_SPILL_X (2.5) x cores
-    # runs it slowly, so the first listed host at or under that ratio wins (epyc12, epyc7, intel1, epyc8, epyc10); when every listed host is over it, the first listed one.
+    # runs it slowly, so the first listed host at or under that ratio wins (epyc13, epyc10, epyc9 by default); when every listed host is over it, the first listed one.
     order = [h for h in DIE_PREFER if h in ok]
     try:
         x = float(os.environ.get("OT_RUN_DIE_SPILL_X", "2.5"))
@@ -1801,6 +2249,7 @@ def stop_targets(hit, sub, hosts_all, node=None):
     for pid, (rest, d) in sorted(hit.items()):
         opts = rest[:rest.index("--")] if "--" in rest else rest
         hs = opts[opts.index("--hosts") + 1].split(",") if "--hosts" in opts[:-1] else list(hosts_all)
+        hs = drop_terminated(hs, "--hosts", say=False)       # a terminated host holds no job and must not be ssh'd
         for h in hs:
             if h != "localhost" and (h, f"otrun-{node}-{pid}-", pid) not in out:
                 out.append((h, f"otrun-{node}-{pid}-", pid))
@@ -2140,7 +2589,7 @@ def cancel_ledger(sub, all_dirs=False, ledger=None, run=None, fleet=None):
 
 
 NODE_HOST = {"key-cardinal": "intel1", "tolerant-swine": "intel2", "dear-crayfish": "epyc2", "loved-redfish": "epyc7",
-             "outgoing-giraffe": "epyc8", "renewed-glider": "epyc9", "civil-redfish": "epyc10", "viable-ram": "epyc11"}
+             "outgoing-giraffe": "epyc8", "renewed-glider": "epyc9", "civil-redfish": "epyc10", "mighty-parakeet": "epyc13", "viable-ram": "epyc11"}
 RT_CURRENT_RUN = "/srv/opentallas-scratch2/claude/rt/current/tools/fleet/ot-run"
 
 
@@ -2730,7 +3179,7 @@ def run(host, mem, cmd, d=None, max_wait=None, env="", quiet=False, quiet_notrun
     remote = scratch_env(host) + workdir_guard + scratch_place_sh(d, cmd, tag=tag, host=host) \
         + (f"cd {shlex.quote(d)} || {{ echo OT_RUN_NOCD {tag} >&2; exit 96; }}; " if d else "") \
         + ((EVENT and EVM.rt_pin_sh(tag, EVENT[0])) or rt_pin_sh(tag)) + inner + f'; rc=$?; echo "OT_RUN_EXIT {tag} $rc" >&2; exit $rc'
-    p = subprocess.Popen(["ssh", "-o", "ServerAliveInterval=30", "-o", "ServerAliveCountMax=6", host, remote], stderr=subprocess.PIPE)
+    p = subprocess.Popen(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ServerAliveInterval=30", "-o", "ServerAliveCountMax=6", host, remote], stderr=subprocess.PIPE)
     state = dict(started=False, rc=None, nocd=False, unit="?", refused=None, connfail=False)
     LAST_RUN["connfail"] = False
     unblock = lambda: signal.pthread_sigmask(signal.SIG_UNBLOCK, SIGS)
@@ -2830,20 +3279,32 @@ def run(host, mem, cmd, d=None, max_wait=None, env="", quiet=False, quiet_notrun
     return (state["rc"] or ssh_rc or 255), False
 
 
+def unadmittable_case(h, marker, runner=None):
+    """-> (status, ran) of a request no host can ever admit (more GB than any host has RAM), through the real front end on the pinned host:
+    a non-zero NOT RUN status (78 'no host qualifies'; 75 when it waited out --max-wait) with the command never started"""
+    runner = runner or (lambda argv: subprocess.run(argv, capture_output=True, text=True, timeout=120))
+    r = runner([sys.executable, os.path.realpath(sys.argv[0]), "--hosts", h, "--mem", "99999999", "--max-wait", "1", "--",
+                "bash", "-c", f"echo ran > {marker}"])
+    err = (r.stderr or "")
+    return r.returncode, ("NOT RUN" not in err and r.returncode == 0) or "OT_RUN_START" in err
+
+
 def selftest(hosts):
     """a command runs and its status comes back; a request that cannot be admitted is a loud non-zero NOT RUN"""
     bad = 0
     for h in hosts:
         m = f"/tmp/ot-run-selftest.{os.getpid()}"
         rc1, ran1 = run(h, 1, ["bash", "-c", f"echo ran > {m}.a; exit 7"], max_wait=300, quiet=True)   # v10: never hangs on a full host
-        rc2, ran2 = run(h, 1, ["bash", "-c", f"echo ran > {m}.b"], max_wait=1, env="REAL_FLOOR_GB=99999999 ", quiet=True)
+        # FLEET-OPS-R5 11-29: the old REAL_FLOOR_GB=99999999 knob is dead since ADMIT-TUNE-1 (SIMPLE_ADMIT / small-job admission never read it) and made this case
+        # report ran=True on every host.  A request above physical RAM is refused by the front end itself (pick_hosts: "exceeds physical RAM after mandatory headroom").
+        rc2, ran2 = unadmittable_case(h, f"{m}.b")
         rc3, ran3 = run(h, 1, ["true"], d="/nonexistent-ot-run-selftest", quiet=True)
-        ls = subprocess.run(["ssh", "-o", "ControlPath=none", h, f"ls {m}.a {m}.b 2>/dev/null; rm -f {m}.a {m}.b"],
+        ls = subprocess.run(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ControlPath=none", h, f"ls {m}.a {m}.b 2>/dev/null; rm -f {m}.a {m}.b"],
                             capture_output=True, text=True, timeout=60).stdout.split()
-        ok = (rc1, ran1) == (7, True) and ls == [f"{m}.a"] and (rc2, ran2) == (75, False) and (rc3, ran3) == (96, False)
+        ok = (rc1, ran1) == (7, True) and ls == [f"{m}.a"] and rc2 in (75, 78) and ran2 is False and (rc3, ran3) == (96, False)
         bad += not ok
         print(f"ot-run selftest {h}: {'PASS' if ok else 'FAIL'}  run->status {rc1} ran={ran1} (want 7 True); "
-              f"no-memory->status {rc2} ran={ran2} (want 75 False); bad dir->status {rc3} ran={ran3} (want 96 False); "
+              f"no-memory->status {rc2} ran={ran2} (want 75|78 False); bad dir->status {rc3} ran={ran3} (want 96 False); "
               f"markers {[x.rsplit('.', 1)[-1] for x in ls]} (want ['a'])")
     return 1 if bad else 0
 
@@ -3064,6 +3525,7 @@ def main():
         sys.exit(cancel(a[1], "--all-dirs" in a[2:], reason=_r))
     if a[:1] == ["--cancel-dir"] and len(a) >= 2:
         sys.exit(cancel_dir(a[1], a[a.index("--reason") + 1] if "--reason" in a[2:] and a.index("--reason") + 1 < len(a) else ""))
+    a = strip_terminated_args(a)               # TERMINATED-HOSTS 11-29: a stale --hosts epyc12 never reaches a probe
     _pin_only = False
     copy_job = None
     if (CC := copy_class()) is None:
@@ -3091,6 +3553,7 @@ def main():
     no_spill_requested = False
     snapshot_stages = []
     check_only = False
+    force_repeat = bool(os.environ.get("OT_RUN_FORCE_REPEAT"))
     if "--hosts" in a[:a.index("--") if "--" in a else len(a)]:
         spill = False                      # an explicit pin is honoured as before
         _hv = a[a.index("--hosts") + 1] if a.index("--hosts") + 1 < len(a) else ""
@@ -3110,6 +3573,7 @@ def main():
             _ex = {h for h in a.pop(0).split(",") if h}
             HOSTS[:] = [h for h in HOSTS if h not in _ex]
         elif o == "--pick": pick = True
+        elif o == "--force-repeat": force_repeat = True      # P-LAUNCH-SETUP-FAIL: relaunch although the same SETUP death repeated
         elif o == "--check": check_only = True         # P-LAUNCH-SETUP-FAIL: dry preflight, places nothing
         elif o == "--strict-host": os.environ["OT_RUN_STRICT_HOST"] = "1"     # DEATHCLASS-1122 RAIL-KILL: keep a hard pin (no PIN-FALLBACK)
         elif o == "--event-env":
@@ -3184,6 +3648,31 @@ def main():
     _ew = emit_mem_refusal(os.environ.get("OT_RUN_PLAN_JOB", ""), a[1:], mem)
     if _ew:
         not_run(_ew)
+    try:     # P-LAUNCH-SETUP-FAIL (COORD 2.12): a literal $PWD / ${...} in --dir or a path argument, and the repeat guard
+        import ot_setup_repeat as _SR
+        _uv = _SR.unexpanded_var(d, cmd)
+        if _uv:
+            not_run(_uv)
+        if not check_only and not job:
+            _lane = ""
+            try:
+                _lane = (_OTS.lane_name(d) if _OTS is not None else "") or ""
+            except Exception:
+                pass
+            _rtn = _SR.rt_of(os.path.abspath(__file__))
+            _key = _SR.key_of(_lane, d, cmd)
+            REPEAT_CTX.update(key=_key, rt=_rtn, cmd=list(cmd), d=d)
+            _rp = _SR.check_repeat(_key, _rtn, _SR.signature(cmd, d, (_SR._load().get(_key) or {}).get("cause", "")))
+            if _rp and not force_repeat:
+                _txt = _SR.repeat_text(_key, _rp[0], _rp[1])
+                if _OTS is not None and hasattr(_OTS, "set_refusal"):
+                    _OTS.set_refusal(_txt)
+                print(_txt, file=sys.stderr, flush=True)
+                sys.exit(NOTRUN_EXIT)
+    except SystemExit:
+        raise
+    except Exception:
+        pass
     if hosts is HOSTS:
         HOSTS[:] = canon_hosts(HOSTS)          # DEATHCLASS-1122 SSH-DROP: this machine named the way ssh resolves it (identity of HOSTS kept)
     else:
@@ -3250,6 +3739,13 @@ def main():
                 CC.check_leases(copy_job, _owner, ot_lease.leases())
             except (ImportError, CC.Refused) as e:
                 not_run(f"COPY CLASS REFUSED: {e}")
+    if cmd and not pick:
+        for w in pipe_lint(cmd, d):
+            print(f"ot-run: WARN P-FALSE-GREEN: {w}; a failure inside may be reported as exit 0 "
+                  "(use set -o pipefail / `|| exit $?`; OT_RUN_STRICT_PIPE=1 refuses)", file=sys.stderr)
+            if os.environ.get("OT_RUN_STRICT_PIPE") == "1":
+                print("ot-run: NOT RUN: OT_RUN_STRICT_PIPE=1", file=sys.stderr)
+                sys.exit(2)
     if os.environ.get("OT_RUN_PRIO_ENV") is None and die_like(cmd, d):
         os.environ["OT_RUN_PRIO_ENV"] = "OT_HEAVY_PRIO=die "
         print("ot-run: die-level command (DIE_RE): --priority die", file=sys.stderr)
@@ -3305,6 +3801,32 @@ def main():
     if _pin_only and len(hosts) == 1 and STAGE and not job and not no_spill_requested and OVERLOAD_RATIO > 0 and soft_pin():   # HARD-PIN-1122
         spill, PIN_SPILL[0] = True, True      # OVERLOAD_1114: a pinned job with declared --stage inputs may spill off an overloaded host
     pinned = hosts is not HOSTS
+    # P-ORFS-IMAGE-NOT-ON-ALL-HOSTS (FLEET-OPS-R5 1.24): a job that names an ORFS image tag (command text, OT_KIT_ORFS_IMAGE, --job spec, K/orfs_image)
+    # is placed only on hosts whose `docker images` has it (listing cached 5 min per host); never a load / memory test.  A pinned host lacking it, or
+    # every candidate lacking it, is NOT-RUN SETUP naming the image and the fix (tools/fleet/ot-image-sync HOST TAG --apply).
+    _imgs = []
+    if not os.environ.get("OT_RUN_NO_IMAGE_CHECK"):
+        try:
+            import ot_image_gate as OIG
+            _imgs = OIG.find_images(cmd, d, job)
+        except Exception:
+            OIG, _imgs = None, []
+
+    def _img_keep(hs, say_it):
+        if not _imgs:
+            return hs
+        _hk, _hm = OIG.filter_hosts(hs, _imgs, lister=lambda h: OIG.host_images(h))
+        if say_it:
+            for _h, _m in _hm.items():
+                print(f"ot-run: host {_h} lacks image {', '.join(_m)}, placing elsewhere" if _hk else f"ot-run: host {_h} lacks image {', '.join(_m)}", file=sys.stderr)
+        if _hm and not _hk:
+            if not say_it:
+                return hs          # a re-place pass never turns a queued job into a refusal
+            _why = OIG.refusal(_hm)
+            print(f"ot-run: NOT RUN: {_why}", file=sys.stderr)
+            not_run(_why)
+        return _hk
+    hosts = _img_keep(hosts, True)
     die = "OT_HEAVY_PRIO=die" in os.environ.get("OT_RUN_PRIO_ENV", "")
     PREFER_DIE[0] = die or plan_job() or die_level_cmd(cmd)      # DIECLASS_1125: placement preference only (disk floor unchanged)
     disk_explicit = disk is not None
@@ -3319,8 +3841,9 @@ def main():
                 say(f"ot-run: RE-PLACE: host table changed on disk ({', '.join(ch)}): {', '.join(HOSTS)}")
             held = held_hosts() if not os.environ.get("OT_RUN_INCLUDE_HELD") else {}
             hosts = gate_hosts(cmd, [h for h in HOSTS if h not in held]) or hosts
+            hosts = _img_keep(hosts, False)
         raw = place(hosts, d, disk, mem, quiet=not first)
-        if first and not job and not os.environ.get("OT_RUN_NO_PREFLIGHT") and (STAGE or rel_script(cmd)):
+        if first and not job and not os.environ.get("OT_RUN_NO_PREFLIGHT") and (STAGE or rel_script(cmd) or abs_input_hint(cmd) or deep_input_hint(cmd)):
             # DEATHCLASS-1122 SETUP: the --stage paths and the relative script must exist on a host that holds --dir (or here, for --stage)
             _have = [h for h in hosts if not str(PLACE_NOTES.get(h) or "").startswith(("no ", "SSH probe"))]
             _pf = setup_preflight(_have, d, STAGE, cmd, check_dir=False)
@@ -3328,7 +3851,14 @@ def main():
                 say(f"ot-run: NOT RUN: {_pf}")
                 not_run(_pf)
             if _have and not os.environ.get("OT_RUN_NO_DEEP_PREFLIGHT"):     # P-LAUNCH-SETUP-FAIL: interpreter, syntax, imports on the first answering host
-                _dp = [(sv, tx) for sv, tx in deep_preflight(_have[0], d, cmd)]
+                _sk = stage_skip_paths(STAGE, NEEDS, cmd)
+                _dp = [(sv, tx) for sv, tx in deep_preflight(_have[0], d, cmd, skip=_sk)]
+                _mi = "NOT-RUN SETUP missing input "
+                for _h in _have[1:4]:        # an input missing on the first host but present on another candidate is no refusal (placement may pick that one)
+                    if not any(sv == "refuse" and tx.startswith(_mi) for sv, tx in _dp):
+                        break
+                    _alt = {tx for sv, tx in deep_preflight(_h, d, cmd, skip=_sk) if sv == "refuse" and tx.startswith(_mi)}
+                    _dp = [(sv, tx) for sv, tx in _dp if not (sv == "refuse" and tx.startswith(_mi) and tx not in _alt)]
                 for _sv, _tx in _dp:
                     if _sv == "warn":
                         say(f"ot-run: PREFLIGHT WARN {_have[0]}: {_tx}")
@@ -3337,6 +3867,7 @@ def main():
                     say(f"ot-run: NOT RUN: SETUP: {'; '.join(_rf)}")
                     not_run("SETUP: " + "; ".join(_rf))
         _bn = []                                     # BLOCK-NOTE-1123: the rail notes of this pass
+        raw = drop_missing_stage(raw, d, STAGE if not job else [], PLACE_NOTES)
         ok = drop_low_disk(raw, die, disk, (say if first else _bn.append), explicit=disk_explicit)
         _el_b = time.time() - t0
         if not first and _el_b >= BLOCK_NOTE_S and time.time() - _block["last"] >= BLOCK_NOTE_S:
@@ -3346,7 +3877,7 @@ def main():
             say(f"ot-run: BLOCKED {int(_el_b / 60)} min: {_why}")
             ticket_touch(d, state="waiting", why=f"{time.strftime('%H:%M')} {_why}")
             _block["last"] = time.time()
-        ok, eta_held = drop_eta(ok, disk, say if first else None, d=d, plan="OT_HEAVY_PRIO=plan" in os.environ.get("OT_RUN_PRIO_ENV", ""))
+        ok, eta_held = drop_eta(ok, disk, say if first else None, d=d, plan=bool(PREFER_DIE[0]) or "OT_HEAVY_PRIO=plan" in os.environ.get("OT_RUN_PRIO_ENV", ""))
         if eta_held and not ok:
             # every candidate would cross its floor within the horizon: a HOLD, not a failure -- wait and re-place (NOT-RUN only when --max-wait ends)
             _el = time.time() - t0
@@ -3557,7 +4088,7 @@ SPILL_HOSTS_EXCLUDE = {"ot-pve1", "ot-agidock128"}          # small / shared hos
 # scratch2/claude/<lane> -> scratch-root) under the owner's 500 GB floor.  A spill whose lane lands on the root fs of a host named
 # here needs that much root free; any other spill needs the host's scratch disk above SPILL_DST_SCRATCH_FLOOR.  The host comes
 # back by itself once the disk has room; jobs whose --dir already lives there are unaffected; a probe without the field: not refused.
-SPILL_DST_ROOT_FLOOR = {"epyc2": 150, "epyc7": 150, "epyc8": 150, "epyc9": 150, "epyc10": 150, "epyc11": 150, "epyc12": 150}   # OWNER 11-06 22:4x: 150 (was 500)
+SPILL_DST_ROOT_FLOOR = {"epyc2": 150, "epyc7": 150, "epyc8": 150, "epyc9": 150, "epyc10": 150, "epyc13": 150}   # OWNER 11-06 22:4x: 150 (was 500)
 SPILL_DST_SCRATCH_FLOOR = {"epyc2": 140, "intel1": 50,  # KW-FIX-42 11-09 COORD 08:5x(4): intel1 50 (dedicated nvme scratch2; was 100)
     "intel2": 100, "localhost": 100}   # epyc2 80 -> 140 KW-FIX-8 11-04 (COORD: scratch2 118 GB, 30 GB/h)
 # COORD 11-04 00:2x: epyc4 queue 53 waiters while epyc2 admits; a --stage ECO job may use the epyc2 scratch disk down to this floor.
@@ -3690,7 +4221,7 @@ def spill_lands_on_root(host, roots):
         return r.returncode != 0 or "OK" not in r.stdout or "ONROOT" in r.stdout
     except Exception:
         return True
-NO_AVX512 = {"epyc2", "epyc7", "epyc8", "epyc9", "epyc10", "epyc11", "epyc12", "ot-epyc7", "ot-epyc9"}                         # Zen 3: a -march=native build from Zen 4/5 would SIGILL there
+NO_AVX512 = {"epyc2", "epyc7", "epyc8", "epyc9", "epyc10", "epyc13", "epyc11", "epyc12", "ot-epyc7", "ot-epyc9"}                         # Zen 3: a -march=native build from Zen 4/5 would SIGILL there
 SCRATCH_RE = re.compile(r"^(/srv/opentallas-scratch[^/]*/claude/[^/]+)(/|$)")
 
 
@@ -4448,14 +4979,14 @@ def spill_fwd_cmd(src, dst, roots, stamp, listed=False, metadata_scope=None):
             f"find {rels} ! -name {SPILL_MARK} \\( -type f -o -type l \\) -print0 > {shlex.quote(stamp + '.inputs')} "
             f"&& printf %s {scope_json} > {shlex.quote(stamp + '.scope')} && touch {stamp}")
     stc = "cd / && tar --null --no-recursion -T - -cf - | zstd -q -1 -T8" if listed else f"tar -C / -cf - {rels} | zstd -q -1 -T8"
-    return (f"ssh -o ControlPath=none -o BatchMode=yes {src} {shlex.quote(stc)}" + (f" < {shlex.quote(listed)}" if listed else "") + " | "
-            f"ssh -o ControlPath=none -o BatchMode=yes {dst} {shlex.quote(dcmd)}")
+    return (f"ssh -o ConnectTimeout=20 -o ControlPath=none -o BatchMode=yes {src} {shlex.quote(stc)}" + (f" < {shlex.quote(listed)}" if listed else "") + " | "
+            f"ssh -o ConnectTimeout=20 -o ControlPath=none -o BatchMode=yes {dst} {shlex.quote(dcmd)}")
 
 
 def spill_manifest(host, roots):
     """{relpath: (type, size, mtime)} of the roots on host (missing roots: nothing)"""
     rels = " ".join(shlex.quote(r.lstrip("/")) for r in roots)
-    r = subprocess.run(["ssh", "-o", "ControlPath=none", "-o", "BatchMode=yes", host,
+    r = subprocess.run(["ssh", "-o", "ConnectTimeout=20", "-o", "ControlPath=none", "-o", "BatchMode=yes", host,
                         f"cd / && for r in {rels}; do test -e $r && find $r -printf '%y %s %T@ %p\\0'; done; true"],
                        capture_output=True, timeout=3600)
     if r.returncode:
@@ -4514,8 +5045,8 @@ def spill_back_cmd(src, dst, roots, stamp, only=None):
                spill_written_listing(roots, stamp))
     dcmd = (f"test -e {stamp} || {{ echo OT_SPILL_NOSTAMP >&2; exit 5; }}; cd / && {listing} | tar --null -T - -cf - | zstd -q -1 -T8")
     scmd = tar_x(roots)
-    return (f"ssh -o ControlPath=none -o BatchMode=yes {dst} {shlex.quote(dcmd)} | "
-            f"ssh -o ControlPath=none -o BatchMode=yes {src} {shlex.quote(scmd)}")
+    return (f"ssh -o ConnectTimeout=20 -o ControlPath=none -o BatchMode=yes {dst} {shlex.quote(dcmd)} | "
+            f"ssh -o ConnectTimeout=20 -o ControlPath=none -o BatchMode=yes {src} {shlex.quote(scmd)}")
 
 
 def pending_write(rec):
@@ -4562,8 +5093,8 @@ def spill_find_partials(src, dst, roots, stamp, only=None):
     dcmd = f"cd / && {listing} | python3 -I -c {shlex.quote(SPILL_STAT_PY)}"
     scmd = f"cd / && python3 -I -c {shlex.quote(SPILL_SHORTER_PY)}"
     r = subprocess.run(["bash", "-o", "pipefail", "-c",
-                        f"ssh -o ControlPath=none -o BatchMode=yes {dst} {shlex.quote(dcmd)} | "
-                        f"ssh -o ControlPath=none -o BatchMode=yes {src} {shlex.quote(scmd)}"], capture_output=True, text=True)
+                        f"ssh -o ConnectTimeout=20 -o ControlPath=none -o BatchMode=yes {dst} {shlex.quote(dcmd)} | "
+                        f"ssh -o ConnectTimeout=20 -o ControlPath=none -o BatchMode=yes {src} {shlex.quote(scmd)}"], capture_output=True, text=True)
     if r.returncode:
         raise RuntimeError(f"partial check: {r.stderr.strip()[-160:]}")
     out = []
@@ -4587,8 +5118,8 @@ def spill_repair_partials(src, dst, roots, stamp, only=None, say=lambda m: None)
         files = " ".join(shlex.quote(x) for x in bad)
         scmd = tar_x(roots).replace("--keep-newer-files ", "")
         c = subprocess.run(["bash", "-o", "pipefail", "-c",
-                            f"ssh -o ControlPath=none -o BatchMode=yes {dst} {shlex.quote(f'cd / && tar -cf - {files} | zstd -q -1 -T8')} | "
-                            f"ssh -o ControlPath=none -o BatchMode=yes {src} {shlex.quote(scmd)}"], capture_output=True, text=True)
+                            f"ssh -o ConnectTimeout=20 -o ControlPath=none -o BatchMode=yes {dst} {shlex.quote(f'cd / && tar -cf - {files} | zstd -q -1 -T8')} | "
+                            f"ssh -o ConnectTimeout=20 -o ControlPath=none -o BatchMode=yes {src} {shlex.quote(scmd)}"], capture_output=True, text=True)
         if c.returncode:
             return f"{SPILL_PARTIAL} {c.stderr.strip()[-160:]}"
         left = spill_find_partials(src, dst, roots, stamp, only)
@@ -4726,8 +5257,8 @@ def handoff_files_cmd(src, dst, roots, listing):
     """dst -> src under the per-lane flock; listing prints NUL-separated paths relative to /.  pipefail on dst too: a file that
     cannot be read fails this step instead of being left out silently."""
     dcmd = f"set -o pipefail; cd / && {{ {listing}; }} | {PAX_TAR} | zstd -q -1 -T8"
-    return (f"ssh -o ControlPath=none -o BatchMode=yes {dst} {shlex.quote('bash -c ' + shlex.quote(dcmd))} | "
-            f"ssh -o ControlPath=none -o BatchMode=yes {src} {shlex.quote(tar_x(roots))}")
+    return (f"ssh -o ConnectTimeout=20 -o ControlPath=none -o BatchMode=yes {dst} {shlex.quote('bash -c ' + shlex.quote(dcmd))} | "
+            f"ssh -o ConnectTimeout=20 -o ControlPath=none -o BatchMode=yes {src} {shlex.quote(tar_x(roots))}")
 
 
 def handoff_physical_listing(roots, kit, stamp):
@@ -5191,9 +5722,25 @@ def replicate_dirs(dirs, hosts, probe=None, run=None):
         for h in hosts:
             if h not in has:
                 src = has[0]
-                rc = run(["bash", "-c", f"ssh -o BatchMode=yes {shlex.quote(src)} 'tar -C / -cf - {shlex.quote(dr.lstrip('/'))}' | ssh -o BatchMode=yes {shlex.quote(h)} 'tar -C / -xf - --keep-old-files'"])
+                rc = run(["bash", "-c", f"ssh -o ConnectTimeout=20 -o BatchMode=yes {shlex.quote(src)} 'tar -C / -cf - {shlex.quote(dr.lstrip('/'))}' | ssh -o ConnectTimeout=20 -o BatchMode=yes {shlex.quote(h)} 'tar -C / -xf - --keep-old-files'"])
                 out.append((src, h, rc))
     return out
+
+
+def drop_missing_stage(rows, d, stage, notes, probe=None):
+    """STAGE-PRESENT (TOOLCRASH 11-30, kv3_io_cor / col_h10_r2 exit 127 'run_kit.sh: No such file'): a re-placement admitted the job on a host that held
+    --dir (a copy still arriving) but not the --stage runner beside it; the SETUP preflight checks only the first pass.  Every pass: a qualifying host
+    that lacks a --stage path outside --dir, one that another host holds, does not run the job in place.  -> rows without those hosts"""
+    if not d or not stage or not rows:
+        return rows
+    dn = os.path.normpath(d)
+    need = [x for x in stage if os.path.isabs(x) and os.path.normpath(x) != dn and not os.path.normpath(x).startswith(dn + "/")]
+    if not need:
+        return rows
+    _, missing = hosts_with_needs(list(rows), [], need, probe=probe)
+    for h, m in missing.items():
+        notes[h] = "no stage path " + m[0]
+    return {h: r for h, r in rows.items() if h not in missing}
 
 
 def place(hosts, d, disk, mem, quiet=False):

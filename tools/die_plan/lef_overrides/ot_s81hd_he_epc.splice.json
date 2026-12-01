@@ -1,38 +1,198 @@
 {
- "base": "ot_s81hd_he_epc/base.lef",
+ "schema": "opentallas.lef_override.exact.v1",
  "base_sha256": "749af4baf9cb24ecdb3bdcf45e4dd66cd452b50e7069507756775f3b0660b04c",
- "detail": "ot_s81hd_he_epc/exact_b0.lef",
- "out": "ot_s81hd_he_epc/clr_ot_s81hd_he_epc.lef",
- "out_sha256": "9b7305f547947fde711c66a43ecc78e4cdca450263ec0ecb0e9fd81169335e8d",
+ "out_sha256": "892df89f87fd133ec733c2d2e0b9e3cce74f3ec84612bde7ad29c0afdcb343f5",
  "layers_detailed": [
+  "M5",
+  "M6",
   "M7"
  ],
- "rects": {
-  "M7": 2239
- },
- "pin_clear_um": 0.048,
- "pin_clear": {
-  "M7": {
-   "rects_cut": 555,
-   "overlap_own_pin": 555,
-   "um2_cut": 1.1372
-  }
- },
- "pg_pin_layers": {
-  "VDD": [
-   "M5"
+ "detail_pins_equal_base": false,
+ "base_pins_kept": true,
+ "signed_odb_sha256_12": "63bb24d399d3",
+ "exact_form": {
+  "schema": "opentallas.abstract_exact.v4",
+  "base": "base/ot_s81hd_he_epc_749af4ba/ot_s81hd_he_epc.lef",
+  "base_sha256": "749af4baf9cb24ecdb3bdcf45e4dd66cd452b50e7069507756775f3b0660b04c",
+  "detail": "exact/ot_s81hd_he_epc_749af4ba/exact_b0.lef",
+  "detail_sha256": "55a6d3c5812694d775fd55ec33ae25e915ce9dfb16a1ac5607e38875b58e4967",
+  "layers": [
+   "M5",
+   "M6",
+   "M7"
   ],
-  "VSS": [
-   "M5"
-  ]
+  "blanket": {
+   "M5": {
+    "obs_pct": 97.22,
+    "rects": 1,
+    "metal_pct": 8.06
+   }
+  },
+  "stale": {
+   "M6": {
+    "uncovered": 6733,
+    "metal_rects": 10508,
+    "uncovered_pct": 64.07,
+    "example_nm": [
+     4485,
+     242192,
+     4559,
+     242224
+    ]
+   },
+   "M7": {
+    "uncovered": 1591,
+    "metal_rects": 3290,
+    "uncovered_pct": 48.36,
+    "example_nm": [
+     9680,
+     69,
+     9712,
+     251
+    ]
+   }
+  },
+  "obs_before": {
+   "M4": [
+    97.22,
+    1
+   ],
+   "M5": [
+    97.22,
+    1
+   ],
+   "M6": [
+    2.69,
+    20397
+   ],
+   "M7": [
+    5.51,
+    8326
+   ]
+  },
+  "splice": {
+   "rects": {
+    "M5": 19132,
+    "M6": 9842,
+    "M7": 2735
+   },
+   "pin_clear": null,
+   "pg_pin_layers": {
+    "VDD": [
+     "M5"
+    ],
+    "VSS": [
+     "M5"
+    ]
+   },
+   "problems": []
+  },
+  "pin_wire_merge": {
+   "merged_rects": 1778,
+   "pins": 1778,
+   "skipped_long": 0
+  },
+  "pin_metal_to_obs": {},
+  "regrow": {
+   "M5": {
+    "grow_um": 0.048,
+    "exact_rects": 18575,
+    "rects": 46229,
+    "exact_area_pct": 7.99,
+    "blocked_pct": 18.59,
+    "slivers_found": 1996,
+    "regrown": 1991,
+    "dropped": 5
+   },
+   "M6": {
+    "grow_um": 0.064,
+    "exact_rects": 9176,
+    "rects": 31627,
+    "exact_area_pct": 3.72,
+    "blocked_pct": 14.21,
+    "slivers_found": 1250,
+    "regrown": 769,
+    "dropped": 481
+   },
+   "M7": {
+    "grow_um": 0.064,
+    "exact_rects": 2180,
+    "rects": 4902,
+    "exact_area_pct": 0.48,
+    "blocked_pct": 2.31,
+    "slivers_found": 28,
+    "regrown": 28,
+    "dropped": 0
+   }
+  },
+  "real_metal_exposed_um2": {},
+  "pin_rects_added": 1778,
+  "check_ok": true,
+  "obs_after": {
+   "M4": [
+    97.22,
+    1
+   ],
+   "M5": [
+    18.59,
+    46229
+   ],
+   "M6": [
+    14.21,
+    31627
+   ],
+   "M7": [
+    2.31,
+    4902
+   ]
+  },
+  "lef_bytes_before": 1548380,
+  "lef_bytes_after": 3948572,
+  "obs_rects_before": 31276,
+  "obs_rects_after": 87088,
+  "pins_without_access": [],
+  "pin_eol": {},
+  "out_sha256": "b198e6880868b68cb0d1f52f877a1a68ebc711557632e958c410ec7de02409cf",
+  "verdict": "OK"
  },
- "detail_pins_equal_base": true,
- "check_ok": true,
- "problems": [],
+ "access_windows": {
+  "rule": "porous_views.access_windows on M5-M7; OBS in each window replaced by the exact (bloat 0) metal of the signed ODB",
+  "count": {
+   "M6": 3556,
+   "M5": 3114,
+   "M7": 2442
+  },
+  "cut": {
+   "M5": {
+    "rects_cut": 4607,
+    "um2_cut": 105.570901,
+    "exact_added": 2548
+   },
+   "M6": {
+    "rects_cut": 15020,
+    "um2_cut": 222.954653,
+    "exact_added": 10682
+   },
+   "M7": {
+    "rects_cut": 688,
+    "um2_cut": 7.760955,
+    "exact_added": 979
+   }
+  },
+  "exact_rects": {
+   "M5": 19132,
+   "M6": 9842,
+   "M7": 2735
+  },
+  "sha": "892df89f87fd133ec733c2d2e0b9e3cce74f3ec84612bde7ad29c0afdcb343f5",
+  "pins_same": true
+ },
  "probe": {
-  "tool": "porous_views.py probe (TritonRoute pin_access of the view alone, openroad/orfs:asap7lock)",
   "verdict": "PASS",
-  "base_verdict": "FAIL DRT-0073 in_data[238]",
-  "dir": "epyc8 /srv/opentallas-scratch2/claude/flow-obs-gcell-r2/probe/c_ot_s81hd_he_epc"
- }
+  "tool": "porous_views.py probe (TritonRoute pin_access of the view alone, openroad/orfs:asap7lock)",
+  "macroNoAp": 0,
+  "dir": "epyc10:/srv/opentallas-scratch2/claude/HEAD-C/probe"
+ },
+ "check_ok": true,
+ "problems": []
 }

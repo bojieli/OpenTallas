@@ -858,6 +858,24 @@ def ft_hop_latched(plan, tn, slot, k):
     return schema.ft_hop_latched(plan, tn, slot, k)
 
 
+def core_input_latch_dropped(plan, tn):
+    """C-NK-LOCKUP-HALF-CYCLE (PATHCENSUS-QC-HEAD 11-29): plan clock.core_input_lockup.no_latch (true | [types]; absent = off,
+    byte-identical) drops the lockup latch of EVERY core_input_lockup bit of type tn.  The pipe registers and latch_except_hb4
+    pads stay; 0 cycles (the latch is cycle-neutral).  Why: the latch launches on the falling edge into a core pin whose check
+    ends about 500-700 ps into the period, so it fails setup by -40 .. -298 ps on 13 QC cb types, while the same check without
+    the latch (lk_whatif.py: arrival at latch D against the core pin's required time, TT setup and FF hold) meets both on every
+    pin.  A type is listed only after that read."""
+    cfg = ((plan or {}).get("clock") or {}).get("core_input_lockup") or {}
+    v = cfg.get("no_latch")
+    if v is None or v is False:
+        return False
+    if v is True:
+        return True
+    if not isinstance(v, list) or not all(isinstance(t, str) for t in v):
+        raise ValueError("clock.core_input_lockup.no_latch must be true or a list of type names")
+    return tn in v
+
+
 def core_input_latch_except_entries(plan, tn, module):
     """Add the exact type's latch exceptions to the existing module-wide entries."""
     cfg = ((plan or {}).get("clock") or {}).get("core_input_lockup") or {}
@@ -875,6 +893,8 @@ def core_input_latch(plan, tn, module, port):
     the FF hold of the register-only path is read on the first build before the key is adopted for a family:
       {"modules": {...}, "types": [...], "pipe": 1, "latch_except": {"<module>": ["<port>", ...]}}"""
     if port not in core_input_lockup(plan, tn, module):
+        return False
+    if core_input_latch_dropped(plan, tn):
         return False
     return port not in core_input_latch_except_entries(plan, tn, module)
 
@@ -5888,6 +5908,8 @@ class Binder:
                         self.__dict__.setdefault("typed_lockup_seen", set()).add((tn, c.module))
                         has_latch = core_input_latch(self.plan, tn, c.module, pn)
                         xbits = {i_ for i_ in core_input_latch_except_bits(self.plan, tn, c.module, pn) if i_ < len(bits)} if has_latch else set()
+                        if core_input_latch_dropped(self.plan, tn):
+                            xbits = set(range(len(bits)))  # no_latch: no bit gets a latch; the hb4 pads below still apply
                         if xbits:
                             has_latch = False  # bit-level exception: the latch is emitted below for the other bits only
                         lk = short_id(f"lk_{sv_id(r)}_{pn}", 100)
@@ -7150,6 +7172,7 @@ def cmd_bind(a):
                                       getattr(B, "typed_lockup_seen", set())))
     fl = [str(f) for f in srcs.get("lib", [])] + B.extra_lib + [str(f) for f in files]
     _fresh_write_text(out / "bind.f", "\n".join(fl) + "\n")
+    E.bindf_record(out, B.base, fl)                  # BINDF-PORTABLE-1129: tree root + content hashes of every bind.f source
     # HCPARAM-ALL 11-15: every hard core, built parameters vs the parameters the bound RTL really instantiates (nested + defaults)
     import hard_core_param_all
     B.errors.extend(hard_core_param_all.gate(B, out, fl))
@@ -7436,6 +7459,25 @@ def cmd_bind(a):
     return 1 if (B.errors and a.strict) else 0
 
 
+UNNORMALIZED_MARKS = ("fixed_cycles must equal", "native stations exceed priced lane depth")
+APPLY_ROW_CMD = ("python3 -I tools/die_plan/row_normalize.py apply-row --base BASE --ops ROW.ops.json --out PLAN --tree TREE "
+                 "--asbuilt AB --bind-out OUT")
+
+
+def unnormalized_error(e):
+    """APPLY-ROW 11-29: the native-station price errors NORMALIZE's REPRICE derives away (station depth moved, lane not repriced)."""
+    return any(m in str(e) for m in UNNORMALIZED_MARKS)
+
+
+def unnormalized_message(e):
+    if os.environ.get("OT_APPLY_ROW") == "1":
+        return (f"r8-prepass: FAIL {e}\n  the plan WAS normalized (row_normalize.py apply-row) and the lane still mis-prices: the row "
+                f"sets this lane's fixed_cycles / stations itself; fix the row (fixed_cycles = source + destination stations)")
+    return (f"r8-prepass: FAIL plan not normalized: {e}\n  the row's consequences (REPRICE: station depth -> lane fixed_cycles, "
+            f"R8 tables) were not derived.  Never run r8-prepass by hand on a row plan; run the whole row in order with\n    "
+            f"{APPLY_ROW_CMD}\n  (ops -> normalize plan -> elab -> r8-prepass -> tables -> bind)")
+
+
 def cmd_r8_prepass(a):
     """BIND-SPEED-1118: the R8 table is a function of the bind (land_r8_derive.py), and the R8 table is read right after the
     bus build; everything after it (param_regen, check_types, emit of every type, reports) never changes a bound depth.  So
@@ -7447,7 +7489,13 @@ def cmd_r8_prepass(a):
     import land_r8_derive as DR
     # The following strict bind writes the presence-only leaf-body report.
     # Keep the driver and input audits that determine the bus table and exit status.
-    raw, out, B, _yjs, _topology = _bind_through_landings(a, report_open_inputs=False)
+    try:
+        raw, out, B, _yjs, _topology = _bind_through_landings(a, report_open_inputs=False)
+    except ValueError as e:
+        if not unnormalized_error(e):
+            raise
+        print(unnormalized_message(e))
+        return 2
     st = getattr(B, "pad_stats", {}) or {}
     bg = B.bus_groups()
     _fresh_write_text(out / "bus_groups.json", json.dumps(bg, indent=0))
@@ -7517,8 +7565,13 @@ def cmd_portbind(a):
     cmd = [sys.executable, str(root / "tools" / "die_port_bind.py"), str(top), "--top", top.stem]
     for r in ab.get("rtl_roots", ["rtl"]):
         cmd += ["--rtl-root", r]
+    # BIND-TEST-RED-1129: the tool's own library RTL fails closed when absent (a sparse clone without rtl/lib); it used to
+    # reach die_port_bind as a missing file and come back as the design defect "child ot_reset_sync (no RTL)", no path named
+    rs = E.REPO / "rtl/lib/ot_reset_sync.sv"
+    if not rs.is_file():
+        raise BindError(f"portbind: tool library {rs} not found (sparse clone? git sparse-checkout add rtl/lib)")
     for f in [f for f in ab.get("files", []) if Path(absf(f)).is_file()] + rep.get("extra_lib", []) + \
-            [f for f in rep["files"] if f != str(top)] + [str(E.REPO / "rtl/lib/ot_reset_sync.sv")]:
+            [f for f in rep["files"] if f != str(top)] + [str(rs)]:
         cmd += ["--rtl-file", absf(f)]
     # KV-PLAN-2 11-09 (KV bind9c2: qkd_kvs_pcc/pcf(+_h_head_p) "no RTL"): source the strict check needs but the
     # elaboration must not see, e.g. the real RTL of hard cores the binder splits (core_splits leaves have no elab
@@ -7694,6 +7747,66 @@ def _named_param_overrides(body, children):
     return out
 
 
+def _named_port_conns(body, children):
+    """{child module: {port}} connected by name (.p(x)) on the instances of `children` in a module body (P-MODULE-INDEX-DUP);
+    an instance with no named connection (positional / .*) adds nothing."""
+    out = {}
+    if not children:
+        return out
+    pat = re.compile(r"\b(" + "|".join(re.escape(c) for c in sorted(children)) + r")\s*(#\s*\()?")
+    for m in pat.finditer(body):
+        j = m.end()
+        if m.group(2):
+            j += len(_balanced(body, j)) + 1
+        k = re.match(r"\s*\\?[\w$]+\s*(?:\[[^\]]*\]\s*)*\(", body[j:])
+        if not k:
+            continue
+        ports = set(re.findall(r"\.(\w+)\s*\(", _balanced(body, j + k.end())))
+        if ports:
+            out.setdefault(m.group(1), set()).update(ports)
+    return out
+
+
+def _declared_ports(path, name):
+    """port names module `name` declares in `path`: its header list (ANSI or not) and body input/output/inout statements"""
+    t = E.module_body(path, name)
+    got = set()
+    i = 0
+    h = re.match(r"\s*#\s*\(", t)
+    if h:
+        i = h.end() + len(_balanced(t, h.end())) + 1
+    lp = re.match(r"\s*\(", t[i:])
+    if lp:
+        for item in _balanced(t, i + lp.end()).split(","):
+            ids = re.findall(r"[A-Za-z_]\w*", re.sub(r"\[[^\]]*\]", " ", item.split("=")[0]))
+            if ids:
+                got.add(ids[-1])
+    for st in re.findall(r"\b(?:input|output|inout)\b([^;]*);", t):
+        for item in st.split(","):
+            ids = re.findall(r"[A-Za-z_]\w*", re.sub(r"\[[^\]]*\]", " ", item.split("=")[0]))
+            if ids:
+                got.add(ids[-1])
+    return got
+
+
+def _port_compatible(cands, name, ports):
+    """distinct files of cands (resolved, in order) whose `name` declares every port in ports; [] when ports is empty"""
+    if not ports:
+        return []
+    out, seen = [], set()
+    for c in cands:
+        r = str(Path(c).resolve())
+        if r in seen:
+            continue
+        seen.add(r)
+        try:
+            if ports <= _declared_ports(c, name):
+                out.append(c)
+        except (OSError, ValueError):
+            continue
+    return out
+
+
 def _declared_params(path, name):
     """parameter names a module declares: its #( ... ) header list and its body parameter/localparam statements."""
     t = E.module_body(path, name)
@@ -7725,6 +7838,7 @@ def kit_closure(names, idx, prefer, picks=None, views=None, wide=None, widened=N
     wide = wide or {}
     widened = {} if widened is None else widened
     need = {}                                    # module -> parameter names its instantiators set (KITPARAM)
+    pneed = {}                                   # module -> port names its instantiators connect by name (P-MODULE-INDEX-DUP)
     moved = set()                                # files the KITPARAM rule picked over another definition
     # FLOW-18 10-31: with `defines` (the kit defines, as-built manifest), a child named through an object-like macro
     # (`OT_SH_M257 u_mem(...)) is found too: the module body is also scanned with the file's active `define values
@@ -7764,8 +7878,19 @@ def kit_closure(names, idx, prefer, picks=None, views=None, wide=None, widened=N
         if outside:
             sub[n] = nonsim or cands
             if len(sub[n]) > 1 and not any(Path(c).resolve() == Path(q).resolve() for c in sub[n] for q in prefer):
-                missing.add(f"{n} (outside the selected index, {len(sub[n])} definitions: add one to the manifest)")
-                continue
+                # P-MODULE-INDEX-DUP 11-29 (S81 ot_s81sl_kv_leaf__t2: dsfd_su_t_ikr defined in dsfd_su_t_kvcn.sv (KV ports ck/go/eps/
+                # p_v/p_d/fault) and dsfd_su_t_cn_ik.sv (QN ports i_go/i_eps/o_f), neither in the manifest): of several definitions
+                # outside the selected index, keep the ones declaring every port the picked instantiating bodies connect by name.
+                # Exactly one distinct file left = a deterministic pick (an incompatible one could never elaborate); none or
+                # several left (or no named connections seen) = the missing entry as before.
+                ok = _port_compatible(sub[n], n, pneed.get(n))
+                if len(ok) == 1:
+                    print(f"kit-rtl: {n} from {ok[0]} (outside the selected index; the only one of {len(sub[n])} "
+                          f"definitions declaring ports {sorted(pneed[n])})", file=sys.stderr)
+                    sub[n] = ok
+                else:
+                    missing.add(f"{n} (outside the selected index, {len(sub[n])} definitions: add one to the manifest)")
+                    continue
         elif nonsim and len(nonsim) < len(cands):
             sub[n] = nonsim
         # DIE-HBM-91 11-08 (KITPARAM, HBM q_su31 "Can't find object for defparam WCOPY", q_b110 "defparam RING"):
@@ -7810,6 +7935,8 @@ def kit_closure(names, idx, prefer, picks=None, views=None, wide=None, widened=N
             found |= E.instantiated(expand_object_macros(expand_function_macros(body, fn), vals), known)
         for c, ps in _named_param_overrides(body, found).items():
             need.setdefault(c, set()).update(ps)
+        for c, ps in _named_port_conns(body, found).items():
+            pneed.setdefault(c, set()).update(ps)
         todo += sorted(found)
     _kitparam_same_file(files, picks, moved)
     return files, sorted(missing), macros
@@ -8104,15 +8231,8 @@ def bindf_prefer(out, base):
     ambiguity in the kit closure.  A later tree that adds a second definition of a bound module (the A0 snapshot dirs
     rtl/physical/a0_rc1[45]_selected_2000/ sort before rtl/physical/qfd_tile_*) must not silently swap the bound
     module for another RTL in the G3 kit."""
-    f = Path(out) / "bind.f"
-    if not f.is_file():
-        return []
-    res = []
-    for ln in f.read_text().split():
-        p = Path(ln) if Path(ln).is_absolute() else Path(base) / ln
-        if p.is_file():
-            res.append(str(p))
-    return res
+    # BINDF-PORTABLE-1129: lines of a moved / removed tree map onto this tree when the recorded content hash matches
+    return [p for p in E.bindf_paths(out, base)[0] if Path(p).is_file()]
 
 
 RESET_SYNC = "ot_reset_sync"
@@ -8328,6 +8448,7 @@ def kit_landed_ports(btxt):
 
 KIT_STAGED_PREFIX = re.compile(r"^(?P<root>.*?/kit-store/snaps/[0-9a-f]+/root|.*?/kit_inputs)(?P<orig>/.+)$")
 KIT_SRC_TOP = ("rtl", "physical")      # repository top-level dirs a bound RTL source lives under
+KIT_GENERATED_TOP = lambda c: c.startswith("_")   # generated workspaces inside a source tree (_postbind/...): never repository sources
 
 
 def kit_staged_original(p):
@@ -8353,18 +8474,25 @@ def kit_rebase_path(p, old_base, new_tree, keep=(), moved=None):
     (asbuilt_sources.json lib/full of the bind whose as-built netlist this bind reused: tapfix1 listed 100 files of
     run/b/B6gF2s4/src) maps by its repository-relative part (from the first rtl/ or physical/ component) when the kit tree
     has that file.  Paths under `keep` (bind out, kit dir) are generated files and never move.  `moved` collects the
-    foreign-tree rebases {recorded path: kit path}."""
+    foreign-tree rebases {recorded path: kit path}.
+    P-KIT-REBASE-POSTBIND 11-28: generated outputs win over the old_base rule.  (a) `keep` is checked FIRST: a bind out or kit
+    dir that lies under old_base stays put.  (b) a path under old_base whose first relative component is a generated
+    workspace (KIT_GENERATED_TOP: `_`-prefixed, e.g. publish_apply's <copy>/_postbind/out) is not a repository source and the
+    kit tree has no such dir: it stays put.  77f2: asbuilt in <tree>_postbind_<stamp> (old_base = the copy), src_tree = the
+    tree, bind.f naming <copy>/_postbind/out/rtl/*.sv -> was rebased to <tree>/_postbind/out/... (missing) on the bind host."""
     q = Path(p)
     if not q.is_absolute():
         return str(p)
     orig = kit_staged_original(q)
-    for cand in (q, orig):
-        r = _rel_under(cand, old_base)
-        if r is not None:
-            return str(Path(new_tree) / r)
     for k in keep:
         if _rel_under(q, k) is not None or _rel_under(orig, kit_staged_original(k)) is not None:
             return str(p)
+    for cand in (q, orig):
+        r = _rel_under(cand, old_base)
+        if r is not None:
+            if r.parts and KIT_GENERATED_TOP(r.parts[0]):
+                return str(p)
+            return str(Path(new_tree) / r)
     if _rel_under(orig, new_tree) is not None:
         return str(p)
     parts = orig.parts
@@ -9099,12 +9227,15 @@ def _plan_gate_pre(a):
         print("bind: plan_gate_pre explicit skip RELAYSINK")
     if os.environ.get("OT_PLAN_GATE_ADVISORY", "off") != "on":
         skip += ("ADVISORY",)            # PRE-REUSE-1125 (F-18): estimator lines (WARN ADV-*, never a FAIL) belong to the standalone PRE
+    # GATE-SPEEDUP (OWNER 11-29): the in-bind PRE runs the blocking classes only, so it can also reuse a block-tier PRE record
+    skip += tuple(c for c in getattr(getattr(G, "GP", None), "SKIP_IN_BLOCK", ()) if c not in skip)
     try:
         blob = Path(a.plan).read_bytes() + (Path(a.asbuilt).read_bytes() if a.asbuilt else b"") + str(base).encode()
         if "RELAYSINK" in requested:
             blob += b"\0skip=RELAYSINK"
         for pf in proofs:
             blob += b"\0proof=" + (Path(pf).read_bytes() if Path(pf).is_file() else pf.encode())
+        blob += b"\0levels=" + str(getattr(G, "gate_levels_sig", lambda: "-")()).encode()   # PREGAP 11-29: a WARN -> FAIL promotion voids old pass stamps
         key = hashlib.sha256(blob).hexdigest()[:16]
     except OSError:
         key = None
@@ -9225,6 +9356,8 @@ def _pre_record_find(a, base, G, skip=(), env=None):
             continue
         if any(rec.get(k) != v for k, v in want.items()):
             continue
+        if hasattr(G, "gate_levels_sig") and rec.get("levels") != G.gate_levels_sig():
+            continue                                     # PREGAP 11-29: made under other class levels (a WARN -> FAIL promotion)
         if not set(rec.get("skip") or ()) <= mine or any(x.split()[1].endswith("-UNCHECKED") for x in rec.get("fails") or [] if len(x.split()) > 1):
             continue
         if rec.get("types") is not None and (req is None or not req <= set(rec["types"])):

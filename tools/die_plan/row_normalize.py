@@ -27,18 +27,41 @@ left behind, in a core or off the site grid (ADV-SITE-IN-MACRO / SITEGRID).  The
     6 R8       r8_refresh.py: the as-built land_r8 table and every land_r8_extra table re-derived from this plan's bind head, ALWAYS
                before the bind (R8 drift is reported as fixed, never left for the strict bind to find as R8_STALE).
 
+  0 WIREPIPE (OPT-IN: OT_WIREPIPE=1, OWNER 11-29 ~22:35 "switch off the defaults with measured harm": automatic stations inside hard
+               cores, untouched types rewritten, KV lane latency L663 broken; --skip wirepipe also wins): wire_pipe.solve under the die's
+               hop law (die.reach_um, 405 um) on the TOUCHED types that are not signed (counter cache; unreadable = none known
+               signed); OT_WIREPIPE_SCOPE=all (opt-in, a die-wide row of its own) stages every unclosed type.  A type whose new
+               stations would lie inside one of its hard cores is left as it was (_refused_in_core).  Every leg that needs more stations
+               gets them, sibling sets all-or-none (a set holding a signed type emits nothing): internal_stations chains at
+               the longest hops, relay_depth rows D += n, ft slots re-staged per bit on legal sites with the crossing lanes
+               repriced (wire_pipe.ft_restage).  REPRICE then carries the internal-station depth into the lanes.
+
 Each step only touches what differs from BASE; a plan equal to BASE is returned byte-equal (no step fires).  Every step writes
 a report row; nothing is silently dropped.  --skip STEP leaves one out (reprice, legal, tapname, landremap, retap).
 
   row_normalize.py plan --base BASE --in PLAN --out OUT --tree TREE [--report R.json] [--skip STEP ...]
   row_normalize.py tables --plan PLAN --tree TREE --asbuilt AB --bus-groups OUT/bus_groups.json [--report R.json]
+
+  ONE ENTRY POINT (APPLY-ROW 11-29, COORD): the integrators' order is fixed in code, so it cannot be run out of order --
+  row_normalize.py apply-row --base BASE --ops ROW.ops.json [--ops ...] --out PLAN --tree TREE --asbuilt AB --bind-out B
+                             [--in PLAN0] [--mem 48] [--no-bind] [--skip STEP ...] [--report R.json]
+    1 ops        apply_ops.apply of every --ops file, in the order given, onto --in (default BASE)
+    2 plan       NORMALIZE plan phase (steps 0-5 above) -> --out
+    3 elab       bind.py elab --out PLAN on B (the bind head reads the elab of THIS plan)
+    4 r8-prepass bind.py r8-prepass -> B/bus_groups.json
+    5 tables     NORMALIZE tables phase (step 6, R8 refresh from B/bus_groups.json)
+    6 bind       bind.py bind --strict --all-gaps (skipped with --no-bind)
+  The first stage with a nonzero rc stops the row; that rc is the exit code.  bind.py r8-prepass on a plan whose lanes were not
+  repriced (native stations: fixed_cycles must equal ... / exceed priced lane depth) fails rc 2 naming this command.
 TREE = the tree the plan's repository-relative inputs resolve in (the gate's launch tree)."""
 import argparse
 import contextlib
 import copy
 import hashlib
 import io
+import re
 import json
+import subprocess
 import math
 import os
 import sys
@@ -49,6 +72,79 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 STEPS = ("reprice", "legal", "tapname", "landremap", "retap")
+PRE_STEPS = ("wirepipe", "landreach")
+SIGNED_CACHE = Path.home() / ".local/state/fleet-viz/release_tree_plan_cache.json"
+
+
+def signed_names(raw, cache=None):
+    """type names the sign-off counter counts for this plan's die (any die when the plan names none); unreadable -> empty"""
+    try:
+        plans = json.loads(Path(cache or os.environ.get("OT_NORMALIZE_SIGNED_CACHE") or SIGNED_CACHE).read_text()).get("plans") or {}
+    except (OSError, ValueError, AttributeError):
+        return set()
+    die = raw.get("die")
+    if isinstance(die, dict):         # plans carry die as an object {"name": ..., ...}
+        die = die.get("name")
+    out = set()
+    for ent in plans.values():
+        if isinstance(ent, dict) and (not die or ent.get("die") == die):
+            out.update(ent.get("signed_types") or {}, ent.get("signed_designs") or {})
+    return out
+
+
+def _in_core(raw, types):
+    """{(type, station name, (x, y), core)} of the given types' sites strictly inside their own hard cores (PRE's GEOM rule)"""
+    import plan_gate_pre as PGP
+    pt = _pt(raw)
+    return {(tn, name, xy, inst) for tn, name, xy, inst, _box in PGP.geom_overlaps({"partition_types": {t: pt[t] for t in types if t in pt}})}
+
+
+def step_wirepipe(raw, types, signed=(), plan_path=None, calib=None):
+    """0 WIREPIPE: stage-count solve (ist chains) on the touched unsigned types -> {type: [index:+n ...]}"""
+    import apply_ops as AO
+    import wire_pipe as WP
+    signed_arg = signed
+    want = [tn for tn in types if tn not in set(signed)]
+    if not want:
+        return {}
+    c = WP.load_calib(calib)
+    c["hop_limit_um"] = WP.plan_hop_limit(raw) or c.get("hop_limit_um")   # the die's hop law (die.reach_um)
+    kinds = tuple(k for k in os.environ.get("OT_WIREPIPE_KINDS", "ist,relay,ft").split(",") if k)
+    pt = _pt(raw)
+    has = {"ist": "internal_stations", "relay": "relay_depth", "ft": "ft_slots"}
+    kinds = tuple(k for k in kinds if any(pt[tn].get(has[k]) for tn in want))   # no slot of a kind: its solver is not run
+    if not kinds:
+        return {}
+    rx = "^(" + "|".join(re.escape(tn) for tn in want) + ")$"
+    _P, legs, delta, sset, _pm = WP.solve(raw, str(plan_path or "plan.json"), c, rx, kinds)
+    signed = set(signed)                     # a sibling set holding a signed type emits nothing (signed types untouched)
+    bad = {sset[k] for k in legs if k[0] in signed and delta.get(k)}
+    for k in legs:
+        if sset[k] in bad and delta.get(k):
+            legs[k]["emit_blocked"] = "sibling set holds a signed type"
+    legs = {k: v for k, v in legs.items() if k[0] in want}
+    ops = WP.emit_ops(raw, legs, delta, kinds, plan_path, c.get("hop_limit_um") or WP.reach_um(c))
+    if not ops:
+        return {}
+    before = _in_core(raw, want)
+    snapshot = json.loads(json.dumps(raw))
+    ap, _sk, st, stale = AO.apply(raw, ops)
+    # QC row gates 11-29: the stage-count solve seats chain stages along the leg, through the type's own hard cores
+    # (GEOM-STATION-IN-CORE).  A type that gains such a site keeps its old stations; solved again without it.
+    bad_types = {tn for tn, _name, _xy, _inst in _in_core(raw, want) - before}
+    if bad_types:
+        raw.clear()
+        raw.update(snapshot)
+        out = step_wirepipe(raw, [tn for tn in types if tn not in bad_types], signed_arg, plan_path, calib)
+        out["_refused_in_core"] = sorted(bad_types | set(out.get("_refused_in_core", [])))
+        return out
+    out = {}
+    for k in sorted(legs, key=str):
+        if delta.get(k, 0) > 0 and legs[k].get("emit") in WP.EMITTABLE and not legs[k].get("emit_blocked") and legs[k]["need"] != WP.LOGIC:
+            out.setdefault(k[0], []).append(f"{k[1]}{k[2]}:+{delta[k]} ({legs[k].get('L_um')} um)")
+    if st:
+        out["_stale"] = [str(x) for x in stale[:5]]
+    return out
 TAP_STEP_UM = 0.054
 
 
@@ -63,9 +159,12 @@ def touched_types(raw, braw):
 
 
 # ------------------------------------------------------------------ 1 REPRICE
-def step_reprice(raw, braw):
+def step_reprice(raw, braw, tree=None, plan_path=None):
+    """ISTCYC-KIT-1129: the kit_source_station_pricing scope comes from the as-built PRE resolves for this plan (plan asbuilt
+    section, plan_of_record / plan_inputs asbuilt_run*.json next to the plan or under --tree); none found = assumed on"""
     import stn_reprice as SR
-    return {k: list(v) for k, v in SR.reprice_raw(raw, braw).items()}
+    ab, _how = SR.G.resolve_asbuilt(plan_path or ".", raw, tree)
+    return {k: list(v) for k, v in SR.reprice_raw(raw, braw, ab if isinstance(ab, dict) else None).items()}
 
 
 # ------------------------------------------------------------------ 2 LEGAL
@@ -331,6 +430,25 @@ def step_landremap(braw, raw, tree, plan_path, types):
     return {**n, **failed}, prot
 
 
+def step_raw_repick(braw, raw, tree, plan_path, types):
+    """C-TAPDERIVE-RAWBRANCH-REPICK (FABLE-FLOW-0447 1.13): the last normalize step after a tap_derive.  Re-select the landing reset
+    relays (landing_raw_branches, reader/writer start, local resets, derived rst_rl names) of every type whose taps were derived,
+    incrementally: landing_remap resets="resel" scoped to those types, pins kept (keep_xy).  The anchor remap of step_landremap
+    only re-records the OLD relay names; after a derive the tap set is new, so the relay is re-picked on the new tree.
+    -> {type: n records} or {type: {"failed": msg}} (fail closed: a type that cannot be re-picked is named, the plan is restored)"""
+    if not types:
+        return {}
+    import landing_remap as LM
+    snap = copy.deepcopy(raw)
+    try:
+        rec = LM.remap_plan(braw, raw, str(tree or os.getcwd()), Path(plan_path).parent, set(types), resets="resel", keep_xy=True)
+    except Exception as e:  # noqa: BLE001 - named, fails the gate
+        raw.clear()
+        raw.update(snap)
+        return {tn: {"failed": f"landing_remap resel {type(e).__name__}: {str(e)[:300]}"} for tn in types}
+    return {tn: sum(1 for k in ("resets", "taps", "anchors") for x in rec.get(k) or [] if tn in json.dumps(x)) for tn in types}
+
+
 def _init_base_reset_worker(raw, path):
     global _base_reset_context
     _base_reset_context = raw, path
@@ -438,6 +556,21 @@ def normalize_plan(braw, raw, tree=None, base_path=None, plan_path=None, skip=()
     prot = {}
     base_trees = {}
     old_taps = None
+    if "wirepipe" not in skip and os.environ.get("OT_WIREPIPE", "0").strip() == "1" and (
+            types or os.environ.get("OT_WIREPIPE_SCOPE", "touched").strip() == "all"):
+        t0 = time.time()
+        sg = hooks["signed"] if "signed" in hooks else signed_names(raw)
+        scope = os.environ.get("OT_WIREPIPE_SCOPE", "touched").strip()     # touched (default) | all (every unclosed type)
+        wtypes = list(_pt(raw)) if scope == "all" else types
+        rep["wirepipe_scope"] = scope
+        with in_tree(tree):
+            r = step_wirepipe(raw, wtypes, sg, plan_path)
+        rep["steps"]["wirepipe"] = r
+        rep["wirepipe_signed_skipped"] = sorted(set(types) & set(sg))
+        rep["seconds"]["wirepipe"] = round(time.time() - t0, 1)
+        if r:
+            types = touched_types(raw, braw)
+            rep["touched_types"] = types
     with in_tree(tree), contextlib.ExitStack() as workers:
         # Scope the solver policy to normalized plans. Standalone readers keep
         # their existing behavior, and zero is the serial control for this path.
@@ -462,7 +595,7 @@ def normalize_plan(braw, raw, tree=None, base_path=None, plan_path=None, skip=()
                 rep["steps"][name] = "skipped"
                 continue
             if name == "reprice":
-                r = step_reprice(raw, braw)
+                r = step_reprice(raw, braw, tree, plan_path)
             elif name == "legal":
                 r = step_legal(raw, braw, types, resite=hooks.get("resite"))
             elif name == "tapname":
@@ -531,6 +664,71 @@ def normalize_tables(plan, tree, asbuilt, bus_groups, *, pin_pre=None, pin_extra
                 if rc == 0 else f"R8 refresh FAILED rc {rc}")
 
 
+APPLY_ROW = "row_normalize.py apply-row"
+ROW_STAGES = ("ops", "plan", "elab", "r8-prepass", "tables", "bind")
+
+
+def plan_rc(rep):
+    """3 when a plan-phase step reports a failed / bank_failed row, else 0."""
+    return 3 if any(isinstance(v, dict) and any(isinstance(x, dict) and (x.get("failed") or x.get("bank_failed")) for x in v.values())
+                    for v in rep["steps"].values()) else 0
+
+
+def run_bind(tree, cmd, plan, bind_out, mem, asbuilt=None, extra=()):
+    """bind.py CMD (this tool's own copy) on PLAN with the repository root = TREE, cwd TREE; -> rc.  OT_APPLY_ROW=1 tells the
+    r8-prepass guard the plan WAS normalized (a mis-price left after NORMALIZE is the row's, not a skipped step)."""
+    argv = [sys.executable, "-I", "-B", str(Path(__file__).resolve().parent / "bind.py"), cmd, str(plan), "--out", str(bind_out),
+            "--mem", str(mem)] + (["--asbuilt", str(asbuilt)] if asbuilt else []) + list(extra)
+    env = dict(os.environ, OT_REPO_ROOT=str(Path(tree).resolve()), OT_APPLY_ROW="1")
+    print(f"APPLY-ROW {cmd}: bind.py {' '.join(argv[4:])}", flush=True)
+    return subprocess.run(argv, cwd=str(tree), env=env).returncode
+
+
+def apply_row(a):
+    """ops -> normalize plan -> elab -> r8-prepass -> tables -> bind, in that order; stops at the first nonzero rc.
+    -> (rc, report).  The order is the code's, not the caller's (APPLY-ROW 11-29)."""
+    import apply_ops as AO
+    t0 = time.time()
+    rep = dict(stages=[], plan=str(a.out), bind_out=str(a.bind_out))
+    out = Path(a.out).absolute()
+    if a.tree and os.path.commonpath([str(out), str(Path(a.tree).resolve())]) != str(Path(a.tree).resolve()):
+        print(f"APPLY-ROW WARNING --out {out} is outside --tree {a.tree}: plan-relative inputs resolve beside the plan")
+
+    def done(stage, rc, **kw):
+        rep["stages"].append(dict(stage=stage, rc=rc, **kw))
+        print(f"APPLY-ROW {stage}: rc {rc}" + "".join(f"; {k} {v}" for k, v in kw.items() if k != "log"), flush=True)
+        return rc
+
+    braw = json.loads(Path(a.base).read_text())
+    raw = json.loads(Path(a.inp or a.base).read_text())
+    stale_all = []
+    applied = 0
+    for f in a.ops:
+        R = json.loads(Path(f).read_text())
+        ap, _sk, _st, stale = AO.apply(raw, R["ops"] if isinstance(R, dict) else R)
+        applied += ap
+        stale_all += stale
+    done("ops", 0, files=len(a.ops), applied=applied, stale=len(stale_all), stale_paths=stale_all[:10])
+    nrep = normalize_plan(braw, raw, a.tree, Path(a.base).absolute(), out, a.skip)
+    dump(raw, out)
+    rep["normalize"] = nrep
+    if done("plan", plan_rc(nrep), touched=len(nrep["touched_types"]), changed=nrep["changed"] or "nothing"):
+        return rep["stages"][-1]["rc"], rep
+    Path(a.bind_out).mkdir(parents=True, exist_ok=True)
+    if done("elab", run_bind(a.tree, "elab", out, a.bind_out, a.mem, a.asbuilt)):
+        return rep["stages"][-1]["rc"], rep
+    if done("r8-prepass", run_bind(a.tree, "r8-prepass", out, a.bind_out, a.mem, a.asbuilt)):
+        return rep["stages"][-1]["rc"], rep
+    trep = normalize_tables(out, a.tree, a.asbuilt, Path(a.bind_out) / "bus_groups.json")
+    if done("tables", trep["rc"], r8=trep["r8"], fixed=trep["fixed"]):
+        return trep["rc"], rep
+    if not a.no_bind:
+        if done("bind", run_bind(a.tree, "bind", out, a.bind_out, a.mem, a.asbuilt, ("--strict", "--all-gaps"))):
+            return rep["stages"][-1]["rc"], rep
+    rep["seconds"] = round(time.time() - t0, 1)
+    return 0, rep
+
+
 def dump(raw, path):
     tmp = Path(str(path) + ".norm.tmp")
     tmp.write_text(json.dumps(raw, indent=1, ensure_ascii=False) + "\n")
@@ -546,14 +744,32 @@ def main(argv=None):
     p.add_argument("--out", required=True)
     p.add_argument("--tree")
     p.add_argument("--report")
-    p.add_argument("--skip", action="append", default=[], choices=STEPS)
+    p.add_argument("--skip", action="append", default=[], choices=STEPS + PRE_STEPS)
     t = sub.add_parser("tables")
     t.add_argument("--plan", required=True)
     t.add_argument("--tree", required=True)
     t.add_argument("--asbuilt", required=True)
     t.add_argument("--bus-groups", required=True)
     t.add_argument("--report")
+    r = sub.add_parser("apply-row", help="ops -> normalize plan -> elab -> r8-prepass -> tables -> bind, in that order")
+    r.add_argument("--base", required=True)
+    r.add_argument("--in", dest="inp", help="plan the ops apply to (default --base)")
+    r.add_argument("--ops", action="append", required=True, help="row ops file (apply_ops form); repeat, applied in order")
+    r.add_argument("--out", required=True, help="the normalized plan (inside --tree: plan-relative inputs resolve beside it)")
+    r.add_argument("--tree", required=True)
+    r.add_argument("--asbuilt", required=True)
+    r.add_argument("--bind-out", required=True)
+    r.add_argument("--mem", type=int, default=48)
+    r.add_argument("--no-bind", action="store_true", help="stop after tables (the R8-fresh plan, no strict bind)")
+    r.add_argument("--skip", action="append", default=[], choices=STEPS + PRE_STEPS)
+    r.add_argument("--report")
     a = ap.parse_args(argv)
+    if a.cmd == "apply-row":
+        rc, rep = apply_row(a)
+        print(f"APPLY-ROW {'OK' if rc == 0 else 'FAIL'} rc {rc}: " + " -> ".join(f"{x['stage']} {x['rc']}" for x in rep["stages"]))
+        if a.report:
+            Path(a.report).write_text(json.dumps(rep, indent=1, default=str) + "\n")
+        return rc
     if a.cmd == "plan":
         braw = json.loads(Path(a.base).read_text())
         text = Path(a.inp).read_text()
@@ -565,8 +781,7 @@ def main(argv=None):
             Path(a.out).write_text(text)
         print(f"NORMALIZE plan: {len(rep['touched_types'])} touched type(s); changed {rep['changed'] or 'nothing'}; "
               f"seconds {rep['seconds']}")
-        rc = 3 if any(isinstance(v, dict) and any(isinstance(x, dict) and (x.get("failed") or x.get("bank_failed")) for x in v.values())
-                      for v in rep["steps"].values()) else 0
+        rc = plan_rc(rep)
     else:
         rep = normalize_tables(a.plan, a.tree, a.asbuilt, a.bus_groups)
         print(f"NORMALIZE tables: {rep['r8']}" + "".join(f"\n  {k}: {v[0]} -> {v[1]}" for k, v in rep["fixed"].items()))

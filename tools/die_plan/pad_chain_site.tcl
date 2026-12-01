@@ -28,9 +28,13 @@
 # $OT_PAD_CHAIN_SITE_OUT.cap.tsv) with the stages it needs, for +pad stages on its latency group in the plan.
 # OT_PAD_CHAIN_SITE_DRY=1: no cell moves; the targets go to $OT_PAD_CHAIN_SITE_OUT (tsv) for a read on any placed DB (placed cells
 # count as anchors); =firm: the same read with FIRM anchors only (3_3_place_gp.odb still holds the PRE_GLOBAL_PLACE FIRM set).
+# C-STREET-LANDPILE (QC-R3-STREET 11-29): a pad that kit_dly_lockup.py split into segments <chain>_sg<j> (hop lockup latches
+# u_fl_<chain>_sg<j> between them, walked as repeaters by tcs_ffdriver / tcs_follow) is ONE chain.  Before, the _sg<j> names matched
+# nothing, so every segmented pad was left to GPL: cbn_q00 u_pd12_na_i00 (515 bits x 12) collapsed onto the u_t00 n_a window,
+# 92 % of the 18.6k GRT overflow (OT_PAD_CHAIN_SITE ... chains 0 of 0).
 proc pcs_chain_of {nm} {
   set nm [string map {\\ {}} $nm]
-  if {![regexp {(?:^|[./])(u_pd[0-9]+_[A-Za-z0-9_]+_[0-9]+)[./](?:r\[[0-9]+\]|q)(?:\$|$)} $nm -> c]} { return "" }
+  if {![regexp {(?:^|[./])(u_pd[0-9]+_[A-Za-z0-9_]+?_[0-9]+)(?:_sg[0-9]+)?[./](?:r\[[0-9]+\]|q)(?:\$|$)} $nm -> c]} { return "" }
   return $c
 }
 proc pcs_isseq {i} { return [regexp {^(DFF|SDF|DLL|DHL|ICG|ASYNC)} [[$i getMaster] getName]] }
@@ -79,11 +83,12 @@ proc pcs_captures {f {maxcells 600}} {
         if {[[$it getMTerm] getIoType] ne "INPUT"} continue
         set c [$it getInst]; set m [$c getMaster]
         if {[$m isBlock]} { lappend pts [pcs_pin_out $it]; if {[lsearch -exact $macs $c] < 0} { lappend macs $c }; continue }
-        if {[pcs_isseq $c]} {
+        if {[pcs_isseq $c] && ![tcs_isrep $c]} {
           if {[[$it getMTerm] getName] in {CLK CLKN CK}} continue
           if {[$c getPlacementStatus] in $::pcs_anchor_status} { lappend pts [pcs_ctr $c] } else { incr soft }
           continue
         }
+        if {[pcs_isseq $c] && [[$it getMTerm] getName] in {CLK CLKN CK}} continue   ;# a hop lockup latch is a repeater: through D only
         incr ncell
         foreach ot [$c getITerms] { if {[[$ot getMTerm] getIoType] eq "OUTPUT"} { set x [$ot getNet]; if {$x ne "" && $x ne "NULL"} { lappend nf $x } } }
       }
@@ -161,6 +166,14 @@ proc pcs_cap_need {len rb cap} {
 }
 proc pcs_cap_ok {len rb n cap} {
   return [expr {$rb <= $cap * (1 + 1e-9) && [pcs_cap_need $len $rb $cap] <= $n}]
+}
+# PAD-CHAIN-ZERO (QC-R3-CBPILE 11-30): a kit that has pad chains and sites none says so.  fail = no chain has an anchored launch
+# (every one is no_launch / broken): the siting was disabled by something upstream (OT_TOOLPLACE_UNSEAT released the launch seats:
+# cbf_q00_s2, cbn_q00 0 of 514, the 515 x 12 pad collapsed onto its capture window, GRT overflow 148k / 45k).  warn = 0 sited with
+# other causes too (captures GPL still owns: st_b, hc, glue, su_c today), report only.  OT_PAD_CHAIN_ZERO=warn never fails.
+proc pcs_zero_verdict {total sited kept nolaunch broken} {
+  if {$total == 0 || $sited > 0 || $kept > 0} { return ok }
+  return [expr {$nolaunch + $broken == $total ? "fail" : "warn"}]
 }
 proc pcs_run {} {
   set mode [expr {[info exists ::env(OT_PAD_CHAIN_SITE)] ? $::env(OT_PAD_CHAIN_SITE) : "unsited"}]
@@ -294,6 +307,14 @@ proc pcs_run {} {
   set bb {}; dict for {bus w} $bybus { lappend bb [format "%s %.0f" $bus $w] }
   puts [format "OT_PAD_CHAIN_SITE mode %s%s chains %d of %d sited (%d cells, %d stale plan-sited re-sited) kept_plan_sited %d broken %d no_launch %d no_capture %d (soft only %d) max_hop %.1f um over_%g %d in_halo %d | worst hop per bus: %s" \
           $mode [expr {$dry ? " DRY" : ""}] $nchain [dict size $cff] $ncell $stale $kept $broken $nolaunch $nocap $softonly $maxhop $hop_um $over $inside [join $bb ", "]]
+  set zv [pcs_zero_verdict [dict size $cff] $nchain $kept $nolaunch $broken]
+  if {!$dry && $zv ne "ok"} {
+    set zm "OT_PAD_CHAIN_ZERO [string toupper $zv]: [dict size $cff] pad chains, 0 sited (no_launch $nolaunch broken $broken no_capture $nocap)"
+    puts $zm
+    if {$zv eq "fail" && !([info exists ::env(OT_PAD_CHAIN_ZERO)] && $::env(OT_PAD_CHAIN_ZERO) eq "warn")} {
+      error "$zm: no chain has a FIRM launch (released launch seats? OT_TOOLPLACE_UNSEAT); OT_PAD_CHAIN_ZERO=warn overrides"
+    }
+  }
   if {$cap_um > 0} {
     set cbb {}; dict for {bus r} $capbus { lassign $r span d need; lappend cbb [format "%s span %.0f D %d needs %d" $bus $span $d $need] }
     puts [format "OT_PAD_CHAIN_PITCH_CAP %g um: %d chains over the cap at their depth (kept, +pad stages on the latency group) %d sited chains with a hop over the cap after snap | %s" \

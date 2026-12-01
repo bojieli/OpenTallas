@@ -208,7 +208,7 @@ def x_edges(expected_x, shift=0, n=N):
 
 def read_span(f, ages=None, name=None):
     span = f['me_tiles'] * f['me_k'] * IL
-    t = (ages or {}).get('tile', {})
+    t = (ages or {}).get('tile') or {}   # a component ages file carries 'tile': null
     if t.get('native_round96') and name and name.rstrip('+1') in ('o', 'down'):
         op = name.rstrip('+1')
         native_round = f['me_k'] * IL

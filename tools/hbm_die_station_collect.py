@@ -24,7 +24,7 @@ PACKING = ('every forwarded segment port of fc = (base, nd, nu): data bits [0, b
 
 
 def sh(host, cmd):
-    return subprocess.run(['ssh', host, cmd], capture_output=True, text=True).stdout
+    return subprocess.run(['ssh', '-o', 'ConnectTimeout=20', '-o', 'BatchMode=yes', host, cmd], capture_output=True, text=True).stdout
 
 
 def sha(p):

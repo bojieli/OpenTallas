@@ -546,7 +546,7 @@ def stage_history_inputs(repo, tip, output, host, remote_dir):
         command = "cat > {t} && (ln {t} {d} 2>/dev/null || test -f {d}) && rm {t}".format(
             t=shlex.quote(temporary), d=shlex.quote(target))
         with Path(report["pack"]).open("rb") as stream:
-            subprocess.run(["ssh", "-o", "ControlPath=none", host, command], stdin=stream, check=True)
+            subprocess.run(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ControlPath=none", host, command], stdin=stream, check=True)
         report["remote_pack"] = target
     return report
 
@@ -558,7 +558,7 @@ def worker(spec_path):
     # ot-run owns the entire snapshot/bind operation and its RAM request.
     q = shlex.quote
     remote_dir = str(Path(spec["die_config"].get("src_follow",{}).get("root","/srv/opentallas-scratch2/claude/source-follow"))/spec["die"]/spec["tip"][:12])
-    subprocess.run(["ssh", "-o", "ControlPath=none", host, "mkdir", "-p", remote_dir], check=True)
+    subprocess.run(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ControlPath=none", host, "mkdir", "-p", remote_dir], check=True)
     try:
         history = stage_history_inputs(Path(__file__).resolve().parents[2], spec["tip"],
                                        result.parent / "source_history", host, remote_dir)

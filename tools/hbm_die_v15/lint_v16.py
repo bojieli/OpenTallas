@@ -110,10 +110,10 @@ def run(cmd_files, top, extra, od, tag, remote, die_v=None):
         lst = od / f'{tag}.rsync'
         lst.write_text('\n'.join(sorted(set(files + [str(Path(d) / x.name) for d in inc for x in (ROOT / d).glob('*.svh')]
                                             + [str(Path(d) / x.name) for d in inc for x in (ROOT / d).glob('*.vh')]))) + '\n')
-        subprocess.run(['ssh', remote, f'rm -rf {rd} && mkdir -p {rd}'], check=True)
+        subprocess.run(['ssh', '-o', 'ConnectTimeout=20', '-o', 'BatchMode=yes', remote, f'rm -rf {rd} && mkdir -p {rd}'], check=True)
         subprocess.run(['rsync', '-a', '--files-from', str(lst), str(ROOT) + '/', f'{remote}:{rd}/'], check=True)
         subprocess.run(['rsync', '-a', str(fl)] + [str(x) for x in extra] + ([str(die_v)] if die_v else []) + [f'{remote}:{rd}/'], check=True)
-        r = subprocess.run(['ssh', remote, f'cd {rd} && ' + ' '.join(cmd)], capture_output=True, text=True)
+        r = subprocess.run(['ssh', '-o', 'ConnectTimeout=20', '-o', 'BatchMode=yes', remote, f'cd {rd} && ' + ' '.join(cmd)], capture_output=True, text=True)
     else:
         fl.write_text('\n'.join([f'+define+{d}' for d in DEFINES] + [f'+incdir+{ROOT / d}' for d in inc] + [str(ROOT / f) for f in files]) + '\n')
         cmd = cmd[:-len(tail)] + [str(x) for x in extra] + ([str(die_v)] if die_v else []) if tail else cmd
@@ -130,7 +130,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('die_dir', type=Path)
     ap.add_argument('--top', default='hbm_v16_die')
-    ap.add_argument('--remote', help='ssh host with Verilator 5.x (the SU lanes carry /*verilator hier_block*/)')
+    ap.add_argument('--remote', help='ssh -o ConnectTimeout=20 -o BatchMode=yes host with Verilator 5.x (the SU lanes carry /*verilator hier_block*/)')
     a = ap.parse_args()
     a.die_dir = a.die_dir.resolve()
     c = json.loads((a.die_dir / 'contract.json').read_text())
@@ -145,7 +145,7 @@ def main():
     harness = od / 'harness_portdecl.v'
     harness.write_text(''.join(port_decl(c, m) for m in sorted(alone)))
     main_files = [f for m, v in per.items() if m not in alone for f in v['macros'] + v['files']]
-    ver = subprocess.run((['ssh', a.remote] if a.remote else []) + ['verilator', '--version'], capture_output=True, text=True).stdout.strip()
+    ver = subprocess.run((['ssh', '-o', 'ConnectTimeout=20', '-o', 'BatchMode=yes', a.remote] if a.remote else []) + ['verilator', '--version'], capture_output=True, text=True).stdout.strip()
     parts = [run(main_files, a.top, [harness] if alone else [], od, 'die_main', a.remote, a.die_dir / 'die.v')]
     for m in sorted(alone):
         parts.append(run(per[m]['macros'] + per[m]['files'], m, [], od, f'alone_{m}', a.remote))

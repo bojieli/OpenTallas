@@ -592,7 +592,7 @@ class FakeHosts:
                     "outline_um": [10.0, 8.0]}, "pins": {"pins": [{"name": "a", "x": 0.0, "y": 1.0, "layer": "M5"}]},
                     "files": {"slice_station.lef": "/k/x.lef", "slice_station_tt.lib": "/k/tt.lib",
                               "slice_station_ff.lib": "/k/ff.lib"}})
-        if code is self.ap.PROBE_MD5CHECK:
+        if code is self.ap.PROBE_MD5CHECK or code is self.ap.PROBE_PROVENANCE:
             return {"ok": True}
         return {"error": "unknown probe"}
 

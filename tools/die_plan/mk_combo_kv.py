@@ -42,6 +42,23 @@ def readout_tcl(ctree_v, rise_only=None):
     return "\n".join(die_trial.clock_edge_readout(ctree_v, ARR_PATH, period=PERIOD_PS, cells="ck_*", tap_slew=True, prefix="ck_"))
 
 
+def demote_provisional(kit, grt_tcl, ports, body):
+    """Die ports the kit lists as provisional (landing_infra START boundary: die_trial gives them no pin geometry until the
+    real START provider is imported) stop GRT with GRT-0042.  Those without a place_pin become internal wires: the die
+    route excludes the missing boundary leg and the names are reported.  Every other port is left as is."""
+    f = Path(kit) / 'grt' / 'landing_boundary_ports.txt'
+    if not f.exists():
+        return ports, body, []
+    placed = set(re.findall(r'place_pin\s+-pin_name\s+\{?([^\s{}]+)', grt_tcl))
+    drop = [p for p in ports if p in set(f.read_text().split()) and p not in placed]
+    gone = set(drop)
+
+    def decl(m):
+        return f'{m.group(1)}wire {m.group(3)};' if m.group(3) in gone else m.group(0)
+    body = re.sub(r'(?m)^(\s*)(input|output)\s+(\w+)\s*;', decl, body)
+    return [p for p in ports if p not in gone], body, drop
+
+
 def main(argv=None):
     argv = sys.argv if argv is None else argv
     K,C,O=argv[1:4]   # kit dir, clock dir (ctree.v, ctree_ck89.tcl), out dir
@@ -68,9 +85,12 @@ def main(argv=None):
         if m: out.append(f'  assign {f(m.group(1))} = {f(m.group(2))};'); continue
         raise SystemExit('unparsed: '+s)
     decl=[l for l in cv[mc.end():].split('\n') if l.strip().startswith(('input','output'))]
+    t=open(K+'/grt/grt.tcl').read()
+    rports,rbody,unrouted=demote_provisional(K,t,rports,rbody)
     v=f"module die_combo ({', '.join(rports+cports)});\n"+'\n'.join(decl)+'\n'+rbody+'\n'.join(out)+'\nendmodule\n'
     open(O+'/combo.v','w').write(v)
-    t=open(K+'/grt/grt.tcl').read()
+    Path(O+'/provisional_ports.txt').write_text(''.join(n+'\n' for n in unrouted))
+    if unrouted: print('OT_PROVISIONAL_PORTS_NOT_ROUTED',len(unrouted),'(no pin geometry in the kit; see provisional_ports.txt)')
     ct=open(C+'/ctree_ck89.tcl').read()
     pins=[l for l in ct.split('\n') if l.startswith('place_pin')]
     insts=[re.sub(r'-name (\S+)',r'-name ck_\1',l) for l in ct.split('\n') if l.startswith('place_inst')]

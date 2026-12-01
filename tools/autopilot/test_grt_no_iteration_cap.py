@@ -13,8 +13,27 @@ STOP_ENV = re.compile(r"OT_GRT_EARLY_STOP|OT_GRT_CONGESTED_FAIL|GRT_EARLY_RULE|g
 ITER_CAP = re.compile(r"congestion_iterations\s+\d+|-grt_iterations\s+\d+|OT_GRT_MAX_ITER\w*\s*[:=]\s*\d+")
 
 
+def _docstring_lines(p):
+    """P-MAIN-TESTS-RED 11-29: lines of a .py file that are docstrings (expression-statement strings): prose that quotes a cap value (gen_phys.py C12 note
+    'OT_TAP_GRT_PRE_ITERS=5 ran ... -congestion_iterations 30') is not code that sets one"""
+    import ast
+    if p.suffix != ".py":
+        return set()
+    try:
+        tree = ast.parse(p.read_text(errors="replace"))
+    except (SyntaxError, ValueError):
+        return set()
+    out = set()
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Expr) and isinstance(n.value, ast.Constant) and isinstance(n.value.value, str):
+            out.update(range(n.lineno, n.end_lineno + 1))
+    return out
+
+
 def code(p):
-    return [ln for ln in p.read_text(errors="replace").splitlines() if ln.strip() and not ln.strip().startswith("#")]
+    skip = _docstring_lines(p)
+    return [ln for i, ln in enumerate(p.read_text(errors="replace").splitlines(), 1)
+            if ln.strip() and not ln.strip().startswith("#") and i not in skip]
 
 
 def test_no_grt_stop_env_or_function_in_the_kit_scripts():

@@ -30,6 +30,7 @@ fleet host (python3 - <args> < kit_resume.py).
 """
 import errno
 import hashlib
+import glob
 import json
 from math import isfinite
 import os
@@ -48,7 +49,17 @@ INPUTS_FILE = ".kw_inputs.json"
 RESUME_FILE = "resume.json"
 LINK_MIN = 1 << 20                  # smaller files are copied
 TEXT_MAX = 4 << 20                  # files scanned for references
-SKIP_TOP = {"run", "__pycache__", INPUTS_FILE, RESUME_FILE, ".keep", "resume_src"}
+RUN_BIND_FILE = ".rt_pin_run.json"   # RUN-BIND stamp (kit_flow_refresh.RUN_BIND): rewritten at every stage, never a kit input
+SKIP_TOP = {"run", "__pycache__", INPUTS_FILE, RESUME_FILE, ".keep", "resume_src", RUN_BIND_FILE, "kit_plan.json"}
+# P-STAGE-REFRESH-REWRITES-CONSUMED-INPUT (2.14, SHARED-LAUNCH 11-29): every top-level stamp the flow tooling rewrites at a stage is bookkeeping, never a
+# kit input (ot-tools-sync KIT_STAMP_RE: .rt_launch_ok, rt_pin*, kit_env_provenance.json, *stamp*).  RUN_BIND_FILE alone was named; the next stamp would
+# have refused every reviewed resume the same way.  Atomic-write temp names of a stamp (.<stamp>.<pid>) are covered too.
+STAMP_RE = re.compile(r"^\.?(?:rt_launch_ok|rt_pin.*|kit_env_provenance\.json|.*stamp.*)$", re.I)
+
+
+def is_stamp(rel):
+    """a top-level bookkeeping stamp: never part of the input record, the content baseline or the newer-than check"""
+    return rel in SKIP_TOP or ("/" not in str(rel) and bool(STAMP_RE.match(str(rel))))
 
 # Final outputs of each step (ORFS results dir).  A step is complete when all exist, are non-empty and are not older
 # than the previous step's outputs; it PASSED when its logs carry no error line.
@@ -99,6 +110,7 @@ GATE_ROOTS = {"PROVENANCE.json", "PROVENANCE.generated.json", "type_overlay.json
 RUNNER_ROOTS["clk_leaf_repeat_default.tcl"] = "cts"
 # KW-FIX-25/AUTORENDER 11-06: advisory renders, read stage ODBs only and write run/layout_review; no stage output depends on them
 GATE_ROOTS |= {"layout_render_hook.sh", "layout_render.tcl", "layout_smells.py"}
+GATE_ROOTS |= {"routecut.py", "routecut_dump.py", "routecut.tcl"}   # CHECK-ROUTECUT 11-29: reads 3_place.odb, writes reports only
 GATE_ROOTS |= {"failfast_rules.py"}   # FAILFAST-1 11-11: stops a run on progress; inert unless a rule fires
 GATE_ROOTS |= {"kit_reports.py", "stage_odb_cap.py", "kit_resume.py"}   # FLOW-FIX-2045: helpers the wave ships into every kit (report quarantine, ODB cap, this file): no stage output depends on them
 GATE_ROOTS |= {"grt_stall_resume.tcl"}   # KW-FIX-17 11-05 GRT-STALL: inert unless a 5_1_grt stage stalls in -end_incremental
@@ -133,7 +145,10 @@ for _s, _vs in (("floorplan", "DIE_AREA CORE_AREA CORE_UTILIZATION CORE_ASPECT_R
                           "PRE_GLOBAL_PLACE_TCL POST_GLOBAL_PLACE_TCL PRE_DETAIL_PLACE_TCL POST_DETAIL_PLACE_TCL "
                           "PRE_RESIZE_TCL POST_RESIZE_TCL PRE_IO_PLACEMENT_TCL POST_IO_PLACEMENT_TCL GPL_KEEP_OVERFLOW"),
                 ("cts", "PRE_CTS_TCL POST_CTS_TCL CTS_BUF_DISTANCE CTS_CLUSTER_SIZE CTS_CLUSTER_DIAMETER CTS_BUF_LIST "
-                        "CTS_LIB_NAME CTS_ARGS"),
+                        "CTS_LIB_NAME CTS_ARGS "
+                        # TOOL-RESET T2 11-28: rst_tree.tcl runs inside PRE_CTS, so turning it on resumes a placed kit at CTS
+                        "OT_RST_TREE OT_RST_TREE_FANOUT OT_RST_TREE_RADIUS_UM OT_RST_TREE_MIN_SPAN_UM OT_RST_TREE_REACH_UM "
+                        "OT_RST_TREE_LAUNCH_DEPTH OT_RST_TREE_LAUNCH_FANOUT OT_RST_TREE_RESEAT_UM OT_RST_TREE_LEG_TAP OT_RST_TREE_REPAIR OT_RST_TREE_REPAIR_WIRE_UM OT_RST_TREE_REPORT_ONLY OT_RST_TREE_ROUNDS OT_RST_TREE_REPAIR_MARGINS OT_RST_TREE_SYNC_STAGES OT_RST_TREE_BUFNET_MIN OT_RST_REMOVAL OT_RST_REMOVAL_MARGIN_PS OT_RST_REMOVAL_FLOOR_PS OT_RST_REMOVAL_ITERS"),
                 ("grt", "PRE_GLOBAL_ROUTE_TCL POST_GLOBAL_ROUTE_TCL FASTROUTE_TCL ROUTING_LAYER_ADJUSTMENT "
                         "GLOBAL_ROUTE_ARGS MAX_REPAIR_ANTENNAS_ITER_GRT SKIP_ANTENNA_REPAIR_PRE_GRT OT_PG_TRACK_TRUTH "
                         "OT_PG_CELL_KEEPOUT OT_PG_CELL_KEEPOUT_MARGIN_UM OT_PG_CELL_KEEPOUT_DPL_ARGS"),
@@ -228,7 +243,9 @@ def input_files(K, cutoff=None):
     if os.path.isfile(rec):
         try:
             d = _load(rec)
-            return sorted(d["files"]), "recorded"
+            # TOOL-MULTIVT 11-29: kits recorded before RUN_BIND_FILE joined SKIP_TOP list the stamp; every stage rewrites it, so a
+            # reviewed resume was refused "inputs newer than synth ... .rt_pin_run.json" (QC glue / S81 t12 private A/B, 12:39 UTC)
+            return sorted(f for f in d["files"] if not is_stamp(f)), "recorded"
         except (OSError, ValueError, KeyError):
             pass
     out = []
@@ -239,7 +256,7 @@ def input_files(K, cutoff=None):
         dirs[:] = [d for d in dirs if d != "__pycache__"]
         for f in files:
             rel = os.path.normpath(os.path.join(rel_root, f))
-            if rel in SKIP_TOP:
+            if is_stamp(rel):
                 continue
             p = os.path.join(root, f)
             if os.path.islink(p) or not os.path.isfile(p):
@@ -953,6 +970,31 @@ def _prior_valid(K, prior):
         return False
 
 
+def quarantine_stale_results(K, goal="route", now=None):
+    """RESYNTH-DISCARD (TOOLCRASH 11-30, 9 kits 11-30 01:17-02:52: KW_RESUME_AUTO announced 'full flow' and run_kit.sh's RESYNTH-GUARD then refused it,
+    exit 12): when the in-place restart of a WAVE kit has no resume plan and its restored results are older than config.mk / *.sdc / rtl (the guard's own
+    test), the old results move to run/stale_results-<t>/ (kept, never deleted) and the announced full flow runs on a kit with no restored netlist.
+    Hand-built kits (no /kit-wave/ in the path) keep the refusal.  -> the quarantine dir or None"""
+    if goal == "synth" or "/kit-wave/" not in K or os.environ.get("OT_ALLOW_RESYNTH") == "1" or os.path.exists(os.path.join(K, RESUME_FILE)):
+        return None
+    res = os.path.join(K, "run", "results", "asap7")
+    old = glob.glob(os.path.join(res, "*", "base", "1_*.v")) + glob.glob(os.path.join(res, "*", "base", "[2-5]_*.odb"))
+    if not old:
+        return None
+    t0 = min(os.path.getmtime(p) for p in old)
+    inputs = [os.path.join(K, "config.mk")] + glob.glob(os.path.join(K, "*.sdc"))
+    for d, _, names in os.walk(os.path.join(K, "rtl")):
+        inputs += [os.path.join(d, n) for n in names]
+    newer = sorted(os.path.relpath(p, K) for p in inputs if os.path.isfile(p) and os.path.getmtime(p) > t0)
+    if not newer:
+        return None
+    dest = os.path.join(K, "run", f"stale_results-{int(now or time.time())}")
+    os.rename(res, dest)
+    drop_markers(K)
+    print("KW_RESUME_AUTO_QUARANTINE " + json.dumps({"kit": K, "newer": newer[:3], "moved_to": dest}), file=sys.stderr)
+    return dest
+
+
 def auto_write(K, goal="route"):
     """write K/resume.json for an in-place restart.  A resume.json that is not auto (the wave's own stage-resume plan) is never touched; an auto one is recomputed.  -> the record or None"""
     p = os.path.join(K, RESUME_FILE)
@@ -1208,6 +1250,8 @@ def main(argv):
             return 3
     elif a.cmd == "auto":
         r = auto_write(os.path.abspath(a.kit), a.goal)
+        if r is None:
+            quarantine_stale_results(os.path.abspath(a.kit), a.goal)
         print("KW_RESUME_AUTO " + (json.dumps({"start": r["start"], "reused": r["reused_steps"], "why": r["why"]}) if r else "none (full flow: nothing past synth is reusable, or the kit has a wave resume plan; reason in K/resume_auto_none.json)"), file=sys.stderr)
     elif a.cmd == "verify":
         bad = verify(a.kit)

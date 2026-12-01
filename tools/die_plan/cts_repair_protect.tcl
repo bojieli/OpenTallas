@@ -40,3 +40,19 @@ if {!([info exists ::env(OT_CTS_REPAIR_PROTECT)] && $::env(OT_CTS_REPAIR_PROTECT
 } else {
   puts "OT_CTS_REPAIR_PROTECT off"
 }
+# CTS-PREBAL-HOLD (HEAD-C 11-30, hd_turn_a GRT-0116): the stock CTS repair_timing runs BEFORE the POST_CTS tap balance
+# (cts_post.tcl: tap_balance.tcl pads every tap to OT_TAP_TARGET_PS = the IO virtual clock's source latency).  At that point
+# the launch clocks are still ~90-165 ps against the 450 ps vclk, so every register -> output port path reads ~300 ps short in
+# hold: hd_turn_a got 18,667 hold buffers (566-bit out face, ~33 per bit) packed against its S pins, 9,063 vertical GRT
+# overflow in y < 20 um; the balance then added the missing latency and made them useless.  Hold is judged on the balanced
+# clock by the kit's later stages (pregrt_ff_hold, GRT-stage repair), as in kits that skip this repair.  So when a tap balance
+# follows (OT_TAP_TARGET_PS set) the stock CTS repair is SETUP ONLY.  OT_CTS_REPAIR_HOLD=1 restores setup + hold.
+if {[info exists ::env(OT_TAP_TARGET_PS)] && $::env(OT_TAP_TARGET_PS) ne ""
+    && !([info exists ::env(OT_CTS_REPAIR_HOLD)] && $::env(OT_CTS_REPAIR_HOLD) eq "1")
+    && [info procs ::repair_timing_helper] ne "" && [info procs ::ot_crp_prebal_helper] eq ""} {
+  rename ::repair_timing_helper ::ot_crp_prebal_helper
+  proc ::repair_timing_helper {args} {
+    puts "OT_CTS_PREBAL_HOLD tap balance follows (target $::env(OT_TAP_TARGET_PS) ps): CTS-stage repair_timing is setup only"
+    return [uplevel 1 [list ::ot_crp_prebal_helper {*}$args -setup]]
+  }
+}

@@ -179,7 +179,7 @@ def summarise_placed(kit, ph, reach=CBC.REACH_UM_PER_HOP):
 
 
 def post(text):
-    subprocess.run(["timeout", "600", "ssh", "-n", "-o", "ControlPath=none", "intel2",
+    subprocess.run(["timeout", "600", "ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-n", "-o", "ControlPath=none", "intel2",
                     "bash ~/coord/bin/post.sh PRECHECK-1119 '" + text.replace("'", "'\"'\"'") + "'"], capture_output=True, text=True)
 
 

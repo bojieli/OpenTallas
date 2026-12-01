@@ -40,6 +40,6 @@ for p in sorted(out.rglob('*')):
 (out/'frozen_inputs.json').write_text(json.dumps(dict(scope='Immutable staged inputs only; no frontend/build run',files=files,files_count=len(files),bytes=sum(x['bytes'] for x in files),source_ref='ceaed19c4',original_weight_images_job=3766810,all15_epochs=True,numeric_PASS=None,nativephase=None),indent=2)+'\n')
 print('STAGED_NO_BUILD',len(files),sum(x['bytes'] for x in files))
 '''
-subprocess.run(['ssh',host,'python3 -'],input=script.encode(),check=True)
+subprocess.run(['ssh', '-o', 'ConnectTimeout=20', '-o', 'BatchMode=yes',host,'python3 -'],input=script.encode(),check=True)
 subprocess.run(['scp',host+':'+stage+'/frozen_inputs.json',str(packet/'frozen_inputs.json')],check=True)
 print('Staged immutable inputs at',host+':'+stage,'; no frontend/build launched')

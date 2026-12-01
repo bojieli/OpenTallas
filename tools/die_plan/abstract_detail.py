@@ -664,6 +664,22 @@ def merge_pin_wires(lines, layers=None, max_rects=32):
         oy = min(a[3], b[3]) - max(a[1], b[1])
         return (ox >= 0 and oy >= 0) and (ox > 0 or oy > 0)
 
+    # one binned index per layer: scanning every OBS rect per pin ran for hours on a large view (slice_station__t41 11-29)
+    cell, index = 1000, {}
+
+    def keys(r):
+        return ((x, y) for x in range(r[0] // cell, r[2] // cell + 1) for y in range(r[1] // cell, r[3] // cell + 1))
+
+    def layer_index(layer):
+        if layer not in index:
+            cand = [c for c in obs.get(layer, []) if not (big and (c[0][2] - c[0][0]) * (c[0][3] - c[0][1]) > big)]
+            bins = {}
+            for n, c in enumerate(cand):
+                for k in keys(c[0]):
+                    bins.setdefault(k, []).append(n)
+            index[layer] = (cand, bins)
+        return index[layer]
+
     inserts, merged, npins, skipped = {}, 0, 0, 0
     for pname, pd in pins.items():
         if pd["use_pg"]:
@@ -671,18 +687,23 @@ def merge_pin_wires(lines, layers=None, max_rects=32):
         for layer, ent in pd["layers"].items():
             if layers is not None and layer not in layers:
                 continue
-            cand = [c for c in obs.get(layer, []) if c[2] and not (big and (c[0][2] - c[0][0]) * (c[0][3] - c[0][1]) > big)]
+            cand, bins = layer_index(layer)
             if not cand:
                 continue
             frontier, got, taken = list(ent["rects"]), [], []
             while frontier:
                 f = frontier.pop()
-                for c in cand:
+                hits = set()
+                for k in keys(f):
+                    hits.update(bins.get(k, ()))
+                for c in [cand[n] for n in sorted(hits)]:
                     if c[2] and touch(f, c[0]):
                         c[2] = False
                         taken.append(c)
                         got.append(c[0])
                         frontier.append(c[0])
+                if max_rects and len(got) > max_rects:       # decided: no need to walk the rest of a long net
+                    break
             if max_rects and len(got) > max_rects:   # a net wire (clock / reset tree), not a pin stub: stays OBS
                 for c in taken:
                     c[2] = True

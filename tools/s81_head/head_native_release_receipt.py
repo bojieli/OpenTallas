@@ -23,7 +23,13 @@ def main():
     ap.add_argument('--plan', required=True)
     ap.add_argument('--proof-dir', required=True)
     ap.add_argument('--out', required=True)
+    ap.add_argument('--root', default=None, help='repository tree whose production sources are hashed (default: this script\'s tree)')
+    ap.add_argument('--evidence', action='append', default=[], help='bench / log file copied into the receipt directory and hashed in files')
+    ap.add_argument('--entry-phase-evidence', default=None, help='file name (one of --evidence) of the entry_phase_evidence.json recorded in proof.entry_phase_evidence')
     a = ap.parse_args()
+    global ROOT
+    if a.root:
+        ROOT = Path(a.root).resolve()
     plan = Path(a.plan)
     raw = json.loads(gzip.decompress(plan.read_bytes())) if plan.suffix == '.gz' else S.load(plan)
     P = S.Plan(raw, Path(a.plan))
@@ -67,6 +73,13 @@ def main():
             production_sources={n: sha(ROOT / n) for n in sources}),
         limits=['conditional local PHY release only', 'no finite core-cycle deadline with a stopped PMA clock',
                 'no CDC or clock-period exception', 'zero mission cycles; 66 guard and 68 native reset boot edges'])
+    for ev in a.evidence:
+        src = Path(ev)
+        shutil.copyfile(src, out / src.name)
+        receipt['files'][src.name] = sha(out / src.name)
+    if a.entry_phase_evidence:
+        assert a.entry_phase_evidence in receipt['files'], 'entry-phase evidence must be one of --evidence'
+        receipt['proof']['entry_phase_evidence'] = a.entry_phase_evidence
     # Fail before writing any acceptance artifact on failed or incomplete runs.
     for n, run in runs.items():
         if (run['returncode'] == 0) != (n == 'positive'):

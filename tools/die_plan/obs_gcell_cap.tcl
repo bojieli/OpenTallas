@@ -181,7 +181,49 @@ proc ot_obsgc_xform {orient W H ox oy a b c d} {
   lassign $pts x0 y0 x1 y1
   return [list [expr {$ox + min($x0,$x1)}] [expr {$oy + min($y0,$y1)}] [expr {$ox + max($x0,$x1)}] [expr {$oy + max($y0,$y1)}]]
 }
+# DRT-NOPATH-BOXES (TOOLCRASH 11-30, QC cbf_q01 a5 net229264, DRT-0255 on a macro-crossing M6 guide): the sliver rule judges
+# one gcell at a time, so a macro whose fragmented OBS leaves legal tracks that do not continue from gcell to gcell still
+# offers GRT capacity detail route cannot use.  OT_GRT_BLOCK_BOXES = "x0 y0 x1 y1[; ...]" (um; the routeBox of the failed
+# worker) gives the whole gcells of each box capacity 0 on OT_GRT_BLOCK_LAYERS (default M2-M7), so the next global route
+# takes another way.  GRT-internal like the cuts above (replayed by grt_pg_replay.tcl); independent of OT_OBS_GCELL_CAP.
+# pure: spec (um) -> {{x0 y0 x1 y1} ...} in dbu, grown to whole gcells plus eps
+proc ot_obsgc_box_regions {spec gc eps u} {
+  set out {}
+  foreach item [split $spec ";"] {
+    set b [regexp -all -inline {\S+} $item]
+    if {![llength $b]} continue
+    if {[llength $b] != 4} { error "OT_GRT_BLOCK_BOXES: want 'x0 y0 x1 y1' in um, got '$item'" }
+    lassign $b x0 y0 x1 y1
+    if {!($x0 < $x1 && $y0 < $y1)} { error "OT_GRT_BLOCK_BOXES: empty box '$item'" }
+    set r {}
+    foreach v [list $x0 $y0] { lappend r [expr {max(0, int(floor(round($v * $u) / double($gc))) * $gc - $eps)}] }
+    foreach v [list $x1 $y1] { lappend r [expr {int(ceil(round($v * $u) / double($gc))) * $gc + $eps}] }
+    lappend out $r
+  }
+  return $out
+}
+proc ot_obsgc_block_boxes {} {
+  set spec [ot_obsgc_env OT_GRT_BLOCK_BOXES ""]
+  if {$spec eq ""} return
+  set tech [ord::get_db_tech]; set u [$tech getDbUnitsPerMicron]
+  set die [[ord::get_db_block] getDieArea]
+  set gcum [ot_obsgc_env OT_OBS_GCELL_UM [ot_obsgc_env OT_PGCAP_GCELL_UM 0.57]]
+  set gc [expr {int(round($gcum * $u))}]
+  set eps [ot_obsgc_env OT_OBS_GCELL_EPS_DBU 10]
+  set layers [ot_obsgc_env OT_GRT_BLOCK_LAYERS {M2 M3 M4 M5 M6 M7}]
+  set n 0
+  foreach r [ot_obsgc_box_regions $spec $gc $eps $u] {
+    lassign $r x0 y0 x1 y1
+    set x1 [expr {min([$die xMax], $x1)}]; set y1 [expr {min([$die yMax], $y1)}]
+    foreach ln $layers {
+      set_global_routing_region_adjustment [list [expr {double($x0)/$u}] [expr {double($y0)/$u}] [expr {double($x1)/$u}] [expr {double($y1)/$u}]] -layer $ln -adjustment 1.0
+      incr n
+    }
+  }
+  puts "OT_GRT_BLOCK_BOXES $n region adjustments (layers $layers) for: $spec"
+}
 proc ot_obsgc_add {} {
+  ot_obsgc_block_boxes
   if {[ot_obsgc_env OT_OBS_GCELL_CAP 1] eq "0"} { puts "OT_OBS_GCELL off (OT_OBS_GCELL_CAP=0)"; return }
   set blk [ord::get_db_block]; set tech [ord::get_db_tech]; set u [$tech getDbUnitsPerMicron]
   set layers [ot_obsgc_env OT_OBS_GCELL_LAYERS {M2 M3 M4 M5 M6 M7}]

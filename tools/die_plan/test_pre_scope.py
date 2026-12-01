@@ -54,8 +54,9 @@ def test_check_scopes_and_resets_global(tmp_path, monkeypatch):
     monkeypatch.setattr(G, "_check_unscoped", fake)
     out = G.check("tree", str(plan), types="leaf__t10")
     assert seen["scope"] == {"leaf__t10"} and G._SCOPE is None
-    assert FULL[0] in out and FULL[1] not in out and out[-1] == "LIST PRE-SCOPE 1 of 4 types"
-    assert G.check("tree", str(plan)) == FULL and seen["scope"] is None      # no types: unscoped, untouched
+    shown = G.GP.demote(FULL)                                                # report-only classes are WARN REPORT-ONLY (GATE-SPEEDUP)
+    assert shown[0] in out and shown[1] not in out and out[-1] == "LIST PRE-SCOPE 1 of 4 types"
+    assert G.check("tree", str(plan)) == shown and seen["scope"] is None     # no types: unscoped
 
 
 def test_base_cmd_and_cache_key_carry_types(tmp_path):

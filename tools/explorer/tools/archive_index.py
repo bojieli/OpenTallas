@@ -9,6 +9,9 @@ every design, where its signed database lives now; it never opens the databases 
 """
 import argparse, json, os, shlex, socket, sys, time
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))     # python3 -I drops the script dir
+import record_meta   # noqa: E402
+
 
 AGIDOCK_COUNT_PY = r"""
 import csv
@@ -83,6 +86,7 @@ def main():
                     try:
                         s = json.load(open(sj)); rec['design'] = s.get('design') or s.get('name') or s.get('top'); rec['verdict'] = s.get('verdict')
                     except Exception: pass
+                rec['signoff_summary'] = record_meta.from_dir(p)
                 out['export'].append(rec)
     ix = os.path.join(a.closed, 'INDEX.json')
     if os.path.isfile(ix):

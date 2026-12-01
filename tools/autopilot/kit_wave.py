@@ -82,7 +82,9 @@ import plan_block_identity as BI
 import kit_resume as KR
 import kit_rtl_handoff as KRR
 import tool_skew as TS
+import rt_current as RC   # SHARED-CODE 11-28: tools_sha 'current' = rt/current
 import wave_jobs as WJ
+import host_health as HH   # P-TICK-HANG-DEAD-HOST: one ssh gate
 import kit_wave_roam as ROAM
 import flow_guard as FG
 import repeat_stop as RS
@@ -1695,15 +1697,56 @@ def flow_regen(AP, cfg, st, notices):
     never admitted, no PLACE progress) is stopped by its exact unit names and relaunched this tick as a fresh kit (RETRY-INFRA,
     no attempt charged), like an unstarted RESTAGE.  An admitted / running stage is never touched; kits past place keep
     their run (FIX 2's kill_pin / resume handles those).  Option flow_regen (die > global) false = off;
-    flow_regen_max_per_tick (default 400).  -> rows regenerated"""
+    flow_regen_max_per_tick (default 400).  -> rows regenerated
+    RT-RECAPTURE 11-29 (COORD; TOOL-MULTIVT: kits captured before an rt promotion build without the new tool defaults, multi-VT / stagebal / regdup / eco2 /
+    tap_assign): in the tick that first runs on a promoted rt (the content of its kit tools, tools_content_key, changed since the last tick), every unstarted
+    RUNNING attempt of the current event whose spec names another rt is re-captured the same way (stopped by its exact units, relaunched this tick with a
+    fresh spec and env; no attempt charged), whatever the per-tick cap.  Prelint / never-launched rows have no spec: their launch captures the new rt and
+    env.  Running (admitted or past place), ROUTE-HELD, enqueued, signed, held and pinned (flow_refresh_pin) rows are never touched.  One RT-RECAPTURE line
+    per promotion with the counts."""
     cap, n = int(cfg.get("flow_regen_max_per_tick", 400)), 0
+    promo = rt_promotion(st)
+    cur_rt = str(scheduler_rt()[1] or "") if promo else ""
+    rc = {"recaptured": 0, "started_kept": 0, "pinned_kept": 0}
+    try:
+        return _flow_regen_body(AP, cfg, st, notices, cap, n, promo, cur_rt, rc)
+    finally:
+        if promo:
+            prelint = sum(1 for r in (st.get("lint") or {}).values()
+                          if isinstance(r, dict) and ((cfg.get("dies") or {}).get(r.get("die")) or {}).get("enabled"))
+            AP.log(f"KIT-WAVE RT-RECAPTURE tools {promo[0][:18] or '-'} -> {promo[1][:18]} (rt {cur_rt[:12] or '-'}): {rc['recaptured']} unstarted row(s) "
+                   f"re-captured this tick; {rc['started_kept']} started row(s) kept; {rc['pinned_kept']} pinned A/B row(s) kept; {prelint} prelint row(s) "
+                   f"capture the new rt and env at launch")
+
+
+RT_PROMO_LED = "rt_promotion"
+
+
+def rt_promotion(st):
+    """RT-RECAPTURE 11-29: (old key, new key) when this tick runs on a kit-tools content (tools_content_key) other than the last tick's, else None.
+    The first tick that ever records a key is not a promotion (nothing to compare)."""
+    try:
+        key = tools_content_key()
+    except Exception:
+        return None
+    if not key:
+        return None
+    led = st.setdefault(RT_PROMO_LED, {})
+    old = str(led.get("key") or "")
+    if old == key:
+        return None
+    led.update(key=key, t=time.time(), prev=old)
+    return (old, key) if old else None
+
+
+def _flow_regen_body(AP, cfg, st, notices, cap, n, promo, cur_rt, rc):
     for die, d in sorted((cfg.get("dies") or {}).items()):
         if not isinstance(d, dict) or not d.get("enabled") or opt_get(cfg, die, "flow_regen") is False:
             continue
         if stop_reason(cfg, die, cfg.get("_ap_dir")):
             continue
         for r in (st.get("items") or {}).values():
-            if n >= cap:
+            if n >= cap and not promo:
                 return n
             if (r.get("die") != die or r.get("status") != "RUNNING" or not r.get("unit") or r.get("arm")
                     or r.get("event") != d.get("event")):
@@ -1712,10 +1755,20 @@ def flow_regen(AP, cfg, st, notices):
                 sp = json.loads((Path(r["dir"]) / "spec.json").read_text())
             except (OSError, ValueError, KeyError, TypeError):
                 continue
-            why = die_env_stale(d, r.get("item"), sp)
-            if sp.get("src_sha") and d.get("src_sha") and sp["src_sha"] != d["src_sha"] and not sp.get("kill_pin"):
+            why = [] if n >= cap else die_env_stale(d, r.get("item"), sp)
+            if n < cap and sp.get("src_sha") and d.get("src_sha") and sp["src_sha"] != d["src_sha"] and not sp.get("kill_pin"):
                 why = why + [f"src_sha {str(sp['src_sha'])[:10]}->{str(d['src_sha'])[:10]}"]
-            if not why or volume_started(r) or heavy_progress(r):
+            _rt_old = promo and cur_rt and sp.get("tools_sha") and str(sp["tools_sha"]) != cur_rt
+            if _rt_old and sp.get("flow_refresh_pin"):
+                rc["pinned_kept"] += 1
+                _rt_old = False
+            if _rt_old:
+                why = why + [f"rt {str(sp['tools_sha'])[:10]}->{cur_rt[:10]} (RT-RECAPTURE)"]
+            if not why:
+                continue
+            if volume_started(r) or heavy_progress(r):
+                if _rt_old:
+                    rc["started_kept"] += 1
                 continue
             if any(fnmatch.fnmatchcase(r.get("item", ""), pat) for pat in (d.get("hold_items") or {})) \
                     or counted_now(cfg, st, die, r.get("item"), r.get("block_sha")):
@@ -1733,6 +1786,8 @@ def flow_regen(AP, cfg, st, notices):
             notices.setdefault(die, []).append(f"{r['item']} FLOW-REGEN (stale: {', '.join(why)[:120]})")
             AP.log(f"KIT-WAVE FLOW-REGEN {die}/{r['item']}@{r.get('attempt')} unit {r['unit']}: {', '.join(why)[:200]}")
             n += 1
+            if _rt_old:
+                rc["recaptured"] += 1
     return n
 
 
@@ -1761,6 +1816,53 @@ def rearm_candidates(state, cfg, die, d, log=None):
 # watcher, the run_kit.sh whose goal finish skipped the FF GRT step).  (where, name, source): where = "kit" (<kit>/<name>) or "runner" (<work>/gen/<name>, the generated run_kit.sh);
 # source = a path under rt/current/tools (verbatim copy) or "gen_phys.RUN_KIT" (the generated runner text).  kit_flow_refresh.py (TOOLS-DECOUPLE) keeps handling the other verbatim kit scripts.
 RT_CURRENT = "/srv/opentallas-scratch2/claude/rt/current"       # FLOW-FIX-2045: where the stage refresh takes the flow scripts from (never the launch-pinned tree)
+# CONFOUND-CTL 11-27 (HEAD-INT-R3): private-spec --pin-flow-refresh (spec flow_refresh_pin) keeps an A/B probe off the moving rt/current:
+# the stage flow refresh reads the spec's launch tree, the run-item driver is not re-executed from rt/current (runitem_driver), and the
+# S1 control code (control_root) stays the driver's own; the driver must be the pinned rt's kit_wave.py (pin_driver_refusal), so the
+# FLOW_REFRESH_FILES / pregrt sources (the driver's tree) are the pinned rt too.  Place-only (PIN_GOALS): signoff_chain.py reads
+# rt/current.  A bind-stamp refit is refused (declare the bind's rt).  Not pinned (gates, not result tools): run_kit.sh's
+# env_provenance.py (${OT_RT_TOOLS:-rt/current}) and the bind probe's tools/die_plan + kit_topology.py (OT_BIND_PROBE_RT).
+_PIN_CONTROL = []
+
+
+def flow_refresh_root(sp, tsrc):
+    """-> (root the stage flow refresh reads, pinned?): the launch tree tsrc for a flow_refresh_pin spec, else RT_CURRENT (FLOW-FIX-2045)"""
+    if sp.get("flow_refresh_pin") and tsrc:
+        return str(tsrc), True
+    return RT_CURRENT, False
+
+
+def pin_refuse(spec_path, sp, why):
+    """CONFOUND-CTL: a flow_refresh_pin spec that cannot run pinned -> result.json FAIL (stage pin) and rc 2, before anything is built"""
+    print(f"KW_STAGE pin {now_s()} :: REFUSED {why}", flush=True)
+    rp = Path(spec_path).parent / "result.json"
+    try:
+        if json.loads(rp.read_text()).get("verdict") == "PASS":
+            return 2                                     # a finished probe keeps its PASS record
+    except (OSError, ValueError, AttributeError):
+        pass
+    rp.write_text(json.dumps({"stage": "pin", "verdict": "FAIL", "cls": "FLOW", "die": sp.get("die"),
+                                                                "item": sp.get("item"), "tail": f"KW_PIN: {why}"}, indent=1))
+    return 2
+
+
+PIN_GOALS = ("place", "geom")       # signoff_chain.py (route / finish) still reads rt/current: a pinned A/B is place-only
+
+
+def pin_driver_refusal(sp, own=None):
+    """'' or why a flow_refresh_pin spec cannot run under this driver (it must be <tools_rt>/tools/autopilot/kit_wave.py)"""
+    if not sp.get("flow_refresh_pin"):
+        return ""
+    rt = sp.get("tools_rt")
+    if not rt:
+        return "spec flow_refresh_pin without tools_rt"
+    try:
+        mine = Path(own or __file__).resolve().parents[2]
+        if mine != Path(rt).resolve():
+            return f"spec flow_refresh_pin: run it with {rt}/tools/autopilot/kit_wave.py, not {mine}"
+    except (OSError, IndexError) as e:
+        return f"spec flow_refresh_pin: {e}"
+    return ""
 FLOW_REFRESH_FILES = (
     ("kit", "stage_odb_cap.py", "die_plan/stage_odb_cap.py"),
     ("kit", "tt_setup_repair.tcl", "die_plan/tt_setup_repair.tcl"),                          # lever 8: stall / wall-time bound of the TT setup repair
@@ -2136,6 +2238,8 @@ def cell_cap_block(d, item):
 
 def plan_entry_block(d, item, kind=None):
     """plan-entry kit preflight from the plan probe flags; hard_wrappers opt a hard type back in"""
+    if kind == "core" and item in (d.get("_supplied_core_items") or ()):
+        return "core view already supplied by the adopted plan"
     if item in (d.get("_identity_holds") or {}):
         return "plan block identity held: " + d["_identity_holds"][item]
     f = (d.get("_plan_flags") or {}).get(item)
@@ -2180,7 +2284,8 @@ def plan_entry_block(d, item, kind=None):
 # kit_wave_stages.tsv and in the skip-free launch path; it never blocks a launch except a missing planned core view
 # (planned/noview flags = WAIT-DEP).  dies.<die>.prelint false: no report; dies.<die>.prelint_block true: block.
 PRELINT_HISTORY = (
-    ("memory", re.compile(r"memory_bits|SYNTH_MEMORY_MAX_BITS"),
+    # MEMCAP-FALSE-1129: every GEN_LINT FAIL reason lists all checks, so "memory_bits=PASS" must not read as a memory verdict
+    ("memory", re.compile(r"memory_bits(?!=(?:PASS|NA|WARN))|SYNTH_MEMORY_MAX_BITS"),
      "memory over SYNTH_MEMORY_MAX_BITS is not a macro (GEN_LINT memory_bits on this block): make it a generated memory macro"),
     ("strap", re.compile(r"undeclared top-level ID|straps: duplicate names"),
      "leaked / duplicate strap ports (gen verdict on this block): declare them in the plan (parent_id_straps)"),
@@ -2624,10 +2729,34 @@ def env_key_applies(key, name):
     return key == name or (bool(re.search(r"[*?\[]", key)) and fnmatch.fnmatchcase(name, key))
 
 
+def env_family_bases(name):
+    """'<base>__<a>__<b>' -> ['<base>__<a>', '<base>']: the family bases of a renamed / split / R8 variant, nearest first"""
+    parts = str(name).split("__")
+    return ["__".join(parts[:i]) for i in range(len(parts) - 1, 0, -1)]
+
+
+def env_inherit_miss(d, names):
+    """KV-STREET 11-29 (C-ENV-INHERIT-MISS): a plan item with NO item_env (item_env_entry: exact, glob or __strip_ piece) whose family base has
+    one builds without the base's env -- e.g. kv3_pc_v1__cl4ea58a5c__r877307f5d / kv3_hg_v1p3__r81da466fe lost OT_GEN_M8_GRANT=1 (M7-only kits
+    under hard cores whose OBS covers M1-M7).  The base key is looked up in item_env as written (it may no longer be a plan item).
+    -> sorted ['<item> <- <base>: K1,K2'] (keys the item lacks), [] when every item has its own entry or no base has one."""
+    out = []
+    for n in sorted(set(names or [])):
+        if item_env_entry(d, n):
+            continue
+        for b in env_family_bases(n):
+            env = {k: v for k, v in item_env_entry(d, b).items() if v is not None}
+            if env:
+                out.append(f"{n} <- {b}: " + ",".join(sorted(env)))
+                break
+    return out
+
+
 def plan_config_drift(d, names):
     """FLOW-R2 11-17 (COORD, S81 col after D6z): the plan names col_h9_r2__t1 while only_items / item_env / hold keys named the old suffixed
     variants, and the wave dropped the rows as 'outside configured only_items' without a word.  -> {only: [plan items no only_items entry covers],
-    env: [item_env keys matching no plan item], hold: [hold key / record key matching no plan item]}; {} when only_items is not a list or the plan is unknown."""
+    env: [item_env keys matching no plan item], env_lost: [env_inherit_miss lines], hold: [hold key / record key matching no plan item]}; {} when only_items
+    is not a list or the plan is unknown."""
     names = sorted(set(names or []))
     if not names:
         return {}
@@ -2640,6 +2769,7 @@ def plan_config_drift(d, names):
         out["only"] = [n for n in names if n not in allowed]
         out["only_unmatched"] = [o for o in only if o not in set(names)]
     out["env"] = sorted(k for k in (d.get("item_env") or {}) if not any(env_key_applies(k, n) for n in names))
+    out["env_lost"] = env_inherit_miss(d, names)
     keys = set(k for k in (d.get("hold_items") or {}))
     for rec in d.get("hold_records") or []:
         keys.update(str(x) for f in ("keys", "items", "patterns") for x in rec.get(f) or [])
@@ -2690,6 +2820,37 @@ def plan_names_from_cache(st, d):
     return list(c.get("types") or [])
 
 
+ALLOW_STALE_AFTER = 3600          # P-WAVE-ALLOWLIST-STALE: seconds an allowlist may match nothing before ONE hub line
+
+
+def allowlist_stale_step(cfg, st, die, d, picks, skip, now=None, post_fn=None, dry=False):
+    """FLEET-OPS-R5 P-WAVE-ALLOWLIST-STALE: only_items (a list) that is empty or matches no eligible row (rows dropped as 'outside configured
+    only_items', nothing picked, no allowed item in any other skip class) for more than 1 h -> one KIT-WAVE hub line per die per 6 h
+    (QC sat 35 h with only_items [] left by a C1q apply).  First-seen state: st['allow_stale'][die].  Never blocks a launch.  -> True when posted"""
+    import hub_post as HP
+    now = time.time() if now is None else now
+    book = st.setdefault("allow_stale", {})
+    only = d.get("only_items")
+    dropped = list((skip or {}).get("outside configured only_items") or [])
+    allowed = set(only) if isinstance(only, (list, tuple, set)) else set()
+    matched = bool(picks) or any(it in allowed for its in (skip or {}).values() if isinstance(its, list) for it in its)
+    if not isinstance(only, (list, tuple, set)) or matched or not dropped:
+        book.pop(die, None)
+        return False
+    rec = book.setdefault(die, {"since": now})
+    if now - float(rec.get("since", now)) <= ALLOW_STALE_AFTER or not HP.due(rec, "posted", now):
+        return False
+    owner = die_owner(cfg, die)[0]
+    shown = " ".join(sorted(allowed)[:12]) or "(empty)"
+    msg = (f"ALLOWLIST-STALE [KIT-WAVE -> {owner}; cc COORD] {die}: only_items has {len(allowed)} name(s) [{shown}] and matches no eligible row "
+           f"for {int((now - float(rec['since'])) / 3600)} h while {len(dropped)} row(s) are dropped as outside configured only_items "
+           f"({' '.join(dropped[:8])}); zero launches.  Fix: kit_wave_edit only_items (or only_items_from_plan / only_items_extend_families).")
+    if dry:
+        return False
+    HP.post("KIT-WAVE", msg, post_fn=post_fn)
+    return True
+
+
 def plan_drift_step(AP, cfg, st):
     """after every compile (adopt / tree switch / config edit changes the signature): extend only_items for opted-in dies, post ONE ALERT per
     change listing plan items outside only_items and config keys matching no plan item.  Names come from the plan cache; no probe here."""
@@ -2727,6 +2888,9 @@ def plan_drift_step(AP, cfg, st):
                          f"{len(dr['only'])} plan item(s) outside only_items (rows dropped, never launch): " + " ".join(dr["only"][:25]))
         if dr.get("only_unmatched"):
             parts.append(f"{len(dr['only_unmatched'])} only_items name(s) match no plan item: " + " ".join(dr["only_unmatched"][:15]))
+        if dr.get("env_lost"):
+            parts.append(f"{len(dr['env_lost'])} plan item(s) build WITHOUT their family base's item_env (no entry of their own; add one): "
+                         + " | ".join(dr["env_lost"][:12]))
         if dr.get("env"):
             parts.append(f"item_env keys matching no plan item: " + " ".join(dr["env"][:15]))
         if dr.get("hold"):
@@ -3603,6 +3767,7 @@ def wait_child_summary(AP, cfg, st):
 
 
 _LIVE_PRIV_CACHE = {"t": 0.0, "txt": ""}
+_LIVE_PRIV_SPEC_CACHE = {"t": 0.0, "items": set()}
 
 
 def _live_private_job(item):
@@ -3619,6 +3784,49 @@ def _live_private_job(item):
         return item in _LIVE_PRIV_CACHE["txt"]
     except Exception:
         return True
+
+
+def _private_resign_claim(die, item, event):
+    """Recognize a running controller or its unchanged placement awaiting review."""
+    try:
+        if time.time() - _LIVE_PRIV_SPEC_CACHE["t"] > 60:
+            out = subprocess.run(["ps", "-eo", "args"], capture_output=True, text=True, timeout=20, check=True).stdout
+            items = set()
+            for path in set(re.findall(r"(?:^|\s)\S*kit_wave\.py\s+run-item\s+(/\S+\.json)(?:\s|$)", out, re.M)):
+                try:
+                    spec = json.loads(Path(path).read_text())
+                except (OSError, ValueError):
+                    continue
+                if isinstance(spec, dict) and spec.get("private"):
+                    identity = (spec.get("die"), spec.get("item"), spec.get("event"))
+                    if all(isinstance(value, str) for value in identity):
+                        items.add(identity)
+            _LIVE_PRIV_SPEC_CACHE.update(t=time.time(), items=items)
+        if (die, item, event) in _LIVE_PRIV_SPEC_CACHE["items"]:
+            return True
+    except (OSError, subprocess.SubprocessError):
+        return True
+    for path in (AP_DIR / "private_specs").glob(f"*/{die}_{item}_*/spec.json"):
+        result = PPV.load(path.with_name("result.json"))
+        if result.get("stage") != "visual_review" or result.get("verdict") != "WAIT-VISUAL":
+            continue
+        try:
+            raw = path.read_bytes()
+            spec = json.loads(raw)
+        except (OSError, ValueError):
+            continue
+        if (not isinstance(spec, dict) or not spec.get("private")
+                or (spec.get("die"), spec.get("item"), spec.get("event")) != (die, item, event)):
+            continue
+        # run-item refuses to resume a placement built on an older runtime (KW_LATEST_ONLY): it can never finish, so it claims nothing
+        if latest_only(AP_DIR) and promoted_rt_sha() and latest_spec_issue({}, spec, promoted_rt_sha(), candidate=True):
+            continue
+        request = result.get("visual_request") or {}
+        if (request == PPV.load(path.with_name(PPV.REQUEST)) and request.get("kit") == result.get("kit")
+                and request.get("spec_sha256") == hashlib.sha256(raw).hexdigest()
+                and result.get("goal") in PPV.ROUTING_GOALS):
+            return True
+    return False
 
 
 def only_items_has(d, item):
@@ -3800,7 +4008,10 @@ def family_plan(cfg, st, die, picks):
     """OWNER 11-20 (#8): representatives first.  Per die, the picked type rows are grouped by family_key; ONE representative per family (the most-failed type, then the name) launches at
     high priority (ot-run --crit via spec crit); siblings launch after every representative (spare capacity, default priority).  When the representative of a family FAILED on the current
     event with a design / flow class (not INFRA) its siblings are HELD (they stay in the queue) until the representative has a newer attempt (the family's fix landed) or signs.
-    Old-plan kits already running are never touched.  -> (ordered picks, {item: hold reason}, {"families": n, "reps": [..], "siblings": n})"""
+    Old-plan kits already running are never touched.  -> (ordered picks, {item: hold reason}, {"families": n, "reps": [..], "siblings": n})
+    OWNER 11-29 07:17 (COORD hub 20093ee, "keep the fleet busy, no holds, no pilots"): the holds (FAMILY-HOLD, SIBLING-BIG, SIBLING-WAIT) are OFF unless the die
+    sets family_pilot true; every sibling launches in the same tick as its representative (representatives still sort first) and a failed representative holds
+    nobody.  The would-be holds are returned in meta["advisory"] and logged, never applied."""
     d = cfg["dies"][die]
     fails = collections.Counter(r.get("item") for r in (st.get("items") or {}).values() if r.get("die") == die and r.get("status") == "FAIL")
     fam = collections.defaultdict(list)
@@ -3858,25 +4069,48 @@ def family_plan(cfg, st, die, picks):
                     if m["item"] != _rep and m["item"] not in held:
                         held[m["item"]] = f"SIBLING-WAIT {k}: representative {_rep} has no attempt on this event yet; siblings launch in a later tick (representatives first)"
     rep_set = set(reps.values())
+    advisory = {}
+    if not family_pilot_on(cfg, die):                    # OWNER 11-29: no family piloting; the holds are advisory only
+        advisory, held = held, {}
     ordered = [r for r in picks if r["item"] in rep_set and r["item"] not in held] + [r for r in picks if r["item"] not in rep_set and r["item"] not in held]
-    meta = {"families": len(fam), "reps": sorted(rep_set), "siblings": len(sibs), "held": len(held)}
+    meta = {"families": len(fam), "reps": sorted(rep_set), "siblings": len(sibs), "held": len(held), "advisory": advisory}
     return ordered, held, meta
+
+
+def family_pilot_on(cfg, die):
+    """OWNER 11-29 07:17 (COORD 20093ee): family-representative piloting is off; a die opts back in with family_pilot true (global or per die)"""
+    d = ((cfg or {}).get("dies") or {}).get(die) or {}
+    v = d.get("family_pilot", (cfg or {}).get("family_pilot", False))
+    return v is True
 
 
 def plan_type_rows(cfg, die, d, rows, plan_types):
     """COORD 11-19 (HEAD-CROSSING: variant types hd_ctl_e, hd_spn_eshim_rx, hd_st_n3_turn ... 18 rows never relaunched on a new event, the HEAD builder took types only from the ownership table
     that lists base names): under stops_off (not hbm) EVERY type of the current plan (partition_types) is a wave row, whether or not OWNERS names it.  Not rows already known (an OWNERS row, or a
     parent that expands into <parent>__<class> variants), not plan cores, not template members (they share a representative's kit).  The synthesized rows are exempt from the owner's only_items
-    list (_plan_row).  Die option rows_from_plan false opts out.  -> [row]"""
+    list (_plan_row). An exact re-sign class can also inherit a legacy-credited parent that `take_states` filters out.
+    Those classes keep the normal allowlist. Die option rows_from_plan false opts out. -> [row]"""
     if not isinstance(plan_types, dict) or d.get("rows_from_plan") is False or not FG.stops_off_die(cfg, die):
         return []
-    known = {r["item"] for r in rows if r["die"] == die}
+    known = {r["item"]: r for r in rows if r["die"] == die}
+    states = set(opt(cfg, die, "take_states"))
     cores = set(d.get("plan_core_items") or [])
     part = d.get("_plan_part_types")                    # the plan's real partition types: names / blocks that are not partition types (kv_cland_*, bound children, macros) get no row
     out = []
     for item in sorted(plan_types):
-        if item in known or item in cores or any(item.startswith(k + "__") for k in known):
+        if item in known or item in cores:
             continue
+        parents = [name for name in known if item.startswith(name + "__")]
+        credited = None
+        if parents:
+            # A filtered legacy credit applies to the parent only. An explicitly named re-sign class needs its own row.
+            parent = max(parents, key=len)
+            if ("*" in states or "CREDITED-UNVERSIONED" in states or parent in plan_types
+                    or any(known[name]["state"] != "CREDITED-UNVERSIONED" or known[name]["kind"] != "type" for name in parents)
+                    or resign_since(cfg, die, item) is None
+                    or any(fnmatch.fnmatchcase(name, pat) for name in parents for pat in (d.get("hold_items") or {}))):
+                continue
+            credited = known[parent]
         if not part or item not in part:                 # FLOW-2155 class 2: ONLY the plan's partition-type table decides; no table read (probe failed) = no synthesized rows, never a name guess
             continue
         if template_member(d, item):
@@ -3884,9 +4118,12 @@ def plan_type_rows(cfg, die, d, rows, plan_types):
         # 20:31 first tick: HEAD synthesized rows for the generated memory macros (ot_sram_* : 8 FLOW kit_rtl fails): a macro master is a plan block with no kit of its own
         if any(fnmatch.fnmatchcase(item, g) for g in (d.get("plan_row_exclude") or PLAN_ROW_EXCLUDE)):
             continue
-        out.append(dict(die=die, item=item, kind="type", state="NEEDS-KIT", owner="KIT-WAVE", live_job="none", last_activity="",
-                        next_step="plan type with no OWNERS row (rows_from_plan)", evidence=d.get("plan", ""),
-                        default_owner=d.get("owner_lane", ""), replicas="1", members="", _plan_row=True))
+        if credited:
+            out.append(dict(credited, item=item, parent_item=parent, _credited_resign=True))
+        else:
+            out.append(dict(die=die, item=item, kind="type", state="NEEDS-KIT", owner="KIT-WAVE", live_job="none", last_activity="",
+                            next_step="plan type with no OWNERS row (rows_from_plan)", evidence=d.get("plan", ""),
+                            default_owner=d.get("owner_lane", ""), replicas="1", members="", _plan_row=True))
     d["_plan_rows_n"] = len(out)
     return out
 
@@ -3995,6 +4232,8 @@ def select(rows, cfg, die, state, plan_types=None):
             why = "die clock not PASS: cores only (core_kit, 12.22 item 4)"
         elif rec and rec.get("status") in ("RUNNING", "LAUNCHING", "ROUTE-HELD"):
             why = "wave item in flight"
+        elif r.get("_credited_resign") and _private_resign_claim(die, r["item"], ev):
+            why = "private re-sign in progress (current plan)"
         elif prov_predecessor(d, die, state, r["item"], rec):
             why = ("PROV-RESIGN: the PROVISIONAL kit of this type re-signs (STA only, no re-route) on the signed child "
                    "views (KW-PROV-1)")
@@ -5454,11 +5693,106 @@ def item_gen_tools_manifest(d, item):
     return ""
 
 
+# TOOL-MULTIVT 11-29 (COORD ruling 506f8ff, OWNER 11-29: LVT/SLVT for types that have not closed, leakage accepted, signed
+# types untouched): every new wave / private attempt of these dies gets OT_MULTIVT=lvt+slvt (gen_phys multi-VT kit: extra
+# L/SL libraries for STA + the resizer, synthesis RVT-only, flops RVT, hold after TT repair).  Not applied when
+#   - the die is not listed (hbm is a separate target),
+#   - die option multivt_default is false,
+#   - the item is in the die's counted_items (signed off and counted elsewhere: signed types are never re-VT'd),
+#   - die_gen_env or the item's item_env names OT_MULTIVT at all (an explicit value, "off" or null wins).
+MULTIVT_DEFAULT_DIES = ("s81", "s81_head", "qwen_compute", "qwen_kvsys")
+MULTIVT_DEFAULT = "lvt+slvt"
+
+
+def multivt_default(cfg, die, item):
+    """{"OT_MULTIVT": MULTIVT_DEFAULT} when the die default applies to die/item, else {}"""
+    d = ((cfg or {}).get("dies") or {}).get(die)
+    if die not in MULTIVT_DEFAULT_DIES or not isinstance(d, dict) or d.get("multivt_default", True) is False:
+        return {}
+    counted = set(d.get("counted_items") or [])
+    if item in counted or piece_base(item) in counted:
+        return {}
+    if "OT_MULTIVT" in (d.get("die_gen_env") or {}) or "OT_MULTIVT" in item_env_entry(d, item):
+        return {}
+    return {"OT_MULTIVT": MULTIVT_DEFAULT}
+
+
+# TOOL-TAPASSIGN 11-29: OT_TAP_ASSIGN is OPT-IN again (OWNER 11-29 ~22:35 "switch off the defaults with measured harm":
+# post-CTS setup / hold worse on QC tt_ctlm and S81 t27 (B7 vs B6), HEAD lep0N_w GRT overflow 4768 -> 15080).  A die opts in with
+# die option tap_assign_default true (every unclosed type then gets OT_TAP_ASSIGN=TAP_ASSIGN_DEFAULT: die listed, item or its
+# strip-piece base not in counted_items, neither die_gen_env nor item_env names OT_TAP_ASSIGN); one type opts in with item_env
+# OT_TAP_ASSIGN=apply|report.  Re-enable as a default only after a measured improvement.
+TAP_ASSIGN_DEFAULT_DIES = MULTIVT_DEFAULT_DIES
+TAP_ASSIGN_DEFAULT = "apply"
+
+
+def tap_assign_default(cfg, die, item):
+    """{"OT_TAP_ASSIGN": TAP_ASSIGN_DEFAULT} when the die default applies to die/item, else {}"""
+    d = ((cfg or {}).get("dies") or {}).get(die)
+    if die not in TAP_ASSIGN_DEFAULT_DIES or not isinstance(d, dict) or d.get("tap_assign_default") is not True:
+        return {}
+    counted = set(d.get("counted_items") or [])
+    if item in counted or piece_base(item) in counted:
+        return {}
+    if "OT_TAP_ASSIGN" in (d.get("die_gen_env") or {}) or "OT_TAP_ASSIGN" in item_env_entry(d, item):
+        return {}
+    return {"OT_TAP_ASSIGN": TAP_ASSIGN_DEFAULT}
+
+
+# SHARED-CODE 11-29 (COORD 11-29 15:53 task, OWNER 11-29 07:20 "a tool becomes the default as long as its basic checks pass, no A/B"):
+# tool-placed relays (PILOT-TOOLPLACE, face_flops.tcl ff_toolplace_unseat: generator FIRM seats of stations / relays / reset relays are
+# released to the placer, face / landing rows stay FIRM) are the default of every unclosed type: OT_TOOLPLACE=1.  Same signal and
+# exclusions as multivt_default: die listed (hbm is a separate target), die option toolplace_default not false, item (or its
+# strip-piece base) not in counted_items, and neither die_gen_env nor the item's item_env names OT_TOOLPLACE (OT_TOOLPLACE=0 opts out).
+TOOLPLACE_DEFAULT_DIES = MULTIVT_DEFAULT_DIES
+TOOLPLACE_DEFAULT = "1"
+
+
+def toolplace_default(cfg, die, item):
+    """{"OT_TOOLPLACE": TOOLPLACE_DEFAULT} when the die default applies to die/item, else {}"""
+    d = ((cfg or {}).get("dies") or {}).get(die)
+    if die not in TOOLPLACE_DEFAULT_DIES or not isinstance(d, dict) or d.get("toolplace_default", True) is False:
+        return {}
+    counted = set(d.get("counted_items") or [])
+    if item in counted or piece_base(item) in counted:
+        return {}
+    if "OT_TOOLPLACE" in (d.get("die_gen_env") or {}) or "OT_TOOLPLACE" in item_env_entry(d, item):
+        return {}
+    return {"OT_TOOLPLACE": TOOLPLACE_DEFAULT}
+
+
+# QC-INT-R3 11-29 (COORD yes 11-29, OWNER 11-29 07:20 tools default on checks): pad-chain stage siting (pad_chain_site.tcl, delay-chain
+# spreading of segmented landing pads, e41514cf89b4 + its tests) is the QC default of every unclosed type: OT_PAD_CHAIN_SITE=auto.
+# QC only (QC-R3-STREET measured the pad-flop pile there).  Same exclusions as multivt_default: die option pad_chain_site_default
+# not false, item (or its strip-piece base) not in counted_items, neither die_gen_env nor the item's item_env names OT_PAD_CHAIN_SITE
+# (an explicit value wins; OT_PAD_CHAIN_SITE=unsited opts out).
+PAD_CHAIN_SITE_DEFAULT_DIES = ("qwen_compute",)
+PAD_CHAIN_SITE_DEFAULT = "auto"
+
+
+def pad_chain_site_default(cfg, die, item):
+    """{"OT_PAD_CHAIN_SITE": PAD_CHAIN_SITE_DEFAULT} when the die default applies to die/item, else {}"""
+    d = ((cfg or {}).get("dies") or {}).get(die)
+    if die not in PAD_CHAIN_SITE_DEFAULT_DIES or not isinstance(d, dict) or d.get("pad_chain_site_default", True) is False:
+        return {}
+    counted = set(d.get("counted_items") or [])
+    if item in counted or piece_base(item) in counted:
+        return {}
+    if "OT_PAD_CHAIN_SITE" in (d.get("die_gen_env") or {}) or "OT_PAD_CHAIN_SITE" in item_env_entry(d, item):
+        return {}
+    return {"OT_PAD_CHAIN_SITE": PAD_CHAIN_SITE_DEFAULT}
+
+
+# TOOL-AB 11-29 (OWNER): turning any <x>_default die default on (new, widened to a die, opt-in -> on) needs a no-measured-harm verdict of
+# tools/release/tool_ab/tool_ab.py (checked by release probe default_flip).  It gates the default change only, never a die plan or kit.
 def wave_gen_env(cfg, die, item):
-    """the gen env a wave attempt of die/item gets now: die flow_tag -> OT_FLOW_TAG, die_gen_env + item_env (validated), stops_off cell waiver.
-    spec_for and private-spec / run-item's ENV-PROVENANCE use this one function (FLOW-PROC-A)"""
+    """the gen env a wave attempt of die/item gets now: die flow_tag -> OT_FLOW_TAG, die_gen_env + item_env (validated), stops_off cell waiver,
+    the multi-VT die default (multivt_default), the tap_assign die opt-in (tap_assign_default, off by default), the tool-placed relay default (toolplace_default), the QC pad-chain siting default (pad_chain_site_default).  spec_for and private-spec / run-item's
+    ENV-PROVENANCE use this one function (FLOW-PROC-A)"""
     d = cfg["dies"][die]
-    return stops_off_cell_env(cfg, die, ({"OT_FLOW_TAG": str(d["flow_tag"])} if d.get("flow_tag") else {}) | item_env(d, item))
+    return stops_off_cell_env(cfg, die, ({"OT_FLOW_TAG": str(d["flow_tag"])} if d.get("flow_tag") else {}) | item_env(d, item)
+                              | multivt_default(cfg, die, item) | tap_assign_default(cfg, die, item)
+                              | toolplace_default(cfg, die, item) | pad_chain_site_default(cfg, die, item))
 
 
 def spec_for(cfg, die, item, hub, parent=None, kind="type"):
@@ -5753,7 +6087,7 @@ def prov_stage(sp, run, remote, fail, out, rtl="", jobdir=None):
     if rc:
         return None, fail("prov_views", txt)
     tool = Path(__file__).resolve().with_name("prov_view.py")
-    SSH = "ssh -o BatchMode=yes -o ControlPath=none"
+    SSH = "ssh -o ConnectTimeout=20 -o BatchMode=yes -o ControlPath=none"
     rc, txt = run("prov_tool", ["rsync", "-a", "-e", SSH, str(tool), (P + "/") if on_hub else f"{G}:{P}/"],
                   idempotent=True)
     if rc:
@@ -5955,7 +6289,7 @@ def prov_resign_run(spec_path):
     sp = json.loads(Path(spec_path).read_text())
     jd = Path(spec_path).parent
     hub, H, K = sp["hub"], sp["kit_host"], sp["kit"]
-    SSH = "ssh -o BatchMode=yes -o ControlPath=none"
+    SSH = "ssh -o ConnectTimeout=20 -o BatchMode=yes -o ControlPath=none"
     q = shlex.quote
     res = {"status": "FAIL", "t0": time.time()}
 
@@ -6169,7 +6503,7 @@ def bind_out_files(bind_out, hosts):
         names = []
         for h in hosts:
             try:
-                p = subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15", "-o", "ControlPath=none", h,
+                p = HH.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15", "-o", "ControlPath=none", h,
                                     "find " + shlex.quote(bind_out) + " -maxdepth 1 -type f -printf '%f\\n'"],
                                    capture_output=True, text=True, timeout=60)
             except (OSError, subprocess.TimeoutExpired):
@@ -6204,7 +6538,7 @@ def bind_named_sources(bind_out, hosts):
         for h in hosts:
             try:
                 cmd = " ; ".join(f"echo '@@{n}'; cat {shlex.quote(os.path.join(bind_out, n))} 2>/dev/null" for n in names)
-                p = subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15", "-o", "ControlPath=none", h,
+                p = HH.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15", "-o", "ControlPath=none", h,
                                     "bash -c " + shlex.quote(cmd)], capture_output=True, text=True, timeout=60)
             except (OSError, subprocess.TimeoutExpired):
                 continue
@@ -7346,7 +7680,8 @@ INPUT_SKIP = {"kit_self_contained", "src_base", "die", "item", "kind", "event", 
               "place_threads", "geom_mem_gb", "geom_grt_wall_s", "gen_mem_gb", "lint_mem_gb", "kit_rtl_mem_gb", "bind_mem_gb", "ot_run", "crit",
               "start_delay_s", "resume_from", "kit_rtl_reuse", "future_lec", "src", "plan", "queue_src", "region_guide_geom", "leafslew_form",
               "prov_views", "geom_advisory", "place_spill", "hold_items", "route_hold_items", "dedup_group",
-              "src_manifest", "src_manifest_hash", "item_disk_gb", "host_fall_gb_h", "tools_rt", "tools_sha", "gen_pins"}
+              "src_manifest", "src_manifest_hash", "item_disk_gb", "host_fall_gb_h", "tools_rt", "tools_sha", "gen_pins",
+              "flow_refresh_pin"}                       # CONFOUND-CTL: a tools choice like tools_rt, not a design input
 
 
 def input_hash(sp, prov_key=None):
@@ -7675,7 +8010,7 @@ def type_block_sha(path, tname, hosts, ref_mtime=None):
                     continue
                 st = os.stat(path); sig = f"hub:{path}:{st.st_size}:{int(st.st_mtime)}"; mt = st.st_mtime
             else:
-                r = subprocess.run(["ssh", "-n", "-o", "BatchMode=yes", "-o", "ConnectTimeout=12", "-o", "ControlPath=none", h,
+                r = HH.run(["ssh", "-n", "-o", "BatchMode=yes", "-o", "ConnectTimeout=12", "-o", "ControlPath=none", h,
                                     f"stat -c '%s %Y' {shlex.quote(path)}"], capture_output=True, text=True, timeout=40)
                 if r.returncode != 0 or len(r.stdout.split()) != 2:
                     continue
@@ -7686,7 +8021,7 @@ def type_block_sha(path, tname, hosts, ref_mtime=None):
                 if h is None:
                     r = subprocess.run(["python3", "-I", "-c", TYPEBLOCK_PY, path], capture_output=True, text=True, timeout=300)
                 else:
-                    r = subprocess.run(["ssh", "-n", "-o", "BatchMode=yes", "-o", "ConnectTimeout=12", "-o", "ControlPath=none", h,
+                    r = HH.run(["ssh", "-n", "-o", "BatchMode=yes", "-o", "ConnectTimeout=12", "-o", "ControlPath=none", h,
                                         f"python3 -I -c {shlex.quote(TYPEBLOCK_PY)} {shlex.quote(path)}"],
                                        capture_output=True, text=True, timeout=300)
                 if r.returncode != 0:
@@ -8532,9 +8867,29 @@ def hub_names(sp):
     return sorted({"localhost", str(sp.get("hub") or "")} - {""})
 
 
+PRIVATE_PRIORITIES = ("die", "plan")
+
+
+def priority_args(sp):
+    """PRIVATE-PRIORITY-1129 (COORD; owner: plan jobs admitted at once, every tool tested in parallel on all dies): a private spec's
+    priority (private-spec --priority die|plan) -> ot-run --priority (DIECLASS_1125: admitted at once; memory floors / disk / OOM rails stay)"""
+    p = sp.get("priority") if sp.get("private") else None
+    return ["--priority", p] if p in PRIVATE_PRIORITIES else []
+
+
+def plan_priority_env(sp):
+    """P-PLAN-PRIORITY-PLACE-RC1 11-29 (COORD urgent; TOOL-TAPASSIGN B2_t27 / B2_kvt3 died KW_PLACE_RC=1): a private spec with --priority plan reaches ot-run as `--priority plan`,
+    which ot-run refuses for a type build unless the plan marker OT_RUN_PLAN_OK=1 is in ITS environment.  _run_item sets it in its own process (every in-process stage
+    and the chain keep it, CHAIN_ENV_KEEP), but the PLACE stage runs ot-run in a detached systemd-run unit, which starts with a clean environment.  -> the --setenv
+    flags that give that unit the same admission class as the spec ([] for every other spec)"""
+    return ["--setenv=OT_RUN_PLAN_OK=1"] if priority_args(sp) == ["--priority", "plan"] else []
+
+
 def crit_args(sp):
-    """ot-run admission flags of a NEAR-COUNT item (empty otherwise)"""
-    return ["--priority", "die", "--crit"] if sp.get("crit") else []
+    """ot-run admission flags of a NEAR-COUNT item, or of a private spec with a declared priority (empty otherwise)"""
+    if sp.get("crit"):
+        return ["--priority", "die", "--crit"]
+    return priority_args(sp)
 
 
 def heavy_args(sp, *, stage_disk_gb=None):
@@ -8549,7 +8904,7 @@ def heavy_args(sp, *, stage_disk_gb=None):
 
 
 def _ssh(host, hub):
-    return [] if host in ("localhost", hub) else ["ssh", "-o", "BatchMode=yes", "-o", "ControlPath=none", host]
+    return [] if host in ("localhost", hub) else ["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ControlPath=none", host]
 
 
 def hub_copy_removable(G, hub, K, run=subprocess.run, local_id=None):
@@ -8844,7 +9199,7 @@ def src_breaker_verify(d, sp):
 
     def one(h):
         try:
-            p = subprocess.run(["timeout", "60", "ssh", "-n", "-o", "BatchMode=yes", "-o", "ControlPath=none", "-o", "ConnectTimeout=15", h, cmd], capture_output=True, text=True, timeout=70)
+            p = HH.run(["timeout", "60", "ssh", "-n", "-o", "BatchMode=yes", "-o", "ControlPath=none", "-o", "ConnectTimeout=15", h, cmd], capture_output=True, text=True, timeout=70)
         except (OSError, subprocess.TimeoutExpired):
             return h, None, ""
         return h, p.returncode, (p.stdout or "") + (p.stderr or "")
@@ -9077,7 +9432,7 @@ def control_root(env=None, own=None):
     dir, is missing, or OT_CONTROL_ROOT=0.  OT_CONTROL_ROOT=<dir> names it explicitly (tests, a pinned control rt).  Result-shaping tools stay pinned."""
     env = os.environ if env is None else env
     v = env.get("OT_CONTROL_ROOT", "")
-    if v == "0":
+    if v == "0" or _PIN_CONTROL:                     # CONFOUND-CTL: a flow_refresh_pin run keeps its own control code
         return None
     if not v and env is os.environ and (env.get("PYTEST_CURRENT_TEST") or env.get("OT_UNDER_TEST")):
         return None                                  # a test of the driver never reaches out to the host's rt/current unless it names one
@@ -9162,7 +9517,7 @@ def control_call_cmd(name, args_json):
     return 0
 
 
-GEOM_TOOL_FILES = ("geom_check.sh", "geom_dump.tcl", "geom_grt.tcl", "geom_rules.py", "geom_png.py", "placed_scan.py", "geom_memory.py")
+GEOM_TOOL_FILES = ("geom_check.sh", "geom_dump.tcl", "geom_grt.tcl", "geom_rules.py", "geom_png.py", "placed_scan.py", "geom_memory.py", "geom_corridor.py")
 
 
 def stage_geom_tools(out, geom_dir, host, hub, run, tool_root=None, control=None):
@@ -9205,7 +9560,7 @@ def stage_geom_tools(out, geom_dir, host, hub, run, tool_root=None, control=None
     if rc:
         raise OSError(f"KW_GEOM_TOOLS {host}: mkdir failed: {txt[-500:]}")
     dest = f"{host}:{target}/" if _ssh(host, hub) else target + "/"
-    rc, txt = run("geom_tools_copy", ["rsync", "-a", "-e", "ssh -o BatchMode=yes -o ControlPath=none", str(local) + "/", dest], idempotent=True)
+    rc, txt = run("geom_tools_copy", ["rsync", "-a", "-e", "ssh -o ConnectTimeout=20 -o BatchMode=yes -o ControlPath=none", str(local) + "/", dest], idempotent=True)
     if rc:
         raise OSError(f"KW_GEOM_TOOLS {host}: copy failed: {txt[-500:]}")
     check = ("import hashlib,json,pathlib; r=pathlib.Path(" + repr(target) + "); "
@@ -9316,7 +9671,7 @@ def env_provenance_decl(sp, spec_path, ap_dir=None):
             "lane": (pv or {}).get("lane", ""), "tools_sha": sp.get("tools_sha") or "", "rt_declared": (pv or {}).get("rt") or None}
 
 
-def private_spec_stale(sp, cfg=None, loader=None):
+def private_spec_stale(sp, cfg=None, loader=None, started=False):
     """'' when the private spec's recorded wave env equals the item's wave env NOW (die config of record), else the refusal text.
     FLOW-OPS-0900 (COORD 11-21: FAM-QC-COLL on epyc10 skipped this check on KeyError 'qwen_compute'): FAIL CLOSED.  The die config is looked up
     in the local committed config first and, when that text has no such die / item (a partial or other checkout), in the hub's committed
@@ -9352,7 +9707,20 @@ def private_spec_stale(sp, cfg=None, loader=None):
         return ("private spec staleness not checked, refused (fail closed): " + "; ".join(errs[:4])
                 + f"; the die config of record must be readable here or from the hub ({sp.get('hub') or PRIVATE_HUB})")
     import env_provenance as EP
-    diff = EP.env_diff(pv.get("wave_env"), now)
+    # TOOL-MULTIVT 11-29: the multi-VT die default arriving does not make a private spec captured before it stale (that
+    # spec runs as captured: an in-flight private kit is never refused for it); a spec captured with it compares as usual
+    # TOOL-TAPASSIGN 11-29: the same holds for the tap_assign die default (OT_TAP_ASSIGN)
+    # SHARED-CODE 11-29: and for the tool-placed relay default (OT_TOOLPLACE)
+    # QC-INT-R3 11-29: and for the QC pad-chain siting default (OT_PAD_CHAIN_SITE)
+    _mvt = (multivt_default(c, die, item) | tap_assign_default(c, die, item) | toolplace_default(c, die, item)
+            | pad_chain_site_default(c, die, item)) if isinstance(c, dict) else {}
+    now = {k: v for k, v in now.items() if k not in _mvt or k in (pv.get("wave_env") or {})}
+    cap = dict(pv.get("wave_env") or {})
+    # TOOL-DEFAULTS 11-29: a die default withdrawn after the capture (tap_assign, now opt-in) never refuses a private kit that has
+    # already run a stage (started: it finishes as captured); an unrun spec is refused so it is re-captured without it
+    if started and cap.get("OT_TAP_ASSIGN") == TAP_ASSIGN_DEFAULT and "OT_TAP_ASSIGN" not in now:
+        cap.pop("OT_TAP_ASSIGN")
+    diff = EP.env_diff(cap, now)
     if diff:
         return (f"stale private spec: the wave env of {die}/{item} changed since private-spec on {len(diff)} key(s) "
                 f"({', '.join(diff[:10])}); run `kit_wave.py private-spec {die} {item} ...` again")
@@ -9585,6 +9953,30 @@ def stamp_diff(stamp, gens):
     return sorted(n for n in set(old) | set(gens or {}) if old.get(n) != (gens or {}).get(n))
 
 
+# SHARED-CODE 11-28 (FLEET-OPS-R5): KW_BIND_PIN_SKEW printed ~106 identical lines per tick.  Now: the first BIND_PIN_SKEW_SHOW distinct
+# refusals print as before, the rest are counted, and one KW_BIND_PIN_SKEW_SUMMARY line per process (= per tick) gives the totals.
+BIND_PIN_SKEW_SHOW = 3
+BIND_PIN_SKEW_SEEN = collections.Counter()
+
+
+def _bind_pin_skew_summary():
+    n = sum(BIND_PIN_SKEW_SEEN.values())
+    if n:
+        print(f"KW_BIND_PIN_SKEW_SUMMARY {n} refusal(s), {len(BIND_PIN_SKEW_SEEN)} distinct; whole bind rt used for each "
+              f"(clear by a rebind on rt/current)", flush=True)
+
+
+def bind_pin_skew_note(miss):
+    key = ", ".join(miss[:6])
+    first = key not in BIND_PIN_SKEW_SEEN
+    if not BIND_PIN_SKEW_SEEN:
+        import atexit
+        atexit.register(_bind_pin_skew_summary)
+    BIND_PIN_SKEW_SEEN[key] += 1
+    if first and len(BIND_PIN_SKEW_SEEN) <= BIND_PIN_SKEW_SHOW:
+        print(f"KW_BIND_PIN_SKEW pin refused: {key} (newest rt calls a pinned generator API the bind's file lacks); whole bind rt instead", flush=True)
+
+
 def bind_pins(stamp, new_rt, bind_rt, bind_sha=""):
     """BIND-PIN-1124 (COORD flow review 12:55 #1: kit tool fixes never reached kits whose bind ran on an older rt; KV cl4ea, QC C1j, S81 c8 rt
     69de / 52c1, KV-PV-FANOUT dly_spread): the kit runs the NEWEST rt, with only the generator files the bind stamped (bind_tool.json, the
@@ -9602,7 +9994,7 @@ def bind_pins(stamp, new_rt, bind_rt, bind_sha=""):
         return None
     miss = pin_api_gaps(new_rt, bind_rt, want)
     if miss:
-        print(f"KW_BIND_PIN_SKEW pin refused: {', '.join(miss[:6])} (newest rt calls a pinned generator API the bind's file lacks); whole bind rt instead", flush=True)
+        bind_pin_skew_note(miss)
         return None
     return {"rt": str(bind_rt).rstrip("/"), "sha": str(bind_sha or os.path.basename(str(bind_rt).rstrip("/"))), "files": {n: old[n] for n in sorted(want)}}
 
@@ -9639,35 +10031,118 @@ def carry_pins(new_rt, old_rt):
     return {"rt": str(new_rt).rstrip("/"), "sha": os.path.basename(str(new_rt).rstrip("/")), "files": files, "carry": True}
 
 
+def _code_only(txt):
+    """P-KIT-RT-PIN-STALE: the source with string literals and comments blanked (newlines kept), so 'reset_tree.tcl' / 'reset_tree.py'
+    in a message or a file list is never read as an attribute use; an untokenizable file is scanned raw"""
+    import io
+    import tokenize
+    try:
+        starts, pos = [0], 0
+        for ln in txt.splitlines(keepends=True):
+            pos += len(ln)
+            starts.append(pos)
+        chars = list(txt)
+        skip = {tokenize.STRING, tokenize.COMMENT} | {getattr(tokenize, n) for n in ("FSTRING_START", "FSTRING_MIDDLE", "FSTRING_END") if hasattr(tokenize, n)}
+        for t in tokenize.generate_tokens(io.StringIO(txt).readline):
+            if t.type in skip:
+                i, j = starts[t.start[0] - 1] + t.start[1], starts[t.end[0] - 1] + t.end[1]
+                for k in range(i, min(j, len(chars))):
+                    if chars[k] != "\n":
+                        chars[k] = " "
+        return "".join(chars)
+    except (tokenize.TokenError, IndentationError, SyntaxError, ValueError, IndexError):
+        return txt
+
+
+PIN_API_MEMO = {}              # TICK-FAST-2 11-29: (new die_plan, bind die_plan, names, file stats) -> gaps
+CODE_ONLY_MEMO = {}            # TICK-FAST-2 11-29: (path, mtime_ns, size) -> _code_only text
+
+
+RAW_TEXT_MEMO = {}             # TICK-FAST-3 11-29: (path, mtime_ns, size) -> raw text (the module-name prefilter reads every file per pinned name)
+
+
+def _raw_file(f):
+    stt = f.stat()
+    k = (str(f), stt.st_mtime_ns, stt.st_size)
+    if k not in RAW_TEXT_MEMO:
+        RAW_TEXT_MEMO[k] = f.read_text(errors="replace")
+    return RAW_TEXT_MEMO[k]
+
+
+def _code_only_file(f):
+    """_code_only of one file, memoized on (path, mtime_ns, size): an rt snapshot is read-only, so the tokenize pass (S81 launch_safe: 3980
+    calls / 56 s per bind_rt_follow) runs once per file per process instead of once per file per pinned name per row"""
+    stt = f.stat()
+    k = (str(f), stt.st_mtime_ns, stt.st_size)
+    if k not in CODE_ONLY_MEMO:
+        CODE_ONLY_MEMO[k] = _code_only(f.read_text(errors="replace"))
+    return CODE_ONLY_MEMO[k]
+
+
+def _dir_stamp(d):
+    """(name, mtime_ns, size) of every *.py of a die_plan dir: the memo key part that changes whenever a scanned file does"""
+    out = []
+    for f in sorted(Path(d).glob("*.py")):
+        try:
+            stt = f.stat()
+        except OSError:
+            continue
+        out.append((f.name, stt.st_mtime_ns, stt.st_size))
+    return tuple(out)
+
+
 def pin_api_gaps(new_rt, bind_rt, names):
+    """TICK-FAST-2 11-29: memoized on (both die_plan dirs, names, every scanned file's stat); the body is _pin_api_gaps."""
+    dp_new, dp_old = Path(new_rt) / "tools" / "die_plan", Path(bind_rt) / "tools" / "die_plan"
+    k = (str(dp_new), str(dp_old), tuple(sorted(names)), _dir_stamp(dp_new), _dir_stamp(dp_old))
+    if k not in PIN_API_MEMO:
+        PIN_API_MEMO[k] = _pin_api_gaps(new_rt, bind_rt, names)
+    return list(PIN_API_MEMO[k])
+
+
+def _pin_api_gaps(new_rt, bind_rt, names):
     """KV-NOADVANCE 11-25 (30 KV + 5 S81 gen fails, 'module reset_tree has no attribute raw_tap_hold'): a pin set must be self-consistent.
-    Static scan: every `<alias>.<attr>` that an UNPINNED tools/die_plan module of new_rt uses on a pinned module (alias from
-    `import <mod> [as alias]`) must be defined at top level of the bind rt's pinned file.  -> ['gen_phys.py: reset_tree.raw_tap_hold', ...]"""
+    Static scan: every `<alias>.<attr>` (and `from <mod> import <name>`) that an UNPINNED tools/die_plan module of new_rt that IMPORTS a
+    pinned module uses on it must be defined at top level of the bind rt's pinned file.  -> ['gen_phys.py: reset_tree.raw_tap_hold', ...]
+    P-KIT-RT-PIN-STALE (COORD / FABLE-RC-QC 11-29): only Python pins have an API; strings and comments are not uses.  The old scan read
+    'reset_tree.tcl' / 'reset_tree.py' in file lists as attributes, refused every QC pin set, and the kits fell back to the WHOLE bind rt
+    (7c67033baee2) without rt/current fixes (15093c8997 kit-rebase; 3 cb kits died on epyc8)."""
     import re
     dp_new, dp_old = Path(new_rt) / "tools" / "die_plan", Path(bind_rt) / "tools" / "die_plan"
     gaps = []
     for n in names:
+        if not n.endswith(".py"):
+            continue
         mod = n[:-3]
         try:
-            defs = set(re.findall(r"^(?:def|class)\s+(\w+)|^(\w+)\s*[:=]", (dp_old / n).read_text(errors="replace"), re.M))
-            defs = {a or b for a, b in defs}
-            imps = set(re.findall(r"^\s*(?:from\s+\S+\s+)?import\s+[^\n]*", (dp_old / n).read_text(errors="replace"), re.M))
-            for line in imps:
-                defs |= set(re.findall(r"(\w+)", line))
+            old_txt = (dp_old / n).read_text(errors="replace")
         except OSError:
             continue
+        defs = set(re.findall(r"^(?:def|class)\s+(\w+)|^(\w+)\s*[:=]", old_txt, re.M))
+        defs = {a or b for a, b in defs}
+        for line in set(re.findall(r"^[ \t]*(?:from\s+\S+\s+)?import\s+[^\n]*", old_txt, re.M)):
+            defs |= set(re.findall(r"(\w+)", line))
         for f in sorted(dp_new.glob("*.py")):
             if f.name in names or f.name.startswith("test_"):
                 continue
             try:
-                txt = f.read_text(errors="replace")
+                # TICK-FAST-3 11-29: a file that never names the module cannot use it (_code_only only blanks characters); tokenizing and
+                # scanning every other file was 40 s of each fresh tick process (13 s per bind die)
+                if mod not in _raw_file(f):
+                    continue
+                code = _code_only_file(f)
             except OSError:
                 continue
-            aliases = {mod} | set(re.findall(rf"^\s*import\s+{mod}\s+as\s+(\w+)", txt, re.M))
+            aliases = set(re.findall(rf"^[ \t]*import\s+(?:[\w.]+\s*,\s*)*{mod}\b(?:\s+as\s+(\w+))?", code, re.M))
+            aliases = {a or mod for a in aliases}
+            used = set()
             for al in aliases:
-                for a in set(re.findall(rf"\b{al}\.([A-Za-z_]\w*)", txt)):
-                    if a not in defs and not a.startswith("__"):
-                        gaps.append(f"{f.name}: {mod}.{a}")
+                used |= set(re.findall(rf"\b{al}\.([A-Za-z_]\w*)", code))
+            for grp in re.findall(rf"^[ \t]*from\s+{mod}\s+import\s+\(?([^)\n]*)", code, re.M):
+                used |= {x.split(" as ")[0].strip() for x in grp.split(",") if x.strip() and x.strip() != "*"}
+            for a in used:
+                if a not in defs and not a.startswith("__"):
+                    gaps.append(f"{f.name}: {mod}.{a}")
     return sorted(set(gaps))
 
 
@@ -9875,8 +10350,12 @@ def private_prov_views(cfg, die, item, hub, sp, kind="type", plan_view=None):
     return prov_spec(AP, d, die, item, hub)
 
 
+from private_rt_default import event_rt, uses_tree_tools, tree_tools_refusal    # P-RUNTIME-MANIFEST 11-27
+
+
 def private_spec(cfg, die, item, hub, plan=None, tree=None, overlays=(), ab=(), why="", lane="", work=None, kind="type", src_sha=None,
-                 host=None, bind_out=None, src_manifest=None, rt=None, goal=None, probe=None, rt_root=None, fork_of=None, plan_view=None):
+                 host=None, bind_out=None, src_manifest=None, rt=None, goal=None, probe=None, rt_root=None, fork_of=None, plan_view=None,
+                 prep_dir=None, plan_bundle=True):
     """FLOW-PROC-A (FABLE-FLOW-0800 class a): the spec of a PRIVATE kit of die/item = the item's wave spec computed NOW (spec_for + rt tools,
     the same functions launch() uses: env, gen args, flow_tag), with only plan, tree and overlay replaced.  Env values and kit_rtl / gen_args paths
     under the die tree are rewritten to the private tree (those env keys are plan_derived).  ab = ["KEY=VAL" | "KEY=" (unset)] is the deliberate A/B
@@ -9953,13 +10432,35 @@ def private_spec(cfg, die, item, hub, plan=None, tree=None, overlays=(), ab=(), 
                 sp["gen_pins"] = u["gen_pins"]
             else:
                 sp.pop("gen_pins", None)
+    if not rt_pick and uses_tree_tools(sp):             # P-RUNTIME-MANIFEST 11-27: no --rt and no bind stamp rt -> the event's rt, never silently the tree's tools
+        _ert = event_rt(cfg, die)
+        if _ert:
+            try:
+                sp.update(private_rt_fields(_ert, rt_root=rt_root))
+                rt_decl = {"sha": sp["tools_sha"], "rt": sp["tools_rt"], "wave_tools_rt": "", "wave_tools_sha": "",
+                           "wave_gen_tools_manifest_sha": "", "from": f"event config tools_sha {_ert[:12]} (private-spec default)"}
+                sp.pop("gen_pins", None)
+            except ValueError as _e:
+                sp["private_rt_default_unavailable"] = str(_e)[:300]
     if rt_pick:
         sp.pop("gen_pins", None)                         # an explicit --rt / the bind's whole rt: no overlay
         _cp = ((ti or {}).get("update") or {}).get("_rt_carry") if not rt else None
         if _cp:                                          # CARRY-FWD-1125: except the launch-path fixes the bind's rt predates
             sp["gen_pins"] = _cp
+    pbrec = None
     if plan:
         sp["plan"] = os.path.abspath(plan)
+        # P-SNAPSHOT-SIDECAR-GAP 11-29 (SHARED-LAUNCH; PROP-GPLTD HEAD, 4 deaths at kit_rtl / bootstrap gen): a plan of record is read together with the prep dir
+        # it was made in (wave_prepare.json, source_sidecar.json, published/ wrappers, relative pins_file / sink-bin inputs).  A plan copied into a lane dir
+        # lost them.  The plan is bundled with the wave plan's prep dir (--prep-dir overrides), the receipt re-issued for this plan; a lane never
+        # hand-absolutizes a plan.  Opt out: plan_bundle=False (--no-plan-bundle).  A --tree plan belongs to its tree and is not touched.
+        if plan_bundle and not other_tree:
+            import plan_bundle as PB
+            prep = os.path.abspath(prep_dir) if prep_dir else os.path.dirname(str(wave["plan"]))
+            if os.path.isfile(sp["plan"]) and os.path.isdir(prep) and PB.needs_bundle(sp["plan"], prep):
+                pbrec = PB.bundle(sp["plan"], prep)
+                sp["plan"] = pbrec["plan_path"]
+                print(f"private-spec: plan bundled with its prep dir {prep}: {pbrec['plan_path']} (receipt re-issued, {len(pbrec['unresolved'])} unresolved relative path(s))", file=sys.stderr)
     ov = [o for o in (overlays or []) if o]
     if len(ov) > 1:
         raise ValueError("one --overlay per kit (the spec carries one positions-only type_overlay)")
@@ -10011,6 +10512,8 @@ def private_spec(cfg, die, item, hub, plan=None, tree=None, overlays=(), ab=(), 
                      "wave_gen_args": wave["gen_args"], "wave_plan": wave["plan"], "wave_src": wave["src"], "plan_derived": sorted(derived)}
     if rt_decl:
         sp["private"]["rt"] = rt_decl
+    if pbrec:
+        sp["private"]["plan_bundle"] = {k: pbrec[k] for k in ("plan_source", "plan_sha256", "prep_dir", "dest", "unresolved") if k in pbrec}
     if ti:
         sp["private"]["tree_inputs"] = ti["record"]
     if landing:
@@ -10477,13 +10980,15 @@ def runitem_bind_landing(sp):
     return rec
 
 
-PRIVATE_RESTART_STAGES = ("floorplan", "place")
+# RESTART-CTS-1129 (PILOT-TOOLPLACE / COORD 11-29): cts reuses an already-reviewed placed DB and carries its GOOD exact placement
+# review, so A/B arms that differ only after place share one placement (C-PLACE-NONDETERMINISM: same-spec placements vary).
+PRIVATE_RESTART_STAGES = ("floorplan", "place", "cts")
 
 
 def private_resume_request(AP, sp, attempt_dir, restart_at="place"):
     """Resolve a completed prior spec directory to the ordinary stage-resume input."""
     if (sp.get("kind") or "type") != "type" or restart_at not in PRIVATE_RESTART_STAGES:
-        raise ValueError("private checkpoint restart requires a type kit and floorplan or place")
+        raise ValueError("private checkpoint restart requires a type kit and floorplan, place or cts")
     path = Path(attempt_dir).resolve()
     try:
         old = json.loads((path / "spec.json").read_text())
@@ -10496,16 +11001,40 @@ def private_resume_request(AP, sp, attempt_dir, restart_at="place"):
             != (sp.get("die"), sp.get("item"), sp.get("kind") or "type")
             or (result.get("die"), result.get("item")) != (sp.get("die"), sp.get("item"))):
         raise ValueError(f"previous attempt at {path} is for a different die, item or kind")
-    if result.get("verdict") not in ("PASS", "FAIL"):
+    carry = None
+    if restart_at == "cts":
+        # the source may still be running or held after place: what counts is its exact placement review
+        sreq, review = PPV.source_good(path)
+        if not review:
+            raise ValueError(f"--restart-at cts needs a GOOD exact placement review of the previous attempt at {path} "
+                             f"(found {PPV.verdict(path, sreq) or 'none'}); review it, or use --restart-at place")
+        carry = {"request": sreq, "dir": str(path)}
+    elif result.get("verdict") not in ("PASS", "FAIL"):
         raise ValueError(f"previous attempt at {path} has no terminal verdict")
     if not old.get("work") or os.path.normpath(old["work"]) == os.path.normpath(sp["work"]):
         raise ValueError("previous and new attempts need distinct work directories")
     prev = dict(old, dir=str(path), kit=result.get("kit"), reason=result.get("reason") or result.get("tail"),
                 **{"class": result.get("class") or result.get("cls")})
     rf = resume_source(AP, prev)
-    rf["allow_nochange"] |= result.get("verdict") == "PASS"
+    rf["allow_nochange"] |= result.get("verdict") == "PASS" or restart_at == "cts"
     rf["latest_start"] = restart_at
+    if carry:
+        rf["review_carry"] = carry
     return rf
+
+
+def cts_restart_refusal(sp, rs, res):
+    """RESTART-CTS-1129: a cts restart must reuse the reviewed placement.  When the stage resume would start earlier (a place
+    input changed, the checkpoint lacks place, the source is unreadable) the attempt FAILs instead of placing again."""
+    rf = sp.get("resume_from") or {}
+    if rf.get("latest_start") != "cts" or rs in ("cts", "nochange"):
+        return False
+    info = res.get("resume") or {}
+    why = (f"--restart-at cts refused: the stage resume would start at {rs or 'a full build'} "
+           f"({info.get('why') or 'no reusable placement'}; changed {', '.join(str(c) for c in (info.get('changed') or [])[:6]) or '-'}); "
+           f"the placement of {rf.get('attempt') or 'the source'} is not reusable for this spec: use --restart-at place")
+    res.update(stage="resume_cts_refused", verdict="FAIL", reason=why, tail=why, errors=why, **{"class": "FLOW"})
+    return True
 
 
 def kit_rtl_predecessor(path, sp):
@@ -10525,6 +11054,19 @@ def kit_rtl_predecessor(path, sp):
             or not (old.get("private") and receipt.get("payload", {}).get("schema") == KRR.SCHEMA)):
         raise ValueError("KIT_RTL predecessor needs a distinct completed private attempt and its prepared receipt")
     return {"attempt": str(path), "sha256": hashlib.sha256(raw).hexdigest()}
+
+
+PROBE_THROUGH_WHY = "probe-through: estimate-mode probe past triage stops, never a sign-off (4.24 default)"
+
+
+def probe_through_ab(ab, why, probe_through=False, probe_only=False):
+    """P-KPG-DEMOTES-PROBE-ROUTE (FABLE-FLOW-0447 4.24): -> (ab, why) of a private spec.  --probe-through, and by default every --probe-only
+    spec, adds the recorded A/B key OT_PROBE_THROUGH=1 (ENV-PROVENANCE allows it); a lane's own --ab OT_PROBE_THROUGH=... wins."""
+    ab = list(ab or ())
+    if (probe_through or probe_only) and not any(str(kv).partition("=")[0] == "OT_PROBE_THROUGH" for kv in ab):
+        ab.append("OT_PROBE_THROUGH=1")
+        why = (why + "; " if why else "") + PROBE_THROUGH_WHY
+    return ab, why
 
 
 def private_spec_cmd(a):
@@ -10572,11 +11114,21 @@ def private_spec_cmd(a):
             return 2
         a.tree = a.fork_dst or (f"/srv/opentallas-scratch2/claude/{re.sub(r'[^A-Za-z0-9_.-]', '_', lane or 'lane')}/trees/"
                                 f"{a.die}_{re.sub(r'[^A-Za-z0-9_.-]', '_', a.item)}_{time.strftime('%m%d%H%M%S')}")
+    # P-KPG-DEMOTES-PROBE-ROUTE (FABLE-FLOW-0447 4.24): --probe-through, and by default every --probe-only spec, carries OT_PROBE_THROUGH=1
+    # as a recorded A/B key (ENV-PROVENANCE allows it); a lane's own --ab OT_PROBE_THROUGH=... wins
+    a.ab, a.why = probe_through_ab(a.ab, a.why, getattr(a, "probe_through", False), getattr(a, "probe_only", False))
     try:
         sp = private_spec(cfg, a.die, a.item, hub, plan=a.plan, tree=a.tree, overlays=a.overlay, ab=a.ab, why=a.why, lane=lane,
                           work=a.work, kind=a.kind, src_sha=a.src_sha, host=a.host, bind_out=a.bind_out, src_manifest=a.src_manifest,
                           rt=None if getattr(a, "reviewed_station_prepare", None) else a.rt,
-                          goal=a.goal, fork_of=fork_src)
+                          goal=a.goal, fork_of=fork_src, prep_dir=getattr(a, "prep_dir", None),
+                          plan_bundle=not getattr(a, "no_plan_bundle", False))
+        if getattr(a, "priority", None):
+            sp["priority"] = a.priority
+        if getattr(a, "probe_only", False):
+            if sp.get("goal") not in PPV.PROBE_GOALS:
+                raise ValueError(f"--probe-only needs a goal at or below grt ({', '.join(sorted(PPV.PROBE_GOALS))}), not {sp.get('goal')}")
+            sp["probe_only"] = True
         station_stop = getattr(a, "reviewed_station_stop", None)
         if station_stop and not getattr(a, "reviewed_station_prepare", None):
             raise ValueError("--reviewed-station-stop requires --reviewed-station-prepare")
@@ -10606,6 +11158,16 @@ def private_spec_cmd(a):
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as e:
         print(f"private-spec: {e}", file=sys.stderr)
         return 2
+    if getattr(a, "pin_flow_refresh", False):            # CONFOUND-CTL 11-27
+        if not a.rt:
+            print("private-spec: --pin-flow-refresh needs a declared tools runtime (--rt SHA)", file=sys.stderr)
+            return 2
+        if not sp.get("tools_rt"):
+            print("private-spec: --pin-flow-refresh: the tree uses its own tools (no tools_rt); nothing to pin", file=sys.stderr)
+            return 2
+        sp["flow_refresh_pin"] = True
+    if getattr(a, "action_cache", False):                # TOOL-CAS: front-end stages as cached, sandboxed actions
+        sp["action_cache"] = True
     predecessor = getattr(a, "resume_from", None)
     restart_at = getattr(a, "restart_at", None)
     reuse_early = getattr(a, "reuse_kit_rtl_from", None)
@@ -10623,6 +11185,17 @@ def private_spec_cmd(a):
         except ValueError as exc:
             print(f"private-spec: {exc}", file=sys.stderr)
             return 2
+    _ttr = tree_tools_refusal(sp, sp.get("plan"), getattr(a, "rt_floor_exempt", "") or "")     # P-RUNTIME-MANIFEST 11-27
+    if _ttr:
+        print(_ttr, file=sys.stderr)
+        return 2
+    import rt_tool_commit as RTC                      # FLEET-OPS-R5: the pinned rt must contain the row's tool commit
+    _tv, _tt = RTC.check(RTC.tool_commit_of(sp, cfg, a.die, getattr(a, "tool_commit", "") or ""), sp.get("tools_sha") or "", what=f"private-spec {a.die}/{a.item}")
+    if _tv == "REFUSE":
+        print(_tt, file=sys.stderr)
+        return 2
+    if _tv == "WARN":
+        print(_tt, file=sys.stderr)
     import rt_floor as RTF                                # FABLE-FLOW-0230 T1: a NEW private launch on an rt below kit_wave.json min_rt is refused
     _fl = RTF.check(sp.get("tools_sha") or "", cfg, exempt=getattr(a, "rt_floor_exempt", "") or "", what=f"private-spec {a.die}/{a.item}")
     sp.setdefault("private", {})["rt_floor"] = _fl
@@ -10690,7 +11263,7 @@ CHAIN_WAIT_SLICE_S = 1800                                # one ot-wait --kit cal
 CHAIN_NOT_RUN_RETRIES = 2                                # ot-run answered NOT RUN (never admitted) / signoff_chain deferred (rc 75): relaunch
 CHAIN_RETRY_WAIT_S = 120
 CHAIN_STAGES = GT.CHAIN_STAGES
-CHAIN_ENV_KEEP = ("OT_LANE", "OT_HUB_NAME", "OT_STATUS_DIR", "OT_WAIT_LEDGER")
+CHAIN_ENV_KEEP = ("OT_LANE", "OT_HUB_NAME", "OT_STATUS_DIR", "OT_WAIT_LEDGER", "OT_RUN_PLAN_OK")
 CHAIN_RECEIPT_PY = r'''
 import glob, json, os, sys
 K = sys.argv[1]; out = {}
@@ -10789,7 +11362,7 @@ def route_preflight_on(env=None):
 def chain_argv(sp, AP, kit, runner, goal, mem, thr, host, hub, bundle=None, avoid=(), review=None):
     """the autopilot.submit argv for this kit (ot-run on the hub; the kit host first, spill alternatives after it: chain_hosts)"""
     argv = [sp.get("ot_run") or OT_RUN, "--mem", str(mem), "--threads", str(thr), "--dir", kit, "--stage", kit,
-            "--hosts", ",".join(chain_hosts(sp, host, hub, avoid))] + list(AP.stage_disk_args())
+            "--hosts", ",".join(chain_hosts(sp, host, hub, avoid))] + list(AP.stage_disk_args()) + priority_args(sp)
     if not runner.startswith(kit.rstrip("/") + "/"):
         argv += ["--stage", runner]
     if goal in ("cts", "grt") and not review:
@@ -10877,8 +11450,11 @@ def private_chain(sp, res, out, goal, run, fail, completed, popen=subprocess.Pop
     if why:
         return fail("chain_admit", "KW_CHAIN refused (autopilot admission rules): " + why, f"{kh}:{K}")
     runner = p["runner"]
-    review = res.get("visual_request") if PPV.applies(sp) and g in PPV.ROUTING_GOALS else None
-    if PPV.applies(sp) and g in PPV.ROUTING_GOALS and not review:
+    gate = PPV.gated(sp, g, out, res)                   # P-PRIVATE-CONT-VISUAL-REGATE: a probe_only spec at or below grt is not gated
+    review = res.get("visual_request") if gate else None
+    if not gate and PPV.applies(sp) and res.get("visual_request") and PPV.verdict(out, res["visual_request"]) == "GOOD":
+        review = res["visual_request"]                   # a probe on a GOOD-reviewed placement continues on the reviewed path, never the stock one
+    if gate and not review:
         return PPV.wait(out, res, goal, "no exact placement review request")
     mem, thr = int(sp.get("route_mem_gb") or sp.get("place_mem_gb") or 32), int(sp.get("route_threads") or 8)
     lane = (sp.get("private") or {}).get("lane") or ""
@@ -11211,7 +11787,7 @@ RUN_ITEM_GOAL = None                                     # FLOW-PRIVSPEC-R1: `ru
 def runitem_unit_argv(spec_path, sp, argv, env=None, cgroup=None, stdout_path=None, cwd=None, suffix=""):
     """FLOW-FLEET-R2 P1 (FABLE-FLOW-0350): a PRIVATE run-item driver started from a plain ssh shell (nohup / setsid) died with the shell's
     session or the ssh drop and posted nothing (53 such drivers on the hub, 6 supervised).  -> the `systemd-run --user --wait` argv that
-    re-executes this very command line as unit runitem-<item>, or None when it must run in place: not a private spec, already under systemd
+    re-executes this very command line as unit runitem-<item>-<hash of the spec path>, or None when it must run in place: not a private spec, already under systemd
     (INVOCATION_ID, or a .service cgroup) or ot-run, or KW_RUNITEM_NO_UNIT=1 (opt-out).  Same args; stdout/stderr go to the caller's own
     log file when it is a regular file, else to <spec dir>/run-item.log (a pipe would die with the ssh session)."""
     env = os.environ if env is None else env
@@ -11227,7 +11803,9 @@ def runitem_unit_argv(spec_path, sp, argv, env=None, cgroup=None, stdout_path=No
     if re.search(r"\.service(/|$|\s)", cgroup):
         return None
     base = re.sub(r"[^A-Za-z0-9_.-]", "_", str((sp or {}).get("item") or Path(spec_path).parent.name))[:60]
-    unit = f"runitem-{base}{suffix}"
+    # C-RUNITEM-UNITNAME 11-29: two arms of one item started together both passed the is-active test and asked for the same unit
+    arm = hashlib.sha256(str(Path(spec_path).resolve()).encode()).hexdigest()[:8]
+    unit = f"runitem-{base}-{arm}{suffix}"
     log = stdout_path or str(Path(spec_path).resolve().parent / "run-item.log")
     cmd = ["systemd-run", "--user", "--quiet", "--collect", "--wait", f"--unit={unit}", "--property=TimeoutStopSec=120",
            f"--property=StandardOutput=append:{log}", f"--property=StandardError=append:{log}",
@@ -11252,7 +11830,7 @@ def runitem_driver(spec_path, env=None):
         sp = json.loads(Path(spec_path).read_bytes())
     except (OSError, ValueError):
         return own
-    if not sp.get("private"):
+    if not sp.get("private") or sp.get("flow_refresh_pin"):
         return own
     root = control_root(env)
     return (root / "kit_wave.py").resolve() if root else own
@@ -11283,6 +11861,44 @@ def runitem_reexec(spec_path, argv):
         return
     print(f"run-item: re-executing under systemd unit {r['unit']} (log {r['log']}; opt out: KW_RUNITEM_NO_UNIT=1)", flush=True)
     os.execvp(r["argv"][0], r["argv"])
+
+
+LAUNCH_ENV = "launch_env.json"                           # next to a private spec: the first launch's OT_/KW_/AP_ env and --goal
+_PROCESS_ENV = {"KW_RUNITEM_UNIT", "KW_DRIVER_FROM", "KW_RELOADED", "KW_LOCK_HELD", "KW_RUNITEM_NO_UNIT", "OT_RUN_UNIT", "OT_RUN_STAGE"}
+
+
+def launch_env_of(env=None):
+    """the env keys a launch carries (same prefixes as runitem_unit_argv), without per-process markers and secrets"""
+    env = os.environ if env is None else env
+    return {k: v for k, v in env.items() if k.startswith(("OT_", "KW_", "AP_")) and k not in _PROCESS_ENV
+            and not re.search(r"TOKEN|SECRET|PASSW|_KEY$", k)}
+
+
+def save_launch_env(spec_path, goal):
+    """RESUME-ENV-1129: record how a private run-item was started; --resume-reviewed restores it."""
+    try:
+        if not json.loads(Path(spec_path).read_bytes()).get("private"):
+            return
+        p = Path(spec_path).absolute().parent / LAUNCH_ENV
+        tmp = p.with_name(p.name + ".new")
+        tmp.write_text(json.dumps({"env": launch_env_of(), "goal": goal}, indent=1, sort_keys=True) + "\n")
+        os.replace(tmp, p)
+    except (OSError, ValueError, AttributeError) as e:
+        print(f"KW_LAUNCH_ENV not saved: {type(e).__name__}: {e}", flush=True)
+
+
+def restore_launch_env(spec_path):
+    """RESUME-ENV-1129 (kv3_sys_c 11-29: the reviewed resume starts from a bare systemd-run, lost OT_KPG_FULL=1 and the KNOWN-PROBLEM gate cut a
+    full sign-off kit to a place probe): put the first launch's env back (a key already set by the resumer wins) -> the original --goal."""
+    try:
+        d = json.loads((Path(spec_path).absolute().parent / LAUNCH_ENV).read_text())
+        added = {k: str(v) for k, v in launch_env_of(d.get("env") or {}).items() if k not in os.environ}
+        os.environ.update(added)
+        print(f"KW_LAUNCH_ENV restored {','.join(sorted(added)) or 'nothing'} goal={d.get('goal')}", flush=True)
+        return d.get("goal")
+    except (OSError, ValueError, AttributeError):
+        print(f"KW_LAUNCH_ENV none recorded next to {spec_path} (launched before RESUME-ENV-1129): resume runs in the resumer's env", flush=True)
+        return None
 
 
 def interim_record(res):
@@ -11334,7 +11950,95 @@ def private_plan_visual_policy(sp):
     return ""
 
 
-def plan_visual_refusal(sp, out, hub, *, plan_shas=None, ledger=None, record=True, prior=None, floorplan_sha256=""):
+WAIT_STATE_BOOK = "wait_state_posts.json"      # beside kit_wave_state.json in AP_DIR
+
+
+def wait_state_receipt(state, text, die, item):
+    """what a WAIT-* state is missing, for the one hub line"""
+    m = re.search(r"form (\w+); request (\S+)", text or "")
+    if state == "WAIT-PLAN-VISUAL":
+        return ("lanes/PLAN-VISUAL-REVIEW.tsv row" + (f" for form {m.group(1)}" if m else "") + (f" (request {m.group(2)})" if m else "")
+                + " (a GOOD verdict on the exact plan form)")
+    if state.startswith("WAIT-VISUAL"):
+        return f"lanes/GEOM-REVIEW.md GOOD / OK / ISSUES-ACCEPT verdict line for {die}/{item}"
+    if state == "WAIT-FORM":
+        return f"a changed form fingerprint for {die}/{item}, or a lanes/GEOM-REVIEW.md GOOD / OK / ISSUES-ACCEPT line for the rebuilt form"
+    return "the receipt named in the hold text"
+
+
+def wait_state_post(die, item, text, cfg=None, now=None, post_fn=None, book_path=None):
+    """FLEET-OPS-R5 P-WAIT-STATE-SILENT: a job parked at WAIT-PLAN-VISUAL / WAIT-VISUAL / WAIT-FORM / any WAIT-* posts ONE hub line naming the
+    missing receipt and the reviewer lane, per (die, item, state) per 6 h.  Never raises, never blocks.  -> True when posted"""
+    try:
+        import hub_post as HP
+        state = str(text or "").split(":", 1)[0].split(" (")[0].strip()
+        if not state.startswith("WAIT-") or not die or not item:
+            return False
+        now = time.time() if now is None else now
+        bp = Path(book_path or (AP_DIR / WAIT_STATE_BOOK))
+        try:
+            book = json.loads(bp.read_text())
+        except (OSError, ValueError):
+            book = {}
+        if not HP.budget_ok(post_fn, background=True):
+            return False                      # tick post budget spent: not booked, so the next tick posts it
+        if not HP.due(book, f"{die}|{item}|{state}", now):
+            return False
+        d = ((cfg or {}).get("dies") or {}).get(die) or {}
+        lane = str(d.get("visual_reviewer_lane") or d.get("reviewer_lane") or "") or HP.int_r3_lane(die)
+        msg = (f"WAIT-STATE [KIT-WAVE -> {lane}] {state} {die}/{item}: missing {wait_state_receipt(state, text, die, item)}; "
+               f"reviewer lane {lane} (fallback INT-R3); reason: {str(text)[:240]}")
+        try:
+            tmp = bp.with_suffix(".tmp")
+            tmp.write_text(json.dumps({k: v for k, v in book.items() if now - float(v) < 7 * 86400}))
+            os.replace(tmp, bp)
+        except OSError:
+            pass
+        HP.post("KIT-WAVE", msg, post_fn=post_fn, budgeted=True, background=True)
+        return True
+    except Exception:
+        return False
+
+
+def plan_visual_refusal(sp, out, hub, **kw):
+    r = _plan_visual_refusal(sp, out, hub, **kw)
+    if r and r.startswith("WAIT-") and kw.get("record", True):
+        wait_state_post(sp.get("die"), sp.get("item"), r)
+    return r
+
+
+def plan_visual_probe_through(sp):
+    """SHARED-GATES 11-29 (1.19): True for a probe-through spec: OT_PROBE_THROUGH=1 in the gen env, or a private goal place / geom / cts / grt
+    (the same definition lbl_gate.is_probe gives LOOK-BEFORE-LAUNCH).  An UNSURE plan-image verdict admits exactly these."""
+    goal = (sp.get("goal") if sp.get("private") else None) or ""
+    return bool(LBL.is_probe(sp.get("gen_env") or {}, goal))
+
+
+def donor_overlay_sha(sp, producer, hub, file_sha=None):
+    """TOOL-CAS 11-29 (S81 seqhost): a type overlay that lives on another die host, not the gen host, is identified by its content: its
+    sha256 read on the first donor host (snap_donors, the hosts kit_snap copies it from) that holds it.  None = read it on the producer
+    (the gen host holds it, or no donor does: the producer's error stands)."""
+    ov = sp.get("type_overlay")
+    if not ov:
+        return None
+    fs = file_sha or PVR.file_sha
+    try:
+        fs(ov, producer)
+        return None
+    except (OSError, ValueError, subprocess.SubprocessError):
+        pass
+    for h in snap_donors(sp, producer, hub):
+        try:
+            sha = fs(ov, None if h == "localhost" else h)
+        except (OSError, ValueError, subprocess.SubprocessError):
+            continue
+        if sp.get("type_overlay_sha") and sha != sp["type_overlay_sha"]:
+            continue
+        return sha
+    return None
+
+
+def _plan_visual_refusal(sp, out, hub, *, plan_shas=None, ledger=None, record=True, prior=None, floorplan_sha256=""):
     """Hold a fresh submission until its current plan and effective recipe are visually reviewed."""
     if not PVR.applies(sp):
         return ""
@@ -11344,7 +12048,8 @@ def plan_visual_refusal(sp, out, hub, *, plan_shas=None, ledger=None, record=Tru
         if plan_shas is not None and plan_key not in plan_shas:
             plan_shas[plan_key] = PVR.file_sha(sp["plan"], producer)
         plan_sha = plan_shas[plan_key] if plan_shas is not None else ""
-        candidate = PVR.request(sp, plan_sha=plan_sha, producer=producer, floorplan_sha256=floorplan_sha256)
+        candidate = PVR.request(sp, plan_sha=plan_sha, producer=producer, overlay_sha=donor_overlay_sha(sp, producer, hub),
+                                floorplan_sha256=floorplan_sha256)
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as e:
         return f"WAIT-PLAN-VISUAL: cannot resolve exact plan, source or overlay on {sp.get('gen_host')}: {e}"
     request_path = Path(out) / "plan_visual_request.json"
@@ -11352,6 +12057,8 @@ def plan_visual_refusal(sp, out, hub, *, plan_shas=None, ledger=None, record=Tru
         verdict = PVR.verdict(PVR.read_ledger(hub) if ledger is None else ledger, candidate)
         if verdict == "GOOD":
             return ""
+        if verdict == "UNSURE" and plan_visual_probe_through(sp):
+            return ""                                     # SHARED-GATES 11-29 (1.19): UNSURE admits a probe-through kit only, never a sign-off one
         fingerprint = candidate["form_sha256"]
         if not verdict and not sp.get("private"):
             if sp.get("plan_visual_legacy_form_sha") == fingerprint:
@@ -11363,9 +12070,40 @@ def plan_visual_refusal(sp, out, hub, *, plan_shas=None, ledger=None, record=Tru
             PVR.write_request(request_path, candidate)
     except (OSError, ValueError, subprocess.SubprocessError) as e:
         return f"WAIT-PLAN-VISUAL: review request or ledger unavailable: {e}"
-    state = "BAD" if verdict == "BAD" else "missing"
+    state = verdict if verdict in ("BAD", "UNSURE") else "missing"
     return (f"WAIT-PLAN-VISUAL: {state} fresh plan image verdict for {sp['die']}/{sp['item']} "
             f"form {candidate['form_sha256']}; request {request_path}")
+
+
+def plan_json_line(res, waits, visual_error, state_items, hub):
+    """the `plan --json` line publish_gate.apply_guard_verdict reads: {visual_error, state_items, hub, dies: {die: {ok, why, picks, skip, visual_waits}}}"""
+    return "PLAN_JSON " + json.dumps({"visual_error": visual_error, "state_items": state_items, "hub": hub, "dies": {
+        die: {"ok": bool(ok), "why": str(why), "picks": [p["item"] for p in picks], "skip": {w: list(its) for w, its in skip.items()},
+              "visual_waits": waits.get(die, {})} for die, ok, why, picks, skip in res}}, sort_keys=True)
+
+
+def plan_visual_waits(cfg, res, hub):
+    """P-APPLY-GUARD: {die: {item: 'WAIT-PLAN-VISUAL: ...'}} for the picked rows of every ON die that launch() would park at the plan visual review
+    (the same _plan_visual_refusal on the same spec, the ledger read once, nothing written).  A row whose spec cannot be built is left out.
+    -> (waits, error): error is '' or why the ledger could not be read (nothing judged)."""
+    out = {}
+    try:
+        ledger = PVR.read_ledger(hub)
+    except (OSError, ValueError, subprocess.SubprocessError) as e:
+        return out, f"plan-visual receipt ledger unreadable on {hub}: {type(e).__name__}: {e}"[:300]    # P-FALSE-GREEN: nothing was judged; the gate must say UNKNOWN, never 'no waits'
+    plan_shas, unjudged = {}, []
+    for die, ok, why, picks, skip in res:
+        if not ok:
+            continue
+        for p in picks:
+            try:
+                r = _plan_visual_refusal(spec_for(cfg, die, p["item"], hub, kind=p.get("kind") or "type"), "/nonexistent", hub, plan_shas=plan_shas, ledger=ledger, record=False)
+            except Exception as e:             # P-FALSE-GREEN: a pick whose spec / refusal cannot be computed is unjudged, never 'no wait'
+                unjudged.append(f"{die}/{p['item']}: {type(e).__name__}: {e}")
+                continue
+            if r:
+                out.setdefault(die, {})[p["item"]] = r[:300].replace("/nonexistent/plan_visual_request.json", "(request not written by the dry plan)")
+    return out, (f"plan-visual wait not judged for {len(unjudged)} pick(s): " + " | ".join(unjudged[:3]))[:300] if unjudged else ""
 
 
 def private_lbl_refusal(sp, chain_goal, hub=None, record=True):
@@ -11375,12 +12113,16 @@ def private_lbl_refusal(sp, chain_goal, hub=None, record=True):
     if not sp.get("private") or (sp.get("private") or {}).get("lbl_exempt") or os.environ.get("OT_LBL_GATE") == "0":
         return ""
     try:
-        refused, code, why = LBL.check(str(sp.get("item") or ""), die=sp.get("die"), env=sp.get("gen_env") or {}, goal=chain_goal, hub=hub)
+        refused, code, why = LBL.check(str(sp.get("item") or ""), die=sp.get("die"), env=sp.get("gen_env") or {}, goal=chain_goal, hub=hub,
+                                       measured=LBL.load_measured(sp.get("private")))      # SHARED-GATES 1.4: a measured final-stage probe admits the type
     except Exception as e:
         print(f"KW_LBL check error {type(e).__name__}: {e} (not held)", flush=True)
         return ""
     print(f"KW_LBL {code}: {why}", flush=True)
     if not refused:
+        return ""
+    if os.environ.get("OT_LBL_GATE") != "refuse" and not (sp.get("private") or {}).get("lbl_enforce"):
+        print(f"KW_LBL ADVISORY {code}: launching (OWNER 11-29: LOOK-BEFORE-LAUNCH is advisory; OT_LBL_GATE=refuse restores the refusal)", flush=True)
         return ""
     try:
         if not record:
@@ -11404,12 +12146,16 @@ def env_effect_refusal(sp, run, remote, K):
     if sp.get("env_effect_check") is False or os.environ.get("OT_ENV_EFFECT_CHECK", "1").strip() == "0":
         return ""
     env = dict(sp.get("gen_env") or {})
-    if not any(EE.target(str(k), EE.known_keys()) for k in env) and not sp.get("plan_fields"):
+    if not any(str(k).startswith("OT_") for k in env) and not sp.get("plan_fields"):
         return ""
     rc, txt = run("env_effect", remote(f"if [ -f {shlex.quote(K)}/config.mk ]; then echo {ENV_EFFECT_MARK}; cat {shlex.quote(K)}/config.mk; fi"), idempotent=True)
     if rc or ENV_EFFECT_MARK not in str(txt or ""):
         return ""
-    return EE.describe(EE.mismatches(env, str(txt).split(ENV_EFFECT_MARK, 1)[1], plan_fields=sp.get("plan_fields")))
+    cfg_txt = str(txt).split(ENV_EFFECT_MARK, 1)[1]
+    # SHARED-GATES 11-29 (P-KNOB-NOT-EXPORTED, every kit and the DEFAULT-FLIP smoke kit): a requested OT_* knob that is in no config.mk, read by no python
+    # tool and declared in no knob_consumers.py is a silent knob = hard FAIL at gen (OT_IST_RANK_BAND=1 sat in the env record, four A/B arms placed one DB).
+    return "; ".join(x for x in (EE.describe(EE.mismatches(env, cfg_txt, plan_fields=sp.get("plan_fields"))),
+                                 EE.describe_unreached(EE.unreached(env, cfg_txt))) if x)
 
 
 def placed_geom_check(sp, odb, outline, goal=None):
@@ -11607,6 +12353,14 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
     continues after AUTO-GEOM PASS through the wave stage chain (private_chain) to its goal; a wave spec stops at AUTO-GEOM (the tick enqueues it)."""
     spec_bytes = Path(spec_path).read_bytes()
     sp = json.loads(spec_bytes)
+    if priority_args(sp) == ["--priority", "plan"]:
+        os.environ["OT_RUN_PLAN_OK"] = "1"               # PRIVATE-PRIORITY-1129: ot-run's documented plan marker for a non-bind command
+    _PIN_CONTROL[:] = [True] if sp.get("flow_refresh_pin") else []
+    _pin_why = pin_driver_refusal(sp)
+    if _pin_why:
+        return pin_refuse(spec_path, sp, _pin_why)
+    if sp.get("flow_refresh_pin"):
+        print(f"KW_PIN driver {Path(__file__).resolve()} tools_rt {sp.get('tools_rt')}: flow refresh, driver and control code pinned", flush=True)
     prepare_publication = sp.get("publish_place_prepare") if sp.get("dry_gen") and not prepared else None
     out = Path(spec_path).absolute().parent
     prior = PPV.load(out / "result.json") if resume_reviewed else {}
@@ -11662,11 +12416,14 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
     if goal and not sp.get("private"):
         print(f"run-item: --goal applies to private specs only (a wave spec stops at AUTO-GEOM and the tick enqueues it); ignored", flush=True)
     chain_goal = prior["goal"] if resume_reviewed else chain_goal_of(sp, goal)
+    if sp.get("flow_refresh_pin") and chain_goal not in PIN_GOALS:
+        return pin_refuse(spec_path, sp, f"goal {chain_goal}: a pinned probe is place-only ({'/'.join(PIN_GOALS)}; pass --goal place); signoff_chain reads rt/current")
     if sp.get("private") and chain_goal in ("route", "finish", "auto"):     # KNOWN-PROBLEM gate (launch_gate.py, OWNER 11-25 05:0x): known problems -> place probe
         try:
             import launch_gate as KPG
             chain_goal = KPG.private_goal(sp.get("die"), sp.get("item"), chain_goal, hub=sp.get("hub"),
-                                          log=lambda m: print("KW_KPG " + m, flush=True))
+                                          log=lambda m: print("KW_KPG " + m, flush=True),
+                                          probe=str((sp.get("gen_env") or {}).get("OT_PROBE_THROUGH", "")).strip() == "1")
         except Exception as e:                           # noqa: BLE001  never stops the run
             print(f"KW_KPG check error: {type(e).__name__}: {e} (goal kept)", flush=True)
     if not reviewed_station:
@@ -11691,6 +12448,11 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
             return 1
     logs = []
     plan_review = "" if (resume_reviewed or sp.get("private")) else plan_visual_refusal(sp, out, hub)
+    if plan_review and sp.get("dry_gen") and sp.get("plan_visual_report_only") and not sp.get("publish_place_prepare"):
+        # publish gate dry gen (OWNER 11-29): the review wait is recorded; it generates on.  A launch still has its own review check.
+        print(f"KW_STAGE plan_visual {now_s()} :: REPORT-ONLY {plan_review}", flush=True)
+        res["plan_visual_report"] = plan_review
+        plan_review = ""
     if plan_review:
         print(f"KW_STAGE plan_visual {now_s()} :: {plan_review}", flush=True)
         res.update(stage="plan_visual", verdict="FAIL", cls="PLAN-VISUAL", tail=plan_review)
@@ -11782,21 +12544,26 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
     def remote(cmd):                                     # ssh joins argv with spaces: send ONE quoted command
         return _ssh(G, hub) + ["bash -c " + shlex.quote(cmd)] if _ssh(G, hub) else ["bash", "-c", cmd]
 
-    def flow_refresh(stage):
+    def flow_refresh(stage, resume=False):
         """FABLE-FLOW-1000 (TOOLS-DECOUPLE): the kit K gets this attempt's rt flow scripts (verbatim older main copies replaced,
         KIT/flow_refresh.jsonl); one KIT_FLOW_REFRESH line per stage (gen right after the kit is written, place before PLACE),
-        a loud SKIPPED line when it cannot run"""
+        a loud SKIPPED line when it cannot run.  RUN-BIND (TOOL-RELEASE 11-29): gen and a non-resume place launch START a run (the kit is
+        bound to this rt, K/.rt_pin_run.json); a resume keeps the run's snapshot, and so does every later stage of the run"""
         if not sp.get("tools_rt") and not sp.get("gen_tools_manifest_sha"):
             print(f"KIT_FLOW_REFRESH SKIPPED: stage {stage}: {T} spec has no tools_rt (not an rt-tools launch)", flush=True)
             return
         # FLOW-FIX-2045 (FABLE-FLOW-0245: the stage refresh ran from the kit's launch-pinned tools_rt: 0 of 251 refreshed kits got the subtree patch, 240 QC kits kept the pre-fix tools of fd0e65ccdd36):
         # the refresher AND the flow scripts it patches come from rt/current on the host that holds the kit; the pin stays for the design inputs (plan, src, snapshot) only.  The pinned launch tree
         # is the fallback when rt/current is not there.
-        _rtc = RT_CURRENT
+        _rtc, _pinned = flow_refresh_root(sp, tsrc)         # CONFOUND-CTL 11-27: a pinned probe refreshes from its own launch tree
+        if _pinned:
+            print(f"KIT_FLOW_REFRESH PINNED stage {stage}: {_rtc} (spec flow_refresh_pin; rt/current not used)", flush=True)
         _kfr = f"{_rtc}/tools/autopilot/kit_flow_refresh.py"
         _kfp = f"{tsrc}/tools/autopilot/kit_flow_refresh.py"
         # FLOW-REFRESH-ALL-1124: the gen-time tools tree (launch tree) lets the refresher carry gen's appended / prefixed edits onto rt's flow scripts
         _gt = f"$(grep -q -- --gen-tools {q(_kfr)} && [ -d {q(tsrc)} ] && echo --gen-tools {q(tsrc)})"
+        _rb = "keep" if (resume or sp.get("resume_from")) else "new"
+        _gt += f" $(grep -q -- --run-bind {q(_kfr)} && echo --run-bind {_rb})"
         run("flow_refresh" if stage == "place" else f"flow_refresh_{stage}",
             remote(f"if [ -f {q(_kfr)} ]; then python3 -I {q(_kfr)} --kit {q(K)} --stage {q(stage)} --rt {q(_rtc)} --die-src {q(src)} {_gt}; "
                    f"elif [ -f {q(_kfp)} ]; then python3 -I {q(_kfp)} --kit {q(K)} --stage {q(stage)} --rt {q(tsrc)} "
@@ -11828,8 +12595,33 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
             _drc["t"] = time.time()
         return _drc["v"]
 
+    _ota = {}
+    if action_cache_on(sp):
+        _b, _bd = ota_bundle()
+        if _b:
+            _ota.update(bundle=_b, dir=_bd, hosts=set())
+            print(f"KW_ACTION_CACHE on: front-end stages {', '.join(sorted(OTA_STAGES))} run as cached actions (ot_action bundle {_b})", flush=True)
+        else:
+            print(f"KW_ACTION_CACHE off: no ot_action tools beside this scheduler ({_bd})", flush=True)
+
+    def ota_ready(hosts):
+        """the bundle is on every host the stage may run on (installed once per attempt and host); False: run the stage plain"""
+        for h in hosts:
+            if h in _ota["hosts"]:
+                continue
+            try:
+                p = subprocess.run(ota_install_argv(h, hub, _ota["bundle"], _ota["dir"]), capture_output=True, text=True, timeout=300)
+            except (OSError, subprocess.SubprocessError) as e:
+                print(f"KW_ACTION_CACHE install on {h} failed ({e}); stage runs plain", flush=True)
+                return False
+            if p.returncode:
+                print(f"KW_ACTION_CACHE install on {h} failed rc {p.returncode}: {(p.stderr or '')[-300:]}; stage runs plain", flush=True)
+                return False
+            _ota["hosts"].add(h)
+        return True
+
     def otrun(mem, thr, d, cmd, hosts, allow_hub=True, roam=True, extra_inputs=(),
-              stage_disk_gb=None):  # ot-run names the hub itself 'localhost'
+              stage_disk_gb=None, action=None, tokens=()):  # ot-run names the hub itself 'localhost'
         hosts = target_hosts(hosts, hub, allow_hub)       # KW-FIX-45 11-12: only the place stage may target the hub (capped by ot-run), never gen
         _all = list(hosts)
         _dr = stage_drain()
@@ -11846,7 +12638,11 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
                                f"{DRAIN_WAIT_S // 60} min apart, and none holds this kit")
         if not hosts:
             raise RuntimeError("heavy stage refused: every target host is the hub (KW-FIX-45 hub guard)")
-        command = rt_tree_cmd(sp, local_runtime=hosts == [local_runtime_host]) + cmd
+        inner = cmd
+        if action in OTA_STAGES and _ota.get("bundle") and d == W and ota_ready(hosts):
+            inner = ota_wrap(sp, action, W, cmd, tsrc, _ota["bundle"], tokens)   # TOOL-CAS: cached + sandboxed (OT-ACTION HIT / STORED)
+            roam = False                                  # the action's store is on the gen host; a roamed stage would miss it
+        command = rt_tree_cmd(sp, local_runtime=hosts == [local_runtime_host]) + inner
         argv = [sp["ot_run"], "--mem", str(mem), "--threads", str(thr), "--dir", d, "--hosts", ",".join(hosts)]
         argv += wave_stage_args(sp, d, command, extra_inputs, event_env=os.environ.get("OT_RUN_EVENT_ENV"),
                                 source_seal=_seal)
@@ -11870,7 +12666,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
         res["stage"] = st
 
     def reviewed_chain():
-        if PPV.applies(sp) and chain_goal in PPV.ROUTING_GOALS:
+        if PPV.gated(sp, chain_goal, out, res):
             decision = PPV.verdict(out, res.get("visual_request") or {})
             if decision != "GOOD":
                 return PPV.wait(out, res, chain_goal, f"exact placement review is {decision or 'pending'}", decision)
@@ -11908,6 +12704,14 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
             req = {}
         if req:
             res["visual_request"] = req
+            carry = (sp.get("resume_from") or {}).get("review_carry")
+            if carry and PPV.verdict(out, req) != "GOOD":         # RESTART-CTS-1129: the reused placement keeps its GOOD review
+                v = PPV.carry(out, req, carry)
+                src = (carry.get("request") or {})
+                res["visual_review_carried"] = {"verdict": v or "pending", "source_request": src.get("request_id"),
+                                                "source_attempt": src.get("attempt"), "odb_sha256": req.get("odb_sha256")}
+                print(f"KW_PRIVATE_VISUAL {'CARRIED' if v == 'GOOD' else 'NOT-CARRIED'} {req.get('request_id', '')[:12]} from "
+                      f"{str(src.get('request_id', ''))[:12]} ({src.get('attempt')}): {v or 'placement differs from the reviewed one'}", flush=True)
         else:
             print(f"KW_PRIVATE_VISUAL checkpoint identity unavailable for {kh}:{odb}", flush=True)
 
@@ -12213,7 +13017,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
         event_path = Path(event_env).expanduser().absolute() if event_env else None
         cmd = ["systemd-run", "--user", "--quiet", "--collect", f"--unit={unit}",
                f"--setenv=PATH={HOME}/.local/bin:/usr/local/bin:/usr/bin:/bin", f"--setenv=HOME={HOME}",
-               "--setenv=OT_RUN_SPILL_HANDOFF=place", "--property=TimeoutStopSec=120",
+               "--setenv=OT_RUN_SPILL_HANDOFF=place", "--property=TimeoutStopSec=120", *plan_priority_env(sp),
                *([f"--setenv=OT_RUN_EVENT_ENV={event_path}"] if event_path else []), "/bin/bash", "-c",
                f"exec >> {shlex.quote(svc['log'])} 2>&1; echo KW_PLACE_START $(date +%s) {unit}; "
                + place_retry_sh(inner, svc["log"]) + "; echo KW_PLACE_RC=$rc"]
@@ -12253,7 +13057,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
         why = private_plan_visual_policy(sp)
         if why:
             return fail("plan_visual", why)
-        why = "" if prepare_publication else private_spec_stale(sp)
+        why = "" if prepare_publication else private_spec_stale(sp, started=(Path(spec_path).parent / "result.json").exists())
         if why:
             return fail("private_spec", "ENV-PROVENANCE " + why)
 
@@ -12265,8 +13069,8 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
             try:
                 _rpc = route_preflight_cmd(AP, K, _rpr, hosts=(G,))
             except Exception as _e:                           # bundle staging is infra: the route chain still checks
-                _rpc = f"echo {q('ADMISSION_TOOLS FAIL: bundle not staged: ' + type(_e).__name__)}; exit 3"
-            rc, txt = run("preflight_route", otrun(8, 2, W, _rpc, gh))
+                _rpc = f"echo {q('ADMISSION_TOOLS FAIL: bundle not staged: ' + type(_e).__name__ + ': ' + ' '.join(str(_e).split())[:200])}; exit 3"
+            rc, txt = run("preflight_route", otrun(8, 2, W, _rpc, gh, action="preflight_route"))
             if rc and not strict and ROUTE_PREFLIGHT_INFRA_RE.search(txt or ""):
                 print(f"KW_NOTE route-chain preflight not run (admission bundle transport, exit {rc}); the route chain checks it", flush=True)
                 rc = 0
@@ -12343,13 +13147,13 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
                 print(f"KW_SELFCONT_SKIP {_e}", flush=True)
             # FABLE-FLOW-1000 A (TOOLS-DECOUPLE): the kit (fresh gen, or a relaunch that restored items/<item>/gen) gets the current flow
             # scripts of this attempt's rt tools before PLACE: verbatim copies of older main versions are replaced (KIT/flow_refresh.jsonl).
-            flow_refresh("place")
+            flow_refresh("place", resume=explicit_resume)
             _epw = env_provenance_record(K)
             if _epw and sp.get("private"):
                 return fail("env_provenance", "ENV-PROVENANCE " + _epw, f"{G}:{K}")
             if explicit_resume:
                 explicit_rs = resume_prepare(sp, K, prun0, run, remote, res)
-                if explicit_rs == "nochange":
+                if explicit_rs == "nochange" or cts_restart_refusal(sp, explicit_rs, res):
                     (out / "result.json").write_text(json.dumps(res, indent=1))
                     return 1
                 rs = explicit_rs
@@ -12379,7 +13183,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
             # a resumed kit's run/ holds hardlinks into the previous attempt on G: it PLACEs on G only (a relay would copy GBs)
             pinned = sp.get("place_spill_hosts") in ([], [G]) and pinned_place_producer(sp, G)
             for h in ([] if rs or pinned else [h for h in sp["hosts"] if h not in (G, hub, "localhost") and h not in stage_drain()]):     # FLOW-OPS-0900 fix 4: no relay copy onto a draining host
-                cp = (f"ssh -o BatchMode=yes -o ControlPath=none {h} mkdir -p {q(W)}/gen && "
+                cp = (f"ssh -o ConnectTimeout=20 -o BatchMode=yes -o ControlPath=none {h} mkdir -p {q(W)}/gen && "
                       f"rsync -a --delete {SSHE} {q(W)}/gen/ {h}:{q(W)}/gen/")
                 rc, txt = run(f"sync_{h}", ["bash", "-c", cp], idempotent=True)
                 if rc:
@@ -12416,7 +13220,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
                     # PLACE-host and hub relay copies (~2.5 GB per station kit) so scratch floors are not eaten by duplicates
                     for x in sorted({h, hub} - {G}):
                         run(f"clean_{x}", (["bash", "-c", f"rm -rf {q(W)}/gen"] if x == hub else
-                                           ["ssh", "-o", "BatchMode=yes", "-o", "ControlPath=none", x, f"rm -rf {q(W)}/gen"]))
+                                           ["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ControlPath=none", x, f"rm -rf {q(W)}/gen"]))
             return after_place(K, *resume_verify(rs, rc, txt))
 
         def resume_verify(rs, rc, txt):
@@ -12758,7 +13562,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
         # WAVE-ENV-CORE-1122 (COORD, FABLE-KV-DIE): the core generator gets the row's gen env exactly as the type gen does (it
         # writes the env-only knobs into the core kit's config.mk); before this a kind=core row generated with no gen env at all
         cenv = "".join(f"export {k}={q(v)}; " for k, v in sorted((sp.get("gen_env") or {}).items())) + "export OT_KIT_WAVE=1; "
-        rc, txt = run("gen", otrun(sp["gen_mem_gb"], 2, W, f"cd {q(tsrc)} && {cenv}{rgp}{gcmd}{rga}", gh))
+        rc, txt = run("gen", otrun(sp["gen_mem_gb"], 2, W, f"cd {q(tsrc)} && {cenv}{rgp}{gcmd}{rga}", gh, action="gen"))
         if rc:
             return fail("gen", txt)
         rc, kt = run("gen_kit", idempotent=True, argv=remote(kfind))
@@ -12769,7 +13573,9 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
     elif reuse_applied:
         kit_rtl_arg = f"--kit-rtl {q(T + '=' + rtl_path + '/kit_rtl.f')}"
     elif kr.get("mode") == "bind":
-        a = kr["asbuilt"]
+        # P-KIT-REBASE-POSTBIND-2: an asbuilt in the post-bind copy reads as the tree's own file when G holds identical bytes
+        a = postbind_copy_asbuilt(kr["asbuilt"], src, lambda c, tr: run("asbuilt_copy", remote(
+            f"cmp -s {q(c)} {q(tr)} && echo ASBUILT-COPY-SAME"), idempotent=True)[0] == 0)
         if kr.get("bind_out"):
             # the die's strict bind of record: read-only, never rebuilt here; it must report 0 errors
             bind = kr["bind_out"]
@@ -12824,6 +13630,9 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
             # SEMANTIC-TOOLSKEW-1122: a checker that can replay gets the bind's plan + this kit's type (hash rule otherwise)
             _sem = f"$(grep -q semantic_replay {q(_tsk)} && echo --plan {q(plan)} --type {q(T)})"
             rc, txt = run("bind_toolskew", remote(f"if [ -f {q(_tsk)} ]; then python3 -I {q(_tsk)} check --bind-out {q(bind)} --tools {q(tsrc)} {_sem}; else echo 'BIND-GEN-TOOLSKEW skipped: no checker in this rt'; fi"), idempotent=True)
+            if rc and os.environ.get("OT_BIND_RT", "1") != "0" and sp.get("flow_refresh_pin"):
+                return fail("pin", f"KW_PIN: the bind needs another tools rt (BIND-GEN-TOOLSKEW) but the spec is pinned to {sp.get('tools_rt')}: "
+                                   f"declare --rt <the bind's rt> instead of a silent refit\n{txt}")
             if rc and os.environ.get("OT_BIND_RT", "1") != "0":
                 # T1 (FABLE-FLOW-0800: rt/current moved 16x in 108 min; 18 S81 BIND-GEN-TOOLSKEW FAILs): gen runs the generators of the
                 # bind's OWN rt.  The rt snapshot on G whose reset / relay generators fit the bind stamp (the stamp's tools_sha first) becomes
@@ -12881,7 +13690,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
             if rc:
                 return fail("kit_rtl", txt)
             dest = f"{kt}/main_dp/" if G in ("localhost", hub) else f"{G}:{kt}/main_dp/"
-            rc, txt = run("kit_tools_copy", ["rsync", "-a", "--delete", "-e", "ssh -o BatchMode=yes -o ControlPath=none",
+            rc, txt = run("kit_tools_copy", ["rsync", "-a", "--delete", "-e", "ssh -o ConnectTimeout=20 -o BatchMode=yes -o ControlPath=none",
                                              str(Path(__file__).resolve().parents[1] / "die_plan") + "/", dest], idempotent=True)
             if rc:
                 return fail("kit_rtl", txt)
@@ -12900,7 +13709,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
         src_flag = "" if rcp and pinned_gen else f"--src-tree {q(src)} "
         if reviewed_station:
             src_flag += f"--instance {q(reviewed_station['instance'])} "
-        rc, txt = run("kit_rtl", otrun(int(sp.get("kit_rtl_mem_gb") or 8), 2, W, krb_cmd(kbind, src_flag), gh, roam=False))
+        rc, txt = run("kit_rtl", otrun(int(sp.get("kit_rtl_mem_gb") or 8), 2, W, krb_cmd(kbind, src_flag), gh, roam=False, action="kit_rtl"))
         # KITRTL-FAIL-1115 (KV 7u: TypeError core_tap_early_ps, AttributeError reset_tree.pin_root_copies): the staged set mixes the
         # tree's modules with main's bind.py; when the tree's older modules do not fit main's bind.py (API skew, an import-time or
         # call-time error, never a design verdict) the tree runs its OWN bind.py unchanged, one consistent set, without --src-tree
@@ -12927,7 +13736,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
         if rtl_input:
             identity_cmd = kit_rtl_handoff_cmd("identity", identity_request)
             producer += f'rc=$?; if [ "$rc" = 0 ]; then {identity_cmd} || true; fi; exit "$rc"'
-        rc, txt = run("kit_rtl", otrun(8, 2, W, producer, gh, roam=False))
+        rc, txt = run("kit_rtl", otrun(8, 2, W, producer, gh, roam=False, action="kit_rtl"))
         if rc:
             return fail("kit_rtl", txt)
         if rtl_input:
@@ -12974,7 +13783,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
                    f"overlay_receipt={q(prepared_ov)}; fi; "
                    f"python3 -I tools/die_plan/type_overlay.py apply {q(plan)} {ovp} --out {q(plan_ov)} "
                    '${overlay_receipt:+--prepared-receipt "$overlay_receipt"}; }')
-        rc, txt = run("type_overlay", otrun(8, 2, W, prepare, gh, roam=False))
+        rc, txt = run("type_overlay", otrun(8, 2, W, prepare, gh, roam=False, action="type_overlay"))
         if rc:
             return fail("type_overlay", txt)
         ov_arg = f" --type-overlay {ovp}"
@@ -12991,7 +13800,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
             context_args += f" --reviewed-station-source {q(reviewed_station['station_receipt']['path'])}"
         prep = (f"cd {q(tsrc)} && {topology_env_prefix(sp)}python3 -I {q(helper)} prepare-stations {q(plan_ov)} {q(T)} {q(W)}/rtl "
                 f"--native-plan {q(source_plan)}{context_args}")
-        rc, txt = run("kit_topology", otrun(8, 2, W, prep, gh, roam=False))
+        rc, txt = run("kit_topology", otrun(8, 2, W, prep, gh, roam=False, action="kit_topology"))
         if rc:
             return fail("kit_topology", txt)
     if not core and kit_rtl_arg and not reuse_applied:
@@ -13028,7 +13837,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
                f"--rtl-root {q(src)} {kit_rtl_arg} $PS {' '.join(q(x) for x in sp['gen_args'])}{rga}{ov_arg}")
         if kit_rtl_arg:
             gen = kit_rtl_closure_cmd(W, src, "relocate", chain=False, guard=True) + gen
-        rc, txt = run("gen", otrun(sp["gen_mem_gb"], 2, W, gen, gh))
+        rc, txt = run("gen", otrun(sp["gen_mem_gb"], 2, W, gen, gh, action="gen"))
         if rc:
             return fail("gen", txt)
         rc, _ = run("gen_kit", idempotent=True, argv=remote(f"test -f {q(K)}/config.mk || test -f {q(K)}/freeze.json"))
@@ -13061,7 +13870,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
         if rc:
             return fail("relay_bay", txt)
         dest = staged + "/" if G in ("localhost", hub) else f"{G}:{staged}/"
-        rc, txt = run("relay_bay_copy", ["rsync", "-a", "-e", "ssh -o BatchMode=yes -o ControlPath=none",
+        rc, txt = run("relay_bay_copy", ["rsync", "-a", "-e", "ssh -o ConnectTimeout=20 -o BatchMode=yes -o ControlPath=none",
             str(rbd / "relay_bay.py"), str(rbd / "relay_bay_hop_rows.json"), str(rbd / "grt_maxwire.tcl"), dest], idempotent=True)
         if rc:
             return fail("relay_bay", txt)
@@ -13076,7 +13885,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
     if lsf:
         src_tcl = Path(__file__).resolve().parents[2] / "physical" / "common_flow" / LEAFSLEW_TCL
         dest = K + "/" if G in ("localhost", hub) else f"{G}:{K}/"
-        rc, txt = run("leafslew_copy", ["rsync", "-a", "--ignore-existing", "-e", "ssh -o BatchMode=yes -o ControlPath=none",
+        rc, txt = run("leafslew_copy", ["rsync", "-a", "--ignore-existing", "-e", "ssh -o ConnectTimeout=20 -o BatchMode=yes -o ControlPath=none",
                                         str(src_tcl), dest], idempotent=True)
         if rc:
             return fail("leafslew", txt)
@@ -13093,7 +13902,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
         if rc:
             return fail("lec_tools", txt)
         dest = staged + "/" if G in ("localhost", hub) else f"{G}:{staged}/"
-        rc, txt = run("lec_tools_copy", ["rsync", "-a", "-e", "ssh -o BatchMode=yes -o ControlPath=none",
+        rc, txt = run("lec_tools_copy", ["rsync", "-a", "-e", "ssh -o ConnectTimeout=20 -o BatchMode=yes -o ControlPath=none",
             str(out / "future_lec") + "/", dest], idempotent=True)
         if rc:
             return fail("lec_tools", txt)
@@ -13131,22 +13940,29 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
     # AUTOBUILD-PIPE-4 10-31 OWNER 12.27 (d): generation-time lint, before preflight / synth / place (BUILD check, not
     # sign-off): pins vs plan, clock export form, macro tcl, yosys undriven / multi-driven, memory bits vs limit.
     # A wave source older than the lint skips it with a note (the class rule applies from the merge on).
+    # COORD 11-29 (seat_miss UNKNOWN): a private probe_only kit with goal <= grt lints with --probe-only (UNKNOWN-only seat keys = typed WARN,
+    # recorded in result.json seat_unknown_warn); sign-off / route kits keep the hard fail.  Older sources without the flag keep failing.
+    seat_probe = PPV.applies(sp) and PPV.probe_exempt(sp, RUN_ITEM_GOAL or sp.get("goal"))
+    seat_probe_flag = (" $(grep -q -- --probe-only tools/die_plan/kit_gen_lint.py && echo --probe-only)" if seat_probe else "")
     gl = (f"{pstage}cd {q(tsrc)} && if [ -f tools/die_plan/kit_gen_lint.py ]; then python3 tools/die_plan/kit_gen_lint.py "
-          f"{q(K)} --plan-dir {q(pdir)} --mem {int(sp.get('lint_mem_gb') or 8)}; else echo 'KW_NOTE no kit_gen_lint.py in this source'; fi")
+          f"{q(K)} --plan-dir {q(pdir)} --mem {int(sp.get('lint_mem_gb') or 8)}{seat_probe_flag}; else echo 'KW_NOTE no kit_gen_lint.py in this source'; fi")
     if kit_rtl_arg:
         gl = kit_rtl_closure_cmd(W, src, "relocate", chain=False, guard=True) + gl
     _ee = env_effect_refusal(sp, run, remote, K)
     if _ee:                                              # LAUNCH-GUARD 11-23 (COORD): a requested OT_* knob that did not reach the kit's effective config.mk
         print(f"KW_STAGE env_effect {now_s()} :: LAUNCH-REFUSED {sp['die']}/{T}: ENV-EFFECT {_ee}", flush=True)
         return fail("env_effect", f"LAUNCH-REFUSED (kit not routed): ENV-EFFECT {_ee}", f"{G}:{K}/config.mk")
-    rc, txt = run("gen_lint", otrun(int(sp.get("lint_mem_gb") or 8) + 2, 2, W, gl, gh))
+    rc, txt = run("gen_lint", otrun(int(sp.get("lint_mem_gb") or 8) + 2, 2, W, gl, gh, action="gen_lint"))
     if rc:
         return fail("gen_lint", txt, f"{G}:{K}/gen_lint.json")
+    if seat_probe and (sw := re.findall(r"GEN_LINT WARN (SEAT-MISS-UNKNOWN WARN[^\n]*)", txt or "")):
+        res["seat_unknown_warn"] = sw[-1][:400]
+        print(f"KW_SEAT_UNKNOWN_WARN {sp['die']}/{T}: {sw[-1][:300]}", flush=True)
     pstage = ""                                           # the plan dir of links is staged once (above)
     pf = (f"{pstage}cd {q(tsrc)} && python3 tools/die_plan/kit_preflight.py {q(K)} --plan-dir {q(pdir)} "
           f"{' '.join(q(x) for x in sp['preflight_args'])} --out {q(W)}/{pfo}")
     # This check reads the generated kit and writes JSON receipts. Allow for a launch-tools rebuild.
-    rc, txt = run("preflight", otrun(8, 2, W, pf, gh, stage_disk_gb=2))
+    rc, txt = run("preflight", otrun(8, 2, W, pf, gh, stage_disk_gb=2, action="preflight", tokens=(("PFO", pfo),)))
     if rc and minimal_profile():
         # R-MINIMAL: kit preflight (R-CAP / reach / core-tap / street) is ADVISORY: recorded, the kit goes on to place
         res["preflight_fail_advisory"] = error_lines(txt)[:20] or [txt[-500:]]
@@ -13154,6 +13970,14 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
         rc = 0
     if rc:
         return fail("preflight", "KIT_PREFLIGHT FAIL\n" + txt, f"{G}:{W}/{pfo}")
+    # P-PREFLIGHT-NOPLAN-RC3 11-29 (FABLE-FLOW-0447 1.17): the kit carries the plan it was generated from, so the route chain's preflight
+    # (signoff_chain.continue_kit, a job with no plan dir) runs every plan-reading check instead of SKIP 'no plan contents'.  Written after
+    # the input record above; kit_resume never counts it as an input.  A failed copy is noted, never fatal (the chain then runs as before).
+    if plan and not core:
+        rc_kp, txt_kp = run("kit_plan_copy", remote(f"cp -f --reflink=auto {q(plan)} {q(K)}/kit_plan.json.new && mv -f {q(K)}/kit_plan.json.new {q(K)}/kit_plan.json"),
+                            idempotent=True)
+        if rc_kp:
+            print(f"KW_NOTE kit_plan.json not written ({(txt_kp or '').strip()[-200:]}); the route chain preflight skips its plan-reading checks", flush=True)
     if not sp.get("dry_gen"):
         refused = route_preflight(runner, core)
         if refused is not None:
@@ -13419,7 +14243,7 @@ def signed_export_restore(cfg, vmiss, run, remote, G, ER):
     import tempfile, subprocess, shutil
     root, host = cfg.get("root"), cfg.get("ssh") or ""
     def fetch(src, dst):
-        cmd = ["ssh", "-o", "BatchMode=yes", "-o", "ControlPath=none", host, f"cat {shlex.quote(src)}"] if host else ["cat", src]
+        cmd = ["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ControlPath=none", host, f"cat {shlex.quote(src)}"] if host else ["cat", src]
         with open(dst, "wb") as f:
             r = subprocess.run(cmd, stdout=f, stderr=subprocess.PIPE, timeout=1200)
         if r.returncode:
@@ -13442,10 +14266,10 @@ def signed_export_restore(cfg, vmiss, run, remote, G, ER):
             os.makedirs(os.path.dirname(dst) if os.path.isfile(d) else dst, exist_ok=True)
             if os.path.isfile(d): shutil.copyfile(d, dst)
             placed.append(dst); continue
-        ssh = ["ssh", "-o", "BatchMode=yes", "-o", "ControlPath=none", G]
+        ssh = ["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ControlPath=none", G]
         if os.path.isfile(d):
             r1 = subprocess.run(ssh + [f"mkdir -p {shlex.quote(os.path.dirname(dst))}"], capture_output=True)
-            r2 = subprocess.run(["rsync", "-a", "--ignore-existing", "-e", "ssh -o BatchMode=yes -o ControlPath=none", d, f"{G}:{dst}"], capture_output=True)
+            r2 = subprocess.run(["rsync", "-a", "--ignore-existing", "-e", "ssh -o ConnectTimeout=20 -o BatchMode=yes -o ControlPath=none", d, f"{G}:{dst}"], capture_output=True)
             if not (r1.returncode or r2.returncode): placed.append(dst)
         elif not subprocess.run(ssh + [f"mkdir -p {shlex.quote(dst)}"], capture_output=True).returncode:
             placed.append(dst)
@@ -13748,7 +14572,7 @@ def _descends(AP):
     return f
 
 
-PROBE_V = 13   # 13 = die_ctx v3 (type-name lists: own membership only); 12 = die_ctx v2 (TYPE-CONTRACT-SPEC 11-24: owned per-port rows whole, provenance text out); DIE-KV-62/types 11-02: bump when the probe output changes (a cached older probe is re-run); 3 = KW-FIX-4 lint
+PROBE_V = 14   # 14 = supplied core views; 13 = die_ctx v3 (type-name lists: own membership only); 12 = die_ctx v2 (TYPE-CONTRACT-SPEC 11-24: owned per-port rows whole, provenance text out); DIE-KV-62/types 11-02: bump when the probe output changes (a cached older probe is re-run); 3 = KW-FIX-4 lint
 #              4 = KW-PROV-1 prov_deps (every planned + noview child of a type) + bound (signed lef/lib per module)
 #              5 = DIE-HBM-89-TGEN unbound (plan buses with no leaf binding: the plan-wrapper gen cannot bind them)
 PROBE_PLAN = Path(BI.__file__).read_text().rsplit("\nif __name__", 1)[0] + f"\nPROBE_V = {PROBE_V}\n" + r'''
@@ -13911,14 +14735,25 @@ try:
            "unbound": unbound, "templates": templates, "templates_error": templates_error, "cell_budget": cell_budget}
     if a.get("core_views"):
         # AUTOBUILD-PIPE-2: pin tables per hard-core module (sha256[:12] of the plan pins_file = views_b2r2 view key)
-        cv = {}
+        cv, supplied = {}, {}
+        source = a.get("supplied_core_source")
         for v in pt.values():
             for c in (v.get("hard_cores") or []) if isinstance(v, dict) else []:
                 if isinstance(c, dict) and c.get("module") and c.get("pins_file"):
                     f = os.path.join(os.path.dirname(a["plan"]), c["pins_file"])
                     h = hashlib.sha256(open(f, "rb").read()).hexdigest()[:12] if os.path.isfile(f) else "missing"
-                    cv.setdefault(c["module"], set()).add(h)
+                    module = c["module"]
+                    cv.setdefault(module, set()).add(h)
+                    if source and h != "missing":
+                        # The KV core builder creates recipes for unresolved plan children.
+                        # Suppress only a pin form supplied at every occurrence.
+                        ready = all(isinstance(c.get(k), str) and c[k] and os.path.isfile(os.path.join(source, c[k]))
+                                    for k in ("lef", "lib"))
+                        key = (module, h)
+                        supplied[key] = supplied.get(key, True) and ready
         out["core_views"] = {m: sorted(x) for m, x in cv.items()}
+        out["supplied_core_items"] = sorted(
+            f"{m}__v{h}" for (m, h), ready in supplied.items() if ready and len(cv[m]) > 1)
     if mode != "raw":
         out.update(block_identity=mode, identities=ids, baseline_identities=baseline)
 except Exception as e:
@@ -14063,6 +14898,8 @@ def plan_names(AP, st, d):
     args = {"plan": d["plan"], "core_views": bool(d.get("core_kit")), "cells_max": SPLIT_CELLS, "cells_dir": str(Path(__file__).resolve().parents[1] / "die_plan"),
             "block_ignore": d.get("block_ignore"), "tt_dir": str(Path(__file__).resolve().parents[1] / "fleet"),
             "bind_rtl": template_bind_rtl(d)}
+    if "kv_core_wave.py" in str((d.get("core_kit") or {}).get("views_cmd", "")):
+        args["supplied_core_source"] = d.get("src")
     if mode != "raw":
         args.update(block_identity=mode, identity_baseline_plan=d.get("identity_baseline_plan"))
     p = AP.rpy(d["gen_host"], PROBE_PLAN, args, timeout=600)
@@ -14242,6 +15079,70 @@ def bind_stale_from_stage(cfg, st, die, rows):
 
 
 BIND_PREFLIGHT_PENDING = "BIND_PREFLIGHT_PENDING:"
+BIND_PROBE_RELEASE_S = 20 * 60          # COORD 22:58 11-28 (OWNER): a detached bind probe never blocks launches longer than this after a plan change
+PRE_BIND_STAGES = {"", "preflight", "gen", "gen_lint", "kit_rtl", "bind", "kit_topology"}
+
+
+def _rep_bind_passed(st, die, ev, rep):
+    """True when the representative's latest record on event ev is past its kit bind stage (kit_topology) and not failed / cancelled there"""
+    recs = [x for x in (st.get("items") or {}).values() if x.get("die") == die and x.get("item") == rep and str(x.get("event") or "") == str(ev or "")]
+    last = max(recs, key=lambda x: (float(x.get("started") or 0), int(x.get("attempt") or 0)), default=None)
+    if not last:
+        return False
+    if last.get("status") in ("PASS", "ROUTE-HELD"):
+        return True
+    return last.get("status") not in ("FAIL", "CANCELLED", "SUPERSEDED") and str(last.get("stage") or "") not in PRE_BIND_STAGES
+
+
+def bind_probe_pending_release(AP, cfg, st, die, stale, now=None):
+    """COORD 22:58 11-28 (OWNER: the bind preflight must not block launches; S81 sat 0 launches with 123 rows BIND_PREFLIGHT_PENDING).
+    When the detached bind probe has no result BIND_PROBE_RELEASE_S after the die's plan / event / bind / src last changed, the pending rows
+    launch anyway and their own kit bind stage (kit_rtl bind + kit_topology) is the probe: the family representatives (cfg _family_reps; every
+    row when the die has no families) at once, a sibling once its representative's record on the current event is past the bind stage.  A
+    representative whose kit bind stage fails is blocked by bind_stale_from_stage / FAMILY-HOLD (only it and its family), never the die.
+    Mutates `stale` (drops the released items).  Die options: bind_probe_release false = off, bind_probe_release_s = the wait.  -> released items"""
+    if not isinstance(stale, dict):
+        return []
+    d = cfg["dies"][die]
+    now = time.time() if now is None else float(now)
+    pending = sorted(i for i, w in stale.items() if str(w).startswith(BIND_PREFLIGHT_PENDING))
+    book = st.setdefault("bind_probe_pending_since", {})
+    if not pending:
+        book.pop(die, None)
+        return []
+    key = "|".join(str(x or "") for x in (d.get("event"), d.get("plan"), (d.get("kit_rtl") or {}).get("bind_out"), d.get("src")))
+    rec = book.get(die)
+    if not isinstance(rec, dict) or rec.get("key") != key:
+        rec = book[die] = {"key": key, "t": now}
+    waited = now - float(rec.get("t", now))
+    if d.get("bind_probe_release") is False or waited < float(d.get("bind_probe_release_s") or BIND_PROBE_RELEASE_S):
+        return []
+    reps = set((cfg.get("_family_reps") or {}).get(die) or ())
+    fam_rep = {}
+    for r in reps:
+        try:
+            fam_rep[family_of(die, r)] = r
+        except Exception:
+            pass
+    ev = d.get("event")
+    out, wait = [], []
+    for item in pending:
+        try:
+            rep = fam_rep.get(family_of(die, item)) if reps else None
+        except Exception:
+            rep = None
+        if rep is None or rep == item or item in reps or not family_pilot_on(cfg, die) or _rep_bind_passed(st, die, ev, rep):
+            out.append(item)
+        else:
+            wait.append(item)
+            stale[item] = (f"{BIND_PREFLIGHT_PENDING} the bind probe has no result after {int(waited // 60)} min; "
+                           f"sibling waits for representative {rep} to pass its kit bind stage")
+    for item in out:
+        stale.pop(item, None)
+    if AP is not None and hasattr(AP, "log") and (out or wait):
+        AP.log(f"KIT-WAVE BIND-PROBE-RELEASE {die}: no probe result {int(waited // 60)} min after the plan change; {len(out)} row(s) launch and "
+               f"their kit bind stage is the probe; {len(wait)} sibling(s) wait for their representative's bind stage: " + " ".join(out[:40]))
+    return out
 
 
 def bind_recovery_rows(rows, findings):
@@ -14297,7 +15198,21 @@ def bound_fallback(AP, cfg, st, die, rows, stale, now=None, rpy=None):
 BOUND_TREE_TRIES = 3
 
 
-def auto_rebind(AP, cfg, st, die, rows, stale, now=None, rpy=None, rebind=None):
+def latest_bind_stale(cfg, die, rows, rt):
+    """Only request an automatic latest bind for rows on the configured die tree."""
+    d = cfg["dies"][die]
+    kr = d.get("kit_rtl") or {}
+    if not rt or kr.get("mode") != "bind":
+        return {}
+    f = rt_tools_fields(cfg, die)
+    if not f.get("tools_rt") or not latest_spec_issue({}, f, rt, candidate=True):
+        return {}
+    items = d.get("item_inputs") or {}
+    return {r["item"]: "LATEST-ONLY: the current plan needs a bind on the promoted runtime"
+            for r in rows if r.get("kind") != "core" and not items.get(r["item"])}
+
+
+def auto_rebind(AP, cfg, st, die, rows, stale, now=None, rpy=None, rebind=None, rt=None):
     """FABLE-PIPELINE-R1 (OWNER 11-21: two thirds of the sign-off failures are stale derived artefacts refreshed by hand).  Die option
     auto_bind true: rows that are BIND-STALE on the die's OWN tree and plan (the bind of record predates the plan; nothing to fall back
     to) no longer wait for a hand-run bind.  tools/autopilot/ot_build_hub.wave_rebind keeps the die's bind fresh with the stamped
@@ -14313,7 +15228,8 @@ def auto_rebind(AP, cfg, st, die, rows, stale, now=None, rpy=None, rebind=None):
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         import ot_build_hub
         rebind = ot_build_hub.wave_rebind
-    res = rebind(cfg, die, st, lane=re.sub(r"[^A-Za-z0-9_.-]", "_", str(d.get("lane") or "KIT-WAVE")), now=now)
+    kwargs = {"rt": rt} if rt else {}
+    res = rebind(cfg, die, st, lane=re.sub(r"[^A-Za-z0-9_.-]", "_", str(d.get("lane") or "KIT-WAVE")), now=now, **kwargs)
     state = res.get("state")
     last = (st.setdefault("auto_bind_log", {}).get(die) or "")
     if state != last:                                    # one line per state change, not per tick
@@ -14804,6 +15720,7 @@ def ensure_plan_view(AP, st, d):
     d["_prov_deps"] = pn.get("prov_deps") or {}
     d["_prov_keys"] = pn.get("prov_keys") or {}
     d["_prov_bound"] = pn.get("bound") or {}
+    d["_supplied_core_items"] = pn.get("supplied_core_items") or []
     d["_plan_dir"] = pn.get("plan_dir") or ""
     d["_plan_types"] = pn.get("types") or []
     return True
@@ -14904,6 +15821,7 @@ def plan_dies(AP, cfg, st, owners, status, hub, probe=True, log=print):
                     d["_prov_deps"] = pn.get("prov_deps") or {}
                     d["_prov_keys"] = pn.get("prov_keys") or {}
                     d["_prov_bound"] = pn.get("bound") or {}
+                    d["_supplied_core_items"] = pn.get("supplied_core_items") or []
                     d["_plan_dir"] = pn.get("plan_dir") or ""
                     names = core_view_names(names, pn.get("core_views"))
                     d["_identity_holds"] = {}
@@ -14918,6 +15836,10 @@ def plan_dies(AP, cfg, st, owners, status, hub, probe=True, log=print):
                     record_lint(st, cfg, die, d["_lint"])
             if ok:
                 picks, skip = select(owners, cfg, die, st, names)
+                try:                                         # P-WAVE-ALLOWLIST-STALE 11-27: advisory, never blocks
+                    allowlist_stale_step(cfg, st, die, d, picks, skip, dry=bool(AP is not None and getattr(AP, "DRY", False)))
+                except Exception as _e:
+                    (AP.log if AP is not None else print)(f"KIT-WAVE ALLOWLIST-STALE {die} check failed: {type(_e).__name__}: {_e}")
                 if picks and FG.stops_off_die(cfg, die) and d.get("families_first") is not False:
                     try:                                         # OWNER 11-20 (#8): representatives first, siblings on spare capacity, held while the family's representative fails
                         _all = list(picks)
@@ -14925,6 +15847,9 @@ def plan_dies(AP, cfg, st, owners, status, hub, probe=True, log=print):
                         picks, _held, _fm = family_plan(cfg, st, die, picks)
                         for _it, _why in _held.items():
                             skip.setdefault(_why[:100], []).append(_it)
+                        if _fm.get("advisory"):                  # OWNER 11-29: no family holds; what would have waited is logged once per die per hour
+                            log_hourly(AP, st, f"FAMADV|{die}", f"KIT-WAVE FAMILY-ADVISORY {die}: {len(_fm['advisory'])} sibling(s) launch now that family piloting "
+                                       f"would have held (OWNER 11-29: no pilots): " + "; ".join(f"{k}: {v[:80]}" for k, v in sorted(_fm["advisory"].items())[:8]))
                         cfg.setdefault("_family_reps", {})[die] = set(_fm["reps"])
                         d["_family_meta"] = _fm
                     except Exception as _e:                      # a grouping never stops the plan
@@ -14959,13 +15884,21 @@ def plan_dies(AP, cfg, st, owners, status, hub, probe=True, log=print):
                     except Exception as e:                 # a diagnostic probe never stops the plan
                         stale = {}
                         AP.log(f"KIT-WAVE bind preflight {die} skipped: {e}")
+                    try:                                   # COORD 22:58 11-28: a pending detached probe stops blocking after BIND_PROBE_RELEASE_S
+                        bind_probe_pending_release(AP, cfg, st, die, stale)
+                    except Exception as e:                 # a release step never stops the plan
+                        AP.log(f"KIT-WAVE BIND-PROBE-RELEASE {die} skipped: {type(e).__name__}: {e}")
                     try:
                         for _i, _w in bind_stale_from_stage(cfg, st, die, go).items():
                             (stale if isinstance(stale, dict) else {}).setdefault(_i, _w)
                     except Exception:
                         pass
-                    st.setdefault("bind_stale_items", {})[die] = sorted(stale or {})          # FABLE-FLOW-0358 A: the supersede steps read it (a row is cancelled only when its replacement can launch)
-                    if stale:
+                    latest = latest_only(getattr(AP, "AP_DIR", None))
+                    rt = promoted_rt_sha() if latest else None
+                    version_stale = latest_bind_stale(cfg, die, go, rt)
+                    stale.update(version_stale)
+                    st.setdefault("bind_stale_items", {})[die] = sorted(stale or {})
+                    if stale and not latest:
                         try:
                             resc = bound_fallback(AP, cfg, st, die, go, stale) if FG.stops_off_die(cfg, die) else {}
                         except Exception as e:             # a diagnostic probe never stops the plan
@@ -14975,9 +15908,14 @@ def plan_dies(AP, cfg, st, owners, status, hub, probe=True, log=print):
                             st["bind_stale_items"][die] = sorted(stale or {})
                             AP.log(f"KIT-WAVE BOUND-FALLBACK {die}: {len(resc)} BIND-STALE row(s) launch on the newest earlier tree with a green bind (any-plan sign-off counts): "
                                    + " ".join(f"{i}@{os.path.basename(t.rstrip('/'))[-24:]}" for i, t in sorted(resc.items())[:12]))
-                    if stale and d.get("auto_bind"):       # FABLE-PIPELINE-R1: the die's own bind is made fresh by ot-build, not by hand
+                    if stale and (d.get("auto_bind") or version_stale) and not (latest and getattr(AP, "DRY", False)):
                         try:
-                            reb = auto_rebind(AP, cfg, st, die, go, stale)
+                            recovery = stale if not latest else {item: why for item, why in stale.items()
+                                                                   if not (d.get("item_inputs") or {}).get(item)
+                                                                   and (d.get("auto_bind") or item in version_stale)}
+                            reb = auto_rebind(AP, cfg, st, die, go, recovery, rt=rt)
+                            for item in reb:
+                                stale.pop(item, None)
                         except Exception as e:             # a diagnostic probe never stops the plan
                             reb = {}
                             AP.log(f"KIT-WAVE AUTO-BIND {die} skipped: {e}")
@@ -15028,7 +15966,7 @@ def plan_dies(AP, cfg, st, owners, status, hub, probe=True, log=print):
         print(f"KIT-WAVE PHASE-SPLIT {_ps_note}", flush=True)
     if (cfg.get("phase_split") or {}).get("enabled"):              # visible in a file: a tick's stdout is not in log.txt
         try:
-            with open(os.path.expanduser("~/coord/autopilot/kit_wave_phase_split.log"), "a") as _f:
+            with open(PHASE_SPLIT_LOG, "a") as _f:
                 _f.write(time.strftime("%Y-%m-%d %H:%M:%S ") + (_ps_note or "no hold") + " | picks " + " ".join(
                     f"{(q[0][0] if q else '-')}={len(q)}" for q in per_die) + "\n")
         except OSError:
@@ -15054,7 +15992,9 @@ def plan_dies(AP, cfg, st, owners, status, hub, probe=True, log=print):
             if _ok and _dd.get("_family_meta"):                           # OWNER 11-20 (#8): representative count per die per tick
                 _fm = _dd["_family_meta"]
                 (AP.log if AP else log)(f"KIT-WAVE FAMILIES {_die}: {_fm['families']} famil(ies), {len(_fm['reps'])} representative(s) (high priority), "
-                                        f"{_fm['siblings']} sibling(s) (spare capacity), {_fm['held']} held by a failed representative; picks this tick {len(_picks)}, scheduled {_lp.get(_die, 0)}")
+                                        f"{_fm['siblings']} sibling(s) (same tick), {_fm['held']} held by a failed representative"
+                                        f"{'' if _fm['held'] or not _fm.get('advisory') else ' (family piloting off: ' + str(len(_fm['advisory'])) + ' would-be hold(s) launch)'}; "
+                                        f"picks this tick {len(_picks)}, scheduled {_lp.get(_die, 0)}")
             if _ok and (_dd.get("_plan_rows_n") is not None):          # COORD 11-19: the synthesized-rows counter, one line per die per tick
                 (AP.log if AP else log)(f"KIT-WAVE PLAN-ROWS {_die}: {_dd.get('_plan_rows_n')} plan type(s) with no OWNERS row synthesized, "
                                         f"{sum(1 for r in _picks if r.get('_plan_row'))} picked, {sum(1 for x in launch if x[0] == _die and x[1].get('_plan_row'))} scheduled this tick")
@@ -15258,6 +16198,9 @@ def tree_on_host(AP, cfg, host, tree):
 
 HOST_RECEIPT_TTL_S = 21600        # a PASS receipt of (host, tree, manifest hash) is trusted this long between probes (the probe stats the whole tree); the tree is published, so its hash never changes
 HOST_RECEIPT_MISS_TTL_S = 120     # a MISS is re-probed after this long (its own verification runs meanwhile), not on every tick: the tick grew 315 -> 716 s on 8 repeated misses
+
+
+PHASE_SPLIT_LOG = os.path.expanduser("~/coord/autopilot/kit_wave_phase_split.log")   # module-level so ot_sched points its shadow copy elsewhere
 
 
 def _receipt_cache_path(AP):
@@ -15464,7 +16407,7 @@ def disk_cap_refusal(cfg, st, die, need_gb, hub="intel2"):
     return "disk cap: " + "; ".join(why) if why else ""
 
 
-def launch_safe(AP, cfg, st, die, r, hub, delay_s=0.0):
+def _launch_safe_run(AP, cfg, st, die, r, hub, delay_s=0.0):
     """KW-FIX-7 11-04: one row's launch error never ends the pass.  06:28 a merge changed kit_resume.py under a reload pass:
     launch raised, the pass died before save_state, and 5 units already launched were in no state record (a next pass would
     relaunch the same attempt dirs).  The row stays as it was and is taken again on a later pass."""
@@ -15472,6 +16415,7 @@ def launch_safe(AP, cfg, st, die, r, hub, delay_s=0.0):
         _need = item_disk_gb(cfg, die, r.get("item"), r.get("replicas"))
         _dw = disk_cap_refusal(cfg, st, die, _need, hub)
         if _dw:                                         # WAVE-DISK-CAP: retried next tick, never a failure row
+            LAUNCH_SAFE_CACHEABLE[0] = False            # TICK-FAST: a disk figure, not an input: never cached
             _once = st.setdefault("disk_cap_logged", {})
             if time.time() - float(_once.get(die) or 0) > 900:
                 _once[die] = time.time()
@@ -15482,6 +16426,184 @@ def launch_safe(AP, cfg, st, die, r, hub, delay_s=0.0):
     except Exception as e:
         AP.log(f"KIT-WAVE LAUNCH-SKIP {die}/{r.get('item')}: {type(e).__name__}: {e} (pass continues; retried next pass)")
         return None
+
+
+# P-AUTOPILOT-TICK-OVERRUN (FLEET-OPS-R5): launch_safe was 50 calls / 189 s of a 401 s tick.  Within ONE tick a repeated call for the same (die, item, rt) with every input
+# unchanged reaches the same refusal, so only the REFUSAL verdict (return None) is cached, for the duration of the process, cleared at the start of every pass (step()).
+# A call that launched (non-None) is never cached and clears the whole cache (it changed host load, disk in flight, state rows).  Side effects: the first call keeps all of its own
+# (refusal log line, refused_once / claim / cause-retry counters); a cache hit skips them (the once-per-window log lines and the counters of a second same-tick refusal).
+# CROSS-TICK (SHARED-CODE, FLEET-OPS-R5): the tick is a new process and ticks start 1000-1100 s apart (intel2 journal, autopilot.service starts 11-28 20:00..22:44: 16-19 min), so
+# the old 900 s TTL expired every entry before the next tick could read it.  Refusals are now also persisted in AP.AP_DIR/kit_wave_launch_safe_cache.json (atomic tmp + os.replace,
+# entries older than the TTL dropped, at most LAUNCH_SAFE_MAX_ENTRIES) and the TTL is 3600 s.  The key carries tools_content_key() (the content of the tool paths) instead of the rt
+# sha, which moves on almost every tick.  A launch permission is never cached or persisted; any successful launch empties the in-memory dict and the file.  A broken file = empty cache.
+LAUNCH_SAFE_CACHE = {}
+LAUNCH_SAFE_STATS = {"real": 0, "hit": 0, "persisted_hit": 0}
+LAUNCH_SAFE_TTL_S = 3600
+LAUNCH_SAFE_MAX_ENTRIES = 5000
+LAUNCH_SAFE_FILE = "kit_wave_launch_safe_cache.json"
+LAUNCH_SAFE_MEMO_KEYS = ("_tool_skew", "_rt_tools_fields")   # per-tick memos on cfg (derived from the key's other inputs): never key inputs
+LAUNCH_SAFE_DISK = {"loaded": False, "keys": set()}       # keys that came from the file (persisted hits are counted separately)
+LAUNCH_SAFE_PROFILE_N = 3                                 # first N real calls per tick get a per-gate timing line
+LAUNCH_SAFE_PROF = {"n": 0, "active": False, "t": {}}
+# TICK-FAST 11-29 (OWNER 07:17 via COORD 20093ee: launch_safe cache hits were 0): a refusal is cached only when it came from an INPUT gate (LBL, same-input, tool skew,
+# struct stop, gen env, flow guard / repeat / fail key); refusals that read hosts, disk, live units or the clock (disk cap, scheduler reload, hub hold, event wait,
+# live attempts, host picks) are never cached.  So a launch no longer empties the die's cache (it changes hosts, not inputs) and the key leaves out the per-tick
+# underscore fields of the config (host status, pick charges ...) except the ones the input gates read (LAUNCH_SAFE_KEY_FIELDS).
+LAUNCH_SAFE_CACHEABLE = [None]
+LAUNCH_SAFE_KEY_FIELDS = ("_unblocks", "_alt_spent", "_disk_fall", "_hub_disk_low", "_famcause")
+LAUNCH_GATES = ("scheduler_current", "hub_launch_held", "event_pending_wait", "lbl_launch_refused", "same_input_repeat_refused", "tool_skew_refuse", "struct_stop_gate",
+                "gen_env_outside_tree", "repeat_inputs_now", "fail_key_gate", "live_progressing_attempt", "disk_cap_refusal", "note_unblock_launch")
+
+
+def launch_safe_cache_clear():
+    """start of a pass: forget the in-memory dict; the file is read again on the next call"""
+    LAUNCH_SAFE_CACHE.clear()
+    LAUNCH_SAFE_DISK["loaded"] = False
+    LAUNCH_SAFE_DISK["keys"] = set()
+    LAUNCH_SAFE_PROF.update(n=0, active=False, t={})
+
+
+def _launch_safe_path(AP):
+    d = getattr(AP, "AP_DIR", None)
+    return Path(str(d)) / LAUNCH_SAFE_FILE if d else None
+
+
+def _launch_safe_load(AP, now):
+    if LAUNCH_SAFE_DISK["loaded"]:
+        return
+    LAUNCH_SAFE_DISK["loaded"] = True
+    path = _launch_safe_path(AP)
+    if path is None:
+        return
+    try:
+        ent = (json.loads(path.read_text()) or {}).get("entries") or {}
+        for k, t in ent.items():
+            t = float(t)
+            if isinstance(k, str) and 0 <= now - t < LAUNCH_SAFE_TTL_S and k not in LAUNCH_SAFE_CACHE:
+                LAUNCH_SAFE_CACHE[k] = t
+                LAUNCH_SAFE_DISK["keys"].add(k)
+    except Exception:
+        pass                                            # an unreadable file is an empty cache
+
+
+def _launch_safe_save(AP, now):
+    path = _launch_safe_path(AP)
+    if path is None:
+        return
+    try:
+        live = sorted(((k, t) for k, t in LAUNCH_SAFE_CACHE.items() if now - t < LAUNCH_SAFE_TTL_S), key=lambda kv: -kv[1])[:LAUNCH_SAFE_MAX_ENTRIES]
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
+        tmp.write_text(json.dumps({"v": 1, "entries": dict(live)}))
+        os.replace(tmp, path)
+    except Exception:
+        pass                                            # a cache that cannot be written is not an error
+
+
+def _instrument_launch_gates():
+    g = globals()
+    for name in LAUNCH_GATES:
+        fn = g.get(name)
+        if fn is None or getattr(fn, "_ls_timed", False):
+            continue
+
+        def mk(name, fn):
+            def timed(*a, **k):
+                if not LAUNCH_SAFE_PROF["active"]:
+                    return fn(*a, **k)
+                t0 = time.time()
+                try:
+                    return fn(*a, **k)
+                finally:
+                    LAUNCH_SAFE_PROF["t"][name] = LAUNCH_SAFE_PROF["t"].get(name, 0.0) + time.time() - t0
+            timed._ls_timed = True
+            timed.__name__ = getattr(fn, "__name__", name)
+            timed.__doc__ = getattr(fn, "__doc__", None)
+            return timed
+        g[name] = mk(name, fn)
+
+
+def launch_safe_stats_line():
+    s = LAUNCH_SAFE_STATS
+    return f"KW-LAUNCH-SAFE-STATS real={s['real']} hit={s['hit']} persisted_hit={s['persisted_hit']} entries={len(LAUNCH_SAFE_CACHE)} loaded_from_file={len(LAUNCH_SAFE_DISK['keys'])}"
+
+
+def _stable_json(o):
+    return json.dumps(o, sort_keys=True, default=lambda x: sorted(map(repr, x)) if isinstance(x, (set, frozenset)) else repr(x))
+
+
+def _file_sig(path):
+    try:
+        s_ = os.stat(path)
+        return [s_.st_mtime_ns, s_.st_size]
+    except OSError:
+        return None
+
+
+def launch_safe_key(AP, cfg, st, die, r):
+    """every input the launch path reads: die, item, tools_content_key() (not the rt sha: it moves every tick), plan block, the row, the whole config (die options: only_items / hold_items / retry / event ..., and the tick fields
+    _unblocks / _alt_spent / _disk_fall / _hub_disk_low), the state rows of this (die, item) and the state books the gates consult, and the mtimes of the spec.json files of its attempts
+    and of the coverage / config files read from disk"""
+    item = r.get("item")
+    rows = sorted(((k, v) for k, v in (st.get("items") or {}).items() if isinstance(v, dict) and v.get("die") == die and v.get("item") == item), key=lambda kv: kv[0])
+    spec_sigs = [[k, _file_sig(Path(str(v.get("dir"))) / "spec.json")] for k, v in rows if v.get("dir")]
+    books = {n_: st.get(n_) for n_ in ("struct_stops", "dedup_released", "fail_keys", "repeat_stop", "unblocks")}
+    coord = getattr(AP, "COORD", None)
+    files = [_file_sig(Path(str(coord)) / rel) for rel in ("lanes/VIS-COVERAGE.tsv", "autopilot/kit_wave.json")] if coord else []
+    rest = {k: v for k, v in cfg.items() if k != "dies" and k not in LAUNCH_SAFE_MEMO_KEYS and (not str(k).startswith("_") or k in LAUNCH_SAFE_KEY_FIELDS)}
+    parts = [die, item, tools_content_key(), str(r.get("block_sha") or ""), _stable_json({k: v for k, v in r.items()}), _stable_json(rest),
+             _stable_json((cfg.get("dies") or {}).get(die)), _stable_json(rows), _stable_json(spec_sigs), _stable_json(books), _stable_json(files), bool(getattr(AP, "DRY", False))]
+    # SHARED-CODE 11-28: "<die>|<sha>" so a launch clears only its die (a launch consumes host / disk / queue: it never turns another die's refusal into a permission)
+    return f"{die}|" + hashlib.sha256("\x1f".join(str(p_) for p_ in parts).encode()).hexdigest()
+
+
+def launch_safe(AP, cfg, st, die, r, hub, delay_s=0.0):
+    """_launch_safe_run with the refusal cache (see LAUNCH_SAFE_CACHE; persisted across ticks).  delay_s is not an input of a refusal."""
+    t_key = time.time()
+    try:
+        key = launch_safe_key(AP, cfg, st, die, r)
+    except Exception:
+        key = None                                      # an unreadable input is never cached
+    now = time.time()
+    key_s = now - t_key
+    if key is not None:
+        _launch_safe_load(AP, now)
+        t = LAUNCH_SAFE_CACHE.get(key)
+        if t is not None and now - t < LAUNCH_SAFE_TTL_S:
+            LAUNCH_SAFE_STATS["hit"] += 1
+            if key in LAUNCH_SAFE_DISK["keys"]:
+                LAUNCH_SAFE_STATS["persisted_hit"] += 1
+            return None
+    LAUNCH_SAFE_STATS["real"] += 1
+    prof = LAUNCH_SAFE_PROF["n"] < LAUNCH_SAFE_PROFILE_N
+    if prof:
+        LAUNCH_SAFE_PROF["n"] += 1
+        _instrument_launch_gates()
+        LAUNCH_SAFE_PROF.update(active=True, t={})
+    t0 = time.time()
+    LAUNCH_SAFE_CACHEABLE[0] = None                     # None = no gate said (a refusal outside launch(), e.g. a stub): cached as before
+    try:
+        rec = _launch_safe_run(AP, cfg, st, die, r, hub, delay_s=delay_s)
+    finally:
+        if prof:
+            LAUNCH_SAFE_PROF["active"] = False
+            tot = time.time() - t0
+            gt = LAUNCH_SAFE_PROF["t"]
+            try:
+                AP.log(f"KW-LAUNCH-SAFE-PROFILE {die}/{r.get('item')} launched={'no' if rec is None else 'yes'} total={tot:.2f}s key={key_s:.2f}s "
+                       + " ".join(f"{k}={v:.2f}s" for k, v in sorted(gt.items(), key=lambda kv: -kv[1])) + f" other={max(0.0, tot - sum(gt.values())):.2f}s")
+            except Exception:
+                pass
+    if rec is not None:
+        pass                                            # TICK-FAST: cached refusals are input-only; a launch changes hosts, not the inputs in their keys
+    elif key is not None and LAUNCH_SAFE_CACHEABLE[0] is not False:
+        try:
+            LAUNCH_SAFE_CACHE[key] = now
+            LAUNCH_SAFE_DISK["keys"].discard(key)
+            _launch_safe_save(AP, now)
+        except Exception:
+            pass
+    return rec
 
 
 def live_attempt_elsewhere(st, die, item, key):
@@ -15589,9 +16711,18 @@ def drt_nopath_held(cfg, st, die, prev, now=None):
             + (f" (generated before {DRT_RESERVED_SNAP_FIX}: {item}@{prev.get('attempt')}:fix={DRT_RESERVED_SNAP_FIX} is allowed)" if old else ""))
 
 
+def cause_infra(rec):
+    """COORD 11-29 evening (QC slw_hc1__cl3449ea95 held by CAUSE-CAP after 'infra-stopped: exit 143'): the queue classified the attempt INFRA
+    (q_class INFRA or an infra-<kind>: queue reason) while the stored class stayed empty, so is_infra_fail did not see it and the host stop
+    counted as a design cause.  An INFRA end never counts toward a cause cap: the infra budget has its own cap."""
+    if str(rec.get("q_class") or "").upper() == "INFRA":
+        return True
+    return bool(re.match(r"\s*infra-[a-z]+:", str(rec.get("q_reason") or "")))
+
+
 def cause_key(rec):
     """FLOW-FIX-0400: class + stage + first error text of a failed attempt with digits folded; '' for an INFRA failure (the infra budget has its own cap)"""
-    if is_infra_fail(rec):
+    if is_infra_fail(rec) or cause_infra(rec):
         return ""
     txt = re.sub(r"\s+", " ", str(rec.get("q_reason") or rec.get("reason") or ""))
     # FLOW-PROC-A 11-21: a Tcl error line ("Error: cts.tcl, 89 can't read "tb_cdirect"") is a cause of its own (it read as the route make exit before)
@@ -15656,6 +16787,39 @@ def cause_cap_held(cfg, st, die, prev, now=None):
                 + f"; released by a changed plan block or a retry key {item}@{prev.get('attempt')}:fix=<sha>")
     led[k] = {"n": n + 1, "ts": time.time(), "blocks": dict(ent.get("blocks") or {}, **{str(item): blk})}
     return ""
+
+
+CAUSE_CAP_POST_S = 3600
+CAUSE_CAP_LIVE_S = 2 * 3600
+
+
+def cause_cap_post(AP, cfg, st, now=None):
+    """OWNER 11-29 07:17 (COORD 20093ee): CAUSE-CAP (the same failure twice) stays, and its held rows go to the lane that owns each one, once an hour, so somebody
+    fixes them.  Rows held in the last CAUSE_CAP_LIVE_S; one COORD-REVIEW-QUEUE line per owner lane naming each row and its cause.  -> {lane: n}"""
+    now = time.time() if now is None else now
+    book = st.get("cause_cap_held") or {}
+    for k in [k for k, e in book.items() if not isinstance(e, dict) or now - float(e.get("t") or 0) > CAUSE_CAP_LIVE_S]:
+        book.pop(k, None)
+    if not book:
+        return {}
+    last = st.setdefault("cause_cap_posted", {})
+    if now - float(last.get("t") or 0) < CAUSE_CAP_POST_S:
+        return {}
+    by = collections.defaultdict(list)
+    for k, e in sorted(book.items()):
+        die, _, item = k.partition("|")
+        try:
+            lane = die_owner(cfg, die, item=item)[0]
+        except Exception:
+            lane = ((cfg.get("dies") or {}).get(die) or {}).get("owner_lane") or f"{die} owner"
+        by[lane].append(f"{die}/{item}: {e.get('why', '')[:160]}")
+    last["t"] = now
+    if getattr(AP, "DRY", False):
+        return {k: len(v) for k, v in by.items()}
+    for lane, rows in sorted(by.items()):
+        AP.coord_append("lanes/COORD-REVIEW-QUEUE.md", f"- {now_s()} KIT-WAVE CAUSE-CAP-HELD -> {lane}: {len(rows)} row(s) held after the same failure twice; "
+                        f"fix the cause (a changed plan block or a retry key <item>@<n>:fix=<sha> releases each): " + " | ".join(rows)[:1800])
+    return {k: len(v) for k, v in by.items()}
 
 
 FAMCAUSE_PIN_RE = re.compile(r"\bstart=(\S+) end=(\S+)")
@@ -15747,6 +16911,56 @@ def tool_skew_closure(cfg, main_root):
     return cache[str(main_root)]
 
 
+TOOL_SKEW_CACHE_FILE = "kit_wave_tool_skew_cache.json"
+TOOL_SKEW_CACHE_TTL_S = 1800
+
+
+def tool_skew_cache_key(cfg, die, d, main_root, mode):
+    """TICK-FAST 11-29: what a skew measurement depends on: the die tree (path + src_sha), its tool pin, the scheduler's tools content, main's root, the mode and the allowlist file"""
+    allow = Path(main_root) / getattr(TS, "ALLOW_REL", "")
+    parts = [die, str(d.get("src") or ""), str(d.get("src_sha") or ""), str(d.get("tools_sha") or ""), str(d.get("gen_host") or ""), tools_content_key(), str(main_root),
+             str(mode), str(_file_sig(allow)), str(d.get("tools_rt_root") or "")]
+    return hashlib.sha256("\x1f".join(parts).encode()).hexdigest()
+
+
+def _tool_skew_cache_path(AP):
+    d = getattr(AP, "AP_DIR", None)
+    return Path(str(d)) / TOOL_SKEW_CACHE_FILE if d else None
+
+
+def tool_skew_cache_get(AP, key, now=None):
+    p = _tool_skew_cache_path(AP)
+    if p is None or getattr(AP, "DRY", False):
+        return None
+    now = time.time() if now is None else now
+    try:
+        e = (json.loads(p.read_text()) or {}).get(key)
+    except (OSError, ValueError, AttributeError):
+        return None
+    if not isinstance(e, dict) or not (0 <= now - float(e.get("t") or 0) < TOOL_SKEW_CACHE_TTL_S) or not isinstance(e.get("res"), dict):
+        return None
+    return e["res"]
+
+
+def tool_skew_cache_put(AP, key, res, now=None):
+    p = _tool_skew_cache_path(AP)
+    if p is None or getattr(AP, "DRY", False):
+        return
+    now = time.time() if now is None else now
+    try:
+        try:
+            book = json.loads(p.read_text()) or {}
+        except (OSError, ValueError):
+            book = {}
+        book = {k: v for k, v in book.items() if isinstance(v, dict) and now - float(v.get("t") or 0) < TOOL_SKEW_CACHE_TTL_S}
+        book[key] = {"t": now, "res": json.loads(json.dumps(res, default=str))}
+        tmp = p.with_name(f"{p.name}.{os.getpid()}.tmp")
+        tmp.write_text(json.dumps(book))
+        os.replace(tmp, p)
+    except (OSError, ValueError, TypeError):
+        pass
+
+
 def tool_skew_measure(AP, cfg, st, die):
     """Measure one die's tree against main or its pin and report a changed skew or admission verdict."""
     d = (cfg.get("dies") or {}).get(die) or {}
@@ -15757,8 +16971,17 @@ def tool_skew_measure(AP, cfg, st, die):
     if die in cache:
         return cache[die]
     main_root = Path(d.get("tool_skew_main") or Path(__file__).resolve().parents[2])
+    _pk = None
+    try:                                                 # TICK-FAST 11-29: a measurement of the same tree / pin / tools content is reused across ticks (was 24 s per die per tick)
+        _pk = tool_skew_cache_key(cfg, die, d, main_root, mode)
+        _hit = tool_skew_cache_get(AP, _pk)
+    except Exception:
+        _hit = None
+    if _hit is not None:
+        cache[die] = _hit
+        return _hit
     try:
-        pin = d.get("tools_sha")
+        pin = RC.resolve(d.get("tools_sha")) or None   # SHARED-CODE 11-28: "current" = rt/current
         main_m = None if pin else cache.setdefault("_main", {}).setdefault(str(main_root), TS.manifest(main_root))
         res = cache.pop("_pre_" + die, None) or TS.check_die(
             die, d["src"], main_root, TS.load_allow(main_root / TS.ALLOW_REL),
@@ -15769,6 +16992,8 @@ def tool_skew_measure(AP, cfg, st, die):
         AP.log(f"KIT-WAVE tool_skew {die} not checked: {type(e).__name__}: {e}")
         res = dict(ok=True, measured=False, refused={}, allowed={}, expired={}, n_closure=0)
     cache[die] = res
+    if _pk and res.get("measured"):
+        tool_skew_cache_put(AP, _pk, res)
     n, tot = len(res["refused"]), res.get("n_closure", 0)
     if not res["measured"]:
         log_hourly(AP, st, f"TS|{die}|unmeasured", f"KIT-WAVE TOOL-SKEW UNMEASURED {die}: {res.get('why') or 'tree ' + str(d['src']) + ' not readable'}")
@@ -15807,22 +17032,95 @@ def scheduler_rt(root=None):
     root = Path(root) if root else Path(__file__).resolve().parents[2]
     if not RT_NAME_RE.fullmatch(root.name):
         return None, None
+    manifest = root.with_suffix(".manifest.json")
     full = root.name
     try:
-        full = str(json.loads((root.parent / f"{root.name}.manifest.json").read_text()).get("sha") or full)
+        full = str(json.loads(manifest.read_text()).get("sha") or full)
     except (OSError, ValueError, AttributeError):
-        pass
+        # Merge-queue checkouts also use 12-hex directory names. The
+        # installed runtime directories still carry their identity if a
+        # manifest is temporarily unavailable, so admission stays guarded.
+        if root.parent.name not in {"rt", "rt-data"}:
+            return None, None
     return str(root), full
 
 
-def rt_tools_fields(cfg, die, root=None):
+def latest_only(ap_dir):
+    """The hub opts its production scheduler into latest promoted inputs."""
+    return ap_dir is not None and (Path(ap_dir) / "LATEST-ONLY").is_file()
+
+
+def promoted_rt_sha():
+    """Resolve the promotion pointer at the decision, even during an in-flight tick."""
+    rt, _sha = scheduler_rt()
+    if not rt:
+        return ""
+    current = Path(rt).parent / "current"
+    resolved = current.resolve().name
+    return resolved if RT_NAME_RE.fullmatch(resolved) else ""
+
+
+def latest_spec_issue(cfg, sp, rt, *, candidate=False):
+    """Return the supersession reason for an immutable runtime and source specification."""
+    stamp = str(sp.get("tools_sha") or "")[:12]
+    if not rt or stamp != rt:
+        return f"runtime {stamp or 'unverified'} versus promoted {rt or 'unverified'}"
+    pins = sp.get("gen_pins")
+    if pins:
+        if not isinstance(pins, dict) or str(pins.get("sha") or "")[:12] != rt or _rt_pin_name(pins.get("rt")) != rt:
+            return "generator overlay uses an older or unverified runtime; rebind using the promoted runtime"
+    if sp.get("gen_tools_manifest_sha"):
+        return "generator overlay uses source-tree tools; rebind using the promoted runtime"
+    return "" if candidate else flow_input_issue(cfg, sp)
+
+
+def flow_input_issue(cfg, sp):
+    """The die's adopted flow inputs (event, plan, source) an immutable specification differs from; the runtime id is not one."""
+    d = (cfg.get("dies") or {}).get(sp.get("die")) or {}
+    item = (d.get("item_inputs") or {}).get(sp.get("item")) or {}
+    for field, current in (
+        ("event", d.get("event")),
+        ("plan", item.get("plan") or d.get("plan")),
+        ("src", item.get("src") or d.get("src")),
+        ("src_sha", item.get("src_sha") or d.get("src_sha")),
+        ("src_manifest_hash", item.get("src_manifest_hash") or d.get("src_manifest_hash")),
+    ):
+        if current and sp.get(field) != current:
+            return f"{field} changed from {sp.get(field) or 'unverified'} to {current}"
+    return ""
+
+
+def row_latest_issue(AP, cfg, rec, *, allow_candidate=True):
+    try:
+        spec = json.loads((Path(rec["dir"]) / "spec.json").read_text())
+    except (OSError, ValueError, KeyError):
+        return None
+    return latest_spec_issue(cfg, spec, promoted_rt_sha(), candidate=allow_candidate and bool(spec.get("grt_arm")))
+
+
+def row_input_issue(cfg, rec):
+    """flow_input_issue of a row's specification; None = unreadable.  A candidate arm is not judged against the adopted inputs."""
+    try:
+        spec = json.loads((Path(rec["dir"]) / "spec.json").read_text())
+    except (OSError, ValueError, KeyError):
+        return None
+    return "" if spec.get("grt_arm") else flow_input_issue(cfg, spec)
+
+
+def rt_tools_fields(cfg, die, root=None, bind_out=None):
     """{tools_rt, tools_sha} for a launch on die, {} when the die opted out or this scheduler is not an rt snapshot"""
     if opt(cfg, die, "tools_from_rt") is False:
         return {}
     rt, full = scheduler_rt(root)
     f = {"tools_rt": rt, "tools_sha": full} if rt else {}
     if f and root is None and opt(cfg, die, "bind_rt_follow") is not False:
-        f = bind_rt_follow(cfg, die, f)
+        # SHARED-CODE 11-28 (tick 1404 s, launch_safe 166 calls x 1.8 s in tool_skew_refuse): bind_rt_follow reads the bind's tool stamp + rt
+        # manifests (~1.8 s) and is a function of (die config, scheduler rt) only; memoized for the tick on cfg like _tool_skew.  Copies out.
+        memo = cfg.setdefault("_rt_tools_fields", {}) if isinstance(cfg, dict) else {}
+        mk = (die, full, _stable_json((cfg.get("dies") or {}).get(die)), bind_out)
+        if mk not in memo:
+            memo[mk] = bind_rt_follow(cfg, die, f, bind_out=bind_out) if bind_out else bind_rt_follow(cfg, die, f)
+        f = dict(memo[mk])
     return f
 
 
@@ -15852,7 +17150,7 @@ def load_bind_stamp(cfg, die, bind_out):
             if not h or h in ("localhost", cfg.get("_hub") or "-"):
                 continue
             try:
-                p = subprocess.run(["ssh", "-n", "-o", "BatchMode=yes", "-o", "ControlPath=none", "-o", "ConnectTimeout=8", h, "cat", shlex.quote(bind_out) + "/bind_tool.json"],
+                p = HH.run(["ssh", "-n", "-o", "BatchMode=yes", "-o", "ControlPath=none", "-o", "ConnectTimeout=8", h, "cat", shlex.quote(bind_out) + "/bind_tool.json"],
                                    capture_output=True, text=True, timeout=25)
                 if p.returncode == 0:
                     rec = json.loads(p.stdout)
@@ -15881,11 +17179,11 @@ def rt_fit_for_stamp(stamp, rt_root, cur_dir):
     return None
 
 
-def bind_rt_follow(cfg, die, f):
+def bind_rt_follow(cfg, die, f, bind_out=None):
     """f = {tools_rt, tools_sha} of the scheduler rt -> the same, or the rt snapshot the die's bind of record was made on when the scheduler's generators differ from it"""
     d = (cfg.get("dies") or {}).get(die) or {}
     kr = d.get("kit_rtl") or {}
-    bind_out = kr.get("bind_out") if isinstance(kr, dict) and kr.get("mode") == "bind" else None
+    bind_out = bind_out or (kr.get("bind_out") if isinstance(kr, dict) and kr.get("mode") == "bind" else None)
     if not bind_out or d.get("gen_tools_pin") or not f.get("tools_rt"):
         return f
     try:
@@ -15908,6 +17206,28 @@ def bind_rt_follow(cfg, die, f):
     out = {"tools_rt": hit[0], "tools_sha": hit[1]}
     cp = carry_pins(f["tools_rt"], hit[0])                # CARRY-FWD-1125: the whole bind rt keeps the newest launch-path fixes
     return dict(out, gen_pins=cp) if cp else out
+
+
+def postbind_copy_asbuilt(a, src, same=None):
+    """P-KIT-REBASE-POSTBIND-2 (QC 77f2 cb/glue/tt_ctlm kits on epyc8, 11-28/29): a kit_rtl asbuilt inside the publish_apply post-bind
+    copy <src>_postbind_<stamp>/<rel> (a hardlink copy of the tree; the bind writes only under its _postbind/) is read as <src>/<rel>
+    when same(copy_path, tree_path) says the gen host holds identical bytes there.  Else the kit's bind.py takes old_base = the copy
+    and, on a bind rt that predates 15093c8997 (the spec's tools_rt, e.g. 7c67033baee2), rebases bind.f's generated
+    <copy>/_postbind/out/rtl/*.sv into the tree, where they do not exist ("preferred HDL source missing").  A copy file whose bytes
+    differ keeps the copy path (ASBUILT-COPY-DIVERGED, never a silent swap); a path under the copy's _-prefixed generated dirs, or
+    any other path, is unchanged."""
+    if not a or not src:
+        return a
+    s = str(src).rstrip("/")
+    m = re.match(re.escape(s) + r"_postbind_[^/]+/(.+)$", str(a))
+    if not m or m.group(1).split("/")[0].startswith("_"):
+        return a
+    tree = f"{s}/{m.group(1)}"
+    if same is None or not same(str(a), tree):
+        print(f"ASBUILT-COPY-DIVERGED kit_rtl asbuilt {a} differs from (or is not checked against) the tree file {tree}: the copy path is kept", flush=True)
+        return a
+    print(f"KW_ASBUILT_TREE kit_rtl asbuilt {a} -> {tree} (post-bind copy, identical bytes)", flush=True)
+    return tree
 
 
 def rt_launch_path(src, rt, pins=None):
@@ -15960,6 +17280,189 @@ def bind_rt_cmd(bind, rt_root):
     the bind stamp (the stamp's own tools_sha first, then newest), each judged by that snapshot's own bind_tool_stamp.check"""
     q = shlex.quote
     return f"python3 -I - {q(str(bind))} {q(str(rt_root))} <<'KWBINDRT'\n{BIND_RT_PY}\nKWBINDRT"
+
+# RT-PINS-LIVE (SHARED-CODE 11-28): ot-tools-sync prune keeps only the rt snapshots the CURRENT cut names, so an older rt that a live kit's launch
+# composes its tools from (the bind of record's stamp rt, a spec's tools_rt / gen_pins rt) could be pruned from the stage host and the launch fails.
+# Each tick the wave writes <AP_DIR>/rt_pins_live.json = {"t", "written", "rts": [12-hex...], "reasons": {rt: [why...]}, "errors": n}; prune reads "rts".
+RT_PINS_LIVE_FILE = "rt_pins_live.json"
+RT_PINS_LIVE_STATUS = ("RUNNING", "LAUNCHING", "ENQUEUED", "ROUTE-HELD", "RETRY-INFRA")
+RT_PINS_BIND_CACHE = {}        # (bind_out, scheduler rt) -> [rt names]; bind dirs are read-only and rt snapshots immutable, so computed once per process
+
+
+def _rt_pin_name(v):
+    n = os.path.basename(str(v or "").rstrip("/"))
+    return n if RT_NAME_RE.fullmatch(n) else None
+
+
+def rt_pins_live_doc(cfg, st, now=None, root=None):
+    """the rt names live work needs: (a) per enabled bind die the rt its bind stamp resolves to (bind_rt_follow, load_bind_stamp: their caches),
+    (b) tools_rt / tools_sha / gen_pins rt of the spec.json of every row in RT_PINS_LIVE_STATUS.  One unreadable item never stops the rest."""
+    now = time.time() if now is None else now
+    pins, errors = {}, 0
+
+    def add(n, why):
+        if n and RT_NAME_RE.fullmatch(n):
+            w = pins.setdefault(n, [])
+            if why not in w and len(w) < 12:
+                w.append(why)
+
+    cur, full = scheduler_rt(root)
+    for die, d in sorted(((cfg or {}).get("dies") or {}).items()):
+        try:
+            if not isinstance(d, dict) or not d.get("enabled") or die_parked(d):
+                continue
+            kr = d.get("kit_rtl") or {}
+            bo = kr.get("bind_out") if isinstance(kr, dict) and kr.get("mode") == "bind" else None
+            if not bo:
+                continue
+            key = (str(bo), cur)
+            if key not in RT_PINS_BIND_CACHE:
+                stamp = load_bind_stamp(cfg, die, str(bo))
+                if not stamp:
+                    continue                                    # unreadable now: retried next tick (load_bind_stamp has its own negative cache)
+                names = [str(stamp.get("tools_sha") or "")[:12]]
+                if cur:
+                    f = bind_rt_follow(cfg, die, {"tools_rt": cur, "tools_sha": full})
+                    names += [_rt_pin_name(f.get("tools_rt")), _rt_pin_name((f.get("gen_pins") or {}).get("rt"))]
+                RT_PINS_BIND_CACHE[key] = [n for n in names if n]
+            for n in RT_PINS_BIND_CACHE[key]:
+                add(n, f"bind:{die}")
+        except Exception:
+            errors += 1
+    for r in ((st or {}).get("items") or {}).values():
+        try:
+            if r.get("status") not in RT_PINS_LIVE_STATUS or not r.get("dir"):
+                continue
+            sp = json.loads((Path(r["dir"]) / "spec.json").read_text())
+            why = f"spec:{r.get('die')}/{r.get('item')}:{r.get('status')}"
+            add(_rt_pin_name(sp.get("tools_rt")), why)
+            add(str(sp.get("tools_sha") or "")[:12], why)
+            gp = sp.get("gen_pins")
+            if isinstance(gp, dict):
+                add(_rt_pin_name(gp.get("rt")), why + ":gen_pins")
+                add(str(gp.get("sha") or "")[:12], why + ":gen_pins")
+        except Exception:
+            errors += 1
+    return {"t": int(now), "written": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(now)), "rts": sorted(pins), "reasons": pins, "errors": errors}
+
+
+def rt_pins_live_step(AP, cfg, st, ap_dir):
+    """write rt_pins_live.json atomically; never raises (a failed write keeps the old file, which prune ignores after 2 h)"""
+    try:
+        doc = rt_pins_live_doc(cfg, st)
+        if getattr(AP, "DRY", False):
+            return doc
+        p = Path(ap_dir) / RT_PINS_LIVE_FILE
+        tmp = p.with_name(f".{p.name}.{os.getpid()}.tmp")
+        tmp.write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
+        os.replace(tmp, p)
+        return doc
+    except Exception as e:
+        try:
+            AP.log(f"KIT-WAVE RT-PINS-LIVE skipped: {type(e).__name__}: {e}")
+        except Exception:
+            pass
+        return None
+
+
+# ---- TOOL-CAS (FABLE-INFRA-GAPS G1, OWNER 11-29 "the way commercial tools do"): front-end stages as cached, sandboxed actions ------
+# A stage named in OTA_STAGES runs through tools/fleet/ot_action.py on its host: the result (the W delta, stdout / stderr) is stored in the
+# host's content-addressed store under a key made of the CONTENT the stage read (strace-discovered read set) with the attempt dir, the launch
+# tree, the rt dir and the rt sha as relocatable roots; a later attempt whose stage would read the same content gets the stored result
+# (OT-ACTION HIT) instead of a re-run.  On by spec field action_cache (private-spec --action-cache) or OT_ACTION_CACHE=1 in run-item's env.
+OTA_TOOLS = ("ot_action.py", "ot_cas.py", "ot_store.py", "signed_store.py")
+OTA_STAGES = frozenset(("kit_rtl", "type_overlay", "kit_topology", "gen", "gen_lint", "preflight"))   # not preflight_route: its bundle is
+# base64 JSON in argv (roots cannot be normalised) and it may move multi-GB DBs (TOOL-CAS-REVIEW M7/M12)
+OTA_TOOL_ROOT = "/srv/opentallas-scratch2/ot-store/tools"
+
+
+def action_cache_on(sp):
+    """DEFAULT ON (COORD ruling 506f8ff 11-29): spec field action_cache, else OT_ACTION_CACHE, else on; false / 0 / off turns it off"""
+    v = sp.get("action_cache")
+    if v is None:
+        v = os.environ.get("OT_ACTION_CACHE", "1")
+    return str(v).strip().lower() in ("1", "true", "on", "yes")
+
+
+def action_mode(sp):
+    """declared (default, Bazel-style sandbox: no tracer) or traced (strace read sets): spec action_mode, else OT_ACTION_MODE"""
+    return str(sp.get("action_mode") or os.environ.get("OT_ACTION_MODE") or "declared").strip().lower()
+
+
+def ota_bundle():
+    """-> (bundle id, dir) of this scheduler's ot_action tools (content id: hosts keep one immutable copy per id), or (None, dir)"""
+    d = Path(__file__).resolve().parents[1] / "fleet"
+    files = [d / n for n in OTA_TOOLS]
+    if not all(f.is_file() for f in files):
+        return None, d
+    h = hashlib.sha256()
+    for f in files:
+        h.update(f.name.encode() + b"\0" + f.read_bytes() + b"\0")
+    return h.hexdigest()[:16], d
+
+
+def ota_tool_dir(bundle):
+    return f"{OTA_TOOL_ROOT}/ot-action-{bundle}"
+
+
+def ota_install_argv(host, hub, bundle, d):
+    """rsync the bundle to host (a no-op when the same id is already there); the hub itself copies locally"""
+    dest = ota_tool_dir(bundle)
+    files = [str(d / n) for n in OTA_TOOLS]
+    a = _ssh(host, hub)
+    if not a:
+        return ["bash", "-c", f"mkdir -p {shlex.quote(dest)} && cp -p " + " ".join(shlex.quote(f) for f in files) + f" {shlex.quote(dest)}/"]
+    return ["bash", "-c", " ".join(shlex.quote(x) for x in a) + " " + shlex.quote(f"mkdir -p {shlex.quote(dest)}") + " && rsync -a -e "
+            + shlex.quote("ssh -o ConnectTimeout=20 -o BatchMode=yes -o ControlPath=none") + " " + " ".join(shlex.quote(f) for f in files) + " "
+            + shlex.quote(f"{host}:{dest}/")]
+
+
+def ota_wrap(sp, stage, W, cmd, tsrc, bundle, tokens=()):
+    """the stage command run as an action: roots = the attempt dir W (always), the launch tree, the rt dir and its host mirror; tokens = the rt
+    sha and any attempt-stamped file name the stage writes (preflight.<time>.json)"""
+    q = shlex.quote
+    roots = []
+    if tsrc and str(tsrc).rstrip("/") != str(sp.get("src") or "").rstrip("/"):
+        roots.append(("T", str(tsrc)))
+    toks = list(tokens)
+    rt = str(sp.get("tools_rt") or "").rstrip("/")
+    if rt:
+        roots.append(("RT", rt))
+        roots.append(("RTM", rt_mirror_path(sp["src"], rt)))
+        if re.fullmatch(r"[0-9a-f]{12}", os.path.basename(rt)):
+            toks.append(("RTSHA", os.path.basename(rt)))
+    args = "".join(f" --root {q(k + '=' + v)}" for k, v in roots) + "".join(f" --token {q(k + '=' + v)}" for k, v in toks)
+    if sp.get("src"):                                 # a sealed read-only die tree is keyed by its manifest digest (ot_action checks the seal)
+        args += f" --sealed {q(str(sp['src']))}"
+    if action_mode(sp) == "declared":           # TOOL-CAS: no tracer; rt/<sha> + mirror are immutable, the launch tree and any
+        args += " --declared"                          # spec action_inputs are keyed by content; an undeclared read fails, then reruns plain
+        for k, v in roots:
+            args += f" --{'input' if k == 'T' else 'immutable'} {q(v)}"
+        bo = (sp.get("kit_rtl") or {}).get("bind_out") if isinstance(sp.get("kit_rtl"), dict) else None
+        bt = [bo] if bo else []
+        if bo:
+            # The snapshot contains bind_out only. Resolve its original path
+            # before declaring the adjacent RTL used for byte comparisons.
+            original = str(bo).rstrip("/")
+            staged = re.match(r".*/kit-store/snaps/[0-9a-f]+/root(/.+)$", original)
+            if staged:
+                original = staged.group(1)
+                bt.append(original)
+            if original.endswith("/_postbind/out"):
+                bt.append(original.removesuffix("/_postbind/out") + "/rtl")
+        for v in list(sp.get("action_inputs") or ()) + bt:
+            args += f" --input {q(str(v))}"
+        if bo:                                         # the bind's source tree (a postbind snap) is named only inside the bind's provenance;
+            args += f" --refs {q(str(bo).rstrip('/') + '/provenance_bind.json')}"  # ot_action resolves it on the run host
+            for n in ("asbuilt_sources.json", "bind.f"):  # and the recorded sources kit_rtl compares with (as-built + bind filelist)
+                args += f" --ref-files {q(str(bo).rstrip('/') + '/' + n)}"
+        args += f" --immutable {q(snap_root_of(W))}"   # kit-store snaps/<id> are content-addressed: a snap's name is its content
+        if stage == "gen_lint":                        # kit_gen_lint elaborates in the flow image, mounting only the kit dir (under W)
+            img = ((sp.get("gen_env") or {}) if isinstance(sp.get("gen_env"), dict) else {}).get("OT_ORFS_IMAGE") \
+                or os.environ.get("OT_ORFS_IMAGE") or "openroad/orfs:asap7lock"
+            args += f" --docker-image {q(img)}"
+    return (f"cd {q(W)} && python3 -I {q(ota_tool_dir(bundle) + '/ot_action.py')} run --stage {q(stage)} --work {q(W)}{args} "
+            f"-- bash -c {q(cmd)}")
 
 
 def rt_tree_cmd(sp, *, local_runtime=False):
@@ -16091,7 +17594,7 @@ def rt_mirror_cmds(sp, host, hub, tag=""):
 
     def rs(prev):
         return (["rsync", "-aR", "--delete"] + ([f"--link-dest={prev}"] if prev else [])
-                + ["-e", "ssh -o BatchMode=yes -o ControlPath=none", f"{rt}/./tools", f"{rt}/./physical/common_flow", dest])
+                + ["-e", "ssh -o ConnectTimeout=20 -o BatchMode=yes -o ControlPath=none", f"{rt}/./tools", f"{rt}/./physical/common_flow", dest])
     fin = (f"if [ -f {done} ]; then chmod -R u+w {q(part)} 2>/dev/null; rm -rf {q(part)}; else mv -T {q(part)} {q(M)} 2>/dev/null; fi; "
            f"if [ -d {q(part)} ]; then chmod -R u+w {q(part)}; rm -rf {q(part)}; fi; "
            # RT-PRUNE-REFS-1124: keep the 12 newest mirrors AND every mirror younger than RT_MIRROR_KEEP_H.  A kit at rest between stages still names its
@@ -16169,7 +17672,7 @@ def porous_sync_argv(root, host, hub, src=None):
     s = str(src or porous_driver_dir()).rstrip("/") + "/"
     d = f"{str(root).rstrip('/')}/{POROUS_REL}/"
     dest = d if host in ("localhost", hub, None) else f"{host}:{d}"
-    return ["rsync", "-rltc", "--chmod=u+w", "-e", "ssh -o BatchMode=yes -o ControlPath=none", s, dest]
+    return ["rsync", "-rltc", "--chmod=u+w", "-e", "ssh -o ConnectTimeout=20 -o BatchMode=yes -o ControlPath=none", s, dest]
 
 
 TOOLS_LAG_CACHE = {"t": 0.0, "rows": {}}
@@ -16204,16 +17707,30 @@ def tools_lag_rows(AP, cfg, ttl=1800):
     return rows
 
 
+def skew_moot(cfg, die):
+    """SHARED-CODE 11-28 (OWNER: one shared code base, no routine whole-tree hashing): a die whose kits compose their tools from the scheduler's
+    rt snapshot (tools_from_rt not false) never runs its tree's tools, so the per-tick tree-vs-main skew hash (~20k files per die, ~27 s per tick
+    for 5 dies) is moot: tool_skew_refuse already never refuses it.  Opt back in with dies.<die>.tool_skew_measure true."""
+    if opt(cfg, die, "tool_skew_measure") is True:
+        return False
+    return opt(cfg, die, "tools_from_rt") is not False and bool(scheduler_rt()[0])
+
+
 def _measure_quiet(AP, cfg, st, die):
     """worker thread: the measurement only (no log line, no post), parked in cfg['_tool_skew']['_pre_<die>'] for tool_skew_measure"""
     d = (cfg.get("dies") or {}).get(die) or {}
     mode = opt(cfg, die, "tool_skew")
     cache = cfg.setdefault("_tool_skew", {})
-    if mode is False or not d.get("src") or die in cache:
+    if mode is False or not d.get("src") or die in cache or skew_moot(cfg, die):
         return
     main_root = Path(d.get("tool_skew_main") or Path(__file__).resolve().parents[2])
+    try:                                                 # TICK-FAST: a cached measurement is used by tool_skew_measure in order; nothing to pre-measure
+        if tool_skew_cache_get(AP, tool_skew_cache_key(cfg, die, d, main_root, mode)) is not None:
+            return
+    except Exception:
+        pass
     try:
-        pin = d.get("tools_sha")
+        pin = RC.resolve(d.get("tools_sha")) or None   # SHARED-CODE 11-28: "current" = rt/current
         main_m = None if pin else cache.setdefault("_main", {}).setdefault(str(main_root), TS.manifest(main_root))
         cache["_pre_" + die] = TS.check_die(die, d["src"], main_root, TS.load_allow(main_root / TS.ALLOW_REL),
                                             host=d.get("gen_host"), main_m=main_m, tools_sha=pin,
@@ -16235,6 +17752,11 @@ def tool_skew_measure_all(AP, cfg, st, ap_dir):
         with ThreadPoolExecutor(max_workers=min(8, len(dies))) as ex:
             list(ex.map(lambda x: _measure_quiet(AP, cfg, st, x[0]), dies))
     for die, d in dies:
+        if skew_moot(cfg, die):
+            rows[die] = dict(mode=str(opt(cfg, die, "tool_skew")), tree=d.get("src"), measured=False, n_differ=0, n_closure=0,
+                             pin=str(RC.resolve(d.get("tools_sha")) or "")[:12] or None, modules=[],
+                             why="kits run rt tools (tools_from_rt): tree skew not hashed (SHARED-CODE 11-28)")
+            continue
         res = tool_skew_measure(AP, cfg, st, die)
         if res is None:
             continue
@@ -16249,6 +17771,71 @@ def tool_skew_measure_all(AP, cfg, st, ap_dir):
             p.write_text(json.dumps(dict(time=time.strftime("%Y-%m-%d %H:%M:%S"), dies=rows), indent=1, sort_keys=True))
         except OSError as e:
             AP.log(f"KIT-WAVE tool_skew table not written: {e}")
+    return rows
+
+
+def tools_content_key(root=None):
+    """SHARED-CODE 11-28 (FABLE-FLOW-2250 item 1): a key that changes only when the content of the die tool paths (tools/, physical/common_flow/) of the
+    scheduler's rt changes: sha256 over the rt snapshot's RECORDED per-file digests (rt/<sha12>.manifest.json, written once by ot-tools-sync), nothing
+    re-hashed.  rt/current moves on every main push (docs, rtl, coord-only commits too), so keying the every-Nth-tick skew/lag gate on the rt sha made it
+    run every tick.  Outside an rt snapshot or with no manifest: the rt sha ('' when none)."""
+    rt_dir, full = scheduler_rt(root)
+    if not rt_dir:
+        return str(full or "")
+    try:
+        files = json.loads((Path(rt_dir).parent / f"{Path(rt_dir).name}.manifest.json").read_text()).get("files") or {}
+    except (OSError, ValueError, AttributeError):
+        return str(full or "")
+    h = hashlib.sha256()
+    for p in sorted(files):
+        if p.startswith(("tools/", "physical/common_flow/")):
+            h.update(f"{p}\0{files[p]}\n".encode())
+    return "tools:" + h.hexdigest()
+
+
+SKEW_TICK_FILE = "kit_wave_skew_tick.json"
+SKEW_EVERY_TICKS = 3
+
+
+def tool_skew_measure_gated(AP, cfg, st, ap_dir):
+    """P-AUTOPILOT-TICK-OVERRUN (FLEET-OPS-R5): tool_skew_measure_all (26 s, with tools_lag_rows inside it) runs every SKEW_EVERY_TICKS-th tick (cfg tool_skew_every_ticks), and on the
+    first tick after the scheduler rt sha changed (a main change that touched tools moves rt).  The counter, the rt sha of the last run and the last rows live in
+    <ap_dir>/kit_wave_skew_tick.json.  A skipped tick returns the last rows; its consumers read the same numbers as before: kit_wave_tool_skew.json (written by the last run, not touched
+    on a skipped tick), TOOLS_LAG_CACHE (30-min ttl of its own) and cfg['_tool_skew'] (a launch on a die whose tools are the tree's own measures that die lazily, tool_skew_refuse ->
+    tool_skew_measure); KW_BIND_PIN_SKEW and the TOOLS-LAG posts do not read them."""
+    p = Path(ap_dir or AP.AP_DIR) / SKEW_TICK_FILE
+    try:
+        every = max(1, int(cfg.get("tool_skew_every_ticks") or SKEW_EVERY_TICKS))
+    except (TypeError, ValueError):
+        every = SKEW_EVERY_TICKS
+    try:
+        book = json.loads(p.read_text())
+        if not isinstance(book, dict):
+            book = {}
+    except (OSError, ValueError):
+        book = {}
+    n = int(book.get("n") or 0)
+    rt = tools_content_key()                             # SHARED-CODE 11-28 (FABLE-FLOW-2250): the die tool paths' content, not the rt sha (rt moves every tick)
+    rows = book.get("rows")
+    run = every <= 1 or n % every == 0 or rt != str(book.get("rt") or "") or not isinstance(rows, dict)
+
+    def _save():
+        if getattr(AP, "DRY", False):
+            return
+        try:
+            tmp = p.with_suffix(f".{os.getpid()}")
+            tmp.write_text(json.dumps(book, indent=1, sort_keys=True, default=str))
+            os.replace(tmp, p)
+        except OSError:
+            pass
+    book["n"] = n + 1
+    _save()                                              # the counter moves even when the measurement dies: no tick is stuck on a failing run
+    if not run:
+        AP.log(f"KIT-WAVE TOOL-SKEW-SKIP tick {n} (every {every}, rt {rt[:12] or '-'}): last measurement reused")
+        return rows
+    rows = tool_skew_measure_all(AP, cfg, st, ap_dir)
+    book.update(rt=rt, rows=json.loads(json.dumps(rows, default=str)))
+    _save()
     return rows
 
 
@@ -16724,6 +18311,16 @@ def active_spec_controller(AP, unit_prefix, spec_path):
 # FIX 1 LOOK-BEFORE-LAUNCH (OWNER 11-22 23:2x): hold posts set by hand leaked (hub b0383bc: leaf t30 @5, kv3_hgi_v3 @3, sle_su_c @27 launched on DRAFT rows; 5
 # HOLD-LEAK records inert on stops_off dies).  Every NEW wave launch now asks lbl_gate (lanes/VIS-COVERAGE.tsv, 5 min cache): DRAFT / PRE-PASS rows wait.
 # Probe kits (item env OT_PROBE_THROUGH=1) and GRT-ARM variants of a running row are never held; running kits are never touched (only launch() asks).
+def lbl_expire_unsha(cfg, d):
+    """P-LBL-STALE-VERDICT (COORD 11-29): a refusing VIS-COVERAGE row with no judged_sha is UNSURE and admitted as probe-through when the die block
+    (or the top config) sets lbl_expire_unsha true.  Per die, so a die's integrator opts in without expiring every other die's rows at once (QC on 11-29);
+    a row that records judged_sha is judged by sha regardless."""
+    for v in ((d or {}).get("lbl_expire_unsha"), (cfg or {}).get("lbl_expire_unsha")):
+        if v is not None:
+            return bool(v) and str(v).strip().lower() not in ("0", "false", "no", "off")
+    return False
+
+
 def lbl_launch_refused(AP, cfg, st, die, r):
     """-> True when LOOK-BEFORE-LAUNCH refuses this new launch (logged LBL-<status>, one line per item per hour; counted in st['lbl_refused'])"""
     d = (cfg.get("dies") or {}).get(die) or {}
@@ -16739,10 +18336,15 @@ def lbl_launch_refused(AP, cfg, st, die, r):
         return False                                     # no coord view (unit tests, tools): nothing to judge against
     reader = lambda: AP.read_coord(LBL.REL)
     try:
-        refused, code, why = LBL.check(item, die=die, env=env, reader=reader, hub=getattr(AP, "HUB_NAME", None))
+        _integ = (re.search(r"\(([A-Z][A-Z0-9-]+)\)", str(d.get("owner_lane") or "")) or [None, str(d.get("owner_lane") or "")])[1]
+        refused, code, why = LBL.check(item, die=die, env=env, reader=reader, hub=getattr(AP, "HUB_NAME", None),
+                                       form_sha=str(d.get("plan_sha256") or d.get("_plan_sha") or d.get("plan_sha") or d.get("src_sha") or "") or None,
+                                       expire_unsha=lbl_expire_unsha(cfg, d), integrator=_integ)
     except Exception as e:                               # the gate never stops the pass
         log_hourly(AP, st, f"LBL|err|{die}", f"KIT-WAVE LBL check error {die}/{item}: {type(e).__name__}: {e} (not held)")
         return False
+    if code.endswith("-EXPIRED"):
+        log_hourly(AP, st, f"LBL|{code}|{die}|{item}", f"KIT-WAVE LBL-EXPIRED {die}/{item}: {code} {why}")
     if code in ("LBL-NOROW", "LBL-NOTABLE"):
         log_hourly(AP, st, f"LBL|{code}|{die}|{item}", f"KIT-WAVE LBL-PASS {die}/{item}: {code} {why}")
     if not refused:
@@ -16752,8 +18354,19 @@ def lbl_launch_refused(AP, cfg, st, die, r):
     e = led.get(k) or {}
     e.update(code=code, n=int(e.get("n") or 0) + 1, last=time.time(), first=e.get("first") or time.time())
     led[k] = e
-    log_hourly(AP, st, f"LBL|{die}|{item}|{code}", f"KIT-WAVE LAUNCH-REFUSED {die}/{item}: {code}: {why} [owner {die_owner(cfg, die)[0]}; refused {e['n']}x]")
+    if not lbl_enforced(cfg, die):                       # OWNER 11-29 07:17 (COORD 20093ee): LOOK-BEFORE-LAUNCH is advisory; the launch goes ahead
+        log_hourly(AP, st, f"LBL|{die}|{item}|{code}", f"KIT-WAVE LBL-ADVISORY {die}/{item}: {code}: {why} [integrator {_integ or die_owner(cfg, die)[0]}; "
+                   f"kit_wave die lane {die_owner(cfg, die)[0]}; seen {e['n']}x; launching: only a measured sign-off blocker on this exact form "
+                   f"(DESIGN-SAME-INPUT / CAUSE-CAP) refuses]")
+        return False
+    log_hourly(AP, st, f"LBL|{die}|{item}|{code}", f"KIT-WAVE LAUNCH-REFUSED {die}/{item}: {code}: {why} [integrator {_integ or die_owner(cfg, die)[0]}; kit_wave die lane {die_owner(cfg, die)[0]}; refused {e['n']}x]")
     return True
+
+
+def lbl_enforced(cfg, die):
+    """OWNER 11-29 07:17: an LBL row status is advice, not a hold.  lbl_gate "refuse" (global or per die) restores the refusal"""
+    d = ((cfg or {}).get("dies") or {}).get(die) or {}
+    return d.get("lbl_gate", (cfg or {}).get("lbl_gate")) == "refuse"
 
 
 # FIX 3 (COORD 11-23 01:0x, hub 398cc43ec9b): dsdv_slice_c1x_C__t10 @2/@3 (-733.30 ps twice) and kv512_C t1 @1-@4 (-1154.54 x4) relaunched on an unchanged
@@ -16765,7 +18378,10 @@ def lbl_launch_refused(AP, cfg, st, die, r):
 # (a second identical one waits INFRA_REPEAT_WAIT_S, sle_su_c ran 28 INFRA-VIEW-MISSING attempts in 5 h).  Released by any digest change, an
 # `unblock <item> *` queue line, or a retry key added after the failure.
 DESIGN_CLASSES = ("PLAN", "ROUTING", "TIMING", "RTL", "STRUCTURAL", "DESIGN", "STRUCT-STOP", "CANCEL-UNSIGNABLE", "CANCEL-DESIGN")
-DESIGN_REASON_RE = re.compile(r"PLACE-SETUP-STOP|GRT-LABEL|DESIGN-FAIL|CANCEL-UNSIGNABLE|CANCEL-DESIGN|design:grt_flat|--reason design|cancel reason design", re.I)
+# S81 integrator via COORD 11-29 19:2x (7 S81 col rows refused DESIGN-SAME-INPUT): a bare `ot-run --cancel <unit> --reason design` measures nothing and is no
+# design verdict.  Only a measured cause counts: the watchdogs' cancel marks (CANCEL-UNSIGNABLE / CANCEL-DESIGN / CANCEL-PLATEAU: <evidence>), a place
+# setup stop, a GRT label, design:grt_flat, or a stored design class.
+DESIGN_REASON_RE = re.compile(r"PLACE-SETUP-STOP|GRT-LABEL|DESIGN-FAIL|CANCEL-UNSIGNABLE|CANCEL-DESIGN|CANCEL-PLATEAU|design:grt_flat", re.I)
 INFRA_REPEAT_WAIT_S = 2 * 3600
 # only a deterministic infra cause (a missing input / view the next attempt will miss the same way) repeats; host kills, OOM and guard kills keep their free retries
 INFRA_DETERMINISTIC_RE = re.compile(r"missing_input|INFRA-VIEW-MISSING|not on any host|No such file|missing /", re.I)
@@ -16925,12 +18541,14 @@ def same_input_repeat_refused(AP, cfg, st, die, r, now=None):
 
 
 def launch(AP, cfg, st, die, r, hub, delay_s=0.0):
+    LAUNCH_SAFE_CACHEABLE[0] = False                      # TICK-FAST: scheduler reload / hub hold / event wait read the clock and the hosts: not cached
     if not scheduler_current(AP):
         return None
     if hub_launch_held(cfg, die, r.get("item")):          # WAVE-FLOW-R 11-17: the hub floor holds hub writers only
         return None
     if event_pending_wait(AP, cfg, st, die):              # FLEET-WATCH-R5 (FABLE-FLOW-0800 class d)
         return None
+    LAUNCH_SAFE_CACHEABLE[0] = True                       # TICK-FAST: from here to the attempt lookup every refusal is a function of the key's inputs
     if lbl_launch_refused(AP, cfg, st, die, r):           # LAUNCH-GUARD 11-23 FIX 1: LOOK-BEFORE-LAUNCH from lanes/VIS-COVERAGE.tsv
         return None
     if same_input_repeat_refused(AP, cfg, st, die, r):    # LAUNCH-GUARD 11-23 FIX 3: no unchanged retry of a deterministic failure
@@ -17035,6 +18653,7 @@ def launch(AP, cfg, st, die, r, hub, delay_s=0.0):
         if _chg:
             AP.log(f"KIT-WAVE RELAUNCH-ON-FIX {die}/{r.get('item')}: changed {'+'.join(_chg)}"
                    + (f" (env keys: {','.join(getattr(fail_key_gate, 'last_env_keys', []) or [])})" if "env" in _chg and getattr(fail_key_gate, "last_env_keys", None) else ""))
+    LAUNCH_SAFE_CACHEABLE[0] = False                      # TICK-FAST: live attempts, holds and host picks below: never cached
     arm = r.get("arm") if isinstance(r.get("arm"), dict) else None      # KW-FIX-44 GRTARM_1111
     key = arm["key"] if arm else item_key(die, cfg["dies"][die]["event"], r["item"], r.get("block_sha"))
     prev = st["items"].get(key) or {}
@@ -17057,13 +18676,16 @@ def launch(AP, cfg, st, die, r, hub, delay_s=0.0):
         _ch = cause_cap_held(cfg, st, die, prev)
         if _ch:
             log_hourly(AP, st, f"CAUSE|{die}|{r['item']}", f"KIT-WAVE LAUNCH-HELD {die}/{r['item']}: {_ch}")
+            st.setdefault("cause_cap_held", {})[f"{die}|{r['item']}"] = {"t": time.time(), "why": _ch[:300]}
             return None
         try:
             _fc = famcause_held(cfg, st, die, r["item"], r.get("block_sha"))
         except Exception as _e:                  # never let the family hold break a launch tick
             _fc = ""
             log_hourly(AP, st, f"FAMCAUSE-ERR|{die}", f"KIT-WAVE FAMCAUSE skipped: {type(_e).__name__}: {_e}")
-        if _fc:                                  # FAMCAUSE-1122 (FABLE-FLOW-0230 R1)
+        if _fc and not family_pilot_on(cfg, die):   # OWNER 11-29: a family's failures never hold its other types (advisory)
+            log_hourly(AP, st, f"FAMC|{die}|{family_of(die, r['item'])}", f"KIT-WAVE FAMCAUSE-ADVISORY {die}/{r['item']}: {_fc} (launching: no family holds, OWNER 11-29)")
+        elif _fc:                                # FAMCAUSE-1122 (FABLE-FLOW-0230 R1)
             log_hourly(AP, st, f"FAMC|{die}|{family_of(die, r['item'])}", f"KIT-WAVE LAUNCH-HELD {die}/{r['item']}: {_fc}")
             return None
     other = None if (arm or FG.stops_off_die(cfg, die)) else live_attempt_elsewhere(st, die, r["item"], key)
@@ -17100,8 +18722,11 @@ def launch(AP, cfg, st, die, r, hub, delay_s=0.0):
             sp["gen_host"] = _nh
             sp["place_prefer"] = [_nh] + [h for h in sp.get("place_prefer") or [] if h != _nh]
             sp["hosts"] = [_nh] + [h for h in sp.get("hosts") or [] if h != _nh]
+    latest = latest_only(getattr(AP, "AP_DIR", None))
     if not sp.get("gen_tools_manifest_sha"):
-        sp.update(rt_tools_fields(cfg, die))               # tools = scheduler rt/<sha> unless the item pins the coherent generator cohort
+        kit_rtl = sp.get("kit_rtl") or {}
+        bind_out = kit_rtl.get("bind_out") if latest and kit_rtl.get("mode") == "bind" else None
+        sp.update(rt_tools_fields(cfg, die, bind_out=bind_out) if bind_out else rt_tools_fields(cfg, die))
     sp["item_disk_gb"] = item_disk_gb(cfg, die, r["item"], r.get("replicas"))
     sp["host_fall_gb_h"] = dict(cfg.get("_disk_fall") or {})
     _ret = spec_retired(cfg, sp)
@@ -17126,6 +18751,12 @@ def launch(AP, cfg, st, die, r, hub, delay_s=0.0):
         why = grt_arm_src_check(AP, cfg, sp)
         if why:
             AP.log(f"KIT-WAVE GRT-ARM LAUNCH-SKIP {die}/{r['item']}: {why}")
+            return None
+    if latest:
+        why = latest_spec_issue(cfg, sp, promoted_rt_sha(), candidate=bool(arm))
+        if why:
+            log_hourly(AP, st, f"LATEST-ONLY|{die}|{r['item']}",
+                       f"KIT-WAVE LAUNCH-DEFER {die}/{r['item']}: LATEST-ONLY: {why}")
             return None
     bind_restage(cfg, die, prev, sp)
     alt = ((cfg.get("_workroot_alt") or {}).get(sp["gen_host"]) or {}).get(die)
@@ -17159,7 +18790,8 @@ def launch(AP, cfg, st, die, r, hub, delay_s=0.0):
         # dir is gone on the hub is never used
         if (opt(cfg, die, "stage_resume") is not False and prev.get("dir") and Path(prev["dir"]).is_dir()
                 and r["item"] not in (cfg["dies"][die].get("stage_resume_off") or [])
-                and prev_on_current_plan(prev, cfg["dies"][die])):
+                and prev_on_current_plan(prev, cfg["dies"][die])
+                and (not latest or row_input_issue(cfg, prev) == "")):
             sp["resume_from"] = resume_source(AP, prev)
             if not arm and opt_get(cfg, die, "kill_pin") is not False and killed_attempt(prev):
                 _pw = kill_pin(prev, sp, manifest_of=lambda t: tree_manifest_hash(AP, sp.get("gen_host"), t), live_src=cfg["dies"][die].get("src"))   # WAVE-RECIPE-1 FIX 2: same inputs -> resume at the checkpoint
@@ -17838,6 +19470,7 @@ import glob, json, os, re, stat, subprocess, sys
 roots = [r.rstrip('/') for r in json.loads(sys.argv[1])]
 me = os.getpid()
 hz = float(os.sysconf('SC_CLK_TCK'))
+PROC = os.environ.get('OT_PROC_ROOT', '/proc')   # tests point it at a fake /proc
 def under(p, r):
     return p == r or p.startswith(r + '/')
 def names_root(text, r):
@@ -17877,15 +19510,15 @@ def newest_log(top):
                 pass
     return best
 procs = {}
-for pid in filter(str.isdigit, os.listdir('/proc')):
+for pid in filter(str.isdigit, os.listdir(PROC)):
     if int(pid) == me:
         continue
     try:
-        st = open('/proc/%s/stat' % pid).read()
+        st = open('%s/%s/stat' % (PROC, pid)).read()
         f = st[st.rindex(')') + 2:].split()
-        cl = open('/proc/%s/cmdline' % pid, 'rb').read().decode('utf-8', 'replace').replace('\0', ' ')
+        cl = open('%s/%s/cmdline' % (PROC, pid), 'rb').read().decode('utf-8', 'replace').replace('\0', ' ')
         try:
-            cwd = os.readlink('/proc/%s/cwd' % pid)
+            cwd = os.readlink('%s/%s/cwd' % (PROC, pid))
         except OSError:
             cwd = ''
         procs[int(pid)] = (int(f[1]), sum(int(x) for x in f[11:15]) / hz, cl, cwd)
@@ -17927,7 +19560,10 @@ for r in roots:
         todo.extend(kids.get(p, []))
     logs = [newest_log(os.path.join(r))] if os.path.isdir(r) else []
     logs += [newest_log(os.path.join(j, 'work')) for j in stage[r]]
+    # FLEET-OPS-R5 1.1 SLOW-ABC: CPU of the abc / yosys-abc processes of the tree (a single-thread ABC is silent in the yosys log for hours)
+    abcs = [p for p in seen if re.match(r'^(?:yosys-abc|abc)$', os.path.basename(procs[p][2].split(' ')[0]))]
     out[r] = {'log': max(logs or [0.0]), 'cpu': round(sum(procs[p][1] for p in seen), 2), 'pids': len(seen),
+              'abc': round(sum(procs[p][1] for p in abcs), 2), 'abc_pids': len(abcs),
               'containers': sorted(set(names[r])), 'stage': stage[r][:4]}
 print(json.dumps({'HUNG_PROBE': out}))
 """
@@ -17940,7 +19576,7 @@ def progress_on_fleet(AP, roots, hosts):
     if not roots:
         return {}
     args = json.dumps(roots)
-    out = FleetMap({r: {"log": 0.0, "cpu": 0.0, "containers": [], "pids": 0} for r in roots})
+    out = FleetMap({r: {"log": 0.0, "cpu": 0.0, "containers": [], "pids": 0, "abc": 0.0, "abc_pids": 0} for r in roots})
     bad, ok = [], 0
     for h in hosts:
         line = _probe_host(AP, h, HUNG_PROBE, args, 300)
@@ -17958,6 +19594,8 @@ def progress_on_fleet(AP, roots, hosts):
             out[r]["log"] = max(out[r]["log"], float(v.get("log") or 0))
             out[r]["cpu"] += float(v.get("cpu") or 0)
             out[r]["pids"] += int(v.get("pids") or 0)
+            out[r]["abc"] += float(v.get("abc") or 0)
+            out[r]["abc_pids"] += int(v.get("abc_pids") or 0)
             out[r]["containers"] += [f"{h}:{n}" for n in v.get("containers") or []]
     if not ok:
         return None
@@ -18055,6 +19693,19 @@ def _probe_paths(AP, kind):
     return base / f"reap_probe_{kind}.json", base / f"reap_probe_{kind}.run"
 
 
+def _detach_popen(argv, **kw):
+    """detach.Popen: its own systemd unit when this process is a service (whose cgroup is killed when it ends); a copied-out file uses Popen"""
+    import subprocess
+    here = os.path.dirname(os.path.abspath(__file__))
+    if here not in sys.path:
+        sys.path.append(here)
+    try:
+        import detach
+    except ImportError:
+        return subprocess.Popen(argv, **kw)
+    return detach.Popen(argv, **kw)
+
+
 def fleet_probe(AP, kind, roots, hosts, now=None):
     """WAVE-PILOT-FIX 11-18 (COORD FABLE-FLOW-0800 class F): the whole-fleet ssh probe of REAP-DEAD (live_on_fleet 'live', progress_on_fleet 'prog'; 386-740 s inline) no longer runs
     in the tick.  A detached process (kit_wave.py probe-bg) refreshes autopilot/reap_probe_<kind>.json; the tick reads it.  -> (result, probed_at): result is a FleetMap of the cached
@@ -18080,7 +19731,7 @@ def fleet_probe(AP, kind, roots, hosts, now=None):
             fresh_run = run.exists() and (time.time() - run.stat().st_mtime) < PROBE_RUN_S
             if not fresh_run:
                 run.write_text(str(os.getpid()))
-                subprocess.Popen([sys.executable, "-I", str(Path(__file__).resolve()), "probe-bg", kind, json.dumps(roots), json.dumps(list(hosts or [])), str(AP.HUB_NAME)],
+                _detach_popen([sys.executable, "-I", str(Path(__file__).resolve()), "probe-bg", kind, json.dumps(roots), json.dumps(list(hosts or [])), str(AP.HUB_NAME)],
                                  stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True,
                                  env=dict(os.environ, AP_DIR=str(AP.AP_DIR)))
                 AP.log(f"KIT-WAVE REAP-PROBE {kind}: refresh started in the background for {len(roots)} root(s) (cache age {age:.0f} s)")
@@ -18112,6 +19763,16 @@ def probe_bg(argv):
             run.unlink()
         except OSError:
             pass
+
+
+def slow_abc_verdict(root, prog, ts):
+    """FLEET-OPS-R5 1.1: 'SLOW-ABC running (cpu +X s in Y s)' while the abc processes of this row's tree gained CPU between two probe samples >= 60 s apart
+    (the previous sample is in ~/.local/state/slow_abc.json); None otherwise.  Never raises, never cancels."""
+    try:
+        import slow_abc as SA
+        return SA.judge(root, float(ts), float(prog.get("abc") or 0), int(prog.get("abc_pids") or 0))
+    except Exception:
+        return None
 
 
 def reap_dead_scan(AP, cfg, st, now=None, minutes=None, watch_out=None):
@@ -18173,6 +19834,12 @@ def reap_dead_scan(AP, cfg, st, now=None, minutes=None, watch_out=None):
                 hung, w, why = hung_judge(rec.get("hung_watch"), p, _prog_ts - m * 60.0, _prog_ts or now, hm, dead_min=dm)
                 if watch_out is not None:
                     watch_out[key] = dict(w, containers=list(p.get("containers") or [])) if hung else w
+                if not hung:
+                    # FLEET-OPS-R5 1.1 (P-HUNGWATCH-CANCELS-SLOW-ABC): measured ABC CPU growth = RUNNING; never HANG / POST6H / cancel for this row, report only
+                    _sa = slow_abc_verdict(roots[key], p, _prog_ts or now)
+                    if _sa:
+                        out.append((key, "SILENT", f"{_sa}; no stage-log output for {m:.0f} min, {p.get('abc_pids', 0)} abc process(es) (reported only)"))
+                        continue
                 _hk, _hw = (None, "") if hung else hang_judge(rec, w, _prog_ts or now, float(cfg.get("hang_output_min", HANG_OUTPUT_MIN) or 0),
                                                                hub_newest=_prog_ts - m * 60.0)
                 if hung:
@@ -19062,7 +20729,7 @@ def view_sha(host, p, ttl=300, now=None):
         out = ""
     if not out and host and host not in ("localhost", "hub"):
         try:
-            r = subprocess.run(["ssh", "-o", "ConnectTimeout=8", "-o", "BatchMode=yes", "-o", "ControlPath=none", host, "sha1sum", shlex.quote(p)],
+            r = HH.run(["ssh", "-o", "ConnectTimeout=8", "-o", "BatchMode=yes", "-o", "ControlPath=none", host, "sha1sum", shlex.quote(p)],
                                capture_output=True, text=True, timeout=30)
             if r.returncode == 0 and r.stdout.split():
                 out = r.stdout.split()[0]
@@ -19594,7 +21261,7 @@ def path_exists_somewhere(cfg, die, p, ttl=300, now=None):
     ok = os.path.exists(p)
     for h in ([] if ok else hosts):
         try:
-            if subprocess.run(["ssh", "-o", "ConnectTimeout=8", "-o", "BatchMode=yes", "-o", "ControlPath=none", h, "test", "-e", shlex.quote(p)],
+            if HH.run(["ssh", "-o", "ConnectTimeout=8", "-o", "BatchMode=yes", "-o", "ControlPath=none", h, "test", "-e", shlex.quote(p)],
                               capture_output=True, timeout=20).returncode == 0:
                 ok = True
                 break
@@ -19642,7 +21309,7 @@ def snapshot_closure_fixed(cfg, die, p, since, ttl=300, now=None):
     for h in ([] if ok else hosts):
         try:
             cmd = "sh -c " + shlex.quote(_SNAP_FIXED_SH) + " snapfix " + " ".join(shlex.quote(x) for x in args)
-            if subprocess.run(["ssh", "-o", "ConnectTimeout=8", "-o", "BatchMode=yes", "-o", "ControlPath=none", h, cmd],
+            if HH.run(["ssh", "-o", "ConnectTimeout=8", "-o", "BatchMode=yes", "-o", "ControlPath=none", h, cmd],
                               capture_output=True, timeout=60).returncode == 0:
                 ok = True
                 break
@@ -19670,7 +21337,7 @@ def file_sha(cfg, die, p, ttl=300, now=None):
     d = (cfg.get("dies") or {}).get(die) or {}
     for h in ([] if out else [x for x in dict.fromkeys([d.get("gen_host")] + list(d.get("gen_hosts") or [])) if x]):
         try:
-            r = subprocess.run(["ssh", "-o", "ConnectTimeout=8", "-o", "BatchMode=yes", "-o", "ControlPath=none", h, "sha1sum", shlex.quote(p)],
+            r = HH.run(["ssh", "-o", "ConnectTimeout=8", "-o", "BatchMode=yes", "-o", "ControlPath=none", h, "sha1sum", shlex.quote(p)],
                                capture_output=True, text=True, timeout=30)
             if r.returncode == 0 and r.stdout.split():
                 out = r.stdout.split()[0]
@@ -20193,13 +21860,14 @@ def visual_verdicts():
         if p.exists():
             break
     else:
-        _VISUAL_CACHE.update(mtime=None, v={}, ts={}, exact={}, viewed={}, viewed_ts={}, unparsed=[])
+        _VISUAL_CACHE.update(mtime=None, v={}, ts={}, exact={}, viewed={}, viewed_ts={}, auto={}, auto_ts={}, unparsed=[])
         return {}
     try:
         st = p.stat()
         mt = (str(p), st.st_ino, st.st_mtime_ns, st.st_size)
         if _VISUAL_CACHE["mtime"] != mt:
             v, ts, exact, viewed, viewed_ts, bad = {}, {}, {}, {}, {}, []
+            auto, auto_ts = {}, {}
             for ln in p.read_text(errors="replace").splitlines():
                 r = parse_visual_line(ln)
                 if r == "UNPARSED":
@@ -20213,7 +21881,10 @@ def visual_verdicts():
                         if "GEOM VERDICT [AUTO-VISUAL-REVIEW" not in ln:
                             viewed[key] = r[3]
                             viewed_ts[key] = ts[r[:3]]
-            _VISUAL_CACHE.update(mtime=mt, v=v, ts=ts, exact=exact, viewed=viewed, viewed_ts=viewed_ts, unparsed=bad)
+                        else:
+                            auto[key] = r[3]
+                            auto_ts[key] = ts[r[:3]]
+            _VISUAL_CACHE.update(mtime=mt, v=v, ts=ts, exact=exact, viewed=viewed, viewed_ts=viewed_ts, auto=auto, auto_ts=auto_ts, unparsed=bad)
     except OSError:
         pass
     return _VISUAL_CACHE["v"]
@@ -20415,8 +22086,8 @@ def visual_queue_publish(cfg, st):
                 continue
         if rec.get("status") == "ROUTE-HELD" and h.startswith("WAIT-VISUAL") and exact_policy:
             verdict = exact_kit_visual_verdict(rec, viewed_only=required_route_review(cfg, rec))
-            if verdict in VISUAL_REJECT:
-                rec["route_hold"] = route_hold_reason(cfg, rec)
+            if verdict in VISUAL_REJECT and (why := route_hold_reason(cfg, rec)):
+                rec["route_hold"] = why
                 rec["updated"] = time.time()
                 continue
             if verdict in VISUAL_ACCEPT and launch_held(cfg, rec):
@@ -20542,20 +22213,33 @@ def explicit_route_hold(cfg, rec):
     return None
 
 
-def exact_kit_visual_verdict(rec, viewed_only=False):
+def exact_kit_visual_verdict(rec, viewed_only=False, index=None):
     kit = review_kit_location(rec)
     if not kit:
         return None
     visual_verdicts()
     key = (rec["die"], rec["item"], int(rec.get("attempt") or 0), kit)
-    index = "viewed" if viewed_only else "exact"
-    if viewed_only and rec.get("started"):
+    index = index or ("viewed" if viewed_only else "exact")
+    if index in ("viewed", "auto") and rec.get("started"):
         # The coord log records minute precision. A previous launch can reuse a kit path.
         build_minute = int(float(rec["started"])) // 60 * 60
-        reviewed = (_VISUAL_CACHE.get("viewed_ts") or {}).get(key)
+        reviewed = (_VISUAL_CACHE.get(index + "_ts") or {}).get(key)
         if reviewed is None or reviewed < build_minute:
             return None
     return (_VISUAL_CACHE.get(index) or {}).get(key)
+
+
+def auto_review_counts_as_viewed(cfg, rec):
+    """FABLE-FLOW-0247 2.2 (23 S81 col kits sat at WAIT-VISUAL with an exact-kit AUTO-VISUAL-REVIEW ISSUES-ACCEPT): in the ADVISORY-only case
+    (visual_gate_mode advisory, or the die's stops are off) the auto review's ISSUES-ACCEPT on this exact kit and build counts as viewed.
+    A takeover's strict viewed-route review (AP_REQUIRE_VIEWED_WAVE_ROUTE) and the route / signoff gate modes keep requiring a human view."""
+    if strict_wave_route_review(rec.get("die")):
+        return False
+    try:
+        advisory = visual_gate_mode(cfg) == "advisory" or FG.stops_off_die(cfg, rec.get("die"))
+    except Exception:                                    # noqa: BLE001 - unknown mode: keep the hold
+        return False
+    return bool(advisory) and exact_kit_visual_verdict(rec, index="auto") == "ISSUES-ACCEPT"
 
 
 def required_route_hold(cfg, rec):
@@ -20563,14 +22247,24 @@ def required_route_hold(cfg, rec):
         return None
     kit = review_kit_location(rec)
     verdict = exact_kit_visual_verdict(rec, viewed_only=True)
-    if verdict in VISUAL_REJECT:
+    # OWNER 11-28 / 11-30 (only sign-off blocking defects block a build; automatic placement reviewer): a viewed non-blocking ISSUES on a
+    # build whose AUTO-GEOM passed and whose exact kit the automatic reviewer accepted is advisory.  BAD always holds.
+    advisory = verdict == "ISSUES" and auto_geom_passed(rec) and auto_review_counts_as_viewed(cfg, rec)
+    if verdict in VISUAL_REJECT and not advisory:
         return f"WAIT-FORM: exact kit {kit} visual verdict {verdict}; rebuild on a changed form"
-    if verdict not in VISUAL_ACCEPT:
+    if not advisory and verdict not in VISUAL_ACCEPT and not auto_review_counts_as_viewed(cfg, rec):
         return f"WAIT-VISUAL: view the placement and record a GEOM VERDICT with kit={kit or '<host:/kit/path>'}"
     return explicit_route_hold(cfg, rec)
 
 
 def route_hold_reason(cfg, rec):
+    r = _route_hold_reason(cfg, rec)
+    if r and str(r).startswith("WAIT-"):
+        wait_state_post(rec.get("die"), rec.get("item"), str(r), cfg=cfg)
+    return r
+
+
+def _route_hold_reason(cfg, rec):
     """An optional die-owned hold on new ROUTE submissions, never on an admitted unit."""
     if required_route_review(cfg, rec):
         if why := required_route_hold(cfg, rec):
@@ -20817,6 +22511,8 @@ def kpg_rules_pass(AP, cfg, st):
     for (die, item), r in latest.items():
         T = KPG.tables(die, reader=AP.read_coord)
         types[(die, item)] = (KPG.outcome(r), [f["rule"] for f in KPG.flags(die, item, T)])
+    if not types:
+        return          # FLEET-OPS-R5 11-29 (COORD 1.22): a wave with no records (test / private state) measured nothing; it wrote the header-only table over the hourly one (03:51, 04:18, 05:03)
     keep = {}
     for row in KPG.parse_tsv(AP.read_coord(KPG.RULES_REL) or ""):
         keep[row.get("rule", "")] = row.get("status", "").upper()
@@ -20991,6 +22687,30 @@ def retry_enqueue(AP, cfg, st, notices):
         flush_enqueues(AP, cfg, st, notices)
 
 
+def _setup_repeat_held(AP, rec):
+    """P-LAUNCH-SETUP-FAIL (COORD 2.12): a row whose last two deaths were the same NOT-RUN SETUP cause is not relaunched a third time while the kit,
+    the tool rt and the cause are unchanged (ot_setup_repeat; the same fingerprint ot-run keeps).  Never raises: a state problem lets the retry go."""
+    try:
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "fleet"))
+        import ot_setup_repeat as SR
+        key = "kw:%s|%s" % (rec.get("die"), rec.get("item"))
+        sig = SR.signature([str(rec.get("kit") or "")], None, "")
+        hit = SR.retry_hold(key, rec.get("reason") or "", rec.get("updated"), SR.rt_of(os.path.abspath(__file__)), sig)
+        if hit:
+            AP.log("KIT-WAVE " + SR.repeat_text(key, hit[0], hit[1]).replace("--force-repeat", "a changed kit / rt"))
+            return True
+    except Exception:
+        pass
+    return False
+
+
+def auto_visual_review_step(AP, cfg, st):
+    import auto_visual_review as AVR
+    # every row the route gate can hold for a viewed placement is reviewed: required_route_review also covers current-event types of a die
+    # with no (or a stale-event) review_before_route policy, which otherwise waited for a human reviewer forever (HEAD, after an adopt)
+    AVR.auto_review_pass(cfg, st, lambda c, r: review_before_route(c, r) or required_route_review(c, r), review_kit_location, log=AP.log)
+
+
 def _retry_enqueue_body(AP, cfg, st, notices):
     """send the kits enqueue_pass() kept PASS on a transport failure. Only records it marked: old FAIL FLOW rows whose
     reason reads NOT SUBMITTED stay with the operator (some hold kits older than a class fix). A die stop or a
@@ -21017,6 +22737,8 @@ def _retry_enqueue_body(AP, cfg, st, notices):
                        reason="enqueue pending on a superseded plan block (plan_current=no); not sent")
             notices.setdefault(rec["die"], []).append(f"{rec['item']}@{rec.get('attempt')} SUPERSEDED: pending enqueue not sent")
             continue
+        if "SETUP" in str(rec.get("reason") or "") and _setup_repeat_held(AP, rec):
+            continue
         enqueue_pass(AP, cfg, st, rec, notices)
         n += 1
     try:
@@ -21027,8 +22749,7 @@ def _retry_enqueue_body(AP, cfg, st, notices):
         # ROUTE-RELEASE-1300 11-20: owner rule "visual review never blocks": the wave reviews its own WAIT-VISUAL rows
         # (legal placement + post-place setup > -300 ps -> ISSUES-ACCEPT verdict); the rest is listed in AUTO-REVIEW-HELD.tsv
         if cfg.get("auto_visual_review", True) is not False:
-            import auto_visual_review as AVR
-            AVR.auto_review_pass(cfg, st, review_before_route, review_kit_location, log=AP.log)
+            auto_visual_review_step(AP, cfg, st)
     except Exception as e:           # a review problem never stops the wave
         AP.log(f"KIT-WAVE AUTO-VISUAL-REVIEW failed: {e}")
     try:
@@ -21396,7 +23117,7 @@ def stop_on_fleet_bg(AP, roots):
     if not hasattr(AP, "AP_DIR"):                     # a bare AP (unit tests, tools) has nowhere to log a background result: stop inline
         return WJ.stop_on_fleet(AP.sh, AP.HUB_NAME, roots)
     try:
-        subprocess.Popen([sys.executable, "-I", str(Path(__file__).resolve().with_name("wave_jobs.py")), "stop-bg", str(AP.HUB_NAME), json.dumps(roots),
+        _detach_popen([sys.executable, "-I", str(Path(__file__).resolve().with_name("wave_jobs.py")), "stop-bg", str(AP.HUB_NAME), json.dumps(roots),
                           str(Path(AP.AP_DIR) / "remote_stops.log")], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
     except OSError as e:
         AP.log(f"KIT-WAVE remote stop not started: {e}")
@@ -21600,6 +23321,56 @@ def cancel_superseded(AP, cfg, st, notices, ap_dir=None):
     return n
 
 
+UNSIGNABLE_LIVE = ("LAUNCHING", "RUNNING", "ENQUEUED", "ROUTE-HELD")
+
+
+def unsignable_records(cfg):
+    """{attempt dir: record} of the cfg unsignable_jobs entries that name one exact attempt and carry a reason and measured evidence."""
+    return {str(r["dir"]).rstrip("/"): r for r in cfg.get("unsignable_jobs") or ()
+            if isinstance(r, dict) and r.get("dir") and r.get("reason") and r.get("evidence")}
+
+
+def retire_stale_versions(AP, cfg, st, notices, ap_dir):
+    """OWNER 11-30 ("only cancel old jobs that can never sign off"): cancel a wave row only when cfg unsignable_jobs names its
+    exact attempt dir with a measured reason (a bound view with a DRC / short / function defect, a result no later step can
+    repair).  A newer runtime, a superseded plan or changed inputs alone never cancel anything (any-plan sign-off counts); a
+    signed result is never touched.  Only that row's exact units and root are stopped."""
+    records = unsignable_records(cfg)
+    if not records:
+        return
+    try:
+        jobs = json.loads((Path(ap_dir) / "state.json").read_text()).get("jobs") or {}
+    except (OSError, ValueError):
+        jobs = {}
+    roots = []
+    for row in st["items"].values():
+        rec = records.get(str(row.get("dir") or "").rstrip("/"))
+        if not rec or row.get("status") not in UNSIGNABLE_LIVE:
+            continue
+        job = own_job(row, jobs)
+        if row.get("q_status") in SIGNED_Q or str(job.get("status") or "").startswith(
+                ("SIGNED", "ARCHIVED", "TRIAL-SIGNED", "DONE", "REVIEW")):
+            continue
+        message = f"UNSIGNABLE: {rec['reason']} [evidence {rec['evidence']}]"
+        AP.log(f"KIT-WAVE UNSIGNABLE {row['die']}/{row['item']}@{row.get('attempt')}: {message}")
+        if AP.DRY:
+            continue
+        units = [row.get("unit"), job.get("unit")]
+        try:
+            units.append(json.loads((Path(row["dir"]) / "place_service.json").read_text()).get("unit"))
+        except (OSError, ValueError, KeyError):
+            pass
+        for unit in dict.fromkeys(u for u in units if u):
+            AP.sh(["systemctl", "--user", "stop", "--no-block", unit], timeout=15)
+        root = attempt_root(row)
+        if root and (any(units) or row["status"] == "ENQUEUED"):
+            roots.append(root)
+        row.update(status="CANCELLED", **{"class": "UNSIGNABLE"}, updated=time.time(), reason=message)
+        notices.setdefault(row["die"], []).append(f"{row['item']}: {message}")
+    if roots:
+        stop_on_fleet_bg(AP, roots)
+
+
 def orphan_rows(st, now=None, window_h=48):
     """{"die|event|item": [[attempt, started, status, updated], ...]} of the rows touched in the last window_h h (single-attempt rows included: a FAIL row's own scope is an orphan too)"""
     now = now or time.time()
@@ -21788,9 +23559,11 @@ STEP_TIMED = ("load_config", "merge_auto_views", "merge_src_overlay", "load_stat
               "reap_orphan_waiters", "save_state", "write_stages", "infra_relaunch_due", "launch_safe", "ensure_plan_view", "plan_dies",
               "auto_views_step", "write_redesign", "write_blocked", "grt_arm_launches", "prov_resign_step", "protect_sources",
               # WAVE-PILOT-FIX 11-18 (COORD class F: ~200 s of the step untimed): the setup and per-tick sweeps that had no timer
-              "tree_gate", "plan_drift_step", "compile_hold_records", "hub_disk_gate", "auto_commit_config", "config_drift", "tool_skew_measure_all",
+              "tree_gate", "plan_drift_step", "compile_hold_records", "hub_disk_gate", "auto_commit_config", "config_drift", "tool_skew_measure_all", "tool_skew_measure_gated",
               "repeat_queue_outcomes", "dedup_step", "name_stuck_retry_infra", "retire_superseded_rows", "adopt_rows_tick", "config_key_check",
-              "rejudge_place_nodb", "cancel_held_running", "orphan_sweep", "fleet_probe",
+              # TICK-FAST-3 11-29: what retry_enqueue (44-81 s) and collect (65 s) spend their time in
+              "flush_enqueues", "enqueue_pass", "auto_visual_review_step", "kpg_rules_pass", "visual_queue_publish", "visual_parse_warn",
+              "rejudge_place_nodb", "cancel_held_running", "orphan_sweep", "fleet_probe", "rt_pins_live_step",
               # FABLE-FLOW-1000 (3): the rest of the untimed 37-665 s
               "tools_refresh_tick", "tools_lag_rows", "hold_audit_step", "supersede_on_switch", "rekey_adopted", "backfill_norm_blocks", "host_disk_fall", "reclaim_terminal_sweep", "verified_source_probes",
               # WAVE-TICK-1119: what plan_dies spends its 190-200 s on
@@ -21848,12 +23621,18 @@ def step(AP, ap_dir=None):
     ap_dir = ap_dir or AP.AP_DIR
     _instrument_step()
     STEP_T.clear()
+    launch_safe_cache_clear()
+    LAUNCH_SAFE_STATS.update(real=0, hit=0, persisted_hit=0)
+    import hub_post as HP                      # TOOL-SCHED 11-29: wait-state hub posts run beside the step, not inside it
+    hp_bg, HP.BACKGROUND[0] = HP.BACKGROUND[0], True
     t_step = time.time()
     STEP_START[0] = t_step
     try:
         return _step_locked(AP, ap_dir)
     finally:
+        HP.BACKGROUND[0] = hp_bg
         top = sorted(STEP_T.items(), key=lambda kv: -kv[1][1])[:10]
+        AP.log(launch_safe_stats_line())
         AP.log(f"KW-STEP-TIMES total={time.time() - t_step:.0f}s " + " ".join(f"{k}={v[0]}x/{v[1]:.0f}s" for k, v in top))
 
 
@@ -22084,24 +23863,11 @@ def pin_tags_step(AP, cfg, st):
     return out
 
 
-def _step(AP, ap_dir):
-    if not scheduler_current(AP):
-        return reload_step(AP, ap_dir)
-    cfg = load_config(read_config_text(AP))
-    _t0 = time.time()
-    log_hold_releases(AP, ap_dir, cfg.get("_hold_auto_released") or [], "release_on met", reset=True)
-    WJ.set_fleet(WJ.fleet_from_cfg(cfg, AP.HUB_NAME))    # WAVE-LONGRUN-1: stop / probe the hosts the wave uses, not a stale default
-    merge_auto_views(cfg, ap_dir, AP.log)                # KW-FIX-35-CV: counted child views overlay (hub sidecar)
-    merge_src_overlay(cfg, AP.HUB_NAME, AP.log)          # KW-FIX-44: spec field for in-place source overlays
-    # NEAR-COUNT (COORD 11-01 KIT-WAVE-16 (6)): items in lanes/NEAR-COUNT.tsv launch with --priority die --crit
-    cfg["_near_count"] = AP.parse_near_count(AP.read_coord(AP.NEAR_COUNT_FILE)) if hasattr(AP, "parse_near_count") else set()
-    st = load_state(ap_dir)
-    if LAST_REPLAY:
-        AP.log(f"KIT-WAVE LAUNCH-REPLAY {len(LAST_REPLAY)} launch(es) a killed tick started but never saved, taken from {LAUNCH_JOURNAL}: {' '.join(LAST_REPLAY[:6])}")
-    try:
-        prune_terminal(AP, cfg, st, ap_dir)
-    except Exception as e:                               # a prune problem never stops the wave
-        AP.log(f"KIT-WAVE PRUNE skipped: {type(e).__name__}: {e}")
+def pass_inputs(AP, cfg, st, ap_dir):
+    """TOOL-SCHED 11-29: the derived launch inputs of one wave pass, moved out of _step unchanged so the event-driven dispatcher (ot_sched.py) evaluates
+    rows with exactly what the pass uses: cell counts, item names / active rows, pilot and release-pilot books, lint failures, proof / result posts, lane
+    registry + activity, pending actions, tree gate + plan drift + compiled hold records + orphan-hold release + tree switches, the repeat-stop memory
+    factors and unblocks, the hub disk gate.  Every part keeps its own never-raises guard.  pin_tags_step stays in _step (it tags, it is not an input)."""
     try:                                                 # HOLDGEN-1115 r252: proof: / census_lt: terms need the queue and the rows
         cfg["_item_cells"] = {(r.get("die"), r.get("item")): int(float(r["cells"])) for r in (st.get("items") or {}).values()
                               if str(r.get("cells") or "").replace(".", "", 1).isdigit()}
@@ -22155,10 +23921,6 @@ def _step(AP, ap_dir):
     except Exception as e:                               # unknown cells / proofs = still held
         AP.log(f"KIT-WAVE hold recompile skipped: {type(e).__name__}: {e}")
     try:
-        pin_tags_step(AP, cfg, st)                       # FLOW-OPS-0900: a flow release tag at pin adoption (count once)
-    except Exception as e:                               # tagging never stops the wave
-        AP.log(f"KIT-WAVE PIN-TAG skipped: {type(e).__name__}: {e}")
-    try:
         cfg["_mem_x"] = {}
         for k, v in (st.get("repeat_ledger") or {}).items():          # keyed die|item (the ledger key is die|item@event: the largest factor of any event)
             if float(v.get("mem_x") or 1.0) > 1.0:
@@ -22171,6 +23933,137 @@ def _step(AP, ap_dir):
         hub_disk_gate(AP, cfg, st)
     except Exception as e:                                       # unknown = launch
         AP.log(f"KIT-WAVE hub disk check skipped: {type(e).__name__}: {e}")
+
+
+def host_inputs(AP, cfg, st, status, ap_dir, sweep=True):
+    """TOOL-SCHED (G2): the per-host launch inputs the tick derives from `ot-run --status` and host probes (disk fall, gen disk floor,
+    work_root / spill / source-completeness probes) - one function for the tick and the ot_sched evaluator.  sweep=False skips the
+    steps that change hosts or files (reclaim sweep, kit peak refresh, input syncs); the decisions read the same inputs."""
+    cfg["_otrun_status"], cfg["_hub"], cfg["_ap_dir"] = {h: dict(v) for h, v in status.items()}, AP.HUB_NAME, ap_dir
+    try:
+        cfg["_disk_fall"] = host_disk_fall(AP, cfg, st)
+    except Exception as _e:                              # the fall rate never stops the tick
+        cfg["_disk_fall"] = {}
+        AP.log(f"KIT-WAVE DISK-FALL unreadable: {type(_e).__name__}: {_e}")
+    if sweep:
+        try:
+            reclaim_terminal_sweep(AP, cfg, st)
+        except Exception as _e:
+            AP.log(f"KIT-WAVE RECLAIM-SWEEP skipped: {type(_e).__name__}: {_e}")
+    global GEN_DISK_MIN_GB
+    try:      # FABLE-FLOW-0300 11-17: the floor follows the MEASURED kit disk (p90 of the newest finished kits), cfg gen_disk_min_gb is the fallback
+        import kit_peak_disk
+        if sweep:
+            kit_peak_disk.refresh(ap_dir, st, lambda h, ds: _du_dirs(h, ds, AP))
+        cfg["_gen_peak_gb"] = kit_peak_disk.load(ap_dir)
+    except Exception as e:
+        AP.log(f"KIT-WAVE GEN-PEAK skipped: {type(e).__name__}: {e}")
+    GEN_DISK_MIN_GB = gen_floor(cfg)
+    low = sorted(h for h, v in status.items() if gen_disk_low(v))
+    if low:
+        txt = " ".join("%s=%s" % (h, status[h]["scratch_gb"]) for h in low)
+        AP.log(f"KIT-WAVE GEN-DISK-LOW {txt} GB < {GEN_DISK_MIN_GB}: new/restaged attempts go to gen hosts with room "
+               "(KW-FIX-24)")
+    try:                                        # KW-FIX-30: the disk under each die's work_root
+        cfg["_workroot_low"] = workroot_low(AP, cfg)
+        for h, ds in sorted(cfg["_workroot_low"].items()):
+            # KW-FIX-44 11-10 (COORD): each die's own limit (a root-fs lane needs root_floor_gb + root_gen_room_gb,
+            # 150 + 40); the line used to print gen_disk_min_gb for all ('hbm=143 ... GB < 70')
+            lims = (cfg.get("_workroot_lim") or {}).get(h, {})
+            AP.log(f"KIT-WAVE GEN-DISK-LOW work_root {h}: " + " ".join(
+                       f"{d}={g}<{lims.get(d, GEN_DISK_MIN_GB)}" for d, g in sorted(ds.items()))
+                   + " GB free<needed (root-fs lane: root_floor_gb + root_gen_room_gb; scratch lane: gen_disk_min_gb;"
+                   " not a gen host for those dies while another has room; KW-FIX-30)")
+    except Exception as e:                      # a diagnostic probe never stops the tick
+        AP.log(f"KIT-WAVE work_root disk probe skipped: {e}")
+    if cfg.get("_workroot_alt"):
+        AP.log("KIT-WAVE WORKROOT-ALT root-fs lane full, scratch2 has room: " + "; ".join(
+            f"{h}: {' '.join(sorted(a))}" for h, a in sorted(cfg["_workroot_alt"].items()) if a))
+    try:
+        cfg["_spill_marked"] = spill_marked(AP, cfg)
+        for h, rs in cfg["_spill_marked"].items():
+            if rs:
+                AP.log(f"KIT-WAVE SPILL-MARKED {h}: {' '.join(sorted(rs))} (ot-run treats dirs there as stale copies; "
+                       "not a gen host for those dies)")
+    except Exception as e:                      # a diagnostic probe never stops the tick
+        AP.log(f"KIT-WAVE spill-mark probe skipped: {e}")
+    try:                                        # KW-FIX-24 stale-source class
+        cfg["_src_incomplete"] = src_incomplete(AP, cfg)
+        st["src_incomplete_last"] = {"t": time.time(), "dies": cfg["_src_incomplete"],
+                                     "items": cfg.get("_item_incomplete") or {}}       # KW-FIX-46: read by host_input_gap()
+        for h, ds in sorted(cfg["_src_incomplete"].items()):
+            for die, why in sorted(ds.items()):
+                AP.log(f"KIT-WAVE SRC-INCOMPLETE {h} {die}: {why} (not a gen host for the die until its copy is whole)")
+        try:                                    # SRC-HEAL-1116: copy missing die inputs (bind dir) from a host where the probe is whole, re-probe
+            if sweep and sync_die_inputs(AP, cfg):
+                st.pop("bind_preflight", None)  # a BIND-STALE verdict cached from the incomplete copy is void
+                cfg["_src_incomplete"] = src_incomplete(AP, cfg)
+                st["src_incomplete_last"] = {"t": time.time(), "dies": cfg["_src_incomplete"],
+                                             "items": cfg.get("_item_incomplete") or {}}
+        except Exception as e:
+            AP.log(f"KIT-WAVE src sync skipped: {type(e).__name__}: {e}")
+        try:                                    # FIX-SELFCONT: copy item inputs held by one gen host to the others
+            if sweep:
+                sync_item_inputs(AP, cfg)
+        except Exception as e:
+            AP.log(f"KIT-WAVE item sync skipped: {e}")
+    except Exception as e:                      # a diagnostic probe never stops the tick
+        AP.log(f"KIT-WAVE src probe skipped: {e}")
+
+
+def infra_relaunch_rows(AP, cfg, st, ap_dir, held):
+    """TOOL-SCHED (G2): the tick's INFRA relaunch scan (RETRY-INFRA rows due again), one generator for the tick and ot_sched.py.
+    Yields (rec, row) for each row to launch now, after marking rec FAIL and its avoid-host; the caller launches it before the next is
+    scanned (same interleaving as the inline loop)."""
+    for key, rec in rotate_dies(list(st["items"].items()), lambda kv: kv[1]["die"], st.get("pass_n")):  # INFRA relaunch (up to infra_attempts)
+        # Semantic adoption requires a fresh profile proof. Never launch an
+        # old pending retry before plan_dies has had a chance to hold it.
+        identity_mode = (cfg.get("dies", {}).get(rec["die"]) or {}).get("block_identity", "raw")
+        if infra_relaunch_due(cfg, rec, st) and counted_now(cfg, st, rec["die"], rec["item"], rec.get("block_sha")):
+            rec.update(status="CANCELLED", **{"class": "COUNTED"}, updated=time.time(),
+                       reason="counted by the sign-off counter, not relaunched (KW-FIX-27)")
+            AP.log(f"KIT-WAVE COUNTED {rec['die']}/{rec['item']}: not relaunched")
+            continue
+        if infra_relaunch_due(cfg, rec, st) and identity_mode == "raw" and not stop_reason(cfg, rec["die"], ap_dir):
+            _sup = superseded_unstarted(cfg, st, rec)
+            if _sup:
+                AP.log(f"KIT-WAVE LAUNCH-SKIP SUPERSEDED {rec['die']}/{rec['item']}@{rec.get('attempt')}: event {rec.get('event')} is not current and {_sup} (current event) is queued or running")
+                continue
+            if load_hold(cfg, rec["die"], rec["item"], rec.get("parent_item"), core_module(rec["item"])):
+                held[rec["die"]] = held.get(rec["die"], 0) + 1
+                continue                                 # stays RETRY-INFRA, next tick
+            if not ensure_plan_view(AP, st, cfg["dies"].get(rec["die"])):
+                continue                                 # plan unreadable: stays RETRY-INFRA, next tick
+            rec["status"] = "FAIL"
+            if rec.get("kill_host"):
+                cfg.setdefault("_avoid_host", {})[(rec["die"], rec["item"])] = rec["kill_host"]
+            yield rec, {"item": rec["item"], "kind": rec.get("kind", "type"), "parent_item": rec.get("parent_item"),
+                        "block_sha": rec.get("block_sha"), "replicas": rec.get("replicas"), "arm": rec.get("arm")}
+
+
+def _step(AP, ap_dir):
+    if not scheduler_current(AP):
+        return reload_step(AP, ap_dir)
+    cfg = load_config(read_config_text(AP))
+    _t0 = time.time()
+    log_hold_releases(AP, ap_dir, cfg.get("_hold_auto_released") or [], "release_on met", reset=True)
+    WJ.set_fleet(WJ.fleet_from_cfg(cfg, AP.HUB_NAME))    # WAVE-LONGRUN-1: stop / probe the hosts the wave uses, not a stale default
+    merge_auto_views(cfg, ap_dir, AP.log)                # KW-FIX-35-CV: counted child views overlay (hub sidecar)
+    merge_src_overlay(cfg, AP.HUB_NAME, AP.log)          # KW-FIX-44: spec field for in-place source overlays
+    # NEAR-COUNT (COORD 11-01 KIT-WAVE-16 (6)): items in lanes/NEAR-COUNT.tsv launch with --priority die --crit
+    cfg["_near_count"] = AP.parse_near_count(AP.read_coord(AP.NEAR_COUNT_FILE)) if hasattr(AP, "parse_near_count") else set()
+    st = load_state(ap_dir)
+    if LAST_REPLAY:
+        AP.log(f"KIT-WAVE LAUNCH-REPLAY {len(LAST_REPLAY)} launch(es) a killed tick started but never saved, taken from {LAUNCH_JOURNAL}: {' '.join(LAST_REPLAY[:6])}")
+    try:
+        prune_terminal(AP, cfg, st, ap_dir)
+    except Exception as e:                               # a prune problem never stops the wave
+        AP.log(f"KIT-WAVE PRUNE skipped: {type(e).__name__}: {e}")
+    pass_inputs(AP, cfg, st, ap_dir)                     # TOOL-SCHED: derived launch inputs (ot_sched.py evaluates with the same function)
+    try:
+        pin_tags_step(AP, cfg, st)                       # FLOW-OPS-0900: a flow release tag at pin adoption (count once)
+    except Exception as e:                               # tagging never stops the wave
+        AP.log(f"KIT-WAVE PIN-TAG skipped: {type(e).__name__}: {e}")
     try:
         auto_commit_config(AP)
         config_drift(AP, st, cfg=cfg)
@@ -22179,10 +24072,6 @@ def _step(AP, ap_dir):
     import source_follow
     source_follow.step(AP, cfg, st)
     st.setdefault("items", {})
-    try:                                                 # TOOLS-CONVERGE-1115: measure every enabled die each tick, launches or not
-        tool_skew_measure_all(AP, cfg, st, ap_dir)
-    except Exception as e:
-        AP.log(f"KIT-WAVE tool_skew measure skipped: {type(e).__name__}: {e}")
     notices = {}
     prune_stale_retries(cfg, st, notices, AP.log)
     collect(AP, cfg, st, notices)
@@ -22191,9 +24080,9 @@ def _step(AP, ap_dir):
         reap_ghost_rows(AP, cfg, st, notices)
     except Exception as e:                              # a sweep never stops the tick
         AP.log(f"KIT-WAVE REAP-DEAD skipped: {type(e).__name__}: {e}")
-    retry_enqueue(AP, cfg, st, notices)
     stops = []
     follow_queue(st, ap_dir, notices, stops)
+    retire_stale_versions(AP, cfg, st, notices, ap_dir)
     repeat_queue_outcomes(AP, cfg, st)
     try:
         dedup_step(AP, cfg, st, notices, ap_dir)         # WF-1 11-14 (friction 7): credit / release / cancel duplicates
@@ -22299,7 +24188,6 @@ def _step(AP, ap_dir):
         AP.log(f"KIT-WAVE SUBSTEP-1 skipped: {type(e).__name__}: {e}")
     rc, out, _ = AP.sh([OT_RUN, "--status"], timeout=120)
     status = parse_otrun_status(out if rc == 0 else "")
-    cfg["_otrun_status"], cfg["_hub"], cfg["_ap_dir"] = {h: dict(v) for h, v in status.items()}, AP.HUB_NAME, ap_dir
     try:                                                 # FABLE-FLOW-1000 (3): one per-host snapshot row per tick (ot-run admit / load / run / scratch / waiters), appended to autopilot/tick_hosts.tsv
         if not AP.DRY:
             with open(Path(ap_dir) / "tick_hosts.tsv", "a") as _f:
@@ -22312,72 +24200,7 @@ def _step(AP, ap_dir):
                 _p.write_text("\n".join(_ls) + "\n")
     except OSError:
         pass
-    try:
-        cfg["_disk_fall"] = host_disk_fall(AP, cfg, st)
-    except Exception as _e:                              # the fall rate never stops the tick
-        cfg["_disk_fall"] = {}
-        AP.log(f"KIT-WAVE DISK-FALL unreadable: {type(_e).__name__}: {_e}")
-    try:
-        reclaim_terminal_sweep(AP, cfg, st)
-    except Exception as _e:
-        AP.log(f"KIT-WAVE RECLAIM-SWEEP skipped: {type(_e).__name__}: {_e}")
-    global GEN_DISK_MIN_GB
-    try:      # FABLE-FLOW-0300 11-17: the floor follows the MEASURED kit disk (p90 of the newest finished kits), cfg gen_disk_min_gb is the fallback
-        import kit_peak_disk
-        kit_peak_disk.refresh(ap_dir, st, lambda h, ds: _du_dirs(h, ds, AP))
-        cfg["_gen_peak_gb"] = kit_peak_disk.load(ap_dir)
-    except Exception as e:
-        AP.log(f"KIT-WAVE GEN-PEAK skipped: {type(e).__name__}: {e}")
-    GEN_DISK_MIN_GB = gen_floor(cfg)
-    low = sorted(h for h, v in status.items() if gen_disk_low(v))
-    if low:
-        txt = " ".join("%s=%s" % (h, status[h]["scratch_gb"]) for h in low)
-        AP.log(f"KIT-WAVE GEN-DISK-LOW {txt} GB < {GEN_DISK_MIN_GB}: new/restaged attempts go to gen hosts with room "
-               "(KW-FIX-24)")
-    try:                                        # KW-FIX-30: the disk under each die's work_root
-        cfg["_workroot_low"] = workroot_low(AP, cfg)
-        for h, ds in sorted(cfg["_workroot_low"].items()):
-            # KW-FIX-44 11-10 (COORD): each die's own limit (a root-fs lane needs root_floor_gb + root_gen_room_gb,
-            # 150 + 40); the line used to print gen_disk_min_gb for all ('hbm=143 ... GB < 70')
-            lims = (cfg.get("_workroot_lim") or {}).get(h, {})
-            AP.log(f"KIT-WAVE GEN-DISK-LOW work_root {h}: " + " ".join(
-                       f"{d}={g}<{lims.get(d, GEN_DISK_MIN_GB)}" for d, g in sorted(ds.items()))
-                   + " GB free<needed (root-fs lane: root_floor_gb + root_gen_room_gb; scratch lane: gen_disk_min_gb;"
-                   " not a gen host for those dies while another has room; KW-FIX-30)")
-    except Exception as e:                      # a diagnostic probe never stops the tick
-        AP.log(f"KIT-WAVE work_root disk probe skipped: {e}")
-    if cfg.get("_workroot_alt"):
-        AP.log("KIT-WAVE WORKROOT-ALT root-fs lane full, scratch2 has room: " + "; ".join(
-            f"{h}: {' '.join(sorted(a))}" for h, a in sorted(cfg["_workroot_alt"].items()) if a))
-    try:
-        cfg["_spill_marked"] = spill_marked(AP, cfg)
-        for h, rs in cfg["_spill_marked"].items():
-            if rs:
-                AP.log(f"KIT-WAVE SPILL-MARKED {h}: {' '.join(sorted(rs))} (ot-run treats dirs there as stale copies; "
-                       "not a gen host for those dies)")
-    except Exception as e:                      # a diagnostic probe never stops the tick
-        AP.log(f"KIT-WAVE spill-mark probe skipped: {e}")
-    try:                                        # KW-FIX-24 stale-source class
-        cfg["_src_incomplete"] = src_incomplete(AP, cfg)
-        st["src_incomplete_last"] = {"t": time.time(), "dies": cfg["_src_incomplete"],
-                                     "items": cfg.get("_item_incomplete") or {}}       # KW-FIX-46: read by host_input_gap()
-        for h, ds in sorted(cfg["_src_incomplete"].items()):
-            for die, why in sorted(ds.items()):
-                AP.log(f"KIT-WAVE SRC-INCOMPLETE {h} {die}: {why} (not a gen host for the die until its copy is whole)")
-        try:                                    # SRC-HEAL-1116: copy missing die inputs (bind dir) from a host where the probe is whole, re-probe
-            if sync_die_inputs(AP, cfg):
-                st.pop("bind_preflight", None)  # a BIND-STALE verdict cached from the incomplete copy is void
-                cfg["_src_incomplete"] = src_incomplete(AP, cfg)
-                st["src_incomplete_last"] = {"t": time.time(), "dies": cfg["_src_incomplete"],
-                                             "items": cfg.get("_item_incomplete") or {}}
-        except Exception as e:
-            AP.log(f"KIT-WAVE src sync skipped: {type(e).__name__}: {e}")
-        try:                                    # FIX-SELFCONT: copy item inputs held by one gen host to the others
-            sync_item_inputs(AP, cfg)
-        except Exception as e:
-            AP.log(f"KIT-WAVE item sync skipped: {e}")
-    except Exception as e:                      # a diagnostic probe never stops the tick
-        AP.log(f"KIT-WAVE src probe skipped: {e}")
+    host_inputs(AP, cfg, st, status, ap_dir)          # TOOL-SCHED: one derivation for the tick and ot_sched.py
     load_counter_signed(cfg)
     restage_waiters(AP, cfg, st, notices)
     try:
@@ -22418,33 +24241,9 @@ def _step(AP, ap_dir):
             write_stages(st, ap_dir, cfg)
         return reload_step(AP, ap_dir)
     held = {}                                            # SCHED-1: rows left pending this tick, per die
-    for key, rec in rotate_dies(list(st["items"].items()), lambda kv: kv[1]["die"], st.get("pass_n")):  # INFRA relaunch (up to infra_attempts)
-        # Semantic adoption requires a fresh profile proof. Never launch an
-        # old pending retry before plan_dies has had a chance to hold it.
-        identity_mode = (cfg.get("dies", {}).get(rec["die"]) or {}).get("block_identity", "raw")
-        if infra_relaunch_due(cfg, rec, st) and counted_now(cfg, st, rec["die"], rec["item"], rec.get("block_sha")):
-            rec.update(status="CANCELLED", **{"class": "COUNTED"}, updated=time.time(),
-                       reason="counted by the sign-off counter, not relaunched (KW-FIX-27)")
-            AP.log(f"KIT-WAVE COUNTED {rec['die']}/{rec['item']}: not relaunched")
-            continue
-        if infra_relaunch_due(cfg, rec, st) and identity_mode == "raw" and not stop_reason(cfg, rec["die"], ap_dir):
-            _sup = superseded_unstarted(cfg, st, rec)
-            if _sup:
-                AP.log(f"KIT-WAVE LAUNCH-SKIP SUPERSEDED {rec['die']}/{rec['item']}@{rec.get('attempt')}: event {rec.get('event')} is not current and {_sup} (current event) is queued or running")
-                continue
-            if load_hold(cfg, rec["die"], rec["item"], rec.get("parent_item"), core_module(rec["item"])):
-                held[rec["die"]] = held.get(rec["die"], 0) + 1
-                continue                                 # stays RETRY-INFRA, next tick
-            if not ensure_plan_view(AP, st, cfg["dies"].get(rec["die"])):
-                continue                                 # plan unreadable: stays RETRY-INFRA, next tick
-            rec["status"] = "FAIL"
-            if rec.get("kill_host"):
-                cfg.setdefault("_avoid_host", {})[(rec["die"], rec["item"])] = rec["kill_host"]
-            launch_safe(AP, cfg, st, rec["die"], {"item": rec["item"], "kind": rec.get("kind", "type"),
-                                              "parent_item": rec.get("parent_item"), "block_sha": rec.get("block_sha"),
-                                              "replicas": rec.get("replicas"), "arm": rec.get("arm")},
-                        AP.HUB_NAME, delay_s=nl * stagger)
-            nl += 1
+    for rec, row in infra_relaunch_rows(AP, cfg, st, ap_dir, held):     # INFRA relaunch (up to infra_attempts); TOOL-SCHED shares the scan
+        launch_safe(AP, cfg, st, rec["die"], row, AP.HUB_NAME, delay_s=nl * stagger)
+        nl += 1
     if nl and not AP.DRY:                                # launched units are on record before anything else can raise
         save_state(st, ap_dir)
     owners = parse_owners((Path(ap_dir) / "OWNERS.tsv").read_text() if (Path(ap_dir) / "OWNERS.tsv").exists() else "")
@@ -22489,6 +24288,25 @@ def _step(AP, ap_dir):
         AP.log(f"KIT-WAVE GRT-ARM launches skipped: {type(e).__name__}: {e}")
     if nl and not AP.DRY:
         save_state(st, ap_dir)
+    # TICK-FAST 11-29 (OWNER 07:17 via COORD 20093ee: retry_enqueue took 166 s before any launch): the enqueue resend, auto visual review, gate rules and the
+    # visual queue run AFTER this tick's launches; they send finished kits on, they never decide a launch
+    # TICK-FAST 11-29: the skew table (tools_lag_rows 83 s every 3rd tick) and the live-rt pin list (71 s) are reports, never launch inputs (a die whose tools are
+    # the tree's own still measures its skew lazily at its first launch, tool_skew_refuse): both run after the launches; the pin list then also names this tick's units
+    try:                                                 # TOOLS-CONVERGE-1115: measure every enabled die each tick, launches or not
+        tool_skew_measure_gated(AP, cfg, st, ap_dir)
+    except Exception as e:
+        AP.log(f"KIT-WAVE tool_skew measure skipped: {type(e).__name__}: {e}")
+    rt_pins_live_step(AP, cfg, st, ap_dir)             # RT-PINS-LIVE: the rt snapshots live work needs, for ot-tools-sync prune (never raises)
+    _t_re = time.time()
+    try:
+        retry_enqueue(AP, cfg, st, notices)
+    except Exception as e:                               # a resend problem never loses the launches above (saved already)
+        AP.log(f"KIT-WAVE RETRY-ENQUEUE skipped: {type(e).__name__}: {e}")
+    AP.log(f"KIT-WAVE TICK-PHASE retry_enqueue {time.time() - _t_re:.1f}s (after {nl} launch(es))")
+    try:
+        cause_cap_post(AP, cfg, st)                      # OWNER 11-29: CAUSE-CAP stays; its held list goes to the owning lane hourly
+    except Exception as e:
+        AP.log(f"KIT-WAVE CAUSE-CAP post skipped: {type(e).__name__}: {e}")
     if cfg.get("_gen_fallback_taken"):
         AP.log("KIT-WAVE GEN-DISK-FALLBACK no gen host over gen_disk_min_gb; gens on the most free host above the real floor: "
                + " ".join(f"{h}={n}" for h, n in sorted(cfg["_gen_fallback_taken"].items())))
@@ -22824,11 +24642,11 @@ def bind_advisories(AP, cfg, res):
             continue
         txt = ""
         if kr.get("script"):
-            _, txt, _ = AP.sh(["ssh", "-o", "ControlPath=none", gh, "cat " + shlex.quote(kr["script"])], timeout=30)
+            _, txt, _ = AP.sh(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ControlPath=none", gh, "cat " + shlex.quote(kr["script"])], timeout=30)
         bind = bind_out_of(kr, txt)
         if not bind:
             continue
-        _, o, _ = AP.sh(["ssh", "-o", "ControlPath=none", gh, bind_advisory_cmd(src, plan, bind)], timeout=60)
+        _, o, _ = AP.sh(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ControlPath=none", gh, bind_advisory_cmd(src, plan, bind)], timeout=60)
         line = bind_advisory_line(die, bind, src, o)
         if line:
             out.append(line)
@@ -23605,7 +25423,13 @@ def main(argv=None):
     p.add_argument("--config")
     p.add_argument("--owners")
     p.add_argument("--probe", action="store_true", help="read the plan of record on gen_host (ssh) to filter items")
+    p.add_argument("--json", action="store_true", help="also print one PLAN_JSON line: per die {ok, why, picks, skip, visual_waits} with every item (the text lists truncate at 12 / 40), plus visual_error (plan-visual ledger unreadable / picks unjudged) and state_items; publish_gate apply_guard reads it")
     sub.add_parser("status")
+    pq_ = sub.add_parser("proto", help="TOOL-PROTO: typed prototype verdict (tools/proto proto.json, newest complete run on this host) per item")
+    pq_.add_argument("--die", required=True)
+    pq_.add_argument("--items", default="", help="comma list; default every item with a proto run")
+    pq_.add_argument("--root", default=None)
+    pq_.add_argument("--json", action="store_true")
     un = sub.add_parser("unchanged", help="dry run of hold_unchanged: FAIL rows a relaunch would build on the same inputs")
     un.add_argument("--config")
     un.add_argument("--out", help="write the TSV here instead of only counting")
@@ -23628,6 +25452,8 @@ def main(argv=None):
     ps_ = sub.add_parser("private-spec", help="FLOW-PROC-A: a private kit spec = the item's wave spec now (env, gen args, flow_tag); only plan / tree / overlay differ")
     ps_.add_argument("die"); ps_.add_argument("item")
     ps_.add_argument("--plan", help="private plan of record (default: the wave plan)")
+    ps_.add_argument("--prep-dir", help="P-SNAPSHOT-SIDECAR-GAP: the prep dir --plan was made in (default: the wave plan's dir); the plan is bundled with its wave_prepare.json, sidecar, published/ and relative inputs")
+    ps_.add_argument("--no-plan-bundle", action="store_true", help="use --plan exactly where it is (no bundling with its prep dir)")
     ps_.add_argument("--tree", help="private source tree (default: the die src); env / kit_rtl paths under the die tree follow it")
     ps_.add_argument("--fork", metavar="SRC|src", help="FLOW-TREEFORK-R1: make the private tree with ot-tree-fork (nlink-1 real copy, .fork.json) of SRC "
                                                      "('src' = the die src of record) on the gen host, then use it as --tree")
@@ -23650,6 +25476,13 @@ def main(argv=None):
     ps_.add_argument("--resume-from", metavar="ATTEMPT_DIR", help="reuse valid synth/floorplan checkpoints from this completed attempt of the same type")
     ps_.add_argument("--restart-at", choices=PRIVATE_RESTART_STAGES, help="restart no later than this stage (default place when --resume-from is set)")
     ps_.add_argument("--kind", default="type")
+    ps_.add_argument("--priority", choices=PRIVATE_PRIORITIES, help="PRIVATE-PRIORITY-1129: ot-run --priority of every heavy stage and the chain of "
+                                                                    "this private kit (die / plan: die-class, admitted at once; memory floors stay)")
+    ps_.add_argument("--probe-only", action="store_true", help="P-PRIVATE-CONT-VISUAL-REGATE: a measurement probe (goal place / geom / cts / grt): "
+                                                              "no exact placement review gate, an automatic probe-only receipt instead (spec probe_only)")
+    ps_.add_argument("--probe-through", action="store_true", help="P-KPG-DEMOTES-PROBE-ROUTE (4.24): gen env OT_PROBE_THROUGH=1 (estimate mode past "
+                                                                   "triage stops, never a sign-off); the known-problem gate keeps a route goal.  "
+                                                                   "On by default with --probe-only")
     ps_.add_argument("--host", help="gen / place host of the private kit (default: the die gen host with the most headroom now; with --tree the wave pick)")
     ps_.add_argument("--wave-host", action="store_true", help="FLOW-FLEET-R2: keep the wave pick as the home host (no headroom default)")
     ps_.add_argument("--bind-out", help="private strict bind dir (kit_rtl bind_out; default: the wave bind, moved with --tree)")
@@ -23660,6 +25493,7 @@ def main(argv=None):
                                                                        "on: the wave's read-only verify.  off: no check and the sign-off never counts")
     ps_.add_argument("--rt-floor-exempt", default="", metavar="WHY", help="FABLE-FLOW-0230 T1: keep an rt below kit_wave.json min_rt (a sealed / pinned "
                                                                           "plan tree); recorded in spec private.rt_floor")
+    ps_.add_argument("--tool-commit", default="", metavar="SHA", help="FLEET-OPS-R5: the commit whose tools the row needs (default spec tool_commit / kit_wave.json dies.<die>.tool_commit); the pinned rt must contain it, else NOT-RUN SETUP")
     ps_.add_argument("--hub", help="coord hub to read the config from when this host has none (default $OT_HUB_NAME or intel2)")
     ps_.add_argument("--config", help="kit_wave.json file instead of the hub autopilot/kit_wave.json")
     ps_.add_argument("--goal", default="auto", choices=PRIVATE_GOALS, help="FLOW-PRIVSPEC-R1: how far run-item drives the kit: auto (default: the runner's "
@@ -23667,6 +25501,15 @@ def main(argv=None):
     ps_.add_argument("--rt", metavar="SHA", help="FLOW-CLKGRT-1121: declared tools runtime = rt/<sha12> snapshot for gen / kit_rtl / the launch tree (e.g. the "
                                                "runtime the bind was made on), recorded in spec private.rt + kit_env_provenance.json; flow scripts are still "
                                                "refreshed from rt/current at each stage (FLOW-FIX-2045), so new flow tcl reach the kit; env and ENV-PROVENANCE unchanged")
+    ps_.add_argument("--pin-flow-refresh", action="store_true", help="CONFOUND-CTL 11-27 (HEAD-INT-R3): an A/B probe stays on the declared --rt: the stage "
+                                                                    "flow refresh reads the launch tree, run-item is not re-executed from rt/current and keeps "
+                                                                    "its control code (spec flow_refresh_pin; run it with rt/<sha>/tools/autopilot/kit_wave.py). "
+                                                                    "Place / geom goals only; a bind-stamp rt refit is refused. Default off (FLOW-FIX-2045 behaviour)")
+    ps_.add_argument("--action-cache", action="store_true", help="TOOL-CAS (FABLE-INFRA-GAPS G1): run kit_rtl, type_overlay, kit_topology, gen, gen_lint, "
+                                                                 "preflight and preflight_route through tools/fleet/ot_action.py: a stage whose read set "
+                                                                 "(content, not paths: the attempt dir, launch tree and rt are relocatable roots) matches a "
+                                                                 "stored result is served from the host's content-addressed store (OT-ACTION HIT); spec "
+                                                                 "field action_cache")
     pp_ = sub.add_parser("private-provenance", help="FLOW-FLEET-R1: write PROVENANCE (kind private) for a private kit that signed off outside run-item "
                                                     "(seal the tree now; counts when sealed + routed LEC EQUIVALENT + flow tag)")
     pp_.add_argument("spec", help="private spec dir or its spec.json")
@@ -23744,6 +25587,10 @@ def main(argv=None):
                 print("KW_PRIVATE_VISUAL refused: the prepared or held goal cannot be overridden", flush=True)
                 return 2
             RUN_ITEM_GOAL = a.goal
+            if a.resume_reviewed:
+                restore_launch_env(a.spec)
+            elif not prepared and not os.environ.get("KW_DRIVER_FROM"):
+                save_launch_env(a.spec, a.goal)
             drv = runitem_driver(a.spec)
             argv = ["python3", str(drv), "run-item", a.spec] + (["--goal", a.goal] if a.goal else [])
             if a.resume_reviewed:
@@ -23784,6 +25631,17 @@ def main(argv=None):
         if a.out:
             cols = ["die", "item", "attempt", "cls", "stage", "released", "reason"]
             Path(a.out).write_text("\n".join(["\t".join(cols)] + ["\t".join(str(x[c]) for c in cols) for x in rows]) + "\n")
+        return 0
+    if a.cmd == "proto":
+        import kit_proto as KP
+        root = a.root or KP.PROTO_ROOT
+        items = [x for x in a.items.split(",") if x] or sorted(os.listdir(os.path.join(root, a.die))) if os.path.isdir(os.path.join(root, a.die)) or a.items else []
+        rows = {it: KP.summary(KP.latest(a.die, it, root=root)) for it in items}
+        if a.json:
+            print(json.dumps(rows, indent=1, sort_keys=True))
+        else:
+            for it, r in rows.items():
+                print("\t".join([a.die, it, r["overall"]] + ["%s=%s" % (c, r.get(c)) for c in KP.CHECKS] + [str(r.get("path"))]))
         return 0
     if a.cmd == "status":
         st = load_state()
@@ -23895,6 +25753,9 @@ def main(argv=None):
     st = load_state()
     st.setdefault("items", {})
     prune_stale_retries(cfg, st)                 # KW-FIX-28: as the real pass does, or plan lists rows the pass never takes
+    if getattr(a, "json", False):                # P-APPLY-GUARD: the pass reads the counter cache and has the hub / host status in the cfg; the dry plan did not
+        load_counter_signed(cfg)
+        cfg["_otrun_status"], cfg["_hub"] = {h: dict(v) for h, v in status.items()}, AP.HUB_NAME
     res, todo = plan_dies(AP, cfg, st, owners, status, AP.HUB_NAME, probe=a.probe)
     print(f"# KIT-WAVE plan {now_s()} (dry run; nothing launched) hosts: " +
           ", ".join(f"{h} admits {v['admit']} GB run {v['run']}" for h, v in status.items()))
@@ -23906,6 +25767,9 @@ def main(argv=None):
                 print(f"  skip {len(its)} [{w}]: " + " ".join(its[:12]) + (" ..." if len(its) > 12 else ""))
     for line in bind_advisories(AP, cfg, res):
         print(line)
+    if getattr(a, "json", False):
+        waits, visual_error = plan_visual_waits(cfg, res, AP.HUB_NAME)
+        print(plan_json_line(res, waits, visual_error, len(st.get("items") or {}), AP.HUB_NAME))
     print(f"would launch now ({len(todo)}): " + " ".join(f"{d}/{r['item']}" for d, r in todo))
     if not a.probe:
         print("NOTE: this plan ran WITHOUT --probe: the plan-of-record read, struct stops, bind / sidecar / flow-guard gates are not evaluated, so the list above can name rows the pass will hold; use `plan --probe` for the pass's own list")

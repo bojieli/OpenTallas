@@ -53,6 +53,7 @@ sys.path.insert(0, str(HERE))
 STEP_UM = 340.0          # target hop of a START stage (r2r gate 405; margin for GPL of face flops / ring cells)
 import os as _os_cbc, sys as _sys_cbc
 _sys_cbc.path.insert(0, _os_cbc.path.dirname(_os_cbc.path.abspath(__file__)))
+import reset_reach as RR  # noqa: E402  C-RST-REACH-TWO-MODELS: the one raw-reset reach model PRE RSTREACH uses too
 import cbc_rules as _CBC  # noqa: E402  OWNER 11-20 #6: generator hop default (300 um), one knob for every die
 MAX_HOP_UM = min(_CBC.REACH_UM_PER_HOP, _CBC.reset_hop_cap_um())   # START / raw-reset stages are reset hops (CBC rule 4)
 STEP_UM = min(STEP_UM, MAX_HOP_UM - 40.0)                             # same GPL margin under the cap as 340 under 405
@@ -452,23 +453,8 @@ def rstfan_original(text, raw):
 
 
 def _relay_table(text, rtl_dir, tn):
-    """{q: dict(d, depth, xy)} of the bound reset tree.  d / depth come from the emitted .sv relay comments; xy is
-    overlaid with the exact site of <tn>.reset_tree.json when the bind wrote it: the .sv comment rounds to 0.1 um,
-    and a relay sited exactly on a clearance-grown keepout edge rounds INSIDE it (S81 col_h10_r0_p1 rst_rl_286..293
-    at y 773.28 -> 773.3), which made every raw corridor fail 'START endpoint inside keepout'.  A tree json with
-    relays and no .sv comments (the bind no longer writes them) gives the whole table."""
-    by_q = {q: dict(d=d, depth=int(dep), xy=(float(x), float(y))) for _, d, q, dep, x, y in REL.findall(text)}
-    j = next((q for q in (Path(rtl_dir) / f"{tn}_part.reset_tree.json", Path(rtl_dir) / f"{tn}.reset_tree.json") if q.exists()), None)
-    if j is not None:       # the bind writes <type>_part.reset_tree.json for split types (KV), <type>.reset_tree.json otherwise
-        tree = (json.loads(j.read_text()) or {}).get("tree") or {}
-        for r in tree.get("relays") or []:
-            xy = (float(r["xy"][0]), float(r["xy"][1]))
-            if r["q"] in by_q:
-                by_q[r["q"]]["xy"] = xy
-        if not by_q:
-            by_q = {r["q"]: dict(d=r["d"], depth=int(r["depth"]), xy=(float(r["xy"][0]), float(r["xy"][1])))
-                    for r in tree.get("relays") or []}
-    return by_q
+    """{q: dict(d, depth, xy)} of the bound reset tree (reset_reach.relay_table: .sv comments, exact reset_tree.json sites)."""
+    return RR.relay_table(text, rtl_dir, tn)
 
 
 def _legal_start(xy, obs, W, H, margin):
@@ -497,11 +483,8 @@ def raw_type(P, tn, t, rtl_dir, margin, min_um):
     raw, rstfan_copy = rstfan_original(text, m.group(1))
     # a type that already carries landing_raw_branches binds cland_start_raw to a branch net cland_raw_<branch>_<i>: map it
     # back to the original chain relay that stage copies (stage[i].original), the node the corridor chain is built on
-    mb = re.fullmatch(r"cland_raw_(\w+)_(\d+)", raw)
-    if mb:
-        br = next((b for b in ck.get("landing_raw_branches") or [] if b.get("name") == mb.group(1)), None)
-        if br and int(mb.group(2)) < len(br.get("stages") or []):
-            raw = br["stages"][int(mb.group(2))]["original"]
+    if RR.BRANCH_NET.fullmatch(raw):
+        raw = RR.original_raw(t, raw) or raw
     by_q = _relay_table(text, rtl_dir, tn)
     if raw not in by_q:
         # KV-RAWFIX 11-15 (rule part 1): cland_start_raw of a type without a START plan is the default ring reset relay
@@ -516,14 +499,16 @@ def raw_type(P, tn, t, rtl_dir, margin, min_um):
     chain = chain[::-1]
     obs = corridor_obstacles(t, margin, min_um)
     bands = [b["rect_um"] for b in lc["bands"].values()]
-    cons = {"origin": (pins["cland_tstart_in"][0], EDGE_Y)}
+    # a relay piece of a split (intra-region relay role) has no cland_tstart_in: its START origin is the rx flop on cland_rstart_in
+    spin = "cland_tstart_in" if "cland_tstart_in" in pins else "cland_rstart_in"
+    cons = {"origin": (pins[spin][0], EDGE_Y)}
     for n, xy in sorted(pins.items()):
         if n.startswith("cland_fstart_out_"):
             cons["fstart:" + n[len("cland_fstart_out_"):]] = tuple(xy)
     # KV-RAWFIX 11-15 (rule part 2): the origin row (pin x, EDGE_Y) can lie under a macro that corridor_obstacles closes to
     # the core edge (kv3_hgi*: head cores 12.96 um from the S edge, cland_tstart_in an interior pin): fall back to the pin.
     if _core_free_point(cons["origin"], obs, W, H, margin) != tuple(cons["origin"]):
-        cons["origin"] = tuple(pins["cland_tstart_in"])
+        cons["origin"] = tuple(pins[spin])
     branches, rep, fails = [], {}, []
     for role, pin_xy in cons.items():
         # rule part 3: a target inside a keepout or outside the core area moves to the nearest free point inside it
@@ -533,11 +518,20 @@ def raw_type(P, tn, t, rtl_dir, margin, min_um):
             continue
         occupied = [x for x in bands if not (x[0] <= xy[0] <= x[2] and x[1] <= xy[1] <= x[3])]
         done = None
-        rxy = by_q[raw]["xy"] if raw in by_q else None
-        if rxy is not None and man(rxy, xy) <= max_hop_um() + 1e-6:
+        # ONE REACH MODEL (reset_reach, C-RST-REACH-TWO-MODELS 11-29; supersedes C-RAW-DIRECT-STALE-COPY): origin is judged from
+        # the original relay; every other consumer from what an un-branched consumer is wired to under the branches THIS run
+        # writes (origin's last copy when origin got a branch here, else the original relay) -- never from a copy of the input
+        # bind that this run may drop (KV pv_v2 q6: 'direct' 115-226 um from cland_raw_o_5, PRE 409 / 535 um after o dropped).
+        if role == "origin":
+            src = (raw, by_q[raw]["xy"]) if raw in by_q else None
+        else:
+            src = RR.unbranched_source(branches, by_q, raw)
+        rxy = src[1] if src else None
+        tgt = xy if role == "origin" else pin_xy     # an FSTART consumer is judged at its pin (PRE's endpoint), never a moved point
+        if rxy is not None and RR.hop_um(rxy, tgt) <= max_hop_um() + 1e-6:
             # S81-OWN-COLH10 11-24: a consumer the raw relay itself reaches in one hop needs no branch (the default
             # raw pointer is in reach); a branch would need >= 1 copy and can find no legal site this close
-            rep[role] = dict(base=raw, copies=0, direct_um=round(man(rxy, xy), 1))
+            rep[role] = dict(base=src[0], copies=0, direct_um=round(RR.hop_um(rxy, tgt), 1))
             if tuple(xy) != tuple(pin_xy):
                 rep[role]["target_um"] = [round(v, 3) for v in xy]
             continue

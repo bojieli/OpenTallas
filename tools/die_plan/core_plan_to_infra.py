@@ -24,7 +24,8 @@ Sites file = OpenROAD dump (ROW0/ROW/FIXED/BLOCKAGE/MASTER/PG lines) of the kit'
 import argparse, gzip, json, math, re, sys
 from pathlib import Path
 
-ENVELOPE = re.compile(r"BUFx(8|10|12|12f|16f|20|24)_ASAP7_75t_R\Z")
+# TOOL-MULTIVT 11-29: any ASAP7 VT (R / L / SL); a multi-VT kit (OT_MULTIVT) may swap a buffer to L/SL, which must not drop it from this match
+ENVELOPE = re.compile(r"BUFx(8|10|12|12f|16f|20|24)_ASAP7_75t_(?:R|L|SL)\Z")
 IDENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*\Z")
 
 

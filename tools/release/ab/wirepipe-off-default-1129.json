@@ -1,0 +1,12 @@
+{
+ "id": "wirepipe-off-default-1129",
+ "knob": "OT_WIREPIPE",
+ "to": "0",
+ "scope": "row_normalize step 0: opt-in (OT_WIREPIPE=1); explicit ops rows still apply",
+ "ruling": "OWNER 11-29 ~22:35 (hub): switch off the defaults with measured harm; keep each as an opt-in knob; re-enable only after a measured improvement",
+ "evidence": {
+  "qwen_compute": "SLECTL c2 gate: 23 untouched types rewritten, 13 new GEOM-STATION-IN-CORE, strict bind 114 errors",
+  "qwen_kvsys": "lane L663 latency broke (41 stations vs table 36), strict bind fail (FABLE-PLAN-KV-0900-1130)"
+ },
+ "owner": "TOOL-DEFAULTS"
+}

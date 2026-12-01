@@ -111,7 +111,7 @@ def run(cell, row, a, idx, lock, summary):
         if rc == 0 and 'etm rc=0' in txt:
             rec.update(ok=True, host=host, remote=out)
             break
-        ylog = subprocess.run(['ssh', host, f'cat {out}/{cell}.log 2>/dev/null | grep -E "ERROR" | head -20'],
+        ylog = subprocess.run(['ssh', '-o', 'ConnectTimeout=20', '-o', 'BatchMode=yes', host, f'cat {out}/{cell}.log 2>/dev/null | grep -E "ERROR" | head -20'],
                               capture_output=True, text=True).stdout if host else ''
         rnd['errors'] = ylog.strip().splitlines()[:6]
         miss = sorted(set(MISSING.findall(ylog)))

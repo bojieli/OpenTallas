@@ -15,6 +15,10 @@
   ot-tools-sync follow             (1-2 min timer, OWNER 11-18) fetch origin/main; when it moved and RT/current is an ancestor of it, run `sync`
                                    (fast-forward only: a main that does not contain RT/current is logged and skipped); no-op otherwise.
   ot-tools-sync status             current version per host.
+  ot-tools-sync materialize SHA [SHA ...] [--hosts h1,h2]
+                                   NON-FLIPPING: build RT/<sha12> (same export, manifest and smoke as `sync`) and copy it to the named hosts
+                                   (same host_sync, do_flip=False).  Never touches RT/current.  A <sha12>.materialized marker keeps the
+                                   snapshot out of prune for OT_RT_MATERIALIZE_KEEP_H hours (default 48).  One line per sha and host.
 Called by ot-merge-queue after every push to main (MQ_SYNC_HOOK).  Log: ~/merge-queue/log (prefix SYNC).
 """
 import argparse
@@ -38,7 +42,7 @@ REPO = Path(os.environ.get("MQ_REPO", "/srv/opentallas-scratch2/claude/mq1/repo"
 MQ = Path(os.environ.get("MQ_HOME", HOME / "merge-queue"))
 PY = os.environ.get("MQ_PYTHON", str(MQ / "venv/bin/python"))
 REMOTE = os.environ.get("MQ_REMOTE", "origin")
-HOSTS = os.environ.get("OT_RT_HOSTS", "intel1 epyc2 epyc7 epyc8 epyc9 epyc10 epyc11 epyc12").split()
+HOSTS = os.environ.get("OT_RT_HOSTS", "intel1 epyc2 epyc7 epyc8 epyc9 epyc10 epyc13").split()
 # Initial rollout, follow and catchup share the runtime payload. This also
 # makes a staged partial reusable when another managed service retries it.
 HOST_PATHS = os.environ.get("OT_RT_HOST_PATHS", "tools physical/common_flow rtl/lib rtl/common").split()
@@ -47,7 +51,7 @@ HOST_PATHS = os.environ.get("OT_RT_HOST_PATHS", "tools physical/common_flow rtl/
 # RT/current, RT/<sha12> and RT/<sha12>.manifest.json resolve for every caller unchanged.  Older versions stay where they are; prune removes a
 # symlinked version together with its target.
 HOST_DATA = dict(x.split("=", 1) for x in os.environ.get("OT_RT_HOST_DATA", "").split() if "=" in x)
-GEN_SMOKE_HOSTS = os.environ.get("OT_RT_GEN_SMOKE_HOSTS", "epyc8 intel1 epyc7 epyc11").split()   # tried in order: the first one reached judges
+GEN_SMOKE_HOSTS = os.environ.get("OT_RT_GEN_SMOKE_HOSTS", "epyc8 intel1 epyc7").split()   # tried in order: the first one reached judges
 SPARSE = os.environ.get("MQ_SPARSE", "/*,!/*/,/tools/,/physical/common_flow/,/rtl/lib/,/rtl/common/").split(",")
 SMOKE_TESTS = os.environ.get("OT_RT_SMOKE_TESTS", "tools/autopilot/test_kit_wave.py").split()
 LEGACY = [p for p in os.environ.get("OT_RT_LEGACY", "/srv/opentallas-scratch2/claude/kw38/rt").split() if p]
@@ -80,7 +84,39 @@ def free_gb(path):
 SCRIPT_RE = re.compile(r"(?:^|\s)(/[^\s'\"]+\.(?:sh|py|tcl|json|cfg))(?=\s|$)")
 
 
-def live_reference_text(proc="/proc", admit_logs=("/var/tmp/ot-heavy/admit.log",), max_script=2_000_000, tail_lines=800):
+def docker_text(timeout=60):
+    """env, labels (ot.unit ...), command and mounts of every running container (`docker ps` + `docker inspect`).  No docker binary -> "".  A docker that fails to
+    answer raises (the caller turns it into RT_PINS_UNREADABLE: prune must keep more, never less)"""
+    import shutil
+    if not shutil.which("docker"):
+        return ""
+    r = S.run(["docker", "ps", "-q"], capture_output=True, text=True, timeout=timeout)
+    if r.returncode:
+        raise RuntimeError(f"docker ps rc={r.returncode}: {r.stderr.strip()[:120]}")
+    ids = r.stdout.split()
+    if not ids:
+        return ""
+    r = S.run(["docker", "inspect", "--format", "{{.Name}} {{json .Config.Env}} {{json .Config.Labels}} {{json .Config.Cmd}} {{json .Mounts}}", *ids],
+              capture_output=True, text=True, timeout=timeout)
+    if r.returncode:
+        raise RuntimeError(f"docker inspect rc={r.returncode}: {r.stderr.strip()[:120]}")
+    return r.stdout
+
+
+def oth_unit_text(timeout=60):
+    """ExecStart / Environment of the user's oth-* units (ot-heavy scopes and services), best effort (no user bus -> "")"""
+    try:
+        r = S.run(["systemctl", "--user", "list-units", "--all", "--no-legend", "--plain", "oth-*"], capture_output=True, text=True, timeout=timeout)
+        names = [l.split()[0] for l in r.stdout.splitlines() if l.split()] if r.returncode == 0 else []
+        if not names:
+            return ""
+        return S.run(["systemctl", "--user", "show", "-p", "ExecStart", "-p", "Environment", "-p", "Description", *names], capture_output=True, text=True, timeout=timeout).stdout
+    except (OSError, S.SubprocessError) as e:
+        log(f"PRUNE proc: oth units unreadable ({type(e).__name__}); running ones are still covered by their processes")
+        return ""
+
+
+def live_reference_text(proc="/proc", admit_logs=("/var/tmp/ot-heavy/admit.log",), max_script=2_000_000, tail_lines=800, docker=None):
     """COORD 11-17 (S81-DIE-R3's D6z launch died: the epyc8 prune removed rt/24c7347cc887, which its launch script pinned): everything that can still NAME an rt/<sha> and run later --
     every process command line (queued ot-run clients, armed waiters `bash -c 'while pgrep ..; do sleep; done; python3 rt/<sha>/..'`, running jobs), their working directories, the
     targets of their open files, the CONTENT of the script files their command lines name (<= 2 MB), and the recent admission log (commands of ot-heavy units admitted or queued).
@@ -96,6 +132,8 @@ def live_reference_text(proc="/proc", admit_logs=("/var/tmp/ot-heavy/admit.log",
             continue
         out.append(cmd)
         try: out.append(os.readlink(os.path.join(base, "cwd")))
+        except OSError: pass
+        try: out.append(os.readlink(os.path.join(base, "exe")))
         except OSError: pass
         try:       # DISK-RECLAIM 11-25: the environment names rt/<sha> too; only those tokens, a bare 12-digit match in an env value must not pin a snapshot
             out += sorted({"rt/" + t for t in RT_TOKEN.findall(open(os.path.join(base, "environ"), "rb").read().decode(errors="replace"))})
@@ -119,6 +157,13 @@ def live_reference_text(proc="/proc", admit_logs=("/var/tmp/ot-heavy/admit.log",
         try: out += open(lg, errors="replace").read().splitlines()[-tail_lines:]
         except OSError: pass
     out.append(recent_launch_text())
+    if (proc == "/proc") if docker is None else docker:     # containers (ot.unit labels, env) and oth-* units: only for the real /proc
+        try:
+            out.append(docker_text())
+        except Exception as e:
+            log(f"PRUNE proc: docker unreadable: {type(e).__name__}: {e}; prune run skipped")
+            out.append(RT_PINS_UNREADABLE)
+        out.append(oth_unit_text())
     return "\n".join(dict.fromkeys(out))      # identical command lines / cwds / fd targets once
 
 
@@ -158,6 +203,30 @@ def private_spec_text(roots=None, now=None, max_age_h=None):
     return "\n".join(t)
 
 
+PERMIT_MAX_AGE_H = float(os.environ.get("OT_RT_PERMIT_MAX_AGE_H", "72"))
+
+
+def permit_text(roots=None, now=None, max_age_h=None):
+    """P-RUNTIME-MANIFEST b10 (prune removed rt 7a4ba2b79cff while a staged W12f permit named it): staged permit files
+    (autopilot/*/permit*/ dirs, autopilot/*/*permit*.json|sh|py, lanes/handoff/*permit*) modified within OT_RT_PERMIT_MAX_AGE_H name the rt their apply will run"""
+    now = time.time() if now is None else now
+    max_age_h = PERMIT_MAX_AGE_H if max_age_h is None else max_age_h
+    t = []
+    for r in (roots if roots is not None else (COORD, HUB_COORD)):
+        r = Path(r)
+        fs = []
+        for pat in ("autopilot/*/permit*/**/*", "autopilot/*/*permit*", "lanes/handoff/*permit*"):
+            fs.extend(r.glob(pat))
+        for f in fs:
+            try:
+                st = f.stat()
+                if f.is_file() and now - st.st_mtime <= max_age_h * 3600 and st.st_size <= 4_000_000:
+                    t.append(f.read_text(errors="replace"))
+            except OSError:
+                pass
+    return "\n".join(t)
+
+
 def named_in(name, text):
     """a snapshot is named when its 12-hex name occurs in text, or an rt/<hex> / tools_sha / gen_tools_pin value of 8..40 hex is a prefix of it or
     starts with it (kit_wave tools_sha / gen_tools_pin may be a full 40-hex sha or a short one)"""
@@ -169,12 +238,389 @@ def named_in(name, text):
     return False
 
 
+MATERIALIZE_KEEP_H = float(os.environ.get("OT_RT_MATERIALIZE_KEEP_H", "48"))   # `materialize` leaves RT/<name>.materialized: prune keeps that snapshot this long
+
+
+def materialized_fresh(root, name, now_ts=None, hours=None):
+    """True while RT/<name>.materialized (written by `ot-tools-sync materialize`) is younger than OT_RT_MATERIALIZE_KEEP_H"""
+    hours = MATERIALIZE_KEEP_H if hours is None else hours
+    try:
+        return (time.time() if now_ts is None else now_ts) - (Path(root) / f"{name}.materialized").stat().st_mtime < hours * 3600
+    except OSError:
+        return False
+
+
 MIN_KEEP = 3          # the newest three snapshots stay whatever OT_RT_KEEP says (a rollback of the runtime must always be possible)
 
 
 # DISK-RECLAIM 11-25: only the CURRENT cut's pins (kit_wave.json, the tool-skew pins, tree switches) name a snapshot; the caches and histories
 # (flow_manifest_cache.json, kit_wave_state.json, state.json, WATCHDOG.state.json) name every snapshot ever used and kept 59 + 31 + 6 of epyc2's 194 alive
 COORD_REF_JSON = tuple(os.environ.get("OT_RT_COORD_JSON", "autopilot/kit_wave.json,autopilot/kit_wave_tool_skew.json,lanes/handoff/tree_switch_*.json").split(","))
+
+
+PINS_LIVE_REL = "autopilot/rt_pins_live.json"
+PINS_LIVE_MAX_AGE_H = float(os.environ.get("OT_RT_PINS_LIVE_MAX_AGE_H", "2"))
+RT_PINS_UNREADABLE = "RT-PINS-LIVE-UNREADABLE"
+PINS_LIVE_NOTE = ["none"]         # what the last pins_live_text read: "N rts (file age Xs)" / "none" / "stale ..." / "unreadable"
+
+
+def pins_live_text(roots=None, now=None, max_age_h=None):
+    """RT-PINS-LIVE: kit_wave writes autopilot/rt_pins_live.json each tick = the rt snapshots live work needs (the bind of record's stamp rt, the
+    tools_rt / gen_pins rt of live rows) that no cut json names.  -> the 12-hex names, one per line ("" when no file or older than OT_RT_PINS_LIVE_MAX_AGE_H
+    (2 h), so a dead writer cannot pin for ever).  Read-only and fail-open: a file that exists but cannot be read or parsed -> RT_PINS_UNREADABLE, which
+    makes prune skip the run (prune must keep more, never less)."""
+    now = time.time() if now is None else now
+    max_age_h = PINS_LIVE_MAX_AGE_H if max_age_h is None else max_age_h
+    names = []
+    PINS_LIVE_NOTE[0] = "none"
+    for r in (roots if roots is not None else (COORD, HUB_COORD)):
+        f = Path(r) / PINS_LIVE_REL
+        try:
+            if not f.exists():
+                continue
+            st = f.stat()
+            doc = json.loads(f.read_text())
+            rts = doc["rts"]
+            if not isinstance(rts, list):
+                raise ValueError("rts is not a list")
+            if now - st.st_mtime > max_age_h * 3600:
+                PINS_LIVE_NOTE[0] = f"stale (file age {now - st.st_mtime:.0f}s), ignored"
+                continue
+            got = [n for n in rts if isinstance(n, str) and re.fullmatch(r"[0-9a-f]{12}", n)]
+            names += got
+            PINS_LIVE_NOTE[0] = f"{len(set(got))} rts (file age {now - st.st_mtime:.0f}s)"
+        except Exception:
+            PINS_LIVE_NOTE[0] = "unreadable"
+            return RT_PINS_UNREADABLE
+    return "\n".join(sorted(set(names)))
+
+
+def pins_live_log(from_hub=False):
+    """one line per prune run: how many names came from rt_pins_live (a build host's text comes from the hub, so it cannot say)"""
+    log("PRUNE pins_live " + ("from hub text" if from_hub else PINS_LIVE_NOTE[0]))
+
+
+# P-RUNTIME-MANIFEST SAFETY FIX (COORD 11-29 00:35; HEAD-TAPMODEL's gate failed HELPER_MISSING: rt/180574c46c04 was pruned while a W13s-lineage bind and
+# HEAD's form script still named it).  Prune now also keeps every rt named by (a) ARMED units, (b) coord scripts / plans, (d) LEASES.  (c) running kits stay
+# covered by live_reference_text.  Every new source fails safe: unreadable -> RT_PINS_UNREADABLE -> that prune run is skipped (log `PRUNE refs unreadable: ...`).
+#   (a) armed: every file under /run/user/<uid>/systemd/transient and ~/.config/systemd/user, every unit `systemctl --user list-units --all` lists (via
+#       `systemctl --user cat`), every `at` job: the unit text, plus the text (<= 1 MB, one level) of each script its ExecStart/Exec* line names.
+#   (b) coord: ~/coord/autopilot/**/*.sh|*.py|*.json|*.tsv and lanes/handoff/** modified in the last OT_RT_REFS_DAYS (7) days, newest 5000 files, first
+#       1 MB of each, never *.log / tick_stack/log.txt / *.gz.
+#   (d) lease: ~/coord/autopilot/rt_leases.tsv, one line per hold: `rt12<TAB>owner<TAB>until_epoch<TAB>why` ('#' lines ignored).  The rt stays until
+#       `until_epoch` has passed (a line with an unparsable until holds for ever).  A lane holds an rt by appending a line.
+# Only rt-ish contexts count (rt/<hex>, /rt/<hex>, tools_sha, tools_rt, gen_tools_pin, OT_*RT*=, REBIND(_RT)?[=:]), so an ordinary commit sha in text pins nothing.
+RT_CTX = re.compile(r"(?:rt/|tools_sha\W{1,6}|tools_rt\W{1,6}|gen_tools_pin\W{1,6}|OT_\w*RT\w*\W{1,3}(?:\S*/)?|REBIND(?:_RT)?\W{1,3}(?:\S*/)?)([0-9a-f]{8,40})(?![0-9a-f])")
+REFS_DAYS = float(os.environ.get("OT_RT_REFS_DAYS", "7"))
+REFS_MAX_FILES = int(os.environ.get("OT_RT_REFS_MAX_FILES", "5000"))
+REFS_MAX_BYTES = 1_000_000
+LEASES_REL = "autopilot/rt_leases.tsv"
+EXEC_SCRIPT_RE = re.compile(r"(/[^\s'\"=;]+\.(?:sh|py|tcl|json|cfg))")
+
+
+def rt_names_in(text):
+    """the rt-ish 8..40-hex tokens of text, as a set (only the contexts of RT_CTX)"""
+    return set(RT_CTX.findall(text))
+
+
+def _read_cap(path, cap=REFS_MAX_BYTES):
+    """text of a file (first cap bytes); a vanished file -> ""; strict: a file larger than cap or unreadable raises (prune must keep more, never less)"""
+    try:
+        with open(path, "rb") as fh:
+            b = fh.read(cap + 1)
+    except FileNotFoundError:
+        return ""
+    return b[:cap].decode(errors="replace")
+
+
+def _unit_and_scripts(text):
+    """a unit's text plus the text of every script its lines name (one level)"""
+    out = [text]
+    for m in dict.fromkeys(EXEC_SCRIPT_RE.findall(text)):
+        if os.path.isfile(m):
+            out.append(_read_cap(m))
+    return "\n".join(out)
+
+
+def armed_names(unit_dirs=None, systemctl=True, at=True):
+    """(a): rt names of armed units: transient / user unit files, loaded units, `at` jobs, plus the scripts they run"""
+    uid = os.getuid()
+    dirs = unit_dirs if unit_dirs is not None else [f"/run/user/{uid}/systemd/transient", str(HOME / ".config/systemd/user")]
+    names = set()
+    for d in dirs:
+        if not os.path.isdir(d):
+            continue
+        for dp, _dn, fn in os.walk(d):
+            for f in fn:
+                names |= rt_names_in(_unit_and_scripts(_read_cap(os.path.join(dp, f))))
+    if systemctl:
+        try:
+            r = S.run(["systemctl", "--user", "list-units", "--all", "--no-legend", "--plain"], capture_output=True, text=True, timeout=60)
+            units = [l.split()[0] for l in r.stdout.splitlines() if l.split() and re.search(r"\.(service|timer|path|socket)$", l.split()[0])] if r.returncode == 0 else []
+            if units:
+                cat = S.run(["systemctl", "--user", "cat", *units], capture_output=True, text=True, timeout=120).stdout
+                names |= rt_names_in(_unit_and_scripts(cat))
+        except (OSError, S.SubprocessError):
+            pass                    # no user bus on this host: the unit files above are the primary source
+    if at:
+        try:
+            q = S.run(["atq"], capture_output=True, text=True, timeout=30).stdout
+            for l in q.splitlines():
+                if l.split() and l.split()[0].isdigit():
+                    names |= rt_names_in(_unit_and_scripts(S.run(["at", "-c", l.split()[0]], capture_output=True, text=True, timeout=30).stdout))
+        except (OSError, S.SubprocessError):
+            pass
+    return names
+
+
+def coord_names(roots=None, now=None, days=None, max_files=None):
+    """(b): rt names in coord scripts / plans of the last REFS_DAYS days"""
+    now = time.time() if now is None else now
+    days = REFS_DAYS if days is None else days
+    max_files = REFS_MAX_FILES if max_files is None else max_files
+    files = {}
+    for r in dict.fromkeys(os.path.realpath(x) for x in (roots if roots is not None else (COORD, HUB_COORD))):
+        for sub, exts in (("autopilot", (".sh", ".py", ".json", ".tsv")), ("lanes/handoff", None)):
+            for dp, _dn, fn in os.walk(os.path.join(r, sub)):
+                for f in fn:
+                    if f.endswith((".log", ".gz")) or (exts and not f.endswith(exts)):
+                        continue
+                    p = os.path.join(dp, f)
+                    if p.endswith("tick_stack/log.txt"):
+                        continue
+                    try:
+                        mt = os.stat(p).st_mtime
+                    except FileNotFoundError:
+                        continue
+                    if now - mt <= days * 86400:
+                        files[p] = mt
+    newest = sorted(files, key=files.get, reverse=True)[:max_files]
+    names = set()
+    for p in newest:
+        names |= rt_names_in(_read_cap(p))
+    return names
+
+
+def lease_names(roots=None, now=None):
+    """(d): rts held by ~/coord/autopilot/rt_leases.tsv lines whose until_epoch has not passed"""
+    now = time.time() if now is None else now
+    names = set()
+    for r in (roots if roots is not None else (COORD, HUB_COORD)):
+        f = Path(r) / LEASES_REL
+        if not f.exists():
+            continue
+        for line in _read_cap(f, cap=4_000_000).splitlines():
+            c = line.split("\t")
+            if not line.strip() or line.lstrip().startswith("#") or not re.fullmatch(r"[0-9a-f]{12}", c[0].strip()):
+                continue
+            try:
+                until = float(c[2])
+            except (IndexError, ValueError):
+                until = float("inf")
+            if until > now:
+                names.add(c[0].strip())
+    return names
+
+
+REFS_BUDGET_S = float(os.environ.get("OT_RT_REFS_BUDGET_S", "60"))        # the whole refs scan (all sources) on one host; over it -> unreadable -> this prune run is skipped
+KIT_DAYS = float(os.environ.get("OT_RT_KIT_DAYS", "3"))
+KIT_MAX_FILES = int(os.environ.get("OT_RT_KIT_MAX_FILES", "5000"))
+LANE_DAYS = float(os.environ.get("OT_RT_LANE_DAYS", "3"))
+LANE_MAX_FILES = int(os.environ.get("OT_RT_LANE_MAX_FILES", "20000"))
+BIND_MAX_DIRS = int(os.environ.get("OT_RT_BIND_MAX_DIRS", "200"))
+KIT_STAMP_RE = re.compile(r"^(?:\.rt_launch_ok|\.?rt_pin.*|kit_env_provenance\.json|.*stamp.*)$", re.I)
+BIND_STAMP_RE = re.compile(r"^(?:bind_tool|tree_precheck|provenance_\w+|bind_stamp\w*|\w*stamp\w*|rt_pin\w*)\.(?:json|txt|sh|env)$", re.I)
+KIT_SKIP_DIRS = {"tools", "physical", "results", "rtl", "assets", "lat", "core_pins", "native_domains", "reports", "logs", "work", "__pycache__", ".git"}
+LANE_SKIP_DIRS = {"wt", "venv", ".venv", ".git", "node_modules", "__pycache__"}
+SCAN_STATS = {}                    # source -> text of the last scan's counters (files read, caps hit); the `PRUNE refs:` line prints it
+
+
+def _past(deadline, what):
+    if deadline is not None and time.time() > deadline:
+        raise TimeoutError(f"{what} scan exceeded OT_RT_REFS_BUDGET_S")
+
+
+def kit_roots(rt=None):
+    """kit run roots: OT_RT_KIT_ROOTS, else <claude>/kit-wave, <claude>/kw*/runs/*/kit-wave and the work_root of coord kit_wave.json"""
+    env = os.environ.get("OT_RT_KIT_ROOTS")
+    if env is not None:
+        return [Path(x) for x in env.split() if x]
+    base = Path(rt if rt is not None else RT).parent
+    out = [base / "kit-wave", *sorted(base.glob("kw*/runs/*/kit-wave"))]
+    for r in dict.fromkeys((COORD, HUB_COORD)):
+        f = Path(r) / "autopilot/kit_wave.json"
+        if f.exists():
+            wr = json.loads(_read_cap(f, cap=64_000_000)).get("work_root")
+            if isinstance(wr, str) and wr.startswith("/"):
+                out.append(Path(wr))
+    return [p for p in dict.fromkeys(out) if p.is_dir()]
+
+
+def kit_names(roots=None, now=None, days=None, max_files=None, deadline=None):
+    """(e) running / recent kits: the rt each kit dir's launch stamp (.rt_launch_ok, rt_pin*, *stamp*) and each gen/<item>/kit_env_provenance.json names
+    (rt, pin_rt, wave_tools_rt, tools_sha), for stamps modified in the last OT_RT_KIT_DAYS (3) days; newest OT_RT_KIT_MAX_FILES (5000) files"""
+    now = time.time() if now is None else now
+    days = KIT_DAYS if days is None else days
+    max_files = KIT_MAX_FILES if max_files is None else max_files
+    found = {}
+    for r in (roots if roots is not None else kit_roots()):
+        r = str(r)
+        for dp, dn, fn in os.walk(r):
+            _past(deadline, "kits")
+            dn[:] = [x for x in dn if x not in KIT_SKIP_DIRS and not os.path.islink(os.path.join(dp, x))]
+            if dp[len(r):].count(os.sep) >= 9:
+                dn[:] = []
+            if os.path.basename(dp) == "gen":                       # gen/<item>/kit_env_provenance.json: look one level down, never into the gen tree
+                cand = [os.path.join(dp, x, "kit_env_provenance.json") for x in dn] + [os.path.join(dp, f) for f in fn if KIT_STAMP_RE.match(f)]
+                dn[:] = []
+            else:
+                cand = [os.path.join(dp, f) for f in fn if KIT_STAMP_RE.match(f)]
+            for p in cand:
+                try:
+                    mt = os.stat(p).st_mtime
+                except OSError:
+                    continue
+                if now - mt <= days * 86400:
+                    found[p] = mt
+    newest = sorted(found, key=found.get, reverse=True)
+    note = f"kits={len(newest)} files"
+    if len(newest) > max_files:
+        note += f" (cap {max_files}: {len(newest) - max_files} older stamps not read)"
+        log(f"PRUNE refs cap: kits {len(newest)} stamp files, reading the newest {max_files}")
+        newest = newest[:max_files]
+    SCAN_STATS["kits"] = note
+    names = set()
+    for p in newest:
+        names |= rt_names_in(_read_cap(p, cap=300_000))
+    return names
+
+
+def _bind_dirs(doc):
+    """directories a die row of kit_wave.json names under a *bind* key (bind_out, bind_copy_of_record, ...; `_prev_` history keys excluded), and the
+    bind_of_record sidecar dir next to each die's plan"""
+    dirs, files = [], []
+
+    def walk(o, k=""):
+        if isinstance(o, dict):
+            for kk, v in o.items():
+                walk(v, kk)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v, k)
+        elif isinstance(o, str) and o.startswith("/") and "bind" in k and "prev" not in k:
+            (dirs if os.path.isdir(o) else files).append(o)
+
+    for die in (doc.get("dies") or {}).values():
+        if not isinstance(die, dict):
+            continue
+        walk({k: v for k, v in die.items() if "bind" in k})
+        walk({"kit_rtl": {k: v for k, v in (die.get("kit_rtl") or {}).items() if "bind" in k}})
+        pl = die.get("plan")
+        if isinstance(pl, str) and pl.startswith("/"):
+            dirs.append(os.path.join(os.path.dirname(pl), "bind_of_record"))
+    return list(dict.fromkeys(dirs)), list(dict.fromkeys(files))
+
+
+def bind_names(roots=None, max_dirs=None, deadline=None):
+    """(b) bound plans: the stamps (bind_tool.json tools_sha, tree_precheck.json, provenance_*.json, *stamp*) inside every bind dir the live kit_wave.json rows name
+    (bind_out, bind_copy_of_record postbind trees, plan_of_record/bind_of_record).  An unparsable kit_wave.json -> raises (prune skipped)."""
+    max_dirs = BIND_MAX_DIRS if max_dirs is None else max_dirs
+    names = set(); dirs = []; files = []
+    for r in (roots if roots is not None else (COORD, HUB_COORD)):
+        f = Path(r) / "autopilot/kit_wave.json"
+        if f.exists():
+            d, fl = _bind_dirs(json.loads(_read_cap(f, cap=64_000_000)))
+            dirs += d; files += fl
+    dirs = list(dict.fromkeys(dirs)); files = list(dict.fromkeys(files))
+    note = f"binds={len(dirs)} dirs"
+    if len(dirs) > max_dirs:
+        note += f" (cap {max_dirs})"
+        log(f"PRUNE refs cap: binds {len(dirs)} dirs, reading {max_dirs}")
+        dirs = dirs[:max_dirs]
+    SCAN_STATS["binds"] = note
+    for d in dirs:
+        _past(deadline, "binds")
+        try:
+            ents = os.listdir(d)
+        except FileNotFoundError:
+            continue
+        for e in ents:
+            if BIND_STAMP_RE.match(e) and os.path.isfile(os.path.join(d, e)):
+                names |= rt_names_in(_read_cap(os.path.join(d, e), cap=300_000))
+    for f in files:
+        if os.path.isfile(f):
+            names |= rt_names_in(_read_cap(f, cap=300_000))
+    return names
+
+
+def lane_names(root=None, now=None, days=None, max_files=None, deadline=None, depth=4):
+    """(d) lane private specs: <claude>/*/ files *.json|*.sh|*.env (<= 3 levels under the lane dir, modified in the last OT_RT_LANE_DAYS (3) days, first 1 MB, newest OT_RT_LANE_MAX_FILES)
+    -- the specs, probe scripts and admission bundles lanes launch with, which name the rt a run will use (29 private-spec rts were pruned before this)"""
+    now = time.time() if now is None else now
+    days = LANE_DAYS if days is None else days
+    max_files = LANE_MAX_FILES if max_files is None else max_files
+    root = str(Path(root) if root is not None else Path(RT).parent)
+    skip = LANE_SKIP_DIRS | {Path(RT).name}
+    found = {}; skipped = 0
+
+    def scan(d, lvl):
+        nonlocal skipped
+        _past(deadline, "lanes")
+        try:
+            it = list(os.scandir(d))
+        except OSError:
+            skipped += 1
+            return
+        for e in it:
+            try:
+                if e.is_symlink():
+                    continue
+                if e.is_dir(follow_symlinks=False):
+                    if lvl < depth and e.name not in skip:
+                        scan(e.path, lvl + 1)
+                elif e.name.endswith((".json", ".sh", ".env")):
+                    mt = e.stat(follow_symlinks=False).st_mtime
+                    if now - mt <= days * 86400:
+                        found[e.path] = mt
+            except OSError:
+                continue
+
+    scan(root, 1)
+    newest = sorted(found, key=found.get, reverse=True)
+    note = f"lanes={len(newest)} files, {skipped} dirs unreadable"
+    if len(newest) > max_files:
+        note += f" (cap {max_files}: {len(newest) - max_files} older not read)"
+        log(f"PRUNE refs cap: lanes {len(newest)} files, reading the newest {max_files}")
+        newest = newest[:max_files]
+    SCAN_STATS["lanes"] = note
+    names = set()
+    for p in newest:
+        _past(deadline, "lanes")
+        names |= rt_names_in(_read_cap(p))
+    return names
+
+
+def refs_text(sources=("armed", "coord", "leases", "kits", "binds", "lanes"), **kw):
+    """-> text of `rt/<name>` lines for the armed / coord / lease / kit-stamp / bind-stamp / lane-spec sources; any failure (read error, over OT_RT_REFS_BUDGET_S)
+    -> RT_PINS_UNREADABLE (prune skips the run) and a log line"""
+    t0 = time.time(); deadline = t0 + REFS_BUDGET_S
+    fns = {"armed": lambda a: armed_names(**a), "coord": lambda a: coord_names(**a), "leases": lambda a: lease_names(**a),
+           "kits": lambda a: kit_names(**a, deadline=deadline), "binds": lambda a: bind_names(**a, deadline=deadline),
+           "lanes": lambda a: lane_names(**a, deadline=deadline)}
+    got = {k: set() for k in fns}
+    SCAN_STATS.clear()
+    try:
+        for k, fn in fns.items():
+            if k in sources:
+                got[k] = fn(kw.get(k, {}))
+                _past(deadline, k)
+    except Exception as e:
+        log(f"PRUNE refs unreadable: {type(e).__name__}: {e}")
+        return RT_PINS_UNREADABLE
+    allnames = set().union(*got.values())
+    log(f"PRUNE refs: {len(allnames)} names (armed {len(got['armed'])}, coord {len(got['coord'])}, leases {len(got['leases'])}, kits {len(got['kits'])}, "
+        f"binds {len(got['binds'])}, lanes {len(got['lanes'])}; {'; '.join(SCAN_STATS.values()) or 'no file scans'}; {time.time() - t0:.1f}s)")
+    return "\n".join("rt/" + n for n in sorted(allnames))
 
 
 def names_in_use_text():
@@ -189,6 +635,11 @@ def names_in_use_text():
         except Exception: pass
     try: t += "\n" + private_spec_text()
     except Exception: pass
+    try: t += "\n" + permit_text()
+    except Exception: pass
+    try: t += "\n" + pins_live_text()
+    except Exception: t += "\n" + RT_PINS_UNREADABLE
+    t += "\n" + refs_text()                      # armed units / coord scripts / leases (fail safe: unreadable -> RT_PINS_UNREADABLE)
     try: t += "\n" + live_reference_text()       # the hub's own queued / armed ot-run clients name the rt/<sha> a build host will run: sent to the hosts with the pins
     except Exception: pass
     return t
@@ -301,10 +752,25 @@ def _prune_snapshots_locked(root, keep, protect, text, rm):
     snaps = sorted((d for d in root.iterdir() if re.fullmatch(r"[0-9a-f]{12}", d.name) and d.is_dir() and (not d.is_symlink() or _data_target(d))),
                    key=lambda d: d.stat().st_mtime, reverse=True)
     cur = current(root)
-    stay = {d.name for d in snaps[:keep]} | {cur, *protect}
+    stay = {d.name for d in snaps[:keep]} | {cur, *protect} | {d.name for d in snaps if materialized_fresh(root, d.name)}
+    try:                                                                    # TOOL-RELEASE: the candidate and the snapshot it is judged against
+        stay.add(os.readlink(root / "candidate"))
+    except OSError:
+        pass
+    try:
+        stay.update(v for k, v in json.loads((root / ".qualify.json").read_text()).items() if k in ("cand", "ref"))
+    except (OSError, ValueError, AttributeError):
+        pass
+    from_hub = text is not None
     text = names_in_use_text() if text is None else text
+    pins_live_log(from_hub)
+    if from_hub:                                                            # this host's own armed units, kit stamps and lane specs (the hub text cannot see them)
+        text = text + "\n" + refs_text(sources=("armed", "kits", "lanes"))
     try: text = text + "\n" + live_reference_text()                    # this host's own processes, queued units and armed waiters too (on a build host `text` came from the hub)
     except Exception: pass
+    if RT_PINS_UNREADABLE in text:
+        log(f"{root} prune skipped: a reference source (rt_pins_live / refs scan / docker) exists but cannot be read")
+        return []
     gone = []
     for d in snaps:
         if d.name in stay or d.name == current(root) or named_in(d.name, text) or in_use(d):
@@ -321,6 +787,7 @@ def _prune_snapshots_locked(root, keep, protect, text, rm):
                 (Path(root) / f"{tgt.name if tgt else d.name}.manifest.json").unlink(missing_ok=True)
                 if tgt:                                                     # RT-HOST-DATA-MAN-1124: its manifest lives on the data disk too
                     (tgt.parent / f"{tgt.name}.manifest.json").unlink(missing_ok=True)
+            (Path(root) / f"{d.name}.materialized").unlink(missing_ok=True)
             gone.append(d.name)
         except Exception as e:
             log(f"prune {d.name} failed: {e}")
@@ -392,22 +859,44 @@ def sha12(s):
     return s[:12]
 
 
-def in_use(path):
-    """pids whose cmdline / cwd / open files name the dir (resolved)"""
-    alias = str(path).rstrip("/")                          # RT-HOST-DATA-1124: a symlinked version is named by its RT path or its data path
-    path = os.path.realpath(path)
-    pids = []
-    for d in os.listdir("/proc"):
+_PROC_CACHE = {}
+
+
+def proc_texts(proc="/proc", ttl=10.0):
+    """[(pid, text)] one per live process: its command line, environment, cwd (resolved), exe, and the targets of its open files.  Cached for `ttl` s for the real /proc
+    (a prune asks once per snapshot)"""
+    c = _PROC_CACHE.get(proc)
+    if proc == "/proc" and c and time.time() - c[0] < ttl:
+        return c[1]
+    out = []
+    for d in os.listdir(proc):
         if not d.isdigit():
             continue
+        b = os.path.join(proc, d)
         try:
-            cmd = open(f"/proc/{d}/cmdline", "rb").read().replace(b"\0", b" ").decode(errors="replace")
-            cwd = os.path.realpath(f"/proc/{d}/cwd")
+            parts = [open(os.path.join(b, "cmdline"), "rb").read().replace(b"\0", b" ").decode(errors="replace")]
         except OSError:
             continue
-        if path in cmd or alias in cmd or cwd == path or cwd.startswith(path + "/"):
-            pids.append(int(d))
-    return pids
+        for f in ("cwd", "exe"):
+            try: parts.append(os.path.realpath(os.path.join(b, f)))
+            except OSError: pass
+        try: parts.append(open(os.path.join(b, "environ"), "rb").read().replace(b"\0", b"\n").decode(errors="replace"))
+        except OSError: pass
+        try:
+            for f in os.listdir(os.path.join(b, "fd")):
+                try: parts.append(os.readlink(os.path.join(b, "fd", f)))
+                except OSError: pass
+        except OSError: pass
+        out.append((int(d), "\n".join(parts)))
+    _PROC_CACHE[proc] = (time.time(), out)
+    return out
+
+
+def in_use(path, proc="/proc"):
+    """pids whose cmdline / environ / cwd / exe / open files name the dir (resolved or as given)"""
+    alias = str(path).rstrip("/")                          # RT-HOST-DATA-1124: a symlinked version is named by its RT path or its data path
+    path = os.path.realpath(path)
+    return [pid for pid, t in proc_texts(proc) if path in t or alias in t]
 
 
 def flip(root, name):
@@ -470,21 +959,202 @@ def smoke(d, tests=True):
     return bad
 
 
+# ---------------------------------------------------------------- replay gate (SHARED-CODE draft: each rt/current move is gated on a fixed fast test subset)
+# The follower replays REPLAY_TESTS against the CANDIDATE snapshot RT/<sha12> before it flips.  Nothing is written into the (immutable) snapshot:
+# no bytecode, no cache provider, basetemp under MQ/replay-tmp.  Fail-closed only on a real test failure (pytest rc 1); a timeout, a missing
+# interpreter or a pytest internal error fails OPEN with a WARN.  A failing sha keeps the old current, posts ONE NEEDS-ACTION line, is retried on
+# the next ticks at most REPLAY_RETRIES times, then stays blocked (a newer main sha is tried normally).  .replay.lock stops two replays stacking.
+REPLAY = os.environ.get("OT_RT_REPLAY", "1") not in ("0", "", "off")
+REPLAY_TESTS = os.environ.get("OT_RT_REPLAY_TESTS", "tools/autopilot/test_publish_gate*.py tools/die_plan/test_row_gate*.py "
+                              "tools/die_plan/test_plan_gate_pre*.py tools/autopilot/test_kit_wave_rt_tools.py tools/autopilot/test_publish_apply.py "
+                              "tools/autopilot/test_shared_code_follow.py").split()
+REPLAY_TIMEOUT_S = float(os.environ.get("OT_RT_REPLAY_TIMEOUT_S", "480"))
+REPLAY_RETRIES = int(os.environ.get("OT_RT_REPLAY_RETRIES", "2"))
+REPLAY_WORKERS = os.environ.get("OT_RT_REPLAY_WORKERS", "16")
+REPLAY_ACTIVE = ContextVar("replay_active", default=False)   # set by follow only: a manual `sync` is not gated
+
+
+def replay_failed_tests(out):
+    """-> failing test ids (and files that failed to collect, no '::') from pytest -rfE output"""
+    ids = []
+    for l in out.splitlines():
+        m = re.match(r"(?:FAILED|ERROR) (\S+)", l)
+        if m and m.group(1) not in ids:
+            ids.append(m.group(1))
+    return ids
+
+
+def _replay_load(f):
+    try:
+        v = json.loads(Path(f).read_text())
+        return v if isinstance(v, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _replay_save(sf, st):
+    try:
+        Path(sf).write_text(json.dumps(st))
+    except OSError:
+        pass
+
+
+def replay_blocked(name, state_file=None, retries=None):
+    """-> note when RT/<name> used up its replay retries (checked before any lock, copy or test), else ''"""
+    e = _replay_load(state_file or (RT / ".replay-state.json")).get(name) or {}
+    retries = REPLAY_RETRIES if retries is None else retries
+    if int(e.get("fails", 0)) > retries:
+        return f"replay blocked on {name}: {e['fails']} failures ({', '.join(e.get('tests', [])[:5])}); waiting for a newer main"
+    return ""
+
+
+def replay_gate(d, name, runner=None, poster=None, state_file=None, lock_file=None, tests=None, timeout_s=None, retries=None,
+                baseline_file=None, cur=None):
+    """-> (verdict, note); verdict: ok | warn (fail-open: timeout/infra, or only failures already failing on current) | busy | fail | blocked.
+    Baseline-tolerant: a test id that already fails on the current snapshot never blocks; only ids NEW against it do, and a whole-file
+    collection error only when that file exists in and collected on current."""
+    import fcntl
+    d = Path(d)
+    sf = Path(state_file or (RT / ".replay-state.json"))
+    bf = Path(baseline_file or (RT / ".replay-baseline.json"))
+    timeout_s = REPLAY_TIMEOUT_S if timeout_s is None else timeout_s
+    retries = REPLAY_RETRIES if retries is None else retries
+    post = poster or (lambda l: run(["bash", POST, ALERT_LANE, l], timeout=120))
+    note = replay_blocked(name, sf, retries)
+    if note:
+        return "blocked", note
+    st = _replay_load(sf)
+    e = st.get(name) or {}
+    lockf = open(lock_file or (RT / ".replay.lock"), "w")
+    try:
+        try:
+            fcntl.flock(lockf, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            return "busy", "another replay is running"
+        pats = tests if tests is not None else REPLAY_TESTS
+
+        def files_of(root):
+            out = []
+            for pat in pats:
+                out += sorted(str(x.relative_to(root)) for x in Path(root).glob(pat) if x.is_file())
+            return out
+
+        files = files_of(d)
+        if not files:
+            return "warn", "replay: no test files found in candidate; skipped (fail-open)"
+        tmp = MQ / "replay-tmp"
+        tmp.mkdir(parents=True, exist_ok=True)
+        env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", TMPDIR=str(tmp))
+        env.pop("PYTHONPATH", None)
+
+        def go(root, fl):
+            cmd = [PY, "-m", "pytest", "-q", "-n", REPLAY_WORKERS, "-p", "no:cacheprovider", "-W", "ignore", f"--basetemp={tmp}/bt", "--tb=line", "-rfE", *fl]
+            return (runner or run)(cmd, cwd=root, timeout=timeout_s, env=env)
+
+        t0 = time.time()
+        p = go(d, files)
+        dt = int(time.time() - t0)
+        out = (p.stdout or "") + (p.stderr or "")
+        rc = p.returncode
+        if rc == 124:
+            msg = f"WARN replay of {name} timed out after {int(timeout_s)}s; flipping anyway (fail-open)"
+            post(msg)
+            return "warn", msg
+        if rc not in (0, 1, 5):
+            msg = f"WARN replay of {name} not run (rc={rc}: {out.strip()[-200:]}); flipping anyway (fail-open)"
+            post(msg)
+            return "warn", msg
+        failed = replay_failed_tests(out) if rc == 1 else []
+        if rc == 1 and not failed:
+            failed = ["(see replay output)"]
+        verdict, note, new = "ok", f"replay ok in {dt}s ({len(files)} files)", []
+        if failed:
+            bl = _replay_load(bf)
+            cur = current() if cur is None else cur
+            base = bl.get(cur) if cur else None
+            if base is None and cur and cur != name:                 # no record for the running snapshot: measure it once, same suite
+                cdir = RT / cur
+                cf = files_of(cdir) if cdir.is_dir() else []
+                if cf:
+                    cp = go(cdir, cf)
+                    if cp.returncode in (0, 5):
+                        base = []
+                    elif cp.returncode == 1:
+                        base = replay_failed_tests((cp.stdout or "") + (cp.stderr or ""))
+                    if base is not None:
+                        bl[cur] = base
+                        _replay_save(bf, bl)
+            if base is None:
+                msg = f"WARN replay of {name}: failures {failed[:6]} but no baseline for current {cur or '-'}; flipping anyway (fail-open)"
+                post(msg)
+                return "warn", msg
+            for i in failed:
+                if i in base:
+                    continue
+                if "::" not in i and not (RT / cur / i).exists():    # a file that is not in current is not breakage of current
+                    continue
+                new.append(i)
+            if not new:
+                verdict = "warn"
+                note = f"WARN replay of {name}: {len(failed)} failing id(s) already failing on current {cur}, not blocking: {', '.join(failed[:6])}"
+        if new:
+            n = int(e.get("fails", 0)) + 1
+            st[name] = {"fails": n, "tests": new[:20], "at": now().isoformat(timespec="seconds")}
+            _replay_save(sf, st)
+            try: lane = commit_lane(name)
+            except Exception: lane = ALERT_LANE                # noqa: BLE001 - the lane lookup never blocks the verdict
+            line = (f"NEEDS-ACTION [OT-TOOLS-SYNC -> {lane}] rt/current replay FAILED on main {name}, current stays {current() or '-'} "
+                    f"(attempt {n}/{retries + 1}): {', '.join(new[:6])}")
+            if n == 1:
+                post(line)
+            if n > retries:
+                post(f"ALERT [OT-TOOLS-SYNC -> COORD] replay gate BLOCKED main {name} after {n} failures: {', '.join(new[:6])}")
+            return "fail", line
+        # passes (clean or only baseline failures): record this sha's failing set as the next baseline; announce recovery once
+        bl = _replay_load(bf)
+        bl[name] = failed
+        for k in list(bl)[:-20]:
+            bl.pop(k)
+        _replay_save(bf, bl)
+        if st:
+            nf = sum(int(v.get("fails", 0)) for v in st.values())
+            post(f"STATE [OT-TOOLS-SYNC] replay ok after {nf} failures: main {name} passes (earlier failing: {', '.join(st)})")
+            _replay_save(sf, {})
+        return verdict, note
+    finally:
+        lockf.close()
+
+
 FLOW_BLOB_DIRS = ("tools/die_plan", "physical/common_flow")
 FLOW_BLOB_DAYS = int(os.environ.get("OT_RT_FLOW_BLOB_DAYS", "30"))
 FLOW_BLOB_REL = "tools/.flow_blobs.json"
+# TOOLLAG-1129 (FABLE-FLOW-0247 1.8, kv_pv_v_pads.py): die-tree scripts are not in the rt; PRE compares a sealed tree's copies with main via this index
+TREE_TOOL_DIRS = ("physical/die_plan",)
+TREE_TOOL_DAYS = int(os.environ.get("OT_RT_TREE_TOOL_DAYS", "14"))
+TREE_TOOL_REL = "tools/.tree_tool_blobs.json"
 
 
-def flow_blobs(full, days=FLOW_BLOB_DAYS):
+def tree_tool_blobs(full, days=TREE_TOOL_DAYS):
+    """{"current": {rel: blob}, "older": {rel: [blobs main had in the last DAYS, not current]}} of the .py/.tcl/.sh under TREE_TOOL_DIRS"""
+    allb = flow_blobs(full, days, dirs=TREE_TOOL_DIRS)
+    cur = {}
+    for ln in git("ls-tree", "-r", full, "--", *TREE_TOOL_DIRS).splitlines():
+        meta, _, rel = ln.partition("\t")
+        if rel.endswith((".tcl", ".py", ".sh")) and meta.split()[1] == "blob":
+            cur[rel] = meta.split()[2]
+    return {"current": cur, "older": {r: [b for b in v if b != cur.get(r)] for r, v in allb.items() if r in cur and len(v) > 1}}
+
+
+def flow_blobs(full, days=FLOW_BLOB_DAYS, dirs=FLOW_BLOB_DIRS):
     """{rel: [git blob ids]} of every .tcl/.py/.sh under FLOW_BLOB_DIRS at `full` plus every version main had in the last `days`:
     kit_flow_refresh.py replaces a kit's verbatim copy of an older version by the current one (COORD 11-18 flow-script class fix)"""
     ext = (".tcl", ".py", ".sh")
     out = {}
-    for ln in git("ls-tree", "-r", full, "--", *FLOW_BLOB_DIRS).splitlines():
+    for ln in git("ls-tree", "-r", full, "--", *dirs).splitlines():
         meta, _, rel = ln.partition("\t")
         if rel.endswith(ext) and meta.split()[1] == "blob":
             out.setdefault(rel, set()).add(meta.split()[2])
-    for ln in git("log", f"--since={days}.days", "--format=", "--raw", "--no-abbrev", "--no-renames", full, "--", *FLOW_BLOB_DIRS,
+    for ln in git("log", f"--since={days}.days", "--format=", "--raw", "--no-abbrev", "--no-renames", full, "--", *dirs,
                   timeout=1200).splitlines():
         if not ln.startswith(":"):
             continue
@@ -513,6 +1183,15 @@ def write_flow_blobs(d, full):
     except Exception as e:                                 # noqa: BLE001
         log(f"flow blob exclude: {type(e).__name__}: {e}")
     (d / FLOW_BLOB_REL).write_text(json.dumps({"sha": full, "days": FLOW_BLOB_DAYS, "blobs": blobs}, sort_keys=True))
+    try:                                                   # TOOLLAG-1129: never blocks the rt version either
+        tt = tree_tool_blobs(full)
+        (d / TREE_TOOL_REL).write_text(json.dumps({"sha": full, "days": TREE_TOOL_DAYS, **tt}, sort_keys=True))
+        with open(ex, "a+") as f:
+            f.seek(0)
+            if "/" + TREE_TOOL_REL not in f.read():
+                f.write("/" + TREE_TOOL_REL + "\n")
+    except Exception as e:                                 # noqa: BLE001
+        log(f"tree tool blob index skipped: {type(e).__name__}: {e}")
 
 
 def set_aside_partial(d, in_use_fn=None, rt=None):
@@ -734,7 +1413,7 @@ def _host_sync_unlocked(host, name, prev, do_flip=True, smoke_here=False, *, onl
     if "HAVE" not in r.stdout:
         link = ["--link-dest", f"{D}/{prev}/"] if prev else []          # a prev that is not on D: rsync warns and copies (first cut on a new D)
         args = ["rsync", "-a", "--relative", "--exclude=__pycache__", *link,
-                "-e", "ssh -o ControlPath=none -o BatchMode=yes", *[f"{RT}/{name}/./{p}" for p in HOST_PATHS],
+                "-e", "ssh -o ConnectTimeout=20 -o ControlPath=none -o BatchMode=yes", *[f"{RT}/{name}/./{p}" for p in HOST_PATHS],
                 f"{host}:{D}/.{name}.partial/"]
         r = run(args, timeout=1800)
         if r.returncode:
@@ -842,6 +1521,9 @@ def prune_build_hosts(pins, hosts=None):
 
     hs = list(dict.fromkeys(HOSTS if hosts is None else hosts))
     if not hs:
+        return
+    if RT_PINS_UNREADABLE in pins:
+        log(f"host prune skipped: {PINS_LIVE_REL} exists but cannot be read")
         return
 
     # Each remote check looks for a 12-character lowercase hex snapshot name
@@ -955,6 +1637,71 @@ def sync(sha, hosts=True, tests=True, latest=False):
         return deliver_rollout(full, prev, hosts, supersedable=True)
 
 
+def materialize_only(shas, hosts=(), runner=None):
+    """NON-FLIPPING: for each sha build RT/<sha12> (materialize + smoke, as `sync` does) and copy it to `hosts` (host_sync with do_flip=False).
+    Never calls flip / follow / prepare_rollout and never changes RT/current.  Each snapshot gets RT/<sha12>.materialized (also on the hosts) so prune
+    keeps it MATERIALIZE_KEEP_H hours.  -> (lines, failed): one line per sha and host: built / present / copied / FAILED <reason>"""
+    lines, failed = [], False
+    for s in shas:
+        try:
+            full = git("rev-parse", f"{s}^{{commit}}").strip()
+        except Exception as e:
+            lines.append(f"{s} FAILED not a commit: {str(e).strip()[:120]}")
+            failed = True
+            continue
+        name = sha12(full)
+        marker = RT / f"{name}.materialized"
+        pre = marker.exists()
+        try:
+            RT.mkdir(parents=True, exist_ok=True)
+            marker.write_text(now().isoformat(timespec="seconds") + "\n")      # BEFORE the build: a prune that runs meanwhile keeps the snapshot
+            d, ok = RT / name, RT / f"{name}.manifest.json"
+            if d.is_dir() and ok.is_file():
+                bad = [(RT / f"{name}.smoke-failed").read_text().strip()[:200]] if (RT / f"{name}.smoke-failed").is_file() else []
+                lines.append(f"{name} hub " + (f"FAILED earlier smoke failure: {bad[0]}" if bad else "present"))
+            else:
+                d = materialize(full)
+                bad = smoke(d)
+                if bad:
+                    (RT / f"{name}.smoke-failed").write_text("\n".join(bad) + "\n")
+                    lines.append(f"{name} hub FAILED smoke: {bad[:3]}")
+                else:
+                    lines.append(f"{name} hub built")
+        except Exception as e:
+            lines.append(f"{name} hub FAILED {type(e).__name__}: {str(e)[:200]}")
+            bad = [str(e)]
+        if bad:
+            if not pre:
+                marker.unlink(missing_ok=True)
+            failed = True
+            continue
+        prev = current()
+        for h in hosts:
+            hm = f"{RT}/{name}.materialized"
+            hpre = False
+            try:
+                had = run(SSH + [h, f"test -f {RT}/{name}.manifest.json"], input="").returncode == 0
+                hpre = run(SSH + [h, f"test -f {hm}"], input="").returncode == 0
+                r = run(SSH + [h, f"mkdir -p {RT} && date -Is > {hm}"], input="")             # BEFORE the copy
+                if r.returncode:
+                    good, note = False, (r.stderr or r.stdout).strip()[:160]
+                elif had:
+                    good, note = True, ""
+                else:
+                    good, note = host_sync(h, name, prev if prev and prev != name else "", do_flip=False)
+                if not good and not hpre:
+                    run(SSH + [h, f"rm -f {hm}"], input="")
+                lines.append(f"{name} {h} " + (("present" if had else "copied") if good else f"FAILED {note}"))
+                failed |= not good
+            except Exception as e:
+                if not hpre:
+                    try: run(SSH + [h, f"rm -f {hm}"], input="")
+                    except Exception: pass
+                lines.append(f"{name} {h} FAILED {type(e).__name__}: {str(e)[:160]}")
+                failed = True
+    return lines, failed
+
+
 def sync_locked(full, hosts=True, tests=True, coalesce=False):
     prev = prepare_rollout(full, hosts, tests, coalesce=coalesce)
     if isinstance(prev, str):
@@ -981,6 +1728,21 @@ def prepare_rollout(full, hosts, tests, coalesce):
         log(note)
         print(note)
         return None
+    if REPLAY and REPLAY_ACTIVE.get() and prev != name:
+        blocked = replay_blocked(name)
+        if blocked:                                           # before any copy or lock: one log line per tick
+            log(blocked)
+            return 6
+    if release_mode() == "gated" and RELEASE_ACTIVE.get() and prev and prev != name:
+        q = load_qual(name)
+        if q is not None or qualify_running():             # TOOL-RELEASE: once a qualification exists or runs, the gate decides first (FABLE review M4)
+            if release_gate(full, name, prev) != "go":
+                return None
+            if (RT / name).is_dir():                       # qualified snapshot: smoke, replay and spec smoke passed before it was qualified
+                flip(RT, name)
+                with open(RT / "history.log", "a") as f:
+                    f.write(f"{now().isoformat(timespec='seconds')} hub current {prev or '-'} -> {name} ({full}) qualified {q.get('verdict')} release gated\n")
+                return prev
     mark_rollout_attempt()
     (RT / ".rollout-complete.json").unlink(missing_ok=True)
     d = materialize(full)
@@ -991,6 +1753,14 @@ def prepare_rollout(full, hosts, tests, coalesce):
             (RT / f"{name}.smoke-failed").write_text("\n".join(bad) + "\n")
             print(f"SMOKE-FAIL rt {name}: {bad[:3]}")
             return 3
+        if REPLAY and REPLAY_ACTIVE.get():
+            rv, rnote = replay_gate(d, name)
+            log(f"{name}: replay {rv}: {rnote[:300]}")
+            if rv == "busy":
+                return None
+            if rv in ("fail", "blocked"):
+                print(rnote)
+                return 6
         if hosts and GEN_SMOKE_HOSTS:                       # FABLE-FLOW-0600 D: smoke the gen-host copy BEFORE anything flips; red = nothing flips (revert)
             verdict, gnote, gh = "infra", "no gen smoke host", "-"
             for gh in GEN_SMOKE_HOSTS:
@@ -1016,9 +1786,12 @@ def prepare_rollout(full, hosts, tests, coalesce):
                 print(f"SPEC-SMOKE-RED rt {name}: {snote[:300]}")
                 return 3
             log(f"{name}: spec smoke {sv}: {snote[:300]}")
+        if release_gate(full, name, prev) != "go":            # TOOL-RELEASE: gated -> qualification started / pending / red: no flip
+            return None
         flip(RT, name)
         with open(RT / "history.log", "a") as f:
-            f.write(f"{now().isoformat(timespec='seconds')} hub current {prev or '-'} -> {name} ({full})\n")
+            f.write(f"{now().isoformat(timespec='seconds')} hub current {prev or '-'} -> {name} ({full})"
+                    f"{' release ' + release_mode() if RELEASE_ACTIVE.get() else ''}\n")
     return prev
 
 
@@ -1060,7 +1833,9 @@ def deliver_rollout(full, prev, hosts, *, supersedable=False):
             temporary.write_text(json.dumps(rollout_receipt(full, hosts)) + "\n")
             temporary.replace(receipt)
     if all(":ok" in n for n in notes) and KEEP > 0:
-        prune_build_hosts(names_in_use_text())
+        pins = names_in_use_text()
+        pins_live_log()
+        prune_build_hosts(pins)
         if AUTO_DEDUPE:
             dedupe_build_hosts()
     if all(":ok" in n for n in notes):
@@ -1267,6 +2042,14 @@ def post_drift(lines):
 
 def status():
     print(f"hub {RT}/current -> {current() or '-'}")
+    try:                                                   # TOOL-RELEASE: the candidate pointer and its qualification
+        cand = os.readlink(RT / "candidate")
+    except OSError:
+        cand = ""
+    if cand:
+        q = load_qual(cand)
+        print(f"hub {RT}/candidate -> {cand} (release {release_mode()}): "
+              + (f"{q.get('verdict')} in {int(q.get('wall_s', 0))} s vs {q.get('ref')}" if q else f"qualifying ({qualify_running() or 'not running'})"))
     for h in HOSTS:
         r = run(SSH + [h, f"readlink {RT}/current || echo -"], input="")
         print(f"{h} -> {r.stdout.strip() or r.stderr.strip()[:80]}")
@@ -1430,6 +2213,291 @@ def catchup_locked(hosts=None, state=None, now_fn=time.time, host_cur=None, fn=N
     return res
 
 
+
+# ---------------------------------------------------------------- release gate (TOOL-RELEASE 11-29, FABLE-INFRA-GAPS G3, OWNER: one shared code base, no pins)
+# Two pointers on one history: every main sha the follower (or the merge hook) would activate first becomes RT/candidate; RT/current moves
+# only to a candidate whose flow regression suite (tools/release/rt_qualify.py + flow_suite.json of the RUNNING snapshot, i.e. the last
+# promoted rt) is GREEN.  One qualification at a time (RT/.qualify.lock, a transient systemd unit so it outlives the oneshot follow / hook
+# unit that starts it); a newer main waits and is qualified next.  The mode is ONE fleet setting in RT/.release-mode (off | shadow | gated;
+# OT_RT_RELEASE only when the file is absent) so the follower and the merge hook can never disagree.  shadow = qualify beside the old direct
+# flip (measurement); gated = flip only a promotable verdict.  A manual `sync --sha` stays ungated (operator action, logged in history.log).
+RELEASE_ENV = os.environ.get("OT_RT_RELEASE", "shadow")
+RELEASE_ACTIVE = ContextVar("release_active", default=False)     # set by follow and the merge hook
+QUALIFIER = Path(os.environ.get("OT_RT_QUALIFIER", Path(__file__).resolve().parents[1] / "release" / "rt_qualify.py"))
+QUALIFY_TIER = "full"
+QUALIFY_INFRA_RETRIES = int(os.environ.get("OT_RT_QUALIFY_INFRA_RETRIES", "2"))
+QUALIFY_MAX_S = int(os.environ.get("OT_RT_QUALIFY_MAX_S", "5400"))          # the whole qualification, copy included (a timeout retry may double a die check)
+QUALIFY_STALE_S = int(os.environ.get("OT_RT_QUALIFY_STALE_S", "5700"))
+RELEASE_LANES = os.environ.get("OT_RT_RELEASE_INTEGRATORS", "S81-INT-R3 HEAD-INT-R3 QC-INT-R3 KV-INT-R3").split()
+RELEASE_MODES = ("off", "shadow", "gated")
+
+
+def release_mode(root=None):
+    try:
+        m = ((root or RT) / ".release-mode").read_text().strip()
+        if m in RELEASE_MODES:
+            return m
+    except OSError:
+        pass
+    return RELEASE_ENV if RELEASE_ENV in RELEASE_MODES else "shadow"
+
+
+def qual_file(name, root=None):
+    return (root or RT) / f"{name}.qual.json"
+
+
+def load_qual(name, root=None):
+    try:
+        return json.loads(qual_file(name, root).read_text())
+    except (OSError, ValueError):
+        return None
+
+
+def qual_green(q, name=None):
+    """a verdict promotes only when it is a full, unfiltered, non-empty run of this qualifier version for this very snapshot"""
+    return (isinstance(q, dict) and q.get("verdict") in ("GREEN", "GREEN-MIGRATION") and q.get("version") == 1 and q.get("tier") == "full"
+            and not q.get("only") and len(q.get("checks") or []) > 0 and (name is None or q.get("cand") == name))
+
+
+def write_json_atomic(path, obj):
+    path = Path(path)
+    tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
+    tmp.write_text(json.dumps(obj) + "\n")
+    os.replace(tmp, path)                                  # replaces a symlink itself, never writes through it
+
+
+def qualify_running(root=None):
+    """-> the candidate name a live qualification holds RT/.qualify.lock for, else ''"""
+    import fcntl
+    root = root or RT
+    try:
+        f = open(root / ".qualify.lock", "a+")
+    except OSError:
+        return ""
+    with f:
+        try:
+            fcntl.flock(f, fcntl.LOCK_SH | fcntl.LOCK_NB)  # shared probe: never makes the wrapper's exclusive flock lose for long
+        except OSError:
+            try:
+                return json.loads((root / ".qualify.json").read_text()).get("cand", "?")
+            except (OSError, ValueError):
+                return "?"
+        fcntl.flock(f, fcntl.LOCK_UN)
+    return ""
+
+
+def set_candidate(name, root=None):
+    """RT/candidate -> name with one rename"""
+    root = root or RT
+    tmp = root / f".candidate.{os.getpid()}"
+    if tmp.is_symlink() or tmp.exists():
+        tmp.unlink()
+    os.symlink(name, tmp)
+    os.replace(tmp, root / "candidate")
+
+
+def suite_hosts():
+    """the build hosts the running suite uses (the candidate is copied there before it is qualified; the rest get it on promotion)"""
+    try:
+        sj = json.loads((QUALIFIER.parent / "flow_suite.json").read_text())
+    except (OSError, ValueError):
+        return list(HOSTS)
+    hs = set()
+    for c in sj.get("checks", []):
+        hs.add(c.get("host") or "")
+        hs.update((c.get("args") or {}).get("hosts") or [])
+    return [h for h in HOSTS if h in hs] or list(HOSTS)
+
+
+def qualify_argv(full, name, prev, root=None):
+    """the detached qualification, in its own transient systemd unit (FABLE review B1: the follow / hook units are oneshot with
+    KillMode=control-group and would kill a child): copy the candidate to the suite's hosts (non-flipping materialize), then run the suite
+    of the running snapshot against it under an exclusive RT/.qualify.lock and an overall timeout; a failed copy or a dead qualifier
+    still leaves an INFRA verdict, never a commit's fault."""
+    root = root or RT
+    me = os.path.realpath(__file__)
+    py, ql = shlex.quote(sys.executable), shlex.quote(str(QUALIFIER))
+    out, cand, ref = shlex.quote(str(qual_file(name, root))), shlex.quote(str(root / name)), shlex.quote(str(root / prev))
+    hs = ",".join(suite_hosts())
+    q = (f"set -o pipefail; cd /; "
+         f"if ! timeout 1200 {py} -I {shlex.quote(me)} materialize {full} --hosts {hs}; then "
+         f"{py} -I {ql} infra --cand {cand} --ref {ref} --out {out} --reason 'candidate copy to {hs} failed'; exit 0; fi; "
+         f"timeout -k 60 {QUALIFY_MAX_S} {py} -I {ql} run --cand {cand} --ref {ref} --tier {QUALIFY_TIER} --out {out} || "
+         f"[ -s {out} ] || {py} -I {ql} infra --cand {cand} --ref {ref} --out {out} --reason 'qualifier exited without a verdict (timeout {QUALIFY_MAX_S}s?)'")
+    inner = ["flock", "-w", "5", "-o", str(root / ".qualify.lock"), "bash", "-c", q]
+    env = [f"--setenv={k}={v}" for k, v in sorted(os.environ.items()) if k.startswith(("OT_", "MQ_"))]   # a transient unit inherits nothing
+    return ["systemd-run", "--user", "--collect", "--quiet", f"--unit=ot-rt-qualify-{name}", "--property=Nice=5", *env, *inner]
+
+
+def start_qualify(full, name, prev, root=None, spawn=None):
+    root = root or RT
+    write_json_atomic(root / ".qualify.json", {"cand": name, "ref": prev, "full": full, "started": now().isoformat(timespec="seconds"),
+                                               "tier": QUALIFY_TIER})
+    argv = qualify_argv(full, name, prev, root)
+    if spawn:
+        return spawn(argv)
+    p = run(argv, timeout=60)
+    if p.returncode:                                       # a unit of that name still exists (a run in flight): nothing to do
+        log(f"release: qualification unit for {name} not started: {(p.stderr or p.stdout).strip()[-200:]}")
+        return False
+    return True
+
+
+def infra_tries(name, root=None):
+    try:
+        return int(((root or RT) / f"{name}.qual.tries").read_text().strip() or 0)
+    except (OSError, ValueError):
+        return 0
+
+
+def release_post_once(name, kind, line, root=None, poster=None):
+    """one post per (candidate, kind, failing set); the state is saved only after the post went out (FABLE review m6)"""
+    root = root or RT
+    sf = root / ".release-posted.json"
+    try:
+        st = json.loads(sf.read_text())
+    except (OSError, ValueError):
+        st = {}
+    key = f"{name}:{kind}"
+    if key in st:
+        return ""
+    rc = (poster or (lambda l: run(["bash", POST, ALERT_LANE, l], timeout=120).returncode))(line)
+    if rc not in (None, 0):
+        return ""
+    st[key] = now().isoformat(timespec="seconds")
+    if len(st) > 400:
+        st = dict(list(st.items())[-300:])
+    write_json_atomic(sf, st)
+    return line
+
+
+def failing(q):
+    return sorted(c["id"] for c in q.get("checks", []) if c.get("state") not in ("PASS", "TIGHTEN-COVERED", "WAIVED"))
+
+
+def red_line(q, prev, name, lanes):
+    bad = [f"{c['id']} {c['state']}: {c.get('note', '')[:160]}" for c in q.get("checks", []) if c.get("state") not in ("PASS", "TIGHTEN-COVERED", "WAIVED")]
+    return (f"NEEDS-ACTION [RT-RELEASE -> {', '.join(lanes) or ALERT_LANE}; cc COORD] candidate rt {name} NOT promoted, rt/current stays {prev}: "
+            f"flow regression {q.get('verdict')} ({len(bad)} of {len(q.get('checks', []))} checks, {int(q.get('wall_s', 0))} s): " + " | ".join(bad[:6])
+            + f". Fix on main (the next candidate is qualified at once); details RT/{name}.qual.json on the hub. A check that only TIGHTENS needs a "
+              "migration note tools/release/migrations/<id>.json {id, classes, action, owner, expires}.")
+
+
+def migration_line(q, name):
+    rows = [f"{c['die'] or c['id']}: {c['note'][:140]}" for c in q.get("checks", []) if c.get("state") == "TIGHTEN-COVERED"]
+    notes = "; ".join(f"{k}: {v.get('action', '')[:200]}" for k, v in (q.get("migrations") or {}).items())
+    return (f"MIGRATION [RT-RELEASE -> {', '.join(RELEASE_LANES)}; cc COORD] rt/current -> {name} tightens a check on live plans; per-die compat run: "
+            + " | ".join(rows[:8]) + f". Notes: {notes}")
+
+
+def authors(prev_full, full):
+    try:
+        cs = git("rev-list", "--first-parent", f"{prev_full}..{full}").split() if prev_full else [full]
+    except Exception:                                      # noqa: BLE001
+        return []
+    out = []
+    for c in cs[:40]:
+        try:
+            ln = commit_lane(c)
+        except Exception:                                  # noqa: BLE001
+            continue
+        if ln not in out:
+            out.append(ln)
+    return out
+
+
+def release_gate(full, name, prev, root=None, spawn=None, poster=None):
+    """-> 'go' (flip now), 'hold' (no flip this time; nothing failed), 'red' (the candidate failed its qualification)"""
+    root = root or RT
+    mode = release_mode(root)
+    if mode == "off" or not RELEASE_ACTIVE.get() or not prev or prev == name:
+        return "go"
+    q = load_qual(name, root)
+    running = qualify_running(root)
+    if mode == "shadow":
+        if q is None and not running:
+            set_candidate(name, root)
+            start_qualify(full, name, prev, root, spawn)
+            log(f"release shadow: qualifying {name} against {prev}; flipping as before")
+        return "go"
+    if qual_green(q, name):
+        log(f"release: {name} qualified {q['verdict']} against {q.get('ref')} in {int(q.get('wall_s', 0))} s; promoting")
+        if q["verdict"] == "GREEN-MIGRATION":
+            release_post_once(name, "migration", migration_line(q, name), root, poster)
+        return "go"
+    if running:
+        if running != name:
+            log(f"release: {name} waits; qualification of {running} running")
+        try:
+            st = json.loads((root / ".qualify.json").read_text())
+            age = (now() - datetime.datetime.fromisoformat(st["started"])).total_seconds()
+        except (OSError, ValueError, KeyError, TypeError):
+            age = 0
+        if age > QUALIFY_STALE_S:
+            release_post_once(running, "stale", f"ALERT [RT-RELEASE -> {ALERT_LANE}; cc COORD] qualification of rt {running} running "
+                              f"{int(age / 60)} min (limit {QUALIFY_STALE_S // 60}); rt/current stays {prev}. Unit ot-rt-qualify-{running}.", root, poster)
+        return "hold"
+    if q is not None and q.get("verdict") == "INFRA":
+        tries = infra_tries(name, root)
+        if tries < QUALIFY_INFRA_RETRIES:
+            (root / f"{name}.qual.tries").write_text(f"{tries + 1}\n")
+            set_candidate(name, root)
+            start_qualify(full, name, prev, root, spawn)
+            log(f"release: {name} qualification INFRA ({q.get('reason') or failing(q)}), retry {tries + 1}/{QUALIFY_INFRA_RETRIES}")
+        else:
+            release_post_once(name, "infra", f"ALERT [RT-RELEASE -> {ALERT_LANE}; cc COORD] qualification of rt {name} could not run "
+                              f"{tries + 1} times (INFRA, not a commit's fault: {(q.get('reason') or ' '.join(failing(q)))[:200]}); rt/current stays {prev}. "
+                              f"RT/{name}.qual.json; `ot-tools-sync requalify {name}` after the fix.", root, poster)
+        return "hold"
+    if q is not None and q.get("verdict") == "RED":
+        try:
+            pf = git("rev-parse", f"{prev}^{{commit}}").strip()
+        except Exception:                                  # noqa: BLE001
+            pf = ""
+        release_post_once(name, "red:" + ",".join(failing(q)), red_line(q, prev, name, authors(pf, full)), root, poster)
+        return "red"
+    set_candidate(name, root)
+    start_qualify(full, name, prev, root, spawn)
+    log(f"release: candidate {name} -> qualification against {prev} started ({QUALIFY_TIER})")
+    return "hold"
+
+
+def requalify(name, root=None):
+    """an operator re-run after an environment fix: the old verdict is kept beside (never deleted), the next tick qualifies again"""
+    root = root or RT
+    f = qual_file(name, root)
+    if f.exists():
+        os.replace(f, root / f"{name}.qual.json.{int(time.time())}")
+    t = root / f"{name}.qual.tries"
+    if t.exists():
+        os.replace(t, root / f"{name}.qual.tries.{int(time.time())}")
+    return 0
+
+
+def newest_green(cur, full, root=None):
+    """the newest qualified-green candidate strictly after rt/current and on main (fast-forward), else ''"""
+    root = root or RT
+    best, best_n = "", -1
+    try:
+        cur_full = git("rev-parse", f"{cur}^{{commit}}").strip()
+    except Exception:                                      # noqa: BLE001
+        return ""
+    for f in root.glob("*.qual.json"):
+        q = load_qual(f.name[:-len(".qual.json")], root)
+        if not qual_green(q, f.name[:-len(".qual.json")]) or q.get("cand") == cur:
+            continue
+        try:
+            g = git("rev-parse", f"{q['cand']}^{{commit}}").strip()
+        except Exception:                                  # noqa: BLE001
+            continue
+        if not (runtime_ancestor(cur_full, g) and runtime_ancestor(g, full)):
+            continue
+        n = int(git("rev-list", "--count", f"{cur_full}..{g}").strip() or 0)
+        if n > best_n:
+            best, best_n = g, n
+    return best
+
+
 def follow(hosts=True):
     """rt/current follows origin/main, fast-forward only; one follower at a time, nothing to do when already there"""
     import fcntl
@@ -1445,7 +2513,13 @@ def follow(hosts=True):
         if rollout is None:
             return 0
         with rollout:
-            return follow_locked(hosts)
+            tok = REPLAY_ACTIVE.set(True)
+            rtok = RELEASE_ACTIVE.set(True)
+            try:
+                return follow_locked(hosts)
+            finally:
+                RELEASE_ACTIVE.reset(rtok)
+                REPLAY_ACTIVE.reset(tok)
 
 
 def follow_locked(hosts):
@@ -1462,6 +2536,13 @@ def follow_locked(hosts):
         if not cur_full or S.run(["git", "-C", str(REPO), "merge-base", "--is-ancestor", cur_full, full]).returncode != 0:
             log(f"follow: origin/main {sha12(full)} does not contain rt/current {cur}; not fast-forward, skipped")
             return 0
+    if release_mode() == "gated":                           # TOOL-RELEASE: an older candidate qualified green while main moved on: promote it first
+        g = newest_green(cur, full) if cur else ""
+        if g and sha12(g) != sha12(full):
+            rc = sync_guarded(g, hosts, False, operation=sync_locked)
+            log(f"release: promoted qualified {sha12(g)} (main is {sha12(full)}) rc={rc}")
+            if current() == sha12(g):
+                cur_full = g
     rc = sync_guarded(full, hosts, False, operation=sync_locked)
     if rc == 3 and not (RT / f".reverted-{sha12(full)}").exists():
         if fetch_runtime_main() != full:
@@ -1537,7 +2618,9 @@ def auto_revert(cur_full, full, hosts=True):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["sync", "drift", "status", "prune", "follow", "catchup", "dedupe"])
+    ap.add_argument("cmd", choices=["sync", "drift", "status", "prune", "follow", "catchup", "dedupe", "materialize", "requalify", "release-mode"])
+    ap.add_argument("shas", nargs="*", help="materialize: commits to build as RT/<sha12> without flipping current")
+    ap.add_argument("--hosts", default="", help="materialize: comma-separated hosts to copy to")
     ap.add_argument("--sha", default="")
     ap.add_argument("--coalesce-latest", action="store_true",
                     help="merge hook: request current main containing --sha, skipping a completed rollout")
@@ -1548,8 +2631,39 @@ def main():
     if a.cmd == "sync":
         if a.coalesce_latest:
             from functools import partial
+            RELEASE_ACTIVE.set(True)                       # TOOL-RELEASE: the merge hook offers main like the follower does
             return sync_guarded(a.sha, not a.no_hosts, not a.no_tests, operation=partial(sync, latest=True))
         return sync_guarded(a.sha, not a.no_hosts, not a.no_tests)
+    if a.cmd == "materialize":
+        if not a.shas:
+            ap.error("materialize needs at least one SHA")
+        hs = [h for h in a.hosts.split(",") if h]
+        unknown = [h for h in hs if h not in HOSTS]
+        if unknown:
+            print(f"materialize: unknown host(s) {','.join(unknown)}; allowed: {' '.join(HOSTS)}", file=sys.stderr)
+            return 2
+        lines, failed = materialize_only(a.shas, hs)
+        for l in lines:
+            log("MATERIALIZE " + l)
+            print(l)
+        return 1 if failed else 0
+    if a.cmd == "requalify":                   # TOOL-RELEASE: re-run a candidate's qualification after an environment fix
+        for n in a.shas:
+            requalify(sha12(n) if len(n) > 12 else n)
+            print(f"requalify {n}: verdict set aside; the next follow tick qualifies it again")
+        return 0
+    if a.cmd == "release-mode":                # TOOL-RELEASE: `release-mode` prints, `release-mode gated|shadow|off` sets the ONE fleet mode
+        if a.shas:
+            if a.shas[0] not in RELEASE_MODES:
+                print(f"release-mode: one of {' '.join(RELEASE_MODES)}", file=sys.stderr)
+                return 2
+            write_text_atomic = RT / f".release-mode.{os.getpid()}"
+            write_text_atomic.write_text(a.shas[0] + "\n")
+            os.replace(write_text_atomic, RT / ".release-mode")
+            with open(RT / "history.log", "a") as f:
+                f.write(f"{now().isoformat(timespec='seconds')} release-mode -> {a.shas[0]}\n")
+        print(release_mode())
+        return 0
     if a.cmd == "catchup":
         for h, ok, note in catchup():
             print(f"{h}: {'ok' if ok else note[:160]}")

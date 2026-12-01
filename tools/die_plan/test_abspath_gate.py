@@ -55,3 +55,24 @@ def test_default_pattern_sees_srv_paths():
     assert G.abs_refs({"a": "/srv/opentallas-scratch2/claude/kw45/x.json", "note": "/srv/y", "b": "physical/x",
                        "tap_offset": {"proof": "/srv/opentallas-scratch2/claude/kv-clk-r2/runs/e9/proof"}}) == \
         [("/a", "/srv/opentallas-scratch2/claude/kw45/x.json")]
+
+
+def test_wave_prepare_event_lineage_records_are_not_inputs(tmp_path, monkeypatch):
+    """P-ABSPATH-WAVEPREP-LINEAGE (HEAD W13q 11-28): past-event records in wave_prepare.json (an "event" string) point into deleted
+    dirs and are provenance only; a non-lineage key in the same file and the same record shape in the plan itself still FAIL."""
+    monkeypatch.setattr(G, "ABS_RE", __import__("re").compile(r"^/.*\.json$"))
+    monkeypatch.delenv("OT_PLAN_ABSPATH", raising=False)
+    gone = tmp_path / "deleted"
+    tree, plan = mk(tmp_path, ["physical/in_tree.json"])
+    wp = plan.parent / "wave_prepare.json"
+    lin = {"event": "l48rc", "base_prepared": str(gone / "prepared_v3b.json"), "rf_plan": str(gone / "rf.json"),
+           "lec_hints": {"hd_host": {"file": str(gone / "hints.json")}}}
+    wp.write_text(json.dumps({"l48rc": lin, "l48hp1": {"event": "l48hp1", "switch_receipt": str(gone / "sw.json")}}))
+    assert G.abspath_findings(str(plan), today="2026-11-29") == []
+    wp.write_text(json.dumps({"l48rc": lin, "native_sink_censuses": {"a": str(gone / "bins.json")},
+                              "nolineage": {"event": "", "base_prepared": str(gone / "b2.json")}}))
+    f = G.abspath_findings(str(plan), today="2026-11-29")
+    assert f[0].startswith("FAIL ABSPATH-MISSING 2") and "bins.json" in f[0] and "b2.json" in f[0] and "rf.json" not in f[0]
+    plan.write_text(json.dumps({"l48rc": lin}))
+    wp.unlink()
+    assert G.abspath_findings(str(plan), today="2026-11-29")[0].startswith("FAIL ABSPATH-MISSING 3")

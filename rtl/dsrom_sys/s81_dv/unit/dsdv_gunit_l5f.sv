@@ -23,8 +23,8 @@ module dsdv_gunit_l5f #(
     always @(posedge clk or negedge rq[0]) if (!rq[0]) begin ev <= 1'b0; dv <= 1'b0; end else begin ev <= xe_v; dv <= xd_v; end
     always @(posedge clk) begin ex <= xe_x; db <= xd_b; end
     wire [31:0] ey, dy; wire eo, ef, do_, df;
-    ot_dsrom_exp_f12 #(.LM(LM), .LA(LA)) u_exp (.clk(clk), .rst_n(rq[0]), .v(ev), .x(ex), .y(ey), .vo(eo), .fault(ef));
-    ot_dsrom_fdiv_f12 u_div (.clk(clk), .rst_n(rq[1]), .v(dv), .a(32'h3f800000), .b(db), .y(dy), .vo(do_), .fault(df));
+    ot_dsrom_exp_f12 #(.LM(LM), .LA(LA), .FIXED_LN2_LO_BIT30(1)) u_exp (.clk(clk), .rst_n(rq[0]), .v(ev), .x(ex), .y(ey), .vo(eo), .fault(ef));
+    ot_dsrom_fdiv_f12 #(.FIXED_NONZERO_NUMERATOR(1)) u_div (.clk(clk), .rst_n(rq[1]), .v(dv), .a(32'h3f800000), .b(db), .y(dy), .vo(do_), .fault(df));
     always @(posedge clk or negedge rq[1])
         if (!rq[1]) begin ye_v <= 1'b0; yd_v <= 1'b0; end else begin ye_v <= eo; yd_v <= do_; end
     always @(posedge clk) begin ye_y <= ey; ye_f <= ef; yd_y <= dy; yd_f <= df; end

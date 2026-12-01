@@ -104,6 +104,8 @@ def test_stage_only_clock_estimate_keeps_golden_and_core_contract(tmp_path,monke
     # d2c9700ca90 (native cell cap) wraps the estimate: config -> pre_floorplan_type.tcl -> prects_estimate.tcl
     assert 'PRE_FLOORPLAN_TCL = /work/pre_floorplan_type.tcl' in (kit/'config.mk').read_text()
     assert 'source /work/prects_estimate.tcl' in (kit/'pre_floorplan_type.tcl').read_text()
+    # C-RST-RECOVERY-FP: the floorplan repair_timing hook is staged and sourced
+    assert 'source /work/fp_recovery_off.tcl' in (kit/'pre_floorplan_type.tcl').read_text() and (kit/'fp_recovery_off.tcl').is_file()
     assert 'PRE_CTS_TCL = /work/pre_cts.tcl' in (kit/'config.mk').read_text()
     clear=(kit/'pre_cts.tcl').read_text()
     assert clear.index('unset_clock_latency -clock clk')<clear.index('source /work/clock_taps.tcl')

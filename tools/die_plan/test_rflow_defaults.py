@@ -122,3 +122,15 @@ def test_pg_track_truth_hooks_are_grt_only():
     spec = importlib.util.spec_from_file_location("kit_resume", HERE.parent / "autopilot" / "kit_resume.py")
     kr = importlib.util.module_from_spec(spec); spec.loader.exec_module(kr)
     assert kr.VAR_STAGE["OT_PG_TRACK_TRUTH"] == "grt"
+
+
+def test_gen_max_wire_env_pilots_a_pitch_without_type_args():
+    # GEN-MAXWIRE-ENV: env pitch only when no explicit --max-wire-um; explicit wins; 0 / empty = off; junk refuses
+    import pytest
+    assert gen_phys.rflow_max_wire_um(None, "s81_head", env={"OT_GEN_MAX_WIRE_UM": "100"}) == 100.0
+    assert gen_phys.rflow_max_wire_um(80.0, "s81_head", env={"OT_GEN_MAX_WIRE_UM": "100"}) == 80.0
+    for off in ("", "0", " "):
+        assert gen_phys.rflow_max_wire_um(None, "s81_head", env={"OT_GEN_MAX_WIRE_UM": off}) is None
+    for bad in ("x", "-5", "nan"):
+        with pytest.raises(SystemExit):
+            gen_phys.rflow_max_wire_um(None, "s81_head", env={"OT_GEN_MAX_WIRE_UM": bad})

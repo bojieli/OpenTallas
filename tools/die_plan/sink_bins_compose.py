@@ -141,7 +141,7 @@ def lane_pads(raw, tn):
     return {k: (v[0], v[1], sorted(v[2])) for k, v in out.items() if v[0] > 0}
 
 
-def compose_bins(P_raw, tn, base_bins, native_bins_file=None, native_sha=None, plan_sha=None):
+def compose_bins(P_raw, tn, base_bins, native_bins_file=None, native_sha=None, plan_sha=None, count_core_core=None):
     """-> (doc, report).  base_bins = the NATIVE bins doc; every row-added flop of type tn snapped into its bin_um bins."""
     import kit_istations as KI
     t = P_raw["partition_types"][tn]
@@ -234,14 +234,27 @@ def compose_bins(P_raw, tn, base_bins, native_bins_file=None, native_sha=None, p
             add("station", x, y, nb, ln, ax)
         rows.append(dict(cls="station", conn=e["conn"], form="core_chain", core=e["core"], stages=len(regs), width=nb - 1, flops=nb * len(regs)))
         approx.append(dict(cls="station", conn=e["conn"], why=f"core chain {e['core']}: {len(regs)} x {nb} at regs_um centroids"))
+    # C-STATION-BIN-PILE (TOOL-STAGEBAL 11-29): core<->core rows are u_cst_* registers of the leaf netlist itself (ROW_INST_RE
+    # does not strip them), so a native-only PLACED base already holds them at their placed sites.  Adding bits x stages again
+    # counted them twice and piled them at regs_um (S81 leaf t37: 302 rows, 51,281 added vs 14,229 placed u_cst sinks; one
+    # 10.8 um bin 1,529 sinks, unsplittable).  On a native-only base they are listed, not added; count_core_core=True restores
+    # the old count (a base without them, e.g. a hand-made or pre-station dump).
+    cc_add = (not base_bins.get("native_only")) if count_core_core is None else bool(count_core_core)
+    n_cc = 0
     for e in t.get("internal_stations") or []:
         if str(e.get("conn", "")).startswith("bus:"):
             continue
         regs = e.get("regs_um") or []; nb = int(e.get("bits", 1))
+        if not cc_add:
+            n_cc += nb * len(regs)
+            continue
         for x, y in regs:
             add("station", x, y, nb)
         rows.append(dict(cls="station", conn=e.get("conn"), form="core_core", stages=len(regs), width=nb, flops=nb * len(regs)))
         approx.append(dict(cls="station", conn=e.get("conn"), why="core<->core row: counted bits x stages; the leaf RTL may hold them natively"))
+    if n_cc:
+        not_counted.append(dict(cls="station", form="core_core", flops=n_cc,
+                                why="core<->core rows: native u_cst_* registers, already in the native-only placed bins"))
     # -- lane pads + lockup latches ----------------------------------------------------------------------------------
     import gen_phys
     lk = gen_phys.dly_lockup_cfg(P_raw.get("budgets") or {}, tn)
@@ -319,12 +332,21 @@ def compose_bins(P_raw, tn, base_bins, native_bins_file=None, native_sha=None, p
                placed_kit=base_bins.get("placed_kit", base_bins.get("type", tn)),
                source=f"sink_bins_compose.py: native {native_bins_file} + plan rows " + json.dumps({k: v for k, v in added.items() if v}),
                native_bins_file=native_bins_file, native_sha256=native_sha, native_n=int(sum(r[2] if len(r) > 2 else 1 for r in base_bins["bins"])),
-               added=added, plan_sha256=plan_sha)
+               added=added, plan_sha256=plan_sha, added_forms=_forms(rows), base_is_native=bool(base_bins.get("native_only")))
     rep = dict(type=tn, native_bins_file=native_bins_file, native_n=doc["native_n"], added=added, composed_n=doc["n"],
                ratio=round(doc["n"] / doc["native_n"], 4) if doc["native_n"] else None, rows=rows, approx=approx,
                not_counted=not_counted, base_is_native=bool(base_bins.get("native_only")),
                base_source=str(base_bins.get("source", base_bins.get("src", "")))[:160])
     return doc, rep
+
+
+def _forms(rows):
+    """flops added per (class.form), e.g. station.core_core, for ADV-SINKBIN-PILE"""
+    out = {}
+    for r in rows:
+        k = r["cls"] + ("." + r["form"] if r.get("form") else "")
+        out[k] = out.get(k, 0) + int(r.get("flops", 0))
+    return out
 
 
 def native_file(raw, tn, plan_dir, root):

@@ -12,7 +12,7 @@ def one(t):
     cmd = (f"cat > {out}/link_budget_consistent.sdc && timeout 5400 docker run --rm -v {orfs}:/work:ro -v {src}:/src:ro -v {out}:/tri "
            f"openroad/orfs:asap7lock bash -lc '/OpenROAD-flow-scripts/tools/install/OpenROAD/bin/openroad -no_init -exit /tri/ttlb.tcl' > {out}/ttlb.log 2>&1; "
            f"echo TRI_RC $? >> {out}/ttlb.log; grep -E '^OT_WS |TRI_RC|async_pins' {out}/ttlb.log | tr '\\n' ' '")
-    c = ["bash", "-c", cmd] if host == "localhost" else ["ssh", host, cmd]
+    c = ["bash", "-c", cmd] if host == "localhost" else ["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", host, cmd]
     r = subprocess.run(c, input=SDC, capture_output=True, text=True)
     src_log = f"{out}/ttlb.log"
     if host == "localhost": subprocess.run(["cp", src_log, f"/tmp/setup-triage-local/tt/{job}/ttlb.log"])

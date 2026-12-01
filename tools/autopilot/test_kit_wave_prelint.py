@@ -87,6 +87,13 @@ class History(unittest.TestCase):
         self.st = {"items": {key: {"die": "s81", "item": "svc", "attempt": 2, "status": "FAIL", "class": "FLOW",
                                    "reason": "kit recipe at gen: memory bits over SYNTH_MEMORY_MAX_BITS (GEN_LINT)"}}}
 
+    def test_passing_memory_check_is_not_a_memory_verdict(self):
+        rx = dict((k, r) for k, r, _ in KW.PRELINT_HISTORY)["memory"]
+        self.assertIsNone(rx.search("GEN_LINT FAIL issues 1 memory_bits=PASS seat_miss=FAIL"))
+        self.assertIsNone(rx.search("memory_bits=NA seat_miss=FAIL"))
+        self.assertTrue(rx.search("GEN_LINT FAIL issues 1 memory_bits=FAIL seat_miss=PASS"))
+        self.assertTrue(rx.search("memory u.m 4096 x 72 = 294912 bits > SYNTH_MEMORY_MAX_BITS 65536"))
+
     def test_memory_verdict_same_block_is_lint(self):
         lint = KW.prelint(self.d, "s81", self.names, self.st)
         self.assertEqual(list(lint), ["svc"])

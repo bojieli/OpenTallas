@@ -26,19 +26,19 @@ SHA=$(git -C "$WT" rev-parse "$REV"); SRC=$(git -C "$WT" rev-parse "$SRC_REV")
 DSF=results/rtl/hbm_ds_layer_tput_1018
 ONLY=${ONLY:-all}
 if [ "${REUSE_STAGE:-0}" != 1 ]; then
-ssh "$H" "mkdir -p $OUT/src $OUT/r14src $OUT/bundle $OUT/kv $OUT/out $OUT/.fleet-ready && rm -rf $OUT/src/* $OUT/r14src/*" || exit 2
+ssh -o ConnectTimeout=20 -o BatchMode=yes "$H" "mkdir -p $OUT/src $OUT/r14src $OUT/bundle $OUT/kv $OUT/out $OUT/.fleet-ready && rm -rf $OUT/src/* $OUT/r14src/*" || exit 2
 git -C "$WT" archive "$SHA" tools/hbm_layer_vehicle tools/hbm_sm_attention tools/hgi_sim tools/hdc_golden_v41.py tools/hdc_golden.py \
   tools/hbm_svc_packed136_image.py tools/hbm_static rtl/test/hbm_accel/sm_attn/tb_hbm_smh_attn.sv rtl/test/toksim_idxdma \
   $DSF/veh_att_1019/kv $DSF/fixtures/L00 $DSF/fixtures/L02 $DSF/fixtures/L14 results/rtl/hbm_qwen_layer_tput_1018/veh_att3_1019/kv \
-  | ssh "$H" "tar -x -C $OUT/src" || exit 2
+  | ssh -o ConnectTimeout=20 -o BatchMode=yes "$H" "tar -x -C $OUT/src" || exit 2
 git -C "$WT" archive "$SRC" rtl/hbm_accel rtl/hdc rtl/proto rtl/lib rtl/gpu rtl/test/hbm_idx_static physical/asap7_memory_macros \
   physical/asap7_memory_macros_v2 physical/hbm_generic/argmax18/rtl physical/hbm_mtp/rtl tools/hbm_idx_static_query_vectors.py tools/hdc_golden_v41.py tools/hdc_golden.py \
-  | ssh "$H" "tar -x -C $OUT/r14src" || exit 2
-git -C "$WT" archive "$SHA" rtl/test/toksim_idxdma | ssh "$H" "tar -x -C $OUT/r14src" || exit 2
+  | ssh -o ConnectTimeout=20 -o BatchMode=yes "$H" "tar -x -C $OUT/r14src" || exit 2
+git -C "$WT" archive "$SHA" rtl/test/toksim_idxdma | ssh -o ConnectTimeout=20 "$H" "tar -x -C $OUT/r14src" || exit 2
 echo "$SHA" | ssh "$H" "cat > $OUT/src/REV"; echo "$SRC" | ssh "$H" "cat > $OUT/r14src/REV"
 rsync -a --delete "$BUN/rtl" "$BUN/physical" "$BUN/master_files.json" "$BUN/views.json" "$H:$OUT/bundle/" || exit 2
-ssh "$H" "cp -a $OUT/src/$DSF/veh_att_1019/kv/L02 $OUT/src/$DSF/veh_att_1019/kv/L14 $OUT/kv/ && mkdir -p $OUT/kv/L00" || exit 2
-ssh "${L00_KV%%:*}" "tar -c -C ${L00_KV#*:} ." | ssh "$H" "tar -x -C $OUT/kv/L00" || exit 2
+ssh -o ConnectTimeout=20 -o BatchMode=yes "$H" "cp -a $OUT/src/$DSF/veh_att_1019/kv/L02 $OUT/src/$DSF/veh_att_1019/kv/L14 $OUT/kv/ && mkdir -p $OUT/kv/L00" || exit 2
+ssh -o ConnectTimeout=20 "${L00_KV%%:*}" "tar -c -C ${L00_KV#*:} ." | ssh -o ConnectTimeout=20 "$H" "tar -x -C $OUT/kv/L00" || exit 2
 fi
 QKV=$OUT/src/results/rtl/hbm_qwen_layer_tput_1018/veh_att3_1019/kv
 VL='VERILATOR=$HOME/.local/opentallas-tools/verilator-5.050/bin/verilator'
@@ -47,9 +47,9 @@ Q="cd $OUT/src && export $VL HDC_V41_ARITH=chunk8 && python3 tools/hbm_layer_veh
 # An exact unique lane-root alias selects only hosts holding this staged input.
 # The fleet runner requires this directory to exist before placement.
 FLEET_LANE=${FLEET_LANE:-/srv/opentallas-scratch/claude/tok-hbm-att-$(basename "$OUT")}
-ssh "$H" "test -d $FLEET_LANE || ln -s $OUT $FLEET_LANE" || exit 2
+ssh -o ConnectTimeout=20 -o BatchMode=yes "$H" "test -d $FLEET_LANE || ln -s $OUT $FLEET_LANE" || exit 2
 RUN="/home/ubuntu/bin/ot-run --mem ${MEM:-64} --threads 16 --dir $FLEET_LANE --"
-stage_job() { printf '%s\n' "$2" | ssh "$H" "cat > $OUT/$1.sh"; }
+stage_job() { printf '%s\n' "$2" | ssh -o ConnectTimeout=20 -o BatchMode=yes "$H" "cat > $OUT/$1.sh"; }
 P1=; P2=; P3=; P4=
 # one build dir (obj_d0_p0 / obj_d0_p1) per job; the first op of each job builds it
 J_FULL=""; for L in 0 2 14; do

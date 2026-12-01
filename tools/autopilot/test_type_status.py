@@ -1,0 +1,116 @@
+"""type_status: the counting rule and the one-cause choice."""
+import type_status as TS
+
+
+def kit(stage, t=1000.0, **kw):
+    k = {"K": "/x/kit-wave/s81/ev1/items/a/gen/a", "host": "epyc7", "stage": stage, "t": t, "m": {}, "design": "dp_a"}
+    k.update(kw)
+    return k
+
+
+def so(setup, hold, drc, verdict="SIGNED"):
+    return {"setup": setup, "hold": hold, "drc": drc, "internal": True, "verdict": verdict, "reasons": [], "t": 1000.0}
+
+
+def run(kits, **kw):
+    a = dict(current="ev1", running=[], hold="", wave=None, now=2000.0, index_hit=False)
+    a.update(kw)
+    return TS.classify(kits, **a)
+
+
+def test_counting_rule():
+    assert TS.passes(so(-42, 0, 0))
+    assert not TS.passes(so(-42.1, 0, 0))
+    assert not TS.passes(so(0, -0.1, 0))
+    assert not TS.passes(so(0, 0, 1))
+    assert not TS.passes(so(None, 0, 0))
+
+
+def test_one_cause_per_type():
+    r = run([kit("signoff", so=so(-100, -3, 4))])
+    assert (r["cause_class"], r["blocker_stage"]) == ("DRC", "signoff") and "setup -100" in r["cause"]
+    assert run([kit("signoff", so=so(1, 0, 0))])["cause_class"] == "PASS-NOT-COUNTED"
+    assert run([kit("cts", term=("ERROR", "[ERROR GRT-0116] Global routing finished with congestion."), m={"grt_overflow": 7})])["cause_class"] == "OVERFLOW"
+    assert run([kit("place", m={"place_setup": -347.0})])["cause_class"] == "SETUP"
+    assert run([kit("place", m={"place_setup": 5.0})])["cause_class"] == "ROUTE-NOT-LAUNCHED"
+    assert run([kit("place", m={"place_setup": 5.0})], hold="owner=X eta=2026-11-30 09:00 r")["cause_class"] == "HELD"
+    assert run([])["cause_class"] == "NEVER-LAUNCHED"
+    assert run([], running=[("epyc7", "/d", "3_3_place_gp")])["cause_class"] == "RUNNING"
+
+
+def test_names():
+    assert TS.base_name("kv3_pc_v1__cl7f648944__r817e6c402") == "kv3_pc_v1"
+    assert TS.family("col_h9_r2__t1__clb8d86cd5__pv6a2b031b") == "col_h#_r#__t#"
+    assert not TS.die_ok({"K": "/a/kit-wave/hbm/e/items/x"}, "s81")
+    assert TS.kit_name("/c/ot-jobs/hd_turn_b-route-civil-redfish-1-2/work") == "hd_turn_b"
+    assert TS.kit_name("/c/private/L/hd_lep0N_1129194241/gen/hd_lep0N") == "hd_lep0N"
+
+
+def test_known_defect():
+    r = TS.apply_holds(run([kit("signoff", so=so(1, 0, 0))]), ["C-X"], [])
+    assert r["cause_class"] == "KNOWN-DEFECT"
+    r = TS.apply_holds(run([kit("signoff", so=so(-100, 0, 0))]), ["C-X"], [])
+    assert r["cause_class"] == "SETUP" and "C-X" in r["cause"]
+    r = TS.apply_holds(run([kit("signoff", so=so(1, 0, 0))]), [], [("epyc7", "/x/kit-wave/", "KNOWN-DEFECT[C-Y]: z")])
+    assert r["cause_class"] == "KNOWN-DEFECT"
+
+
+CAP = "[ERROR RSZ-0060] Max buffer count reached."
+MAKE = "make: *** [Makefile:603: do-grt] Error 2"
+
+
+def test_caught_buffer_cap_is_not_the_stop_cause():
+    """RSZ-0060 is the caught hold-buffer chunk cap; the run goes on (REGISTER-CLEAN 11-29)"""
+    log = [CAP, "OT_HOLD_BUDGET added 200 logic_cells 1 pct 0.07", "OT_GRT_NONPORT restored exact FF SDC"] + ["x"] * 50
+    assert TS.terminal_cause(log) is None
+    assert TS.terminal_cause([CAP, "OT_HOLD_BUDGET added 200"]) is None
+    assert TS.terminal_cause([CAP]) is None
+    gate = log + ["OT_POSTCTS_GATE TT (global_routing) n 4 setup_est -175.82 hold_est -46 SETUP_TRIAGE setup_est -175.82 < -150 ps (PLAN-TRIAGE) FAIL",
+                  "FAIL_POSTCTS final GRT released TT/FF policy (grt_policy.json)"]
+    assert TS.terminal_cause(gate) == ("SETUP-TRIAGE", "-175.82")
+    r = run([kit("grt", term=TS.terminal_cause(gate))])
+    assert r["cause_class"] == "SETUP" and "-175.82" in r["cause"] and "RSZ" not in r["cause"]
+    stall = log + ["OT_DRT_NO_PROGRESS stage=route class=DRT_STALL: iteration 11 has 1390 violations", "Terminated",
+                   "OT_GRT_STOP drt_no_progress: stage rc 143 -> 21 (no re-run)"]
+    assert TS.terminal_cause(stall)[0] == "GUARD-STOP"
+    assert run([kit("grt", term=TS.terminal_cause(stall))])["cause_class"] == "DRC"
+    # a real failure after the cap names the real error, not the cap
+    dead = [CAP, "y", "[ERROR DPL-0033] detailed placement checks failed", "Error: grt.tcl, 12 DPL-0033", MAKE]
+    assert "DPL-0033" in TS.terminal_cause(dead)[1]
+    # the cap is the cause only when Tcl itself dies of it
+    assert "RSZ-0060" in TS.terminal_cause([CAP, "Error: repair.tcl, 3 RSZ-0060", MAKE])[1]
+    # an earlier, retried GRT-0116 is not the stop
+    assert TS.terminal_cause(["[ERROR GRT-0116] Global routing finished with congestion.", MAKE] + ["z"] * 200) is None
+
+
+def test_guard_stops_and_kills():
+    line = lambda c: ["OT_GRT_STOP %s: stage rc 143 -> 21 (no re-run)" % c]
+    for c, cls in (("congested", "OVERFLOW"), ("hold_structural", "HOLD"), ("timecap", "STOPPED"), ("drt_no_progress", "DRC")):
+        assert run([kit("cts", term=TS.terminal_cause(line(c)))])["cause_class"] == cls
+    killed = ["[INFO GRT-0102] Start extra iteration 28/50", "Terminated                 wait $_cp"]
+    assert TS.terminal_cause(killed) == ("TERMINATED", "global route iterations")
+    assert run([kit("cts", term=TS.terminal_cause(killed))])["cause_class"] == "STOPPED"
+
+
+def test_recent_log_is_running():
+    assert run([kit("grt", recent=True, m={"grt_tt_est": -11.0})])["cause_class"] == "RUNNING"
+    assert run([kit("grt", goal="grt")])["cause_class"] == "ROUTE-NOT-LAUNCHED"
+    assert run([kit("grt", goal="route")])["cause_class"] == "UNKNOWN"
+
+def test_place_setup_ideal_port_macro_artifact(tmp_path):
+    logs, base = tmp_path / "run/logs/asap7/d/base", tmp_path / "run/reports/asap7/d/base"
+    logs.mkdir(parents=True)
+    base.mkdir(parents=True)
+    (logs / "3_5_place_dp.json").write_text("{}")
+    path = ("Startpoint: fstart[0] (input port clocked by fclk)\nPath Type: max\n  clock network delay (ideal)\n"
+            "  -162.40 254.10 macro clock tree delay\n  -176.72   slack (VIOLATED)\n")
+    (base / "3_detailed_place.rpt").write_text(path)
+    def truth(v):
+        m = {"place_setup": v}
+        TS.place_setup_truth(m, str(tmp_path), str(tmp_path / "run"), "d", str(logs))
+        return m
+    assert truth(-176.72) == {}
+    assert truth(-300.0) == {"place_setup": -300.0}          # another worst path is kept
+    (tmp_path / "place_setup_stop.json").write_text('{"wns": -11.29}')
+    assert truth(-176.72) == {"place_setup": -11.29}
+

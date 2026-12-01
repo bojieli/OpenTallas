@@ -641,6 +641,15 @@ class SiteMap:
                     a, b = P.to_die(n, (x0, y0)), P.to_die(n, (x1, y1))
                     self.forb.append((min(a[0], b[0]) - halo, min(a[1], b[1]) - halo,
                                       max(a[0], b[0]) + halo, max(a[1], b[1]) + halo, "keepout"))
+        # DIE-CLOCK-KEEPOUT (11-29, review-1 F7): a type's clock.die_clock_keepouts_um are type-frame rects no die
+        # clock cell may take (+ the hard-core halo), always on.  Unlike clock.keepouts_um (opt-in, and read by the
+        # type's own tap / reset derivation) this key is die-clock-only, so the plan carries the carve instead of a
+        # private wrapper's environment.  Types without the key: unchanged.
+        for n, p in P.parts.items():
+            for x0, y0, x1, y1 in (P.types[p["type"]].get("clock", {}) or {}).get("die_clock_keepouts_um", []) or []:
+                a, b = P.to_die(n, (x0, y0)), P.to_die(n, (x1, y1))
+                self.forb.append((min(a[0], b[0]) - halo, min(a[1], b[1]) - halo,
+                                  max(a[0], b[0]) + halo, max(a[1], b[1]) + halo, "keepout"))
         if CLOCK_TYPE_KEEPOUTS:                 # FABLE-DIE-S81: landing band rects of every
             bh = 0.54                           # type are no die clock-cell site (ring-ff fills them); 2-row halo
             for n, p in P.parts.items():
@@ -1409,14 +1418,21 @@ REP_REACH_BALANCE = True        # with REP_REACH_MAX_UM: pad the other branches 
 REACH_PAD_TOL_PS = 0.5
 
 
-def reach_balance(nodes, site, rep_um, even):
+def reach_balance(nodes, site, rep_um, even, keep_parity=False):
     """CLK-TOOL-4 (with --rep-reach-max): price every reach-fixed leg with the die stage model (chain_ps, the calibrated
     STAGE_1X_TT when --region-dme-stage-cal is given) against the chain it replaces, then keep every root->node RELATIVE
     arrival of the built tree: added delay A(n) on the root->n path, D = max A over tap-bearing nodes, every tap-bearing
     node needs D - A(n); the need is padded as high in the tree as it is common (pad(n) = minneed(subtree n) -
     minneed(subtree parent)), each pad as a plan-computed snake on that leg (snake_leg, priced on the snapped chain).
     A pad leg that cannot take a snake (reach-fixed leg, no snake in range, odd inv2 stage count) passes its pad to
-    its kids; a node with taps that still cannot be padded is a recorded residual.  -> report dict"""
+    its kids; a node with taps that still cannot be padded is a recorded residual.
+    keep_parity (C-DIECLOCK-TRUNK-UNPINNED, HEAD clk_tile7/8 11-29: TRUNK-PIN 4844 "inv_parity" violations, every one at or
+    below one of 19 pads that added ONE stage): under clock_cell inv (no inv2 even rule) a pad snake was free to change its
+    leg's stage count by an odd number, which flips inv_parity of the node and of everything below it AFTER tree_eco /
+    fix_parity fixed the parities of the tree of record.  With keep_parity every pad keeps the stage-count parity of the
+    leg it replaces (a snake of the other parity is not a candidate; a leg without one passes its pad to its kids), so
+    reach_balance changes no node's inv_parity.  tree_netlist sets it for an inverting cell with a pinned set.
+    -> report dict"""
     global EVEN_LEGS
     kids = defaultdict(list)
     for i, nd in nodes.items():
@@ -1457,7 +1473,7 @@ def reach_balance(nodes, site, rep_um, even):
         mn[i] = min(v) if v else None
     pend = {root: mn[root] or 0.0}       # pad still owed to the subtree, beyond the pads above it
     old_even = EVEN_LEGS
-    EVEN_LEGS = bool(even)
+    EVEN_LEGS = bool(even) or bool(keep_parity)
     try:
         for i in order:
             owe = pend.pop(i, 0.0)
@@ -1466,11 +1482,12 @@ def reach_balance(nodes, site, rep_um, even):
                 r = None
                 cost = cur.get(i, 0.) + add.get(i, 0.)
                 # CLK-TOOL-8 EDGE_ALT: this leg's parity (0 = even: unchanged); restored even if a leg builder raises
-                with leg_parity(node_pol(nd) ^ node_pol(p) if even else 0):
+                # keep_parity (not inv2): the pad keeps this leg's own stage-count parity
+                with leg_parity(node_pol(nd) ^ node_pol(p) if even else cur_stages.get(i, 0) if keep_parity else 0):
                     if i in cur:
                         pa, q = (p["x"], p["y"]), (nd["x"], nd["y"])
                         r = snake_leg(site, pa, q, cost + owe, rep_um, plain_ps=cost)
-                        if r is not None and (even and (len(r[0]) + 1) % 2 != _LEG_PAR or
+                        if r is not None and (EVEN_LEGS and (len(r[0]) + 1) % 2 != _LEG_PAR or
                                 max(chain_spans([pa]+list(r[0])+[q])) > REP_REACH_MAX_UM + 1e-6):
                             r = None
                     if r is not None:
@@ -2233,6 +2250,7 @@ def attach_region_dme(nodes, site, taps, regions, rep_um=None, delay_rep_um=None
         rt[regions[t[0]]].append(t)
     st = {}
     jobs = []
+    lfb = collections.Counter()      # REGION-LEG-FALLBACK counts by fallback
     if EDGE_ALT and any(nd.get("feed") for nd in nodes.values()):
         # CLK-TOOL-8: feed polarities first (the DME root leg below a feed end is laid with its parity)
         dme_ends = {e: 1 for e, nd in nodes.items() if nd.get("region_root") is not None and rt.get(nd["region_root"])
@@ -2347,9 +2365,11 @@ def attach_region_dme(nodes, site, taps, regions, rep_um=None, delay_rep_um=None
                 # one plain stage", priced as leg_ps(0.0)) is the plain leg, not a 1-stage explicit chain; under inv2
                 # the explicit [pa, q] chain had odd parity and aborted gen52 after 3.6 h ("odd inverter parity")
                 with leg_parity(node_pol(nodes[i]) ^ node_pol(nodes[parent])):
-                    pl = physical_leg(site, pa, q, delay_rep_um,
-                                      [pa] + list(snake_pts) + [q] if snake_pts else None)
+                    pl, snake_pts, fb = region_leg(site, pa, q, delay_rep_um, snake_pts, rn)
                 nodes[i]["physical_leg"] = pl
+                if fb:
+                    nodes[i]["leg_fallback"] = fb
+                    lfb[fb] += 1
             if snake_pts:       # DIE-QC-9: elongated leg = explicit legal buffer chain (tree_netlist places it as is)
                 nodes[i]["snake"] = [list(x) for x in snake_pts]
             elif abs(pa[0] - q[0]) > 1e-6 and abs(pa[1] - q[1]) > 1e-6:
@@ -2370,6 +2390,9 @@ def attach_region_dme(nodes, site, taps, regions, rep_um=None, delay_rep_um=None
                       **({k: dst[k] for k in ("snake_max_leg_um", "snake_legs_over_cap", "snake_cap_rebuilt") if k in dst}
                          if sn else {}),
                       **({"template_of": dst["template_of"]} if dst.get("template_of") else {}))
+    if lfb:
+        print(f"REGION-LEG-FALLBACK {sum(lfb.values())} region DME legs had no legal chain as laid and took a fallback "
+              f"{dict(lfb)}", file=sys.stderr, flush=True)
     if DME_TEMPLATE and DME_TEMPLATE_TYPES and dme_log_on():
         print(f"[dme] template: {tstat['copied']} regions copied, {tstat['illegal']} kept their own tree (illegal site), "
               f"{len(jobs) - len(tmpl)} embedded", file=sys.stderr, flush=True)
@@ -2624,6 +2647,30 @@ def parse_region_um(spec):
     return out
 
 
+def region_leg(site, pa, q, rep_um, snake_pts, region):
+    """REGION-LEG-FALLBACK (HEAD-TILE-R4 11-29): one region DME leg -> (physical_leg, snake points kept, fallback or None).
+    The leg is laid as the DME placed it (its snake, else the plain leg).  If that has no legal chain (HEAD hd_tile under
+    the pocket carve keepouts: "no legal channel detour", clk_dme5 died after 52 min), the leg retries as the plain leg
+    (the snake is dropped, so the leg is early by the snake delay and reach_balance re-pads it), then through each legal L
+    corner.  Only when every form fails does it raise, naming the region and both ends."""
+    pa, q = tuple(pa), tuple(q)
+    try:
+        return physical_leg(site, pa, q, rep_um, [pa] + list(snake_pts) + [q] if snake_pts else None), snake_pts, None
+    except ValueError as exc:
+        first = exc
+    tries = [("plain", None)] if snake_pts else []
+    if abs(pa[0] - q[0]) > 1e-6 and abs(pa[1] - q[1]) > 1e-6:
+        tries += [("corner", [pa, cn, q]) for cn in ((q[0], pa[1]), (pa[0], q[1])) if site.legal(cn)]
+    for how, pts in tries:
+        try:
+            return physical_leg(site, pa, q, rep_um, pts), None, how
+        except ValueError:
+            pass
+    raise ValueError(f"{first.args[0] if first.args else first}: region {region} leg ({pa[0]:.3f}, {pa[1]:.3f}) -> "
+                     f"({q[0]:.3f}, {q[1]:.3f}), {_man(pa, q):.1f} um" + (f", snake {len(snake_pts)} pts" if snake_pts else "")
+                     + f"; fallbacks {[h for h, _ in tries] or 'none'} failed")
+
+
 def physical_leg(site, a, b, rep_um, points=None):
     """Immutable physical leg: exact legal repeater chain, stage count and fitted delay.
     Reach repairs are derived from actual snapped geometry, with paired insertions
@@ -2716,10 +2763,13 @@ def _physical_leg_build(site, a, b, rep_um, points, bound):
     return result
 
 
-def physical_pack(site, place, max_displacement=8.64):
+def physical_pack(site, place, max_displacement=8.64, pinned=()):
     """Prebuild native-body home allocation (the existing clock_body_bays recipe).
     All homes are fixed before final leg costs and placement are published.
     No later placement overlay may move these cells.
+    pinned (C-DIECLOCK-TRUNK-UNPINNED): instance names whose current xy is their home (a pinned trunk node of the tree of
+    record): each one whose xy is on the body grid, legal and clear of the pinned homes reserved before it keeps that xy exactly, reserved
+    before every other cell packs; a pinned cell that cannot keep its xy packs as usual (the TRUNK-PIN assert reports it).
     """
     W,H = ISLAND_CELL_UM
     occ = defaultdict(list)
@@ -2733,8 +2783,19 @@ def physical_pack(site, place, max_displacement=8.64):
                                         for b in buckets(q) for p in occ[b])
     shifts = sorted([(31*i,j) for i in range(-5,6) for j in range(-16,17)],
                     key=lambda d:(abs(d[0]*.054)+abs(d[1]*.54),abs(d[1]),d))
+    fixed = {}
+    pin = set(pinned or ())
+    on_grid = lambda q: abs(q[0]/.054-round(q[0]/.054)) < 1e-6 and abs(q[1]/.54-round(q[1]/.54)) < 1e-6
+    for name,x,y in place:
+        if name in pin and on_grid((x,y)) and clear((x,y)):
+            fixed[name] = (x,y)
+            for b in buckets((x,y)):
+                occ[b].append((x,y))
     result = []
     for name,x,y in place:
+        if name in fixed:
+            result.append((name,*fixed[name]))
+            continue
         anchor = round_legal(site,(x,y))
         home = None
         for dx,dy in shifts:
@@ -3690,6 +3751,16 @@ def build_link_fishbone(P, taps, regions, feed, col_um=60.0, local="fishbone", l
         for r in sorted(set(rt) if dme_feed_centroid >= 2 else dme_only):
             if rt.get(r) and r in cen and r != feed["root"]:
                 cen[r] = (sum(t[2] for t in rt[r]) / len(rt[r]), sum(t[3] for t in rt[r]) / len(rt[r]))
+    # DIE-FEED-END (11-29, review-2 B2): a one-partition region whose type declares clock.die_feed_end_um (type frame)
+    # ends its feed there, overriding the bbox centre / tap centroid.  HEAD hd_tile: the centroid (y 593.5) put every
+    # tile-to-tile feed leg across the elemA core band (367 um hops, max-transition 337 > 320); the top channel above
+    # the cores keeps the feed on legal sites.  Types without the key: unchanged.
+    for rn in cen:
+        ns = [n for n, r in regions.items() if r == rn and n in P.parts]
+        if len(ns) == 1:
+            fe = (P.types[P.parts[ns[0]]["type"]].get("clock") or {}).get("die_feed_end_um")
+            if fe:
+                cen[rn] = tuple(P.to_die(ns[0], (float(fe[0]), float(fe[1]))))
     root = feed["root"]
     rr = {root: mk(cen[root][0], cen[root][1], None, 0, box[root], region_root=root, feed=True)}
     order, kids = [root], defaultdict(list)
@@ -3901,7 +3972,7 @@ def _leg_layout0(i, nd, p, site, rep_um, even):
     return L, nrep, poly, pts, fix_pts, chain
 
 
-def tree_netlist(nodes, taps, rep_um=450.0, site=None, tap_pad=None, tap_pad_sites=None, clock_cell="buf"):
+def tree_netlist(nodes, taps, rep_um=450.0, site=None, tap_pad=None, tap_pad_sites=None, clock_cell="buf", pinned=None):
     """buffered tree: a BUF at every node (branch / leaf driver), repeaters every rep_um along each leg.
     tap_pad (DIE-KV-5 opt-in --tap-pad, METHODOLOGY 12.8 plan-computed per-tap sizing): {tap port: n} puts n BUF cells in
     series between the tap's leaf net and the tap (insertion-delay balancing of a light, pruned branch); default None =
@@ -3911,6 +3982,7 @@ def tree_netlist(nodes, taps, rep_um=450.0, site=None, tap_pad=None, tap_pad_sit
     inverter count is odd gets ONE CLK_INV at the tap (instance q<node>_<tap>, placed like a tap pad), so every tap sees the
     true clock polarity by construction.  nodes[i]['inv_parity'] = inverter count parity at the node output.
     Default 'buf': byte-identical netlist.
+    pinned: node ids whose buffer keeps its xy through physical_pack (C-DIECLOCK-TRUNK-UNPINNED pinned trunk nodes).
     -> (verilog, placements [(inst, x, y)], tap ports [(port, x, y)], node_buf {node id: inst}, path {tap port: [inst]})"""
     if clock_cell not in ("buf", "inv", "inv2"):
         raise ValueError(f"clock_cell {clock_cell!r}: buf, inv or inv2")
@@ -3919,9 +3991,69 @@ def tree_netlist(nodes, taps, rep_um=450.0, site=None, tap_pad=None, tap_pad_sit
         clock_cell = "inv"
     CELL = CLK_INV if clock_cell == "inv" else BUF
     par_in = {}
+    # ECO-RELAY-REACH (HEAD-TILE-R4 11-29, COORD): under the physical-reach model (DME_ACTUAL_MAX_UM) every emitted leg must be one
+    # legal chain with hops <= the bound.  tree_eco (drop_chain) leaves moved / re-hung legs without a physical chain, and the HEAD
+    # hd_tile pocket kit (4488 keepout rects) exported 69 legs over 405 um (worst 1004, PACK-REACH-DIAG).  Two steps:
+    # (1) BEFORE reach_balance: a snake whose chain [parent] + snake + [node] has a hop over the bound is stale (tree_eco moved the
+    #     node -- hd_tile leaf 28245 now 830 um from its parent behind a 3-point snake left at the parent -- but kept the base
+    #     tree's elongation points).  It is dropped, so reach_balance sees a plain leg it reach-fixes AND balances.
+    # (2) AFTER reach_balance: a chain-less, unfixed leg whose plain layout still has a hop over the bound (a keepout piled its
+    #     site.nearest repeaters at one end) gets physical_leg (keepout-aware siting + legal-detour repair) with the stage-count
+    #     parity of the plain layout it replaces (tree_eco / clksite_stamp set inv_parity from that plain count; repairs add
+    #     stages in pairs).  Pinned trunk legs (C-DIECLOCK-TRUNK-UNPINNED), snakes, matching DME routes and reach-fixed legs
+    #     keep their layout; a leg whose chain cannot be built legally keeps the plain layout (the post-pack check reports it).
+    global EVEN_LEGS
+    relay_on = DME_ACTUAL_MAX_UM is not None and site is not None
+    pin_ids = set(pinned or ())
+    nstale = 0
+    if relay_on:
+        for i, nd in sorted(nodes.items()):
+            if nd["parent"] is None or nd.get("physical_leg") or not nd.get("snake"):
+                continue
+            p = nodes[nd["parent"]]
+            ch = [(p["x"], p["y"])] + [tuple(c) for c in nd["snake"]] + [(nd["x"], nd["y"])]
+            if max(_man(a, b) for a, b in zip(ch, ch[1:])) > DME_ACTUAL_MAX_UM + 1e-6:
+                nd["stale_snake"] = nd.pop("snake")
+                nstale += 1
     if REP_REACH_MAX_UM is not None and REP_REACH_BALANCE and site is not None:
         root0 = next(i for i, nd in nodes.items() if nd["parent"] is None)
-        nodes[root0]["reach_balance"] = reach_balance(nodes, site, rep_um, even)
+        nodes[root0]["reach_balance"] = reach_balance(nodes, site, rep_um, even,
+                                                      keep_parity=clock_cell == "inv" and not even and bool(pinned))
+    if relay_on:
+        nrel = nfail = 0
+        for i, nd in sorted(nodes.items()):
+            if (nd["parent"] is None or nd.get("physical_leg") or nd.get("snake") or i in pin_ids
+                    or nd.get("reach_fix")):
+                continue
+            p = nodes[nd["parent"]]
+            pa, q = (p["x"], p["y"]), (nd["x"], nd["y"])
+            r = nd.get("route")
+            if r and _man(r[0], pa) < 1e-3 and _man(r[-1], q) < 1e-3:
+                continue
+            lay = _leg_layout(i, {k: v for k, v in nd.items() if k not in ("detour", "detour_um", "reach_fix")}, p, site,
+                              rep_um, even)
+            plain, dry = lay[1], lay[5]
+            if lay[4] is None and dry and max(_man(a, b) for a, b in zip(dry, dry[1:])) <= DME_ACTUAL_MAX_UM + 1e-6:
+                continue
+            old_even = EVEN_LEGS
+            EVEN_LEGS = True
+            try:
+                with leg_parity((plain + 1) & 1):
+                    pl = physical_leg(site, pa, q, rep_um)
+            except ValueError:
+                nfail += 1
+                continue
+            finally:
+                EVEN_LEGS = old_even
+            if (pl["stages"] - plain - 1) % 2 or not all(site.legal(tuple(c)) for c in pl["chain"]):
+                nfail += 1
+                continue
+            nd["physical_leg"] = pl
+            nrel += 1
+        if nrel or nfail or nstale:
+            print(f"ECO-RELAY-REACH dropped {nstale} stale over-bound snakes before reach_balance; relaid {nrel} over-bound "
+                  f"chain-less legs as physical legs (bound {DME_ACTUAL_MAX_UM:g} um); {nfail} could not be built legally "
+                  f"(plain layout kept)", flush=True)
     cells, place, wires = [], [], []
     node_buf, parent_of = {}, {}
     off_leg = []
@@ -4062,7 +4194,8 @@ def tree_netlist(nodes, taps, rep_um=450.0, site=None, tap_pad=None, tap_pad_sit
             while chain[-1] != target:
                 chain.append(parent_of[chain[-1]])
             before_cost[i] = chain_ps([before_xy[c] for c in reversed(chain)])
-        place = physical_pack(site,place)
+        place = physical_pack(site,place,pinned={node_buf[i] for i in (pinned or ()) if i in node_buf})
+        pack_broken = []
         xy = {name:(x,y) for name,x,y in place}
         for i,nd in nodes.items():
             nd["x"],nd["y"] = xy[node_buf[i]]
@@ -4075,8 +4208,14 @@ def tree_netlist(nodes, taps, rep_um=450.0, site=None, tap_pad=None, tap_pad_sit
             while chain[-1] != target:
                 chain.append(parent_of[chain[-1]])
             pts = tuple(xy[c] for c in reversed(chain))
-            if max(_man(a,b) for a,b in zip(pts,pts[1:])) > DME_ACTUAL_MAX_UM+1e-6:
-                raise ValueError("body home allocation broke physical clock reach; re-plan before build")
+            hop = max(_man(a,b) for a,b in zip(pts,pts[1:]))
+            if hop > DME_ACTUAL_MAX_UM+1e-6:
+                # PACK-REACH-DIAG 11-29: name every broken leg (node, packed hop, pre-pack hop, the cells moved most) so the
+                # re-plan can see whether a keepout pushed one cell or the leg itself was planned at the limit
+                pre = tuple(before_xy[c] for c in reversed(chain))
+                mv = sorted(((round(_man(before_xy[c], xy[c]), 1), c) for c in chain), reverse=True)[:3]
+                pack_broken.append((round(hop, 1), i, round(max(_man(a,b) for a,b in zip(pre,pre[1:])), 1), mv))
+                continue
             nd["physical_leg"] = dict(chain=pts,stages=len(pts)-1,delay_ps=chain_ps(pts),
                                       wire_um=sum(_man(a,b) for a,b in zip(pts,pts[1:])),
                                       repairs=old.get("repairs",()) if old else (),
@@ -4085,6 +4224,11 @@ def tree_netlist(nodes, taps, rep_um=450.0, site=None, tap_pad=None, tap_pad_sit
             nd["detour"] = [list(q) for q in pts]
             pa = nodes[nd["parent"]]
             nd["detour_um"] = round(nd["physical_leg"]["wire_um"]-_man((pa["x"],pa["y"]),(nd["x"],nd["y"])),1)
+        if pack_broken:
+            pack_broken.sort(reverse=True)
+            raise ValueError("body home allocation broke physical clock reach; re-plan before build: %d legs over %g um, "
+                             "worst (packed hop, node, pre-pack hop, [(moved um, cell)]) %s"
+                             % (len(pack_broken), DME_ACTUAL_MAX_UM, pack_broken[:8]))
     return "\n".join(v) + "\n", place, tap_ports, node_buf, parent_of
 
 
@@ -4171,6 +4315,65 @@ def legalize_stamped_nodes(nodes, site):
     return st
 
 
+STAMPED_INFO = {}             # the last load_stamped_tree: meta.trunk_pin record, ids of the parity nodes fix_parity inserted
+
+
+def trunk_pin_check(nodes, rec, parity_ids=(), tol_um=1e-3):
+    """C-DIECLOCK-TRUNK-UNPINNED: every node of the record (tree_eco meta.trunk_pin.nodes {id: [x, y, parent, level,
+    inv_parity]}) must still exist (unless listed in rec.pruned) at its recorded xy, with the recorded level and inv_parity,
+    under its recorded parent (a parity node fix_parity inserted on the leg is looked through).  -> [violation dict]"""
+    if not isinstance(rec.get("nodes"), dict) or not isinstance(rec.get("pruned", []), list):
+        raise ValueError("TRUNK-PIN: meta.trunk_pin is not a tree_eco record ({nodes: {id: [x, y, parent, level, inv_parity]}, "
+                         f"pruned: [id]}}); keys {sorted(rec)}")
+    par_ids = set(parity_ids or ())
+    pruned = set(int(i) for i in rec.get("pruned", ()))
+    bad = []
+    for k, (x, y, parent, level, inv) in sorted(rec.get("nodes", {}).items(), key=lambda kv: int(kv[0])):
+        i = int(k)
+        v = nodes.get(i)
+        if v is None:
+            if i not in pruned:
+                bad.append(dict(node=i, why="missing"))
+            continue
+        why = []
+        if _man((v["x"], v["y"]), (x, y)) > tol_um:
+            why.append(f"xy {[round(v['x'], 3), round(v['y'], 3)]} != {[x, y]}")
+        p = v.get("parent")
+        while p in par_ids and p in nodes:
+            p = nodes[p].get("parent")
+        if p != parent:
+            why.append(f"parent {p} != {parent}")
+        if v.get("level", 0) != level:
+            why.append(f"level {v.get('level', 0)} != {level}")
+        if (v.get("inv_parity", 0) & 1) != (inv & 1):
+            why.append(f"inv_parity {v.get('inv_parity', 0)} != {inv}")
+        if why:
+            bad.append(dict(node=i, why="; ".join(why)))
+    return bad
+
+
+def enforce_trunk_pin(nodes, rec, parity_ids=()):
+    """the post-netlist TRUNK-PIN assert: raise on any violation of trunk_pin_check, listing the nodes, unless the env
+    OT_TRUNK_PIN_WAIVE=<reason> is set (then it is logged and recorded).  -> meta dict"""
+    if rec.get("waived"):
+        print(f"TRUNK-PIN WAIVED in tree_eco: {rec['waived']}", flush=True)
+        return dict(waived=rec["waived"])
+    bad = trunk_pin_check(nodes, rec, parity_ids)
+    m = dict(checked=len(rec.get("nodes", {})), pruned=len(rec.get("pruned", ())), violations=len(bad),
+             parity_nodes=len(parity_ids or ()), **({"unpinned_illegal": rec["unpinned_illegal"]}
+                                                     if "unpinned_illegal" in rec else {}))
+    print("TRUNK-PIN", json.dumps(dict(m, worst=bad[:20])), flush=True)
+    if bad:
+        waive = os.environ.get("OT_TRUNK_PIN_WAIVE", "").strip()
+        if not waive:
+            raise ValueError(f"TRUNK-PIN (C-DIECLOCK-TRUNK-UNPINNED): {len(bad)} pinned trunk nodes changed after the kit "
+                             f"netlist (set OT_TRUNK_PIN_WAIVE=<reason> to waive): {bad[:50]}")
+        print(f"TRUNK-PIN WAIVED (OT_TRUNK_PIN_WAIVE): {waive}", flush=True)
+        m["waived"] = waive
+        m["violated_nodes"] = [b["node"] for b in bad]
+    return m
+
+
 def load_stamped_tree(path, site=None, rep_um=150.0):
     """CLKSITE-RESERVE-1115: tree.json (tools/die_plan/clksite_stamp_native.py) -> (nodes {int id: node}, taps [(part, port, x, y)]),
     the shape tree_netlist takes.  Names are re-derived by tree_netlist from the node ids (b<id>, r<id>_<k>, q<id>_<tap>)."""
@@ -4183,9 +4386,13 @@ def load_stamped_tree(path, site=None, rep_um=150.0):
         v["taps"] = by.get(i, [])
         v["kids"] = list(v.get("kids", []))
     st = legalize_stamped_nodes(nodes, site) if site is not None else dict(nodes=len(nodes), moved=0, chains_dropped=0)
+    STAMPED_INFO.clear()
+    STAMPED_INFO["trunk_pin"] = (T.get("meta") or {}).get("trunk_pin")
     if site is not None:          # exact parity fix on the kit's own site map (clksite_stamp_native.fix_parity)
         import clksite_stamp_native as _csn
-        st["parity"] = _csn.fix_parity(nodes, rep_um, site)["stats"]
+        fp = _csn.fix_parity(nodes, rep_um, site)
+        st["parity"] = fp["stats"]
+        STAMPED_INFO["parity_ids"] = list(fp["ids"])
     print("STAMPED-TREE", json.dumps(st))
     return nodes, [(t["part"], t["tap"], t["xy"][0], t["xy"][1]) for t in T["taps"]]
 
@@ -4266,7 +4473,13 @@ def clock_kit(P, out, leaf_um, rep_um, full_depth=False, site_legal=False, site_
     slid_fallback = 0
     spine_info = None
     balanced = None
-    if slice_spine:         # QC-SLICECLK-3 opt-in: spine-column region trees + shared top spine, no slide along a split axis
+    if STAMPED_TREE_JSON:   # C-DIECLOCK-TRUNK-UNPINNED (d4): the stamped / eco tree replaces any built tree below, and nothing
+        nodes = None        # after the replacement reads the built one (only `site` is needed: the same map the build used)
+        if slice_spine and not regions:
+            raise ValueError("--slice-spine needs --region-trees")
+        if slice_spine or site_slide or site_legal:
+            site = clock_site(P)
+    elif slice_spine:         # QC-SLICECLK-3 opt-in: spine-column region trees + shared top spine, no slide along a split axis
         if not regions:
             raise ValueError("--slice-spine needs --region-trees")
         site = clock_site(P)
@@ -4314,7 +4527,7 @@ def clock_kit(P, out, leaf_um, rep_um, full_depth=False, site_legal=False, site_
     else:
         nodes = (build_spine_fishbone(P, taps, **(tree_opts or {})) if tree_form == "spine_fishbone" else
                  build_htree(P, taps, leaf_um, full_depth, regions))
-    if site_slide and not slice_spine:          # opt-in: slide each buffer back along its OWN incoming leg (equal length by construction)
+    if site_slide and not slice_spine and not STAMPED_TREE_JSON:   # opt-in: slide each buffer back along its OWN incoming leg (equal length by construction)
         site = clock_site(P)
         for nd in nodes.values():
             nd["req_xy"] = [nd["x"], nd["y"]]
@@ -4362,7 +4575,7 @@ def clock_kit(P, out, leaf_um, rep_um, full_depth=False, site_legal=False, site_
                                                             if region_dme_early_merge_only else {})))
         elif tree_form == "link_htree":
             balanced = balance_legalize(nodes, site)
-    elif site_legal and not slice_spine:          # opt-in: every buffer/repeater on a legal channel site; a one-entry leaf drives AT its entry
+    elif site_legal and not slice_spine and not STAMPED_TREE_JSON:   # opt-in: every buffer/repeater on a legal channel site; a one-entry leaf drives AT its entry
         site = clock_site(P)
         for nd in nodes.values():
             nd["req_xy"] = [nd["x"], nd["y"]]
@@ -4388,10 +4601,17 @@ def clock_kit(P, out, leaf_um, rep_um, full_depth=False, site_legal=False, site_
                 raise ValueError(f"--tap-pad sites {port}: count does not match pad buffers")
     elif tap_pad and "sites" in tap_pad:
         tap_pad = {k: v for k, v in tap_pad.items() if k != "sites"}
+    pin_rec = None
     if STAMPED_TREE_JSON:        # CLKSITE-RESERVE-1115: the stamped tree replaces the one built above (same node/tap shape)
         nodes, taps = load_stamped_tree(STAMPED_TREE_JSON, locals().get("site"), rep_um)
+        pin_rec = STAMPED_INFO.get("trunk_pin")
+    pin_nodes = {int(k) for k in (pin_rec or {}).get("nodes", {})} & set(nodes)
     v, place, tap_ports, node_buf, parent_of = tree_netlist(nodes, taps, rep_um, site, tap_pad, pad_sites,
-                                                            **({"clock_cell": clock_cell} if clock_cell != "buf" else {}))
+                                                            **({"clock_cell": clock_cell} if clock_cell != "buf" else {}),
+                                                            **({"pinned": pin_nodes} if pin_nodes else {}))
+    pin_meta = enforce_trunk_pin(nodes, pin_rec, STAMPED_INFO.get("parity_ids", ())) if pin_rec else None
+    if STAMPED_TREE_JSON and not pin_rec:
+        print("TRUNK-PIN not checked: the stamped tree carries no meta.trunk_pin record (not a tree_eco output)", flush=True)
     if tap_pad:
         unknown = sorted(set(tap_pad) - {t[0] for t in tap_ports})
         if unknown:
@@ -4460,6 +4680,10 @@ def clock_kit(P, out, leaf_um, rep_um, full_depth=False, site_legal=False, site_
                 wire_um=round(sum(abs(a - c) + abs(b - d) for a, b, c, d, _ in segs) +
                               sum(abs(a - c) + abs(b - d) for a, b, c, d in leaf_legs), 1),
                 levels=max(n["level"] for n in nodes.values()))
+    if pin_meta is not None:
+        meta["trunk_pin_check"] = pin_meta
+    if STAMPED_TREE_JSON:
+        meta["build_skipped"] = True
     if tap_pad:
         meta["tap_pad"] = dict(taps=sum(1 for v in tap_pad.values() if v), cells=sum(int(v) for v in tap_pad.values()),
                                max_per_tap=max(int(v) for v in tap_pad.values()), cell=BUF)

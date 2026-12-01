@@ -102,3 +102,13 @@ def test_master_name_depends_on_params_and_orient():
     assert a.startswith("kv_cland_w145_ew_")
     assert a != C.master_name("kv", _p(145, 7, NARROW=1), "ew")
     assert a != C.master_name("kv", _p(145, 7), "ns")
+
+
+def test_free_um_makes_a_narrow_master_with_the_same_pins():
+    """C-OVERSIZE 11-29: --free-um fixes the non-pinned dimension; the pinned one grows to keep the cell area."""
+    p = dict(W=453, DEPTH=4, STATUS_REG=1, WFALL=1, WREG=1, DSREP=8, RSTREP=17, PLACEREP=1)
+    base, narrow = C.pins("m", p, "ew"), C.pins("m", p, "ew", 25.92)
+    assert narrow["outline_um"][0] == 25.92 and narrow["outline_um"][1] * 25.92 >= C.AREA_PER_BIT_UM2 * 453
+    assert [q["name"] for q in narrow["pins"]] == [q["name"] for q in base["pins"]]
+    assert all(0 < q["y"] < narrow["outline_um"][1] for q in narrow["pins"])
+    assert C.master_name("qc", p, "ew", 25.92) == C.master_name("qc", p, "ew") + "_f25920"

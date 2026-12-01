@@ -123,7 +123,7 @@ HOST=$(ot-run --pick --mem "$MEM" --threads 16 --disk 150 --dir "$R" --hosts "$C
 log "$MODE $SHA: run on $HOST (mem $MEM G, g2 $G2)"
 
 # CI worktree at SHA on the run host (servers fetch main from the hub)
-ssh "$HOST" "set -e; cd ~/OpenTallas && git fetch -q origin main && \
+ssh -o ConnectTimeout=20 -o BatchMode=yes "$HOST" "set -e; cd ~/OpenTallas && git fetch -q origin main && \
   if [ -d $R/wt/.git ] || [ -f $R/wt/.git ]; then git -C $R/wt checkout -q --detach $SHA; \
   else git worktree add -q --detach $R/wt $SHA; fi; git -C $R/wt rev-parse HEAD" > "$LR/logs/wt.log" 2>&1 \
   || { log "$MODE $SHA: NOT RUN (worktree on $HOST failed: $(tail -1 $LR/logs/wt.log))"; exit 1; }
@@ -135,14 +135,14 @@ python3 "$TOOLS/die_ci.py" stage-views --views "$TOOLS/die_ci_views.json" \
 PREV=$(ls -1t "$LR"/results/die_ci/*/die_ci.json 2>/dev/null | head -1)
 PREVARG="--prev none"
 if [ -n "$PREV" ]; then
-  ssh "$HOST" "mkdir -p $R/prev" && scp -q "$PREV" "$HOST:$R/prev/die_ci.json" && PREVARG="--prev $R/prev/die_ci.json"
+  ssh -o ConnectTimeout=20 -o BatchMode=yes "$HOST" "mkdir -p $R/prev" && scp -q "$PREV" "$HOST:$R/prev/die_ci.json" && PREVARG="--prev $R/prev/die_ci.json"
 fi
 # die STA tool: main's tools/die_plan/die_sta.py, else DIE-STA's branch tip (provenance recorded in die_ci.json)
 STAARG=""
 if ! git -C "$HUB" cat-file -e "$SHA:tools/die_plan/die_sta.py" 2>/dev/null; then
   if STASHA=$(git -C "$HUB" rev-parse --verify -q "$STA_REF"); then
     mkdir -p "$LR/sta_tool" && git -C "$HUB" show "$STASHA:tools/die_plan/die_sta.py" > "$LR/sta_tool/die_sta.py" && \
-    ssh "$HOST" "mkdir -p $R/sta_tool" && scp -q "$LR/sta_tool/die_sta.py" "$HOST:$R/sta_tool/die_sta.py" && \
+    ssh -o ConnectTimeout=20 -o BatchMode=yes "$HOST" "mkdir -p $R/sta_tool" && scp -q "$LR/sta_tool/die_sta.py" "$HOST:$R/sta_tool/die_sta.py" && \
     STAARG="--sta-tool $R/sta_tool/die_sta.py --sta-tool-ref $STA_REF@${STASHA:0:10}"
   fi
 fi
@@ -150,12 +150,12 @@ NAME="$(date +%F)_${SHA:0:12}"
 STAMP="$(date +%Y%m%d_%H%M)_${SHA:0:10}"
 watch_run 9>&- &
 WATCH=$!
-DIES=$(ssh "$HOST" "cd $R/wt && python3 -c \"import sys; sys.path.insert(0,'tools/die_plan'); import die_ci; print(' '.join(die_ci.resolve_plans('.')))\"")
+DIES=$(ssh -o ConnectTimeout=20 -o BatchMode=yes "$HOST" "cd $R/wt && python3 -c \"import sys; sys.path.insert(0,'tools/die_plan'); import die_ci; print(' '.join(die_ci.resolve_plans('.')))\"")
 log "$MODE $SHA: per-die jobs on $HOST: $DIES"
-ssh "$HOST" "rm -rf $R/results/die_ci/$NAME"
+ssh -o ConnectTimeout=20 -o BatchMode=yes "$HOST" "rm -rf $R/results/die_ci/$NAME"
 PIDS=""
 for d in $DIES; do
-  M=$(ssh "$HOST" "cd $R/wt && python3 tools/die_plan/die_ci.py job-mem $d")
+  M=$(ssh -o ConnectTimeout=20 -o BatchMode=yes "$HOST" "cd $R/wt && python3 tools/die_plan/die_ci.py job-mem $d")
   # Harvest each completed die immediately. A congested probe on another die can
   # take hours; it must not hide the completed gates until the whole batch ends.
   {
@@ -187,13 +187,13 @@ done
 for p in $PIDS; do wait $p; done
 kill "$WATCH" 2>/dev/null
 RDIR=$R/results/die_ci/$NAME
-ssh "$HOST" "cd $R/wt && python3 tools/die_plan/die_ci.py collect $RDIR --expect ${DIES// /,}" > "$LR/logs/run_${STAMP}_collect.log" 2>&1
+ssh -o ConnectTimeout=20 -o BatchMode=yes "$HOST" "cd $R/wt && python3 tools/die_plan/die_ci.py collect $RDIR --expect ${DIES// /,}" > "$LR/logs/run_${STAMP}_collect.log" 2>&1
 RUN=$(grep -oE "DIE-CI (PASS|FAIL|INCOMPLETE): \S+/SUMMARY.md" "$LR/logs/run_${STAMP}_collect.log" | tail -1)
 [ -n "$RUN" ] || { log "$MODE $SHA: NOT COMPLETED (collect failed; $LR/logs/run_${STAMP}_*.log)"; exit 1; }
 VERDICT=$(echo "$RUN" | awk '{print $2}' | tr -d :)
 rsync -a "$HOST:$RDIR/" "$LR/results/die_ci/$NAME/" || { log "rsync back failed"; exit 1; }
 # keep only this run on the run host (scratch2 space; the localhost copy is the store)
-ssh "$HOST" "cd $R/results/die_ci && ls -1 | grep -vx '$NAME' | xargs -r rm -rf"
+ssh -o ConnectTimeout=20 -o BatchMode=yes "$HOST" "cd $R/results/die_ci && ls -1 | grep -vx '$NAME' | xargs -r rm -rf"
 echo "$SHA" > "$STATE/last_sha"
 
 # commit the run record (JSON + MD, no raw work/) to the results branch

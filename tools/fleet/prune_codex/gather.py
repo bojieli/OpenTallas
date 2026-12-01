@@ -64,7 +64,7 @@ def main():
                 h=c[0] if c[0] in('epyc2','epyc4','epyc5','epyc6','intel1','intel2','local','localhost') else 'any'
                 emit('P',h,c[1],os.path.basename(f)); n+=1
         print(f,n)
-    def hub(cmd): return subprocess.run(['ssh','-n','-o','ControlPath=none','intel2',cmd],capture_output=True,text=True,timeout=300).stdout
+    def hub(cmd): return subprocess.run(['ssh', '-o', 'ConnectTimeout=20', '-o', 'BatchMode=yes','-n','-o','ControlPath=none','intel2',cmd],capture_output=True,text=True,timeout=300).stdout
     for f in 'kit_wave.json kit_wave_pending.tsv auto_resign.tsv auto_resign_suggest.tsv auto_resign_state.json OWNERS.tsv signed.tsv provisional.tsv codex_current_types_1105.json WATCHDOG.skip'.split():
         t=hub('cat ~/coord/autopilot/'+f); ms=R.findall(t)
         for m in set(ms): emit('A','any',m,f)
@@ -75,7 +75,7 @@ def main():
     # live wave specs
     LIVE=('RUNNING','QUEUED','PENDING','ENQUEUED')
     dirs=[v['dir'] for v in st['items'].values() if v.get('dir') and (v.get('status') in('RUNNING','RETRY-INFRA') or (v.get('status')=='ENQUEUED' and v.get('q_status') in LIVE))]
-    r=subprocess.run(['ssh','-o','ControlPath=none','intel2','while read d; do cat "$d/spec.json" 2>/dev/null; echo; done'],input='\n'.join(dirs)+'\n',capture_output=True,text=True,timeout=300)
+    r=subprocess.run(['ssh', '-o', 'ConnectTimeout=20', '-o', 'BatchMode=yes','-o','ControlPath=none','intel2','while read d; do cat "$d/spec.json" 2>/dev/null; echo; done'],input='\n'.join(dirs)+'\n',capture_output=True,text=True,timeout=300)
     n=0
     for m in set(R.findall(r.stdout)):
         emit('A','any',m,'live wave spec.json'); n+=1

@@ -153,6 +153,13 @@ def post_text(rec):
         try:
             import ot_deathclass      # FLOW-DEATHCLASS-R1: class + one-line cause on every DIED post
             tail = ot_deathclass.label(rec.get("rc"), rec.get("cmd", ""), rec.get("log"), secs, refusal=rec.get("refusal"))
+            # P-DEATH-UNCLASSIFIED (COORD 2.13): a gate's own NOT-READY verdict and an expected-fail arm are states, not deaths
+            _cls = tail.split("class=", 1)[-1].split(" ", 1)[0]
+            if _cls == "STATE-NOT-DEATH":
+                _w = "WAIT-PLAN-VISUAL" if "WAIT-PLAN-VISUAL" in tail else "NOT-READY"
+                head = f"STATE {_w} [{rec['lane']}]"
+            elif _cls == "EXPECTED-FAIL":
+                head = f"STATE EXPECTED-FAIL [{rec['lane']}]"
         except Exception:
             tail = " | class=NO-PATTERN cause=classifier unavailable"
     return (f"{head} {what} {rec['unit'] or rec['name']} on {rec['host']}: rc={rec['rc']} after {secs} s, ended "

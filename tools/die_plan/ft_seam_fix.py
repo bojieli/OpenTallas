@@ -83,6 +83,12 @@ def slot_lanes(P, tn, sn):
     return out
 
 
+def slot_crossings(P, lid, tn, sn):
+    """how many times lane lid passes slot sn of type tn.  A type has many instances and a lane may cross several: each added
+    station is one cycle at EVERY crossing (KV L663: +8 live stations were priced +3, bind LANE_LATENCY)."""
+    return sum(1 for part, slot, _a, _b in P.lane_crossings(lid) if slot == sn and P.parts[part]["type"] == tn)
+
+
 def max_slot_hop(P, lids, tn, sn):
     """worst hop touching a station of (tn, sn) over lids, and worst hop overall (to check nothing else grows)."""
     worst_touch, worst_all = 0.0, 0.0
@@ -218,7 +224,7 @@ def fix_slot(P, raw, tn, sn, lim, add, rec):
                 for lid in lids:
                     r = raw["latency"]["lanes"][lid]
                     for fld in ("stations", "cycles", "natural"):
-                        r[fld] = int(r[fld]) + n
+                        r[fld] = int(r[fld]) + n * slot_crossings(P, lid, tn, sn)
                 rec.update(action="add", stations=[k, k + n], worst_after=round(touch, 1), lane_rows=lids, analytic=True)
                 s["note"] = (s.get("note", "") + " | ft_seam_fix 11-14: +%d evenly spaced station(s) (COORD +1 ft "
                              "register pre-approved)" % n).strip(" |")
@@ -253,7 +259,7 @@ def fix_slot(P, raw, tn, sn, lim, add, rec):
             for lid in lids:
                 r = raw["latency"]["lanes"][lid]
                 for fld in ("stations", "cycles", "natural"):
-                    r[fld] = int(r[fld]) + added
+                    r[fld] = int(r[fld]) + added * slot_crossings(P, lid, tn, sn)
             rec.update(action="add", stations=[k, k + added], worst_after=round(touch, 1), lane_rows=lids)
             s["note"] = (s.get("note", "") + " | ft_seam_fix 11-14: +%d station(s) at the out end (COORD +1 ft "
                          "register pre-approved)" % added).strip(" |")
@@ -277,7 +283,7 @@ def fix_slot(P, raw, tn, sn, lim, add, rec):
                     for lid in lids:
                         r = raw["latency"]["lanes"][lid]
                         for fld in ("stations", "cycles", "natural"):
-                            r[fld] = int(r[fld]) + n
+                            r[fld] = int(r[fld]) + n * slot_crossings(P, lid, tn, sn)
                 rec.update(action="respace", stations=[k, m], worst_after=round(touch, 1), lane_rows=lids if n else [])
                 s["note"] = (s.get("note", "") + " | ft_seam_fix 11-14: stations re-spaced S0 -> out face, +%d" % n
                              ).strip(" |")

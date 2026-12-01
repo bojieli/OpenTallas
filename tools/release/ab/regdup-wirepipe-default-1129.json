@@ -1,0 +1,11 @@
+{
+ "id": "regdup-wirepipe-default-1129",
+ "knob": "OT_REGDUP",
+ "to": "1",
+ "scope": "gen_phys.regdup_cfg: unset OT_REGDUP = ON for every kit the wave builds on every die (unclosed types; the wave never rebuilds a counted/signed design, kit_wave.counted_now). Off: OT_REGDUP=0 or partition_types.<t>.regdup false. Companion (new knob, not a flip): row_normalize step 0 WIREPIPE (OT_WIREPIPE, default on; --skip wirepipe) stages over-reach internal_stations chains on touched unsigned types.",
+ "ruling": "COORD RULING TOOL DEFAULTS hub 506f8ff89abd (11-29 07:15 PST): no A/B or routed-win requirement; default ON once the tool tests pass and the rt gate is GREEN; signed types untouched; running A/B arms are measurements only.",
+ "evidence": {
+  "s81": "t12 (ot_s81sl_leaf__t12) xsw2 pre-CTS regdup, TOOL-REGDUP hub 6d67dee70079: CTS+r1 TT setup -343.94 (current flow) -> -239.55 with regdup; FF hold after repair -36.60 -> +4.74 (tns 0); cells 372592 -> 372567; LEC EQUIVALENT pre- and post-CTS (TOOL-LECGUIDE, COORD 11-29). Routed A/B arms s81_t12r/head_lep0Nw/qc_ttctlm/qc_cbx10/kv_pvv2 continue as measurements."
+ },
+ "owner": "TOOL-WIREPIPE"
+}

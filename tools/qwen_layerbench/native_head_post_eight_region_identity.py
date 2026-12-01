@@ -10,7 +10,7 @@ OUT=Path('/home/ubuntu/coord/tmp/codex-native-head-post-eight-region-identity.js
 EXPECTED={'ADD_LAT':7,'BT_LAT':1,'JB':8,'MUT':0,'PIN_IN':1,'SCALE_LAT':7,'SKEW':14}
 def read_remote(path):
  assert re.fullmatch(r'[\w/.-]+',path)
- return subprocess.check_output(['ssh',HOST,'cat '+path]).decode()
+ return subprocess.check_output(['ssh', '-o', 'ConnectTimeout=20', '-o', 'BatchMode=yes',HOST,'cat '+path]).decode()
 def h(s):return hashlib.sha256(s.encode()).hexdigest()
 top=TOP.read_text();default_path=WT+'rtl/qwen_dv/s5/s8/qfd_dv_s8_station_tail1.sv';defaults=read_remote(default_path)
 header=defaults[:defaults.index(') (')];parsed_defaults={k:int(v) for k,v in re.findall(r'parameter integer\s+(\w+)\s*=\s*(\d+)',header)}

@@ -57,7 +57,7 @@ def collect(out):
         for r,p in enumerate(fields[1:5]): req[f'{fields[0]}/die{r}']=p
     # The remote command reads only small program/descriptor/metadata files.
     command='python3 -c '+__import__('shlex').quote(REMOTE)
-    result=subprocess.run(['ssh','-o','BatchMode=yes','ot-pve1',command],input=json.dumps(req),text=True,capture_output=True,check=True)
+    result=subprocess.run(['ssh', '-o', 'ConnectTimeout=20','-o','BatchMode=yes','ot-pve1',command],input=json.dumps(req),text=True,capture_output=True,check=True)
     packet={'schema':'qwen-retained-program-identity-v1','capture_sha256':sha(CAP.read_bytes()),
             'terminal_sha256':sha(TERM.read_bytes()),'stages':json.loads(result.stdout)}
     packet['qualification']=validate(packet,json.loads(TERM.read_text()))

@@ -31,6 +31,16 @@ root is the nearest same-depth relay of the new tree to the old root's site with
 root, up pins and parent seam must be unchanged, otherwise exit 1.  cand21c slw_fw_v3 (struct form: 117 -> 239
 relays) moved rst_n_t8 from (17.76, 273.12) to (583.71, 64.80).
 
+BASE = sidecar:SIDECAR (C-COLLSRC-INDEX-DRIFT, QC-R3-SCCLK 11-29): the type's tree was re-solved in CAND (more / renumbered
+taps) but its sources still carry the indices of the tree the as-built sidecar holds (QC 77f2 slw_sc_v3: published tree on
+116 taps, sources keyed on the sidecar's ~71-tap tree, 11 sources 409-1318 um; R6V4 slw_sc_v1 cl63e5a7a2 rst_n_t84 = added
+clk_t84, 1474 um, TT setup -246 ps).  There is no older plan to diff, so the BASE tree of such a type is the sidecar's
+collector.types[t].tree, and only for types that have a source / child over reach on their own CAND tree while every
+one of them is in reach on the sidecar tree (the tree the names were keyed on); every other type is left as CAND has it
+(byte-identical).  A type over reach on both trees, or with a moved tree root, is reported in sidecar_base.skipped and
+fails the over-reach check as before.  The bind takes in-reach plan nodes over out-of-reach sidecar nodes
+(landing_collector.plan_keyed_sources), so the plan row alone lands; --sidecar still syncs a sidecar copy.
+
 Orthogonal to reset_anchor.py (RELAY-ANCHOR): that one re-picks the START / local-reset relay NAMES at bind time by
 recorded site; this one moves the collector status sources in the plan when the tree snapshot itself is refreshed.
 """
@@ -62,7 +72,7 @@ def _lc(raw, tn):
 def source_hops(lc):
     """[(source name, node, hop_um or None when the node is absent)] for every collector source / child of lc"""
     t = lc["collector_tree"]
-    xy = {"rst_root_n": t["root"], **{r["q"]: r["xy"] for r in t.get("relays", [])}}
+    xy = {**({"rst_root_n": t["root"]} if "root" in t else {}), **{r["q"]: r["xy"] for r in t.get("relays", [])}}
     out = []
     for grp in ("collector_local_sources", "collector_children"):
         for s in lc.get(grp) or []:
@@ -148,19 +158,34 @@ def _write_owned(lc, grp, rows, written):
             written.append([f"{grp}[{i}].{k}", was, now])
 
 
-def reattach_plan(base, cand, reach_um=405):
+def reattach_plan(base, cand, reach_um=405, types=None, only_changed=False, repick_over_reach=False):
     """in place on cand -> report {reattached: {type: ...}, over: {type: [(name, node, hop)]}}.  BASE supplies only
     the old tree and each source's old node; nothing else is copied from it (FABLE-FIX-KV-HG 11-19: the whole BASE
     source rows used to replace CAND's, which put the band rect of a moved hard core back at its old place).
-    reattached[type].written lists every field written as [path under landing_contract, was, now]."""
+    reattached[type].written lists every field written as [path under landing_contract, was, now].
+    types (KV-TAPS 11-29): only these types are reattached AND reach-checked (others are left byte-identical, not judged);
+    only_changed: every type is reattached as before but only a type whose collector_tree differs between BASE and CAND is
+    reach-checked (a pre-existing over-reach of an unchanged type no longer blocks the changed ones).  Both off = unchanged.
+    repick_over_reach (C-COLLECTOR-SRC-REACH 11-29): a type whose collector_tree is UNCHANGED but has a source / child over
+    reach_um on its own tree (core8n kv3_pv_v2/v2n/v5ne/v6n/v7e: nodes keyed on an index that never matched the source
+    site, 406-1217 um) is reattached from its own tree: each over-reach source takes the nearest SAME-DEPTH relay within
+    reach (no collector cycle change); sources already in reach keep their node; types with no over-reach stay
+    byte-identical.  BASE is then only read for the changed types."""
     rep = {"reattached": {}, "over": {}}
     for tn in sorted(cand.get("partition_types") or {}):
+        if types is not None and tn not in types:
+            continue
         lc = _lc(cand, tn)
         if lc is None:
             continue
         blc = _lc(base, tn)
-        if blc is not None and blc["collector_tree"] != lc["collector_tree"]:
-            reroot = _reroot(blc, lc, reach_um)
+        changed = blc is not None and blc["collector_tree"] != lc["collector_tree"]
+        repick = (not changed and repick_over_reach
+                  and any(h[2] is not None and h[2] > reach_um + 1e-6 for h in source_hops(lc)))
+        if changed or repick:
+            if repick:
+                blc = lc            # own tree and own nodes: over-reach sources re-picked at the same depth
+            reroot = _reroot(blc, lc, reach_um) if changed else None
             srcs, kids = _rows(tn, blc, lc)
             info = dict(tree=copy.deepcopy(blc["collector_tree"]), local_sources=srcs, children=kids,
                         # the root (rst_root_n or a local relay) is validated by _reroot above: kept at its name and
@@ -178,11 +203,30 @@ def reattach_plan(base, cand, reach_um=405):
             rep["reattached"][tn] = dict(added_collector_cycles=r["added_collector_cycles"], written=written,
                                          max_source_hop_um=r["max_source_hop_um"],
                                          moved=[x for x in r["sources"] if x["old_node"] != x["node"]],
+                                         repicked_over_reach=bool(repick),
                                          **(dict(rerooted=reroot) if reroot else {}))
         bad = [h for h in source_hops(lc) if h[2] is None or h[2] > reach_um + 1e-6]
-        if bad:
+        if bad and only_changed and not changed:
+            rep.setdefault("advisory_over", {})[tn] = bad       # pre-existing, unchanged type: reported, never hidden, not gating
+        elif bad:
             rep["over"][tn] = bad
     return rep
+
+
+def repick_type(raw, tn, reach_um=405):
+    """C-COLLECTOR-SRC-REACH 11-29: writer-side guard.  A plan writer that has just (re)published type tn's collector_tree
+    (retap.republish_tree, added_tap_recentre.republish, ...) calls this in place: every source / child over reach_um on the
+    new tree takes the nearest same-depth in-reach relay (no cycle change); in-reach sources keep their node.  A tree without
+    a root / relays, or a type that cannot be re-picked, is left untouched.
+    -> (written [path, was, now], still_over [(name, node, hop)])"""
+    lc = _lc(raw, tn)
+    if lc is None or "root" not in lc["collector_tree"]:
+        return [], []
+    try:
+        rep = reattach_plan(raw, raw, reach_um, {tn}, repick_over_reach=True)
+    except ValueError:
+        return [], [h for h in source_hops(lc) if h[2] is None or h[2] > reach_um + 1e-6]
+    return (rep["reattached"].get(tn) or {}).get("written", []), (rep["over"].get(tn) or [])
 
 
 def sync_sidecar(cand, side, types):
@@ -213,18 +257,64 @@ def sync_sidecar(cand, side, types):
     return out
 
 
+def sidecar_base(cand, side, reach_um=405):
+    """BASE plan for BASE = sidecar:SIDECAR -> (base, report {used: [types], skipped: {type: why}}).  base shares CAND's
+    type dicts except the selected types, whose landing_contract is a copy with collector_tree := the sidecar tree."""
+    st = (side.get("collector") or {}).get("types") or {}
+    base = dict(cand, partition_types=dict(cand.get("partition_types") or {}))
+    rep = {"used": [], "skipped": {}}
+    lim = reach_um + 1e-6
+    for tn in sorted(base["partition_types"]):
+        lc = _lc(cand, tn)
+        if lc is None:
+            continue
+        bad = [h for h in source_hops(lc) if h[2] is None or h[2] > lim]
+        if not bad:
+            continue
+        row = st.get(tn)
+        tree = row.get("tree") if isinstance(row, dict) else None
+        if not isinstance(tree, dict) or not tree.get("relays") or tree.get("hard"):
+            rep["skipped"][tn] = "no soft sidecar collector tree"
+            continue
+        if list(tree.get("root") or []) != list(lc["collector_tree"].get("root") or []):
+            rep["skipped"][tn] = f"tree root {tree.get('root')} != plan {lc['collector_tree'].get('root')}"
+            continue
+        side_lc = dict(lc, collector_tree=tree)
+        still = [h for h in source_hops(side_lc) if h[2] is None or h[2] > lim]
+        if still:
+            rep["skipped"][tn] = f"{len(still)} source(s) over reach on the sidecar tree too: {still[:4]}"
+            continue
+        t = base["partition_types"][tn]
+        base["partition_types"][tn] = dict(t, clock=dict(t["clock"], landing_contract=side_lc))
+        rep["used"].append(tn)
+    return base, rep
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("base"); ap.add_argument("cand"); ap.add_argument("out"); ap.add_argument("report")
     ap.add_argument("--reach-um", type=float, default=405.0)
+    ap.add_argument("--types", help="comma list: reattach and reach-check only these types (others untouched, not judged)")
+    ap.add_argument("--only-changed", action="store_true",
+                    help="reach-check only the types whose collector_tree differs between BASE and CAND (default: every type)")
+    ap.add_argument("--repick-over-reach", action="store_true",
+                    help="also re-pick, at the same depth, the over-reach sources of types whose tree is unchanged "
+                         "(BASE may be the CAND plan itself)")
     ap.add_argument("--sidecar", nargs=2, metavar=("SIDECAR_IN", "SIDECAR_OUT"))
     a = ap.parse_args(argv)
     rb = Path(a.cand).read_bytes()
     cand = json.loads(rb)
     dump = _style(rb, cand)                     # detected before the edit: keep CAND's serialisation
-    base = json.loads(Path(a.base).read_text())
+    sbase = None
+    if a.base.startswith("sidecar:"):
+        base, sbase = sidecar_base(cand, json.loads(Path(a.base[len("sidecar:"):]).read_text()), a.reach_um)
+    else:
+        base = json.loads(Path(a.base).read_text())
     try:
-        rep = reattach_plan(base, cand, a.reach_um)
+        rep = reattach_plan(base, cand, a.reach_um, set(a.types.split(",")) if a.types else None, a.only_changed,
+                            a.repick_over_reach)
+        if sbase is not None:
+            rep["sidecar_base"] = sbase
     except ValueError as e:
         print(f"COLLECTOR_REATTACH FAIL {e}")
         return 1
@@ -249,6 +339,8 @@ def main(argv=None):
         rep["sidecar_sha256"] = hashlib.sha256(Path(a.sidecar[1]).read_bytes()).hexdigest()
     rep["sha256"] = hashlib.sha256(Path(a.out).read_bytes()).hexdigest()
     Path(a.report).write_text(json.dumps(dict(rep, verdict="PASS"), indent=1) + "\n")
+    for t, hops in (rep.get("advisory_over") or {}).items():
+        print(f"COLLECTOR_REATTACH ADVISORY (unchanged type, not gating) {t}: " + ", ".join(f"{n}->{nd} {h:.1f}um" if h is not None else f"{n}->{nd} absent" for n, nd, h in hops))
     for t, v in rep["reattached"].items():
         for path, was, now in v["written"]:
             print(f"  wrote {t}: {path} {was} -> {now}")

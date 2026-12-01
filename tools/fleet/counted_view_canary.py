@@ -13,7 +13,7 @@ import subprocess
 import sys
 import time
 
-HOSTS = ["epyc7", "epyc8", "epyc9", "epyc10", "epyc11", "epyc12", "intel1", "epyc2", "intel2"]
+HOSTS = ["epyc7", "epyc8", "epyc9", "epyc10", "epyc13", "intel1", "epyc2", "intel2"]
 HUB = "intel2"
 KW = "/home/ubuntu/coord/autopilot/kit_wave.json"
 SUFFIXES = ("_tt.lib", "_ff.lib", ".lef")
@@ -62,7 +62,7 @@ def probe(host, pairs, timeout=600):
 def load_cfg(path):
     if os.path.exists(path):
         return json.load(open(path))
-    r = subprocess.run(["ssh", "-o", "ControlPath=none", "-o", "BatchMode=yes", HUB, f"cat {KW}"],
+    r = subprocess.run(["ssh", "-o", "ConnectTimeout=20", "-o", "ControlPath=none", "-o", "BatchMode=yes", HUB, f"cat {KW}"],
                        capture_output=True, text=True, timeout=120, check=True)
     return json.loads(r.stdout)
 
@@ -104,7 +104,7 @@ def main(argv=None):
     if a.post and due:
         txt = (f"ALERT [VIEW-CANARY -> COORD, FLOW-OPS-R2] {len(miss)} counted child view(s) have no live copy at any "
                f"staged path (kits that bind them fail INFRA-VIEW-MISSING): " + ", ".join(key))
-        r = subprocess.run(["ssh", "-o", "ControlPath=none", "-o", "BatchMode=yes", HUB,
+        r = subprocess.run(["ssh", "-o", "ConnectTimeout=20", "-o", "ControlPath=none", "-o", "BatchMode=yes", HUB,
                             "cd ~/coord && bin/post.sh FLOW-OPS-R2 \"$(cat)\""], input=txt, capture_output=True,
                            text=True, timeout=120)
         if r.returncode == 0:

@@ -63,7 +63,8 @@ class Requires(unittest.TestCase):
         c = cfg(["a", "b"]); c["derive_exclude_hosts"] = ["b"]
         res = G.derive(c, hosts=("a", "b"), prober=lambda h, t: ("h1", False, 200.0), checker=lambda h, p: [])
         self.assertEqual(res["kv"][0], ["a"]); self.assertTrue(any("b: in derive_exclude_hosts" in w for w in res["kv"][1]))
-        self.assertFalse({"epyc9", "epyc10", "epyc11"} & set(G.HOSTS))
+        self.assertFalse({"epyc11", "epyc12"} & set(G.HOSTS))      # terminated hosts never
+        self.assertTrue({"epyc9", "epyc10", "epyc13"} <= set(G.HOSTS))   # FLEET-OPS-R5 11-29: live hosts are candidates
 
     def test_scoped_exclusion_preserves_other_dies(self):
         c = cfg(["a", "b"])

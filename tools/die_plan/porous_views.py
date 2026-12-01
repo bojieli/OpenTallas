@@ -122,6 +122,14 @@ def select(lef, resolve, log=print):
     raw = gzip.decompress((DATA / row["file"]).read_bytes())
     if _sha(raw) != row["sha256"]:
         raise ValueError(f"porous view {name}: {row['file']} does not match its recorded sha256 {row['sha256']}")
+    if os.environ.get(ALLOW_EOL_ENV, "").strip() != "1":
+        import view_eol_rule as VR              # never apply a porous view that fails the static line-end rule (kit_preflight would refuse the kit)
+        bad = VR.summary(raw.decode(errors="replace"))
+        if bad:
+            why = "C-POROUS-VIEW-EOL-STALL: porous view %s fails view_eol_rule %s; the plan LEF is bound" % (row["sha256"][:8], bad)
+            SKIPPED[name] = dict(lef=name, module=mod, plan_lef=str(lef), reason=why)
+            log("OT_POROUS_VIEW " + json.dumps(dict(lef=name, action="not applied: " + why)))
+            return lef
     d = Path(tempfile.gettempdir()) / f"ot_porous_{os.getuid()}" / row["sha256"][:16]
     d.mkdir(parents=True, exist_ok=True)
     out = d / name                       # same basename: the kit stages macros/<name>, ADDITIONAL_LEFS unchanged
@@ -715,6 +723,11 @@ def build(base, detail, out, layers=None, source=None, exact=None, tech=None):
                          without_access_new=sorted(p for p, e in a1["pins"].items() if not e["ok"]), lost=lost)
     if lost:
         problems.append("%d signal pins lose access on the porous view: %s" % (len(lost), ", ".join(lost[:5])))
+    # VIEWEOL 11-29 (TOOL-VIEWLINT): lint + repair the published view at write time (M5 EOL pins = kit_preflight col_view_eol)
+    import view_eol_lint as VL
+    rep["view_eol_lint"] = VL.enforce(out)
+    if rep["view_eol_lint"]["verdict"] == "EOL-REMAINS":
+        problems.append("VIEWEOL: %d M5 signal pins keep OBS inside the line-end keep-out after repair" % rep["view_eol_lint"]["after"].get("M5", {}).get("pins", 0))
     rep["out"], rep["out_sha256"] = str(out), sha_file(out)
     rep["problems"], rep["check_ok"] = problems, not problems
     rep["coupling"] = "NOT_MODELED"
@@ -750,6 +763,27 @@ def refresh_eol(name, out_dir, data=DATA):
     (Path(out_dir) / (name + ".receipt.json")).write_text(json.dumps(r, indent=1, sort_keys=True) + "\n")
     return dict(name=name, module=row["module"], die=row["die"], eol_stubs=len(eol), before=before, after=after,
                 out_sha256=r["out_sha256"])
+
+
+def eol_fix(name, out_dir, data=DATA):
+    """C-POROUS-VIEW-EOL-STALL: a stored row that fails view_eol_rule -> OUT_DIR/<name> (the stored LEF + the rule's obstruction rects; pins and every stored
+    line unchanged) + its receipt.  Then probe + add, as for refresh.  -> dict, or None when the row passes.  Refuses when pins still fail."""
+    import view_eol_rule as VR
+    row = json.loads((data / "map.json").read_text())[name]
+    raw = gzip.decompress((data / row["file"]).read_bytes()).decode()
+    if not VR.failures(raw):
+        return None
+    new, fix = VR.fix_text(raw)
+    if fix["after"]:
+        raise SystemExit(f"{name}: eolfix REFUSED, pins still fail: {fix['after']}")
+    out = Path(out_dir) / name
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(new)
+    r = json.loads((data / row["receipt"]).read_text())
+    r.update(out=str(out), out_sha256=sha_file(out), refreshed_from=dict(sha256=row["sha256"], file=row["file"]),
+             eol_fix=dict(before_pins=fix["before"], added=fix["added"], after_pins={}))
+    (Path(out_dir) / (name + ".receipt.json")).write_text(json.dumps(r, indent=1, sort_keys=True) + "\n")
+    return dict(name=name, module=row["module"], die=row["die"], before=fix["before"], added=fix["added"], out_sha256=r["out_sha256"])
 
 
 def probe_verdict(probe_dir, out_sha256):
@@ -844,6 +878,9 @@ def main(argv=None):
     rf = sub.add_parser("refresh", help="stored rows without step-4 EOL stubs -> OUT/<name> + receipt (then probe + add)")
     rf.add_argument("--out", required=True)
     rf.add_argument("--name", action="append", default=None, help="map row (kit LEF name); default every row")
+    ef = sub.add_parser("eolfix", help="stored rows with M4/M5 pin line-end OBS stubs -> OUT/<name> + receipt (then probe + add)")
+    ef.add_argument("--out", required=True)
+    ef.add_argument("--name", action="append", required=True, help="map row (kit LEF name)")
     pr = sub.add_parser("probe", help="write DIR/probe.def + DIR/probe.tcl: TritonRoute pin_access of the view alone "
                                       "(run: openroad -no_init -exit probe.tcl; pass = PV_PROBE_PIN_ACCESS_DONE, no DRT-0073)")
     pr.add_argument("--lef", required=True)
@@ -852,6 +889,10 @@ def main(argv=None):
     pr.add_argument("--lef-path", default=None, help="view LEF path as openroad sees it (default --lef)")
     pr.add_argument("--def-path", default=None, help="probe.def path as openroad sees it (default DIR/probe.def)")
     a = ap.parse_args(argv)
+    if a.cmd == "eolfix":
+        for n in a.name:
+            print(json.dumps(eol_fix(n, a.out) or dict(name=n, unchanged=True)))
+        return 0
     if a.cmd == "probe":
         lines = Path(a.lef).read_text().splitlines(keepends=True)
         d = Path(a.dir)

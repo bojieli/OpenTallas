@@ -43,6 +43,20 @@ def region_rows(ocv, table, mapping):
     return out
 
 
+def apply_freg(doc, ports):
+    """CA-FREG-1: carry the declared landing_ring_wreg face-register cycle into a fresh CA plan.  count_align_plan has no
+    freg input, so count_align_bind refuses (FREG-DECL-1) every port whose landing carries freg.  `ports` = the plan-of-record
+    sidecar count_aligned.ports: each port with freg=1 gets freg=1 and lat_cycles+1 (once; already-declared rows are kept).
+    Returns (new doc, ports changed).  Ports not in the plan are ignored."""
+    doc = json.loads(json.dumps(doc)); n = 0
+    for r in doc['crossings']:
+        if int((ports.get(r['port']) or {}).get('freg', 0)) and not int(r.get('freg', 0)):
+            r['freg'] = 1; r['lat_cycles'] = int(r['lat_cycles']) + 1; n += 1
+            if 'lat_cycles_edge' in r:
+                r['lat_cycles_edge'] = int(r['lat_cycles_edge']) + 1   # clock.spine.feed frame (count_align_plan.py:1568)
+    return doc, n
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--plan', required=True, type=Path)
@@ -53,6 +67,8 @@ def main():
     p.add_argument('--core-tt', type=float, default=450)
     p.add_argument('--core-ff', type=float, default=380)
     p.add_argument('--clock-cell', choices=['auto', 'buf', 'inv', 'inv2'], default='auto')
+    p.add_argument('--freg-from', type=Path, default=None,
+                   help='CA-FREG-1 (default off): plan-of-record sidecar whose count_aligned.ports freg flags are carried into the fresh plan (plan_freg.json) before the bind')
     p.add_argument('--start-max-hop-um', type=float, default=405)
     a = p.parse_args()
     out = a.out.resolve(); out.mkdir(parents=True, exist_ok=False)
@@ -69,7 +85,7 @@ def main():
     step('proof0', [H/'head_mk_proof_lca.py', a.run, a.regions, out/'proof0'])
     step('fall_TT', [T/'tap_fall_merge.py', out/'proof0', 'TT', a.run/'out_TT/arr_TT.txt', '--tree', a.run/'clk/tree.json', '--out', out/'proofT'])
     step('fall_FF', [T/'tap_fall_merge.py', out/'proofT', 'FF', a.run/'out_FF/arr_FF.txt', '--tree', a.run/'clk/tree.json', '--out', out/'proof'])
-    step('physical_ocv', [H/'landed_phase_ocv.py', a.plan, a.run, '--tools', T, '--clock-cell', a.clock_cell, '--core-lat', f'TT={a.core_tt:g},FF={a.core_ff:g}', '--port-taps', '--out', out/'physical_ocv.json'])
+    step('physical_ocv', [H/'landed_phase_ocv.py', a.plan, a.run, '--tools', T, '--clock-cell', a.clock_cell, '--core-lat', f'TT={a.core_tt:g},FF={a.core_ff:g}', '--port-taps', '--gate-proof', out/'proof', '--out', out/'physical_ocv.json'])
     ocv = region_rows(json.loads((out/'physical_ocv.json').read_text()), table, mapping)
     (out/'region_ocv.json').write_text(json.dumps(ocv, indent=1))
     step('plan', [T/'count_align_plan.py', out/'region_ocv.json', '--corner', f'TT_droop-regions_corelat{a.core_tt:g},FF_droop-regions_corelat{a.core_ff:g}', '--sta-proof', out/'proof', '--sta-plan', a.plan, '--sta-clock-cal', 'spice_edge', '--sta-cppr-lca', '--sta-clock-ocv', 'table', '--sta-clock-droop', 'shared', '--sta-droop-regions', out/'proof/droop_regions.json', '--sta-core-latency-ff', a.core_ff, '--sta-ca-ring', a.ca_ring, '--sta-clock-cell', a.clock_cell, '--start-tree', 'clock', '--start-clean', 'width', '--start-max-hop-um', a.start_max_hop_um, '--start-retime-max', 64, '--mc-chips', 2000, '--out', out/'plan.json'])
@@ -78,7 +94,11 @@ def main():
     assert summary['crossings'] == len(table['ports']) and iv['rows'] == len(table['ports'])
     assert not any(iv.get(k, 0) for k in ['missing', 'unbound', 'rows_without_measured_fall']), iv
     assert summary['fail'] == 0 and summary['below_100ps'] == 0, summary
-    step('bind', [T/'count_align_bind.py', out/'plan.json', '--parts', 'table', '--table', out/'table.json', '--table-out', out/'regions_ca.json', '--out', out/'bind.json', '--strap-form', '--plan-die', a.plan, '--straps-out', out/'straps.json'])
+    bind_in = out/'plan.json'
+    if a.freg_from:
+        doc, nf = apply_freg(json.loads(bind_in.read_text()), json.loads(a.freg_from.read_text())['count_aligned']['ports'])
+        bind_in = out/'plan_freg.json'; bind_in.write_text(json.dumps(doc, indent=1)); print('freg carried on', nf, 'ports', flush=True)
+    step('bind', [T/'count_align_bind.py', bind_in, '--parts', 'table', '--table', out/'table.json', '--table-out', out/'regions_ca.json', '--out', out/'bind.json', '--strap-form', '--plan-die', a.plan, '--straps-out', out/'straps.json'])
     step('emit_start', [T/'start_stage_emit.py', 'emit', out/'bind.json', out/'proof', '--ctree', a.run/'clk', '--plan', a.plan, '--out', out/'start_stages'])
     scope = {'plan': str(a.plan), 'regions': len(table['regions']), 'crossings': len(table['ports']),
              'core_budget_ps': {'TT': a.core_tt, 'FF': a.core_ff},

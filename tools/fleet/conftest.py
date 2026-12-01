@@ -30,3 +30,9 @@ for _k in ("OT_HEAVY_CPU", "OT_HEAVY_DIRECT", "OT_HEAVY_DISK_GB", "OT_HEAVY_MEM_
 
 # FLEET-OPS 11-25: the delete guard keeps probe / private-kit dirs written in the last 12 h; the guard tests build fresh dirs and expect the other rules to decide (test_ot_delete_guard_probe.py sets its own)
 os.environ.setdefault("OT_PROBE_HOLD_S", "0")
+
+# P-FORK-SERIAL 11-28: ot-tree-fork takes a per-host destfork lock and has a 150 GB / 10 percent disk guard; the fork tests run with a private
+# lock dir and no guard (test_ot_tree_fork_serial.py sets its own values).
+os.environ.setdefault("OT_TREE_COPY_LOCK_DIR", os.path.join(tempfile.gettempdir(), "ot-tree-copy-test-%d" % os.getpid()))
+os.environ.setdefault("OT_TREE_FORK_GUARD_GB", "0")
+os.environ.setdefault("OT_TREE_FORK_GUARD_PCT", "0")

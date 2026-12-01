@@ -3,7 +3,8 @@
 Moved into the repo (tools/autopilot) from tools-converge/apply_reviewed_tree_marker_1116.py (FLEET-OPS-R, COORD r397) and extended with
 PILOT wave mode: the atomic apply switches die.src in kit_wave.json itself, so hold_records.apply_tree_switches never sees a switch;
 this adds the pilot hold (all items held but one pilot, released by gen_pilot:<die>:<manifest sha12>) in the same locked write.
-PUBLISH-GATE-1116: refuses without a PASS record of tools/autopilot/publish_gate.py (run it first; no opt-out flag).
+PUBLISH-GATE-1116: refuses without a PASS record of tools/autopilot/publish_gate.py (run it first; no opt-out flag).  An optimistic apply
+only warns, EXCEPT when that record judged a blocking check and it failed (publish_gate.refusal): then it refuses too.
 usage: apply_reviewed_tree_marker.py --candidate JSON --expect-source OLD_TREE --expect-event OLD_EVENT [--pilot-item ITEM | --no-pilot]
        [--keep-gen-hosts]
 --keep-gen-hosts (or candidate key keep_gen_hosts: true; HEAD-DIE-R, COORD r400/r401): keep the die's CURRENT gen_hosts (e.g. a
@@ -27,7 +28,7 @@ def atomic(path, data):
     os.replace(tmp, path)
 
 
-FLEET_POOL = ("epyc10", "epyc11", "epyc12", "epyc7", "epyc8", "epyc9", "epyc2", "intel1")
+FLEET_POOL = ("epyc10", "epyc13", "epyc7", "epyc8", "epyc9", "epyc2", "intel1")
 
 
 def old_tree_holders(old_src, pool, skip, run=None):
@@ -198,6 +199,8 @@ def check_tools_pin(mc, rt_root=RT_ROOT):
     pin = (mc or {}).get("tools_sha")
     if pin is None:
         return
+    if isinstance(pin, str) and pin.strip().lower() in ("current", "rt/current"):
+        return                                           # SHARED-CODE 11-28: the die follows rt/current (OWNER: no pinned versions)
     if not (isinstance(pin, str) and re.fullmatch(r"[0-9a-f]{12,40}", pin)):
         raise SystemExit(f"APPLY REFUSED: tools_sha {pin!r} is not a real rt sha (12-40 hex); pin the rt/<sha> the die tools came from (nothing switched)")
     if os.path.isdir(rt_root):
@@ -306,6 +309,10 @@ def apply_marker(C, obj, expect_source, expect_event, pilot_item=None, no_pilot=
     if PG is not False:
         if PG is None:
             import publish_gate as PG
+        # GATE-SPEEDUP (OWNER slim check 11-29): a judged BLOCKING failure refuses the switch, optimistic or not
+        blocked = getattr(PG, "refusal", lambda *a: "")(C, die, tree, want, marker["plan_sha256"])
+        if blocked:
+            raise AssertionError("APPLY REFUSED, the die keeps its tree (nothing switched): " + blocked)
         why = PG.require_pass(C, die, tree, want, marker["plan_sha256"])
         if why and optimistic:
             warnings.append("ADVISORY publish_gate: " + str(why)[:300])
@@ -356,7 +363,18 @@ def apply_marker(C, obj, expect_source, expect_event, pilot_item=None, no_pilot=
         # The die's CURRENT values survive the apply (APPLY-KEPT line in the warnings when the candidate carried another value)
         _fleet = {k: json.loads(json.dumps(d[k])) for k in FLEET_KEYS if k in d}
         _cand_fleet = {k: mc[k] for k in FLEET_KEYS if k in mc and k not in ("gen_hosts", "gen_host")}
+        _prev_tools_sha = d.get("tools_sha")
         HR._deep_set(d, mc)
+        # SHARED-CODE 11-29 (OWNER 11-28 "no pinned versions, one shared code base"; the 18:09 HEAD W13s apply re-pinned s81_head to its
+        # seal rt b71c5218e0b5): a candidate's tools_sha is the rt its tree was sealed / gated on, not a die pin.  The die keeps following
+        # rt/current; the seal rt is recorded as tools_sha_sealed.  Running kits keep their launch snapshot, and a bind made on another
+        # rt keeps its generators through kit_wave.bind_rt_follow.  A candidate that must pin sets config.tools_sha_pin true.
+        _seal = mc.get("tools_sha")
+        if (isinstance(_seal, str) and re.fullmatch(r"[0-9a-f]{12,40}", _seal) and mc.get("tools_sha_pin") is not True):
+            d["tools_sha"] = "current"
+            d["tools_sha_sealed"] = _seal
+            warnings.append(f"APPLY-KEPT tools_sha: the die follows rt/current (was {_prev_tools_sha!r}); the candidate seal rt {_seal[:12]} "
+                            "is kept as tools_sha_sealed (config.tools_sha_pin true pins it)")
         for _k, _v in _fleet.items():
             if _k in ("gen_hosts", "gen_host"):
                 continue
@@ -471,6 +489,19 @@ def commit_apply(coord, res):
     return "ok" if r.returncode == 0 else "FAILED rc %d: %s" % (r.returncode, (r.stderr or r.stdout)[-160:])
 
 
+def _detach_popen(argv, **kw):
+    """detach.Popen: its own systemd unit when this process is a service (whose cgroup is killed when it ends); a copied-out file uses Popen"""
+    import subprocess
+    here = os.path.dirname(os.path.abspath(__file__))
+    if here not in sys.path:
+        sys.path.append(here)
+    try:
+        import detach
+    except ImportError:
+        return subprocess.Popen(argv, **kw)
+    return detach.Popen(argv, **kw)
+
+
 def start_plan_probe(res):
     """COORD FABLE-FLOW-0200 C: probe the new event's plan of record right after the apply is committed (detached `kit_wave.py probe-plan`), so the wave never sees an event with no cached
     plan blocks.  -> 'started pid N' | 'skipped: why'"""
@@ -478,11 +509,20 @@ def start_plan_probe(res):
     if not res.get("applied"):
         return "skipped: nothing applied"
     try:
-        p = subprocess.Popen([sys.executable, "-I", str(Path(__file__).resolve().with_name("kit_wave.py")), "probe-plan", "--die", str(res["applied"])],
+        p = _detach_popen([sys.executable, "-I", str(Path(__file__).resolve().with_name("kit_wave.py")), "probe-plan", "--die", str(res["applied"])],
                              stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
     except OSError as e:
         return "skipped: %s" % e
     return "started pid %d" % p.pid
+
+
+def start_full_check(coord, obj, res, previous_source):
+    """GATE-SPEEDUP (OWNER 11-29): a direct apply also starts the report-only full-die check (publish_apply.start_full_check)"""
+    try:
+        import publish_apply as PA
+        return PA.start_full_check(Path(coord), obj, res, os.environ.get("OT_LANE") or "COORD", PA.live_die_cfg(coord, res["applied"]), previous_source)
+    except Exception as e:  # noqa: BLE001 - report only, never fails a done apply
+        return "not started (%s: %s)" % (type(e).__name__, str(e)[:160])
 
 
 def main(argv=None):
@@ -495,6 +535,7 @@ def main(argv=None):
     P.add_argument("--keep-gen-hosts", action="store_true", help="keep the die's current gen_hosts (guard must cover exactly them)")
     P.add_argument("--coord", default="/home/ubuntu/coord")
     P.add_argument("--no-commit", action="store_true", help="leave the written files uncommitted (the caller commits)")
+    P.add_argument("--no-full-check", action="store_true", help="do not start the report-only full-die check after the apply")
     P.add_argument("--optimistic", action="store_true", help="COORD 11-18: gate record, source guard and smoke are advisory; no pilot hold unless --pilot-item")
     a = P.parse_args(argv)
     obj = json.loads(Path(a.candidate).read_text())
@@ -503,6 +544,8 @@ def main(argv=None):
     if not a.no_commit:
         res["commit"] = commit_apply(a.coord, res)
         res["plan_probe"] = start_plan_probe(res)
+        if not a.no_full_check:
+            res["full_check"] = start_full_check(a.coord, obj, res, a.expect_source)
     print(json.dumps(res))
 
 

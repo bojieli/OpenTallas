@@ -55,7 +55,7 @@ def gather_kit_sinks(hosts, out):
     files = []
     for h in hosts:
         f = out / f"kit_sinks_{h}.json"
-        cmd = ["timeout", "300", "ssh", "-n", "-o", "ControlPath=none", h, f"cd / && python3 -I {HERE / 'kit_sinks.py'}"]
+        cmd = ["timeout", "300", "ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-n", "-o", "ControlPath=none", h, f"cd / && python3 -I {HERE / 'kit_sinks.py'}"]
         try:
             r = subprocess.run(cmd, capture_output=True, text=True, timeout=330)
         except subprocess.TimeoutExpired:
@@ -95,7 +95,7 @@ def main(argv=None):
     text = summary_text(a.die, a.event, a.owner, out, out / "findings.tsv")
     print(text)
     if not a.no_post:
-        cmd = ["timeout", "600", "ssh", "-n", "-o", "ControlPath=none", a.post_host,
+        cmd = ["timeout", "600", "ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-n", "-o", "ControlPath=none", a.post_host,
                "bash ~/coord/bin/post.sh PRECHECK-1119 " + _sq(text)]
         r = subprocess.run(cmd, capture_output=True, text=True)
         print("POST", r.returncode, (r.stdout or r.stderr)[-200:])
@@ -116,7 +116,7 @@ RT_HUB = "/srv/opentallas-scratch2/claude/rt/current"
 
 
 def post_line(a, text):
-    cmd = ["timeout", "600", "ssh", "-n", "-o", "ControlPath=none", a.post_host, "bash ~/coord/bin/post.sh PRECHECK-1119 " + _sq(text[:3000])]
+    cmd = ["timeout", "600", "ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-n", "-o", "ControlPath=none", a.post_host, "bash ~/coord/bin/post.sh PRECHECK-1119 " + _sq(text[:3000])]
     return subprocess.run(cmd, capture_output=True, text=True)
 
 
@@ -181,7 +181,7 @@ def event_census(a, out):
     rec = json.loads((o / "census.json").read_text())
     line = EC.summary(rec, o) + f" (previous event {a.prev_event or '?'})"
     if rec.get("held") and not a.no_census_hold:
-        cmd = ["timeout", "900", "ssh", "-o", "ControlPath=none", a.post_host,
+        cmd = ["timeout", "900", "ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ControlPath=none", a.post_host,
                f"cd / && python3 -I {a.hub_rt}/tools/precheck/event_census.py hold --die {a.die} --census - --event {_sq(a.event)} --lane PRECHECK-1119"]
         r = subprocess.run(cmd, input=json.dumps(rec), capture_output=True, text=True)
         line += f"; not launched: {len(rec['held'])} type(s) held (rc {r.returncode}); the event applies"

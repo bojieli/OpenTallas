@@ -11,6 +11,8 @@ commits touched files this push touches.  A rebase conflict aborts the rebase (c
 `git rebase origin/main`, then run again.  Failing tests exit 4 and push nothing.  Exit 0 = main contains your commits.
 KIT-STAGE-IMPORT-1124: a push that makes a kit-staged tools/die_plan module import a sibling kit staging does not copy exits 6
 (static, delta vs main, also with --no-test; tools/fleet/kit_stage_imports.py).
+TOOL-AB 11-30: a push that turns a flow-tool default ON without a no-measured-harm verdict (tools/release/tool_ab) exits 6 (its own delta
+only, also with --no-test; tools/release/probes/default_flip.py push_check).
 PUSH-FIX-2300: (1) a lane clone is a sparse worktree, so before testing the clone's cone is auto-widened (git sparse-checkout add, never
 a full checkout) to the repo paths the selected tests name, and again for any tracked path a failing run reports missing, then the run
 repeats (max 4 rounds); (2) after a rebase onto a moved main only the tests whose touched file (or the test file itself) overlaps the
@@ -21,14 +23,21 @@ conflict lists its files; after a moved main only the affected test files re-run
 origin is the lane mirror on the hub: it relays the push to GitHub before accepting it, so a GitHub refusal is reported here.
 SPARSE-RESTORE-1124 (COORD): the auto-widen in (1) is temporary: the caller's sparse-checkout file is saved before the run and put back
 (+ `git sparse-checkout reapply`, which drops the widened dirs from disk) on every exit, pushed, refused, failed or crashed.  A widened
-cone left behind wrote ~40 GB per push into intel2 onboard-epyc12/wt and took scratch2 under its 150 GB floor."""
+cone left behind wrote ~40 GB per push into intel2 onboard-epyc12/wt and took scratch2 under its 150 GB floor.
+P-LAUNCH-SETUP-FAIL: every run writes a log (default /tmp/ot-push-main.<user>.<epoch>.log, $OT_PUSH_LOG overrides; the path is the first
+stderr line, all stdout and stderr are teed into it) and every nonzero exit ends stderr and the log with ONE line
+`ot-push-main: rc N: <reason>` (rc 2 = usage error, not inside a git clone, or uncommitted tracked changes; 3 rebase conflict; 4 tests failed;
+6 kit staging import; 1 fetch / push refused or a crash).  A job that "died after 0 s with no log" now always has that log and reason."""
 import argparse
 import os
 import re
 import shlex
+import shutil
 import subprocess as S
 import sys
+import tempfile
 import threading
+import time
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))     # python3 -I drops the script dir from sys.path
@@ -36,6 +45,46 @@ try:
     import ot_status as _OTS     # WAITER-STD-1600: exit-status file + DONE/DIED post per push
 except ImportError:
     _OTS = None
+
+# P-PUSH-GATE-RESTART-STARVE (FLEET-OPS-R5, COORD 11-28): every lane whose push lost the race to a moving main re-fetched, rebased and re-ran its gate at the
+# same time as the other losers, so each restart was beaten again (the tick-fix push restarted 3 times and hit its 3000 s timeout).  From the second attempt
+# on a pusher takes ONE hub-wide push lease (an flock beside the origin repo; FIFO is not guaranteed but only one loser at a time re-gates and pushes), held
+# until the process ends, so its retest and push cannot be beaten by another loser.  A first-attempt push never waits for it.
+PUSH_LEASE_WAIT_S = int(os.environ.get("OT_PUSH_LEASE_WAIT_S", "1500"))
+_LEASE_FD = []
+
+
+def push_lease_path(origin_url):
+    d = origin_url if origin_url.startswith("/") and os.path.isdir(origin_url) else ""
+    if d and os.access(d, os.W_OK):
+        return os.path.join(d, "ot-push-main.lease")
+    return os.path.join(os.path.expanduser("~/.local/state"), "ot-push-main.lease")
+
+
+def take_push_lease(origin_url, wait_s=None, now=time.time, sleep=time.sleep):
+    """-> True when this process holds the lease (or leasing is unavailable: never blocks a push for longer than wait_s)"""
+    import fcntl
+    wait_s = PUSH_LEASE_WAIT_S if wait_s is None else wait_s
+    if _LEASE_FD:
+        return True
+    path = push_lease_path(origin_url)
+    try:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        fd = os.open(path, os.O_CREAT | os.O_RDWR, 0o666)
+    except OSError:
+        return False
+    t0 = now()
+    while True:
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            _LEASE_FD.append(fd)
+            return True
+        except OSError:
+            if now() - t0 >= wait_s:
+                os.close(fd)
+                return False
+            sleep(5)
+
 
 REPUSH_RETEST = 3        # PUSH-TRAIN-0100: re-run only the affected tests up to 3 times when main moves under the test
 VENV_PY = "/srv/opentallas-scratch2/claude/mq-gate/venv/bin/python"
@@ -193,6 +242,9 @@ def test_sources(tests):
     return "\n".join(txt)
 
 
+PUSH_CONE = ("rtl/lib",)
+
+
 def run_tests_once(cmd, timeout):
     """-> (rc, output); streams the output; 124 on timeout"""
     pr = S.Popen(cmd, stdout=S.PIPE, stderr=S.STDOUT, text=True, errors="replace")
@@ -230,24 +282,85 @@ def xdist_workers(py, ntests, ncpu=None, env=None):
     return n
 
 
+def remove_tree(path):
+    """remove a temp tree; root-owned leftovers (docker-run tests) are removed docker-side, never with sudo.  Never raises."""
+    try:
+        shutil.rmtree(path, ignore_errors=True)
+        if not os.path.exists(path):
+            return
+        try:
+            S.run(["docker", "run", "--rm", "--network", "none", "-v", f"{path}:/w", "alpine:3", "sh", "-c",
+                   "rm -rf /w/* /w/.[!.]* /w/..?* 2>/dev/null; true"],
+                  stdin=S.DEVNULL, stdout=S.DEVNULL, stderr=S.DEVNULL, timeout=120)
+        except Exception:
+            pass
+        shutil.rmtree(path, ignore_errors=True)
+        if os.path.exists(path):
+            print(f"ot-push-main: temp leftovers at {path} (root-owned), left for ot-delete")
+    except Exception:
+        print(f"ot-push-main: temp leftovers at {path} (root-owned), left for ot-delete")
+
+
+PUSH_TMP_DEFAULT = "/srv/opentallas-scratch2/claude/.push-tmp"
+PUSH_TMP_STALE_S = 6 * 3600
+
+
+def push_tmp_root():
+    """PYTEST-TMP-INODES (FLEET-OPS-R5 11-29): /tmp on the build hosts is an inode-limited ext4 (epyc9 hit 90 %: ENOSPC on a push).  The per-run pytest
+    basetemp / TMPDIR root is $OT_PUSH_TMPROOT, else PUSH_TMP_DEFAULT on scratch (created 0700); only when that is not writable the old behaviour
+    (tempfile's default, /tmp).  A stale ot-push-pytest-* (own prefix only, >= 6 h old, from a crashed run) in that root is removed.  -> dir or None"""
+    root = os.environ.get("OT_PUSH_TMPROOT") or PUSH_TMP_DEFAULT
+    try:
+        os.makedirs(root, mode=0o700, exist_ok=True)
+        if not os.access(root, os.W_OK | os.X_OK):
+            return None
+    except OSError:
+        return None
+    try:
+        now = time.time()
+        for n in os.listdir(root):
+            p = os.path.join(root, n)
+            if n.startswith("ot-push-pytest-") and not os.path.islink(p) and os.path.isdir(p) and now - os.lstat(p).st_mtime >= PUSH_TMP_STALE_S:
+                remove_tree(p)
+    except OSError:
+        pass
+    return root
+
+
 def run_tests(tests, timeout, rounds=4):
     py = VENV_PY if os.access(VENV_PY, os.X_OK) else sys.executable
     if S.run([py, "-c", "import pytest"], capture_output=True).returncode:
         print("ot-push-main: no pytest here; tests SKIPPED (run them where pytest exists)")
         return 0
     widen_for(test_sources(tests))
+    widen_for(" ".join(PUSH_CONE))          # RTL the generators copy by computed path: no test source names it (rtl/lib/ot_reset_sync.sv, 11-29)
     nw = xdist_workers(py, len(tests))
     par = ["-n", str(nw), "--dist", "loadfile"] if nw else []
-    cmd = [py, "-m", "pytest", "-q", "-x", "-p", "no:cacheprovider", *par, *tests]
-    for n in range(1, rounds + 1):
-        print("ot-push-main: " + shlex.join(cmd[2:]))
-        rc, o = run_tests_once(cmd, timeout)
-        if rc == 0 or rc == 124 or n == rounds:
-            return rc
-        if not widen_for(o):
-            return rc
-        print(f"ot-push-main: cone widened after failure; re-running (round {n + 1}/{rounds})")
-    return rc
+    # P-PUSH-GATE-FLAKE (FLEET-OPS-R5, COORD 11-27): overlapping gate runs shared /tmp/pytest-of-<user>: pytest prunes the older numbered dirs of the OTHER
+    # live session ("garbage-<uuid>" dirs, "Directory not empty" warnings), so tests that passed alone failed in a gate (kit_rtl_post, guard_kill, prov,
+    # source, future_lec).  Each gate run gets its own pytest basetemp and TMPDIR, removed when the run ends.
+    bt = tempfile.mkdtemp(prefix="ot-push-pytest-", dir=push_tmp_root())
+    old_tmp = os.environ.get("TMPDIR")
+    os.environ["TMPDIR"] = bt
+    try:
+        for n in range(1, rounds + 1):
+            # every round gets a fresh basetemp: pytest's startup rm_rf of a reused one dies on root-owned docker leftovers
+            cmd = [py, "-m", "pytest", "-q", "-x", "-p", "no:cacheprovider", "--basetemp", os.path.join(bt, f"pt{n}"), *par, *tests]
+            print("ot-push-main: " + shlex.join(cmd[2:]))
+            rc, o = run_tests_once(cmd, timeout)
+            if rc == 0 or rc == 124 or n == rounds:
+                return rc
+            if not widen_for(o):
+                return rc
+            remove_tree(os.path.join(bt, f"pt{n}"))
+            print(f"ot-push-main: cone widened after failure; re-running (round {n + 1}/{rounds})")
+        return rc
+    finally:
+        if old_tmp is None:
+            os.environ.pop("TMPDIR", None)
+        else:
+            os.environ["TMPDIR"] = old_tmp
+        remove_tree(bt)       # this run's own temp dir
 
 
 def affected_tests(tests, files, moved):
@@ -277,6 +390,24 @@ def kit_stage_refusal(files, base):
             "nothing pushed\n  " + "\n  ".join(new))
 
 
+def default_on_refusal(base):
+    """TOOL-AB 11-30 (OWNER 11-29 no-measured-harm check on a default change): the pushed delta only, so nobody else's fix is held back.
+    Static; the checker failing never blocks a push, it says so.  -> refusal text or ''."""
+    try:
+        probes = str(Path(__file__).resolve().parents[1] / "release" / "probes")
+        if probes not in sys.path:
+            sys.path.insert(0, probes)
+        import default_flip
+        on = default_flip.push_check(".", base, "HEAD")
+    except Exception as e:  # noqa: BLE001
+        print(f"ot-push-main: WARN tool default turn-on check not run: {type(e).__name__}: {str(e)[:200]}")
+        return ""
+    if not on:
+        return ""
+    return ("ot-push-main: REFUSED TOOL-AB: this push turns a tool default ON without a no-measured-harm verdict (tools/release/tool_ab/tool_ab.py; "
+            'cite it as "tool_ab" in tools/release/flips/<id>.json, or {"exempt": why} when it changes no physical result); nothing pushed\n  ' + "\n  ".join(on))
+
+
 def main():
     top = out("rev-parse", "--show-toplevel")
     if not top:
@@ -290,7 +421,7 @@ def main():
 
 
 def _main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(prog="ot-push-main", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--no-test", action="store_true")
     ap.add_argument("--dry-run", action="store_true", help="rebase + test, no push")
     ap.add_argument("--max", type=int, default=8, help="push attempts; main-moved test re-runs are capped at 3 (REPUSH_RETEST)")
@@ -300,13 +431,16 @@ def _main():
         a.test_timeout = default_timeout()
     top = out("rev-parse", "--show-toplevel")
     if not top:
-        print("ot-push-main: not in a git clone"); return 2
+        print("ot-push-main: rc 2: not inside a git clone (cwd %s has no git work tree; cd into the lane clone first)" % os.getcwd()); return 2
     os.chdir(top)
     if out("status", "--porcelain", "--untracked-files=no"):
-        print("ot-push-main: uncommitted changes to tracked files; commit them first (no stash)"); return 2
+        print("ot-push-main: rc 2: uncommitted changes to tracked files; commit them first (no stash)"); return 2
     tested_files = None
     retests = 0
     for attempt in range(1, a.max + 1):
+        if attempt == 2 and not _LEASE_FD:
+            got = take_push_lease(out("config", "--get", "remote.origin.url") or "")
+            print("ot-push-main: main moved under the gate; " + ("holding the push lease for the retest and push" if got else "push lease busy after %d s; continuing without it" % PUSH_LEASE_WAIT_S))
         f = git("fetch", "-q", "origin", "+refs/heads/main:refs/remotes/origin/main", timeout=900)
         if f.returncode:
             print("ot-push-main: fetch failed: " + (f.stderr or f.stdout).strip()[-300:]); return 1
@@ -326,7 +460,7 @@ def _main():
         files = touched(base)
         if not files:
             print("ot-push-main: no file differs from main; nothing to push"); return 0
-        stage = kit_stage_refusal(files, base)
+        stage = kit_stage_refusal(files, base) or default_on_refusal(base)
         if stage:
             print(stage); return 6
         moved = set(out("diff", "--name-only", f"{old_base}..{base}").split()) if old_base != base else set()
@@ -364,5 +498,85 @@ def _main():
     return 5
 
 
+class _Tee:
+    """P-LAUNCH-SETUP-FAIL: write to the real stream and the log; remember the last 'ot-push-main:' line (the exit reason)"""
+    def __init__(self, real, log, st):
+        self.real, self.log, self.st, self.buf = real, log, st, ""
+
+    def write(self, text):
+        self.real.write(text)
+        try:
+            self.log.write(text)
+            self.log.flush()
+        except (OSError, ValueError):
+            pass
+        self.buf += text
+        *lines, self.buf = self.buf.split("\n")
+        for ln in lines:
+            if ln.startswith("ot-push-main: error:"):
+                self.st["reason"] = "usage error: " + ln[len("ot-push-main: error:"):].strip()
+            elif ln.startswith("ot-push-main: rc "):
+                self.st["rcline"] = True
+            elif ln.startswith("ot-push-main:") and not ln.startswith(("ot-push-main: WARN", "ot-push-main: restored", "ot-push-main: widened", "ot-push-main: log ")):
+                self.st["reason"] = ln[len("ot-push-main:"):].strip()
+        return len(text)
+
+    def flush(self):
+        self.real.flush()
+
+    def __getattr__(self, k):
+        return getattr(self.real, k)
+
+
+def log_path(env=None):
+    env = os.environ if env is None else env
+    if env.get("OT_PUSH_LOG"):
+        return env["OT_PUSH_LOG"]
+    try:
+        user = os.environ.get("USER") or os.getlogin()
+    except OSError:
+        user = str(os.getuid())
+    return "/tmp/ot-push-main.%s.%d.log" % (user, int(time.time()))
+
+
+def logged_main():
+    """run main() with stdout / stderr teed into the log; every nonzero exit gets `ot-push-main: rc N: reason` on stderr and in the log"""
+    path = log_path()
+    try:
+        log = open(path, "a", buffering=1)
+    except OSError as e:
+        sys.stderr.write("ot-push-main: WARN cannot open log %s (%s); continuing without a log\n" % (path, e))
+        log = open(os.devnull, "w")
+    sys.stderr.write("ot-push-main: log %s\n" % path)
+    log.write("ot-push-main: log %s\nargv: %s\ncwd: %s\n" % (path, sys.argv, os.getcwd() if os.path.isdir(".") else "(unreadable)"))
+    st = {}
+    real_out, real_err = sys.stdout, sys.stderr
+    sys.stdout, sys.stderr = _Tee(real_out, log, st), _Tee(real_err, log, st)
+    try:
+        try:
+            rc = main()
+        except SystemExit as e:             # argparse: usage error / --help
+            rc = e.code if isinstance(e.code, int) else (0 if e.code is None else 1)
+            if isinstance(e.code, str):
+                st["reason"] = e.code
+        except BaseException as e:          # noqa: BLE001 - a crash is still reported with its reason
+            import traceback
+            traceback.print_exc()
+            st["reason"] = "crashed: %s: %s" % (type(e).__name__, str(e)[:200])
+            rc = 1
+        rc = 0 if rc is None else rc
+        if rc:
+            line = "ot-push-main: rc %d: %s" % (rc, st.get("reason") or "no reason recorded; see " + path)
+            if not st.get("rcline"):
+                sys.stderr.write(line + "\n")
+    finally:
+        sys.stdout, sys.stderr = real_out, real_err
+        try:
+            log.close()
+        except OSError:
+            pass
+    return rc
+
+
 if __name__ == "__main__":
-    sys.exit(_OTS.run_recorded("push", main, "ot-push-main " + " ".join(sys.argv[1:])) if _OTS else main())
+    sys.exit(_OTS.run_recorded("push", logged_main, "ot-push-main " + " ".join(sys.argv[1:])) if _OTS else logged_main())

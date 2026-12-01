@@ -57,6 +57,15 @@ def source_entries(typ,only=None):
     return list(selected.values())
 
 
+def guard_hint(b):
+    """C-SPLITREF-RECEIPT-STALE: in strict (collect) mode a failed split_lane_reference guard is only RECORDED in b.errors and the
+    lanes are packed greedily without the reference, so the first visible failure is this station check.  Name the guard error."""
+    errs=[str(e) for e in getattr(b,'errors',[]) if str(e).startswith('SPLIT_LANE_REFERENCE')]
+    if not errs:return ''
+    return (f'; the split_lane_reference guard failed earlier and the lanes were packed WITHOUT the reference: {errs[0][:300]}'
+            ' (a stale RTL receipt: split_lane_reference_export.py --rereceipt, or the full exporter)')
+
+
 def annotate(b):
     selected=set(b.ab.get('internal_stations_types', []))
     if not selected:return
@@ -69,7 +78,7 @@ def annotate(b):
         for e in source_entries(t,selected_buses(b.ab,p['type'],t.get('split_of',p['type']))):
             name=e['conn'][4:];bus=next(x for x in t['buses'] if x['name']==name)
             count=len(e['regs_um']);matches=[L for L in b.out_bus[part] if L['oname']==name]
-            if len(matches)!=1:raise ValueError(f'native stations {part}.{name}: expected one outgoing lane')
+            if len(matches)!=1:raise ValueError(f'native stations {part}.{name}: expected one outgoing lane'+guard_hint(b))
             L=matches[0];raw=lanes.get(L.get('lane'),{})
             destination=b.parts.get(L.get('dst'),{})
             target=b.types.get(destination.get('type'),{})

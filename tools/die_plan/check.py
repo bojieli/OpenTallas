@@ -48,6 +48,8 @@ Checks (each finding is ERROR or WARN; G0 PASS = no ERROR):
   clock_mesh  (--clock-build DIR, repeatable; COORD PATH-S81-PD12 ruling A 10-27) the die clock mesh build in DIR is
               ONE connected net: an M8-M9 VIA89 at every strap crossing, emitted (mesh.json meta.mesh_vias) and in the
               routed DB (OT_MESH_VIAS of combo_<corner>.log); ERROR in G0 and G0C (die_clock_mesh.mesh_via_findings)
+  start_tap_ports (ERROR, start_tap_ports.py, C-START-TAP-PORT-MISSING) every START stage clock_port t_st_<id>__clk exists on the die clock
+              Verilog (--die-ctree / OT_DIE_CTREE); WARN when no die clock Verilog can be resolved
   clock_entry_macro (G0C) plan clock entry / island (clock_entries.json) over a hard-core macro of core_macros.json
   merged_clock_view (G0C, HBM-STREETS-3, COORD 10-27 19:12 ruling 1) every merged core tap (merged_clock_ports) checked on
               its own vs the native LEF+Liberty (merged_core_clocks.audit): mismatch = ERROR; a core with no native view is
@@ -1814,7 +1816,11 @@ def check_reset(P, R):
 
 # ------------------------------------------------------------------------------------------- taps, hard cores
 def _orient_pt(o, w, h, x, y):
-    return {"R0": (x, y), "MX": (x, h - y), "MY": (w - x, y), "R180": (w - x, h - y)}[o]
+    """pin (x, y) of the unrotated w x h macro frame -> offset from the placed lower-left corner, all 8 orientations
+    (STREET-MX-PINS; same table as route_supply.ORIENT_XY, DEF aliases accepted)."""
+    o = {"N": "R0", "S": "R180", "W": "R90", "E": "R270", "FN": "MY", "FS": "MX", "FW": "MXR90", "FE": "MYR90"}.get(o, o)
+    return {"R0": (x, y), "MX": (x, h - y), "MY": (w - x, y), "R180": (w - x, h - y),
+            "R90": (h - y, x), "R270": (y, w - x), "MXR90": (y, x), "MYR90": (h - y, w - x)}[o]
 
 
 CORE_CELLS_MAX = 400_000      # COORD 10-23 (CORE-KS): above this a partition type must be built from hard cores
@@ -2987,11 +2993,59 @@ def _plan_geom_default():
     return PGEO.DEFAULT_MODE
 
 
+def native_cover_error(raw, band_raw, receipt_path):
+    """P-RESET-RECEIPT item 8 (HEAD-PROBE-R3 11-27; BLOCKING by default since COORD 1447, opt-out OT_NATIVE_COVER_REQUIRED=0 is only an advisory): when the hd_serdes partitions of this plan differ from the event's
+    base plan (--band-base), the native reset receipt must come with changed_binding_cover.json (written by rebind_nr_serdes --new-receipt) that lists every
+    differing partition.  -> None when fine / not applicable, else the error text."""
+    import json as _json
+    import os as _os
+    if _os.environ.get("OT_NATIVE_COVER_REQUIRED") == "0" or band_raw is None:
+        return None
+
+    def parts(r):
+        ts = {n for n, t in (r.get("partition_types") or {}).items() if n == "hd_serdes" or t.get("module") == "ot_s81hd_serdes"} or {"hd_serdes"}
+        return {q["name"]: q for q in (r.get("partitions") or []) if q.get("type") in ts}
+    a, b = parts(band_raw), parts(raw)
+    differing = sorted(n for n in set(a) | set(b) if a.get(n) != b.get(n))
+    if not differing:
+        return None
+    if receipt_path is None:
+        return "hd_serdes partitions differ from the band base (%s) and there is no native reset receipt" % ", ".join(differing[:4])
+    cover = Path(receipt_path).parent / "changed_binding_cover.json"
+    if not cover.is_file():
+        return "hd_serdes partitions differ from the band base (%s) but %s is missing: the receipt was not produced by the changed-binding guard" % (", ".join(differing[:4]), cover.name)
+    try:
+        c = _json.loads(cover.read_text())
+        covered = {x.split("]")[0].split("[", 1)[1] for x in c["covered"]}
+    except (ValueError, KeyError, IndexError, TypeError, AttributeError):
+        return "changed_binding_cover.json is malformed"
+    missing = [n for n in differing if n not in covered]
+    if missing:
+        return "changed_binding_cover.json does not cover differing partition(s) %s" % ", ".join(missing[:4])
+    return None
+
+
+def native_cover_optout_advisory(raw, band_raw):
+    """OT_NATIVE_COVER_REQUIRED=0 skips the cover requirement; when the hd_serdes partitions differ that is reported as an advisory"""
+    import os as _os
+    if _os.environ.get("OT_NATIVE_COVER_REQUIRED") != "0" or band_raw is None:
+        return None
+
+    def parts(r):
+        ts = {n for n, t in (r.get("partition_types") or {}).items() if n == "hd_serdes" or t.get("module") == "ot_s81hd_serdes"} or {"hd_serdes"}
+        return {q["name"]: q for q in (r.get("partitions") or []) if q.get("type") in ts}
+    a, b = parts(band_raw), parts(raw)
+    differing = sorted(n for n in set(a) | set(b) if a.get(n) != b.get(n))
+    if not differing:
+        return None
+    return "OT_NATIVE_COVER_REQUIRED=0: hd_serdes partitions differ from the band base (%s) and the changed-binding cover is NOT required" % ", ".join(differing[:4])
+
+
 def run(raw, png=None, plan_dir=None, groups=None, landing=None, evidence=None, core_conns=None, completeness=False,
         clock_builds=None, core_macros=None, strict_core_pg=False, plan_geom=None, native_reset_receipt=None,
         seam_hop="warn", core_shape_index=None, m8_grant_lock=None, m8_grant_guide=None, full_cut="verdict", tap_sink_cap="warn",
         street_rule="off", r8_strap_pads=False, timing_audit="warn", repo_root=None, tap_sinks=(), routed_reach=None, band_base=None,
-        pre=None):
+        pre=None, start_stages=None, die_ctree=None):
     R = Report(completeness)
     io_src = "plan" if raw.get("die", {}).get("io") else None
     sc = Path(plan_dir) / "die_io.json" if plan_dir else None
@@ -3009,6 +3063,12 @@ def run(raw, png=None, plan_dir=None, groups=None, landing=None, evidence=None, 
     P = S.Plan(raw, Path(plan_dir) / "die_plan.json" if plan_dir else None)
     if native_reset_receipt is None:
         native_reset_receipt = find_native_reset_receipt(P, repo_root)
+    _ce = native_cover_error(raw, band_base, native_reset_receipt)
+    if _ce:
+        R.err("native_reset_cover", _ce)
+    _ca = native_cover_optout_advisory(raw, band_base)
+    if _ca:
+        R.warn("native_reset_cover", _ca)
     if native_reset_receipt is not None:
         P._native_reset_release_receipt = native_reset_receipt
         summ_receipt = str(native_reset_receipt)
@@ -3132,6 +3192,9 @@ def run(raw, png=None, plan_dir=None, groups=None, landing=None, evidence=None, 
     summ["census"] = census_cov.coverage(P, plan_dir or ".", R)
     if clock_builds:
         summ["clock_mesh"] = check_clock_mesh(R, clock_builds)
+    # C-START-TAP-PORT-MISSING (P-FALSE-GREEN, COORD safety fix): every START stage tap port must exist on the die clock; BLOCKING
+    import start_tap_ports as STP
+    summ["start_tap_ports"] = STP.check(raw, R, plan_dir=plan_dir, start_stages=start_stages, die_ctree=die_ctree)
     if street_rule != "off" and plan_dir:
         # STREET-RULE-1 (COORD 11-12, opt-in): hard cores inside a type abut or face a street sized by the pins facing it
         # R-STREET (RULES-STREET-1 11-13): + type pin-face streets (face_street) and station alleys (station_alley)
@@ -3180,6 +3243,10 @@ def main(argv=None):
                          "summary in summary.g0c (types with 0 findings = G3-eligible)")
     ap.add_argument("--core-conns", help="hard-core connectivity sidecar (default PLANDIR/core_conns.json)")
     ap.add_argument("--core-macros", help="hard-core macro sidecar for clock_entry_macro (default PLANDIR/core_macros.json)")
+    ap.add_argument("--start-stages", help="start_stages.json[.gz] (ot_start_stages/1): START stage tap ports required on the die clock (env OT_START_STAGES; "
+                    "else the plan start_tree provider nodes, PLANDIR/start_stages.json*, one ../provider_*/start_stages.json*)")
+    ap.add_argument("--die-ctree", help="die clock Verilog (first module header = its ports) the START tap ports are checked against (env OT_DIE_CTREE; "
+                    "else PLANDIR/ctree.v, die_ctree.v, ../die_clock/ctree.v); missing port = ERROR [start_tap_ports], none resolvable = WARN")
     ap.add_argument("--clock-build", action="append", default=[],
                     help="die clock mesh build dir (die_clock_mesh build/combo); repeatable: ERROR unless the mesh is one "
                          "connected net (VIA89 at every strap crossing, emitted + routed DB)")
@@ -3239,7 +3306,7 @@ def main(argv=None):
                   m8_grant_lock=a.m8_grant_lock, m8_grant_guide=a.m8_grant_guide,
                   full_cut=a.full_cut, street_rule=a.street_rule, timing_audit=a.timing_audit, repo_root=a.repo_root, routed_reach=a.routed_reach,
                   plan_geom=(a.plan_geom or _plan_geom_default()) if a.completeness else None,
-                  band_base=S.load(a.band_base) if a.band_base else None)
+                  band_base=S.load(a.band_base) if a.band_base else None, start_stages=a.start_stages, die_ctree=a.die_ctree)
     ne = len(R.errors())
     npv = len(R.pendings())
     nw = len(R.items) - ne - npv

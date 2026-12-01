@@ -129,7 +129,10 @@ class GeneratedKit(unittest.TestCase):
         # repair_timing -hold after ot_mm_unsync in two-mode kits)
         sys.path.insert(0, str(HERE.parents[4] / "tools/die_plan/post_route_drv"))
         import post_grt_chain as PGC
-        self.assertEqual(PGC.commands(self.kd / "post_grt_drv.tcl"), PGC.LEGACY_REPAIR_MM)
+        body = PGC.commands(self.kd / "post_grt_drv.tcl")
+        self.assertIn(body, PGC.LEGACY_REPAIRS)
+        self.assertEqual([c for c in body if c != PGC.EST_FALLBACK],
+                         [c for c in PGC.LEGACY_REPAIR_MM if c != "estimate_parasitics -global_routing"])
 
 
 

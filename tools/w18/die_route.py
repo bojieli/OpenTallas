@@ -300,9 +300,9 @@ def run(work: Path, host: str, mem_gb: int) -> int:
            f"/work/run.tcl > /work/grt.log 2>&1; chmod -R a+rwX /work'")
     t = time.time()
     if host:
-        subprocess.run(["ssh", host, f"mkdir -p {work.parent}"], check=True)
+        subprocess.run(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", host, f"mkdir -p {work.parent}"], check=True)
         subprocess.run(["rsync", "-a", "--delete", f"{work}/", f"{host}:{work}/"], check=True)
-        p = subprocess.run(["ssh", host, cmd])
+        p = subprocess.run(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", host, cmd])
         subprocess.run(["rsync", "-a", f"{host}:{work}/", f"{work}/"], check=True)
     else:
         p = subprocess.run(cmd, shell=True)

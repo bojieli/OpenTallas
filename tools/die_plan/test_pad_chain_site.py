@@ -134,3 +134,34 @@ puts $w
     assert out[:6] == ["s2", "pd", "pd[2]", "sf", "-", "-"]
     assert 600000 < int(out[6]) < 640000                      # 1,075 um today
     assert "if {$spread <= $hop_um * $dbu} { incr nnear; continue }" in SRC and "pcs_run; pcs_origin_run" in SRC
+
+
+@needs_tclsh
+def test_segmented_pad_is_one_chain(tmp_path):
+    """C-STREET-LANDPILE (QC-R3-STREET 11-29): kit_dly_lockup.py splits a long pad into <chain>_sg<j> segments with hop lockup
+    latches between; every segment maps to the one chain (cbn_q00 u_pd12_na_i00: 0 of 0 chains sited before, pile at the pins)."""
+    out = tcl(tmp_path, ["pcs_chain_of"], r"""
+foreach n {{u_bound.u_pd12_na_i00_57_sg1.r\[0\]$_DFF_P_} {u_bound.u_pd12_na_i00_57_sg0.q$_DFF_P_} {u_bound.u_pd12_na_i00_57.r\[3\]$_DFF_P_}
+           {u_pd5_x_0_pvg0_p1_25_sg4/q$_DFF_P_} {u_bound.u_fl_pd12_na_i00_57_sg1} {u_bound.u_pd12_na_i00_57_sgx.q$_DFF_P_}} {
+  set c [pcs_chain_of $n]; puts [expr {$c eq "" ? "-" : $c}]
+}""")
+    assert out == ["u_pd12_na_i00_57", "u_pd12_na_i00_57", "u_pd12_na_i00_57", "u_pd5_x_0_pvg0_p1_25", "-", "-"]
+
+
+def test_capture_walk_passes_hop_lockup_latches():
+    body = proc("pcs_captures")
+    assert "[pcs_isseq $c] && ![tcs_isrep $c]" in body          # a u_fl_* latch is walked through, not counted as a soft capture
+
+
+@needs_tclsh
+def test_zero_sited_chains_fail_only_when_no_launch_is_anchored(tmp_path):
+    """total sited kept no_launch broken: the released-seat kits (cbf_q00_s2 / cbn_q00 0 of 514, all no_launch) fail; soft-capture
+    zeros (glue 926, slw_su_c 1043 + 543) only warn; a kit with no chains, or with sited / plan-kept chains, is ok."""
+    out = tcl(tmp_path, ["pcs_zero_verdict"], """
+foreach c {{514 0 0 514 0} {10 0 0 6 4} {926 0 0 0 0} {1586 0 0 1043 0} {0 0 0 0 0} {514 514 0 0 0} {20 0 20 0 0}} { puts [pcs_zero_verdict {*}$c] }""")
+    assert out == ["fail", "fail", "warn", "warn", "ok", "ok", "ok"]
+
+
+def test_zero_verdict_is_applied_to_real_runs_only():
+    body = proc("pcs_run")
+    assert "if {!$dry && $zv ne \"ok\"}" in body and "error \"$zm" in body

@@ -8,7 +8,7 @@ layout_store, die_compose, coverage) and the token / data-flow records.  Environ
 explorer2.env): FLEET_VIZ_STATE, FLEET_VIZ_REPO, LV_STORE, DESIGN_INDEX, TOKEN_DESIGN_MAP; optional EXPLORER_STATE (own
 cache dir for composition manifests), DATAFLOW_DATA, TOKEN_DATA.  No pollers, no ssh, standard library + brotli.
 """
-import argparse, gzip, hashlib, json, os, pathlib, re, subprocess, sys, threading, time
+import argparse, base64, gzip, hashlib, json, os, pathlib, re, subprocess, sys, threading, time
 from collections import Counter, defaultdict
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs, unquote
@@ -18,6 +18,8 @@ FV = HERE.parent / 'fleet_viz'
 sys.path.insert(0, str(FV))
 import design_service, layout_service, coverage, die_compose   # noqa: E402  (the engines)
 import any_plan_records as APR, design_index   # noqa: E402  (EXPLORER-STORE-R1: signed records of every plan)
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / 'tools'))
+import record_meta   # noqa: E402
 sys.path.insert(0, str(HERE))
 import refresh_data   # noqa: E402
 
@@ -414,6 +416,7 @@ def node(nid):
     r['signoff_display_state'] = display['signoff_display_state']
     r['children'] = {cid: signoff_display_node(c) for cid, c in r['children'].items()}
     r['record'] = records().get(nid)   # the any-plan record of this node (plan label, archive rows), if any
+    r['signoff_record'] = signoff_record(r['record'] or dict(die=n['die'], name=n['name'], archive={}))
     r['plan'] = plan_ref(idx['nodes'][n['die']]['plan'])
     r['packs'] = history(nid)
     r['archive'] = audit_rows(n)   # SIGNED-DB-AUDIT: where the signed routed database lives now
@@ -443,6 +446,7 @@ def closure(d):
                          drc=m.get('drt_drc') if m.get('drt_drc') is not None else m.get('drc'), grt_overflow=m.get('grt_overflow'), lec=m.get('lec'),
                          cells=m.get('cells'), verdict=m.get('verdict'), instances=p.get('instances') if n['level'] == 'type' else p.get('placements'),
                          area_um2=(p['outline'][0] * p['outline'][1]) if p.get('outline') else None, cores=len(n.get('children') or []) if n['level'] == 'type' else None,
+                         **closure_record_fields(records().get(n['id']), dict(die=d, name=n['name'], archive={})),
                          pack=bool(s), pack_verify=s.get('verify'), pack_shapes=s.get('shapes'), pack_made=s.get('made'), layout_stage=lay.get('stage'),
                          layout_source=lay.get('source'), db_cls=db_sources(n)['cls'], db_host=((db_sources(n)['resolved'] or {}).get('where') or (db_sources(n)['recorded'] or {}).get('host')), vis=v.get('verdict'), vis_cls=v.get('cls'), vis_cause=v.get('cause'), hard=bool(p.get('hard'))))
     dn = idx['nodes'][d]
@@ -455,7 +459,7 @@ def closure(d):
             if r['die'] != d or r['id'] in ids or (ids.get(r['node']) == r['signoff_basis'] == 'current'):
                 continue
             rows.append(dict(id=r['id'], name=r['name'], level=r['level'], state=None, signoff_basis=r['signoff_basis'],
-                             label=r['plan_label'], tt_wns=None, ff_wns=None, drc=None, pack=bool(r['pack']), pack_verify=(r['pack'] or {}).get('verify'),
+                             label=r['plan_label'], pack=bool(r['pack']), pack_verify=(r['pack'] or {}).get('verify'), **closure_record_fields(r, r, metrics=True),
                              db_cls='archive' if r['archive']['agi'] or r['archive']['rtx'] else None))
     return dict(die=d, label=dn['label'], plan=plan_ref(dn['plan']), states=idx['states'], counts=dn['counts'], generated=idx['generated'], rows=rows,
                 signoff_census=census and census['summary'], superseded_records=sorted(sup, key=lambda x: x['id']))
@@ -673,11 +677,94 @@ def census_records(census, nodes, layouts, source_archives=None, bodies_by_unit=
     return recs
 
 
+# ---------------------------------------------------------------------------------------------- sign-off fields of a record
+# OWNER 11-29: signed off = routed, viewable here, passing timing and no known defect; probe-through, port hold / parent check and LEC
+# are fields of the record, shown as recorded.  Figures: the archive host's listing (archive_index.py signoff_summary); known defects:
+# tools/record_defects.py (the count's own hold / revoke lists).
+DEFECTS = pathlib.Path(os.environ.get('RECORD_DEFECTS', OWN / 'record_defects.json'))
+SIGNED_STORE = pathlib.Path(os.environ.get('OT_SIGNED_STORE', os.path.expanduser('~/coord/signed-store')))
+_SIG = dict(key=None, by_unit={}, by_name={}, defects={})
+_DIE_DIRS = dict(qwen_compute=('qwen_compute', 'Qwen_ROM'), qwen_kvsys=('qwen_kvsys', 'Qwen_ROM'), s81=('s81', 'DeepSeek_ROM'),
+                 s81_head=('s81_head', 'DeepSeek_ROM'), hbm=('hbm', 'HBM_accelerator'))
+
+
+def _signoff_tables():
+    key = (_mtime(ARCHIVE_INDEX), _mtime(DEFECTS))
+    if key != _SIG['key']:
+        by_unit, by_name = {}, {}
+        for e in (_json_file(ARCHIVE_INDEX) or {}).get('export') or []:
+            if not e.get('signoff_summary'): continue
+            by_unit[e['die'], e['name']] = e
+            by_name.setdefault((e['die'], APR.base_name(e['name'], e['die'])), []).append(e)
+        _SIG.update(key=key, by_unit=by_unit, by_name=by_name, defects=(_json_file(DEFECTS) or {}).get('units') or {})
+    return _SIG
+
+
+def _stored_summaries(die, units):
+    """older exports carry a manifest.json and no signoff.json: take the same record from the signed store (INDEX record sha)"""
+    wanted = set(units)
+    out = []
+    for row in APR.parse_index((_json_file(ARCHIVE_INDEX) or {}).get('agidock_index_tsv')) if wanted else ():
+        path = row.get('rtx_db') or row.get('db') or ''
+        rid = row.get('record') or ''
+        if row.get('die') != die or path.count('/') < 2 or path.rsplit('/', 2)[-2] not in wanted or not re.fullmatch('[a-f0-9]{64}', rid):
+            continue
+        try:
+            with gzip.open(SIGNED_STORE / 'records' / rid[:2] / (rid + '.json.gz'), 'rt') as f:
+                entry = json.load(f)
+            rec = json.loads(gzip.decompress(base64.b64decode(entry['signoff_json'])))
+        except (OSError, EOFError, ValueError, KeyError, TypeError):
+            continue
+        out.append(dict(die=die, name=path.rsplit('/', 2)[-2], mtime=0, signoff_summary=record_meta.summarize(rec, rid)))
+    return out
+
+
+def signoff_record(r):
+    """the sign-off fields of a record: the exported unit it stands on (clean before defective, then newest), or None when no export
+    carries a signoff.json.  known_defect is [] when the count's lists name none."""
+    T = _signoff_tables()
+    die, units = r.get('die'), (r.get('archive') or {}).get('units') or []
+    found = [T['by_unit'][die, u] for u in units if (die, u) in T['by_unit']]
+    if not found:
+        found = [e for dd in _DIE_DIRS.get(die, (die,)) for e in T['by_name'].get((dd, r.get('name')), [])]
+    if not found:
+        found = _stored_summaries(die, units)
+    if not found:
+        return None
+    bad = lambda e: (T['defects'].get('%s/%s' % (e['die'], e['name'])) or {}).get('defects') or []
+    best = max(found, key=lambda e: (not bad(e), e.get('mtime') or 0))
+    return dict(best['signoff_summary'], unit=best['name'], known_defect=bad(best), exports=len(found))
+
+
+def closure_record_fields(r, fallback, metrics=False):
+    s = signoff_record(r or fallback) or {}
+    out = dict(known_defect=', '.join(d['class'] for d in s.get('known_defect') or []) or None, probe_through=s.get('probe_through'),
+               port_hold=s.get('port_hold'), record_lec=s.get('lec'))
+    if metrics:
+        out.update(tt_wns=s.get('tt_setup_wns_ps'), ff_wns=s.get('ff_hold_wns_ps'), drc=s.get('drc'), lec=s.get('lec'), verdict=s.get('verdict'))
+    return out
+
+
+def defect_records():
+    """exported units with a known defect whose design has no counted record of its own: listed (not counted), with their pack if cut"""
+    T, R = _signoff_tables(), records()
+    held = {}
+    for key, d in T['defects'].items():
+        die = d.get('die')
+        nid = APR.record_id(die, d.get('kind'), key.split('/', 1)[1])
+        if nid in R or die not in APR.DIES: continue
+        held[nid] = dict(id=nid, die=die, name=nid.split('.', 2)[2], level='core' if nid.split('.')[1] == 'c' else 'type', counted=False,
+                         plan_label='not counted: known defect', known_defect=d['defects'], pack=design_index.store_entry(nid),
+                         signoff=signoff_record(dict(die=die, name=nid.split('.', 2)[2], archive=dict(units=[key.split('/', 1)[1]]))))
+    return held
+
+
 def records_list(d=None, plan=None):
     R = records()
-    rows = [r for r in R.values() if (not d or r['die'] == d) and (not plan or r['plan'] == plan)]
+    rows = [dict(r, signoff=signoff_record(r)) for r in R.values() if (not d or r['die'] == d) and (not plan or r['plan'] == plan)]
     rows.sort(key=lambda r: (r['die'], r['superseded'], r['id']))
-    return dict(schema='opentallas.explorer.records.v1', rule='every signed-off record on any plan: current-plan sign-offs (index nodes) and archived sign-offs of superseded or retired plan blocks; '
+    held = sorted((r for r in defect_records().values() if not d or r['die'] == d), key=lambda r: r['id'])
+    return dict(schema='opentallas.explorer.records.v1', held_defect=held, rule='every signed-off record on any plan: current-plan sign-offs (index nodes) and archived sign-offs of superseded or retired plan blocks; '
                 'id = <die>.<t|c>.<name> (re-sign suffix dropped); pack = routed-layout pack in the layout store', summary=APR.summary(R), census=(signoff_census() or {}).get('summary'), total=len(rows), records=rows)
 
 
@@ -690,7 +777,7 @@ def record_node(nid):
              status=dict(state='signed', label='signed off (%s)' % r['plan_label'], archive=r['archive']), layout=dict(stage='6_final', source='archived signed record', store=r['pack']),
              plan=dict(outline=None, hard_cores=[], buses=[], ft_slots=[], stations=[]), children=[])
     arch = [dict(where='AGIdock' if r['archive']['agi'] else 'rtx-pro', kind='opentallas-signed-1114', path=u, odb=True) for u in r['archive']['units']]
-    return dict(node=n, die=dict(id=r['die'], label=dn.get('label'), outline=(dn.get('plan') or {}).get('outline'), reach_um=(dn.get('plan') or {}).get('reach_um')),
+    return dict(signoff_record=signoff_record(r), node=n, die=dict(id=r['die'], label=dn.get('label'), outline=(dn.get('plan') or {}).get('outline'), reach_um=(dn.get('plan') or {}).get('reach_um')),
                 children={}, users={}, placements=[], states=idx['states'], generated=idx['generated'], plan=plan_ref(dn['plan']) if dn.get('plan') else None,
                 packs=history(nid), archive=[], record=r, signoff_basis=r.get('signoff_basis'), uses=[],
                 sources=dict(recorded=None, archives=arch, resolved=arch[0] if arch else None, on_rtx_pro=r['archive']['rtx'], on_agidock=r['archive']['agi'], cls='archive' if arch else 'none'))
@@ -768,7 +855,7 @@ FLEET_TTL = dict(fleet=4, fleetjobs=12, jobs=12, verdicts=45)
 # P-FLEET-LOCALITY (FABLE-FLOW-0910 b13, COORD 11-27): epyc9 takes no new work and epyc2 takes no kit/probe dispatch while its root is above 90 %,
 # so neither is probed by default; FLEET_PROBE_EXCLUDE overrides the exclusion list, FLEET_PROBE_HOSTS the base list.
 PROBE_EXCLUDE = set(h for h in os.environ.get('FLEET_PROBE_EXCLUDE', 'epyc9,epyc2').split(',') if h)
-PROBE_HOSTS = [h for h in os.environ.get('FLEET_PROBE_HOSTS', 'intel1,intel2,epyc2,epyc7,epyc8,epyc9,epyc10,epyc11,epyc12').split(',') if h and h not in PROBE_EXCLUDE]
+PROBE_HOSTS = [h for h in os.environ.get('FLEET_PROBE_HOSTS', 'intel1,intel2,epyc2,epyc7,epyc8,epyc9,epyc10,epyc13').split(',') if h and h not in PROBE_EXCLUDE]
 _FLEET = {}; _FLEET_FAIL = dict(t=0, err=None); _PROBE = dict(t=0, hosts={}, thread=None); _AUDIT = dict(t=0, rows=None, error=None)
 DIE_RE = re.compile(r'/runs/(s81_head|s81|qwen_compute|qwen_kvsys|hbm)/|[/_-](s81_head|qwen_compute|qwen_kvsys)[/_-]|/(?:die-)?(s81|hbm|head|kv|qc)[-_/]', re.I)
 ITEM_RE = re.compile(r'/items/([^/\s"\']+)/attempt_(\d+)(?:/([a-z0-9_]+))?')

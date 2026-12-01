@@ -542,6 +542,56 @@ proc ff_hits_explicit {x y w h} {
   }
   return 0
 }
+# C-LANDRSV-EXACTBANK (KV C2 kv3_pc_v1 cl4ea / cl7f, 11-30): an OT_LAND_RESERVE window only keeps the implicit station
+# spiral (ff_put_near) off a landing window; the landing start / literal-reset bands grow around fixed cells.  An exact
+# packed plan bank (kit_istations is_packed_exact_banks) is a fixed plan target: it may take sites of such a window.
+# A landing-window rect carries a 5th field "land"; ff_hits_plan skips those, every other reservation stays hard.
+proc ff_reserve_land {x y w h} {
+  global ff_explicit_occ ff_y0 ff_rh
+  for {set row [expr {int(floor(double($y-$ff_y0)/$ff_rh))}]} {$ff_y0+$row*$ff_rh<$y+$h} {incr row} {
+    dict lappend ff_explicit_occ $row [list $x $y [expr {$x+$w}] [expr {$y+$h}] land]
+  }
+}
+proc ff_hits_plan {x y w h} {
+  global ff_explicit_occ ff_y0 ff_rh
+  for {set row [expr {int(floor(double($y-$ff_y0)/$ff_rh))}]} {$ff_y0+$row*$ff_rh<$y+$h} {incr row} {
+    if {![dict exists $ff_explicit_occ $row]} continue
+    foreach rect [dict get $ff_explicit_occ $row] {
+      lassign $rect a b c d kind
+      if {$kind ne "land" && $x<$c && $a<$x+$w && $y<$d && $b<$y+$h} {return 1}
+    }
+  }
+  return 0
+}
+# C-FIXEDSITE-FIRM-OVERLAP (QC-R3-TT 11-27, QC TT r3c probe2c: "Fixed-site reservation for u_hr.u_18210/Q overlaps
+# u_bound.u_rrl_82/q"): the fixed placement seats (place_fixed_sites.py -> /work/place_fixed_sites_data.tcl, seeded by
+# place_fixed_sites.tcl at the END of this hook) were free space to every FIRM placer that runs before the seed: ff_put_near
+# (face banks, ft stations, istations, reset_tree.tcl rtr_place relays) and the landing rings (landing_placement.tcl cland_occupy).
+# The seat rects are reserved here, before any of them runs: ff_put_near skips them like any explicit footprint and
+# landing_placement.tcl occupies ::ff_fixed_site_rects.  ff_fixed_site_rects_of is a pure function (tested with tclsh).
+# No seat file = no change.  OT_FF_FIXED_SITE_RESERVE=0 restores the old order (the seed then refuses any overlap).
+proc ff_fixed_site_rects_of {rows dbu} {
+  set out {}
+  foreach row $rows {
+    set rect {}
+    foreach v [lrange $row 2 5] { lappend rect [expr {round($v * $dbu)}] }
+    lappend out $rect
+  }
+  return $out
+}
+proc ff_reserve_fixed_sites {rects} {
+  foreach r $rects {
+    lassign $r a b c d
+    ff_reserve_explicit $a $b [expr {$c - $a}] [expr {$d - $b}]
+  }
+  return [llength $rects]
+}
+set ff_fixed_site_rects {}
+if {(![info exists ::env(OT_FF_FIXED_SITE_RESERVE)] || $::env(OT_FF_FIXED_SITE_RESERVE) ne "0") && [file exists /work/place_fixed_sites_data.tcl]} {
+  if {![info exists ::ot_fixed_sites]} { uplevel #0 {source /work/place_fixed_sites_data.tcl} }
+  set ff_fixed_site_rects [ff_fixed_site_rects_of $::ot_fixed_sites $ff_dbu]
+  puts "OT_FF_FIXED_SITE_RESERVE [ff_reserve_fixed_sites $ff_fixed_site_rects] fixed seats reserved before the FIRM placers (C-FIXEDSITE-FIRM-OVERLAP)"
+}
 # KW-FIX-43 11-10 LAND-RESERVE (opt-in OT_LAND_RESERVE=1; KV kv3_pv_v2n/v3/v4, COORD on KW43-56): a station bundle spirals out
 # of ff_put_near on the 2.16 um station grid as a comb of 1.08 um flops and 1.08 um gaps, FIRM before landing runs, and a
 # landing window under it has no site for a flop that needs its 1.188 um resize footprint.  Every non-ring landing window
@@ -560,7 +610,7 @@ if {[info exists ::env(OT_LAND_RESERVE)] && $::env(OT_LAND_RESERVE) eq "1"} {
     set ff_lr_a [expr {max($ff_x0, round($ff_lr_a*$ff_dbu))}]; set ff_lr_b [expr {max($ff_y0, round($ff_lr_b*$ff_dbu))}]
     set ff_lr_c [expr {min($ff_x1, round($ff_lr_c*$ff_dbu))}]; set ff_lr_d [expr {min($ff_y1, round($ff_lr_d*$ff_dbu))}]
     if {$ff_lr_c <= $ff_lr_a || $ff_lr_d <= $ff_lr_b} continue
-    ff_reserve_explicit $ff_lr_a $ff_lr_b [expr {$ff_lr_c-$ff_lr_a}] [expr {$ff_lr_d-$ff_lr_b}]
+    ff_reserve_land $ff_lr_a $ff_lr_b [expr {$ff_lr_c-$ff_lr_a}] [expr {$ff_lr_d-$ff_lr_b}]
     incr ff_lr_n
   }
   puts "OT_LAND_RESERVE reserved $ff_lr_n non-ring landing windows for the station grid"
@@ -596,6 +646,30 @@ proc ff_core_boxes_of {rects halo} {
   foreach r $rects { lassign $r a b c d; lappend out [list [expr {$a - $halo}] [expr {$b - $halo}] [expr {$c + $halo}] [expr {$d + $halo}]] }
   return $out
 }
+# C-HOLDCHAIN-NET-NOT-DNT (COORD FABLE-RC-S81 1247, S81 leaf t33 ft8: ODB-1211 "Load pin u_hdly_ft8_i.g_b[995].g_k[2].u_hb/A is dont_touch"
+# then RSZ-3006 in the timing-driven GPL pass): the HB4 hold-pad cells u_hdly_* are dont_touch from PRE_FLOORPLAN on, but the nets that
+# feed them (the chain's inter-stage nets c[k], the bus net into the first pad) were not, so any resizer pass that buffers such a net
+# before its loads dies on the dont_touch load.  Before global placement every input net of a dont_touch u_hdly_ cell is made
+# dont_touch too (idempotent; instances and nets of no other cell are touched; OT_HDLY_NETS_DNT=0 restores the old flow).  The pass
+# verifies itself: a pad input net still not dont_touch afterwards is an error.  grt183_resume.tcl protect_pad_nets does the same at GRT.
+proc ff_hdly_nets_dnt {} {
+  if {[info exists ::env(OT_HDLY_NETS_DNT)] && $::env(OT_HDLY_NETS_DNT) eq "0"} { puts "OT_HDLY_NETS_DNT off (OT_HDLY_NETS_DNT=0)"; return }
+  set pads 0; set marked 0; set missing 0
+  foreach inst [[ord::get_db_block] getInsts] {
+    if {[string first "u_hdly_" [$inst getName]] < 0 || ![$inst isDoNotTouch]} continue
+    incr pads
+    foreach it [$inst getITerms] {
+      if {![$it isInputSignal]} continue
+      set net [$it getNet]
+      if {$net eq "NULL" || $net eq "" || [$net getSigType] ne "SIGNAL"} continue
+      if {![$net isDoNotTouch]} { $net setDoNotTouch 1; incr marked }
+      if {![$net isDoNotTouch]} { incr missing }
+    }
+  }
+  puts "OT_HDLY_NETS_DNT pads=$pads nets_marked=$marked missing=$missing (dont_touch on the nets feeding dont_touch u_hdly_ pad loads, before GPL)"
+  if {$missing} { error "OT_HDLY_NETS_DNT: $missing u_hdly_ pad input nets could not be made dont_touch" }
+}
+ff_hdly_nets_dnt
 set ff_core_boxes {}
 if {![info exists ::env(OT_FF_CORE_SKIP)] || $::env(OT_FF_CORE_SKIP) ne "0"} {
   set ff_cb_rects {}
@@ -823,7 +897,8 @@ proc ff_lane_xy {slot bt ob xy t} {
   }
   return [list [expr {round([lindex $xy 0] + $dx)}] [expr {round([lindex $xy 1] + $dy)}]]
 }
-# C-STATION-BIT-SCRAMBLE 11-26 (STATION-BITORDER; opt-in OT_FT_LANE_MONO=1, unset / 0 = byte-identical placement).
+# C-STATION-BIT-SCRAMBLE 11-26 (STATION-BITORDER; OT_FT_LANE_MONO=1, unset / 0 = byte-identical placement here; gen_phys
+# exports 1 by default for the S81 kv_leaf ft_slots types, OT_FT_LANE_MONO=0 at generation turns it off).
 # A regs-only / siteless slot station target is the plan stage site plus the bit's lane offset (ff_lane_xy).  When the plan
 # centre line hugs a hard core edge, the offset puts part of the bank INSIDE the core box (FF-CORE-BOX), and ff_put_near's
 # spiral then leaves the box on whichever side has the nearest free cell, judged afresh at every station.  S81
@@ -834,10 +909,16 @@ proc ff_lane_xy {slot bt ob xy t} {
 # boxes, inside the core), the other targets stay, and a small DP over the chain (in pin or station 0 -> targets -> out
 # end) picks the exits that minimise the longest leg, then the total move off target.  A bit therefore keeps one side of
 # every core along its chain and the bank stays in bit order; the spiral then legalises around the chosen point as before.
-proc ff_mono_on {} { return [expr {[info exists ::env(OT_FT_LANE_MONO)] && $::env(OT_FT_LANE_MONO) eq "1"}] }
+# QC-R3-STA 11-27: the plan owns the choice per slot (ft_slots.lane_mono -> OT_FT_LANE_MONO_SLOTS, gen_phys.ft_lane_mono_exports), so the bind and
+# every kit see the same default; OT_FT_LANE_MONO=1 still forces every slot.  Slots with explicit per-bit sites stay bypassed.
+# N2 (Fable 11-29): OT_FT_LANE_MONO=0 is the one kill switch for BOTH forms (the env/budgets form and the plan ft_slots.lane_mono list).
+proc ff_mono_off {} { return [expr {[info exists ::env(OT_FT_LANE_MONO)] && $::env(OT_FT_LANE_MONO) eq "0"}] }
+proc ff_mono_all {} { return [expr {[info exists ::env(OT_FT_LANE_MONO)] && $::env(OT_FT_LANE_MONO) eq "1"}] }
+proc ff_mono_listed {slot} { return [expr {![ff_mono_off] && [info exists ::env(OT_FT_LANE_MONO_SLOTS)] && $slot in $::env(OT_FT_LANE_MONO_SLOTS)}] }
+proc ff_mono_on {} { return [expr {[ff_mono_all] || (![ff_mono_off] && [info exists ::env(OT_FT_LANE_MONO_SLOTS)] && [llength $::env(OT_FT_LANE_MONO_SLOTS)] > 0)}] }
 proc ff_mono_slot_on {slot} {
   global ff_bit_site_cells
-  return [expr {[ff_mono_on] && !([info exists ff_bit_site_cells] && [dict exists $ff_bit_site_cells $slot])}]
+  return [expr {([ff_mono_all] || [ff_mono_listed $slot]) && !([info exists ff_bit_site_cells] && [dict exists $ff_bit_site_cells $slot])}]
 }
 proc ff_core_box_at {boxes x y} {
   foreach b $boxes { lassign $b a bb c d; if {$x >= $a && $x <= $c && $y >= $bb && $y <= $d} { return $b } }
@@ -985,7 +1066,7 @@ proc ff_lane_hop {prev got} {
   if {$h > 405.0} { incr ff_lane_n405 }
 }
 set ff_st 0; set ff_st_miss 0; set ff_lst 0; set ff_landed_line {}
-set ff_mono_n 0; set ff_mono_bits 0; set ff_mono_over {}; set ff_mono_worst {}; set ff_mono_ch {}; set ff_ring_max 0.0; set ff_ring_n405 0
+set ff_mono_skipped {}; set ff_mono_n 0; set ff_mono_bits 0; set ff_mono_over {}; set ff_mono_worst {}; set ff_mono_ch {}; set ff_ring_max 0.0; set ff_ring_n405 0
 set ff_lane_c [ff_lane_centroids $ff_blk]; set ff_lane_max 0.0; set ff_lane_n405 0; set ff_lane_bits 0
 foreach bt [$ff_blk getBTerms] {
   if {[$bt getSigType] ne "SIGNAL" || [$bt getIoType] ne "INPUT"} continue
@@ -1004,6 +1085,12 @@ foreach bt [$ff_blk getBTerms] {
     set fs [ff_landed_stations [$ob getNet] $k]
     if {$fs ne "" && [llength $regs] < 2 * $k && !([info exists ff_bit_site_cells] && [dict exists $ff_bit_site_cells $slot])} {
       lappend ff_landed_line [list $nm $ob $k $fs]
+    }
+    # N3 (Fable 11-29): a landed slot without plan sites (fewer than 2k regs) has stations 0..k-2 re-placed on the ring -> out-pin
+    # line by ff_landed_line_place, after this pass, with no mono logic.  The chain plan would describe seats that no longer exist,
+    # so such a slot is bypassed here and reported as not applied.
+    if {$ff_mono && $fs ne "" && [llength $regs] < 2 * $k} {
+      set ff_mono 0; lappend ff_mono_skipped $slot
     }
     set clash 0
     foreach f $fs { if {[dict exists $ff_done [$f getName]]} { set clash 1 } }
@@ -1133,6 +1220,9 @@ if {[ff_mono_on]} {
     set worst [format %.1f [dict get $ff_mono_worst $slot]]
     puts "OT_FT_LANE_MONO WARNING slot $slot: $count planned hops exceed 405 um after escape selection (max $worst um)"
   }
+  foreach ff_sk [lsort -unique $ff_mono_skipped] {
+    puts "OT_FT_LANE_MONO slot $ff_sk: landed slot without plan sites is re-placed by ff_landed_line_place; chain plan not applied"
+  }
   set ff_cap [ff_mono_capacity]
   puts "OT_FT_LANE_MONO on: $ff_mono_n successful station seats used adjusted targets on $ff_mono_bits slot bits; ring->s0 leg max [format %.1f $ff_ring_max] um, $ff_ring_n405 > 405 um; worst channel fill [format %.3f $ff_cap] (C-STATION-BIT-SCRAMBLE)"
 }
@@ -1155,6 +1245,110 @@ ot_ff_tick hook_reset_taps
 # S81-P8 10-23: soft relay stations on their source-sink lines (kits with hard cores; gen_phys copies relay_mid.tcl)
 if {[file exists /work/relay_mid.tcl] && [info exists ::env(OT_RELAY_MID_RE)]} { source /work/relay_mid.tcl }
 ot_ff_tick hook_relay_mid
+# PILOT-TOOLPLACE 11-28 (owner pilot via COORD, opt-in OT_TOOLPLACE_UNSEAT=1 gen env; no default since 11-29: long stage buses; unset = unchanged flow):
+# the TOOLS place the relay / station / reset-relay flops.  Every FIRM seat the hooks above wrote (ot_face_flops.txt rows whose kind matches
+# OT_TOOLPLACE_UNSEAT_RE: ft stations st<j>/lst<j>, hop latches, internal / core stations ist:/cst:, relay_sites relay / rank rows, reset
+# relays rrl:, landing reset collectors; and every ot_relay_mid.txt row) goes back to PLACED before GPL, so timing-driven global placement
+# and the resizer place them.  The cells stay in the netlist (no cycle change); pin registers (N/E/S/W), clock-landing rings / starts,
+# the reset entry and hard-core landing flops keep their seats.  The released names are listed in ot_toolplace_unseat.txt.
+# TOOLPLACE-PORTREG-1129 (FABLE-RC-S81 / COORD 11-29: with OT_TOOLPLACE the unseat released the ft / bout / cland pin registers, S81 t12
+# opposite-face pins 32 -> 155, TT setup at GRT -121 ps on port paths).  A pin register = a flop whose D or Q/QN net carries a block port,
+# directly or through at most `depth` buffer-like cells (one signal input, one signal output: BUF / INV / hold and delay cells).
+# -> the port's dbBTerm, or "" when the instance is not a pin register.
+proc ff_tp_buflike {j} {
+  set ni 0; set no 0; set out ""
+  foreach jt [$j getITerms] {
+    if {[[$jt getMTerm] getSigType] ne "SIGNAL"} continue
+    if {[$jt isOutputSignal]} { incr no; set out $jt } elseif {[$jt isInputSignal]} { incr ni }
+  }
+  return [expr {$ni == 1 && $no == 1 ? $out : ""}]
+}
+proc ff_tp_net_port {net from depth} {
+  set bts [$net getBTerms]
+  if {[llength $bts]} { return [lindex $bts 0] }
+  if {$depth <= 0 || [llength [$net getITerms]] > 16} { return "" }
+  foreach it [$net getITerms] {
+    set j [$it getInst]
+    if {$j eq $from} continue
+    set o [ff_tp_buflike $j]
+    if {$o eq ""} continue
+    if {$o eq $it} {                                     # j drives this net: walk back to its input
+      foreach jt [$j getITerms] {
+        if {[$jt isInputSignal] && [[$jt getMTerm] getSigType] eq "SIGNAL"} { set n2 [$jt getNet] }
+      }
+    } else {
+      set n2 [$o getNet]
+    }
+    if {![info exists n2] || $n2 eq "NULL" || $n2 eq "" || $n2 eq $net} { unset -nocomplain n2; continue }
+    set b [ff_tp_net_port $n2 $j [expr {$depth - 1}]]
+    unset n2
+    if {$b ne ""} { return $b }
+  }
+  return ""
+}
+proc ff_tp_port_of {i {depth 3}} {
+  foreach it [$i getITerms] {
+    if {[lsearch -exact {D Q QN} [[$it getMTerm] getName]] < 0} continue
+    set net [$it getNet]
+    if {$net eq "NULL" || $net eq ""} continue
+    set b [ff_tp_net_port $net $i $depth]
+    if {$b ne ""} { return $b }
+  }
+  return ""
+}
+proc ff_toolplace_unseat {} {
+  if {![info exists ::env(OT_TOOLPLACE_UNSEAT)] || $::env(OT_TOOLPLACE_UNSEAT) ne "1"} { return }
+  set re {^(st[0-9]+|lst[0-9]+|st0_explicit|hl|relay|rank|rrl:.*|cst:.*|ist:.*|cland:collector:.*)$}
+  if {[info exists ::env(OT_TOOLPLACE_UNSEAT_RE)] && $::env(OT_TOOLPLACE_UNSEAT_RE) ne ""} { set re $::env(OT_TOOLPLACE_UNSEAT_RE) }
+  foreach ch [chan names] { catch {flush $ch} }
+  set blk [ord::get_db_block]
+  set n 0; set kept 0; set gone 0; set by {}
+  set out [open $::env(RESULTS_DIR)/ot_toolplace_unseat.txt w]
+  set rows {}; set face {}; set kport 0
+  set pr [open $::env(RESULTS_DIR)/ot_toolplace_portregs.txt w]
+  set ff $::env(RESULTS_DIR)/ot_face_flops.txt
+  if {[file exists $ff]} {
+    set fh [open $ff r]
+    foreach ln [split [read $fh] "\n"] {
+      if {$ln eq ""} continue
+      set f [split $ln "\t"]
+      if {[regexp -- $re [lindex $f 1]]} { lappend rows [lindex $f 0] [lindex $f 1] } else { incr kept; dict set face [lindex $f 0] [lindex $f 1] }
+    }
+    close $fh
+  }
+  set rm $::env(RESULTS_DIR)/ot_relay_mid.txt
+  if {[file exists $rm]} {
+    set fh [open $rm r]
+    foreach ln [split [read $fh] "\n"] { if {$ln ne ""} { lappend rows $ln relay_mid } }
+    close $fh
+  }
+  foreach {nm kind} $rows {
+    set i [$blk findInst $nm]
+    if {$i eq "NULL" || $i eq ""} { set i [$blk findInst [string map {"\[" "\\[" "\]" "\\]"} $nm]] }
+    if {$i eq "NULL" || $i eq ""} { incr gone; continue }
+    if {[$i getPlacementStatus] ne "FIRM"} continue
+    # TOOLPLACE-PORTREG-1129: a pin register stays FIRM at its face: a name that also has a face row (E + cland:collector), or a flop
+    # with a port on its D/Q net within 2 buffers (the last ft station driving ft6_o, the first one fed by an input port).
+    set why ""
+    if {[dict exists $face $nm]} { set why "face:[dict get $face $nm]" } elseif {![catch {ff_tp_port_of $i} bt] && $bt ne ""} { set why "port:[$bt getName]" }
+    if {$why ne "" && (![info exists ::env(OT_TOOLPLACE_KEEP_PORTREG)] || $::env(OT_TOOLPLACE_KEEP_PORTREG) ne "0")} {
+      puts $pr "[$i getName]\t$kind\t$why"
+      incr kport
+      continue
+    }
+    $i setPlacementStatus PLACED
+    puts $out "[$i getName]\t$kind"
+    incr n
+    regsub {[0-9]+$} [lindex [split $kind :] 0] {} k
+    dict incr by $k
+  }
+  close $out
+  close $pr
+  puts "OT_TOOLPLACE_UNSEAT released $n generator seats to the tools (PLACED before GPL; $kept face/landing rows kept FIRM; $gone names not found) by kind: $by"
+  puts "OT_TOOLPLACE_UNSEAT kept $kport pin registers FIRM at their faces (face row or port on D/Q within 2 buffers; ot_toolplace_portregs.txt)"
+}
+ff_toolplace_unseat
+ot_ff_tick hook_toolplace_unseat
 # S81-TYPES-5 11-07 NARROW-GUTTER class: hard placement blockages over macro gaps < OT_GUTTER_BLOCK_UM (opt-in, gutter_block.tcl)
 if {[file exists /work/gutter_block.tcl] && [info exists ::env(OT_GUTTER_BLOCK_UM)]} { source /work/gutter_block.tcl }
 # DIE-HEAD-69 11-05: core-output landing flops at their hard-core pins (kits with hard cores; gen_phys copies it)
@@ -1304,6 +1498,7 @@ proc ot_gpl_exit_args {argl v} {
 # 585 10-um bins at 0.40-0.65 holding 52 % of the cell area (247k XOR cells of the KP4 encoder / syndrome), detail route
 # 176,457 violations at iteration 0 and DRT-0255.  OT_GPL_SPARSE_DENSITY caps the target density and OT_GPL_SPARSE_PAD
 # raises the GPL cell padding (sites) of a call the SPARSE rule judges sparse; unset / empty / 0 = unchanged.
+# Both arrive from config.mk (gen_phys.gpl_sparse_spread_cfg): $::env(OT_GPL_SPARSE_DENSITY), $::env(OT_GPL_SPARSE_PAD).
 proc ot_gpl_spread_value {name} {
  if {![info exists ::env($name)] || $::env($name) eq ""} { return 0 }
  if {![string is double -strict $::env($name)] || $::env($name) < 0} { error "$name must be a number >= 0, got $::env($name)" }

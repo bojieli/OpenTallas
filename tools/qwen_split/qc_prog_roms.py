@@ -33,6 +33,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / 'tools'), str(ROOT / 'tools/qwen_split'), str(ROOT / 'tools/qwen_layerbench')]
 import sys_face_image as SFI  # noqa: E402
+import n59_land as N59L  # noqa: E402
 
 OVL_DIR = 'rtl/qwen_sys/d2d_static_20261015/ovl_release_rope'
 ROW266 = 266 * 8 // 4      # hex digits per 4096x266_m8 row (512 rows)
@@ -126,7 +127,8 @@ def main(argv=None):
     ap.add_argument('--calendar-status', default='COMPILED_NOT_QUALIFIED')
     ap.add_argument('--calendar-note', default='')
     ap.add_argument('--calendar-generator', default='')
-    ap.add_argument('--n59-land-edges', type=int, default=8, help='layer_compile.py default (native59 dr_o landing)')
+    ap.add_argument('--n59-land-edges', type=int, default=None, help='native59 dr_o landing edges; default = the LAND_EDGES the die '
+                    'master binds (n59_land.die_land_edges: obs1 532 with OT_QWEN_STATUS_OBS=1, else 8)')
     ap.add_argument('--ovl', action='store_true', help='also copy the 10-21 OVL list ROMs (only for a face that still '
                     'binds qfd_d2d_cal_seq_ovl_rope; DIE-QC-59Q single-seq cseq has none)')
     ap.add_argument('--ovl-dir', default=OVL_DIR)
@@ -138,6 +140,8 @@ def main(argv=None):
 
     # ---- sys_face_cfg
     cal = json.loads(Path(a.pair_calendar).read_text())
+    if a.n59_land_edges is None:
+        a.n59_land_edges = N59L.die_land_edges()
     ev, S = events(cal, a.d2d_image, a.n59_land_edges)
     prog, dw_note = program_words(a.ctlm_dir, a.calendar_dir)
     rows, rec = SFI.build(ev, prog, a.d2d_image)        # enforces first_token + GO_OFS == D2D_FIRST_TOKEN, END == period
@@ -168,7 +172,7 @@ def main(argv=None):
               'program = ctlm_image.py main defaults (layer L1 on the 10-18 compiled token path + relay table, ISA '
               'die0 fused layer 0), not recompiled on the current bound QC relay table; its not_compiled list: '
               + '; '.join(ctlm.get('not_compiled', [])),
-              'n59 landing 8 = layer_compile default, not re-measured on bindC',
+              f'n59 landing {a.n59_land_edges} = LAND_EDGES of the die master (n59_land.py), not re-measured on the current bind',
               'HEAD_PREP: user0 prepare/HOST publication still unqualified (head_prepare_age.py BLOCKED by design); '
               'the pair image carries HP 21 (QC HEAD min measured 10-29) through d2d_cal_image_production '
               'D2D_HEAD_PREPARE_EDGES, which this image only inherits through D2D_FIRST_TOKEN / D2D_TOKEN_PERIOD']))

@@ -528,7 +528,7 @@ def stage_views(views_path, host, dest, cache=None):
             if r.returncode:
                 done.append(dict(die=die, type=tn, ok=False, err=r.stderr.strip()[-300:]))
                 continue
-            subprocess.run(["ssh", host, f"mkdir -p {dest}/{die}/{tn}"], check=True)
+            subprocess.run(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", host, f"mkdir -p {dest}/{die}/{tn}"], check=True)
             r = subprocess.run(["rsync", "-a", str(loc) + "/", f"{host}:{dest}/{die}/{tn}/"], capture_output=True, text=True)
             done.append(dict(die=die, type=tn, ok=r.returncode == 0, err=r.stderr.strip()[-300:]))
     return done

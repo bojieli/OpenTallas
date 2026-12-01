@@ -12,6 +12,108 @@
 # OWNER RESET RULE 10-24 (tools/die_plan/reset_tree.py): rst_n_t<i> is the last synchronous relay at tap i (equal depth
 # to every tap) instead of a per-tap synchroniser; (1) then finds no u_rsync_t<i> (reset_tree.tcl places the entry
 # stage and the relays); (2) re-points FIRM flops the same way and leaves u_rst_root / u_rst_in / u_rrl_<k> alone.
+# C-RST-TAP-REPOINT (HEAD-PROBE-R3 11-27, rework after independent review): TAP-PAIR AFFINITY may pull a flop's reset onto its CLOCK tap's relay
+# instead of its nearest tap's.  rt_aff_accept decides that override: the clock-tap relay launch flop must be within the leaf reach (as before) and,
+# when OT_RESET_AFFINITY_MAX_DRIVER_UM is set (default off), the relay DRIVER of that net must be within that Manhattan distance of the flop.
+# A refused override leaves the NEAREST tap's relay (the ordinary rule); nothing else changes.  d_launch / d_drv / reach_dbu / lim_dbu in dbu; "" = no limit.
+proc rt_aff_accept {d_launch reach_dbu d_drv lim_dbu} {
+  if {$reach_dbu ne "" && $d_launch > $reach_dbu} { return 0 }
+  if {$lim_dbu ne "" && $d_drv > $lim_dbu} { return 0 }
+  return 1
+}
+# rt_aff_choose: the whole affinity decision as one pure proc.  -> {best bd status}; status ok (override taken), refused (override refused by the driver
+# limit, nearest tap kept), reach (outside the leaf reach, nearest tap kept, as before).  drv_known 0 (the relay net has no instance driver) with a limit set
+# REFUSES: an unmeasurable leg is never accepted under a limit.
+proc rt_aff_choose {best bd ck_i d_launch reach_dbu d_drv drv_known lim_dbu} {
+  if {$reach_dbu ne "" && $d_launch > $reach_dbu} { return [list $best $bd reach] }
+  if {$lim_dbu ne "" && !$drv_known} { return [list $best $bd refused] }
+  if {[rt_aff_accept $d_launch $reach_dbu $d_drv $lim_dbu]} { return [list $ck_i $d_launch ok] }
+  return [list $best $bd refused]
+}
+# C-RST-TAP-REPOINT relay (HEAD-PROBE-R3 11-27, COORD 1247 "beyond tap reach use a relay instead of a re-point"; default OFF): with
+# OT_RESET_AFFINITY_MAX_DRIVER_UM set, a flop whose FINAL reset leg (to the driver of the net it ends up on, after the nearest-tap fallback) is still beyond that
+# limit, or unmeasurable, is a relay candidate; with OT_RESET_RELAY=1 a BUFx2 relay is inserted at the midpoint between the driver and the flop, the flop moved
+# to the relay's output net (polarity kept, one buffer delay added on that async reset pin).  Without OT_RESET_RELAY=1 candidates are only reported.
+proc rt_relay_report {todo done flag} {
+  set items {}
+  foreach td $todo { lappend items "[lindex $td 4]:[lindex $td 5]um" }
+  return "OT_RESET_RELAY candidates [llength $todo] inserted $done (OT_RESET_RELAY=$flag): [lrange $items 0 19]"
+}
+proc rt_relay_needed {d_drv drv_known lim_dbu} {
+  if {$lim_dbu eq ""} { return 0 }
+  if {!$drv_known} { return 1 }
+  return [expr {$d_drv > $lim_dbu}]
+}
+proc rt_relay_seat {x y dx dy} {
+  return [list [expr {($x + $dx) / 2}] [expr {($y + $dy) / 2}]]
+}
+# relay legalization (HEAD-PROBE-R3 11-27): the relay seat is the nearest site of the nearest row that is free of every instance and clear of macro halos.
+proc rt_overlap {ax0 ay0 ax1 ay1 bx0 by0 bx1 by1} {
+  return [expr {$ax0 < $bx1 && $bx0 < $ax1 && $ay0 < $by1 && $by0 < $ay1}]
+}
+proc rt_snap_site {v origin step} {
+  return [expr {$origin + int(round(($v - $origin) / double($step))) * $step}]
+}
+# candidate site offsets 0, +1, -1, +2, -2 ... (site counts) up to n
+proc rt_site_offsets {n} {
+  set l {0}
+  for {set k 1} {$k <= $n} {incr k} { lappend l $k [expr {-$k}] }
+  return $l
+}
+proc rt_legal_seat {blk mx my w h halo} {
+  set rows {}
+  foreach row [$blk getRows] {
+    set bb [$row getBBox]; set site [$row getSite]
+    lappend rows [list [expr {abs([$bb yMin] - $my)}] [$bb xMin] [$bb yMin] [$bb xMax] [$site getWidth] [$site getHeight] [$row getOrient]]
+  }
+  set boxes {}
+  foreach i [$blk getInsts] {
+    set bb [$i getBBox]; set m [$i getMaster]
+    set hh [expr {[$m isBlock] ? $halo : 0}]
+    lappend boxes [list [expr {[$bb xMin] - $hh}] [expr {[$bb yMin] - $hh}] [expr {[$bb xMax] + $hh}] [expr {[$bb yMax] + $hh}]]
+  }
+  foreach r [lrange [lsort -integer -index 0 $rows] 0 5] {
+    lassign $r dy x0 y0 x1 sw sh orient
+    set sx0 [rt_snap_site $mx $x0 $sw]
+    foreach k [rt_site_offsets 80] {
+      set sx [expr {$sx0 + $k * $sw}]
+      if {$sx < $x0 || $sx + $w > $x1} continue
+      set free 1
+      foreach b $boxes {
+        if {[rt_overlap $sx $y0 [expr {$sx + $w}] [expr {$y0 + $h}] {*}$b]} { set free 0; break }
+      }
+      if {$free} { return [list $sx $y0 $orient] }
+    }
+  }
+  return {}
+}
+proc rt_insert_relay {blk it dxy tag {seat_fn rt_legal_seat}} {
+  set ins [$it getInst]; set net [$it getNet]
+  lassign [$ins getLocation] x y
+  lassign [rt_relay_seat $x $y [lindex $dxy 0] [lindex $dxy 1]] mx my
+  set master [[ord::get_db] findMaster BUFx2_ASAP7_75t_R]
+  if {$master eq "NULL"} { return 0 }
+  set seat [$seat_fn $blk $mx $my [$master getWidth] [$master getHeight] [expr {int(5.4 * [[ord::get_db_tech] getDbUnitsPerMicron])}]]
+  if {[llength $seat] < 2} { return 0 }
+  lassign $seat mx my orient
+  set safe [string map {/ _ . _ $ _ ~ _} $tag]
+  if {[$blk findInst "u_rstrelay_$safe"] ne "NULL" || [$blk findNet "rst_relay_net_$safe"] ne "NULL"} { return 0 }   ;# already relayed (earlier pass): nothing created
+  set b [odb::dbInst_create $blk $master "u_rstrelay_$safe"]
+  set n2 [odb::dbNet_create $blk "rst_relay_net_$safe"]
+  if {$b eq "NULL" || $n2 eq "NULL"} { return 0 }
+  if {[info exists orient] && $orient ne ""} { $b setOrient $orient }   ;# BEFORE setLocation: setOrient keeps the origin, not the lower-left
+  $b setLocation $mx $my
+  $b setPlacementStatus PLACED
+  [$b findITerm A] connect $net
+  [$b findITerm Y] connect $n2
+  $it disconnect
+  $it connect $n2
+  return 1
+}
+proc rt_net_driver_xy {net} {
+  foreach it [$net getITerms] { if {[$it isOutputSignal]} { return [[$it getInst] getLocation] } }
+  return {}
+}
 set rt_blk [ord::get_db_block]
 set rt_dbu [[ord::get_db_tech] getDbUnitsPerMicron]
 set rt_taps {}
@@ -331,7 +433,7 @@ if {[llength $rt_taps] < 2 || $rt_have < 2} {
   }
   close $rt_out
   # (2) FIRM flops -> nearest tap's synchroniser nets
-  set rt_moved 0; set rt_keep 0; set rt_nopol 0
+  set rt_moved 0; set rt_keep 0; set rt_nopol 0; set rt_aff_refused 0; set rt_aff_l {}; set rt_relay_todo {}; set rt_relay_done 0
   set rt_cnt {}; set rt_leaf_n 0; set rt_leaf_max 0; set rt_leaf_bad {}
   foreach ins [$rt_blk getInsts] {
     # rt_repoint_only (landing_placement.tcl, after the landed line moved stations): only those flops
@@ -369,7 +471,16 @@ if {[llength $rt_taps] < 2 || $rt_have < 2} {
       if {$ck_i ne "" && $ck_i ne $best && $ck_i ni $rt_bad && [dict exists $rt_rep "$ck_i,$par"] && [dict exists $rt_launch $ck_i]} {
         lassign [dict get $rt_launch $ck_i] lx ly
         set d [expr {abs($x - $lx) + abs($y - $ly)}]
-        if {![info exists rt_leaf_reach_um] || $d <= $rt_leaf_reach_um * $rt_dbu} { set best $ck_i; set bd $d }
+        set reach_dbu [expr {[info exists rt_leaf_reach_um] ? $rt_leaf_reach_um * $rt_dbu : ""}]
+        set lim_dbu ""
+        if {[info exists ::env(OT_RESET_AFFINITY_MAX_DRIVER_UM)] && $::env(OT_RESET_AFFINITY_MAX_DRIVER_UM) ne ""} { set lim_dbu [expr {$::env(OT_RESET_AFFINITY_MAX_DRIVER_UM) * $rt_dbu}] }
+        set d_drv 0; set drv_known 0
+        set dxy [rt_net_driver_xy [dict get $rt_rep "$ck_i,$par"]]
+        if {[llength $dxy] == 2} { set d_drv [expr {abs($x - [lindex $dxy 0]) + abs($y - [lindex $dxy 1])}]; set drv_known 1 }
+        lassign [rt_aff_choose $best $bd $ck_i $d $reach_dbu $d_drv $drv_known $lim_dbu] best bd aff_st
+        if {$aff_st eq "refused"} {
+          incr rt_aff_refused; lappend rt_aff_l "[$ins getName]/[[$it getMTerm] getName]:clk_t$ck_i driver [expr {$drv_known ? [format %.1f [expr {$d_drv/double($rt_dbu)}]] : "unmeasurable"}]um"
+        }
       }
     }
       if {$best eq ""} { error "OT_RESET_LEAF no equal-polarity reset terminal for [$ins getName]" }
@@ -381,6 +492,18 @@ if {[llength $rt_taps] < 2 || $rt_have < 2} {
       }
       if {[info exists rt_leaf_reach_um] && $bd > $rt_leaf_reach_um * $rt_dbu} {
         lappend rt_leaf_bad "[$ins getName]/[[$it getMTerm] getName]:[format %.3f [expr {$bd/double($rt_dbu)}]]um"
+      }
+      if {[info exists rt_postplace] && $rt_postplace && [info exists ::env(OT_RESET_AFFINITY_MAX_DRIVER_UM)] && $::env(OT_RESET_AFFINITY_MAX_DRIVER_UM) ne ""} {   ;# relay candidates only on the post-place run: pre-GPL coordinates mean nothing
+        set tgt ""
+        if {$k == $best} { set tgt $net } elseif {[dict exists $rt_rep "$best,$par"]} { set tgt [dict get $rt_rep "$best,$par"] }
+        if {$tgt ne ""} {
+          set rdxy [rt_net_driver_xy $tgt]
+          set rknown [expr {[llength $rdxy] == 2}]
+          set rd [expr {$rknown ? abs($x - [lindex $rdxy 0]) + abs($y - [lindex $rdxy 1]) : 0}]
+          if {[rt_relay_needed $rd $rknown [expr {$::env(OT_RESET_AFFINITY_MAX_DRIVER_UM) * $rt_dbu}]]} {
+            lappend rt_relay_todo [list $ins $it $tgt $rdxy "[$ins getName]/[[$it getMTerm] getName]" [expr {$rknown ? [format %.1f [expr {$rd/double($rt_dbu)}]] : "unmeasurable"}]]
+          }
+        }
       }
       if {$k == $best} { incr rt_keep; continue }
       if {![dict exists $rt_rep "$best,$par"]} { incr rt_nopol; continue }
@@ -394,7 +517,17 @@ if {[llength $rt_taps] < 2 || $rt_have < 2} {
     puts "OT_RESET_TREE LEAF $rt_leaf_n sinks, max hop [format %.3f [expr {$rt_leaf_max/double($rt_dbu)}]] um, limit $rt_leaf_reach_um um: $verdict"
     if {[llength $rt_leaf_bad]} { puts "OT_RESET_LEAF advisory, over the hop target, timed at sign-off: [lrange $rt_leaf_bad 0 19]" }
   }
-  puts "OT_RESET_TAPS [llength $rt_taps] taps ([llength $rt_bad] without a synchroniser: their flops use the nearest tap that has one), $rt_sync synchroniser flops FIRM at their taps; FIRM flop reset/epoch pins: $rt_moved re-pointed to the nearest tap's synchroniser, $rt_keep already there, $rt_nopol without a same-polarity net (kept); per tap: [lsort -stride 2 -integer -index 0 $rt_cnt]"
+  if {[llength $rt_relay_todo]} {
+    if {[info exists ::env(OT_RESET_RELAY)] && $::env(OT_RESET_RELAY) eq "1"} {
+      foreach td $rt_relay_todo {
+        lassign $td rins rit rnet rdxy rtag rleg
+        if {[llength $rdxy] == 2 && [rt_insert_relay $rt_blk $rit $rdxy $rtag]} { incr rt_relay_done }
+      }
+    }
+    puts [rt_relay_report $rt_relay_todo $rt_relay_done [expr {[info exists ::env(OT_RESET_RELAY)] ? $::env(OT_RESET_RELAY) : 0}]]
+  }
+  if {$rt_aff_refused} { puts "OT_RESET_AFFINITY_REFUSED $rt_aff_refused affinity override(s) refused (relay driver beyond or unmeasurable at $::env(OT_RESET_AFFINITY_MAX_DRIVER_UM) um), nearest tap used: [lrange $rt_aff_l 0 19]" }
+  puts "OT_RESET_TAPS [llength $rt_taps] taps ([llength $rt_bad] without a synchroniser: their flops use the nearest tap that has one), $rt_sync synchroniser flops FIRM at their taps; FIRM flop reset/epoch pins: $rt_moved re-pointed (nearest tap, or the clock tap under TAP-PAIR AFFINITY), $rt_keep already there, $rt_nopol without a same-polarity net (kept); per tap: [lsort -stride 2 -integer -index 0 $rt_cnt]"
 }
 }
 lassign [lindex $rt_role_tables 0] rt_reset_role rt_named_nets rt_zero_aliases

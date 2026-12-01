@@ -1,0 +1,135 @@
+--- a/src/rsz/include/rsz/Resizer.hh
++++ b/src/rsz/include/rsz/Resizer.hh
+@@ -868,6 +868,7 @@
+                                   odb::dbMaster* master);
+   int otBlockageSnapCount() const { return ot_snap_count_; }
+   int otBlockageSnapFailCount() const { return ot_snap_fail_count_; }
++  int otDntSkipCount() const { return ot_dnt_skip_count_; }
+   void otResetBlockages() { ot_blk_init_ = false; }
+   sta::LibertyCell* findTargetCell(sta::LibertyCell* cell,
+                                    float load_cap,
+@@ -984,6 +985,7 @@
+   std::vector<odb::Rect> ot_blk_rects_;
+   int ot_snap_count_ = 0;
+   int ot_snap_fail_count_ = 0;
++  int ot_dnt_skip_count_ = 0;  // O5 dont_touch loads / nets skipped
+ 
+   double design_area_ = 0.0;
+   const sta::MinMax* min_ = sta::MinMax::min();
+--- a/src/rsz/src/RepairDesign.cc
++++ b/src/rsz/src/RepairDesign.cc
+@@ -794,6 +794,11 @@
+       sta::Pin* buffer_op_pin = nullptr;
+       resizer_->getBufferPins(inst, new_input_pin, buffer_op_pin);
+     }
++    if (inst == nullptr) {
++      // OpenTallas TOOL-ORPATCH O5: a refused insertion (dont_touch skip)
++      // leaves no new input pin; stop gain buffering this net.
++      break;
++    }
+ 
+     // 4. New buffer input pin is enqueued as a new sink
+     sta::Delay buffer_delay = resizer_->bufferDelay(
+--- a/src/rsz/src/RepairHold.cc
++++ b/src/rsz/src/RepairHold.cc
+@@ -5,6 +5,7 @@
+ 
+ #include <algorithm>
+ #include <limits>
++#include <cstdlib>
+ #include <string>
+ #include <vector>
+ 
+@@ -746,6 +747,12 @@
+       drvr_net, &load_pins_set, buffer_cell, &loc, "hold");
+   if (buffer == nullptr) {
+     std::string drvr_pin_name = db_network_->pathName(drvr_pin);
++    // OpenTallas TOOL-ORPATCH O5: with OT_RSZ_DNT_SKIP=1 a refused insertion
++    // (dont_touch) skips this driver instead of aborting.
++    const char* ot_env = std::getenv("OT_RSZ_DNT_SKIP");
++    if (ot_env != nullptr && std::string(ot_env) == "1") {
++      return stats;
++    }
+     logger_->error(RSZ,
+                    3009,
+                    "insert_buffer failed on drvr_pin '{}'.",
+--- a/src/rsz/src/Resizer.cc
++++ b/src/rsz/src/Resizer.cc
+@@ -5888,7 +5888,44 @@
+     return nullptr;
+   }
+ 
+-  odb::dbInst* buffer_inst = net->insertBufferBeforeLoads(loads,
++  // OpenTallas TOOL-ORPATCH O5 (opt-in OT_RSZ_DNT_SKIP=1): drop dont_touch
++  // loads (instance or net) and skip a dont_touch net instead of aborting
++  // the whole repair with RSZ-3006.  Callers already accept nullptr.
++  const char* ot_skip_env = std::getenv("OT_RSZ_DNT_SKIP");
++  const bool ot_dnt_skip = ot_skip_env != nullptr
++                           && std::string(ot_skip_env) == "1";
++  odb::PtrSet<odb::dbObject> ot_kept;
++  const odb::PtrSet<odb::dbObject>* ot_loads = &loads;
++  if (ot_dnt_skip) {
++    if (net->isDoNotTouch()) {
++      ot_dnt_skip_count_++;
++      debugPrint(logger_, RSZ, "ot_dnt_skip", 1, "skip dont_touch net {}",
++                 net->getName());
++      return nullptr;
++    }
++    for (odb::dbObject* obj : loads) {
++      bool dnt = false;
++      if (obj->getObjectType() == odb::dbObjectType::dbITermObj) {
++        odb::dbITerm* it = static_cast<odb::dbITerm*>(obj);
++        dnt = it->getInst()->isDoNotTouch()
++              || (it->getNet() != nullptr && it->getNet()->isDoNotTouch());
++      } else if (obj->getObjectType() == odb::dbObjectType::dbBTermObj) {
++        odb::dbBTerm* bt = static_cast<odb::dbBTerm*>(obj);
++        dnt = bt->getNet() != nullptr && bt->getNet()->isDoNotTouch();
++      }
++      if (dnt) {
++        ot_dnt_skip_count_++;
++      } else {
++        ot_kept.insert(obj);
++      }
++    }
++    if (ot_kept.empty()) {
++      return nullptr;
++    }
++    ot_loads = &ot_kept;
++  }
++
++  odb::dbInst* buffer_inst = net->insertBufferBeforeLoads(*ot_loads,
+                                                           buffer_cell,
+                                                           loc,
+                                                           new_buf_base_name,
+@@ -5896,6 +5933,15 @@
+                                                           uniquify,
+                                                           loads_on_diff_nets);
+ 
++  if (!buffer_inst && ot_dnt_skip) {
++    ot_dnt_skip_count_++;
++    logger_->warn(RSZ,
++                  9311,
++                  "OT_RSZ_DNT_SKIP: buffer insertion refused on net {}; "
++                  "net skipped (stock: RSZ-3006 abort).",
++                  net->getName());
++    return nullptr;
++  }
+   if (!buffer_inst) {
+     logger_->error(RSZ,
+                    3006,
+--- a/src/rsz/src/Resizer.i
++++ b/src/rsz/src/Resizer.i
+@@ -336,6 +336,13 @@
+ }
+ 
+ int
++ot_dnt_skip_count()
++{
++  Resizer* resizer = getResizer();
++  return resizer->otDntSkipCount();
++}
++
++int
+ repair_design_buffer_count()
+ {
+   Resizer *resizer = getResizer();

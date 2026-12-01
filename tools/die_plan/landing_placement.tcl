@@ -77,6 +77,11 @@ proc cland_occupy_row_gaps {rows} {
  }
 }
 cland_occupy_row_gaps [$ff_blk getRows]
+# C-FIXEDSITE-FIRM-OVERLAP: the fixed placement seats (face_flops.tcl ::ff_fixed_site_rects, DBU) are occupied space, so no
+# ring / collector / reader-start cell is made FIRM on a seat the place_fixed_sites.tcl seed reserves later.
+if {[info exists ::ff_fixed_site_rects]} {
+ foreach r $::ff_fixed_site_rects { lassign $r ra rb rc rd; cland_occupy $ra $rb [expr {$rc-$ra}] [expr {$rd-$rb}] }
+}
 # Opt-in (gen_phys reserved_sites_um): die clock-tree reservations are occupied space for ring/status cells.
 if {[info exists ::cland_avoid_rects]} {
  foreach r $::cland_avoid_rects { lassign $r ra rb rc rd; cland_occupy $ra $rb [expr {$rc-$ra}] [expr {$rd-$rb}] }
@@ -434,15 +439,17 @@ proc cland_put_grow {i rect tag kind} {
 # placed FIRM ft-station flops (u_ft_x_fw_fe_p1_o_2/q[*]) over all of it before the landing groups; plan-time windows
 # cannot see station sites.  A reader/writer START relay whose window centre lies inside the core and has no site
 # takes the same grow as status, collector and local-reset cells (cland_put_grow: x2..x32 about the same centre, same
-# fail-closed error).  A window centred outside the core takes the plain path (slide or fail closed) unchanged.
+# fail-closed error).  A window wholly outside the core takes the plain path (fail closed) unchanged.
+# KV-HUB 11-30 (kv3_pv_v4n writer-start:o_vport_E_N_vo_d2: pin on the S face, window y 0.496..4.816 centred in the core
+# margin below 4.32, its one usable row between the pin's own FIRM face-flop columns): the old centre-inside-core test
+# denied the grow to every START window of a face pin; the test is now that the window touches the core (the status rule).
 # Windows on a hard macro were moved out at plan time (landing_place.py, 0b305f2395) before this runs.
 # OT_CLAND_START_GROW=0 restores the plain path for every START window.
 proc cland_put_start {i rect tag} {
  global ff_x0 ff_y0 ff_x1 ff_y1 ff_dbu
  lassign $rect ax ay bx by
- set x [expr {($ax+$bx)/2.0*$ff_dbu}]; set y [expr {($ay+$by)/2.0*$ff_dbu}]
  if {!([info exists ::env(OT_CLAND_START_GROW)] && $::env(OT_CLAND_START_GROW) eq "0") &&
-     $x >= $ff_x0-1 && $x <= $ff_x1+1 && $y >= $ff_y0-1 && $y <= $ff_y1+1} {
+     $bx*$ff_dbu > $ff_x0 && $ax*$ff_dbu < $ff_x1 && $by*$ff_dbu > $ff_y0 && $ay*$ff_dbu < $ff_y1} {
   cland_put_grow $i $rect $tag start
  } else { cland_put $i $rect $tag }
 }
