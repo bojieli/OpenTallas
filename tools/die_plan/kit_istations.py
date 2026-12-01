@@ -222,7 +222,8 @@ proc is_packed_exact_banks {inst W D banks fw fh tag epoch_unobserved} {
       if {$cx < $ff_x0 || $cy < $ff_y0 || $cx+$cw > $ff_x1 || $cy+$ch > $ff_y1} {
         error "exact packed reserved footprint outside core: $inst $x $y"
       }
-      if {[ff_hits_explicit $cx $cy $cw $ch]} {
+      set hits [expr {[llength [info commands ff_hits_plan]] ? "ff_hits_plan" : "ff_hits_explicit"}]
+      if {[$hits $cx $cy $cw $ch]} {
         error "exact packed bank overlaps existing explicit reservation: $inst $x $y"
       }
       foreach box $blocks {

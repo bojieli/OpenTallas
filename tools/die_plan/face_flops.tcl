@@ -542,6 +542,27 @@ proc ff_hits_explicit {x y w h} {
   }
   return 0
 }
+# C-LANDRSV-EXACTBANK (KV C2 kv3_pc_v1 cl4ea / cl7f, 11-30): an OT_LAND_RESERVE window only keeps the implicit station
+# spiral (ff_put_near) off a landing window; the landing start / literal-reset bands grow around fixed cells.  An exact
+# packed plan bank (kit_istations is_packed_exact_banks) is a fixed plan target: it may take sites of such a window.
+# A landing-window rect carries a 5th field "land"; ff_hits_plan skips those, every other reservation stays hard.
+proc ff_reserve_land {x y w h} {
+  global ff_explicit_occ ff_y0 ff_rh
+  for {set row [expr {int(floor(double($y-$ff_y0)/$ff_rh))}]} {$ff_y0+$row*$ff_rh<$y+$h} {incr row} {
+    dict lappend ff_explicit_occ $row [list $x $y [expr {$x+$w}] [expr {$y+$h}] land]
+  }
+}
+proc ff_hits_plan {x y w h} {
+  global ff_explicit_occ ff_y0 ff_rh
+  for {set row [expr {int(floor(double($y-$ff_y0)/$ff_rh))}]} {$ff_y0+$row*$ff_rh<$y+$h} {incr row} {
+    if {![dict exists $ff_explicit_occ $row]} continue
+    foreach rect [dict get $ff_explicit_occ $row] {
+      lassign $rect a b c d kind
+      if {$kind ne "land" && $x<$c && $a<$x+$w && $y<$d && $b<$y+$h} {return 1}
+    }
+  }
+  return 0
+}
 # C-FIXEDSITE-FIRM-OVERLAP (QC-R3-TT 11-27, QC TT r3c probe2c: "Fixed-site reservation for u_hr.u_18210/Q overlaps
 # u_bound.u_rrl_82/q"): the fixed placement seats (place_fixed_sites.py -> /work/place_fixed_sites_data.tcl, seeded by
 # place_fixed_sites.tcl at the END of this hook) were free space to every FIRM placer that runs before the seed: ff_put_near
@@ -589,7 +610,7 @@ if {[info exists ::env(OT_LAND_RESERVE)] && $::env(OT_LAND_RESERVE) eq "1"} {
     set ff_lr_a [expr {max($ff_x0, round($ff_lr_a*$ff_dbu))}]; set ff_lr_b [expr {max($ff_y0, round($ff_lr_b*$ff_dbu))}]
     set ff_lr_c [expr {min($ff_x1, round($ff_lr_c*$ff_dbu))}]; set ff_lr_d [expr {min($ff_y1, round($ff_lr_d*$ff_dbu))}]
     if {$ff_lr_c <= $ff_lr_a || $ff_lr_d <= $ff_lr_b} continue
-    ff_reserve_explicit $ff_lr_a $ff_lr_b [expr {$ff_lr_c-$ff_lr_a}] [expr {$ff_lr_d-$ff_lr_b}]
+    ff_reserve_land $ff_lr_a $ff_lr_b [expr {$ff_lr_c-$ff_lr_a}] [expr {$ff_lr_d-$ff_lr_b}]
     incr ff_lr_n
   }
   puts "OT_LAND_RESERVE reserved $ff_lr_n non-ring landing windows for the station grid"
