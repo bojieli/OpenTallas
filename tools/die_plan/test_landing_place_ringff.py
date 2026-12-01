@@ -334,3 +334,19 @@ set profile [dict get $::cland_pinslot_profiles u_cland_lepk_i0]
         rejected = run(change)
         assert rejected.returncode and error in rejected.stderr
         assert not rejected.stdout
+
+
+@pytest.mark.skipif(shutil.which("tclsh") is None, reason="tclsh not installed")
+def test_flattened_select_copies_and_place_register_follow_their_chunk():
+    # S81-CLAND-SELKEY: names as in col_h9_r0_p5 (u_sel.di, g_pl.u_pl/q) and the hierarchical u_sel/di form
+    proc = re.search(r"proc cland_ffkey \{nm \{rev 0\} \{wch 0\} \{nbits 0\} \{wwc 0\} \{rwc 0\} \{tail_groups 0\} \{wcw 0\}\} \{\n.*?\n\}\n", TCL, re.S).group(0)
+    names = [r"u/u_ring.dch\[3\].u_dsel/g_srep.sr\[2\].u_sel.di\[5\]$_DFFE_PP_",
+             r"u/u_ring.dch\[3\].u_dsel/g_srep.sr\[2\].u_sel/di\[5\]$_DFFE_PP_",
+             r"u/u_ring.dch\[3\].g_pl.u_pl/q\[1\]$_DFF_P_"]
+    body = proc + "foreach n {" + " ".join("{" + n + "}" for n in names) + "} { puts [cland_ffkey $n 0 64 1104 16 8] }\n"
+    keys = subprocess.run(["tclsh"], input=body, capture_output=True, text=True, check=True).stdout.split()
+    assert [k.split("|")[1:3] for k in keys] == [["000000212", "999999975"], ["000000212", "999999975"],
+                                                 ["000000224", "999999951"]]
+    # no local read groups: unchanged raw-name keys
+    body = proc + "puts [cland_ffkey {" + names[2] + "} 0 64 1104 0 0]\n"
+    assert subprocess.run(["tclsh"], input=body, capture_output=True, text=True, check=True).stdout.split() == [names[2]]
