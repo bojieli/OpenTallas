@@ -280,6 +280,19 @@ def single_flight(path=LOCK):
         return None
 
 
+def _detach_popen(argv, **kw):
+    """detach.Popen: its own systemd unit when this process is a service (whose cgroup is killed when it ends); a copied-out file uses Popen"""
+    import subprocess
+    here = os.path.dirname(os.path.abspath(__file__))
+    if here not in sys.path:
+        sys.path.append(here)
+    try:
+        import detach
+    except ImportError:
+        return subprocess.Popen(argv, **kw)
+    return detach.Popen(argv, **kw)
+
+
 def due(state, now, rt_now=None):
     """a sweep is due SWEEP_S after the last one, or at once when rt/current moved (a new pre-check landed)"""
     if not state.get("swept_t") or now - float(state["swept_t"]) >= SWEEP_S:
@@ -322,7 +335,7 @@ def step(AP):
             if not (run.exists() and now - run.stat().st_mtime < RUN_STALE_S):
                 run.write_text(str(os.getpid()))
                 hosts = [h for h in os.environ.get("OT_FLEET_HOSTS", "intel2,intel1,epyc2,epyc7,epyc8,epyc9,epyc10,epyc13").split(",") if h]
-                subprocess.Popen([sys.executable, "-I", str(Path(__file__).resolve()), "sweep", str(ap_dir), ",".join(hosts), str(AP.HUB_NAME)],
+                _detach_popen([sys.executable, "-I", str(Path(__file__).resolve()), "sweep", str(ap_dir), ",".join(hosts), str(AP.HUB_NAME)],
                                  stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
                 AP.log(f"BIND-DOOM sweep started ({len(hosts)} hosts, rt {Path(rt_now).name}; {len(state.get('binds') or {})} bind(s) known, "
                        f"{sum(1 for b in (state.get('binds') or {}).values() if doomed(b))} doomed, {n_unc} unchecked)")

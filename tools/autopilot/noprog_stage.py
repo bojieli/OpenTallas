@@ -413,7 +413,9 @@ def push_and_scan(host):
     published = source == RT_CURRENT
     source = os.path.realpath(source)
     try:
-        for fn in ("noprog_watchdog.py", "noprog_stage.py"):
+        for fn in ("detach.py", "noprog_watchdog.py", "noprog_stage.py"):   # detach.py: the renders get their own unit
+            if fn == "detach.py" and not os.path.isfile(os.path.join(source, fn)):
+                continue                                   # an older runtime has no detach.py
             src = open(os.path.join(source, fn)).read()
             dest = f"{d}/{fn}"
             cmd = f"mkdir -p {d} && cat > {dest}.new && mv {dest}.new {dest}"

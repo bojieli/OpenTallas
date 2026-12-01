@@ -392,6 +392,19 @@ def orphan_scopes(sh, hub, rows, hosts=None, dry=False, min_age=1800, cap=40):
         return dict(ex.map(one, hosts))
 
 
+def _detach_popen(argv, **kw):
+    """detach.Popen: its own systemd unit when this process is a service (whose cgroup is killed when it ends); a copied-out file uses Popen"""
+    import subprocess
+    here = os.path.dirname(os.path.abspath(__file__))
+    if here not in sys.path:
+        sys.path.append(here)
+    try:
+        import detach
+    except ImportError:
+        return subprocess.Popen(argv, **kw)
+    return detach.Popen(argv, **kw)
+
+
 def stop_bg_spawn(hub, roots, log_path, tag=""):
     """COORD 11-20 (tick poll_running 140 s: one fleet-wide ssh stop per cancelled job inside the tick): fire and forget; the detached process appends `<time> stop-bg [<tag>] ...` to log_path.
     -> True when started"""
@@ -400,7 +413,7 @@ def stop_bg_spawn(hub, roots, log_path, tag=""):
     if not roots:
         return False
     try:
-        _sp.Popen([sys.executable, "-I", os.path.abspath(__file__), "stop-bg", str(hub), json.dumps(roots), str(log_path), str(tag)],
+        _detach_popen([sys.executable, "-I", os.path.abspath(__file__), "stop-bg", str(hub), json.dumps(roots), str(log_path), str(tag)],
                   stdin=_sp.DEVNULL, stdout=_sp.DEVNULL, stderr=_sp.DEVNULL, start_new_session=True)
         return True
     except OSError:

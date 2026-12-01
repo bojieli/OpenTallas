@@ -489,6 +489,19 @@ def commit_apply(coord, res):
     return "ok" if r.returncode == 0 else "FAILED rc %d: %s" % (r.returncode, (r.stderr or r.stdout)[-160:])
 
 
+def _detach_popen(argv, **kw):
+    """detach.Popen: its own systemd unit when this process is a service (whose cgroup is killed when it ends); a copied-out file uses Popen"""
+    import subprocess
+    here = os.path.dirname(os.path.abspath(__file__))
+    if here not in sys.path:
+        sys.path.append(here)
+    try:
+        import detach
+    except ImportError:
+        return subprocess.Popen(argv, **kw)
+    return detach.Popen(argv, **kw)
+
+
 def start_plan_probe(res):
     """COORD FABLE-FLOW-0200 C: probe the new event's plan of record right after the apply is committed (detached `kit_wave.py probe-plan`), so the wave never sees an event with no cached
     plan blocks.  -> 'started pid N' | 'skipped: why'"""
@@ -496,7 +509,7 @@ def start_plan_probe(res):
     if not res.get("applied"):
         return "skipped: nothing applied"
     try:
-        p = subprocess.Popen([sys.executable, "-I", str(Path(__file__).resolve().with_name("kit_wave.py")), "probe-plan", "--die", str(res["applied"])],
+        p = _detach_popen([sys.executable, "-I", str(Path(__file__).resolve().with_name("kit_wave.py")), "probe-plan", "--die", str(res["applied"])],
                              stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
     except OSError as e:
         return "skipped: %s" % e

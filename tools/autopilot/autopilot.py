@@ -4554,6 +4554,19 @@ def finish(st, j, c, client):
     released_cleanup()
 
 
+def _detach_popen(argv, **kw):
+    """detach.Popen: its own systemd unit when this process is a service (whose cgroup is killed when it ends); a copied-out file uses Popen"""
+    import subprocess
+    here = os.path.dirname(os.path.abspath(__file__))
+    if here not in sys.path:
+        sys.path.append(here)
+    try:
+        import detach
+    except ImportError:
+        return subprocess.Popen(argv, **kw)
+    return detach.Popen(argv, **kw)
+
+
 def released_cleanup():
     """Terminal notification only: owners explicitly queue exact file releases."""
     queue = Path(os.environ.get("OT_REAPER_RELEASE_QUEUE", "~/.local/state/ot-reaper/releases")).expanduser()
@@ -4562,7 +4575,7 @@ def released_cleanup():
         return
     try:
         with (queue.parent / "routine.log").open("a") as stream:
-            subprocess.Popen([sys.executable, str(runner), "--released-manifest", str(queue)],
+            _detach_popen([sys.executable, str(runner), "--released-manifest", str(queue)],
                              stdin=subprocess.DEVNULL, stdout=stream, stderr=subprocess.STDOUT, start_new_session=True)
     except OSError as error:
         log(f"released cleanup deferred to periodic pass: {error}")
