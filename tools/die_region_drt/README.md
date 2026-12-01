@@ -73,10 +73,18 @@ default width, minimum M8/M9 spacing from other nets' wire / via metal to the cl
 rule's spacing (1 um search), the same to PG straps, clock wire inside its own guides, and the nets whose rule the
 global route dropped (GRT-0273).  The die STA and the die GRT of record (`die_trial`) are not changed by this tool.
 
-Measured (HEAD W14a, 2026-12-01).  Die GRT with the rule (47,467 clock nets, 93,636 reservations removed, 14,177 tap
-ports widened): no GRT-0273, zero overflow, `route.guide` byte-identical to the route without rule and with reservations
-(M8/M9 demand unchanged) -- on a congested die do not assume the global route charges the rule's tracks.  Windows
-(DRT with the rule; clock wire inside its guides 97.5-100 %):
+Global route and the rule.  OpenROAD's global route (26Q3-1510) applies no rule cost, no obstruction and no layer
+adjustment on layers above the top SIGNAL layer, the clock layers included.  The die GRT scripts of record route
+`-signal M4-M7 -clock M8-M9`: HEAD then reports 0 % M8 / M9 reduction (PG and clock reservations ignored) and a
+`route.guide` byte-identical with no rule, 0.08 or 0.96 um spacing.  Signals do not enter M8 / M9 in that form, so
+there is nothing to reserve against them in the global route; detailed route enforces the rule.  With
+`--grt-signal-layers M4-M9` (METHODOLOGY 12.1c leftover tracks) HEAD M9 capacity is 91 M (was 363 M), the footprint rule
+is charged (M8 / M9 demand 0.15 / 0.10 M -> 0.67 / 0.56 M), overflow ends 0 after 17 extra iterations (53 s -> 348 s)
+and the global route disables the rule on at least 1000 clock nets (GRT-0273, message limit).  `clock_ndr` reports
+`grt_signal_layers`, `grt_accounts_clock_layers` and the disabled-net count.
+
+Windows (HEAD W14a, die GRT with the rule, 14,177 tap ports widened; DRT with the rule; clock wire inside its guides
+97.5-100 %):
 
 | window (um) | route | DRC | clock wire at rule width | min signal-clock gap M8 | shapes under 0.16 um |
 |---|---|---|---|---|---|
