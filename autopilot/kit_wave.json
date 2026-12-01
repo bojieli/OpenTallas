@@ -45312,7 +45312,8 @@
      "OT_CONS_UTIL": "0.25",
      "OT_CONS_MAX_LAYER": "M9",
      "OT_CONS_STRIP_ROWS": "1",
-     "OT_CLAND_STRIP_DENS": "1.0"
+     "OT_CLAND_STRIP_DENS": "1.0",
+     "OT_VIEW_CLOSED_MODE": "warn"
     },
     "cbf_q11": {
      "OT_CONS_KIT": "1",
@@ -45659,7 +45660,8 @@
      "OT_CONS_UTIL": "0.25",
      "OT_CONS_MAX_LAYER": "M9",
      "OT_CONS_STRIP_ROWS": "1",
-     "OT_CLAND_STRIP_DENS": "1.0"
+     "OT_CLAND_STRIP_DENS": "1.0",
+     "OT_VIEW_CLOSED_MODE": "warn"
     },
     "coll_ftc": {
      "OT_GRT_TRANSITION_MODE": "edge_outline",
@@ -45733,7 +45735,8 @@
      "OT_CONS_UTIL": "0.25",
      "OT_CONS_MAX_LAYER": "M9",
      "OT_CONS_STRIP_ROWS": "1",
-     "OT_CLAND_STRIP_DENS": "1.0"
+     "OT_CLAND_STRIP_DENS": "1.0",
+     "OT_VIEW_CLOSED_MODE": "warn"
     },
     "slw_fw_v3": {
      "OT_GRT_TRANSITION_MODE": "edge_outline",
@@ -45982,7 +45985,8 @@
      "OT_CONS_UTIL": "0.25",
      "OT_CONS_MAX_LAYER": "M9",
      "OT_CONS_STRIP_ROWS": "1",
-     "OT_CLAND_STRIP_DENS": "1.0"
+     "OT_CLAND_STRIP_DENS": "1.0",
+     "OT_VIEW_CLOSED_MODE": "warn"
     },
     "slw_st_a_v1__clfc5867a6__pvf82a6c28": {
      "OT_GEN_M8_GRANT": "1",
@@ -46109,6 +46113,15 @@
     },
     "slw_st_a_*": {
      "OT_CTS_NO_NDR": "1"
+    },
+    "sle_st_a_v2__pv30dda31f__pv88773f93": {
+     "OT_VIEW_CLOSED_MODE": "warn"
+    },
+    "sle_st_a_v2__pv30dda31f__pvd2ec7769": {
+     "OT_VIEW_CLOSED_MODE": "warn"
+    },
+    "sle_st_a_v2__pv4242de79": {
+     "OT_VIEW_CLOSED_MODE": "warn"
     }
    },
    "note_work_root_1105": "KW-FIX-9 01:0x COORD disk ruling: epyc4 scratch2 109 GB; new attempts go to scratch3 via symlink at this scratch2 path on epyc4, ordinary dir on other hosts. Back to scratch2 at >=250 GB; stop new epyc4 attempts at root 540.",
