@@ -577,6 +577,7 @@ def merge():
             continue
         encode(odb, block, tech, net, pcs)
         st['nets_written'] += 1
+    st.update({f'min_edge_{k}': v for k, v in R.fill_min_edges(odb, block).items()})   # min_edge.py
     # connectivity of every net whose pins all lie in routed tiles
     alll = tuple(f'M{i}' for i in range(1, 10))
     opens = []
@@ -655,7 +656,7 @@ def host_plan(a):
     out, ck = a.out.resolve(), a.ckpt.resolve()
     out.mkdir(parents=True, exist_ok=True)
     here = Path(__file__).resolve().parent
-    for f in ('tiles.py', 'region_drt.py', 'drc_classify.py'):
+    for f in ('tiles.py', 'region_drt.py', 'drc_classify.py', 'min_edge.py'):
         (out / f).write_text((here / f).read_text())
     (out / 'plan.json').write_text(json.dumps(dict(
         ckpt='/ck/' + ck.name, out='/work', tile_um=a.tile_um, offset_um=a.offset_um, jobs=a.jobs, threads=a.threads,

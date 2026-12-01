@@ -34,6 +34,9 @@ def export():
     db = odb.dbDatabase.create()
     odb.read_db(db, os.environ['DRD_GDSX'])
     block = db.getChip().getBlock()
+    if os.environ.get('DRD_FILL') == '1':
+        print('DRD_FILL', json.dumps(R.fill_min_edges(odb, block)), flush=True)
+        odb.write_db(db, os.environ['DRD_GDSX_OUT'] + '.filled.odb')
     n = collections.Counter()
     with open(os.environ['DRD_GDSX_OUT'], 'w') as f:
         for net in block.getNets():
@@ -77,23 +80,25 @@ def run(argv):
     ap.add_argument('--odb', type=Path, required=True)
     ap.add_argument('--out', type=Path, required=True)
     ap.add_argument('--image', default='openroad/orfs:latest')
+    ap.add_argument('--fill', action='store_true', help='apply region_drt.fill_min_edges first (shapes.txt.filled.odb)')
     ap.add_argument('--mem', type=int, default=32)
     a = ap.parse_args(argv)
     out, odbp = a.out.resolve(), a.odb.resolve()
     out.mkdir(parents=True, exist_ok=True)
     here = Path(__file__).resolve().parent
-    for f in ('die_deck.py', 'tiles.py', 'region_drt.py'):
+    for f in ('die_deck.py', 'tiles.py', 'region_drt.py', 'min_edge.py'):
         (out / f).write_text((here / f).read_text())
     (out / 'beol.awk').write_text(AWK)
     sh = ('source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; set -e; cd /o; '
-          f'DRD_GDSX=/db/{odbp.name} DRD_GDSX_OUT=/o/shapes.txt openroad -no_init -python -exit /o/die_deck.py > export.log 2>&1; '
+          f'DRD_FILL={int(a.fill)} DRD_GDSX=/db/{odbp.name} DRD_GDSX_OUT=/o/shapes.txt openroad -no_init -python -exit /o/die_deck.py > export.log 2>&1; '
           'klayout -b -r /o/die_deck.py -rd mode=gds -rd src=/o/shapes.txt -rd dst=/o/die_metal.gds > gds.log 2>&1; '
           'awk -f beol.awk /OpenROAD-flow-scripts/flow/platforms/asap7/drc/asap7.lydrc > die.lydrc; sha256sum die.lydrc > deck.sha256; '
           'klayout -b -r die.lydrc -rd in_gds=/o/die_metal.gds -rd report_file=/o/die.lyrdb > drc.log 2>&1')
     rc = subprocess.run(['docker', 'run', '--rm', '--name', f'die_deck_{out.parent.name}_{out.name}', f'--memory={a.mem}g',
                          '-v', f'{out}:/o', '-v', f'{odbp.parent}:/db:ro', a.image, 'bash', '-c',
                          sh + '; rc=$?; chmod -R a+rwX /o; exit $rc']).returncode
-    rep = dict(rc=rc, odb=str(odbp), deck='platform asap7.lydrc, sections ' + ' '.join(SECTIONS),
+    log = (out / 'export.log').read_text() if (out / 'export.log').exists() else ''
+    rep = dict(rc=rc, odb=str(odbp), fill=re.findall(r'DRD_FILL (.*)', log), deck='platform asap7.lydrc, sections ' + ' '.join(SECTIONS),
                deck_sha256=(out / 'deck.sha256').read_text().split()[0] if (out / 'deck.sha256').exists() else None,
                export=re.findall(r'DRD_GDSX_DONE (.*)', (out / 'export.log').read_text()) if (out / 'export.log').exists() else None,
                markers=markers(out / 'die.lyrdb') if rc == 0 else None)
