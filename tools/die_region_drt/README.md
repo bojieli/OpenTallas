@@ -12,6 +12,20 @@ ot-run --priority die --mem 256 --threads 64 --dir <run> --stage <grt> --stage <
 the platform pin tracks, detail-routes the whole die and writes `result.json` (flow_done, DRC by class, iteration trace,
 nets without wire, errors), `routed.odb/def/spef`.  Re-run `region_drt.py report --dir <run>` at any time.
 
+## Violation classification (`drc_classify.py`)
+
+```
+python3 -I tools/die_region_drt/drc_classify.py --run <run> [--out DIR] [--report RPT]
+```
+
+Read-only, plain python (no OpenROAD; reads only the abstracts it hits).  Works on a running route: the full-die
+`drt.tcl` writes `drt_drc.rpt-<N>.rpt` every `-drc_report_iter_step` (5) iterations and `drt_drc.rpt` at the end, so
+nothing is classifiable before iteration 5; the iteration trace comes from `drt.log` at any time.  Per violation:
+type@layer, source (net-net / net-self / net-instOBS / net-clockcell / net-pin / net-dieOBS), die clock net / cell,
+inside a block / at its face / in a channel (with the block type), touching a cut-out abstract window (M1-M7 markers),
+touching an abutted pair of block pins (and whether that is a feedthrough).  `drc_class.tsv` (one row per violation),
+`drc_class.json` (classes ranked by count with top locations, 20 um hot bins, block types).
+
 ## Pin access (die clock cells)
 
 The die GRT kit carries placeholder M1-M3 tracks at 0.72 um (the router takes its 10.8 um gcell from the M3 pitch). On
