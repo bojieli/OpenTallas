@@ -1,31 +1,31 @@
 {
  "die": "s81",
- "event": "c085ccb76d",
- "plan_event": "C10b-R11-INT-R2-v6",
- "tree": "/srv/opentallas-scratch2/claude/s81-allfix-int/compose/c10b_r7_lpad_1125/r11_pineol_die_bind_1125/cut2100/source_c10b_r11_int_r2_cut2100_v6_1126_sixbins",
+ "event": "0b299b0993",
+ "plan_event": "S81-FORMG2-formG2e-1201",
+ "tree": "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2e_1201",
  "main_sha": "3c913dbdfb23d46e6efd5c985186c2b0f3b2a0e6",
- "manifest_hash": "d4fa9364fa1d92f48b9af44a7954bd18c0399f6a680dc85d661665e8ea98887e",
- "src_manifest_sha": "d4fa9364fa1d92f48b9af44a7954bd18c0399f6a680dc85d661665e8ea98887e",
+ "manifest_hash": "1edb99d6779e89e56ffafdf15513dad3520ad5ecc637fcba6f1015c4c743b4d6",
+ "src_manifest_sha": "1edb99d6779e89e56ffafdf15513dad3520ad5ecc637fcba6f1015c4c743b4d6",
  "src_sha": "3c913dbdfb23d46e6efd5c985186c2b0f3b2a0e6",
- "plan": "/srv/opentallas-scratch2/claude/s81-allfix-int/compose/c10b_r7_lpad_1125/r11_pineol_die_bind_1125/cut2100/source_c10b_r11_int_r2_cut2100_v6_1126_sixbins/physical/die_plan/s81/plan_c10b_r11_int_r2_cut2100v6_ack_1126.json",
- "plan_sha256": "c085ccb76d2ef1ff3d66546446559f29be9c6e2606cf76a054dd6773a1ab3a22",
+ "plan": "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2e_1201/physical/die_plan/s81/plan_s81_formG2e_1201.json",
+ "plan_sha256": "0b299b0993d7416fbf6b97dc5f5727fe3b430f091881e138c2284e4ccd00aede",
  "hosts": [
-  "epyc7",
   "epyc8",
+  "epyc10",
   "intel1",
   "intel2"
  ],
- "asbuilt": "/srv/opentallas-scratch2/claude/s81-allfix-int/compose/c10b_r7_lpad_1125/r11_pineol_die_bind_1125/cut2100/source_c10b_r11_int_r2_cut2100_v6_1126_sixbins/physical/die_plan/s81/plan_of_record/native_bind/asbuilt_c10b_r11_rstreach2_1126.json",
- "bind_out": "/srv/opentallas-scratch2/claude/s81-allfix-int/compose/c10b_r7_lpad_1125/r11_pineol_die_bind_1125/cut2100/source_c10b_r11_int_r2_cut2100_v6_1126_sixbins_bind_11261825sixbins",
- "sidecar": "/srv/opentallas-scratch2/claude/s81-allfix-int/compose/c10b_r7_lpad_1125/r11_pineol_die_bind_1125/cut2100/source_c10b_r11_int_r2_cut2100_v6_1126_sixbins/physical/die_plan/s81/plan_of_record/native_bind/c10b_r11_rstreach2_landing_1126.json",
+ "asbuilt": "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2e_1201/physical/die_plan/s81/plan_of_record/native_bind/asbuilt_c10b_r11_rstreach2_1129landties.json",
+ "bind_out": "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2e_1201_bind",
+ "sidecar": "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2e_1201/physical/die_plan/s81/plan_of_record/native_bind/c10b_r11_rstreach2_landing_1128settle1245.json",
  "bind_passed": true,
  "bind_types": 403,
- "bind_run": "epyc7:/srv/opentallas-scratch2/claude/s81-allfix-int/compose/c10b_r7_lpad_1125/r11_pineol_die_bind_1125/cut2100/source_c10b_r11_int_r2_cut2100_v6_1126_sixbins_bind_11261825sixbins",
- "latcheck": "epyc7:/srv/opentallas-scratch2/claude/s81-allfix-int/compose/c10b_r7_lpad_1125/r11_pineol_die_bind_1125/cut2100/int-r2-cut2100/exact-ack-sixbins/latcheck.json",
+ "bind_run": "epyc8:/srv/opentallas-scratch2/claude/S81-FORMG2/rune/bind",
+ "latcheck": "epyc8:/srv/opentallas-scratch2/claude/S81-FORMG2/rune/latcheck.json",
  "latcheck_passed": true,
- "asbuilt_sha256": "03410b53e4a5e7aba6fcd1056ea6a4c610214afbf409645928468085c74bc97d",
- "sidecar_sha256": "c31eb9b92f38c89cc904a6e1e4ce0a5f93c930c940d8d1a6cb80c133ee8c1e04",
- "latency_receipt_sha256": "b1d172631b7c9ec95186b669e6d29de7f35d40a751e214e189ad77d7ba5672b6",
+ "asbuilt_sha256": "9e4211590364af1daf0df83b8a7d33e9b6c0e9ab458ace7242bc02cacaff4c7a",
+ "sidecar_sha256": "b2186682cf70b9da4ea254d8f409a0c42e124ff7019e1d1ba48a3f10de32d5ac",
+ "latency_receipt_sha256": "3daa6a16b6fd79e009592c5ef2a77592db3221bc3c8c0319100e9d6b6dac8465",
  "internal_pipe": {
   "sink_bits": 1797843,
   "cycles": 3186234,
@@ -35,21 +35,17 @@
  "source_causal_bound_qualified": false,
  "status": "ADOPTED reviewed tuple",
  "die_gen_env": {
-  "OT_SIGNED_VIEW_SHA": "/srv/opentallas-scratch2/claude/s81-allfix-int/compose/c10b_r7_lpad_1125/r11_pineol_die_bind_1125/cut2100/source_c10b_r11_int_r2_cut2100_v6_1126_sixbins/physical/die_plan/s81/plan_inputs/signed_view_sha_s81.json"
+  "OT_SIGNED_VIEW_SHA": "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2e_1201/physical/die_plan/s81/plan_inputs/signed_view_sha_s81.json"
  },
  "config": {
-  "event": "c085ccb76d",
-  "plan_event": "C10b-R11-INT-R2-v6",
-  "tools_sha": "b521092f9e17",
+  "event": "0b299b0993",
+  "plan_event": "S81-FORMG2-formG2e-1201",
+  "tools_sha": "current",
   "cancel_superseded": false,
-  "parked": {
-   "owner": "S81-INT-R2",
-   "since": "2026-11-26 16:41 PST",
-   "reason": "R11 v6 source event. Preserve existing jobs and exact reviewed releases."
-  },
+  "parked": null,
   "review_before_route": {
    "all_items": true,
-   "event": "c085ccb76d",
+   "event": "0b299b0993",
    "items": [
     "bk_sel__t2",
     "col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97",
@@ -463,10 +459,10 @@
    "--max-wire-um",
    "100",
    "--clock-landing",
-   "/srv/opentallas-scratch2/claude/s81-allfix-int/compose/c10b_r7_lpad_1125/r11_pineol_die_bind_1125/cut2100/source_c10b_r11_int_r2_cut2100_v6_1126_sixbins/physical/die_plan/s81/plan_of_record/native_bind/c10b_r11_rstreach2_landing_1126.json"
+   "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2e_1201/physical/die_plan/s81/plan_of_record/native_bind/c10b_r11_rstreach2_landing_1128settle1245.json"
   ],
   "hold_event_items": {
-   "c085ccb76d2ef1ff3d66546446559f29be9c6e2606cf76a054dd6773a1ab3a22": [
+   "0b299b0993d7416fbf6b97dc5f5727fe3b430f091881e138c2284e4ccd00aede": [
     "bk_sel__t2",
     "col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97",
     "col_h10_r0_p1__t1__cl574cc59d__pv67036687",
@@ -874,29 +870,27 @@
   },
   "kit_rtl": {
    "mode": "bind",
-   "asbuilt": "/srv/opentallas-scratch2/claude/s81-allfix-int/compose/c10b_r7_lpad_1125/r11_pineol_die_bind_1125/cut2100/source_c10b_r11_int_r2_cut2100_v6_1126_sixbins/physical/die_plan/s81/plan_of_record/native_bind/asbuilt_c10b_r11_rstreach2_1126.json",
-   "bind_out": "/srv/opentallas-scratch2/claude/s81-allfix-int/compose/c10b_r7_lpad_1125/r11_pineol_die_bind_1125/cut2100/source_c10b_r11_int_r2_cut2100_v6_1126_sixbins_bind_11261825sixbins",
-   "note": "Exact S81 v6 403 strict, G0/PRE and LAT947."
+   "asbuilt": "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2e_1201/physical/die_plan/s81/plan_of_record/native_bind/asbuilt_c10b_r11_rstreach2_1129landties.json",
+   "bind_out": "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2e_1201_bind",
+   "note": "S81 formG2e 0b299b0993d7 strict 403/0, G0/PRE 0, LATCHECK PASS."
   },
   "bind_copy_of_record": [
+   "/srv/opentallas-scratch2/claude/S81-FORMG2/rune",
    "/srv/opentallas-scratch2/claude/s81-allfix-int/compose/c10b_r7_lpad_1125/r11_pineol_die_bind_1125/cut2100/int-r2-cut2100/exact-ack-sixbins",
    "/srv/opentallas-scratch2/claude/s81-allfix-int/compose/c10b_r7_lpad_1125/r11_pineol_die_bind_1125/cut2100/source_c10b_r11_int_r2_su_1126_postbind_1126124641",
-   "/srv/opentallas-scratch2/claude/s81-allfix-int/compose/c10b_r7_lpad_1125/r11_pineol_die_bind_1125/cut2100/source_c10b_r11_svc_north_1125_postbind_1126024654",
-   "/srv/opentallas-scratch2/claude/kw45/src_s81_pin_3c913dbdfb23_d8j8_1117_work_postbind_1123072950"
-  ]
+   "/srv/opentallas-scratch2/claude/s81-allfix-int/compose/c10b_r7_lpad_1125/r11_pineol_die_bind_1125/cut2100/source_c10b_r11_svc_north_1125_postbind_1126024654"
+  ],
+  "launch_plan_review_required": false,
+  "only_items_from_plan": true
  },
  "keep_gen_hosts": true,
  "written_by": "root-authorized lane atomic apply",
- "remap_base": "/srv/opentallas-scratch2/claude/s81-allfix-int/compose/c10b_r7_lpad_1125/r11_pineol_die_bind_1125/cut2100/source_c10b_r11_int_r2_cut2100_v6_1126_sixbins/physical/die_plan/s81/plan_c10b_r10_1125.json",
+ "remap_base": "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2e_1201/physical/die_plan/s81/plan_c10b_r10_1125.json",
  "g0_passed": true,
- "g0_geometry_basis": "0f01689c91a75b1d4ce16b7863122e99237136a249423e66ed3ae6a751661b07",
- "g0_report": "epyc12:/srv/opentallas-scratch2/claude/s81-allfix-int/compose/c10b_r7_lpad_1125/r11_pineol_die_bind_1125/cut2100/int-r2-cut2100/g021v6/g0_report.json",
- "tools_sha": "b521092f9e17",
+ "g0_report": "epyc8:/srv/opentallas-scratch2/claude/S81-FORMG2/rune/g0/g0_report.json",
+ "tools_sha": "1f59b593f2f7",
  "bind_env": {
   "OT_BIND_EMIT_J": "auto",
   "OT_BIND_EMIT_JMAX": "48"
- },
- "smoke": "PASS",
- "smoke_form_sha256": "e796d01c5fad39723551883a58048e2fe14212afaf3dec291414965076d39131",
- "selected_bind_verification": "/home/ubuntu/tmp/s81int/r11_1125/cut2100v6/sixbins_selected_preapply_receipt.json"
+ }
 }
