@@ -416,12 +416,16 @@ def choose(kits, current, now):
 def export_wait(s, exported, verdicts, needs_mgd):
     """why a passing record is not counted yet -> (blocker stage, text).  exported = {record sha: element} of the AGIdock INDEX,
     verdicts = rows of lanes/MERGED-DRC.tsv, needs_mgd = merged_drc_gate.mgd_needed"""
-    el = (exported or {}).get(s.get("record"))
-    if el is None:
-        return "export", "not exported to the AGIdock index"
+    exported, sha = exported or {}, s.get("record")
+    el = exported.get(sha)
+    if el is None:      # a later record of the same kit (same routed DB, exports are one per database) waits on the exported one
+        found = exported.get("kit:" + os.path.dirname(os.path.dirname(str(s.get("path") or ""))))
+        if found is None:
+            return "export", "not exported to the AGIdock index"
+        el, sha = found
     record = {"generated": s.get("generated"), "corners": {"ff": {"macro_libs": s.get("macro_libs") or []}}}
     if needs_mgd and needs_mgd(record):
-        rows = [r for r in verdicts or [] if len(r) > 5 and r[1] == s.get("record")]
+        rows = [r for r in verdicts or [] if len(r) > 5 and r[1] == sha]
         if not any(r[5] == "PASS" for r in rows) or any(r[5] == "FAIL" for r in rows):
             if not rows:
                 return "merged-drc", "merged DRC pending (exported as %s)" % el
@@ -587,7 +591,13 @@ def load_universe(here, coord, state_dir):
 def export_state(here, coord, state_dir):
     """-> (exported {record sha: element}, MERGED-DRC rows, mgd_needed or None) for export_wait"""
     index = (_json(os.path.join(state_dir, "agidock_archive_index.json")) or {}).get("agidock_index_tsv") or ""
-    exported = {f[3]: f[1] for f in (ln.split("\t") for ln in index.splitlines()[1:]) if len(f) > 3 and f[3]}
+    exported = {}
+    for f in (ln.split("\t") for ln in index.splitlines()[1:]):
+        if len(f) > 3 and f[3]:
+            exported[f[3]] = f[1]
+            m = re.search(r"[\w.-]+:(/\S+)/signoff\.json", f[11] if len(f) > 11 else "")
+            if m:
+                exported["kit:" + os.path.dirname(m.group(1))] = (f[1], f[3])
     try:
         with open(os.path.join(coord, "lanes/MERGED-DRC.tsv")) as fh:
             verdicts = [ln.rstrip("\n").split("\t") for ln in fh if not ln.startswith("#")]

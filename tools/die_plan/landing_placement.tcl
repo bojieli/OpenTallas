@@ -679,12 +679,24 @@ proc cland_ffkey {nm {rev 0} {wch 0} {nbits 0} {wwc 0} {rwc 0} {tail_groups 0} {
    return [format {%s|%09d|%09d|%s} "${b}s_d" $bit [expr {999999980+$sl}] $tail]
   }
  }
- if {$rwc > 0 && $wch > 0 && [regexp {^(.*[/.])dch\\?\[([0-9]+)\\?\]\.u_dsel/g_srep\.sr\\?\[([0-9]+)\\?\]\.u_sel/di\\?\[([0-9]+)\\?\](.*)$} $nm -> b c r sl tail]} {
+ if {$rwc > 0 && $wch > 0 && [regexp {^(.*[/.])dch\\?\[([0-9]+)\\?\]\.u_dsel/g_srep\.sr\\?\[([0-9]+)\\?\]\.u_sel[./]di\\?\[([0-9]+)\\?\](.*)$} $nm -> b c r sl tail]} {
   set bit [expr {$c*$wch+$r*$rwc+$rwc/2}]
   if {$nbits > 0 && $bit >= $nbits && $c*$wch+$r*$rwc < $nbits} { lappend ::cland_ffkey_clamps [list $bit $nbits $nm]; set bit [expr {$nbits-1}] }
   if {$nbits <= 0 || $bit < $nbits} {
    if {$rev} { set bit [expr {999999999-$bit}] }
    return [format {%s|%09d|%09d|%s} "${b}s_d" $bit [expr {999999970+$sl}] $tail]
+  }
+ }
+ # S81-CLAND-SELKEY (S81-COLROUTE-CONG 12-01): flattened netlists name the kept select copy u_sel.di (not u_sel/di) and
+ # each chunk also has its own read-place register dch[c].g_pl.u_pl/q.  With raw-name keys cland_ctl_rekey packed both at
+ # the START bit (col_h9_r0_p5: 1,100 selects of 18 chunks in a 24 um slice, data up to 110 um away; GRT lump).  Key the
+ # place register at its chunk centre, like the selects (local read groups only, rwc > 0).
+ if {$rwc > 0 && $wch > 0 && [regexp {^(.*[/.])dch\\?\[([0-9]+)\\?\]\.g_pl[./]u_pl[./]q\\?\[([0-9]+)\\?\](.*)$} $nm -> b c i tail]} {
+  set bit [expr {$c*$wch+$wch/2}]
+  if {$nbits > 0 && $bit >= $nbits && $c*$wch < $nbits} { set bit [expr {$nbits-1}] }
+  if {$nbits <= 0 || $bit < $nbits} {
+   if {$rev} { set bit [expr {999999999-$bit}] }
+   return [format {%s|%09d|%09d|%s} "${b}s_d" $bit [expr {999999950+$i}] $tail]
   }
  }
  return $nm

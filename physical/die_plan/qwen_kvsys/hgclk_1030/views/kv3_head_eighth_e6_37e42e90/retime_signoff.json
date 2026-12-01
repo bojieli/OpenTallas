@@ -1,0 +1,876 @@
+{
+ "schema": "opentallas.signoff.v1",
+ "name": "e6",
+ "generated": "2026-12-01T10:01:40+00:00",
+ "host": "mighty-parakeet",
+ "inputs": {
+  "base": "/srv/opentallas-scratch2/claude/KV-HGHI-E6VIEW/e6",
+  "orfs": null,
+  "design": null,
+  "kit": null,
+  "odb": "/srv/opentallas-scratch2/claude/KV-HGHI-E6VIEW/e6/6_final.odb",
+  "spef": "/srv/opentallas-scratch2/claude/KV-HGHI-E6VIEW/e6/6_final.spef",
+  "sdc": "/srv/opentallas-scratch2/claude/KV-HGHI-E6VIEW/e6/6_final.sdc",
+  "sdc_source": "arg",
+  "synth": null,
+  "final_v": null,
+  "metrics": {},
+  "drc_rpt": null,
+  "pins": null,
+  "sdc_lint_ctx": null,
+  "record": null,
+  "library_config": "/srv/opentallas-scratch2/claude/KV-HGHI-E6VIEW/e6/config.mk"
+ },
+ "policy": {
+  "period_ps": 833.0,
+  "margin_policy": "nominal OWNER 12.24b/c (setup uncertainty 0, hold unchanged)",
+  "margin_policy_switch": "OT_MARGIN_POLICY=legacy | signoff.py run --margin-policy legacy",
+  "margin_policy_rule": "OWNER 12.24b/c 2026-10-31: nominal setup (setup clock uncertainty 0, hold 25 kept; legacy setup 60 = A/B only)",
+  "uncertainty_setup_ps": 0.0,
+  "uncertainty_hold_ps": 25.0,
+  "uncertainty_source": {
+   "setup": "in-session override after read_sdc",
+   "hold": "golden SDC as written"
+  },
+  "sdc_uncertainty_ps": {
+   "setup": 30.0,
+   "hold": 12.5
+  },
+  "sdc_uncertainty_overridden": {
+   "setup": {
+    "sdc": 30.0,
+    "signoff": 0.0,
+    "changed": true
+   }
+  },
+  "spread_max_ps": 80.0,
+  "spread_corners": [
+   "tt",
+   "ff"
+  ],
+  "insertion_tol_ps": 40.0,
+  "fanout_max": 64,
+  "ff_vclk": "sdc",
+  "ff_vclk_contract": null,
+  "insertion_bound": null,
+  "ff_vclk_bound_ps": null,
+  "hold_overlay": "set_output_delay -min 0 / set_input_delay -min -40 vs the IO virtual clock",
+  "clock_pin_cap": "nominal-r708",
+  "clock_pin_cap_rule": "OWNER r708 (NOMCAP-1118): nominal input-pin load, no rise/fall_capacitance_range, on clock buffer/inverter input pins and sequential CLK pins (tools/die_plan/nomcap.py, nomcap_libs/MANIFEST.json); data pins keep the range; per corner: corners.<c>.clock_pin_cap",
+  "derate": "none in the verdict (OWNER 12.24b/c: setup uncertainty 0, no spice clock factor; hold uncertainty per policy); ocv5_* = flat late 1.05 / early 0.95, information only",
+  "engine": "OpenSTA in OpenROAD (openroad/orfs:asap7lock-ot5), one process per corner",
+  "libs": "Exact routed-kit ORFS make TC/BC_LIB_FILES including macro views; hashed receipt",
+  "corner_rule": "setup TT / hold FF / uncertainty 0-25 ps (nominal) / related pair skew CPPR INFO (target 80); spread INFO; SS information only (owner 2026-10-24, AGENTS.md c7ce2ed69a; OWNER 12.24b)"
+ },
+ "tool_commit": null,
+ "corners": {
+  "tt": {
+   "done": true,
+   "design": "kv3_head_eighth_e6",
+   "cells": 366393.0,
+   "parasitics": "spef",
+   "clocks": [
+    "clk",
+    "vclk"
+   ],
+   "vclks": [
+    "vclk"
+   ],
+   "periods": {
+    "clk": 833.0,
+    "vclk": 833.0
+   },
+   "generated_clocks": [],
+   "clock_ports": [
+    "g_front_3_u_front__clk[0]"
+   ],
+   "inputs": [
+    "g_front_3_u_front__c_in",
+    "g_front_3_u_front__e_in",
+    "g_front_3_u_front__lt_in",
+    "g_front_3_u_front__q_beat_in",
+    "g_front_3_u_front__q_data_in",
+    "g_front_3_u_front__q_valid_in",
+    "g_front_3_u_front__row_in",
+    "g_front_3_u_front__rst_n",
+    "g_t_12_u_l8__clk",
+    "g_t_12_u_stin__clk",
+    "g_t_12_u_stin__rst_n",
+    "g_t_12_u_stk__clk",
+    "g_t_12_u_stk__rst_n",
+    "g_t_13_u_l8__clk",
+    "g_t_13_u_stin__clk",
+    "g_t_13_u_stin__rst_n",
+    "g_t_13_u_stk__clk",
+    "g_t_13_u_stk__rst_n",
+    "strap_bsel",
+    "strap_hid"
+   ],
+   "outputs": [
+    "g_front_3_u_front__f_t2",
+    "g_front_3_u_front__f_t3",
+    "g_front_3_u_front__pack_fault",
+    "g_t_12_u_stk__gf_o",
+    "g_t_12_u_stk__kp_o",
+    "g_t_12_u_stk__kpv_o",
+    "g_t_13_u_stk__gf_o",
+    "g_t_13_u_stk__kp_o",
+    "g_t_13_u_stk__kpv_o"
+   ],
+   "overlay": "applied vclk in_min -40 out_min 0",
+   "ff_vclk_reference": null,
+   "sdc_wns_max": 96.17,
+   "sdc_wns_min": 24.36,
+   "sdc_tns_max": 0.0,
+   "sdc_tns_min": 0.0,
+   "sdc_nviol_max": 0.0,
+   "sdc_nviol_min": 0.0,
+   "std_wns_max": 96.17,
+   "std_wns_min": 24.36,
+   "std_tns_max": 0.0,
+   "std_tns_min": 0.0,
+   "std_nviol_max": 0.0,
+   "std_nviol_min": 0.0,
+   "std_min_start": {
+    "port": 0.0,
+    "other": 0.0,
+    "reg": 0.0,
+    "trunc": 0.0,
+    "err": 0.0,
+    "ports": [],
+    "oport": 0.0,
+    "oports": [],
+    "nonport_n": 0.0,
+    "nonport_wns": 0.0,
+    "core_n": 0.0,
+    "core_wns": 0.0
+   },
+   "slew_viol": 0.0,
+   "cap_viol": 0.0,
+   "fanout_max": 64.0,
+   "fanout_worst_net": "u_g_t_13_u_l8.g_d[6].u_b/net8307",
+   "fanout_viol": 0.0,
+   "check_setup": {
+    "unconstrained": 0,
+    "unclocked": 0,
+    "loops": 0,
+    "multiple_clock": 0,
+    "generated": 0
+   },
+   "ck_errors": 0.0,
+   "pg_terms": 732786.0,
+   "pg_open": 0.0,
+   "pg_first_open": null,
+   "insertion_all": {
+    "n": 28986,
+    "min": 219.19,
+    "mean": 235.81,
+    "max": 251.58,
+    "spread": 32.39
+   },
+   "insertion_pinflops": {
+    "n": 1856,
+    "min": 222.27,
+    "mean": 237.06,
+    "max": 249.08,
+    "spread": 26.81
+   },
+   "port_pinflops": {
+    "g_front_3_u_front__clk[0]": {
+     "n": 1856,
+     "min": 222.27,
+     "max": 249.08,
+     "in": {
+      "n": 1321,
+      "min": 222.27,
+      "max": 249.08
+     },
+     "out": {
+      "n": 535,
+      "min": 228.15,
+      "max": 245.32
+     }
+    }
+   },
+   "pair_skew": {
+    "done": true,
+    "checks": {
+     "max": {
+      "n": 387288.0,
+      "worst_abs_ps": 24.79,
+      "bounded": false,
+      "worst_signed_ps": -24.79,
+      "worst_launch": "u_g_t_13_u_l8.hid3[0]$_DFF_P_",
+      "worst_capture": "u_g_t_13_u_l8.g_d[6].g_s3c.ql1[4]$_DFFE_PP_",
+      "worst_crpr_ps": 0.0,
+      "p99_raw_ps": 13.24,
+      "searched": 1.0,
+      "nopath": 0.0,
+      "verify_ps": 0.0
+     },
+     "min": {
+      "n": 387288.0,
+      "worst_abs_ps": 24.18,
+      "bounded": false,
+      "worst_signed_ps": 24.18,
+      "worst_launch": "u_g_t_13_u_l8.g_d[6].u_a/u_ca.g_r.r[60]$_DFF_P_",
+      "worst_capture": "u_g_t_13_u_l8.g_d[6].u_a/s1_small[0]$_DFF_P_",
+      "worst_crpr_ps": 0.0,
+      "p99_raw_ps": 15.82,
+      "searched": 1.0,
+      "nopath": 0.0,
+      "verify_ps": 0.0
+     }
+    },
+    "counts": {
+     "regs": 28986.0,
+     "no_clock_arrival": 0.0,
+     "data_pins": 28986.0,
+     "pairs": 387288.0,
+     "inter_clock": 0.0
+    },
+    "method": "tag",
+    "seconds": 54.0,
+    "measurement": "every same-clock register pair with a timing fan-in relation (exhaustive); worst damage CPPR-credited from the pair's own path end (exact unless bounded); p99 uncredited",
+    "tsv": "pair_skew.tsv"
+   },
+   "clock_endpoint_masters": [
+    "DFFASRHQNx1_ASAP7_75t_R",
+    "DFFHQNx1_ASAP7_75t_R",
+    "DFFHQNx2_ASAP7_75t_R",
+    "DFFHQNx3_ASAP7_75t_R"
+   ],
+   "clock_endpoint_mapping_errors": 0.0,
+   "ocv5_wns_max": 41.89,
+   "ocv5_wns_min": 6.19,
+   "unc_policy": {
+    "policy": "nominal",
+    "setup_ps": 0.0,
+    "hold_ps": 25.0,
+    "errors": 0.0
+   },
+   "corner": "tt",
+   "rc": 0,
+   "macro_libs": [],
+   "macro_missing": [],
+   "clock_pin_cap": "nominal-r708",
+   "errors": [],
+   "clock_endpoint_coverage": {
+    "schema": "opentallas.clock_endpoint_coverage.v1",
+    "raw_pair_basis": "visible_clock_pins",
+    "models": [],
+    "instantiated_masters": [
+     "DFFASRHQNx1_ASAP7_75t_R",
+     "DFFHQNx1_ASAP7_75t_R",
+     "DFFHQNx2_ASAP7_75t_R",
+     "DFFHQNx3_ASAP7_75t_R"
+    ],
+    "status": "NO_UNEXPANDED_CHILD_ETM",
+    "verdict": "PASS",
+    "expanded_child_flop_pairs": "NO_LUMPED_CHILD_CLOCKS",
+    "library_receipt": "/srv/opentallas-scratch2/claude/KV-HGHI-E6VIEW/e6/so3/tt/libraries.json"
+   }
+  },
+  "ff": {
+   "done": true,
+   "design": "kv3_head_eighth_e6",
+   "cells": 366393.0,
+   "parasitics": "spef",
+   "clocks": [
+    "clk",
+    "vclk"
+   ],
+   "vclks": [
+    "vclk"
+   ],
+   "periods": {
+    "clk": 833.0,
+    "vclk": 833.0
+   },
+   "generated_clocks": [],
+   "clock_ports": [
+    "g_front_3_u_front__clk[0]"
+   ],
+   "inputs": [
+    "g_front_3_u_front__c_in",
+    "g_front_3_u_front__e_in",
+    "g_front_3_u_front__lt_in",
+    "g_front_3_u_front__q_beat_in",
+    "g_front_3_u_front__q_data_in",
+    "g_front_3_u_front__q_valid_in",
+    "g_front_3_u_front__row_in",
+    "g_front_3_u_front__rst_n",
+    "g_t_12_u_l8__clk",
+    "g_t_12_u_stin__clk",
+    "g_t_12_u_stin__rst_n",
+    "g_t_12_u_stk__clk",
+    "g_t_12_u_stk__rst_n",
+    "g_t_13_u_l8__clk",
+    "g_t_13_u_stin__clk",
+    "g_t_13_u_stin__rst_n",
+    "g_t_13_u_stk__clk",
+    "g_t_13_u_stk__rst_n",
+    "strap_bsel",
+    "strap_hid"
+   ],
+   "outputs": [
+    "g_front_3_u_front__f_t2",
+    "g_front_3_u_front__f_t3",
+    "g_front_3_u_front__pack_fault",
+    "g_t_12_u_stk__gf_o",
+    "g_t_12_u_stk__kp_o",
+    "g_t_12_u_stk__kpv_o",
+    "g_t_13_u_stk__gf_o",
+    "g_t_13_u_stk__kp_o",
+    "g_t_13_u_stk__kpv_o"
+   ],
+   "overlay": "applied vclk in_min -40 out_min 0",
+   "ff_vclk_reference": null,
+   "sdc_wns_max": 251.03,
+   "sdc_wns_min": 7.32,
+   "sdc_tns_max": 0.0,
+   "sdc_tns_min": 0.0,
+   "sdc_nviol_max": 0.0,
+   "sdc_nviol_min": 0.0,
+   "std_wns_max": 251.03,
+   "std_wns_min": 7.32,
+   "std_tns_max": 0.0,
+   "std_tns_min": 0.0,
+   "std_nviol_max": 0.0,
+   "std_nviol_min": 0.0,
+   "std_min_start": {
+    "port": 0.0,
+    "other": 0.0,
+    "reg": 0.0,
+    "trunc": 0.0,
+    "err": 0.0,
+    "ports": [],
+    "oport": 0.0,
+    "oports": [],
+    "nonport_n": 0.0,
+    "nonport_wns": 0.0,
+    "core_n": 0.0,
+    "core_wns": 0.0
+   },
+   "slew_viol": 0.0,
+   "cap_viol": 0.0,
+   "fanout_max": 64.0,
+   "fanout_worst_net": "u_g_t_13_u_l8.g_d[6].u_b/net8307",
+   "fanout_viol": 0.0,
+   "check_setup": {
+    "unconstrained": 0,
+    "unclocked": 0,
+    "loops": 0,
+    "multiple_clock": 0,
+    "generated": 0
+   },
+   "ck_errors": 0.0,
+   "pg_terms": 732786.0,
+   "pg_open": 0.0,
+   "pg_first_open": null,
+   "insertion_all": {
+    "n": 28986,
+    "min": 172.49,
+    "mean": 187.48,
+    "max": 202.19,
+    "spread": 29.7
+   },
+   "insertion_pinflops": {
+    "n": 1856,
+    "min": 175.39,
+    "mean": 188.67,
+    "max": 200.06,
+    "spread": 24.67
+   },
+   "port_pinflops": {
+    "g_front_3_u_front__clk[0]": {
+     "n": 1856,
+     "min": 175.32,
+     "max": 200.06,
+     "in": {
+      "n": 1321,
+      "min": 175.32,
+      "max": 200.06
+     },
+     "out": {
+      "n": 535,
+      "min": 179.78,
+      "max": 196.83
+     }
+    }
+   },
+   "pair_skew": {
+    "done": true,
+    "checks": {
+     "max": {
+      "n": 387288.0,
+      "worst_abs_ps": 21.98,
+      "bounded": false,
+      "worst_signed_ps": -21.98,
+      "worst_launch": "u_g_t_13_u_l8.g_d[4].g_s3c.qbl[2]$_DFF_P_",
+      "worst_capture": "u_g_t_13_u_l8.g_d[4].g_s3c.ql0[10]$_DFFE_PP_",
+      "worst_crpr_ps": 0.0,
+      "p99_raw_ps": 11.85,
+      "searched": 1.0,
+      "nopath": 0.0,
+      "verify_ps": 0.0
+     },
+     "min": {
+      "n": 387288.0,
+      "worst_abs_ps": 22.17,
+      "bounded": false,
+      "worst_signed_ps": 22.17,
+      "worst_launch": "u_g_t_13_u_l8.g_d[6].u_a/u_ca.g_r.r[60]$_DFF_P_",
+      "worst_capture": "u_g_t_13_u_l8.g_d[6].u_a/s1_small[0]$_DFF_P_",
+      "worst_crpr_ps": 0.0,
+      "p99_raw_ps": 14.38,
+      "searched": 1.0,
+      "nopath": 0.0,
+      "verify_ps": 0.0
+     }
+    },
+    "counts": {
+     "regs": 28986.0,
+     "no_clock_arrival": 0.0,
+     "data_pins": 28986.0,
+     "pairs": 387288.0,
+     "inter_clock": 0.0
+    },
+    "method": "tag",
+    "seconds": 50.0,
+    "measurement": "every same-clock register pair with a timing fan-in relation (exhaustive); worst damage CPPR-credited from the pair's own path end (exact unless bounded); p99 uncredited",
+    "tsv": "pair_skew.tsv"
+   },
+   "clock_endpoint_masters": [
+    "DFFASRHQNx1_ASAP7_75t_R",
+    "DFFHQNx1_ASAP7_75t_R",
+    "DFFHQNx2_ASAP7_75t_R",
+    "DFFHQNx3_ASAP7_75t_R"
+   ],
+   "clock_endpoint_mapping_errors": 0.0,
+   "ocv5_wns_max": 236.17,
+   "ocv5_wns_min": -9.18,
+   "unc_policy": {
+    "policy": "nominal",
+    "setup_ps": 0.0,
+    "hold_ps": 25.0,
+    "errors": 0.0
+   },
+   "corner": "ff",
+   "rc": 0,
+   "macro_libs": [],
+   "macro_missing": [],
+   "clock_pin_cap": "nominal-r708",
+   "errors": [],
+   "clock_endpoint_coverage": {
+    "schema": "opentallas.clock_endpoint_coverage.v1",
+    "raw_pair_basis": "visible_clock_pins",
+    "models": [],
+    "instantiated_masters": [
+     "DFFASRHQNx1_ASAP7_75t_R",
+     "DFFHQNx1_ASAP7_75t_R",
+     "DFFHQNx2_ASAP7_75t_R",
+     "DFFHQNx3_ASAP7_75t_R"
+    ],
+    "status": "NO_UNEXPANDED_CHILD_ETM",
+    "verdict": "PASS",
+    "expanded_child_flop_pairs": "NO_LUMPED_CHILD_CLOCKS",
+    "library_receipt": "/srv/opentallas-scratch2/claude/KV-HGHI-E6VIEW/e6/so3/ff/libraries.json"
+   }
+  }
+ },
+ "view_libs": {
+  "tt": "/srv/opentallas-scratch2/claude/KV-HGHI-E6VIEW/e6/so3/kv3_head_eighth_e6_tt.lib",
+  "ff": "/srv/opentallas-scratch2/claude/KV-HGHI-E6VIEW/e6/so3/kv3_head_eighth_e6_ff.lib"
+ },
+ "sdc_lint": {
+  "verdict": "FAIL",
+  "mode": "derived (plan period 833, insertion from SDC vclk latency, tol 40, SDC contract 0/25)",
+  "errors": [
+   "forbidden / unknown SDC command (fail-closed): current_design kv3_head_eighth_e6",
+   "parse (fail-closed): set_clock_uncertainty: set_clock_uncertainty -setup 60.0000 clk [set_clock_uncertainty -setup 60.0000 clk]",
+   "parse (fail-closed): set_clock_uncertainty: set_clock_uncertainty -hold 25.0000 clk [set_clock_uncertainty -hold 25.0000 clk]",
+   "forbidden / unknown SDC command (fail-closed): set_propagated_clock [get_clocks {clk}]",
+   "parse (fail-closed): set_clock_uncertainty: set_clock_uncertainty -setup 60.0000 vclk [set_clock_uncertainty -setup 60.0000 vclk]",
+   "parse (fail-closed): set_clock_uncertainty: set_clock_uncertainty -hold 25.0000 vclk [set_clock_uncertainty -hold 25.0000 vclk]",
+   "parse (fail-closed): edge-specific uncertainty unsupported: set_clock_uncertainty -rise_from [get_clocks {clk}] -rise_to [get_clocks {vclk}]  -hold 12.5000 [set_clock_uncertainty -rise_from [get_clocks {clk}] -rise_to [get_clocks {vclk}]  -hold 12.5000]",
+   "parse (fail-closed): edge-specific uncertainty unsupported: set_clock_uncertainty -rise_from [get_clocks {clk}] -rise_to [get_clocks {vclk}]  -setup 30.0000 [set_clock_uncertainty -rise_from [get_clocks {clk}] -rise_to [get_clocks {vclk}]  -setup 30.0000]",
+   "parse (fail-closed): edge-specific uncertainty unsupported: set_clock_uncertainty -rise_from [get_clocks {clk}] -fall_to [get_clocks {vclk}]  -hold 12.5000 [set_clock_uncertainty -rise_from [get_clocks {clk}] -fall_to [get_clocks {vclk}]  -hold 12.5000]",
+   "parse (fail-closed): edge-specific uncertainty unsupported: set_clock_uncertainty -rise_from [get_clocks {clk}] -fall_to [get_clocks {vclk}]  -setup 30.0000 [set_clock_uncertainty -rise_from [get_clocks {clk}] -fall_to [get_clocks {vclk}]  -setup 30.0000]",
+   "parse (fail-closed): edge-specific uncertainty unsupported: set_clock_uncertainty -fall_from [get_clocks {clk}] -rise_to [get_clocks {vclk}]  -hold 12.5000 [set_clock_uncertainty -fall_from [get_clocks {clk}] -rise_to [get_clocks {vclk}]  -hold 12.5000]",
+   "parse (fail-closed): edge-specific uncertainty unsupported: set_clock_uncertainty -fall_from [get_clocks {clk}] -rise_to [get_clocks {vclk}]  -setup 30.0000 [set_clock_uncertainty -fall_from [get_clocks {clk}] -rise_to [get_clocks {vclk}]  -setup 30.0000]",
+   "parse (fail-closed): edge-specific uncertainty unsupported: set_clock_uncertainty -fall_from [get_clocks {clk}] -fall_to [get_clocks {vclk}]  -hold 12.5000 [set_clock_uncertainty -fall_from [get_clocks {clk}] -fall_to [get_clocks {vclk}]  -hold 12.5000]",
+   "parse (fail-closed): edge-specific uncertainty unsupported: set_clock_uncertainty -fall_from [get_clocks {clk}] -fall_to [get_clocks {vclk}]  -setup 30.0000 [set_clock_uncertainty -fall_from [get_clocks {clk}] -fall_to [get_clocks {vclk}]  -setup 30.0000]",
+   "parse (fail-closed): edge-specific uncertainty unsupported: set_clock_uncertainty -rise_from [get_clocks {vclk}] -rise_to [get_clocks {clk}]  -hold 12.5000 [set_clock_uncertainty -rise_from [get_clocks {vclk}] -rise_to [get_clocks {clk}]  -hold 12.5000]",
+   "parse (fail-closed): edge-specific uncertainty unsupported: set_clock_uncertainty -rise_from [get_clocks {vclk}] -rise_to [get_clocks {clk}]  -setup 30.0000 [set_clock_uncertainty -rise_from [get_clocks {vclk}] -rise_to [get_clocks {clk}]  -setup 30.0000]",
+   "parse (fail-closed): edge-specific uncertainty unsupported: set_clock_uncertainty -rise_from [get_clocks {vclk}] -fall_to [get_clocks {clk}]  -hold 12.5000 [set_clock_uncertainty -rise_from [get_clocks {vclk}] -fall_to [get_clocks {clk}]  -hold 12.5000]",
+   "parse (fail-closed): edge-specific uncertainty unsupported: set_clock_uncertainty -rise_from [get_clocks {vclk}] -fall_to [get_clocks {clk}]  -setup 30.0000 [set_clock_uncertainty -rise_from [get_clocks {vclk}] -fall_to [get_clocks {clk}]  -setup 30.0000]",
+   "parse (fail-closed): edge-specific uncertainty unsupported: set_clock_uncertainty -fall_from [get_clocks {vclk}] -rise_to [get_clocks {clk}]  -hold 12.5000 [set_clock_uncertainty -fall_from [get_clocks {vclk}] -rise_to [get_clocks {clk}]  -hold 12.5000]",
+   "parse (fail-closed): edge-specific uncertainty unsupported: set_clock_uncertainty -fall_from [get_clocks {vclk}] -rise_to [get_clocks {clk}]  -setup 30.0000 [set_clock_uncertainty -fall_from [get_clocks {vclk}] -rise_to [get_clocks {clk}]  -setup 30.0000]",
+   "parse (fail-closed): edge-specific uncertainty unsupported: set_clock_uncertainty -fall_from [get_clocks {vclk}] -fall_to [get_clocks {clk}]  -hold 12.5000 [set_clock_uncertainty -fall_from [get_clocks {vclk}] -fall_to [get_clocks {clk}]  -hold 12.5000]",
+   "parse (fail-closed): edge-specific uncertainty unsupported: set_clock_uncertainty -fall_from [get_clocks {vclk}] -fall_to [get_clocks {clk}]  -setup 30.0000 [set_clock_uncertainty -fall_from [get_clocks {vclk}] -fall_to [get_clocks {clk}]  -setup 30.0000]",
+   "parse (fail-closed): unsupported delay option: set_input_delay -40.0000 -clock [get_clocks {vclk}] -min -add_delay [get_ports {g_front_3_u_front__c_in[0]}] [set_input_delay -40.0000 -clock [get_clocks {vclk}] -min -add_delay [get_ports {g_front_3_u_front__c_in[0]}]]",
+   "parse (fail-closed): unsupported delay option: set_input_delay 166.6000 -clock [get_clocks {vclk}] -max -add_delay [get_ports {g_front_3_u_front__c_in[0]}] [set_input_delay 166.6000 -clock [get_clocks {vclk}] -max -add_delay [get_ports {g_front_3_u_front__c_in[0]}]]",
+   "parse (fail-closed): unsupported delay option: set_input_delay -40.0000 -clock [get_clocks {vclk}] -min -add_delay [get_ports {g_front_3_u_front__c_in[1]}] [set_input_delay -40.0000 -clock [get_clocks {vclk}] -min -add_delay [get_ports {g_front_3_u_front__c_in[1]}]]",
+   "parse (fail-closed): unsupported delay option: set_input_delay 166.6000 -clock [get_clocks {vclk}] -max -add_delay [get_ports {g_front_3_u_front__c_in[1]}] [set_input_delay 166.6000 -clock [get_clocks {vclk}] -max -add_delay [get_ports {g_front_3_u_front__c_in[1]}]]",
+   "parse (fail-closed): unsupported delay option: set_input_delay -40.0000 -clock [get_clocks {vclk}] -min -add_delay [get_ports {g_front_3_u_front__c_in[2]}] [set_input_delay -40.0000 -clock [get_clocks {vclk}] -min -add_delay [get_ports {g_front_3_u_front__c_in[2]}]]",
+   "parse (fail-closed): unsupported delay option: set_input_delay 166.6000 -clock [get_clocks {vclk}] -max -add_delay [get_ports {g_front_3_u_front__c_in[2]}] [set_input_delay 166.6000 -clock [get_clocks {vclk}] -max -add_delay [get_ports {g_front_3_u_front__c_in[2]}]]",
+   "parse (fail-closed): unsupported delay option: set_input_delay -40.0000 -clock [get_clocks {vclk}] -min -add_delay [get_ports {g_front_3_u_front__c_in[3]}] [set_input_delay -40.0000 -clock [get_clocks {vclk}] -min -add_delay [get_ports {g_front_3_u_front__c_in[3]}]]",
+   "parse (fail-closed): unsupported delay option: set_input_delay 166.6000 -clock [get_clocks {vclk}] -max -add_delay [get_ports {g_front_3_u_front__c_in[3]}] [set_input_delay 166.6000 -clock [get_clocks {vclk}] -max -add_delay [get_ports {g_front_3_u_front__c_in[3]}]]",
+   "parse (fail-closed): unsupported delay option: set_input_delay -40.0000 -clock [get_clocks {vclk}] -min -add_delay [get_ports {g_front_3_u_front__e_in[0]}] [set_input_delay -40.0000 -clock [get_clocks {vclk}] -min -add_delay [get_ports {g_front_3_u_front__e_in[0]}]]",
+   "parse (fail-closed): unsupported delay option: set_input_delay 166.6000 -clock [get_clocks {vclk}] -max -add_delay [get_ports {g_front_3_u_front__e_in[0]}] [set_input_delay 166.6000 -clock [get_clocks {vclk}] -max -add_delay [get_ports {g_front_3_u_front__e_in[0]}]]",
+   "parse (fail-closed): unsupported delay option: set_input_delay -40.0000 -clock [get_clocks {vclk}] -min -add_delay [get_ports {g_front_3_u_front__e_in[10]}] [set_input_delay -40.0000 -clock [get_clocks {vclk}] -min -add_delay [get_ports {g_front_3_u_front__e_in[10]}]]",
+   "parse (fail-closed): unsupported delay option: set_input_delay 166.6000 -clock [get_clocks {vclk}] -max -add_delay [get_ports {g_front_3_u_front__e_in[10]}] [set_input_delay 166.6000 -clock [get_clocks {vclk}] -max -add_delay [get_ports {g_front_3_u_front__e_in[10]}]]",
+   "parse (fail-closed): unsupported delay option: set_input_delay -40.0000 -clock [get_clocks {vclk}] -min -add_delay [get_ports {g_front_3_u_front__e_in[11]}] [set_input_delay -40.0000 -clock [get_clocks {vclk}] -min -add_delay [get_ports {g_front_3_u_front__e_in[11]}]]",
+   "parse (fail-closed): unsupported delay option: set_input_delay 166.6000 -clock [get_clocks {vclk}] -max -add_delay [get_ports {g_front_3_u_front__e_in[11]}] [set_input_delay 166.6000 -clock [get_clocks {vclk}] -max -add_delay [get_ports {g_front_3_u_front__e_in[11]}]]",
+   "parse (fail-closed): unsupported delay option: set_input_delay -40.0000 -clock [get_clocks {vclk}] -min -add_delay [get_ports {g_front_3_u_front__e_in[12]}] [set_input_delay -40.0000 -clock [get_clocks {vclk}] -min -add_delay [get_ports {g_front_3_u_front__e_in[12]}]]",
+   "parse (fail-closed): unsupported delay option: set_input_delay 166.6000 -clock [get_clocks {vclk}] -max -add_delay [get_ports {g_front_3_u_front__e_in[12]}] [set_input_delay 166.6000 -clock [get_clocks {vclk}] -max -add_delay [get_ports {g_front_3_u_front__e_in[12]}]]",
+   "parse (fail-closed): unsupported delay option: set_input_delay -40.0000 -clock [get_clocks {vclk}] -min -add_delay [get_ports {g_front_3_u_front__e_in[13]}] [set_input_delay -40.0000 -clock [get_clocks {vclk}] -min -add_delay [get_ports {g_front_3_u_front__e_in[13]}]]",
+   "parse (fail-closed): unsupported delay option: set_input_delay 166.6000 -clock [get_clocks {vclk}] -max -add_delay [get_ports {g_front_3_u_front__e_in[13]}] [set_input_delay 166.6000 -clock [get_clocks {vclk}] -max -add_delay [get_ports {g_front_3_u_front__e_in[13]}]]"
+  ],
+  "n_errors": 2800,
+  "sdc": "/srv/opentallas-scratch2/claude/KV-HGHI-E6VIEW/e6/6_final.sdc",
+  "sdc_source": "arg"
+ },
+ "face_guard": {
+  "verdict": "NOT RUN",
+  "reason": "no synthesized netlist (1_synth.v / 1_2_yosys.v) in the routed base"
+ },
+ "route": {
+  "drc": null,
+  "antenna_nets": null,
+  "drc_source": null,
+  "antenna_source": null
+ },
+ "latch_swap": {
+  "verdict": "NOT RUN",
+  "reason": "no synthesized and routed (6_final.v) netlist pair"
+ },
+ "checks": {
+  "setup_tt": {
+   "verdict": "PASS",
+   "wns_ps": 96.17,
+   "tns_ps": 0.0,
+   "violators": 0.0
+  },
+  "hold_ff": {
+   "verdict": "FAIL",
+   "wns_ps": 7.32,
+   "tns_ps": 0.0,
+   "violators": 0.0,
+   "sdc_wns_ps": 7.32,
+   "overlay": "applied vclk in_min -40 out_min 0",
+   "ff_vclk_reference": null,
+   "reason": "FAIL_SIGNOFF ff_ref_missing: no per-corner FF insertion reference (ff_vclk sdc: FF hold timed against the single SDC/TT IO vclk latency; measured FF pin-register mean 188.7 ps); regenerate the kit with the per-corner binding"
+  },
+  "drv": {
+   "verdict": "PASS",
+   "by_corner": {
+    "tt": {
+     "slew": 0.0,
+     "cap": 0.0
+    },
+    "ff": {
+     "slew": 0.0,
+     "cap": 0.0
+    }
+   },
+   "failing": {}
+  },
+  "fanout": {
+   "verdict": "PASS",
+   "limit": 64,
+   "violators": {
+    "tt": 0.0,
+    "ff": 0.0
+   },
+   "max_fanout": 64.0,
+   "worst_net": "u_g_t_13_u_l8.g_d[6].u_b/net8307"
+  },
+  "unconstrained": {
+   "verdict": "PASS",
+   "counts": {
+    "unconstrained": 0,
+    "unclocked": 0,
+    "loops": 0,
+    "multiple_clock": 0,
+    "generated": 0
+   }
+  },
+  "clock": {
+   "verdict": "PASS",
+   "endpoint_model_coverage": {
+    "tt": {
+     "schema": "opentallas.clock_endpoint_coverage.v1",
+     "raw_pair_basis": "visible_clock_pins",
+     "models": [],
+     "instantiated_masters": [
+      "DFFASRHQNx1_ASAP7_75t_R",
+      "DFFHQNx1_ASAP7_75t_R",
+      "DFFHQNx2_ASAP7_75t_R",
+      "DFFHQNx3_ASAP7_75t_R"
+     ],
+     "status": "NO_UNEXPANDED_CHILD_ETM",
+     "verdict": "PASS",
+     "expanded_child_flop_pairs": "NO_LUMPED_CHILD_CLOCKS",
+     "library_receipt": "/srv/opentallas-scratch2/claude/KV-HGHI-E6VIEW/e6/so3/tt/libraries.json"
+    },
+    "ff": {
+     "schema": "opentallas.clock_endpoint_coverage.v1",
+     "raw_pair_basis": "visible_clock_pins",
+     "models": [],
+     "instantiated_masters": [
+      "DFFASRHQNx1_ASAP7_75t_R",
+      "DFFHQNx1_ASAP7_75t_R",
+      "DFFHQNx2_ASAP7_75t_R",
+      "DFFHQNx3_ASAP7_75t_R"
+     ],
+     "status": "NO_UNEXPANDED_CHILD_ETM",
+     "verdict": "PASS",
+     "expanded_child_flop_pairs": "NO_LUMPED_CHILD_CLOCKS",
+     "library_receipt": "/srv/opentallas-scratch2/claude/KV-HGHI-E6VIEW/e6/so3/ff/libraries.json"
+    }
+   },
+   "raw_clock_verdict": "PASS",
+   "raw_pair_basis": "visible_clock_pins",
+   "pair_skew_max_ps": 80.0,
+   "spread_info_only": true,
+   "pair_skew_info_only": true,
+   "pair_skew_info": [],
+   "by_corner": {
+    "tt": {
+     "pinflops": {
+      "n": 1856,
+      "min": 222.27,
+      "mean": 237.06,
+      "max": 249.08,
+      "spread": 26.81
+     },
+     "all": {
+      "n": 28986,
+      "min": 219.19,
+      "mean": 235.81,
+      "max": 251.58,
+      "spread": 32.39
+     },
+     "ck_errors": 0.0,
+     "pair_skew": {
+      "done": true,
+      "checks": {
+       "max": {
+        "n": 387288.0,
+        "worst_abs_ps": 24.79,
+        "bounded": false,
+        "worst_signed_ps": -24.79,
+        "worst_launch": "u_g_t_13_u_l8.hid3[0]$_DFF_P_",
+        "worst_capture": "u_g_t_13_u_l8.g_d[6].g_s3c.ql1[4]$_DFFE_PP_",
+        "worst_crpr_ps": 0.0,
+        "p99_raw_ps": 13.24,
+        "searched": 1.0,
+        "nopath": 0.0,
+        "verify_ps": 0.0
+       },
+       "min": {
+        "n": 387288.0,
+        "worst_abs_ps": 24.18,
+        "bounded": false,
+        "worst_signed_ps": 24.18,
+        "worst_launch": "u_g_t_13_u_l8.g_d[6].u_a/u_ca.g_r.r[60]$_DFF_P_",
+        "worst_capture": "u_g_t_13_u_l8.g_d[6].u_a/s1_small[0]$_DFF_P_",
+        "worst_crpr_ps": 0.0,
+        "p99_raw_ps": 15.82,
+        "searched": 1.0,
+        "nopath": 0.0,
+        "verify_ps": 0.0
+       }
+      },
+      "counts": {
+       "regs": 28986.0,
+       "no_clock_arrival": 0.0,
+       "data_pins": 28986.0,
+       "pairs": 387288.0,
+       "inter_clock": 0.0
+      },
+      "method": "tag",
+      "seconds": 54.0,
+      "measurement": "every same-clock register pair with a timing fan-in relation (exhaustive); worst damage CPPR-credited from the pair's own path end (exact unless bounded); p99 uncredited",
+      "tsv": "pair_skew.tsv"
+     }
+    },
+    "ff": {
+     "pinflops": {
+      "n": 1856,
+      "min": 175.39,
+      "mean": 188.67,
+      "max": 200.06,
+      "spread": 24.67
+     },
+     "all": {
+      "n": 28986,
+      "min": 172.49,
+      "mean": 187.48,
+      "max": 202.19,
+      "spread": 29.7
+     },
+     "ck_errors": 0.0,
+     "pair_skew": {
+      "done": true,
+      "checks": {
+       "max": {
+        "n": 387288.0,
+        "worst_abs_ps": 21.98,
+        "bounded": false,
+        "worst_signed_ps": -21.98,
+        "worst_launch": "u_g_t_13_u_l8.g_d[4].g_s3c.qbl[2]$_DFF_P_",
+        "worst_capture": "u_g_t_13_u_l8.g_d[4].g_s3c.ql0[10]$_DFFE_PP_",
+        "worst_crpr_ps": 0.0,
+        "p99_raw_ps": 11.85,
+        "searched": 1.0,
+        "nopath": 0.0,
+        "verify_ps": 0.0
+       },
+       "min": {
+        "n": 387288.0,
+        "worst_abs_ps": 22.17,
+        "bounded": false,
+        "worst_signed_ps": 22.17,
+        "worst_launch": "u_g_t_13_u_l8.g_d[6].u_a/u_ca.g_r.r[60]$_DFF_P_",
+        "worst_capture": "u_g_t_13_u_l8.g_d[6].u_a/s1_small[0]$_DFF_P_",
+        "worst_crpr_ps": 0.0,
+        "p99_raw_ps": 14.38,
+        "searched": 1.0,
+        "nopath": 0.0,
+        "verify_ps": 0.0
+       }
+      },
+      "counts": {
+       "regs": 28986.0,
+       "no_clock_arrival": 0.0,
+       "data_pins": 28986.0,
+       "pairs": 387288.0,
+       "inter_clock": 0.0
+      },
+      "method": "tag",
+      "seconds": 50.0,
+      "measurement": "every same-clock register pair with a timing fan-in relation (exhaustive); worst damage CPPR-credited from the pair's own path end (exact unless bounded); p99 uncredited",
+      "tsv": "pair_skew.tsv"
+     }
+    }
+   },
+   "problems": [],
+   "insertion_band_info": [],
+   "insertion_target_ps": null,
+   "insertion_bound": null
+  },
+  "sdc_lint": {
+   "verdict": "FAIL",
+   "mode": "derived (plan period 833, insertion from SDC vclk latency, tol 40, SDC contract 0/25)",
+   "errors": [
+    "forbidden / unknown SDC command (fail-closed): current_design kv3_head_eighth_e6",
+    "parse (fail-closed): set_clock_uncertainty: set_clock_uncertainty -setup 60.0000 clk [set_clock_uncertainty -setup 60.0000 clk]",
+    "parse (fail-closed): set_clock_uncertainty: set_clock_uncertainty -hold 25.0000 clk [set_clock_uncertainty -hold 25.0000 clk]",
+    "forbidden / unknown SDC command (fail-closed): set_propagated_clock [get_clocks {clk}]",
+    "parse (fail-closed): set_clock_uncertainty: set_clock_uncertainty -setup 60.0000 vclk [set_clock_uncertainty -setup 60.0000 vclk]",
+    "parse (fail-closed): set_clock_uncertainty: set_clock_uncertainty -hold 25.0000 vclk [set_clock_uncertainty -hold 25.0000 vclk]",
+    "parse (fail-closed): edge-specific uncertainty unsupported: set_clock_uncertainty -rise_from [get_clocks {clk}] -rise_to [get_clocks {vclk}]  -hold 12.5000 [set_clock_uncertainty -rise_from [get_clocks {clk}] -rise_to [get_clocks {vclk}]  -hold 12.5000]",
+    "parse (fail-closed): edge-specific uncertainty unsupported: set_clock_uncertainty -rise_from [get_clocks {clk}] -rise_to [get_clocks {vclk}]  -setup 30.0000 [set_clock_uncertainty -rise_from [get_clocks {clk}] -rise_to [get_clocks {vclk}]  -setup 30.0000]",
+    "parse (fail-closed): edge-specific uncertainty unsupported: set_clock_uncertainty -rise_from [get_clocks {clk}] -fall_to [get_clocks {vclk}]  -hold 12.5000 [set_clock_uncertainty -rise_from [get_clocks {clk}] -fall_to [get_clocks {vclk}]  -hold 12.5000]",
+    "parse (fail-closed): edge-specific uncertainty unsupported: set_clock_uncertainty -rise_from [get_clocks {clk}] -fall_to [get_clocks {vclk}]  -setup 30.0000 [set_clock_uncertainty -rise_from [get_clocks {clk}] -fall_to [get_clocks {vclk}]  -setup 30.0000]",
+    "parse (fail-closed): edge-specific uncertainty unsupported: set_clock_uncertainty -fall_from [get_clocks {clk}] -rise_to [get_clocks {vclk}]  -hold 12.5000 [set_clock_uncertainty -fall_from [get_clocks {clk}] -rise_to [get_clocks {vclk}]  -hold 12.5000]",
+    "parse (fail-closed): edge-specific uncertainty unsupported: set_clock_uncertainty -fall_from [get_clocks {clk}] -rise_to [get_clocks {vclk}]  -setup 30.0000 [set_clock_uncertainty -fall_from [get_clocks {clk}] -rise_to [get_clocks {vclk}]  -setup 30.0000]",
+    "parse (fail-closed): edge-specific uncertainty unsupported: set_clock_uncertainty -fall_from [get_clocks {clk}] -fall_to [get_clocks {vclk}]  -hold 12.5000 [set_clock_uncertainty -fall_from [get_clocks {clk}] -fall_to [get_clocks {vclk}]  -hold 12.5000]",
+    "parse (fail-closed): edge-specific uncertainty unsupported: set_clock_uncertainty -fall_from [get_clocks {clk}] -fall_to [get_clocks {vclk}]  -setup 30.0000 [set_clock_uncertainty -fall_from [get_clocks {clk}] -fall_to [get_clocks {vclk}]  -setup 30.0000]",
+    "parse (fail-closed): edge-specific uncertainty unsupported: set_clock_uncertainty -rise_from [get_clocks {vclk}] -rise_to [get_clocks {clk}]  -hold 12.5000 [set_clock_uncertainty -rise_from [get_clocks {vclk}] -rise_to [get_clocks {clk}]  -hold 12.5000]",
+    "parse (fail-closed): edge-specific uncertainty unsupported: set_clock_uncertainty -rise_from [get_clocks {vclk}] -rise_to [get_clocks {clk}]  -setup 30.0000 [set_clock_uncertainty -rise_from [get_clocks {vclk}] -rise_to [get_clocks {clk}]  -setup 30.0000]",
+    "parse (fail-closed): edge-specific uncertainty unsupported: set_clock_uncertainty -rise_from [get_clocks {vclk}] -fall_to [get_clocks {clk}]  -hold 12.5000 [set_clock_uncertainty -rise_from [get_clocks {vclk}] -fall_to [get_clocks {clk}]  -hold 12.5000]",
+    "parse (fail-closed): edge-specific uncertainty unsupported: set_clock_uncertainty -rise_from [get_clocks {vclk}] -fall_to [get_clocks {clk}]  -setup 30.0000 [set_clock_uncertainty -rise_from [get_clocks {vclk}] -fall_to [get_clocks {clk}]  -setup 30.0000]",
+    "parse (fail-closed): edge-specific uncertainty unsupported: set_clock_uncertainty -fall_from [get_clocks {vclk}] -rise_to [get_clocks {clk}]  -hold 12.5000 [set_clock_uncertainty -fall_from [get_clocks {vclk}] -rise_to [get_clocks {clk}]  -hold 12.5000]",
+    "parse (fail-closed): edge-specific uncertainty unsupported: set_clock_uncertainty -fall_from [get_clocks {vclk}] -rise_to [get_clocks {clk}]  -setup 30.0000 [set_clock_uncertainty -fall_from [get_clocks {vclk}] -rise_to [get_clocks {clk}]  -setup 30.0000]",
+    "parse (fail-closed): edge-specific uncertainty unsupported: set_clock_uncertainty -fall_from [get_clocks {vclk}] -fall_to [get_clocks {clk}]  -hold 12.5000 [set_clock_uncertainty -fall_from [get_clocks {vclk}] -fall_to [get_clocks {clk}]  -hold 12.5000]",
+    "parse (fail-closed): edge-specific uncertainty unsupported: set_clock_uncertainty -fall_from [get_clocks {vclk}] -fall_to [get_clocks {clk}]  -setup 30.0000 [set_clock_uncertainty -fall_from [get_clocks {vclk}] -fall_to [get_clocks {clk}]  -setup 30.0000]",
+    "parse (fail-closed): unsupported delay option: set_input_delay -40.0000 -clock [get_clocks {vclk}] -min -add_delay [get_ports {g_front_3_u_front__c_in[0]}] [set_input_delay -40.0000 -clock [get_clocks {vclk}] -min -add_delay [get_ports {g_front_3_u_front__c_in[0]}]]",
+    "parse (fail-closed): unsupported delay option: set_input_delay 166.6000 -clock [get_clocks {vclk}] -max -add_delay [get_ports {g_front_3_u_front__c_in[0]}] [set_input_delay 166.6000 -clock [get_clocks {vclk}] -max -add_delay [get_ports {g_front_3_u_front__c_in[0]}]]",
+    "parse (fail-closed): unsupported delay option: set_input_delay -40.0000 -clock [get_clocks {vclk}] -min -add_delay [get_ports {g_front_3_u_front__c_in[1]}] [set_input_delay -40.0000 -clock [get_clocks {vclk}] -min -add_delay [get_ports {g_front_3_u_front__c_in[1]}]]",
+    "parse (fail-closed): unsupported delay option: set_input_delay 166.6000 -clock [get_clocks {vclk}] -max -add_delay [get_ports {g_front_3_u_front__c_in[1]}] [set_input_delay 166.6000 -clock [get_clocks {vclk}] -max -add_delay [get_ports {g_front_3_u_front__c_in[1]}]]",
+    "parse (fail-closed): unsupported delay option: set_input_delay -40.0000 -clock [get_clocks {vclk}] -min -add_delay [get_ports {g_front_3_u_front__c_in[2]}] [set_input_delay -40.0000 -clock [get_clocks {vclk}] -min -add_delay [get_ports {g_front_3_u_front__c_in[2]}]]",
+    "parse (fail-closed): unsupported delay option: set_input_delay 166.6000 -clock [get_clocks {vclk}] -max -add_delay [get_ports {g_front_3_u_front__c_in[2]}] [set_input_delay 166.6000 -clock [get_clocks {vclk}] -max -add_delay [get_ports {g_front_3_u_front__c_in[2]}]]",
+    "parse (fail-closed): unsupported delay option: set_input_delay -40.0000 -clock [get_clocks {vclk}] -min -add_delay [get_ports {g_front_3_u_front__c_in[3]}] [set_input_delay -40.0000 -clock [get_clocks {vclk}] -min -add_delay [get_ports {g_front_3_u_front__c_in[3]}]]",
+    "parse (fail-closed): unsupported delay option: set_input_delay 166.6000 -clock [get_clocks {vclk}] -max -add_delay [get_ports {g_front_3_u_front__c_in[3]}] [set_input_delay 166.6000 -clock [get_clocks {vclk}] -max -add_delay [get_ports {g_front_3_u_front__c_in[3]}]]",
+    "parse (fail-closed): unsupported delay option: set_input_delay -40.0000 -clock [get_clocks {vclk}] -min -add_delay [get_ports {g_front_3_u_front__e_in[0]}] [set_input_delay -40.0000 -clock [get_clocks {vclk}] -min -add_delay [get_ports {g_front_3_u_front__e_in[0]}]]",
+    "parse (fail-closed): unsupported delay option: set_input_delay 166.6000 -clock [get_clocks {vclk}] -max -add_delay [get_ports {g_front_3_u_front__e_in[0]}] [set_input_delay 166.6000 -clock [get_clocks {vclk}] -max -add_delay [get_ports {g_front_3_u_front__e_in[0]}]]",
+    "parse (fail-closed): unsupported delay option: set_input_delay -40.0000 -clock [get_clocks {vclk}] -min -add_delay [get_ports {g_front_3_u_front__e_in[10]}] [set_input_delay -40.0000 -clock [get_clocks {vclk}] -min -add_delay [get_ports {g_front_3_u_front__e_in[10]}]]",
+    "parse (fail-closed): unsupported delay option: set_input_delay 166.6000 -clock [get_clocks {vclk}] -max -add_delay [get_ports {g_front_3_u_front__e_in[10]}] [set_input_delay 166.6000 -clock [get_clocks {vclk}] -max -add_delay [get_ports {g_front_3_u_front__e_in[10]}]]",
+    "parse (fail-closed): unsupported delay option: set_input_delay -40.0000 -clock [get_clocks {vclk}] -min -add_delay [get_ports {g_front_3_u_front__e_in[11]}] [set_input_delay -40.0000 -clock [get_clocks {vclk}] -min -add_delay [get_ports {g_front_3_u_front__e_in[11]}]]",
+    "parse (fail-closed): unsupported delay option: set_input_delay 166.6000 -clock [get_clocks {vclk}] -max -add_delay [get_ports {g_front_3_u_front__e_in[11]}] [set_input_delay 166.6000 -clock [get_clocks {vclk}] -max -add_delay [get_ports {g_front_3_u_front__e_in[11]}]]",
+    "parse (fail-closed): unsupported delay option: set_input_delay -40.0000 -clock [get_clocks {vclk}] -min -add_delay [get_ports {g_front_3_u_front__e_in[12]}] [set_input_delay -40.0000 -clock [get_clocks {vclk}] -min -add_delay [get_ports {g_front_3_u_front__e_in[12]}]]",
+    "parse (fail-closed): unsupported delay option: set_input_delay 166.6000 -clock [get_clocks {vclk}] -max -add_delay [get_ports {g_front_3_u_front__e_in[12]}] [set_input_delay 166.6000 -clock [get_clocks {vclk}] -max -add_delay [get_ports {g_front_3_u_front__e_in[12]}]]",
+    "parse (fail-closed): unsupported delay option: set_input_delay -40.0000 -clock [get_clocks {vclk}] -min -add_delay [get_ports {g_front_3_u_front__e_in[13]}] [set_input_delay -40.0000 -clock [get_clocks {vclk}] -min -add_delay [get_ports {g_front_3_u_front__e_in[13]}]]",
+    "parse (fail-closed): unsupported delay option: set_input_delay 166.6000 -clock [get_clocks {vclk}] -max -add_delay [get_ports {g_front_3_u_front__e_in[13]}] [set_input_delay 166.6000 -clock [get_clocks {vclk}] -max -add_delay [get_ports {g_front_3_u_front__e_in[13]}]]"
+   ],
+   "n_errors": 2800,
+   "sdc": "/srv/opentallas-scratch2/claude/KV-HGHI-E6VIEW/e6/6_final.sdc",
+   "sdc_source": "arg"
+  },
+  "face_guard": {
+   "verdict": "NOT RUN",
+   "reason": "no synthesized netlist (1_synth.v / 1_2_yosys.v) in the routed base"
+  },
+  "drc": {
+   "verdict": "NOT RUN",
+   "count": null,
+   "source": null
+  },
+  "antenna": {
+   "verdict": "NOT RUN",
+   "count": null,
+   "source": null
+  },
+  "pg": {
+   "verdict": "PASS",
+   "open_terms": 0,
+   "pg_terms": 732786,
+   "first": null
+  },
+  "latch_swap": {
+   "verdict": "NOT RUN",
+   "reason": "no synthesized and routed (6_final.v) netlist pair"
+  }
+ },
+ "reasons": [
+  "drc: NOT RUN"
+ ],
+ "verdict": "NOT SIGNED",
+ "legacy_verdict": "NOT SIGNED",
+ "legacy_reasons": [
+  "hold_ff: FAIL WNS +7.32 ps, 0 endpoints; FAIL_SIGNOFF ff_ref_missing: no per-corner FF insertion reference (ff_vclk sdc: FF hold timed against the single SDC/TT IO vclk latency; measured FF pin-register mean 188.7 ps); regenerate the kit with the per-corner binding",
+  "sdc_lint: FAIL 2800 errors (first: forbidden / unknown SDC command (fail-closed): current_design kv3_head_eighth_e6)",
+  "face_guard: NOT RUN (no synthesized netlist (1_synth.v / 1_2_yosys.v) in the routed base)",
+  "drc: NOT RUN",
+  "antenna: NOT RUN"
+ ],
+ "advisories": [
+  "antenna: NOT RUN",
+  "face_guard: NOT RUN",
+  "latch_swap: NOT RUN",
+  "sdc_lint: FAIL"
+ ],
+ "profile": "minimal",
+ "profile_gates": {
+  "drc": "NOT RUN",
+  "setup_tt": "PASS",
+  "hold_ff": "PASS"
+ },
+ "internal_hold": {
+  "schema": "opentallas.internal_ff_hold.v1",
+  "complete": true,
+  "wns_ps": 0.0,
+  "violators": 0,
+  "source": "corners.ff.std_min_start.core_wns (complete internal census)",
+  "reason": null
+ },
+ "achieved_period_ps": 833.0,
+ "setup_within_tolerance": false,
+ "die_period_ps": 833.0,
+ "profile_rule": "R-MINIMAL + R-PERIOD (OWNER 2026-11-13)",
+ "flow_tag": "UNRESOLVED"
+}

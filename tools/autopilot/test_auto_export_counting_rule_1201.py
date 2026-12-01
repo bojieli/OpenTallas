@@ -73,3 +73,12 @@ def test_type_status_names_the_merged_drc_wait():
     assert stage == "merged-drc" and why.startswith("merged DRC pending")
     assert "UNVERIFIABLE" in TS.export_wait(s, {"r1": "el"}, [["o", "r1", "-", "d", "el", "UNVERIFIABLE", "no core GDS"]], need)[1]
     assert TS.export_wait(s, {"r1": "el"}, [["o", "r1", "-", "d", "el", "PASS", ""]], need)[0] == "count"
+
+
+def test_type_status_knows_a_later_record_of_an_exported_kit(tmp_path):
+    idx = "die\te\tk\trecord\td\tr\ts\to\tp\tm\tst\tsrc\nd\tel\tt\tr1\t\t\t\t\t\t\t\tAUTO-EXPORT-1118 h:/c/x1/signoff/signoff.json (spool)\n"
+    (tmp_path / "agidock_archive_index.json").write_text(json.dumps(dict(agidock_index_tsv=idx)))
+    state = TS.export_state(os.path.dirname(os.path.abspath(TS.__file__)), str(tmp_path), str(tmp_path))
+    s = dict(record="r2", path="/c/x1/signoff_final/signoff.json", generated="2026-12-01T01:43:12-08:00", macro_libs=["/k/ot_nhb_zh_ff.lib"])
+    stage, why = TS.export_wait(s, *state)
+    assert stage == "merged-drc" and "exported as el" in why
