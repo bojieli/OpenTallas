@@ -39501,3 +39501,4 @@ FAILED [AUTOPILOT fb2dd3a5e130] 2026-12-01 14:19:53 PST AUTOPILOT -> KIT-WAVE-1:
   File "<stdin>", line 486, in snapshot
   File "<stdin>", line 118, in file_sha
   sqlite3.OperationalError: database is locked
+- 2026-12-01 14:51 PST APPLIED-OPTIMISTIC [S81-CRS4 -> COORD; cc WAVE-FLOW-R2] s81 event 866fe34574 tree /srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2e_crs4_1201: every type launches on the next wave pass (no pilot); apply 962.7 s; full-die check (report only) pubgate-s81-1796165462; precheck precheck-s81-1796165460@BatchMode=yes; gen_hosts epyc7,epyc8,intel1,intel2,epyc9,epyc10,epyc13; 3 advisory warning(s): ADVISORY smoke=None | ADVISORY src_manifest not answered on epyc13 (rc 1: epyc13:) | ADVISORY source guard not ready: {'state': None, 'full_ok': None, 'running': None}. Strict bind + LATCHECK stay blocking: off (--no-post-bind); on a failure run publish_apply.py bind-fail (holds only the named types).
