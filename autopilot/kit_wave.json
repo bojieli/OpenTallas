@@ -278,8 +278,8 @@
    "live_claim_h": 0.25,
    "pilot_mode": "queue",
    "hold_items": {
-    "kv3_hub_C": "KV-HUB private route kit (rt 428d73d41b45) live for this type: no wave duplicate (KV-HUB request 12-01 00:10); release on its place verdict. owner=KV-INT-R4 eta=2026-12-01 03:00",
-    "kv3_hub_Wo": "KV-HUB private route kit (rt 428d73d41b45) live for this type: no wave duplicate (KV-HUB request 12-01 00:10); release on its place verdict. owner=KV-INT-R4 eta=2026-12-01 03:00",
+    "kv3_hub_C": "hub_C KV-HUB private kit (epyc9 kvhub-hub-C-b-1130) still in 2_1 floorplan-final at 02:45 (openroad 100% CPU; this step took 2.2-3.2 h on earlier hub_C kits): no verdict yet, no wave duplicate. owner=KV-INT-R4 eta=2026-12-01 06:00",
+    "kv3_hub_Wo": "MEASURED BLOCKER hub_Wo: private place probe 12-01 (rt 428d73d41b4, epyc7 kv3_hub_Wo_1130234632) legal but TT post-DP setup -1456 ps (TNS -629 ns): o_astk_WN ctl_ap output-pin registers 2.1 ns of buffering from the port; a rebuild on the same form repeats it. Release with a form that seats those registers at their pins. owner=KV-INT-R4 eta=2026-12-01 12:00",
     "kv3_hub_Ei": "KV-HUB private route kit (rt 428d73d41b45) live for this type: no wave duplicate (KV-HUB request 12-01 00:10); release on its place verdict. owner=KV-INT-R4 eta=2026-12-01 03:00"
    },
    "work_root": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave",
