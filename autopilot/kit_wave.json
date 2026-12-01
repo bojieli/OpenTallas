@@ -30,8 +30,8 @@
    "kit_rtl": {
     "mode": "bind",
     "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
-    "bind_out": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130210956/_postbind/out",
-    "note": "C2+LOCKUP close-gate plan and exact 9cd whole-die bind"
+    "bind_out": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_bind_0f577ea58aef_1201/_postbind/out",
+    "note": "C2+LOCKUP plan c0d7e4edb5e9, whole-die strict bind on rt 0f577ea58aef (12-01)"
    },
    "gen_args": [
     "--hold-ff-margin",
