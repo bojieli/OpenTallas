@@ -47,7 +47,10 @@ def complete_top(text,plan,stages):
     if not used<=set(wires):raise ValueError('START reset provider has unknown export wire')
     unused=[dict(part=k[0],port=k[1],reason='uniform type export unused on this instance; actual raw registered Q') for k in sorted(set(wires)-used)]
     outs={o['net'] for o in stages['die_outputs']};decl=''
+    # every clock tap of the provider: one per stage plus one per die reset relay of a stage (start_tree_resolve); an
+    # unclocked reset relay holds its stage in reset and that part never gets START
     clocks=[s['clock_port'] for s in stages['stages']]
+    clocks+=[f"t_st_{r['id']}__clk" for s in stages['stages'] for r in s.get('reset_relays',())]
     h=re.search(r'(?m)^module \w+ \(\n.*?\n\);',text,re.S)
     if h:
         # Native gen_rtl ANSI header: remove only these exact old external
@@ -108,7 +111,7 @@ def main():
     report=dict(types=count,uniform_raw_exports=aliases,reused_type_raw_outputs=reused,retained_origin_export_copy_types=a.origin_export_copy,reset_inputs=len(stages['reset_ports']),
         connected_start_outputs=len(stages['die_outputs']),unused_uniform_exports=spares,
         observer=observer,observer_rtl_sha256=hashlib.sha256(observer_text.encode()).hexdigest(),
-        stage_clock_ports=len(stages['stages']),physical_clock_groups=len(set(side['count_aligned']['frame_clock_regions'].values())),
+        stage_clock_ports=len(stages['stages'])+sum(len(s.get('reset_relays',())) for s in stages['stages']),physical_clock_groups=len(set(side['count_aligned']['frame_clock_regions'].values())),
         scope='SOURCE ASSEMBLY: full leaf-header bind/LEC, real clock assembly, physical reset phase, and token pass NOT RUN',
         added_boot_cycles=stages['root_settle_guard']['added_boot_cycles'],added_steady_cycles=0)
     (out/'report.json').write_text(json.dumps(report,indent=1)+'\n');print(json.dumps({k:v for k,v in report.items() if k!='unused_uniform_exports'}))

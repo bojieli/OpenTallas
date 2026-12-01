@@ -154,3 +154,13 @@ END DESIGN""")
     assert m.free(0, 0)                      # placement blockage and M8 reservation: not column blockers
     assert not m.free(5832, 0)               # M7 obstruction under the whole body
     assert m.d["stats"]["obstructions"] == 1
+
+
+def test_flop_sized_body(tmp_path):
+    # a 1.08 um die DFF bay (3 via columns) fits left of the INV where the 1.62 um clock cell does not
+    build = make(tmp_path)
+    clock, flop = build("stack"), build("stack", columns=3, body_w=1080)
+    assert flop.body == (1080, 270)
+    assert flop.free(2700 - 1080, 0) and not clock.free(2700 - 1080, 0)
+    assert not flop.free(2700 - 1080 + 54, 0)
+

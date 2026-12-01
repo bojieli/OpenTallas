@@ -30,6 +30,19 @@ class NonAnsiPorts(unittest.TestCase):
         self.assertIn("clk_region_a = clk", tb)
 
 
+class Feeds(unittest.TestCase):
+    def test_split_wire_leg_is_one_transport(self):
+        plan = dict(partitions=[dict(name="w", type="tw"), dict(name="n", type="tn"), dict(name="k", type="tk")],
+                    partition_types=dict(tw=dict(contents=[dict(inst="u_f", module="ot_dp_feed",
+                                                                bind=dict(d="bus:i0", q="bus:o0_p"))]), tn={}, tk={}))
+        rows = [dict(idx=0, id="up", src="k", sbus="o", dst="w", dbus="i0", cycles=6),
+                dict(idx=1, id="L1", src="w", sbus="o0_p", dst="n", dbus="i_p", cycles=2),
+                dict(idx=2, id="x", src="k", sbus="a", dst="n", dbus="b", cycles=3)]
+        got = M.compose_feeds(plan, rows)
+        self.assertEqual([r["id"] for r in got], ["L1", "x"])
+        self.assertEqual((got[0]["src"], got[0]["sbus"], got[0]["cycles"], got[0]["composed"]), ("k", "o", 8, ["up", "L1"]))
+
+
 class Phases(unittest.TestCase):
     def _bind(self, d_hi=150.0):
         import json, tempfile
