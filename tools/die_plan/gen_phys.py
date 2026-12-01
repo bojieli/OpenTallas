@@ -22,6 +22,7 @@ routing of the clock spine and the abutment nets only, then a die STA script ove
 SPEF (sta_die.tcl): timing paths through the face boundary flops.
 """
 import hashlib as _hashlib
+import gzip
 import json
 import math
 import os
@@ -8618,6 +8619,11 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
                         # it along, so the kit's merged-GDS DRC can check the routed parent against the real core metal
                         if lst is mlef and f.with_suffix(".gds").is_file():
                             shutil.copyfile(f.with_suffix(".gds"), kd / "macros" / f.with_suffix(".gds").name)
+                        elif lst is mlef and f.with_suffix(".gds.gz").is_file():      # large core GDS is published compressed
+                            with gzip.open(f.with_suffix(".gds.gz"), "rb") as zi, open(kd / "macros" / f.with_suffix(".gds").name, "wb") as zo:
+                                shutil.copyfileobj(zi, zo)
+                        if lst is mlef and f.with_suffix(".gds.json").is_file():      # names the memories nested in the core GDS
+                            shutil.copyfile(f.with_suffix(".gds.json"), kd / "macros" / f.with_suffix(".gds.json").name)
                     if lst is mlib:
                         # Keep per-corner timing views beside the declared TT view.
                         # signoff.py selects TT/FF by filename; ORFS still uses only

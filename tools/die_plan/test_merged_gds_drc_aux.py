@@ -254,3 +254,11 @@ def test_n4_legacy_dir_pass_is_not_bound(tmp_path):
     (tmp_path / "parent_cells.json").write_text(json.dumps({"hard_core_insts": [{"master": "core", "bbox": [0, 0, 10, 10]}], "dbu": 0.00025}))
     M.verdict(argparse.Namespace(out=str(tmp_path)))
     assert json.loads((tmp_path / "verdict.json").read_text())["verdict"] == "NOT-BOUND"
+
+
+def test_nested_generated_memories_are_allow_empty_only(tmp_path):
+    import merged_gds_drc as M
+    g = tmp_path / "core.gds"
+    assert M.nested_memories(g) == []
+    (tmp_path / "core.gds.json").write_text('{"empty_cells": ["ot_sram_1r1w2c_256x64_m1", "ot_rom_x", "BUFx2", "ot_phy"]}')
+    assert M.nested_memories(g) == ["ot_rom_x", "ot_sram_1r1w2c_256x64_m1"]
