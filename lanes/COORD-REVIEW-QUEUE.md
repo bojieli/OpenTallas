@@ -39581,3 +39581,5 @@ FAILED [AUTOPILOT e18d60fbc7a2] 2026-12-01 15:01:29 PST AUTOPILOT -> KIT-WAVE-3:
   [redirect] KV-OWN-HG-R2 -> KV-INT-R3 (chain end KV-OWN-HG-R3 is dead per LIVE-LANES.tsv; die integrator)
   [redirect] KV-OWN-HG-R2 -> KV-OWN-HG-R3 (stood down; chain KV-OWN-HG-R2 > KV-OWN-HG-R3)
 - 2026-12-01 15:08 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays a7b85d871691: RuntimeError: /srv/opentallas-scratch2/claude/rt: 50 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+- 2026-12-01 15:08 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> KV-OWN-HUB-R2, KV-INT-R3; cc FP-CONVERGE-KV] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): KV kv3_hub_Ei PLACE-GP 124h35m epyc12:/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-r6-publish-1125/private/KV-OWN-HUB-R2/kv3_hub_Ei_1125213935/gen/kv3_hub_Ei/vis_review/place-gp-1126-1030PST
+  [redirect] KV-OWN-HUB-R2 -> KV-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
