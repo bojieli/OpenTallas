@@ -7,3 +7,4 @@
   a=json.load(open('/srv/opentallas-scratch2/claude/S81-COLROUTE-R0/row/latcheck.json'))['summary'];b=json.load(open('/srv/opentallas-scratch2/claude/S81-FORMG2/rund2/latcheck.json'))['summary']
   ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
   FileNotFoundError: [Errno 2] No such file or directory: '/srv/opentallas-scratch2/claude/S81-COLROUTE-R0/row/latcheck.json'; topology dry PASS 59 / 59 failed [] skipped {}
+- 2026-12-01 03:36 PST LAUNCH [S81-COLROUTE-R0 -> S81-COLROUTE, S81-FORMG2, S81-CRS4] private proof col_h9_r0_p4__t1__cl8ef405e8__pv91095415 on FormG2d2 + r0 seat row, goal route: unit s81colr0-col-h9-r0-p4-1201 (epyc8), host/work epyc8 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/bd45c5abbe/private/S81-COLROUTE-R0/col_h9_r0_p4__t1__cl8ef405e8__pv91095415_1201113452, spec /srv/opentallas-scratch2/claude/S81-COLROUTE-R0/spec_col_h9_r0_p4/spec.json
