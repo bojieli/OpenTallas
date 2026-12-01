@@ -7429,14 +7429,39 @@ _FSM_NONE_BY_MODULE = ((re.compile(r"^\s*module\s+ot_s81ph_link_gbx\w*\b", re.M)
                        (re.compile(r"^\s*module\s+ot_dsrom_mtp_seq\w*\b", re.M), ("st", "ek")),)
 
 
-def replica_keep_wires(rtl_dir, extra=None, stations=None):
+def relay_keep_modules(P, t, env=None):
+    """RELAY-KEEP (KVT-REPLKEEP 12-01, opt-in, default off = byte-identical kits): the relay modules whose for-loop stage
+    registers join OT_KEEP_WIRES.  GEN env OT_RELAY_KEEP (kit-wave item_env) wins: 1 = replica_keep.RELAY_MODS, 0 / off =
+    none, else module names (commas or spaces).  Unset: per type `relay_keep`, else the plan-level `relay_keep`
+    (true = RELAY_MODS, a list of module names, false / absent = none).  -> tuple of module names"""
+    raw = getattr(P, "raw", None) or {}
+    v = str(env or "").strip()
+    if not v:
+        tv = (t or {}).get("relay_keep")
+        v = raw.get("relay_keep") if tv is None else tv
+    if v is True or str(v).strip().lower() in ("1", "true", "yes", "on"):
+        import replica_keep as _RK
+        return tuple(_RK.RELAY_MODS)
+    if v in (None, False) or str(v).strip().lower() in ("", "0", "false", "no", "off"):
+        return ()
+    names = v if isinstance(v, (list, tuple)) else str(v).replace(",", " ").split()
+    bad = [n for n in names if not re.fullmatch(r"[A-Za-z_]\w*", str(n))]
+    if bad:
+        raise ValueError(f"relay_keep / OT_RELAY_KEEP: not a module name: {bad}")
+    return tuple(names)
+
+
+def replica_keep_wires(rtl_dir, extra=None, stations=None, relay=()):
     """MERGE-CENSUS 11-15 (FABLE-GENBUG G5): OT_KEEP_WIRES entries for the port-staging registers of every module the kit
     instantiates more than once (replica_keep.derive: `Module:reg`), then the per-item env names (commas or spaces),
-    de-duplicated in order.  OT_REPLICA_KEEP=0 omits the derived part (the env names stay)."""
+    de-duplicated in order.  OT_REPLICA_KEEP=0 omits the derived part (the env names stay).  relay (relay_keep_modules,
+    opt-in): also the for-loop stage registers of those relay modules (replica_keep.loop_regs)."""
     names = []
     if os.environ.get("OT_REPLICA_KEEP", "1").strip() != "0":
         import replica_keep as _RK
         names.extend(_RK.derive(rtl_dir))
+        if relay:
+            names.extend(_RK.loop_regs(rtl_dir, relay))
         # FABLE-FIX-S81-LEAF 11-18: the bound module's plan stations (istations.tcl is_place) fold the same way
         names.extend(_RK.station_regs(rtl_dir, stations))
         # C-CS-BANK-UNSEATED 11-29: ... and the per-lane CS banks of the lanes without a station
@@ -8783,7 +8808,8 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     fsm_wires = fsm_none_wires(kd / "rtl", os.environ.get("OT_FSM_NONE_WIRES"))
     keep_wires = replica_keep_wires(kd / "rtl", os.environ.get("OT_KEEP_WIRES"),
                                     stations=[Path(f).parent / n for f in rtl_files[:1]
-                                              for n in (str(t.get("module", "")) + ".istations.tcl", "istations.tcl")])
+                                              for n in (str(t.get("module", "")) + ".istations.tcl", "istations.tcl")],
+                                    relay=relay_keep_modules(P, t, os.environ.get("OT_RELAY_KEEP")))
     keep_modules = keep_duplicate_modules(P, t, kd / "rtl", os.environ.get("OT_KEEP_MODULES"))
     pins = type_pins(P, tn)
     if landing_ff and _cland_pinslot(P.budgets, tn, cland_pinslot):
