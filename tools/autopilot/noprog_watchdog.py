@@ -2744,7 +2744,20 @@ def fallback_review_root(tag, roots=None):
     return os.path.join(STATE_DIR, tag)
 
 
-def smell_render(work, kit, stage, image, rid, summary, now=None, popen=subprocess.Popen, tools_roots=None, odb=None, tag="smell_review", nice=False, snapshot=False):
+def _detach_popen(argv, **kw):
+    """detach.Popen: its own systemd unit when this process is a service (whose cgroup is killed when it ends); a copied-out file uses Popen"""
+    import subprocess
+    for here in (os.path.dirname(os.path.abspath(__file__)), os.path.expanduser("~/.local/lib/noprog")):   # the action copy runs from ~/.local/bin
+        if here not in sys.path:
+            sys.path.append(here)
+    try:
+        import detach
+    except ImportError:
+        return subprocess.Popen(argv, **kw)
+    return detach.Popen(argv, **kw)
+
+
+def smell_render(work, kit, stage, image, rid, summary, now=None, popen=None, tools_roots=None, odb=None, tag="smell_review", nice=False, snapshot=False):
     """HOST half of (a): render the kit's CURRENT DB through the existing render_review.sh (an ot-run --direct job, 2 threads, read-only on the kit).
     Review output lives next to the kit, or on the same scratch volume outside an ephemeral spill job.  -> (status, review_dir).
     The existing tool draws floorplan + density and, when the kit has a sign-off STA log, the failing-path overlay; it has no congestion heatmap, so the GRT
@@ -2816,7 +2829,7 @@ def smell_render(work, kit, stage, image, rid, summary, now=None, popen=subproce
         argv = ["nice", "-n", "10"] + argv
     try:
         with open(os.path.join(rev, "render.log"), "w") as lg:
-            popen(argv, stdout=lg, stderr=subprocess.STDOUT, start_new_session=True, stdin=subprocess.DEVNULL)
+            (popen or _detach_popen)(argv, stdout=lg, stderr=subprocess.STDOUT, start_new_session=True, stdin=subprocess.DEVNULL)
     except OSError as e:
         return f"launch-failed: {e}", rev
     return "rendering", rev
@@ -3020,7 +3033,7 @@ def host_unfit(paths=("/", "/srv/opentallas-scratch2"), statvfs=os.statvfs, drai
     return ""
 
 
-def pp_launch(item, state_dir, now, popen=subprocess.Popen, roots=None):
+def pp_launch(item, state_dir, now, popen=None, roots=None):
     """HOST: run the post-placement review kit (post_place_review.py: ideal-clock top-50 paths, density, RUDY, flight lines, macro/PG overlay -> <kit>/review/) for one queued item,
     nice 10, only while no other render of this host runs.  -> 'launched' | 'no-driver' | 'failed: ...'"""
     bad = host_unfit()
@@ -3031,7 +3044,7 @@ def pp_launch(item, state_dir, now, popen=subprocess.Popen, roots=None):
         return "no-driver"
     argv = ["nice", "-n", "10", "python3", "-I", drv, "--kit", item["kit"], "--odb", item["odb"], "--image", item.get("image", ""), "--id", item.get("id", "x")]
     try:
-        pr = popen(argv, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True, stdin=subprocess.DEVNULL)
+        pr = (popen or _detach_popen)(argv, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True, stdin=subprocess.DEVNULL)
     except OSError as e:
         return f"failed: {e}"
     os.makedirs(state_dir, exist_ok=True)
@@ -3093,7 +3106,7 @@ def vis_pass(rows, state, state_dir, now, render=smell_render, pp=None):
         for cp, odb, key in vis_candidates(r["work"], done):
             box = {}
             def popen(argv, **kw):
-                pr = subprocess.Popen(argv, **kw)
+                pr = _detach_popen(argv, **kw)
                 box["pid"] = pr.pid
                 return pr
             status, rev = render(r["work"], r.get("kit") or r["work"], cp.lower(), r.get("image", ""), (r.get("container") or "x")[:40], [f"checkpoint {cp}"], now=now,

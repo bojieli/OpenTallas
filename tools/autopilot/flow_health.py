@@ -311,7 +311,7 @@ def ot_run_drift_section(blob=None, wrapper=WRAPPER, host=os.uname().nodename):
             "\t".join([host, path or "-", state, str(n)])]
 
 
-NOPROG_FILES = ("noprog_watchdog.py", "noprog_stage.py")
+NOPROG_FILES = ("detach.py", "noprog_watchdog.py", "noprog_stage.py")
 NOPROG_DIR = "~/.local/lib/noprog"
 NOPROG_HOSTS = ("intel2", "intel1", "epyc2", "epyc7", "epyc8", "epyc9", "epyc10", "epyc13")
 SHA_PY = r"""

@@ -12,6 +12,7 @@
   5 export    auto_export.py enqueue of the signed-off kit.
 Every refusal names the inconsistent input and happens before the first multi-hour stage."""
 import argparse
+import functools
 import json
 import os
 import re
@@ -24,6 +25,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import build_graph as G  # noqa: E402
+import detach  # noqa: E402
 
 AP_DIR = Path(os.environ.get("AP_DIR") or (Path.home() / "coord" / "autopilot"))
 RT_ROOT = Path(os.environ.get("OT_RT_ROOT") or "/srv/opentallas-scratch2/claude/rt")
@@ -261,7 +263,7 @@ def _home(p, eff, tree):
     return swap_prefix(p, eff["tree"], tree) if p and eff and eff.get("tree") else p
 
 
-def wave_rebind(cfg, die, st, lane="KIT-WAVE", now=None, run=sh, popen=None, alive=_alive, rt=None, emit_j="auto", mem="96"):
+def wave_rebind(cfg, die, st, lane="KIT-WAVE", now=None, run=sh, popen=None, alive=None, rt=None, emit_j="auto", mem="96"):
     """kit_wave tick, die option auto_bind: the wave rows of `die` are BIND-STALE (KIT_TOPOLOGY_BIND_STALE preflight / stage, R8_STALE)
     on the die's own tree and plan.  Instead of waiting for a hand-run bind: make the die's bind fresh with the ot-build bind stage
     and hand its OUT back.  One call per tick, never blocks on the bind:
@@ -273,12 +275,17 @@ def wave_rebind(cfg, die, st, lane="KIT-WAVE", now=None, run=sh, popen=None, ali
     State is kept in st["auto_bind"][die] (the wave state file)."""
     now = time.time() if now is None else float(now)
     rec = st.setdefault("auto_bind", {}).get(die) or {}
+
+    def running(r):
+        if alive is not None:
+            return alive(r.get("pid"))
+        return detach.unit_alive(r["unit"]) if r.get("unit") else _alive(r.get("pid"))
     try:
         r = resolve(cfg, die)
         rt_dir = Path(os.path.realpath(RT_ROOT / (rt or die_rt(cfg, die) or "current")))
         key = "|".join([r["tree"], r["plan"], str(r["asbuilt"]), json.dumps(r["env"], sort_keys=True), str(rt_dir)])
         if rec.get("key") != key:
-            if rec.get("state") in ("STARTED", "RUNNING") and alive(rec.get("pid")):
+            if rec.get("state") in ("STARTED", "RUNNING") and running(rec):
                 # COORD 11-22: at most ONE auto rebind per die at a time.  The inputs moved while a bind runs: let it end (its
                 # verdict is for the old inputs and is dropped), then the next tick starts the bind of the new inputs
                 rec.update(state="RUNNING", superseded=True)
@@ -286,10 +293,13 @@ def wave_rebind(cfg, die, st, lane="KIT-WAVE", now=None, run=sh, popen=None, ali
                 return dict(rec, why="inputs changed while a rebind runs; the next rebind starts when it ends (cap 1 per die)")
             rec = {"key": key}
         if rec.get("state") in ("STARTED", "RUNNING"):
-            if alive(rec.get("pid")):
+            if running(rec):
                 rec["state"] = "RUNNING"
                 st["auto_bind"][die] = rec
                 return dict(rec)
+            if rec.get("superseded"):                      # its verdict (if any) is not for these inputs: probe them now
+                rec = {"key": key}
+        if rec.get("state") in ("STARTED", "RUNNING"):
             try:
                 eff = parse_bind(Path(rec["log"]).read_text(errors="replace"))
             except OSError:
@@ -322,18 +332,26 @@ def wave_rebind(cfg, die, st, lane="KIT-WAVE", now=None, run=sh, popen=None, ali
             rec.setdefault("stale_since", now)
             rec.update(state="WAITING", host=host, t=now, why=f"bind stale; the plan lane's own bind has until "
                        f"{time.strftime('%H:%M', time.localtime(float(rec['stale_since']) + AUTO_BIND_GRACE_S))} before an auto rebind starts")
+        elif rc == 3 and eff and popen is None and detach.in_service() and detach.unit_alive(f"ot-autobind-{die}"):
+            rec.update(state="RUNNING", unit=f"ot-autobind-{die}", superseded=True, t=now,
+                       why=f"unit ot-autobind-{die} is already running (cap 1 per die)")
         elif rc == 3 and eff:
             cmd = bind_job(r, host, rt_dir, out_root, lane, emit_j, mem, [], run=run)
             lf = AP_DIR / "auto_bind" / f"{die}_{time.strftime('%m%d%H%M%S', time.localtime(now))}.log"
             lf.parent.mkdir(parents=True, exist_ok=True)
             with open(lf, "w") as f:
-                p = (popen or subprocess.Popen)(cmd, stdout=f, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
-                                                start_new_session=True, env=dict(os.environ, OT_LANE=lane))
+                # its own unit: autopilot.service is oneshot, a child left in its cgroup is SIGTERMed when the tick ends
+                spawn = popen or functools.partial(detach.Popen, unit=f"ot-autobind-{die}")
+                p = spawn(cmd, stdout=f, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
+                          start_new_session=True, env=dict(os.environ, OT_LANE=lane))
+            rec.pop("unit", None)
+            if getattr(p, "unit", None):
+                rec["unit"] = p.unit
             rec.update(state="STARTED", pid=p.pid, log=str(lf), host=host, t=now,
                        why="; ".join(ln.split("STALE", 1)[1].strip()[:160] for ln in text.splitlines() if " STALE " in ln)[:500])
         else:
             rec.update(state="FAILED", why=" | ".join(ln.strip() for ln in text.splitlines() if ln.strip())[-600:], t=now)
-    except G.BuildError as e:
+    except (G.BuildError, OSError) as e:
         rec.update(state="FAILED", why=str(e)[:600], t=now)
     st["auto_bind"][die] = rec
     return dict(rec)

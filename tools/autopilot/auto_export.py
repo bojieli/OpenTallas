@@ -1148,11 +1148,24 @@ def view_packs(a=None, state=None, one=view_pack_one):
     return 0
 
 
+def _detach_popen(argv, **kw):
+    """detach.Popen: its own systemd unit when this process is a service (whose cgroup is killed when it ends); a copied-out file uses Popen"""
+    import subprocess
+    here = os.path.dirname(os.path.abspath(__file__))
+    if here not in sys.path:
+        sys.path.append(here)
+    try:
+        import detach
+    except ImportError:
+        return subprocess.Popen(argv, **kw)
+    return detach.Popen(argv, **kw)
+
+
 def start_view_packs():
     """detached worker (the drain never waits for a cut); off with OT_VIEWPACK=0 and under pytest"""
     if os.environ.get('OT_VIEWPACK', '1') == '0' or 'PYTEST_CURRENT_TEST' in os.environ:
         return None
-    return subprocess.Popen([sys.executable, '-I', os.path.abspath(__file__), 'view-packs'], start_new_session=True, stdin=subprocess.DEVNULL,
+    return _detach_popen([sys.executable, '-I', os.path.abspath(__file__), 'view-packs'], start_new_session=True, stdin=subprocess.DEVNULL,
                             stdout=open(os.path.join(STATE, 'viewpack.log'), 'a'), stderr=subprocess.STDOUT)
 
 

@@ -19609,6 +19609,19 @@ def _probe_paths(AP, kind):
     return base / f"reap_probe_{kind}.json", base / f"reap_probe_{kind}.run"
 
 
+def _detach_popen(argv, **kw):
+    """detach.Popen: its own systemd unit when this process is a service (whose cgroup is killed when it ends); a copied-out file uses Popen"""
+    import subprocess
+    here = os.path.dirname(os.path.abspath(__file__))
+    if here not in sys.path:
+        sys.path.append(here)
+    try:
+        import detach
+    except ImportError:
+        return subprocess.Popen(argv, **kw)
+    return detach.Popen(argv, **kw)
+
+
 def fleet_probe(AP, kind, roots, hosts, now=None):
     """WAVE-PILOT-FIX 11-18 (COORD FABLE-FLOW-0800 class F): the whole-fleet ssh probe of REAP-DEAD (live_on_fleet 'live', progress_on_fleet 'prog'; 386-740 s inline) no longer runs
     in the tick.  A detached process (kit_wave.py probe-bg) refreshes autopilot/reap_probe_<kind>.json; the tick reads it.  -> (result, probed_at): result is a FleetMap of the cached
@@ -19634,7 +19647,7 @@ def fleet_probe(AP, kind, roots, hosts, now=None):
             fresh_run = run.exists() and (time.time() - run.stat().st_mtime) < PROBE_RUN_S
             if not fresh_run:
                 run.write_text(str(os.getpid()))
-                subprocess.Popen([sys.executable, "-I", str(Path(__file__).resolve()), "probe-bg", kind, json.dumps(roots), json.dumps(list(hosts or [])), str(AP.HUB_NAME)],
+                _detach_popen([sys.executable, "-I", str(Path(__file__).resolve()), "probe-bg", kind, json.dumps(roots), json.dumps(list(hosts or [])), str(AP.HUB_NAME)],
                                  stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True,
                                  env=dict(os.environ, AP_DIR=str(AP.AP_DIR)))
                 AP.log(f"KIT-WAVE REAP-PROBE {kind}: refresh started in the background for {len(roots)} root(s) (cache age {age:.0f} s)")
@@ -23026,7 +23039,7 @@ def stop_on_fleet_bg(AP, roots):
     if not hasattr(AP, "AP_DIR"):                     # a bare AP (unit tests, tools) has nowhere to log a background result: stop inline
         return WJ.stop_on_fleet(AP.sh, AP.HUB_NAME, roots)
     try:
-        subprocess.Popen([sys.executable, "-I", str(Path(__file__).resolve().with_name("wave_jobs.py")), "stop-bg", str(AP.HUB_NAME), json.dumps(roots),
+        _detach_popen([sys.executable, "-I", str(Path(__file__).resolve().with_name("wave_jobs.py")), "stop-bg", str(AP.HUB_NAME), json.dumps(roots),
                           str(Path(AP.AP_DIR) / "remote_stops.log")], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
     except OSError as e:
         AP.log(f"KIT-WAVE remote stop not started: {e}")

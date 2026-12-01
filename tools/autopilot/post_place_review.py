@@ -599,7 +599,20 @@ def mem_gb(odb):
     return min(256, int(max(16, 14 * sz / 2**30 + 8)) + 1)
 
 
-def launch(kit, odb, image, rid="", out=None, npath=50, mem=None, dry=False, ot_run=None, popen=subprocess.Popen):
+def _detach_popen(argv, **kw):
+    """detach.Popen: its own systemd unit when this process is a service (whose cgroup is killed when it ends); a copied-out file uses Popen"""
+    import subprocess
+    here = os.path.dirname(os.path.abspath(__file__))
+    if here not in sys.path:
+        sys.path.append(here)
+    try:
+        import detach
+    except ImportError:
+        return subprocess.Popen(argv, **kw)
+    return detach.Popen(argv, **kw)
+
+
+def launch(kit, odb, image, rid="", out=None, npath=50, mem=None, dry=False, ot_run=None, popen=None):
     """-> (status, review_dir).  Pure of hub files; the caller appends queue_row() to VIS-QUEUE."""
     kit = os.path.abspath(kit)
     odb = os.path.abspath(odb)
@@ -627,7 +640,7 @@ def launch(kit, odb, image, rid="", out=None, npath=50, mem=None, dry=False, ot_
     argv = ["nice", "-n", "10", ot_run, "--direct", "--threads", "2", "--mem", str(mem), "--dir", rev, "--hosts", os.uname().nodename, "--no-spill", "--", "bash", os.path.join(rev, "run.sh")]
     try:
         with open(os.path.join(rev, "ppr.log"), "w") as lg:
-            popen(argv, stdout=lg, stderr=subprocess.STDOUT, start_new_session=True, stdin=subprocess.DEVNULL)
+            (popen or _detach_popen)(argv, stdout=lg, stderr=subprocess.STDOUT, start_new_session=True, stdin=subprocess.DEVNULL)
     except OSError as e:
         return f"launch-failed: {e}", rev
     return "rendering", rev
