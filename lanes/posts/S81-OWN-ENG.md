@@ -7,3 +7,4 @@
 - 2026-12-01 00:05 PST BLOCKED [S81-OWN-ENG] eng__t1 bank-tap scoped bind/dry did not pass; arm B not launched; log epyc8:/srv/opentallas-scratch2/claude/S81-OWN-ENG/bankbind/bankbind.log
 - 2026-12-01 00:05 PST RESULT [S81-OWN-ENG] eng__t1 formG2 HP private route kit (rt b7d798867af6) run-item rc=0; intel2:/srv/opentallas-scratch2/claude/S81-OWN-ENG/eng__t1
 - 2026-12-01 00:06 PST RUNNING [S81-OWN-ENG] eng__t1 arm B launched epyc8:/srv/opentallas-scratch2/claude/S81-OWN-ENG/B/spec/spec.json (bank-tap row + OT_KEEP_WIRES=ot_dp_dly:r)
+- 2026-12-01 00:06 PST RESULT [S81-OWN-ENG] eng__t1 arm B run-item rc=1 epyc8:/srv/opentallas-scratch2/claude/S81-OWN-ENG/B/run-item.log
