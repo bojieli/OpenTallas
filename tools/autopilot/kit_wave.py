@@ -22706,7 +22706,9 @@ def _setup_repeat_held(AP, rec):
 
 def auto_visual_review_step(AP, cfg, st):
     import auto_visual_review as AVR
-    AVR.auto_review_pass(cfg, st, review_before_route, review_kit_location, log=AP.log)
+    # every row the route gate can hold for a viewed placement is reviewed: required_route_review also covers current-event types of a die
+    # with no (or a stale-event) review_before_route policy, which otherwise waited for a human reviewer forever (HEAD, after an adopt)
+    AVR.auto_review_pass(cfg, st, lambda c, r: review_before_route(c, r) or required_route_review(c, r), review_kit_location, log=AP.log)
 
 
 def _retry_enqueue_body(AP, cfg, st, notices):

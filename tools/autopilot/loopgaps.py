@@ -334,16 +334,26 @@ def geom_fail_cleared(resolved_text, coord_text):
 KW_SAMPLE = re.compile(r"\bKIT-WAVE-\d+ sample ([\w.-]+)/([\w.-]+)")
 
 
+def _verdict_since(text, die, item, t):
+    """True when GEOM-REVIEW carries a 'GEOM VERDICT [..] die/item attempt_N' line stamped at or after t"""
+    pat = re.compile(rf"GEOM VERDICT .*? {re.escape(die)}/{re.escape(item)} attempt_\d+:")
+    return any((parse_ts(line) or 0) >= t for line in text.splitlines() if pat.search(line))
+
+
 def gaps_geom(text, now, queue_tags_submitted, resolved=frozenset(), submitted_kits=frozenset()):
     """submitted_kits {(die, type)}: kits the autopilot already submitted under any tag.  A kit-wave 1-in-5 sample
     REQ ('KIT-WAVE-n sample <die>/<type>') is only a visual audit: kit_wave.py submits the route under its own
-    AUTO-GEOM queue row, so a sample PASS whose (die, type) was submitted is not a gap."""
+    AUTO-GEOM queue row, so a sample PASS whose (die, type) was submitted is not a gap.  A sample REQ is also answered by any
+    later GEOM VERDICT of that die/type (the automatic and lane reviewers write verdicts per attempt, not under the sample tag)."""
     out = []
     reqs, reps = geom_events(text)
     for t, tag, line in reqs:
         if t is None or now - t > WINDOW_S or now - t < 20 * 60:
             continue
         if not any((rtime or 0) >= t and _answers(tag, line, rt, rline) for rtime, rt, _, rline in reps):
+            m = KW_SAMPLE.search(tag)
+            if m and _verdict_since(text, m.group(1), m.group(2), t):
+                continue
             out.append((t, f"GEOM-REQ-UNANSWERED [{tag}] {line.strip()[:160]}"))
     for t, tag, v, line in reps:
         if v not in ("PASS", "PASS-COND") or t is None or now - t > WINDOW_S or now - t < 20 * 60:
