@@ -8,9 +8,23 @@ python3 tools/die_region_drt/region_drt.py full --grt <die GRT dir: combo.tcl + 
 ot-run --priority die --mem 256 --threads 64 --dir <run> --stage <grt> --stage <kit> -- bash <run>/run.sh
 ```
 
-`run.sh` re-runs the die GRT script (signal M4-M7 + die clock M8-M9) up to `write_guides`, saves the checkpoint, restores
+`run.sh` re-runs the die GRT script (signal M4-M7 + die clock M8-M9, with the die clock rule below) up to `write_guides`, saves the checkpoint, restores
 the platform pin tracks, detail-routes the whole die and writes `result.json` (flow_done, DRC by class, iteration trace,
 nets without wire, errors), `routed.odb/def/spef`.  Re-run `region_drt.py report --dir <run>` at any time.
+
+## Violation classification (`drc_classify.py`)
+
+```
+python3 -I tools/die_region_drt/drc_classify.py --run <run> [--out DIR] [--report RPT]
+```
+
+Read-only, plain python (no OpenROAD; reads only the abstracts it hits).  Works on a running route: the full-die
+`drt.tcl` writes `drt_drc.rpt-<N>.rpt` every `-drc_report_iter_step` (5) iterations and `drt_drc.rpt` at the end, so
+nothing is classifiable before iteration 5; the iteration trace comes from `drt.log` at any time.  Per violation:
+type@layer, source (net-net / net-self / net-instOBS / net-clockcell / net-pin / net-dieOBS), die clock net / cell,
+inside a block / at its face / in a channel (with the block type), touching a cut-out abstract window (M1-M7 markers),
+touching an abutted pair of block pins (and whether that is a feedthrough).  `drc_class.tsv` (one row per violation),
+`drc_class.json` (classes ranked by count with top locations, 20 um hot bins, block types).
 
 ## Pin access (die clock cells)
 
@@ -33,11 +47,46 @@ Die clock cells sit inside block outlines, where the plan abstracts block M1-M7.
 over each cell (`die_plan/abstract_cutout.py`: die_trial `--cut-abstracts-under-clock`, or `full --cut-plan PLAN`;
 `full` refuses an uncut kit). This assumes every block reserves those clock bays: signed block views do not yet.
 
-## Clock reservations
+## Die clock non-default rule
 
-The die GRT blocks the clock tree's own M8/M9 tracks (`die_trial.reserve_rects`) so signals avoid them. Those pieces are
-not metal and they block the clock net in detailed route, so both routes remove the M8/M9 obstructions that are not
-die-spanning PG stripes. Consequence: the detailed route does not apply the clock's non-default spacing.
+`die_trial.reserve_rects` blocks 5 M8/M9 tracks along every planned die clock leg (2W2S wire + a shield each side).
+Those pieces are not metal and no net may cross them, the clock net included, so `full` and the windows replace them by
+a real non-default rule `OT_DIECK_NDR` on every die clock net (every signal net with a terminal on a `ck_*` cell):
+
+| `--clock-ndr` | M8 / M9 width, spacing (ASAP7) | meaning |
+|---|---|---|
+| `footprint` (default) | 0.08, 0.16 um | 2W; spacing to the edge of the 5-track reservation (shields are not drawn) |
+| `0.08` | 0.08, 0.08 um | 2W2S only: for a die that draws its shields |
+| `none` | - | no rule (the 2026-11-30 routes; A/B only) |
+
+Vias landing on M8/M9 get copies of VIA78 / VIA89 as wide as the wire (`addUseVia`), and the clock's own M8/M9 die
+ports (tap stand-ins, 0.04 um) take the same width (a wide via on a narrow pin is a min step, and a short where the
+port lies under a PG obstruction: HEAD 10,419 of 14,177 clock tap ports lie under the M9 PG stripes of the die GRT).  A net that already carries a
+rule keeps it.  The GRT script of `full` gets the rule and drops the reservations before its first `global_route`
+(`ndr_tcl`), so global and detailed route see one database.  Checkpoints written without it get the same rule in
+`prep` / `cut`.
+Window terminals of a ruled net take the rule's width and keep the neighbouring tracks free.
+
+After the route `result.json` / `compare.json` carry `clock_ndr` (`DRD_CLK=routed.odb DRD_CLK_OUT=clock_ndr.json
+openroad -python region_drt.py` measures any routed database): rule and nets carrying it, clock wire length at rule and
+default width, minimum M8/M9 spacing from other nets' wire / via metal to the clock and the number of shapes under the
+rule's spacing (1 um search), the same to PG straps, clock wire inside its own guides, and the nets whose rule the
+global route dropped (GRT-0273).  The die STA and the die GRT of record (`die_trial`) are not changed by this tool.
+
+Measured (HEAD W14a, 2026-12-01).  Die GRT with the rule (47,467 clock nets, 93,636 reservations removed, 14,177 tap
+ports widened): no GRT-0273, zero overflow, `route.guide` byte-identical to the route without rule and with reservations
+(M8/M9 demand unchanged) -- on a congested die do not assume the global route charges the rule's tracks.  Windows
+(DRT with the rule; clock wire inside its guides 97.5-100 %):
+
+| window (um) | route | DRC | clock wire at rule width | min signal-clock gap M8 | shapes under 0.16 um |
+|---|---|---|---|---|---|
+| 8553.6,7560 600 um clock | no rule | 0 | 0 % | none within 1 um | 0 |
+| same | rule | 0 | 100 % | none within 1 um | 0 |
+| 15552,16200 216 um | no rule | 0 | 0 % | 0.04 | 12 |
+| same | rule | 7 | 100 % | 0.10 | 1 (window edge: a cut terminal) |
+
+The other 6 markers of the ruled 216 um window sit at three clock tap ports that overlap or abut M8/M9 PG obstructions
+(4 min step on one net, 2 spacing to the obstruction): die-plan geometry, not routed away.
 
 ## Router gcell and memory
 
@@ -91,14 +140,14 @@ Windows never overlap.
   free track clear of the window's same-layer blockers; nets with no crossing guide get a projected M8/M9 terminal.
   Die IO terminals inside the window are kept.
 - Guides are clipped to the window; pieces not connected to a pin are dropped; a net in several pinned pieces gets a
-  bounding-box guide. The PDN special wires are clipped (no PDN re-run). Clock / reset nets (special in the die GRT
-  checkpoint; built by the die clock tree) are not routed.
+  bounding-box guide. The PDN special wires are clipped (no PDN re-run). Special nets (PG) are not routed.
 - Intruder endpoints count per pin: a feedthrough net joining two pins of one station with one pin outside the window
   gets an edge terminal. Nets left with fewer than two terminals are removed and counted
   (`pins_guides.unroutable_single_terminal`; both faults aborted DRT with DRT-0222 on 2026-11-30).
 - Clipped guides are written into the database as router-gcell strips (no `read_guides`: it builds a global-route grid
   from the track pitch, which segfaulted on the platform tracks); `route.guide` keeps the unsplit boxes for `compare`.
   Die obstructions are clipped to the window.
+- The die clock tree's cells and nets (`ck_*`) are routed like any net, under the die clock non-default rule.
 - Layer contract: die nets route M4-M9. Block abstracts own M1-M7 (tile signals <= M6, tile PG M7), so over a block
   body only M8/M9 carry die nets; `compare` counts die metal on a block's OBS layers inside its body (must be 0).
 - Pin keepout is ABOVE ONLY: the tool never obstructs the layer below a block pin; `cut` audits that the layer above

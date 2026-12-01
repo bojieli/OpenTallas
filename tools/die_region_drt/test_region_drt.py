@@ -1,4 +1,11 @@
+import argparse
+import contextlib
+import io
+import json
+import re
+import tempfile
 import unittest
+from pathlib import Path
 
 import region_drt as r
 
@@ -44,6 +51,79 @@ class FullDieRoute(unittest.TestCase):
         groups, st = r.touching_groups(shapes)
         self.assertEqual(groups, [['a', 'b', 'e']])
         self.assertEqual((st['touching_pairs'], st['driver_pairs']), (2, 0))
+
+
+class ClockRule(unittest.TestCase):
+    def test_rule_is_the_kit_footprint(self):
+        # ASAP7 M8/M9: minimum width 40, pitch 80 dbu -> 2W = 80, spacing to the 5-track footprint edge = 160
+        self.assertEqual(r.ndr_rule(40, 80), (80, 160))
+        self.assertEqual(r.ndr_rule(40, 80, 80), (80, 80))
+        kit = (Path(r.__file__).resolve().parent.parent / 'die_plan' / 'die_trial.py').read_text()
+        self.assertEqual(int(re.search(r'(?m)^NDR_TRACKS = (\d+)', kit).group(1)), r.NDR_TRACKS)
+
+    def test_the_global_route_gets_the_rule_before_it_routes(self):
+        combo = ('set_global_routing_layer_adjustment M8 0.4\n'
+                 'if {[catch {global_route -allow_congestion} e]} { puts $e }\n' + r.CKPT_AT + '\n')
+        t = r.ckpt_tcl(combo)
+        self.assertLess(t.index('create_ndr -name OT_DIECK_NDR'), t.index('catch {global_route'))
+        self.assertGreater(t.index('create_ndr'), t.index('M8 0.4'))
+        self.assertIn('odb::dbObstruction_destroy', t)
+        self.assertIn('(5 * [$L getPitch] - 2 * [$L getWidth]) / 2.0', t)
+        self.assertIn('0.08 * [$ot_blk getDbUnitsPerMicron]', r.ckpt_tcl(combo, '0.08'))
+        self.assertNotIn('create_ndr', r.ckpt_tcl(combo, 'none'))
+        with self.assertRaises(SystemExit):
+            r.ckpt_tcl(r.CKPT_AT + '\n')
+
+    def test_spacing_to_the_clock_per_layer(self):
+        s = r.Spacing({'M8': 160, 'M9': 160}, search=1000, cell=2000)
+        s.add('M8', (0, 0, 10000, 80), 'ck_n0')
+        s.probe('M8', (0, 240, 500, 280), 'a')          # 160: on the rule
+        s.probe('M8', (4000, 160, 4500, 200), 'b')      # 80: inside the shield track
+        s.probe('M9', (0, 90, 40, 500), 'c')            # other layer: no clock there
+        s.probe('M8', (0, 5000, 500, 5040), 'd')        # farther than the search radius
+        self.assertEqual(s.min['M8'][:3], (80.0, 'b', 'ck_n0'))
+        self.assertEqual((s.viol, s.near), ({'M8': 1}, {'M8': 2}))
+        self.assertNotIn('M9', s.min)
+        self.assertEqual(r.box_gap((0, 0, 10, 10), (13, 14, 20, 20)), 5.0)
+
+    def test_vias_and_window_terminals_follow_the_rule(self):
+        self.assertEqual(r.wide_via_box((-27, -20, 27, 20), 40), (-40, -40, 40, 40))
+        self.assertEqual(r.wide_via_box((-60, -20, 60, 20), 40), (-60, -40, 60, 40))
+        # 2W, spacing 160: a default wire needs 220 between centres -> tracks +-1, +-2 stay free; 2S: +-1
+        self.assertEqual(r.terminal_clearance(80, 160, 40, 40, 80), (140, 2))
+        self.assertEqual(r.terminal_clearance(80, 80, 40, 40, 80), (60, 1))
+        t = r.ndr_tcl()
+        self.assertIn('foreach base {VIA78 VIA89}', t)
+        self.assertLess(t.index('addUseVia'), t.index('setNonDefaultRule'))
+
+    def test_clock_tap_ports_take_the_rule_width(self):
+        self.assertEqual(r.widened_pin_box((380, 880, 420, 1200), 40), (360, 880, 440, 1200))
+        self.assertEqual(r.widened_pin_box((0, 0, 80, 320), 40), (0, 0, 80, 320))
+        self.assertIn('ports_widened=$ot_wide', r.ndr_tcl())
+
+    def test_patch_rects_from_the_wire_codes(self):
+        codes = [(96, 7), (68, 100), (14, -40), (11, -20), (11, 40), (11, 20), (12, 0)]
+        self.assertEqual(r.patch_rects(codes), [(-40, -20, 40, 20)])
+        with self.assertRaises(SystemExit):
+            r.patch_rects(codes[:4])
+
+    def test_report_carries_the_measurement(self):
+        with tempfile.TemporaryDirectory() as td:
+            d = Path(td)
+            (d / 'ck').mkdir()
+            (d / 'ck' / 'combo.log').write_text('OT_CLOCK_NDR OT_DIECK_NDR nets=3\n[WARNING GRT-0273] x\n')
+            self.assertEqual(r.clock_ndr_result(d)['status'], 'not measured')
+            (d / 'clock_ndr.json').write_text('{"violations": {"M8": 0}}')
+            (d / 'drt.log').write_text('OT_TIME step=write_odb s=1\nOT_FLOW_DONE\n')
+            (d / 'routed.odb').write_text('x')
+            with contextlib.redirect_stdout(io.StringIO()):
+                r.report(argparse.Namespace(dir=td))
+            j = json.loads((d / 'result.json').read_text())['clock_ndr']
+            self.assertEqual(j['violations'], {'M8': 0})
+            self.assertEqual(j['grt_rule_disabled_nets'], 1)
+
+    def test_run_scripts_measure_after_the_route(self):
+        self.assertIn('DRD_CLK=/work/routed.odb', Path(r.__file__).read_text())
 
 
 if __name__ == '__main__':

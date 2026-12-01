@@ -18,8 +18,8 @@ representative windows cut from the die's own GRT checkpoint:
 Layer contract (owner, hierarchy contract 2026-10-11): die nets route M4-M9; hard blocks are abstracts whose OBS own
 M1-M7 (tile signals <= M6, tile PG M7), so over a block body only M8/M9 carry die nets.  Pin keepout is ABOVE ONLY:
 the tool adds nothing on the layer below any block pin; it audits that the layer above every in-window face pin is
-reachable (pin_access audit in cut.json).  Clock / reset nets are built by the die clock tree (special nets in the
-die GRT checkpoint) and are not routed here.
+reachable (pin_access audit in cut.json).  Special nets of the die GRT checkpoint (PG) are not routed; the die clock
+tree's own cells and nets (ck_*) are ordinary nets, routed under the die clock non-default rule (README).
 """
 import json
 import os
@@ -286,8 +286,9 @@ def clock_reservations(rects, die_w, die_h):
 
 
 def drop_clock_reservations(odb, block):
-    """The reservations keep signals off the clock's tracks in the GRT.  They are not metal: in detailed route they
-    block the clock net itself (shorts / spacing against 'obstruction' at its taps and cells), so remove them."""
+    """The reservations stand for the clock's tracks.  They are not metal and no net may cross them, the clock net
+    included (shorts / spacing against 'obstruction' at its taps and cells), so the routes remove them and give the clock
+    nets the non-default rule that claims the same tracks (apply_clock_ndr)."""
     if not any(i.getName().startswith('ck_') for i in block.getInsts()):
         return 0
     obs = list(block.getObstructions())
@@ -300,6 +301,426 @@ def drop_clock_reservations(odb, block):
     for i in drop:
         odb.dbObstruction_destroy(obs[i])
     return len(drop)
+
+
+# ------------------------------------------------------------------------------------------ die clock non-default rule
+# die_trial's clock kit: "5 tracks per wire: 2W2S NDR + shields" (die_trial.NDR_TRACKS; model wire R / 2 = twice the
+# minimum width).  The shields are not drawn by the die flow, so the router keeps signals out of the whole reserved
+# footprint: width = 2 x LEF minimum, spacing = (NDR_TRACKS x pitch - width) / 2 = the distance from the wire edge to the
+# edge of die_trial.reserve_rects (ASAP7 M8/M9: width 0.08, spacing 0.16 um).  "0.08" (2S alone) is for a die that draws
+# its shields.  "none" routes the clock without a rule (the 2026-11-30 behaviour, for A/B only).
+NDR_NAME = 'OT_DIECK_NDR'
+NDR_TRACKS = 5
+NDR_LAYERS = ('M8', 'M9')
+NDR_VIAS = ('VIA78', 'VIA89')          # default vias that land on an NDR layer: widened copies go into the rule
+
+
+def ndr_rule(width_min, pitch, spec='footprint'):
+    """(width, spacing) of the die clock rule in the units of the inputs; spec = 'footprint' or a spacing"""
+    w = 2 * width_min
+    return w, ((NDR_TRACKS * pitch - w) / 2 if spec == 'footprint' else float(spec))
+
+
+def ndr_tcl(spec='footprint'):
+    """GRT-side Tcl (before global_route): the rule on every die clock net and the clock reservations removed, so the
+    global route sees the same database as detailed route (a net that already carries a rule keeps it).  HEAD 2026-12-01:
+    zero overflow, and the guides are byte-identical with and without this (README), so a track charge for the rule in the
+    global route is not shown."""
+    s = '(%d * [$L getPitch] - 2 * [$L getWidth]) / 2.0' % NDR_TRACKS if spec == 'footprint' else \
+        '%g * [$ot_blk getDbUnitsPerMicron]' % float(spec)
+    return r"""# die clock non-default rule (tools/die_region_drt)
+set ot_blk [ord::get_db_block]
+set ot_dbu [expr {double([$ot_blk getDbUnitsPerMicron])}]
+set ot_ck {}
+foreach i [$ot_blk getInsts] {
+  if {![string match ck_* [$i getName]]} continue
+  foreach it [$i getITerms] {
+    set n [$it getNet]
+    if {$n eq "NULL" || [$n isSpecial] || [$n getSigType] in {POWER GROUND}} continue
+    dict set ot_ck [$n getName] $n
+  }
+}
+if {[dict size $ot_ck]} {
+  set ot_w {}; set ot_s {}
+  foreach l {%LAYERS%} {
+    set L [[ord::get_db_tech] findLayer $l]
+    lappend ot_w $l [expr {2 * [$L getWidth] / $ot_dbu}]
+    lappend ot_s $l [expr {%SPACE% / $ot_dbu}]
+  }
+  create_ndr -name %NAME% -width $ot_w -spacing $ot_s
+  set ot_ndr [$ot_blk findNonDefaultRule %NAME%]
+  # vias as wide as the rule's wire on %LAYERS% (the default via metal is half that width: min-step at every junction)
+  set ot_tech [ord::get_db_tech]
+  foreach base {%VIAS%} {
+    set bv [$ot_tech findVia $base]
+    if {$bv eq "NULL"} continue
+    set v [odb::dbTechVia_create $ot_tech %NAME%_$base]
+    foreach q [$bv getBoxes] {
+      set l [$q getTechLayer]
+      set x0 [$q xMin]; set y0 [$q yMin]; set x1 [$q xMax]; set y1 [$q yMax]
+      if {[$l getName] in {%LAYERS%}} {
+        set h [$l getWidth]
+        set x0 [expr {min($x0, -$h)}]; set y0 [expr {min($y0, -$h)}]; set x1 [expr {max($x1, $h)}]; set y1 [expr {max($y1, $h)}]
+      }
+      odb::dbBox_create $v $l $x0 $y0 $x1 $y1
+    }
+    $ot_ndr addUseVia $v
+  }
+  set ot_n 0; set ot_kept 0
+  dict for {nm n} $ot_ck {
+    if {[$n getNonDefaultRule] ne "NULL"} { incr ot_kept; continue }
+    $n setNonDefaultRule $ot_ndr; incr ot_n
+  }
+  # die ports of the clock (tap stand-ins) on %LAYERS% take the rule's width: a wide via on a minimum-width pin pokes
+  # out of it (min step, and a short where the pin lies under a PG obstruction)
+  set ot_wide 0
+  dict for {nm n} $ot_ck {
+    foreach bt [$n getBTerms] {
+      foreach bp [$bt getBPins] {
+        set boxes {}; set grow 0
+        foreach bx [$bp getBoxes] {
+          set l [$bx getTechLayer]; set ln [$l getName]; set h [$l getWidth]
+          set x0 [$bx xMin]; set y0 [$bx yMin]; set x1 [$bx xMax]; set y1 [$bx yMax]
+          if {$ln in {%LAYERS%}} {
+            if {$x1 - $x0 < 2 * $h} { set c [expr {($x0 + $x1) / 2}]; set x0 [expr {$c - $h}]; set x1 [expr {$c + $h}]; set grow 1 }
+            if {$y1 - $y0 < 2 * $h} { set c [expr {($y0 + $y1) / 2}]; set y0 [expr {$c - $h}]; set y1 [expr {$c + $h}]; set grow 1 }
+          }
+          lappend boxes [list $l $x0 $y0 $x1 $y1]
+        }
+        if {!$grow} continue
+        set st [$bp getPlacementStatus]
+        odb::dbBPin_destroy $bp
+        set np [odb::dbBPin_create $bt]
+        foreach b $boxes { odb::dbBox_create $np {*}$b }
+        $np setPlacementStatus $st
+        incr ot_wide
+      }
+    }
+  }
+  set ot_die [$ot_blk getDieArea]; set ot_drop 0
+  foreach o [$ot_blk getObstructions] {
+    set b [$o getBBox]
+    if {[[$b getTechLayer] getName] in {%LAYERS%} && [$b xMax] - [$b xMin] < [$ot_die dx] / 2.0
+        && [$b yMax] - [$b yMin] < [$ot_die dy] / 2.0} { odb::dbObstruction_destroy $o; incr ot_drop }
+  }
+  puts "OT_CLOCK_NDR %NAME% width=$ot_w spacing=$ot_s nets=$ot_n kept_own_rule=$ot_kept reservations_removed=$ot_drop ports_widened=$ot_wide"
+}
+""".replace('%LAYERS%', ' '.join(NDR_LAYERS)).replace('%SPACE%', s).replace('%NAME%', NDR_NAME) \
+        .replace('%VIAS%', ' '.join(NDR_VIAS))
+
+
+def wide_via_box(box, layer_width):
+    """a default via's metal box (x0, y0, x1, y1) on an NDR layer, grown to the rule width (2 x layer_width) both ways"""
+    h = layer_width
+    return min(box[0], -h), min(box[1], -h), max(box[2], h), max(box[3], h)
+
+
+def add_wide_vias(odb, tech, rule):
+    for base in NDR_VIAS:
+        bv = tech.findVia(base)
+        if bv is None:
+            continue
+        name = f'{NDR_NAME}_{base}'
+        v = tech.findVia(name)
+        if v is None:
+            v = odb.dbTechVia.create(tech, name)
+            for q in bv.getBoxes():
+                lay = q.getTechLayer()
+                b = (q.xMin(), q.yMin(), q.xMax(), q.yMax())
+                if lay.getName() in NDR_LAYERS:
+                    b = wide_via_box(b, lay.getWidth())
+                odb.dbBox.create(v, lay, *b)
+        rule.addUseVia(v)
+
+
+def widened_pin_box(box, layer_width):
+    """a pin box (x0, y0, x1, y1) on an NDR layer made at least the rule width (2 x layer_width) in both directions"""
+    out = list(box)
+    for a, b in ((0, 2), (1, 3)):
+        if out[b] - out[a] < 2 * layer_width:
+            c = (out[a] + out[b]) // 2
+            out[a], out[b] = c - layer_width, c + layer_width
+    return tuple(out)
+
+
+def widen_ports(odb, net):
+    n = 0
+    for bt in net.getBTerms():
+        for bp in list(bt.getBPins()):
+            boxes, grow = [], False
+            for bx in bp.getBoxes():
+                lay = bx.getTechLayer()
+                b = (bx.xMin(), bx.yMin(), bx.xMax(), bx.yMax())
+                if lay.getName() in NDR_LAYERS:
+                    w = widened_pin_box(b, lay.getWidth())
+                    grow |= w != b
+                    b = w
+                boxes.append((lay, b))
+            if not grow:
+                continue
+            st = bp.getPlacementStatus()
+            odb.dbBPin.destroy(bp)
+            np_ = odb.dbBPin.create(bt)
+            for lay, b in boxes:
+                odb.dbBox.create(np_, lay, *b)
+            np_.setPlacementStatus(st)
+            n += 1
+    return n
+
+
+def die_clock_nets(block):
+    """{name: net} of the die clock tree: every signal net with a terminal on a die clock cell (ck_*)"""
+    out = {}
+    for i in block.getInsts():
+        if not i.getName().startswith('ck_'):
+            continue
+        for it in i.getITerms():
+            n = it.getNet()
+            if n is not None and not n.isSpecial() and n.getSigType() not in ('POWER', 'GROUND'):
+                out[n.getName()] = n
+    return out
+
+
+def apply_clock_ndr(odb, block, tech, spec='footprint'):
+    """the same rule in the database (checkpoints written without ndr_tcl; a net that has a rule keeps it)"""
+    nets = die_clock_nets(block)
+    st = dict(rule=NDR_NAME if spec != 'none' else None, clock_nets=len(nets), assigned=0, kept_own_rule=0,
+              ports_widened=0)
+    if not nets or spec == 'none':
+        return st
+    rule = block.findNonDefaultRule(NDR_NAME)
+    for n in nets.values():
+        if n.getNonDefaultRule() is not None:
+            st['kept_own_rule'] += 1
+            continue
+        if rule is None:
+            rule = odb.dbTechNonDefaultRule.create(block, NDR_NAME)
+            for lay in tech.getLayers():
+                if lay.getType() != 'ROUTING':
+                    continue
+                lr = odb.dbTechLayerRule.create(rule, lay)
+                if lay.getName() in NDR_LAYERS:
+                    sp = spec if spec == 'footprint' else float(spec) * block.getDbUnitsPerMicron()
+                    w, sp = ndr_rule(lay.getWidth(), lay.getPitch(), sp)
+                    lr.setWidth(int(w))
+                    lr.setSpacing(int(round(sp)))
+                else:
+                    lr.setWidth(lay.getWidth())
+            add_wide_vias(odb, tech, rule)
+        n.setNonDefaultRule(rule)
+        st['assigned'] += 1
+        st['ports_widened'] += widen_ports(odb, n)
+    return st
+
+
+def terminal_clearance(width, space, min_width, min_space, pitch):
+    """a window terminal of a net under a rule: (extra clearance to blockers beyond the default one, number of tracks
+    on each side no other terminal may use)"""
+    extra = (width - min_width) // 2 + max(space - min_space, 0)
+    need = width // 2 + space + min_width // 2                    # centre distance to a default wire
+    return extra, max(-(-need // pitch) - 1, 0)
+
+
+# ------------------------------------------------------------------------------------------ clock-to-signal spacing
+def box_gap(a, b):
+    """edge-to-edge distance of two boxes (x0, y0, x1, y1); 0 when they touch or overlap"""
+    dx = max(a[0] - b[2], b[0] - a[2], 0)
+    dy = max(a[1] - b[3], b[1] - a[3], 0)
+    return (dx * dx + dy * dy) ** 0.5
+
+
+class Spacing:
+    """minimum spacing of other nets' shapes to the die clock's shapes, per layer.  Feed every clock shape with add(),
+    then every other shape with probe(); shapes are (x0, y0, x1, y1) in database units."""
+
+    def __init__(self, need, search, cell):
+        self.need, self.search, self.cell = need, search, cell      # need = {layer: required spacing}
+        self.grid, self.min, self.viol, self.near, self.ex = {}, {}, {}, {}, []
+
+    def _keys(self, layer, b, grow=0):
+        c = self.cell
+        for i in range(int((b[0] - grow) // c), int((b[2] + grow) // c) + 1):
+            for j in range(int((b[1] - grow) // c), int((b[3] + grow) // c) + 1):
+                yield layer, i, j
+
+    def add(self, layer, box, net):
+        for k in self._keys(layer, box):
+            self.grid.setdefault(k, []).append((box, net))
+
+    def probe(self, layer, box, net):
+        """one other shape: its gap to the nearest clock shape (counted once per shape when below the rule)"""
+        best = None
+        for k in self._keys(layer, box, self.search):
+            for cb, cn in self.grid.get(k, ()):
+                g = box_gap(box, cb)
+                if g < self.search and (best is None or g < best[0]):
+                    best = (g, cb, cn)
+        if best is None:
+            return
+        g = best[0]
+        self.near[layer] = self.near.get(layer, 0) + 1
+        if layer not in self.min or g < self.min[layer][0]:
+            self.min[layer] = (g, net, best[2], box)
+        if g < self.need[layer] - 0.5:
+            self.viol[layer] = self.viol.get(layer, 0) + 1
+            if len(self.ex) < 20:
+                self.ex.append(dict(layer=layer, gap=g, net=net, clock_net=best[2], box=list(box), clock_box=list(best[1])))
+
+
+WOP_MASK, WOP_OPERAND, WOP_RECT = 31, 11, 14          # odb dbWireCodec opcodes (checked on 26Q3-1510)
+
+
+def patch_rects(codes):
+    """the RECT patches of a wire in order, from its (opcode, data) list: RECT dx1, then operands dy1, dx2, dy2
+    (dbWireDecoder.getRect has C++ out parameters, unusable from python)"""
+    out = []
+    for i, (op, v) in enumerate(codes):
+        if op & WOP_MASK == WOP_RECT:
+            tail = codes[i + 1:i + 4]
+            if len(tail) != 3 or any(o & WOP_MASK != WOP_OPERAND for o, _ in tail):
+                raise SystemExit('DRD_FAIL: unexpected RECT encoding in a dbWire')
+            out.append((v, *(d for _, d in tail)))
+    return out
+
+
+def wire_shapes(odb, net, layers):
+    """(layer, (x0, y0, x1, y1), kind, ruled) of a net's routed dbWire on `layers` (dbWireShapeItr has no python
+    binding): segments (width: the net's rule where the path carries RULE, else the layer default), via metal, patches"""
+    wire = net.getWire()
+    if wire is None:
+        return
+    D = odb.dbWireDecoder
+    ndr = net.getNonDefaultRule()
+    patches = None
+    d = D()
+    d.begin(wire)
+    lay, prev, ruled = None, None, False
+    while True:
+        op = d.next()
+        if op == D.END_DECODE:
+            return
+        if op in (D.PATH, D.JUNCTION, D.SHORT, D.VWIRE):
+            lay, prev, ruled = d.getLayer(), None, False
+        elif op == D.RULE:
+            ruled = True
+        elif op in (D.POINT, D.POINT_EXT):
+            if op == D.POINT:
+                x, y = d.getPoint()[:2]
+                ext = None
+            else:
+                x, y, ext = d.getPoint_ext()[:3]
+            if prev is not None and (x, y) != prev[:2] and lay.getName() in layers:
+                lr = ndr.getLayerRule(lay) if ruled and ndr is not None else None
+                w = lr.getWidth() if lr is not None else lay.getWidth()
+                h = w // 2
+                e0 = h if prev[2] is None else prev[2]
+                e1 = h if ext is None else ext
+                if y == prev[1]:
+                    (a, ea), (b, eb) = sorted(((prev[0], e0), (x, e1)))
+                    box = (a - ea, y - h, b + eb, y + h)
+                else:
+                    (a, ea), (b, eb) = sorted(((prev[1], e0), (y, e1)))
+                    box = (x - h, a - ea, x + h, b + eb)
+                yield lay.getName(), box, 'wire', lr is not None
+            prev = (x, y, ext)
+        elif op in (D.VIA, D.TECH_VIA):
+            v = d.getTechVia() if op == D.TECH_VIA else d.getVia()
+            if prev is not None:
+                for q in v.getBoxes():
+                    ln = q.getTechLayer().getName()
+                    if ln in layers:
+                        yield ln, (prev[0] + q.xMin(), prev[1] + q.yMin(), prev[0] + q.xMax(), prev[1] + q.yMax()), \
+                            'via', ruled
+            lo, hi = v.getBottomLayer(), v.getTopLayer()
+            lay = hi if lay.getName() == lo.getName() else lo
+        elif op == D.RECT:
+            if patches is None:
+                patches = iter(patch_rects([(wire.getOpcode(i), wire.getData(i)) for i in range(wire.length())]))
+            dx0, dy0, dx1, dy1 = next(patches)
+            if prev is not None and lay.getName() in layers:
+                yield lay.getName(), (prev[0] + dx0, prev[1] + dy0, prev[0] + dx1, prev[1] + dy1), 'patch', ruled
+
+
+def clock_ndr_measure():
+    """routed odb -> clock_ndr.json (DRD_CLK=routed.odb DRD_CLK_OUT=clock_ndr.json [DRD_CLK_NDR=footprint|<um>|none]):
+    the rule the clock nets carry, their wire widths on M8/M9, the M8/M9 spacing from every other net's wire / via metal
+    to the clock's (required = the net rule's spacing), the same to the PG straps, and how much of the routed clock lies
+    inside its own global-route guides"""
+    import odb
+    db = odb.dbDatabase.create()
+    odb.read_db(db, os.environ['DRD_CLK'])
+    block = db.getChip().getBlock()
+    tech = db.getTech()
+    dbu = block.getDbUnitsPerMicron()
+    spec = os.environ.get('DRD_CLK_NDR') or 'footprint'
+    nets = die_clock_nets(block)
+    um = lambda v: round(v / dbu, 4)  # noqa: E731
+    rules = {}
+    for n in nets.values():
+        r = n.getNonDefaultRule()
+        k = r.getName() if r is not None else None
+        rules[k] = rules.get(k, 0) + 1
+    need, rule_out = {}, {}
+    for ln in NDR_LAYERS:
+        lay = tech.findLayer(ln)
+        w, sp = ndr_rule(lay.getWidth(), lay.getPitch(),
+                         'footprint' if spec in ('footprint', 'none') else float(spec) * dbu)
+        req = []
+        for name in rules:
+            r = block.findNonDefaultRule(name) if name else None
+            lr = r.getLayerRule(lay) if r is not None else None
+            if lr is not None:
+                req.append((lr.getSpacing(), lr.getWidth()))
+        if req:
+            sp, w = min(req)
+        need[ln] = sp
+        rule_out[ln] = dict(width_um=um(w), spacing_um=um(sp))
+    S = Spacing(need, search=int(1.0 * dbu), cell=int(2.0 * dbu))
+    length = {ln: dict(rule_width_um=0.0, default_width_um=0.0) for ln in NDR_LAYERS}
+    inside = {ln: [0, 0] for ln in NDR_LAYERS}
+    routed = 0
+    for name, n in nets.items():
+        routed += n.getWire() is not None
+        guides = {}
+        for g in n.getGuides():
+            b = g.getBox()
+            guides.setdefault(g.getLayer().getName(), []).append((b.xMin(), b.yMin(), b.xMax(), b.yMax()))
+        for ln, box, kind, ruled in wire_shapes(odb, n, NDR_LAYERS):
+            S.add(ln, box, name)
+            if kind == 'wire':
+                ll = max(box[2] - box[0], box[3] - box[1])
+                length[ln]['rule_width_um' if ruled else 'default_width_um'] += ll / dbu
+                cx, cy = (box[0] + box[2]) // 2, (box[1] + box[3]) // 2
+                inside[ln][1] += ll
+                if any(q[0] <= cx <= q[2] and q[1] <= cy <= q[3] for q in guides.get(ln, ())):
+                    inside[ln][0] += ll
+    pg = Spacing(need, S.search, S.cell)
+    pg.grid = S.grid
+    for n in block.getNets():
+        if n.getName() in nets:
+            continue
+        if n.getSigType() in ('POWER', 'GROUND'):
+            for sw in n.getSWires():
+                for b in sw.getWires():
+                    if not b.isVia() and b.getTechLayer().getName() in need:
+                        pg.probe(b.getTechLayer().getName(), (b.xMin(), b.yMin(), b.xMax(), b.yMax()), n.getName())
+            continue
+        for ln, box, _, _ in wire_shapes(odb, n, NDR_LAYERS):
+            S.probe(ln, box, n.getName())
+    none = f'>={um(S.search)}'
+    out = dict(rule=dict(spec=spec, nets_by_rule={str(k): v for k, v in rules.items()}, layers=rule_out),
+               nets=len(nets), nets_routed=routed,
+               clock_wire_um={ln: {k: round(v, 1) for k, v in d.items()} for ln, d in length.items()},
+               min_spacing_um={ln: um(S.min[ln][0]) if ln in S.min else none for ln in NDR_LAYERS},
+               violations={ln: S.viol.get(ln, 0) for ln in NDR_LAYERS},
+               signal_shapes_within_1um={ln: S.near.get(ln, 0) for ln in NDR_LAYERS},
+               min_pair={ln: dict(net=v[1], clock_net=v[2], box_um=[um(c) for c in v[3]]) for ln, v in S.min.items()},
+               examples=[dict(e, gap=um(e['gap']), box=[um(c) for c in e['box']],
+                              clock_box=[um(c) for c in e['clock_box']]) for e in S.ex],
+               pg_min_spacing_um={ln: um(pg.min[ln][0]) if ln in pg.min else none for ln in NDR_LAYERS},
+               guide_coverage={ln: round(i / t, 4) if t else None for ln, (i, t) in inside.items()})
+    Path(os.environ['DRD_CLK_OUT']).write_text(json.dumps(out, indent=1))
+    print('DRD_CLK_DONE', json.dumps({k: out[k] for k in ('nets', 'min_spacing_um', 'violations', 'guide_coverage')}))
 
 
 def touching_groups(shapes):
@@ -404,6 +825,8 @@ def prep():
     set_gcell_grid(odb, block, g)
     print('DRD_PREP clock reservation obstructions removed', drop_clock_reservations(odb, block), flush=True)
     tech = db.getTech()
+    print('DRD_PREP clock rule', json.dumps(apply_clock_ndr(odb, block, tech, os.environ.get('DRD_CLK_NDR') or
+                                                            'footprint')), flush=True)
     m2, m3 = tech.findLayer('M2'), tech.findLayer('M3')
     n0 = n1 = nets = 0
     for net in block.getNets():
@@ -450,6 +873,8 @@ def cut():
     tech = db.getTech()
     restore_pin_tracks(odb, block, tech, dbu)
     print('DRD clock reservation obstructions removed', drop_clock_reservations(odb, block), flush=True)
+    print('DRD clock rule', json.dumps(apply_clock_ndr(odb, block, tech, reg.get('clock_ndr') or 'footprint')),
+          flush=True)
     print('DRD abutted nets', json.dumps(merge_abutted_nets(odb, block)), flush=True)
     layers = {l.getName(): l for l in tech.getLayers() if l.getType() == 'ROUTING'}
     hdir = {n: l.getDirection() == 'HORIZONTAL' for n, l in layers.items()}
@@ -607,14 +1032,25 @@ def cut():
                 merged.append([a_, b_])
         blk_iv[key] = ([a_ for a_, _ in merged], [b_ for _, b_ in merged])
 
-    def blocked(edge, ln, t):
+    def blocked(edge, ln, t, extra=0):
         iv = blk_iv.get((edge, ln))
         if not iv:
             return False
-        k = bisect.bisect_right(iv[0], t) - 1
-        return k >= 0 and t <= iv[1][k]
+        k = bisect.bisect_right(iv[0], t + extra) - 1
+        return k >= 0 and t - extra <= iv[1][k]
 
-    def free_track(edge, ln, coord, lo, hi):
+    def net_rule(net, ln):
+        """(width, extra clearance to a blocker, neighbour tracks to keep free) of a terminal of `net` on ln"""
+        lay = layers[ln]
+        r = net.getNonDefaultRule()
+        lr = r.getLayerRule(lay) if r is not None else None
+        if lr is None or lr.getWidth() <= lay.getWidth() and lr.getSpacing() <= lay.getSpacing():
+            return lay.getWidth(), 0, 0
+        extra, guard = terminal_clearance(lr.getWidth(), lr.getSpacing(), lay.getWidth(), lay.getSpacing(),
+                                          lay.getPitch())
+        return lr.getWidth(), extra, guard
+
+    def free_track(edge, ln, coord, lo, hi, extra=0, guard=0):
         g = grids[ln]
         s = used.setdefault((edge, ln), set())
         k = bisect.bisect_left(g, coord)
@@ -623,11 +1059,11 @@ def cut():
             for j in (k - d, k + d):
                 if 0 <= j < len(g):
                     hit = True
-                    if lo <= g[j] <= hi and j not in s:
-                        if blocked(edge, ln, g[j]):
+                    if lo <= g[j] <= hi and not any(q in s for q in range(j - guard, j + guard + 1)):
+                        if blocked(edge, ln, g[j], extra):
                             stats['track_blocked'] += 1
                             continue
-                        s.add(j)
+                        s.update(range(j - guard, j + guard + 1))
                         return g[j]
             if not hit:
                 break
@@ -635,7 +1071,7 @@ def cut():
 
     def make_pin(net, edge, ln, t, k):
         lay = layers[ln]
-        w = lay.getWidth()
+        w = net_rule(net, ln)[0]
         ln_len = max(4 * w, um(0.2))
         bt = odb.dbBTerm.create(net, f'{net.getName()}__drd{k}')
         bt.setIoType('INOUT')
@@ -763,7 +1199,7 @@ def cut():
                     continue
                 lo, hi = (cr[1], cr[3]) if edge in ('W', 'E') else (cr[0], cr[2])
                 w = layers[ln].getWidth()
-                t = free_track(edge, ln, (lo + hi) // 2, lo + w, hi - w)
+                t = free_track(edge, ln, (lo + hi) // 2, lo + w, hi - w, *net_rule(net, ln)[1:])
                 if t is None:
                     stats['no_track'] += 1
                     continue
@@ -782,7 +1218,7 @@ def cut():
                 w = layers[ln].getWidth()
                 c = min(max(py, y0 + 2 * w), y1 - 2 * w) if edge in ('W', 'E') else min(max(px, x0 + 2 * w), x1 - 2 * w)
                 t = free_track(edge, ln, c, (y0 if edge in ('W', 'E') else x0) + 2 * w,
-                               (y1 if edge in ('W', 'E') else x1) - 2 * w)
+                               (y1 if edge in ('W', 'E') else x1) - 2 * w, *net_rule(net, ln)[1:])
                 if t is not None:
                     pins.append(make_pin(net, edge, ln, t, k + 1))
                     stats['projected'] += 1
@@ -1040,7 +1476,8 @@ def stage(a):
     a.out.mkdir(parents=True, exist_ok=True)
     win = [float(v) for v in a.win.split(',')]
     (a.out / 'region.json').write_text(json.dumps({'win': win, 'name': a.out.name, 'ckpt': a.ckpt,
-                                                   'spef': a.spef, 'libs': a.libs, 'clock_lat': a.clock_lat}))
+                                                   'spef': a.spef, 'libs': a.libs, 'clock_lat': a.clock_lat,
+                                                   'clock_ndr': a.clock_ndr}))
     (a.out / 'region_drt.py').write_text(Path(__file__).read_text())
     (a.out / 'drt.tcl').write_text(drt_tcl(a.threads, a.drt_iters))
     corners = ('tt', 'ff')
@@ -1079,8 +1516,10 @@ ln -f {a.ckpt} ckpt_grt.odb 2>/dev/null || cp -f {a.ckpt} ckpt_grt.odb
 [ -s region.odb ] || {{ {run('cut', 'openroad -python -exit /work/region_drt.py', a.mem, 8).replace('docker run', 'docker run -e DRD_IN=/work/ckpt_grt.odb -e DRD_OUT=/work/region.odb -e DRD_REGION_JSON=/work/region.json')}; }}
 rm -f ckpt_grt.odb
 [ -s region.odb ] || {{ S cut FAILED; exit 1; }}
+CLK() {{ {run('clk', 'openroad -python -exit /work/region_drt.py', a.mem, 8).replace('docker run', f'docker run -e DRD_CLK=/work/routed.odb -e DRD_CLK_OUT=/work/clock_ndr.json -e DRD_CLK_NDR={a.clock_ndr}')}; }}
 {'python3 region_drt.py spef --spef ' + a.spef + ' --nets internal_nets.txt --out grt_internal.spef; S spef rc=$?' if a.spef else ''}
 [ -s routed.odb ] || {{ {run('drt', f'openroad -threads {a.threads} -no_init -exit /work/drt.tcl', a.mem, a.threads)}; }}
+[ -s routed.odb ] && CLK
 for t in {' '.join(f'sta_grt_{c} sta_rcx_{c}' for c in corners) if a.libs else ''}; do
   {run('$t', 'openroad -threads 8 -no_init -exit /work/$t.tcl', 120, 8).replace('{tag}', '$t')}
 done
@@ -1095,10 +1534,16 @@ S done
 CKPT_AT = 'write_guides /out/route_$::env(CORNER).guide'
 
 
-def ckpt_tcl(combo):
-    """the die GRT script (die_trial / mk_combo*: signal + die clock) cut after write_guides, writing the checkpoint"""
+def ckpt_tcl(combo, ndr='footprint'):
+    """the die GRT script (die_trial / mk_combo*: signal + die clock) cut after write_guides, writing the checkpoint;
+    the die clock rule (ndr_tcl) goes in before its first global_route"""
     if combo.count(CKPT_AT) != 1:
         raise SystemExit(f'DRD_FAIL: the die GRT script needs exactly one "{CKPT_AT}"')
+    if ndr != 'none':
+        m = re.search(r'(?m)^[^#\n]*(?<![\w:])global_route\b', combo)
+        if not m:
+            raise SystemExit('DRD_FAIL: no global_route line in the die GRT script')
+        combo = combo[:m.start()] + ndr_tcl(ndr) + combo[m.start():]
     return combo.replace(CKPT_AT, CKPT_AT + '\nwrite_db /out/ckpt_grt.odb\nputs OT_CKPT\nexit 0', 1)
 
 
@@ -1156,12 +1601,13 @@ def full(a):
                              'their whole body: a clock cell under a block shorts against it): give --cut-plan PLAN, or '
                              'build the kit with die_trial --cut-abstracts-under-clock')
         kit = cut_kit(a.cut_plan, kit, out / 'kit')
-    (out / 'ck' / 'combo.tcl').write_text(ckpt_tcl((grt / 'combo.tcl').read_text()))
+    (out / 'ck' / 'combo.tcl').write_text(ckpt_tcl((grt / 'combo.tcl').read_text(), a.clock_ndr))
     (out / 'ck' / 'combo.v').write_bytes((grt / 'combo.v').read_bytes())
     (out / 'drt.tcl').write_text(full_tcl(a.threads, a.drt_iters, not a.no_rcx))
     (out / 'region_drt.py').write_text(Path(__file__).read_text())
     (out / 'run.json').write_text(json.dumps(dict(grt=str(grt), kit=str(kit), corner=a.corner, image=a.image,
-                                                  threads=a.threads, mem_gb=a.mem, drt_iters=a.drt_iters), indent=1))
+                                                  threads=a.threads, mem_gb=a.mem, drt_iters=a.drt_iters,
+                                                  clock_ndr=a.clock_ndr), indent=1))
     n = re.sub(r'[^A-Za-z0-9_.-]', '_', f'{out.parent.name}_{out.name}')
     (out / 'run.sh').write_text(f"""#!/bin/bash
 # full-die detailed route: die GRT checkpoint -> platform pin tracks -> DRT (signal + die clock) -> census / RCX
@@ -1176,12 +1622,16 @@ if [ ! -s ck/ckpt_grt.odb ]; then
 fi
 [ -s ck/ckpt_grt.odb ] && grep -qx OT_CKPT ck/combo.log || {{ S ckpt FAILED; tail -5 ck/combo.log; exit 2; }}
 if [ ! -s ck/ckpt_drt.odb ]; then
-  D prep 8 -e DRD_PREP=/work/ck/ckpt_grt.odb -e DRD_OUT=/work/ck/ckpt_drt.odb -e DRD_GCELL_UM={DRT_GCELL} -v $(pwd):/work -w /work {a.image} bash -lc "source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; openroad -python -exit /work/region_drt.py > /work/ck/prep.log 2>&1; rc=\\$?; chmod -R a+rwX /work; exit \\$rc"
+  D prep 8 -e DRD_PREP=/work/ck/ckpt_grt.odb -e DRD_OUT=/work/ck/ckpt_drt.odb -e DRD_GCELL_UM={DRT_GCELL} -e DRD_CLK_NDR={a.clock_ndr} -v $(pwd):/work -w /work {a.image} bash -lc "source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; openroad -python -exit /work/region_drt.py > /work/ck/prep.log 2>&1; rc=\\$?; chmod -R a+rwX /work; exit \\$rc"
   S prep rc=$?
 fi
 grep -q DRD_PREP_DONE ck/prep.log || {{ S prep FAILED; tail -20 ck/prep.log; exit 2; }}
 D drt {a.threads} -v $(pwd):/work -w /work {a.image} bash -lc "source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; /usr/bin/time -v openroad -no_init -threads {a.threads} -exit /work/drt.tcl > /work/drt.log 2>&1; rc=\\$?; chmod -R a+rwX /work; exit \\$rc"
 rc=$?; S drt rc=$rc
+if [ -s routed.odb ]; then
+  D clk 8 -e DRD_CLK=/work/routed.odb -e DRD_CLK_OUT=/work/clock_ndr.json -e DRD_CLK_NDR={a.clock_ndr} -v $(pwd):/work -w /work {a.image} bash -lc "source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; openroad -python -exit /work/region_drt.py > /work/clock_ndr.log 2>&1; rc=\\$?; chmod -R a+rwX /work; exit \\$rc"
+  S clock_ndr rc=$?
+fi
 python3 -I region_drt.py report --dir . > report.log 2>&1; S report rc=$?
 cat report.log
 S done
@@ -1198,6 +1648,19 @@ def drc_classes(p):
             k = f'{m.group(1).strip()}@{m.group(2)}'
             drc[k] = drc.get(k, 0) + 1
     return dict(sorted(drc.items(), key=lambda kv: -kv[1]))
+
+
+def clock_ndr_result(d, routed=True):
+    """the clock_ndr field of result.json / compare.json: the measurement of the routed database, plus the nets whose
+    rule the global route dropped (GRT-0273) in the checkpoint / GRT log"""
+    p = d / 'clock_ndr.json'
+    out = json.loads(p.read_text()) if routed and p.exists() else dict(status='not measured')
+    g = d / 'ck' / 'combo.log'
+    if g.exists():
+        t = g.read_text(errors='replace')
+        out['grt_rule'] = re.findall(r'(?m)^OT_CLOCK_NDR (.*)$', t)
+        out['grt_rule_disabled_nets'] = len(re.findall(r'GRT-0273', t))
+    return out
 
 
 def report(a):
@@ -1217,7 +1680,8 @@ def report(a):
                nets_without_wire=int(nets.group(2)) if nets else None, errors=errs,
                step_failures=re.findall(r'(?m)^OT_STEP_FAIL (.*)$', log),
                peak_rss_kb=[int(v) for v in re.findall(r'Maximum resident set size \(kbytes\): (\d+)', log)],
-               wirelength_um=[int(v) for v in re.findall(r'Total wire length = (\d+) um', log)][-1:])
+               wirelength_um=[int(v) for v in re.findall(r'Total wire length = (\d+) um', log)][-1:],
+               clock_ndr=clock_ndr_result(d, routed))
     (d / 'result.json').write_text(json.dumps(out, indent=1))
     print(json.dumps(out, indent=1))
 
@@ -1315,6 +1779,7 @@ def compare(a):
     out['drc_classes'] = dict(sorted(drc.items(), key=lambda kv: -kv[1]))
     log = (d / 'drt.log').read_text(errors='replace') if (d / 'drt.log').exists() else ''
     out['drt_iterations'] = [int(v) for v in re.findall(r'Number of violations = (\d+)', log)]
+    out['clock_ndr'] = clock_ndr_result(d)
     # GRT side from the clipped guides
     units = cutj.get('dbu', 1000)
     grt = {}
@@ -1442,7 +1907,14 @@ def compare(a):
     print(json.dumps({k: out[k] for k in ('drc_total', 'drt_iterations', 'wirelength', 'vias', 'layer_contract', 'sta', 'net_cap')}, indent=1))
 
 
+NDR_HELP = ('die clock non-default rule: footprint (2W, spacing to the edge of the 5-track reservation), a spacing in '
+            'um (2W), or none')
+
+
 def main():
+    if os.environ.get('DRD_CLK'):
+        clock_ndr_measure()
+        return
     if os.environ.get('DRD_PREP'):
         prep()
         return
@@ -1474,6 +1946,7 @@ def main():
     s.add_argument('--threads', type=int, default=24)
     s.add_argument('--mem', type=int, default=200)
     s.add_argument('--drt-iters', type=int, default=64)
+    s.add_argument('--clock-ndr', default='footprint', help=NDR_HELP)
     u = sub.add_parser('full', help='full-die detailed route from a die GRT directory')
     u.add_argument('--grt', type=Path, required=True, help='die GRT dir with combo.tcl and combo.v (signal + die clock)')
     u.add_argument('--kit', type=Path, required=True, help='die kit the GRT script reads as /work')
@@ -1484,6 +1957,7 @@ def main():
     u.add_argument('--mem', type=int, default=300)
     u.add_argument('--drt-iters', type=int, default=64)
     u.add_argument('--no-rcx', action='store_true')
+    u.add_argument('--clock-ndr', default='footprint', help=NDR_HELP)
     u.add_argument('--cut-plan', default='', help='die plan JSON: open the kit abstracts over the die clock cells first')
     r = sub.add_parser('report')
     r.add_argument('--dir', required=True)
