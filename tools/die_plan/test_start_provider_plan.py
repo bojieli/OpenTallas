@@ -88,3 +88,24 @@ def test_rehome_feeds_each_stage_from_the_nearest_declared_raw_export(monkeypatc
     assert rep['exports_used'] == 1 and rep['over_reach'] == 0 and rep['max_hop_um'] <= 405
     assert rep['settle_guard_ok'] and rep['raw_release_span'] == 0 and not rep['phase_timing_qualified']
     assert 'reset_source' not in stages['stages'][0] and len(raw['clock']['landing_network']['start_tree']['uses']) == 2
+
+
+def test_relay_over_reach_covers_output_and_reset_edges(monkeypatch):
+    p, c = fixture()
+    p.ptype = lambda n: dict(clock=dict(landing_contract=dict(pins=[dict(name='cland_tstart_in', xy_um=[900, 0]),
+                                                                     dict(name='rst_start_raw_0', xy_um=[700, 0])])))
+    c['edges'][-1]['dst_rect_um'] = [900, 0, 900, 0]
+    c['edges'].append(dict(signal='reset', part='real', pin='rst_start_raw_0', net='wr', dst_stage='b',
+                           src_rect_um=[700, 0, 700, 0], dst_rect_um=c['nodes'][1]['rect_um'], max_hop_um=405,
+                           source_registered=True, capture_registered=True))
+    p.clock['landing_network']['start_tree']['uses'].append(dict(part='real', pin='rst_start_raw_0', net='wr'))
+    p.clock['landing_network']['start_tree']['provider'] = c
+    assert SP.check(p, c)['errors']
+    monkeypatch.setattr(SP.S, 'Plan', lambda *a: p)
+    raw = dict(clock=dict(landing_network=p.clock['landing_network']))
+    side = dict(count_aligned=dict(regions={'st:a': dict(pad=0), 'st:b': dict(pad=0), 'real': dict(pad=0)}))
+    out, s2, rep = SP.relay_over_reach(raw, side)
+    assert rep['provider_check']['errors'] == 0, rep['provider_check']
+    assert rep['output_relays'] >= 2 and rep['reset_relays'] >= 1 and rep['stage_relays'] == 0
+    assert s2['count_aligned']['regions']['real']['pad'] == rep['output_relays'] == rep['start_cycles_added_max_part']
+    assert side['count_aligned']['regions']['real']['pad'] == 0 and rep['count_align_rebind_required']
