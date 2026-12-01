@@ -742,8 +742,12 @@ def type_delta(tn, t, sv, D, reach=REACH_UM, local_taps=False, sites=True, stage
                     C = centre(pts)
                     e["centre"] = [round(C[0], 1), round(C[1], 1)]
                     rep["needs_local_tap"].append(e)
-                    if local_taps and [round(C[0], 3), round(C[1], 3)] not in lt:
-                        lt.append([round(C[0], 3), round(C[1], 3)])
+                    if local_taps:
+                        q = legal_tap(t, C)
+                        if q != [round(C[0], 3), round(C[1], 3)]:
+                            e["tap_site"] = q
+                        if q not in lt:
+                            lt.append(q)
                 if best != cur and after < now:
                     rows[(best, port)].append(inst)
                     rep["inst_taps"].append(e)
@@ -781,6 +785,31 @@ def type_delta(tn, t, sv, D, reach=REACH_UM, local_taps=False, sites=True, stage
     rep["relay_sites"] = len(rs_sites)
     rep["added_reset_cycles"] = max([r["D"] for r in rep["relay_depth"]] + [rep.get("added_reset_cycles_nested", 0)], default=0)
     return rep
+
+
+def legal_tap(t, xy, step=1.08, rings=200):
+    """The local reset tap nearest `xy` that reset_tree.consumer_taps accepts (inside the legal interior, outside the
+    type's blockages).  A raw sink centre inside a hard core stopped a whole row gate (11-30, ot_s81sl_kv_leaf__t3
+    normalize: "local reset tap ... is blocked"); 5 of 8 tap proposals were blocked that way."""
+    p = [round(float(xy[0]), 3), round(float(xy[1]), 3)]
+    if not t.get("outline_um"):
+        return p
+    import reset_tree as RT
+    w, h = t["outline_um"]
+    c, boxes = RT.CLEAR_UM, RT.blockages(t)
+
+    def ok(q):
+        return c <= q[0] <= w - c and c <= q[1] <= h - c and RT._free(q, boxes, (c, c, w - c, h - c))
+
+    if ok(p):
+        return p
+    for d in range(1, rings + 1):
+        cand = sorted([round(p[0] + dx * step, 3), round(p[1] + dy * step, 3)]
+                      for dx in range(-d, d + 1) for dy in {d - abs(dx), abs(dx) - d})
+        for q in cand:
+            if ok(q):
+                return q
+    raise ValueError(f"no legal local reset tap within {rings * step:.0f} um of {p}")
 
 
 def legalise(G, rs_sites, chains, reach, rep):

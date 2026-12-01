@@ -610,3 +610,15 @@ def test_relay_split_unbuffer_call():
     assert K._split_call([r]) == "rs_split_all [list {{u_a.r} {{{u_a.r__rs0} {{_1_} {u_b.x}}}}}]"
     assert K._split_call([dict(r, unbuffer=True)]) == "rs_split_all [list {{u_a.r} {{{u_a.r__rs0} {{_1_} {u_b.x}}}} 1}]"
     K._check_split("t", [dict(r, unbuffer=True)])
+
+
+def test_local_tap_over_a_blockage_is_moved_to_a_legal_site(monkeypatch):
+    import reset_tree as RT
+    monkeypatch.setattr(RT, "blockages", lambda t: [(40.0, 40.0, 60.0, 60.0)])
+    monkeypatch.setattr(RT, "_free", lambda p, boxes, frame: not any(
+        a <= p[0] <= c and b <= p[1] <= d for a, b, c, d in boxes))
+    t = {"outline_um": [100.0, 100.0]}
+    assert RLP.legal_tap(t, (10.0, 10.0)) == [10.0, 10.0]
+    q = RLP.legal_tap(t, (50.0, 59.0))
+    assert q[1] > 60.0 and abs(q[0] - 50.0) + abs(q[1] - 59.0) <= 2.2
+    assert RLP.legal_tap({}, (1.0, 2.0)) == [1.0, 2.0]
