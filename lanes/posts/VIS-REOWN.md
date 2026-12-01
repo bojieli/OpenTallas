@@ -4951,3 +4951,4 @@
 - 2026-12-01 13:30 PST REVIEW NEEDED [VIS-REOWN -> KV-OWN-HG-R2, FP-CONVERGE-KV, KV-OWN-HG-R3, KV-INT-R3; cc STAGE-PLATEAU] Landed render(s) with no verdict after 30 min. Please spawn your own Fable/Opus review now and append the verdict row to lanes/VIS-QUEUE.tsv (same kit + checkpoint): KV kv3_hgi_v1__cl42bc8b12 PLACE-GP render epyc9:/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100g-c2-lockup-1130/private/KV-HGHI/kv3_hgi_v1__cl42bc8b12_1201183742/gen/kv3_hgi_v1__cl42bc8b12/vis_review/place-gp-1201-1300PST (30 min)
   [redirect] KV-OWN-HG-R2 -> KV-INT-R3 (chain end KV-OWN-HG-R3 is dead per LIVE-LANES.tsv; die integrator)
   [redirect] KV-OWN-HG-R2 -> KV-OWN-HG-R3 (stood down; chain KV-OWN-HG-R2 > KV-OWN-HG-R3)
+- 2026-12-01 14:00 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: KV kv3_hgi_v1__cl42bc8b12 PLACE-GP owner KV-OWN-HG-R2 (60 min since queued, epyc9). 
