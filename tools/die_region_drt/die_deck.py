@@ -38,18 +38,20 @@ def export():
         print('DRD_FILL', json.dumps(R.fill_min_edges(odb, block)), flush=True)
         odb.write_db(db, os.environ['DRD_GDSX_OUT'] + '.filled.odb')
     n = collections.Counter()
-    with open(os.environ['DRD_GDSX_OUT'], 'w') as f:
+    with open(os.environ['DRD_GDSX_OUT'], 'w') as f, open(os.environ['DRD_GDSX_OUT'] + '.tag', 'w') as tg:
         for net in block.getNets():
             if net.isSpecial() or net.getSigType() in ('POWER', 'GROUND') or net.getWire() is None:
                 continue
             n['nets'] += 1
             for layer, box, kind, _ in R.wire_shapes(odb, net, tuple(GDS)):
                 f.write(f'{layer} {box[0]} {box[1]} {box[2]} {box[3]}\n')
+                tg.write(f'{layer} {box[0]} {box[1]} {box[2]} {box[3]} {kind} {int(bool(_))} {net.getName()}\n')
                 n[kind] += 1
             for it in net.getITerms():
                 for layer, box in T.pin_boxes(it):
                     if layer in ('M4', 'M5', 'M6', 'M7', 'M8', 'M9'):
                         f.write(f'{layer} {box[0]} {box[1]} {box[2]} {box[3]}\n')
+                        tg.write(f'{layer} {box[0]} {box[1]} {box[2]} {box[3]} pin 0 {net.getName()}:{it.getInst().getMaster().getName()}/{it.getMTerm().getName()}\n')
                         n['pin'] += 1
     print('DRD_GDSX_DONE', json.dumps(n), flush=True)
 
