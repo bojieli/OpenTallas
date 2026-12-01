@@ -39519,3 +39519,4 @@ FAILED [AUTOPILOT fb2dd3a5e130] 2026-12-01 14:19:53 PST AUTOPILOT -> KIT-WAVE-1:
 - 2026-12-01 14:58 PST NEEDS-ACTION [FAIL-ROUTE-1115 -> DIE-S81-92, COORD, S81-INT-R3] FAIL-CLASS 94ce1eb76e owner DIE-S81-92 s81/place/FLOW tool / Tcl error @place: Error: global_place.tcl, N OT_CLAND: 1 item(s) failed and not answered: slice_station__t47. Owner: post RESULT or ACK naming 94ce1eb76e (or an item) with the cause and the next step within 30 min, else NEEDS-LANE goes to COORD. One post per class; no repeat.
   [redirect] DIE-S81-92 -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-01 14:58 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays a7b85d871691: RuntimeError: /srv/opentallas-scratch2/claude/rt: 52 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+- 2026-12-01 14:58 PST HOST-DOWN epyc7 since 12-01 22:54 UTC: Timeout, server 93.115.25.103 not responding.
