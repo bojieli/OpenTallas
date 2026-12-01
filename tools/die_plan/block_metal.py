@@ -1,0 +1,619 @@
+#!/usr/bin/env python3
+"""block_metal.py -- the REAL routing-layer metal of a routed block, for the die abstracts (DIE-INTEG ABSOBS 12-01).
+
+Cause: die kits without --views use plan stand-in abstracts (OBS = M1-M3 plus planned hard cores), so the die router sees
+no block metal on M4-M9 although signed views carry signal metal there (M8 under the leftover-M8 grant, M4-M7 own logic).
+
+  openroad -no_splash -exit -python block_metal.py extract --odb 6_final.odb --type T --out T.bm.json.gz [--raw T.raw.gz]
+  python3 block_metal.py show MAP...                      per-layer real metal of each map
+  python3 block_metal.py cover --lef ABSTRACT.lef MAP     gate: real metal not covered by the abstract's OBS / pins
+  python3 block_metal.py apply --abstracts KIT/abstracts --plan PLAN --maps DIR --out DIR2     rewrite a kit COPY
+  die_trial.py kit ... --block-metal DIR [--block-metal-gate fail|report] [--block-metal-require]
+
+MAP schema ot_block_metal/1 (type frame, nm): size_nm; layers {L: {rects: flat [x0,y0,x1,y1,...] superset of every real
+shape on that layer (signal wires / vias / bterm pins, PG wires / vias, hard-macro LEF OBS / pins), merged along the
+preferred direction per track bin, gaps <= gap_nm closed, cross extent never wider than the shapes in the bin}};
+stats {L: {signal|pg|macro|pin|route_obs: [shapes, area_um2]}}; route_obs {L: flat rects} = the database's routing
+obstructions (NOT metal; kept separately).  A superset by construction: every real shape lies inside the union of rects.
+"""
+import argparse
+import array
+import gzip
+import hashlib
+import json
+import os
+import re
+import sys
+import time
+from collections import defaultdict
+
+SCHEMA = "ot_block_metal/1"
+LAYERS = ("M4", "M5", "M6", "M7", "M8", "M9")            # layers a die abstract may leave open; M1-M3 are blanket OBS
+ALL_LAYERS = ("M1", "M2", "M3") + LAYERS
+HORIZ = {"M2", "M4", "M6", "M8"}                          # ASAP7 preferred directions (M1/M3/M5/M7/M9 vertical)
+PITCH = {"M4": 48, "M5": 48, "M6": 64, "M7": 64, "M8": 80, "M9": 80}   # nm, track pitch = cross bin
+GAP_NM = 200
+BIG_BINS = 8                                              # a shape wider than this many bins is kept as itself
+CLASSES = ("signal", "pg", "macro", "pin")
+_RECT = re.compile(r"^\s*RECT\s+(?:MASK\s+\d+\s+)?(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s*;")
+
+
+def compact(rects, layer, gap=GAP_NM):
+    """superset of the union of rects [(x0,y0,x1,y1)] (nm), merged per track bin along the preferred direction"""
+    h = layer in HORIZ
+    p = PITCH[layer]
+    bins = defaultdict(list)
+    out = []
+    for x0, y0, x1, y1 in rects:
+        a0, a1, c0, c1 = (x0, x1, y0, y1) if h else (y0, y1, x0, x1)
+        if a1 <= a0 or c1 <= c0:
+            continue
+        k0, k1 = c0 // p, (c1 - 1) // p
+        if k1 - k0 >= BIG_BINS:
+            out.append((x0, y0, x1, y1))
+            continue
+        for k in range(k0, k1 + 1):
+            bins[k].append((a0, a1, max(c0, k * p), min(c1, (k + 1) * p)))
+    for k, v in bins.items():
+        v.sort()
+        s, e, lo, hi = v[0]
+        for a0, a1, c0, c1 in v[1:]:
+            if a0 <= e + gap:
+                e = max(e, a1)
+                lo, hi = min(lo, c0), max(hi, c1)
+            else:
+                out.append((s, lo, e, hi) if h else (lo, s, hi, e))
+                s, e, lo, hi = a0, a1, c0, c1
+        out.append((s, lo, e, hi) if h else (lo, s, hi, e))
+    out.sort()
+    return out
+
+
+def _quads(flat):
+    it = iter(flat)
+    return zip(it, it, it, it)
+
+
+def load_map(path):
+    with gzip.open(path, "rt") as fh:
+        d = json.load(fh)
+    if d.get("schema") != SCHEMA:
+        raise ValueError(f"{path}: not a {SCHEMA} map")
+    return d
+
+
+def find_map(directory, tn):
+    p = os.path.join(str(directory), f"{tn}.bm.json.gz")
+    return p if os.path.isfile(p) else None
+
+
+def layer_rects(m, layer, key="layers"):
+    v = m.get(key, {}).get(layer)
+    if v is None:
+        return []
+    return list(_quads(v["rects"] if isinstance(v, dict) else v))
+
+
+class Index:
+    """rect lookup by overlap: small rects in a 2-D grid, tall rects in x columns only, wide rects in y rows only"""
+    LONG = 8                                     # cells
+
+    def __init__(self, rects, cell=2000):
+        self.c = cell
+        self.g, self.x, self.y, self.big = defaultdict(list), defaultdict(list), defaultdict(list), []
+        c = cell
+        for h in rects:
+            i0, i1, j0, j1 = h[0] // c, h[2] // c, h[1] // c, h[3] // c
+            wide, tall = i1 - i0 >= self.LONG, j1 - j0 >= self.LONG
+            if wide and tall:
+                self.big.append(h)
+            elif tall:
+                for i in range(i0, i1 + 1):
+                    self.x[i].append(h)
+            elif wide:
+                for j in range(j0, j1 + 1):
+                    self.y[j].append(h)
+            else:
+                for i in range(i0, i1 + 1):
+                    for j in range(j0, j1 + 1):
+                        self.g[i, j].append(h)
+
+    def near(self, r):
+        """the rects overlapping r (positive area), deduplicated"""
+        c = self.c
+        i0, i1, j0, j1 = r[0] // c, r[2] // c, r[1] // c, r[3] // c
+        seen = list(self.big)
+        if self.x:
+            for i in (range(i0, i1 + 1) if i1 - i0 < len(self.x) else [k for k in self.x if i0 <= k <= i1]):
+                seen += self.x.get(i, ())
+        if self.y:
+            for j in (range(j0, j1 + 1) if j1 - j0 < len(self.y) else [k for k in self.y if j0 <= k <= j1]):
+                seen += self.y.get(j, ())
+        if self.g:
+            if (i1 - i0 + 1) * (j1 - j0 + 1) <= len(self.g):
+                for i in range(i0, i1 + 1):
+                    for j in range(j0, j1 + 1):
+                        seen += self.g.get((i, j), ())
+            else:
+                for (i, j), v in self.g.items():
+                    if i0 <= i <= i1 and j0 <= j <= j1:
+                        seen += v
+        a0, b0, a1, b1 = r
+        return {h for h in seen if h[0] < a1 and h[2] > a0 and h[1] < b1 and h[3] > b0}
+
+
+def subtract(rects, holes, cell=2000):
+    """rects minus the union of holes (both (x0,y0,x1,y1) nm)"""
+    if not holes:
+        return list(rects)
+    idx = Index(holes, cell)
+    out = []
+    for r in rects:
+        parts = [r]
+        for h in sorted(idx.near(r)):
+            nxt = []
+            for a, b, c, d in parts:
+                if h[0] >= c or h[2] <= a or h[1] >= d or h[3] <= b:
+                    nxt.append((a, b, c, d))
+                    continue
+                if h[1] > b:
+                    nxt.append((a, b, c, h[1]))
+                if h[3] < d:
+                    nxt.append((a, h[3], c, d))
+                y0, y1 = max(b, h[1]), min(d, h[3])
+                if h[0] > a:
+                    nxt.append((a, y0, h[0], y1))
+                if h[2] < c:
+                    nxt.append((h[2], y0, c, y1))
+            parts = nxt
+            if not parts:
+                break
+        out += parts
+    return out
+
+
+def area_um2(rects):
+    return sum((c - a) * (d - b) for a, b, c, d in rects) * 1e-6
+
+
+def lef_cover(text_or_lines):
+    """{layer: [rect nm]} of every OBS and PIN rect of a LEF macro (what the die router already knows about)"""
+    lines = text_or_lines.splitlines() if isinstance(text_or_lines, str) else text_or_lines
+    out = defaultdict(list)
+    lay = None
+    for ln in lines:
+        s = ln.lstrip()
+        if s.startswith("LAYER "):
+            lay = s.split()[1]
+            continue
+        if s.startswith("RECT"):
+            m = _RECT.match(ln)
+            if m and lay:
+                a, b, c, d = (int(round(float(v) * 1000)) for v in m.groups())
+                out[lay].append((min(a, c), min(b, d), max(a, c), max(b, d)))
+    return dict(out)
+
+
+# ---------------------------------------------------------------------------------------------- abstract truth + gate
+PIN_CLEAR_NM = {"M4": 24, "M5": 24, "M6": 32, "M7": 32, "M8": 40, "M9": 40}     # asap7 1x min spacing
+SIZE_TOL_NM = 1
+
+
+def lef_parts(text):
+    """-> (size_nm (w, h) or None, {layer: pin rects}, {layer: obs rects}) of a one-macro LEF text"""
+    size = None
+    m = re.search(r"\bSIZE\s+([\d.]+)\s+BY\s+([\d.]+)", text)
+    if m:
+        size = (int(round(float(m.group(1)) * 1000)), int(round(float(m.group(2)) * 1000)))
+    i = re.search(r"(?m)^[ \t]*OBS[ \t]*$", text)
+    head, tail = (text[:i.start()], text[i.end():]) if i else (text, "")
+    return size, lef_cover(head), lef_cover(tail)
+
+
+def pin_windows(pins, layer):
+    c = PIN_CLEAR_NM[layer]
+    return [(a - c, b - c, d + c, e + c) for a, b, d, e in pins.get(layer, [])]
+
+
+def _contained(rects, within):
+    """the rects not inside a single rect of `within` (cheap de-duplication against blanket OBS)"""
+    if not within:
+        return rects
+    idx = Index(within)
+    return [r for r in rects if not any(h[0] <= r[0] + 1 and h[1] <= r[1] + 1 and h[2] >= r[2] - 1 and h[3] >= r[3] - 1
+                                        for h in idx.near(r))]
+
+
+def check_size(m, size_nm, what):
+    if abs(m["size_nm"][0] - size_nm[0]) > SIZE_TOL_NM or abs(m["size_nm"][1] - size_nm[1]) > SIZE_TOL_NM \
+            or any(abs(v) > SIZE_TOL_NM for v in m.get("origin_nm", [0, 0])):
+        raise ValueError(f"{what}: block metal map {m['type']} is {m['size_nm']} at {m.get('origin_nm')} nm, "
+                         f"abstract is {list(size_nm)} nm (stale view: extract the map from a view of this outline)")
+
+
+def add_obs(text, m, merge_nm=None, layers=LAYERS):
+    """the abstract LEF `text` with OBS added for the real block metal of map `m` on `layers`: every map rect, minus a
+    min-spacing window around the abstract's own pins on that layer (pin access), minus rects an existing OBS rect
+    already contains.  merge_nm: close gaps up to this length along the preferred direction (coarser superset).
+    -> (new text, stats {layer: rects added})"""
+    size, pins, obs = lef_parts(text)
+    if size is None:
+        raise ValueError("add_obs: abstract has no SIZE")
+    check_size(m, size, "add_obs")
+    block, st = [], {}
+    for L in layers:
+        rs = layer_rects(m, L)
+        if not rs:
+            continue
+        if merge_nm and merge_nm > m.get("gap_nm", GAP_NM):
+            rs = compact(rs, L, merge_nm)
+        W, H = size
+        rs = [(max(a, 0), max(b, 0), min(c, W), min(d, H)) for a, b, c, d in rs]
+        rs = [r for r in rs if r[2] > r[0] and r[3] > r[1]]
+        rs = _contained(rs, obs.get(L, []))
+        rs = subtract(rs, pin_windows(pins, L))
+        if not rs:
+            continue
+        st[L] = len(rs)
+        block.append(f"    LAYER {L} ;\n" + "".join(
+            "      RECT %.3f %.3f %.3f %.3f ;\n" % (a / 1000, b / 1000, c / 1000, d / 1000) for a, b, c, d in rs))
+    if not block:
+        return text, st
+    ob = re.search(r"(?m)^[ \t]*OBS[ \t]*$", text)
+    if ob:
+        end = re.compile(r"(?m)^[ \t]*END[ \t]*$").search(text, ob.end())
+        if not end:
+            raise ValueError("add_obs: OBS section without END")
+        return text[:end.start()] + "".join(block) + text[end.start():], st
+    end = re.search(r"(?m)^END[ \t]+(?!LIBRARY)\S+[ \t]*$", text)
+    if not end:
+        raise ValueError("add_obs: no macro END")
+    return text[:end.start()] + "  OBS\n" + "".join(block) + "  END\n" + text[end.start():], st
+
+
+def gate(text, m, layers=LAYERS):
+    """coverage verdict of one abstract against one map.  uncovered: real metal in no OBS / pin rect and outside every
+    pin window; pin_window: real metal exposed only because it lies within min spacing of an abstract pin (reported:
+    it is normally that pin's own wire)."""
+    size, pins, obs = lef_parts(text)
+    check_size(m, size, "gate")
+    un, near = {}, {}
+    for L in layers:
+        metal = layer_rects(m, L)
+        if not metal:
+            continue
+        have = [(a - 1, b - 1, c + 1, d + 1) for a, b, c, d in obs.get(L, []) + pins.get(L, [])]
+        left = subtract(metal, have)
+        if not left:
+            continue
+        far = subtract(left, pin_windows(pins, L))
+        a_far, a_all = area_um2(far), area_um2(left)
+        if a_far > 0:
+            un[L] = [round(a_far, 4), len(far)]
+        if a_all - a_far > 0:
+            near[L] = round(a_all - a_far, 4)
+    return dict(ok=not un, uncovered=un, pin_window_um2=near)
+
+
+ORIENT = {"R0": (1, 0, 0, 1), "R90": (0, -1, 1, 0), "R180": (-1, 0, 0, -1), "R270": (0, 1, -1, 0),
+          "MY": (-1, 0, 0, 1), "MX": (1, 0, 0, -1), "MXR90": (0, 1, 1, 0), "MYR90": (0, -1, -1, 0)}
+
+
+def orient_xy(orient, x, y):
+    """OpenDB orientation about the master origin (placement then shifts the bounding box to the instance location)"""
+    a, b, c, d = ORIENT[str(orient)]
+    return a * x + b * y, c * x + d * y
+
+
+# ------------------------------------------------------------------------------------------------ openroad extraction
+def extract(odb_path, tname, out_path, raw_path=None, gap=GAP_NM):
+    import odb
+    t0 = time.time()
+    db = odb.dbDatabase.create()
+    r = odb.read_db(db, odb_path)
+    db = r if r is not None and hasattr(r, "getChip") else db
+    block = db.getChip().getBlock()
+    dbu = block.getDbUnitsPerMicron()
+    if dbu != 1000:
+        k = 1000.0 / dbu
+    else:
+        k = None
+    tech = db.getTech()
+    die = block.getDieArea()
+    want = set(LAYERS)
+    # raw[layer][class] = array of x0,y0,x1,y1,port
+    raw = {L: [array.array("i") for _ in CLASSES] for L in ALL_LAYERS}
+    stats = {L: defaultdict(lambda: [0, 0.0]) for L in ALL_LAYERS}
+    lname = {}
+
+    def ln(layer):
+        i = layer.getId()
+        if i not in lname:
+            lname[i] = layer.getName()
+        return lname[i]
+
+    def add(L, cls, x0, y0, x1, y1, port=-1):
+        s = stats.get(L)
+        if s is None:
+            return
+        e = s[CLASSES[cls]]
+        e[0] += 1
+        e[1] += (x1 - x0) * (y1 - y0)
+        if L in want:
+            raw[L][cls].extend((x0, y0, x1, y1, port))
+
+    vcache = {}
+
+    def via_boxes(via, tag):
+        key = (tag, via.getId())
+        v = vcache.get(key)
+        if v is None:
+            v = []
+            for b in via.getBoxes():
+                lay = b.getTechLayer()
+                if lay is not None and ln(lay) in raw:
+                    v.append((ln(lay), b.xMin(), b.yMin(), b.xMax(), b.yMax()))
+            vcache[key] = v
+        return v
+
+    D = odb.dbWireDecoder
+    END, POINT, POINT_EXT, RECT = D.END_DECODE, D.POINT, D.POINT_EXT, D.RECT
+    dec = D()
+    pitr, path, pshape = odb.dbWirePathItr(), odb.dbWirePath(), odb.dbWirePathShape()
+    ports = []
+    nets = patches = 0
+    for net in block.getNets():
+        pg = net.getSigType() in ("POWER", "GROUND")
+        cls = 1 if pg else 0
+        bts = net.getBTerms()
+        port = -1
+        if len(bts):
+            port = len(ports)
+            ports.append([bt.getName() for bt in bts])
+            for bt in bts:
+                for bp in bt.getBPins():
+                    for b in bp.getBoxes():
+                        lay = b.getTechLayer()
+                        if lay is not None:
+                            add(ln(lay), 3 if not pg else 1, b.xMin(), b.yMin(), b.xMax(), b.yMax(), port)
+        for sw in net.getSWires():
+            for s in sw.getWires():
+                if s.isVia():
+                    via = s.getTechVia()
+                    tag = "t"
+                    if via is None:
+                        via = s.getBlockVia()
+                        tag = "b"
+                    x, y = s.getViaXY()
+                    for L, a, b, c, d in via_boxes(via, tag):
+                        add(L, cls, x + a, y + b, x + c, y + d, port)
+                else:
+                    lay = s.getTechLayer()
+                    if lay is not None:
+                        add(ln(lay), cls, s.xMin(), s.yMin(), s.xMax(), s.yMax(), port)
+        w = net.getWire()
+        if w is None:
+            continue
+        nets += 1
+        # segments and vias: OpenDB's path iterator (widths, extensions and non-default rules applied by OpenDB)
+        pitr.begin(w)
+        while pitr.getNextPath(path):
+            while pitr.getNextShape(pshape):
+                q = pshape.shape
+                if q.isVia():
+                    via = q.getTechVia()
+                    tag = "t"
+                    if via is None:
+                        via = q.getVia()
+                        tag = "b"
+                    x, y = q.getViaXY()
+                    for L, a, b, c, d in via_boxes(via, tag):
+                        add(L, cls, x + a, y + b, x + c, y + d, port)
+                else:
+                    lay = q.getTechLayer()
+                    if lay is not None:
+                        add(ln(lay), cls, q.xMin(), q.yMin(), q.xMax(), q.yMax(), port)
+        # RECT patches (not returned by the path iterator): opcode data dx1 dy1 dx2 dy2 relative to the last point
+        dec.begin(w)
+        last = None
+        while True:
+            op = dec.next()
+            if op == POINT:
+                last = dec.getPoint()
+            elif op == POINT_EXT:
+                last = dec.getPoint_ext()[:2]
+            elif op == RECT:
+                j = dec.getJunctionId()
+                a, b, c, d = (w.getData(j + i) for i in range(4))
+                x, y = last
+                add(ln(dec.getLayer()), cls, x + min(a, c), y + min(b, d), x + max(a, c), y + max(b, d), port)
+                patches += 1
+            elif op == END:
+                break
+    t1 = time.time()
+    macros = defaultdict(int)
+    mcache = {}
+    for inst in block.getInsts():
+        mst = inst.getMaster()
+        if not mst.isBlock():
+            continue
+        name = mst.getName()
+        macros[name] += 1
+        g = mcache.get(name)
+        if g is None:
+            g = []
+            for b in mst.getObstructions():
+                lay = b.getTechLayer()
+                if lay is not None:
+                    g.append((ln(lay), b.xMin(), b.yMin(), b.xMax(), b.yMax()))
+            for mt in mst.getMTerms():
+                for mp in mt.getMPins():
+                    for b in mp.getGeometry():
+                        lay = b.getTechLayer()
+                        if lay is not None:
+                            g.append((ln(lay), b.xMin(), b.yMin(), b.xMax(), b.yMax()))
+            mcache[name] = g
+        orient = inst.getOrient()
+        lx, ly = inst.getLocation()
+        corners = [orient_xy(orient, x, y) for x in (0, mst.getWidth()) for y in (0, mst.getHeight())]
+        dx, dy = lx - min(c[0] for c in corners), ly - min(c[1] for c in corners)
+        for L, a, b, c, d in g:
+            if L not in raw:
+                continue
+            (u0, v0), (u1, v1) = orient_xy(orient, a, b), orient_xy(orient, c, d)
+            add(L, 2, min(u0, u1) + dx, min(v0, v1) + dy, max(u0, u1) + dx, max(v0, v1) + dy)
+    robs = {L: array.array("i") for L in LAYERS}
+    for o in block.getObstructions():
+        b = o.getBBox()
+        lay = b.getTechLayer()
+        if lay is None:
+            continue
+        nm = ln(lay)
+        if nm not in stats:
+            continue
+        e = stats[nm]["route_obs"]
+        e[0] += 1
+        e[1] += (b.xMax() - b.xMin()) * (b.yMax() - b.yMin())
+        if nm in robs:
+            robs[nm].extend((b.xMin(), b.yMin(), b.xMax(), b.yMax()))
+    if k is not None:
+        raise SystemExit(f"block_metal: unexpected database unit {dbu}")
+    layers = {}
+    for L in LAYERS:
+        def gen(L=L):
+            for arr in raw[L]:
+                for i in range(0, len(arr), 5):
+                    yield arr[i], arr[i + 1], arr[i + 2], arr[i + 3]
+        rs = compact(gen(), L, gap)
+        if rs:
+            layers[L] = dict(rects=[v for q in rs for v in q])
+    st = {L: {c: [n, round(a * 1e-6, 3)] for c, (n, a) in s.items()} for L, s in stats.items() if s}
+    h = hashlib.sha256()
+    with open(odb_path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 22), b""):
+            h.update(chunk)
+    d = dict(schema=SCHEMA, type=tname, design=block.getName(), odb=os.path.abspath(odb_path), odb_sha256=h.hexdigest(),
+             size_nm=[die.xMax() - die.xMin(), die.yMax() - die.yMin()], origin_nm=[die.xMin(), die.yMin()], gap_nm=gap,
+             macros=dict(macros), nets_routed=nets, patches=patches, stats=st, layers=layers,
+             route_obs={L: list(v) for L, v in robs.items() if len(v)}, secs=round(time.time() - t0, 1),
+             wire_secs=round(t1 - t0, 1))
+    tmp = f"{out_path}.tmp{os.urandom(4).hex()}"
+    with gzip.open(tmp, "wt", compresslevel=4) as fh:
+        json.dump(d, fh, separators=(",", ":"))
+    os.replace(tmp, out_path)
+    if raw_path:
+        hdr = dict(ports=ports, classes=list(CLASSES), layers={L: [len(a) for a in raw[L]] for L in LAYERS},
+                   itemsize=array.array("i").itemsize)
+        rtmp = f"{raw_path}.tmp{os.urandom(4).hex()}"
+        with gzip.open(rtmp, "wb", compresslevel=1) as fh:
+            b = json.dumps(hdr).encode()
+            fh.write(len(b).to_bytes(8, "little") + b)
+            for L in LAYERS:
+                for a in raw[L]:
+                    fh.write(a.tobytes())
+        os.replace(rtmp, raw_path)
+    print("OT_BLOCK_METAL", tname, "secs", d["secs"], {L: len(v["rects"]) // 4 for L, v in layers.items()}, flush=True)
+
+
+def load_raw(path):
+    """-> (ports, {layer: [array of x0,y0,x1,y1,port per class]})"""
+    with gzip.open(path, "rb") as fh:
+        n = int.from_bytes(fh.read(8), "little")
+        hdr = json.loads(fh.read(n))
+        out = {}
+        for L in LAYERS:
+            v = []
+            for cnt in hdr["layers"][L]:
+                a = array.array("i")
+                a.frombytes(fh.read(cnt * hdr["itemsize"]))
+                v.append(a)
+            out[L] = v
+    return hdr["ports"], out
+
+
+def type_modules(plan_path):
+    """{type: physical abstract module name} of a die plan (die_trial.standin_module_names)"""
+    with open(plan_path) as fh:
+        T = json.load(fh)["partition_types"]
+    n = defaultdict(int)
+    for t in T.values():
+        n[t["module"]] += 1
+    return {k: (t["module"] if n[t["module"]] == 1 else f"{t['module']}__{k}") for k, t in T.items()}
+
+
+def apply_kit(a):
+    layers = tuple(a.layers.split(","))
+    mods = type_modules(a.plan)
+    os.makedirs(a.out, exist_ok=True)
+    if os.path.samefile(a.out, a.abstracts):
+        raise SystemExit("apply: --out must not be the input abstracts directory")
+    rep = {}
+    for tn, mod in sorted(mods.items()):
+        src = os.path.join(a.abstracts, f"{mod}.lef")
+        if not os.path.isfile(src):
+            continue
+        with open(src) as fh:
+            text = fh.read()
+        f = find_map(a.maps, tn)
+        if f is None:
+            rep[tn] = dict(status="UNVERIFIED no block metal map")
+        else:
+            m = load_map(f)
+            before = gate(text, m, layers)
+            text, st = add_obs(text, m, a.merge_nm, layers)
+            after = gate(text, m, layers)
+            rep[tn] = dict(status="PASS" if after["ok"] else "FAIL", odb_sha256=m["odb_sha256"], added=st,
+                           uncovered_before=before["uncovered"], uncovered_after=after["uncovered"],
+                           pin_window_um2=after["pin_window_um2"])
+        with open(os.path.join(a.out, f"{mod}.lef"), "w") as fh:
+            fh.write(text)
+    with open(os.path.join(a.out, "block_metal.json"), "w") as fh:
+        json.dump(rep, fh, indent=1)
+    c = defaultdict(int)
+    for v in rep.values():
+        c[v["status"].split()[0]] += 1
+    print("OT_BLOCK_METAL_APPLY", dict(c))
+    return 1 if c["FAIL"] else 0
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    e = sub.add_parser("extract")
+    e.add_argument("--odb", required=True)
+    e.add_argument("--type", required=True)
+    e.add_argument("--out", required=True)
+    e.add_argument("--raw")
+    e.add_argument("--gap-nm", type=int, default=GAP_NM)
+    s = sub.add_parser("show")
+    s.add_argument("maps", nargs="+")
+    c = sub.add_parser("cover", help="gate one abstract LEF against one map (exit 1: real metal uncovered)")
+    c.add_argument("--lef", required=True)
+    c.add_argument("map")
+    p = sub.add_parser("apply", help="add the real-metal OBS to every abstract of a die kit COPY (never a live kit)")
+    p.add_argument("--abstracts", required=True, help="KIT/abstracts")
+    p.add_argument("--maps", required=True, help="directory of <type>.bm.json.gz")
+    p.add_argument("--kit-json", help="KIT/kit.json: type -> physical module names (default: LEF file stem = type module)")
+    p.add_argument("--plan", help="die plan (type -> module) when the kit.json has none")
+    p.add_argument("--out", required=True)
+    p.add_argument("--merge-nm", type=int)
+    p.add_argument("--layers", default=",".join(LAYERS))
+    a = ap.parse_args(argv)
+    if a.cmd == "extract":
+        extract(a.odb, a.type, a.out, a.raw, a.gap_nm)
+    elif a.cmd == "show":
+        for f in a.maps:
+            m = load_map(f)
+            print(m["type"], m["design"], [v / 1000 for v in m["size_nm"]], json.dumps(m["stats"]))
+    elif a.cmd == "apply":
+        return apply_kit(a)
+    else:
+        with open(a.lef) as fh:
+            r = gate(fh.read(), load_map(a.map))
+        print(json.dumps(r))
+        return 0 if r["ok"] else 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
