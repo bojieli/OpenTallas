@@ -128,6 +128,27 @@ def test_unit_carries_landing_evidence_and_view_pack(tmp_path):
     assert '1_synth.v' not in got and 'views/m/gates.json' not in got and 'land_slots.json' in got   # big evidence stays rtx-pro only
 
 
+def test_unit_carries_the_sdc_the_record_was_timed_with(tmp_path):
+    kit = tmp_path / 'claude' / 'k' / 'work'
+    base = kit / 'base'
+    base.mkdir(parents=True)
+    (base / '6_final.odb').write_bytes(b'\0' * (2 << 20))
+    (kit / 'constraint.sdc').write_text('create_clock\n')
+    (kit / 'other.spef').write_text('*SPEF\n')
+    sod = tmp_path / 'claude' / 'k' / 'signoff'
+    sod.mkdir()
+    r0 = rec(odb=str(base / '6_final.odb'), kit=str(kit))
+    r0['inputs'].update(sdc=str(kit / 'constraint.sdc'), spef=str(kit / 'other.spef'))
+    (sod / 'signoff.json').write_text(json.dumps(r0))
+    env = dict(os.environ, HOME=str(tmp_path / 'home'))
+    r = subprocess.run([sys.executable, '-I', '-', 'scan', json.dumps(dict(hours=1, roots=[str(tmp_path / 'claude')]))], input=AE.PROBE, text=True, capture_output=True, env=env, check=True)
+    u = [json.loads(l) for l in r.stdout.splitlines() if l.startswith('{')][0]
+    files = [tuple(x) for x in u['files']]
+    assert (str(kit), 'constraint.sdc') in files and (str(kit), 'other.spef') in files
+    got = {f for _, f in AE.meta_files(dict(files=files))}
+    assert 'constraint.sdc' in got and 'other.spef' not in got
+
+
 def test_legacy_record_shas_cover_empty_record_rows(tmp_path):
     """FLEET-OPS 11-25: an INDEX row with an empty record column still exports the signoff.json stored next to its DB"""
     import hashlib
