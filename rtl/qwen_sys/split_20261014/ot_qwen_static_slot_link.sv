@@ -7,8 +7,14 @@
 // epoch_begin after the compiler's link-drain interval. No transparent retries.
 // Frame: {CRC, 0, epoch8, 0, data-valid1, slot8, payloadFW}; slot8 < 64.
 // CRC16/CCITT or CRC32/IEEE, MSB first, all-ones seed, no final complement.
+// QC-TIMING-COLL 12-01 opt-ins (both 0 = identical logic; SAFE=0 only):
+//   RXPIPE  the receive CRC is registered after the XOR tree and compared in the next cycle.  rx_v / rx_flit keep their
+//           cycle (rx_kill vetoes rx_v in the compare cycle); only a CRC fault's report (fault_cause[0], epoch_abort
+//           and what epoch_abort stops on the transmit side) is ONE cycle later.
+//   ABREP   four kept copies of epoch_abort, one per 16 entries of the written map (0 added cycles).
 module ot_qwen_static_slot_ctl #(
-    parameter integer FW=548, CW=16, PW=FW+19+CW, MUT=0, SAFE=0, UP_SYNC=0
+    parameter integer FW=548, CW=16, PW=FW+19+CW, MUT=0, SAFE=0, UP_SYNC=0,
+    parameter integer RXPIPE=0, ABREP=0
 )(
     input wire clk,
     input wire rst_n, epoch_begin,
@@ -28,8 +34,10 @@ module ot_qwen_static_slot_ctl #(
     output reg rx_v,
     output reg [FW-1:0] rx_flit,
     output reg epoch_abort,
-    output reg [7:0] fault_cause
+    output reg [7:0] fault_cause,
+    output wire rx_kill              // RXPIPE: the frame now on rx_v failed its CRC (0 when RXPIPE=0)
 );
+    initial if((RXPIPE||ABREP) && SAFE)$error("ot_qwen_static_slot_ctl: RXPIPE / ABREP are SAFE=0 forms");
     wire [63:0] written;
     reg v1,v2,v3,v4,cmd_wv;
     reg cmd_ov;
@@ -90,8 +98,22 @@ module ot_qwen_static_slot_ctl #(
     end else begin:g_phy_direct
         assign phy_fault=v3 && !p_tx_up_local;
     end
+    wire crc_late;                   // RXPIPE: CRC verdict of the previous cycle's frame
+    if(RXPIPE)begin:g_rxpipe
+        reg [CW-1:0] rxc_q, rxr_q;
+        reg chk_q;
+        always @(posedge clk)begin rxc_q<=rx_crc;rxr_q<=rf[PW-1-:CW];end
+        // armed only for a present, expected frame of a still-live epoch (the original's own fault condition)
+        always @(posedge clk or negedge rst_n)
+            if(!rst_n)chk_q<=0;else chk_q<=rv && ev && !epoch_abort && !crc_late && !epoch_begin;
+        assign crc_late=chk_q && (rxc_q!==rxr_q);
+    end else begin:g_rxdirect
+        assign crc_late=1'b0;
+    end
+    assign rx_kill=crc_late;
+    wire abort_now=epoch_abort || crc_late;          // the original's epoch_abort in this cycle
     wire [7:0] new_fault={cmd_wv && (cmd_ov!==1'b1),write_collision,unread_slot,phy_fault,
-                          rv && !ev,ev && !rv,slot_bad,crc_bad};
+                          rv && !ev,ev && !rv,slot_bad,RXPIPE ? 1'b0 : crc_bad};
     // Payload registers have no reset/epoch enable. Validity controls their
     // observation; clocked pin registers stay real while reset fanout is small.
     always @(posedge clk)begin
@@ -104,6 +126,18 @@ module ot_qwen_static_slot_ctl #(
     if(!SAFE)begin:g_original_control
     reg[63:0]written_q;
     assign written=written_q;
+    wire[3:0]ab_w;                   // epoch_abort as seen by the written map (per 16 entries)
+    if(ABREP)begin:g_abrep
+        for(genvar g=0;g<4;g=g+1)begin:g_ab
+            (* keep="true", dont_touch="true" *) reg q;
+            always @(posedge clk or negedge rst_n)
+                if(!rst_n)q<=0;else if(epoch_begin)q<=0;else if((!abort_now && |new_fault) || crc_late)q<=1'b1;
+            assign ab_w[g]=q;
+        end
+    end else begin:g_noab
+        assign ab_w={4{epoch_abort}};
+    end
+    integer wg;
     assign written_at_cmd=written[cmd_ws];
     assign written_at_s1=written[s1];
     always @(posedge clk or negedge rst_n)begin
@@ -117,23 +151,35 @@ module ot_qwen_static_slot_ctl #(
             p_tx_v<=0;rx_v<=0;epoch_abort<=0;fault_cause<=0;
         end else begin
             cmd_wv<=wr_v && !epoch_abort;
-            if(cmd_wv && !epoch_abort)written_q[cmd_ws]<=1'b1;
             // Every compiled read consumes exactly one publication, including
             // a concurrent write/read of an empty slot. A later lap requires
             // another write; stale contents with a good CRC cannot qualify.
-            if(v1 && !epoch_abort)written_q[s1]<=1'b0;
+            if(ABREP)begin
+                for(wg=0;wg<4;wg=wg+1)begin
+                    if(cmd_wv && !ab_w[wg] && cmd_ws[5:4]==wg)written_q[{wg[1:0],cmd_ws[3:0]}]<=1'b1;
+                    if(v1 && !ab_w[wg] && s1[5:4]==wg)written_q[{wg[1:0],s1[3:0]}]<=1'b0;
+                end
+            end else begin
+                if(cmd_wv && !epoch_abort)written_q[cmd_ws]<=1'b1;
+                if(v1 && !epoch_abort)written_q[s1]<=1'b0;
+            end
             v1<=rd_v && !epoch_abort;v2<=v1;v3<=v2;v4<=v3;
             s1<=rd_slot;s2<=s1;s3<=s2;s4<=s3;e1<=epoch;e2<=e1;e3<=e2;
             // Always issue at the compiled edge. PHY-up is a fault observation.
             p_tx_v<=v3 && !epoch_abort;
             rv<=p_rx_v;ev<=rx_expect_v;
             es<=rx_expect_slot;re<=epoch;
-            rx_v<=ev && rv && !slot_bad && !crc_bad && !epoch_abort;
+            rx_v<=ev && rv && !slot_bad && !(RXPIPE ? crc_late : crc_bad) && !epoch_abort;
             // Latch the first failing boundary. Later traffic belongs to an
             // aborted epoch and cannot poison its already established cause.
-            if(!epoch_abort)begin
+            if(!abort_now)begin
                 fault_cause<=fault_cause|new_fault;
                 if(|new_fault)epoch_abort<=1'b1;
+            end
+            // RXPIPE: the late CRC verdict joins the causes latched at its own frame's edge.
+            if(crc_late)begin
+                fault_cause[0]<=1'b1;
+                epoch_abort<=1'b1;
             end
         end
     end
@@ -201,7 +247,10 @@ endmodule
 // Frame: {CRC, 0, epoch8, 0, data-valid1, slot8, payloadFW}; slot8 < 64.
 // CRC16/CCITT or CRC32/IEEE, MSB first, all-ones seed, no final complement.
 module ot_qwen_static_slot_link #(
-    parameter integer FW=548, CW=16, PW=FW+19+CW, MUT=0, SAFE=0, UP_SYNC=0
+    parameter integer FW=548, CW=16, PW=FW+19+CW, MUT=0, SAFE=0, UP_SYNC=0,
+                      REPLAY_FAST_B2_BIT=-1,
+    // QC-TIMING-COLL 12-01 opt-ins, passed to the controller / the soft bank leaves; 0 = identical logic
+    parameter integer RXPIPE=0, ABREP=0, HITREP=0
 )(
     input wire [4:0] ck,
     input wire rst_n, epoch_begin,
@@ -234,14 +283,18 @@ module ot_qwen_static_slot_link #(
         // hardened face cluster (qfd_coll_face_*): the bank is the closed 64x137 leaf view (W=137 = BW, MUT 0)
         ot_qkvd_llr_replay_sram_leaf u_store(
 `else
-        ot_qkvd_llr_replay_sram_leaf #(.W(BW),.MUT(MUT==3 && b==0)) u_store(
+        ot_qkvd_llr_replay_sram_leaf #(.W(BW),.MUT(MUT==3 && b==0),
+            .FAST_READ_BIT(b==2 ? REPLAY_FAST_B2_BIT : -1),.HITREP(HITREP)) u_store(
 `endif
             .ck(ck[b+1]),.we(issue_write),.wa(wr_slot),.ra(rd_slot),
             .din(wd[b*BW+:BW]),.dout(rd[b*BW+:BW]));
     end
-    ot_qwen_static_slot_ctl #(.FW(FW),.CW(CW),.PW(PW),.SAFE(SAFE),.UP_SYNC(UP_SYNC)) u_ctl (
+    wire ctl_rx_v, rx_kill;
+    assign rx_v = ctl_rx_v && !rx_kill;      // rx_kill is constant 0 when RXPIPE=0
+    ot_qwen_static_slot_ctl #(.FW(FW),.CW(CW),.PW(PW),.SAFE(SAFE),.UP_SYNC(UP_SYNC),.RXPIPE(RXPIPE),.ABREP(ABREP)) u_ctl (
+        .rx_kill(rx_kill),
         .clk(ck[0]),.q_data(rd[FW-1:0]),
-        .rst_n(rst_n), .epoch_begin(epoch_begin), .epoch(epoch), .wr_v(wr_v), .wr_observed_v(wr_observed_v), .wr_slot(wr_slot), .rd_v(rd_v), .rd_slot(rd_slot), .rx_expect_v(rx_expect_v), .rx_expect_slot(rx_expect_slot), .p_tx_up(p_tx_up), .p_tx_v(p_tx_v), .p_tx_flit(p_tx_flit), .p_rx_v(p_rx_v), .p_rx_flit(p_rx_flit), .rx_v(rx_v), .rx_flit(rx_flit), .epoch_abort(epoch_abort), .fault_cause(fault_cause));
+        .rst_n(rst_n), .epoch_begin(epoch_begin), .epoch(epoch), .wr_v(wr_v), .wr_observed_v(wr_observed_v), .wr_slot(wr_slot), .rd_v(rd_v), .rd_slot(rd_slot), .rx_expect_v(rx_expect_v), .rx_expect_slot(rx_expect_slot), .p_tx_up(p_tx_up), .p_tx_v(p_tx_v), .p_tx_flit(p_tx_flit), .p_rx_v(p_rx_v), .p_rx_flit(p_rx_flit), .rx_v(ctl_rx_v), .rx_flit(rx_flit), .epoch_abort(epoch_abort), .fault_cause(fault_cause));
 endmodule
 
 // Same two-edge release depth as ot_reset_sync, with kept local copies.

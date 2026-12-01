@@ -3,6 +3,7 @@ import contextlib
 import io
 import json
 import re
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -102,6 +103,13 @@ class ClockRule(unittest.TestCase):
     def test_vias_and_window_terminals_follow_the_rule(self):
         self.assertEqual(r.wide_via_box((-27, -20, 27, 20), 40), (-40, -40, 40, 40))
         self.assertEqual(r.wide_via_box((-60, -20, 60, 20), 40), (-60, -40, 60, 40))
+        # ASAP7 M8 / M9 min area 0.00752 um2: 0.080 wide metal needs 0.094 -> half length 48 dbu along the layer
+        self.assertEqual(r.wide_via_box((-27, -20, 27, 20), 40, 7520, True), (-48, -40, 48, 40))
+        self.assertEqual(r.wide_via_box((-20, -20, 20, 20), 40, 7520, False), (-40, -48, 40, 48))
+        self.assertIn('[$l getArea]', r.ndr_tcl())
+        self.assertIn('if {"$base/[$l getName]" eq "VIA89/M8"}', r.ndr_tcl())
+        with self.assertRaises(SystemExit):          # 47-mm via metal: area scaled by dbu^2 twice (2026-12-01)
+            r.wide_via_box((-20, -20, 20, 20), 40, 7520 * 1000 * 1000, True)
         # 2W, spacing 160: a default wire needs 220 between centres -> tracks +-1, +-2 stay free; 2S: +-1
         self.assertEqual(r.terminal_clearance(80, 160, 40, 40, 80), (140, 2))
         self.assertEqual(r.terminal_clearance(80, 80, 40, 40, 80), (60, 1))
@@ -114,17 +122,36 @@ class ClockRule(unittest.TestCase):
         self.assertEqual(r.widened_pin_box((0, 0, 80, 320), 40), (0, 0, 80, 320))
         self.assertIn('ports_widened=$ot_wide', r.ndr_tcl())
 
+    def test_grt_layer_range_decides_whether_the_clock_layers_are_accounted(self):
+        combo = 'set_routing_layers -signal M4-M7 -clock M8-M9\nglobal_route\n' + r.CKPT_AT + '\n'
+        self.assertEqual(r.grt_layers(combo), ('M4-M7', False))
+        t = r.ckpt_tcl(combo, signal_layers='M4-M9')
+        self.assertIn('set_routing_layers -signal M4-M9 -clock M8-M9\n', t)
+        self.assertEqual(r.grt_layers(t), ('M4-M9', True))
+        self.assertIn('-signal M4-M7', r.ckpt_tcl(combo))
+        with self.assertRaises(SystemExit):
+            r.ckpt_tcl('global_route\n' + r.CKPT_AT, signal_layers='M4-M9')
+
     def test_patch_rects_from_the_wire_codes(self):
         codes = [(96, 7), (68, 100), (14, -40), (11, -20), (11, 40), (11, 20), (12, 0)]
         self.assertEqual(r.patch_rects(codes), [(-40, -20, 40, 20)])
         with self.assertRaises(SystemExit):
             r.patch_rects(codes[:4])
 
+    def test_window_script_is_valid_bash(self):
+        with tempfile.TemporaryDirectory() as td, contextlib.redirect_stdout(io.StringIO()):
+            r.stage(argparse.Namespace(out=Path(td) / 'w', win='0,0,10,10', ckpt='/x/ckpt.odb', spef='', libs='',
+                                       clock_lat='', threads=4, mem=8, drt_iters=2, clock_ndr='footprint'))
+            sh = (Path(td) / 'w' / 'start_region.sh').read_text()
+            self.assertNotIn('${{', sh)                       # 'bad substitution': every window cut failed
+            self.assertIn('${DRD_ABUT_MERGE:-0}', sh)
+            self.assertEqual(subprocess.run(['bash', '-n', str(Path(td) / 'w' / 'start_region.sh')]).returncode, 0)
+
     def test_report_carries_the_measurement(self):
         with tempfile.TemporaryDirectory() as td:
             d = Path(td)
             (d / 'ck').mkdir()
-            (d / 'ck' / 'combo.log').write_text('OT_CLOCK_NDR OT_DIECK_NDR nets=3\n[WARNING GRT-0273] x\n')
+            (d / 'ck' / 'combo.log').write_text('OT_CLOCK_NDR OT_DIECK_NDR nets=3\n[WARNING GRT-0273] Disabled NDR (x) for net: n\n')
             self.assertEqual(r.clock_ndr_result(d)['status'], 'not measured')
             (d / 'clock_ndr.json').write_text('{"violations": {"M8": 0}}')
             (d / 'drt.log').write_text('OT_TIME step=write_odb s=1\nOT_FLOW_DONE\n')

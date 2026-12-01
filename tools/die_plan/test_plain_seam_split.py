@@ -4,6 +4,8 @@ import sys
 from pathlib import Path
 from types import SimpleNamespace
 
+import pytest
+
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import gen_phys  # noqa: E402
@@ -63,3 +65,22 @@ def test_delay_lines_group_by_value():
     txt = gen_phys._ft_delay_lines("input", ["a_i", "b_i", "c_i"], 699.72, {"b_i": 580.0}, lambda v: f"{v - 100:.4f}")
     assert txt == ("set_input_delay -max 599.7200 -clock vclk [get_ports {a_i[*] c_i[*]}]\n"
                    "set_input_delay -max 480.0000 -clock vclk [get_ports {b_i[*]}]\n")
+
+
+@pytest.mark.parametrize("window", [{}, {"rx": 90.0}])
+def test_one_types_rows_equal_the_die_tables(monkeypatch, window):
+    """only=TYPE solves just the ports of that type; its rows must be the die table's, and only its receivers' windows are asked"""
+    cfg = {"rx_in_max_ps": 480.0, "rx_in_raw_max_ps": 580.0}
+    full = _run(monkeypatch, cfg, W=window)
+    asked, real = [], gen_phys.tap_window_io_shift
+    monkeypatch.setattr(gen_phys, "tap_window_io_shift", lambda P, tn=None: asked.append(tn) or real(P, tn))
+    for tn in ("tx", "rx", "lr"):
+        P, _ = _plan(cfg, window)
+        got = gen_phys.plain_seam_split(P, tn)
+        for side in ("in", "out"):
+            assert got[side] == ({tn: full[side][tn]} if tn in full[side] else {})
+        assert gen_phys.plain_seam_split(P) == full                 # a scoped call never becomes the die table
+    asked.clear()
+    P, _ = _plan(cfg, window)
+    gen_phys.plain_seam_split(P, "lr")                              # lr only receives a ring lane: no window to ask
+    assert asked == []

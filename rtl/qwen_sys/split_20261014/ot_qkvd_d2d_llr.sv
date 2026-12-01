@@ -153,7 +153,10 @@ endmodule
 // This partition still requires native physical timing before qualification.
 module ot_qkvd_llr_replay_sram_leaf #(
     parameter integer W = 137, QD = 64,
-    parameter integer QA = $clog2(QD), MUT = 0
+    parameter integer QA = $clog2(QD), MUT = 0, FAST_READ_BIT = -1,
+    // HITREP (QC-TIMING-COLL 12-01, opt-in, 0 = identical logic): > 0 gives every HITREP output bits their own kept
+    // copy of the two collision flags (same D, same edge: 0 added cycles); needs FAST_READ_BIT < 0.
+    parameter integer HITREP = 0
 ) (
     input wire ck, we,
     input wire [QA-1:0] wa, ra,
@@ -169,18 +172,20 @@ module ot_qkvd_llr_replay_sram_leaf #(
     reg hit_age0, hit_age1;
     reg [W-1:0] dq, dqq;
     wire [511:0] mr;
+`ifdef OT_QKD_REPLAY_HIT_MUT
+    wire hit_age0_next = we && wa != ra;
+`else
+    wire hit_age0_next = we && wa == ra;
+`endif
+    wire hit_age1_next = wq && aq == ra;
     always @(posedge ck) begin
         wq <= we; aq <= wa; dq <= din;
         dqq <= dq;
         // Compare at the same edge that captures the matching write/read ages.
         // Next edge's mux sees exactly the old (wq,aq,rq)/(wqq,aqq,rq)
         // collision decisions, without a six-bit compare driving all W outputs.
-`ifdef OT_QKD_REPLAY_HIT_MUT
-        hit_age0 <= we && wa != ra; // negative control: corrupt current-age selection
-`else
-        hit_age0 <= we && wa == ra;
-`endif
-        hit_age1 <= wq && aq == ra;
+        hit_age0 <= hit_age0_next;
+        hit_age1 <= hit_age1_next;
     end
 `ifdef OT_HBM_RW_MACROS
     // DIE-HBM-61/MEM 11-03 RE-FORM (macro channels, HBM kits only: the define is set by the HBM RE-FORM recipe; every
@@ -220,12 +225,49 @@ module ot_qkvd_llr_replay_sram_leaf #(
 `ifdef OT_HBM_RW_MACROS
     end
 `endif
+    // The output edge and SRAM port clock are the original positive edge.
+    // A write arriving after this read reservation is forbidden. Only the
+    // two captured write ages may bypass the SRAM read.
+    wire [W-1:0] priority_data = hit_age0 ? dq : hit_age1 ? dqq : mr[W-1:0];
+    wire [W-1:0] read_data;
+    if (FAST_READ_BIT >= 0 && FAST_READ_BIT < W) begin : g_fast_read
+        // Resolve priority on the address side at the original hit edge.
+        // This keeps the SRAM data branch to a parallel select and merge.
+        reg replay_age1_only, replay_read_sram;
+        always @(posedge ck) begin
+            replay_age1_only <= !hit_age0_next && hit_age1_next;
+            replay_read_sram <= !hit_age0_next && !hit_age1_next;
+        end
+        wire selected_data =
+            (hit_age0 & dq[FAST_READ_BIT]) |
+            (replay_age1_only & dqq[FAST_READ_BIT]) |
+            (replay_read_sram & mr[FAST_READ_BIT]);
+        for (genvar bit_i = 0; bit_i < W; bit_i = bit_i + 1) begin : g_read_bit
+            if (bit_i == FAST_READ_BIT)
+`ifndef SYNTHESIS
+                // Match the reference ternary's X propagation before the
+                // unreset selector registers receive known address inputs.
+                assign read_data[bit_i] = (^({hit_age0, hit_age1}) === 1'bx)
+                                           ? priority_data[bit_i] : selected_data;
+`else
+                assign read_data[bit_i] = selected_data;
+`endif
+            else
+                assign read_data[bit_i] = priority_data[bit_i];
+        end
+    end else if (HITREP > 0) begin : g_hit_copies
+        for (genvar g = 0; g < (W + HITREP - 1) / HITREP; g = g + 1) begin : g_hit
+            localparam integer LO = g * HITREP, N = (W - LO) < HITREP ? (W - LO) : HITREP;
+            (* keep="true", dont_touch="true" *) reg h0_c, h1_c;
+            always @(posedge ck) begin h0_c <= hit_age0_next; h1_c <= hit_age1_next; end
+            assign read_data[LO +: N] = h0_c ? dq[LO +: N] : h1_c ? dqq[LO +: N] : mr[LO +: N];
+        end
+    end else begin : g_priority_read
+        assign read_data = priority_data;
+    end
+    initial if (HITREP > 0 && FAST_READ_BIT >= 0) $error("ot_qkvd_llr_replay_sram_leaf: HITREP needs FAST_READ_BIT < 0");
     always @(posedge ck)
-        // A write arriving after this read reservation is forbidden by the
-        // compiler ownership check. Bypass only the two captured write ages;
-        // raw write pins must not feed the read-output D cones.
-        dout <= (hit_age0 ? dq :
-                 hit_age1 ? dqq : mr[W-1:0]) ^
+        dout <= read_data ^
             (MUT != 0 ? {{(W-1){1'b0}}, 1'b1} : {W{1'b0}});
 
 endmodule

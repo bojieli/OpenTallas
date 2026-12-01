@@ -24,8 +24,9 @@ def test_metadata_only_records_pass():
 
 
 def test_measured_defects_and_unmeasured_gates_are_refused():
-    assert not AE.metadata_only_pass(rec(checks=dict(drv=dict(verdict="FAIL"))))
-    assert not AE.metadata_only_pass(rec(reasons=["drv: FAIL 3 slew"]))
+    assert not AE.metadata_only_pass(rec(checks=dict(fanout=dict(verdict="FAIL"))))
+    assert not AE.metadata_only_pass(rec(reasons=["unconstrained: FAIL"]))
+    assert not AE.metadata_only_pass(rec(reasons=["drv: FAIL"], checks=dict(drv=dict(verdict="FAIL"), setup_tt=dict(wns_ps=-43))))
     assert not AE.metadata_only_pass(rec(reasons=["merged_gds_drc: FAIL 5 markers"]))
     assert not AE.metadata_only_pass(rec(checks=dict(setup_tt=dict(wns_ps=-43))))
     assert not AE.metadata_only_pass(rec(checks=dict(drc=dict(count=2))))
@@ -93,3 +94,8 @@ def test_hand_launched_kit_takes_its_die_from_the_plans(tmp_path, monkeypatch):
     u = dict(signoff="/srv/x/claude/NEARMISS-1130/native59_p2/eco/x1/signoff/signoff.json", name="dp_native59", top="qfd_qc_native59_part", hint={})
     assert AE.infer(u, [])[:2] == ("qwen_compute", "native59") and AE.infer(u, [])[3] == "plan type"
     assert AE.plan_die("shared_core") is None and AE.plan_die("nothing") is None
+
+
+def test_a_drive_limit_failure_is_informational():
+    r = rec(reasons=["drv: FAIL"], checks=dict(drv=dict(verdict="FAIL", failing=dict(tt=dict(slew=2.0, cap=0.0)))))
+    assert AE.metadata_only_pass(r) and r["verdict"] == "NOT SIGNED"

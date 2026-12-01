@@ -93,7 +93,8 @@ def r_minimal_measured(rec):
 def metadata_only_pass(rec):
     """OWNER 11-29 counting rule: True when a minimal-profile record that is not SIGNED passes every measured gate (TT setup >= -42 ps, internal FF
     hold clean, route DRC 0, all three measured) and every failed or open item is metadata only (probe-through, port hold / parent check, LEC, clock
-    census not run, merged-layout DRC not run: the counter gates that one).  Any other FAIL is a measured defect and keeps the record out.
+    census not run, merged-layout DRC not run: the counter gates that one).  OWNER 2026-12-01: a drive-limit / slew (drv) FAIL is informational too
+    (recorded beside the record, verdict never changed).  Any other FAIL is a measured defect and keeps the record out.
     The same text runs on the build hosts (embedded in PROBE), so no percent formatting here."""
     if rec.get("profile") != "minimal" or rec.get("verdict") not in ("NOT SIGNED", "NOT_SIGNED", "LOCAL_PASS_NEEDS_PARENT"):
         return False
@@ -117,7 +118,7 @@ def metadata_only_pass(rec):
         internal = ff is not None and (ff >= 0.0 or (get("hold_ff").get("verdict") == "PASS" and get("hold_ff").get("port_only_needs_parent") is True))
     if tt is None or tt < -42.0 or drc != 0.0 or not internal:
         return False
-    metadata = ("probe_through", "io_hold_parent", "lec")
+    metadata = ("probe_through", "io_hold_parent", "lec", "drv")
     judged = ("setup_tt", "hold_ff")                       # judged by their numbers above
     for name, c in ch.items():
         v = c.get("verdict") if isinstance(c, dict) else None
@@ -439,6 +440,9 @@ def unit(so, hint=None, counted=False):
     tt = ((rec.get("checks") or {}).get("setup_tt") or {}).get("wns_ps")
     ff = ((rec.get("checks") or {}).get("hold_ff") or {}).get("wns_ps")
     o.update(probe=bool(rec.get("probe")))
+    drv = (rec.get("checks") or {}).get("drv")
+    if isinstance(drv, dict) and drv.get("verdict") == "FAIL":
+        o["drv_info"] = json.dumps(drv.get("failing") or drv.get("by_corner") or "FAIL", sort_keys=True, separators=(",", ":"))[:200]
     cls, why = known_defect(rec, sod, inp.get("kit"), dbd, lambda p: sha(p, {})[0])
     if cls and by_rule and not counted:
         o["err"] = "known defect {}: {}".format(cls, why[:200]); return o     # never exported on the counting rule with a measured defect
@@ -1607,10 +1611,10 @@ def drain(a):
             return
         die, el, kind, how = infer(u, rows)
         u.update(die=die, element=el, kind=kind, how=how, odb_sha=osha, shas=shas, unit='%s__ax_%s' % (el, osha[:10]),
-                 src='%s %s:%s (%s, die by %s) R-MINIMAL %s TT %s FF %s LEC %s' % (
+                 src='%s %s:%s (%s, die by %s) R-MINIMAL %s TT %s FF %s LEC %s%s' % (
             SRC_TAG, u['host'], u['signoff'], u['via'], how,
             'SIGNED' if u.get('verdict') in (None, 'SIGNED') else 'COUNTED (record verdict %s)' % u['verdict'], u.get('tt'), ff_text(u),
-            u.get('lec_status') or '-'))
+            u.get('lec_status') or '-', ' DRV %s informational (OWNER 12-01)' % u['drv_info'] if u.get('drv_info') else ''))
         listed.append(u)
         if a.list_only:
             return

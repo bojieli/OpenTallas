@@ -12,7 +12,7 @@ Types without a map and runs without either flag are unchanged.
 
 The existing reach rule is a constraint of the choice, not a later check: a candidate must stay within reach_um of the
 cell's (already placed) parent, of each child's requested site and of each tap pin it drives; an edge already longer than
-reach_um may not grow.  A cell with no candidate fails the build.
+reach_um may grow by at most OVER_SLACK_UM (OVER_LAST_UM when no site exists otherwise).  A cell with no candidate fails the build.
 
 Sites are die-frame lower-left cell origins (what ctree.tcl place_inst places).
   clock_bay_legal.py snap PLAN TREE OUT [--bay-maps DIR] [--row-sites] [--reach-um 405] [--types T,..]
@@ -34,6 +34,8 @@ BODY = (1.62, 0.27)
 SITE_X, ROW_Y = 0.054, 0.27
 MAX_MOVE_UM = 150.0
 CHILD_MARGIN_UM = 5.0
+OVER_SLACK_UM = 2.0          # an edge already longer than the reach may grow by no more than a legalisation jitter
+OVER_LAST_UM = 12.0          # ... or this much when no site exists otherwise (counted: over_edge_cells_relaxed)
 
 
 class LegalError(ValueError):
@@ -121,9 +123,9 @@ def _row_phase(parts, n):
     return parts.phase[n]
 
 
-def _row_grid_nearest(parts, n, target, accept, max_um):
+def _row_grid_nearest(parts, n, target, accept, max_um, span=None, limits=()):
     """nearest die point with a row/polarity-legal type-frame position inside partition n"""
-    ox, oy = parts.rect[n][0], parts.rect[n][1]
+    ox, oy, right, top = parts.rect[n]
     par, phase = _row_phase(parts, n)
     pitch = 2 * ROW_Y
     base = oy + par * ROW_Y
@@ -138,14 +140,38 @@ def _row_grid_nearest(parts, n, target, accept, max_um):
             dy = abs(y - target[1])
             if dy >= bd:
                 continue
-            for step in range(0, int((bd - dy) / SITE_X) + 3):
-                if (step - 1) * SITE_X + dy >= bd:
-                    break
-                for m in ((m0,) if step == 0 else (m0 - step, m0 + step)):
+            if y < oy - 1e-6 or y + BODY[1] > top + 1e-6:
+                continue
+            # the x interval this row allows: inside the partition and inside every reach diamond (a row with none is
+            # skipped at once, so an unsatisfiable cell does not walk the whole search window)
+            lo_x, hi_x = ox, right - BODY[0]
+            for (ex, ey), lim in limits:
+                room = lim - abs(y - ey)
+                lo_x, hi_x = max(lo_x, ex - room), min(hi_x, ex + room)
+            if hi_x < lo_x - 1e-6:
+                continue
+            first = math.ceil((lo_x - ox - phase) / SITE_X - 1e-6)
+            last = math.floor((hi_x - ox - phase) / SITE_X + 1e-6)
+            if last < first:
+                continue
+            # one scan per direction from the target column; a forbidden rect is jumped over, not walked through
+            start = min(max(m0, first), last + 1)
+            for d_, m in ((1, start), (-1, start - 1)):
+                while first <= m <= last:
                     q = (round(ox + phase + m * SITE_X, 3), y)
                     d = _man(q, target)
-                    if d < bd and parts.inside(n, *q) and accept(q):
+                    if d >= bd and (q[0] - target[0]) * d_ >= 0:
+                        break
+                    blocked = span(q) if span is not None else None
+                    if blocked is not None:
+                        lo, hi = blocked
+                        jump = math.ceil((hi - ox - phase) / SITE_X - 1e-6) if d_ > 0 else math.floor((lo - ox - phase) / SITE_X + 1e-6)
+                        m = max(m + 1, jump) if d_ > 0 else min(m - 1, jump)
+                        continue
+                    if d < bd and accept(q):
                         best, bd = q, d
+                        break
+                    m += d_
     return best
 
 
@@ -154,7 +180,15 @@ def body_rules(site):
     of every forbidden rect (hard core + halo, keepout, PHY domain, ...); a bay cell only out of PHY domains / die-clock keepouts"""
     def hits(q):
         return [r for dx in (0.0, BODY[0] / 2, BODY[0]) for dy in (0.0, BODY[1]) for r in site.hits((q[0] + dx, q[1] + dy))]
-    return (lambda q: not hits(q)), (lambda q: not any(r[4] in ("phy", "keepout") for r in hits(q)))
+    def legal(q):
+        return not hits(q)
+
+    def span(q):
+        """the lower-left x interval (lo, hi) that the rects hit at q forbid on this row, or None: lets a row scan jump"""
+        h = hits(q)
+        return (min(r[0] for r in h) - BODY[0], max(r[2] for r in h)) if h else None
+    legal.span = span
+    return legal, (lambda q: not any(r[4] in ("phy", "keepout") for r in hits(q)))
 
 
 def retcl(text, sites):
@@ -200,7 +234,7 @@ def legalize(P, place, parent_of, tap_pins=None, maps=None, row_sites=False, rea
         order.append(c)
         queue.extend(kids.get(c, ()))
     order += [c for c, _, _ in place if c not in seen]
-    failed, moves, over_before = [], collections.defaultdict(list), 0
+    failed, moves, over_before, relaxed = [], collections.defaultdict(list), 0, 0
     for c in order:
         if rule[c] == "fixed":
             continue
@@ -209,17 +243,22 @@ def legalize(P, place, parent_of, tap_pins=None, maps=None, row_sites=False, rea
         p = parent_of.get(c)
         if p in xy:
             o = _man(want[c], want[p])
-            ends.append((xy[p], max(reach_um, o), reach_um, o > reach_um))
+            ends.append((xy[p], reach_um if o <= reach_um else o + OVER_SLACK_UM, reach_um, o > reach_um))
         for k in kids.get(c, ()):
             o = _man(want[c], want[k])
-            ends.append((xy[k], max(reach_um, o), reach_um - CHILD_MARGIN_UM, o > reach_um))
+            ends.append((xy[k], reach_um if o <= reach_um else o + OVER_SLACK_UM, reach_um - CHILD_MARGIN_UM, o > reach_um))
         for q in (tap_pins or {}).get(c, ()):
             o = _man(want[c], q)
-            ends.append((q, max(reach_um, o), reach_um, o > reach_um))
+            ends.append((q, reach_um if o <= reach_um else o + OVER_SLACK_UM, reach_um, o > reach_um))
         over_before += sum(1 for e in ends if e[3])
         got = None
-        for tight in (True, False):                     # first keep CHILD_MARGIN_UM of slack for the children still to move
-            lim = [(e[0], min(e[1], max(e[2], reach_um - CHILD_MARGIN_UM) if tight and not e[3] else e[1])) for e in ends]
+        # first keep CHILD_MARGIN_UM of slack for the children still to move; the last pass lets an edge that ALREADY exceeds
+        # the reach grow further (coincident cells of a legacy tree must separate); an in-reach edge is never allowed over
+        for tight, over in ((True, 0.0), (False, 0.0), (False, OVER_LAST_UM - OVER_SLACK_UM)):
+            if over and not any(e[3] for e in ends):
+                break
+            lim = [(e[0], e[1] + over if e[3] else min(e[1], max(e[2], reach_um - CHILD_MARGIN_UM)) if tight else e[1])
+                   for e in ends]
 
             def ok(q, lim=lim):
                 return occ.clear(q) and all(_man(q, a) <= m + 1e-6 for a, m in lim)
@@ -232,8 +271,11 @@ def legalize(P, place, parent_of, tap_pins=None, maps=None, row_sites=False, rea
                                  and (bay_ok is None or bay_ok(q_)))
                 got = None if hit is None else parts.to_die_ll(n, hit[0] / 1000, hit[1] / 1000)
             else:
-                got = _row_grid_nearest(parts, n, t, lambda q: ok(q) and (legal is None or legal(q)), max_move_um)
+                span = getattr(legal, "span", None)
+                got = _row_grid_nearest(parts, n, t, lambda q: ok(q) and (legal is None or span is not None or legal(q)),
+                                        max_move_um, span, lim)
             if got is not None:
+                relaxed += bool(over)
                 break
         if got is None:
             failed.append(dict(cell=c, part=n, type=P.parts[n]["type"], rule=rule[c], at=list(t)))
@@ -264,7 +306,7 @@ def legalize(P, place, parent_of, tap_pins=None, maps=None, row_sites=False, rea
                     moved=sum(1 for d in v if d > 1e-6)) if v else dict(n=0)
     rep = dict(schema="ot_clock_bay_legal/1", cells=len(place), fixed=sum(1 for r in rule.values() if r == "fixed"),
                bay=q(moves["bay"]), row=q(moves["row"]), reach_um=reach_um, worst_edge_um=round(longest, 3), edges_over=over,
-               edge_ends_over_before=over_before, row_sites=bool(row_sites),
+               edge_ends_over_before=over_before, over_edge_cells_relaxed=relaxed, row_sites=bool(row_sites),
                maps={t: dict(path=str(m.path), sha256=(m.d.get("source") or {}).get("sha256")) for t, m in maps.items()})
     return [(c, *xy[c]) for c, _, _ in place], rep
 

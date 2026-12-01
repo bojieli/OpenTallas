@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""QC-TIMING-COLL row C-COLLCORE-TIMING (coll_core, base r002k ba5cefb507d0), 0 added cycles.
+"""QC-TIMING-COLL row C-COLLCORE-TIMING (coll_core, base r002k/r002l), 0 added data cycles (face-codec CRC fault report +1).
 
 Needs the RTL of main with the opt-in defines OT_TP8S_ODSEL / WDSEL / RDQREG / REDREP / PEREP / PFNAN in
-rtl/rom/ot_coll_tp8_static.sv.  The row
+rtl/rom/ot_coll_tp8_static.sv, and OT_QFD_FACE_TCOPY / OT_QFD_FACE_RXPIPE in the face-codec RTL.  The row
   1. drops OT_TP8S_INLOCK (every u_coll input of this partition is driven by an internal rising-edge flop of the bound
      wrapper, so the falling-edge lockup only halves two budgets) and adds the six defines;
   2. removes the seats of the registers that no longer exist (*_n, tfv_q, g_wd tcv/gd, pe_q);
@@ -20,7 +20,8 @@ raw = json.loads(Path(src).read_text())
 t = raw["partition_types"]["coll_core"]
 rs = t["relay_sites"]
 P = "u_io_collective_u_io_u_collective.u_coll."
-NEW = ["OT_TP8S_ODSEL", "OT_TP8S_WDSEL", "OT_TP8S_RDQREG", "OT_TP8S_REDREP", "OT_TP8S_PEREP", "OT_TP8S_PFNAN"]
+NEW = ["OT_TP8S_ODSEL", "OT_TP8S_WDSEL", "OT_TP8S_RDQREG", "OT_TP8S_REDREP", "OT_TP8S_PEREP", "OT_TP8S_PFNAN",
+       "OT_QFD_FACE_TCOPY", "OT_QFD_FACE_RXPIPE"]
 vd = t["verilog_defines"]
 assert "OT_TP8S_INLOCK" in vd and not set(NEW) & set(vd), ("conflict: defines", vd)
 assert {"OT_TP8S_SRDREG", "OT_TP8S_ODPRE", "OT_TP8S_RDPIPE"} <= set(vd), vd
@@ -128,7 +129,11 @@ def snap(x, y):
 
 
 def seat(name, target):
-    assert not have(name), ("conflict: seat exists", name)
+    return seat_key(P + name, target)
+
+
+def seat_key(key, target):
+    assert key not in rs, ("conflict: seat exists", key)
     cx, cy = target
     for ring in range(1, 200):
         r = ring * 1.5
@@ -145,9 +150,9 @@ def seat(name, target):
         for p in cand:
             if free(*p):
                 occupy(p)
-                rs[P + name] = list(p)
+                rs[key] = list(p)
                 return p
-    raise SystemExit("no free site near %s for %s" % (target, name))
+    raise SystemExit("no free site near %s for %s" % (target, key))
 
 
 man = lambda a, b: abs(a[0] - b[0]) + abs(a[1] - b[1])
@@ -173,11 +178,6 @@ def best(ends, step=6.0):
 
 
 report = dict(row="C-COLLCORE-TIMING", type="coll_core", added_cycles=0, removed_seats=len(removed), groups={})
-# P-COMPOSE-DROP-FORM: every removed seat is a declared drop (its register no longer exists in the six-define RTL)
-lit = lambda p: "".join("[%s]" % c if c in "[*?" else c for c in p)
-report["intended_drops"] = ["DROP %s  # C-COLLCORE-TIMING: register removed" % lit("partition_types.coll_core.relay_sites." + k) for k in removed]
-
-
 def note(g, cost, target, ends):
     r = report["groups"].setdefault(g, dict(n=0, worst_um_plus_offset=0.0, longest_hop_um=0.0))
     r["n"] += 1
@@ -246,6 +246,49 @@ for s in range(4):
         tgt = (tok[0] + f * (pin[0] - tok[0]), tok[1] + f * (pin[1] - tok[1]))
         p = seat("g_red[%d].u_%s/q" % (s, name), tgt)
         note("red " + name, h2, p, [(tok if name == "r1" else pin, 0)])
+
+# ---- face codecs (ot_qfd_coll_static_face): TCOPY replaces the CDC pointer / bank hit flops that fed the SRAM pins and
+# the fanout by kept copies; RXPIPE adds the CRC compare stage (its flops are unseated, placed next to rf / rx_v).
+F = "u_io_collective_u_io_g_face_%d_u_face."
+face_dead = re.compile(r"^u_io_collective_u_io_g_face_[01]_u_face\.(u_(rx|tx)\.(wa\[\d\]|wp)|"
+                       r"g_codec\.u_codec\.g_bank\[\d\]\.u_store\.hit_age[01])$")
+fdead = [k for k in rs if face_dead.match(k)]
+assert len(fdead) >= 4 * 7, ("conflict: face pointer seats", len(fdead))
+for k in fdead:
+    old_seat = rs.pop(k)
+    i, j = int(old_seat[0] // 3), int(old_seat[1] // 1)
+    if tuple(old_seat) in grid.get((i, j), []):
+        grid[(i, j)].remove(tuple(old_seat))
+    elif old_seat in grid.get((i, j), []):
+        grid[(i, j)].remove(old_seat)
+removed += fdead
+
+
+def fseat(face, name, ends, group):
+    tgt, cost = best(ends)
+    key = F % face + name
+    p = seat_key(key, tgt)
+    note(group, cost, p, ends)
+
+
+for face in (0, 1):
+    for ch in ("rx", "tx"):
+        mem = "u_bound." + F % face + "u_%s.u_mem" % ch
+        cal = F % face + "u_%scal." % ch
+        for (ptr, en, cnt, apin, epin) in (("wa_m", "wp_m", "u_wc", "w_addr_in", "w_ce_in"),
+                                           ("ra_m", "rp_m", "u_rc", "r_addr_in", "r_ce_in")):
+            for b in range(6):
+                # calendar counter -> copy (flop to flop) and copy -> SRAM pin (setup of the macro: +120 um)
+                fseat(face, "u_%s.g_ptr.%s[%d]" % (ch, ptr, b),
+                      [(tuple(rs[cal + cnt + ".c[%d]" % b]), 0.0), (mpin(mem, "%s[%d]" % (apin, b)), 120.0)], "face %s" % ptr)
+            fseat(face, "u_%s.g_ptr.%s" % (ch, en), [(tuple(rs[cal + cnt + ".c[0]"]), 0.0), (mpin(mem, epin), 120.0)], "face %s" % en)
+
+report["added_cycles_note"] = "data lanes 0; RXPIPE reports a face-codec CRC fault (fault_cause[0] / epoch_abort) 1 cycle later"
+# P-COMPOSE-DROP-FORM: every removed seat is a declared drop (its register no longer exists in the six-define RTL)
+lit = lambda p: "".join("[%s]" % c if c in "[*?" else c for c in p)
+report["removed_seats"] = len(removed)
+report["intended_drops"] = ["DROP %s  # C-COLLCORE-TIMING: register removed" % lit("partition_types.coll_core.relay_sites." + k) for k in removed]
+
 
 report["moved"] = {k: dict(old=old[k], new=rs[P + k]) for k in ("f_ar", "lo_q[384]", "hi_q[511]", "g_sring[0].s_rd_q[0]", "pf_q[384]")}
 Path(out).write_text(json.dumps(raw, indent=1, ensure_ascii=False) + "\n")

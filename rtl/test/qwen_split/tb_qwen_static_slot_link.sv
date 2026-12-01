@@ -1,6 +1,7 @@
 `timescale 1ns/1ps
 module tb_qwen_static_slot_link;
  parameter integer FW=548,CW=16,MUT=0;
+ parameter integer RXPIPE=0,ABREP=0,HITREP=0;   // QC-TIMING-COLL opt-in physical forms (default off)
  localparam integer PW=FW+19+CW, LAT=MUT==4?6:5;
  reg clk=0,rst_n=0,epoch_begin=0,wr_v=0,rd_v=0,ev=0;
  reg [5:0] ws=0,rs=0,es=0;
@@ -26,13 +27,13 @@ module tb_qwen_static_slot_link;
    afpipe<={afpipe,atf ^ (corrupt ? PW'(1):PW'(0))};
    bfpipe<={bfpipe,btf};
  end
- ot_qwen_static_slot_link #(.FW(FW),.CW(CW),.MUT(MUT==3?3:0)) a(
+ ot_qwen_static_slot_link #(.FW(FW),.CW(CW),.MUT(MUT==3?3:0),.RXPIPE(RXPIPE),.ABREP(ABREP),.HITREP(HITREP)) a(
   .ck({5{clk}}),.rst_n(rst_n),.epoch_begin(epoch_begin),.epoch(8'h3a),
   .wr_v(wr_v),.wr_observed_v(wr_v && !(MUT==7 && cyc==207)),.wr_slot(ws),.wr_flit(aw),.rd_v(rd_v),.rd_slot(rs),
   .rx_expect_v(ev),.rx_expect_slot(MUT==2?es^6'd1:es),.p_tx_up(1'b1),
   .p_tx_v(atv),.p_tx_flit(atf),.p_rx_v(bvpipe[LAT-1]),.p_rx_flit(bfpipe[LAT*PW-1-:PW]),
   .rx_v(arv),.rx_flit(ard),.epoch_abort(aa),.fault_cause(ac));
- ot_qwen_static_slot_link #(.FW(FW),.CW(CW)) b(
+ ot_qwen_static_slot_link #(.FW(FW),.CW(CW),.RXPIPE(RXPIPE),.ABREP(ABREP),.HITREP(HITREP)) b(
   .ck({5{clk}}),.rst_n(rst_n),.epoch_begin(epoch_begin),.epoch(8'h3a),
   .wr_v(wr_v),.wr_observed_v(wr_v),.wr_slot(ws),.wr_flit(bw),.rd_v(rd_v),.rd_slot(rs),
   .rx_expect_v(ev),.rx_expect_slot(es),.p_tx_up(1'b1),

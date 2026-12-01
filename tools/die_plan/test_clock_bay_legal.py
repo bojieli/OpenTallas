@@ -126,3 +126,53 @@ def test_retcl_and_body_rules():
             return [(0, 0, 10, 10, "core")] if 0 < q[0] < 10 and 0 < q[1] < 10 else []
     legal, bay_ok = L.body_rules(Site())
     assert not legal((9.0, 5.0)) and legal((10.5, 5.0)) and bay_ok((9.0, 5.0))
+
+
+def test_kit_command_row_sites_default():
+    """CLKBAY 12-01: on for a built tree (HEAD W14a regenerated cell-for-cell identical: 47,466 sites, netlist, GRT inputs),
+    off for a stamped tree, explicit flag wins"""
+    import die_trial as D
+    assert D.row_sites_default(None, None) is True
+    assert D.row_sites_default(None, "stamped.json") is False
+    assert D.row_sites_default(False, None) is False and D.row_sites_default(True, "stamped.json") is True
+    assert D.ROW_SITES is False                       # the module default stays off for library callers
+    out = __import__("subprocess").run([__import__("sys").executable, D.__file__, "kit", "--help"], capture_output=True, text=True)
+    assert "--no-clock-row-sites" in out.stdout
+
+
+def test_row_scan_jumps_forbidden_rects_and_matches_exhaustive_search():
+    P = Plan()
+    parts = L.Parts(P)
+
+    class Site:
+        rects = [(10.0, 108.0, 90.0, 140.0, "core"), (95.0, 118.0, 99.0, 125.0, "keepout")]
+
+        def hits(self, q):
+            return [r for r in self.rects if r[0] < q[0] < r[2] and r[1] < q[1] < r[3]]
+    legal, _ = L.body_rules(Site())
+    for target in ((50.0, 120.0), (11.0, 139.0), (93.0, 121.0), (5.0, 110.0)):
+        got = L._row_grid_nearest(parts, "u2", target, lambda q: True, 150.0, legal.span)
+        slow = L._row_grid_nearest(parts, "u2", target, legal, 150.0)
+        assert legal(got) and abs(L._man(got, target) - L._man(slow, target)) < 1e-6, (target, got, slow)
+
+
+def test_cell_straddling_a_partition_edge_moves_inside_and_infeasible_reach_returns_fast():
+    import time
+    P = Plan()
+    parts = L.Parts(P)
+    got = L._row_grid_nearest(parts, "u2", (106.9, 120.0), lambda q: True, 150.0)     # body would cross the right edge
+    assert got is not None and parts.inside("u2", *got) and abs(got[0] - 106.38) < 0.1
+    got = L._row_grid_nearest(parts, "u2", (0.01, 107.9), lambda q: True, 150.0)      # below / left of the partition
+    assert got is not None and parts.inside("u2", *got)
+    t0 = time.time()
+    assert L._row_grid_nearest(parts, "u2", (50.0, 120.0), lambda q: True, 150.0, None, [((900.0, 900.0), 10.0)]) is None
+    assert time.time() - t0 < 0.5
+
+
+def test_coincident_cells_on_an_edge_that_is_already_over_reach_separate():
+    P = Plan()
+    out, rep = L.legalize(P, [("p", 100.0, 120.0), ("c", 100.0, 120.0)], {"c": "p"},      # its tap edge is 50 um > reach 20
+                          tap_pins={"c": [(150.0, 120.0)]}, row_sites=True, reach_um=20.0)
+    xy = {n: (x, y) for n, x, y in out}
+    assert xy["p"] != xy["c"] and L._man(xy["p"], xy["c"]) <= 20.0
+    assert L._man(xy["c"], (150.0, 120.0)) <= 50.0 + L.OVER_LAST_UM + 0.1 and "over_edge_cells_relaxed" in rep
