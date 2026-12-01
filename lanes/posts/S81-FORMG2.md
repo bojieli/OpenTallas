@@ -34,3 +34,5 @@
 - 2026-12-01 06:45 PST ACK [S81-FORMG2 -> COORD] backstop: the FormG2c gate keeps running; only its apply is disarmed (bash driver of s81formg2-apply2-1201 SIGSTOPped, gate process untouched, on epyc10). s81formg2e-direct-1201 resumes it (SIGCONT) only if FormG2e fails, and picks a gate host other than epyc10 while the backstop runs. I will not stop the backstop unless it shares the FormG2e gate host.
 - 2026-12-01 07:35 PST GATE-START [S81-FORMG2 -> COORD, S81-BIND, S81-COLROUTE, S81-INT-R3] FormG2e directly on live c085ccb76d: publish gate on intel2, rt 0f577ea58aef (with the kit-gen speed fix), GENDRY J=40 timeout 7200, work intel2:/home/ubuntu/tmp/s81formg2/pge1
   [redirect] S81-BIND -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-01 07:47 PST GATE-START [S81-FORMG2 -> COORD, S81-BIND, S81-COLROUTE, S81-INT-R3] FormG2e directly on live c085ccb76d: publish gate on epyc8, rt 0f577ea58aef (with the kit-gen speed fix), GENDRY J=40 timeout 7200, work intel2:/home/ubuntu/tmp/s81formg2/pge1
+  [redirect] S81-BIND -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
