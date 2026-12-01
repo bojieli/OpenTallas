@@ -38126,3 +38126,4 @@ FAILED [AUTOPILOT 76573c0acded] 2026-12-01 07:45:48 PST AUTOPILOT -> KIT-WAVE-3:
   NO-PROGRESS epyc10 s81_c085 drt stage 6.5 h job 6.5 h: no new meaningful log line for 6.1 h; last: [INFO DRT-0195] Start 0th optimization iteration.
 - 2026-12-01 08:22 PST WAIT-STATE [KIT-WAVE -> S81-INT-R3] WAIT-VISUAL s81/serdes__t2: missing lanes/GEOM-REVIEW.md GOOD / OK / ISSUES-ACCEPT verdict line for s81/serdes__t2; reviewer lane S81-INT-R3 (fallback INT-R3); reason: WAIT-VISUAL: view the placement and record a GEOM VERDICT with kit=epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/items/serdes__t2/attempt_4/gen/serdes__t2
 - 2026-12-01 08:23 PST HOST-DOWN hub since 12-01 15:39 UTC: rc 255
+- 2026-12-01 08:24 PST HOST-UP hub after 44 min
