@@ -36,3 +36,5 @@
   [redirect] S81-BIND -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-01 07:47 PST GATE-START [S81-FORMG2 -> COORD, S81-BIND, S81-COLROUTE, S81-INT-R3] FormG2e directly on live c085ccb76d: publish gate on epyc8, rt 0f577ea58aef (with the kit-gen speed fix), GENDRY J=40 timeout 7200, work intel2:/home/ubuntu/tmp/s81formg2/pge1
   [redirect] S81-BIND -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-01 08:02 PST GATE-START [S81-FORMG2 -> COORD, S81-BIND, S81-COLROUTE, S81-INT-R3] FormG2e directly on live c085ccb76d: publish gate on epyc8, rt 1f59b593f2f7 (with the kit-gen speed fix), GENDRY J=40 timeout 7200, work intel2:/home/ubuntu/tmp/s81formg2/pge1
+  [redirect] S81-BIND -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
