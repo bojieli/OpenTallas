@@ -104,8 +104,20 @@ def test_relay_over_reach_covers_output_and_reset_edges(monkeypatch):
     monkeypatch.setattr(SP.S, 'Plan', lambda *a: p)
     raw = dict(clock=dict(landing_network=p.clock['landing_network']))
     side = dict(count_aligned=dict(regions={'st:a': dict(pad=0), 'st:b': dict(pad=0), 'real': dict(pad=0)}))
-    out, s2, rep = SP.relay_over_reach(raw, side)
+    out, s2, rep = SP.relay_over_reach(raw, side, move=False)
     assert rep['provider_check']['errors'] == 0, rep['provider_check']
     assert rep['output_relays'] >= 2 and rep['reset_relays'] >= 1 and rep['stage_relays'] == 0
     assert s2['count_aligned']['regions']['real']['pad'] == rep['output_relays'] == rep['start_cycles_added_max_part']
     assert side['count_aligned']['regions']['real']['pad'] == 0 and rep['count_align_rebind_required']
+
+
+def test_leaf_output_stage_is_moved_toward_its_pin_instead_of_relayed(monkeypatch):
+    p, c = fixture()
+    p.ptype = lambda n: dict(clock=dict(landing_contract=dict(pins=[dict(name='cland_tstart_in', xy_um=[600, 0])])))
+    c['edges'][-1]['dst_rect_um'] = [600, 0, 600, 0]
+    p.clock['landing_network']['start_tree']['provider'] = c
+    monkeypatch.setattr(SP.S, 'Plan', lambda *a: p)
+    side = dict(count_aligned=dict(regions={'st:a': dict(pad=0), 'st:b': dict(pad=0), 'real': dict(pad=0)}))
+    out, s2, rep = SP.relay_over_reach(dict(clock=dict(landing_network=p.clock['landing_network'])), side)
+    assert rep['moved_leaf_stages'] == 1 and rep['output_relays'] == rep['stage_relays'] == 0
+    assert rep['provider_check']['errors'] == 0 and s2 == side and rep['start_cycles_added_max_part'] == 0
