@@ -66,10 +66,32 @@ def tile_of(x, y, xs, ys):
             min(max(bisect.bisect_right(ys, y) - 1, 0), len(ys) - 2))
 
 
-def seam_edges(boxes, xs, ys):
+def crossing_depth(boxes, layer, axis, s, b0, b1):
+    """how far the guide of `layer` reaches to each side of seam s over the span b0..b1 (chains of touching boxes
+    count): min(west, east), 0 when nothing of that layer covers the span.  A pin stack that merely straddles the seam
+    reaches one gcell fraction; a wire that crosses it reaches the next tile too"""
+    iv = sorted((x0, x1) if axis == 0 else (y0, y1) for l, x0, y0, x1, y1 in boxes if l == layer and
+                min((y1, b1) if axis == 0 else (x1, b1)) - max((y0, b0) if axis == 0 else (x0, b0)) > 0)
+    lo = hi = None
+    for a0, a1 in iv:
+        if hi is None or a0 > hi:
+            if hi is not None and lo <= s <= hi:
+                break
+            lo, hi = a0, a1
+        else:
+            hi = max(hi, a1)
+    if hi is None or not lo <= s <= hi:
+        return 0
+    return min(s - lo, hi - s)
+
+
+def seam_edges(boxes, xs, ys, min_depth=0, info=None):
     """{(tile a, tile b): [(layer, lo, hi)]} where the guide boxes (layer, x0, y0, x1, y1) cross a seam; a / b are the
     west / east (south / north) tile, lo..hi the span along the seam.  Crossings on a layer whose preferred direction
-    crosses the seam come first; a box of the other direction counts as M8 / M9 (it only keeps the tiles connected)"""
+    crosses the seam come first; a box of the other direction counts as M8 / M9 (it only keeps the tiles connected).
+    min_depth > 0: crossings whose guide reaches less than that to either side of the seam (a stack or a wire hugging the
+    seam: its tile gets a terminal with a sliver of guide behind it) come last.  info, if given, receives
+    {(a, b, layer, lo, hi): depth}"""
     out = collections.defaultdict(list)
     for layer, x0, y0, x1, y1 in boxes:
         for axis, seams, other in ((0, xs, ys), (1, ys, xs)):
@@ -85,8 +107,11 @@ def seam_edges(boxes, xs, ys):
                         break
                     lo, hi = max(b0, other[j]), min(b1, other[j + 1])
                     a, b = ((k - 1, j), (k, j)) if axis == 0 else ((j, k - 1), (j, k))
-                    out[a, b].append((0 if pref else 1, lay, lo, hi))
-    return {e: [c[1:] for c in sorted(v, key=lambda c: (c[0], -(c[3] - c[2]), c[1], c[2]))] for e, v in out.items()}
+                    dep = crossing_depth(boxes, layer, axis, seams[k], lo, hi) if (min_depth or info is not None) else 0
+                    if info is not None:
+                        info[a, b, lay, lo, hi] = max(dep, info.get((a, b, lay, lo, hi), 0))
+                    out[a, b].append((1 if dep < min_depth else 0, 0 if pref else 1, lay, lo, hi))
+    return {e: [c[2:] for c in sorted(v, key=lambda c: (c[0], c[1], -(c[4] - c[3]), c[2], c[3]))] for e, v in out.items()}
 
 
 def tile_tree(pin_tiles, edges):
@@ -250,10 +275,17 @@ def routable(net):
         len(net.getITerms()) + len(net.getBTerms()) >= 2 and not net.isConnectedByAbutment()
 
 
-def plan_seams(block, layers, xs, ys):
-    """(terms {tile: {net: [[edge, layer, track]]}}, seams [[net, axis, seam, layer, track]], stats, tiles with work)"""
+THIN_UM = 3.0            # a seam crossing whose guide reaches less than this to either side is "thin" (two gcells)
+
+
+def plan_seams(block, layers, xs, ys, thin_um=THIN_UM, deep_first=True):
+    """(terms {tile: {net: [[edge, layer, track]]}}, seams [[net, axis, seam, layer, track]], stats, tiles with work,
+    thin [[net, axis, seam, layer, track, depth_dbu]]): the terminals placed on a thin crossing (class THIN-SEAM-GUIDE:
+    one side of the seam holds the terminal and a guide column too narrow for the net's rule behind it, DRT-0255).
+    deep_first=False is the old order (counts the class a plan would have)"""
     st = collections.Counter()
-    nets, work = [], set()
+    nets, work, thin = [], set(), []
+    md = int(thin_um * block.getDbUnitsPerMicron())
     for net in block.getNets():
         if not routable(net):
             continue
@@ -276,7 +308,8 @@ def plan_seams(block, layers, xs, ys):
         st['crossing_nets'] += 1
         boxes = [(g.getLayer().getName(), g.getBox().xMin(), g.getBox().yMin(), g.getBox().xMax(), g.getBox().yMax())
                  for g in net.getGuides()]
-        ed = seam_edges(boxes, xs, ys)
+        info = {}                                            # per net: the keys are gcell-aligned and collide across nets
+        ed = seam_edges(boxes, xs, ys, md if deep_first else 0, info)
         tree, lost = tile_tree(set(at), ed)
         for t in lost:
             st['pin_tiles_by_fallback_path'] += 1
@@ -285,7 +318,7 @@ def plan_seams(block, layers, xs, ys):
             for e in l_path(near, t):
                 if e not in tree:
                     tree.append(e)
-        nets.append((net, at, ed, tree))
+        nets.append((net, at, ed, tree, info))
     # blockers along every seam: die obstructions and block pins / OBS within 1 um of the seam line, both sides
     dbu = block.getDbUnitsPerMicron()
     band = dbu
@@ -326,7 +359,7 @@ def plan_seams(block, layers, xs, ys):
         tg = block.findTrackGrid(layers[n])
         tracks[n] = sorted(tg.getGridY() if HORIZ[n] else tg.getGridX())
     terms, seams = collections.defaultdict(lambda: collections.defaultdict(list)), []
-    for net, at, ed, tree in sorted(nets, key=lambda z: z[0].getName()):
+    for net, at, ed, tree, info in sorted(nets, key=lambda z: z[0].getName()):
         nm = net.getName()
         for a, b in tree:
             axis = 0 if a[0] != b[0] else 1
@@ -358,11 +391,15 @@ def plan_seams(block, layers, xs, ys):
                 seams.append([nm, axis, s, layer, t])
                 work |= {a, b}
                 st['seam_terminals'] += 1
+                dep = info.get((a, b, layer, lo, hi), 0)
+                if dep < md:
+                    st['thin_terminals'] += 1
+                    thin.append([nm, axis, s, layer, t, dep])
                 done = True
                 break
             if not done:
                 st['seam_without_track'] += 1
-    return terms, seams, dict(st), sorted(work)
+    return terms, seams, dict(st), sorted(work), thin
 
 
 TILE_TCL = """set_thread_count {threads}
@@ -396,7 +433,13 @@ def plan():
     xs, bx = clear_seams(xs, [(b.xMin() - pad, b.xMax() + pad) for b in cells], 10 * dbu)
     ys, by = clear_seams(ys, [(b.yMin() - pad, b.yMax() + pad) for b in cells], 10 * dbu)
     print('DRD_SEAM_LINES through a clock cell: x', bx, 'y', by, flush=True)
-    terms, seams, st, work = plan_seams(block, layers, xs, ys)
+    terms, seams, st, work, thin = plan_seams(block, layers, xs, ys, cfg.get('thin_um', THIN_UM),
+                                              not cfg.get('legacy_seams'))
+    (out / 'thin_crossings.json').write_text(json.dumps(thin))
+    st['thin_nets'] = len({t[0] for t in thin})
+    if cfg.get('check_only'):
+        print('DRD_THIN', json.dumps(st), flush=True)
+        return
     st['seam_lines_through_cells'] = bx + by
     pick = [t for t in work if xs[t[0]] < rx1 and xs[t[0] + 1] > rx0 and ys[t[1]] < ry1 and ys[t[1] + 1] > ry0]
     man = dict(ckpt=cfg['ckpt'], clock_ndr=cfg['clock_ndr'], dbu=dbu, xs=xs, ys=ys, region=cfg.get('region'),
@@ -660,7 +703,8 @@ def host_plan(a):
         (out / f).write_text((here / f).read_text())
     (out / 'plan.json').write_text(json.dumps(dict(
         ckpt='/ck/' + ck.name, out='/work', tile_um=a.tile_um, offset_um=a.offset_um, jobs=a.jobs, threads=a.threads,
-        drt_iters=a.drt_iters, clock_ndr=a.clock_ndr, region=[float(v) for v in a.region.split(',')] if a.region else None)))
+        drt_iters=a.drt_iters, clock_ndr=a.clock_ndr, region=[float(v) for v in a.region.split(',')] if a.region else None,
+        check_only=a.check_only, legacy_seams=a.legacy_seams, thin_um=a.thin_um)))
     (out / 'run.json').write_text(json.dumps(dict(ckpt=str(ck), image=a.image, gcell_um=a.gcell)))
     cmd = docker(a, tag(out) + '_plan', [f'{out}:/work', f'{ck.parent}:/ck:ro'],
                  'cd /work && openroad -python -exit /work/tiles.py > /work/plan.log 2>&1', a.mem, a.jobs,
@@ -850,6 +894,10 @@ def main(argv=None):
     p.add_argument('--threads', type=int, default=8, help='router threads written into drt.tcl')
     p.add_argument('--drt-iters', type=int, default=12)
     p.add_argument('--gcell', type=float, default=1.35, help='router gcell (um); README table')
+    p.add_argument('--check-only', action='store_true', help='plan the seams only and write thin_crossings.json '
+                   '(class THIN-SEAM-GUIDE: terminals whose guide reaches < --thin-um to a side of the seam); no tiles are cut')
+    p.add_argument('--legacy-seams', action='store_true', help='old crossing order (count the class a plan would have)')
+    p.add_argument('--thin-um', type=float, default=THIN_UM)
     p.add_argument('--clock-ndr', default='footprint', help=R.NDR_HELP)
     r = sub.add_parser('route')
     r.add_argument('--dir', type=Path, required=True)
