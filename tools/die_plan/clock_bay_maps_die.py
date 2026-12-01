@@ -5,6 +5,7 @@
   clock_bay_maps_die.py run --die qwen_kvsys --plan PLAN.json --work NAME --out DIR [--cache F] [--index F]
                             [--parallel 4] [--mem 120] [--extra TYPE=HOST:/path/6_final.odb ...] [--only T,..]
   clock_bay_maps_die.py list   ...same selection, writes DIR/jobs.json only
+  clock_bay_maps_die.py collect --out DIR --work NAME   pull the hosts' maps again (late host jobs) and rewrite MANIFEST.json
   clock_bay_maps_die.py host --jobs J.json --host H --out DIR [--parallel N]        (the per-host worker `run` starts)
 
 run: for every plan type in the die's signed set (release_tree_plan_cache.json): the record's sign-off JSON names its routed
@@ -155,6 +156,27 @@ def host_main(a):
     return 0
 
 
+PULL = "cd {work}/maps 2>/dev/null && ls | grep -E '[.](json[.]gz|status[.]json)$' | tar c -T -"
+
+
+def pull(host, work, out, runner=None):
+    """copy one host's maps and status files into out (an empty host is not an error; a failed copy is)"""
+    data = (runner or sh)(host, PULL.format(work=work), binary=True)
+    subprocess.run(["tar", "x", "-C", str(out)], input=data, check=True)
+
+
+def collect(a):
+    """re-collect a `run` from its hosts (after a late or manually repeated host job) and rewrite MANIFEST.json"""
+    out = Path(a.out)
+    sel = json.loads((out / "jobs.json").read_text())
+    for host in sorted({j["host"] for j in sel["jobs"]}):
+        try:
+            pull(host, f"{ROOT}/{a.work}", out)
+        except (RuntimeError, subprocess.SubprocessError) as e:
+            print(f"collect {host}: {e}", flush=True)
+    return manifest(out, sel, {})
+
+
 def run(a):
     sel = select(a)
     out = Path(a.out)
@@ -179,8 +201,7 @@ def run(a):
                "--out", f"{work}/maps", "--parallel", str(par)]
         with open(out / f"otrun_{host}.log", "w") as fh:
             rc = subprocess.run(cmd, stdout=fh, stderr=subprocess.STDOUT).returncode
-        data = sh(host, f"cd {work}/maps && tar c --wildcards '*.json.gz' '*.status.json' 2>/dev/null || true", binary=True)
-        subprocess.run(["tar", "x", "-C", str(out)], input=data, check=False)
+        pull(host, work, out)
         return host, rc
     hosts = sorted({j["host"] for j in sel["jobs"]})
     with CF.ThreadPoolExecutor(max_workers=len(hosts) or 1) as ex:
@@ -222,6 +243,9 @@ def main(argv=None):
         p.add_argument("--extra", nargs="*", help="TYPE=HOST:/path/6_final.odb (a built view outside the signed set)")
         p.add_argument("--only")
         p.add_argument("--hub", default="intel2", help="the fleet name ot-run calls localhost on this machine")
+    c = sub.add_parser("collect", help="pull the hosts' maps again and rewrite the manifest")
+    c.add_argument("--out", required=True)
+    c.add_argument("--work", required=True)
     h = sub.add_parser("host")
     h.add_argument("--jobs", required=True)
     h.add_argument("--host", required=True)
@@ -236,6 +260,8 @@ def main(argv=None):
     if a.cmd == "one":
         worker(json.loads(a.job), Path(a.out))
         return 0
+    if a.cmd == "collect":
+        return collect(a)
     return run(a)
 
 

@@ -24,3 +24,15 @@ def test_manifest_keeps_only_maps_that_match_their_status(tmp_path):
     assert M.manifest(tmp_path, sel, {"h": 0}) == 1
     m = json.loads((tmp_path / "MANIFEST.json").read_text())
     assert list(m["maps"]) == ["a"] and sorted(m["failed"]) == ["b", "c"]
+
+
+def test_pull_copies_maps_and_status_files(tmp_path):
+    import subprocess
+    work, out = tmp_path / "w", tmp_path / "out"
+    (work / "maps").mkdir(parents=True)
+    out.mkdir()
+    for f in ("a.json.gz", "a.status.json", "a.log"):
+        (work / "maps" / f).write_text(f)
+    local = lambda host, cmd, binary: subprocess.run(["bash", "-c", cmd], capture_output=True, check=True).stdout
+    M.pull("h", work, out, local)
+    assert sorted(p.name for p in out.iterdir()) == ["a.json.gz", "a.status.json"]
