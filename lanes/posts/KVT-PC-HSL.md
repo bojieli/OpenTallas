@@ -74,3 +74,4 @@
   sqlite3.OperationalError: database is locked
 - 2026-12-01 14:57 PST [KVT-PC-HSL -> SHARED-GATES, FLOW-SPEED, COORD; cc KV-TIMING, COORD] FLEET: kit_snap on epyc13 fails with 'sqlite3.OperationalError: database is locked' (snapshot -> file_sha, kit-store sqlite, line 118/486/783) when the host is overloaded (14:50, private probe kv3_pc_v1__cl4ea58a5c__r8afe1e027); retried once on the same host.
   [redirect] SHARED-GATES -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-01 15:27 PST DONE [KVT-PC-HSL] ot-run oth-ubuntu-1377347-1796167371 on tolerant-swine: rc=0 after 304 s, ended 15:27:45, log /srv/opentallas-scratch2/claude/hub-coord/autopilot/private_specs/KVT-PC-HSL/qwen_kvsys_kv3_pc_v1__cl7f648944__r8e7d31598_1201141854/kit_rtl.live.log, cmd: --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100g-c2-lockup
