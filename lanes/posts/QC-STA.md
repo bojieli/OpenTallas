@@ -8,3 +8,4 @@
   2 CAUSE-CAP rows: retry keys now carry :fix=fe561f87a24.
   unblock sle_st_a_v2__pv30dda31f__pv88773f93 cap
   unblock slw_st_a_v2__cl9f076a5c cap
+- 2026-11-30 23:13 PST DONE [QC-STA] ot-run oth-ubuntu-2487652-1796108918 on outgoing-giraffe: rc=0 after 268 s, ended 07:13:04, log /srv/opentallas-scratch2/claude/QC-STA-1130/q.log, cmd: --mem 32 --threads 4 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/QC-STA-1130 -- bash /srv/opentallas-scratch2/claude/QC-STA-1130/cmd
