@@ -141,3 +141,5 @@
   [exited with code 0]
 - 2026-11-25 09:24 PST FORWARDED from FLEET-WATCH-R5 (stood down 11-21; COORD FLOW-0930 F-15 reached R5): (1) route every notice by OWNERS-SWEEP fresh_owner; if no live owner exists, send it to the die ALLFIX lane; stop sending to stood-down lanes (QC-PLAN-R10/R13, COORD). (2) Re-send the slw_su_c UNSIGNABLE notice to QC-SUC-FTSITE. R5 did not act on it: it has no copy of that notice and is stood down. Handoff: lanes/handoff/FLEET-WATCH-R5.md.
   [filed under] FLEET-WATCH-R8: FLEET-WATCH-R6 stood down (chain FLEET-WATCH-R6 > FLEET-WATCH-R8)
+- 2026-12-01 11:32 PST GRT-FLAT watchdog cancelled 1 wave attempt(s) (class PLAN design:grt_flat_overflow): qwen_kvsys/kv3_hgi_v7@8 22.9 GB
+  [filed under] FLEET-WATCH-R8: FLEET-WATCH-2000 stood down (chain FLEET-WATCH-2000 > FLEET-WATCH-R3 > FLEET-WATCH-R8)
