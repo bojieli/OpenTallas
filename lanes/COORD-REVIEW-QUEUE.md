@@ -35965,3 +35965,5 @@ FAILED [AUTOPILOT 3ec2262d7cb8] 2026-11-30 22:52:45 PST AUTOPILOT -> KIT-WAVE-12
 - 2026-11-30 23:50 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: HEAD hd_mesh PLACE-GP owner kw43-wave-1109n (65 min since queued, epyc9). 
 - 2026-11-30 23:51 PST DIED [FLOW-SPEED] ot-push-main otpush-tolerant-swine-3392764 on tolerant-swine: rc=3 after 0 s, ended 23:51:41, log none, cmd: ot-push-main  | class=PUSH-CONFLICT cause=ot-push-main rc 3, no log line
 - 2026-11-30 23:51 PST DIED [FLOW-SPEED] ot-push-main otpush-tolerant-swine-3391762 on tolerant-swine: rc=4 after 1 s, ended 23:51:41, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
+- 2026-11-30 23:51 PST DIED [FLOW-SPEED] ot-push-main otpush-tolerant-swine-3393302 on tolerant-swine: rc=2 after 0 s, ended 23:51:42, log none, cmd: ot-push-main  | class=PUSH-REFUSED cause=ot-push-main rc 2, no log line
+- 2026-11-30 23:51 PST DIED [FLOW-SPEED] ot-push-main otpush-tolerant-swine-3394019 on tolerant-swine: rc=4 after 2 s, ended 23:51:44, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
