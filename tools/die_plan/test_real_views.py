@@ -233,3 +233,21 @@ def test_core_view_without_boundary_arcs_stays_contract(tmp_path, monkeypatch):
     args, st = V.resolve_cores(json.loads(plan.read_text()), plan, [root], tmp_path / "rv")
     assert args == [] and st["cmod"]["status"] == "CONTRACT"
     assert "ETM unusable (tt: missing boundary arcs" in st["cmod"]["reasons"][-1]
+
+
+def test_report_count_aligned_landed_is_info(tmp_path, capsys):
+    """KV-DIE 12-01: landed single-cycle hold of a count-aligned die is INFO; the other classes keep their status."""
+    hm = dict(hold_margin_ps=-1005.2, pairs_measured=2, pairs_unmeasured=0, neg_pairs=1, status="FAIL")
+    cls = dict(pairs=2, worst_hold_slack_ps=-1011.0, hold_measured=hm)
+    rec = dict(corners=dict(FF=dict(classes=dict(intra=cls, landed=cls))),
+               count_aligned=dict(FF=dict(crossings=1, need_ps=100.0, below_need=0, rows=[dict(margin_lo_ps=120.0)],
+                                          start_skew=dict(fail=0))))
+    (tmp_path / "die_sta_related.json").write_text(json.dumps(rec))
+    assert V.report(tmp_path) == 0
+    rows = {x["cls"]: x["status"] for x in json.loads((tmp_path / "hold_report.json").read_text())}
+    assert rows["intra"] == "FAIL" and rows["landed"].startswith("INFO")
+    assert "worst lag margin 120.0" in capsys.readouterr().out
+    del rec["count_aligned"]
+    (tmp_path / "die_sta_related.json").write_text(json.dumps(rec))
+    V.report(tmp_path)
+    assert {x["status"] for x in json.loads((tmp_path / "hold_report.json").read_text())} == {"FAIL"}

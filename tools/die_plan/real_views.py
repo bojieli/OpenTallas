@@ -597,6 +597,9 @@ def report(sta_dir, views=None):
     if isinstance(rv, dict):
         s = rv.get("summary", {})
         print(f"HOLD-REPORT views: cores {s.get('cores_real')}/{s.get('cores')} types {s.get('types_real')}/{s.get('types')} real")
+    # KV-DIE 12-01: a count-aligned die (--count-align) judges its landed hops by the ring crossings (pair_slack_gate);
+    # the single-cycle slack of a landed tap pair is not a timing path there, so it is INFO, never a hold FAIL.
+    ca = r.get("count_aligned") or {}
     rows = []
     for c, cr in (r.get("corners") or {}).items():
         for k, v in (cr.get("classes") or {}).items():
@@ -604,15 +607,23 @@ def report(sta_dir, views=None):
                 continue
             hm = v.get("hold_measured") or {}
             kc = v.get("kit_contract_hold") or {}
+            status = hm.get("status")
+            if ca and k.startswith("landed"):
+                status = "INFO (count-aligned: judged by the CA crossings, not single-cycle hold)"
             rows.append(dict(cls=k, pairs=v["pairs"], contract_hold_ps=v.get("worst_hold_slack_ps"),
                              kit_contract_hold_ps=kc.get("worst_hold_bound_ps"),
                              measured_hold_ps=hm.get("hold_margin_ps"), measured_pairs=hm.get("pairs_measured"),
                              unmeasured_pairs=hm.get("pairs_unmeasured"), measured_neg=hm.get("neg_pairs"),
-                             status=hm.get("status")))
+                             status=status))
             print(f"HOLD-REPORT FF {k:14s} pairs {v['pairs']:8d} | CONTRACT all-pair {v.get('worst_hold_slack_ps')} "
                   f"kit-contract {kc.get('worst_hold_bound_ps')} | MEASURED {hm.get('hold_margin_ps')} "
                   f"({hm.get('pairs_measured')} measured, {hm.get('pairs_unmeasured')} unmeasured, neg {hm.get('neg_pairs')}) "
-                  f"{hm.get('status')}")
+                  f"{status}")
+    for c, x in sorted(ca.items()):
+        low = [y.get("margin_lo_ps") for y in (x.get("rows") or []) if y.get("margin_lo_ps") is not None]
+        st = x.get("start_skew") or {}
+        print(f"HOLD-REPORT {c} count-aligned  crossings {x.get('crossings')} worst lag margin {min(low) if low else None} "
+              f"below {x.get('need_ps')} ps target {x.get('below_need')} | start-skew fail {st.get('fail')}")
     Path(sta_dir, "hold_report.json").write_text(json.dumps(rows, indent=1) + "\n")
     return 0
 
