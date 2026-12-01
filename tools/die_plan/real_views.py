@@ -597,8 +597,10 @@ def report(sta_dir, views=None):
     if isinstance(rv, dict):
         s = rv.get("summary", {})
         print(f"HOLD-REPORT views: cores {s.get('cores_real')}/{s.get('cores')} types {s.get('types_real')}/{s.get('types')} real")
-    # KV-DIE 12-01: a count-aligned die (--count-align) judges its landed hops by the ring crossings (pair_slack_gate);
-    # the single-cycle slack of a landed tap pair is not a timing path there, so it is INFO, never a hold FAIL.
+    # KV-DIE 12-01: on a count-aligned die timed with --physical-landings every landed pair is a ringed crossing, judged by
+    # the ring margins (pair_slack_gate); its single-cycle slack is INFO.  WITHOUT --physical-landings the landed class can
+    # hold plain single-cycle ports (KV: 1076 unringed data ports), so its status stays as measured.
+    phys = bool(r.get("physical_landings"))
     ca = r.get("count_aligned") or {}
     rows = []
     for c, cr in (r.get("corners") or {}).items():
@@ -609,7 +611,8 @@ def report(sta_dir, views=None):
             kc = v.get("kit_contract_hold") or {}
             status = hm.get("status")
             if ca and k.startswith("landed"):
-                status = "INFO (count-aligned: judged by the CA crossings, not single-cycle hold)"
+                status = "INFO (count-aligned: judged by the CA crossings, not single-cycle hold)" if phys else \
+                    f"{status} (may include unringed ports: re-run with --physical-landings)"
             rows.append(dict(cls=k, pairs=v["pairs"], contract_hold_ps=v.get("worst_hold_slack_ps"),
                              kit_contract_hold_ps=kc.get("worst_hold_bound_ps"),
                              measured_hold_ps=hm.get("hold_margin_ps"), measured_pairs=hm.get("pairs_measured"),

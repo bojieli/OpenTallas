@@ -3568,6 +3568,7 @@ def main(argv=None):
                                       setup_neg_pairs=hb[k]["all"].get("setup_neg_pairs_after"),
                                       pairs_needing_hb=hb[k]["pairs_needing_hb"])
         res["hb4"] = hb
+    res["physical_landings"] = bool(a.physical_landings)
     gate["die_clock_gate"] = PSG.from_related(res)   # OWNER 12.25: THE die clock verdict (skew > 150 = WARN only)
     apply_period_policy(gate, period, die_name)
     res["summary"] = dict(gate, status="UNCHECKED (NUMBER-CHECK pending)",
