@@ -182,3 +182,5 @@ qwen_compute	tt_ctlm	QC-INT-R3	QC-INT-R3b 11-29 18:15 re-own (COORD dispatch, CL
 qwen_compute	sle_ctl__cla4f6f12f	QC-INT-R3	QC-INT-R3 11-30 22:08 owner recovery: exact r002j a9 live epyc7; review functional setup/slew at the current checkpoint and compare existing SLECTL v3
 qwen_compute	sle_fw_v1__cl9d029624	QC-FW	QC-FW 11-30 22:5x Claude pickup after Codex stand-down
 qwen_compute	slw_fw_v1__clf51c11d8__cl592e3d37	QC-FW	QC-FW 11-30 22:5x Claude pickup after Codex stand-down
+qwen_compute	sle_fw_v1__clf58b4dfb	QC-FW	QC-FW 11-30 23:0x COORD extension
+qwen_compute	sle_fw_v2__cl69f5e854	QC-FW	QC-FW 11-30 23:0x COORD extension
