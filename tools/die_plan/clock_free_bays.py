@@ -1,0 +1,621 @@
+#!/usr/bin/env python3
+"""clock_free_bays.py -- per-type map of the places where a die clock cell fits on a block's ROUTED layout (DIE-INTEG CLKBAY,
+METHODOLOGY 12.2a: infra island = top-owned placement hole + M9->M1 via stack).  Report / plan input only: the DEF or ODB
+is read, never written.
+
+  clock_free_bays.py map --def 6_final.def[.gz|.zst] --type T --lef-dir DIR [--macro-lef F ...] [--plan PLAN.json] --out MAP.json[.gz]
+  clock_free_bays.py map --odb 6_final.odb ...            (writes a temporary DEF with OpenROAD in --image first)
+  clock_free_bays.py show MAP.json[.gz]
+
+FOOTPRINT ASSUMPTION (criterion "stack", the default; proof of the assumption is separate, see ot_clock_bay_proof):
+  * die clock cell body 1.62 x 0.27 um (BUFx24 / CKINVDCx16 asap7 7.5T), lower-left on a placement site of one row;
+  * "placement free": no non-filler standard cell, macro or tap cell under the body (FILLER* / DECAP* count as removable);
+  * no block SIGNAL metal on M1 / M2 anywhere over the body (the cell's own M1 pins and the landing of its stack), and no
+    M1 / M2 PG stripe (followpin rails are the die cell's own supply and are not blockage).  DEF PLACEMENT blockages are
+    the block build's own constraints and are ignored; routing OBSTRUCTIONS (BLOCKAGES - LAYER) on M2-M7 count as metal
+    (signed views carry die-reserved tracks that way).  M1 obstructions and M8 / M9 ones (die-owned track reservations:
+    the landing picks a free die track) are not column blockers.  GIVE THE DATABASE (--odb): a kit's 6_final.def may not
+    carry the database's obstructions (hd_tile: 9,157 in the ODB, none in the DEF);
+  * at least COLUMNS (2: input pin A and output pin Y) non-overlapping via-stack columns of COL_W x COL_H (0.162 x 0.180 um)
+    inside the body that hold no block signal metal on M1-M8 and no PG metal on M3-M7.
+  Other criteria: "place" (placement only), "low" (placement + M1/M2), "full" (placement + nothing on M1-M8 over the body).
+  The raster is 54 x 45 nm; any overlap marks a pixel (conservative).  Wire widths are the asap7 1x defaults, or the DEF
+  NONDEFAULTRULES width on nets that name a rule.
+
+MAP schema ot_clock_bay_map/1: type frame = DEF frame (DIEAREA must equal the plan outline when --plan is given).
+  rows: [[y_nm, row_orient ("N" | "FS"), [[x_first_nm, x_last_nm], ...]]] -- inclusive runs of legal lower-left x, step site_nm.
+BayMap (this module) answers free(x, y) / candidates near a point; it needs no numpy.
+"""
+import argparse
+import bisect
+import glob
+import gzip
+import hashlib
+import io
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+SCHEMA = "ot_clock_bay_map/1"
+PX, PY, ROW, SITE = 54, 45, 270, 54            # nm
+BODY_W, BODY_H = 1620, 270
+COL_W, COL_H, COLUMNS = 3, 4, 2                # pixels: 0.162 x 0.180 um, two columns (A and Y)
+NC, MAC, S12, SUP, PGUP, TAP, PG12, S8, PG8 = 1, 2, 4, 8, 16, 32, 64, 128, 256
+PLACE_BITS = NC | MAC | TAP
+CRITERIA = ("place", "low", "stack", "full")
+WIDTH = {"M1": 18, "M2": 18, "M3": 18, "M4": 24, "M5": 24, "M6": 32, "M7": 32, "M8": 40, "M9": 40, "Pad": 40}
+FILLER = ("FILLER", "DECAP")
+IMAGE = "openroad/orfs:asap7lock"
+OPENROAD = "/OpenROAD-flow-scripts/tools/install/OpenROAD/bin/openroad"
+
+
+def sha256_file(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 22), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def open_text(path):
+    p = str(path)
+    if p.endswith(".gz"):
+        return gzip.open(p, "rt", errors="replace")
+    if p.endswith(".zst"):
+        proc = subprocess.Popen(["zstd", "-dcq", p], stdout=subprocess.PIPE)
+        return io.TextIOWrapper(proc.stdout, errors="replace")
+    return open(p, errors="replace", buffering=1 << 22)
+
+
+def read_lef_sizes(files):
+    """{macro: (w_nm, h_nm)}, {macro: class}"""
+    size, cls = {}, {}
+    for f in files:
+        m = None
+        for ln in open(f, errors="replace"):
+            s = ln.split()
+            if not s:
+                continue
+            if s[0] == "MACRO":
+                m = s[1]
+            elif s[0] == "CLASS" and m:
+                cls[m] = s[1]
+            elif s[0] == "SIZE" and m:
+                size[m] = (round(float(s[1]) * 1000), round(float(s[3]) * 1000))
+    return size, cls
+
+
+def read_lef_vias(files):
+    vias = {}
+    for f in files:
+        v = ly = None
+        for ln in open(f, errors="replace"):
+            s = ln.split()
+            if not s:
+                continue
+            if s[0] == "VIA" and v is None and len(s) > 1:
+                v = s[1]
+                vias[v] = []
+            elif v and s[0] == "LAYER":
+                ly = s[1]
+            elif v and s[0] == "RECT" and ly and ly[0] == "M":
+                vias[v].append((ly,) + tuple(round(float(x) * 1000) for x in s[1:5]))
+            elif v and s[0] == "END" and len(s) > 1 and s[1] == v:
+                v = None
+    return vias
+
+
+def layer_bit(layer, pg, follow=False):
+    n = int(layer[1:]) if layer[1:].isdigit() else 9
+    if n >= 9:
+        return 0
+    if pg:
+        if n <= 2:
+            return 0 if follow else PG12
+        return PG8 if n == 8 else PGUP
+    return S12 if n <= 2 else (S8 if n == 8 else SUP)
+
+
+_TOK = re.compile(r"\(\s*(-?\d+|\*)\s+(-?\d+|\*)(?:\s+(-?\d+))?\s*\)|RECT\s*\(\s*(-?\d+)\s+(-?\d+)\s+(-?\d+)\s+(-?\d+)\s*\)"
+                  r"|DO\s+(\d+)\s+BY\s+(\d+)\s+STEP\s+(\d+)\s+(\d+)|(\S+)")
+_COMP = re.compile(r"^\s*-\s+(\S+)\s+(\S+).*?\+\s*(?:PLACED|FIXED|COVER)\s*\(\s*(-?\d+)\s+(-?\d+)\s*\)\s*(\S+)")
+_SKIP = ("+", ";", "N", "S", "E", "W", "FN", "FS", "FE", "FW", "VIRTUAL", "MASK")
+
+
+class Occupancy:
+    """Streaming DEF -> bit raster of block occupancy (numpy)."""
+
+    def __init__(self, size, cls, vias):
+        import numpy as np
+        self.np = np
+        self.size, self.cls, self.vias = size, cls, dict(vias)
+        self.M = None
+        self.rows, self.die = [], None
+        self.missing, self.unknown_vias, self.stats = {}, {}, dict(cells=0, fillers=0, macros=0, tapcells=0, segments=0, vias=0, obstructions=0)
+        self.rules = {}
+
+    def mark(self, x0, y0, x1, y1, bit):
+        i0, i1 = max(0, x0 // PX), min(self.NX, -(-x1 // PX))
+        j0, j1 = max(0, y0 // PY), min(self.NY, -(-y1 // PY))
+        if bit and i1 > i0 and j1 > j0:
+            self.M[j0:j1, i0:i1] |= bit
+
+    def via(self, name, x, y, pg):
+        v = self.vias.get(name)
+        if v is None:
+            self.unknown_vias[name] = self.unknown_vias.get(name, 0) + 1
+            return None
+        for ly, a, b, c, d in v:
+            self.mark(x + a, y + b, x + c, y + d, layer_bit(ly, pg, follow=pg and ly in ("M1", "M2")))
+        return [r[0] for r in v]
+
+    def path(self, text, pg, rule):
+        """one wiring path: '<layer> ...' (text after ROUTED / NEW)"""
+        p = text.split(None, 1)
+        if len(p) < 2:
+            return
+        layer, rest = p
+        follow = "FOLLOWPIN" in rest
+        taper = None
+        if pg:
+            q = rest.split(None, 1)
+            width, rest = int(q[0]), (q[1] if len(q) > 1 else "")
+            rest = re.sub(r"\+\s*SHAPE\s+\S+", "", rest)
+        else:
+            width = None
+            m = re.match(r"^(TAPERRULE\s+(\S+)|TAPER\b)\s*", rest)
+            if m:
+                taper = m.group(2) or ""
+                rest = rest[m.end():]
+            rest = re.sub(r"STYLE\s+\d+", "", rest)
+        use_rule = rule if taper is None else (taper or None)
+        last = lastvia = None
+        for g in _TOK.finditer(rest):
+            if g.group(1) is not None:
+                x = last[0] if g.group(1) == "*" else int(g.group(1))
+                y = last[1] if g.group(2) == "*" else int(g.group(2))
+                if last is not None and (x, y) != last:
+                    w = width if pg else self.rules.get(use_rule, {}).get(layer, WIDTH.get(layer, 40))
+                    h = w // 2
+                    e = 0 if pg else h
+                    lx, ly = last
+                    b = layer_bit(layer, pg, follow)
+                    if y == ly:
+                        self.mark(min(x, lx) - e, y - h, max(x, lx) + e, y + h, b)
+                    elif x == lx:
+                        self.mark(x - h, min(y, ly) - e, x + h, max(y, ly) + e, b)
+                    else:
+                        self.mark(min(x, lx) - h, min(y, ly) - h, max(x, lx) + h, max(y, ly) + h, b)
+                    self.stats["segments"] += 1
+                last = (x, y)
+            elif g.group(4) is not None:
+                a, b, c, d = (int(g.group(i)) for i in range(4, 8))
+                self.mark(last[0] + a, last[1] + b, last[0] + c, last[1] + d, layer_bit(layer, pg))
+            elif g.group(8) is not None:
+                nx, ny, sx, sy = (int(g.group(i)) for i in range(8, 12))
+                if lastvia:
+                    for i in range(nx):
+                        for j in range(ny):
+                            if i or j:
+                                self.via(lastvia, last[0] + i * sx, last[1] + j * sy, pg)
+            else:
+                t = g.group(12)
+                if t in _SKIP or t.isdigit() or last is None:
+                    continue
+                layers = self.via(t, last[0], last[1], pg)
+                self.stats["vias"] += 1
+                lastvia = t
+                if layers and layer in layers:
+                    other = [l for l in layers if l != layer]
+                    if other:
+                        layer = other[0]
+
+    def parse(self, f):
+        sec, buf, rule, units = None, "", None, 1000
+        for ln in f:
+            s = ln.strip()
+            if sec is None:
+                if s.startswith("UNITS DISTANCE MICRONS"):
+                    units = int(s.split()[3])
+                    if units != 1000:
+                        raise SystemExit(f"DEF units {units} per um: only 1000 is supported")
+                elif s.startswith("DIEAREA"):
+                    v = [int(x) for x in re.findall(r"-?\d+", s)]
+                    if min(v) < 0:
+                        raise SystemExit("DIEAREA with negative coordinates")
+                    self.die = (max(v[0::2]), max(v[1::2]))
+                    self.NX, self.NY = self.die[0] // PX + 1, self.die[1] // PY + 1
+                    self.M = self.np.zeros((self.NY, self.NX), self.np.uint16)
+                elif s.startswith("ROW "):
+                    q = s.split()
+                    self.rows.append((int(q[3]), int(q[4]), q[5], int(q[7])))
+                else:
+                    q = s.split()
+                    if q and q[0] in ("VIAS", "COMPONENTS", "PINS", "BLOCKAGES", "SPECIALNETS", "NETS", "NONDEFAULTRULES", "REGIONS", "GROUPS"):
+                        sec, buf, rule = q[0], "", None
+                continue
+            if s.startswith("END " + sec):
+                sec = None
+                continue
+            if sec == "COMPONENTS":
+                buf += " " + s
+                if not s.endswith(";"):
+                    continue
+                g = _COMP.match(buf)
+                unplaced = g is None
+                name_m = buf.split()
+                buf = ""
+                if unplaced:
+                    if "UNPLACED" in name_m:
+                        raise SystemExit(f"unplaced component {name_m[1]}")
+                    continue
+                _, mst, x, y, o = g.groups()
+                x, y = int(x), int(y)
+                if mst.startswith(FILLER):
+                    self.stats["fillers"] += 1
+                    continue
+                sz = self.size.get(mst)
+                if sz is None:
+                    self.missing[mst] = self.missing.get(mst, 0) + 1
+                    continue
+                w, h = sz
+                if o in ("E", "W", "FE", "FW"):
+                    w, h = h, w
+                if mst.startswith("TAPCELL"):
+                    bit, key = TAP, "tapcells"
+                elif self.cls.get(mst) == "BLOCK" or h > ROW:
+                    bit, key = MAC, "macros"
+                else:
+                    bit, key = NC, "cells"
+                self.stats[key] += 1
+                self.mark(x, y, x + w, y + h, bit)
+            elif sec == "NONDEFAULTRULES":
+                buf += " " + s
+                if not s.endswith(";"):
+                    continue
+                q = buf.split()
+                self.rules[q[1]] = {l: int(w) for l, w in re.findall(r"LAYER\s+(\S+)\s+WIDTH\s+(\d+)", buf)}
+                buf = ""
+            elif sec == "VIAS":
+                buf += " " + s
+                if not s.endswith(";"):
+                    continue
+                name = buf.split()[1]
+                rs = [(l, int(a), int(b), int(c), int(d)) for l, a, b, c, d in
+                      re.findall(r"RECT\s+(M\d)\s*\(\s*(-?\d+)\s+(-?\d+)\s*\)\s*\(\s*(-?\d+)\s+(-?\d+)\s*\)", buf)]
+                if not rs and "VIARULE" in buf:
+                    def g(k, n):
+                        return [int(v) for v in re.search(k + r"\s+" + r"\s+".join([r"(-?\d+)"] * n), buf).groups()]
+                    cx, cy = g("CUTSIZE", 2)
+                    sx, sy = g("CUTSPACING", 2)
+                    enc = g("ENCLOSURE", 4)
+                    nr, nc = g("ROWCOL", 2) if "ROWCOL" in buf else (1, 1)
+                    ls = re.search(r"LAYERS\s+(\S+)\s+(\S+)\s+(\S+)", buf).groups()
+                    for l, ex, ey in ((ls[0], enc[0], enc[1]), (ls[2], enc[2], enc[3])):
+                        w, h = nc * cx + (nc - 1) * sx + 2 * ex, nr * cy + (nr - 1) * sy + 2 * ey
+                        rs.append((l, -(w // 2), -(h // 2), w - w // 2, h - h // 2))
+                self.vias[name] = rs
+                buf = ""
+            elif sec == "BLOCKAGES":
+                buf += " " + s
+                if not s.endswith(";"):
+                    continue
+                m = re.search(r"-\s+LAYER\s+(M\d)\b", buf)
+                if m and m.group(1) not in ("M1", "M8", "M9"):
+                    bit = SUP if m.group(1) != "M2" else S12
+                    for g in re.finditer(r"RECT\s*\(\s*(-?\d+)\s+(-?\d+)\s*\)\s*\(\s*(-?\d+)\s+(-?\d+)\s*\)", buf):
+                        self.mark(*(int(v) for v in g.groups()), bit)
+                    self.stats["obstructions"] += 1
+                buf = ""
+            elif sec == "PINS":
+                buf += " " + s
+                if not s.endswith(";"):
+                    continue
+                pg = "USE POWER" in buf or "USE GROUND" in buf
+                for port in buf.split("+ PORT"):
+                    pl = re.search(r"(?:PLACED|FIXED|COVER)\s*\(\s*(-?\d+)\s+(-?\d+)\s*\)\s*(\S+)", port)
+                    if not pl:
+                        continue
+                    x, y, o = int(pl.group(1)), int(pl.group(2)), pl.group(3)
+                    for l, a, b, c, d in re.findall(r"LAYER\s+(\S+)[^(]*\(\s*(-?\d+)\s+(-?\d+)\s*\)\s*\(\s*(-?\d+)\s+(-?\d+)\s*\)", port):
+                        a, b, c, d = int(a), int(b), int(c), int(d)
+                        pts = [_orient(o, a, b), _orient(o, c, d)]
+                        self.mark(x + min(p[0] for p in pts), y + min(p[1] for p in pts),
+                                  x + max(p[0] for p in pts), y + max(p[1] for p in pts), layer_bit(l, pg))
+                buf = ""
+            elif sec in ("SPECIALNETS", "NETS"):
+                pg = sec == "SPECIALNETS"
+                if s.startswith("- "):
+                    rule = None
+                m = re.search(r"\+\s*NONDEFAULTRULE\s+(\S+)", s)
+                if m:
+                    rule = m.group(1)
+                for kw in ("+ ROUTED ", "+ FIXED ", "+ COVER ", "NEW ", "+ SHIELD "):
+                    if s.startswith(kw):
+                        body = s[len(kw):]
+                        if kw == "+ SHIELD ":
+                            body = body.split(None, 1)[1]
+                        body = body.rstrip()
+                        if body.endswith(";"):
+                            body = body[:-1]
+                        body = re.split(r"\s\+\s(?!SHAPE|MASK)", body)[0]
+                        self.path(body, pg, rule)
+                        break
+        if self.M is None or not self.rows:
+            raise SystemExit("DEF has no DIEAREA / ROW: not a block layout")
+        if self.missing:
+            raise SystemExit(f"masters without a LEF size (pass --macro-lef): {sorted(self.missing)[:20]}")
+        if self.unknown_vias:
+            raise SystemExit(f"vias without a definition: {sorted(self.unknown_vias)[:20]}")
+
+    # ------------------------------------------------------------ bays
+    def free_rows(self, criterion="stack", col_w=COL_W, col_h=COL_H, columns=COLUMNS):
+        """-> [(y_nm, orient, numpy array of legal lower-left x in nm)]"""
+        if criterion not in CRITERIA:
+            raise ValueError(f"criterion {criterion!r}: one of {CRITERIA}")
+        np = self.np
+        rpx, wp = ROW // PY, BODY_W // PX
+
+        def anyw(v, w):
+            c = np.concatenate(([0], np.cumsum(v, dtype=np.int32)))
+            return (c[w:] - c[:-w]) > 0
+        by_y = {}
+        for x, y, o, n in self.rows:
+            by_y.setdefault(y, (o, []))[1].append((x, n))
+        out = []
+        for y in sorted(by_y):
+            o, spans = by_y[y]
+            if y % PY or any(x % PX for x, _ in spans):
+                raise SystemExit(f"row at y {y} off the {PX} x {PY} nm raster")
+            band = self.M[y // PY: y // PY + rpx]
+            if band.shape[0] < rpx or self.NX < wp:
+                continue
+            col = np.bitwise_or.reduce(band, axis=0)
+            inrow = np.zeros(self.NX, bool)
+            for x, n in spans:
+                inrow[x // PX:(x + n * SITE) // PX] = True
+            ok = ~anyw(((col & PLACE_BITS) != 0) | ~inrow, wp)
+            if criterion != "place":
+                ok &= ~anyw((col & (S12 | PG12)) != 0, wp)
+            if criterion == "full":
+                ok &= ~anyw((col & (SUP | S8 | PGUP | PG8)) != 0, wp)
+            if criterion == "stack" and ok.any():
+                blk = (band & (S12 | SUP | S8 | PGUP | PG12)) != 0
+                clear = np.zeros(self.NX - col_w + 1, bool)
+                for dy in range(rpx - col_h + 1):
+                    clear |= ~anyw(blk[dy:dy + col_h].any(axis=0), col_w)
+                pos = np.flatnonzero(clear)
+                cand = np.flatnonzero(ok)
+                good = np.zeros(len(cand), bool)
+                if len(pos):
+                    cur = cand.copy()
+                    alive = np.ones(len(cand), bool)
+                    for _ in range(columns):                     # greedy: next clear column at or after cur
+                        i = np.searchsorted(pos, cur)
+                        alive &= i < len(pos)
+                        first = pos[np.minimum(i, len(pos) - 1)]
+                        alive &= first <= cand + wp - col_w
+                        cur = first + col_w
+                    good = alive
+                ok = np.zeros_like(ok)
+                ok[cand[good]] = True
+            xs = np.flatnonzero(ok) * PX
+            out.append((y, o, xs))
+        return out
+
+
+def _orient(o, x, y):
+    return {"N": (x, y), "S": (-x, -y), "W": (-y, x), "E": (y, -x),
+            "FN": (-x, y), "FS": (x, -y), "FW": (y, x), "FE": (-y, -x)}[o]
+
+
+def runs(xs, step=SITE):
+    out = []
+    for v in xs:
+        v = int(v)
+        if out and v - out[-1][1] == step:
+            out[-1][1] = v
+        else:
+            out.append([v, v])
+    return out
+
+
+def write_json(path, obj):
+    data = json.dumps(obj, separators=(",", ":")) + "\n"
+    if str(path).endswith(".gz"):
+        with gzip.open(path, "wt") as fh:
+            fh.write(data)
+    else:
+        Path(path).write_text(data)
+
+
+def load_json(path):
+    if str(path).endswith(".gz"):
+        with gzip.open(path, "rt") as fh:
+            return json.load(fh)
+    return json.loads(Path(path).read_text())
+
+
+class BayMap:
+    """Legal die-clock-cell lower-left positions of one type, type frame, nm."""
+
+    def __init__(self, d, path=None):
+        if d.get("schema") != SCHEMA:
+            raise ValueError(f"{path}: not a {SCHEMA}")
+        self.d, self.path = d, path
+        self.type, self.site, self.body = d["type"], int(d["site_nm"]), tuple(d["body_nm"])
+        self.outline = tuple(d["outline_nm"])
+        self.rows = {int(y): (o, r, [a for a, _ in r]) for y, o, r in d["rows"] if r}
+        self.ys = sorted(self.rows)
+
+    def free(self, x, y):
+        row = self.rows.get(y)
+        if row is None:
+            return False
+        _, r, starts = row
+        k = bisect.bisect_right(starts, x) - 1
+        return k >= 0 and x <= r[k][1] and (x - r[k][0]) % self.site == 0
+
+    def row_candidates(self, y, x):
+        """legal x of row y in order of |x' - x| (generator)"""
+        _, r, starts = self.rows[y]
+        s = self.site
+        k = bisect.bisect_right(starts, x) - 1
+
+        def left():
+            for i in range(k, -1, -1):
+                a, b = r[i]
+                v = min(b, a + ((x - a) // s) * s) if x >= a else a - s
+                while v >= a:
+                    yield v
+                    v -= s
+
+        def right():
+            for i in range(max(k, 0), len(r)):
+                a, b = r[i]
+                v = a if x < a else a + ((x - a) // s + 1) * s
+                while v <= b:
+                    yield v
+                    v += s
+        lo, hi = left(), right()
+        p, q = next(lo, None), next(hi, None)
+        while p is not None or q is not None:
+            if q is None or (p is not None and x - p <= q - x):
+                yield p
+                p = next(lo, None)
+            else:
+                yield q
+                q = next(hi, None)
+
+    def nearest(self, x, y, accept=None, max_um=None, orient=None):
+        """nearest (Manhattan, nm) legal (x, y); accept(x, y) filters; orient restricts the row orientation"""
+        limit = float("inf") if max_um is None else max_um * 1000 + 1e-6
+        best, bd = None, limit
+        k = bisect.bisect_left(self.ys, y)
+        lo, hi = k - 1, k
+        while lo >= 0 or hi < len(self.ys):
+            dl = y - self.ys[lo] if lo >= 0 else float("inf")
+            dh = self.ys[hi] - y if hi < len(self.ys) else float("inf")
+            if min(dl, dh) > bd:
+                break
+            if dl <= dh:
+                row, dy = self.ys[lo], dl
+                lo -= 1
+            else:
+                row, dy = self.ys[hi], dh
+                hi += 1
+            if orient is not None and self.rows[row][0] != orient:
+                continue
+            for v in self.row_candidates(row, int(round(x))):
+                d = abs(v - x) + dy
+                if d > bd or (best is not None and d >= bd):
+                    break
+                if accept is None or accept(v, row):
+                    best, bd = (v, row), d
+                    break
+        return best
+
+
+def load_maps(directory):
+    """{type: BayMap} of every *.json[.gz] bay map in a directory; two maps of one type are an error"""
+    out = {}
+    for f in sorted(glob.glob(str(Path(directory) / "*.json")) + glob.glob(str(Path(directory) / "*.json.gz"))):
+        d = load_json(f)
+        if not isinstance(d, dict) or d.get("schema") != SCHEMA:
+            continue
+        if d["type"] in out:
+            raise ValueError(f"two bay maps for type {d['type']}: {out[d['type']].path}, {f}")
+        out[d["type"]] = BayMap(d, f)
+    if not out:
+        raise ValueError(f"no {SCHEMA} file in {directory}")
+    return out
+
+
+def odb_to_def(odb, work, image=IMAGE):
+    odb, work = Path(odb).resolve(), Path(work).resolve()
+    (work / "def.tcl").write_text(f"read_db /db/{odb.name}\nwrite_def /o/block.def\n")
+    cmd = ["docker", "run", "--rm", "--user", f"{os.getuid()}:{os.getgid()}", "-v", f"{work}:/o", "-v", f"{odb.parent}:/db:ro",
+           image, OPENROAD, "-no_splash", "-exit", "/o/def.tcl"]
+    subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL)
+    return work / "block.def"
+
+
+def build_map(def_path, tname, size, cls, vias, criterion="stack", col_w=COL_W, col_h=COL_H, columns=COLUMNS, outline_um=None):
+    occ = Occupancy(size, cls, vias)
+    with open_text(def_path) as fh:
+        occ.parse(fh)
+    if outline_um is not None:
+        want = tuple(round(v * 1000) for v in outline_um)
+        if any(abs(a - b) > 1 for a, b in zip(want, occ.die)):
+            raise SystemExit(f"{tname}: DEF DIEAREA {occ.die} nm != plan outline {want} nm: this view is not the plan type")
+    free = occ.free_rows(criterion, col_w, col_h, columns)
+    rows = [[y, o, runs(xs.tolist())] for y, o, xs in free]
+    n = int(sum(len(xs) for _, _, xs in free))
+    sites = sum(r[3] for r in occ.rows)
+    return dict(schema=SCHEMA, type=tname, frame="type (DEF) frame, nm", site_nm=SITE, row_nm=ROW, body_nm=[BODY_W, BODY_H],
+                outline_nm=list(occ.die),
+                criterion=dict(name=criterion, raster_nm=[PX, PY], column_nm=[col_w * PX, col_h * PY], columns=columns,
+                               removable_prefixes=list(FILLER)),
+                stats=dict(free_positions=n, row_sites=sites, free_frac=round(n / max(1, sites), 4), **occ.stats),
+                rows=rows)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    m = sub.add_parser("map")
+    src = m.add_mutually_exclusive_group(required=True)
+    src.add_argument("--def", dest="def_")
+    src.add_argument("--odb")
+    m.add_argument("--type", required=True)
+    m.add_argument("--lef-dir", required=True, help="platform LEF dir (asap7 tech + sc7p5t LEFs)")
+    m.add_argument("--macro-lef", nargs="*", default=[])
+    m.add_argument("--plan", help="die plan: DIEAREA must equal the type outline")
+    m.add_argument("--criterion", default="stack", choices=CRITERIA)
+    m.add_argument("--column-um", type=float, nargs=2, default=None, metavar=("W", "H"))
+    m.add_argument("--columns", type=int, default=COLUMNS)
+    m.add_argument("--image", default=IMAGE)
+    m.add_argument("--out", required=True)
+    s = sub.add_parser("show")
+    s.add_argument("map")
+    a = ap.parse_args(argv)
+    if a.cmd == "show":
+        d = load_json(a.map)
+        print(json.dumps({k: v for k, v in d.items() if k != "rows"}, indent=1))
+        return 0
+    lefs = sorted(glob.glob(str(Path(a.lef_dir) / "*sc7p5t*.lef")))
+    tech = sorted(glob.glob(str(Path(a.lef_dir) / "*tech*.lef")))
+    if not lefs or not tech:
+        raise SystemExit(f"--lef-dir {a.lef_dir}: needs the tech LEF and the sc7p5t LEFs")
+    size, cls = read_lef_sizes(lefs + a.macro_lef)
+    outline = None
+    if a.plan:
+        P = json.loads(Path(a.plan).read_text())
+        types = P.get("partition_types") or P["types"]
+        outline = types[a.type]["outline_um"]
+    cw, ch = (COL_W, COL_H) if not a.column_um else (-(-round(a.column_um[0] * 1000) // PX), -(-round(a.column_um[1] * 1000) // PY))
+    tmp = None
+    try:
+        path = a.def_
+        if a.odb:
+            tmp = tempfile.mkdtemp(prefix="bays_", dir=str(Path(a.out).resolve().parent))
+            path = odb_to_def(a.odb, tmp, a.image)
+        d = build_map(path, a.type, size, cls, read_lef_vias(tech), a.criterion, cw, ch, a.columns, outline)
+    finally:
+        if tmp:
+            shutil.rmtree(tmp, ignore_errors=True)
+    source = Path(a.odb or a.def_).resolve()
+    d["source"] = dict(path=str(source), format="odb" if a.odb else "def", sha256=sha256_file(source), bytes=source.stat().st_size)
+    d["tool_sha256"] = sha256_file(__file__)
+    write_json(a.out, d)
+    print(json.dumps(dict(type=a.type, out=a.out, **d["stats"])))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
