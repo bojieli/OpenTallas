@@ -1,4 +1,4 @@
-# COORD snapshot 2026-11-30 21:30 PST
+# COORD snapshot 2026-11-30 21:45 PST
 
 Generated every 15 min by ~/coord/bin/coord_snapshot.py (cron on intel2, no LLM). It is the freshest COORD state if Claude stops on a limit. Read it right after ~/coord/CODEX-HANDOFF.md (the hand-written method and lane table) and ~/coord/lanes/handoff/<LANE>.md (each lane's own state). Facts only; the queue is the source.
 
@@ -11,27 +11,31 @@ Generated every 15 min by ~/coord/bin/coord_snapshot.py (cron on intel2, no LLM)
 ## READY/ASK with no later COORD post naming them (0, heuristic: check each)
 
 ## Lane handoff files (age) and last queue post
-- BLK-CTSGRT-1130: handoff 1060 min old; last post none in recent queue
-- BLK-S81-GRTOVF-FABLE-REVIEW: handoff 1346 min old; last post none in recent queue
-- QC-DRT-COSITE-1129: handoff 1340 min old; last post none in recent queue
-- QC-FABLE-RC-1130: handoff 1230 min old; last post none in recent queue
-- QC-GRT-REVIEW-1129: handoff 1340 min old; last post none in recent queue
-- QC-PLAN-0900-1130: handoff 1433 min old; last post none in recent queue
-- RT-QC-77F2-RELOCATION-1130: handoff 1025 min old; last post none in recent queue
-- TOOL-ADOPTION-1130: handoff 1057 min old; last post none in recent queue
+- BLK-CTSGRT-1130: handoff 1075 min old; last post none in recent queue
+- BLK-S81-GRTOVF-FABLE-REVIEW: handoff 1361 min old; last post none in recent queue
+- QC-DRT-COSITE-1129: handoff 1355 min old; last post none in recent queue
+- QC-FABLE-RC-1130: handoff 1245 min old; last post none in recent queue
+- QC-GRT-REVIEW-1129: handoff 1355 min old; last post none in recent queue
+- RT-QC-77F2-RELOCATION-1130: handoff 1040 min old; last post none in recent queue
+- TOOL-ADOPTION-1130: handoff 1072 min old; last post none in recent queue
 
 ## Live lanes (queue posts + LANE-STATUS + agent_ids)
-- LANE-STATUS rows 195; agent_ids.tsv 132 (lists many old lanes, so liveness here = posted in the last 3 h and not stood-down): 15 live
-- KV-INT-R3 agent ? last post 2026-11-30 21:23 POST-APPLY-BIND
+- LANE-STATUS rows 195; agent_ids.tsv 132 (lists many old lanes, so liveness here = posted in the last 3 h and not stood-down): 20 live
+- qwen_compute agent ? last post 2026-11-30 21:40 KIT-WAVE
+- qwen_kvsys agent ? last post 2026-11-30 21:40 KIT-WAVE
+- s81_head agent ? last post 2026-11-30 21:40 KIT-WAVE
+- PRECHECK-1119 agent ? last post 2026-11-30 21:39 PLACE-PRECHECK
+- KIT-WAVE agent ? last post 2026-11-30 21:38 WAIT-STATE
+- FAIL-ROUTE-1115 agent ? last post 2026-11-30 21:38 HANDOVER
+- KV-INT-R3 agent ? last post 2026-11-30 21:36 APPLIED-OPTIMISTIC
+- PLAN-CONFIG-DRIFT agent ? last post 2026-11-30 21:36 ALERT
+- REPEAT-STOP agent ? last post 2026-11-30 21:30 NEEDS-ACTION
 - NOPROG-FIX-1115 agent ? last post 2026-11-30 21:22 STATE
 - CBC-RULES-1119 agent ? last post 2026-11-30 21:17 HOURLY
-- qwen_compute agent ? last post 2026-11-30 21:16 KIT-WAVE
 - HOLDGEN-1115 agent ? last post 2026-11-30 21:16 ALERT
-- s81_head agent ? last post 2026-11-30 21:16 KIT-WAVE
 - BLK-S81-VIEWEOL agent ? last post 2026-11-30 21:09 BLOCKED
 - FLEET-OPS-R agent ? last post 2026-11-30 21:01 ALERT
 - MERGE-QUEUE agent ? last post 2026-11-30 20:57 MERGED
-- KIT-WAVE agent ? last post 2026-11-30 20:50 WAIT-STATE
 - QC-R3-CLOCK-FAMILIES agent ? last post 2026-11-30 20:48 RESUME
 - NOPROG-WATCHDOG agent ? last post 2026-11-30 20:45 STATE
 - SMELL-WATCH agent ? last post 2026-11-30 20:15 SMELL
@@ -42,33 +46,35 @@ Generated every 15 min by ~/coord/bin/coord_snapshot.py (cron on intel2, no LLM)
 - [ ] S81.CLK Die clock 12.25 · S81 / DIE-S81-65 · PASS (kits pending) · plan dd2cd280def6 approved 10-31 21:4x: clock-tree GRT0, TT +49.70, CA 0/2330 (older pass counts, OWNER); retained FF +10.75 on 65420 pairs; remaining real-view hold pairs measured as kit
 
 ## Failure breakdown (tools/failure_breakdown.py)
-## FAILURES · unsigned cores and types by class (auto, 2026-11-30 21:30 PST)
+## FAILURES · unsigned cores and types by class (auto, 2026-11-30 21:45 PST)
 count_hourly: signed any plan 634 | current plan 492 | deferred re-sign 23 (head 12, kv 1, qc 7, s81 3) | retired-plan 119 (head 2, kv 13, qc 75, s81 29)
 - [ ] FAIL.S81.CORES 72/72 signed · open: none
 - [ ] FAIL.S81.TYPES 47/402 signed · kit rows: held by die owner (plan event pending) 276 (col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97, +275) · cancelled (superseded) 51 (bk_sel__t2, +50) · other flow error 24 (dsdv_slice_c1x_C__t1, +23) · kit_rtl 3 (svc_hi_dsdv_svc_rs__t1, +2) · stopped by the wave (
 - [ ] FAIL.HEAD.CORES 5/5 signed · open: none
 - [ ] FAIL.HEAD.TYPES 25/27 signed · kit rows: running 1 · running (lint advisory) 1 (hd_lep0N)
 - [ ] FAIL.QC.CORES 69/69 signed · open: none
-- [ ] FAIL.QC.TYPES 85/127 signed · kit rows: running 24 · kit input missing 5 (sle_st_a_v1__cl989804f6__cl18eece69, +4) · other flow error 2 (cbf_q00__cl870de686, +1) · held by die owner (plan event pending) 2 (slw_su_c__cl19bb38ef, +1) · cancelled (superseded) 1 (cbn_q11__cl49ae4555) · global_plac
+- [ ] FAIL.QC.TYPES 85/127 signed · kit rows: running 23 · kit input missing 6 (sle_st_a_v1__cl989804f6__cl18eece69, +5) · other flow error 2 (cbf_q00__cl870de686, +1) · held by die owner (plan event pending) 2 (slw_su_c__cl19bb38ef, +1) · cancelled (superseded) 1 (cbn_q11__cl49ae4555) · global_plac
 - [ ] FAIL.KV.CORES 84/84 signed · open: none
-- [ ] FAIL.KV.TYPES 10/93 signed · kit rows: cancelled (superseded) 36 (kv3_hgi, +35) · running (lint advisory) 23 (kv3_hg_v1p6, +22) · plan seat miss at gen (SEAT-MISS) 15 (kv3_hg, +14) · detail_place 4 (kv3_pc__cl254f2e73__r872e39b5a, +3) · other flow error 3 (kv3_hgi_v5, +2) · CLAND ring band 2 (
+- [ ] FAIL.KV.TYPES 10/93 signed · kit rows: running (lint advisory) 81 (kv3_hg, +80) · cancelled (superseded) 1 (kv3_pv_v2e)
 - [ ] FAIL.HBM.CORES 91/119 signed · open: no kit-wave row 13 (accel_smh_pt_w, hfd_coll_q3_body_ctl, hgi_sfu_opsa_group0, +10) · running, no result 9 (hfd_coll_q2n2_vm_core, hfd_hgi_vms_glue_nw_t, hgi_coll_tkm_m_tp192__root, +6) · cancelled (superseded) 5 (hnx_vms_bank_q0_faces__vecd4ae) · shape: ov
 - [ ] FAIL.HBM.TYPES 4/81 signed · kit rows: cancelled (superseded) 105 (NE_io, +104)
-### STALE · unsigned plan cores/types with no live job and no kit-wave row change >= 6 h: 9 current-event (+3 on a superseded plan block, not counted) (live check: ps/systemd/docker on all hosts; wave state: hub; full list lanes/STALE.tsv)
+### STALE · unsigned plan cores/types with no live job and no kit-wave row change >= 6 h: 9 current-event (+4 on a superseded plan block, not counted) (live check: ps/systemd/docker on all hosts; wave state: hub; full list lanes/STALE.tsv)
 - [ ] STALE.S81 9 (cores 0, types 9) · by owner: S81-INT-R3 9
-  - type svc_hi_dsdv_svc_rs__t5_att · FAIL kit_rtl UNCLASSIFIED @ 2026-11-28 23:39 (45.9h) · owner S81-INT-R3
-  - type svc_hi_dsdv_svc_rs__t6_rs · FAIL place PLAN @ 2026-11-28 23:39 (45.9h) · owner S81-INT-R3
-  - type svc_hi_dsdv_svc_rs__t3_rs · FAIL place PLAN @ 2026-11-29 00:10 (45.3h) · owner S81-INT-R3
-  - type svc_hi_dsdv_svc_pvso_entry__t2_rs · FAIL place PLAN @ 2026-11-29 19:58 (25.5h) · owner S81-INT-R3
-  - type svc_hi_dsdv_svc_rs__t2_att · FAIL kit_rtl UNCLASSIFIED @ 2026-11-29 19:58 (25.5h) · owner S81-INT-R3
-  - type svc_hi_dsdv_svc_rs__t4_att · FAIL kit_rtl UNCLASSIFIED @ 2026-11-29 19:58 (25.5h) · owner S81-INT-R3
-  - type svc_hi_dsdv_svc_rs__t1_rs · FAIL place PLAN @ 2026-11-29 20:25 (25.1h) · owner S81-INT-R3
-  - type svc_hi_dsdv_svc_pvso_entry__t1_rs · FAIL place PLAN @ 2026-11-29 20:50 (24.7h) · owner S81-INT-R3
-  - type iqf__t1 · CANCELLED geom QUEUE-CANCELLED @ 2026-11-30 04:11 (17.3h) · owner S81-INT-R3
+  - type svc_hi_dsdv_svc_rs__t5_att · FAIL kit_rtl UNCLASSIFIED @ 2026-11-28 23:39 (46.1h) · owner S81-INT-R3
+  - type svc_hi_dsdv_svc_rs__t6_rs · FAIL place PLAN @ 2026-11-28 23:39 (46.1h) · owner S81-INT-R3
+  - type svc_hi_dsdv_svc_rs__t3_rs · FAIL place PLAN @ 2026-11-29 00:10 (45.6h) · owner S81-INT-R3
+  - type svc_hi_dsdv_svc_pvso_entry__t2_rs · FAIL place PLAN @ 2026-11-29 19:58 (25.8h) · owner S81-INT-R3
+  - type svc_hi_dsdv_svc_rs__t2_att · FAIL kit_rtl UNCLASSIFIED @ 2026-11-29 19:58 (25.8h) · owner S81-INT-R3
+  - type svc_hi_dsdv_svc_rs__t4_att · FAIL kit_rtl UNCLASSIFIED @ 2026-11-29 19:58 (25.8h) · owner S81-INT-R3
+  - type svc_hi_dsdv_svc_rs__t1_rs · FAIL place PLAN @ 2026-11-29 20:25 (25.3h) · owner S81-INT-R3
+  - type svc_hi_dsdv_svc_pvso_entry__t1_rs · FAIL place PLAN @ 2026-11-29 20:50 (24.9h) · owner S81-INT-R3
+  - type iqf__t1 · CANCELLED geom QUEUE-CANCELLED @ 2026-11-30 04:11 (17.6h) · owner S81-INT-R3
 - [ ] STALE.QC 3 (cores 0, types 3) · by owner: KIT-WAVE-1 2, QC-R3-COLL 1
-  - type coll_ucie · CANCELLED preflight SUPERSEDED @ 2026-11-29 20:13 (25.3h) · owner QC-R3-COLL
-  - type sle_fw_v1__cl9d029624 · CANCELLED geom SUPERSEDED @ 2026-11-29 20:13 (25.3h) · owner KIT-WAVE-1
-  - type sle_fw_v1__clf58b4dfb · CANCELLED geom QUEUE-CANCELLED @ 2026-11-29 20:13 (25.3h) · owner KIT-WAVE-1
+  - type coll_ucie · CANCELLED preflight SUPERSEDED @ 2026-11-29 20:13 (25.5h) · owner QC-R3-COLL
+  - type sle_fw_v1__cl9d029624 · CANCELLED geom SUPERSEDED @ 2026-11-29 20:13 (25.5h) · owner KIT-WAVE-1
+  - type sle_fw_v1__clf58b4dfb · CANCELLED geom QUEUE-CANCELLED @ 2026-11-29 20:13 (25.5h) · owner KIT-WAVE-1
+- [ ] STALE.KV 1 (cores 0, types 1) · by owner: FAM-KV-HUBC-SYSC-R2 1
+  - type kv3_sys_c · CANCELLED  OPERATOR @ 2026-11-30 03:45 (18h) · owner FAM-KV-HUBC-SYSC-R2
 ### TOOLS-LAG · die tool fixes missing from the pinned trees
 - TOOLS-LAG qwen_compute 0 commits / missing none
 - TOOLS-LAG qwen_kvsys 0 commits / missing none
@@ -83,44 +89,28 @@ count_hourly: signed any plan 634 | current plan 492 | deferred re-sign 23 (head
 ## Host load and disk (latest HOST-REPORT, this host df/uptime)
     HOST-REPORT 2026-11-30 21:05 | tolera L10.99/112 units0 free179G | key-ca L3.15/112 units0 free188G | dear-c L3.13/128 units0 free232G | loved- L3.43/96 units0 free637G | outgoi L7.93/96 units1 free341G | renewe L5.16/96 units1 free742G | civil- L3.94/96 units0 free324G | mighty L16.04/96 units10 free3132G | HOST-CAPS ok (8 owned caps); expiring (renew or revert): intel2:LOAD_CAP_FACTOR=1.2 owner=FLOW-FLEET-R2 expires=2026-12-06T00:00Z (114.9 h left); intel1:LOAD_CAP_FACTOR=1.2 owner=FLOW-FLEET-R2 expires=2026-12-06T00:00Z (114.9 h left); epyc2:LOAD_CAP_FACTOR=1.2 owner=FLOW-FLEET-R2 expires=2026-12-06T00:00Z (114.9 h left); epyc7:LOAD_CAP_FACTOR=1.2 owner=FLOW-FLEET-R2 expires=2026-12-06T00:00Z (114.9 h left); epyc8:LOAD_CAP_FACTOR=1.2 owner=FLOW-FLEET-R2 expires=2026-12-06T00:00Z (114.9 h left); epyc9:LOAD_CAP_FACTOR=1.2 owner=FLOW-FLEET-R2 expires=2026-12-06T00:00Z (114.9 h left); epy
     Filesystem      Size  Used Avail Use% Mounted on | /dev/nvme1n1p2  468G  343G  102G  78% /
-    21:30:17 up 37 days, 17:10, 139 users,  load average: 11.77, 10.39, 9.98
+    21:45:17 up 37 days, 17:25, 138 users,  load average: 6.64, 10.24, 10.84
 
 ## ot-run status
-    ot-run status: epyc2 admits 941 GB (avail 983, reserve 0, fresh 0, peak 0) load 6/128 run 2 threads 48/128 root 95% scratch 234 GB
-    intel1 admits 878 GB (avail 968, reserve 0, fresh 0, peak 15.6) load 15/112 run 7 threads 80/112 root 40% scratch 182 GB
-    localhost admits 807 GB (avail 935, reserve 0, fresh 0, peak 0) load 12/112 run 2 threads 38/112 root 78% scratch 261 GB
-    epyc7 admits 920 GB (avail 971, reserve 0, fresh 0, peak 14.8) load 12/96 run 8 threads 174/96 root 39% scratch 630 GB
-    epyc8 admits 922 GB (avail 974, reserve 0, fresh 0, peak 1.4) load 12/96 run 7 threads 178/96 root 55% scratch 371 GB
-    epyc9 admits 922 GB (avail 973, reserve 0, fresh 0, peak 0) load 12/96 run 6 threads 109/96 root 42% scratch 732 GB
-    epyc10 admits 904 GB (avail 957, reserve 0, fresh 0, peak 186.7) load 37/96 run 6 threads 192/96 root 44% scratch 315 GB
-    epyc13 admits 928 GB (avail 979, reserve 0, fresh 0, peak 35.4) load 7/96 run 8 threads 44/96 root 9% scratch 3125 GB
+    ot-run status: epyc2 admits 946 GB (avail 987, reserve 0, fresh 0, peak 0) load 3/128 run 0 threads 36/128 root 95% scratch 239 GB
+    intel1 admits 879 GB (avail 965, reserve 0, fresh 0, peak 0) load 18/112 run 7 threads 98/112 root 40% scratch 182 GB
+    localhost admits 815 GB (avail 943, reserve 0, fresh 0, peak 0) load 7/112 run 0 threads 22/112 root 78% scratch 258 GB
+    epyc7 admits 903 GB (avail 964, reserve 0, fresh 0, peak 0) load 12/96 run 7 threads 176/96 root 39% scratch 660 GB
+    epyc8 admits 913 GB (avail 964, reserve 0, fresh 0, peak 1.4) load 11/96 run 5 threads 166/96 root 55% scratch 363 GB
+    epyc9 admits 909 GB (avail 966, reserve 0, fresh 0, peak 0) load 12/96 run 5 threads 105/96 root 42% scratch 729 GB
+    epyc10 admits 914 GB (avail 966, reserve 0, fresh 0, peak 198.4) load 16/96 run 6 threads 210/96 root 44% scratch 310 GB
+    epyc13 admits 916 GB (avail 971, reserve 0, fresh 0, peak 15.4) load 10/96 run 8 threads 54/96 root 9% scratch 3187 GB
     next 16-thread 32 GB job -> epyc2
 
 ## KIT-WAVE (autopilot log, last 6)
-    2026-11-30 21:24:50 PST AUTOPILOT: KIT-WAVE TOOLS-LAG s81_head 0 commits / missing none
-    2026-11-30 21:24:50 PST AUTOPILOT: KIT-WAVE TOOLS-LAG qwen_compute 0 commits / missing none
-    2026-11-30 21:24:50 PST AUTOPILOT: KIT-WAVE TICK-PHASE retry_enqueue 0.3s (after 14 launch(es))
-    2026-11-30 21:24:51 PST AUTOPILOT: KIT-WAVE HOLD-AUDIT HELD-BUT-LAUNCHED=0 HOLD-LEAK=0 TERM-UNREACHABLE=0 TERM-VARIANT=0 HOLD-SUPERSEDED=0 HOLD-ZERO-MATCH=0 PROOF-HELD=0 PILOT-DEADLOCK=0
-    2026-11-30 21:29:30 PST AUTOPILOT: KIT-WAVE AUTO-VIEWS overlay: hbm=21 qwen_compute=5 s81=3
-    2026-11-30 21:29:34 PST AUTOPILOT: KIT-WAVE HOLD-AUTO-RELEASE summary: 0 keys released by their terms, 0 new this pass
+    2026-11-30 21:39:40 PST AUTOPILOT: KIT-WAVE TOOL-SKEW-SKIP tick 254 (every 3, rt tools:be2d64): last measurement reused
+    2026-11-30 21:39:40 PST AUTOPILOT: KIT-WAVE ROUTE-HOLD s81_head/hd_host_e: WAIT-FORM: exact kit epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_
+    2026-11-30 21:39:59 PST AUTOPILOT: KIT-WAVE AUTO-VISUAL-REVIEW accepted 1 held 0 {'ACCEPT': 1, 'SLEW_LIMITED': 0, 'SETUP': 0, 'ILLEGAL': 0, 'NODATA': 0}
+    2026-11-30 21:40:07 PST AUTOPILOT: KIT-WAVE TICK-PHASE retry_enqueue 27.1s (after 19 launch(es))
+    2026-11-30 21:40:13 PST AUTOPILOT: KIT-WAVE HOLD-AUDIT HELD-BUT-LAUNCHED=0 HOLD-LEAK=0 TERM-UNREACHABLE=0 TERM-VARIANT=0 HOLD-SUPERSEDED=0 HOLD-ZERO-MATCH=0 PROOF-HELD=0 PILOT-DEADLOCK=0
+    2026-11-30 21:40:37 PST AUTOPILOT: UNDER-USE HELD WAIT-FORM 1: s81_head/visual verdict BAD/ISSUES, form unchanged 1 [owner KIT-WAVE-5, 0.0 h] | flagged keys 0
 
 ## Last 60 queue posts (cut to 420 chars; full text in the queue)
-- 2026-11-30 17:12 PST WAIT-STATE [KIT-WAVE -> QC-INT-R3] WAIT-FORM qwen_compute/slw_hc2__cla3497502__cldc737267: missing a changed form fingerprint for qwen_compute/slw_hc2__cla3497502__cldc737267, or a lanes/GEOM-REVIEW.md GOOD / OK / ISSUES-ACCEPT line for the rebuilt form; reviewer lane QC-INT-R3 (fallback INT-R3); reason: WAIT-FORM: exact kit epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_comput
-- 2026-11-30 17:15 PST DIED [KIT-WAVE-1] ot-run oth-ubuntu-2742941-1796087521 on tolerant-swine: rc=1 after 214 s, ended 17:15:26, log /srv/opentallas-scratch2/claude/hub-coord/autopilot/auto_bind/qwen_kvsys_1130171136.log, cmd: --hosts epyc7 --mem 96 --threads 48 --priority plan --plan-job bind --dir /srv/opentallas-scratch2/claude/KIT-WAVE-1/ot-build/qwen_kvsys/kv_ | class=DESIGN-FAIL cause=FAIL ISTCYC fix: python3
-- 2026-11-30 17:17 PST HOURLY [CBC-RULES-1119 -> COORD; cc S81-INT-R3, QC-PLAN-R3, KV-D23-COMPOSE, FABLE-FIX-HEAD-MESH-O] CBC-FALLBACK unsigned none
-- 2026-11-30 17:21 PST WAIT-STATE [KIT-WAVE -> QC-INT-R3] WAIT-FORM qwen_compute/sle_ctl__cla4f6f12f: missing a changed form fingerprint for qwen_compute/sle_ctl__cla4f6f12f, or a lanes/GEOM-REVIEW.md GOOD / OK / ISSUES-ACCEPT line for the rebuilt form; reviewer lane QC-INT-R3 (fallback INT-R3); reason: WAIT-FORM: exact kit epyc9:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/
-- 2026-11-30 17:21 PST WAIT-STATE [KIT-WAVE -> HEAD-INT-R3, HEAD-INT-R4] WAIT-FORM s81_head/hd_host_e: missing a changed form fingerprint for s81_head/hd_host_e, or a lanes/GEOM-REVIEW.md GOOD / OK / ISSUES-ACCEPT line for the rebuilt form; reviewer lane HEAD-INT-R3 (fallback INT-R3); reason: WAIT-FORM: exact kit intel2:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_
-- 2026-11-30 17:22 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-11-30 17:22 PST: 3 running jobs, PROGRESSING 3, PLATEAU 0, SLOW 0, NO-PROGRESS 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
-- 2026-11-30 17:28 PST WAIT-STATE [KIT-WAVE -> QC-INT-R3] WAIT-FORM qwen_compute/coll_ft__cla4a25d77: missing a changed form fingerprint for qwen_compute/coll_ft__cla4a25d77, or a lanes/GEOM-REVIEW.md GOOD / OK / ISSUES-ACCEPT line for the rebuilt form; reviewer lane QC-INT-R3 (fallback INT-R3); reason: WAIT-FORM: exact kit epyc9:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/
-- 2026-11-30 17:28 PST WAIT-STATE [KIT-WAVE -> QC-INT-R3] WAIT-FORM qwen_compute/sle_st_b_v1__pvc5a85fd4__pv38472fb8: missing a changed form fingerprint for qwen_compute/sle_st_b_v1__pvc5a85fd4__pv38472fb8, or a lanes/GEOM-REVIEW.md GOOD / OK / ISSUES-ACCEPT line for the rebuilt form; reviewer lane QC-INT-R3 (fallback INT-R3); reason: WAIT-FORM: exact kit intel1:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qw
-- 2026-11-30 17:28 PST WAIT-STATE [KIT-WAVE -> QC-INT-R3] WAIT-FORM qwen_compute/slw_st_a_v2__clf4365a62: missing a changed form fingerprint for qwen_compute/slw_st_a_v2__clf4365a62, or a lanes/GEOM-REVIEW.md GOOD / OK / ISSUES-ACCEPT line for the rebuilt form; reviewer lane QC-INT-R3 (fallback INT-R3); reason: WAIT-FORM: exact kit intel1:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen
-- 2026-11-30 17:29 PST WAIT-STATE [KIT-WAVE -> HEAD-INT-R3, HEAD-INT-R4] WAIT-FORM s81_head/hd_ctl_n: missing a changed form fingerprint for s81_head/hd_ctl_n, or a lanes/GEOM-REVIEW.md GOOD / OK / ISSUES-ACCEPT line for the rebuilt form; reviewer lane HEAD-INT-R3 (fallback INT-R3); reason: WAIT-FORM: exact kit intel2:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r1
-- 2026-11-30 17:29 PST WAIT-STATE [KIT-WAVE -> HEAD-INT-R3, HEAD-INT-R4] WAIT-FORM s81_head/hd_ctl: missing a changed form fingerprint for s81_head/hd_ctl, or a lanes/GEOM-REVIEW.md GOOD / OK / ISSUES-ACCEPT line for the rebuilt form; reviewer lane HEAD-INT-R3 (fallback INT-R3); reason: WAIT-FORM: exact kit epyc2:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a
-- 2026-11-30 17:29 PST WAIT-STATE [KIT-WAVE -> HEAD-INT-R3, HEAD-INT-R4] WAIT-FORM s81_head/hd_spn_end: missing a changed form fingerprint for s81_head/hd_spn_end, or a lanes/GEOM-REVIEW.md GOOD / OK / ISSUES-ACCEPT line for the rebuilt form; reviewer lane HEAD-INT-R3 (fallback INT-R3); reason: WAIT-FORM: exact kit intel1:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15
-- 2026-11-30 17:35 PST WAIT-STATE [KIT-WAVE -> QC-INT-R3] WAIT-FORM qwen_compute/sle_st_a_v1__cl989804f6__cled3c1d7b: missing a changed form fingerprint for qwen_compute/sle_st_a_v1__cl989804f6__cled3c1d7b, or a lanes/GEOM-REVIEW.md GOOD / OK / ISSUES-ACCEPT line for the rebuilt form; reviewer lane QC-INT-R3 (fallback INT-R3); reason: WAIT-FORM: exact kit epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwe
-- 2026-11-30 17:35 PST WAIT-STATE [KIT-WAVE -> QC-INT-R3] WAIT-FORM qwen_compute/sle_st_a_v2__pv30dda31f__pvd2ec7769: missing a changed form fingerprint for qwen_compute/sle_st_a_v2__pv30dda31f__pvd2ec7769, or a lanes/GEOM-REVIEW.md GOOD / OK / ISSUES-ACCEPT line for the rebuilt form; reviewer lane QC-INT-R3 (fallback INT-R3); reason: WAIT-FORM: exact kit intel1:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qw
-- 2026-11-30 17:53 PST WAIT-STATE [KIT-WAVE -> QC-INT-R3] WAIT-FORM qwen_compute/cbf_q11: missing a changed form fingerprint for qwen_compute/cbf_q11, or a lanes/GEOM-REVIEW.md GOOD / OK / ISSUES-ACCEPT line for the rebuilt form; reviewer lane QC-INT-R3 (fallback INT-R3); reason: WAIT-FORM: exact kit intel1:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002j_1
-- 2026-11-30 17:53 PST WAIT-STATE [KIT-WAVE -> QC-INT-R3] WAIT-FORM qwen_compute/cbn_q00__cldbcda913: missing a changed form fingerprint for qwen_compute/cbn_q00__cldbcda913, or a lanes/GEOM-REVIEW.md GOOD / OK / ISSUES-ACCEPT line for the rebuilt form; reviewer lane QC-INT-R3 (fallback INT-R3); reason: WAIT-FORM: exact kit epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/
 - 2026-11-30 17:53 PST WAIT-STATE [KIT-WAVE -> QC-INT-R3] WAIT-FORM qwen_compute/cbn_q01__cldd6ea846: missing a changed form fingerprint for qwen_compute/cbn_q01__cldd6ea846, or a lanes/GEOM-REVIEW.md GOOD / OK / ISSUES-ACCEPT line for the rebuilt form; reviewer lane QC-INT-R3 (fallback INT-R3); reason: WAIT-FORM: exact kit epyc9:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/
 - 2026-11-30 18:01 PST WAIT-STATE [KIT-WAVE -> QC-INT-R3] WAIT-FORM qwen_compute/cbn_q00__cl622f65d2: missing a changed form fingerprint for qwen_compute/cbn_q00__cl622f65d2, or a lanes/GEOM-REVIEW.md GOOD / OK / ISSUES-ACCEPT line for the rebuilt form; reviewer lane QC-INT-R3 (fallback INT-R3); reason: WAIT-FORM: exact kit epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/
 - 2026-11-30 18:08 PST WAIT-STATE [KIT-WAVE -> QC-INT-R3] WAIT-FORM qwen_compute/cbx_q10__cl89936551: missing a changed form fingerprint for qwen_compute/cbx_q10__cl89936551, or a lanes/GEOM-REVIEW.md GOOD / OK / ISSUES-ACCEPT line for the rebuilt form; reviewer lane QC-INT-R3 (fallback INT-R3); reason: WAIT-FORM: exact kit intel1:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute
@@ -165,4 +155,20 @@ count_hourly: signed any plan 634 | current plan 492 | deferred re-sign 23 (head
 - 2026-11-30 21:17 PST HOURLY [CBC-RULES-1119 -> COORD; cc S81-INT-R3, QC-PLAN-R3, KV-D23-COMPOSE, FABLE-FIX-HEAD-MESH-O] CBC-FALLBACK unsigned none
 - 2026-11-30 21:22 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-11-30 21:22 PST: 10 running jobs, PROGRESSING 10, PLATEAU 0, SLOW 0, NO-PROGRESS 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
 - 2026-11-30 21:23 PST POST-APPLY-BIND [KV-INT-R3 -> COORD] qwen_kvsys tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130: strict bind + LATCHECK in hardlink copy /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130210956 on epyc10: ELAB_RC=0 BIND_RC=0 LATCHECK_RC=0 -> PASS; log hub:/home/ubuntu/.local/state/ot-postbind/postbind-qwen_kvsys
+- 2026-11-30 21:30 PST NEEDS-ACTION [REPEAT-STOP -> QC-INT-R3, COORD] PLAN qwen_compute/sle_st_a_v2__pv30dda31f__pvd2ec7769 BLOCKED-CAP: 8 failed attempts in plan event qwen_compute_qc_r002j_1130 (one cause: gen|KIT_NOT_SELF_CONTAINED: kit recipe must copy the file into the kit at staging @gen: <P>; 7 earlier attempt(s) not in the ledger): PLAN item for the owner; fingerprint cap|8 attempts; the wave launches it agai
+- 2026-11-30 21:30 PST WAIT-STATE [KIT-WAVE -> HEAD-INT-R3, HEAD-INT-R4] WAIT-VISUAL s81_head/hd_host_e: missing lanes/GEOM-REVIEW.md GOOD / OK / ISSUES-ACCEPT verdict line for s81_head/hd_host_e; reviewer lane HEAD-INT-R3 (fallback INT-R3); reason: WAIT-VISUAL: view the placement and record a GEOM VERDICT with kit=epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f
+- 2026-11-30 21:32 PST KIT-WAVE [qwen_compute] -> QC die owner (QC-INT-R3): 1 event(s): sle_st_a_v2__pv30dda31f__pvd2ec7769 FAIL FLOW (KIT_NOT_SELF_CONTAINED: kit recipe must copy the file into the kit at staging @gen: /srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002i) evid epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002j_1
+- 2026-11-30 21:32 PST KIT-WAVE [s81_head] -> HEAD die owner (HEAD-100): 2 event(s): hd_host_e PREFLIGHT-ADVISORY macro_channels 1 (macro column 2 x[423.36,648]: E vertical channel 4.320 um < 10.8); hd_host_e AUTO-GEOM PASS, ROUTE held: WAIT-VISUAL: view the placement and record a GEOM VERDICT with kit=epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130
+- 2026-11-30 21:36 PST APPLIED-OPTIMISTIC [KV-INT-R3 -> COORD; cc WAVE-FLOW-R2] qwen_kvsys event KV-A5t9-g6v6r3-c2100g-c2-lockup-1130 tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130: every type launches on the next wave pass (no pilot); apply 144.2 s; full-die check (report only) pubgate-qwen_kvsys-1796103381; precheck precheck-qwen_kvsys-1796103381@BatchMode=yes; gen_hosts epyc
+- 2026-11-30 21:36 PST ALERT [PLAN-CONFIG-DRIFT -> KV die owner (KV-102)] qwen_kvsys plan plan_C2_LOCKUP_CLOSEGATE.json / tree tree_closegate_1130: item_env keys matching no plan item: kv3_astk kv3_head_eighth_e0 kv3_head_eighth_e1 kv3_head_eighth_e2 kv3_head_eighth_e5 kv3_head_eighth_e6 kv3_hg_v1 kv3_hg_v1p3 kv3_hgi_v1 kv3_hgi_v2 kv3_pc kv3_pc__cl254f2e73 kv3_pc__cl5a95b461 kv3_pc_v1 kv3_pc_v1__cl4ea58a5c. Fix: kit_
+- 2026-11-30 21:38 PST HANDOVER [FAIL-ROUTE-1115 -> QC-R3-CLOCK-FAMILIES] FAIL-CLASS 54d6da050d owner QC-R3-CLOCK-FAMILIES qwen_compute/gen/FLOW KIT_NOT_SELF_CONTAINED: kit recipe must copy the file into t: open 1299 min, owner chain QC-R3-SCSTM > QC-INT-R3 > COORD > QC-R3-CLOCK-FAMILIES: sle_st_a_v2__pv30dda31f__pvd2ec7769. You inherit this class from COORD: post RESULT or ACK naming 54d6da050d within 30 min. NEEDS-
+- 2026-11-30 21:38 PST WAIT-STATE [KIT-WAVE -> QC-INT-R3] WAIT-VISUAL qwen_compute/coll_ft__cla4a25d77: missing lanes/GEOM-REVIEW.md GOOD / OK / ISSUES-ACCEPT verdict line for qwen_compute/coll_ft__cla4a25d77; reviewer lane QC-INT-R3 (fallback INT-R3); reason: WAIT-VISUAL: view the placement and record a GEOM VERDICT with kit=epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_comput
+- 2026-11-30 21:38 PST PRECHECK [PRECHECK-1119 -> KV-INT-R3; cc COORD] qwen_kvsys event KV-A5t9-g6v6r3-c2100g-c2-lockup-1130: 697 findings (REACH 548, TAP-CAP-CAL 69, CORE-TAP-OWNER 12, BOUNDARY-REG 53, TAP-CAP 13, TAP-COVER 2). Estimator only, not a gate. Full: /srv/opentallas-scratch2/claude/precheck-runs/qwen_kvsys_KV-A5t9-g6v6r3-c2100g-c2-lockup-1130_12010536/family_summary.md, rows /srv/opentallas-scratch2/claud
+- 2026-11-30 21:38 PST ABS-CENSUS [PRECHECK-1119 -> KV-INT-R3; cc COORD, ADOPT-CENSUS-1800] qwen_kvsys event KV-A5t9-g6v6r3-c2100g-c2-lockup-1130 (plan geometry, cap 300 um, 93 types, 0 s): HOP 1425 rows / 83 types (worst 1471 um kv3_pv_v3); UNREG_READ? 2 rows / 2 types. Rows /srv/opentallas-scratch2/claude/precheck-runs/qwen_kvsys_KV-A5t9-g6v6r3-c2100g-c2-lockup-1130_12010536/abs_census/ABS-CENSUS.tsv
+- 2026-11-30 21:38 PST ADOPT-DIFF [PRECHECK-1119 -> KV-INT-R3; cc COORD, ADOPT-CENSUS-1800] event KV-A5t9-g6v6r3-c2100g-c2-lockup-1130 qwen_kvsys tree_closegate_1130: pin dd297e399df5 -> main 11f6dea6835c (665 commits): LAG 1088 (carry automatically; tools/die_plan 577, tools/autopilot 176, tools/fleet 82, tools/release 42, tools/openroad_patches 22), BOTH 9 (die owner), CURRENT 1; ledger 12 rows, 0 missing. Rows /sr
+- 2026-11-30 21:39 PST EVENT-CENSUS [PRECHECK-1119 -> KV-INT-R3; cc COORD, ADOPT-CENSUS-1800] qwen_kvsys KV-A5t9-g6v6r3-c2100g-c2-lockup-1130: 93 types vs the previous event (0 new), kits prev 4 / new 0; REGRESS 28 types (HOPS_300 28): kv3_pv: HOPS_300 12 -> 16; kv3_pv_v1: HOPS_300 20 -> 29; kv3_pv_v12: HOPS_300 23 -> 28; kv3_pv_v12e: HOPS_300 19 -> 22; kv3_pv_v1e: HOPS_300 12 -> 16; kv3_pv_v2: HOPS_300 14 -> 16 ....
+- 2026-11-30 21:39 PST PLACE-PRECHECK [PRECHECK-1119 -> KV-INT-R3; cc COORD, ADOPT-CENSUS-1800] qwen_kvsys event KV-A5t9-g6v6r3-c2100g-c2-lockup-1130: 93 types checked, 66 with findings. Advisory, not a gate (kit place guards decided statically).
+- 2026-11-30 21:40 PST KIT-WAVE [qwen_compute] -> QC die owner (QC-INT-R3): 1 event(s): coll_ft__cla4a25d77 AUTO-GEOM PASS, ROUTE held: WAIT-VISUAL: view the placement and record a GEOM VERDICT with kit=epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002j_1130/items/coll_ft__cla4a25d77/attempt_10/gen/coll_ft__cla4a25d77
+- 2026-11-30 21:40 PST KIT-WAVE [qwen_kvsys] -> KV die owner (KV-102): 4 event(s): kv3_head_eighth_e2__vee578a2521c9 LAUNCHED (kw-qwenkv-kv3headeighthe2vee578a2521c9-1-3544); ot_qwen_tp8_pv_join_t__vde688492fadf LAUNCHED (kw-qwenkv-otqwentp8pvjointvde688492fad-1-3548); ot_qwen_tp8_pv_join_t__v5ebb1b850396 LAUNCHED (kw-qwenkv-otqwentp8pvjointv5ebb1b85039-1-3551); kv3_head_eighth_e2__v022fbf675862 LAUNCHED (kw-qwenkv-k
+- 2026-11-30 21:40 PST KIT-WAVE [s81_head] -> HEAD die owner (HEAD-100): 1 event(s): hd_host_e AUTO-GEOM PASS, ROUTE held: WAIT-FORM: exact kit epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/items/hd_host_e/attempt_9/gen/hd_host_e visual verdict BAD; rebuild on a changed form
 
