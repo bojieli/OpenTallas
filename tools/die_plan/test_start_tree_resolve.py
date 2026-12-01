@@ -83,9 +83,19 @@ def test_solve_keeps_relative_origins_and_reach():
     assert set(x for x in ca['regions'] if x.startswith('st:')) == set(tree.N)
     assert ns['collector']['boot_budget']['part_start_max_cycle'] == 10 + D
     # same sites, same arrivals: a keep-sites pass reproduces the tree
-    t2 = R.Tree(doc, pins, [('p', f'rst{i}', (i * 100.0, 5.0), 3) for i in range(41)])
-    D2, _, _ = R.legalise(t2, lambda: R.Placer(prects), cyc, A, [])
-    assert D2 == D and {x: (v.pad, v.fall) for x, v in t2.N.items()} == {x: (v.pad, v.fall) for x, v in tree.N.items()}
+    ex = [('p', f'rst{i}', (i * 100.0, 5.0), 3) for i in range(41)]
+    t2 = R.Tree(doc, pins, ex)
+    D2, _, _ = R.retime(t2, doc, cyc, A, [])
+    assert D2 == D and {x: (v.pad, v.fall, v.neg, v.rect) for x, v in t2.N.items()} == \
+        {x: (v.pad, v.fall, v.neg, v.rect) for x, v in tree.N.items()}
+
+
+def test_measured_stage_tap_wins():
+    a = R.Arrivals(dict(taps=[dict(part='g', xy_um=[0, 0], late_ps=10, port='g0'),
+                              dict(part=None, measured_port='t_st_b1__clk', port='__st__ha', xy_um=[0, 0], late_ps=99,
+                                   fall_late_ps=98)]))
+    c = R.Cycles(dict(TT=a), {}, {})
+    assert c.arr((0, 0), 't_st_b1__clk') == {'TT': (99.0, 98.0)} and c.arr((0, 0), 't_st_b2__clk') == {'TT': (10.0, 10.0)}
 
 
 def test_reset_relay_and_emit():

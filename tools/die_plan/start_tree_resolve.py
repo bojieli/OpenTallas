@@ -119,8 +119,13 @@ class Arrivals:
     def __init__(self, doc):
         self.b = collections.defaultdict(list)
         self.part = collections.defaultdict(list)
+        self.port = {}                  # built stage taps (start_stage_emit proof: measured_port = t_st_<id>__clk)
         for t in doc["taps"]:
             if t.get("part") is None:
+                if t.get("measured_port"):
+                    x, y = t["xy_um"]
+                    self.port[t["measured_port"]] = (x, y, float(t["late_ps"]),
+                                                     float(t.get("fall_late_ps", t["late_ps"])), t["measured_port"])
                 continue
             x, y = t["xy_um"]
             e = (x, y, float(t["late_ps"]), float(t.get("fall_late_ps", t["late_ps"])), t["port"])
@@ -163,6 +168,10 @@ class Node:
     def size(self):
         n = self.flops
         return (min(n, ROW_FLOPS) * FLOP_W, ((n - 1) // ROW_FLOPS + 1) * ROW)
+
+
+def tap_of(n):
+    return f"t_st_{n.id}__clk"
 
 
 def centre(r):
@@ -479,12 +488,14 @@ class Cycles:
         self.corners, self.part_fall, self.part_xy = corners, part_fall, part_xy
         self.main = "TT" if "TT" in corners else sorted(corners)[0]
 
-    def arr(self, xy):
-        return {c: a.near(xy)[2:4] for c, a in self.corners.items()}
+    def arr(self, xy, tap=None):
+        """{corner: (rise, fall)} of the stage clocked at xy: its own built tap when the proof measured it, else the
+        nearest built tap of the site"""
+        return {c: (a.port[tap] if tap in a.port else a.near(xy))[2:4] for c, a in self.corners.items()}
 
-    def edge(self, parent_xy, child, fall):
+    def edge(self, parent_xy, child, fall, ptap=None):
         """child: {corner: (rise, fall)} -> {corner: (J, dist)}"""
-        pa = self.arr(parent_xy)
+        pa = self.arr(parent_xy, ptap)
         off = T_PS / 2 if fall else 0.0
         out = {}
         for c in self.corners:
@@ -492,22 +503,22 @@ class Cycles:
             out[c] = (J(d, off), bdist(d, off), d)
         return out
 
-    def die_edge(self, parent_xy, xy):
-        ch = self.arr(xy)
+    def die_edge(self, parent_xy, xy, ptap=None, tap=None):
+        ch = self.arr(xy, tap)
         best = None
         for fall in (True, False):
-            e = self.edge(parent_xy, ch, fall)
+            e = self.edge(parent_xy, ch, fall, ptap)
             same = len({v[0] for v in e.values()}) == 1
             key = (same, min(v[1] for v in e.values()))
             if best is None or key > best[0]:
                 best = (key, fall, e)
         return best[1], best[2]
 
-    def part_edge(self, parent_xy, part, neg=False):
+    def part_edge(self, parent_xy, part, neg=False, ptap=None):
         """parent -> part with the part's bound sample edge; neg: the final die stage launches this output from a
         falling-edge flop (die-owned, same count, half a period later)"""
         ch = {c: a.of_part(part, self.part_xy[part])[2:4] for c, a in self.corners.items()}
-        pa = self.arr(parent_xy)
+        pa = self.arr(parent_xy, ptap)
         off = T_PS / 2 if self.part_fall[part] else 0.0
         out = {}
         for c in self.corners:
@@ -517,11 +528,11 @@ class Cycles:
             out[c] = (J(d, off), bdist(d, off), d)
         return out
 
-    def launch(self, parent_xy, part):
+    def launch(self, parent_xy, part, ptap=None):
         """-> (neg, edge): the launch edge farther from the part's sampling edge on all corners (rise on a tie)"""
         best = None
         for neg in (False, True):
-            e = self.part_edge(parent_xy, part, neg)
+            e = self.part_edge(parent_xy, part, neg, ptap)
             key = (len({v[0] for v in e.values()}) == 1, min(v[1] for v in e.values()))
             if best is None or key > best[0]:
                 best = (key, neg, e)
@@ -538,13 +549,13 @@ def equalise(tree, cyc, A):
         u = tree.N[x]
         for k in u.kids:
             c = tree.N[k]
-            fall, e = cyc.die_edge(u.pos, c.pos)
+            fall, e = cyc.die_edge(u.pos, c.pos, tap_of(u), tap_of(c))
             c.fall = fall
             edges[k] = e
             base[k] = base[x] + 2 + e[cyc.main][0]
         u.neg = set()
         for q in u.parts:
-            neg, e = cyc.launch(u.pos, q)
+            neg, e = cyc.launch(u.pos, q, tap_of(u))
             if neg:
                 u.neg.add(q)
             edges[q] = e
@@ -650,7 +661,7 @@ def legalise(tree, placer_factory, cyc, A, log):
                 dirty = 0
                 if n.parts:
                     for q in n.parts:
-                        e = cyc.launch(centre(r), q)[1]
+                        e = cyc.launch(centre(r), q, tap_of(n))[1]
                         if len({v[0] for v in e.values()}) != 1 or min(v[1] for v in e.values()) < CLEAN_PS:
                             dirty = 1
                 if best is None or dirty < best[0]:
@@ -706,6 +717,28 @@ def legalise(tree, placer_factory, cyc, A, log):
                 n.pos = (n.pos[0] + 7.0, n.pos[1] + 3.0)
             tree.solve_geometry()
     raise ResolveError(f"legal placement did not converge: {log[-1]}")
+
+
+def retime(tree, stages, cyc, A, log):
+    """--keep-sites: stage set and sites frozen; only die EDGE_FALL / PAD / output launch edges follow the new
+    arrivals.  Fails when that would need a new stage or more flops than a stage's sites hold."""
+    for s in stages["stages"]:
+        n = tree.N[s["region"]]
+        n.rect = list(s["rect_um"])
+        n.sites = dict(flops=[list(f) for f in s["flop_rects_um"]], bay_type=s.get("bay_type"))
+        n.pos = centre(n.rect)
+    D, n0, need, edges = equalise(tree, cyc, A)
+    bad = push_pads(tree, need)
+    grew = [(n.id, len(n.sites["flops"]), flops_of(n)) for n in tree.N.values() if flops_of(n) > len(n.sites["flops"])]
+    log.append(dict(retime=True, D=D, split=len(bad), grew=len(grew)))
+    if bad or grew:
+        raise ResolveError(f"keep-sites: the new arrivals need {len(bad)} new final stages and {len(grew)} stages with "
+                           f"more flops ({grew[:5]}); run without --keep-sites and rebuild the stage taps")
+    for n in tree.N.values():
+        n.flops = flops_of(n)
+        fl = n.sites["flops"] = n.sites["flops"][:n.flops]
+        n.rect = [min(g[0] for g in fl), min(g[1] for g in fl), max(g[2] for g in fl), max(g[3] for g in fl)]
+    return D, n0, edges
 
 
 def reset_feed(tree, placer, reach=REACH):
@@ -840,12 +873,12 @@ def verify(tree, cyc, A, D):
         u = tree.N[x]
         for k in u.kids:
             c = tree.N[k]
-            e = cyc.edge(centre(u.rect), cyc.arr(centre(c.rect)), c.fall)
+            e = cyc.edge(centre(u.rect), cyc.arr(centre(c.rect), tap_of(c)), c.fall, tap_of(u))
             n[k] = n[x] + c.pad + 2 + e[cyc.main][0]
             die_min = min(die_min, min(v[1] for v in e.values()))
             worst = max(worst, hop(u.rect, c.rect))
         for q in u.parts:
-            e = cyc.part_edge(centre(u.rect), q, q in u.neg)
+            e = cyc.part_edge(centre(u.rect), q, q in u.neg, tap_of(u))
             got[q] = n[x] + 2 + e[cyc.main][0]
             worst = max(worst, hop(u.rect, list(tree.pins[q]) * 2))
             dist = min(v[1] for v in e.values())
@@ -869,9 +902,9 @@ def bench_bind(side, tree, cyc, n, got, crossings=None):
         u = tree.N[x]
         R[x] = dict(parent=u.parent, tree_port=None if u.parent is None else start_pid(u.parent, x),
                     n_nominal=n[x], virtual=True)
-        a = cyc.arr(centre(u.rect))[main][0]
+        a = cyc.arr(centre(u.rect), tap_of(u))[main][0]
         for k in u.kids:
-            SP[start_pid(x, k)] = dict(src=x, dst=k, d_ps=round(cyc.arr(centre(tree.N[k].rect))[main][0] - a, 3))
+            SP[start_pid(x, k)] = dict(src=x, dst=k, d_ps=round(cyc.arr(centre(tree.N[k].rect), tap_of(tree.N[k]))[main][0] - a, 3))
         for q in u.parts:
             R[q] = dict(parent=x, tree_port=start_pid(x, q), n_nominal=got[q], virtual=False)
             SP[start_pid(x, q)] = dict(src=x, dst=q, d_ps=round(arr_part(q) - a, 3))
@@ -882,7 +915,8 @@ def bench_bind(side, tree, cyc, n, got, crossings=None):
             parts[q] = dict(region=p["src"])
     ports = {}
     rows = {r["port"]: r for r in side["ports"]}
-    root_a = cyc.arr(centre(tree.N[tree.order()[0]].rect))[main][0]
+    r0 = tree.N[tree.order()[0]]
+    root_a = cyc.arr(centre(r0.rect), tap_of(r0))[main][0]
     for pid, c in side["count_aligned"]["ports"].items():
         s, d = rows[pid]["src"], rows[pid]["dst"]
         ph = lambda q: arr_part(parts[q]["region"]) - root_a
@@ -903,7 +937,7 @@ def tap_rows(doc, tree, cyc):
         if not s["root"]:
             p = tree.N[s["parent"]]
             par = f"t_st_{p.id}__clk"
-            e = cyc.edge(centre(p.rect), cyc.arr(centre(n.rect)), n.fall)[cyc.main]
+            e = cyc.edge(centre(p.rect), cyc.arr(centre(n.rect), tap_of(n)), n.fall, tap_of(p))[cyc.main]
             off, k = (T_PS / 2 if n.fall else 0.0), -e[0]
             d, lo, hi = round(e[2], 1), round(off + k * T_PS + CLEAN_PS, 1), round(off + (k + 1) * T_PS - CLEAN_PS, 1)
         rows.append("\t".join(str(v) for v in (
@@ -968,7 +1002,7 @@ def run(a):
     tree = Tree(stages, pins, ex)
     tree.site_ok = placer().site_ok
     if keep:
-        D, n0, edges = legalise(tree, placer, cyc, A, log)
+        D, n0, edges = retime(tree, stages, cyc, A, log)
     else:
         D, n0, edges = solve(tree, placer, cyc, A, log)
     # reset feeds on the final sites
@@ -1025,7 +1059,9 @@ def run(a):
         falling_edge_start_outputs=sum(len(n.neg) for n in tree.N.values()), data_window_recheck=window,
         stages_by_block_type=dict(sorted(types.items())), flops_by_block_type=dict(sorted(tflops.items())),
         bay_maps=sorted(bays or {}), arrivals={c: f for c, f in (x.split("=", 1) for x in a.arr)},
-        arrival_model="nearest built clock tap of the stage site / the part's tap next to its START pin; re-run on the die clock of record",
+        arrival_model="a stage's own built tap when the proof has it, else the nearest built clock tap of its site; the "
+                      "part's tap next to its START pin; re-run with --keep-sites on the die clock of record",
+        stage_taps_measured={c: sum(1 for n in tree.N.values() if tap_of(n) in x.port) for c, x in cyc.corners.items()},
         log=log)
     (out / "report.json").write_text(json.dumps(rep, indent=1))
     print(json.dumps({k: v for k, v in rep.items() if k not in ("log", "reset_relay_rows", "verify", "data_window_recheck",
