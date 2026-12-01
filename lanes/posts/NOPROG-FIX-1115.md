@@ -1008,3 +1008,5 @@
   NO-PROGRESS epyc10 qc_7b32 drt stage 9.3 h job 9.3 h: no new meaningful log line for 9.0 h; last: [INFO DRT-0195] Start 0th optimization iteration.
 - 2026-12-01 13:22 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-01 13:22 PST: 269 running jobs, PROGRESSING 252, PLATEAU 4, SLOW 12, NO-PROGRESS 1 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
   NO-PROGRESS epyc10 qc_7b32 drt stage 10.3 h job 10.3 h: no new meaningful log line for 10.0 h; last: [INFO DRT-0195] Start 0th optimization iteration.
+- 2026-12-01 14:22 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-01 14:22 PST: 320 running jobs, PROGRESSING 299, PLATEAU 5, SLOW 15, NO-PROGRESS 1 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc10 qc_7b32 drt stage 11.3 h job 11.3 h: no new meaningful log line for 11.0 h; last: [INFO DRT-0195] Start 0th optimization iteration.
