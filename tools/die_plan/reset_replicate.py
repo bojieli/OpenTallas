@@ -348,6 +348,18 @@ NK_LOCKUP_DQ = re.compile(r"^\s*ot_dp_lk\s*#\(\.W\(\d+\)\)\s+(?P<inst>u_lk_nk_\w
                           r"\(\.clk\([^()]*\),\s*\.d\((?P<d>[^()]*)\),\s*\.q\((?P<q>\w+)\)\);")
 
 
+def inert_check(rows, type_name=""):
+    """KVT-PVRST 12-01, report-only: RSTREACH SPINE.  An rsync-form row needs post-synchroniser stages from
+    asbuilt.reset_spines[].sink_stages; a type left at S = 2 keeps ONE flop driving every region and the row only says so in
+    the report (KV C2: 15 PV east pieces, hub_Wo / hub_Eo: 962..1078 um in one hop).  PRE RSTREACH judges the landing START /
+    local resets, never this die spine.  rows = apply() report rows -> list of warning lines (bind_report warnings)."""
+    return [f"RSTREACH SPINE {type_name}: {r['driver']}: rsync reset_replicate row without effect (S = {r['depth']}, no relay "
+            f"stage): {r['loads']} load(s) in {r['regions']} region(s) stay on the one synchroniser output; add the type to "
+            f"asbuilt reset_spines[].sink_stages or check every leg against the reset reach"
+            for r in rows or [] if r.get("form") == "rsync" and not r.get("copies") and r.get("depth", 9) <= 2
+            and r.get("regions", 0) > 1]
+
+
 def lockup_region_check(text, specs, positions=None, type_name=""):
     """FABLE-FIX-KV-LOCKUP-INERT 11-25 (COORD): report-only read-back of the BOUND text of a type with a "lockup_regions" row.
     KV R6h strict binds of 11-22 wrote every hg / hgi type with the row present but without effect: the NK lockup latches of the

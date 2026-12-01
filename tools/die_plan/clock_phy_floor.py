@@ -9,11 +9,11 @@ over the 405 um guard).  The plan key partition_types.<T>.phy_pg_floor_um (HEAD-
 region floor; this tool derives it and proves the block kit does not change.
 
   clock_phy_floor.py row   PLAN OPS.json [--plan-out P] [--types RE]
-      per type with phy_pg_macros: floor = lowest bottom edge (row grid, rounded down) of a core-supply SRAM / macro
-      (placed, not a hard core, not a PHY member) that reaches into the die domain, capped at the block's PHY region
-      floor.  A row is written only where it raises the domain floor, and only if gen_phys.phy_pg_domains(T) is
-      identical before and after (block PG region, macros, blockage unchanged).  Hard cores stay forbidden by
-      SiteMap itself; macros above the floor stay inside the still forbidden part of the domain.
+      per type with phy_pg_macros: floor = the block's PHY region floor, lowered to the type's own PHY clock keep-out
+      (clock.keepouts_um) if that starts lower, on the row grid (rounded down).  A die_trial without soft_macro_boxes
+      (SiteMap does not forbid SRAMs) caps it instead at the lowest core-supply macro, so that no macro is opened.  A
+      row is written only where it raises the domain floor, and only if gen_phys.phy_pg_domains(T) is identical before
+      and after (block PG region, macros, blockage unchanged).  Hard cores stay forbidden by SiteMap itself.
   clock_phy_floor.py reach PLAN CTREE.tcl [--reach 405] [--json OUT] [--part RE]
       static precheck, minutes instead of a die clock build: every tap pin of a ctree.tcl (any build of the same
       taps, failed ones included) needs a legal die clock site within --reach (Manhattan).  Exit 1 if one has none.
@@ -73,6 +73,10 @@ def domain_floors(P, tn):
     return out
 
 
+def sitemap_forbids_macros():
+    return hasattr(die_trial, "soft_macro_boxes")
+
+
 def derive_floor(P, tn):
     """(floor_um | None, record)."""
     t = P.types[tn]
@@ -84,9 +88,12 @@ def derive_floor(P, tn):
     region_floor = min(r[3][1] for r in regions)
     # only macros inside the strip that is today forbidden (reach above the domain floor, start below the PHY region)
     macros = [(i, b) for i, b in core_supply_macros(t) if b[3] > lo + 1e-6 and b[1] < region_floor - 1e-6]
-    y = min([b[1] for _, b in macros] + [region_floor])
+    guarded = sitemap_forbids_macros()
+    keep = [r[1] for r in (t.get("clock") or {}).get("keepouts_um", []) or [] if r[1] > lo]
+    y = min([region_floor] + keep + ([] if guarded else [b[1] for _, b in macros]))
     floor = round(math.floor(round(y / ROW_UM, 6)) * ROW_UM, 4)
     rec = dict(domain_floor_um=sorted({d[2] for d in doms}), block_region_floor_um=region_floor, floor_um=floor,
+               sitemap_forbids_macros=guarded,
                core_macros={i: list(b) for i, b in macros})
     if floor <= lo + 1e-6:
         rec["skip"] = "floor not above the die domain floor"

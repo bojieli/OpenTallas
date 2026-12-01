@@ -313,6 +313,7 @@ NDR_NAME = 'OT_DIECK_NDR'
 NDR_TRACKS = 5
 NDR_LAYERS = ('M8', 'M9')
 NDR_VIAS = ('VIA78', 'VIA89')          # default vias that land on an NDR layer: widened copies go into the rule
+NDR_LONG_METAL = ('VIA89', 'M8')       # the one via metal made long enough for min area (README: Min Step)
 
 
 def ndr_rule(width_min, pitch, spec='footprint'):
@@ -359,8 +360,14 @@ if {[dict size $ot_ck]} {
       set l [$q getTechLayer]
       set x0 [$q xMin]; set y0 [$q yMin]; set x1 [$q xMax]; set y1 [$q yMax]
       if {[$l getName] in {%LAYERS%}} {
-        set h [$l getWidth]
-        set x0 [expr {min($x0, -$h)}]; set y0 [expr {min($y0, -$h)}]; set x1 [expr {max($x1, $h)}]; set y1 [expr {max($y1, $h)}]
+        # half width h across; %LONG% also gets the length (along M8) at which that metal meets M8 min area on its own
+        set h [$l getWidth]; set ax $h; set ay $h
+        if {"$base/[$l getName]" eq "%LONG%"} {
+          # dbTechLayer getArea is in database units squared (ASAP7 M8: 7520), not um2
+          set ax [expr {max(int(ceil([$l getArea] / (4.0 * $h) / 4.0)) * 4, $h)}]
+          if {$ax > 8 * $h} { error "DRD_FAIL: min-area via metal half length $ax on [$l getName]" }
+        }
+        set x0 [expr {min($x0, -$ax)}]; set y0 [expr {min($y0, -$ay)}]; set x1 [expr {max($x1, $ax)}]; set y1 [expr {max($y1, $ay)}]
       }
       odb::dbBox_create $v $l $x0 $y0 $x1 $y1
     }
@@ -406,13 +413,21 @@ if {[dict size $ot_ck]} {
   puts "OT_CLOCK_NDR %NAME% width=$ot_w spacing=$ot_s nets=$ot_n kept_own_rule=$ot_kept reservations_removed=$ot_drop ports_widened=$ot_wide"
 }
 """.replace('%LAYERS%', ' '.join(NDR_LAYERS)).replace('%SPACE%', s).replace('%NAME%', NDR_NAME) \
-        .replace('%VIAS%', ' '.join(NDR_VIAS))
+        .replace('%VIAS%', ' '.join(NDR_VIAS)) \
+        .replace('%LONG%', '/'.join(NDR_LONG_METAL))
 
 
-def wide_via_box(box, layer_width):
-    """a default via's metal box (x0, y0, x1, y1) on an NDR layer, grown to the rule width (2 x layer_width) both ways"""
+def wide_via_box(box, layer_width, min_area=0.0, horizontal=True):
+    """a default via's metal box (x0, y0, x1, y1; database units) on an NDR layer, grown to the rule width (2 x
+    layer_width) across and, along the preferred direction, to the length at which it meets min_area (dbu^2) on its own.
+    Shorter metal makes TritonRoute add a min-area patch at the layer's DEFAULT width, a 0.5-width step against the wide
+    wire (Min Step on both edges; HEAD window 15552,16200, 2026-12-01)."""
     h = layer_width
-    return min(box[0], -h), min(box[1], -h), max(box[2], h), max(box[3], h)
+    a = max(h, -(-min_area // (4 * h) // 4) * 4)
+    if a > 8 * h:
+        raise SystemExit(f'DRD_FAIL: min-area via metal half length {a} for width {2 * h} (area in the wrong unit?)')
+    ax, ay = (a, h) if horizontal else (h, a)
+    return int(min(box[0], -ax)), int(min(box[1], -ay)), int(max(box[2], ax)), int(max(box[3], ay))
 
 
 def add_wide_vias(odb, tech, rule):
@@ -428,7 +443,8 @@ def add_wide_vias(odb, tech, rule):
                 lay = q.getTechLayer()
                 b = (q.xMin(), q.yMin(), q.xMax(), q.yMax())
                 if lay.getName() in NDR_LAYERS:
-                    b = wide_via_box(b, lay.getWidth())
+                    area = lay.getArea() if (base, lay.getName()) == NDR_LONG_METAL else 0     # dbu^2
+                    b = wide_via_box(b, lay.getWidth(), area, lay.getDirection() == 'HORIZONTAL')
                 odb.dbBox.create(v, lay, *b)
         rule.addUseVia(v)
 
@@ -1528,7 +1544,7 @@ S() {{ echo "$(date '+%F %T %Z') $*" >> STATUS.log; }}
 S start
 mkdir -p libs; {libs_sh} {lat}
 ln -f {a.ckpt} ckpt_grt.odb 2>/dev/null || cp -f {a.ckpt} ckpt_grt.odb
-[ -s region.odb ] || {{ {run('cut', 'openroad -python -exit /work/region_drt.py', a.mem, 8).replace('docker run', 'docker run -e DRD_ABUT_MERGE=${{DRD_ABUT_MERGE:-0}} -e DRD_IN=/work/ckpt_grt.odb -e DRD_OUT=/work/region.odb -e DRD_REGION_JSON=/work/region.json')}; }}
+[ -s region.odb ] || {{ {run('cut', 'openroad -python -exit /work/region_drt.py', a.mem, 8).replace('docker run', 'docker run -e DRD_ABUT_MERGE=${DRD_ABUT_MERGE:-0} -e DRD_IN=/work/ckpt_grt.odb -e DRD_OUT=/work/region.odb -e DRD_REGION_JSON=/work/region.json')}; }}
 rm -f ckpt_grt.odb
 [ -s region.odb ] || {{ S cut FAILED; exit 1; }}
 CLK() {{ {run('clk', 'openroad -python -exit /work/region_drt.py', a.mem, 8).replace('docker run', f'docker run -e DRD_CLK=/work/routed.odb -e DRD_CLK_OUT=/work/clock_ndr.json -e DRD_CLK_NDR={a.clock_ndr}')}; }}
@@ -1549,11 +1565,29 @@ S done
 CKPT_AT = 'write_guides /out/route_$::env(CORNER).guide'
 
 
-def ckpt_tcl(combo, ndr='footprint'):
+ROUTING_RE = re.compile(r'(?m)^(set_routing_layers -signal )(M\d-M(\d))( .*)?$')
+
+
+def grt_layers(combo):
+    """(signal layer range, True when the global route accounts the die clock layers) of a die GRT script.  OpenROAD's
+    global route applies NO non-default-rule cost, obstruction or layer adjustment above the top SIGNAL layer, even on the
+    clock layers (26Q3-1510: HEAD at -signal M4-M7 reports 0 % M8 / M9 reduction and the same demand with a 2W / 0.96-um
+    rule; at M4-M9 M9 capacity falls 363 M -> 91 M and the rule is charged)"""
+    m = ROUTING_RE.search(combo)
+    if not m:
+        return None, None
+    return m.group(2), int(m.group(3)) >= int(NDR_LAYERS[-1][1:])
+
+
+def ckpt_tcl(combo, ndr='footprint', signal_layers=''):
     """the die GRT script (die_trial / mk_combo*: signal + die clock) cut after write_guides, writing the checkpoint;
     the die clock rule (ndr_tcl) goes in before its first global_route"""
     if combo.count(CKPT_AT) != 1:
         raise SystemExit(f'DRD_FAIL: the die GRT script needs exactly one "{CKPT_AT}"')
+    if signal_layers:
+        combo, n = ROUTING_RE.subn(lambda m: m.group(1) + signal_layers + (m.group(4) or ''), combo)
+        if n != 1:
+            raise SystemExit('DRD_FAIL: --grt-signal-layers needs exactly one "set_routing_layers -signal" line')
     if ndr != 'none':
         m = re.search(r'(?m)^[^#\n]*(?<![\w:])global_route\b', combo)
         if not m:
@@ -1618,13 +1652,15 @@ def full(a):
                              'their whole body: a clock cell under a block shorts against it): give --cut-plan PLAN, or '
                              'build the kit with die_trial --cut-abstracts-under-clock')
         kit = cut_kit(a.cut_plan, kit, out / 'kit')
-    (out / 'ck' / 'combo.tcl').write_text(ckpt_tcl((grt / 'combo.tcl').read_text(), a.clock_ndr))
+    (out / 'ck' / 'combo.tcl').write_text(ckpt_tcl((grt / 'combo.tcl').read_text(), a.clock_ndr,
+                                                  a.grt_signal_layers))
     (out / 'ck' / 'combo.v').write_bytes((grt / 'combo.v').read_bytes())
     (out / 'drt.tcl').write_text(full_tcl(a.threads, a.drt_iters, not a.no_rcx))
     (out / 'region_drt.py').write_text(Path(__file__).read_text())
     (out / 'run.json').write_text(json.dumps(dict(grt=str(grt), kit=str(kit), corner=a.corner, image=a.image,
                                                   threads=a.threads, mem_gb=a.mem, drt_iters=a.drt_iters,
-                                                  clock_ndr=a.clock_ndr), indent=1))
+                                                  clock_ndr=a.clock_ndr, grt_signal_layers=a.grt_signal_layers),
+                                             indent=1))
     n = re.sub(r'[^A-Za-z0-9_.-]', '_', f'{out.parent.name}_{out.name}')
     (out / 'run.sh').write_text(f"""#!/bin/bash
 # full-die detailed route: die GRT checkpoint -> platform pin tracks -> DRT (signal + die clock) -> census / RCX
@@ -1676,7 +1712,12 @@ def clock_ndr_result(d, routed=True):
     if g.exists():
         t = g.read_text(errors='replace')
         out['grt_rule'] = re.findall(r'(?m)^OT_CLOCK_NDR (.*)$', t)
-        out['grt_rule_disabled_nets'] = len(re.findall(r'GRT-0273', t))
+        n = len(re.findall(r'GRT-0273\] Disabled NDR', t))
+        out['grt_rule_disabled_nets'] = n                       # a lower bound once the message limit is reached
+        out['grt_rule_disabled_truncated'] = 'GRT-0273] message limit' in t
+    s = d / 'ck' / 'combo.tcl'
+    if s.exists():
+        out['grt_signal_layers'], out['grt_accounts_clock_layers'] = grt_layers(s.read_text(errors='replace'))
     return out
 
 
@@ -1975,6 +2016,9 @@ def main():
     u.add_argument('--drt-iters', type=int, default=64)
     u.add_argument('--no-rcx', action='store_true')
     u.add_argument('--clock-ndr', default='footprint', help=NDR_HELP)
+    u.add_argument('--grt-signal-layers', default='', metavar='Mx-My',
+                   help='replace the signal layer range of the die GRT script (M4-M9: the global route then accounts the '
+                        'M8 / M9 PG, adjustments and the clock rule; default: the script as given)')
     u.add_argument('--cut-plan', default='', help='die plan JSON: open the kit abstracts over the die clock cells first')
     r = sub.add_parser('report')
     r.add_argument('--dir', required=True)

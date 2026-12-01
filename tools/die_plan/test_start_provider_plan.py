@@ -111,7 +111,7 @@ def test_relay_over_reach_covers_output_and_reset_edges(monkeypatch):
     assert side['count_aligned']['regions']['real']['pad'] == 0 and rep['count_align_rebind_required']
 
 
-def test_leaf_output_stage_is_moved_toward_its_pin_instead_of_relayed(monkeypatch):
+def test_output_stage_is_moved_toward_its_pin_instead_of_relayed(monkeypatch):
     p, c = fixture()
     p.ptype = lambda n: dict(clock=dict(landing_contract=dict(pins=[dict(name='cland_tstart_in', xy_um=[600, 0])])))
     c['edges'][-1]['dst_rect_um'] = [600, 0, 600, 0]

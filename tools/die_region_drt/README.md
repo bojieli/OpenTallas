@@ -83,20 +83,31 @@ default width, minimum M8/M9 spacing from other nets' wire / via metal to the cl
 rule's spacing (1 um search), the same to PG straps, clock wire inside its own guides, and the nets whose rule the
 global route dropped (GRT-0273).  The die STA and the die GRT of record (`die_trial`) are not changed by this tool.
 
-Measured (HEAD W14a, 2026-12-01).  Die GRT with the rule (47,467 clock nets, 93,636 reservations removed, 14,177 tap
-ports widened): no GRT-0273, zero overflow, `route.guide` byte-identical to the route without rule and with reservations
-(M8/M9 demand unchanged) -- on a congested die do not assume the global route charges the rule's tracks.  Windows
-(DRT with the rule; clock wire inside its guides 97.5-100 %):
+Global route and the rule.  OpenROAD's global route (26Q3-1510) applies no rule cost, no obstruction and no layer
+adjustment on layers above the top SIGNAL layer, the clock layers included.  The die GRT scripts of record route
+`-signal M4-M7 -clock M8-M9`: HEAD then reports 0 % M8 / M9 reduction (PG and clock reservations ignored) and a
+`route.guide` byte-identical with no rule, 0.08 or 0.96 um spacing.  Signals do not enter M8 / M9 in that form, so
+there is nothing to reserve against them in the global route; detailed route enforces the rule.  With
+`--grt-signal-layers M4-M9` (METHODOLOGY 12.1c leftover tracks) HEAD M9 capacity is 91 M (was 363 M), the footprint rule
+is charged (M8 / M9 demand 0.15 / 0.10 M -> 0.67 / 0.56 M), overflow ends 0 after 17 extra iterations (53 s -> 348 s)
+and the global route disables the rule on at least 1000 clock nets (GRT-0273, message limit).  `clock_ndr` reports
+`grt_signal_layers`, `grt_accounts_clock_layers` and the disabled-net count.
 
-| window (um) | route | DRC | clock wire at rule width | min signal-clock gap M8 | shapes under 0.16 um |
-|---|---|---|---|---|---|
-| 8553.6,7560 600 um clock | no rule | 0 | 0 % | none within 1 um | 0 |
-| same | rule | 0 | 100 % | none within 1 um | 0 |
-| 15552,16200 216 um | no rule | 0 | 0 % | 0.04 | 12 |
-| same | rule | 7 | 100 % | 0.10 | 1 (window edge: a cut terminal) |
+Min-area patches.  With square via metal TritonRoute added a min-area patch at the layer's default width against the
+rule-wide wire (Min Step on both edges).  VIA89's M8 metal is therefore 0.096 x 0.080 um (min area on its own).
+`dbTechLayer getArea` is in database units squared; read as um2 it drew 47-mm via metal (now refused).
 
-The other 6 markers of the ruled 216 um window sit at three clock tap ports that overlap or abut M8/M9 PG obstructions
-(4 min step on one net, 2 spacing to the obstruction): die-plan geometry, not routed away.
+Windows (HEAD W14a, die GRT with the rule, DRT with the rule; old `ft_slots` kit, `DRD_ABUT_MERGE=1`; every clock
+M8 / M9 wire at rule width, clock wire inside its guides 98-100 %):
+
+| window (um) | die clock ports | DRC | what is left |
+|---|---|---|---|
+| 8553.6,7560 600 um clock | die_trial `--tap-pins-pg-clear` | 0 | - |
+| 15552,16200 216 um dense | `--tap-pins-pg-clear` | 1 | window-cut marker: projected clock terminal against a block-face signal at the west edge |
+| same | M9 ports of record | 6 | 3 spacing + 2 Min Step at two tap ports that lie under / beside die PG (die plan), 1 window-cut marker |
+| 15530.4,16200 (west edge moved) | M9 ports of record | 6 | the same 5 at the two ports; the cut marker moved with the edge (x 15552.2 -> 15530.5) |
+
+Without the rule the 216 um window ends at DRC 0 with 12 signal shapes at 0.04 um from the clock on M8.
 
 ## Router gcell and memory
 
