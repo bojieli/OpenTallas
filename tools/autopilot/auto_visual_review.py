@@ -35,7 +35,7 @@ SLEW_LIMIT_PS = 1000.0
 HELD_TSV = "AUTO-REVIEW-HELD.tsv"
 HELD_HEAD = "die\ttype\tattempt\tclass\treason\twns_ps\tworst_slew_ps\tkit\towner\n"
 # default die owners for a row that is held (override per die: kit_wave.json dies.<die>.auto_visual_review_owner)
-DIE_OWNER = {"qwen_kvsys": "KV-PLAN-R2", "qwen_compute": "QC-PLAN-R5", "s81": "S81-DIE-R4"}
+DIE_OWNER = {"qwen_kvsys": "KV-INT-R3", "qwen_compute": "QC-INT-R3", "s81": "S81-BIND", "s81_head": "HEAD-INT-R4"}
 SLEW_OWNER = "CORE-LIB-LIMITS-1330"
 
 
@@ -241,6 +241,12 @@ def verdict_line(rec, kit_loc, reason, facts, now=None):
             f"never blocks) kit={kit_loc} . {reason}{scan}{('; ' + rst_line(facts)) if rst_line(facts) else ''}. Layout smells are improvements for the die owner, not route blockers.")
 
 
+def needs_review(hold, hold_text):
+    """WAIT-VISUAL rows, plus WAIT-FORM rows held only by a non-blocking ISSUES verdict that landed before this reviewer read the kit
+    (without its exact-kit result the ISSUES-is-advisory route rule can never apply).  BAD holds are left to the reviewer who wrote them."""
+    return hold.startswith(hold_text) or (hold.startswith("WAIT-FORM") and "visual verdict ISSUES;" in hold)
+
+
 def auto_review_pass(cfg, st, review_before_route, review_kit_location, hold_text="WAIT-VISUAL", max_rows=None, log=None,
                      info_fn=None, coord=None, commit=True):
     """One wave tick: review every WAIT-VISUAL row (max_rows: at most that many) that has no verdict and was not judged yet.
@@ -249,7 +255,7 @@ def auto_review_pass(cfg, st, review_before_route, review_kit_location, hold_tex
     done = st.setdefault("auto_review", {})
     todo = []
     for rec in (st.get("items") or {}).values():
-        if rec.get("status") != "ROUTE-HELD" or not str(rec.get("route_hold") or "").startswith(hold_text):
+        if rec.get("status") != "ROUTE-HELD" or not needs_review(str(rec.get("route_hold") or ""), hold_text):
             continue
         if not review_before_route(cfg, rec):
             continue

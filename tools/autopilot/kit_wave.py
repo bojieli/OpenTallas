@@ -13924,6 +13924,25 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
     # hold pad) instead of the pinned snapshot's form.  Advisory: a failure leaves the gen-time file; before the inputs are fingerprinted.
     if sp.get("pregrt_refresh") and not core:
         run("pregrt_refresh", remote(pregrt_refresh_cmd(K, sp.get("pregrt_refresh_pad"))), idempotent=True)
+    # FF-LIB-EXACT (FUNC-DEFECTS 11-30): a pinned plan tree may still bind a superseded hard-core FF Liberty (clk->q
+    # 40..60 ps under TT instead of ~140: parent FF hold passes falsely).  Swap it for the exact extraction by content,
+    # before the inputs are fingerprinted, so hold repair and sign-off see the real child.  A failure fails the launch.
+    staged = f"{W}/ff_exact_tool"
+    dest = staged + "/" if G in ("localhost", hub) else f"{G}:{staged}/"
+    dd = Path(__file__).resolve().parents[1] / "die_plan"
+    rc, txt = run("ff_exact_dir", remote(f"mkdir -p {q(staged)}"), idempotent=True)
+    if not rc:
+        rc, txt = run("ff_exact_copy", ["rsync", "-a", "-e", "ssh -o ConnectTimeout=20 -o BatchMode=yes -o ControlPath=none",
+            str(dd / "ff_lib_exact.py"), str(dd / "ff_exact"), dest], idempotent=True)
+    if not rc:
+        rc, txt = run("ff_exact", remote(f"python3 -I {q(staged)}/ff_lib_exact.py {q(K)} --json {q(W)}/ff_lib_exact.json"),
+                      idempotent=True)
+    if rc:
+        return fail("ff_exact", txt)
+    ff = re.findall(r"FF_LIB_EXACT (?:SWAPPED|STALE_NO_EXACT) [^\n]*", txt or "")
+    if ff:
+        res["ff_lib_exact"] = ff[:40]
+        print(f"KW_FF_LIB_EXACT {sp['die']}/{T}: " + " | ".join(ff)[:600], flush=True)
     # KW-RESUME-1: record the kit's gen-time inputs (K/.kw_inputs.json) before any gate writes into K; a later
     # relaunch fingerprints against this record.  Advisory: a failure only means the next relaunch uses the mtime rule.
     run("resume_inputs", remote(kr_cmd(f"inputs {q(K)}")), idempotent=True)
@@ -20822,11 +20841,17 @@ _EXEC_SKIP_DIRS = (".git", "__pycache__", "tests", "test_data", "testdata", "fix
 _NAME_LIT = re.compile(r"""["']([A-Za-z0-9_][A-Za-z0-9_./-]*\.(?:py|tcl|sh|sdc))["']""")
 
 
+_EXEC_FILES = {}
+
+
 def exec_tools_files(root=None):
     """WAVE-PILOT-FIX 11-18 (COORD): the tool files a kit actually executes, not the whole tools tree: every non-test .tcl / .sh under tools/die_plan and physical/common_flow
     (the run_kit steps and the hooks they source), the kit_rtl_post.d hooks, tools/autopilot/kit_*.py except kit_wave.py (the kit_rtl steps), tools/die_plan/nomcap_libs, and the
     die_plan / common_flow files the generator names by literal file name (the python scripts staged into the kit).  A test, a doc or an unrelated planner is none of these"""
     root = Path(root) if root else Path(__file__).resolve().parents[2]
+    snap = RT_NAME_RE.fullmatch(root.name) and root.parent.name in ("rt", "rt-data")
+    if snap and str(root) in _EXEC_FILES:       # FLOW-SPEED 11-30: a snapshot never changes; its walk + AST closure ran 3+ times per tree per tick
+        return list(_EXEC_FILES[str(root)])
     out = set()
     bases = (root / "tools" / "die_plan", root / "physical" / "common_flow")
     for base in bases:
@@ -20863,6 +20888,8 @@ def exec_tools_files(root=None):
             p = base / nm
             if p.is_file() and not nm.startswith("test_"):
                 out.add(p)
+    if snap and out:
+        _EXEC_FILES[str(root)] = tuple(sorted(out))
     return sorted(out)
 
 
@@ -22706,7 +22733,9 @@ def _setup_repeat_held(AP, rec):
 
 def auto_visual_review_step(AP, cfg, st):
     import auto_visual_review as AVR
-    AVR.auto_review_pass(cfg, st, review_before_route, review_kit_location, log=AP.log)
+    # every row the route gate can hold for a viewed placement is reviewed: required_route_review also covers current-event types of a die
+    # with no (or a stale-event) review_before_route policy, which otherwise waited for a human reviewer forever (HEAD, after an adopt)
+    AVR.auto_review_pass(cfg, st, lambda c, r: review_before_route(c, r) or required_route_review(c, r), review_kit_location, log=AP.log)
 
 
 def _retry_enqueue_body(AP, cfg, st, notices):
@@ -23319,24 +23348,54 @@ def cancel_superseded(AP, cfg, st, notices, ap_dir=None):
     return n
 
 
+UNSIGNABLE_LIVE = ("LAUNCHING", "RUNNING", "ENQUEUED", "ROUTE-HELD")
+
+
+def unsignable_records(cfg):
+    """{attempt dir: record} of the cfg unsignable_jobs entries that name one exact attempt and carry a reason and measured evidence."""
+    return {str(r["dir"]).rstrip("/"): r for r in cfg.get("unsignable_jobs") or ()
+            if isinstance(r, dict) and r.get("dir") and r.get("reason") and r.get("evidence")}
+
+
 def retire_stale_versions(AP, cfg, st, notices, ap_dir):
-    """Retire a placed, not yet routed row whose own flow inputs changed.  COORD 11-30 / OWNER 11-19 (never cancel old-plan
-    kits; a runtime promotion superseded 85 + 46 rows): no unit or container is ever stopped here, a RUNNING / LAUNCHING /
-    ENQUEUED (route and later) row is never touched, and the runtime id alone is never a reason."""
-    if not latest_only(ap_dir):
+    """OWNER 11-30 ("only cancel old jobs that can never sign off"): cancel a wave row only when cfg unsignable_jobs names its
+    exact attempt dir with a measured reason (a bound view with a DRC / short / function defect, a result no later step can
+    repair).  A newer runtime, a superseded plan or changed inputs alone never cancel anything (any-plan sign-off counts); a
+    signed result is never touched.  Only that row's exact units and root are stopped."""
+    records = unsignable_records(cfg)
+    if not records:
         return
+    try:
+        jobs = json.loads((Path(ap_dir) / "state.json").read_text()).get("jobs") or {}
+    except (OSError, ValueError):
+        jobs = {}
+    roots = []
     for row in st["items"].values():
-        if row.get("status") != "ROUTE-HELD" or row.get("q_id"):
+        rec = records.get(str(row.get("dir") or "").rstrip("/"))
+        if not rec or row.get("status") not in UNSIGNABLE_LIVE:
             continue
-        why = row_input_issue(cfg, row)
-        if not why:
+        job = own_job(row, jobs)
+        if row.get("q_status") in SIGNED_Q or str(job.get("status") or "").startswith(
+                ("SIGNED", "ARCHIVED", "TRIAL-SIGNED", "DONE", "REVIEW")):
             continue
-        message = f"LATEST-ONLY: {why}; build again from current inputs"
-        AP.log(f"KIT-WAVE SUPERSEDED {row['die']}/{row['item']}@{row.get('attempt')}: {message}")
+        message = f"UNSIGNABLE: {rec['reason']} [evidence {rec['evidence']}]"
+        AP.log(f"KIT-WAVE UNSIGNABLE {row['die']}/{row['item']}@{row.get('attempt')}: {message}")
         if AP.DRY:
             continue
-        row.update(status="CANCELLED", **{"class": "SUPERSEDED"}, updated=time.time(), reason=message)
+        units = [row.get("unit"), job.get("unit")]
+        try:
+            units.append(json.loads((Path(row["dir"]) / "place_service.json").read_text()).get("unit"))
+        except (OSError, ValueError, KeyError):
+            pass
+        for unit in dict.fromkeys(u for u in units if u):
+            AP.sh(["systemctl", "--user", "stop", "--no-block", unit], timeout=15)
+        root = attempt_root(row)
+        if root and (any(units) or row["status"] == "ENQUEUED"):
+            roots.append(root)
+        row.update(status="CANCELLED", **{"class": "UNSIGNABLE"}, updated=time.time(), reason=message)
         notices.setdefault(row["die"], []).append(f"{row['item']}: {message}")
+    if roots:
+        stop_on_fleet_bg(AP, roots)
 
 
 def orphan_rows(st, now=None, window_h=48):

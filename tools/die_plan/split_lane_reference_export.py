@@ -18,6 +18,7 @@ overflow (UNPLANNED).  With the reference the split bind first puts every old la
 """
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -77,36 +78,86 @@ def _yosys():
     return os.environ.get("OT_YOSYS") or shutil.which("yosys") or str(Path.home() / ".local/opentallas-tools/bin/yosys")
 
 
-def _equiv_script(old_file, new_file, module, defines, incdirs):
+EQUIV, MITER = "yosys-equiv-induct", "yosys-miter-tempinduct"
+
+
+def _equiv_script(old_file, new_file, module, defines, incdirs, old_deps=(), new_deps=(), proof="yosys-equiv-induct"):
     d = " ".join(f"-D{x}" for x in defines)
     i = " ".join(f"-I{x}" for x in incdirs)
-    def one(f, tag):
-        return (f"read_verilog -sv {d} {i} {f}\nhierarchy -check -top {module}\nproc\nflatten\nasync2sync\nopt_clean\n"
+    def one(f, deps, tag):
+        files = " ".join(str(x) for x in [f, *deps])
+        return (f"read_verilog -sv {d} {i} {files}\nhierarchy -check -top {module}\nproc\nflatten\nmemory -nomap\nmemory_map\nasync2sync\nopt_clean\n"
                 f"rename {module} {tag}\ndesign -stash {tag}_d\n")
-    return (one(old_file, "gold") + one(new_file, "gate") +
-            "design -reset\ndesign -copy-from gold_d -as gold gold\ndesign -copy-from gate_d -as gate gate\n"
-            "miter -equiv -flatten -make_outputs gold gate m\nhierarchy -top m\nopt_clean\n"
-            "sat -tempinduct -prove trigger 0 -set-init-zero -seq 4 -verify m\n")
+    pair = ("design -reset\ndesign -copy-from gold_d -as gold gold\ndesign -copy-from gate_d -as gate gate\n")
+    load = one(old_file, old_deps, "gold") + "design -reset\n" + one(new_file, new_deps, "gate") + pair
+    miter = "miter -equiv -flatten -make_outputs gold gate m\n"          # refuses unequal ports
+    if proof == EQUIV:   # name-paired $equiv cells + induction: seconds on wrappers where the monolithic miter does not finish
+        return (load + miter + pair + "equiv_make gold gate eq\nhierarchy -top eq\nclean\nequiv_struct\n"
+                "equiv_simple -seq 5\nequiv_induct -seq 5\nequiv_status -assert\n")
+    return load + miter + "hierarchy -top m\nopt_clean\nsat -tempinduct -prove trigger 0 -set-init-zero -seq 4 -verify m\n"
 
 
-def prove_module_equivalent(old_file, new_file, module, defines=(), yosys=None, timeout=1800):
-    """Sequential equivalence of one module between two RTL files (yosys miter + temporal induction, same ports required).
-    Returns the proof tag; raises ReceiptRefused for a parse failure, a port / logic difference or an unproven induction
-    (a refusal is never a verdict that the lanes changed: it only means this cheap proof does not apply)."""
+MISSING_CHILD = re.compile(r"Module `\\?([A-Za-z_]\w*)' referenced in module .* is not part of the design")
+MAX_CHILDREN = 200
+
+
+def _child_source(tree, module, near):
+    """The one file under TREE that defines `module`: <near>/<module>.sv|.v first, else a unique definition under TREE/rtl."""
+    import bind_elab as E
+    for suffix in (".sv", ".v"):
+        p = Path(tree) / near / (module + suffix)
+        if p.is_file() and E.module_body(p, module):
+            return p.relative_to(tree)
+    pat = re.compile(r"^\s*module\s+" + re.escape(module) + r"\b", re.M)
+    hits = [p for g in ("*.sv", "*.v") for p in sorted((Path(tree) / "rtl").rglob(g))
+            if pat.search(p.read_text(errors="replace"))]
+    if len(hits) != 1:
+        raise ReceiptRefused(f"child module {module}: {len(hits)} definitions under {tree}/rtl (need exactly one)")
+    return hits[0].relative_to(tree)
+
+
+def prove_module_equivalent(old_file, new_file, module, defines=(), yosys=None, timeout=1800, trees=None):
+    """Sequential equivalence of one module between two RTL files (same ports required): yosys equiv_make / equiv_induct on
+    the name-paired designs, then the miter + temporal induction when that does not prove it.
+    With trees=(old_tree, new_tree) a child module the file instantiates is read from its own source, ONLY when that file
+    is byte-identical in both trees (C-RERECEIPT-CHILD 11-30: a wrapper receipt could not be proven at all).
+    Returns the proof tag; raises ReceiptRefused for a parse failure, a port / logic difference, a changed child or an
+    unproven induction (a refusal is never a verdict that the lanes changed: it only means this cheap proof does not apply)."""
     import subprocess
     import tempfile
     old_file, new_file = Path(old_file).resolve(), Path(new_file).resolve()
-    with tempfile.TemporaryDirectory(prefix="rereceipt_") as td:
-        script = Path(td) / "eq.ys"
-        script.write_text(_equiv_script(old_file, new_file, module, defines, {str(old_file.parent), str(new_file.parent)}))
-        try:
-            r = subprocess.run([yosys or _yosys(), "-q", "-s", str(script)], capture_output=True, text=True, timeout=timeout)
-        except (OSError, subprocess.TimeoutExpired) as exc:
-            raise ReceiptRefused(f"module {module}: equivalence run failed to start/finish: {exc}") from exc
-    if r.returncode != 0:
-        tail = (r.stderr or r.stdout).strip().splitlines()[-3:]
+    old_deps, new_deps, seen = [], [], set()
+    proof = EQUIV
+    while True:
+        with tempfile.TemporaryDirectory(prefix="rereceipt_") as td:
+            script = Path(td) / "eq.ys"
+            incdirs = sorted({str(p.parent) for p in [old_file, new_file, *old_deps, *new_deps]})
+            script.write_text(_equiv_script(old_file, new_file, module, defines, incdirs, old_deps, new_deps, proof))
+            try:
+                r = subprocess.run([yosys or _yosys(), "-q", "-s", str(script)], capture_output=True, text=True, timeout=timeout)
+            except (OSError, subprocess.TimeoutExpired) as exc:
+                raise ReceiptRefused(f"module {module}: equivalence run failed to start/finish: {exc}") from exc
+        if r.returncode == 0:
+            return proof
+        text = (r.stderr or "") + (r.stdout or "")
+        m = MISSING_CHILD.search(text)
+        if trees and m and m.group(1) not in seen and len(seen) < MAX_CHILDREN:
+            child = m.group(1)
+            seen.add(child)
+            old_tree, new_tree = (Path(t).resolve() for t in trees)
+            rel = _child_source(old_tree, child, old_file.parent.relative_to(old_tree))
+            a, b = old_tree / rel, new_tree / rel
+            if not b.is_file() or a.read_bytes() != b.read_bytes():
+                raise ReceiptRefused(f"module {module}: child {child} ({rel}) differs between the trees")
+            if a.resolve() != old_file:
+                old_deps.append(a)
+                new_deps.append(b)
+                continue
+        if proof == EQUIV and not (m and m.group(1) in text):
+            proof = MITER                      # unpaired names or a real difference: the full miter decides
+            continue
+        tail = text.strip().splitlines()[-3:]
         raise ReceiptRefused(f"module {module}: not proven equivalent (defines {list(defines)}): {' | '.join(tail)[:300]}")
-    return "yosys-miter-tempinduct"
 
 
 def rereceipt(ref_path, old_tree, new_tree, out_path, modules=None, define_sets=None, yosys=None):
@@ -143,7 +194,7 @@ def rereceipt(ref_path, old_tree, new_tree, out_path, modules=None, define_sets=
         if nsha == osha:
             same += 1
             continue
-        tags = [prove_module_equivalent(op, np_, e["module"], ds, yosys) for ds in sets]
+        tags = [prove_module_equivalent(op, np_, e["module"], ds, yosys, trees=(old_tree, new_tree)) for ds in sets]
         proof[e["module"]] = dict(file=rel, old_sha256=osha, new_sha256=nsha, proof=tags[0], define_sets=[list(s) for s in sets])
         e["sha256"] = nsha
         changed += 1

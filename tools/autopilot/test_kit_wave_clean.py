@@ -43,11 +43,13 @@ class Clean(unittest.TestCase):
         calls = []
         real = KW.subprocess.run
         KW.subprocess.run = fake_run_factory(calls, fail_stage)
+        sleep, KW.time.sleep = KW.time.sleep, lambda _s: None      # the fake kit has no render: after_place would wait 2 x 60 s for it
         try:
             with tempfile.TemporaryDirectory() as d:
                 KW.run_item(spec(d, gen_host))
         finally:
             KW.subprocess.run = real
+            KW.time.sleep = sleep
         return calls
 
     def test_place_and_hub_copies_removed_after_push(self):

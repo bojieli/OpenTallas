@@ -61,7 +61,7 @@ def test_private_fresh_place_uses_live_policy_and_actual_seal(spec, tmp_path, mo
     spec_path.write_text(json.dumps(saved))
     monkeypatch.setattr(K, "runitem_bind_landing", lambda _sp: None)
     monkeypatch.setattr(K, "repick_stage_hosts", lambda sp: sp)
-    monkeypatch.setattr(K, "private_spec_stale", lambda _sp: "")
+    monkeypatch.setattr(K, "private_spec_stale", lambda _sp, **_kw: "")
     monkeypatch.setattr(K, "private_lbl_refusal", lambda *_a: "")
     monkeypatch.setattr(K, "pre_gen_inputs", lambda *_a: [])
     monkeypatch.setattr(K, "pre_gen_probe_cmd", lambda *_a: "read-only-input-probe")

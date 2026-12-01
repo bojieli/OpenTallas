@@ -31,6 +31,7 @@ import os
 import re
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -151,7 +152,36 @@ def etm_problem(module, d):
     return None
 
 
-def resolve_cores(plan, plan_path, roots, out, records=None, fetch=False):
+def digest_core_pins(d, hs, plan_dir, digests):
+    """the plan pins_file proven equal to the routed pins of the exported record whose signoff.json is byte-equal to the
+    view dir's (digest DEF pins; same layer, along the face within TANG_NM, across it within FACE_NM), else None."""
+    so = Path(d) / "signoff.json"
+    if not so.exists() or not digests:
+        return None
+    want = _sha(so)
+    defs = [v["pins"] for dg in digests for v in (dg.get("elements") or {}).values()
+            if v.get("signoff_sha256") == want and v.get("pins")]
+    for h in hs:
+        pf = h.get("pins_file")
+        pf = next((b / pf for b in (plan_dir, *plan_dir.parents) if pf and (b / pf).exists()), None)
+        rows = _canon_rows(_json(pf)) if pf else {}
+        for dp in defs if rows else []:
+            ok = True
+            for name, (layer, x, y) in rows.items():
+                r = dp.get(name) or (dp.get(f"{name}[0]"))
+                if r is None or r[0] != layer:
+                    ok = False
+                    break
+                dx, dy = abs(r[1] / NM - x), abs(r[2] / NM - y)
+                if max(dx, dy) > FACE_NM or min(dx, dy) > TANG_NM:
+                    ok = False
+                    break
+            if ok:
+                return pf
+    return None
+
+
+def resolve_cores(plan, plan_path, roots, out, records=None, fetch=False, digests=()):
     import schema as S
     import die_sta_related as R
     P = S.Plan(plan)
@@ -186,6 +216,11 @@ def resolve_cores(plan, plan_path, roots, out, records=None, fetch=False):
                 rp = record_pins(d, ((records or {}).get("signed_cores") or {}).get(mod), out, fetch)
                 if rp is not None:
                     vdir = shadow_view(mod, d, rp, out)
+                    meta = view_meta(vdir)
+            if meta is None:
+                dp = digest_core_pins(d, hs, plan_dir, digests)
+                if dp is not None:
+                    vdir = shadow_view(mod, d, dp, out)
                     meta = view_meta(vdir)
             if meta is None:
                 why.append(f"{d}: signed, no pins identity (no provenance pins sha, no pins.json)")
@@ -277,36 +312,59 @@ def _fetch(spec, out, fetch):
     return dst
 
 
+class _open_def:
+    """binary forward reader of a DEF, or of its .zst (signed exports are compressed since 11-29)."""
+    def __init__(self, path):
+        self.path = str(path)
+
+    def __enter__(self):
+        self.p = None
+        if self.path.endswith(".zst"):
+            self.p = subprocess.Popen(["zstd", "-dcq", self.path], stdout=subprocess.PIPE)
+            return self.p.stdout
+        self.fh = open(self.path, "rb")
+        return self.fh
+
+    def __exit__(self, *exc):
+        if self.p is None:
+            self.fh.close()
+        else:
+            self.p.kill()                              # stop early: only PINS (near the top) is needed
+            self.p.stdout.close()
+            self.p.wait()
+
+
 def def_pins(path):
     """{name: (layer, x_um, y_um)} signal pins of a DEF, streamed up to END PINS (the routed DEF is ~1 GB; PINS is near
     the top).  Point = FIXED/PLACED origin + first LAYER rect centre, rotated by the pin orientation."""
     u, out, cur = 1000.0, {}, None
     rot = {"N": lambda x, y: (x, y), "S": lambda x, y: (-x, -y), "E": lambda x, y: (y, -x), "W": lambda x, y: (-y, x),
            "FN": lambda x, y: (-x, y), "FS": lambda x, y: (x, -y), "FE": lambda x, y: (y, x), "FW": lambda x, y: (-y, -x)}
-    with open(path, "rb") as fh:                       # PINS follows COMPONENTS: find it by byte search, parse it only
-        head = fh.read(1 << 20)
-        m = re.search(rb"\nUNITS DISTANCE MICRONS (\d+)", head)
-        u = float(m.group(1)) if m else u
-        fh.seek(0)
-        off, tail, at = 0, b"", -1
+    with _open_def(path) as fh:                        # PINS follows COMPONENTS: find it by byte search, parse it only
+        buf, first, lines = b"", True, []
         while True:
-            blk = fh.read(1 << 26)
+            blk = fh.read(1 << 24)
             if not blk:
-                break
-            buf = tail + blk
+                return out
+            if first:
+                m = re.search(rb"\nUNITS DISTANCE MICRONS (\d+)", blk)
+                u = float(m.group(1)) if m else u
+                first = False
+            buf = buf[-16:] + blk
             i = buf.find(b"\nPINS ")
             if i >= 0:
-                at = off - len(tail) + i + 1
+                buf = buf[i + 1:]
                 break
-            tail, off = buf[-16:], off + len(blk)
-        if at < 0:
-            return out
-        fh.seek(at)
-        lines = []
-        for ln in fh:
-            if ln.startswith(b"END PINS"):
+        while True:                                    # from "PINS n" to END PINS, across block edges
+            k = buf.find(b"\nEND PINS")
+            if k >= 0:
+                lines = buf[:k].decode(errors="replace").split("\n")
                 break
-            lines.append(ln.decode(errors="replace"))
+            blk = fh.read(1 << 24)
+            if not blk:
+                lines = buf.decode(errors="replace").split("\n")
+                break
+            buf += blk
     for ln in lines:
             t = ln.split()
             if not t:
@@ -329,26 +387,55 @@ def def_pins(path):
     return out
 
 
-def digest(export, die, out, names=None):
-    """small per-element digest of a signed export (<export>/<die>/<element>/{signoff.json,6_final.def}).  DEF pins are
-    read only for SIGNED records with insertion data whose name (re-sign suffix stripped) is in names (when given)."""
-    res = {}
+def final_def(d):
+    """the element's routed DEF: plain, else the compressed copy, else None."""
+    return next((f for f in (d / "6_final.def", d / "6_final.def.zst") if f.exists()), None)
+
+
+def digest_key(name):
+    """element key of a digest: auto_export's __ax_<sha> suffix is rewritten to the re-sign form __a<n>_0000, which the
+    real_views.py copies pinned in older plan trees also strip (die jobs run the plan tree's copy)."""
+    return re.sub(r"__ax_([0-9a-f]{6,})", lambda m: f"__a{int(m.group(1), 16)}_0000", name)
+
+
+def digest(export, die, out, names=None, prev=None, jobs=1):
+    """small per-element digest of a signed export (<export>/<die>/<element>/{signoff.json,6_final.def[.zst]}).  DEF pins
+    are read only for SIGNED records with insertion data whose name (re-sign suffix stripped) is in names (when given);
+    pins of an element whose signoff.json is unchanged since the prev digest are reused."""
+    res, todo = {}, {}
+    old = (prev or {}).get("elements") or {}
     for d in sorted((Path(export) / die).iterdir()):
         so = d / "signoff.json"
         rec = _json(so) if so.exists() else None
         if not isinstance(rec, dict):
             continue
+        sha, key = _sha(so), digest_key(d.name)
         sc = _json(d / "signoff_ports.json") if (d / "signoff_ports.json").exists() else None
-        if isinstance(sc, dict) and sc.get("record_sha256") not in (None, _sha(so)):
+        if isinstance(sc, dict) and sc.get("record_sha256") not in (None, sha):
             sc = None                                   # a sidecar of another record: ignore
         kit = kit_from_record(rec, sc)
-        df = d / "6_final.def"
+        df = final_def(d)
         want = kit and signed_verdict_str(rec.get("verdict")) in SIGNED_OK and (names is None or VARIANT.sub("", d.name) in names)
-        res[d.name] = dict(verdict=rec.get("verdict"), name=rec.get("name"), signoff_sha256=_sha(so), kit=kit,
-                           record=f"{os.uname().nodename}:{so}",
-                           pins=({k: list(v) for k, v in def_pins(df).items()} if want and df.exists() else None))
-    Path(out).write_text(json.dumps(dict(schema="real_views.digest.v1", export=str(export), die=die, elements=res)) + "\n")
-    print(f"DIGEST {die}: {len(res)} records, {sum(1 for v in res.values() if v['pins'])} with DEF pins -> {out}")
+        res[key] = dict(verdict=rec.get("verdict"), name=rec.get("name"), signoff_sha256=sha, kit=kit,
+                           record=f"{os.uname().nodename}:{so}", pins=None)
+        rp = _json(d / "related_pairs.json") if (d / "related_pairs.json").exists() else None
+        if isinstance(rp, dict) and rp.get("related_pairs"):
+            res[key]["related_pairs"] = rp["related_pairs"]
+        if want:
+            o = old.get(key) or {}
+            if o.get("signoff_sha256") == sha and o.get("pins"):
+                res[key]["pins"] = o["pins"]
+            elif df is not None:
+                todo[key] = df
+    if todo:
+        with ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:   # zstd runs in its own process
+            for el, pins in zip(todo, pool.map(def_pins, todo.values())):
+                res[el]["pins"] = {k: list(v) for k, v in pins.items()} or None
+    tmp = Path(f"{out}.tmp")
+    tmp.write_text(json.dumps(dict(schema="real_views.digest.v1", export=str(export), die=die, elements=res)) + "\n")
+    tmp.replace(out)
+    print(f"DIGEST {die}: {len(res)} records, {sum(1 for v in res.values() if v['pins'])} with DEF pins "
+          f"({len(todo)} DEFs read) -> {out}")
 
 
 def ports_from(rec, sidecar=None):
@@ -371,14 +458,17 @@ def ports_from(rec, sidecar=None):
     return {p: v for p, v in out.items() if all(C in v for _, C in CORNERS)} or None
 
 
-def related_pairs_for(spec, t, out, fetch):
+def related_pairs_for(spec, t, out, fetch, doc=None):
     """DIE-LEVEL-CHECK-1119: the kit-exported related tap pairs (related_pairs.json, kit_tap_related_pairs.tcl) beside a
     signed record -> <out>/related_pairs/<type>.json keyed by the plan TYPE (the export is keyed by the block name).
     Returns the pair count, or None when the record has no export."""
-    if not spec:
-        return None
-    f = _fetch(str(Path(spec).with_name("related_pairs.json")), out, fetch)
-    doc = _json(f) if f else None
+    if doc is None:
+        if not spec:
+            return None
+        f = _fetch(str(Path(spec).with_name("related_pairs.json")), out, fetch)
+        doc = _json(f) if f else None
+    else:
+        doc = {"related_pairs": doc}
     prs = list((doc or {}).get("related_pairs", {}).values()) if isinstance(doc, dict) else []
     if len(prs) != 1 or not isinstance(prs[0], list):
         return None
@@ -402,7 +492,8 @@ def kit_from_record(rec, sidecar=None):
     return k
 
 
-VARIANT = re.compile(r"__(a\d+_\d{4}|legalrows_\d+)$")   # count_hourly: re-sign suffixes of the same type
+# count_hourly re-sign suffixes and auto_export's other-DB copies (__ax_<odb sha>) of the same type
+VARIANT = re.compile(r"(__(a\d+_\d{4}|legalrows_\d+|ax_[0-9a-f]{6,}))+$")
 
 
 def resolve_types(plan, records, out, fetch, digests=()):
@@ -420,7 +511,7 @@ def resolve_types(plan, records, out, fetch, digests=()):
         recs = signed.get(t) or []
         # every pin-matched signed record is a candidate; the first one carrying per-port arrivals wins (else the
         # first one: a type-wide insertion range, i.e. a hold BOUND)
-        why, cands = [], []
+        why, cands, exported = [], [], {}
         for el, v in byname.get(t, []):
             if signed_verdict_str(v.get("verdict")) not in SIGNED_OK:
                 why.append(f"export {el}: verdict {v.get('verdict')}")
@@ -436,6 +527,8 @@ def resolve_types(plan, records, out, fetch, digests=()):
                 why.append(f"export {el}: {r}")
                 continue
             kit = dict(v["kit"], source=v.get("record"), signoff_sha256=v.get("signoff_sha256"))
+            if v.get("related_pairs"):
+                exported[v.get("record")] = v["related_pairs"]
             cands.append((kit, dict(record=v.get("record"), verdict=signed_verdict_str(v.get("verdict")),
                                     via="export DEF pins")))
             if kit.get("ports"):
@@ -485,7 +578,7 @@ def resolve_types(plan, records, out, fetch, digests=()):
         kit, st = next((c for c in cands if c[0].get("ports")), cands[0])
         kf = Path(out) / "kits" / f"{t}.json"
         kf.write_text(json.dumps(kit, indent=1) + "\n")
-        rp = related_pairs_for(kit.get("source"), t, out, fetch)
+        rp = related_pairs_for(kit.get("source"), t, out, fetch, exported.get(kit.get("source")))
         if rp is not None:
             st["related_pairs"] = rp
         args.append(f"--kit={t}={kf}")
@@ -551,8 +644,11 @@ def main(argv=None):
         dp = argparse.ArgumentParser(prog="real_views.py digest")
         dp.add_argument("export"), dp.add_argument("--die", required=True), dp.add_argument("--out", required=True)
         dp.add_argument("--names", help="file of type names (one per line): read DEF pins only for these")
+        dp.add_argument("--prev", help="earlier digest: reuse pins of unchanged records (default: --out when present)")
+        dp.add_argument("--jobs", type=int, default=4)
         b = dp.parse_args(argv[1:])
-        digest(b.export, b.die, b.out, set(Path(b.names).read_text().split()) if b.names else None)
+        digest(b.export, b.die, b.out, set(Path(b.names).read_text().split()) if b.names else None,
+               _json(b.prev or b.out), b.jobs)
         return 0
     a = ap.parse_args(argv)
     out = Path(a.out)
@@ -568,9 +664,12 @@ def main(argv=None):
         if (st / f"digest_{die}.json").exists():
             a.digest.append(str(st / f"digest_{die}.json"))
     recs = _json(a.records) if a.records else None
-    cargs, cst = resolve_cores(plan, a.plan, a.view_root, out, recs, a.fetch)
-    targs, tst = resolve_types(plan, recs, out, a.fetch,
-                               [d for d in (_json(x) for x in a.digest) if d])
+    digests = [d for d in (_json(x) for x in a.digest) if d]
+    # core records may be exported under another die (shared hard cores): every digest of the store is a pin source
+    shared = [d for d in (_json(x) for x in sorted(Path(a.store).glob("digest_*.json")) if str(x) not in a.digest) if d] \
+        if a.store else []
+    cargs, cst = resolve_cores(plan, a.plan, a.view_root, out, recs, a.fetch, digests + shared)
+    targs, tst = resolve_types(plan, recs, out, a.fetch, digests)
     rpd = out / "related_pairs"
     rargs = [f"--related-pairs={rpd}"] if rpd.is_dir() and any(rpd.glob("*.json")) else []
     (out / "args.txt").write_text("".join(x + "\n" for x in cargs + targs + rargs))

@@ -56,6 +56,19 @@ def test_release_on_error():
     assert 'C 1 BOOM' in p.stdout and 'AFTER 0 0' in p.stdout, p.stdout + p.stderr
 
 
+@pytest.mark.parametrize('env,want', [
+    ('', 'RT_-x\n'),
+    ('set ::env(OT_TAP_TARGET_PS) 450\n', 'RT_-x -setup\n'),
+    ('set ::env(OT_TAP_TARGET_PS) 450\nset ::env(OT_CTS_REPAIR_PROTECT) 0\n', 'RT_-x -setup\n'),
+    ('set ::env(OT_TAP_TARGET_PS) 450\nset ::env(OT_CTS_REPAIR_HOLD) 1\n', 'RT_-x\n'),
+])
+def test_prebalance_repair_is_setup_only(env, want):
+    unset = 'catch {unset ::env(OT_TAP_TARGET_PS)}\ncatch {unset ::env(OT_CTS_REPAIR_HOLD)}\n'
+    p = run(unset + env)
+    assert p.returncode == 0, p.stderr
+    assert 'R ' + want in p.stdout, p.stdout
+
+
 def test_gen_phys_wires_hook():
     src = Path(__file__).with_name('gen_phys.py').read_text()
     assert re.search(r'"cts_repair_protect\.tcl", "pg_connect\.tcl"(, "[\w.]+")*\)', src) and 'source /work/cts_repair_protect.tcl' in src

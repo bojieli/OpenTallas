@@ -149,6 +149,15 @@ class PushMain(unittest.TestCase):
         self.assertEqual(m.affected_tests(tests, files, ["tools/x/test_other.py"]), ["tools/x/test_other.py"])
         self.assertEqual(m.affected_tests(tests, files, ["tools/x/test_mod.py", "tools/x/test_other.py"]), tests)
 
+    def test_push_python_prefers_an_interpreter_with_xdist(self):
+        m = load()
+        exe = sys.executable
+        mods = {"/bin/sh": {"pytest"}, exe: {"pytest", "xdist"}}
+        probe = lambda py, mod: mod in mods.get(py, set())
+        self.assertEqual(m.push_python([None, "/no/such/python", "/bin/sh", exe], probe), exe)      # a missing venv and a python without xdist are passed over
+        self.assertEqual(m.push_python(["/no/such/python", "/bin/sh"], probe), "/bin/sh")          # none has xdist: pytest still runs (serially, with a WARN)
+        self.assertEqual(m.push_python(["/no/such/python"], probe), exe)
+
     def test_xdist_workers_default_and_override(self):
         m = load()
         py = sys.executable

@@ -2,7 +2,7 @@
 # ONE OpenROAD session on a ROUTED DB, both sign-off corners at once (TT setup, FF hold; the sign-off's own libraries,
 # golden SDC, routed RCX SPEF and uncertainty policy: setup 0 / hold 25), moves in rising order of disturbance:
 #   vt    VT swap on setup-critical cells (same footprint: no legalisation, no reroute)          [OT_ECO2_VT=lvt|lvt+slvt]
-#   vtpath  direct VT swap of every cell on every TT data path below the target (the resizer's vt_swap move changed
+#   vtpath  direct VT swap of every cell off the clock nets on every TT data path below the target (the resizer's vt_swap move changed
 #         nothing on hd_lep0N_w, 62 failing endpoints): same footprint, routed wires and clock wires kept
 #   size  sizing in place (sizeup / pin swap; footprint may change -> legalise + reroute touched nets)
 #   hold  hold buffers, setup-guarded in the same session (no -allow_setup_violations)
@@ -167,7 +167,7 @@ if {"hold" ni $::gates} { set phases [lsearch -all -inline -not $phases hold] }
 if {"setup" ni $::gates} { foreach x {vt vtpath size buf} { set phases [lsearch -all -inline -not $phases $x] } }
 say "gates $::gates phases $phases"
 # vtpath: swap to the fastest allowed flavour every standard cell on the TT setup paths below target + margin.  Cells
-# that drive a clock net are never touched.  Re-times on the routed SPEF after each pass; a path that becomes critical
+# on a clock net (drivers and sinks: clk_freeze_check.sh refuses a changed instance there) are never touched.  Re-times on the routed SPEF after each pass; a path that becomes critical
 # only after the first pass is swapped in the next one.  Returns the number of instances swapped.
 proc ot_eco2_vtpath {limit} {
   set to [expr {$::vt eq "lvt" ? "L" : "SL"}]
@@ -190,7 +190,6 @@ proc ot_eco2_vtpath {limit} {
       if {![regsub "_ASAP7_75t_(R|[expr {$to eq {SL} ? {L} : {R}}])\$" $m "_ASAP7_75t_$to" m2] || $m2 eq $m} continue
       set clk 0
       foreach t [$i getITerms] {
-        if {![$t isOutputSignal]} continue
         set net [$t getNet]
         if {$net ne "NULL" && $net ne "" && [dict exists $::clk_names [$net getName]]} { set clk 1 }
       }

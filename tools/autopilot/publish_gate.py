@@ -837,6 +837,7 @@ def _run_static(tree, plan, asbuilt=None, plan_sha256=None, work=None, g0_baseli
         if pre_failure:
             res["pre_g0"]["pre_failure"] = pre_failure
     res["pre_g0"]["seconds"] = {k: secs.get(k) for k in ("pre", "g0")}
+    res["pre_g0"]["pre_time"] = next((x.strip()[:600] for x in (t1 or "").splitlines() if x.startswith("LIST PRE-TIME ")), None)   # where PRE spent it, per class
     try:
         warns = (json.loads(Path(pre_json).read_text()).get("pre_record") or {}).get("warns") or []
         ro = [w for w in warns if w.startswith("WARN REPORT-ONLY ")]

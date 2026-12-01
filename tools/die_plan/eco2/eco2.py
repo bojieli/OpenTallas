@@ -26,6 +26,7 @@ Opt-in from eco_loop / signoff_chain late ECO: OT_ECO_ENGINE=eco2.  Gates unchan
 import argparse
 import json
 import os
+import re
 import shlex
 import shutil
 import subprocess
@@ -159,6 +160,32 @@ def read_result(d):
         return None
 
 
+def vt_kit(d, vt):
+    """make the iteration's config.mk a multi-VT one after a VT session on an RVT kit: the finish needs the VT fillers
+    (DPL-0050 "No fillers found for SLVTN") and finish + sign-off need the VT libraries, flip-flops included (the vtpath
+    phase swaps them too).  A kit already generated multi-VT is left alone.  -> True when lines were appended"""
+    cfg = Path(d) / "config.mk"
+    if not vt or not cfg.is_file() or re.search(r"^export OT_MULTIVT\s*=", cfg.read_text(), re.M):
+        return False
+    sys.path.insert(0, str(DIE_PLAN))
+    import multivt
+    import nomcap
+    vts = multivt.parse(vt)
+    use_nomcap = "/work/nomcap" in cfg.read_text() and nomcap.enabled()
+    lines = multivt.stage(d, vts, env=dict(os.environ, OT_NOMCAP="1" if use_nomcap else "0"))
+    if not use_nomcap:
+        lines = multivt.config_mk_lines(vts, None)
+        (Path(d) / multivt.PLATFORM_TCL).write_text(multivt.platform_tcl())
+    for corner, key in multivt.CORNER_KEY:
+        for v in vts:
+            name = nomcap.SOURCES["SEQ"].format(vt=v, c=corner)
+            path = "/work/nomcap/" + nomcap.out_name(name) if use_nomcap else f"$(PLATFORM_DIR)/lib/NLDM/{Path(name).name}"
+            lines.insert(-1, f"export {key}_NLDM_LIB_FILES += {path}")
+    with open(cfg, "a") as fh:
+        fh.write("\n" + "\n".join(lines) + "\n")
+    return True
+
+
 def iterate(n, src, root, kit, runner, so, mem, cpus, run=subprocess.call, image=EL.IMAGE, prev=None, vt="",
             phases=PHASES, env_extra=None):
     """one eco2 iteration from routed dir src into root/x<n> -> iteration record (eco_loop iteration shape)"""
@@ -263,6 +290,11 @@ def iterate(n, src, root, kit, runner, so, mem, cpus, run=subprocess.call, image
             it["route_record"] = refresh_route_record(d)
         except (OSError, ValueError) as e:
             return end("ERROR", f"route record refresh: {e}")
+    if (r.get("changes") or {}).get("vt_swap"):
+        try:
+            it["vt_kit"] = vt_kit(d, vt)
+        except (OSError, ValueError, SystemExit) as e:
+            return end("ERROR", f"multi-VT kit config: {e}")
     rc = step("finish", finish_sh(d, cpus, mem, eimg, EL.docker()))
     if rc:
         if EL.oom_evidence(rc, d / "run_eco2_finish.log"):
