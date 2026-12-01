@@ -96,3 +96,21 @@ def test_recent_log_is_running():
     assert run([kit("grt", recent=True, m={"grt_tt_est": -11.0})])["cause_class"] == "RUNNING"
     assert run([kit("grt", goal="grt")])["cause_class"] == "ROUTE-NOT-LAUNCHED"
     assert run([kit("grt", goal="route")])["cause_class"] == "UNKNOWN"
+
+def test_place_setup_ideal_port_macro_artifact(tmp_path):
+    logs, base = tmp_path / "run/logs/asap7/d/base", tmp_path / "run/reports/asap7/d/base"
+    logs.mkdir(parents=True)
+    base.mkdir(parents=True)
+    (logs / "3_5_place_dp.json").write_text("{}")
+    path = ("Startpoint: fstart[0] (input port clocked by fclk)\nPath Type: max\n  clock network delay (ideal)\n"
+            "  -162.40 254.10 macro clock tree delay\n  -176.72   slack (VIOLATED)\n")
+    (base / "3_detailed_place.rpt").write_text(path)
+    def truth(v):
+        m = {"place_setup": v}
+        TS.place_setup_truth(m, str(tmp_path), str(tmp_path / "run"), "d", str(logs))
+        return m
+    assert truth(-176.72) == {}
+    assert truth(-300.0) == {"place_setup": -300.0}          # another worst path is kept
+    (tmp_path / "place_setup_stop.json").write_text('{"wns": -11.29}')
+    assert truth(-176.72) == {"place_setup": -11.29}
+

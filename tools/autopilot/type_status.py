@@ -127,6 +127,39 @@ def terminal_cause(tail, fail_text=""):
     return None
 
 
+def ideal_port_macro_path(text, wns):
+    """True when the place report's worst path `wns` is a port -> macro check against an ideal clock with the macro's insertion
+    applied: the forwarded port-direct landing clocks have no tree to deliver them early, so the number is not data setup
+    (QC st_a t_rst_n: -176.7 at place, -11.3 with the port clock propagated, -9.6 at finish)."""
+    for block in text.split("Startpoint:")[1:]:
+        hit = re.search(r"(-?[\d.]+)\s+slack", block)
+        if not hit or abs(float(hit.group(1)) - wns) > 0.05:
+            continue
+        body = block[:hit.end()]
+        return all(x in body for x in ("(input port clocked by", "Path Type: max", "clock network delay (ideal)",
+                                       "macro clock tree delay"))
+    return False
+
+
+def place_setup_truth(m, K, rundir, design, logs):
+    """replace the raw detail-place setup metric by the kit's own measurement (place_setup_stop.json: port-direct macro clocks
+    propagated); without one, drop a metric whose worst path is the ideal port-clock artifact (setup is then unmeasured)"""
+    if "place_setup" not in m:
+        return
+    stop = os.path.join(K, "place_setup_stop.json")
+    d = _json(stop)
+    if d and isinstance(d.get("wns"), (int, float)) and _mtime(stop) >= _mtime(os.path.join(logs, "3_5_place_dp.json")) - 60:
+        m["place_setup"] = d["wns"]
+        return
+    try:
+        with open(os.path.join(rundir, "reports/asap7", design, "base", "3_detailed_place.rpt"), errors="replace") as f:
+            text = f.read()
+    except OSError:
+        return
+    if ideal_port_macro_path(text, m["place_setup"]):
+        del m["place_setup"]
+
+
 def probe_kit(rundir, design, base):
     K = os.path.dirname(rundir) if os.path.basename(rundir) == "run" else rundir
     logs = os.path.join(rundir, "logs/asap7", design, "base")
@@ -145,6 +178,7 @@ def probe_kit(rundir, design, base):
             for k, src in keys:
                 if isinstance(d.get(src), (int, float)):
                     m[k] = d[src]
+    place_setup_truth(m, K, rundir, design, logs)
     d = _json(os.path.join(logs, "5_2_route.json"))
     if d and isinstance(d.get("detailedroute__route__drc_errors"), (int, float)):
         m["drc"] = d["detailedroute__route__drc_errors"]
