@@ -1,0 +1,128 @@
+"""clock_bay_legal: free-bay snap (one per bay per instance, orientation, reach), row sites, die_trial opt-in hook."""
+import json
+
+import pytest
+
+import abstract_cutout as AC
+import clock_bay_legal as L
+import clock_free_bays as B
+
+
+class Plan:
+    """two instances of a 108 x 54 um type: u0 R0 at (0, 0), u1 MX at (216, 0); u2 an unmapped type at (0, 108)"""
+    parts = {"u0": {"type": "t"}, "u1": {"type": "t"}, "u2": {"type": "o"}}
+    types = {"t": {"outline_um": [108.0, 54.0]}, "o": {"outline_um": [108.0, 54.0]}}
+    org = {"u0": (0.0, 0.0), "u1": (216.0, 0.0), "u2": (0.0, 108.0)}
+    ori = {"u0": "R0", "u1": "MX", "u2": "MY"}
+
+    def rect(self, n):
+        x, y = self.org[n]
+        return (x, y, x + 108.0, y + 54.0)
+
+    def to_die(self, n, pt):
+        x, y = pt
+        X, Y = {"R0": (x, y), "MX": (x, 54.0 - y), "MY": (108.0 - x, y)}[self.ori[n]]
+        return (self.org[n][0] + X, self.org[n][1] + Y)
+
+    def to_type(self, n, pt):
+        x, y = pt[0] - self.org[n][0], pt[1] - self.org[n][1]
+        return {"R0": (x, y), "MX": (x, 54.0 - y), "MY": (108.0 - x, y)}[self.ori[n]]
+
+
+def bay_map(free_x=(10800, 54000)):
+    """rows every 270 nm, N on even rows; free only at the two x positions"""
+    rows = [[y, "N" if (y // 270) % 2 == 0 else "FS", [[x, x] for x in free_x]] for y in range(0, 54000, 270)]
+    return B.BayMap(dict(schema=B.SCHEMA, type="t", site_nm=54, body_nm=[1620, 270], outline_nm=[108000, 54000], rows=rows))
+
+
+def type_ll(P, part, q):
+    return L.Parts(P).to_type_ll(part, *q)
+
+
+def test_bay_only_one_cell_per_bay_and_orientation():
+    P = Plan()
+    place = [("a", 30.0, 10.8), ("b", 30.0, 10.8), ("c", 246.0, 10.8)]
+    out, rep = L.legalize(P, place, {"b": "a"}, maps={"t": bay_map()})
+    xy = {n: (x, y) for n, x, y in out}
+    for n, part in (("a", "u0"), ("b", "u0"), ("c", "u1")):
+        u, v = type_ll(P, part, xy[n])
+        assert round(u, 3) in (10.8, 54.0)
+        k = round(v / 0.27)
+        assert (k % 2 == 1) == (part == "u1")                  # die R0 cell on a rail-matching type row
+        assert abs(v - k * 0.27) < 1e-6
+    assert abs(xy["a"][0] - xy["b"][0]) >= 1.62 or abs(xy["a"][1] - xy["b"][1]) >= 0.27 - 1e-9
+    assert rep["bay"]["n"] == 3 and rep["edges_over"] == 0
+    assert round(xy["c"][0] - 216.0, 3) in (10.8, 54.0)        # MX does not mirror x
+
+
+def test_unmapped_types_unchanged_without_row_sites_and_row_legal_with_it():
+    P = Plan()
+    place = [("d", 20.011, 120.013)]
+    out, rep = L.legalize(P, place, {}, maps={"t": bay_map()})
+    assert out == place and rep["fixed"] == 1
+    out, rep = L.legalize(P, place, {}, row_sites=True)
+    (_, x, y), = out
+    u, v = type_ll(P, "u2", (x, y))
+    assert abs(u / 0.054 - round(u / 0.054)) < 1e-4 and abs(v / 0.27 - round(v / 0.27)) < 1e-4
+    assert round(v / 0.27) % 2 == 0
+    assert abs(x - 20.011) + abs(y - 120.013) < 0.7 and rep["row"]["n"] == 1
+
+
+def test_reach_is_a_constraint_of_the_choice():
+    P = Plan()
+    bm = bay_map()
+    place = [("root", 150.0, 11.0), ("leaf", 40.0, 11.0)]
+    # nearest bay of the leaf is x = 54 (14 um); with a reach of 100 um from the fixed root only x = 54 qualifies
+    out, rep = L.legalize(P, place, {"leaf": "root"}, maps={"t": bm}, reach_um=100.0)
+    assert round(dict((n, x) for n, x, _ in out)["leaf"], 3) == 54.0 and rep["worst_edge_um"] <= 100.0
+    # a tap pin at x = 10 forbids the nearer bay: the farther one is taken
+    out, _ = L.legalize(P, [("leaf", 40.0, 11.0)], {}, tap_pins={"leaf": [(10.0, 11.0)]}, maps={"t": bm}, reach_um=20.0)
+    assert round(out[0][1], 3) == 10.8
+    with pytest.raises(L.LegalError, match="without a legal site"):
+        L.legalize(P, [("root", 150.0, 11.0), ("leaf", 60.0, 11.0)], {"leaf": "root"}, maps={"t": bay_map((10800,))},
+                   reach_um=95.0)
+
+
+def test_snap_tree_refreezes_and_states_origin(tmp_path):
+    P = Plan()
+    tree = dict(meta={}, nodes={"0": dict(x=20.011, y=120.013)}, node_buf={"0": "b0"}, parent_of={},
+                sites={"b0": [20.011, 120.013]}, taps=[dict(port="p", node=0, xy=[30.0, 120.0])])
+    tree, rep = L.snap_tree(P, tree)
+    assert tree["sites"]["b0"] != [20.011, 120.013] and tree["nodes"]["0"]["x"] == tree["sites"]["b0"][0]
+    assert tree["meta"]["site_origin"] == "lower-left"
+    f = tmp_path / "tree.json"
+    f.write_text(json.dumps(tree))
+    assert AC.tree_native_origins(f) is True
+
+
+def test_kit_tree_sites_are_lower_left_origins(tmp_path):
+    f = tmp_path / "tree.json"
+    f.write_text(json.dumps(dict(meta={}, node_buf={}, sites={})))
+    assert AC.tree_native_origins(f) is True               # ctree.tcl place_inst -location places the lower-left corner
+
+
+def test_die_trial_hook_is_off_by_default_and_moves_only_when_set():
+    import die_trial as D
+    assert D.BAY_MAPS is None and D.ROW_SITES is False and D.BAY_CTX is None
+    nodes = {0: dict(x=20.011, y=120.013, parent=None, kids=[], level=0, taps=[("u2", "clk", 30.0, 120.0)])}
+    base = D.tree_netlist({0: dict(nodes[0])}, [], rep_um=450.0)
+    assert base[1] == [("b0", 20.011, 120.013)]
+    try:
+        D.ROW_SITES, D.BAY_CTX = True, dict(P=Plan(), reach_um=405.0, report=None)
+        n = {0: dict(nodes[0])}
+        got = D.tree_netlist(n, [], rep_um=450.0)
+        assert got[1] != base[1] and (n[0]["x"], n[0]["y"]) == got[1][0][1:]
+        assert D.BAY_CTX["report"]["row"]["n"] == 1 and got[0] == base[0]      # netlist unchanged
+    finally:
+        D.ROW_SITES, D.BAY_CTX = False, None
+
+
+def test_retcl_and_body_rules():
+    assert L.retcl("place_inst -name b0 -location {1.0 2.0} -status PLACED\n", {"b0": [3.0, 4.5]}) == \
+        "place_inst -name b0 -location {3.000 4.500} -status PLACED\n"
+
+    class Site:
+        def hits(self, q):
+            return [(0, 0, 10, 10, "core")] if 0 < q[0] < 10 and 0 < q[1] < 10 else []
+    legal, bay_ok = L.body_rules(Site())
+    assert not legal((9.0, 5.0)) and legal((10.5, 5.0)) and bay_ok((9.0, 5.0))

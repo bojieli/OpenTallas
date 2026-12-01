@@ -468,6 +468,12 @@ def abstract_lef(P, tn, slots_only_pins=False, islands=None, module_name=None, l
             half = gen_phys.tap_pin_height(P, tn, p["name"])/2
             L += pin(p["name"], "OUTPUT", "SIGNAL",
                      [(p["layer"], x-tw, y-half, x+tw, y+half)])
+    if reset_infra:
+        # the bind's bound-only reset-spine wrapper pins (plan reset_spine_pins[]: one interior site per bit)
+        for name, ln, x, y in gen_phys.reset_spine_pin_sites(P, tn):
+            hw = gen_phys.LAYER_W.get(ln, 0.032) / 2
+            d = "INPUT" if name.startswith("ri_") else "OUTPUT" if name.startswith("rs_") else "INOUT"
+            L += pin(name, d, "SIGNAL", [(ln, x - hw, y - .216, x + hw, y + .216)])
     if landing_infra:
         import landing_route
         for p in landing_route.scalar_pins(P, tn):
@@ -4035,6 +4041,43 @@ def _leg_layout0(i, nd, p, site, rep_um, even):
     return L, nrep, poly, pts, fix_pts, chain
 
 
+# CLKBAY (DIE-INTEG 12-01, clock_bay_legal): opt-in legalisation of the die clock cells onto block-compatible sites.
+#   BAY_MAPS (--bay-maps DIR): {type: free-bay map}: in a mapped type a clock cell sits only on a free bay of the signed /
+#   routed view.  ROW_SITES (--clock-row-sites): every other cell inside a partition sits on the block row grid.  BAY_CTX
+#   (set by clock_kit) carries the plan and the reach bound.  Defaults None / False: byte-identical trees.
+BAY_MAPS = None
+ROW_SITES = False
+BAY_CTX = None
+
+
+def bay_legalize(nodes, place, parent_of, node_buf, tap_ports, site):
+    """-> place with every cell legal under BAY_MAPS / ROW_SITES (reach and one-cell-per-site inside the choice); node
+    xy (and the ends of a recorded detour path) follow their buffers; the report goes to BAY_CTX['report']"""
+    import clock_bay_legal
+    here = {c for c, _, _ in place}
+    pins = defaultdict(list)
+    for tp, x, y, part, port, i in tap_ports:
+        driver = node_buf[i]
+        for c in [f"q{i}_{tp}"] + [f"p{i}_{tp}_{j}" for j in range(64, -1, -1)]:
+            if c in here:
+                driver = c
+                break
+        pins[driver].append((x, y))
+    # die geometry rules on the whole cell body, from the plain point map (a body-offset clock_site is not offset twice)
+    legal, bay_ok = (None, None) if site is None else clock_bay_legal.body_rules(SiteMap(BAY_CTX["P"]))
+    place, report = clock_bay_legal.legalize(BAY_CTX["P"], place, parent_of, pins, BAY_MAPS, ROW_SITES,
+                                             BAY_CTX["reach_um"], legal=legal, bay_ok=bay_ok)
+    BAY_CTX["report"] = report
+    xy = {c: (x, y) for c, x, y in place}
+    for i, nd in nodes.items():
+        nd["x"], nd["y"] = xy[node_buf[i]]
+    for i, nd in nodes.items():
+        if nd.get("detour"):
+            p = nodes[nd["parent"]]
+            nd["detour"] = [[p["x"], p["y"]]] + [list(q) for q in nd["detour"][1:-1]] + [[nd["x"], nd["y"]]]
+    return place
+
+
 def tree_netlist(nodes, taps, rep_um=450.0, site=None, tap_pad=None, tap_pad_sites=None, clock_cell="buf", pinned=None):
     """buffered tree: a BUF at every node (branch / leaf driver), repeaters every rep_um along each leg.
     tap_pad (DIE-KV-5 opt-in --tap-pad, METHODOLOGY 12.8 plan-computed per-tap sizing): {tap port: n} puts n BUF cells in
@@ -4258,6 +4301,8 @@ def tree_netlist(nodes, taps, rep_um=450.0, site=None, tap_pad=None, tap_pad_sit
                 chain.append(parent_of[chain[-1]])
             before_cost[i] = chain_ps([before_xy[c] for c in reversed(chain)])
         place = physical_pack(site,place,pinned={node_buf[i] for i in (pinned or ()) if i in node_buf})
+        if BAY_CTX is not None:
+            place = bay_legalize(nodes, place, parent_of, node_buf, tap_ports, site)
         pack_broken = []
         xy = {name:(x,y) for name,x,y in place}
         for i,nd in nodes.items():
@@ -4292,6 +4337,8 @@ def tree_netlist(nodes, taps, rep_um=450.0, site=None, tap_pad=None, tap_pad_sit
             raise ValueError("body home allocation broke physical clock reach; re-plan before build: %d legs over %g um, "
                              "worst (packed hop, node, pre-pack hop, [(moved um, cell)]) %s"
                              % (len(pack_broken), DME_ACTUAL_MAX_UM, pack_broken[:8]))
+    elif BAY_CTX is not None:
+        place = bay_legalize(nodes, place, parent_of, node_buf, tap_ports, site)
     return "\n".join(v) + "\n", place, tap_ports, node_buf, parent_of
 
 
@@ -4669,9 +4716,18 @@ def clock_kit(P, out, leaf_um, rep_um, full_depth=False, site_legal=False, site_
         nodes, taps = load_stamped_tree(STAMPED_TREE_JSON, locals().get("site"), rep_um)
         pin_rec = STAMPED_INFO.get("trunk_pin")
     pin_nodes = {int(k) for k in (pin_rec or {}).get("nodes", {})} & set(nodes)
-    v, place, tap_ports, node_buf, parent_of = tree_netlist(nodes, taps, rep_um, site, tap_pad, pad_sites,
-                                                            **({"clock_cell": clock_cell} if clock_cell != "buf" else {}),
-                                                            **({"pinned": pin_nodes} if pin_nodes else {}))
+    global BAY_CTX
+    if BAY_MAPS is not None or ROW_SITES:
+        if site is None:
+            site = clock_site(P)
+        BAY_CTX = dict(P=P, reach_um=rep_actual_max or DME_ACTUAL_MAX_UM or 405.0, report=None)
+    try:
+        v, place, tap_ports, node_buf, parent_of = tree_netlist(nodes, taps, rep_um, site, tap_pad, pad_sites,
+                                                                **({"clock_cell": clock_cell} if clock_cell != "buf" else {}),
+                                                                **({"pinned": pin_nodes} if pin_nodes else {}))
+        bay_report = BAY_CTX["report"] if BAY_CTX else None
+    finally:
+        BAY_CTX = None
     pin_meta = enforce_trunk_pin(nodes, pin_rec, STAMPED_INFO.get("parity_ids", ())) if pin_rec else None
     if STAMPED_TREE_JSON and not pin_rec:
         print("TRUNK-PIN not checked: the stamped tree carries no meta.trunk_pin record (not a tree_eco output)", flush=True)
@@ -4790,6 +4846,9 @@ def clock_kit(P, out, leaf_um, rep_um, full_depth=False, site_legal=False, site_
                                   for i, n in nodes.items()},
                 taps=[dict(port=tp, part=part, tap=port, xy=[x, y], node=i) for tp, x, y, part, port, i in tap_ports],
                 node_buf=node_buf, parent_of=parent_of, sites={inst: [round(x, 3), round(y, 3)] for inst, x, y in place})
+    if bay_report is not None:
+        meta["bay_legal"] = bay_report
+        meta["site_origin"] = "lower-left"
     if DME_ACTUAL_MAX_UM is not None:
         from clock_reach import freeze_sites
         meta["physical_dme"] = freeze_sites(tree,DME_ACTUAL_MAX_UM)
@@ -4939,6 +4998,96 @@ def channel_ports(P):
     return out
 
 
+def netlist_gate(P, type_bits, out, rv, bound_top=None, **infra):
+    """abut_netlist.check of the written kit: every touching pin pair is one net of grt/route.v (and of the bound die
+    top when given); writes grt/netlist_report.json (pairs joined, per-block loop nets removed, mismatches, die wire
+    before / after) and refuses the kit on a mismatch."""
+    import abut_netlist as AN
+    route, inst, macros = AN.kit_geometry(out, rv)
+    pairs = AN.touching_pairs(AN.die_shapes(inst, macros))
+    bound = AN.Top(Path(bound_top).read_text()) if bound_top else None
+    rep = AN.check(inst, macros, route, bound, pairs=pairs)
+    abut = AN.Union()
+    for a, b in pairs:
+        abut.union(a, b)
+    channel = dict(route_netlist.channel)
+    old_v, _ = route_netlist(P, type_bits, form="ft_slots", **infra)
+    old = AN.Top(old_v)
+    loops = AN.intra_instance_nets(old, inst, macros)
+    new_loops = AN.intra_instance_nets(route, inst, macros)
+    route_netlist.channel = channel
+    rep["before_ft_slots_form"] = dict(wire_demand=AN.wire_demand(AN._nets(old, inst, macros), abut, inst, macros),
+                                       touching_pairs_on_two_nets=sum(old.bit(*a) != old.bit(*b) for a, b in pairs),
+                                       block_in_to_out_die_nets=len(loops))
+    rep["block_in_to_out_die_nets"] = len(new_loops)
+    rep["block_in_to_out_die_nets_removed"] = len(loops) - len(new_loops)
+    rep["bound_top"] = str(bound_top) if bound_top else None
+    if new_loops:
+        rep["verdict"] = "FAIL"
+        rep["mismatches"]["block_in_to_out_die_net"] = len(new_loops)
+        rep["mismatch_examples"]["block_in_to_out_die_net"] = [
+            [f"{p[0]}.{p[1]}" for p in v[2][:2]] for v in list(new_loops.values())[:50]]
+    (Path(out) / "grt" / "netlist_report.json").write_text(json.dumps(rep, indent=1) + "\n")
+    AN.require(rep)
+    return {k: v for k, v in rep.items() if k != "mismatch_examples"}
+
+
+def infra_default(P, form, landing_infra=None, reset_infra=None):
+    """(landing_infra, reset_infra): None = the `abut` form exports every die-level infra connection the plan declares
+    (landing network, registered reset wavefront); `ft_slots` keeps the old default (off).  True / False = as given."""
+    import reset_tree as RT
+    if landing_infra is None:
+        landing_infra = form == "abut" and bool((getattr(P, "clock", None) or {}).get("landing_network"))
+    if reset_infra is None:
+        reset_infra = form == "abut" and RT.wavefront(P)
+    return bool(landing_infra), bool(reset_infra)
+
+
+def regen_route_netlist(plan_path, kit, out, bound_top=None, landing_infra=None, reset_infra=None, form=None):
+    """route netlist of an EXISTING kit regenerated from its plan (abstracts, placements, obstructions and tcl are the
+    kit's own): OUT = copy of the kit (grt/ with the new route.v, abstracts, clock, sta) + grt/netlist_report.json.
+    A netlist that needs pins or instances the kit does not have (infra left out, new route anchors) is refused:
+    rebuild the kit with `kit`."""
+    import shutil
+    form = route_form(form)
+    P = S.Plan(S.load(plan_path), Path(plan_path))
+    type_bits = {}
+    for tn in P.types:
+        bits = defaultdict(int)
+        for bus, bit, *_ in gen_phys.type_pins(P, tn):
+            bits[bus] = max(bits[bus], bit + 1)
+        type_bits[tn] = dict(bits)
+    kit, out = Path(kit).resolve(), Path(out)
+    old = (kit / "grt" / "route.v").read_text()     # infra pins exist in this kit's abstracts only if it was built so
+    lefs = "".join(f.read_text() for f in sorted((kit / "abstracts").glob("*.lef")))
+    start_infra = bool(re.search(r"(?m)^\s*PIN start_o_\d", lefs))
+    spine_infra = bool(re.search(r"(?m)^\s*PIN r[is]_", lefs))
+    del lefs
+    landing_infra = "landing_" in old if landing_infra is None else landing_infra
+    reset_infra = "rstw_" in old if reset_infra is None else reset_infra
+    (out / "grt").mkdir(parents=True, exist_ok=False)
+    for f in sorted((kit / "grt").iterdir()):
+        if f.is_file():
+            shutil.copy2(f, out / "grt" / f.name)
+    for d in ("abstracts", "clock", "sta"):       # copies: the die GRT / DRT containers mount only the kit directory
+        if (kit / d).exists():
+            shutil.copytree(kit / d, out / d)
+    bound = None
+    if bound_top and form == "abut":
+        import abut_netlist
+        bound = abut_netlist.Top(Path(bound_top).read_text())
+    rv, nft = route_netlist(P, type_bits, landing_infra=landing_infra, reset_infra=reset_infra, form=form, bound=bound,
+                            start_infra=start_infra, spine_infra=spine_infra)
+    (out / "grt" / "route.v").write_text(rv)
+    rec = dict(plan=str(plan_path), kit=str(kit), form=form, landing_infra=landing_infra, reset_infra=reset_infra,
+               start_broadcast_pins_in_kit=start_infra, reset_spine_pins_in_kit=spine_infra, ft_bits=nft, channel_nets=dict(route_netlist.channel))
+    if form == "abut":
+        rec["netlist_check"] = netlist_gate(P, type_bits, out, rv, bound_top, landing_infra=landing_infra,
+                                            reset_infra=reset_infra)
+    (out / "route_netlist.json").write_text(json.dumps(rec, indent=1) + "\n")
+    return rec
+
+
 def abutted_pin_check(P, type_pin_xy=None, tol=1e-3):
     """INFRA-FIRST-QC-R21: every bit of every ABUTTED partition<->partition port (no die channel) must land on the
     SAME die point and layer from both sides, using the TYPE pin tables (gen_phys.type_pins, taken from each type's
@@ -4973,9 +5122,133 @@ def abutted_pin_check(P, type_pin_xy=None, tol=1e-3):
                 verdict="PASS" if not bad else "FAIL")
 
 
-def route_netlist(P, type_bits, channel_nets=True, landing_infra=False, reset_infra=False):
-    """die route netlist: every instance's ft slots S_i[b] -> S_o[b] joined (one net per bit), arst_n on the reset
-    spine.  type_bits {type: {bus: nbits}} from the plan pins.
+ROUTE_NETLIST_FORMS = ("abut", "ft_slots")
+
+
+def _route_head(P, landing, reset):
+    provisional = landing['provisional'] if landing else []
+    v = [f"module {sv(P.name)}_route ({', '.join(['rst_n']+provisional)});", "  input rst_n;"]
+    if landing:
+        v += [f'  input {name};' for name in landing['boundary_inputs']]
+        v += [f'  output {name};' for name in landing['boundary_outputs']]
+        v += [f'  wire {name};' for name in landing['wires']]
+        v += [f'  assign {name} = {wire};' for name,wire in sorted(landing['boundary_aliases'].items())]
+    if reset:
+        v += [f'  wire {name};' for name in reset['wires']]
+    return v
+
+
+def _route_monitors(landing, reset=None):
+    out = []
+    if reset and reset.get('die_relays'):
+        import reset_route
+        out = [f"  {reset_route.RELAY_MACRO} {inst} (.d({r['bindings']['d']}), .q({r['bindings']['q']}));"
+               for inst, r in sorted(reset['die_relays'].items())]
+    if not landing:
+        return out
+    import landing_route
+    rows = [(landing_route.MONITOR_MACROS[relay["form"]], inst, relay)
+            for inst, relay in sorted(landing.get('monitor_relays', {}).items())]
+    rows += [(landing_route.start_macro(a['rect_um']), inst, a)          # imported START provider stages
+             for inst, a in sorted(landing.get('start_anchors', {}).items())]
+    return out + [f'  {macro} {inst} (' + ', '.join(f'.{pin}({wire})' for pin, wire in sorted(row['bindings'].items())) + ');'
+            for macro, inst, row in rows]
+
+
+def route_form(form=None):
+    """the die route netlist form: argument, else OT_ROUTE_NETLIST, else `abut` (DIE-INTEG NETLIST 12-01)."""
+    form = form or os.environ.get("OT_ROUTE_NETLIST") or "abut"
+    if form not in ROUTE_NETLIST_FORMS:
+        raise ValueError(f"route netlist form {form!r}: one of {ROUTE_NETLIST_FORMS}")
+    return form
+
+
+def port_nets(P, type_bits):
+    """form `abut`: the die-level connectivity of the plan, exactly as gen_rtl.die_top wires it: one bus net w_<port>
+    per partition<->partition port (abutted or across a channel), src bus bit k = dst bus bit k.  A source bus that
+    feeds several ports is one net.  Nothing joins two buses of one instance: a feedthrough slot's S_i -> S_o path is
+    inside the block (METHODOLOGY 12.1d).  -> ({(inst, bus): net}, {net: width}, channel stats)"""
+    ends, width, chan = {}, {}, dict(ports=0, bits=0)
+    parent = {}
+
+    def find(w):
+        while parent.get(w, w) != w:
+            w = parent[w]
+        return w
+    for pid, pr in sorted(getattr(P, "ports", {}).items()):
+        src, dst = pr["src"], pr["dst"]
+        if S.DIE_PART in (src["part"], dst["part"]):
+            continue
+        k = S.port_pins_count(pr)
+        w = f"w_{sv(pid)}"
+        width[w] = k
+        for part, bus in ((src["part"], src["bus"]), (dst["part"], dst["bus"])):
+            have = type_bits[P.parts[part]["type"]].get(bus, 0)
+            if have != k:
+                raise ValueError(f"route_netlist: port {pid}: {part}.{bus} has {have} pins, port needs {k} "
+                                 "(bus shared by several ports: needs bit-slice connections)")
+            old = ends.get((part, bus))
+            if old is None:
+                ends[(part, bus)] = w
+                continue
+            if (part, bus) != (src["part"], src["bus"]):
+                raise ValueError(f"route_netlist: {part}.{bus} is the destination of two ports (two drivers): {pid}")
+            a, b = sorted((find(old), find(w)))
+            if a != b:
+                parent[b] = a
+        if P.channel_of(pid):
+            chan["ports"] += 1
+            chan["bits"] += k
+    ends = {e: find(w) for e, w in ends.items()}
+    return ends, {w: width[w] for w in set(ends.values())}, chan
+
+
+def reset_spine_nets(P, bound):
+    """connectivity of the bound-only reset-spine pins (reset_spine_pins): the plan declares the pins, only the bound
+    die top says what joins them.  -> ({inst: {port: [wire or None per bit]}}, [wire names], pins left unconnected)."""
+    import abut_netlist as AN
+    sites = {}
+    rows = {}
+    for n, p in sorted(P.parts.items()):
+        tn = p["type"]
+        if tn not in sites:
+            sites[tn] = [(name, re.match(r"(.*)\[(\d+)\]$", name)) for name, *_ in gen_phys.reset_spine_pin_sites(P, tn)]
+        for name, m in sites[tn]:
+            rows[n, m.group(1), int(m.group(2))] = (bound.bit(sv(n), name) if bound is not None else None)
+    nets = defaultdict(list)
+    for key, b in rows.items():
+        if b is not None and b[0] != "const":
+            nets[b].append(key)
+    conns, wires = defaultdict(dict), []
+    for i, (b, keys) in enumerate(sorted((b, k) for b, k in nets.items() if len({q[0] for q in k}) > 1)):
+        w = f"rsp_{i}_{re.sub(r'[^A-Za-z0-9_]', '_', b[0])}"
+        wires.append(w)
+        for n, port, bit in keys:
+            conns[n].setdefault(port, {})[bit] = w
+    used = sum(len(v) for ports in conns.values() for v in ports.values())
+    out = {}
+    for n, ports in conns.items():
+        for port, bits in ports.items():
+            width = 1 + max(k[2] for k in rows if k[0] == n and k[1] == port)
+            seq = [bits.get(k) for k in range(width)]
+            if any(q is None for q in seq):          # a bit with no die net keeps its own dangling wire
+                for k, q in enumerate(seq):
+                    if q is None:
+                        seq[k] = f"rsp_open_{sv(n)}_{port}_{k}"
+                        wires.append(seq[k])
+            out.setdefault(n, {})[port] = seq
+    return out, wires, len(rows) - used
+
+
+def route_netlist(P, type_bits, channel_nets=True, landing_infra=False, reset_infra=False, form=None, bound=None,
+                  start_infra=True, spine_infra=True):
+    """die route netlist, arst_n on the reset spine.  form (route_form):
+    `abut` (default): port_nets() -- the plan's die connectivity; touching pins are one net (die_trial checks the pin
+    geometry of the written kit against it, abut_netlist), die wire only where pins do not touch (channels, infra);
+    channel_nets=False drops the channel ports.  Returns (verilog, ft bits connected).
+    `ft_slots` (the form before 12-01, kept selectable): every instance's ft slots S_i[b] -> S_o[b] joined (one net
+    per bit) and only the planned channel ports join instances: a die wire across each block, neighbours' touching pins
+    on separate nets -- NOT the bound netlist.  type_bits {type: {bus: nbits}} from the plan pins.
     INFRA-FIRST-QC-R21 (NUMBER-CHECK-QC-R20): every partition<->partition port that crosses a planned die channel
     (channel_ports) joins its src bus pin to its dst bus pin per bit, so the die GRT routes the hop across the channel
     (before R21 these were counted as abutted and left out of the GRT netlist).  When an end of the port is an ft slot
@@ -4990,17 +5263,45 @@ def route_netlist(P, type_bits, channel_nets=True, landing_infra=False, reset_in
     reset = None
     if reset_infra:
         import reset_route
-        reset = reset_route.network(P)
-    provisional = landing['provisional'] if landing else []
-    v = [f"module {sv(P.name)}_route ({', '.join(['rst_n']+provisional)});", "  input rst_n;"]
-    if landing:
-        v += [f'  input {name};' for name in landing['boundary_inputs']]
-        v += [f'  output {name};' for name in landing['boundary_outputs']]
-    if landing:
-        v += [f'  wire {name};' for name in landing['wires']]
-        v += [f'  assign {name} = {wire};' for name,wire in sorted(landing['boundary_aliases'].items())]
-    if reset:
-        v += [f'  wire {name};' for name in reset['wires']]
+        reset = reset_route.network(P) if start_infra else reset_route.network(P, start=False)
+    if route_form(form) == "abut":
+        ends, width, chan = port_nets(P, type_bits)
+        if not channel_nets:
+            drop = {f"w_{sv(c[0])}" for c in channel_ports(P)}
+            ends = {e: w for e, w in ends.items() if w not in drop}
+            width = {w: k for w, k in width.items() if w not in drop}
+            chan = dict(ports=0, bits=0)
+        route_netlist.channel = dict(ports=chan["ports"], bits=chan["bits"], new_net_bits=chan["bits"],
+                                     ft_joined_bits=0)
+        smod = standin_module_names(P)
+        wired = defaultdict(dict)
+        for (part, bus), w in ends.items():
+            wired[part][bus] = w
+        spine, spine_wires, spine_open = reset_spine_nets(P, bound) if reset_infra and spine_infra else ({}, [], 0)
+        route_netlist.reset_spine = dict(connected_ports=sum(len(v) for v in spine.values()), pins_unconnected=spine_open,
+                                         bound=bound is not None)
+        v = _route_head(P, landing, reset)
+        v += [f"  wire {w};" for w in spine_wires]
+        v += [f"  wire [{k - 1}:0] {w};" for w, k in sorted(width.items())]
+        insts, nft = [], 0
+        for n, p in sorted(P.parts.items()):
+            tn = p["type"]
+            infra = dict(landing['bindings'].get(n, {})) if landing else {}
+            rst = reset["bindings"][n] if reset else {"arst_n": "rst_n"}
+            twice = sorted(set(wired[n]) & ({q.split("[")[0] for q in infra} | set(rst)))
+            if twice:
+                raise ValueError(f"route_netlist: {n}: pins bound by a plan port and by die infra: {twice[:4]}")
+            nft += sum(min(type_bits[tn].get(s_["name"] + "_i", 0), type_bits[tn].get(s_["name"] + "_o", 0))
+                       for s_ in P.types[tn].get("ft_slots", []) or []
+                       if s_["name"] + "_i" in wired[n] or s_["name"] + "_o" in wired[n])
+            conns = [f".{pin}({wire})" for pin, wire in sorted(rst.items())]
+            conns += [f".{bus}({w})" for bus, w in sorted(wired[n].items())]
+            conns += [f'.{pin}({wire})' for pin, wire in sorted(infra.items())]
+            conns += [f".{port}({seq[0] if len(seq) == 1 else '{' + ', '.join(reversed(seq)) + '}'})"
+                      for port, seq in sorted(spine.get(n, {}).items())]
+            insts.append(f"  {smod[tn]} {sv(n)} ({', '.join(conns)});")
+        return "\n".join(v + insts + _route_monitors(landing, reset) + ["endmodule"]) + "\n", nft
+    v = _route_head(P, landing, reset)
     insts, nft = [], 0
     smod = standin_module_names(P)
     width, ftw, slots = {}, {}, {}
@@ -5077,11 +5378,7 @@ def route_netlist(P, type_bits, channel_nets=True, landing_infra=False, reset_in
             conns.append(f".{sname}_o({find(w)})")
             nft += k
         insts.append(f"  {smod[tn]} {sv(n)} ({', '.join(conns)});")
-    if landing:
-        for inst, relay in sorted(landing.get('monitor_relays', {}).items()):
-            conns = ', '.join(f'.{pin}({wire})' for pin, wire in sorted(relay['bindings'].items()))
-            insts.append(f'  {landing_route.MONITOR_MACROS[relay["form"]]} {inst} ({conns});')
-    v += insts + ["endmodule"]
+    v += insts + _route_monitors(landing, reset) + ["endmodule"]
     return "\n".join(v) + "\n", nft
 
 
@@ -5514,7 +5811,7 @@ def place_lines(P):
             for n, p in sorted(P.parts.items())]
 
 
-def grt_tcl(P, out, coarse, lefs, reserve, adjust, monitor_relays=None):
+def grt_tcl(P, out, coarse, lefs, reserve, adjust, monitor_relays=None, start_anchors=None, reset_relays=None):
     W, H = P.W, P.H
     t = [f"# GENERATED by tools/die_plan/die_trial.py: die global route on abstracts, die {P.name}.",
          "set t0 [clock seconds]",
@@ -5533,6 +5830,13 @@ def grt_tcl(P, out, coarse, lefs, reserve, adjust, monitor_relays=None):
 
         for inst, relay in sorted(monitor_relays.items()):
             x, y = monitor_route_origin(relay)
+            t.append(f'ot_place {inst} {gen_phys._um(x)} {gen_phys._um(y)} R0')
+    for inst, a in sorted((start_anchors or {}).items()):
+        t.append(f"ot_place {inst} {gen_phys._um(a['rect_um'][0])} {gen_phys._um(a['rect_um'][1])} R0")
+    if reset_relays:
+        from reset_route import relay_origin
+        for inst, relay in sorted(reset_relays.items()):
+            x, y = relay_origin(relay)
             t.append(f'ot_place {inst} {gen_phys._um(x)} {gen_phys._um(y)} R0')
     t.append("puts \"OT_T placed [expr {[clock seconds]-$t0}]\"")
     t.append("source /work/grt/obs.tcl")
@@ -6130,13 +6434,15 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
               tree_form="htree", tree_opts=None, slice_spine=False, spine_top_leaf_um=50.0, slice_rows=None, tap_pad=None,
               clock_rc="ndr", slice_balance=False, region_dme=False, region_dme_only=None, region_dme_early=None,
               region_dme_early_ff=None, region_dme_snake=None, clock_cell="buf", region_dme_early_mode="hang",
-              cell_paths=False, region_dme_early_merge_only=None, rep_actual_max=None, landing_infra=False, reset_infra=False,
-              cut_abstracts=None, cut_max_boxes=None):
+              cell_paths=False, region_dme_early_merge_only=None, rep_actual_max=None, landing_infra=None, reset_infra=None,
+              cut_abstracts=None, cut_max_boxes=None, route_netlist_form=None, bound_top=None):
     _kit_stage("plan load")
+    netlist_form = route_form(route_netlist_form)
     raw = S.load(plan_path)
     P = S.Plan(raw, Path(plan_path))   # plan-relative sidecars (core pins_file of the reset wavefront; as claude/die-proto-1025@bd51e6310)
     import plan_inputs
     plan_inputs.check(P)   # HEAD-CROSSING-1119: every relative plan input (core pins_file, native census) named up front
+    landing_infra, reset_infra = infra_default(P, netlist_form, landing_infra, reset_infra)
     landing = None
     if landing_infra:
         import landing_route
@@ -6253,11 +6559,20 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
     reserve = reserve_rects(segs, leaf_legs, P)
     # grt
     _kit_stage("grt netlist")
-    rv, nft = route_netlist(P, type_bits, landing_infra=landing_infra, reset_infra=reset_infra)
+    bound = None
+    if bound_top and netlist_form == "abut":
+        import abut_netlist
+        bound = abut_netlist.Top(Path(bound_top).read_text())
+    rv, nft = route_netlist(P, type_bits, landing_infra=landing_infra, reset_infra=reset_infra, form=netlist_form,
+                            bound=bound)
+    if netlist_form == "abut" and reset_infra:
+        meta["reset_spine"] = dict(route_netlist.reset_spine)
     if reset_infra:
         import reset_route
         reset_net = reset_route.network(P)
         (out / 'grt/reset_network.json').write_text(json.dumps(reset_net, indent=1))
+        if reset_net.get('die_relays'):
+            (out / 'abstracts' / 'reset_die_relays.lef').write_text(reset_route.relay_lef())
         meta['reset_infra'] = {key: reset_net[key] for key in
                                ('root','max_release_cycles','max_hop_um','raw_loads','scope')}
     if landing_infra:
@@ -6275,13 +6590,25 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
         (out / 'grt' / 'landing_monitor_relays.json').write_text(json.dumps(monitors, indent=1) + '\n')
         meta['landing_infra']['monitor_route_anchors'] = len(monitors)
         meta['landing_infra']['monitor_scope'] = 'route-only access anchors; actual timed relay cells and PDN required'
+    anchors = landing.get('start_anchors', {}) if landing else {}
+    if anchors:
+        (out / 'abstracts' / 'landing_start_anchors.lef').write_text(landing_route.start_route_lef(anchors.values()))
+        (out / 'grt' / 'landing_start_anchors.json').write_text(json.dumps(anchors, indent=1) + '\n')
+        meta['landing_infra'].update(start_route_anchors=len(anchors), start_edges=landing['start_edges'],
+            qualification='START provider imported as route-only anchors; stage cells, their clock taps (t_st_*), PDN and '
+                          'block site reservations are separate gates')
     (out / "grt" / "route.v").write_text(rv)
     (out / "grt" / "tracks.tcl").write_text(coarse_tracks(P, coarse))
     ftf = sorted({t.get("ft_track_frac", 0.25) for t in P.types.values()})
     ca = P.layer_budget.get("cut_avail", {"M8": 0.6, "M9": 0.6})
     adjust = [(L, round(1 - ftf[0], 3)) for L in ("M4", "M5", "M6", "M7")] + \
              [(L, round(1 - ca.get(L, 0.6), 3)) for L in ("M8", "M9")]
-    (out / "grt" / "grt.tcl").write_text(grt_tcl(P, out / "grt", coarse, [*lefs, leaf] if monitors else lefs, reserve, adjust, monitor_relays=monitors))
+    reset_relays = reset_net.get('die_relays') if reset_infra else None
+    extra_lefs = (([leaf] if monitors else []) + (['landing_start_anchors.lef'] if anchors else [])
+                  + (['reset_die_relays.lef'] if reset_relays else []))
+    (out / "grt" / "grt.tcl").write_text(grt_tcl(P, out / "grt", coarse, [*lefs, *extra_lefs], reserve, adjust,
+                                                 monitor_relays=monitors, start_anchors=anchors,
+                                                 reset_relays=reset_relays))
     meta["grt"] = dict(ft_bits=nft, ft_slot_instances=len(ft_nets(P)), reset_taps=len(P.parts),
                        adjust=dict(adjust), coarse_m123_um=coarse, gcell_um=GCELL_UM, clock_reserve_rects=len(reserve),
                        pg_stripes=len(pg_stripes(P)))
@@ -6307,6 +6634,11 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
     meta["grt"]["channel_seam_bits"] = chan_bits
     meta["grt"]["channel_nets"] = dict(route_netlist.channel)
     meta["grt"]["abutted_pin_check"] = abutted_pin_check(P)
+    meta["grt"]["route_netlist"] = netlist_form
+    if netlist_form == "abut":      # DIE-INTEG NETLIST: pin geometry of the written kit = the netlist (and the bound top)
+        _kit_stage("abutment netlist check")
+        meta["grt"]["netlist_check"] = netlist_gate(P, type_bits, out, rv, bound_top,
+                                                    landing_infra=landing_infra, reset_infra=reset_infra)
     if meta["grt"]["channel_nets"]["bits"] != chan_bits:
         raise SystemExit(f"die_trial kit: route.v channel nets {meta['grt']['channel_nets']} != {chan_bits} channel bits")
     grt = logged_stages([("/usr/bin/time -v openroad -no_init -threads 16 -exit /work/grt/grt.tcl",
@@ -6910,6 +7242,13 @@ def main(argv=None):
     k.add_argument("--rep-reach-report", default=None, metavar="FILE",
                    help="with --rep-reach-max: do not stop at the first leg without a legal placement within reach; "
                         "append each one to FILE (JSON lines) and keep its default chain. Default off = fail closed")
+    k.add_argument("--bay-maps", default=None, metavar="DIR",
+                   help="CLKBAY opt-in: ot_clock_bay_map/1 files (clock_free_bays.py): in a mapped partition type a die clock "
+                        "cell sits only on a free bay of that routed view, one per bay per instance, reach evaluated on the "
+                        "chosen site; types without a map unchanged")
+    k.add_argument("--clock-row-sites", action="store_true",
+                   help="CLKBAY opt-in: every die clock cell inside an unmapped partition sits on the block's site / row grid "
+                        "(matching rail polarity), so clock.reserved_sites_um windows hold it")
     k.add_argument("--rep-actual-max", type=float, default=None, metavar="UM",
                    help="opt-in: reject actual cell-to-cell and final-tap Manhattan hops over UM after legal snapping; "
                         "write actual_reach.json, default off; re-run clock_reach.py after any later clock overlay")
@@ -7092,10 +7431,14 @@ def main(argv=None):
                         "clears the die M8 PG stripes by the 5-track clock footprint (legacy: M9 0.04 pins at the pin x, "
                         "which may lie under a die M9 PG stripe)")
     k.add_argument("--island-margin-um", type=float, default=ISLAND_MARGIN_UM)
-    k.add_argument("--reset-infra", action="store_true",
+    k.add_argument("--reset-infra", action=argparse.BooleanOptionalAction, default=None,
                    help="Export native registered reset output pins and real neighbor wavefront nets; raw reset "
                         "connects only to the one existing root partition. No physical timing qualification.")
-    k.add_argument("--landing-infra", action="store_true",
+    k.add_argument("--route-netlist", choices=ROUTE_NETLIST_FORMS, default=None,
+                   help="die route netlist form (default OT_ROUTE_NETLIST or abut: touching pins one net, checked "
+                        "against the pin geometry; ft_slots = the form before 12-01)")
+    k.add_argument("--bound-top", help="abut form: the bound die top (<die>_bound_top.sv) the route netlist must match")
+    k.add_argument("--landing-infra", action=argparse.BooleanOptionalAction, default=None,
                    help="Opt-in scalar landing clock/control pins and real edge connectivity in the route target. "
                         "START boundary inputs remain explicitly provisional until actual infrastructure import.")
     k.add_argument("--tap-pad", help="DIE-KV-5 opt-in (12.8 plan-computed per-tap sizing): JSON {\"pad\": {tap port: n}} -> n "
@@ -7129,6 +7472,16 @@ def main(argv=None):
     e.add_argument("--cells", default="b*", help="get_cells glob, e.g. 'ck_*' or '{b* r* p*}'")
     e.add_argument("--prefix", default="", help="instance prefix in the routed design (e.g. ck_)")
     e.add_argument("--tap-slew", action="store_true")
+    n = sub.add_parser("route-netlist", help="regenerate grt/route.v of an existing kit from its plan into a new dir "
+                                             "(+ abutment netlist check)")
+    n.add_argument("plan")
+    n.add_argument("--kit", required=True)
+    n.add_argument("--out", required=True)
+    n.add_argument("--bound-top")
+    n.add_argument("--route-netlist", choices=ROUTE_NETLIST_FORMS, default=None)
+    n.add_argument("--landing-infra", action=argparse.BooleanOptionalAction, default=None,
+                   help="default: as the kit was built")
+    n.add_argument("--reset-infra", action=argparse.BooleanOptionalAction, default=None)
     a = ap.parse_args(argv)
     global DME_ACTUAL_MAX_UM, DME_ACTUAL_MAX_REGION
     DME_ACTUAL_MAX_UM = getattr(a, "region_dme_actual_max", None)
@@ -7284,17 +7637,26 @@ def main(argv=None):
             tot[v.parent.name] = n
         print(json.dumps(dict(cell=die_sta.bhold_cell(a.tol_ps), types=len(tot), input_bits=sum(tot.values())), indent=1))
         return 0
+    if a.cmd == "route-netlist":
+        rec = regen_route_netlist(a.plan, a.kit, a.out, a.bound_top, a.landing_infra, a.reset_infra, a.route_netlist)
+        print(json.dumps(rec, indent=1))
+        return 0
     if a.cmd == "kit":
         globals()["BAND_SHARE_FORM"] = a.band_share_form
         globals()["TAP_PIN_SNAP"] = a.snap_tap_pins
         globals()["TAP_PIN_PG_CLEAR"] = a.tap_pins_pg_clear
         globals()["STAMPED_TREE_JSON"] = a.tree_json
+        if a.bay_maps:
+            import clock_free_bays
+            globals()["BAY_MAPS"] = clock_free_bays.load_maps(a.bay_maps)
+        globals()["ROW_SITES"] = a.clock_row_sites
         import plan_inputs
         plan_inputs.set_roots(a.plan_root)
         m = write_kit(a.plan, a.out, a.views, a.leaf_um, a.rep_um, a.coarse_um, a.density, a.island_sites,
                       a.island_margin_um, full_depth=a.htree_full_depth, site_legal=a.tree_site_legal,
                       site_slide=a.tree_site_slide, regions=a.region_trees, landing_infra=a.landing_infra,
                       reset_infra=a.reset_infra, cut_abstracts=a.cut_abstracts_under_clock, cut_max_boxes=a.cut_max_boxes,
+                      route_netlist_form=a.route_netlist, bound_top=a.bound_top,
                       tree_form=a.tree_form,
                       tree_opts={**{k: float(v) for k, v in (o.split("=") for o in a.tree_opt)},
                                  **({"feed": a.feed} if a.tree_form in ("link_fishbone", "link_htree") else {})},

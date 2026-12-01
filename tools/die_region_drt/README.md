@@ -35,11 +35,21 @@ them no standard-cell pin of the die clock has an access point (DRT-0073). Both 
 `run.sh` also writes router-gcell guides (below). The M1 access guides of the die GRT move to M3 (same direction), so
 that DRT's bottom routing layer can stay M2 (DRT-0155 for M1 guides below it; DRT-0218 if they are lifted to M2).
 
-## Abutted feedthrough pins
+## Abutted pins
 
-`die_trial.route_netlist` gives each block feedthrough its own net; neighbouring blocks' feedthrough pins touch at the
-shared face. Detailed route joins nets whose pin shapes touch on one layer (same wire on silicon) and prints the counts
-(`DRD(_PREP) abutted nets`; `driver_pairs` = two outputs touching, a plan defect to report).
+Pins of two blocks that touch on one layer are one wire on silicon and are ONE net of the die route netlist
+(`die_trial` route form `abut`, the default: connectivity from the plan ports, checked against the pin geometry of the
+written kit and, with `--bound-top`, against the bound die top; `die_plan/abut_netlist.py`). OpenROAD global and
+detailed route give such nets no wire (`isConnectedByAbutment`). `prep` / `cut` refuse touching pins on different nets
+(`DRD_FAIL`); window cuts drop abutted nets that cross the window edge (nothing to route) and the full-route census
+counts them as `abutted`, not as unrouted. Kits of the old `ft_slots` form (one net per block feedthrough, S_i and S_o
+joined across the block: NOT the bound netlist) route only with `DRD_ABUT_MERGE=1 bash <run>/run.sh`, as a diagnostic.
+
+Rebuild the route netlist of an existing kit (abstracts and placements kept):
+
+```
+python3 tools/die_plan/die_trial.py route-netlist PLAN --kit <kit> --out <new kit> [--bound-top <die>_bound_top.sv]
+```
 
 ## Clock cells under blocks
 

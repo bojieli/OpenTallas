@@ -145,6 +145,8 @@ def build(out: Path, lu: int, ls: int, xu: int, xs: int, define: str | None, qfd
           physical_defines: tuple[str, ...] = ()) -> Path:
     defines = (*physical_defines, define) if define else physical_defines
     suffix = "".join(f"_{item}" for item in defines)
+    if len(suffix) > 120:
+        suffix = "_d" + hashlib.sha256(suffix.encode()).hexdigest()[:16]
     obj = out / f"obj_u{lu}_s{ls}_xu{xu}_xs{xs}{'_qfd' if qfd else ''}{suffix}"
     h = out / "harness.cpp"
     h.write_text('#include "Vtb_coll_tp8_static.h"\n#include "verilated.h"\n'
@@ -182,6 +184,9 @@ def main():
     ap.add_argument("--xr-pipe", action="store_true", help="OT_TP8S_XRPIPE: stage after the cross fold (+1 cycle, reduce only)")
     ap.add_argument("--xe-pre", action="store_true", help="OT_TP8S_XEPRE (needs --xr-pipe): per-slice (e & v) register before the OR (0 cycles)")
     ap.add_argument("--rd-pipe", action="store_true", help="OT_TP8S_RDPIPE (needs --sring-io-regs): tag-check operand registers (+1 cycle on f_md only) + per-slice gather select registers (0 cycles)")
+    ap.add_argument("--physical-define", action="append", default=[],
+                    help="extra opt-in RTL define, repeatable (QC-TIMING-COLL timing copies OT_TP8S_ODSEL / WDSEL / RDQREG / "
+                         "REDREP / PEREP / PFNAN: 0 cycles, so the compiled schedule is unchanged)")
     a = ap.parse_args()
     a.out = a.out.resolve()
     a.out.mkdir(parents=True, exist_ok=True)
@@ -209,6 +214,7 @@ def main():
         if not a.sring_io_regs:
             ap.error("--rd-pipe needs --sring-io-regs")
         defines += ("OT_TP8S_RDPIPE",)
+    defines += tuple(a.physical_define)
     exe = build(a.out, a.latu, a.lats, a.xu, a.xs, a.mutant_define, a.qfd, defines)
     bad, records = [], []
     for i, (name, nmsg, words, mk, kind, extra) in enumerate(cases):

@@ -16,6 +16,7 @@ monitor nets and no forwarded clocks.  This tool rebuilds, inside an existing di
 
     head_die_grt_real.py PLAN.json TOP.sv KITDIR [--estimate-only] --report OUT.json
 """
+import os
 import argparse
 import collections
 import json
@@ -111,9 +112,10 @@ def main(argv=None):
                     continue
                 net = f"{expr}[{b}]" if w > 1 else expr
                 members[net].append((inst, pn))
-    # in-partition ft feedthrough joins (die_trial.route_netlist model: S_i[b] and S_o[b] are one route)
+    # die_trial's old `ft_slots` model only (OT_ROUTE_NETLIST=ft_slots): S_i[b] and S_o[b] joined into one die route.
+    # The default is the die top's own connectivity: the S_i -> S_o path is inside the block (DIE-INTEG NETLIST 12-01).
     nft = 0
-    for n, p in P.parts.items():
+    for n, p in (P.parts.items() if os.environ.get("OT_ROUTE_NETLIST") == "ft_slots" else ()):
         tn = p["type"]
         for s_ in P.types[tn].get("ft_slots", []) or []:
             b = 0

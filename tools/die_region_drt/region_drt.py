@@ -767,10 +767,13 @@ def touching_groups(shapes):
     return [sorted(g | {r}) for r, g in sorted(groups.items())], st
 
 
-def merge_abutted_nets(odb, block):
-    """The die route netlist gives every block feedthrough its own net, and neighbours' feedthrough pins touch at the
-    shared face: one wire on silicon, two nets in the database -> unfixable EOL / short markers between the pin shapes
-    (HEAD cong window 2026-12-01: 2478 of 2494).  Join them (terminals and guides).  The GRT netlist is unchanged."""
+def check_abutted_nets(odb, block, merge=None):
+    """pins of two blocks that touch on one layer are one wire on silicon, so they must be ONE net of the die route
+    netlist (die_trial route form `abut`, which checks this when it writes the kit).  Touching pins on different nets
+    are an ERROR here.  DRD_ABUT_MERGE=1 = only for kits of the old `ft_slots` form (every block feedthrough on its own
+    net): join those nets (terminals and guides) as before; such a route is not the bound netlist."""
+    if merge is None:
+        merge = os.environ.get('DRD_ABUT_MERGE') == '1'
     shapes = []
     for n in block.getNets():
         if n.isSpecial() or n.getName().startswith('ck_') or n.getSigType() in ('POWER', 'GROUND'):
@@ -791,6 +794,11 @@ def merge_abutted_nets(odb, block):
                                    b.xMin() + max(ax, cx), b.yMin() + max(ay, cy), n.getName(),
                                    str(it.getMTerm().getIoType())))
     groups, st = touching_groups(shapes)
+    if groups and not merge:
+        raise SystemExit(f"DRD_FAIL: touching pins on different nets: {st['touching_pairs']} pin pairs in {len(groups)} "
+                         f"net groups ({st['driver_pairs']} output-output), e.g. {[g[:4] for g in groups[:5]]}: rebuild "
+                         "the die kit with the `abut` route netlist (die_trial route-netlist); DRD_ABUT_MERGE=1 only "
+                         "for a diagnostic route of an old ft_slots kit")
     gone = 0
     for names in groups:
         root = block.findNet(names[0])
@@ -832,7 +840,7 @@ def prep():
     dbu = block.getDbUnitsPerMicron()
     restore_pin_tracks(odb, block, db.getTech(), dbu)
     g = int(round(DRT_GCELL * dbu))
-    print('DRD_PREP abutted nets', json.dumps(merge_abutted_nets(odb, block)), flush=True)
+    print('DRD_PREP abutted nets', json.dumps(check_abutted_nets(odb, block)), flush=True)
     set_gcell_grid(odb, block, g)
     print('DRD_PREP clock reservation obstructions removed', drop_clock_reservations(odb, block), flush=True)
     tech = db.getTech()
@@ -886,7 +894,7 @@ def cut():
     print('DRD clock reservation obstructions removed', drop_clock_reservations(odb, block), flush=True)
     print('DRD clock rule', json.dumps(apply_clock_ndr(odb, block, tech, reg.get('clock_ndr') or 'footprint')),
           flush=True)
-    print('DRD abutted nets', json.dumps(merge_abutted_nets(odb, block)), flush=True)
+    print('DRD abutted nets', json.dumps(check_abutted_nets(odb, block)), flush=True)
     layers = {l.getName(): l for l in tech.getLayers() if l.getType() == 'ROUTING'}
     hdir = {n: l.getDirection() == 'HORIZONTAL' for n, l in layers.items()}
     lvl = {n: l.getRoutingLevel() for n, l in layers.items()}
@@ -924,7 +932,7 @@ def cut():
     # an intruder (a block crossing the window edge -- e.g. a 12 mm tall KV column) keeps its in-window pins as fixed
     # terminals and its in-window body as obstructions on its OBS layers (the qwen guided cut grew the region to the
     # whole instance, which for a die-height column is the whole die height)
-    stats = dict(guided=0, projected=0, nets=0, special_skipped=0, guides_kept=0, guides_clipped=0, guides_dropped=0,
+    stats = dict(abutted_nets=0, guided=0, projected=0, nets=0, special_skipped=0, guides_kept=0, guides_clipped=0, guides_dropped=0,
                  no_track=0, track_blocked=0, guides_floating=0, nets_bbox_guide=0, guides_lifted=0,
                  intruder_pins=0, internal_nets=0, boundary_nets=0, unroutable_single_terminal=0,
                  unroutable_boundary=0)
@@ -1146,6 +1154,13 @@ def cut():
             continue
         if net.isSpecial():
             stats['special_skipped'] += 1
+            continue
+        if net.isConnectedByAbutment():     # one wire by touching pins: nothing to route, no edge terminal
+            stats['abutted_nets'] += 1
+            for g in list(net.getGuides()):
+                odb.dbGuide_destroy(g)
+            if len(inn) < 2:
+                dead.add(nm)
             continue
         nets_seen.add(nm)
         stats['nets'] += 1
@@ -1524,7 +1539,7 @@ S() {{ echo "$(date '+%F %T %Z') $*" >> STATUS.log; }}
 S start
 mkdir -p libs; {libs_sh} {lat}
 ln -f {a.ckpt} ckpt_grt.odb 2>/dev/null || cp -f {a.ckpt} ckpt_grt.odb
-[ -s region.odb ] || {{ {run('cut', 'openroad -python -exit /work/region_drt.py', a.mem, 8).replace('docker run', 'docker run -e DRD_IN=/work/ckpt_grt.odb -e DRD_OUT=/work/region.odb -e DRD_REGION_JSON=/work/region.json')}; }}
+[ -s region.odb ] || {{ {run('cut', 'openroad -python -exit /work/region_drt.py', a.mem, 8).replace('docker run', 'docker run -e DRD_ABUT_MERGE=${{DRD_ABUT_MERGE:-0}} -e DRD_IN=/work/ckpt_grt.odb -e DRD_OUT=/work/region.odb -e DRD_REGION_JSON=/work/region.json')}; }}
 rm -f ckpt_grt.odb
 [ -s region.odb ] || {{ S cut FAILED; exit 1; }}
 CLK() {{ {run('clk', 'openroad -python -exit /work/region_drt.py', a.mem, 8).replace('docker run', f'docker run -e DRD_CLK=/work/routed.odb -e DRD_CLK_OUT=/work/clock_ndr.json -e DRD_CLK_NDR={a.clock_ndr}')}; }}
@@ -1586,14 +1601,16 @@ if {{![file exists /work/drt_drc.rpt]}} {{ puts OT_NO_ROUTE; exit 1 }}
 step write_odb {{ write_db /work/routed.odb }}
 step write_def {{ write_def /work/routed.def }}
 step census {{
-  set n 0; set open 0; set fh [open /work/unrouted_nets.txt w]
+  set n 0; set open 0; set ab 0; set fh [open /work/unrouted_nets.txt w]
   foreach net [[ord::get_db_block] getNets] {{
     if {{[$net isSpecial] || [llength [$net getITerms]] + [llength [$net getBTerms]] < 2}} continue
+    if {{[$net getWire] eq "NULL" && [$net isConnectedByAbutment]}} {{ incr ab; continue }}
     incr n
     if {{[$net getWire] eq "NULL"}} {{ incr open; puts $fh [$net getName] }}
   }}
-  close $fh; puts "OT_NETS routable=$n without_wire=$open"
+  close $fh; puts "OT_NETS routable=$n without_wire=$open abutted=$ab"
 }}
+suppress_message GRT 241
 step wl_drt {{ report_wire_length -net * -detailed_route -file /work/wl_drt.csv }}
 """
     if rcx:
@@ -1653,7 +1670,7 @@ if [ ! -s ck/ckpt_grt.odb ]; then
 fi
 [ -s ck/ckpt_grt.odb ] && grep -qx OT_CKPT ck/combo.log || {{ S ckpt FAILED; tail -5 ck/combo.log; exit 2; }}
 if [ ! -s ck/ckpt_drt.odb ]; then
-  D prep 8 -e DRD_PREP=/work/ck/ckpt_grt.odb -e DRD_OUT=/work/ck/ckpt_drt.odb -e DRD_GCELL_UM={DRT_GCELL} -e DRD_CLK_NDR={a.clock_ndr} -v $(pwd):/work -w /work {a.image} bash -lc "source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; openroad -python -exit /work/region_drt.py > /work/ck/prep.log 2>&1; rc=\\$?; chmod -R a+rwX /work; exit \\$rc"
+  D prep 8 -e DRD_ABUT_MERGE=${{DRD_ABUT_MERGE:-0}} -e DRD_PREP=/work/ck/ckpt_grt.odb -e DRD_OUT=/work/ck/ckpt_drt.odb -e DRD_GCELL_UM={DRT_GCELL} -e DRD_CLK_NDR={a.clock_ndr} -v $(pwd):/work -w /work {a.image} bash -lc "source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; openroad -python -exit /work/region_drt.py > /work/ck/prep.log 2>&1; rc=\\$?; chmod -R a+rwX /work; exit \\$rc"
   S prep rc=$?
 fi
 grep -q DRD_PREP_DONE ck/prep.log || {{ S prep FAILED; tail -20 ck/prep.log; exit 2; }}

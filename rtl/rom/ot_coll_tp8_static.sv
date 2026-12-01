@@ -33,6 +33,14 @@
 //   fault_code[4] calendar conflict (command while the slot sequencer is busy, words 0, S-ring/SerDes slot or output
 //                 slot claimed by a reduce and a gather in the same cycle, gather hold overwritten)
 // The rank is strapped (pkg_s / die_ps, one pin flop each): ONE master for all 8 compute dies.
+// QC-TIMING-COLL 12-01 timing copies (all opt-in, off by default, every one 0 added cycles; coll_core GRT -383.88 ps):
+//   OT_TP8S_ODSEL  (needs ODPRE) one output-mux select register per 32 bits instead of tfv_q[slice] -> 128 bits
+//   OT_TP8S_WDSEL  one S-ring/SerDes write-data select register pair (tcv, gd) per 32 bits instead of per 128
+//   OT_TP8S_RDQREG P/R ring: macro read issued one cycle earlier, registered per bank on the macro clock before the
+//                  bank select (needs OFF >= 4): macro clk->Q drives one flop, same word in the same cycle
+//   OT_TP8S_REDREP the package-fold red_in valid is a 2-flop copy per fold slice, fed from the token one stage early
+//   OT_TP8S_PEREP  package-fold error: one (e & v) flop per slice, ORed at the sticky fault (replaces flop pe_q)
+//   OT_TP8S_PFNAN  package-fold error select registered per 32 bits; the NaN override is applied after pf_q
 // Negative controls (bench only): OT_TP8S_MUT_OWNER (owner ignores the die strap; a uniform parity swap is an
 // equivalent mutant, results stay exact), OT_TP8S_MUT_GATHER (die sends
 // hi before lo), OT_TP8S_MUT_RANK (cross fold ranks 1 and 2 swapped), OT_TP8S_MUT_RLAT (R ring read one cycle early).
@@ -176,7 +184,12 @@ module ot_coll_tp8_static #(
     assign up_valid = upv_q;
     assign up_rec   = uprec_q;
     wire [PW-1:0] pr_rd;
-    ot_coll_static_ring #(.OFF(LU + 2)) u_pring (.clk(clk), .mem_ck(CCLK ? {clk_mem[1:0],clk_mem[1:0]} : {4{clk}}), .rs_n(rs_p), .wd(ir_q), .rd(pr_rd));
+`ifdef OT_TP8S_RDQREG
+    localparam integer RDQ_REG = 1;
+`else
+    localparam integer RDQ_REG = 0;
+`endif
+    ot_coll_static_ring #(.OFF(LU + 2), .RREG(RDQ_REG)) u_pring (.clk(clk), .mem_ck(CCLK ? {clk_mem[1:0],clk_mem[1:0]} : {4{clk}}), .rs_n(rs_p), .wd(ir_q), .rd(pr_rd));
     // schedule token A -> B (LU + 2 edges): {v, mode, last, parity}
     localparam integer DAB = LU + 2;
     reg [4*DAB-1:0] tab;
@@ -225,10 +238,27 @@ module ot_coll_tp8_static #(
         always @(posedge clk) if (tbv_r[gr]) begin lo_q[gr*128 +: 128] <= lo[gr*128 +: 128]; hi_q[gr*128 +: 128] <= hi[gr*128 +: 128]; end
     end endgenerate
     always @(posedge clk or negedge rs_p) if (!rs_p) red_q <= 1'b0; else red_q <= own_b;
+    wire [NS-1:0] red_s;
+`ifdef OT_TP8S_REDREP
+    // red_in of a fold slice = a copy of red_q in two flops (the fold slices are up to 1 mm from the token): the first
+    // flop takes the token one stage early (tab stage DAB - 2, which becomes tb_* next edge), so red_s(t) = red_q(t).
+`ifdef OT_TP8S_MUT_OWNER
+    wire own_pre = tab[4*(DAB-1)-1] && !tab[4*(DAB-1)-2] && (tab[4*(DAB-1)-4] == 1'b0);
+`else
+    wire own_pre = tab[4*(DAB-1)-1] && !tab[4*(DAB-1)-2] && (tab[4*(DAB-1)-4] == DI);
+`endif
+    wire [NS-1:0] red_m;
+    generate for (gr = 0; gr < NS; gr = gr + 1) begin : g_red
+        ot_coll_rep_reg #(.W(1), .ID(144 + gr), .RST(1)) u_r1 (.clk(clk), .rst_n(rs_p), .d(own_pre), .q(red_m[gr]));
+        ot_coll_rep_reg #(.W(1), .ID(148 + gr), .RST(1)) u_r2 (.clk(clk), .rst_n(rs_p), .d(red_m[gr]), .q(red_s[gr]));
+    end endgenerate
+`else
+    assign red_s = {NS{red_q}};
+`endif
     wire [NS-1:0] ps_v, ps_e; wire [FW-1:0] ps_sum;
     genvar gs;
     generate for (gs = 0; gs < NS; gs = gs + 1) begin : g_pf
-        (* keep_hierarchy *) ot_coll_fold_slice u_fs (.clk(CCLK ? clk_pfold[gs] : clk), .rst_n(FSRST ? rst_pfold[gs] : rst_n), .red_in(red_q),
+        (* keep_hierarchy *) ot_coll_fold_slice u_fs (.clk(CCLK ? clk_pfold[gs] : clk), .rst_n(FSRST ? rst_pfold[gs] : rst_n), .red_in(red_s[gs]),
             .src({256'd0, hi_q[gs*128 +: 128], lo_q[gs*128 +: 128]}),
             .sum(ps_sum[gs*128 +: 128]), .v_out(ps_v[gs]), .e_out(ps_e[gs]));
     end endgenerate
@@ -255,11 +285,33 @@ module ot_coll_tp8_static #(
     wire [1:0] g_r = g_k[1:0];
 
     // ---------------- C / W: package word, S ring write, SerDes send ----------------
-    reg [FW-1:0] pf_q; reg pe_q;
+    reg [FW-1:0] pf_q;
+    wire [FW-1:0] pf_w;                       // package word as written to the S ring / sent (NaN on a fold error)
+`ifdef OT_TP8S_PFNAN
+    generate for (gs = 0; gs < NS; gs = gs + 1) begin : g_pfe
+        always @(posedge clk) pf_q[gs*128 +: 128] <= ps_sum[gs*128 +: 128];
+    end endgenerate
+    wire [NS*4-1:0] pfe_r;
+    generate for (gr = 0; gr < NS*4; gr = gr + 1) begin : g_pfn
+        ot_coll_rep_reg #(.W(1), .ID(160 + gr), .RST(0)) u_pfe (.clk(clk), .rst_n(1'b1), .d(ps_e[gr/4]), .q(pfe_r[gr]));
+        assign pf_w[gr*32 +: 32] = pfe_r[gr] ? 32'h7fc00000 : pf_q[gr*32 +: 32];
+    end endgenerate
+`else
     generate for (gs = 0; gs < NS; gs = gs + 1) begin : g_pfe
         always @(posedge clk) pf_q[gs*128 +: 128] <= ps_e[gs] ? {4{32'h7fc00000}} : ps_sum[gs*128 +: 128];
     end endgenerate
+    assign pf_w = pf_q;
+`endif
+    wire pe_any;
+`ifdef OT_TP8S_PEREP
+    reg [NS-1:0] pev_q;                       // one flop next to each slice's e_out / v_out
+    always @(posedge clk or negedge rs_s) if (!rs_s) pev_q <= {NS{1'b0}}; else pev_q <= ps_e & ps_v;
+    assign pe_any = |pev_q;
+`else
+    reg pe_q;
     always @(posedge clk or negedge rs_s) if (!rs_s) pe_q <= 1'b0; else pe_q <= |(ps_e & ps_v);
+    assign pe_any = pe_q;
+`endif
     wire w_conf = tc_v && g_run;
     wire w_red  = tc_v;
     wire w_v    = tc_v || g_run;
@@ -268,18 +320,32 @@ module ot_coll_tp8_static #(
     wire [1:0] w_r = w_red ? 2'd0 : g_r;
     wire w_l    = w_red ? tc_l : g_l;
     wire [TAGW-1:0] w_t = w_red ? tc_t : g_t;
-    wire [NS-1:0] tcv_r, gd_r;
     wire [FW-1:0] w_d;
+`ifdef OT_TP8S_WDSEL
+    // one select pair per 32 bits (each bit also drives the S-ring data register and the three SerDes face registers)
+    wire [NS*4-1:0] tcv_w, gd_w;
+    generate for (gr = 0; gr < NS*4; gr = gr + 1) begin : g_wds
+        ot_coll_rep_reg #(.W(1), .ID(112 + gr), .RST(1)) u_tcv (.clk(clk), .rst_n(rs_p), .d(tbc[TBW*(DBC-1)-1]), .q(tcv_w[gr]));
+        ot_coll_rep_reg #(.W(1), .ID(128 + gr), .RST(1)) u_gd (.clk(clk), .rst_n(rs_p), .d(gk_next[2]), .q(gd_w[gr]));
+`ifdef OT_TP8S_MUT_GATHER
+        assign w_d[gr*32 +: 32] = tcv_w[gr] ? pf_w[gr*32 +: 32] : (!gd_w[gr] ? hi_q[gr*32 +: 32] : lo_q[gr*32 +: 32]);
+`else
+        assign w_d[gr*32 +: 32] = tcv_w[gr] ? pf_w[gr*32 +: 32] : (gd_w[gr] ? hi_q[gr*32 +: 32] : lo_q[gr*32 +: 32]);
+`endif
+    end endgenerate
+`else
+    wire [NS-1:0] tcv_r, gd_r;
     generate for (gr = 0; gr < NS; gr = gr + 1) begin : g_wd
         ot_coll_rep_reg #(.W(1), .ID(24 + gr), .RST(1)) u_tcv (.clk(clk), .rst_n(rs_p), .d(tbc[TBW*(DBC-1)-1]), .q(tcv_r[gr]));
         // g_d = g_k[2]: the copy follows g_k's next-state (same reset/enable as g_k)
         ot_coll_rep_reg #(.W(1), .ID(28 + gr), .RST(1)) u_gd (.clk(clk), .rst_n(rs_p), .d(gk_next[2]), .q(gd_r[gr]));
 `ifdef OT_TP8S_MUT_GATHER
-        assign w_d[gr*128 +: 128] = tcv_r[gr] ? pf_q[gr*128 +: 128] : (!gd_r[gr] ? hi_q[gr*128 +: 128] : lo_q[gr*128 +: 128]);
+        assign w_d[gr*128 +: 128] = tcv_r[gr] ? pf_w[gr*128 +: 128] : (!gd_r[gr] ? hi_q[gr*128 +: 128] : lo_q[gr*128 +: 128]);
 `else
-        assign w_d[gr*128 +: 128] = tcv_r[gr] ? pf_q[gr*128 +: 128] : (gd_r[gr] ? hi_q[gr*128 +: 128] : lo_q[gr*128 +: 128]);
+        assign w_d[gr*128 +: 128] = tcv_r[gr] ? pf_w[gr*128 +: 128] : (gd_r[gr] ? hi_q[gr*128 +: 128] : lo_q[gr*128 +: 128]);
 `endif
     end endgenerate
+`endif
     wire w_send = w_red ? (tc_v && tc_o) : (g_run && g_r == PK);
     wire [SEW-1:0] s_wd = {{(SEW-550){1'b0}}, w_v, w_r, w_od, w_mode, w_l, w_t, w_d};
     // These are physically distinct face registers. Keep each soft hierarchy
@@ -496,7 +562,7 @@ module ot_coll_tp8_static #(
 `else
     localparam integer RRW_REG = 0;
 `endif
-    ot_coll_static_ring #(.OFF(ROFF), .WREG(RRW_REG)) u_rring (.clk(clk), .mem_ck(CCLK ? {clk_mem[8:7],clk_mem[8:7]} : {4{clk}}), .rs_n(rs_r), .wd({{(PW-RW){1'b0}}, xe_q, te_l, xr_q}), .rd(rr_rd));
+    ot_coll_static_ring #(.OFF(ROFF), .WREG(RRW_REG), .RREG(RDQ_REG)) u_rring (.clk(clk), .mem_ck(CCLK ? {clk_mem[8:7],clk_mem[8:7]} : {4{clk}}), .rs_n(rs_r), .wd({{(PW-RW){1'b0}}, xe_q, te_l, xr_q}), .rd(rr_rd));
     // token E -> F (LU + 2 edges): {v, own, last}
     localparam integer DEF = LU + 2;
     reg [3*DEF-1:0] tef;
@@ -541,10 +607,23 @@ module ot_coll_tp8_static #(
         oe1_q <= tf_v ? rf_e : 1'b0;
     end
     always @(posedge clk or negedge rs_r) if (!rs_r) ov1_q <= 1'b0; else ov1_q <= tf_v || gd_v;
+`ifdef OT_TP8S_ODSEL
+    // one select register per 32 output bits, loaded from the same D as tfv_q[slice] (same cycle)
+    wire [NS*4-1:0] ods_q;
+    genvar gk;
+    generate for (gk = 0; gk < NS*4; gk = gk + 1) begin : g_ods
+        ot_coll_rep_reg #(.W(1), .ID(96 + gk), .RST(0)) u_ods (.clk(clk), .rst_n(1'b1), .d(tfv_r[gk/4]), .q(ods_q[gk]));
+    end endgenerate
+    always @(posedge clk) begin
+        for (kq = 0; kq < NS*4; kq = kq + 1) od_q[kq*32 +: 32] <= ods_q[kq] ? rq_q[kq*32 +: 32] : gq_q[kq*32 +: 32];
+        ol_q <= ol1_q; or_q <= or1_q; oe_q <= oe1_q;
+    end
+`else
     always @(posedge clk) begin
         for (kq = 0; kq < NS; kq = kq + 1) od_q[kq*128 +: 128] <= tfv_q[kq] ? rq_q[kq*128 +: 128] : gq_q[kq*128 +: 128];
         ol_q <= ol1_q; or_q <= or1_q; oe_q <= oe1_q;
     end
+`endif
     always @(posedge clk or negedge rs_r) if (!rs_r) ov_q <= 1'b0; else ov_q <= ov1_q;
 `else
     always @(posedge clk) begin
@@ -561,7 +640,7 @@ module ot_coll_tp8_static #(
     always @(posedge clk or negedge rs_q)
         if (!rs_q) begin f_ar <= 1'b0; f_md <= 1'b0; f_pr <= 1'b0; f_ln <= 1'b0; f_cf <= 1'b0; end
         else begin
-            if (pe_q || (xe_q && e_own) || (tf_v && rf_e)) f_ar <= 1'b1;
+            if (pe_any || (xe_q && e_own) || (tf_v && rf_e)) f_ar <= 1'b1;
             if (b_md || d_md || f_mdx) f_md <= 1'b1;
             if (a_bad) f_pr <= 1'b1;
             if (b_lnk || d_lnk || f_lnk) f_ln <= 1'b1;
@@ -574,7 +653,7 @@ endmodule
 // Fixed-offset delay ring: written unconditionally every cycle at the free-running index, read OFF cycles later
 // (rd valid OFF cycles after wd).  Depth = 32 * B >= OFF, B banks of the 32 x 546 1R1W macro; the read bank
 // select is registered with the macro's registered read.
-module ot_coll_static_ring #(parameter integer OFF = 20, parameter integer WREG = 0) (
+module ot_coll_static_ring #(parameter integer OFF = 20, parameter integer WREG = 0, parameter integer RREG = 0) (
     input  wire         clk,
     input wire [3:0] mem_ck,
     input  wire         rs_n,
@@ -584,9 +663,13 @@ module ot_coll_static_ring #(parameter integer OFF = 20, parameter integer WREG 
     localparam integer B  = (OFF <= 32) ? 1 : (OFF <= 64) ? 2 : 4;
     localparam integer AW = 5 + $clog2(B);
     initial if (OFF < 2 || OFF > 128) $error("ot_coll_static_ring: 2 <= OFF <= 128");
+    initial if (RREG != 0 && OFF < 4) $error("ot_coll_static_ring: RREG needs OFF >= 4");
     reg [AW-1:0] wa;
     always @(posedge clk or negedge rs_n) if (!rs_n) wa <= 0; else wa <= wa + 1'b1;
     wire [AW-1:0] ra = wa - AW'(OFF - 1);      // read issued OFF - 1 cycles after the write, data one edge later
+    // RREG 1: the macro read of the same word is issued one cycle earlier and registered next to the macro, so rdb
+    // carries it in the same cycle; the bank select below stays on ra.
+    wire [AW-1:0] ra_m = wa - AW'(RREG != 0 ? OFF - 2 : OFF - 1);
     wire [546*B-1:0] rdb;
     genvar b;
     generate for (b = 0; b < B; b = b + 1) begin : g_b
@@ -604,8 +687,16 @@ module ot_coll_static_ring #(parameter integer OFF = 20, parameter integer WREG 
         end else begin : g_nw
             assign wd_m = wd; assign wa_m = wa[4:0]; assign we_m = we_d;
         end
-        ot_sram_1r1w_32x546_m1 u_m (.clk(mem_ck[b]), .r_ce_in(1'b1), .r_addr_in(ra[4:0]), .rd_out(rdb[b*546 +: 546]),
+        wire [545:0] rd_m;
+        ot_sram_1r1w_32x546_m1 u_m (.clk(mem_ck[b]), .r_ce_in(1'b1), .r_addr_in(ra_m[4:0]), .rd_out(rd_m),
             .w_ce_in(we_m), .w_addr_in(wa_m), .wd_in(wd_m), .w_mask_in({546{1'b1}}));
+        if (RREG != 0) begin : g_rq
+            reg [545:0] rd_q;
+            always @(posedge mem_ck[b]) rd_q <= rd_m;
+            assign rdb[b*546 +: 546] = rd_q;
+        end else begin : g_nq
+            assign rdb[b*546 +: 546] = rd_m;
+        end
     end endgenerate
     generate if (B == 1) begin : g_one
         assign rd = rdb;
