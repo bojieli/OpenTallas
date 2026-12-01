@@ -44,10 +44,24 @@ def test_addendum_verdict(tmp_path):
 
     class A:
         dir = str(tmp_path)
-    assert V.addendum(A) == 1 and json.loads((tmp_path / "addendum.json").read_text())["verdict"] == "INCOMPLETE"
-    for n, r in (("control", dict(drc_total=5)), ("set0", dict(cells=2, drc_total=5, drc_naming_die_nets=0, unrouted=[]))):
-        (tmp_path / "drc" / n).mkdir(parents=True)
+    def verdict():
+        V.addendum(A)
+        return json.loads((tmp_path / "addendum.json").read_text())["verdict"]
+
+    def put(n, r):
+        (tmp_path / "drc" / n).mkdir(parents=True, exist_ok=True)
         (tmp_path / "drc" / n / "result.json").write_text(json.dumps(r))
-    assert V.addendum(A) == 0
-    (tmp_path / "drc" / "set0" / "result.json").write_text(json.dumps(dict(cells=2, drc_total=6, drc_naming_die_nets=1, unrouted=[])))
-    assert V.addendum(A) == 1 and json.loads((tmp_path / "addendum.json").read_text())["verdict"] == "VIOLATIONS"
+    clean_set = dict(cells=2, drc_total=5, drc_naming_die_nets=0, unrouted=[], original_nets_changed=0)
+    assert verdict() == "INCOMPLETE"
+    put("check_signed", dict(drc_total=0))
+    put("check_updated", dict(drc_total=0))
+    put("control", dict(drc_total=5))
+    put("set0", clean_set)
+    assert verdict() == "CLEAN" and V.addendum(A) == 0
+    put("set0", dict(clean_set, drc_total=6, drc_naming_die_nets=1))
+    assert verdict() == "VIOLATIONS" and V.addendum(A) == 1
+    put("set0", dict(clean_set, original_nets_changed=302))              # a repair that rewires the block is not a pass
+    assert verdict() == "VIOLATIONS"
+    put("set0", clean_set)
+    put("check_updated", dict(drc_total=2))
+    assert verdict() == "VIOLATIONS"

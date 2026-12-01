@@ -17,9 +17,11 @@ PG routing are unchanged (checked by fingerprint).
 apply   union = the tree's cells inside any instance of T, in type frame; every cell must be a free bay of the map and the map
         must come from this database (sha).  Writes updated.odb / updated.def, abstract/<lef> with the bays opened on M1-M8,
         assembly_fill.json.gz, drc_points/*.json (the union split into sets without overlap), m8.json, apply.json.
-drc     detail-route DRC on the changed layout: a control session on the signed database, then one session per drc_points set
-        on updated.odb with a real clock cell on EVERY bay of the set, its pins routed to free M8 landings
-        (clock_bay_proof.py).  Violations that name a die net, and violations beyond the control, are reported.
+drc     two kinds.  CHECK-ONLY (drt::check_drc, nothing is repaired) on the signed database and on updated.odb: the filler
+        edit itself must add no violation.  BAY sessions: one detail-route session per drc_points set on a copy of updated.odb
+        with a real clock cell on EVERY bay of the set, its pins routed to free M8 landings (clock_bay_proof.py), after a
+        control session on the signed database.  A bay session is clean only with no violation naming a die net AND no block net
+        rewired (a repair that moves block wires changes timing: a repair session is never a way to pass a signed view).
 addendum  addendum.json: what changed, sha256 before / after, the DRC result.  The signed record is not touched.
 """
 import argparse
@@ -340,10 +342,30 @@ def apply(a):
     return 0
 
 
+def check_only(out, name, dbdir, dbname, image, threads, mem=None):
+    """drt::check_drc of a database: -> {drc_total, drc_by_type}; no route, no repair"""
+    run = out / "drc" / name
+    if not (run / "result.json").is_file():
+        run.mkdir(parents=True, exist_ok=True)
+        (run / "check.tcl").write_text(f"read_db /db/{dbname}\nset_thread_count {threads}\nset_routing_layers -signal M2-M8\n"
+                                       f"drt::check_drc -output_file /o/drc/{name}/drc.rpt\nputs OT_CHECK_DONE\n")
+        cmd = ["docker", "run", "--rm", "--user", f"{os.getuid()}:{os.getgid()}"] + (["--memory", f"{mem}g"] if mem else []) + \
+              ["-v", f"{out}:/o", "-v", f"{dbdir}:/db:ro", image, B.OPENROAD, "-no_splash", "-exit", f"/o/drc/{name}/check.tcl"]
+        with open(run / "proof.log", "w") as fh:
+            subprocess.run(cmd, stdout=fh, stderr=subprocess.STDOUT)
+        if "OT_CHECK_DONE" not in (run / "proof.log").read_text():
+            return
+        txt = (run / "drc.rpt").read_text() if (run / "drc.rpt").is_file() else ""
+        types = collections.Counter(b.split("\n", 1)[0].strip() for b in txt.split("violation type:")[1:])
+        (run / "result.json").write_text(json.dumps(dict(check_only=True, drc_total=sum(types.values()), drc_by_type=types)) + "\n")
+
+
 def drc(a):
     out = Path(a.dir).resolve()
     rec = json.loads((out / "apply.json").read_text())
     odb = Path(rec["odb"])
+    check_only(out, "check_signed", odb.parent, odb.name, rec["image"], a.threads, a.mem)
+    check_only(out, "check_updated", out, "updated.odb", rec["image"], a.threads, a.mem)
     sessions = [("control", odb.parent, odb.name, None, a.control_iter)]
     sessions += [(p.stem, out, "updated.odb", p, a.end_iter) for p in sorted((out / "drc_points").glob("*.json"))]
     for name, dbdir, dbname, pts, it in sessions:
@@ -364,14 +386,24 @@ def addendum(a):
     out = Path(a.dir).resolve()
     rec = json.loads((out / "apply.json").read_text())
     res = {p.parent.name: json.loads(p.read_text()) for p in sorted(out.glob("drc/*/result.json"))}
-    want = ["control"] + [f"set{k}" for k in range(len(rec["drc_sets"]))]
-    done = all(n in res for n in want)
+    want = ["check_signed", "check_updated", "control"] + [f"set{k}" for k in range(len(rec["drc_sets"]))]
+    missing = [n for n in want if n not in res]
     base = res.get("control", {}).get("drc_total")
+    cs, cu = (res.get(n, {}).get("drc_total") for n in ("check_signed", "check_updated"))
     sets = {n: dict(cells=r.get("cells"), drc_total=r.get("drc_total"), naming_die_nets=r.get("drc_naming_die_nets"),
                     beyond_control=None if base is None else r.get("drc_total") - base,
                     block_nets_changed=r.get("original_nets_changed"), unrouted=len(r.get("unrouted") or []))
-            for n, r in res.items() if n != "control"}
-    clean = done and all(v["naming_die_nets"] == 0 and v["beyond_control"] <= 0 and v["unrouted"] == 0 for v in sets.values())
+            for n, r in res.items() if n.startswith("set")}
+    why = []
+    if cs is not None and cu is not None and cu > cs:
+        why.append(f"the filler edit adds {cu - cs} check-only violations")
+    for n, v in sets.items():
+        if v["naming_die_nets"] or v["unrouted"] or (v["beyond_control"] or 0) > 0:
+            why.append(f"{n}: {v['naming_die_nets']} violations naming die nets, {v['unrouted']} unrouted, "
+                       f"{v['beyond_control']} beyond the control")
+        if v["block_nets_changed"]:
+            why.append(f"{n}: the route session rewired {v['block_nets_changed']} block nets")
+    verdict = "VIOLATIONS" if why else ("INCOMPLETE" if missing else "CLEAN")
     add = dict(schema=SCHEMA, step="addendum", type=rec["type"], signed_odb=rec["odb"], sha_before=dict(odb=rec["odb_sha256"]),
                sha_after=dict(odb=rec["updated_odb_sha256"], def_=rec["updated_def_sha256"],
                               lef=(rec.get("abstract") or {}).get("updated_sha256")),
@@ -380,13 +412,13 @@ def addendum(a):
                             abstract_cut=rec.get("abstract") is not None),
                die=dict(plan_sha256=rec["plan_sha256"], tree_sha256=rec["tree_sha256"], instances=rec["instances"],
                         cells=rec["cells_all_instances"], assembly_fill="assembly_fill.json.gz"),
-               drc=dict(control_total=base, sessions=sets, complete=done),
-               verdict="CLEAN" if clean else ("INCOMPLETE" if not done else "VIOLATIONS"),
+               drc=dict(check_only=dict(signed=cs, updated=cu), control_total=base, sessions=sets, missing=missing, why=why),
+               verdict=verdict,
                not_covered=["KLayout deck on the assembled layout", "IR drop with die buffers on block rails", "coupling timing"],
                applied_to_record=False)
     (out / "addendum.json").write_text(json.dumps(add, indent=1) + "\n")
     print(json.dumps(dict(type=add["type"], verdict=add["verdict"], drc=add["drc"])))
-    return 0 if clean else 1
+    return 0 if verdict == "CLEAN" else 1
 
 
 def main(argv=None):
