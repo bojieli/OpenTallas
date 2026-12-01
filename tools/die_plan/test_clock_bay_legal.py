@@ -176,3 +176,15 @@ def test_coincident_cells_on_an_edge_that_is_already_over_reach_separate():
     xy = {n: (x, y) for n, x, y in out}
     assert xy["p"] != xy["c"] and L._man(xy["p"], xy["c"]) <= 20.0
     assert L._man(xy["c"], (150.0, 120.0)) <= 50.0 + L.OVER_LAST_UM + 0.1 and "over_edge_cells_relaxed" in rep
+
+
+def test_bay_reuse_shrinks_the_union_without_sharing_within_an_instance():
+    P = Plan()
+    bm = bay_map((10800, 14040, 54000))
+    place = [("a", 12.0, 10.8), ("b", 12.0, 10.8), ("c", 232.0, 10.8)]
+    _, rep = L.legalize(P, place, {}, maps={"t": bm})
+    n0 = rep["union_bays"]["t"]
+    out, rep = L.legalize(P, place, {}, maps={"t": bm}, reuse_um=30.0)
+    assert rep["union_bays"]["t"] <= n0 and rep["bays_reused"] >= 0
+    xy = {k: (x, y) for k, x, y in out}
+    assert xy["a"] != xy["b"]

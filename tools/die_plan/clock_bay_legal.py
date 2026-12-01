@@ -104,6 +104,25 @@ class Occupied:
             self.idx[k].append(q)
 
 
+class _Used:
+    """the bays (type frame nm) already taken by any instance of one type"""
+
+    def __init__(self, cell=20000):
+        self.c, self.g, self.all = cell, collections.defaultdict(list), set()
+
+    def add(self, p):
+        if p not in self.all:
+            self.all.add(p)
+            self.g[p[0] // self.c, p[1] // self.c].append(p)
+
+    def near(self, at, radius):
+        r = int(radius // self.c) + 1
+        i, j = at[0] // self.c, at[1] // self.c
+        got = [p for a in range(i - r, i + r + 1) for b in range(j - r, j + r + 1) for p in self.g.get((a, b), ())
+               if abs(p[0] - at[0]) + abs(p[1] - at[1]) <= radius]
+        return sorted(got, key=lambda p: (abs(p[0] - at[0]) + abs(p[1] - at[1]), p))
+
+
 def _row_phase(parts, n):
     """(die-y row parity, die-x site phase) of the row/polarity-legal positions inside partition n (cached)"""
     if n not in parts.phase:
@@ -200,7 +219,7 @@ def retcl(text, sites):
 
 
 def legalize(P, place, parent_of, tap_pins=None, maps=None, row_sites=False, reach_um=405.0, legal=None,
-             max_move_um=MAX_MOVE_UM, types=None, bay_ok=None):
+             max_move_um=MAX_MOVE_UM, types=None, bay_ok=None, reuse_um=0.0):
     """place [(cell, x, y)] -> (place', report).  tap_pins {cell: [(x, y)]}; legal(point) optional extra die geometry rule
     for row-grid candidates (bay-map candidates are bound by the view's real occupancy instead); bay_ok(point) optional die rule
     that still binds bay candidates (PHY supply domain, die-clock keepouts)."""
@@ -235,6 +254,7 @@ def legalize(P, place, parent_of, tap_pins=None, maps=None, row_sites=False, rea
         queue.extend(kids.get(c, ()))
     order += [c for c, _, _ in place if c not in seen]
     failed, moves, over_before, relaxed = [], collections.defaultdict(list), 0, 0
+    used, reused = collections.defaultdict(_Used), 0
     for c in order:
         if rule[c] == "fixed":
             continue
@@ -266,9 +286,21 @@ def legalize(P, place, parent_of, tap_pins=None, maps=None, row_sites=False, rea
                 bm = maps[P.parts[n]["type"]]
                 u, v = parts.to_type_ll(n, *t)
                 orient = "FS" if parts.flipped_y(n) else "N"
-                hit = bm.nearest(round(u * 1000), round(v * 1000), orient=orient, max_um=max_move_um,
-                                 accept=lambda a, b: ok(q_ := parts.to_die_ll(n, a / 1000, b / 1000))
-                                 and (bay_ok is None or bay_ok(q_)))
+                tn = P.parts[n]["type"]
+                at = (round(u * 1000), round(v * 1000))
+
+                def take(a, b):
+                    q_ = parts.to_die_ll(n, a / 1000, b / 1000)
+                    return ok(q_) and (bay_ok is None or bay_ok(q_))
+                hit = None
+                if reuse_um:           # a bay another instance already uses (bounds the union of bays of the type master)
+                    for a, b in used[tn].near(at, reuse_um * 1000):
+                        if bm.rows[b][0] == orient and take(a, b):
+                            hit = (a, b)
+                            break
+                shared = hit is not None
+                if hit is None:
+                    hit = bm.nearest(*at, orient=orient, max_um=max_move_um, accept=take)
                 got = None if hit is None else parts.to_die_ll(n, hit[0] / 1000, hit[1] / 1000)
             else:
                 span = getattr(legal, "span", None)
@@ -276,6 +308,9 @@ def legalize(P, place, parent_of, tap_pins=None, maps=None, row_sites=False, rea
                                         max_move_um, span, lim)
             if got is not None:
                 relaxed += bool(over)
+                if rule[c] == "bay":
+                    used[P.parts[n]["type"]].add(hit)
+                    reused += shared
                 break
         if got is None:
             failed.append(dict(cell=c, part=n, type=P.parts[n]["type"], rule=rule[c], at=list(t)))
@@ -307,6 +342,7 @@ def legalize(P, place, parent_of, tap_pins=None, maps=None, row_sites=False, rea
     rep = dict(schema="ot_clock_bay_legal/1", cells=len(place), fixed=sum(1 for r in rule.values() if r == "fixed"),
                bay=q(moves["bay"]), row=q(moves["row"]), reach_um=reach_um, worst_edge_um=round(longest, 3), edges_over=over,
                edge_ends_over_before=over_before, over_edge_cells_relaxed=relaxed, row_sites=bool(row_sites),
+               reuse_um=reuse_um, bays_reused=reused, union_bays={t: len(u.all) for t, u in sorted(used.items())},
                maps={t: dict(path=str(m.path), sha256=(m.d.get("source") or {}).get("sha256")) for t, m in maps.items()})
     return [(c, *xy[c]) for c, _, _ in place], rep
 
@@ -322,12 +358,12 @@ def tree_tap_pins(tree):
     return dict(out)
 
 
-def snap_tree(P, tree, maps=None, row_sites=True, reach_um=405.0, legal=None, types=None, bay_ok=None):
+def snap_tree(P, tree, maps=None, row_sites=True, reach_um=405.0, legal=None, types=None, bay_ok=None, reuse_um=0.0):
     """legalise an existing kit tree in place -> (tree, report); node xy follows its buffer, the site digest is re-frozen"""
     import clock_reach
     place = [(c, xy[0], xy[1]) for c, xy in tree["sites"].items()]
     new, rep = legalize(P, place, tree["parent_of"], tree_tap_pins(tree), maps, row_sites, reach_um, legal, types=types,
-                        bay_ok=bay_ok)
+                        bay_ok=bay_ok, reuse_um=reuse_um)
     moved = {c: [x, y] for c, x, y in new if [x, y] != list(tree["sites"][c])}
     if moved:
         clock_reach.apply_moves(tree, moved, "clock_bay_legal: row / free-bay legal sites")
@@ -350,6 +386,7 @@ def main(argv=None):
     s.add_argument("--row-sites", action="store_true")
     s.add_argument("--reach-um", type=float, default=405.0)
     s.add_argument("--types", help="only cells in these partition types")
+    s.add_argument("--bay-reuse-um", type=float, default=0.0)
     s.add_argument("--ctree-tcl", nargs=2, metavar=("IN", "OUT"), help="also rewrite the kit ctree.tcl place_inst lines")
     a = ap.parse_args(argv)
     if Path(a.out).exists():
@@ -360,7 +397,7 @@ def main(argv=None):
     import die_trial as D
     legal, bay_ok = body_rules(D.SiteMap(P))
     tree, rep = snap_tree(P, tree, FB.load_maps(a.bay_maps) if a.bay_maps else None, a.row_sites, a.reach_um, legal=legal,
-                          types=set(a.types.split(",")) if a.types else None, bay_ok=bay_ok)
+                          types=set(a.types.split(",")) if a.types else None, bay_ok=bay_ok, reuse_um=a.bay_reuse_um)
     Path(a.out).write_text(json.dumps(tree) + "\n")
     if a.ctree_tcl:
         with open(a.ctree_tcl[1], "x") as fh:

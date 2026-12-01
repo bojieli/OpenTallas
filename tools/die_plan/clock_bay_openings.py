@@ -1,0 +1,194 @@
+#!/usr/bin/env python3
+"""clock_bay_openings.py -- die-abstract openings at the die clock bays, and ONLY there (DIE-INTEG CLKBAY).
+
+A plan stand-in abstract covers M1-M3 (and planned regions above) with blanket obstructions.  For every bay the die clock tree
+uses in a type, this opens only what the bay map proves free in the block's routed database:
+  M1, M2      the 1.62 x 0.27 um cell body (a legal bay has no block signal metal there; the followpin rails feed the cell);
+  M3 .. M9    two clear via columns of the bay (clock_free_bays: no block signal, PG stripe or routing obstruction M2-M8).
+The real block metal (die_trial --block-metal) is added to the abstract AFTER the cut, so no opening can re-expose it: the
+openings only remove stand-in cover that the database shows is not metal.
+Merging (bounded rectangle count): two openings of one row are joined only when the whole span between them is proven free
+by the same map (one run of legal bodies for M1 / M2, one run of clear columns for the upper layers): never by growing into
+unproven area.  Fewer distinct bays (clock_bay_legal reuse) is what bounds the count most.
+"""
+import bisect
+import re
+from collections import defaultdict
+
+BODY_LAYERS = ("M1", "M2")
+COLUMN_LAYERS = ("M3", "M4", "M5", "M6", "M7", "M8", "M9")
+MERGE_GAP_NM = 20000
+
+
+def _run_of(runs, starts, x):
+    k = bisect.bisect_right(starts, x) - 1
+    return k if k >= 0 and x <= runs[k][1] else None
+
+
+def body_openings(bm, bays, max_gap_nm=MERGE_GAP_NM):
+    """[(x0, y0, x1, y1)] type frame nm: the bodies, joined inside one run of legal positions"""
+    W, H = bm.body
+    by = defaultdict(list)
+    for x, y in set(bays):
+        by[y].append(x)
+    out = []
+    for y, xs in sorted(by.items()):
+        _, runs, starts = bm.rows[y]
+        xs.sort()
+        a, b, run = xs[0], xs[0] + W, _run_of(runs, starts, xs[0])
+        for x in xs[1:]:
+            r = _run_of(runs, starts, x)
+            if r is not None and r == run and x - b <= max_gap_nm:
+                b = max(b, x + W)
+                continue
+            out.append((a, y, b, y + H))
+            a, b, run = x, x + W, r
+        out.append((a, y, b, y + H))
+    return out
+
+
+def _clear_span(bm, y, y0, y1, x0, x1):
+    """True when a column is proven clear at every x in [x0, x1 - column] for the whole height [y0, y1]"""
+    cw, ch = bm.d["criterion"]["column_nm"]
+    got = {y + dy: rs for dy, rs in bm.cols.get(y, [])}
+    need, top = y0, y1
+    for base in sorted(got):
+        if base > need or base + ch <= need:
+            continue
+        if not any(a <= x0 and x1 - cw <= b for a, b in got[base]):
+            continue
+        need = base + ch
+        if need >= top:
+            return True
+    return False
+
+
+def column_openings(bm, bays, max_gap_nm=MERGE_GAP_NM):
+    """[(x0, y0, x1, y1)]: two columns per bay, joined along a row when the span between them is proven clear"""
+    by = defaultdict(list)
+    for x, y in sorted(set(bays)):
+        two = bm.two_columns(x, y)
+        if not two:
+            raise ValueError(f"{bm.type}: bay {(x, y)} has no clear column in its map")
+        for a, b, c, d in two:
+            by[y, b, d].append((a, c))
+    out = []
+    for (y, y0, y1), spans in sorted(by.items()):
+        spans.sort()
+        a, b = spans[0]
+        for c, d in spans[1:]:
+            if c <= b or (c - b <= max_gap_nm and _clear_span(bm, y, y0, y1, a, d)):
+                b = max(b, d)
+                continue
+            out.append((a, y0, b, y1))
+            a, b = c, d
+        out.append((a, y0, b, y1))
+    return out
+
+
+def openings(bm, bays, max_gap_nm=MERGE_GAP_NM):
+    """{layer: [rect nm]} for the used bays [(x, y)] of one type"""
+    body, cols = body_openings(bm, bays, max_gap_nm), column_openings(bm, bays, max_gap_nm)
+    return {**{L: body for L in BODY_LAYERS}, **{L: cols for L in COLUMN_LAYERS}}
+
+
+def rect_minus(rect, holes):
+    """rect minus the union of holes as horizontal bands, equal free x-intervals of adjacent bands merged (sweep)"""
+    x0, y0, x1, y1 = rect
+    hs = sorted(((max(a, x0), max(b, y0), min(c, x1), min(d, y1)) for a, b, c, d in holes
+                 if a < x1 and c > x0 and b < y1 and d > y0), key=lambda h: h[1])
+    ys = sorted({y0, y1} | {v for h in hs for v in (h[1], h[3])})
+    out, open_, active, k = [], {}, [], 0
+    for ya, yb in zip(ys, ys[1:]):
+        while k < len(hs) and hs[k][1] <= ya:
+            active.append(hs[k])
+            k += 1
+        active = [h for h in active if h[3] > ya]
+        free, cur = [], x0
+        for a, c in sorted((h[0], h[2]) for h in active):
+            if a > cur:
+                free.append((cur, a))
+            cur = max(cur, c)
+        if cur < x1:
+            free.append((cur, x1))
+        nxt = {}
+        for f in free:
+            nxt[f] = open_.pop(f, ya)
+        out += [(a, s, c, ya) for (a, c), s in open_.items()]
+        open_ = nxt
+    out += [(a, s, c, y1) for (a, c), s in open_.items()]
+    return out
+
+
+def _decompose(rect, holes):
+    """the smaller of the horizontal-band and vertical-band decompositions"""
+    h = rect_minus(rect, holes)
+    t = rect_minus((rect[1], rect[0], rect[3], rect[2]), [(b, a, d, c) for a, b, c, d in holes])
+    return h if len(h) <= len(t) else [(a, b, c, d) for b, a, d, c in t]
+
+
+_RECT = re.compile(r"^(\s*)RECT\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s*;\s*$")
+
+
+def open_lef(text, opens):
+    """cut the openings {layer: [rect nm]} out of every OBS RECT of that layer and of the PG pin RECTs on M7 (signal and
+    clock pins are never touched) -> (text, {layer: [obs rects in, out]})"""
+    out, st = [], defaultdict(lambda: [0, 0])
+    ctx = layer = use = None
+    for ln in text.split("\n"):
+        s = ln.strip()
+        if re.match(r"^OBS\b", s):
+            ctx, layer = "obs", None
+        elif re.match(r"^PIN\b", s):
+            ctx, layer, use = "pin", None, None
+        elif ctx == "pin" and s.startswith("USE "):
+            use = s.split()[1]
+        elif ctx == "pin" and re.match(r"^END\s+\S+", s):
+            ctx = None
+        elif ctx == "obs" and s == "END":
+            ctx = None
+        elif s.startswith("LAYER "):
+            layer = s.split()[1]
+        m = _RECT.match(ln)
+        cut = m and layer in opens and (ctx == "obs" or (ctx == "pin" and use in ("POWER", "GROUND") and layer == "M7"))
+        if not cut:
+            out.append(ln)
+            continue
+        r = tuple(int(round(float(m.group(i)) * 1000)) for i in range(2, 6))
+        pieces = _decompose(r, opens[layer])
+        if ctx == "obs":
+            st[layer][0] += 1
+            st[layer][1] += len(pieces)
+        out += [f"{m.group(1)}RECT {a / 1000:.4f} {b / 1000:.4f} {c / 1000:.4f} {d / 1000:.4f} ;" for a, b, c, d in pieces]
+    return "\n".join(out), dict(st)
+
+
+def access(bm, bays, final_obs):
+    """how many used bays still have an access in the FINAL abstract {layer: [rect nm]}: body clear on M1 / M2 and two (or
+    one) non-overlapping map columns clear of every obstruction on M3 .. M9"""
+    import block_metal as BM
+    idx = {L: BM.Index(rs) for L, rs in final_obs.items() if rs}
+    W, H = bm.body
+
+    def free(L, r):
+        return L not in idx or not any(True for _ in idx[L].near(r))
+    res = dict(bays=0, two=0, one=0, none=0, body_blocked=0, blocked_by={})
+    why = defaultdict(int)
+    for x, y in sorted(set(bays)):
+        res["bays"] += 1
+        if not all(free(L, (x, y, x + W, y + H)) for L in BODY_LAYERS):
+            res["body_blocked"] += 1
+        got = []
+        for c in sorted(bm.columns(x, y)):
+            if got and c[0] < got[-1][2]:
+                continue
+            hit = next((L for L in COLUMN_LAYERS if not free(L, c)), None)
+            if hit is None:
+                got.append(c)
+                if len(got) == 2:
+                    break
+            else:
+                why[hit] += 1
+        res["two" if len(got) == 2 else "one" if got else "none"] += 1
+    res["blocked_by"] = dict(why)
+    return res
