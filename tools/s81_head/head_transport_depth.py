@@ -151,7 +151,8 @@ def gen(args):
             raise SystemExit('wrapper already parameterised: ' + mod)
         text = re.sub(r'module\s+%s\s*\(' % re.escape(mod), 'module %s #(parameter integer PUID = 0) (' % mod, text, count=1)
         my_parts = [p['name'] for p in parts if p['type'] == tn]
-        leafs = [c['inst'] for c in t.get('contents', []) if c.get('inst')]
+        # library cells listed as contents (ot_dp_feed: the wire leg of a type split) are real RTL, never stubbed
+        leafs = [c['inst'] for c in t.get('contents', []) if c.get('inst') and not str(c.get('module', '')).startswith('ot_dp_')]
         cover['types'][tn] = dict(module=mod, leaves=[], parts=len(my_parts))
         for inst in leafs:
             m = find_inst(text, inst)
