@@ -720,16 +720,21 @@ def run_yosys_batch(jobs, mounts, image, mem_gb=2):
 
 def run_yosys(script_path, log_path, mounts, mem_gb=32):
     """Yosys >= 0.40: bind_yosys() ($OT_BIND_YOSYS pin, else the qualified native build), else the ORFS image in docker (memory capped, no swap)."""
-    exe = bind_yosys()
+    exe, cwd = bind_yosys(), None
     if exe:
-        cmd = [exe, "-q", "-l", str(log_path), "-s", str(script_path)]
+        # slang writes src attributes relative to its cwd, and every src-derived name (asbuilt.glue_source_names $src_
+        # digests = plan relay_sites keys) assumes cwd = the script dir, as the docker workdir below is.  A native run
+        # that inherited the caller's cwd renamed those registers (S81 12-01: 66 column types SEAT-MISS).
+        cwd = Path(script_path).resolve().parent
+        exe = str(Path(exe).resolve()) if os.sep in exe else exe
+        cmd = [exe, "-q", "-l", str(Path(log_path).resolve()), "-s", str(Path(script_path).resolve())]
     else:
         cmd = _docker_yosys(mounts, Path(script_path).parent, mem_gb) + [
             YOSYS_IMAGE, YOSYS_IN_IMAGE, "-q", "-l", str(log_path), "-s", str(script_path)]
     cache = ElabCache.open(script_path)
     if cache is not None and cache.fetch(log_path):
         return
-    r = subprocess.run(cmd, capture_output=True, text=True)
+    r = subprocess.run(cmd, capture_output=True, text=True, cwd=cwd)
     if r.returncode != 0:
         tail = (r.stderr or "")[-3000:] + (Path(log_path).read_text()[-3000:] if Path(log_path).exists() else "")
         raise ElabError(f"yosys failed (rc {r.returncode}):\n{tail}")
@@ -819,7 +824,7 @@ class ElabCache:
             return "@OUT@" + x[len(out):] if x == out or x.startswith(out + "/") else f"{x}|{os.path.relpath(x, out)}"
         norm = re.sub(re.escape(out) + r"(?=[/\s]|$)", "@OUT@", text)
         rec = [f"{place(d)}" for d in incs] + sorted(f"{place(f)}|{s}" for f, s in seen.items())
-        return hashlib.sha256("\0".join(["bind-elab-cache-v2", self.yid, norm, *rec]).encode()).hexdigest()
+        return hashlib.sha256("\0".join(["bind-elab-cache-v3", self.yid, norm, *rec]).encode()).hexdigest()
 
     def fetch(self, log_path):
         tmp = self.out_json.with_name(self.out_json.name + ".cache_tmp")
