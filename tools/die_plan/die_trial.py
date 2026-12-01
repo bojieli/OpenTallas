@@ -3994,10 +3994,10 @@ def bay_legalize(nodes, place, parent_of, node_buf, tap_ports, site):
                 driver = c
                 break
         pins[driver].append((x, y))
+    # die geometry rules on the whole cell body, from the plain point map (a body-offset clock_site is not offset twice)
+    legal, bay_ok = (None, None) if site is None else clock_bay_legal.body_rules(SiteMap(BAY_CTX["P"]))
     place, report = clock_bay_legal.legalize(BAY_CTX["P"], place, parent_of, pins, BAY_MAPS, ROW_SITES,
-                                             BAY_CTX["reach_um"], legal=site.legal if site is not None else None,
-                                             bay_ok=None if site is None else
-                                             (lambda q: not any(r[4] in ("phy", "keepout") for r in site.hits(q))))
+                                             BAY_CTX["reach_um"], legal=legal, bay_ok=bay_ok)
     BAY_CTX["report"] = report
     xy = {c: (x, y) for c, x, y in place}
     for i, nd in nodes.items():

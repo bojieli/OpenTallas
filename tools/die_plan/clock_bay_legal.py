@@ -23,6 +23,7 @@ import argparse
 import collections
 import json
 import math
+import re
 import sys
 from pathlib import Path
 
@@ -146,6 +147,22 @@ def _row_grid_nearest(parts, n, target, accept, max_um):
                     if d < bd and parts.inside(n, *q) and accept(q):
                         best, bd = q, d
     return best
+
+
+def body_rules(site):
+    """(legal, bay_ok) die-geometry predicates on a cell lower-left from a die_trial SiteMap: a row-grid cell body keeps out
+    of every forbidden rect (hard core + halo, keepout, PHY domain, ...); a bay cell only out of PHY domains / die-clock keepouts"""
+    def hits(q):
+        return [r for dx in (0.0, BODY[0] / 2, BODY[0]) for dy in (0.0, BODY[1]) for r in site.hits((q[0] + dx, q[1] + dy))]
+    return (lambda q: not hits(q)), (lambda q: not any(r[4] in ("phy", "keepout") for r in hits(q)))
+
+
+def retcl(text, sites):
+    """ctree.tcl with every place_inst moved to the tree's site"""
+    def sub(m):
+        xy = sites.get(m.group(2))
+        return m.group(0) if xy is None else f"{m.group(1)}{xy[0]:.3f} {xy[1]:.3f}}}"
+    return re.sub(r"(place_inst -name (\S+) -location \{)[^}]*\}", sub, text)
 
 
 def legalize(P, place, parent_of, tap_pins=None, maps=None, row_sites=False, reach_um=405.0, legal=None,
@@ -291,15 +308,21 @@ def main(argv=None):
     s.add_argument("--row-sites", action="store_true")
     s.add_argument("--reach-um", type=float, default=405.0)
     s.add_argument("--types", help="only cells in these partition types")
+    s.add_argument("--ctree-tcl", nargs=2, metavar=("IN", "OUT"), help="also rewrite the kit ctree.tcl place_inst lines")
     a = ap.parse_args(argv)
     if Path(a.out).exists():
         raise SystemExit(f"{a.out} exists: never overwritten")
     import schema as S
     P = S.Plan(S.load(a.plan), Path(a.plan))
     tree = json.loads(Path(a.tree).read_text())
-    tree, rep = snap_tree(P, tree, FB.load_maps(a.bay_maps) if a.bay_maps else None, a.row_sites, a.reach_um,
-                          types=set(a.types.split(",")) if a.types else None)
+    import die_trial as D
+    legal, bay_ok = body_rules(D.SiteMap(P))
+    tree, rep = snap_tree(P, tree, FB.load_maps(a.bay_maps) if a.bay_maps else None, a.row_sites, a.reach_um, legal=legal,
+                          types=set(a.types.split(",")) if a.types else None, bay_ok=bay_ok)
     Path(a.out).write_text(json.dumps(tree) + "\n")
+    if a.ctree_tcl:
+        with open(a.ctree_tcl[1], "x") as fh:
+            fh.write(retcl(Path(a.ctree_tcl[0]).read_text(), tree["sites"]))
     print(json.dumps({k: v for k, v in rep.items() if k != "maps"}))
     return 0
 

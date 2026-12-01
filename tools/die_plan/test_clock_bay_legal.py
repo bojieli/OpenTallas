@@ -115,3 +115,14 @@ def test_die_trial_hook_is_off_by_default_and_moves_only_when_set():
         assert D.BAY_CTX["report"]["row"]["n"] == 1 and got[0] == base[0]      # netlist unchanged
     finally:
         D.ROW_SITES, D.BAY_CTX = False, None
+
+
+def test_retcl_and_body_rules():
+    assert L.retcl("place_inst -name b0 -location {1.0 2.0} -status PLACED\n", {"b0": [3.0, 4.5]}) == \
+        "place_inst -name b0 -location {3.000 4.500} -status PLACED\n"
+
+    class Site:
+        def hits(self, q):
+            return [(0, 0, 10, 10, "core")] if 0 < q[0] < 10 and 0 < q[1] < 10 else []
+    legal, bay_ok = L.body_rules(Site())
+    assert not legal((9.0, 5.0)) and legal((10.5, 5.0)) and bay_ok((9.0, 5.0))
