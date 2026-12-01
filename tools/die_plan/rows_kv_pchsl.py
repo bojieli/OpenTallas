@@ -196,6 +196,18 @@ def apply(plan, plan_dir, opts, tab_of=None):
     return done
 
 
+def plan_dir_of(src):
+    """the plan-of-record dir that holds the core pin tables (pins/...): the plan's own dir, or, when this row is stacked after another
+    row (input in a work dir), the launch tree's plan_of_record"""
+    d = Path(src).resolve().parent
+    if (d / "pins").is_dir():
+        return d
+    alt = Path.cwd() / "physical" / "die_plan" / "qwen_kvsys" / "plan_of_record"
+    if (alt / "pins").is_dir():
+        return alt
+    return d
+
+
 def main(argv):
     src, dst, rep = argv[:3]
     opts = {"keep": "--no-keep" not in argv, "bcdc": "--no-bcdc" not in argv, "idpad": "--no-idpad" not in argv,
@@ -204,7 +216,7 @@ def main(argv):
         sys.path.insert(0, str(d))
     raw = open(src, "rb").read()
     plan = json.loads(raw)
-    done = apply(plan, Path(src).resolve().parent, opts)
+    done = apply(plan, plan_dir_of(src), opts)
     with open(dst, "w") as f:
         json.dump(plan, f, separators=(",", ":"), ensure_ascii=False)
         f.write("\n")

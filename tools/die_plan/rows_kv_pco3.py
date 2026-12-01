@@ -53,13 +53,25 @@ def apply(plan, plan_dir, tab_of=None):
     return done
 
 
+def plan_dir_of(src):
+    """the plan-of-record dir that holds the core pin tables (pins/...): the plan's own dir, or, for a stacked row whose input is the
+    previous row's output in a work dir, the launch tree's plan_of_record"""
+    d = Path(src).resolve().parent
+    if (d / "pins").is_dir():
+        return d
+    alt = Path.cwd() / "physical" / "die_plan" / "qwen_kvsys" / "plan_of_record"
+    if (alt / "pins").is_dir():
+        return alt
+    return d
+
+
 def main(argv):
     src, dst, rep = argv[:3]
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     sys.path.insert(0, str(Path.cwd() / "tools" / "die_plan"))
     raw = open(src, "rb").read()
     plan = json.loads(raw)
-    done = apply(plan, Path(src).resolve().parent)
+    done = apply(plan, plan_dir_of(src))
     with open(dst, "w") as f:
         json.dump(plan, f, separators=(",", ":"), ensure_ascii=False)
         f.write("\n")
