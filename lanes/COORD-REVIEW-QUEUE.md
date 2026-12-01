@@ -36451,3 +36451,4 @@ FAILED [AUTOPILOT 1f175771cf82] 2026-12-01 00:55:31 PST AUTOPILOT -> KIT-WAVE-12
 - 2026-12-01 01:27 PST DIED [mq1] ot-push-main otpush-tolerant-swine-1010214 on tolerant-swine: rc=3 after 0 s, ended 01:27:17, log none, cmd: ot-push-main  | class=PUSH-CONFLICT cause=ot-push-main rc 3, no log line
 - 2026-12-01 01:27 PST DIED [mq1] ot-push-main otpush-tolerant-swine-1009204 on tolerant-swine: rc=4 after 1 s, ended 01:27:17, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
 - 2026-12-01 01:27 PST DIED [mq1] ot-push-main otpush-tolerant-swine-1011321 on tolerant-swine: rc=4 after 1 s, ended 01:27:18, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
+- 2026-12-01 01:27 PST DIED [mq1] ot-push-main otpush-tolerant-swine-1034031 on tolerant-swine: rc=4 after 1 s, ended 01:27:30, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
