@@ -97,3 +97,11 @@ def test_columns_avoid_block_metal(tmp_path):
     assert O.Columns(m, dict(M6=[(0, 0, 1620, 270)]))(0, 0) == []
     cols = O.openings(m, [(0, 0)], columns=O.Columns(m, blocked))["M4"]
     assert not any(overlap(o, free[0]) for o in cols)
+
+
+def test_three_columns_for_a_flop_bay(tmp_path):
+    m = wires(tmp_path)
+    c = O.Columns(m, n=3)(0, 0)
+    assert len(c) == 3 and all(a[2] <= b[0] for a, b in zip(c, c[1:]))
+    got = O.openings(m, [(0, 0)], columns=O.Columns(m, n=3))["M5"]
+    assert all(any(o[0] <= a and o[2] >= cc for o in got) for a, _, cc, _ in c)

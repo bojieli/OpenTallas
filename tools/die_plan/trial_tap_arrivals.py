@@ -155,7 +155,8 @@ def export(tree, arr, corner, components=False, node_cells=False, physical_paths
         la, ea, sl = A[t["port"]]
         reg, _ = region_of(t["node"])
         driver = t.get("driver", buf[t["node"]])
-        taps.append(dict(port=t["port"], part=t["part"], late_ps=la, early_ps=ea, slew_ps=sl,
+        owned = dict(part=None, measured_port=t["port"], die_owned=t["part"]) if t.get("die_owned") else dict(part=t["part"])
+        taps.append(dict(port=t["port"], **owned, late_ps=la, early_ps=ea, slew_ps=sl,
                          cppr_node=reg, tree_path=cell_paths[driver] if physical else path[t["node"]],
                          stages_from_root=stages(driver) + 1, xy_um=t["xy"], node=t["node"],
                          **(dict(fall_late_ps=F[t["port"]][0], fall_early_ps=F[t["port"]][1]) if t["port"] in F else {})))

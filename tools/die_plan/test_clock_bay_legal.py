@@ -201,3 +201,15 @@ def test_bay_near_marks_only_points_by_a_bay_and_finds_the_nearest():
     assert near.near((20.0, 120.0))                       # unmapped type: no bay rule
     flipped = L.Parts(P).to_die_ll("u1", 10.8, 11.07)
     assert near.near(flipped)
+
+
+def test_blocked_die_cells_are_never_overlapped():
+    P = Plan()
+    place = [("a", 12.0, 10.8)]
+    out, _ = L.legalize(P, place, {}, maps={"t": bay_map()})
+    _, x, y = out[0]
+    blk = [(x + 0.5, y, x + 1.58, y + 0.27)]                 # a 1.08 um flop under the bay the cell would take
+    out, rep = L.legalize(P, place, {}, maps={"t": bay_map()}, blocked=blk)
+    _, a, b = out[0]
+    assert not (a < blk[0][2] and a + 1.62 > blk[0][0] and b < blk[0][3] and b + 0.27 > blk[0][1])
+    assert rep["blocked_die_cells"] == 1

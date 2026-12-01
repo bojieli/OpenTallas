@@ -67,22 +67,22 @@ class Columns:
     """the two via columns to open at a bay: the first two non-overlapping clear columns of the map that also stay clear of
     the type's block metal {layer: [rect nm]} (an abstract-truth superset: opening a column it covers would give no access)"""
 
-    def __init__(self, bm, blocked=None):
+    def __init__(self, bm, blocked=None, n=2):
         import block_metal as BM
-        self.bm, self.cache = bm, {}
+        self.bm, self.cache, self.n = bm, {}, n
         self.idx = [BM.Index(rs) for L, rs in (blocked or {}).items() if L in COLUMN_LAYERS and rs]
 
     def __call__(self, x, y):
         got = self.cache.get((x, y))
         if got is None:
             got = []
-            for c in sorted(self.bm.columns(x, y)) if self.idx else self.bm.two_columns(x, y):
+            for c in sorted(self.bm.columns(x, y)) if self.idx or self.n != 2 else self.bm.two_columns(x, y):
                 if got and c[0] < got[-1][2]:
                     continue
                 if any(True for i in self.idx for _ in i.near(c)):
                     continue
                 got.append(c)
-                if len(got) == 2:
+                if len(got) == self.n:
                     break
             self.cache[x, y] = got
         return got
@@ -190,9 +190,10 @@ def open_lef(text, opens):
     return "\n".join(out), dict(st)
 
 
-def access(bm, bays, final_obs):
-    """how many used bays still have an access in the FINAL abstract {layer: [rect nm]}: body clear on M1 / M2 and two (or
-    one) non-overlapping map columns clear of every obstruction on M3 .. M9"""
+def access(bm, bays, final_obs, n=2):
+    """how many used bays still have an access in the FINAL abstract {layer: [rect nm]}: body clear on M1 / M2 and n
+    non-overlapping map columns (counted under "two"; "one" = fewer but at least one) clear of every obstruction on
+    M3 .. M9"""
     import block_metal as BM
     idx = {L: BM.Index(rs) for L, rs in final_obs.items() if rs}
     W, H = bm.body
@@ -212,10 +213,10 @@ def access(bm, bays, final_obs):
             hit = next((L for L in COLUMN_LAYERS if not free(L, c)), None)
             if hit is None:
                 got.append(c)
-                if len(got) == 2:
+                if len(got) == n:
                     break
             else:
                 why[hit] += 1
-        res["two" if len(got) == 2 else "one" if got else "none"] += 1
+        res["two" if len(got) == n else "one" if got else "none"] += 1
     res["blocked_by"] = dict(why)
     return res
