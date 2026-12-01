@@ -35695,3 +35695,4 @@ FAILED [AUTOPILOT 9b5ba4041775] 2026-11-30 19:53:30 PST AUTOPILOT -> KIT-WAVE-12
 - 2026-11-30 22:50 PST RESULT [S81-SVC] svc_hi_dsdv_svc_rs__t2 formG2 private route kit run-item rc=2; intel2:/srv/opentallas-scratch2/claude/S81-SVC/formg2-route-1130/svc_hi_dsdv_svc_rs__t2
 - 2026-11-30 22:51 PST RESULT [S81-SVC] svc_hi_dsdv_svc_rs__t4 formG2 private route kit run-item rc=2; intel2:/srv/opentallas-scratch2/claude/S81-SVC/formg2-route-1130/svc_hi_dsdv_svc_rs__t4
 - 2026-11-30 22:51 PST RESULT [S81-SVC] svc_hi_dsdv_svc_rs__t5 formG2 private route kit run-item rc=2; intel2:/srv/opentallas-scratch2/claude/S81-SVC/formg2-route-1130/svc_hi_dsdv_svc_rs__t5
+- 2026-11-30 22:51 PST RESULT [S81-SVC] svc_hi_dsdv_svc_rs__t6 formG2 private route kit run-item rc=2; intel2:/srv/opentallas-scratch2/claude/S81-SVC/formg2-route-1130/svc_hi_dsdv_svc_rs__t6

@@ -15,3 +15,4 @@
 - 2026-11-30 22:51 PST RESULT [S81-SVC] svc_hi_dsdv_svc_rs__t4 formG2 private route kit run-item rc=2; intel2:/srv/opentallas-scratch2/claude/S81-SVC/formg2-route-1130/svc_hi_dsdv_svc_rs__t4
 - 2026-11-30 22:51 PST DONE [S81-SVC] ot-run oth-ubuntu-1328236-1796107719 on outgoing-giraffe: rc=0 after 149 s, ended 06:51:06, log /srv/opentallas-scratch2/claude/S81-SVC/formg2-route-1130/svc_lo_dsdv_svc_rs__t4/spec/gen_lint.live.log, cmd: --mem 10 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/formg2hp_svc_1130/private/S81-SVC/svc_lo_ds
 - 2026-11-30 22:51 PST RESULT [S81-SVC] svc_hi_dsdv_svc_rs__t5 formG2 private route kit run-item rc=2; intel2:/srv/opentallas-scratch2/claude/S81-SVC/formg2-route-1130/svc_hi_dsdv_svc_rs__t5
+- 2026-11-30 22:51 PST RESULT [S81-SVC] svc_hi_dsdv_svc_rs__t6 formG2 private route kit run-item rc=2; intel2:/srv/opentallas-scratch2/claude/S81-SVC/formg2-route-1130/svc_hi_dsdv_svc_rs__t6
