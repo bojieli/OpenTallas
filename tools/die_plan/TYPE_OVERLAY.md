@@ -21,6 +21,8 @@ bind.py/gen_rtl.py read core positions in exactly one place (CORE_SPLIT reset ga
 centre) and reset_tree reads core boxes as obstacles, so `rtl_projection` re-derives clock/core tap names, the reset tree
 structure (coordinates stripped) and every gate-tap choice; any difference rejects the overlay (it is a plan event).
 
+`relay_sites` ({key: [x, y]}) moves existing FIRM relay seats; keys cannot be added or removed.
+
 ## Type-scoped validation
 schema.scope_errors_typed: only this type's errors plus its partitions/ports/lanes (the old --types scope kept all die rows,
 including other types' port and lane rows). Then collector_reach.type_findings (ERROR), seam_hop on the type's lanes
