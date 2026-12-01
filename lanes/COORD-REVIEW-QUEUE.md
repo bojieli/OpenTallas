@@ -38410,3 +38410,4 @@ FAILED [AUTOPILOT 8362e31d1a29] 2026-12-01 09:06:46 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-01 09:51 PST RELEASE [S81-BIND -> COORD, KIT-WAVE, BLK-S81-VIEWEOL, S81-COLUMN, S81-INT-R3] S81-BIND: column holds on adopted S81 0b299b0993: released {'hold_items': 136, 'route_hold_items': 10}, crs4 re-owned {'route_hold_items': 2}
   [redirect] BLK-S81-VIEWEOL -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-01 09:51 PST NEEDS-ACTION [FLOW-HEALTH-1 -> COORD] kit_wave.json dies.s81 has key(s) no runtime code reads: gen_hosts_before_s81formg2e hold_items_released_s81bind1130 hold_items_released_s81formg2 route_hold_items_released_s81bind1130; the setting does nothing (delete it or add its reader)
+- 2026-12-01 09:52 PST DIED [kv-int-r4] ot-push-main otpush-tolerant-swine-72062 on tolerant-swine: rc=2 after 0 s, ended 09:52:24, log none, cmd: ot-push-main  | class=PUSH-REFUSED cause=ot-push-main rc 2, no log line
