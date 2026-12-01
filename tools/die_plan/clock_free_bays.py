@@ -24,7 +24,9 @@ FOOTPRINT ASSUMPTION (criterion "stack", the default; proof of the assumption is
   NONDEFAULTRULES width on nets that name a rule.
 
 MAP schema ot_clock_bay_map/1: type frame = DEF frame (DIEAREA must equal the plan outline when --plan is given).
-  rows: [[y_nm, row_orient ("N" | "FS"), [[x_first_nm, x_last_nm], ...]]] -- inclusive runs of legal lower-left x, step site_nm.
+  rows: [[y_nm, row_orient ("N" | "FS"), [[x_first_nm, x_last_nm], ...], [[dy_nm, [[cx_first, cx_last], ...]], ...]]] --
+  inclusive runs of legal lower-left x, step site_nm; then (criterion stack) runs, step raster x, of the clear via columns at
+  height dy inside those bodies.
 BayMap (this module) answers free(x, y) / candidates near a point; it needs no numpy.
 """
 import argparse
@@ -355,8 +357,9 @@ class Occupancy:
             raise SystemExit(f"vias without a definition: {sorted(self.unknown_vias)[:20]}")
 
     # ------------------------------------------------------------ bays
-    def free_rows(self, criterion="stack", col_w=COL_W, col_h=COL_H, columns=COLUMNS):
-        """-> [(y_nm, orient, numpy array of legal lower-left x in nm)]"""
+    def free_rows(self, criterion="stack", col_w=COL_W, col_h=COL_H, columns=COLUMNS, cols=None):
+        """-> [(y_nm, orient, numpy array of legal lower-left x in nm)].  cols (dict, criterion stack): filled with
+        {y_nm: [(dy_px, numpy array of clear-column lower-left x in nm)]}"""
         if criterion not in CRITERIA:
             raise ValueError(f"criterion {criterion!r}: one of {CRITERIA}")
         np = self.np
@@ -386,10 +389,13 @@ class Occupancy:
             if criterion == "full":
                 ok &= ~anyw((col & (SUP | S8 | PGUP | PG8)) != 0, wp)
             if criterion == "stack" and ok.any():
-                blk = (band & (S12 | SUP | S8 | PGUP | PG12)) != 0
+                blk = (band & (S12 | SUP | S8 | PGUP | PG12 | PG8)) != 0
                 clear = np.zeros(self.NX - col_w + 1, bool)
                 for dy in range(rpx - col_h + 1):
-                    clear |= ~anyw(blk[dy:dy + col_h].any(axis=0), col_w)
+                    here = ~anyw(blk[dy:dy + col_h].any(axis=0), col_w)
+                    clear |= here
+                    if cols is not None:
+                        cols.setdefault(y, []).append((dy, np.flatnonzero(here) * PX))
                 pos = np.flatnonzero(clear)
                 cand = np.flatnonzero(ok)
                 good = np.zeros(len(cand), bool)
@@ -451,7 +457,8 @@ class BayMap:
         self.d, self.path = d, path
         self.type, self.site, self.body = d["type"], int(d["site_nm"]), tuple(d["body_nm"])
         self.outline = tuple(d["outline_nm"])
-        self.rows = {int(y): (o, r, [a for a, _ in r]) for y, o, r in d["rows"] if r}
+        self.rows = {int(row[0]): (row[1], row[2], [a for a, _ in row[2]]) for row in d["rows"] if row[2]}
+        self.cols = {int(row[0]): row[3] for row in d["rows"] if len(row) > 3}
         self.ys = sorted(self.rows)
 
     def free(self, x, y):
@@ -461,6 +468,37 @@ class BayMap:
         _, r, starts = row
         k = bisect.bisect_right(starts, x) - 1
         return k >= 0 and x <= r[k][1] and (x - r[k][0]) % self.site == 0
+
+    def columns(self, x, y):
+        """clear via columns inside the body of bay (x, y): [(x0, y0, x1, y1)] type frame nm -- metal-free on M2..M8 and on
+        the block's routing obstructions M2..M7 in the source database"""
+        row = self.cols.get(y)
+        if row is None:
+            raise ValueError(f"{self.type}: this bay map carries no clear columns (rebuild it with the current tool)")
+        cw, ch = self.d["criterion"]["column_nm"]
+        out = []
+        for dy, rs in row:
+            for a, b in rs:
+                a = max(a, x)
+                a += -(a - x) % self.d["criterion"]["raster_nm"][0]
+                while a <= min(b, x + self.body[0] - cw):
+                    out.append((a, y + dy, a + cw, y + dy + ch))
+                    a += self.d["criterion"]["raster_nm"][0]
+        return out
+
+    def two_columns(self, x, y):
+        """two non-overlapping clear columns of the bay (the A and the Y stack), left-most and right-most, merged vertically
+        when the same x is clear at several heights"""
+        by_x = {}
+        for a, b, c, d in self.columns(x, y):
+            lo, hi = by_x.get(a, (b, d))
+            by_x[a] = (min(lo, b), max(hi, d)) if b <= hi and d >= lo else (lo, hi)
+        if not by_x:
+            return []
+        xs = sorted(by_x)
+        cw = self.d["criterion"]["column_nm"][0]
+        pick = [xs[0]] + ([xs[-1]] if xs[-1] >= xs[0] + cw else [])
+        return [(a, by_x[a][0], a + cw, by_x[a][1]) for a in pick]
 
     def row_candidates(self, y, x):
         """legal x of row y in order of |x' - x| (generator)"""
@@ -595,8 +633,21 @@ def build_map(def_path, tname, size, cls, vias, criterion="stack", col_w=COL_W, 
         want = tuple(round(v * 1000) for v in outline_um)
         if any(abs(a - b) > 1 for a, b in zip(want, occ.die)):
             raise SystemExit(f"{tname}: DEF DIEAREA {occ.die} nm != plan outline {want} nm: this view is not the plan type")
-    free = occ.free_rows(criterion, col_w, col_h, columns)
-    rows = [[y, o, runs(xs.tolist())] for y, o, xs in free]
+    cols = {}
+    free = occ.free_rows(criterion, col_w, col_h, columns, cols)
+    rows = []
+    for y, o, xs in free:
+        r = [y, o, runs(xs.tolist())]
+        if r[2] and y in cols:
+            # clear via columns that lie inside some legal body of the row (what a die abstract may open above M2)
+            keep = []
+            for dy, cx in cols[y]:
+                if len(cx):
+                    i = occ.np.searchsorted(xs, cx, side="right") - 1
+                    inside = (i >= 0) & (cx + col_w * PX <= xs[occ.np.maximum(i, 0)] + BODY_W)
+                    keep.append([dy * PY, runs(cx[inside].tolist(), PX)])
+            r.append(keep)
+        rows.append(r)
     n = int(sum(len(xs) for _, _, xs in free))
     sites = sum(r[3] for r in occ.rows)
     return dict(schema=SCHEMA, type=tname, frame="type (DEF) frame, nm", site_nm=SITE, row_nm=ROW, body_nm=[BODY_W, BODY_H],

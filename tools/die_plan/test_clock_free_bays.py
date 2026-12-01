@@ -154,3 +154,13 @@ END DESIGN""")
     assert m.free(0, 0)                      # placement blockage and M8 reservation: not column blockers
     assert not m.free(5832, 0)               # M7 obstruction under the whole body
     assert m.d["stats"]["obstructions"] == 1
+
+
+def test_clear_columns_inside_a_bay_avoid_the_metal(tmp_path):
+    nets = " - a ( x y ) + USE SIGNAL\n   + ROUTED M3 ( 7000 0 ) ( * 270 ) ;\n"
+    m = make(tmp_path, nets=nets)("stack")
+    cols = m.columns(6480, 0)
+    assert cols and all(x1 <= 6991 or x0 >= 7009 for x0, y0, x1, y1 in cols)       # never over the M3 wire
+    assert all(6480 <= x0 and x1 <= 6480 + 1620 and 0 <= y0 and y1 <= 270 for x0, y0, x1, y1 in cols)
+    two = m.two_columns(6480, 0)
+    assert len(two) == 2 and two[0][2] <= two[1][0] and two[0][0] == 6480
