@@ -19,3 +19,4 @@
 - 2026-12-01 08:37 PST DONE [kv-int-r4] ot-push-main otpush-tolerant-swine-805078 on tolerant-swine: rc=0 after 25 s, ended 08:37:12, log none, cmd: ot-push-main 
 - 2026-12-01 09:48 PST 12-01 10:0x STATE composed KV apply C3: gate2 (rows applied OK, bind 0, G0 0) NOT-READY only because it bound a scoped type set (43 latency fails = unbound ft partitions); gate3 --types all launched (intel2 unit kv-int-r4-c3-gate3-1201, epyc13). hub_Wi host-parent row not in C3: the split-lane re-export needs the unsplit bind inputs (searching); it follows as its own apply.
 - 2026-12-01 09:52 PST DIED [kv-int-r4] ot-push-main otpush-tolerant-swine-72062 on tolerant-swine: rc=2 after 0 s, ended 09:52:24, log none, cmd: ot-push-main  | class=PUSH-REFUSED cause=ot-push-main rc 2, no log line
+- 2026-12-01 09:52 PST DONE [kv-int-r4] ot-push-main otpush-tolerant-swine-89984 on tolerant-swine: rc=0 after 19 s, ended 09:52:53, log none, cmd: ot-push-main 
