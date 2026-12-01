@@ -77,6 +77,21 @@ def test_digest_reads_compressed_def_strips_export_suffix_and_reuses_pins(tmp_pa
     assert json.loads(out.read_text())["elements"] == first["elements"]
 
 
+def test_digest_carries_related_pairs_to_the_type(tmp_path, monkeypatch):
+    el = tmp_path / "exp" / "dz" / "fa"
+    el.mkdir(parents=True)
+    corner = {"insertion_pinflops": {"min": 50.0, "max": 260.0, "n": 3}}
+    (el / "signoff.json").write_text(json.dumps({"verdict": "SIGNED", "corners": {"tt": corner, "ff": corner}}))
+    (el / "6_final.def").write_text(DEF)
+    (el / "related_pairs.json").write_text(json.dumps({"related_pairs": {"fa_block": [["clk_a", "clk_b"]]}}))
+    out = tmp_path / "digest.json"
+    V.digest(tmp_path / "exp", "dz", out)
+    monkeypatch.setattr(G, "type_pins", lambda P, t: [("d", 0, "M5", 10.0, 0.0, "S")])
+    args, st = V.resolve_types(_plan(early=False), None, tmp_path / "rv", False, [json.loads(out.read_text())])
+    assert st["fa"]["related_pairs"] == 1
+    assert json.loads((tmp_path / "rv" / "related_pairs" / "fa.json").read_text()) == {"related_pairs": {"fa": [["clk_a", "clk_b"]]}}
+
+
 def _plan_tree(tmp_path, view_pins, plan_pins, signed=True):
     raw = _plan(early=False)
     raw["partition_types"]["fa"]["hard_cores"][0]["pins_file"] = "pins/cmod.json"
@@ -105,6 +120,17 @@ def test_signed_core_with_matching_pins_is_real(tmp_path, monkeypatch):
     assert len(args) == 1 and args[0].startswith("--core-view=cmod=")
     vdir = Path(args[0].split("=", 2)[2])
     assert (vdir / "cmod_tt.lib").exists() and json.loads((vdir / "provenance.json").read_text())["kit"]["pins_sha256"]
+
+
+def test_signed_core_pins_from_byte_equal_export_record(tmp_path, monkeypatch):
+    monkeypatch.setattr(R, "parse_etm", lambda path, load: {})       # dummy libs
+    plan, root = _plan_tree(tmp_path, PINS, PINS)
+    (root / "cmod" / "pins.json").unlink()
+    sha = V._sha(root / "cmod" / "signoff.json")
+    dg = lambda x: [{"elements": {"cmod": {"signoff_sha256": sha, "pins": {"clk": ["M5", 1.0, 0.2], "d": ["M5", x, 0.2]}}}}]
+    run = lambda x, o: V.resolve_cores(json.loads(plan.read_text()), plan, [root], tmp_path / o, digests=dg(x))
+    assert run(2.0, "rv1")[1]["cmod"]["status"] == "REAL"
+    assert run(2.5, "rv2")[1]["cmod"]["status"] == "CONTRACT"        # routed pin moved along the face
 
 
 def test_unsigned_or_moved_core_stays_contract(tmp_path, monkeypatch):

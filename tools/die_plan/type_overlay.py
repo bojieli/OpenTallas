@@ -359,6 +359,11 @@ def _is_place_regions(path, tn):
     return len(path) >= 3 and path[0] == "partition_types" and path[1] == tn and path[2] == "place_regions"
 
 
+def _is_relay_site(path, tn):
+    """a coordinate of a partition_types[tn].relay_sites seat (apply_overlay refuses added / removed keys)"""
+    return len(path) == 5 and path[:3] == ("partition_types", tn, "relay_sites") and path[4] in (0, 1)
+
+
 def pk_parts(dotted):
     return [int(x) if x.isdigit() else x for x in dotted.split(".")]
 
@@ -420,9 +425,7 @@ def overlay_from_plans(base, new, tn):
         if _is_ft_site_position(path, tn):
             ft_indices.add(path[3])
             continue
-        if len(path) >= 4 and path[:3] == ("partition_types", tn, "relay_sites") \
-                and path[3] in base["partition_types"][tn]["relay_sites"] \
-                and path[3] in new["partition_types"][tn]["relay_sites"]:
+        if _is_relay_site(path, tn):
             rs[path[3]] = new["partition_types"][tn]["relay_sites"][path[3]]
             continue
         pk = pos_key(path, tn)
@@ -611,7 +614,7 @@ def validate_overlay(base, new, tn, g0_full=False, plan_path=None, skipped=None,
     for path in _diff(base, new):
         if _is_ft_site_position(path, tn):
             ft_indices.add(path[3])
-        elif not (_is_note(path, tn) or pos_key(path, tn) or _is_place_regions(path, tn)
+        elif not (_is_note(path, tn) or pos_key(path, tn) or _is_place_regions(path, tn) or _is_relay_site(path, tn)
                   or (len(path) >= 5 and path[:2] == ("partition_types", tn) and isinstance(path[3], int)
                       and path[4] in HC_KEYS + CONTENT_KEYS + STATION_KEYS)):
             errs.append(f"changed outside the allowlist: {'.'.join(map(str, path))}")

@@ -2916,7 +2916,10 @@ def gendry_sidecar(tree, plan, sidecar=None, asbuilt=None, raw=None):
 
 def gendry_jobs(env, ncpu=None, load=None):
     """GENDRY generator processes in parallel: $OT_PRE_GENDRY_J, else min(32, CPUs) cut to the host's idle cores (CPUs - 1-minute
-    load), never under 4: several gates on one host otherwise each start 32 (epyc13 load 336/96, 11-29)."""
+    load), never under the threads this run was admitted with ($OT_HEAVY_THREADS / $OT_RUN_THREADS, up to 32) and never under 4:
+    several unadmitted gates on one host otherwise each start 32 (epyc13 load 336/96, 11-29).  The pool is sized once, so a load
+    sample taken while the same gate's topology workers started left the whole GENDRY pass at 4 workers (S81 11-30: load 96 on
+    96 cores at the start, 374 types, PRE 8198 s of which all other classes took ~400 s)."""
     if env.get("OT_PRE_GENDRY_J"):
         return max(1, int(env["OT_PRE_GENDRY_J"]))
     ncpu = ncpu or os.cpu_count() or 8
@@ -2925,7 +2928,9 @@ def gendry_jobs(env, ncpu=None, load=None):
             load = os.getloadavg()[0]
         except OSError:
             load = 0.0
-    return max(min(4, ncpu), min(32, ncpu, int(ncpu - load)))
+    admitted = str(env.get("OT_HEAVY_THREADS") or env.get("OT_RUN_THREADS") or "")
+    floor = min(32, ncpu, max(4, int(admitted) if admitted.isdigit() else 0))
+    return max(floor, min(32, ncpu, int(ncpu - load)))
 
 
 def check_gendry(tree, plan, baseline=None, sidecar=None, env=None, runner=None, elab_dir=None, asbuilt=None):

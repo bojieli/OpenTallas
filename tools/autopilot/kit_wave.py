@@ -13924,6 +13924,25 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
     # hold pad) instead of the pinned snapshot's form.  Advisory: a failure leaves the gen-time file; before the inputs are fingerprinted.
     if sp.get("pregrt_refresh") and not core:
         run("pregrt_refresh", remote(pregrt_refresh_cmd(K, sp.get("pregrt_refresh_pad"))), idempotent=True)
+    # FF-LIB-EXACT (FUNC-DEFECTS 11-30): a pinned plan tree may still bind a superseded hard-core FF Liberty (clk->q
+    # 40..60 ps under TT instead of ~140: parent FF hold passes falsely).  Swap it for the exact extraction by content,
+    # before the inputs are fingerprinted, so hold repair and sign-off see the real child.  A failure fails the launch.
+    staged = f"{W}/ff_exact_tool"
+    dest = staged + "/" if G in ("localhost", hub) else f"{G}:{staged}/"
+    dd = Path(__file__).resolve().parents[1] / "die_plan"
+    rc, txt = run("ff_exact_dir", remote(f"mkdir -p {q(staged)}"), idempotent=True)
+    if not rc:
+        rc, txt = run("ff_exact_copy", ["rsync", "-a", "-e", "ssh -o ConnectTimeout=20 -o BatchMode=yes -o ControlPath=none",
+            str(dd / "ff_lib_exact.py"), str(dd / "ff_exact"), dest], idempotent=True)
+    if not rc:
+        rc, txt = run("ff_exact", remote(f"python3 -I {q(staged)}/ff_lib_exact.py {q(K)} --json {q(W)}/ff_lib_exact.json"),
+                      idempotent=True)
+    if rc:
+        return fail("ff_exact", txt)
+    ff = re.findall(r"FF_LIB_EXACT (?:SWAPPED|STALE_NO_EXACT) [^\n]*", txt or "")
+    if ff:
+        res["ff_lib_exact"] = ff[:40]
+        print(f"KW_FF_LIB_EXACT {sp['die']}/{T}: " + " | ".join(ff)[:600], flush=True)
     # KW-RESUME-1: record the kit's gen-time inputs (K/.kw_inputs.json) before any gate writes into K; a later
     # relaunch fingerprints against this record.  Advisory: a failure only means the next relaunch uses the mtime rule.
     run("resume_inputs", remote(kr_cmd(f"inputs {q(K)}")), idempotent=True)
@@ -20822,11 +20841,17 @@ _EXEC_SKIP_DIRS = (".git", "__pycache__", "tests", "test_data", "testdata", "fix
 _NAME_LIT = re.compile(r"""["']([A-Za-z0-9_][A-Za-z0-9_./-]*\.(?:py|tcl|sh|sdc))["']""")
 
 
+_EXEC_FILES = {}
+
+
 def exec_tools_files(root=None):
     """WAVE-PILOT-FIX 11-18 (COORD): the tool files a kit actually executes, not the whole tools tree: every non-test .tcl / .sh under tools/die_plan and physical/common_flow
     (the run_kit steps and the hooks they source), the kit_rtl_post.d hooks, tools/autopilot/kit_*.py except kit_wave.py (the kit_rtl steps), tools/die_plan/nomcap_libs, and the
     die_plan / common_flow files the generator names by literal file name (the python scripts staged into the kit).  A test, a doc or an unrelated planner is none of these"""
     root = Path(root) if root else Path(__file__).resolve().parents[2]
+    snap = RT_NAME_RE.fullmatch(root.name) and root.parent.name in ("rt", "rt-data")
+    if snap and str(root) in _EXEC_FILES:       # FLOW-SPEED 11-30: a snapshot never changes; its walk + AST closure ran 3+ times per tree per tick
+        return list(_EXEC_FILES[str(root)])
     out = set()
     bases = (root / "tools" / "die_plan", root / "physical" / "common_flow")
     for base in bases:
@@ -20863,6 +20888,8 @@ def exec_tools_files(root=None):
             p = base / nm
             if p.is_file() and not nm.startswith("test_"):
                 out.add(p)
+    if snap and out:
+        _EXEC_FILES[str(root)] = tuple(sorted(out))
     return sorted(out)
 
 

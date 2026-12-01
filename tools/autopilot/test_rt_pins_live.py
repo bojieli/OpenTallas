@@ -36,8 +36,8 @@ class AP:
 
 
 def setup(tmp_path, monkeypatch):
-    a = snap(tmp_path, A, "v1")
-    b = snap(tmp_path, B, "v2")
+    a = snap(tmp_path / "rt", A, "v1")   # scheduler_rt takes only an rt/<sha12> (or manifest) directory for a snapshot
+    b = snap(tmp_path / "rt", B, "v2")
     monkeypatch.setattr(KW, "RT_PINS_BIND_CACHE", {})
     stamp = {"tools_sha": "", "generators": KW.rt_generator_hashes(a)}
     monkeypatch.setattr(KW, "BIND_STAMP_LOADER", lambda cfg, die, bo: stamp)

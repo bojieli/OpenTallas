@@ -8,6 +8,11 @@ import noprog_watchdog as nw
 from test_noprog_design_fail import coord, posted, NOW
 
 
+def fit_host(monkeypatch):
+    """the render tests are about the render, not about the disk state of the machine that runs them"""
+    monkeypatch.setattr(nw, "host_unfit", lambda *a, **k: "")
+
+
 def classes(t):
     return sorted({c for c, _ in t})
 
@@ -93,7 +98,8 @@ def test_switched_off_and_exempt(tmp_path, monkeypatch):
     assert nw.smell_pass([srow(prio="plan")], {"smell_t0": NOW - 5000}, NOW) == ("live", [])
 
 
-def test_render_launch_writes_the_review_dir_next_to_the_kit(tmp_path):
+def test_render_launch_writes_the_review_dir_next_to_the_kit(tmp_path, monkeypatch):
+    fit_host(monkeypatch)
     work = tmp_path / "kit"
     (work / "run/results/asap7/d/base").mkdir(parents=True)
     (work / "run/results/asap7/d/base/3_place.odb").write_text("odb")
@@ -197,7 +203,8 @@ def test_vis_waits_for_the_db_to_settle(tmp_path):
     assert len(nw.vis_candidates(work, {})) == 2
 
 
-def test_place_checkpoint_queues_the_post_place_review_and_runs_it_when_the_host_is_free(tmp_path):
+def test_place_checkpoint_queues_the_post_place_review_and_runs_it_when_the_host_is_free(tmp_path, monkeypatch):
+    fit_host(monkeypatch)
     work = mkkit(tmp_path, names=("3_3_place_gp.odb",))
     rows = [{"work": work, "kit": work, "container": "c1", "verdict": "PROGRESS", "kind": "gpl", "image": "img", "ident": "c1 " + work}]
     st, sd = {}, str(tmp_path / "st")
@@ -310,7 +317,8 @@ def test_renders_are_never_parked_on_a_draining_or_full_host(tmp_path):
     assert nw.pp_launch({"kit": "/k", "odb": "/k/x.odb", "key": "k"}, str(tmp_path), NOW, roots=[str(tmp_path)]) in ("no-driver",) or True
 
 
-def test_render_carries_stage_paths_and_the_kits_own_smells(tmp_path):
+def test_render_carries_stage_paths_and_the_kits_own_smells(tmp_path, monkeypatch):
+    fit_host(monkeypatch)
     """VIS-REOWN 11-25 (COORD: reviewers saw 'paths.png 0 drawn' and only 'checkpoint'): the SMELL render asks render_review.sh for the
     DB's own worst-50 setup + hold paths (stage_paths.tcl, copied when the tool root has it) and carries the kit's layout_smells line"""
     work = tmp_path / "kit"
@@ -431,7 +439,8 @@ def test_odb_snapshot_copies_and_refuses_a_db_that_changes(tmp_path):
     assert snap == "" and "changed" in why and not os.listdir(rev)
 
 
-def test_checkpoint_render_reads_the_snapshot_and_names_the_dir_in_pst(tmp_path):
+def test_checkpoint_render_reads_the_snapshot_and_names_the_dir_in_pst(tmp_path, monkeypatch):
+    fit_host(monkeypatch)
     work = mkkit(tmp_path, names=("3_3_place_gp.odb",))
     odb = os.path.join(work, "run/results/asap7/d/base/3_3_place_gp.odb")
     root = tmp_path / "tools"

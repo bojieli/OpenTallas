@@ -240,7 +240,7 @@ def test_kit_flow_refresh_always_replaces_the_listed_flow_files_at_every_stage(t
     rec = KFR.refresh(str(kit), "route", rt=str(rt), index=str(tmp_path / "no_index.json"))
     assert sorted(r["file"] for r in rec["replaced"] if r["from"] == "always") == [
         "env_provenance.py", "hold_cap.tcl", "kit_reports.py", "kit_resume.py",
-        "obs_gcell_cap.tcl", "repair_bound.tcl", "run_kit.sh", "stage_odb_cap.py",
+        "obs_gcell_cap.tcl", "repair_bound.tcl", "reset_chain_hold.tcl", "run_kit.sh", "stage_odb_cap.py",
         "tt_corr.py", "tt_path_dump.tcl", "tt_setup_repair.tcl",
     ]
     assert "EARLY_RULES" in (kit / "stage_odb_cap.py").read_text() and "ot_bounded_repair" in (kit / "hold_cap.tcl").read_text()
