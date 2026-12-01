@@ -196,7 +196,7 @@ proc ot_eco2_vtpath {limit} {
       }
       if {$clk} continue
       set mm [$db findMaster $m2]
-      if {$mm eq "NULL" || $mm eq ""} continue
+      if {$mm eq "NULL" || $mm eq "" || ![llength [get_lib_cells -quiet */$m2]]} continue
       if {![$i swapMaster $mm]} { error "OT_ECO2 vtpath: swapMaster refused $name $m -> $m2" }
       incr n
     }

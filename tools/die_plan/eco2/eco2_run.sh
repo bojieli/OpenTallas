@@ -65,9 +65,13 @@ $DK run --rm --name eco2-$(basename $OUT | cut -c1-40)-$$ --cpus=$TH --memory=${
   if [ -n "${OT_ECO2_VT:-}" ]; then
     vts="LVT"; [ "$OT_ECO2_VT" = "lvt+slvt" ] && vts="LVT SLVT"
     tt=; ff=; lefs=; P=/OpenROAD-flow-scripts/flow/platforms/asap7
+    # the RVT list may name nomcap copies (INVBUF / SEQ): their VT twins are the platform libraries.  A family left without
+    # its VT library makes swapMaster segfault (hd_lep0N_w 11-30: 6 of 10 libraries loaded), so a missing one stops here.
+    vtlib() { g=${1/_RVT_/_${2}_}; [ -f $g ] || g=$P/lib/NLDM/$(basename $g); [ -f $g ] || g=${g%.gz}
+      [ -f $g ] || { echo "OT_ECO2 no $2 library for $1" >&2; return 1; }; echo $g; }
     for v in $vts; do
-      for f in $OT_ECO2_TT_LIBS; do case $f in *_RVT_*) g=${f/_RVT_/_${v}_}; [ -f $g ] && tt="$tt $g";; esac; done
-      for f in $OT_ECO2_FF_LIBS; do case $f in *_RVT_*) g=${f/_RVT_/_${v}_}; [ -f $g ] && ff="$ff $g";; esac; done
+      for f in $OT_ECO2_TT_LIBS; do case $f in *_RVT_*) g=$(vtlib $f $v) || exit 3; tt="$tt $g";; esac; done
+      for f in $OT_ECO2_FF_LIBS; do case $f in *_RVT_*) g=$(vtlib $f $v) || exit 3; ff="$ff $g";; esac; done
       t=${v%VT}; lefs="$lefs $P/lef/asap7sc7p5t_28_${t}_1x_220121a.lef"
     done
     export OT_ECO2_VT_TT_LIBS="$tt" OT_ECO2_VT_FF_LIBS="$ff" OT_ECO2_VT_LEFS="$lefs"
