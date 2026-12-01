@@ -347,6 +347,13 @@ for {set ::round 1} {$::round <= $rounds} {incr ::round} {
       }
       say "GRT gave [llength $noguide] ripped nets no guide (first [lindex $noguide 0]): gcell-box guides on [$l0 getName]/[$l1 getName] added; open check after DRT"
     }
+    # C-ECO2-PA-MIXED 12-01 (tt_ctlm: DRT-1231 on a flop pin in the 0th iteration): swapMaster / inserted cells carry pin_access_idx -1
+    # beside the seed route's access catalog.  The flow's eco_drt_pre.tcl (the post-route repair's PRE_DETAIL_ROUTE hook) wipes
+    # such a mixed catalog so DRT recomputes pin access for every instance; a no-op on a consistent one.  OT_ECO2_PA_RESET=0
+    # turns it off.  The pre-route DB and change list are kept first: a DRT failure is then reproducible without the session.
+    ot_eco_write_changes $out/eco_changes_preroute.jsonl [ot_eco_changes $ref] [dict create seed $::env(OT_ECO2_ODB) stage preroute]
+    write_db $out/eco2_preroute.odb
+    if {[env_or OT_ECO2_PA_RESET 1] ne "0"} { source [file join $tools eco_drt_pre.tcl] }
     detailed_route -droute_end_iter [env_or OT_ECO2_DRT_END_ITER 64] -verbose 1 -output_drc $out/eco2_drc.rpt {*}[env_or OT_ECO2_DRT_ARGS ""]
     ot_clk_freeze_assert eco2_drt
     set drvs [drt::detailed_route_num_drvs]

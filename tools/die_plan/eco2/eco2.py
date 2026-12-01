@@ -42,6 +42,7 @@ import eco_loop as EL  # noqa: E402
 
 SCHEMA = "opentallas.eco2.v1"
 RUN_SH = HERE / "eco2_run.sh"
+PA_PRE = HERE.parent / "post_route_drv" / "eco_drt_pre.tcl"   # pin-access catalog reset the session sources before DRT
 PHASES = ("vt", "vtpath", "size", "hold", "buf")
 FINISH_TARGETS = "do-5_3_fillcell do-5_route do-5_route.sdc do-finish"
 CLK_FILES = ("clk_freeze.tcl", "clk_dump_db.tcl", "clk_geom_diff.py", "clk_freeze_check.sh")
@@ -263,6 +264,7 @@ def iterate(n, src, root, kit, runner, so, mem, cpus, run=subprocess.call, image
         (d / "eco2_tools").mkdir(parents=True, exist_ok=True)
         for f in (RUN_SH.name, "eco2_session.tcl", "eco_changes.tcl"):
             shutil.copy2(HERE / f, d / "eco2_tools" / f)
+        shutil.copy2(PA_PRE, d / "eco2_tools" / PA_PRE.name)
         run_sh = d / "eco2_tools" / RUN_SH.name
     rc = 0 if reuse else step("session", ["bash", run_sh, src, db, cpus, mem], env=env)
     if rc:

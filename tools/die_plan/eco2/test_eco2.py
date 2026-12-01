@@ -382,3 +382,17 @@ def test_vt_kit_appends_fillers_and_flop_libraries_once(tmp_path):
     t = cfg.read_text()
     assert "FILLER_ASAP7_75t_SL" in t and "SEQ_SLVT_TT" in t and "SEQ_LVT_FF" in t
     assert X.vt_kit(tmp_path, "lvt+slvt") is False
+
+
+def test_pin_access_catalog_is_reset_and_preroute_db_kept_before_drt():
+    s = (HERE / "eco2_session.tcl").read_text()
+    pre = s.index("write_db $out/eco2_preroute.odb")
+    wipe = s.index("source [file join $tools eco_drt_pre.tcl]")
+    assert s.index("eco_changes_preroute.jsonl") < pre < wipe < s.index("detailed_route -droute_end_iter")
+    assert "OT_ECO2_PA_RESET" in s
+    assert "eco_drt_pre.tcl" in (HERE / "eco2_run.sh").read_text()
+    assert X.PA_PRE.is_file() and "ot_eco_drt_pre" in X.PA_PRE.read_text()
+
+
+def test_iteration_stages_the_pin_access_reset_beside_the_session(tmp_path, so_tools):
+    kit = mk_kit(tmp_path)
