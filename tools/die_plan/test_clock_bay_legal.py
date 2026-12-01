@@ -188,3 +188,16 @@ def test_bay_reuse_shrinks_the_union_without_sharing_within_an_instance():
     assert rep["union_bays"]["t"] <= n0 and rep["bays_reused"] >= 0
     xy = {k: (x, y) for k, x, y in out}
     assert xy["a"] != xy["b"]
+
+
+def test_bay_near_marks_only_points_by_a_bay_and_finds_the_nearest():
+    P = Plan()
+    near = L.BayNear(P, {"t": bay_map()})
+    xy = L.Parts(P).to_die_ll("u0", 10.8, 10.8)
+    assert near.near(xy) and near.near((xy[0] + 1.5, xy[1]))
+    assert not near.near((xy[0] + 15.0, xy[1]))
+    got = near.nearest((xy[0] + 15.0, xy[1]))
+    assert got and abs(got[0] - xy[0]) < 1e-6 and near.near(got)
+    assert near.near((20.0, 120.0))                       # unmapped type: no bay rule
+    flipped = L.Parts(P).to_die_ll("u1", 10.8, 11.07)
+    assert near.near(flipped)

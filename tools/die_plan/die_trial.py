@@ -699,6 +699,7 @@ class SiteMap:
     """Legal sites for die clock-tree cells (FALLBACK-HEAD 10-26, 12.2a1): inside a partition, never inside a planned
     hard-core outline (+halo) and never inside a reserved PHY power domain (die.pg.domains with VDDPHY).  Geometry only:
     moves a requested point to the nearest legal channel point; no timing value is used."""
+    bay = None          # --bay-dme: clock_bay_legal.BayNear (set by clock_site): a mapped block point also needs a bay by it
     def __init__(self, P, halo=2.16, bucket=250.0):
         self.W, self.H, self.b = P.W, P.H, bucket
         self.parts = []
@@ -822,7 +823,11 @@ class SiteMap:
 
     def why(self, q):
         h = self.hits(q)
-        return h[0][4] if h else (None if self.in_part(q) else "outside")
+        if h:
+            return h[0][4]
+        if not self.in_part(q):
+            return "outside"
+        return None if self.bay is None or self.bay.near(q) else "nobay"
 
     def legal(self, q):
         return self.why(q) is None
@@ -832,6 +837,18 @@ class SiteMap:
         p = (float(p[0]), float(p[1]))
         if self.legal(p):
             return p
+        if self.bay is not None:        # nearest geometric site, then (when no bay is by it) the nearest legal bay
+            near, self.bay = self.bay, None
+            try:
+                g = self.nearest(p, axis)
+            finally:
+                self.bay = near
+            if near.near(g):
+                return g
+            b = near.nearest(g, self.legal)
+            if b is None:
+                raise ValueError(f"no die clock bay site near {p}")
+            return b
         def cost(q):
             dx, dy = abs(q[0] - p[0]), abs(q[1] - p[1])
             return dx + dy + (2 * dy if axis == "x" else 2 * dx if axis == "y" else 0)
@@ -913,6 +930,9 @@ def clock_site(P):
     This is the body-site adapter measured on HBM, shared without a runtime monkeypatch.
     """
     site = SiteMap(P)
+    if BAY_DME and BAY_MAPS:
+        import clock_bay_legal
+        site.bay = clock_bay_legal.BayNear(P, BAY_MAPS)
     if DME_ACTUAL_MAX_UM is None and not CLOCK_BODY_SITES:
         return site
     w, h = ISLAND_CELL_UM
@@ -4143,6 +4163,7 @@ def _leg_layout0(i, nd, p, site, rep_um, even):
 #   `kit` command turns ROW_SITES on for built trees (row_sites_default).
 BAY_MAPS = None
 BAY_COLUMNS = {}         # --bay-openings + --block-metal: {type: clock_bay_openings.Columns} the legaliser and the cut share
+BAY_DME = False          # --bay-dme: the tree builder itself sites on / by bays (clock_site: SiteMap.bay)
 BAY_REUSE_UM = 0.0       # --bay-reuse-um: a mapped type's cells first take bays another instance already uses
 ROW_SITES = False
 BAY_CTX = None
@@ -7514,6 +7535,9 @@ def main(argv=None):
                    help="CLKBAY opt-in (with --bay-maps): open each mapped type's abstract at the bays its die clock cells use, "
                         "only what the map proves free (M1/M2 body, two via columns above), then add --block-metal; writes "
                         "bay_openings.json (rectangle counts, bay access in the final abstract)")
+    k.add_argument("--bay-dme", action="store_true",
+                   help="CLKBAY opt-in (with --bay-maps): the tree builder treats a mapped block point as a clock site only "
+                        "when a bay is by it, so merge points / repeaters are balanced where they will be placed")
     k.add_argument("--bay-reuse-um", type=float, default=0.0, metavar="UM",
                    help="CLKBAY: a cell first takes a bay another instance of its type already uses within UM (bounds the "
                         "union of bays, hence abstract rectangles and the view update)")
@@ -7924,6 +7948,7 @@ def main(argv=None):
             globals()["BAY_MAPS"] = clock_free_bays.load_maps(a.bay_maps)
         globals()["ROW_SITES"] = row_sites_default(a.clock_row_sites, a.tree_json)
         globals()["BAY_REUSE_UM"] = a.bay_reuse_um
+        globals()["BAY_DME"] = a.bay_dme
         import plan_inputs
         plan_inputs.set_roots(a.plan_root)
         try:
@@ -7952,7 +7977,7 @@ def main(argv=None):
                                             set(r for r in a.region_dme_snake.split(",") if r)) if a.region_dme_snake else None)
         finally:                        # one kit per call: a second caller of this process starts from the module defaults
             globals()["BAY_MAPS"], globals()["ROW_SITES"], globals()["BAY_REUSE_UM"] = None, False, 0.0
-            globals()["BAY_COLUMNS"] = {}
+            globals()["BAY_COLUMNS"], globals()["BAY_DME"] = {}, False
         print(json.dumps({k: m[k] for k in ("die", "parts", "types", "closed_views", "hard_cores", "clock_tree", "grt",
                                              "psm", "sta")}, indent=1))
     elif a.cmd == "report":

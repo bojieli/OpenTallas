@@ -104,6 +104,55 @@ class Occupied:
             self.idx[k].append(q)
 
 
+class BayNear:
+    """bay-aware die clock sites for the tree BUILDER (die_trial --bay-dme): inside a mapped type a point counts as a site
+    only when the map holds a bay of the matching row orientation within about `radius` cells of `cell_nm` of it, so
+    merge points and repeaters are chosen (and balanced) where the final snap onto a bay is a few um at most"""
+
+    def __init__(self, P, maps, cell_nm=1080, radius=2, max_um=MAX_MOVE_UM):
+        self.P, self.maps, self.g, self.max_um = P, maps, cell_nm, max_um
+        self.parts = Parts(P)
+        self.cells = {}
+        self.off = [(i, j) for i in range(-radius, radius + 1) for j in range(-radius, radius + 1) if abs(i) + abs(j) <= radius]
+
+    def _cells(self, tn, orient):
+        got = self.cells.get((tn, orient))
+        if got is None:
+            g, got = self.g, set()
+            for y, (o, runs, _) in self.maps[tn].rows.items():
+                if o == orient:
+                    for a, b in runs:
+                        got.update((i, y // g) for i in range(a // g, b // g + 1))
+            self.cells[tn, orient] = got
+        return got
+
+    def _at(self, q):
+        n = self.parts.at(*q)
+        if n is None or self.P.parts[n]["type"] not in self.maps:
+            return None
+        u, v = self.parts.to_type_ll(n, *q)
+        return n, self.P.parts[n]["type"], round(u * 1000), round(v * 1000), "FS" if self.parts.flipped_y(n) else "N"
+
+    def near(self, q):
+        at = self._at(q)
+        if at is None:
+            return True
+        _, tn, u, v, o = at
+        s, i, j = self._cells(tn, o), u // self.g, v // self.g
+        return any((i + a, j + b) in s for a, b in self.off)
+
+    def nearest(self, q, accept=None):
+        """the nearest bay (die lower-left) of the mapped partition at q that accept(point) takes, else None"""
+        at = self._at(q)
+        if at is None:
+            return None
+        n, tn, u, v, o = at
+        hit = self.maps[tn].nearest(u, v, orient=o, max_um=self.max_um,
+                                    accept=None if accept is None else
+                                    (lambda a, b: accept(self.parts.to_die_ll(n, a / 1000, b / 1000))))
+        return None if hit is None else self.parts.to_die_ll(n, hit[0] / 1000, hit[1] / 1000)
+
+
 class _Used:
     """the bays (type frame nm) already taken by any instance of one type"""
 
