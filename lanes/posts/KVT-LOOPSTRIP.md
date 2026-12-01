@@ -1,0 +1,1 @@
+- 2026-12-01 02:00 PST START KVT-LOOPSTRIP (sub-lane of KV-TIMING): stranded repeater loops on KV C2 kits (kv3_pve post-CTS, kv3_hg post-place). Will find the stranding stage from kit DBs (read-only), fix in flow tools on main, replay. No kit cancel/relaunch.
