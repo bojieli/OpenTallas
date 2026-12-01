@@ -441,6 +441,7 @@ def test_relay_sites_move_existing_seats_only(plan):
     assert new["partition_types"]["mid"]["relay_sites"] == {"u_a.r[0]": [1.0, 2.0], "u_a.r[1]": [5.0, 6.0]}
     assert plan["partition_types"]["mid"]["relay_sites"]["u_a.r[1]"] == [3.0, 4.0]
     assert TO.overlay_from_plans(plan, new, "mid")["relay_sites"] == ov["relay_sites"]
+    assert not [e for e in TO.validate_overlay(plan, new, "mid") if "allowlist" in e]
     for bad, match in (({"u_new": [1.0, 1.0]}, "no such seat"), ({"u_a.r[0]": [1e9, 1.0]}, "outside the type outline")):
         with pytest.raises(TO.OverlayError, match=match):
             TO.apply_overlay(plan, dict(ov, relay_sites=bad))
