@@ -4605,3 +4605,5 @@
   [redirect] FP-CONVERGE-KV -> KV-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-01 08:20 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: S81 ot_s81sl_leaf__t69 PLACE-GP owner BLK-S81-LPADRST (65 min since queued, epyc13); KV kv3_hgi_v8 PLACE-GP owner KV-ALLFIX (65 min since queued, intel2). 
 - 2026-12-01 08:30 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: KV kv3_hgi_v7 PLACE-GP owner KV-ALLFIX (60 min since queued, epyc9). 
+- 2026-12-01 08:50 PST REVIEW NEEDED [VIS-REOWN -> kw43-wave-1109n, FP-CONVERGE-QC, QC-INT-R3; cc STAGE-PLATEAU] Landed render(s) with no verdict after 30 min. Please spawn your own Fable/Opus review now and append the verdict row to lanes/VIS-QUEUE.tsv (same kit + checkpoint): QC slw_hc2 PLACE-GP render epyc9:/srv/opentallas-scratch2/claude/noprog-review/vis_review/dpkit-slw_hc2__cla3497502__cl16607c7a-40-place-gp-1201-0815PST (35 min)
+  [redirect] FP-CONVERGE-QC -> QC-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
