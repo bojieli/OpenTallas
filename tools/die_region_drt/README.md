@@ -93,18 +93,21 @@ is charged (M8 / M9 demand 0.15 / 0.10 M -> 0.67 / 0.56 M), overflow ends 0 afte
 and the global route disables the rule on at least 1000 clock nets (GRT-0273, message limit).  `clock_ndr` reports
 `grt_signal_layers`, `grt_accounts_clock_layers` and the disabled-net count.
 
-Windows (HEAD W14a, die GRT with the rule, 14,177 tap ports widened; DRT with the rule; clock wire inside its guides
-97.5-100 %):
+Min-area patches.  With square via metal TritonRoute added a min-area patch at the layer's default width against the
+rule-wide wire (Min Step on both edges).  VIA89's M8 metal is therefore 0.096 x 0.080 um (min area on its own).
+`dbTechLayer getArea` is in database units squared; read as um2 it drew 47-mm via metal (now refused).
 
-| window (um) | route | DRC | clock wire at rule width | min signal-clock gap M8 | shapes under 0.16 um |
-|---|---|---|---|---|---|
-| 8553.6,7560 600 um clock | no rule | 0 | 0 % | none within 1 um | 0 |
-| same | rule | 0 | 100 % | none within 1 um | 0 |
-| 15552,16200 216 um | no rule | 0 | 0 % | 0.04 | 12 |
-| same | rule | 7 | 100 % | 0.10 | 1 (window edge: a cut terminal) |
+Windows (HEAD W14a, die GRT with the rule, DRT with the rule; old `ft_slots` kit, `DRD_ABUT_MERGE=1`; every clock
+M8 / M9 wire at rule width, clock wire inside its guides 98-100 %):
 
-The other 6 markers of the ruled 216 um window sit at three clock tap ports that overlap or abut M8/M9 PG obstructions
-(4 min step on one net, 2 spacing to the obstruction): die-plan geometry, not routed away.
+| window (um) | die clock ports | DRC | what is left |
+|---|---|---|---|
+| 8553.6,7560 600 um clock | die_trial `--tap-pins-pg-clear` | 0 | - |
+| 15552,16200 216 um dense | `--tap-pins-pg-clear` | 1 | window-cut marker: projected clock terminal against a block-face signal at the west edge |
+| same | M9 ports of record | 6 | 3 spacing + 2 Min Step at two tap ports that lie under / beside die PG (die plan), 1 window-cut marker |
+| 15530.4,16200 (west edge moved) | M9 ports of record | 6 | the same 5 at the two ports; the cut marker moved with the edge (x 15552.2 -> 15530.5) |
+
+Without the rule the 216 um window ends at DRC 0 with 12 signal shapes at 0.04 um from the clock on M8.
 
 ## Router gcell and memory
 
