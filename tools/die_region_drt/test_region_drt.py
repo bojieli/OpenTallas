@@ -1,0 +1,34 @@
+import unittest
+
+import region_drt as r
+
+
+class FullDieRoute(unittest.TestCase):
+    def test_guide_strips_cover_the_box_on_the_router_grid(self):
+        s = r.guide_strips((0, 0, 108000, 10800), True, 2700)
+        self.assertEqual(s, [(0, y, 108000, y + 2700) for y in range(0, 10800, 2700)])
+        v = r.guide_strips((10800, 0, 21600, 108000), False, 2700)
+        self.assertEqual(v, [(x, 0, x + 2700, 108000) for x in range(10800, 21600, 2700)])
+
+    def test_square_follows_the_layer_direction_and_unaligned_edges_stay(self):
+        self.assertEqual(r.guide_strips((0, 0, 5400, 5400), False, 2700),
+                         [(0, 0, 2700, 5400), (2700, 0, 5400, 5400)])
+        self.assertEqual(r.guide_strips((0, 100, 9000, 3000), True, 2700),
+                         [(0, 100, 9000, 2700), (0, 2700, 9000, 3000)])
+
+    def test_checkpoint_script_stops_after_the_guides(self):
+        t = r.ckpt_tcl('global_route\n' + r.CKPT_AT + '\nestimate_parasitics\n')
+        self.assertLess(t.index('write_db /out/ckpt_grt.odb'), t.index('estimate_parasitics'))
+        self.assertIn('exit 0', t)
+        with self.assertRaises(SystemExit):
+            r.ckpt_tcl('global_route\n')
+
+    def test_route_script_reads_the_prepared_checkpoint(self):
+        t = r.full_tcl(8, 3, False)
+        self.assertIn('read_db /work/ck/ckpt_drt.odb', t)
+        self.assertIn('set_routing_layers -signal M2-M9', t)
+        self.assertNotIn('extract_parasitics', t)
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -1,8 +1,38 @@
-# Die-region detailed route (GRT-vs-DRT error bar)
+# Die detailed route (full die, and windows for the GRT-vs-DRT error bar)
 
-Dies are closed at the die level by a full-die global route (GRT) and STA on GRT parasitics; no flat full-die detailed
-route is run. This tool measures how far that global route is from a real detailed route by cutting windows out of the
-die's own GRT checkpoint and detail-routing them. It works on any die odb that carries GRT guides (Qwen ROM / KV,
+## Full die
+
+```
+python3 tools/die_region_drt/region_drt.py full --grt <die GRT dir: combo.tcl + combo.v> --kit <die kit> --out <run> \
+    [--threads 64 --mem 256 --drt-iters 64]
+ot-run --priority die --mem 256 --threads 64 --dir <run> --stage <grt> --stage <kit> -- bash <run>/run.sh
+```
+
+`run.sh` re-runs the die GRT script (signal M4-M7 + die clock M8-M9) up to `write_guides`, saves the checkpoint, restores
+the platform pin tracks, detail-routes the whole die and writes `result.json` (flow_done, DRC by class, iteration trace,
+nets without wire, errors), `routed.odb/def/spef`.  Re-run `region_drt.py report --dir <run>` at any time.
+
+## Pin access (die clock cells)
+
+The die GRT kit carries placeholder M1-M3 tracks at 0.72 um (the router takes its 10.8 um gcell from the M3 pitch). On
+them no standard-cell pin of the die clock has an access point (DRT-0073). Both routes restore the platform M1-M3 tracks
+(asap7 `make_tracks`) after the GRT and before detailed route; keep the placeholder tracks in the GRT itself.
+
+`run.sh` also writes router-gcell guides (below). The M1 access guides of the die GRT move to M3 (same direction), so
+that DRT's bottom routing layer can stay M2 (DRT-0155 for M1 guides below it; DRT-0218 if they are lifted to M2).
+
+## Router gcell and memory
+
+DRT takes its gcell from the guides / the database gcell grid and sizes each worker (7 x 7 gcells) by it. The die GRT
+gcell is 10.8 um: with the platform pin tracks one worker then holds about 4500 x 4500 x 9 grid nodes, and a full-die
+HEAD route used 387 GB at 25 threads (a 0.6 mm window 55 GB). Both routes hand DRT the guides as 2.7 um strips (same
+area) with a matching database gcell grid (`DRD_GCELL_UM` / `DRT_GCELL`): the same window then takes 2-5 GB.
+Note that `ot-run --priority die` jobs get no memory limit; run the route without it so `--mem` bounds the container.
+
+## Windows
+
+The window mode measures how far the die global route is from a real detailed route by cutting windows out of the die's
+own GRT checkpoint and detail-routing them. It works on any die odb that carries GRT guides (Qwen ROM / KV,
 S81, HBM).
 
 ## Use
@@ -45,6 +75,12 @@ Windows never overlap.
 - Guides are clipped to the window; pieces not connected to a pin are dropped; a net in several pinned pieces gets a
   bounding-box guide. The PDN special wires are clipped (no PDN re-run). Clock / reset nets (special in the die GRT
   checkpoint; built by the die clock tree) are not routed.
+- Intruder endpoints count per pin: a feedthrough net joining two pins of one station with one pin outside the window
+  gets an edge terminal. Nets left with fewer than two terminals are removed and counted
+  (`pins_guides.unroutable_single_terminal`; both faults aborted DRT with DRT-0222 on 2026-11-30).
+- Clipped guides are written into the database as router-gcell strips (no `read_guides`: it builds a global-route grid
+  from the track pitch, which segfaulted on the platform tracks); `route.guide` keeps the unsplit boxes for `compare`.
+  Die obstructions are clipped to the window.
 - Layer contract: die nets route M4-M9. Block abstracts own M1-M7 (tile signals <= M6, tile PG M7), so over a block
   body only M8/M9 carry die nets; `compare` counts die metal on a block's OBS layers inside its body (must be 0).
 - Pin keepout is ABOVE ONLY: the tool never obstructs the layer below a block pin; `cut` audits that the layer above

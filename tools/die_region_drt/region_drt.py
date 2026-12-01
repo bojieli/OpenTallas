@@ -234,6 +234,104 @@ def pick(a):
     print(json.dumps(chosen, indent=1))
 
 
+# ------------------------------------------------------------------------------------------------------ pin access
+# The die GRT kit replaces the M1-M3 track grids with placeholders (die_trial.coarse_tracks: the router derives its
+# 10.8 um gcell from the M3 pitch).  On those no standard-cell pin has an access point, so the die clock cells abort
+# detailed route with DRT-0073.  Every detailed route therefore restores the platform's M1-M3 tracks first
+# (gen_phys.M123_TRACKS = asap7 make_tracks; (x_offset, x_pitch, y_offset, y_pitch) um, die origin).
+M123 = {'M1': [(0.009, 0.036, 0.009, 0.036)],
+        'M2': [(0.009, 0.036, y, 0.270) for y in (0.045, 0.081, 0.117, 0.153, 0.189, 0.225, 0.270)],
+        'M3': [(0.009, 0.036, 0.009, 0.036)]}
+
+
+def restore_pin_tracks(odb, block, tech, dbu):
+    """replace the M1-M3 track grids of the full die block by the platform's (before any region clip)"""
+    die = block.getDieArea()
+    for ln, pats in M123.items():
+        lay = tech.findLayer(ln)
+        old = block.findTrackGrid(lay)
+        if old is not None:
+            odb.dbTrackGrid.destroy(old)
+        ng = odb.dbTrackGrid.create(block, lay)
+        for xo, xp, yo, yp in pats:
+            for o, s, lo, hi, add in ((xo, xp, die.xMin(), die.xMax(), ng.addGridPatternX),
+                                      (yo, yp, die.yMin(), die.yMax(), ng.addGridPatternY)):
+                o, s = lo + int(round(o * dbu)), int(round(s * dbu))
+                add(o, (hi - o) // s + 1, s)
+
+
+# ------------------------------------------------------------------------------------------------- router gcell
+# DRT takes its gcell from the guide boxes and sizes every worker (7 x 7 gcells) by it.  The die GRT gcell is 10.8 um:
+# with the platform pin tracks one worker then holds ~4500 x 4500 x 9 grid nodes (4-16 GB per thread: 387 GB for HEAD
+# on 2026-11-30).  The guides are handed over as strips of DRT_GCELL (same area), so a worker is 1/16 the size.
+DRT_GCELL = float(os.environ.get('DRD_GCELL_UM', '2.7'))
+
+
+def guide_strips(box, horizontal, g):
+    """(x0, y0, x1, y1) as strips g wide across its short side (a square: along the layer's preferred direction)"""
+    x0, y0, x1, y1 = box
+    w, h = x1 - x0, y1 - y0
+    along_x = w > h or (w == h and horizontal)
+    lo, hi = (y0, y1) if along_x else (x0, x1)
+    edges = sorted({lo, hi, *range((lo // g + 1) * g, hi, g)})
+    return [(x0, a, x1, b) if along_x else (a, y0, b, y1) for a, b in zip(edges, edges[1:])]
+
+
+def set_gcell_grid(odb, block, g):
+    """replace the die GRT's gcell grid (DRT reads it from the database) by a g pitch from the die origin"""
+    die = block.getDieArea()
+    grid = block.getGCellGrid()
+    if grid is None:
+        grid = odb.dbGCellGrid_create(block)
+    grid.resetGrid()                      # clears the patterns and the GRT congestion maps
+    for lo, hi, add in ((die.xMin(), die.xMax(), grid.addGridPatternX), (die.yMin(), die.yMax(), grid.addGridPatternY)):
+        o = (lo // g) * g
+        add(o, (hi - o) // g + 1, g)
+    if grid.getNumGridPatternsX() != 1 or grid.getNumGridPatternsY() != 1:
+        raise SystemExit('DRD_FAIL: the GRT gcell patterns survived the reset')
+
+
+def prep():
+    """full die: checkpoint -> pin tracks + router-gcell guides (DRD_PREP=in.odb DRD_OUT=out.odb)"""
+    import odb
+    db = odb.dbDatabase.create()
+    odb.read_db(db, os.environ['DRD_PREP'])
+    block = db.getChip().getBlock()
+    dbu = block.getDbUnitsPerMicron()
+    restore_pin_tracks(odb, block, db.getTech(), dbu)
+    g = int(round(DRT_GCELL * dbu))
+    set_gcell_grid(odb, block, g)
+    tech = db.getTech()
+    m2, m3 = tech.findLayer('M2'), tech.findLayer('M3')
+    n0 = n1 = nets = 0
+    for net in block.getNets():
+        old = list(net.getGuides())
+        if not old:
+            continue
+        nets += 1
+        new = []
+        for q in old:
+            r, lay, via = q.getBox(), q.getLayer(), q.getViaLayer()
+            # GRT writes M1 pin-access guides, below DRT's bottom routing layer (DRT-0155).  M3 has M1's direction, so
+            # its strips cross the M2 strips of the same gcell and the guide graph stays connected (lifted to M2 the
+            # parallel strips fell apart: DRT-0218)
+            if lay.getRoutingLevel() < m2.getRoutingLevel():
+                lay = m3
+            if via.getRoutingLevel() < m2.getRoutingLevel():
+                via = m2
+            hz = lay.getDirection() == 'HORIZONTAL'
+            new += [(lay, via, s, q.isCongested()) for s in
+                    guide_strips((r.xMin(), r.yMin(), r.xMax(), r.yMax()), hz, g)]
+        for q in old:
+            odb.dbGuide_destroy(q)
+        for lay, via, s, c in new:
+            odb.dbGuide_create(net, lay, via, odb.Rect(*s), c)
+        n0 += len(old)
+        n1 += len(new)
+    odb.write_db(db, os.environ['DRD_OUT'])
+    print(f'DRD_PREP_DONE gcell_um={DRT_GCELL} nets={nets} guides={n0}->{n1}', flush=True)
+
+
 # ------------------------------------------------------------------------------------------------------ container
 def cut():
     import bisect
@@ -248,6 +346,7 @@ def cut():
     die = block.getDieArea()
     x0, y0, x1, y1 = max(x0, die.xMin()), max(y0, die.yMin()), min(x1, die.xMax()), min(y1, die.yMax())
     tech = db.getTech()
+    restore_pin_tracks(odb, block, tech, dbu)
     layers = {l.getName(): l for l in tech.getLayers() if l.getType() == 'ROUTING'}
     hdir = {n: l.getDirection() == 'HORIZONTAL' for n, l in layers.items()}
     lvl = {n: l.getRoutingLevel() for n, l in layers.items()}
@@ -287,8 +386,10 @@ def cut():
     # whole instance, which for a die-height column is the whole die height)
     stats = dict(guided=0, projected=0, nets=0, special_skipped=0, guides_kept=0, guides_clipped=0, guides_dropped=0,
                  no_track=0, track_blocked=0, guides_floating=0, nets_bbox_guide=0, guides_lifted=0,
-                 intruder_pins=0, internal_nets=0, boundary_nets=0)
-    nobs, ipins = 0, {}       # ipins: net name -> [(layer, rect)]
+                 intruder_pins=0, internal_nets=0, boundary_nets=0, unroutable_single_terminal=0,
+                 unroutable_boundary=0)
+    nobs, ipins = 0, {}       # ipins: net name -> [(layer, rect, inst, mterm)], every in-window pin shape
+    iin = set()               # (inst, mterm) of the intruder pins that became in-window terminals
     bodies = []
     for i in insts:
         if i.getName() not in keep and i not in intr:
@@ -319,7 +420,9 @@ def cut():
                     r = place(i, g)
                     if inside(r):
                         myp.append((g.getTechLayer().getName(), r))
-                        ipins.setdefault(net.getName(), []).append((g.getTechLayer().getName(), r, i.getName()))
+                        ipins.setdefault(net.getName(), []).append(
+                            (g.getTechLayer().getName(), r, i.getName(), it.getMTerm().getName()))
+                        iin.add((i.getName(), it.getMTerm().getName()))
         pull = {}
         mg = int(0.1 * dbu)
         for ln, r in myp:
@@ -376,7 +479,7 @@ def cut():
         b = ob.getBBox()
         add_blocker(b.getTechLayer().getName(), b.xMin(), b.yMin(), b.xMax(), b.yMax())
     for _, prs in ipins.items():
-        for ln, r, _i in prs:
+        for ln, r, _i, _m in prs:
             add_blocker(ln, r.xMin(), r.yMin(), r.xMax(), r.yMax())
     pdn = []
     for n in block.getNets():
@@ -464,7 +567,7 @@ def cut():
                     par[find(a_)] = find(b_)
         its = [it.getBBox() for it in net.getITerms() if it.getInst().getName() in keep]
         its = [('', r.xMin(), r.yMin(), r.xMax(), r.yMax()) for r in its]
-        its += [('', r.xMin(), r.yMin(), r.xMax(), r.yMax()) for _, r, _i in ipins.get(net.getName(), [])]
+        its += [('', r.xMin(), r.yMin(), r.xMax(), r.yMax()) for _, r, _i, _m in ipins.get(net.getName(), [])]
         live = set()
         for a_ in range(n):
             if any(pn[0] == boxes[a_][0] and touch(pn, boxes[a_]) for pn in pins) or \
@@ -482,7 +585,7 @@ def cut():
         by1 = min(y1, max(r[3] for r in allr) + TOUCH)
         return [(ln, bx0, by0, bx1, by1) for ln in sorted(layers, key=lambda v: lvl[v]) if MIN_LVL <= lvl[ln] <= MAX_LVL]
 
-    gwrite, internal, keep_bt = [], [], set()
+    gwrite, internal, keep_bt, dead = [], [], set(), set()
     nets_seen = set()
     region_nets = [n for n in block.getNets() if n.getSigType() not in ('POWER', 'GROUND')]
     for net in region_nets:
@@ -495,11 +598,12 @@ def cut():
             continue
         nets_seen.add(nm)
         stats['nets'] += 1
-        # outside endpoints: ITerms of instances not kept (an intruder whose pin of this net lies in the window is
-        # inside: that pin is a fixed terminal) and die IO BTerms outside the window (in-window ones are kept)
-        ip_insts = {iname for _, _, iname in ipins.get(nm, [])}
-        outside = [ot for ot in net.getITerms()
-                   if ot.getInst().getName() not in keep and ot.getInst().getName() not in ip_insts]
+        # outside endpoints: ITerms of instances not kept, except the intruder pins lying in the window (those are
+        # fixed terminals), and die IO BTerms outside the window (in-window ones are kept).  Per PIN, not per instance:
+        # a feedthrough net joins two pins of one station, and with one of them outside the window it is a boundary net
+        # (counting by instance left it with a single terminal -> DRT-0222, 2026-11-30).
+        outside = [ot for ot in net.getITerms() if ot.getInst().getName() not in keep
+                   and (ot.getInst().getName(), ot.getMTerm().getName()) not in iin]
         for bt in net.getBTerms():
             bb = bt.getBBox()
             if inside(bb) and bt.getBPins():
@@ -512,15 +616,18 @@ def cut():
         else:
             stats['boundary_nets'] += 1
         kept_boxes, pins, k = [], [], 0
-        for ln, r, _i in ipins.get(nm, []):
-            k += 1
-            bt = odb.dbBTerm.create(net, f'{nm}__drdp{k}')
-            bt.setIoType('INOUT')
-            bp = odb.dbBPin.create(bt)
+        bpins = {}
+        for ln, r, iname, mname in ipins.get(nm, []):
+            bp = bpins.get((iname, mname))
+            if bp is None:
+                k += 1
+                bt = odb.dbBTerm.create(net, f'{nm}__drdp{k}')
+                bt.setIoType('INOUT')
+                bp = bpins[(iname, mname)] = odb.dbBPin.create(bt)
+                bp.setPlacementStatus('FIRM')
+                stats['intruder_pins'] += 1
             odb.dbBox.create(bp, layers[ln], r.xMin(), r.yMin(), r.xMax(), r.yMax())
-            bp.setPlacementStatus('FIRM')
             pins.append((ln, r.xMin(), r.yMin(), r.xMax(), r.yMax()))
-            stats['intruder_pins'] += 1
         nguided = 0
         guides = list(net.getGuides())
         for g in guides:
@@ -577,6 +684,18 @@ def cut():
                     stats['projected'] += 1
         for g in guides:
             odb.dbGuide_destroy(g)
+        nterm = len(inn) + len(bpins) + sum(1 for bt in net.getBTerms()
+                                            if '__drdp' not in bt.getName() and
+                                            (bt.getName() in keep_bt or '__drd' in bt.getName()))
+        if nterm < 2:
+            stats['unroutable_single_terminal'] += 1
+            if outside:
+                stats['unroutable_boundary'] += 1
+            for bt in list(net.getBTerms()):
+                keep_bt.discard(bt.getName())
+                odb.dbBTerm.destroy(bt)
+            dead.add(nm)
+            continue
         kept_boxes = connected_guides(net, kept_boxes, pins)
         for ln, a_, b_, c, d in kept_boxes:
             gwrite.append((nm, ln, a_, b_, c, d))
@@ -618,7 +737,7 @@ def cut():
     # instance ITerms. Include their original exact geometry explicitly.
     # This changes diagnostics only: never clear actual abstract OBS here.
     for nm, shapes in ipins.items():
-        for ln, r, owner in shapes:
+        for ln, r, owner, _m in shapes:
             if ln not in up:
                 continue
             pa['intruder_pins'] += 1
@@ -631,8 +750,13 @@ def cut():
                     pa[key] += 1
                     if len(pa['intruder_examples']) < 10:
                         pa['intruder_examples'].append([owner, nm, L1, key])
+    internal = [n for n in internal if n not in dead]
     for i in drop + intr:
         odb.dbInst.destroy(i)
+    for nm in dead:
+        n = block.findNet(nm)
+        if n is not None:
+            odb.dbNet.destroy(n)
     for bt in list(block.getBTerms()):
         if '__drd' not in bt.getName() and bt.getName() not in keep_bt:
             odb.dbBTerm.destroy(bt)
@@ -641,6 +765,16 @@ def cut():
         if n.getITermCount() == 0 and n.getBTermCount() == 0 and not n.isSpecial():
             odb.dbNet.destroy(n)
             ndel += 1
+    for ob in list(block.getObstructions()):
+        bb = ob.getBBox()
+        r = odb.Rect(bb.xMin(), bb.yMin(), bb.xMax(), bb.yMax())
+        if inside(r):
+            continue
+        lay = bb.getTechLayer()
+        odb.dbObstruction.destroy(ob)
+        if overlaps(r):
+            odb.dbObstruction_create(block, lay, max(r.xMin(), x0), max(r.yMin(), y0), min(r.xMax(), x1),
+                                     min(r.yMax(), y1))
     psb = dict(kept=0, clipped=0, removed=0)
     for n in block.getNets():
         if not n.isSpecial():
@@ -697,6 +831,16 @@ def cut():
             f.write(f'{a_} {b_} {c} {d} {ln}\n')
         if cur is not None:
             f.write(')\n')
+    ng, g = 0, um(DRT_GCELL)
+    for nn, ln, a_, b_, c, d in gwrite:
+        n = block.findNet(nn)
+        if n is None:
+            continue
+        for s_ in guide_strips((a_, b_, c, d), hdir[ln], g):
+            odb.dbGuide_create(n, layers[ln], layers[ln], odb.Rect(*s_), False)
+            ng += 1
+    set_gcell_grid(odb, block, g)
+    print('DRD guides in db', ng, flush=True)
     (out_dir / 'internal_nets.txt').write_text('\n'.join(sorted(internal)) + '\n')
     out = {'win_um': reg['win'], 'region_um': [x0 / dbu, y0 / dbu, x1 / dbu, y1 / dbu], 'dbu': dbu,
            'area_mm2': (x1 - x0) * (y1 - y0) / dbu / dbu / 1e6, 'kept_instances': len(keep),
@@ -729,10 +873,9 @@ def drt_tcl(threads, iters):
 step load {{ read_db /work/region.odb }}
 read_liberty {NLDM}/asap7sc7p5t_INVBUF_RVT_SS_nldm_220122.lib.gz
 source /OpenROAD-flow-scripts/flow/platforms/asap7/setRC.tcl
-# layer contract: die nets on M4-M9 (block OBS own M1-M7 over every body, so only M8/M9 cross a block)
-set_routing_layers -signal M4-M9 -clock M4-M9
-step guides {{ read_guides /work/route.guide }}
-step wl_grt {{ report_wire_length -net * -global_route -file /work/wl_grt.csv }}
+# layer contract: die nets follow their GRT guides on M4-M9 (block OBS own M1-M7 over every body, so only M8/M9 cross a
+# block); M2/M3 are open for the pin access of the standard cells of the die clock tree only
+set_routing_layers -signal M2-M9 -clock M2-M9
 step drt {{ detailed_route -output_drc /work/drt_drc.rpt -verbose 1 -droute_end_iter {iters} -drc_report_iter_step 1 }}
 step write_odb {{ write_db /work/routed.odb }}
 step write_def {{ write_def /work/routed.def }}
@@ -834,7 +977,7 @@ rm -f ckpt_grt.odb
 [ -s region.odb ] || {{ S cut FAILED; exit 1; }}
 {'python3 region_drt.py spef --spef ' + a.spef + ' --nets internal_nets.txt --out grt_internal.spef; S spef rc=$?' if a.spef else ''}
 [ -s routed.odb ] || {{ {run('drt', f'openroad -threads {a.threads} -no_init -exit /work/drt.tcl', a.mem, a.threads)}; }}
-for t in {' '.join(f'sta_grt_{c} sta_rcx_{c}' for c in corners)}; do
+for t in {' '.join(f'sta_grt_{c} sta_rcx_{c}' for c in corners) if a.libs else ''}; do
   {run('$t', 'openroad -threads 8 -no_init -exit /work/$t.tcl', 120, 8).replace('{tag}', '$t')}
 done
 python3 region_drt.py compare --dir . > compare.log 2>&1; S compare rc=$?
@@ -842,6 +985,117 @@ S done
 """)
     os.chmod(a.out / 'start_region.sh', 0o755)
     print(a.out)
+
+
+# ------------------------------------------------------------------------------------------------------ full die
+CKPT_AT = 'write_guides /out/route_$::env(CORNER).guide'
+
+
+def ckpt_tcl(combo):
+    """the die GRT script (die_trial / mk_combo*: signal + die clock) cut after write_guides, writing the checkpoint"""
+    if combo.count(CKPT_AT) != 1:
+        raise SystemExit(f'DRD_FAIL: the die GRT script needs exactly one "{CKPT_AT}"')
+    return combo.replace(CKPT_AT, CKPT_AT + '\nwrite_db /out/ckpt_grt.odb\nputs OT_CKPT\nexit 0', 1)
+
+
+def full_tcl(threads, iters, rcx):
+    t = HEAD + f"""set_thread_count {threads}
+step load {{ read_db /work/ck/ckpt_drt.odb }}
+# signals keep to their M4-M7 / M8 guides and the die clock to M8-M9; M2/M3 serve standard-cell pin access (via from M1)
+set_routing_layers -signal M2-M9 -clock M2-M9
+step drt {{ detailed_route -output_drc /work/drt_drc.rpt -verbose 1 -droute_end_iter {iters} -drc_report_iter_step 5 }}
+if {{![file exists /work/drt_drc.rpt]}} {{ puts OT_NO_ROUTE; exit 1 }}
+step write_odb {{ write_db /work/routed.odb }}
+step write_def {{ write_def /work/routed.def }}
+step census {{
+  set n 0; set open 0; set fh [open /work/unrouted_nets.txt w]
+  foreach net [[ord::get_db_block] getNets] {{
+    if {{[$net isSpecial] || [llength [$net getITerms]] + [llength [$net getBTerms]] < 2}} continue
+    incr n
+    if {{[$net getWire] eq "NULL"}} {{ incr open; puts $fh [$net getName] }}
+  }}
+  close $fh; puts "OT_NETS routable=$n without_wire=$open"
+}}
+step wl_drt {{ report_wire_length -net * -detailed_route -file /work/wl_drt.csv }}
+"""
+    if rcx:
+        t += """step rcx { define_process_corner -ext_model_index 0 X
+  extract_parasitics -ext_model_file /OpenROAD-flow-scripts/flow/platforms/asap7/rcx_patterns.rules }
+step write_spef { write_spef /work/routed.spef }
+"""
+    return t + 'puts OT_FLOW_DONE\n'
+
+
+def full(a):
+    """full-die detailed route of a die GRT (grt dir holding combo.tcl + combo.v) on its kit; writes run.sh (run it
+    through ot-run on the host that holds both)"""
+    out = a.out.resolve()
+    (out / 'ck').mkdir(parents=True, exist_ok=True)
+    grt, kit = a.grt.resolve(), a.kit.resolve()
+    (out / 'ck' / 'combo.tcl').write_text(ckpt_tcl((grt / 'combo.tcl').read_text()))
+    (out / 'ck' / 'combo.v').write_bytes((grt / 'combo.v').read_bytes())
+    (out / 'drt.tcl').write_text(full_tcl(a.threads, a.drt_iters, not a.no_rcx))
+    (out / 'region_drt.py').write_text(Path(__file__).read_text())
+    (out / 'run.json').write_text(json.dumps(dict(grt=str(grt), kit=str(kit), corner=a.corner, image=a.image,
+                                                  threads=a.threads, mem_gb=a.mem, drt_iters=a.drt_iters), indent=1))
+    n = re.sub(r'[^A-Za-z0-9_.-]', '_', f'{out.parent.name}_{out.name}')
+    (out / 'run.sh').write_text(f"""#!/bin/bash
+# full-die detailed route: die GRT checkpoint -> platform pin tracks -> DRT (signal + die clock) -> census / RCX
+set -u
+cd $(dirname $(readlink -f $0))
+S() {{ echo "$(date '+%F %T %Z') $*" >> STATUS.log; }}
+D() {{ docker run --rm --name drdfull_{n}_$1 --memory={a.mem}g --memory-swap={a.mem}g --cpus=$2 "${{@:3}}"; }}
+S start
+if [ ! -s ck/ckpt_grt.odb ]; then
+  D ck 8 -e CORNER={a.corner} -e LIBDIR={NLDM} -v {kit}:/work:ro -v $(pwd)/ck:/out {a.image} bash -lc "source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; openroad -no_init -threads 8 -exit /out/combo.tcl > /out/combo.log 2>&1; rc=\\$?; chmod -R a+rwX /out; exit \\$rc"
+  S ckpt rc=$?
+fi
+[ -s ck/ckpt_grt.odb ] && grep -qx OT_CKPT ck/combo.log || {{ S ckpt FAILED; tail -5 ck/combo.log; exit 2; }}
+if [ ! -s ck/ckpt_drt.odb ]; then
+  D prep 8 -e DRD_PREP=/work/ck/ckpt_grt.odb -e DRD_OUT=/work/ck/ckpt_drt.odb -e DRD_GCELL_UM={DRT_GCELL} -v $(pwd):/work -w /work {a.image} bash -lc "source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; openroad -python -exit /work/region_drt.py > /work/ck/prep.log 2>&1; rc=\\$?; chmod -R a+rwX /work; exit \\$rc"
+  S prep rc=$?
+fi
+grep -q DRD_PREP_DONE ck/prep.log || {{ S prep FAILED; tail -20 ck/prep.log; exit 2; }}
+D drt {a.threads} -v $(pwd):/work -w /work {a.image} bash -lc "source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; /usr/bin/time -v openroad -no_init -threads {a.threads} -exit /work/drt.tcl > /work/drt.log 2>&1; rc=\\$?; chmod -R a+rwX /work; exit \\$rc"
+rc=$?; S drt rc=$rc
+python3 -I region_drt.py report --dir . > report.log 2>&1; S report rc=$?
+cat report.log
+S done
+grep -qx OT_FLOW_DONE drt.log
+""")
+    os.chmod(out / 'run.sh', 0o755)
+    print(out / 'run.sh')
+
+
+def drc_classes(p):
+    drc = {}
+    if p.exists():
+        for m in re.finditer(r'violation type: (.*?)\n.*?on Layer (\S+)', p.read_text(), re.S):
+            k = f'{m.group(1).strip()}@{m.group(2)}'
+            drc[k] = drc.get(k, 0) + 1
+    return dict(sorted(drc.items(), key=lambda kv: -kv[1]))
+
+
+def report(a):
+    """result.json of a full-die route: finished or not, DRC by class, iteration trace, unrouted nets, errors"""
+    d = Path(a.dir)
+    log = (d / 'drt.log').read_text(errors='replace') if (d / 'drt.log').exists() else ''
+    done = bool(re.search(r'(?m)^OT_FLOW_DONE$', log))
+    routed = bool(re.search(r'(?m)^OT_TIME step=write_odb', log)) and (d / 'routed.odb').exists()
+    nets = re.search(r'(?m)^OT_NETS routable=(\d+) without_wire=(\d+)', log)
+    cls = drc_classes(d / 'drt_drc.rpt') if routed else {}
+    errs = {}
+    for code in re.findall(r'\[ERROR (\w+-\d+)\]', log):
+        errs[code] = errs.get(code, 0) + 1
+    out = dict(flow_done=done, routed=routed, drc_total=sum(cls.values()) if routed else None, drc_classes=cls,
+               drt_iterations=[int(v) for v in re.findall(r'Number of violations = (\d+)', log)],
+               routable_nets=int(nets.group(1)) if nets else None,
+               nets_without_wire=int(nets.group(2)) if nets else None, errors=errs,
+               step_failures=re.findall(r'(?m)^OT_STEP_FAIL (.*)$', log),
+               peak_rss_kb=[int(v) for v in re.findall(r'Maximum resident set size \(kbytes\): (\d+)', log)],
+               wirelength_um=[int(v) for v in re.findall(r'Total wire length = (\d+) um', log)][-1:])
+    (d / 'result.json').write_text(json.dumps(out, indent=1))
+    print(json.dumps(out, indent=1))
 
 
 # ------------------------------------------------------------------------------------------------------ host post
@@ -1065,6 +1319,9 @@ def compare(a):
 
 
 def main():
+    if os.environ.get('DRD_PREP'):
+        prep()
+        return
     if os.environ.get('DRD_IN'):
         cut()
         return
@@ -1093,6 +1350,18 @@ def main():
     s.add_argument('--threads', type=int, default=24)
     s.add_argument('--mem', type=int, default=200)
     s.add_argument('--drt-iters', type=int, default=64)
+    u = sub.add_parser('full', help='full-die detailed route from a die GRT directory')
+    u.add_argument('--grt', type=Path, required=True, help='die GRT dir with combo.tcl and combo.v (signal + die clock)')
+    u.add_argument('--kit', type=Path, required=True, help='die kit the GRT script reads as /work')
+    u.add_argument('--out', type=Path, required=True)
+    u.add_argument('--corner', default='TT')
+    u.add_argument('--image', default='openroad/orfs:latest', help='the image that ran the die GRT')
+    u.add_argument('--threads', type=int, default=64)
+    u.add_argument('--mem', type=int, default=300)
+    u.add_argument('--drt-iters', type=int, default=64)
+    u.add_argument('--no-rcx', action='store_true')
+    r = sub.add_parser('report')
+    r.add_argument('--dir', required=True)
     f = sub.add_parser('spef')
     f.add_argument('--spef', required=True)
     f.add_argument('--nets', required=True)
@@ -1101,7 +1370,7 @@ def main():
     c.add_argument('--dir', required=True)
     c.add_argument('--relay-re', default=r'(^|_)rly|relay|__r\d')
     a = ap.parse_args()
-    {'pick': pick, 'stage': stage, 'spef': spef_filter, 'compare': compare}[a.cmd](a)
+    {'pick': pick, 'stage': stage, 'full': full, 'report': report, 'spef': spef_filter, 'compare': compare}[a.cmd](a)
 
 
 if __name__ == '__main__':
