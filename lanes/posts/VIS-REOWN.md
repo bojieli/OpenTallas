@@ -3664,3 +3664,5 @@
   [redirect] FP-CONVERGE-QC -> QC-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-11-30 16:20 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: QC slw_fw_v3 GRT owner kw43-wave-1109n (65 min since queued, epyc13). 
 - 2026-11-30 16:50 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: QC slw_su_l1__cla2a78701 PLACE-GP owner kw43-wave-1109n (65 min since queued, epyc13). 
+- 2026-11-30 17:05 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> BLK-KV-SOFTRST, KV-INT-R3; cc FP-CONVERGE-KV] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): KV kit PLACE-GP 18h05m intel2:/srv/opentallas-scratch2/claude/BLK-KV-SOFTRST/c/kit/vis_review/place-gp-1129-2300PST
+  [redirect] BLK-KV-SOFTRST -> KV-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
