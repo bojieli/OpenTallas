@@ -119,3 +119,5 @@
 - 2026-11-30 14:38 PST HOST-UP intel1 after 8 min
 - 2026-11-30 23:58 PST HOST-DOWN intel1 since 12-01 07:56 UTC: timeout
 - 2026-12-01 00:02 PST HOST-UP intel1 after 5 min
+- 2026-12-01 00:52 PST HOST-DOWN epyc8 since 12-01 08:50 UTC: Connection to 185.8.107.160 port 22 timed out
+- 2026-12-01 00:52 PST HOST-DOWN epyc8 since 12-01 08:50 UTC: Connection to 185.8.107.160 port 22 timed out
