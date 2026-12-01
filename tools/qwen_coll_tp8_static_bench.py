@@ -187,7 +187,12 @@ def main():
     ap.add_argument("--physical-define", action="append", default=[],
                     help="extra opt-in RTL define, repeatable (QC-TIMING-COLL timing copies OT_TP8S_ODSEL / WDSEL / RDQREG / "
                          "REDREP / PEREP / PFNAN: 0 cycles, so the compiled schedule is unchanged)")
+    ap.add_argument("--copy-assert", action="store_true",
+                    help="bind rtl/test/tb_coll_tp8_copy_assert.sv: the fold-slice valid / error copies equal what they replace, "
+                         "every cycle (they only qualify fault flags, which the data check cannot see)")
     a = ap.parse_args()
+    if a.copy_assert:
+        SRC.insert(len(SRC) - 1, ROOT / "rtl/test/tb_coll_tp8_copy_assert.sv")
     a.out = a.out.resolve()
     a.out.mkdir(parents=True, exist_ok=True)
     cases = PRODUCTION_CASES if a.production else UNIT_CASES

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""QC-TIMING-COLL row C-COLLCORE-TIMING (coll_core, base r002k/r002l), 0 added data cycles (face-codec CRC fault report +1).
+"""QC-TIMING-COLL row C-COLLCORE-TIMING v3 (coll_core, base r002k/r002l), 0 added data cycles (face-codec CRC fault report +1).
 
 Needs the RTL of main with the opt-in defines OT_TP8S_ODSEL / WDSEL / RDQREG / REDREP / PEREP / PFNAN in
 rtl/rom/ot_coll_tp8_static.sv, and OT_QFD_FACE_TCOPY / OT_QFD_FACE_RXPIPE in the face-codec RTL.  The row
@@ -21,7 +21,7 @@ t = raw["partition_types"]["coll_core"]
 rs = t["relay_sites"]
 P = "u_io_collective_u_io_u_collective.u_coll."
 NEW = ["OT_TP8S_ODSEL", "OT_TP8S_WDSEL", "OT_TP8S_RDQREG", "OT_TP8S_REDREP", "OT_TP8S_PEREP", "OT_TP8S_PFNAN",
-       "OT_QFD_FACE_TCOPY", "OT_QFD_FACE_RXPIPE"]
+       "OT_TP8S_RED2PRE", "OT_QFD_FACE_TCOPY", "OT_QFD_FACE_RXPIPE"]
 vd = t["verilog_defines"]
 assert "OT_TP8S_INLOCK" in vd and not set(NEW) & set(vd), ("conflict: defines", vd)
 assert {"OT_TP8S_SRDREG", "OT_TP8S_ODPRE", "OT_TP8S_RDPIPE"} <= set(vd), vd
@@ -227,11 +227,9 @@ def wloads(k, off):
     return e
 
 
+# The output-mux (g_ods) and write-data (g_wds) select copies are NOT seated: their 2:1 muxes sit where the data flops
+# are, ~300 um from the sinks; seats at the sink centre made both classes worse at post-place (-246 / -271 ps measured).
 for k in range(16):
-    place("g_ods[%d].u_ods/q" % k, [(seat_of("g_rf[%d].u_tfv/q" % (k // 4)), 0.0)] +
-          [(seat_of("out_data[%d]" % b), 80.0) for b in range(k * 32, k * 32 + 32)], "od select")
-    place("g_wds[%d].u_tcv/q" % k, [(seat_of("tbc[839]"), 0.0)] + wloads(k, 100.0), "w_d tcv")
-    place("g_wds[%d].u_gd/q" % k, [(seat_of("g_k[2]"), 80.0)] + wloads(k, 100.0), "w_d gd")
     s = k // 4
     place("g_pfn[%d].u_pfe/q" % k, [(pf(s, "e_out"), 60.0)] + wloads(k, 80.0), "pf error select")
 # red_in copies: token -> r1 -> r2 -> red_in pin, three hops balanced
@@ -289,6 +287,24 @@ lit = lambda p: "".join("[%s]" % c if c in "[*?" else c for c in p)
 report["removed_seats"] = len(removed)
 report["intended_drops"] = ["DROP %s  # C-COLLCORE-TIMING: register removed" % lit("partition_types.coll_core.relay_sites." + k) for k in removed]
 
+
+# RED2PRE: one red_in flop per cross-fold slice between the S-ring macro 4 read pins (bits 545, 546, 549) and its pin.
+mem4 = "u_bound." + P + "g_sring[4].u_m"
+for s in range(4):
+    place("g_red2[%d].u_r2d/q" % s, [(mpin(mem4, "rd_out[%d]" % b), 220.0) for b in (33, 34, 37)] +
+          [(xf(s, "red_in"), 170.0)], "red2 per slice")
+# r002k's C-COLLCORE-REDSEAT gathered the red2 sources at the fold-slice side; red2 no longer drives the slices, so the
+# macro read bits and the warm counter go back beside the S ring (their r002j sites, nearest free site).
+BACK = {"warm[0]": (435.24, 1099.575), "warm[1]": (435.24, 1099.305), "warm[2]": (435.24, 1099.035),
+        "warm[3]": (435.24, 1098.765), "warm[4]": (435.24, 1098.495), "warm[5]": (435.24, 1098.225),
+        "warm[6]": (433.08, 1100.115), "warm[7]": (435.24, 1097.955), "warm[8]": (433.08, 1099.845),
+        "warm[9]": (435.24, 1097.685), "g_sring[4].s_rd_q[33]": (435.24, 1099.845),
+        "g_sring[4].s_rd_q[34]": (501.976, 1187.106), "g_sring[4].s_rd_q[37]": (489.24, 1159.38)}
+for k, v in BACK.items():
+    cur = rs.pop(P + k)
+    cell = (int(cur[0] // 3), int(cur[1] // 1))
+    grid[cell] = [q for q in grid.get(cell, []) if list(q) != cur]
+    report.setdefault("restored", {})[k] = dict(r002k=cur, new=list(seat(k, v)))
 
 report["moved"] = {k: dict(old=old[k], new=rs[P + k]) for k in ("f_ar", "lo_q[384]", "hi_q[511]", "g_sring[0].s_rd_q[0]", "pf_q[384]")}
 Path(out).write_text(json.dumps(raw, indent=1, ensure_ascii=False) + "\n")

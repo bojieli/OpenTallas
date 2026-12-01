@@ -41,6 +41,8 @@
 //   OT_TP8S_REDREP the package-fold red_in valid is a 2-flop copy per fold slice, fed from the token one stage early
 //   OT_TP8S_PEREP  package-fold error: one (e & v) flop per slice, ORed at the sticky fault (replaces flop pe_q)
 //   OT_TP8S_PFNAN  package-fold error select registered per 32 bits; the NaN override is applied after pf_q
+//   OT_TP8S_RED2PRE (needs SRDREG) the cross-fold red_in valid is one flop per fold slice, decoded from the S-ring
+//                  macro output one edge early (same edge that loads s_rd_q), so it carries red2 in the same cycle
 // Negative controls (bench only): OT_TP8S_MUT_OWNER (owner ignores the die strap; a uniform parity swap is an
 // equivalent mutant, results stay exact), OT_TP8S_MUT_GATHER (die sends
 // hi before lo), OT_TP8S_MUT_RANK (cross fold ranks 1 and 2 swapped), OT_TP8S_MUT_RLAT (R ring read one cycle early).
@@ -465,6 +467,23 @@ module ot_coll_tp8_static #(
     end
 `endif
     wire red2 = td_v && !td_m && td_od;
+    wire [NS-1:0] red2_s;
+`ifdef OT_TP8S_RED2PRE
+`ifndef OT_TP8S_SRDREG
+    initial $error("ot_coll_tp8_static: OT_TP8S_RED2PRE needs OT_TP8S_SRDREG");
+`endif
+    // red2(t) = s_rd_q[549 & !545 & 546](t) && warm(t) == LS + 3.  s_rd_q(t) is the macro output of cycle t - 1, and
+    // warm is monotonic and saturates at LS + 3: warm(t) == LS + 3 iff warm(t-1) >= LS + 2, held one edge earlier in
+    // wm_q (loaded from warm >= LS + 1).  Each fold slice (up to 700 um from the S ring) gets its own flop.
+    reg wm_q;
+    always @(posedge clk or negedge rs_s) if (!rs_s) wm_q <= 1'b0; else wm_q <= (warm >= 10'(LS + 1));
+    wire red2_pre = wm_q && s_rd_m[549] && !s_rd_m[545] && s_rd_m[546];
+    generate for (gr = 0; gr < NS; gr = gr + 1) begin : g_red2
+        ot_coll_rep_reg #(.W(1), .ID(184 + gr), .RST(1)) u_r2d (.clk(clk), .rst_n(rs_s), .d(red2_pre), .q(red2_s[gr]));
+    end endgenerate
+`else
+    assign red2_s = {NS{red2}};
+`endif
     wire [4*FW-1:0] xsrc;
     genvar gq;
     // static rank select, decoded from the strap into a registered one-hot {own, port2, port1, port0} per (rank, slice)
@@ -486,7 +505,7 @@ module ot_coll_tp8_static #(
 `endif
     wire [NS-1:0] xs_v, xs_e; wire [FW-1:0] xs_sum;
     generate for (gs = 0; gs < NS; gs = gs + 1) begin : g_xf
-        (* keep_hierarchy *) ot_coll_fold_slice u_fs (.clk(CCLK ? clk_xfold[gs] : clk), .rst_n(FSRST ? rst_xfold[gs] : rst_n), .red_in(red2),
+        (* keep_hierarchy *) ot_coll_fold_slice u_fs (.clk(CCLK ? clk_xfold[gs] : clk), .rst_n(FSRST ? rst_xfold[gs] : rst_n), .red_in(red2_s[gs]),
             .src({xs[3*FW + gs*128 +: 128], xs[2*FW + gs*128 +: 128], xs[FW + gs*128 +: 128], xs[gs*128 +: 128]}),
             .sum(xs_sum[gs*128 +: 128]), .v_out(xs_v[gs]), .e_out(xs_e[gs]));
     end endgenerate
