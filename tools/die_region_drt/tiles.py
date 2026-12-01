@@ -1,0 +1,739 @@
+#!/usr/bin/env python3
+"""Full-die detailed route as independent tiles of the die GRT checkpoint (README "Tiles").
+
+    tiles.py plan  --ckpt CKPT --out T [--tile-um 600] [--jobs 16]     openroad -python (one container)
+    tiles.py route --dir T --jobs J [--threads N] [--mem GB] [--shard K/N]   host: one detailed route per tile
+    tiles.py merge --dir T                                              openroad -python
+    tiles.py report --dir T                                             host: report.json
+
+Why the tiles can be stitched: every crossing of a tile seam is assigned ONCE, from the whole die (seam plan): per net a
+tree of tiles along its global-route guides that reaches every tile holding one of its pins, and per tree edge one
+track of one layer on the seam, free of die obstructions and block shapes on both sides.  Both tiles get that terminal,
+so their wires meet.  Merge joins the two terminals with one wire across the seam, then checks every net for opens and
+the metal along the seams for different-net spacing: stitching is not assumed clean because the tiles were.
+"""
+import argparse
+import bisect
+import collections
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+import region_drt as R
+
+HORIZ = {'M2': False, 'M4': True, 'M5': False, 'M6': True, 'M7': False, 'M8': True, 'M9': False}
+
+
+# ------------------------------------------------------------------------------------------------------- pure part
+def boundaries(lo, hi, tile, offset):
+    """seam coordinates of one axis, including both die edges: lo, lo + offset + k * tile ..., hi (no sliver: a last
+    tile under a quarter tile joins its neighbour)"""
+    out = [lo]
+    c = lo + offset + tile
+    while c < hi - tile // 4:
+        out.append(c)
+        c += tile
+    return out + [hi]
+
+
+def tile_of(x, y, xs, ys):
+    return (min(max(bisect.bisect_right(xs, x) - 1, 0), len(xs) - 2),
+            min(max(bisect.bisect_right(ys, y) - 1, 0), len(ys) - 2))
+
+
+def seam_edges(boxes, xs, ys):
+    """{(tile a, tile b): [(layer, lo, hi)]} where the guide boxes (layer, x0, y0, x1, y1) cross a seam; a / b are the
+    west / east (south / north) tile, lo..hi the span along the seam.  Crossings on a layer whose preferred direction
+    crosses the seam come first; a box of the other direction counts as M8 / M9 (it only keeps the tiles connected)"""
+    out = collections.defaultdict(list)
+    for layer, x0, y0, x1, y1 in boxes:
+        for axis, seams, other in ((0, xs, ys), (1, ys, xs)):
+            a0, a1, b0, b1 = (x0, x1, y0, y1) if axis == 0 else (y0, y1, x0, x1)
+            for k in range(bisect.bisect_right(seams, a0), bisect.bisect_left(seams, a1)):
+                if k <= 0 or k >= len(seams) - 1:
+                    continue
+                pref = HORIZ.get(layer) is (axis == 0)
+                lay = layer if pref and layer not in ('M2', 'M3') else \
+                    (('M4' if layer in ('M2', 'M3') else 'M8') if axis == 0 else ('M5' if layer in ('M2', 'M3') else 'M9'))
+                for j in range(max(bisect.bisect_right(other, b0) - 1, 0), bisect.bisect_left(other, b1)):
+                    if j >= len(other) - 1:
+                        break
+                    lo, hi = max(b0, other[j]), min(b1, other[j + 1])
+                    a, b = ((k - 1, j), (k, j)) if axis == 0 else ((j, k - 1), (j, k))
+                    out[a, b].append((0 if pref else 1, lay, lo, hi))
+    return {e: [c[1:] for c in sorted(v, key=lambda c: (c[0], -(c[3] - c[2]), c[1], c[2]))] for e, v in out.items()}
+
+
+def tile_tree(pin_tiles, edges):
+    """(tree edges, unreached pin tiles): a tree over the crossing edges that reaches the pin tiles, dead ends pruned"""
+    adj = collections.defaultdict(list)
+    for a, b in sorted(edges):
+        adj[a].append(b)
+        adj[b].append(a)
+    root = min(pin_tiles)
+    par, order = {root: None}, [root]
+    for t in order:
+        for u in adj[t]:
+            if u not in par:
+                par[u] = t
+                order.append(u)
+    keep = set()
+    for t in pin_tiles:
+        while t in par and t not in keep:
+            keep.add(t)
+            t = par[t]
+    tree = sorted(tuple(sorted((t, par[t]))) for t in keep if par[t] is not None)
+    return tree, sorted(set(pin_tiles) - set(par))
+
+
+def l_path(a, b):
+    """tile edges of an L from tile a to tile b (x first): the fall-back of a pin tile no guide crossing reaches"""
+    out, (x, y) = [], a
+    while x != b[0]:
+        n = x + (1 if b[0] > x else -1)
+        out.append(tuple(sorted(((x, y), (n, y)))))
+        x = n
+    while y != b[1]:
+        n = y + (1 if b[1] > y else -1)
+        out.append(tuple(sorted(((x, y), (x, n)))))
+        y = n
+    return out
+
+
+def pick_track(tracks, used, blocked, want, lo, hi, extra=0, guard=0):
+    """the free track index nearest `want` in [lo, hi]: no neighbour within `guard` tracks taken, no blocked interval
+    [(a, b)] (sorted, merged) within `extra`; None if there is none"""
+    k = bisect.bisect_left(tracks, want)
+    starts = [a for a, _ in blocked]
+    for d in range(len(tracks)):
+        hit = False
+        for j in (k - d, k + d):
+            if 0 <= j < len(tracks) and lo <= tracks[j] <= hi:
+                hit = True
+                t = tracks[j]
+                if any(q in used for q in range(j - guard, j + guard + 1)):
+                    continue
+                i = bisect.bisect_right(starts, t + extra) - 1
+                if i >= 0 and t - extra <= blocked[i][1]:
+                    continue
+                return j
+        if not hit and (k - d < 0 or tracks[max(k - d, 0)] < lo) and (k + d >= len(tracks) or tracks[min(k + d, len(tracks) - 1)] > hi):
+            return None
+    return None
+
+
+def merge_intervals(iv):
+    out = []
+    for a, b in sorted(iv):
+        if out and a <= out[-1][1]:
+            out[-1][1] = max(out[-1][1], b)
+        else:
+            out.append([a, b])
+    return [tuple(v) for v in out]
+
+
+def components(shapes, terminals, cell=2000):
+    """connected components of one net: shapes = [(layer, box, group)] (shapes of one via share a group), terminals =
+    [[(layer, box)]] (one entry per pin).  Returns the number of distinct components that hold a terminal (1 = connected;
+    a terminal touching no shape is its own component)"""
+    items = [(lay, box, g) for lay, box, g in shapes]
+    for ti, pins in enumerate(terminals):
+        items += [(lay, box, ('T', ti)) for lay, box in pins]
+    par = list(range(len(items)))
+
+    def find(a):
+        while par[a] != a:
+            par[a] = par[par[a]]
+            a = par[a]
+        return a
+    groups, grid = {}, collections.defaultdict(list)
+    for i, (lay, b, g) in enumerate(items):
+        if g is not None:
+            if g in groups:
+                par[find(i)] = find(groups[g])
+            groups[g] = i
+        seen = set()
+        for x in range(b[0] // cell, b[2] // cell + 1):
+            for y in range(b[1] // cell, b[3] // cell + 1):
+                for j in grid[lay, x, y]:
+                    if j not in seen:
+                        seen.add(j)
+                        q = items[j][1]
+                        if q[0] <= b[2] and b[0] <= q[2] and q[1] <= b[3] and b[1] <= q[3]:
+                            par[find(i)] = find(j)
+                grid[lay, x, y].append(i)
+    return len({find(i) for i, (_, _, g) in enumerate(items) if isinstance(g, tuple) and g[0] == 'T'})
+
+
+def spacing_pairs(shapes, need, cell=2000):
+    """different-net shapes closer than the rule: shapes = [(layer, box, net)], need(layer, net a, net b) = required
+    gap; -> [(layer, gap, net a, net b, box a, box b)] (gap 0 = touching or overlapping)"""
+    grid, out = collections.defaultdict(list), []
+    for i, (lay, b, n) in enumerate(shapes):
+        reach = need(lay, n, None)
+        seen = set()
+        for x in range((b[0] - 2 * cell) // cell, (b[2] + 2 * cell) // cell + 1):
+            for y in range((b[1] - 2 * cell) // cell, (b[3] + 2 * cell) // cell + 1):
+                for j in grid.get((lay, x, y), ()):
+                    if j in seen:
+                        continue
+                    seen.add(j)
+                    _, q, m = shapes[j]
+                    if m == n:
+                        continue
+                    gap = R.box_gap(b, q)
+                    if gap < max(reach, need(lay, m, None)) - 0.5:
+                        out.append((lay, gap, n, m, b, q))
+        for x in range(b[0] // cell, b[2] // cell + 1):
+            for y in range(b[1] // cell, b[3] // cell + 1):
+                grid[lay, x, y].append(i)
+    return out
+
+
+def near_seams(box, xs, ys, band):
+    """True when the box comes within `band` of an inner seam of xs / ys"""
+    return any(box[0] - band <= v <= box[2] + band for v in xs) or any(box[1] - band <= v <= box[3] + band for v in ys)
+
+
+# ------------------------------------------------------------------------------------------------------- container
+def pin_boxes(it):
+    """die-coordinate pin boxes [(layer, box)] of an iterm"""
+    i, m = it.getInst(), it.getInst().getMaster()
+    b, w, h, o = i.getBBox(), m.getWidth(), m.getHeight(), str(i.getOrient())
+
+    def f(x, y):
+        return {'R0': (x, y), 'MY': (w - x, y), 'MX': (x, h - y), 'R180': (w - x, h - y), 'R90': (h - y, x),
+                'R270': (y, w - x), 'MXR90': (y, x), 'MYR90': (h - y, w - x)}[o]
+    out = []
+    for mp in it.getMTerm().getMPins():
+        for q in mp.getGeometry():
+            if q.getTechLayer() is None:
+                continue
+            (ax, ay), (cx, cy) = f(q.xMin(), q.yMin()), f(q.xMax(), q.yMax())
+            out.append((q.getTechLayer().getName(), (b.xMin() + min(ax, cx), b.yMin() + min(ay, cy),
+                                                     b.xMin() + max(ax, cx), b.yMin() + max(ay, cy))))
+    return out
+
+
+def bterm_boxes(bt):
+    return [(q.getTechLayer().getName(), (q.xMin(), q.yMin(), q.xMax(), q.yMax()))
+            for bp in bt.getBPins() for q in bp.getBoxes() if q.getTechLayer() is not None]
+
+
+def routable(net):
+    return not net.isSpecial() and net.getSigType() not in ('POWER', 'GROUND') and \
+        len(net.getITerms()) + len(net.getBTerms()) >= 2 and not net.isConnectedByAbutment()
+
+
+def plan_seams(block, layers, xs, ys):
+    """(terms {tile: {net: [[edge, layer, track]]}}, seams [[net, axis, seam, layer, track]], stats, tiles with work)"""
+    st = collections.Counter()
+    nets, work = [], set()
+    for net in block.getNets():
+        if not routable(net):
+            continue
+        st['nets'] += 1
+        pts = []
+        for it in net.getITerms():
+            p = pin_boxes(it)
+            if p:
+                b = p[0][1]
+                pts.append(((b[0] + b[2]) // 2, (b[1] + b[3]) // 2))
+        for bt in net.getBTerms():
+            for _, b in bterm_boxes(bt)[:1]:
+                pts.append(((b[0] + b[2]) // 2, (b[1] + b[3]) // 2))
+        at = {}
+        for x, y in pts:
+            at.setdefault(tile_of(x, y, xs, ys), (x, y))
+        work |= set(at)
+        if len(at) < 2:
+            continue
+        st['crossing_nets'] += 1
+        boxes = [(g.getLayer().getName(), g.getBox().xMin(), g.getBox().yMin(), g.getBox().xMax(), g.getBox().yMax())
+                 for g in net.getGuides()]
+        ed = seam_edges(boxes, xs, ys)
+        tree, lost = tile_tree(set(at), ed)
+        for t in lost:
+            st['pin_tiles_by_fallback_path'] += 1
+            reach = {a for e in tree for a in e} or {min(set(at) - set(lost))}
+            near = min(reach, key=lambda r: abs(r[0] - t[0]) + abs(r[1] - t[1]))
+            for e in l_path(near, t):
+                if e not in tree:
+                    tree.append(e)
+        nets.append((net, at, ed, tree))
+    # blockers along every seam: die obstructions and block pins / OBS within 1 um of the seam line, both sides
+    dbu = block.getDbUnitsPerMicron()
+    band = dbu
+    blk = collections.defaultdict(list)           # (axis, seam, layer) -> [(a, b)] along the seam
+
+    def add(layer, b):
+        if layer not in layers:
+            return
+        for axis, seams in ((0, xs), (1, ys)):
+            lo, hi = (b[0], b[2]) if axis == 0 else (b[1], b[3])
+            for k in range(max(bisect.bisect_left(seams, lo - band), 1), min(bisect.bisect_right(seams, hi + band), len(seams) - 1)):
+                blk[axis, seams[k], layer].append((b[1], b[3]) if axis == 0 else (b[0], b[2]))
+    for o in block.getObstructions():
+        b = o.getBBox()
+        add(b.getTechLayer().getName(), (b.xMin(), b.yMin(), b.xMax(), b.yMax()))
+    for i in block.getInsts():
+        b = i.getBBox()
+        if all(not (b.xMin() - band <= s <= b.xMax() + band) for s in xs[1:-1]) and \
+                all(not (b.yMin() - band <= s <= b.yMax() + band) for s in ys[1:-1]):
+            continue
+        m = i.getMaster()
+        w, h, o = m.getWidth(), m.getHeight(), str(i.getOrient())
+        for ob in m.getObstructions():
+            if ob.getTechLayer() is None:
+                continue
+
+            def f(x, y):
+                return {'R0': (x, y), 'MY': (w - x, y), 'MX': (x, h - y), 'R180': (w - x, h - y), 'R90': (h - y, x),
+                        'R270': (y, w - x), 'MXR90': (y, x), 'MYR90': (h - y, w - x)}[o]
+            (ax, ay), (cx, cy) = f(ob.xMin(), ob.yMin()), f(ob.xMax(), ob.yMax())
+            add(ob.getTechLayer().getName(), (b.xMin() + min(ax, cx), b.yMin() + min(ay, cy),
+                                              b.xMin() + max(ax, cx), b.yMin() + max(ay, cy)))
+        for it in i.getITerms():
+            for layer, box in pin_boxes(it):
+                add(layer, box)
+    blocked, tracks, used = {}, {}, collections.defaultdict(set)
+    for n in ('M4', 'M5', 'M6', 'M7', 'M8', 'M9'):
+        tg = block.findTrackGrid(layers[n])
+        tracks[n] = sorted(tg.getGridY() if HORIZ[n] else tg.getGridX())
+    terms, seams = collections.defaultdict(lambda: collections.defaultdict(list)), []
+    for net, at, ed, tree in sorted(nets, key=lambda z: z[0].getName()):
+        nm = net.getName()
+        for a, b in tree:
+            axis = 0 if a[0] != b[0] else 1
+            s = (xs if axis == 0 else ys)[b[axis]]
+            span = (ys[a[1]], ys[a[1] + 1]) if axis == 0 else (xs[a[0]], xs[a[0] + 1])
+            p = at.get(a) or at.get(b)
+            fall = ('M8' if axis == 0 else 'M9', span[0], span[1])
+            cands = ed.get((a, b), []) + [fall]
+            done = False
+            for layer, lo, hi in cands:
+                w, extra, guard = R.terminal_rule(layers, net, layer)
+                key = (axis, s, layer)
+                if key not in blocked:
+                    g = layers[layer].getWidth() // 2 + max(layers[layer].getSpacing(), 0)
+                    blocked[key] = merge_intervals([(u - g, v + g) for u, v in blk.get(key, ())])
+                want = (lo + hi) // 2 if (layer, lo, hi) != fall or p is None else p[1 - axis]
+                for r0, r1 in ((lo + w, hi - w), (span[0] + 2 * w, span[1] - 2 * w)):
+                    j = pick_track(tracks[layer], used[key], blocked[key], min(max(want, r0), r1), max(r0, span[0] + 2 * w),
+                                   min(r1, span[1] - 2 * w), extra, guard)
+                    if j is not None:
+                        break
+                if j is None:
+                    continue
+                used[key].update(range(j - guard, j + guard + 1))
+                t = tracks[layer][j]
+                e0, e1 = ('E', 'W') if axis == 0 else ('N', 'S')
+                terms[a][nm].append([e0, layer, t])
+                terms[b][nm].append([e1, layer, t])
+                seams.append([nm, axis, s, layer, t])
+                work |= {a, b}
+                st['seam_terminals'] += 1
+                done = True
+                break
+            if not done:
+                st['seam_without_track'] += 1
+    return terms, seams, dict(st), sorted(work)
+
+
+TILE_TCL = """set_thread_count {threads}
+read_db /work/region.odb
+set_routing_layers -signal M2-M9 -clock M2-M9
+detailed_route -output_drc /work/drt_drc.rpt -verbose 1 -droute_end_iter {iters}
+write_db /work/routed.odb
+puts OT_FLOW_DONE
+"""
+
+
+def plan():
+    """DRD_TILES=json: load the checkpoint once, plan the seams, cut every tile in a forked child"""
+    import odb
+    cfg = json.loads(Path(os.environ['DRD_TILES']).read_text())
+    out = Path(cfg['out'])
+    db = R.load_checkpoint(odb, cfg['ckpt'], cfg['clock_ndr'])
+    block = db.getChip().getBlock()
+    dbu = block.getDbUnitsPerMicron()
+    layers = {l.getName(): l for l in db.getTech().getLayers() if l.getType() == 'ROUTING'}
+    die = block.getDieArea()
+    T = int(round(cfg['tile_um'] * dbu))
+    if cfg.get('region'):
+        rx0, ry0, rx1, ry1 = (int(round(v * dbu)) for v in cfg['region'])
+    else:
+        rx0, ry0, rx1, ry1 = die.xMin(), die.yMin(), die.xMax(), die.yMax()
+    off = int(round(cfg['offset_um'] * dbu))
+    xs, ys = boundaries(die.xMin(), die.xMax(), T, off), boundaries(die.yMin(), die.yMax(), T, off)
+    terms, seams, st, work = plan_seams(block, layers, xs, ys)
+    pick = [t for t in work if xs[t[0]] < rx1 and xs[t[0] + 1] > rx0 and ys[t[1]] < ry1 and ys[t[1] + 1] > ry0]
+    man = dict(ckpt=cfg['ckpt'], clock_ndr=cfg['clock_ndr'], dbu=dbu, xs=xs, ys=ys, region=cfg.get('region'),
+               stats=st, tiles=[f't{i}_{j}' for i, j in pick], tiles_with_work=len(work))
+    (out / 'seams.json').write_text(json.dumps([s for s in seams]))
+    (out / 'tiles.json').write_text(json.dumps(man, indent=1))
+    print('DRD_SEAMS', json.dumps(st), 'tiles', len(pick), '/', len(work), flush=True)
+    running, failed = {}, []
+
+    def reap():
+        pid, status = os.wait()
+        name = running.pop(pid)
+        if status:
+            failed.append(name)
+    for i, j in pick:
+        name = f't{i}_{j}'
+        d = out / name
+        d.mkdir(exist_ok=True)
+        (d / 'drt.tcl').write_text(TILE_TCL.format(threads=cfg['threads'], iters=cfg['drt_iters']))
+        if (d / 'region.odb').exists() and (d / 'region.odb.json').exists():
+            continue
+        while len(running) >= cfg['jobs']:
+            reap()
+        pid = os.fork()
+        if pid == 0:
+            log = open(d / 'cut.log', 'w')
+            os.dup2(log.fileno(), 1)
+            os.dup2(log.fileno(), 2)
+            code = 1
+            try:
+                os.environ['DRD_OUT'] = str(d / 'region.odb.tmp')
+                R.cut(db, dict(win=[xs[i] / dbu, ys[j] / dbu, xs[i + 1] / dbu, ys[j + 1] / dbu], name=name,
+                               clock_ndr=cfg['clock_ndr'], like_full=True, terms=dict(terms.get((i, j), {}))))
+                os.replace(d / 'region.odb.tmp.json', d / 'region.odb.json')
+                os.replace(d / 'region.odb.tmp', d / 'region.odb')
+                code = 0
+            except BaseException as e:
+                print('DRD_FAIL', repr(e))
+            finally:
+                sys.stdout.flush()
+                os._exit(code)
+        running[pid] = name
+    while running:
+        reap()
+    man['cut_failed'] = failed
+    (out / 'tiles.json').write_text(json.dumps(man, indent=1))
+    print('DRD_PLAN_DONE tiles', len(pick), 'failed', len(failed), flush=True)
+
+
+def wire_ops(odb, net):
+    """the wire of a net as a list of replayable operations (names instead of database objects)"""
+    wire = net.getWire()
+    if wire is None:
+        return []
+    D = odb.dbWireDecoder
+    d = D()
+    d.begin(wire)
+    ops, patches = [], None
+    while True:
+        op = d.next()
+        if op == D.END_DECODE:
+            return ops
+        if op in (D.PATH, D.SHORT, D.VWIRE, D.JUNCTION):
+            kind = {D.PATH: 'path', D.SHORT: 'short', D.VWIRE: 'vwire', D.JUNCTION: 'junction'}[op]
+            ops.append((kind, d.getLayer().getName(), str(d.getWireType()),
+                        d.getJunctionValue() if op != D.PATH else None))
+        elif op == D.RULE:
+            ops.append(('rule',))
+        elif op == D.POINT:
+            ops.append(('pt', *d.getPoint()[:2], d.getJunctionId()))
+        elif op == D.POINT_EXT:
+            ops.append(('ptx', *d.getPoint_ext()[:3], d.getJunctionId()))
+        elif op in (D.VIA, D.TECH_VIA):
+            v = d.getTechVia() if op == D.TECH_VIA else d.getVia()
+            ops.append(('via', v.getName(), op == D.TECH_VIA, d.getJunctionId()))
+        elif op == D.RECT:
+            if patches is None:
+                patches = iter(R.patch_rects([(wire.getOpcode(i), wire.getData(i)) for i in range(wire.length())]))
+            ops.append(('rect', *next(patches)))
+
+
+def encode(odb, block, tech, net, pieces):
+    """write the operation lists of every tile (and the seam wires) as the one wire of the die net"""
+    wire = net.getWire() or odb.dbWire.create(net)
+    enc = odb.dbWireEncoder()
+    enc.begin(wire)
+    ndr = net.getNonDefaultRule()
+    for ops in pieces:
+        jmap = {}
+        k = 0
+        while k < len(ops):
+            o = ops[k]
+            if o[0] in ('path', 'short', 'vwire', 'junction'):
+                _, ln, wtype, jv = o
+                lay = tech.findLayer(ln)
+                ruled = k + 1 < len(ops) and ops[k + 1][0] == 'rule'
+                rule = ndr.getLayerRule(lay) if ruled and ndr is not None else None
+                if o[0] == 'path':
+                    enc.newPath(*((lay, wtype, rule) if rule is not None else (lay, wtype)))
+                else:
+                    enc.newPath(*((jmap[jv], wtype, rule) if rule is not None else (jmap[jv], wtype)))
+                k += 2 if ruled else 1
+                continue
+            if o[0] == 'pt':
+                jmap[o[3]] = enc.addPoint(o[1], o[2])
+            elif o[0] == 'ptx':
+                jmap[o[4]] = enc.addPoint(o[1], o[2], o[3])
+            elif o[0] == 'via':
+                if o[2]:
+                    jmap[o[3]] = enc.addTechVia(tech.findVia(o[1]))
+                else:
+                    jmap[o[3]] = enc.addVia(block.findVia(o[1]))
+            elif o[0] == 'rect':
+                enc.addRect(*o[1:])
+            k += 1
+    enc.end()
+
+
+def terminal_length(width, dbu):
+    """length of a boundary terminal into its tile (region_drt.cut make_pin)"""
+    return max(4 * width, int(round(0.2 * dbu)))
+
+
+def seam_wire(layer, horizontal, seam, track, half):
+    """the operations of the wire that joins the two boundary terminals of a seam crossing: it covers both terminals
+    whole (each router ends its wire anywhere on its terminal)"""
+    a, b = ((seam - half, track), (seam + half, track)) if horizontal else ((track, seam - half), (track, seam + half))
+    return [('path', layer, 'ROUTED', None), ('rule',), ('pt', *a, -1), ('pt', *b, -2)]
+
+
+def merge():
+    """DRD_MERGE=T: the die checkpoint + every routed tile -> T/merged.odb; per-net connectivity -> T/connectivity.json"""
+    import odb
+    out = Path(os.environ['DRD_MERGE'])
+    man = json.loads((out / 'tiles.json').read_text())
+    pieces = collections.defaultdict(list)
+    st = collections.Counter()
+    done, missing = set(), []
+    for name in man['tiles']:
+        p = out / name / 'routed.odb'
+        if not p.exists():
+            missing.append(name)
+            continue
+        tdb = odb.dbDatabase.create()
+        odb.read_db(tdb, str(p))
+        tb = tdb.getChip().getBlock()
+        for net in tb.getNets():
+            if net.isSpecial():
+                continue
+            ops = wire_ops(odb, net)
+            if ops:
+                pieces[net.getName()].append(ops)
+                if any(o[0] == 'via' and not o[2] for o in ops):
+                    st['block_via_nets'] += 1
+        done.add(name)
+        odb.dbDatabase.destroy(tdb)
+    db = R.load_checkpoint(odb, man['ckpt'], man['clock_ndr'])
+    block, tech = db.getChip().getBlock(), db.getTech()
+    xs, ys = man['xs'], man['ys']
+    dbu = man['dbu']
+    for nm, axis, s, layer, t in json.loads((out / 'seams.json').read_text()):
+        k = bisect.bisect_left((xs, ys)[axis], s)
+        j = min(bisect.bisect_right((ys, xs)[axis], t) - 1, len((ys, xs)[axis]) - 2)
+        a, b = ((k - 1, j), (k, j)) if axis == 0 else ((j, k - 1), (j, k))
+        if f't{a[0]}_{a[1]}' in done and f't{b[0]}_{b[1]}' in done:
+            lay = tech.findLayer(layer)
+            net = block.findNet(nm)
+            w = R.terminal_rule({layer: lay}, net, layer)[0]
+            pieces[nm].append(seam_wire(layer, axis == 0, s, t, terminal_length(w, dbu)))
+            st['seam_wires'] += 1
+    for net in block.getNets():          # the checker refuses a net that has both global-route guides and wires
+        for g in list(net.getGuides()):
+            odb.dbGuide_destroy(g)
+    for nm, pcs in pieces.items():
+        net = block.findNet(nm)
+        if net is None:
+            st['tile_net_not_in_die'] += 1
+            continue
+        encode(odb, block, tech, net, pcs)
+        st['nets_written'] += 1
+    # connectivity of every net whose pins all lie in routed tiles
+    alll = tuple(f'M{i}' for i in range(1, 10))
+    opens = []
+    for net in block.getNets():
+        if not routable(net):
+            continue
+        tp = [pin_boxes(it) for it in net.getITerms()] + [bterm_boxes(bt) for bt in net.getBTerms()]
+        tp = [p for p in tp if p]
+        tiles = {'t%d_%d' % tile_of((p[0][1][0] + p[0][1][2]) // 2, (p[0][1][1] + p[0][1][3]) // 2, xs, ys) for p in tp}
+        if not tiles <= done:
+            st['nets_outside_routed_tiles'] += 1
+            continue
+        st['nets_checked'] += 1
+        shapes, grp = [], 0
+        prev = None
+        for lay, box, kind, _ in R.wire_shapes(odb, net, alll):
+            g = None
+            if kind == 'via':
+                c = ((box[0] + box[2]) // 2, (box[1] + box[3]) // 2)
+                if c != prev:
+                    grp, prev = grp + 1, c
+                g = ('V', grp)
+            shapes.append((lay, box, g))
+        n = components(shapes, tp)
+        if n > 1:
+            st['open_nets'] += 1
+            if len(opens) < 200:
+                opens.append(dict(net=net.getName(), parts=n, tiles=sorted(tiles)))
+    # the seam check: different-net metal within 1 um of a seam between two merged tiles, widths as the database has
+    # them (drt::check_drc reads ruled wires at the default width: 400-900 false Min Step per 0.36 mm2, README)
+    sx = [xs[i] for i in range(1, len(xs) - 1) if any(f't{i - 1}_{j}' in done and f't{i}_{j}' in done for j in range(len(ys) - 1))]
+    sy = [ys[j] for j in range(1, len(ys) - 1) if any(f't{i}_{j - 1}' in done and f't{i}_{j}' in done for i in range(len(xs) - 1))]
+    shapes, rule = [], {}
+    for net in block.getNets():
+        if net.isSpecial():
+            continue
+        for lay, box, _, _ in R.wire_shapes(odb, net, alll):
+            if near_seams(box, sx, sy, dbu):
+                shapes.append((lay, box, net.getName()))
+                if net.getName() not in rule:
+                    rule[net.getName()] = net.getNonDefaultRule()
+    cache = {}
+
+    def need(layer, net, _):
+        k = (layer, net)
+        if k not in cache:
+            lay = tech.findLayer(layer)
+            lr = rule[net].getLayerRule(lay) if rule[net] is not None else None
+            cache[k] = max(lay.getSpacing(), lr.getSpacing() if lr is not None else 0)
+        return cache[k]
+    viol = spacing_pairs(shapes, need)
+    st['seam_band_shapes'] = len(shapes)
+    st['seam_spacing_violations'] = len(viol)
+    (out / 'seam_check.json').write_text(json.dumps([dict(layer=v[0], gap_um=v[1] / dbu, a=v[2], b=v[3],
+                                                          box_a_um=[c / dbu for c in v[4]]) for v in viol[:500]], indent=1))
+    odb.write_db(db, str(out / 'merged.odb'))
+    (out / 'connectivity.json').write_text(json.dumps(dict(stats=dict(st), tiles_merged=len(done),
+                                                           tiles_missing=missing, opens=opens), indent=1))
+    print('DRD_MERGE_DONE', json.dumps(dict(st)), 'missing', len(missing), flush=True)
+
+
+# ------------------------------------------------------------------------------------------------------------ host
+def docker(a, name, vols, cmd, mem, cpus, env=()):
+    v = ' '.join(f'-v {x}' for x in vols)
+    e = ' '.join(f'-e {x}' for x in env)
+    return (f'docker run --rm --name {name} --cpus={cpus} --memory={mem}g {e} {v} {a.image} bash -lc '
+            f'"source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; {cmd}; rc=\\$?; chmod -R a+rwX /work; exit \\$rc"')
+
+
+def tag(d):
+    return re.sub(r'[^A-Za-z0-9_.-]', '_', f'tiles_{d.parent.name}_{d.name}')
+
+
+def host_plan(a):
+    out, ck = a.out.resolve(), a.ckpt.resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    here = Path(__file__).resolve().parent
+    for f in ('tiles.py', 'region_drt.py', 'drc_classify.py'):
+        (out / f).write_text((here / f).read_text())
+    (out / 'plan.json').write_text(json.dumps(dict(
+        ckpt='/ck/' + ck.name, out='/work', tile_um=a.tile_um, offset_um=a.offset_um, jobs=a.jobs, threads=a.threads,
+        drt_iters=a.drt_iters, clock_ndr=a.clock_ndr, region=[float(v) for v in a.region.split(',')] if a.region else None)))
+    (out / 'run.json').write_text(json.dumps(dict(ckpt=str(ck), image=a.image, gcell_um=a.gcell)))
+    cmd = docker(a, tag(out) + '_plan', [f'{out}:/work', f'{ck.parent}:/ck:ro'],
+                 'cd /work && openroad -python -exit /work/tiles.py > /work/plan.log 2>&1', a.mem, a.jobs,
+                 ('DRD_TILES=/work/plan.json', f'DRD_GCELL_UM={a.gcell}'))
+    sys.exit(subprocess.run(cmd, shell=True).returncode)
+
+
+def host_route(a):
+    out = a.dir.resolve()
+    man = json.loads((out / 'tiles.json').read_text())
+    k, n = (int(v) for v in a.shard.split('/'))
+    todo = [t for i, t in enumerate(man['tiles']) if i % n == k and not (out / t / 'routed.odb').exists()]
+    from concurrent.futures import ThreadPoolExecutor
+
+    def one(t):
+        d = out / t
+        (d / 'drt.tcl').write_text(re.sub(r'set_thread_count \d+', f'set_thread_count {a.threads}',
+                                          (d / 'drt.tcl').read_text()))
+        cmd = docker(a, f'{tag(out)}_{t}', [f'{d}:/work'],
+                     f'/usr/bin/time -v openroad -no_init -threads {a.threads} -exit /work/drt.tcl > /work/drt.log 2>&1',
+                     a.mem, a.threads)
+        rc = subprocess.run(cmd, shell=True).returncode
+        print(t, 'rc', rc, flush=True)
+        return rc
+    with ThreadPoolExecutor(a.jobs) as ex:
+        bad = sum(bool(r) for r in ex.map(one, todo))
+    print('DRD_ROUTE_DONE tiles', len(todo), 'failed', bad)
+    sys.exit(1 if bad else 0)
+
+
+def host_merge(a):
+    out = a.dir.resolve()
+    run = json.loads((out / 'run.json').read_text())
+    ck = Path(run['ckpt'])
+    cmd = docker(a, tag(out) + '_merge', [f'{out}:/work', f'{ck.parent}:/ck:ro'],
+                 'cd /work && openroad -python -exit /work/tiles.py > /work/merge.log 2>&1', a.mem, a.threads,
+                 ('DRD_MERGE=/work',))
+    sys.exit(subprocess.run(cmd, shell=True).returncode)
+
+
+def tile_result(d):
+    log = (d / 'drt.log').read_text(errors='replace') if (d / 'drt.log').exists() else ''
+    el = re.search(r'Elapsed \(wall clock\) time \(h:mm:ss or m:ss\): (\S+)', log)
+    rss = re.search(r'Maximum resident set size \(kbytes\): (\d+)', log)
+    return dict(done=bool(re.search(r'(?m)^OT_FLOW_DONE$', log)) and (d / 'routed.odb').exists(),
+                drc=sum(R.drc_classes(d / 'drt_drc.rpt').values()) if (d / 'drt_drc.rpt').exists() else None,
+                wall=el.group(1) if el else None, rss_gb=round(int(rss.group(1)) / 1e6, 1) if rss else None)
+
+
+def report(a):
+    out = a.dir.resolve()
+    man = json.loads((out / 'tiles.json').read_text())
+    tiles = {t: tile_result(out / t) for t in man['tiles']}
+    conn = json.loads((out / 'connectivity.json').read_text()) if (out / 'connectivity.json').exists() else None
+    done = [r for r in tiles.values() if r['done']]
+    rep = dict(seam_plan=man['stats'], tiles=len(tiles), cut_failed=man.get('cut_failed'), routed=len(done),
+               tile_drc_total=sum(r['drc'] or 0 for r in done),
+               tiles_with_drc={t: r['drc'] for t, r in tiles.items() if r['done'] and r['drc']},
+               not_routed=[t for t, r in tiles.items() if not r['done']],
+               peak_tile_rss_gb=max((r['rss_gb'] or 0 for r in done), default=None),
+               connectivity=conn and dict(conn['stats'], tiles_missing=len(conn['tiles_missing'])),
+               checks='tile DRC = the router reports; stitching = per-net connectivity + seam spacing on merged metal; '
+                      'no full-rule check of the merged die')
+    rep['clean'] = bool(len(done) == len(tiles) and not rep['tile_drc_total'] and conn and not conn['tiles_missing']
+                        and not conn['stats'].get('open_nets') and not man['stats'].get('seam_without_track')
+                        and conn['stats'].get('seam_spacing_violations') == 0)
+    (out / 'report.json').write_text(json.dumps(rep, indent=1))
+    print(json.dumps(rep, indent=1))
+
+
+def main(argv=None):
+    if os.environ.get('DRD_TILES'):
+        return plan()
+    if os.environ.get('DRD_MERGE'):
+        return merge()
+    ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    sub = ap.add_subparsers(dest='cmd', required=True)
+    p = sub.add_parser('plan')
+    p.add_argument('--ckpt', type=Path, required=True, help='die GRT checkpoint (ckpt_grt.odb)')
+    p.add_argument('--out', type=Path, required=True)
+    p.add_argument('--tile-um', type=float, default=600)
+    p.add_argument('--offset-um', type=float, default=5.4, help='seam shift off the die GRT gcell edges (half a gcell)')
+    p.add_argument('--region', default='', help='x0,y0,x1,y1 (um): cut only the tiles touching it')
+    p.add_argument('--jobs', type=int, default=16, help='tiles cut in parallel')
+    p.add_argument('--threads', type=int, default=8, help='router threads written into drt.tcl')
+    p.add_argument('--drt-iters', type=int, default=12)
+    p.add_argument('--gcell', type=float, default=1.35, help='router gcell (um); README table')
+    p.add_argument('--clock-ndr', default='footprint', help=R.NDR_HELP)
+    r = sub.add_parser('route')
+    r.add_argument('--dir', type=Path, required=True)
+    r.add_argument('--jobs', type=int, default=4)
+    r.add_argument('--shard', default='0/1', help='K/N: this host routes every Nth tile starting at K')
+    m = sub.add_parser('merge')
+    m.add_argument('--dir', type=Path, required=True)
+    sub.add_parser('report').add_argument('--dir', type=Path, required=True)
+    for q, mem, th in ((p, 128, None), (r, 24, 8), (m, 128, 8)):
+        q.add_argument('--mem', type=int, default=mem)
+        q.add_argument('--image', default='openroad/orfs:latest')
+        if th:
+            q.add_argument('--threads', type=int, default=th)
+    a = ap.parse_args(argv)
+    {'plan': host_plan, 'route': host_route, 'merge': host_merge, 'report': report}[a.cmd](a)
+
+
+if __name__ == '__main__':
+    main()

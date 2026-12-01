@@ -26,6 +26,48 @@ inside a block / at its face / in a channel (with the block type), touching a cu
 touching an abutted pair of block pins (and whether that is a feedthrough).  `drc_class.tsv` (one row per violation),
 `drc_class.json` (classes ranked by count with top locations, 20 um hot bins, block types).
 
+## Tiles (`tiles.py`): the die route as independent jobs
+
+```
+python3 tiles.py plan  --ckpt <run>/ck/ckpt_grt.odb --out T --jobs 16 --mem 128      # one openroad container
+python3 tiles.py route --dir T --jobs J --threads 8 --mem 32 [--shard K/N]            # one container per tile
+python3 tiles.py merge --dir T && python3 tiles.py report --dir T
+```
+
+Run each step through `ot-run`.  `plan` loads the checkpoint once, assigns every tile-seam crossing once from the whole
+die (per net a tree of tiles along its global-route guides that reaches every pin tile; per tree edge one track on the
+seam, free of die obstructions and block shapes on both sides) and cuts every tile in forked children.  Both tiles of a
+seam get that terminal.  `merge` replays the tile wires into the die database, joins each terminal pair with one wire and
+checks every net whose pins lie in routed tiles for opens, and all different-net metal within 1 um of a merged seam for
+spacing.  `--shard` splits the tile list over hosts (copy `T` with its `t*/region.odb`).
+
+Proof (HEAD v2 kit, 2 x 2 tiles of 600 um, 2026-12-01): 4,846 of 49,925 nets cross a seam of the 774 busy tiles, 5,002
+terminals, 0 crossings without a track; plan + 4 cuts 70 s; 373 of 373 nets in the 4 tiles connected through 10 seam
+wires, 0 seam spacing violations; 3 tiles DRC 0, one marker in the fourth (M5 to a block obstruction, cause open).
+NOT shown: a full-die run, its merge time and disk (tile databases about 70 MB each), and a full-rule check of the
+merged die.
+
+`drt::check_drc` is not used: on databases with ruled (non-default width) wires it reports hundreds of Min Step per
+0.36 mm2 that the router does not (HEAD windows: 402-890 with the clock rule, 0 without it); the one examined marker
+sits where a default-width wire would meet the wide via, while the database wire is at rule width.  Router DRC counts of
+ruled routes are therefore not independently confirmed.
+
+## Router gcell speed
+
+600 um HEAD windows, 8 threads, windows of one row run side by side (user CPU, wall, peak memory); all end at router
+DRC 0 unless noted:
+
+| gcell (um) | window A wall / peak | window C wall / user CPU / peak |
+|---|---|---|
+| 0.9 | - | 5:35 / 2035 s / 4.7 GB |
+| 1.35 | 3:27 / 4.0 GB (separate batch) | 6:31 / 2405 s / 5.2 GB |
+| 1.8 | 3:46 / 3.4 GB (separate batch) | 6:50 / 2632 s / 3.6 GB |
+| 2.7 | 8:50 / 5.2 GB | 9:51 / 3409 s / 6.3 GB |
+| 5.4 | 16:38 / 14.4 GB | - |
+| 10.8 | first pass 80 % at 22:37 / >= 40 GB, stopped | - |
+
+The full-die default (`DRD_GCELL_UM` 2.7) is unchanged until a die-scale run shows the memory of a smaller one.
+
 ## Pin access (die clock cells)
 
 The die GRT kit carries placeholder M1-M3 tracks at 0.72 um (the router takes its 10.8 um gcell from the M3 pitch). On

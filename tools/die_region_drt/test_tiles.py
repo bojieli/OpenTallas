@@ -1,0 +1,83 @@
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import tiles as T  # noqa: E402
+
+
+def test_boundaries_and_tile_of():
+    xs = T.boundaries(0, 3100, 1000, 5)
+    assert xs == [0, 1005, 2005, 3100]
+    assert T.boundaries(0, 2100, 1000, 5) == [0, 1005, 2100]                # no sliver
+    assert [T.tile_of(x, 0, xs, [0, 10])[0] for x in (0, 1004, 1005, 3100)] == [0, 0, 1, 2]
+
+
+def test_seam_edges_prefer_the_crossing_direction():
+    xs, ys = [0, 100, 200], [0, 100, 200]
+    e = T.seam_edges([('M9', 90, 20, 110, 80), ('M8', 80, 40, 120, 60), ('M5', 10, 90, 30, 110), ('M6', 10, 10, 20, 20)],
+                     xs, ys)
+    assert e[(0, 0), (1, 0)] == [('M8', 40, 60), ('M8', 20, 80)]            # M8 runs across; the M9 box only joins
+    assert e[(0, 0), (0, 1)] == [('M5', 10, 30)]
+
+
+def test_tile_tree_reaches_pins_and_prunes_dead_ends():
+    edges = {((0, 0), (1, 0)): 1, ((1, 0), (2, 0)): 1, ((1, 0), (1, 1)): 1, ((2, 0), (2, 1)): 1, ((2, 1), (1, 1)): 1}
+    tree, lost = T.tile_tree({(0, 0), (2, 0), (5, 5)}, edges)
+    assert tree == [((0, 0), (1, 0)), ((1, 0), (2, 0))] and lost == [(5, 5)]
+    assert T.l_path((0, 0), (2, 1)) == [((0, 0), (1, 0)), ((1, 0), (2, 0)), ((2, 0), (2, 1))]
+
+
+def test_pick_track_keeps_rule_clearance():
+    tr = list(range(0, 1000, 80))
+    used = set()
+    j = T.pick_track(tr, used, [], 400, 0, 960, guard=2)
+    assert tr[j] == 400
+    used.update(range(j - 2, j + 3))
+    k = T.pick_track(tr, used, [], 400, 0, 960, guard=2)
+    assert abs(k - j) == 5                                                  # five tracks: both guards apart
+    assert T.pick_track(tr, set(), [(300, 500)], 400, 0, 960, extra=100) in (2, 8)
+    assert T.pick_track(tr, set(), [(0, 960)], 400, 0, 960) is None
+    assert T.merge_intervals([(5, 9), (0, 6), (20, 30)]) == [(0, 9), (20, 30)]
+
+
+def test_components_through_vias_and_seam_wire():
+    wire = [('M8', (0, 0, 100, 10), None), ('M8', (90, 0, 110, 10), ('V', 1)), ('M9', (90, 0, 110, 10), ('V', 1)),
+            ('M9', (95, 0, 105, 200), None)]
+    pins = [[('M8', (0, 0, 5, 5))], [('M9', (95, 190, 105, 200))]]
+    assert T.components(wire, pins) == 1
+    assert T.components(wire[:1] + wire[3:], pins) == 2                     # without the via the layers do not join
+    assert T.seam_wire('M8', True, 1000, 40, 100)[2:] == [('pt', 900, 40, -1), ('pt', 1100, 40, -2)]
+    assert T.seam_wire('M9', False, 1000, 40, 100)[2:] == [('pt', 40, 900, -1), ('pt', 40, 1100, -2)]
+
+
+def test_seam_wire_covers_both_terminals():
+    assert T.terminal_length(24, 1000) == 200 and T.terminal_length(80, 1000) == 320
+
+
+def test_seam_spacing_between_nets_uses_the_wider_rule():
+    need = lambda lay, n, _: 160 if n == 'ck' else 40
+    shapes = [('M8', (0, 0, 100, 80), 'ck'), ('M8', (0, 200, 100, 240), 'a'), ('M8', (0, 300, 100, 340), 'b'),
+              ('M8', (50, 320, 90, 360), 'c'), ('M9', (0, 90, 100, 130), 'a')]
+    v = T.spacing_pairs(shapes, need)
+    assert sorted((x[2], x[3], x[1]) for x in v) == [('a', 'ck', 120.0), ('c', 'b', 0.0)]
+    assert T.near_seams((0, 0, 100, 100), [150], [], 60) and not T.near_seams((0, 0, 100, 100), [200], [400], 60)
+
+
+def test_report_is_clean_only_with_every_check(tmp_path):
+    import argparse
+    import json
+    (tmp_path / 't0_0').mkdir()
+    (tmp_path / 'tiles.json').write_text(json.dumps(dict(stats={}, tiles=['t0_0'])))
+    (tmp_path / 't0_0' / 'drt.log').write_text('OT_FLOW_DONE\n')
+    (tmp_path / 't0_0' / 'routed.odb').write_text('x')
+    (tmp_path / 't0_0' / 'drt_drc.rpt').write_text('')
+    a = argparse.Namespace(dir=tmp_path)
+    T.report(a)
+    assert not json.loads((tmp_path / 'report.json').read_text())['clean']    # no merge, no merged check
+    (tmp_path / 'connectivity.json').write_text(json.dumps(dict(stats={}, tiles_missing=[], opens=[])))
+    T.report(a)
+    assert not json.loads((tmp_path / 'report.json').read_text())['clean']    # seam check missing
+    (tmp_path / 'connectivity.json').write_text(json.dumps(dict(stats={'seam_spacing_violations': 0}, tiles_missing=[],
+                                                                opens=[])))
+    T.report(a)
+    assert json.loads((tmp_path / 'report.json').read_text())['clean']
