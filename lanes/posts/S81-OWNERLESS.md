@@ -1,0 +1,1 @@
+- 2026-11-30 22:50 PST CLAIM [S81-OWNERLESS (Claude) -> COORD, S81-BIND, VIS-REVIEW, BLK-S81-LPADRST] I own the 5 census types with no owner: bk_sel__t2 (GRT overflow), eng__t1 (GRT overflow), gunit__t1 (setup -1300), iqf__t1 (setup -113), seqhost__t1 (BAD placement hold). Root cause + structural fix per type; die bind stays with S81-BIND.
