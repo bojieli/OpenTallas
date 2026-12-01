@@ -2,6 +2,7 @@
 (--kit) to die_sta_related; unsigned or pin-mismatched blocks stay on the contract with a reason."""
 import json
 import os
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -55,6 +56,25 @@ def test_def_pins_after_components_and_orientation(tmp_path):
     assert set(p) == {"d[0]", "q"}                                   # power pins skipped
     assert p["d[0]"] == ("M5", 10.0, 0.3)
     assert p["q"][0] == "M4" and abs(p["q"][1] - 99.9) < 1e-9 and abs(p["q"][2] - 20.0) < 1e-9   # E: (x,y)->(y,-x)
+
+
+def test_digest_reads_compressed_def_strips_export_suffix_and_reuses_pins(tmp_path):
+    el = tmp_path / "exp" / "dz" / "fa__ax_0123456789"
+    el.mkdir(parents=True)
+    corner = {"insertion_pinflops": {"min": 50.0, "max": 260.0, "n": 3}}
+    (el / "signoff.json").write_text(json.dumps({"verdict": "SIGNED", "corners": {"tt": corner, "ff": corner}}))
+    (el / "6_final.def").write_text(DEF)
+    subprocess.run(["zstd", "-q", "--rm", str(el / "6_final.def")], check=True)
+    out = tmp_path / "digest.json"
+    V.digest(tmp_path / "exp", "dz", out, {"fa"})
+    first = json.loads(out.read_text())
+    (key, v), = first["elements"].items()
+    assert v["pins"]["d[0]"] == ["M5", 10.0, 0.3]
+    assert re.sub(r"__(a\d+_\d{4}|legalrows_\d+)$", "", key) == "fa"     # also stripped by older pinned copies
+    assert V.VARIANT.sub("", "fa__a1_1108__ax_0123456789") == "fa"
+    (el / "6_final.def.zst").unlink()                                # unchanged record: pins come from prev
+    V.digest(tmp_path / "exp", "dz", out, {"fa"}, prev=first)
+    assert json.loads(out.read_text())["elements"] == first["elements"]
 
 
 def _plan_tree(tmp_path, view_pins, plan_pins, signed=True):

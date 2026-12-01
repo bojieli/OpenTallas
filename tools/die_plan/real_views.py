@@ -31,6 +31,7 @@ import os
 import re
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -277,36 +278,59 @@ def _fetch(spec, out, fetch):
     return dst
 
 
+class _open_def:
+    """binary forward reader of a DEF, or of its .zst (signed exports are compressed since 11-29)."""
+    def __init__(self, path):
+        self.path = str(path)
+
+    def __enter__(self):
+        self.p = None
+        if self.path.endswith(".zst"):
+            self.p = subprocess.Popen(["zstd", "-dcq", self.path], stdout=subprocess.PIPE)
+            return self.p.stdout
+        self.fh = open(self.path, "rb")
+        return self.fh
+
+    def __exit__(self, *exc):
+        if self.p is None:
+            self.fh.close()
+        else:
+            self.p.kill()                              # stop early: only PINS (near the top) is needed
+            self.p.stdout.close()
+            self.p.wait()
+
+
 def def_pins(path):
     """{name: (layer, x_um, y_um)} signal pins of a DEF, streamed up to END PINS (the routed DEF is ~1 GB; PINS is near
     the top).  Point = FIXED/PLACED origin + first LAYER rect centre, rotated by the pin orientation."""
     u, out, cur = 1000.0, {}, None
     rot = {"N": lambda x, y: (x, y), "S": lambda x, y: (-x, -y), "E": lambda x, y: (y, -x), "W": lambda x, y: (-y, x),
            "FN": lambda x, y: (-x, y), "FS": lambda x, y: (x, -y), "FE": lambda x, y: (y, x), "FW": lambda x, y: (-y, -x)}
-    with open(path, "rb") as fh:                       # PINS follows COMPONENTS: find it by byte search, parse it only
-        head = fh.read(1 << 20)
-        m = re.search(rb"\nUNITS DISTANCE MICRONS (\d+)", head)
-        u = float(m.group(1)) if m else u
-        fh.seek(0)
-        off, tail, at = 0, b"", -1
+    with _open_def(path) as fh:                        # PINS follows COMPONENTS: find it by byte search, parse it only
+        buf, first, lines = b"", True, []
         while True:
-            blk = fh.read(1 << 26)
+            blk = fh.read(1 << 24)
             if not blk:
-                break
-            buf = tail + blk
+                return out
+            if first:
+                m = re.search(rb"\nUNITS DISTANCE MICRONS (\d+)", blk)
+                u = float(m.group(1)) if m else u
+                first = False
+            buf = buf[-16:] + blk
             i = buf.find(b"\nPINS ")
             if i >= 0:
-                at = off - len(tail) + i + 1
+                buf = buf[i + 1:]
                 break
-            tail, off = buf[-16:], off + len(blk)
-        if at < 0:
-            return out
-        fh.seek(at)
-        lines = []
-        for ln in fh:
-            if ln.startswith(b"END PINS"):
+        while True:                                    # from "PINS n" to END PINS, across block edges
+            k = buf.find(b"\nEND PINS")
+            if k >= 0:
+                lines = buf[:k].decode(errors="replace").split("\n")
                 break
-            lines.append(ln.decode(errors="replace"))
+            blk = fh.read(1 << 24)
+            if not blk:
+                lines = buf.decode(errors="replace").split("\n")
+                break
+            buf += blk
     for ln in lines:
             t = ln.split()
             if not t:
@@ -329,26 +353,52 @@ def def_pins(path):
     return out
 
 
-def digest(export, die, out, names=None):
-    """small per-element digest of a signed export (<export>/<die>/<element>/{signoff.json,6_final.def}).  DEF pins are
-    read only for SIGNED records with insertion data whose name (re-sign suffix stripped) is in names (when given)."""
-    res = {}
+def final_def(d):
+    """the element's routed DEF: plain, else the compressed copy, else None."""
+    return next((f for f in (d / "6_final.def", d / "6_final.def.zst") if f.exists()), None)
+
+
+def digest_key(name):
+    """element key of a digest: auto_export's __ax_<sha> suffix is rewritten to the re-sign form __a<n>_0000, which the
+    real_views.py copies pinned in older plan trees also strip (die jobs run the plan tree's copy)."""
+    return re.sub(r"__ax_([0-9a-f]{6,})", lambda m: f"__a{int(m.group(1), 16)}_0000", name)
+
+
+def digest(export, die, out, names=None, prev=None, jobs=1):
+    """small per-element digest of a signed export (<export>/<die>/<element>/{signoff.json,6_final.def[.zst]}).  DEF pins
+    are read only for SIGNED records with insertion data whose name (re-sign suffix stripped) is in names (when given);
+    pins of an element whose signoff.json is unchanged since the prev digest are reused."""
+    res, todo = {}, {}
+    old = (prev or {}).get("elements") or {}
     for d in sorted((Path(export) / die).iterdir()):
         so = d / "signoff.json"
         rec = _json(so) if so.exists() else None
         if not isinstance(rec, dict):
             continue
+        sha, key = _sha(so), digest_key(d.name)
         sc = _json(d / "signoff_ports.json") if (d / "signoff_ports.json").exists() else None
-        if isinstance(sc, dict) and sc.get("record_sha256") not in (None, _sha(so)):
+        if isinstance(sc, dict) and sc.get("record_sha256") not in (None, sha):
             sc = None                                   # a sidecar of another record: ignore
         kit = kit_from_record(rec, sc)
-        df = d / "6_final.def"
+        df = final_def(d)
         want = kit and signed_verdict_str(rec.get("verdict")) in SIGNED_OK and (names is None or VARIANT.sub("", d.name) in names)
-        res[d.name] = dict(verdict=rec.get("verdict"), name=rec.get("name"), signoff_sha256=_sha(so), kit=kit,
-                           record=f"{os.uname().nodename}:{so}",
-                           pins=({k: list(v) for k, v in def_pins(df).items()} if want and df.exists() else None))
-    Path(out).write_text(json.dumps(dict(schema="real_views.digest.v1", export=str(export), die=die, elements=res)) + "\n")
-    print(f"DIGEST {die}: {len(res)} records, {sum(1 for v in res.values() if v['pins'])} with DEF pins -> {out}")
+        res[key] = dict(verdict=rec.get("verdict"), name=rec.get("name"), signoff_sha256=sha, kit=kit,
+                           record=f"{os.uname().nodename}:{so}", pins=None)
+        if want:
+            o = old.get(key) or {}
+            if o.get("signoff_sha256") == sha and o.get("pins"):
+                res[key]["pins"] = o["pins"]
+            elif df is not None:
+                todo[key] = df
+    if todo:
+        with ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:   # zstd runs in its own process
+            for el, pins in zip(todo, pool.map(def_pins, todo.values())):
+                res[el]["pins"] = {k: list(v) for k, v in pins.items()} or None
+    tmp = Path(f"{out}.tmp")
+    tmp.write_text(json.dumps(dict(schema="real_views.digest.v1", export=str(export), die=die, elements=res)) + "\n")
+    tmp.replace(out)
+    print(f"DIGEST {die}: {len(res)} records, {sum(1 for v in res.values() if v['pins'])} with DEF pins "
+          f"({len(todo)} DEFs read) -> {out}")
 
 
 def ports_from(rec, sidecar=None):
@@ -402,7 +452,8 @@ def kit_from_record(rec, sidecar=None):
     return k
 
 
-VARIANT = re.compile(r"__(a\d+_\d{4}|legalrows_\d+)$")   # count_hourly: re-sign suffixes of the same type
+# count_hourly re-sign suffixes and auto_export's other-DB copies (__ax_<odb sha>) of the same type
+VARIANT = re.compile(r"(__(a\d+_\d{4}|legalrows_\d+|ax_[0-9a-f]{6,}))+$")
 
 
 def resolve_types(plan, records, out, fetch, digests=()):
@@ -551,8 +602,11 @@ def main(argv=None):
         dp = argparse.ArgumentParser(prog="real_views.py digest")
         dp.add_argument("export"), dp.add_argument("--die", required=True), dp.add_argument("--out", required=True)
         dp.add_argument("--names", help="file of type names (one per line): read DEF pins only for these")
+        dp.add_argument("--prev", help="earlier digest: reuse pins of unchanged records (default: --out when present)")
+        dp.add_argument("--jobs", type=int, default=4)
         b = dp.parse_args(argv[1:])
-        digest(b.export, b.die, b.out, set(Path(b.names).read_text().split()) if b.names else None)
+        digest(b.export, b.die, b.out, set(Path(b.names).read_text().split()) if b.names else None,
+               _json(b.prev or b.out), b.jobs)
         return 0
     a = ap.parse_args(argv)
     out = Path(a.out)
