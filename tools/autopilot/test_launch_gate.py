@@ -111,13 +111,17 @@ def test_pp_decide_and_release(monkeypatch):
 
 
 def test_modes_and_private_goal(monkeypatch):
-    assert G.mode({}, "kpg") == "enforce"
+    assert G.mode({}, "kpg") == "report" and G.mode({"launch_gate": {"kpg": "enforce"}}, "kpg") == "enforce"   # KPG-REPORT-1201
     assert G.mode({}, "pp", now=G.PP_ENFORCE_AFTER - 1) == "report" and G.mode({}, "pp", now=G.PP_ENFORCE_AFTER) == "enforce"
     assert G.mode({"launch_gate": {"pp": "off"}}, "pp") == "off"
     kv, qc = T()
     files = {G.VIS_REL: VIS, G.SMELL_REL: SMELL, "lanes/FP-KV.tsv": FP, G.RULES_REL: RULES}
     G.reset_cache()
     rd = lambda rel: files.get(rel)                                                # noqa: E731
+    monkeypatch.delenv("OT_KPG_DEMOTE", raising=False)
+    monkeypatch.delenv("OT_KPG_FULL", raising=False)
+    assert G.private_goal("qwen_kvsys", "kv3_sys_c", "route", reader=rd, log=lambda m: None) == "route"
+    monkeypatch.setenv("OT_KPG_DEMOTE", "1")
     assert G.private_goal("qwen_kvsys", "kv3_sys_c", "route", reader=rd, log=lambda m: None) == "place"
     assert G.private_goal("qwen_kvsys", "kv3_pv_v5", "route", reader=rd, log=lambda m: None) == "route"
     assert G.private_goal("qwen_kvsys", "kv3_sys_c", "grt", reader=rd, log=lambda m: None) == "grt"
@@ -139,6 +143,10 @@ def test_kit_wave_route_hold(monkeypatch):
     st = {"items": {"1": dict(die="qwen_kvsys", item="kv3_sys_c", attempt=1, status="FAIL", q_status="FAIL", updated=1)}}
     cfg = {"dies": {"qwen_kvsys": {"event": "e1"}}, "_otrun_status": {"h": dict(cores=128, load=500)}}
     rec = dict(die="qwen_kvsys", item="kv3_sys_c", attempt=2)
+    bad = {"1": dict(die="qwen_kvsys", item="kv3_sys_c", attempt=2, status="FAIL", q_status="FAIL", updated=2)}
+    for _ in range(2):                                                             # KPG-REPORT-1201: the default never holds a route
+        assert KW.kpg_route_hold(AP, dict(cfg), {"items": dict(bad)}, rec) is None
+    cfg["launch_gate"] = {"kpg": "enforce"}
     assert KW.kpg_route_hold(AP, cfg, st, rec) is None                             # first: the known-problem pilot routes
     assert list(st["kpg_pilots"]) == ["qwen_kvsys|kv3_sys_c|e1|SMELL:PILE"]
     st["items"]["2"] = dict(die="qwen_kvsys", item="kv3_sys_c", attempt=2, status="FAIL", q_status="FAIL", updated=2)

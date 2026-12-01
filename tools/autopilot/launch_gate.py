@@ -2,7 +2,7 @@
 
 Where it acts.  A wave kit always runs to AUTO-GEOM (placed) first; the ROUTE submission (kit_wave.enqueue_pass) is the full launch.  So the
 gate decides there, per row, every tick (ROUTE-HELD rows are re-judged by retry_enqueue, so a fix, a pilot sign-off or idle capacity releases
-them without a relaunch).  A private `run-item` kit asks at start: a PROBE decision turns its goal route / finish / auto into place.
+them without a relaunch).  KPG-REPORT-1201: the known-problem gate REPORTS by default (a private kit keeps its asked goal; OT_KPG_DEMOTE=1 / launch_gate.kpg = enforce opt in).
 Live kits are never cancelled: an ENQUEUED row is never touched.
 
 Decision per (die, type) -> FULL | PILOT | PROBE (+ reason)
@@ -31,7 +31,7 @@ FAILs): setup estimate worse than PP_SETUP_PS (-150), a density pile (auto_geom 
 hot spot (GRT overflow > 0 or a congestion rule FAIL) -> ROUTE-HELD "PP-REVIEW: ..." and a row in lanes/PP-FLAGS.tsv for the die's FP-CONVERGE
 lane to start its next plan iteration; released by an FP-<DIE>.tsv row class POSTPLACE status PASS / RELEASE for the type.  No data = no hold.
 Report-only until PP_ENFORCE_AFTER (then enforcing); kit_wave.json launch_gate.pp = off | report | enforce overrides.  The known-problem
-gate enforces now (launch_gate.kpg = off | report | enforce, default enforce).
+gate reports only (launch_gate.kpg = off | report | enforce, default report; KPG-REPORT-1201).
 Stdlib only."""
 import fnmatch
 import json
@@ -397,20 +397,22 @@ def pp_released(die, item, T, since):
 
 
 def mode(cfg, key, now=None):
-    """'off' | 'report' | 'enforce' for 'kpg' (default enforce) / 'pp' (report until PP_ENFORCE_AFTER)"""
+    """'off' | 'report' | 'enforce' for 'kpg' (default report) / 'pp' (report until PP_ENFORCE_AFTER).  KPG-REPORT-1201 (OWNER: no pilot or
+    probe hold without a measured sign-off blocker; measured harm -> default off): the known-problem gate only warns unless kit_wave.json
+    launch_gate.kpg = enforce asks for the hold."""
     v = str(((cfg or {}).get("launch_gate") or {}).get(key) or "").lower()
     if v in ("off", "report", "enforce"):
         return v
     if key == "pp":
         return "enforce" if (time.time() if now is None else now) >= PP_ENFORCE_AFTER else "report"
-    return "enforce"
+    return "report"
 
 
 def private_goal(die, item, goal, hub=None, reader=None, log=print, probe=False):
-    """run-item (private kit): a route / finish / auto goal on a type with proven flags -> 'place' (OT_KPG_FULL=1 keeps it: an explicit
-    lane pilot).  probe=True (P-KPG-DEMOTES-PROBE-ROUTE, FABLE-FLOW-0447 4.24: the spec's gen env has OT_PROBE_THROUGH=1, an estimate-mode
-    kit that never signs off) keeps the goal: a probe route is the measurement the gate would otherwise withhold.  Never raises;
-    unreadable tables keep the goal."""
+    """run-item (private kit): the asked goal is KEPT.  KPG-REPORT-1201 (11-30/12-01: 14 S81 leaf kits, QC-FW east, KV sys_c and HEAD route kits were
+    silently cut to place probes): a type with proven flags only logs a KPG-WARN line.  Opt-in demotion: OT_KPG_DEMOTE=1 turns a route / finish /
+    auto goal on such a type into 'place' (OT_KPG_FULL=1 still keeps it).  probe=True (OT_PROBE_THROUGH=1, an estimate-mode kit that never signs
+    off) always keeps the goal.  Never raises; unreadable tables keep the goal."""
     try:
         g = str(goal or "auto").lower()
         if g not in ("route", "finish", "auto") or os.environ.get("OT_KPG_FULL") == "1":
@@ -422,7 +424,10 @@ def private_goal(die, item, goal, hub=None, reader=None, log=print, probe=False)
         pr = [f["rule"] for f in fl if f["proven"]]
         if not pr:
             return goal
-        log(f"KPG-PROBE {die}/{item}: known problems {','.join(pr)}: goal {g} -> place (OT_KPG_FULL=1 runs it full as the lane's pilot)")
+        if os.environ.get("OT_KPG_DEMOTE") != "1":
+            log(f"KPG-WARN {die}/{item}: known problems {','.join(pr)}: goal {g} KEPT (report only; OT_KPG_DEMOTE=1 makes it a place probe)")
+            return goal
+        log(f"KPG-PROBE {die}/{item}: known problems {','.join(pr)}: goal {g} -> place (asked by OT_KPG_DEMOTE=1; OT_KPG_FULL=1 runs it full)")
         return "place"
     except Exception as e:                       # noqa: BLE001
         log(f"KPG check error {die}/{item}: {type(e).__name__}: {e} (goal kept)")

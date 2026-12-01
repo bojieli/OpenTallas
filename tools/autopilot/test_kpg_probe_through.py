@@ -14,6 +14,11 @@ def test_private_goal_keeps_a_probe_through_route(monkeypatch):
     monkeypatch.setattr(G, "tables", lambda die, reader=None, hub=None: {})
     monkeypatch.setattr(G, "flags", lambda die, item, T: [{"rule": "SMELL", "proven": True}])
     logs = []
+    monkeypatch.delenv("OT_KPG_DEMOTE", raising=False)
+    for g in ("route", "finish", "auto"):                                              # KPG-REPORT-1201: kept, warned
+        assert G.private_goal("s81", "ot_s81sl_leaf__t12", g, log=logs.append) == g
+    assert logs[0].startswith("KPG-WARN s81/ot_s81sl_leaf__t12: known problems SMELL: goal route KEPT")
+    monkeypatch.setenv("OT_KPG_DEMOTE", "1")
     assert G.private_goal("s81", "ot_s81sl_leaf__t12", "route", log=logs.append) == "place"
     assert G.private_goal("s81", "ot_s81sl_leaf__t12", "route", log=logs.append, probe=True) == "route"
     assert any(m.startswith("KPG-PROBE-THROUGH s81/ot_s81sl_leaf__t12: goal route kept") for m in logs)
