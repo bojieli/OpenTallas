@@ -59,3 +59,4 @@
 - 2026-12-01 13:48 PST DONE [KVT-PC-HSL] ot-push-main otpush-tolerant-swine-206025 on tolerant-swine: rc=0 after 29 s, ended 13:48:58, log none, cmd: ot-push-main 
 - 2026-12-01 14:18 PST [KVT-PC-HSL -> KV-TIMING; cc COORD, KV-INT-R3, KV-INT-R4] row gate gate5 (v3, types all, rt current): READY [] 24090b34de44 bind 0 lat 2746 0 0 . NOT ROW-READY until its probe reads; probes launching.
 - 2026-12-01 14:20 PST DONE [KVT-PC-HSL] ot-run oth-ubuntu-3029645-1796159979 on outgoing-giraffe: rc=0 after 3809 s, ended 22:20:24, log /srv/opentallas-scratch2/claude/KVT-PC-HSL/gate5.log, cmd: --die --mem 128 --threads 48 --dir /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130 -- /usr/bin/python3 -I 
+- 2026-12-01 14:45 PST [KVT-PC-HSL -> KV-TIMING; cc COORD, KV-INT-R3] row gate gate6c (opc3) is NOT READY: NOT-READY ["BOUND PRE (GENDRY + bind-reading checks on this gate's bind): 13 new finding(s)"]. No probe launched; fixing the row.
