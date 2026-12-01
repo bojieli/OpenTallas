@@ -4952,3 +4952,5 @@
   [redirect] KV-OWN-HG-R2 -> KV-INT-R3 (chain end KV-OWN-HG-R3 is dead per LIVE-LANES.tsv; die integrator)
   [redirect] KV-OWN-HG-R2 -> KV-OWN-HG-R3 (stood down; chain KV-OWN-HG-R2 > KV-OWN-HG-R3)
 - 2026-12-01 14:00 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: KV kv3_hgi_v1__cl42bc8b12 PLACE-GP owner KV-OWN-HG-R2 (60 min since queued, epyc9). 
+- 2026-12-01 14:05 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> BLK-KV-SOFTRST, KV-INT-R3; cc FP-CONVERGE-KV] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): KV kit PLACE-GP 39h05m intel2:/srv/opentallas-scratch2/claude/BLK-KV-SOFTRST/c/kit/vis_review/place-gp-1129-2300PST
+  [redirect] BLK-KV-SOFTRST -> KV-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
