@@ -476,7 +476,11 @@ def signed_items(items, cache, unversioned=None):
         text = f"{r.get('path', '')} {r.get('name', '')}"
         ok = strict and (legacy_cache or r.get("legacy") or (r.get("versioned") and r.get("src_commit") and r.get("flow_tag")))
         for k in rec_keys(r):
-            for key in pick(names.get(k, []), text, by_key):
+            # a core shared by two dies (S81 + HEAD) is one design in each: judge the pin-table ambiguity per die,
+            # else the two copies look like two designs and a record without a pin id clears neither (NEEDS-KIT forever)
+            cands = names.get(k, [])
+            for key in [x for die in sorted({c[0] for c in cands})
+                        for x in pick([c for c in cands if c[0] == die], text, by_key)]:
                 if ok:
                     out.setdefault(key, f"SIGNED {r.get('scan_host')}:{r.get('path')} src {str(r['src_commit'])[:12]} "
                                         f"flow {r['flow_tag']}" if r.get("versioned") else
