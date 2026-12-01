@@ -85,3 +85,15 @@ END t
     assert a == dict(bays=1, two=1, one=0, none=0, body_blocked=0, blocked_by={})
     a = O.access(m, bays, dict(obs, M6=[(0, 0, 1620, 270)]))
     assert a["none"] == 1 and a["blocked_by"]["M6"] > 0
+
+
+def test_columns_avoid_block_metal(tmp_path):
+    m = wires(tmp_path)
+    free = O.Columns(m)(0, 0)
+    assert len(free) == 2 and free == m.two_columns(0, 0)
+    blocked = dict(M4=[free[0]])
+    got = O.Columns(m, blocked)(0, 0)
+    assert got and not any(overlap(c, free[0]) for c in got)
+    assert O.Columns(m, dict(M6=[(0, 0, 1620, 270)]))(0, 0) == []
+    cols = O.openings(m, [(0, 0)], columns=O.Columns(m, blocked))["M4"]
+    assert not any(overlap(o, free[0]) for o in cols)

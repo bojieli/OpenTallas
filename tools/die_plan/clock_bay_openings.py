@@ -63,11 +63,37 @@ def _clear_span(bm, y, y0, y1, x0, x1):
     return False
 
 
-def column_openings(bm, bays, max_gap_nm=MERGE_GAP_NM):
-    """[(x0, y0, x1, y1)]: two columns per bay, joined along a row when the span between them is proven clear"""
+class Columns:
+    """the two via columns to open at a bay: the first two non-overlapping clear columns of the map that also stay clear of
+    the type's block metal {layer: [rect nm]} (an abstract-truth superset: opening a column it covers would give no access)"""
+
+    def __init__(self, bm, blocked=None):
+        import block_metal as BM
+        self.bm, self.cache = bm, {}
+        self.idx = [BM.Index(rs) for L, rs in (blocked or {}).items() if L in COLUMN_LAYERS and rs]
+
+    def __call__(self, x, y):
+        got = self.cache.get((x, y))
+        if got is None:
+            got = []
+            for c in sorted(self.bm.columns(x, y)) if self.idx else self.bm.two_columns(x, y):
+                if got and c[0] < got[-1][2]:
+                    continue
+                if any(True for i in self.idx for _ in i.near(c)):
+                    continue
+                got.append(c)
+                if len(got) == 2:
+                    break
+            self.cache[x, y] = got
+        return got
+
+
+def column_openings(bm, bays, max_gap_nm=MERGE_GAP_NM, columns=None):
+    """[(x0, y0, x1, y1)]: two columns per bay, joined along a row when the span between them is proven clear (and, with a
+    Columns filter, free of block metal)"""
     by = defaultdict(list)
     for x, y in sorted(set(bays)):
-        two = bm.two_columns(x, y)
+        two = (columns or bm.two_columns)(x, y)
         if not two:
             raise ValueError(f"{bm.type}: bay {(x, y)} has no clear column in its map")
         for a, b, c, d in two:
@@ -77,7 +103,8 @@ def column_openings(bm, bays, max_gap_nm=MERGE_GAP_NM):
         spans.sort()
         a, b = spans[0]
         for c, d in spans[1:]:
-            if c <= b or (c - b <= max_gap_nm and _clear_span(bm, y, y0, y1, a, d)):
+            if c <= b or (c - b <= max_gap_nm and _clear_span(bm, y, y0, y1, a, d)
+                          and not (columns and any(True for i in columns.idx for _ in i.near((b, y0, c, y1))))):
                 b = max(b, d)
                 continue
             out.append((a, y0, b, y1))
@@ -86,9 +113,9 @@ def column_openings(bm, bays, max_gap_nm=MERGE_GAP_NM):
     return out
 
 
-def openings(bm, bays, max_gap_nm=MERGE_GAP_NM):
+def openings(bm, bays, max_gap_nm=MERGE_GAP_NM, columns=None):
     """{layer: [rect nm]} for the used bays [(x, y)] of one type"""
-    body, cols = body_openings(bm, bays, max_gap_nm), column_openings(bm, bays, max_gap_nm)
+    body, cols = body_openings(bm, bays, max_gap_nm), column_openings(bm, bays, max_gap_nm, columns)
     return {**{L: body for L in BODY_LAYERS}, **{L: cols for L in COLUMN_LAYERS}}
 
 

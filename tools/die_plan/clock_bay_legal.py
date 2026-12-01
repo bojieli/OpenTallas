@@ -219,7 +219,7 @@ def retcl(text, sites):
 
 
 def legalize(P, place, parent_of, tap_pins=None, maps=None, row_sites=False, reach_um=405.0, legal=None,
-             max_move_um=MAX_MOVE_UM, types=None, bay_ok=None, reuse_um=0.0):
+             max_move_um=MAX_MOVE_UM, types=None, bay_ok=None, reuse_um=0.0, bay_check=None):
     """place [(cell, x, y)] -> (place', report).  tap_pins {cell: [(x, y)]}; legal(point) optional extra die geometry rule
     for row-grid candidates (bay-map candidates are bound by the view's real occupancy instead); bay_ok(point) optional die rule
     that still binds bay candidates (PHY supply domain, die-clock keepouts)."""
@@ -291,7 +291,7 @@ def legalize(P, place, parent_of, tap_pins=None, maps=None, row_sites=False, rea
 
                 def take(a, b):
                     q_ = parts.to_die_ll(n, a / 1000, b / 1000)
-                    return ok(q_) and (bay_ok is None or bay_ok(q_))
+                    return ok(q_) and (bay_ok is None or bay_ok(q_)) and (bay_check is None or bay_check(tn, a, b))
                 hit = None
                 if reuse_um:           # a bay another instance already uses (bounds the union of bays of the type master)
                     for a, b in used[tn].near(at, reuse_um * 1000):
@@ -358,12 +358,13 @@ def tree_tap_pins(tree):
     return dict(out)
 
 
-def snap_tree(P, tree, maps=None, row_sites=True, reach_um=405.0, legal=None, types=None, bay_ok=None, reuse_um=0.0):
+def snap_tree(P, tree, maps=None, row_sites=True, reach_um=405.0, legal=None, types=None, bay_ok=None, reuse_um=0.0,
+              bay_check=None):
     """legalise an existing kit tree in place -> (tree, report); node xy follows its buffer, the site digest is re-frozen"""
     import clock_reach
     place = [(c, xy[0], xy[1]) for c, xy in tree["sites"].items()]
     new, rep = legalize(P, place, tree["parent_of"], tree_tap_pins(tree), maps, row_sites, reach_um, legal, types=types,
-                        bay_ok=bay_ok, reuse_um=reuse_um)
+                        bay_ok=bay_ok, reuse_um=reuse_um, bay_check=bay_check)
     moved = {c: [x, y] for c, x, y in new if [x, y] != list(tree["sites"][c])}
     if moved:
         clock_reach.apply_moves(tree, moved, "clock_bay_legal: row / free-bay legal sites")

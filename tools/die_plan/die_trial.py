@@ -4142,6 +4142,7 @@ def _leg_layout0(i, nd, p, site, rep_um, even):
 #   (set by clock_kit) carries the plan and the reach bound.  Module defaults None / False (library callers unchanged); the
 #   `kit` command turns ROW_SITES on for built trees (row_sites_default).
 BAY_MAPS = None
+BAY_COLUMNS = {}         # --bay-openings + --block-metal: {type: clock_bay_openings.Columns} the legaliser and the cut share
 BAY_REUSE_UM = 0.0       # --bay-reuse-um: a mapped type's cells first take bays another instance already uses
 ROW_SITES = False
 BAY_CTX = None
@@ -4168,7 +4169,9 @@ def bay_legalize(nodes, place, parent_of, node_buf, tap_ports, site):
     # die geometry rules on the whole cell body, from the plain point map (a body-offset clock_site is not offset twice)
     legal, bay_ok = (None, None) if site is None else clock_bay_legal.body_rules(SiteMap(BAY_CTX["P"]))
     place, report = clock_bay_legal.legalize(BAY_CTX["P"], place, parent_of, pins, BAY_MAPS, ROW_SITES,
-                                             BAY_CTX["reach_um"], legal=legal, bay_ok=bay_ok, reuse_um=BAY_REUSE_UM)
+                                             BAY_CTX["reach_um"], legal=legal, bay_ok=bay_ok, reuse_um=BAY_REUSE_UM,
+                               bay_check=(lambda tn, a, b: tn not in BAY_COLUMNS or len(BAY_COLUMNS[tn](a, b)) == 2)
+                               if BAY_COLUMNS else None)
     BAY_CTX["report"] = report
     xy = {c: (x, y) for c, x, y in place}
     for i, nd in nodes.items():
@@ -6600,6 +6603,19 @@ def block_metal_check(P, out, smod, directory, require=False):
                 checked=len(res), failed=bad, missing=missing, per_type=res)
 
 
+def bay_columns(block_metal):
+    """{type: Columns} for every mapped type that has a block-metal map"""
+    import clock_bay_openings as BO
+    import block_metal as BM
+    res = {}
+    for tn, m in (BAY_MAPS or {}).items():
+        f = BM.find_map(block_metal, tn)
+        if f is not None:
+            d = BM.load_map(f)
+            res[tn] = BO.Columns(m, {L: BM.layer_rects(d, L) for L in BM.LAYERS})
+    return res
+
+
 def bay_openings_apply(P, out, smod, raw, block_metal, merge_nm, rec):
     """--bay-openings (CLKBAY): open each mapped type's stand-in abstract at the bays its die clock cells use, and only
     there (clock_bay_openings: what the bay map proves free); the real block metal is added after the cut.  raw {type:
@@ -6628,7 +6644,7 @@ def bay_openings_apply(P, out, smod, raw, block_metal, merge_nm, rec):
             if want != have:
                 raise ValueError(f"--bay-openings: {tn}: the bay map ({str(have)[:12]}) and the block-metal map ({want[:12]}) "
                                  "describe different databases")
-        txt, st = BO.open_lef(raw[tn], BO.openings(m, bays))
+        txt, st = BO.open_lef(raw[tn], BO.openings(m, bays, columns=BAY_COLUMNS.get(tn)))
         bm = {}
         txt = block_metal_obs(block_metal, tn, txt, bm, merge_nm)
         (Path(out) / "abstracts" / f"{smod[tn]}.lef").write_text(txt)
@@ -6760,6 +6776,8 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
                            sites=w.get("sites"), signals=w.get("signals"), host=w.get("host", False)) for w in io]
     # clock
     _kit_stage("clock tree")
+    if bay_openings and block_metal and BAY_MAPS:
+        globals()["BAY_COLUMNS"] = bay_columns(block_metal)
     nodes, segs, leaf_legs, cm = clock_kit(P, out / "clock", leaf_um, rep_um, full_depth, site_legal, site_slide,
                                            json.loads(Path(regions).read_text())["part_region"] if regions else None,
                                            tree_form=tree_form, tree_opts=tree_opts, slice_spine=slice_spine,
@@ -7934,6 +7952,7 @@ def main(argv=None):
                                             set(r for r in a.region_dme_snake.split(",") if r)) if a.region_dme_snake else None)
         finally:                        # one kit per call: a second caller of this process starts from the module defaults
             globals()["BAY_MAPS"], globals()["ROW_SITES"], globals()["BAY_REUSE_UM"] = None, False, 0.0
+            globals()["BAY_COLUMNS"] = {}
         print(json.dumps({k: m[k] for k in ("die", "parts", "types", "closed_views", "hard_cores", "clock_tree", "grt",
                                              "psm", "sta")}, indent=1))
     elif a.cmd == "report":
