@@ -17,3 +17,5 @@ def test_gap_and_die_clock_damage_across_an_east_west_seam():
     sta = dict(count_aligned=dict(TT=dict(rows=[dict(port="L0_0", margin_lo_ps=5.0, margin_hi_ps=9.0, lag_ok=False)])))
     e, = S.census(P, taps, arr, rows, near=60.0, sta=sta)
     assert e["count_aligned"]["TT"] == dict(margin_lo_ps=5.0, margin_hi_ps=9.0, lag_ok=False)
+    nowin, = S.census(dict(P, ports=[]), taps, arr, rows, near=60.0)
+    assert nowin["window_source"] == "outline overlap" and nowin["window_um"] == [0, 400]

@@ -66,6 +66,13 @@ def ca_rows(sta):
             for c, v in ((sta or {}).get("count_aligned") or {}).items()}
 
 
+def overlap_window(s, d):
+    """a plan port without window_um: the span the two outlines share on the axis where they overlap most."""
+    ov = [(min(s[ax + 2], d[ax + 2]) - max(s[ax], d[ax]), ax) for ax in (0, 1)]
+    n, ax = max(ov)
+    return (max(s[ax], d[ax]), min(s[ax + 2], d[ax + 2])) if n > 0 else (None, None)
+
+
 def census(P, taps, arr, rows, views=None, near=250.0, sta=None):
     ports = P["ports"] if isinstance(P["ports"], dict) else {q["id"]: q for q in P["ports"]}
     by_part = {}
@@ -80,14 +87,17 @@ def census(P, taps, arr, rows, views=None, near=250.0, sta=None):
         e = dict(id=r["id"], bits=width, source=[src, st], sink=[dst, dt])
         if views:
             e["views"] = {t: (views.get("types", {}).get(t) or {}).get("status", "?") for t in (st, dt)}
-        lo, hi = q["window_um"] if q else (None, None)
-        fp = face_pair(sr, dr, lo, hi) if q else None
+        lo, hi = (q or {}).get("window_um") or overlap_window(sr, dr)
+        fp = face_pair(sr, dr, lo, hi) if lo is not None else None
         if fp is None:
-            e["status"] = "NO_FACE (ports window not on both outlines)"
+            e["status"] = "NO_FACE (no seam segment on both outlines)"
+            ca = {c: m[r["id"]] for c, m in ca_rows(sta).items() if r["id"] in m}
+            if ca:
+                e["count_aligned"] = ca
             out.append(e)
             continue
         face, a, b, gap = fp
-        e.update(window_um=[lo, hi], gap_um=round(gap, 3))
+        e.update(window_um=[lo, hi], window_source="plan port" if (q or {}).get("window_um") else "outline overlap", gap_um=round(gap, 3))
         side = {}
         for k, part, at in (("src", src, a), ("dst", dst, b)):
             ds = sorted((seg_dist(t["xy"], face, at, lo, hi), t["port"]) for t in by_part.get(part, []))
@@ -139,7 +149,7 @@ def main(argv=None):
                   f"{sum(not x.get('slot_read_ok', True) for x in v)}/{sum(not x.get('guard_ok', True) for x in v)}/"
                   f"{sum(not x.get('lag_ok', True) for x in v)}")
     print(f"SEAM gap um max {max((e.get('gap_um', 0) for e in res), default=None)}; unplaced rows {len(res) - len(ok)}")
-    return 0 if ok else 1
+    return 0 if ok or any(e.get("count_aligned") for e in res) else 1
 
 
 if __name__ == "__main__":
