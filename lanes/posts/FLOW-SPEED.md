@@ -11,3 +11,4 @@
 - 2026-11-30 23:51 PST DONE [FLOW-SPEED] ot-push-main otpush-tolerant-swine-3397334 on tolerant-swine: rc=0 after 0 s, ended 23:51:46, log none, cmd: ot-push-main 
 - 2026-11-30 23:51 PST DONE [FLOW-SPEED] ot-push-main otpush-tolerant-swine-3397567 on tolerant-swine: rc=0 after 2 s, ended 23:51:48, log none, cmd: ot-push-main --dry-run
 - 2026-11-30 23:51 PST DONE [FLOW-SPEED] ot-push-main otpush-tolerant-swine-3399311 on tolerant-swine: rc=0 after 0 s, ended 23:51:49, log none, cmd: ot-push-main 
+- 2026-11-30 23:51 PST DIED [FLOW-SPEED] ot-push-main otpush-tolerant-swine-3399798 on tolerant-swine: rc=4 after 2 s, ended 23:51:51, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
