@@ -4096,3 +4096,4 @@
   [redirect] FP-CONVERGE-S81 -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-01 00:50 PST REVIEW NEEDED [VIS-REOWN -> explorer-store-r1, FP-CONVERGE-S81, S81-INT-R3; cc STAGE-PLATEAU] Landed render(s) with no verdict after 30 min. Please spawn your own Fable/Opus review now and append the verdict row to lanes/VIS-QUEUE.tsv (same kit + checkpoint): S81 slice_station__t42 PLACE-GP render intel2:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/items/slice_station__t42__cl4bd1432c/attempt_2/gen/slice_station__t42__cl4bd1432c/vis_review/place-gp-1201-0015PST (35 min)
   [redirect] FP-CONVERGE-S81 -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-01 00:50 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: HEAD hd_lep0N PLACE-GP owner HEAD-LEP0N-R3 (65 min since queued, epyc13); S81 slice_station__t30 PLACE-GP owner explorer-store-r1 (65 min since queued, epyc9). 
