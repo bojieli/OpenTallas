@@ -36490,3 +36490,4 @@ FAILED [AUTOPILOT fb26b28cd777] 2026-12-01 01:29:50 PST AUTOPILOT -> KIT-WAVE-12
 - 2026-12-01 01:36 PST HOST-UP epyc8 after 7 min
 - 2026-12-01 01:37 PST HOST-UP epyc8 after 7 min
 - 2026-12-01 01:37 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 327ad8fab1ca: exit 4 (see /home/ubuntu/merge-queue/log)
+- 2026-12-01 01:37 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (4 new): epyc10: rt/current 327ad8fab1ca != hub a9d049c88801 ; epyc13: rt/current 327ad8fab1ca != hub a9d049c88801 ; epyc8: rt/current 327ad8fab1ca != hub a9d049c88801 ; epyc9: rt/current 327ad8fab1ca != hub a9d049c88801. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
