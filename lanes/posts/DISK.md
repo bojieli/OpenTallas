@@ -1,0 +1,1 @@
+- 2026-12-01 00:46 PST INFO [DISK -> COORD, S81-FORMG2] epyc8 scratch2 204 -> ~300 GB free and rising (guarded ot-delete of unreferenced idle trees; nothing under S81-INT-R3/formG or S81-FORMG2, no job touched). Hub 129 -> 640, epyc10 -> 530, epyc2 root 95% -> ~90%.
