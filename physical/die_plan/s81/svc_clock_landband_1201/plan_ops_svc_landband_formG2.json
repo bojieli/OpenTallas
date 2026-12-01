@@ -1,0 +1,160 @@
+{
+ "ops": [
+  {
+   "op": "replace",
+   "path": "/partition_types/svc_hi_dsdv_svc_rs__t3/clock/landing_contract/bands/attnh_i0/rect_um",
+   "old": [
+    384.48,
+    17.28,
+    495.72,
+    30.24
+   ],
+   "value": [
+    341.28,
+    17.28,
+    538.92,
+    52.92
+   ]
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/svc_hi_dsdv_svc_rs__t3/clock/landing_contract/bands/attnh_i0/rects_um",
+   "old": [
+    [
+     384.48,
+     17.28,
+     495.72,
+     30.24
+    ],
+    [
+     479.412,
+     171.396,
+     543.24,
+     211.68
+    ]
+   ],
+   "value": [
+    [
+     341.28,
+     17.28,
+     538.92,
+     52.92
+    ],
+    [
+     479.412,
+     171.396,
+     543.24,
+     211.68
+    ]
+   ]
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/svc_hi_dsdv_svc_pvso_entry__t1/clock/landing_contract/bands/attn_i3/rect_um",
+   "old": [
+    17.28,
+    17.28,
+    383.4,
+    30.24
+   ],
+   "value": [
+    17.28,
+    17.28,
+    400.68,
+    49.68
+   ]
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/svc_hi_dsdv_svc_pvso_entry__t1/clock/landing_contract/bands/attn_i3/rects_um",
+   "old": [
+    [
+     17.28,
+     17.28,
+     383.4,
+     30.24
+    ],
+    [
+     220.32,
+     180.252,
+     326.16,
+     217.08
+    ]
+   ],
+   "value": [
+    [
+     17.28,
+     17.28,
+     400.68,
+     49.68
+    ],
+    [
+     220.32,
+     180.252,
+     326.16,
+     235.44
+    ]
+   ]
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/svc_hi_dsdv_svc_pvso_entry__t1/clock/landing_contract/bands/attnh_i0/rect_um",
+   "old": [
+    401.76,
+    17.28,
+    478.44,
+    30.24
+   ],
+   "value": [
+    384.48,
+    17.28,
+    523.8,
+    54.0
+   ]
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/svc_hi_dsdv_svc_pvso_entry__t1/clock/landing_contract/bands/attnh_i0/rects_um",
+   "old": [
+    [
+     401.76,
+     17.28,
+     478.44,
+     30.24
+    ],
+    [
+     429.84,
+     180.252,
+     543.24,
+     217.08
+    ],
+    [
+     450.792,
+     78.84,
+     466.452,
+     90.72
+    ]
+   ],
+   "value": [
+    [
+     384.48,
+     17.28,
+     523.8,
+     54.0
+    ],
+    [
+     429.84,
+     180.252,
+     543.24,
+     239.76
+    ],
+    [
+     450.792,
+     78.84,
+     466.452,
+     90.72
+    ]
+   ]
+  }
+ ]
+}
