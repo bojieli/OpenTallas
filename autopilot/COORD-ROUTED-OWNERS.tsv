@@ -180,3 +180,5 @@ qwen_compute	slw_st_a_v1	QC-INT-R3	QC-INT-R3b 11-29 18:15 re-own (COORD dispatch
 qwen_compute	slw_su_c	QC-R3-SUL1ST	QC-INT-R3b 11-29 18:15 re-own (COORD dispatch, CLASS-TRACK-R4 18:13 NEEDS-LANE 4): old owner dead (was FABLE-RC-QC-0647, state FIX)
 qwen_compute	tt_ctlm	QC-INT-R3	QC-INT-R3b 11-29 18:15 re-own (COORD dispatch, CLASS-TRACK-R4 18:13 NEEDS-LANE 4): old owner dead (was KIT-WAVE-1, state FIX)
 qwen_compute	sle_ctl__cla4f6f12f	QC-INT-R3	QC-INT-R3 11-30 22:08 owner recovery: exact r002j a9 live epyc7; review functional setup/slew at the current checkpoint and compare existing SLECTL v3
+qwen_compute	sle_fw_v1__cl9d029624	NEAR-MISS	NEAR-MISS 11-30 22:11 owner recovery per COORD; QC-R3-FW east visual gate on r002j private placement
+qwen_compute	slw_fw_v1__clf51c11d8__cl592e3d37	NEAR-MISS	NEAR-MISS 11-30 22:11 owner recovery per COORD; QC-R3-FW west exact r002j a7 running
