@@ -265,6 +265,51 @@ proc sb_unchain {moved} {
   }
   return [list $nb $ni]
 }
+# C-STAGEBAL-STALE-TREE (KVT-LOOPSTRIP 12-01, kv3_hg): the 1-load walk above stops at the first branch, so the buffer TREE GPL built
+# under a moved flop's Q (or under the inverter behind it) stayed at the old seat: xa[198] moved 240 um, its inverter followed, and
+# the four-macro fan-out still ran through buffers at the old position (397 um span, 1,074 um path, TT -157).  Every resizer-named
+# BUF below Q / QN (through branches; through an inverter only when it is the sole load) of a moved flop is removed; repair_design,
+# which runs next, builds the tree from the new seat.  Same ends as the chain walk, plus RTL / hold-pad names.
+# Off unless OT_STAGEBAL_UNCHAIN_TREE=1 (gen_phys install_loop_strip sets it for the measured dies; gen env knob
+# ::env(OT_STAGEBAL_UNCHAIN_TREE)).
+proc sb_tree_name {c} {
+  return [regexp {^(wire|place|split|rebuffer|max_length|max_cap|load_slew|fanout)[0-9]+$} [lindex [split [$c getName] /] end]]
+}
+proc sb_untree {moved} {
+  set nb 0
+  foreach i $moved {
+    set todo {}
+    foreach it [$i getITerms] {
+      if {[[$it getMTerm] getName] in {Q QN} && [$it getNet] ne "NULL" && [$it getNet] ne ""} { lappend todo [$it getNet] }
+    }
+    for {set k 0} {$k < [llength $todo] && $k < 20000} {incr k} {
+      set net [lindex $todo $k]
+      if {[$net isDoNotTouch]} continue
+      set loads {}
+      foreach t [$net getITerms] { if {[$t isInputSignal]} { lappend loads $t } }
+      foreach t $loads {
+        set c [$t getInst]
+        if {![sb_chain_cell $c]} continue
+        set yn [sb_pin_net $c isOutputSignal]
+        if {$yn eq "NULL" || $yn eq "" || [$yn isDoNotTouch] || [llength [$yn getBTerms]]} continue
+        if {[string match "INV*" [[$c getMaster] getName]]} {
+          if {[sb_nload $net] == 1} { lappend todo $yn }
+          continue
+        }
+        if {![sb_tree_name $c]} continue
+        set sinks {}
+        foreach s [$yn getITerms] { if {[$s isInputSignal]} { lappend sinks $s } }
+        # the sinks join this net: they are walked by the next entry of the same net
+        foreach s $sinks { $s disconnect; $s connect $net }
+        odb::dbInst_destroy $c
+        odb::dbNet_destroy $yn
+        incr nb
+        if {[lsearch -exact [lrange $todo [expr {$k + 1}] end] $net] < 0} { lappend todo $net }
+      }
+    }
+  }
+  return $nb
+}
 proc stage_balance_run {} {
   set mode [sb_env OT_STAGEBAL ""]
   if {$mode ne "report" && $mode ne "move"} { return }
@@ -406,6 +451,7 @@ proc stage_balance_run {} {
   if {[sb_env OT_STAGEBAL_UNCHAIN 1] eq "1"} {
     lassign [sb_unchain $far] ub ui
     puts "STAGEBAL unchain: [llength $far] flops moved far; $ub stale leg buffers removed, $ui leg inverters re-seated"
+    if {[sb_env OT_STAGEBAL_UNCHAIN_TREE 0] eq "1"} { puts "STAGEBAL untree: [sb_untree $far] stale fan-out tree repeaters removed under the moved flops" }
   }
   puts "STAGEBAL move: $n stage flops moved to their balance points ($nerr refused by odb) ([expr {[clock seconds] - $t0}] s); DPL legalises after face_flops_release"
 }

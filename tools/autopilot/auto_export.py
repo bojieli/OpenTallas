@@ -654,6 +654,38 @@ def die_of_tokens(text):
     return None
 
 
+def plan_names(path=None, _memo={}):
+    """-> {type, module or hard-core design name: set of dies} of the plans the counter currently counts ({} when its cache is unreadable)"""
+    path = path or COUNT_CACHE
+    try:
+        key = (path, os.path.getmtime(path))
+    except OSError:
+        return {}
+    if _memo.get('key') != key:
+        names = {}
+        try:
+            with open(path) as f:
+                plans = (json.load(f).get('plans') or {}).values()
+            for p in plans:
+                own = list(p.get('plan_types') or {}) + list((p.get('plan_types') or {}).values()) + list(p.get('hard_cores') or [])
+                for n in own:
+                    names.setdefault(n, set()).add(p.get('die'))
+        except (OSError, ValueError, AttributeError):
+            return {}
+        _memo.update(key=key, names=names)
+    return _memo['names']
+
+
+def plan_die(*names):
+    """the one die whose current plan holds the first of these names it knows, else None (a name two dies share decides nothing)"""
+    table = plan_names()
+    for n in names:
+        d = table.get(n) or set()
+        if len(d) == 1 and next(iter(d)) in DIES:
+            return next(iter(d))
+    return None
+
+
 def infer(u, rows):
     """-> (die, element, kind, how)."""
     hint = u.get('hint') or {}
@@ -676,6 +708,9 @@ def infer(u, rows):
     m = re.search(r'/runs/([a-z0-9_]+)/kit-wave/|/kit-wave/([a-z0-9_]+)/', u['signoff'])
     if m and (m.group(1) or m.group(2)) in DIES:
         return m.group(1) or m.group(2), el, kind, 'wave path'
+    d = plan_die(el, u.get('top'))      # a hand-launched kit (no hint, no wave path): the plan that holds the type names its die (native59, 12-01)
+    if d:
+        return d, el, kind, 'plan type'
     if by_el:
         return by_el.most_common(1)[0][0][0], el, kind, 'INDEX element'
     m = re.search(r'/claude/([^/]+)/', u['signoff'])

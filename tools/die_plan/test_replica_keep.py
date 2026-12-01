@@ -213,3 +213,121 @@ def test_cs_lane_banks_kept_for_every_lane():
         got = gen_phys.replica_keep_wires(d, stations=[ist])
         assert set(want) <= set(got)
         assert "s81p_t_bound:plain_q" not in got
+
+
+# RELAY-KEEP (KVT-REPLKEEP 12-01): ot_dp_dly's stage registers sit under a for-loop (and the OT_DLY_CPL branch complements
+# them); the default rule never derives them, so per-consumer relay copies fold.  Opt-in switch, default off.
+DLY = """
+module ot_dp_dly #(parameter integer W = 1, parameter integer D = 1) (
+    input  wire         clk,
+    input  wire [W-1:0] d,
+    output wire [W-1:0] q
+);
+    reg [W-1:0] r [0:D-1];
+    integer i;
+`ifdef OT_DLY_CPL
+    always @(posedge clk) begin
+        r[0] <= d;
+        for (i = 1; i < D; i = i + 1) r[i] <= ~r[i-1];
+    end
+    assign q = (D % 2 == 0) ? ~r[D-1] : r[D-1];
+`else
+    always @(posedge clk) begin
+        r[0] <= d;
+        for (i = 1; i < D; i = i + 1) begin : s
+            r[i] <= r[i-1];
+        end
+    end
+    assign q = r[D-1];
+`endif
+endmodule
+module loop_gated (input wire ck, input wire en, input wire [3:0] d, output wire [3:0] q);
+    reg [3:0] r [0:1]; integer i;
+    always @(posedge ck) begin if (en) begin r[0] <= d; for (i = 1; i < 2; i = i + 1) r[i] <= r[i-1]; end end
+    assign q = r[1];
+endmodule
+module loop_acc (input wire ck, input wire [3:0] d, output wire [3:0] q);
+    reg [3:0] r [0:1]; integer i;
+    always @(posedge ck) begin r[0] <= d; for (i = 1; i < 2; i = i + 1) r[i] <= r[i] + r[i-1]; end
+    assign q = r[1];
+endmodule
+module loop_engine (input wire ck, input wire [3:0] d, output wire [3:0] q);
+    reg [3:0] p [0:1]; integer i;
+    always @(posedge ck) for (i = 0; i < 2; i = i + 1) p[i] <= d;
+    assign q = p[1];
+endmodule
+module top (input wire ck, input wire en, input wire [3:0] d, output wire [31:0] q);
+    ot_dp_dly #(.W(4), .D(3)) u_a (.clk(ck), .d(d), .q(q[3:0]));
+    ot_dp_dly #(.W(4), .D(3)) u_b (.clk(ck), .d(d), .q(q[7:4]));
+    loop_gated g0 (.ck(ck), .en(en), .d(d), .q(q[11:8]));
+    loop_gated g1 (.ck(ck), .en(en), .d(d), .q(q[15:12]));
+    loop_acc a0 (.ck(ck), .d(d), .q(q[19:16]));
+    loop_acc a1 (.ck(ck), .d(d), .q(q[23:20]));
+    loop_engine e0 (.ck(ck), .d(d), .q(q[27:24]));
+    loop_engine e1 (.ck(ck), .d(d), .q(q[31:28]));
+endmodule
+"""
+
+
+def test_relay_keep_off_by_default(monkeypatch):
+    monkeypatch.delenv("OT_REPLICA_KEEP", raising=False)
+    monkeypatch.delenv("OT_RELAY_KEEP", raising=False)
+    with tempfile.TemporaryDirectory() as d:
+        _rtl(d, DLY)
+        assert RK.derive(d) == []
+        assert not any(x.startswith("ot_dp_dly:") for x in gen_phys.replica_keep_wires(d))
+        assert gen_phys.replica_keep_wires(d) == gen_phys.replica_keep_wires(d, relay=())
+        assert gen_phys.relay_keep_modules(None, {}, None) == ()
+
+
+def test_relay_keep_on_derives_relay_stages_only():
+    with tempfile.TemporaryDirectory() as d:
+        _rtl(d, DLY)
+        every = RK.derive(d, loops=True)
+        assert "ot_dp_dly:r" in every and "loop_engine:p" in every
+        assert not any(x.startswith(("loop_gated:", "loop_acc:")) for x in every)   # enable / logic: not a pure stage
+        assert RK.loop_regs(d) == ["ot_dp_dly:r"]                                   # default set: the relay module only
+        assert RK.loop_regs(d, ("loop_engine",)) == ["loop_engine:p"]
+        w = gen_phys.replica_keep_wires(d, "extra_x", relay=gen_phys.relay_keep_modules(None, {}, "1"))
+        assert "ot_dp_dly:r" in w and "extra_x" in w and "loop_engine:p" not in w
+
+
+def test_relay_keep_takes_alternating_polarity_relay():
+    """kit_dly_ap renames the relay: the switch must still reach it (the module as the kit pass writes it)."""
+    import kit_dly_ap
+    top = ("module top (input wire clk, input wire [3:0] d, output wire [7:0] q);\n"
+           "    ot_dp_dly_ap #(.W(4), .D(2)) u_a (.clk(clk), .d(d), .q(q[3:0]));\n"
+           "    ot_dp_dly_ap #(.W(4), .D(2)) u_b (.clk(clk), .d(d), .q(q[7:4]));\nendmodule\n")
+    with tempfile.TemporaryDirectory() as d:
+        _rtl(d, kit_dly_ap.AP_MODULE + top)
+        assert RK.derive(d) == [] and RK.loop_regs(d) == ["ot_dp_dly_ap:r"]
+
+
+def test_relay_keep_single_instance_adds_nothing():
+    with tempfile.TemporaryDirectory() as d:
+        _rtl(d, DLY.split("module loop_gated")[0] + "module top (input wire ck, input wire [3:0] d, output wire [3:0] q);\n"
+             "    ot_dp_dly #(.W(4), .D(1)) u_a (.clk(ck), .d(d), .q(q));\nendmodule\n")
+        assert RK.loop_regs(d) == []
+
+
+def test_relay_keep_switch_env_and_plan_keys(monkeypatch):
+    class P:
+        raw = {"relay_keep": True}
+    f = gen_phys.relay_keep_modules
+    assert f(P(), {}) == RK.RELAY_MODS
+    assert f(P(), {"relay_keep": False}) == () and f(P(), {}, "0") == () and f(P(), {}, "off") == ()
+    assert f(None, {"relay_keep": True}) == RK.RELAY_MODS and f(None, {"relay_keep": ["a_m"]}) == ("a_m",)
+    assert f(None, {}, "1") == RK.RELAY_MODS and f(None, {}, "a_m, b_m") == ("a_m", "b_m")
+    assert f(None, {"relay_keep": False}, "1") == RK.RELAY_MODS                    # env wins
+    try:
+        f(None, {}, "bad-name")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bad module name accepted")
+
+
+def test_relay_keep_reaches_kit_config(monkeypatch):
+    """write_type_kit passes the switch: only with it on does config.mk carry ot_dp_dly:r."""
+    src = (HERE / "gen_phys.py").read_text()
+    assert 'relay=relay_keep_modules(P, t, os.environ.get("OT_RELAY_KEEP")))' in src

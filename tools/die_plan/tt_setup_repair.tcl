@@ -24,7 +24,7 @@
 if {[file exists /work/config.mk]} {
   set fh [open /work/config.mk]
   foreach ln [split [read $fh] "\n"] {
-    if {[regexp {^export\s+(OT_VCLK_TT|OT_VCLK_FF|OT_CTS_MULTISCENE|OT_CTS_MULTISCENE_HOLD_MARGIN|HOLD_SLACK_MARGIN|LAYER_PARASITICS_FILE|OT_TT_SETUP_MARGIN|OT_TT_SETUP_CSCALE|OT_TT_SETUP_CLAYERS|OT_TT_SETUP_DESIGN|OT_RC_SIGNAL|OT_RC_SIGNAL_SCALE|OT_RC_WIRE_CAL_TCL|OT_MULTIVT|OT_MULTIVT_LEAKAGE_LIMIT)\s*\??=\s*(\S+)} $ln -> k v] && ![info exists ::env($k)]} { set ::env($k) $v }
+    if {[regexp {^export\s+(OT_VCLK_TT|OT_VCLK_FF|OT_CTS_MULTISCENE|OT_CTS_MULTISCENE_HOLD_MARGIN|HOLD_SLACK_MARGIN|LAYER_PARASITICS_FILE|OT_TT_SETUP_MARGIN|OT_TT_SETUP_CSCALE|OT_TT_SETUP_CLAYERS|OT_TT_SETUP_DESIGN|OT_RC_SIGNAL|OT_RC_SIGNAL_SCALE|OT_RC_WIRE_CAL_TCL|OT_LOOP_STRIP_EXCESS_UM|OT_LOOP_STRIP_SLACK_PS|OT_LOOP_STRIP_PATHS|OT_LOOP_STRIP_MACRO_UM|OT_LOOP_STRIP_REPAIR|OT_LOOP_STRIP_TOL_PS|OT_LOOP_STRIP_TRIALS|OT_PLACE_MAX_TRANSITION|CAP_MARGIN|SLEW_MARGIN|OT_LOOP_STRIP|OT_MULTIVT|OT_MULTIVT_LEAKAGE_LIMIT)\s*\??=\s*(\S+)} $ln -> k v] && ![info exists ::env($k)]} { set ::env($k) $v }
   }
   close $fh
 }
@@ -492,10 +492,18 @@ lassign [ot_tt_wns before] w0 t0
 # CTS-MULTISCENE-R1: the two-scene session defaults to the r1 setup margin (20 ps) unless OT_TT_SETUP_MARGIN is set
 set mg [expr {$ot_ms ? 20 : 0}]; if {[info exists ::env(OT_TT_SETUP_MARGIN)] && $::env(OT_TT_SETUP_MARGIN) ne ""} { set mg $::env(OT_TT_SETUP_MARGIN) }
 set extra {}; if {[info exists ::env(OT_TT_SETUP_ARGS)]} { set extra $::env(OT_TT_SETUP_ARGS) }
+# KVT-LOOPSTRIP 12-01 (loop_strip.tcl): stranded repeater loops on failing paths (cells moved after their nets were buffered:
+# CTS hop-latch seats, DPL) are removed and re-buffered BEFORE the repair.  CTS stage only (placement RC; the GRT basis has guides).
+# Stripping runs after the "before" measure, so the keep step judges the strip and the repair together.  OT_LOOP_STRIP=0 = off.
+set ot_ls 0
+if {$ot_tt_rc eq "placement" && !$ot_postplace && [file exists [file join [file dirname [file normalize [info script]]] loop_strip.tcl]]} {
+  source [file join [file dirname [file normalize [info script]]] loop_strip.tcl]
+  set ot_ls [ot_loop_strip cts]
+}
 set n0 [llength [get_cells *]]
 set ot_ms_h0 ""
 if {$ot_ms} { set ot_ms_h0 [sta::worst_slack -min]; puts [format "OT_CTS_MULTISCENE before FF hold wns %.2f tns %.2f (reg-to-reg)" $ot_ms_h0 [sta::total_negative_slack -min]] }
-if {$w0 < $mg || $ot_tt_design || ($ot_ms && $ot_ms_h0 < $ot_ms_hm)} {
+if {$w0 < $mg || $ot_tt_design || $ot_ls || ($ot_ms && $ot_ms_h0 < $ot_ms_hm)} {
   # GRT-RC mode works on a routed-guide DB: route the changed nets incrementally (as ORFS wraps repair_timing in the GRT stage) so every
   # new buffer / resized net keeps a guide for detail route; -allow_congestion = the kit's own GRT policy (GRT-0232 class)
   if {$ot_tt_rc eq "grt"} {

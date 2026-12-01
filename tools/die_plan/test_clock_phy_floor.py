@@ -44,7 +44,17 @@ def run(r, monkeypatch):
     return F.make_row(r)
 
 
+def test_floor_is_block_region_when_sitemap_forbids_macros(monkeypatch):
+    ops, recs = run(raw(), monkeypatch)
+    assert ops[0]["value"] == 889.92 and recs["t"]["sitemap_forbids_macros"]
+    r = raw()
+    r["partition_types"]["t"]["phy_pg_floor_um"] = 889.92
+    site = D.SiteMap(Plan(r))
+    assert site.why((500.0, 740.0)) == "macro" and site.legal((500.0, 850.0)) and site.why((500.0, 950.0))
+
+
 def test_floor_is_below_core_sram_and_block_region_unchanged(monkeypatch):
+    monkeypatch.setattr(F, "sitemap_forbids_macros", lambda: False)            # a die_trial that does not forbid SRAMs
     for orient in ("R0", "MX"):
         r = raw(orient=orient)
         before = copy.deepcopy(r)
@@ -59,6 +69,7 @@ def test_floor_is_below_core_sram_and_block_region_unchanged(monkeypatch):
 
 
 def test_no_row_when_domain_floor_already_above(monkeypatch):
+    monkeypatch.setattr(F, "sitemap_forbids_macros", lambda: False)
     ops, recs = run(raw(floor_y=750.0), monkeypatch)       # the core SRAM straddles the domain floor
     assert ops == [] and "not above" in recs["t"]["skip"]
 
@@ -66,6 +77,7 @@ def test_no_row_when_domain_floor_already_above(monkeypatch):
 def test_tap_reach_fails_on_stale_floor_and_passes_with_row(monkeypatch):
     monkeypatch.setattr(D, "CLOCK_TYPE_KEEPOUTS", False)
     taps = [("t_u__clk_t0", (500.0, 690.0))]
+    monkeypatch.setattr(F, "sitemap_forbids_macros", lambda: False)
     r = raw()
     old = F.check_reach(D.SiteMap(Plan(r)), taps, 405.0)
     assert old["verdict"] == "FAIL" and old["over"][0]["forbidden_by"] == "phy"

@@ -67,6 +67,34 @@ def cts_ndr_lines(env=None):
 STN_REACH_KNOBS = ("OT_STNREACH_HARD_UM", "OT_STNREACH_SOLVE_FRAC", "OT_STNREACH_LEVEL_UM", "OT_STNREACH_REPAIR_ROUNDS")
 
 
+LOOP_STRIP_HOOK = """# KVT-LOOPSTRIP: repair buffers stranded by the passes above (loop_strip.tcl, OT_LOOP_STRIP=0 = off); DPL follows
+source /work/loop_strip.tcl
+ot_loop_strip preplace
+"""
+
+
+# default-on dies of the two stranded-repeater steps: where they are measured (kv3_pve / kv3_hg replays 12-01).  Another die turns
+# them on with the gen env (OT_LOOP_STRIP=1, OT_STAGEBAL_UNCHAIN_TREE=1) and joins this list after its TOOL-AB comparison.
+LOOP_STRIP_DIES = ("qwen_kvsys",)
+
+
+def install_loop_strip(kd, die):
+    """loop_strip.tcl (die in LOOP_STRIP_DIES or gen env OT_LOOP_STRIP=1): its pre-DPL call at the END of face_flops_release.tcl
+    (after dly_spread / releases, before DPL and the post-place TT measure); tt_setup_repair.tcl sources the same file before the
+    post-CTS TT setup repair.  A default die also turns the stage balancer's fan-out tree unchain on.  Other dies: kit unchanged."""
+    default = die in LOOP_STRIP_DIES
+    mk = kd / "config.mk"
+    if default and mk.is_file() and "OT_STAGEBAL_UNCHAIN_TREE" not in mk.read_text():
+        mk.write_text(mk.read_text().rstrip("\n") + "\nexport OT_STAGEBAL_UNCHAIN_TREE = 1\n")
+    env = os.environ.get("OT_LOOP_STRIP", "").strip()
+    if env == "0" or (not env and not default):
+        return
+    shutil.copyfile(Path(__file__).with_name("loop_strip.tcl"), kd / "loop_strip.tcl")
+    hook = kd / "face_flops_release.tcl"
+    if hook.is_file() and "ot_loop_strip preplace" not in hook.read_text():
+        hook.write_text(hook.read_text().rstrip("\n") + "\n" + LOOP_STRIP_HOOK)
+
+
 def install_stn_reach(kd):
     """TOOLPLACE-BOUNDED 11-29 (OWNER: hops guaranteed within reach, as an algorithm; stn_reach.py / stn_reach.tcl).  Every
     OT_TOOLPLACE=1 kit gets the post-detailed-place hop-length check (report: RESULTS_DIR/stn_reach_check.json, advisory).
@@ -7401,14 +7429,39 @@ _FSM_NONE_BY_MODULE = ((re.compile(r"^\s*module\s+ot_s81ph_link_gbx\w*\b", re.M)
                        (re.compile(r"^\s*module\s+ot_dsrom_mtp_seq\w*\b", re.M), ("st", "ek")),)
 
 
-def replica_keep_wires(rtl_dir, extra=None, stations=None):
+def relay_keep_modules(P, t, env=None):
+    """RELAY-KEEP (KVT-REPLKEEP 12-01, opt-in, default off = byte-identical kits): the relay modules whose for-loop stage
+    registers join OT_KEEP_WIRES.  GEN env OT_RELAY_KEEP (kit-wave item_env) wins: 1 = replica_keep.RELAY_MODS, 0 / off =
+    none, else module names (commas or spaces).  Unset: per type `relay_keep`, else the plan-level `relay_keep`
+    (true = RELAY_MODS, a list of module names, false / absent = none).  -> tuple of module names"""
+    raw = getattr(P, "raw", None) or {}
+    v = str(env or "").strip()
+    if not v:
+        tv = (t or {}).get("relay_keep")
+        v = raw.get("relay_keep") if tv is None else tv
+    if v is True or str(v).strip().lower() in ("1", "true", "yes", "on"):
+        import replica_keep as _RK
+        return tuple(_RK.RELAY_MODS)
+    if v in (None, False) or str(v).strip().lower() in ("", "0", "false", "no", "off"):
+        return ()
+    names = v if isinstance(v, (list, tuple)) else str(v).replace(",", " ").split()
+    bad = [n for n in names if not re.fullmatch(r"[A-Za-z_]\w*", str(n))]
+    if bad:
+        raise ValueError(f"relay_keep / OT_RELAY_KEEP: not a module name: {bad}")
+    return tuple(names)
+
+
+def replica_keep_wires(rtl_dir, extra=None, stations=None, relay=()):
     """MERGE-CENSUS 11-15 (FABLE-GENBUG G5): OT_KEEP_WIRES entries for the port-staging registers of every module the kit
     instantiates more than once (replica_keep.derive: `Module:reg`), then the per-item env names (commas or spaces),
-    de-duplicated in order.  OT_REPLICA_KEEP=0 omits the derived part (the env names stay)."""
+    de-duplicated in order.  OT_REPLICA_KEEP=0 omits the derived part (the env names stay).  relay (relay_keep_modules,
+    opt-in): also the for-loop stage registers of those relay modules (replica_keep.loop_regs)."""
     names = []
     if os.environ.get("OT_REPLICA_KEEP", "1").strip() != "0":
         import replica_keep as _RK
         names.extend(_RK.derive(rtl_dir))
+        if relay:
+            names.extend(_RK.loop_regs(rtl_dir, relay))
         # FABLE-FIX-S81-LEAF 11-18: the bound module's plan stations (istations.tcl is_place) fold the same way
         names.extend(_RK.station_regs(rtl_dir, stations))
         # C-CS-BANK-UNSEATED 11-29: ... and the per-lane CS banks of the lanes without a station
@@ -8755,7 +8808,8 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     fsm_wires = fsm_none_wires(kd / "rtl", os.environ.get("OT_FSM_NONE_WIRES"))
     keep_wires = replica_keep_wires(kd / "rtl", os.environ.get("OT_KEEP_WIRES"),
                                     stations=[Path(f).parent / n for f in rtl_files[:1]
-                                              for n in (str(t.get("module", "")) + ".istations.tcl", "istations.tcl")])
+                                              for n in (str(t.get("module", "")) + ".istations.tcl", "istations.tcl")],
+                                    relay=relay_keep_modules(P, t, os.environ.get("OT_RELAY_KEEP")))
     keep_modules = keep_duplicate_modules(P, t, kd / "rtl", os.environ.get("OT_KEEP_MODULES"))
     pins = type_pins(P, tn)
     if landing_ff and _cland_pinslot(P.budgets, tn, cland_pinslot):
@@ -9775,6 +9829,7 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
                 raise ValueError(f"{tn}: scalar hold pads conflict with the post-detail-place hook")
             for line in scalar_hold_pads.install(P, tn, kd):
                 config.write(line + "\n")
+    install_loop_strip(kd, P.name)      # KVT-LOOPSTRIP: LAST release-hook step, after every pass that moves cells
     (kd / "clock_binding.json").write_text(json.dumps(dict(type=tn, insertion_ps=dict(tt=ib["tt"], ff=ib["ff"]),
                                                            insertion_tol_ps=ib["tol"], basis=ib["basis"],
                                                            parent_early_tap_ps=ib["early_tap_ps"],

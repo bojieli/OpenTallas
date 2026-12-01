@@ -676,6 +676,24 @@ def planned_point_rects(t, halo):
     return rects
 
 
+def soft_macro_boxes(t):
+    """[(x0, y0, x1, y1)] type-frame bodies of a type's placed macros that are NOT hard_cores (SRAMs and PHY abstracts
+    declared in contents / physical_parts with a LEF or physical master).  A die clock cell on one is a short
+    (S81CLK 12-01: 856 of 169,332 cells of the S81 c085 tree)."""
+    hard = t.get("hard_cores", []) or []
+    out = []
+    for c in gen_phys.pg_placed_blocks(t):
+        if any(c is h for h in hard) or not (c.get("lef") or c.get("physical_master")):
+            continue
+        if "origin_um" not in c or "outline_um" not in c:
+            continue
+        (x, y), (w, h) = c["origin_um"], c["outline_um"]
+        if c.get("orient", "R0") in ("R90", "R270", "MXR90", "MYR90"):
+            w, h = h, w
+        out.append((x, y, x + w, y + h))
+    return out
+
+
 class SiteMap:
     """Legal sites for die clock-tree cells (FALLBACK-HEAD 10-26, 12.2a1): inside a partition, never inside a planned
     hard-core outline (+halo) and never inside a reserved PHY power domain (die.pg.domains with VDDPHY).  Geometry only:
@@ -693,6 +711,15 @@ class SiteMap:
                 a, b = P.to_die(n, (x0, y0)), P.to_die(n, (x1, y1))
                 self.forb.append((min(a[0], b[0]) - halo, min(a[1], b[1]) - halo,
                                   max(a[0], b[0]) + halo, max(a[1], b[1]) + halo, "core"))
+        macro = {}                              # placed SRAM / PHY macros outside hard_cores (same halo)
+        for n, p in P.parts.items():
+            tn = p["type"]
+            if tn not in macro:
+                macro[tn] = soft_macro_boxes(P.types[tn])
+            for x0, y0, x1, y1 in macro[tn]:
+                a, b = P.to_die(n, (x0, y0)), P.to_die(n, (x1, y1))
+                self.forb.append((min(a[0], b[0]) - halo, min(a[1], b[1]) - halo,
+                                  max(a[0], b[0]) + halo, max(a[1], b[1]) + halo, "macro"))
         # Declared die channels are top-owned clock/reset placement space.
         # A strip recut can free the old clock sites outside all new partition
         # outlines. Keep those sites legal; core and PHY exclusions below still
@@ -1001,6 +1028,73 @@ def balance_legalize(nodes, site, radius_um=800.0, step=1.08, tol_um=2.0, select
         if md(best, ideal) > 1e-6:
             st["moved"] += 1
         nd["x"], nd["y"] = round_legal(site, best) if select is not None else (round(best[0], 3), round(best[1], 3))
+    return st
+
+
+TAP_REHOME_PACK_UM = 8.64     # physical_pack may move a cell this far after the tree builder chose its site
+TAP_REHOME_STEP_UM = 1.08
+
+
+def tap_reach_rehome(nodes, site, max_um, rep_um=250.0, step=TAP_REHOME_STEP_UM, margin=TAP_REHOME_PACK_UM):
+    """S81CLK 12-01: a local H-tree leaf driver whose tap edge would exceed the actual reach is re-sited.  Its site
+    comes from SiteMap.nearest, which answers the first legal point its obstacle walk meets, not the closest one: behind
+    a macro or a PHY domain it can pick the far side (S81 lk_EN2: leaf 370 um north of its taps, 9 tap edges
+    405..530 um) although a legal site within reach of all of them exists.  Only leaves over (max_um - margin) move;
+    DME leaves (physical_leg: legal by construction) are untouched, so a tree without such a leaf is unchanged.  Among
+    the legal points within the limit of EVERY tap of the leaf the choice keeps the planned insertion wire (parent leg +
+    mean last mile of the ideal point), then the shortest worst tap.  No cell is added and no parity changes.  A leaf
+    with no such point stays and is listed in 'unfixed' (the actual-reach guard then fails the build, as before)."""
+    lim = max_um - margin
+    md = lambda a, b: abs(a[0] - b[0]) + abs(a[1] - b[1])
+    st = dict(schema="ot_clock_tap_rehome/1", max_um=max_um, limit_um=lim, moved=[], unfixed=[])
+    for i, nd in sorted(nodes.items()):
+        tl = nd.get("taps") or []
+        if not tl or nd.get("physical_leg"):
+            continue
+        pts = [(t[2], t[3]) for t in tl]
+        old = (nd["x"], nd["y"])
+        worst = max(md(old, q) for q in pts)
+        if worst <= lim:
+            continue
+        par = None if nd["parent"] is None else (nodes[nd["parent"]]["x"], nodes[nd["parent"]]["y"])
+        ideal = tuple(nd.get("req_xy") or old)
+        wire = lambda q: (md(par, q) if par else 0.0) + sum(md(q, t) for t in pts) / len(pts)
+        want = wire(ideal)
+        # intersection of the taps' L1 balls: a rectangle in u = x + y, v = x - y
+        ul, uh = max(x + y for x, y in pts) - lim, min(x + y for x, y in pts) + lim
+        vl, vh = max(x - y for x, y in pts) - lim, min(x - y for x, y in pts) + lim
+        cand = []
+        if ul <= uh and vl <= vh:
+            for a in range(int(math.ceil((ul + vl) / 2 / step)), int(math.floor((uh + vh) / 2 / step)) + 1):
+                x = a * step
+                lo, hi = max(ul - x, x - vh), min(uh - x, x - vl)
+                for b in range(int(math.ceil(lo / step)), int(math.floor(hi / step)) + 1):
+                    q = (round(x, 3), round(b * step, 3))
+                    if 0 <= q[0] <= site.W and 0 <= q[1] <= site.H:
+                        cand.append((abs(wire(q) - want), max(md(q, t) for t in pts), q))
+        best = None
+        for score in sorted(cand):
+            q = score[2]
+            if not site.legal(q):
+                continue
+            q = round_legal(site, q)
+            if max(md(q, t) for t in pts) > lim:
+                continue
+            if par and leg_blocked_run(site, par, q) > rep_um:
+                best = best or q                # parent leg crosses a wide body: only if nothing better exists
+                continue
+            best = q
+            break
+        if best is None:
+            st["unfixed"].append(dict(node=i, worst_um=round(worst, 3), taps=len(tl),
+                                      part=sorted({t[0] for t in tl})))
+            continue
+        nd["x"], nd["y"] = best
+        rec = dict(node=i, old=list(old), new=list(best), worst_before_um=round(worst, 3),
+                   worst_after_um=round(max(md(best, t) for t in pts), 3),
+                   insertion_wire_delta_um=round(wire(best) - wire(old), 3), part=sorted({t[0] for t in tl}))
+        nd["tap_rehome"] = rec
+        st["moved"].append(rec)
     return st
 
 
@@ -4698,6 +4792,11 @@ def clock_kit(P, out, leaf_um, rep_um, full_depth=False, site_legal=False, site_
             nd["x"], nd["y"] = round_legal(site,q) if DME_ACTUAL_MAX_UM is not None else (round(q[0],3),round(q[1],3))
         if tree_form == "link_htree":
             balanced = balance_legalize(nodes, site)
+    if rep_actual_max is not None and site_slide and not slice_spine and not STAMPED_TREE_JSON:
+        rehome = tap_reach_rehome(nodes, site, rep_actual_max, rep_um)
+        if rehome["moved"] or rehome["unfixed"]:
+            (out / "tap_rehome.json").write_text(json.dumps(rehome, indent=1) + "\n")
+            print(f"TAP-REHOME moved {len(rehome['moved'])} leaf drivers, unfixed {len(rehome['unfixed'])}", flush=True)
     # Optional explicit plan bays share the existing tap-pad JSON; ordinary
     # {tap_port: count} inputs retain their old placement path.
     pad_sites = dict((tap_pad or {}).get("sites", {}))
@@ -5086,6 +5185,27 @@ def regen_route_netlist(plan_path, kit, out, bound_top=None, landing_infra=None,
                                             reset_infra=reset_infra)
     (out / "route_netlist.json").write_text(json.dumps(rec, indent=1) + "\n")
     return rec
+
+
+def clear_start_anchors(P, abstracts, anchors):
+    """imported START provider anchors that would touch a block pin (a short in the die route) are moved to the nearest
+    clear spot: sets anchors[name]['origin_um'] for those.  -> number moved."""
+    import abut_netlist as AN
+    import landing_route
+    smod = standin_module_names(P)
+    macros = AN.lef_macros(landing_route.start_route_lef(anchors.values()))
+    for m in set(smod.values()):
+        f = Path(abstracts) / f"{m}.lef"
+        if f.is_file():
+            macros.update(AN.lef_macros(f.read_text()))
+    blocks = {n: (smod[p["type"]], tuple(round(v * 1000) for v in p["origin_um"]), p.get("orient", "R0"))
+              for n, p in P.parts.items() if smod[p["type"]] in macros}
+    rows = {n: (landing_route.start_macro(a["rect_um"]), tuple(round(v * 1000) for v in a["rect_um"][:2]))
+            for n, a in anchors.items()}
+    moved = AN.clear_anchor_origins(rows, macros, blocks)
+    for n, o in moved.items():
+        anchors[n]["origin_um"] = [o[0] / 1000, o[1] / 1000]
+    return len(moved)
 
 
 def abutted_pin_check(P, type_pin_xy=None, tol=1e-3):
@@ -5832,7 +5952,8 @@ def grt_tcl(P, out, coarse, lefs, reserve, adjust, monitor_relays=None, start_an
             x, y = monitor_route_origin(relay)
             t.append(f'ot_place {inst} {gen_phys._um(x)} {gen_phys._um(y)} R0')
     for inst, a in sorted((start_anchors or {}).items()):
-        t.append(f"ot_place {inst} {gen_phys._um(a['rect_um'][0])} {gen_phys._um(a['rect_um'][1])} R0")
+        x, y = a.get('origin_um') or a['rect_um'][:2]
+        t.append(f"ot_place {inst} {gen_phys._um(x)} {gen_phys._um(y)} R0")
     if reset_relays:
         from reset_route import relay_origin
         for inst, relay in sorted(reset_relays.items()):
@@ -6592,6 +6713,7 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
         meta['landing_infra']['monitor_scope'] = 'route-only access anchors; actual timed relay cells and PDN required'
     anchors = landing.get('start_anchors', {}) if landing else {}
     if anchors:
+        meta['landing_infra']['start_anchors_moved_off_block_pins'] = clear_start_anchors(P, out / 'abstracts', anchors)
         (out / 'abstracts' / 'landing_start_anchors.lef').write_text(landing_route.start_route_lef(anchors.values()))
         (out / 'grt' / 'landing_start_anchors.json').write_text(json.dumps(anchors, indent=1) + '\n')
         meta['landing_infra'].update(start_route_anchors=len(anchors), start_edges=landing['start_edges'],

@@ -82,3 +82,14 @@ def test_type_status_knows_a_later_record_of_an_exported_kit(tmp_path):
     s = dict(record="r2", path="/c/x1/signoff_final/signoff.json", generated="2026-12-01T01:43:12-08:00", macro_libs=["/k/ot_nhb_zh_ff.lib"])
     stage, why = TS.export_wait(s, *state)
     assert stage == "merged-drc" and "exported as el" in why
+
+
+def test_hand_launched_kit_takes_its_die_from_the_plans(tmp_path, monkeypatch):
+    cache = tmp_path / "cache.json"
+    cache.write_text(json.dumps(dict(plans=dict(
+        q=dict(die="qwen_compute", plan_types={"native59": "qfd_qc_native59_part"}, hard_cores=["shared_core"]),
+        s=dict(die="s81", plan_types={"t1": "m1"}, hard_cores=["shared_core"])))))
+    monkeypatch.setattr(AE, "COUNT_CACHE", str(cache))
+    u = dict(signoff="/srv/x/claude/NEARMISS-1130/native59_p2/eco/x1/signoff/signoff.json", name="dp_native59", top="qfd_qc_native59_part", hint={})
+    assert AE.infer(u, [])[:2] == ("qwen_compute", "native59") and AE.infer(u, [])[3] == "plan type"
+    assert AE.plan_die("shared_core") is None and AE.plan_die("nothing") is None

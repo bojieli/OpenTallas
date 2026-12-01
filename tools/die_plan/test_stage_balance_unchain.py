@@ -71,6 +71,25 @@ def test_firm_inverter_is_a_held_seat(status):
     assert out[2] == "destroy b0 destroy b1"
 
 
+# C-STAGEBAL-STALE-TREE: f2: Q -> INV v2 -> {BUF place1 -> (BUF wire2 -> load, load), macro}; keep buffer u_keep stays
+TREE = r"""
+mknet t0 q2 v2a; mknet t1 v2y p1a mp2 ka; mknet t2 p1y w2a l1; mknet t3 w2y l2; mknet t4 ky l3
+mkit q2 f2 QN out t0; mkit v2a v2 A in t0; mkit v2y v2 Y out t1; mkit p1a place1 A in t1; mkit p1y place1 Y out t2
+mkit mp2 m2 tap in t1; mkit ka u_keep A in t1; mkit ky u_keep Y out t4; mkit l3 l3i D in t4
+mkit w2a wire2 A in t2; mkit w2y wire2 Y out t3; mkit l1 l1i D in t2; mkit l2 l2i D in t3
+mkinst f2 DFFHQNx1 q2; mkinst v2 INVx3 {v2a v2y}; mkinst place1 BUFx6f {p1a p1y}; mkinst wire2 BUFx12f {w2a w2y}; mkinst u_keep BUFx2 {ka ky}
+mkinst m2 tile mp2; mkinst l1i DFFHQNx1 l1; mkinst l2i DFFHQNx1 l2; mkinst l3i DFFHQNx1 l3
+"""
+
+
+def test_fanout_tree_below_a_moved_flop_is_removed():
+    out = run(TREE + 'puts [sb_untree f2]; puts [lsort $::net(t1)]; puts $::at(l1); puts $::at(l2); puts $::at(l3)\n')
+    assert out[0] == "2"
+    assert out[1] == "ka l1 l2 mp2 v2y"     # both resizer buffers gone, every sink on the inverter output; the RTL buffer stays
+    assert out[2:] == ["t1", "t1", "t4"]
+
+
 def test_move_mode_calls_it_with_off_switch():
+    assert 'if {[sb_env OT_STAGEBAL_UNCHAIN_TREE 0] eq "1"} {' in TCL
     assert 'if {[sb_env OT_STAGEBAL_UNCHAIN 1] eq "1"} {' in TCL
     assert "lassign [sb_unchain $far] ub ui" in TCL
