@@ -36108,3 +36108,4 @@ FAILED [AUTOPILOT 3ec2262d7cb8] 2026-11-30 22:52:45 PST AUTOPILOT -> KIT-WAVE-12
 - 2026-12-01 00:13 PST DIED [mq-gate] ot-push-main otpush-dear-crayfish-3928660 on dear-crayfish: rc=3 after 0 s, ended 00:13:50, log none, cmd: ot-push-main  | class=PUSH-CONFLICT cause=ot-push-main rc 3, no log line
 - 2026-12-01 00:13 PST DIED [mq-gate] ot-push-main otpush-dear-crayfish-3928814 on dear-crayfish: rc=4 after 0 s, ended 00:13:51, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
 - 2026-12-01 00:13 PST DIED [mq-gate] ot-push-main otpush-dear-crayfish-3929356 on dear-crayfish: rc=4 after 1 s, ended 00:13:52, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
+- 2026-12-01 00:14 PST DIED [mq-gate] ot-push-main otpush-dear-crayfish-3931514 on dear-crayfish: rc=4 after 1 s, ended 00:14:00, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
