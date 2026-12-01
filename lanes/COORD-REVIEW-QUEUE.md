@@ -39554,3 +39554,4 @@ FAILED [AUTOPILOT e18d60fbc7a2] 2026-12-01 15:01:29 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-01 15:03 PST NEEDS-ACTION [FLOW-HEALTH-1 -> COORD] kit_wave.json dies.s81 has key(s) no runtime code reads: hold_items_released_s81crs4_1201 route_hold_items_released_s81crs4_1201; the setting does nothing (delete it or add its reader)
 - 2026-12-01 15:03 PST HOST-DOWN epyc8 since 12-01 23:01 UTC: timeout
 - 2026-12-01 15:03 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays a7b85d871691: RuntimeError: /srv/opentallas-scratch2/claude/rt: 53 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+- 2026-12-01 15:04 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays a7b85d871691: RuntimeError: /srv/opentallas-scratch2/claude/rt: 51 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
