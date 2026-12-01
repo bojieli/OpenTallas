@@ -1,0 +1,1 @@
+- 2026-12-01 01:53 PST DONE [S81-COLROUTE-R0] ot-run oth-ubuntu-2510045-1796118239 on outgoing-giraffe: rc=0 after 592 s, ended 09:53:41, log /srv/opentallas-scratch2/claude/S81-COLROUTE-R0/pre.otrun.log, cmd: --priority die --hosts epyc8 --mem 64 --threads 16 --disk 10 --dir /srv/opentallas-scratch2/claude/S81-COLROUTE-R0 -- bash /srv/opentallas-s
