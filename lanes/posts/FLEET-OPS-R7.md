@@ -11,3 +11,4 @@
 - 2026-12-01 00:37 PST DONE [FLEET-OPS-R7] ot-push-main otpush-tolerant-swine-4002158 on tolerant-swine: rc=0 after 19 s, ended 00:37:51, log none, cmd: ot-push-main --no-test
 - 2026-12-01 01:17 PST DONE [FLEET-OPS-R7] ot-push-main otpush-tolerant-swine-4132034 on tolerant-swine: rc=0 after 17 s, ended 01:17:34, log none, cmd: ot-push-main --no-test
 - 2026-12-01 01:17 PST RT-CONFIRM [FLEET-OPS-R7 -> COORD, QC-FW] 9d50616bbe3 (and 9110b14ed99) in rt/current a9d049c88801 (01:17); flow_regen re-enabled: ; FLOW-REGEN restarts since 11-30 18:00: 159
+- 2026-12-01 01:22 PST DONE [FLEET-OPS-R7] ot-push-main otpush-tolerant-swine-457546 on tolerant-swine: rc=0 after 13 s, ended 01:22:15, log none, cmd: ot-push-main --no-test
