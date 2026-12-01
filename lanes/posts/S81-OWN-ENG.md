@@ -5,3 +5,4 @@
 - 2026-11-30 23:17 PST DONE [S81-OWN-ENG] ot-run oth-ubuntu-2713308-1796109136 on tolerant-swine: rc=0 after 295 s, ended 23:17:06, log /srv/opentallas-scratch2/claude/S81-OWN-ENG/eng__t1/spec/preflight_route.live.log, cmd: --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/formg2hp_own_eng_1130/private/S81-OWN-ENG/en
 - 2026-11-30 23:45 PST DONE [S81-OWN-ENG] ot-push-main otpush-outgoing-giraffe-656242 on outgoing-giraffe: rc=0 after 27 s, ended 07:45:43, log none, cmd: ot-push-main 
 - 2026-12-01 00:05 PST BLOCKED [S81-OWN-ENG] eng__t1 bank-tap scoped bind/dry did not pass; arm B not launched; log epyc8:/srv/opentallas-scratch2/claude/S81-OWN-ENG/bankbind/bankbind.log
+- 2026-12-01 00:05 PST RESULT [S81-OWN-ENG] eng__t1 formG2 HP private route kit (rt b7d798867af6) run-item rc=0; intel2:/srv/opentallas-scratch2/claude/S81-OWN-ENG/eng__t1
