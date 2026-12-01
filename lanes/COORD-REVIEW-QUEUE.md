@@ -36234,3 +36234,4 @@ FAILED [AUTOPILOT f009761ec248] 2026-12-01 00:43:39 PST AUTOPILOT -> KIT-WAVE-12
 - 2026-12-01 00:50 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: HEAD hd_lep0N PLACE-GP owner HEAD-LEP0N-R3 (65 min since queued, epyc13); S81 slice_station__t30 PLACE-GP owner explorer-store-r1 (65 min since queued, epyc9). 
 ALERT [EXPLORER-HEALTH 2026-12-01 08:51 PST] epyc8 :8766 (localhost:8760) failing: /api/design/token/ds_rom=000/0B ; runbook: systemctl --user status explorer2.service, tail /state, refresh.sh (EXPLORER-U0)
 - 2026-12-01 00:52 PST HOST-DOWN epyc8 since 12-01 08:50 UTC: Connection to 185.8.107.160 port 22 timed out
+- 2026-12-01 00:53 PST HOST-DOWN epyc8 since 12-01 08:50 UTC: Connection to 185.8.107.160 port 22 timed out
