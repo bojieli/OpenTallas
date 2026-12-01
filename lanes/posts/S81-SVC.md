@@ -110,3 +110,4 @@
 - 2026-12-01 01:18 PST RESULT [S81-SVC] svc_hi_dsdv_svc_rs__t1_rs formG2 private route kit run-item rc=0; epyc8:/srv/opentallas-scratch2/claude/S81-SVC/formg2-route-1130/svc_hi_dsdv_svc_rs__t1_rs
 - 2026-12-01 01:19 PST RESULT [S81-SVC] svc_hi_dsdv_svc_rs__t2 formG2 private route kit run-item rc=0; intel2:/srv/opentallas-scratch2/claude/S81-SVC/formg2-route-1130/svc_hi_dsdv_svc_rs__t2
 - 2026-12-01 01:19 PST DONE [S81-SVC] ot-run oth-ubuntu-1250578-1796116423 on outgoing-giraffe: rc=0 after 364 s, ended 09:19:43, log /srv/opentallas-scratch2/claude/S81-SVC/formg2-route-1130/svc_hi_dsdv_svc_rs__t2_att/spec/geom.live.log, cmd: --mem 24 --threads 4 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/formg2hp_svc_1130/private/S81-SVC/svc_hi_ds
+- 2026-12-01 01:19 PST RESULT [S81-SVC] svc_hi_dsdv_svc_rs__t2_att formG2 private route kit run-item rc=0; epyc8:/srv/opentallas-scratch2/claude/S81-SVC/formg2-route-1130/svc_hi_dsdv_svc_rs__t2_att
