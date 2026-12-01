@@ -317,14 +317,21 @@ def cell_waiver_for(die, typ):
     return ""
 
 
+_STOPS_CFG = {}
+
+
 def stops_off_for(die):
     """WAVE-PILOT-FIX 11-18 (COORD / OWNER r703: remove all safety stops): True when the committed kit_wave.json has stops_off true and DIE is not excluded (hbm is)"""
+    p = AP_DIR / "kit_wave.json"
     try:
-        cfg = json.loads((AP_DIR / "kit_wave.json").read_text())
+        s = p.stat()
+        key = (str(p), s.st_ino, s.st_size, s.st_mtime_ns, s.st_ctime_ns)
+        if _STOPS_CFG.get("key") != key:                  # FLOW-SPEED 11-30: parse the 5 MB config once per version, not per call (27 s a tick)
+            _STOPS_CFG.update(cfg=json.loads(p.read_text()), key=key)
     except (OSError, ValueError):
         return False
     import flow_guard as _FG
-    return _FG.stops_off_die(cfg, die)
+    return _FG.stops_off_die(_STOPS_CFG["cfg"], die)
 
 
 _COORD_BAD_UTF8 = set()
@@ -5130,9 +5137,12 @@ def tick(args):
         _ph[name] = round(n - _last[0], 1)
         _last[0] = n
         tick_progress(AP_DIR, _t0, "after " + name)     # the phase that hangs is the one AFTER the last mark
+    global TICK_REPO_MEMO
     try:
+        TICK_REPO_MEMO = {}
         return _tick_body(args, st=None, _t0=_t0, _ph=_ph, _mark=_mark)
     finally:
+        TICK_REPO_MEMO = None
         try:
             faulthandler.cancel_dump_traceback_later()
             faulthandler.unregister(signal.SIGTERM)
@@ -5411,13 +5421,23 @@ def write_file(name, text):
 
 def read_repo(rel):
     """a file of origin/main on the hub checkout (read-only: git show); '' if missing"""
+    if TICK_REPO_MEMO is not None and rel in TICK_REPO_MEMO:
+        return TICK_REPO_MEMO[rel]
     if REPO_FILES:
         try:
             return (Path(REPO_FILES) / rel).read_text(errors="replace")
         except OSError:
             return ""
     rc, out, _ = sh(["git", "-C", str(REPO), "show", f"origin/main:{rel}"], timeout=60)
+    if rc == 0 and TICK_REPO_MEMO is not None and rel == FLOW_CANARIES:
+        TICK_REPO_MEMO[rel] = out
     return out if rc == 0 else ""
+
+
+# FLOW-SPEED 11-30: flow_watch / flow_exclude / flow_plans each ran `git show` of the canary config on every flow_manifest call, once per
+# flow tag per die: 72 s of a 296 s tick.  Inside a tick the file is read once (one consistent view); outside a tick nothing is memoised.
+FLOW_CANARIES = "tools/flow_canary/canaries.json"
+TICK_REPO_MEMO = None
 
 
 def read_plan_json(rel):

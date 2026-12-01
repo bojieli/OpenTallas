@@ -20841,11 +20841,17 @@ _EXEC_SKIP_DIRS = (".git", "__pycache__", "tests", "test_data", "testdata", "fix
 _NAME_LIT = re.compile(r"""["']([A-Za-z0-9_][A-Za-z0-9_./-]*\.(?:py|tcl|sh|sdc))["']""")
 
 
+_EXEC_FILES = {}
+
+
 def exec_tools_files(root=None):
     """WAVE-PILOT-FIX 11-18 (COORD): the tool files a kit actually executes, not the whole tools tree: every non-test .tcl / .sh under tools/die_plan and physical/common_flow
     (the run_kit steps and the hooks they source), the kit_rtl_post.d hooks, tools/autopilot/kit_*.py except kit_wave.py (the kit_rtl steps), tools/die_plan/nomcap_libs, and the
     die_plan / common_flow files the generator names by literal file name (the python scripts staged into the kit).  A test, a doc or an unrelated planner is none of these"""
     root = Path(root) if root else Path(__file__).resolve().parents[2]
+    snap = RT_NAME_RE.fullmatch(root.name) and root.parent.name in ("rt", "rt-data")
+    if snap and str(root) in _EXEC_FILES:       # FLOW-SPEED 11-30: a snapshot never changes; its walk + AST closure ran 3+ times per tree per tick
+        return list(_EXEC_FILES[str(root)])
     out = set()
     bases = (root / "tools" / "die_plan", root / "physical" / "common_flow")
     for base in bases:
@@ -20882,6 +20888,8 @@ def exec_tools_files(root=None):
             p = base / nm
             if p.is_file() and not nm.startswith("test_"):
                 out.add(p)
+    if snap and out:
+        _EXEC_FILES[str(root)] = tuple(sorted(out))
     return sorted(out)
 
 
