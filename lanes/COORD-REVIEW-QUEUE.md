@@ -36740,3 +36740,4 @@ FAILED [AUTOPILOT 309fa0b1863d] 2026-12-01 02:15:48 PST AUTOPILOT -> KIT-WAVE-1:
   START s81 plan /srv/opentallas-scratch2/claude/s81-allfix-int/compose/c10b_r7_lpad_1125/r11_pineol_die_bind_1125/cut2100/source_c10b_r11_int_r2_cut2100_v6_1126_sixbins/physical/die_plan/s81/plan_c10b_r11_int_r2_cut2100v6_ack_1126.json sha c085ccb76d2e wt  args [] 2026-12-01 09:05:49
   FAIL_KIT 2026-12-01 10:22:26
   no seam census: die chain ended FAIL_KIT 2026-12-01 10:22:26
+- 2026-12-01 02:23 PST WAIT-STATE [KIT-WAVE -> S81-INT-R3] WAIT-VISUAL s81/serdes__t16: missing lanes/GEOM-REVIEW.md GOOD / OK / ISSUES-ACCEPT verdict line for s81/serdes__t16; reviewer lane S81-INT-R3 (fallback INT-R3); reason: WAIT-VISUAL: view the placement and record a GEOM VERDICT with kit=epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/items/serdes__t16/attempt_4/gen/serdes__t16
