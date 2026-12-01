@@ -635,8 +635,7 @@
     "intel1",
     "epyc7",
     "epyc9",
-    "epyc13",
-    "intel2"
+    "epyc13"
    ],
    "place_prefer": [
     "epyc13",
@@ -6207,10 +6206,13 @@
     "epyc7"
    ],
    "prev_gen_hosts_derive": [
+    "epyc10",
     "epyc8",
-    "intel2",
     "intel1",
-    "epyc7"
+    "epyc7",
+    "epyc9",
+    "epyc13",
+    "intel2"
    ],
    "tools_refresh": false,
    "event_lineage": [
@@ -8204,7 +8206,6 @@
     "epyc7",
     "epyc8",
     "intel1",
-    "intel2",
     "epyc9",
     "epyc10",
     "epyc13"
@@ -38929,7 +38930,8 @@
     "intel1",
     "intel2",
     "epyc9",
-    "epyc10"
+    "epyc10",
+    "epyc13"
    ],
    "event_lineage": [
     "B6gF2s3",
@@ -43168,7 +43170,6 @@
    "gen_hosts": [
     "epyc7",
     "epyc8",
-    "intel2",
     "epyc9",
     "epyc10",
     "epyc13",
@@ -45317,10 +45318,11 @@
     "epyc7",
     "epyc8",
     "intel2",
-    "intel1",
     "epyc9",
     "epyc10",
-    "epyc13"
+    "epyc13",
+    "epyc2",
+    "intel1"
    ],
    "event_lineage": [
     "head_rp21z20NF13a",
