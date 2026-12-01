@@ -590,6 +590,38 @@ def plan_pc_landing_extra(plan_path=None):
     return n
 
 
+GROUP_PORTS = ('i_grp_c', 'i_grp_f')
+
+
+def plan_pc_group_extra(plan_path=None):
+    """KVT-PC-HSL 12-01 (row PC-OPC-STAGE): extra register stages of the slg o_pc<q> group buses -> kvpc<q> / kvpc<q>_f core ports i_grp_c /
+    i_grp_f of the kv3_pc types, read from the plan's relay_depth rows (side sink, D) of the plan named by OT_KV_PLAN_JSON (or plan_path).
+    Every group port of every pc type must carry the same D (the four buses keep their alignment); no rows / no plan = 0 (unchanged).
+    The command words reach the HBM controller calendar pin that many edges later: cal_pin_edges(pr) = CAL_PIN_EDGES + this."""
+    path = plan_path or os.environ.get('OT_KV_PLAN_JSON')
+    if not path:
+        return 0
+    plan = json.loads(Path(path).read_text())
+    ds = set()
+    for tn, t in (plan.get('partition_types') or {}).items():
+        if not tn.startswith('kv3_pc'):
+            continue
+        ds |= {r['D'] for r in t.get('relay_depth') or [] if r.get('port') in GROUP_PORTS and r.get('side') == 'sink'}
+    if not ds:
+        return 0
+    if len(ds) != 1:
+        raise ValueError(f'group-bus relay_depth rows carry different D {sorted(ds)}: the four o_pc buses must stay aligned')
+    n = ds.pop()
+    if type(n) is not int or not 0 <= n <= 8:
+        raise ValueError(f'group-bus relay_depth D {n!r}: integer 0..8 expected')
+    return n
+
+
+def cal_pin_edges(pr):
+    """HBM calendar event pin edge age: CAL_PIN_EDGES + the plan's extra group-bus stages (profile 'die'); the component profile keeps CAL_PIN_EDGES"""
+    return pr.get('cal_pin_edges', CAL_PIN_EDGES)
+
+
 def profile(kind, ages=None):
     if kind == 'component':
         return dict(kind='component', start_relays=0, att=0, rx=0, writer=0, kvn=0, groups=0, crossing=False,
@@ -608,7 +640,7 @@ def profile(kind, ages=None):
                 v_rl=ages['pv']['RL'], d_rl=ages['pv']['RL'] - 19,
                 pv_result_extra=int(ages['pv'].get('RESULT_TRUNK_EXTRA', 0)),
                 attn_service_pad=int(os.environ.get('OT_KV_ATTN_SERVICE_PAD', '0')), d_qk=QKH32.calendar_d_qk(ages['qk']['QK_ISSUE_AGE'], AC.QK_CONSUME),
-                phase=ages['phase_launch'], link_ages=L, ld=L['return_to_landing_ld']['LD'], rc=3, landing_uncertainty=1 + plan_pc_landing_extra(),
+                phase=ages['phase_launch'], link_ages=L, ld=L['return_to_landing_ld']['LD'], rc=3, landing_uncertainty=1 + plan_pc_landing_extra(), cal_pin_edges=CAL_PIN_EDGES + plan_pc_group_extra(),
                 rd_shape=dict(K=RD_SHAPE_K, V=RD_SHAPE_V), astk_law=astk_law() if ASTK_EXPAND else None,
                 # KV-BOOTAGE 10-19: the result face's boot F_DLY (kv_bootage image; 1 = the closed face law, unchanged)
                 f_dly=((ages.get('boot_ages') or {}).get('attn') or {}).get('F_DLY') or 1,
@@ -1185,7 +1217,7 @@ def compile_all(pr, epoch=0x0b0b, program_words=None, workdir=None, die_cfg_word
     if pr['kind'] == 'component':
         kgo_ev, d_v = start_qk - lead_k, KC._pv_start(T_MAX)    # layer_roots_from_link: kgo = start_qk - lead, vgo = kgo + PV
     else:
-        kgo_ev = start_qk - lead_k - crossing_core(e_k + CAL_PIN_EDGES, pr) - 1 - pr['groups'] - 1
+        kgo_ev = start_qk - lead_k - crossing_core(e_k + cal_pin_edges(pr), pr) - 1 - pr['groups'] - 1
         d_v = att8192['PV_START'] + lead_k - lead_v - 2
     wdie = writer_die(_die_rs, pr.get('cal_deltas') or CAL_DELTAS_ZERO) if _die_rs and pr['kind'] == 'die' else None
     kvn_age = pr['kvn']
@@ -1251,8 +1283,8 @@ def compile_all(pr, epoch=0x0b0b, program_words=None, workdir=None, die_cfg_word
             kp0, kgap = pacing_of(k[0]['put'])
             vp0, vgap = pacing_of(v[0]['put'])
             # front A (K) -> first put; V uses the same RD base convention through the controller's V run
-            h0_k = e_k + CAL_PIN_EDGES + k[0]['go'][0] + PUT_AFTER_GO - k[0]['issue'][0]
-            h0_v = e_k + CAL_PIN_EDGES + v[0]['go'][0] + PUT_AFTER_GO - v[0]['issue'][0]
+            h0_k = e_k + cal_pin_edges(pr) + k[0]['go'][0] + PUT_AFTER_GO - k[0]['issue'][0]
+            h0_v = e_k + cal_pin_edges(pr) + v[0]['go'][0] + PUT_AFTER_GO - v[0]['issue'][0]
             if pr['crossing'] and h0_k != h0_v:
                 raise ValueError(f'group {stn}{g}: K / V first-put ages differ ({h0_k} / {h0_v}); one H0 per leaf')
             h0 = h0_k
