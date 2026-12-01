@@ -8,6 +8,26 @@ import re
 import reset_tree as RT
 
 
+RELAY_MACRO = 'ot_reset_relay_route'
+RELAY_W_UM, RELAY_H_UM = 2.16, 0.27
+
+
+def relay_lef():
+    """Route-only M7 access anchor of one die reset relay (reset.die_relays; bound cell ot_dp_rrelay .d -> .q).  The
+    mapped flop, its clock and PDN are a separate physical gate."""
+    lines = ['VERSION 5.8 ;', 'BUSBITCHARS "[]" ;', 'DIVIDERCHAR "/" ;', f'MACRO {RELAY_MACRO}', '  CLASS BLOCK ;',
+             '  ORIGIN 0 0 ;', f'  SIZE {RELAY_W_UM:.4f} BY {RELAY_H_UM:.4f} ;', '  SYMMETRY X Y ;']
+    for pin, direction, x in (('d', 'INPUT', RELAY_W_UM / 4), ('q', 'OUTPUT', 3 * RELAY_W_UM / 4)):
+        lines += [f'  PIN {pin}', f'    DIRECTION {direction} ;', '    USE SIGNAL ;', '    PORT', '      LAYER M7 ;',
+                  f'        RECT {x - .056:.4f} .0300 {x + .056:.4f} {RELAY_H_UM - .030:.4f} ;', '    END', f'  END {pin}']
+    return '\n'.join([*lines, f'END {RELAY_MACRO}', 'END LIBRARY', ''])
+
+
+def relay_origin(relay):
+    x, y = relay['xy_um']
+    return x - RELAY_W_UM / 2, y - RELAY_H_UM / 2
+
+
 def scalar_pins(P, tn):
     if not RT.wavefront(P):
         raise ValueError('reset infrastructure requires reset.release wavefront')
@@ -23,7 +43,7 @@ def network(P):
         raise ValueError('reset infrastructure has unreachable partitions')
     if W.get('long_hops'):
         raise ValueError('reset infrastructure has long native wavefront hops')
-    root=W['root'];bindings={};wires=set();edges=[]
+    root=W['root'];bindings={};wires=set();edges=[];relays={}
     for part,p in P.parts.items():
         tn=p['type'];b={}
         for pin in scalar_pins(P,tn):
@@ -42,8 +62,19 @@ def network(P):
             wire=bindings[parent][pin]
             edges.append(dict(src=dict(part=parent,pin=pin),dst=dict(part=part,pin='arst_n'),
                               net=wire,hop_um=r['hop_um'],release_cycles=r['release']))
+            # reset.die_relays: registered die-level stages on this hop, wired and named as reset_tree.wf_die_rtl
+            n=int(r.get('die_relays') or 0)
+            if n:
+                sites=((getattr(P,'reset',None) or {}).get('die_relays') or {}).get(part,{}).get('sites_um') or []
+                if len(sites)!=n:raise ValueError(f'reset die relays of {part}: {len(sites)} sites for {n} stages')
+                tag=re.sub(r'\W','_',part)
+                for i,xy in enumerate(sites,1):
+                    q=f'rstw_rl_{tag}_{i}';inst=f'u_{q}'
+                    if q in wires or inst in P.parts:raise ValueError('reset relay identifier collision '+q)
+                    wires.add(q);relays[inst]=dict(xy_um=[float(v) for v in xy],bindings=dict(d=wire,q=q));wire=q
         bindings[part]['arst_n']=wire
     return dict(schema='ot_reset_route/1',root=root,wires=sorted(wires),bindings=bindings,
+                **({'die_relays':relays} if relays else {}),
                 edges=edges,raw_loads=[dict(part=root,pin='arst_n')],
                 max_release_cycles=W['max_release'],max_hop_um=W['max_die_hop_um'],
                 scope='native pin/net composition only; actual relay cells and timing not qualified')

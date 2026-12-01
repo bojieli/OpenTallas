@@ -45,6 +45,19 @@ class FullDieRoute(unittest.TestCase):
         self.assertEqual(groups, [['a', 'b', 'e']])
         self.assertEqual((st['touching_pairs'], st['driver_pairs']), (2, 0))
 
+    def test_touching_pins_on_two_nets_are_an_error(self):
+        class Block:
+            def getNets(self):
+                return []
+        real = r.touching_groups
+        r.touching_groups = lambda shapes: ([['a', 'b']], dict(touching_pairs=1, driver_pairs=0))
+        try:
+            with self.assertRaisesRegex(SystemExit, 'touching pins on different nets'):
+                r.check_abutted_nets(None, Block(), merge=False)
+        finally:
+            r.touching_groups = real
+        self.assertEqual(r.check_abutted_nets(None, Block(), merge=False)['nets_removed'], 0)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -37,12 +37,17 @@ def _no_standin(monkeypatch):
 
 def test_channel_port_is_a_die_top_net():
     P = FakePlan()
-    v, nft = DT.route_netlist(P, _bits(3))
+    v, nft = DT.route_netlist(P, _bits(3), form="ft_slots")
     assert DT.route_netlist.channel == dict(ports=1, bits=3, new_net_bits=3, ft_joined_bits=0)
     assert "wire [2:0] ch_pc;" in v and ".y_o(ch_pc)" in v and ".y_i(ch_pc)" in v
     assert "x_o" not in v                                # the abutted port stays out of the GRT netlist
-    v0, _ = DT.route_netlist(P, _bits(3), channel_nets=False)
+    v0, _ = DT.route_netlist(P, _bits(3), channel_nets=False, form="ft_slots")
     assert "ch_pc" not in v0 and DT.route_netlist.channel["ports"] == 0
+    a, _ = DT.route_netlist(P, _bits(3))                 # abut form: the abutted port is a net too
+    assert ".x_o(w_pab)" in a and ".x_i(w_pab)" in a and ".y_o(w_pc)" in a and ".y_i(w_pc)" in a
+    assert DT.route_netlist.channel == dict(ports=1, bits=3, new_net_bits=3, ft_joined_bits=0)
+    a0, _ = DT.route_netlist(P, _bits(3), channel_nets=False)
+    assert "w_pc" not in a0 and "w_pab" in a0 and DT.route_netlist.channel["ports"] == 0
     assert [c[0] for c in DT.channel_ports(P)] == ["pc"]
 
 
@@ -68,12 +73,12 @@ def test_abutted_pin_check_pass_and_fail():
 
 
 def test_channel_hop_joins_the_feedthrough_net():
-    """a's y slot is a feedthrough (y_i -> y_o); the channel port continues it to c: ONE net, no second driver."""
+    """ft_slots form: a's y slot is a feedthrough (y_i -> y_o) and the channel port continues it to c on one net."""
     P = FakePlan()
     P.types["A"]["ft_slots"] = [dict(name="y")]
     tb = _bits(3)
     tb["A"]["y_i"] = 3
-    v, nft = DT.route_netlist(P, tb)
+    v, nft = DT.route_netlist(P, tb, form="ft_slots")
     assert nft == 3 and "ch_pc" not in v
     assert ".y_i(ft_a__y)" in v and ".y_o(ft_a__y)" in v and ".y_i(ft_a__y)" in v.split(" c (")[1]
     assert v.count("wire [2:0] ft_a__y;") == 1

@@ -28,6 +28,7 @@ def test_abstract_native_outputs_and_route_are_consistent():
   before,stats=DT.abstract_lef(p,tn)
   after,_=DT.abstract_lef(p,tn,reset_infra=True)
   bits[tn]={}
+  for bus,bit,*_ in DT.gen_phys.type_pins(p,tn):bits[tn][bus]=max(bits[tn].get(bus,0),bit+1)
   for pin in RR.scalar_pins(p,tn):
    assert f"PIN {pin['name']}" not in before
    assert f"PIN {pin['name']}\n    DIRECTION OUTPUT ;\n    USE SIGNAL" in after
@@ -83,3 +84,19 @@ def test_virtual_root_source_and_reach_mutants_fail(mutant):
  if mutant=='long_hop':c['nodes'][0]['rect_um'][0]+=500;c['nodes'][0]['rect_um'][2]+=500
  if mutant=='no_provider':c=None
  assert RR.check_provider_root(p,s,c)['errors']
+
+
+def test_declared_die_reset_relays_are_in_the_route_target(monkeypatch):
+ p=plan();w=copy.deepcopy(RT.wf_plan(p));child=next(n for n,r in w['parts'].items() if r['parent'] is not None)
+ w['parts'][child]['die_relays']=2;p.reset['die_relays']={child:dict(sites_um=[[100.0,100.0],[300.0,100.0]])}
+ monkeypatch.setattr(RT,'wf_plan',lambda P:w)
+ n=RR.network(p);r=n['die_relays'];a,b=(r[f'u_rstw_rl_{child}_{i}']['bindings'] for i in (1,2))
+ parent,pin=w['parts'][child]['source'].rsplit('.',1)
+ assert a['d']==n['bindings'][parent][pin] and a['q']==b['d'] and n['bindings'][child]['arst_n']==b['q']
+ bits={tn:{} for tn in p.types}
+ for tn in p.types:
+  for bus,bit,*_ in DT.gen_phys.type_pins(p,tn):bits[tn][bus]=max(bits[tn].get(bus,0),bit+1)
+ v,_=DT.route_netlist(p,bits,reset_infra=True)
+ assert v.count('ot_reset_relay_route u_rstw_rl_')==2 and 'MACRO ot_reset_relay_route' in RR.relay_lef()
+ p.reset['die_relays'][child]['sites_um'].pop()
+ with pytest.raises(ValueError,match='sites'):RR.network(p)
