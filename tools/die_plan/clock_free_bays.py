@@ -354,12 +354,12 @@ class Occupancy:
             raise SystemExit(f"vias without a definition: {sorted(self.unknown_vias)[:20]}")
 
     # ------------------------------------------------------------ bays
-    def free_rows(self, criterion="stack", col_w=COL_W, col_h=COL_H, columns=COLUMNS):
+    def free_rows(self, criterion="stack", col_w=COL_W, col_h=COL_H, columns=COLUMNS, body_w=BODY_W):
         """-> [(y_nm, orient, numpy array of legal lower-left x in nm)]"""
         if criterion not in CRITERIA:
             raise ValueError(f"criterion {criterion!r}: one of {CRITERIA}")
         np = self.np
-        rpx, wp = ROW // PY, BODY_W // PX
+        rpx, wp = ROW // PY, body_w // PX
 
         def anyw(v, w):
             c = np.concatenate(([0], np.cumsum(v, dtype=np.int32)))
@@ -545,7 +545,8 @@ def odb_to_def(odb, work, image=IMAGE):
     return work / "block.def"
 
 
-def build_map(def_path, tname, size, cls, vias, criterion="stack", col_w=COL_W, col_h=COL_H, columns=COLUMNS, outline_um=None):
+def build_map(def_path, tname, size, cls, vias, criterion="stack", col_w=COL_W, col_h=COL_H, columns=COLUMNS, outline_um=None,
+              body_w=BODY_W):
     occ = Occupancy(size, cls, vias)
     with open_text(def_path) as fh:
         occ.parse(fh)
@@ -553,11 +554,11 @@ def build_map(def_path, tname, size, cls, vias, criterion="stack", col_w=COL_W, 
         want = tuple(round(v * 1000) for v in outline_um)
         if any(abs(a - b) > 1 for a, b in zip(want, occ.die)):
             raise SystemExit(f"{tname}: DEF DIEAREA {occ.die} nm != plan outline {want} nm: this view is not the plan type")
-    free = occ.free_rows(criterion, col_w, col_h, columns)
+    free = occ.free_rows(criterion, col_w, col_h, columns, body_w)
     rows = [[y, o, runs(xs.tolist())] for y, o, xs in free]
     n = int(sum(len(xs) for _, _, xs in free))
     sites = sum(r[3] for r in occ.rows)
-    return dict(schema=SCHEMA, type=tname, frame="type (DEF) frame, nm", site_nm=SITE, row_nm=ROW, body_nm=[BODY_W, BODY_H],
+    return dict(schema=SCHEMA, type=tname, frame="type (DEF) frame, nm", site_nm=SITE, row_nm=ROW, body_nm=[body_w, BODY_H],
                 outline_nm=list(occ.die),
                 criterion=dict(name=criterion, raster_nm=[PX, PY], column_nm=[col_w * PX, col_h * PY], columns=columns,
                                removable_prefixes=list(FILLER)),
@@ -579,6 +580,8 @@ def main(argv=None):
     m.add_argument("--criterion", default="stack", choices=CRITERIA)
     m.add_argument("--column-um", type=float, nargs=2, default=None, metavar=("W", "H"))
     m.add_argument("--columns", type=int, default=COLUMNS)
+    m.add_argument("--body-um", type=float, default=BODY_W / 1000, help="cell width (default the 1.62 um clock cell; a "
+                   "die DFF is 1.08 with --columns 3: D, Q, CLK)")
     m.add_argument("--image", default=IMAGE)
     m.add_argument("--out", required=True)
     s = sub.add_parser("show")
@@ -605,7 +608,8 @@ def main(argv=None):
         if a.odb:
             tmp = tempfile.mkdtemp(prefix="bays_", dir=str(Path(a.out).resolve().parent))
             path = odb_to_def(a.odb, tmp, a.image)
-        d = build_map(path, a.type, size, cls, read_lef_vias(tech), a.criterion, cw, ch, a.columns, outline)
+        d = build_map(path, a.type, size, cls, read_lef_vias(tech), a.criterion, cw, ch, a.columns, outline,
+                      round(a.body_um * 1000))
     finally:
         if tmp:
             shutil.rmtree(tmp, ignore_errors=True)

@@ -414,6 +414,8 @@ def phases(args):
     clocks, dev, bad = {}, [], []
     for s in st['stages']:
         clocks[s['clock_port']] = ph[s['region']] - lo
+        for r in s.get('reset_relays', ()):  # die reset relay flops of a stage (start_tree_resolve): the stage's phase
+            clocks['t_st_%s__clk' % r['id']] = ph[s['region']] - lo
     for pn, pv in bd['parts'].items():
         clocks['clk_region_' + pn] = ph[pv['region']] - lo
     for k, v in bd['ports'].items():
