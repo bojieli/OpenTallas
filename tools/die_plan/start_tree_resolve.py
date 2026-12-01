@@ -132,6 +132,18 @@ class Arrivals:
             self.b[int(x // self.B), int(y // self.B)].append(e)
             self.part[t["part"]].append(e)
 
+    def add_stage_arr(self, text):
+        """built stage taps of an arrival read-out (die_trial / combo lines 'T <port> <late> <early>', both-edge 'F ...'):
+        every t_st_<id>__clk port"""
+        rise, fall = {}, {}
+        for line in text.splitlines():
+            q = line.split()
+            if len(q) >= 3 and q[0] in ("T", "F") and q[1].startswith("t_st_"):
+                (rise if q[0] == "T" else fall)[q[1]] = float(q[2])
+        for port, v in rise.items():
+            self.port[port] = (None, None, v, fall.get(port, v), port)
+        return len(rise)
+
     @staticmethod
     def best(c, xy):
         return min(c, key=lambda e: (abs(e[0] - xy[0]) + abs(e[1] - xy[1]), e[4]))
@@ -976,6 +988,10 @@ def run(a):
     for x in a.arr:
         c, f = x.split("=", 1)
         corners[c] = Arrivals(json.loads(Path(f).read_text()))
+    for x in a.stage_arr or []:
+        c, f = x.split("=", 1)
+        if c not in corners or not corners[c].add_stage_arr(Path(f).read_text()):
+            raise ResolveError(f"--stage-arr {x}: unknown corner or no t_st_ arrival in the file")
     cyc = Cycles(corners, {q: bool(side["count_aligned"]["regions"][q]["edge_fall"]) for q in outs}, pins)
     bad_pad = [q for q in outs if side["count_aligned"]["regions"][q]["pad"]]
     if bad_pad:
@@ -1079,6 +1095,8 @@ def main(argv=None):
     r.add_argument("--sidecar", required=True)
     r.add_argument("--stages", required=True, help="START provider manifest of the bound tree (tree shape and output map)")
     r.add_argument("--arr", action="append", required=True, metavar="CORNER=tap_arrivals.json")
+    r.add_argument("--stage-arr", action="append", metavar="CORNER=arr.txt", help="arrivals of the BUILT stage taps "
+                   "t_st_<id>__clk on the die clock of record ('T port late early' lines; F = falling edge)")
     r.add_argument("--crossings", help="count_align_plan --out document of the same arrivals (ring window re-check of the frozen K)")
     r.add_argument("--bays", action="append", metavar="TYPE=bay_map.json.gz")
     r.add_argument("--keep-sites", help="start_stages.json of a previous run: keep sites, recompute die EDGE_FALL / PAD")

@@ -95,6 +95,8 @@ def test_measured_stage_tap_wins():
                               dict(part=None, measured_port='t_st_b1__clk', port='__st__ha', xy_um=[0, 0], late_ps=99,
                                    fall_late_ps=98)]))
     c = R.Cycles(dict(TT=a), {}, {})
+    assert a.add_stage_arr("T t_st_b3__clk 7 6\nF t_st_b3__clk 8 5\nT t_p__clk 1 1\n") == 1
+    assert c.arr((0, 0), 't_st_b3__clk') == {'TT': (7.0, 8.0)}
     assert c.arr((0, 0), 't_st_b1__clk') == {'TT': (99.0, 98.0)} and c.arr((0, 0), 't_st_b2__clk') == {'TT': (10.0, 10.0)}
 
 
