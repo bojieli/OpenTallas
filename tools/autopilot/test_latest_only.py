@@ -45,23 +45,31 @@ def _rows(tmp_path, **spec):
 
 
 @pytest.mark.parametrize("status", ["LAUNCHING", "RUNNING", "ENQUEUED", "ROUTE-HELD"])
-def test_runtime_promotion_alone_retires_nothing(tmp_path, monkeypatch, status):
-    ap = _rows(tmp_path, tools_sha=PREVIOUS, gen_pins=["older"])
+@pytest.mark.parametrize("spec", [{"tools_sha": PREVIOUS}, {"src": "/old", "plan": "/old/plan", "event": "old"}])
+def test_old_runtime_plan_or_inputs_alone_cancel_nothing(tmp_path, monkeypatch, status, spec):
+    ap = _rows(tmp_path, **spec)
     monkeypatch.setattr(KW, "promoted_rt_sha", lambda: CURRENT)
     monkeypatch.setattr(KW, "stop_on_fleet_bg", lambda *_: pytest.fail("a container was stopped"))
     row = {"status": status, "die": DIE, "item": ITEM, "dir": str(tmp_path), "unit": "exact.service"}
-    KW.retire_stale_versions(ap, CONFIG, {"items": {"one": row}}, {}, tmp_path)
+    incomplete = {"unsignable_jobs": [{"dir": str(tmp_path), "reason": "no evidence"}, {"dir": "/other", "reason": "r", "evidence": "e"}]}
+    KW.retire_stale_versions(ap, dict(CONFIG, **incomplete), {"items": {"one": row}}, {}, tmp_path)
     assert row["status"] == status
 
 
-@pytest.mark.parametrize("status,queued,retired", [("LAUNCHING", None, False), ("RUNNING", None, False), ("ENQUEUED", "q", False),
-                                                   ("ROUTE-HELD", "q", False), ("ROUTE-HELD", None, True)])
-def test_changed_flow_inputs_retire_only_an_unrouted_held_row(tmp_path, monkeypatch, status, queued, retired):
-    ap = _rows(tmp_path, src="/old")
-    monkeypatch.setattr(KW, "stop_on_fleet_bg", lambda *_: pytest.fail("a container was stopped"))
-    row = {"status": status, "die": DIE, "item": ITEM, "dir": str(tmp_path), "unit": "exact.service", "q_id": queued}
-    KW.retire_stale_versions(ap, CONFIG, {"items": {"one": row}}, {}, tmp_path)
-    assert (row["status"] == "CANCELLED") is retired
+def test_named_unsignable_attempt_stops_its_exact_units_and_keeps_signed(tmp_path, monkeypatch):
+    ap = _rows(tmp_path)
+    units, roots = [], []
+    ap.sh = lambda argv, **_: units.append(argv[-1])
+    monkeypatch.setattr(KW, "attempt_root", lambda row: row["dir"])
+    monkeypatch.setattr(KW, "stop_on_fleet_bg", lambda _, matches: roots.extend(matches))
+    signed_dir = str(tmp_path / "signed")
+    cfg = {"unsignable_jobs": [{"dir": d, "reason": "view short", "evidence": "drc"} for d in (str(tmp_path), signed_dir)]}
+    row = {"status": "RUNNING", "die": DIE, "item": ITEM, "dir": str(tmp_path), "unit": "exact.service"}
+    signed = dict(row, dir=signed_dir, status="ENQUEUED", q_status="SIGNED", unit="signed.service")
+    KW.retire_stale_versions(ap, cfg, {"items": {"one": row, "two": signed}}, {}, tmp_path)
+    assert units == ["exact.service"] and roots == [str(tmp_path)]
+    assert row["status"] == "CANCELLED" and row["class"] == "UNSIGNABLE" and "view short" in row["reason"]
+    assert signed["status"] == "ENQUEUED"
 
 
 def test_flow_input_issue_ignores_the_runtime():

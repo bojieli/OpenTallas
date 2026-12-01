@@ -23321,24 +23321,54 @@ def cancel_superseded(AP, cfg, st, notices, ap_dir=None):
     return n
 
 
+UNSIGNABLE_LIVE = ("LAUNCHING", "RUNNING", "ENQUEUED", "ROUTE-HELD")
+
+
+def unsignable_records(cfg):
+    """{attempt dir: record} of the cfg unsignable_jobs entries that name one exact attempt and carry a reason and measured evidence."""
+    return {str(r["dir"]).rstrip("/"): r for r in cfg.get("unsignable_jobs") or ()
+            if isinstance(r, dict) and r.get("dir") and r.get("reason") and r.get("evidence")}
+
+
 def retire_stale_versions(AP, cfg, st, notices, ap_dir):
-    """Retire a placed, not yet routed row whose own flow inputs changed.  COORD 11-30 / OWNER 11-19 (never cancel old-plan
-    kits; a runtime promotion superseded 85 + 46 rows): no unit or container is ever stopped here, a RUNNING / LAUNCHING /
-    ENQUEUED (route and later) row is never touched, and the runtime id alone is never a reason."""
-    if not latest_only(ap_dir):
+    """OWNER 11-30 ("only cancel old jobs that can never sign off"): cancel a wave row only when cfg unsignable_jobs names its
+    exact attempt dir with a measured reason (a bound view with a DRC / short / function defect, a result no later step can
+    repair).  A newer runtime, a superseded plan or changed inputs alone never cancel anything (any-plan sign-off counts); a
+    signed result is never touched.  Only that row's exact units and root are stopped."""
+    records = unsignable_records(cfg)
+    if not records:
         return
+    try:
+        jobs = json.loads((Path(ap_dir) / "state.json").read_text()).get("jobs") or {}
+    except (OSError, ValueError):
+        jobs = {}
+    roots = []
     for row in st["items"].values():
-        if row.get("status") != "ROUTE-HELD" or row.get("q_id"):
+        rec = records.get(str(row.get("dir") or "").rstrip("/"))
+        if not rec or row.get("status") not in UNSIGNABLE_LIVE:
             continue
-        why = row_input_issue(cfg, row)
-        if not why:
+        job = own_job(row, jobs)
+        if row.get("q_status") in SIGNED_Q or str(job.get("status") or "").startswith(
+                ("SIGNED", "ARCHIVED", "TRIAL-SIGNED", "DONE", "REVIEW")):
             continue
-        message = f"LATEST-ONLY: {why}; build again from current inputs"
-        AP.log(f"KIT-WAVE SUPERSEDED {row['die']}/{row['item']}@{row.get('attempt')}: {message}")
+        message = f"UNSIGNABLE: {rec['reason']} [evidence {rec['evidence']}]"
+        AP.log(f"KIT-WAVE UNSIGNABLE {row['die']}/{row['item']}@{row.get('attempt')}: {message}")
         if AP.DRY:
             continue
-        row.update(status="CANCELLED", **{"class": "SUPERSEDED"}, updated=time.time(), reason=message)
+        units = [row.get("unit"), job.get("unit")]
+        try:
+            units.append(json.loads((Path(row["dir"]) / "place_service.json").read_text()).get("unit"))
+        except (OSError, ValueError, KeyError):
+            pass
+        for unit in dict.fromkeys(u for u in units if u):
+            AP.sh(["systemctl", "--user", "stop", "--no-block", unit], timeout=15)
+        root = attempt_root(row)
+        if root and (any(units) or row["status"] == "ENQUEUED"):
+            roots.append(root)
+        row.update(status="CANCELLED", **{"class": "UNSIGNABLE"}, updated=time.time(), reason=message)
         notices.setdefault(row["die"], []).append(f"{row['item']}: {message}")
+    if roots:
+        stop_on_fleet_bg(AP, roots)
 
 
 def orphan_rows(st, now=None, window_h=48):
