@@ -46,6 +46,7 @@ WF_MAP = dict(WF_ISS=["sl_W5_fw"], WF_CORE=["coll_core"], WF_N=["coll_n"], WF_S=
               WF_SER1=["io_serdes_1"], WF_SER2=["io_serdes_2"])   # --duty50: six_five harness with 50 %-duty clocks (half-tick resolution)
 VERILATOR = os.environ.get("OT_VERILATOR") or next((v for v in (os.path.expanduser("~/.local/opentallas-tools/verilator-5.050/bin/verilator"),) if os.path.exists(v)), None) or shutil.which("verilator")
 DEPTH, START = 8, 40
+PHYS: list = []   # --physical-define: opt-in physical RTL forms (0-cycle forms keep the compiled calendar)
 SRC = [ROOT / p for p in (
     "rtl/hdc/ot_hdc_prefix.sv", "rtl/hdc/ot_hdc_fastfp.sv", "rtl/hdc/ot_hdc_fp32_add_lat.sv",
     "rtl/rom/ot_coll_fold_slice.sv", "rtl/rom/ot_coll_rst_leaf.sv", "rtl/lib/ot_reset_sync.sv",
@@ -149,11 +150,14 @@ def build(out: Path, lu, ls, xu, xs, phi, define=None, qfd=False, parent=False, 
                  "  auto* t = new Vtb_coll_tp8_static_links; t->clk = 0; t->lck = 0; t->fdi_ck=0; t->blk_ck=0; t->eval();\n"
                  f"  while (!Verilated::gotFinish()) {{ {step} }}\n"
                  "  t->final(); delete t; return 0; }\n")
+    obj = Path(str(obj) + ("_pd" + hashlib.sha256(" ".join(PHYS).encode()).hexdigest()[:8] if PHYS else ""))
+    exe_name = obj / "Vtb_coll_tp8_static_links"
     cmd = [VERILATOR, "--cc", "--exe", "--build", "-O2", "-Wno-fatal", "-Wno-WIDTH", "-Wno-UNUSED", "-Wno-BLKSEQ",
            "-Wno-TIMESCALEMOD", "-Wno-MULTIDRIVEN", "-Wno-UNOPTFLAT", "--top-module", "tb_coll_tp8_static_links",
            f"-GLATU={lu}", f"-GLATS={ls}", f"-GPU={PU}", f"-GPS={PS}", f"-GKC={KC}", f"-GKW={KW}", f"-GXU={xu}",
            f"-GXS={xs}", "-Mdir", str(obj)] + ([f"+define+{define}"] if define else []) + [str(s) for s in SRC] + \
           [str(h), "-CFLAGS", "-O1", "-j", "16"]
+    cmd += [f"+define+{d}" for d in PHYS]
     if six_five:cmd += ["+define+OT_TP8S_PRODUCTION_WRAPPER"]
     cmd += [f"-G{k}={v}" for k, v in zip(("ET0", "ET1", "ET2", "ER0", "ER1", "ER2"), XD["lanes"])] + \
            [f"-GEV2={XD['ev2']}", f"-GTOKREG={XD['tok_reg']}"] + [f"-GLX{j}={v}" for j, v in enumerate(XD["lx"])]
@@ -170,7 +174,7 @@ def build(out: Path, lu, ls, xu, xs, phi, define=None, qfd=False, parent=False, 
     # Reuse only the exact source/executable/driver/profile previously recorded
     # in this output directory. FDIphase is a runtime argument, not a build.
     receipt=out/"record.json"
-    exe=obj/"Vtb_coll_tp8_static_links"
+    exe=exe_name
     if receipt.exists() and exe.exists() and old_h==h.read_text():
         prior=json.loads(receipt.read_text())
         exact_sources={str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in SRC}
@@ -232,7 +236,9 @@ def main():
     ap.add_argument("--wf-start-pin", type=int, default=0, help="decision 13c die START pin cycle S (CLOCK-RESET start broadcast): "
                     "partitions release at max(die rst_n, S) + offset; 0 = pin tied high (plain wavefront)")
     ap.add_argument("--wf-override", nargs="*", default=[], metavar="WF_X=V", help="negative controls: override one group's release")
+    ap.add_argument("--physical-define", action="append", default=[], help="extra opt-in RTL define, repeatable")
     a = ap.parse_args()
+    PHYS.extend(a.physical_define)
     if a.wavefront:
         global START
         rj = json.loads(a.wavefront.read_text())
