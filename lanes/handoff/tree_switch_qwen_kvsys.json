@@ -1,146 +1,60 @@
 {
  "die": "qwen_kvsys",
- "tree": "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100f_core8n_1127",
+ "tree": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130",
  "main_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
- "manifest_hash": "203891e466877f5232c3ab6d30f01fc0e753de3202f627714a65c3d1b75de355",
- "src_manifest_sha": "203891e466877f5232c3ab6d30f01fc0e753de3202f627714a65c3d1b75de355",
- "tools_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
+ "manifest_hash": "b35088b5cabd65fe7d225768aa182e1cedb25db29bf0fc963f90452c87c23a1e",
+ "src_manifest_sha": "b35088b5cabd65fe7d225768aa182e1cedb25db29bf0fc963f90452c87c23a1e",
+ "tools_sha": "11f6dea6835c",
  "hosts": [
+  "epyc10",
   "epyc8",
-  "intel2",
-  "intel1"
+  "intel1",
+  "epyc7",
+  "epyc9",
+  "epyc13",
+  "intel2"
  ],
- "plan": "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100f_core8n_1127/physical/die_plan/qwen_kvsys/plan_of_record/plan_a5t9_g6v6r3_c2100f_core8n_1127.json",
- "plan_sha256": "e87c759f3a230d3f3de94e95e65bebe9f4c695f57191828ce9447f9cdc50fda4",
- "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100f_core8n_1127/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126.json",
- "asbuilt_sha256": "ff70cc4a0d609df7d95cadae1f829d6b1f00195063c3f11e02d89c1bdea86029",
- "sidecar": "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100f_core8n_1127/physical/die_plan/qwen_kvsys/plan_of_record/sidecar_a5t9_g6_static_io_pc_pv_1126.json",
- "sidecar_sha256": "fc231cbee3f1b9a9f7cda104174cb12ea52cfe0b9d835e7094609e93a02ae421",
- "bind_out": "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100f_core8n_1127_bind_1128200824",
+ "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130/physical/die_plan/qwen_kvsys/plan_of_record/plan_C2_LOCKUP_CLOSEGATE.json",
+ "plan_sha256": "c0d7e4edb5e93ef141f007d536ac906e77906e2ce0b764c028aeedbb648c6c38",
+ "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
+ "asbuilt_sha256": "814c99039c0b0aa39ef0c4171c81d33672be45a543a80efa196df8f84b743e36",
+ "sidecar": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130/physical/die_plan/qwen_kvsys/plan_of_record/sidecar_a5t9_g6_static_io_pc_pv_1126.json",
+ "sidecar_sha256": "82644e3e3c3ca3b37a2bfc26c8451aa1064e14b559db29a67da5f54182135b3b",
  "smoke": "PASS",
- "smoke_detail": "core8n 11-28 intel1 re-prove (kv-int-r3/reprove8n): whole strict bind 93/93 errors 0 (postbind 1128200824), LATCHECK 2746/2746 PASS; G0/PRE/preC/peer_abi per reprove8n/out",
- "band_base": "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100d_1126/physical/die_plan/qwen_kvsys/plan_of_record/plan_a5t9_g6v6r3_c2100d_1126.json",
- "remap_base": "/srv/opentallas-scratch2/claude/kv-allfix/pub/kv_a5t9_r8_g5r2_candidate_tree_1126/physical/die_plan/qwen_kvsys/plan_of_record/plan_a5t9_r8_g5_sinkbins_street_1125.json",
+ "smoke_detail": "Strict whole-die bind and 2746-lane LATCHECK on promoted 11f6dea6835c; exact seal enrolled on all retained hosts.",
+ "band_base": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130/physical/die_plan/qwen_kvsys/plan_of_record/plan_a5t9_g6v6r3_c2100f_core8n_1127.json",
  "config": {
-  "event": "KV-A5t9-g6v6r3-c2100f-1127",
-  "plan_event": "KV-A5t9-g6v6r3-c2100f-1127",
-  "tools_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
+  "event": "KV-A5t9-g6v6r3-c2100g-c2-lockup-1130",
+  "plan_event": "KV-A5t9-g6v6r3-c2100g-c2-lockup-1130",
+  "tools_sha": "9cd17f1bc9fc",
   "tools_from_rt": true,
   "tools_refresh": false,
-  "gen_host": "epyc8",
+  "gen_host": "epyc10",
   "gen_hosts": [
+   "epyc10",
    "epyc8",
-   "intel2",
-   "intel1"
+   "intel1",
+   "epyc7",
+   "epyc9",
+   "epyc13",
+   "intel2"
   ],
   "gen_args": [
    "--hold-ff-margin",
    "0",
    "--clock-landing",
-   "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100f_core8n_1127/physical/die_plan/qwen_kvsys/plan_of_record/sidecar_a5t9_g6_static_io_pc_pv_1126.json"
+   "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130/physical/die_plan/qwen_kvsys/plan_of_record/sidecar_a5t9_g6_static_io_pc_pv_1126.json"
   ],
   "kit_rtl": {
    "mode": "bind",
-   "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100f_core8n_1127/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126.json",
-   "bind_out": "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100f_core8n_1127_bind_1128200824",
-   "note": "KV-INT-R3 c2100f core8n 11-27: tree kv_a5t9_g6v6r3_c2100f_core8n_1127 manifest 203891e46687 plan e87c759f3a23, strict bind 93/93 (postbind 1128200824) on rt dd297e399df5 | KIT-OPS-5 KV kvgeom7uh (KV-102 READY+ADOPT 23:13: plan_c 68a458bd5824, strict bind 0 with OT_HCPARAM_ALL=1, R8 0, LATCHECK 2404/2404; src/plan/asbuilt/landing/bind all on the c1 tree: the old kvbind_kvgeom7u/out + src_kv_kvgeom7u paths named kv102t18 files = fail classes 4a41d4597f/54b807b7fa) | WAVE-HOLDS-1115 2026-11-15 15:19 PST KV kvgeom7u (KV-102 READY+ADOPT 14:47, COORD r168: plan_c b7156937f334, G0 0, pinned strict bind 0, LATCHECK 2404/2404, 56 types CHANGED; src = kv102t18_kvgeom7u + main replica_keep.py/gen_phys.py/ot_keep_regs.tcl + kvgeom7q_views). Revert: dies.qwen_kvsys.prev_wavehold1115_kvgeom6 | KIT-OPS-5 KV kvgeom6 (KV-102 READY+ADOPT 22:10: G0 0, strict bind 0 160/56/2545, LATCHECK 2404/2404; kvgeom5 + early core taps on 7 kv3_pc types + tap_pair_affinity on kv3_io_ft,"
+   "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
+   "note": "C2+LOCKUP close-gate plan and exact 9cd whole-die bind",
+   "bind_out": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130210956/_postbind/out"
   },
-  "only_items": [
-   "kv3_hg",
-   "kv3_hg_v1__r889141819",
-   "kv3_hg_v1__r88f4bfb40",
-   "kv3_hg_v1__r8dffc461a",
-   "kv3_hg_v1p2",
-   "kv3_hg_v1p3__r81da466fe",
-   "kv3_hg_v1p3__r838481cd7",
-   "kv3_hg_v1p3__r8c662a835",
-   "kv3_hg_v1p4",
-   "kv3_hg_v1p5",
-   "kv3_hg_v1p6",
-   "kv3_hg_v3",
-   "kv3_hgi",
-   "kv3_hgi_v1__cl141fc26e",
-   "kv3_hgi_v1__cl42bc8b12",
-   "kv3_hgi_v2__cl2862d491",
-   "kv3_hgi_v2__cle0015330",
-   "kv3_hgi_v3",
-   "kv3_hgi_v4",
-   "kv3_hgi_v5",
-   "kv3_hgi_v6",
-   "kv3_hgi_v7",
-   "kv3_hgi_v8",
-   "kv3_hroot",
-   "kv3_hub_C",
-   "kv3_hub_Ei",
-   "kv3_hub_Eo",
-   "kv3_hub_Wi",
-   "kv3_hub_Wo",
-   "kv3_io_cor",
-   "kv3_io_cor_v1",
-   "kv3_io_ft",
-   "kv3_io_ft_v1",
-   "kv3_pc__cl254f2e73__r872e39b5a",
-   "kv3_pc__cl254f2e73__r8b421e514",
-   "kv3_pc__cl5a95b461__r85c02c25c",
-   "kv3_pc__cl5a95b461__r882954158",
-   "kv3_pc_v1__cl23f6a148",
-   "kv3_pc_v1__cl4ea58a5c__r828e1c2a5",
-   "kv3_pc_v1__cl4ea58a5c__r84d0332e1",
-   "kv3_pc_v1__cl4ea58a5c__r877307f5d",
-   "kv3_pc_v1__cl4ea58a5c__r884969661",
-   "kv3_pc_v1__cl4ea58a5c__r8afe1e027",
-   "kv3_pc_v1__cl4ea58a5c__r8c9cba7ae",
-   "kv3_pc_v1__cl4ea58a5c__r8ef700d7c",
-   "kv3_pc_v1__cl7f648944__r817e6c402",
-   "kv3_pc_v1__cl7f648944__r825eb3cd0",
-   "kv3_pc_v1__cl7f648944__r8422a4b86",
-   "kv3_pc_v1__cl7f648944__r87bd89c1f",
-   "kv3_pc_v1__cl7f648944__r8898d69cf",
-   "kv3_pc_v1__cl7f648944__r8b2213035",
-   "kv3_pc_v1__cl7f648944__r8c6505067",
-   "kv3_pc_v1__cl7f648944__r8d9b5d53e",
-   "kv3_pc_v1__cl7f648944__r8e08b358d",
-   "kv3_pc_v1__cl7f648944__r8e7d31598",
-   "kv3_pc_v1__cl7f648944__r8f64f1de3",
-   "kv3_pc_v3",
-   "kv3_pv",
-   "kv3_pv_v1",
-   "kv3_pv_v12",
-   "kv3_pv_v12e",
-   "kv3_pv_v1e",
-   "kv3_pv_v1n",
-   "kv3_pv_v2",
-   "kv3_pv_v2e",
-   "kv3_pv_v2n",
-   "kv3_pv_v2ne",
-   "kv3_pv_v3",
-   "kv3_pv_v3e",
-   "kv3_pv_v3n",
-   "kv3_pv_v3ne",
-   "kv3_pv_v4",
-   "kv3_pv_v4e",
-   "kv3_pv_v4n",
-   "kv3_pv_v4ne",
-   "kv3_pv_v5",
-   "kv3_pv_v5e",
-   "kv3_pv_v5n",
-   "kv3_pv_v5ne",
-   "kv3_pv_v6",
-   "kv3_pv_v6e",
-   "kv3_pv_v6n",
-   "kv3_pv_v6ne",
-   "kv3_pv_v7",
-   "kv3_pv_v7e",
-   "kv3_pv_v8",
-   "kv3_pv_v8e",
-   "kv3_pve",
-   "kv3_sys_SD",
-   "kv3_sys_SD_v1",
-   "kv3_sys_c"
-  ],
+  "only_items": "plan",
   "only_items_regen": false,
   "review_before_route": {
-   "event": "KV-A5t9-g6v6r3-c2100f-1127",
+   "event": "KV-A5t9-g6v6r3-c2100g-c2-lockup-1130",
    "items": [
     "kv3_hgi",
     "kv3_hgi_v7",
@@ -150,40 +64,20 @@
    "all_items": true,
    "required": true
   },
-  "auto_visual_review_skip": [
-   "*"
-  ],
-  "resign_items": {
-   "kv3_hub_Ei": {
-    "since": 1795971600.0,
-    "why": "P-APPLY-GUARD-SIGNED-TYPE (KV-INT-R3 11-28): signed on D, core8n changes its clock/reset block (PV-RESET, R-TAPREACH); take_states excludes SIGNED, so a current-plan re-sign is needed"
-   },
-   "kv3_io_cor": {
-    "since": 1795971600.0,
-    "why": "P-APPLY-GUARD-SIGNED-TYPE (KV-INT-R3 11-28): signed on D, core8n changes its clock/reset block (PV-RESET, R-TAPREACH); take_states excludes SIGNED, so a current-plan re-sign is needed"
-   },
-   "kv3_io_cor_v1": {
-    "since": 1795971600.0,
-    "why": "P-APPLY-GUARD-SIGNED-TYPE (KV-INT-R3 11-28): signed on D, core8n changes its clock/reset block (PV-RESET, R-TAPREACH); take_states excludes SIGNED, so a current-plan re-sign is needed"
-   },
-   "kv3_io_ft": {
-    "since": 1795971600.0,
-    "why": "P-APPLY-GUARD-SIGNED-TYPE (KV-INT-R3 11-28): signed on D, core8n changes its clock/reset block (PV-RESET, R-TAPREACH); take_states excludes SIGNED, so a current-plan re-sign is needed"
-   },
-   "kv3_io_ft_v1": {
-    "since": 1795971600.0,
-    "why": "P-APPLY-GUARD-SIGNED-TYPE (KV-INT-R3 11-28): signed on D, core8n changes its clock/reset block (PV-RESET, R-TAPREACH); take_states excludes SIGNED, so a current-plan re-sign is needed"
-   },
-   "kv3_sys_SD": {
-    "since": 1795971600.0,
-    "why": "P-APPLY-GUARD-SIGNED-TYPE (KV-INT-R3 11-28): signed on D, core8n changes its clock/reset block (PV-RESET, R-TAPREACH); take_states excludes SIGNED, so a current-plan re-sign is needed"
-   },
-   "kv3_sys_SD_v1": {
-    "since": 1795971600.0,
-    "why": "P-APPLY-GUARD-SIGNED-TYPE (KV-INT-R3 11-28): signed on D, core8n changes its clock/reset block (PV-RESET, R-TAPREACH); take_states excludes SIGNED, so a current-plan re-sign is needed"
-   }
-  }
+  "auto_visual_review_skip": [],
+  "bind_copy_of_record": [
+   "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130210956",
+   "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100f_core8n_1127_postbind_1129211930",
+   "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100f_core8n_1127_postbind_1128200824",
+   "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100d_1126_postbind_1126150600"
+  ]
  },
+ "die_gen_env": {
+  "OT_SIGNED_VIEW_SHA": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130/physical/die_plan/qwen_kvsys/plan_of_record/signed_view_sha_kv.json",
+  "OT_WIREPIPE": "0"
+ },
+ "remap_base": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130/physical/die_plan/qwen_kvsys/plan_of_record/plan_a5t9_g6v6r3_c2100g_c2_1130.json",
+ "bind_out": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130210956/_postbind/out",
  "status": "ADOPTED reviewed tuple",
  "written_by": "root-authorized lane atomic apply"
 }
