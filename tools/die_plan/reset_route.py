@@ -31,11 +31,14 @@ def relay_origin(relay):
 def scalar_pins(P, tn):
     if not RT.wavefront(P):
         raise ValueError('reset infrastructure requires reset.release wavefront')
+    # a START-broadcast plan (decision 13c) also re-drives start_o_<k> beside every rst_o_<k>
+    rows = list(RT.out_pins(P,tn)) + (list(RT.start_out_pins(P,tn)) if RT.start_broadcast(P) else [])
     return [dict(name=n, dir='out', kind='ctl', layer=P.layer_budget['partition_signal_max'],
-                 xy_um=[float(x),float(y)]) for n,x,y in RT.out_pins(P,tn)]
+                 xy_um=[float(x),float(y)]) for n,x,y in rows]
 
 
-def network(P):
+def network(P, start=True):
+    """start=False: a kit built before the START broadcast pins existed (die_trial route-netlist on it)."""
     if not RT.wavefront(P):
         raise ValueError('reset infrastructure requires reset.release wavefront')
     W=RT.wf_plan(P)
@@ -47,10 +50,23 @@ def network(P):
     for part,p in P.parts.items():
         tn=p['type'];b={}
         for pin in scalar_pins(P,tn):
+            if pin['name'].startswith('start_o_'):continue
             wire='rstw_'+re.sub(r'\W','_',part+'.'+pin['name'])
             if wire in wires:raise ValueError('reset net identifier collision '+wire)
             wires.add(wire);b[pin['name']]=wire
         bindings[part]=b
+    def chain(wire,part,r,kind):
+        """reset.die_relays: registered die-level stages on this hop, wired and named as reset_tree._die_relay_chain"""
+        n=int(r.get('die_relays') or 0)
+        if not n:return wire
+        sites=((getattr(P,'reset',None) or {}).get('die_relays') or {}).get(part,{}).get('sites_um') or []
+        if len(sites)!=n:raise ValueError(f'reset die relays of {part}: {len(sites)} sites for {n} stages')
+        tag=re.sub(r'\W','_',part)
+        for i,xy in enumerate(sites,1):
+            q=f'{kind}_rl_{tag}_{i}';inst=f'u_{q}'
+            if q in wires or inst in P.parts:raise ValueError('reset relay identifier collision '+q)
+            wires.add(q);relays[inst]=dict(xy_um=[float(v) for v in xy],bindings=dict(d=wire,q=q));wire=q
+        return wire
     for part,r in W['parts'].items():
         if r['parent'] is None:
             if part!=root:raise ValueError('multiple reset roots')
@@ -62,17 +78,20 @@ def network(P):
             wire=bindings[parent][pin]
             edges.append(dict(src=dict(part=parent,pin=pin),dst=dict(part=part,pin='arst_n'),
                               net=wire,hop_um=r['hop_um'],release_cycles=r['release']))
-            # reset.die_relays: registered die-level stages on this hop, wired and named as reset_tree.wf_die_rtl
-            n=int(r.get('die_relays') or 0)
-            if n:
-                sites=((getattr(P,'reset',None) or {}).get('die_relays') or {}).get(part,{}).get('sites_um') or []
-                if len(sites)!=n:raise ValueError(f'reset die relays of {part}: {len(sites)} sites for {n} stages')
-                tag=re.sub(r'\W','_',part)
-                for i,xy in enumerate(sites,1):
-                    q=f'rstw_rl_{tag}_{i}';inst=f'u_{q}'
-                    if q in wires or inst in P.parts:raise ValueError('reset relay identifier collision '+q)
-                    wires.add(q);relays[inst]=dict(xy_um=[float(v) for v in xy],bindings=dict(d=wire,q=q));wire=q
+            wire=chain(wire,part,r,'rstw')
         bindings[part]['arst_n']=wire
+    # START broadcast rides the reset wavefront (reset_tree.wf_die_start): parent start_o_<k> -> child start_i of every
+    # soft partition (hard leaves have no start pin; the root's start_i is the die start pin, a die IO, not routed)
+    if start and RT.start_broadcast(P):
+        for part,r in W['parts'].items():
+            if r['parent'] is None or r['type'] not in W['types']:continue
+            src=r['source'].replace('.rst_o_','.start_o_')
+            parent,pin=src.rsplit('.',1)
+            if pin not in {q['name'] for q in scalar_pins(P,P.parts[parent]['type'])}:
+                raise ValueError('START source lacks native output '+src)
+            wire='stw_'+re.sub(r'\W','_',src)
+            wires.add(wire);bindings[parent][pin]=wire
+            bindings[part]['start_i']=chain(wire,part,r,'stw')
     return dict(schema='ot_reset_route/1',root=root,wires=sorted(wires),bindings=bindings,
                 **({'die_relays':relays} if relays else {}),
                 edges=edges,raw_loads=[dict(part=root,pin='arst_n')],

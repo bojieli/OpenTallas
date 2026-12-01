@@ -468,6 +468,12 @@ def abstract_lef(P, tn, slots_only_pins=False, islands=None, module_name=None, l
             half = gen_phys.tap_pin_height(P, tn, p["name"])/2
             L += pin(p["name"], "OUTPUT", "SIGNAL",
                      [(p["layer"], x-tw, y-half, x+tw, y+half)])
+    if reset_infra:
+        # the bind's bound-only reset-spine wrapper pins (plan reset_spine_pins[]: one interior site per bit)
+        for name, ln, x, y in gen_phys.reset_spine_pin_sites(P, tn):
+            hw = gen_phys.LAYER_W.get(ln, 0.032) / 2
+            d = "INPUT" if name.startswith("ri_") else "OUTPUT" if name.startswith("rs_") else "INOUT"
+            L += pin(name, d, "SIGNAL", [(ln, x - hw, y - .216, x + hw, y + .216)])
     if landing_infra:
         import landing_route
         for p in landing_route.scalar_pins(P, tn):
@@ -4942,6 +4948,10 @@ def regen_route_netlist(plan_path, kit, out, bound_top=None, landing_infra=None,
         type_bits[tn] = dict(bits)
     kit, out = Path(kit).resolve(), Path(out)
     old = (kit / "grt" / "route.v").read_text()     # infra pins exist in this kit's abstracts only if it was built so
+    lefs = "".join(f.read_text() for f in sorted((kit / "abstracts").glob("*.lef")))
+    start_infra = bool(re.search(r"(?m)^\s*PIN start_o_\d", lefs))
+    spine_infra = bool(re.search(r"(?m)^\s*PIN r[is]_", lefs))
+    del lefs
     landing_infra = "landing_" in old if landing_infra is None else landing_infra
     reset_infra = "rstw_" in old if reset_infra is None else reset_infra
     (out / "grt").mkdir(parents=True, exist_ok=False)
@@ -4951,10 +4961,15 @@ def regen_route_netlist(plan_path, kit, out, bound_top=None, landing_infra=None,
     for d in ("abstracts", "clock", "sta"):       # copies: the die GRT / DRT containers mount only the kit directory
         if (kit / d).exists():
             shutil.copytree(kit / d, out / d)
-    rv, nft = route_netlist(P, type_bits, landing_infra=landing_infra, reset_infra=reset_infra, form=form)
+    bound = None
+    if bound_top and form == "abut":
+        import abut_netlist
+        bound = abut_netlist.Top(Path(bound_top).read_text())
+    rv, nft = route_netlist(P, type_bits, landing_infra=landing_infra, reset_infra=reset_infra, form=form, bound=bound,
+                            start_infra=start_infra, spine_infra=spine_infra)
     (out / "grt" / "route.v").write_text(rv)
     rec = dict(plan=str(plan_path), kit=str(kit), form=form, landing_infra=landing_infra, reset_infra=reset_infra,
-               ft_bits=nft, channel_nets=dict(route_netlist.channel))
+               start_broadcast_pins_in_kit=start_infra, reset_spine_pins_in_kit=spine_infra, ft_bits=nft, channel_nets=dict(route_netlist.channel))
     if form == "abut":
         rec["netlist_check"] = netlist_gate(P, type_bits, out, rv, bound_top, landing_infra=landing_infra,
                                             reset_infra=reset_infra)
@@ -5077,7 +5092,45 @@ def port_nets(P, type_bits):
     return ends, {w: width[w] for w in set(ends.values())}, chan
 
 
-def route_netlist(P, type_bits, channel_nets=True, landing_infra=False, reset_infra=False, form=None):
+def reset_spine_nets(P, bound):
+    """connectivity of the bound-only reset-spine pins (reset_spine_pins): the plan declares the pins, only the bound
+    die top says what joins them.  -> ({inst: {port: [wire or None per bit]}}, [wire names], pins left unconnected)."""
+    import abut_netlist as AN
+    sites = {}
+    rows = {}
+    for n, p in sorted(P.parts.items()):
+        tn = p["type"]
+        if tn not in sites:
+            sites[tn] = [(name, re.match(r"(.*)\[(\d+)\]$", name)) for name, *_ in gen_phys.reset_spine_pin_sites(P, tn)]
+        for name, m in sites[tn]:
+            rows[n, m.group(1), int(m.group(2))] = (bound.bit(sv(n), name) if bound is not None else None)
+    nets = defaultdict(list)
+    for key, b in rows.items():
+        if b is not None and b[0] != "const":
+            nets[b].append(key)
+    conns, wires = defaultdict(dict), []
+    for i, (b, keys) in enumerate(sorted((b, k) for b, k in nets.items() if len({q[0] for q in k}) > 1)):
+        w = f"rsp_{i}_{re.sub(r'[^A-Za-z0-9_]', '_', b[0])}"
+        wires.append(w)
+        for n, port, bit in keys:
+            conns[n].setdefault(port, {})[bit] = w
+    used = sum(len(v) for ports in conns.values() for v in ports.values())
+    out = {}
+    for n, ports in conns.items():
+        for port, bits in ports.items():
+            width = 1 + max(k[2] for k in rows if k[0] == n and k[1] == port)
+            seq = [bits.get(k) for k in range(width)]
+            if any(q is None for q in seq):          # a bit with no die net keeps its own dangling wire
+                for k, q in enumerate(seq):
+                    if q is None:
+                        seq[k] = f"rsp_open_{sv(n)}_{port}_{k}"
+                        wires.append(seq[k])
+            out.setdefault(n, {})[port] = seq
+    return out, wires, len(rows) - used
+
+
+def route_netlist(P, type_bits, channel_nets=True, landing_infra=False, reset_infra=False, form=None, bound=None,
+                  start_infra=True, spine_infra=True):
     """die route netlist, arst_n on the reset spine.  form (route_form):
     `abut` (default): port_nets() -- the plan's die connectivity; touching pins are one net (die_trial checks the pin
     geometry of the written kit against it, abut_netlist), die wire only where pins do not touch (channels, infra);
@@ -5099,7 +5152,7 @@ def route_netlist(P, type_bits, channel_nets=True, landing_infra=False, reset_in
     reset = None
     if reset_infra:
         import reset_route
-        reset = reset_route.network(P)
+        reset = reset_route.network(P) if start_infra else reset_route.network(P, start=False)
     if route_form(form) == "abut":
         ends, width, chan = port_nets(P, type_bits)
         if not channel_nets:
@@ -5113,7 +5166,11 @@ def route_netlist(P, type_bits, channel_nets=True, landing_infra=False, reset_in
         wired = defaultdict(dict)
         for (part, bus), w in ends.items():
             wired[part][bus] = w
+        spine, spine_wires, spine_open = reset_spine_nets(P, bound) if reset_infra and spine_infra else ({}, [], 0)
+        route_netlist.reset_spine = dict(connected_ports=sum(len(v) for v in spine.values()), pins_unconnected=spine_open,
+                                         bound=bound is not None)
         v = _route_head(P, landing, reset)
+        v += [f"  wire {w};" for w in spine_wires]
         v += [f"  wire [{k - 1}:0] {w};" for w, k in sorted(width.items())]
         insts, nft = [], 0
         for n, p in sorted(P.parts.items()):
@@ -5129,6 +5186,8 @@ def route_netlist(P, type_bits, channel_nets=True, landing_infra=False, reset_in
             conns = [f".{pin}({wire})" for pin, wire in sorted(rst.items())]
             conns += [f".{bus}({w})" for bus, w in sorted(wired[n].items())]
             conns += [f'.{pin}({wire})' for pin, wire in sorted(infra.items())]
+            conns += [f".{port}({seq[0] if len(seq) == 1 else '{' + ', '.join(reversed(seq)) + '}'})"
+                      for port, seq in sorted(spine.get(n, {}).items())]
             insts.append(f"  {smod[tn]} {sv(n)} ({', '.join(conns)});")
         return "\n".join(v + insts + _route_monitors(landing, reset) + ["endmodule"]) + "\n", nft
     v = _route_head(P, landing, reset)
@@ -6389,7 +6448,14 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
     reserve = reserve_rects(segs, leaf_legs, P)
     # grt
     _kit_stage("grt netlist")
-    rv, nft = route_netlist(P, type_bits, landing_infra=landing_infra, reset_infra=reset_infra, form=netlist_form)
+    bound = None
+    if bound_top and netlist_form == "abut":
+        import abut_netlist
+        bound = abut_netlist.Top(Path(bound_top).read_text())
+    rv, nft = route_netlist(P, type_bits, landing_infra=landing_infra, reset_infra=reset_infra, form=netlist_form,
+                            bound=bound)
+    if netlist_form == "abut" and reset_infra:
+        meta["reset_spine"] = dict(route_netlist.reset_spine)
     if reset_infra:
         import reset_route
         reset_net = reset_route.network(P)

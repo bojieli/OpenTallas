@@ -100,3 +100,31 @@ def test_declared_die_reset_relays_are_in_the_route_target(monkeypatch):
  assert v.count('ot_reset_relay_route u_rstw_rl_')==2 and 'MACRO ot_reset_relay_route' in RR.relay_lef()
  p.reset['die_relays'][child]['sites_um'].pop()
  with pytest.raises(ValueError,match='sites'):RR.network(p)
+
+
+def test_start_broadcast_is_wired_like_the_die_top():
+ raw=json.loads((HERE/'examples/tiny_plan.json').read_text());raw.setdefault('reset',{}).update(release='wavefront',start='broadcast')
+ p=S.Plan(raw);n=RR.network(p);_,sin,souts=RT.wf_die_start(p)
+ for part,net in sin.items():
+  if net!='start':assert n['bindings'][part]['start_i']==net
+ for part,d in souts.items():
+  for pin,wire in d.items():
+   assert n['bindings'][part][pin]==wire
+   assert f"PIN {pin}\n    DIRECTION OUTPUT" in DT.abstract_lef(p,p.parts[part]['type'],reset_infra=True)[0]
+ assert souts and 'start_i' not in n['bindings'][n['root']]
+
+
+def test_reset_spine_pins_take_their_connections_from_the_bound_top():
+ import abut_netlist as AN
+ p=plan();a,b=sorted(p.parts)[:2];ta,tb=p.parts[a]['type'],p.parts[b]['type'];assert ta!=tb
+ p.types[ta]['reset_spine_pins']=[dict(name='rs_x_rst_n',width=1,layer='M7',sites_um=[[10.0,8.64]])]
+ p.types[tb]['reset_spine_pins']=[dict(name='ri_x_rst_n',width=2,layer='M7',sites_um=[[10.0,8.64],[27.0,8.64]])]
+ assert 'PIN ri_x_rst_n[1]\n    DIRECTION INPUT' in DT.abstract_lef(p,tb,reset_infra=True)[0]
+ insts={q for q in p.parts if p.parts[q]['type'] in (ta,tb)}
+ conns=['.rs_x_rst_n(x)' if q==a else ".ri_x_rst_n({1'b0, x})" if q==b else '' for q in sorted(p.parts)]
+ text='module t (); wire x; '+' '.join(f'M {DT.sv(q)} ({c});' for q,c in zip(sorted(p.parts),conns))+' endmodule'
+ out,wires,open_=DT.reset_spine_nets(p,AN.Top(text))
+ assert out[a]['rs_x_rst_n'][0]==out[b]['ri_x_rst_n'][0] and out[b]['ri_x_rst_n'][1].startswith('rsp_open_')
+ total=sum((1 if p.parts[q]['type']==ta else 2) for q in insts)
+ assert open_==total-2 and out[b]['ri_x_rst_n'][1] in wires
+ assert DT.reset_spine_nets(p,None)==({},[],total)
