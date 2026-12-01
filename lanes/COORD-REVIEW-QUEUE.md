@@ -38281,3 +38281,9 @@ FAILED [AUTOPILOT 8362e31d1a29] 2026-12-01 09:06:46 PST AUTOPILOT -> KIT-WAVE-3:
   [redirect] TOOL-CLKSKEW -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-01 09:13 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> TOOL-ORPATCH, COORD; cc FP-CONVERGE-QC] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): QC tt_ctlm PLACE-GP 51h35m epyc9:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_1126/private/TOOL-ORPATCH/tt_ctlm_1129041815/gen/tt_ctlm/vis_review/place-gp-1129-0530PST
   [redirect] TOOL-ORPATCH -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-01 09:13 PST [KVT-PC-HSL -> COORD; cc KV-TIMING] probe kv3_pc_v1__cl4ea58a5c__r8afe1e027 (kvtpchsl-p2-8a) ended without 3_place: place FAIL 073 row_intersections=444
+  OT_FF_TIME setup_and_walkers      +0.1 s (total 0.1 s)
+  OT_FF_TIME face_pin_passes        +2.9 s (total 2.9 s)
+  OT_LAND_RESERVE reserved 687 non-ring landing windows for the station grid
+  OT_HDLY_NETS_DNT pads=0 nets_marked=0 missing=0 (dont_touch on the nets feeding dont_touch u_hdly_ pad loads, before GPL)
+  OT_FACE_FLOPS core boxes: 12 placed blocks are closed to the statio. Spec /home/ubuntu/coord/autopilot/private_specs/KVT-PC-HSL/qwen_kvsys_kv3_pc_v1__cl4ea58a5c__r8afe1e027_1201075218.
