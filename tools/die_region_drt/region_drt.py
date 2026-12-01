@@ -312,22 +312,23 @@ def touching_groups(shapes):
             par[a] = par.get(par[a], par[a])
             a = par[a]
         return a
-    by = {}
-    for s in shapes:
-        by.setdefault(s[0], []).append(s[1:])
-    for v in by.values():
-        v.sort()
-        act = []
-        for x0, y0, x1, y1, n, d in v:
-            act = [q for q in act if q[2] >= x0]
-            for _, b0, _, b1, m, e in act:
-                if m != n and b0 <= y1 and y0 <= b1:
+    H = 512                                  # spatial hash cell, database units (pins are far smaller)
+    cells = {}
+    for layer, x0, y0, x1, y1, n, d in shapes:
+        keys = [(layer, i, j) for i in range(x0 // H, x1 // H + 1) for j in range(y0 // H, y1 // H + 1)]
+        seen = set()
+        for k in keys:
+            for q in cells.get(k, ()):
+                b0, c0, b1, c1, m, e = q
+                if m != n and q not in seen and b0 <= x1 and x0 <= b1 and c0 <= y1 and y0 <= c1:
+                    seen.add(q)
                     st['touching_pairs'] += 1
                     st['driver_pairs'] += d == 'OUTPUT' and e == 'OUTPUT'
                     a, b = find(n), find(m)
                     if a != b:
                         par[max(a, b)] = min(a, b)
-            act.append((x0, y0, x1, y1, n, d))
+        for k in keys:
+            cells.setdefault(k, []).append((x0, y0, x1, y1, n, d))
     groups = {}
     for n in list(par):
         groups.setdefault(find(n), set()).add(n)
