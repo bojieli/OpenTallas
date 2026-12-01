@@ -1,0 +1,1 @@
+- 2026-12-01 02:18 PST DONE [KVT-PC-HSL] ot-run oth-ubuntu-3760159-1796120121 on mighty-parakeet: rc=0 after 165 s, ended 10:18:04, log /srv/opentallas-scratch2/claude/KVT-PC-HSL/eco/otrun.log, cmd: --mem 60 --threads 8 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/KVT-PC-HSL/eco -- /srv/opentallas-scratch2/claude/KVT-PC-HSL/eco/j
