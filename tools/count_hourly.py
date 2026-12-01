@@ -47,6 +47,14 @@ def _mdrc():
 merged_drc_gate = _mdrc()
 
 
+def _count_alias():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('count_alias', Path(__file__).resolve().parent / 'count_alias.py')
+    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+    return m
+count_alias = _count_alias()
+
+
 def merged_drc_pending(listing, f, done):
     """OWNER 11-30: True when the INDEX row f is a new block with hard-core macros and has no merged-layout DRC PASS"""
     meta, rec = f[9] if len(f) > 9 else "", None
@@ -149,8 +157,13 @@ def any_plan_members(cache, rows):
         for x in list(e.get("signed_types") or {}) + list(e.get("signed_cores") or {}) + list(e.get("signed_designs") or {}):
             sk.add(x)
     dfr, ret = {}, {}
+    alias, gone = count_alias.aliases(), count_alias.retired()
     for die, el, kind in rows:
         base = VARIANT.sub("", el)
+        if count_alias.retired_element(die, base, gone):      # OWNER 12-01: retired type, never counted
+            continue
+        if (die, base) in alias:                              # OWNER 12-01: one design counts once
+            el = base = alias[die, base]
         sk, pk = signed_k.get(die, set()), plan_k.get(die, set())
         if el in sk or base in sk:
             continue

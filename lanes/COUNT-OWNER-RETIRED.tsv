@@ -1,0 +1,3 @@
+# OWNER 2026-12-01 ('yes, agree to all', typed to COORD, relayed to RECORDS): types retired from the type count.  They leave numerator and
+# denominator and are never counted as signed.  die <tab> type <tab> module <tab> date <tab> reason
+qwen_compute	coll_ucie	qfd_qc_coll_ucie_part	2026-12-01	needs a licensed PCIe Gen5 PHY; not signed, not counted

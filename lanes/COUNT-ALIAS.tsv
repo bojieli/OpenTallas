@@ -1,0 +1,14 @@
+# OWNER 2026-12-01 ('yes, agree to all', typed to COORD, relayed to RECORDS): one design counts once.  An archived record exported under an
+# alias name counts as the signed current name; nothing is deleted.  die <tab> alias element <tab> element <tab> date
+qwen_compute	dp_sle_hc2__clcc5e3e61	sle_hc2__clcc5e3e61	2026-12-01
+s81	s81p_slice_station__t12	slice_station__t12	2026-12-01
+s81	s81p_slice_station__t36	slice_station__t36	2026-12-01
+s81	s81p_slice_station__t43	slice_station__t43	2026-12-01
+s81_head	ot_s81hd_ctl	hd_ctl	2026-12-01
+s81_head	ot_s81hd_serdes	hd_serdes	2026-12-01
+s81_head	ot_s81hd_spn_eshim_rx	hd_spn_eshim_rx	2026-12-01
+s81_head	ot_s81hd_spn_wshim_tx	hd_spn_wshim_tx	2026-12-01
+s81_head	ot_s81hd_st_n3_transit	hd_st_n3_transit	2026-12-01
+s81_head	ot_s81hd_st_n3_turn	hd_st_n3_turn	2026-12-01
+s81_head	ot_s81hd_turn_a	hd_turn_a	2026-12-01
+s81_head	ot_s81hd_turn_b	hd_turn_b	2026-12-01

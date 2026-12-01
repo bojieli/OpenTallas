@@ -346,6 +346,14 @@ def hard_ip_types(T):
     return out
 
 
+def owner_retired_types(die, T):
+    """types of die's plan the owner retired from the type count (lanes/COUNT-OWNER-RETIRED.tsv) -> {type: reason}"""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('count_alias', pathlib.Path(__file__).resolve().parent / 'count_alias.py')
+    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+    return {t: why for (d, t), (_, why) in m.retired().items() if d == die and t in (T or {})}
+
+
 def plan_label(src):
     """cache / page key of a plan of record: its path below physical/die_plan (else the repo path), without .gz"""
     s = src[:-3] if src.endswith('.gz') else src
@@ -2087,9 +2095,12 @@ def refresh(log=lambda *a: None, old=None):
                     # route) is out of BOTH the type numerator and denominator; the die uses its committed LEF/libs
                     hip = hard_ip_types(T)
                     ent['hard_ip_types'] = hip; ent['types_incl_hard_ip'] = len(T)
-                    ent['types'] = len(T) - len(hip); ent['partitions'] = len(P.get('partitions') or [])
-                    ent['type_modules'] = {k: (v.get('module') or k) for k, v in T.items() if k not in hip}
-                    ent['type_blocks'] = {k: b for k, b in type_blocks(P).items() if k not in hip}
+                    gone_t = owner_retired_types(key, T)
+                    ent['owner_retired_types'] = gone_t
+                    out_t = set(hip) | set(gone_t)     # out of both the type numerator and denominator
+                    ent['types'] = len(T) - len(out_t); ent['partitions'] = len(P.get('partitions') or [])
+                    ent['type_modules'] = {k: (v.get('module') or k) for k, v in T.items() if k not in out_t}
+                    ent['type_blocks'] = {k: b for k, b in type_blocks(P).items() if k not in out_t}
                     ent['hard_cores'] = sorted({h.get('module') for v in T.values() for h in (v.get('hard_cores') or []) if h.get('module') and not is_mem_macro(h)})
                     ent['memory_macros'] = sorted({h.get('module') for v in T.values() for h in (v.get('hard_cores') or []) if h.get('module') and is_mem_macro(h)})
                     ent['designs'], design_rows[d] = plan_designs(P, pj.parent)
@@ -2097,7 +2108,7 @@ def refresh(log=lambda *a: None, old=None):
                     # RTP-PAR-1102 (FLOW-22): the five G0C checks run in parallel (sequential 12.8 min > the render
                     # unit's 600 s start timeout since 11-01 21:40, so the cache froze at a0f8f0ad60); materialization
                     # above stays sequential (shared tmp tree)
-                    if not SKIP_G0C: g0c_jobs.append((d, ent, [k for k in T if k not in hip], out, g0c_ex.submit(_g0c_run, tmp, pj, out)))
+                    if not SKIP_G0C: g0c_jobs.append((d, ent, [k for k in T if k not in out_t], out, g0c_ex.submit(_g0c_run, tmp, pj, out)))
                 except Exception as e:
                     errs.append('plan %s: %s' % (d, e)); ent['error'] = str(e)
                 res['plans'][d] = dict(ent, die=key)
