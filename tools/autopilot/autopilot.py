@@ -2742,38 +2742,8 @@ def latest_wave_snapshot():
     return result
 
 
-def latest_job_issue(job):
-    """A known stale kit is cancelled. Unverifiable admission stays pending."""
-    current = KW.promoted_rt_sha()
-    if not current:
-        return "WAIT-RT", "the promoted runtime could not be verified"
-    why = ""
-    if event := queued_wave_event(job):
-        cfg, rows = latest_wave_snapshot()
-        die = canonical_die(job["die"])
-        active_event = (cfg.get("dies") or {}).get(die, {}).get("event")
-        if active_event and event != active_event:
-            return "CANCELLED", f"wave event {event} differs from active {active_event}"
-        row = rows.get((die, job["type"], event, job["kit"]))
-        issue = KW.row_latest_issue(sys.modules[__name__], cfg, row) if row else None
-        if issue is None:
-            why = "the kit's immutable wave specification could not be verified"
-        elif issue:
-            return "CANCELLED", issue
-    if "kit_runtime" not in job:
-        probe = rpy(job["host"], PROBE_KIT_RT, {"kit": job["path"]}, timeout=20)
-        if probe.get("kit_runtime"):
-            job["kit_runtime"] = probe["kit_runtime"]
-    runtime = job.get("kit_runtime")
-    if runtime and runtime != current:
-        return "CANCELLED", f"kit runtime {runtime} differs from promoted {current}"
-    if not runtime:
-        why = why or "the kit's runtime could not be verified"
-    return ("WAIT-RT", why) if why else ("", "")
-
-
 def latest_eco_runtime(candidate, kit):
-    """Verify the exact routed kit and its source before admitting physical ECO work."""
+    """Verify the exact routed kit and its flow inputs before admitting physical ECO work (not its runtime id, COORD 11-30)."""
     current = KW.promoted_rt_sha()
     if not current:
         return "", "the promoted runtime could not be verified"
@@ -2785,69 +2755,18 @@ def latest_eco_runtime(candidate, kit):
     die = canonical_die(candidate["die"])
     event = (cfg.get("dies") or {}).get(die, {}).get("event")
     rec = rows.get((die, candidate["name"], event, location)) if event else None
-    if not rec or (issue := KW.row_latest_issue(sys.modules[__name__], cfg, rec, allow_candidate=False)) is None:
+    try:
+        spec = json.loads((Path(rec["dir"]) / "spec.json").read_text()) if rec else None
+    except (OSError, ValueError, KeyError):
+        spec = None
+    if spec is None:
         return "", "the ECO kit has no verifiable specification for the active plan"
-    if issue:
+    if issue := KW.flow_input_issue(cfg, spec):
         return "", issue
-    probe = rpy(host, PROBE_KIT_RT, {"kit": kit}, timeout=20)
-    runtime = probe.get("kit_runtime")
-    if runtime != current:
-        return "", f"ECO kit runtime {runtime or 'unverified'} differs from promoted {current}"
     return current, ""
 
 
-def latest_submit_allowed(st, job):
-    if not latest_only(AP_DIR):
-        return True
-    status, why = latest_job_issue(job)
-    if not why:
-        return True
-    if status != job.get("status") or why != job.get("latest_hold"):
-        job["latest_hold"] = why
-        log(f"{status} {job['id']} LATEST-ONLY: {why}")
-        set_status(st, job, status, f"LATEST-ONLY: {why}")
-    return False
-
-
-def retire_stale_running(st):
-    """Stop known stale standalone Autopilot jobs after collecting terminal results."""
-    if not latest_only(AP_DIR):
-        return
-    decided, protected = [], set()
-    for job in st["jobs"].values():
-        if not job.get("path"):
-            continue
-        if str(job.get("status") or "").startswith(("SIGNED", "ARCHIVED", "TRIAL-SIGNED", "DONE", "REVIEW")):
-            protected.add(os.path.normpath(job["path"]))
-        if job.get("status") != "RUNNING":
-            continue
-        if event := queued_wave_event(job):
-            _cfg, rows = latest_wave_snapshot()
-            row = rows.get((canonical_die(job["die"]), job["type"], event, job["kit"])) or {}
-            if row.get("q_id") == job["id"]:
-                protected.add(os.path.normpath(job["path"]))
-                continue  # The wave retires this exact owned queue job.
-        status, why = latest_job_issue(job)
-        if status != "CANCELLED":
-            protected.add(os.path.normpath(job["path"]))
-        decided.append((job, status, why))
-    for job, status, why in decided:
-        if status != "CANCELLED" or not job.get("path") or os.path.normpath(job["path"]) in protected:
-            continue
-        detail = f"LATEST-ONLY: {why}"
-        log(f"CANCEL {job['id']} {detail}")
-        if DRY:
-            continue
-        if unit := job.get("unit"):
-            sh(["systemctl", "--user", "stop", "--no-block", unit], timeout=15)
-        stop_cancelled(job, detail)
-        job.update(cls="CANCELLED", kind="cancelled", reasons=detail, finished=time.time())
-        set_status(st, job, status, detail)
-
-
 def submit(st, j, attempt_note=""):
-    if not latest_submit_allowed(st, j):
-        return
     if attempt_note and (event := queued_wave_event(j)):
         if hold_wave_submission(st, j, wave_review_snapshot(), event):
             return
@@ -5256,7 +5175,6 @@ def _tick_body(args, st, _t0, _ph, _mark):
     apply_evac(st)
     instrument_poll()
     run_phase("poll_running", poll_running, st)
-    retire_stale_running(st)
     log(poll_times_line())
     _mark("poll_running")
     def _reviews_retry():

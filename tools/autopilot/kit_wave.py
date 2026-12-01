@@ -12351,13 +12351,6 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
     continues after AUTO-GEOM PASS through the wave stage chain (private_chain) to its goal; a wave spec stops at AUTO-GEOM (the tick enqueues it)."""
     spec_bytes = Path(spec_path).read_bytes()
     sp = json.loads(spec_bytes)
-    if latest_only(AP_DIR) and scheduler_rt()[0]:
-        # Release workers share the hub marker. Private jobs may prove candidate
-        # plans on the promoted runtime, including when resuming a placement.
-        why = latest_spec_issue({}, sp, promoted_rt_sha(), candidate=True)
-        if why:
-            print(f"KW_LATEST_ONLY refused: {why}; regenerate on the promoted runtime", flush=True)
-            return 2
     if priority_args(sp) == ["--priority", "plan"]:
         os.environ["OT_RUN_PLAN_OK"] = "1"               # PRIVATE-PRIORITY-1129: ot-run's documented plan marker for a non-bind command
     _PIN_CONTROL[:] = [True] if sp.get("flow_refresh_pin") else []
@@ -17061,8 +17054,11 @@ def latest_spec_issue(cfg, sp, rt, *, candidate=False):
             return "generator overlay uses an older or unverified runtime; rebind using the promoted runtime"
     if sp.get("gen_tools_manifest_sha"):
         return "generator overlay uses source-tree tools; rebind using the promoted runtime"
-    if candidate:
-        return ""
+    return "" if candidate else flow_input_issue(cfg, sp)
+
+
+def flow_input_issue(cfg, sp):
+    """The die's adopted flow inputs (event, plan, source) an immutable specification differs from; the runtime id is not one."""
     d = (cfg.get("dies") or {}).get(sp.get("die")) or {}
     item = (d.get("item_inputs") or {}).get(sp.get("item")) or {}
     for field, current in (
@@ -17083,6 +17079,15 @@ def row_latest_issue(AP, cfg, rec, *, allow_candidate=True):
     except (OSError, ValueError, KeyError):
         return None
     return latest_spec_issue(cfg, spec, promoted_rt_sha(), candidate=allow_candidate and bool(spec.get("grt_arm")))
+
+
+def row_input_issue(cfg, rec):
+    """flow_input_issue of a row's specification; None = unreadable.  A candidate arm is not judged against the adopted inputs."""
+    try:
+        spec = json.loads((Path(rec["dir"]) / "spec.json").read_text())
+    except (OSError, ValueError, KeyError):
+        return None
+    return "" if spec.get("grt_arm") else flow_input_issue(cfg, spec)
 
 
 def rt_tools_fields(cfg, die, root=None, bind_out=None):
@@ -18769,7 +18774,7 @@ def launch(AP, cfg, st, die, r, hub, delay_s=0.0):
         if (opt(cfg, die, "stage_resume") is not False and prev.get("dir") and Path(prev["dir"]).is_dir()
                 and r["item"] not in (cfg["dies"][die].get("stage_resume_off") or [])
                 and prev_on_current_plan(prev, cfg["dies"][die])
-                and (not latest or row_latest_issue(AP, cfg, prev) == "")):
+                and (not latest or row_input_issue(cfg, prev) == "")):
             sp["resume_from"] = resume_source(AP, prev)
             if not arm and opt_get(cfg, die, "kill_pin") is not False and killed_attempt(prev):
                 _pw = kill_pin(prev, sp, manifest_of=lambda t: tree_manifest_hash(AP, sp.get("gen_host"), t), live_src=cfg["dies"][die].get("src"))   # WAVE-RECIPE-1 FIX 2: same inputs -> resume at the checkpoint
@@ -22505,17 +22510,6 @@ def enqueue_pass(AP, cfg, st, rec, notices):
     # An already submitted row is immutable here, even if a hold is added later.
     if rec.get("status") == "ENQUEUED":
         return
-    if latest_only(getattr(AP, "AP_DIR", None)):
-        why = row_latest_issue(AP, cfg, rec)
-        if why is None:
-            rec.update(status="ROUTE-HELD", route_hold="LATEST-ONLY: awaiting immutable attempt specification")
-            return
-        if why:
-            rec.pop("enqueue_pending", None)
-            rec.update(status="CANCELLED", **{"class": "SUPERSEDED"}, updated=time.time(),
-                       reason=f"LATEST-ONLY: {why}; regenerate before routing")
-            AP.log(f"KIT-WAVE SUPERSEDED {rec['die']}/{rec['item']}: {rec['reason']}")
-            return
     skip = enqueue_skip_reason(cfg, rec, st)
     if skip:
         tag, text = skip
@@ -23309,54 +23303,23 @@ def cancel_superseded(AP, cfg, st, notices, ap_dir=None):
 
 
 def retire_stale_versions(AP, cfg, st, notices, ap_dir):
-    """Retire only verified stale, unfinished wave jobs by exact unit and root."""
-    if not latest_only(ap_dir) or not promoted_rt_sha():
+    """Retire a placed, not yet routed row whose own flow inputs changed.  COORD 11-30 / OWNER 11-19 (never cancel old-plan
+    kits; a runtime promotion superseded 85 + 46 rows): no unit or container is ever stopped here, a RUNNING / LAUNCHING /
+    ENQUEUED (route and later) row is never touched, and the runtime id alone is never a reason."""
+    if not latest_only(ap_dir):
         return
-    try:
-        jobs = json.loads((Path(ap_dir) / "state.json").read_text()).get("jobs") or {}
-    except (OSError, ValueError):
-        jobs = {}
-    roots, decisions, protected = [], [], set()
     for row in st["items"].values():
-        status = row.get("status")
-        if status not in {"LAUNCHING", "RUNNING", "ENQUEUED", "ROUTE-HELD"}:
+        if row.get("status") != "ROUTE-HELD" or row.get("q_id"):
             continue
-        job = jobs.get(row.get("q_id")) or {}
-        root = attempt_root(row)
-        if row.get("q_status") in SIGNED_Q or str(job.get("status") or "").startswith(
-                ("SIGNED", "ARCHIVED", "TRIAL-SIGNED", "DONE", "REVIEW")):
-            if root:
-                protected.add(root)
-            continue
-        why = row_latest_issue(AP, cfg, row)
-        if why is None:
-            continue  # Unknown identity is never enough to stop an existing unit.
+        why = row_input_issue(cfg, row)
         if not why:
-            if root:
-                protected.add(root)
-            continue
-        decisions.append((row, job, root, why))
-    for row, job, root, why in decisions:
-        if root in protected:
-            AP.log(f"KIT-WAVE LATEST-ONLY {row['die']}/{row['item']}: attempt root is shared with latest or completed work")
             continue
         message = f"LATEST-ONLY: {why}; build again from current inputs"
         AP.log(f"KIT-WAVE SUPERSEDED {row['die']}/{row['item']}@{row.get('attempt')}: {message}")
         if AP.DRY:
             continue
-        units = [row.get("unit"), job.get("unit")]
-        try:
-            units.append(json.loads((Path(row["dir"]) / "place_service.json").read_text()).get("unit"))
-        except (OSError, ValueError, KeyError):
-            pass
-        for unit in dict.fromkeys(u for u in units if u):
-            AP.sh(["systemctl", "--user", "stop", "--no-block", unit], timeout=15)
-        if root and (any(units) or row["status"] == "ENQUEUED"):
-            roots.append(root)
         row.update(status="CANCELLED", **{"class": "SUPERSEDED"}, updated=time.time(), reason=message)
         notices.setdefault(row["die"], []).append(f"{row['item']}: {message}")
-    if roots:
-        stop_on_fleet_bg(AP, roots)
 
 
 def orphan_rows(st, now=None, window_h=48):
