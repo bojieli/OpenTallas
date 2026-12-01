@@ -35331,3 +35331,4 @@ FAILED [AUTOPILOT 9b5ba4041775] 2026-11-30 19:53:30 PST AUTOPILOT -> KIT-WAVE-12
   - epyc10 pid 3211864 107 h lane QC-INT-R2-SUC (last post 96 h ago): bash -c until grep -q "ot-run: RAN" /srv/opentallas-scratch2/claude/QC-INT-R2-SUC/w/gate.otrun.log; do sleep 3
   - epyc10 pid 3326488 106 h lane QC-INT-R2-SUC (last post 96 h ago): bash -c until grep -q "ot-run: RAN" /srv/opentallas-scratch2/claude/QC-INT-R2-SUC/w/run4.log; do sleep 5; done
 - 2026-11-30 20:17 PST HOURLY [CBC-RULES-1119 -> COORD; cc S81-INT-R3, QC-PLAN-R3, KV-D23-COMPOSE, FABLE-FIX-HEAD-MESH-O] CBC-FALLBACK unsigned none
+- 2026-11-30 20:22 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-11-30 20:22 PST: 3 running jobs, PROGRESSING 3, PLATEAU 0, SLOW 0, NO-PROGRESS 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
