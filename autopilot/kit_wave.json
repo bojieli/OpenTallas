@@ -45250,7 +45250,14 @@
     "slw_sc_v2@2": "FLOW-FIX: QC-FE-1118 (COORD 11-18): attempt died at GRT global_route.tcl OT_VCLK_MEASURED_HOLD pin-register mean unavailable (clocks 3, bind wanted 1); fixed on main e1ce3e0b234 (per-clock measured-hold bind); kits take tools from rt at launch; relaunch unchanged design",
     "slw_sc_v1__cl64543eaf__cl4590432d@2": "FLOW-FIX: QC-FE-1118 (COORD 11-18): attempt died at GRT global_route.tcl OT_VCLK_MEASURED_HOLD pin-register mean unavailable (clocks 3, bind wanted 1); fixed on main e1ce3e0b234 (per-clock measured-hold bind); kits take tools from rt at launch; relaunch unchanged design",
     "sle_sc_v2@3": "FLOW-FIX: QC-FE-1118 (COORD 11-18): attempt died at GRT global_route.tcl OT_VCLK_MEASURED_HOLD pin-register mean unavailable (clocks 3, bind wanted 1); fixed on main e1ce3e0b234 (per-clock measured-hold bind); kits take tools from rt at launch; relaunch unchanged design",
-    "slw_st_b_v1__cl6357f1cc__pv6ace3e48@3": "FLOW-FIX: QC-FE-1118 (COORD 11-18, FABLE-FIX-QC-STA): attempt 3 died only on the old vclk_measured_hold.tcl (OT_VCLK_MEASURED_HOLD pin-register mean unavailable); fixed on main e1ce3e0b234; the newer attempt is no real retry of it; relaunch unchanged design"
+    "slw_st_b_v1__cl6357f1cc__pv6ace3e48@3": "FLOW-FIX: QC-FE-1118 (COORD 11-18, FABLE-FIX-QC-STA): attempt 3 died only on the old vclk_measured_hold.tcl (OT_VCLK_MEASURED_HOLD pin-register mean unavailable); fixed on main e1ce3e0b234; the newer attempt is no real retry of it; relaunch unchanged design",
+    "sle_st_a_v1__cl989804f6__cl18eece69@6": "FLOW-FIX: NEARMISS 11-30 22:3x: gen died on epyc13 only because the signed landing-child build receipts (tl-qcstav2 sta_cland w1081_e/w1574_e/w515_s_2/_3/w537_s_1/w632_e face_guard+land_slots+netlist+signoff) were absent there (new host); copied from epyc7, sha256 of 30 files equal; all 11 views resolve on all 6 build hosts; unchanged design",
+    "sle_st_a_v2__pv30dda31f__pv88773f93@5": "FLOW-FIX: NEARMISS 11-30 22:3x: gen died on epyc13 only because the signed landing-child build receipts (tl-qcstav2 sta_cland w1081_e/w1574_e/w515_s_2/_3/w537_s_1/w632_e face_guard+land_slots+netlist+signoff) were absent there (new host); copied from epyc7, sha256 of 30 files equal; all 11 views resolve on all 6 build hosts; unchanged design",
+    "sle_st_a_v2__pv30dda31f__pvd2ec7769@8": "FLOW-FIX: NEARMISS 11-30 22:3x: gen died on epyc13 only because the signed landing-child build receipts (tl-qcstav2 sta_cland w1081_e/w1574_e/w515_s_2/_3/w537_s_1/w632_e face_guard+land_slots+netlist+signoff) were absent there (new host); copied from epyc7, sha256 of 30 files equal; all 11 views resolve on all 6 build hosts; unchanged design",
+    "sle_st_a_v2__pv4242de79@6": "FLOW-FIX: NEARMISS 11-30 22:3x: gen died on epyc13 only because the signed landing-child build receipts (tl-qcstav2 sta_cland w1081_e/w1574_e/w515_s_2/_3/w537_s_1/w632_e face_guard+land_slots+netlist+signoff) were absent there (new host); copied from epyc7, sha256 of 30 files equal; all 11 views resolve on all 6 build hosts; unchanged design",
+    "slw_st_a_v1__clb036e152@6": "FLOW-FIX: NEARMISS 11-30 22:3x: gen died on epyc13 only because the signed landing-child build receipts (tl-qcstav2 sta_cland w1081_e/w1574_e/w515_s_2/_3/w537_s_1/w632_e face_guard+land_slots+netlist+signoff) were absent there (new host); copied from epyc7, sha256 of 30 files equal; all 11 views resolve on all 6 build hosts; unchanged design",
+    "slw_st_a_v1__clfc5867a6__pvdf8e5ca4@6": "FLOW-FIX: NEARMISS 11-30 22:3x: gen died on epyc13 only because the signed landing-child build receipts (tl-qcstav2 sta_cland w1081_e/w1574_e/w515_s_2/_3/w537_s_1/w632_e face_guard+land_slots+netlist+signoff) were absent there (new host); copied from epyc7, sha256 of 30 files equal; all 11 views resolve on all 6 build hosts; unchanged design",
+    "slw_st_a_v2__cl9f076a5c@4": "FLOW-FIX: NEARMISS 11-30 22:3x: gen died on epyc13 only because the signed landing-child build receipts (tl-qcstav2 sta_cland w1081_e/w1574_e/w515_s_2/_3/w537_s_1/w632_e face_guard+land_slots+netlist+signoff) were absent there (new host); copied from epyc7, sha256 of 30 files equal; all 11 views resolve on all 6 build hosts; unchanged design"
    },
    "gen_hosts": [
     "epyc8",
@@ -55291,7 +55298,14 @@
     "slw_hc0__cl1bc59e1c@3:fix=87c3b4b35edb",
     "slw_su_l1__cla2a78701@3:fix=87c3b4b35edb",
     "slw_su_l1__clcc9d0155@3:fix=87c3b4b35edb",
-    "cbn_q00__cld7bf7197@1:fix=e41514cf89b4"
+    "cbn_q00__cld7bf7197@1:fix=e41514cf89b4",
+    "sle_st_a_v1__cl989804f6__cl18eece69@6",
+    "sle_st_a_v2__pv30dda31f__pv88773f93@5",
+    "sle_st_a_v2__pv30dda31f__pvd2ec7769@8",
+    "sle_st_a_v2__pv4242de79@6",
+    "slw_st_a_v1__clb036e152@6",
+    "slw_st_a_v1__clfc5867a6__pvdf8e5ca4@6",
+    "slw_st_a_v2__cl9f076a5c@4"
    ],
    "bound_trees": [
     {
