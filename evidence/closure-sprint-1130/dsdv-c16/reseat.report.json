@@ -1,0 +1,2173 @@
+{
+ "dsdv_slice_c1x_C__t1 bus:leafdn_o1": {
+  "base_worst_um": 709.325,
+  "base_over405": 504,
+  "n_over_listed": 504,
+  "n_over": 504,
+  "rows_for_conn": 1,
+  "stations": 6,
+  "new_worst_um": 392.966,
+  "new_over405": 0,
+  "trials": 12,
+  "regs_um": [
+   [
+    497.12,
+    322.18
+   ],
+   [
+    332,
+    509.24
+   ],
+   [
+    252,
+    726.83
+   ],
+   [
+    252,
+    1034.98
+   ],
+   [
+    432.18,
+    1161.39
+   ],
+   [
+    728.66,
+    1224.72
+   ]
+  ],
+  "old": [
+   [
+    31.56,
+    322.431
+   ],
+   [
+    41.158,
+    609.398
+   ],
+   [
+    41.158,
+    896.366
+   ],
+   [
+    41.158,
+    1183.333
+   ],
+   [
+    284.579,
+    1226.88
+   ],
+   [
+    571.547,
+    1226.88
+   ]
+  ],
+  "worst_hop": "pin->s0"
+ },
+ "dsdv_slice_c1x_C__t1 bus:leafdn_o2": {
+  "base_worst_um": 408.184,
+  "base_over405": 25,
+  "n_over_listed": 93,
+  "n_over": 93,
+  "rows_for_conn": 1,
+  "stations": 2,
+  "new_worst_um": 397.802,
+  "new_over405": 0,
+  "trials": 8,
+  "regs_um": [
+   [
+    543.56,
+    2.16
+   ],
+   [
+    355.94,
+    2.16
+   ]
+  ],
+  "old": [
+   [
+    373.628,
+    225.059
+   ],
+   [
+    374.52,
+    66.057
+   ]
+  ],
+  "worst_hop": "pin->s0"
+ },
+ "dsdv_slice_c1x_C__t1 bus:leafdn_o3": {
+  "base_worst_um": 506.159,
+  "base_over405": 35,
+  "n_over_listed": 35,
+  "n_over": 35,
+  "rows_for_conn": 1,
+  "stations": 1,
+  "new_worst_um": 386.159,
+  "new_over405": 0,
+  "trials": 1,
+  "regs_um": [
+   [
+    329.655,
+    40.0
+   ]
+  ],
+  "old": [
+   [
+    249.655,
+    0.0
+   ]
+  ],
+  "worst_hop": "pin->s0"
+ },
+ "dsdv_slice_c1x_C__t1 bus:leafdn_o4": {
+  "base_worst_um": 538.933,
+  "base_over405": 595,
+  "n_over_listed": 595,
+  "n_over": 595,
+  "rows_for_conn": 1,
+  "stations": 2,
+  "new_worst_um": 340.147,
+  "new_over405": 0,
+  "trials": 2,
+  "regs_um": [
+   [
+    518.34,
+    59.06
+   ],
+   [
+    541.06,
+    49.08
+   ]
+  ],
+  "old": [
+   [
+    260.494,
+    0.0
+   ],
+   [
+    515.294,
+    0.0
+   ]
+  ],
+  "worst_hop": "s1->face"
+ },
+ "dsdv_slice_c1x_C__t3 bus:leafdn_o2": {
+  "base_worst_um": 681.243,
+  "base_over405": 504,
+  "n_over_listed": 504,
+  "n_over": 504,
+  "rows_for_conn": 1,
+  "stations": 7,
+  "new_worst_um": 398.356,
+  "new_over405": 0,
+  "trials": 7,
+  "regs_um": [
+   [
+    483.6,
+    341.09
+   ],
+   [
+    252,
+    504.53
+   ],
+   [
+    92,
+    688.62
+   ],
+   [
+    252,
+    906.32
+   ],
+   [
+    378.27,
+    1091.87
+   ],
+   [
+    489.41,
+    1224.72
+   ],
+   [
+    739.16,
+    1224.72
+   ]
+  ],
+  "old": [
+   [
+    31.56,
+    291.541
+   ],
+   [
+    41.158,
+    547.619
+   ],
+   [
+    41.158,
+    813.294
+   ],
+   [
+    41.158,
+    1078.97
+   ],
+   [
+    253.881,
+    1131.922
+   ],
+   [
+    424.599,
+    1226.88
+   ],
+   [
+    690.274,
+    1226.88
+   ]
+  ],
+  "worst_hop": "pin->s0"
+ },
+ "dsdv_slice_c1x_C__t3 bus:leafdn_o3": {
+  "base_worst_um": 490.044,
+  "base_over405": 595,
+  "n_over_listed": 595,
+  "n_over": 595,
+  "rows_for_conn": 1,
+  "stations": 2,
+  "new_worst_um": 291.264,
+  "new_over405": 0,
+  "trials": 2,
+  "regs_um": [
+   [
+    494.91,
+    59.06
+   ],
+   [
+    513.29,
+    2.16
+   ]
+  ],
+  "old": [
+   [
+    237.07,
+    0.0
+   ],
+   [
+    468.446,
+    0.0
+   ]
+  ],
+  "worst_hop": "s1->face"
+ },
+ "dsdv_slice_c1x_C__t4 bus:leafup_i3": {
+  "base_worst_um": 467.398,
+  "base_over405": 290,
+  "n_over_listed": 290,
+  "n_over": 290,
+  "rows_for_conn": 1,
+  "stations": 3,
+  "new_worst_um": 382.959,
+  "new_over405": 0,
+  "trials": 1,
+  "regs_um": [
+   [
+    388.842,
+    169.143
+   ],
+   [
+    388.842,
+    544.774
+   ],
+   [
+    468.842,
+    840.405
+   ]
+  ],
+  "old": [
+   [
+    388.842,
+    169.143
+   ],
+   [
+    388.842,
+    464.774
+   ],
+   [
+    388.842,
+    760.405
+   ]
+  ],
+  "worst_hop": "s2->pin"
+ },
+ "dsdv_slice_c1x_C__t4 bus:leafdn_o0": {
+  "base_worst_um": 502.284,
+  "base_over405": 35,
+  "n_over_listed": 35,
+  "n_over": 35,
+  "rows_for_conn": 1,
+  "stations": 1,
+  "new_worst_um": 382.284,
+  "new_over405": 0,
+  "trials": 1,
+  "regs_um": [
+   [
+    324.978,
+    1186.88
+   ]
+  ],
+  "old": [
+   [
+    244.978,
+    1226.88
+   ]
+  ],
+  "worst_hop": "pin->s0"
+ },
+ "dsdv_slice_c1x_C__t4 bus:leafdn_o2": {
+  "base_worst_um": 411.872,
+  "base_over405": 26,
+  "n_over_listed": 33,
+  "n_over": 33,
+  "rows_for_conn": 1,
+  "stations": 2,
+  "new_worst_um": 386.98,
+  "new_over405": 0,
+  "trials": 2,
+  "regs_um": [
+   [
+    524.988,
+    946.946
+   ],
+   [
+    550.09,
+    1218.24
+   ]
+  ],
+  "old": [
+   [
+    364.988,
+    946.946
+   ],
+   [
+    194.949,
+    1159.796
+   ]
+  ],
+  "worst_hop": "pin->s0"
+ },
+ "dsdv_slice_c1x_C__t4 bus:leafdn_o3": {
+  "base_worst_um": 700.242,
+  "base_over405": 504,
+  "n_over_listed": 504,
+  "n_over": 504,
+  "rows_for_conn": 1,
+  "stations": 5,
+  "new_worst_um": 389.472,
+  "new_over405": 0,
+  "trials": 6,
+  "regs_um": [
+   [
+    472,
+    891.61
+   ],
+   [
+    301.01,
+    682.62
+   ],
+   [
+    252,
+    343.27
+   ],
+   [
+    177.22,
+    42.16
+   ],
+   [
+    195.04,
+    2.16
+   ]
+  ],
+  "old": [
+   [
+    22.92,
+    906.2
+   ],
+   [
+    28.809,
+    655.718
+   ],
+   [
+    28.809,
+    399.348
+   ],
+   [
+    28.809,
+    142.977
+   ],
+   [
+    154.05,
+    11.847
+   ]
+  ],
+  "worst_hop": "pin->s0"
+ },
+ "dsdv_slice_c1x_C__t4 bus:leafdn_o4": {
+  "base_worst_um": 424.107,
+  "base_over405": 115,
+  "n_over_listed": 151,
+  "n_over": 151,
+  "rows_for_conn": 1,
+  "stations": 3,
+  "new_worst_um": 384.864,
+  "new_over405": 0,
+  "trials": 1,
+  "regs_um": [
+   [
+    365.88,
+    930.235
+   ],
+   [
+    298.862,
+    741.076
+   ],
+   [
+    221.081,
+    433.993
+   ]
+  ],
+  "old": [
+   [
+    365.88,
+    930.235
+   ],
+   [
+    298.862,
+    741.076
+   ],
+   [
+    221.081,
+    593.993
+   ]
+  ],
+  "worst_hop": "s1->s2"
+ },
+ "dsdv_slice_c1x_C__t4 bus:leafup_i4": {
+  "base_worst_um": 469.671,
+  "base_over405": 389,
+  "n_over_listed": 425,
+  "n_over": 425,
+  "rows_for_conn": 1,
+  "stations": 2,
+  "new_worst_um": 389.671,
+  "new_over405": 0,
+  "trials": 1,
+  "regs_um": [
+   [
+    321.287,
+    561.017
+   ],
+   [
+    388.842,
+    814.749
+   ]
+  ],
+  "old": [
+   [
+    241.287,
+    721.017
+   ],
+   [
+    388.842,
+    814.749
+   ]
+  ],
+  "worst_hop": "face->s0"
+ },
+ "dsdv_slice_c1x_C__t5 bus:leafdn_o1": {
+  "base_worst_um": 437.621,
+  "base_over405": 33,
+  "n_over_listed": 33,
+  "n_over": 33,
+  "rows_for_conn": 1,
+  "stations": 4,
+  "new_worst_um": 373.021,
+  "new_over405": 0,
+  "trials": 1,
+  "regs_um": [
+   [
+    468.95,
+    323.58
+   ],
+   [
+    378.16,
+    605.811
+   ],
+   [
+    388.95,
+    888.042
+   ],
+   [
+    459.508,
+    1099.715
+   ]
+  ],
+  "old": [
+   [
+    388.95,
+    323.58
+   ],
+   [
+    378.16,
+    605.811
+   ],
+   [
+    388.95,
+    888.042
+   ],
+   [
+    459.508,
+    1099.715
+   ]
+  ],
+  "worst_hop": "s0->s1"
+ },
+ "dsdv_slice_c1x_C__t5 bus:leafdn_o2": {
+  "base_worst_um": 707.569,
+  "base_over405": 504,
+  "n_over_listed": 504,
+  "n_over": 504,
+  "rows_for_conn": 1,
+  "stations": 6,
+  "new_worst_um": 379.116,
+  "new_over405": 0,
+  "trials": 6,
+  "regs_um": [
+   [
+    472,
+    333.45
+   ],
+   [
+    412,
+    573.1
+   ],
+   [
+    199.84,
+    723.64
+   ],
+   [
+    183.34,
+    1017.75
+   ],
+   [
+    486.26,
+    967.71
+   ],
+   [
+    719.5,
+    1106.35
+   ]
+  ],
+  "old": [
+   [
+    31.56,
+    320.499
+   ],
+   [
+    41.158,
+    605.533
+   ],
+   [
+    41.158,
+    900.166
+   ],
+   [
+    178.876,
+    1057.08
+   ],
+   [
+    303.709,
+    1226.88
+   ],
+   [
+    598.341,
+    1226.88
+   ]
+  ],
+  "worst_hop": "pin->s0"
+ },
+ "dsdv_slice_c1x_C__t5 bus:leafdn_o4": {
+  "base_worst_um": 687.154,
+  "base_over405": 504,
+  "n_over_listed": 504,
+  "n_over": 504,
+  "rows_for_conn": 1,
+  "stations": 7,
+  "new_worst_um": 393.75,
+  "new_over405": 0,
+  "trials": 7,
+  "regs_um": [
+   [
+    483.6,
+    327.59
+   ],
+   [
+    292,
+    517.53
+   ],
+   [
+    92,
+    708.13
+   ],
+   [
+    252,
+    932.33
+   ],
+   [
+    353.36,
+    1224.72
+   ],
+   [
+    672.49,
+    1224.72
+   ],
+   [
+    780.3,
+    1220.72
+   ]
+  ],
+  "old": [
+   [
+    31.56,
+    298.043
+   ],
+   [
+    41.158,
+    560.621
+   ],
+   [
+    41.158,
+    832.798
+   ],
+   [
+    41.158,
+    1104.975
+   ],
+   [
+    288.553,
+    1140.356
+   ],
+   [
+    463.606,
+    1226.88
+   ],
+   [
+    735.782,
+    1226.88
+   ]
+  ],
+  "worst_hop": "s3->s4"
+ },
+ "dsdv_slice_c1x_C__t5 bus:leafup_i4": {
+  "base_worst_um": 531.009,
+  "base_over405": 290,
+  "n_over_listed": 302,
+  "n_over": 302,
+  "rows_for_conn": 1,
+  "stations": 6,
+  "new_worst_um": 379.0,
+  "new_over405": 0,
+  "trials": 1,
+  "regs_um": [
+   [
+    902.0,
+    1215.0
+   ],
+   [
+    576.0,
+    1203.0
+   ],
+   [
+    410.0,
+    1190.0
+   ],
+   [
+    410.0,
+    811.0
+   ],
+   [
+    410.0,
+    621.5
+   ],
+   [
+    410.0,
+    432.0
+   ]
+  ],
+  "old": [
+   [
+    742.0,
+    1215.0
+   ],
+   [
+    576.0,
+    1203.0
+   ],
+   [
+    410.0,
+    1190.0
+   ],
+   [
+    410.0,
+    811.0
+   ],
+   [
+    410.0,
+    621.5
+   ],
+   [
+    410.0,
+    432.0
+   ]
+  ],
+  "worst_hop": "s2->s3"
+ },
+ "dsdv_slice_c1x_C__t7 bus:leafup_i3": {
+  "base_worst_um": 454.465,
+  "base_over405": 99,
+  "n_over_listed": 99,
+  "n_over": 99,
+  "rows_for_conn": 0,
+  "stations": 0,
+  "skip": "multiple station rows"
+ },
+ "dsdv_slice_c1x_C__t7 bus:leafdn_o1": {
+  "base_worst_um": 415.629,
+  "base_over405": 33,
+  "n_over_listed": 33,
+  "n_over": 33,
+  "rows_for_conn": 1,
+  "stations": 4,
+  "new_worst_um": 367.38,
+  "new_over405": 0,
+  "trials": 2,
+  "regs_um": [
+   [
+    472.68,
+    320.58
+   ],
+   [
+    313.71,
+    528.99
+   ],
+   [
+    299.03,
+    771.73
+   ],
+   [
+    397.87,
+    1017.29
+   ]
+  ],
+  "old": [
+   [
+    388.95,
+    299.388
+   ],
+   [
+    378.16,
+    557.427
+   ],
+   [
+    378.16,
+    815.466
+   ],
+   [
+    453.46,
+    1008.995
+   ]
+  ],
+  "worst_hop": "s0->s1"
+ },
+ "dsdv_slice_c1x_C__t7 bus:leafdn_o2": {
+  "base_worst_um": 684.507,
+  "base_over405": 504,
+  "n_over_listed": 504,
+  "n_over": 504,
+  "rows_for_conn": 1,
+  "stations": 8,
+  "new_worst_um": 398.63,
+  "new_over405": 0,
+  "trials": 7,
+  "regs_um": [
+   [
+    483.6,
+    324.68
+   ],
+   [
+    252,
+    491.71
+   ],
+   [
+    252,
+    699.39
+   ],
+   [
+    193.04,
+    1025.78
+   ],
+   [
+    288.38,
+    1224.72
+   ],
+   [
+    495.03,
+    1224.72
+   ],
+   [
+    759.92,
+    1220.72
+   ],
+   [
+    965.0,
+    1224.72
+   ]
+  ],
+  "old": [
+   [
+    31.56,
+    295.131
+   ],
+   [
+    41.158,
+    554.799
+   ],
+   [
+    41.158,
+    824.064
+   ],
+   [
+    68.655,
+    1065.832
+   ],
+   [
+    223.566,
+    1180.187
+   ],
+   [
+    446.138,
+    1226.88
+   ],
+   [
+    715.403,
+    1226.88
+   ],
+   [
+    984.669,
+    1226.88
+   ]
+  ],
+  "worst_hop": "s0->s1"
+ },
+ "dsdv_slice_c1x_C__t7 bus:leafdn_o4": {
+  "base_worst_um": 435.81,
+  "base_over405": 313,
+  "n_over_listed": 374,
+  "n_over": 374,
+  "rows_for_conn": 1,
+  "stations": 2,
+  "new_worst_um": 397.024,
+  "new_over405": 0,
+  "trials": 2,
+  "regs_um": [
+   [
+    306.5,
+    59.06
+   ],
+   [
+    456.46,
+    2.16
+   ]
+  ],
+  "old": [
+   [
+    208.654,
+    0.0
+   ],
+   [
+    411.614,
+    0.0
+   ]
+  ],
+  "worst_hop": "s1->face"
+ },
+ "dsdv_slice_c1x_C__t9 bus:leafdn_o0": {
+  "base_worst_um": 971.786,
+  "base_over405": 504,
+  "n_over_listed": 504,
+  "n_over": 504,
+  "rows_for_conn": 1,
+  "stations": 3,
+  "new_worst_um": 393.687,
+  "new_over405": 0,
+  "trials": 1,
+  "regs_um": [
+   [
+    523.589,
+    331.24
+   ],
+   [
+    523.589,
+    694.782
+   ],
+   [
+    523.589,
+    1018.323
+   ]
+  ],
+  "old": [
+   [
+    203.589,
+    691.24
+   ],
+   [
+    203.589,
+    934.782
+   ],
+   [
+    203.589,
+    1178.323
+   ]
+  ],
+  "worst_hop": "pin->s0"
+ },
+ "dsdv_slice_c1x_C__t9 bus:leafdn_o1": {
+  "base_worst_um": 978.123,
+  "base_over405": 504,
+  "n_over_listed": 504,
+  "n_over": 504,
+  "rows_for_conn": 1,
+  "stations": 4,
+  "new_worst_um": 392.354,
+  "new_over405": 0,
+  "trials": 4,
+  "regs_um": [
+   [
+    501.97,
+    351.47
+   ],
+   [
+    332,
+    559.91
+   ],
+   [
+    322.16,
+    847.16
+   ],
+   [
+    349.94,
+    1205.85
+   ]
+  ],
+  "old": [
+   [
+    203.589,
+    698.211
+   ],
+   [
+    203.589,
+    948.725
+   ],
+   [
+    203.589,
+    1199.238
+   ],
+   [
+    426.461,
+    1226.88
+   ]
+  ],
+  "worst_hop": "pin->s0"
+ },
+ "dsdv_slice_c1x_C__t9 bus:leafdn_o2": {
+  "base_worst_um": 715.751,
+  "base_over405": 504,
+  "n_over_listed": 504,
+  "n_over": 504,
+  "rows_for_conn": 1,
+  "stations": 7,
+  "new_worst_um": 387.886,
+  "new_over405": 0,
+  "trials": 7,
+  "regs_um": [
+   [
+    507.37,
+    341.41
+   ],
+   [
+    343.11,
+    545.35
+   ],
+   [
+    92,
+    642.55
+   ],
+   [
+    92,
+    949.92
+   ],
+   [
+    280.82,
+    1106.65
+   ],
+   [
+    449.43,
+    1224.72
+   ],
+   [
+    715.97,
+    1224.72
+   ]
+  ],
+  "old": [
+   [
+    31.56,
+    294.939
+   ],
+   [
+    37.449,
+    554.24
+   ],
+   [
+    37.449,
+    819.43
+   ],
+   [
+    37.449,
+    1084.62
+   ],
+   [
+    252.702,
+    1134.558
+   ],
+   [
+    425.57,
+    1226.88
+   ],
+   [
+    690.76,
+    1226.88
+   ]
+  ],
+  "worst_hop": "pin->s0"
+ },
+ "dsdv_slice_c1x_C__t9 bus:leafdn_o3": {
+  "base_worst_um": 472.773,
+  "base_over405": 595,
+  "n_over_listed": 595,
+  "n_over": 595,
+  "rows_for_conn": 1,
+  "stations": 2,
+  "new_worst_um": 273.988,
+  "new_over405": 0,
+  "trials": 2,
+  "regs_um": [
+   [
+    515.75,
+    59.06
+   ],
+   [
+    524.28,
+    2.16
+   ]
+  ],
+  "old": [
+   [
+    257.905,
+    0.0
+   ],
+   [
+    479.44,
+    34.56
+   ]
+  ],
+  "worst_hop": "s1->face"
+ },
+ "dsdv_slice_c1x_C__t9 bus:leafdn_o4": {
+  "base_worst_um": 461.938,
+  "base_over405": 35,
+  "n_over_listed": 35,
+  "n_over": 35,
+  "rows_for_conn": 1,
+  "stations": 3,
+  "new_worst_um": 301.938,
+  "new_over405": 0,
+  "trials": 1,
+  "regs_um": [
+   [
+    455.952,
+    32.572
+   ],
+   [
+    518.817,
+    0.0
+   ],
+   [
+    777.319,
+    0.0
+   ]
+  ],
+  "old": [
+   [
+    295.952,
+    32.572
+   ],
+   [
+    518.817,
+    0.0
+   ],
+   [
+    777.319,
+    0.0
+   ]
+  ],
+  "worst_hop": "pin->s0"
+ },
+ "dsdv_slice_kv512_C__t1 bus:leafup_i0": {
+  "base_worst_um": 433.994,
+  "base_over405": 98,
+  "n_over_listed": 98,
+  "n_over": 98,
+  "rows_for_conn": 0,
+  "stations": 0,
+  "skip": "multiple station rows"
+ },
+ "dsdv_slice_kv512_C__t1 bus:leafup_i3": {
+  "base_worst_um": 416.308,
+  "base_over405": 60,
+  "n_over_listed": 86,
+  "n_over": 86,
+  "rows_for_conn": 1,
+  "stations": 4,
+  "new_worst_um": 350.202,
+  "new_over405": 0,
+  "trials": 1,
+  "regs_um": [
+   [
+    395.511,
+    102.879
+   ],
+   [
+    395.511,
+    373.081
+   ],
+   [
+    395.511,
+    643.284
+   ],
+   [
+    475.511,
+    913.486
+   ]
+  ],
+  "old": [
+   [
+    395.511,
+    102.879
+   ],
+   [
+    395.511,
+    373.081
+   ],
+   [
+    395.511,
+    643.284
+   ],
+   [
+    395.511,
+    913.486
+   ]
+  ],
+  "worst_hop": "s2->s3"
+ },
+ "dsdv_slice_kv512_C__t1 bus:leafdn_o0": {
+  "base_worst_um": 452.534,
+  "base_over405": 508,
+  "n_over_listed": 572,
+  "n_over": 572,
+  "rows_for_conn": 1,
+  "stations": 2,
+  "new_worst_um": 364.814,
+  "new_over405": 0,
+  "trials": 2,
+  "regs_um": [
+   [
+    494.52,
+    979.311
+   ],
+   [
+    497.38,
+    1244.16
+   ]
+  ],
+  "old": [
+   [
+    374.52,
+    939.311
+   ],
+   [
+    222.243,
+    1185.716
+   ]
+  ],
+  "worst_hop": "pin->s0"
+ },
+ "dsdv_slice_kv512_C__t1 bus:leafdn_o1": {
+  "base_worst_um": 932.364,
+  "base_over405": 594,
+  "n_over_listed": 594,
+  "n_over": 594,
+  "rows_for_conn": 1,
+  "stations": 8,
+  "new_worst_um": 398.044,
+  "new_over405": 0,
+  "trials": 1,
+  "regs_um": [
+   [
+    718.733,
+    926.996
+   ],
+   [
+    373.628,
+    878.267
+   ],
+   [
+    373.178,
+    1016.905
+   ],
+   [
+    373.628,
+    1024.894
+   ],
+   [
+    242.078,
+    1185.716
+   ],
+   [
+    325.531,
+    1219.618
+   ],
+   [
+    464.619,
+    1219.618
+   ],
+   [
+    556.446,
+    1206.88
+   ]
+  ],
+  "old": [
+   [
+    344.413,
+    766.996
+   ],
+   [
+    373.628,
+    878.267
+   ],
+   [
+    373.178,
+    1016.905
+   ],
+   [
+    373.628,
+    1024.894
+   ],
+   [
+    242.078,
+    1185.716
+   ],
+   [
+    325.531,
+    1219.618
+   ],
+   [
+    464.619,
+    1219.618
+   ],
+   [
+    596.446,
+    1226.88
+   ]
+  ],
+  "worst_hop": "s7->face"
+ },
+ "dsdv_slice_kv512_C__t1 bus:leafdn_o2": {
+  "base_worst_um": 840.579,
+  "base_over405": 594,
+  "n_over_listed": 594,
+  "n_over": 594,
+  "rows_for_conn": 1,
+  "stations": 3,
+  "new_worst_um": 394.094,
+  "new_over405": 0,
+  "trials": 2,
+  "regs_um": [
+   [
+    672.73,
+    1264.78
+   ],
+   [
+    530.33,
+    1275.96
+   ],
+   [
+    555.37,
+    1215.45
+   ]
+  ],
+  "old": [
+   [
+    294.886,
+    1185.716
+   ],
+   [
+    504.558,
+    1226.88
+   ],
+   [
+    758.286,
+    1226.88
+   ]
+  ],
+  "worst_hop": "pin->s0"
+ },
+ "dsdv_slice_kv512_C__t1 bus:leafdn_o3": {
+  "base_worst_um": 790.581,
+  "base_over405": 504,
+  "n_over_listed": 504,
+  "n_over": 504,
+  "rows_for_conn": 1,
+  "stations": 6,
+  "new_worst_um": 397.86,
+  "new_over405": 0,
+  "trials": 6,
+  "regs_um": [
+   [
+    516.32,
+    896.18
+   ],
+   [
+    357.67,
+    656.97
+   ],
+   [
+    302,
+    318.01
+   ],
+   [
+    239.57,
+    12.16
+   ],
+   [
+    287.25,
+    20.86
+   ],
+   [
+    425.7,
+    2.16
+   ]
+  ],
+  "old": [
+   [
+    31.56,
+    926.445
+   ],
+   [
+    41.158,
+    670.067
+   ],
+   [
+    41.158,
+    404.09
+   ],
+   [
+    41.158,
+    138.114
+   ],
+   [
+    246.261,
+    77.24
+   ],
+   [
+    434.997,
+    0.0
+   ]
+  ],
+  "worst_hop": "s0->s1"
+ },
+ "dsdv_slice_kv512_C__t1 bus:leafdn_o4": {
+  "base_worst_um": 798.925,
+  "base_over405": 504,
+  "n_over_listed": 504,
+  "n_over": 504,
+  "rows_for_conn": 1,
+  "stations": 7,
+  "new_worst_um": 398.489,
+  "new_over405": 0,
+  "trials": 5,
+  "regs_um": [
+   [
+    516.86,
+    893.84
+   ],
+   [
+    292,
+    727.09
+   ],
+   [
+    252,
+    395.81
+   ],
+   [
+    252,
+    123.66
+   ],
+   [
+    349.25,
+    162.16
+   ],
+   [
+    587.09,
+    237.29
+   ],
+   [
+    860.88,
+    158.98
+   ]
+  ],
+  "old": [
+   [
+    31.56,
+    918.101
+   ],
+   [
+    41.158,
+    653.377
+   ],
+   [
+    41.158,
+    379.055
+   ],
+   [
+    41.158,
+    104.734
+   ],
+   [
+    305.882,
+    95.137
+   ],
+   [
+    485.067,
+    0.0
+   ],
+   [
+    759.389,
+    0.0
+   ]
+  ],
+  "worst_hop": "pin->s0"
+ },
+ "dsdv_slice_lepe_mu_C__t1 bus:leafup_i1": {
+  "base_worst_um": 407.115,
+  "base_over405": 26,
+  "n_over_listed": 133,
+  "n_over": 133,
+  "rows_for_conn": 1,
+  "stations": 1,
+  "new_worst_um": 311.431,
+  "new_over405": 0,
+  "trials": 2,
+  "regs_um": [
+   [
+    658.61,
+    1224.72
+   ]
+  ],
+  "old": [
+   [
+    560.766,
+    1226.88
+   ]
+  ],
+  "worst_hop": "face->s0"
+ },
+ "dsdv_slice_lepe_mu_C__t1 bus:leafup_i3": {
+  "base_worst_um": 508.438,
+  "base_over405": 290,
+  "n_over_listed": 290,
+  "n_over": 290,
+  "rows_for_conn": 1,
+  "stations": 3,
+  "new_worst_um": 389.39,
+  "new_over405": 0,
+  "trials": 2,
+  "regs_um": [
+   [
+    335.32,
+    217.41
+   ],
+   [
+    423.25,
+    500.9
+   ],
+   [
+    488.44,
+    825.1
+   ]
+  ],
+  "old": [
+   [
+    397.482,
+    158.343
+   ],
+   [
+    397.482,
+    451.814
+   ],
+   [
+    397.482,
+    745.285
+   ]
+  ],
+  "worst_hop": "s1->s2"
+ },
+ "dsdv_slice_lepe_mu_C__t1 bus:leafdn_o0": {
+  "base_worst_um": 436.107,
+  "base_over405": 33,
+  "n_over_listed": 33,
+  "n_over": 33,
+  "rows_for_conn": 1,
+  "stations": 4,
+  "new_worst_um": 362.69,
+  "new_over405": 0,
+  "trials": 3,
+  "regs_um": [
+   [
+    494.98,
+    960.12
+   ],
+   [
+    356.89,
+    1184.72
+   ],
+   [
+    357.02,
+    1224.72
+   ],
+   [
+    646.5,
+    1184.09
+   ]
+  ],
+  "old": [
+   [
+    390.908,
+    972.538
+   ],
+   [
+    226.003,
+    1178.04
+   ],
+   [
+    436.638,
+    1178.04
+   ],
+   [
+    598.434,
+    1226.88
+   ]
+  ],
+  "worst_hop": "s0->s1"
+ },
+ "dsdv_slice_lepe_mu_C__t1 bus:leafdn_o1": {
+  "base_worst_um": 425.133,
+  "base_over405": 33,
+  "n_over_listed": 33,
+  "n_over": 33,
+  "rows_for_conn": 1,
+  "stations": 5,
+  "new_worst_um": 341.83,
+  "new_over405": 0,
+  "trials": 1,
+  "regs_um": [
+   [
+    550.908,
+    983.512
+   ],
+   [
+    407.951,
+    1178.04
+   ],
+   [
+    420.721,
+    1226.88
+   ],
+   [
+    642.33,
+    1226.88
+   ],
+   [
+    863.94,
+    1226.88
+   ]
+  ],
+  "old": [
+   [
+    390.908,
+    983.512
+   ],
+   [
+    247.951,
+    1178.04
+   ],
+   [
+    420.721,
+    1226.88
+   ],
+   [
+    642.33,
+    1226.88
+   ],
+   [
+    863.94,
+    1226.88
+   ]
+  ],
+  "worst_hop": "pin->s0"
+ },
+ "dsdv_slice_lepe_mu_C__t1 bus:leafdn_o2": {
+  "base_worst_um": 439.38,
+  "base_over405": 35,
+  "n_over_listed": 35,
+  "n_over": 35,
+  "rows_for_conn": 1,
+  "stations": 3,
+  "new_worst_um": 367.923,
+  "new_over405": 0,
+  "trials": 1,
+  "regs_um": [
+   [
+    382.442,
+    1186.88
+   ],
+   [
+    683.073,
+    1226.88
+   ],
+   [
+    1023.703,
+    1226.88
+   ]
+  ],
+  "old": [
+   [
+    342.442,
+    1226.88
+   ],
+   [
+    683.073,
+    1226.88
+   ],
+   [
+    1023.703,
+    1226.88
+   ]
+  ],
+  "worst_hop": "s2->face"
+ },
+ "dsdv_slice_lepe_mu_C__t1 bus:leafdn_o3": {
+  "base_worst_um": 927.645,
+  "base_over405": 504,
+  "n_over_listed": 504,
+  "n_over": 504,
+  "rows_for_conn": 1,
+  "stations": 3,
+  "new_worst_um": 395.643,
+  "new_over405": 0,
+  "trials": 2,
+  "regs_um": [
+   [
+    502,
+    901.87
+   ],
+   [
+    431.81,
+    578.33
+   ],
+   [
+    379.63,
+    242.16
+   ]
+  ],
+  "old": [
+   [
+    49.033,
+    782.053
+   ],
+   [
+    54.729,
+    389.757
+   ],
+   [
+    95.038,
+    32.074
+   ]
+  ],
+  "worst_hop": "pin->s0"
+ },
+ "dsdv_slice_lepe_mu_C__t1 bus:leafdn_o4": {
+  "base_worst_um": 895.027,
+  "base_over405": 504,
+  "n_over_listed": 504,
+  "n_over": 504,
+  "rows_for_conn": 1,
+  "stations": 4,
+  "new_worst_um": 395.15,
+  "new_over405": 0,
+  "trials": 3,
+  "regs_um": [
+   [
+    497.15,
+    911.45
+   ],
+   [
+    412,
+    604.59
+   ],
+   [
+    391.34,
+    230.1
+   ],
+   [
+    495.38,
+    2.16
+   ]
+  ],
+  "old": [
+   [
+    48.84,
+    814.721
+   ],
+   [
+    54.729,
+    455.479
+   ],
+   [
+    54.729,
+    96.238
+   ],
+   [
+    317.732,
+    0.0
+   ]
+  ],
+  "worst_hop": "s1->s2"
+ },
+ "dsdv_slice_lepw_mu_C__t1 bus:leafup_i3": {
+  "base_worst_um": 454.465,
+  "base_over405": 99,
+  "n_over_listed": 99,
+  "n_over": 99,
+  "rows_for_conn": 0,
+  "stations": 0,
+  "skip": "multiple station rows"
+ },
+ "dsdv_slice_lepw_mu_C__t1 bus:leafdn_o0": {
+  "base_worst_um": 520.282,
+  "base_over405": 33,
+  "n_over_listed": 33,
+  "n_over": 33,
+  "rows_for_conn": 1,
+  "stations": 4,
+  "new_worst_um": 391.93,
+  "new_over405": 0,
+  "trials": 1,
+  "regs_um": [
+   [
+    488.95,
+    322.479
+   ],
+   [
+    458.15,
+    683.609
+   ],
+   [
+    388.95,
+    1004.74
+   ],
+   [
+    487.94,
+    1226.88
+   ]
+  ],
+  "old": [
+   [
+    388.95,
+    362.479
+   ],
+   [
+    378.15,
+    683.609
+   ],
+   [
+    388.95,
+    1004.74
+   ],
+   [
+    487.94,
+    1226.88
+   ]
+  ],
+  "worst_hop": "s0->s1"
+ },
+ "dsdv_slice_lepw_mu_C__t1 bus:leafdn_o1": {
+  "base_worst_um": 575.578,
+  "base_over405": 34,
+  "n_over_listed": 70,
+  "n_over": 70,
+  "rows_for_conn": 1,
+  "stations": 4,
+  "new_worst_um": 391.83,
+  "new_over405": 0,
+  "trials": 3,
+  "regs_um": [
+   [
+    497.31,
+    296.96
+   ],
+   [
+    545.55,
+    637.39
+   ],
+   [
+    597.68,
+    977.09
+   ],
+   [
+    745.14,
+    1209.74
+   ]
+  ],
+  "old": [
+   [
+    388.95,
+    417.775
+   ],
+   [
+    388.95,
+    794.201
+   ],
+   [
+    388.95,
+    1170.628
+   ],
+   [
+    709.124,
+    1226.88
+   ]
+  ],
+  "worst_hop": "s1->s2"
+ },
+ "dsdv_slice_lepw_mu_C__t1 bus:leafdn_o2": {
+  "base_worst_um": 852.518,
+  "base_over405": 504,
+  "n_over_listed": 504,
+  "n_over": 504,
+  "rows_for_conn": 1,
+  "stations": 6,
+  "new_worst_um": 390.41,
+  "new_over405": 0,
+  "trials": 3,
+  "regs_um": [
+   [
+    492,
+    318.0
+   ],
+   [
+    492,
+    689.65
+   ],
+   [
+    332,
+    920.06
+   ],
+   [
+    469.83,
+    1144.72
+   ],
+   [
+    810.76,
+    1130.26
+   ],
+   [
+    1052.82,
+    1207.66
+   ]
+  ],
+  "old": [
+   [
+    31.56,
+    394.691
+   ],
+   [
+    41.158,
+    753.918
+   ],
+   [
+    41.158,
+    1113.146
+   ],
+   [
+    286.652,
+    1226.88
+   ],
+   [
+    645.879,
+    1226.88
+   ],
+   [
+    1005.107,
+    1226.88
+   ]
+  ],
+  "worst_hop": "s1->s2"
+ },
+ "dsdv_slice_lepw_mu_C__t1 bus:leafdn_o4": {
+  "base_worst_um": 445.767,
+  "base_over405": 35,
+  "n_over_listed": 35,
+  "n_over": 35,
+  "rows_for_conn": 1,
+  "stations": 1,
+  "new_worst_um": 365.767,
+  "new_over405": 0,
+  "trials": 1,
+  "regs_um": [
+   [
+    350.135,
+    40.0
+   ]
+  ],
+  "old": [
+   [
+    310.135,
+    0.0
+   ]
+  ],
+  "worst_hop": "pin->s0"
+ },
+ "dsdv_slice_lepw_mus_C__t1 bus:leafup_i2": {
+  "base_worst_um": 408.497,
+  "base_over405": 48,
+  "n_over_listed": 150,
+  "n_over": 150,
+  "rows_for_conn": 1,
+  "stations": 3,
+  "new_worst_um": 398.497,
+  "new_over405": 0,
+  "trials": 1,
+  "regs_um": [
+   [
+    405.511,
+    1198.338
+   ],
+   [
+    395.511,
+    810.474
+   ],
+   [
+    395.511,
+    422.609
+   ]
+  ],
+  "old": [
+   [
+    395.511,
+    1198.338
+   ],
+   [
+    395.511,
+    810.474
+   ],
+   [
+    395.511,
+    422.609
+   ]
+  ],
+  "worst_hop": "face->s0"
+ },
+ "dsdv_slice_lepw_mus_C__t1 bus:leafdn_o0": {
+  "base_worst_um": 431.982,
+  "base_over405": 77,
+  "n_over_listed": 97,
+  "n_over": 97,
+  "rows_for_conn": 1,
+  "stations": 3,
+  "new_worst_um": 394.519,
+  "new_over405": 0,
+  "trials": 1,
+  "regs_um": [
+   [
+    484.037,
+    329.266
+   ],
+   [
+    464.037,
+    703.785
+   ],
+   [
+    484.037,
+    1038.303
+   ]
+  ],
+  "old": [
+   [
+    484.037,
+    369.266
+   ],
+   [
+    464.037,
+    703.785
+   ],
+   [
+    484.037,
+    1038.303
+   ]
+  ],
+  "worst_hop": "s0->s1"
+ },
+ "dsdv_slice_lepw_mus_C__t1 bus:leafdn_o1": {
+  "base_worst_um": 551.941,
+  "base_over405": 33,
+  "n_over_listed": 33,
+  "n_over": 33,
+  "rows_for_conn": 1,
+  "stations": 3,
+  "new_worst_um": 398.55,
+  "new_over405": 0,
+  "trials": 2,
+  "regs_um": [
+   [
+    472.68,
+    315.33
+   ],
+   [
+    473.7,
+    698.48
+   ],
+   [
+    463.14,
+    1086.47
+   ]
+  ],
+  "old": [
+   [
+    388.95,
+    394.138
+   ],
+   [
+    378.15,
+    746.926
+   ],
+   [
+    388.95,
+    1099.715
+   ]
+  ],
+  "worst_hop": "s1->s2"
+ },
+ "dsdv_slice_lepw_mus_C__t1 bus:leafdn_o2": {
+  "base_worst_um": 833.829,
+  "base_over405": 504,
+  "n_over_listed": 504,
+  "n_over": 504,
+  "rows_for_conn": 1,
+  "stations": 5,
+  "new_worst_um": 377.79,
+  "new_over405": 0,
+  "trials": 6,
+  "regs_um": [
+   [
+    492,
+    304.45
+   ],
+   [
+    412,
+    554.43
+   ],
+   [
+    412,
+    932.22
+   ],
+   [
+    391.76,
+    1224.72
+   ],
+   [
+    645.21,
+    1224.72
+   ]
+  ],
+  "old": [
+   [
+    31.56,
+    376.002
+   ],
+   [
+    41.158,
+    716.541
+   ],
+   [
+    41.158,
+    1057.08
+   ],
+   [
+    211.897,
+    1226.88
+   ],
+   [
+    552.435,
+    1226.88
+   ]
+  ],
+  "worst_hop": "s1->s2"
+ },
+ "dsdv_slice_lepw_mus_C__t1 bus:leafdn_o3": {
+  "base_worst_um": 482.327,
+  "base_over405": 59,
+  "n_over_listed": 68,
+  "n_over": 68,
+  "rows_for_conn": 1,
+  "stations": 2,
+  "new_worst_um": 362.327,
+  "new_over405": 0,
+  "trials": 1,
+  "regs_um": [
+   [
+    353.487,
+    40.0
+   ],
+   [
+    541.278,
+    0.0
+   ]
+  ],
+  "old": [
+   [
+    273.487,
+    0.0
+   ],
+   [
+    541.278,
+    0.0
+   ]
+  ],
+  "worst_hop": "pin->s0"
+ }
+}
