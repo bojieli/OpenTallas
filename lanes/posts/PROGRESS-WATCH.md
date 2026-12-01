@@ -766,3 +766,4 @@
 - 2026-12-01 00:36 PST ALERT NO-ADVANCE qwen_kvsys: 4 item(s) with 2+ attempts in 6 h ending on the same failing stage with an unchanged input digest (kv3_head_eighth_e2__v022fbf675862 x2@gen, kv3_head_eighth_e2__vee578a2521c9 x2@gen, ot_qwen_tp8_pv_join_t__v5ebb1b850396 x2@gen)
 - 2026-12-01 00:57 PST ALERT STUCK-STATE qwen_kvsys: 1 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. kv3_sys_SD_v1, 2026-11-30 22:54)
 - 2026-12-01 02:03 PST ALERT STUCK-STATE qwen_kvsys: 1 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. kv3_sys_SD_v1, 2026-11-30 22:54)
+- 2026-12-01 03:04 PST ALERT NO-ADVANCE qwen_kvsys: 5 item(s) with 2+ attempts in 6 h ending on the same failing stage with an unchanged input digest (kv3_head_eighth_e2__v022fbf675862 x2@gen, kv3_head_eighth_e2__vee578a2521c9 x2@gen, ot_qwen_tp8_pv_join_t__v5ebb1b850396 x2@gen)
