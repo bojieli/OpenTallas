@@ -539,6 +539,25 @@ def admission_bundle_paths(out, canon, now=None, hours=None, pattern="/srv/opent
             pass
 
 
+def release_input_paths(out, canon, suite=None):
+    """DISK 12-01 (ot-auto-retire removed the idle frozen LEC kit rt-qualify/inputs on epyc2 and broke runtime promotion): every scratch path the release
+    qualification suite (tools/release/flow_suite.json) reads is protected for as long as the suite names it, plus the frozen-input root itself.  -> number added"""
+    suite = suite or os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "release", "flow_suite.json")
+    found = {"/srv/opentallas-scratch2/claude/rt-qualify/inputs"}
+    try:
+        with open(suite, errors="replace") as f:
+            txt = f.read()
+    except OSError:
+        txt = ""
+    for m in RX.finditer(txt):
+        t = m.group().rstrip("/.-")
+        if t.count("/") >= 5 and "/rt-qualify/work" not in t:
+            found.add(t)
+    for t in found:
+        out.add(canon(t))
+    return len(found)
+
+
 def main(argv):
     coord, outp, markers = argv[1], argv[2], argv[3:] or [os.path.join(argv[1], "lanes/handoff"), os.path.join(argv[1], "state")]
     here = os.path.dirname(os.path.realpath(__file__))
@@ -559,6 +578,7 @@ def main(argv):
     plan_ref_paths(cfg, s, g.canon, coord=coord)
     hub_lease_paths(s, g.canon)
     admission_bundle_paths(s, g.canon)
+    release_input_paths(s, g.canon)
     s |= live                                          # FLOW-OPS-1300 item 13: attempts of live / queued rows, listed exactly
     prov_cache_paths(os.environ.get("OT_PROV_PATHS_CACHE", PROV_CACHE), s, g.canon)
     post_trees(os.path.join(coord, "lanes/COORD-REVIEW-QUEUE.md"), s, g.canon)
