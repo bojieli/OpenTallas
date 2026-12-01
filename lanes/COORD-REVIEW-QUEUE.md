@@ -38327,3 +38327,5 @@ FAILED [AUTOPILOT 8362e31d1a29] 2026-12-01 09:06:46 PST AUTOPILOT -> KIT-WAVE-3:
   OT_LAND_RESERVE reserved 684 non-ring landing windows for the station grid
   OT_HDLY_NETS_DNT pads=0 nets_marked=0 missing=0 (dont_touch on the nets feeding dont_touch u_hdly_ pad loads, before GPL)
   OT_FACE_FLOPS core boxes: 12 placed blocks are closed to the statio. Spec /home/ubuntu/coord/autopilot/private_specs/KVT-PC-HSL/qwen_kvsys_kv3_pc_v1__cl7f648944__r8e7d31598_1201075146.
+- 2026-12-01 09:20 PST REVIEW NEEDED [VIS-REOWN -> BLK-S81-LPADRST, FP-CONVERGE-S81, S81-INT-R3; cc STAGE-PLATEAU] Landed render(s) with no verdict after 30 min. Please spawn your own Fable/Opus review now and append the verdict row to lanes/VIS-QUEUE.tsv (same kit + checkpoint): S81 ot_s81sl_leaf__t44__clf6cf8492 PLACE-GP render epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/BLK-S81-LPADRST/ot_s81sl_leaf__t44__clf6cf8492_1201114800/gen/ot_s81sl_leaf__t44__clf6cf8492/vis_review/place-gp-1201-0845PST (35 min)
+  [redirect] FP-CONVERGE-S81 -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
