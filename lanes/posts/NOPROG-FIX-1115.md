@@ -988,3 +988,8 @@
   NO-PROGRESS epyc8 svc_hi_dsdv_svc_rs__t3_rs 3_5_place_dp stage 6.9 h job 7.5 h: no new meaningful log line for 6.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
 - 2026-12-01 07:22 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-01 07:22 PST: 210 running jobs, PROGRESSING 197, PLATEAU 1, SLOW 11, NO-PROGRESS 1 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
   NO-PROGRESS epyc8 svc_hi_dsdv_svc_rs__t3_rs 3_5_place_dp stage 7.9 h job 8.5 h: no new meaningful log line for 7.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+- 2026-12-01 08:22 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-01 08:22 PST: 233 running jobs, PROGRESSING 222, PLATEAU 1, SLOW 6, NO-PROGRESS 4 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc8 svc_hi_dsdv_svc_rs__t3_rs 3_5_place_dp stage 8.9 h job 9.5 h: no new meaningful log line for 8.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc8 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 7.1 h job 9.0 h: no new meaningful log line for 7.1 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc8 svc_hi_dsdv_svc_rs__t6_rs 3_5_place_dp stage 6.9 h job 7.8 h: no new meaningful log line for 6.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 s81_c085 drt stage 6.5 h job 6.5 h: no new meaningful log line for 6.1 h; last: [INFO DRT-0195] Start 0th optimization iteration.
