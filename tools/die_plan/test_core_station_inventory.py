@@ -41,7 +41,7 @@ def test_bad_manifest_refuses(mutant):
 def test_absent_metadata_legacy_noop():
     assert prepare({},'irrelevant')==([],set()) and emit([])==[]
 
-@pytest.mark.parametrize('mode',['ok','count','merged','footprint','offrow','overlap','edge'])
+@pytest.mark.parametrize('mode',['ok','count','merged','nosite','footprint','offrow','overlap','edge'])
 def test_actual_tcl_atomic_preflight(tmp_path,mode):
     import shutil, subprocess
     from soft_cs_placement import TCL
@@ -66,6 +66,7 @@ proc ff_hits_explicit {args} {return 0}
     sites=['{0 0}','{2 0}','{4 0}'][:count]
     if mode=='offrow':sites[1]='{2 0.1}'
     if mode=='overlap':sites[1]='{0.5 0}'
+    if mode=='nosite':sites[1]='{0.5 0}';setup=setup.replace('set ff_x1 100000','set ff_x1 1500')
     # SOFTCS-EDGE-1122: a wider master (async-reset valid) goes to a site with no bank site under its width;
     # footprint: two wider masters, one free edge -> refused; edge: q0 wider, swapped onto the edge site {1.2 0}
     if mode in ('edge','footprint'):sites=['{0 0}','{1.2 0}']
@@ -73,8 +74,12 @@ proc ff_hits_explicit {args} {return 0}
     call='is_soft_cs_banks {{bank {*g_u_cst_ve_gd_s_0_u_*} {'+' '.join(sites)+'} '+str(width)+' .27}}'
     script=tmp_path/'probe.tcl';script.write_text(setup+TCL+'\nset rc [catch {'+call+'} msg]\nputs "RESULT $rc $writes $is_n $msg"\n')
     run=subprocess.run(['tclsh',str(script)],text=True,capture_output=True,check=True)
-    if mode in ('ok','edge','merged'):assert 'RESULT 0 2 2' in run.stdout, run.stdout
-    else:assert 'RESULT 1 0 0' in run.stdout
+    # SOFTCS-LEGAL-1201: an off-row or overlapping planned site is legalised to the nearest free one
+    if mode in ('ok','edge','merged','offrow','overlap'):
+        assert 'RESULT 0 2 2' in run.stdout, run.stdout
+        assert ('OT_SOFT_CS_MOVED 1 flops' in run.stdout) == (mode in ('offrow','overlap')), run.stdout
+    else:
+        assert 'RESULT 1 0 0' in run.stdout, run.stdout
 
 
 def test_real_kit_entry_preserves_and_suppresses_centroid(tmp_path,monkeypatch):
@@ -123,3 +128,27 @@ def test_body_sha_drift_same_bank_is_restamped():
     assert p["clock"]["soft_reg_banks"][0]["source"]==r["source"]          # the plan row itself is not mutated
     r["source"]=r["source"].rpartition("#")[0]+"#g_other_bank"
     with pytest.raises(ValueError,match="stale source"):prepare(p,text)
+
+
+def test_legacy_tcl_moves_a_flop_off_a_hard_core(tmp_path):
+    import shutil, subprocess
+    from soft_cs_placement import LEGACY_TCL
+    if not shutil.which('tclsh'): pytest.skip('tclsh unavailable')
+    setup=r'''
+set ff_dbu 1000;set ff_sw 10;set ff_x0 0;set ff_y0 0;set ff_x1 100000;set ff_y1 100000;set ff_rh 270
+set ff_orient [dict create 0 R0 270 MX 540 R0];set ff_explicit_occ {};set is_n 0;set at {}
+set is_fh [open /dev/null w]
+proc master {m args} {switch $m {getName {return DFF} getWidth {return 1000} getHeight {return 270} isBlock {return 0}}}
+proc hmaster {m args} {switch $m {getName {return CORE} isBlock {return 1}}}
+proc bb {m} {switch $m {xMin {return 0} yMin {return 0} xMax {return 5000} yMax {return 270}}}
+proc cell {name m args} {global at;switch $m {getName {return $name} getMaster {return master} setLocation {lappend at $args} setPlacementStatus {} setOrient {}}}
+proc hard {m args} {switch $m {getName {return core} getMaster {return hmaster} getBBox {return bb}}}
+interp alias {} c0 {} cell g_u_cst_ve_gd_s_0_u_q0
+proc block {m} {return {hard c0}}
+set ff_blk block
+proc ff_hits_explicit {args} {return 0}
+'''
+    call='is_soft_cs_banks {{bank {*g_u_cst_ve_gd_s_0_u_*} {{4.99 0}} 1 .27}}'
+    script=tmp_path/'probe.tcl';script.write_text(setup+LEGACY_TCL+'\n'+call+'\nputs "AT $at"\n')
+    run=subprocess.run(['tclsh',str(script)],text=True,capture_output=True,check=True)
+    assert 'AT {5000 0}' in run.stdout and 'OT_SOFT_CS_MOVED 1 flops' in run.stdout, run.stdout
