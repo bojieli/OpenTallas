@@ -7,3 +7,4 @@
   (F) tt_ctlm: 4_cts (PILOT kit) placement-RC wns -34 / tns -49, routed -98: same CTS->route loss pattern, proof kit running with QC-INT-R3.
   (G) No structural setup class found / owned and running: st_a 8 (QC-STA: artifact + auto hold ECO), fw 5 (QC-FW; hold ECO), su_l1 3 (cla2 CTS 42 ep cland_rsn_i fault -> ft_rsn_o, launch 640 ps inside the landing macro, GRT est -32; DRC pgclear row with QC-INT-R3), native59 (NEAR-MISS pass 2), slw_fe_v1, sle_sc_v1, sle_ctl (SLECTL v3 row), coll_ucie (PHY absent).
   Next: su_c row + proof, coll_core GRT dump, sle_ctl / cbx cl899 / cbf_q00 cl870 census (waiting for epyc7 admission).
+- 2026-12-01 02:11 PST DONE [QC-TIMING] ot-run oth-ubuntu-3351474-1796119235 on tolerant-swine: rc=0 after 653 s, ended 02:11:17, log none, cmd: --mem 60 --threads 8 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/QC-TIMING --stage /srv/opentallas-scratch2/claude/kw43-wave-1109n/r
