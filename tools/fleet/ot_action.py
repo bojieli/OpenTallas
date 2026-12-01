@@ -1211,6 +1211,8 @@ def check_entry(e, roots, hc, W, fetch=None):
             continue
         p = roots.path_of(np)
         kind = want[0] if want[0] in "FDLSTIN" else ("S" if want == "M" else "S")
+        if kind == "F" and want.endswith(":x"):          # recorded by a stat / access of an executable file: only the stat form carries
+            kind = "S"                                   # the exec bit, so the content form could never match it (a permanent miss)
         if want == "M":
             got = "M" if not os.path.lexists(p) else "exists"
         elif want.startswith("E:"):
