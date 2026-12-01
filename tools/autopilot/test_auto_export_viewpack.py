@@ -72,3 +72,13 @@ def test_hub_environment_failure_is_not_a_try(tmp_path):
         for _ in range(3):
             f.write(json.dumps(dict(node='s81.t.g', sha='9' * 64, ok=False, msg="FileNotFoundError: [Errno 2] No such file or directory: 'ot-run'")) + '\n')
     assert [j['node'] for j in AE.view_pack_pending(st)] == ['s81.t.g']
+
+
+def test_older_record_is_never_published_over_a_newer_one(tmp_path):
+    st = str(tmp_path)
+    AE.queue_view_packs([unit('n', sha='1' * 64)], st)
+    AE.queue_view_packs([unit('n', sha='2' * 64)], st)
+    assert [j['sha'] for j in AE.view_pack_pending(st)] == ['2' * 64]
+    with open(os.path.join(st, 'viewpack_done.jsonl'), 'a') as f:
+        f.write(json.dumps(dict(node='s81.t.n', sha='2' * 64, ok=True)) + '\n')
+    assert AE.view_pack_pending(st) == []

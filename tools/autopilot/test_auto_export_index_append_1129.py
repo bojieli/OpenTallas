@@ -54,3 +54,8 @@ def test_archive_full_unit_is_retried_and_staged_to_rtx(tmp_path, monkeypatch):
     pend = json.loads((tmp_path / 'pending_rtx.json').read_text())
     assert [(p['key'], p['mode'], p['stage_only']) for p in pend] == [('h:/x', 'host', True)]
     assert AE.archive_full(u) and not AE.archive_full(other)
+
+
+def test_tar_short_write_counts_as_archive_full():
+    u = dict(state='err', err="stream failed host rc 0 agi rc 2 b'tar: x_ff.lib: Wrote only 2560 of 10240 bytes'")
+    assert AE.archive_full(u) and not AE.archive_full(dict(state='err', err='hash mismatch'))

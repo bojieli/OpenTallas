@@ -643,9 +643,13 @@ def load_ledger():
         return dict(units={}, last_scan=0)
 
 
+ARCHIVE_FULL = ('No space left', 'Wrote only ')
+
+
 def archive_full(u):
-    """the export failed only because the archive volume is full: the record waits (retried, never set aside) and its full copy still goes to rtx-pro"""
-    return u.get('state') == 'err' and 'No space left' in str(u.get('err') or '')
+    """the export failed only because the archive volume is full: the record waits (retried, never set aside) and its full copy still goes to rtx-pro.
+    tar reports a full volume either as 'No space left' or as a short write ('Wrote only N of M bytes')."""
+    return u.get('state') == 'err' and any(x in str(u.get('err') or '') for x in ARCHIVE_FULL)
 
 
 def save_ledger(L):
@@ -1047,20 +1051,23 @@ def view_pack_pending(state=None):
                 done.add(k)
             elif not any(x in str(d.get('msg') or '') for x in VP_ENV_FAIL):
                 tries[k] += 1
-    q, qp = {}, os.path.join(state, 'viewpack_queue.jsonl')
+    newest, qp = {}, os.path.join(state, 'viewpack_queue.jsonl')
     if os.path.isfile(qp):
         for line in open(qp):
             try:
                 j = json.loads(line)
             except ValueError:
                 continue
-            k = (j.get('node'), j.get('sha') or j.get('label'))
-            if k in done or tries[k] >= 2:
-                continue
-            if j.get('host') in TERMINATED_HOSTS:     # P-TERMINATED-HOST-STILL-PROBED (5f84f94549, dropped by 2843dc363c): ot-run would block on the dead probe
-                continue
-            q[j['node']] = j
-    return list(q.values())
+            newest[j.get('node')] = j
+    q = []
+    for j in newest.values():     # only the newest record of a node: an older one must never be published over it
+        k = (j.get('node'), j.get('sha') or j.get('label'))
+        if k in done or tries[k] >= 2:
+            continue
+        if j.get('host') in TERMINATED_HOSTS:     # P-TERMINATED-HOST-STILL-PROBED (5f84f94549, dropped by 2843dc363c): ot-run would block on the dead probe
+            continue
+        q.append(j)
+    return q
 
 
 def view_pack_cmds(j):
