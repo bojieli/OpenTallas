@@ -37619,3 +37619,4 @@ FAILED [AUTOPILOT 8e57e80e6539] 2026-12-01 06:08:38 PST AUTOPILOT -> KIT-WAVE-12
   [redirect] TOOL-CLKSKEW -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-01 06:11 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> TOOL-ORPATCH, COORD; cc FP-CONVERGE-QC] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): QC tt_ctlm PLACE-GP 48h35m epyc9:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_1126/private/TOOL-ORPATCH/tt_ctlm_1129041815/gen/tt_ctlm/vis_review/place-gp-1129-0530PST
   [redirect] TOOL-ORPATCH -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-01 06:11 PST ALERT STUCK-STATE qwen_kvsys: 1 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. kv3_sys_SD_v1, 2026-11-30 22:54)
