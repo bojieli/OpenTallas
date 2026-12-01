@@ -26,8 +26,8 @@ proc mkit {it inst mt dir net} {
     connect { set n \[lindex \$args 0\]; set ::at($it) \$n; lappend ::net(\$n) $it } }"
   proc ${it}_mt {m} "return $mt"
 }
-proc mkinst {i master its} {
-  proc $i {m args} "switch -- \$m { getITerms { return {$its} } getMaster { return ${i}_m } getName { return $i } isDoNotTouch { return 0 }
+proc mkinst {i master its {status PLACED}} {
+  proc $i {m args} "switch -- \$m { getPlacementStatus { return $status } getITerms { return {$its} } getMaster { return ${i}_m } getName { return $i } isDoNotTouch { return 0 }
     getBBox { return ${i}_b } setPlacementStatus { } setLocation { lappend ::log $i \$args } }"
   proc ${i}_m {m} "return $master"
   proc ${i}_b {m} { switch -- $m { xMax { return 100 } yMin { return 7 } } }
@@ -60,6 +60,15 @@ def test_buffers_removed_inverter_reseated_polarity_kept():
 
 def test_hold_pad_ends_the_chain():
     assert run('puts [sb_unchain f1]; puts $::net(h1n)\n') == ["0 0", "h0y lp"]
+
+
+@pytest.mark.parametrize("status", ["FIRM", "LOCKED"])
+def test_firm_inverter_is_a_held_seat(status):
+    # C-STAGEBAL-FIRM-RESEAT: the chain stops at a FIRM / LOCKED cell; it is neither moved nor bypassed
+    out = run(f'mkinst v0 INVx1 {{v0a v0y}} {status}\nputs [sb_unchain f0]; puts $::at(v0a); puts $::log\n')
+    assert out[0] == "2 0"
+    assert out[1] == "n0"
+    assert out[2] == "destroy b0 destroy b1"
 
 
 def test_move_mode_calls_it_with_off_switch():
