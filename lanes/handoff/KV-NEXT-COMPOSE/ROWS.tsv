@@ -1,0 +1,4 @@
+order	row	state	note
+1	hg_ft3_notch_fam.py	ADOPTED scoped (KV-HGHI 4e6bb070ccb, plan 441ea60218f6, 11 hg_v types)	imports hg_ft3_notch_fam_types.py; row-meta intended_drops epyc9:KV-HGHI-CLOSURE-1130/fam/row-meta-fam.json
+2	rows_kv_pv_rx_local_v2.py	ADOPTED scoped (KV-INT-R4 0407b696005, plan 724aadca548e, kv3_pv_v2e,v3ne,v4e,v6e)	env KV_PV_RX_RTL_ROOT=<base bind>/rtl
+3	join_strip_row.py	PENDING row gate (epyc7 kv-street-v4e-c2live3b-1201); NOT adopted	after row 2; row-meta epyc7:kv-street-r3-v4e/c2live_1130/row-meta-v4e.json; compose only if the gate is READY
