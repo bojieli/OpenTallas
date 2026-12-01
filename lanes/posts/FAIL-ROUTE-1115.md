@@ -1067,3 +1067,4 @@
   [redirect] DIE-S81-92 -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-01 14:38 PST NEEDS-ACTION [FAIL-ROUTE-1115 -> S81-SERDES-PHY-1116, COORD, S81-INT-R3] FAIL-CLASS 5fc73a2755 owner S81-SERDES-PHY-1116 s81/kit_snap/FLOW kit snapshot could not be built, copied or verified @kit_sna: 1 item(s) failed and not answered: serdes__t1__clb45db5be. Owner: post RESULT or ACK naming 5fc73a2755 (or an item) with the cause and the next step within 30 min, else NEEDS-LANE goes to COORD. One post per class; no repeat.
   [redirect] S81-SERDES-PHY-1116 -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-01 14:38 PST NEEDS-LANE [FAIL-ROUTE-1115 -> COORD] FAIL-CLASS 4e7795d293 s81/place/FLOW tool / Tcl error @place: Error: resize.tcl, N PLACE-HPWL: gl: 1 item(s), no RESULT/ACK from DIE-S81-92 in 39 min: svc_hi_dsdv_svc_pvso_entry__t2_rs. COORD: start or assign a lane for this class; this relay does not repeat (class 4e7795d293).
