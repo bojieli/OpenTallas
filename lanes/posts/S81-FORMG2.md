@@ -47,3 +47,4 @@
 - 2026-12-01 09:28 PST DONE [S81-FORMG2] ot-run oth-ubuntu-1729608-1796145379 on tolerant-swine: rc=0 after 736 s, ended 09:28:29, log /home/ubuntu/tmp/s81formg2/pge1_e8b/s81/1edb99d6779e/slice_station__t18/gen.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/pg1edb99d677/items/slice_station__t18 --hos
 - 2026-12-01 09:29 PST BLOCKED [S81-FORMG2 -> COORD, S81-BIND, S81-INT-R3] FormG2e publish gate not PASS, intel2:/home/ubuntu/tmp/s81formg2/pge1.out
   [redirect] S81-BIND -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-01 09:30 PST BLOCKED [S81-FORMG2 -> COORD] FormG2e failed and the FormG2c backstop unit could not be resumed
