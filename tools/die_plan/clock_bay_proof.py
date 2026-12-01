@@ -4,6 +4,7 @@ pin shape (the die's landing), let the detail router build the real M8 -> M1 acc
 original net whose wire changed, and the footprint the router used.  Writes only into the output directory.
 
   openroad -python -exit clock_bay_proof.py   with env OT_ODB OT_MAP OT_POINTS OT_M8 OT_OUT [OT_THREADS] [OT_END_ITER]
+  OT_COLUMN_MAP=map.json.gz: land each die net over a clear via column of its bay (not over the cell pin)
   OT_EXACT=1: every point IS a free bay (clock_bay_view_update union sets): a cell is placed on each, in its row's orientation
   OT_CONTROL=1: no edit at all: the same detail-route session on the untouched database (its violations are the baseline)
   OT_POINTS json {"points": [[x_nm, y_nm], ...]} requested die-cell lower-left positions (type frame, one instance)
@@ -51,6 +52,19 @@ if E.get("OT_CONTROL"):
     sys.exit(0)
 
 maps = B.BayMap(B.load_json(E["OT_MAP"]))
+# OT_COLUMN_MAP (bay map with clear columns): the die's M8 landing is searched around one of the bay's clear via columns
+# (A the left one, Y the right one) instead of over the cell pin, so it never sits over metal the map says is blocked
+cmap = B.BayMap(B.load_json(E["OT_COLUMN_MAP"])) if E.get("OT_COLUMN_MAP") else None
+aimed = collections.Counter()
+
+
+def aim(x, y, pin, dflt):
+    two = cmap.two_columns(x, y) if cmap is not None and cmap.free(x, y) else []
+    aimed["column" if two else "pin"] += 1
+    if not two:
+        return dflt
+    c = two[0] if pin == "A" else two[-1]
+    return (c[0] + c[2]) // 2
 req = json.load(open(E["OT_POINTS"]))["points"]
 chosen, used = [], collections.defaultdict(list)
 
@@ -196,13 +210,13 @@ for c in chosen:
         inst.findITerm(pin).connect(n)
         bt = odb.dbBTerm_create(n, name)
         bt.setIoType(io)
-        r, d = pin_site(x + off, y + (36 if (pin == "A") == (c["row"] == "N") else 234))
+        r, d = pin_site(aim(x, y, pin, x + off), y + (36 if (pin == "A") == (c["row"] == "N") else 234))
         bp = odb.dbBPin_create(bt)
         odb.dbBox_create(bp, m8, *r)
         bp.setPlacementStatus("FIRM")
         new_nets[name] = (c["k"], pin)
         land.append(d / 1000)
-log("inserted", len(chosen), "nets", len(new_nets), "landing offset max um", max(land))
+log("inserted", len(chosen), "nets", len(new_nets), "landing offset max um", max(land), "aimed", dict(aimed))
 design.evalTclString("global_route -end_incremental")
 log("grt done")
 design.evalTclString(f"detailed_route -output_drc {OUT}/drc.rpt -verbose 1{END}")
