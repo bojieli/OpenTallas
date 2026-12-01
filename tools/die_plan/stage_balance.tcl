@@ -207,12 +207,15 @@ proc sb_seed {blk re} {
 # pre-balance seat and repair_design never removes buffers, so a moved flop kept its old chain as a serpentine (11 um span,
 # 558 um path, 10 stages, TT -420).  For every flop moved more than OT_STAGEBAL_UNCHAIN_MIN_UM (20): the 1-load BUF / INV
 # chain on its D side and on its Q / QN side is taken apart: buffers are removed (repair_design re-buffers the real leg),
-# inverters (polarity) are re-seated next to the flop.  HB hold pads, dont_touch cells / nets, port nets, branch points and
+# inverters (polarity) are re-seated next to the flop.  FIRM / LOCKED cells, HB hold pads, dont_touch cells / nets, port nets, branch points and
 # seeded stage flops end the chain.  OT_STAGEBAL_UNCHAIN=0 turns it off.
 proc sb_chain_cell {inst} {
   set m [[$inst getMaster] getName]
   if {![string match "BUF*" $m] && ![string match "INV*" $m]} { return 0 }
-  return [expr {![dict exists $::sb_grp [$inst getName]] && ![$inst isDoNotTouch]}]
+  # C-STAGEBAL-FIRM-RESEAT (KV-HGHI 12-01): a FIRM / LOCKED buffer or inverter is a plan-held seat (the landing dsel cone);
+  # re-seating it at the moved flop's corner (off the site grid) left it there when a later step re-FIRMed it: DPL-0033
+  # "Site aligned check failed" on 4 KV hg types.  The chain ends there.
+  return [expr {![dict exists $::sb_grp [$inst getName]] && ![$inst isDoNotTouch] && [$inst getPlacementStatus] ni {FIRM LOCKED}}]
 }
 proc sb_pin_net {inst dir} {
   foreach it [$inst getITerms] { if {[$it $dir]} { return [$it getNet] } }
