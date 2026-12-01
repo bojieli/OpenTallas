@@ -8607,7 +8607,7 @@ def colls_rx_istations_guard(tn, t, ist):
 
 def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold_ff_margin=None, margins=None,
                    skip_ir=False, max_wire_um=None, rc_cal=True, master_slice=None, trial=False,
-                   bump_ports=None, gpl_plain=False, land_slots=None, plain_rings=False, kit_defines=None,
+                   bump_ports=None, gpl_plain=False, land_slots=None, plain_rings=False, kit_defines=None, kit_rtl_filelist=None,
                    cland_pinslot=(), spare_out=(), private_clock_mesh=None, region_guide=None, dpl_diamond=False,
                    dead_inputs=None, native_cell_cap=None):
     """land_slots (opt-in, DIE-HEAD-21): face_guard declaration {"schema", "buses": {bus: {D, form}}} written as
@@ -8824,9 +8824,11 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     # g_pp[k].u_pair = ot_s81hd_lep_pair #(.CHB(..))) has only a Liberty cell, which declares no parameters, so
     # yosys elaboration (GEN_LINT rtl_check, synth) stops with "does not have a parameter named ..".  Stage a
     # header-only blackbox <module>_bb.v (the native_bb form, read -lib -overwrite like the SRAM _bb views).
-    for f in macro_param_blackboxes(macros, rtl_files, kd / "rtl", root, t.get("hard_cores", []),
-                                    Path(P.path).parent if getattr(P, "path", None) else None):
+    bb_new = macro_param_blackboxes(macros, rtl_files, kd / "rtl", root, t.get("hard_cores", []),
+                                    Path(P.path).parent if getattr(P, "path", None) else None)
+    for f in bb_new:
         append_new_src(srcs, f"/work/rtl/{f.name}")
+    kit_defines = bb_header_defines(kit_defines, kit_rtl_filelist, bb_new)
     rom_bits = max(declared_rom_bits(kd / "rtl"), declared_flop_mem_bits(kd / "rtl"))   # + DIE-KV-60/hubeo flop FIFOs
     landing_ff = defines_landing_ring(kd / "rtl")
     fsm_wires = fsm_none_wires(kd / "rtl", os.environ.get("OT_FSM_NONE_WIRES"))
@@ -12187,6 +12189,7 @@ def write_phys(raw, out, rtl_root=None, types=None, util=0.5, proof=False, kit_r
                                                lands.land_slots(tn)),
                                    plain_rings=bool(kit_rtl and tn in kit_rtl),
                                    kit_defines=kit_rtl_defines(kit_rtl[tn], mine) if kit_rtl and tn in kit_rtl else None,
+                                   kit_rtl_filelist=kit_rtl[tn] if kit_rtl and tn in kit_rtl else None,
                                    cland_pinslot=tuple(cland_pinslot or ()),
                                    region_guide=(region_guide or {}).get(tn),
                                    spare_out=kit_spare_out_bits(kit_rtl[tn]) if kit_rtl and tn in kit_rtl else (),
@@ -12270,6 +12273,17 @@ def kit_rtl_defines(kit_rtl_filelist, files):
             for a, b in _DEFINE_USE.findall(Path(f).read_text(errors="ignore")):
                 used.add(a or b)
     return [d for d in dict.fromkeys(defs) if d.split("=", 1)[0] in used]   # NAME=VALUE matches on NAME (S81-OWN-SLICE 11-24)
+
+
+def bb_header_defines(kit_defines, kit_rtl_filelist, bb_files):
+    """S81-CRS4 12-01: a generated hard-macro header may select its signed parameter default by an as-built define
+    (dsfd_cfifo_crs4: `ifdef DSFD_CRS4_LGATE LGATE = 1).  The header is written after kit_rtl_defines ran, so the define
+    was dropped, the header default read 0 and OT_SIGNED_PARAM_SERIALIZE refused the bound .LGATE(1) at synth.  Add the
+    kit_rtl.json defines those headers test; kits whose headers test none keep byte-identical VERILOG_DEFINES."""
+    if not kit_rtl_filelist or not bb_files:
+        return kit_defines
+    more = kit_rtl_defines(kit_rtl_filelist, bb_files)
+    return list(dict.fromkeys(list(kit_defines or []) + more)) if more else kit_defines
 
 
 LANDING_RTL = ("rtl/common/ot_dp_clk_landing.sv", "rtl/common/ot_dp_clk_landing_ca.sv")
