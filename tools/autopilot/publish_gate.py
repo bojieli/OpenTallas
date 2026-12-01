@@ -895,7 +895,7 @@ def _admit_static_host(source, work, requested, wait, *args):
         return subprocess.run(command, env=env).returncode
 
 
-STATIC_FORWARD_ENV = ("OT_PRE_GENDRY_TIMEOUT_S", "OT_PRE_GENDRY_J", "OT_PRE_KIT_RTL_MODE", "OT_PRE_KIT_RTL_SCRIPT")
+STATIC_FORWARD_ENV = ("OT_PRE_GENDRY_TIMEOUT_S", "OT_PRE_GENDRY_J", "OT_PRE_GENDRY_REUSE", "OT_PRE_KIT_RTL_MODE", "OT_PRE_KIT_RTL_SCRIPT")
 
 
 def static_kit_rtl_env(cfgd):

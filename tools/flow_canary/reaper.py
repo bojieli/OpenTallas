@@ -4,8 +4,8 @@
     reaper.py [--root RUNS] [--ot-delete PATH] [--dry]      (also called from trigger.py main on every tick)
 
  1. a RUN dir is deleted RUN_TTL_S (24 h) after it closed; closed = canary.json exists or placement_reuse.json accepted, and
-    the age is the mtime of that closing file.  A SOURCES/<sha> dir is deleted SRC_TTL_S (12 h) after release, only when no
-    existing run dir references it (canary_meta "src") and its worktree lock is gone (trigger.unlock_completed_sources).
+    the age is the mtime of that closing file.  A SOURCES/<sha> dir is deleted once it is SRC_TTL_S (2 h) old, its worktree
+    lock is gone (trigger.unlock_completed_sources) and no run that can still read it references it (canary_meta "src": live client, .keep, or unclosed < 24 h).
  2. a run closed > PRUNE_AFTER_S (1 h) is pruned to the placed odb (3_place.odb), reports/logs/json/rpt/log and the review
     renders; other files >= BIG bytes go through ot-delete (--dry pass first), then a .pruned marker is written.
 Never touched: a run without a closing file, with harness/route_approval.json but no closing file, with a live client unit, with
@@ -22,7 +22,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 OT_DELETE = HERE.parent / "fleet" / "ot-delete"
 RUN_TTL_S = 24 * 3600
-SRC_TTL_S = 12 * 3600
+SRC_TTL_S = 2 * 3600
+SRC_ORPHAN_S = 24 * 3600
 PRUNE_AFTER_S = 3600
 BIG = 1 << 20
 CHUNK = 100
@@ -92,6 +93,19 @@ def busy(r, unit_alive):
     return bool(unit and unit_alive(unit))
 
 
+def reads_source(r, now, unit_alive):
+    p = r["path"]
+    unit = r["meta"].get("client_unit")
+    if (p / ".keep").exists() or (p / ".keep").is_symlink() or bool(unit and unit_alive(unit)):
+        return True
+    if r["closed"] is not None:
+        return False
+    try:
+        return now - (p / "canary_meta.json").stat().st_mtime < SRC_ORPHAN_S
+    except OSError:
+        return True
+
+
 def plan(root, now=None, unit_alive=unit_active, is_closed=closing_file):
     """-> (run dirs to delete, run dirs to prune, source dirs to delete); pure decision, no side effects"""
     now = now or time.time()
@@ -106,11 +120,9 @@ def plan(root, now=None, unit_alive=unit_active, is_closed=closing_file):
             del_runs.append(r["path"])
         elif age > PRUNE_AFTER_S and not (r["path"] / MARK).exists():
             prune.append(r["path"])
-    gone = set(del_runs)
-    still = set()
-    for r in runs:
-        if r["path"] not in gone and r["meta"].get("src"):
-            still.add(Path(str(r["meta"]["src"])).name)
+    # DISK 12-01: a source is ~5 GB and one is made per main change (4/h); pinning it for as long as any run dir existed filled the hub. Only a run that can
+    # still read it pins it: a live client, a .keep, or an unclosed run submitted in the last SRC_ORPHAN_S.
+    still = {Path(str(r["meta"]["src"])).name for r in runs if r["meta"].get("src") and reads_source(r, now, unit_alive)}
     srcs = []
     sources = Path(root).parent / "sources"
     for s in sorted(sources.iterdir()) if sources.is_dir() else []:

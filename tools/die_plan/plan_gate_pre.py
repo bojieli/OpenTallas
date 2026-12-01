@@ -2933,6 +2933,27 @@ def gendry_jobs(env, ncpu=None, load=None):
     return max(floor, min(32, ncpu, int(ncpu - load)))
 
 
+# GENDRY-REUSE (FLOW-SPEED 12-01, S81 publish gate 16456 s): the dry `gen.py phys` of a type that PASSED is not run again while everything
+# it read is unchanged.  It is one tools/fleet/ot_action.py action: the key is the command, the caller environment and the content of every
+# file the passing run opened, listed or probed (strace), with the tree, the tools, the bind OUT and the fresh kit dir as relocatable roots,
+# so a rerun of a gate (a timeout, failures of other types) replays the passing types.  Only rc 0 is stored: a failing or timed-out type
+# always runs again, and any changed read is a miss.  bind kit-rtl always runs (its replay verifies 23k reads and took as long as running
+# it, 155 s vs 141 s; the replayed gen step took 2 s against 933 s).  The key includes cwd / PATH / LANG: a gate launched differently misses.
+# OT_PRE_GENDRY_REUSE=1 turns it on; it must be on for the first run too, which records (gen step about 5 % slower).
+GENDRY_ACTION = Path(__file__).resolve().parents[1] / "fleet" / "ot_action.py"
+GENDRY_SCRUB = ("OT_PRE_GENDRY_J", "OT_PRE_GENDRY_TIMEOUT_S", "OT_PRE_GENDRY_REUSE", "OT_PRE_GENDRY_TYPES", "OT_RESET_POOL_J")   # how it is scheduled, not what it builds
+
+
+def gendry_action_cmd(cmd, stage, work, roots):
+    argv = [sys.executable, "-I", "-B", str(GENDRY_ACTION), "run", "--stage", stage, "--work", str(work), "--sandbox", "off", "--peers"]
+    for name, path in roots:
+        if path:
+            argv += ["--root", f"{name}={Path(path).absolute()}"]
+    for v in GENDRY_SCRUB:
+        argv += ["--env-scrub", v]
+    return argv + ["--"] + [str(x) for x in cmd]
+
+
 def check_gendry(tree, plan, baseline=None, sidecar=None, env=None, runner=None, elab_dir=None, asbuilt=None):
     """GENDRY-1123 lines (see the doc).  runner(cmd, cwd, timeout) -> (rc, text): injectable for tests."""
     import tempfile
@@ -3001,6 +3022,25 @@ def check_gendry(tree, plan, baseline=None, sidecar=None, env=None, runner=None,
     genv = dict(os.environ, **env)
     genv["OT_REPO_ROOT"] = str(Path(tree).resolve())
     runner = runner or _run
+    reuse = env.get("OT_PRE_GENDRY_REUSE") == "1" and GENDRY_ACTION.is_file()
+    hits = {"hit": 0, "run": 0}
+
+    def step(cmd, stage, work, roots):
+        """one generator command; with reuse, as a cached action (a wrapper failure never replaces the check: the plain command runs)"""
+        cwd = str(Path(tree).absolute())
+        if not reuse:
+            return runner(cmd, cwd, tmo)
+        Path(work).mkdir(parents=True, exist_ok=True)
+        base = [("T", tree), ("RT", GENDRY_ACTION.parents[2]), ("B", bind_out)]
+        rc, text = runner(gendry_action_cmd(cmd, stage, work, base + roots), cwd, tmo)
+        try:
+            ev = json.loads(Path(work, ".ot-action", f"{stage}.json").read_text()).get("event")
+        except (OSError, ValueError, AttributeError):
+            ev = None
+        if rc is not None and (rc != 0 and ev is None):      # ot_action itself failed before it judged the step
+            return runner(cmd, cwd, tmo)
+        hits["hit" if str(ev).upper().startswith("HIT") else "run"] += 1
+        return rc, text
     with tempfile.TemporaryDirectory(prefix="pre_gendry_") as td:
         def one(tn):
             if script:
@@ -3024,8 +3064,8 @@ def check_gendry(tree, plan, baseline=None, sidecar=None, env=None, runner=None,
                     e = next((x for x in reversed(ln) if "ERROR" in x or "Error" in x), ln[-1] if ln else "")
                     return tn, (rc, text if rc is None else f"bind kit-rtl ERROR: {e.strip()}")
                 kf = k / "kit_rtl.f"
-            return tn, runner(gendry_cmd(tree, plan, tn, o, sidecar, kf, bool((raw["partition_types"].get(tn) or {}).get("hard"))),
-                              str(Path(tree).absolute()), tmo)
+            return tn, step(gendry_cmd(tree, plan, tn, o, sidecar, kf, bool((raw["partition_types"].get(tn) or {}).get("hard"))),
+                            "pre_gendry_gen", o, [("K", kf.parent if kf else None)])
         with ThreadPoolExecutor(max_workers=jobs) as ex:
             res = list(ex.map(one, run))
     for tn, (rc, text) in res:
@@ -3046,6 +3086,8 @@ def check_gendry(tree, plan, baseline=None, sidecar=None, env=None, runner=None,
         out.append(f"FAIL GENDRY-SKIPPED {len(sk)} changed type(s) were NOT generated, so nothing is proven for them: {', '.join(sk)} "
                    f"(a kit-RTL type needs --elab-dir with a finished bind OUT; a timeout needs $OT_PRE_GENDRY_TIMEOUT_S or a rerun)")
     nk = len(kitrtl) if not bind_out else 0
+    if reuse:
+        out.append(f"WARN GENDRY-REUSE {hits['hit']} generator step(s) replayed from an unchanged passing run, {hits['run']} run now")
     out.append(f"WARN GENDRY-SUMMARY {len(run)} changed type(s) generated dry ({len(kitrtl) - nk} kit-RTL from the bound RTL), "
                f"{nk} kit-RTL classified not generated, {sum(1 for x in out if x.startswith('FAIL'))} failed; "
                f"wave kit_rtl mode {wmode or 'per-type'} ({whow}); clock-landing {sc or '-'} ({sc_how})"

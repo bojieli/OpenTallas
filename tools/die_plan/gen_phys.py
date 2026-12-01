@@ -8489,6 +8489,9 @@ def txl_mid_exports(cfg, kd, env=None, defines=()):
     names = {(d[2:] if d.startswith("-D") else d).split("=", 1)[0] for d in defines}
     rck4 = "OT_S81_RCK_RELAY4" in names
     am_clock = env.get("OT_S81_RCK_AM_COHORT") == "1"
+    chn_pad = env.get("OT_S81_CHN_CK_PAD") == "1"
+    assert not chn_pad or "OT_S81_DCHN_KLOCK" in names, "OT_S81_CHN_CK_PAD serves the OT_S81_DCHN_KLOCK lockups into u_dec.u_chn only"
+    assert not (chn_pad and SERDES_DEC_CORE in names), "OT_S81_CHN_CK_PAD: u_dec.u_chn is inside the OT_S81_SERDES_DEC_CORE hard core"
     rm_local = env.get("OT_SERDES_RM_LOCAL") == "1"
     assert not rm_local or rck4, "S81 RM locality requires the actual RCK4 native source profile"
     assert not (rm_local and "OT_S81_SERDES_RM_WPL8" in names), "S81 RM locality helper has no RM_WPL8 scope (58-FF selector)"
@@ -8524,6 +8527,8 @@ def txl_mid_exports(cfg, kd, env=None, defines=()):
         post_gpl = "serdes_post_gpl.tcl"
     if am_clock:
         shutil.copyfile(Path(__file__).with_name("rck_am_cohort.tcl"), Path(kd) / "rck_am_cohort.tcl")
+    if chn_pad:
+        shutil.copyfile(Path(__file__).with_name("chn_ck_pad.tcl"), Path(kd) / "chn_ck_pad.tcl")
     serdes_h = rck4 and serdes_phy_region(kd) and env.get("OT_SERDES_H_FORM") != "0"
     if serdes_h:
         post_gpl = serdes_h_post_gpl(kd, names, post_gpl)
@@ -8540,6 +8545,8 @@ def txl_mid_exports(cfg, kd, env=None, defines=()):
               ["# S81 RCK4 DEC_CORE shell: decoder transport placed in its hard core; shell keeps the rck leaf affinity",
                "export OT_LEAF_AFF_DEPTH = 12"] if rck4 else []),
             *(["export OT_S81_RCK_AM_COHORT = 1"] if am_clock else []),
+            # S81-SERDES 12-01: u_dec.u_chn clock pin delayed to its falling-edge lockups (chn_ck_pad.tcl, last in cts_post.tcl)
+            *(["export OT_S81_CHN_CK_PAD = 1"] if chn_pad else []),
             # S81 serdes family default (FABLE-FIX-S81-SERDES2 11-17): rck depth balance on every RCK4 kit, 16 rounds (8 rounds stop
             # at span 214 ps, 16 reach 70-75 ps on serdes__t13); gen env OT_S81_RCK_BALANCE=0 opts out, =1 forces it on other kits
             *(["export OT_S81_RCK_BALANCE = 1", "export OT_STB_ROUNDS = 16"]
@@ -8600,7 +8607,7 @@ def colls_rx_istations_guard(tn, t, ist):
 
 def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold_ff_margin=None, margins=None,
                    skip_ir=False, max_wire_um=None, rc_cal=True, master_slice=None, trial=False,
-                   bump_ports=None, gpl_plain=False, land_slots=None, plain_rings=False, kit_defines=None,
+                   bump_ports=None, gpl_plain=False, land_slots=None, plain_rings=False, kit_defines=None, kit_rtl_filelist=None,
                    cland_pinslot=(), spare_out=(), private_clock_mesh=None, region_guide=None, dpl_diamond=False,
                    dead_inputs=None, native_cell_cap=None):
     """land_slots (opt-in, DIE-HEAD-21): face_guard declaration {"schema", "buses": {bus: {D, form}}} written as
@@ -8817,9 +8824,11 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     # g_pp[k].u_pair = ot_s81hd_lep_pair #(.CHB(..))) has only a Liberty cell, which declares no parameters, so
     # yosys elaboration (GEN_LINT rtl_check, synth) stops with "does not have a parameter named ..".  Stage a
     # header-only blackbox <module>_bb.v (the native_bb form, read -lib -overwrite like the SRAM _bb views).
-    for f in macro_param_blackboxes(macros, rtl_files, kd / "rtl", root, t.get("hard_cores", []),
-                                    Path(P.path).parent if getattr(P, "path", None) else None):
+    bb_new = macro_param_blackboxes(macros, rtl_files, kd / "rtl", root, t.get("hard_cores", []),
+                                    Path(P.path).parent if getattr(P, "path", None) else None)
+    for f in bb_new:
         append_new_src(srcs, f"/work/rtl/{f.name}")
+    kit_defines = bb_header_defines(kit_defines, kit_rtl_filelist, bb_new)
     rom_bits = max(declared_rom_bits(kd / "rtl"), declared_flop_mem_bits(kd / "rtl"))   # + DIE-KV-60/hubeo flop FIFOs
     landing_ff = defines_landing_ring(kd / "rtl")
     fsm_wires = fsm_none_wires(kd / "rtl", os.environ.get("OT_FSM_NONE_WIRES"))
@@ -12180,6 +12189,7 @@ def write_phys(raw, out, rtl_root=None, types=None, util=0.5, proof=False, kit_r
                                                lands.land_slots(tn)),
                                    plain_rings=bool(kit_rtl and tn in kit_rtl),
                                    kit_defines=kit_rtl_defines(kit_rtl[tn], mine) if kit_rtl and tn in kit_rtl else None,
+                                   kit_rtl_filelist=kit_rtl[tn] if kit_rtl and tn in kit_rtl else None,
                                    cland_pinslot=tuple(cland_pinslot or ()),
                                    region_guide=(region_guide or {}).get(tn),
                                    spare_out=kit_spare_out_bits(kit_rtl[tn]) if kit_rtl and tn in kit_rtl else (),
@@ -12263,6 +12273,17 @@ def kit_rtl_defines(kit_rtl_filelist, files):
             for a, b in _DEFINE_USE.findall(Path(f).read_text(errors="ignore")):
                 used.add(a or b)
     return [d for d in dict.fromkeys(defs) if d.split("=", 1)[0] in used]   # NAME=VALUE matches on NAME (S81-OWN-SLICE 11-24)
+
+
+def bb_header_defines(kit_defines, kit_rtl_filelist, bb_files):
+    """S81-CRS4 12-01: a generated hard-macro header may select its signed parameter default by an as-built define
+    (dsfd_cfifo_crs4: `ifdef DSFD_CRS4_LGATE LGATE = 1).  The header is written after kit_rtl_defines ran, so the define
+    was dropped, the header default read 0 and OT_SIGNED_PARAM_SERIALIZE refused the bound .LGATE(1) at synth.  Add the
+    kit_rtl.json defines those headers test; kits whose headers test none keep byte-identical VERILOG_DEFINES."""
+    if not kit_rtl_filelist or not bb_files:
+        return kit_defines
+    more = kit_rtl_defines(kit_rtl_filelist, bb_files)
+    return list(dict.fromkeys(list(kit_defines or []) + more)) if more else kit_defines
 
 
 LANDING_RTL = ("rtl/common/ot_dp_clk_landing.sv", "rtl/common/ot_dp_clk_landing_ca.sv")

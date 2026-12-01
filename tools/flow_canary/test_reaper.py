@@ -88,6 +88,18 @@ def test_sources(tmp_path):
     assert not s_old.exists() and s_new.exists() and s_ref.exists() and s_top.exists()
 
 
+def test_source_of_closed_or_orphan_run_released(tmp_path):
+    base, root = setup(tmp_path)
+    s_closed, s_orphan, s_keep, s_top = (mksrc(base, n, a) for n, a in (("aaa", 5), ("bbb", 50), ("ccc", 5), ("ddd", 0.5)))
+    mk(root, "n", "d1", 1, submitted=9, src=s_closed)          # closed run: its results stay, the source goes
+    orphan = mk(root, "orphan", "d1", None, submitted=1, src=s_orphan)
+    t = time.time() - 50 * H
+    os.utime(orphan / "canary_meta.json", (t, t))
+    mk(root, "k", "d2", 1, submitted=2, src=s_keep, keep=True)
+    go(root, fake(tmp_path))
+    assert not s_closed.exists() and not s_orphan.exists() and s_keep.exists() and s_top.exists() and orphan.exists()
+
+
 def test_prune_keeps_odb_reports(tmp_path):
     base, root = setup(tmp_path)
     mk(root, "n", "d1", 1, submitted=9)

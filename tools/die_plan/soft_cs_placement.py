@@ -62,6 +62,72 @@ def emit(rows):
 
 
 TCL=r'''
+# SOFTCS-LEGAL-1201: a planned bank site that is not legal (off row, outside the core, on a reserved footprint, a hard
+# core or another bank flop) is not a stop: after every legal planned site is taken, such a flop goes to the nearest
+# legal site (row by row, jumping over blockers).  The first FormG2 S81 leaf placements stopped on 10 of 80 types.
+proc is_cs_boxes {cy h hard boxes} {
+  global ff_explicit_occ ff_y0 ff_rh
+  set out {}
+  foreach box $hard {lassign $box a b c d; if {$cy<$d && $b<$cy+$h} {lappend out $box}}
+  for {set row [expr {int(floor(double($cy-$ff_y0)/$ff_rh))}]} {$ff_y0+$row*$ff_rh<$cy+$h} {incr row} {
+    foreach var [list $ff_explicit_occ $boxes] {
+      if {[dict exists $var $row]} {foreach box [dict get $var $row] {lassign $box a b c d; if {$cy<$d && $b<$cy+$h} {lappend out $box}}}
+    }
+  }
+  return $out
+}
+proc is_cs_bad {cx cy w h hard boxes} {
+  global ff_orient ff_sw ff_x0 ff_y0 ff_x1 ff_y1
+  if {![dict exists $ff_orient $cy] || ($cx-$ff_x0)%$ff_sw!=0} {return "off row/site"}
+  if {$cx<$ff_x0 || $cy<$ff_y0 || $cx+$w>$ff_x1 || $cy+$h>$ff_y1} {return "outside core"}
+  if {[ff_hits_explicit $cx $cy $w $h]} {return "overlaps reserved footprint"}
+  foreach box [is_cs_boxes $cy $h $hard $boxes] {
+    lassign $box a b c d
+    if {$cx<$c && $a<$cx+$w} {return "overlaps another allocation"}
+  }
+  return ""
+}
+proc is_cs_take {var cx cy w h} {
+  upvar 1 $var boxes
+  global ff_y0 ff_rh
+  for {set row [expr {int(floor(double($cy-$ff_y0)/$ff_rh))}]} {$ff_y0+$row*$ff_rh<$cy+$h} {incr row} {
+    dict lappend boxes $row [list $cx $cy [expr {$cx+$w}] [expr {$cy+$h}]]
+  }
+}
+# -> {x y distance} of the nearest legal site within `limit` dbu (L1), or {}
+proc is_cs_near {cx cy w h hard boxes limit} {
+  global ff_orient ff_sw ff_x0 ff_y0 ff_x1 ff_rh
+  set base [expr {$ff_y0+int(floor(double($cy-$ff_y0)/$ff_rh+0.5))*$ff_rh}]
+  set start [expr {$ff_x0+int(floor(double($cx-$ff_x0)/$ff_sw+0.5))*$ff_sw}]
+  set best {}; set bd [expr {$limit+1}]
+  for {set k 0} {($k-1)*$ff_rh<$bd} {incr k} {
+    foreach y [expr {$k==0 ? [list $base] : [list [expr {$base+$k*$ff_rh}] [expr {$base-$k*$ff_rh}]]}] {
+      set dy [expr {abs($y-$cy)}]
+      if {$dy>=$bd || ![dict exists $ff_orient $y]} continue
+      set row [is_cs_boxes $y $h $hard $boxes]
+      foreach dir {1 -1} {
+        set x $start
+        if {$x<$ff_x0} {set x $ff_x0}
+        if {$x+$w>$ff_x1} {set x [expr {$ff_x0+(($ff_x1-$w-$ff_x0)/$ff_sw)*$ff_sw}]}
+        while {$x>=$ff_x0 && $x+$w<=$ff_x1 && abs($x-$cx)+$dy<$bd} {
+          set hit {}
+          foreach box $row {lassign $box a b c d; if {$x<$c && $a<$x+$w} {set hit $box; break}}
+          if {$hit eq ""} {
+            if {[ff_hits_explicit $x $y $w $h]} {incr x [expr {$dir*$ff_sw}]; continue}
+            set bd [expr {abs($x-$cx)+$dy}]; set best [list $x $y $bd]
+            break
+          }
+          lassign $hit a b c d
+          if {$dir>0} {set x [expr {$ff_x0+(($c-$ff_x0+$ff_sw-1)/$ff_sw)*$ff_sw}]} else {
+            if {$a-$w<$ff_x0} break
+            set x [expr {$ff_x0+(($a-$w-$ff_x0)/$ff_sw)*$ff_sw}]
+          }
+        }
+      }
+    }
+  }
+  return $best
+}
 # SOFTCS-EDGE-1122 (OPUS-FIX-S81-LEAF-R10): a bank flop whose mapped master is wider than the allocation cell (the bank's async-reset
 # valid flop, DFFASRHQNx1, in a bank sized for DFFHQNx1) takes a site with no other bank site of the same row under its width; the
 # actual-width overlap checks below still guard every placement.  -> {sites edges}
@@ -93,7 +159,7 @@ proc is_cs_edge_reorder {names sites insts adjuncts fw dbu} {
 # Preflight every declared CS bank before moving any of its mapped flops.
 proc is_soft_cs_banks {banks} {
   global ff_blk ff_dbu ff_orient ff_sw ff_x0 ff_y0 ff_x1 ff_y1 ff_explicit_occ ff_rh is_n is_fh
-  set moves {}; set owned {}; set boxes {}; set hard {}
+  set moves {}; set owned {}; set boxes {}; set hard {}; set deferred {}
   foreach inst [$ff_blk getInsts] {
     if {[[$inst getMaster] isBlock]} {
       set bb [$inst getBBox]
@@ -188,23 +254,8 @@ proc is_soft_cs_banks {banks} {
         set h [expr {max($h,[$mm getHeight])}]
       }
       if {($w>$fw*$ff_dbu+1 && ![dict exists $edges $nm]) || $h>$fh*$ff_dbu+1} {error "soft CS bank $id mapped master exceeds footprint: $nm"}
-      if {![dict exists $ff_orient $cy] || ($cx-$ff_x0)%$ff_sw!=0} {error "soft CS bank $id off row/site: $x $y"}
-      if {$cx<$ff_x0 || $cy<$ff_y0 || $cx+$w>$ff_x1 || $cy+$h>$ff_y1} {error "soft CS bank $id outside core"}
-      if {[ff_hits_explicit $cx $cy $w $h]} {error "soft CS bank $id overlaps reserved footprint"}
-      foreach box $hard {
-        lassign $box a b c d
-        if {$cx<$c && $a<$cx+$w && $cy<$d && $b<$cy+$h} {error "soft CS bank $id overlaps hard core"}
-      }
-      set r0 [expr {int(floor(double($cy-$ff_y0)/$ff_rh))}]
-      for {set row $r0} {$ff_y0+$row*$ff_rh<$cy+$h} {incr row} {
-        if {[dict exists $boxes $row]} {
-          foreach box [dict get $boxes $row] {
-            lassign $box a b c d
-            if {$cx<$c && $a<$cx+$w && $cy<$d && $b<$cy+$h} {error "soft CS bank $id overlaps another allocation"}
-          }
-        }
-        dict lappend boxes $row [list $cx $cy [expr {$cx+$w}] [expr {$cy+$h}]]
-      }
+      if {[is_cs_bad $cx $cy $w $h $hard $boxes] ne ""} {lappend deferred [list $id $nm $members $cx $cy $w $h]; continue}
+      is_cs_take boxes $cx $cy $w $h
       set mx $cx
       foreach member $members {
         set mm [$member getMaster]
@@ -214,6 +265,23 @@ proc is_soft_cs_banks {banks} {
       }
     }
   }
+  set far 0; set shifted 0
+  foreach item $deferred {
+    lassign $item id nm members px py w h
+    set spot [is_cs_near $px $py $w $h $hard $boxes [expr {200*$ff_dbu}]]
+    if {$spot eq ""} {error "soft CS bank $id no legal site within 200 um of $px $py: $nm"}
+    lassign $spot cx cy dist
+    if {$dist>$far} {set far $dist}
+    incr shifted
+    is_cs_take boxes $cx $cy $w $h
+    set mx $cx
+    foreach member $members {
+      set mm [$member getMaster]
+      lappend moves [list $member [$member getName] $mx $cy [$mm getWidth] [$mm getHeight] $id]
+      incr mx [$mm getWidth]
+    }
+  }
+  if {$shifted} {puts "OT_SOFT_CS_MOVED $shifted flops to the nearest legal site, max [expr {$far/double($ff_dbu)}] um"}
   foreach move $moves {
     lassign $move i nm cx cy w h id
     $i setPlacementStatus PLACED; $i setOrient [dict get $ff_orient $cy]
@@ -246,6 +314,72 @@ def preserve_drivers(txt, rows):
 
 # Preserve legacy generated kits byte for byte unless native source banks opt in.
 LEGACY_TCL = r'''
+# SOFTCS-LEGAL-1201: a planned bank site that is not legal (off row, outside the core, on a reserved footprint, a hard
+# core or another bank flop) is not a stop: after every legal planned site is taken, such a flop goes to the nearest
+# legal site (row by row, jumping over blockers).  The first FormG2 S81 leaf placements stopped on 10 of 80 types.
+proc is_cs_boxes {cy h hard boxes} {
+  global ff_explicit_occ ff_y0 ff_rh
+  set out {}
+  foreach box $hard {lassign $box a b c d; if {$cy<$d && $b<$cy+$h} {lappend out $box}}
+  for {set row [expr {int(floor(double($cy-$ff_y0)/$ff_rh))}]} {$ff_y0+$row*$ff_rh<$cy+$h} {incr row} {
+    foreach var [list $ff_explicit_occ $boxes] {
+      if {[dict exists $var $row]} {foreach box [dict get $var $row] {lassign $box a b c d; if {$cy<$d && $b<$cy+$h} {lappend out $box}}}
+    }
+  }
+  return $out
+}
+proc is_cs_bad {cx cy w h hard boxes} {
+  global ff_orient ff_sw ff_x0 ff_y0 ff_x1 ff_y1
+  if {![dict exists $ff_orient $cy] || ($cx-$ff_x0)%$ff_sw!=0} {return "off row/site"}
+  if {$cx<$ff_x0 || $cy<$ff_y0 || $cx+$w>$ff_x1 || $cy+$h>$ff_y1} {return "outside core"}
+  if {[ff_hits_explicit $cx $cy $w $h]} {return "overlaps reserved footprint"}
+  foreach box [is_cs_boxes $cy $h $hard $boxes] {
+    lassign $box a b c d
+    if {$cx<$c && $a<$cx+$w} {return "overlaps another allocation"}
+  }
+  return ""
+}
+proc is_cs_take {var cx cy w h} {
+  upvar 1 $var boxes
+  global ff_y0 ff_rh
+  for {set row [expr {int(floor(double($cy-$ff_y0)/$ff_rh))}]} {$ff_y0+$row*$ff_rh<$cy+$h} {incr row} {
+    dict lappend boxes $row [list $cx $cy [expr {$cx+$w}] [expr {$cy+$h}]]
+  }
+}
+# -> {x y distance} of the nearest legal site within `limit` dbu (L1), or {}
+proc is_cs_near {cx cy w h hard boxes limit} {
+  global ff_orient ff_sw ff_x0 ff_y0 ff_x1 ff_rh
+  set base [expr {$ff_y0+int(floor(double($cy-$ff_y0)/$ff_rh+0.5))*$ff_rh}]
+  set start [expr {$ff_x0+int(floor(double($cx-$ff_x0)/$ff_sw+0.5))*$ff_sw}]
+  set best {}; set bd [expr {$limit+1}]
+  for {set k 0} {($k-1)*$ff_rh<$bd} {incr k} {
+    foreach y [expr {$k==0 ? [list $base] : [list [expr {$base+$k*$ff_rh}] [expr {$base-$k*$ff_rh}]]}] {
+      set dy [expr {abs($y-$cy)}]
+      if {$dy>=$bd || ![dict exists $ff_orient $y]} continue
+      set row [is_cs_boxes $y $h $hard $boxes]
+      foreach dir {1 -1} {
+        set x $start
+        if {$x<$ff_x0} {set x $ff_x0}
+        if {$x+$w>$ff_x1} {set x [expr {$ff_x0+(($ff_x1-$w-$ff_x0)/$ff_sw)*$ff_sw}]}
+        while {$x>=$ff_x0 && $x+$w<=$ff_x1 && abs($x-$cx)+$dy<$bd} {
+          set hit {}
+          foreach box $row {lassign $box a b c d; if {$x<$c && $a<$x+$w} {set hit $box; break}}
+          if {$hit eq ""} {
+            if {[ff_hits_explicit $x $y $w $h]} {incr x [expr {$dir*$ff_sw}]; continue}
+            set bd [expr {abs($x-$cx)+$dy}]; set best [list $x $y $bd]
+            break
+          }
+          lassign $hit a b c d
+          if {$dir>0} {set x [expr {$ff_x0+(($c-$ff_x0+$ff_sw-1)/$ff_sw)*$ff_sw}]} else {
+            if {$a-$w<$ff_x0} break
+            set x [expr {$ff_x0+(($a-$w-$ff_x0)/$ff_sw)*$ff_sw}]
+          }
+        }
+      }
+    }
+  }
+  return $best
+}
 # SOFTCS-EDGE-1122 (OPUS-FIX-S81-LEAF-R10): a bank flop whose mapped master is wider than the allocation cell (the bank's async-reset
 # valid flop, DFFASRHQNx1, in a bank sized for DFFHQNx1) takes a site with no other bank site of the same row under its width; the
 # actual-width overlap checks below still guard every placement.  -> {sites edges}
@@ -277,7 +411,7 @@ proc is_cs_edge_reorder {names sites insts adjuncts fw dbu} {
 # Preflight every declared CS bank before moving any of its mapped flops.
 proc is_soft_cs_banks {banks} {
   global ff_blk ff_dbu ff_orient ff_sw ff_x0 ff_y0 ff_x1 ff_y1 ff_explicit_occ ff_rh is_n is_fh
-  set moves {}; set owned {}; set boxes {}; set hard {}
+  set moves {}; set owned {}; set boxes {}; set hard {}; set deferred {}
   foreach inst [$ff_blk getInsts] {
     if {[[$inst getMaster] isBlock]} {
       set bb [$inst getBBox]
@@ -308,26 +442,23 @@ proc is_soft_cs_banks {banks} {
       set cx [expr {round($x*$ff_dbu)}]; set cy [expr {round($y*$ff_dbu)}]
       set w [$m getWidth]; set h [$m getHeight]
       if {($w>$fw*$ff_dbu+1 && ![dict exists $edges $nm]) || $h>$fh*$ff_dbu+1} {error "soft CS bank $id mapped master exceeds footprint: $nm"}
-      if {![dict exists $ff_orient $cy] || ($cx-$ff_x0)%$ff_sw!=0} {error "soft CS bank $id off row/site: $x $y"}
-      if {$cx<$ff_x0 || $cy<$ff_y0 || $cx+$w>$ff_x1 || $cy+$h>$ff_y1} {error "soft CS bank $id outside core"}
-      if {[ff_hits_explicit $cx $cy $w $h]} {error "soft CS bank $id overlaps reserved footprint"}
-      foreach box $hard {
-        lassign $box a b c d
-        if {$cx<$c && $a<$cx+$w && $cy<$d && $b<$cy+$h} {error "soft CS bank $id overlaps hard core"}
-      }
-      set r0 [expr {int(floor(double($cy-$ff_y0)/$ff_rh))}]
-      for {set row $r0} {$ff_y0+$row*$ff_rh<$cy+$h} {incr row} {
-        if {[dict exists $boxes $row]} {
-          foreach box [dict get $boxes $row] {
-            lassign $box a b c d
-            if {$cx<$c && $a<$cx+$w && $cy<$d && $b<$cy+$h} {error "soft CS bank $id overlaps another allocation"}
-          }
-        }
-        dict lappend boxes $row [list $cx $cy [expr {$cx+$w}] [expr {$cy+$h}]]
-      }
+      if {[is_cs_bad $cx $cy $w $h $hard $boxes] ne ""} {lappend deferred [list $id $nm [list $i] $cx $cy $w $h]; continue}
+      is_cs_take boxes $cx $cy $w $h
       lappend moves [list $i $nm $cx $cy $w $h $id]
     }
   }
+  set far 0; set shifted 0
+  foreach item $deferred {
+    lassign $item id nm members px py w h
+    set spot [is_cs_near $px $py $w $h $hard $boxes [expr {200*$ff_dbu}]]
+    if {$spot eq ""} {error "soft CS bank $id no legal site within 200 um of $px $py: $nm"}
+    lassign $spot cx cy dist
+    if {$dist>$far} {set far $dist}
+    incr shifted
+    is_cs_take boxes $cx $cy $w $h
+    lappend moves [list [lindex $members 0] $nm $cx $cy $w $h $id]
+  }
+  if {$shifted} {puts "OT_SOFT_CS_MOVED $shifted flops to the nearest legal site, max [expr {$far/double($ff_dbu)}] um"}
   foreach move $moves {
     lassign $move i nm cx cy w h id
     $i setPlacementStatus PLACED; $i setOrient [dict get $ff_orient $cy]
