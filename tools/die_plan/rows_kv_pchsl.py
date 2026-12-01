@@ -14,6 +14,9 @@ loops):
     -> keep_duplicate_modules ot_dp_dly: every declared copy stays a flop.
  3. the boot-config CDC FIFOs of PC 2 / 3 sat at the core pins, 830-950 um of logic wire from the landing delay line.
     -> soft regions half way.  The y_est pass flop -> same.
+Revision 2 (probe 12-01 read TT -657): cone "between" for the slice regions; lpc_status left free; relay flop of the pc3
+broadcast bits placed on its leg; position-ID lane-pad seats (bits 0..6) moved up the east channel.
+
 No netlist function, latency or constraint change (placement regions and a synthesis keep).  Geometry is derived from each
 type's hard-core pin table.
 
@@ -27,6 +30,11 @@ from pathlib import Path
 ROWPFX = "pchsl_"
 SLICE_W, SLICE_H, SLICE_UTIL = 260.0, 170.0, 0.4
 FACE_GAP, EDGE = 3.0, 6.0
+SLG_SRC, FAR_FRAC = (1040.0, 600.0), 0.55        # u_slg landing calendar (measured r_epoch seat); relay position on the leg
+# position-ID lane pad (bus i_idpc_Q_N_y, 2 stages): bits 0..6 sat at y 30-250 by the south pins, 1.3-1.7 mm from the north
+# out bus.  New seats: stage 0 beside the other lane-pad bits, stage 1 two thirds up (hops about 470 / 490 / 560 um).
+ID_BITS, ID_SEATS = 7, ((1092.96, 466.56), (1058.4, 959.85))
+ID_PITCH = 2.7
 
 
 def centre(tab, port):
@@ -64,11 +72,25 @@ def regions(t, tab_of, opts):
         ys = [p[1] for port in tab.values() for p in port.values()]
         mid = (min(ys) + max(ys)) / 2
         box = slice_box(hes, her, mid, w, h)
-        out.append(dict(name=f"{ROWPFX}hsl{i}", kind="soft", util=SLICE_UTIL, box_um=box,
+        # cone "between": only the cells on member -> member paths join.  The default (auto) walk goes both ways from every cone
+        # cell, left the slice through shared logic (the position-ID adder behind lpc_status) and pulled 12-18k cells of
+        # OTHER slices into this box (probe 12-01: hsl2 timer gates grouped in hsl0, TT -657).
+        out.append(dict(name=f"{ROWPFX}hsl{i}", kind="soft", util=SLICE_UTIL, box_um=box, cone="between",
                         inst_re=rf"^u_bound\.u_hsl{i}\.(u_slice\.u_boot\.|u_slice\.u_static\.(?!a\[)|ctrl_es\[|ctrl_er_q|"
-                                r"cmp_|hbm_rn|lpc_status|sko\[|sdo\[|soo\[|sfo\[)",
+                                r"cmp_|hbm_rn|sko\[|sdo\[|soo\[|sfo\[)",
                         note=f"KVT-PC-HSL: host slice {i} compact outside the kvpc{i} controller face (pc__hes {hes[0]:.0f},{hes[1]:.0f}; "
                              f"pc__land_es {les[0]:.0f},{les[1]:.0f})"))
+    # broadcast bits of u_slg.o_pc3 to the far field core: with its own relay copy (keep above) the flop must sit between the
+    # landing calendar (east of the middle band) and the pins, not at the pins (probe 12-01: r_epoch -> u_d1_slg_o_pc3, 1.68 mm)
+    far = tab_of(next(h for h in t["hard_cores"] if h["inst"] == "kvpc3_f"))
+    gx, gy = centre(far, "i_grp_f")
+    sx, sy = SLG_SRC
+    if abs(gx - sx) + abs(gy - sy) > 800:
+        mx, my = sx + FAR_FRAC * (gx - sx), sy + FAR_FRAC * (gy - sy)
+        out.append(dict(name=f"{ROWPFX}d1pc3", kind="soft", util=0.3, cone="exact",
+                        box_um=[round(mx - 40, 2), round(my - 30, 2), round(mx + 40, 2), round(my + 30, 2)],
+                        inst_re=r"^u_bound\.u_d1_slg_o_pc3\.q\[(7[1-9]|[89][0-9]|10[0-4])\]",
+                        note="KVT-PC-HSL: the single relay flop of the pc3 field-core broadcast bits part way from u_slg to the core"))
     if opts.get("bcdc"):
         ld_y = 600.0                          # landing delay line dl of u_slg (middle band, east of the row macros)
         for q, (x0, x1) in ((2, (790.0, 880.0)), (3, (575.0, 665.0))):
@@ -90,6 +112,24 @@ def regions(t, tab_of, opts):
     return out
 
 
+def move_id_pad(t):
+    """-> number of lane-pad bit seats moved (0 when the type has no i_idpc station)"""
+    n = 0
+    for e in t.get("internal_stations") or []:
+        if e.get("conn") != "bus:i_idpc_Q_N_y":
+            continue
+        sites = e.get("bit_sites_um") or []
+        if len(sites) != 2 or min(len(s) for s in sites) < ID_BITS:
+            raise SystemExit("PC-HSL: i_idpc station is not the 2-stage per-bit form this row knows (re-measure)")
+        if max(sites[1][b][1] for b in range(ID_BITS)) > 700:
+            raise SystemExit("PC-HSL: i_idpc bits 0..6 no longer sit in the lower lane pad (re-measure)")
+        for s, (x, y) in enumerate(ID_SEATS):
+            for b in range(ID_BITS):
+                sites[s][b] = [round(x + ID_PITCH * b, 3), y]
+                n += 1
+    return n
+
+
 def apply(plan, plan_dir, opts, tab_of=None):
     if tab_of is None:
         import relay_depth as RD
@@ -109,6 +149,8 @@ def apply(plan, plan_dir, opts, tab_of=None):
         if opts.get("keep"):
             t["keep_duplicate_modules"] = sorted(set(t.get("keep_duplicate_modules") or []) | {"ot_dp_dly"})
         done[tn] = {r["name"]: r["box_um"] for r in new}
+        if opts.get("idpad", True):
+            done[tn]["id_pad_seats"] = move_id_pad(t)
     if not done:
         raise SystemExit("PC-HSL: no kv3_pc type in the plan")
     return done
@@ -116,7 +158,7 @@ def apply(plan, plan_dir, opts, tab_of=None):
 
 def main(argv):
     src, dst, rep = argv[:3]
-    opts = {"keep": "--no-keep" not in argv, "bcdc": "--no-bcdc" not in argv,
+    opts = {"keep": "--no-keep" not in argv, "bcdc": "--no-bcdc" not in argv, "idpad": "--no-idpad" not in argv,
             "only": set(argv[argv.index("--only") + 1].split(",")) if "--only" in argv else None}
     for d in (Path(__file__).resolve().parent, Path.cwd() / "tools" / "die_plan"):
         sys.path.insert(0, str(d))
@@ -128,7 +170,7 @@ def main(argv):
         f.write("\n")
     json.dump({"row": "PC-HSL", "base_sha256": hashlib.sha256(raw).hexdigest(), "types": done, "intended_drops": []},
               open(rep, "w"), indent=1)
-    print(f"PC-HSL: {len(done)} types, {sum(len(v) for v in done.values())} soft regions, keep_duplicate_modules {opts['keep']}")
+    print(f"PC-HSL: {len(done)} types, {sum(len(v) - ('id_pad_seats' in v) for v in done.values())} soft regions, {sum(v.get('id_pad_seats', 0) for v in done.values())} ID pad seats moved, keep_duplicate_modules {opts['keep']}")
 
 
 if __name__ == "__main__":
