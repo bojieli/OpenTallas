@@ -39641,3 +39641,4 @@ FAILED [AUTOPILOT e18d60fbc7a2] 2026-12-01 15:01:29 PST AUTOPILOT -> KIT-WAVE-3:
   [redirect] TOOL-AB -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-01 15:13 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> TOOL-CLKSKEW, COORD; cc FP-CONVERGE-KV] 2 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): KV A PLACE-GP 58h35m epyc9:/srv/opentallas-scratch2/claude/TOOL-CLKSKEW/ab/A/kv3_pv_v4/vis_review/place-gp-1129-0430PST | KV B PLACE-GP 57h05m epyc9:/srv/opentallas-scratch2/claude/TOOL-CLKSKEW/ab/B/kv3_pv_v4/vis_review/place-gp-1129-0600PST
   [redirect] TOOL-CLKSKEW -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-01 15:13 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays a7b85d871691: RuntimeError: /srv/opentallas-scratch2/claude/rt: 43 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
