@@ -1,5 +1,4 @@
 {
- "flow_regen": false,
  "late_eco": true,
  "enabled": true,
  "max_inflight": 100000,
