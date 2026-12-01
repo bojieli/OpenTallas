@@ -107,6 +107,17 @@ def test_signed_core_with_matching_pins_is_real(tmp_path, monkeypatch):
     assert (vdir / "cmod_tt.lib").exists() and json.loads((vdir / "provenance.json").read_text())["kit"]["pins_sha256"]
 
 
+def test_signed_core_pins_from_byte_equal_export_record(tmp_path, monkeypatch):
+    monkeypatch.setattr(R, "parse_etm", lambda path, load: {})       # dummy libs
+    plan, root = _plan_tree(tmp_path, PINS, PINS)
+    (root / "cmod" / "pins.json").unlink()
+    sha = V._sha(root / "cmod" / "signoff.json")
+    dg = lambda x: [{"elements": {"cmod": {"signoff_sha256": sha, "pins": {"clk": ["M5", 1.0, 0.2], "d": ["M5", x, 0.2]}}}}]
+    run = lambda x, o: V.resolve_cores(json.loads(plan.read_text()), plan, [root], tmp_path / o, digests=dg(x))
+    assert run(2.0, "rv1")[1]["cmod"]["status"] == "REAL"
+    assert run(2.5, "rv2")[1]["cmod"]["status"] == "CONTRACT"        # routed pin moved along the face
+
+
 def test_unsigned_or_moved_core_stays_contract(tmp_path, monkeypatch):
     monkeypatch.setattr(R, "parse_etm", lambda path, load: {})       # dummy libs
     plan, root = _plan_tree(tmp_path / "a", PINS, PINS, signed=False)

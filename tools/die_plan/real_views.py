@@ -152,7 +152,36 @@ def etm_problem(module, d):
     return None
 
 
-def resolve_cores(plan, plan_path, roots, out, records=None, fetch=False):
+def digest_core_pins(d, hs, plan_dir, digests):
+    """the plan pins_file proven equal to the routed pins of the exported record whose signoff.json is byte-equal to the
+    view dir's (digest DEF pins; same layer, along the face within TANG_NM, across it within FACE_NM), else None."""
+    so = Path(d) / "signoff.json"
+    if not so.exists() or not digests:
+        return None
+    want = _sha(so)
+    defs = [v["pins"] for dg in digests for v in (dg.get("elements") or {}).values()
+            if v.get("signoff_sha256") == want and v.get("pins")]
+    for h in hs:
+        pf = h.get("pins_file")
+        pf = next((b / pf for b in (plan_dir, *plan_dir.parents) if pf and (b / pf).exists()), None)
+        rows = _canon_rows(_json(pf)) if pf else {}
+        for dp in defs if rows else []:
+            ok = True
+            for name, (layer, x, y) in rows.items():
+                r = dp.get(name) or (dp.get(f"{name}[0]"))
+                if r is None or r[0] != layer:
+                    ok = False
+                    break
+                dx, dy = abs(r[1] / NM - x), abs(r[2] / NM - y)
+                if max(dx, dy) > FACE_NM or min(dx, dy) > TANG_NM:
+                    ok = False
+                    break
+            if ok:
+                return pf
+    return None
+
+
+def resolve_cores(plan, plan_path, roots, out, records=None, fetch=False, digests=()):
     import schema as S
     import die_sta_related as R
     P = S.Plan(plan)
@@ -187,6 +216,11 @@ def resolve_cores(plan, plan_path, roots, out, records=None, fetch=False):
                 rp = record_pins(d, ((records or {}).get("signed_cores") or {}).get(mod), out, fetch)
                 if rp is not None:
                     vdir = shadow_view(mod, d, rp, out)
+                    meta = view_meta(vdir)
+            if meta is None:
+                dp = digest_core_pins(d, hs, plan_dir, digests)
+                if dp is not None:
+                    vdir = shadow_view(mod, d, dp, out)
                     meta = view_meta(vdir)
             if meta is None:
                 why.append(f"{d}: signed, no pins identity (no provenance pins sha, no pins.json)")
@@ -622,9 +656,12 @@ def main(argv=None):
         if (st / f"digest_{die}.json").exists():
             a.digest.append(str(st / f"digest_{die}.json"))
     recs = _json(a.records) if a.records else None
-    cargs, cst = resolve_cores(plan, a.plan, a.view_root, out, recs, a.fetch)
-    targs, tst = resolve_types(plan, recs, out, a.fetch,
-                               [d for d in (_json(x) for x in a.digest) if d])
+    digests = [d for d in (_json(x) for x in a.digest) if d]
+    # core records may be exported under another die (shared hard cores): every digest of the store is a pin source
+    shared = [d for d in (_json(x) for x in sorted(Path(a.store).glob("digest_*.json")) if str(x) not in a.digest) if d] \
+        if a.store else []
+    cargs, cst = resolve_cores(plan, a.plan, a.view_root, out, recs, a.fetch, digests + shared)
+    targs, tst = resolve_types(plan, recs, out, a.fetch, digests)
     rpd = out / "related_pairs"
     rargs = [f"--related-pairs={rpd}"] if rpd.is_dir() and any(rpd.glob("*.json")) else []
     (out / "args.txt").write_text("".join(x + "\n" for x in cargs + targs + rargs))
