@@ -14,6 +14,7 @@ loops):
     -> keep_duplicate_modules ot_dp_dly: every declared copy stays a flop.
  3. the boot-config CDC FIFOs of PC 2 / 3 sat at the core pins, 830-950 um of logic wire from the landing delay line.
     -> soft regions half way.  The y_est pass flop -> same.
+Revision 3: boot-go chain flops (bgi_q at the midpoint of each hop, bgo in the region of slices 1..3).
 Revision 2 (probe 12-01 read TT -657): cone "between" for the slice regions; lpc_status left free; relay flop of the pc3
 broadcast bits placed on its leg; position-ID lane-pad seats (bits 0..6) moved up the east channel.
 
@@ -56,6 +57,33 @@ def slice_box(hes, her, core_mid_y, w, h):
     return [round(v, 2) for v in (x0, y0, x0 + SLICE_W, y1)]
 
 
+def core_blocks(t, tab_of, halo=10.0):
+    """bounding boxes (die um) of the hard cores (from their pin tables) and the slg SRAM parts, grown by halo"""
+    out = []
+    for h in t["hard_cores"]:
+        tab = tab_of(h)
+        xs = [p[0] for port in tab.values() for p in port.values()]
+        ys = [p[1] for port in tab.values() for p in port.values()]
+        out.append((min(xs) - halo, min(ys) - halo, max(xs) + halo, max(ys) + halo))
+    for c in t.get("contents") or []:
+        for p in c.get("physical_parts") or []:
+            x, y = p["origin_um"]; w, hh = p["outline_um"]
+            out.append((x - halo, y - halo, x + w + halo, y + hh + halo))
+    return out
+
+
+def free_point(x, y, blocks, size, margin=14.0):
+    """nearest point (6 um steps, within 320 um) that is clear of every block and the outline margin"""
+    w, h = size
+    cand = sorted(((dx, dy) for dx in range(-320, 321, 6) for dy in range(-320, 321, 6)), key=lambda d: (abs(d[0]) + abs(d[1]), d))
+    for dx, dy in cand:
+        px, py = x + dx, y + dy
+        if margin < px < w - margin and margin < py < h - margin and all(
+                not (b[0] < px + ox < b[2] and b[1] < py + oy < b[3]) for b in blocks for ox in (-12, 12) for oy in (-12, 12)):
+            return round(px, 2), round(py, 2)
+    raise SystemExit("PC-HSL: no free seat near (%.0f, %.0f)" % (x, y))
+
+
 def regions(t, tab_of, opts):
     cores = {h["inst"]: h for h in t["hard_cores"] if re.fullmatch(r"kvpc\d", h["inst"])}
     if sorted(cores) != [f"kvpc{i}" for i in range(4)]:
@@ -77,9 +105,21 @@ def regions(t, tab_of, opts):
         # OTHER slices into this box (probe 12-01: hsl2 timer gates grouped in hsl0, TT -657).
         out.append(dict(name=f"{ROWPFX}hsl{i}", kind="soft", util=SLICE_UTIL, box_um=box, cone="between",
                         inst_re=rf"^u_bound\.u_hsl{i}\.(u_slice\.u_boot\.|u_slice\.u_static\.(?!a\[)|ctrl_es\[|ctrl_er_q|"
-                                r"cmp_|hbm_rn|sko\[|sdo\[|soo\[|sfo\[)",
+                                r"cmp_|hbm_rn|sko\[|sdo\[|soo\[|sfo\[" + ("|bgo\\$" if i >= 1 else "") + ")",
                         note=f"KVT-PC-HSL: host slice {i} compact outside the kvpc{i} controller face (pc__hes {hes[0]:.0f},{hes[1]:.0f}; "
                              f"pc__land_es {les[0]:.0f},{les[1]:.0f})"))
+    # boot-go chain hsl3 -> hsl2 -> hsl1 -> hsl0 (bgo <= bgi_q, one flop per slice): the capture flop bgi_q of each slice sits at the
+    # midpoint of the two regions (probe 12-01: bgo/bgi_q floated to the die edges, hsl2.bgo -> hsl1.bgi_q 1.5 mm, -315 ps); bgo of
+    # slices 1..3 is a member of its own region.  0 cycles: each hop is one flop to flop leg of about half the distance.
+    blocks = core_blocks(t, tab_of)
+    ctr = {r["name"]: ((r["box_um"][0] + r["box_um"][2]) / 2, (r["box_um"][1] + r["box_um"][3]) / 2) for r in out}
+    for k in range(3):
+        a, b = ctr[f"{ROWPFX}hsl{k + 1}"], ctr[f"{ROWPFX}hsl{k}"]
+        mx, my = free_point((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, blocks, (w, h))
+        out.append(dict(name=f"{ROWPFX}bgi{k}", kind="soft", util=0.3, cone="exact",
+                        box_um=[round(mx - 15, 2), round(my - 15, 2), round(mx + 15, 2), round(my + 15, 2)],
+                        inst_re=rf"^u_bound\.u_hsl{k}\.bgi_q\$",
+                        note=f"KVT-PC-HSL: boot-go capture flop of slice {k} half way between slice {k + 1} and slice {k}"))
     # broadcast bits of u_slg.o_pc3 to the far field core: with its own relay copy (keep above) the flop must sit between the
     # landing calendar (east of the middle band) and the pins, not at the pins (probe 12-01: r_epoch -> u_d1_slg_o_pc3, 1.68 mm)
     far = tab_of(next(h for h in t["hard_cores"] if h["inst"] == "kvpc3_f"))

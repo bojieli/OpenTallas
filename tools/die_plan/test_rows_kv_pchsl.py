@@ -66,3 +66,18 @@ def test_slice_cone_stays_between_members_far_relay_boxed_and_id_pad_moved():
     assert not rx.search("u_bound.u_d1_slg_o_pc3.q[70]$_D") and not rx.search("u_bound.u_d1_slg_o_pc3.q[105]$_D")
     s = t["internal_stations"][0]["bit_sites_um"]
     assert done["kv3_pc_x"]["id_pad_seats"] == 14 and s[1][6] == [1074.6, 959.85] and s[1][7] == [940.0, 240.0]
+
+
+def test_boot_go_capture_flops_sit_between_the_regions():
+    plan = _plan()
+    R.apply(plan, Path("."), dict(keep=True, bcdc=True, only=None), tab_of=_tab)
+    rows = {r["name"]: r for r in plan["partition_types"]["kv3_pc_x"]["place_regions"]}
+    assert all(f"pchsl_bgi{k}" in rows and rows[f"pchsl_bgi{k}"]["cone"] == "exact" for k in range(3))
+    rx0, rx1 = re.compile(rows["pchsl_hsl0"]["inst_re"]), re.compile(rows["pchsl_hsl1"]["inst_re"])
+    assert rx1.search("u_bound.u_hsl1.bgo$_DFF_PN0_") and not rx0.search("u_bound.u_hsl0.bgo$_DFF_PN0_")
+    assert not rx1.search("u_bound.u_hsl1.bgi_q$_DFF_PN0_")
+    for k in range(3):
+        bx = rows[f"pchsl_bgi{k}"]["box_um"]; mx, my = (bx[0] + bx[2]) / 2, (bx[1] + bx[3]) / 2
+        a, b = rows[f"pchsl_hsl{k + 1}"]["box_um"], rows[f"pchsl_hsl{k}"]["box_um"]
+        da = abs(mx - (a[0] + a[2]) / 2) + abs(my - (a[1] + a[3]) / 2); db = abs(mx - (b[0] + b[2]) / 2) + abs(my - (b[1] + b[3]) / 2)
+        assert da < 700 and db < 700
