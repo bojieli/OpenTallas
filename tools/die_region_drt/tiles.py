@@ -18,8 +18,10 @@ import collections
 import json
 import os
 import re
+import socket
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import region_drt as R
@@ -605,6 +607,7 @@ def merge():
     (out / 'seam_check.json').write_text(json.dumps([dict(layer=v[0], gap_um=v[1] / dbu, a=v[2], b=v[3],
                                                           box_a_um=[c / dbu for c in v[4]]) for v in viol[:500]], indent=1))
     odb.write_db(db, str(out / 'merged.odb'))
+    odb.write_def(block, str(out / 'merged.def'))
     (out / 'connectivity.json').write_text(json.dumps(dict(stats=dict(st), tiles_merged=len(done),
                                                            tiles_missing=missing, opens=opens), indent=1))
     print('DRD_MERGE_DONE', json.dumps(dict(st)), 'missing', len(missing), flush=True)
@@ -638,23 +641,108 @@ def host_plan(a):
     sys.exit(subprocess.run(cmd, shell=True).returncode)
 
 
+def route_tile(a, out, t):
+    """one tile: up to 1 + retries attempts, each bounded; True when it finished"""
+    d = out / t
+    (d / 'drt.tcl').write_text(re.sub(r'set_thread_count \d+', f'set_thread_count {a.threads}',
+                                      (d / 'drt.tcl').read_text()))
+    name = f'{tag(out)}_{t}'
+    cmd = docker(a, name, [f'{d}:/work'],
+                 f'/usr/bin/time -v openroad -no_init -threads {a.threads} -exit /work/drt.tcl > /work/drt.log 2>&1',
+                 a.mem, a.threads)
+    for attempt in range(a.retries + 1):
+        if tile_done(d):
+            break
+        subprocess.run(f'docker rm -f {name} >/dev/null 2>&1', shell=True)     # a left-over of this very tile
+        if (d / 'routed.odb').exists():
+            (d / 'routed.odb').unlink()
+        try:
+            rc = subprocess.run(cmd, shell=True, timeout=a.timeout_min * 60).returncode
+        except subprocess.TimeoutExpired:
+            subprocess.run(f'docker stop {name} >/dev/null 2>&1', shell=True)
+            rc = 'timeout'
+        print(time.strftime('%F %T'), t, 'attempt', attempt, 'rc', rc, 'done', tile_done(d), flush=True)
+    return tile_done(d)
+
+
+RESULTS = ('routed.odb', 'drt.log', 'drt_drc.rpt')
+
+
+def host_work(a):
+    """route tiles of one shared queue: any number of hosts, the tile directories on `--master` host at the same path.
+    A tile is claimed by creating claims/<tile>.<attempt> there (atomic); finished results are pushed back and
+    claims/<tile>.done made.  Restarting a worker is safe; claims of a killed worker are freed by `--reclaim`."""
+    out = a.dir.resolve()
+    here = socket.gethostname()
+
+    def m(cmd, **kw):                                  # a command on the master
+        if a.master:
+            return subprocess.run(['ssh', '-n', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=20', a.master, cmd],
+                                  capture_output=True, text=True, **kw)
+        return subprocess.run(cmd, shell=True, capture_output=True, text=True, **kw)
+
+    def sync(src, dst):
+        for _ in range(3):
+            if subprocess.run(['rsync', '-a', '--timeout=300', '-e', 'ssh -o BatchMode=yes', src, dst]).returncode == 0:
+                return True
+            time.sleep(30)
+        return False
+    man = json.loads(m(f'cat {out}/tiles.json').stdout)
+    m(f'mkdir -p {out}/claims')
+    if a.reclaim:
+        r = m(f'cd {out}/claims && for f in *.[0-9]; do t=${{f%.*}}; [ -e $t.done ] || echo $f; done').stdout.split()
+        for f in r:
+            m(f'rmdir {out}/claims/{f}')
+        print('reclaimed', len(r))
+    order = m(f'cd {out} && ls -S t*/region.odb').stdout.split()
+    order = [p.split('/')[0] for p in order if p.split('/')[0] in set(man['tiles'])]          # heaviest first
+    stats = collections.Counter()
+
+    def one(job):
+        attempt, t = job
+        if (out / 'STOP').exists():
+            return
+        if m(f'[ ! -e {out}/claims/{t}.done ] && mkdir {out}/claims/{t}.{attempt}').returncode:
+            return
+        m(f'echo {here} > {out}/claims/{t}.{attempt}/host')
+        d = out / t
+        if a.master:
+            d.mkdir(parents=True, exist_ok=True)
+            if not (sync(f'{a.master}:{d}/region.odb', f'{d}/') and sync(f'{a.master}:{d}/drt.tcl', f'{d}/')):
+                m(f'rm -f {out}/claims/{t}.{attempt}/host && rmdir {out}/claims/{t}.{attempt}')
+                stats['fetch_failed'] += 1
+                return
+        ok = route_tile(a, out, t)
+        if a.master:
+            files = [str(d / f) for f in RESULTS if (d / f).exists()]
+            pushed = all(sync(f, f'{a.master}:{d}/') for f in files)
+            if pushed:
+                for f in ('region.odb', 'routed.odb'):         # this host's copies; the master holds them
+                    if (d / f).exists():
+                        (d / f).unlink()
+            ok = ok and pushed
+        if ok:
+            m(f'touch {out}/claims/{t}.done')
+        stats['done' if ok else 'failed'] += 1
+        print(time.strftime('%F %T'), 'host', here, t, 'ok' if ok else 'FAILED', dict(stats), flush=True)
+    from concurrent.futures import ThreadPoolExecutor
+    for attempt in range(a.attempts):
+        with ThreadPoolExecutor(a.jobs) as ex:
+            list(ex.map(one, [(attempt, t) for t in order]))
+    print('DRD_WORK_DONE', here, dict(stats))
+    sys.exit(1 if stats['failed'] else 0)
+
+
 def host_route(a):
     out = a.dir.resolve()
     man = json.loads((out / 'tiles.json').read_text())
-    k, n = (int(v) for v in a.shard.split('/'))
-    todo = [t for i, t in enumerate(man['tiles']) if i % n == k and not (out / t / 'routed.odb').exists()]
+    todo = [t for t in shard_tiles(man['tiles'], a.shard) if not tile_done(out / t)]
+    if a.only:
+        todo = [t for t in a.only.split(',') if not tile_done(out / t)]
     from concurrent.futures import ThreadPoolExecutor
 
     def one(t):
-        d = out / t
-        (d / 'drt.tcl').write_text(re.sub(r'set_thread_count \d+', f'set_thread_count {a.threads}',
-                                          (d / 'drt.tcl').read_text()))
-        cmd = docker(a, f'{tag(out)}_{t}', [f'{d}:/work'],
-                     f'/usr/bin/time -v openroad -no_init -threads {a.threads} -exit /work/drt.tcl > /work/drt.log 2>&1',
-                     a.mem, a.threads)
-        rc = subprocess.run(cmd, shell=True).returncode
-        print(t, 'rc', rc, flush=True)
-        return rc
+        return 0 if route_tile(a, out, t) else 1
     with ThreadPoolExecutor(a.jobs) as ex:
         bad = sum(bool(r) for r in ex.map(one, todo))
     print('DRD_ROUTE_DONE tiles', len(todo), 'failed', bad)
@@ -671,11 +759,26 @@ def host_merge(a):
     sys.exit(subprocess.run(cmd, shell=True).returncode)
 
 
+def shard_tiles(tiles, spec):
+    """tiles of 'K/N' or 'K1,K2,../N': every Nth tile from each K"""
+    ks, n = spec.split('/')
+    ks = {int(k) for k in ks.split(',')}
+    return [t for i, t in enumerate(tiles) if i % int(n) in ks]
+
+
+def tile_done(d):
+    log = d / 'drt.log'
+    return (d / 'routed.odb').exists() and log.exists() and \
+        bool(re.search(r'(?m)^OT_FLOW_DONE$', log.read_text(errors='replace')))
+
+
 def tile_result(d):
     log = (d / 'drt.log').read_text(errors='replace') if (d / 'drt.log').exists() else ''
     el = re.search(r'Elapsed \(wall clock\) time \(h:mm:ss or m:ss\): (\S+)', log)
     rss = re.search(r'Maximum resident set size \(kbytes\): (\d+)', log)
-    return dict(done=bool(re.search(r'(?m)^OT_FLOW_DONE$', log)) and (d / 'routed.odb').exists(),
+    cpu = [float(v) for v in re.findall(r'(?:User|System) time \(seconds\): ([\d.]+)', log)]
+    wl = re.findall(r'Total wire length = (\d+) um', log)
+    return dict(done=tile_done(d), cpu_s=sum(cpu) if cpu else None, wl_um=int(wl[-1]) if wl else None,
                 drc=sum(R.drc_classes(d / 'drt_drc.rpt').values()) if (d / 'drt_drc.rpt').exists() else None,
                 wall=el.group(1) if el else None, rss_gb=round(int(rss.group(1)) / 1e6, 1) if rss else None)
 
@@ -691,6 +794,8 @@ def report(a):
                tiles_with_drc={t: r['drc'] for t, r in tiles.items() if r['done'] and r['drc']},
                not_routed=[t for t, r in tiles.items() if not r['done']],
                peak_tile_rss_gb=max((r['rss_gb'] or 0 for r in done), default=None),
+               tile_core_hours=round(sum(r['cpu_s'] or 0 for r in done) / 3600, 1),
+               tile_wirelength_um=sum(r['wl_um'] or 0 for r in done),
                connectivity=conn and dict(conn['stats'], tiles_missing=len(conn['tiles_missing'])),
                checks='tile DRC = the router reports; stitching = per-net connectivity + seam spacing on merged metal; '
                       'no full-rule check of the merged die')
@@ -722,17 +827,28 @@ def main(argv=None):
     r = sub.add_parser('route')
     r.add_argument('--dir', type=Path, required=True)
     r.add_argument('--jobs', type=int, default=4)
-    r.add_argument('--shard', default='0/1', help='K/N: this host routes every Nth tile starting at K')
+    r.add_argument('--shard', default='0/1', help='K/N or K1,K2/N: this host routes every Nth tile starting at K')
+    r.add_argument('--only', default='', help='comma list of tiles (memory check)')
+    r.add_argument('--retries', type=int, default=1, help='more attempts for a tile that does not finish')
+    r.add_argument('--timeout-min', type=int, default=120, help='one attempt of one tile')
+    w = sub.add_parser('work')
+    w.add_argument('--dir', type=Path, required=True)
+    w.add_argument('--master', default='', help='ssh host that holds the tile directories (empty: this host)')
+    w.add_argument('--jobs', type=int, default=4)
+    w.add_argument('--attempts', type=int, default=2, help='passes over the queue (a failed tile is claimed again)')
+    w.add_argument('--retries', type=int, default=0)
+    w.add_argument('--timeout-min', type=int, default=120)
+    w.add_argument('--reclaim', action='store_true', help='first free the claims that never finished (no worker running)')
     m = sub.add_parser('merge')
     m.add_argument('--dir', type=Path, required=True)
     sub.add_parser('report').add_argument('--dir', type=Path, required=True)
-    for q, mem, th in ((p, 128, None), (r, 24, 8), (m, 128, 8)):
+    for q, mem, th in ((p, 128, None), (r, 24, 8), (w, 16, 4), (m, 128, 8)):
         q.add_argument('--mem', type=int, default=mem)
         q.add_argument('--image', default='openroad/orfs:latest')
         if th:
             q.add_argument('--threads', type=int, default=th)
     a = ap.parse_args(argv)
-    {'plan': host_plan, 'route': host_route, 'merge': host_merge, 'report': report}[a.cmd](a)
+    {'plan': host_plan, 'route': host_route, 'work': host_work, 'merge': host_merge, 'report': report}[a.cmd](a)
 
 
 if __name__ == '__main__':
