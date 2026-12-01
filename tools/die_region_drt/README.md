@@ -52,6 +52,15 @@ merged die.
 sits where a default-width wire would meet the wide via, while the database wire is at rule width.  Router DRC counts of
 ruled routes are therefore not independently confirmed.
 
+## Sign-off geometry check and the min-feature fill
+
+`die_deck.py run --odb <routed.odb> --out DIR [--fill]`: the platform KLayout deck (`asap7.lydrc`, the deck of the block
+merged-GDS sign-off) cut to M4-M9 / V3-V8, on the wires, vias and block pins of a routed database.
+
+`region_drt.fill_min_edges` (`min_edge.py`; applied by `tiles.py merge`) patches the 8-24 nm steps left where the
+router stacks NDR vias on different tracks (VIA78 on the M7 track, VIA89 on the M9 track): deck M8.L.1.  Patches only,
+routes unchanged.  HEAD rule windows: M8.L.1 13 / 6 / 3 -> 0 with 14 / 6 / 3 patches, no other class changed.
+
 ## Router gcell speed
 
 600 um HEAD windows, 8 threads, windows of one row run side by side (user CPU, wall, peak memory); all end at router

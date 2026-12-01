@@ -657,6 +657,42 @@ def wire_shapes(odb, net, layers):
                 yield lay.getName(), (prev[0] + dx0, prev[1] + dy0, prev[0] + dx1, prev[1] + dy1), 'patch', ruled
 
 
+def fill_min_edges(odb, block, layers=('M8', 'M9')):
+    """patch every routed net whose M8 / M9 metal has an edge under the deck's minimum feature length (min_edge.py):
+    stacked NDR vias on different tracks leave 8-24 nm steps the router accepts.  Geometry only grows, inside the net's
+    own junction.  -> counts"""
+    import min_edge
+    tech = block.getDataBase().getTech()
+    st = dict(nets=0, patched_nets=0, patches=0, edges_left=0)
+    for net in block.getNets():
+        if net.isSpecial() or net.getWire() is None or net.getNonDefaultRule() is None:
+            continue
+        st['nets'] += 1
+        rects = {}
+        for ln, box, _, _ in wire_shapes(odb, net, layers):
+            rects.setdefault(ln, []).append(box)
+        add = {}
+        for ln, rs in rects.items():
+            f, left = min_edge.fills(rs)
+            st['edges_left'] += len(left)
+            if f:
+                add[ln] = f
+        if not add:
+            continue
+        enc = odb.dbWireEncoder()
+        enc.append(net.getWire())
+        for ln, fs in add.items():
+            lay = tech.findLayer(ln)
+            for x0, y0, x1, y1 in fs:
+                enc.newPath(lay, 'ROUTED')
+                enc.addPoint(x0, y0)
+                enc.addRect(0, 0, x1 - x0, y1 - y0)
+                st['patches'] += 1
+        enc.end()
+        st['patched_nets'] += 1
+    return st
+
+
 def clock_ndr_measure():
     """routed odb -> clock_ndr.json (DRD_CLK=routed.odb DRD_CLK_OUT=clock_ndr.json [DRD_CLK_NDR=footprint|<um>|none]):
     the rule the clock nets carry, their wire widths on M8/M9, the M8/M9 spacing from every other net's wire / via metal
