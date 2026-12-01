@@ -666,7 +666,8 @@
     "kv3_hg_v3": {
      "OT_GRT_TRANSITION_MODE": "edge_outline",
      "OT_GEN_M8_GRANT": "1",
-     "OT_LAND_RESERVE": 1
+     "OT_LAND_RESERVE": 1,
+     "OT_SIGNED_VIEW_SHA": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_notch_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/signed_view_sha_kv.json"
     },
     "kv3_hgi": {
      "OT_GRT_TRANSITION_MODE": "edge_outline",
@@ -881,7 +882,8 @@
     "kv3_hg_v1p2": {
      "OT_GRT_TRANSITION_MODE": "edge_outline",
      "OT_GEN_M8_GRANT": "1",
-     "OT_LAND_RESERVE": 1
+     "OT_LAND_RESERVE": 1,
+     "OT_SIGNED_VIEW_SHA": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_notch_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/signed_view_sha_kv.json"
     },
     "kv3_hg_v1p3": {
      "OT_GRT_TRANSITION_MODE": "edge_outline",
@@ -891,17 +893,20 @@
     "kv3_hg_v1p4": {
      "OT_GRT_TRANSITION_MODE": "edge_outline",
      "OT_GEN_M8_GRANT": "1",
-     "OT_LAND_RESERVE": 1
+     "OT_LAND_RESERVE": 1,
+     "OT_SIGNED_VIEW_SHA": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_notch_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/signed_view_sha_kv.json"
     },
     "kv3_hg_v1p5": {
      "OT_GRT_TRANSITION_MODE": "edge_outline",
      "OT_GEN_M8_GRANT": "1",
-     "OT_LAND_RESERVE": 1
+     "OT_LAND_RESERVE": 1,
+     "OT_SIGNED_VIEW_SHA": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_notch_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/signed_view_sha_kv.json"
     },
     "kv3_hg_v1p6": {
      "OT_GRT_TRANSITION_MODE": "edge_outline",
      "OT_GEN_M8_GRANT": "1",
-     "OT_LAND_RESERVE": 1
+     "OT_LAND_RESERVE": 1,
+     "OT_SIGNED_VIEW_SHA": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_notch_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/signed_view_sha_kv.json"
     },
     "kv3_astk": {
      "OT_GEN_M8_GRANT": "1"
@@ -1021,32 +1026,38 @@
      "OT_GEN_M8_GRANT": "1",
      "OT_GRT_TRANSITION_MODE": "edge_outline",
      "OT_LAND_RESERVE": 1,
-     "OT_TOOLPLACE": "0"
+     "OT_TOOLPLACE": "0",
+     "OT_SIGNED_VIEW_SHA": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_notch_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/signed_view_sha_kv.json"
     },
     "kv3_hg_v1__r88f4bfb40": {
      "OT_GEN_M8_GRANT": "1",
      "OT_GRT_TRANSITION_MODE": "edge_outline",
-     "OT_LAND_RESERVE": 1
+     "OT_LAND_RESERVE": 1,
+     "OT_SIGNED_VIEW_SHA": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_notch_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/signed_view_sha_kv.json"
     },
     "kv3_hg_v1__r8dffc461a": {
      "OT_GEN_M8_GRANT": "1",
      "OT_GRT_TRANSITION_MODE": "edge_outline",
-     "OT_LAND_RESERVE": 1
+     "OT_LAND_RESERVE": 1,
+     "OT_SIGNED_VIEW_SHA": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_notch_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/signed_view_sha_kv.json"
     },
     "kv3_hg_v1p3__r81da466fe": {
      "OT_GEN_M8_GRANT": "1",
      "OT_GRT_TRANSITION_MODE": "edge_outline",
-     "OT_LAND_RESERVE": 1
+     "OT_LAND_RESERVE": 1,
+     "OT_SIGNED_VIEW_SHA": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_notch_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/signed_view_sha_kv.json"
     },
     "kv3_hg_v1p3__r838481cd7": {
      "OT_GEN_M8_GRANT": "1",
      "OT_GRT_TRANSITION_MODE": "edge_outline",
-     "OT_LAND_RESERVE": 1
+     "OT_LAND_RESERVE": 1,
+     "OT_SIGNED_VIEW_SHA": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_notch_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/signed_view_sha_kv.json"
     },
     "kv3_hg_v1p3__r8c662a835": {
      "OT_GEN_M8_GRANT": "1",
      "OT_GRT_TRANSITION_MODE": "edge_outline",
-     "OT_LAND_RESERVE": 1
+     "OT_LAND_RESERVE": 1,
+     "OT_SIGNED_VIEW_SHA": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_notch_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/signed_view_sha_kv.json"
     },
     "kv3_pc__cl254f2e73__r872e39b5a": {
      "OT_GEN_M8_GRANT": "1"
