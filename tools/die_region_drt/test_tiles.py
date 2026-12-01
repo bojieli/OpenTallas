@@ -113,3 +113,15 @@ def test_report_is_clean_only_with_every_check(tmp_path):
                                                                 opens=[])))
     T.report(a)
     assert json.loads((tmp_path / 'report.json').read_text())['clean']
+
+
+def test_a_crossing_that_only_straddles_the_seam_comes_last():
+    xs, ys = [0, 1000, 2000], [0, 1000]
+    boxes = [('M4', 990, 100, 1080, 200),                                   # pin stack: reaches 10 to the west
+             ('M8', 100, 500, 400, 600), ('M8', 390, 500, 990, 600), ('M8', 980, 500, 1900, 600)]   # chain across
+    info = {}
+    e = T.seam_edges(boxes, xs, ys, 300, info)
+    assert e[(0, 0), (1, 0)] == [('M8', 500, 600), ('M4', 100, 200)]
+    assert info[(0, 0), (1, 0), 'M4', 100, 200] == 10 and info[(0, 0), (1, 0), 'M8', 500, 600] == 900
+    assert T.seam_edges(boxes, xs, ys)[(0, 0), (1, 0)] == [('M4', 100, 200), ('M8', 500, 600)]      # old order: first
+    assert T.crossing_depth(boxes, 'M8', 0, 1000, 500, 600) == 900 and T.crossing_depth(boxes, 'M7', 0, 1000, 0, 9) == 0
