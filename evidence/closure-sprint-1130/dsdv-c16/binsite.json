@@ -1,0 +1,132 @@
+{
+ "dsdv_slice_c1x_C__t10 leafup_i1": {
+  "no_flop_model": [
+   591.571,
+   100
+  ],
+  "current_u_bin": [],
+  "best": [
+   [
+    838.702,
+    1116.88
+   ],
+   396.821,
+   0,
+   "s0->pin"
+  ],
+  "face": "N",
+  "window": [
+   966.144,
+   1111.26
+  ],
+  "ubin_site_keys": 0
+ },
+ "dsdv_slice_c1x_C__t7 leafup_i3": {
+  "no_flop_model": [
+   454.465,
+   99
+  ],
+  "current_u_bin": [
+   [
+    [
+     262.0,
+     10.0
+    ],
+    386.234,
+    "s0->pin",
+    0
+   ]
+  ],
+  "best": [
+   [
+    561.106,
+    10.0
+   ],
+   389.08,
+   0,
+   "face->s0"
+  ],
+  "face": "S",
+  "window": [
+   128.448,
+   273.764
+  ],
+  "ubin_site_keys": 669
+ },
+ "dsdv_slice_lepw_mu_C__t1 leafup_i3": {
+  "no_flop_model": [
+   454.465,
+   99
+  ],
+  "current_u_bin": [
+   [
+    [
+     262.0,
+     10.0
+    ],
+    386.234,
+    "s0->pin",
+    0
+   ]
+  ],
+  "best": [
+   [
+    521.106,
+    10.0
+   ],
+   349.08,
+   0,
+   "face->s0"
+  ],
+  "face": "S",
+  "window": [
+   128.448,
+   273.764
+  ],
+  "ubin_site_keys": 669
+ },
+ "dsdv_slice_iq_C__t1 leafup_i0": {
+  "no_flop_model": [
+   451.274,
+   99
+  ],
+  "current_u_bin": [],
+  "best": [
+   [
+    401.582,
+    1216.88
+   ],
+   380.032,
+   0,
+   "s0->pin"
+  ],
+  "face": "N",
+  "window": [
+   249.024,
+   394.14
+  ],
+  "ubin_site_keys": 0
+ },
+ "dsdv_slice_kv512_C__t1 leafup_i0": {
+  "no_flop_model": [
+   433.994,
+   98
+  ],
+  "current_u_bin": [],
+  "best": [
+   [
+    381.582,
+    1268.72
+   ],
+   382.752,
+   0,
+   "s0->pin"
+  ],
+  "face": "N",
+  "window": [
+   249.024,
+   394.14
+  ],
+  "ubin_site_keys": 0
+ }
+}

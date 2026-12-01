@@ -2,8 +2,8 @@
 # S81-DSDVDENS continuation: after the 16-type XR reseat gate is READY, one private GRT probe per type (probe-only, candidate plan).
 set -uo pipefail
 D=/srv/opentallas-scratch2/claude; W=$D/S81-DSDVDENS-CL1130; cd $W
-S=$D/S81-INT-R3/formG/source_s81_formG2_hp_1130; RT=11f6dea6835c; R=$D/rt/$RT
-while systemctl --user is-active --quiet s81-dsdv-c16-xr-gate-1130; do sleep 60; done
+S=$D/S81-INT-R3/formG/source_s81_formG2c_1130; RT=b7d798867af6; R=$D/rt/$RT
+while systemctl --user is-active --quiet s81-dsdv-c16-xr-gate-g2c; do sleep 60; done
 python3 -I - <<'PY' || { echo "gate not READY"; exit 1; }
 import json; r=json.load(open('gate/ROW-READY.json')); print(r['verdict'], r.get('why')); assert r['verdict']=='READY'
 PY
