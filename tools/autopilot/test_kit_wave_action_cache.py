@@ -107,6 +107,7 @@ def test_wrap_declared_staged_bind_declares_original_too():
     a = shlex.split(KW.ota_wrap(sp, "kit_rtl", "/srv/opentallas-scratch2/w", "true", "/srv/x/pub/L", "b" * 16))
     for p in (st, "/srv/x/pub/t_postbind_1/_postbind/out", "/srv/x/pub/t_postbind_1/rtl"):
         assert a[a.index(p) - 1] == "--input"
+    assert st.removesuffix("/_postbind/out") + "/rtl" not in a
 
 
 def test_overlay_on_a_donor_host_is_identified_by_its_content():

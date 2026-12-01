@@ -16960,11 +16960,16 @@ def scheduler_rt(root=None):
     root = Path(root) if root else Path(__file__).resolve().parents[2]
     if not RT_NAME_RE.fullmatch(root.name):
         return None, None
+    manifest = root.with_suffix(".manifest.json")
     full = root.name
     try:
-        full = str(json.loads((root.parent / f"{root.name}.manifest.json").read_text()).get("sha") or full)
+        full = str(json.loads(manifest.read_text()).get("sha") or full)
     except (OSError, ValueError, AttributeError):
-        pass
+        # Merge-queue checkouts also use 12-hex directory names. The
+        # installed runtime directories still carry their identity if a
+        # manifest is temporarily unavailable, so admission stays guarded.
+        if root.parent.name not in {"rt", "rt-data"}:
+            return None, None
     return str(root), full
 
 
@@ -17350,13 +17355,17 @@ def ota_wrap(sp, stage, W, cmd, tsrc, bundle, tokens=()):
         for k, v in roots:
             args += f" --{'input' if k == 'T' else 'immutable'} {q(v)}"
         bo = (sp.get("kit_rtl") or {}).get("bind_out") if isinstance(sp.get("kit_rtl"), dict) else None
-        bt = [bo] if bo else []                       # the bind out tree (gen_lint checks the kit closure against it) and the bind tree's rtl/
-        if bo and str(bo).rstrip("/").endswith("/_postbind/out"):   # (kit_rtl compares rebased sources with it; a missing one is tolerated
-            bt.append(str(bo).rstrip("/")[:-len("/_postbind/out")] + "/rtl")  # as same_bytes null, so it must be declared, not discovered)
-        for v in list(bt):                             # a kit-store staged copy also stands for its original path, which kit_rtl records
-            m = re.match(r".*/kit-store/snaps/[0-9a-f]+/root(/.+)$", str(v))  # and compares against (bind.kit_staged_original)
-            if m:
-                bt.append(m.group(1))
+        bt = [bo] if bo else []
+        if bo:
+            # The snapshot contains bind_out only. Resolve its original path
+            # before declaring the adjacent RTL used for byte comparisons.
+            original = str(bo).rstrip("/")
+            staged = re.match(r".*/kit-store/snaps/[0-9a-f]+/root(/.+)$", original)
+            if staged:
+                original = staged.group(1)
+                bt.append(original)
+            if original.endswith("/_postbind/out"):
+                bt.append(original.removesuffix("/_postbind/out") + "/rtl")
         for v in list(sp.get("action_inputs") or ()) + bt:
             args += f" --input {q(str(v))}"
         if bo:                                         # the bind's source tree (a postbind snap) is named only inside the bind's provenance;
