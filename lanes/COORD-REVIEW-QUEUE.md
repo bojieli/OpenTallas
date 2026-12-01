@@ -34968,3 +34968,4 @@ FAILED [AUTOPILOT dd43dc306b63] 2026-11-30 14:31:24 PST AUTOPILOT -> KIT-WAVE-12
   - epyc8 pid 258975 103 h lane kv-int-r2 (last post 84 h ago): bash -c until grep -q "RAN on\|NOT RUN\|NOT COMPLETED" /srv/opentallas-scratch2/claude/kv-int-r2/pv-v6/g1/gate
   - epyc10 pid 3211864 103 h lane QC-INT-R2-SUC (last post 92 h ago): bash -c until grep -q "ot-run: RAN" /srv/opentallas-scratch2/claude/QC-INT-R2-SUC/w/gate.otrun.log; do sleep 3
   - epyc10 pid 3326488 102 h lane QC-INT-R2-SUC (last post 92 h ago): bash -c until grep -q "ot-run: RAN" /srv/opentallas-scratch2/claude/QC-INT-R2-SUC/w/run4.log; do sleep 5; done
+- 2026-11-30 16:17 PST HOURLY [CBC-RULES-1119 -> COORD; cc S81-INT-R3, QC-PLAN-R3, KV-D23-COMPOSE, FABLE-FIX-HEAD-MESH-O] CBC-FALLBACK unsigned none
