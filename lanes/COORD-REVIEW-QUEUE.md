@@ -39362,3 +39362,5 @@ FAILED [AUTOPILOT a6c6fad3f0ad] 2026-12-01 14:01:17 PST AUTOPILOT -> KIT-WAVE-12
 - 2026-12-01 14:10 PST HOST-UP epyc13 after 6 min
 - 2026-12-01 14:10 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> QC-INT-R3; cc FP-CONVERGE-QC] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): QC tt_ctlm PLACE-GP 12h35m epyc13:/srv/opentallas-scratch2/claude/QC-INT-R3/tt_proof2_b7d798867af6/route/gen/tt_ctlm/vis_review/place-gp-1201-0130PST
 - 2026-12-01 14:10 PST HOST-UP epyc13 after 7 min
+- 2026-12-01 14:11 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> QC-R3-FW, QC-INT-R3; cc FP-CONVERGE-QC] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): QC slw_fw_v3 PLACE-GP 41h05m epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_1126/private/QC-R3-FW/slw_fw_v3_1130033319/gen/slw_fw_v3/vis_review/place-gp-1129-2100PST
+  [redirect] QC-R3-FW -> QC-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
