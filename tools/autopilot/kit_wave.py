@@ -13924,6 +13924,25 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
     # hold pad) instead of the pinned snapshot's form.  Advisory: a failure leaves the gen-time file; before the inputs are fingerprinted.
     if sp.get("pregrt_refresh") and not core:
         run("pregrt_refresh", remote(pregrt_refresh_cmd(K, sp.get("pregrt_refresh_pad"))), idempotent=True)
+    # FF-LIB-EXACT (FUNC-DEFECTS 11-30): a pinned plan tree may still bind a superseded hard-core FF Liberty (clk->q
+    # 40..60 ps under TT instead of ~140: parent FF hold passes falsely).  Swap it for the exact extraction by content,
+    # before the inputs are fingerprinted, so hold repair and sign-off see the real child.  A failure fails the launch.
+    staged = f"{W}/ff_exact_tool"
+    dest = staged + "/" if G in ("localhost", hub) else f"{G}:{staged}/"
+    dd = Path(__file__).resolve().parents[1] / "die_plan"
+    rc, txt = run("ff_exact_dir", remote(f"mkdir -p {q(staged)}"), idempotent=True)
+    if not rc:
+        rc, txt = run("ff_exact_copy", ["rsync", "-a", "-e", "ssh -o ConnectTimeout=20 -o BatchMode=yes -o ControlPath=none",
+            str(dd / "ff_lib_exact.py"), str(dd / "ff_exact"), dest], idempotent=True)
+    if not rc:
+        rc, txt = run("ff_exact", remote(f"python3 -I {q(staged)}/ff_lib_exact.py {q(K)} --json {q(W)}/ff_lib_exact.json"),
+                      idempotent=True)
+    if rc:
+        return fail("ff_exact", txt)
+    ff = re.findall(r"FF_LIB_EXACT (?:SWAPPED|STALE_NO_EXACT) [^\n]*", txt or "")
+    if ff:
+        res["ff_lib_exact"] = ff[:40]
+        print(f"KW_FF_LIB_EXACT {sp['die']}/{T}: " + " | ".join(ff)[:600], flush=True)
     # KW-RESUME-1: record the kit's gen-time inputs (K/.kw_inputs.json) before any gate writes into K; a later
     # relaunch fingerprints against this record.  Advisory: a failure only means the next relaunch uses the mtime rule.
     run("resume_inputs", remote(kr_cmd(f"inputs {q(K)}")), idempotent=True)
