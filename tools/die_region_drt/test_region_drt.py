@@ -141,10 +141,12 @@ class ClockRule(unittest.TestCase):
     def test_window_script_is_valid_bash(self):
         with tempfile.TemporaryDirectory() as td, contextlib.redirect_stdout(io.StringIO()):
             r.stage(argparse.Namespace(out=Path(td) / 'w', win='0,0,10,10', ckpt='/x/ckpt.odb', spef='', libs='',
-                                       clock_lat='', threads=4, mem=8, drt_iters=2, clock_ndr='footprint'))
+                                       clock_lat='', threads=4, mem=8, drt_iters=2, clock_ndr='footprint',
+                                       gcell=5.4, like_full=True))
             sh = (Path(td) / 'w' / 'start_region.sh').read_text()
             self.assertNotIn('${{', sh)                       # 'bad substitution': every window cut failed
             self.assertIn('${DRD_ABUT_MERGE:-0}', sh)
+            self.assertIn('-e DRD_GCELL_UM=5.4 ', sh)
             self.assertEqual(subprocess.run(['bash', '-n', str(Path(td) / 'w' / 'start_region.sh')]).returncode, 0)
 
     def test_report_carries_the_measurement(self):

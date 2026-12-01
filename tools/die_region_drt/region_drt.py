@@ -882,12 +882,48 @@ def prep():
 
 
 # ------------------------------------------------------------------------------------------------------ container
-def cut():
+def load_checkpoint(odb, path, ndr='footprint'):
+    """the die GRT checkpoint with the route preparation of a cut: platform pin tracks, clock rule for reservations,
+    abutted netlist checked"""
+    db = odb.dbDatabase.create()          # Design.readDb segfaults on multi-GB GRT checkpoints (OpenROAD 26Q3-1510)
+    odb.read_db(db, path)
+    block = db.getChip().getBlock()
+    tech = db.getTech()
+    restore_pin_tracks(odb, block, tech, block.getDbUnitsPerMicron())
+    print('DRD clock reservation obstructions removed', drop_clock_reservations(odb, block), flush=True)
+    print('DRD clock rule', json.dumps(apply_clock_ndr(odb, block, tech, ndr)), flush=True)
+    print('DRD abutted nets', json.dumps(check_abutted_nets(odb, block)), flush=True)
+    return db
+
+
+def terminal_rule(layers, net, ln):
+    """(width, extra clearance to a blocker, neighbour tracks to keep free) of a boundary terminal of `net` on ln"""
+    lay = layers[ln]
+    r = net.getNonDefaultRule()
+    lr = r.getLayerRule(lay) if r is not None else None
+    if lr is None or lr.getWidth() <= lay.getWidth() and lr.getSpacing() <= lay.getSpacing():
+        return lay.getWidth(), 0, 0
+    extra, guard = terminal_clearance(lr.getWidth(), lr.getSpacing(), lay.getWidth(), lay.getSpacing(), lay.getPitch())
+    return lr.getWidth(), extra, guard
+
+
+def terminal_box(edge, win, t, w, length):
+    """the rectangle of a boundary terminal: `length` into the window from its edge, w wide round track t"""
+    x0, y0, x1, y1 = win
+    return {'W': (x0, t - w // 2, x0 + length, t + w // 2), 'E': (x1 - length, t - w // 2, x1, t + w // 2),
+            'N': (t - w // 2, y1 - length, t + w // 2, y1), 'S': (t - w // 2, y0, t + w // 2, y0 + length)}[edge]
+
+
+def cut(db=None, reg=None):
+    """cut a window (DRD_REGION_JSON) out of the die GRT checkpoint.  `reg['terms']` (tiles.py) = {net: [[edge, layer,
+    track]]}: the boundary terminals are the ones the die-wide seam plan assigned, so neighbouring tiles meet"""
     import bisect
     import odb
-    reg = json.loads(Path(os.environ['DRD_REGION_JSON']).read_text())
-    db = odb.dbDatabase.create()          # Design.readDb segfaults on multi-GB GRT checkpoints (OpenROAD 26Q3-1510)
-    odb.read_db(db, os.environ['DRD_IN'])
+    if reg is None:
+        reg = json.loads(Path(os.environ['DRD_REGION_JSON']).read_text())
+    terms = reg.get('terms')
+    if db is None:
+        db = load_checkpoint(odb, os.environ['DRD_IN'], reg.get('clock_ndr') or 'footprint')
     block = db.getChip().getBlock()
     dbu = block.getDbUnitsPerMicron()
     um = lambda v: int(round(v * dbu))  # noqa: E731
@@ -895,11 +931,6 @@ def cut():
     die = block.getDieArea()
     x0, y0, x1, y1 = max(x0, die.xMin()), max(y0, die.yMin()), min(x1, die.xMax()), min(y1, die.yMax())
     tech = db.getTech()
-    restore_pin_tracks(odb, block, tech, dbu)
-    print('DRD clock reservation obstructions removed', drop_clock_reservations(odb, block), flush=True)
-    print('DRD clock rule', json.dumps(apply_clock_ndr(odb, block, tech, reg.get('clock_ndr') or 'footprint')),
-          flush=True)
-    print('DRD abutted nets', json.dumps(check_abutted_nets(odb, block)), flush=True)
     layers = {l.getName(): l for l in tech.getLayers() if l.getType() == 'ROUTING'}
     hdir = {n: l.getDirection() == 'HORIZONTAL' for n, l in layers.items()}
     lvl = {n: l.getRoutingLevel() for n, l in layers.items()}
@@ -1064,15 +1095,7 @@ def cut():
         return k >= 0 and t - extra <= iv[1][k]
 
     def net_rule(net, ln):
-        """(width, extra clearance to a blocker, neighbour tracks to keep free) of a terminal of `net` on ln"""
-        lay = layers[ln]
-        r = net.getNonDefaultRule()
-        lr = r.getLayerRule(lay) if r is not None else None
-        if lr is None or lr.getWidth() <= lay.getWidth() and lr.getSpacing() <= lay.getSpacing():
-            return lay.getWidth(), 0, 0
-        extra, guard = terminal_clearance(lr.getWidth(), lr.getSpacing(), lay.getWidth(), lay.getSpacing(),
-                                          lay.getPitch())
-        return lr.getWidth(), extra, guard
+        return terminal_rule(layers, net, ln)
 
     def free_track(edge, ln, coord, lo, hi, extra=0, guard=0):
         g = grids[ln]
@@ -1100,8 +1123,7 @@ def cut():
         bt = odb.dbBTerm.create(net, f'{net.getName()}__drd{k}')
         bt.setIoType('INOUT')
         bp = odb.dbBPin.create(bt)
-        r = {'W': (x0, t - w // 2, x0 + ln_len, t + w // 2), 'E': (x1 - ln_len, t - w // 2, x1, t + w // 2),
-             'N': (t - w // 2, y1 - ln_len, t + w // 2, y1), 'S': (t - w // 2, y0, t + w // 2, y0 + ln_len)}[edge]
+        r = terminal_box(edge, (x0, y0, x1, y1), t, w, ln_len)
         odb.dbBox.create(bp, lay, *r)
         bp.setPlacementStatus('FIRM')
         return (ln, *r)
@@ -1155,7 +1177,7 @@ def cut():
     for net in region_nets:
         nm = net.getName()
         inn = [it for it in net.getITerms() if it.getInst().getName() in keep]
-        if not inn and nm not in ipins:
+        if not inn and nm not in ipins and not (terms and nm in terms):
             continue
         if net.isSpecial():
             stats['special_skipped'] += 1
@@ -1204,7 +1226,15 @@ def cut():
         for g in guides:
             r = g.getBox()
             ln = g.getLayer().getName()
-            if lvl.get(ln, 99) < MIN_LVL:
+            if reg.get('like_full'):
+                # the full-die guide rule (prep): M1 guides move to M3, M2 / M3 pin-access guides stay
+                if lvl.get(ln, 99) < lvl['M2']:
+                    ln = 'M3'
+                    stats['guides_lifted'] += 1
+                elif lvl.get(ln, 0) > MAX_LVL:
+                    ln = 'M9'
+                    stats['guides_lifted'] += 1
+            elif lvl.get(ln, 99) < MIN_LVL:
                 ln = low_same_dir(ln)
                 stats['guides_lifted'] += 1
                 if ln != 'M4' and overlaps(r):
@@ -1216,13 +1246,15 @@ def cut():
                 kept_boxes.append((ln, r.xMin(), r.yMin(), r.xMax(), r.yMax()))
                 stats['guides_kept'] += 1
                 continue
-            if not overlaps(r) or ln not in grids:
+            if not overlaps(r):
                 stats['guides_dropped'] += 1
                 continue
             cr = (max(r.xMin(), x0), max(r.yMin(), y0), min(r.xMax(), x1), min(r.yMax(), y1))
             kept_boxes.append((ln, *cr))
             stats['guides_clipped'] += 1
-            if not outside:
+            # M2 / M3 pin-access guides across the edge are kept (a net whose only guides they are had none, and no
+            # route: tiles proof 2026-12-01); edge terminals exist on M4-M9 only
+            if not outside or terms is not None or ln not in grids:
                 continue
             for edge, crossed in (('W', r.xMin() < x0), ('E', r.xMax() > x1), ('S', r.yMin() < y0),
                                   ('N', r.yMax() > y1)):
@@ -1238,7 +1270,12 @@ def cut():
                 pins.append(make_pin(net, edge, ln, t, k))
                 stats['guided'] += 1
                 nguided += 1
-        if outside and nguided == 0:
+        for edge, ln, t in (terms or {}).get(nm, ()):
+            k += 1
+            pins.append(make_pin(net, edge, ln, t, k))
+            nguided += 1
+            stats['guided'] += 1
+        if outside and nguided == 0 and terms is None:
             b = outside[0].getBBox()
             if b is not None:
                 px, py = (b.xMin() + b.xMax()) // 2, (b.yMin() + b.yMax()) // 2
@@ -1508,7 +1545,8 @@ def stage(a):
     win = [float(v) for v in a.win.split(',')]
     (a.out / 'region.json').write_text(json.dumps({'win': win, 'name': a.out.name, 'ckpt': a.ckpt,
                                                    'spef': a.spef, 'libs': a.libs, 'clock_lat': a.clock_lat,
-                                                   'clock_ndr': a.clock_ndr}))
+                                                   'clock_ndr': a.clock_ndr, 'like_full': a.like_full,
+                                                   'gcell_um': a.gcell}))
     (a.out / 'region_drt.py').write_text(Path(__file__).read_text())
     (a.out / 'drt.tcl').write_text(drt_tcl(a.threads, a.drt_iters))
     corners = ('tt', 'ff')
@@ -1544,7 +1582,7 @@ S() {{ echo "$(date '+%F %T %Z') $*" >> STATUS.log; }}
 S start
 mkdir -p libs; {libs_sh} {lat}
 ln -f {a.ckpt} ckpt_grt.odb 2>/dev/null || cp -f {a.ckpt} ckpt_grt.odb
-[ -s region.odb ] || {{ {run('cut', 'openroad -python -exit /work/region_drt.py', a.mem, 8).replace('docker run', 'docker run -e DRD_ABUT_MERGE=${DRD_ABUT_MERGE:-0} -e DRD_IN=/work/ckpt_grt.odb -e DRD_OUT=/work/region.odb -e DRD_REGION_JSON=/work/region.json')}; }}
+[ -s region.odb ] || {{ {run('cut', 'openroad -python -exit /work/region_drt.py', a.mem, 8).replace('docker run', f'docker run -e DRD_GCELL_UM={a.gcell} -e DRD_ABUT_MERGE=${{DRD_ABUT_MERGE:-0}} -e DRD_IN=/work/ckpt_grt.odb -e DRD_OUT=/work/region.odb -e DRD_REGION_JSON=/work/region.json')}; }}
 rm -f ckpt_grt.odb
 [ -s region.odb ] || {{ S cut FAILED; exit 1; }}
 CLK() {{ {run('clk', 'openroad -python -exit /work/region_drt.py', a.mem, 8).replace('docker run', f'docker run -e DRD_CLK=/work/routed.odb -e DRD_CLK_OUT=/work/clock_ndr.json -e DRD_CLK_NDR={a.clock_ndr}')}; }}
@@ -2014,6 +2052,8 @@ def main():
     s.add_argument('--mem', type=int, default=200)
     s.add_argument('--drt-iters', type=int, default=64)
     s.add_argument('--clock-ndr', default='footprint', help=NDR_HELP)
+    s.add_argument('--gcell', type=float, default=DRT_GCELL, help='router gcell (um) of the clipped guides')
+    s.add_argument('--like-full', action='store_true', help='guide rule of the full-die route (M1 -> M3, keep M2 / M3)')
     u = sub.add_parser('full', help='full-die detailed route from a die GRT directory')
     u.add_argument('--grt', type=Path, required=True, help='die GRT dir with combo.tcl and combo.v (signal + die clock)')
     u.add_argument('--kit', type=Path, required=True, help='die kit the GRT script reads as /work')
