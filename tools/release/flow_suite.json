@@ -65,9 +65,9 @@
    "id": "LEC:s81:slice_station__t12",
    "kind": "command",
    "tier": "full",
-   "host": "epyc2",
+   "host": "epyc13",
    "timeout_s": 1800,
-   "cmd": "cd / && test -s /srv/opentallas-scratch2/claude/rt-qualify/inputs/lec_t12/kit2/run/results/asap7/dp_slice_station__t12/base/6_final.v || { echo INFRA-INPUT-MISSING; exit 255; }; mkdir -p {work} && python3 -I {rt}/tools/fleet/ot-run --mem 8 --threads 4 --hosts epyc2 --dir {work} --stage /srv/opentallas-scratch2/claude/rt-qualify/inputs/lec_t12/kit2 -- env OT_LEC_SUPERSET_VEC=1 python3 -I {rt}/tools/die_plan/lec.py /srv/opentallas-scratch2/claude/rt-qualify/inputs/lec_t12/kit2 --netlist /srv/opentallas-scratch2/claude/rt-qualify/inputs/lec_t12/kit2/run/results/asap7/dp_slice_station__t12/base/6_final.v --out {work} --mem 8 --jobs 4",
+   "cmd": "cd / && test -s /srv/opentallas-scratch2/claude/rt-qualify/inputs/lec_t12/kit2/run/results/asap7/dp_slice_station__t12/base/6_final.v || { echo INFRA-INPUT-MISSING; exit 255; }; mkdir -p {work} && python3 -I {rt}/tools/fleet/ot-run --mem 8 --threads 4 --hosts epyc13 --dir {work} --stage /srv/opentallas-scratch2/claude/rt-qualify/inputs/lec_t12/kit2 -- env OT_LEC_SUPERSET_VEC=1 python3 -I {rt}/tools/die_plan/lec.py /srv/opentallas-scratch2/claude/rt-qualify/inputs/lec_t12/kit2 --netlist /srv/opentallas-scratch2/claude/rt-qualify/inputs/lec_t12/kit2/run/results/asap7/dp_slice_station__t12/base/6_final.v --out {work} --mem 8 --jobs 4",
    "pass_marker": "LEC EQUIVALENT",
    "class": "routed LEC of a signed-off S81 type (6950 compare points), frozen lean kit"
   },
