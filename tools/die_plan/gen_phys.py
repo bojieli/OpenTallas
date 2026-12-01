@@ -3970,7 +3970,7 @@ def ft_hop_in_share(P):
     return float(P.clock.get("ft_hop_in_share", FT_HOP_IN_SHARE))
 
 
-def plain_seam_split(P):
+def plain_seam_split(P, only=None):
     """Plain-lane input budget event (COORD 11-03 10:49 plain-seam input-face class part 2, DIE-S81-51/PLAN): opt-in
     plan clock.plain_seam_split {rx_in_max_ps, rx_in_raw_max_ps}; absent = {} (kit SDC byte-identical).
 
@@ -3981,7 +3981,10 @@ def plain_seam_split(P):
     cancels against the early capture tap, so the raw cap is what the face path gains).  The cut is taken from the
     sender only where the sender bus is an ft slot output (registered: its last station) and every die port of that
     sender type bus is a plain lane: output max = T - the largest receiver input max of those ports.  Any other sender
-    keeps its budget, so O + I <= T holds on every seam.  -> {"in": {type: {port: ps}}, "out": {type: {port: ps}}}."""
+    keeps its budget, so O + I <= T holds on every seam.  -> {"in": {type: {port: ps}}, "out": {type: {port: ps}}}.
+    only=TYPE (FLOW-SPEED 12-01): the caller reads that type's rows alone ("in"[TYPE], "out"[TYPE]), which depend only on the die
+    ports it receives or sends, so only those ports' receiver types have their tap grids solved (one type's kit generation solved
+    every receiver type of the die, about 6 of its 8 minutes on S81)."""
     shift = {}
     cfg = P.clock.get("plain_seam_split")
     if not cfg:
@@ -3989,6 +3992,10 @@ def plain_seam_split(P):
     got = getattr(P, "_plain_seam_split", None)
     if got is not None:
         return got
+    if only is not None:
+        got = P.__dict__.get("_plain_seam_split_of", {}).get(only)
+        if got is not None:
+            return got
     import landing_contract as LC
     T, sh = float(P.die["period_ps"]), ft_hop_in_share(P)
     full = (1 - sh) * T
@@ -4001,6 +4008,8 @@ def plain_seam_split(P):
         if DIE_PART in (s["part"], d["part"]):
             continue
         rt, st = P.parts[d["part"]]["type"], P.parts[s["part"]]["type"]
+        if only is not None and only != rt and only != st:
+            continue
         db, sb = d["bus"], s["bus"]
         if rt not in ring:
             ring[rt] = {x.split("[")[0] for _c, sel in LC.ring_input_ports(P, rt) for x in sel}
@@ -4019,8 +4028,13 @@ def plain_seam_split(P):
             v = round(T - max(rin.get(r, {}).get(b, full) for r, b, _p in rx), 4)
             if v > sh * T + 1e-6:
                 rout.setdefault(st, {})[sb] = v
-    P._plain_seam_split = {"in": rin, "out": rout}
-    return P._plain_seam_split
+    res = {"in": rin, "out": rout}
+    if only is None:
+        P._plain_seam_split = res
+    else:                                            # rows of other types are partial here: never served as the die table
+        res = {k: ({only: v[only]} if only in v else {}) for k, v in res.items()}
+        P.__dict__.setdefault("_plain_seam_split_of", {})[only] = res
+    return res
 
 
 def _ft_in_max_ps(P, fixed_ps, port=None, tn=None):
@@ -5518,7 +5532,7 @@ def sdc(P, tn, pins):
                 "late keeps the tap's own early latency\n" + core_tap_window_tcl(P, tn))
     if slots:
         sh = ft_hop_in_share(P)
-        spl = plain_seam_split(P)
+        spl = plain_seam_split(P, tn)
         ft_in_ps = _ft_in_max_ps(P, (1 - sh) * per)
         s_in, s_out = spl["in"].get(tn, {}), spl["out"].get(tn, {})
         ft_ov = _ft_in_port_ps(P, tn, slots, (1 - sh) * per)   # plan budgets.ft_in_budget_ps (lib units)

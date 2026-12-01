@@ -1155,7 +1155,10 @@ def kit_context(P, tn):
         n = gen_rtl.sv_id(b["name"])
         (ins if b["dir"] == "in" else outs).append(n)
         floor[n] = gen_phys.IO_BUDGET * per
-    spl = gen_phys.plain_seam_split(P)      # plain-lane input budget event (opt-in clock.plain_seam_split)
+    try:                                    # plain-lane input budget event (opt-in clock.plain_seam_split); this type's rows only
+        spl = gen_phys.plain_seam_split(P, tn)
+    except TypeError:                       # a kit lint beside an older gen_phys without the one-type form
+        spl = gen_phys.plain_seam_split(P)
     for s in t.get("ft_slots", []):
         ni, no = gen_rtl.sv_id(s["name"] + "_i"), gen_rtl.sv_id(s["name"] + "_o")
         ins.append(ni)
