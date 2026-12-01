@@ -4,7 +4,10 @@
 // latch faults. They never suppress, advance, retry or reschedule a transfer.
 // Fixed latency: write slot at w0 writes SRAM at w1; read slot at r0 launches
 // data/valid at r3. The schedule includes reset release and version-sync delay.
-module qfd_static_ch546 (
+// PTRREP (QC-TIMING-COLL 12-01, opt-in, default 0 = identical logic): kept copies of the write / read enable and address
+// registers: one set drives only the SRAM pins, one per 16 entries drives the publication map.  Same D, same edge,
+// same reset as wp / wa / rp / ra: 0 added cycles.
+module qfd_static_ch546 #(parameter integer PTRREP = 0) (
  input wire wck,rck,rst_n,
  input wire w_slot,input wire [5:0] w_addr,input wire w_version,
  input wire i_valid,input wire [545:0] i_data,
@@ -31,11 +34,34 @@ module qfd_static_ch546 (
  (* async_reg="true" *) reg [63:0] pub_meta,pub_sync,seen_meta,seen_sync;
  reg [2:0] read_pipe;
  wire [545:0] memory_data;
+ wire mem_we,mem_re; wire [5:0] mem_wa,mem_ra;
+ wire [3:0] pub_en; wire [23:0] pub_a;
+ if(PTRREP)begin:g_ptr
+  (* keep="true", dont_touch="true" *) reg wp_m, rp_m;
+  (* keep="true", dont_touch="true" *) reg [5:0] wa_m, ra_m;
+  always @(posedge wck or negedge w_rst_n) if(!w_rst_n) wp_m<=0; else wp_m<=w_slot;
+  always @(posedge rck or negedge r_rst_n) if(!r_rst_n) rp_m<=0; else rp_m<=r_slot;
+  always @(posedge wck) wa_m<=w_addr;
+  always @(posedge rck) ra_m<=r_addr;
+  assign mem_we=wp_m, mem_re=rp_m, mem_wa=wa_m, mem_ra=ra_m;
+  for(genvar g=0;g<4;g=g+1)begin:g_pub
+   (* keep="true", dont_touch="true" *) reg wp_g;
+   (* keep="true", dont_touch="true" *) reg [5:0] wa_g;
+   always @(posedge wck or negedge w_rst_n) if(!w_rst_n) wp_g<=0; else wp_g<=w_slot;
+   always @(posedge wck) wa_g<=w_addr;
+   assign pub_en[g]=wp_g && wa_g[5:4]==g[1:0]; assign pub_a[g*6+:6]={g[1:0],wa_g[3:0]};
+  end
+ end else begin:g_noptr
+  assign mem_we=wp, mem_re=rp, mem_wa=wa, mem_ra=ra;
+  assign pub_en={3'b0,wp}; assign pub_a={18'b0,wa};
+ end
+ integer pg;
  always @(posedge wck or negedge w_rst_n) begin
   if(!w_rst_n) begin wp<=0;w_fault<=0;published<=0;seen<=0;wv<=0;end
   else begin
    wp<=w_slot;wv<=w_version;
-   if(wp) begin published[wa]<=wv;seen[wa]<=1;end
+   for(pg=0;pg<(PTRREP?4:1);pg=pg+1)
+    if(pub_en[pg]) begin published[pub_a[pg*6+:6]]<=wv;seen[pub_a[pg*6+:6]]<=1;end
    w_fault<=w_fault | (w_slot && (i_valid !== 1'b1));
   end
  end
@@ -60,6 +86,6 @@ module qfd_static_ch546 (
  // The SRAM enables are delayed compiler slots. No validity, FIFO-full,
  // FIFO-empty, credit or ready flag participates in this datapath.
  ot_sram_1r1w2c_64x546_m1 u_mem (
- .wclk(wck),.rclk(rck),.r_ce_in(rp),.r_addr_in(ra),.rd_out(memory_data),
- .w_ce_in(wp),.w_addr_in(wa),.wd_in(wd),.w_mask_in({546{1'b1}}));
+ .wclk(wck),.rclk(rck),.r_ce_in(mem_re),.r_addr_in(mem_ra),.rd_out(memory_data),
+ .w_ce_in(mem_we),.w_addr_in(mem_wa),.wd_in(wd),.w_mask_in({546{1'b1}}));
 endmodule
