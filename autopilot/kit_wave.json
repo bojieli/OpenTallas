@@ -44623,7 +44623,8 @@
    "retry": [
     "hd_ctl_n@1",
     "hd_mesh@1",
-    "hd_serdes@1"
+    "hd_serdes@1",
+    "hd_host_e@9"
    ]
   },
   "qwen_compute": {
