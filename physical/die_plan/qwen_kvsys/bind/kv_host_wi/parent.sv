@@ -33,6 +33,65 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
   end endgenerate
 
   output [5:0] host_upstream_quiet;
+  // KVT-HUBWI stage / relay nets
+  wire kvhw_fpr_hx_rd, kvhw_fpr_hx_rempty, kvhw_fpr_hx_b_full;
+  wire [513:0] kvhw_fpr_hx_rdata;
+  wire kvhw_fpr_hx_a_full, kvhw_fpr_hx_a_empty;
+  wire [513:0] kvhw_fpr_hx_a_q;
+  wire kvhw_fpr_hx_pre_d, kvhw_fpr_hx_pre_q;
+  wire kvhw_fpr_hx_all_empty;
+  wire kvhw_fpw_ox_wr, kvhw_fpw_ox_wfull, kvhw_fpw_ox_t_empty;
+  wire [288:0] kvhw_fpw_ox_wdata;
+  wire kvhw_fpw_ox_ready;
+  wire kvhw_fpw_ox_busy;
+  wire kvhw_fpr_ox_rd, kvhw_fpr_ox_rempty, kvhw_fpr_ox_b_full;
+  wire [288:0] kvhw_fpr_ox_rdata;
+  wire kvhw_fpr_ox_all_empty;
+  wire kvhw_rr_host_rst_n_raw;
+  wire kvhw_rr_host_rst_n_m0;
+  wire kvhw_rr_host_rst_n_m1;
+  wire kvhw_rr_host_rst_n_c_qkd_hr_cdc_ch;
+  wire kvhw_rr_host_rst_n_c_qkd_hr_cdc_pc;
+  wire kvhw_rr_host_rst_n_c_qkd_hr_core_guard;
+  wire kvhw_rr_host_rst_n_c_qkd_hr_core_order;
+  wire kvhw_rr_host_rst_n_c_qkd_hr_core_peer;
+  wire kvhw_rr_host_rst_n_c_qkd_hr_core_prompt;
+  wire kvhw_rr_host_rst_n_c_qkd_hr_core_queue;
+  wire kvhw_rr_host_rst_n_c_qkd_hr_core_rx;
+  wire kvhw_rr_host_rst_n_c_qkd_hr_core_tx;
+  wire kvhw_rr_host_rst_n_c_qkd_hr_phy_adp_0;
+  wire kvhw_rr_host_rst_n_c_qkd_hr_phy_adp_1;
+  wire kvhw_rr_host_rst_n_c_qkd_hr_phy_adp_2;
+  wire kvhw_rr_host_rst_n_c_qkd_hr_phy_adp_3;
+  wire kvhw_rr_host_rst_n_c_qkd_hr_phy_adp_4;
+  wire kvhw_rr_host_rst_n_c_qkd_hr_phy_adp_5;
+  wire kvhw_rr_host_rst_n_c_qkd_hr_phy_adp_6;
+  wire kvhw_rr_host_rst_n_c_qkd_hr_phy_adp_7;
+  wire kvhw_rr_host_rst_n_c_qkd_hr_phy_pad;
+  wire kvhw_rr_host_rst_n_comb;
+  wire kvhw_rr_host_rst_n_s_u_bridge;
+  wire kvhw_rr_host_rst_n_s_u_control_g_mu_u_hc;
+  wire kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs;
+  wire kvhw_rr_host_rst_n_s_u_fence;
+  wire kvhw_rr_host_rst_n_s_u_qm;
+  wire kvhw_rr_host_rst_n_s_u_rank;
+  wire kvhw_rr_link_rst_n_raw;
+  wire kvhw_rr_link_rst_n_m0;
+  wire kvhw_rr_link_rst_n_m1;
+  wire kvhw_rr_link_rst_n_comb;
+  wire kvhw_rr_link_rst_n_s_u_d2d_boot_event;
+  wire kvhw_rr_link_rst_n_s_u_fdi_pace;
+  wire kvhw_rr_hbm_rst_n_raw;
+  wire kvhw_rr_hbm_rst_n_m0;
+  wire kvhw_rr_hbm_rst_n_m1;
+  wire kvhw_rr_hbm_rst_n_comb;
+  wire kvhw_rr_die_rst_n_raw;
+  wire kvhw_rr_die_rst_n_m0;
+  wire kvhw_rr_die_rst_n_m1;
+  wire kvhw_rr_die_rst_n_comb;
+  wire kvhw_fl_boot_go_raw;
+  wire kvhw_fl_boot_go_m0;
+  wire kvhw_fl_boot_go_m1;
   wire [5:0] host_upstream_quiet;
   output d2d_boot_begin;
   wire d2d_boot_begin;
@@ -3555,11 +3614,11 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
   assign _0049_ = _0048_ | \g_mu.u_rank.g_mu.marker_consumer_fault ;
   assign _0050_ = _0049_ | est[1];
   assign \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt [38] = _0050_ | _0023_;
-  always @(posedge ck_program_loader, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.committed  <= 1'h0;
+  always @(posedge ck_program_loader, negedge kvhw_rr_host_rst_n_s_u_rank)
+    if (!kvhw_rr_host_rst_n_s_u_rank) \g_mu.u_rank.g_mu.committed  <= 1'h0;
     else \g_mu.u_rank.g_mu.committed  <= _0001_;
-  always @(posedge ck_program_loader, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.commit_fault  <= 1'h0;
+  always @(posedge ck_program_loader, negedge kvhw_rr_host_rst_n_s_u_rank)
+    if (!kvhw_rr_host_rst_n_s_u_rank) \g_mu.u_rank.g_mu.commit_fault  <= 1'h0;
     else \g_mu.u_rank.g_mu.commit_fault  <= _0000_;
   assign _0051_ = _0038_ ? 1'h1 : \g_mu.u_rank.g_mu.commit_fault ;
   assign _0052_ = _0010_ ? _0051_ : \g_mu.u_rank.g_mu.commit_fault ;
@@ -3583,23 +3642,23 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
   assign _0067_ = _0063_ || _0064_;
   assign _0068_ = _0067_ || _0065_;
   assign _0069_ = | \g_mu.u_rank.g_mu.u_bridge.u_pacer.pending ;
-  always @(posedge ck_qm_credit, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_bridge.u_pacer.fault  <= 1'h0;
+  always @(posedge ck_qm_credit, negedge kvhw_rr_host_rst_n_s_u_bridge)
+    if (!kvhw_rr_host_rst_n_s_u_bridge) \g_mu.u_rank.g_mu.u_bridge.u_pacer.fault  <= 1'h0;
     else \g_mu.u_rank.g_mu.u_bridge.u_pacer.fault  <= _0057_;
-  always @(posedge ck_qm_credit, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_bridge.u_pacer.cq  <= 5'h00;
+  always @(posedge ck_qm_credit, negedge kvhw_rr_host_rst_n_s_u_bridge)
+    if (!kvhw_rr_host_rst_n_s_u_bridge) \g_mu.u_rank.g_mu.u_bridge.u_pacer.cq  <= 5'h00;
     else \g_mu.u_rank.g_mu.u_bridge.u_pacer.cq  <= \g_mu.u_rank.g_mu.u_qm.h_crn ;
-  always @(posedge ck_qm_credit, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_bridge.u_pacer.out_cr  <= 1'h0;
+  always @(posedge ck_qm_credit, negedge kvhw_rr_host_rst_n_s_u_bridge)
+    if (!kvhw_rr_host_rst_n_s_u_bridge) \g_mu.u_rank.g_mu.u_bridge.u_pacer.out_cr  <= 1'h0;
     else \g_mu.u_rank.g_mu.u_bridge.u_pacer.out_cr  <= \g_mu.u_rank.g_mu.u_bridge.u_pacer.pulse ;
-  always @(posedge ck_qm_credit, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_bridge.u_pacer.pending  <= 4'h0;
+  always @(posedge ck_qm_credit, negedge kvhw_rr_host_rst_n_s_u_bridge)
+    if (!kvhw_rr_host_rst_n_s_u_bridge) \g_mu.u_rank.g_mu.u_bridge.u_pacer.pending  <= 4'h0;
     else \g_mu.u_rank.g_mu.u_bridge.u_pacer.pending  <= _0059_;
-  always @(posedge ck_qm_credit, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_bridge.u_pacer.vq  <= 1'h0;
+  always @(posedge ck_qm_credit, negedge kvhw_rr_host_rst_n_s_u_bridge)
+    if (!kvhw_rr_host_rst_n_s_u_bridge) \g_mu.u_rank.g_mu.u_bridge.u_pacer.vq  <= 1'h0;
     else \g_mu.u_rank.g_mu.u_bridge.u_pacer.vq  <= \g_mu.u_rank.g_mu.qm_v ;
-  always @(posedge ck_qm_credit, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_bridge.u_pacer.owed  <= 4'h0;
+  always @(posedge ck_qm_credit, negedge kvhw_rr_host_rst_n_s_u_bridge)
+    if (!kvhw_rr_host_rst_n_s_u_bridge) \g_mu.u_rank.g_mu.u_bridge.u_pacer.owed  <= 4'h0;
     else \g_mu.u_rank.g_mu.u_bridge.u_pacer.owed  <= _0058_;
   assign _0058_ = _0068_ ? \g_mu.u_rank.g_mu.u_bridge.u_pacer.owed  : \g_mu.u_rank.g_mu.u_bridge.u_pacer.next_owed [3:0];
   assign _0059_ = _0068_ ? \g_mu.u_rank.g_mu.u_bridge.u_pacer.pending  : \g_mu.u_rank.g_mu.u_bridge.u_pacer.next_pending [3:0];
@@ -3633,29 +3692,29 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
   assign _0095_ = _0088_ || _0090_;
   assign _0096_ = die_id != \g_mu.u_rank.g_mu.u_control.g_mu.u_hc.role ;
   assign _0097_ = | \g_mu.u_rank.g_mu.u_control.g_mu.u_hc.credits ;
-  always @(posedge ck_hc, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_hc.source_cr  <= 1'h0;
+  always @(posedge ck_hc, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_hc)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_hc) \g_mu.u_rank.g_mu.u_control.g_mu.u_hc.source_cr  <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_hc.source_cr  <= _0074_;
-  always @(posedge ck_hc, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_hc.available  <= 1'h0;
+  always @(posedge ck_hc, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_hc)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_hc) \g_mu.u_rank.g_mu.u_control.g_mu.u_hc.available  <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_hc.available  <= _0070_;
-  always @(posedge ck_hc, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_hc.fault  <= 1'h0;
+  always @(posedge ck_hc, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_hc)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_hc) \g_mu.u_rank.g_mu.u_control.g_mu.u_hc.fault  <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_hc.fault  <= _0073_;
-  always @(posedge ck_hc, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_hc.cq  <= 1'h0;
+  always @(posedge ck_hc, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_hc)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_hc) \g_mu.u_rank.g_mu.u_control.g_mu.u_hc.cq  <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_hc.cq  <= \g_mu.u_rank.g_mu.u_control.g_mu.cmd_cr ;
-  always @(posedge ck_hc, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_hc.credits  <= 3'h4;
+  always @(posedge ck_hc, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_hc)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_hc) \g_mu.u_rank.g_mu.u_control.g_mu.u_hc.credits  <= 3'h4;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_hc.credits  <= _0072_;
-  always @(posedge ck_hc, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_hc.cmd_v  <= 1'h0;
+  always @(posedge ck_hc, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_hc)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_hc) \g_mu.u_rank.g_mu.u_control.g_mu.u_hc.cmd_v  <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_hc.cmd_v  <= _0071_;
-  always @(posedge ck_hc, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_hc.role  <= 3'h0;
+  always @(posedge ck_hc, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_hc)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_hc) \g_mu.u_rank.g_mu.u_control.g_mu.u_hc.role  <= 3'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_hc.role  <= die_id;
-  always @(posedge ck_hc, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_hc.role_valid  <= 1'h0;
+  always @(posedge ck_hc, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_hc)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_hc) \g_mu.u_rank.g_mu.u_control.g_mu.u_hc.role_valid  <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_hc.role_valid  <= 1'h1;
   always @(posedge ck_hc)
     \g_mu.u_rank.g_mu.u_control.g_mu.u_hc.cmd_hc  <= \g_mu.u_rank.g_mu.u_control.g_mu.u_hc.hq ;
@@ -3820,4445 +3879,4445 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
   assign _1715_ = \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_st [70] | \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_q [70];
   assign \g_mu.u_rank.g_mu.u_control.g_mu.u_s_bvalid  = \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.o_bvalid  | \g_mu.u_rank.g_mu.u_control.g_mu.s_bvalid ;
   assign \g_mu.u_rank.g_mu.u_control.g_mu.u_s_rvalid  = \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.o_rvalid  | \g_mu.u_rank.g_mu.u_control.g_mu.s_rvalid ;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [70] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [70] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [70] <= _0171_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [69] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [69] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [69] <= _0169_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [68] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [68] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [68] <= _0168_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [67] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [67] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [67] <= _0167_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [66] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [66] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [66] <= _0166_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [65] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [65] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [65] <= _0165_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [64] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [64] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [64] <= _0164_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [63] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [63] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [63] <= _0163_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [62] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [62] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [62] <= _0162_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [61] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [61] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [61] <= _0161_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [60] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [60] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [60] <= _0160_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [59] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [59] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [59] <= _0158_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [58] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [58] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [58] <= _0157_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [57] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [57] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [57] <= _0156_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [56] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [56] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [56] <= _0155_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [55] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [55] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [55] <= _0154_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [54] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [54] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [54] <= _0153_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [53] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [53] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [53] <= _0152_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [52] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [52] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [52] <= _0151_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [51] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [51] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [51] <= _0150_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [50] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [50] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [50] <= _0149_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [49] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [49] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [49] <= _0147_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [48] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [48] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [48] <= _0146_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [47] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [47] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [47] <= _0145_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [46] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [46] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [46] <= _0144_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [45] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [45] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [45] <= _0143_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [44] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [44] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [44] <= _0142_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [43] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [43] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [43] <= _0141_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [42] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [42] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [42] <= _0140_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [41] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [41] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [41] <= _0139_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [40] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [40] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [40] <= _0138_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [39] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [39] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [39] <= _0136_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [38] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [38] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [38] <= _0135_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [37] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [37] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [37] <= _0134_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [36] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [36] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [36] <= _0133_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [35] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [35] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [35] <= _0132_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [34] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [34] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [34] <= _0131_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [33] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [33] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [33] <= _0130_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [32] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [32] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [32] <= _0129_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [31] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [31] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [31] <= _0128_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [30] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [30] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [30] <= _0127_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [29] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [29] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [29] <= _0125_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [28] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [28] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [28] <= _0124_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [27] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [27] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [27] <= _0123_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [26] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [26] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [26] <= _0122_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [25] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [25] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [25] <= _0121_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [24] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [24] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [24] <= _0120_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [23] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [23] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [23] <= _0119_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [22] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [22] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [22] <= _0118_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [21] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [21] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [21] <= _0117_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [20] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [20] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [20] <= _0116_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [19] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [19] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [19] <= _0114_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [18] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [18] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [18] <= _0113_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [17] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [17] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [17] <= _0112_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [16] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [16] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [16] <= _0111_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [15] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [15] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [15] <= _0110_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [14] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [14] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [14] <= _0109_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [13] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [13] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [13] <= _0108_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [12] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [12] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [12] <= _0107_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [11] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [11] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [11] <= _0106_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [10] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [10] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [10] <= _0105_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [9] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [9] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [9] <= _0174_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [8] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [8] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [8] <= _0173_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [7] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [7] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [7] <= _0172_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [6] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [6] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [6] <= _0170_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [5] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [5] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [5] <= _0159_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [4] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [4] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [4] <= _0148_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [3] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [3] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [3] <= _0137_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [2] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [2] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [2] <= _0126_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [1] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [1] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [1] <= _0115_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [0] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [0] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [0] <= _0104_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1375] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1375] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1375] <= _0605_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1374] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1374] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1374] <= _0604_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1373] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1373] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1373] <= _0603_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1372] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1372] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1372] <= _0602_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1371] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1371] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1371] <= _0601_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1370] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1370] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1370] <= _0600_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1369] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1369] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1369] <= _0598_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1368] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1368] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1368] <= _0597_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1367] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1367] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1367] <= _0596_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1366] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1366] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1366] <= _0595_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1365] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1365] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1365] <= _0594_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1364] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1364] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1364] <= _0593_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1363] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1363] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1363] <= _0592_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1362] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1362] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1362] <= _0591_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1361] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1361] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1361] <= _0590_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1360] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1360] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1360] <= _0589_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1359] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1359] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1359] <= _0587_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1358] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1358] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1358] <= _0586_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1357] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1357] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1357] <= _0585_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1356] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1356] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1356] <= _0584_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1355] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1355] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1355] <= _0583_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1354] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1354] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1354] <= _0582_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1353] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1353] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1353] <= _0581_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1352] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1352] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1352] <= _0580_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1351] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1351] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1351] <= _0579_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1350] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1350] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1350] <= _0578_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1349] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1349] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1349] <= _0576_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1348] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1348] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1348] <= _0575_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1347] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1347] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1347] <= _0574_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1346] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1346] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1346] <= _0573_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1345] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1345] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1345] <= _0572_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1344] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1344] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1344] <= _0571_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1343] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1343] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1343] <= _0570_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1342] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1342] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1342] <= _0569_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1341] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1341] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1341] <= _0568_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1340] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1340] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1340] <= _0567_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1339] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1339] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1339] <= _0565_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1338] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1338] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1338] <= _0564_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1337] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1337] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1337] <= _0563_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1336] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1336] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1336] <= _0562_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1335] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1335] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1335] <= _0561_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1334] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1334] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1334] <= _0560_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1333] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1333] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1333] <= _0559_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1332] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1332] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1332] <= _0558_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1331] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1331] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1331] <= _0557_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1330] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1330] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1330] <= _0556_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1329] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1329] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1329] <= _0554_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1328] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1328] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1328] <= _0553_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1327] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1327] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1327] <= _0552_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1326] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1326] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1326] <= _0551_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1325] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1325] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1325] <= _0550_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1324] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1324] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1324] <= _0549_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1323] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1323] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1323] <= _0548_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1322] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1322] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1322] <= _0547_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1321] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1321] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1321] <= _0546_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1320] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1320] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1320] <= _0545_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1319] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1319] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1319] <= _0543_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1318] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1318] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1318] <= _0542_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1317] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1317] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1317] <= _0541_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1316] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1316] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1316] <= _0540_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1315] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1315] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1315] <= _0539_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1314] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1314] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1314] <= _0538_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1313] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1313] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1313] <= _0537_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1312] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1312] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1312] <= _0536_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1311] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1311] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1311] <= _0535_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1310] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1310] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1310] <= _0534_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1309] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1309] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1309] <= _0532_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1308] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1308] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1308] <= _0531_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1307] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1307] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1307] <= _0530_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1306] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1306] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1306] <= _0529_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1305] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1305] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1305] <= _0528_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1304] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1304] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1304] <= _0527_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1303] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1303] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1303] <= _0526_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1302] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1302] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1302] <= _0525_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1301] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1301] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1301] <= _0524_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1300] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1300] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1300] <= _0523_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1299] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1299] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1299] <= _0520_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1298] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1298] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1298] <= _0519_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1297] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1297] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1297] <= _0518_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1296] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1296] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1296] <= _0517_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1295] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1295] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1295] <= _0516_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1294] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1294] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1294] <= _0515_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1293] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1293] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1293] <= _0514_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1292] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1292] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1292] <= _0513_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1291] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1291] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1291] <= _0512_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1290] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1290] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1290] <= _0511_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1289] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1289] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1289] <= _0509_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1288] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1288] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1288] <= _0508_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1287] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1287] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1287] <= _0507_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1286] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1286] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1286] <= _0506_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1285] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1285] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1285] <= _0505_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1284] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1284] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1284] <= _0504_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1283] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1283] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1283] <= _0503_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1282] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1282] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1282] <= _0502_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1281] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1281] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1281] <= _0501_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1280] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1280] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1280] <= _0500_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1279] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1279] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1279] <= _0498_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1278] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1278] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1278] <= _0497_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1277] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1277] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1277] <= _0496_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1276] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1276] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1276] <= _0495_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1275] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1275] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1275] <= _0494_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1274] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1274] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1274] <= _0493_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1273] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1273] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1273] <= _0492_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1272] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1272] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1272] <= _0491_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1271] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1271] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1271] <= _0490_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1270] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1270] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1270] <= _0489_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1269] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1269] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1269] <= _0487_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1268] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1268] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1268] <= _0486_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1267] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1267] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1267] <= _0485_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1266] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1266] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1266] <= _0484_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1265] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1265] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1265] <= _0483_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1264] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1264] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1264] <= _0482_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1263] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1263] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1263] <= _0481_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1262] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1262] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1262] <= _0480_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1261] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1261] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1261] <= _0479_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1260] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1260] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1260] <= _0478_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1259] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1259] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1259] <= _0476_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1258] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1258] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1258] <= _0475_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1257] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1257] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1257] <= _0474_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1256] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1256] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1256] <= _0473_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1255] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1255] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1255] <= _0472_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1254] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1254] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1254] <= _0471_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1253] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1253] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1253] <= _0470_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1252] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1252] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1252] <= _0469_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1251] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1251] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1251] <= _0468_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1250] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1250] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1250] <= _0467_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1249] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1249] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1249] <= _0465_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1248] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1248] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1248] <= _0464_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1247] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1247] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1247] <= _0463_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1246] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1246] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1246] <= _0462_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1245] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1245] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1245] <= _0461_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1244] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1244] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1244] <= _0460_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1243] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1243] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1243] <= _0459_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1242] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1242] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1242] <= _0458_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1241] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1241] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1241] <= _0457_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1240] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1240] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1240] <= _0456_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1239] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1239] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1239] <= _0454_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1238] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1238] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1238] <= _0453_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1237] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1237] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1237] <= _0452_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1236] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1236] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1236] <= _0451_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1235] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1235] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1235] <= _0450_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1234] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1234] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1234] <= _0449_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1233] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1233] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1233] <= _0448_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1232] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1232] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1232] <= _0447_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1231] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1231] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1231] <= _0446_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1230] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1230] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1230] <= _0445_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1229] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1229] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1229] <= _0443_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1228] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1228] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1228] <= _0442_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1227] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1227] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1227] <= _0441_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1226] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1226] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1226] <= _0440_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1225] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1225] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1225] <= _0439_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1224] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1224] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1224] <= _0438_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1223] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1223] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1223] <= _0437_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1222] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1222] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1222] <= _0436_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1221] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1221] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1221] <= _0435_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1220] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1220] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1220] <= _0434_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1219] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1219] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1219] <= _0432_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1218] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1218] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1218] <= _0431_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1217] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1217] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1217] <= _0430_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1216] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1216] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1216] <= _0429_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1215] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1215] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1215] <= _0428_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1214] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1214] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1214] <= _0427_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1213] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1213] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1213] <= _0426_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1212] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1212] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1212] <= _0425_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1211] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1211] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1211] <= _0424_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1210] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1210] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1210] <= _0423_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1209] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1209] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1209] <= _0421_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1208] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1208] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1208] <= _0420_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1207] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1207] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1207] <= _0419_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1206] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1206] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1206] <= _0418_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1205] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1205] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1205] <= _0417_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1204] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1204] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1204] <= _0416_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1203] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1203] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1203] <= _0415_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1202] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1202] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1202] <= _0414_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1201] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1201] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1201] <= _0413_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1200] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1200] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1200] <= _0412_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1199] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1199] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1199] <= _0409_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1198] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1198] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1198] <= _0408_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1197] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1197] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1197] <= _0407_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1196] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1196] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1196] <= _0406_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1195] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1195] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1195] <= _0405_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1194] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1194] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1194] <= _0404_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1193] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1193] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1193] <= _0403_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1192] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1192] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1192] <= _0402_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1191] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1191] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1191] <= _0401_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1190] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1190] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1190] <= _0400_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1189] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1189] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1189] <= _0398_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1188] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1188] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1188] <= _0397_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1187] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1187] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1187] <= _0396_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1186] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1186] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1186] <= _0395_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1185] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1185] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1185] <= _0394_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1184] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1184] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1184] <= _0393_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1183] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1183] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1183] <= _0392_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1182] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1182] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1182] <= _0391_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1181] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1181] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1181] <= _0390_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1180] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1180] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1180] <= _0389_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1179] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1179] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1179] <= _0387_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1178] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1178] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1178] <= _0386_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1177] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1177] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1177] <= _0385_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1176] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1176] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1176] <= _0384_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1175] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1175] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1175] <= _0383_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1174] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1174] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1174] <= _0382_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1173] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1173] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1173] <= _0381_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1172] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1172] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1172] <= _0380_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1171] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1171] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1171] <= _0379_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1170] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1170] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1170] <= _0378_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1169] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1169] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1169] <= _0376_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1168] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1168] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1168] <= _0375_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1167] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1167] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1167] <= _0374_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1166] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1166] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1166] <= _0373_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1165] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1165] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1165] <= _0372_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1164] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1164] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1164] <= _0371_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1163] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1163] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1163] <= _0370_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1162] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1162] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1162] <= _0369_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1161] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1161] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1161] <= _0368_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1160] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1160] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1160] <= _0367_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1159] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1159] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1159] <= _0365_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1158] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1158] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1158] <= _0364_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1157] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1157] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1157] <= _0363_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1156] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1156] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1156] <= _0362_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1155] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1155] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1155] <= _0361_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1154] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1154] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1154] <= _0360_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1153] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1153] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1153] <= _0359_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1152] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1152] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1152] <= _0358_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1151] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1151] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1151] <= _0357_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1150] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1150] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1150] <= _0356_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1149] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1149] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1149] <= _0354_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1148] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1148] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1148] <= _0353_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1147] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1147] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1147] <= _0352_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1146] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1146] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1146] <= _0351_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1145] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1145] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1145] <= _0350_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1144] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1144] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1144] <= _0349_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1143] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1143] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1143] <= _0348_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1142] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1142] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1142] <= _0347_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1141] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1141] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1141] <= _0346_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1140] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1140] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1140] <= _0345_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1139] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1139] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1139] <= _0343_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1138] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1138] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1138] <= _0342_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1137] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1137] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1137] <= _0341_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1136] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1136] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1136] <= _0340_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1135] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1135] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1135] <= _0339_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1134] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1134] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1134] <= _0338_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1133] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1133] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1133] <= _0337_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1132] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1132] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1132] <= _0336_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1131] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1131] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1131] <= _0335_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1130] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1130] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1130] <= _0334_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1129] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1129] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1129] <= _0332_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1128] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1128] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1128] <= _0331_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1127] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1127] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1127] <= _0330_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1126] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1126] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1126] <= _0329_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1125] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1125] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1125] <= _0328_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1124] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1124] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1124] <= _0327_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1123] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1123] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1123] <= _0326_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1122] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1122] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1122] <= _0325_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1121] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1121] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1121] <= _0324_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1120] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1120] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1120] <= _0323_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1119] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1119] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1119] <= _0321_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1118] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1118] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1118] <= _0320_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1117] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1117] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1117] <= _0319_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1116] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1116] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1116] <= _0318_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1115] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1115] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1115] <= _0317_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1114] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1114] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1114] <= _0316_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1113] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1113] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1113] <= _0315_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1112] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1112] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1112] <= _0314_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1111] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1111] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1111] <= _0313_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1110] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1110] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1110] <= _0312_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1109] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1109] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1109] <= _0310_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1108] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1108] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1108] <= _0309_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1107] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1107] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1107] <= _0308_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1106] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1106] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1106] <= _0307_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1105] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1105] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1105] <= _0306_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1104] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1104] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1104] <= _0305_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1103] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1103] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1103] <= _0304_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1102] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1102] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1102] <= _0303_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1101] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1101] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1101] <= _0302_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1100] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1100] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1100] <= _0301_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1099] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1099] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1099] <= _0298_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1098] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1098] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1098] <= _0297_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1097] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1097] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1097] <= _0296_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1096] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1096] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1096] <= _0295_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1095] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1095] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1095] <= _0294_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1094] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1094] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1094] <= _0293_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1093] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1093] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1093] <= _0292_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1092] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1092] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1092] <= _0291_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1091] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1091] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1091] <= _0290_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1090] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1090] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1090] <= _0289_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1089] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1089] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1089] <= _0287_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1088] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1088] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1088] <= _0286_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1087] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1087] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1087] <= _0285_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1086] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1086] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1086] <= _0284_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1085] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1085] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1085] <= _0283_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1084] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1084] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1084] <= _0282_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1083] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1083] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1083] <= _0281_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1082] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1082] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1082] <= _0280_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1081] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1081] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1081] <= _0279_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1080] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1080] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1080] <= _0278_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1079] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1079] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1079] <= _0276_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1078] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1078] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1078] <= _0275_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1077] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1077] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1077] <= _0274_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1076] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1076] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1076] <= _0273_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1075] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1075] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1075] <= _0272_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1074] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1074] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1074] <= _0271_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1073] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1073] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1073] <= _0270_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1072] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1072] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1072] <= _0269_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1071] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1071] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1071] <= _0268_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1070] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1070] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1070] <= _0267_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1069] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1069] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1069] <= _0265_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1068] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1068] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1068] <= _0264_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1067] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1067] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1067] <= _0263_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1066] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1066] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1066] <= _0262_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1065] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1065] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1065] <= _0261_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1064] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1064] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1064] <= _0260_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1063] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1063] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1063] <= _0259_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1062] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1062] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1062] <= _0258_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1061] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1061] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1061] <= _0257_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1060] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1060] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1060] <= _0256_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1059] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1059] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1059] <= _0254_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1058] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1058] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1058] <= _0253_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1057] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1057] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1057] <= _0252_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1056] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1056] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1056] <= _0251_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1055] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1055] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1055] <= _0250_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1054] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1054] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1054] <= _0249_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1053] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1053] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1053] <= _0248_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1052] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1052] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1052] <= _0247_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1051] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1051] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1051] <= _0246_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1050] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1050] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1050] <= _0245_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1049] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1049] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1049] <= _0243_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1048] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1048] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1048] <= _0242_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1047] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1047] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1047] <= _0241_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1046] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1046] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1046] <= _0240_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1045] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1045] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1045] <= _0239_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1044] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1044] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1044] <= _0238_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1043] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1043] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1043] <= _0237_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1042] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1042] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1042] <= _0236_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1041] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1041] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1041] <= _0235_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1040] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1040] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1040] <= _0234_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1039] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1039] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1039] <= _0232_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1038] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1038] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1038] <= _0231_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1037] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1037] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1037] <= _0230_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1036] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1036] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1036] <= _0229_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1035] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1035] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1035] <= _0228_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1034] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1034] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1034] <= _0227_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1033] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1033] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1033] <= _0226_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1032] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1032] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1032] <= _0225_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1031] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1031] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1031] <= _0224_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1030] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1030] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1030] <= _0223_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1029] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1029] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1029] <= _0221_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1028] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1028] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1028] <= _0220_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1027] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1027] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1027] <= _0219_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1026] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1026] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1026] <= _0218_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1025] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1025] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1025] <= _0217_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1024] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1024] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1024] <= _0216_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1023] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1023] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1023] <= _0215_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1022] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1022] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1022] <= _0214_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1021] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1021] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1021] <= _0213_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1020] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1020] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1020] <= _0212_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1019] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1019] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1019] <= _0210_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1018] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1018] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1018] <= _0209_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1017] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1017] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1017] <= _0208_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1016] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1016] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1016] <= _0207_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1015] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1015] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1015] <= _0206_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1014] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1014] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1014] <= _0205_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1013] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1013] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1013] <= _0204_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1012] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1012] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1012] <= _0203_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1011] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1011] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1011] <= _0202_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1010] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1010] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1010] <= _0201_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1009] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1009] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1009] <= _0199_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1008] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1008] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1008] <= _0198_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1007] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1007] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1007] <= _0197_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1006] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1006] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1006] <= _0196_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1005] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1005] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1005] <= _0195_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1004] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1004] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1004] <= _0194_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1003] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1003] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1003] <= _0193_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1002] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1002] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1002] <= _0192_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1001] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1001] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1001] <= _0191_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1000] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1000] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1000] <= _0190_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [999] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [999] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [999] <= _1562_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [998] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [998] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [998] <= _1561_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [997] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [997] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [997] <= _1560_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [996] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [996] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [996] <= _1559_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [995] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [995] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [995] <= _1558_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [994] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [994] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [994] <= _1557_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [993] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [993] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [993] <= _1556_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [992] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [992] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [992] <= _1555_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [991] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [991] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [991] <= _1554_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [990] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [990] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [990] <= _1553_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [989] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [989] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [989] <= _1551_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [988] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [988] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [988] <= _1550_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [987] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [987] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [987] <= _1549_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [986] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [986] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [986] <= _1548_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [985] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [985] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [985] <= _1547_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [984] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [984] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [984] <= _1546_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [983] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [983] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [983] <= _1545_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [982] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [982] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [982] <= _1544_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [981] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [981] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [981] <= _1543_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [980] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [980] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [980] <= _1542_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [979] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [979] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [979] <= _1540_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [978] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [978] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [978] <= _1539_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [977] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [977] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [977] <= _1538_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [976] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [976] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [976] <= _1537_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [975] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [975] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [975] <= _1536_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [974] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [974] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [974] <= _1535_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [973] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [973] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [973] <= _1534_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [972] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [972] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [972] <= _1533_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [971] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [971] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [971] <= _1532_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [970] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [970] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [970] <= _1531_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [969] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [969] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [969] <= _1529_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [968] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [968] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [968] <= _1528_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [967] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [967] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [967] <= _1527_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [966] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [966] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [966] <= _1526_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [965] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [965] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [965] <= _1525_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [964] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [964] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [964] <= _1524_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [963] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [963] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [963] <= _1523_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [962] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [962] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [962] <= _1522_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [961] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [961] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [961] <= _1521_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [960] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [960] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [960] <= _1520_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [959] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [959] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [959] <= _1518_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [958] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [958] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [958] <= _1517_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [957] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [957] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [957] <= _1516_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [956] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [956] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [956] <= _1515_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [955] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [955] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [955] <= _1514_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [954] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [954] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [954] <= _1513_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [953] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [953] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [953] <= _1512_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [952] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [952] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [952] <= _1511_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [951] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [951] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [951] <= _1510_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [950] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [950] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [950] <= _1509_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [949] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [949] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [949] <= _1507_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [948] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [948] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [948] <= _1506_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [947] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [947] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [947] <= _1505_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [946] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [946] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [946] <= _1504_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [945] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [945] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [945] <= _1503_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [944] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [944] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [944] <= _1502_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [943] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [943] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [943] <= _1501_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [942] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [942] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [942] <= _1500_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [941] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [941] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [941] <= _1499_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [940] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [940] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [940] <= _1498_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [939] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [939] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [939] <= _1496_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [938] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [938] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [938] <= _1495_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [937] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [937] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [937] <= _1494_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [936] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [936] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [936] <= _1493_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [935] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [935] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [935] <= _1492_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [934] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [934] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [934] <= _1491_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [933] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [933] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [933] <= _1490_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [932] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [932] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [932] <= _1489_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [931] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [931] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [931] <= _1488_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [930] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [930] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [930] <= _1487_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [929] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [929] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [929] <= _1485_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [928] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [928] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [928] <= _1484_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [927] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [927] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [927] <= _1483_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [926] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [926] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [926] <= _1482_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [925] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [925] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [925] <= _1481_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [924] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [924] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [924] <= _1480_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [923] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [923] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [923] <= _1479_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [922] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [922] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [922] <= _1478_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [921] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [921] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [921] <= _1477_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [920] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [920] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [920] <= _1476_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [919] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [919] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [919] <= _1474_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [918] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [918] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [918] <= _1473_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [917] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [917] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [917] <= _1472_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [916] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [916] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [916] <= _1471_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [915] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [915] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [915] <= _1470_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [914] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [914] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [914] <= _1469_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [913] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [913] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [913] <= _1468_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [912] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [912] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [912] <= _1467_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [911] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [911] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [911] <= _1466_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [910] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [910] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [910] <= _1465_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [909] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [909] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [909] <= _1463_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [908] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [908] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [908] <= _1462_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [907] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [907] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [907] <= _1461_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [906] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [906] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [906] <= _1460_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [905] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [905] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [905] <= _1459_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [904] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [904] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [904] <= _1458_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [903] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [903] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [903] <= _1457_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [902] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [902] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [902] <= _1456_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [901] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [901] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [901] <= _1455_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [900] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [900] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [900] <= _1454_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [899] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [899] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [899] <= _1451_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [898] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [898] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [898] <= _1450_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [897] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [897] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [897] <= _1449_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [896] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [896] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [896] <= _1448_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [895] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [895] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [895] <= _1447_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [894] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [894] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [894] <= _1446_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [893] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [893] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [893] <= _1445_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [892] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [892] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [892] <= _1444_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [891] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [891] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [891] <= _1443_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [890] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [890] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [890] <= _1442_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [889] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [889] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [889] <= _1440_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [888] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [888] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [888] <= _1439_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [887] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [887] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [887] <= _1438_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [886] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [886] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [886] <= _1437_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [885] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [885] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [885] <= _1436_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [884] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [884] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [884] <= _1435_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [883] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [883] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [883] <= _1434_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [882] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [882] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [882] <= _1433_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [881] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [881] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [881] <= _1432_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [880] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [880] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [880] <= _1431_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [879] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [879] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [879] <= _1429_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [878] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [878] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [878] <= _1428_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [877] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [877] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [877] <= _1427_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [876] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [876] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [876] <= _1426_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [875] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [875] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [875] <= _1425_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [874] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [874] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [874] <= _1424_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [873] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [873] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [873] <= _1423_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [872] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [872] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [872] <= _1422_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [871] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [871] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [871] <= _1421_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [870] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [870] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [870] <= _1420_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [869] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [869] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [869] <= _1418_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [868] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [868] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [868] <= _1417_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [867] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [867] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [867] <= _1416_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [866] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [866] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [866] <= _1415_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [865] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [865] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [865] <= _1414_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [864] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [864] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [864] <= _1413_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [863] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [863] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [863] <= _1412_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [862] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [862] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [862] <= _1411_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [861] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [861] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [861] <= _1410_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [860] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [860] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [860] <= _1409_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [859] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [859] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [859] <= _1407_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [858] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [858] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [858] <= _1406_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [857] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [857] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [857] <= _1405_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [856] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [856] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [856] <= _1404_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [855] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [855] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [855] <= _1403_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [854] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [854] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [854] <= _1402_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [853] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [853] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [853] <= _1401_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [852] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [852] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [852] <= _1400_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [851] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [851] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [851] <= _1399_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [850] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [850] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [850] <= _1398_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [849] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [849] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [849] <= _1396_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [848] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [848] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [848] <= _1395_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [847] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [847] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [847] <= _1394_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [846] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [846] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [846] <= _1393_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [845] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [845] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [845] <= _1392_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [844] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [844] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [844] <= _1391_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [843] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [843] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [843] <= _1390_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [842] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [842] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [842] <= _1389_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [841] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [841] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [841] <= _1388_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [840] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [840] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [840] <= _1387_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [839] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [839] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [839] <= _1385_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [838] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [838] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [838] <= _1384_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [837] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [837] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [837] <= _1383_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [836] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [836] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [836] <= _1382_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [835] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [835] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [835] <= _1381_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [834] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [834] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [834] <= _1380_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [833] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [833] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [833] <= _1379_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [832] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [832] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [832] <= _1378_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [831] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [831] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [831] <= _1377_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [830] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [830] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [830] <= _1376_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [829] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [829] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [829] <= _1374_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [828] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [828] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [828] <= _1373_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [827] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [827] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [827] <= _1372_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [826] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [826] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [826] <= _1371_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [825] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [825] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [825] <= _1370_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [824] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [824] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [824] <= _1369_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [823] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [823] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [823] <= _1368_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [822] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [822] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [822] <= _1367_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [821] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [821] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [821] <= _1366_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [820] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [820] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [820] <= _1365_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [819] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [819] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [819] <= _1363_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [818] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [818] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [818] <= _1362_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [817] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [817] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [817] <= _1361_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [816] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [816] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [816] <= _1360_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [815] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [815] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [815] <= _1359_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [814] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [814] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [814] <= _1358_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [813] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [813] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [813] <= _1357_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [812] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [812] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [812] <= _1356_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [811] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [811] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [811] <= _1355_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [810] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [810] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [810] <= _1354_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [809] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [809] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [809] <= _1352_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [808] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [808] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [808] <= _1351_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [807] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [807] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [807] <= _1350_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [806] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [806] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [806] <= _1349_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [805] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [805] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [805] <= _1348_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [804] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [804] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [804] <= _1347_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [803] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [803] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [803] <= _1346_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [802] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [802] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [802] <= _1345_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [801] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [801] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [801] <= _1344_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [800] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [800] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [800] <= _1343_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [799] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [799] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [799] <= _1340_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [798] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [798] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [798] <= _1339_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [797] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [797] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [797] <= _1338_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [796] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [796] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [796] <= _1337_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [795] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [795] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [795] <= _1336_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [794] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [794] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [794] <= _1335_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [793] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [793] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [793] <= _1334_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [792] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [792] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [792] <= _1333_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [791] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [791] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [791] <= _1332_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [790] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [790] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [790] <= _1331_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [789] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [789] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [789] <= _1329_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [788] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [788] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [788] <= _1328_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [787] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [787] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [787] <= _1327_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [786] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [786] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [786] <= _1326_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [785] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [785] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [785] <= _1325_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [784] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [784] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [784] <= _1324_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [783] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [783] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [783] <= _1323_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [782] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [782] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [782] <= _1322_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [781] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [781] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [781] <= _1321_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [780] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [780] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [780] <= _1320_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [779] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [779] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [779] <= _1318_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [778] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [778] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [778] <= _1317_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [777] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [777] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [777] <= _1316_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [776] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [776] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [776] <= _1315_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [775] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [775] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [775] <= _1314_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [774] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [774] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [774] <= _1313_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [773] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [773] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [773] <= _1312_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [772] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [772] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [772] <= _1311_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [771] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [771] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [771] <= _1310_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [770] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [770] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [770] <= _1309_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [769] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [769] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [769] <= _1307_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [768] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [768] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [768] <= _1306_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [767] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [767] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [767] <= _1305_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [766] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [766] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [766] <= _1304_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [765] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [765] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [765] <= _1303_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [764] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [764] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [764] <= _1302_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [763] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [763] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [763] <= _1301_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [762] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [762] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [762] <= _1300_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [761] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [761] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [761] <= _1299_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [760] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [760] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [760] <= _1298_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [759] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [759] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [759] <= _1296_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [758] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [758] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [758] <= _1295_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [757] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [757] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [757] <= _1294_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [756] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [756] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [756] <= _1293_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [755] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [755] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [755] <= _1292_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [754] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [754] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [754] <= _1291_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [753] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [753] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [753] <= _1290_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [752] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [752] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [752] <= _1289_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [751] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [751] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [751] <= _1288_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [750] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [750] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [750] <= _1287_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [749] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [749] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [749] <= _1285_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [748] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [748] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [748] <= _1284_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [747] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [747] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [747] <= _1283_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [746] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [746] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [746] <= _1282_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [745] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [745] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [745] <= _1281_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [744] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [744] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [744] <= _1280_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [743] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [743] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [743] <= _1279_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [742] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [742] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [742] <= _1278_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [741] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [741] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [741] <= _1277_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [740] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [740] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [740] <= _1276_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [739] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [739] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [739] <= _1274_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [738] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [738] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [738] <= _1273_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [737] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [737] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [737] <= _1272_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [736] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [736] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [736] <= _1271_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [735] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [735] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [735] <= _1270_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [734] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [734] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [734] <= _1269_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [733] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [733] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [733] <= _1268_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [732] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [732] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [732] <= _1267_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [731] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [731] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [731] <= _1266_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [730] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [730] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [730] <= _1265_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [729] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [729] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [729] <= _1263_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [728] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [728] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [728] <= _1262_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [727] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [727] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [727] <= _1261_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [726] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [726] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [726] <= _1260_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [725] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [725] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [725] <= _1259_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [724] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [724] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [724] <= _1258_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [723] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [723] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [723] <= _1257_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [722] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [722] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [722] <= _1256_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [721] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [721] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [721] <= _1255_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [720] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [720] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [720] <= _1254_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [719] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [719] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [719] <= _1252_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [718] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [718] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [718] <= _1251_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [717] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [717] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [717] <= _1250_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [716] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [716] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [716] <= _1249_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [715] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [715] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [715] <= _1248_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [714] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [714] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [714] <= _1247_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [713] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [713] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [713] <= _1246_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [712] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [712] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [712] <= _1245_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [711] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [711] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [711] <= _1244_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [710] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [710] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [710] <= _1243_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [709] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [709] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [709] <= _1241_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [708] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [708] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [708] <= _1240_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [707] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [707] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [707] <= _1239_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [706] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [706] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [706] <= _1238_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [705] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [705] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [705] <= _1237_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [704] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [704] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [704] <= _1236_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [703] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [703] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [703] <= _1235_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [702] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [702] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [702] <= _1234_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [701] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [701] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [701] <= _1233_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [700] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [700] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [700] <= _1232_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [699] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [699] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [699] <= _1229_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [698] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [698] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [698] <= _1228_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [697] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [697] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [697] <= _1227_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [696] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [696] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [696] <= _1226_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [695] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [695] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [695] <= _1225_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [694] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [694] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [694] <= _1224_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [693] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [693] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [693] <= _1223_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [692] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [692] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [692] <= _1222_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [691] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [691] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [691] <= _1221_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [690] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [690] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [690] <= _1220_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [689] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [689] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [689] <= _1218_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [688] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [688] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [688] <= _1217_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [687] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [687] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [687] <= _1216_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [686] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [686] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [686] <= _1215_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [685] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [685] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [685] <= _1214_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [684] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [684] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [684] <= _1213_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [683] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [683] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [683] <= _1212_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [682] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [682] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [682] <= _1211_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [681] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [681] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [681] <= _1210_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [680] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [680] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [680] <= _1209_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [679] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [679] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [679] <= _1207_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [678] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [678] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [678] <= _1206_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [677] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [677] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [677] <= _1205_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [676] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [676] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [676] <= _1204_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [675] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [675] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [675] <= _1203_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [674] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [674] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [674] <= _1202_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [673] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [673] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [673] <= _1201_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [672] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [672] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [672] <= _1200_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [671] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [671] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [671] <= _1199_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [670] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [670] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [670] <= _1198_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [669] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [669] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [669] <= _1196_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [668] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [668] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [668] <= _1195_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [667] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [667] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [667] <= _1194_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [666] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [666] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [666] <= _1193_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [665] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [665] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [665] <= _1192_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [664] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [664] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [664] <= _1191_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [663] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [663] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [663] <= _1190_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [662] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [662] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [662] <= _1189_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [661] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [661] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [661] <= _1188_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [660] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [660] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [660] <= _1187_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [659] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [659] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [659] <= _1185_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [658] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [658] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [658] <= _1184_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [657] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [657] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [657] <= _1183_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [656] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [656] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [656] <= _1182_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [655] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [655] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [655] <= _1181_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [654] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [654] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [654] <= _1180_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [653] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [653] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [653] <= _1179_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [652] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [652] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [652] <= _1178_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [651] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [651] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [651] <= _1177_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [650] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [650] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [650] <= _1176_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [649] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [649] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [649] <= _1174_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [648] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [648] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [648] <= _1173_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [647] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [647] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [647] <= _1172_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [646] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [646] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [646] <= _1171_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [645] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [645] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [645] <= _1170_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [644] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [644] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [644] <= _1169_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [643] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [643] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [643] <= _1168_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [642] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [642] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [642] <= _1167_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [641] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [641] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [641] <= _1166_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [640] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [640] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [640] <= _1165_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [639] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [639] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [639] <= _1163_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [638] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [638] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [638] <= _1162_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [637] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [637] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [637] <= _1161_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [636] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [636] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [636] <= _1160_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [635] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [635] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [635] <= _1159_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [634] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [634] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [634] <= _1158_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [633] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [633] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [633] <= _1157_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [632] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [632] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [632] <= _1156_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [631] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [631] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [631] <= _1155_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [630] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [630] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [630] <= _1154_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [629] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [629] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [629] <= _1152_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [628] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [628] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [628] <= _1151_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [627] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [627] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [627] <= _1150_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [626] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [626] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [626] <= _1149_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [625] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [625] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [625] <= _1148_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [624] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [624] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [624] <= _1147_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [623] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [623] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [623] <= _1146_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [622] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [622] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [622] <= _1145_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [621] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [621] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [621] <= _1144_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [620] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [620] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [620] <= _1143_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [619] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [619] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [619] <= _1141_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [618] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [618] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [618] <= _1140_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [617] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [617] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [617] <= _1139_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [616] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [616] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [616] <= _1138_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [615] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [615] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [615] <= _1137_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [614] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [614] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [614] <= _1136_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [613] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [613] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [613] <= _1135_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [612] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [612] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [612] <= _1134_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [611] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [611] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [611] <= _1133_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [610] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [610] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [610] <= _1132_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [609] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [609] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [609] <= _1130_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [608] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [608] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [608] <= _1129_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [607] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [607] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [607] <= _1128_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [606] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [606] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [606] <= _1127_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [605] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [605] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [605] <= _1126_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [604] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [604] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [604] <= _1125_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [603] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [603] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [603] <= _1124_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [602] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [602] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [602] <= _1123_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [601] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [601] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [601] <= _1122_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [600] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [600] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [600] <= _1121_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [599] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [599] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [599] <= _1118_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [598] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [598] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [598] <= _1117_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [597] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [597] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [597] <= _1116_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [596] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [596] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [596] <= _1115_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [595] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [595] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [595] <= _1114_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [594] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [594] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [594] <= _1113_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [593] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [593] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [593] <= _1112_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [592] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [592] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [592] <= _1111_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [591] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [591] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [591] <= _1110_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [590] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [590] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [590] <= _1109_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [589] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [589] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [589] <= _1107_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [588] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [588] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [588] <= _1106_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [587] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [587] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [587] <= _1105_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [586] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [586] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [586] <= _1104_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [585] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [585] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [585] <= _1103_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [584] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [584] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [584] <= _1102_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [583] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [583] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [583] <= _1101_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [582] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [582] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [582] <= _1100_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [581] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [581] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [581] <= _1099_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [580] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [580] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [580] <= _1098_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [579] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [579] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [579] <= _1096_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [578] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [578] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [578] <= _1095_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [577] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [577] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [577] <= _1094_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [576] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [576] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [576] <= _1093_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [575] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [575] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [575] <= _1092_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [574] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [574] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [574] <= _1091_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [573] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [573] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [573] <= _1090_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [572] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [572] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [572] <= _1089_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [571] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [571] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [571] <= _1088_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [570] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [570] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [570] <= _1087_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [569] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [569] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [569] <= _1085_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [568] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [568] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [568] <= _1084_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [567] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [567] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [567] <= _1083_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [566] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [566] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [566] <= _1082_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [565] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [565] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [565] <= _1081_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [564] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [564] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [564] <= _1080_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [563] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [563] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [563] <= _1079_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [562] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [562] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [562] <= _1078_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [561] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [561] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [561] <= _1077_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [560] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [560] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [560] <= _1076_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [559] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [559] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [559] <= _1074_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [558] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [558] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [558] <= _1073_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [557] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [557] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [557] <= _1072_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [556] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [556] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [556] <= _1071_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [555] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [555] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [555] <= _1070_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [554] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [554] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [554] <= _1069_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [553] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [553] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [553] <= _1068_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [552] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [552] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [552] <= _1067_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [551] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [551] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [551] <= _1066_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [550] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [550] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [550] <= _1065_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [549] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [549] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [549] <= _1063_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [548] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [548] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [548] <= _1062_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [547] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [547] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [547] <= _1061_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [546] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [546] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [546] <= _1060_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [545] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [545] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [545] <= _1059_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [544] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [544] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [544] <= _1058_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [543] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [543] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [543] <= _1057_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [542] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [542] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [542] <= _1056_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [541] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [541] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [541] <= _1055_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [540] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [540] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [540] <= _1054_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [539] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [539] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [539] <= _1052_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [538] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [538] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [538] <= _1051_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [537] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [537] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [537] <= _1050_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [536] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [536] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [536] <= _1049_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [535] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [535] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [535] <= _1048_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [534] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [534] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [534] <= _1047_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [533] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [533] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [533] <= _1046_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [532] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [532] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [532] <= _1045_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [531] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [531] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [531] <= _1044_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [530] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [530] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [530] <= _1043_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [529] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [529] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [529] <= _1041_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [528] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [528] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [528] <= _1040_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [527] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [527] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [527] <= _1039_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [526] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [526] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [526] <= _1038_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [525] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [525] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [525] <= _1037_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [524] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [524] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [524] <= _1036_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [523] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [523] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [523] <= _1035_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [522] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [522] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [522] <= _1034_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [521] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [521] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [521] <= _1033_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [520] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [520] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [520] <= _1032_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [519] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [519] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [519] <= _1030_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [518] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [518] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [518] <= _1029_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [517] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [517] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [517] <= _1028_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [516] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [516] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [516] <= _1027_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [515] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [515] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [515] <= _1026_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [514] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [514] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [514] <= _1025_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [513] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [513] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [513] <= _1024_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [512] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [512] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [512] <= _1023_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [511] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [511] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [511] <= _1022_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [510] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [510] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [510] <= _1021_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [509] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [509] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [509] <= _1019_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [508] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [508] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [508] <= _1018_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [507] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [507] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [507] <= _1017_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [506] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [506] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [506] <= _1016_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [505] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [505] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [505] <= _1015_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [504] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [504] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [504] <= _1014_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [503] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [503] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [503] <= _1013_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [502] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [502] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [502] <= _1012_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [501] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [501] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [501] <= _1011_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [500] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [500] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [500] <= _1010_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [499] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [499] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [499] <= _1007_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [498] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [498] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [498] <= _1006_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [497] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [497] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [497] <= _1005_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [496] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [496] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [496] <= _1004_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [495] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [495] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [495] <= _1003_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [494] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [494] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [494] <= _1002_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [493] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [493] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [493] <= _1001_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [492] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [492] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [492] <= _1000_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [491] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [491] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [491] <= _0999_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [490] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [490] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [490] <= _0998_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [489] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [489] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [489] <= _0996_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [488] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [488] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [488] <= _0995_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [487] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [487] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [487] <= _0994_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [486] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [486] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [486] <= _0993_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [485] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [485] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [485] <= _0992_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [484] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [484] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [484] <= _0991_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [483] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [483] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [483] <= _0990_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [482] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [482] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [482] <= _0989_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [481] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [481] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [481] <= _0988_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [480] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [480] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [480] <= _0987_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [479] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [479] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [479] <= _0985_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [478] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [478] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [478] <= _0984_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [477] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [477] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [477] <= _0983_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [476] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [476] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [476] <= _0982_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [475] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [475] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [475] <= _0981_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [474] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [474] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [474] <= _0980_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [473] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [473] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [473] <= _0979_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [472] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [472] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [472] <= _0978_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [471] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [471] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [471] <= _0977_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [470] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [470] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [470] <= _0976_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [469] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [469] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [469] <= _0974_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [468] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [468] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [468] <= _0973_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [467] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [467] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [467] <= _0972_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [466] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [466] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [466] <= _0971_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [465] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [465] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [465] <= _0970_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [464] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [464] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [464] <= _0969_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [463] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [463] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [463] <= _0968_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [462] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [462] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [462] <= _0967_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [461] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [461] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [461] <= _0966_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [460] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [460] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [460] <= _0965_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [459] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [459] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [459] <= _0963_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [458] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [458] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [458] <= _0962_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [457] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [457] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [457] <= _0961_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [456] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [456] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [456] <= _0960_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [455] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [455] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [455] <= _0959_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [454] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [454] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [454] <= _0958_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [453] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [453] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [453] <= _0957_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [452] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [452] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [452] <= _0956_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [451] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [451] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [451] <= _0955_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [450] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [450] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [450] <= _0954_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [449] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [449] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [449] <= _0952_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [448] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [448] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [448] <= _0951_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [447] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [447] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [447] <= _0950_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [446] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [446] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [446] <= _0949_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [445] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [445] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [445] <= _0948_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [444] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [444] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [444] <= _0947_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [443] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [443] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [443] <= _0946_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [442] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [442] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [442] <= _0945_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [441] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [441] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [441] <= _0944_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [440] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [440] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [440] <= _0943_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [439] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [439] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [439] <= _0941_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [438] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [438] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [438] <= _0940_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [437] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [437] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [437] <= _0939_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [436] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [436] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [436] <= _0938_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [435] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [435] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [435] <= _0937_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [434] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [434] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [434] <= _0936_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [433] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [433] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [433] <= _0935_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [432] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [432] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [432] <= _0934_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [431] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [431] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [431] <= _0933_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [430] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [430] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [430] <= _0932_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [429] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [429] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [429] <= _0930_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [428] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [428] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [428] <= _0929_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [427] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [427] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [427] <= _0928_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [426] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [426] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [426] <= _0927_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [425] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [425] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [425] <= _0926_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [424] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [424] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [424] <= _0925_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [423] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [423] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [423] <= _0924_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [422] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [422] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [422] <= _0923_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [421] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [421] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [421] <= _0922_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [420] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [420] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [420] <= _0921_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [419] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [419] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [419] <= _0919_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [418] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [418] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [418] <= _0918_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [417] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [417] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [417] <= _0917_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [416] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [416] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [416] <= _0916_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [415] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [415] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [415] <= _0915_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [414] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [414] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [414] <= _0914_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [413] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [413] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [413] <= _0913_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [412] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [412] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [412] <= _0912_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [411] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [411] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [411] <= _0911_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [410] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [410] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [410] <= _0910_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [409] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [409] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [409] <= _0908_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [408] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [408] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [408] <= _0907_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [407] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [407] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [407] <= _0906_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [406] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [406] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [406] <= _0905_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [405] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [405] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [405] <= _0904_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [404] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [404] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [404] <= _0903_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [403] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [403] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [403] <= _0902_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [402] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [402] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [402] <= _0901_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [401] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [401] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [401] <= _0900_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [400] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [400] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [400] <= _0899_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [399] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [399] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [399] <= _0896_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [398] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [398] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [398] <= _0895_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [397] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [397] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [397] <= _0894_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [396] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [396] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [396] <= _0893_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [395] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [395] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [395] <= _0892_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [394] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [394] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [394] <= _0891_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [393] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [393] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [393] <= _0890_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [392] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [392] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [392] <= _0889_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [391] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [391] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [391] <= _0888_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [390] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [390] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [390] <= _0887_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [389] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [389] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [389] <= _0885_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [388] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [388] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [388] <= _0884_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [387] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [387] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [387] <= _0883_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [386] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [386] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [386] <= _0882_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [385] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [385] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [385] <= _0881_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [384] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [384] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [384] <= _0880_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [383] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [383] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [383] <= _0879_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [382] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [382] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [382] <= _0878_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [381] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [381] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [381] <= _0877_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [380] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [380] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [380] <= _0876_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [379] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [379] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [379] <= _0874_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [378] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [378] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [378] <= _0873_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [377] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [377] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [377] <= _0872_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [376] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [376] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [376] <= _0871_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [375] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [375] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [375] <= _0870_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [374] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [374] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [374] <= _0869_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [373] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [373] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [373] <= _0868_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [372] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [372] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [372] <= _0867_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [371] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [371] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [371] <= _0866_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [370] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [370] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [370] <= _0865_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [369] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [369] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [369] <= _0863_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [368] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [368] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [368] <= _0862_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [367] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [367] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [367] <= _0861_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [366] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [366] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [366] <= _0860_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [365] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [365] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [365] <= _0859_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [364] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [364] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [364] <= _0858_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [363] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [363] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [363] <= _0857_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [362] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [362] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [362] <= _0856_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [361] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [361] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [361] <= _0855_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [360] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [360] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [360] <= _0854_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [359] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [359] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [359] <= _0852_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [358] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [358] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [358] <= _0851_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [357] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [357] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [357] <= _0850_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [356] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [356] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [356] <= _0849_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [355] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [355] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [355] <= _0848_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [354] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [354] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [354] <= _0847_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [353] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [353] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [353] <= _0846_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [352] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [352] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [352] <= _0845_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [351] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [351] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [351] <= _0844_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [350] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [350] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [350] <= _0843_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [349] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [349] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [349] <= _0841_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [348] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [348] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [348] <= _0840_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [347] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [347] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [347] <= _0839_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [346] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [346] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [346] <= _0838_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [345] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [345] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [345] <= _0837_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [344] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [344] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [344] <= _0836_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [343] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [343] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [343] <= _0835_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [342] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [342] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [342] <= _0834_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [341] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [341] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [341] <= _0833_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [340] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [340] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [340] <= _0832_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [339] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [339] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [339] <= _0830_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [338] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [338] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [338] <= _0829_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [337] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [337] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [337] <= _0828_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [336] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [336] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [336] <= _0827_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [335] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [335] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [335] <= _0826_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [334] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [334] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [334] <= _0825_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [333] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [333] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [333] <= _0824_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [332] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [332] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [332] <= _0823_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [331] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [331] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [331] <= _0822_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [330] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [330] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [330] <= _0821_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [329] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [329] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [329] <= _0819_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [328] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [328] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [328] <= _0818_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [327] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [327] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [327] <= _0817_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [326] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [326] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [326] <= _0816_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [325] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [325] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [325] <= _0815_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [324] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [324] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [324] <= _0814_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [323] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [323] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [323] <= _0813_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [322] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [322] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [322] <= _0812_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [321] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [321] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [321] <= _0811_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [320] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [320] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [320] <= _0810_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [319] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [319] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [319] <= _0808_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [318] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [318] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [318] <= _0807_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [317] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [317] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [317] <= _0806_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [316] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [316] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [316] <= _0805_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [315] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [315] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [315] <= _0804_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [314] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [314] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [314] <= _0803_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [313] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [313] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [313] <= _0802_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [312] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [312] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [312] <= _0801_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [311] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [311] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [311] <= _0800_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [310] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [310] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [310] <= _0799_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [309] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [309] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [309] <= _0797_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [308] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [308] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [308] <= _0796_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [307] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [307] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [307] <= _0795_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [306] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [306] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [306] <= _0794_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [305] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [305] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [305] <= _0793_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [304] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [304] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [304] <= _0792_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [303] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [303] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [303] <= _0791_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [302] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [302] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [302] <= _0790_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [301] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [301] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [301] <= _0789_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [300] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [300] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [300] <= _0788_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [299] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [299] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [299] <= _0785_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [298] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [298] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [298] <= _0784_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [297] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [297] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [297] <= _0783_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [296] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [296] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [296] <= _0782_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [295] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [295] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [295] <= _0781_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [294] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [294] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [294] <= _0780_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [293] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [293] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [293] <= _0779_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [292] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [292] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [292] <= _0778_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [291] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [291] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [291] <= _0777_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [290] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [290] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [290] <= _0776_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [289] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [289] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [289] <= _0774_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [288] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [288] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [288] <= _0773_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [287] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [287] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [287] <= _0772_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [286] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [286] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [286] <= _0771_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [285] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [285] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [285] <= _0770_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [284] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [284] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [284] <= _0769_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [283] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [283] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [283] <= _0768_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [282] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [282] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [282] <= _0767_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [281] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [281] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [281] <= _0766_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [280] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [280] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [280] <= _0765_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [279] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [279] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [279] <= _0763_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [278] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [278] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [278] <= _0762_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [277] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [277] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [277] <= _0761_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [276] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [276] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [276] <= _0760_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [275] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [275] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [275] <= _0759_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [274] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [274] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [274] <= _0758_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [273] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [273] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [273] <= _0757_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [272] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [272] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [272] <= _0756_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [271] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [271] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [271] <= _0755_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [270] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [270] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [270] <= _0754_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [269] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [269] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [269] <= _0752_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [268] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [268] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [268] <= _0751_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [267] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [267] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [267] <= _0750_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [266] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [266] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [266] <= _0749_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [265] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [265] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [265] <= _0748_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [264] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [264] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [264] <= _0747_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [263] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [263] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [263] <= _0746_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [262] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [262] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [262] <= _0745_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [261] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [261] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [261] <= _0744_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [260] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [260] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [260] <= _0743_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [259] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [259] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [259] <= _0741_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [258] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [258] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [258] <= _0740_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [257] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [257] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [257] <= _0739_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [256] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [256] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [256] <= _0738_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [255] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [255] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [255] <= _0737_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [254] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [254] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [254] <= _0736_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [253] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [253] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [253] <= _0735_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [252] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [252] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [252] <= _0734_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [251] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [251] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [251] <= _0733_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [250] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [250] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [250] <= _0732_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [249] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [249] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [249] <= _0730_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [248] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [248] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [248] <= _0729_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [247] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [247] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [247] <= _0728_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [246] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [246] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [246] <= _0727_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [245] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [245] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [245] <= _0726_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [244] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [244] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [244] <= _0725_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [243] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [243] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [243] <= _0724_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [242] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [242] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [242] <= _0723_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [241] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [241] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [241] <= _0722_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [240] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [240] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [240] <= _0721_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [239] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [239] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [239] <= _0719_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [238] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [238] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [238] <= _0718_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [237] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [237] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [237] <= _0717_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [236] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [236] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [236] <= _0716_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [235] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [235] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [235] <= _0715_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [234] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [234] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [234] <= _0714_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [233] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [233] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [233] <= _0713_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [232] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [232] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [232] <= _0712_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [231] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [231] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [231] <= _0711_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [230] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [230] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [230] <= _0710_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [229] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [229] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [229] <= _0708_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [228] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [228] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [228] <= _0707_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [227] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [227] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [227] <= _0706_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [226] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [226] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [226] <= _0705_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [225] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [225] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [225] <= _0704_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [224] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [224] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [224] <= _0703_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [223] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [223] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [223] <= _0702_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [222] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [222] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [222] <= _0701_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [221] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [221] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [221] <= _0700_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [220] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [220] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [220] <= _0699_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [219] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [219] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [219] <= _0697_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [218] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [218] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [218] <= _0696_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [217] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [217] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [217] <= _0695_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [216] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [216] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [216] <= _0694_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [215] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [215] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [215] <= _0693_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [214] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [214] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [214] <= _0692_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [213] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [213] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [213] <= _0691_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [212] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [212] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [212] <= _0690_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [211] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [211] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [211] <= _0689_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [210] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [210] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [210] <= _0688_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [209] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [209] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [209] <= _0686_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [208] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [208] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [208] <= _0685_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [207] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [207] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [207] <= _0684_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [206] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [206] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [206] <= _0683_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [205] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [205] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [205] <= _0682_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [204] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [204] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [204] <= _0681_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [203] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [203] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [203] <= _0680_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [202] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [202] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [202] <= _0679_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [201] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [201] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [201] <= _0678_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [200] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [200] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [200] <= _0677_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [199] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [199] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [199] <= _0674_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [198] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [198] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [198] <= _0673_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [197] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [197] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [197] <= _0672_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [196] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [196] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [196] <= _0671_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [195] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [195] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [195] <= _0670_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [194] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [194] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [194] <= _0669_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [193] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [193] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [193] <= _0668_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [192] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [192] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [192] <= _0667_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [191] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [191] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [191] <= _0666_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [190] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [190] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [190] <= _0665_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [189] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [189] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [189] <= _0663_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [188] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [188] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [188] <= _0662_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [187] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [187] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [187] <= _0661_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [186] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [186] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [186] <= _0660_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [185] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [185] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [185] <= _0659_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [184] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [184] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [184] <= _0658_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [183] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [183] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [183] <= _0657_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [182] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [182] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [182] <= _0656_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [181] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [181] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [181] <= _0655_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [180] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [180] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [180] <= _0654_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [179] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [179] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [179] <= _0652_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [178] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [178] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [178] <= _0651_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [177] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [177] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [177] <= _0650_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [176] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [176] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [176] <= _0649_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [175] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [175] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [175] <= _0648_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [174] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [174] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [174] <= _0647_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [173] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [173] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [173] <= _0646_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [172] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [172] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [172] <= _0645_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [171] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [171] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [171] <= _0644_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [170] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [170] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [170] <= _0643_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [169] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [169] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [169] <= _0641_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [168] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [168] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [168] <= _0640_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [167] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [167] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [167] <= _0639_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [166] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [166] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [166] <= _0638_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [165] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [165] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [165] <= _0637_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [164] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [164] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [164] <= _0636_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [163] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [163] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [163] <= _0635_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [162] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [162] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [162] <= _0634_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [161] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [161] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [161] <= _0633_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [160] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [160] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [160] <= _0632_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [159] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [159] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [159] <= _0630_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [158] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [158] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [158] <= _0629_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [157] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [157] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [157] <= _0628_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [156] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [156] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [156] <= _0627_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [155] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [155] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [155] <= _0626_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [154] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [154] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [154] <= _0625_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [153] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [153] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [153] <= _0624_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [152] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [152] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [152] <= _0623_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [151] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [151] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [151] <= _0622_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [150] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [150] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [150] <= _0621_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [149] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [149] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [149] <= _0619_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [148] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [148] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [148] <= _0618_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [147] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [147] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [147] <= _0617_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [146] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [146] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [146] <= _0616_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [145] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [145] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [145] <= _0615_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [144] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [144] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [144] <= _0614_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [143] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [143] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [143] <= _0613_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [142] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [142] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [142] <= _0612_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [141] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [141] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [141] <= _0611_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [140] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [140] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [140] <= _0610_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [139] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [139] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [139] <= _0608_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [138] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [138] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [138] <= _0607_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [137] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [137] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [137] <= _0606_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [136] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [136] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [136] <= _0599_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [135] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [135] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [135] <= _0588_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [134] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [134] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [134] <= _0577_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [133] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [133] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [133] <= _0566_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [132] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [132] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [132] <= _0555_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [131] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [131] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [131] <= _0544_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [130] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [130] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [130] <= _0533_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [129] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [129] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [129] <= _0521_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [128] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [128] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [128] <= _0510_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [127] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [127] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [127] <= _0499_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [126] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [126] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [126] <= _0488_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [125] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [125] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [125] <= _0477_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [124] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [124] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [124] <= _0466_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [123] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [123] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [123] <= _0455_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [122] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [122] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [122] <= _0444_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [121] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [121] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [121] <= _0433_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [120] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [120] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [120] <= _0422_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [119] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [119] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [119] <= _0410_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [118] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [118] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [118] <= _0399_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [117] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [117] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [117] <= _0388_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [116] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [116] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [116] <= _0377_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [115] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [115] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [115] <= _0366_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [114] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [114] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [114] <= _0355_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [113] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [113] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [113] <= _0344_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [112] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [112] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [112] <= _0333_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [111] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [111] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [111] <= _0322_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [110] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [110] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [110] <= _0311_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [109] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [109] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [109] <= _0299_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [108] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [108] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [108] <= _0288_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [107] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [107] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [107] <= _0277_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [106] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [106] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [106] <= _0266_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [105] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [105] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [105] <= _0255_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [104] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [104] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [104] <= _0244_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [103] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [103] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [103] <= _0233_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [102] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [102] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [102] <= _0222_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [101] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [101] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [101] <= _0211_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [100] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [100] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [100] <= _0200_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [99] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [99] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [99] <= _1563_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [98] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [98] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [98] <= _1552_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [97] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [97] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [97] <= _1541_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [96] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [96] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [96] <= _1530_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [95] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [95] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [95] <= _1519_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [94] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [94] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [94] <= _1508_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [93] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [93] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [93] <= _1497_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [92] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [92] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [92] <= _1486_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [91] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [91] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [91] <= _1475_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [90] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [90] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [90] <= _1464_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [89] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [89] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [89] <= _1452_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [88] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [88] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [88] <= _1441_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [87] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [87] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [87] <= _1430_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [86] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [86] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [86] <= _1419_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [85] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [85] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [85] <= _1408_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [84] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [84] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [84] <= _1397_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [83] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [83] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [83] <= _1386_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [82] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [82] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [82] <= _1375_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [81] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [81] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [81] <= _1364_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [80] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [80] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [80] <= _1353_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [79] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [79] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [79] <= _1341_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [78] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [78] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [78] <= _1330_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [77] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [77] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [77] <= _1319_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [76] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [76] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [76] <= _1308_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [75] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [75] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [75] <= _1297_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [74] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [74] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [74] <= _1286_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [73] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [73] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [73] <= _1275_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [72] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [72] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [72] <= _1264_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [71] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [71] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [71] <= _1253_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [70] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [70] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [70] <= _1242_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [69] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [69] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [69] <= _1230_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [68] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [68] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [68] <= _1219_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [67] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [67] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [67] <= _1208_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [66] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [66] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [66] <= _1197_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [65] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [65] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [65] <= _1186_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [64] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [64] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [64] <= _1175_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [63] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [63] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [63] <= _1164_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [62] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [62] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [62] <= _1153_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [61] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [61] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [61] <= _1142_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [60] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [60] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [60] <= _1131_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [59] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [59] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [59] <= _1119_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [58] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [58] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [58] <= _1108_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [57] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [57] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [57] <= _1097_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [56] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [56] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [56] <= _1086_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [55] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [55] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [55] <= _1075_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [54] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [54] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [54] <= _1064_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [53] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [53] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [53] <= _1053_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [52] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [52] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [52] <= _1042_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [51] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [51] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [51] <= _1031_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [50] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [50] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [50] <= _1020_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [49] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [49] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [49] <= _1008_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [48] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [48] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [48] <= _0997_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [47] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [47] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [47] <= _0986_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [46] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [46] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [46] <= _0975_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [45] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [45] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [45] <= _0964_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [44] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [44] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [44] <= _0953_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [43] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [43] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [43] <= _0942_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [42] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [42] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [42] <= _0931_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [41] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [41] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [41] <= _0920_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [40] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [40] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [40] <= _0909_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [39] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [39] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [39] <= _0897_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [38] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [38] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [38] <= _0886_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [37] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [37] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [37] <= _0875_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [36] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [36] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [36] <= _0864_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [35] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [35] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [35] <= _0853_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [34] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [34] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [34] <= _0842_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [33] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [33] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [33] <= _0831_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [32] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [32] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [32] <= _0820_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [31] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [31] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [31] <= _0809_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [30] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [30] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [30] <= _0798_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [29] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [29] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [29] <= _0786_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [28] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [28] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [28] <= _0775_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [27] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [27] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [27] <= _0764_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [26] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [26] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [26] <= _0753_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [25] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [25] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [25] <= _0742_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [24] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [24] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [24] <= _0731_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [23] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [23] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [23] <= _0720_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [22] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [22] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [22] <= _0709_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [21] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [21] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [21] <= _0698_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [20] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [20] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [20] <= _0687_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [19] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [19] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [19] <= _0675_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [18] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [18] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [18] <= _0664_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [17] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [17] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [17] <= _0653_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [16] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [16] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [16] <= _0642_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [15] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [15] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [15] <= _0631_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [14] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [14] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [14] <= _0620_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [13] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [13] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [13] <= _0609_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [12] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [12] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [12] <= _0522_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [11] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [11] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [11] <= _0411_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [10] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [10] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [10] <= _0300_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [9] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [9] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [9] <= _1564_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [8] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [8] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [8] <= _1453_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [7] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [7] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [7] <= _1342_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [6] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [6] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [6] <= _1231_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [5] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [5] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [5] <= _1120_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [4] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [4] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [4] <= _1009_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [3] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [3] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [3] <= _0898_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [2] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [2] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [2] <= _0787_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [1] <= _0676_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [0] <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [0] <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs_q [0] <= _0189_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.o_bvalid  <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.o_bvalid  <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.o_bvalid  <= _0186_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.o_rvalid  <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.o_rvalid  <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.o_rvalid  <= _0188_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.rd_busy  <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.rd_busy  <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.rd_busy  <= _1565_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.d_rpend  <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.d_rpend  <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.d_rpend  <= _0102_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.d_wpend  <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.d_wpend  <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.d_wpend  <= _0103_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.rd_ph  <= 3'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.rd_ph  <= 3'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.rd_ph  <= { \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.rd_ph [1:0], \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.o_rd_go  };
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.o_rdata  <= 32'd0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.o_rdata  <= 32'd0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.o_rdata  <= _0187_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.idx_r  <= 7'h00;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.idx_r  <= 7'h00;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.idx_r  <= _0184_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.wsel_g0  <= 3'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.wsel_g0  <= 3'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.wsel_g0  <= _1566_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.wsel_g1  <= 3'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.wsel_g1  <= 3'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.wsel_g1  <= _1567_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.wsel_g2  <= 3'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.wsel_g2  <= 3'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.wsel_g2  <= _1568_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.wsel_g3  <= 3'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.wsel_g3  <= 3'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.wsel_g3  <= _1569_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.wsel_g4  <= 3'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.wsel_g4  <= 3'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.wsel_g4  <= _1570_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.wsel_g5  <= 3'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.wsel_g5  <= 3'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.wsel_g5  <= _1571_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.wsel_g6  <= 3'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.wsel_g6  <= 3'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.wsel_g6  <= _1572_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.wsel_g7  <= 3'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.wsel_g7  <= 3'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.wsel_g7  <= _1573_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.gsel_r  <= 3'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.gsel_r  <= 3'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.gsel_r  <= \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.idx_r [5:3];
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.data_r  <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.data_r  <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.data_r  <= \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.idx_r [6];
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.ctl_r  <= 32'd0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.ctl_r  <= 32'd0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.ctl_r  <= _0101_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.grp_r[0]  <= 32'd0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.grp_r[0]  <= 32'd0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.grp_r[0]  <= _0176_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.grp_r[1]  <= 32'd0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.grp_r[1]  <= 32'd0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.grp_r[1]  <= _0177_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.grp_r[2]  <= 32'd0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.grp_r[2]  <= 32'd0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.grp_r[2]  <= _0178_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.grp_r[3]  <= 32'd0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.grp_r[3]  <= 32'd0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.grp_r[3]  <= _0179_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.grp_r[4]  <= 32'd0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.grp_r[4]  <= 32'd0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.grp_r[4]  <= _0180_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.grp_r[5]  <= 32'd0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.grp_r[5]  <= 32'd0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.grp_r[5]  <= _0181_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.grp_r[6]  <= 32'd0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.grp_r[6]  <= 32'd0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.grp_r[6]  <= _0182_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.grp_r[7]  <= 32'd0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.grp_r[7]  <= 32'd0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.grp_r[7]  <= _0183_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_q  <= 71'h000000000000000000;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_q  <= 71'h000000000000000000;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_q  <= { \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt [70:30], \g_mu.u_rank.g_mu.u_fence.g_on.fault_q , \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt [28:27], \g_mu.u_rank.g_mu.u_qm.fault_c , \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt [25:24], \g_mu.u_rank.g_mu.u_bridge.u_pacer.fault , \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt [22:5], coordinator_fault, \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt [3:0] };
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_st  <= 71'h000000000000000000;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_st  <= 71'h000000000000000000;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_st  <= _0175_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.ncap  <= 16'h0000;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.ncap  <= 16'h0000;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.ncap  <= _0185_;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.cap_q  <= 46'h000000000000;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.cap_q  <= 46'h000000000000;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.cap_q  <= { \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.cap , \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.cap , \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.cap , \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.cap , \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.cap , \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.cap , \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.cap , \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.cap , \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.cap , \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.cap , \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.cap , \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.cap , \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.cap , \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.cap , \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.cap , \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.cap , \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.cap , \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.cap , \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.cap , \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.cap , \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.cap , \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.cap , \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.cap , \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.cap , \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.cap , \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.cap , \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.cap , \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.cap , \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.cap , \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.cap , \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.cap , \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.cap , \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.cap , \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.cap , \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.cap , \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.cap , \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.cap , \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.cap , \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.cap , \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.cap , \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.cap , \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.cap , \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.cap , \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.cap , \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.cap , \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.cap  };
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.clr_q  <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.clr_q  <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.clr_q  <= \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.clr ;
-  always @(posedge ck_csr, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.alive  <= 1'h0;
+  always @(posedge ck_csr, negedge kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs)
+    if (!kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs) \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.alive  <= 1'h0;
     else \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.alive  <= 1'h1;
   assign _0171_ = \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.cap_q [45] ? _1715_ : \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [70];
   assign _0169_ = \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.cap_q [45] ? _1714_ : \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt_snap [69];
@@ -9794,14 +9853,14 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
   assign _1765_ = \g_mu.u_rank.g_mu.u_fence.g_on.count  + 1'h1;
   assign _1766_ = \g_mu.u_rank.g_mu.u_fence.g_on.host_credits  + 1'h1;
   assign _1767_ = \g_mu.u_rank.g_mu.u_fence.g_on.rp  + 1'h1;
-  assign _1768_ = host_rst_n ? _1742_ : \g_mu.u_rank.g_mu.u_fence.g_on.q[0] ;
-  assign _1769_ = host_rst_n ? _1743_ : \g_mu.u_rank.g_mu.u_fence.g_on.q[1] ;
-  assign _1770_ = host_rst_n ? _1744_ : \g_mu.u_rank.g_mu.u_fence.g_on.q[2] ;
-  assign _1771_ = host_rst_n ? _1745_ : \g_mu.u_rank.g_mu.u_fence.g_on.q[3] ;
-  assign _1772_ = host_rst_n ? _1746_ : \g_mu.u_rank.g_mu.u_fence.g_on.q[4] ;
-  assign _1773_ = host_rst_n ? _1747_ : \g_mu.u_rank.g_mu.u_fence.g_on.q[5] ;
-  assign _1774_ = host_rst_n ? _1748_ : \g_mu.u_rank.g_mu.u_fence.g_on.q[6] ;
-  assign _1775_ = host_rst_n ? _1749_ : \g_mu.u_rank.g_mu.u_fence.g_on.q[7] ;
+  assign _1768_ = kvhw_rr_host_rst_n_comb ? _1742_ : \g_mu.u_rank.g_mu.u_fence.g_on.q[0] ;
+  assign _1769_ = kvhw_rr_host_rst_n_comb ? _1743_ : \g_mu.u_rank.g_mu.u_fence.g_on.q[1] ;
+  assign _1770_ = kvhw_rr_host_rst_n_comb ? _1744_ : \g_mu.u_rank.g_mu.u_fence.g_on.q[2] ;
+  assign _1771_ = kvhw_rr_host_rst_n_comb ? _1745_ : \g_mu.u_rank.g_mu.u_fence.g_on.q[3] ;
+  assign _1772_ = kvhw_rr_host_rst_n_comb ? _1746_ : \g_mu.u_rank.g_mu.u_fence.g_on.q[4] ;
+  assign _1773_ = kvhw_rr_host_rst_n_comb ? _1747_ : \g_mu.u_rank.g_mu.u_fence.g_on.q[5] ;
+  assign _1774_ = kvhw_rr_host_rst_n_comb ? _1748_ : \g_mu.u_rank.g_mu.u_fence.g_on.q[6] ;
+  assign _1775_ = kvhw_rr_host_rst_n_comb ? _1749_ : \g_mu.u_rank.g_mu.u_fence.g_on.q[7] ;
   assign _1776_ = \g_mu.u_rank.g_mu.u_fence.g_on.req  == \g_mu.u_rank.g_mu.u_fence.g_on.ac2 ;
   assign \g_mu.u_rank.g_mu.u_fence.g_on.is_done  = \g_mu.u_rank.g_mu.u_fence.g_on.head [63:56] == 8'h01;
   assign _1777_ = \g_mu.u_rank.g_mu.u_fence.g_on.count  == 4'h8;
@@ -9831,47 +9890,47 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
   assign _1800_ = \g_mu.u_rank.g_mu.u_fence.g_on.rc2  != \g_mu.u_rank.g_mu.u_fence.g_on.ack_host ;
   assign _1801_ = ~ \g_mu.u_rank.g_mu.u_fence.g_on.req ;
   assign _1735_ = \g_mu.u_rank.g_mu.u_fence.g_on.fc2  | \g_mu.u_rank.g_mu.u_fence.g_on.fh ;
-  always @(posedge ck_fence_host, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_fence.in_cr  <= 1'h0;
+  always @(posedge ck_fence_host, negedge kvhw_rr_host_rst_n_s_u_fence)
+    if (!kvhw_rr_host_rst_n_s_u_fence) \g_mu.u_rank.g_mu.u_fence.in_cr  <= 1'h0;
     else \g_mu.u_rank.g_mu.u_fence.in_cr  <= _1752_;
-  always @(posedge ck_fence_host, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_fence.out_v  <= 1'h0;
+  always @(posedge ck_fence_host, negedge kvhw_rr_host_rst_n_s_u_fence)
+    if (!kvhw_rr_host_rst_n_s_u_fence) \g_mu.u_rank.g_mu.u_fence.out_v  <= 1'h0;
     else \g_mu.u_rank.g_mu.u_fence.out_v  <= _1754_;
-  always @(posedge ck_fence_host, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_fence.out_d  <= 64'h0000000000000000;
+  always @(posedge ck_fence_host, negedge kvhw_rr_host_rst_n_s_u_fence)
+    if (!kvhw_rr_host_rst_n_s_u_fence) \g_mu.u_rank.g_mu.u_fence.out_d  <= 64'h0000000000000000;
     else \g_mu.u_rank.g_mu.u_fence.out_d  <= _1753_;
-  always @(posedge ck_fence_host, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_fence.g_on.ack_host  <= 1'h0;
+  always @(posedge ck_fence_host, negedge kvhw_rr_host_rst_n_s_u_fence)
+    if (!kvhw_rr_host_rst_n_s_u_fence) \g_mu.u_rank.g_mu.u_fence.g_on.ack_host  <= 1'h0;
     else \g_mu.u_rank.g_mu.u_fence.g_on.ack_host  <= _1732_;
-  always @(posedge ck_fence_host, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_fence.g_on.rc1  <= 1'h0;
+  always @(posedge ck_fence_host, negedge kvhw_rr_host_rst_n_s_u_fence)
+    if (!kvhw_rr_host_rst_n_s_u_fence) \g_mu.u_rank.g_mu.u_fence.g_on.rc1  <= 1'h0;
     else \g_mu.u_rank.g_mu.u_fence.g_on.rc1  <= \g_mu.u_rank.g_mu.u_fence.g_on.req ;
-  always @(posedge ck_fence_host, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_fence.g_on.rc2  <= 1'h0;
+  always @(posedge ck_fence_host, negedge kvhw_rr_host_rst_n_s_u_fence)
+    if (!kvhw_rr_host_rst_n_s_u_fence) \g_mu.u_rank.g_mu.u_fence.g_on.rc2  <= 1'h0;
     else \g_mu.u_rank.g_mu.u_fence.g_on.rc2  <= \g_mu.u_rank.g_mu.u_fence.g_on.rc1 ;
-  always @(posedge ck_fence_host, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_fence.g_on.fc1  <= 1'h0;
+  always @(posedge ck_fence_host, negedge kvhw_rr_host_rst_n_s_u_fence)
+    if (!kvhw_rr_host_rst_n_s_u_fence) \g_mu.u_rank.g_mu.u_fence.g_on.fc1  <= 1'h0;
     else \g_mu.u_rank.g_mu.u_fence.g_on.fc1  <= \g_mu.u_rank.g_mu.u_fence.g_on.fc ;
-  always @(posedge ck_fence_host, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_fence.g_on.fc2  <= 1'h0;
+  always @(posedge ck_fence_host, negedge kvhw_rr_host_rst_n_s_u_fence)
+    if (!kvhw_rr_host_rst_n_s_u_fence) \g_mu.u_rank.g_mu.u_fence.g_on.fc2  <= 1'h0;
     else \g_mu.u_rank.g_mu.u_fence.g_on.fc2  <= \g_mu.u_rank.g_mu.u_fence.g_on.fc1 ;
-  always @(posedge ck_fence_host, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_fence.g_on.landed  <= 32'd0;
+  always @(posedge ck_fence_host, negedge kvhw_rr_host_rst_n_s_u_fence)
+    if (!kvhw_rr_host_rst_n_s_u_fence) \g_mu.u_rank.g_mu.u_fence.g_on.landed  <= 32'd0;
     else \g_mu.u_rank.g_mu.u_fence.g_on.landed  <= _1739_;
-  always @(posedge ck_fence_host, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_fence.g_on.fh  <= 1'h0;
+  always @(posedge ck_fence_host, negedge kvhw_rr_host_rst_n_s_u_fence)
+    if (!kvhw_rr_host_rst_n_s_u_fence) \g_mu.u_rank.g_mu.u_fence.g_on.fh  <= 1'h0;
     else \g_mu.u_rank.g_mu.u_fence.g_on.fh  <= _1737_;
-  always @(posedge ck_fence_host, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_fence.g_on.wp  <= 3'h0;
+  always @(posedge ck_fence_host, negedge kvhw_rr_host_rst_n_s_u_fence)
+    if (!kvhw_rr_host_rst_n_s_u_fence) \g_mu.u_rank.g_mu.u_fence.g_on.wp  <= 3'h0;
     else \g_mu.u_rank.g_mu.u_fence.g_on.wp  <= _1741_;
-  always @(posedge ck_fence_host, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_fence.g_on.rp  <= 3'h0;
+  always @(posedge ck_fence_host, negedge kvhw_rr_host_rst_n_s_u_fence)
+    if (!kvhw_rr_host_rst_n_s_u_fence) \g_mu.u_rank.g_mu.u_fence.g_on.rp  <= 3'h0;
     else \g_mu.u_rank.g_mu.u_fence.g_on.rp  <= _1740_;
-  always @(posedge ck_fence_host, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_fence.g_on.count  <= 4'h0;
+  always @(posedge ck_fence_host, negedge kvhw_rr_host_rst_n_s_u_fence)
+    if (!kvhw_rr_host_rst_n_s_u_fence) \g_mu.u_rank.g_mu.u_fence.g_on.count  <= 4'h0;
     else \g_mu.u_rank.g_mu.u_fence.g_on.count  <= _1734_;
-  always @(posedge ck_fence_host, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_fence.g_on.host_credits  <= 3'h4;
+  always @(posedge ck_fence_host, negedge kvhw_rr_host_rst_n_s_u_fence)
+    if (!kvhw_rr_host_rst_n_s_u_fence) \g_mu.u_rank.g_mu.u_fence.g_on.host_credits  <= 3'h4;
     else \g_mu.u_rank.g_mu.u_fence.g_on.host_credits  <= _1738_;
   always @(posedge ck_fence_host)
     \g_mu.u_rank.g_mu.u_fence.g_on.q[0]  <= _1768_;
@@ -9889,37 +9948,37 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
     \g_mu.u_rank.g_mu.u_fence.g_on.q[6]  <= _1774_;
   always @(posedge ck_fence_host)
     \g_mu.u_rank.g_mu.u_fence.g_on.q[7]  <= _1775_;
-  always @(posedge ck_fence_core, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_fence.g_on.commits  <= 32'd0;
+  always @(posedge ck_fence_core, negedge kvhw_rr_host_rst_n_s_u_fence)
+    if (!kvhw_rr_host_rst_n_s_u_fence) \g_mu.u_rank.g_mu.u_fence.g_on.commits  <= 32'd0;
     else \g_mu.u_rank.g_mu.u_fence.g_on.commits  <= _1733_;
-  always @(posedge ck_fence_core, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_fence.g_on.snapshot  <= 32'd0;
+  always @(posedge ck_fence_core, negedge kvhw_rr_host_rst_n_s_u_fence)
+    if (!kvhw_rr_host_rst_n_s_u_fence) \g_mu.u_rank.g_mu.u_fence.g_on.snapshot  <= 32'd0;
     else \g_mu.u_rank.g_mu.u_fence.g_on.snapshot  <= _1751_;
-  always @(posedge ck_fence_core, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_fence.g_on.req  <= 1'h0;
+  always @(posedge ck_fence_core, negedge kvhw_rr_host_rst_n_s_u_fence)
+    if (!kvhw_rr_host_rst_n_s_u_fence) \g_mu.u_rank.g_mu.u_fence.g_on.req  <= 1'h0;
     else \g_mu.u_rank.g_mu.u_fence.g_on.req  <= _1750_;
-  always @(posedge ck_fence_core, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_fence.g_on.ac1  <= 1'h0;
+  always @(posedge ck_fence_core, negedge kvhw_rr_host_rst_n_s_u_fence)
+    if (!kvhw_rr_host_rst_n_s_u_fence) \g_mu.u_rank.g_mu.u_fence.g_on.ac1  <= 1'h0;
     else \g_mu.u_rank.g_mu.u_fence.g_on.ac1  <= \g_mu.u_rank.g_mu.u_fence.g_on.ack_host ;
-  always @(posedge ck_fence_core, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_fence.g_on.ac2  <= 1'h0;
+  always @(posedge ck_fence_core, negedge kvhw_rr_host_rst_n_s_u_fence)
+    if (!kvhw_rr_host_rst_n_s_u_fence) \g_mu.u_rank.g_mu.u_fence.g_on.ac2  <= 1'h0;
     else \g_mu.u_rank.g_mu.u_fence.g_on.ac2  <= \g_mu.u_rank.g_mu.u_fence.g_on.ac1 ;
-  always @(posedge ck_fence_core, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_fence.g_on.fc  <= 1'h0;
+  always @(posedge ck_fence_core, negedge kvhw_rr_host_rst_n_s_u_fence)
+    if (!kvhw_rr_host_rst_n_s_u_fence) \g_mu.u_rank.g_mu.u_fence.g_on.fc  <= 1'h0;
     else \g_mu.u_rank.g_mu.u_fence.g_on.fc  <= _1736_;
-  always @(posedge ck_fence_host, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_fence.g_on.iv_q  <= 1'h0;
+  always @(posedge ck_fence_host, negedge kvhw_rr_host_rst_n_s_u_fence)
+    if (!kvhw_rr_host_rst_n_s_u_fence) \g_mu.u_rank.g_mu.u_fence.g_on.iv_q  <= 1'h0;
     else \g_mu.u_rank.g_mu.u_fence.g_on.iv_q  <= \g_mu.u_rank.g_mu.u_qm.t_v ;
-  always @(posedge ck_fence_host, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_fence.g_on.ocr_q  <= 1'h0;
+  always @(posedge ck_fence_host, negedge kvhw_rr_host_rst_n_s_u_fence)
+    if (!kvhw_rr_host_rst_n_s_u_fence) \g_mu.u_rank.g_mu.u_fence.g_on.ocr_q  <= 1'h0;
     else \g_mu.u_rank.g_mu.u_fence.g_on.ocr_q  <= \g_mu.u_rank.g_mu.fenced_cr ;
-  always @(posedge ck_fence_host, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_fence.g_on.fault_q  <= 1'h0;
+  always @(posedge ck_fence_host, negedge kvhw_rr_host_rst_n_s_u_fence)
+    if (!kvhw_rr_host_rst_n_s_u_fence) \g_mu.u_rank.g_mu.u_fence.g_on.fault_q  <= 1'h0;
     else \g_mu.u_rank.g_mu.u_fence.g_on.fault_q  <= _1735_;
   always @(posedge ck_fence_host)
     \g_mu.u_rank.g_mu.u_fence.g_on.id_q  <= \g_mu.u_rank.g_mu.u_qm.t_d ;
-  always @(posedge ck_fence_core, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_fence.g_on.ack_q  <= 8'h00;
+  always @(posedge ck_fence_core, negedge kvhw_rr_host_rst_n_s_u_fence)
+    if (!kvhw_rr_host_rst_n_s_u_fence) \g_mu.u_rank.g_mu.u_fence.g_on.ack_q  <= 8'h00;
     else \g_mu.u_rank.g_mu.u_fence.g_on.ack_q  <= { 7'h00, \g_mu.u_rank.g_mu.u_fence.ack_n [0] };
   function [63:0] _5409_;
     input [63:0] a;
@@ -10083,7 +10142,7 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
   assign _1924_ = _1923_ && _1970_;
   assign _1925_ = _1924_ && _1971_;
   assign _1882_ = _1925_ && _1972_;
-  assign _1926_ = \g_mu.u_rank.g_mu.u_qm.hx_empty  && _1973_;
+  assign _1926_ = kvhw_fpr_hx_all_empty && _1973_;
   assign _1927_ = _1926_ && _1974_;
   assign _1928_ = _1927_ && _1975_;
   assign _1929_ = _1928_ && _1976_;
@@ -10097,7 +10156,7 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
   assign _1937_ = _1936_ && _1981_;
   assign _1938_ = _1937_ && _1982_;
   assign _1883_ = _1938_ && _1983_;
-  assign _1939_ = \g_mu.u_rank.g_mu.u_qm.ox_empty  && _1984_;
+  assign _1939_ = kvhw_fpr_ox_all_empty && _1984_;
   assign _1940_ = _1939_ && _1985_;
   assign _1941_ = _1940_ && _1900_;
   assign _1942_ = _1941_ && _1986_;
@@ -10107,7 +10166,7 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
   assign _1881_ = _1945_ && _1990_;
   assign \g_mu.u_rank.g_mu.u_qm.bad_rmw  = \g_mu.u_rank.g_mu.u_qm.dq_qkv  && \g_mu.u_rank.g_mu.u_qm.hdesc [6];
   assign _1946_ = $signed(32'd1) && \g_mu.u_rank.g_mu.u_qm.dq_qkv ;
-  assign \g_mu.u_rank.g_mu.u_qm.bad_native  = _1946_ && _2011_;
+  assign \g_mu.u_rank.g_mu.u_qm.bad_native  = kvhw_fpr_hx_pre_q;
   assign _1947_ = _1902_ && \g_mu.u_rank.g_mu.u_qm.hdesc [31];
   assign _1948_ = \g_mu.u_rank.g_mu.u_qm.hv_i  && _1991_;
   assign _1949_ = _1948_ && _1903_;
@@ -10146,7 +10205,7 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
   assign _1976_ = ! \g_mu.u_rank.g_mu.u_qm.e_rv ;
   assign _1977_ = ! \g_mu.u_rank.g_mu.u_qm.e_done ;
   assign _1978_ = ! \g_mu.u_rank.g_mu.u_qm.e_rdv ;
-  assign _1979_ = ! \g_mu.u_rank.g_mu.u_qm.ox_wr ;
+  assign _1979_ = ! kvhw_fpw_ox_busy;
   assign _1980_ = ! \g_mu.u_rank.g_mu.u_qm.cx_wr ;
   assign _1981_ = ! \g_mu.u_rank.g_mu.u_qm.f_any ;
   assign _1982_ = ! \g_mu.u_rank.g_mu.u_qm.hov_s [1];
@@ -10168,7 +10227,7 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
   assign _1997_ = ! \g_mu.u_rank.g_mu.u_qm.e_wv ;
   assign _1998_ = ! \g_mu.u_rank.g_mu.u_qm.e_rv ;
   assign _1999_ = ! \g_mu.u_rank.g_mu.u_qm.ox_full ;
-  assign \g_mu.u_rank.g_mu.u_qm.e_wrdy  = ! \g_mu.u_rank.g_mu.u_qm.ox_full ;
+  assign \g_mu.u_rank.g_mu.u_qm.e_wrdy  = kvhw_fpw_ox_ready;
   assign \g_mu.u_rank.g_mu.u_qm.rx_pop  = ! \g_mu.u_rank.g_mu.u_qm.rx_empty ;
   assign _2000_ = ! \g_mu.u_rank.g_mu.u_qm.f_any ;
   assign _2001_ = ! \g_mu.u_rank.g_mu.u_qm.f_sent ;
@@ -10362,29 +10421,29 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
   assign _2049_ = \g_mu.u_rank.g_mu.u_qm.ox_pop  ? 8'h01 : 8'h00;
   assign _2050_ = _1918_ ? 32'd4096 : _1896_;
   assign _2051_ = \g_mu.u_rank.g_mu.u_qm.ox_pop  ? 32'd256 : 32'd0;
-  always @(posedge ck_qm_core, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_qm.u_rsc.reset_pipe  <= 2'h0;
+  always @(posedge ck_qm_core, negedge kvhw_rr_host_rst_n_s_u_qm)
+    if (!kvhw_rr_host_rst_n_s_u_qm) \g_mu.u_rank.g_mu.u_qm.u_rsc.reset_pipe  <= 2'h0;
     else \g_mu.u_rank.g_mu.u_qm.u_rsc.reset_pipe  <= { \g_mu.u_rank.g_mu.u_qm.u_rsc.reset_pipe [0], 1'h1 };
-  always @(posedge ck_qm_host, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_qm.u_rsh.reset_pipe  <= 2'h0;
+  always @(posedge ck_qm_host, negedge kvhw_rr_host_rst_n_s_u_qm)
+    if (!kvhw_rr_host_rst_n_s_u_qm) \g_mu.u_rank.g_mu.u_qm.u_rsh.reset_pipe  <= 2'h0;
     else \g_mu.u_rank.g_mu.u_qm.u_rsh.reset_pipe  <= { \g_mu.u_rank.g_mu.u_qm.u_rsh.reset_pipe [0], 1'h1 };
-  always @(posedge ck_qm_ingest, negedge host_rst_n)
-    if (!host_rst_n) \g_mu.u_rank.g_mu.u_qm.u_rsi.reset_pipe  <= 2'h0;
+  always @(posedge ck_qm_ingest, negedge kvhw_rr_host_rst_n_s_u_qm)
+    if (!kvhw_rr_host_rst_n_s_u_qm) \g_mu.u_rank.g_mu.u_qm.u_rsi.reset_pipe  <= 2'h0;
     else \g_mu.u_rank.g_mu.u_qm.u_rsi.reset_pipe  <= { \g_mu.u_rank.g_mu.u_qm.u_rsi.reset_pipe [0], 1'h1 };
   assign d2d_boot_begin = \u_d2d_boot_event.installed  && _2053_;
   assign _2053_ = boot_go || \u_d2d_boot_event.g_ordered.pending ;
-  always @(posedge ck_ctl, negedge link_rst_n)
-    if (!link_rst_n) \u_d2d_boot_event.g_ordered.pending  <= 1'h0;
+  always @(posedge ck_ctl, negedge kvhw_rr_link_rst_n_s_u_d2d_boot_event)
+    if (!kvhw_rr_link_rst_n_s_u_d2d_boot_event) \u_d2d_boot_event.g_ordered.pending  <= 1'h0;
     else \u_d2d_boot_event.g_ordered.pending  <= _2052_;
   assign _2054_ = boot_go ? 1'h1 : \u_d2d_boot_event.g_ordered.pending ;
   assign _2052_ = d2d_boot_begin ? 1'h0 : _2054_;
   assign \u_fdi_pace.nx  = \u_fdi_pace.acc  + 6'h13;
   assign _2057_ = \u_fdi_pace.nx  >= 6'h18;
-  always @(posedge ck_pad, negedge link_rst_n)
-    if (!link_rst_n) \u_fdi_pace.slot  <= 1'h0;
+  always @(posedge ck_pad, negedge kvhw_rr_link_rst_n_s_u_fdi_pace)
+    if (!kvhw_rr_link_rst_n_s_u_fdi_pace) \u_fdi_pace.slot  <= 1'h0;
     else \u_fdi_pace.slot  <= _2056_;
-  always @(posedge ck_pad, negedge link_rst_n)
-    if (!link_rst_n) \u_fdi_pace.acc  <= 6'h00;
+  always @(posedge ck_pad, negedge kvhw_rr_link_rst_n_s_u_fdi_pace)
+    if (!kvhw_rr_link_rst_n_s_u_fdi_pace) \u_fdi_pace.acc  <= 6'h00;
     else \u_fdi_pace.acc  <= _2055_;
   assign _2056_ = _2057_ ? 1'h1 : 1'h0;
   assign _2055_ = _2057_ ? _2058_ : \u_fdi_pace.nx ;
@@ -10410,9 +10469,9 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
     .u_done__o_d(\g_mu.u_rank.g_mu.done_d ),
     .u_done__o_v(\g_mu.u_rank.g_mu.done_v ),
     .u_done__r_fault(\g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt [25]),
-    .u_done__rrst_n(host_rst_n),
+    .u_done__rrst_n(kvhw_rr_host_rst_n_c_qkd_hr_cdc_ch),
     .u_done__w_fault(\g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt [24]),
-    .u_done__wrst_n(host_rst_n),
+    .u_done__wrst_n(kvhw_rr_host_rst_n_c_qkd_hr_cdc_ch),
     .u_ing__i_cr(\g_mu.u_rank.g_mu.u_bridge.qcr ),
     .u_ing__i_d(\g_mu.u_rank.g_mu.u_bridge.qd ),
     .u_ing__i_v(\g_mu.u_rank.g_mu.u_bridge.qv ),
@@ -10420,19 +10479,19 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
     .u_ing__o_d({ \g_mu.u_rank.g_mu.qm_cls , \g_mu.u_rank.g_mu.qm_d  }),
     .u_ing__o_v(\g_mu.u_rank.g_mu.qm_v ),
     .u_ing__r_fault(\g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt [22]),
-    .u_ing__rrst_n(host_rst_n),
+    .u_ing__rrst_n(kvhw_rr_host_rst_n_c_qkd_hr_cdc_ch),
     .u_ing__w_fault(\g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt [21]),
-    .u_ing__wrst_n(host_rst_n)
+    .u_ing__wrst_n(kvhw_rr_host_rst_n_c_qkd_hr_cdc_ch)
   );
   qkd_hr_cdc_ci host__qkd_hr_cdc_ci (
     .ck(ck_qm_core),
-    .u_ox__rd(\g_mu.u_rank.g_mu.u_qm.ox_pop ),
-    .u_ox__rdata(\g_mu.u_rank.g_mu.u_qm.ox_head ),
-    .u_ox__rempty(\g_mu.u_rank.g_mu.u_qm.ox_empty ),
+    .u_ox__rd(kvhw_fpr_ox_rd),
+    .u_ox__rdata(kvhw_fpr_ox_rdata),
+    .u_ox__rempty(kvhw_fpr_ox_rempty),
     .u_ox__rrst_n(\g_mu.u_rank.g_mu.u_qm.u_rsc.reset_pipe [1]),
-    .u_ox__wdata(\g_mu.u_rank.g_mu.u_qm.ox_w ),
-    .u_ox__wfull(\g_mu.u_rank.g_mu.u_qm.ox_full ),
-    .u_ox__wr(\g_mu.u_rank.g_mu.u_qm.ox_wr ),
+    .u_ox__wdata(kvhw_fpw_ox_wdata),
+    .u_ox__wfull(kvhw_fpw_ox_wfull),
+    .u_ox__wr(kvhw_fpw_ox_wr),
     .u_ox__wrst_n(\g_mu.u_rank.g_mu.u_qm.u_rsi.reset_pipe [1]),
     .u_rx__ovf(\g_mu.u_rank.g_mu.u_qm.rx_ovf ),
     .u_rx__rd(\g_mu.u_rank.g_mu.u_qm.rx_pop ),
@@ -10454,9 +10513,9 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
     .u_cx__wr(\g_mu.u_rank.g_mu.u_qm.cx_wr ),
     .u_cx__wrst_n(\g_mu.u_rank.g_mu.u_qm.u_rsi.reset_pipe [1]),
     .u_hx__ovf(\g_mu.u_rank.g_mu.u_qm.hx_ovf ),
-    .u_hx__rd(\g_mu.u_rank.g_mu.u_qm.hx_pop ),
-    .u_hx__rdata({ \g_mu.u_rank.g_mu.u_qm.hcl , \g_mu.u_rank.g_mu.u_qm.pay [511:220], \g_mu.u_rank.g_mu.u_qm.hdesc [219:216], \g_mu.u_rank.g_mu.u_qm.pay [215:172], \g_mu.u_rank.g_mu.u_qm.hdesc [171:168], \g_mu.u_rank.g_mu.u_qm.pay [167:144], \g_mu.u_rank.g_mu.u_qm.hdesc [143:16], \g_mu.u_rank.g_mu.u_qm.pay [15:8], \g_mu.u_rank.g_mu.u_qm.hx_head [7], \g_mu.u_rank.g_mu.u_qm.hdesc [6], \g_mu.u_rank.g_mu.u_qm.hx_head [5:4], \g_mu.u_rank.g_mu.u_qm.hdesc [3:0] }),
-    .u_hx__rempty(\g_mu.u_rank.g_mu.u_qm.hx_empty ),
+    .u_hx__rd(kvhw_fpr_hx_rd),
+    .u_hx__rdata(kvhw_fpr_hx_rdata),
+    .u_hx__rempty(kvhw_fpr_hx_rempty),
     .u_hx__rrst_n(\g_mu.u_rank.g_mu.u_qm.u_rsi.reset_pipe [1]),
     .u_hx__wdata({ \g_mu.u_rank.g_mu.u_qm.hc_q , \g_mu.u_rank.g_mu.u_qm.hd_q  }),
     .u_hx__wfreed(\g_mu.u_rank.g_mu.u_qm.hx_freed ),
@@ -10472,9 +10531,9 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
     .u_rx__o_d(kvhw_st_qkd_hr_cdc_pc__u_rx__o_d),
     .u_rx__o_v(kvhw_st_qkd_hr_cdc_pc__u_rx__o_v),
     .u_rx__r_fault(\g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt [17]),
-    .u_rx__rrst_n(host_rst_n),
+    .u_rx__rrst_n(kvhw_rr_host_rst_n_c_qkd_hr_cdc_pc),
     .u_rx__w_fault(\g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt [16]),
-    .u_rx__wrst_n(host_rst_n),
+    .u_rx__wrst_n(kvhw_rr_host_rst_n_c_qkd_hr_cdc_pc),
     .u_tx__i_cr(\g_mu.u_rank.g_mu.physical_tx_cr ),
     .u_tx__i_d(\g_mu.u_rank.g_mu.physical_tx_d ),
     .u_tx__i_v(\g_mu.u_rank.g_mu.physical_tx_v ),
@@ -10482,9 +10541,9 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
     .u_tx__o_d(\g_mu.u_rank.g_mu.d_cd [545:0]),
     .u_tx__o_v(\g_mu.u_rank.g_mu.d_cv ),
     .u_tx__r_fault(\g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt [19]),
-    .u_tx__rrst_n(host_rst_n),
+    .u_tx__rrst_n(kvhw_rr_host_rst_n_c_qkd_hr_cdc_pc),
     .u_tx__w_fault(\g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt [18]),
-    .u_tx__wrst_n(host_rst_n)
+    .u_tx__wrst_n(kvhw_rr_host_rst_n_c_qkd_hr_cdc_pc)
   );
   qkd_hr_core_guard host__qkd_hr_core_guard (
     .ck(ck_guard),
@@ -10504,9 +10563,9 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
     .u_guard__pending_advertised(\g_mu.u_rank.g_mu.pending_advertised ),
     .u_guard__pending_epoch(\g_mu.u_rank.g_mu.pending_epoch ),
     .u_guard__physical_diag(\g_mu.u_rank.g_mu.guarded_physical ),
-    .u_guard__physical_faults(\g_mu.u_rank.g_mu.observed_physical_faults ),
+    .u_guard__physical_faults(kvhw_is_qkd_hr_core_guard__u_guard__physical_faults),
     .u_guard__raw_faults({ \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt [38:30], \g_mu.u_rank.g_mu.u_fence.g_on.fault_q , \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt [28:27], \g_mu.u_rank.g_mu.u_qm.fault_c , \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt [25:24], \g_mu.u_rank.g_mu.u_bridge.u_pacer.fault , \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt [22:14] }),
-    .u_guard__rst_n(host_rst_n),
+    .u_guard__rst_n(kvhw_rr_host_rst_n_c_qkd_hr_core_guard),
     .u_guard__service_epoch(\g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs [164:149]),
     .u_guard__service_protocol_fault(\g_mu.u_rank.g_mu.begin_fault ),
     .u_guard__service_ready(\g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs [146]),
@@ -10547,7 +10606,7 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
     .u_native__result_token(\g_mu.native_result_token ),
     .u_native__result_v(\g_mu.native_result_v ),
     .u_native__result_value(\g_mu.native_result_value ),
-    .u_native__rst_n(host_rst_n),
+    .u_native__rst_n(kvhw_rr_host_rst_n_c_qkd_hr_core_guard),
     .u_native__shared_epoch(token_epoch),
     .u_native__shared_epoch_valid(token_epoch_valid),
     .u_native__vm_drained(native_vm_drained)
@@ -10565,21 +10624,21 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
     .u_chain__marker_v(\g_mu.u_rank.g_mu.local_marker_v ),
     .u_chain__order_fault(\g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt [28]),
     .u_chain__physical_ack_n(\g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs [750:743]),
-    .u_chain__rst_n(host_rst_n),
+    .u_chain__rst_n(kvhw_rr_host_rst_n_c_qkd_hr_core_order),
     .u_chain__slice_ack(slice_ack),
     .u_dispatch__boot_release(\g_mu.u_rank.g_mu.local_marker_cr ),
     .u_dispatch__dispatch_quiet(host_upstream_quiet[4]),
     .u_dispatch__fault(\g_mu.u_rank.g_mu.dispatch_fault ),
     .u_dispatch__hb(hb),
-    .u_dispatch__hb_cr(kvhw_lk_qkd_hr_core_order__u_dispatch__hb_cr),
+    .u_dispatch__hb_cr(hb_cr),
     .u_dispatch__image_check(\g_mu.u_rank.g_mu.image_check ),
-    .u_dispatch__ing(kvhw_lk_qkd_hr_core_order__u_dispatch__ing),
+    .u_dispatch__ing({ \g_mu.u_rank.g_mu.u_qm.o_d , \g_mu.u_rank.g_mu.u_qm.o_addr , \g_mu.u_rank.g_mu.u_qm.o_we , \g_mu.u_rank.g_mu.u_qm.o_v  }),
     .u_dispatch__ing_cr(\g_mu.u_rank.g_mu.ocr ),
     .u_dispatch__issued(\g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs [710:679]),
     .u_dispatch__landed(\g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs [742:711]),
     .u_dispatch__order_quiet(host_upstream_quiet[5]),
     .u_dispatch__prefix_v(\g_mu.u_rank.g_mu.u_fence.ack_n [0]),
-    .u_dispatch__rst_n(host_rst_n)
+    .u_dispatch__rst_n(kvhw_rr_host_rst_n_c_qkd_hr_core_order)
   );
   qkd_hr_core_peer host__qkd_hr_core_peer (
     .ck(ck_coordinator_codec),
@@ -10628,7 +10687,7 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
     .u_peer__normal_tx_cr(\g_mu.u_rank.g_mu.tx_cr ),
     .u_peer__normal_tx_d(\g_mu.u_rank.g_mu.tx_d ),
     .u_peer__normal_tx_v(\g_mu.u_rank.g_mu.tx_v ),
-    .u_peer__rst_n(host_rst_n),
+    .u_peer__rst_n(kvhw_rr_host_rst_n_c_qkd_hr_core_peer),
     .u_peer__rx_cr(\g_mu.u_rank.g_mu.raw_rx_cr ),
     .u_peer__rx_d(\g_mu.u_rank.g_mu.raw_rx_d ),
     .u_peer__rx_v(\g_mu.u_rank.g_mu.raw_rx_v ),
@@ -10707,7 +10766,7 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
     .u_control__begin_tx_cr(\g_mu.u_rank.g_mu.u_control.begin_cr ),
     .u_control__begin_v(\g_mu.u_rank.g_mu.u_control.begin_v ),
     .u_control__boot_done({ \g_mu.u_rank.g_mu.u_control.g_mu.boot8 [14], \g_mu.u_rank.g_mu.u_control.g_mu.boot8 [12], \g_mu.u_rank.g_mu.u_control.g_mu.boot8 [10], \g_mu.u_rank.g_mu.u_control.g_mu.boot8 [8], \g_mu.u_rank.g_mu.u_control.g_mu.boot8 [6], \g_mu.u_rank.g_mu.u_control.g_mu.boot8 [4], \g_mu.u_rank.g_mu.u_control.g_mu.boot8 [2], \g_mu.u_rank.g_mu.u_control.g_mu.boot8 [0] }),
-    .u_control__boot_go(boot_go),
+    .u_control__boot_go(kvhw_fl_boot_go_raw),
     .u_control__boot_ok({ \g_mu.u_rank.g_mu.u_control.g_mu.boot8 [15], \g_mu.u_rank.g_mu.u_control.g_mu.boot8 [13], \g_mu.u_rank.g_mu.u_control.g_mu.boot8 [11], \g_mu.u_rank.g_mu.u_control.g_mu.boot8 [9], \g_mu.u_rank.g_mu.u_control.g_mu.boot8 [7], \g_mu.u_rank.g_mu.u_control.g_mu.boot8 [5], \g_mu.u_rank.g_mu.u_control.g_mu.boot8 [3], \g_mu.u_rank.g_mu.u_control.g_mu.boot8 [1] }),
     .u_control__cq_client_tag(\g_mu.cq_client_tag ),
     .u_control__cq_commit_v(\g_mu.cq_commit_v ),
@@ -10716,17 +10775,17 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
     .u_control__cq_token(\g_mu.cq_token ),
     .u_control__crom_fault(crom_fault),
     .u_control__die_id(die_id),
-    .u_control__die_rst_n(die_rst_n),
+    .u_control__die_rst_n(kvhw_rr_die_rst_n_raw),
     .u_control__fault_src(\g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt [70:39]),
-    .u_control__hbm_rst_n(hbm_rst_n),
+    .u_control__hbm_rst_n(kvhw_rr_hbm_rst_n_raw),
     .u_control__hc({ \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs [567:425], \g_mu.u_rank.g_mu.u_control.g_mu.raw_hc [38:0] }),
     .u_control__host_idle(\g_mu.host_idle ),
     .u_control__host_observer_fault(\g_mu.host_observer_fault ),
-    .u_control__host_rst_n(host_rst_n),
+    .u_control__host_rst_n(kvhw_rr_host_rst_n_raw),
     .u_control__ingest_permission(\g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs [148]),
     .u_control__irq(\g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt [5]),
     .u_control__kst8(\g_mu.u_rank.g_mu.u_control.g_mu.kst8 ),
-    .u_control__link_rst_n(link_rst_n),
+    .u_control__link_rst_n(kvhw_rr_link_rst_n_raw),
     .u_control__link_up(link_up),
     .u_control__m_araddr(\g_mu.u_rank.g_mu.u_control.g_mu.m_araddr ),
     .u_control__m_arready(\g_mu.u_rank.g_mu.u_control.g_mu.m_arready ),
@@ -10799,7 +10858,7 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
     .u_program__begin_image(\g_mu.u_rank.g_mu.begin_image ),
     .u_program__digest(program_digest),
     .u_program__dw_count(\g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs [305:302]),
-    .u_program__execution_active(\g_mu.u_rank.execution_active ),
+    .u_program__execution_active(kvhw_is_qkd_hr_core_prompt__u_program__execution_active),
     .u_program__fault(\g_mu.u_rank.g_mu.program_fault ),
     .u_program__image_target(\g_mu.u_rank.g_mu.image_target ),
     .u_program__pr(boot_pr),
@@ -10807,7 +10866,7 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
     .u_program__program_ready(\g_mu.u_rank.g_mu.replay_done ),
     .u_program__pw_count(\g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs [301:291]),
     .u_program__replay_target(boot_image_target),
-    .u_program__rst_n(host_rst_n),
+    .u_program__rst_n(kvhw_rr_host_rst_n_c_qkd_hr_core_prompt),
     .u_program_rx__auth_digest(\g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs [385:322]),
     .u_program_rx__auth_epoch(\g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs [321:306]),
     .u_program_rx__auth_target(\g_mu.u_rank.g_mu.auth_target ),
@@ -10820,7 +10879,7 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
     .u_program_rx__normal_d(\g_mu.u_rank.g_mu.rx_d ),
     .u_program_rx__normal_v(\g_mu.u_rank.g_mu.rx_v ),
     .u_program_rx__pw_count(\g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs [301:291]),
-    .u_program_rx__rst_n(host_rst_n),
+    .u_program_rx__rst_n(kvhw_rr_host_rst_n_c_qkd_hr_core_prompt),
     .u_program_rx__rx_cr(\g_mu.u_rank.g_mu.program_rx_cr ),
     .u_program_rx__rx_d(\g_mu.u_rank.g_mu.program_rx_d ),
     .u_program_rx__rx_v(\g_mu.u_rank.g_mu.program_rx_v ),
@@ -10845,7 +10904,7 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
     .u_records__request_tag(\g_mu.native_request_tag ),
     .u_records__request_token(\g_mu.native_request_token ),
     .u_records__request_v(\g_mu.native_request_v ),
-    .u_records__rst_n(host_rst_n),
+    .u_records__rst_n(kvhw_rr_host_rst_n_c_qkd_hr_core_prompt),
     .u_records__rx_record(record_rx),
     .u_records__rx_v(record_rx_v),
     .u_records__send_kind(record_send_kind),
@@ -10866,7 +10925,7 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
     .u_bootbarrier__out_d(kvhw_st_qkd_hr_core_queue__u_bootbarrier__out_d),
     .u_bootbarrier__out_v(kvhw_st_qkd_hr_core_queue__u_bootbarrier__out_v),
     .u_bootbarrier__require_fresh(\g_mu.u_rank.g_mu.image_check ),
-    .u_bootbarrier__rst_n(host_rst_n),
+    .u_bootbarrier__rst_n(kvhw_rr_host_rst_n_c_qkd_hr_core_queue),
     .u_marker_consumer__certificate(\g_mu.certificate ),
     .u_marker_consumer__certificate_prefix(kvhw_st_qkd_hr_core_queue__u_marker_consumer__certificate_prefix),
     .u_marker_consumer__certificate_v(kvhw_st_qkd_hr_core_queue__u_marker_consumer__certificate_v),
@@ -10876,7 +10935,7 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
     .u_marker_consumer__landed(\g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs [742:711]),
     .u_marker_consumer__marker(\g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs [678:613]),
     .u_marker_consumer__marker_v(\g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs [612]),
-    .u_marker_consumer__rst_n(host_rst_n),
+    .u_marker_consumer__rst_n(kvhw_rr_host_rst_n_c_qkd_hr_core_queue),
     .u_marker_consumer__source_fault(\g_mu.u_rank.g_mu.u_control.g_mu.u_hc.fault ),
     .u_queue__allow(\g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs [148]),
     .u_queue__fault(\g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt [20]),
@@ -10888,7 +10947,7 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
     .u_queue__out_d(\g_mu.u_rank.g_mu.u_bridge.qd ),
     .u_queue__out_v(\g_mu.u_rank.g_mu.u_bridge.qv ),
     .u_queue__queue_quiet(host_upstream_quiet[0]),
-    .u_queue__rst_n(host_rst_n)
+    .u_queue__rst_n(kvhw_rr_host_rst_n_c_qkd_hr_core_queue)
   );
   qkd_hr_core_rx host__qkd_hr_core_rx (
     .admission_open(\g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs [0]),
@@ -10911,7 +10970,7 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
     .native_reserved(native_reserved),
     .ownership_valid(ownership_valid),
     .peer_credit(\g_mu.u_rank.g_mu.u_control.g_mu.u_packet.g_mu.peer_credit ),
-    .rst_n(host_rst_n),
+    .rst_n(kvhw_rr_host_rst_n_c_qkd_hr_core_rx),
     .rx_cr(\g_mu.u_rank.g_mu.rx_cr ),
     .rx_d(\g_mu.u_rank.g_mu.rx_d ),
     .rx_v(\g_mu.u_rank.g_mu.rx_v )
@@ -10937,7 +10996,7 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
     .u_axi__m_wready(\g_mu.u_rank.g_mu.u_control.g_mu.m_wready ),
     .u_axi__m_wstrb(\g_mu.u_rank.g_mu.u_control.g_mu.m_wstrb ),
     .u_axi__m_wvalid(\g_mu.u_rank.g_mu.u_control.g_mu.m_wvalid ),
-    .u_axi__rst_n(host_rst_n),
+    .u_axi__rst_n(kvhw_rr_host_rst_n_c_qkd_hr_core_tx),
     .u_axi__rx_cr(\g_mu.u_rank.g_mu.u_control.g_mu.u_packet.g_mu.hr ),
     .u_axi__rx_d(\g_mu.u_rank.g_mu.u_control.g_mu.u_packet.g_mu.hd ),
     .u_axi__rx_v(\g_mu.u_rank.g_mu.u_control.g_mu.u_packet.g_mu.hv ),
@@ -10994,7 +11053,7 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
     .u_ctrl__pending_advertised(\g_mu.u_rank.g_mu.pending_advertised ),
     .u_ctrl__pending_epoch(\g_mu.u_rank.g_mu.pending_epoch ),
     .u_ctrl__por_n(\g_mu.u_rank.g_mu.u_control.por_n ),
-    .u_ctrl__rst_n(host_rst_n),
+    .u_ctrl__rst_n(kvhw_rr_host_rst_n_c_qkd_hr_core_tx),
     .u_ctrl__rx_cr(\g_mu.u_rank.g_mu.u_control.g_mu.u_packet.g_mu.cr ),
     .u_ctrl__rx_d(\g_mu.u_rank.g_mu.u_control.g_mu.u_packet.g_mu.cd ),
     .u_ctrl__rx_v(\g_mu.u_rank.g_mu.u_control.g_mu.u_packet.g_mu.cv ),
@@ -11032,7 +11091,7 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
     .u_tx__ing_v(\g_mu.u_rank.g_mu.done_v ),
     .u_tx__irq(\g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt [5]),
     .u_tx__peer_credit(\g_mu.u_rank.g_mu.u_control.g_mu.u_packet.g_mu.peer_credit ),
-    .u_tx__rst_n(host_rst_n),
+    .u_tx__rst_n(kvhw_rr_host_rst_n_c_qkd_hr_core_tx),
     .u_tx__tx_cr(\g_mu.u_rank.g_mu.tx_cr ),
     .u_tx__tx_d(\g_mu.u_rank.g_mu.tx_d ),
     .u_tx__tx_v(\g_mu.u_rank.g_mu.tx_v )
@@ -11040,14 +11099,14 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
   qkd_hr_ingest_eng host__qkd_hr_ingest_eng (
     .busy(\g_mu.u_rank.g_mu.u_qm.e_busy ),
     .ck(ck_qm_bank[0]),
-    .d_data(kvhw_lk_qkd_hr_ingest_eng__d_data),
+    .d_data({ \g_mu.u_rank.g_mu.u_qm.pay [255:220], \g_mu.u_rank.g_mu.u_qm.hdesc [219:216], \g_mu.u_rank.g_mu.u_qm.pay [215:172], \g_mu.u_rank.g_mu.u_qm.hdesc [171:168], \g_mu.u_rank.g_mu.u_qm.pay [167:144], \g_mu.u_rank.g_mu.u_qm.hdesc [143:16], \g_mu.u_rank.g_mu.u_qm.pay [15:8], \g_mu.u_rank.g_mu.u_qm.hx_head [7], \g_mu.u_rank.g_mu.u_qm.hdesc [6], \g_mu.u_rank.g_mu.u_qm.hx_head [5:4], \g_mu.u_rank.g_mu.u_qm.hdesc [3:0] }),
     .d_rdy(\g_mu.u_rank.g_mu.u_qm.e_drdy ),
-    .d_v(kvhw_lk_qkd_hr_ingest_eng__d_v),
+    .d_v(\g_mu.u_rank.g_mu.u_qm.take_d ),
     .done_tag(\g_mu.u_rank.g_mu.u_qm.e_tag ),
     .done_v(\g_mu.u_rank.g_mu.u_qm.e_done ),
     .in_data({ \g_mu.u_rank.g_mu.u_qm.pay [511:220], \g_mu.u_rank.g_mu.u_qm.hdesc [219:216], \g_mu.u_rank.g_mu.u_qm.pay [215:172], \g_mu.u_rank.g_mu.u_qm.hdesc [171:168], \g_mu.u_rank.g_mu.u_qm.pay [167:144], \g_mu.u_rank.g_mu.u_qm.hdesc [143:16], \g_mu.u_rank.g_mu.u_qm.pay [15:8], \g_mu.u_rank.g_mu.u_qm.hx_head [7], \g_mu.u_rank.g_mu.u_qm.hdesc [6], \g_mu.u_rank.g_mu.u_qm.hx_head [5:4], \g_mu.u_rank.g_mu.u_qm.hdesc [3:0] }),
     .in_rdy(\g_mu.u_rank.g_mu.u_qm.e_inrdy ),
-    .in_v(kvhw_lk_qkd_hr_ingest_eng__in_v),
+    .in_v(\g_mu.u_rank.g_mu.u_qm.take_p ),
     .n_sectors(\g_mu.u_rank.g_mu.u_qm.e_nsec ),
     .r_addr(\g_mu.u_rank.g_mu.u_qm.e_raddr ),
     .r_v(\g_mu.u_rank.g_mu.u_qm.e_rv ),
@@ -11068,12 +11127,12 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
     .r_cr(\g_mu.u_rank.g_mu.d_rcr ),
     .r_d(\g_mu.u_rank.g_mu.d_rd [127:0]),
     .r_v(\g_mu.u_rank.g_mu.d_rv ),
-    .rst_n(host_rst_n),
+    .rst_n(kvhw_rr_host_rst_n_c_qkd_hr_phy_adp_0),
     .rx_flit({ kv45_join_d[1042], kv45_join_d[145:0] }),
     .rx_v(kv45_join_v),
-    .tx_flit({ phy_tx_flit[1042], phy_tx_flit[145:0] }),
+    .tx_flit(kvhw_st_qkd_hr_phy_adp_0__tx_flit),
     .tx_up(kv45_paced_up),
-    .tx_v(phy_tx_v)
+    .tx_v(kvhw_st_qkd_hr_phy_adp_0__tx_v)
   );
   qkd_hr_phy_adp host__qkd_hr_phy_adp_1 (
     .c_cr(\g_mu.u_rank.g_mu.u_adapter.cc [1]),
@@ -11084,12 +11143,12 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
     .r_cr(\g_mu.u_rank.g_mu.d_rcr ),
     .r_d(\g_mu.u_rank.g_mu.d_rd [255:128]),
     .r_v(\g_mu.u_rank.g_mu.u_adapter.rv [1]),
-    .rst_n(host_rst_n),
+    .rst_n(kvhw_rr_host_rst_n_c_qkd_hr_phy_adp_1),
     .rx_flit({ kv45_join_d[1042], kv45_join_d[273:146], kv45_join_d[17:0] }),
     .rx_v(kv45_join_v),
-    .tx_flit({ \g_mu.u_rank.g_mu.u_adapter.headers[1] [18], phy_tx_flit[273:146], \g_mu.u_rank.g_mu.u_adapter.headers[1] [17:0] }),
+    .tx_flit(kvhw_st_qkd_hr_phy_adp_1__tx_flit),
     .tx_up(kv45_paced_up),
-    .tx_v(\g_mu.u_rank.g_mu.u_adapter.tv [1])
+    .tx_v(kvhw_st_qkd_hr_phy_adp_1__tx_v)
   );
   qkd_hr_phy_adp host__qkd_hr_phy_adp_2 (
     .c_cr(\g_mu.u_rank.g_mu.u_adapter.cc [2]),
@@ -11100,12 +11159,12 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
     .r_cr(\g_mu.u_rank.g_mu.d_rcr ),
     .r_d(\g_mu.u_rank.g_mu.d_rd [383:256]),
     .r_v(\g_mu.u_rank.g_mu.u_adapter.rv [2]),
-    .rst_n(host_rst_n),
+    .rst_n(kvhw_rr_host_rst_n_c_qkd_hr_phy_adp_2),
     .rx_flit({ kv45_join_d[1042], kv45_join_d[401:274], kv45_join_d[17:0] }),
     .rx_v(kv45_join_v),
-    .tx_flit({ \g_mu.u_rank.g_mu.u_adapter.headers[2] [18], phy_tx_flit[401:274], \g_mu.u_rank.g_mu.u_adapter.headers[2] [17:0] }),
+    .tx_flit(kvhw_st_qkd_hr_phy_adp_2__tx_flit),
     .tx_up(kv45_paced_up),
-    .tx_v(\g_mu.u_rank.g_mu.u_adapter.tv [2])
+    .tx_v(kvhw_st_qkd_hr_phy_adp_2__tx_v)
   );
   qkd_hr_phy_adp host__qkd_hr_phy_adp_3 (
     .c_cr(\g_mu.u_rank.g_mu.u_adapter.cc [3]),
@@ -11116,12 +11175,12 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
     .r_cr(\g_mu.u_rank.g_mu.d_rcr ),
     .r_d(\g_mu.u_rank.g_mu.d_rd [511:384]),
     .r_v(\g_mu.u_rank.g_mu.u_adapter.rv [3]),
-    .rst_n(host_rst_n),
+    .rst_n(kvhw_rr_host_rst_n_c_qkd_hr_phy_adp_3),
     .rx_flit({ kv45_join_d[1042], kv45_join_d[529:402], kv45_join_d[17:0] }),
     .rx_v(kv45_join_v),
-    .tx_flit({ \g_mu.u_rank.g_mu.u_adapter.headers[3] [18], phy_tx_flit[529:402], \g_mu.u_rank.g_mu.u_adapter.headers[3] [17:0] }),
+    .tx_flit(kvhw_st_qkd_hr_phy_adp_3__tx_flit),
     .tx_up(kv45_paced_up),
-    .tx_v(\g_mu.u_rank.g_mu.u_adapter.tv [3])
+    .tx_v(kvhw_st_qkd_hr_phy_adp_3__tx_v)
   );
   qkd_hr_phy_adp host__qkd_hr_phy_adp_4 (
     .c_cr(\g_mu.u_rank.g_mu.u_adapter.cc [4]),
@@ -11132,12 +11191,12 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
     .r_cr(\g_mu.u_rank.g_mu.d_rcr ),
     .r_d(\g_mu.u_rank.g_mu.d_rd [639:512]),
     .r_v(\g_mu.u_rank.g_mu.u_adapter.rv [4]),
-    .rst_n(host_rst_n),
+    .rst_n(kvhw_rr_host_rst_n_c_qkd_hr_phy_adp_4),
     .rx_flit({ kv45_join_d[1042], kv45_join_d[657:530], kv45_join_d[17:0] }),
     .rx_v(kv45_join_v),
-    .tx_flit({ \g_mu.u_rank.g_mu.u_adapter.headers[4] [18], phy_tx_flit[657:530], \g_mu.u_rank.g_mu.u_adapter.headers[4] [17:0] }),
+    .tx_flit(kvhw_st_qkd_hr_phy_adp_4__tx_flit),
     .tx_up(kv45_paced_up),
-    .tx_v(\g_mu.u_rank.g_mu.u_adapter.tv [4])
+    .tx_v(kvhw_st_qkd_hr_phy_adp_4__tx_v)
   );
   qkd_hr_phy_adp host__qkd_hr_phy_adp_5 (
     .c_cr(\g_mu.u_rank.g_mu.u_adapter.cc [5]),
@@ -11148,12 +11207,12 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
     .r_cr(\g_mu.u_rank.g_mu.d_rcr ),
     .r_d(\g_mu.u_rank.g_mu.d_rd [767:640]),
     .r_v(\g_mu.u_rank.g_mu.u_adapter.rv [5]),
-    .rst_n(host_rst_n),
+    .rst_n(kvhw_rr_host_rst_n_c_qkd_hr_phy_adp_5),
     .rx_flit({ kv45_join_d[1042], kv45_join_d[785:658], kv45_join_d[17:0] }),
     .rx_v(kv45_join_v),
-    .tx_flit({ \g_mu.u_rank.g_mu.u_adapter.headers[5] [18], phy_tx_flit[785:658], \g_mu.u_rank.g_mu.u_adapter.headers[5] [17:0] }),
+    .tx_flit(kvhw_st_qkd_hr_phy_adp_5__tx_flit),
     .tx_up(kv45_paced_up),
-    .tx_v(\g_mu.u_rank.g_mu.u_adapter.tv [5])
+    .tx_v(kvhw_st_qkd_hr_phy_adp_5__tx_v)
   );
   qkd_hr_phy_adp host__qkd_hr_phy_adp_6 (
     .c_cr(\g_mu.u_rank.g_mu.u_adapter.cc [6]),
@@ -11164,12 +11223,12 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
     .r_cr(\g_mu.u_rank.g_mu.d_rcr ),
     .r_d(\g_mu.u_rank.g_mu.d_rd [895:768]),
     .r_v(\g_mu.u_rank.g_mu.u_adapter.rv [6]),
-    .rst_n(host_rst_n),
+    .rst_n(kvhw_rr_host_rst_n_c_qkd_hr_phy_adp_6),
     .rx_flit({ kv45_join_d[1042], kv45_join_d[913:786], kv45_join_d[17:0] }),
     .rx_v(kv45_join_v),
-    .tx_flit({ \g_mu.u_rank.g_mu.u_adapter.headers[6] [18], phy_tx_flit[913:786], \g_mu.u_rank.g_mu.u_adapter.headers[6] [17:0] }),
+    .tx_flit(kvhw_st_qkd_hr_phy_adp_6__tx_flit),
     .tx_up(kv45_paced_up),
-    .tx_v(\g_mu.u_rank.g_mu.u_adapter.tv [6])
+    .tx_v(kvhw_st_qkd_hr_phy_adp_6__tx_v)
   );
   qkd_hr_phy_adp host__qkd_hr_phy_adp_7 (
     .c_cr(\g_mu.u_rank.g_mu.u_adapter.cc [7]),
@@ -11180,12 +11239,12 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
     .r_cr(\g_mu.u_rank.g_mu.d_rcr ),
     .r_d(\g_mu.u_rank.g_mu.d_rd [1023:896]),
     .r_v(\g_mu.u_rank.g_mu.u_adapter.rv [7]),
-    .rst_n(host_rst_n),
+    .rst_n(kvhw_rr_host_rst_n_c_qkd_hr_phy_adp_7),
     .rx_flit({ kv45_join_d[1042:914], kv45_join_d[17:0] }),
     .rx_v(kv45_join_v),
-    .tx_flit({ \g_mu.u_rank.g_mu.u_adapter.headers[7] [18], phy_tx_flit[1041:914], \g_mu.u_rank.g_mu.u_adapter.headers[7] [17:0] }),
+    .tx_flit(kvhw_st_qkd_hr_phy_adp_7__tx_flit),
     .tx_up(kv45_paced_up),
-    .tx_v(\g_mu.u_rank.g_mu.u_adapter.tv [7])
+    .tx_v(kvhw_st_qkd_hr_phy_adp_7__tx_v)
   );
   qkd_hr_phy_pad host__qkd_hr_phy_pad (
     .ck(ck_pad),
@@ -11196,7 +11255,7 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
     .out_cr(\g_mu.u_rank.g_mu.u_phy.pad_cr ),
     .out_d(\g_mu.u_rank.g_mu.u_phy.pad_d ),
     .out_v(\g_mu.u_rank.g_mu.u_phy.pad_v ),
-    .rst_n(host_rst_n)
+    .rst_n(kvhw_rr_host_rst_n_c_qkd_hr_phy_pad)
   );
   ot_fdi_join2 #(
     .DEPTH(32'd16),
@@ -11221,7 +11280,7 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
   assign \g_mu.u_rank.g_mu.u_control.g_mu.u_packet.ck_tx  = ck_tx;
   assign \g_mu.u_rank.g_mu.u_control.g_mu.u_packet.ck_axi  = ck_axi;
   assign \g_mu.u_rank.g_mu.u_control.g_mu.u_packet.ck_ctrl  = ck_ctrl;
-  assign \g_mu.u_rank.g_mu.u_control.g_mu.u_packet.rst_n  = host_rst_n;
+  assign \g_mu.u_rank.g_mu.u_control.g_mu.u_packet.rst_n  = kvhw_rr_host_rst_n_comb;
   assign \g_mu.u_rank.g_mu.u_control.g_mu.u_packet.por_n  = \g_mu.u_rank.g_mu.u_control.por_n ;
   assign \g_mu.u_rank.g_mu.u_control.g_mu.u_packet.die_id  = die_id;
   assign \g_mu.u_rank.g_mu.u_control.g_mu.u_packet.rx_v  = \g_mu.u_rank.g_mu.rx_v ;
@@ -11335,7 +11394,7 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
   assign \g_mu.u_rank.g_mu.u_control.g_mu.u_packet.cancel_drained  = \g_mu.cancel_drained ;
   assign \g_mu.u_rank.g_mu.u_control.g_mu.u_packet.terminal_accepted  = \g_mu.token_cancel_accepted ;
   assign \g_mu.u_rank.g_mu.u_control.g_mu.u_hc.ck  = ck_hc;
-  assign \g_mu.u_rank.g_mu.u_control.g_mu.u_hc.rst_n  = host_rst_n;
+  assign \g_mu.u_rank.g_mu.u_control.g_mu.u_hc.rst_n  = kvhw_rr_host_rst_n_comb;
   assign \g_mu.u_rank.g_mu.u_control.g_mu.u_hc.die_id  = die_id;
   assign \g_mu.u_rank.g_mu.u_control.g_mu.u_hc.raw_hc  = \g_mu.u_rank.g_mu.u_control.g_mu.raw_hc [38:0];
   assign \g_mu.u_rank.g_mu.u_control.g_mu.u_hc.cmd_cr  = \g_mu.u_rank.g_mu.u_control.g_mu.cmd_cr ;
@@ -11453,11 +11512,11 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
   assign \g_mu.u_rank.g_mu.u_control.ck_rx  = ck_rx;
   assign \g_mu.u_rank.g_mu.u_control.fault_src  = \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt [70:39];
   assign \g_mu.u_rank.g_mu.u_control.sys_ready  = \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs [577];
-  assign \g_mu.u_rank.g_mu.u_control.die_rst_n  = die_rst_n;
+  assign \g_mu.u_rank.g_mu.u_control.die_rst_n  = kvhw_rr_die_rst_n_comb;
   assign \g_mu.u_rank.g_mu.u_control.boot_go  = boot_go;
-  assign \g_mu.u_rank.g_mu.u_control.hbm_rst_n  = hbm_rst_n;
-  assign \g_mu.u_rank.g_mu.u_control.link_rst_n  = link_rst_n;
-  assign \g_mu.u_rank.g_mu.u_control.host_rst_n  = host_rst_n;
+  assign \g_mu.u_rank.g_mu.u_control.hbm_rst_n  = kvhw_rr_hbm_rst_n_comb;
+  assign \g_mu.u_rank.g_mu.u_control.link_rst_n  = kvhw_rr_link_rst_n_comb;
+  assign \g_mu.u_rank.g_mu.u_control.host_rst_n  = kvhw_rr_host_rst_n_comb;
   assign \g_mu.u_rank.g_mu.u_control.irq  = \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt [5];
   assign \g_mu.u_rank.g_mu.u_control.pr  = \g_mu.u_rank.g_mu.pr ;
   assign \g_mu.u_rank.g_mu.u_control.crom_fault  = crom_fault;
@@ -11476,7 +11535,7 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
   assign \g_mu.u_rank.g_mu.u_control.ownership_valid  = ownership_valid;
   assign \g_mu.u_rank.g_mu.u_control.native_reserved  = native_reserved;
   assign \g_mu.u_rank.g_mu.u_bridge.u_pacer.clk_h  = ck_qm_credit;
-  assign \g_mu.u_rank.g_mu.u_bridge.u_pacer.rst_n  = host_rst_n;
+  assign \g_mu.u_rank.g_mu.u_bridge.u_pacer.rst_n  = kvhw_rr_host_rst_n_comb;
   assign \g_mu.u_rank.g_mu.u_bridge.u_pacer.in_v  = \g_mu.u_rank.g_mu.qm_v ;
   assign \g_mu.u_rank.g_mu.u_bridge.u_pacer.in_crn  = \g_mu.u_rank.g_mu.u_qm.h_crn ;
   assign \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.d_rresp  = \g_mu.u_rank.g_mu.u_control.g_mu.s_rresp ;
@@ -11520,7 +11579,7 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
   assign \g_mu.u_rank.g_mu.u_bridge.ing_cls  = \g_mu.u_rank.g_mu.ing_cls ;
   assign \g_mu.u_rank.g_mu.u_bridge.ingest_permission  = \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs [148];
   assign \g_mu.u_rank.g_mu.u_bridge.ing_v  = \g_mu.u_rank.g_mu.ing_v ;
-  assign \g_mu.u_rank.g_mu.u_bridge.rst_n  = host_rst_n;
+  assign \g_mu.u_rank.g_mu.u_bridge.rst_n  = kvhw_rr_host_rst_n_comb;
   assign \g_mu.u_rank.g_mu.u_bridge.ccr  = ck_qm_done_r;
   assign \g_mu.u_rank.g_mu.u_bridge.ccw  = ck_qm_done_w;
   assign \g_mu.u_rank.g_mu.u_bridge.qp  = ck_qm_credit;
@@ -11528,34 +11587,34 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
   assign \g_mu.u_rank.g_mu.u_bridge.qw  = ck_qm_ing_w;
   assign \g_mu.u_rank.g_mu.u_bridge.cq  = ck_qm_queue;
   assign \g_mu.u_rank.g_mu.u_qm.u_rsc.clk  = ck_qm_core;
-  assign \g_mu.u_rank.g_mu.u_qm.u_rsc.async_rst_n  = host_rst_n;
+  assign \g_mu.u_rank.g_mu.u_qm.u_rsc.async_rst_n  = kvhw_rr_host_rst_n_comb;
   assign \g_mu.u_rank.g_mu.u_qm.u_rsc.sync_rst_n  = \g_mu.u_rank.g_mu.u_qm.u_rsc.reset_pipe [1];
   assign \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.u_araddr  = \g_mu.u_rank.g_mu.u_control.g_mu.s_araddr ;
   assign \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.u_arready  = \g_mu.u_rank.g_mu.u_control.g_mu.u_s_arready ;
   assign \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.u_bresp  = \g_mu.u_rank.g_mu.u_control.g_mu.u_s_bresp ;
   assign \g_mu.u_rank.g_mu.u_qm.u_rsi.clk  = ck_qm_ingest;
-  assign \g_mu.u_rank.g_mu.u_qm.u_rsi.async_rst_n  = host_rst_n;
+  assign \g_mu.u_rank.g_mu.u_qm.u_rsi.async_rst_n  = kvhw_rr_host_rst_n_comb;
   assign \g_mu.u_rank.g_mu.u_qm.u_rsi.sync_rst_n  = \g_mu.u_rank.g_mu.u_qm.u_rsi.reset_pipe [1];
   assign \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.u_bready  = \g_mu.u_rank.g_mu.u_control.g_mu.s_bready ;
   assign \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.u_bvalid  = \g_mu.u_rank.g_mu.u_control.g_mu.u_s_bvalid ;
   assign \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.u_wstrb  = \g_mu.u_rank.g_mu.u_control.g_mu.s_wstrb ;
   assign \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.u_wdata  = \g_mu.u_rank.g_mu.u_control.g_mu.s_wdata ;
   assign \g_mu.u_rank.g_mu.u_qm.u_rsh.clk  = ck_qm_host;
-  assign \g_mu.u_rank.g_mu.u_qm.u_rsh.async_rst_n  = host_rst_n;
+  assign \g_mu.u_rank.g_mu.u_qm.u_rsh.async_rst_n  = kvhw_rr_host_rst_n_comb;
   assign \g_mu.u_rank.g_mu.u_qm.u_rsh.sync_rst_n  = \g_mu.u_rank.g_mu.u_qm.u_rsh.reset_pipe [1];
   assign \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.u_wready  = \g_mu.u_rank.g_mu.u_control.g_mu.u_s_wready ;
   assign \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.u_awaddr  = \g_mu.u_rank.g_mu.u_control.g_mu.s_awaddr ;
   assign \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.u_awready  = \g_mu.u_rank.g_mu.u_control.g_mu.u_s_awready ;
   assign { \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt [29], \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt [26], \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt [23], \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt [4] } = { \g_mu.u_rank.g_mu.u_fence.g_on.fault_q , \g_mu.u_rank.g_mu.u_qm.fault_c , \g_mu.u_rank.g_mu.u_bridge.u_pacer.fault , coordinator_fault };
   assign { \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs [1375:1335], \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs [1333], \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs [776:751], \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs [611:578], \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs [576:568], \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs [290], \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs [224], \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs [147], \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs [2] } = { obs_d2d_recovery_cycles, obs_dcal_layer, obs_dcal_running, obs_dcal_cal_ready, obs_dcal_adm_done, coordinator_fault, \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt [3], \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt [38:30], \g_mu.u_rank.g_mu.u_fence.g_on.fault_q , \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt [28:27], \g_mu.u_rank.g_mu.u_qm.fault_c , \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt [25:24], \g_mu.u_rank.g_mu.u_bridge.u_pacer.fault , \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt [22:14], \g_mu.u_rank.g_mu.u_control.g_mu.u_hc.available , \g_mu.u_rank.g_mu.u_control.g_mu.u_hc.source_cr , \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt [70:39], \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt [5], \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt [13:6], \g_mu.u_rank.program_auth_v , \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt [2:0] };
-  assign \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.rst_n  = host_rst_n;
+  assign \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.rst_n  = kvhw_rr_host_rst_n_comb;
   assign \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.clk  = ck_csr;
   assign \g_mu.u_rank.g_mu.u_phy.ck_pad  = ck_pad;
   assign \g_mu.u_rank.g_mu.u_phy.rx_wck  = ck_phy_rx_w;
   assign \g_mu.u_rank.g_mu.u_phy.rx_rck  = ck_phy_rx_r;
   assign \g_mu.u_rank.g_mu.u_phy.tx_wck  = ck_phy_tx_w;
   assign \g_mu.u_rank.g_mu.u_phy.tx_rck  = ck_phy_tx_r;
-  assign \g_mu.u_rank.g_mu.u_phy.rst_n  = host_rst_n;
+  assign \g_mu.u_rank.g_mu.u_phy.rst_n  = kvhw_rr_host_rst_n_comb;
   assign \g_mu.u_rank.g_mu.u_phy.phy_rx_v  = \g_mu.u_rank.g_mu.d_rv ;
   assign \g_mu.u_rank.g_mu.u_phy.phy_rx_d  = \g_mu.u_rank.g_mu.d_rd ;
   assign \g_mu.u_rank.g_mu.u_phy.phy_rx_cr  = \g_mu.u_rank.g_mu.d_rcr ;
@@ -11572,7 +11631,7 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
   assign \g_mu.u_rank.g_mu.u_phy.rx_d [527:0] = \g_mu.u_rank.g_mu.raw_rx_d ;
   assign \g_mu.u_rank.g_mu.u_phy.tx_d  = \g_mu.u_rank.g_mu.d_cd [545:0];
   assign \g_mu.u_rank.g_mu.u_adapter.ck  = ck_phy;
-  assign \g_mu.u_rank.g_mu.u_adapter.rst_n  = host_rst_n;
+  assign \g_mu.u_rank.g_mu.u_adapter.rst_n  = kvhw_rr_host_rst_n_comb;
   assign \g_mu.u_rank.g_mu.u_adapter.c_v  = \g_mu.u_rank.g_mu.d_cv ;
   assign \g_mu.u_rank.g_mu.u_adapter.c_d  = { 478'h000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000, \g_mu.u_rank.g_mu.d_cd [545:0] };
   assign \g_mu.u_rank.g_mu.u_adapter.c_cr  = \g_mu.u_rank.g_mu.d_ccr ;
@@ -11650,7 +11709,7 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
   assign \g_mu.u_rank.g_mu.u_qm.h_cls  = \g_mu.u_rank.g_mu.qm_cls ;
   assign \g_mu.u_rank.g_mu.u_qm.h_v  = \g_mu.u_rank.g_mu.qm_v ;
   assign \g_mu.u_rank.g_mu.u_qm.clk_h  = ck_qm_host;
-  assign \g_mu.u_rank.g_mu.u_qm.rst_n  = host_rst_n;
+  assign \g_mu.u_rank.g_mu.u_qm.rst_n  = kvhw_rr_host_rst_n_comb;
   assign \g_mu.u_rank.g_mu.phy_faults  = \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt [19:15];
   assign \g_mu.u_rank.g_mu.adapter_fault  = \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt [14];
   assign \g_mu.u_rank.g_mu.d_cd [1023:546] = 478'h000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000;
@@ -11707,11 +11766,11 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
   assign \g_mu.u_rank.source_cr  = \g_mu.u_rank.g_mu.u_control.g_mu.u_hc.source_cr ;
   assign \g_mu.u_rank.fault_src  = \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt [70:39];
   assign \g_mu.u_rank.sys_ready  = \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs [577];
-  assign \g_mu.u_rank.die_rst_n  = die_rst_n;
+  assign \g_mu.u_rank.die_rst_n  = kvhw_rr_die_rst_n_comb;
   assign \g_mu.u_rank.boot_go  = boot_go;
-  assign \g_mu.u_rank.hbm_rst_n  = hbm_rst_n;
-  assign \g_mu.u_rank.link_rst_n  = link_rst_n;
-  assign \g_mu.u_rank.host_rst_n  = host_rst_n;
+  assign \g_mu.u_rank.hbm_rst_n  = kvhw_rr_hbm_rst_n_comb;
+  assign \g_mu.u_rank.link_rst_n  = kvhw_rr_link_rst_n_comb;
+  assign \g_mu.u_rank.host_rst_n  = kvhw_rr_host_rst_n_comb;
   assign \g_mu.u_rank.irq  = \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt [5];
   assign \g_mu.u_rank.seen  = \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt [13:6];
   assign \g_mu.u_rank.hc  = \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs [567:386];
@@ -11866,7 +11925,7 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
   assign \g_mu.u_rank.g_mu.u_fence.ack_n [7:1] = 7'h00;
   assign \g_mu.u_rank.g_mu.u_fence.clk_h  = ck_fence_host;
   assign \g_mu.u_rank.g_mu.u_fence.ck  = ck_fence_core;
-  assign \g_mu.u_rank.g_mu.u_fence.rst_n  = host_rst_n;
+  assign \g_mu.u_rank.g_mu.u_fence.rst_n  = kvhw_rr_host_rst_n_comb;
   assign host_upstream_quiet[3:1] = { \g_mu.u_rank.g_mu.u_qm.quiet_c , \g_mu.u_rank.g_mu.u_qm.quiet_i , \g_mu.u_rank.g_mu.u_qm.quiet_h  };
   assign boot_image_epoch = program_epoch;
   assign boot_image_digest = program_digest;
@@ -11938,12 +11997,12 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
   assign \g_mu.u_rank.host_upstream_quiet  = { host_upstream_quiet[5:4], \g_mu.u_rank.g_mu.u_qm.quiet_c , \g_mu.u_rank.g_mu.u_qm.quiet_i , \g_mu.u_rank.g_mu.u_qm.quiet_h , host_upstream_quiet[0] };
   assign \u_d2d_boot_event.boot_begin  = d2d_boot_begin;
   assign \u_d2d_boot_event.request  = boot_go;
-  assign \u_d2d_boot_event.rst_n  = link_rst_n;
+  assign \u_d2d_boot_event.rst_n  = kvhw_rr_link_rst_n_comb;
   assign \u_d2d_boot_event.ck  = ck_ctl;
   assign \g_mu.coordinator_identity_fault  = \g_mu.token_allocator_fault ;
-  assign \u_fdi_pace.rst_n  = link_rst_n;
+  assign \u_fdi_pace.rst_n  = kvhw_rr_link_rst_n_comb;
   assign \u_fdi_pace.clk  = ck_pad;
-// KV-HR-DEEPCLK parent_stations: 37 ports (32 stationed, 5 latched)
+// KV-HR-DEEPCLK parent_stations: 50 ports (48 stationed, 0 latched, 2 input-stationed)
   wire [0:0] kvhw_st_qkd_hr_core_guard__u_native__cancel_released;
   wire [1:0] kvhw_st_qkd_hr_core_guard__u_native__request_gen;
   wire [17:0] kvhw_st_qkd_hr_core_guard__u_native__request_pos;
@@ -11976,11 +12035,24 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
   wire [1:0] kvhw_st_qkd_hr_core_tx__u_ctrl__cancel_generation;
   wire [58:0] kvhw_st_qkd_hr_core_tx__u_ctrl__cancel_tag;
   wire [0:0] kvhw_st_qkd_hr_core_tx__u_ctrl__cancel_valid;
-  wire [255:0] kvhw_lk_qkd_hr_ingest_eng__d_data;
-  wire [0:0] kvhw_lk_qkd_hr_ingest_eng__d_v;
-  wire [0:0] kvhw_lk_qkd_hr_ingest_eng__in_v;
-  wire [0:0] kvhw_lk_qkd_hr_core_order__u_dispatch__hb_cr;
-  wire [289:0] kvhw_lk_qkd_hr_core_order__u_dispatch__ing;
+  wire [146:0] kvhw_st_qkd_hr_phy_adp_0__tx_flit;
+  wire [0:0] kvhw_st_qkd_hr_phy_adp_0__tx_v;
+  wire [146:0] kvhw_st_qkd_hr_phy_adp_1__tx_flit;
+  wire [0:0] kvhw_st_qkd_hr_phy_adp_1__tx_v;
+  wire [146:0] kvhw_st_qkd_hr_phy_adp_2__tx_flit;
+  wire [0:0] kvhw_st_qkd_hr_phy_adp_2__tx_v;
+  wire [146:0] kvhw_st_qkd_hr_phy_adp_3__tx_flit;
+  wire [0:0] kvhw_st_qkd_hr_phy_adp_3__tx_v;
+  wire [146:0] kvhw_st_qkd_hr_phy_adp_4__tx_flit;
+  wire [0:0] kvhw_st_qkd_hr_phy_adp_4__tx_v;
+  wire [146:0] kvhw_st_qkd_hr_phy_adp_5__tx_flit;
+  wire [0:0] kvhw_st_qkd_hr_phy_adp_5__tx_v;
+  wire [146:0] kvhw_st_qkd_hr_phy_adp_6__tx_flit;
+  wire [0:0] kvhw_st_qkd_hr_phy_adp_6__tx_v;
+  wire [146:0] kvhw_st_qkd_hr_phy_adp_7__tx_flit;
+  wire [0:0] kvhw_st_qkd_hr_phy_adp_7__tx_v;
+  wire [0:0] kvhw_is_qkd_hr_core_prompt__u_program__execution_active;
+  wire [7:0] kvhw_is_qkd_hr_core_guard__u_guard__physical_faults;
   kvhw_dly #(.W(1), .D(1)) u_kvhw_st_qkd_hr_core_guard__u_native__cancel_released (.clk(ck_guard), .d(kvhw_st_qkd_hr_core_guard__u_native__cancel_released), .q(\g_mu.cancel_released ));
   kvhw_dly #(.W(2), .D(1)) u_kvhw_st_qkd_hr_core_guard__u_native__request_gen (.clk(ck_guard), .d(kvhw_st_qkd_hr_core_guard__u_native__request_gen), .q(\g_mu.native_request_gen ));
   kvhw_dly #(.W(18), .D(1)) u_kvhw_st_qkd_hr_core_guard__u_native__request_pos (.clk(ck_guard), .d(kvhw_st_qkd_hr_core_guard__u_native__request_pos), .q(\g_mu.native_request_pos ));
@@ -12013,15 +12085,91 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
   kvhw_dly #(.W(2), .D(1)) u_kvhw_st_qkd_hr_core_tx__u_ctrl__cancel_generation (.clk(ck_axi), .d(kvhw_st_qkd_hr_core_tx__u_ctrl__cancel_generation), .q(\g_mu.cancel_generation ));
   kvhw_dly #(.W(59), .D(1)) u_kvhw_st_qkd_hr_core_tx__u_ctrl__cancel_tag (.clk(ck_axi), .d(kvhw_st_qkd_hr_core_tx__u_ctrl__cancel_tag), .q(\g_mu.cancel_tag ));
   kvhw_dly #(.W(1), .D(1)) u_kvhw_st_qkd_hr_core_tx__u_ctrl__cancel_valid (.clk(ck_axi), .d(kvhw_st_qkd_hr_core_tx__u_ctrl__cancel_valid), .q(\g_mu.cancel_valid ));
-  kvhw_lk #(.W(256)) u_kvhw_lk_qkd_hr_ingest_eng__d_data (.clk(ck_qm_bank[0]), .d({ \g_mu.u_rank.g_mu.u_qm.pay [255:220], \g_mu.u_rank.g_mu.u_qm.hdesc [219:216], \g_mu.u_rank.g_mu.u_qm.pay [215:172], \g_mu.u_rank.g_mu.u_qm.hdesc [171:168], \g_mu.u_rank.g_mu.u_qm.pay [167:144], \g_mu.u_rank.g_mu.u_qm.hdesc [143:16], \g_mu.u_rank.g_mu.u_qm.pay [15:8], \g_mu.u_rank.g_mu.u_qm.hx_head [7], \g_mu.u_rank.g_mu.u_qm.hdesc [6], \g_mu.u_rank.g_mu.u_qm.hx_head [5:4], \g_mu.u_rank.g_mu.u_qm.hdesc [3:0] } ), .q(kvhw_lk_qkd_hr_ingest_eng__d_data));
-  kvhw_lk #(.W(1)) u_kvhw_lk_qkd_hr_ingest_eng__d_v (.clk(ck_qm_bank[0]), .d(\g_mu.u_rank.g_mu.u_qm.take_d ), .q(kvhw_lk_qkd_hr_ingest_eng__d_v));
-  kvhw_lk #(.W(1)) u_kvhw_lk_qkd_hr_ingest_eng__in_v (.clk(ck_qm_bank[0]), .d(\g_mu.u_rank.g_mu.u_qm.take_p ), .q(kvhw_lk_qkd_hr_ingest_eng__in_v));
-  kvhw_lk #(.W(1)) u_kvhw_lk_qkd_hr_core_order__u_dispatch__hb_cr (.clk(ck_dispatch), .d(hb_cr ), .q(kvhw_lk_qkd_hr_core_order__u_dispatch__hb_cr));
-  kvhw_lk #(.W(290)) u_kvhw_lk_qkd_hr_core_order__u_dispatch__ing (.clk(ck_dispatch), .d({ \g_mu.u_rank.g_mu.u_qm.o_d , \g_mu.u_rank.g_mu.u_qm.o_addr , \g_mu.u_rank.g_mu.u_qm.o_we , \g_mu.u_rank.g_mu.u_qm.o_v  } ), .q(kvhw_lk_qkd_hr_core_order__u_dispatch__ing));
+  kvhw_dly #(.W(147), .D(3)) u_kvhw_st_qkd_hr_phy_adp_0__tx_flit (.clk(ck_phy[0]), .d(kvhw_st_qkd_hr_phy_adp_0__tx_flit), .q({ phy_tx_flit[1042], phy_tx_flit[145:0] } ));
+  kvhw_dly #(.W(1), .D(3)) u_kvhw_st_qkd_hr_phy_adp_0__tx_v (.clk(ck_phy[0]), .d(kvhw_st_qkd_hr_phy_adp_0__tx_v), .q(phy_tx_v ));
+  kvhw_dly #(.W(147), .D(3)) u_kvhw_st_qkd_hr_phy_adp_1__tx_flit (.clk(ck_phy[1]), .d(kvhw_st_qkd_hr_phy_adp_1__tx_flit), .q({ \g_mu.u_rank.g_mu.u_adapter.headers[1] [18], phy_tx_flit[273:146], \g_mu.u_rank.g_mu.u_adapter.headers[1] [17:0] } ));
+  kvhw_dly #(.W(1), .D(3)) u_kvhw_st_qkd_hr_phy_adp_1__tx_v (.clk(ck_phy[1]), .d(kvhw_st_qkd_hr_phy_adp_1__tx_v), .q(\g_mu.u_rank.g_mu.u_adapter.tv [1] ));
+  kvhw_dly #(.W(147), .D(3)) u_kvhw_st_qkd_hr_phy_adp_2__tx_flit (.clk(ck_phy[2]), .d(kvhw_st_qkd_hr_phy_adp_2__tx_flit), .q({ \g_mu.u_rank.g_mu.u_adapter.headers[2] [18], phy_tx_flit[401:274], \g_mu.u_rank.g_mu.u_adapter.headers[2] [17:0] } ));
+  kvhw_dly #(.W(1), .D(3)) u_kvhw_st_qkd_hr_phy_adp_2__tx_v (.clk(ck_phy[2]), .d(kvhw_st_qkd_hr_phy_adp_2__tx_v), .q(\g_mu.u_rank.g_mu.u_adapter.tv [2] ));
+  kvhw_dly #(.W(147), .D(3)) u_kvhw_st_qkd_hr_phy_adp_3__tx_flit (.clk(ck_phy[3]), .d(kvhw_st_qkd_hr_phy_adp_3__tx_flit), .q({ \g_mu.u_rank.g_mu.u_adapter.headers[3] [18], phy_tx_flit[529:402], \g_mu.u_rank.g_mu.u_adapter.headers[3] [17:0] } ));
+  kvhw_dly #(.W(1), .D(3)) u_kvhw_st_qkd_hr_phy_adp_3__tx_v (.clk(ck_phy[3]), .d(kvhw_st_qkd_hr_phy_adp_3__tx_v), .q(\g_mu.u_rank.g_mu.u_adapter.tv [3] ));
+  kvhw_dly #(.W(147), .D(3)) u_kvhw_st_qkd_hr_phy_adp_4__tx_flit (.clk(ck_phy[4]), .d(kvhw_st_qkd_hr_phy_adp_4__tx_flit), .q({ \g_mu.u_rank.g_mu.u_adapter.headers[4] [18], phy_tx_flit[657:530], \g_mu.u_rank.g_mu.u_adapter.headers[4] [17:0] } ));
+  kvhw_dly #(.W(1), .D(3)) u_kvhw_st_qkd_hr_phy_adp_4__tx_v (.clk(ck_phy[4]), .d(kvhw_st_qkd_hr_phy_adp_4__tx_v), .q(\g_mu.u_rank.g_mu.u_adapter.tv [4] ));
+  kvhw_dly #(.W(147), .D(3)) u_kvhw_st_qkd_hr_phy_adp_5__tx_flit (.clk(ck_phy[5]), .d(kvhw_st_qkd_hr_phy_adp_5__tx_flit), .q({ \g_mu.u_rank.g_mu.u_adapter.headers[5] [18], phy_tx_flit[785:658], \g_mu.u_rank.g_mu.u_adapter.headers[5] [17:0] } ));
+  kvhw_dly #(.W(1), .D(3)) u_kvhw_st_qkd_hr_phy_adp_5__tx_v (.clk(ck_phy[5]), .d(kvhw_st_qkd_hr_phy_adp_5__tx_v), .q(\g_mu.u_rank.g_mu.u_adapter.tv [5] ));
+  kvhw_dly #(.W(147), .D(3)) u_kvhw_st_qkd_hr_phy_adp_6__tx_flit (.clk(ck_phy[6]), .d(kvhw_st_qkd_hr_phy_adp_6__tx_flit), .q({ \g_mu.u_rank.g_mu.u_adapter.headers[6] [18], phy_tx_flit[913:786], \g_mu.u_rank.g_mu.u_adapter.headers[6] [17:0] } ));
+  kvhw_dly #(.W(1), .D(3)) u_kvhw_st_qkd_hr_phy_adp_6__tx_v (.clk(ck_phy[6]), .d(kvhw_st_qkd_hr_phy_adp_6__tx_v), .q(\g_mu.u_rank.g_mu.u_adapter.tv [6] ));
+  kvhw_dly #(.W(147), .D(3)) u_kvhw_st_qkd_hr_phy_adp_7__tx_flit (.clk(ck_phy[7]), .d(kvhw_st_qkd_hr_phy_adp_7__tx_flit), .q({ \g_mu.u_rank.g_mu.u_adapter.headers[7] [18], phy_tx_flit[1041:914], \g_mu.u_rank.g_mu.u_adapter.headers[7] [17:0] } ));
+  kvhw_dly #(.W(1), .D(3)) u_kvhw_st_qkd_hr_phy_adp_7__tx_v (.clk(ck_phy[7]), .d(kvhw_st_qkd_hr_phy_adp_7__tx_v), .q(\g_mu.u_rank.g_mu.u_adapter.tv [7] ));
+  kvhw_dly #(.W(1), .D(1)) u_kvhw_is_qkd_hr_core_prompt__u_program__execution_active (.clk(ck_csr), .d(\g_mu.u_rank.execution_active ), .q(kvhw_is_qkd_hr_core_prompt__u_program__execution_active));
+  kvhw_dly #(.W(8), .D(2)) u_kvhw_is_qkd_hr_core_guard__u_guard__physical_faults (.clk(ck_guard), .d(\g_mu.u_rank.g_mu.observed_physical_faults ), .q(kvhw_is_qkd_hr_core_guard__u_guard__physical_faults));
+  assign kvhw_fpr_hx_rd = !kvhw_fpr_hx_a_full;
+  kvhw_fifo2 #(.W(514)) u_kvhw_fpr_hx_a (.clk(ck_qm_host), .rst_n(\g_mu.u_rank.g_mu.u_qm.u_rsi.reset_pipe [1] ), .wr(!kvhw_fpr_hx_rempty), .d(kvhw_fpr_hx_rdata), .full(kvhw_fpr_hx_a_full), .ready(), .rd(!kvhw_fpr_hx_b_full), .empty(kvhw_fpr_hx_a_empty), .q(kvhw_fpr_hx_a_q));
+  kvhw_pre_u_hx u_kvhw_fpr_hx_pre (.w(kvhw_fpr_hx_a_q), .y(kvhw_fpr_hx_pre_d));
+  kvhw_fifo2 #(.W(515)) u_kvhw_fpr_hx_b (.clk(ck_qm_host), .rst_n(\g_mu.u_rank.g_mu.u_qm.u_rsi.reset_pipe [1] ), .wr(!kvhw_fpr_hx_a_empty), .d({kvhw_fpr_hx_pre_d, kvhw_fpr_hx_a_q}), .full(kvhw_fpr_hx_b_full), .ready(), .rd(\g_mu.u_rank.g_mu.u_qm.hx_pop ), .empty(\g_mu.u_rank.g_mu.u_qm.hx_empty ), .q({kvhw_fpr_hx_pre_q, { \g_mu.u_rank.g_mu.u_qm.hcl , \g_mu.u_rank.g_mu.u_qm.pay [511:220], \g_mu.u_rank.g_mu.u_qm.hdesc [219:216], \g_mu.u_rank.g_mu.u_qm.pay [215:172], \g_mu.u_rank.g_mu.u_qm.hdesc [171:168], \g_mu.u_rank.g_mu.u_qm.pay [167:144], \g_mu.u_rank.g_mu.u_qm.hdesc [143:16], \g_mu.u_rank.g_mu.u_qm.pay [15:8], \g_mu.u_rank.g_mu.u_qm.hx_head [7], \g_mu.u_rank.g_mu.u_qm.hdesc [6], \g_mu.u_rank.g_mu.u_qm.hx_head [5:4], \g_mu.u_rank.g_mu.u_qm.hdesc [3:0] }}));
+  assign kvhw_fpr_hx_all_empty = \g_mu.u_rank.g_mu.u_qm.hx_empty  && kvhw_fpr_hx_a_empty && kvhw_fpr_hx_rempty;
+  assign kvhw_fpw_ox_wr = !kvhw_fpw_ox_t_empty;
+  kvhw_fifo2 #(.W(289)) u_kvhw_fpw_ox_t (.clk(ck_qm_core), .rst_n(\g_mu.u_rank.g_mu.u_qm.u_rsi.reset_pipe [1] ), .wr(\g_mu.u_rank.g_mu.u_qm.ox_wr ), .d(\g_mu.u_rank.g_mu.u_qm.ox_w ), .full(\g_mu.u_rank.g_mu.u_qm.ox_full ), .ready(kvhw_fpw_ox_ready), .rd(!kvhw_fpw_ox_wfull), .empty(kvhw_fpw_ox_t_empty), .q(kvhw_fpw_ox_wdata));
+  assign kvhw_fpw_ox_busy = \g_mu.u_rank.g_mu.u_qm.ox_wr  || !kvhw_fpw_ox_t_empty;
+  assign kvhw_fpr_ox_rd = !kvhw_fpr_ox_b_full;
+  kvhw_fifo2 #(.W(289)) u_kvhw_fpr_ox_b (.clk(ck_qm_core), .rst_n(\g_mu.u_rank.g_mu.u_qm.u_rsc.reset_pipe [1] ), .wr(!kvhw_fpr_ox_rempty), .d(kvhw_fpr_ox_rdata), .full(kvhw_fpr_ox_b_full), .ready(), .rd(\g_mu.u_rank.g_mu.u_qm.ox_pop ), .empty(\g_mu.u_rank.g_mu.u_qm.ox_empty ), .q(\g_mu.u_rank.g_mu.u_qm.ox_head ));
+  assign kvhw_fpr_ox_all_empty = \g_mu.u_rank.g_mu.u_qm.ox_empty  && kvhw_fpr_ox_rempty;
+  // KVT-HUBWI reset relay host_rst_n: release through 3 flops, assertion asynchronous
+  kvhw_rflop u_kvhw_rr_host_rst_n_m0 (.clk(ck_csr), .arst_n(kvhw_rr_host_rst_n_raw), .d(kvhw_rr_host_rst_n_raw), .q(kvhw_rr_host_rst_n_m0));
+  kvhw_rflop u_kvhw_rr_host_rst_n_m1 (.clk(ck_csr), .arst_n(kvhw_rr_host_rst_n_m0), .d(kvhw_rr_host_rst_n_m0), .q(kvhw_rr_host_rst_n_m1));
+  kvhw_rflop u_kvhw_rr_host_rst_n_c_qkd_hr_cdc_ch (.clk(ck_csr), .arst_n(kvhw_rr_host_rst_n_m1), .d(kvhw_rr_host_rst_n_m1), .q(kvhw_rr_host_rst_n_c_qkd_hr_cdc_ch));
+  kvhw_rflop u_kvhw_rr_host_rst_n_c_qkd_hr_cdc_pc (.clk(ck_csr), .arst_n(kvhw_rr_host_rst_n_m1), .d(kvhw_rr_host_rst_n_m1), .q(kvhw_rr_host_rst_n_c_qkd_hr_cdc_pc));
+  kvhw_rflop u_kvhw_rr_host_rst_n_c_qkd_hr_core_guard (.clk(ck_csr), .arst_n(kvhw_rr_host_rst_n_m1), .d(kvhw_rr_host_rst_n_m1), .q(kvhw_rr_host_rst_n_c_qkd_hr_core_guard));
+  kvhw_rflop u_kvhw_rr_host_rst_n_c_qkd_hr_core_order (.clk(ck_csr), .arst_n(kvhw_rr_host_rst_n_m1), .d(kvhw_rr_host_rst_n_m1), .q(kvhw_rr_host_rst_n_c_qkd_hr_core_order));
+  kvhw_rflop u_kvhw_rr_host_rst_n_c_qkd_hr_core_peer (.clk(ck_csr), .arst_n(kvhw_rr_host_rst_n_m1), .d(kvhw_rr_host_rst_n_m1), .q(kvhw_rr_host_rst_n_c_qkd_hr_core_peer));
+  kvhw_rflop u_kvhw_rr_host_rst_n_c_qkd_hr_core_prompt (.clk(ck_csr), .arst_n(kvhw_rr_host_rst_n_m1), .d(kvhw_rr_host_rst_n_m1), .q(kvhw_rr_host_rst_n_c_qkd_hr_core_prompt));
+  kvhw_rflop u_kvhw_rr_host_rst_n_c_qkd_hr_core_queue (.clk(ck_csr), .arst_n(kvhw_rr_host_rst_n_m1), .d(kvhw_rr_host_rst_n_m1), .q(kvhw_rr_host_rst_n_c_qkd_hr_core_queue));
+  kvhw_rflop u_kvhw_rr_host_rst_n_c_qkd_hr_core_rx (.clk(ck_csr), .arst_n(kvhw_rr_host_rst_n_m1), .d(kvhw_rr_host_rst_n_m1), .q(kvhw_rr_host_rst_n_c_qkd_hr_core_rx));
+  kvhw_rflop u_kvhw_rr_host_rst_n_c_qkd_hr_core_tx (.clk(ck_csr), .arst_n(kvhw_rr_host_rst_n_m1), .d(kvhw_rr_host_rst_n_m1), .q(kvhw_rr_host_rst_n_c_qkd_hr_core_tx));
+  kvhw_rflop u_kvhw_rr_host_rst_n_c_qkd_hr_phy_adp_0 (.clk(ck_csr), .arst_n(kvhw_rr_host_rst_n_m1), .d(kvhw_rr_host_rst_n_m1), .q(kvhw_rr_host_rst_n_c_qkd_hr_phy_adp_0));
+  kvhw_rflop u_kvhw_rr_host_rst_n_c_qkd_hr_phy_adp_1 (.clk(ck_csr), .arst_n(kvhw_rr_host_rst_n_m1), .d(kvhw_rr_host_rst_n_m1), .q(kvhw_rr_host_rst_n_c_qkd_hr_phy_adp_1));
+  kvhw_rflop u_kvhw_rr_host_rst_n_c_qkd_hr_phy_adp_2 (.clk(ck_csr), .arst_n(kvhw_rr_host_rst_n_m1), .d(kvhw_rr_host_rst_n_m1), .q(kvhw_rr_host_rst_n_c_qkd_hr_phy_adp_2));
+  kvhw_rflop u_kvhw_rr_host_rst_n_c_qkd_hr_phy_adp_3 (.clk(ck_csr), .arst_n(kvhw_rr_host_rst_n_m1), .d(kvhw_rr_host_rst_n_m1), .q(kvhw_rr_host_rst_n_c_qkd_hr_phy_adp_3));
+  kvhw_rflop u_kvhw_rr_host_rst_n_c_qkd_hr_phy_adp_4 (.clk(ck_csr), .arst_n(kvhw_rr_host_rst_n_m1), .d(kvhw_rr_host_rst_n_m1), .q(kvhw_rr_host_rst_n_c_qkd_hr_phy_adp_4));
+  kvhw_rflop u_kvhw_rr_host_rst_n_c_qkd_hr_phy_adp_5 (.clk(ck_csr), .arst_n(kvhw_rr_host_rst_n_m1), .d(kvhw_rr_host_rst_n_m1), .q(kvhw_rr_host_rst_n_c_qkd_hr_phy_adp_5));
+  kvhw_rflop u_kvhw_rr_host_rst_n_c_qkd_hr_phy_adp_6 (.clk(ck_csr), .arst_n(kvhw_rr_host_rst_n_m1), .d(kvhw_rr_host_rst_n_m1), .q(kvhw_rr_host_rst_n_c_qkd_hr_phy_adp_6));
+  kvhw_rflop u_kvhw_rr_host_rst_n_c_qkd_hr_phy_adp_7 (.clk(ck_csr), .arst_n(kvhw_rr_host_rst_n_m1), .d(kvhw_rr_host_rst_n_m1), .q(kvhw_rr_host_rst_n_c_qkd_hr_phy_adp_7));
+  kvhw_rflop u_kvhw_rr_host_rst_n_c_qkd_hr_phy_pad (.clk(ck_csr), .arst_n(kvhw_rr_host_rst_n_m1), .d(kvhw_rr_host_rst_n_m1), .q(kvhw_rr_host_rst_n_c_qkd_hr_phy_pad));
+  kvhw_rflop u_kvhw_rr_host_rst_n_comb (.clk(ck_csr), .arst_n(kvhw_rr_host_rst_n_m1), .d(kvhw_rr_host_rst_n_m1), .q(kvhw_rr_host_rst_n_comb));
+  kvhw_rflop u_kvhw_rr_host_rst_n_s_u_bridge (.clk(ck_csr), .arst_n(kvhw_rr_host_rst_n_m1), .d(kvhw_rr_host_rst_n_m1), .q(kvhw_rr_host_rst_n_s_u_bridge));
+  kvhw_rflop u_kvhw_rr_host_rst_n_s_u_control_g_mu_u_hc (.clk(ck_csr), .arst_n(kvhw_rr_host_rst_n_m1), .d(kvhw_rr_host_rst_n_m1), .q(kvhw_rr_host_rst_n_s_u_control_g_mu_u_hc));
+  kvhw_rflop u_kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs (.clk(ck_csr), .arst_n(kvhw_rr_host_rst_n_m1), .d(kvhw_rr_host_rst_n_m1), .q(kvhw_rr_host_rst_n_s_u_control_g_mu_u_obs));
+  kvhw_rflop u_kvhw_rr_host_rst_n_s_u_fence (.clk(ck_csr), .arst_n(kvhw_rr_host_rst_n_m1), .d(kvhw_rr_host_rst_n_m1), .q(kvhw_rr_host_rst_n_s_u_fence));
+  kvhw_rflop u_kvhw_rr_host_rst_n_s_u_qm (.clk(ck_csr), .arst_n(kvhw_rr_host_rst_n_m1), .d(kvhw_rr_host_rst_n_m1), .q(kvhw_rr_host_rst_n_s_u_qm));
+  kvhw_rflop u_kvhw_rr_host_rst_n_s_u_rank (.clk(ck_csr), .arst_n(kvhw_rr_host_rst_n_m1), .d(kvhw_rr_host_rst_n_m1), .q(kvhw_rr_host_rst_n_s_u_rank));
+  kvhw_rflop u_kvhw_rr_host_rst_n_port (.clk(ck_csr), .arst_n(kvhw_rr_host_rst_n_m1), .d(kvhw_rr_host_rst_n_m1), .q(host_rst_n));
+  // KVT-HUBWI reset relay link_rst_n: release through 3 flops, assertion asynchronous
+  kvhw_rflop u_kvhw_rr_link_rst_n_m0 (.clk(ck_csr), .arst_n(kvhw_rr_link_rst_n_raw), .d(kvhw_rr_link_rst_n_raw), .q(kvhw_rr_link_rst_n_m0));
+  kvhw_rflop u_kvhw_rr_link_rst_n_m1 (.clk(ck_csr), .arst_n(kvhw_rr_link_rst_n_m0), .d(kvhw_rr_link_rst_n_m0), .q(kvhw_rr_link_rst_n_m1));
+  kvhw_rflop u_kvhw_rr_link_rst_n_comb (.clk(ck_csr), .arst_n(kvhw_rr_link_rst_n_m1), .d(kvhw_rr_link_rst_n_m1), .q(kvhw_rr_link_rst_n_comb));
+  kvhw_rflop u_kvhw_rr_link_rst_n_s_u_d2d_boot_event (.clk(ck_csr), .arst_n(kvhw_rr_link_rst_n_m1), .d(kvhw_rr_link_rst_n_m1), .q(kvhw_rr_link_rst_n_s_u_d2d_boot_event));
+  kvhw_rflop u_kvhw_rr_link_rst_n_s_u_fdi_pace (.clk(ck_csr), .arst_n(kvhw_rr_link_rst_n_m1), .d(kvhw_rr_link_rst_n_m1), .q(kvhw_rr_link_rst_n_s_u_fdi_pace));
+  kvhw_rflop u_kvhw_rr_link_rst_n_port (.clk(ck_csr), .arst_n(kvhw_rr_link_rst_n_m1), .d(kvhw_rr_link_rst_n_m1), .q(link_rst_n));
+  // KVT-HUBWI reset relay hbm_rst_n: release through 3 flops, assertion asynchronous
+  kvhw_rflop u_kvhw_rr_hbm_rst_n_m0 (.clk(ck_csr), .arst_n(kvhw_rr_hbm_rst_n_raw), .d(kvhw_rr_hbm_rst_n_raw), .q(kvhw_rr_hbm_rst_n_m0));
+  kvhw_rflop u_kvhw_rr_hbm_rst_n_m1 (.clk(ck_csr), .arst_n(kvhw_rr_hbm_rst_n_m0), .d(kvhw_rr_hbm_rst_n_m0), .q(kvhw_rr_hbm_rst_n_m1));
+  kvhw_rflop u_kvhw_rr_hbm_rst_n_comb (.clk(ck_csr), .arst_n(kvhw_rr_hbm_rst_n_m1), .d(kvhw_rr_hbm_rst_n_m1), .q(kvhw_rr_hbm_rst_n_comb));
+  kvhw_rflop u_kvhw_rr_hbm_rst_n_port (.clk(ck_csr), .arst_n(kvhw_rr_hbm_rst_n_m1), .d(kvhw_rr_hbm_rst_n_m1), .q(hbm_rst_n));
+  // KVT-HUBWI reset relay die_rst_n: release through 3 flops, assertion asynchronous
+  kvhw_rflop u_kvhw_rr_die_rst_n_m0 (.clk(ck_csr), .arst_n(kvhw_rr_die_rst_n_raw), .d(kvhw_rr_die_rst_n_raw), .q(kvhw_rr_die_rst_n_m0));
+  kvhw_rflop u_kvhw_rr_die_rst_n_m1 (.clk(ck_csr), .arst_n(kvhw_rr_die_rst_n_m0), .d(kvhw_rr_die_rst_n_m0), .q(kvhw_rr_die_rst_n_m1));
+  kvhw_rflop u_kvhw_rr_die_rst_n_comb (.clk(ck_csr), .arst_n(kvhw_rr_die_rst_n_m1), .d(kvhw_rr_die_rst_n_m1), .q(kvhw_rr_die_rst_n_comb));
+  kvhw_rflop u_kvhw_rr_die_rst_n_port (.clk(ck_csr), .arst_n(kvhw_rr_die_rst_n_m1), .d(kvhw_rr_die_rst_n_m1), .q(die_rst_n));
+  kvhw_rflop u_kvhw_fl_boot_go_0 (.clk(ck_csr), .arst_n(kvhw_rr_die_rst_n_raw), .d(kvhw_fl_boot_go_raw), .q(kvhw_fl_boot_go_m0));
+  kvhw_rflop u_kvhw_fl_boot_go_1 (.clk(ck_csr), .arst_n(kvhw_rr_die_rst_n_raw), .d(kvhw_fl_boot_go_m0), .q(kvhw_fl_boot_go_m1));
+  kvhw_rflop u_kvhw_fl_boot_go_2 (.clk(ck_csr), .arst_n(kvhw_rr_die_rst_n_raw), .d(kvhw_fl_boot_go_m1), .q(boot_go));
 endmodule
 
 // KV-HR-DEEPCLK: D reset-less register stages (boundary station, +D cycles declared in parent_stations.json)
 module kvhw_dly #(parameter integer W = 1, parameter integer D = 1) (input wire clk, input wire [W-1:0] d, output wire [W-1:0] q);
+`ifdef KVHW_WIRE
+  assign q = d;
+`else
   (* keep *) reg [W-1:0] r [0:D-1];
   integer k;
   always @(posedge clk) begin
@@ -12029,8 +12177,126 @@ module kvhw_dly #(parameter integer W = 1, parameter integer D = 1) (input wire 
     for (k = 1; k < D; k = k + 1) r[k] <= r[k-1];
   end
   assign q = r[D-1];
+`endif
 endmodule
 // KV-HR-DEEPCLK: negative-level lockup latch (transparent while clk is low; 0 cycles)
 module kvhw_lk #(parameter integer W = 1) (input wire clk, input wire [W-1:0] d, output reg [W-1:0] q);
+`ifdef KVHW_WIRE
+  always @* q = d;
+`else
   always @* if (!clk) q = d;
+`endif
+endmodule
+// KVT-HUBWI: the parent's decode cone of \g_mu.u_rank.g_mu.u_qm.bad_native on a FIFO word (copied by the generator)
+module kvhw_pre_u_hx (input wire [513:0] w, output wire y);
+  wire \g_mu.u_rank.g_mu.u_qm.bad_native ;
+  wire \g_mu.u_rank.g_mu.u_qm.dq_qkv ;
+  wire [1:0] \g_mu.u_rank.g_mu.u_qm.hcl ;
+  wire [255:0] \g_mu.u_rank.g_mu.u_qm.hdesc ;
+  wire [513:0] \g_mu.u_rank.g_mu.u_qm.hx_head ;
+  wire [31:0] \g_mu.u_rank.g_mu.u_qm.native_kspan ;
+  wire [511:0] \g_mu.u_rank.g_mu.u_qm.pay ;
+  wire [31:0] _1891_;
+  wire _1901_;
+  wire _1902_;
+  wire _1915_;
+  wire _1917_;
+  wire _1946_;
+  wire _1947_;
+  wire _2004_;
+  wire _2005_;
+  wire _2006_;
+  wire _2007_;
+  wire _2008_;
+  wire _2009_;
+  wire _2010_;
+  wire _2011_;
+  wire _2013_;
+  wire _2014_;
+  wire _2015_;
+  wire _2016_;
+  wire _2017_;
+  wire _2018_;
+  assign { \g_mu.u_rank.g_mu.u_qm.hcl , \g_mu.u_rank.g_mu.u_qm.pay [511:220], \g_mu.u_rank.g_mu.u_qm.hdesc [219:216], \g_mu.u_rank.g_mu.u_qm.pay [215:172], \g_mu.u_rank.g_mu.u_qm.hdesc [171:168], \g_mu.u_rank.g_mu.u_qm.pay [167:144], \g_mu.u_rank.g_mu.u_qm.hdesc [143:16], \g_mu.u_rank.g_mu.u_qm.pay [15:8], \g_mu.u_rank.g_mu.u_qm.hx_head [7], \g_mu.u_rank.g_mu.u_qm.hdesc [6], \g_mu.u_rank.g_mu.u_qm.hx_head [5:4], \g_mu.u_rank.g_mu.u_qm.hdesc [3:0] } = w;
+  assign \g_mu.u_rank.g_mu.u_qm.bad_native  = _1946_ && _2011_;
+  assign _2011_ = _2010_ || _2018_;
+  assign _2018_ = \g_mu.u_rank.g_mu.u_qm.hdesc [79:48] != _1891_;
+  assign _1891_ = \g_mu.u_rank.g_mu.u_qm.hdesc [47:16] + \g_mu.u_rank.g_mu.u_qm.native_kspan ;
+  assign \g_mu.u_rank.g_mu.u_qm.native_kspan  = _1901_ ? 32'd1179648 : 32'd2359296;
+  assign _1901_ = \g_mu.u_rank.g_mu.u_qm.hdesc [219:216] == 4'h1;
+  assign { \g_mu.u_rank.g_mu.u_qm.hdesc [255:220], \g_mu.u_rank.g_mu.u_qm.hdesc [215:172], \g_mu.u_rank.g_mu.u_qm.hdesc [167:144], \g_mu.u_rank.g_mu.u_qm.hdesc [15:7], \g_mu.u_rank.g_mu.u_qm.hdesc [5:4] } = { \g_mu.u_rank.g_mu.u_qm.pay [255:220], \g_mu.u_rank.g_mu.u_qm.pay [215:172], \g_mu.u_rank.g_mu.u_qm.pay [167:144], \g_mu.u_rank.g_mu.u_qm.pay [15:8], \g_mu.u_rank.g_mu.u_qm.hx_head [7], \g_mu.u_rank.g_mu.u_qm.hx_head [5:4] };
+  assign { \g_mu.u_rank.g_mu.u_qm.hx_head [513:8], \g_mu.u_rank.g_mu.u_qm.hx_head [6], \g_mu.u_rank.g_mu.u_qm.hx_head [3:0] } = { \g_mu.u_rank.g_mu.u_qm.hcl , \g_mu.u_rank.g_mu.u_qm.pay [511:220], \g_mu.u_rank.g_mu.u_qm.hdesc [219:216], \g_mu.u_rank.g_mu.u_qm.pay [215:172], \g_mu.u_rank.g_mu.u_qm.hdesc [171:168], \g_mu.u_rank.g_mu.u_qm.pay [167:144], \g_mu.u_rank.g_mu.u_qm.hdesc [143:16], \g_mu.u_rank.g_mu.u_qm.pay [15:8], \g_mu.u_rank.g_mu.u_qm.hdesc [6], \g_mu.u_rank.g_mu.u_qm.hdesc [3:0] };
+  assign { \g_mu.u_rank.g_mu.u_qm.pay [219:216], \g_mu.u_rank.g_mu.u_qm.pay [171:168], \g_mu.u_rank.g_mu.u_qm.pay [143:16], \g_mu.u_rank.g_mu.u_qm.pay [7:0] } = { \g_mu.u_rank.g_mu.u_qm.hdesc [219:216], \g_mu.u_rank.g_mu.u_qm.hdesc [171:168], \g_mu.u_rank.g_mu.u_qm.hdesc [143:16], \g_mu.u_rank.g_mu.u_qm.hx_head [7], \g_mu.u_rank.g_mu.u_qm.hdesc [6], \g_mu.u_rank.g_mu.u_qm.hx_head [5:4], \g_mu.u_rank.g_mu.u_qm.hdesc [3:0] };
+  assign _2010_ = _2009_ || _1947_;
+  assign _1947_ = _1902_ && \g_mu.u_rank.g_mu.u_qm.hdesc [31];
+  assign _1902_ = \g_mu.u_rank.g_mu.u_qm.hdesc [219:216] == 4'h2;
+  assign _2009_ = _2008_ || _2017_;
+  assign _2017_ = | \g_mu.u_rank.g_mu.u_qm.hdesc [21:16];
+  assign _2008_ = _2007_ || _1915_;
+  assign _1915_ = \g_mu.u_rank.g_mu.u_qm.hdesc [47:16] >= \g_mu.u_rank.g_mu.u_qm.native_kspan ;
+  assign _2007_ = _2006_ || _2016_;
+  assign _2016_ = \g_mu.u_rank.g_mu.u_qm.hdesc [143:112] != 32'd32768;
+  assign _2006_ = _2005_ || _2015_;
+  assign _2015_ = \g_mu.u_rank.g_mu.u_qm.hdesc [111:80] != 32'd32768;
+  assign _2005_ = _2004_ || _1917_;
+  assign _1917_ = \g_mu.u_rank.g_mu.u_qm.hdesc [219:216] > 32'd2;
+  assign _2004_ = _2014_ || _2013_;
+  assign _2013_ = \g_mu.u_rank.g_mu.u_qm.hdesc [219:216] < 32'd1;
+  assign _2014_ = \g_mu.u_rank.g_mu.u_qm.hdesc [171:168] != 4'h7;
+  assign _1946_ = $signed(32'd1) && \g_mu.u_rank.g_mu.u_qm.dq_qkv ;
+  assign \g_mu.u_rank.g_mu.u_qm.dq_qkv  = \g_mu.u_rank.g_mu.u_qm.hdesc [3:0] == 4'h1;
+  assign y = \g_mu.u_rank.g_mu.u_qm.bad_native ;
+endmodule
+// KVT-HUBWI: two-entry elastic stage, registered full / empty, data written into the free slot whenever not full
+module kvhw_fifo2 #(parameter integer W = 1) (
+  input wire clk, input wire rst_n, input wire wr, input wire [W-1:0] d, output wire full, output wire ready,
+  input wire rd, output wire empty, output wire [W-1:0] q);
+`ifdef KVHW_WIRE
+  assign full = !rd;
+  assign ready = !full;
+  assign empty = !wr;
+  assign q = d;
+`else
+  // control copy 0 owns the flags; every 48-bit data slice has its own kept copy of the write enable state and of the
+  // read pointer (same next-state function, same edge), so no control flop drives more than one slice of data muxes
+  localparam integer SW = 48, NS = (W + SW - 1) / SW;
+  reg wp, rp, full_q, empty_q;
+  (* keep *) reg ready_q;
+  reg [1:0] n;
+  wire push = wr && !full_q;
+  wire pop = rd && !empty_q;
+  wire [1:0] n_next = n + {1'b0, push} - {1'b0, pop};
+  assign full = full_q;
+  assign ready = ready_q;
+  assign empty = empty_q;
+  always @(posedge clk or negedge rst_n)
+    if (!rst_n) begin wp <= 1'b0; rp <= 1'b0; n <= 2'd0; full_q <= 1'b0; ready_q <= 1'b1; empty_q <= 1'b1; end
+    else begin n <= n_next; full_q <= n_next == 2'd2; ready_q <= n_next != 2'd2; empty_q <= n_next == 2'd0; wp <= wp ^ push; rp <= rp ^ pop; end
+  genvar g;
+  generate for (g = 0; g < NS; g = g + 1) begin : g_s
+    localparam integer LO = g * SW, HW = ((g + 1) * SW > W) ? W - g * SW : SW;
+    (* keep *) reg wp_c, full_c, rp_c;
+    reg [HW-1:0] m0, m1;
+    always @(posedge clk or negedge rst_n)
+      if (!rst_n) begin wp_c <= 1'b0; full_c <= 1'b0; rp_c <= 1'b0; end
+      else begin wp_c <= wp ^ push; full_c <= n_next == 2'd2; rp_c <= rp ^ pop; end
+    always @(posedge clk) begin
+      if (!full_c && !wp_c) m0 <= d[LO +: HW];
+      if (!full_c && wp_c) m1 <= d[LO +: HW];
+    end
+    assign q[LO +: HW] = rp_c ? m1 : m0;
+  end endgenerate
+`endif
+endmodule
+// KVT-HUBWI: reset-relay flop: cleared asynchronously by arst_n, loads d on the clock (release = one clock per flop)
+module kvhw_rflop (input wire clk, input wire arst_n, input wire d, output wire q);
+`ifdef KVHW_WIRE
+  assign q = d;
+`else
+  (* keep *) reg r;
+  always @(posedge clk or negedge arst_n)
+    if (!arst_n) r <= 1'b0;
+    else r <= d;
+  assign q = r;
+`endif
 endmodule
