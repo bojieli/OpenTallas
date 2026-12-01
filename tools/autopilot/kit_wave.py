@@ -22064,8 +22064,8 @@ def visual_queue_publish(cfg, st):
                 continue
         if rec.get("status") == "ROUTE-HELD" and h.startswith("WAIT-VISUAL") and exact_policy:
             verdict = exact_kit_visual_verdict(rec, viewed_only=required_route_review(cfg, rec))
-            if verdict in VISUAL_REJECT:
-                rec["route_hold"] = route_hold_reason(cfg, rec)
+            if verdict in VISUAL_REJECT and (why := route_hold_reason(cfg, rec)):
+                rec["route_hold"] = why
                 rec["updated"] = time.time()
                 continue
             if verdict in VISUAL_ACCEPT and launch_held(cfg, rec):
@@ -22225,9 +22225,12 @@ def required_route_hold(cfg, rec):
         return None
     kit = review_kit_location(rec)
     verdict = exact_kit_visual_verdict(rec, viewed_only=True)
-    if verdict in VISUAL_REJECT:
+    # OWNER 11-28 / 11-30 (only sign-off blocking defects block a build; automatic placement reviewer): a viewed non-blocking ISSUES on a
+    # build whose AUTO-GEOM passed and whose exact kit the automatic reviewer accepted is advisory.  BAD always holds.
+    advisory = verdict == "ISSUES" and auto_geom_passed(rec) and auto_review_counts_as_viewed(cfg, rec)
+    if verdict in VISUAL_REJECT and not advisory:
         return f"WAIT-FORM: exact kit {kit} visual verdict {verdict}; rebuild on a changed form"
-    if verdict not in VISUAL_ACCEPT and not auto_review_counts_as_viewed(cfg, rec):
+    if not advisory and verdict not in VISUAL_ACCEPT and not auto_review_counts_as_viewed(cfg, rec):
         return f"WAIT-VISUAL: view the placement and record a GEOM VERDICT with kit={kit or '<host:/kit/path>'}"
     return explicit_route_hold(cfg, rec)
 

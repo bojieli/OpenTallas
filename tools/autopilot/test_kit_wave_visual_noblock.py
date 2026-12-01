@@ -37,6 +37,22 @@ def test_event_advisory_review_keeps_routing_after_auto_geom_pass(verdict):
     assert row["visual_pending"].startswith("WAIT-VISUAL (advisory)")
 
 
+@pytest.mark.parametrize("viewed,geom,mode,held", [
+    ("ISSUES", "PASS-COND", "advisory", None),
+    ("BAD", "PASS", "advisory", "WAIT-FORM"),
+    ("ISSUES", "FAIL", "advisory", "WAIT-FORM"),
+    ("ISSUES", "PASS", "route", "WAIT-FORM"),
+])
+def test_issues_over_auto_accept_is_advisory(monkeypatch, viewed, geom, mode, held):
+    """A viewed ISSUES routes only with AUTO-GEOM PASS and the automatic reviewer's exact-kit accept in advisory mode; BAD holds."""
+    monkeypatch.delenv("AP_REQUIRE_VIEWED_WAVE_ROUTE", raising=False)
+    monkeypatch.setattr(K, "exact_kit_visual_verdict", lambda *_a, **k: "ISSUES-ACCEPT" if k.get("index") == "auto" else viewed)
+    monkeypatch.setattr(K, "visual_gate_mode", lambda _cfg: mode)
+    monkeypatch.setattr(K.FG, "stops_off_die", lambda *_a, **_k: False)
+    why = K.required_route_hold(CFG, dict(ROW, geom_verdict=geom))
+    assert why is None if held is None else why.startswith(held)
+
+
 def test_bad_verdict_still_holds(verdict):
     verdict["v"] = "BAD"
     assert K.required_route_hold(CFG, dict(ROW)).startswith("WAIT-FORM")
