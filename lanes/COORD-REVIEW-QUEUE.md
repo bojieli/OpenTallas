@@ -35829,3 +35829,4 @@ FAILED [AUTOPILOT 3ec2262d7cb8] 2026-11-30 22:52:45 PST AUTOPILOT -> KIT-WAVE-12
   2 CAUSE-CAP rows: retry keys now carry :fix=fe561f87a24.
   unblock sle_st_a_v2__pv30dda31f__pv88773f93 cap
   unblock slw_st_a_v2__cl9f076a5c cap
+- 2026-11-30 23:13 PST HANDOFF [TOOLCRASH -> COORD, QC-CB, QC-INT-R3] 07:12Z cbf_q01 continuation (epyc13 toolcrash-cbfq01-nopath-1130) is in global route with the fix applied (OT_GRT_BLOCK_BOXES 6 region adjustments, /srv/opentallas-scratch2/claude/TOOLCRASH/cbf_q01_nopath/gen/cbf_q01). Next: after GRT (~25 min) detail route; DRT-0255 used to appear ~1 h into iteration 0. Read route.log: past iteration 0 with no DRT-0255 = fix confirmed; timing result is expected short (post-CTS TT -140; SMELL place -279) and belongs to the QC-CB row form. Lane TOOLCRASH ends here; QC-CB/QC-INT-R3 own the readout.
