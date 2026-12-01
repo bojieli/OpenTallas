@@ -113,3 +113,4 @@
 - 2026-12-01 01:19 PST RESULT [S81-SVC] svc_hi_dsdv_svc_rs__t2_att formG2 private route kit run-item rc=0; epyc8:/srv/opentallas-scratch2/claude/S81-SVC/formg2-route-1130/svc_hi_dsdv_svc_rs__t2_att
 - 2026-12-01 01:30 PST RESULT [S81-SVC] svc_hi_dsdv_svc_rs__t4 formG2 private route kit run-item rc=0; intel2:/srv/opentallas-scratch2/claude/S81-SVC/formg2-route-1130/svc_hi_dsdv_svc_rs__t4
 - 2026-12-01 01:42 PST RESULT [S81-SVC] svc_hi_dsdv_svc_pvso_entry__t2_rs formG2 private route kit run-item rc=1; intel2:/srv/opentallas-scratch2/claude/S81-SVC/formg2-route-1130/svc_hi_dsdv_svc_pvso_entry__t2_rs
+- 2026-12-01 02:07 PST RESULT [S81-SVC] svc_hi_dsdv_svc_rs__t3 formG2 private route kit run-item rc=1; epyc8:/srv/opentallas-scratch2/claude/S81-SVC/formg2-route-1130/svc_hi_dsdv_svc_rs__t3
