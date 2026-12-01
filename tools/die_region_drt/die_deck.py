@@ -1,0 +1,111 @@
+#!/usr/bin/env python3
+"""Sign-off geometry check of die metal: the platform KLayout deck (ASAP7 asap7.lydrc, the deck of the block merged-GDS
+sign-off) cut to its M4-M9 / V3-V8 sections, on the die wires and vias of a routed database (tile or merged die).
+
+    die_deck.py export  (openroad -python; DRD_GDSX=routed.odb DRD_GDSX_OUT=shapes.txt)   database metal -> box list
+    die_deck.py gds shapes.txt out.gds      (klayout -b -r die_deck.py -rd mode=gds ...)
+    die_deck.py run  --odb routed.odb --out DIR                                          host: export, GDS, deck, report
+
+Contents: every net's wire, via and patch metal at the database widths, and the block pins those nets end on (M4 up).
+Block bodies are not in the layout: the check is die wire against die wire / via / pin.
+"""
+import collections
+import json
+import os
+import re
+import sys
+from pathlib import Path
+
+GDS = {'M1': 19, 'M2': 20, 'M3': 30, 'M4': 40, 'M5': 50, 'M6': 60, 'M7': 70, 'M8': 80, 'M9': 90,
+       'V1': 21, 'V2': 25, 'V3': 35, 'V4': 45, 'V5': 55, 'V6': 65, 'V7': 75, 'V8': 85}
+SECTIONS = ('M4', 'V4', 'M5', 'V5', 'M6', 'V6', 'M7', 'V7', 'M8', 'V8', 'M9', 'V3')
+AWK = ('{sub(/\\r$/, "")}\n'
+       '/^info\\("DRC section"\\)/ {print; drc=1; keep=0; next}\n'
+       'drc && /^###/ {keep = ($2 ~ /^(%s)$/); if (keep) print; next}\n'
+       '!drc || keep {print}\n'
+       'END {print "</text>"; print "</klayout-macro>"}\n' % '|'.join(SECTIONS))
+
+
+def export():
+    import odb
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import region_drt as R
+    import tiles as T
+    db = odb.dbDatabase.create()
+    odb.read_db(db, os.environ['DRD_GDSX'])
+    block = db.getChip().getBlock()
+    n = collections.Counter()
+    with open(os.environ['DRD_GDSX_OUT'], 'w') as f:
+        for net in block.getNets():
+            if net.isSpecial() or net.getSigType() in ('POWER', 'GROUND') or net.getWire() is None:
+                continue
+            n['nets'] += 1
+            for layer, box, kind, _ in R.wire_shapes(odb, net, tuple(GDS)):
+                f.write(f'{layer} {box[0]} {box[1]} {box[2]} {box[3]}\n')
+                n[kind] += 1
+            for it in net.getITerms():
+                for layer, box in T.pin_boxes(it):
+                    if layer in ('M4', 'M5', 'M6', 'M7', 'M8', 'M9'):
+                        f.write(f'{layer} {box[0]} {box[1]} {box[2]} {box[3]}\n')
+                        n['pin'] += 1
+    print('DRD_GDSX_DONE', json.dumps(n), flush=True)
+
+
+def gds(src, dst):
+    import pya
+    ly = pya.Layout()
+    ly.dbu = 0.001
+    top = ly.create_cell('die_metal')
+    li = {k: ly.layer(v, 0) for k, v in GDS.items()}
+    for line in open(src):
+        k, x0, y0, x1, y1 = line.split()
+        top.shapes(li[k]).insert(pya.Box(int(x0), int(y0), int(x1), int(y1)))
+    ly.write(dst)
+
+
+def markers(lyrdb):
+    """{category: count} of a KLayout report database"""
+    c = collections.Counter(re.findall(r'<category>\s*\'?([^<\']+?)\'?\s*</category>\s*<cell>', Path(lyrdb).read_text()))
+    return dict(c.most_common())
+
+
+def run(argv):
+    import argparse
+    import subprocess
+    ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    ap.add_argument('cmd', choices=['run'])
+    ap.add_argument('--odb', type=Path, required=True)
+    ap.add_argument('--out', type=Path, required=True)
+    ap.add_argument('--image', default='openroad/orfs:latest')
+    ap.add_argument('--mem', type=int, default=32)
+    a = ap.parse_args(argv)
+    out, odbp = a.out.resolve(), a.odb.resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    here = Path(__file__).resolve().parent
+    for f in ('die_deck.py', 'tiles.py', 'region_drt.py'):
+        (out / f).write_text((here / f).read_text())
+    (out / 'beol.awk').write_text(AWK)
+    sh = ('source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; set -e; cd /o; '
+          f'DRD_GDSX=/db/{odbp.name} DRD_GDSX_OUT=/o/shapes.txt openroad -no_init -python -exit /o/die_deck.py > export.log 2>&1; '
+          'klayout -b -r /o/die_deck.py -rd mode=gds -rd src=/o/shapes.txt -rd dst=/o/die_metal.gds > gds.log 2>&1; '
+          'awk -f beol.awk /OpenROAD-flow-scripts/flow/platforms/asap7/drc/asap7.lydrc > die.lydrc; sha256sum die.lydrc > deck.sha256; '
+          'klayout -b -r die.lydrc -rd in_gds=/o/die_metal.gds -rd report_file=/o/die.lyrdb > drc.log 2>&1')
+    rc = subprocess.run(['docker', 'run', '--rm', '--name', f'die_deck_{out.parent.name}_{out.name}', f'--memory={a.mem}g',
+                         '-v', f'{out}:/o', '-v', f'{odbp.parent}:/db:ro', a.image, 'bash', '-c',
+                         sh + '; rc=$?; chmod -R a+rwX /o; exit $rc']).returncode
+    rep = dict(rc=rc, odb=str(odbp), deck='platform asap7.lydrc, sections ' + ' '.join(SECTIONS),
+               deck_sha256=(out / 'deck.sha256').read_text().split()[0] if (out / 'deck.sha256').exists() else None,
+               export=re.findall(r'DRD_GDSX_DONE (.*)', (out / 'export.log').read_text()) if (out / 'export.log').exists() else None,
+               markers=markers(out / 'die.lyrdb') if rc == 0 else None)
+    rep['total'] = None if rep['markers'] is None else sum(rep['markers'].values())
+    (out / 'die_deck.json').write_text(json.dumps(rep, indent=1))
+    print(json.dumps(rep, indent=1))
+    return rc
+
+
+if 'mode' in globals():                          # klayout -b -r die_deck.py -rd mode=gds -rd src=.. -rd dst=..
+    gds(globals()['src'], globals()['dst'])
+elif os.environ.get('DRD_GDSX'):
+    export()
+elif __name__ == '__main__':
+    sys.exit(run(sys.argv[1:]))

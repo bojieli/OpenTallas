@@ -63,6 +63,38 @@ def test_seam_spacing_between_nets_uses_the_wider_rule():
     assert T.near_seams((0, 0, 100, 100), [150], [], 60) and not T.near_seams((0, 0, 100, 100), [200], [400], 60)
 
 
+def test_shards_and_resume(tmp_path):
+    tiles = [f't{i}' for i in range(10)]
+    assert T.shard_tiles(tiles, '1/4') == ['t1', 't5', 't9']
+    assert T.shard_tiles(tiles, '0,3/4') == ['t0', 't3', 't4', 't7', 't8']
+    (tmp_path / 'routed.odb').write_text('x')
+    assert not T.tile_done(tmp_path)                                          # killed while writing
+    (tmp_path / 'drt.log').write_text('x\nOT_FLOW_DONE\n')
+    assert T.tile_done(tmp_path)
+
+
+def test_work_queue_claims_each_tile_once(tmp_path, monkeypatch):
+    import json
+    ran = []
+    for i in range(3):
+        (tmp_path / f't{i}').mkdir()
+        (tmp_path / f't{i}' / 'region.odb').write_text('x' * (i + 1))
+    (tmp_path / 'tiles.json').write_text(json.dumps(dict(tiles=['t0', 't1', 't2'])))
+    (tmp_path / 'claims').mkdir()
+    (tmp_path / 'claims' / 't1.done').write_text('')                           # finished by another worker
+    monkeypatch.setattr(T, 'route_tile', lambda a, out, t: ran.append(t) or t != 't0')
+    import pytest
+    with pytest.raises(SystemExit):
+        T.main(['work', '--dir', str(tmp_path), '--jobs', '1'])
+    assert ran == ['t2', 't0', 't0']                    # heaviest first, done skipped, the failed tile tried again
+    assert (tmp_path / 'claims' / 't2.done').exists() and not (tmp_path / 'claims' / 't0.done').exists()
+
+
+def test_seams_move_off_the_clock_cells():
+    xs, stuck = T.clear_seams([0, 1000, 2000, 3000], [(990, 1040), (1030, 1100), (1850, 2600)], 100)
+    assert xs == [0, 990, 2000, 3000] and stuck == 1
+
+
 def test_report_is_clean_only_with_every_check(tmp_path):
     import argparse
     import json

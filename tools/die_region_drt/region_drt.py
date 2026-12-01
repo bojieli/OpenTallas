@@ -997,11 +997,19 @@ def cut(db=None, reg=None):
             net = it.getNet()
             if net is None or net.getSigType() in ('POWER', 'GROUND') or net.isSpecial():
                 continue
-            for mp in it.getMTerm().getMPins():
-                for g in mp.getGeometry():
-                    if g.getTechLayer() is None:
-                        continue
-                    r = place(i, g)
+            shapes = [(g, place(i, g)) for mp in it.getMTerm().getMPins() for g in mp.getGeometry()
+                      if g.getTechLayer() is not None]
+            if terms is not None and shapes:
+                # a tile owns the whole pin when the pin's centre lies in it (tiles.plan_seams): a shape reaching over
+                # the seam is clipped, so no pin is left to neither side
+                cx = (min(r.xMin() for _, r in shapes) + max(r.xMax() for _, r in shapes)) // 2
+                cy = (min(r.yMin() for _, r in shapes) + max(r.yMax() for _, r in shapes)) // 2
+                if x0 <= cx < x1 and y0 <= cy < y1:
+                    shapes = [(g, odb.Rect(max(r.xMin(), x0), max(r.yMin(), y0), min(r.xMax(), x1),
+                                           min(r.yMax(), y1))) for g, r in shapes if overlaps(r)]
+                else:
+                    shapes = []
+            for g, r in shapes:
                     if inside(r):
                         myp.append((g.getTechLayer().getName(), r))
                         ipins.setdefault(net.getName(), []).append(
