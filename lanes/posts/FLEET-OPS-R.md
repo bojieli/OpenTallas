@@ -2026,3 +2026,4 @@
 - 2026-12-01 14:30 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays a7b85d871691: RuntimeError: /srv/opentallas-scratch2/claude/rt: 79 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-01 14:33 PST ALERT [FLEET-OPS-R -> COORD] lane quota: scratch3:ot-jobs on epyc2 wrote 42 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-12-01 14:54 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays a7b85d871691: RuntimeError: /srv/opentallas-scratch2/claude/rt: 61 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+- 2026-12-01 14:56 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays a7b85d871691: RuntimeError: /srv/opentallas-scratch2/claude/rt: 56 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
