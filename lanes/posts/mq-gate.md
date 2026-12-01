@@ -15,3 +15,11 @@
 - 2026-11-26 23:26 PST DONE [mq-gate] ot-push-main otpush-key-cardinal-2250885 on key-cardinal: rc=0 after 1 s, ended 23:26:13, log none, cmd: ot-push-main 
 - 2026-11-27 01:11 PST DONE [mq-gate] ot-run oth-ubuntu-3831072-1795769983 on tolerant-swine: rc=0 after 700 s, ended 01:11:18, log none, cmd: --mem 28 --threads 8 --hosts intel1,epyc7 --dir /srv/opentallas-scratch2/claude/rt/current -- ./tools/fleet/ot-gate-remote claude/codex-head
 - 2026-11-27 01:13 PST DONE [mq-gate] ot-run oth-ubuntu-3999251-1795770453 on tolerant-swine: rc=0 after 333 s, ended 01:13:02, log none, cmd: --mem 28 --threads 8 --hosts intel1,epyc7 --dir /srv/opentallas-scratch2/claude/rt/current -- env MQ_SPARSE=/*,!/*/,/tools/,/physical/common
+- 2026-12-01 00:13 PST DIED [mq-gate] ot-push-main otpush-dear-crayfish-3928362 on dear-crayfish: rc=2 after 1 s, ended 00:13:50, log none, cmd: ot-push-main  | class=PUSH-REFUSED cause=ot-push-main rc 2, no log line
+- 2026-12-01 00:13 PST DONE [mq-gate] ot-push-main otpush-dear-crayfish-3928307 on dear-crayfish: rc=0 after 1 s, ended 00:13:50, log none, cmd: ot-push-main 
+- 2026-12-01 00:13 PST DONE [mq-gate] ot-push-main otpush-dear-crayfish-3928359 on dear-crayfish: rc=0 after 1 s, ended 00:13:50, log none, cmd: ot-push-main 
+- 2026-12-01 00:13 PST DONE [mq-gate] ot-push-main otpush-dear-crayfish-3928614 on dear-crayfish: rc=0 after 0 s, ended 00:13:50, log none, cmd: ot-push-main 
+- 2026-12-01 00:13 PST DONE [mq-gate] ot-push-main otpush-dear-crayfish-3928652 on dear-crayfish: rc=0 after 0 s, ended 00:13:50, log none, cmd: ot-push-main 
+- 2026-12-01 00:13 PST DIED [mq-gate] ot-push-main otpush-dear-crayfish-3928660 on dear-crayfish: rc=3 after 0 s, ended 00:13:50, log none, cmd: ot-push-main  | class=PUSH-CONFLICT cause=ot-push-main rc 3, no log line
+- 2026-12-01 00:13 PST DONE [mq-gate] ot-push-main otpush-dear-crayfish-3928757 on dear-crayfish: rc=0 after 1 s, ended 00:13:51, log none, cmd: ot-push-main 
+- 2026-12-01 00:13 PST DIED [mq-gate] ot-push-main otpush-dear-crayfish-3928814 on dear-crayfish: rc=4 after 0 s, ended 00:13:51, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
