@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""KV row PV-RELAY-D2 (KVT-PVRELAY 12-01): seat the delay bank BETWEEN two seated relay stages of every kv3_pv type.
+"""KV row PV-RELAY-D2 (KVT-PVRELAY 12-01): seat the whole PV relay chain: stage banks completed, delay bank between them.
 
 Chain, per bit: qkd_rlyi_258s u_pv_u_<TQ>_<a>_r0.b -> ot_dp_dly #(258, 2) u_d2_pv_u_<TQ>_<a>_r0_b -> 2:1 mux (select
 u_pv_u_<TQ>_<a+3>_r0.s_r) -> u_pv_u_<TQ>_<a+3>_r0.b.  The plan seats the b flops (and s_r) of both stages FIRM but gave the
@@ -10,7 +10,12 @@ select flop 220 um from its data bit.
 Row: relay_sites for every bank bit whose two ends are both seated, at 1/3 and 2/3 of the Manhattan leg between the two
 b seats (straight, y first or x first: whichever crosses the least hard core; a point still inside a core is moved to its
 nearest edge; the kit places each key on the nearest legal free site).
-Placement keys only: netlist, function, latency and constraints unchanged.  A bit with an unseated end is left to GPL.
+v2 (KV-TIMING 12-01): the same chain's other class G endpoints on v4n were stage banks left unseated (T0Q0_27: no seat,
+floated to y 1150-1390 while its select sat at y 229, direct 1,169 um; T0Q0_24: 96 of 258 bits unseated, floated the same
+way).  Banks are completed first (whole_banks), then the delay bank is seated between them.
+v3 (KV-TIMING 12-01): one soft region keeps the soft logic of a measured landing ring at its band (RINGS).
+Placement keys and one soft region only: netlist, function, latency and constraints unchanged.  A chain without a majority-seated stage, and a
+bit with an unseated end, is left to GPL.
 
 usage: rows_kv_pvrelay_d2.py IN.json OUT.json REPORT.json [--only T1,T2]"""
 import hashlib
@@ -19,9 +24,17 @@ import re
 import sys
 
 B_KEY = re.compile(r"^u_pv_u_(T\dQ\d)_(\d+)_r0\.b\[(\d+)\]$")
+LAUNCH = re.compile(r"u_pv_u_(T\dQ\d)_(\d+)_r0\.b\b")
+WIDTH = 258          # qkd_rlyi_258s b
+MAJOR = WIDTH // 2   # a stage with this many seats is a seated bank: the rest of it may not float
+GROUP = 3            # fewer missing bits than this are synthesis edge bits (may have no flop of their own): never keyed
 RANKS = 2            # D of the bank between the stages (ot_dp_dly #(.W(258), .D(2)))
 STEP = 3             # the next relay stage of the same lane: <a> -> <a+3>
 CLEAR = 2.0
+# soft landing rings whose soft logic global placement put far from the ring's FIRM flops (measured; 0 on the other 27 pv
+# types with a placed kit): v4n u_cland_ft42_i, sd_c and dsel/y 17 um apart, mux and pointer logic at x 545-800 (418 ep, -197)
+RINGS = {"kv3_pv_v4n": ["ft42_i"]}
+RING_WEST, RING_EAST, RING_NORTH, RING_UTIL = 60.0, 52.0, 6.0, 0.4
 
 
 class RowError(ValueError):
@@ -81,6 +94,62 @@ def along(pts, f):
     return tuple(pts[-1])
 
 
+def anchors(t):
+    """{(TQ, a): from_um} of the stages the plan names as the launch of an internal station chain"""
+    out = {}
+    for e in t.get("internal_stations") or []:
+        m = LAUNCH.search(str(e.get("launch", "")))
+        p = e.get("from_um")
+        if isinstance(p, str):
+            p = json.loads(p)
+        if m and p:
+            out[(m[1], int(m[2]))] = [float(p[0]), float(p[1])]
+    return out
+
+
+def whole_banks(t, stages, boxes):
+    """complete the seated banks -> ({new key: [x, y]}, {stage: {filled | anchored, sel}}); adds the new b seats to stages.
+    (a) a stage with a majority of its bits seated: each missing bit takes the seat of the nearest seated bit index.
+    (b) a stage with NO seat that follows a majority-seated stage and that the plan names as the launch of a station chain:
+        every bit at that chain's from_um (the kit packs them on the nearest free sites).
+    A completed or majority-seated stage without a select seat gets its s_r at the centroid of its bits."""
+    rs = t.get("relay_sites") or {}
+    w, h = t["outline_um"]
+    new, log = {}, {}
+
+    def put(tq, a, i, at):
+        new[f"u_pv_u_{tq}_{a}_r0.b[{i}]"] = at
+        stages[(tq, a)][i] = at
+
+    touched = set()
+    for (tq, a), bits in sorted(stages.items()):
+        if MAJOR <= len(bits) <= WIDTH - GROUP:
+            have = sorted(bits)
+            missing = [i for i in range(WIDTH) if i not in bits]
+            for i in missing:
+                put(tq, a, i, list(bits[min(have, key=lambda j: (abs(j - i), j))][:2]))
+            log[f"{tq}_{a}"] = {"filled": len(missing)}
+            touched.add((tq, a))
+    anc = anchors(t)
+    for (tq, a) in sorted(k for k, v in stages.items() if len(v) >= MAJOR):
+        nxt = (tq, a + STEP)
+        if nxt not in anc or stages.get(nxt):
+            continue
+        at = outside(anc[nxt], boxes, w, h)
+        stages[nxt] = {}
+        for i in range(WIDTH):
+            put(tq, nxt[1], i, list(at))
+        log[f"{tq}_{nxt[1]}"] = {"anchored": WIDTH, "at": at}
+        touched |= {(tq, a), nxt}
+    for (tq, a) in sorted(touched):
+        key = f"u_pv_u_{tq}_{a}_r0.s_r"
+        if key not in rs:
+            v = list(stages[(tq, a)].values())
+            new[key] = outside((sum(p[0] for p in v) / len(v), sum(p[1] for p in v) / len(v)), boxes, w, h)
+            log.setdefault(f"{tq}_{a}", {})["sel"] = new[key]
+    return new, log
+
+
 def type_rows(t):
     """-> ({key: [x, y]}, {chain: bits}, points moved off a core) for one type"""
     rs = t.get("relay_sites") or {}
@@ -91,12 +160,13 @@ def type_rows(t):
             stages.setdefault((m[1], int(m[2])), {})[int(m[3])] = v
     boxes = cores(t)
     w, h = t["outline_um"]
-    new, chains, moved = {}, {}, 0
+    new, banks = whole_banks(t, stages, boxes)
+    chains, moved = {}, 0
     for (tq, a), src in sorted(stages.items()):
         dst = stages.get((tq, a + STEP))
         if not dst:
             continue
-        bits = sorted(set(src) & set(dst))
+        bits = sorted(i for i in set(src) & set(dst) if i < WIDTH - 1)      # bit 257 of a bank may have no flop (v2e, v2ne)
         for i in bits:
             s, d = src[i][:2], dst[i][:2]
             line = route(s, d, boxes)
@@ -111,7 +181,25 @@ def type_rows(t):
         if bits:
             leg = max(abs(dst[i][0] - src[i][0]) + abs(dst[i][1] - src[i][1]) for i in bits)
             chains[f"{tq}_{a}"] = {"bits": len(bits), "max_leg_um": round(leg, 1), "max_hop_um": round(leg / (RANKS + 1), 1)}
-    return new, chains, moved
+    return new, chains, moved, banks
+
+
+def ring_regions(tn, t):
+    """one SOFT global-placement region (released before DPL; FIRM ring flops are not members) round the band of each listed ring"""
+    bands = ((t.get("clock") or {}).get("landing_contract") or {}).get("bands") or {}
+    out = []
+    for ring in RINGS.get(tn, []):
+        if ring not in bands:
+            raise RowError(f"{tn}: no landing band {ring}")
+        x0, y0, x1, y1 = bands[ring]["rect_um"]
+        w, h = t["outline_um"]
+        box = [round(max(x0 - RING_WEST, 0), 2), round(y0, 2), round(min(x1 + RING_EAST, w), 2), round(min(y1 + RING_NORTH, h), 2)]
+        name = f"pvrelay_ring_{ring}"
+        if any(r.get("name") == name for r in t.get("place_regions") or []):
+            raise RowError(f"{tn}: {name} is already applied")
+        out.append(dict(name=name, kind="soft", util=RING_UTIL, cone="exact", box_um=box, inst_re=rf"u_cland_{ring}[./]",
+                        note=f"KVT-PVRELAY: soft logic of landing ring {ring} stays at its band"))
+    return out
 
 
 def apply(plan, only=None):
@@ -119,10 +207,14 @@ def apply(plan, only=None):
     for tn, t in sorted(plan["partition_types"].items()):
         if not tn.startswith("kv3_pv") or (only and tn not in only):
             continue
-        new, chains, moved = type_rows(t)
+        new, chains, moved, banks = type_rows(t)
+        rings = ring_regions(tn, t)
+        if rings:
+            t["place_regions"] = (t.get("place_regions") or []) + rings
+            done.setdefault(tn, {"seats": 0, "moved_off_core": 0, "chains": {}, "banks": {}})["rings"] = {r["name"]: r["box_um"] for r in rings}
         if new:
             t["relay_sites"].update(new)
-            done[tn] = {"seats": len(new), "moved_off_core": moved, "chains": chains}
+            done.setdefault(tn, {}).update(seats=len(new), moved_off_core=moved, chains=chains, banks=banks)
     if not done:
         raise RowError("no kv3_pv type with two seated relay stages around a bank")
     return done

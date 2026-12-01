@@ -45,3 +45,37 @@ def test_leg_goes_round_a_core():
     line = R.route([100.0, 100.0], [400.0, 700.0], boxes)
     assert line == [[100.0, 100.0], [100.0, 700.0], [400.0, 700.0]]
     assert R.along(line, 1 / 3) == (100.0, 400.0)
+
+
+def bank_plan(n_first):
+    rs = {f"u_pv_u_T0Q0_24_r0.b[{i}]": [100.0 + i % 3, 100.0] for i in range(n_first)}
+    t = {"outline_um": [1000.0, 1000.0], "relay_sites": rs, "hard_cores": [],
+         "internal_stations": [{"launch": "leaf u_pv_u_T0Q0_27_r0.b (y from j)", "from_um": "[700.0, 700.0]", "conn": "bus:o"}]}
+    return {"partition_types": {"kv3_pv_y": t}}
+
+
+def test_majority_bank_is_completed_and_the_next_stage_anchored():
+    p = bank_plan(200)
+    R.apply(p)
+    rs = p["partition_types"]["kv3_pv_y"]["relay_sites"]
+    assert rs["u_pv_u_T0Q0_24_r0.b[257]"] == rs["u_pv_u_T0Q0_24_r0.b[199]"]
+    assert rs["u_pv_u_T0Q0_27_r0.b[5]"] == [700.0, 700.0]
+    assert rs["u_pv_u_T0Q0_27_r0.s_r"] == [700.0, 700.0] and "u_pv_u_T0Q0_24_r0.s_r" in rs
+    assert "u_d2_pv_u_T0Q0_24_r0_b.r[1][256]" in rs and "u_d2_pv_u_T0Q0_24_r0_b.r[1][257]" not in rs
+
+
+def test_minority_bank_is_left_to_gpl():
+    with pytest.raises(R.RowError):
+        R.apply(bank_plan(60))
+
+
+def test_measured_ring_gets_one_soft_region_round_its_band():
+    p = bank_plan(200)
+    t = p["partition_types"].pop("kv3_pv_y")
+    t["clock"] = {"landing_contract": {"bands": {"ft42_i": {"rect_um": [180.0, 300.0, 250.0, 500.0]}}}}
+    p["partition_types"]["kv3_pv_v4n"] = t
+    R.apply(p)
+    (r,) = t["place_regions"]
+    assert r["kind"] == "soft" and r["box_um"] == [120.0, 300.0, 302.0, 506.0]
+    import re
+    assert re.search(r["inst_re"], "u_bound.u_cland_ft42_i/u_ring.dch[1].x") and not re.search(r["inst_re"], "u_bound.u_cland_reader_start_ft42_i_6/g")
