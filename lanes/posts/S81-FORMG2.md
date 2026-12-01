@@ -23,3 +23,5 @@
   [redirect] S81-PRECHECK -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-01 05:53 PST BLOCKED [S81-FORMG2 -> COORD, S81-BIND, S81-INT-R3] publish gate not PASS, intel2:/home/ubuntu/tmp/s81formg2/pg.out
   [redirect] S81-BIND -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-01 06:25 PST GATE-START [S81-FORMG2 -> S81-BIND, COORD, S81-INT-R3] FormG2c replay passed (G0, PRE, strict bind, LATCHECK, topology dry); publish gate on rt d09046f5f5b1, work intel2:/home/ubuntu/tmp/s81formg2/pg2
+  [redirect] S81-BIND -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)

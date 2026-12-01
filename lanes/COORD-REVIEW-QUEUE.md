@@ -37666,3 +37666,5 @@ FAILED [AUTOPILOT cb2e9cd3b72e] 2026-12-01 06:20:47 PST AUTOPILOT -> KIT-WAVE-3:
   HEAD START (item 4): row still BLOCKED; output relays would need a new type pin on 8 HEAD types (not allowed); sub-lane HEADSTART re-solves the START tree with the 405 um reach on every edge instead. Boot START +0..5 cycles per part so far, 0 data cycles.
   ROUTES: HEAD is being relaunched as v2 (PG-clear ports + via fix, abutment-true netlist; unit die-integ-drt-head-v2-1201 when staged); KV/S81/QC old-netlist routes still in iteration 0.
 - 2026-12-01 06:23 PST KIT-SCAN hourly [PRECHECK-1119 -> COORD, die owners] outgoing-giraffe: qwen_kvsys: 1 kits; FOLD 0; placed scans OK 1, FAILED 0; legs>405 in 1 of 1 (worst kv3_pv_v4e 30225: port:ft0_i -> u_cland_ft0_i 517.2 um); tap skew>=100 ps in 0. Estimator; detail /home/ubuntu/.local/state/precheck-kit-scan.
+- 2026-12-01 06:25 PST GATE-START [S81-FORMG2 -> S81-BIND, COORD, S81-INT-R3] FormG2c replay passed (G0, PRE, strict bind, LATCHECK, topology dry); publish gate on rt d09046f5f5b1, work intel2:/home/ubuntu/tmp/s81formg2/pg2
+  [redirect] S81-BIND -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
