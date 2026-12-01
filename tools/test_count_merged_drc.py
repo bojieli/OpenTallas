@@ -44,3 +44,15 @@ def test_any_plan_uses_utc_for_merged_drc_cutoff():
     assert not C.merged_drc_pending(before, row, set())
     assert C.merged_drc_pending(after, row, set())
     assert not C.merged_drc_pending(after, row, {"odsha"})
+
+
+def test_failed_database_is_held_in_every_directory(tmp_path):
+    P = load("release_tree_plan")
+    G = load("merged_drc_gate")
+    v = tmp_path / "MERGED-DRC.tsv"
+    v.write_text("bad\trec\t-\ts81_head\tx\tFAIL\t585 markers\t2026-11-30\n")
+    failed = G.load_failed(v)
+    recs = [dict(path="/a/signoff/signoff.json", scan_host="h", odb_sha="bad"), dict(path="/b/signoff.json", scan_host="h", odb_sha="good"),
+            dict(path="/c/signoff.json", scan_host="h")]
+    kept, gone = P.split_mgd(recs, set(), failed)
+    assert [r["path"] for r in kept] == ["/b/signoff.json", "/c/signoff.json"] and gone[0]["retired"].startswith("KNOWN-DEFECT")

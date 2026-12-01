@@ -662,14 +662,16 @@ def split_dnc(recs, rows):
     return kept, gone
 
 
-def split_mgd(recs, done):
+def split_mgd(recs, done, failed=frozenset()):
     """OWNER 11-30: -> (kept, pending). A record that needs the merged-layout DRC counts only when lanes/MERGED-DRC.tsv passes its
     sign-off sha, or its host:dir."""
     kept, gone = [], []
     for r in recs:
         need = r.get('mgd_need')
         here = '%s:%s/' % (r.get('scan_host'), os.path.dirname(str(r.get('path') or '')))
-        if need and not merged_drc_gate.passed((need, here), done):
+        if r.get('odb_sha') in failed:
+            gone.append(dict(r, retired='KNOWN-DEFECT[C-MERGED-DRC] (full merged-layout DRC FAIL of this routed database)'))
+        elif need and not merged_drc_gate.passed((need, here), done):
             gone.append(dict(r, retired='MERGED-DRC-PENDING (no full merged-layout DRC PASS yet)'))
         else:
             kept.append(r)
@@ -2146,7 +2148,8 @@ def refresh(log=lambda *a: None, old=None):
         recs, res['retired_records'] = split_retired(recs, retired_refs())
         recs, gone = split_revoked(recs, revoked_rows()); res['retired_records'] += gone
         recs, gone = split_dnc(recs, dnc_rows()); res['retired_records'] += gone
-        recs, gone = split_mgd(recs, merged_drc_gate.load_passed(pathlib.Path(__file__).resolve().parent.parent / merged_drc_gate.VERDICTS))
+        mgd_file = pathlib.Path(__file__).resolve().parent.parent / merged_drc_gate.VERDICTS
+        recs, gone = split_mgd(recs, merged_drc_gate.load_passed(mgd_file), merged_drc_gate.load_failed(mgd_file))
         res['retired_records'] += gone
         names = retired_names()
         res['signed_records'] = recs; res['scanned'] = scanned

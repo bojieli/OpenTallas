@@ -47,6 +47,20 @@ def mgd_needed(record, since="2026-11-30T09:30:00"):
     return generated >= cutoff and bool(mgd_hard_macros(record))
 
 
+def load_failed(path):
+    """-> set of ODB shas with a FAIL row: every record of such a routed database is a known defect, whatever directory it sits in"""
+    out = set()
+    try:
+        with open(path) as fh:
+            for line in fh:
+                f = line.rstrip("\n").split("\t")
+                if len(f) >= 6 and not line.startswith("#") and f[5] == "FAIL" and f[0]:
+                    out.add(f[0])
+    except OSError:
+        pass
+    return out
+
+
 def load_passed(path):
     """-> set of identities (odb sha, record sha, host:signoff_dir/) with a PASS and no later FAIL of the same ODB"""
     rows = []
