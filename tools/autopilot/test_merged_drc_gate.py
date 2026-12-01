@@ -81,3 +81,19 @@ def test_cutoff_uses_utc_for_offset_timestamps():
     assert G.mgd_needed(rec("2026-11-30T09:30:00Z", "ot_nhb_zh"))
     assert not G.mgd_needed(rec("2026-11-30T14:59:59+05:30", "ot_nhb_zh"))
     assert G.mgd_needed(rec("2026-11-30T09:30:00", "ot_nhb_zh"))
+
+
+def test_core_store_builds_are_candidates_beside_the_exports(tmp_path):
+    import merged_drc_queue as Q
+    for name in ("m_core__aaaaaaaa", "other__bbbbbbbb", "m_core__empty000"):
+        (tmp_path / name).mkdir()
+    (tmp_path / "m_core__aaaaaaaa" / "6_final.odb").write_bytes(b"x")
+    (tmp_path / "other__bbbbbbbb" / "6_final.odb").write_bytes(b"x")
+    exp = tmp_path / "export"
+    exp.mkdir()
+    (exp / "6_final.odb").write_bytes(b"x")
+    units = [dict(element="m_core__ax_0123", odb_sha="c" * 64, dir=str(exp))]
+    got = Q.core_exports(units, {"m_core"}, store=tmp_path)
+    assert got == {"m_core__aaaaaaaa": str(tmp_path / "m_core__aaaaaaaa"), "m_core__cccccccc": str(exp)}
+    assert Q.core_exports(units, {"m_core"}, store=tmp_path / "none") == {"m_core__cccccccc": str(exp)}
+

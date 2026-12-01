@@ -31,6 +31,9 @@ EXPORT = Path(os.environ.get("MDRC_EXPORT", "/home/ubuntu/signed-export-1114"))
 HOST = os.environ.get("MDRC_HOST", "epyc2")
 WORK = os.environ.get("MDRC_WORK", "/srv/opentallas-scratch3/claude/MERGED-DRC")
 HUB = os.environ.get("MDRC_HUB", "intel2")
+# VIEWS-DRC 12-01: producer databases of bound views that are no signed export of their own (an unsigned child, or a view rebuilt after the
+# child's export): <store>/<master>__<sha8>/6_final.odb, offered to merged_drc_record beside the exports (it still picks by pin / PG match)
+CORE_STORE = Path(os.environ.get("MDRC_CORE_STORE", "/home/ubuntu/mdrc-core-store"))
 STATE = Path(os.environ.get("MDRC_STATE", str(Path.home() / ".local/state/ot-merged-drc")))
 SSH = ["ssh", "-o", "BatchMode=yes", "-o", "ControlPath=none", "-o", "ConnectTimeout=20"]
 TOOLS = ("merged_drc_record.py", "mdrc_extract.py", "merged_gds_drc.py", "merged_gds_drc_pya.py", "abstract_exact.py",
@@ -77,9 +80,13 @@ def name_of(u):
     return "%s__%s__%s" % (u["die"], u["element"], u["odb_sha"][:8])
 
 
-def core_exports(units, masters):
-    """every exported build of the named masters (candidates; merged_drc_record picks by pin match)"""
+def core_exports(units, masters, store=None):
+    """every exported or stored build of the named masters (candidates; merged_drc_record picks by pin match)"""
     out = {}
+    store = Path(store or CORE_STORE)
+    for d in sorted(store.glob("*__*")) if store.is_dir() else ():
+        if d.name.rsplit("__", 1)[0] in masters and (d / "6_final.odb").is_file():
+            out[d.name] = str(d)
     for u in units:
         base = re.split(r"__(?:ax|vec)", u["element"])[0]
         if base in masters and os.path.isfile(os.path.join(u["dir"], "6_final.odb")):
