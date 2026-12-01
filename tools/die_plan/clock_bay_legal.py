@@ -1,0 +1,308 @@
+#!/usr/bin/env python3
+"""clock_bay_legal.py -- die clock cell legalisation onto block-compatible sites (DIE-INTEG CLKBAY, opt-in).
+
+Two rules, both opt-in, applied inside the tree legaliser (die_trial.tree_netlist) before any output is written:
+  * bay maps (die_trial kit --bay-maps DIR; ot_clock_bay_map/1 of clock_free_bays.py): inside a partition whose type has
+    a map, a clock cell may sit ONLY on a free bay of that map, one cell per bay per instance, on a row whose orientation
+    matches an R0 die cell (supply rails on the right followpins);
+  * row sites (--clock-row-sites): in every other partition the cell is put on the nearest site/row-legal point of the
+    block's row grid (x on 0.054, y on a 0.27 row of matching rail polarity; block core rows start on an even row of the
+    type frame, as in every signed view measured), so a reserved window really holds the cell.
+Types without a map and runs without either flag are unchanged.
+
+The existing reach rule is a constraint of the choice, not a later check: a candidate must stay within reach_um of the
+cell's (already placed) parent, of each child's requested site and of each tap pin it drives; an edge already longer than
+reach_um may not grow.  A cell with no candidate fails the build.
+
+Sites are die-frame lower-left cell origins (what ctree.tcl place_inst places).
+  clock_bay_legal.py snap PLAN TREE OUT [--bay-maps DIR] [--row-sites] [--reach-um 405] [--types T,..]
+    the same function on an existing kit tree (tree of record): writes the moved tree, re-freezes its site digest
+    (clock_reach.apply_moves) and prints the report; used to cut reservation rows from a frozen tree.
+"""
+import argparse
+import collections
+import json
+import math
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import clock_free_bays as FB
+
+BODY = (1.62, 0.27)
+SITE_X, ROW_Y = 0.054, 0.27
+MAX_MOVE_UM = 150.0
+CHILD_MARGIN_UM = 5.0
+
+
+class LegalError(ValueError):
+    pass
+
+
+def _man(a, b):
+    return abs(a[0] - b[0]) + abs(a[1] - b[1])
+
+
+class Parts:
+    """partition lookup + die <-> type transforms of the cell body"""
+
+    def __init__(self, P, bucket=100.0):
+        self.P, self.b = P, bucket
+        self.rect = {n: P.rect(n) for n in P.parts}
+        self.idx = collections.defaultdict(list)
+        for n, (a, b, c, d) in self.rect.items():
+            for i in range(int(a // bucket), int(c // bucket) + 1):
+                for j in range(int(b // bucket), int(d // bucket) + 1):
+                    self.idx[i, j].append(n)
+        self.flip, self.phase = {}, {}
+
+    def at(self, x, y):
+        cx, cy = x + BODY[0] / 2, y + BODY[1] / 2
+        for n in self.idx.get((int(cx // self.b), int(cy // self.b)), ()):
+            a, b, c, d = self.rect[n]
+            if a <= cx < c and b <= cy < d:
+                return n
+        return None
+
+    def flipped_y(self, n):
+        if n not in self.flip:
+            self.flip[n] = self.P.to_type(n, self.P.to_die(n, (0.0, 0.0)))[1] != 0.0 or \
+                self.P.to_die(n, (0.0, 1.0))[1] < self.P.to_die(n, (0.0, 0.0))[1]
+        return self.flip[n]
+
+    def to_type_ll(self, n, x, y):
+        a, b = self.P.to_type(n, (x, y)), self.P.to_type(n, (x + BODY[0], y + BODY[1]))
+        return min(a[0], b[0]), min(a[1], b[1])
+
+    def to_die_ll(self, n, u, v):
+        a, b = self.P.to_die(n, (u, v)), self.P.to_die(n, (u + BODY[0], v + BODY[1]))
+        return round(min(a[0], b[0]), 3), round(min(a[1], b[1]), 3)
+
+    def inside(self, n, x, y):
+        a, b, c, d = self.rect[n]
+        return x >= a - 1e-6 and y >= b - 1e-6 and x + BODY[0] <= c + 1e-6 and y + BODY[1] <= d + 1e-6
+
+
+class Occupied:
+    def __init__(self, bucket=8.64):
+        self.b, self.idx = bucket, collections.defaultdict(list)
+
+    def _keys(self, q):
+        for i in range(math.floor(q[0] / self.b), math.floor((q[0] + BODY[0] - 1e-8) / self.b) + 1):
+            for j in range(math.floor(q[1] / self.b), math.floor((q[1] + BODY[1] - 1e-8) / self.b) + 1):
+                yield i, j
+
+    def clear(self, q):
+        return not any(abs(q[0] - p[0]) < BODY[0] - 1e-6 and abs(q[1] - p[1]) < BODY[1] - 1e-6
+                       for k in self._keys(q) for p in self.idx.get(k, ()))
+
+    def add(self, q):
+        for k in self._keys(q):
+            self.idx[k].append(q)
+
+
+def _row_phase(parts, n):
+    """(die-y row parity, die-x site phase) of the row/polarity-legal positions inside partition n (cached)"""
+    if n not in parts.phase:
+        ox, oy = parts.rect[n][0], parts.rect[n][1]
+        flip = parts.flipped_y(n)
+        par = None
+        for j in (0, 1):
+            k = parts.to_type_ll(n, ox, oy + j * ROW_Y)[1] / ROW_Y
+            if abs(k - round(k)) < 1e-4 and (round(k) % 2 == 1) == flip:
+                par = j
+                break
+        if par is None:
+            raise LegalError(f"{n}: outline is off the {ROW_Y} um row grid: no row-legal die clock site")
+        r = parts.to_type_ll(n, ox, oy)[0] / SITE_X
+        phase = 0.0 if abs(r - round(r)) < 1e-4 else (r - math.floor(r)) * SITE_X
+        parts.phase[n] = (par, phase)
+    return parts.phase[n]
+
+
+def _row_grid_nearest(parts, n, target, accept, max_um):
+    """nearest die point with a row/polarity-legal type-frame position inside partition n"""
+    ox, oy = parts.rect[n][0], parts.rect[n][1]
+    par, phase = _row_phase(parts, n)
+    pitch = 2 * ROW_Y
+    base = oy + par * ROW_Y
+    j0 = round((target[1] - base) / pitch)
+    m0 = round((target[0] - ox - phase) / SITE_X)
+    best, bd = None, max_um + 1e-9
+    for t in range(0, int(max_um / pitch) + 3):
+        if (t - 1) * pitch >= bd:
+            break
+        for j in ((j0,) if t == 0 else (j0 - t, j0 + t)):
+            y = round(base + j * pitch, 3)
+            dy = abs(y - target[1])
+            if dy >= bd:
+                continue
+            for step in range(0, int((bd - dy) / SITE_X) + 3):
+                if (step - 1) * SITE_X + dy >= bd:
+                    break
+                for m in ((m0,) if step == 0 else (m0 - step, m0 + step)):
+                    q = (round(ox + phase + m * SITE_X, 3), y)
+                    d = _man(q, target)
+                    if d < bd and parts.inside(n, *q) and accept(q):
+                        best, bd = q, d
+    return best
+
+
+def legalize(P, place, parent_of, tap_pins=None, maps=None, row_sites=False, reach_um=405.0, legal=None,
+             max_move_um=MAX_MOVE_UM, types=None, bay_ok=None):
+    """place [(cell, x, y)] -> (place', report).  tap_pins {cell: [(x, y)]}; legal(point) optional extra die geometry rule
+    for row-grid candidates (bay-map candidates are bound by the view's real occupancy instead); bay_ok(point) optional die rule
+    that still binds bay candidates (PHY supply domain, die-clock keepouts)."""
+    maps = maps or {}
+    parts = Parts(P)
+    xy = {c: (x, y) for c, x, y in place}
+    want = dict(xy)
+    kids = collections.defaultdict(list)
+    for c, p in parent_of.items():
+        if c in xy and p in xy:
+            kids[p].append(c)
+    occ = Occupied()
+    home, rule = {}, {}
+    for c, x, y in place:
+        n = parts.at(x, y)
+        tn = P.parts[n]["type"] if n is not None else None
+        if tn is not None and tn in maps and (types is None or tn in types):
+            home[c], rule[c] = n, "bay"
+        elif n is not None and row_sites and (types is None or tn in types):
+            home[c], rule[c] = n, "row"
+        else:
+            rule[c] = "fixed"
+            occ.add((x, y))
+    order, seen = [], set()
+    queue = collections.deque(c for c, _, _ in place if parent_of.get(c) not in xy)
+    while queue:
+        c = queue.popleft()
+        if c in seen:
+            continue
+        seen.add(c)
+        order.append(c)
+        queue.extend(kids.get(c, ()))
+    order += [c for c, _, _ in place if c not in seen]
+    failed, moves, over_before = [], collections.defaultdict(list), 0
+    for c in order:
+        if rule[c] == "fixed":
+            continue
+        n, t = home[c], want[c]
+        ends = []                                       # (point, limit of the edge)
+        p = parent_of.get(c)
+        if p in xy:
+            o = _man(want[c], want[p])
+            ends.append((xy[p], max(reach_um, o), reach_um, o > reach_um))
+        for k in kids.get(c, ()):
+            o = _man(want[c], want[k])
+            ends.append((xy[k], max(reach_um, o), reach_um - CHILD_MARGIN_UM, o > reach_um))
+        for q in (tap_pins or {}).get(c, ()):
+            o = _man(want[c], q)
+            ends.append((q, max(reach_um, o), reach_um, o > reach_um))
+        over_before += sum(1 for e in ends if e[3])
+        got = None
+        for tight in (True, False):                     # first keep CHILD_MARGIN_UM of slack for the children still to move
+            lim = [(e[0], min(e[1], max(e[2], reach_um - CHILD_MARGIN_UM) if tight and not e[3] else e[1])) for e in ends]
+
+            def ok(q, lim=lim):
+                return occ.clear(q) and all(_man(q, a) <= m + 1e-6 for a, m in lim)
+            if rule[c] == "bay":
+                bm = maps[P.parts[n]["type"]]
+                u, v = parts.to_type_ll(n, *t)
+                orient = "FS" if parts.flipped_y(n) else "N"
+                hit = bm.nearest(round(u * 1000), round(v * 1000), orient=orient, max_um=max_move_um,
+                                 accept=lambda a, b: ok(q_ := parts.to_die_ll(n, a / 1000, b / 1000))
+                                 and (bay_ok is None or bay_ok(q_)))
+                got = None if hit is None else parts.to_die_ll(n, hit[0] / 1000, hit[1] / 1000)
+            else:
+                got = _row_grid_nearest(parts, n, t, lambda q: ok(q) and (legal is None or legal(q)), max_move_um)
+            if got is not None:
+                break
+        if got is None:
+            failed.append(dict(cell=c, part=n, type=P.parts[n]["type"], rule=rule[c], at=list(t)))
+            occ.add(t)
+            continue
+        occ.add(got)
+        xy[c] = got
+        moves[rule[c]].append(_man(got, t))
+    if failed:
+        raise LegalError(f"OT_CLOCK_BAY_LEGAL: {len(failed)} clock cells without a legal site within {max_move_um:g} um and the "
+                         f"{reach_um:g} um reach; first: {failed[:6]}")
+    longest, over = 0.0, 0
+    for c, p in parent_of.items():
+        if c in xy and p in xy:
+            d = _man(xy[c], xy[p])
+            longest = max(longest, d)
+            over += d > reach_um + 1e-6
+    for c, qs in (tap_pins or {}).items():
+        for q in qs:
+            if c in xy:
+                d = _man(xy[c], q)
+                longest = max(longest, d)
+                over += d > reach_um + 1e-6
+
+    def q(v):
+        v = sorted(v)
+        return dict(n=len(v), p50=round(v[len(v) // 2], 3), p95=round(v[int(.95 * (len(v) - 1))], 3), max=round(v[-1], 3),
+                    moved=sum(1 for d in v if d > 1e-6)) if v else dict(n=0)
+    rep = dict(schema="ot_clock_bay_legal/1", cells=len(place), fixed=sum(1 for r in rule.values() if r == "fixed"),
+               bay=q(moves["bay"]), row=q(moves["row"]), reach_um=reach_um, worst_edge_um=round(longest, 3), edges_over=over,
+               edge_ends_over_before=over_before, row_sites=bool(row_sites),
+               maps={t: dict(path=str(m.path), sha256=(m.d.get("source") or {}).get("sha256")) for t, m in maps.items()})
+    return [(c, *xy[c]) for c, _, _ in place], rep
+
+
+def tree_tap_pins(tree):
+    sites, buf, out = tree["sites"], tree.get("node_buf", {}), collections.defaultdict(list)
+    for t in tree.get("taps", []):
+        d = t.get("driver", buf.get(str(t["node"]), buf.get(t["node"])))
+        par = f"q{t['node']}_{t['port']}"
+        if par in sites:
+            d = par
+        out[d].append(tuple(t["xy"]))
+    return dict(out)
+
+
+def snap_tree(P, tree, maps=None, row_sites=True, reach_um=405.0, legal=None, types=None, bay_ok=None):
+    """legalise an existing kit tree in place -> (tree, report); node xy follows its buffer, the site digest is re-frozen"""
+    import clock_reach
+    place = [(c, xy[0], xy[1]) for c, xy in tree["sites"].items()]
+    new, rep = legalize(P, place, tree["parent_of"], tree_tap_pins(tree), maps, row_sites, reach_um, legal, types=types,
+                        bay_ok=bay_ok)
+    moved = {c: [x, y] for c, x, y in new if [x, y] != list(tree["sites"][c])}
+    if moved:
+        clock_reach.apply_moves(tree, moved, "clock_bay_legal: row / free-bay legal sites")
+    for i, c in tree.get("node_buf", {}).items():
+        n = tree["nodes"].get(str(i))
+        if n is not None and c in moved:
+            n["x"], n["y"] = moved[c]
+    tree.setdefault("meta", {}).update(site_origin="lower-left", bay_legal=rep)
+    return tree, rep
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    s = sub.add_parser("snap")
+    s.add_argument("plan")
+    s.add_argument("tree")
+    s.add_argument("out")
+    s.add_argument("--bay-maps")
+    s.add_argument("--row-sites", action="store_true")
+    s.add_argument("--reach-um", type=float, default=405.0)
+    s.add_argument("--types", help="only cells in these partition types")
+    a = ap.parse_args(argv)
+    if Path(a.out).exists():
+        raise SystemExit(f"{a.out} exists: never overwritten")
+    import schema as S
+    P = S.Plan(S.load(a.plan), Path(a.plan))
+    tree = json.loads(Path(a.tree).read_text())
+    tree, rep = snap_tree(P, tree, FB.load_maps(a.bay_maps) if a.bay_maps else None, a.row_sites, a.reach_um,
+                          types=set(a.types.split(",")) if a.types else None)
+    Path(a.out).write_text(json.dumps(tree) + "\n")
+    print(json.dumps({k: v for k, v in rep.items() if k != "maps"}))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

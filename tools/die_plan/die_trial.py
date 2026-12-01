@@ -3972,6 +3972,43 @@ def _leg_layout0(i, nd, p, site, rep_um, even):
     return L, nrep, poly, pts, fix_pts, chain
 
 
+# CLKBAY (DIE-INTEG 12-01, clock_bay_legal): opt-in legalisation of the die clock cells onto block-compatible sites.
+#   BAY_MAPS (--bay-maps DIR): {type: free-bay map}: in a mapped type a clock cell sits only on a free bay of the signed /
+#   routed view.  ROW_SITES (--clock-row-sites): every other cell inside a partition sits on the block row grid.  BAY_CTX
+#   (set by clock_kit) carries the plan and the reach bound.  Defaults None / False: byte-identical trees.
+BAY_MAPS = None
+ROW_SITES = False
+BAY_CTX = None
+
+
+def bay_legalize(nodes, place, parent_of, node_buf, tap_ports, site):
+    """-> place with every cell legal under BAY_MAPS / ROW_SITES (reach and one-cell-per-site inside the choice); node
+    xy (and the ends of a recorded detour path) follow their buffers; the report goes to BAY_CTX['report']"""
+    import clock_bay_legal
+    here = {c for c, _, _ in place}
+    pins = defaultdict(list)
+    for tp, x, y, part, port, i in tap_ports:
+        driver = node_buf[i]
+        for c in [f"q{i}_{tp}"] + [f"p{i}_{tp}_{j}" for j in range(64, -1, -1)]:
+            if c in here:
+                driver = c
+                break
+        pins[driver].append((x, y))
+    place, report = clock_bay_legal.legalize(BAY_CTX["P"], place, parent_of, pins, BAY_MAPS, ROW_SITES,
+                                             BAY_CTX["reach_um"], legal=site.legal if site is not None else None,
+                                             bay_ok=None if site is None else
+                                             (lambda q: not any(r[4] in ("phy", "keepout") for r in site.hits(q))))
+    BAY_CTX["report"] = report
+    xy = {c: (x, y) for c, x, y in place}
+    for i, nd in nodes.items():
+        nd["x"], nd["y"] = xy[node_buf[i]]
+    for i, nd in nodes.items():
+        if nd.get("detour"):
+            p = nodes[nd["parent"]]
+            nd["detour"] = [[p["x"], p["y"]]] + [list(q) for q in nd["detour"][1:-1]] + [[nd["x"], nd["y"]]]
+    return place
+
+
 def tree_netlist(nodes, taps, rep_um=450.0, site=None, tap_pad=None, tap_pad_sites=None, clock_cell="buf", pinned=None):
     """buffered tree: a BUF at every node (branch / leaf driver), repeaters every rep_um along each leg.
     tap_pad (DIE-KV-5 opt-in --tap-pad, METHODOLOGY 12.8 plan-computed per-tap sizing): {tap port: n} puts n BUF cells in
@@ -4195,6 +4232,8 @@ def tree_netlist(nodes, taps, rep_um=450.0, site=None, tap_pad=None, tap_pad_sit
                 chain.append(parent_of[chain[-1]])
             before_cost[i] = chain_ps([before_xy[c] for c in reversed(chain)])
         place = physical_pack(site,place,pinned={node_buf[i] for i in (pinned or ()) if i in node_buf})
+        if BAY_CTX is not None:
+            place = bay_legalize(nodes, place, parent_of, node_buf, tap_ports, site)
         pack_broken = []
         xy = {name:(x,y) for name,x,y in place}
         for i,nd in nodes.items():
@@ -4229,6 +4268,8 @@ def tree_netlist(nodes, taps, rep_um=450.0, site=None, tap_pad=None, tap_pad_sit
             raise ValueError("body home allocation broke physical clock reach; re-plan before build: %d legs over %g um, "
                              "worst (packed hop, node, pre-pack hop, [(moved um, cell)]) %s"
                              % (len(pack_broken), DME_ACTUAL_MAX_UM, pack_broken[:8]))
+    elif BAY_CTX is not None:
+        place = bay_legalize(nodes, place, parent_of, node_buf, tap_ports, site)
     return "\n".join(v) + "\n", place, tap_ports, node_buf, parent_of
 
 
@@ -4606,9 +4647,18 @@ def clock_kit(P, out, leaf_um, rep_um, full_depth=False, site_legal=False, site_
         nodes, taps = load_stamped_tree(STAMPED_TREE_JSON, locals().get("site"), rep_um)
         pin_rec = STAMPED_INFO.get("trunk_pin")
     pin_nodes = {int(k) for k in (pin_rec or {}).get("nodes", {})} & set(nodes)
-    v, place, tap_ports, node_buf, parent_of = tree_netlist(nodes, taps, rep_um, site, tap_pad, pad_sites,
-                                                            **({"clock_cell": clock_cell} if clock_cell != "buf" else {}),
-                                                            **({"pinned": pin_nodes} if pin_nodes else {}))
+    global BAY_CTX
+    if BAY_MAPS is not None or ROW_SITES:
+        if site is None:
+            site = clock_site(P)
+        BAY_CTX = dict(P=P, reach_um=rep_actual_max or DME_ACTUAL_MAX_UM or 405.0, report=None)
+    try:
+        v, place, tap_ports, node_buf, parent_of = tree_netlist(nodes, taps, rep_um, site, tap_pad, pad_sites,
+                                                                **({"clock_cell": clock_cell} if clock_cell != "buf" else {}),
+                                                                **({"pinned": pin_nodes} if pin_nodes else {}))
+        bay_report = BAY_CTX["report"] if BAY_CTX else None
+    finally:
+        BAY_CTX = None
     pin_meta = enforce_trunk_pin(nodes, pin_rec, STAMPED_INFO.get("parity_ids", ())) if pin_rec else None
     if STAMPED_TREE_JSON and not pin_rec:
         print("TRUNK-PIN not checked: the stamped tree carries no meta.trunk_pin record (not a tree_eco output)", flush=True)
@@ -4732,6 +4782,9 @@ def clock_kit(P, out, leaf_um, rep_um, full_depth=False, site_legal=False, site_
                                   for i, n in nodes.items()},
                 taps=[dict(port=tp, part=part, tap=port, xy=[x, y], node=i) for tp, x, y, part, port, i in tap_ports],
                 node_buf=node_buf, parent_of=parent_of, sites={inst: [round(x, 3), round(y, 3)] for inst, x, y in place})
+    if bay_report is not None:
+        meta["bay_legal"] = bay_report
+        meta["site_origin"] = "lower-left"
     if DME_ACTUAL_MAX_UM is not None:
         from clock_reach import freeze_sites
         meta["physical_dme"] = freeze_sites(tree,DME_ACTUAL_MAX_UM)
@@ -6852,6 +6905,13 @@ def main(argv=None):
     k.add_argument("--rep-reach-report", default=None, metavar="FILE",
                    help="with --rep-reach-max: do not stop at the first leg without a legal placement within reach; "
                         "append each one to FILE (JSON lines) and keep its default chain. Default off = fail closed")
+    k.add_argument("--bay-maps", default=None, metavar="DIR",
+                   help="CLKBAY opt-in: ot_clock_bay_map/1 files (clock_free_bays.py): in a mapped partition type a die clock "
+                        "cell sits only on a free bay of that routed view, one per bay per instance, reach evaluated on the "
+                        "chosen site; types without a map unchanged")
+    k.add_argument("--clock-row-sites", action="store_true",
+                   help="CLKBAY opt-in: every die clock cell inside an unmapped partition sits on the block's site / row grid "
+                        "(matching rail polarity), so clock.reserved_sites_um windows hold it")
     k.add_argument("--rep-actual-max", type=float, default=None, metavar="UM",
                    help="opt-in: reject actual cell-to-cell and final-tap Manhattan hops over UM after legal snapping; "
                         "write actual_reach.json, default off; re-run clock_reach.py after any later clock overlay")
@@ -7226,6 +7286,10 @@ def main(argv=None):
         globals()["BAND_SHARE_FORM"] = a.band_share_form
         globals()["TAP_PIN_SNAP"] = a.snap_tap_pins
         globals()["STAMPED_TREE_JSON"] = a.tree_json
+        if a.bay_maps:
+            import clock_free_bays
+            globals()["BAY_MAPS"] = clock_free_bays.load_maps(a.bay_maps)
+        globals()["ROW_SITES"] = a.clock_row_sites
         import plan_inputs
         plan_inputs.set_roots(a.plan_root)
         m = write_kit(a.plan, a.out, a.views, a.leaf_um, a.rep_um, a.coarse_um, a.density, a.island_sites,
