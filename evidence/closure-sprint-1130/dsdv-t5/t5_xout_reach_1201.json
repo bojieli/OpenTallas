@@ -1,0 +1,331 @@
+{
+  "source_stage": "reviewed_3_place_not_current_adopted_plan",
+  "source_plan": "c085ccb76d",
+  "stage_checkpoint_sha256": "871bba5f9b4fc76772b8e99b8c7535b19c2035f877fa2e8bd14881780d625b78",
+  "runtime_analysis": "a7b85d871691",
+  "target_current_plan": "866fe34574fb",
+  "method": "Manhattan centre-to-centre graph witnesses from pinned placed scanner, predecessor cones through combinational logic, no extracted timing inference.",
+  "target_bus": {
+    "driver": "xw_d",
+    "capture": "u_bout_x_o0",
+    "width_bits": 1104,
+    "lane": "x_E3_out",
+    "fixed_cycles": 2
+  },
+  "measurements": {
+    "t5_xout": {
+      "geometry": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/S81-DSDVDENS/dsdv_slice_c1x_C__t5_1201142945/geom/geom.tsv",
+      "geometry_sha256": "0020f8c553ced003fd01977fc2cf3a786bdb4f2b22952648891285ad8bd77581",
+      "groups": [
+        {
+          "src": "u_bound.u_u_s_4N_u_lp_u_xg.u_s.xw_l",
+          "dst": "u_bound.u_u_s_4N_u_lp_u_xg.u_s.xw_d",
+          "bits": 1101,
+          "over_405": 23,
+          "over_580": 2,
+          "mean": 171.8133106267033,
+          "max": 678.294
+        },
+        {
+          "src": "u_bound.u_u_s_4N_u_lp_u_xg.u_s.xw_d",
+          "dst": "u_bound.u_bout_x_o0",
+          "bits": 1102,
+          "over_405": 1022,
+          "over_580": 961,
+          "mean": 760.8764891107072,
+          "max": 1111.698
+        }
+      ],
+      "adjacent_logical_paths": 1102,
+      "matched_stage_instances": 1101,
+      "impossible_405": 960,
+      "impossible_580": 35,
+      "max_half_diameter_um": 641.7225000000001
+    },
+    "t5_xout_fixed_span": {
+      "paths": 1102,
+      "fixed_endpoint_lower_bound_over_405": 764,
+      "fixed_endpoint_max_lower_bound_um": 485.47800000000007,
+      "examples": [
+        [
+          485.47800000000007,
+          "u_bound.u_u_s_4N_u_lp_u_xg.u_s.xw_d\\[2\\]$_DFF_P_",
+          "u_bound.u_bout_x_o0/q\\[3\\]$_DFF_P_",
+          "u_bound.u_u_s_4N_u_lp_u_xg.u_s.bt_d\\[493\\]$_DFF_P_",
+          [
+            608.094,
+            982.125
+          ],
+          [
+            126.9,
+            6.885
+          ]
+        ],
+        [
+          483.67800000000005,
+          "u_bound.u_u_s_4N_u_lp_u_xg.u_s.xw_d\\[16\\]$_DFF_P_",
+          "u_bound.u_bout_x_o0/q\\[17\\]$_DFF_P_",
+          "u_bound.u_u_s_4N_u_lp_u_xg.u_s.bt_d\\[507\\]$_DFF_P_",
+          [
+            612.414,
+            976.725
+          ],
+          [
+            132.3,
+            5.805
+          ]
+        ],
+        [
+          483.35400000000004,
+          "u_bound.u_u_s_4N_u_lp_u_xg.u_s.xw_d\\[18\\]$_DFF_P_",
+          "u_bound.u_bout_x_o0/q\\[19\\]$_DFF_P_",
+          "u_bound.u_u_s_4N_u_lp_u_xg.u_s.bt_d\\[509\\]$_DFF_P_",
+          [
+            606.69,
+            985.095
+          ],
+          [
+            134.56799999999998,
+            7.154999999999999
+          ]
+        ],
+        [
+          483.3,
+          "u_bound.u_u_s_4N_u_lp_u_xg.u_s.xw_d\\[3\\]$_DFF_P_",
+          "u_bound.u_bout_x_o0/q\\[4\\]$_DFF_P_",
+          "u_bound.u_u_s_4N_u_lp_u_xg.u_s.bt_d\\[494\\]$_DFF_P_",
+          [
+            593.73,
+            987.525
+          ],
+          [
+            125.82,
+            5.535
+          ]
+        ],
+        [
+          482.40000000000003,
+          "u_bound.u_u_s_4N_u_lp_u_xg.u_s.xw_d\\[20\\]$_DFF_P_",
+          "u_bound.u_bout_x_o0/q\\[21\\]$_DFF_P_",
+          "u_bound.u_u_s_4N_u_lp_u_xg.u_s.bt_d\\[511\\]$_DFF_P_",
+          [
+            606.69,
+            978.885
+          ],
+          [
+            132.3,
+            6.075
+          ]
+        ],
+        [
+          481.878,
+          "u_bound.u_u_s_4N_u_lp_u_xg.u_s.xw_d\\[14\\]$_DFF_P_",
+          "u_bound.u_bout_x_o0/q\\[15\\]$_DFF_P_",
+          "u_bound.u_u_s_4N_u_lp_u_xg.u_s.bt_d\\[505\\]$_DFF_P_",
+          [
+            600.264,
+            981.855
+          ],
+          [
+            129.87,
+            6.615
+          ]
+        ],
+        [
+          481.176,
+          "u_bound.u_u_s_4N_u_lp_u_xg.u_s.xw_d\\[12\\]$_DFF_P_",
+          "u_bound.u_bout_x_o0/q\\[13\\]$_DFF_P_",
+          "u_bound.u_u_s_4N_u_lp_u_xg.u_s.bt_d\\[503\\]$_DFF_P_",
+          [
+            609.12,
+            972.9449999999999
+          ],
+          [
+            131.112,
+            7.425
+          ]
+        ],
+        [
+          480.366,
+          "u_bound.u_u_s_4N_u_lp_u_xg.u_s.xw_d\\[7\\]$_DFF_P_",
+          "u_bound.u_bout_x_o0/q\\[8\\]$_DFF_P_",
+          "u_bound.u_u_s_4N_u_lp_u_xg.u_s.bt_d\\[498\\]$_DFF_P_",
+          [
+            590.058,
+            986.4449999999999
+          ],
+          [
+            129.06,
+            6.345000000000001
+          ]
+        ]
+      ]
+    },
+    "t5_xout_two_banks": {
+      "dominated": true,
+      "report": {
+        "pair": [
+          [
+            520,
+            400
+          ],
+          [
+            400,
+            240
+          ]
+        ],
+        "up_min": 679.6590000000001,
+        "out_min": 508.645,
+        "mid_min": 280,
+        "up_with_half_banks": 715.6590000000001,
+        "out_with_half_banks": 544.645,
+        "mid_with_half_banks": 352,
+        "up_over_405": 1055,
+        "out_over_405": 451
+      },
+      "alternatives": [
+        {
+          "pair": [
+            [
+              520,
+              400
+            ],
+            [
+              400,
+              260
+            ]
+          ],
+          "up_min": 679.6590000000001,
+          "out_min": 528.645,
+          "mid_min": 260,
+          "up_with_half_banks": 715.6590000000001,
+          "out_with_half_banks": 564.645,
+          "mid_with_half_banks": 332,
+          "up_over_405": 1055,
+          "out_over_405": 546
+        },
+        {
+          "pair": [
+            [
+              520,
+              400
+            ],
+            [
+              400,
+              280
+            ]
+          ],
+          "up_min": 679.6590000000001,
+          "out_min": 548.645,
+          "mid_min": 240,
+          "up_with_half_banks": 715.6590000000001,
+          "out_with_half_banks": 584.645,
+          "mid_with_half_banks": 312,
+          "up_over_405": 1055,
+          "out_over_405": 636
+        },
+        {
+          "pair": [
+            [
+              520,
+              400
+            ],
+            [
+              420,
+              260
+            ]
+          ],
+          "up_min": 679.6590000000001,
+          "out_min": 548.645,
+          "mid_min": 240,
+          "up_with_half_banks": 715.6590000000001,
+          "out_with_half_banks": 584.645,
+          "mid_with_half_banks": 312,
+          "up_over_405": 1055,
+          "out_over_405": 636
+        },
+        {
+          "pair": [
+            [
+              520,
+              400
+            ],
+            [
+              400,
+              300
+            ]
+          ],
+          "up_min": 679.6590000000001,
+          "out_min": 568.645,
+          "mid_min": 220,
+          "up_with_half_banks": 715.6590000000001,
+          "out_with_half_banks": 604.645,
+          "mid_with_half_banks": 292,
+          "up_over_405": 1055,
+          "out_over_405": 727
+        },
+        {
+          "pair": [
+            [
+              520,
+              400
+            ],
+            [
+              420,
+              280
+            ]
+          ],
+          "up_min": 679.6590000000001,
+          "out_min": 568.645,
+          "mid_min": 220,
+          "up_with_half_banks": 715.6590000000001,
+          "out_with_half_banks": 604.645,
+          "mid_with_half_banks": 292,
+          "up_over_405": 1055,
+          "out_over_405": 727
+        },
+        {
+          "pair": [
+            [
+              520,
+              400
+            ],
+            [
+              440,
+              260
+            ]
+          ],
+          "up_min": 679.6590000000001,
+          "out_min": 568.645,
+          "mid_min": 220,
+          "up_with_half_banks": 715.6590000000001,
+          "out_with_half_banks": 604.645,
+          "mid_with_half_banks": 292,
+          "up_over_405": 1055,
+          "out_over_405": 727
+        }
+      ]
+    },
+    "t5_xout_2new": {
+      "min_max_stage_max_um_centre_only": 720.9290000000001,
+      "selected_center": [
+        [
+          420,
+          500
+        ],
+        [
+          190,
+          520
+        ]
+      ],
+      "legs": [
+        720.9290000000001,
+        250,
+        696.741
+      ],
+      "tested": 19187,
+      "physical_limits": "180um seat belt plus macro halo, fixed ODB source and target, ignores clock, routing, bit order; max 10um grid"
+    }
+  },
+  "script_source": "epyc10:/srv/opentallas-scratch2/claude/S81-DSDVDENS-CL1130/xcensus-1201"
+}
