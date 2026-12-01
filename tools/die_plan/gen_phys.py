@@ -67,6 +67,34 @@ def cts_ndr_lines(env=None):
 STN_REACH_KNOBS = ("OT_STNREACH_HARD_UM", "OT_STNREACH_SOLVE_FRAC", "OT_STNREACH_LEVEL_UM", "OT_STNREACH_REPAIR_ROUNDS")
 
 
+LOOP_STRIP_HOOK = """# KVT-LOOPSTRIP: repair buffers stranded by the passes above (loop_strip.tcl, OT_LOOP_STRIP=0 = off); DPL follows
+source /work/loop_strip.tcl
+ot_loop_strip preplace
+"""
+
+
+# default-on dies of the two stranded-repeater steps: where they are measured (kv3_pve / kv3_hg replays 12-01).  Another die turns
+# them on with the gen env (OT_LOOP_STRIP=1, OT_STAGEBAL_UNCHAIN_TREE=1) and joins this list after its TOOL-AB comparison.
+LOOP_STRIP_DIES = ("qwen_kvsys",)
+
+
+def install_loop_strip(kd, die):
+    """loop_strip.tcl (die in LOOP_STRIP_DIES or gen env OT_LOOP_STRIP=1): its pre-DPL call at the END of face_flops_release.tcl
+    (after dly_spread / releases, before DPL and the post-place TT measure); tt_setup_repair.tcl sources the same file before the
+    post-CTS TT setup repair.  A default die also turns the stage balancer's fan-out tree unchain on.  Other dies: kit unchanged."""
+    default = die in LOOP_STRIP_DIES
+    mk = kd / "config.mk"
+    if default and mk.is_file() and "OT_STAGEBAL_UNCHAIN_TREE" not in mk.read_text():
+        mk.write_text(mk.read_text().rstrip("\n") + "\nexport OT_STAGEBAL_UNCHAIN_TREE = 1\n")
+    env = os.environ.get("OT_LOOP_STRIP", "").strip()
+    if env == "0" or (not env and not default):
+        return
+    shutil.copyfile(Path(__file__).with_name("loop_strip.tcl"), kd / "loop_strip.tcl")
+    hook = kd / "face_flops_release.tcl"
+    if hook.is_file() and "ot_loop_strip preplace" not in hook.read_text():
+        hook.write_text(hook.read_text().rstrip("\n") + "\n" + LOOP_STRIP_HOOK)
+
+
 def install_stn_reach(kd):
     """TOOLPLACE-BOUNDED 11-29 (OWNER: hops guaranteed within reach, as an algorithm; stn_reach.py / stn_reach.tcl).  Every
     OT_TOOLPLACE=1 kit gets the post-detailed-place hop-length check (report: RESULTS_DIR/stn_reach_check.json, advisory).
@@ -9775,6 +9803,7 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
                 raise ValueError(f"{tn}: scalar hold pads conflict with the post-detail-place hook")
             for line in scalar_hold_pads.install(P, tn, kd):
                 config.write(line + "\n")
+    install_loop_strip(kd, P.name)      # KVT-LOOPSTRIP: LAST release-hook step, after every pass that moves cells
     (kd / "clock_binding.json").write_text(json.dumps(dict(type=tn, insertion_ps=dict(tt=ib["tt"], ff=ib["ff"]),
                                                            insertion_tol_ps=ib["tol"], basis=ib["basis"],
                                                            parent_early_tap_ps=ib["early_tap_ps"],

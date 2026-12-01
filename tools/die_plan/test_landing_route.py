@@ -146,3 +146,58 @@ def test_monitor_route_uses_segments_and_exact_fixed_access_sites(monkeypatch):
     assert all(f'PIN {bus}_{suffix}' in lef for bus in ('ready', 'fault', 'clk') for suffix in ('i', 'o'))
     with pytest.raises(ValueError, match='actual mapped and clocked relay cells'):
         sta_landing_top.apply('', network, None)
+
+
+def provider_fixture(monkeypatch):
+    uses = [dict(part='b', pin='cland_tstart_in', net='pst_b'),
+            dict(part='a', pin='rst_start_raw_0', net='wr_a__rst_start_raw_0')]
+    p = fixture(monkeypatch, [edge('one', 'a', 'b')], uses)
+    p.types['src']['clock']['landing_contract']['pins'].append(
+        dict(name='rst_start_raw_0', dir='out', kind='ctl', layer='M7', xy_um=[10, 0]))
+    p.types['dst']['clock']['landing_contract']['pins'].append(
+        dict(name='cland_tstart_in', dir='in', kind='ctl', layer='M7', xy_um=[120, 0]))
+    p.ptype = lambda n: p.types[p.parts[n]['type']]
+    p.to_die = lambda n, q: q
+    import start_provider_plan as SP
+    stage = dict(region='st:h', node_cell='b0', node_xy_um=[20, 0], clock_port='t_st_h__clk', module='m', flops=8,
+                 parent=None, root=True, id='h', rect_um=[20, 0, 28.64, 0.27],
+                 reset_source=dict(part='a', port='rst_start_raw_0'))
+    kid = dict(stage, id='h_0', region='st:h0', parent='st:h', root=False, flops=4, rect_um=[60, 0, 64.32, 0.27])
+    raw = dict(clock=dict(landing_network=p.clock['landing_network']))
+    doc = dict(schema='ot_start_stages/1', stages=[stage, kid], die_inputs=[],
+               die_outputs=[dict(port='st:h0->b', dst_part='b', net='pst_b', stage='h_0')])
+    monkeypatch.setattr(SP.S, 'Plan', lambda r: p)
+    out = SP.materialize(raw, doc)
+    return p, out['clock']['landing_network']['start_tree']['provider']
+
+
+def test_emitted_start_provider_turns_every_boundary_into_an_internal_net(monkeypatch):
+    import die_trial as DT
+    p, provider = provider_fixture(monkeypatch)
+    p.name = 't'; p.ports = {}
+    monkeypatch.setattr(DT, 'standin_module_names', lambda p: {tn: 'm_' + tn for tn in p.types})
+    p.clock['landing_network']['start_tree']['provider'] = provider
+    n = landing_route.network(p)
+    assert n['provisional'] == [] and n['boundary_inputs'] == [] and n['start_edges'] == 4
+    a = n['start_anchors']
+    assert a['u_st_h']['bindings']['rst_i'] == a['u_st_h_0']['bindings']['rst_i'] == n['bindings']['a']['rst_start_raw_0']
+    assert a['u_st_h']['bindings']['start_o'] == a['u_st_h_0']['bindings']['start_i']
+    assert a['u_st_h_0']['bindings']['start_o'] == n['bindings']['b']['cland_tstart_in']
+    v, _ = DT.route_netlist(p, {tn: {} for tn in p.types}, landing_infra=True)
+    assert 'input pst_b' not in v and v.count('ot_landing_start_route_') == 2
+    lef = landing_route.start_route_lef(a.values())
+    assert 'MACRO ot_landing_start_route_160s' in lef and 'MACRO ot_landing_start_route_80s' in lef
+
+
+@pytest.mark.parametrize('mutant', ['drop_use_edge', 'drop_reset', 'reach'])
+def test_incomplete_start_provider_is_refused(monkeypatch, mutant):
+    p, provider = provider_fixture(monkeypatch)
+    if mutant == 'drop_use_edge':
+        provider['edges'] = [e for e in provider['edges'] if e.get('pin') != 'cland_tstart_in']
+    if mutant == 'drop_reset':
+        provider['edges'] = [e for e in provider['edges'] if e.get('signal') != 'reset']
+    if mutant == 'reach':
+        provider['nodes'][1]['rect_um'][:] = [600, 0, 604.32, 0.27]
+    p.clock['landing_network']['start_tree']['provider'] = provider
+    with pytest.raises(ValueError, match='valid START provider'):
+        landing_route.network(p)

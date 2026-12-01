@@ -183,7 +183,7 @@ def test_tcl_scales_layer_c_only_on_the_grt_basis_and_repairs_design_on_request(
     i = t.index("global_route -start_incremental -allow_congestion")
     assert i < t.index("repair_design -verbose") < t.index("ot_bounded_repair tt_setup_repair") < t.index("global_route -end_incremental")      # the chunk proc (repair_timing) runs between them
     assert "repair_timing -setup -setup_margin" in t.split("proc ::ot_tt_chunk")[1].split("proc ::ot_tt_measure")[0]
-    assert "if {$w0 < $mg || $ot_tt_design || ($ot_ms && $ot_ms_h0 < $ot_ms_hm)}" in t
+    assert "if {$w0 < $mg || $ot_tt_design || $ot_ls || ($ot_ms && $ot_ms_h0 < $ot_ms_hm)}" in t
 
 
 def _bounded_tcl(script, env=None, delay_ms=0):

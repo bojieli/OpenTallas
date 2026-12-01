@@ -355,6 +355,60 @@ proc ds_atpl {pts f} {
   return [lindex $pts end]
 }
 # the whole pass is one proc: a kit hook shares the global namespace of face_flops_release.tcl, so its loop variables stay local
+# FIXED-REPEATER ANCHOR (KVT-LOOPSTRIP 12-01): a repeater of a hop that cannot move (a plan-sited hop latch u_fl_*, a FIRM cell)
+# is an end point for its neighbours.  They were placed at their fraction of the whole source -> stage route as if it could
+# move too (kv3_pve u_fl_pd2_*: latch 4 um from its repeater after GPL, the repeater put 170 um behind the latch, 800 um of
+# repair buffers round it, -50.6 ps).  bs = {depth inst} rows of the hop from point a to point b; back = 1 when the depth counts
+# backwards from b.  -> {} when every repeater moves (the hop is placed as before), else rows {inst from to fraction}.
+proc ds_split {bs a b back} {
+  set md 0; foreach x $bs { set md [expr {max($md, [lindex $x 0])}] }
+  set anch {}
+  foreach x $bs {
+    lassign $x d bi
+    if {![ds_movable $bi]} { lappend anch [list [expr {$back ? $md - $d : $d}] [ds_ctr [$bi getBBox]]] }
+  }
+  if {![llength $anch]} { return {} }
+  set anch [linsert [lsort -integer -index 0 $anch] 0 [list -1 $a]]
+  lappend anch [list [expr {$md + 1}] $b]
+  set out {}
+  foreach x $bs {
+    lassign $x d bi
+    if {![ds_movable $bi]} continue
+    set p [expr {$back ? $md - $d : $d}]
+    set lo {}; set hi {}
+    foreach an $anch {
+      if {[lindex $an 0] < $p} { set lo $an } elseif {[lindex $an 0] > $p} { set hi $an; break }
+    }
+    lappend out [list $bi [lindex $lo 1] [lindex $hi 1] [expr {double($p - [lindex $lo 0]) / ([lindex $hi 0] - [lindex $lo 0])}]]
+  }
+  return $out
+}
+# route between two placed cells of one hop: an L that clears the macros as it stands; else the street / maze route, but never a
+# detour longer than OT_DLY_SPREAD_JUMP_UM over the direct distance ({} = the repeater keeps its GPL site).  ds_route first pushes
+# an end out of a macro HALO (made for load centroids): for a latch and a flop standing 0.5 um inside the halo of a hard core
+# beside them (kv3_pve u_fl_pd2_*, x 676 against a core edge at 685) it routed a 165 um hop 400 um round the street.
+proc ds_seg_route {a b} {
+  global ds_jump ds_dbu
+  lassign $a ax ay; lassign $b bx by
+  foreach l [list [list $a [list $bx $ay] $b] [list $a [list $ax $by] $b]] { if {[ds_pok $l]} { return $l } }
+  set rt [ds_route $a $b]
+  if {$rt eq {} || [ds_plen $rt] > [ds_md $a $b] + max($ds_jump, 100 * $ds_dbu)} { return {} }
+  return $rt
+}
+# place the rows of ds_split on the route between their own end points; -> repeaters moved.  detour >= 0: only a repeater whose
+# detour off its own segment is larger (REPEATER ANCHOR form).
+proc ds_split_put {rows detour} {
+  set n 0
+  foreach r $rows {
+    lassign $r bi a b f
+    if {$detour >= 0} { set c [ds_ctr [$bi getBBox]]; if {[ds_md $a $c] + [ds_md $c $b] - [ds_md $a $b] <= $detour} continue }
+    set rt [ds_seg_route $a $b]
+    if {$rt eq {}} { incr ::ds_noroute; continue }
+    lassign [ds_atpl $rt $f] x y
+    ds_put $bi $x $y; incr n
+  }
+  return $n
+}
 # REPEATER ANCHOR: repeaters of hop j (0 = before the head, backwards; j >= 1 after stage j) of a chain that keeps its stage sites
 proc ds_repfix {P hb segb n} {
   global ds_rdet ds_nrep
@@ -362,6 +416,8 @@ proc ds_repfix {P hb segb n} {
     if {$j == 0} { set bs {}; set k 0; foreach b $hb { lappend bs [list $k $b]; incr k } } else { set bs [lindex $segb [expr {$j-1}]] }
     if {![llength $bs]} continue
     set a [lindex $P $j]; set b [lindex $P [expr {$j+1}]]
+    set sp [ds_split $bs $a $b [expr {$j == 0}]]
+    if {[llength $sp]} { incr ds_nrep [ds_split_put $sp $ds_rdet]; continue }
     set md 0; foreach x $bs { set md [expr {max($md, [lindex $x 0])}] }
     set rt {}
     foreach x $bs {
@@ -505,6 +561,8 @@ dict for {nm head} $ds_cand {
       if {$j == 0} { set bs {}; set k 0; foreach b $hb { lappend bs [list $k $b]; incr k } } else { set bs [lindex $segb [expr {$j-1}]] }
       if {![llength $bs]} continue
       lassign [lindex $runs [dict get $hoprun $j]] k0 k1 rt
+      set sp [ds_split $bs [lindex $P $j] [lindex $P [expr {$j+1}]] [expr {$j == 0}]]
+      if {[llength $sp]} { ds_split_put $sp -1; continue }
       set md 0; foreach b $bs { set md [expr {max($md, [lindex $b 0])}] }
       foreach b $bs {
         lassign $b d bi

@@ -28,6 +28,7 @@ def test_abstract_native_outputs_and_route_are_consistent():
   before,stats=DT.abstract_lef(p,tn)
   after,_=DT.abstract_lef(p,tn,reset_infra=True)
   bits[tn]={}
+  for bus,bit,*_ in DT.gen_phys.type_pins(p,tn):bits[tn][bus]=max(bits[tn].get(bus,0),bit+1)
   for pin in RR.scalar_pins(p,tn):
    assert f"PIN {pin['name']}" not in before
    assert f"PIN {pin['name']}\n    DIRECTION OUTPUT ;\n    USE SIGNAL" in after
@@ -83,3 +84,47 @@ def test_virtual_root_source_and_reach_mutants_fail(mutant):
  if mutant=='long_hop':c['nodes'][0]['rect_um'][0]+=500;c['nodes'][0]['rect_um'][2]+=500
  if mutant=='no_provider':c=None
  assert RR.check_provider_root(p,s,c)['errors']
+
+
+def test_declared_die_reset_relays_are_in_the_route_target(monkeypatch):
+ p=plan();w=copy.deepcopy(RT.wf_plan(p));child=next(n for n,r in w['parts'].items() if r['parent'] is not None)
+ w['parts'][child]['die_relays']=2;p.reset['die_relays']={child:dict(sites_um=[[100.0,100.0],[300.0,100.0]])}
+ monkeypatch.setattr(RT,'wf_plan',lambda P:w)
+ n=RR.network(p);r=n['die_relays'];a,b=(r[f'u_rstw_rl_{child}_{i}']['bindings'] for i in (1,2))
+ parent,pin=w['parts'][child]['source'].rsplit('.',1)
+ assert a['d']==n['bindings'][parent][pin] and a['q']==b['d'] and n['bindings'][child]['arst_n']==b['q']
+ bits={tn:{} for tn in p.types}
+ for tn in p.types:
+  for bus,bit,*_ in DT.gen_phys.type_pins(p,tn):bits[tn][bus]=max(bits[tn].get(bus,0),bit+1)
+ v,_=DT.route_netlist(p,bits,reset_infra=True)
+ assert v.count('ot_reset_relay_route u_rstw_rl_')==2 and 'MACRO ot_reset_relay_route' in RR.relay_lef()
+ p.reset['die_relays'][child]['sites_um'].pop()
+ with pytest.raises(ValueError,match='sites'):RR.network(p)
+
+
+def test_start_broadcast_is_wired_like_the_die_top():
+ raw=json.loads((HERE/'examples/tiny_plan.json').read_text());raw.setdefault('reset',{}).update(release='wavefront',start='broadcast')
+ p=S.Plan(raw);n=RR.network(p);_,sin,souts=RT.wf_die_start(p)
+ for part,net in sin.items():
+  if net!='start':assert n['bindings'][part]['start_i']==net
+ for part,d in souts.items():
+  for pin,wire in d.items():
+   assert n['bindings'][part][pin]==wire
+   assert f"PIN {pin}\n    DIRECTION OUTPUT" in DT.abstract_lef(p,p.parts[part]['type'],reset_infra=True)[0]
+ assert souts and 'start_i' not in n['bindings'][n['root']]
+
+
+def test_reset_spine_pins_take_their_connections_from_the_bound_top():
+ import abut_netlist as AN
+ p=plan();a,b=sorted(p.parts)[:2];ta,tb=p.parts[a]['type'],p.parts[b]['type'];assert ta!=tb
+ p.types[ta]['reset_spine_pins']=[dict(name='rs_x_rst_n',width=1,layer='M7',sites_um=[[10.0,8.64]])]
+ p.types[tb]['reset_spine_pins']=[dict(name='ri_x_rst_n',width=2,layer='M7',sites_um=[[10.0,8.64],[27.0,8.64]])]
+ assert 'PIN ri_x_rst_n[1]\n    DIRECTION INPUT' in DT.abstract_lef(p,tb,reset_infra=True)[0]
+ insts={q for q in p.parts if p.parts[q]['type'] in (ta,tb)}
+ conns=['.rs_x_rst_n(x)' if q==a else ".ri_x_rst_n({1'b0, x})" if q==b else '' for q in sorted(p.parts)]
+ text='module t (); wire x; '+' '.join(f'M {DT.sv(q)} ({c});' for q,c in zip(sorted(p.parts),conns))+' endmodule'
+ out,wires,open_=DT.reset_spine_nets(p,AN.Top(text))
+ assert out[a]['rs_x_rst_n'][0]==out[b]['ri_x_rst_n'][0] and out[b]['ri_x_rst_n'][1].startswith('rsp_open_')
+ total=sum((1 if p.parts[q]['type']==ta else 2) for q in insts)
+ assert open_==total-2 and out[b]['ri_x_rst_n'][1] in wires
+ assert DT.reset_spine_nets(p,None)==({},[],total)

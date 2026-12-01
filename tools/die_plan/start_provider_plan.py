@@ -29,14 +29,78 @@ def pin_rect(P, part, name):
     return list(xy) + list(xy)
 
 
-def materialize(raw, stages):
+def declared_raw_exports(P):
+    """every declared registered raw reset export of the placed parts that is its own pin: [(part, port, rect, depth)];
+    depth = the part's reset release at the exporting raw relay (head_start_reset_exports formula)."""
+    import reset_tree as RT
+    offsets = RT.wf_plan(P)['parts']
+    out = []
+    for pn, p in sorted(P.parts.items()):
+        t = P.types[p['type']]
+        rows = [r for r in t.get('reset_start_raw_exports', []) if not r.get('existing_port')]
+        if not rows:
+            continue
+        tree = RT.for_type(P, p['type'])
+        relays = {r['name']: r for r in (RT.start_relays(tree) if tree.get('start') else tree['relays'])}
+        base = offsets[pn]['release'] - RT.release_clocks(tree) + RT.entry_stages(tree)
+        for r in rows:
+            relay = relays.get(r['instance'])
+            if relay is None or relay['q'] != r['net']:
+                raise ValueError(f"{pn}.{r['port']}: declared raw export differs from the type reset tree")
+            out.append((pn, r['port'], pin_rect(P, pn, r['port']), base + relay['depth']))
+    return out
+
+
+def rehome_reset(raw, stages, plan_path=None, reach=405.0):
+    """feed every stage's reset from the nearest DECLARED raw export of this plan (no type, pin or RTL change) and rewrite
+    landing_network.start_tree uses / open to exactly those feeds.  -> (plan, stage manifest, report).  The report is
+    geometry and reset release only; the root SETTLE guard (span + 4 <= settle) is checked, phase and timing are not."""
+    P = S.Plan(raw, plan_path)
+    exports = declared_raw_exports(P)
+    if not exports:
+        raise ValueError('plan declares no raw reset export')
+    out, doc = copy.deepcopy(raw), copy.deepcopy(stages)
+    chosen, over, hops, depth = {}, [], [], {}
+    for s in doc['stages']:
+        d, pn, port, rect, rel = min((hop(r, s['rect_um']), pn, port, r, rel) for pn, port, r, rel in exports)
+        net = 'wr_' + ''.join(c if c.isalnum() or c == '_' else '_' for c in pn) + '__' + port
+        chosen[pn, port] = net
+        s['reset_source'] = dict(part=pn, port=port, type=P.parts[pn]['type'], raw_release=rel)
+        s['reset_port'] = 'wrst_' + net[3:]
+        s['reset_hop_um'] = round(d, 3)
+        hops.append(d)
+        depth[s['id']] = rel
+        if d > reach + 1e-6:
+            over.append(dict(stage=s['id'], part=pn, port=port, hop_um=round(d, 3)))
+    roots = [s['id'] for s in doc['stages'] if s.get('root')]
+    span = max(depth.values()) - min(depth[r] for r in roots) if roots else max(depth.values()) - min(depth.values())
+    doc['reset_ports'] = {'wrst_' + n[3:]: dict(part=p, port=q) for (p, q), n in sorted(chosen.items())}
+    st = out['clock']['landing_network']['start_tree']
+    old = st.get('uses', [])
+    raw_ports = {(pn, port) for pn, port, _, _ in exports}
+    keep = [u for u in old if (u['part'], u['pin']) not in raw_ports]
+    st['uses'] = sorted(keep + [dict(part=p, pin=q, net=n) for (p, q), n in chosen.items()],
+                        key=lambda u: (u['part'], u['pin'], u['net']))
+    st['open'] = ([o for o in st.get('open', []) if (o['part'], o['pin']) not in raw_ports]
+                  + [dict(part=p, pin=q) for p, q in sorted(raw_ports - set(chosen))])
+    settle = int(doc.get('root_settle', 0) or 0)
+    report = dict(stages=len(doc['stages']), declared_exports=len(exports), exports_used=len(chosen),
+                  raw_uses_before=sum((u['part'], u['pin']) in raw_ports for u in old), raw_uses_after=len(chosen),
+                  uses_changed=len({(u['part'], u['pin']) for u in old} ^ {(u['part'], u['pin']) for u in st['uses']}),
+                  max_hop_um=round(max(hops), 3), over_reach=len(over), over_reach_rows=over[:50],
+                  raw_release_span=span, root_settle=settle, settle_guard_ok=bool(settle >= span + 4),
+                  phase_timing_qualified=False)
+    return out, doc, report
+
+
+def materialize(raw, stages, plan_path=None):
     out = copy.deepcopy(raw)
     st = out['clock']['landing_network']['start_tree']
     if 'provider' in st:
         raise ValueError('START provider already materialized; regenerate from the clean plan')
     if stages.get('schema') != 'ot_start_stages/1':
         raise ValueError('unknown START provider manifest')
-    P = S.Plan(out)
+    P = S.Plan(out, plan_path) if plan_path else S.Plan(out)
     by = {s['region']: s for s in stages['stages']}
     ids = {s['id']: s for s in stages['stages']}
     if len(by) != len(stages['stages']) or len(ids) != len(by):
@@ -68,6 +132,15 @@ def materialize(raw, stages):
             if node['parent'] == region:
                 edges.append(dict(signal='reset',net=e['net'],part=e.get('part',e.get('src_part')),pin='cland_raw_reset_out',
                     dst_stage=node['id'],src_rect_um=r,dst_rect_um=node['rect_um']))
+    # local raw-wavefront form (head_start_local_reset): each stage's reset comes from one registered raw export pin of a
+    # type relay; the die net is the declared START use on that pin (an export that already drives a landing net: existing)
+    uses={(u['part'],u['pin']):u['net'] for u in st.get('uses',[])}
+    for s in stages['stages']:
+        src=s.get('reset_source')
+        if not src:continue
+        key=(src['part'],src['port'])
+        edges.append(dict(signal='reset',part=key[0],pin=key[1],dst_stage=s['id'],src_rect_um=pin_rect(P,*key),
+            dst_rect_um=s['rect_um'],**(dict(net=uses[key]) if key in uses else dict(existing=True))))
     for e in edges:
         e.update(max_hop_um=405,source_registered=True,capture_registered=True)
     st['provider']=dict(form='emitted_start_stage_rows',nodes=nodes,edges=edges,
@@ -134,10 +207,11 @@ def check(P, contract):
                 if feed_region(by[e['dst_stage']])!=by[e['src_stage']]['region']:raise ValueError('START provider parent edge mismatch')
                 adj[e['src_stage']].append(e['dst_stage'])
             if 'part' in e:
-                if e['pin'] not in ('cland_tstart_in','cland_tstart_out','cland_raw_reset_out'):raise ValueError('invalid START boundary pin')
+                reset=e.get('signal')=='reset'          # a raw reset export pin of any declared name drives a stage
+                if not reset and e['pin'] not in ('cland_tstart_in','cland_tstart_out','cland_raw_reset_out'):raise ValueError('invalid START boundary pin')
                 r=pin_rect(P,e['part'],e['pin'])
                 if r!=(b if e['pin']=='cland_tstart_in' else a):raise ValueError('boundary pin geometry mismatch')
-                boundary.add((e['part'],e['pin'],e['net']))
+                if not e.get('existing'):boundary.add((e['part'],e['pin'],e['net']))
                 if e['pin']=='cland_tstart_out':seeds.add(e['dst_stage'])
             if not(e.get('source_registered') and e.get('capture_registered')):raise ValueError('unregistered START edge')
             if e.get('max_hop_um')!=405:raise ValueError('START reach contract must retain405um')
@@ -160,7 +234,14 @@ def check(P, contract):
 
 def main():
     ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('plan');ap.add_argument('stages');ap.add_argument('--out',required=True)
-    a=ap.parse_args();raw=materialize(json.load(open(a.plan)),json.load(open(a.stages)));result=check(S.Plan(raw),raw['clock']['landing_network']['start_tree']['provider'])
+    ap.add_argument('--rehome-reset',action='store_true',help='re-feed every stage reset from the nearest declared raw export of this plan and rewrite the START uses; writes OUT.stages.json + OUT.rehome.json')
+    a=ap.parse_args();path=Path(a.plan);raw=S.load(path);stages=json.load(open(a.stages))
+    if a.rehome_reset:
+        raw,stages,rep=rehome_reset(raw,stages,path)
+        Path(a.out).with_suffix('.stages.json').write_text(json.dumps(stages,indent=1))
+        Path(a.out).with_suffix('.rehome.json').write_text(json.dumps(rep,indent=1))
+        print(json.dumps({k:v for k,v in rep.items() if k!='over_reach_rows'}))
+    raw=materialize(raw,stages,path);result=check(S.Plan(raw,path),raw['clock']['landing_network']['start_tree']['provider'])
     Path(a.out).write_text(json.dumps(raw));Path(a.out).with_suffix('.provider.json').write_text(json.dumps(result,indent=1));print(json.dumps(result))
     return bool(result['errors'])
 

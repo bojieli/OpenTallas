@@ -167,10 +167,15 @@ def tree_sites(path, cell_um=None):
 
 
 def tree_native_origins(path):
-    """True for a physical-DME kit tree (meta.physical_dme): its 'sites' are native cell lower-left origins, the form
-    ctree.tcl places.  Reading them as cell centres shifts every window by half a cell (0.81 um): HEAD dme8 11-29, 13,343
-    die clock bodies outside their reserved seats while the self-check said 0 uncovered (C-RESERVE-SITE-ORIGIN)."""
-    return bool((json.loads(Path(path).read_text()).get("meta") or {}).get("physical_dme"))
+    """True when a tree's 'sites' are cell lower-left origins: a physical-DME tree (meta.physical_dme), a tree that says so
+    (meta.site_origin) and every die_trial KIT tree (node_buf): ctree.tcl places each site with place_inst -location, which
+    sets the lower-left corner (checked on OpenROAD 12-01).  Reading them as cell centres shifts every window by half a cell
+    (0.81 x 0.135 um): HEAD dme8 11-29, 13,343 die clock bodies outside their reserved seats while the self-check said 0
+    uncovered (C-RESERVE-SITE-ORIGIN); the non-DME KV / QC / S81 trees had the same error (CLKBAY 12-01).  Only a bare
+    sites file without either (stamped sites-only trees) keeps the centre convention."""
+    d = json.loads(Path(path).read_text())
+    meta = d.get("meta") or {}
+    return bool(meta.get("physical_dme") or meta.get("site_origin") == "lower-left" or "node_buf" in d)
 
 
 def apply_to_kit(P, kit_dir, windows_by_type, smod, dry_run=False, max_boxes=None):
