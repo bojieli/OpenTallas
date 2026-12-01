@@ -130,7 +130,13 @@ for bt in block.getBTerms():
                 add((bx.xMin(), bx.yMin(), bx.xMax(), bx.yMax()))
 
 
-def m8_free(r, gap=120):
+for ob in block.getObstructions():
+    bx = ob.getBBox()
+    if bx.getTechLayer() is not None and bx.getTechLayer().getName() == "M8":
+        add((bx.xMin(), bx.yMin(), bx.xMax(), bx.yMax()))
+
+
+def m8_free(r, gap=40):
     q = (r[0] - gap, r[1] - gap, r[2] + gap, r[3] + gap)
     for i in range(q[0] // G, q[2] // G + 1):
         for j in range(q[1] // G, q[3] // G + 1):
@@ -150,7 +156,7 @@ def pin_site(cx, cy):
     cands = []
     for ti in range(max(0, k - 40), min(len(tracks), k + 40)):
         ty = tracks[ti]
-        for dx in range(-3000, 3001, 200):
+        for dx in range(-6000, 6001, 200):
             cands.append((abs(ty - cy) + abs(dx), cx + dx, ty))
     for d, x, ty in sorted(cands):
         r = (x - 100, ty - 20, x + 100, ty + 20)
@@ -200,49 +206,34 @@ after = wire_hashes()
 changed = sorted(n for n in before if before[n] != after.get(n))
 unrouted = [n for n in new_nets if block.findNet(n).getWire() is None]
 
-# footprint of the router's access per new net, relative to its cell body
-foot = []
-shape = odb.dbShape()
-for name, (k, pin) in new_nets.items():
-    w = block.findNet(name).getWire()
-    if w is None:
-        continue
-    c = next(c for c in chosen if c["k"] == k)
-    x, y = c["bay"]
-    it = odb.dbWireShapeItr()
-    it.begin(w)
-    lay = collections.defaultdict(lambda: [10**9, 10**9, -10**9, -10**9])
-    while it.next(shape):
-        boxes = []
-        if shape.isVia():
-            v = shape.getVia() or shape.getTechVia()
-            px = shape.xMin(), shape.yMin(), shape.xMax(), shape.yMax()
-            for bx in v.getBoxes():
-                l = bx.getTechLayer()
-                if l is not None and l.getName().startswith("M"):
-                    cx, cy = (px[0] + px[2]) // 2, (px[1] + px[3]) // 2
-                    boxes.append((l.getName(), cx + bx.xMin(), cy + bx.yMin(), cx + bx.xMax(), cy + bx.yMax()))
-        elif shape.getTechLayer() is not None:
-            boxes.append((shape.getTechLayer().getName(), shape.xMin(), shape.yMin(), shape.xMax(), shape.yMax()))
-        for ln, a, b, cc, d in boxes:
-            e = lay[ln]
-            e[0], e[1], e[2], e[3] = min(e[0], a - x), min(e[1], b - y), max(e[2], cc - x), max(e[3], d - y)
-    foot.append(dict(net=name, k=k, pin=pin, layers={l: v for l, v in sorted(lay.items())}))
-
-design.evalTclString("filler_placement {DECAPx10_ASAP7_75t_R DECAPx6_ASAP7_75t_R DECAPx4_ASAP7_75t_R DECAPx2_ASAP7_75t_R DECAPx1_ASAP7_75t_R FILLERxp5_ASAP7_75t_R FILLER_ASAP7_75t_R}") \
-    if db.findMaster("DECAPx10_ASAP7_75t_R") else None
-design.writeDb(f"{OUT}/proof.odb")
-design.evalTclString(f"write_def {OUT}/proof.def")
-
 txt = open(f"{OUT}/drc.rpt").read() if os.path.exists(f"{OUT}/drc.rpt") else ""
-types = collections.Counter(re.findall(r"violation type: (.+)", txt))
-by_layer = collections.Counter((t.strip(), l) for t, l in re.findall(r"violation type: (.+?)\n(?:.*\n)??.*?on Layer (\S+)", txt))
-touch_new = sum(1 for blk in txt.split("violation type:")[1:] if "ot_die" in blk)
+blocks = txt.split("violation type:")[1:]
+types = collections.Counter(b.split("\n", 1)[0].strip() for b in blocks)
+layer = lambda b: (re.search(r"on Layer (\S+)", b) or [None, "?"])[1]
+by_layer = collections.Counter(f"{b.split(chr(10), 1)[0].strip()} / {layer(b)}" for b in blocks)
+
+
+def against_of(b):
+    """what a violation's die net collides with: block obstruction (die track reservation), block PG, block signal, die only"""
+    m = re.search(r"srcs:(.*)", b)
+    toks = re.findall(r"obstruction|inst|net:\S+", m.group(1) if m else "")
+    k = {"obstruction" if t == "obstruction" else "inst" if t == "inst" else
+         "PG" if t in ("net:VDD", "net:VSS") else "die" if t.startswith("net:ot_die") else "block-signal" for t in toks}
+    return "+".join(sorted(k - {"die"})) or "die-only"
+
+
+against = collections.Counter(against_of(b) for b in blocks)
 res = dict(design=block.getName(), cells=len(chosen), nets=len(new_nets), unrouted=unrouted, filler_removed=nvic,
            filler_removed_kinds=vic_kinds, max_snap_um=max(c["snap_um"] for c in chosen), landing_offset_max_um=max(land),
-           drc_total=sum(types.values()), drc_by_type=types, drc_by_type_layer={f"{a} / {b}": v for (a, b), v in by_layer.items()},
-           drc_naming_die_nets=touch_new, original_nets=len(before), original_nets_changed=len(changed), changed_sample=changed[:50],
-           seconds=int(time.time() - t0))
+           drc_total=len(blocks), drc_by_type=types, drc_by_type_layer=by_layer, drc_against=against,
+           drc_naming_die_nets=sum(1 for b in blocks if "ot_die" in b),
+           drc_below_m7=sum(1 for b in blocks if layer(b) in ("M1", "M2", "M3", "M4", "M5", "M6", "V1", "V2", "V3", "V4", "V5")),
+           cells_in_violations=len(set(re.findall(r"ot_die_[AY]_(\d+)", txt))), original_nets=len(before),
+           original_nets_changed=len(changed), changed_sample=changed[:50], seconds=int(time.time() - t0))
 json.dump(res, open(f"{OUT}/result.json", "w"), indent=1)
-json.dump(dict(chosen=chosen, footprint=foot), open(f"{OUT}/footprint.json", "w"))
-log("RESULT", json.dumps({k: res[k] for k in ("cells", "drc_total", "drc_naming_die_nets", "original_nets_changed", "filler_removed")}))
+json.dump(dict(chosen=chosen), open(f"{OUT}/chosen.json", "w"))
+log("RESULT", json.dumps({k: res[k] for k in ("cells", "drc_total", "drc_below_m7", "drc_naming_die_nets",
+                                                "original_nets_changed", "filler_removed")}))
+design.writeDb(f"{OUT}/proof.odb")
+design.evalTclString(f"write_def {OUT}/proof.def")
+log("saved")

@@ -138,3 +138,19 @@ def test_cli_and_load_maps(tmp_path):
     d = B.load_json(out / "t.json.gz")
     assert d["source"]["sha256"] == B.sha256_file(tmp_path / "t.def")
     assert d["criterion"]["name"] == "stack" and json.dumps(d)
+
+
+def test_routing_obstructions_count_and_placement_blockages_do_not(tmp_path):
+    make(tmp_path)
+    d = (tmp_path / "t.def").read_text().replace("END DESIGN", """BLOCKAGES 3 ;
+ - PLACEMENT RECT ( 0 0 ) ( 10800 270 ) ;
+ - LAYER M7 RECT ( 5400 0 ) ( 8000 270 ) ;
+ - LAYER M8 RECT ( 0 0 ) ( 10800 1080 ) ;
+END BLOCKAGES
+END DESIGN""")
+    (tmp_path / "t.def").write_text(d)
+    size, cls = B.read_lef_sizes([tmp_path / "x_sc7p5t.lef"])
+    m = B.BayMap(B.build_map(tmp_path / "t.def", "t", size, cls, {}, "stack"))
+    assert m.free(0, 0)                      # placement blockage and M8 reservation: not column blockers
+    assert not m.free(5832, 0)               # M7 obstruction under the whole body
+    assert m.d["stats"]["obstructions"] == 1

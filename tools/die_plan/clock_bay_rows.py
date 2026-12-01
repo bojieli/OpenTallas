@@ -57,19 +57,17 @@ def eligibility(plan_types, status):
 
 
 def to_ops(raw_plan, rows, row_name):
-    """rows {type: {'clock.reserved_sites_um': [...]}} -> plan_ops.v1 against the raw plan JSON"""
+    """rows {type: {'clock.reserved_sites_um': [...]}} -> plan_ops.v1 against the raw plan JSON.  row_gate applies replace
+    ops only: a type without the key gets its whole clock object replaced."""
     key = "partition_types" if "partition_types" in raw_plan else "types"
     ops = []
     for tn, v in sorted(rows.items()):
         new = v["clock.reserved_sites_um"]
-        ck = raw_plan[key][tn].get("clock")
-        path = f"/{key}/{tn}/clock/reserved_sites_um"
-        if ck is None:
-            ops.append(dict(op="add", path=f"/{key}/{tn}/clock", value=dict(reserved_sites_um=new)))
-        elif "reserved_sites_um" in ck:
-            ops.append(dict(op="replace", path=path, old=ck["reserved_sites_um"], value=new))
+        ck = raw_plan[key][tn]["clock"]
+        if "reserved_sites_um" in ck:
+            ops.append(dict(op="replace", path=f"/{key}/{tn}/clock/reserved_sites_um", old=ck["reserved_sites_um"], value=new))
         else:
-            ops.append(dict(op="add", path=path, value=new))
+            ops.append(dict(op="replace", path=f"/{key}/{tn}/clock", old=ck, value=dict(ck, reserved_sites_um=new)))
     return dict(schema="plan_ops.v1", row=row_name, class_id="C-DIECLOCK-BAY", ops=ops)
 
 
@@ -84,6 +82,22 @@ def apply_ops(raw_plan, ops):
             raise ValueError(f"{op['path']}: plan does not hold the row's old value")
         node[parts[-1]] = op["value"]
     return d
+
+
+def mirror_plan(plan, patched, root):
+    """a symlink mirror of the plan's repository tree in which only the plan file is the patched copy (the die tree is never
+    written; plan-relative and repository-relative sidecars resolve as in the tree) -> the mirrored plan path"""
+    plan = plan.resolve()
+    repo = next((p for p in plan.parents if p.name == "physical"), plan.parent).parent
+    src, dst = repo, root
+    for part in plan.relative_to(repo).parts:
+        dst.mkdir()
+        for item in src.iterdir():
+            if item.name != part:
+                (dst / item.name).symlink_to(item)
+        src, dst = src / part, dst / part
+    shutil.copy2(patched, dst)
+    return dst
 
 
 def main(argv=None):
@@ -157,20 +171,12 @@ def main(argv=None):
         copy_path = out / "plan_patched.json"
         copy_path.write_text(json.dumps(apply_ops(raw, both)))
         g0 = {}
-        for label, plan in (("base", None), ("patched", copy_path)):
-            tmp = Path(a.plan).resolve()
-            if plan is not None:
-                tmpdir = out / "g0tree"
-                tmpdir.mkdir()
-                for item in Path(a.plan).resolve().parent.iterdir():
-                    if item.name != Path(a.plan).name:
-                        (tmpdir / item.name).symlink_to(item)
-                tmp = tmpdir / Path(a.plan).name
-                shutil.copy2(plan, tmp)
-            r = subprocess.run([sys.executable, str(HERE / "check.py"), str(tmp), "--json-only", "--out", str(out / f"g0_{label}")],
-                               capture_output=True, text=True, timeout=1200)
-            errs = sorted(l for l in r.stdout.splitlines() if "ERROR" in l)
-            g0[label] = dict(rc=r.returncode, errors=len(errs))
+        patched = mirror_plan(Path(a.plan), copy_path, out / "mirror")
+        for label, plan, extra in (("base", Path(a.plan), []), ("patched", patched, ["--repo-root", str(out / "mirror")])):
+            r = subprocess.run([sys.executable, str(HERE / "check.py"), str(plan), "--quiet", "--out", str(out / f"g0_{label}"),
+                                *extra], capture_output=True, text=True, timeout=1800)
+            verdict = [l for l in r.stdout.splitlines() if l.startswith("G0 ")]
+            g0[label] = dict(rc=r.returncode, line=verdict[-1] if verdict else None)
             (out / f"g0_{label}.log").write_text(r.stdout + r.stderr)
         summary["g0"] = g0
     summary["verdict"] = "ROWS"

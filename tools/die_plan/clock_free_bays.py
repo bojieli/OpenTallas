@@ -11,8 +11,11 @@ FOOTPRINT ASSUMPTION (criterion "stack", the default; proof of the assumption is
   * die clock cell body 1.62 x 0.27 um (BUFx24 / CKINVDCx16 asap7 7.5T), lower-left on a placement site of one row;
   * "placement free": no non-filler standard cell, macro or tap cell under the body (FILLER* / DECAP* count as removable);
   * no block SIGNAL metal on M1 / M2 anywhere over the body (the cell's own M1 pins and the landing of its stack), and no
-    M1 / M2 PG stripe (followpin rails are the die cell's own supply and are not blockage).  DEF BLOCKAGES are the block
-    build's own constraints, not metal: ignored;
+    M1 / M2 PG stripe (followpin rails are the die cell's own supply and are not blockage).  DEF PLACEMENT blockages are
+    the block build's own constraints and are ignored; routing OBSTRUCTIONS (BLOCKAGES - LAYER) on M2-M7 count as metal
+    (signed views carry die-reserved tracks that way).  M1 obstructions and M8 / M9 ones (die-owned track reservations:
+    the landing picks a free die track) are not column blockers.  GIVE THE DATABASE (--odb): a kit's 6_final.def may not
+    carry the database's obstructions (hd_tile: 9,157 in the ODB, none in the DEF);
   * at least COLUMNS (2: input pin A and output pin Y) non-overlapping via-stack columns of COL_W x COL_H (0.162 x 0.180 um)
     inside the body that hold no block signal metal on M1-M8 and no PG metal on M3-M7.
   Other criteria: "place" (placement only), "low" (placement + M1/M2), "full" (placement + nothing on M1-M8 over the body).
@@ -133,7 +136,7 @@ class Occupancy:
         self.size, self.cls, self.vias = size, cls, dict(vias)
         self.M = None
         self.rows, self.die = [], None
-        self.missing, self.unknown_vias, self.stats = {}, {}, dict(cells=0, fillers=0, macros=0, tapcells=0, segments=0, vias=0)
+        self.missing, self.unknown_vias, self.stats = {}, {}, dict(cells=0, fillers=0, macros=0, tapcells=0, segments=0, vias=0, obstructions=0)
         self.rules = {}
 
     def mark(self, x0, y0, x1, y1, bit):
@@ -297,6 +300,17 @@ class Occupancy:
                         w, h = nc * cx + (nc - 1) * sx + 2 * ex, nr * cy + (nr - 1) * sy + 2 * ey
                         rs.append((l, -(w // 2), -(h // 2), w - w // 2, h - h // 2))
                 self.vias[name] = rs
+                buf = ""
+            elif sec == "BLOCKAGES":
+                buf += " " + s
+                if not s.endswith(";"):
+                    continue
+                m = re.search(r"-\s+LAYER\s+(M\d)\b", buf)
+                if m and m.group(1) not in ("M1", "M8", "M9"):
+                    bit = SUP if m.group(1) != "M2" else S12
+                    for g in re.finditer(r"RECT\s*\(\s*(-?\d+)\s+(-?\d+)\s*\)\s*\(\s*(-?\d+)\s+(-?\d+)\s*\)", buf):
+                        self.mark(*(int(v) for v in g.groups()), bit)
+                    self.stats["obstructions"] += 1
                 buf = ""
             elif sec == "PINS":
                 buf += " " + s
