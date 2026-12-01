@@ -950,12 +950,16 @@ def gate(a):
         done("NOT", "whole copy-on-write gate requires a complete die LAT receipt with zero unobserved lanes")
     shutil.copy2(plan, out / "plan.json")
     R["plan"]["copy"] = str(out / "plan.json")
+    copies = [out / "plan.json"]
     R["tree_deleted"] = not a.keep_tree
     if not a.keep_tree and not getattr(a, "cow", False) and (out / "bind").is_dir():
         # the fork / launch tree are deleted below: re-point the bind output's recorded paths so a bound PRE can still run (P-RUNTIME-MANIFEST)
         gone = [str(L)] + ([] if a.keep_fork else [str(tree)])
         R["bind_paths"] = relocate_bind_paths(out / "bind", gone, src, out / "bind_inputs")
+        if (out / "bind_inputs" / prel).is_file():
+            copies.append(out / "bind_inputs" / prel)
         print(f"row_gate: bind paths re-pointed off the deleted fork: {R['bind_paths']}", flush=True)
+    R["plan"]["inputs_carried"] = carry_plan_inputs(plan, copies)
     rc = finish()                                         # ROW-READY first: the 50 GB fork delete is not on the reader's path
     add_report(fa, out, R.get("ledger_file"))             # the report-only run still reads the launch tree: wait here, after the verdict
     if not a.keep_tree and not getattr(a, "cow", False):
@@ -1007,6 +1011,36 @@ def relocate_bind_paths(bind_dir, roots, src, keep_dir):
                 os.replace(tmp, f)
     stat["rewritten"] = sum(1 for k, v in memo.items() if k != v)
     return stat
+
+
+def carry_plan_inputs(plan, copies):
+    """A plan copy outlives the fork it was composed in, so its plan-relative inputs (clock.spine.feed / region_map tables, any
+    other relative table named in the JSON) travel beside every copy: a private generation on out/plan.json otherwise stops at
+    "count frame files not found" (QC-R3-CBQ11 11-30).  Each file is looked up as the readers do (beside the plan, then one
+    level up) and written at COPY.parent/REL.  Returns the relative paths carried."""
+    plan = Path(plan)
+    rels, todo = set(), [json.loads(plan.read_text())]
+    while todo:
+        v = todo.pop()
+        if isinstance(v, dict):
+            todo.extend(v.values())
+        elif isinstance(v, list):
+            todo.extend(v)
+        elif (isinstance(v, str) and v.endswith((".json", ".json.gz", ".tsv", ".csv")) and len(v) < 512
+              and not v.startswith("/") and "\n" not in v and ".." not in Path(v).parts):
+            rels.add(v)
+    carried = []
+    for rel in sorted(rels):
+        src = next((c for c in (plan.parent / rel, plan.parent.parent / rel) if c.is_file()), None)
+        if src is None:
+            continue
+        for copy in copies:
+            dst = Path(copy).parent / rel
+            if not dst.exists():
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(src, dst)
+        carried.append(rel)
+    return carried
 
 
 def row_bind_scope(types, base, candidate):
