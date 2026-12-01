@@ -36,7 +36,12 @@
 // buffers).  One regional root (6,999 sinks < 15k) makes those hops ordinary same-tree paths; the neighbour skew budget
 // stays where it belongs, at the registered face pins (PINCAP captures / ESPIN launches) against the die's neighbours.
 // Inner modules keep their own clock names, all driven by ck: same cycles, bit-identical (benches already drove one ck).
-module qkd_host_pc_slice_die #(parameter integer MUT=0,parameter integer PINCAP=1,parameter integer ESPIN=1)(
+module qkd_host_pc_slice_die #(parameter integer MUT=0,parameter integer PINCAP=1,parameter integer ESPIN=1,
+`ifdef OT_KV_PC_HOST_RELEASE20
+ parameter integer HOST_RST_RELEASE_COPIES=20)(
+`else
+ parameter integer HOST_RST_RELEASE_COPIES=0)(
+`endif
  input wire ck,
  input wire host_rst_n,hbm_rst_n,
  input wire[4:0]lpc,
@@ -63,7 +68,21 @@ module qkd_host_pc_slice_die #(parameter integer MUT=0,parameter integer PINCAP=
  (* keep = "true" *) reg[31:0]sdi_q,soi_q,sfi_q;
  always @(posedge ck_station) ski_q<=ski;
  always @(posedge ck_boot)begin sdi_q<=sdi;soi_q<=soi;sfi_q<=sfi;end
- wire host_r=PINCAP?host_rn:host_rst_n, hbm_r=PINCAP?hbm_rn:hbm_rst_n;
+ wire host_r;
+ wire hbm_r=PINCAP?hbm_rn:hbm_rst_n;
+ // All consumers retain the assertion edge of the face capture. Deassertion
+ // moves by exactly one edge, with identical release copies for stock splitting.
+ generate if (PINCAP && HOST_RST_RELEASE_COPIES > 0) begin : g_host_release
+  (* keep = "true" *) reg [HOST_RST_RELEASE_COPIES-1:0] host_release__ot_rlv;
+  for (genvar release_index=0; release_index<HOST_RST_RELEASE_COPIES; release_index=release_index+1) begin : g_copy
+   always @(posedge ck_station or negedge host_rn)
+    if (!host_rn) host_release__ot_rlv[release_index] <= 1'b0;
+    else host_release__ot_rlv[release_index] <= 1'b1;
+  end
+  assign host_r=host_release__ot_rlv[0];
+ end else begin : g_original_host_release
+  assign host_r=PINCAP?host_rn:host_rst_n;
+ end endgenerate
  wire[260:0]er_s=(PINCAP&&MUT!=3)?ctrl_er_q:ctrl_er;
  wire cv_s=PINCAP?cmp_v_q:ctrl_completion_v, cw_s=PINCAP?cmp_we_q:ctrl_completion_we;
  wire[31:0]ski_s=PINCAP?ski_q:ski, sdi_s=PINCAP?sdi_q:sdi, soi_s=PINCAP?soi_q:soi, sfi_s=PINCAP?sfi_q:sfi;
