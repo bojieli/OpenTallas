@@ -281,8 +281,7 @@
    "hold_items": {
     "kv3_hub_C": "KV-HUB private route kit (rt 428d73d41b45) live for this type: no wave duplicate (KV-HUB request 12-01 00:10); release on its place verdict. owner=KV-INT-R4 eta=2026-12-01 03:00",
     "kv3_hub_Wo": "KV-HUB private route kit (rt 428d73d41b45) live for this type: no wave duplicate (KV-HUB request 12-01 00:10); release on its place verdict. owner=KV-INT-R4 eta=2026-12-01 03:00",
-    "kv3_hub_Ei": "KV-HUB private route kit (rt 428d73d41b45) live for this type: no wave duplicate (KV-HUB request 12-01 00:10); release on its place verdict. owner=KV-INT-R4 eta=2026-12-01 03:00",
-    "kv3_pv_v4n": "KV-HUB private route kit (rt 428d73d41b45) live for this type: no wave duplicate (KV-HUB request 12-01 00:10); release on its place verdict. owner=KV-INT-R4 eta=2026-12-01 03:00"
+    "kv3_hub_Ei": "KV-HUB private route kit (rt 428d73d41b45) live for this type: no wave duplicate (KV-HUB request 12-01 00:10); release on its place verdict. owner=KV-INT-R4 eta=2026-12-01 03:00"
    },
    "work_root": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave",
    "retry_fix": {
