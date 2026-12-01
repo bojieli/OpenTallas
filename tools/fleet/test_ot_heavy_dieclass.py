@@ -119,12 +119,21 @@ class DieShim(unittest.TestCase):
         e.update(env)
         return subprocess.run([str(self.sh), *a], capture_output=True, text=True, env=e).stdout.split("\n")[:-1]
 
-    def test_die_container_uncapped_minus_1000(self):
+    def test_die_container_capped_at_admitted_peak_minus_999(self):
         for prio in ("die", "plan"):
-            out = self.run_env("run", "--memory", "64g", "img", "x", OT_HEAVY_PRIO=prio)
-            self.assertIn("--oom-score-adj=-1000", out, prio)
+            out = self.run_env("run", "img", "x", OT_HEAVY_PRIO=prio)                       # no cap exported: the declaration
+            self.assertIn("--oom-score-adj=-999", out, prio)
             self.assertIn("--cpu-shares=17600", out, prio)
-            self.assertFalse(any(x.startswith("--memory") or x == "64g" for x in out), out)
+            self.assertIn("--memory=12g", out, out)
+            self.assertIn("--memory-swap=12g", out, out)
+            out = self.run_env("run", "--memory", "900g", "--oom-score-adj", "-1000", "img", "x", OT_HEAVY_PRIO=prio, OT_HEAVY_DIE_CAP_GB="192")
+            self.assertEqual(out[out.index("--memory") + 1], "192g", out)                  # a larger request is lowered to the cap
+            self.assertIn("--memory-swap=192g", out, out)
+            self.assertNotIn("-1000", out)
+
+    def test_type_container_ignores_die_cap(self):
+        out = self.run_env("run", "img", "x", OT_HEAVY_DIE_CAP_GB="192")
+        self.assertIn("--memory=12g", out)
 
     def test_type_container_takes_job_adj(self):
         out = self.run_env("run", "img", "x", OT_HEAVY_OOM_ADJ="500")
@@ -172,3 +181,12 @@ def test_script_that_runs_a_die_level_tool_is_die_class(tmp_path):
     assert R.die_like(["bash", str(pre)], str(tmp_path)) and R.die_like(["bash", str(bnd)], str(tmp_path))
     assert not R.die_like(["bash", str(kit)], str(tmp_path)) and not R.die_like(["bash", str(krt)], str(tmp_path))
     assert not R.script_die_level(["python3", str(pre)]) and not R.script_die_level(["bash", str(tmp_path / "missing.sh")])
+
+
+def test_die_cap_is_the_measured_admitted_peak():
+    hist = {"run.sh:bind": [40.0, 260.0], "ot-heavy-exit:x": [900.0]}
+    assert R.die_cap(48, "run.sh:new", hist, floor=192, total=1007) == 192          # unmeasured: the floor
+    assert R.die_cap(240, "run.sh:new", hist, floor=192, total=1007) == 240         # a larger declaration is kept
+    assert R.die_cap(96, "run.sh:bind", hist, floor=192, total=1007) == 325         # 1.25 x the completed peak: admitted larger
+    assert R.die_cap(150, "ot-heavy-exit:x", hist, floor=192, total=1007) == 192    # generic wrapper class: no measurement
+    assert R.die_cap(2000, "?", hist, floor=192, total=1007) == 943                 # never above RAM - 64

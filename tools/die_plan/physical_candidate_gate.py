@@ -178,7 +178,7 @@ def main():
         (args.out / "admission.json").write_text(json.dumps(receipt, indent=2) + "\n")
         if args.run and ops:
             latest_wave = subprocess.check_output(
-                ["ssh", "-o", "BatchMode=yes", args.hub, "cat ~/coord/autopilot/kit_wave.json"]
+                ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=20", args.hub, "cat ~/coord/autopilot/kit_wave.json"]
             )
             latest = json.loads(latest_wave)["dies"][args.die]
             require(latest == record and current_sha(args.rt_root) == runtime,
