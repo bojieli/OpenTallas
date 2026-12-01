@@ -372,3 +372,13 @@ def test_eco2_runs_in_the_kit_image_and_signs_off_in_stock(tmp_path, so_tools, m
     assert str(by["clk"][3]) == orp and str(by["abstract"][7]) == orp
     so = [str(x) for x in by["signoff"]]
     assert so[so.index("--image") + 1] == EL.IMAGE
+
+
+def test_vt_kit_appends_fillers_and_flop_libraries_once(tmp_path):
+    cfg = tmp_path / "config.mk"
+    cfg.write_text("export TC_NLDM_LIB_FILES = /work/nomcap/x\n")
+    assert X.vt_kit(tmp_path, "") is False
+    assert X.vt_kit(tmp_path, "lvt+slvt") is True
+    t = cfg.read_text()
+    assert "FILLER_ASAP7_75t_SL" in t and "SEQ_SLVT_TT" in t and "SEQ_LVT_FF" in t
+    assert X.vt_kit(tmp_path, "lvt+slvt") is False
