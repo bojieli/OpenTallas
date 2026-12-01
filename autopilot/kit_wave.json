@@ -6436,7 +6436,9 @@
     "kv3_pc__cl254f2e73__r8b421e514@2:fix=7cbd616dbbca",
     "kv3_pc__cl5a95b461__r85c02c25c@2:fix=7cbd616dbbca",
     "kv3_pv_v12@2:fix=7cbd616dbbca",
-    "kv3_pc__cl5a95b461__r882954158@2:fix=7cbd616dbbca"
+    "kv3_pc__cl5a95b461__r882954158@2:fix=7cbd616dbbca",
+    "kv3_pc_v3@3:fix=b39e204f609b",
+    "kv3_pc_v1__cl23f6a148@2:fix=b39e204f609b"
    ],
    "hold_release_on": {
     "kv3_hg*": "event_adopt:KV-D28",
