@@ -118,15 +118,27 @@ def apply(plan, moves="", move_cores=False):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("plan"); ap.add_argument("--out", required=True)
+    ap.add_argument("plan"); ap.add_argument("--out", help="plan copy to write")
+    ap.add_argument("--overlay", help="type-overlay-1 file (relay_sites of this type against this plan) to write")
     ap.add_argument("--moves", default="", help="OT_MACRO_MOVES text, inst:x:y,...")
     ap.add_argument("--move-cores", action="store_true", help="write the moves into hard_cores (die plan delta form)")
     a = ap.parse_args()
+    if not (a.out or a.overlay):
+        ap.error("give --out or --overlay")
     plan = json.load(open(a.plan))
+    base = None
+    if a.overlay:
+        import type_overlay as TO
+        base = TO.plan_sha(plan)
     old, new, boxes = apply(plan, a.moves, a.move_cores)
     n = sum(1 for k in old if abs(old[k][0] - new[k][0]) + abs(old[k][1] - new[k][1]) > 0.5)
     inside = sum(1 for x, y in new.values() for b in boxes.values() if b[0] < x < b[2] and b[1] < y < b[3])
-    json.dump(plan, open(a.out, "w"))
+    if a.out:
+        json.dump(plan, open(a.out, "w"))
+    if a.overlay:
+        json.dump({"format": TO.FORMAT, "type": TYPE, "base_plan_sha256": base,
+                   "note": "S81-OWN-BKSEL station reseat, moves " + a.moves,
+                   "relay_sites": {k: v for k, v in new.items() if v != old[k]}}, open(a.overlay, "w"))
     print(f"S81_BKSEL_RESEAT moved {n} of {len(old)} relay sites; sites inside a core after: {inside}")
     return 1 if inside else 0
 
