@@ -36489,3 +36489,4 @@ FAILED [AUTOPILOT fb26b28cd777] 2026-12-01 01:29:50 PST AUTOPILOT -> KIT-WAVE-12
 - 2026-12-01 01:36 PST HOST-UP epyc8 after 6 min
 - 2026-12-01 01:36 PST HOST-UP epyc8 after 7 min
 - 2026-12-01 01:37 PST HOST-UP epyc8 after 7 min
+- 2026-12-01 01:37 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 327ad8fab1ca: exit 4 (see /home/ubuntu/merge-queue/log)
