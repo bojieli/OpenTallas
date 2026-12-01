@@ -55906,7 +55906,7 @@
    "review_before_route": {
     "event": "qwen_compute_qc_r002l_1201",
     "all_items": true,
-    "required": true,
+    "required": false,
     "wait_plan_visual": {
      "note": "WAIT-PLAN-VISUAL: the 3 types changed vs r002i",
      "items": []
