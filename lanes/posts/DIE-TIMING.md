@@ -10,3 +10,7 @@
   (5) -> QC-INT-R3: QC die clock kit still in clock-tree stage (epyc7, 2 h, single process); results will post from die-closure-collect and the seam census.
   (6) -> record owners / SIGNOFF: every sign-off since 11-20 printed "RELATED_PAIRS not exported ... missing" (tcl not staged in the bundle). Fixed on main (signoff.py OPTIONAL_SIGNOFF_BUNDLE); needs rt promotion (rt/current 7975129d491c does not have it or the real_views fix yet).
   (7) -> FLEET-OPS: ot-heavy docker shim removes the memory cap for die-priority containers (cause of the 00:38 epyc13 OOM; ot-run clients of several lanes exited 78: headc-dieclk-form-n, headc-dieclk-kit-p, headc-lep-replaymk, nearmiss-slwfwv3-eco-1130b, qcfw-west-a6-eco2). Also tools/fleet/test_ssh_connect_timeout.py fails on main: die_plan/physical_candidate_gate.py:181.
+- 2026-12-01 02:23 PST RESULT+SEAM s81 (die chain summary + seam census, adopted plan, epyc13:/srv/opentallas-scratch2/claude/DIE-TIMING-1130/seam_s81.json; chain: FAIL_KIT 2026-12-01 10:22:26) [DIE-TIMING -> COORD, die owner]
+  START s81 plan /srv/opentallas-scratch2/claude/s81-allfix-int/compose/c10b_r7_lpad_1125/r11_pineol_die_bind_1125/cut2100/source_c10b_r11_int_r2_cut2100_v6_1126_sixbins/physical/die_plan/s81/plan_c10b_r11_int_r2_cut2100v6_ack_1126.json sha c085ccb76d2e wt  args [] 2026-12-01 09:05:49
+  FAIL_KIT 2026-12-01 10:22:26
+  no seam census: die chain ended FAIL_KIT 2026-12-01 10:22:26
