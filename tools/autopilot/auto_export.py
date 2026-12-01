@@ -35,7 +35,7 @@ Never modifies or deletes an existing archive file: new units only, <unit>.parti
   auto_export.py rtx-pull [--hub intel2]                                        (rtx-pro)
   auto_export.py view-packs                                                     (hub; started by finish(), one at a time)
 """
-import argparse, collections, fcntl, hashlib, json, os, re, shlex, shutil, socket, subprocess, sys, time
+import argparse, collections, datetime, fcntl, hashlib, json, os, re, shlex, shutil, socket, subprocess, sys, time
 
 HOME = os.path.expanduser('~')
 STATE = os.environ.get('OT_AUTO_EXPORT_STATE', os.path.join(HOME, '.local/state/ot-auto-export'))
@@ -1109,8 +1109,25 @@ def ensure_vp_runtime(host):
     return None
 
 
+def newer_pack(index_text, queued):
+    """True when the store's pack index of a node was updated after the job was queued: that pack is of this record or a later one"""
+    try:
+        fmt = '%Y-%m-%dT%H:%M:%S%z'
+        return datetime.datetime.strptime(json.loads(index_text)['updated'], fmt) > datetime.datetime.strptime(queued, fmt)
+    except (ValueError, KeyError, TypeError):
+        return False
+
+
+def store_has_newer_pack(j):
+    cmd = 'set -a; . %s; set +a; cat "$LV_STORE"/elements/%s/index.json 2>/dev/null' % (VP_STORE_ENV, shlex.quote(j['node']))
+    r = subprocess.run(SSH + [VP_STORE_HOST, cmd], capture_output=True, text=True, timeout=120, stdin=subprocess.DEVNULL)
+    return newer_pack(r.stdout, j.get('queued'))
+
+
 def view_pack_one(j, state=None):
     """cut one pack on its build host, copy it to the store host, publish; -> (ok, message)"""
+    if store_has_newer_pack(j):     # never cut an old backlog entry over a pack published since
+        return True, 'superseded: the store pack of this node is newer than the queued job'
     err = ensure_vp_runtime(j['host'])
     if err:
         return False, err
@@ -1180,6 +1197,19 @@ def start_view_packs():
         return None
     return _detach_popen([sys.executable, '-I', os.path.abspath(__file__), 'view-packs'], start_new_session=True, stdin=subprocess.DEVNULL,
                             stdout=open(os.path.join(STATE, 'viewpack.log'), 'a'), stderr=subprocess.STDOUT)
+
+
+def kick_view_packs(state=None):
+    """every drain: start the worker when jobs are pending and none runs (a worker that died leaves its queue for the next new export otherwise)"""
+    state = state or STATE
+    if not view_pack_pending(state):
+        return None
+    with open(os.path.join(state, 'viewpack.lock'), 'a') as lk:
+        try:
+            fcntl.flock(lk, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            return None
+    return start_view_packs()
 
 
 def evidence_backfill(L, budget_s=1500):
@@ -1398,6 +1428,8 @@ def drain(a):
     if not a.list_only and requeue_garbled(L, getattr(agi_index, 'garbled', set())):
         save_ledger(L)
     finish(L, have)
+    if not a.list_only:
+        kick_view_packs()
     try:
         write_guard_exported(L, rows, HOSTS)
     except Exception as e:

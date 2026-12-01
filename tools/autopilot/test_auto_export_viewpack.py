@@ -82,3 +82,26 @@ def test_older_record_is_never_published_over_a_newer_one(tmp_path):
     with open(os.path.join(st, 'viewpack_done.jsonl'), 'a') as f:
         f.write(json.dumps(dict(node='s81.t.n', sha='2' * 64, ok=True)) + '\n')
     assert AE.view_pack_pending(st) == []
+
+
+def test_drain_kicks_pending_jobs_only_when_no_worker_runs(tmp_path, monkeypatch):
+    import fcntl
+    st = str(tmp_path)
+    started = []
+    monkeypatch.setattr(AE, 'start_view_packs', lambda: started.append(1))
+    AE.kick_view_packs(st)
+    assert not started                                   # nothing pending
+    AE.queue_view_packs([unit('k', sha='7' * 64)], st)
+    with open(os.path.join(st, 'viewpack.lock'), 'w') as lk:
+        fcntl.flock(lk, fcntl.LOCK_EX)
+        AE.kick_view_packs(st)
+        assert not started                               # a worker holds the lock
+    AE.kick_view_packs(st)
+    assert started == [1]
+
+
+def test_newer_store_pack_wins_over_an_old_backlog_job():
+    idx = json.dumps(dict(updated='2026-11-30T09:00:00+0000'))
+    assert AE.newer_pack(idx, '2026-11-23T15:15:15-0800')
+    assert not AE.newer_pack(idx, '2026-11-30T03:55:28-0800')    # queued 11:55 UTC, after the pack
+    assert not AE.newer_pack('', '2026-11-23T15:15:15-0800')
