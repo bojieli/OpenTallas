@@ -13,8 +13,9 @@ proc ot_pr_cone {members in_proc out_proc cand_proc limit} {
   set extra {}
   set queue $members
   set max [expr {$limit * [llength $members]}]
-  while {[llength $queue]} {
-    set cur [lindex $queue 0]; set queue [lrange $queue 1 end]
+  set qi 0
+  while {$qi < [llength $queue]} {
+    set cur [lindex $queue $qi]; incr qi   ;# index head: lrange per pop copied the queue (11 min per 20k-cell region, KVT-PC-HSL)
     foreach nb [concat [$in_proc $cur] [$out_proc $cur]] {
       if {[info exists seen($nb)]} continue
       set seen($nb) 1
@@ -42,8 +43,9 @@ proc ot_pr_cone_walk {members nb_proc cand_proc max} {
   foreach m $members { set seen($m) 1 }
   set out {}
   set queue $members
-  while {[llength $queue] && [llength $out] < $max} {
-    set cur [lindex $queue 0]; set queue [lrange $queue 1 end]
+  set qi 0
+  while {$qi < [llength $queue] && [llength $out] < $max} {
+    set cur [lindex $queue $qi]; incr qi   ;# index head: lrange per pop copied the queue (11 min per 20k-cell region, KVT-PC-HSL)
     foreach nb [$nb_proc $cur] {
       if {[info exists seen($nb)]} continue
       set seen($nb) 1
