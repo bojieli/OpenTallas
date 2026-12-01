@@ -216,7 +216,7 @@ def free_rect(cxy, taken, ok, n=1):
     return None
 
 
-def start_relays(P, pv, side_regions, built=None, rejected=None):
+def start_relays(P, pv, side_regions, built=None, rejected=None, trigger=None):
     """insert relay nodes on long stage -> stage edges; returns rows.  built = (segs, meta) of the built clock: relays
     sit on BUILT legs of the source stage's own clock region only (a leg of another region is rejected and counted)."""
     nodes, edges = pv["nodes"], pv["edges"]
@@ -229,7 +229,7 @@ def start_relays(P, pv, side_regions, built=None, rejected=None):
             new_edges.append(e)
             continue
         h = SP.hop(e["src_rect_um"], e["dst_rect_um"])
-        if h <= START_TRIGGER + 1e-6:
+        if h <= (START_TRIGGER if trigger is None else trigger) + 1e-6:
             new_edges.append(e)
             continue
         src, dst = by[e["src_stage"]], by[e["dst_stage"]]

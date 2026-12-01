@@ -307,6 +307,53 @@ def _close(s, i):
 # ------------------------------------------------------------------------------------------------ route netlist gate
 # route-only access anchors whose pin is the same port as a differently named port of the bound cell
 BOUND_PIN_ALIAS = {("ot_landing_monitor_fwd_route", "clk_i"): "clk"}
+# route-only access anchors of an imported START provider: the bound top may keep the START tree outside it (pst_* die
+# top inputs); such an anchor has no bound instance and is not compared
+BOUND_OPTIONAL_MACRO = "ot_landing_start_route"
+CLEAR_NM = 64          # anchor pin to block pin spacing kept when an anchor is moved
+
+
+def clear_anchor_origins(anchors, macros, blocks, span=(200, 12), site=(54, 270)):
+    """route-only access anchors whose pins touch (or come within CLEAR_NM of) a block pin or an earlier anchor's pin
+    on the same layer are moved by whole sites / rows to the nearest clear spot.  anchors {name: (master, origin nm)},
+    blocks {name: (master, origin nm, orient)}.  -> {name: new origin nm} for the moved ones; ValueError if none."""
+    B = 4000
+    cells = collections.defaultdict(list)
+
+    def keys(r):
+        for bx in range((r[1] - CLEAR_NM) // B, (r[3] + CLEAR_NM) // B + 1):
+            for by in range((r[2] - CLEAR_NM) // B, (r[4] + CLEAR_NM) // B + 1):
+                yield r[0], bx, by
+
+    def add(r):
+        for k in keys(r):
+            cells[k].append(r)
+
+    def shapes(master, origin):
+        mac = macros[master]
+        return [place_rect(s, mac["size"], origin, "R0") for p in mac["pins"].values() for s in p["shapes"]]
+
+    def clear(rs):
+        return not any(q[1] <= r[3] + CLEAR_NM and r[1] - CLEAR_NM <= q[3] and q[2] <= r[4] + CLEAR_NM
+                       and r[2] - CLEAR_NM <= q[4] for r in rs for k in keys(r) for q in cells.get(k, ()))
+    for s in die_shapes(blocks, macros):
+        add(s[:5])
+    steps = sorted(((abs(i * site[0]) + abs(j * site[1]), i, j) for i in range(-span[0], span[0] + 1)
+                    for j in range(-span[1], span[1] + 1)))
+    moved = {}
+    for name, (master, origin) in sorted(anchors.items()):
+        for _, i, j in steps:
+            o = (origin[0] + i * site[0], origin[1] + j * site[1])
+            rs = shapes(master, o)
+            if clear(rs):
+                break
+        else:
+            raise ValueError(f"no clear spot for route anchor {name} near {origin}")
+        if o != origin:
+            moved[name] = o
+        for r in rs:
+            add(r)
+    return moved
 class AbutMismatch(ValueError):
     def __init__(self, message, report):
         super().__init__(message)
@@ -359,6 +406,9 @@ def check(inst, macros, route, bound=None, pairs=None, examples=50):
     another kit step builds).  -> report dict; verdict PASS / FAIL."""
     if pairs is None:
         pairs = touching_pairs(die_shapes(inst, macros))
+    optional = {n for n, (m, *_) in inst.items()
+                if bound is not None and m.startswith(BOUND_OPTIONAL_MACRO) and n not in bound.inst}
+
     def bbit(p):
         alias = BOUND_PIN_ALIAS.get((inst[p[0]][0], p[1]))
         return bound.bit(p[0], alias or p[1])
@@ -374,7 +424,7 @@ def check(inst, macros, route, bound=None, pairs=None, examples=50):
             unconnected += 1
         else:
             joined += 1
-        if bound is not None:
+        if bound is not None and a[0] not in optional and b[0] not in optional:
             u, v = bbit(a), bbit(b)
             if u != v:
                 bad["touching_not_one_bound_net"].append([_loc(a), _loc(b), repr(u), repr(v)])
@@ -389,11 +439,15 @@ def check(inst, macros, route, bound=None, pairs=None, examples=50):
     rep = dict(instances=len(inst), touching_pairs=len(pairs), pairs_joined=joined, pairs_both_unconnected=unconnected,
                wire_demand=wire_demand(nets, abut, inst, macros))
     if bound is not None:
-        miss = sorted(set(inst) - set(bound.inst))
+        miss = sorted(set(inst) - set(bound.inst) - optional)
+        rep["route_anchors_not_in_bound"] = len(optional)
         if miss:
             bad["instance_not_in_bound"] = [[n] for n in miss]
         unused = 0
         for ps in nets.values():
+            ps = [p for p in ps if p[0] not in optional]
+            if not ps:
+                continue
             seen = [bbit(p) for p in ps]
             if all(u is None for u in seen):     # pins of a plan port the bound RTL leaves open on every end (spare bits)
                 unused += len(ps) > 1
@@ -403,7 +457,7 @@ def check(inst, macros, route, bound=None, pairs=None, examples=50):
                     bad["route_pair_not_one_bound_net"].append([_loc(ps[0]), _loc(p), repr(seen[0]), repr(u)])
         rep["route_nets_unused_in_bound"] = unused
         absent = collections.Counter()
-        for ps in _nets(bound, inst, macros).values():
+        for ps in _nets(bound, {n: v for n, v in inst.items() if n not in optional}, macros).values():
             if len({p[0] for p in ps}) < 2:
                 continue
             r = {route.bit(*p) for p in ps}

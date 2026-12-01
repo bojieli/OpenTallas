@@ -93,6 +93,175 @@ def rehome_reset(raw, stages, plan_path=None, reach=405.0):
     return out, doc, report
 
 
+def move_output_stages(pv, limit=404.0):
+    """a leaf stage (no stage children) whose START output is over reach is re-sited between its parent stage and the
+    part pin(s) when every one of its hops (parent, outputs, reset feed) then fits `limit`: no relay, no cycle, no
+    sidecar change; only the die clock leg to the stage gets longer (the clock-tree owner's tap).  -> report rows."""
+    import reach_relay_plan as RR
+
+    by = {n['id']: n for n in pv['nodes']}
+    kids, into, outs, resets = set(), {}, {}, {}
+    for e in pv['edges']:
+        if e.get('signal') == 'reset':
+            resets.setdefault(e.get('dst_stage'), []).append(e)
+        elif 'src_stage' in e and 'dst_stage' in e:
+            kids.add(e['src_stage'])
+            into[e['dst_stage']] = e
+        elif 'src_stage' in e:
+            outs.setdefault(e['src_stage'], []).append(e)
+        elif 'dst_stage' in e:
+            into[e['dst_stage']] = e
+    taken = RR.Grid([tuple(n['rect_um']) for n in pv['nodes']])
+    rows = []
+    for sid, es in sorted(outs.items()):
+        if sid in kids or sid not in into or max(hop(e['src_rect_um'], e['dst_rect_um']) for e in es) <= 405:
+            continue
+        s, up = by[sid], into[sid]
+        w = s['rect_um'][2] - s['rect_um'][0]
+        n = int(math.ceil(w / RR.FLOP_W - 1e-6))
+        src = up['src_rect_um']
+        fixed = [src] + [e['dst_rect_um'] for e in es] + [e['src_rect_um'] for e in resets.get(sid, [])]
+        ok = lambda r: all(hop(q, r) <= limit for q in fixed)
+        a = RR.centre(src)
+        far = max(es, key=lambda e: hop(src, e['dst_rect_um']))
+        L = [RR._along(a, RR.centre(far['dst_rect_um']), f * sum(abs(x - y) for x, y in zip(a, RR.centre(far['dst_rect_um']))))
+             for f in (.5, .55, .45, .6, .4, .65, .35, .7, .3)]
+        r = next((q for q in (RR.free_rect((c[0] + dx, c[1] + dy), taken, ok, n=n)
+                              for c in L for dx in (0, -20, 20, -60, 60) for dy in (0, -5.4, 5.4, -27, 27, -81, 81)) if q), None)
+        if r is None:
+            continue
+        taken.add(tuple(r))
+        old = s['rect_um']
+        for e in pv['edges']:
+            if e.get('dst_stage') == sid:
+                e['dst_rect_um'] = r
+            if e.get('src_stage') == sid:
+                e['src_rect_um'] = r
+        s['rect_um'] = r
+        rows.append(dict(stage=sid, parts=sorted(e['part'] for e in es), moved_um=round(abs(old[0] - r[0]) + abs(old[1] - r[1]), 1),
+                         clock_access_um=round(hop(list(s['clock_node_xy_um']) * 2, r), 1)))
+    return rows
+
+
+def relay_over_reach(raw, side, plan_path=None, trigger=405.0, move=True, outputs=True):
+    """registered relays for every provider edge over `trigger` um (405 = the check's rule; reach_relay_plan's own
+    generator trigger is 300); raw, side: a materialized plan + sidecar, copies are returned.  stage -> stage:
+    reach_relay_plan.start_relays.  stage -> part START
+    output: `output_relay` nodes on the L path to the pin (clocked from the feeding stage's node; +1 START cycle each,
+    added to the part region's PAD).  raw reset export -> stage: `reset_relay` nodes (+1 raw release each).  The sidecar
+    PADs are the count_align_plan --edge-pad input: K / n_nominal must be re-derived by the bind before the row is
+    adopted.  -> (plan, sidecar, report)."""
+    import reach_relay_plan as RR
+
+    raw, side = copy.deepcopy(raw), copy.deepcopy(side)
+    P = S.Plan(raw, plan_path) if plan_path else S.Plan(raw)
+    pv = raw['clock']['landing_network']['start_tree']['provider']
+    regions = side['count_aligned']['regions']
+    moved = move_output_stages(pv) if move else []
+    stage_rows = RR.start_relays(P, pv, regions, trigger=trigger)
+    nodes = {n['id']: n for n in pv['nodes']}
+    taken = RR.Grid([tuple(n['rect_um']) for n in pv['nodes']])
+    new_edges, out_rows, rst_rows = [], [], []
+
+    def chain(start, end, k, flops, tag):
+        a, b = RR.centre(start), RR.centre(end)
+        prev, rects = start, []
+        for i, tg in enumerate(RR.targets(a, b, k)):
+            ok = lambda r: hop(prev, r) <= RR.SITE_MAX and hop(r, end) <= RR.SITE_MAX * (k - i)
+            r = next((q for q in (RR.free_rect((tg[0] + dx, tg[1] + dy), taken, ok, n=flops)
+                                  for dx in (0, -5, 5, -15, 15, -30, 30) for dy in (0, -2.7, 2.7, -10.8, 10.8, -27, 27))
+                      if q), None)
+            if r is None:
+                raise ValueError(f'no relay site for {tag} near {tg}')
+            taken.add(tuple(r))
+            rects.append(r)
+            prev = r
+        return rects
+
+    for e in pv['edges']:
+        reset = e.get('signal') == 'reset'
+        h = hop(e['src_rect_um'], e['dst_rect_um'])
+        output = outputs and not reset and 'src_stage' in e and 'dst_stage' not in e and 'part' in e
+        limit = trigger if output else 405.0
+        if not ((output or (reset and 'part' in e and 'dst_stage' in e)) and h > limit + 1e-6):
+            new_edges.append(e)
+            continue
+        k = max(1, math.ceil(h / RR.SITE_MAX))          # conservative corner hops: one more segment than distance/reach
+        k = max(1, k - 1) if h / k <= RR.SITE_MAX * .9 else k
+        if output:
+            feed = nodes[e['src_stage']]
+            rects = chain(e['src_rect_um'], e['dst_rect_um'], k, 1, e['net'])
+            prev = feed
+            for i, r in enumerate(rects, 1):
+                rid = f"{feed['id']}_o_{e['part']}_{i}"
+                n = dict(id=rid, region=f"{feed['region']}>{e['part']}#{i}", kind='output_relay', feeds=e['part'],
+                         rect_um=r, clock_node=feed['clock_node'], clock_node_xy_um=feed['clock_node_xy_um'],
+                         clock_port=f't_st_{rid}__clk', module=RR.START_RELAY_MODULE, flops=1, parent=prev['region'],
+                         root=False)
+                pv['nodes'].append(n)
+                nodes[rid] = n
+                new_edges.append(dict(src_stage=prev['id'], dst_stage=rid, src_rect_um=prev['rect_um'], dst_rect_um=r,
+                                      max_hop_um=405, source_registered=True, capture_registered=True))
+                prev = n
+            new_edges.append(dict(e, src_stage=prev['id'], src_rect_um=prev['rect_um']))
+            reg = regions.get(e['part'])
+            if reg is not None:
+                reg['pad'] = int(reg.get('pad', 0) or 0) + k
+            out_rows.append(dict(part=e['part'], net=e['net'], stage=feed['id'], hop_um=round(h, 1), relays=k,
+                                 part_region_padded=reg is not None))
+        else:
+            dst = nodes[e['dst_stage']]
+            rects = chain(e['src_rect_um'], e['dst_rect_um'], k, 1, f"reset {dst['id']}")
+            prev = e
+            for i, r in enumerate(rects, 1):
+                rid = f"{dst['id']}_rr{i}"
+                n = dict(id=rid, region=f"{dst['region']}#rr{i}", kind='reset_relay', relay_for_reset=dst['region'],
+                         rect_um=r, clock_node=dst['clock_node'], clock_node_xy_um=dst['clock_node_xy_um'],
+                         clock_port=f't_st_{rid}__clk', module=RR.START_RELAY_MODULE, flops=1, parent=None, root=False)
+                pv['nodes'].append(n)
+                nodes[rid] = n
+                if i == 1:
+                    new_edges.append(dict(e, dst_stage=rid, dst_rect_um=r))
+                else:
+                    new_edges.append(dict(signal='reset', src_stage=prev['id'], dst_stage=rid, src_rect_um=prev['rect_um'],
+                                          dst_rect_um=r, max_hop_um=405, source_registered=True, capture_registered=True))
+                prev = n
+            new_edges.append(dict(signal='reset', src_stage=prev['id'], dst_stage=dst['id'], src_rect_um=prev['rect_um'],
+                                  dst_rect_um=dst['rect_um'], max_hop_um=405, source_registered=True,
+                                  capture_registered=True))
+            rst_rows.append(dict(stage=dst['id'], part=e['part'], pin=e['pin'], hop_um=round(h, 1), relays=k))
+    pv['edges'] = new_edges
+    # START cycles added to each node / part: relays on its path from the root
+    kids = {}
+    for e in new_edges:
+        if e.get('signal') != 'reset' and 'src_stage' in e:
+            kids.setdefault(e['src_stage'], []).append((e.get('dst_stage'), e.get('part')))
+    added, todo = {}, [(n['id'], 0) for n in pv['nodes'] if n.get('root')]
+    while todo:
+        n, c = todo.pop()
+        for d, part in kids.get(n, ()):
+            if d is None:
+                added[part] = c
+            else:
+                todo.append((d, c + (nodes[d].get('kind') in ('relay', 'output_relay'))))
+    check_ = check(S.Plan(raw, plan_path) if plan_path else S.Plan(raw), pv)
+    report = dict(moved_leaf_stages=len(moved), moved_rows=moved,
+                  output_relay_parts_need_type_pad_strap=sorted({r['part'] for r in out_rows}), stage_relays=sum(r['relays'] for r in stage_rows), stage_edges=len(stage_rows),
+                  output_relays=sum(r['relays'] for r in out_rows), output_edges=len(out_rows),
+                  output_parts_without_region=[r['part'] for r in out_rows if not r['part_region_padded']],
+                  reset_relays=sum(r['relays'] for r in rst_rows), reset_edges=len(rst_rows),
+                  start_trigger_um=trigger, site_max_um=RR.SITE_MAX,
+                  start_cycles_added_max_part=max(added.values() or [0]),
+                  parts_with_added_start_cycles=sum(v > 0 for v in added.values()),
+                  start_cycles_added_by_count={str(k): sum(v == k for v in added.values()) for k in sorted(set(added.values()))},
+                  reset_release_cycles_added_max=max([r['relays'] for r in rst_rows] or [0]),
+                  provider_check=dict(errors=len(check_['errors']), first=check_['errors'][:10],
+                                      max_hop_um=check_['max_hop_um'], max_clock_access_um=check_['max_clock_access_um']),
+                  data_cycles_added=0, count_align_rebind_required=True,
+                  stage_rows=stage_rows, output_rows=out_rows, reset_rows=rst_rows)
+    return raw, side, report
+
+
 def materialize(raw, stages, plan_path=None):
     out = copy.deepcopy(raw)
     st = out['clock']['landing_network']['start_tree']
@@ -203,7 +372,7 @@ def check(P, contract):
             a,b=e['src_rect_um'],e['dst_rect_um']
             for end,r in [('src_stage',a),('dst_stage',b)]:
                 if end in e and (e[end] not in by or r!=by[e[end]]['rect_um']):raise ValueError('stage endpoint rectangle mismatch')
-            if 'src_stage' in e and 'dst_stage' in e:
+            if 'src_stage' in e and 'dst_stage' in e and e.get('signal')!='reset':
                 if feed_region(by[e['dst_stage']])!=by[e['src_stage']]['region']:raise ValueError('START provider parent edge mismatch')
                 adj[e['src_stage']].append(e['dst_stage'])
             if 'part' in e:
@@ -220,12 +389,13 @@ def check(P, contract):
             if 'dst_stage' in e and e.get('signal')!='reset':incoming[e['dst_stage']]+=1
         except (KeyError,ValueError,TypeError,StopIteration) as ex:errors.append(str(ex))
     for n,c in incoming.items():
+        if by[n].get('kind')=='reset_relay':continue
         if c!=(0 if by[n].get('root') else 1):errors.append(f'START stage {n} incoming edges {c}')
     seen=set();todo=list(seeds)
     while todo:
         n=todo.pop()
         if n not in seen:seen.add(n);todo.extend(adj[n])
-    if seen!=set(by):errors.append('START provider has unreachable physical stages')
+    if seen!={n for n,x in by.items() if x.get('kind')!='reset_relay'}:errors.append('START provider has unreachable physical stages')
     declared={(u['part'],u['pin'],u['net']) for u in P.clock['landing_network']['start_tree'].get('uses',[])}
     if boundary!=declared:errors.append('physical START provider boundary differs from declared START uses')
     return dict(errors=errors,stages=len(nodes),edges=len(edges),max_hop_um=maximum,max_clock_access_um=clock_access,physical_qualified=False,
@@ -234,6 +404,8 @@ def check(P, contract):
 
 def main():
     ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('plan');ap.add_argument('stages');ap.add_argument('--out',required=True)
+    ap.add_argument('--relay-sidecar',help='add reach relays (stage, output and reset edges); this sidecar gets the PADs, written to OUT.sidecar.json with OUT.relays.json')
+    ap.add_argument('--relay-trigger-um',type=float,default=405.0)
     ap.add_argument('--rehome-reset',action='store_true',help='re-feed every stage reset from the nearest declared raw export of this plan and rewrite the START uses; writes OUT.stages.json + OUT.rehome.json')
     a=ap.parse_args();path=Path(a.plan);raw=S.load(path);stages=json.load(open(a.stages))
     if a.rehome_reset:
@@ -241,7 +413,13 @@ def main():
         Path(a.out).with_suffix('.stages.json').write_text(json.dumps(stages,indent=1))
         Path(a.out).with_suffix('.rehome.json').write_text(json.dumps(rep,indent=1))
         print(json.dumps({k:v for k,v in rep.items() if k!='over_reach_rows'}))
-    raw=materialize(raw,stages,path);result=check(S.Plan(raw,path),raw['clock']['landing_network']['start_tree']['provider'])
+    raw=materialize(raw,stages,path)
+    if a.relay_sidecar:
+        raw,side,rel=relay_over_reach(raw,S.load(a.relay_sidecar),path,a.relay_trigger_um)
+        Path(a.out).with_suffix('.sidecar.json').write_text(json.dumps(side))
+        Path(a.out).with_suffix('.relays.json').write_text(json.dumps(rel,indent=1))
+        print(json.dumps({k:v for k,v in rel.items() if not k.endswith('_rows') and k!='output_relay_parts_need_type_pad_strap'}))
+    result=check(S.Plan(raw,path),raw['clock']['landing_network']['start_tree']['provider'])
     Path(a.out).write_text(json.dumps(raw));Path(a.out).with_suffix('.provider.json').write_text(json.dumps(result,indent=1));print(json.dumps(result))
     return bool(result['errors'])
 

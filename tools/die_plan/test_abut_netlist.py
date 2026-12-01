@@ -149,3 +149,18 @@ def test_clock_only_kit_strips_every_instance_connection():
         out = die_infra.strip_route(text)
         assert "m_A a ();" in out and "m_A c ();" in out and ".y_o(" not in out
     assert die_infra.strip_route(v, keep_reset=True) == v
+
+
+def test_start_anchor_is_moved_off_a_block_pin_and_not_compared_with_the_bound_top():
+    P = Chain()
+    macros = AN.lef_macros(_ft_lef("m_A") + _lef("ot_landing_start_route_80s", [_pin("start_o", "OUTPUT", 0.0, 0.0)]))
+    blocks = {"a": ("m_A", (0, 0), "R0")}
+    on_pin = {"u_st_h": ("ot_landing_start_route_80s", (0, 1000))}            # its pin sits on a.y_i[0]
+    moved = AN.clear_anchor_origins(on_pin, macros, blocks)
+    assert moved["u_st_h"] != (0, 1000)
+    assert AN.clear_anchor_origins({"u_st_h": ("ot_landing_start_route_80s", moved["u_st_h"])}, macros, blocks) == {}
+    inst = {"a": blocks["a"], "u_st_h": ("ot_landing_start_route_80s", moved["u_st_h"], "R0")}
+    route = AN.Top("module r (); wire p; m_A a (.arst_n(p)); ot_landing_start_route_80s u_st_h (.start_o(p)); endmodule")
+    bound = AN.Top("module b (pst); input pst; m_A a (.arst_n(pst)); endmodule")
+    rep = AN.check(inst, macros, route, bound)
+    assert rep["verdict"] == "PASS" and rep["route_anchors_not_in_bound"] == 1
